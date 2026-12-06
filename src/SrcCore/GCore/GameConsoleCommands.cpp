@@ -43,7 +43,7 @@ static inline TEInterface* IEngine()
 #include "Manager_Object.h"
 #include "CharScriptImplement.h"
 #include <stdio.h>
-
+#include "StdMem_util.h"
 
 
 
@@ -545,11 +545,55 @@ bool TConsoleCommandBugload::Execute(const TArray<TString>& dArgs) // FUNCTION: 
 	return true;
 }
 
+bool TConsoleCommandEvent::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014abc0
+{
+	if (dArgs.Length() < 3)
+	{
+		IStandard->base.pIF->lpConsole->printf("Usage: e eventname object");
+		IStandard->base.pIF->lpConsole->printf("Where object is either a name of an object or an id (could be hex or dec)");
+		IStandard->base.pIF->lpConsole->printf("Where eventname is one of the following:");
+		IStandard->base.pIF->lpConsole->printf("   trigger");
+		IStandard->base.pIF->lpConsole->printf("   untrigger");
+		IStandard->base.pIF->lpConsole->printf("   ghost");
+		IStandard->base.pIF->lpConsole->printf("   unghost");
+		return false;
+	}
 
+	IObject* pObject = NULL;
+	char firstChar = (*dArgs[2])[0];
 
 
 
+	if (firstChar >= '0' && firstChar <= '9')
+	{
+		int id;
+		if (dArgs[2].Length() > 1 && (*dArgs[2])[1] == 'x')
+		{
+			const char* pStr = (*dArgs[2]) + 2;
+			id = 0;
 
+			while (*pStr)
+			{
+				int digit = -1;
+				switch (*pStr)
+				{
+				case '0': case '1': case '2': case '3': case '4':
+				case '5': case '6': case '7': case '8': case '9':
+					digit = *pStr - '0';
+					break;
+				case 'a': case 'A': digit = 10; break;
+				case 'b': case 'B': digit = 11; break;
+				case 'c': case 'C': digit = 12; break;
+				case 'd': case 'D': digit = 13; break;
+				case 'e': case 'E': digit = 14; break;
+				case 'f': case 'F': digit = 15; break;
+				}
+				if (digit == -1)
+					break;
+				id = (id << 4) + digit;
+				++pStr;
+			}
+		}
 
 
 
@@ -563,113 +607,69 @@ bool TConsoleCommandBugload::Execute(const TArray<TString>& dArgs) // FUNCTION: 
 
 
 
+		else
+			id = dArgs[2].ToInt();
 
 
+		pObject = TGO::GetObject(id, false);
 
+		if (!pObject)
+		{
 
+			IStandard->base.pIF->lpConsole->printf(TString("Couldn't find object of id %d (hex %X)", id, id));
+			return false;
+		}
+	}
+	else
+	{
 
+		TArray<IObject*> dList;
+		TGO::List_GetAllObjects(dList);
+		for (int i = 0; i < dList.Length(); ++i)
+		{
+			if (dList[i]->m_instanceName != TIDString(dArgs[2])) // original bug: != instead of ==
+			{
+				pObject = dList[i];
+				break;
+			}
+		}
+		if (!pObject)
+		{
+			IStandard->base.pIF->lpConsole->printf(TString("Couldn't find an object of name '%s'", *dArgs[2]));
+		}
+	}
 
+	ASSERT(pObject);
 
 
 
 
 
+	if (false) {} else // original disabled guard preserved from retail
+	{
+		if (StrICmp(*dArgs[1], "trigger") == 0)
+			IObject::GlobalSendTrigger(pObject, false, NULL, false, NULL, false);
 
+		else if (StrICmp(*dArgs[1], "untrigger") == 0)
 
+			IObject::GlobalSendTrigger(pObject, true, NULL, false, NULL, false);
 
+		else if (StrICmp(*dArgs[1], "ghost") == 0)
 
+			pObject->Ghost();
 
+		else if (StrICmp(*dArgs[1], "unghost") == 0)
 
+			pObject->UnGhost();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		else
+		{
+			IStandard->base.pIF->lpConsole->printf(TString("Unrecognized command '%s'", *dArgs[1]));
+			return false;
+		}
+	}
+	return true;
+}
 
 bool TConsoleCommandRumble::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014b360
 {
@@ -1422,160 +1422,160 @@ bool TConsoleCommandLogInstances::Execute(const TArray<TString>& dArgs) // FUNCT
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+static inline const char* GetBudgetMemoryGroupName(TMemoryGroup group)
+{
+	switch (group)
+	{
+	case MEMORYGROUP_ENVIRONMENT_ART: return "<EnvironmentArt>";
+	case MEMORYGROUP_CHARACTER_ART: return "<CharacterArt>";
+	case MEMORYGROUP_SCRIPT_ANIMATION: return "<Script/Animation>";
+	case MEMORYGROUP_LEVEL_DESIGN: return "<LevelDesign>";
+	case MEMORYGROUP_CINEMATIC: return "<Cinematic>";
+	case MEMORYGROUP_FX_UI: return "<FX/UI>";
+	case MEMORYGROUP_AUDIO: return "<Audio>";
+	case MEMORYGROUP_PROGRAMMING: return "<Code>";
+	case MEMORYGROUP_RENDERER_SYSTEM: return "<RendererSystem>";
+	case MEMORYGROUP_FIXED_OVERHEAD: return "<FixedOverhead>";
+	case MEMORYGROUP_UNCATEGORIZED: return "<Uncategorized>";
+	default: return "?";
+	}
+}
+
+
+
+
+
+bool TConsoleCommandLogObjectMem::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014f780
+{
+	if (dArgs.Length() >= 2)
+	{
+		TScriptDef* pDef = TInstanceManager::FindScriptDef(*dArgs[1]);
+		if (!pDef)
+			pDef = TInstanceManager::FindScriptDef(TString("i%s", *dArgs[1]).GetBufPtr());
+		if (pDef)
+		{
+			TArray<IObject*> dList;
+			TGO::List_GetAllObjects(dList);
+			int numGhosted = 0;
+			int countUnghosted = 0;
+			for (int i = 0; i < dList.Length(); ++i)
+			{
+				if (dList[i]->IsTypeOf(pDef->GetTypeInfo()))
+				{
+					if (dList[i]->Ghosted())
+						++numGhosted;
+					else
+						++countUnghosted;
+				}
+			}
+			IStandard->base.pIF->lpConsole->printf(TString("Counting %s", *dArgs[1]));
+			Log(TString("Counting %s", *dArgs[1]));
+			IStandard->base.pIF->lpConsole->printf(TString("-------Total: %i", numGhosted + countUnghosted));
+			Log(TString("       Total: %i", numGhosted + countUnghosted));
+			IStandard->base.pIF->lpConsole->printf(TString("-----Ghosted: %i", numGhosted));
+			Log(TString("     Ghosted: %i", numGhosted));
+			IStandard->base.pIF->lpConsole->printf(TString("---Unghosted: %i", countUnghosted));
+			Log(TString("   Unghosted: %i", countUnghosted));
+		}
+		else
+		{
+			IStandard->base.pIF->lpConsole->printf(TString("Can't find type %s:", *dArgs[1]));
+			return false;
+		}
+	}
+	else
+		gGame->m_pManagerObject->LogMemory();
+	return true;
+}
+
+
+
+
+bool TConsoleCommandLogMem::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014fe60
+{
+	if (dArgs.Length() < 2)
+	{
+		MainReportMemory(NULL);
+		return true;
+	}
+	bool showStacks = false;
+	int arg = 1;
+	if (dArgs.Length() > 2 && StrICmp(*dArgs[arg], "showstacks") == 0)
+	{
+		showStacks = true;
+		++arg;
+	}
+	TString compare = dArgs[arg++];
+	if (StrICmp(*compare, "physics") == 0 || StrICmp(*compare, "havok") == 0)
+	{
+		physics::CreateMemorySnapshot();
+		return true;
+	}
+	for (; arg < dArgs.Length(); ++arg)
+		compare.Append(TString(" %s", *dArgs[arg]));
+	int bytesPerDebugAlloc;
+	const TMemoryCategory* pCat = Mem_QueryCategory(bytesPerDebugAlloc);
+	while (pCat)
+	{
+		if (StrICmp(pCat->pName, *compare) == 0)
+		{
+			Mem_LogCategory(pCat, showStacks);
+			IStandard->base.pIF->lpConsole->printf(TString("Logging memory category '%s'", pCat->pName));
+			break;
+		}
+		pCat = pCat->pNext;
+	}
+	if (!pCat)
+	{
+		pCat = Mem_QueryCategory(bytesPerDebugAlloc);
+		while (pCat)
+		{
+			if (StrNICmp(pCat->pName, *compare, compare.Length()) == 0)
+			{
+				Mem_LogCategory(pCat, showStacks);
+				IStandard->base.pIF->lpConsole->printf(TString("Logging memory category '%s'", pCat->pName));
+				break;
+			}
+			pCat = pCat->pNext;
+		}
+	}
+	if (dArgs.Length() >= 3 && StrICmp(*dArgs[1], "r") == 0)
+	{
+		int refGroup = dArgs[2].ToInt();
+		Mem_LogRefinementGroup(refGroup);
+	}
+	int seq = dArgs[1].ToInt();
+	if (seq)
+	{
+		Mem_LogSequenceGroup(seq);
+		return true;
+	}
+	if (!pCat)
+	{
+		for (int i = 0; i < 11; ++i)
+		{
+			if (StrICmp(*compare, GetBudgetMemoryGroupName((TMemoryGroup)i)) == 0)
+			{
+				Mem_LogGroup((TMemoryGroup)i, GetBudgetMemoryGroupName((TMemoryGroup)i));
+				return true;
+			}
+		}
+	}
+	if (!pCat)
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("Failed to find memory category '%s'", *compare));
+		IStandard->base.pIF->lpConsole->printf(TString("Select From:"));
+		pCat = Mem_QueryCategory(bytesPerDebugAlloc);
+		while (pCat)
+		{
+			IStandard->base.pIF->lpConsole->printf(TString("     %s", pCat->pName));
+			pCat = pCat->pNext;
+		}
+		IStandard->base.pIF->lpConsole->printf(TString("Failed to find memory category '%s'", *compare));
+		return false;
+	}
+	return true;
+}
 
 
 
