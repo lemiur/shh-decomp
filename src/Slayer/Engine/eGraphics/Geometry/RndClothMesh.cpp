@@ -644,99 +644,99 @@ void TRndClothMesh::SynchronizeForMultithreading() // FUNCTION: SHH 0x110325d0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TRndClothMesh* TRndClothMesh::CreateFromTemplate(const TRndClothMesh* pTemplateClothMesh) // FUNCTION: SHH 0x110326f0
+{
+	ASSERTMSG(!pTemplateClothMesh->m_bInstanced, "This should only be called by templates!");
+
+
+	TRndClothMesh* pNewClothMesh = new TRndClothMesh();
+
+
+	MemCpy(pNewClothMesh, pTemplateClothMesh, sizeof(TRndClothMesh));
+
+
+	pNewClothMesh->m_bInstanced = true;
+
+
+	pNewClothMesh->AcquireSharedResources(const_cast<TRndClothMesh*>(pTemplateClothMesh), false);
+
+
+	if (pTemplateClothMesh->m_numOfVertices > 0)
+	{
+		pNewClothMesh->m_pOldPositions = (TRndClothMeshVector*)AllocMemoryAlignedForCloth(sizeof(TRndClothMeshVector) * pTemplateClothMesh->m_numOfVertices);
+		pNewClothMesh->m_pNewPositions = (TRndClothMeshVector*)AllocMemoryAlignedForCloth(sizeof(TRndClothMeshVector) * pTemplateClothMesh->m_numOfVertices);
+		MemCpy(pNewClothMesh->m_pOldPositions, pTemplateClothMesh->m_pOldPositions, sizeof(TRndClothMeshVector) * pTemplateClothMesh->m_numOfVertices);
+		MemCpy(pNewClothMesh->m_pNewPositions, pTemplateClothMesh->m_pNewPositions, sizeof(TRndClothMeshVector) * pTemplateClothMesh->m_numOfVertices);
+	}
+
+	if (pTemplateClothMesh->m_numOfAttachmentBindings > 0)
+	{
+		pNewClothMesh->m_pAttachmentBindings = (TRndClothMeshSkinnedBinding*)AllocMemoryAlignedForCloth(sizeof(TRndClothMeshSkinnedBinding) * pTemplateClothMesh->m_numOfAttachmentBindings);
+		MemCpy(pNewClothMesh->m_pAttachmentBindings, pTemplateClothMesh->m_pAttachmentBindings, sizeof(TRndClothMeshSkinnedBinding) * pTemplateClothMesh->m_numOfAttachmentBindings);
+	}
+
+	if (pTemplateClothMesh->m_numOfSphereBindings > 0)
+	{
+		pNewClothMesh->m_pSphereBindings = (TRndClothMeshSkinnedBinding*)AllocMemoryAlignedForCloth(sizeof(TRndClothMeshSkinnedBinding) * pTemplateClothMesh->m_numOfSphereBindings);
+		MemCpy(pNewClothMesh->m_pSphereBindings, pTemplateClothMesh->m_pSphereBindings, sizeof(TRndClothMeshSkinnedBinding) * pTemplateClothMesh->m_numOfSphereBindings);
+	}
+
+	if (pTemplateClothMesh->m_numOfCapsuleBindings > 0)
+	{
+		pNewClothMesh->m_pCapsuleBindings = (TRndClothMeshSkinnedBinding*)AllocMemoryAlignedForCloth(sizeof(TRndClothMeshSkinnedBinding) * pTemplateClothMesh->m_numOfCapsuleBindings);
+		MemCpy(pNewClothMesh->m_pCapsuleBindings, pTemplateClothMesh->m_pCapsuleBindings, sizeof(TRndClothMeshSkinnedBinding) * pTemplateClothMesh->m_numOfCapsuleBindings);
+	}
+
+	if (pTemplateClothMesh->m_numOfTaperedCapsuleBindings > 0)
+	{
+		pNewClothMesh->m_pTaperedCapsuleBindings = (TRndClothMeshSkinnedBinding*)AllocMemoryAlignedForCloth(sizeof(TRndClothMeshSkinnedBinding) * pTemplateClothMesh->m_numOfTaperedCapsuleBindings);
+		MemCpy(pNewClothMesh->m_pTaperedCapsuleBindings, pTemplateClothMesh->m_pTaperedCapsuleBindings, sizeof(TRndClothMeshSkinnedBinding) * pTemplateClothMesh->m_numOfTaperedCapsuleBindings);
+	}
+
+	if (pTemplateClothMesh->m_numOfTriangleTaperedCapsuleBindings > 0)
+	{
+		pNewClothMesh->m_pTriangleTaperedCapsuleBindings = (TRndClothMeshSkinnedBinding*)AllocMemoryAlignedForCloth(sizeof(TRndClothMeshSkinnedBinding) * pTemplateClothMesh->m_numOfTriangleTaperedCapsuleBindings);
+		MemCpy(pNewClothMesh->m_pTriangleTaperedCapsuleBindings, pTemplateClothMesh->m_pTriangleTaperedCapsuleBindings, sizeof(TRndClothMeshSkinnedBinding) * pTemplateClothMesh->m_numOfTriangleTaperedCapsuleBindings);
+	}
+
+	if (pTemplateClothMesh->m_numOfSphereConstraints > 0)
+	{
+		pNewClothMesh->m_pSphereConstraints = (TRndClothMeshSphere*)AllocMemoryAlignedForCloth(sizeof(TRndClothMeshSphere) * pTemplateClothMesh->m_numOfSphereConstraints);
+		MemCpy(pNewClothMesh->m_pSphereConstraints, pTemplateClothMesh->m_pSphereConstraints, sizeof(TRndClothMeshSphere) * pTemplateClothMesh->m_numOfSphereConstraints);
+	}
+
+	if (pTemplateClothMesh->m_numOfCapsuleConstraints > 0)
+	{
+		pNewClothMesh->m_pCapsuleConstraints = (TRndClothMeshCapsule*)AllocMemoryAlignedForCloth(sizeof(TRndClothMeshCapsule) * pTemplateClothMesh->m_numOfCapsuleConstraints);
+		MemCpy(pNewClothMesh->m_pCapsuleConstraints, pTemplateClothMesh->m_pCapsuleConstraints, sizeof(TRndClothMeshCapsule) * pTemplateClothMesh->m_numOfCapsuleConstraints);
+	}
+
+	if (pTemplateClothMesh->m_numOfTaperedCapsuleConstraints > 0)
+	{
+		pNewClothMesh->m_pTaperedCapsuleConstraints = (TRndClothMeshTaperedCapsule*)AllocMemoryAlignedForCloth(sizeof(TRndClothMeshTaperedCapsule) * pTemplateClothMesh->m_numOfTaperedCapsuleConstraints);
+		MemCpy(pNewClothMesh->m_pTaperedCapsuleConstraints, pTemplateClothMesh->m_pTaperedCapsuleConstraints, sizeof(TRndClothMeshTaperedCapsule) * pTemplateClothMesh->m_numOfTaperedCapsuleConstraints);
+	}
+
+	if (pTemplateClothMesh->m_numOfTriangleTaperedCapsuleConstraints > 0)
+	{
+		pNewClothMesh->m_pTriangleTaperedCapsuleConstraints = (TRndClothMeshTaperedCapsule*)AllocMemoryAlignedForCloth(sizeof(TRndClothMeshTaperedCapsule) * pTemplateClothMesh->m_numOfTriangleTaperedCapsuleConstraints);
+		MemCpy(pNewClothMesh->m_pTriangleTaperedCapsuleConstraints, pTemplateClothMesh->m_pTriangleTaperedCapsuleConstraints, sizeof(TRndClothMeshTaperedCapsule) * pTemplateClothMesh->m_numOfTriangleTaperedCapsuleConstraints);
+	}
+
+	if (pTemplateClothMesh->m_numOfVertices > 0)
+	{
+		pNewClothMesh->m_pNormals = (TRndClothMeshVector*)AllocMemoryAlignedForCloth(sizeof(TRndClothMeshVector) * pTemplateClothMesh->m_numOfVertices);
+		pNewClothMesh->m_pTangents = (TRndClothMeshVector*)AllocMemoryAlignedForCloth(sizeof(TRndClothMeshVector) * pTemplateClothMesh->m_numOfVertices);
+		pNewClothMesh->m_pBitangents = (TRndClothMeshVector*)AllocMemoryAlignedForCloth(sizeof(TRndClothMeshVector) * pTemplateClothMesh->m_numOfVertices);
+		MemCpy(pNewClothMesh->m_pNormals, pTemplateClothMesh->m_pNormals, sizeof(TRndClothMeshVector) * pTemplateClothMesh->m_numOfVertices);
+		MemCpy(pNewClothMesh->m_pTangents, pTemplateClothMesh->m_pTangents, sizeof(TRndClothMeshVector) * pTemplateClothMesh->m_numOfVertices);
+		MemCpy(pNewClothMesh->m_pBitangents, pTemplateClothMesh->m_pBitangents, sizeof(TRndClothMeshVector) * pTemplateClothMesh->m_numOfVertices);
+	}
+
+	pNewClothMesh->SetEnabled(pTemplateClothMesh->m_bIsActive);
+	AddClothMeshToList(pNewClothMesh);
+	return pNewClothMesh;
+}
 
 
 
@@ -2023,7 +2023,7 @@ template TRndClothMeshData_TaperedCapsule** TArray<TRndClothMeshData_TaperedCaps
 // STUB: SHH 0x1102f720 ?SaveToArchive@TRndClothMeshData@@QAEXAAUTArchive@@@Z // The serialized cloth-data field order and archive tags still need reconstruction.
 // STUB: SHH 0x110303c0 ?LoadFromArchive@TRndClothMeshData@@QAEXAAUTArchive@@@Z // The archive version branches, typed allocation, and element reads remain open.
 
-// STUB: SHH 0x110326f0 ?CreateFromTemplate@TRndClothMesh@@SAPAU1@PBU1@@Z // The clone operation still needs ownership of copied and shared buffer allocations.
+
 
 
 // STUB: SHH 0x11033480 ?LoadFromArchive@TRndClothMesh@@QAEXAAUTArchive@@@Z // The runtime archive loader still needs version and allocation-path reconstruction.
