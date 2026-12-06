@@ -1,6 +1,6 @@
 // include: c:\slayer\pc
 #include <slayer\stdglobal\StdGlobalResource.h>
-// IStreamedCinematicManager.cpp -- streamed cinematic playback
+#include "../../Slayer/Engine/EAnimation/CineCameraNode.h"
 #include "GObjects/IStreamedCinematicManager.h"
 #include "StdDynArray.hpp"
 #include "../../Slayer/StdGlobal/StdCinematics.h"
@@ -37,7 +37,7 @@ TArray<TGMMesh*> IStreamedCinematicManager::s_dpMeshesToDelete; // GLOBAL: SHH 0
 #include "ICinematicLoader.h"
 #include "../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
 #include "../../Slayer/Engine/eGraphics/VisualHints/RndVisualHint_Texture.h"
-
+#include "../../Slayer/Standard/PC/StdMathMatrix_pc.hpp"
 
 
 
@@ -1025,6 +1025,23 @@ TResource<HavokAnimationAPI::THavokAnimData> IStreamedCinematicManager::QueryObj
 	return anim;
 }
 
+void IStreamedCinematicManager::ElapseCamera(int iShotIndex, float fElapsed) // FUNCTION: SHH 0x1076cc50
+{
+	if (m_assetData->ContainsCameraData())
+	{
+		bool status = false;
+		if (!m_assetData->ContainsCameraData())
+		{
+			ObjLog(TString("IStreamedCinematicManager::ElapseCamera '%s' assetData does not contain a camera!", m_instanceName.ToCharPtr()));
+			return;
+		}
+		if (!m_assetData->ValidCameraShot(m_iShotIndex))
+		{
+			ObjLog(TString("IStreamedCinematicManager::ElapseCamera '%s' assetData camera anim does not contain a shot with the requested index %d!", m_instanceName.ToCharPtr(), m_iShotIndex));
+			return;
+		}
+		TCineCameraNode nodeData;
+		status = TAnimationAPI::Anim_GetCameraData(m_assetData->GetCameraAnim(m_iShotIndex), fElapsed, nodeData, 0);
 
 
 
@@ -1034,50 +1051,33 @@ TResource<HavokAnimationAPI::THavokAnimData> IStreamedCinematicManager::QueryObj
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		ASSERT(status);
+		TQuat q(nodeData.rotation.x, nodeData.rotation.y, nodeData.rotation.z, nodeData.rotation.w);
+		TMatrix4 mCam;
+		mCam = MMatrixFromQuat(q);
+		mCam.rl = TVector(nodeData.translation.x, nodeData.translation.y, nodeData.translation.z);
+		float width, height;
+		TRndDeviceManager::GetCanvasResolution(width, height, NULL);
+		float InvAspectRatio = height / width;
+		float radians = nodeData.fov * 0.5f * (3.14159265358979323846f / 180.0f);
+		float vertFOVradians = MATan(1.0f, tanf(radians) * InvAspectRatio);
+		float camFOV = vertFOVradians * 2.0f * static_cast<float>(180.0 / 3.14159265358979323846);
+		mCam.rx *= -1.0f;
+		mCam.rz *= -1.0f;
+		if (m_cameraTransformIsSet)
+		{
+			mCam = mCam * m_cameraTransform;
+		}
+		ICameraControlManager* pCamera = TGO::Interface_MasterCamera();
+		if (!pCamera->IsCameraLocked())
+		{
+			pCamera->SetCameraLocked(true);
+			TSoundAPI::GetSingleton()->StartDuck();
+		}
+		pCamera->SetLockedCameraMatrix(mCam);
+		pCamera->SetLockedFOV(camFOV);
+	}
+}
 
 
 
@@ -2166,7 +2166,6 @@ template void opt::detail::MoveOpt<IStreamedCinematicManager::TUnfoundObject*, I
 
 // STUB: SHH 0x1076c270 ?CinObjects_SetShot@IStreamedCinematicManager@@QAEXH@Z // Needs the streaming, asset, or audio state updates and their original calls.
 
-// STUB: SHH 0x1076cc50 ?ElapseCamera@IStreamedCinematicManager@@QAEXHM@Z // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x1076d820 ?Tick@IStreamedCinematicManager@@UAEXABUTGTickParams@@@Z // Needs the streaming, asset, or audio state updates and their original calls.
 
 
