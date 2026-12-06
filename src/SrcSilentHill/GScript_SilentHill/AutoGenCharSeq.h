@@ -621,6 +621,8 @@ extern short sq_idx_BloodBoss_Bi_Idle;
 extern short sq_idx_BloodBoss_Bi_WalkF;
 extern short sq_idx_BloodBoss_Bi_TurnL90;
 extern short sq_idx_BloodBoss_Bi_TurnR90;
+extern short sq_idx_BloodBoss_Bi_R1_LLegL;
+extern short sq_idx_BloodBoss_Bi_R1_RLegR;
 extern short sq_idx_BloodBoss_Bi_Taunt;
 extern short sq_idx_Human_Stunned_Base;
 extern short sq_idx_Pistol_Reload_1st;
