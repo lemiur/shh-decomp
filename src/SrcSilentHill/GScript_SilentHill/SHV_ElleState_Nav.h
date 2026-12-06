@@ -52,4 +52,29 @@ struct TScriptState_elle_navigation : public scripting::TScriptStateImpl<T>
 	}
 };
 
+template <class T>
+void TScriptState_elle_navigation<T>::SetAnim()
+{
+	T& c = *this->m_character;
+	c.Blend(STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 0.0f, 220.0f) ? c.sOmni_NavF : c.sOmni_NavB, 15, 25, false);
+	{
+		bool bRunning = c.replicatedControls.ctrlSpeed >= c.Walk_Stick_Max || MathMax(MAbs(c.rLastNavX), MAbs(c.rLastNavZ)) >= c.Walk_Stick_Max ? true : false;
+		c.nav_State = bRunning ? RUNNING : (c.InShallowLiquid() ? SPLASHING : WALKING);
+		c.IntendedBlendRatio = bRunning ? 1.0f : 0.0f;
+		c.Nav_UpdateStickControl();
+	}
+}
+
+template <class T>
+bool TScriptState_elle_navigation<T>::ScoreControl()
+{
+	T& c = *this->m_character;
+	{
+		bool bBumpAllowsNav = c.bBump_DetectionAllowed ? c.bBump_AllowNav : 1;
+		bool bStickNav = !(c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min) && !c.IsSqCat(TBitField<96>(_sqcat_attack, _sqcat_reaction, _sqcat_grab, _sqcat_grabreact, _sqcat_block, _sqcat_counter), 0) && bBumpAllowsNav ? true : false;
+		bool bDecelerating = this == c.GetCurrentState() && MathMax(MAbs(c.rLastNavX), MAbs(c.rLastNavZ)) != 0.0f ? true : false;
+		return bStickNav || bDecelerating;
+	}
+}
+
 #endif

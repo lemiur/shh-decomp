@@ -569,6 +569,10 @@ template void TScriptState_elle_navigation<char_script_Elle>::Init();
 template void TScriptState_elle_navigation<char_script_Elle>::Enter();
 // FUNCTION: SHH 0x10910350 ?Exit@?$TScriptState_elle_navigation@Uchar_script_Elle@@@@UAEXXZ
 template void TScriptState_elle_navigation<char_script_Elle>::Exit();
+// FUNCTION: SHH 0x109103b0 ?SetAnim@?@Uchar_script_Elle@@@@UAEXXZ
+template void TScriptState_elle_navigation<char_script_Elle>::SetAnim();
+// FUNCTION: SHH 0x10910680 ?ScoreControl@?@Uchar_script_Elle@@@@UAE_NXZ
+template bool TScriptState_elle_navigation<char_script_Elle>::ScoreControl();
 // FUNCTION: SHH 0x109119c0 ?ExecuteMoves@?$TScriptState_elle_navigation@Uchar_script_Elle@@@@UAEXM@Z
 template void TScriptState_elle_navigation<char_script_Elle>::ExecuteMoves(float);
 // FUNCTION: SHH 0x109119e0 ?DuringCommitted@?$TScriptState_elle_navigation@Uchar_script_Elle@@@@UAEXM@Z
