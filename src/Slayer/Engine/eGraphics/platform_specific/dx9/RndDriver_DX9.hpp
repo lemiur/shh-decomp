@@ -406,4 +406,54 @@ inline void TRndDriver::SetStreamSource(const unsigned char streamNum, TRndVerte
 	gpD3DDevice->SetStreamSource(streamNum, pVB ? pVB->GetBuffer() : 0, offset, stride);
 }
 
+#include "../../../../Standard/StdColor.h"
+
+inline void TRndDriver::ClearFrameBuffer(unsigned int clearFlags, TColor color, float depth, unsigned int stencil)
+{
+	unsigned int d3dFlags = 0;
+	unsigned int dirtyFlags = 0;
+	if ((clearFlags & 1) && TRndPlatformDriver::m_frameBuffer.m_buffer[0].m_pTexture && (TRndPlatformDriver::m_frameBuffer.m_buffer[0].m_pTexture->m_flags & 2))
+	{
+		d3dFlags |= D3DCLEAR_TARGET;
+		dirtyFlags |= 1;
+		TRndPlatformDriver::m_frameBuffer.m_buffer[0].m_pTexture->m_flags &= ~0x40;
+	}
+	if ((clearFlags & 2) && TRndPlatformDriver::m_frameBuffer.m_buffer[1].m_pTexture && (TRndPlatformDriver::m_frameBuffer.m_buffer[1].m_pTexture->m_flags & 2))
+	{
+		d3dFlags |= D3DCLEAR_TARGET;
+		dirtyFlags |= 2;
+		TRndPlatformDriver::m_frameBuffer.m_buffer[1].m_pTexture->m_flags &= ~0x40;
+	}
+	if ((clearFlags & 4) && TRndPlatformDriver::m_frameBuffer.m_buffer[2].m_pTexture && (TRndPlatformDriver::m_frameBuffer.m_buffer[2].m_pTexture->m_flags & 2))
+	{
+		d3dFlags |= D3DCLEAR_TARGET;
+		dirtyFlags |= 4;
+		TRndPlatformDriver::m_frameBuffer.m_buffer[2].m_pTexture->m_flags &= ~0x40;
+	}
+	if ((clearFlags & 8) && TRndPlatformDriver::m_frameBuffer.m_buffer[3].m_pTexture && (TRndPlatformDriver::m_frameBuffer.m_buffer[3].m_pTexture->m_flags & 2))
+	{
+		d3dFlags |= D3DCLEAR_TARGET;
+		dirtyFlags |= 8;
+		TRndPlatformDriver::m_frameBuffer.m_buffer[3].m_pTexture->m_flags &= ~0x40;
+	}
+	if ((clearFlags & 0x10) && TRndPlatformDriver::m_frameBuffer.m_buffer[4].m_pTexture && (TRndPlatformDriver::m_frameBuffer.m_buffer[4].m_pTexture->m_flags & 4))
+	{
+		d3dFlags |= D3DCLEAR_ZBUFFER;
+		dirtyFlags |= 0x10;
+		TRndPlatformDriver::m_frameBuffer.m_buffer[4].m_pTexture->m_flags &= ~0x40;
+	}
+	if ((clearFlags & 0x20) && TRndPlatformDriver::m_frameBuffer.m_buffer[4].m_pTexture && (TRndPlatformDriver::m_frameBuffer.m_buffer[4].m_pTexture->m_flags & 4))
+	{
+		d3dFlags |= D3DCLEAR_STENCIL;
+		dirtyFlags |= 0x10;
+		TRndPlatformDriver::m_frameBuffer.m_buffer[4].m_pTexture->m_flags &= ~0x40;
+	}
+	if (d3dFlags)
+	{
+		if (d3dFlags)
+			gpD3DDevice->Clear(0, 0, d3dFlags, color.GetUlong(), depth, stencil);
+		TRndPlatformDriver::m_frameBufferFlags |= dirtyFlags & TRndPlatformDriver::m_frameBufferWriteable;
+	}
+}
+
 #endif
