@@ -324,6 +324,40 @@ inline void TRndPixelLight::SetRange(float r)
 	SetFarClip(r);
 }
 
+inline void TRndPixelLight::SetOuter(float r) // FUNCTION: SHH 0x10466790
+{
+	SetFOV(r);
+	if (r == m_innerAngle)
+	{
+		m_cosInnerAngle = MCos(m_innerAngle * 0.5 - 0.001745329238474369);
+	}
+	m_cosOuterAngle = MCos(r * 0.5);
+}
+
+inline void TRndPixelLight::SetInner(float r) // FUNCTION: SHH 0x10466860
+{
+	m_innerAngle = r;
+	if (r == GetFOV())
+	{
+		m_cosInnerAngle = MCos(r * 0.5 - 0.001745329238474369);
+	}
+	else
+	{
+		m_cosInnerAngle = MCos(r * 0.5);
+	}
+}
+
+// Retail asserts on rndlight.hpp line 112.
+inline void TRndPixelLight::SetAttenuationType(TRndLightAttenuationType attenuationType, float power) // STUB: SHH 0x10466680 // the assert's __LINE__ is 112
+{
+	ASSERTMSG((m_usageFlags & RND_CAMUSAGE_LIMITED_ACCESS)==0, "Can not edit a sector light!");
+	m_attenuationType = attenuationType;
+	if (m_attenuationType == RND_LIGHT_ATTENUATION_LINEAR)
+		m_attenuationPower = 1.0f;
+	else
+		m_attenuationPower = power;
+}
+
 // rndcolor.h:24; TRGB is complete here, through RndCamera.hpp.
 inline TRndColorConvert::TRndColorConvert(const TRGB& col)
 {

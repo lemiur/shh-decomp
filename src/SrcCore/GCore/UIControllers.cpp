@@ -1664,25 +1664,25 @@ void _UI::TUIControllerTextureSwitcher::GetOptions(TOptionsList& aOptionsList) /
 	aOptionsList.Opt_AddString("NewTextureFileName", m_newTextureFileName, 0);
 }
 
-void _UI::TUIControllerTextureSwitcher::PreCache() // STUB: SHH 0x107ee4c0
+void _UI::TUIControllerTextureSwitcher::PreCache() // FUNCTION: SHH 0x107ee4c0
 {
 	TUIController::PreCache();
-	TFileName filename(m_newTextureFileName, LOWERCASE);
-	TResource_Base* pResBase = IStandard->base.pIF->pRes->PreCache(filename, RESOURCETYPE_TEXTURE, 0);
+	TResource_Base* pResBase = IStandard->base.pIF->pRes->PreCache(m_newTextureFileName, RESOURCETYPE_TEXTURE, 0);
 	if (pResBase)
 		pResBase->m_flags |= 0x2000;
 
 
+
 }
 
-void _UI::TUIControllerTextureSwitcher::Init() // STUB: SHH 0x107ee550
+void _UI::TUIControllerTextureSwitcher::Init() // FUNCTION: SHH 0x107ee550
 {
 	TUIController::Init();
 	if (!m_bDelayLockUntilTrigger)
 	{
-		TFileName filename(m_newTextureFileName, LOWERCASE);
-		m_pTexture.m_pResBase = IStandard->base.pIF->Res()->GetResource(TIDString(filename.GetFile(REMOVE_EXT)), RESOURCETYPE_TEXTURE);
+		IStandard->base.pIF->pRes->GetResource(m_pTexture, m_newTextureFileName, RESOURCETYPE_TEXTURE);
 		IStandard->base.pIF->Res()->Lock(m_pTexture.m_pResBase, 0);
+
 	}
 }
 
@@ -1721,11 +1721,11 @@ void _UI::TUIControllerMeshSwitcher::GetOptions(TOptionsList& aOptionsList) // F
 	aOptionsList.Opt_AddString("NewMeshFileName", m_newMeshFileName, 0);
 }
 
-void _UI::TUIControllerMeshSwitcher::Init() // STUB: SHH 0x107ee800
+void _UI::TUIControllerMeshSwitcher::Init() // FUNCTION: SHH 0x107ee800
 {
 	TUIController::Init();
-	TFileName filename(m_newMeshFileName, LOWERCASE);
-	IStandard->base.pIF->pRes->PreCache(filename, RESOURCETYPE_MODEL, 0);
+	IStandard->base.pIF->pRes->PreCache(m_newMeshFileName, RESOURCETYPE_MODEL, 0);
+
 
 }
 
@@ -2041,13 +2041,13 @@ void _UI::TUIControllerMovie::GetOptions(TOptionsList& aOptionsList) // FUNCTION
 	TUIController::GetOptions(aOptionsList);
 }
 
-void _UI::TUIControllerMovie::PreCache() // STUB: SHH 0x107ef690
+void _UI::TUIControllerMovie::PreCache() // FUNCTION: SHH 0x107ef690
 {
 	TUIController::PreCache();
 	if (IsMemoryFile())
 	{
-		TFileName filename(m_movieName, LOWERCASE);
-		IStandard->base.pIF->pRes->PreCache(filename, RESOURCETYPE_BINK_MOVIE, 0);
+		IStandard->base.pIF->pRes->PreCache(m_movieName, RESOURCETYPE_BINK_MOVIE, 0);
+
 	}
 }
 

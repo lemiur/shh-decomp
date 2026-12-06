@@ -25,9 +25,9 @@ namespace _UI { struct TUILightScreenItem; }
 #include "GObjects/IWeapon.h"
 #include "../GMesh/GMMesh.h"
 #include "../GMesh/GMAttachment.h"
-#include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
+#include "../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
 #include <algorithm>
-
+#include "../GMesh/GMMeshSpec.h"
 
 
 
@@ -1443,7 +1443,7 @@ void _UI::ScaleForResolution(TVector& screenPositon) // FUNCTION: SHH 0x108002c0
 
 
 
-_UI::TUILightScreenItem::TUILightScreenItem(TUIScreenItem* pParent, TUIScreen* pScreen) // STUB: SHH 0x10800330 // The allocation cleanup lands at a different unwind frame offset.
+_UI::TUILightScreenItem::TUILightScreenItem(TUIScreenItem* pParent, TUIScreen* pScreen) // FUNCTION: SHH 0x10800330 // The allocation cleanup lands at a different unwind frame offset.
 	: TUIScreenItem(pParent, pScreen), m_color(255, 255, 255, 255), m_pLight(0), m_range(100)
 {
 	m_pLight = new TRndPixelLight(RND_LIGHT_OMNI);
@@ -1571,62 +1571,63 @@ TGMAttachment* _UI::TUIMeshScreenItem::GetAttachment(TIDString name) const // FU
 	return 0;
 }
 
-void _UI::TUIMeshScreenItem::SetMesh(const TString& meshName) // STUB: SHH 0x10800f80
+void _UI::TUIMeshScreenItem::SetMesh(const TString& meshName) // FUNCTION: SHH 0x10800f80
 {
+	if (m_pMesh && Mem_DataIsInGlobalHeap(m_pMesh))
+		return;
+	if (meshName.IsEmpty())
+		return;
+	ReleaseMeshAndWeapon();
 
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
+	TGMMeshSpec meshSpec;
+	meshSpec.m_file.Set(meshName);
+	m_pMesh = new TGMMesh();
+	if (IsStreamed())
+		IStandard->base.pIF->pRes->BeginStreamGroup(GetStreamGroup()->GetStreamGroupIndex());
+	if (!m_pMesh->Load(meshSpec))
+	{
+		delete m_pMesh;
+		m_pMesh = 0;
+		return;
+	}
+	if (IsStreamed())
+		IStandard->base.pIF->pRes->EndStreamGroup();
+	if (IsStreamed() && !m_pMesh->m_pModel.IsResourceValid())
+	{
+		m_pMesh->m_pModel.GetResourceBase()->m_flags |= (Threading_GetCurrentThreadId() == TResourceManager::s_streamingThread) ? 4 : 2;
+	}
+	unsigned short meshIDX;
+	if (m_pMesh->m_pModel->GetMesh(TIDStringLiteral("Glow"), meshIDX))
+	{
+		TRndRenderable* pRenderable = m_pMesh->m_pModel->GetMesh(meshIDX);
+		if (pRenderable)
+			pRenderable->m_stateFlags += 4;
+	}
+	GetMeshCenter();
+	AddModelToLights();
 }
 
-void _UI::TUIMeshScreenItem::SetWeapon(const IWeapon* pWeapon, TIDString& glowName) // STUB: SHH 0x10801340
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void _UI::TUIMeshScreenItem::SetWeapon(const IWeapon* pWeapon, TIDString& glowName) // FUNCTION: SHH 0x10801340
 {
 	if (!pWeapon)
 		return;
@@ -1673,11 +1674,12 @@ void _UI::TUIMeshScreenItem::GetMeshCenter() // FUNCTION: SHH 0x108014e0
 	}
 }
 
-void _UI::TUIMeshScreenItem::AddModelToLights() // STUB: SHH 0x108015a0
+void _UI::TUIMeshScreenItem::AddModelToLights() // FUNCTION: SHH 0x108015a0
 {
 	if (m_pMesh->m_pModel.IsResourceValid())
 	{
-		for (int i = 0, count = m_dLightList.Length(); i < count; ++i)
+		int i = 0;
+		for (int nLights = m_dLightList.Length(); i < nLights; ++i)
 		{
 			if (m_dLightList[i]->GetLight())
 				m_dLightList[i]->GetLight()->AddToRenderable(m_pMesh->m_pModel.GetPtr());
@@ -1720,46 +1722,47 @@ void _UI::TUIMeshScreenItem::CreateLightList() // FUNCTION: SHH 0x108018e0
 	}
 }
 
-void _UI::TUIMeshScreenItem::Init() // STUB: SHH 0x10801a10
+void _UI::TUIMeshScreenItem::Init() // FUNCTION: SHH 0x10801a10
 {
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
+	TUIStreamingScreenItem::Init();
+	CreateLightList();
+	if (IsStreamed())
+	{
+		if (!Mem_IsInLevelHeap())
+			return;
+		IStandard->base.pIF->pRes->BeginStreamGroup(GetStreamGroup()->GetStreamGroupIndex());
+		TFileName meshFileName(m_meshFileName, LOWERCASE);
+		if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryResourceExists(meshFileName, RESOURCETYPE_BINARY_GAT))
+		{
+			TResource_Base* pRes = IStandard->base.pIF->pRes->GetResource(meshFileName, RESOURCETYPE_BINARY_GAT);
+			IStandard->base.pIF->pRes->Lock(pRes, 0);
+		}
+		else if (IStandard->base.pIF->pRes->QueryResourceExists(meshFileName, RESOURCETYPE_GAT))
+		{
+			TResource_Base* pRes = IStandard->base.pIF->pRes->GetResource(meshFileName, RESOURCETYPE_GAT);
+			IStandard->base.pIF->pRes->Lock(pRes, 0);
+		}
+		if (IStandard->base.pIF->pRes->QueryResourceExists(m_meshFileName, RESOURCETYPE_MATERIAL))
+		{
+			TResource_Base* pRes = IStandard->base.pIF->pRes->GetResource(m_meshFileName, RESOURCETYPE_MATERIAL);
+			IStandard->base.pIF->pRes->Lock(pRes, 0);
+		}
+		IStandard->base.pIF->pRes->EndStreamGroup();
+	}
+	else
+	{
+		SetMesh(m_meshFileName);
+	}
 }
+
+
+
+
+
+
+
+
+
 
 void _UI::TUIMeshScreenItem::FreeLevelData() // FUNCTION: SHH 0x10801d80
 {
