@@ -78,7 +78,7 @@ struct TFXStripInterpolator
 	float GetInterpolant() const
 	{
 		float t = m_elapsed / m_time;
-		return MMin(MMax(t, 0.0f), 1.0f);
+		return MathMin(MathMax(t, 0.0f), 1.0f);
 	}
 
 	T GetCurrent() const
