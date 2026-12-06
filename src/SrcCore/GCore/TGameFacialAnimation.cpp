@@ -23,7 +23,7 @@ TPhonemeInfo TGameFacialAnimation::m_phonemeInfo[256];
 #include <stdio.h>
 static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 // include: c:\slayer\PC
-
+#include "GSound.h"
 
 
 
@@ -394,54 +394,54 @@ void TGameFacialAnimation::InitHeadTracking(void* hndSkelInstance, int nSightJoi
 
 
 
+void TGameFacialAnimation::Tick(float elapsed) // STUB: SHH 0x10874070 // Retail declines 2nd TVector::operator+ inline on mtx.rl expression.
+{
+	if (m_bInCinematic && !m_bHandOnlyMode && m_pFacialAnimation)
+	{
+		Log(TString("Switching to hand animation mode"));
+		SwitchToHandAnimation(0.16f);
+	}
+	else if (!m_bInCinematic && m_bHandOnlyMode)
+	{
+		RestoreFromHandAnimation(0.1f);
+		Log(TString("Leaving hand animation mode"));
+	}
 
 
 
+	if (m_bInCinematic && m_pPhonemeData)
+	{
+		m_pFacialAnimation->SetAEToFAEInterp(3, 1.0f, 0.18f);
+		m_pFacialAnimation->SetAEToFAEInterp(4, 1.0f, 0.18f);
+	}
 
 
+	if (m_pFacialAnimation && m_initialized)
+	{
+		TickPhonemePlayback(elapsed);
+		TickEmotion(elapsed);
+		UpdateHeadBob(elapsed);
+		TickHead(elapsed);
+		if (m_pFacialAnimation)
+			m_pFacialAnimation->Tick(elapsed);
 
+		if (TGO::GetCamera() && m_bFacialDebug)
+		{
+			TMatrix4 mtx;
+			TAnimationAPI::Skel_GetBoneTransformInWorldSpace(m_hndSkelInstance, m_iSightIndex, mtx);
+			mtx.rl = mtx.rl + mtx.rx * 2.0f + mtx.ry * 20.0f;
+			m_dbgLoc_Mouth.UpdateMatrix(mtx);
 
+			float MouthInterp = m_pFacialAnimation->GetAEToFAEInterp(3);
+			float EyeInterp = m_pFacialAnimation->GetAEToFAEInterp(2);
+			float HeadInterp = m_pFacialAnimation->GetAEToFAEInterp(4);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			m_dbgGraph_Mouth.RenderNormalizedValue(MouthInterp);
+			m_dbgGraph_Eyelid.RenderNormalizedValue(EyeInterp);
+			m_dbgGraph_Head.RenderNormalizedValue(HeadInterp);
+		}
+	}
+}
 
 
 
@@ -545,120 +545,120 @@ void TGameFacialAnimation::RestoreFromHandAnimation(float tweenTime) // FUNCTION
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TGameFacialAnimation::TickPhonemePlayback(float elapsed) // STUB: SHH 0x10874a40 // 99.1%: fNextTime/fPctTween/fLength stack slots rotated.
+{
+	if (m_pPhonemeData)
+	{
+		if (m_pSound && !m_pSound->IsPlaying() && !m_pSound->IsPreparing() && m_pSound->GetElapsedTimeSincePlay() > 0.2f)
+		{
+			StopPhonemeData();
+			return;
+		}
+
+		if (m_pSound && m_pSound->IsPlaying())
+		{
+			m_fCurrentTime = m_pSound->GetElapsedTimeSincePlay();
+
+			if (m_fCurrentTime >= 0.0f)
+			{
+				m_owner->SetDirty();
+
+				bool bForce = false;
+				bool bNewWord = TickWord();
+				bool bNewPhoneme = TickPhoneme();
+
+				if (m_pPhonemeData)
+				{
+					if (bNewPhoneme || bNewWord || m_bInDipthong)
+					{
+						TPhoneme* pPhoneme = m_pPhonemeData->GetPhoneme(static_cast<unsigned short>(m_iCurrentPhoneme));
+						float fNextTime = 0.0f;
+
+						unsigned char iCurrentViseme = pPhoneme->m_viseme;
+						ePhonemeType eCurrentType = m_phonemeInfo[iCurrentViseme].m_eType;
+						ePhonemeVisibility eCurrentVisibility = m_phonemeInfo[iCurrentViseme].m_eVisibility;
+
+						if (m_iCurrentPhoneme < m_pPhonemeData->GetPhonemeCount() - 1)
+						{
+							TPhoneme* pPhonemeNext = 0;
+							pPhonemeNext = m_pPhonemeData->GetPhoneme(static_cast<unsigned short>(m_iCurrentPhoneme + 1));
+							fNextTime = pPhonemeNext->GetTime();
+
+							if (eCurrentVisibility == PHNVIS_VISIBLE && m_phonemeInfo[pPhonemeNext->m_viseme].m_eVisibility != PHNVIS_VISIBLE && m_iCurrentPhoneme < m_pPhonemeData->GetPhonemeCount() - 2 && pPhonemeNext->m_viseme != 'X' && pPhonemeNext->m_viseme != 'x')
+							{
+								TPhoneme* pPhonemeNextNext = m_pPhonemeData->GetPhoneme(static_cast<unsigned short>(m_iCurrentPhoneme + 2));
+								fNextTime = pPhonemeNextNext->GetTime();
+							}
+						}
+
+						if (m_bInDipthong)
+						{
+							float fChangeTime = static_cast<float>((fNextTime - m_fDipthongStart) / 3.0 + m_fDipthongStart);
+							if (m_fCurrentTime < fChangeTime)
+								return;
+						}
+
+						float fConstantTween = 0.05f;
+						float fPctTween = 0.35f;
+						float fTweenTime = 0.06f;
+
+						if (m_phonemeInfo[iCurrentViseme].m_iColumn <= 1 && eCurrentType != PHNTYPE_GLIDE)
+						{
+							fConstantTween = 0.0f;
+							fPctTween = 0.25f;
+							bForce = true;
+						}
+						else if (eCurrentType == PHNTYPE_GLIDE && eCurrentVisibility == PHNVIS_BARELY && !bNewWord)
+						{
+							fConstantTween = 0.15f;
+							fPctTween = 0.35f;
+							fTweenTime = 0.078f;
+						}
+						else if (eCurrentVisibility == PHNVIS_INVISIBLE && !bNewWord)
+						{
+							fConstantTween = 0.2f;
+							fPctTween = 0.35f;
+							fTweenTime = 0.078f;
+						}
+						else if (iCurrentViseme == 'x' || iCurrentViseme == 'X')
+						{
+							fConstantTween = 0.2f;
+							fPctTween = 0.35f;
+							fTweenTime = 0.096f;
+						}
+
+						float fLength = fNextTime - m_fCurrentTime;
+
+						if (eCurrentType == PHNTYPE_DIPTHONG)
+						{
+							fPctTween = 0.16f;
+							if (m_bInDipthong)
+							{
+								Set(3, m_phonemeInfo[iCurrentViseme].m_iSecondFrame, 0.05f, 0.0f, true);
+								m_bInDipthong = false;
+								return;
+							}
+							else
+							{
+								m_bInDipthong = true;
+								m_fDipthongStart = m_fCurrentTime;
+							}
+						}
+						else
+						{
+							m_bInDipthong = false;
+						}
+
+						if (fTweenTime >= 0.05f || bForce)
+						{
+							SetViseme(iCurrentViseme, fTweenTime);
+						}
+					}
+				}
+			}
+		}
+	}
+}
 
 
 
@@ -1485,11 +1485,13 @@ void TGameFacialAnimation::SetHeadTrackBlocked(bool bBlocked) // FUNCTION: SHH 0
 	m_bHeadTrackBlocked = bBlocked;
 }
 
-void TGameFacialAnimation::HeadTrackingTempDisable(float seconds) // STUB: SHH 0x10877e10
+void TGameFacialAnimation::HeadTrackingTempDisable(float seconds) // STUB: SHH 0x10877e10 // File-static ValidateName (0x10877e40) sits inside retail map extent.
 {
 	m_headTrackingTempDisableCountdown = seconds;
 	m_fHeadTrackTween = 1.0f;
 }
+
+// FUNCTION: SHH 0x10877e40 static ValidateName
 
 // FUNCTION: SHH 0x10879d90 ??0?$TArray@UTEmotionSystem_Expression@@@@QAE@XZ
 // FUNCTION: SHH 0x1087a100 ?Get@?$TMap@UTIDString@@G@@QBE_NABUTIDString@@AAG@Z
