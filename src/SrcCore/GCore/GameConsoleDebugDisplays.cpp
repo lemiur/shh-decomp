@@ -33,9 +33,9 @@ TAnimCamTraceCollPt TConsoleDebugDisplayAnimatedCamera::m_dummyPt;
 bool TConsoleDebugDisplayAnimatedCamera::m_isShown;
 bool TConsoleDebugDisplayAnimatedCamera::m_isForcingPlay;
 int TConsoleDebugDisplayAnimatedCamera::m_curAttempt;
-void Mem_QueryAllocations(unsigned int* pNews, unsigned int* pDeletes);
+// include: c:\slayer\pc\slayer\engine\egraphics
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
-#include "../../Slayer/Engine/eGraphics/Scene/RndScene.h"
+#include "Scene/RndScene.h"
 #include "../../Slayer/Engine/eGraphics/system/RndDisplayManager.h"
 #include <stdlib.h>
 #include "StdMathTrig.h"
@@ -51,7 +51,7 @@ struct TStreamingBucketSizeMeter
 	TRGBA color;
 	bool bFill;
 };
-
+void Mem_QueryAllocations(unsigned int* pNews, unsigned int* pDeletes);
 bool TConsoleDebugDisplayStreaming::s_forceRender;
 TStreamingBucketSizeMeter TConsoleDebugDisplayStreaming::s_SizeMeters[16];
 // GLOBAL: SHH 0x11a73250
