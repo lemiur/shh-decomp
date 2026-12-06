@@ -1093,71 +1093,71 @@ bool TSpecialFXConsoleDisplay::Editing() const // FUNCTION: SHH 0x1080f640
 	return m_eUserInputState == VARIABLE_EDIT;
 }
 
-void TSpecialFXDbgDisplay::Tick() // STUB: SHH 0x1080f660 // Verify editing-state and command processing in the display tick.
+void TSpecialFXDbgDisplay::Tick() // FUNCTION: SHH 0x1080f660
 {
-	// statement
-	// statement
-	// statement
+	TSpecialFXConsoleDisplay* pMaster = rtti_cast<TSpecialFXConsoleDisplay>(m_pMaster);
+	ASSERT(pMaster);
+	if (!pMaster->Editing() && m_startEditCommands.On(false) && m_bFocus)
+	{
+		SetInputHasBeenUsed(true);
+		pMaster->SetEditing(true);
+		for (int i = m_dpElements.Length() - 1; i >= 0; i--)
+		{
+			m_dpElements[i]->SetCanHaveFocus(true);
+		}
+		m_dpElements[m_focus]->Tick();
+		ASSERT(rtti_cast<TI_C_D_D_ElementEdit>(m_dpElements[m_focus]));
+		m_oldIndent = m_indent;
+		SetIndent(0);
+		m_focus = 0;
+	}
+	else if (pMaster->Editing())
+	{
+		TI_C_D_D_ElementEdit* editElm = rtti_cast<TI_C_D_D_ElementEdit>(m_dpElements[m_focus]);
+		if (editElm->Editing())
+		{
+			TI_C_D_D_ElementGroup::Tick();
+		}
+		else
+		{
+			if (m_endEditCommands.On(true))
+			{
+				pMaster->SetEditing(false);
+				SetIndent(m_oldIndent);
+				for (int i = m_dpElements.Length() - 1; i >= 0; i--)
+				{
+					m_dpElements[i]->SetCanHaveFocus(false);
+				}
+				editElm->Tick();
+			}
+			else
+			{
+				if (m_valueTickDownCommands.Held(true))
+				{
+					editElm->ValueTickDownFocusElement();
+				}
+				else if (m_valueTickUpCommands.Held(true))
+				{
+					editElm->ValueTickUpFocusElement();
+				}
+				TI_C_D_D_ElementGroup::Tick();
+			}
+			SetGoToPreviousElement(false);
+			SetGoToNextElement(false);
+		}
+	}
+	else
+	{
+		TI_C_D_D_ElementGroup::Tick();
+	}
 
-	// statement
-	// statement
-	// statement
 
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-
-
-
-
-	// statement
 
 }
 
 
 
-TSpecialFXDbgDisplay::TSpecialFXDbgDisplay(TInteractiveConsoleDebugDisplay* pMaster, const TString& title) : TI_C_D_D_ElementGroup(pMaster, title), m_bEditing(false), m_startEditCommands(pMaster), m_endEditCommands(pMaster), m_valueTickUpCommands(pMaster), m_valueTickDownCommands(pMaster) // STUB: SHH 0x1080fa50 // Verify constructor command registration and member cleanup.
+TSpecialFXDbgDisplay::TSpecialFXDbgDisplay(TInteractiveConsoleDebugDisplay* pMaster, const TString& title) : TI_C_D_D_ElementGroup(pMaster, title), m_bEditing(false), m_startEditCommands(pMaster), m_endEditCommands(pMaster), m_valueTickUpCommands(pMaster), m_valueTickDownCommands(pMaster) // FUNCTION: SHH 0x1080fa50
 {
 	TI_C_D_D_ElementGroup::SetStandard(this, false);
 	m_startEditCommands.AddCommand(0x1c);
@@ -1165,7 +1165,7 @@ TSpecialFXDbgDisplay::TSpecialFXDbgDisplay(TInteractiveConsoleDebugDisplay* pMas
 	m_valueTickDownCommands.AddCommand(0xcb);
 	m_valueTickUpCommands.AddCommand(0xcd);
 	SetCollapsable(true);
-	m_oldIndent = GetIndent();
+	m_oldIndent = m_indent;
 }
 void TSpecialFXDbgDisplay::AddElement(TI_C_D_D_Element* element) // FUNCTION: SHH 0x1080fc40
 {
