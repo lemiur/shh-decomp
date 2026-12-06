@@ -11,6 +11,9 @@
 #include "GCharGrappling.h"
 #include "GO.h"
 #include "TInstRenderData.h"
+#include "GPhysicsData.h"
+#include "GPhysicsInterface.h"
+#include "../../SrcCore/GHavokPhysics/HavokShapes.h"
 // include: c:\slayer\PC\SrcCore\GCore\GObjects
 INSTANCE_IMPLEMENT(IBound, IEntity) // FUNCTION: SHH 0x10e0e340 // FUNCTION: SHH 0x10e0e350 // FUNCTION: SHH 0x10e0e360 // FUNCTION: SHH 0x10e0e370 // FUNCTION: SHH 0x10e0e380
 
@@ -85,6 +88,60 @@ bool IBound::Init() // FUNCTION: SHH 0x10e0e820
 
 	if (!CreateCollision())
 		return false;
+
+	return true;
+}
+
+bool IBound::CreateCollision() // FUNCTION: SHH 0x10e0e950
+{
+	if (!m_CreateCollision)
+	{
+		SetManagerFlags(managerFlags & ~0x40);
+		return true;
+	}
+
+	if (m_BoundType == 1)
+	{
+		TMatrix4 mtx = Mtx_GetWorld();
+		mtx.ry.Set(0.0f, 1.0f, 0.0f);
+		mtx.rx = mtx.ry % mtx.rz;
+		mtx.rx.Normalize();
+		mtx.rz = mtx.rx % mtx.ry;
+		Mtx_SetWorld(mtx, true);
+	}
+
+	physics::InitPhysics(this, physics::TObjectParams());
+	physics::TPhantomProps PhantomProps(PHYSICS_CLASS_ALL_CHARACTERS_TRIGGER);
+
+	switch (m_BoundType)
+	{
+	case 1:
+		if (m_BoundHeight <= 0.0 && m_BoundRadius <= 0.0)
+		{
+			Warning(WARNING_LevelDesign, TString("Object %s has collision with a height, and radius less than or equal to 0. This is invalid.", *m_instanceName.ToString()));
+			return false;
+		}
+		physics::collision::CreatePhantom(this, PhantomProps, physics::CreateShape(physics::TCylinderProps(m_BoundRadius, m_BoundHeight)));
+		break;
+	case 0:
+		if (m_BoundRadius <= 0.0)
+		{
+			Warning(WARNING_LevelDesign, TString("Object %s has collision with a radius less than or equal to 0. This is invalid.", *m_instanceName.ToString()));
+			return false;
+		}
+		PhantomProps.m_offset.y += m_BoundRadius;
+		physics::collision::CreatePhantom(this, PhantomProps, physics::CreateShape(physics::TSphereProps(m_BoundRadius)));
+		break;
+	case 2:
+		if (m_BoundHeight <= 0.0 && m_BoundWidth <= 0.0 && m_BoundDepth <= 0.0)
+		{
+			Warning(WARNING_LevelDesign, TString("Object %s has collision with a height, width, and depth less than or equal to 0. This is invalid.", *m_instanceName.ToString()));
+			return false;
+		}
+		PhantomProps.m_offset.y = m_BoundHeight * 0.5;
+		physics::collision::CreatePhantom(this, PhantomProps, physics::CreateShape(physics::TBoxProps(TVector(m_BoundDepth * 0.5, m_BoundHeight * 0.5, m_BoundWidth * 0.5))));
+		break;
+	}
 
 	return true;
 }
@@ -522,6 +579,57 @@ void ISpecialTriggerBound::Prop_Serialize() // FUNCTION: SHH 0x10e122b0
 	BoundsType.Add("Box");
 	pSD->Prop_AddDrp("Bounds Type", (unsigned int&)m_BoundType, 0, BoundsType)->nSlayEdPropType = 2;
 	pSD->Prop_AddInstPtrList("Objects", m_dObjects, 256, 0)->nSlayEdPropType = 2;
+}
+
+bool ISpecialTriggerBound::Init() // FUNCTION: SHH 0x10e12490
+{
+	if (!IObject::Init())
+		return false;
+
+	if (m_BoundType == 1)
+	{
+		TMatrix4 mtx = Mtx_GetWorld();
+		mtx.ry.Set(0.0f, 1.0f, 0.0f);
+		mtx.rx = mtx.ry % mtx.rz;
+		mtx.rx.Normalize();
+		mtx.rz = mtx.rx % mtx.ry;
+		Mtx_SetWorld(mtx, true);
+	}
+
+	physics::InitPhysics(this, physics::TObjectParams());
+	physics::TPhantomProps PhantomProps(PHYSICS_CLASS_ALL_CHARACTERS_TRIGGER);
+
+	switch (m_BoundType)
+	{
+	case 1:
+		if (m_BoundHeight <= 0.0 && m_BoundRadius <= 0.0)
+		{
+			Warning(WARNING_LevelDesign, TString("Object %s has collision with a height, and radius less than or equal to 0. This is invalid.", *m_instanceName.ToString()));
+			return false;
+		}
+		physics::collision::CreatePhantom(this, PhantomProps, physics::CreateShape(physics::TCylinderProps(m_BoundRadius, m_BoundHeight)));
+		break;
+	case 0:
+		if (m_BoundRadius <= 0.0)
+		{
+			Warning(WARNING_LevelDesign, TString("Object %s has collision with a radius less than or equal to 0. This is invalid.", *m_instanceName.ToString()));
+			return false;
+		}
+		PhantomProps.m_offset.y += m_BoundRadius;
+		physics::collision::CreatePhantom(this, PhantomProps, physics::CreateShape(physics::TSphereProps(m_BoundRadius)));
+		break;
+	case 2:
+		if (m_BoundHeight <= 0.0 && m_BoundWidth <= 0.0 && m_BoundDepth <= 0.0)
+		{
+			Warning(WARNING_LevelDesign, TString("Object %s has collision with a height, width, and depth less than or equal to 0. This is invalid.", *m_instanceName.ToString()));
+			return false;
+		}
+		PhantomProps.m_offset.y = m_BoundHeight * 0.5;
+		physics::collision::CreatePhantom(this, PhantomProps, physics::CreateShape(physics::TBoxProps(TVector(m_BoundDepth * 0.5, m_BoundHeight * 0.5, m_BoundWidth * 0.5))));
+		break;
+	}
+
+	return true;
 }
 
 void ISpecialTriggerBound::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10e12e10
