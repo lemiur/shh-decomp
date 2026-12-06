@@ -15,9 +15,8 @@ struct IPickup;
 #include "../../Slayer/StdAudio/Compat/TSoundAPI.h"
 struct TTagList { unsigned int compare; TArray<ICharacter*> dCharacter; };
 // include: c:\slayer\PC\Slayer
-
-
-
+#include "SequenceUsageTracker.h"
+#include "TMeshInfo.h"
 #include <standard/StdPack.h>
 #include "IStreamedCinematicManager.h"
 #include "ICharacter.h"
@@ -159,11 +158,11 @@ void TFeedbackEngine::Add(TFeedbackEngine::E_FEEDBACK_LEVEL level, const char* p
 
 
 
-void TFeedbackEngine::GetColorStrings(TArray<TColorString>& dStrings, const int max, const float maxElapsed) // STUB: SHH 0x10121850 // The lower-bound clamp chooses the opposite branch order.
+void TFeedbackEngine::GetColorStrings(TArray<TColorString>& dStrings, const int max, const float maxElapsed) // STUB: SHH 0x10121850
 {
 	float currentTime = TGO::GetTotalElapsedGameTime();
 	int count = m_dEntries.Length();
-	for (unsigned int i = max == 0 ? 0 : MMax(count - max, 0); i < count; ++i)
+	for (unsigned int i = max == 0 ? 0 : MathMax(0, count - max); i < count; ++i)
 	{
 		const TFeedbackEntry& entry = m_dEntries[i];
 		if (maxElapsed == 0.0 || currentTime - static_cast<double>(maxElapsed) < entry.m_timeAdded)
@@ -235,23 +234,24 @@ void TDialogueEngine::GatherSequences(TSequenceUsageTracker* pSequences) // FUNC
 
 
 
-// void TDialogueCameraFuncAdaptor_Default::UpdateAdaptor() // STUB: SHH 0x10121a50 // Needs friend in DialogueEngine.h and inline SetLockedFOV in ICameraControl.h
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TDialogueCameraFuncAdaptor_Default::UpdateAdaptor() // FUNCTION: SHH 0x10121a50
+{
+	if (DoUpdateCamera())
+	{
+		float FOV = 45.0f;
+		TMatrix4 m;
+		bool bSameCharacter = Dialogue()->LastCameraDirection != 0 && Dialogue()->LastCameraDirection == Dialogue()->CurrentCameraDirection && Dialogue()->LastTalkerTag == Dialogue()->CurrentCameraFocusTag;
+		if (GetCameraData(m, FOV, bSameCharacter))
+		{
+			ICameraControlManager* pCamera = TGO::Interface_MasterCamera();
+			pCamera->SetLockedCameraMatrix(m);
+			pCamera->SetLockedFOV(FOV);
+		}
+		IStandard->base.pIF->pDynamicParams->fov = FOV;
+	}
+	Dialogue()->LastCameraDirection = Dialogue()->CurrentCameraDirection;
+	Dialogue()->LastTalkerTag = Dialogue()->CurrentCameraFocusTag;
+}
 
 
 
@@ -478,89 +478,89 @@ localization::TText TDialogueLine::GetLocalizedText() // FUNCTION: SHH 0x101230d
 
 
 
-// void TDialogueLine::GatherSequences(TSequenceUsageTracker* pSequences, TArray<ICharacter *>& dList, TDialogueEngine& engine) // STUB: SHH 0x101231b0 // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+static unsigned int GetTagCompareValue(const char* tag);
+
+void TDialogueLine::GatherSequences(TSequenceUsageTracker* pSequences, TArray<ICharacter *>& dList, TDialogueEngine& engine) // FUNCTION: SHH 0x101231b0
+{
+	TArray<TTagList> dTags;
+	TArray<const char*> dTag;
+	for (int i = 0; i < dList.Length(); ++i)
+	{
+		ICharacter* pCharacter = dList[i];
+		dTag.Clear();
+		dTag.Add(*pCharacter->m_SpeakerTag);
+		for (int j = 0; j < dTag.Length(); ++j)
+		{
+			unsigned int value = GetTagCompareValue(dTag[j]);
+			bool found = false;
+			for (int k = 0; k < dTags.Length(); ++k)
+			{
+				if (dTags[k].compare == value)
+				{
+					TTagList& item = dTags[k];
+					TFileName myFile(pCharacter->pBaseInformation->Get_MeshName(pCharacter->m_MeshIdentifier, false), LOWERCASE);
+					for (int l = 0; l < item.dCharacter.Length(); ++l)
+					{
+						TFileName thisFile(item.dCharacter[l]->pBaseInformation->Get_MeshName(item.dCharacter[l]->m_MeshIdentifier, false), LOWERCASE);
+						if (myFile.Compare(thisFile, 0x0f))
+						{
+							found = true;
+							break;
+						}
+					}
+					if (!found)
+						item.dCharacter.Add(pCharacter);
+					found = true;
+					break;
+				}
+			}
+			if (!found)
+			{
+				TTagList item;
+				item.compare = value;
+				item.dCharacter.Add(pCharacter);
+				dTags.Add(item);
+			}
+		}
+	}
+
+	for (TSList<TDialogueEvent>::iterator i = DialogueEvents.begin(); i != DialogueEvents.end(); ++i)
+	{
+		TDialogueEvent& DE = i.pNode->item;
+		if (DE.m_type == DD_Animation)
+		{
+			TAnimationDirection& AD = engine.DialogueDirections.m_animationDirections[DE.m_index];
+			if (!AD.m_animName.IsEmpty())
+			{
+				const char* tag;
+				if (!DE.m_tag.IsEmpty())
+					tag = *DE.m_tag;
+				else
+					tag = *Name + 3;
+				unsigned int compareTag = GetTagCompareValue(tag);
+				bool found = false;
+				for (int i = 0; i < dTags.Length(); ++i)
+				{
+					if (dTags[i].compare == compareTag)
+					{
+						for (int j = 0; j < dTags[i].dCharacter.Length(); ++j)
+						{
+							pSequences->Mesh_Begin(dTags[i].dCharacter[j]);
+							pSequences->Mesh_InsertSequence(*AD.m_animName);
+							pSequences->Mesh_End();
+						}
+						found = true;
+						break;
+					}
+				}
+			}
+		}
+	}
+}
+static unsigned int GetTagCompareValue(const char* tag) // FUNCTION: SHH 0x101237e0 static ?GetTagCompareValue@@YAIPBD@Z
+{
+	return *reinterpret_cast<const unsigned int*>(tag);
+}
 
 
 
@@ -1812,7 +1812,7 @@ IObject* TDialogueEngine::GetListenerActor(IObject* Talker, const TString& Liste
 
 
 
-int TDialogueEngine::StartExplicitLine(IObject* Actor, TString ID) // STUB: SHH 0x101282a0
+int TDialogueEngine::StartExplicitLine(IObject* Actor, TString ID) // FUNCTION: SHH 0x101282a0
 {
 	if (!m_bEnabled)
 		return 0;
@@ -1821,7 +1821,7 @@ int TDialogueEngine::StartExplicitLine(IObject* Actor, TString ID) // STUB: SHH 
 		if (StrICmp(*ID, *Lines[i].SoundName) == 0)
 			return StartLine(Actor, i, -1, 0, false);
 	}
-	IStandard->base.pIF->Console()->printf(TString("Unable to play dialogue line '%s'", *ID));
+	IEngine()->Console()->printf(TString("Unable to play dialogue line '%s'", *ID));
 	return -1;
 }
 
@@ -2704,7 +2704,7 @@ bool TDialogueEngine::CanCharacterPlayTypeIndex(ICharacter* pCharacter, int inde
 					{
 						if (!WillPlayingLineBlock(pCharacter, t))
 							return true;
-						ct.m_lastTimeAttempted = MathMax(0.0f, time - t.m_minTimeChar * TGO::Rand(0.5f));
+						ct.m_lastTimeAttempted = MMax(0.0f, time - t.m_minTimeChar * TGO::Rand(0.5f));
 					}
 					else
 					{
