@@ -72,6 +72,36 @@ struct TRndPSDData
 	void SetPSDDriverBoneAngle(unsigned int idx, const float angle) { m_pDriverBoneAngles[0][idx] = angle; }
 };
 
+struct TRndCapsule
+{
+	enum
+	{
+		RND_CAPSULE_MAX_SKINNING_INFLUENCE = 4,
+		RND_CAPSULE_NUM_SKINNING_MATRICES_SUPPORTED = 1,
+		RND_CAPSULE_BELONGS_TO_MODEL_FLAG = -1,
+	};
+
+	TRndCapsule()
+		: m_meshIndex(RND_CAPSULE_BELONGS_TO_MODEL_FLAG)
+	{
+		for (unsigned int i = 0; i < 2; ++i)
+		{
+			m_previousSkinnedCenter[i] = TVector(0.0f, 0.0f, 0.0f);
+			m_skinnedCenter[i] = TVector(0.0f, 0.0f, 0.0f);
+		}
+	}
+
+	TVector m_center[2];
+	float m_radius[2];
+	float m_skinningWeights[RND_CAPSULE_MAX_SKINNING_INFLUENCE];
+	unsigned int m_skinningIndices[RND_CAPSULE_MAX_SKINNING_INFLUENCE];
+	unsigned int m_meshIndex;
+	TVector m_previousSkinnedCenter[2];
+	TVector m_skinnedCenter[2];
+
+	bool IsAModelCapsule() const { return m_meshIndex == RND_CAPSULE_BELONGS_TO_MODEL_FLAG; }
+};
+
 struct TRndModel : public TRndDynamicRenderable
 {
 	friend struct TParticleSynthSlayerInterface; friend struct TRndKDTreeAgent;
@@ -132,7 +162,7 @@ public:
 	void GetMeshEntries(TArray<TRndMeshEntry>& dList) const;
 	unsigned short GetNumMeshes() const;
 	void CreateFromTemplate(TResource<TRndModel>& pTemplate, char* pszName);
-	TRndMeshStatic* GetMesh(unsigned short meshIdx) const;
+	TRndMeshStatic* GetMesh(unsigned short meshIdx) const; TRndCapsule* GetCapsule(unsigned short capsuleIdx) const { ASSERT(capsuleIdx < m_numCapsules); return &m_pCapsules[capsuleIdx]; } // FUNCTION: SHH 0x1103c5b0
 	bool GetMesh(const TIDString& name, unsigned short& meshOut) const;
 	void GetRenderableMeshes(unsigned short baseIndex, TArray<unsigned short>& dOut) const;
 	bool AddToRenderList(unsigned int groupBitVector, unsigned int addPerFrame);
@@ -145,7 +175,7 @@ public:
 	TRndGeometry* FindGeometryStaringAtIndexLocation(unsigned int indexLocation);
 	unsigned char* ConvertIndexBufferFromTriStripToTriList(unsigned char* pOriginalIndexBufferData, unsigned int numOriginalIndices, bool index16, unsigned int& convertedLength);
 	static void SkinPoint(const TRndBoneData* pBoneData, const unsigned int* pBoneIndices, const float* pSkinningWeights, const unsigned int* pSkinningIndices, unsigned int numInfluences, const TVector* pSrcPos, TVector* pOutPos);
-	void SkinCapsules(); bool HasCapsules() const { return m_pCapsules != 0; }
+	void SkinCapsules(); bool HasCapsules() const { return m_pCapsules != 0; } unsigned short GetNumCapsules() const { return m_numCapsules; }
 	void RenderMeshLink(unsigned short base, unsigned short& linkTo);
 	void RenderMeshUnlink(unsigned short base, unsigned short& linkTo);
 	void RenderMeshUnlinkAll();
@@ -163,36 +193,6 @@ public:
 	static void Resource_Unload(void* pData);
 	static const char* Resource_Stat(void* pData, int bytes, int iter, char* output);
 	static void Resource_GetDependencies(TArchiveReadFile& archive, TArray<TFileDependency>& fileDependencies);
-};
-
-struct TRndCapsule
-{
-	enum
-	{
-		RND_CAPSULE_MAX_SKINNING_INFLUENCE = 4,
-		RND_CAPSULE_NUM_SKINNING_MATRICES_SUPPORTED = 1,
-		RND_CAPSULE_BELONGS_TO_MODEL_FLAG = -1,
-	};
-
-	TRndCapsule()
-		: m_meshIndex(RND_CAPSULE_BELONGS_TO_MODEL_FLAG)
-	{
-		for (unsigned int i = 0; i < 2; ++i)
-		{
-			m_previousSkinnedCenter[i] = TVector(0.0f, 0.0f, 0.0f);
-			m_skinnedCenter[i] = TVector(0.0f, 0.0f, 0.0f);
-		}
-	}
-
-	TVector m_center[2];
-	float m_radius[2];
-	float m_skinningWeights[RND_CAPSULE_MAX_SKINNING_INFLUENCE];
-	unsigned int m_skinningIndices[RND_CAPSULE_MAX_SKINNING_INFLUENCE];
-	unsigned int m_meshIndex;
-	TVector m_previousSkinnedCenter[2];
-	TVector m_skinnedCenter[2];
-
-	bool IsAModelCapsule() const { return m_meshIndex == RND_CAPSULE_BELONGS_TO_MODEL_FLAG; }
 };
 
 unsigned int CalcLODBit(float inputScale, float& blendScale);

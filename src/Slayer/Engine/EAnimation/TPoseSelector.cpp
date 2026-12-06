@@ -1,4 +1,7 @@
+// path: Slayer\Engine\EAnimation\TPoseSelector.cpp
 #include "TPoseSelector.h"
+#include "../../Standard/StdMathTrig.h"
+#include "../../Standard/StdAssert.h"
 
 TPoseSelector::TPoseSelector() : m_fFPSConversion(1.0f) // FUNCTION: SHH 0x10fd2f30
 {
@@ -26,7 +29,104 @@ void TPoseSelector::SetPoseCounts_Perimiter(int nTop, int nRight, int nBottom, i
 	m_dPosesCounts[3] = nLeft;
 }
 
-void TPoseSelector::GetPoseSelector(TPoseResults& results, TPoseWeights& weights) // STUB: SHH 0x10fd3010
+void TPoseSelector::GetPoseSelector(TPoseResults& result, TPoseWeights& weights) // FUNCTION: SHH 0x10fd3010
 {
-	// Pending the frame and weight calculation across the pose perimeter.
+	result.fFrame = 0.0f;
+	result.fWeight = 0.0f;
+
+	float xMag = MAbs(weights.xWeight);
+	float yMag = MAbs(weights.yWeight);
+
+
+	if (xMag == 0.0f && yMag == 0.0f)
+	{
+	}
+	else
+	{
+		if (weights.yWeight >= xMag)
+		{
+
+
+			result.fFrame = ((float)(m_dPosesCounts[0] - 1) * 0.5) * ((weights.xWeight / yMag) + 1.0);
+
+			result.fFrame += 1.0;
+
+
+
+			result.fWeight = sqrtf(xMag * xMag + yMag * yMag);
+		}
+		else if (weights.xWeight >= yMag)
+		{
+
+
+
+
+
+
+
+
+
+
+
+			result.fFrame = ((float)(m_dPosesCounts[1] - 1) * 0.5) * (2.0 - ((weights.yWeight / xMag) + 1.0));
+
+			result.fFrame += (float)m_dPosesCounts[0];
+
+
+
+			result.fWeight = sqrtf(xMag * xMag + yMag * yMag);
+		}
+		else if (weights.yWeight <= -xMag)
+		{
+
+
+			result.fFrame = ((float)(m_dPosesCounts[2] - 1) * 0.5) * (2.0 - ((weights.xWeight / yMag) + 1.0));
+
+			result.fFrame += (float)(m_dPosesCounts[0] + m_dPosesCounts[1] - 1);
+			result.fWeight = sqrtf(xMag * xMag + yMag * yMag);
+			result.fWeight = yMag;
+		}
+		else if (weights.xWeight <= -yMag)
+		{
+
+
+
+
+			result.fFrame = ((float)(m_dPosesCounts[3] - 1) * 0.5) * ((weights.yWeight / xMag) + 1.0);
+
+			result.fFrame += (float)(m_dPosesCounts[0] + m_dPosesCounts[2] + m_dPosesCounts[1] - 2);
+
+
+			result.fWeight = sqrtf(xMag * xMag + yMag * yMag);
+		}
+		else
+		{
+
+
+			ASSERT(0);
+		}
+	}
+
+
+
+
+
+	result.fWeight = MClamp(result.fWeight, 0.0f, 1.0f);
+
+	float totalFrameTime;
+	int rangelow;
+	int rangehigh;
+	if (result.fWeight == 0.0f)
+	{
+		result.fFrame = 0.0f;
+	}
+	else
+	{
+		totalFrameTime = (float)((m_dPosesCounts[0] + m_dPosesCounts[1] + (m_dPosesCounts[2] - 1)) + (m_dPosesCounts[3] - 2));
+
+		rangelow = (int)m_fFPSConversion;
+		rangehigh = (int)(totalFrameTime * m_fFPSConversion);
+
+		result.fFrame = MClamp(result.fFrame * m_fFPSConversion, (float)rangelow, (float)rangehigh);
+	}
 }

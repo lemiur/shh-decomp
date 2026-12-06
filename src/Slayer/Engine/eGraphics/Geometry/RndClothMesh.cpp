@@ -1482,11 +1482,83 @@ void TRndClothMesh::InterpolateExternalTaperedCapsuleConstraints(float lerpAmoun
 
 
 
+void TRndClothMesh::UpdateInternalCollisionPrimitives(const TRndDynamicRenderable* pParentRenderable) // FUNCTION: SHH 0x11036060
+{	TTimerManager::PushTimer(__FILE__, __LINE__, "Cloth_UpdateInternalCollisionPrimitives");
+	const unsigned int numSkinningInfluences = 1;
+	if (pParentRenderable)
+	{
+		const TMatrix4& worldTransform = pParentRenderable->GetWorldTransform();
+		bool isSkinned = false;
+		const TRndBoneData* pBoneData = pParentRenderable->m_pBoneData;
+		if (pBoneData)
+			isSkinned = true;
 
+		UpdatePreviousPositionsForBindings(m_pSphereBindings, m_numOfSphereBindings);
+		UpdatePreviousPositionsForBindings(m_pCapsuleBindings, m_numOfCapsuleBindings);
+		UpdatePreviousPositionsForBindings(m_pTaperedCapsuleBindings, m_numOfTaperedCapsuleBindings);
+		UpdatePreviousPositionsForBindings(m_pTriangleTaperedCapsuleBindings, m_numOfTriangleTaperedCapsuleBindings);
 
+		for (unsigned int i = 0; i < m_numOfSphereBindings; ++i)
+		{
+			TRndClothMeshSkinnedBinding* pBinding = &m_pSphereBindings[i];
+			const TRndClothMeshVector& srcPos = pBinding->m_bindPosePosition;
+			TRndClothMeshVector newPos = worldTransform * srcPos;
+			if (isSkinned)
+				TRndModel::SkinPoint(pBoneData, 0, pBinding->m_skinningWeights, pBinding->m_skinningIndices, numSkinningInfluences, &srcPos, &newPos);
+			pBinding->m_finalPosition = newPos;
+		}
 
+		for (unsigned int i = 0; i < m_numOfCapsuleBindings; i += 2)
+		{
+			TRndClothMeshSkinnedBinding* pBinding0 = &m_pCapsuleBindings[i];
+			TRndClothMeshSkinnedBinding* pBinding1 = &m_pCapsuleBindings[i + 1];
+			const TRndClothMeshVector& srcPos0 = pBinding0->m_bindPosePosition;
+			const TRndClothMeshVector& srcPos1 = pBinding1->m_bindPosePosition;
+			TRndClothMeshVector newPos0 = worldTransform * srcPos0;
+			TRndClothMeshVector newPos1 = worldTransform * srcPos1;
+			if (isSkinned)
+			{
+				TRndModel::SkinPoint(pBoneData, 0, pBinding0->m_skinningWeights, pBinding0->m_skinningIndices, numSkinningInfluences, &srcPos0, &newPos0);
+				TRndModel::SkinPoint(pBoneData, 0, pBinding1->m_skinningWeights, pBinding1->m_skinningIndices, numSkinningInfluences, &srcPos1, &newPos1);
+			}
+			pBinding0->m_finalPosition = newPos0;
+			pBinding1->m_finalPosition = newPos1;
+		}
 
+		for (unsigned int i = 0; i < m_numOfTaperedCapsuleBindings; i += 2)
+		{
+			TRndClothMeshSkinnedBinding* pBinding0 = &m_pTaperedCapsuleBindings[i];
+			TRndClothMeshSkinnedBinding* pBinding1 = &m_pTaperedCapsuleBindings[i + 1];
+			const TRndClothMeshVector& srcPos0 = pBinding0->m_bindPosePosition;
+			const TRndClothMeshVector& srcPos1 = pBinding1->m_bindPosePosition;
+			TRndClothMeshVector newPos0 = worldTransform * srcPos0;
+			TRndClothMeshVector newPos1 = worldTransform * srcPos1;
+			if (isSkinned)
+			{
+				TRndModel::SkinPoint(pBoneData, 0, pBinding0->m_skinningWeights, pBinding0->m_skinningIndices, numSkinningInfluences, &srcPos0, &newPos0);
+				TRndModel::SkinPoint(pBoneData, 0, pBinding1->m_skinningWeights, pBinding1->m_skinningIndices, numSkinningInfluences, &srcPos1, &newPos1);
+			}
+			pBinding0->m_finalPosition = newPos0;
+			pBinding1->m_finalPosition = newPos1;
+		}
 
+		for (unsigned int i = 0; i < m_numOfTriangleTaperedCapsuleBindings; i += 2)
+		{
+			TRndClothMeshSkinnedBinding* pBinding0 = &m_pTriangleTaperedCapsuleBindings[i];
+			TRndClothMeshSkinnedBinding* pBinding1 = &m_pTriangleTaperedCapsuleBindings[i + 1];
+			const TRndClothMeshVector& srcPos0 = pBinding0->m_bindPosePosition;
+			const TRndClothMeshVector& srcPos1 = pBinding1->m_bindPosePosition;
+			TRndClothMeshVector newPos0 = worldTransform * srcPos0;
+			TRndClothMeshVector newPos1 = worldTransform * srcPos1;
+			if (isSkinned)
+			{
+				TRndModel::SkinPoint(pBoneData, 0, pBinding0->m_skinningWeights, pBinding0->m_skinningIndices, numSkinningInfluences, &srcPos0, &newPos0);
+				TRndModel::SkinPoint(pBoneData, 0, pBinding1->m_skinningWeights, pBinding1->m_skinningIndices, numSkinningInfluences, &srcPos1, &newPos1);
+			}
+			pBinding0->m_finalPosition = newPos0;
+			pBinding1->m_finalPosition = newPos1;
+		}
+	}
 
 
 
@@ -1528,80 +1600,8 @@ void TRndClothMesh::InterpolateExternalTaperedCapsuleConstraints(float lerpAmoun
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+}
 
 void TRndClothMesh::UpdateAttachmentPoints(const TRndDynamicRenderable* pParentRenderable, unsigned int boneGroupID) // STUB: SHH 0x11036a80
 {	TTimerManager::PushTimer(__FILE__, __LINE__, "Cloth_UpdateAttachmentPoints");
@@ -2020,17 +2020,17 @@ template TRndClothMeshData_TaperedCapsule*& TArray<TRndClothMeshData_TaperedCaps
 template void TArray<TRndClothMeshData_TaperedCapsule*>::Erase(TRndClothMeshData_TaperedCapsule**, TRndClothMeshData_TaperedCapsule**);
 template TRndClothMeshData_TaperedCapsule** TArray<TRndClothMeshData_TaperedCapsule*>::Allocate(int);
 
-// STUB: SHH 0x1102f720 ?SaveToArchive@TRndClothMeshData@@QAEXAAUTArchive@@@Z // The serialized cloth-data field order and archive tags still need reconstruction.
-// STUB: SHH 0x110303c0 ?LoadFromArchive@TRndClothMeshData@@QAEXAAUTArchive@@@Z // The archive version branches, typed allocation, and element reads remain open.
+
+
 
 
 
 
 // STUB: SHH 0x11033480 ?LoadFromArchive@TRndClothMesh@@QAEXAAUTArchive@@@Z // The runtime archive loader still needs version and allocation-path reconstruction.
-// STUB: SHH 0x11036060 ?UpdateInternalCollisionPrimitives@TRndClothMesh@@QAEXPBUTRndDynamicRenderable@@@Z // The skinning inputs and internal collision primitive updates remain open.
 
 
-// STUB: SHH 0x11038690 ?UpdateExternalCollisionLists@TRndClothMesh@@SAXPAUTRndClothDeferredJob@@PAUTRndCapsuleContainer@@@Z // The capsule container iteration and collision-group filtering remain open.
+
+
 // FUNCTION: SHH 0x1103be50 ??_ETRndClothMeshData_Vertex@@QAEPAXI@Z
 // FUNCTION: SHH 0x1103bee0 ??1TRndClothMeshData_Vertex@@QAE@XZ
 // FUNCTION: SHH 0x1103bf00 ??_ETRndClothMeshInterface@@UAEPAXI@Z
@@ -2039,8 +2039,8 @@ template TRndClothMeshData_TaperedCapsule** TArray<TRndClothMeshData_TaperedCaps
 // FUNCTION: SHH 0x1103bfa0 ??0TRndClothMeshExternalTaperedCapsule@@QAE@XZ
 // FUNCTION: SHH 0x1103c1d0 ?Min@TRndClothMeshVector@@SA?AU1@ABU1@0@Z
 // FUNCTION: SHH 0x1103c370 ?Max@TRndClothMeshVector@@SA?AU1@ABU1@0@Z
-// STUB: SHH 0x1103c510 ?SetOrigin@TBoundBox@@QAEXABUTVector@@@Z // The inline copy still needs its original emitting caller.
-// STUB: SHH 0x1103c5b0 ?GetCapsule@TRndModel@@QBEPAUTRndCapsule@@G@Z // The inline copy still needs its original emitting caller.
+
+
 // FUNCTION: SHH 0x1103c630 ?Clear@?$TSList@PAUTRndClothMeshInterface@@@@QAEXXZ
 // FUNCTION: SHH 0x1103c6a0 ?Remove@?$TSList@PAUTRndClothMeshInterface@@@@QAE?AUiterator@1@ABQAUTRndClothMeshInterface@@@Z
 // FUNCTION: SHH 0x1103c720 ?PushBack@?$TSList@PAUTRndClothMeshInterface@@@@QAEXABQAUTRndClothMeshInterface@@@Z
@@ -2410,3 +2410,102 @@ template void TArray<TRndClothMeshData_Capsule*>::SetAllocLength(int);
 template int TArray<TRndClothMeshData_Capsule*>::Add(TRndClothMeshData_Capsule* const&);
 template TRndClothMeshData_Capsule*& TArray<TRndClothMeshData_Capsule*>::At(int);
 template void TArray<TRndClothMeshData_Capsule*>::Erase(TRndClothMeshData_Capsule**, TRndClothMeshData_Capsule**);
+
+struct TRndCapsuleContainer
+{
+	TRndModel* m_pModel;
+	TRndCapsuleContainer* m_pNext;
+};
+
+void TRndClothMesh::UpdateExternalCollisionLists(TRndClothDeferredJob* pRootJob, TRndCapsuleContainer* pCapsules) // FUNCTION: SHH 0x11038690
+{
+	TRndCapsuleContainer* pCurrentCapsule = pCapsules;
+	while (pCurrentCapsule)
+	{
+		pCurrentCapsule->m_pModel->SkinCapsules();
+		pCurrentCapsule = pCurrentCapsule->m_pNext;
+	}
+
+	TRndClothDeferredJob* pCurrentJob = pRootJob;
+	while (pCurrentJob)
+	{
+		TRndClothMesh* pCurrentClothMesh = pCurrentJob->m_pMesh;
+		if ((pCurrentClothMesh->m_collisionFlags & 4) == 0)
+		{
+			pCurrentJob = pCurrentJob->m_pNext;
+			continue;
+		}
+		pCurrentClothMesh->m_numOfExternalTaperedCapsules = 0;
+
+		TRndClothDeferredJob* pNeighborJob = pRootJob;
+		while (pNeighborJob)
+		{
+			if (pCurrentJob != pNeighborJob)
+			{
+				TBoundBox clothGeometryBoundBox0 = pCurrentJob->m_pGeometry->m_boundData.m_boundBox;
+				TBoundBox clothGeometryBoundBox1 = pNeighborJob->m_pGeometry->m_boundData.m_boundBox;
+				clothGeometryBoundBox0.SetOrigin(pCurrentJob->m_pParentRenderable->GetWorldTransform().rl);
+				clothGeometryBoundBox1.SetOrigin(pNeighborJob->m_pParentRenderable->GetWorldTransform().rl);
+				if (clothGeometryBoundBox0.CollidesWith(clothGeometryBoundBox1, 0.0f))
+				{
+					TRndClothMesh* pNeighborClothMesh = pNeighborJob->m_pMesh;
+					for (unsigned int i = 0; i < pNeighborClothMesh->m_numOfTaperedCapsuleConstraints; ++i)
+					{
+						TRndClothMeshTaperedCapsule* pNeighborCapsule = &pNeighborClothMesh->m_pTaperedCapsuleConstraints[i];
+						TRndClothMeshSkinnedBinding* pBinding0 = &pNeighborClothMesh->m_pTaperedCapsuleBindings[i];
+						TRndClothMeshSkinnedBinding* pBinding1 = &pNeighborClothMesh->m_pTaperedCapsuleBindings[i + 1];
+						TRndClothMeshExternalTaperedCapsule taperedCapsule;
+						taperedCapsule.m_radius0 = pNeighborCapsule->m_radius0;
+						taperedCapsule.m_radius1 = pNeighborCapsule->m_radius1;
+						taperedCapsule.m_previousPosition0 = pBinding0->m_previousPosition;
+						taperedCapsule.m_currentPosition0 = pBinding0->m_currentPosition;
+						taperedCapsule.m_finalPosition0 = pBinding0->m_finalPosition;
+						taperedCapsule.m_previousPosition1 = pBinding1->m_previousPosition;
+						taperedCapsule.m_currentPosition1 = pBinding1->m_currentPosition;
+						taperedCapsule.m_finalPosition1 = pBinding1->m_finalPosition;
+						pCurrentClothMesh->AddExternalTaperedCapsule(taperedCapsule);
+					}
+				}
+			}
+			pNeighborJob = pNeighborJob->m_pNext;
+		}
+
+		TRndCapsuleContainer* pCurrentCapsule = pCapsules;
+		while (pCurrentCapsule)
+		{
+			TRndModel* pCurrentModel = pCurrentCapsule->m_pModel;
+			TBoundBox modelBoundBox;
+			modelBoundBox = *pCurrentModel->GetBoundingBox();
+			modelBoundBox.SetOrigin(pCurrentModel->GetWorldTransform().rl);
+			TBoundBox clothGeometryBoundBox = pCurrentJob->m_pGeometry->m_boundData.m_boundBox;
+			clothGeometryBoundBox.SetOrigin(pCurrentJob->m_pParentRenderable->GetWorldTransform().rl);
+			TRndMeshStatic* pParentMesh = pCurrentClothMesh->m_pParentMesh;
+			TRndModel* pParentModel = (TRndModel*)pParentMesh->m_pParent;
+			if (modelBoundBox.CollidesWith(clothGeometryBoundBox, 0.0f))
+			{
+				for (unsigned int i = 0; i < pCurrentModel->GetNumCapsules(); ++i)
+				{
+					TRndCapsule* pModelCapsule = pCurrentModel->GetCapsule((unsigned short)i);
+					if (!pModelCapsule->IsAModelCapsule() && pCurrentModel == pParentModel)
+					{
+						unsigned short meshIndex = (unsigned short)pModelCapsule->m_meshIndex;
+						if (pParentMesh == pCurrentModel->GetMesh(meshIndex))
+							continue;
+					}
+					TRndClothMeshExternalTaperedCapsule taperedCapsule;
+					taperedCapsule.m_radius0 = pModelCapsule->m_radius[0];
+					taperedCapsule.m_radius1 = pModelCapsule->m_radius[1];
+					taperedCapsule.m_previousPosition0 = pModelCapsule->m_skinnedCenter[0];
+					taperedCapsule.m_currentPosition0 = pModelCapsule->m_skinnedCenter[0];
+					taperedCapsule.m_finalPosition0 = pModelCapsule->m_skinnedCenter[0];
+					taperedCapsule.m_previousPosition1 = pModelCapsule->m_skinnedCenter[1];
+					taperedCapsule.m_currentPosition1 = pModelCapsule->m_skinnedCenter[1];
+					taperedCapsule.m_finalPosition1 = pModelCapsule->m_skinnedCenter[1];
+					pCurrentClothMesh->AddExternalTaperedCapsule(taperedCapsule);
+				}
+			}
+			pCurrentCapsule = pCurrentCapsule->m_pNext;
+		}
+		pCurrentJob = pCurrentJob->m_pNext;
+	}
+}

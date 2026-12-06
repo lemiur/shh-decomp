@@ -5,9 +5,12 @@
 #include "RndRadiance.h"
 #include "../Geometry/RndRenderable.h"
 #include "../RndColor.h"
+#include "../system/RndMemory.h"
+#include "../material/RndTexture.h"
 
 // Name inferred from the constructor and destructor.
 static unsigned int s_refCounter; // GLOBAL: SHH 0x11e55f60
+static TRndStructPool<TRndTexture> s_radianceTexturePool; // GLOBAL: SHH 0x11e560f0
 
 
 
@@ -605,4 +608,4 @@ void TRndRadianceAgent::Execute() // FUNCTION: SHH 0x111232b0
 
 // FUNCTION: SHH 0x11123cb0
 
-// STUB: SHH 0x11123d40 // The texture-pool shutdown instance needs the canonical pool template.
+// FUNCTION: SHH 0x11123d40 ?Shutdown@?$TRndStructPool@UTRndTexture@@@@QAEXXZ
