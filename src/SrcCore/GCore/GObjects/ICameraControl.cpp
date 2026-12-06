@@ -341,7 +341,7 @@ void ICameraControlManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x
 
 
 
-void ICameraControlManager::Debug_AdjustFrozenCamera(float time, TMatrix4& mat) // STUB: SHH 0x1048e5a0 // needs inline TVector2::operator*= in StdMathVector.h:313
+void ICameraControlManager::Debug_AdjustFrozenCamera(float time, TMatrix4& mat) // FUNCTION: SHH 0x1048e5a0
 {
 	float fScale = time * 150.0;
 	ICameraControlManager* pManager = TGO::GetCameraManager();
@@ -372,8 +372,8 @@ void ICameraControlManager::Debug_AdjustFrozenCamera(float time, TMatrix4& mat) 
 	if (TGO::GetButton(8, inputStream, false))
 	{
 		moveInput *= 0.5f;
-		rotInput.x = 0.5f * rotInput.x;
-		rotInput.y = 0.5f * rotInput.y;
+		rotInput *= 0.5f;
+
 	}
 	if (bSlowMode)
 	{

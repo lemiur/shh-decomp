@@ -444,10 +444,10 @@ struct TSequence
 	void SetLengthModEnd(int e);
 	int GetLengthModEnd() { return m_lengthModEnd; }
 	void SetLengthModMin(int m);
-	int GetLengthModMin();
+	int GetLengthModMin() { return m_lengthModMin; }
 	static scripting::TSequence* GetSequenceList() { return m_sequenceList; }
 	scripting::TSequence* GetNext() { return m_next; }
-	int GetBoneGroup();
+	int GetBoneGroup() { return m_boneGroup; }
 	int GetSlot();
 	void SetSlot(int slot) { m_slot = slot; }
 	const TArray<TString>& GetScriptBinds() { return m_ScriptBinds; }

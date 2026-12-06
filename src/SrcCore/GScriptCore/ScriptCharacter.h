@@ -189,7 +189,7 @@ struct TScriptCharacter : public TRTTI
 	static int s_currentSlot;
 	virtual ~TScriptCharacter();
 protected: scripting::TStickyCapsule* GetStickyCapDef(const TIDString& name);
-	friend TScriptCharacter* CreateScript(ICharacter* owner); virtual void Setup(ICharacter* owner);
+	friend struct ICharacter; friend TScriptCharacter* CreateScript(ICharacter* owner); virtual void Setup(ICharacter* owner);
 	virtual void InitCollision() {} void InitStates(); // FUNCTION: SHH 0x108d05b0
 	virtual void InitStickyCapsules() {} // FUNCTION: SHH 0x108cfc40
 	virtual void TickScript(float elapsed);
@@ -978,7 +978,7 @@ private:
 public:
 	static int GetCurrentlyEvaluatingSlot() { return s_currentSlot; }
 	scripting::TStyle* GetRemappedSequence(short seqIndex) { return m_remappedAnims.At(seqIndex); }
-	float GetLengthModSpeed() { return m_lengthModSpeed; }
+	float GetLengthModSpeed() { return m_lengthModSpeed; } void SetLengthModSpeed(float s) { m_lengthModSpeed = s; }
 	const TArray<scripting::TSequenceMapping>& GetMySequences() const { return m_mySequences; }
 	scripting::TScrSequenceInstanceData* GetSequenceData(short index) const { return &m_seqData[index]; } // scriptcharacter.h:288
 	TIDString Weapon_GetName(int idx);

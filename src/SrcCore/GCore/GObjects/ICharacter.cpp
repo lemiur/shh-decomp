@@ -80,12 +80,12 @@ static const char* g_pCharacterTextureSuffix = 0;
 #include "../../../Slayer/Tools/HavokTools/SurfaceMaterial.h"
 #include "GCharGrappling.h"
 
-
-
-
-
-
-
+#include "IProjectileManager.h"
+#include "../../GScriptCore/ProjectileMacro.h"
+#include "IWeapon.h"
+#include "IInteractiveMesh.h"
+#include "PC/StdMathMatrix_pc.hpp"
+#include "../../GScriptCore/ScriptAPIDefs.h"
 
 
 
@@ -1653,166 +1653,166 @@ ICharacter::~ICharacter() // FUNCTION: SHH 0x10517bf0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "../../../Slayer/StdGlobal/EGlobalPhysicsClasses.h"
+#include "../TGCoreInterface.h"
+#include "GWatchState.h"
+
+bool ICharacter::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x10518400
+{
+	IObject::GetDebugWatchInfo(dList, mode, worldOrigin);
+
+	TWatchText text;
+	text.color = TColor(255, 255, 255, 255);
+	int watchGroup = 0;
+
+	worldOrigin = Mtx_GetWorld().rl + TVector(0.0f, GetPrimaryBoundHeight(), 0.0f);
+
+	if (Disabled())
+	{
+		text.string = TString("(Disabled/Deleted)");
+		dList.Add(text);
+	}
+	else
+	{
+	bool bShowDefault = true;
+	switch (mode)
+	{
+	case 0:
+	{
+		text.color = TColor(255, 255, 255, 0);
+		text.string = TString("Seq TickNum: %d'", m_script->GetSequenceTick(0));
+		dList.Add(text);
+		text.string = TString("Sect: %d  Slp: %d", m_sleepData.inSector, m_sleepData.Asleep());
+		dList.Add(text);
+		text.string = TString("Grav: %.2f (%s)", m_scaleGravity, m_enableGravity ? "Enabled" : "Disabled");
+		dList.Add(text);
+		TVector pos(Mtx_GetWorld().rl);
+		TVector look(Mtx_GetWorld().rz);
+		text.string = TString("rndr: <%7.2f,%7.2f,%7.2f>", pos.x, pos.y, pos.z);
+		dList.Add(text);
+		text.string = TString("look: <%7.3f,%7.3f,%7.3f>", look.x, look.y, look.z);
+		dList.Add(text);
+		text.string = TString("<No physics>");
+		dList.Add(text);
+		text.string = TString("Script alpha: %6.3f (%.2f,%.2f,%.2f)", m_scriptInterpCurrent[0], m_scriptInterpCurrent[1], m_scriptInterpCurrent[2], m_scriptInterpCurrent[3]);
+		dList.Add(text);
+		text.string = TString("Health: %.1f / %.1f", m_health.current, m_health.max);
+		dList.Add(text);
+		break;
+	}
+	case 6:
+		bShowDefault = false;
+		break;
+	case 7:
+		text.string = TString("health: %4.2f / %4.2f", Health_Get(), Health_GetMax());
+		dList.Add(text);
+		break;
+	case 5:
+		++watchGroup;
+	case 4:
+		++watchGroup;
+	case 3:
+		++watchGroup;
+	case 2:
+		++watchGroup;
+	case 1:
+	{
+		++watchGroup;
+		const TArray<TScrWatch>& dWatch = m_script->m_watchList;
+		for (int i = 0; i < dWatch.Length(); ++i)
+		{
+			const TScrWatch& w = dWatch.At(i);
+			if (w.index == watchGroup)
+			{
+				text.string = TString("%s ", w.pDesc);
+				switch (w.type)
+				{
+				case TScrWatch::type_string:
+					text.string.Append(TString("(str): %s", *reinterpret_cast<const char**>(reinterpret_cast<char*>(pState->pLocals) + w.offset)));
+					break;
+				case TScrWatch::type_slong:
+					text.string.Append(TString("(int): %d", *reinterpret_cast<int*>(reinterpret_cast<char*>(pState->pLocals) + w.offset)));
+					break;
+				case TScrWatch::type_float:
+					text.string.Append(TString("(real): %8.3f", *reinterpret_cast<float*>(reinterpret_cast<char*>(pState->pLocals) + w.offset)));
+					break;
+				case TScrWatch::type_bool:
+					text.string.Append(TString("(bool): %s", *reinterpret_cast<bool*>(reinterpret_cast<char*>(pState->pLocals) + w.offset) ? "TRUE" : "FALSE"));
+					break;
+				case TScrWatch::type_timer:
+					text.string.Append(TString("(timer): %d", *reinterpret_cast<int*>(reinterpret_cast<char*>(pState->pLocals) + w.offset)));
+					break;
+				default:
+					text.string.Append(TString("(ptr): ?"));
+					break;
+				}
+				dList.Add(text);
+			}
+		}
+		if (!dList.Length())
+		{
+			text.string = "<no variables>";
+			dList.Add(text);
+		}
+		break;
+	}
+	case 9:
+		break;
+	case 14:
+		if (m_pPhysicsControl)
+			m_pPhysicsControl->GetDebugWatchInfo(dList, worldOrigin);
+		break;
+	default:
+		return false;
+	}
+
+	if (mode == 0)
+	{
+		text.color = TColor(255, 255, 255, 0);
+		for (int slot = 0; slot < m_pMesh->GetNumSlots(); ++slot)
+		{
+			if (m_pMesh->GetSlotState(slot).m_active)
+			{
+				scripting::TSequence* pSeq = m_script->GetSeqPtrAtSlot(slot);
+				if (pSeq)
+				{
+					TBitField<96> defaultCats = pSeq->GetDefaultSequenceCategory();
+					TBitField<96> currentCats = m_script->m_scriptData->pState->CategoryWithOverrides(pSeq);
+					text.string = TString("slt %d current cats: %s", slot, *TGCoreInterface::GetGCoreInterface()->BitsToSequenceCategoryString(currentCats));
+					dList.Add(text);
+					text.string = TString("slt %d default cats: %s", slot, *TGCoreInterface::GetGCoreInterface()->BitsToSequenceCategoryString(defaultCats));
+					dList.Add(text);
+				}
+			}
+		}
+
+		text.string = TString("sequence: %s", pScriptData->pState->GetCurrentSequence()->GetName());
+		dList.Add(text);
+		text.string = TString("animation: %s", pScriptData->pState->GetCurrentSequence()->GetAnimName());
+		dList.Add(text);
+		text.string = TString("state: %s", m_script->GetCurrentState()->GetName());
+		dList.Add(text);
+
+		TCollision coll;
+		TMatrix4 mtx(Mtx_GetWorld());
+		TVector up(Mtx_GetWorld().ry);
+		if (TGO::TestCollision_LineTrace(coll, mtx.rl + up * 32.0f, mtx.rl + up * -32.0f, 0.0f, 0x6001c, 0, 0))
+		{
+			const TBaseProperty* pProp = TSurfaceEdgePropertyManager::GetInstance()->GetBaseProperty(coll.m_surfaceMaterialId);
+			text.string = TString("on surface: %s", pProp->m_name.ToCharPtr());
+			dList.Add(text);
+		}
+		text.string = TString("World bound type : %s", GetCollisionFilterMapName(m_characterBoundsFilter));
+		dList.Add(text);
+		text.string = TString("Combat bound type : %s", GetCollisionFilterMapName(m_combatBoundFilter));
+		dList.Add(text);
+		text.string = TString("Dynamic bound type : %s", GetCollisionFilterMapName(m_objectBoundsFilter));
+		dList.Add(text);
+	}
+	}
+
+	return true;
+}
 
 
 
@@ -2376,179 +2376,179 @@ TCharacterInventory* ICharacter::SpawnInventory() // FUNCTION: SHH 0x1051c1e0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICharacter::PreCache() // STUB: SHH 0x1051c260
+{
+	if (!pBaseInformation)
+		return;
+
+	if (!m_pLoadInfo)
+	{
+		const char* scriptName = pBaseInformation->m_ScriptName;
+		TString infoFilePath("Meshes\\Chars\\Common\\%s.xml", scriptName);
+		if (!g_CharacterLoadInfoCache.Find(*infoFilePath, m_pLoadInfo))
+		{
+			bool bFound = false;
+			TFileName characterInfoXMLFile(infoFilePath, LOWERCASE);
+			if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
+				IStandard->base.pIF->pRes->QueryResourceExists(characterInfoXMLFile, RESOURCETYPE_BINARY_XML))
+			{
+				IStandard->base.pIF->pRes->PreCache(characterInfoXMLFile, RESOURCETYPE_BINARY_XML, 0);
+				bFound = true;
+			}
+			else if (IStandard->base.pIF->pRes->QueryResourceExists(characterInfoXMLFile, RESOURCETYPE_XML))
+			{
+				IStandard->base.pIF->pRes->PreCache(characterInfoXMLFile, RESOURCETYPE_XML, 0);
+				bFound = true;
+			}
+			if (bFound)
+			{
+				TCharacterLoadInfo* pLoadInfo = CreateLoadInfo();
+				if (!TXMLDataLoader::XML_Deserialize("CharacterLoadInfo", *pLoadInfo, characterInfoXMLFile, true))
+				{
+					DestroyLoadInfo(pLoadInfo);
+				}
+				else
+				{
+					g_CharacterLoadInfoCache.Add(*infoFilePath, pLoadInfo);
+					m_pLoadInfo = pLoadInfo;
+					pLoadInfo->PreCache();
+				}
+			}
+		}
+	}
+
+	if (m_pLoadInfo && !m_pBoneInfo && !m_pLoadInfo->m_customBoneInfoFile.IsEmpty())
+	{
+		if (!g_CharacterBoneInfoCache.Find(*m_pLoadInfo->m_customBoneInfoFile, m_pBoneInfo))
+		{
+			bool bFound = false;
+			TFileName characterBoneXMLFile(m_pLoadInfo->m_customBoneInfoFile, LOWERCASE);
+			if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
+				IStandard->base.pIF->pRes->QueryResourceExists(characterBoneXMLFile, RESOURCETYPE_BINARY_XML))
+			{
+				bFound = true;
+			}
+			else if (IStandard->base.pIF->pRes->QueryResourceExists(characterBoneXMLFile, RESOURCETYPE_XML))
+			{
+				bFound = true;
+			}
+			if (bFound)
+			{
+				TCharacterBoneInfo* pBoneInfo = CreateBoneInfo();
+				if (!TXMLDataLoader::XML_Deserialize("CharacterBoneInfo", *pBoneInfo, characterBoneXMLFile, true))
+				{
+					DestroyBoneInfo(pBoneInfo);
+				}
+				else
+				{
+					g_CharacterBoneInfoCache.Add(*m_pLoadInfo->m_customBoneInfoFile, pBoneInfo);
+					m_pBoneInfo = pBoneInfo;
+					pBoneInfo->PreCache();
+				}
+			}
+		}
+	}
+
+	const char* scriptName = pBaseInformation->m_ScriptName;
+	TString boneGroupFile("%s_bonegroup", scriptName);
+	TFileName characterBoneGroupXMLFile(boneGroupFile, LOWERCASE);
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
+		IStandard->base.pIF->pRes->QueryResourceExists(characterBoneGroupXMLFile, RESOURCETYPE_BINARY_XML))
+		IStandard->base.pIF->pRes->PreCache(characterBoneGroupXMLFile, RESOURCETYPE_BINARY_XML, 0);
+	else if (IStandard->base.pIF->pRes->QueryResourceExists(characterBoneGroupXMLFile, RESOURCETYPE_XML))
+		IStandard->base.pIF->pRes->PreCache(characterBoneGroupXMLFile, RESOURCETYPE_XML, 0);
+
+	int prevMesh = m_MeshIdentifier;
+	unsigned int numMeshes = 0;
+	for (int i = 0; i < MAX_MESHES; ++i)
+	{
+		if (!pBaseInformation->m_dMeshData[i].m_Description)
+			continue;
+		++numMeshes;
+	}
+
+	for (int i = 0; i < MAX_MESHES; ++i)
+	{
+		if (!pBaseInformation->m_dMeshData[i].m_Description)
+			continue;
+		Set_Mesh(i);
+		unsigned int flags = 0;
+		if (numMeshes > 1 && i > 0)
+			flags |= 0x2000;
+		TResource_Base* pModel = IStandard->base.pIF->pRes->PreCache(m_meshSpec.m_file.GetFile(REMOVE_EXT), RESOURCETYPE_MODEL, flags);
+		IStandard->base.pIF->pRes->PreCache(m_meshSpec.m_file.GetFile(REMOVE_EXT), RESOURCETYPE_HAVOK_COLLISION, 0);
+		IStandard->base.pIF->pRes->PreCache(m_meshSpec.m_file.GetFile(REMOVE_EXT), RESOURCETYPE_HAVOK_DATA, 0);
+		if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
+			IStandard->base.pIF->pRes->QueryResourceExists(m_meshSpec.m_file.GetFile(REMOVE_EXT), RESOURCETYPE_BINARY_GAT))
+			IStandard->base.pIF->pRes->PreCache(m_meshSpec.m_file.GetFile(REMOVE_EXT), RESOURCETYPE_BINARY_GAT, 0);
+		else if (IStandard->base.pIF->pRes->QueryResourceExists(m_meshSpec.m_file.GetFile(REMOVE_EXT), RESOURCETYPE_GAT))
+			IStandard->base.pIF->pRes->PreCache(m_meshSpec.m_file.GetFile(REMOVE_EXT), RESOURCETYPE_GAT, 0);
+		IStandard->base.pIF->pRes->PreCache(m_meshSpec.m_file.GetFile(REMOVE_EXT), RESOURCETYPE_SKELETON_MODEL, 0);
+		if (IStandard->base.pIF->pRes->QueryResourceExists(TString("%s_psddrivers", m_meshSpec.m_file.GetFile(REMOVE_EXT)), RESOURCETYPE_STANDARDTEXT))
+			IStandard->base.pIF->pRes->PreCache(TString("%s_psddrivers", m_meshSpec.m_file.GetFile(REMOVE_EXT)), RESOURCETYPE_STANDARDTEXT, 0);
+		if (m_meshSpec.m_ragdollName)
+			IStandard->base.pIF->pRes->PreCache(m_meshSpec.m_ragdollName, RESOURCETYPE_HAVOK_DATA, 0);
+	}
+	m_MeshIdentifier = prevMesh;
+	Set_Mesh(prevMesh);
+
+	{ scripting::TScriptCharacter* pScript = scripting::CreateScript(this);
+	if (!pScript)
+		Warning(WARNING_Programming, "Unable to create script for ICharacter");
+	else
+	{
+		pScript->SetupClassInfo();
+		if (!pScript->GetClassInfo()->m_initialized)
+			pScript->InitClassInfo();
+	}
+
+	scripting::TScriptCharacterDef* pDef = pScript->m_scriptDef;
+	if (!pDef->m_precached || !Mem_DataIsInGlobalHeap(this))
+	{
+		pDef->m_precached = true;
+		pScript->PreCache();
+	}
+
+	for (int i = 0; i < pScript->GetClassInfo()->m_boneGroups.Length(); ++i)
+	{
+		TString boneGroupTextFile("%s_%s", m_meshSpec.m_file.GetFile(REMOVE_EXT), pScript->GetClassInfo()->m_boneGroups[i].boneGroupName);
+		IStandard->base.pIF->pRes->PreCache(boneGroupTextFile, RESOURCETYPE_STANDARDTEXT, 0);
+	}
+
+	for (int i = 0; i < 5; ++i)
+	{
+		if (pScript->GetClassInfo()->m_facialAnims[i])
+			IStandard->base.pIF->pRes->PreCache(pScript->GetClassInfo()->m_facialAnims[i], RESOURCETYPE_SKELETON_ANIM, 0);
+	}
+
+	IStandard->base.pIF->pRes->PreCache(pScript->GetClassInfo()->m_bodyTable, RESOURCETYPE_CSVFILE, 0);
+	TReactionTable* pTable = TReactionTable::Cache(pScript->GetClassInfo()->m_bodyTable, 1);
+	TReactionTable::Uncache(pTable, false);
+
+	for (int i = 0; i < pScript->GetClassInfo()->m_reactionTable.Length(); ++i)
+	{
+		IStandard->base.pIF->pRes->PreCache(pScript->GetClassInfo()->m_reactionTable[i], RESOURCETYPE_CSVFILE, 0);
+		pTable = TReactionTable::Cache(pScript->GetClassInfo()->m_reactionTable[i], 0);
+		TReactionTable::Uncache(pTable, false);
+	}
+
+	for (int i = 0; i < pScript->GetClassInfo()->m_attackTable.Length(); ++i)
+	{
+		IStandard->base.pIF->pRes->PreCache(pScript->GetClassInfo()->m_attackTable[i], RESOURCETYPE_CSVFILE, 0);
+		TAttackTable* pAttack = TAttackTable::Cache(pScript->GetClassInfo()->m_attackTable[i], pScript, i);
+		TAttackTable::Uncache(pAttack, false);
+	}
+
+	for (int i = 0; i < pScript->GetClassInfo()->m_dodgeTable.Length(); ++i)
+	{
+		IStandard->base.pIF->pRes->PreCache(pScript->GetClassInfo()->m_dodgeTable[i], RESOURCETYPE_CSVFILE, 0);
+		TDodgeTable* pDodge = TDodgeTable::Cache(pScript->GetClassInfo()->m_dodgeTable[i], pScript, i);
+		TDodgeTable::Uncache(pDodge, false);
+	}
+
+	static_cast<IWoundManager*>(IWoundManager::GetSingleton())->PreCacheCharacterWounds(pScript);
+	delete pScript; }
+}
 
 
 
@@ -5919,6 +5919,55 @@ void ICharacter::DoTableEffect(const TEventParams_Bump* params, const TReactionE
 
 
 
+bool ICharacter::Reaction_Handle(const TEventParams_Bump* params, const TReactionExt& reaction, unsigned int hitLocation, const TAttackCollision* pAttackCollision, TImmunityEntry* pImmunity, int damageType) // FUNCTION: SHH 0x1052aae0
+{
+	if (!GetInteractiveMesh())
+	{
+		scripting::TSequence* pSeq = m_script->GetPrimarySequence();
+		if (m_script->m_scriptData->pState->IsCategory(pSeq, 4))
+			m_StunCurrentPoints -= reaction.defender.stunDamage * m_StunBlockDamagePercent * m_StunDamageMultiplier;
+		else
+			m_StunCurrentPoints -= reaction.defender.stunDamage * m_StunDamageMultiplier;
+	}
+	if (GetInteractiveMesh() && (!pImmunity || pImmunity->m_bPlayReactions))
+		GetInteractiveMesh()->Interrupt();
+	m_randomMomentumDirection = false;
+	if (!m_lastReaction)
+		m_lastReaction = new TReactionExt;
+	*m_lastReaction = reaction;
+	m_lastReactionPowerLevel = 1;
+	scripting::TScriptCharacter* pScriptChar = m_script;
+	TCharState* pCharState = pScriptData->pState;
+	IObject* pAttacker = reaction.pAttacker;
+	ICharacter* pAttackerChar = NULL;
+	IObject* pAttackerOwner = NULL;
+	if (reaction.pAttacker && reaction.pAttacker->GetAttackOwningCharacter())
+		pAttackerOwner = reaction.pAttacker->GetAttackOwningCharacter();
+	pAttackerChar = rtti_cast<ICharacter>(pAttackerOwner);
+	if (pAttackerChar && pAttackerChar != this && pAttackerChar->pState->GetCurrentSequence())
+	{
+		TAttackInfo info;
+		if (pAttackerChar->GetInfo(pAttackerChar->pState->GetCurrentSequence(), info))
+			m_lastReactionPowerLevel = info.powerLevel;
+		if (IsAIControlled())
+		{
+			TAIBrain* pBrain = GetAI()->GetBrain();
+			pBrain->Increment_HitsBlocked(1);
+			if (pBrain->Get_GuardErosionTimer() <= 0.0f)
+				pBrain->Set_GuardErosionTimer(GetAI()->GetAttributes()->Get_GuardErosionTime());
+			else
+			{
+				pBrain->Increment_GuardErosionTimer(GetAI()->GetAttributes()->Get_GuardResetIncrementTime());
+				if (pBrain->Get_GuardErosionTimer() > GetAI()->GetAttributes()->Get_GuardErosionTimeCap())
+					pBrain->Set_GuardErosionTimer(GetAI()->GetAttributes()->Get_GuardErosionTimeCap());
+			}
+		}
+	}
+	TString reactionString = reaction.defender.reaction;
+	if (reactionString.Contains(','))
+	{
+		TArray<TString> dString;
+		reactionString.GetDelimited(dString, ',', false);
 
 
 
@@ -5991,83 +6040,196 @@ void ICharacter::DoTableEffect(const TEventParams_Bump* params, const TReactionE
 
 
 
+		ASSERT(dString.Length()>= 2);
 
 
 
 
 
+		int iRandom = rand() % dString.Length();
+		reactionString = dString.At(iRandom);
+	}
+	scripting::TSequence* pReactSeq = m_script->FindSequence(reactionString.GetBufPtr());
 
 
 
+	if (reaction.defender.homing.nTicks && pAttackerOwner && pReactSeq)
+	{
+		THoming homing;
 
+		homing.idTarget = pAttackerOwner->id;
 
 
 
+		homing.m_homeTime = reaction.defender.homing.nTicks * TTickTime::m_tickTime;
+		homing.nDegsOffset = (reaction.defender.homing.offset * 360) / 256;
 
+		if ((!pImmunity || pImmunity->m_immunityMomentumPercent > 0.0f || pImmunity->m_bPlayReactions) && homing.idTarget != reaction.pDefender->GetID())
+		{
 
 
 
+			reaction.pDefender->pScriptData->m_pTargetFinder->SetTarget(homing.idTarget);
+			reaction.pDefender->pScriptData->m_pTargetHomer->LockOnTarget(homing);
+		}
+	}
 
 
+	int lengthMod = reaction.defender.timingLengthMod;
+	if (pReactSeq && m_script->m_scriptData->pState->IsCategory(pReactSeq, 4) && reaction.defender.timingLengthMod2 > 0)
+		lengthMod = reaction.defender.timingLengthMod2;
 
+	if (IsAIControlled() && pReactSeq && reaction.pDefender->m_script->m_scriptData->pState->IsCategory(pReactSeq, 4))
+	{
+		TAIBrain* pBrain = GetAI()->GetBrain();
+		pBrain->Increment_BlockCount(1);
+	}
+	if (pReactSeq && reaction.pDefender->m_script->m_scriptData->pState->IsCategory(pReactSeq, 4) && Inventory() && Inventory()->HeldItem())
+	{
+		if (Inventory()->HeldItem())
+		{
+			IPickup* pHeldItem = Inventory()->HeldItem();
+			TGDamage damage;
 
+			damage.pObject = pAttackerChar;
+			damage.pObjectAttacker = pAttackerChar;
+			damage.damage = (float)reaction.defender.damage;
 
 
 
 
 
+			TGO::Object_Damage(pHeldItem, damage);
+		}
+	}
+	TGO::GetDetailedReaction().modifiedMomentumVector = TGO::GetDetailedReaction().momentumVector;
 
 
+	TGO::GetDetailedReaction().modifiedMomentumBlockValue = TGO::GetDetailedReaction().momentumBlockValue;
+	if (!pImmunity || pImmunity->m_immunityMomentumPercent > 0.0f || pImmunity->m_bPlayReactions)
+	{
 
 
 
+		m_unconvertedMomentumVector.Set((float)reaction.defender.momentumData.x, (float)reaction.defender.momentumData.y, (float)reaction.defender.momentumData.z);
 
+		m_unconvertedMomentumBlockValue = (float)reaction.defender.momentumData.block;
 
+		m_unconvertedMomentumAttacker = pAttackerOwner ? pAttackerOwner->GetID() : 0;
+		if (pAttackerOwner)
 
 
+			m_unconvertedMomentumAttackerMatrix = pAttackerOwner->Mtx_GetWorld();
 
 
+		else
 
 
+			m_randomMomentumDirection = true;
 
 
+		if (pImmunity)
+		{
 
 
 
+			m_unconvertedMomentumVector *= pImmunity->m_immunityMomentumPercent;
 
+			m_unconvertedMomentumBlockValue *= pImmunity->m_immunityMomentumPercent;
 
 
 
+			TGO::GetDetailedReaction().modifiedMomentumVector = TGO::GetDetailedReaction().momentumVector * pImmunity->m_immunityMomentumPercent;
+		}
+	}
 
+	bool bRet = true;
 
 
+	if (reactionString.Length() && StrICmp(reactionString.GetBufPtr(), "NULL") != 0)
+	{
 
 
 
 
+		if (!pAttackCollision || pAttackCollision->m_haltTargetVelocity)
 
 
+			SetVelocity(TVector(0.0f, 0.0f, 0.0f));
+		ICharacter* pDefender = reaction.pDefender;
 
 
 
+		if (pAttackerChar)
 
 
 
 
+			pAttackerChar->Event_GaveHit(pReactSeq, pDefender);
+		if (reactionString.GetBufPtr()[0] == '*')
+		{
+			if (!pImmunity || pImmunity->m_bPlayReactions)
+				ExecuteScript(TIDString(&reactionString[1]), 0.0f, NULL);
+		}
+		else if (pReactSeq && Event_PlayReaction(pAttackCollision, pReactSeq))
+		{
+			if (!pImmunity || pImmunity->m_bPlayReactions)
+			{
+				pScriptData->m_grappleManager->OnReaction(reaction);
+				if (pReactSeq->GetBoneGroup())
+					m_script->PlayLayeredSequence(pReactSeq->GetSeqIndex(), pReactSeq->GetBoneGroup(), reaction.defender.tween, reaction.defender.tween, 0, 0.0f, true);
+				else
+				{
+					if (m_script->ExecuteTransition(pReactSeq, reaction.defender.tween, reaction.defender.skip, 0, 6, reaction.defender.blendWeight, false, true))
+					{
+						Event_ReactionTrans(pReactSeq);
+						if (lengthMod > 0)
+						{
+							int modRange = pReactSeq->GetLengthModEnd() - pReactSeq->GetLengthModBegin();
+							if (modRange > 0)
+							{
+								float trimTicks = (float)pReactSeq->GetSequenceTicks() / pReactSeq->GetDefaultSpeed() - (float)lengthMod;
+								int maxTrim = modRange - pReactSeq->GetLengthModMin();
+								if (trimTicks > (float)maxTrim)
+									trimTicks = (float)maxTrim;
+								float newModRange = (float)modRange - trimTicks;
+								m_script->SetLengthModSpeed((float)modRange / newModRange);
+							}
+						}
+					}
+					else
+						bRet = false;
+				}
+			}
+		}
+		else
+		{
+			TGO::UIMessage(TString("Couldn't find reaction sequence %s for character %s",
+				reactionString.Length() ? reactionString.GetBufPtr() : "< UNKNOWN >",
+				m_script->GetClassificationList().Length() >= 2 ? m_script->GetClassificationList().At(1).GetBufPtr() : "< UNKNOWN >").GetBufPtr(), true, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
+		}
+	}
 
 
 
 
 
 
+	if (pImmunity && pImmunity->m_pScript)
 
 
+		ExecuteScript(TIDString(pImmunity->m_pScript), 0.0f, NULL);
+	bool bDamageOverride = false;
 
 
+	float damage = (float)reaction.defender.damage;
 
 
+	if (pAttackCollision && pAttackCollision->m_damageOverride > 0.0f)
+	{
 
 
+		damage = pAttackCollision->m_damageOverride;
 
 
 
@@ -6082,6 +6244,9 @@ void ICharacter::DoTableEffect(const TEventParams_Bump* params, const TReactionE
 
 
 
+		bDamageOverride = true;
+	}
+	ModifyDamage(damage, pAttacker, pAttackerChar, damageType, hitLocation);
 
 
 
@@ -6097,24 +6262,95 @@ void ICharacter::DoTableEffect(const TEventParams_Bump* params, const TReactionE
 
 
 
+	if (pImmunity)
+		damage *= pImmunity->m_immunityDamagePercent;
+	DLG.m_lastHitDamage = damage;
 
 
 
 
+	TGO::GetDetailedReaction().modifiedDamage = damage;
+	int damageTicks = reaction.defender.damageTicks;
+	if (bDamageOverride || damageTicks <= 0)
+	{
+		if (TGO::GetPlayer() != this || !(IStandard->base.pIF->pStaticParams->cheatsEnabled & 0x10))
 
 
+			Health_Change(-damage, false, pAttacker);
+	}
 
 
+	if (damage > 0.0f && pAttackerChar)
+	{
+		TEventParams_CausedDamage causedParams;
+		causedParams.m_pVictim = this;
+		causedParams.m_pDamage = NULL;
+		causedParams.m_amount = damage;
+	}
+	const TAttackCollisionBoneData* pBoneData = pAttackCollision ? &pAttackCollision->m_boneData : NULL;
 
+	if (pBoneData && pScriptData->m_pLocalHealthManager && pBoneData->m_pDefenderCapsule && damage > 0.0f)
+		pScriptData->m_pLocalHealthManager->UpdateHitPoints(pBoneData->m_pDefenderCapsule->pCreatedFrom->m_name, -damage);
 
 
+	TScriptData_Damage damageData;
+	damageData.m_attackerID = pAttackerChar ? pAttackerChar->GetID() : 0;
+	damageData.m_defenderID = GetID();
+	damageData.m_damage = (float)reaction.defender.damage;
+	damageData.m_defenderCurrentHealth = m_health.current;
+	damageData.m_willKill = (m_health.current - damage) <= 0.0f;
+	damageData.m_hitLocation = hitLocation;
+	damageData.m_pAttackCollision = pAttackCollision;
+	m_script->Script_ExecuteScript(TIDString("DamageReceived"), &damageData);
 
 
 
+	if (m_pTriggerWhenHit && reaction.defender.damage)
+		SendTrigger(m_pTriggerWhenHit, false);
 
+	DLG.m_lastHitBy = pAttackerChar ? pAttackerChar->GetID() : 0;
+	if (pAttackCollision)
+		Event_HitBy(*pAttackCollision);
+	if (pAttackerChar)
+		Event_HitBy(pAttackerChar);
+	if (!pImmunity || pImmunity->m_bPlayReactions)
+		DoTableEffect(params, reaction, pAttackCollision);
 
+	if (!pAttackCollision)
 
+		return bRet;
+	bool bIsProjectile = pAttackCollision->m_pSpecialReactionTable && pAttackCollision->m_pSpecialReactionTable == TProjectileManager::GetInstance()->GetReactionTable();
+	TVector impactNormal = -pAttackCollision->m_attackerWorldVelocity;
+	impactNormal.Normalize();
+	if (pAttackCollision->m_boneData.m_pDefenderCapsule)
+	{
+		if (bIsProjectile)
+		{
 
+			m_script->HandleWound((EAICharClass)-1, TIDString(TProjectileManager::GetInstance()->GetCollidingProjectileTemplate()->m_strName), pAttackCollision->m_reactionPosition, !reaction.woundDamageType.IsEmpty() ? reaction.woundDamageType : TIDStringLiteral("Undetermined"), pAttackCollision->m_boneData.m_pDefenderCapsule->boneIndex, pAttackCollision->m_attackerWorldPoint, impactNormal, pAttackCollision->m_attackPowerLevel);
+		}
+		else
+		{
+			ICharacter* pAttackerCharacter = rtti_cast<ICharacter>(pAttackCollision->m_pAttacker);
+			if (pAttackerCharacter)
+			{
+				EAICharClass eClass = pAttackerCharacter->GetAI()->GetAttributes()->Get_CharClass();
+				m_script->HandleWound(eClass, TIDString(), pAttackCollision->m_reactionPosition, !reaction.woundDamageType.IsEmpty() ? reaction.woundDamageType : TIDStringLiteral("Undetermined"), pAttackCollision->m_boneData.m_pDefenderCapsule->boneIndex, pAttackCollision->m_attackerWorldPoint, impactNormal, pAttackCollision->m_attackPowerLevel);
+			}
+			else
+			{
+				IWeapon* pWeapon = rtti_cast<IWeapon>(pAttackCollision->m_pAttacker);
+				if (pWeapon)
+				{
+					ICharacter* pOwner = rtti_cast<ICharacter>(pWeapon->CharacterOwner());
+					EAICharClass eClass = (EAICharClass)-1;
+					if (pOwner)
+						eClass = pOwner->GetAI()->GetAttributes()->Get_CharClass();
+					m_script->HandleWound(eClass, TIDString(pWeapon->GetName()), pAttackCollision->m_reactionPosition, !reaction.woundDamageType.IsEmpty() ? reaction.woundDamageType : TIDStringLiteral("Undetermined"), pAttackCollision->m_boneData.m_pDefenderCapsule->boneIndex, pAttackCollision->m_attackerWorldPoint, impactNormal, pAttackCollision->m_attackPowerLevel);
+				}
+			}
+		}
+	}
 
 
 
@@ -6148,244 +6384,8 @@ void ICharacter::DoTableEffect(const TEventParams_Bump* params, const TReactionE
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return bRet;
+}
 
 
 void ICharacter::HandleRumble(IObject* pAttackObject, ICharacter* pAttackerCharacter, float damage) // FUNCTION: SHH 0x1052cbe0
