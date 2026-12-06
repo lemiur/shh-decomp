@@ -380,7 +380,7 @@ struct TVector4P {
     TVector4P(const TVector4P& pSrc); // stdmathvector.h:433
     TVector4P(const TVector4&);
     void Set(const TVector4P&);
-    void Set(float, float, float, float);
+    void Set(float pX, float pY, float pZ, float pW) { x = pX; y = pY; z = pZ; w = pW; }
     void SetZeroed(const TVector&);
     float operator[](int) const;
     float& operator[](int);
