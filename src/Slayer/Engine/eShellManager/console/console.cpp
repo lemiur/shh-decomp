@@ -2835,7 +2835,7 @@ void TConsoleBase::VariableFinalImpl::GetSortedList(TArray<TString>* lpdVariable
 	lpdVariables->Sort(AlphaAscendingSortProc);
 }
 
-// FUNCTION: SHH 0x10f58bd0 ?setstring@cvfloat@@UAEXABUTString@@@Z
+
 // STUB: SHH 0x10f58f70 ?setstring@cvcolor@@UAEXABUTString@@@Z
 // FUNCTION: SHH 0x10f5a4e0 ?GetClientRect@TConsoleWindow@@UAEXPAUTRectangle@@@Z
 // FUNCTION: SHH 0x10f5a5c0 ?SetOffset@TConsoleWindow@@UAEXHH@Z
