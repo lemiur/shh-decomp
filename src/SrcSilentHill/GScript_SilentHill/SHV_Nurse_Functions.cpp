@@ -1,8 +1,8 @@
-// SHV_Nurse_Functions.cpp
+#include "StdDynArray.hpp"
 #include "SHV_NurseCharacter.h"
 #include "AutoGenCharSeq.h"
 #include "SHV_SequenceCategories.h"
-
+#include "StdMathTrig.h"
 
 
 
@@ -432,46 +432,44 @@ bool char_script_Nurse::Idle_SelectAlert() // FUNCTION: SHH 0x10a1be50
 
 
 
-// STUB: SHH 0x10a1bf30 ?Stalk_UpdateState@char_script_Nurse@@UAEXXZ
-// Stalk_UpdateState - The movement-direction tests include constant conditions whose source macro is unresolved.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void char_script_Nurse::Stalk_UpdateState() // FUNCTION: SHH 0x10a1bf30
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Nurse);
+	int iStartFrame = 0;
+	int iBlendFrames = 10;
+	if (IMS_IsUsingIMS(0))
+		return;
+	c.Anim_Translate(false, false, true);
+	const bool bInMeleeCombat = c.IsSqCat(TBitField<96>(7, 2, 15, 16, 4, 19), 0);
+	const bool bFacingTarget = MAbs(c.Target_Angle(0)) <= 45.0;
+	short sTargetSequence = sq_idx_Nurse_Idle;
+	if (bInMeleeCombat || !bFacingTarget)
+	{
+		if (!bInMeleeCombat)
+		{
+			if (!bFacingTarget)
+				c.BlendFromCommittedState(-1, -1);
+			else
+				c.Anim_SetSpeed(1.0f, 0);
+		}
+		return;
+	}
+	if (!(c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min))
+	{
+		// Original shipped bug: constant bitmask values tested instead of direction flags.
+		if (1)
+			sTargetSequence = sq_idx_Nurse_WalkL;
+		else if (2)
+			sTargetSequence = sq_idx_Nurse_WalkR;
+		else if (4)
+			sTargetSequence = sq_idx_Nurse_WalkB;
+		else
+			c.Nav_SelectWalkSequence(sTargetSequence, iStartFrame, iBlendFrames);
+	}
+	if (!c.IsCurSequence(sTargetSequence))
+		c.Blend(sTargetSequence, iStartFrame, iBlendFrames, false);
+	c.Nav_UpdateStickControl();
+}
 
 
 
