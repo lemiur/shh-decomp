@@ -11,8 +11,8 @@
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalResource.h"
 #include "../../Slayer/Standard/StdSequenceOptimizers.hpp"
-
-
+#include "../../Slayer/Engine/eGraphics/Components/rndWeatherMgr.h"
+static const char* s_validCreateFX[] = { "SFX_DepthOfField", "SFX_Fog", "SFX_WeatherTextures", "SFX_WeatherRain", "SFX_WeatherSnow", "SFX_WeatherFog", "SFX_WeatherParticleFog", "SFX_CinemaFilterTint", "SFX_CinemaFilterBrightness", "SFX_CinemaFilterToneMap", "SFX_CinemaFilterBloom", "SFX_CinemaFilterGrain", "SFX_CinemaFilterDepthOfField", "SFX_MotionBlur", "SFX_HeatHaze", 0 };
 
 
 
@@ -918,160 +918,160 @@ void TSpecialFXConsoleDisplay::TriggerCurrentFX() // FUNCTION: SHH 0x1080e8d0
 
 
 
-void TSpecialFXConsoleDisplay::DrawDebugInfo(const TRectangle& rec, const TVector2& vec) // STUB: SHH 0x1080eb70 // Verify console-window draw and user-input transitions.
+void TSpecialFXConsoleDisplay::DrawDebugInfo(const TRectangle& rec, const TVector2& vec) // FUNCTION: SHH 0x1080eb70
 {
-	// statement
+	switch (m_eUserInputState)
+	{
+	case NEWFX:
+		{
+
+			TSpecialFXUserInputElement* editElement = rtti_cast<TSpecialFXUserInputElement>(m_userInputDisplay.GetFocusElement());
+			ASSERT(editElement);
+			bool oldEditing = editElement->Editing();
+			DrawDebugInfoResizeThis(rec, vec);
+			DrawDebugInfoResetParams();
+			m_userInputDisplay.Tick();
+			DrawDebugInfoLines(rec, vec);
+			DrawDebugInfoErrorMessages(rec, vec);
+			if (!editElement->Editing())
+			{
+				if (editElement->WasCanceled())
+					m_eUserInputState = INVALID;
+				else
+					m_eUserInputState = NEWFXDONE;
+			}
+		}
+		break;
+
+
+
+
+
+
+
+	case NEWFXDONE:
+		{
+			TSpecialFXGroupListDbgDisplay* grpList = rtti_cast<TSpecialFXGroupListDbgDisplay>(m_pMainGroup->GetFocusElement());
+			ASSERT(grpList);
+			TSpecialFXGroupDbgDisplay* grp = rtti_cast<TSpecialFXGroupDbgDisplay>(grpList->GetFocusElement());
+			ASSERT(grp);
+
+			bool triggerable = grpList->GetText() == TString("Triggerable");
+			if (!m_reader.CreateFX(grp->GetText(), m_userInput, triggerable, grp))
+			{
+
+				ErrorMessage(TString("FX CREATION FAILED: CANNOT FIND GROUP OR DUPLICATE FX NAME IN GROUP"), 180);
+				return;
+			}
+
+			m_bCreateFX = true;
+
+			m_eUserInputState = INVALID;
+		}
+		break;
+
+	default:
+		TInteractiveConsoleDebugDisplay::DrawDebugInfo(rec, vec);
+		if (m_createFXCommands.On(true))
+		{
+			TSpecialFXGroupListDbgDisplay* grpList = rtti_cast<TSpecialFXGroupListDbgDisplay>(m_pMainGroup->GetFocusElement());
+			ASSERT(grpList);
+			TSpecialFXGroupDbgDisplay* grp = rtti_cast<TSpecialFXGroupDbgDisplay>(grpList->GetFocusElement());
+			if (grp)
+			{
+				bool triggerable = grpList->GetText() == TString("Triggerable");
+				if (!triggerable)
+				{
+					ErrorMessage(TString("CREATION OF GLOBAL FX NOT SUPPORTED"), 180);
+					return;
+				}
+				bool createFX = false;
+
+				for (int i = 0; s_validCreateFX[i]; i++)
+				{
+					if (grp->GetText() == TString(s_validCreateFX[i]))
+					{
+						createFX = true;
+						break;
+					}
+				}
+				if (createFX)
+				{
+
+					m_eUserInputState = NEWFX;
+					TSpecialFXUserInputElement* editElement = rtti_cast<TSpecialFXUserInputElement>(m_userInputDisplay.GetFocusElement());
+					ASSERT(editElement);
+					editElement->SetStartEditing();
+				}
+				else
+				{
+					ErrorMessage(TString("CANNOT CREATE FX: creation of %s not supported", *grp->GetText()), 180);
+				}
+			}
+			else
+			{
+				ErrorMessage(TString("GROUP NOT SELECTED"), 180);
+			}
+		}
+		else if (m_triggerCommands.On(true))
+		{
+			TriggerCurrentFX();
+		}
+		else if (m_ouputAllCommands.On(true))
+		{
+			m_reader.XML_Serialize();
+		}
+		else if (m_outputSelectedCommands.On(true))
+		{
+			TSpecialFXGroupListDbgDisplay* grpList = rtti_cast<TSpecialFXGroupListDbgDisplay>(m_pMainGroup->GetFocusElement());
+			ASSERT(grpList);
+			TSpecialFXGroupDbgDisplay* grp = rtti_cast<TSpecialFXGroupDbgDisplay>(grpList->GetFocusElement());
+			if (grp)
+			{
+				bool triggerable = grpList->GetText() == TString("Triggerable");
+				TSpecialFXDbgDisplay* fx = rtti_cast<TSpecialFXDbgDisplay>(grp->GetFocusElement());
+				if (fx)
+				{
+					m_reader.XML_SerializeByName(grp->GetText(), fx->GetText(), triggerable);
+				}
+				else
+				{
+					ErrorMessage(TString("NO FX SELECTED"), 180);
+				}
+			}
+			else
+			{
+				ErrorMessage(TString("GROUP NOT SELECTED"), 180);
+			}
+		}
+		else if (m_clearEditorEffectsCommands.On(true))
+		{
+			static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->ClearEffectChannel(XMLSpecialFXConstants::EDITOR_CHANNEL);
+		}
+		break;
+	}
+	if (TI_C_D_D_Base::sm_fieldUpdated)
+	{
+		TI_C_D_D_Base::sm_fieldUpdated = false;
+		TriggerCurrentFX();
+		TSpecialFXGroupListDbgDisplay* grpList = rtti_cast<TSpecialFXGroupListDbgDisplay>(m_pMainGroup->GetFocusElement());
+		if (grpList)
+		{
+			TSpecialFXGroupDbgDisplay* grp = rtti_cast<TSpecialFXGroupDbgDisplay>(grpList->GetFocusElement());
+			if (grp)
+			{
+				TSpecialFXDbgDisplay* fx = rtti_cast<TSpecialFXDbgDisplay>(grp->GetFocusElement());
+				if (fx)
+				{
+					bool triggerable = grpList->GetText() == TString("Triggerable");
+					m_reader.SetActiveFX(grp->GetText(), fx->GetText(), triggerable);
+				}
+			}
+		}
+		g_pRndWeatherMgr->GetParticleFogManager().Reset(0);
+	}
 
 
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-
-
-	// statement
 
 }
 
