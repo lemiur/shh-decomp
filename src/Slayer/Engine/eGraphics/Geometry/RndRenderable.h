@@ -553,4 +553,5 @@ inline void TRndStaticRenderable::InitBoundSphereAndBoundBox(const TBoundSphere&
 		m_boundBox[i] = box;
 	}
 }
+inline void TRndRenderable::SetGroupedRenderFlag() { AddStateFlag(0x100, 0); }
 #endif
