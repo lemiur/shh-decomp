@@ -92,29 +92,29 @@ inline TRndTextureProcedure_ProjectedDamage::Instruction::Instruction(const Inst
 	m_ClearColor = copySource.m_ClearColor;
 }
 
+inline TRndTextureProcedure_ProjectedDamage::Instruction::Instruction(const TColor& clearColor)
+{
+	m_InstructionType = Clear;
+	m_ClearColor = clearColor;
+}
 
+inline TRndTextureProcedure_ProjectedDamage::Instruction::Instruction(TResource<TRndTexture> tex, const TMatrix4x4& mat, float nearVal, float farVal, TRndFinalBlendType blend)
+{
+	m_InstructionType = Projection;
+	m_ProjectionMatrix = mat;
+	m_ProjectionNear = nearVal;
+	m_ProjectionFar = farVal;
+	m_BlendType = blend;
+	m_Texture = tex;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+inline TRndTextureProcedure_ProjectedDamage::Instruction::Instruction(TResource<TRndTexture> tex, TRectangle rect, TRndFinalBlendType blend)
+{
+	m_InstructionType = Rectangle;
+	m_Rectangle = rect;
+	m_BlendType = blend;
+	m_Texture = tex;
+}
 
 
 

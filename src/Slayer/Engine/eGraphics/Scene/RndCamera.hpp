@@ -211,4 +211,11 @@ inline void TRndCamera::AddVisualFX(TRndVFX* pFX, const eFXPassType fxPass)
 	m_vfx[fxPass].AddVisualFX(pFX);
 }
 
+inline const TMatrix4x4& TRndCamera::GetViewProjMatrix()
+{
+	if (m_bIsDirty)
+		Update();
+	return m_viewProjMatrix;
+}
+
 #endif
