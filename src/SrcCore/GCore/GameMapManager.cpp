@@ -56,8 +56,8 @@ void MainSummarizeMemory(const char* pFileName);
 #include "../GScriptCore/ScriptBind.h"
 #include "../GScriptCore/Scripting.h"
 #include "StdMem_util.h"
-
-
+#include "IAudio.h"
+#include "InstanceManager.h"
 
 
 
@@ -892,6 +892,42 @@ void TGameMapManager::ManageMap_SetInstances(TArray<IInstance *>& dInstance) // 
 
 
 
+void TGameMapManager::ManageMap_Initialize(const TFileName& mapName) // FUNCTION: SHH 0x101f0ed0
+{
+	m_dSectorInfo.Clear();
+	for (int i = 0; i < m_tempInstances.Length(); i++)
+	{
+		IInstance* pInstance = m_tempInstances[i];
+		if (ISectorInfo* pSect = rtti_cast<ISectorInfo>(pInstance))
+		{
+			if (pSect->indexSector != -1)
+			{
+				int oldLength = m_dSectorInfo.Length();
+				if (pSect->indexSector >= oldLength)
+				{
+					m_dSectorInfo.SetLength(pSect->indexSector + 1, NULL);
+					for (int j = oldLength; j < m_dSectorInfo.Length(); j++)
+					{
+						if (j == pSect->indexSector)
+							m_dSectorInfo[j] = pSect;
+						else
+							m_dSectorInfo[j] = NULL;
+					}
+				}
+				else
+				{
+					m_dSectorInfo[pSect->indexSector] = pSect;
+				}
+			}
+		}
+		else if (IStreamGroup* pGroup = rtti_cast<IStreamGroup>(pInstance))
+		{
+			if (pGroup->m_pStreamBucket.GetPtr())
+			{
+				IStandard->base.pIF->pStreamMgr->RegisterStreamGroup(pGroup->m_instanceName, pGroup->m_pStreamBucket.GetPtr()->m_instanceName, pGroup->ShouldLoadAtLevelLoad() ? 1 : 0);
+			}
+		}
+	}
 
 
 
@@ -913,204 +949,168 @@ void TGameMapManager::ManageMap_SetInstances(TArray<IInstance *>& dInstance) // 
 
 
 
+	m_pLevelProperties->Init();
 
 
 
+	TTimerManager::SetTimer("PreInitInstances");
 
+	Mem_PushCategory("Dialog database", MEMORYGROUP_AUDIO);
 
 
 
 
 
+	TTimerManager::PushTimer(__FILE__, __LINE__, "DialogLoad");
+	TGameLoadLog::Message("Mounting dialog files", false, true);
+	TString capsName(mapName.GetFile(REMOVE_EXT));
+	capsName.ToUpper();
+	IStandard->base.pIF->pRes->Push_DepartmentWarningCategory(WARNING_Design);
+	gGame->m_pDialogueEngine->LoadDialogueDatabase(capsName);
+	IStandard->base.pIF->pRes->Pop_DepartmentWarningCategory();
 
 
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+	Mem_PopCategory("Dialog database");
 
 
 
 
 
+	Mem_PushCategory("Game Objects: Initialized", MEMORYGROUP_PROGRAMMING);
 
+	TArray<IObject*> dList[3];
+	dList[0].SetAllocLength(m_tempInstances.Length());
+	dList[1].SetAllocLength(m_tempInstances.Length());
+	dList[2].SetAllocLength(m_tempInstances.Length());
+	for (int i = 0; i < m_tempInstances.Length(); i++)
+	{
+		IObject* pObj = static_cast<IObject*>(m_tempInstances.At(i));
+		if (rtti_cast<ICharacter>(pObj))
+			dList[2].Add(pObj);
+		else
+			dList[1].Add(pObj);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TTimerManager::SetTimer("InitInstances");
+
+	unsigned __int64 clocks = TTimerManager::GetClocks();
+	for (int pass = 0; pass < 3; pass++)
+	{
+		TArray<IObject*>& m_tempInstances = dList[pass];
+
+		for (int i = 0; i < m_tempInstances.Length(); i++)
+		{
+			IObject* pObject = m_tempInstances.At(i);
+
+			unsigned __int64 clocks_mark = TTimerManager::GetClocks();
+			if (i == m_tempInstances.Length() - 1 || TTimerManager::ConvertClocksToSec(clocks_mark - clocks) > 0.3f)
+			{
+				clocks = clocks_mark;
+				TGameLoadLog::Message(*TString("%d of %d: (id 0x%08X) %s", i + 1, m_tempInstances.Length(), pObject->GetID(), pObject->GetName()), true, true);
+			}
+
+
+			bool changed = true;
+
+			TLoadTimer* pTimer = NULL;
+			unsigned __int64 clocks = 0;
+			TGMMeshSpec* spec;
+			TGMMesh* mesh;
+
+
+
+
+
+
+
+			if (rtti_cast<ICharacter>(pObject))
+			{
+				TTimerManager::PushTimer(__FILE__, __LINE__, "InitChar");
+				if (IStandard->base.pIF->pStaticParams->logLoad)
+				{
+					TLoadTimer timer;
+					timer.pObject = pObject;
+					m_dLoadTimeMesh.Add(timer);
+					pTimer = &m_dLoadTimeMesh.At(m_dLoadTimeMesh.Length() - 1);
+					clocks = TTimerManager::GetClocks();
+				}
+			}
+
+			else if (rtti_cast<IBreakable>(pObject))
+			{
+				TTimerManager::PushTimer(__FILE__, __LINE__, "InitBreakables");
+			}
+			else if (pObject->Mesh_Get(spec, mesh))
+			{
+				TTimerManager::PushTimer(__FILE__, __LINE__, "InitMeshes");
+				if (IStandard->base.pIF->pStaticParams->logLoad)
+				{
+					TLoadTimer timer;
+					timer.pObject = pObject;
+					m_dLoadTimeMesh.Add(timer);
+					pTimer = &m_dLoadTimeMesh.At(m_dLoadTimeMesh.Length() - 1);
+					clocks = TTimerManager::GetClocks();
+				}
+			}
+
+			else if (rtti_cast<IAudio>(pObject))
+			{
+				TTimerManager::PushTimer(__FILE__, __LINE__, "InitSound");
+			}
+			else
+			{
+				changed = false;
+			}
+			bool reject = false;
+			IStandard->base.pIF->SetCrashInfo(CRASH_INIT, pObject->GetScriptName(), pObject->id);
+			pObject->GetScriptName();
+			if (!pObject->WaitingForDeletion())
+			{
+				IEngine()->pRes->TrackObject(pObject->GetScriptName(), pObject->id, pObject->m_instanceName, TRACK_BEFORE_INIT);
+				pObject->GetScriptDef()->Begin_Init();
+				gGame->m_pManagerObject->Push_Initializing(pObject);
+				int streamGroupIndex = IObject::GetStreamGroupIndexForObject(pObject);
+				IStandard->base.pIF->pRes->BeginStreamGroup(streamGroupIndex);
+				bool bInitSuccess = pObject->InitRequest();
+				IStandard->base.pIF->pRes->EndStreamGroup();
+				gGame->m_pManagerObject->Pop_Initializing();
+				pObject->GetScriptDef()->EndTime_Init();
+				IEngine()->pRes->TrackObject(pObject->GetScriptName(), pObject->id, pObject->m_instanceName, bInitSuccess ? TRACK_AFTER_INIT : TRACK_ABORTED);
+				if (reject || !bInitSuccess)
+				{
+					gGame->m_pManagerObject->ReportInitFail(pObject);
+					gGame->m_pManagerObject->Delete(pObject);
+					pObject->SetDisabled(1);
+				}
+			}
+
+
+
+
+
+
+
+
+
+
+			if (changed)
+			{
+				if (pTimer)
+				{
+					clocks = TTimerManager::GetClocks() - clocks;
+					pTimer->elapsed = TTimerManager::ConvertClocksToMs(clocks) * 0.001f;
+				}
+				TTimerManager::PopTimer(__FILE__, __LINE__);
+			}
+		}
+	}
+	gGame->m_pManagerObject->m_allinitCalled = true;
+	Mem_PopCategory("Game Objects: Initialized");
+	IEngine()->SetCrashInfo(CRASH_UNDEFINED, "", 0);
+	m_fJustLoadedMap = true;
+	m_tempInstances.Clear();
+}
 
 void TGameMapManager::ManageMap_ReInitialize() // FUNCTION: SHH 0x101f1b80
 {
