@@ -21,6 +21,8 @@
 #include "SHV_ISilentHillGuiManager.h"
 #include "../../SrcCore/GCore/UIScreenItems.h"
 #include "../../SrcCore/GCore/UIControllers.h"
+#include "../../Slayer/StdGlobal/StdGlobalIDStringTable.h"
+#include "../../SrcCore/GCore/TFontManager.h"
 #undef GetObject
 // FUNCTION: SHH 0x10d7a7f0 ??1?$IInstancePtr@UIMapCorner@@@@QAE@XZ
 template IInstancePtr<IMapCorner>::~IInstancePtr();
@@ -47,60 +49,9 @@ const char* g_MapNotationFileNames[10] = // GLOBAL: SHH 0x118f8b90
 
 TSilentHillMapDatabase* ISilentHillMapManager::m_pDatabase; // GLOBAL: SHH 0x11dea8ec
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 TMapNotation::TMapNotation() : m_xRotation(90.0f), m_yRotation(0.0f), m_zRotation(0.0f), m_scale(1.0f) // FUNCTION: SHH 0x10d754e0
 {
 }
-
-
-
-
 
 void TMapNotation::SetScale(float scale) // FUNCTION: SHH 0x10d75540 // Out-of-line PC setter awaits byte verification.
 {
@@ -112,32 +63,24 @@ TMapNotationText::TMapNotationText(const TIDString& notationTextTag) // FUNCTION
 	m_notationTextTag = notationTextTag;
 }
 
-
-void TMapNotationText::Render(float alphaValue) // STUB: SHH 0x10d755d0 // not reconstructed: text draw path not yet read
+void TMapNotationText::Render(float alphaValue) // FUNCTION: SHH 0x10d755d0
 {
+	_UI::ISilentHillUIManager* pUIManager = (_UI::ISilentHillUIManager*)_UI::ISilentHillUIManager::GetSingleton();
+	TVector2 renderPosition;
+	if (pUIManager->GetCamera()->ProjectWorldToScreen(renderPosition, m_renderPosition))
+	{
+		TFontRenderParams renderParams(TVector(renderPosition.x, renderPosition.y, 0.0f));
+		renderParams.renderList = TRndScene::GetDefaultUI2DPost3DListID();
+		renderParams.pUnicodeString = IStandard->base.pIF->pStringTable->GetLocalText(m_notationTextTag, 0).UnicodeString();
+		renderParams.fontName = TIDStringLiteral("shv_fontcento01");
+		TGO::GetFontManager()->RenderString(renderParams);
+	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 TMapNotationMesh::TMapNotationMesh(const TString& meshFileName) : m_pMesh(0) // FUNCTION: SHH 0x10d757c0 // Filename assignment awaits byte verification.
 {
 	m_meshFileName = meshFileName;
 }
-
 
 TMapNotationMesh::~TMapNotationMesh() // STUB: SHH 0x10d75840 // The model hint removal and deleting destructor await byte verification.
 {
@@ -149,15 +92,9 @@ TMapNotationMesh::~TMapNotationMesh() // STUB: SHH 0x10d75840 // The model hint 
 	}
 }
 
-
-
-
-
-
-
-void TMapNotationMesh::PreCache() // STUB: SHH 0x10d75910 // The shared TStaticParams layout places enableBinaryXML at the Xbox 360 offset.
+void TMapNotationMesh::PreCache() // FUNCTION: SHH 0x10d75910
 {
-	IStandard->base.pIF->pRes->PreCache(TFileName(m_meshFileName, LOWERCASE), RESOURCETYPE_MODEL, 0);
+	IStandard->base.pIF->pRes->PreCache(m_meshFileName, RESOURCETYPE_MODEL, 0);
 	TFileName attachmentXMLFile(m_meshFileName, LOWERCASE);
 	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML
 		&& IStandard->base.pIF->pRes->QueryResourceExists(attachmentXMLFile, RESOURCETYPE_BINARY_GAT))
@@ -165,14 +102,6 @@ void TMapNotationMesh::PreCache() // STUB: SHH 0x10d75910 // The shared TStaticP
 	else if (IStandard->base.pIF->pRes->QueryResourceExists(attachmentXMLFile, RESOURCETYPE_GAT))
 		IStandard->base.pIF->pRes->PreCache(attachmentXMLFile, RESOURCETYPE_GAT, 0);
 }
-
-
-
-
-
-
-
-
 
 void TMapNotationMesh::Init() // FUNCTION: SHH 0x10d75a40 // TGMMesh allocation size and the local bounds calculation await byte verification.
 {
@@ -197,58 +126,20 @@ void TMapNotationMesh::Init() // FUNCTION: SHH 0x10d75a40 // TGMMesh allocation 
 	}
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void TMapNotationMesh::Tick(float elapsed) // STUB: SHH 0x10d75d70 // The axis rotations and mesh transform await byte verification.
+void TMapNotationMesh::Tick(float elapsed) // FUNCTION: SHH 0x10d75d70
 {
 	if (!m_pMesh)
 		return;
 
-	const float DEGREES_TO_RADIANS = 3.1415927f / 180.0f;
 	TMatrix4 meshWorld;
 	meshWorld.Identity();
 	meshWorld.rl.Set(m_center);
-	ApplyRotationToMatrix(meshWorld, TVector(1.0f, 0.0f, 0.0f), m_xRotation * DEGREES_TO_RADIANS);
-	ApplyRotationToMatrix(meshWorld, TVector(0.0f, 1.0f, 0.0f), m_yRotation * DEGREES_TO_RADIANS);
-	ApplyRotationToMatrix(meshWorld, TVector(0.0f, 0.0f, 1.0f), m_zRotation * DEGREES_TO_RADIANS);
+	ApplyRotationToMatrix(meshWorld, TVector(1.0f, 0.0f, 0.0f), m_xRotation * (3.1415927f / 180.0f));
+	ApplyRotationToMatrix(meshWorld, TVector(0.0f, 1.0f, 0.0f), m_yRotation * (3.1415927f / 180.0f));
+	ApplyRotationToMatrix(meshWorld, TVector(0.0f, 0.0f, 1.0f), m_zRotation * (3.1415927f / 180.0f));
 	meshWorld.rl = m_renderPosition - meshWorld.rl;
 	m_pMesh->Update_Base(meshWorld, elapsed, m_scale, TVector::ZERO);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void TMapNotationMesh::Render(float alphaValue) // FUNCTION: SHH 0x10d75f80 // The UI render-list accessor and alpha comparison await byte verification.
 {
@@ -260,12 +151,6 @@ void TMapNotationMesh::Render(float alphaValue) // FUNCTION: SHH 0x10d75f80 // T
 
 	m_pMesh->m_pModel->AddToRenderList(TRndScene::GetDefaultUI3DListID(), 1);
 }
-
-
-
-
-
-
 
 
 
@@ -514,9 +399,20 @@ void ICurrentMap::PreCache() // FUNCTION: SHH 0x10d76c00
 
 
 
-bool ICurrentMap::Init() // STUB: SHH 0x10d76c30 // not reconstructed: init body not yet read (placeholder return)
+bool ICurrentMap::Init() // FUNCTION: SHH 0x10d76c30
 {
-	return false;
+	if (!IObject::Init())
+		return false;
+	m_pMapNotationMesh->Init();
+	ASSERTMSG(m_pUpperLeftCorner, TString("UpperLeftCorner not set for ICurrentMap"));
+	ASSERTMSG(m_pLowerRightCorner, TString("LowerRightCorner not set for ICurrentMap"));
+
+	if (m_bSetAsCurrentMapAtStartup == true)
+	{
+		ASSERTMSG(m_spCurrentMap == NULL, TString("Multiple instances of ICurrentMap are set as Current Map At Startup"));
+		m_spCurrentMap = this;
+	}
+	return true;
 }
 
 
@@ -664,15 +560,15 @@ void ICurrentMap::GetObjectRatio(IInstancePtr<IObject> pObject, TVector2& ratio)
 
 
 
-void ICurrentMap::GetObjectRotation(IInstancePtr<IObject> pObject, const TVector& initialOrientation, float& rotation) const // STUB: SHH 0x10d77500 // The inline dot product, cosine clamp and angle conversion await byte verification.
+void ICurrentMap::GetObjectRotation(IInstancePtr<IObject> pObject, const TVector& initialOrientation, float& rotation) const // FUNCTION: SHH 0x10d77500
 {
-	const float PI = 3.1415927f;
-	TVector orientation(pObject->Mtx_GetWorld().rz);
-	orientation.Normalize();
-	rotation = (float)acos(MClamp((initialOrientation ^ orientation) / (orientation.Length() * initialOrientation.Length()), -1.0f, 1.0f));
-	if (orientation.x > 0.0f)
-		rotation = 2.0f * PI - rotation;
-	rotation *= 180.0f / PI;
+	TVector objectOrientation = pObject->Mtx_GetWorld().GetRZ();
+	objectOrientation.Normalize();
+	float dot = (objectOrientation.x * initialOrientation.x) + (objectOrientation.y * initialOrientation.y) + (objectOrientation.z * initialOrientation.z);
+	rotation = MACos(dot / (initialOrientation.Length() * objectOrientation.Length()));
+	if (objectOrientation.x > 0.0f)
+		rotation = (2.0f * 3.14159265358979323846f) - rotation;
+	rotation *= (float)(180.0 / 3.14159265358979323846);
 }
 
 
@@ -720,8 +616,15 @@ void ICurrentMap::GetLinkedNotations(TArray<IInstancePtr<IObject> >& dNotationLi
 	dNotationList = m_dLinkedNotations;
 }
 
-void ICurrentMap::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // STUB: SHH 0x10d77890 // not reconstructed: TInstRenderData draw info not yet read
+void ICurrentMap::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10d77890
 {
+	IEntity::SlayEd_QueryDrawInfo(dList);
+	if (m_pUpperLeftCorner)
+		dList.Add(new TInstRenderDataLink(this, m_pUpperLeftCorner, TRGB(0.0f, 1.0f, 0.0f), true, 1.0f, false));
+	if (m_pLowerRightCorner)
+		dList.Add(new TInstRenderDataLink(this, m_pLowerRightCorner, TRGB(0.0f, 1.0f, 0.0f), true, 1.0f, false));
+	for (int i = 0; i < m_dLinkedNotations.Length(); ++i)
+		dList.Add(new TInstRenderDataLink(this, m_dLinkedNotations[i], TRGB(1.0f, 0.0f, 0.0f), true, 1.0f, false));
 }
 
 
