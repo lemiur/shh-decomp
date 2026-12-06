@@ -24,7 +24,7 @@ inline void TParticlePageManager::Shutdown()
 #include "FXMeshTemplate.h"
 #include "FXParticleCollisionSim.h"
 #include "RndParticleInterface.h"
-
+#include "FXModulatorManager.h"
 float LENGTH_RECIPROCAL(const TVector& vec) // FUNCTION: SHH 0x10ffe4e0
 {
 	return 1.0f / (static_cast<float>(sqrt(vec.x * vec.x + vec.y * vec.y + vec.z * vec.z)) + 0.0001f);
@@ -354,30 +354,30 @@ void TFXParticleInstance::FreeParticles() // FUNCTION: SHH 0x10ffead0
 
 }
 
-TRGB TFXParticleInstance::CalcColor(float fColorPosition) // STUB: SHH 0x110098a0 // The color-ramp interpolation and conversion remain open.
+TRGB TFXParticleInstance::CalcColor(float fColorPosition) // STUB: SHH 0x110098a0 // 607/607 bytes; local variable names need VC8 /Od stack-slot order.
 {
+	TRGB finalColor;
+	TResource<TFXParticleTemplate>& pParticleTemplate = reinterpret_cast<TResource<TFXParticleTemplate>&>(GetTemplate());
+	TFXParticleCreationParams* pCreateParams = &pParticleTemplate->m_CreationParams;
+	int nColorTableCount = pCreateParams->m_ColorTableCount;
+	float fPos = fColorPosition * static_cast<float>(nColorTableCount - 1);
+	int tColorIndex = static_cast<int>(fPos);
+	float fBlend = fPos - static_cast<float>(tColorIndex);
+	int nNextIndex = tColorIndex + 1;
 
+	if (nNextIndex >= pCreateParams->m_ColorTableCount || fBlend < 0.01f)
+	{
+		return TRGB(
+			static_cast<float>(pCreateParams->m_ColorTable[tColorIndex].r),
+			static_cast<float>(pCreateParams->m_ColorTable[tColorIndex].g),
+			static_cast<float>(pCreateParams->m_ColorTable[tColorIndex].b));
+	}
 
-
-
-
-
-
-
-
-
-
-	return TRGB();
-
-
-
-
-
-
-
-
-
-
+	float fInvBlend = 1.0f - fBlend;
+	finalColor.r = pCreateParams->m_ColorTable[tColorIndex].r * fInvBlend + pCreateParams->m_ColorTable[nNextIndex].r * fBlend;
+	finalColor.g = pCreateParams->m_ColorTable[tColorIndex].g * fInvBlend + pCreateParams->m_ColorTable[nNextIndex].g * fBlend;
+	finalColor.b = pCreateParams->m_ColorTable[tColorIndex].b * fInvBlend + pCreateParams->m_ColorTable[nNextIndex].b * fBlend;
+	return finalColor;
 
 
 
@@ -1198,89 +1198,89 @@ void Process_ModMode_Sub(TParticlePage* pParticleList, float* valueList, float* 
 
 
 
-void TFXParticleInstance::ProcessAttribute(TParticlePage* pParticleList, TFXModAttribute* pModAttr, float* resultList, float* tempList) // STUB: SHH 0x11001a20 // The modulator dispatch and attribute accumulation still need the PC inline lookup helpers.
+void TFXParticleInstance::ProcessAttribute(TParticlePage* pParticleList, TFXModAttribute* pModAttr, float* resultList, float* tempList) // STUB: SHH 0x11001a20 // 927/927 bytes; retail frame is 0x10c vs 0xa8 (0x64 bytes unrecovered local space).
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	int modMapCount = pModAttr->ModMapCount();
+	int activeCount = 0;
+	float fMin = pModAttr->GetMinimum();
+	float fMax = pModAttr->GetMaximum();
+	float fRange = fMax - fMin;
+	if ((fRange < 0.0f ? -fRange : fRange) < 0.01f)
+		modMapCount = 0;
+
+	int behavior[3];
+	TModulator* pMod[3];
+	const TFXModMapper* pMap[3];
+	float modRecipPeriod[3];
+	int blendMode[3];
+
+	for (int i = 0; i < modMapCount; ++i)
+	{
+		pMap[activeCount] = pModAttr->GetModMapper(i);
+		pMod[activeCount] = TFXModulatorManager::GetModulatorByIndex(pMap[activeCount]->m_bModIndex);
+		blendMode[activeCount] = pMap[activeCount]->m_bBlendMode & 7;
+		if (blendMode[activeCount] != 0)
+		{
+			int nTimeMS = pMap[activeCount]->m_aBehavior.GetTimeMS();
+			if (nTimeMS > 0)
+			{
+				modRecipPeriod[activeCount] = 100.0f / static_cast<float>(nTimeMS);
+				behavior[activeCount] = pMap[activeCount]->m_aBehavior.GetEnabled();
+			}
+			else
+			{
+				behavior[activeCount] = -1;
+			}
+			++activeCount;
+		}
+	}
+
+	if (activeCount == 0)
+	{
+		TParticle* pParticle = pParticleList->m_particles;
+		int particleCount = pParticleList->m_numActive;
+		for (int i = 0; i < particleCount; ++pParticle, ++i)
+			resultList[i] = fMax;
+		return;
+	}
+
+	int numParticles;
+	for (int i = 0; i < activeCount; ++i)
+	{
+		switch (behavior[i])
+		{
+		case 0:
+			numParticles = Process_ModBehavior_Continue(pParticleList, modRecipPeriod[i], tempList);
+			break;
+		case 0x2000:
+			numParticles = Process_ModBehavior_Loop(pParticleList, modRecipPeriod[i], tempList);
+			break;
+		case 0x4000:
+			numParticles = Process_ModBehavior_PingPong(pParticleList, modRecipPeriod[i], tempList);
+			break;
+		default:
+			numParticles = Process_ModBehavior_None(pParticleList, tempList);
+			break;
+		}
+
+		pMod[i]->GetValueList(numParticles, tempList);
+
+		switch (blendMode[i])
+		{
+		case 1:
+			Process_ModMode_Add(pParticleList, tempList, resultList, i == 0);
+			break;
+		case 2:
+			Process_ModMode_Mult(pParticleList, tempList, resultList, i == 0);
+			break;
+		case 4:
+			Process_ModMode_Sub(pParticleList, tempList, resultList, i == 0);
+			break;
+		}
+	}
+
+	for (int i = 0; i < numParticles; ++i)
+		resultList[i] = fRange * resultList[i] + fMin;
 
 
 

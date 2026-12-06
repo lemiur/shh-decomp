@@ -103,7 +103,7 @@ struct TFXModulatorManagerPersistent
 
 
 
-inline TModulator* TFXModulatorManager::GetModulatorByIndex(int index) // STUB: SHH 0x11009ba0
+inline TModulator* TFXModulatorManager::GetModulatorByIndex(int index) // FUNCTION: SHH 0x11009ba0
 {
 	ASSERTMSG((index >= 0) && (index < MODULATOR_SIZE), TString("TModulatorManager::GetModulatorByIndex(%d) out of bounds", index));
 	ASSERTMSG(TFXModulatorManager::sm_pData, TString("TModulatorManager persistent data is NULL!"));
