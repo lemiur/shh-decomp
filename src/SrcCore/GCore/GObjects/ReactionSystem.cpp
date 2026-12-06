@@ -52,6 +52,16 @@ enum ETableEntry {
 	TABLEENTRY_number_of_enums = 23,
 };
 
+static inline Byte DegreesToByte(int angle)
+{
+	angle <<= 8;
+	angle /= 360;
+	while (angle < 0)
+		angle += 256;
+	while (angle > 255)
+		angle -= 256;
+	return (Byte)angle;
+}
 // GLOBAL: SHH 0x118e8618
 char* tableEntry_Names[TABLEENTRY_number_of_enums] = {
 	"Attacker",
@@ -78,16 +88,6 @@ char* tableEntry_Names[TABLEENTRY_number_of_enums] = {
 	"AttackerAngleRange",
 	"WoundDamageType",
 };
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -969,85 +969,85 @@ void TReactionTable::Uncache(TReactionTable* pTable, bool bDeleteIfNoRefs) // FU
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+inline reaction::TStringArray::TStringArray() : pStrTable(0) // FUNCTION: SHH 0x1070f3d0
+{
+}
+inline reaction::TStringArray::~TStringArray() // FUNCTION: SHH 0x1070f400
+{
+	delete pStrTable;
+}
+inline void reaction::TStringArray::InitializeFromDelimitedData(const char* pInput, char* delimiter) // FUNCTION: SHH 0x1070f490
+{
+	pStrTable = new TStrTable(StrLen(pInput) + 1, 64);
+	int nString = TOpCharArray::GetDelimited_Count(pInput, delimiter);
+	dEntry.SetLength(nString, NULL);
+	const char* pDelimitScan = pInput;
+	char buffer[256];
+	for (int i = 0; i < nString; i++)
+	{
+		TOpCharArray::GetDelimited_Value(buffer, pDelimitScan, delimiter, 256);
+		unsigned short idx = pStrTable->Insert(buffer, false);
+		dEntry.At(i) = (*pStrTable)[idx];
+	}
+}
+inline void reaction::TStringArray::MustOwnData() // FUNCTION: SHH 0x1070f7d0
+{
+	if (pStrTable)
+		return;
+	int nBytes = 0;
+	for (int i = 0; i < dEntry.Length(); i++)
+	{
+		nBytes += StrLen(dEntry[i]) + 1;
+	}
+	pStrTable = new TStrTable(nBytes, 64);
+	for (int i = 0; i < dEntry.Length(); i++)
+	{
+		unsigned short idx = pStrTable->Insert(dEntry[i], false);
+		dEntry.At(i) = (*pStrTable)[idx];
+	}
+}
+inline void reaction::TStringArray::RemoveChar(char ch, int index) // STUB: SHH 0x1070f6d0
+{
+	MustOwnData();
+	for (int i = 0; i < dEntry.Length(); ++i)
+	{
+		if (index >= 0 && i != index)
+			continue;
+		char* read = const_cast<char*>(dEntry.At(i));
+		char* write = const_cast<char*>(dEntry.At(i));
+		while (*read)
+		{
+			if (*read == ch)
+			{
+				++read;
+				continue;
+			}
+			*write++ = *read++;
+		}
+		if (write != read)
+			*write = *read;
+	}
+}
+
+TSubtable_Rule::TSubtable_Rule() // FUNCTION: SHH 0x1070f9b0
+{
+	attackPowerLevel = 0;
+	attackRankFlags = 0;
+	momentumX = momentumY = momentumZ = 0;
+	timingLengthMod = 0; timingLengthMod2 = 0;
+	tween = tweenAttacker = skip = skipAttacker = 0;
+	blendWeight = blendWeightAttacker = 0.0f;
+	damage = damageAttacker = damageTicks = 0;
+	flagConditions = 0;
+	homingTicks = homingOffset = 0;
+	soundVolume = 0.0f;
+	pitch = 1.0f;
+	pitchVariation = 0.0f;
+	minRange = 0xffff; maxRange = 0xffff;
+	attackerAngleMin = 65535.0f; attackerAngleMax = 65535.0f;
+}
+TSubtable::TSubtable() : defaultHandler(false) {} // FUNCTION: SHH 0x1070feb0
+inline TSubtable::~TSubtable() { ClearAndDelete(dMove); ClearAndDelete(dRule); } // FUNCTION: SHH 0x1070ff20
 
 static void GetIntPair(int* p1, int* p2, const char* sourceIn) // FUNCTION: SHH 0x1070c870 static GetIntPair
 {
@@ -1177,7 +1177,6 @@ TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int t
 
 
 
-
 	TTimerManager::PushTimer(__FILE__, __LINE__, "ReactionTableLoadReactions");
 	TCSVTable csv;
 	TCSVStringTable stringTable;
@@ -1185,7 +1184,7 @@ TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int t
 	if (!csv.LoadTable(baseFilename))
 	{
 		sprintf(g_szBuffer, "Unable to load character table %s", *baseFilename);
-		TGO::UIMessage(g_szBuffer, true, 0.0f, TRGBA(1.0f, 0.0f, 0.0f, 1.0f), false);
+		TGO::UIMessage(g_szBuffer, true, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
 
 
 
@@ -1211,8 +1210,8 @@ TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int t
 		reaction::TStringArray array;
 		unsigned int count = 0;
 		int tableEntry_ColumnIndices[TABLEENTRY_number_of_enums];
-		for (int iTableEntry = 0; iTableEntry < TABLEENTRY_number_of_enums; iTableEntry++)
-			tableEntry_ColumnIndices[iTableEntry] = TABLEENTRY_NOT_USED;
+		for (int ii = 0; ii < TABLEENTRY_number_of_enums; ii++)
+			tableEntry_ColumnIndices[ii] = TABLEENTRY_NOT_USED;
 
 		switch (tableType)
 		{
@@ -1287,7 +1286,7 @@ TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int t
 			break;
 		}
 
-		while (true)
+		for (;;)
 		{
 			if (count++ > 20000)
 			{
@@ -1296,16 +1295,16 @@ TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int t
 			array.dEntry.Clear();
 			csv.ReadRow(array.dEntry);
 
-			bool bValid = false;
+			bool bLineWithData = false;
 			for (i = 0; i < array.dEntry.Length(); i++)
 			{
 				if (array.dEntry[i][0])
 				{
-					bValid = true;
+					bLineWithData = true;
 					break;
 				}
 			}
-			if (!bValid)
+			if (!bLineWithData)
 				continue;
 
 			for (i = 0; i < array.dEntry.Length(); i++)
@@ -1367,16 +1366,16 @@ TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int t
 				TSubtable_Rule* pRule = new TSubtable_Rule();
 				pTable->dRule.Add(pRule);
 
-				for (int j = 0; j < array.dEntry.Length(); j++)
+				for (int iInputColumn = 0; iInputColumn < array.dEntry.Length(); iInputColumn++)
 				{
-					if (tableEntry_ColumnIndices[TABLEENTRY_MOVE] == j)
+					if (tableEntry_ColumnIndices[TABLEENTRY_MOVE] == iInputColumn)
 					{
-						const char* pScanStringDelimited = array.dEntry.At(j);
-						int nCount = TOpCharArray::GetDelimited_Count(pScanStringDelimited, ",");
+						const char* pScanStringDelimited = array.dEntry.At(iInputColumn);
+						int nString = TOpCharArray::GetDelimited_Count(pScanStringDelimited, ",");
 						char readString[256];
 						if (pTable->defaultHandler)
 						{
-							for (i = 0; i < nCount; i++)
+							for (i = 0; i < nString; i++)
 							{
 								TOpCharArray::GetDelimited_Value(readString, pScanStringDelimited, ",", 256);
 
@@ -1391,7 +1390,7 @@ TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int t
 						}
 						else
 						{
-							for (i = 0; i < nCount; i++)
+							for (i = 0; i < nString; i++)
 							{
 								TOpCharArray::GetDelimited_Value(readString, pScanStringDelimited, ",", 256);
 
@@ -1399,39 +1398,39 @@ TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int t
 								ASSERT(readString[0]);
 								if (readString[0] == '!' && readString[1] == 0)
 									break;
-								int moveIdx = AToI(readString);
-								bool bFound = false;
-								for (int k = 0; k < pTable->dMove.Length(); k++)
+								int idx = AToI(readString);
+								bool found = false;
+								for (int j = 0; j < pTable->dMove.Length(); j++)
 								{
-									if (pTable->dMove[k]->index == moveIdx)
+									if (pTable->dMove[j]->index == idx)
 									{
-										bFound = true;
-										pRule->dMove.Add(pTable->dMove[k]->stringIndex);
+										found = true;
+										pRule->dMove.Add(pTable->dMove[j]->stringIndex);
 										break;
 									}
 								}
-								if (!bFound)
+								if (!found)
 								{
-									sprintf(g_szBuffer, "<Reaction table %s, line %d> Contains rule with move index %d, which is not defined for this table", *baseFilename, csv.GetLineNumber() - 1, moveIdx);
-									TGO::UIMessage(g_szBuffer, true, 0.0f, TRGBA(1.0f, 0.0f, 0.0f, 1.0f), false);
+									sprintf(g_szBuffer, "<Reaction table %s, line %d> Contains rule with move index %d, which is not defined for this table", *baseFilename, csv.GetLineNumber(), idx);
+									TGO::UIMessage(g_szBuffer, true, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
 								}
 							}
 						}
 					}
-					else if (tableEntry_ColumnIndices[TABLEENTRY_LEVEL] == j)
+					else if (tableEntry_ColumnIndices[TABLEENTRY_LEVEL] == iInputColumn)
 					{
-						const char* pScanStringDelimited = array.dEntry.At(j);
-						int nCount = TOpCharArray::GetDelimited_Count(pScanStringDelimited, ",");
+						const char* pScanStringDelimited = array.dEntry.At(iInputColumn);
+						int nString = TOpCharArray::GetDelimited_Count(pScanStringDelimited, ",");
+						char readString[256];
 						pRule->attackPowerLevel = 0;
-						if (nCount == 0)
+						if (nString == 0)
 						{
 							pRule->attackPowerLevel = 0xFFFFFFFF;
 						}
 						else
 						{
-							int nPowerCount = 0;
-							char readString[256];
-							for (i = 0; i < nCount; i++)
+							int countPowerLevels = 0;
+							for (i = 0; i < nString; i++)
 							{
 								TOpCharArray::GetDelimited_Value(readString, pScanStringDelimited, ",", 256);
 								if (StrICmp(readString, "default") == 0)
@@ -1440,219 +1439,219 @@ TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int t
 								}
 								else
 								{
-									int level = AToI(readString);
-									if (level < 1 || level >= 255)
+									int idx = AToI(readString);
+									if (idx < 1 || idx >= 255)
 									{
-										int rank = TGCoreInterface::GetGCoreInterface()->ConvertStringToRank(readString);
-										if (rank < 0 || rank >= 32)
+										int rankIndex = TGCoreInterface::GetGCoreInterface()->ConvertStringToRank(readString);
+										if (rankIndex < 0 || rankIndex >= 32)
 										{
-											sprintf(g_szBuffer, "<Reaction table %s, line %d> Contains move level %d, which is not within the range 1 to %d", *baseFilename, csv.GetLineNumber() - 1, level, 255);
-											TGO::UIMessage(g_szBuffer, true, 0.0f, TRGBA(1.0f, 0.0f, 0.0f, 1.0f), false);
+											sprintf(g_szBuffer, "<Reaction table %s, line %d> Contains move level %d, which is not within the range 1 to %d", *baseFilename, csv.GetLineNumber(), idx, 255);
+											TGO::UIMessage(g_szBuffer, true, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
 										}
 										else
 										{
-											pRule->attackRankFlags |= (1 << rank);
+											pRule->attackRankFlags |= (1 << rankIndex);
 										}
 									}
 									else
 									{
-										nPowerCount++;
-										pRule->attackPowerLevel |= (1 << level);
+										countPowerLevels++;
+										pRule->attackPowerLevel |= (1 << idx);
 									}
 								}
 							}
-							if (nPowerCount == 0 && pRule->attackRankFlags != 0)
+							if (countPowerLevels == 0 && pRule->attackRankFlags != 0)
 								pRule->attackPowerLevel = 0xFFFFFFFF;
 						}
 					}
-					else if (tableEntry_ColumnIndices[TABLEENTRY_ATTACKER] == j)
+					else if (tableEntry_ColumnIndices[TABLEENTRY_ATTACKER] == iInputColumn)
 					{
-						pRule->dAttacker.InitializeFromDelimitedData(array.dEntry[j], ",");
+						pRule->dAttacker.InitializeFromDelimitedData(array.dEntry[iInputColumn], ",");
 						pRule->dAttacker.RemoveChar(' ', -1);
 					}
-					else if (tableEntry_ColumnIndices[TABLEENTRY_DEFENDER] == j)
+					else if (tableEntry_ColumnIndices[TABLEENTRY_DEFENDER] == iInputColumn)
 					{
-						pRule->dClass.InitializeFromDelimitedData(array.dEntry[j], ",");
+						pRule->dClass.InitializeFromDelimitedData(array.dEntry[iInputColumn], ",");
 						pRule->dClass.RemoveChar(' ', -1);
 					}
-					else if (tableEntry_ColumnIndices[TABLEENTRY_LOCATION] == j)
+					else if (tableEntry_ColumnIndices[TABLEENTRY_LOCATION] == iInputColumn)
 					{
-						pRule->dLocation.InitializeFromDelimitedData(array.dEntry[j], ",");
+						pRule->dLocation.InitializeFromDelimitedData(array.dEntry[iInputColumn], ",");
 						pRule->dLocation.RemoveChar(' ', -1);
 					}
-					else if (tableEntry_ColumnIndices[TABLEENTRY_CATEGORY] == j)
+					else if (tableEntry_ColumnIndices[TABLEENTRY_CATEGORY] == iInputColumn)
 					{
-						if (StrLen(array.dEntry[j]))
+						if (StrLen(array.dEntry[iInputColumn]))
 						{
 							char buffer[256];
-							StrCpy(buffer, array.dEntry[j]);
+							StrCpy(buffer, array.dEntry[iInputColumn]);
 							TOpCharArray::RemoveCharacter(buffer, ' ');
 							const char* pScan = buffer;
-							int nCount = TOpCharArray::GetDelimited_Count(pScan, ",");
-							for (int k = 0; k < nCount; k++)
+							int nString = TOpCharArray::GetDelimited_Count(pScan, ",");
+							for (int i = 0; i < nString; i++)
 							{
 								char myString[256];
 								TOpCharArray::GetDelimited_Value(myString, pScan, ",", 256);
 								if (myString[0] == '!' && myString[1])
 								{
-									unsigned int cat = TGCoreInterface::GetGCoreInterface()->SequenceCategoryToBit(myString + 1);
-									if (cat)
+									unsigned int value = TGCoreInterface::GetGCoreInterface()->SequenceCategoryToBit(myString + 1);
+									if (value)
 									{
-										pRule->flagNotCategory.Set(cat);
+										pRule->flagNotCategory.Set(value);
 									}
 									else
 									{
-										bool bFound = false;
-										for (int m = 0; m < dUnrecognizedCategory.Length(); m++)
+										bool found = false;
+										for (int j = 0; j < dUnrecognizedCategory.Length(); j++)
 										{
-											if (StrICmp(*dUnrecognizedCategory[m], myString) == 0)
+											if (StrICmp(*dUnrecognizedCategory[j], myString) == 0)
 												break;
 										}
-										if (!bFound)
+										if (!found)
 											dUnrecognizedCategory.Add(TString("%s", myString));
 									}
 								}
 								else
 								{
-									unsigned int cat = TGCoreInterface::GetGCoreInterface()->SequenceCategoryToBit(myString);
-									if (cat)
+									unsigned int value = TGCoreInterface::GetGCoreInterface()->SequenceCategoryToBit(myString);
+									if (value)
 									{
-										pRule->flagCategory.Set(cat);
+										pRule->flagCategory.Set(value);
 									}
 									else
 									{
-										bool bFound = false;
-										for (int m = 0; m < dUnrecognizedCategory.Length(); m++)
+										bool found = false;
+										for (int j = 0; j < dUnrecognizedCategory.Length(); j++)
 										{
-											if (StrICmp(*dUnrecognizedCategory[m], myString) == 0)
+											if (StrICmp(*dUnrecognizedCategory[j], myString) == 0)
 												break;
 										}
-										if (!bFound)
+										if (!found)
 											dUnrecognizedCategory.Add(TString("%s", myString));
 									}
 								}
 							}
 						}
 					}
-					else if (tableEntry_ColumnIndices[TABLEENTRY_CONDITIONS] == j)
+					else if (tableEntry_ColumnIndices[TABLEENTRY_CONDITIONS] == iInputColumn)
 					{
-						if (StrLen(array.dEntry[j]))
+						if (StrLen(array.dEntry[iInputColumn]))
 						{
 							char buffer[256];
-							StrCpy(buffer, array.dEntry[j]);
+							StrCpy(buffer, array.dEntry[iInputColumn]);
 							TOpCharArray::RemoveCharacter(buffer, ' ');
-							int nCount = TOpCharArray::GetDelimited_Count(buffer, ",");
+							int nString = TOpCharArray::GetDelimited_Count(buffer, ",");
 							const char* pScanString = buffer;
-							for (int k = 0; k < nCount; k++)
+							for (int i = 0; i < nString; i++)
 							{
 								char myString[256];
 								TOpCharArray::GetDelimited_Value(myString, pScanString, ",", 256);
-								unsigned int cond = MoveCondition_Get(myString);
-								if (cond)
+								unsigned int value = MoveCondition_Get(myString);
+								if (value)
 								{
-									pRule->flagConditions |= cond;
+									pRule->flagConditions |= value;
 								}
 								else
 								{
-									bool bFound = false;
-									for (int m = 0; m < dUnrecognizedCategory.Length(); m++)
+									bool found = false;
+									for (int j = 0; j < dUnrecognizedCategory.Length(); j++)
 									{
-										if (StrICmp(*dUnrecognizedCategory[m], myString) == 0)
+										if (StrICmp(*dUnrecognizedCategory[j], myString) == 0)
 											break;
 									}
-									if (!bFound)
+									if (!found)
 										dUnrecognizedCategory.Add(TString("%s", myString));
 								}
 							}
 						}
 					}
-					else if (tableEntry_ColumnIndices[TABLEENTRY_REACTION] == j)
+					else if (tableEntry_ColumnIndices[TABLEENTRY_REACTION] == iInputColumn)
 					{
-						pRule->reaction = array.dEntry[j];
+						pRule->reaction = array.dEntry[iInputColumn];
 					}
-					else if (tableEntry_ColumnIndices[TABLEENTRY_REACTIONATTACKER] == j)
+					else if (tableEntry_ColumnIndices[TABLEENTRY_REACTIONATTACKER] == iInputColumn)
 					{
-						pRule->reactionAttacker = array.dEntry[j];
+						pRule->reactionAttacker = array.dEntry[iInputColumn];
 					}
-					else if (tableEntry_ColumnIndices[TABLEENTRY_MOMENTUM] == j)
+					else if (tableEntry_ColumnIndices[TABLEENTRY_MOMENTUM] == iInputColumn)
 					{
-						pRule->bMomentumSpecified = GetIntMomentum(&pRule->momentumX, &pRule->momentumY, &pRule->momentumZ, array.dEntry[j]);
+						pRule->bMomentumSpecified = GetIntMomentum(&pRule->momentumX, &pRule->momentumY, &pRule->momentumZ, array.dEntry[iInputColumn]);
 					}
-					else if (tableEntry_ColumnIndices[TABLEENTRY_HOMING] == j)
+					else if (tableEntry_ColumnIndices[TABLEENTRY_HOMING] == iInputColumn)
 					{
-						GetIntTriplet(&pRule->homingTicks, &pRule->tempDummy, &pRule->homingOffset, array.dEntry[j]);
+						GetIntTriplet(&pRule->homingTicks, &pRule->tempDummy, &pRule->homingOffset, array.dEntry[iInputColumn]);
 					}
-					else if (tableEntry_ColumnIndices[TABLEENTRY_TIMINGS] == j)
+					else if (tableEntry_ColumnIndices[TABLEENTRY_TIMINGS] == iInputColumn)
 					{
-						GetIntPair(&pRule->timingLengthMod, &pRule->timingLengthMod2, array.dEntry[j]);
+						GetIntPair(&pRule->timingLengthMod, &pRule->timingLengthMod2, array.dEntry[iInputColumn]);
 					}
-					else if (tableEntry_ColumnIndices[TABLEENTRY_TWEEN] == j)
+					else if (tableEntry_ColumnIndices[TABLEENTRY_TWEEN] == iInputColumn)
 					{
-						GetIntPair(&pRule->tween, &pRule->tweenAttacker, array.dEntry[j]);
+						GetIntPair(&pRule->tween, &pRule->tweenAttacker, array.dEntry[iInputColumn]);
 					}
-					else if (tableEntry_ColumnIndices[TABLEENTRY_SKIP] == j)
+					else if (tableEntry_ColumnIndices[TABLEENTRY_SKIP] == iInputColumn)
 					{
-						GetIntPair(&pRule->skip, &pRule->skipAttacker, array.dEntry[j]);
+						GetIntPair(&pRule->skip, &pRule->skipAttacker, array.dEntry[iInputColumn]);
 					}
-					else if (tableEntry_ColumnIndices[TABLEENTRY_BLENDWEIGHT] == j)
+					else if (tableEntry_ColumnIndices[TABLEENTRY_BLENDWEIGHT] == iInputColumn)
 					{
-						GetFloatPair(&pRule->blendWeight, &pRule->blendWeightAttacker, array.dEntry[j]);
+						GetFloatPair(&pRule->blendWeight, &pRule->blendWeightAttacker, array.dEntry[iInputColumn]);
 					}
-					else if (tableEntry_ColumnIndices[TABLEENTRY_ATTACKER_CATEGORY] == j)
+					else if (tableEntry_ColumnIndices[TABLEENTRY_ATTACKER_CATEGORY] == iInputColumn)
 					{
-						if (StrLen(array.dEntry[j]))
+						if (StrLen(array.dEntry[iInputColumn]))
 						{
 							char buffer[256];
-							StrCpy(buffer, array.dEntry[j]);
+							StrCpy(buffer, array.dEntry[iInputColumn]);
 							TOpCharArray::RemoveCharacter(buffer, ' ');
 							const char* pScan = buffer;
-							int nCount = TOpCharArray::GetDelimited_Count(pScan, ",");
-							for (int k = 0; k < nCount; k++)
+							int nString = TOpCharArray::GetDelimited_Count(pScan, ",");
+							for (int i = 0; i < nString; i++)
 							{
 								char myString[256];
 								TOpCharArray::GetDelimited_Value(myString, pScan, ",", 256);
 								if (myString[0] == '!' && myString[1])
 								{
-									unsigned int cat = TGCoreInterface::GetGCoreInterface()->SequenceCategoryToBit(myString + 1);
-									if (cat)
+									unsigned int value = TGCoreInterface::GetGCoreInterface()->SequenceCategoryToBit(myString + 1);
+									if (value)
 									{
-										pRule->attackerNotCategory.Set(cat);
+										pRule->attackerNotCategory.Set(value);
 									}
 									else
 									{
-										bool bFound = false;
-										for (int m = 0; m < dUnrecognizedCategory.Length(); m++)
+										bool found = false;
+										for (int j = 0; j < dUnrecognizedCategory.Length(); j++)
 										{
-											if (StrICmp(*dUnrecognizedCategory[m], myString) == 0)
+											if (StrICmp(*dUnrecognizedCategory[j], myString) == 0)
 												break;
 										}
-										if (!bFound)
+										if (!found)
 											dUnrecognizedCategory.Add(TString("%s", myString));
 									}
 								}
 								else
 								{
-									unsigned int cat = TGCoreInterface::GetGCoreInterface()->SequenceCategoryToBit(myString);
-									if (cat)
+									unsigned int value = TGCoreInterface::GetGCoreInterface()->SequenceCategoryToBit(myString);
+									if (value)
 									{
-										pRule->attackerCategory.Set(cat);
+										pRule->attackerCategory.Set(value);
 									}
 									else
 									{
-										bool bFound = false;
-										for (int m = 0; m < dUnrecognizedCategory.Length(); m++)
+										bool found = false;
+										for (int j = 0; j < dUnrecognizedCategory.Length(); j++)
 										{
-											if (StrICmp(*dUnrecognizedCategory[m], myString) == 0)
+											if (StrICmp(*dUnrecognizedCategory[j], myString) == 0)
 												break;
 										}
-										if (!bFound)
+										if (!found)
 											dUnrecognizedCategory.Add(TString("%s", myString));
 									}
 								}
 							}
 						}
 					}
-					else if (tableEntry_ColumnIndices[TABLEENTRY_DAMAGE] == j)
+					else if (tableEntry_ColumnIndices[TABLEENTRY_DAMAGE] == iInputColumn)
 					{
 						TString error;
 						short damage = -1;
@@ -1660,11 +1659,11 @@ TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int t
 						short damageAttacker = -1;
 						short temp;
 						reaction::TStringArray stringList;
-						bool bPercent = false;
-						if (StrChr(array.dEntry[j], '%'))
+						bool percentage = false;
+						if (StrChr(array.dEntry[iInputColumn], '%'))
 						{
-							bPercent = true;
-							int len = StrLen(array.dEntry[j]);
+							percentage = true;
+							int len = StrLen(array.dEntry[iInputColumn]);
 
 
 
@@ -1677,18 +1676,18 @@ TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int t
 
 							ASSERT(len < 1024);
 							char buffer[1024];
-							StrCpy(buffer, array.dEntry[j]);
+							StrCpy(buffer, array.dEntry[iInputColumn]);
 							TOpCharArray::RemoveCharacter(buffer, '%');
 							stringList.InitializeFromDelimitedData(buffer, ",");
 						}
 						else
-							stringList.InitializeFromDelimitedData(array.dEntry[j], ",");
+							stringList.InitializeFromDelimitedData(array.dEntry[iInputColumn], ",");
 						if (!ReadDamage(stringList.dEntry, damage, damageTicks, damageAttacker, temp, error))
 
 
-							ASSERTMSG(FALSE, TErrorString("Reaction %s has error: %s", lastReactionName.GetBufPtr(), *error));
+							ASSERTMSG(FALSE, TErrorString("Reaction %s has error: %s", lastReactionName.GetBufPtr() ? lastReactionName.GetBufPtr() : "", *error));
 						if (damage >= 0)
-							pRule->damage = bPercent ? (-damage - 1) : damage;
+							pRule->damage = percentage ? (-damage - 1) : damage;
 						else
 							pRule->damage = LONG_UNSET;
 						if (damageTicks >= 0)
@@ -1700,24 +1699,24 @@ TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int t
 						else
 							pRule->damageAttacker = LONG_UNSET;
 					}
-					else if (tableEntry_ColumnIndices[TABLEENTRY_SOUND] == j)
+					else if (tableEntry_ColumnIndices[TABLEENTRY_SOUND] == iInputColumn)
 					{
-						int nCount = TOpCharArray::GetDelimited_Count(array.dEntry[j], ",");
-						const char* pScan = array.dEntry.At(j);
+						int nString = TOpCharArray::GetDelimited_Count(array.dEntry[iInputColumn], ",");
+						const char* pScan = array.dEntry.At(iInputColumn);
 						char myString[256];
-						if (nCount >= 1)
+						if (nString >= 1)
 						{
 							TOpCharArray::GetDelimited_Value(myString, pScan, ",", 256);
 							pRule->sound.Set("%s", myString);
-							if (nCount >= 2)
+							if (nString >= 2)
 							{
 								TOpCharArray::GetDelimited_Value(myString, pScan, ",", 256);
 								pRule->soundVolume = AToF(myString);
-								if (nCount >= 3)
+								if (nString >= 3)
 								{
 									TOpCharArray::GetDelimited_Value(myString, pScan, ",", 256);
 									pRule->pitch = AToF(myString);
-									if (nCount >= 3)
+									if (nString >= 3)
 									{
 										TOpCharArray::GetDelimited_Value(myString, pScan, ",", 256);
 										pRule->pitchVariation = AToF(myString);
@@ -1726,27 +1725,27 @@ TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int t
 							}
 						}
 					}
-					else if (tableEntry_ColumnIndices[TABLEENTRY_EFFECT] == j)
+					else if (tableEntry_ColumnIndices[TABLEENTRY_EFFECT] == iInputColumn)
 					{
-						pRule->effect = array.dEntry[j];
+						pRule->effect = array.dEntry[iInputColumn];
 						if (!pRule->effect.IsEmpty() && StrICmp(*pRule->effect, "NULL") != 0)
 						{
 							if (!IFXHandleManager::PreCacheEffect(TIDString(pRule->effect)))
 								Warning(WARNING_FXArt, TString("Reaction tables: Could not precache effect %s!", *pRule->effect));
 						}
 					}
-					else if (tableEntry_ColumnIndices[TABLEENTRY_WOUNDDAMAGETYPE] == j)
+					else if (tableEntry_ColumnIndices[TABLEENTRY_WOUNDDAMAGETYPE] == iInputColumn)
 					{
-						pRule->woundDamageType = array.dEntry[j];
+						pRule->woundDamageType = array.dEntry[iInputColumn];
 					}
-					else if (tableEntry_ColumnIndices[TABLEENTRY_SKINDAMAGE] == j)
+					else if (tableEntry_ColumnIndices[TABLEENTRY_SKINDAMAGE] == iInputColumn)
 					{
-						pRule->characterSkinDamageType = array.dEntry[j];
+						pRule->characterSkinDamageType = array.dEntry[iInputColumn];
 					}
-					else if (tableEntry_ColumnIndices[TABLEENTRY_RANGE] == j)
+					else if (tableEntry_ColumnIndices[TABLEENTRY_RANGE] == iInputColumn)
 					{
 						int a, b;
-						GetIntPair(&a, &b, array.dEntry[j]);
+						GetIntPair(&a, &b, array.dEntry[iInputColumn]);
 						if (a != LONG_UNSET)
 						{
 							if (b != LONG_UNSET)
@@ -1764,10 +1763,10 @@ TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int t
 							}
 						}
 					}
-					else if (tableEntry_ColumnIndices[TABLEENTRY_ATTACKER_ANGLE_RANGE] == j)
+					else if (tableEntry_ColumnIndices[TABLEENTRY_ATTACKER_ANGLE_RANGE] == iInputColumn)
 					{
 						int min, max;
-						GetIntPair(&min, &max, array.dEntry[j]);
+						GetIntPair(&min, &max, array.dEntry[iInputColumn]);
 						if (min != LONG_UNSET)
 							pRule->attackerAngleMin = (float)min;
 						if (max != LONG_UNSET)
@@ -1860,13 +1859,12 @@ TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int t
 						rule.homing.nTicks = 0xFF;
 					if (pRule->homingOffset != LONG_UNSET)
 					{
-						int offset = pRule->homingOffset;
-						offset = (offset << 8) / 360;
-						while (offset < 0)
-							offset += 256;
-						while (offset > 255)
-							offset -= 256;
-						rule.homing.offset = (unsigned char)offset;
+						rule.homing.offset = DegreesToByte(pRule->homingOffset);
+
+
+
+
+
 					}
 					else
 						rule.homing.offset = 0xFF;
@@ -2014,13 +2012,12 @@ TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int t
 						rule.homing.nTicks = 0xFF;
 					if (pRule->homingOffset != LONG_UNSET)
 					{
-						int offset = pRule->homingOffset;
-						offset = (offset << 8) / 360;
-						while (offset < 0)
-							offset += 256;
-						while (offset > 255)
-							offset -= 256;
-						rule.homing.offset = (unsigned char)offset;
+						rule.homing.offset = DegreesToByte(pRule->homingOffset);
+
+
+
+
+
 					}
 					else
 						rule.homing.offset = 0xFF;
@@ -2070,59 +2067,59 @@ TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int t
 					{
 						for (i = 0; i < pRule->dLocation.dEntry.Length(); i++)
 						{
-							unsigned int flag = THitLocations::NameToFlag(pRule->dLocation.dEntry[i]);
-							if (!flag)
+							unsigned int bit = THitLocations::NameToFlag(pRule->dLocation.dEntry[i]);
+							if (!bit)
 							{
-								sprintf(g_szBuffer, "<Reaction table %s, line %d> Contains unrecognized hit location '%s'", *baseFilename, csv.GetLineNumber() - 1, pRule->dLocation.dEntry[i]);
-								TGO::UIMessage(g_szBuffer, true, 0.0f, TRGBA(1.0f, 0.0f, 0.0f, 1.0f), false);
+								sprintf(g_szBuffer, "<Reaction table %s, line %d> Contains unrecognized hit location '%s'", *baseFilename, csv.GetLineNumber(), pRule->dLocation.dEntry[i]);
+								TGO::UIMessage(g_szBuffer, true, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
 							}
 							else
 							{
-								rule.flagLocation |= flag;
+								rule.flagLocation |= bit;
 							}
 						}
 					}
 
-					for (int iPass = 0; iPass < 2; iPass++)
+					for (int pass = 0; pass < 2; pass++)
 					{
-						unsigned int* pDstFlags;
-						reaction::TStringArray* pSrcList;
-						if (iPass == 0)
+						unsigned int* pWriteFlags;
+						TArray<const char*>* pNames;
+						if (pass == 0)
 						{
-							pDstFlags = rule.flagAttacker;
-							pSrcList = &pRule->dAttacker;
+							pWriteFlags = rule.flagAttacker;
+							pNames = &pRule->dAttacker.dEntry;
 						}
 						else
 						{
-							pDstFlags = rule.flagDefender;
-							pSrcList = &pRule->dClass;
+							pWriteFlags = rule.flagDefender;
+							pNames = &pRule->dClass.dEntry;
 						}
-						if (pSrcList->dEntry.Length() == 0)
+						if (pNames->Length() == 0)
 						{
-							pDstFlags[0] = pDstFlags[1] = 0xFFFFFFFF;
+							pWriteFlags[0] = pWriteFlags[1] = 0xFFFFFFFF;
 						}
 						else
 						{
-							for (i = 0; i < pSrcList->dEntry.Length(); i++)
+							for (i = 0; i < pNames->Length(); i++)
 							{
-								const char* pName = pSrcList->dEntry.At(i);
-								short strIdx = stringTable.Insert(pName, true);
-								int idx;
-								for (idx = 0; idx < ntbl_classes; idx++)
+								const char* cmp = pNames->At(i);
+								short index = stringTable.Insert(cmp, true);
+								int j;
+								for (j = 0; j < ntbl_classes; j++)
 								{
-									if (dtbl_classes[idx] == strIdx)
+									if (dtbl_classes[j] == index)
 										break;
 								}
-								if (idx == ntbl_classes)
+								if (j == ntbl_classes)
 								{
 									if (ntbl_classes == 64)
 										Abort(TErrorString("This reaction table has more than %d unique class references!", ntbl_classes));
-									dtbl_classes[ntbl_classes] = strIdx;
+									dtbl_classes[ntbl_classes] = index;
 									ntbl_classes++;
 								}
-								int wordIdx = idx >> 5;
-								int bitIdx = idx & 31;
-								pDstFlags[wordIdx] |= (1 << bitIdx);
+								int varIndex = j >> 5;
+								int varShift = j & 31;
+								pWriteFlags[varIndex] |= (1 << varShift);
 							}
 						}
 					}
@@ -2133,16 +2130,16 @@ TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int t
 				if (EqualsI(array.dEntry[0], tableEntry_Names[TABLEENTRY_ATTACKER]) || EqualsI(array.dEntry[0], tableEntry_Names[TABLEENTRY_LEVEL]))
 				{
 					addingRules = true;
-					for (int iCol = 0; iCol < array.dEntry.Length(); iCol++)
+					for (int iInputColumn = 0; iInputColumn < array.dEntry.Length(); iInputColumn++)
 					{
-						bool bRecognized = false;
-						if (!array.dEntry[iCol][0])
+						bool bColumnEntryMatched = false;
+						if (!array.dEntry[iInputColumn][0])
 							continue;
 						for (int iTableEntry = 0; iTableEntry < TABLEENTRY_number_of_enums; iTableEntry++)
 						{
-							if (EqualsI(array.dEntry[iCol], tableEntry_Names[iTableEntry]))
+							if (EqualsI(array.dEntry[iInputColumn], tableEntry_Names[iTableEntry]))
 							{
-								bRecognized = true;
+								bColumnEntryMatched = true;
 								switch (tableEntry_ColumnIndices[iTableEntry])
 								{
 								case TABLEENTRY_NOT_USED:
@@ -2150,18 +2147,18 @@ TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int t
 									break;
 								case TABLEENTRY_IS_MANDATORY:
 								case TABLEENTRY_IS_OPTIONAL:
-									tableEntry_ColumnIndices[iTableEntry] = iCol;
+									tableEntry_ColumnIndices[iTableEntry] = iInputColumn;
 									break;
 								default:
-									Warning(WARNING_Scripting, TString("Your table %s has columns with label '%s' used more than once, in columns %d and %d\n", *baseFilename, tableEntry_Names[iTableEntry], tableEntry_ColumnIndices[iTableEntry], iCol));
+									Warning(WARNING_Scripting, TString("Your table %s has columns with label '%s' used more than once, in columns %d and %d\n", *baseFilename, tableEntry_Names[iTableEntry], tableEntry_ColumnIndices[iTableEntry], iInputColumn));
 									break;
 								}
 								break;
 							}
 						}
-						if (!bRecognized)
+						if (!bColumnEntryMatched)
 						{
-							Warning(WARNING_Scripting, TString("Your table %s has columns with label '%s', but they are not recognized by ReactionSystem.cpp\n", *baseFilename, array.dEntry[iCol]));
+							Warning(WARNING_Scripting, TString("Your table %s has columns with label '%s', but they are not recognized by ReactionSystem.cpp\n", *baseFilename, array.dEntry[iInputColumn]));
 						}
 					}
 					for (int iTableEntry = 0; iTableEntry < TABLEENTRY_number_of_enums; iTableEntry++)
@@ -2194,7 +2191,7 @@ TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int t
 
 
 
-						ASSERTMSG(tableEntry_ColumnIndices[iTableEntry] != TABLEENTRY_IS_MANDATORY, TErrorString("<Reaction table %s, line %d> Mandatory column field '%s' not found", *baseFilename, csv.GetLineNumber() - 1, tableEntry_Names[iTableEntry]));
+						ASSERTMSG(tableEntry_ColumnIndices[iTableEntry] != TABLEENTRY_IS_MANDATORY, TErrorString("<Reaction table %s, line %d> Mandatory column field '%s' not found", *baseFilename, csv.GetLineNumber(), tableEntry_Names[iTableEntry]));
 					}
 				}
 				else if (tableType == 0)
@@ -2225,19 +2222,19 @@ TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int t
 	if (dUnrecognizedCategory.Length())
 	{
 		TString message("Your table %s contains unrecognized sequence categories:\n", *baseFilename);
-		for (int k = 0; k < dUnrecognizedCategory.Length(); k++)
+		for (int i = 0; i < dUnrecognizedCategory.Length(); i++)
 		{
-			message.Append(TString("\t%s\n", *dUnrecognizedCategory[k]));
+			message.Append(TString("\t%s\n", *dUnrecognizedCategory[i]));
 		}
 		Warning(WARNING_Scripting, message);
 	}
 
-	int nSubtables = 0;
-	int nRules = 0;
+	int nSubtable = 0;
+	int nRule = 0;
 	for (i = 0; i < dSubtable.Length(); i++)
 	{
-		nSubtables++;
-		nRules += dSubtable[i]->dRule.Length() - 1;
+		nSubtable++;
+		nRule += dSubtable[i]->dRule.Length() - 1;
 	}
 
 	TReactionTable* pDst = new TReactionTable();
@@ -2248,18 +2245,18 @@ TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int t
 	StrCpy(pDst->m_name, *baseFilename);
 	pDst->count_string = stringTable.Count();
 	pDst->count_sound = soundTable.Count();
-	int nDataSize = 0;
-	nDataSize += soundTable.GetCompactedLength();
-	nDataSize += stringTable.GetCompactedLength();
-	pDst->m_TableDataSize = nDataSize;
-	pDst->m_pTableData = (unsigned char*)__Mem_Allocate(pDst->m_TableDataSize, 16, "Unknown", 0);
+	int size = 0;
+	size += soundTable.GetCompactedLength();
+	size += stringTable.GetCompactedLength();
+	pDst->m_TableDataSize = size;
+	pDst->m_pTableData = new Byte[pDst->m_TableDataSize];
 
 
 
 	ASSERT(pDst->m_pTableData);
 	MemSet(pDst->m_pTableData, 0, pDst->m_TableDataSize);
-	unsigned char* pDstString = pDst->m_pTableData;
-	unsigned char* pDstSound = pDstString + stringTable.GetCompactedLength();
+	void* pDstString = pDst->m_pTableData;
+	void* pDstSound = (Byte*)pDstString + stringTable.GetCompactedLength();
 
 
 
@@ -2269,21 +2266,22 @@ TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int t
 	ASSERT(( pDst->m_pTableData + pDst->m_TableDataSize ) > (Byte*)pDstString);
 	ASSERT(( pDst->m_pTableData + pDst->m_TableDataSize ) > (Byte*)pDstSound);
 	ASSERT(( pDst->m_pTableData + pDst->m_TableDataSize ) == (Byte*)pDstSound + soundTable.GetCompactedLength());
-	pDst->offset_string = (int)(pDstString - pDst->m_pTableData);
-	pDst->offset_sound = (int)(pDstSound - pDst->m_pTableData);
+	pDst->offset_string = (int)((Byte*)pDstString - pDst->m_pTableData);
+	pDst->offset_sound = (int)((Byte*)pDstSound - pDst->m_pTableData);
 
-	int ruleIdx = 0;
+	int ruleIndex = 0;
 	for (i = 0; i < dSubtable.Length(); i++)
 	{
-		TSubtable* pSub = dSubtable.At(i);
+		TSubtable* pSrcTable = dSubtable.At(i);
 		TReactionSubtable subTable;
-		for (int j = 0; j < pSub->dMove.Length(); j++)
-			subTable.dtbl_moveName[j] = (short)pSub->dMove[j]->stringIndex;
-		subTable.rule_index = (short)ruleIdx;
-		subTable.rule_count = (short)(pSub->dRule.Length() - 1);
+		int j;
+		for (j = 0; j < pSrcTable->dMove.Length(); j++)
+			subTable.dtbl_moveName[j] = (short)pSrcTable->dMove[j]->stringIndex;
+		subTable.rule_index = (short)ruleIndex;
+		subTable.rule_count = (short)(pSrcTable->dRule.Length() - 1);
 		pDst->m_reactionSubtables.Add(subTable);
-		for (int j = 1; j < pSub->dRule.Length(); j++)
-			pDst->m_reactionRules.Add(pSub->dRule[j]->rule);
+		for (j = 1; j < pSrcTable->dRule.Length(); j++)
+			pDst->m_reactionRules.Add(pSrcTable->dRule[j]->rule);
 	}
 
 	stringTable.Compact(pDstString);
@@ -2323,47 +2321,10 @@ int TReactionTable::Constrain(int value, int min, int max, const char* desc) // 
 	return max;
 }
 
-inline reaction::TStringArray::TStringArray() : pStrTable(0) // FUNCTION: SHH 0x1070f3d0
-{
-}
 
 
-inline reaction::TStringArray::~TStringArray() // FUNCTION: SHH 0x1070f400
-{
-	delete pStrTable;
-}
 
-void reaction::TStringArray::InitializeFromDelimitedData(const char* pInput, char* delimiter) // FUNCTION: SHH 0x1070f490
-{
-	pStrTable = new TStrTable(StrLen(pInput) + 1, 64);
-	int nString = TOpCharArray::GetDelimited_Count(pInput, delimiter);
-	dEntry.SetLength(nString, NULL);
-	const char* pDelimitScan = pInput;
-	char buffer[256];
-	for (int i = 0; i < nString; i++)
-	{
-		TOpCharArray::GetDelimited_Value(buffer, pDelimitScan, delimiter, 256);
-		unsigned short idx = pStrTable->Insert(buffer, false);
-		dEntry.At(i) = (*pStrTable)[idx];
-	}
-}
 
-inline void reaction::TStringArray::MustOwnData() // FUNCTION: SHH 0x1070f7d0
-{
-	if (pStrTable)
-		return;
-	int nBytes = 0;
-	for (int i = 0; i < dEntry.Length(); i++)
-	{
-		nBytes += StrLen(dEntry[i]) + 1;
-	}
-	pStrTable = new TStrTable(nBytes, 64);
-	for (int i = 0; i < dEntry.Length(); i++)
-	{
-		unsigned short idx = pStrTable->Insert(dEntry[i], false);
-		dEntry.At(i) = (*pStrTable)[idx];
-	}
-}
 
 
 
@@ -2395,28 +2356,6 @@ inline void reaction::TStringArray::MustOwnData() // FUNCTION: SHH 0x1070f7d0
 
 
 
-void reaction::TStringArray::RemoveChar(char ch, int index) // STUB: SHH 0x1070f6d0
-{
-	MustOwnData();
-	for (int i = 0; i < dEntry.Length(); ++i)
-	{
-		if (index >= 0 && i != index)
-			continue;
-		char* read = const_cast<char*>(dEntry.At(i));
-		char* write = const_cast<char*>(dEntry.At(i));
-		while (*read)
-		{
-			if (*read == ch)
-			{
-				++read;
-				continue;
-			}
-			*write++ = *read++;
-		}
-		if (write != read)
-			*write = *read;
-	}
-}
 
 
 
@@ -2439,71 +2378,6 @@ void reaction::TStringArray::RemoveChar(char ch, int index) // STUB: SHH 0x1070f
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-TSubtable_Rule::TSubtable_Rule() // FUNCTION: SHH 0x1070f9b0
-{
-	attackPowerLevel = 0;
-	attackRankFlags = 0;
-	momentumX = momentumY = momentumZ = 0;
-	timingLengthMod = 0; timingLengthMod2 = 0;
-	tween = tweenAttacker = skip = skipAttacker = 0;
-	blendWeight = blendWeightAttacker = 0.0f;
-	damage = damageAttacker = damageTicks = 0;
-	flagConditions = 0;
-	homingTicks = homingOffset = 0;
-	soundVolume = 0.0f;
-	pitch = 1.0f;
-	pitchVariation = 0.0f;
-	minRange = 0xffff; maxRange = 0xffff;
-	attackerAngleMin = 65535.0f; attackerAngleMax = 65535.0f;
-}
-
-
-
-
-
-
-
-
-
-
-
-
-TSubtable::TSubtable() : defaultHandler(false) {} // FUNCTION: SHH 0x1070feb0
-inline TSubtable::~TSubtable() { ClearAndDelete(dMove); ClearAndDelete(dRule); } // FUNCTION: SHH 0x1070ff20
 
 // FUNCTION: SHH 0x10710b90 ??0?$TArray@PAUTSubtable_Move@@@@QAE@XZ
 // FUNCTION: SHH 0x10710c10 ??1?$TArray@PAUTSubtable_Move@@@@UAE@XZ

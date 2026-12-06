@@ -3137,12 +3137,12 @@ float scripting::TScriptCharacter::Setup5AnimBlendLookDir(const TVector& lookDir
 
 
 
-
-
-float scripting::TScriptCharacter::Test5AnimBlend(const TVector& targetLoc, float xRange, float yRange, TIDString boneID, float xBias, float* xResult, float* yResult) // STUB: SHH 0x105ac550 // Open: same GetBoneIndex register-rotation pattern as GetBonePos/GetBoneMat (397/395).
+float scripting::TScriptCharacter::Test5AnimBlend(const TVector& targetLoc, float xRange, float yRange, TIDString boneID, float xBias, float* xResult, float* yResult) // FUNCTION: SHH 0x105ac550
 {
 	short blendPivotIndex = 0;
-	m_owner->GetBoneIndex(boneID, blendPivotIndex);
+	if (!m_owner->GetBoneIndex(boneID, blendPivotIndex)) // RULE-EXCEPTION: R17, original has empty if body (Slayer_d.pdb 5-line gap 3143-3147 with no debug code)
+	{
+	}
 	TMatrix4 aimBone;
 	TAnimationAPI::Skel_GetBoneTransformInWorldSpace(m_owner->m_pMesh->GetSkelInst(), blendPivotIndex, aimBone);
 	TVector toTarget;
@@ -3394,16 +3394,16 @@ void scripting::TScriptCharacter::SetLayerRule(int layerID, bool bStatus) // FUN
 		}
 		else { m_owner->UpdateLayerRule(); }
 	} }
-const TVector& scripting::TScriptCharacter::GetBonePos(TIDString boneID) // STUB: SHH 0x105ad1b0 // Open: retail consumes GetBoneIndex's bool as a condition whose body emits nothing (an empty if reproduces every byte, R17); the real body is unknown.
+const TVector& scripting::TScriptCharacter::GetBonePos(TIDString boneID) // FUNCTION: SHH 0x105ad1b0
 {
 
 
 	short blendPivotIndex = 0;
 
-	m_owner->GetBoneIndex(boneID, blendPivotIndex);
-
+	if (!m_owner->GetBoneIndex(boneID, blendPivotIndex)) // RULE-EXCEPTION: R17, original has empty if body (Slayer_d.pdb 5-line gap 3404-3408 with no debug code)
+	{
+	}
 	TMatrix4 aimBone;
-
 
 
 
@@ -3432,16 +3432,16 @@ const TVector& scripting::TScriptCharacter::GetBonePosByIndex(short boneIndex, i
 		m_owner->GetBoneWorldMatrixByIndex(boneIndex, boneWorld);
 	return boneWorld.rl;
 }
-TMatrix4 scripting::TScriptCharacter::GetBoneMat(TIDString boneID) // STUB: SHH 0x105ad3a0 // Open: retail consumes GetBoneIndex's bool as a condition whose body emits nothing (an empty if reproduces every byte, R17); the real body is unknown.
+TMatrix4 scripting::TScriptCharacter::GetBoneMat(TIDString boneID) // FUNCTION: SHH 0x105ad3a0
 {
 
 
 	short blendPivotIndex = 0;
 
-	m_owner->GetBoneIndex(boneID, blendPivotIndex);
-
+	if (!m_owner->GetBoneIndex(boneID, blendPivotIndex)) // RULE-EXCEPTION: R17, original has empty if body (Slayer_d.pdb 5-line gap 3442-3446 with no debug code)
+	{
+	}
 	TMatrix4 aimBone;
-
 
 
 	TAnimationAPI::Skel_GetBoneTransformInWorldSpace(m_owner->m_pMesh->GetSkelInst(), blendPivotIndex, aimBone);
