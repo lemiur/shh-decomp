@@ -537,9 +537,9 @@ public:
 	TInGameSequenceEditorSoundNameField(TInGameSequenceEditorSoundNameField& other); // scriptsequenceeditor.cpp:2813
 	TInGameSequenceEditorSoundNameField& operator=(TInGameSequenceEditorSoundNameField& other); // scriptsequenceeditor.cpp:2818
 	virtual ~TInGameSequenceEditorSoundNameField() {} // override, scriptsequenceeditor.h:368
-	void SetRefID(bool bRefID); // scriptsequenceeditor.h:370
+	void SetRefID(bool bRefID) { m_bRefID = bRefID; } // scriptsequenceeditor.h:370
 	bool IsRefID() { return m_bRefID; } // scriptsequenceeditor.h:371
-	void SetSoundName(bool bSoundName); // scriptsequenceeditor.h:372
+	void SetSoundName(bool bSoundName) { m_bSoundName = bSoundName; } // scriptsequenceeditor.h:372
 	bool IsSoundName() { return m_bSoundName; } // scriptsequenceeditor.h:373
 protected:
 	virtual void CopyThis(TI_C_D_D_Base* other); // override, scriptsequenceeditor.cpp:2824
