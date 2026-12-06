@@ -45,6 +45,11 @@ foreach(t index match gate disasm rules sweep vtables doctor)
     target_link_libraries(${t} PRIVATE shhcore)
 endforeach()
 
+# shaderpak: the game's shader paks; disassembles with D3DDisassemble, loaded from d3dcompiler_47.dll at run time.
+add_executable(shaderpak tools/shaderpak_main.c)
+target_compile_options(shaderpak PRIVATE ${SHH_C_FLAGS})
+target_link_libraries(shaderpak PRIVATE shhcore)
+
 # Regression checks run by tests/run.cmd.
 add_executable(shh_tool_tests tests/tool_tests.c)
 target_compile_options(shh_tool_tests PRIVATE ${SHH_C_FLAGS})

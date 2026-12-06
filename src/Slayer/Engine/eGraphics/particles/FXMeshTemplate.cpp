@@ -5,10 +5,9 @@
 #include "StdMemory.h"
 #include "StdMem_Track.h"
 #include "../../../StdGlobal/EGInterface.h"
-
-
-
-
+#include "StdFile.h"
+#include "StdDynArray.hpp"
+#include <string.h>
 
 
 
@@ -54,12 +53,12 @@ void TFXMeshTemplate::Setup() // FUNCTION: SHH 0x11011b30
 	TResourceManager::RegisterAssetType(RESOURCETYPE_MESHFX_TEMPLATE, false, ResourceSerialize, 0, ResourceFree, 0, Resource_GetDependencies, 0);
 }
 // TFXMeshTemplate::PreCache
-bool TFXMeshTemplate::PreCache() // STUB: SHH 0x11011b60 // The filename lifetimes and resource-cache argument setup differ.
+bool TFXMeshTemplate::PreCache() // FUNCTION: SHH 0x11011b60
 {
 	Mem_PushCategory("FXMesh", MEMORYGROUP_FX_UI);
-	IStandard->base.pIF->pRes->PreCache(TFileName(*m_strMeshName, LOWERCASE), RESOURCETYPE_MODEL, 0);
-	m_pModelTemplate.m_pResBase = IStandard->base.pIF->pRes->GetResource(TIDString(TFileName(*m_strMeshName, LOWERCASE).GetFile(REMOVE_EXT)), RESOURCETYPE_MODEL);
-	IStandard->base.pIF->pRes->Lock(m_pModelTemplate.m_pResBase, 0);
+	IStandard->base.pIF->Res()->PreCache(*m_strMeshName, RESOURCETYPE_MODEL, 0);
+	IStandard->base.pIF->Res()->GetResource(m_pModelTemplate, *m_strMeshName, RESOURCETYPE_MODEL);
+	IStandard->base.pIF->Res()->Lock(m_pModelTemplate.m_pResBase, 0);
 	Mem_PopCategory("FXMesh");
 	return m_pModelTemplate.IsPtrValid();
 }
@@ -69,76 +68,77 @@ bool TFXMeshTemplate::PreCache() // STUB: SHH 0x11011b60 // The filename lifetim
 
 
 
-// STUB: SHH 0x11011d10 // void TFXMeshTemplate::Serialize(TArchive& aArchive) // The archive version and editor option branches are unresolved.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TFXMeshTemplate::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x11011d10
+{
+	if (aArchive.IsFileEIFF() || !aArchive.IsReading())
+	{
+		aArchive.BeginEIFFMode();
+		aArchive.ChunkBegin("MTMC", -1, 0xff, false);
+	}
+	else if (aArchive.IsReading())
+	{
+		aArchive << aArchive.version;
+	}
+
+	aArchive << m_strMeshName;
+	aArchive << m_strMeshFilename;
+	aArchive << m_strBoneAnimFilename;
+	aArchive << m_fLifetime;
+	aArchive << m_aColor;
+	aArchive << m_anOpacity;
+	aArchive << m_aScale;
+	aArchive << m_aOffset;
+	aArchive << m_aRotation;
+	aArchive << m_aTextureCoords;
+
+	int nFlags = 0;
+	if (aArchive.IsReading())
+	{
+		aArchive << nFlags;
+		m_flgOptions = nFlags;
+		aArchive.ChunkEnd("MTMC");
+	}
+	else
+	{
+		nFlags = m_flgOptions;
+		aArchive << nFlags;
+		aArchive.ChunkEnd("MTMC");
+
+		aArchive.ChunkBegin("DPND", -1, 0xff, false);
+		unsigned int numDependencies = 0;
+		if (!m_strMeshFilename.IsEmpty())
+			++numDependencies;
+		if (!m_strBoneAnimFilename.IsEmpty())
+			++numDependencies;
+		aArchive << numDependencies;
+
+		unsigned short resourceType = RESOURCETYPE_MODEL;
+		unsigned int filenameLength = 0;
+		if (!m_strMeshFilename.IsEmpty())
+		{
+			aArchive << resourceType;
+			TString filename = m_strMeshFilename;
+			filename.Path_GetName();
+			filenameLength = strlen(*filename) + 1;
+			aArchive << filenameLength;
+			aArchive.Serialize(const_cast<char*>(*filename), filenameLength);
+		}
+
+		resourceType = 0xa;
+		filenameLength = 0;
+		if (!m_strBoneAnimFilename.IsEmpty())
+		{
+			aArchive << resourceType;
+			TString filename = m_strBoneAnimFilename;
+			filename.Path_GetName();
+			filenameLength = strlen(*filename) + 1;
+			aArchive << filenameLength;
+			aArchive.Serialize(const_cast<char*>(*filename), filenameLength);
+		}
+		aArchive.ChunkEnd("DPND");
+	}
+	aArchive.EndEIFFMode();
+}
 
 
 
@@ -190,38 +190,36 @@ void TFXMeshTemplate::ResourceFree(void* pData) // FUNCTION: SHH 0x11012330
 
 
 
-// STUB: SHH 0x11012370 // void TFXMeshTemplate::Resource_GetDependencies(TArchiveReadFile& archive, TArray<TFileDependency>& fileDependencies) // The archive reader and file-dependency array element types are unresolved.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TFXMeshTemplate::Resource_GetDependencies(TArchiveReadFile& archive, TArray<TFileDependency>& fileDependencies) // FUNCTION: SHH 0x11012370
+{
+	if (archive.IsFileEIFF())
+	{
+		archive.BeginEIFFMode();
+		if (archive.version >= 0xb0015)
+		{
+			archive.ChunkBegin("MTMC", -1, 0xff, false);
+			archive.ChunkEnd("MTMC");
+			archive.ChunkBegin("DPND", -1, 0xff, false);
+			unsigned int numDependencies = 0;
+			archive << numDependencies;
+			for (int i = 0; i < numDependencies; ++i)
+			{
+				unsigned short resourceType = 0xffff;
+				archive << resourceType;
+				unsigned int nameLength = 0;
+				archive << nameLength;
+				char nameBuf[1024];
+				archive.Serialize(nameBuf, nameLength);
+				TFileDependency& fileDependency = fileDependencies.AddAndGet(TFileDependency());
+				fileDependency.m_iStreamGroup = -1;
+				fileDependency.m_iFileType = resourceType;
+				fileDependency.m_strFileName = TIDString(nameBuf);
+			}
+			archive.ChunkEnd("DPND");
+		}
+		archive.EndEIFFMode();
+	}
+}
 
 
 

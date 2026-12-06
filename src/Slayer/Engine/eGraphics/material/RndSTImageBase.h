@@ -138,50 +138,50 @@ inline TImagePlatformType TSYTImageHeader::GetPlatform() const // FUNCTION: SHH 
 
 
 
+static inline void SwapSYTField4(void* p)
+{
+	char* bytes = static_cast<char*>(p);
+	char tmp = bytes[0];
+	bytes[0] = bytes[3];
+	bytes[3] = tmp;
+	tmp = bytes[1];
+	bytes[1] = bytes[2];
+	bytes[2] = tmp;
+}
+
+inline void TSYTImageHeader::SwapEndian()
+{
+	SwapSYTField4(&m_VersionMajor);
+	SwapSYTField4(&m_VersionMinor);
+	SwapSYTField4(&m_NumFrames);
+	SwapSYTField4(&m_Fps);
+	SwapSYTField4(&m_flags);
+	SwapSYTField4(&m_Width);
+	SwapSYTField4(&m_Height);
+	SwapSYTField4(&m_Depth);
+	SwapSYTField4(&m_NumMipmap);
+	SwapSYTField4(&m_Dim);
+	SwapSYTField4(&m_DataType);
+	SwapSYTField4(&m_CreationWidth);
+	SwapSYTField4(&m_CreationHeight);
+	SwapSYTField4(&m_fMipLODBias);
+	SwapSYTField4(&m_nMagnificationFilter);
+	SwapSYTField4(&m_nMinificationFilter);
+}
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+inline void TSYTImageHeader::ComputeMipmapDim(unsigned int mip, unsigned int* width, unsigned int* height)
+{
+	*width = m_Width >> mip;
+	if (*width < 8)
+		*width = 8;
+	*height = m_Height >> mip;
+	if (*height < 8)
+		*height = 8;
+}
 
 
 

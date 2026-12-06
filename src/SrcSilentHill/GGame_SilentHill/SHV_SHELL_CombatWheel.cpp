@@ -4,6 +4,9 @@
 #include "SHV_ISilentHillGuiManager.h"
 #include "../../SrcCore/GCore/UIScreenItems.h"
 #include "../../SrcCore/GCore/UIControllers.h"
+#include "../../SrcCore/GCore/MouseCursor.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "StdSimple.h"
 #include "GO.h"
 #include "CommandManager.h"
@@ -44,10 +47,7 @@ namespace
 
 
 
-
-
-
-
+static inline float operator^(const TVector2& a, const TVector2& b) { return b.x * a.x + b.y * a.y; }
 _UI::TCombatWheelNode::TCombatWheelNode() // FUNCTION: SHH 0x10d853a0
 	: m_pWeapon(0), m_pWeaponInfo(0)
 {
@@ -333,6 +333,213 @@ bool _UI::TUICombatWheelScript::ShouldWheelTick() const // FUNCTION: SHH 0x10d86
 		return false;
 
 	return true;
+}
+
+void _UI::TUICombatWheelScript::Tick(float elapsed) // FUNCTION: SHH 0x10d86740
+{
+	if (elapsed == 0.0f)
+		return;
+
+	unsigned char inputStream = static_cast<unsigned char>(GetSilentHillScriptInterface()->GetPlayerInputStream());
+	bool bWheelButtonOn = TGO::GetButton(0xa, inputStream, false);
+	bool bDpadUpOn = TGO::GetButton(0x1a, inputStream, false);
+	bool bDpadLeftOn = TGO::GetButton(0x1c, inputStream, false);
+	bool bDpadRightOn = TGO::GetButton(0x1d, inputStream, false);
+
+	int quickSlot = -1;
+	if (TGO::GetButton(0x51, inputStream, false))
+		quickSlot = 0;
+	else if (TGO::GetButton(0x52, inputStream, false))
+		quickSlot = 1;
+	else if (TGO::GetButton(0x53, inputStream, false))
+		quickSlot = 2;
+	else if (TGO::GetButton(0x54, inputStream, false))
+		quickSlot = 3;
+	else if (TGO::GetButton(0x55, inputStream, false))
+		quickSlot = 4;
+	else if (TGO::GetButton(0x56, inputStream, false))
+		quickSlot = 5;
+	else if (TGO::GetButton(0x57, inputStream, false))
+		quickSlot = 6;
+	else if (TGO::GetButton(0x58, inputStream, false))
+		quickSlot = 7;
+
+	if (m_timeUntilNextDpadPress >= 0.0f)
+		m_timeUntilNextDpadPress -= elapsed;
+
+	if (!bWheelButtonOn && !bDpadUpOn && !bDpadLeftOn && !bDpadRightOn && quickSlot == -1 && !IsWheelActive() && m_wheelButtonHeldElapsed <= 0.0f)
+		return;
+
+	if (!ShouldWheelTick())
+	{
+		if (IsWheelActive())
+			TurnOffWheel(false);
+		m_wheelButtonHeldElapsed = 0.0f;
+		return;
+	}
+
+	if (!IsWheelActive() && !GetScriptInterface()->GetManager()->IsInputEnabled())
+		return;
+
+	if (!IsWheelActive() && m_timeUntilNextDpadPress < 0.0f)
+	{
+		if (bDpadUpOn)
+		{
+			ToggleFlashlight();
+			m_timeUntilNextDpadPress = 0.5f;
+			return;
+		}
+		if (bDpadLeftOn)
+		{
+			DecrementCurrentWeapon();
+			m_timeUntilNextDpadPress = 0.5f;
+			return;
+		}
+		if (bDpadRightOn)
+		{
+			IncrementCurrentWeapon();
+			m_timeUntilNextDpadPress = 0.5f;
+			return;
+		}
+		if (quickSlot != -1)
+		{
+			ClearNodeList();
+			PopulateNodeList();
+			ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+			if (pPlayer)
+			{
+				IAlex* pAlex = rtti_cast<IAlex>(pPlayer);
+				if (pAlex)
+				{
+					char_script_Alex* pAlexScript = rtti_cast<char_script_Alex>(pAlex->m_script);
+					if (!(pAlexScript && pAlexScript->IV.Reloading))
+					{
+						if (m_dNodeList[quickSlot].IsAvailable())
+						{
+							bool bDummy = false;
+							SendEquipMessageToScript(quickSlot, bDummy);
+							m_timeUntilNextDpadPress = 0.5f;
+							return;
+						}
+					}
+				}
+			}
+		}
+	}
+
+	if (InInspectionMode())
+	{
+		m_pInspectItem->Tick(elapsed);
+		if (TGO::GetButton(0x31, inputStream, true))
+		{
+			ClearInspectionMode();
+			UpdateCurrentItemTitle();
+			return;
+		}
+		if (TGO::GetButton(0x44, inputStream, true))
+		{
+			ClearInspectionMode();
+			UpdateCurrentItemTitle();
+			return;
+		}
+		if (TGO::GetButton(0x2e, inputStream, true))
+		{
+			ClearInspectionMode();
+			UpdateCurrentItemTitle();
+			TurnOffWheel(true);
+			return;
+		}
+		return;
+	}
+
+	if (IsWheelActive())
+	{
+		bool bMousePressed = TGO::GetButton(0x4f, inputStream, true);
+		if (TGO::GetButton(8, inputStream, true) == true)
+		{
+			TurnOffWheel(false);
+			GetSilentHillScriptInterface()->QuickInventory_Activate();
+			return;
+		}
+		if (TGO::GetButton(0x31, inputStream, true))
+		{
+			TurnOffWheel(false);
+			return;
+		}
+		TUICursorHoverController* pFlashlightHover = static_cast<TUICursorHoverController*>(IUIManager::Instance()->GetController(TIDStringLiteral("CombatWheelHover_Flashlight")));
+		if (TGO::GetButton(0x36, inputStream, true) || ((!IStandard->base.pIF->pDynamicParams->inputstream || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()) && bMousePressed && pFlashlightHover && pFlashlightHover->IsHovering()))
+		{
+			ToggleFlashlight();
+			UpdateFlashlight();
+			return;
+		}
+		TUICursorHoverController* pRadio = static_cast<TUICursorHoverController*>(IUIManager::Instance()->GetController(TIDStringLiteral("CombatWheelHover_Radio")));
+		if (TGO::GetButton(0x37, inputStream, true) || ((!IStandard->base.pIF->pDynamicParams->inputstream || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()) && bMousePressed && pRadio && pRadio->IsHovering()))
+		{
+			ToggleRadio();
+			UpdateRadio();
+			return;
+		}
+		int selectedIndex = GetSelectedIndex();
+		if (selectedIndex != -1 && !m_dNodeList[selectedIndex].IsAvailable())
+			selectedIndex = GetClosestSelectedIndex(selectedIndex);
+		if (IStandard->base.pIF->pDynamicParams->inputstream && !static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
+		{
+			if (m_currentSelectedIndex != -1 && selectedIndex == -1)
+				selectedIndex = m_currentSelectedIndex;
+		}
+		if (selectedIndex == m_currentSelectedIndex)
+		{
+			if (selectedIndex != -1 && TGO::GetButton(0x44, inputStream, true))
+			{
+				EnterInspectionMode();
+				UpdateCurrentItemTitle();
+				return;
+			}
+			if (selectedIndex != -1 && (TGO::GetButton(0x2e, inputStream, true) || ((!IStandard->base.pIF->pDynamicParams->inputstream || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()) && bMousePressed)))
+			{
+				TurnOffWheel(true);
+				return;
+			}
+		}
+		else
+		{
+			if (selectedIndex != -1 && m_dNodeList[selectedIndex].IsAvailable())
+			{
+				TurnOffController(m_currentSelectedIndex);
+				TurnOnController(selectedIndex);
+			}
+			m_currentSelectedIndex = selectedIndex;
+			UpdateCurrentItemTitle();
+		}
+	}
+
+	if (bWheelButtonOn)
+	{
+		if (IsWheelLockedOn())
+		{
+			TurnOffWheel(true);
+			return;
+		}
+		m_wheelButtonHeldElapsed += elapsed;
+		if (!IsWheelActive() && m_wheelButtonHeldElapsed > 0.25f)
+		{
+			TurnOnWheel(false);
+			return;
+		}
+	}
+	else
+	{
+		if (IsWheelActive() && !IsWheelLockedOn())
+		{
+			TurnOffWheel(true);
+			return;
+		}
+		else if (m_wheelButtonHeldElapsed > 0.0f)
+		{
+			TurnOnWheel(true);
+		}
+	}
 }
 
 
@@ -771,43 +978,69 @@ int _UI::TUICombatWheelScript::GetClosestSelectedIndex(int index) const // FUNCT
 	}
 
 	return closestIndex;
+}int _UI::TUICombatWheelScript::GetSelectedIndex() const // FUNCTION: SHH 0x10d882b0
+{
+	if (!IStandard->base.pIF->pDynamicParams->inputstream || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
+	{
+		TIDString hoverNames[14] = {
+			TIDString("CombatWheelHover_Knife"),
+			TIDString("CombatWheelHover_Dagger"),
+			TIDString("CombatWheelHover_Pipe"),
+			TIDString("CombatWheelHover_CrowBar"),
+			TIDString("CombatWheelHover_Axe"),
+			TIDString("CombatWheelHover_PulaskiAxe"),
+			TIDString("CombatWheelHover_Saw"),
+			TIDString("CombatWheelHover_HandGun"),
+			TIDString("CombatWheelHover_LaserGun"),
+			TIDString("CombatWheelHover_ShotGun"),
+			TIDString("CombatWheelHover_Rifle"),
+			TIDString("CombatWheelHover_HandGun_Upgrade"),
+			TIDString("CombatWheelHover_ShotGun_Upgrade"),
+			TIDString("CombatWheelHover_Rifle_Upgrade")
+		};
+		const int numItems = 14;
+		int indexMap[14] = { 0, 0, 1, 1, 2, 2, 3, 4, 5, 6, 7, 4, 6, 7 };
+		int index = -1;
+		for (int i = 0; i < numItems; ++i)
+		{
+			TUICursorHoverController* pController = static_cast<TUICursorHoverController*>(IUIManager::Instance()->GetController(hoverNames[i]));
+			if (pController && pController->IsHovering())
+			{
+				index = indexMap[i];
+				break;
+			}
+		}
+		return index;
+	}
+	else
+	{
+		float x = TGO::GetControl(3, 0xff) + TGO::GetControl(2, 0xff);
+		float y = TGO::GetControl(0, 0xff) + TGO::GetControl(1, 0xff);
+		if (MAbs(x) < 0.1f && MAbs(y) < 0.1f)
+		{
+			x = TGO::GetControl(0x13, 0xff);
+			y = TGO::GetControl(0x14, 0xff);
+		}
+		if (MAbs(x) < 0.1f && MAbs(y) < 0.1f)
+		{
+			return -1;
+		}
+
+		TVector2 point1(0.0f, 1.0f);
+		TVector2 point(x, y);
+		point.Normalize();
+		float angle = point1 ^ point;
+		float degrees = MACos(angle) * 57.29578f;
+		if (x < 0.0f)
+		{
+			degrees = 360.0f - degrees;
+		}
+		degrees = (float)((int)degrees % 360);
+		int sizeofArc = 360 / COMBATWHEEL_NUM_NODES;
+		float selection = degrees / (float)sizeofArc;
+		return (int)(selection + 0.5) % COMBATWHEEL_NUM_NODES;
+	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 int _UI::TUICombatWheelScript::GetIndexOfWeapon(IInstancePtr<IWeapon> pWeapon) const // FUNCTION: SHH 0x10d88930
 {
@@ -1004,28 +1237,26 @@ void _UI::TUICombatWheelScript::DecrementCurrentWeapon() // FUNCTION: SHH 0x10d8
 		}
 	}
 
+}void _UI::TUICombatWheelScript::SetupNodeList() // FUNCTION: SHH 0x10d89180
+{
+	m_dNodeList[0].Setup("largeknife", TIDStringLiteral("CombatWheel_Knife_Container"), TIDStringLiteral("CombatWheel_Knife_TurnOn"), TIDStringLiteral("CombatWheel_Knife_TurnOff"), TIDStringLiteral(""), TIDStringLiteral(""));
+	m_dNodeList[1].Setup("pipe", TIDStringLiteral("CombatWheel_Pipe_Container"), TIDStringLiteral("CombatWheel_Pipe_TurnOn"), TIDStringLiteral("CombatWheel_Pipe_TurnOff"), TIDStringLiteral(""), TIDStringLiteral(""));
+	m_dNodeList[4].Setup("pistol", TIDStringLiteral("CombatWheel_HandGun_Container"), TIDStringLiteral("CombatWheel_HandGun_TurnOn"), TIDStringLiteral("CombatWheel_HandGun_TurnOff"), TIDStringLiteral(""), TIDStringLiteral("CombatWheel_HandGun_Ammo"));
+	m_dNodeList[2].Setup("axe", TIDStringLiteral("CombatWheel_Axe_Container"), TIDStringLiteral("CombatWheel_Axe_TurnOn"), TIDStringLiteral("CombatWheel_Axe_TurnOff"), TIDStringLiteral(""), TIDStringLiteral(""));
+	m_dNodeList[3].Setup("saw", TIDStringLiteral("CombatWheel_Saw_Container"), TIDStringLiteral("CombatWheel_Saw_TurnOn"), TIDStringLiteral("CombatWheel_Saw_TurnOff"), TIDStringLiteral(""), TIDStringLiteral(""));
+	m_dNodeList[5].Setup("laser", TIDStringLiteral("CombatWheel_LaserGun_Container"), TIDStringLiteral("CombatWheel_LaserGun_TurnOn"), TIDStringLiteral("CombatWheel_LaserGun_TurnOff"), TIDStringLiteral(""), TIDStringLiteral(""));
+	m_dNodeList[7].Setup("rifle", TIDStringLiteral("CombatWheel_Rifle_Container"), TIDStringLiteral("CombatWheel_Rifle_TurnOn"), TIDStringLiteral("CombatWheel_Rifle_TurnOff"), TIDStringLiteral(""), TIDStringLiteral("CombatWheel_Rifle_Ammo"));
+	m_dNodeList[6].Setup("shotgun", TIDStringLiteral("CombatWheel_ShotGun_Container"), TIDStringLiteral("CombatWheel_ShotGun_TurnOn"), TIDStringLiteral("CombatWheel_ShotGun_TurnOff"), TIDStringLiteral(""), TIDStringLiteral("CombatWheel_ShotGun_Ammo"));
+
+
+	m_dNodeList[0].SetupUpgrade(TIDStringLiteral("CombatWheel_Dagger_Container"), TIDStringLiteral("CombatWheel_Dagger_TurnOn"), TIDStringLiteral("CombatWheel_Dagger_TurnOff"), TIDStringLiteral(""), TIDStringLiteral(""));
+	m_dNodeList[1].SetupUpgrade(TIDStringLiteral("CombatWheel_CrowBar_Container"), TIDStringLiteral("CombatWheel_CrowBar_TurnOn"), TIDStringLiteral("CombatWheel_CrowBar_TurnOff"), TIDStringLiteral(""), TIDStringLiteral(""));
+	m_dNodeList[2].SetupUpgrade(TIDStringLiteral("CombatWheel_PulaskiAxe_Container"), TIDStringLiteral("CombatWheel_PulaskiAxe_TurnOn"), TIDStringLiteral("CombatWheel_PulaskiAxe_TurnOff"), TIDStringLiteral(""), TIDStringLiteral(""));
+
+	m_dNodeList[4].SetupUpgrade(TIDStringLiteral("CombatWheel_HandGun_Upgrade_Container"), TIDStringLiteral("CombatWheel_HandGun_Upgrade_TurnOn"), TIDStringLiteral("CombatWheel_HandGun_Upgrade_TurnOff"), TIDStringLiteral(""), TIDStringLiteral("CombatWheel_HandGun_Upgrade_Ammo"));
+	m_dNodeList[7].SetupUpgrade(TIDStringLiteral("CombatWheel_Rifle_Upgrade_Container"), TIDStringLiteral("CombatWheel_Rifle_Upgrade_TurnOn"), TIDStringLiteral("CombatWheel_Rifle_Upgrade_TurnOff"), TIDStringLiteral(""), TIDStringLiteral("CombatWheel_Rifle_Upgrade_Ammo"));
+	m_dNodeList[6].SetupUpgrade(TIDStringLiteral("CombatWheel_ShotGun_Upgrade_Container"), TIDStringLiteral("CombatWheel_ShotGun_Upgrade_TurnOn"), TIDStringLiteral("CombatWheel_ShotGun_Upgrade_TurnOff"), TIDStringLiteral(""), TIDStringLiteral("CombatWheel_ShotGun_Upgrade_Ammo"));
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void _UI::TUICombatWheelScript::ClearNodeList() // FUNCTION: SHH 0x10d8a580
 {

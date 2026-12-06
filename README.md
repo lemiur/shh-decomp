@@ -40,12 +40,14 @@ Per-function progress is in [config/ledger.tsv](config/ledger.tsv) (written by `
 | path | what |
 |---|---|
 | `src/` | reconstructed source, laid out as the original tree (`Slayer\`, `SrcCore\`, `SrcSilentHill\`, `3rdparty\`, ...) |
+| `shaders/` | reconstructed HLSL of the game's shaders, matched against its shader paks ([shaders](docs/shaders.md)) |
 | `config/target.tsv` | the contract: the retail files' SHA-256, image base, compiler flags, original build paths |
 | `config/ledger.tsv` | every annotated function's status and best score |
 | `config/vendored.tsv` | vendored third-party files and their upstream references |
+| `config/shaders.tsv` | the shader contract: the HLSL compiler and the shader paks' SHA-256 |
 | `config/local.example.tsv` | template for this machine's paths (`config/local.tsv`, not versioned) |
 | `tools/` | the project's tools, in C (`tools/c`), and the setup and build scripts |
-| `docs/` | [tools](docs/tools.md), [PDB reader](docs/pdb-tool.md), [target choice](docs/target.md), [lane brief](docs/lane-brief.md) |
+| `docs/` | [tools](docs/tools.md), [PDB reader](docs/pdb-tool.md), [target choice](docs/target.md), [lane brief](docs/lane-brief.md), [shaders](docs/shaders.md) |
 | `AGENTS.md` | the project guide: toolchain, annotations, gate, code rules, style, lanes, agents |
 | `.claude/skills/` | the matching skills the guide uses (matcher, decomp-code-rules, helper-recovery, wall-identifier, permute, orchestrator, codex) |
 

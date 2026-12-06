@@ -134,9 +134,15 @@ struct TTriggerInfo
 	unsigned int nEventID; /* +0x01C */
 	int m_TriggerFilter; /* +0x020 */
 	TTriggerInfo()
-		: fTimeSinceEvent(0.0f), bResult(true), bUntrigger(false), bCinematicsTrigger(false),
-		  bRelative(false), nTriggerStackDepth(0), nEventID(0), m_TriggerFilter(0)
 	{
+		fTimeSinceEvent = 0.0f;
+		bResult = true;
+		bUntrigger = false;
+		bCinematicsTrigger = false;
+		bRelative = false;
+		nTriggerStackDepth = 0;
+		nEventID = 0;
+		m_TriggerFilter = 0;
 	}
 	TTriggerInfo(const TString& _strDest, const TString& _strSource, bool _bResult, int _nTriggerStackDepth, bool _bUntrigger, bool _bCinematicsTrigger, const TString* _pstrSequence, bool _bRelative, int TriggerFilter) : m_TriggerFilter(TriggerFilter)
 	{

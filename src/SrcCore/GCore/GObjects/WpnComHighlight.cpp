@@ -221,15 +221,15 @@ void TWeaponComponentHighlight::CreateAssets() // FUNCTION: SHH 0x1045f4b0
 
 
 
-bool TWeaponComponentHighlight::Question(eWeaponQuestions questionAsked, void* questionData) // STUB: SHH 0x1045f580
+bool TWeaponComponentHighlight::Question(eWeaponQuestions questionAsked, void* questionData) // FUNCTION: SHH 0x1045f580
 {
-	switch (questionAsked)
+	eWeaponQuestions shvQ = questionAsked;
+	if (shvQ == WEAPON_QUESTION_SUPPORTS_GLOW)
 	{
-	case WEAPON_QUESTION_SUPPORTS_GLOW:
 		return true;
-	default:
-		return false;
 	}
+
+	return false;
 }
 
 void TWeaponComponentHighlight::DisplayHighlight(bool bOneTick) // FUNCTION: SHH 0x1045f5b0

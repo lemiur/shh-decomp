@@ -39,9 +39,9 @@ template scripting::TScriptCharacter* scripting::TScriptCharacterDefImpl<char_sc
 #include "../../SrcCore/GCore/GObjects/IWoundManager.h"
 #include "SHV_SequenceCategories.h"
 #include "SHV_AlexCharacter.h"
-
-
-
+#include "../../SrcCore/GCore/MouseCursor.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
 
 
 
@@ -3141,45 +3141,45 @@ void char_script_BaseCharacter::Nav_UpdateRotation() // STUB: SHH 0x10acdc70
 
 
 
-void char_script_BaseCharacter::Nav_UpdateBlendRatio() // STUB: SHH 0x10acf860
+void char_script_BaseCharacter::Nav_UpdateBlendRatio() // STUB: SHH 0x10acf860 // 304/304 instrs; +12B frame from 4x declined IsCurSequence(short)
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	if (c.bCharacterIsHuman && c.nav_State != STALKING && c.nav_State != WADING)
+	{
+		const bool bRatioOutOfSync = c.ActualBlendRatio != c.IntendedBlendRatio;
+		const bool bAllowUpdate = bRatioOutOfSync && (c.IsCurSequence(c.sOmni_NavF) || c.IsCurSequence(c.sOmni_NavB) || c.IsCurSequence(c.sOmni_NavF_Hurt) || c.IsCurSequence(c.sOmni_NavB_Hurt));
+		if (bAllowUpdate)
+		{
+			const float rBlendInc = 0.05f;
+			float rRatioModifier = (c.IntendedBlendRatio == 0.0) ? (rBlendInc * -1.0) : rBlendInc;
+			rRatioModifier *= TTickTime::m_tps * c.GetElapsed();
+			c.ActualBlendRatio = MClamp(c.ActualBlendRatio + rRatioModifier, 0.0f, 1.0f);
+		}
+	}
+	const bool bUseCamRelControls = !c.IsUsingCharacterRelativeControls();
+	const bool bBumpAllowNav = c.bBump_DetectionAllowed ? c.bBump_AllowNav : 1;
+	const bool bStickInIdle = bBumpAllowNav ? (c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min) : 0;
+	float rNavX = bBumpAllowNav ? c.replicatedControls.ctrlX : 0.0f;
+	float rNavZ = bBumpAllowNav ? c.replicatedControls.ctrlZ : 0.0f;
+	float rNavSpeed = bBumpAllowNav ? c.replicatedControls.ctrlSpeed : 0.0f;
+	if (bUseCamRelControls && !bStickInIdle)
+	{
+		c.ConvertStickInputToCamRel(rNavX, rNavZ);
+		rNavX = MClamp(rNavX, -rNavSpeed, rNavSpeed);
+		rNavZ = MClamp(rNavZ, -rNavSpeed, rNavSpeed);
+	}
+	c.rCurNavX = bStickInIdle ? c.Nav_UpdateDecel(c.rLastNavX) : c.Nav_UpdateAccel(rNavX, c.rLastNavX);
+	c.rCurNavZ = bStickInIdle ? c.Nav_UpdateDecel(c.rLastNavZ) : c.Nav_UpdateAccel(rNavZ, c.rLastNavZ);
+	c.Nav_UpdateOmniBlend();
 
 
 
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-	// statement
 
 
 
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
 
 
 
-	// statement
-	// statement
-
-	// statement
 }
 
 
@@ -4326,33 +4326,33 @@ bool char_script_BaseCharacter::Control_DetermineStickInput(bool bStick, float r
 	return false;
 }
 
-void char_script_BaseCharacter::DisplayButtonPressPrompt(bool bTrigger, int iButtonID) // STUB: SHH 0x10ad4290
+void char_script_BaseCharacter::DisplayButtonPressPrompt(bool bTrigger, int iButtonID) // FUNCTION: SHH 0x10ad4290
 {
-	// blocked: PC-only TDynamicParams+0x178 check in StdGlobalParams.h
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-bool char_script_BaseCharacter::IsCharacterHuman(int* pOptionalID) // FUNCTION: SHH 0x10ad43d0
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	if (bTrigger)
+	{
+		if (!IStandard->base.pIF->pDynamicParams->inputstream || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
+		{
+			if (iButtonID < 0 || iButtonID > 3) iButtonID = c.giRandom(0, 1);
+			if (iButtonID > 1) iButtonID = 0;
+			switch (iButtonID) {
+			case 0: iButtonPressID = 0x4f; break;
+			case 1: iButtonPressID = 0x50; break;
+			}
+		}
+		else
+		{
+			if (iButtonID < 0 || iButtonID > 3) { iButtonID = c.giRandom(0, 2); if (iButtonID > 0) iButtonID++; }
+			switch (iButtonID) {
+			case 0: iButtonPressID = 5; break;
+			case 2: iButtonPressID = 4; break;
+			case 3: iButtonPressID = 6; break;
+			default: iButtonPressID = 5; break;
+			}
+		}
+		c.Hud_TriggerStrugglePrompt(iButtonPressID);
+	} else { c.Hud_UntriggerStrugglePrompt(); iButtonPressID = -1; }
+}bool char_script_BaseCharacter::IsCharacterHuman(int* pOptionalID) // FUNCTION: SHH 0x10ad43d0
 {
 
 	scripting::TScriptCharacter* pCharacter = this;
