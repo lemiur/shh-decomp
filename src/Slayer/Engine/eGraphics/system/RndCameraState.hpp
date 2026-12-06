@@ -78,7 +78,7 @@ public:
 	static const TMatrix4x4& GetProjectionMatrix();
 	static const TMatrix4x4& GetScreenMatrix();
 	static const TMatrix4x4& GetScreenViewportMatrix();
-	static const TRectangle& GetViewport();
+	static const TRectangle& GetViewport() { return s_viewport; }
 	static const TRectangle& GetHardwareViewport();
 	static const TVector4& GetViewportConstants();
 	static const TMatrix4x4& GetShaderCameraMatrix();
@@ -93,7 +93,7 @@ public:
 	static const TRndTexture* GetDepthTarget();
 	static void GetDepthCoefficients(float& zMul, float& zAdd, float& minz, float& maxz);
 	static void GetDepthCoefficientsForDepthTextureRendering(float& zMul, float& zAdd, float& minz, float& maxz);
-	static void GetDepthMinMax(float& minz, float& maxz);
+	static void GetDepthMinMax(float& minz, float& maxz) { minz = s_zMin; maxz = s_zMax; }
 	static unsigned int GetViewportProjectionFudgeMatrix(TMatrix4x4& fudgeMtx, TRectangle& correctedViewport, const TRectangle& scissorBound, const TRectangle& viewport, const bool bScissoredViewport);
 	static void Init();
 	static void Clean();

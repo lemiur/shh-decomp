@@ -110,6 +110,7 @@ public: TRndImmGeometry();
 	virtual ~TRndImmGeometry();
 
 public:
+	static TRndImmGeometry* Create(const unsigned int primType, const int maxVertices, const unsigned char buffType, const unsigned int vtxComponents, const eRndCoordSystem coordSystem) { return CreateBatch(primType, maxVertices, buffType | 1, vtxComponents, coordSystem); }
 	static void Init(int, int, int, int, int, int, int, int); void SetCreateVertexBufferCallback(void* (*callBack)(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int&, TRndPool*&, TMutex**));
 	static void ShutDown(); void SetCreateControlBufferCallback(void* (*callBack)(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int&, TRndPool*&, TMutex**));
 	static void OnMapUnload(); void SetCreateIndexBufferCallback(void* (*callBack)(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int&, TRndPool*&));

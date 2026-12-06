@@ -67,7 +67,7 @@ public:
 	static void StencilTestEnable_Pop();
 	static void StencilTestEnable_Set(unsigned int isEnabled);
 	static void ShutDown();
-	static TRndMode GetRenderMode() { return m_currentRenderMode; } static TRndTexture* GetRenderTarget(unsigned int rtIdx);
+	static TRndMode GetRenderMode() { return m_currentRenderMode; } static void SetRenderMode(TRndMode mode) { m_currentRenderMode = mode; } static TRndTexture* GetRenderTarget(unsigned int rtIdx);
 	static void SetVertexShader(TRndVShader* pShader);
 	static void SetPixelShader(TRndPShader* pShader);
 	static void DisableTexture(unsigned int stage);

@@ -1,5 +1,6 @@
 
 #include "rndWeatherSnow.h"
+#include "../VisualHints/RndVisualHint_RainSplash.h"
 #include "rndWeatherMgr.h"
 #include "../Geometry/RndIMM.h"
 #include <math.h>
@@ -512,19 +513,27 @@ void TRndWeatherSnow::OnMapUnload() // FUNCTION: SHH 0x11189620
 }
 
 
-void TRndWeatherSnow::OnMapLoad() // STUB: SHH 0x11189680 // Snow immediate-geometry stream setup and registration remain incomplete.
+void TRndWeatherSnow::OnMapLoad() // FUNCTION: SHH 0x11189680
 {
-	// The snow immediate-geometry stream registration needs recovery.
+	TRndImmGeometry* pGeometry = TRndImmGeometry::Create(4, 1000, 2, 3, static_cast<eRndCoordSystem>(0));
+	pGeometry->VisualHintPersist_WeatherData(TVector(0.0f, 0.0f, 0.0f), TVector2(0.0f, 0.0f));
+	pGeometry->SetRenderPassHint_Particles();
+	pGeometry->SetAsParticle();
+	g_pSnowParticleSystem->Reset();
+	m_pParticleMaterial->SetRenderable(pGeometry);
 
-
-
-
-
-
-
-
-
-
+	for (unsigned int i = 0; i < 1000; ++i)
+	{
+		TSimpleParticle* pParticle = m_pParticleMaterial->SpawnNewParticle();
+		if (pParticle)
+		{
+			pParticle->m_vLifeLeft = 0.0f;
+			pParticle->m_vPosition.Set(-99999.0f, -99999.0f, -99999.0f);
+			pParticle->m_vColor.Set(130, 255, 255, 255);
+			pParticle->m_vSize = static_cast<unsigned int>(GetSnowSize());
+		}
+	}
+	m_pOcclusionHint = static_cast<TRndVisualHintP_WeatherData*>(pGeometry->m_visualHints[0].GetFirstHintOfType(RND_VISUALHINT_WEATHER_DATA, RND_VISUALHINTLIFE_PERSISTENT));
 }
 
 
