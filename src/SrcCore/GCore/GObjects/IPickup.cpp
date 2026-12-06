@@ -39,7 +39,7 @@ template<bool bEnabled> struct TCrashDataGuard {
 private:
 	TCrashDataContext m_savedContext;
 };
-
+#include "GAttackCollision.h"
 
 
 
@@ -103,21 +103,21 @@ void PhysicsLog(IPickup* pPickup, int nIndentDelta, const TString& string) // FU
 	}
 }
 
+const char* g_dPickUpRuleDesc[4] = // GLOBAL: SHH 0x118e44cc
+{
+	"Anyone Can Pick This Up",
+	"Only Player Can Pick This Up",
+	"AI Can Use After Player Has It",
+	0
+};
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+static const char* g_dSetupModeDesc[4] =
+{
+	"Normal Physics",
+	"Stopped",
+	"Stop On First Bump",
+	0
+};
 
 
 
@@ -1025,48 +1025,48 @@ void IPickup::Event_NoRoomInInventory() // FUNCTION: SHH 0x1042f710
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IPickup::UpdatePhysics(float fElapsed) // FUNCTION: SHH 0x1042f790
+{
+	bool bMoved = false;
+	switch (m_moveMode)
+	{
+	case 1:
+		bMoved = true;
+		AlignToVelocity();
+		if (m_spinRotation.angle > 0.0f)
+		{
+			m_spinRotation.axis = Mtx_GetWorld().rx * m_spinAxis.x + Mtx_GetWorld().ry * m_spinAxis.y + Mtx_GetWorld().rz * m_spinAxis.z;
+			TGO::MoveRelative(this, fElapsed, TVector(0.0f, 0.0f, 0.0f), &m_spinRotation, true);
+		}
+		else
+		{
+			TGO::MoveRelative(this, fElapsed, TVector(0.0f, 0.0f, 0.0f), 0, true);
+		}
+		break;
+	case 0:
+		{
+			bool bOldGravity = m_enableGravity;
+			m_enableGravity = false;
+			SetVelocity(TVector(0.0f, 0.0f, 0.0f));
+			TGO::MoveRelative(this, fElapsed, TVector(0.0f, 0.0f, 0.0f), 0, true);
+			m_enableGravity = bOldGravity;
+		}
+		break;
+	case 2:
+		bMoved = true;
+		UpdateHeldPosition(fElapsed, true);
+		{
+			ICharacter* pOwner = CharacterOwner();
+			if (m_bLockPosition && pOwner)
+			{
+				TCharState* pState = pOwner->m_script->m_scriptData->pState;
+				if (!pState->CurCategoryWithOverrides().IsSet(1))
+					m_bLockPosition = false;
+			}
+		}
+		break;
+	}
+}
 
 
 
@@ -1826,45 +1826,45 @@ ICharacter* IPickup::GetAttackOwningCharacter() const // FUNCTION: SHH 0x10430a7
 
 
 
+void IPickup::CauseReaction(ICharacter* pCharacter, int capsuleIndex) // FUNCTION: SHH 0x10430aa0
+{
+	if (!m_pPickupAttackerSequence)
+		return;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TAttackCollision data;
+	data.m_pAttacker = this;
+	data.m_pAttackerCharacter = GetAttackOwningCharacter();
+	data.m_pDefender = pCharacter;
+	data.m_pAttackSequence = m_pPickupAttackerSequence;
+	data.m_attackerLabel = m_pickupAttackerLabel;
+	ICharacter* pCharOwner = CharacterOwner();
+	data.m_pSpecialReactionTable = pReactionTable;
+	data.m_pUseWeaponTable = 0;
+	data.m_attackerWorldPoint = Mtx_GetWorld().rl;
+	switch (m_moveMode)
+	{
+	case 1:
+		data.m_attackerWorldVelocity = GetVelocity();
+		break;
+	case 2:
+		data.m_attackerWorldVelocity = GetVelocity();
+		break;
+	}
+	if (data.m_pAttackerCharacter && IsHeld())
+	{
+		TVector input = data.m_attackerWorldVelocity;
+		TVector attackLineZ = pCharacter->Mtx_GetPosition() - data.m_pAttackerCharacter->Mtx_GetPosition();
+		attackLineZ.y = 0.0f;
+		attackLineZ.Normalize();
+		data.m_pAttackerCharacter->pScriptData->pState->GetForcedVelocityDir(data.m_attackerWorldVelocity, attackLineZ, input);
+	}
+	TRegisterCapsule* pCapsule = pCharacter->QueryCapsule(capsuleIndex);
+	data.m_boneData.Set(0, pCapsule);
+	ModifyAttackData(data);
+	pCharacter->Reaction_Call(0, data, 0);
+	if (m_pPickupAttackerSequence && GetAttackOwningCharacter()->pScriptData->pState->IsCategory(m_pPickupAttackerSequence, 20))
+		ClearAttackData();
+}
 
 
 
@@ -2293,25 +2293,25 @@ bool IPickup::QueryAttackerClassify(TArray<TString>& dList) const // FUNCTION: S
 	}
 	return false;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IPickup::Prop_Serialize() // FUNCTION: SHH 0x10431f40
+{
+	IMesh::Prop_Serialize();
+	TScriptDef* pScript = GetClassScriptDef();
+	pScript->Prop_AddInstPtr("Trigger On Pickup", m_pTriggerWhenPickedUp, 0);
+	pScript->Prop_AddInstPtr("Owned By", m_pInitToThisInventory, 0)->SetHelpText("The pickup will be created in this character's inventory.");
+	pScript->Prop_AddBool("Owned By Player?", m_bInitToPlayerInventory, 0)->SetHelpText("The pickup will be created in the player's inventory.");
+	pScript->Prop_AddBool("Place In Hand?", m_bInitIntoHand, 0)->SetHelpText("The pickup will be created in the character's hand.");
+	pScript->Prop_AddBool("Switch Hand?", m_bSwitchHand, 0)->SetHelpText("Should the opposite hand be used from normal.");
+	pScript->Prop_AddBool("Wait For Trigger To Init Owner?", m_bWaitForTriggerToInitOwner, 0)->SetHelpText("Set true and the item is placed in the character's inventory when you trigger it ( unghost it ) - usually you will have the item ghosted initially.");
+	pScript->Prop_AddBool("Trigger only on first pickup?", m_bTriggerWhenPickedUpOnlyOnce, 0)->SetHelpText("If TRUE, then the 'Trigger On Pickup' item will only be triggered when this item is first picked up.");
+	pScript->Prop_AddBool("Lock Position?", m_bHoldPosition, 0)->SetHelpText("Set True if you want the item to remain exactly as placed until picked up.");
+	pScript->Prop_AddBool("Can Player Pickup?", m_bCanPickup, 0)->SetHelpText("Can player Pickup?");
+	pScript->Prop_AddBool("Can NPCs Pickup?", m_bCanNPCPickup, 0)->SetHelpText("Can NPCs Pickup?");
+	pScript->Prop_AddIDStr("Cinematic Attachment", m_cinematicAttachmentPoint, 0);
+	pScript->Prop_AddDrp("Initial Physics Mode", (unsigned int&)m_nSetupMode, 0, g_dSetupModeDesc, 3);
+	pScript->Prop_AddDrp("Pick Up Mode", (unsigned int&)m_pickupRule, 0, g_dPickUpRuleDesc, 3)->SetHelpText("Can AI pick this up? Or can AI pick this up after player picks it up.");
+	pScript->Prop_AddGrp_("Pick up Sound", mSoundCanPickup, 0, __FILE__, __LINE__)->SetHelpText("");
+}
 
 
 bool IPickup::Reaction_Handle(const TReactionExt& reaction, const TAttackCollision* pAttackCollision) // FUNCTION: SHH 0x104321d0
@@ -2934,36 +2934,36 @@ void IPickup::LockPosition(bool bLock) // FUNCTION: SHH 0x104337e0
 	m_lockOffset = Mtx_GetWorld() * mOwnerInverse;
 }
 
+void IPickup::Attach(const TIDString& objectAttachment, const TIDString& pickUpAttachment) // FUNCTION: SHH 0x104338a0
+{
+	ASSERTMSG(Owner(), "No owner.");
+
+	IObject* pOwner = Owner();
+	TGMAttachment* pAttachment = pOwner->Attachment_Get(objectAttachment, false);
+
+	if (!pAttachment)
+	{
+		pAttachment = Owner()->Attachment_Add(objectAttachment, Owner()->Mtx_GetWorld());
+		pAttachment->m_bDelete = false;
+	}
 
 
+	SetAttachment(pAttachment);
 
+	ASSERTMSG(m_pAttachment, TErrorString("Could not find the attachment %s on this character.", objectAttachment.ToCharPtr()));
+	if (!pickUpAttachment.IsEmpty() && Mesh())
+	{
+		TGMAttachment* grabAttachment = Attachment_Get(pickUpAttachment, false);
+		if (!grabAttachment)
+			grabAttachment = Attachment_Add(pickUpAttachment, Mtx_GetWorld());
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		ASSERTMSG(grabAttachment, TErrorString("Unable to find attachment point %s on pickup to hold this object.", pickUpAttachment.ToCharPtr()));
+		m_attachInv = grabAttachment->GetOffsetInverse();
+		Attachment_Release(grabAttachment);
+	}
+	else
+		m_attachInv.Identity();
+}
 
 void IPickup::Attach(const TIDString& boneName, const TMatrix4& offSet) // FUNCTION: SHH 0x10433bd0
 {
