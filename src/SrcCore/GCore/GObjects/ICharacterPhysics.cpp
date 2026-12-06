@@ -10,13 +10,10 @@
 #include "StdRTTI.h"
 // include: c:\slayer\PC\SrcCore\GHavokPhysics
 #include "CharScriptImplement.h"
-
-
-
-
-
-
-
+#include "StdTimer.h"
+#include "ICollisionPrimitive.h"
+#include "StdMathTrig.h"
+#include "GameCharState.h"
 
 
 
@@ -391,35 +388,34 @@ void ICharacter::Event_ProcessProxyConstraints(const hkArray<hkpRootCdPoint>& ma
 
 }
 
-void ICharacter::Event_PreProxyPhysics(float elapsed, TVector& desiredVelocity, TVector& deltaVelocity) // STUB: SHH 0x10567570
+void ICharacter::Event_PreProxyPhysics(float elapsed, TVector& desiredVelocity, TVector& deltaVelocity) // FUNCTION: SHH 0x10567570
 {
+	TVector Movement(0.0f, 0.0f, 0.0f);
 
 
+	TTimerManager::PushTimer(__FILE__, __LINE__, "Movement_Drop");
+	Movement_Drop(Movement);
+	TTimerManager::PopTimer(__FILE__, __LINE__);
 
+	if (m_characterBoundsFilter != PHYSICS_CLASS_DISABLED_CHARACTER)
+		deltaVelocity += Movement;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	IObject* pParent = Hier_GetParent();
+	if (pParent)
+	{
+		if (Cine_IsPlaying())
+		{
+			Hier_SetParent(0);
+		}
+		else if (pParent->Cine_IsPlaying())
+		{
+			float fTime = pParent->Cine_GetTime();
+			float fPrevTime = fTime - elapsed;
+			TMatrix4 lastPosition = pParent->Mtx_GetKeyframeWorld(fPrevTime);
+			TVector vDelta = pParent->Mtx_GetWorld().rl - lastPosition.rl;
+			deltaVelocity += vDelta;
+		}
+	}
 
 
 
@@ -750,44 +746,44 @@ void ICharacter::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& 
 
 }
 
-void ICharacter::Event_BumpObject(const TEventParams_Bump& params, TEventOutput_Bump& output) // STUB: SHH 0x10569190
+void ICharacter::Event_BumpObject(const TEventParams_Bump& params, TEventOutput_Bump& output) // FUNCTION: SHH 0x10569190
 {
+	TGDamage damage;
+	damage.pObject = params.m_pTouched;
+	damage.pObjectAttacker = this;
+	damage.vImpactPoint = params.m_contactPoint;
 
+	ICollisionPrimitive* pCollisionPrim = rtti_cast<ICollisionPrimitive>(params.m_pTouched);
+	if (pCollisionPrim)
+		return;
 
+	damage.vImpactVelocity *= (-params.m_normal) ^ GetVelocity();
+	damage.damage = damage.vImpactVelocity.Length() * 0.05f;
 
+	bool bKnockdown = pState->IsCurCategory(2) && !pState->IsCurCategory(4);
+	if (m_lastReactionPowerLevel >= 3 && bKnockdown)
+	{
+		damage.damage += static_cast<float>(m_lastReactionPowerLevel) * 20.0;
+	}
+	else
+	{
+		bool bCat9 = pState->IsCurCategory(9);
+		bool bCat18 = pState->IsCurCategory(18);
+		bool bCat17 = pState->IsCurCategory(17);
+		bool bCat14 = pState->IsCurCategory(14);
+		if (bCat9 && (bKnockdown || bCat18))
+			damage.damage += 70.0;
+		else if (bKnockdown && (bCat17 || bCat14))
+			damage.damage += 50.0;
+		else if (bKnockdown && bCat18)
+			damage.damage += 30.0;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (damage.damage >= 1.0)
+	{
+		if (TGO::Object_Damage(params.m_pTouched, damage))
+			output.m_ignoreCollision = true;
+	}
 
 
 
@@ -804,24 +800,26 @@ void ICharacter::Event_BumpObject(const TEventParams_Bump& params, TEventOutput_
 
 }
 
-void ICharacter::HandleBumpWorld(const TEventParams_Bump& params, TEventOutput_Bump& output, bool bHitWall) // STUB: SHH 0x105694d0
+void ICharacter::HandleBumpWorld(const TEventParams_Bump& params, TEventOutput_Bump& output, bool bHitWall) // FUNCTION: SHH 0x105694d0
 {
+	TVector wallNormal = params.m_normal;
+	wallNormal.y = 0.0f;
+	wallNormal.Normalize();
 
+	float wallAngle = MATan(-wallNormal.x, -wallNormal.z);
+	float charAngle = MATan(Mtx_GetAbsolute().rz.x, Mtx_GetAbsolute().rz.z);
+	pScriptData->hitWallAngle = charAngle - wallAngle;
+	while (pScriptData->hitWallAngle > (double)3.14159265358979323846f)
+		pScriptData->hitWallAngle -= (double)6.28318530717958647692f;
+	while (pScriptData->hitWallAngle < -(double)3.14159265358979323846f)
+		pScriptData->hitWallAngle += (double)6.28318530717958647692f;
 
+	pScriptData->hitWallNormal = wallNormal;
+	if (bHitWall && !pState->IsCurCategory(18))
+		Event_WallSplat(params, output, 12.0f);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+	pScriptData->lastHitWallLocation = Mtx_GetPosition();
+	pScriptData->lastHitWallFacing = Mtx_GetWorld().rz;
 
 
 
@@ -1683,50 +1681,51 @@ float ICharacter::GetPrimaryBoundHeight() const // FUNCTION: SHH 0x1056d160
 	return m_fPrimaryBoundHeight;
 }
 
-void ICharacter::UpdatePrimaryBoundDimensions() // STUB: SHH 0x1056d180
+void ICharacter::UpdatePrimaryBoundDimensions() // FUNCTION: SHH 0x1056d180
 {
+	m_fPrimaryBoundRadius = 0.0f;
+	m_fPrimaryBoundHeight = 0.0f;
 
+	if (m_bUsingSecondaryCharacterHandle && BoundInWorld(m_characterBoundSecondaryHandle))
+	{
+		if (!m_bOverridePrimaryBoundRadius)
+			m_fPrimaryBoundRadius = GetBoundRadius(m_characterBoundSecondaryHandle);
+		m_fPrimaryBoundHeight = GetBoundHeight(m_characterBoundSecondaryHandle);
+	}
+	else if (BoundInWorld(m_characterBoundHandle))
+	{
+		if (!m_bOverridePrimaryBoundRadius)
+			m_fPrimaryBoundRadius = GetBoundRadius(m_characterBoundHandle);
+		m_fPrimaryBoundHeight = GetBoundHeight(m_characterBoundHandle);
+	}
+	else
+	{
+		float largestRadius = 0.0f;
+		float largestHeight = 0.0f;
+		if (m_physicsRep && m_physicsRep->GetCharacterProxy())
+		{
+			const physics::TBoundShapeManager& manager = m_physicsRep->GetCharacterProxy()->GetBoundShapeManager();
+			unsigned int numBounds = manager.NumberOfBoundShapes();
+			for (unsigned int i = 0; i < numBounds; ++i)
+			{
+				if (!BoundInWorld(i))
+					continue;
+				float radius = GetBoundRadius(i);
+				float height = GetBoundRadius(i); // original bug: calls GetBoundRadius instead of GetBoundHeight
+				if (radius > largestRadius)
+					largestRadius = radius;
+				if (height > largestHeight)
+					largestHeight = height;
+			}
+			m_fPrimaryBoundRadius = largestRadius;
+			m_fPrimaryBoundHeight = largestHeight;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_fPrimaryBoundRadius < 10.0)
+		m_fPrimaryBoundRadius = 10.0f;
+	if (m_fPrimaryBoundHeight < 10.0)
+		m_fPrimaryBoundHeight = 69.0f;
 
 
 
@@ -2010,39 +2009,39 @@ void ICharacter::SetCombatBound(float height, float radius, bool useOldRadius) /
 	m_bUsingSecondaryCombatHandle = true;
 }
 
-void ICharacter::CombatBound_Scale(float scaleRadius, float scaleHeight) // STUB: SHH 0x1056e7e0
+void ICharacter::CombatBound_Scale(float scaleRadius, float scaleHeight) // FUNCTION: SHH 0x1056e7e0
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (!m_worldCollisionRep || (m_bUsingSecondaryCombatHandle && !BoundInWorld(m_combatBoundSecondaryHandle)) ||
+		(!m_bUsingSecondaryCombatHandle && !BoundInWorld(m_characterBoundHandle)) ||
+		m_combatBoundType == BOUND_TYPE_INVALID || m_combatBoundType == BOUND_TYPE_NONE)
+		return;
+	float radius;
+	TVector ep1, ep2;
+	if (m_bUsingSecondaryCombatHandle)
+	{
+		radius = GetBoundRadius(m_combatBoundSecondaryHandle);
+		ep1 = GetBoundEndPoint1(m_combatBoundSecondaryHandle);
+		ep2 = GetBoundEndPoint2(m_combatBoundSecondaryHandle);
+		RemoveBoundFromWorld(m_combatBoundSecondaryHandle);
+		DestroyBound(m_combatBoundSecondaryHandle);
+	}
+	else
+	{
+		radius = GetBoundRadius(m_combatBoundHandle);
+		ep1 = GetBoundEndPoint1(m_combatBoundHandle);
+		ep2 = GetBoundEndPoint2(m_combatBoundHandle);
+		RemoveBoundFromWorld(m_combatBoundHandle);
+	}
+	TVector dir = ep2 - ep1;
+	float length = dir.Normalize() * scaleHeight;
+	radius *= scaleRadius;
+	ep2 = ep1 + dir * length;
+	if (m_combatBoundType == BOUND_TYPE_CYLINDER)
+		m_combatBoundSecondaryHandle = CreateBoundToOffsetCharacterProxyBoundCylinder(false, radius, ep1, ep2, TVector::ZERO);
+	else
+		m_combatBoundSecondaryHandle = CreateBoundToOffsetCharacterProxyBoundCapsule(false, radius, ep1, ep2, TVector::ZERO);
+	AddBoundToWorld(m_combatBoundSecondaryHandle);
+	m_bUsingSecondaryCombatHandle = true;
 
 
 
@@ -2200,38 +2199,38 @@ void ICharacter::ResetPrimaryBound() // FUNCTION: SHH 0x1056f3d0
 	}
 }
 
-void ICharacter::PrimaryBound_Scale(float scaleRadius, float scaleHeight) // STUB: SHH 0x1056f490
+void ICharacter::PrimaryBound_Scale(float scaleRadius, float scaleHeight) // FUNCTION: SHH 0x1056f490
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (!m_worldCollisionRep || (m_bUsingSecondaryCharacterHandle && !BoundInWorld(m_combatBoundSecondaryHandle)) ||
+		(!m_bUsingSecondaryCharacterHandle && !BoundInWorld(m_characterBoundHandle)))
+		return;
+	float radius;
+	TVector ep1, ep2;
+	if (m_bUsingSecondaryCharacterHandle)
+	{
+		radius = GetBoundRadius(m_characterBoundSecondaryHandle);
+		ep1 = GetBoundEndPoint1(m_characterBoundSecondaryHandle);
+		ep2 = GetBoundEndPoint2(m_characterBoundSecondaryHandle);
+		RemoveBoundFromWorld(m_characterBoundSecondaryHandle);
+		DestroyBound(m_characterBoundSecondaryHandle);
+	}
+	else
+	{
+		radius = GetBoundRadius(m_characterBoundHandle);
+		ep1 = GetBoundEndPoint1(m_characterBoundHandle);
+		ep2 = GetBoundEndPoint2(m_characterBoundHandle);
+		RemoveBoundFromWorld(m_characterBoundHandle);
+	}
+	TVector dir = ep2 - ep1;
+	float length = dir.Normalize() * scaleHeight;
+	radius *= scaleRadius;
+	ep2 = ep1 + dir * length;
+	if (m_combatBoundType == BOUND_TYPE_CYLINDER)
+		m_characterBoundSecondaryHandle = CreateBoundToOffsetCharacterProxyBoundCylinder(true, radius, ep1, ep2, TVector::ZERO);
+	else
+		m_characterBoundSecondaryHandle = CreateBoundToOffsetCharacterProxyBoundCapsule(true, radius, ep1, ep2, TVector::ZERO);
+	AddBoundToWorld(m_characterBoundSecondaryHandle);
+	m_bUsingSecondaryCharacterHandle = true;
 
 
 
@@ -2571,5 +2570,5 @@ void ICharacter::SetRigidBodiesKeyframed(bool Keyframed) // FUNCTION: SHH 0x1057
 // FUNCTION: SHH 0x10573d90 ??_ETBoundCylinderSetupData@physics@@UAEPAXI@Z
 // FUNCTION: SHH 0x105743f0 ??_GTBoundCapsuleSetupData@physics@@UAEPAXI@Z
 // FUNCTION: SHH 0x10575410 ??0TEntityProps@physics@@QAE@ABU01@@Z
-// STUB: SHH 0x105754e0 ??$rtti_cast@UICollisionPrimitive@@@@YAPAUICollisionPrimitive@@PAUTRTTI@@@Z
+// FUNCTION: SHH 0x105754e0 ??$rtti_cast@UICollisionPrimitive@@@@YAPAUICollisionPrimitive@@PAUTRTTI@@@Z
 // FUNCTION: SHH 0x10575550 ?At@?$TArray@UTBoundTransform@physics@@@@QAEAAUTBoundTransform@physics@@H@Z
