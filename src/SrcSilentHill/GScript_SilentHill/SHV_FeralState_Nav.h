@@ -62,11 +62,12 @@ struct TScriptState_feral_navigation : public scripting::TScriptStateImpl<T>
 		T& c = *this->m_character;
 		if (this == c.GetCurrentState())
 		{
-			TVector VNavDirection = c.AI_GetBrain().Get_MoveDir();
+			TVector VNavDirection;
+			VNavDirection = c.AI_GetBrain().Get_MoveDir();
 			if (VNavDirection.IsZero())
 				c.AI_GetFacingDirWorld(VNavDirection, 0);
 			float fDegsToFacing = 0.0f;
-			if (!VNavDirection.IsZero())
+			if (VNavDirection.IsNonZero())
 				fDegsToFacing = c.AI_GetAngleToFacing(VNavDirection);
 			// Original quirk: && instead of || makes this condition always false.
 			if (fDegsToFacing >= 70.0 && fDegsToFacing <= -70.0)
@@ -84,7 +85,8 @@ struct TScriptState_feral_navigation : public scripting::TScriptStateImpl<T>
 			const bool bInStalkTurn = c.bInTurn && (c.bStalkLeft || c.bStalkRight);
 			c.nav_State = (!bInStalkTurn && (!c.bRetreating || (STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 0.0f, 90.0f)))) ? RUNNING : WALKING;
 
-			TVector VNavDirection = c.AI_GetBrain().Get_MoveDir();
+			TVector VNavDirection;
+			VNavDirection = c.AI_GetBrain().Get_MoveDir();
 			float fDegsToFacing = 0.0f;
 			fDegsToFacing = c.AI_GetAngleToFacing(VNavDirection);
 

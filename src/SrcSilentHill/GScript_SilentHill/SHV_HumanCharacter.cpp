@@ -4287,9 +4287,195 @@ void char_script_Human::Melee_SelectTargetBone(TVector& vSourcePos, TVector& vTa
 
 
 
+#include "SHV_SepulcherCharacter.h"
+inline TVector& TVector::operator*=(float pMul) { x *= pMul; y *= pMul; z *= pMul; return *this; }
+
+void char_script_Human::Melee_UpdateAimBlend() // FUNCTION: SHH 0x10aebb30
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
+	if (c.stalkTarget && c.TargetHealth_GetPoints(c.stalkTarget) > 0.0f)
+	{
+		static TIDString boneID = TIDStringLiteral("bind_head");
+		TVector vOffsetWorldPos = c.GetOffsetWorldPos(0.0f, 0.0f, -20.0f);
+		TVector vSourcePos(vOffsetWorldPos.x, c.GetBonePos(boneID).y, vOffsetWorldPos.z);
+		TVector vTargetPos = c.GetBonePosByIndex(c.GetTargetingBoneIndex(c.stalkTarget), c.stalkTarget);
+		if (c.GetCharacterClass(c.stalkTarget) == CHARCLASS_BloodBoss)
+		{
+			scripting::TScriptCharacter* pTargScriptChar = GetScriptCharacter(c.stalkTarget);
+			if (pTargScriptChar)
+			{
+				char_script_BloodBoss* pTargBBChar = rtti_cast<char_script_BloodBoss>(pTargScriptChar);
+				if (pTargBBChar)
+				{
+					int iTargBoneSet = pTargBBChar->GetBBTargBoneSet();
+					switch (iTargBoneSet)
+					{
+					case 0:
+						c.dTargetBoneList.Add(c.GetBoneIndex("bind_leftLeg", c.stalkTarget));
+						c.dTargetBoneList.Add(c.GetBoneIndex("bind_rightFoot", c.stalkTarget));
+						break;
+					case 1:
+						c.dTargetBoneList.Add(c.GetBoneIndex("bind_leftUpLeg", c.stalkTarget));
+						c.dTargetBoneList.Add(c.GetBoneIndex("bind_rightUpLeg", c.stalkTarget));
+						break;
+					case 2:
+						c.dTargetBoneList.Add(c.GetBoneIndex("bind_leftForearm", c.stalkTarget));
+						c.dTargetBoneList.Add(c.GetBoneIndex("bind_rightForearm", c.stalkTarget));
+						break;
+					case 3:
+						c.dTargetBoneList.Add(c.GetBoneIndex("bind_torsoPry3", c.stalkTarget));
+						break;
+					case 4:
+						c.dTargetBoneList.Add(c.GetBoneIndex("bind_hips", c.stalkTarget));
+						break;
+					}
+					c.iNearBoneNum = -1;
+					c.Melee_SelectTargetBone(vSourcePos, vTargetPos, false);
+					c.dTargetBoneList.Clear();
+
+					if (c.BossTargetBoneOne == -1)
+					{
+						c.BossTargetBoneOne = c.GetBoneIndex("bind_leftfoot", c.stalkTarget);
+						c.BossTargetBoneTwo = c.GetBoneIndex("bind_leftLeg", c.stalkTarget);
+						c.BossTargetBoneThree = c.GetBoneIndex("bind_leftUpLeg", c.stalkTarget);
+						c.BossTargetBoneFour = c.GetBoneIndex("bind_rightfoot", c.stalkTarget);
+						c.BossTargetBoneFive = c.GetBoneIndex("bind_rightLeg", c.stalkTarget);
+						c.BossTargetBoneSix = c.GetBoneIndex("bind_rightUpLeg", c.stalkTarget);
+						c.BossTargetBoneSeven = c.GetBoneIndex("bind_leftForearm", c.stalkTarget);
+						c.BossTargetBoneEight = c.GetBoneIndex("bind_rightForearm", c.stalkTarget);
+						c.BossTargetBoneNine = c.GetBoneIndex("bind_torsoPry3", c.stalkTarget);
+						c.BossTargetBoneTen = c.GetBoneIndex("bind_hips", c.stalkTarget);
+					}
+
+					int iTargBone = c.GetTargetingBoneIndex(c.stalkTarget);
+					int iBoneOne;
+					int iBoneTwo;
+					if (iTargBone == c.BossTargetBoneTwo)
+					{
+						iBoneOne = c.BossTargetBoneOne;
+						iBoneTwo = c.BossTargetBoneTwo;
+					}
+					else if (iTargBone == c.BossTargetBoneThree)
+					{
+						iBoneOne = c.BossTargetBoneTwo;
+						iBoneTwo = c.BossTargetBoneThree;
+					}
+					else if (iTargBone == c.BossTargetBoneFour)
+					{
+						iBoneOne = c.BossTargetBoneFour;
+						iBoneTwo = c.BossTargetBoneFive;
+					}
+					else if (iTargBone == c.BossTargetBoneSix)
+					{
+						iBoneOne = c.BossTargetBoneFive;
+						iBoneTwo = c.BossTargetBoneSix;
+					}
+					else if (iTargBone == c.BossTargetBoneSeven)
+					{
+						iBoneOne = iBoneTwo = c.BossTargetBoneSeven;
+					}
+					else if (iTargBone == c.BossTargetBoneEight)
+					{
+						iBoneOne = iBoneTwo = c.BossTargetBoneEight;
+					}
+					else if (iTargBone == c.BossTargetBoneNine)
+					{
+						iBoneOne = iBoneTwo = c.BossTargetBoneNine;
+					}
+					else
+					{
+						iBoneOne = iBoneTwo = c.BossTargetBoneTen;
+					}
+
+					vTargetPos = c.GetBonePosByIndex(iBoneOne, c.stalkTarget);
+					TVector vTargetPos2 = c.GetBonePosByIndex(iBoneTwo, c.stalkTarget);
+					if (iTargBone == c.BossTargetBoneTen)
+						vTargetPos2.y -= 40.0;
+					if (iTargBone == c.BossTargetBoneTwo || iTargBone == c.BossTargetBoneFive)
+					{
+						TVector v1; v1 = TVector(vTargetPos2.x - vTargetPos.x, vTargetPos2.y - vTargetPos.y, vTargetPos2.z - vTargetPos.z);
+						v1 *= 0.6f;
+
+
+						vTargetPos = TVector(vTargetPos.x + v1.x, vTargetPos.y + v1.y, vTargetPos.z + v1.z);
+					}
+					else
+					{
+						vTargetPos = TVector(vTargetPos.x + vTargetPos2.x, vTargetPos.y + vTargetPos2.y, vTargetPos.z + vTargetPos2.z) / 2.0f;
+					}
+				}
+			}
+		}
+		else if (c.GetCharacterClass(c.stalkTarget) == CHARCLASS_Sepulcher)
+		{
+			scripting::TScriptCharacter* pTargScriptChar = GetScriptCharacter(c.stalkTarget);
+			if (pTargScriptChar)
+			{
+				char_script_Sepulcher* pTargSepul = rtti_cast<char_script_Sepulcher>(pTargScriptChar);
+				if (pTargSepul && pTargSepul->bIsSuspended)
+				{
+					c.dTargetBoneList.Add(c.GetBoneIndex("bind_spine1", c.stalkTarget));
+					c.Melee_SelectTargetBone(vSourcePos, vTargetPos, true);
+				}
+			}
+		}
+		else if (c.GetCharacterClass(c.stalkTarget) == CHARCLASS_Amnion)
+		{
+		}
+		else if (c.GetCharacterClass(c.stalkTarget) == CHARCLASS_Feral)
+		{
+			vTargetPos.y -= 20.0;
+		}
 
+		if (bTargetDisplayed)
+		{
+			c.ScriptDebug_Barbell(vSourcePos, vTargetPos, 0.2f, TRGB(0.0f, 0.0f, 1.0f), TRGB(1.0f, 0.0f, 0.0f), TRGB(0.0f, 1.0f, 0.0f));
+			float rSpherePosOffset = (c.GetCharacterClass(c.stalkTarget) == CHARCLASS_Feral) ? 30.0f : 60.0f;
+			c.rMarkerBob_Height += c.bMarkerBob_Dir ? 0.575f : -0.575f;
+			c.rMarkerBob_Height = MClamp(c.rMarkerBob_Height, 0.0f, 10.0f);
+			if (c.rMarkerBob_Height == 0.0)
+				c.bMarkerBob_Dir = true;
+			else if (c.rMarkerBob_Height == 10.0)
+				c.bMarkerBob_Dir = false;
+			rSpherePosOffset += c.rMarkerBob_Height;
+			TVector vSpherePos(c.rTargetWorldPosX, c.rTargetWorldPosY + rSpherePosOffset, c.rTargetWorldPosZ);
+			TVector vLineBottomPos(vSpherePos.x, vSpherePos.y + 2.5, vSpherePos.z);
+			TVector vLineTopPos(vLineBottomPos.x, vLineBottomPos.y + 10.0, vLineBottomPos.z);
+			TRGB color(1.0f, 1.0f, 1.0f);
+			if (c.AI_IsDisabled())
+			{
+				color = TRGB(0.5f, 0.5f, 0.5f);
+			}
+			else
+			{
+				c.rMarkerColor_Scaler += c.bMarkerColor_Dir ? 0.02f : -0.02f;
+				c.rMarkerColor_Scaler = MClamp(c.rMarkerColor_Scaler, 0.0f, 1.0f);
+				if (c.rMarkerColor_Scaler == 0.0)
+					c.bMarkerColor_Dir = true;
+				else if (c.rMarkerColor_Scaler == 1.0)
+					c.bMarkerColor_Dir = false;
+				color = TRGB(c.rMarkerColor_Scaler, 1.0 - c.rMarkerColor_Scaler, 0.0f);
+			}
+			c.ScriptDebug_Line(vLineBottomPos, vLineTopPos, 1.0f, color);
+			c.ScriptDebug_Sphere(vSpherePos, 1.0f, color);
+		}
 
+		if (MAbs(vTargetPos.y - c.vMeleeAimPos.y) <= 20.0)
+			vTargetPos.y = c.vMeleeAimPos.y;
+		else
+			c.vMeleeAimPos = vTargetPos;
 
+		const bool bFastUpdate = (c.IsCurSequence(c.sIdle_ToStalk) || c.IsCurSequence(c.sIdle_ToStalk_Hurt) || c.IsCurSequence(c.sIdle_FromStalk) || c.IsCurSequence(c.sIdle_FromStalk_Hurt) || c.IsSqCat(_sqcat_attack, -1)) ? true : false;
+		float rUpdateRate = bFastUpdate ? 0.075f : 0.05f;
+		if (c.bDoFastAimBlend)
+		{
+			rUpdateRate = 100.0f;
+			c.bDoFastAimBlend = false;
+		}
+		c.Setup2PoseBlend(vTargetPos, c.lastAimZ, rUpdateRate, 30.0f, vSourcePos, 1.0f);
+		c.UpdateBlendRatio(7, 1.0f);
+	}
+}
 
 
 
@@ -4471,289 +4657,103 @@ void char_script_Human::Melee_SelectTargetBone(TVector& vSourcePos, TVector& vTa
 
 
 
+#include "../../SrcCore/GCore/MouseCursor.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "SHV_ScriptMessage.h"
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void char_script_Human::Ranged_UpdateAimBlend() // FUNCTION: SHH 0x10aed820
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
+	if (c.Player_Controlled() && c.GetID() == c.GetPlayerID())
+	{
+		float blendWeight;
+		if (c.IsCameraInputLocked())
+		{
+			c.rAimDirection = 0.0f;
+			c.fPrevVertInput = 0.0f;
+			c.fVertStickVelocity = 0.0f;
+		}
+		else if (MAbs(c.replicatedControls.ctrlCameraY) > 0.1f || (!IStandard->base.pIF->pDynamicParams->inputstream || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()))
+		{
+			float rotationScale;
+			if (!IStandard->base.pIF->pDynamicParams->inputstream || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
+				rotationScale = c.replicatedControls.ctrlCameraY;
+			else
+				rotationScale = MathMax(c.replicatedControls.ctrlCameraY * c.replicatedControls.ctrlCameraY, 0.05f);
+			float targetScale = 1.0f;
+			if (c.rangedTarget && (IStandard->base.pIF->pDynamicParams->inputstream && !static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()))
+			{
+				float distance = c.Target_Distance(c.rangedTarget, 0.0f, 0.0f, 0.0f);
+				if (distance > 200.0f)
+					c.fStickyTimer = MathMax(0.25f - (distance / 800.0f) * 0.15f, 0.1f);
+				else
+					c.fStickyTimer = 0.25f;
+			}
+			if (c.fStickyTimer > 0.0f && (IStandard->base.pIF->pDynamicParams->inputstream && !static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()))
+			{
+				if (c.rangedTarget)
+				{
+					float distance = c.Target_Distance(c.rangedTarget, 0.0f, 0.0f, 0.0f);
+					if (distance > 200.0f)
+						targetScale = MathMax(0.5f - (distance / 800.0f) * 0.2f, 0.3f);
+					else
+						targetScale = 0.5f;
+				}
+				else
+					targetScale = 0.5f;
+			}
+			if (!IStandard->base.pIF->pDynamicParams->inputstream || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
+			{
+				static float s_fMousePitchScale = 0.52359879f;
+				if (c.Hud_IsPrecisionCameraVerticallyInverted())
+					c.rAimDirection += c.replicatedControls.ctrlCameraY * -s_fMousePitchScale;
+				else
+					c.rAimDirection += c.replicatedControls.ctrlCameraY * s_fMousePitchScale;
+			}
+			else
+			{
+				c.fPrevVertInput = c.SmoothInput(c.fPrevVertInput * targetScale, rotationScale * targetScale, c.fVertStickVelocity, 0.3f, rotationScale * targetScale);
+				if (c.Hud_IsPrecisionCameraVerticallyInverted())
+					c.fPrevVertInput *= -1.0f;
+				c.rAimDirection += c.GetElapsed() * c.fPrevVertInput * ((c.replicatedControls.ctrlCameraY > 0.0f) ? 0.78539819f : -0.78539819f);
+			}
+			c.rAimDirection = MClamp(c.rAimDirection, -0.78539819f, 0.78539819f);
+			TFloatMessage message(10, c.rAimDirection);
+			c.SendMessageToCamera(0, &message);
+		}
+		else
+		{
+			c.fPrevVertInput = 0.0f;
+			c.fVertStickVelocity = 0.0f;
+		}
+		if (c.Item_Is1HRangedInHand())
+		{
+			blendWeight = c.rAimDirection * 0.9f;
+			if (blendWeight > 0.0f)
+				blendWeight *= 0.9f;
+		}
+		else
+		{
+			blendWeight = c.rAimDirection * 0.85f;
+		}
+		c.SetParams2Pose(blendWeight);
+		c.UpdateBlendRatio(1, 1.0f);
+	}
+	else if (c.stalkTarget && c.TargetHealth_GetPoints(c.stalkTarget) > 0.0f)
+	{
+		static TIDString boneID = TIDStringLiteral("bind_head");
+		TVector vOffsetWorldPos = c.GetOffsetWorldPos(0.0f, 0.0f, -20.0f);
+		TVector vSourcePos(vOffsetWorldPos.x, c.GetBonePos(boneID).y, vOffsetWorldPos.z);
+		TVector vTargetPos = c.GetBonePosByIndex(c.GetTargetingBoneIndex(c.stalkTarget), c.stalkTarget);
+		c.Setup2PoseBlend(vTargetPos, c.lastAimZ, 0.0175f, 50.0f, vSourcePos, 1.0f);
+		c.UpdateBlendRatio(1, 1.0f);
+	}
+}
 
 
 
