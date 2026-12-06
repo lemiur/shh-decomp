@@ -340,7 +340,7 @@ struct TRndBlendShapeData
 {
 	unsigned int m_numBlendShapes;
 	char** m_pBlendShapeNames;
-private:
+private: friend struct TRndModel;
 	float* m_pBlendShapeWeights[1]; // The PC renderer has one render thread.
 public: float* GetBlendShapeWeights() const { return m_pBlendShapeWeights[0]; } };
 struct TRndPSDData;
