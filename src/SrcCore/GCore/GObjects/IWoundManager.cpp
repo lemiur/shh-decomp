@@ -35,9 +35,9 @@ struct TRTTI;
 #include "HitLocations.h"
 #include "StdCollision.h"
 static inline TEInterface* IEngine() { return IStandard->base.pIF; }
-
-
-
+#include "GameDecalManager.h"
+#include "XMLDataLoader.hpp"
+#include "StdFile.h"
 
 
 
@@ -82,7 +82,7 @@ bool IWoundManager::TWoundXML::TBase::Init() // FUNCTION: SHH 0x102be770
 	m_bInited = true;
 	return true;
 }
-
+// FUNCTION: SHH 0x102d8c00 static ValidateName
 void IWoundManager::TWoundXML::TBase::PreCache() // FUNCTION: SHH 0x102be790
 {
 }
@@ -707,7 +707,7 @@ bool IWoundManager::TWoundXML::TBillboard::Init() // FUNCTION: SHH 0x102c1480
 	m_bCreateBillboard = bHasMat;
 	return true;
 }
-
+// FUNCTION: SHH 0x102d8c00 static ValidateName
 
 
 
@@ -1176,87 +1176,86 @@ void IWoundManager::TWoundXML::Reset() // FUNCTION: SHH 0x102c3d90
 	m_dCharacter.Reset();
 }
 
-// STUB: SHH 0x102c3e50 ?Load@TWoundXML@IWoundManager@@QAE_NXZ // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool IWoundManager::TWoundXML::Load() // FUNCTION: SHH 0x102c3e50
+{
+	m_bLoaded = true;
+	bool bForceGen = false;
+	TFileName PathFilename("gameinfo\\woundmanager\\*.*");
+	TFileName fileName("gameinfo\\WoundSystem.xml");
+	TFileName finalFile("gameinfo\\FinalWounds.xmb");
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML)
+	{
+		bForceGen = IStandard->base.pIF->pStaticParams->forceGenBinaryXML;
+		if (!bForceGen && IStandard->base.pIF->pStaticParams->genBinaryXML)
+		{
+			unsigned int binTime = 0;
+			if (const TStdFileHandle* pFinalFile = StdFile::Open(ReadAccess, finalFile.GetFullFilePath(), false))
+			{
+				binTime = StdFile::TimeAndDate(pFinalFile);
+				StdFile::Close(pFinalFile);
+			}
+			unsigned int fileTime = 0;
+			if (const TStdFileHandle* fileHandle = StdFile::Open(ReadAccess, fileName.GetFullFilePath(), false))
+			{
+				fileTime = StdFile::TimeAndDate(fileHandle);
+				if (fileTime > binTime)
+					bForceGen = true;
+				StdFile::Close(fileHandle);
+			}
+
+
+			if (!bForceGen)
+			{
+				TArray<TFileName> dSearch;
+				if (IStandard->base.pIF->pRes->_Legacy_QueryResourceLocations(PathFilename, RESOURCETYPE_XML, dSearch))
+				{
+					for (int i = 0; !bForceGen && i < dSearch.Length(); i++)
+					{
+						const TStdFileHandle* pSearchFile = StdFile::Open(ReadAccess, dSearch[i].GetFullFilePath(), false);
+						if (pSearchFile)
+						{
+							fileTime = StdFile::TimeAndDate(pSearchFile);
+							if (fileTime > binTime)
+								bForceGen = true;
+							StdFile::Close(pSearchFile);
+						}
+					}
+				}
+			}
+		}
+		if (!bForceGen && IStandard->base.pIF->pRes->QueryResourceExists(finalFile, RESOURCETYPE_BINARY_XML))
+		{
+			if (!TXMLDataLoader::XML_Deserialize("WoundSystem", *this, finalFile, true))
+			{
+				Warning((TWarningCategory)7, TString("WoundSystem: Parse failed for %s file", finalFile));
+			}
+			return true;
+		}
+	}
+	if (!TXMLDataLoader::XML_Deserialize("WoundSystem", *this, fileName, false))
+	{
+		Warning((TWarningCategory)7, TString("WoundManager Parse failed for %s file", "WoundSystem.xml"));
+		return false;
+	}
+	TArray<TFileName> dSearch;
+	if (IStandard->base.pIF->pRes->_Legacy_QueryResourceLocations(PathFilename, RESOURCETYPE_XML, dSearch))
+	{
+		for (int i = 0; i < dSearch.Length(); i++)
+		{
+			if (!TXMLDataLoader::XML_Deserialize("WoundSystem", *this, dSearch[i], false))
+			{
+				Warning((TWarningCategory)7, TString("WoundManager Parse failed for %s file", dSearch[i]));
+				return false;
+			}
+		}
+	}
+	if (bForceGen)
+	{
+		TXMLDataLoader::XML_SerializeBinary(*this, finalFile);
+	}
+	return true;
+}
+// FUNCTION: SHH 0x102d8c00 static ValidateName
 
 
 
@@ -1603,7 +1602,7 @@ bool IWoundManager::TChunkInstance::Init(ICharacter* pChar, TIDString idsChunkNa
 
 	return true;
 }
-
+// FUNCTION: SHH 0x102d8c00 static ValidateName
 // STUB: SHH 0x102c82c0 ?Tick@TChunkInstance@IWoundManager@@UAEXM@Z // The retail body remains to reconstruct.
 
 
@@ -1762,7 +1761,7 @@ bool IWoundManager::TSeverConstraintInstance::Init(ICharacter* pChar, TIDString 
 
 	return true;
 }
-
+// FUNCTION: SHH 0x102d8c00 static ValidateName
 void IWoundManager::TSeverConstraintInstance::Tick(float elapsed) // FUNCTION: SHH 0x102c9420
 {
 	TInstance::Tick(elapsed);
@@ -1929,7 +1928,7 @@ bool IWoundManager::TLimitedLifeInstance::Init(ICharacter* pChar, IWoundManager:
 
 	return true;
 }
-
+// FUNCTION: SHH 0x102d8c00 static ValidateName
 void IWoundManager::TLimitedLifeInstance::Tick(float elapsed) // FUNCTION: SHH 0x102c97c0
 {
 	TInstance::Tick(elapsed);
@@ -2016,7 +2015,7 @@ bool IWoundManager::TSpawnGroupInstance::Init(ICharacter* pChar, TIDString idsSp
 	m_lastWorldMatrix = m_matWorldImpact;
 	return true;
 }
-
+// FUNCTION: SHH 0x102d8c00 static ValidateName
 
 void IWoundManager::TSpawnGroupInstance::Tick(float elapsed) // FUNCTION: SHH 0x102c9d40
 {
@@ -2350,7 +2349,7 @@ bool IWoundManager::TKillGroupInstance::Init(ICharacter* pChar, TIDString idsKil
 
 	return true;
 }
-
+// FUNCTION: SHH 0x102d8c00 static ValidateName
 void IWoundManager::TKillGroupInstance::Tick(float elapsed) // FUNCTION: SHH 0x102cbe20
 {
 	TInstance::Tick(elapsed);
@@ -2660,7 +2659,7 @@ bool IWoundManager::TSoundInstance::Init(ICharacter* pChar, TIDString idsSound, 
 
 	return true;
 }
-
+// FUNCTION: SHH 0x102d8c00 static ValidateName
 
 void IWoundManager::TSoundInstance::Tick(float elapsed) // FUNCTION: SHH 0x102ce610
 {
@@ -2744,7 +2743,7 @@ bool IWoundManager::TFXInstance::Init(ICharacter* pChar, TIDString idsFX, const 
 
 	return true;
 }
-
+// FUNCTION: SHH 0x102d8c00 static ValidateName
 
 
 void IWoundManager::TFXInstance::Tick(float elapsed) // FUNCTION: SHH 0x102cea40
@@ -3704,7 +3703,7 @@ bool IWoundManager::InitCharacterWounds(ICharacter* pChar) // FUNCTION: SHH 0x10
 	}
 	return true;
 }
-
+// FUNCTION: SHH 0x102d8c00 static ValidateName
 
 
 
@@ -3864,32 +3863,31 @@ void IWoundManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x102d4c80
 
 
 
-// STUB: SHH 0x102d4e70 ?SpawnWorldDecals@IWoundManager@@UAEXUTIDString@@ABUTVector@@1HMM@Z // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IWoundManager::SpawnWorldDecals(TIDString idsDecal, const TVector& startPos, const TVector& dir, int numDecals, float spreadAngle, float rayLength) // FUNCTION: SHH 0x102d4e70
+{
+	TCollision col;
+	IObject* pHitObj = 0;
+	TVector vDir = dir;
+	vDir.Normalize();
+	TVector vRight = vDir % TVector::UNITY;
+	vRight.Normalize();
+	if (TGO::TestCollision_LineTrace(col, startPos, startPos + vDir * rayLength, 0.0f, 0x6001c, &pHitObj, 0) && !pHitObj)
+	{
+		int count = numDecals;
+		if (count == -1)
+			count = (int)TGO::RandPlusMinus(15.0f, 0.5f);
+		for (int i = 0; i < count; i++)
+		{
+			TVector2 r = TGO::RandInUnitCircle();
+			TVector rayDir = vDir * 10.0f + vRight * r.x + TVector::UNITY * r.y;
+			rayDir.Normalize();
+			if (TGO::TestCollision_LineTrace(col, startPos, startPos + rayDir * rayLength, 0.0f, 0x6001c, &pHitObj, 0))
+			{
+				static_cast<IGameDecalManager*>(IGameDecalManager::GetSingleton())->CreateDecal(idsDecal, col.contactPoint, col.normal, col.m_surfaceMaterialId, 0, TVector(0.0f, 0.0f, 0.0f));
+			}
+		}
+	}
+}
 
 
 
@@ -4457,51 +4455,51 @@ void IWoundManager::TWounds::Reset() // FUNCTION: SHH 0x102d8520
 }
 
 
-// STUB: SHH 0x102d8590 ?AddWoundCharacterWounds@TWounds@IWoundManager@@QAE_NPAUICharacter@@AAU?$TArray@PAUTCharacter@TWoundXML@IWoundManager@@@@@Z // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool IWoundManager::TWounds::AddWoundCharacterWounds(ICharacter* pICharacter, TArray<IWoundManager::TWoundXML::TCharacter*>& dpTCharacter) // STUB: SHH 0x102d8590 // 1634B body complete; map extent 1939B includes unmapped static ValidateName at 0x102d8c00
+{
+	if (!pICharacter || dpTCharacter.Length() == 0)
+		return false;
+	m_bInited = true;
+	m_dpTCharacter = dpTCharacter;
+	m_pICharacter = pICharacter;
+	ICharacterVariationManager* pVarMgr = static_cast<ICharacterVariationManager*>(ICharacterVariationManager::GetSingleton());
+	for (unsigned int idxChar = 0, cChars = m_dpTCharacter.Length(); idxChar < cChars; ++idxChar)
+	{
+		TWoundXML::TCharacter* pChar = m_dpTCharacter[idxChar];
+		for (unsigned int j = 0, cRT = pChar->m_dRenderTarget.Length(); j < cRT; ++j)
+		{
+			TWoundXML::TCharacter::TRenderTarget& rtDef = pChar->m_dRenderTarget[j];
+			TWoundRenderTarget& rt = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->m_dRenderTargets.AddAndGet(TWoundRenderTarget());
+			rt.m_charID = pICharacter->GetID();
+			rt.m_dMeshName = rtDef.m_dMeshName;
+			rt.m_renderTargetFormat = rtDef.m_renderTargetFormat;
+		}
+		for (unsigned int j = 0, cParts = pChar->m_dDamagablePart.Length(); j < cParts; ++j)
+		{
+			for (unsigned int k = 0, nMeshParts = pChar->m_dDamagablePart[j].m_dMeshPart.Length(); k < nMeshParts; ++k)
+			{
+				if (pChar->m_dDamagablePart[j].m_dMeshPart[k].m_idsMeshName != TIDStringLiteral("Any"))
+				{
+					if (!pVarMgr->PartExists(pICharacter, pChar->m_dDamagablePart[j].m_dMeshPart[k].m_idsMeshName))
+					{
+						Warning((TWarningCategory)7, TString("Failed to find %s in model %s.", pChar->m_dDamagablePart[j].m_dMeshPart[k].m_idsMeshName.ToCharPtr(), pICharacter->m_pMesh->m_pModel->GetName()));
+						continue;
+					}
+				}
+				TPart& part = m_parts.AddAndGet(TPart());
+				part.m_pDamagablePart = &pChar->m_dDamagablePart[j];
+				part.m_pMeshPart = &pChar->m_dDamagablePart[j].m_dMeshPart[k];
+				part.m_idsMeshName = pChar->m_dDamagablePart[j].m_dMeshPart[k].m_idsMeshName;
+				for (unsigned int m = 0, nDmg = part.m_pMeshPart->m_dDamage.Length(); m < nDmg; ++m)
+				{
+					part.m_dpDamage.Add(&part.m_pMeshPart->m_dDamage[m]);
+				}
+			}
+		}
+	}
+	return true;
+}
+// FUNCTION: SHH 0x102d8c00 static ValidateName
 
 
 
