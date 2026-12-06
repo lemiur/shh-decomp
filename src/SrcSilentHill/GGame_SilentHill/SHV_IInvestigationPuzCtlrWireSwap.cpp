@@ -12,7 +12,7 @@
 #include "InstanceManager.h"
 #include "StdMathBound.h"
 #include "../../SrcCore/GCore/MouseCursor.h"
-#include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
+#include "../../Slayer/Engine/eGraphics/Geometry/rndModel.hpp"
 #include "SHV_IInvestigationFocus.h"
 #include "SHV_IInvestigation.h"
 #include "ICameraControl.h"
@@ -160,49 +160,49 @@ void IInvestigationPuzzle_WireSwap::PuzzleStateMachineMessage(TPuzzleStateMachin
 
 
 
+bool IInvestigationPuzzle_WireSwap::StartMove(const TXML2DGridLocation& from) // FUNCTION: SHH 0x10e8cf80
+{
+	TXMLWirePuzzleWireData* wire = GetPuzzleControllerData()->GetWire(from);
+	if (!wire)
+		return false;
 
 
+	ASSERT(wire && m_eMoveState == MOVE_STATE_WAITING);
+	m_startLocation = from;
+	m_eMoveState = MOVE_STATE_STARTED_MOVE;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (!wire->m_to.IsValidLocation())
+	{
+		wire->m_pMesh->m_pModel->SetVisible(false);
+		GetPuzzleControllerData()->ReleaseMesh(wire->m_pMesh, -1);
+		TXML2DGridLocation lowerLocStart(0, 1);
+		wire->m_to = GetPuzzleControllerData()->GetFirstOpenLocation(lowerLocStart);
+		if (wire->m_to.IsValidLocation())
+		{
+			int wireidx = GetPuzzleControllerData()->GetWireIndex(wire);
+			int currentVariation = GetPuzzleControllerData()->GetWireVariation(wireidx);
+			wire->m_pMesh = GetPuzzleControllerData()->GetMesh(MAbs(wire->m_from.GetXCoord() - wire->m_to.GetXCoord()), currentVariation, wire->m_bHidden);
+		}
+		else
+		{
+			wire->m_pMesh = GetPuzzleControllerData()->GetMesh(-1, -1, wire->m_bHidden);
+		}
+		TMatrix4 meshLocation;
+		GetPuzzleControllerData()->GetMeshLocation(meshLocation, wire->m_from, wire->m_to);
+		wire->m_pMesh->Update_Base(meshLocation, 1.0f, 1.0f, TVector::ZERO);
+		wire->m_pMesh->m_pModel->SetVisible(true);
+		if (GetPuzzleControllerData()->m_SndWireAttach.IsValid())
+		{
+			GetPuzzleControllerData()->m_SndWireAttach.Set3DPosition(m_pWiringBox->Mtx_GetWorld());
+			GetPuzzleControllerData()->m_SndWireAttach.Play();
+		}
+	}
+	m_startingLocationTo = wire->m_to;
+	LastSwapFrom.SetInvalidLocation();
+	LastSwapTo.SetInvalidLocation();
+	GrabSnapshot();
+	return true;
+}
 
 
 
@@ -1198,27 +1198,27 @@ void TXMLWireSwapPuzzleControllerData::CreateXMLAssets() // FUNCTION: SHH 0x10e9
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TXMLWireSwapPuzzleControllerData::Init() // FUNCTION: SHH 0x10e915e0
+{
+	if (TGO::RunningEngine())
+	{
+		if (!m_wireAttachSound.IsEmpty() && !m_SndWireAttach.Init(m_wireAttachSound))
+			Warning(WARNING_Programming, TString("Wire attach Sound Failed Init"));
+		if (!m_wireSwapSound.IsEmpty() && !m_SndWireSwap.Init(m_wireSwapSound))
+			Warning(WARNING_Programming, TString("wire swap Sound Failed Init"));
+		if (!m_lightOnSound.IsEmpty() && !m_SndLightOn.Init(m_lightOnSound))
+			Warning(WARNING_Programming, TString("light on Sound Failed Init"));
+		if (!m_powerUpSound.IsEmpty() && !m_SndPowerSuccess.Init(m_powerUpSound))
+			Warning(WARNING_Programming, TString("power success Sound Failed Init"));
+		if (!m_powerFailSound.IsEmpty() && !m_SndPowerFail.Init(m_powerFailSound))
+			Warning(WARNING_Programming, TString("power fail Sound Failed Init"));
+		if (!m_SwitchOnSound.IsEmpty() && !m_SndSwitchOn.Init(m_SwitchOnSound))
+			Warning(WARNING_Programming, TString("switch on Sound Failed Init"));
+		if (!m_SwitchOffSound.IsEmpty() && !m_SndSwitchOff.Init(m_SwitchOffSound))
+			Warning(WARNING_Programming, TString("switch off Sound Failed Init"));
+	}
+	return true;
+}
 
 
 
