@@ -78,4 +78,13 @@ struct TGrabPickupMessage : public TScriptMessage
 	TGrabPickupMessage() : m_bSuccessful(false), m_bDelete(false), m_bTestOnly(false) {} // shv_scriptmessage.h:308
 };
 
+struct TWallRecoilMessage : public TScriptMessage
+{
+	TVector m_ContactPoint;
+	TVector m_Normal;
+	bool m_bReact;
+	TWallRecoilMessage(const TVector& contactPoint, const TVector& normal)
+		: TScriptMessage(0, sizeof(TWallRecoilMessage)), m_ContactPoint(contactPoint), m_Normal(normal), m_bReact(false) {}
+};
+
 #endif

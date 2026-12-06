@@ -23,7 +23,7 @@ template void TScriptState_interaction<char_script_BaseCharacter>::ExecuteMoves(
 template void TScriptState_interaction<char_script_BaseCharacter>::DuringCommitted(float);
 #include "../../SrcCore/GCore/GObjects/IObject.h"
 #include "../../SrcCore/GCore/GObjects/GO.h"
-struct TRTTI;
+#include "../../SrcCore/GScriptCore/ScriptAPIDefs.h"
 // FUNCTION: SHH 0x10ada280 ?FindState@TScriptCharacter@scripting@@QBEHH@Z
 // FUNCTION: SHH 0x10ada6d0 ??$rtti_cast@Uchar_script_Swarm@@@@YAPAUchar_script_Swarm@@PAUTRTTI@@@Z
 // FUNCTION: SHH 0x10ada740 ??$rtti_cast@Uchar_script_Human@@@@YAPAUchar_script_Human@@PAUTRTTI@@@Z
@@ -763,401 +763,401 @@ void char_script_BaseCharacter::HandleAction(EAIActionType action, EAIScriptEven
 	default: parent::HandleAction(action, event, timeInAction, elapsedFrame, Brain, interrupted); break;
 	}
 }
-bool char_script_BaseCharacter::Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData) // STUB: SHH 0x10ac2a90
+bool char_script_BaseCharacter::Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData) // FUNCTION: SHH 0x10ac2a90
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	if (ScriptName == TIDStringLiteral("CallReturnFromCommittedState"))
+	{
+		c.BlendFromCommittedState(-1, -1);
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("CallBlendFromCommittedState"))
+	{
+		c.BlendFromCommittedState(-1, -1);
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("IsInCombat"))
+	{
+		bool* gamemessage = (bool*)__pOptionalData;
+		c.Target_FindCharacterProspects();
+		int target = c.GetCharacterTarget(false);
+		*gamemessage = (target != 0);
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("HitStun"))
+	{
+		const bool bIAmSiam = (c.AI_GetCharClass() == CHARCLASS_Siam);
+		if (bIAmSiam)
+			c.FX_ScreenShake(0, 0.2f, 3.0f, 15.0f, 0.2f);
+		c.Phys_EnableMomentumDistance(true, false, 7, 3.0f, 1.0f);
+		if (c.rStoredPreStunAnimSpeed == -1.0 && c.tHitStunTimer <= 0)
+			c.rStoredPreStunAnimSpeed = c.Anim_GetSpeed(0);
+		if (c.rStoredPreStunAnimSpeed > 0.05)
+		{
+			if (c.stalkTarget != 0)
+			{
+				if (c.Item_IsWeaponInHand(2, c.stalkTarget))
+				{
+					c.iSuperArmorValue -= 200;
+					if (bIAmSiam)
+						c.Stun_Change(-6.0f);
+				}
+				else if (c.Item_IsWeaponInHand(4, c.stalkTarget))
+				{
+					c.iSuperArmorValue -= 350;
+					if (bIAmSiam)
+						c.Stun_Change(-8.0f);
+				}
+				else if (c.Item_IsWeaponInHand(5, c.stalkTarget))
+				{
+					c.iSuperArmorValue -= 500;
+					if (bIAmSiam)
+						c.Stun_Change(-10.0f);
+				}
+				else
+				{
+					c.iSuperArmorValue -= 300;
+					if (bIAmSiam)
+						c.Stun_Change(-8.0f);
+				}
+			}
+			c.Anim_SetSpeed(0.05f, 0);
+			if (bIAmSiam)
+				c.tHitStunTimer = 15;
+			else
+				c.tHitStunTimer = 7;
+		}
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("HitSlowDown"))
+	{
+		c.rStoredPreStunAnimSpeed = c.Anim_GetSpeed(0);
+		if (c.rStoredPreStunAnimSpeed > 0.0)
+		{
+			c.Anim_SetSpeed((float)(c.rStoredPreStunAnimSpeed * 0.5), 0);
+			c.tHitStunTimer = 15;
+		}
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("HitDuringIMS"))
+	{
+		if (c.rStoredPreStunAnimSpeed == -1.0 && c.tHitStunTimer <= 0)
+			c.rStoredPreStunAnimSpeed = c.Anim_GetSpeed(0);
+		if (c.rStoredPreStunAnimSpeed > 0.05f && tHitStunTimer <= 0)
+		{
+			c.Anim_SetSpeed(0.05f, 0);
+			c.tHitStunTimer = 15;
+		}
+		if (c.AI_GetCharClass() == CHARCLASS_Needler)
+			c.Script_ExecuteScript(TIDStringLiteral("PlayNDLScreamSFX"), NULL);
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("Deal10DmgAfterIMS"))
+	{
+		c.rDeferredDmgValue = (float)(c.rDeferredDmgValue + 10.0);
+		c.Script_ExecuteScript(TIDStringLiteral("HitDuringIMS"), NULL);
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("Deal25DmgAfterIMS"))
+	{
+		c.rDeferredDmgValue = (float)(c.rDeferredDmgValue + 25.0);
+		c.Script_ExecuteScript(TIDStringLiteral("HitDuringIMS"), NULL);
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("Deal45DmgAfterIMS"))
+	{
+		c.rDeferredDmgValue = (float)(c.rDeferredDmgValue + 45.0);
+		c.Script_ExecuteScript(TIDStringLiteral("HitDuringIMS"), NULL);
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("Deal50DmgAfterIMS"))
+	{
+		c.rDeferredDmgValue = (float)(c.rDeferredDmgValue + 50.0);
+		c.Script_ExecuteScript(TIDStringLiteral("HitDuringIMS"), NULL);
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("IMS_Begin"))
+	{
+		if (!c.GetCurrentState() || c.GetCurrentState()->GetScore() != 10)
+			c.SwitchState(10, true);
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("ApplySmogReaction"))
+	{
+		if (c.rEnemyGrapplePower < 8.0)
+			c.rEnemyGrapplePower = (float)(c.rEnemyGrapplePower + 1.0);
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("CurtisProjectileDeath"))
+	{
+		c.SetGameSpeed(0.1f, 3, 80, 25);
+		c.FX_ScreenMotionBlur(2.5f, false);
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("NoReactionSeq"))
+	{
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("IMS_Interrupt"))
+	{
+		if (c.Phys_GetGravityScale() == 0.0f)
+			c.Phys_ScaleMyGravity(1.0f);
+		c.Phys_RestoreCollisions();
+		c.IMS_ClearIMS();
+		c.bIMS_AttemptingToAttach = false;
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("IMS_End"))
+	{
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("IMS_DeathContinue"))
+	{
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("ValidateEnvironmentalAttack"))
+	{
+		TWallRecoilMessage* gamemessage = (TWallRecoilMessage*)__pOptionalData;
+		TVector vSurfaceNormal = gamemessage->m_Normal;
+		if (vSurfaceNormal.y < 0.0)
+			vSurfaceNormal.y = (float)(vSurfaceNormal.y * -1.0);
+		if (vSurfaceNormal.x < 0.0)
+			vSurfaceNormal.x = (float)(vSurfaceNormal.x * -1.0);
+		if (vSurfaceNormal.z < 0.0)
+			vSurfaceNormal.z = (float)(vSurfaceNormal.z * -1.0);
+		if (bWallHitDisplayed)
+		{
+			TVector vFrom = gamemessage->m_ContactPoint;
+			TVector vTo = vFrom + (vSurfaceNormal * 10.0f);
+			c.Melee_WallHitDebug_Set(vFrom, vTo);
+		}
+		const bool bNormalIsWall = (MAbs(vSurfaceNormal.y) < 0.15f);
+		if (bNormalIsWall)
+			gamemessage->m_bReact = true;
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("SetupFormation"))
+	{
+		TScriptData_FormationSector* gamemessage = (TScriptData_FormationSector*)__pOptionalData;
+		if (gamemessage->m_formationName == TIDStringLiteral("TwoColumns"))
+		{
+			int iSector = gamemessage->m_nPositionID;
+			int iCol = iSector % 2;
+			int iRow = iSector / 2;
+			if (iRow <= 8)
+			{
+				gamemessage->m_vCenter.Set((float)((float)iCol * 36.0 - 18.0), 0.0f, (float)((float)iRow * -36.0 - 18.0));
+				gamemessage->m_fWidth = 36.0f;
+				gamemessage->m_fLength = 36.0f;
+				gamemessage->m_flags = 5;
+				gamemessage->Continue();
+			}
+		}
+		else if (gamemessage->m_formationName == TIDStringLiteral("SwarmSurround"))
+		{
+			TVector vForward(0.0f, 0.0f, 64.0f);
+			if (gamemessage->m_nPositionID <= 8)
+			{
+				float fAngle = (float)((float)Ceil((float)(gamemessage->m_nPositionID * 0.5)) * 3.1415927f * 0.2f);
+				if (gamemessage->m_nPositionID % 2 == 0)
+					fAngle = (float)(fAngle * -1.0);
+				vForward.RotateAroundVector(TVector::UNITY, fAngle);
+				gamemessage->m_vCenter = vForward;
+				gamemessage->m_fWidth = 48.0f;
+				gamemessage->m_fLength = 48.0f;
+				gamemessage->m_flags &= ~1;
+				gamemessage->m_flags |= 0x10;
+				gamemessage->Continue();
+			}
+		}
+		else if (gamemessage->m_formationName == TIDStringLiteral("PyramidAndSwarm"))
+		{
+			switch (gamemessage->m_nPositionID)
+			{
+			case 1:
+				gamemessage->m_vCenter.Set(-48.0f, 0.0f, 48.0f);
+				gamemessage->Continue();
+				break;
+			case 2:
+				gamemessage->m_vCenter.Set(48.0f, 0.0f, 48.0f);
+				gamemessage->Continue();
+				break;
+			case 3:
+				gamemessage->m_vCenter.Set(-48.0f, 0.0f, -48.0f);
+				gamemessage->Continue();
+				break;
+			case 4:
+				gamemessage->m_vCenter.Set(48.0f, 0.0f, -48.0f);
+				gamemessage->Continue();
+				break;
+			}
+			gamemessage->m_fWidth = 36.0f;
+			gamemessage->m_fLength = 36.0f;
+			gamemessage->m_flags &= ~2;
+			gamemessage->m_flags |= 0x24;
+		}
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("FormationCondition"))
+	{
+		TScriptData_FormationAllowQuery* gamemessage = (TScriptData_FormationAllowQuery*)__pOptionalData;
+		gamemessage->m_allow = false;
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("R1_Hit_In_R1_Reaction"))
+	{
+		if (c.Sequence_GetTick(0) >= c.giRandom(10, 20) && !c.SlotIsTweening(0))
+			c.Tween(c.CurSequence_GetIndex(), c.giRandom(0, c.Sequence_GetLength(0) - 3), 2, true);
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("StartDialogueTree"))
+	{
+		c.SwitchState(10, true);
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("EndDialogueTree"))
+	{
+		c.BlendFromCommittedState(-1, -1);
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("EnemyDeathAchievements"))
+	{
+		switch (c.GetCharacterClass(0))
+		{
+		case CHARCLASS_Nurse: c.SetAchievement(18); break;
+		case CHARCLASS_Feral: c.SetAchievement(19); break;
+		case CHARCLASS_Lurker: c.SetAchievement(20); break;
+		case CHARCLASS_Needler: c.SetAchievement(21); break;
+		case CHARCLASS_AxeHead: c.SetAchievement(22); break;
+		case CHARCLASS_Siam: c.SetAchievement(23); break;
+		case CHARCLASS_Smog: c.SetAchievement(24); break;
+		case CHARCLASS_Amnion: c.SetAchievement(26); break;
+		case CHARCLASS_Asphyxia: c.SetAchievement(28); break;
+		case CHARCLASS_BloodBoss: c.SetAchievement(29); break;
+		case CHARCLASS_Sepulcher: c.SetAchievement(30); break;
+		}
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("M04_DeleteMedals"))
+	{
+		c.Investigation_GhostAllPlaceItems();
+		return true;
+	}
+	else
+		return false;
 
 
 
 
-	// statement
 
-	// statement
 
-	// statement
 
 
 
 
-	// statement
 
 
 
-	// statement
 
 
 
-	// statement
 
 
 
-	// statement
-	// statement
 
 
-	// statement
 
 
 
 
-	// statement
 
 
 
-	// statement
 
-	// statement
-	// statement
 
-	// statement
 
 
-	// statement
-	// statement
 
 
-	// statement
 
-	// statement
 
 
-	// statement
 
-	// statement
-	// statement
-	// statement
-	// statement
 
-	// statement
 
-	// statement
-	// statement
 
-	// statement
-	// statement
 
-	// statement
 
 
-	// statement
 
 
 
 
-	// statement
-	// statement
-	// statement
-	// statement
 
 
-	// statement
 
 
 
 
-	// statement
 
-	// statement
 
-	// statement
 
 
-	// statement
-	// statement
 
-	// statement
 
 
 
 
-	// statement
 
 
-	// statement
-	// statement
 
 
-	// statement
 
 
-	// statement
-	// statement
 
 
-	// statement
-	// statement
 
-	// statement
 
 
 
 
 
-	// statement
 
-	// statement
-	// statement
 
-	// statement
 
-	// statement
-	// statement
 
-	// statement
 
-	// statement
-	// statement
 
-	// statement
 
-	// statement
-	// statement
 
 
 
 
-	// statement
 
-	// statement
-	// statement
 
-	// statement
 
 
 
 
-	// statement
 
-	// statement
-	// statement
-	// statement
 
 
 
 
-	// statement
-	// statement
-	// statement
-	// statement
 
 
 
 
-	// statement
-	// statement
 
 
 
 
-	// statement
 
-	// statement
-	// statement
 
-	// statement
 
-	// statement
 
 
 
-
-	// statement
-
-
-
-
-	// statement
-	// statement
-
-
-
-
-	// statement
-	// statement
-
-
-
-
-	// statement
-
-
-
-
-
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-
-
-
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-
-	// statement
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-
-
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-
-	// statement
-	// statement
-
-
-
-
-
-	// statement
-
-
-
-
-	// statement
-
-
-
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
 }
 
 
@@ -4421,8 +4421,8 @@ bool char_script_BaseCharacter::IsCharacterSawCurtis() // FUNCTION: SHH 0x10ad45
 	else
 		return false;
 
-
 }
+
 
 
 
