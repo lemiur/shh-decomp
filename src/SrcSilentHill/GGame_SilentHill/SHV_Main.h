@@ -55,7 +55,7 @@ struct TManager_SilentHill : public TManager_Base
 	void PlayOutroMovie(const char* outroMovie);
 
 
-
+	static bool IsCinematicLevel() { return s_bIsCinematicLevel; }
 	static TManager_SilentHill* Instance() { return m_pInstance; }
 	static EGameMode GameMode() { return m_gameMode; }
 private:
