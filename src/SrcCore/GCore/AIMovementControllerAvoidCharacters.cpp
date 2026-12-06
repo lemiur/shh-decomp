@@ -354,13 +354,13 @@ unsigned int TAIMovementControllerAvoidCharacters::Evaluate(bool bControllersByp
 
 
 
-
-
-
-
-
-
-
+void TAIMovementControllerAvoidCharacters::DebugText(TArray<TString>& text, TAI* pAI) const // FUNCTION: SHH 0x1069dcb0
+{
+	if (m_bControllerActive)
+	{
+		text.Add(TString("Avoiding character..."));
+	}
+}
 
 
 // Compiler-generated in this object:
