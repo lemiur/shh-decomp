@@ -1879,6 +1879,18 @@ public:
 		pTail = 0;
 		pHead = 0;
 	}
+	TSList(const TSList<T>& aList)
+	{
+		pTail = 0;
+		pHead = 0;
+		Insert(begin(), aList);
+	}
+	TSList<T>& operator=(const TSList<T>& aList)
+	{
+		Clear();
+		Insert(begin(), aList);
+		return *this;
+	}
 
 	~TSList() { Clear(); }
 	void Clear();
@@ -1894,6 +1906,7 @@ public:
 		T operator*() const { return pNode->item; }
 		iterator operator++() { pNode = pNode->pNext; return *this; }
 		iterator operator++(int) { TNode* pOld = pNode; pNode = pNode->pNext; return iterator(pOld); }
+		int operator==(iterator other) const { return pNode == other.pNode; }
 		int operator!=(iterator other) const { return pNode != other.pNode; }
 	};
 	int Length() const { int count = 0; for (TNode* pNode = pHead; pNode; pNode = pNode->pNext) ++count; return count; }
@@ -1904,6 +1917,9 @@ public:
 	bool Contains(const T& item) const { return GetNodeOf(item) != 0; }
 	iterator Remove(const T& item);
 	iterator Remove(iterator it);
+	iterator Insert(iterator pos, const T& item);
+	iterator Insert(iterator pos, iterator first, iterator last);
+	iterator Insert(iterator pos, const TSList<T>& aList);
 
 	TNode* GetNodeOf(const T& item) const
 	{
@@ -1980,6 +1996,73 @@ inline void TSList<T>::PushBack(const T& item)
 		pHead = pNode;
 		pTail = pNode;
 	}
+}
+
+template<class T>
+inline typename TSList<T>::iterator TSList<T>::Insert(iterator pos, const T& item)
+{
+	iterator ret;
+	if (pos == end())
+	{
+		PushBack(item);
+		ret.pNode = pTail;
+	}
+	else
+	{
+		TNode* pNewNode = new TNode;
+		TNode* pNode = pos.pNode;
+		pNewNode->pNext = pNode;
+		pNewNode->item = item;
+		if (pos != begin())
+			GetNodeOfPrev(pNode)->pNext = pNewNode;
+		else
+			pHead = pNewNode;
+		ret.pNode = pNewNode;
+	}
+	return ret;
+}
+
+template<class T>
+inline typename TSList<T>::iterator TSList<T>::Insert(iterator pos, iterator first, iterator last)
+{
+	for (; first != last; ++first)
+		Insert(pos, first.pNode->item);
+	return first;
+}
+
+template<class T>
+inline typename TSList<T>::iterator TSList<T>::Insert(iterator pos, const TSList<T>& aList)
+{
+	return Insert(pos, aList.begin(), aList.end());
+}
+
+template<class T>
+void TSList<T>::Serialize(TArchive& aArchive)
+{
+	aArchive.LabelBegin("TSList");
+	TNode* pNode;
+	if (aArchive.IsReading())
+	{
+		Clear();
+		int count;
+		aArchive << count;
+		for (int i = 0; i < count; ++i)
+		{
+			T item;
+			aArchive << item;
+			PushBack(item);
+		}
+	}
+	else
+	{
+		int count = 0;
+		for (pNode = pHead; pNode; pNode = pNode->pNext)
+			++count;
+		aArchive << count;
+		for (pNode = pHead; pNode; pNode = pNode->pNext)
+			aArchive << pNode->item;
+	}
+	aArchive.LabelEnd();
 }
 
 template <class T>

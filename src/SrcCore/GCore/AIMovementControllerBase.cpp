@@ -3,7 +3,7 @@
 #include "StdAssert.h"
 #include "TXMLPropertyFormatter.hpp"
 #include "StdDynArray.hpp"
-
+#include "AITools.h"
 
 
 
@@ -70,32 +70,31 @@ void TMovementControllerEntryList::XML_Serialize(TXMLPropertyFormatter& f) // FU
 	// Resolve the serializer frame around the XML_ElementList instantiation.
 	f.XML_ElementList("Controller", m_dEntries, INT_MAX);
 }
-void TMovementControllerEntry::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1069e950
+void TMovementControllerEntry::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1069e950 // 239/239B instructions match; sub esp 0x34 vs retail 0x30 (-4B from XML_Attr inline reserve).
 {
-	// Recover the XML read-mode checks and the behavior name diagnostic.
+	TXMLCustomFieldContainer::XML_Serialize(f);
 
 
 
 
 
+	f.XML_Attr("Name", controllerName);
+	f.XML_Attr("Behavior", controllerBehavior);
+	f.XML_Attr("BypassWeight", m_nBypassWeight);
 
+	if (f.XML_IsReading())
+	{
+		m_eController = TAITools::MovementControllerNameToEnum(*controllerName);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (!StrICmp(*controllerBehavior, "bypass"))
+		{
+			m_eBehavior = CONTROLLERBEHAVIOR_Bypass;
+		}
+		else if (!StrICmp(*controllerBehavior, "post"))
+		{
+			m_eBehavior = CONTROLLERBEHAVIOR_Post;
+		}
+	}
 }
 
 
@@ -114,3 +113,4 @@ template void TXMLPropertyBinaryStreamWriter::XML_ElementList<TMovementControlle
 template void TArray<TMovementControllerEntry>::SetLength(int, TMovementControllerEntry const&);
 // FUNCTION: SHH 0x1069f5d0 ?At@?$TArray@UTMovementControllerEntry@@@@QAEAAUTMovementControllerEntry@@H@Z
 template TMovementControllerEntry& TArray<TMovementControllerEntry>::At(int);
+// FUNCTION: SHH 0x1069ea40 static ValidateName

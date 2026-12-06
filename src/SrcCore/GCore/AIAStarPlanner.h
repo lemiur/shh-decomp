@@ -78,7 +78,7 @@ protected:
 
 struct TAIAStarPlanner : public TAStarBase<TAIAStarMapPlanner, TAIAStarGoalPlanner, TAIAStarStoragePlanner, TAIAStarNodePlanner>
 {
-	TAIAStarPlanner();
+
 }; // sizeof 0x1C
 
 #endif

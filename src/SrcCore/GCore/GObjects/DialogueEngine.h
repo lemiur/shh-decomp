@@ -385,9 +385,8 @@ struct TDialogueEvent
 
 
 
-inline TArchive& operator<<(TArchive& aArchive, TDialogueEvent& DE) // STUB: SHH 0x1013a250 // The original caller or body that emits this symbol remains open.
+inline TArchive& operator<<(TArchive& aArchive, TDialogueEvent& DE) // FUNCTION: SHH 0x1013a250
 {
-
 	unsigned int type = DE.m_type;
 	aArchive << type;
 	DE.m_type = static_cast<DDType>(type);
@@ -397,6 +396,7 @@ inline TArchive& operator<<(TArchive& aArchive, TDialogueEvent& DE) // STUB: SHH
 	aArchive << DE.m_startAfterWord;
 	aArchive << DE.m_index;
 	aArchive << DE.m_tag;
+	aArchive << DE.m_count;
 	return aArchive;
 }
 
