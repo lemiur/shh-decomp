@@ -518,75 +518,75 @@ void TKBPosSpline::InterpolateByArcLength(float t, TVector& interpolation) // FU
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "StdMathPlane.h"
+
+float TKBPosSpline::GetTimeFromClosestPosition(const TVector& inputLocation, int SearchPasses) // STUB: SHH 0x1008d920
+{
+	if (SearchPasses <= 0)
+		SearchPasses = 1;
+
+	float closestDistSq = 1e38f;
+	TKBPosKeyframe* closestControlPoint = 0;
+	int closestIndex = 0;
+	int lastIndex = userFrames.Length() - 1;
+
+	for (int i = 0; i <= lastIndex; ++i)
+	{
+		TKBPosKeyframe* currentControlPoint = GetKeyframe(i);
+		ASSERT(currentControlPoint);
+		TVectorP diff = TVectorP(inputLocation) - currentControlPoint->position;
+		float distSq = diff.LengthSquared();
+		if (distSq < closestDistSq)
+		{
+			closestDistSq = distSq;
+			closestIndex = i;
+			closestControlPoint = currentControlPoint;
+		}
+	}
+
+	if (closestIndex == 0)
+	{
+		GetKeyframe(1);
+	}
+	else if (closestIndex == lastIndex)
+	{
+		closestControlPoint = GetKeyframe(lastIndex - 1);
+	}
+	else
+	{
+		TKBPosKeyframe* nextControlPoint = GetKeyframe(closestIndex + 1);
+		TPlane plane(TVector(nextControlPoint->position - closestControlPoint->position), TVector(closestControlPoint->position));
+		if (plane.DistanceToPlane(inputLocation) < 0.0f)
+			closestControlPoint = GetKeyframe(closestIndex - 1);
+	}
+
+	TPosSegment* segment = posSplineInfo->segments;
+	for (int i = 0; i < posSplineInfo->numSegments; ++i, ++segment)
+	{
+		if (closestControlPoint->time < segment->segmentInfo.max)
+			break;
+	}
+
+	float low = 0.0f;
+	float mid = 0.5f;
+	float high = 1.0f;
+	for (int i = 0; i < SearchPasses; ++i)
+	{
+		TVector lowPos;
+		Interpolation(low, segment, lowPos);
+		float lowDistSq = (inputLocation - lowPos).LengthSquared();
+		TVector highPos;
+		Interpolation(high, segment, highPos);
+		float highDistSq = (inputLocation - highPos).LengthSquared();
+		if (highDistSq <= lowDistSq)
+			low = mid;
+		if (highDistSq > lowDistSq)
+			high = mid;
+		mid = (high + low) * 0.5;
+	}
+
+	return segment->segmentInfo.min + segment->segmentInfo.range * mid;
+}
 
 
 
@@ -1266,10 +1266,10 @@ template void opt::detail::MoveOpt(T_Keyframe**, T_Keyframe**, T_Keyframe**, opt
 
 // FUNCTION: SHH 0x1008a450 ??0TErrorString@@QAE@PBD@Z
 // FUNCTION: SHH 0x1008a480 ??0TVectorP@@QAE@XZ
-// STUB: SHH 0x1008a490 ??0TVectorP@@QAE@MMM@Z // The constructor or compiler-generated cleanup still needs its original emitting caller.
+// FUNCTION: SHH 0x1008a490 ??0TVectorP@@QAE@MMM@Z
 // FUNCTION: SHH 0x1008a4c0 ??0TVectorP@@QAE@ABUTVector@@@Z
-// STUB: SHH 0x1008a4e0 ??GTVectorP@@QBE?AU0@ABU0@@Z // The inline copy still needs its original emitting caller.
-// STUB: SHH 0x1008a560 ?LengthSquared@TVectorP@@QBEMXZ // The inline copy still needs its original emitting caller.
+// FUNCTION: SHH 0x1008a4e0 ??GTVectorP@@QBE?AU0@ABU0@@Z
+// FUNCTION: SHH 0x1008a560 ?LengthSquared@TVectorP@@QBEMXZ
 // FUNCTION: SHH 0x1008a590 ?IsZero@TVectorP@@QBE_NXZ
 // FUNCTION: SHH 0x1008a5e0 ??0TQuat@@QAE@ABUTAxisAngle@@@Z
 // STUB: SHH 0x1008a600 ?Set@TQuat@@QAEXMMMM@Z // The inline copy still needs its original emitting caller.
@@ -1344,8 +1344,8 @@ template void opt::detail::MoveOpt(T_Keyframe**, T_Keyframe**, T_Keyframe**, opt
 // FUNCTION: SHH 0x1008b970 ??$MoveOpt@PAUT_Keyframe@@@detail@opt@@YAXPAPAUT_Keyframe@@00U?$IsPODTag@$00@01@@Z
 // STUB: SHH 0x1008b9a0 ?Dot@@YAMABUTVector@@0@Z // The inline copy still needs its original emitting caller.
 // FUNCTION: SHH 0x1008b9d0 ??0TVector@@QAE@ABUTVectorP@@@Z
-// STUB: SHH 0x1008ba00 ??0TPlane@@QAE@ABUTVector@@0@Z // The constructor or compiler-generated cleanup still needs its original emitting caller.
-// STUB: SHH 0x1008bab0 ?DistanceToPlane@TPlane@@QBEMABUTVector@@@Z // The inline copy still needs its original emitting caller.
+// FUNCTION: SHH 0x1008ba00 ??0TPlane@@QAE@ABUTVector@@0@Z
+// FUNCTION: SHH 0x1008bab0 ?DistanceToPlane@TPlane@@QBEMABUTVector@@@Z
 // STUB: SHH 0x1008bb20 ??_FTQuat@@QAEXXZ // The constructor or compiler-generated cleanup still needs its original emitting caller.
 // FUNCTION: SHH 0x1008bb30 ??0TRotKeyframe@@QAE@XZ
 // FUNCTION: SHH 0x1008bb40 ?GetRTTI@TRotKeyframe@@SA?AUTTypeInfoPrim@@XZ
@@ -1369,7 +1369,7 @@ template void opt::detail::MoveOpt(T_Keyframe**, T_Keyframe**, T_Keyframe**, opt
 // FUNCTION: SHH 0x1008c120 ??$Move@PAPAUT_Keyframe@@PAPAU1@@opt@@YAXPAPAUT_Keyframe@@00@Z
 // STUB: SHH 0x1008c150 ??0TRotSegment@@QAE@XZ // The constructor or compiler-generated cleanup still needs its original emitting caller.
 // STUB: SHH 0x1008ce20 ?GetTimeFromClosestPosition@TKBPosSpline@@QAEMABUTVector@@@Z // The closest-position search still needs its interval and termination logic.
-// STUB: SHH 0x1008d920 ?GetTimeFromClosestPosition@TKBPosSpline@@QAEMABUTVector@@H@Z // The multi-pass closest-position search still needs its interval refinement logic.
+
 // FUNCTION: SHH 0x1008e6b0 ?Clear@?$TArray@PAUT_Keyframe@@@@QAEXXZ
 // FUNCTION: SHH 0x1008e6e0 ??$ClearAndDelete@U?$TArray@PAUT_Keyframe@@@@@@YAXAAU?$TArray@PAUT_Keyframe@@@@@Z
 // FUNCTION: SHH 0x1008e760 ?Erase@?$TArray@PAUT_Keyframe@@@@QAEXPAPAUT_Keyframe@@0@Z
