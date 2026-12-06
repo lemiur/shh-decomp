@@ -97,7 +97,7 @@ TArray<TColor> g_dBarColors;
 #include "UIScreenItems.h"
 #include "UIControllers.h"
 #include "bindstrings.h"
-
+#include "InstanceManager.h"
 
 
 
@@ -6054,181 +6054,181 @@ TConsoleDebugDisplayGenericFuncTime::TConsoleDebugDisplayGenericFuncTime() // FU
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+static bool L_Gather(TScriptDef* pDef, int depth, void* pData) // FUNCTION: SHH 0x10178db0 static L_Gather
+{
+	((TArray<TScriptDef*>*)pData)->Add(pDef);
+	return true;
+}
+static bool L_Accumulate(TScriptDef* pDef, int depth, void* pData) // FUNCTION: SHH 0x10178dd0 static L_Accumulate
+{
+	TRTTI* pDisplay = (TRTTI*)pData;
+	TConsoleDebugDisplayRenderTime* pRenderDisplay = rtti_cast<TConsoleDebugDisplayRenderTime>(pDisplay);
+	TConsoleDebugDisplayTickTime* pTickTime = rtti_cast<TConsoleDebugDisplayTickTime>(pDisplay);
+
+	TScriptDef::TTimeProfile* pProfile = pRenderDisplay ? &pDef->m_renderProfile : &pDef->m_tickProfile;
+	float microSeconds = pProfile->m_microSeconds;
+	bool drawnLastFrame = pRenderDisplay ? pDef->m_renderProfile.m_drawnLastFrame : pDef->m_tickProfile.m_drawnLastFrame;
+	if ((int)microSeconds > IStandard->base.pIF->pDynamicParams->microsecondMin || pDef == TInstanceManager::GetScriptDefRoot() || drawnLastFrame)
+	{
+		TShowInfo info;
+		info.depth = (pDef != TInstanceManager::GetScriptDefRoot());
+		info.sortOrder = pProfile->m_sortOrder;
+		info.pClassName = pDef->m_szScript;
+		info.count = pProfile->m_objectCount;
+		info.time = pProfile->m_microSeconds;
+		info.spikeTime = pProfile->m_spikeTime;
+		info.spikeID = pProfile->m_spikeID;
+		if (pRenderDisplay)
+		{
+			pDef->m_renderProfile.m_drawnLastFrame = true;
+			pRenderDisplay->dInfo.Add(info);
+		}
+		if (pTickTime)
+		{
+			pDef->m_tickProfile.m_drawnLastFrame = true;
+			pTickTime->dInfo.Add(info);
+		}
+	}
+	return true;
+}
+static void L_RenderTimerInfo(TArray<TShowInfo>& dInfo, const TVector2& vTextExtent, void* hDbgWnd, TVector2& vOffset) // FUNCTION: SHH 0x10178f20 static L_RenderTimerInfo
+{
+	TRGBA useColor(1.0f, 1.0f, 1.0f, 1.0f);
+	TString str;
+	str.Set("---------------------------------------------------------");
+	IStandard->base.pIF->lpConsole->DrawDebugString(hDbgWnd, *str, vOffset, useColor, DBGALIGN_LEFT);
+	vOffset.y += vTextExtent.y;
+
+	str.Set("%-35s Count    Time    High", "Class name");
+	IStandard->base.pIF->lpConsole->DrawDebugString(hDbgWnd, *str, vOffset, useColor, DBGALIGN_LEFT);
+	vOffset.y += vTextExtent.y;
+
+	str.Set("%-35s------  ------  ------", "--------------------------------");
+	IStandard->base.pIF->lpConsole->DrawDebugString(hDbgWnd, *str, vOffset, useColor, DBGALIGN_LEFT);
+	vOffset.y += vTextExtent.y;
+
+	for (int i = 0; i < dInfo.Length(); i++)
+	{
+		TShowInfo& info = dInfo.At(i);
+		str.SetLength(0);
+		for (int j = 0; j < info.depth; j++)
+			str.Append(" ");
+		str.Append(info.pClassName);
+		if (str.Length() < 35)
+		{
+			char buffer[36];
+			MemSet(buffer, ' ', 35 - str.Length());
+			buffer[35 - str.Length()] = 0;
+			str.Append(buffer);
+		}
+		else if (str.Length() > 35)
+		{
+			str.SetLength(35);
+		}
+		if (info.spikeTime != 0.0)
+			str.Append(TString("%6d  %6d  %6d (id=%d)", info.count, (int)info.time, (int)info.spikeTime, info.spikeID));
+		else
+			str.Append(TString("%6d  %6d  %6d", info.count, (int)info.time, (int)info.spikeTime));
+		IStandard->base.pIF->lpConsole->DrawDebugString(hDbgWnd, *str, vOffset, useColor, DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+	}
+}
+static int L_SortInfo(const TShowInfo* p1, const TShowInfo* p2) // FUNCTION: SHH 0x10179360 static L_SortInfo
+{
+	if (p1->sortOrder > p2->sortOrder)
+		return -1;
+	if (p1->sortOrder < p2->sortOrder)
+		return 1;
+	return 0;
+}
+
+void TConsoleDebugDisplayRenderTime::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // FUNCTION: SHH 0x10178980
+{
+	bool bReset = false;
+	if (IEngine()->Input()->DebugKeyState(DIK_UP) || !initialized)
+	{
+		bReset = true;
+		initialized = true;
+	}
+	TArray<TScriptDef*> dDef;
+	TScriptDef::ForEachScriptDef(L_Gather, &dDef, 0, 0);
+	int maxVal = -1;
+	for (int i = 0; i < dDef.Length(); i++)
+	{
+		if (bReset)
+		{
+			if (i == 0)
+				dDef[i]->m_renderProfile.m_sortOrder = 0x7fffffff;
+			else if ((int)dDef[i]->m_renderProfile.m_microSeconds > IStandard->base.pIF->pDynamicParams->microsecondMin)
+			{
+				dDef[i]->m_renderProfile.m_sortOrder = (int)(dDef[i]->m_renderProfile.m_microSeconds * 100.0);
+				dDef[i]->m_renderProfile.m_drawnLastFrame = true;
+			}
+			else
+			{
+				dDef[i]->m_renderProfile.m_sortOrder = 0;
+				dDef[i]->m_renderProfile.m_drawnLastFrame = false;
+			}
+		}
+	}
+	dInfo.Clear();
+	TScriptDef::ForEachScriptDef(L_Accumulate, this, 0, 0);
+	dInfo.Sort(L_SortInfo);
+	TVector2 vOffset(0.0f, 0.0f);
+	int count = 0;
+	for (int i = 0; i < dInfo.Length(); i++)
+		count += dInfo[i].count;
+	char buffer[256];
+	sprintf(buffer, "Object render : %d", count);
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, buffer, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+	vOffset.y += vTextExtent.y;
+	L_RenderTimerInfo(dInfo, vTextExtent, m_hDbgWnd, vOffset);
+}
+void TConsoleDebugDisplayTickTime::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // FUNCTION: SHH 0x10179390
+{
+	bool bReset = false;
+	if (IEngine()->Input()->DebugKeyState(DIK_UP) || !initialized)
+	{
+		bReset = true;
+		initialized = true;
+	}
+	TArray<TScriptDef*> dDef;
+	TScriptDef::ForEachScriptDef(L_Gather, &dDef, 0, 0);
+	int maxVal = -1;
+	for (int i = 0; i < dDef.Length(); i++)
+	{
+		if (bReset)
+		{
+			if (i == 0)
+				dDef[i]->m_tickProfile.m_sortOrder = 0x7fffffff;
+			else if ((int)dDef[i]->m_tickProfile.m_microSeconds > IStandard->base.pIF->pDynamicParams->microsecondMin)
+			{
+				dDef[i]->m_tickProfile.m_sortOrder = (int)(dDef[i]->m_tickProfile.m_microSeconds * 100.0);
+				dDef[i]->m_tickProfile.m_drawnLastFrame = true;
+			}
+			else
+			{
+				dDef[i]->m_tickProfile.m_sortOrder = 0;
+				dDef[i]->m_tickProfile.m_drawnLastFrame = false;
+			}
+		}
+	}
+	dInfo.Clear();
+	TScriptDef::ForEachScriptDef(L_Accumulate, this, 0, 0);
+	dInfo.Sort(L_SortInfo);
+	TVector2 vOffset(0.0f, 0.0f);
+	int count = 0;
+	for (int i = 0; i < dInfo.Length(); i++)
+		count += dInfo[i].count;
+	char buffer[256];
+	sprintf(buffer, "Object tick count         : %d", count);
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, buffer, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+	vOffset.y += vTextExtent.y;
+	sprintf(buffer, "Object re-sectorize count : %d", gGame->m_pManagerObject->m_objectsSortedIntoSectors);
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, buffer, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+	vOffset.y += vTextExtent.y;
+	L_RenderTimerInfo(dInfo, vTextExtent, m_hDbgWnd, vOffset);
+}
 
 
 
@@ -11312,8 +11312,8 @@ template TArray<TConsoleDebugDisplayDamage::TDamageInfo>::~TArray();
 
 
 
-// STUB: SHH 0x10178980 ?DrawDebugInfo@TConsoleDebugDisplayRenderTime@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
-// STUB: SHH 0x10179390 ?DrawDebugInfo@TConsoleDebugDisplayTickTime@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
+
+
 // STUB: SHH 0x10179850 ?DrawDebugInfo@TConsoleDebugDisplayCharPhysics@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 
 
