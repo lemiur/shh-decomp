@@ -1521,6 +1521,191 @@ void TXMLWireSwapPuzzleControllerData::HighlightActiveConnector(float fElapsed, 
 	}
 }
 
+TXMLWireSwapPuzzleControllerData::TXMLWireSwapPuzzleControllerData() // FUNCTION: SHH 0x10e96650
+	: m_meshFadeTime(0.0f)
+	, m_highlightColor(1.0f, 1.0f, 1.0f, 1.0f)
+	, m_wireAttachSound("")
+	, m_wireSwapSound("")
+	, m_lightOnSound("")
+	, m_powerUpSound("")
+	, m_powerFailSound("")
+	, m_SwitchOnSound("")
+	, m_SwitchOffSound("")
+	, unk344(false)
+	, m_nSwitchState(SWITCH_START_OFF)
+	, m_pSwithFPRef(0)
+	, m_fSwitchtimer(0.0f)
+	, m_fTotalSwitchTime(0.0f)
+	, m_fSwitchOnTime(1.9f)
+	, m_lightClickCounter(0)
+{
+}
+
+TXMLWireSwapPuzzleControllerData::~TXMLWireSwapPuzzleControllerData() // FUNCTION: SHH 0x10e92f20
+{
+	if (TGO::RunningEditor())
+		return;
+	for (int i = m_dMeshPool.Length() - 1; i >= 0; --i)
+	{
+		for (int j = m_dMeshPool[i].Length() - 1; j >= 0; --j)
+		{
+			delete m_dMeshPool[i][j];
+			m_dMeshPool[i][j] = 0;
+		}
+	}
+	for (int i = m_wires.Length() - 1; i >= 0; --i)
+	{
+		delete m_wires[i].m_pMesh;
+		m_wires[i].m_pMesh = 0;
+	}
+	delete m_pSwithFPRef;
+	m_pSwithFPRef = 0;
+	Clear();
+}
+
+void TXMLWireSwapPuzzleControllerData::HighlightSwitch(float elapsed, bool bHighlight) // FUNCTION: SHH 0x10e93540
+{
+	TGMMesh* pMesh = 0;
+	int solutionCount;
+	if (!m_Switch.m_pOffMesh || !m_Switch.m_pOffMesh->m_pModel.IsResourceValid())
+		return;
+	if (!m_Switch.m_pOnMesh || !m_Switch.m_pOnMesh->m_pModel.IsResourceValid())
+		return;
+
+	switch (m_nSwitchState)
+	{
+	case SWITCH_START_OFF:
+		pMesh = m_Switch.m_pOffMesh;
+		pMesh->AddToDefaultWorldRenderList(0);
+		break;
+	case SWITCH_OFF:
+		pMesh = m_Switch.m_pOffMesh;
+		break;
+	case SWITCH_ON:
+		pMesh = m_Switch.m_pOnMesh;
+		if (m_fSwitchtimer > m_fTotalSwitchTime)
+		{
+			m_fSwitchtimer = 0.0f;
+			m_nSwitchState = SWITCH_TURN_OFF;
+			TWireSwapMessageActionOver msg;
+			m_pSwithFPRef->GetFocusPoint()->GetState()->PuzzleControllerMessage(&msg);
+		}
+		else
+		{
+			m_fSwitchtimer += elapsed;
+		}
+		break;
+	case SWITCH_TURN_OFF:
+		{
+			TWireSwapMessageTestSolution msg;
+			m_pSwithFPRef->GetFocusPoint()->GetState()->PuzzleControllerMessage(&msg);
+			unk344 = msg.unk4;
+		}
+		if (!unk344)
+		{
+			if (m_SndSwitchOff.IsValid())
+			{
+				m_SndSwitchOff.Set3DPosition(m_pSwithFPRef->GetFocusPoint()->Mtx_GetWorld());
+				m_SndSwitchOff.Play();
+			}
+			if (m_Switch.m_pOnMesh)
+				m_Switch.m_pOnMesh->RemoveFromDefaultWorldRenderList();
+			pMesh = m_Switch.m_pOffMesh;
+			if (pMesh)
+				pMesh->AddToDefaultWorldRenderList(0);
+		}
+		m_nSwitchState = SWITCH_OFF;
+		break;
+	case SWITCH_TURN_ON:
+		if (m_SndSwitchOn.IsValid())
+		{
+			m_SndSwitchOn.Set3DPosition(m_pSwithFPRef->GetFocusPoint()->Mtx_GetWorld());
+			m_SndSwitchOn.Play();
+		}
+		solutionCount = GetSolutionCount();
+		m_fTotalSwitchTime = (m_fSwitchOnTime / 5.0) * (float)(solutionCount + 1);
+		if (m_Switch.m_pOffMesh)
+			m_Switch.m_pOffMesh->RemoveFromDefaultWorldRenderList();
+		pMesh = m_Switch.m_pOnMesh;
+		if (pMesh)
+			pMesh->AddToDefaultWorldRenderList(0);
+		m_nSwitchState = SWITCH_ON;
+		break;
+	}
+
+	if (bHighlight && pMesh)
+		pMesh->m_pModel->VisualHint_Tint(1.0f, m_highlightColor, TRGBA(0.0f, 0.0f, 0.0f, 0.0f), false);
+}
+
+void TXMLWireSwapPuzzleControllerData::HighlightLights() // FUNCTION: SHH 0x10e939c0
+{
+	TGMMesh* pMesh = 0;
+	int nSolutions = GetSolutionCount();
+	int nLights = m_Lights.Length();
+	float timeRatio = m_fSwitchtimer * (1.0f / (m_fTotalSwitchTime * 0.8f));
+	float lightLimit = timeRatio * (float)nLights;
+	int count = 0;
+
+	for (int i = 0; i < nLights; ++i)
+	{
+		int idx = nLights - 1 - i;
+		switch (m_nSwitchState)
+		{
+		case SWITCH_START_OFF:
+			pMesh = m_Lights[idx].m_pOffMesh;
+			if (pMesh && pMesh->m_pModel.IsPtrValid())
+				pMesh->AddToDefaultWorldRenderList(0);
+			break;
+		case SWITCH_OFF:
+			if (!unk344)
+				break;
+			nSolutions = nLights;
+			lightLimit = (float)nLights;
+		case SWITCH_ON:
+			if (i < nSolutions && (float)i <= lightLimit)
+			{
+				++count;
+				if (count > m_lightClickCounter)
+				{
+					if (m_SndLightOn.IsValid())
+					{
+						m_SndLightOn.Set3DPosition(m_pSwithFPRef->GetFocusPoint()->Mtx_GetWorld());
+						m_SndLightOn.Play();
+					}
+					++m_lightClickCounter;
+				}
+				if (m_Lights[idx].m_pOffMesh)
+					m_Lights[idx].m_pOffMesh->RemoveFromDefaultWorldRenderList();
+				pMesh = m_Lights[idx].m_pOnMesh;
+				if (pMesh && pMesh->m_pModel.IsPtrValid())
+					pMesh->AddToDefaultWorldRenderList(0);
+			}
+			break;
+		case SWITCH_TURN_OFF:
+			if (!unk344)
+			{
+				if (m_Lights[idx].m_pOnMesh)
+					m_Lights[idx].m_pOnMesh->RemoveFromDefaultWorldRenderList();
+				pMesh = m_Lights[idx].m_pOffMesh;
+				if (pMesh)
+					pMesh->AddToDefaultWorldRenderList(0);
+			}
+			break;
+		case SWITCH_TURN_ON:
+			m_lightClickCounter = 0;
+			break;
+		}
+	}
+}
+
+// FUNCTION: SHH 0x10e96b50 ??_GTXMLWireSwapPuzzleControllerData@@UAEPAXI@Z
+// FUNCTION: SHH 0x10e96c50 ?GetTypeInfo@TWireSwapMessageTestSolution@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10e96c80 ?IsTypeOf@TWireSwapMessageTestSolution@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x10e96d00 ?GetParentTypeInfo@TWireSwapMessageTestSolution@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10e96d30 ?GetTypeName@TWireSwapMessageTestSolution@@UAEPBDXZ
+// FUNCTION: SHH 0x10e96d50 ??1TWireSwapMessageTestSolution@@UAE@XZ
+// FUNCTION: SHH 0x10e96d70 ??_GTWireSwapMessageTestSolution@@UAEPAXI@Z
+
 
 
 
