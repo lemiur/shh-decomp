@@ -42,6 +42,7 @@ void ApplyLinearImpulse(IObject* object, const TVector& impulse);
 void ApplyPointImpulse(IObject* object, const TVector& impulse, const TVector& point);
 void SetupRagdoll(IObject* object);
 void StartRagdoll(IObject* object, float elapsed);
+bool GetCharacterProxyVelocity(IObject* object, TVector& velocity);
 }
 
 namespace tests

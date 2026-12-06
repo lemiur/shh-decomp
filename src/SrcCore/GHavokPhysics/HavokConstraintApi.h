@@ -9,6 +9,10 @@ class hkpConstraintData : public hkReferencedObject
 {
 public:
 	HK_DECLARE_CLASS_ALLOCATOR(HK_MEMORY_CLASS_CONSTRAINT);
+	enum ConstraintType { CONSTRAINT_TYPE_BALLANDSOCKET = 0, CONSTRAINT_TYPE_HINGE = 1, CONSTRAINT_TYPE_LIMITEDHINGE = 2, CONSTRAINT_TYPE_POINTTOPATH = 3, CONSTRAINT_TYPE_PRISMATIC = 6, CONSTRAINT_TYPE_RAGDOLL = 7 };
+	virtual void m_vt02() {}
+	virtual void m_vt03() {}
+	virtual int getType() const;
 	unsigned long m_userData; /* +0x008 */
 };
 
@@ -218,6 +222,7 @@ public:
 	void setMinAngularLimit(float rad) { m_atoms.m_angLimit.m_minAngle = rad; }
 	void setMaxAngularLimit(float rad) { m_atoms.m_angLimit.m_maxAngle = rad; }
 	void setMaxFrictionTorque(float tmag) { m_atoms.m_angFriction.m_maxFrictionTorque = tmag; }
+	hkpConstraintMotor* getMotor() const { return m_atoms.m_angMotor.m_motor; }
 
 	struct Atoms
 	{
@@ -247,6 +252,36 @@ public:
 	hkBool m_removeWhenBroken; /* +0x024 */
 	hkBool m_revertBackVelocityOnBreak; /* +0x025 */
 	class hkpBreakableListener* m_listener; /* +0x028 */
+};
+
+class hkpConstraintMotor : public hkReferencedObject
+{
+public:
+	signed char m_type; /* +0x008 */
+};
+
+class hkpLimitedForceConstraintMotor : public hkpConstraintMotor
+{
+public:
+	float m_minForce; /* +0x00C */
+	float m_maxForce; /* +0x010 */
+};
+
+class hkpPositionConstraintMotor : public hkpLimitedForceConstraintMotor
+{
+public:
+	float m_tau; /* +0x014 */
+	float m_damping; /* +0x018 */
+	float m_proportionalRecoveryVelocity; /* +0x01C */
+	float m_constantRecoveryVelocity; /* +0x020 */
+};
+
+class hkpRagdollConstraintData : public hkpConstraintData
+{
+public:
+	hkpConstraintMotor* getPlaneMotor() const;
+	hkpConstraintMotor* getConeMotor() const;
+	hkpConstraintMotor* getTwistMotor() const;
 };
 
 class hkpBallAndSocketConstraintData : public hkpConstraintData

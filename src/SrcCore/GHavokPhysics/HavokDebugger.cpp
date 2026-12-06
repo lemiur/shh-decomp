@@ -7,6 +7,9 @@
 #include "HavokPhysicsManager.h"
 #include "HavokWorld.h"
 #include "HavokRigidBodyApi.h"
+#include "HavokRigidBody.h"
+#include "HavokCollisionSystem.h"
+#include "HavokCharacterPhysics.h"
 #include "../../Slayer/Tools/HavokTools/HavokFactory.h"
 #include "../../Slayer/Engine/eShellManager/console/consolewindows.h"
 #include "../../Slayer/Engine/eShellManager/input/input.h"
@@ -40,10 +43,7 @@ TVisualDebugger::TVisualDebugger(hkpWorld* world) : m_world(world) // FUNCTION: 
 	Mem_PopCategory("Havok_VisualDebugger");
 }
 
-
-
-
-
+void RenderShape(const TMatrix4& tm, const hkpShape* shape, const TRGBA& color, bool wireframe, bool drawOrigin);
 
 
 
@@ -544,77 +544,79 @@ void TVisualDebugger::EndFrame(float elapsed) // FUNCTION: SHH 0x10f872b0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TVisualDebugger::RenderCtrlF1Style() // STUB: SHH 0x10f88720
+{
+	const TMatrix4& cameraMatrix = TGO::GetCamera()->Mtx_GetWorld();
+
+	for (const TEntityNode<TObjectInterface>* pRBListNode = TPhysicsManager::Instance()->GetEntityList().GetNext(); pRBListNode != 0; pRBListNode = pRBListNode->GetNext())
+	{
+		const TObjectInterface* pObjectInterface = pRBListNode->GetEntityNodeData();
+
+		for (int i = 0, Count = pObjectInterface->GetRigidBodies().Length(); i < Count; ++i)
+		{
+			const TRigidBody* pRigidBody = pObjectInterface->GetRigidBodies()[i];
+
+			if (!pRigidBody->IsEnabled())
+				continue;
+
+			if (!pRigidBody->GetRigidBody() || !pRigidBody->GetOwner() || !pRigidBody->GetRigidBody()->getWorld())
+				continue;
+
+			float DistanceSquared = (cameraMatrix.rl - ToSlayerVector(pRigidBody->GetRigidBody()->getPosition())).LengthSquared();
+			if (DistanceSquared > IStandard->base.pIF->pDynamicParams->watchRange * IStandard->base.pIF->pDynamicParams->watchRange)
+				continue;
+
+			PHYSICS_CLASS PhysClass = static_cast<PHYSICS_CLASS>(hkpGroupFilter::getLayerFromFilterInfo(pRigidBody->GetPhysClass()));
+			if (PhysClass != PHYSICS_CLASS_DEFENSIVECAPSULE && PhysClass != PHYSICS_CLASS_RAGDOLL)
+				continue;
+
+			TRGBA color(1.0f, 1.0f, 0.1f, 0.1f);
+			if (!pRigidBody->GetRigidBody()->isActive())
+			{
+				color.r = 0.1f;
+				color.g = 1.0f;
+				color.b = 0.1f;
+				color.a = 1.0f;
+			}
+
+			if (PhysClass == PHYSICS_CLASS_DEFENSIVECAPSULE)
+			{
+				if (!IStandard->base.pIF->pDynamicParams->bDrawHavokCapsules)
+					continue;
+				color.r = 0.1f;
+				color.g = 0.1f;
+				color.b = 0.9f;
+				color.a = 1.0f;
+			}
+
+			if (PhysClass == PHYSICS_CLASS_RAGDOLL)
+			{
+				if (!IStandard->base.pIF->pDynamicParams->bDrawHavokRagdoll)
+					continue;
+			}
+
+			RenderShape(pRigidBody->GetWorldTransform(), pRigidBody->GetShape(), color, true, true);
+		}
+	}
+
+	for (const TEntityNode<TCharacterProxy>* pCPListNode = TPhysicsManager::Instance()->GetProxyList().GetNext(); pCPListNode != 0; pCPListNode = pCPListNode->GetNext())
+	{
+		const TCharacterProxy* pCharacterProxy = pCPListNode->GetEntityNodeData();
+
+		TRGBA outlineColor(1.0f, 0.5f, 0.5f, 0.2f);
+		TMatrix4 tm(true);
+		tm.rl = pCharacterProxy->GetSlayerPosition();
+
+		if (pCharacterProxy->GetProxyShape())
+		{
+			float DistanceSquared = (cameraMatrix.rl - tm.rl).LengthSquared();
+			if (DistanceSquared > IStandard->base.pIF->pDynamicParams->watchRange * IStandard->base.pIF->pDynamicParams->watchRange)
+				continue;
+
+			RenderShape(tm, pCharacterProxy->GetProxyShape(), outlineColor, true, false);
+		}
+	}
+}
 
 void PrintMonitors(hkMonitorStreamAnalyzer::Node* node, int depth, hkMonitorStreamAnalyzer::Node* activeNode, TVector2& offset, const TRectangle& rect, const TVector2& textExtent, void* hDbgWnd) // FUNCTION: SHH 0x10f89d20
 {

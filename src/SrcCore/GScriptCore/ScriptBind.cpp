@@ -65,73 +65,73 @@ const TScriptBind* TScriptBindList::FindScriptBind(const char* pszBindName) cons
 	return 0;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TScriptBindSystem::Deserialize() // STUB: SHH 0x1118ef90
+{
+	TFileName IMSSequenceBindsFilename;
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryPath("SequenceBindsIMS", RESOURCETYPE_BINARY_XML, IMSSequenceBindsFilename))
+	{
+		IStandard->base.pIF->pRes->PreCache(IMSSequenceBindsFilename, RESOURCETYPE_BINARY_XML, 0);
+		TXMLDataLoader::XML_Deserialize("SequenceBindsIMS", m_bindsXML, IMSSequenceBindsFilename, true);
+	}
+	else if (IStandard->base.pIF->pRes->QueryPath("SequenceBindsIMS", RESOURCETYPE_XML, IMSSequenceBindsFilename))
+	{
+		IStandard->base.pIF->pRes->PreCache(IMSSequenceBindsFilename, RESOURCETYPE_XML, 0);
+		TXMLDataLoader::XML_Deserialize("SequenceBindsIMS", m_bindsXML, IMSSequenceBindsFilename, true);
+	}
+	bool bBinarySerializeSucess = false; bool bCharacterBindsDeserialized = false; bool bIMSBindsDeserialized = false; bool bNeedsGen = false;
+	TFileName GameBindsFilename("gameinfo\\ScriptBinds.xml");
+	TFileName IMSBindsFileName("gameinfo\\ScriptBindsIMS.xml");
+	TFileName finalFile("gameinfo\\FinalScriptBinds.xmb");
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML)
+	{
+		bNeedsGen = IStandard->base.pIF->pStaticParams->forceGenBinaryXML;
+		if (!bNeedsGen && IStandard->base.pIF->pStaticParams->genBinaryXML)
+		{
+			unsigned int xmbTimestamp = 0;
+			if (const TStdFileHandle* xmbfile = StdFile::Open(ReadAccess, finalFile.GetFullFilePath(), false)) { xmbTimestamp = StdFile::TimeAndDate(xmbfile); StdFile::Close(xmbfile); }
+			unsigned int gameXmlTimestamp = 0;
+			if (const TStdFileHandle* xmlfile = StdFile::Open(ReadAccess, GameBindsFilename.GetFullFilePath(), false)) { gameXmlTimestamp = StdFile::TimeAndDate(xmlfile); if (gameXmlTimestamp > xmbTimestamp) bNeedsGen = true; StdFile::Close(xmlfile); }
+			unsigned int imsXmlTimestamp = 0;
+			if (const TStdFileHandle* xmlfile = StdFile::Open(ReadAccess, IMSBindsFileName.GetFullFilePath(), false)) { imsXmlTimestamp = StdFile::TimeAndDate(xmlfile); if (imsXmlTimestamp > xmbTimestamp) bNeedsGen = true; StdFile::Close(xmlfile); }
+		}
+		if (!bNeedsGen && IStandard->base.pIF->pRes->QueryResourceExists(finalFile, RESOURCETYPE_BINARY_XML))
+		{
+			IStandard->base.pIF->pRes->PreCache(finalFile, RESOURCETYPE_BINARY_XML, 0);
+			if (!TXMLDataLoader::XML_Deserialize("ScriptBindSystem", *this, finalFile, true))
+				Warning(WARNING_Scripting, TString("ScriptBinds: Parse failed for %s file", finalFile));
+			else { bBinarySerializeSucess = true; bCharacterBindsDeserialized = true; bIMSBindsDeserialized = true; }
+		}
+	}
+	if (!bBinarySerializeSucess)
+	{
+		IStandard->base.pIF->pRes->PreCache(GameBindsFilename, RESOURCETYPE_XML, 0);
+		bCharacterBindsDeserialized = TXMLDataLoader::XML_Deserialize("ScriptBindSystem", *this, GameBindsFilename, false);
+		if (!bCharacterBindsDeserialized)
+			Warning(WARNING_Scripting, TString("ScriptBinds: Parse failed for %s file", GameBindsFilename));
+		IStandard->base.pIF->pRes->PreCache(IMSBindsFileName, RESOURCETYPE_XML, 0);
+		bIMSBindsDeserialized = TXMLDataLoader::XML_Deserialize("ScriptBindSystem", *this, IMSBindsFileName, false);
+		if (!bIMSBindsDeserialized)
+			Warning(WARNING_Scripting, TString("ScriptBinds: Parse failed for %s file", IMSBindsFileName));
+		if (bNeedsGen)
+			TXMLDataLoader::XML_SerializeBinary(*this, finalFile);
+	}
+	if (bCharacterBindsDeserialized || bIMSBindsDeserialized)
+	{
+		const char** ppszTypeNames; int lNumTypes;
+		TGCoreInterface::GetGCoreInterface()->GetScriptBindTypeNames(ppszTypeNames, lNumTypes);
+		TScriptBind* itBind = m_BindList.m_Binds.Begin();
+		TScriptBind* itEnd = m_BindList.m_Binds.End();
+		for (; itBind != itEnd; ++itBind)
+		{
+			itBind->m_lType = -1;
+			const char* pszTypeString = itBind->m_strBindType.GetBufPtr();
+			for (int lType = 0; lType < lNumTypes; ++lType)
+				if (StrICmp(ppszTypeNames[lType], pszTypeString) == 0) { itBind->m_lType = lType; break; }
+			if (itBind->m_lType < 0)
+				Warning(WARNING_Scripting, TString("ScriptBind \"%s\" has unrecognized type \"%s\"!", itBind->m_strBindName.GetBufPtr(), itBind->m_strBindType.GetBufPtr()));
+		}
+	}
+}
 void TScriptBindSystem::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x1118f890
 {
 	formatter.XML_Element("ScriptBindListVersion1", m_BindList, 0, "id");
@@ -963,7 +963,7 @@ template void TXMLPropertyTextStreamWriter::XML_ElementList<TInteractiveMeshScri
 // FUNCTION: SHH 0x11191d10 ??$XML_ElementList@UTScriptBind@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTScriptBind@@@@H@Z
 // FUNCTION: SHH 0x11193e90 ??$XML_ElementList@UTInteractiveMeshScriptBind@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTInteractiveMeshScriptBind@@@@H@Z
 
-// STUB: SHH 0x1118ef90 ?Deserialize@TScriptBindSystem@@QAEXXZ // The resource-load, XML, and level binding setup path still needs reconstruction.
+
 
 
 

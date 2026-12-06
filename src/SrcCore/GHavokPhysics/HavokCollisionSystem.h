@@ -43,7 +43,7 @@ struct TObjectInterface : public TEntityNode<TObjectInterface>
 	void DeleteCollision(TCollisionRep* rep); // havokcollisionsystem.cpp:373
 	bool m_allowInterEntityCollision;
 	TArray<TRigidBody*>& GetRigidBodies() { return m_rigidBodies; } // havokcollisionsystem.h:56
-	const TArray<TRigidBody*>& GetRigidBodies() const; // havokcollisionsystem.h:57
+	const TArray<TRigidBody*>& GetRigidBodies() const { return m_rigidBodies; } // havokcollisionsystem.h:57
 	TArray<TPhantom*>& GetPhantoms() { return m_phantoms; } // havokcollisionsystem.h:58
 	const TArray<TPhantom*>& GetPhantoms() const { return m_phantoms; }
 	TCharacterProxy* GetCharacterProxy() { return m_characterProxy; } // havokcollisionsystem.h:60

@@ -36,7 +36,7 @@ struct TAIAttributesSHV : public TAIAttributes
 	virtual void RemoveActivity(EAIActivityType eAct) { m_dActivityOverrides[eAct].bDisabled = false; } // FUNCTION: SHH 0x10e06520 // BUG: The original clears the disabled flag.
 	bool Get_FlyingCharacter() { return m_DataSHV.m_bFlyingCharacter; } // shv_aiattributesshv.h:95
 	void Set_FylingCharacter(bool);
-	float Get_MinSafeRangedDistance(); // shv_aiattributesshv.h:98
+	float Get_MinSafeRangedDistance() { return m_DataSHV.m_fMinSafeRangedDist; } // shv_aiattributesshv.h:98
 	void Set_MinSafeRangedDistance(float);
 	float Get_UnawareSightRadius() const { return m_DataSHV.m_fUnawareSightRadius; } // shv_aiattributesshv.h:101
 	void Set_UnawareSightRadius(float);

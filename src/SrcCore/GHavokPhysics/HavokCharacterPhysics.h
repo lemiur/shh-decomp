@@ -392,12 +392,11 @@ struct TCharacterProxy : public physics::TCollisionRep /* +0x0 */, public TEntit
 	bool GetTranslationEnabled() { return m_bTranslationEnabled; }
 	const physics::TBoundShapeManager& GetBoundShapeManager() const { return m_boundShapeManager; }
 	bool IsSupported() { return m_bSupported; }
-	float GetVerticalOffset() const; // havokcharacterphysics.cpp:854
+	float GetVerticalOffset() const; hkpShape* GetProxyShape() const { return m_boundShapeManager.GetListShape(); } // havokcharacterphysics.cpp:854
 protected:
 	void CreateHavokProxy(); // havokcharacterphysics.cpp:809
 	void DestroyHavokProxy(); // havokcharacterphysics.cpp:835
 	bool ProxyInWorld() { return m_proxy != 0; }
-	hkpShape* GetProxyShape() const;
 private:
 	physics::TCharacterProxyProps m_props; /* +0x030 */
 	physics::TCharacterProxyProps m_startingProps; /* +0x070 */
