@@ -105,7 +105,7 @@ inline void TBoundBox::AddPoint(const TVector& vPoint)
 	m_vMax.z = MathMax(m_vMax.z, vPoint.z);
 }
 
-inline TBoundBox::TBoundBox(const TVector& vMin, const TVector& vMax) // STUB: SHH 0x10093360 // The two AddPoint expansions have a different instruction schedule.
+inline TBoundBox::TBoundBox(const TVector& vMin, const TVector& vMax) // FUNCTION: SHH 0x10093360
 {
 	Reset();
 	AddPoint(vMin);

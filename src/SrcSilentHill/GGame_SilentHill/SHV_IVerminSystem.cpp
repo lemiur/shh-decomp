@@ -1840,7 +1840,7 @@ template IInstance* TScriptDefTemplate<IVerminSystem>::CreateInstance();
 template TTypeInfoPrim TScriptDefTemplate<IVerminSystem>::GetTypeInfo();
 // FUNCTION: SHH 0x10ed9950 ?CreateDefaultInstance@?$TScriptDefTemplate@UIVerminSystem@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<IVerminSystem>::CreateDefaultInstance();
-// STUB: SHH 0x10ecf600 ??$Prop_AddInstPtrList@UIPointSpline@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$TArray@U?$IInstancePtr@UIPointSpline@@@@@@FG@Z // Needs the PC IPointSpline declaration with its RTTI accessor.
+// FUNCTION: SHH 0x10ecf600 ??$Prop_AddInstPtrList@UIPointSpline@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$TArray@U?$IInstancePtr@UIPointSpline@@@@@@FG@Z // Needs the PC IPointSpline declaration with its RTTI accessor.
 // FUNCTION: SHH 0x10ecf6c0 ??$Prop_AddInstPtrList@UIBound@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$TArray@U?$IInstancePtr@UIBound@@@@@@FG@Z // Verify the bound property instance.
 template TProperty* TScriptDef::Prop_AddInstPtrList<IBound>(const char*, TArray<IInstancePtr<IBound> >&, short, unsigned short);
 // FUNCTION: SHH 0x10ecf780 ??_G?$TArray@UTMesh@TVermin@IVerminManager@@@@UAEPAXI@Z

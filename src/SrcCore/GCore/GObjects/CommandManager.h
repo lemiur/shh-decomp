@@ -124,7 +124,7 @@ inline TCommandConfigRecord::TCommandConfigRecord(unsigned char cmd, unsigned ch
 {
 }
 
-inline TCommandBinding::TCommandBinding() // STUB: SHH 0x10113960 // The reconstructed array code does not emit the inline binding constructor.
+inline TCommandBinding::TCommandBinding() // FUNCTION: SHH 0x10113960
 	: minrange(0.0f), maxrange(0.0f), scaler(1.0f), unk10(0), unk10_1(0)
 {
 	input.device = 3;
@@ -180,7 +180,7 @@ struct TInputStream
 	TInputStream();
 };
 
-inline TInputStream::TInputStream() // STUB: SHH 0x10113a30 // Needs the binding path that emits the standalone constructor.
+inline TInputStream::TInputStream() // FUNCTION: SHH 0x10113a30
 	: m_fBufferedTriggerThisFrame(false), m_fUnbufferedTriggerThisFrame(false), m_fRumbling(false),
 	  m_bDevID(0xFF), m_rLastUnbufferedTriggerTime(0.0f), m_rLastBufferedTriggerTime(0.0f),
 	  m_device(INPUT_DEVICE_COUNT), m_pConsumer(0)

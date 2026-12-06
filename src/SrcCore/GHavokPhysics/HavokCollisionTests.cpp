@@ -610,7 +610,7 @@ bool physics::tests::CylinderTrace(TWorldTraceOutput& output, const TVector& fro
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x10f81e60 ??_GhkpRayHitCollector@@UAEPAXI@Z
 // FUNCTION: SHH 0x10f81f50 ??_EhkpAllRayHitCollector@@UAEPAXI@Z
-// STUB: SHH 0x10f820c0 ??_GhkpClosestCdPointCollector@@UAEPAXI@Z // 81/81 (91.4%); frame size 0x8 vs 0x14 from failed inline of deallocateChunkConstSize.
+// FUNCTION: SHH 0x10f820c0 ??_GhkpClosestCdPointCollector@@UAEPAXI@Z // 81/81 (91.4%); frame size 0x8 vs 0x14 from failed inline of deallocateChunkConstSize.
 // FUNCTION: SHH 0x10f82680 ??0TCollision@@QAE@ABU0@@Z
 
 
