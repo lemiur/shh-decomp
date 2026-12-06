@@ -2330,7 +2330,7 @@ void TInteractiveMeshState::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION:
 
 
 
-void TInteractiveMeshState::PreCache(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // STUB: SHH 0x10390190 // The frame has an extra slot between the attachment and change-state loops.
+void TInteractiveMeshState::PreCache(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x10390190
 {
 	if (m_bPreCached)
 		return;
@@ -2342,7 +2342,7 @@ void TInteractiveMeshState::PreCache(IInteractiveMesh* pInteractiveMesh, bool bF
 	for (unsigned int i = 0, num = m_dMeshAttachment.Length(); i < num; ++i)
 	{
 		if (bForceLoad || pInteractiveMesh->IsProfile(m_dMeshAttachment[i].m_dProfileName))
-			m_dMeshAttachment.At(i).PreCache(pInteractiveMesh, bForceLoad);
+			m_dMeshAttachment[i].PreCache(pInteractiveMesh, bForceLoad);
 	}
 
 	for (unsigned int i = 0, num = m_dChangeState.Length(); i < num; ++i)

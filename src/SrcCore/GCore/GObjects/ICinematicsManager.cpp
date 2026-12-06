@@ -615,6 +615,6 @@ template int TArraySorted<TCinematicInfo, IObject*>::SearchItem(IObject* const&)
 
 
 
-// STUB: SHH 0x1075bb40 ?Remove@?$TArray@UTCineEventInfo@@@@QAE_NHH@Z // Needs the original template body or its instantiating caller.
+// STUB: SHH 0x1075bb40 ?Remove@?$TArray@UTCineEventInfo@@@@QAE_NHH@Z // Body belongs at stddynarray.hpp:659-672, but any added template there perturbs the claimed /O2 MXML::ReadNodes.
 // FUNCTION: SHH 0x1075c980 ??$UninitializedCopy@PAUTCineEventInfo@@PAU1@@opt@@YAXPAUTCineEventInfo@@00@Z
 // FUNCTION: SHH 0x1075cb50 ??$MoveOpt@PAUTCineEventInfo@@PAU1@@detail@opt@@YAXPAUTCineEventInfo@@00U?$IsPODTag@$0A@@01@@Z

@@ -650,7 +650,7 @@ void ICutscene::HaltCinematics() // FUNCTION: SHH 0x107603d0
 	}
 }
 
-bool ICutscene::DoSkip() // STUB: SHH 0x107604b0 // Same TArraySorted destructor teardown diff as HaltCinematics (StdSortedArray.h).
+bool ICutscene::DoSkip() // FUNCTION: SHH 0x107604b0
 {
 	s_bLastCutsceneWasSkipped = true;
 	unsigned int nSkipMode = m_nSkipMode;
@@ -709,10 +709,11 @@ bool ICutscene::DoSkip() // STUB: SHH 0x107604b0 // Same TArraySorted destructor
 			for (int i = 0; i < dInfo.Length(); ++i)
 			{
 				IObject* pObject;
+				IDirector* pDirector;
 				TCinematicInfo aInfo = dInfo.Get(i, pObject);
 				if (!aInfo.bRunningBeforeCurrentCutscene)
 				{
-					IDirector* pDirector = rtti_cast<IDirector>(pObject);
+					pDirector = rtti_cast<IDirector>(pObject);
 					if (pDirector)
 					{
 						pDirector->ElapseToEnd();
@@ -726,7 +727,6 @@ bool ICutscene::DoSkip() // STUB: SHH 0x107604b0 // Same TArraySorted destructor
 	case 3:
 		break;
 	}
-
 	return true;
 }
 
