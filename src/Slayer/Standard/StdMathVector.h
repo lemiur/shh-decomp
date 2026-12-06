@@ -45,7 +45,7 @@ __declspec(align(16)) struct TVector {
 	TVector Normal() const; // stdmathvector_x360.hpp:220
 	float Normalize(); // stdmathvector_x360.hpp:228
 	void Zero() { x = 0.0f; y = 0.0f; z = 0.0f; } // stdmathvector_x360.hpp:196, emitted out of line at 0x1007b9d0
-	float Length() const; float LengthHoriz() const { return sqrtf(x * x + z * z); } // stdmathvector_x360.hpp:249
+	float Length() const; float LengthHoriz() const { return sqrtf(x * x + z * z); } // stdmathvector_x360.hpp:249 // FUNCTION: SHH 0x10480880
 	bool Compare(const TVector& v, float fEpsilon) const;
 	bool ValidNumbers() const;
 	float LengthSquared() const; float LengthHorizSquared() const { return x * x + z * z; } // stdmathvector_x360.hpp:202, :214

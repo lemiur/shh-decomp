@@ -50,11 +50,11 @@ TCapsuleRef::TCapsuleRef(ICharacter* pCharacter, const TIDString& name) // FUNCT
 		m_index = m_pCapsule->index;
 }
 
-TCapsuleRef::TCapsuleRef(ICharacter* pCharacter, const TCapsuleRef& copy) // STUB: SHH 0x10588970 // retail reserves an unused dword at [ebp-4]; ours has it at [ebp-0x10] (DIFF 94.3%)
+TCapsuleRef::TCapsuleRef(ICharacter* pCharacter, const TCapsuleRef& copy) // FUNCTION: SHH 0x10588970
 {
-	int unk1 = copy.m_index; TArray<TRegisterCapsule>& unk2 = pCharacter->pCapsules->m_dList; TRegisterCapsule& unk3 = unk2.At(unk1);
-	m_pCapsule = Find(pCharacter, unk3.pCreatedFrom->m_name);
-	if (m_pCapsule) m_index = m_pCapsule->index;
+	m_pCapsule = Find(pCharacter, pCharacter->pCapsules->m_dList[copy.m_index].pCreatedFrom->m_name);
+	if (m_pCapsule)
+		m_index = m_pCapsule->index;
 }
 
 TCapsuleRef::TCapsuleRef(TRegisterCapsule* pCapsule) // FUNCTION: SHH 0x105889e0
@@ -68,7 +68,7 @@ TRegisterCapsule* TCapsuleRef::Find(ICharacter* pCharacter, const TIDString& nam
 	return pCharacter->FindCapsule(name);
 }
 
-TCharScript_Navigation::TRule_WallNav* TCharScript_Navigation::Search_WallNav(float distance, const TVector& _velocity, const TVector& normal, const char* category, float height) // STUB: SHH 0x10588a30 // Retail calls TVector::Normal out of line; the shared inline body expands here (as in IRigidBodyRadialImpulse::Event_Touch).
+TCharScript_Navigation::TRule_WallNav* TCharScript_Navigation::Search_WallNav(float distance, const TVector& _velocity, const TVector& normal, const char* category, float height) // STUB: SHH 0x10588a30 // Exact (frame 0x60) when TVector::Normal's body is not visible here; StdMathVector.h's body expands it.
 {
 	TVector velocity = _velocity;
 
@@ -78,10 +78,10 @@ TCharScript_Navigation::TRule_WallNav* TCharScript_Navigation::Search_WallNav(fl
 	{
 		TRule_WallNav* pRule = dRule_WallNav[i];
 		bool bCategoryMatch = !category || !*category || TString(category) == pRule->category;
-		if (bCategoryMatch && cosAngle > pRule->cosAngleOfIncidence &&
-			distance < pRule->maxDistance &&
-			distance > pRule->minDistance &&
-			height > pRule->minHeight)
+		if (bCategoryMatch && pRule->cosAngleOfIncidence < cosAngle &&
+			pRule->maxDistance > distance &&
+			pRule->minDistance < distance &&
+			pRule->minHeight < height)
 			return pRule;
 	}
 	return 0;

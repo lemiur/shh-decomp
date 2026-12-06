@@ -13,7 +13,7 @@ template void TArray<IInstancePtr<ICharacter> >::Clear();
 #include "CharScriptImplement.h"
 #include "ILevelProperties.h"
 #include "CameraTools.h"
-
+#include "../../GScriptCore/ScriptCharacter.h"
 
 
 
@@ -1379,64 +1379,64 @@ void TCamComOmniNavigation::SetCamera(TVector& loc, TVector& foc, bool bSnap) //
 
 
 
+void TCamComOmniNavigation::FindValidVantagePoint() // STUB: SHH 0x1082ef90 -- exact when TVector::Normal's body is not visible (retail calls it; StdMathVector.h's body expands)
+{
+
+
+	if (!bLastHitWall || (bBossFight | bPlayerRotating) || IsResetting())
+		return;
+
+
+	if (!bTrackingEnemies)
+		return;
+
+
+	ICharacter* pChar = GetCharTarget();
+	if (!pChar || !pChar->m_script->m_scriptData->pState->IsCurCategory(_sqcat_fullycommitted))
+		return;
+
+
+	if (camDistance > 50.0f)
+		return;
+
+	struct TTraceLine
+	{
+		TVector trace;
+		TVector n;
+		float t;
+	};
 
 
 
+	TTraceLine traceLines[8];
+	TVector dir(0.0f, 0.0f, 1.0f);
+	TVector ave = (location - playerFocus).Normal() * -0.2f;
+	float best = 0.0f; int bestIdx = 0; TCollision coll;
+	ASSERTMSG((playerFocus).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", (playerFocus).x, (playerFocus).y, (playerFocus).z, __LINE__, __FILE__));
+	for (int i = 0; i < 8; ++i)
+	{
+		coll.Reset();
+		if (!TGO::TestCollision_LineTrace(coll, playerFocus, playerFocus + dir * 80.0f, 0.0f, 0x6001c, 0, 0))
+			coll.t = 1.0f;
+
+		traceLines[i].t = coll.t;
+		traceLines[i].trace = dir;
+		traceLines[i].n = coll.normal;
+
+		if (coll.t > best)
+		{
+			best = coll.t;
+			bestIdx = i;
+		}
+		ave += dir * -coll.t;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		SpinViewAroundY(3.14159265f / 4.0f, dir);
+	}
+	if (ave.Normalize() == 0.0f)
+		return;
+	SetReset(0.03f, &ave);
+}
 
 
 

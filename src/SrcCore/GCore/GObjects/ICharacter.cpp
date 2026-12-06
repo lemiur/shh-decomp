@@ -9145,3 +9145,5 @@ template void TXMLDataLoader::XML_SerializeBinaryOnlyIfNeeded<TCharacterBoneInfo
 // FUNCTION: SHH 0x105456b0 ?Insert@?$TArray@UTVector@@@@QAEPAUTVector@@PAU2@ABU2@@Z
 // FUNCTION: SHH 0x1053a890 ??1TReaction@@QAE@XZ
 // FUNCTION: SHH 0x1053a950 ??1TApplyData@TReaction@@QAE@XZ
+// FUNCTION: SHH 0x1053b040 ??4TApplyData@TReaction@@QAEAAU01@ABU01@@Z
+// FUNCTION: SHH 0x1053c130 ??4TReaction@@QAEAAU0@ABU0@@Z
