@@ -528,7 +528,7 @@ TRndPixelLight::~TRndPixelLight() // STUB: SHH 0x110e9a20 // The clone lookup an
 }
 
 
-void TRndPixelLight::Constructor(TRndLightType ltype) // STUB: SHH 0x110e9bd0 // The point-light angle setters and list allocations reserve a different inline frame.
+void TRndPixelLight::Constructor(TRndLightType ltype) // FUNCTION: SHH 0x110e9bd0
 {
 	m_technique = RND_LIGHT_TECHNIQUE_PERPIXEL;
 	m_type = ltype;
