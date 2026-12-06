@@ -25,7 +25,7 @@ enum HK_MEMORY_CLASS
 };
 
 class hkLimitedMemoryListener;
-class hkOstream : public hkReferencedObject { public: hkOstream(const char* filename); ~hkOstream(); class hkStreamWriter* m_writer; };
+class hkOstream : public hkReferencedObject { public: hkOstream(const char* filename); ~hkOstream(); class hkStreamWriter* getStreamWriter() { return m_writer; } class hkStreamWriter* m_writer; };
 
 struct hkMemoryStatistics
 {
@@ -393,6 +393,7 @@ protected:
 class hkDebugDisplay : public hkSingleton<hkDebugDisplay>
 {
 public:
+	void updateCamera(const hkVector4& from, const hkVector4& to, const hkVector4& up, float nearPlane, float farPlane, float fov, const char* name);
 	void displayArrow(const hkVector4& pos, const hkVector4& dir, int color, int id);
 	void setGeometryColor(int color, unsigned long id, int tag = 0);
 };

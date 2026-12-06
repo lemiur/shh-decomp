@@ -9,6 +9,12 @@
 #include "StdTime.h"
 #include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
 #include "../../Slayer/Engine/eGraphics/Scene/RndScene.h"
+#include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
+#include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../GCore/GObjects/GO.h"
+#include "../GCore/GObjects/IObject.h"
+namespace physics { namespace import { const TResource<TMeshCollisionData> ImportHavokCollision(const TString&); } }
 
 
 
@@ -368,6 +374,31 @@ void TGMMesh::SlayEd_Load(const TGMMeshSpec& spec) // FUNCTION: SHH 0x10c07220
 	}
 }
 
+bool TGMMesh::LoadPhysics(const TGMMeshSpec& spec) // FUNCTION: SHH 0x10c07250
+{
+	TString filePath;
+	if (!spec.m_ragdollName)
+	{
+		TFileName fileName;
+		spec.GetResourceLockName(fileName);
+		filePath = fileName.GetFilePath(REMOVE_EXT);
+	}
+	else
+	{
+		filePath = spec.m_ragdollName;
+	}
+	if (IStandard->base.pIF->pRes->QueryResourceExists(filePath, 0x22))
+	{
+		TResource<physics::TMeshCollisionData> data = physics::import::ImportHavokCollision(filePath);
+		if (data.IsPtrValid())
+		{
+			m_pCollisionFileData.m_pResBase = data.m_pResBase;
+			return true;
+		}
+	}
+	return false;
+}
+
 
 
 
@@ -612,6 +643,66 @@ TVector TGMMesh::GetMeshOrigin() // FUNCTION: SHH 0x10c07c40
 	return m_pModel->GetWorldTransform().GetTranslation();
 }
 
+bool TGMMesh::Unload() // FUNCTION: SHH 0x10c07c90
+{
+	ClearAndDelete(m_dAttachment);
+	if (m_pCollisionFileData.IsPtrValid())
+	{
+		IStandard->base.pIF->Res()->Unlock(m_pCollisionFileData.m_pResBase, false, false);
+		m_pCollisionFileData = 0;
+	}
+	if (m_pAttachmentInfo.IsPtrValid())
+	{
+		IStandard->base.pIF->Res()->Unlock(m_pAttachmentInfo.m_pResBase, false, false);
+	}
+	for (int i = 0; i < m_meshCapsuleInfoList.Length(); ++i)
+	{
+	}
+	if (m_pModel.IsPtrValid())
+	{
+		if (m_pModel.CanBeStreamed())
+		{
+			TResource_Base* pBase = m_pModel.m_pResBase;
+			pBase->m_filename = TIDString("");
+		}
+		if (m_pModel.GetResourceBase()->m_flags & RESOURCEFLAG_UNLOCK_DURING_MAP_UNLOAD)
+		{
+			m_pModel.Free(false);
+		}
+	}
+	for (int j = 0; j < m_dAttachment.Length(); ++j)
+	{
+		delete m_dAttachment[j];
+	}
+	m_dAttachment.Clear();
+	return true;
+}
+
+void TGMMesh::ComputeAccumulatedMatrixDelta(TQuat& dstRot, TVector& dstTrans, const TMatrix4& charMtx, float dt) // FUNCTION: SHH 0x10c082d0
+{
+	dstRot.Identity();
+	dstTrans.Zero();
+	for (int i = 0; i < m_dAccumulatedMatrixDelta.Length(); ++i)
+	{
+		TMatrix4& delta = m_dAccumulatedMatrixDelta[i].m_delta;
+		float weight = m_dAccumulatedMatrixDelta[i].m_weight;
+		TQuat q = MQuatFromMatrix(delta);
+		if (weight == 1.0f)
+		{
+			dstRot = dstRot * q;
+			dstTrans += delta.rl;
+		}
+		else
+		{
+			TQuat qIdent(true);
+			q = MQuatSlerp(qIdent, q, weight, true);
+			dstRot = dstRot * q;
+			dstTrans += delta.rl * weight;
+		}
+	}
+	m_dAccumulatedMatrixDelta.Clear();
+}
+
 void TGMMesh::GetLocalBounds(unsigned short mesh, TBoundBox& bbLocal) // STUB: SHH 0x10c08500
 {
 	if (m_pModel->GetNumMeshes() > 0)
@@ -644,6 +735,26 @@ void TGMMesh::TweenToAnimation(int slot, TResource<HavokAnimationAPI::THavokAnim
 	SetupPlayStateEntry(m_simplePlayState.m_entry, anim, 1.0f, offsetTicks, startTime, endTime, speed);
 	m_simplePlayState.m_entry.m_additive = false;
 	m_simplePlayState.m_bLooping = looping;
+}
+
+void TGMMesh::SetupPlayStateEntry(TAnimPlayStateEntry& entry, TResource<HavokAnimationAPI::THavokAnimData> anim, float weight, float offsetTicks, float startTime, float endTime, float speed) // FUNCTION: SHH 0x10c086b0
+{
+	float animLen = TAnimationAPI::Anim_GetLength(anim);
+	entry.m_weight = weight;
+	entry.m_animation = anim;
+	if (startTime < 0.0f)
+		startTime = animLen;
+	entry.m_startTime = MClamp(startTime, 0.0f, animLen);
+	if (endTime < 0.0f)
+		endTime = animLen;
+	entry.m_endTime = MClamp(endTime, 0.0f, animLen);
+	entry.m_speed = speed;
+	float time = startTime;
+	if (offsetTicks >= 0.0f)
+	{
+		time = MClamp(TTickTime::TicksToTime(static_cast<int>(offsetTicks)), MathMin(startTime, endTime), MathMax(startTime, endTime));
+	}
+	entry.m_time = time;
 }
 
 
@@ -820,6 +931,26 @@ void TGMMesh::MatrixDelta(TMatrix4& dst, const TMatrix4& from, const TMatrix4& t
 
 
 	Matrix4Mul(&dst, &to, &inverse);
+}
+
+void TGMMesh::Render_Debug() // FUNCTION: SHH 0x10c09030
+{
+	if (!IStandard->base.pIF->pDynamicParams->drawRenderBounds)
+		return;
+	if (!m_pModel.IsPtrValid())
+		return;
+	const TMatrix4& mtxWorld = m_pModel->GetWorldTransform();
+	if (TGO::GetCamera() && (mtxWorld.rl - TGO::GetCamera()->Mtx_GetPosition()).LengthSquared() >
+		IStandard->base.pIF->pDynamicParams->watchRange * IStandard->base.pIF->pDynamicParams->watchRange)
+		return;
+	const TBoundSphere* pSphere = m_pModel->GetBoundSphere();
+	if (pSphere)
+	{
+		TRGBA color(TColor(TRGBA(1.0f, 1.0f, 1.0f, 1.0f)));
+		TVector center(pSphere->m_center.x, pSphere->m_center.y, pSphere->m_center.z);
+		float radius = pSphere->m_radius;
+		TRnd3DPrim::Sphere(center, radius, color, 6, 6, true, false, -1);
+	}
 }
 
 #include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"

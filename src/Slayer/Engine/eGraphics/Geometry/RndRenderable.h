@@ -294,6 +294,7 @@ public:
 	// Name inferred from ClearSceneManagementFlags.
 	const TRndSMData& GetSceneManagementFlags() const { return m_smFlags; }
 	void GetBoundSphere(TBoundSphere& bound) const { bound = m_boundSphere[0]; }
+	const TBoundSphere* GetBoundSphere() const { return &m_boundSphere[0]; }
 	void GetBoundBox(TBoundBox& bound) const { bound = m_boundBox[0]; }
 	void SetBoundSphere(const TBoundSphere& bound);
 	void SetBoundBox(const TBoundBox& bound) { const unsigned int threadIdx = 0; m_boundBox[threadIdx] = bound; m_stateFlags[threadIdx] += 0x400000; AddStateFlag(0x80, threadIdx); }

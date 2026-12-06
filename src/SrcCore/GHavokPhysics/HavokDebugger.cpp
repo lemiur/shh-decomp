@@ -1,16 +1,44 @@
 #include "HavokDebugger.h"
 #include "StdDynArray.hpp"
 #include "StdHash.h"
+#include "StdMemory.h"
 #include "GPhysicsData.h"
 #include "HavokPhantom.h"
+#include "HavokPhysicsManager.h"
+#include "HavokWorld.h"
+#include "HavokRigidBodyApi.h"
+#include "../../Slayer/Tools/HavokTools/HavokFactory.h"
 #include "../../Slayer/Engine/eShellManager/console/consolewindows.h"
 #include "../../Slayer/Engine/eShellManager/input/input.h"
 #include "../GCore/GObjects/GO.h"
+#include "../GCore/GObjects/IObject.h"
 #include "../../Slayer/Tools/HavokTools/HavokSystemApi.h"
 #include "StdMem_Track.h"
 inline hkMonitorStream& hkMonitorStream::getInstance() { return *hkMonitorStream__m_instance.getData(); }
 namespace physics
 {
+
+bool SaveWorldSnapshot(const char* filename, bool binary) // FUNCTION: SHH 0x10f87030
+{
+	hkOstream out(filename);
+	return hkpHavokSnapshot::save(TPhysicsManager::Instance()->GetWorld()->GetHavokWorld(), out.getStreamWriter(), binary, NULL, false);
+}
+
+TVisualDebugger::TVisualDebugger(hkpWorld* world) : m_world(world) // FUNCTION: SHH 0x10f87110
+{
+	Mem_PushCategory("Havok_VisualDebugger", MEMORYGROUP_PROGRAMMING);
+	m_physicsContext = factory::InstantiateHavokClass<hkpPhysicsContext>();
+	hkpPhysicsContext::registerAllPhysicsProcesses();
+	m_physicsContext->addWorld(world);
+	hkArray<hkProcessContext*> contexts;
+	contexts.pushBack(m_physicsContext);
+	hkMonitorStream::getInstance().resize(2 * 1024 * 1024);
+	hkMonitorStream::getInstance().reset();
+	m_debugger = factory::InstantiateHavokClass<hkVisualDebugger>(contexts);
+	m_debugger->addDefaultProcess("Phantom");
+	m_debugger->serve(25001);
+	Mem_PopCategory("Havok_VisualDebugger");
+}
 
 
 
@@ -112,7 +140,22 @@ void TVisualDebugger::BeginFrame() // FUNCTION: SHH 0x10f872a0
 {
 }
 
+inline float ToSlayerScalar(float meters)
+{
+	static const float METER_TO_INCH = 39.37007874f;
+	return meters * METER_TO_INCH;
+}
 
+void TVisualDebugger::EndFrame(float elapsed) // FUNCTION: SHH 0x10f872b0
+{
+	const TMatrix4& camMtx = TGO::GetCamera()->Mtx_GetWorld();
+	hkVector4 from = ToHavokVector(camMtx.rl);
+	hkVector4 to = ToHavokVector(camMtx.rl + camMtx.rz * ToSlayerScalar(50.0f));
+	hkVector4 up;
+	up.set(camMtx.ry.x, camMtx.ry.y, camMtx.ry.z);
+	hkSingleton<hkDebugDisplay>::getInstance().updateCamera(from, to, up, 0.5f, 500.0f, 70.0f, "Slayer Camera");
+	m_debugger->step(elapsed);
+}
 
 
 
@@ -570,6 +613,43 @@ void TVisualDebugger::BeginFrame() // FUNCTION: SHH 0x10f872a0
 
 
 
+
+
+
+void PrintMonitors(hkMonitorStreamAnalyzer::Node* node, int depth, hkMonitorStreamAnalyzer::Node* activeNode, TVector2& offset, const TRectangle& rect, const TVector2& textExtent, void* hDbgWnd) // FUNCTION: SHH 0x10f89d20
+{
+	if (depth != 0)
+	{
+		bool isActive = (activeNode == node);
+		TString line;
+		line.Append(isActive ? '>' : ' ');
+		for (int i = 0; i < depth; ++i)
+		{
+			line.Append(' ');
+		}
+		if (node->m_children.getSize() > 0)
+		{
+			line.Append((node->m_userFlags & 1) ? '-' : '+');
+		}
+		else
+		{
+			line.Append(' ');
+		}
+		int count = node->m_count[0];
+		line.Append(TString("%-12s(%4i): ", node->m_name, count));
+		line.Append(TString("%-6.3f", node->m_value[0]));
+		IStandard->base.pIF->lpConsole->DrawDebugString(hDbgWnd, *line, offset,
+			isActive ? TColor(255, 255, 255, 0) : TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		offset.y += textExtent.y;
+	}
+	if (node->m_userFlags & 1)
+	{
+		for (int i = 0; i < node->m_children.getSize(); ++i)
+		{
+			PrintMonitors(node->m_children[i], depth + 1, activeNode, offset, rect, textExtent, hDbgWnd);
+		}
+	}
+}
 
 bool CheckMonitorStream() // FUNCTION: SHH 0x10f89f70
 {
@@ -815,6 +895,10 @@ hkString::~hkString() // FUNCTION: SHH 0x10f8ba40
 {
 }
 
+// FUNCTION: SHH 0x10f8bda0 // InstantiateHavokClass<hkpPhysicsContext>
+// FUNCTION: SHH 0x10f8be50 // hkpPhysicsContext::operator delete
+// FUNCTION: SHH 0x10f8bea0 // InstantiateHavokClass<hkVisualDebugger, hkArray<hkProcessContext*>>
+// FUNCTION: SHH 0x10f8bf60 // hkVisualDebugger::operator delete
 // FUNCTION: SHH 0x10f8bc50 ??1?$hkArray@D@@QAE@XZ
 template hkArray<char>::~hkArray();
 // FUNCTION: SHH 0x10f8bc70 ?setSize@?$hkArray@D@@QAEXH@Z
