@@ -636,109 +636,109 @@ void TPerformanceTracker::SetCameraOutput() // FUNCTION: SHH 0x101efce0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TPerformanceTracker::SetCameraFrame(int newFrameNumber) // FUNCTION: SHH 0x101efe50
+{
+	if (enabled)
+	{
+		IStandard->base.pIF->lpConsole->printf("Performance tracking has to be disabled when setting the camera frame");
+		return;
+	}
+	if (newFrameNumber < 0)
+	{
+		m_cameraControled = false;
+		ICameraControlManager* pCam = TGO::Interface_MasterCamera();
+		pCam->Debug_SetCameraMode(0);
+		pCam->Mtx_SetWorld(m_oldCameraMatrix, true);
+		return;
+	}
+	TString displayName = IStandard->base.pIF->pStaticParams->levelName;
+	TString fname("pc_camlog_%s.%s", *displayName, "cam");
+	if (!StdFile::Exists(*fname, false))
+	{
+		IStandard->base.pIF->lpConsole->printf("Camera data file not found");
+		return;
+	}
+	StdFile::SetReadOnly(*fname, true);
+	const TStdFileHandle* pCamFile = StdFile::Open(ReadAccess, *fname, false);
+	if (StdFile::GetError(pCamFile))
+	{
+		TString text("Cannot open file %s", *fname);
+		IStandard->base.pIF->lpConsole->printf(text.GetBufPtr());
+		return;
+	}
+	int fileID;
+	StdFile::Serialize(pCamFile, 4, &fileID);
+	TString f2name("pc_perf_%s.csv", *displayName);
+	if (!StdFile::Exists(*f2name, false))
+	{
+		IStandard->base.pIF->lpConsole->printf("Associated .csv file not found");
+	}
+	else
+	{
+		StdFile::SetReadOnly(*f2name, true);
+		const TStdFileHandle* pCsvFile = StdFile::Open(ReadAccess, *f2name, false);
+		if (StdFile::GetError(pCsvFile))
+		{
+			TString text("Cannot open file %s", *f2name);
+			IStandard->base.pIF->lpConsole->printf(text.GetBufPtr());
+		}
+		else
+		{
+			char buffer[16];
+			StdFile::Serialize(pCsvFile, 1, buffer);
+			while (buffer[0] != '\n' && !StdFile::Eof(pCsvFile))
+			{
+				StdFile::Serialize(pCsvFile, 1, buffer);
+			}
+			if (!StdFile::Eof(pCsvFile))
+			{
+				StdFile::Serialize(pCsvFile, 15, buffer);
+				int i = 0;
+				for (; i < 15 && buffer[i] != ','; i++)
+				{
+				}
+				buffer[i] = 0;
+				int csvID = TString(buffer).ToInt();
+				if (csvID != fileID)
+				{
+					IStandard->base.pIF->lpConsole->printf("Associated csv file has incorrect ID number");
+				}
+			}
+			else
+			{
+				TString text("%s is an invalid csv file", *f2name);
+				IStandard->base.pIF->lpConsole->printf(text.GetBufPtr());
+			}
+		}
+		StdFile::Close(pCsvFile);
+		StdFile::SetReadOnly(*f2name, false);
+	}
+	int frameNumber = -1;
+	TMatrix4 inMatrix;
+	while (!StdFile::Eof(pCamFile) && frameNumber != newFrameNumber)
+	{
+		StdFile::Serialize(pCamFile, 4, &frameNumber);
+		StdFile::Serialize(pCamFile, sizeof(TMatrix4), &inMatrix);
+	}
+	if (StdFile::Eof(pCamFile))
+	{
+		TString text("%d is not a valid frame number", newFrameNumber);
+		IStandard->base.pIF->lpConsole->printf(text.GetBufPtr());
+		StdFile::SetReadOnly(*fname, false);
+		StdFile::Close(pCamFile);
+		return;
+	}
+	ICameraControlManager* pCam = TGO::Interface_MasterCamera();
+	if (!m_cameraControled)
+	{
+		m_oldCameraMatrix = pCam->Mtx_GetWorld();
+	}
+	pCam->Debug_SetCameraMode(1);
+	pCam->Mtx_SetWorld(inMatrix, true);
+	m_cameraControled = true;
+	StdFile::SetReadOnly(*fname, false);
+	StdFile::Close(pCamFile);
+}
 
 
 
