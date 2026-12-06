@@ -4586,54 +4586,53 @@ void TInteractiveTriggerList::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION
 
 
 
+void TInteractiveTriggerList::SlayEd_QueryDrawInfo(IInteractiveMesh* pThis, TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1039b5f0
+{
+	m_dStateNames.Clear();
+	m_dStateNames = pThis->m_dStateNames;
+	m_dStateNames.Add(TIDStringLiteral("Any"));
+	if (!m_dStateNames.Contains(m_idsStateName))
+		m_idsStateName = TIDStringLiteral("Any");
 
+	m_dAttachmentNames.Clear();
+	m_dAttachmentNames.Add(TIDStringLiteral("Any"));
+	for (unsigned int i = 0, num = pThis->m_pType->m_dMeshState.Length(); i < num; ++i)
+	{
+		TInteractiveMeshState& state = pThis->m_pType->m_dMeshState[i];
+		if (m_idsStateName == TIDStringLiteral("Any") || m_idsStateName == state.m_idsStateName)
+		{
+			for (unsigned int j = 0, count = state.m_dMeshAttachment.Length(); j < count; ++j)
+			{
+				TInteractiveAttachment& att = state.m_dMeshAttachment[j];
+				for (unsigned int k = 0, count = att.m_dAttachmentName.Length(); k < count; ++k)
+				{
+					TIDString& name = att.m_dAttachmentName[k];
+					if (!m_dAttachmentNames.Contains(name))
+						m_dAttachmentNames.Add(name);
+				}
+			}
+		}
+	}
 
+	if (m_pObject)
+	{
+		if (m_bUntrigger)
+			dList.Add(new TInstRenderDataLink(pThis, m_pObject, TRGB(1.0f, 0.0f, 0.0f), true, 1.0f, false));
+		else
+			dList.Add(new TInstRenderDataLink(pThis, m_pObject, TRGB(0.0f, 1.0f, 0.0f), true, 1.0f, false));
+	}
 
+	if (!m_dAttachmentNames.Contains(m_idsAttachmentName))
+		m_idsAttachmentName = TIDStringLiteral("Any");
+	if (m_idsAttachmentName == TIDStringLiteral("Any"))
+		return;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TInteractiveMeshState* pState = TInteractiveMeshManager::GetSingleton()->GetMeshState(pThis->m_pProfile, pThis->m_pType, m_idsStateName);
+	if (!pState)
+		return;
+	TInteractiveAttachment* pAtt = TInteractiveMeshManager::GetSingleton()->GetMeshAttachment(pThis->m_pProfile, pState, m_idsAttachmentName); // R36: unused local in retail
+	(void)pAtt;
+}
 
 
 
@@ -6101,71 +6100,75 @@ void IInteractiveMesh::SetAnimation(TIDString idsAnimName, bool bPlayBackward, i
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IInteractiveMesh::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x103a5ca0
+{
+	IMesh::SlayEd_QueryDrawInfo(dList);
+	ResetMesh();
+	if (!m_pProfile || !m_pGroup || !m_pState || !m_pType)
+		return;
+
+	if (m_bShowProxy && !m_pGroup->m_strProxyMeshName.IsEmpty())
+	{
+		for (int i = 0, num = dList.Length(); i < num; ++i)
+		{
+			TInstRenderDataMesh* pMesh = rtti_cast<TInstRenderDataMesh>(dList[i]);
+			if (pMesh)
+			{
+				delete pMesh;
+				TString strEmpty;
+				pMesh = new TInstRenderDataMesh(strEmpty, m_pGroup->m_strProxyMeshName, false, NULL);
+				pMesh->subName = TIDStringLiteral(m_pGroup->m_strProxyMeshName.GetBufPtr());
+				dList[i] = pMesh;
+				i = num;
+			}
+		}
+	}
+
+	for (unsigned int i = 0; i < m_dAttachmentOverrideBound.Length(); ++i)
+		m_dAttachmentOverrideBound[i].SlayEd_QueryDrawInfo(this, dList);
+	for (unsigned int i = 0; i < m_dAttachmentOverrideFeedback.Length(); ++i)
+		m_dAttachmentOverrideFeedback[i].SlayEd_QueryDrawInfo(this, dList);
+
+	CreateSlayEdBounds();
+	int stateIdx = GetStateBoundIndex(m_idsState);
+	if (stateIdx > -1)
+	{
+		for (unsigned int i = 0, num = m_dStateBounds[stateIdx].m_dBound.Length(); i < num; ++i)
+			m_dStateBounds[stateIdx].m_dBound[i].SlayEd_QueryDrawInfo(dList);
+	}
+
+	for (unsigned int i = 0; i < m_dLinkedMeshMap.Length(); ++i)
+		m_dLinkedMeshMap[i].SlayEd_QueryDrawInfo(this, dList);
+	for (unsigned int i = 0; i < m_dRequirements.Length(); ++i)
+		m_dRequirements[i].SlayEd_QueryDrawInfo(this, dList);
+	for (unsigned int i = 0; i < m_dTriggerOnStartState.Length(); ++i)
+		m_dTriggerOnStartState[i].SlayEd_QueryDrawInfo(this, dList);
+	for (unsigned int i = 0; i < m_dTriggerOnEndState.Length(); ++i)
+		m_dTriggerOnEndState[i].SlayEd_QueryDrawInfo(this, dList);
+	for (unsigned int i = 0; i < m_dTriggerOnStart.Length(); ++i)
+		m_dTriggerOnStart[i].SlayEd_QueryDrawInfo(this, dList);
+	for (unsigned int i = 0; i < m_dTriggerOnSucessfulStart.Length(); ++i)
+		m_dTriggerOnSucessfulStart[i].SlayEd_QueryDrawInfo(this, dList);
+	for (unsigned int i = 0; i < m_dTriggerOnFailedStart.Length(); ++i)
+		m_dTriggerOnFailedStart[i].SlayEd_QueryDrawInfo(this, dList);
+	for (unsigned int i = 0; i < m_dTriggerOnFinish.Length(); ++i)
+		m_dTriggerOnFinish[i].SlayEd_QueryDrawInfo(this, dList);
+	for (unsigned int i = 0; i < m_dTriggerOnSucessfulFinish.Length(); ++i)
+		m_dTriggerOnSucessfulFinish[i].SlayEd_QueryDrawInfo(this, dList);
+	for (unsigned int i = 0; i < m_dTriggerOnFailedFinish.Length(); ++i)
+		m_dTriggerOnFailedFinish[i].SlayEd_QueryDrawInfo(this, dList);
+	for (unsigned int i = 0; i < m_dTriggerOnInterruption.Length(); ++i)
+		m_dTriggerOnInterruption[i].SlayEd_QueryDrawInfo(this, dList);
+	for (unsigned int i = 0; i < m_dTriggerOnInterruptionFinish.Length(); ++i)
+		m_dTriggerOnInterruptionFinish[i].SlayEd_QueryDrawInfo(this, dList);
+	for (unsigned int i = 0; i < m_dTriggerOnObjectPercentage.Length(); ++i)
+		m_dTriggerOnObjectPercentage[i].SlayEd_QueryDrawInfo(this, dList);
+	for (unsigned int i = 0; i < m_dTriggerOnCharacterPercentage.Length(); ++i)
+		m_dTriggerOnCharacterPercentage[i].SlayEd_QueryDrawInfo(this, dList);
+
+	if (m_pNextIMS)
+		dList.Add(new TInstRenderDataLink(this, m_pNextIMS, TRGB(0.5f, 0.5f, 0.0f), true, 1.0f, false));
+}
 
 
 
@@ -12201,67 +12204,67 @@ void IInteractiveMeshTrigger::InitInLevel() // FUNCTION: SHH 0x103c53e0
 
 
 
+void IInteractiveMeshTrigger::Trigger() // FUNCTION: SHH 0x103c5a80
+{
+	IObject::Trigger();
+	if (!m_pIMS)
+		return;
 
+	if (m_bActivateObject)
+		m_pIMS->Activate();
+	if (m_bDeactivateObject)
+		m_pIMS->Deactivate();
+	if (m_bActivatePhysics)
+		m_pIMS->ActivatePhysics(true);
+	if (m_bDeactivatePhysics)
+		m_pIMS->ActivatePhysics(false);
+	if (m_bAllowPlayerUse)
+		m_pIMS->m_bCanPlayerUse = true;
+	if (m_bDisallowPlayerUse)
+		m_pIMS->m_bCanPlayerUse = false;
+	if (m_bAllowNPCUse)
+		m_pIMS->m_bCanNPCUse = true;
+	if (m_bDisallowNPCUse)
+		m_pIMS->m_bCanNPCUse = false;
 
+	if (!m_idsChangeState.IsEmpty() && m_idsChangeState != TIDStringLiteral("None"))
+	{
+		if (!m_idsChangeType.IsEmpty() && m_idsChangeState != TIDStringLiteral("None")) // R36: original checks m_idsChangeState != "None" instead of m_idsChangeType != "None"
+			m_pIMS->m_idsType = m_idsChangeType;
+		m_pIMS->StopAllSounds();
+		m_pIMS->m_idsState = m_idsChangeState;
+		m_pIMS->ResetMesh();
+		if (!m_pIMS->m_pProfile || !m_pIMS->m_pGroup || !m_pIMS->m_pType)
+			return;
+		m_pIMS->CreateBounds();
+		m_pIMS->SetState(m_pIMS->m_idsState, true, false);
+		m_pIMS->ResetState();
+		if (m_pIMS->m_pState->m_dMeshAttachment.Length() && m_pIMS->m_pState->m_dMeshAttachment[0].m_AnimationHandle.IsPtrValid())
+		{
+			m_pIMS->m_pMesh->TweenToAnimation(0, m_pIMS->m_pState->m_dMeshAttachment[0].m_AnimationHandle, 0.0f, 0.0f, 0.0f, -1.0f, false, 1.0f);
+			m_pIMS->m_pMesh->UpdateSlotAnimTime(0, 0.0f, false, 1.0f, 0.061f);
+		}
+	}
 
+	if (!m_idsAttachmentName.IsEmpty() && m_idsAttachmentName != TIDStringLiteral(""))
+	{
+		if (m_pChar)
+			m_pIMS->m_characterID = m_pChar->GetID();
+		else
+			m_pIMS->m_characterID = TGO::GetPlayer()->GetID();
+		m_pIMS->m_automaticStartAttachment = m_idsAttachmentName;
+		m_pIMS->m_bTriggerMeshOnly = m_bTriggerMeshOnly;
+		m_pIMS->AutomaticStartInteraction(false, false);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_bInterrupt)
+	{
+		ICharacter* pChar = rtti_cast<ICharacter>(TGO::GetObject(m_pIMS->m_characterID, false));
+		m_pIMS->Interrupt();
+		if (pChar)
+			pChar->ExecuteScript(TIDStringLiteral("CallBlendFromCommittedState"), 0.0f, 0);
+	}
+}
 
 
 
