@@ -67,32 +67,32 @@ static const char* S_GetNext_String(const TFileName& filename, TTextReader& read
 
 
 
-bool TAnimatedCinematicData::TCinematicObject::LoadAnims() // STUB: SHH 0x10eeb040 // Resource validity, locking and cleanup order differ.
+bool TAnimatedCinematicData::TCinematicObject::LoadAnims() // STUB: SHH 0x10eeb040 // 757/763: Res() temp sits at [ebp-0x7c] before TIDString instead of [ebp-0x8c] after it.
 {
 	ASSERT(m_dAnimationFilename.Length());
 	ASSERT(!m_dAnimationData.Length());
-
-	bool bResult = true;
+	bool status = true;
 	for (int i = 0; i < m_dAnimationFilename.Length(); ++i)
 	{
 		if (m_dAnimationFilename[i].Length())
 		{
 			TResource<HavokAnimationAPI::THavokAnimData> handle;
-			TFileName filename(m_dAnimationFilename[i], LOWERCASE);
-			handle.m_pResBase = IStandard->base.pIF->Res()->GetResource(TIDString(filename.GetFile(REMOVE_EXT)), RESOURCETYPE_SKELETON_ANIM);
-			IStandard->base.pIF->Res()->Lock(handle.GetResourceBase(), 0);
+			IStandard->base.pIF->Res()->GetResource(handle, m_dAnimationFilename[i], RESOURCETYPE_SKELETON_ANIM);
+			IStandard->base.pIF->Res()->Lock(handle.m_pResBase, 0);
 			m_dAnimationData.Add(handle);
 			if (!handle.IsPtrValid())
 			{
 				Warning(WARNING_Cinematics, TString("Unable to load cinematic anim component file %s", *m_dAnimationFilename[i]));
-				bResult = false;
+				status = false;
 			}
 		}
 		else
 			m_dAnimationData.Add(TResource<HavokAnimationAPI::THavokAnimData>());
 	}
 
-	return bResult;
+	return status;
+
+
 }
 
 
@@ -489,25 +489,13 @@ void TAnimatedCinematicData::Resource_GetDependencies(TArchiveReadFile& archive,
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-void TAnimatedCinematicData::IntegrateSequentialShot(TAnimatedCinematicData* pNextShot) // STUB: SHH 0x10eed7d0 // Sequential shot integration differs in array insertion and transform copy paths.
+void TAnimatedCinematicData::IntegrateSequentialShot(TAnimatedCinematicData* pNextShot) // FUNCTION: SHH 0x10eed7d0
 {
 	ASSERTMSG((m_pCamera == NULL) == (pNextShot->m_pCamera == NULL), TErrorString("You have a chain of cinematics (%s), but some have cameras while others don't.  They must either all have cameras or none have cameras.", m_filename.GetFilePath(KEEP_EXT)));
 
-	int nOriginalShots = m_dShot.Length();
 	m_dShotNameList.Add(pNextShot->m_dShotNameList);
 	m_dShot.Add(pNextShot->m_dShot);
-	for (int i = nOriginalShots; i < m_dShot.Length(); ++i)
+	for (int i = 1; i < m_dShot.Length(); ++i)
 	{
 		m_dShot[i].m_startTime += m_duration;
 		m_dShot[i].m_endTime += m_duration;
@@ -521,43 +509,40 @@ void TAnimatedCinematicData::IntegrateSequentialShot(TAnimatedCinematicData* pNe
 
 	TInitialTransform identity;
 	identity.m_translation.Set(0.0f, 0.0f, 0.0f);
-	identity.m_translation.pad = 1.0f;
-	identity.m_rotation.Set(0.0f, 0.0f, 0.0f, 1.0f);
+	identity.m_rotation.Identity();
 
 	for (int i = 0; i < pNextShot->m_dObject.Length(); ++i)
 	{
-		bool bFound = false;
+		const char* pSearch = pNextShot->m_dObject[i]->m_entityName.GetBufPtr();
+		bool match = false;
 		for (int j = 0; j < m_dObject.Length(); ++j)
 		{
-			if (StrICmp(*pNextShot->m_dObject[i]->m_entityName, *m_dObject[j]->m_entityName) == 0)
+			if (StrICmp(pSearch, *m_dObject[j]->m_entityName) == 0)
 			{
+				match = true;
 				m_dObject[j]->m_dAnimationFilename.Add(pNextShot->m_dObject[i]->m_dAnimationFilename);
 				m_dObject[j]->m_dAnimationData.Add(pNextShot->m_dObject[i]->m_dAnimationData);
 				m_dObject[j]->m_dStartingTransform.Add(pNextShot->m_dObject[i]->m_dStartingTransform);
-				bFound = true;
 				break;
 			}
 		}
 
-		if (!bFound)
+		if (!match)
 		{
 			TCinematicObject* pDst = new TCinematicObject;
 			*pDst = *pNextShot->m_dObject[i];
-			for (int j = 0; j < nOriginalShots; ++j)
-			{
-				pDst->m_dAnimationFilename.InsertAtIndex(0, TString(""));
-				if (pDst->m_dAnimationData.Length())
-					pDst->m_dAnimationData.InsertAtIndex(0, TResource<HavokAnimationAPI::THavokAnimData>());
-				if (pDst->m_dStartingTransform.Length())
-					pDst->m_dStartingTransform.InsertAtIndex(0, identity);
-			}
+			pDst->m_dAnimationFilename.InsertAtIndex(0, TString(""));
+			if (pDst->m_dAnimationData.Length())
+				pDst->m_dAnimationData.InsertAtIndex(0, TResource<HavokAnimationAPI::THavokAnimData>());
+			if (pDst->m_dStartingTransform.Length())
+				pDst->m_dStartingTransform.InsertAtIndex(0, identity);
 			m_dObject.Add(pDst);
 		}
 	}
 
 	for (int i = 0; i < m_dObject.Length(); ++i)
 	{
-		while (m_dObject[i]->m_dAnimationFilename.Length() < m_dShot.Length())
+		while (m_dObject[i]->m_dAnimationFilename.Length() != m_dShot.Length())
 		{
 			m_dObject[i]->m_dAnimationFilename.Add(TString(""));
 			if (m_dObject[i]->m_dAnimationData.Length())
@@ -568,6 +553,18 @@ void TAnimatedCinematicData::IntegrateSequentialShot(TAnimatedCinematicData* pNe
 	}
 	m_duration += pNextShot->m_duration;
 }
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
