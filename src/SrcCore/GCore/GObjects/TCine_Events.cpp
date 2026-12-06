@@ -3718,3 +3718,4 @@ void TCine_SequenceSwitch::UpdateSequenceArray(TCinematic* pCinematic) // FUNCTI
 
 // FUNCTION: SHH 0x107922b0 ??_ETCorePropertyHandler@@UAEPAXI@Z
 // FUNCTION: SHH 0x10792480 ??0TCorePropertyHandler@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x1079d480 ?OnMapUnload@?$THash@PAUTCine_Event@@@@QAEXXZ
