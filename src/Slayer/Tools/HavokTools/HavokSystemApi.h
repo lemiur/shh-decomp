@@ -557,7 +557,7 @@ inline void hkThreadMemory::deallocateStack(void* ptr)
 template <class T>
 inline T* hkAllocateStack(int n, const char*)
 {
-	return static_cast<T*>(hkThreadMemory::getInstance().allocateStack(n * sizeof(T)));
+	hkThreadMemory* mem = hkThreadMemory::getInstancePtr(); return static_cast<T*>(mem->allocateStack(n * sizeof(T)));
 }
 
 template <class T>

@@ -372,7 +372,7 @@ public:
 
 __declspec(align(16)) class hkQsTransform {
 public: // Transform export
-	hkQsTransform() {} inline hkQsTransform(const hkQsTransform& other) { m_translation = other.m_translation; m_rotation = other.m_rotation; m_scale = other.m_scale; } // FUNCTION: SHH 0x10f8fdd0
+	hkQsTransform() {} hkQsTransform(const hkVector4& translation, const hkQuaternion& rotation); inline hkQsTransform(const hkQsTransform& other) { m_translation = other.m_translation; m_rotation = other.m_rotation; m_scale = other.m_scale; } // FUNCTION: SHH 0x10f8fdd0
 	inline void setIdentity() { m_translation.setZero4(); m_rotation.set(0.0f, 0.0f, 0.0f, 1.0f); m_scale.set(1.0f, 1.0f, 1.0f, 1.0f); } // FUNCTION: SHH 0x10f8fcb0
 	void setInverse(const hkQsTransform& a); void setMul(const hkQsTransform& a, const hkQsTransform& b); void get4x4ColumnMajor(float* matrix) const; hkBool set4x4ColumnMajor(const float* p);
 	inline hkQsTransform& operator=(const hkQsTransform& transform) { m_translation = transform.m_translation; m_rotation = transform.m_rotation; m_scale = transform.m_scale; return *this; } // FUNCTION: SHH 0x10f8fec0
@@ -383,13 +383,35 @@ public: // Transform export
 };
 
 template <class T>
-class hkLocalBuffer
+class hkPadSpu
 {
 public:
-	T* m_storage;
-	int m_size;
-	T* begin() { return m_storage; }
-	const T* begin() const { return m_storage; }
+	inline hkPadSpu() {}
+	inline hkPadSpu(T e) : m_storage(e) {}
+	inline void operator=(T e) { m_storage = e; }
+	inline operator T() const { return m_storage; }
+	T m_storage;
+};
+
+template <class T>
+class hkFixedArray
+{
+public:
+	T* begin() { return m_data; }
+	const T* begin() const { return m_data; }
+	T& operator[](int i) { return m_data[i]; }
+	const T& operator[](int i) const { return m_data[i]; }
+protected:
+	hkPadSpu<T*> m_data;
+	int m_debugSize;
+};
+
+template <class T>
+class hkLocalBuffer : public hkFixedArray<T>
+{
+public:
+	hkLocalBuffer(int n, const char* what = 0) { this->m_data = hkAllocateStack<T>(n, what); }
+	~hkLocalBuffer() { hkDeallocateStack<T>(this->begin()); }
 };
 
 class hkaSkeletonUtils
@@ -447,7 +469,9 @@ public:
 		else
 			return 0;
 	}
+	hkResult addToWorld(hkpWorld* world, hkBool updateFilter) const;
 	hkResult removeFromWorld() const;
+	void setPoseModelSpace(const hkQsTransform* poseModelSpaceIn, const hkQsTransform& worldFromModel);
 };
 class hkpKeyFrameUtility { public: static void applyHardKeyFrame(const hkVector4& nextPosition, const hkQuaternion& nextOrientation, float invDeltaTime, hkpRigidBody* body); };
 

@@ -6,9 +6,9 @@
 #include "StdMathVector.h"
 #include "StdMemory.h"
 #include "StdAssert.h"
-
-
-
+#include "HavokPhysicsManager.h"
+#include "HavokWorld.h"
+#include "HavokWorldApi.h"
 static const float INCH_TO_METER = 0.0254f;
 static const float METER_TO_INCH = 39.37007874f;
 
@@ -31,14 +31,15 @@ static const float METER_TO_INCH = 39.37007874f;
 
 
 
-physics::TRagdoll::TRagdoll(hkaRagdollInstance* hvkRagdoll) // STUB: SHH 0x10f96c20
+physics::TRagdoll::TRagdoll(hkaRagdollInstance* hvkRagdoll) // FUNCTION: SHH 0x10f96c20
+	: m_RagdollSetup(false), m_Owner(0), m_RagdollMgr(0), m_bActive(false)
 {
-
-
-
-
-
-
+	if (!hvkRagdoll) { ASSERTMSG(hvkRagdoll, TString("Ragdoll will not be created")); }
+	else
+	{
+		m_RagdollInstance = hvkRagdoll;
+		m_RagdollInstance->addReference();
+	}
 
 
 
@@ -380,20 +381,19 @@ void physics::TRagdoll::SetupRagdoll() // STUB: SHH 0x10f97c50
 
 }
 
-void physics::TRagdoll::SetRagdollPosition(TMatrix4& worldTM) // STUB: SHH 0x10f98940
+void physics::TRagdoll::SetRagdollPosition(TMatrix4& worldTM) // FUNCTION: SHH 0x10f98940
 {
-
-
-
-
-
-
-
-
-
-
-
-
+	hkLocalBuffer<hkQsTransform> poseModelSpace(m_RagdollInstance->m_skeleton->m_numBones);
+	hkaSkeletonUtils::transformLocalPoseToModelPose(m_RagdollInstance->m_skeleton->m_numBones, m_RagdollInstance->m_skeleton->m_parentIndices, m_RagdollInstance->m_skeleton->m_referencePose, poseModelSpace.begin());
+	TMatrix4 tm(true);
+	tm = worldTM;
+	hkVector4 trans = ToHavokVector(tm.rl);
+	tm.rl = TVector::ZERO;
+	hkRotation rot = ToHavokRotation(tm);
+	hkQuaternion q;
+	q.set(rot);
+	hkQsTransform worldFromModel(trans, q);
+	m_RagdollInstance->setPoseModelSpace(poseModelSpace.begin(), worldFromModel);
 
 
 
@@ -449,13 +449,13 @@ void physics::TRagdoll::Tick(float elapsed, const TMatrix4& modelToWorld) // STU
 
 }
 
-void physics::TRagdoll::StartRagdoll(float elapsed) // STUB: SHH 0x10f990d0
+void physics::TRagdoll::StartRagdoll(float elapsed) // FUNCTION: SHH 0x10f990d0
 {
-
-
-
-
-
+	if (m_bActive)
+		return;
+	m_RagdollInstance->addToWorld(TPhysicsManager::Instance()->GetWorld()->GetHavokWorld(), false);
+	SetKeyframedBonesFromAnim(0.0f, m_Owner->Mtx_GetWorld());
+	m_bActive = true;
 
 
 
@@ -521,26 +521,25 @@ TVector physics::TRagdoll::GetPositionOfRagdollBone(int bone) // FUNCTION: SHH 0
 
 }
 
-void physics::TRagdoll::SetTranslationOfFrozenRagdollBone(const TIDString& boneName, const TMatrix4& modelToWorld) // STUB: SHH 0x10f99470
+void physics::TRagdoll::SetTranslationOfFrozenRagdollBone(const TIDString& boneName, const TMatrix4& modelToWorld) // FUNCTION: SHH 0x10f99470
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	hkpRigidBody* pRigidBody = GetRidigBodyByBoneName(boneName);
+	if (pRigidBody)
+	{
+		hkQsTransform boneTM;
+		boneTM.set4x4ColumnMajor(&modelToWorld.rx.x);
+		boneTM.m_translation(0) *= INCH_TO_METER;
+		boneTM.m_translation(1) *= INCH_TO_METER;
+		boneTM.m_translation(2) *= INCH_TO_METER;
+		hkTransform hkTM(boneTM.getRotation(), boneTM.getTranslation());
+		pRigidBody->setTransform(hkTM);
+		for (int i = 0; i < m_RagdollInstance->getNumBones(); ++i)
+		{
+			hkpRigidBody* rb = m_RagdollInstance->getRigidBodyOfBone(i);
+			if (!rb->isFixedOrKeyframed())
+				rb->activate();
+		}
+	}
 
 }
 
@@ -579,7 +578,7 @@ hkpRigidBody* physics::TRagdoll::GetRidigBodyByBoneName(const TIDString& boneNam
 
 class hkpPositionConstraintMotor;
 
-// STUB: SHH 0x10f9a7c0 ??0?$hkLocalArray@PAVhkpPositionConstraintMotor@@@@QAE@H@Z
+// FUNCTION: SHH 0x10f9a7c0 ??0?$hkLocalArray@PAVhkpPositionConstraintMotor@@@@QAE@H@Z
 template hkLocalArray<hkpPositionConstraintMotor*>::hkLocalArray(int);
 // FUNCTION: SHH 0x10f9a890 ??1?$hkLocalArray@PAVhkpPositionConstraintMotor@@@@QAE@XZ
 template hkLocalArray<hkpPositionConstraintMotor*>::~hkLocalArray();
@@ -597,3 +596,4 @@ template void hkArray<hkQsTransform>::releaseMemory();
 template void hkDeallocateStack<hkQsTransform>(hkQsTransform*);
 // FUNCTION: SHH 0x10f9aaf0 ?releaseMemory@?$hkArray@PAVhkpPositionConstraintMotor@@@@IAEXXZ
 template void hkArray<hkpPositionConstraintMotor*>::releaseMemory();
+// FUNCTION: SHH 0x10f9a920 ??1?$hkLocalBuffer@VhkQsTransform@@@@QAE@XZ
