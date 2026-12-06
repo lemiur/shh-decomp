@@ -8,7 +8,7 @@
 #include "StdTrivialMemoryPool.h"
 #include "crc32.h"
 #include <new>
-
+#include "StdSimple.h"
 namespace
 {
 	enum { REGISTRY_STRING = 0x80000000 };
@@ -25,9 +25,9 @@ namespace
 	{
 		TIDStringsRegistry() : THashCustom<TStr, unsigned __int64>(2003)
 		{
+			m_bPoolPersistentNodes = false;
 			SetMemoryCallbacks(_NodeAllocCallback, _NodeDeallocCallback);
 		}
-
 		static void* _NodeAllocCallback(int size);
 		static void _NodeDeallocCallback(void* pData, int size);
 		THashNode* CreateNode(const char* value, unsigned int nStringLength);
@@ -90,42 +90,59 @@ void TIDStringsRegistry::_NodeDeallocCallback(void* p, int nSize) // FUNCTION: S
 
 
 
-TIDStringsRegistry::THashNode* TIDStringsRegistry::CreateNode(const char* value, unsigned int nStringLength) // STUB: SHH 0x10c95b00 // VC8 emits a different anonymous-namespace symbol hash, so match cannot compare this body.
+TIDStringsRegistry::THashNode* TIDStringsRegistry::CreateNode(const char* value, unsigned int nStringLen) // FUNCTION: SHH 0x10c95b00
 {
-	unsigned int size = sizeof(THashNode) + nStringLength + 1;
-	void* pData = StringsManager::Allocate(size);
-	if (!pData)
-		return 0;
-	THashNode* pNode = new (pData) THashNode;
-	char* pString = reinterpret_cast<char*>(pNode + 1);
+	typedef THashNode TStrHashNode;
 
-	MemCpy(pString, value, nStringLength + 1);
-	pNode->object.value = pString;
-	return pNode;
+	unsigned int nAllocSize = sizeof(TStrHashNode) + nStringLen + 1;
+	void* pMem = StringsManager::Allocate(nAllocSize);
+	if (!pMem)
+		return 0;
+
+	THashNode* pNewNode = new (pMem) THashNode;
+
+	ASSERT(sizeof(TStrHashNode) + nStringLen + 1 <= nAllocSize);
+
+	char* pStringLoc = reinterpret_cast<char*>(pNewNode + 1);
+	MemCpy(pStringLoc, value, nStringLen + 1);
+
+
+	pNewNode->object.value = pStringLoc;
+	return pNewNode;
 }
 
 
 
-
-
-
-
-
-
-
-
-inline const char* TIDStringsRegistry::Insert(const char* value) // STUB: SHH 0x10c954f0 // VC8 emits a different anonymous-namespace symbol hash, so match cannot compare this body. The collision and string-allocation paths also need verification.
+inline const char* TIDStringsRegistry::Insert(const char* value) // STUB: SHH 0x10c954f0
 {
 	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_TSTRING_REGISTERY));
 	ASSERT(value);
 
 	unsigned __int64 crc = stricrc64(value);
 	iterator i = FindItem(crc);
-	if (i != iterator())
+	if (i != end())
 	{
-		ASSERTMSG(!StrICmp( StripLeadingSpaces( i.second().value ), StripLeadingSpaces( value ) ),
-			TErrorString("This is very bad. We have a TIDString collision between \"%s\" and \"%s\". The number of entries in the string table is %d. If you have the option to rename one of these values please do so. Otherwise contact a programmer.",
-				value, i.second().value, Length()));
+		unsigned __int64 crc1 = stricrc64(StripLeadingSpaces(i.second().value));
+		unsigned __int64 crc2 = stricrc64(StripLeadingSpaces(value));
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+		ASSERTMSG(!StrICmp( StripLeadingSpaces( i.second().value ), StripLeadingSpaces( value ) ), TErrorString("This is very bad. We have a TIDString collision between \"%s\" and \"%s\". The number of entries in the string table is %d. If you have the option to rename one of these values please do so. Otherwise contact a programmer.", value, i.second().value, Length()));
 		++i.second().references;
 		return i.second().value;
 	}
@@ -148,47 +165,30 @@ inline const char* TIDStringsRegistry::Insert(const char* value) // STUB: SHH 0x
 	iterator found = FindItem(crc);
 	if (found == end())
 	{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 		ASSERTMSG(FALSE, TErrorString("This is bad. TIDString attempted to add \"%s\" to the string hash table and retrieved a different value back. Table length is %d. This error is ignorable but please contact a programmer.", value, Length()));
 		return "";
 	}
-	return found.second().value;
+	else
+	{
+		return found.second().value;
+	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-inline const char* TIDStringsRegistry::Remove(const char* value) // STUB: SHH 0x10c95c10 // VC8 emits a different anonymous-namespace symbol hash, so match cannot compare this body. Registry node lifetime also needs verification.
+inline const char* TIDStringsRegistry::Remove(const char* value) // FUNCTION: SHH 0x10c95c10
 {
 	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_TSTRING_REGISTERY));
 	if (!Mem_IsInLevelHeap())
@@ -196,10 +196,11 @@ inline const char* TIDStringsRegistry::Remove(const char* value) // STUB: SHH 0x
 	if (!value)
 		return "";
 
-	unsigned __int64 crc = stricrc64(value);
-	iterator i = FindItem(crc);
-	if (i != end() && i.second().value == value && i.second().references > 0)
-		--i.second().references;
+	unsigned __int64 key = stricrc64(value);
+	unsigned __int64 nIndex = key % divisor;
+	iterator it = FindItem(key);
+	if (it != end() && it.second().value == value && it.second().references > 0)
+		--it.second().references;
 	return "";
 }
 
@@ -214,40 +215,39 @@ inline const char* TIDStringsRegistry::Remove(const char* value) // STUB: SHH 0x
 
 
 
-
-inline void TIDStringsRegistry::OnMapUnload() // STUB: SHH 0x10c95e90 // VC8 emits a different anonymous-namespace symbol hash, so match cannot compare this body. Map-unload cleanup scopes and diagnostics also need verification.
+inline void TIDStringsRegistry::OnMapUnload() // FUNCTION: SHH 0x10c95e90
 {
-	for (unsigned __int64 i = 0; i < divisor; ++i)
+	static bool doIt = false;
+	if (!doIt)
+		return;
+	int nDeleted = 0;
+	int nRemaining = 0;
+	for (unsigned int i = 0; i < GetDivisor(); ++i)
 	{
-		THashNode** pLink = &ppNode[i];
-		while (*pLink)
+		THashNode* pNode = ppNode[i];
+		THashNode* pPrev = 0;
+		while (pNode)
 		{
-			THashNode* pNode = *pLink;
+			THashNode* pNext = pNode->pNext;
 			if (pNode->object.references == 0)
 			{
-				*pLink = pNode->pNext;
+				if (pPrev == 0)
+					ppNode[i] = pNode->pNext;
+				else
+					pPrev->pNext = pNode->pNext;
 				FreeNode(pNode);
-				--nCount;
+				++nDeleted;
 			}
 			else
-				pLink = &pNode->pNext;
+			{
+				++nRemaining;
+				pPrev = pNode;
+			}
+			pNode = pNext;
 		}
 	}
+	Log(TErrorString("TIDString::OnMapUnload(): %d deleted, %d remaining", nDeleted, nRemaining).GetBuffer());
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -263,7 +263,7 @@ inline void TIDStringsRegistry::OnMapUnload() // STUB: SHH 0x10c95e90 // VC8 emi
 
 namespace
 {
-TIDStringsRegistry& TheRegistry() // STUB: SHH 0x10c94b60 // VC8 emits a different anonymous-namespace symbol hash, so match cannot compare this body.
+TIDStringsRegistry& TheRegistry() // FUNCTION: SHH 0x10c94b60
 {
 	if (!pRegistry)
 	{
@@ -440,7 +440,7 @@ TIDString::TIDString(const TString& s) // STUB: SHH 0x10c94ea0 // The registry l
 	if (m_CRC_2)
 		m_CRC_2 |= REGISTRY_STRING;
 }
-TIDString::~TIDString() // STUB: SHH 0x10c94f70 // The destructor expands a different registry removal path.
+TIDString::~TIDString() // FUNCTION: SHH 0x10c94f70
 {
 	if (m_CRC_2 & REGISTRY_STRING)
 		m_Str = TheRegistry().Remove(m_Str);
@@ -474,7 +474,7 @@ void TIDString::FreeStringRegistry() // FUNCTION: SHH 0x10c95020
 
 
 
-void TIDString::OnMapUnload() // STUB: SHH 0x10c95070 // The registry lookup and call frame still differ.
+void TIDString::OnMapUnload() // FUNCTION: SHH 0x10c95070
 {
 
 	TheRegistry().OnMapUnload();
@@ -593,21 +593,21 @@ TArchive& operator<<(TArchive& a, TIDString& id) // FUNCTION: SHH 0x10c951c0
 
 
 
-// STUB: SHH 0x10c96090 (no PDB evidence: ??0iterator@?$THashCustom@UTStr@?A0xc90f0fe3@@_K@@QAE@PBU1@@Z) // VC8 emits a different anonymous-namespace symbol hash, so match cannot compare this body.
+// FUNCTION: SHH 0x10c96090 (no PDB evidence: ??0iterator@?$THashCustom@UTStr@?A0xc90f0fe3@@_K@@QAE@PBU1@@Z)
 
-// STUB: SHH 0x10c960f0 (no PDB evidence: ??Eiterator@?$THashCustom@UTStr@?A0xc90f0fe3@@_K@@QAE?AU01@H@Z) // VC8 emits a different anonymous-namespace symbol hash, so match cannot compare this body.
+// FUNCTION: SHH 0x10c960f0 (no PDB evidence: ??Eiterator@?$THashCustom@UTStr@?A0xc90f0fe3@@_K@@QAE?AU01@H@Z)
 
 // FUNCTION: SHH 0x10c96160 (no PDB evidence: ??Eiterator@?$THashCustom@UTStr@?A0xc90f0fe3@@_K@@QAEAAU01@XZ)
 
 // FUNCTION: SHH 0x10c96280 (no PDB evidence: ??0?$THashCustom@UTStr@?A0xc90f0fe3@@_K@@QAE@_K@Z)
 
-// STUB: SHH 0x10c96310 (no PDB evidence: ?FindItem@?$THashCustom@UTStr@?A0xc90f0fe3@@_K@@QBE?AUiterator@1@_K@Z) // VC8 emits a different anonymous-namespace symbol hash, so match cannot compare this body.
+// FUNCTION: SHH 0x10c96310 (no PDB evidence: ?FindItem@?$THashCustom@UTStr@?A0xc90f0fe3@@_K@@QBE?AUiterator@1@_K@Z)
 
 // FUNCTION: SHH 0x10c96420 (no PDB evidence: ?FreeNode@?$THashCustom@UTStr@?A0xc90f0fe3@@_K@@IAEXPAUTHashNode@1@@Z)
 
 // STUB: SHH 0x10c964b0 (no PDB evidence: ?SetDivisor@?$THashCustom@UTStr@?A0xc90f0fe3@@_K@@QAEX_K@Z) // VC8 emits a different anonymous-namespace symbol hash, so match cannot compare this body.
 
-// STUB: SHH 0x10c966e0 (no PDB evidence: ?Clear@?$THashCustom@UTStr@?A0xc90f0fe3@@_K@@QAEXXZ) // VC8 emits a different anonymous-namespace symbol hash, so match cannot compare this body.
+// FUNCTION: SHH 0x10c966e0 (no PDB evidence: ?Clear@?$THashCustom@UTStr@?A0xc90f0fe3@@_K@@QAEXXZ)
 
 
 // Compiler-generated in this object:

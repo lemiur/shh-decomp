@@ -152,4 +152,15 @@ inline TRndVisualHintQueue& TRndVisualHintManager::GetQueue(eRndVisualHintLife l
 	return m_hintQueue[lifeSpan];
 }
 
+inline void TRndVisualHintManager::SetParent(const TRndVisualHintManager* pParent)
+{
+	if (pParent)
+		m_hintQueue[RND_VISUALHINTLIFE_PERSISTENT].m_pParent = &pParent->m_hintQueue[RND_VISUALHINTLIFE_TEMPORARY];
+	else
+		m_hintQueue[RND_VISUALHINTLIFE_PERSISTENT].m_pParent = 0;
+	m_hintQueue[RND_VISUALHINTLIFE_TEMPORARY].m_pParent = &m_hintQueue[RND_VISUALHINTLIFE_PERSISTENT];
+	m_hintQueue[RND_VISUALHINTLIFE_PERSISTENT].Clean();
+	m_hintQueue[RND_VISUALHINTLIFE_TEMPORARY].Clean();
+}
+
 #endif

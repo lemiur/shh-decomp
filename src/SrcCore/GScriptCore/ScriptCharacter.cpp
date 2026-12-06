@@ -50,9 +50,9 @@ void DeleteSequenceStyles(const char* pName) { // FUNCTION: SHH 0x111988c0
 #include "../GCore/GObjects/GameCharState.h"
 #include "../GCore/GObjects/CharScriptImplement.h"
 #include "../GMesh/GMAnimMeshAHO.h"
-
-
-
+#include "ScriptTimer.h"
+#include "../GCore/GObjects/GCharGrappling.h"
+typedef float Float;
 
 scripting::TScriptCharacterDef::TScriptCharacterDef(const char* scriptName) : m_precached(false), m_scriptName(scriptName), m_nextDef(0) // FUNCTION: SHH 0x11198950
 {
@@ -149,24 +149,24 @@ void scripting::TScriptCharacterInfo::Cleanup() // FUNCTION: SHH 0x11198d50
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+scripting::TScriptCharacter::TScriptCharacter(scripting::TScriptCharacterDef* scriptDef) // FUNCTION: SHH 0x11198d60
+	: m_scriptData(0)
+	, m_classInfo(0)
+	, m_currentState(-1)
+	, m_currentStateUnset(true)
+	, m_owner(0)
+	, m_classInfoInitialized(false)
+	, m_bEditorTick(false)
+	, m_defaultSequence(0)
+	, m_seqData(0)
+	, m_scriptDef(scriptDef)
+	, m_lengthModSpeed(1.0f)
+	, m_attackTable(0)
+{
+	for (int i = 0; i < MaxSequences; ++i)
+		m_sequences[i] = 0;
+	m_watchList.SetAllocLength(100);
+}
 
 
 scripting::TScriptCharacter::~TScriptCharacter() // FUNCTION: SHH 0x11198f80
@@ -314,12 +314,12 @@ void scripting::TScriptCharacter::PreCacheAnimations() // FUNCTION: SHH 0x111996
 
 
 }
-void scripting::TScriptCharacter::Cleanup() // STUB: SHH 0x111998e0 // Retail spills the sequence-data pointer before freeing it.
+void scripting::TScriptCharacter::Cleanup() // FUNCTION: SHH 0x111998e0
 {
 	m_classifications.Reset();
 	m_mySequences.Reset();
 	m_remappedAnims.Reset();
-	Mem_Free(m_seqData);
+	delete[] m_seqData;
 	m_seqData = 0;
 	ClearAndDelete(m_dCachedSounds);
 }
@@ -434,31 +434,31 @@ bool scripting::TScriptCharacter::LoadScriptBoundAnimations() // FUNCTION: SHH 0
 
 
 
+void scripting::TScriptCharacter::FindDefaultSequence() // STUB: SHH 0x1119a5c0
+{
+	m_defaultSequence = FindSequence("idle");
+	if (!m_defaultSequence)
+	{
+		for (int i = 0, len = m_mySequences.Length(); i < len; ++i)
+		{
+			m_defaultSequence = m_mySequences.At(i).GetSequence();
+			if (m_defaultSequence && m_defaultSequence->GetDefaultSequenceCategory().IsSet(12) && !m_defaultSequence->GetDefaultSequenceCategory().IsSet(1))
+				break;
+		}
+	}
 
+	if (!m_defaultSequence)
+	{
+		for (int i = 0, len = m_mySequences.Length(); i < len; ++i)
+		{
+			m_defaultSequence = m_mySequences.At(i).GetSequence();
+			if (m_defaultSequence)
+				break;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ASSERTMSG(m_defaultSequence, TString("No valid default sequence could be found."));
+}
 int scripting::TScriptCharacter::DefineCollisionCapsule(const char* name, unsigned int zone) { // FUNCTION: SHH 0x1119a7d0
 	return m_collision.Add(TCollisionDef(TIDStringLiteral(name), zone));
 }
@@ -546,12 +546,18 @@ int scripting::TStickyCapsule::GetNextCapsule(unsigned int direction) const // F
 	return -1;
 }
 
+void scripting::TScriptCharacter::Tick(float elapsed) // FUNCTION: SHH 0x1119ad40
+{
+	if (elapsed <= 0.0)
+		return;
 
 
 
 
 
+	m_scriptData = m_owner->pScriptData;
 
+	m_owner->pState->Update();
 
 
 
@@ -559,91 +565,85 @@ int scripting::TStickyCapsule::GetNextCapsule(unsigned int direction) const // F
 
 
 
+	ScriptTimer::elapsed = elapsed;
+	TTimerManager::PushTimer(__FILE__, __LINE__, "TickScript");
+	TickScript(elapsed);
+	TTimerManager::PopTimer(__FILE__, __LINE__);
 
 
 
+	for (int i = 0; i < MaxSequences; ++i)
+	{
+		s_currentSlot = i;
+		float slotElapsedRemaining = elapsed;
+		TSequence* seq = 0;
+		while ((seq = GetSeqPtrAtSlot(i)) != 0 && slotElapsedRemaining > 0.0 && !m_frameManagers[i].IsDoneTweeningOut())
+		{
 
 
+			ASSERT(m_frameManagers[i].GetFrame() <= (Float)m_frameManagers[i].GetLastFrame() && m_frameManagers[i].GetFrame() >= 0);
+			TTimerManager::PushTimer(__FILE__, __LINE__, "SequenceTick");
+			if (m_bEditorTick)
+			{
+				slotElapsedRemaining = m_owner->GetScriptEditorTick();
+				seq->SequenceEditorTick(this, i, m_frameManagers[i], slotElapsedRemaining);
+			}
+			else
+			{
+				seq->Tick(this, i, m_frameManagers[i], slotElapsedRemaining);
+			}
 
 
 
 
 
+			TTimerManager::PopTimer(__FILE__, __LINE__);
+			ASSERT(m_frameManagers[i].GetFrame() <= (Float)m_frameManagers[i].GetLastFrame() && m_frameManagers[i].GetFrame() >= 0);
+		}
+		if ((seq = GetSeqPtrAtSlot(i)) != 0)
+		{
+			if (i > 0 && m_frameManagers[i].IsDoneTweeningOut())
+			{
+				m_owner->m_pMesh->DisableSlot(i);
+				m_sequences[i] = 0;
+				continue;
+			}
 
 
+			bool tweening = m_frameManagers[i].IsTweening();
+			float tweenWeight = m_frameManagers[i].GetTweenWeight();
+			if (m_frameManagers[i].IsTweeningOut())
+			{
+				tweenWeight = MathMin(tweenWeight, m_frameManagers[i].GetTweenOutWeight());
 
+			}
+			else
+			{
+				float miniTweenWeight = seq->GetMiniTweenWeight(m_frameManagers[i].GetFrame());
+				if (miniTweenWeight >= 0.0)
+				{
+					tweenWeight *= miniTweenWeight;
+					tweening = true;
+				}
+			}
 
+			m_owner->m_pMesh->UpdateSlotAnimTime(i, seq->GetRemappedAnimationFrame(m_frameManagers[i].GetFrame()), tweening, tweenWeight, m_frameManagers[i].GetEffectiveSpeed() * elapsed);
+		}
+	}
+	s_currentSlot = -1;
 
+	if (m_pendingTransForGrappleReactor.m_shouldTransAfterTick)
+	{
+		ExecuteTransition(m_pendingTransForGrappleReactor.m_seq, m_pendingTransForGrappleReactor.m_tweenTicks, m_pendingTransForGrappleReactor.m_skipTicks, 0, 6, m_pendingTransForGrappleReactor.m_tweenAnimSpeed, false, false);
+		m_pendingTransForGrappleReactor.m_shouldTransAfterTick = false;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_owner->pScriptData->m_grappleManager && m_owner->pScriptData->m_grappleManager->IsFollower())
+	{
+		ICharacter* pDriver = m_owner->pScriptData->m_grappleManager->GetDriver();
+		m_frameManagers[0].CloneExecutionState(pDriver->m_script->m_frameManagers[0]);
+	}
+}
 
 
 

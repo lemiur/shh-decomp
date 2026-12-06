@@ -6,7 +6,7 @@
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../Slayer/Engine/ENet/networkimplement.h"
-TGame* gGame; // GLOBAL: SHH 0x11a90b24
+// include: c:\slayer\PC
 #include "GOTypes.h"
 bool (*TGame::EngineAbort)(const char*); // GLOBAL: SHH 0x11a90b30
 #include "Manager_Time.h"
@@ -59,22 +59,22 @@ static inline TEInterface* IEngine()
 #include "../../Slayer/Engine/eGraphics/Helpers/RndFont.h"
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd2DPrim.h"
 #include "../../Slayer/Tools/HavokTools/HavokSystem.h"
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "../../Slayer/Engine/eGraphics/Components/rndWeatherMgr.h"
+#include "TGameFacialAnimation.h"
+#include "../../Slayer/StdGlobal/StdGlobalMovieSubtitles.h"
+#include "SrcCore/GHavokPhysics/HavokPhysicsManager.h"
+TGame* gGame; // GLOBAL: SHH 0x11a90b24
+#include "GameNetDebug.h"
+#include "GameUI.h"
+#include "NetworkManager.h"
+#include "VariableSystem.h"
+#include "../../Slayer/Engine/eGraphics/Components/rndComponent.h"
+#include "../../Slayer/Standard/StdMathPerlinNoise.h"
+extern "C" void Inst_Term();
+#include "AIMgr.h"
+#include "GObjects/Footsteps.h"
+#include "../../Slayer/Tools/HavokTools/GNavMesh/tnavmesh.h"
+#include "../../Slayer/StdGlobal/StdGlobalIDStringTable.h"
 
 
 
@@ -433,18 +433,18 @@ bool L_QueryInputDebugMode(ICharacter* pCharacter) // FUNCTION: SHH 0x101bde40
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+template<class T, int ResourceType>
+void* ResourceSerialize_MeshProperties(TArchive& archive, int archiveLength, const TFileName& filename, void* pAppData)
+{
+	T* pInfo = new T();
+	if (!TXMLDataLoader::XML_DeserializeFromResource(T::GetRootName(), *pInfo, archive, archiveLength, filename, ResourceType, true))
+	{
+		Warning(WARNING_Programming, TString("Failed to deserialize mesh info '%s'", filename.GetFilePath()));
+		delete pInfo;
+		return NULL;
+	}
+	return pInfo;
+}
 
 
 template<class T>
@@ -473,16 +473,93 @@ void TGame::LightChange(void* value) // FUNCTION: SHH 0x101bdf10
 }
 
 
+TGame::TGame() // FUNCTION: SHH 0x101bdf20
+	: m_bFirstLoad(true)
+	, m_bFrozen(false)
+	, m_bSoundFrozen(false)
+	, m_bDialogFrozen(false)
+	, m_bMusicFrozen(false)
+	, m_frameCapture_frame(0)
+	, m_sceneVersion(0)
+	, m_fullFrameElapsed(false)
+	, m_bNoPlayer(false)
+	, m_bPendingMapReset(false)
+	, m_bPendingMapChange(false)
+	, pTool_CharMaterial(NULL)
+	, pTool_PropMaterial(NULL)
+	, m_elapsed(0.0f)
+	, m_soundScale(1.0f)
+	, m_SFXScale(1.0f)
+	, m_musicScale(1.0f)
+	, m_VoiceScale(1.0f)
+	, m_prevSoundScale(1.0f)
+	, m_prevSFXScale(1.0f)
+	, m_prevMusicScale(1.0f)
+	, m_prevVoiceScale(1.0f)
+	, m_relaunch(false)
+	, m_bInRenderSync(false)
+	, m_levelLoadSound(0)
+	, m_disabledNextmap(false)
+	, m_eGameState(TGAMESTATE_GAME)
+	, m_bInterceptedState(false)
+	, m_listenerZone(-2)
+	, m_renderOptionsDirty(NULL)
+	, m_wasCameraLocked(false)
+{
 
 
 
+	ASSERTMSG(!gGame, "Loading second instance of game which is not allowed.");
+	gGame = this;
+	MemSet(m_szPendingMapChange, 0, sizeof(m_szPendingMapChange));
+	IStandard->base.pIF->pRes->BeginGlobalPreCachePhase();
+	g_isThisProgramExemptFromPrecaching = false;
 
+	m_pSelectedPlayer = NULL;
+	m_selectedIndex = 0;
+	m_targetLOD = 1.0f;
+	m_notifiedHeadphonesEnabled = false;
 
+	TManager_Base* pManager = TManager_Base::Game_GetManager();
+	if (pManager)
+	{
+		pManager->m_pGameStatus = &m_status;
+		m_dManager.Add(pManager);
+	}
 
+	fpslimit_start = 0;
+	m_mapElapsed = 0.0f;
+	m_pManagerObject = new TManager_Object(&m_status);
+	m_pManagerTime = new TManager_Time(&m_status);
 
+	_hackInterface = IEngine();
+	TGCoreInterface::GetGCoreInterface()->Init();
 
+	{
+		char version[512];
+		sprintf(version, "[RELEASE] v%d.%d %s %s",
+			IStandard->base.pIF->pStaticParams->version_major,
+			IStandard->base.pIF->pStaticParams->version_minor,
+			IStandard->base.pIF->pStaticParams->pVersion_SubString ? IStandard->base.pIF->pStaticParams->pVersion_SubString : "",
+			IStandard->base.pIF->pStaticParams->pVersion_Name ? IStandard->base.pIF->pStaticParams->pVersion_Name : "(Unknown)");
+		Log(version);
+		TGameLoadLog::Message(version, false, true);
+		TGameLoadLog::Message("Initializing Engine...", false, true);
+	}	m_initMesh = IStandard->base.pIF->pStaticParams->playerMesh;
+	m_initScript = IStandard->base.pIF->pStaticParams->strPlayerName;
 
+	TResourceManager::RegisterAssetType(RESOURCETYPE_LOCALTEXTTABLE, false, localization::ResourceSerializeTextTable, NULL, localization::ResourceFreeTextTable, NULL, NULL, NULL);
+	TResourceManager::RegisterAssetType(RESOURCETYPE_XMLDATA, false, TXMLDataLoader::ResourceSerialize, NULL, TXMLDataLoader::ResourceFree, NULL, NULL, NULL);
+	TResourceManager::RegisterAssetType(RESOURCETYPE_GAT, false, ResourceSerialize_MeshProperties<TMeshAttachmentInfo, RESOURCETYPE_GAT>, NULL, ResourceFree_MeshProperties<TMeshAttachmentInfo>, NULL, NULL, NULL);
+	TResourceManager::RegisterAssetType(RESOURCETYPE_CAP, false, ResourceSerialize_MeshProperties<TMeshCapsuleInfo, RESOURCETYPE_CAP>, NULL, ResourceFree_MeshProperties<TMeshCapsuleInfo>, NULL, NULL, NULL);
+	TResourceManager::RegisterAssetType(RESOURCETYPE_BINARY_GAT, false, ResourceSerialize_MeshProperties<TMeshAttachmentInfo, RESOURCETYPE_BINARY_GAT>, NULL, ResourceFree_MeshProperties<TMeshAttachmentInfo>, NULL, NULL, NULL);
+	TResourceManager::RegisterAssetType(RESOURCETYPE_BINARY_CAP, false, ResourceSerialize_MeshProperties<TMeshCapsuleInfo, RESOURCETYPE_BINARY_CAP>, NULL, ResourceFree_MeshProperties<TMeshCapsuleInfo>, NULL, NULL, NULL);
+	TResourceManager::RegisterAssetType(RESOURCETYPE_FOOTSTEP_RULES, false, TFootstepManager::ResourceSerialize, NULL, TFootstepManager::ResourceFree, NULL, NULL, NULL);
+	TResourceManager::RegisterAssetType(RESOURCETYPE_BINARY_FOOTSTEP_RULES, false, TFootstepManager::ResourceBinarySerialize, NULL, TFootstepManager::ResourceFree, NULL, NULL, NULL);
+	TResourceManager::RegisterAssetType(RESOURCETYPE_NAVMESH_DATA, false, TNavMesh::Resource_Load, NULL, TNavMesh::Resource_Unload, NULL, NULL, NULL);
 
+	TRndDeviceManager::AddEndFrameCallback(RenderSynchronize);
+}
 
 
 
@@ -557,132 +634,55 @@ void TGame::LightChange(void* value) // FUNCTION: SHH 0x101bdf10
 
 
 
+TGame::~TGame() // FUNCTION: SHH 0x101be770
+{
+	for (int i = 0; i < m_dManager.Length(); i++)
+		m_dManager[i]->PreShutdown();
 
+	_UI::ILoadingScreenManager::LoadingScreen_Shutdown();
+	TRndDeviceManager::RemoveEndFrameCallback(RenderSynchronize);
 
+	if (m_pManagerObject)
+		m_pManagerObject->m_shuttingDown = true;
 
+	TGameNetDebugServer::GetInstance()->Shutdown();
+	ShutdownSound();
+	TRndComponentManager::ShutDown();
 
+	for (int i = 0; i < m_dManager.Length(); i++)
+		m_dManager[i]->Shutdown();
 
+	TGameLoadLog::Clear();
+	Map_Clear();
 
+	delete m_pDialogueEngine;
+	m_pDialogueEngine = NULL;
 
+	delete m_pNetworkManager;
+	m_pNetworkManager = NULL;
 
+	ClearAndDelete(m_dManager);
+	m_pManagerObject = NULL;
+	m_pManagerTime = NULL;
 
+	Inst_Term();
+	IStandard->base.pIF->lpConsole->ScriptShutdown();
+	TVariableSystem::GetInstance()->Destroy();
 
+	delete m_pUI;
+	delete m_pManager_Map;
 
+	TGCoreInterface::GetGCoreInterface()->DeInit();
+	TGO::Term();
+	TAIMgr::TerminateAI();
+	TPerlinNoise::ForceCleanup();
 
+	delete m_renderOptionsDirty;
+	gGame = NULL;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	IStandard->base.pIF->lpConsole->Shutdown();
+	physics::system::UnInit();
+}
 
 
 
@@ -3715,45 +3715,45 @@ void TGame::RestoreAllPositions() // FUNCTION: SHH 0x101cb6a0
 }
 
 
+ICharacter* TGame::GetNearestCharacterToCamera(bool bGetGhostedOnly, bool bEnemiesOnly, bool bAliveOnly) // FUNCTION: SHH 0x101cb6b0
+{
+	IObject* pCamera = TGO::GetCamera();
+	if (!pCamera)
+		return NULL;
 
+	TArray<ICharacter*> dCharacter;
+	TGO::List_GetNearObject(reinterpret_cast<TArray<IObject*>&>(dCharacter), TProximity(), ICharacter::GetClassScriptDef(), true, 0xffffffff, true);
 
+	float fMinDist = 1.0e38f;
+	int nBest = -1;
+	TVector vCamPos = pCamera->Mtx_GetWorld().rl;
+	for (int i = 0; i < dCharacter.Length(); i++)
+	{
+		ICharacter* pChar = dCharacter.At(i);
+		if (pChar == TGO::GetPlayer())
+			continue;
+		if (bAliveOnly && (pChar->m_health.current <= 0.0 || pChar->m_health.isDead))
+			continue;
+		if (m_dIDDeleted.Contains(pChar->id))
+			continue;
+		if (pChar->Disabled() || pChar->WaitingForDeletion())
+			continue;
+		if ((bGetGhostedOnly && !pChar->Ghosted()) || (!bGetGhostedOnly && pChar->Ghosted()))
+			continue;
+		if (bEnemiesOnly && TGO::GetPlayer() && pChar->GetAI() && !TAITools::ShouldAttack(pChar->GetAI(), TGO::GetPlayer()->GetID(), true))
+			continue;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		TVector vDiff = pChar->Mtx_GetWorld().rl - vCamPos;
+		if (vDiff.LengthSquared() < fMinDist)
+		{
+			fMinDist = vDiff.LengthSquared();
+			nBest = i;
+		}
+	}
+	if (nBest == -1)
+		return NULL;
+	return dCharacter.At(nBest);
+}
 
 
 
@@ -3778,125 +3778,125 @@ void TGame::ForcePlanForNearestCharacterToCamera() // FUNCTION: SHH 0x101cba70
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TGame::KillNearestCharacterToCamera(bool bDeleteChar) // FUNCTION: SHH 0x101cbae0
+{
+	ICharacter* pCharacter = GetNearestCharacterToCamera(false, !IStandard->base.pIF->pDynamicParams->bKillAlliesWhenUsingShiftK, !bDeleteChar);
+	if (pCharacter && !pCharacter->Ghosted())
+	{
+		if (bDeleteChar)
+		{
+			unsigned int id = pCharacter->GetID();
+			m_dIDDeleted.Add(id);
+			if (TGO::GetPlayer())
+				pCharacter->DLG.m_lastHitBy = TGO::GetPlayer()->GetID();
+			pCharacter->ExecuteScript(TIDStringLiteral("CharacterCleanup"), 0.0f, NULL);
+			pCharacter->KilledByDebugCommand();
+			pCharacter->m_delayDestroy = 0.0f;
+			if (!TGO::Object_DestroyDelayed(pCharacter, 0.0f, TGDamage()))
+				TGO::Object_Delete(pCharacter);
+		}
+		else
+		{
+			TGDamage damage;
+			damage.damage = static_cast<float>(pCharacter->m_health.current * 2.0);
+			damage.pObject = pCharacter;
+			damage.pObjectAttacker = pCharacter;
+			TGO::Object_Damage(pCharacter, damage);
+		}
+	}
+}
+
+
+
+
+
+
+void TGame::KillAllButNearestCharacterToPlayer() // FUNCTION: SHH 0x101cbd40
+{
+	ICharacter* pPrimary = GetPrimaryCharacter();
+	if (!pPrimary)
+		return;
+
+	TArray<ICharacter*> dCharacter;
+	TGO::List_GetNearObject(reinterpret_cast<TArray<IObject*>&>(dCharacter), TProximity(), ICharacter::GetClassScriptDef(), true, 0xffffffff, false);
+
+	float fMinDist = 1.0e38f;
+	int nBest = -1;
+	TVector vPlayerPos = pPrimary->Mtx_GetWorld().rl;
+	for (int i = 0; i < dCharacter.Length(); i++)
+	{
+		ICharacter* pChar = dCharacter.At(i);
+		if (pChar == pPrimary)
+			continue;
+		if (pChar->Disabled() || pChar->WaitingForDeletion())
+			continue;
+		if (pChar->Ghosted())
+			continue;
+		if (TGO::GetPlayer() && !IStandard->base.pIF->pDynamicParams->bKillAlliesWhenUsingShiftK && pChar->GetAI() && !TAITools::ShouldAttack(pChar->GetAI(), TGO::GetPlayer()->GetID(), true))
+			continue;
+
+		TVector vDiff = pChar->Mtx_GetWorld().rl - vPlayerPos;
+		if (vDiff.LengthSquared() < fMinDist)
+		{
+			fMinDist = vDiff.LengthSquared();
+			nBest = i;
+		}
+	}
+
+	for (int i = 0; i < dCharacter.Length(); i++)
+	{
+		if (i != nBest && dCharacter[i] != pPrimary && !dCharacter[i]->Ghosted())
+		{
+			ICharacter* pChar = dCharacter.At(i);
+			if (TGO::GetPlayer())
+				pChar->DLG.m_lastHitBy = TGO::GetPlayer()->GetID();
+			pChar->m_delayDestroy = 0.0f;
+			if (!TGO::Object_DestroyDelayed(pChar, 2.0f, TGDamage()))
+				TGO::Object_Delete(pChar);
+		}
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TGame::KillAllVisibleCharacters() // FUNCTION: SHH 0x101cc1f0
+{
+	TArray<ICharacter*> dCharacter;
+	TGO::List_GetNearObject(reinterpret_cast<TArray<IObject*>&>(dCharacter), TProximity(), ICharacter::GetClassScriptDef(), true, 0xffffffff, false);
+
+	ICharacter* pPrimary = GetPrimaryCharacter();
+	TVector vPos = pPrimary ? pPrimary->Mtx_GetPosition() : TGO::GetCamera()->Mtx_GetPosition();
+	for (int i = dCharacter.Length() - 1; i >= 0; i--)
+	{
+		ICharacter* pChar = dCharacter.At(i);
+		if (pChar == pPrimary)
+			continue;
+		if (pChar->Disabled() || pChar->WaitingForDeletion())
+			continue;
+		if (pChar->Ghosted())
+			continue;
+		if (TGO::GetPlayer() && !IStandard->base.pIF->pDynamicParams->bKillAlliesWhenUsingShiftK && pChar->GetAI() && !TAITools::ShouldAttack(pChar->GetAI(), TGO::GetPlayer()->GetID(), true))
+			continue;
+		if (m_dIDDeleted.Contains(pChar->id))
+			continue;
+
+		m_dIDDeleted.Add(pChar->GetID());
+		if (TGO::GetPlayer())
+			pChar->DLG.m_lastHitBy = TGO::GetPlayer()->GetID();
+		if (!TGO::Object_DestroyDelayed(pChar, 2.0f, TGDamage()))
+			TGO::Object_Delete(pChar);
+	}
+}
 
 
 
@@ -4442,50 +4442,49 @@ bool TGame::PreCacheEnd() // FUNCTION: SHH 0x101cdbb0
 
 
 
+void TGame::InitPersistentSystems() // FUNCTION: SHH 0x101cdbc0
+{
+	TGameLoadLog::Message("Initializing Persistent Systems...", false, true);
+	TGameLoadLog::Message("\t\tInitializing Physics...", true, true);
+	physics::TPhysicsManager::Instance()->CreateWorld();
+	physics::TPhysicsManager::Instance()->SetLowMemoryCallback(AttemptToFreePhysicsMemory);
+
+	TTimerManager::PushTimer(__FILE__, __LINE__, "Weather_System_Init");
+	g_pRndWeatherMgr->Init();
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+
+	Mem_PushCategory("Facial Animation", MEMORYGROUP_SCRIPT_ANIMATION);
+	TGameLoadLog::Message("\t\tPrecaching Facial Animation", true, true);
+	TGameFacialAnimation::PreCache();
+	TGameLoadLog::Message("Initializing Facial Animation", false, true);
+	TGameFacialAnimation::InitData();
+	Mem_PopCategory("Facial Animation");
+
+	IStandard->base.pIF->pMovieSubtitleManager = TMovieSubtitleManager::Create();
 
 
 
 
 
+	TTimerManager::PushTimer(__FILE__, __LINE__, "InitSingletons");
+	if (gGame->m_pManagerObject)
+	{
+		TGameLoadLog::Message("\t\tInitializing Global Singletons...", true, true);
+		for (int i = 0; i < m_dSingleton.Length(); i++)
+		{
+			gGame->m_pManagerObject->Add_Dynamic(m_dSingleton[i], false, true);
+		}
+	}
+	TTimerManager::PopTimer(__FILE__, __LINE__);
 
+	Mem_PushCategory("InitPlayerCharacter", MEMORYGROUP_PROGRAMMING);
+	TGameLoadLog::Message("\t\tInitializing Player Character...", true, true);
+	if (TStandardPersistent* pPersistent = TStandardPersistent::Get(false))
+		pPersistent->AddAndInit();
+	Mem_PopCategory("InitPlayerCharacter");
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_pManagerObject->ClearDeletableInstances();
+}
 
 
 
@@ -6268,6 +6267,10 @@ template ICinematicLoader* rtti_cast<ICinematicLoader>(TRTTI*);
 template void ResourceFree_MeshProperties<TMeshAttachmentInfo>(void*);
 // FUNCTION: SHH 0x101e4780 ??$ResourceFree_MeshProperties@UTMeshCapsuleInfo@@@@YAXPAX@Z
 template void ResourceFree_MeshProperties<TMeshCapsuleInfo>(void*);
+// FUNCTION: SHH 0x101e3e90 ??$ResourceSerialize_MeshProperties@UTMeshAttachmentInfo@@$0BG@@@YAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+// FUNCTION: SHH 0x101e42f0 ??$ResourceSerialize_MeshProperties@UTMeshCapsuleInfo@@$0BH@@@YAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+// FUNCTION: SHH 0x101e47f0 ??$ResourceSerialize_MeshProperties@UTMeshAttachmentInfo@@$0CK@@@YAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+// FUNCTION: SHH 0x101e49e0 ??$ResourceSerialize_MeshProperties@UTMeshCapsuleInfo@@$0CL@@@YAPAXAAUTArchive@@HABUTFileName@@PAX@Z
 // FUNCTION: SHH 0x101e7880 ??$Res_DeserializeBinary@UTSpecialFXXMLPreCacher@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
 template void* TXMLDataLoader::Res_DeserializeBinary<TSpecialFXXMLPreCacher>(TArchive&, int, const TFileName&, void*);
 // FUNCTION: SHH 0x101e8650 ??$XML_DeserializeBinary@UTMeshAttachmentInfo@@@TXMLPropertyArchiveHandler@@QAE_NAAUTMeshAttachmentInfo@@AAUTArchive@@@Z
@@ -6328,9 +6331,11 @@ template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TSpecialFXXMLPreCa
 // FUNCTION: SHH 0x101ddf50 ?DisableAllActiveLists@TRndScene@@SAXXZ
 // FUNCTION: SHH 0x101ddfa0 ?RestoreAllActiveLists@TRndScene@@SAXXZ
 // FUNCTION: SHH 0x101e4ca0 ??$XML_Deserialize@UTSpecialFXXMLPreCacher@@@TXMLDataLoader@@SA_NPBDAAUTSpecialFXXMLPreCacher@@ABUTFileName@@_N@Z
-// STUB: SHH 0x101e67c0 ??$XML_DeserializeFromResource@UTMeshAttachmentInfo@@@TXMLDataLoader@@SA_NPBDAAUTMeshAttachmentInfo@@AAUTArchive@@HABUTFileName@@I_N@Z
-// STUB: SHH 0x101e7020 ??$XML_DeserializeFromResource@UTMeshCapsuleInfo@@@TXMLDataLoader@@SA_NPBDAAUTMeshCapsuleInfo@@AAUTArchive@@HABUTFileName@@I_N@Z
+// FUNCTION: SHH 0x101e67c0 ??$XML_DeserializeFromResource@UTMeshAttachmentInfo@@@TXMLDataLoader@@SA_NPBDAAUTMeshAttachmentInfo@@AAUTArchive@@HABUTFileName@@I_N@Z
+// FUNCTION: SHH 0x101e7020 ??$XML_DeserializeFromResource@UTMeshCapsuleInfo@@@TXMLDataLoader@@SA_NPBDAAUTMeshCapsuleInfo@@AAUTArchive@@HABUTFileName@@I_N@Z
 // FUNCTION: SHH 0x101e7a30 ??$XML_DeserializeDelegate@UTSpecialFXXMLPreCacher@@@TXMLDataLoader@@SA_NPBDAAUTSpecialFXXMLPreCacher@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
 // FUNCTION: SHH 0x101e7f50 ??$XML_SerializeBinaryOnlyIfNeeded@UTSpecialFXXMLPreCacher@@@TXMLDataLoader@@SAXAAUTSpecialFXXMLPreCacher@@ABUTFileName@@I@Z
-// STUB: SHH 0x101e89d0 ??$XML_SerializeBinaryOnlyIfNeeded@UTMeshAttachmentInfo@@@TXMLDataLoader@@SAXAAUTMeshAttachmentInfo@@ABUTFileName@@I@Z
-// STUB: SHH 0x101e90c0 ??$XML_SerializeBinaryOnlyIfNeeded@UTMeshCapsuleInfo@@@TXMLDataLoader@@SAXAAUTMeshCapsuleInfo@@ABUTFileName@@I@Z
+// FUNCTION: SHH 0x101e89d0 ??$XML_SerializeBinaryOnlyIfNeeded@UTMeshAttachmentInfo@@@TXMLDataLoader@@SAXAAUTMeshAttachmentInfo@@ABUTFileName@@I@Z
+// FUNCTION: SHH 0x101e90c0 ??$XML_SerializeBinaryOnlyIfNeeded@UTMeshCapsuleInfo@@@TXMLDataLoader@@SAXAAUTMeshCapsuleInfo@@ABUTFileName@@I@Z
+// FUNCTION: SHH 0x101dde80 ??1TGameStatus@@QAE@XZ
+// FUNCTION: SHH 0x101ddea0 ?GetInstance@TGameNetDebugServer@@SAPAU1@XZ

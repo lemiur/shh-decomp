@@ -31,13 +31,12 @@ static inline TResourceManager* IResource()
 // include: c:\slayer\PC\SrcCore\GCore\GObjects
 #include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
 #include "GO.h"
-
-
-
-
-
-
-
+#include "../../Slayer/StdGlobal/StdGlobalStream.h"
+#include "SHV_TGSilentHillInterface.h"
+#include "SHV_TSilentHillOptions.h"
+#include "../../SrcCore/GMesh/GMAnimMesh.h"
+static TMatrix4 s_playerMat;
+static TMatrix4 s_cameraMat;
 
 
 
@@ -255,21 +254,21 @@ void IVerminManager::TVermin::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTIO
 
 
 
-void IVerminManager::TVermin::Reset() // STUB: SHH 0x10ec23d0 // Awaiting a byte comparison for the loop locals.
+void IVerminManager::TVermin::Reset() // FUNCTION: SHH 0x10ec23d0
 {
-	for (unsigned int i = 0, n = m_dMesh.Length(); i < n; i++)
+	for (unsigned int i = 0, numi = m_dMesh.Length(); i < numi; i++)
 		m_dMesh.At(i).Reset();
 
-	for (unsigned int i = 0, n = m_dState.Length(); i < n; i++)
+	for (unsigned int i = 0, numi = m_dState.Length(); i < numi; i++)
 		m_dState.At(i).Reset();
 }
 
-void IVerminManager::TVermin::PreCache() // STUB: SHH 0x10ec2470 // Awaiting a byte comparison for the loop locals.
+void IVerminManager::TVermin::PreCache() // FUNCTION: SHH 0x10ec2470
 {
-	for (unsigned int i = 0, n = m_dMesh.Length(); i < n; i++)
+	for (unsigned int i = 0, numi = m_dMesh.Length(); i < numi; i++)
 		m_dMesh.At(i).PreCache();
 
-	for (unsigned int i = 0, n = m_dState.Length(); i < n; i++)
+	for (unsigned int i = 0, numi = m_dState.Length(); i < numi; i++)
 		m_dState.At(i).PreCache();
 }
 
@@ -344,6 +343,8 @@ bool IVerminManager::InitXML() // FUNCTION: SHH 0x10ec2890 // The resource-loadi
 	}
 	return true;
 }
+
+
 
 
 void IVerminManager::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10ec2970
@@ -656,36 +657,38 @@ IVerminSystem::TVermin::~TVermin() // STUB: SHH 0x10ec3640 // The mesh loop and 
 
 
 
-// STUB: SHH 0x10ec4b60 // Needs the Havok animation transitions and runtime state selection.
+bool IVerminSystem::TVermin::SetState(TIDString stateName) // FUNCTION: SHH 0x10ec4b60
+{
+	m_timer = 0.0f;
 
+	IVerminManager::TVermin::TState* pXMLState = static_cast<IVerminManager*>(IVerminManager::GetSingleton())->FindState(m_pXMLVermin, stateName);
+	if (!pXMLState)
+		return false;
 
+	IVerminManager::TVermin::TMesh* pXMLMesh = static_cast<IVerminManager*>(IVerminManager::GetSingleton())->FindMesh(m_pXMLVermin, pXMLState->m_idsMeshName);
+	if (!pXMLMesh)
+		return false;
 
+	m_pXMLState = pXMLState;
 
+	TGMMesh* pMesh = 0;
+	for (unsigned int i = 0, numi = m_dpMesh.Length(); i < numi; i++)
+	{
+		if (!StrICmp(m_dpMesh[i]->GetName(), pXMLMesh->m_meshSpec.m_file.GetFile(REMOVE_EXT)))
+		{
+			pMesh = m_dpMesh[i];
+			i = numi;
+		}
+	}
 
+	m_pMesh = pMesh;
+	m_pAnimMesh = rtti_cast<TGMAnimMesh>(m_pMesh);
 
+	if (!m_pXMLState->m_idsAnimationName.IsEmpty())
+		m_pMesh->TweenToAnimation(0, m_pXMLState->m_AnimationHandle, 1.0f, 0.0f, 0.0f, -1.0f, true, 1.0f);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 
@@ -1165,31 +1168,28 @@ IVerminSystem::~IVerminSystem() // FUNCTION: SHH 0x10ec8480
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+int IVerminSystem::SlayEd_Tick(float fElapsed) // FUNCTION: SHH 0x10ec8710
+{
+	bool bDirty = false;
+	for (unsigned int i = 0, numi = m_dVerminTemplate.Length(); i < numi; i++)
+	{
+		TVerminTemplate& verminTemplate = m_dVerminTemplate.At(i);
+		for (unsigned int j = 0, numj = verminTemplate.m_dpSplines.Length(); j < numj; j++)
+		{
+			IPointSpline* pSpline = verminTemplate.m_dpSplines.At(j);
+			while (pSpline)
+			{
+				if (pSpline->unk231)
+					bDirty = true;
+				pSpline->unk231 = false;
+				pSpline = pSpline->m_pNextPoint;
+			}
+		}
+	}
+	if (bDirty)
+		return Parent::SlayEd_Tick(fElapsed) | 2;
+	return Parent::SlayEd_Tick(fElapsed);
+}
 
 void IVerminSystem::Prop_Serialize() // FUNCTION: SHH 0x10ec8820
 {
@@ -1198,92 +1198,92 @@ void IVerminSystem::Prop_Serialize() // FUNCTION: SHH 0x10ec8820
 	GetClassScriptDef()->Prop_AddInstPtrList("ReactTo", m_dpReactTo, 64, 0)->SetHelpText("Link to any IObject that the vermin should react to.")->nSlayEdPropType = 2;
 }
 
-void IVerminSystem::PreCache() // STUB: SHH 0x10ec88d0 // Awaiting a byte comparison for the loop locals.
+void IVerminSystem::PreCache() // FUNCTION: SHH 0x10ec88d0
 {
 	IStandard->base.pIF->pRes->BeginStreamGroup(-1);
 
 
-	for (unsigned int i = 0, n = m_dVerminTemplate.Length(); i < n; i++)
+	for (unsigned int i = 0, numi = m_dVerminTemplate.Length(); i < numi; i++)
 		m_dVerminTemplate.At(i).PreCache();
 
 	IStandard->base.pIF->pRes->EndStreamGroup();
 }
 
-// STUB: SHH 0x10ec8950 // Needs the spline and bound initialization and the runtime vermin spawn loop.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10ec8cd0 // Needs the per-vermin timer and completion branches.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void IVerminSystem::Trigger() // STUB: SHH 0x10ec8f70 // The loop counter and cached array length occupy different stack slots.
+void IVerminSystem::InitInLevel() // FUNCTION: SHH 0x10ec8950
+{
+	if (!ISplineManager::s_pSplineManager)
+		TGO::Object_Spawn(ISplineManager::GetClassScriptDef(), 0, m4Identity);
+
+	IStandard->base.pIF->pRes->BeginStreamGroup(-1);
+	Parent::InitInLevel();
+
+	unsigned int size = 0;
+	for (unsigned int i = 0, numi = m_dVerminTemplate.Length(); i < numi; i++)
+		size += m_dVerminTemplate[i].m_numVermin;
+
+	m_dVermin.SetAllocLength(size);
+
+	for (unsigned int i = 0, numi = m_dVerminTemplate.Length(); i < numi; i++)
+	{
+		if (m_dVerminTemplate[i].InitInLevel())
+		{
+			for (unsigned int j = 0; j < static_cast<unsigned int>(m_dVerminTemplate[i].m_numVermin); j++)
+			{
+				TVermin& vermin = m_dVermin.AddAndGet(TVermin());
+				vermin.Init(this, &m_dVerminTemplate[i]);
+				if (j < static_cast<unsigned int>(m_dVerminTemplate[i].m_dpSpawnPoint.Length()))
+				{
+					vermin.m_matWorld = m_dVerminTemplate[i].m_dpSpawnPoint[j]->Mtx_GetWorld();
+					vermin.m_bStayInStateUntilReact = true;
+				}
+			}
+		}
+	}
+
+	IStandard->base.pIF->pRes->EndStreamGroup();
+}
+
+
+
+void IVerminSystem::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10ec8cd0
+{
+	Parent::Tick(params);
+
+	TTimerManager::PushTimer(__FILE__, __LINE__, "VerminSystemTick");
+
+	s_cameraMat = TGO::GetCamera()->Mtx_GetWorld();
+	s_playerMat = TGO::GetPlayer()->Mtx_GetWorld();
+
+	m_bDone = true;
+	for (unsigned int i = 0, numi = m_dVermin.Length(); i < numi; i++)
+		m_dVermin[i].Tick(params.elapsed);
+
+	if (m_bDone)
+		SetManagerFlags(managerFlags & ~MANAGERFLAG_UNK8);
+
+	if (TGSilentHillInterface::GetInterface()->GetOptions().m_bVerminSystemDebug)
+	{
+		for (unsigned int i = 0, numi = m_dVerminTemplate.Length(); i < numi; i++)
+		{
+			TVerminTemplate& verminTemplate = m_dVerminTemplate[i];
+			for (unsigned int j = 0, numj = verminTemplate.m_dpSplineCR.Length(); j < numj; j++)
+			{
+				verminTemplate.m_dpSplineCR[j]->RenderSpline(TGSilentHillInterface::GetInterface()->GetOptions().m_SplineIncrement, true);
+				verminTemplate.m_dpSplineCR[j]->RenderVolume(TGSilentHillInterface::GetInterface()->GetOptions().m_SplineIncrement, true);
+			}
+		}
+	}
+
+
+
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+}
+
+void IVerminSystem::Trigger() // FUNCTION: SHH 0x10ec8f70
 {
 	SetManagerFlags(managerFlags | MANAGERFLAG_UNK8);
 
-	for (unsigned int i = 0, count = m_dVermin.Length(); i < count; ++i)
+	for (unsigned int i = 0, numi = m_dVermin.Length(); i < numi; ++i)
 	{
 		TVermin& vermin = m_dVermin.At(i);
 		vermin.m_bSkip = false;
@@ -1317,35 +1317,34 @@ void IVerminSystem::UnTrigger() // FUNCTION: SHH 0x10ec9070
 
 
 
-
-
+const char* g_verminSplineStart[2] = { "Start Spawning", "Start Dispersed" };
+const char* g_vemrinSplineBehavior[5] = { "Trigger to Restart", "Trigger to Reverse", "Restart until Untrigger", "Reverse until Untrigger", "Roam" };
 
 IVerminSystem::TVerminTemplate::TVerminTemplate() // FUNCTION: SHH 0x10ec9090
 : m_splineBehavior(2), m_splineStart(0), m_bStayAtSpawnPointUntilReact(false), m_numVermin(1), m_spawnTime(0.0f), m_minScale(1.0f), m_maxScale(1.0f), m_minSpeed(1.0f), m_maxSpeed(1.0f)
 {
 }
-// STUB: SHH 0x10ec91e0 // Needs the spline property tables and matching group-list registration.
+void IVerminSystem::TVerminTemplate::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10ec91e0
+{
+	if (!unk000.Length())
+		unk000.Add(TIDStringLiteral("None"));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	pScriptDef->Prop_AddDataDrpIDStr("Vermin", m_idsVerminName, 0, unk000)->SetHelpText("Select the vermin");
+	pScriptDef->Prop_AddInt("Number of Vermin", m_numVermin, 0, 1, 0x7fffffff)->SetHelpText("How many vermin of this type should the system have");
+	pScriptDef->Prop_AddFlt("Spawn Time", m_spawnTime, 0, 0.0f, 1e38f)->SetHelpText("Over how much time shoud these randomly spawn");
+	pScriptDef->Prop_AddInstPtrList("Splines", m_dpSplines, 64, 0)->SetHelpText("Spline the vermin should path on")->nSlayEdPropType = 2;
+	pScriptDef->Prop_AddIntList("SplineID", m_dSplineID, 64, 6, 0x80000000, 0x7fffffff);
+	pScriptDef->Prop_AddDrp("Spline Behavior", m_splineBehavior, 0, g_vemrinSplineBehavior, 5)->SetHelpText("Determines the behavior of the spline.");
+	pScriptDef->Prop_AddDrp("Spline Start", m_splineStart, 0, g_verminSplineStart, 2)->SetHelpText("Determines if the vermin should start already dispersed or start normaly.");
+	pScriptDef->Prop_AddInstPtrList("SpawnPoint", m_dpSpawnPoint, 64, 0)->SetHelpText("Link to any IObject that the vermin should spawn at.");
+	pScriptDef->Prop_AddBool("StayAtSpawnPointUntilReact", m_bStayAtSpawnPointUntilReact, 0)->SetHelpText("This will not let the vermin change state until they go into reaction.");
+	pScriptDef->Prop_AddInstPtrList("Bounds", m_dpBounds, 64, 0)->SetHelpText("Link to any IBound.");
+	pScriptDef->Prop_AddFlt("Min Scale", m_minScale, 0, 0.01f, 1e38f)->SetHelpText("The minmum scale to randomly apply to each vermin");
+	pScriptDef->Prop_AddFlt("Max Scale", m_maxScale, 0, 0.01f, 1e38f)->SetHelpText("The maximum scale to randomly apply to each vermin");
+	pScriptDef->Prop_AddFlt("Min Speed", m_minSpeed, 0, 0.01f, 1e38f)->SetHelpText("The minmum speed scale to randomly apply to each vermin");
+	pScriptDef->Prop_AddFlt("Max Speed", m_maxSpeed, 0, 0.01f, 1e38f)->SetHelpText("The maximum speed scale to randomly apply to each vermin");
+	pScriptDef->Prop_AddInstPtrList("ReactTo", m_dpReactTo, 64, 0)->SetHelpText("Link to any IObject that the vermin should react to.");
+}
 
 
 
@@ -1406,45 +1405,65 @@ void IVerminSystem::TVerminTemplate::PreCache() // FUNCTION: SHH 0x10ec9ef0
 	static_cast<IVerminManager*>(IVerminManager::GetSingleton())->PreCacheVerminTemplate(m_idsVerminName);
 }
 
-// STUB: SHH 0x10ec9f30 // Needs the retail spline references and vermin template initialization.
+bool IVerminSystem::TVerminTemplate::InitInLevel() // FUNCTION: SHH 0x10ec9f30
+{
+	if (!static_cast<IVerminManager*>(IVerminManager::GetSingleton())->InitVerminTemplate(m_idsVerminName))
+		return false;
+
+	for (unsigned int i = 0, num = m_dSplineID.Length(); i < num; i++)
+	{
+		TSplineCR* pSpline = ISplineManager::GetSplineManager()->GetSpline(m_dSplineID[i]);
+		if (pSpline)
+			m_dpSplineCR.Add(pSpline);
+	}
+
+	if (!m_dpSplineCR.Length() && !m_dpBounds.Length())
+		return false;
+
+	return true;
+}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void IVerminSystem::TVerminTemplate::InBound(const TVector& position, TArray<IInstancePtr<IBound> >& dpBounds) // STUB: SHH 0x10eca010 // Verify bound-pointer expansion and virtual slot.
+void IVerminSystem::TVerminTemplate::InBound(const TVector& position, TArray<IInstancePtr<IBound> >& dpBounds) // FUNCTION: SHH 0x10eca010
 {
 	dpBounds.Clear();
-	for (unsigned int i = 0, n = m_dpBounds.Length(); i < n; i++)
+	for (unsigned int i = 0, num = m_dpBounds.Length(); i < num; i++)
 	{
 		if (m_dpBounds.At(i)->InBound(position))
 			dpBounds.Add(m_dpBounds.At(i));
 	}
 }
 
-IBound* IVerminSystem::TVerminTemplate::InBound(const TVector& position) // STUB: SHH 0x10eca0c0 // Verify bound-pointer expansion and virtual slot.
+IBound* IVerminSystem::TVerminTemplate::InBound(const TVector& position) // FUNCTION: SHH 0x10eca0c0
 {
-	for (unsigned int i = 0, n = m_dpBounds.Length(); i < n; i++)
+	for (unsigned int i = 0, num = m_dpBounds.Length(); i < num; i++)
 	{
 		if (m_dpBounds.At(i)->InBound(position))
 			return m_dpBounds.At(i);
 	}
 	return 0;
 }
-// STUB: SHH 0x10eca170 // Needs the resource streaming callback registration sequence.
+void IVerminSystem::RegisterStreamingCallbacks() // STUB: SHH 0x10eca170
+{
+	for (unsigned int i = 0, numi = m_dVerminTemplate.Length(); i < numi; i++)
+	{
+		IVerminManager::TVermin* pVermin = static_cast<IVerminManager*>(IVerminManager::GetSingleton())->FindVermin(m_dVerminTemplate[i].m_idsVerminName);
+		if (pVermin)
+		{
+			for (unsigned int iMesh = 0, nMesh = pVermin->m_dMesh.Length(); iMesh < nMesh; iMesh++)
+			{
+				TResource<TRndModel> pTemplate;
+				TFileName fileName;
+				pVermin->m_dMesh.At(iMesh).m_meshSpec.GetResourceLockName(fileName);
+				TFileName lowerName(fileName.GetFile(REMOVE_EXT), LOWERCASE);
+				IStandard->base.pIF->pRes->GetResource(pTemplate, lowerName, RESOURCETYPE_MODEL);
+				if (pTemplate.CanBeStreamed())
+					IStandard->base.pIF->pStreamMgr->RegisterInstanceCallback(pTemplate.m_pResBase, this, 0, StreamingCallbackLoad, 0, 0, 0);
+			}
+		}
+	}
+}
 
 
 
@@ -1459,38 +1478,18 @@ IBound* IVerminSystem::TVerminTemplate::InBound(const TVector& position) // STUB
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10eca3a0 // Needs the resource streaming callback and active mesh traversal.
-
-
-
-
-
-
-
-
-
-
-
-
+void IVerminSystem::StreamingCallbackLoad(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x10eca3a0
+{
+	IVerminSystem* pSystem = static_cast<IVerminSystem*>(pThisInstance);
+	if (pSystem)
+	{
+		for (unsigned int iVermin = 0, nVermin = pSystem->m_dVermin.Length(); iVermin < nVermin; iVermin++)
+		{
+			TVermin& vermin = pSystem->m_dVermin.At(iVermin);
+			vermin.StreamingCallbackLoad();
+		}
+	}
+}
 
 
 
@@ -1841,7 +1840,7 @@ template IInstance* TScriptDefTemplate<IVerminSystem>::CreateInstance();
 template TTypeInfoPrim TScriptDefTemplate<IVerminSystem>::GetTypeInfo();
 // FUNCTION: SHH 0x10ed9950 ?CreateDefaultInstance@?$TScriptDefTemplate@UIVerminSystem@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<IVerminSystem>::CreateDefaultInstance();
-// STUB: SHH 0x10ecf600 ??$Prop_AddInstPtrList@UIPointSpline@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$TArray@U?$IInstancePtr@UIPointSpline@@@@@@FG@Z // Needs the PC IPointSpline declaration with its RTTI accessor.
+// FUNCTION: SHH 0x10ecf600 ??$Prop_AddInstPtrList@UIPointSpline@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$TArray@U?$IInstancePtr@UIPointSpline@@@@@@FG@Z // Needs the PC IPointSpline declaration with its RTTI accessor.
 // FUNCTION: SHH 0x10ecf6c0 ??$Prop_AddInstPtrList@UIBound@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$TArray@U?$IInstancePtr@UIBound@@@@@@FG@Z // Verify the bound property instance.
 template TProperty* TScriptDef::Prop_AddInstPtrList<IBound>(const char*, TArray<IInstancePtr<IBound> >&, short, unsigned short);
 // FUNCTION: SHH 0x10ecf780 ??_G?$TArray@UTMesh@TVermin@IVerminManager@@@@UAEPAXI@Z

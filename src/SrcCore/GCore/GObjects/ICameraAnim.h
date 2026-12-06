@@ -55,7 +55,7 @@ struct TAnimatedCameraPotentialPathSet
 	{}
 	~TAnimatedCameraPotentialPathSet() {}
 	GCORE_API void AddPotentialPath(const TAnimatedCameraPotentialPath& potentialPath);
-	void RemoveAllPotentialPaths();
+	void RemoveAllPotentialPaths() { m_numPotentialPaths = 0; }
 	int GetNumPotentialPaths() const;
 	void SetChooseLeastObscuredAsLastResort(bool);
 	bool IsChoosingLeastObscuredOK() const;

@@ -33,16 +33,16 @@ const char* ExplosionTriggerTypeStrings[3] = { "contact", "timer", "proximity" }
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../GMesh/GMAnimMeshAHO.h"
 #include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
-
-
-
-
-
-
-
-
-
-
+#include "IExplosion.h"
+#include "IScreenShake.h"
+#include "GPhysicsInterface.h"
+#include "../../GHavokPhysics/HavokShapes.h"
+#include "../../GScriptCore/ScriptCharacter.h"
+#include "StdTimer.h"
+#include "../../GMesh/GMAttachment.h"
+#include "../../../Slayer/Engine/eGraphics/Scene/RndScene.h"
+#include "../../GHavokPhysics/HavokCollisionSystem.h"
+#include "../../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
 
 
 
@@ -1358,15 +1358,106 @@ void GetRBBounds(TArray<TMeshBoundInfo::TBound const *>& dBound, const TMeshBoun
 
 
 
+void TWeaponProjectile::SetData(const TWeaponProjectileTemplate* data, IObject* pobjOrigin, const TProjectileInfo& origin, IObject* pobjTarget, const TProjectileInfo& target, int lFXType, IObject* pobjOwner) // FUNCTION: SHH 0x104c5940
+{
+	TTimerManager::PushTimer(__FILE__, __LINE__, "ProjectileSetData");
+
+	TMatrix4 mOrigin;
+	if (pobjOrigin)
+	{
+		TProjectileManager::GetOrigin(&mOrigin, pobjOrigin, origin);
+	}
+	else
+	{
+		mOrigin.Identity();
+		mOrigin.rl = origin.offset;
+
+
+		ASSERT(!origin.m_pAttach && !target.bAngledShot && !(target.bUseDirection && !target.m_bWorldDirection));
+	}
+	TVector vAxis;
+	TProjectileManager::GetAxis(&vAxis, mOrigin, pobjTarget, target);
+	m_templateData = data;
+	m_spawnPosition = mOrigin.rl;
+	m_ownerID = pobjOrigin ? pobjOrigin->GetID() : 0;
+	m_characterOwnerID = pobjOwner ? pobjOwner->GetID() : 0;
+	m_direction = vAxis;
+	m_position = mOrigin.rl;
+	m_trailDrawn = false;
 
+	if (origin.m_pAttach)
+		m_gunMuzzleMatrix = origin.m_pAttach->GetWorld();
+	else
+		m_gunMuzzleMatrix = mOrigin;
 
+	ICharacter* pCharOwner = rtti_cast<ICharacter>(pobjOwner);
+	m_attackerSequence = pCharOwner ? pCharOwner->pState->GetCurrentSequence() : 0;
 
+	m_physClass = PHYSICS_CLASS_PROJECTILE;
+	m_physClassTest = data->m_RoundInfo.m_collisionBehavior ? data->m_RoundInfo.m_collisionBehavior->m_testAgainstFlags : 0x451c;
 
+	bool status = false;
+	if (data->m_RoundInfo.m_MeshInfo.m_file.GetFileLen() > 0)
+	{
+		m_Mesh = new TGMMesh();
+		status = m_Mesh->Load(data->m_RoundInfo.m_MeshInfo);
+		if (status)
+		{
+			m_Mesh->m_pModel->AddToRenderList(TRndScene::GetDefaultWorldListID(), 1);
+			m_Mesh->Update_Base(mOrigin, 0.0f, 1.0f, TVector::ZERO);
+		}
+	}
 
+	physics::TRigidBody* projectileBody = 0;
+	if (data->m_RoundInfo.m_motionBehavior && data->m_RoundInfo.m_motionBehavior->m_Mass != 0.0f)
+	{
+		if (status)
+		{
+			TArray<physics::TCollisionRep*> repList;
+			physics::TRigidBodyProps props(m_physClass);
+			props.m_motionType = physics::TRigidBodyProps::Projectile;
+			props.m_userData = this;
+			if (m_Mesh->m_pCollisionFileData.IsPtrValid())
+			{
+				TProjectileManager::GetInstance()->GetPhysics()->LoadPhysicsData(props, m_Mesh->m_pCollisionFileData.GetPtr(), &repList);
+			}
+			for (int i = 0; i < repList.Length(); i++)
+			{
+				projectileBody = rtti_cast<physics::TRigidBody>(repList[i]);
+				if (projectileBody)
+					break;
+			}
+		}
 
+		if (!projectileBody)
+		{
+			physics::TShapeCreator* customShape = physics::BeginCustomShape();
+			customShape->AddShape(physics::CreateShape(physics::TSphereProps(2.0f), physics::TShapeProps()), TMatrix4::IDENTITY);
+			physics::TRigidBodyProps props(m_physClass);
+			props.m_motionType = physics::TRigidBodyProps::Projectile;
+			projectileBody = physics::collision::CreateRigidBody(TProjectileManager::GetInstance(), props, physics::EndCustomShape(customShape));
+		}
+	}
 
+	if (projectileBody)
+	{
+		projectileBody->Disable();
+		projectileBody->SetWorldTransform(mOrigin);
+		projectileBody->SetLinearVelocity(vAxis * data->m_MuzzleVelocity);
+		projectileBody->Enable();
+		m_collisionRep = projectileBody;
+	}
 
+	if (!data->m_RoundInfo.m_bulletTrailFXName.IsEmpty())
+	{
+		m_pFXEvent = IFXHandleManager::SpawnHandle(data->m_RoundInfo.m_bulletTrailFXName, 0);
+		m_pFXEvent->ProcEvent(TFXEvent(PEM_TRIGGER));
+	}
 
+	if (data->m_RoundInfo.m_lightBehavior)
+	{
+		data->m_RoundInfo.m_lightBehavior->BeginUpdate(this);
+	}
 
 
 
@@ -1395,99 +1486,8 @@ void GetRBBounds(TArray<TMeshBoundInfo::TBound const *>& dBound, const TMeshBoun
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+}
 
 
 
@@ -1970,232 +1970,232 @@ void TRoundTemplate::UpdateProjectile(TWeaponProjectile* proj, float elapsed) co
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TRoundTemplate::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x104c8720 // 4018/4018 (95.4%): +8B unused stack from declined inline in TXMLPropertyFormatter.hpp
+{
+	f.XML_Attr("Mesh", meshFile);
+	if (f.XML_IsReading())
+	{
+		m_MeshInfo.m_file.Set(meshFile);
+	}
+
+	f.XML_Attr("DamageType", m_RoundDamageType);
+	f.XML_Attr("TracerRate", m_TracerRate);
+	f.XML_Attr("TracerLifetime", m_tracerLifetime);
+	f.XML_Attr("TracerTexture", m_tracerTexture);
+	f.XML_Attr("TracerWidth", m_tracerWidth);
+	f.XML_Attr("TracerTexLength", m_tracerTexLength);
+	f.XML_Attr("TracerNumSegments", m_tracerNumSegments);
+	f.XML_Attr("TracerBaseAlphaMax", m_tracerBaseAlphaMax);
+	f.XML_Attr("TracerBaseAlphaMin", m_tracerBaseAlphaMin);
+	f.XML_Attr("TraceFromActualPos", m_traceFromActualPos);
+	f.XML_Attr("Lifetime", m_lifeTime);
+	f.XML_ElementList("RangeInformation", m_RoundRangeData);
+	f.XML_Attr("TrailFX", m_bulletTrailFXName);
+
+	if (f.XML_IsReading())
+	{
+		if (f.XML_IsBinary())
+		{
+			f.XML_Attr("HasMotion", m_bHasMotion);
+			if (m_bHasMotion)
+			{
+				m_motionBehavior = new TRoundBehaviorMotion();
+				f.XML_Element("MotionInfo", *m_motionBehavior);
+			}
+		}
+		else if (f.XML_ChildValueExists("MotionInfo"))
+		{
+			f.XML_Attr("HasMotion", m_bHasMotion);
+			m_bHasMotion = true;
+			m_motionBehavior = new TRoundBehaviorMotion();
+			f.XML_Element("MotionInfo", *m_motionBehavior);
+		}
+	}
+	else
+	{
+		if (m_motionBehavior)
+		{
+			m_bHasMotion = true;
+			f.XML_Attr("HasMotion", m_bHasMotion);
+			m_motionBehavior->XML_Serialize(f);
+		}
+		else
+		{
+			m_bHasMotion = false;
+			f.XML_Attr("HasMotion", m_bHasMotion);
+		}
+	}
+
+	if (f.XML_IsReading())
+	{
+		if (f.XML_IsBinary())
+		{
+			f.XML_Attr("HasHoming", m_bHasHoming);
+			if (m_bHasHoming)
+			{
+				m_homingBehavior = new TRoundBehaviorHoming();
+				f.XML_Element("HomingInfo", *m_homingBehavior);
+			}
+		}
+		else if (f.XML_ChildValueExists("HomingInfo"))
+		{
+			f.XML_Attr("HasHoming", m_bHasHoming);
+			m_bHasHoming = true;
+			m_homingBehavior = new TRoundBehaviorHoming();
+			f.XML_Element("HomingInfo", *m_homingBehavior);
+		}
+	}
+	else
+	{
+		if (m_homingBehavior)
+		{
+			m_bHasHoming = true;
+			f.XML_Attr("HasHoming", m_bHasHoming);
+			m_homingBehavior->XML_Serialize(f);
+		}
+		else
+		{
+			m_bHasHoming = false;
+			f.XML_Attr("HasHoming", m_bHasHoming);
+		}
+	}
+
+	if (f.XML_IsReading())
+	{
+		if (f.XML_IsBinary())
+		{
+			f.XML_Attr("HasExplosive", m_bHasExplosive);
+			if (m_bHasExplosive)
+			{
+				m_explosiveBehavior = new TRoundBehaviorExplosive();
+				f.XML_Element("ExplosiveInfo", *m_explosiveBehavior);
+			}
+		}
+		else if (f.XML_ChildValueExists("ExplosiveInfo"))
+		{
+			f.XML_Attr("HasExplosive", m_bHasExplosive);
+			m_bHasExplosive = true;
+			m_explosiveBehavior = new TRoundBehaviorExplosive();
+			f.XML_Element("ExplosiveInfo", *m_explosiveBehavior);
+		}
+	}
+	else
+	{
+		if (m_explosiveBehavior)
+		{
+			m_bHasExplosive = true;
+			f.XML_Attr("HasExplosive", m_bHasExplosive);
+			m_explosiveBehavior->XML_Serialize(f);
+		}
+		else
+		{
+			m_bHasExplosive = false;
+			f.XML_Attr("HasExplosive", m_bHasExplosive);
+		}
+	}
+
+	if (f.XML_IsReading())
+	{
+		if (f.XML_IsBinary())
+		{
+			f.XML_Attr("HasCollision", m_bHasCollision);
+			if (m_bHasCollision)
+			{
+				m_collisionBehavior = new TRoundBehaviorCollision();
+				f.XML_Element("CollisionInfo", *m_collisionBehavior);
+			}
+		}
+		else if (f.XML_ChildValueExists("CollisionInfo"))
+		{
+			f.XML_Attr("HasCollision", m_bHasCollision);
+			m_bHasCollision = true;
+			m_collisionBehavior = new TRoundBehaviorCollision();
+			f.XML_Element("CollisionInfo", *m_collisionBehavior);
+		}
+	}
+	else
+	{
+		if (m_collisionBehavior)
+		{
+			m_bHasCollision = true;
+			f.XML_Attr("HasCollision", m_bHasCollision);
+			m_collisionBehavior->XML_Serialize(f);
+		}
+		else
+		{
+			m_bHasCollision = false;
+			f.XML_Attr("HasCollision", m_bHasCollision);
+		}
+	}
+
+	if (f.XML_IsReading())
+	{
+		if (f.XML_IsBinary())
+		{
+			f.XML_Attr("HasGrow", m_bHasGrow);
+			if (m_bHasGrow)
+			{
+				m_growBehavior = new TRoundBehaviorGrow();
+				f.XML_Element("GrowInfo", *m_growBehavior);
+			}
+		}
+		else if (f.XML_ChildValueExists("GrowInfo"))
+		{
+			f.XML_Attr("HasGrow", m_bHasGrow);
+			m_bHasGrow = true;
+			m_growBehavior = new TRoundBehaviorGrow();
+			f.XML_Element("GrowInfo", *m_growBehavior);
+		}
+	}
+	else
+	{
+		if (m_growBehavior)
+		{
+			m_bHasGrow = true;
+			f.XML_Attr("HasGrow", m_bHasGrow);
+			m_growBehavior->XML_Serialize(f);
+		}
+		else
+		{
+			m_bHasGrow = false;
+			f.XML_Attr("HasGrow", m_bHasGrow);
+		}
+	}
+
+	if (f.XML_IsReading())
+	{
+		if (f.XML_IsBinary())
+		{
+			f.XML_Attr("HasLight", m_bHasLight);
+			if (m_bHasLight)
+			{
+				m_lightBehavior = new TRoundBehaviorLight;
+				f.XML_Element("LightInfo", *m_lightBehavior);
+			}
+		}
+		else if (f.XML_ChildValueExists("LightInfo"))
+		{
+			f.XML_Attr("HasLight", m_bHasLight);
+			m_bHasLight = true;
+			m_lightBehavior = new TRoundBehaviorLight;
+			f.XML_Element("LightInfo", *m_lightBehavior);
+		}
+	}
+	else
+	{
+		if (m_lightBehavior)
+		{
+			m_bHasLight = true;
+			f.XML_Attr("HasLight", m_bHasLight);
+			m_lightBehavior->XML_Serialize(f);
+		}
+		else
+		{
+			m_bHasLight = false;
+			f.XML_Attr("HasLight", m_bHasLight);
+		}
+	}
+}
 
 
 
@@ -2268,58 +2268,57 @@ void TRoundBehaviorLight::BeginUpdate(TWeaponProjectile* proj) // FUNCTION: SHH 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TRoundBehaviorLight::UpdateProjectile(TWeaponProjectile* proj, float elapsed) // FUNCTION: SHH 0x104c9aa0
+{
+	if (proj->GetLightFadeUp())
+	{
+		if (proj->GetLightFadeElapsed() < m_lightFadeInTime)
+		{
+			proj->SetLightFadeElapsed(proj->GetLightFadeElapsed() + elapsed);
+		}
+		else if (proj->GetLightFadeElapsed() >= m_lightFadeInTime)
+		{
+			if (proj->GetLightLifetimeElapsed() < m_lightLifetime)
+			{
+				proj->SetLightLifetimeElapsed(proj->GetLightLifetimeElapsed() + elapsed);
+			}
+			else if (m_lightLifetime > 0.0f && proj->GetLightLifetimeElapsed() >= m_lightLifetime)
+			{
+				proj->SetLightFadeUp(false);
+				proj->SetLightFadeElapsed(0.0f);
+			}
+		}
+		float intensity = m_lightIntensity * MathMin(proj->GetLightFadeElapsed() / m_lightFadeInTime, 1.0f);
+		if (proj->GetLight())
+		{
+			proj->GetLight()->SetColor(m_lightColor * intensity);
+		}
+	}
+	else
+	{
+		if (proj->GetLightFadeElapsed() < m_lightFadeOutTime)
+		{
+			proj->SetLightFadeElapsed(proj->GetLightFadeElapsed() + elapsed);
+			float intensity = m_lightIntensity * (1.0f - MathMin(proj->GetLightFadeElapsed() / m_lightFadeOutTime, 1.0f));
+			if (proj->GetLight())
+			{
+				proj->GetLight()->SetColor(m_lightColor * intensity);
+			}
+		}
+		else if (proj->GetLight())
+		{
+			if (!proj->GetDeleteLight())
+			{
+				proj->SetDeleteLight(true);
+			}
+			else
+			{
+				proj->GetLight()->MarkForDeletion();
+				proj->SetLight(0);
+			}
+		}
+	}
+}
 
 
 
@@ -2364,62 +2363,61 @@ TRoundBehaviorExplosive::TRoundBehaviorExplosive() // FUNCTION: SHH 0x104ca030
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TRoundBehaviorExplosive::BeginUpdate(TWeaponProjectile* proj) // FUNCTION: SHH 0x104ca090
+{
+	if (proj->m_bDeleteMe)
+		return;
+	IExplosion* pExplosion = static_cast<IExplosion*>(TGO::Object_SpawnBegin(IExplosion::GetClassScriptDef()));
+	if (pExplosion)
+	{
+		TExplosionProperties explosionProps;
+		const TAreaInformation& blastInfo = proj->GetData()->m_RoundInfo.m_explosiveBehavior->m_PrimaryBlast;
+		explosionProps.m_fxID = blastInfo.m_Explosion;
+		explosionProps.mSound.Init(IExplosion::GetClassScriptDef(), *blastInfo.m_SoundName);
+		explosionProps.m_startRadius = blastInfo.m_Radius;
+		explosionProps.m_endRadius = blastInfo.m_RadiusFalloff + blastInfo.m_Radius;
+		explosionProps.m_explosionForce = blastInfo.m_Force;
+		explosionProps.m_maxDamage = blastInfo.m_Damage;
+		explosionProps.m_minDamage = blastInfo.m_FalloffMinDamage;
+		explosionProps.m_lifetime = blastInfo.m_Duration;
+		explosionProps.m_explodeOnce = true;
+		explosionProps.m_hitReactingCharacters = true;
+		explosionProps.m_attenuateDamage = true;
+		explosionProps.m_attenuateForce = false;
+		pExplosion->m_props = explosionProps;
+		pExplosion->OnlyCauseDamageTo(0);
+		if (TGO::Object_SpawnEnd(pExplosion, 0, m4Identity, true))
+		{
+			TMatrix4 world(true);
+			world.rl = proj->GetPosition();
+			pExplosion->Mtx_SetWorld(world, true);
+			pExplosion->Trigger();
+			if (blastInfo.m_ShakeScreen)
+			{
+				IScreenShake* newShake = static_cast<IScreenShake*>(TGO::Object_Spawn(IScreenShake::GetClassScriptDef(), 0, world));
+				if (newShake)
+				{
+					float dist = (TVector(world.rl) - TGO::GetCamera()->Mtx_GetPosition()).Length();
+					if (dist <= 1000.0f)
+					{
+						newShake->m_fDuration = 0.3f;
+						newShake->m_fMagnitude = (1.0f - dist / 1000.0f) * 9.0f;
+						newShake->m_fRadius = 1200.0f;
+						newShake->m_fFallOff = 0.5f;
+						newShake->m_bSpawnedDynamically = true;
+						newShake->m_bRumble = false;
+						newShake->m_bUseDirectionBias = false;
+						newShake->m_directionBias.Zero();
+						newShake->m_directionMagnitude.Zero();
+						newShake->m_directionBiasRotation = *world.Get_Matrix3();
+					}
+				}
+			}
+		}
+	}
+	proj->SetExplosiveArmed(false);
+	proj->DeleteNextTick();
+}
 
 
 

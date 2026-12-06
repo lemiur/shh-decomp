@@ -62,40 +62,40 @@ public:
 template <class T>
 inline T* StdAudioPool<T>::Acquire()
 {
-	unsigned int nStart = m_nNextFreeEvent;
+	int idEvent;
+	T* pItem;
+	unsigned int nOriginalNextFreeEvent = m_nNextFreeEvent;
 	++m_nNextFreeEvent;
 	unsigned int nLength = LengthLockless();
-	while (nStart != m_nNextFreeEvent)
+	while (nOriginalNextFreeEvent != m_nNextFreeEvent)
 	{
 		if (m_nNextFreeEvent >= nLength)
 			m_nNextFreeEvent = 0;
-		int id = GetLockless(m_nNextFreeEvent);
-		if (IsError(id))
+		idEvent = GetLockless(m_nNextFreeEvent);
+		if (IsError(idEvent))
 		{
 			++m_nNextFreeEvent;
 			continue;
 		}
-
-		T* pItem = Lock<T>(id);
+		pItem = Lock<T>(idEvent);
 		if (IsError(pItem))
 		{
 			++m_nNextFreeEvent;
 			continue;
 		}
-
 		if (pItem->m_bActive)
 		{
 			pItem->Unlock();
 			++m_nNextFreeEvent;
 			continue;
 		}
-		else
-		{
-			pItem->m_bActive = true;
-			++m_nAcquisitions;
-			return pItem;
-		}
+
+		pItem->m_bActive = true;
+		++m_nAcquisitions;
+		return pItem;
+
 	}
+
 
 
 

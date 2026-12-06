@@ -10,7 +10,7 @@
 #include "../../GHavokPhysics/HavokRigidBody.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
-#include "../../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
+#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
 
 
 
@@ -332,33 +332,33 @@ void IChunkSystemManager::StreamingCallbackLoad(TResource_Base* pMasterResource,
 	Mem_PopCategory("Stream_ChunkLoad");
 }
 
+void IChunkSystemManager::StreamingCallbackActivate(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x1050a610
+{
+	Mem_PushCategory("Stream_ChunkAct", MEMORYGROUP_PROGRAMMING);
+	TChunkMeshTemplate* pChunkMeshTemplate = static_cast<TChunkMeshTemplate*>(pThisInstance);
+	ASSERT(pChunkMeshTemplate != NULL);
+	ASSERTMSG(pChunkMeshTemplate->m_pMesh != NULL, TErrorString("Invalid mesh for chunk"));
+	ASSERT(pMasterResource != NULL && pMasterResource->m_type == RESOURCETYPE_MODEL);
 
+	if (pChunkMeshTemplate->m_chunkMeshes.Length() != 0)
+		return;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TArray<TRndMeshEntry> entries;
+	pChunkMeshTemplate->m_pMesh->m_pModel.m_pResBase->m_flags |= (Threading_GetCurrentThreadId() == TResourceManager::s_streamingThread) ? 4 : 2;
+	pChunkMeshTemplate->m_pMesh->m_pModel->GetMeshEntries(entries);
+	TGMMeshSpec chunkSpec = pChunkMeshTemplate->m_meshSpec;
+	int numMeshes = entries.Length();
+	for (int i = 0; i < numMeshes; ++i)
+	{
+		TRndMeshEntry& entry = entries[i];
+		int meshIdx = i; // NOTE: Original dead store (R36).
+		chunkSpec.m_baseMeshName = entry.name;
+		int handle = IChunkSystemManager::Instance()->CacheChunkMesh(pChunkMeshTemplate->m_pMesh, chunkSpec, pChunkMeshTemplate->m_iSegment, false);
+		if (handle != -1)
+			pChunkMeshTemplate->m_chunkMeshes.Add(handle);
+	}
+	Mem_PopCategory("Stream_ChunkAct");
+}
 
 
 

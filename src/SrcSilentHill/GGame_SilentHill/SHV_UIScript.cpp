@@ -1,4 +1,5 @@
 // SHV_UIScript.cpp -- Silent Hill UI script interfaces
+// include: c:\slayer\PC\Slayer\StdOs
 #include "SHV_UIScript.h"
 #include "SHV_SHELL_PopupMessage.h"
 #include "SHV_SHELL_LoadingScreen.h"
@@ -25,22 +26,21 @@
 #include "../../SrcCore/GCore/GObjects/CommandManager.h"
 #include "../../SrcCore/GCore/GObjects/ICameraControl.h"
 #include "../../SrcCore/GCore/GObjects/GO.h"
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "SHV_Main.h"
+#include "../../Slayer/Engine/eGraphics/MoviePlayer/RndPlaybackInterface.h"
+#include "SHV_SHELL_Options.h"
+#include "SHV_SHELL_CostumeScript.h"
+#include "SHV_SHELL_Credits.h"
+#include "SHV_ICharacterSilentHill.h"
+#include "SHV_JournalSystem.h"
+#include "SHV_MapSystem.h"
+#include "SHV_ObjectiveSystem.h"
+#include "SHV_TSilentHillLoadSaveInterface.h"
+#include "SHV_IPersistentData.h"
+#include "SHV_IInvestigation.h"
+#include "../../SrcCore/GCore/VariableSystem.h"
+#include "../../SrcCore/GCore/GObjects/ICinematicsManager.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
 
 
 
@@ -91,118 +91,131 @@ void _UI::TUISilentHillScriptInterface::ReceiveEvent(int eEventType) // FUNCTION
 	TUIScriptInterface::ReceiveEvent(eEventType);
 }
 
-// STUB: SHH 0x10dcebd0 bool _UI::TUISilentHillScriptInterface::CallScript(TIDString, TIDString) // Retail calls and control flow still to recover.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool _UI::TUISilentHillScriptInterface::CallScript(TIDString scriptName, TIDString scriptMessage) // FUNCTION: SHH 0x10dcebd0
+{
+	if (scriptName == TIDStringLiteral("SetDifficultyNormal"))
+	{
+		ICharacterSilentHill* pCharacter = rtti_cast<ICharacterSilentHill>(TGO::GetPlayer());
+		if (pCharacter)
+		{
+			pCharacter->Health_InitialSetup(100.0f, 100.0f);
+		}
+		IStandard->base.pIF->pDynamicParams->nDifficultyLevel = 0;
+		return true;
+	}
+	else if (scriptName == TIDStringLiteral("SetDifficultyHard"))
+	{
+		ICharacterSilentHill* pCharacter = rtti_cast<ICharacterSilentHill>(TGO::GetPlayer());
+		if (pCharacter)
+		{
+			pCharacter->Health_InitialSetup(50.0f, 50.0f);
+		}
+		IStandard->base.pIF->pDynamicParams->nDifficultyLevel = 1;
+		return true;
+	}
+	else if (scriptName == TIDStringLiteral("EnterDifficultyScreen"))
+	{
+		static_cast<ISilentHillJournalManager*>(ISilentHillJournalManager::GetSingleton())->ResetDatabase();
+		static_cast<ISilentHillMapManager*>(ISilentHillMapManager::GetSingleton())->ResetDatabase();
+		static_cast<ISilentHillObjectiveManager*>(ISilentHillObjectiveManager::GetSingleton())->ResetDatabase();
+
+		Sessions::TSilentHillLoadSaveInterface* pLoadSaveInterfaceInstance = Sessions::TSilentHillLoadSaveInterface::Instance();
+		pLoadSaveInterfaceInstance->ResetCurrentDeviceId();
+		Sessions::TSilentHillSaveGameData* pSaveGameData = pLoadSaveInterfaceInstance->GetGameData();
+
+		if (pLoadSaveInterfaceInstance->HasGameBeenBeaten() || (pSaveGameData && pSaveGameData->HasGameBeenBeaten()))
+		{
+			TVariableDefinition variableDef;
+			variableDef.m_name = TIDStringLiteral("Completed_Game");
+			variableDef.m_bValue = true;
+			variableDef.m_eType = VARTYPE_Bool;
+			TVariableSystem::GetInstance()->UpdateGlobalVariable(variableDef);
+		}
+
+		if (pLoadSaveInterfaceInstance->HasSeenUFOEnding() || (pSaveGameData && pSaveGameData->HasSeenUFOEnding()))
+		{
+			TVariableDefinition variableDef;
+			variableDef.m_name = TIDStringLiteral("Got_UFO");
+			variableDef.m_bValue = true;
+			variableDef.m_eType = VARTYPE_Bool;
+			TVariableSystem::GetInstance()->UpdateGlobalVariable(variableDef);
+		}
+
+		if (IStandard->base.pIF->pDynamicParams->nDifficultyLevel == 0)
+		{
+			_UI::TUIController* pController = GetManager()->GetScreenList()->GetCurrentScreen()->GetController("NormalListenerOn");
+			if (pController)
+			{
+				pController->Trigger(NULL);
+			}
+		}
+		else
+		{
+			_UI::TUIController* pController = GetManager()->GetScreenList()->GetCurrentScreen()->GetController("HardListenerOn");
+			if (pController)
+			{
+				pController->Trigger(NULL);
+			}
+		}
+	}
+	else if (scriptName == TIDStringLiteral("SaveCheckpoint"))
+	{
+		if (TSilentHillPersistentDataManager::GetInstance())
+		{
+			TSilentHillPersistentDataManager::GetInstance()->SaveCheckpoint();
+		}
+		return true;
+	}
+	else if (scriptName == TIDStringLiteral("UpdateFocusAnimationTarget"))
+	{
+		UpdateFocusAnimationTarget(scriptMessage);
+		return true;
+	}
+	else if (scriptName == TIDStringLiteral("QuitGame"))
+	{
+		Sessions::TSilentHillLoadSaveInterface::Instance()->DestroyCurrentGame();
+		return true;
+	}
+	else if (scriptName == TIDStringLiteral("CanPauseGame"))
+	{
+		if (TGO::Cine_IsCutsceneRunning())
+		{
+			return false;
+		}
+		if (static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->GetFader().IsFading())
+		{
+			return false;
+		}
+		if (static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->GetFader().IsFadedOut())
+		{
+			return false;
+		}
+		if (IInvestigation::AnInvestigationIsActive() && !IInvestigation::IsCurrentInvestigationInviting())
+		{
+			return false;
+		}
+		if (PopupMessage_IsActive())
+		{
+			return false;
+		}
+		if (Inspection_IsActive())
+		{
+			return false;
+		}
+		TString mapName;
+		TGO::Map_QueryName(mapName);
+		if (StrICmp(mapName.GetBufPtr(), "m15_010_010") == 0) return false;
+		if (StrICmp(mapName.GetBufPtr(), "M15_020") == 0) return false;
+		if (StrICmp(mapName.GetBufPtr(), "m15_030_010") == 0) return false;
+		if (StrICmp(mapName.GetBufPtr(), "M15_040") == 0) return false;
+		if (StrICmp(mapName.GetBufPtr(), "m15_045_010") == 0) return false;
+		if (StrICmp(mapName.GetBufPtr(), "M15_060") == 0) return false;
+		if (StrICmp(mapName.GetBufPtr(), "m09_050B_Lake") == 0) return false;
+		return true;
+	}
+
+	return TUIScriptInterface::CallScript(scriptName, scriptMessage);
+}
 bool _UI::TUISilentHillScriptInterface::IsHUDActive() const // FUNCTION: SHH 0x10dcfba0
 {
 	return IsScreenActive(TIDStringLiteral("HUD"));
@@ -218,57 +231,59 @@ void _UI::TUISilentHillScriptInterface::CleanupLevelData() // FUNCTION: SHH 0x10
 	TUIScriptInterface::CleanupLevelData();
 }
 
-// STUB: SHH 0x10dcfcd0 void _UI::TUISilentHillScriptInterface::CreateScripts() // Retail calls and control flow still to recover.
+void _UI::TUISilentHillScriptInterface::CreateScripts() // FUNCTION: SHH 0x10dcfcd0
+{
+	if (!IsScriptListEmpty())
+	{
+		return;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (!GetManager()->IsShell())
+	{
+		AddScript(new TUIMapScript(this));
+		AddScript(new TUIPopupMessageScript(this));
+		AddScript(new TUIObjectiveScript(this));
+		AddScript(new TUIJournalScript(this));
+		AddScript(new TUISelectionAnimationScript(this));
+		AddScript(new TUISelectionHighlightScript(this));
+		AddScript(new TUIBurnInTextScript(this));
+		AddScript(new TUISaveGameScript(this));
+		AddScript(new TUIOptionToggleScript(this));
+		AddScript(new TUIOptionSliderScript(this));
+		AddScript(new TUIHelpButtonScript(this));
+		AddScript(new TUIVideoScript(this));
+		AddScript(new TUICursorScript(this));
+		AddScript(new TUIControlsScript(this));
+		AddScript(new TUICombatWheelScript(this));
+		AddScript(new TUIInventoryWheelScript(this));
+		AddScript(new TUISubtitleScript(this));
+		AddScript(new TUITextMessageScript(this));
+		AddScript(new TUIStrugglePromptScript(this));
+		AddScript(new TUIDialogueTreeScript(this));
+		AddScript(new TUIAmmoCountScript(this));
+		AddScript(new TUIHealthBarScript(this));
+		AddScript(new TUIInspectionScript(this));
+		AddScript(new TUIReticuleScript(this));
+		AddScript(new TUICreditsScript(this));
+	}
+	else
+	{
+		AddScript(new TUIPopupMessageScript(this));
+		AddScript(new TUISelectionAnimationScript(this));
+		AddScript(new TUISelectionHighlightScript(this));
+		AddScript(new TUIBurnInTextScript(this));
+		AddScript(new TUICreditsScript(this));
+		AddScript(new TUISaveGameScript(this));
+		AddScript(new TUIOptionToggleScript(this));
+		AddScript(new TUIOptionSliderScript(this));
+		AddScript(new TUIStartScreenScript(this));
+		AddScript(new TUICostumeScript(this));
+		AddScript(new TUIVideoScript(this));
+		AddScript(new TUICursorScript(this));
+		AddScript(new TUIControlsScript(this));
+		AddScript(new TUIStartScript(this));
+	}
+}
 void _UI::TUISilentHillScriptInterface::PreCacheEvent() // FUNCTION: SHH 0x10dd0e00
 {
 	TUIScriptInterface::PreCacheEvent();
@@ -294,66 +309,65 @@ bool _UI::TUISilentHillScriptInterface::IsControllerRemovedPopupActive() // FUNC
 	return PopupMessage_IsCurrent(TIDStringLiteral("IDS_SHELL_CONTROLLER_REMOVED"))
 		|| PopupMessage_IsInQueue(TIDStringLiteral("IDS_SHELL_CONTROLLER_REMOVED"));
 }
-bool _UI::TUISilentHillScriptInterface::IsControllerInserted(int inputStream) // STUB: SHH 0x10dd0fb0 // Resolve the PC controller override and device local frame layout.
+bool _UI::TUISilentHillScriptInterface::IsControllerInserted(int inputStream) // FUNCTION: SHH 0x10dd0fb0
 {
 	// The PC release treats the controller as inserted before querying devices.
-	bool bControllerInserted = false;
+	bool bAlwaysInserted = false;
 
-	bControllerInserted = true;
+	bAlwaysInserted = true;
 
-	if (bControllerInserted)
+	if (bAlwaysInserted)
 	{
 		return true;
 	}
 	TEInterface* pInterface = IStandard->base.pIF;
-	TInputDevice* pDevice = pInterface->Input()->GetDevice(INPUT_DEVICE_CONTROLLER, static_cast<unsigned char>(inputStream));
-	if (pDevice && pDevice->IsEnabled())
+	TInputDevice* device = pInterface->Input()->GetDevice(INPUT_DEVICE_CONTROLLER, static_cast<unsigned char>(inputStream));
+	if (device && device->IsEnabled())
 	{
 		return true;
 	}
 	return false;
 }
-// STUB: SHH 0x10dd1020 void _UI::TUISilentHillScriptInterface::PollForController() // Retail calls and control flow still to recover.
+void _UI::TUISilentHillScriptInterface::PollForController() // FUNCTION: SHH 0x10dd1020
+{
+	if (TGO::GetTotalElapsedGameTimeWithPause() < 1.0f)
+		return;
 
+	if (TManager_SilentHill::GameMode() == 0)
+		return;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	unsigned char inputStream = static_cast<unsigned char>(GetPlayerInputStream());
+	if (IsControllerInserted(inputStream))
+	{
+		if (IsControllerRemovedPopupActive())
+		{
+			PopupMessage_Remove(TIDStringLiteral("IDS_SHELL_CONTROLLER_REMOVED"));
+			TRndPlaybackInterface::SetEnabledPlaybackForAllMovies(true);
+		}
+		if (m_bControllerRemovalFrozeGame)
+		{
+			TGO::ResumeFreezeState();
+			m_bControllerRemovalFrozeGame = false;
+		}
+	}
+	else if (!IsControllerInserted(inputStream) && !TGO::Cine_IsCutsceneRunning())
+	{
+		if (!IsControllerRemovedPopupActive())
+		{
+			TPopupMessageData messageData;
+			messageData.activeTime = -1.0f;
+			messageData.textTag = TIDStringLiteral("IDS_SHELL_CONTROLLER_REMOVED");
+			messageData.eType = (EPopupType)0;
+			PopupMessage_Queue(messageData, true);
+			TRndPlaybackInterface::SetEnabledPlaybackForAllMovies(false);
+		}
+		if (!TGO::IsGameFrozen())
+		{
+			TGO::OverrideFreezeState(true, true, true, false);
+			m_bControllerRemovalFrozeGame = true;
+		}
+	}
+}
 
 
 
@@ -910,36 +924,35 @@ void _UI::TUISilentHillScriptInterface::PauseIndicator_Disable() // FUNCTION: SH
 
 
 
-// STUB: SHH 0x10dd40d0 void _UI::TUISilentHillScriptInterface::UpdateFocusAnimationTarget(TIDString) // Retail calls and control flow still to recover.
+void _UI::TUISilentHillScriptInterface::UpdateFocusAnimationTarget(TIDString newTarget) // FUNCTION: SHH 0x10dd40d0
+{
+	TUIController* pBlurList = GetManager()->GetScreenList()->GetCurrentScreen()->GetController("RandomBlurList");
+	TUIController* pFlickerList = GetManager()->GetScreenList()->GetCurrentScreen()->GetController("RandomFlickerList");
 
+	if (pBlurList)
+	{
+		TArray<TUIController*> dChildren;
+		pBlurList->GetChildren(dChildren, false);
+		for (int i = 0; i < dChildren.Length(); ++i)
+		{
+			TUIControllerScreenItemModifier* pModifier = rtti_cast<TUIControllerScreenItemModifier>(dChildren[i]);
+			if (pModifier)
+				pModifier->SetTargetScreenItemName(newTarget);
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (pFlickerList)
+	{
+		TArray<TUIController*> dChildren;
+		pFlickerList->GetChildren(dChildren, false);
+		for (int i = 0; i < dChildren.Length(); ++i)
+		{
+			TUIControllerScreenItemModifier* pModifier = rtti_cast<TUIControllerScreenItemModifier>(dChildren[i]);
+			if (pModifier)
+				pModifier->SetTargetScreenItemName(newTarget);
+		}
+	}
+}
 
 
 

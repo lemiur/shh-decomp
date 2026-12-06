@@ -5,7 +5,7 @@
 #include "../Geometry/RndRenderable.h"
 #include "../../../Standard/StdDynArray.hpp"
 #include "../../../Standard/StdTrivialMemoryPool.h"
-
+#include "../../../StdGlobal/EGInterface.h"
 // path: Slayer\Engine\eGraphics\scene\RndLight.cpp
 
 unsigned int TRndProjectorLight::s_shaderConstantKey; // GLOBAL: SHH 0x11e0cc10
@@ -508,11 +508,11 @@ void TRndVertexLight::Update() // FUNCTION: SHH 0x110e9980
 
 }
 
-TRndPixelLight::~TRndPixelLight() // STUB: SHH 0x110e9a20 // The clone lookup and array cleanup still have a different unwind frame.
+TRndPixelLight::~TRndPixelLight() // FUNCTION: SHH 0x110e9a20
 {
-	if (m_pOwner && !(m_flags & RND_LIGHT_FLAG_CLONE))
+	if (GetCloneRef() && !(m_flags & RND_LIGHT_FLAG_CLONE))
 	{
-		s_clonedPixelForDelete.Add(static_cast<TRndPixelLight*>(m_pOwner));
+		s_clonedPixelForDelete.Add(static_cast<TRndPixelLight*>(GetCloneRef()));
 	}
 	if (m_objectCache.m_pStaticObjects)
 	{
@@ -585,41 +585,40 @@ TRndPixelLight::TRndPixelLight(TRndLightType ltype) // FUNCTION: SHH 0x110e9e70
 }
 
 
-void TRndPixelLight::Update() // STUB: SHH 0x110e9f20 // The point-light clip-plane and frustum-bound update is incomplete.
+void TRndPixelLight::Update() // FUNCTION: SHH 0x110e9f20
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_bIsDirty = false;
+	Matrix4Inverse(&m_viewMatrix, &m_matrix);
+	m_frustumHull.m_bound.m_center = m_matrix.rl;
+	m_frustumHull.m_bound.m_radius = GetRange();
+	float range = m_projection.m_far;
+	float width = range;
+	float nearClip;
+	m_usageFlags &= ~RND_CAMERA_2D;
+	if (m_type != RND_LIGHT_OMNI)
+	{
+		float halfOuter = GetOuter() * 0.5;
+		nearClip = 0.0f;
+		if (halfOuter <= double(3.1415927f * 0.25f))
+		{
+			width = tanf(halfOuter);
+		}
+		else if (halfOuter <= double(3.1415927f * 0.5f))
+		{
+			m_usageFlags |= RND_CAMERA_2D;
+		}
+		else
+		{
+			nearClip = -range * tanf(halfOuter - double(3.1415927f * 0.5f));
+			m_usageFlags |= RND_CAMERA_2D;
+		}
+	}
+	else
+	{
+		nearClip = -range;
+		m_usageFlags |= RND_CAMERA_2D;
+	}
+	BuildClipPlanes(m_clipPlanes, width, width, nearClip, range);
 
 
 
@@ -850,39 +849,38 @@ TRndProjectorLight::TRndProjectorLight(TRndLightType lightType, TRndLightAttenua
 
 
 
-void TRndProjectorLight::DefaultDestructor() // STUB: SHH 0x110ea860 // The sublight, frustum geometry, and shadow-cache teardown sequence is incomplete.
+void TRndProjectorLight::DefaultDestructor() // FUNCTION: SHH 0x110ea860
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TRndShadowMapAgent::UnregisterProjector(this);
+	TRndPortalAgent::CleanLightCache(this);
+	if (m_pTexture.IsPtrValid() && m_pTexture != TRndDisplayManager::m_pWhiteTexture)
+	{
+		if (TResourceManager::s_bUseResourceManager)
+		{
+			IStandard->base.pIF->Res()->Unlock(m_pTexture.m_pResBase, false, false);
+		}
+		else
+		{
+			m_pTexture.Free(false);
+		}
+		m_pTexture.m_pResBase = 0;
+	}
+	m_shadowMap.Free(true);
+	delete m_pSectorCache;
+	m_pSectorCache = 0;
+	for (unsigned int i = 1; i < 6; ++i)
+	{
+		delete m_pSubLight[i];
+	}
+	delete[] m_objectCache.m_pStaticObjects;
+	m_objectCache.m_pStaticObjects = 0;
+	m_objectCache.m_numStaticObjects = 0;
+	if (GetCloneRef() && !(m_flags & RND_LIGHT_FLAG_CLONE))
+	{
+		s_clonedProjectorsForDelete.Add(static_cast<TRndProjectorLight*>(GetCloneRef()));
+	}
+	delete m_pDynamicObjectsVisible;
+	delete m_pStaticObjectsVisible;
 
 
 
@@ -1565,7 +1563,7 @@ bool TRndProjectorLight::GenerateVisibleFrustumGeometry(TRndConvexHull& cameraHu
 // FUNCTION: SHH 0x110edf80 ?Shutdown@?$TRndStructPool@UTRndPixelLight@@@@QAEXXZ
 // FUNCTION: SHH 0x110ee080 ?Clear@?$TArray@PAUTRndProjectorLight@@@@QAEXXZ
 // FUNCTION: SHH 0x110ee100 ?Reset@?$TArray@PAUTRndProjectorLight@@@@QAEXXZ
-// STUB: SHH 0x110ee1b0 ?Add@?$TArray@PAUTRndProjectorLight@@@@QAEHABQAUTRndProjectorLight@@@Z // No reconstructed caller emits this array instance in its retail owner.
+// FUNCTION: SHH 0x110ee1b0 ?Add@?$TArray@PAUTRndProjectorLight@@@@QAEHABQAUTRndProjectorLight@@@Z
 // FUNCTION: SHH 0x110ee310 ?Clear@?$TArray@PAUTRndPixelLight@@@@QAEXXZ
 // FUNCTION: SHH 0x110ee390 ?Reset@?$TArray@PAUTRndPixelLight@@@@QAEXXZ
 // FUNCTION: SHH 0x110ee440 ?Add@?$TArray@PAUTRndPixelLight@@@@QAEHABQAUTRndPixelLight@@@Z
@@ -1574,8 +1572,8 @@ bool TRndProjectorLight::GenerateVisibleFrustumGeometry(TRndConvexHull& cameraHu
 // FUNCTION: SHH 0x110ee7a0 ??$pool_new@UTRndSceneList@@@@YAPAUTRndSceneList@@XZ
 // FUNCTION: SHH 0x110ee840 ?At@?$TArray@PAUTRndProjectorLight@@@@QAEAAPAUTRndProjectorLight@@H@Z
 // FUNCTION: SHH 0x110ee930 ?SetAllocLength@?$TArray@PAUTRndProjectorLight@@@@QAEXH@Z
-// STUB: SHH 0x110eeae0 ?Expand@?$TArray@PAUTRndProjectorLight@@@@AAEXH@Z // No reconstructed caller emits this array instance in its retail owner.
-// STUB: SHH 0x110eeb80 ?MoveToNewBuffer@?$TArray@PAUTRndProjectorLight@@@@AAEXXZ // No reconstructed caller emits this array instance in its retail owner.
+// FUNCTION: SHH 0x110eeae0 ?Expand@?$TArray@PAUTRndProjectorLight@@@@AAEXH@Z
+// FUNCTION: SHH 0x110eeb80 ?MoveToNewBuffer@?$TArray@PAUTRndProjectorLight@@@@AAEXXZ
 // FUNCTION: SHH 0x110eec30 ?At@?$TArray@PAUTRndPixelLight@@@@QAEAAPAUTRndPixelLight@@H@Z
 // FUNCTION: SHH 0x110eed20 ?SetAllocLength@?$TArray@PAUTRndPixelLight@@@@QAEXH@Z
 // FUNCTION: SHH 0x110eeed0 ?Expand@?$TArray@PAUTRndPixelLight@@@@AAEXH@Z

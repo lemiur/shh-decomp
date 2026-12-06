@@ -26,8 +26,8 @@ enum { TRIGGER_BEHAVIOR_SEQUENTIAL = 1, TRIGGER_BEHAVIOR_RANDOM = 2, TRIGGER_BEH
 static const double DEGREES_TO_RADIANS = 0.017453292f;
 #include "TCinematic.h"
 #include "TCinematics.h"
-
-
+#include "GPhysicsInterface.h"
+#include "../../GHavokPhysics/HavokShapes.h"
 
 
 
@@ -789,79 +789,79 @@ bool ITriggerBound::Init() // FUNCTION: SHH 0x104e0c20
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void BoundDescriptor::CreateBounds(IObject* pAttachedTo) // FUNCTION: SHH 0x104e0d30
+{
+	switch (m_boundShape)
+	{
+	case 0:
+		{
+			TMatrix4 mtx(m_matrix);
+			mtx.ry.Set(0.0f, 1.0f, 0.0f);
+			mtx.rx = mtx.ry % mtx.rz;
+			mtx.rx.Normalize();
+			mtx.rz = mtx.rx % mtx.ry;
+			m_matrix.Set(mtx);
+		}
+		break;
+	}
+
+	physics::InitPhysics(pAttachedTo, physics::TObjectParams());
+
+	physics::TShape boundshape(0);
+	switch (m_boundShape)
+	{
+	case 0:
+		boundshape = physics::CreateShape(physics::TCylinderProps(m_radius, m_height), physics::TShapeProps());
+		break;
+	case 1:
+		boundshape = physics::CreateShape(physics::TSphereProps(m_radius), physics::TShapeProps());
+		break;
+	case 2:
+		boundshape = physics::CreateShape(physics::TBoxProps(TVector(m_length * 0.5, m_height * 0.5, m_width * 0.5)), physics::TShapeProps());
+		break;
+	}
+
+	if (m_boundType == 0)
+	{
+		physics::TPhantomProps PhantomProps(m_physclass);
+		switch (m_boundShape)
+		{
+		case 0:
+			PhantomProps.m_offset = m_offset;
+			break;
+		case 1:
+			PhantomProps.m_offset = m_offset;
+			PhantomProps.m_offset.y += m_radius;
+			break;
+		case 2:
+			PhantomProps.m_offset = m_offset;
+			PhantomProps.m_offset.y += m_height * 0.5;
+			break;
+		}
+		physics::collision::CreatePhantom(pAttachedTo, PhantomProps, boundshape);
+	}
+	else if (m_boundType == 1)
+	{
+		physics::TRigidBodyProps RigidProps(m_physclass);
+		RigidProps.m_motionType = physics::TRigidBodyProps::Fixed;
+		RigidProps.m_data.m_options = physics::TRigidBodyData::CalculateMass;
+		switch (m_boundShape)
+		{
+		case 0:
+			RigidProps.m_offset = m_offset;
+			break;
+		case 1:
+			RigidProps.m_offset = m_offset;
+			RigidProps.m_offset.y += m_radius;
+			break;
+		case 2:
+			RigidProps.m_offset = m_offset;
+			RigidProps.m_offset.y += m_height * 0.5;
+			break;
+		}
+		physics::collision::CreateRigidBody(pAttachedTo, RigidProps, boundshape);
+	}
+}
 
 
 

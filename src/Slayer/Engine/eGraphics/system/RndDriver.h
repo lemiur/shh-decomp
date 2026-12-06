@@ -1,8 +1,6 @@
 #ifndef RNDDRIVER_H
 #define RNDDRIVER_H
 
-#include "RndDriver.hpp"
-
 enum TRndStateID
 {
 	RND_STID_ZTESTENABLE,
@@ -70,5 +68,7 @@ inline void TRndStateValue::Reset()
 	}
 	m_pValue = m_values;
 }
+
+#include "RndDriver.hpp"
 
 #endif

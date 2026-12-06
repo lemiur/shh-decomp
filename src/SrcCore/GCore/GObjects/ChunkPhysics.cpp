@@ -2,7 +2,12 @@
 #include "../../GHavokPhysics/HavokRigidBody.h"
 #include "GPhysicsInterface.h"
 #include "StdMathMatrix.h"
-
+#include "ChunkSystem.h"
+#include "../../GMesh/GMMesh.h"
+#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
+#include "../../GHavokPhysics/HavokCollisionSystem.h"
+#include "../../GHavokPhysics/HavokShapes.h"
+namespace ChunkSystem { static TSharedPhysicsProperties m_globalProps; }
 
 
 
@@ -30,25 +35,24 @@ ChunkSystem::TPhysicsBody::TPhysicsBody() // FUNCTION: SHH 0x1050d0a0
 	Reset();
 }
 
-// void ChunkSystem::TPhysicsBody::Reset() // STUB: SHH 0x1050d190 // Needs the retail control flow and member operations.
-// {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+void ChunkSystem::TPhysicsBody::Reset() // FUNCTION: SHH 0x1050d190
+{
+	m_state = STATE_Moving;
+	m_radius = 0.0f;
+	m_position.x = 0.0f; m_position.y = 0.0f; m_position.z = 0.0f;
+	m_pivot.Zero();
+	m_forces.Zero();
+	m_velocity.Zero();
+	m_angularVelocity.Zero();
+	m_orientation.Identity();
+	m_localBound.m_vMin.Set(-m_radius, -m_radius, -m_radius);
+	m_localBound.m_vMax.Set(m_radius, m_radius, m_radius);
+	m_restPhysics.Reset();
+	m_props.Reset();
+	m_commonProps = &m_globalProps;
+	m_owner = 0;
+	m_collisionRep = 0;
+}
 
 void ChunkSystem::TPhysicsBody::SetupSimulation(IObject* owner) // FUNCTION: SHH 0x1050d430
 {
@@ -79,54 +83,50 @@ void ChunkSystem::TPhysicsBody::UpdateSimulation(float elapsed) // FUNCTION: SHH
 		m_state = STATE_AtRest;
 }
 
-// void ChunkSystem::TPhysicsBody::SetupExternalPhysics(ChunkSystem::TCachedChunkMesh* chunkMesh) // STUB: SHH 0x1050d580 // Needs the retail control flow and member operations.
-// {
+void ChunkSystem::TPhysicsBody::SetupExternalPhysics(ChunkSystem::TCachedChunkMesh* chunkMesh) // STUB: SHH 0x1050d580 // 1723/1724; register rotation at +0x2f5 uses edx instead of eax
+{
+	if (m_collisionRep)
+		return;
 
+	physics::TRigidBodyProps props(PHYSICS_CLASS_DEBRIS);
 
+	props.m_data.m_angularDamping = 0.2f;
+	props.m_data.m_linearDamping = (1.0 - m_commonProps->m_gravityScale) * 9.8f;
 
+	TMatrix4 world = MMatrixFromQuat(m_orientation);
+	world.rl = m_position;
 
+	TVector offset(0.0f, 0.0f, 0.0f); // NOTE: Original dead store on PDB line 98 (R36).
 
+	IChunkSystemManager* pMgr = IChunkSystemManager::Instance();
+	if (chunkMesh && chunkMesh->GetMesh() && chunkMesh->GetMesh()->m_pCollisionFileData.IsPtrValid())
+	{
+		TRndMeshStatic* pMesh = chunkMesh->GetMesh()->m_pModel->GetMesh(chunkMesh->GetMeshIndex());
+		if (pMesh)
+		{
+			m_collisionRep = pMgr->GetPhysics()->CreateRigidBodyFromData(pMesh->GetName(), props, chunkMesh->GetMesh()->m_pCollisionFileData.GetPtr());
+		}
+	}
 
+	if (!m_collisionRep)
+	{
+		props.m_data.m_mass = m_props.m_mass;
+		props.m_data.m_restitution = m_commonProps->m_frictionFactor;
+		props.m_data.m_options |= physics::TRigidBodyData::CalculateMass;
 
+		TVector extents = (m_localBound.m_vMax - m_localBound.m_vMin) * 0.5f;
+		if (extents.x <= 0.1f) extents.x = 0.1f;
+		if (extents.y <= 0.1f) extents.y = 0.1f;
+		if (extents.z <= 0.1f) extents.z = 0.1f;
 
+		physics::TBoxProps box(extents);
+		m_collisionRep = physics::collision::CreateRigidBody(static_cast<IObject*>(IChunkSystemManager::GetSingleton()), props, physics::CreateShape(box, m_localBound.GetCenter(), physics::TShapeProps()));
+	}
 
+	m_collisionRep->Disable();
+	m_collisionRep->SetWorldTransform(world);
+	m_collisionRep->Enable();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	m_collisionRep->SetLinearVelocity(m_velocity);
+	m_collisionRep->SetAngularVelocity(m_angularVelocity);
+}

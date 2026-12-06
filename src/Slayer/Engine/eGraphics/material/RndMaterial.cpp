@@ -434,7 +434,7 @@ bool TRndMaterial::ApplyDebugHints(const TRndRenderable* pRenderable, bool& bDis
 	return false;
 }
 
-void TRndMaterial::ResetDebugHints(const TRndRenderable* pRenderable) // STUB: SHH 0x1105e1e0 // The state-pop calls agree and their inline expansion leaves a different caller frame.
+void TRndMaterial::ResetDebugHints(const TRndRenderable* pRenderable) // FUNCTION: SHH 0x1105e1e0
 {
 	TRndDriver::FillMode_Pop();
 	TRndDriver::BlendEnable_Pop();
@@ -2069,7 +2069,7 @@ const TArray<char const *>& TRndMaterial::GetSortingGroupTypeStrings() // FUNCTI
 // STUB: SHH 0x11067320 ?SetTexture@TRndDriver@@SAXIPAUTRndTexture@@@Z // The PC state-stack or texture binding helper still needs its owning inline body.
 // STUB: SHH 0x11067450 ?CalculateCurrentFrame@TRndTexture@@QAEXXZ // The texture animation accessor still needs its frame timing and stack shape.
 
-// STUB: SHH 0x11067580 ?InternalPop@TRndDriver@@CA_NI@Z // The PC state-stack or texture binding helper still needs its owning inline body.
+// FUNCTION: SHH 0x11067580 ?InternalPop@TRndDriver@@CA_NI@Z
 
 
 // STUB: SHH 0x11067770 ?SetBlendMode@TRndMaterial@@SAXW4TRndFinalBlendType@@@Z // The blend wrapper still needs the PC blend-parameter table and renderer state implementation.

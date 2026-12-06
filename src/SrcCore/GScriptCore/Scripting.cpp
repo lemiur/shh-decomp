@@ -8,35 +8,35 @@
 #include "ScriptCharacter.h"
 #include "ICharacter.h"
 #include "CharEventManager.h"
+#include "../GCore/GObjects/ICameraAnim.h"
+#include "../GCore/GObjects/TPoseBlendViewMapper.h"
+namespace scripting { TSequence* TSequence::m_sequenceList; }
+
+void TAnimatedCameraPotentialPathSet::AddPotentialPath(const TAnimatedCameraPotentialPath& potentialPath) // FUNCTION: SHH 0x111a50d0
+{
+	if (m_animCamHandle == -1)
+	{
+		Warning(WARNING_Scripting, "Attempting to use an invalid camera handle.");
+		return;
+	}
+
+
+	ASSERTMSG(m_numPotentialPaths < MAX_POTENTIAL_PATHS-1, "Scripting Error: Too many potential paths for the anim cam to choose from.  Rethink what you are doing.");
+	m_potentialPaths[m_numPotentialPaths] = potentialPath;
+	m_potentialPaths[m_numPotentialPaths].m_origIndexInPotentialPathSet = m_numPotentialPaths;
+	int numPaths = static_cast<IAnimCamManager*>(IAnimCamManager::GetSingleton())->GetNumPaths(m_animCamHandle);
+	if (potentialPath.m_pathNdx >= numPaths)
+	{
+		Warning(WARNING_Scripting, TString("You are adding an out-of-range path to the pathset.  Your animation only contains %d paths.", numPaths));
+	}
+	++m_numPotentialPaths;
+}
+
+
+
+
 namespace scripting
 {
-TSequence* TSequence::m_sequenceList;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // GLOBAL: SHH 0x11eb36a0
 TSequence** TSequenceTable::m_table;
 // GLOBAL: SHH 0x11eb36a4
@@ -708,35 +708,35 @@ void TSequence::Validate() // FUNCTION: SHH 0x111a6a20
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+template <class T>
+int FindNextEventTime(int& nextFrame, const TArray<T>& events, float time, bool bLooping)
+{
+	ASSERT(events.Length() > 0);
+	if (time == events[events.Length() - 1].m_condition.m_seqEnd)
+	{
+		nextFrame = 0;
+		return 0;
+	}
+	int foundIndex = -1;
+	for (int i = 0; i < events.Length(); ++i)
+	{
+		if (time >= events[i].m_condition.m_seqStart && time < events[i].m_condition.m_seqEnd)
+		{
+			foundIndex = i;
+			break;
+		}
+	}
+	if (foundIndex < 0)
+		return foundIndex;
+	for (int f = events.At(foundIndex).m_condition.m_seqEndFrame; f >= events[foundIndex].m_condition.m_seqStartFrame; --f)
+	{
+		if (TTickTime::TicksToTime(f) > time)
+			nextFrame = f;
+		else
+			break;
+	}
+	return foundIndex;
+}
 
 
 
@@ -1309,36 +1309,36 @@ void TSequence::SetupStyle() // FUNCTION: SHH 0x111a7e90
 	}
 }
 
+void TSequence::GeneratePoseMap(ICharacter* pChar) // FUNCTION: SHH 0x111a7fb0
+{
+	int nCountX = m_stylePoseCounts[0] * 4;
+	int numPosesY = m_stylePoseCounts[1] * 4;
+	if (m_pPoseViewMap)
+		delete m_pPoseViewMap;
 
+	int boneId = -1;
+	boneId = TAnimationAPI::Skel_GetBoneIndex(pChar->Mesh()->GetSkelInst(), m_pPoseViewSightBoneName);
+	m_pPoseViewMap = new TPoseBlendViewMapper(pChar, boneId, nCountX, numPosesY);
 
+	float xStep = 2.0 / (float)(nCountX - 1);
+	float yStep = 2.0 / (float)(numPosesY - 1);
+	float tolX = xStep * 0.2f;
+	float fTolY = yStep * 0.2f;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	int y = 0; float blendY;
+	for (blendY = -1.0f; fTolY + 1.0 >= blendY; blendY += yStep, ++y)
+	{
+		int x = 0;
+		for (float fx = -1.0f; tolX + 1.0 >= fx; fx += xStep, ++x)
+		{
+			TStyle::SetParams5Anim(fx, blendY);
+			TAnimPlayState* pPlayState = &pChar->m_pMesh->GetSlotState(0).GetPlayState();
+			GetStyleData()->UpdateWeight(pPlayState, 1.0f);
+			pChar->m_pMesh->Update_Base(pChar->Mtx_GetWorld(), 0.01f, 1.0f, TVector::ZERO);
+			m_pPoseViewMap->SampleBonePosition(x, y);
+		}
+	}
+}
 
 
 
@@ -1570,3 +1570,5 @@ template void TArray<scripting::TSequenceEvent<scripting::TAnimEventCondition> >
 // FUNCTION: SHH 0x111abeb0 ??$_Sort_heap@PAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@U?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@std@@YAXPAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@0U?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@Z // Verify the VC8 sort instantiation against retail.
 // FUNCTION: SHH 0x111abfc0 ??$_Adjust_heap@PAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@HU12@U?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@std@@YAXPAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@HHU12@U?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@Z // Verify the VC8 sort instantiation against retail.
 // FUNCTION: SHH 0x111ac160 ??$_Rotate@PAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@HU12@@std@@YAXPAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@00PAH0@Z // Verify the VC8 sort instantiation against retail.
+// FUNCTION: SHH 0x111a9f60 ??$FindNextEventTime@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@scripting@@YAHAAHABU?$TArray@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@@M_N@Z
+template int scripting::FindNextEventTime<scripting::TSequenceEvent<scripting::TFrameRangeCondition> >(int&, const TArray<scripting::TSequenceEvent<scripting::TFrameRangeCondition> >&, float, bool);

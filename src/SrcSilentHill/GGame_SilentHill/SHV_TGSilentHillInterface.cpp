@@ -33,6 +33,7 @@
 #include "../../SrcCore/GCore/GameMapManager.h"
 #include "StdArchive.h"
 #include "InstanceManager.h"
+#include "TWeaponManager.h"
 #include "SHV_AIGoalDestroyBreakable.h"
 #include "SHV_AIGoalFollow.h"
 #include "SHV_AIGoalDodgeGunfire.h"
@@ -764,41 +765,39 @@ ICameraControlManager* TGSilentHillInterface::CreateCameraManager() // FUNCTION:
 	return new ICameraControlManagerSilentHill;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+ICharacter* TGSilentHillInterface::CreateCharacter(const char* ClassName) // FUNCTION: SHH 0x10de8f90
+{
+	IInstance* pCharacterInst = 0;
+	if (ClassName && ClassName[0])
+	{
+		pCharacterInst = TInstanceManager::CreateInstance(TString("I%s", ClassName).GetBufPtr());
+		if (!pCharacterInst)
+			pCharacterInst = TInstanceManager::CreateInstance(ClassName);
+	}
+	ICharacter* pCharacter = rtti_cast<ICharacter>(pCharacterInst);
+	if (pCharacter && !pCharacter->IsEditorType())
+	{
+		if (ClassName && ClassName[0])
+		{
+			Warning(WARNING_Programming, TString("Couldn't create character of type '%s', as this is not a leaf-level character class", pCharacter->GetScriptName()));
+			delete pCharacter;
+		}
+		pCharacter = new IAlex;
+	}
+	if (!pCharacter)
+	{
+		if (ClassName && ClassName[0])
+		{
+			if (pCharacterInst)
+				Warning(WARNING_Programming, TString("Character cannot be spawned of class '%s', using default", pCharacterInst->GetScriptName()));
+			else
+				Warning(WARNING_Programming, TString("Could not spawn character of type '%s'", ClassName));
+		}
+		pCharacter = new IAlex;
+		pCharacter->m_instanceName = TIDString("IAlex");
+	}
+	return pCharacter;
+}
 
 
 
@@ -861,44 +860,45 @@ bool TGSilentHillInterface::GetDefaultPlayerScript(TString& data) // FUNCTION: S
 
 
 
-const char** TGSilentHillInterface::GetEnvAttackNames() // FUNCTION: SHH 0x10de96c0
+const char** TGSilentHillInterface::GetEnvAttackNames() { return g_envAttackNames; } // FUNCTION: SHH 0x10de96c0
+TGSilentHillInterface* TGSilentHillInterface::GetInterface() { return &g_GSilentHillInterface; } // FUNCTION: SHH 0x10de96d0
+
+static inline TEInterface* IEngine() { return IStandard->base.pIF; }
+
+
+
+
+IWeapon* TGSilentHillInterface::SpawnWeapon(const char* TypeName) // FUNCTION: SHH 0x10de96e0
 {
-	return g_envAttackNames;
+	IWeapon* pWeaponCreated = 0;
+	IEngine()->pRes->BeginDebugLock();
+	int id = TWeaponManager::GetInstance()->GetWeaponIDAdd(TypeName);
+	if (id != -1)
+	{
+		pWeaponCreated = TWeaponManager::GetInstance()->GetWeaponClone(id);
+		ASSERT(pWeaponCreated);
+	}
+	IEngine()->pRes->EndDebugLock();
+	if (!pWeaponCreated)
+		return 0;
+	IObject* pPlayer = TGO::GetPrimaryCharacter();
+	TMatrix4 Matrix;
+	if (pPlayer)
+		Matrix = pPlayer->Mtx_GetWorld();
+	else if (TGO::GetCamera())
+		Matrix = TGO::GetCamera()->Mtx_GetWorld();
+	else
+		Matrix.Identity();
+	Matrix.rl += Matrix.rz * 36.0f;
+	Matrix.rx = -Matrix.rx;
+	Matrix.rz = -Matrix.rz;
+	Matrix.rl.y += 48.0f;
+	TString Message("Spawned instance of type: IWeapon for %s, Mesh %s", TypeName, pWeaponCreated->mesh.m_file.GetFile(REMOVE_EXT));
+	TGO::UIMessage(Message, false, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
+	pWeaponCreated->Mtx_SetWorld(Matrix, true);
+	pWeaponCreated->UnGhost();
+	return pWeaponCreated;
 }
-
-
-
-
-TGSilentHillInterface* TGSilentHillInterface::GetInterface() // FUNCTION: SHH 0x10de96d0
-{
-	return &g_GSilentHillInterface;
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1578,7 +1578,7 @@ void TGSilentHillInterface::OnMapUnload() // FUNCTION: SHH 0x10de7820
 }
 
 
-// STUB: SHH 0x10de8f90 ?CreateCharacter@TGSilentHillInterface@@UAEPAUICharacter@@PBD@Z // Needs reconstruction of the retail body and its call sequence.
+
 
 void TGSilentHillInterface::DisplayDialogText(int nPriority, localization::TText text, localization::TText speakerName, IObject* pSpeaker, int nSlot, const char* pszVoiceFile, float fDuration) // FUNCTION: SHH 0x10de9460
 {
@@ -1586,7 +1586,7 @@ void TGSilentHillInterface::DisplayDialogText(int nPriority, localization::TText
 	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->Subtitle_Queue(text, speakerName, nSlot, fDuration);
 }
 
-// STUB: SHH 0x10de96e0 ?SpawnWeapon@TGSilentHillInterface@@SAPAUIWeapon@@PBD@Z // Needs reconstruction of the retail body and its call sequence.
+
 TWeaponComponentBase* TGSilentHillInterface::ConstructCustomWeaponComponents(TXMLPropertyFormatter& formatter, const char* pComponentName) // FUNCTION: SHH 0x10de9b90
 {
 	if (!StrICmp(pComponentName, "SHVInfo"))
