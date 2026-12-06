@@ -124,62 +124,62 @@ void TCamComAlignedMelee::InterpRelOffsets() // FUNCTION: SHH 0x10cf89c0
 		m_thisScriptedOffset = m_lastScriptedOffset;
 	}
 	m_thisRelativeOffset += m_thisScriptedOffset;
-}// STUB: SHH 0x10cf8e00 ?ModifyCameraData@TCamComAlignedMelee@@UAEXAAUTCamData@@AAUTControlInput@@_N@Z // Camera update control flow and engine calls need reconstruction.
+}
+
+
+void TCamComAlignedMelee::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // STUB: SHH 0x10cf8e00
+{
+	if (m_pOwner && !m_pOwner->m_bTriggered)
+		return;
+
+	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+	if (pPlayer)
+	{
+		InterpRelOffsets();
+
+		IObject* pTargetObject = 0;
+		if (m_lockedTargetID && (pTargetObject = TGO::GetObject(m_lockedTargetID, false)) != 0)
+		{
+			if (pTargetObject->m_health.current <= 0.0 || pTargetObject->m_health.isDead)
+			{
+				pTargetObject = 0;
+			}
+		}
 
 
 
 
+		if (!pTargetObject)
+		{
+			pTargetObject = TGO::GetObject(pPlayer->pScriptData->m_pTargetFinder->GetTarget(), false);
+		}
 
+		ICharacter* pTarget = rtti_cast<ICharacter>(pTargetObject);
 
+		if (pTarget)
+		{
+			m_playerToEnemy = pPlayer->Mtx_GetWorld().rl - pTarget->Mtx_GetWorld().rl;
 
+			if (pTarget->m_health.current > 0.0)
+			{
+				modified.m_pos = pPlayer->Mtx_GetWorld() * m_thisRelativeOffset;
+				modified.m_foc = pTarget->Mtx_GetWorld() * m_thisTargetOffset;
+			}
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (m_scriptedOffsetInterpSecs != 0.0)
+		{
+			m_scriptedOffsetCurTime += modified.m_elapsed;
+			if (m_scriptedOffsetCurTime > m_scriptedOffsetInterpSecs)
+			{
+				m_scriptedOffsetCurTime = 0.0f;
+				m_scriptedOffsetInterpSecs = 0.0f;
+				m_lastScriptedOffset = m_scriptedOffset;
+				m_scriptedOffset.Zero();
+			}
+		}
+	}
+}
 
 
 

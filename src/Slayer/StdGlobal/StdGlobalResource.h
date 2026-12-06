@@ -178,7 +178,7 @@ struct TResourceManager
 		AssetFreeFunc freeAsset, AssetNameFunc getName, AssetDependenciesFunc getDependencies, AssetFreeFunc unk7);
 	TResource_Base* GetResource(const TIDString& filename, unsigned int type);
 	bool QueryResourceExists(const TFileName& filename, unsigned int type);
-	bool Lock(TResource_Base* resource, TTextReaderParams* readerParams);
+	bool Lock(TResource_Base* resource, TTextReaderParams* readerParams); template <typename T> bool Lock(TResource<T>& res, TTextReaderParams* readerParams = 0);
 	TResource_Base* PreCache(const TFileName& filename, unsigned int type, unsigned int flags); // stdglobalresource.cpp:999
 	TResource_Base* PreCache(const TIDString& filename, unsigned int type, unsigned int flags); // stdglobalresource.cpp:1044
 	bool Unlock(TResource_Base* resource, bool unlockAll, bool unloadEvenIfPersistent); template <typename T> bool Unlock(TResource<T>& res, bool unlockAll = false, bool unloadEvenIfPersistent = false); // stdglobalresource.cpp:1704
@@ -202,7 +202,7 @@ struct TResourceManager
 	template <typename T> void GetResource(TResource<T>& res, const TFileName& filename, unsigned int type);
 	template <typename T> void GetResource(TResource<T>& res, const TIDString& filename, unsigned int type);
 	template <typename T> void PreCache(TResource<T>& res, const TFileName& filename, unsigned int type, unsigned int flags = 0);
-	template <typename T> void PreCache(TResource<T>& res, const TIDString& filename, unsigned int type, unsigned int flags = 0); template <typename T> bool Lock(TResource<T>& res, TTextReaderParams* readerParams = 0); template <typename T> bool Unlock(TResource<T>& res, bool unlockAll = false, bool unloadEvenIfPersistent = false);
+	template <typename T> void PreCache(TResource<T>& res, const TIDString& filename, unsigned int type, unsigned int flags = 0);
 	TResource_Base* FindResource(const TIDString& filename, unsigned int type); // stdglobalresource.cpp:593
 	void DisableResource(const TIDString& filename, unsigned int type); // stdglobalresource.cpp:972
 	void DisableResource(TResource_Base* pResource); // stdglobalresource.cpp:981
