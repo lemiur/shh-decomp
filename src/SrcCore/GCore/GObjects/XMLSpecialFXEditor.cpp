@@ -182,14 +182,14 @@ TDbgXmlPropertyReader::TDbgFieldClr::TDbgFieldClr(TRGB& data, const char* fieldN
 
 }
 
-void TDbgXmlPropertyReader::TDbgFieldClr::SetDbgFieldValues(TSpecialFXFieldDbgDisplay* field) // STUB: SHH 0x1080b8b0 // Verify the color component fields and construction order.
+void TDbgXmlPropertyReader::TDbgFieldClr::SetDbgFieldValues(TSpecialFXFieldDbgDisplay* field) // FUNCTION: SHH 0x1080b8b0
 {
-	TI_C_D_D_FieldFloat* rField = new TI_C_D_D_FieldFloat(field->GetMasterDisplay(), m_name + " Red", m_data.r, 0.1f);
-	TI_C_D_D_FieldFloat* gField = new TI_C_D_D_FieldFloat(field->GetMasterDisplay(), m_name + " Green", m_data.g, 0.1f);
-	TI_C_D_D_FieldFloat* bField = new TI_C_D_D_FieldFloat(field->GetMasterDisplay(), m_name + " Blue", m_data.b, 0.1f);
-	field->AddField(rField);
-	field->AddField(gField);
-	field->AddField(bField);
+	TI_C_D_D_FieldFloat* red = new TI_C_D_D_FieldFloat(field->GetMasterDisplay(), m_name + TString(" Red"), m_data.r, 0.1f);
+	TI_C_D_D_FieldFloat* green = new TI_C_D_D_FieldFloat(field->GetMasterDisplay(), m_name + TString(" Green"), m_data.g, 0.1f);
+	TI_C_D_D_FieldFloat* blue = new TI_C_D_D_FieldFloat(field->GetMasterDisplay(), m_name + TString(" Blue"), m_data.b, 0.1f);
+	field->AddField(red);
+	field->AddField(green);
+	field->AddField(blue);
 }
 
 bool TDbgXmlPropertyReader::TDbgFieldClr::GetUpdated() // FUNCTION: SHH 0x1080bc30
@@ -417,14 +417,14 @@ TDbgXmlPropertyReader::TDbgSpecialFXGroupList::~TDbgSpecialFXGroupList() // FUNC
 }
 
 
-void TDbgXmlPropertyReader::TDbgSpecialFXGroupList::SerializeGrpLst(TXMLEffectsGroup* grpLst, TDbgXmlPropertyReader& reader) // STUB: SHH 0x1080cb50 // Verify XML effects-group traversal and registration.
+void TDbgXmlPropertyReader::TDbgSpecialFXGroupList::SerializeGrpLst(TXMLEffectsGroup* grpLst, TDbgXmlPropertyReader& reader) // FUNCTION: SHH 0x1080cb50
 {
 	for (int i = grpLst->m_effects.Length() - 1; i >= 0; i--)
 	{
 		TDbgSpecialFX newFX(*grpLst->m_effects[i]->m_name);
 		m_pCurrentFX = &newFX;
 		grpLst->m_effects[i]->Dbg_Serialize(reader);
-		if (m_name == "Global")
+		if (m_name == TString("Global"))
 		{
 			newFX.SetActive(grpLst->m_effects[i]->m_enable);
 		}
@@ -581,64 +581,64 @@ void TDbgXmlPropertyReader::Clear() // FUNCTION: SHH 0x1080d4b0
 }
 
 
-bool TDbgXmlPropertyReader::SetActiveFX(const TString& group, const TString& name, bool triggerable) // STUB: SHH 0x1080d520 // Verify group and effect lookup, active-selection ownership, and branch order.
+bool TDbgXmlPropertyReader::SetActiveFX(const TString& group, const TString& name, bool triggerable) // FUNCTION: SHH 0x1080d520
 {
-	TDbgSpecialFXGroup* pGroup = 0;
-	TDbgSpecialFXGroup* pOtherGroup = 0;
-	int idx;
-	int otherIdx;
+	TDbgSpecialFXGroup* grp = 0;
+	TDbgSpecialFXGroup* otherGrp = 0;
+	int trig;
+	int otherTrig;
 	if (triggerable)
 	{
-		idx = 0;
-		otherIdx = 1;
+		trig = 0;
+		otherTrig = 1;
 	}
 	else
 	{
-		idx = 1;
-		otherIdx = 0;
+		trig = 1;
+		otherTrig = 0;
 	}
-	for (int i = m_dEffects[idx].m_dEffectsGroups.Length() - 1; i >= 0; i--)
+	for (int i = m_dEffects[trig].m_dEffectsGroups.Length() - 1; i >= 0; i--)
 	{
-		if (group == m_dEffects[idx].m_dEffectsGroups[i].m_name)
+		if (group == m_dEffects[trig].m_dEffectsGroups[i].m_name)
 		{
-			pGroup = &m_dEffects[idx].m_dEffectsGroups[i];
+			grp = &m_dEffects[trig].m_dEffectsGroups[i];
 		}
-		if (group == m_dEffects[otherIdx].m_dEffectsGroups[i].m_name)
+		if (group == m_dEffects[otherTrig].m_dEffectsGroups[i].m_name)
 		{
-			pOtherGroup = &m_dEffects[otherIdx].m_dEffectsGroups[i];
+			otherGrp = &m_dEffects[otherTrig].m_dEffectsGroups[i];
 		}
-		if (pGroup && pOtherGroup)
+		if (grp && otherGrp)
 		{
 			break;
 		}
 	}
-	if (!pGroup || !pOtherGroup)
+	if (!grp || !otherGrp)
 	{
-		m_pMasterDisplay->ErrorMessage("UNKNOWN GROUP: TELL NEAL", 180);
+		m_pMasterDisplay->ErrorMessage(TString("UNKNOWN GROUP: TELL NEAL"), 180);
 		return false;
 	}
-	TDbgSpecialFX* pFX = 0;
-	for (int i = pGroup->m_dEffects.Length() - 1; i >= 0; i--)
+	TDbgSpecialFX* fx = 0;
+	for (int i = grp->m_dEffects.Length() - 1; i >= 0; i--)
 	{
-		if (pGroup->m_dEffects[i].m_name == name)
+		if (grp->m_dEffects[i].m_name == name)
 		{
-			pFX = &pGroup->m_dEffects[i];
+			fx = &grp->m_dEffects[i];
 		}
 		else
 		{
-			pGroup->m_dEffects[i].m_bActive = false;
+			grp->m_dEffects[i].m_bActive = false;
 		}
 	}
-	for (int i = pOtherGroup->m_dEffects.Length() - 1; i >= 0; i--)
+	for (int i = otherGrp->m_dEffects.Length() - 1; i >= 0; i--)
 	{
-		pOtherGroup->m_dEffects[i].m_bActive = false;
+		otherGrp->m_dEffects[i].m_bActive = false;
 	}
-	if (pFX)
+	if (fx)
 	{
-		pFX->m_bActive = static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->SetEditorEffect(triggerable, *group, *name);
-		return pFX->m_bActive;
+		fx->m_bActive = static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->SetEditorEffect(triggerable, *group, *name);
+		return fx->m_bActive;
 	}
-	m_pMasterDisplay->ErrorMessage("UNKNOWN FX: TELL NEAL", 180);
+	m_pMasterDisplay->ErrorMessage(TString("UNKNOWN FX: TELL NEAL"), 180);
 	return false;
 }
 
@@ -657,54 +657,54 @@ bool TDbgXmlPropertyReader::SetActiveFX(const TString& group, const TString& nam
 
 
 
-bool TDbgXmlPropertyReader::CreateFX(const TString& group, const TString& name, bool triggerable, TSpecialFXGroupDbgDisplay* consoleGrp) // STUB: SHH 0x1080d8f0 // Verify new-effect creation and console registration.
+bool TDbgXmlPropertyReader::CreateFX(const TString& group, const TString& name, bool triggerable, TSpecialFXGroupDbgDisplay* consoleGrp) // FUNCTION: SHH 0x1080d8f0
 {
-	int idx;
+	int trig;
 	if (triggerable)
 	{
-		idx = 0;
+		trig = 0;
 	}
 	else
 	{
-		idx = 1;
+		trig = 1;
 	}
-	TDbgSpecialFXGroup* pGroup = 0;
-	for (int i = m_dEffects[idx].m_dEffectsGroups.Length() - 1; i >= 0; i--)
+	TDbgSpecialFXGroup* grp = 0;
+	for (int i = m_dEffects[trig].m_dEffectsGroups.Length() - 1; i >= 0; i--)
 	{
-		if (group == m_dEffects[idx].m_dEffectsGroups[i].m_name)
+		if (group == m_dEffects[trig].m_dEffectsGroups[i].m_name)
 		{
-			pGroup = &m_dEffects[idx].m_dEffectsGroups[i];
+			grp = &m_dEffects[trig].m_dEffectsGroups[i];
 			break;
 		}
 	}
-	if (!pGroup)
+	if (!grp)
 	{
-		m_pMasterDisplay->ErrorMessage("UNKNOWN GROUP: TELL NEAL", 180);
+		m_pMasterDisplay->ErrorMessage(TString("UNKNOWN GROUP: TELL NEAL"), 180);
 		return false;
 	}
-	for (int i = pGroup->m_dEffects.Length() - 1; i >= 0; i--)
+	for (int i = grp->m_dEffects.Length() - 1; i >= 0; i--)
 	{
-		if (pGroup->m_dEffects[i].m_name == name)
+		if (grp->m_dEffects[i].m_name == name)
 		{
 			return false;
 		}
 	}
-	TXMLSpecialFX* pNewFX = static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->CreateNewFX(triggerable, *group, *name);
-	if (!pNewFX)
+	TXMLSpecialFX* fx = static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->CreateNewFX(triggerable, *group, *name);
+	if (!fx)
 	{
-		m_pMasterDisplay->ErrorMessage("UNKNOWN GROUP: TELL NEAL", 180);
+		m_pMasterDisplay->ErrorMessage(TString("UNKNOWN GROUP: TELL NEAL"), 180);
 		return false;
 	}
 	m_isCreating = true;
 	TDbgSpecialFX newFX(*name);
-	m_pCurrentGrp = &m_dEffects[idx];
+	m_pCurrentGrp = &m_dEffects[trig];
 	m_pCurrentGrp->m_pCurrentFX = &newFX;
 	newFX.m_bCreatedFX = true;
-	pNewFX->Dbg_Serialize(*this);
-	m_pCurrentGrp->m_dEffectsGroups[pNewFX->GetType()].AddEffect(newFX);
-	TSpecialFXDbgDisplay* pDisp = new TSpecialFXDbgDisplay(consoleGrp->GetMasterDisplay(), name);
-	newFX.SetDbgFieldValues(pDisp);
-	consoleGrp->AddElement(pDisp);
+	fx->Dbg_Serialize(*this);
+	m_pCurrentGrp->m_dEffectsGroups[fx->GetType()].AddEffect(newFX);
+	TSpecialFXDbgDisplay* newFXDsp = new TSpecialFXDbgDisplay(consoleGrp->GetMasterDisplay(), name);
+	newFX.SetDbgFieldValues(newFXDsp);
+	consoleGrp->AddElement(newFXDsp);
 	m_pCurrentGrp->m_pCurrentFX = 0;
 	m_pCurrentGrp = 0;
 	m_isCreating = false;
@@ -759,7 +759,7 @@ void TDbgXmlPropertyReader::XML_SerializeByName(const TString& group, const TStr
 	}
 	if (!grp)
 	{
-		m_pMasterDisplay->ErrorMessage("GROUP NOT SELECTED", 180);
+		m_pMasterDisplay->ErrorMessage(TString("GROUP NOT SELECTED"), 180);
 		return;
 	}
 	TDbgSpecialFX* fx = 0;
@@ -787,7 +787,7 @@ void TDbgXmlPropertyReader::XML_SerializeByName(const TString& group, const TStr
 	}
 	else
 	{
-		m_pMasterDisplay->ErrorMessage("FX NOT SELECTED", 180);
+		m_pMasterDisplay->ErrorMessage(TString("FX NOT SELECTED"), 180);
 	}
 }
 
@@ -828,22 +828,22 @@ void TDbgXmlPropertyReader::SetMasterDisplay(TSpecialFXConsoleDisplay* pMasterDi
 
 
 
-TSpecialFXConsoleDisplay::TSpecialFXConsoleDisplay() : m_eUserInputState(INVALID), m_bXMLInfoObtained(false), m_userInputDisplay(0, ""), m_userInput(""), m_bCreateFX(false), m_clearEditorEffectsCommands(0), m_triggerCommands(0), m_ouputAllCommands(0), m_outputSelectedCommands(0), m_createFXCommands(0) // STUB: SHH 0x1080e260 // Verify console member initializer order and cleanup.
+TSpecialFXConsoleDisplay::TSpecialFXConsoleDisplay() : m_eUserInputState(INVALID), m_bXMLInfoObtained(false), m_userInputDisplay(0, TString("")), m_userInput(""), m_bCreateFX(false), m_clearEditorEffectsCommands(0), m_triggerCommands(0), m_ouputAllCommands(0), m_outputSelectedCommands(0), m_createFXCommands(0) // FUNCTION: SHH 0x1080e260
 {
 	SetLockInput(true);
 }
 
-void TSpecialFXConsoleDisplay::CreateMainGroup(TI_C_D_D_ElementGroup* pMainGroup) // STUB: SHH 0x1080e3a0 // Verify main-group command and display registration.
+void TSpecialFXConsoleDisplay::CreateMainGroup(TI_C_D_D_ElementGroup* pMainGroup) // FUNCTION: SHH 0x1080e3a0
 {
-	TSpecialFXMainGroupDbgDisplay* pNewMain = new TSpecialFXMainGroupDbgDisplay(this, "");
-	TInteractiveConsoleDebugDisplay::CreateMainGroup(pNewMain);
+	TSpecialFXMainGroupDbgDisplay* pMasterDisplay = new TSpecialFXMainGroupDbgDisplay(this, TString(""));
+	TInteractiveConsoleDebugDisplay::CreateMainGroup(pMasterDisplay);
 	SetLockInput(true);
-	TSpecialFXUserInputElement* pInput = new TSpecialFXUserInputElement(this);
-	TI_C_D_D_FieldTString* pField = new TI_C_D_D_FieldTString(this, "USER INPUT", m_userInput);
-	TI_C_D_D_ElementEdit::SetStandard(pInput, false);
+	TSpecialFXUserInputElement* userEditText = new TSpecialFXUserInputElement(this);
+	TI_C_D_D_FieldTString* m_userText = new TI_C_D_D_FieldTString(this, TString("USER INPUT"), m_userInput);
+	TI_C_D_D_ElementEdit::SetStandard(userEditText, false);
 	TI_C_D_D_ElementGroup::SetStandard(&m_userInputDisplay, false);
-	pInput->AddField(pField);
-	m_userInputDisplay.AddElement(pInput);
+	userEditText->AddField(m_userText);
+	m_userInputDisplay.AddElement(userEditText);
 	m_userInputDisplay.SetMasterDisplay(this);
 	m_triggerCommands.AddCommand(0x14);
 	m_clearEditorEffectsCommands.AddCommand(0x10);
@@ -877,14 +877,14 @@ void TSpecialFXConsoleDisplay::Hide() // FUNCTION: SHH 0x1080e8b0
 }
 
 
-void TSpecialFXConsoleDisplay::TriggerCurrentFX() // STUB: SHH 0x1080e8d0 // Verify trigger conditions and special-effect dispatch.
+void TSpecialFXConsoleDisplay::TriggerCurrentFX() // FUNCTION: SHH 0x1080e8d0
 {
 	TSpecialFXGroupListDbgDisplay* grpList = rtti_cast<TSpecialFXGroupListDbgDisplay>(m_pMainGroup->GetFocusElement());
 	ASSERT(grpList);
 	TSpecialFXGroupDbgDisplay* grp = rtti_cast<TSpecialFXGroupDbgDisplay>(grpList->GetFocusElement());
 	if (grp)
 	{
-		bool bTriggerable = grpList->GetText() == "Triggerable";
+		bool bTriggerable = grpList->GetText() == TString("Triggerable");
 		TSpecialFXDbgDisplay* fx = rtti_cast<TSpecialFXDbgDisplay>(grp->GetFocusElement());
 		if (fx)
 		{
@@ -895,7 +895,7 @@ void TSpecialFXConsoleDisplay::TriggerCurrentFX() // STUB: SHH 0x1080e8d0 // Ver
 			}
 			if (!m_reader.SetActiveFX(grp->GetText(), fx->GetText(), bTriggerable))
 			{
-				ErrorMessage("CANNOT ACTIVATE FX: UNKNOWN GROUP OR NAME", 180);
+				ErrorMessage(TString("CANNOT ACTIVATE FX: UNKNOWN GROUP OR NAME"), 180);
 			}
 			else
 			{
@@ -906,12 +906,12 @@ void TSpecialFXConsoleDisplay::TriggerCurrentFX() // STUB: SHH 0x1080e8d0 // Ver
 		}
 		else
 		{
-			ErrorMessage("NO FX SELECTED", 180);
+			ErrorMessage(TString("NO FX SELECTED"), 180);
 		}
 	}
 	else
 	{
-		ErrorMessage("GROUP NOT SELECTED", 180);
+		ErrorMessage(TString("GROUP NOT SELECTED"), 180);
 	}
 }
 
