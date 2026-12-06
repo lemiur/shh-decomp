@@ -10,6 +10,9 @@
 namespace _UI { struct TTipIcon; }
 namespace _UI { struct TImbeddedTipIcon; }
 #include "CommandManager.h"
+#include "SHV_ControllerRemap.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../../SrcCore/GCore/MouseCursor.h"
 // include: c:\slayer\PC\SrcCore\GCore\GObjects
 
 // GLOBAL: SHH 0x118f89e4
@@ -112,10 +115,10 @@ _UI::TTipIcon::TTipIcon() // FUNCTION: SHH 0x10d6b410
 {
 }
 
-_UI::TTipIcon::~TTipIcon() // STUB: SHH 0x10d6b470
+_UI::TTipIcon::~TTipIcon() // FUNCTION: SHH 0x10d6b470
 {
 	if (m_pIconTexture.IsPtrValid())
-		IStandard->base.pIF->Res()->Unlock(m_pIconTexture.GetResourceBase(), false, false);
+		IStandard->base.pIF->Res()->Unlock(m_pIconTexture.m_pResBase, false, false);
 
 	m_pIconTexture = TResource<TRndTexture>();
 }
@@ -128,15 +131,17 @@ void _UI::TTipIcon::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1
 	f.XML_Attr("NumberOfSpaces", m_numberOfSpaces);
 }
 
-void _UI::TTipIcon::Init() // STUB: SHH 0x10d6b590 // Open. The file-name temporary and resource lock call still differ in the compiler output.
+void _UI::TTipIcon::Init() // STUB: SHH 0x10d6b590 (186/186; TFileName stack alignment -0x4c vs -0x4a)
 {
-	m_pIconTexture.m_pResBase = IStandard->base.pIF->Res()->GetResource(TFileName(m_IconFileName, LOWERCASE), RESOURCETYPE_TEXTURE);
-	IStandard->base.pIF->Res()->Lock(m_pIconTexture.GetResourceBase(), 0);
+	TFileName fileName(m_IconFileName, LOWERCASE);
+	m_pIconTexture.m_pResBase = IStandard->base.pIF->pRes->GetResource(fileName, RESOURCETYPE_TEXTURE);
+	IStandard->base.pIF->pRes->Lock(m_pIconTexture.m_pResBase, 0);
 }
 
-void _UI::TTipIcon::PreCache() // STUB: SHH 0x10d6b650
+void _UI::TTipIcon::PreCache() // STUB: SHH 0x10d6b650 (100/100; TFileName stack alignment -0x4c vs -0x4a)
 {
-	IStandard->base.pIF->Res()->PreCache(TFileName(m_IconFileName, LOWERCASE), RESOURCETYPE_TEXTURE, 0);
+	TFileName fileName(m_IconFileName, LOWERCASE);
+	IStandard->base.pIF->pRes->PreCache(fileName, RESOURCETYPE_TEXTURE, 0);
 }
 
 
@@ -190,13 +195,12 @@ void _UI::TUITipScreenItem::SetText(TIDString textTag) // FUNCTION: SHH 0x10d6b9
 	TUIWordWrappedTextScreenItem::SetText(textTag);
 }
 
-void _UI::TUITipScreenItem::CreateImbeddedTipIcon(_UI::TTipIcon* pTipIcon, int lineWidth, int currentLine) // STUB: SHH 0x10d6b9e0
+void _UI::TUITipScreenItem::CreateImbeddedTipIcon(_UI::TTipIcon* pTipIcon, int lineWidth, int currentLine) // STUB: SHH 0x10d6b9e0 (171/171 exact instructions; local-name slot order only)
 {
-
-
-
-	// statement
-	// statement
+	int xCoord = lineWidth + pTipIcon->m_xOffset;
+	int yCoord = pTipIcon->m_yOffset;
+	TImbeddedTipIcon* pNewIcon = new TImbeddedTipIcon(xCoord, yCoord, currentLine, pTipIcon->m_pIconTexture);
+	m_dImbeddedIcons.Add(pNewIcon);
 }
 
 void _UI::TUITipScreenItem::FreeLevelData() // FUNCTION: SHH 0x10d6ba90
@@ -313,55 +317,49 @@ void _UI::TUITipScreenItem::RenderTipIcons() // STUB: SHH 0x10d6be10
 
 }
 
-bool GetExtraIconFileNames(const TString& commandString, TString& fileName) // STUB: SHH 0x10d6c400
+bool GetExtraIconFileNames(const TString& commandString, TString& fileName) // FUNCTION: SHH 0x10d6c400
 {
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-
+	if (commandString == "COMMAND_LEFT_STICK_LEFTRIGHT")
+	{
+		if (static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetUIPlatform() == 2)
+			fileName = "shv_buttonps3stickl_leftright";
+		else
+			fileName = "shv_buttonstickx360_l_leftright";
+		return true;
+	}
+	else if (commandString == "COMMAND_LEFT_STICK_UPDOWN")
+	{
+		if (static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetUIPlatform() == 2)
+			fileName = "shv_buttonps3stickl_updown";
+		else
+			fileName = "shv_buttonstickx360_l_updown";
+		return true;
+	}
 	return false;
 }
 
-_UI::TTipIcon* _UI::TUITipScreenItem::GetCorrectTipIcon(unsigned short* pCommand) const // STUB: SHH 0x10d6c4a0
+_UI::TTipIcon* _UI::TUITipScreenItem::GetCorrectTipIcon(unsigned short* pCommand) const // FUNCTION: SHH 0x10d6c4a0
 {
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
+	TString cmdStr(pCommand);
+	int eCommand = static_cast<ISilentHillControllerRemapManager*>(ISilentHillControllerRemapManager::GetSingleton())->GetCommandFromString(cmdStr);
+	const char* pIconName = static_cast<ISilentHillControllerRemapManager*>(ISilentHillControllerRemapManager::GetSingleton())->GetIconFileNameFromCommand((unsigned char)eCommand, false);
+	if (!pIconName)
+	{
+		TString extraName;
+		if (!GetExtraIconFileNames(cmdStr, extraName))
+			return 0;
+		pIconName = *extraName;
+	}
+	if (!(unsigned char)IStandard->base.pIF->pDynamicParams->inputstream || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
+	{
+		if (pIconName)
+			pIconName = "shv_buttonactionpc";
+	}
+	for (int i = 0; i < m_dTipIcons.Length(); ++i)
+	{
+		if (!StrICmp(pIconName, *m_dTipIcons[i]->m_IconFileName))
+			return m_dTipIcons[i];
+	}
 	return 0;
 }
 
