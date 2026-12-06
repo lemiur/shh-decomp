@@ -504,7 +504,7 @@ TGame::TGame() // FUNCTION: SHH 0x101bdf20
 	, m_bInterceptedState(false)
 	, m_listenerZone(-2)
 	, m_renderOptionsDirty(NULL)
-	, m_wasCameraLocked(false)
+	, m_consoleFrozen(false)
 {
 
 
@@ -2542,6 +2542,9 @@ void TGame::FrameUpdate_Sound(float elapsed) // FUNCTION: SHH 0x101c6f30
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
 
+#include "GObjects/IStreamedCinematicManager.h"
+#include "GObjects/ICharacterProfile.h"
+#include "../../Slayer/Engine/eGraphics/VisualHints/RndVisualHint.h"
 
 
 
@@ -2590,22 +2593,165 @@ void TGame::FrameUpdate_Sound(float elapsed) // FUNCTION: SHH 0x101c6f30
 
 
 
+// GLOBAL: SHH 0x118e36e8
+int frameRegister;
 
 
+// TGame::ExecFrame
+bool TGame::ExecFrame(float& elapsed, bool isActive) // FUNCTION: SHH 0x101c7230
+{
+	m_elapsed = elapsed;
+	if (m_elapsed > 0.08f)
+		m_elapsed = 0.08f;
 
+	// Average the frame time over the last few frames.
+	const int NumTimeFrames = 5;
+	const float fNumTimeFrames = (float)NumTimeFrames;
+	const float fInvNumTimeFrames = 1.0f / fNumTimeFrames;
+	static bool FirstTime = true;
+	static float TimeFrames[NumTimeFrames];
+	static int TimeFrameCounter = 0;
+	if (FirstTime)
+	{
+		for (int i = 0; i < NumTimeFrames; i++)
+			TimeFrames[i] = 0.0f;
+		FirstTime = false;
+	}
+	TimeFrames[TimeFrameCounter] = m_elapsed;
+	TimeFrameCounter++;
+	if (TimeFrameCounter >= NumTimeFrames)
+		TimeFrameCounter = 0;
+	float totalTime = 0.0f;
+	for (int j = 0; j < NumTimeFrames; j++)
+		totalTime += TimeFrames[j];
+	m_elapsed = totalTime * fInvNumTimeFrames;
 
+	TRndVisualHintManager::BeginFrame();
+	frameRegister++;
+	m_pManager_Map->m_performanceTracker.Frame(m_elapsed);
 
 
+	TTimerManager::PushGroup(__FILE__, __LINE__, TIMERCAT_DEBUG);
+	TTimerManager::PushTimer(__FILE__, __LINE__, "ResetProfilers");
+	static_cast<IActiveCharacterProfileManager*>(IActiveCharacterProfileManager::GetSingleton())->AdvanceFrame();
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+	TTimerManager::PopGroup(TIMERCAT_DEBUG);
 
 
+	TTimerManager::PushTimer(__FILE__, __LINE__, "GameFrame");
 
+	// The console freezes the game while it is open.
+	if (IEngine()->Console()->GetActive())
+	{
+		if (!TGO::IsGameFrozen())
+		{
+			m_wasCameraLocked = false;
+			if (TGO::Interface_MasterCamera())
+				m_wasCameraLocked = TGO::Interface_MasterCamera()->IsCameraLocked();
+			m_consoleFrozen = true;
+			TGO::FreezeGame(true, true, true, false);
+		}
+	}
+	else if (m_consoleFrozen)
+	{
+		m_consoleFrozen = false;
+		TGO::FreezeGame(false, false, false, false);
+		if (m_wasCameraLocked && TGO::Interface_MasterCamera())
+			TGO::Interface_MasterCamera()->SetCameraLocked(true);
+	}
+
+	if (!IStandard->base.pIF->pDynamicParams->fpsLimit || IStandard->base.pIF->pDynamicParams->fpsLimit > IStandard->base.pIF->pDynamicParams->maxFPSLimit)
+		IStandard->base.pIF->pDynamicParams->fpsLimit = IStandard->base.pIF->pDynamicParams->maxFPSLimit;
+
+	// Lower the target level of detail as the frame time grows.
+	if (m_mapElapsed > 2.0f)
+	{
+		if (m_elapsed < 0.033f)
+			m_targetLOD = 1.0f;
+		else if (m_elapsed < 0.04f)
+			m_targetLOD = (0.04f - m_elapsed) / (0.04f - 0.033f);
+		else
+			m_targetLOD = 0.0f;
+	}
+
+	CheckSoftReboot();
+	m_mapElapsed += m_elapsed;
 
+	if (!isActive)
+	{
+		m_elapsed = 0.0f;
+		TRndVisualHintManager::EndFrame();
+		return !m_relaunch;
+	}
+	if (m_elapsed == 0.0f)
+	{
+		TRndVisualHintManager::EndFrame();
+		return !m_relaunch;
+	}
 
+	IStandard->base.pIF->pDynamicParams->tanfov = tan(IStandard->base.pIF->pDynamicParams->fov * 0.017453292f * 0.5f);
+	m_status.input_holdingControl = L_HoldingControl();
+	m_status.input_holdingAlt = L_HoldingAlt();
 
+	for (int i = 0; i < m_dManager.Length(); i++)
+		m_dManager[i]->Frame_Enter(m_elapsed);
 
+	TRndDeviceManager::SetTimeDeltaMs(m_elapsed * 1000.0f);
+	m_pUI->BeginFrame(m_elapsed);
 
+	m_frameCapture_name.Empty();
+	if (IEngine()->pStaticParams->cinematicCaptureMode)
+	{
+		if (TGO::Cine_IsCutsceneRunning())
+		{
+			TArray<IStreamedCinematicManager*> cines;
+			TGO::List_GetNearObject(reinterpret_cast<TArray<IObject*>&>(cines), TProximity(), IStreamedCinematicManager::GetClassScriptDef(), true, (unsigned int)-1, false);
+			for (int i = cines.Length() - 1; i >= 0; i--)
+			{
+				if (!cines[i]->HasCinematic())
+					cines.Remove(i);
+			}
+			IStreamedCinematicManager* pPlaying = 0;
+			for (int j = 0; j < cines.Length(); j++)
+			{
+				if (cines[j]->IsPlaying())
+				{
+					pPlaying = cines[j];
+					break;
+				}
+			}
+			if (pPlaying)
+			{
+				m_elapsed = IStandard->base.pIF->pStaticParams->cinematicCaptureFrameTime;
+				m_frameCapture_frame++;
+				m_frameCapture_name.Set("capture\\%s_%04d", pPlaying->m_strCinematicStream.GetBufPtr(), m_frameCapture_frame);
+			}
+		}
+	}
+	else if (IStandard->base.pIF->pDynamicParams->animatedFrameCapture && !IStandard->base.pIF->lpConsole->GetActive())
+	{
+		m_elapsed = IStandard->base.pIF->pStaticParams->cinematicCaptureFrameTime;
+		m_frameCapture_frame++;
+		m_frameCapture_name.Set("capture\\user_%s_%04d", IStandard->base.pIF->pStaticParams->strLevelName.GetBufPtr(), m_frameCapture_frame);
+	}
 
+	bool bMapValid = m_pManager_Map->m_isValid;
+	bool bConsoleToggled = false; // RULE-EXCEPTION: R36, set below and never read; retail keeps the store.
+	if (IStandard->base.pIF->lpConsole && !L_HoldingControl())
+	{
+		if (IEngine()->Input()->DebugKeyState(DIK_GRAVE) == 1)
+		{
+			IStandard->base.pIF->lpConsole->SetActive(!IStandard->base.pIF->lpConsole->GetActive(), !m_status.input_holdingAlt);
+			bConsoleToggled = true;
+		}
+	}
 
+	if (IStandard->base.pIF->lpConsole && IStandard->base.pIF->lpConsole->GetActive())
+	{
+		IStandard->base.pIF->lpConsole->ProcessInput();
+	}
+	else
+	{
 
 
 
@@ -2646,10 +2792,21 @@ void TGame::FrameUpdate_Sound(float elapsed) // FUNCTION: SHH 0x101c6f30
 
 
 
+		TTimerManager::PushTimer(__FILE__, __LINE__, "CommandManagerUpdate");
+		static_cast<TCommandManager*>(TCommandManager::GetSingleton())->Update(m_elapsed);
 
 
+		TTimerManager::PopTimer(__FILE__, __LINE__);
+	}
 
+	UniversalInput();
+	ICameraControlManager* pCameraControl = rtti_cast<ICameraControlManager>(TGO::GetCamera()); // RULE-EXCEPTION: R36, never read; retail keeps the store.
 
+	if (bMapValid)
+	{
+		TAIMgr::Tick(m_elapsed);
+		if (IStandard->base.pIF->pStaticParams->useLiveMode)
+			TGameNetDebugServer::GetInstance()->Update(m_elapsed);
 
 
 
@@ -2663,19 +2820,56 @@ void TGame::FrameUpdate_Sound(float elapsed) // FUNCTION: SHH 0x101c6f30
 
 
 
+		TTimerManager::PushGroup(__FILE__, __LINE__, TIMERCAT_SYSTEM);
+		FrameUpdate_Sound(m_elapsed);
 
+		TTimerManager::PushTimer(__FILE__, __LINE__, "DialogueEngine");
+		m_pDialogueEngine->TickDialog(m_elapsed);
+		TTimerManager::SetTimer("GameManagers");
+		m_pInteractiveMeshManager->Tick(m_elapsed);
+		FrameUpdate_Input(m_elapsed, isActive);
+		m_pNetworkManager->FrameUpdate(m_elapsed);
+		for (int i = 0; i < m_dManager.Length(); i++)
+			m_dManager[i]->Frame_Tick(m_elapsed);
+		for (int j = 0; j < m_dManager.Length(); j++)
+			m_dManager[j]->Frame_PreRender();
 
 
 
 
 
 
+		TTimerManager::PopTimer(__FILE__, __LINE__);
+		TTimerManager::PopGroup(TIMERCAT_SYSTEM);
 
+		Render(true, true, m_elapsed);
+	}
+	else
+	{
+		for (int i = 0; i < m_dManager.Length(); i++)
+			m_dManager[i]->Frame_PreRender();
 
+		Render(false, true, m_elapsed);
+		static_cast<TCommandManager*>(TCommandManager::GetSingleton())->Tick(m_elapsed);
+	}
 
+	ProcessRenderFlags();
 
+	for (int k = 0; k < m_dManager.Length(); k++)
+		m_dManager[k]->Frame_Cleanup();
 
+	m_pManager_Map->Frame_Finalize(this);
+	TRndVisualHintManager::EndFrame();
 
+	// Move on to the next map after a set time.
+	int nextmapTime = IStandard->base.pIF->pStaticParams->makePrecacheItemsList ? 5 : IStandard->base.pIF->pStaticParams->nextmap;
+	if (nextmapTime && m_mapElapsed > nextmapTime && !TGO::InShellMode() && !m_disabledNextmap)
+	{
+		TGCoreInterface::GetGCoreInterface()->Nextmap();
+		m_disabledNextmap = true;
+	}
+	m_pManager_Map->m_fJustLoadedMap = false;
+	m_fullFrameElapsed = true;
 
 
 
@@ -2700,152 +2894,22 @@ void TGame::FrameUpdate_Sound(float elapsed) // FUNCTION: SHH 0x101c6f30
 
 
 
+	TTimerManager::PopTimer(__FILE__, __LINE__);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (gGame->m_bPendingMapReset)
+	{
+		TString outputMsg;
+		gGame->ReloadMap(outputMsg, true);
+		gGame->m_bPendingMapReset = false;
+	}
+	else if (gGame->m_bPendingMapChange)
+	{
+		TString outputMsg;
+		gGame->DoMapLoad(gGame->m_szPendingMapChange, &outputMsg, true);
+		gGame->m_bPendingMapChange = false;
+	}
+	return !m_relaunch;
+}
 
 // TGame::EndFrame
 void TGame::EndFrame(bool swap, bool vsync) // FUNCTION: SHH 0x101c8380
@@ -2953,70 +3017,6 @@ unsigned int TGame::ProcessRenderFlags() // FUNCTION: SHH 0x101c8390
 	return 0;
 }
 #undef SET_DEBUG_RENDER_MODE
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -5257,7 +5257,7 @@ bool TGame::PostMapStart(const TStartupParameters& params) // FUNCTION: SHH 0x10
 		m_pManagerObject->Frame_Tick(0.5f);
 	}
 
-	m_consoleFrozen = 0;
+	unk1E8 = 0;
 	IStandard->base.pIF->pDynamicParams->conRenderOptions.blendShapes = !IStandard->base.pIF->pStaticParams->disableBlendShapes;
 
 	unsigned int flags = 0;

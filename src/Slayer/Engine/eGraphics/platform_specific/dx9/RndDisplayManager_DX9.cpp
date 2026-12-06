@@ -39,9 +39,9 @@ bool GetValidFullscreenMode(IDirect3D9* pD3D, unsigned int adapter, D3DDISPLAYMO
 	return GetValidFullscreenMode(float(mode.Width), float(mode.Height), pD3D, adapter, pMode);
 }
 
-
-
-
+#include "../../system/RndCameraState.hpp"
+#include "../../VisualHints/RndVisualHint.h"
+#include "../../../../StdOS/StdThreading.h"
 
 
 
@@ -55,9 +55,9 @@ static TRndTexture* gCachedTextures[MAX_NUM_CACHED_TEXTURES];
 static bool gDisableTextureCaching;
 static bool gTextureCacheInitialized;
 static unsigned int gNumCachedTextures;
-static IDirect3DQuery9* gpDeviceQuery;
-
-
+// The device's render target 0, the back buffer surface. The name is inferred.
+static IDirect3DSurface9* gpBackBufferSurface;
+void* gDisplayWindow;
 
 
 
@@ -379,82 +379,82 @@ void TRndDisplayManager::ShutDown() // FUNCTION: SHH 0x1116d2b0
 
 
 
-void TRndDisplayManager::EndRendering(void* pHWnd, TRectangle* pSourceRect, TRectangle* pDestRect) // STUB: SHH 0x1116d3d0 // The PC device-loss and presentation branches are incomplete.
+void TRndDisplayManager::EndRendering(void* pHWnd, TRectangle* pSourceRect, TRectangle* pDestRect) // FUNCTION: SHH 0x1116d3d0
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_pDefaultBackBuffer != m_pBackBufferRenderTarget)
+	{
+		TRectangle destArea;
+		TRectangle* pDestArea = 0;
+		if (m_pBackBufferRenderTarget->Width() != m_pDefaultBackBuffer->Width() || m_pBackBufferRenderTarget->Height() != m_pDefaultBackBuffer->Height())
+		{
+			// Fit the render target across the back buffer at its own aspect ratio, centred, on black.
+			pDestArea = &destArea;
+			destArea.x = 0.0f;
+			destArea.width = m_pDefaultBackBuffer->Width();
+			float aspectRatio = (float)m_pBackBufferRenderTarget->Height() / (float)m_pBackBufferRenderTarget->Width();
+			float height = destArea.width * aspectRatio;
+			destArea.y = (m_pDefaultBackBuffer->Height() - height) * 0.5f;
+			destArea.height = height;
+			TRndCameraState::PushCurrent(0);
+			TRndCameraState::BeginContext(0, false);
+			TRndCameraState::SetRenderTarget(m_pDefaultBackBuffer, true);
+			TRndDriver::ClearFrameBuffer(1, TColor(255, 0, 0, 0), 1.0f, 0);
+			TRndCameraState::EndContext();
+			TRndCameraState::PopCurrent();
+		}
+		m_pDefaultBackBuffer->CopyBuffer(m_pBackBufferRenderTarget, 0, pDestArea);
+	}
+	TRndDriver::ApplyQueuedGammaChangeIfAny();
+	TRndVisualHintManager::Clean();
+	HRESULT hr;
+	if (!pHWnd)
+	{
+		hr = gpD3DDevice->Present(0, 0, (HWND)gDisplayWindow, 0);
+	}
+	else
+	{
+		RECT rcSrc;
+		RECT* prcSrc;
+		if (pSourceRect)
+		{
+			prcSrc = &rcSrc;
+			prcSrc->left = (LONG)pSourceRect->x;
+			prcSrc->top = (LONG)pSourceRect->y;
+			prcSrc->right = (LONG)(pSourceRect->x + pSourceRect->width);
+			prcSrc->bottom = (LONG)(pSourceRect->y + pSourceRect->height);
+		}
+		else
+			prcSrc = 0;
+		RECT rcDst;
+		RECT* prcDst;
+		if (pDestRect)
+		{
+			prcDst = &rcDst;
+			prcDst->left = (LONG)pDestRect->x;
+			prcDst->top = (LONG)pDestRect->y;
+			prcDst->right = (LONG)(pDestRect->x + pDestRect->width);
+			prcDst->bottom = (LONG)(pDestRect->y + pDestRect->height);
+		}
+		else
+			prcDst = 0;
+		hr = gpD3DDevice->Present(prcSrc, prcDst, (HWND)pHWnd, 0);
+	}
+	if (hr == D3DERR_DEVICELOST)
+	{
+		TRndDeviceManager::OnDeactivate();
+		TRndDeviceManager::OnActivate(true);
+		m_pDefaultBackBuffer->m_platformSpecific.m_pDX9ColorSurfaceHandle = gpBackBufferSurface;
+	}
+	if (hr != D3D_OK)
+		Abort("Driver internal error detected. If the problem persists please double check all drivers are the latest or reduce graphic settings.");
+	s_bIsRendering = false;
+	TRndPlatformDriver::ResetQueryCount();
+	static bool s_bShaderReload = false;
+	if (s_bShaderReload)
+	{
+		TRndShaderLib::Reload();
+		s_bShaderReload = false;
+	}
 
 
 
@@ -1784,11 +1784,11 @@ static void ReleaseCachedResources() // FUNCTION: SHH 0x1116de40 static ReleaseC
 		}
 		gDisableTextureCaching = false;
 	}
-	if (gpDeviceQuery)
+	if (gpBackBufferSurface)
 	{
 		TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_unk16));
-		gpDeviceQuery->Release();
-		gpDeviceQuery = 0;
+		gpBackBufferSurface->Release();
+		gpBackBufferSurface = 0;
 	}
 }
 
@@ -1841,5 +1841,58 @@ void TRndDeviceManager::ScanManagedTexturesForConsistency() // FUNCTION: SHH 0x1
 
 
 
-// STUB: SHH 0x1116d980 ?OnActivate@TRndDeviceManager@@SAX_N@Z // The PC activation and resource-restoration path needs reconstruction.
-// STUB: SHH 0x1116e900 ?ApplyQueuedGammaChangeIfAny@TRndDriver@@SAXXZ // The PC gamma-ramp state and device update are unresolved.
+void TRndDeviceManager::OnActivate(bool bForce) // FUNCTION: SHH 0x1116d980
+{
+	Trace("eGraphics: Application gained focus...");
+	if (IsActivated())
+		return;
+	s_bActivated = true;
+	HRESULT hr = gpD3DDevice->TestCooperativeLevel();
+	if (hr == D3D_OK)
+		return;
+	while (hr != D3DERR_DEVICENOTRESET)
+	{
+		Threading_Sleep(0.0f, false);
+		hr = gpD3DDevice->TestCooperativeLevel();
+	}
+	TCriticalSection::StdCriticalSection(STD_CRITSEC_unk16).Enter();
+	if (gpD3DDevice)
+		gpD3DDevice->EvictManagedResources();
+	gpD3DDevice->Reset(&gD3DPresentParams);
+	gpD3DDevice->GetRenderTarget(0, &gpBackBufferSurface);
+	TCriticalSection::StdCriticalSection(STD_CRITSEC_unk16).Exit();
+	Mem_PushCategory("TextureBuffers", MEMORYGROUP_PROGRAMMING);
+	for (unsigned int i = 0; i < gNumCachedTextures; ++i)
+	{
+		if (gCachedTextures[i])
+		{
+			unsigned int usageFlags = gCachedTextures[i]->UsageFlags();
+			unsigned int allocFlags;
+			if (gCachedTextures[i]->m_bSharesDepth)
+				allocFlags = usageFlags & ~RND_TEXTUREUSAGE_DEPTHBUFFER;
+			else if (usageFlags & RND_TEXTUREUSAGE_DEPTHBUFFER)
+				allocFlags = usageFlags & ~RND_TEXTUREUSAGE_COLORBUFFER;
+			else
+				allocFlags = usageFlags;
+			gDisableTextureCaching = true;
+			Trace(TErrorString("\tAllocating %s", gCachedTextures[i]->GetName()));
+			gCachedTextures[i]->Allocate(gCachedTextures[i]->m_pName, gCachedTextures[i]->Width(), gCachedTextures[i]->Height(), gCachedTextures[i]->Depth(), gCachedTextures[i]->Dimension(), gCachedTextures[i]->PixelFormat(), allocFlags, 1);
+			Trace("\tDone allocating");
+			gDisableTextureCaching = false;
+			gCachedTextures[i]->m_flags = usageFlags;
+		}
+	}
+	for (unsigned int j = 0; j < gNumCachedTextures; ++j)
+	{
+		if (gCachedTextures[j] && gCachedTextures[j]->m_bSharesDepth)
+		{
+			TRndTexture* pSharedDepth = gCachedTextures[j]->m_pSharedDepth;
+			gCachedTextures[j]->m_platformSpecific.m_pDX9DepthSurfaceHandle = pSharedDepth->m_platformSpecific.m_pDX9DepthSurfaceHandle;
+		}
+	}
+	Mem_PopCategory("TextureBuffers");
+	TRndResource::RestoreManaged();
+	s_resetRenderTargets = bForce;
+	s_renderTargetsWereReset = true;
+	Trace("eGraphics: Done activating");
+}

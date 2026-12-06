@@ -52,6 +52,7 @@ struct TRndTexture
 	virtual ~TRndTexture();
 	unsigned short Width() const { return m_width; } unsigned short CreationWidth() const { return (unsigned short)m_CreationWidth; }
 	unsigned short Height() const { return m_height; } unsigned short CreationHeight() const { return (unsigned short)m_CreationHeight; }
+	unsigned short Depth() const { return m_depth; } TImageDimensionType Dimension() const { return m_dimensionType; } unsigned char UsageFlags() const { return m_flags; }
 	unsigned short NumFrames() const { return m_numFrames; } unsigned int GetFPS() const { return m_fps; }
 	void Allocate(const char* name, unsigned short width, unsigned short height, unsigned short depth,
 		TImageDimensionType dimType, TRndPixelFormat pixelFormat, unsigned int usageFlags, unsigned short mipLevels);
@@ -80,7 +81,7 @@ struct TRndTexture
 	static void CreateVolumeFromAssets(TArray<TString>& fileNames, TRndTexture* pVolumeTexture);
 	static void RawCopyTextureToVolumeSlice(const TRndTexture* pSourceTexture, TRndTexture* pDestTexture, unsigned short slice); void SaveToFilename(const char* filename); void SaveToTGA(const char* filename); void SaveCubemapToDisk(const char* filename, const char* extension); unsigned short IsRenderTarget() const { return (unsigned short)(m_flags & 6); } const TRndTexture_PlatformSpecific& GetPlatformSpecific() const { return m_platformSpecific; } const char* GetName() const { return m_pName; }
 private:
-	friend struct TRndPlatformDriver; friend struct TRndDriver; friend struct TRndFrameBuffer; friend struct TRndMoviePlayerPlatformSpecificData; friend struct TRndReflectionAgent; friend struct TRndVFX; friend struct TRndVFXCinemaFilters; friend struct TRndDeviceManager;
+	friend struct TRndPlatformDriver; friend struct TRndDriver; friend struct TRndFrameBuffer; friend struct TRndMoviePlayerPlatformSpecificData; friend struct TRndReflectionAgent; friend struct TRndVFX; friend struct TRndVFXCinemaFilters; friend struct TRndDeviceManager; friend struct TRndDisplayManager;
 	friend struct TRndShadowMapAgent; friend struct TRndMaterial_BRDF; friend struct TRndMaterial; friend struct TRndMaterial_NormalMap; friend struct TRndMaterial_DualNormalMap; friend struct TRndMaterial_DualTexturedNormalMap; friend struct TRndMaterial_TripleTexturedNormalMap; friend struct TRndMaterial_DualTexturedNormalMapWithBlendTexture; friend struct TRndMaterial_UVsOpacityNormalMap; friend struct TRndMaterial_NormalMapWithBRDF; friend struct TRndMaterial_Skin; friend struct TRndMaterial_ReflCubeNormalMap; friend struct TRndMaterial_DualTexturedReflCubeNormalMap; friend struct TRndMaterial_ReflCubeNormalMapWithBRDF; friend struct TRndMaterial_NormalMapWithDualBRDF; friend struct TRndMaterial_Specular; friend struct TRndMaterial_LerpNormalMapWithBRDF; friend struct TRndMaterial_LerpNormalMap; friend struct TRndMaterial_LerpMaskNormalMap; friend struct TRndMaterial_LerpMaskBRDF; friend struct TRndMaterial_LerpMaskNormalMapWithBRDF; friend struct TRndMaterial_LerpMaskSkin; friend struct TRndMaterial_DualRibbonNormalMapWithBRDF; friend struct TRndMaterial_DisplacedNormalMap;
 	char m_pName[32];
 	unsigned int m_flags;
