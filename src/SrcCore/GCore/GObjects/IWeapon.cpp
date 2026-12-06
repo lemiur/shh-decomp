@@ -24,11 +24,11 @@ eShootFromMode IWeapon::sm_shootFromMode = SHOOTFROM_CAMERA;
 // GLOBAL: SHH 0x11a98118
 float IWeapon::sm_shootFromModeParam;
 #include "../../GMesh/GMMesh.h"
-
-
-
-
-
+#include "../../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../../../Slayer/StdGlobal/StdGlobalParticleEvents.h"
+#include "CharacterInventory.h"
+#include "../../GHavokPhysics/HavokCollisionSystem.h"
+#include "../../GHavokPhysics/HavokRigidBody.h"
 
 
 
@@ -360,6 +360,24 @@ bool IWeapon::BeginAction(const int actionToFulfill, void* actionData) // FUNCTI
 	return bSucceeded;
 }
 
+void IWeapon::BeDropped() // FUNCTION: SHH 0x1043a420
+{
+	if (Disabled())
+		return;
+	if (m_keepHeldWhenDead)
+		return;
+	if (IStandard->base.pIF->pStaticParams->dumpData)
+	{
+		SetAttachment(0);
+		SetAttachment2(0);
+	}
+	m_tieToSector = 0;
+	m_cinematicAttachmentPoint = TIDString();
+	m_fadePercent = 0.0f;
+	m_bNoDamage = true;
+	SetAttachment(0);
+	SetAttachment2(0);
+	m_bUseWearAttachment = false;
 
 
 
@@ -376,50 +394,32 @@ bool IWeapon::BeginAction(const int actionToFulfill, void* actionData) // FUNCTI
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ASSERT(!Disabled());
+	m_moveMode = 1;
+	if (m_physicsRep)
+	{
+		GetPhysics()->EnableAllCollision(false);
+		const TArray<physics::TRigidBody*>& rigidBodies = m_physicsRep->GetRigidBodies();
+		unsigned int numBodies = rigidBodies.Length();
+		for (unsigned int i = 0; i < numBodies; ++i)
+			rigidBodies[i]->SetWorldTransform(Mtx_GetWorld());
+		GetPhysics()->EnableAllCollision(true);
+	}
+	SetCollision(true, false, true, false);
+	Sleep_Allow(true);
+	if (!m_bDrop)
+	{
+		TGO::Object_Delete(this);
+	}
+	else
+	{
+		AddMotion(TVector(0.0f, 0.0f, 0.0f));
+		m_moveMode = 0;
+	}
+	SetOwner(0);
+	EndAction(WEAPON_ACTION_PICKUP);
+	RemoveAllExclusions();
+}
 
 
 
@@ -515,38 +515,38 @@ void IWeapon::BePickedUp(ICharacter* pCharacter) // FUNCTION: SHH 0x1043a930
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+int IWeapon::Break() // FUNCTION: SHH 0x1043ab00
+{
+	if (!m_readyToBreak)
+	{
+		m_readyToBreak = true;
+		IPickup::Break();
+		if (m_breakFXHandle)
+		{
+			m_breakFXHandle->ProcEvent(TFXEvent(PEM_TRIGGER));
+			TVector worldOffset = Mtx_GetWorld() * m_breakOffsetPos;
+			TMatrix4 worldPos(Mtx_GetWorld());
+			worldPos.rl = worldOffset;
+			m_breakFXHandle->UpdatePosition(worldPos);
+		}
+		if (m_breakSound.IsValid())
+			m_breakSound.Play();
+		if (!m_destroyedWeapon.IsEmpty())
+		{
+			int weaponID = TWeaponManager::GetInstance()->GetWeaponID(*m_destroyedWeapon);
+			ICharacter* pOwner = CharacterOwner();
+			if (pOwner && pOwner->Inventory())
+			{
+				IWeapon* pWeapon = TWeaponManager::GetInstance()->GetWeaponClone(weaponID);
+				pWeapon->Mtx_SetWorld(Mtx_GetWorld(), true);
+				pWeapon->SetDroppable(true);
+				pOwner->Inventory()->Equip(pWeapon, false, false);
+			}
+			return weaponID;
+		}
+	}
+	return -1;
+}
 
 
 
@@ -756,77 +756,77 @@ void IWeapon::Event_TakeDamage(TEventParams_TakeDamage& params) // FUNCTION: SHH
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IWeapon::FireEvent(int group, int mode, int style, const TVector& target) // FUNCTION: SHH 0x1043ba60
+{
+	IPickup::FireEvent(group, mode, style, target);
+	switch (group)
+	{
+	case 0:
+		switch (mode)
+		{
+		case 0:
+			if (m_defaultFireMode == 1)
+			{
+				BeginAction(WEAPON_ACTION_SHOOT, &m_defaultFireGroup);
+				EndAction(WEAPON_ACTION_SHOOT);
+			}
+			else if (m_defaultFireMode == 2)
+			{
+				BeginAction(WEAPON_ACTION_SHOOT_BURST, &m_defaultFireGroup);
+			}
+			else if (m_defaultFireMode == 3)
+			{
+				BeginAction(WEAPON_ACTION_SHOOT_AUTO, &m_defaultFireGroup);
+				EndAction(WEAPON_ACTION_SHOOT_AUTO);
+			}
+			break;
+		case 1:
+			BeginAction(WEAPON_ACTION_SHOOT, &m_defaultFireGroup);
+			EndAction(WEAPON_ACTION_SHOOT);
+			break;
+		case 2:
+			BeginAction(WEAPON_ACTION_SHOOT_BURST, &m_defaultFireGroup);
+			break;
+		case 3:
+			BeginAction(WEAPON_ACTION_SHOOT_AUTO, &m_defaultFireGroup);
+			EndAction(WEAPON_ACTION_SHOOT_AUTO);
+			break;
+		}
+		break;
+	default:
+		switch (mode)
+		{
+		case 0:
+			if (HasActionAvailable(WEAPON_ACTION_SHOOT, &group))
+			{
+				BeginAction(WEAPON_ACTION_SHOOT, &group);
+				EndAction(WEAPON_ACTION_SHOOT);
+			}
+			else if (HasActionAvailable(WEAPON_ACTION_SHOOT_BURST, &group))
+			{
+				BeginAction(WEAPON_ACTION_SHOOT_BURST, &group);
+			}
+			else if (HasActionAvailable(WEAPON_ACTION_SHOOT_AUTO, &group))
+			{
+				BeginAction(WEAPON_ACTION_SHOOT_AUTO, &group);
+				EndAction(WEAPON_ACTION_SHOOT_AUTO);
+			}
+			break;
+		case 1:
+			BeginAction(WEAPON_ACTION_SHOOT, &group);
+			EndAction(WEAPON_ACTION_SHOOT);
+			break;
+		case 2:
+			BeginAction(WEAPON_ACTION_SHOOT_BURST, &group);
+			break;
+		case 3:
+			BeginAction(WEAPON_ACTION_SHOOT_AUTO, &group);
+			EndAction(WEAPON_ACTION_SHOOT_AUTO);
+			break;
+		}
+		break;
+	}
+}
 
 
 
