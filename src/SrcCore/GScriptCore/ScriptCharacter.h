@@ -340,7 +340,7 @@ public: TSequence* GetPrimarySequence() const { return m_sequences[0]; }
 	float CombatBound_GetHeight();
 	float CombatBound_GetRadius();
 	void RenderBound_Reset();
-	void RenderBound_SetOffset(const TVector& vOffset);
+	void RenderBound_SetOffset(const TVector& vOffset); static bool HasTransed(int slot) { ASSERTMSG(slot >= 0 && slot < MaxSequences, TErrorString("Invalid sequence slot accessing s_transed talk to Neal or Bill")); return s_transed[slot]; } // FUNCTION: SHH 0x111a98f0
 	void ClearImmunity(int options);
 	int AnimCam_Load(const char* filename);
 	bool AnimCam_PreCache(const char* filename);
