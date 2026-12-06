@@ -139,7 +139,7 @@ public:
 	const TMatrix4x4& GetShaderTextureMatrix();
 	bool GetViewport(TRectangle& vp) { if (!(m_dependencyFlags & 2)) return false; vp = m_viewport; return true; }
 	TRndTexture* GetRenderTarget() { return m_pRenderBuffer; }
-	float GetDepthBias() const;
+	float GetDepthBias() const { return m_depthBias; }
 	float GetSlopeBias() const;
 	void GetViewportDepthScaleAndOffset(float&, float&);
 	const TColor& GetClearColor();
