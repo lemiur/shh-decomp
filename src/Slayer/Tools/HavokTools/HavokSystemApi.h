@@ -454,12 +454,13 @@ extern hkThreadLocalData<hkThreadMemory*> hkThreadMemory__s_threadMemoryInstance
 
 inline hkThreadMemory* hkThreadMemory::getInstancePtr()
 {
-	return hkThreadMemory__s_threadMemoryInstance.getData();
+	hkThreadMemory* p = hkThreadMemory__s_threadMemoryInstance.getData();
+	return p;
 }
 
 inline hkThreadMemory& hkThreadMemory::getInstance()
 {
-	return *getInstancePtr();
+	return *hkThreadMemory__s_threadMemoryInstance.getData();
 }
 
 inline void hkReferencedObject::operator delete(void* p)
