@@ -11,20 +11,19 @@
 #undef GetObject
 #include "SHV_Swarm.h"
 #include "TInstRenderData.h"
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "SHV_Main.h"
+#include "SHV_ISilentHillGuiManager.h"
+#include "SHV_UIScript.h"
+#include "TWeaponManager.h"
+#include "../../SrcCore/GCore/VariableSystem.h"
+#include "ICharacterPhysics.h"
+#include "ICharacterCapsules.h"
+#include "../../SrcCore/GHavokPhysics/HavokCollisionSystem.h"
+#include "../../SrcCore/GHavokPhysics/HavokCharacterPhysics.h"
+#include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include <math.h>
 
 
 
@@ -118,18 +117,14 @@ ICharacterSilentHill::ICharacterSilentHill() // FUNCTION: SHH 0x10cd2650
 
 
 
-// STUB: SHH 0x10cd28a0 // ICharacterSilentHill::~ICharacterSilentHill() - pending reconstruction
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10cd29b0 // bool ICharacterSilentHill::Init() - pending reconstruction
+ICharacterSilentHill::~ICharacterSilentHill() // FUNCTION: SHH 0x10cd28a0
+{
+	if (m_pSwarmAttachmentManager)
+	{
+		delete m_pSwarmAttachmentManager;
+		m_pSwarmAttachmentManager = 0;
+	}
+}
 
 
 
@@ -144,11 +139,15 @@ ICharacterSilentHill::ICharacterSilentHill() // FUNCTION: SHH 0x10cd2650
 
 
 
+bool ICharacterSilentHill::Init() // FUNCTION: SHH 0x10cd29b0
+{
+	if (!ICharacter::Init())
+		return false;
 
-
-
-
-
+	ASSERTMSG(m_headtrackmgr.HeadBoneIndex() != -1, TString("Cannot find head bone for %s. It's not called %s", pBaseInformation->m_ScriptName, m_pBoneInfo ? m_pBoneInfo->m_headBoneName.ToCharPtr() : "(null)"));
+	ASSERTMSG(m_chestBoneIndex != -1, TString("Cannot find chest bone for %s. It's not called %s", pBaseInformation->m_ScriptName, m_pBoneInfo ? m_pBoneInfo->m_chestBoneName.ToCharPtr() : "(null)"));
+	m_headtrackmgr.GetTargetSelector().InsertBeforeLastCondition(&m_LookAtTracker);
+	return true; }
 void ICharacterSilentHill::InitPhysics() // FUNCTION: SHH 0x10cd2e20
 {
 	ICharacter::InitPhysics();
@@ -177,23 +176,23 @@ TVector ICharacterSilentHill::GetAimAtPosition() // FUNCTION: SHH 0x10cd2e40
 
 
 
-// STUB: SHH 0x10cd2f00 // bool ICharacterSilentHill::CalcIndirectTargetPos(IObject* relative, short bone1, short bone2) - pending reconstruction
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool ICharacterSilentHill::CalcIndirectTargetPos(IObject* relative, short bone1, short bone2) // STUB: SHH 0x10cd2f00
+{
+	TMatrix4 m1;
+	TMatrix4 m2;
+	if (bone1 != bone2 && GetBoneWorldMatrixByIndex(bone1, m1) && GetBoneWorldMatrixByIndex(bone2, m2))
+	{
+		TVector v1 = relative->Mtx_GetPosition() - m1.rl;
+		TVector v2 = (m2.rl - m1.rl).Normal();
+		m_indirectTargetPos = m1.rl + v2 * (v1 % v2);
+		return true;
+	}
+	else
+	{
+		m_indirectTargetPos = TVector::ZERO;
+		return false;
+	}
+}
 
 
 
@@ -209,24 +208,23 @@ void ICharacterSilentHill::InformEnteringSequence(const scripting::TSequence* pS
 
 
 
-// STUB: SHH 0x10cd30b0 // void ICharacterSilentHill::Render_Debug(const TDebugDrawOptions& options) - pending reconstruction
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICharacterSilentHill::Render_Debug(const TDebugDrawOptions& options) // FUNCTION: SHH 0x10cd30b0
+{
+	ICharacter::Render_Debug(options);
+	if (IStandard->base.pIF->pDynamicParams->dhAimDebug)
+	{
+		IWeapon* pWeapon = rtti_cast<IWeapon>(Inventory()->HeldItem());
+		if (pWeapon)
+		{
+			TMatrix4 weapon = pWeapon->Mtx_GetWorld();
+			TRnd3DPrim::Line(weapon, weapon.rl, weapon.rl + weapon.rx * 10.0f, 1.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false, -1);
+			TRnd3DPrim::Line(weapon, weapon.rl, weapon.rl + weapon.ry * 10.0f, 1.0f, TRGBA(1.0f, 0.0f, 1.0f, 0.0f), false, -1);
+			TRnd3DPrim::Line(weapon, weapon.rl, weapon.rl + weapon.rz * 10.0f, 1.0f, TRGBA(1.0f, 0.0f, 0.0f, 1.0f), false, -1);
+		}
+	}
+	if (IStandard->base.pIF->pDynamicParams->drawDebug.drawNav && m_pPhysicsControl)
+		m_pPhysicsControl->Render_Debug(options);
+}
 
 
 
@@ -295,7 +293,15 @@ bool ICharacterSilentHill::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned
 
 
 
-// STUB: SHH 0x10cd33a0 // void ICharacterSilentHill::ApplyAnimationDelta(TVector& translation, float& rotationAngle, float t) - pending reconstruction
+void ICharacterSilentHill::ApplyAnimationDelta(TVector& translation, float& rotationAngle, float t) // FUNCTION: SHH 0x10cd33a0
+{
+	if (IsCurrentState("player_ranged") || IsCurrentState("ranged") || IsCurrentState("player_runandgun") || IsCurrentState("harry_precision"))
+	{
+		translation = m_rangedTranslationVec;
+		m_rangedTranslationVec.Set(0.0f, 0.0f, 0.0f);
+	}
+	ICharacter::ApplyAnimationDelta(translation, rotationAngle, t);
+}
 
 
 
@@ -306,23 +312,14 @@ bool ICharacterSilentHill::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned
 
 
 
-
-
-
-
-
-
-
-
-
-bool ICharacterSilentHill::CanPlayAmbientDialogue() // STUB: SHH 0x10cd3480
+bool ICharacterSilentHill::CanPlayAmbientDialogue() // FUNCTION: SHH 0x10cd3480
 {
 	if (!ICharacter::CanPlayAmbientDialogue())
 		return false;
 	if (((IDialogueTreeManager*)IDialogueTreeManager::GetSingleton())->GetActiveTree())
 	{
 		IDialogueTree* pActiveTree = ((IDialogueTreeManager*)IDialogueTreeManager::GetSingleton())->GetActiveTree();
-		if (m_pDialogue_LinkedTree.GetPtr() == pActiveTree)
+		if (m_pDialogue_LinkedTree == pActiveTree)
 			return false;
 	}
 	return true;
@@ -332,7 +329,38 @@ bool ICharacterSilentHill::CanPlayAmbientDialogue() // STUB: SHH 0x10cd3480
 
 
 
-// STUB: SHH 0x10cd34f0 // void ICharacterSilentHill::Tick(const TGTickParams& params) - pending reconstruction
+void ICharacterSilentHill::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10cd34f0
+{
+	const TVector& pos = Mtx_GetPosition();
+	if (pos.y < -6000.0)
+	{
+		if (this == TGO::GetPlayer())
+		{
+			m_worldCollisionRep->Disable();
+			static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->Death_TriggerScreen();
+		}
+		else
+		{
+			InstantKill(0);
+		}
+	}
+	ICharacter::Tick(params);
+	UpdateAccuracy();
+	CalcWeaponTargetHomeIn(m_weaponTargetHeadFollow, 1.0f, 100.0f, 100.0f);
+	float fMaxDist = 0.1f;
+	TVector vDiff = m_weaponTargetHeadFollow - m_weaponTarget;
+	if (vDiff.LengthSquared() > fMaxDist * fMaxDist)
+	{
+		vDiff.Normalize();
+		m_weaponTargetHeadFollow = m_weaponTarget;
+	}
+	TVector vDiff2 = m_weaponTargetBodyFollow - m_weaponTargetHeadFollow;
+	if (vDiff2.LengthSquared() > fMaxDist * fMaxDist)
+	{
+		vDiff2.Normalize();
+		m_weaponTargetBodyFollow = m_weaponTargetHeadFollow;
+	}
+}
 
 
 
@@ -379,61 +407,29 @@ bool ICharacterSilentHill::CanPlayAmbientDialogue() // STUB: SHH 0x10cd3480
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10cd36a0 // void ICharacterSilentHill::CalcWeaponTargetHomeIn(TVector& output, float minSpeed, float maxSpeed, float maxSpeedAtDist) - pending reconstruction
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICharacterSilentHill::CalcWeaponTargetHomeIn(TVector& output, float minSpeed, float maxSpeed, float maxSpeedAtDist) // FUNCTION: SHH 0x10cd36a0
+{
+	TVector diff = m_weaponTarget - output;
+	if (diff.LengthSquared() < minSpeed * minSpeed)
+	{
+		output = m_weaponTarget;
+		return;
+	}
+	float t = diff.LengthSquared() / (maxSpeedAtDist * maxSpeedAtDist);
+	if (t > 1.0)
+		t = 1.0f;
+	float speed = sinf(t * 1.5707963705062866f);
+	if (speed * speed > diff.LengthSquared())
+	{
+		output = m_weaponTarget;
+		return;
+	}
+	if (speed * maxSpeed < minSpeed)
+		speed = minSpeed / maxSpeed;
+	TVector dir(diff);
+	dir.Normalize();
+	output += dir * (speed * maxSpeed);
+}
 
 
 
@@ -511,45 +507,47 @@ TCharacterInventory* ICharacterSilentHill::SpawnInventory() // FUNCTION: SHH 0x1
 
 
 
-// STUB: SHH 0x10cd3a90 // IPickup* ICharacterSilentHill::LoadInventoryItem(int EntityId, unsigned int state, bool bDrop, bool isWeapon) - pending reconstruction
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+IPickup* ICharacterSilentHill::LoadInventoryItem(int EntityId, unsigned int state, bool bDrop, bool isWeapon) // STUB: SHH 0x10cd3a90
+{
+	IPickup* pItem = 0;
+	if (isWeapon)
+	{
+		pItem = TWeaponManager::GetInstance()->GetWeaponClone(EntityId);
+		if (!pItem)
+		{
+			Warning(WARNING_Programming, TString("You are trying to load a weapon which is not an IPickup."));
+			return 0;
+		}
+	}
+	else
+	{
+	}
+	if (pItem->ExceedsMaximum(this))
+	{
+		IPickup* pFound = Inventory()->Find(pItem->GetTypeInfo());
+		if (pFound)
+		{
+			if (state == 2)
+				Inventory()->Equip(pFound, false, false);
+			TGO::Object_Delete(pItem);
+			return 0;
+		}
+	}
+	pItem->SetDroppable(bDrop);
+	switch (state)
+	{
+	case 2:
+		Inventory()->Equip(pItem, false, false);
+		break;
+	case 0:
+		Inventory()->Pack(pItem);
+		break;
+	case 1:
+		Inventory()->Wear(pItem, false);
+		break;
+	}
+	return pItem;
+}
 
 
 
@@ -593,13 +591,52 @@ bool ICharacterSilentHill::Reaction_Call(const TEventParams_Bump* params, TAttac
 }
 
 
-// STUB: SHH 0x10cd3d40 // unsigned int ICharacterSilentHill::Reaction_QueryHitLocation(ICharacter* attacker, const TVector& defenderLocalHitPos, const TVector& defenderLocalHitVelocity, const TRegisterCapsule* pCapsule) - pending reconstruction
+unsigned int ICharacterSilentHill::Reaction_QueryHitLocation(ICharacter* attacker, const TVector& defenderLocalHitPos, const TVector& defenderLocalHitVelocity, const TRegisterCapsule* pCapsule) // FUNCTION: SHH 0x10cd3d40
+{
+	TVector normDefenderLocalHitPos(defenderLocalHitPos);
+	normDefenderLocalHitPos.Normalize();
+	TVector incomingVector = defenderLocalHitVelocity - normDefenderLocalHitPos;
 
+	unsigned int zoneInfo = (pCapsule && pCapsule->m_scriptDef) ? pCapsule->m_scriptDef->m_zone : 0x10;
+	unsigned int hitLocation = zoneInfo;
 
+	if (zoneInfo & 1)
+	{
+		hitLocation &= ~1;
+		if (defenderLocalHitPos.y < GetPrimaryBoundHeight() * m_dynamicHeightData.p1)
+		{
+			m_dynamicHeightData.debugHitCount[0] = 60;
+			hitLocation |= 0x20;
+		}
+		else if (defenderLocalHitPos.y < GetPrimaryBoundHeight() * m_dynamicHeightData.p2)
+		{
+			m_dynamicHeightData.debugHitCount[1] = 60;
+			hitLocation |= 0x10;
+		}
+		else
+		{
+			m_dynamicHeightData.debugHitCount[2] = 60;
+			hitLocation |= 0x40;
+		}
+	}
 
+	TVector n = TVector(incomingVector.x, 0.0f, incomingVector.z).Normal();
+	hitLocation |= DetermineHitOrientation(n);
 
+	if (Blocking())
+		hitLocation |= 2;
 
+	if (pState->IsCurCategory(9, 10))
+	{
+		hitLocation |= 4;
+		if (defenderLocalHitVelocity.z < 0.0)
+			hitLocation |= 0x80100;
+		else
+			hitLocation |= 0x800800;
+	}
 
+	return hitLocation;
+}
 
 
 
@@ -613,61 +650,19 @@ bool ICharacterSilentHill::Reaction_Call(const TEventParams_Bump* params, TAttac
 
 
 
+int ICharacterSilentHill::DetermineHitOrientation(const TVector& n) // FUNCTION: SHH 0x10cd3fb0
+{
+	unsigned int side = 0;
+	if (n.z < -m_hitAngleFront) side |= 0x100;
+	else if (n.z > m_hitAngleBack) side |= 0x800;
+	else if (n.x > 0.0f) side |= 0x200;
+	else side |= 0x400;
 
+	if (n.z < 0.0f) side |= 0x80000;
+	else side |= 0x800000;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10cd3fb0 // int ICharacterSilentHill::DetermineHitOrientation(const TVector& n) - pending reconstruction
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return side;
+}
 
 void ICharacterSilentHill::Health_Change(float delta, bool overrideGodMode, IObject* pAttacker) // FUNCTION: SHH 0x10cd4080
 {
@@ -677,27 +672,26 @@ void ICharacterSilentHill::Health_Change(float delta, bool overrideGodMode, IObj
 }
 
 
-// STUB: SHH 0x10cd40b0 // void ICharacterSilentHill::Health_InitialSetup(float health, float Max) - pending reconstruction
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICharacterSilentHill::Health_InitialSetup(float health, float Max) // FUNCTION: SHH 0x10cd40b0
+{
+	if (TGO::GetPlayer() != this)
+	{
+		ICharacter::Health_InitialSetup(health, Max);
+		return;
+	}
+	TVariableDefinition variableDef;
+	if (!TVariableSystem::GetInstance()->GetVariableDefinition(TIDStringLiteral("MaxHealthIncreasesFound"), variableDef))
+	{
+		ICharacter::Health_InitialSetup(health, Max);
+		return;
+	}
+	int nIncreases = variableDef.m_nValue;
+	float fIncrease = Max / 10.0;
+	Max += fIncrease * (float)nIncreases;
+	health = Max;
+	m_health.current = 0.0f;
+	ICharacter::Health_InitialSetup(health, Max);
+}
 
 
 
@@ -1263,14 +1257,14 @@ void ICharacterSilentHill::Singleton_OnMapEvent(const char* szMapName, IObject::
 	ICharacter::Singleton_OnMapEvent(szMapName, eEvent, flags);
 }
 
-// STUB: SHH 0x10cd2bf0 (no PDB evidence: ?InitInLevel@ICharacterSilentHill@@UAEXXZ)
-
-// STUB: SHH 0x10cd2c60 (no PDB evidence: ?UnGhost@ICharacterSilentHill@@UAEXXZ)
-
-
-
-// STUB: SHH 0x10cd2bf0 ?InitInLevel@ICharacterSilentHill@@UAEXXZ // pending TManager_SilentHill
 // STUB: SHH 0x10cd2c60 ?UnGhost@ICharacterSilentHill@@UAEXXZ // pending reconstruction
+
+void ICharacterSilentHill::InitInLevel() // FUNCTION: SHH 0x10cd2bf0
+{
+	ICharacter::InitInLevel();
+	if (m_physicsRep && m_physicsRep->GetCharacterProxy() && TManager_SilentHill::IsCinematicLevel())
+		m_physicsRep->GetCharacterProxy()->SetEnabled(false);
+}
 
 // Header-owned and compiler-generated in this object:
 // FUNCTION: SHH 0x10cd6870 ??_GTCharacterBoneInfoSilentHill@@UAEPAXI@Z
