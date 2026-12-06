@@ -7,10 +7,9 @@
 #include "GPhysicsData.h"
 #include "StdMathMatrix.h"
 #include "StdDynArray.hpp"
-
-
-
-
+#include "../../GMesh/GMMesh.h"
+#include "../../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
+#include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 
 
 
@@ -169,70 +168,70 @@ void ChunkSystem::TChunk::Event_Bump(const TEventParams_Bump& params) // FUNCTIO
 
 
 
-// void ChunkSystem::TChunk::Tick(float elapsed) // STUB: SHH 0x10501350 // Not written yet.
-// {
+void ChunkSystem::TChunk::Tick(float elapsed) // FUNCTION: SHH 0x10501350
+{
 
 
+	if (!(m_flags & 0x20))
+	{
+	if (m_timerEnabled)
+		m_timeAlive += elapsed;
+
+	if (m_flags & 0x10000)
+	{
+		m_fadeElapsed += elapsed;
+		m_alpha = MClamp(1.0f - (m_fadeElapsed / m_fadeTime), 0.0f, 1.0f);
+		if (m_fadeElapsed >= m_fadeTime)
+			m_flags |= 0x20000;
+	}
+	else
+	{
+		const bool landBeforeFade = (m_flags & 1);
+
+		if (m_timerEnabled && m_lifetime != 0.0f)
+		{
+			if (m_timeAlive >= m_lifetime)
+			{
+				m_flags |= 0x10000;
+				m_fadeElapsed = m_timeAlive - m_lifetime;
+			}
+		}
+	}
+
+	if (!m_overridePhysics)
+		UpdateSimulation(elapsed);
+
+	if (m_chunkEffect)
+	{
+		if (!m_chunkEffect->Tick(elapsed, this))
+		{
+			delete m_chunkEffect;
+			m_chunkEffect = 0;
+		}
+	}
+
+	if (m_collideChunkEffect && m_collideChunkEffect->IsActive())
+	{
+		if (!m_collideChunkEffect->Tick(elapsed, this))
+		{
+			m_collideChunkEffect->Kill();
+		}
+	}
 
 
+	if (m_pMeshRef)
+	{
+		TMatrix4 chunkWorld(true);
+		TPhysicsSim::MakeRenderMatrix(chunkWorld);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+		if (chunkWorld.ValidNumbers())
+		{
+			m_pMeshRef->SetWorldTransform(chunkWorld, TVector::ZERO);
+			m_pMeshRef->VisualHint_Tint(m_alpha, TRGB(1.0f, 1.0f, 1.0f), TRGB(0.0f, 0.0f, 0.0f), false);
+		}
+	}
+	}
+}
 
 void ChunkSystem::TChunk::SetForRender(float elapsed) // FUNCTION: SHH 0x105017f0
 {
@@ -244,38 +243,41 @@ void ChunkSystem::TChunk::SetForRender(float elapsed) // FUNCTION: SHH 0x105017f
 
 
 
-// void ChunkSystem::TChunk::AssignMesh(int meshHandle) // STUB: SHH 0x10501830 // Not written yet.
-// {
+void ChunkSystem::TChunk::AssignMesh(int meshHandle) // STUB: SHH 0x10501830 // Retail inlines MakeRenderMatrix without inlining TMatrix4::operator*.
+{
+	m_meshHandle = meshHandle;
+	TCachedChunkMesh* pMesh = IChunkSystemManager::Instance()->GetChunkMesh(m_meshHandle);
 
+	TResource<TRndModel> pIF = pMesh->GetMesh()->m_pModel;
+	SetupMeshBounds(pMesh->GetMeshIndex(), pIF);
+	if (m_pMeshRef)
+	{
+		m_pMeshRef->MarkForDeletion();
+		m_pMeshRef = 0;
+	}
+	m_pMeshRef = new TRndMeshRef(pIF->GetName(), pIF->GetMesh(pMesh->GetMeshIndex())->GetName());
+	TMatrix4 chunkWorld(true);
+	TPhysicsSim::MakeRenderMatrix(chunkWorld);
+	if (chunkWorld.ValidNumbers())
+	{
+		m_pMeshRef->SetWorldTransform(chunkWorld, TVector::ZERO);
+		m_pMeshRef->VisualHint_Tint(m_alpha, TRGB(1.0f, 1.0f, 1.0f), TRGB(0.0f, 0.0f, 0.0f), false);
+	}
+}
 
+void ChunkSystem::TChunk::SetupMeshBounds(unsigned short meshIndex, TResource<TRndModel>& meshIF) // FUNCTION: SHH 0x10501b80
+{
+	meshIF->GetLocalBoundBox(meshIndex, m_localBound);
 
+	m_pivot = -m_localBound.GetCenter();
 
+	TMatrix4 world;
+	MakeWorldMatrix(world);
+	m_position = world * m_localBound.GetCenter();
 
-
-
-
-
-
-
-
-
-
-
-
-// }
-
-// void ChunkSystem::TChunk::SetupMeshBounds(unsigned short meshIndex, TResource<TRndModel>& meshIF) // STUB: SHH 0x10501b80 // Not written yet.
-// {
-
-
-
-
-
-
-
-
-
-// }
+	m_localBound.m_vMin += m_pivot;
+	m_localBound.m_vMax += m_pivot;
+}
 
 void ChunkSystem::TChunk::SetLifetime(float time) // FUNCTION: SHH 0x10501ea0
 {
@@ -301,43 +303,46 @@ void ChunkSystem::TChunk::Freeze(bool freeze) // FUNCTION: SHH 0x10501ec0
 }
 
 
-// void ChunkSystem::TChunk::Render_Debug() // STUB: SHH 0x10501f60 // Not written yet.
-// {
+void ChunkSystem::TChunk::Render_Debug() // FUNCTION: SHH 0x10501f60
+{
+
+
+	TMatrix4 world;
+	MakeWorldMatrix(world);
+	if (m_meshHandle == -1)
+	{
+		TRnd3DPrim::Sphere(world, m_radius, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), 8, 8, true, false, -1);
+	}
 
 
 
+	TRnd3DPrim::Matrix(world, 10.0f, 1.0f);
 
 
 
+	{
+		TVector delta = m_localBound.m_vMax - m_localBound.m_vMin;
+		TRnd3DPrim::Box(world, delta.x, delta.y, delta.z, TRGBA(1.0f, 0.0f, 1.0f, 1.0f), true, false, -1);
+	}
 
 
+}
+
+void ChunkSystem::TChunk::Render_Bounds() // FUNCTION: SHH 0x10502130
+{
 
 
+	TMatrix4 world;
+	MakeWorldMatrix(world);
+	TRGBA m_color(0.2f, 1.0f, 0.0f, 0.0f);
+	if (m_state == STATE_ComingToRest)
+		m_color.Set(0.2f, 1.0f, 1.0f, 0.0f);
+	else if (m_state == STATE_AtRest)
+		m_color.Set(0.2f, 0.0f, 1.0f, 0.0f);
 
+	TRnd3DPrim::Sphere(world, m_radius, m_color, 8, 8, true, false, -1);
 
-
-
-
-
-
-
-// }
-
-// void ChunkSystem::TChunk::Render_Bounds() // STUB: SHH 0x10502130 // Not written yet.
-// {
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+}
 
 void ChunkSystem::TChunk::SetupExternalPhysics() // FUNCTION: SHH 0x10502260
 {

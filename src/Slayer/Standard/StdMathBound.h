@@ -145,7 +145,7 @@ inline bool TBoundBox::Contains(const TBoundBox& bb, float fExtend) const // FUN
 
 inline TVector TBoundBox::GetCenter() const // FUNCTION: SHH 0x10093680
 {
-	return TVector((m_vMin + m_vMax) * 0.5f);
+	return TVector((m_vMax + m_vMin) * 0.5f);
 }
 
 inline float TBoundBox::GetRadius() const { return (m_vMax - m_vMin).Length() * 0.5; }
