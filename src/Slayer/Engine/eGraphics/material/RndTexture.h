@@ -50,8 +50,8 @@ struct TRndTexture
 	void CalculateCurrentFrame();
 	TRndTexture();
 	virtual ~TRndTexture();
-	unsigned short Width() const { return m_width; }
-	unsigned short Height() const { return m_height; }
+	unsigned short Width() const { return m_width; } unsigned short CreationWidth() const { return (unsigned short)m_CreationWidth; }
+	unsigned short Height() const { return m_height; } unsigned short CreationHeight() const { return (unsigned short)m_CreationHeight; }
 	unsigned short NumFrames() const { return m_numFrames; }
 	void Allocate(const char* name, unsigned short width, unsigned short height, unsigned short depth,
 		TImageDimensionType dimType, TRndPixelFormat pixelFormat, unsigned int usageFlags, unsigned short mipLevels);
