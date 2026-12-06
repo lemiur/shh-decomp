@@ -1293,7 +1293,7 @@ void TManager_Object::Sleep_InformRenderSectors(TArray<TSectorStatus *>& dList) 
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 	TTimerManager::PopGroup(TIMERCAT_SYSTEM);
 }
-void TManager_Object::Sleep_QueryStats(TSleepStats& stats, bool bGetAwake) // STUB: SHH 0x10242b30
+void TManager_Object::Sleep_QueryStats(TSleepStats& stats, bool bGetAwake) // FUNCTION: SHH 0x10242b30
 {
 	if (!m_pListBySector)
 		return;
@@ -1313,10 +1313,10 @@ void TManager_Object::Sleep_QueryStats(TSleepStats& stats, bool bGetAwake) // ST
 					bool bFound = false;
 					for (int i = 0; i < stats.dType.Length(); i++)
 					{
-						if (stats.dType.At(i).className == compare)
+						if (compare == stats.dType[i].className)
 						{
 							bFound = true;
-							stats.dType.At(i).count++;
+							stats.dType[i].count++;
 							break;
 						}
 					}
@@ -1339,10 +1339,10 @@ void TManager_Object::Sleep_QueryStats(TSleepStats& stats, bool bGetAwake) // ST
 				bool bFound = false;
 				for (int i = 0; i < stats.dType.Length(); i++)
 				{
-					if (stats.dType.At(i).className == compare)
+					if (compare == stats.dType[i].className)
 					{
 						bFound = true;
-						stats.dType.At(i).count++;
+						stats.dType[i].count++;
 						break;
 					}
 				}
