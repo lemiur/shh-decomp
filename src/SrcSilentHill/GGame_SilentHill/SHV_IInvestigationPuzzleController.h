@@ -132,7 +132,7 @@ struct IInvestigationPuzzleController : public IEntity
 	virtual void PuzzleStateMachineMessage(TPuzzleStateMachineMessage* pMessage) {} // FUNCTION: SHH 0x10e7cc10
 	void SetInvestigationObject(IInstancePtr<IInvestigation> pInvestigation);
 	static void ConvertToScreenBounds(TBoundBox& bounds, TVector2& min, TVector2& max);
-	IInstancePtr<IInvestigation> GetInvestigationPtr();
+	IInstancePtr<IInvestigation> GetInvestigationPtr() { return m_pInvestigation; } // FUNCTION: SHH 0x10e7c6b0
 	virtual void SetFocusPoints(const TArray<IInstancePtr<IInvestigationFocusPoint> >& dPuzzleFPList);
 	virtual bool IsCursorInBounds(IInvestigationFocusPoint*) { return false; } // FUNCTION: SHH 0x10e7cc20
 protected:
