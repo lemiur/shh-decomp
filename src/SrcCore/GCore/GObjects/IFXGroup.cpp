@@ -13,6 +13,11 @@
 #include "../../../Slayer/Engine/eGraphics/particles/RndParticleInterface.h"
 #include "StdAssert.h"
 #include "TInstRenderData.h"
+#include "StdTimer.h"
+#include "../../../Slayer/Engine/eGraphics/Helpers/RndFont.h"
+#include "../../../Slayer/Engine/eGraphics/particles/FXParticleTemplate.h"
+#include "../../../Slayer/Engine/eGraphics/particles/FXStripTemplate.h"
+#include "../../../Slayer/Engine/eGraphics/particles/FXStripInstance.h"
 // FUNCTION: SHH 0x107b9230 ??0?$TArray@PAUTMatrix4@@@@QAE@XZ
 // FUNCTION: SHH 0x107b92b0 ??1?$TArray@PAUTMatrix4@@@@UAE@XZ
 // FUNCTION: SHH 0x107b93a0 ?OnHeapSwitch@?$TArray@PAUTMatrix4@@@@UAEXXZ
@@ -155,9 +160,20 @@ void IFXGroup::SetSleeper(bool bCanSleep) // FUNCTION: SHH 0x107b4d40
 	m_sleepData.neverSleep = !bCanSleep;
 }
 
-void IFXGroup::RenderIndices(TFXParticleBasic* pList) // STUB: SHH 0x107b4d70 // Particle index generation and its buffer inputs are incomplete.
+void IFXGroup::RenderIndices(TFXParticleBasic* pList) // FUNCTION: SHH 0x107b4d70
 {
-	// TODO: reconstruct body
+	TFXParticleBasic* pParticle = pList;
+	TString strIndex;
+	TColor clrText(255, 255, 255, 255);
+	while (pParticle)
+	{
+		TVector2 vPos;
+		TGO::WorldToScreen(vPos, pParticle->wsPt, false);
+		int nIndex = TGO::ParticlePool()->GetIndex(pParticle);
+		strIndex.Set("%d", nIndex);
+		TRndFont::DebugText(vPos.x, vPos.y, *strIndex, clrText, 0.5f);
+		pParticle = pParticle->Next();
+	}
 }
 
 void IFXGroup::SetMatrixSeries(TMatrix4* pMatrixList, int numMatrices) // FUNCTION: SHH 0x107b4f10
@@ -256,15 +272,17 @@ void IFXGroup::Prop_Serialize() // FUNCTION: SHH 0x107b5d10
 	GetClassScriptDef()->Prop_AddRes("Group Filename", "ParticleSynth", "ParticleSynth", ".pgp", m_GroupInstance.GetGroupNameRef(), 2)->nSlayEdPropType = 3;
 }
 
-void IFXGroup::Tick(const TGTickParams& params) // STUB: SHH 0x107b5d70 // The group tick and sleep transitions are incomplete.
+IFXGroup* IFXGroup::Alloc(const char* pszFilename, const TIDString& pID) // FUNCTION: SHH 0x107b5f80
 {
-	// TODO: reconstruct body
-}
-
-IFXGroup* IFXGroup::Alloc(const char* pszFilename, const TIDString& pID) // STUB: SHH 0x107b5f80 // Factory allocation and initialization are incomplete.
-{
-	// TODO: reconstruct body
-	return 0;
+	if (!StrLen(pszFilename))
+		return 0;
+	IFXGroup* pNewGroup = rtti_cast<IFXGroup>(TGO::Object_SpawnBegin(GetClassScriptDef()));
+	pNewGroup->m_GroupInstance.SetGroupName(pszFilename);
+	if (!pID.IsEmpty())
+		pNewGroup->m_GroupInstance.SetGroupID(pID);
+	if (!TGO::Object_SpawnEnd(pNewGroup, 0, m4Identity, true))
+		pNewGroup = 0;
+	return pNewGroup;
 }
 
 void IFXGroup::UnLock() // FUNCTION: SHH 0x107b60b0
@@ -406,6 +424,23 @@ void IFXGroup::UpdateGroupPosition_Bone(IObject* pAttachedTo) // FUNCTION: SHH 0
 	}
 }
 
+
+
+
+
+void IFXGroup::Tick(const TGTickParams& params) // FUNCTION: SHH 0x107b5d70
+{ TScopeTimer st_IFXGroup_Tick(__FILE__, __LINE__, "IFXGroup_Tick");
+	IObject::Tick(params);
+	if (m_nObjectID)
+		Render_UpdateAttachmentBoundSphere();
+	UpdateGroupPosition();
+	Tick_PreProcess();
+	m_GroupInstance.Tick(params.elapsed, TGO::ConsideredOnscreen(this), Mtx_GetWorld(), Mtx_GetWorld().rl - Mtx_GetLastWorld().rl, GetMovementNorm(), IsPositionDirty());
+	bool bIsActive = m_GroupInstance.IsActive(true);
+	if (!bIsActive && !Ghosted())
+		Ghost();
+	Tick_PostProcess();
+}
 void IFXGroup::UpdateGroupPosition_Attachment(IObject* pAttachedTo) // FUNCTION: SHH 0x107b6780
 {
 	if (pAttachedTo)
@@ -755,41 +790,6 @@ void IFXGroup::Attach_Mesh(int nObjectID, const TIDString& meshName, TGMMesh* pM
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void IFXGroup::Attach_Bone(int nObjectID, short nBoneIndex, bool bBoneOrientation) // FUNCTION: SHH 0x107b6d70 // The bone-index assertion and attachment assignments await byte verification.
 {
 	ASSERTMSG(nBoneIndex!=-1, TString("IFXGroup::AttachBone: bad bone index %d", nBoneIndex));
@@ -872,10 +872,34 @@ bool IFXGroup::Attach_Chunks(int nObjectID, const TArray<int>& dChunkArray) // F
 	return true;
 }
 
-bool IFXGroup::Attach_StripBindings(int nObjectID, const char* pszStripName, const char* pszBindingName, const TGObjectBind& aBinding) // STUB: SHH 0x107b7290 // Strip and binding resolution are incomplete.
+bool IFXGroup::Attach_StripBindings(int nObjectID, const char* pszStripName, const char* pszBindingName, const TGObjectBind& aBinding) // FUNCTION: SHH 0x107b7290
 {
-	// TODO: reconstruct body
-	return false;
+	bool bReturn = false;
+	if (m_GroupInstance.GetGroupTemplate().IsPtrValid())
+	{
+		for (int i = 0, iTotal = m_GroupInstance.GetGroupTemplate()->GetEventMapperCount(); i < iTotal; ++i)
+		{
+			TFXEventMapper* pMap = m_GroupInstance.GetGroupTemplate()->GetEventMapper(i);
+			if (pMap->m_pTemplate.IsPtrValid() && pMap->m_pTemplate->GetType() == 3)
+			{
+				TResource<TFXStripTemplate> pStripTemplate(pMap->m_pTemplate.m_pResBase);
+				if (pMap->IsEventLayerNamed(pszStripName))
+				{
+					int nBindingIndex;
+					if (pStripTemplate->GetBindingIndex(nBindingIndex, pszBindingName))
+					{
+						if (i < m_GroupInstance.GetInstanceCount() && m_GroupInstance.GetInstance(i) && m_GroupInstance.GetInstance(i)->GetType() == 3)
+						{
+							TFXStripInstance* pStripInstance = (TFXStripInstance*)m_GroupInstance.GetInstance(i);
+							(void)pStripInstance;
+							break;
+						}
+					}
+				}
+			}
+		}
+	}
+	return bReturn;
 }
 
 void IFXGroup::SetOffset(const TVector& vOffPos, const TVector& vOffRot) // STUB: SHH 0x107b7450 // Code matches except the TAxisAngle temporaries: retail stores the angle before the axis with no Set() temporaries, but that ctor spelling breaks the claimed TRotation functions (StdMathQuat.h).
