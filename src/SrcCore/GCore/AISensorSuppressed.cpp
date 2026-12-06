@@ -11,7 +11,7 @@
 #include "AIBrain.h"
 #include "GObjects/ICharacter.h"
 #include "AIDatabase.h"
-
+#include "AIWeaponTools.h"
 
 
 
@@ -158,91 +158,94 @@ bool TAISensorSuppressed::IsSuppressorMyAlly(unsigned int hSuppressor) // FUNCTI
 
 
 
-TAIWMFact* TAISensorSuppressed::CreateWorkingMemoryFact(TAIStimulusRecord* pStimRecord) // STUB: SHH 0x10694580
+TAIWMFact* TAISensorSuppressed::CreateWorkingMemoryFact(TAIStimulusRecord* pStimRecord) // FUNCTION: SHH 0x10694580
 {
 
 
-	// Recover the retail control flow and call sites.
-	return 0;
+	TAIWMFact factQuery;
+	factQuery.SetFactType(FACT_Danger, 1.0f);
+	factQuery.SetDangerType(DANGERTYPE_Bullet, 1.0f);
+	TAIWMFact* pDangerFact = m_pAI->GetWorkingMemory()->FindWMFact(factQuery);
 
 
 
+	if (!pDangerFact)
+	{
+		pDangerFact = m_pAI->GetWorkingMemory()->CreateWMFact(FACT_Danger);
+	}
 
+	if (pDangerFact)
+	{
 
 
 
+		pDangerFact->SetDangerType(DANGERTYPE_Bullet, 1.0f);
+		pDangerFact->SetSourceObject(pStimRecord->m_hStimulusSource, 1.0f);
+		pDangerFact->SetTargetObject(pStimRecord->m_hStimulusTarget, 1.0f);
+		pDangerFact->SetPos(m_bulletNearbyPos, 1.0f);
+		pDangerFact->SetDir(pStimRecord->m_vStimulusDir, 1.0f);
+		pDangerFact->SetStimulus(pStimRecord->m_eStimulusType, pStimRecord->m_stimulusID, 1.0f);
+		pDangerFact->SetTime(TAITools::GetElapsedTime(), 1.0f);
 
 
 
+		m_pAI->GetWorldState()->SetWSProp(WSK_DisturbanceExists, TAITools::GetAIObjectID(m_pAI), WST_Bool, 1);
+	}
 
 
 
+	if (!TAIWeaponTools::HasRangedWeapon(m_pAI, false))
+	{
 
 
 
+		TAIWMFact factFleeQuery;
+		factFleeQuery.SetFactType(FACT_Desire, 1.0f);
+		factFleeQuery.SetDesireType(DESIRE_Flee, 1.0f);
+		TAIWMFact* pFleeFact = m_pAI->GetWorkingMemory()->FindWMFact(factFleeQuery);
+		if (!pFleeFact)
+		{
+			pFleeFact = m_pAI->GetWorkingMemory()->CreateWMFact(FACT_Desire);
+			pFleeFact->SetDesireType(DESIRE_Flee, 1.0f);
+			pFleeFact->SetSourceObject(TAITools::GetAIObjectID(m_pAI), 1.0f);
+			pFleeFact->SetTargetObject(pStimRecord->m_hStimulusTarget, 1.0f);
+			pFleeFact->SetStimulus(pStimRecord->m_eStimulusType, pStimRecord->m_stimulusID, 1.0f);
+		}
+	}
 
 
 
+	TAIWMFact factDesireQuery;
+	factDesireQuery.SetFactType(FACT_Desire, 1.0f);
+	factDesireQuery.SetDesireType(DESIRE_Dodge, 1.0f);
+	TAIWMFact* pFactDodge = m_pAI->GetWorkingMemory()->FindWMFact(factDesireQuery);
+	if (!pFactDodge)
+	{
+		pFactDodge = m_pAI->GetWorkingMemory()->CreateWMFact(FACT_Desire);
+		pFactDodge->SetDesireType(DESIRE_Dodge, 1.0f);
+		pFactDodge->SetSourceObject(TAITools::GetAIObjectID(m_pAI), 1.0f);
+		pFactDodge->SetTargetObject(pStimRecord->m_hStimulusTarget, 1.0f);
+		pFactDodge->SetStimulus(pStimRecord->m_eStimulusType, pStimRecord->m_stimulusID, 1.0f);
+	}
 
 
 
 
+	TAIWorldStateProperty* pPropHint = m_pAI->GetWorldState()->GetWSProp(WSK_UsingNode);
+	if (!pPropHint || !pPropHint->m_hWSValue)
+	{
+		TAIWMFact factCoverQuery;
+		factCoverQuery.SetFactType(FACT_Desire, 1.0f);
+		factCoverQuery.SetDesireType(DESIRE_Cover, 1.0f);
+		TAIWMFact* pFactCover = m_pAI->GetWorkingMemory()->FindWMFact(factCoverQuery);
+		if (!pFactCover)
+		{
+			pFactCover = m_pAI->GetWorkingMemory()->CreateWMFact(FACT_Desire);
+			pFactCover->SetDesireType(DESIRE_Cover, 1.0f);
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return pDangerFact;
 }
 
 
