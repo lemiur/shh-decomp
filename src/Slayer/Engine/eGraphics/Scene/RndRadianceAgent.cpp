@@ -1,14 +1,13 @@
 #include "RndRadianceAgent.h"
+#include "RndScene.h"
+#include "RndPortalAgent.h"
+#include "RndSector.h"
+#include "RndRadiance.h"
+#include "../Geometry/RndRenderable.h"
+#include "../RndColor.h"
 
 // Name inferred from the constructor and destructor.
 static unsigned int s_refCounter; // GLOBAL: SHH 0x11e55f60
-
-
-
-
-
-
-
 
 
 
@@ -420,75 +419,77 @@ void TRndRadianceAgent::FactorInBeautyLightTint(TRndRenderable* pRenderable, TRG
 
 
 
-void TRndRadianceAgent::Execute() // STUB: SHH 0x111232b0 // Per-renderable radiance and visual-hint traversal need reconstruction.
+void TRndRadianceAgent::Execute() // FUNCTION: SHH 0x111232b0
 {
+	TRndSceneList* pList = m_pInputLists[1];
+	TRndSMData visMask(0);
+	visMask.SetBit(0x7f);
+	if (pList)
+	{
+		TRndSceneLink* pLink = pList->m_renderableList.GetHead();
+		while (pLink)
+		{
+			TRndRenderable* pRenderable = static_cast<TRndRenderable*>(pLink->m_pData);
+			TRndDynamicRenderable* pDynamic = const_cast<TRndDynamicRenderable*>(pRenderable->GetTransformParent());
+			bool bUseRadianceGrid = !pDynamic->IsDisabledRadianceGrid();
+			if (bUseRadianceGrid)
+			{
+				unsigned int beautyLit = 0;
+				float beautyStrength = 0.0f;
+				TRndVisualHintP_AddLight* pHint = pDynamic->GetRadianceHint();
+				if (pDynamic->GetSceneManagementFlags() & visMask)
+				{
+					bool bGotRadiance = false;
+					if (pDynamic->IsRequiringRadianceAndLightingCalc())
+					{
+						TRndSector* pSector;
+						for (unsigned int i = 0; i < 8; ++i)
+						{
+							pSector = TRndPortalAgent::GetSector(pDynamic->m_currentSectors, i);
+							if (!pSector)
+								break;
+							else if (pSector->m_pRadianceData)
+								break;
+						}
+						if (pSector)
+						{
+							TRndRadiance* pRadiance = pSector->m_pRadianceData;
+							if (pRadiance)
+							{
+								const TBoundSphere& boundSphere = pDynamic->m_boundSphere[0];
+								TRndRadianceNodeHiRes radianceNode;
+								float sunlightIntensity;
+								if (pRadiance->GetNode(boundSphere.GetCenter(), radianceNode, sunlightIntensity, beautyLit))
+								{
+									if (!pHint)
+									{
+										pHint = pDynamic->VisualHintPersist_Light(0, 0, 0.0f, 6);
+									}
+									pHint->SetSunStrength(sunlightIntensity);
+									if (bUseRadianceGrid)
+									{
+										TRndRadianceColourHiRes* pSrc = radianceNode.m_light;
+										TRndColor* pDst = pHint->GetAmbient();
+										unsigned int count = 6;
+										while (count--)
+										{
+											*pDst = pSrc->GetRGB();
+											++pDst;
+											++pSrc;
+										}
+										bGotRadiance = true;
+									}
+								}
+							}
+						}
+						pDynamic->ClearCalcRadianceAndLightingFlag();
+					}
+				}
+			}
+			pLink = pLink->m_pNext;
+		}
+	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -598,10 +599,10 @@ void TRndRadianceAgent::Execute() // STUB: SHH 0x111232b0 // Per-renderable radi
 
 // FUNCTION: SHH 0x11123a70
 
-// STUB: SHH 0x11123ab0 // The persistent light hint's constructor is header-owned and needs its call sites.
+// FUNCTION: SHH 0x11123ab0
 
-// STUB: SHH 0x11123bf0 // The persistent light hint's constructor must emit the deleting destructor.
+// FUNCTION: SHH 0x11123bf0
 
-// STUB: SHH 0x11123cb0 // The dynamic renderable's radiance hint accessor needs its original owner header.
+// FUNCTION: SHH 0x11123cb0
 
 // STUB: SHH 0x11123d40 // The texture-pool shutdown instance needs the canonical pool template.
