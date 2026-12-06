@@ -2,9 +2,9 @@
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "StdSimple.h"
-struct TScriptDef;
+#include "GObjects/InstanceManager.h"
 #include "StdDynArray.hpp"
-
+#include "StdTime.h"
 #include "StdTimer.h"
 #include "../../Slayer/Engine/eGraphics/Helpers/RndFont.h"
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd2DPrim.h"
@@ -16,6 +16,7 @@ struct TScriptDef;
 #include <dinput.h>
 #include "GObjects/ILevelProperties.h"
 
+static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 
 
 
@@ -29,18 +30,18 @@ struct TScriptDef;
 
 
 
-// static bool L_ClearProfileRender(TScriptDef* pDef, int depth, void* pAppData) // The PC callback body remains to recover.
-// {
 
+static bool L_ClearProfileRender(TScriptDef* pDef, int depth, void* pAppData)
+{
+	pDef->m_renderProfile.Reset();
+	return true;
+}
 
-// }
-
-
-// static bool L_ClearProfileTick(TScriptDef* pDef, int depth, void* pAppData) // The PC callback body remains to recover.
-// {
-
-
-// }
+static bool L_ClearProfileTick(TScriptDef* pDef, int depth, void* pAppData)
+{
+	pDef->m_tickProfile.Reset();
+	return true;
+}
 
 TManager_Time::TManager_Time(TGameStatus* pStatus) : TManager_Base(pStatus) // FUNCTION: SHH 0x1024d9c0
 {
@@ -75,7 +76,7 @@ float TManager_Time::QueryApplyTimescale() // FUNCTION: SHH 0x1024db70
 {
 	return QueryModifyTimescale() * m_timeScale;
 }
-float TManager_Time::QueryModifyTimescale() // STUB: SHH 0x1024dba0 // Retail expands DebugKeyState and GetGlobalInstance at these call sites.
+float TManager_Time::QueryModifyTimescale() // FUNCTION: SHH 0x1024dba0
 {
 	float scale = TGame::QueryTimeScale();
 
@@ -87,15 +88,15 @@ float TManager_Time::QueryModifyTimescale() // STUB: SHH 0x1024dba0 // Retail ex
 		IStandard->base.pIF->pDynamicParams->timeScale_slow = 0.0f;
 	if (IStandard->base.pIF->pDynamicParams->timeScale_slow > 1.0)
 		IStandard->base.pIF->pDynamicParams->timeScale_slow = 1.0f;
-	if (IStandard->base.pIF->Input()->DebugKeyState(DIK_ADD))
+	if (IEngine()->Input()->DebugKeyState(DIK_ADD))
 	{
 		scale *= IStandard->base.pIF->pDynamicParams->timeScale_fast;
 		ILevelProperties::GetGlobalInstance()->Segment_SkipDebugDelay();
 	}
 
-	if (IStandard->base.pIF->Input()->DebugKeyState(DIK_SUBTRACT))
+	if (IEngine()->Input()->DebugKeyState(DIK_SUBTRACT))
 		scale *= IStandard->base.pIF->pDynamicParams->timeScale_slow;
-	if (IStandard->base.pIF->Input()->DebugKeyState(DIK_MULTIPLY))
+	if (IEngine()->Input()->DebugKeyState(DIK_MULTIPLY))
 		scale = 0.0f;
 	return scale;
 }
@@ -120,22 +121,115 @@ void TManager_Time::ResetTimeScale() // FUNCTION: SHH 0x1024de80
 	m_rampDownTicks = 0; // NOTE: Retail clears the ramp-down count twice.
 }
 
-// void TManager_Time::Frame_Enter(float& elapsed) // STUB: SHH 0x1024deb0 // Needs frame-entry timing and debug input logic.
-// {
+void TManager_Time::Frame_Enter(float& elapsed) // FUNCTION: SHH 0x1024deb0
+{
+	totalElapsedGameTimeWithPause += elapsed;
+
+	if (m_rampUpTicks > 0)
+	{
+		m_timeScale += (m_targetTimeScale - m_timeScale) / (float)m_rampUpTicks;
+		--m_rampUpTicks;
+	}
+	else if (m_holdTicks > 0)
+	{
+		--m_holdTicks;
+		m_timeScale = m_targetTimeScale;
+	}
+	else if (m_rampDownTicks > 0)
+	{
+		m_timeScale += (1.0f - m_timeScale) / (float)m_rampDownTicks;
+		--m_rampDownTicks;
+	}
+	else
+	{
+		m_timeScale = 1.0f;
+	}
+
+	float timeScale = QueryModifyTimescale() * m_timeScale;
 
+	if (elapsed > 0.5f)
+		elapsed = 0.5f;
+	if (elapsed < 0.0f)
+		elapsed = 0.0f;
 
+	trueElapsedTime = elapsed;
 
+	if (m_bOneTickSet)
+	{
+		timeScale = m_fOneTickScale;
+		m_bOneTickSet = false;
+	}
+	else if (isTimeModified || m_scaleDynamicTicks)
+	{
+		float accumulatedElapse = 0.0f;
+		float remainingElapse = elapsed;
 
+		if (m_timeToPop > 0.0f)
+		{
+			m_timeToPop -= elapsed;
+			if (m_timeToPop <= 0.0f)
+				ClearTimedTimeScale();
+		}
 
+		float tToTick = gGame->m_pManagerObject->QueryTimeToTickSynch();
+		float scaleRcp = 1.0f;
+		if (m_scaleDynamicCur != 0.0f)
+			scaleRcp /= m_scaleDynamicCur;
+		else
+			scaleRcp = 1e38f;
 
+		while (remainingElapse != 0.0f)
+		{
+			if (remainingElapse >= tToTick * scaleRcp)
+			{
+				accumulatedElapse += tToTick;
+				remainingElapse -= tToTick * scaleRcp;
+			}
+			else
+			{
+				accumulatedElapse += remainingElapse * m_scaleDynamicCur;
+				break;
+			}
 
+			if (m_scaleDynamicTicks)
+			{
+				float t = 1.0f / (float)m_scaleDynamicTicks;
+				m_scaleDynamicCur = m_scaleDynamicCur * (1.0f - t) + m_scaleDynamicTarget * t;
+			}
+			else
+			{
+				m_scaleDynamicCur = m_scaleDynamicTarget;
+			}
 
+			if (m_scaleDynamicTicks > 0)
+				--m_scaleDynamicTicks;
 
+			if (!isTimeModified && !m_scaleDynamicTicks)
+			{
+				accumulatedElapse += remainingElapse;
+				remainingElapse = 0.0f;
+			}
 
+			tToTick = TTickTime::m_tickTime;
+		}
 
+		elapsed = accumulatedElapse;
+	}
 
+	if (elapsed > 0.5f)
+		elapsed = 0.5f;
 
+	elapsed *= timeScale;
+	float prePauseElapsed = elapsed;
+	float freezeElapsed = 0.0f;
 
+	static bool bFirstFrame = true;
+	if (bFirstFrame)
+	{
+		if (IEngine()->pStaticParams->startPaused)
+			inTimeFreezeMode = true;
+		bFirstFrame = false;
+	}
 
 
 
@@ -165,8 +259,30 @@ void TManager_Time::ResetTimeScale() // FUNCTION: SHH 0x1024de80
 
 
 
+	TTimerManager::PushGroup(__FILE__, __LINE__, TIMERCAT_DEBUG);
+	TTimerManager::PushTimer(__FILE__, __LINE__, "ResetProfilers");
+	if (elapsed != 0.0f && !inTimeFreezeMode)
+	{
+		TScriptDef::ForEachScriptDef(L_ClearProfileTick, 0, 0, 0);
+	}
 
+	if (!IEngine()->Input()->DebugKeyState(DIK_LCONTROL) && !IEngine()->Input()->DebugKeyState(DIK_RCONTROL))
+	{
+		if ((IEngine()->Input()->DebugKeyState(DIK_Z) == 1 || IEngine()->Input()->DebugKeyState(DIK_BACKSLASH) == 1) && !IStandard->base.pIF->lpConsole->GetActive())
+		{
+			SetFrozen(!IsFrozen());
+			if (inTimeFreezeMode)
+			{
+				freezeElapsed = gGame->m_pManagerObject->QueryTimeToTickSynch();
+				freezeElapsed -= 0.000001f;
+			}
+		}
+	}
 
+	if (elapsed != 0.0f && !inTimeFreezeMode)
+	{
+		TScriptDef::ForEachScriptDef(L_ClearProfileRender, 0, 0, 0);
+	}
 
 
 
@@ -182,147 +298,30 @@ void TManager_Time::ResetTimeScale() // FUNCTION: SHH 0x1024de80
 
 
 
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+	TTimerManager::PopGroup(TIMERCAT_DEBUG);
 
+	m_bDebugTimeStepped = false;
+	if (inTimeFreezeMode)
+	{
+		if (IEngine()->Input()->DebugKeyState(DIK_RBRACKET) == 1)
+		{
+			freezeElapsed += TTickTime::m_tickTime;
+			m_bDebugTimeStepped = true;
+		}
+		elapsed = freezeElapsed;
+		if (elapsed < 0.0f)
+			elapsed = 0.0f;
+	}
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
+	ASSERT(elapsed >= 0.0f);
+	totalElapsedGameTime += elapsed;
+	modifiedElapsedTime = elapsed;
+}
 
 void TManager_Time::Advance_GameElapsed(float t) // FUNCTION: SHH 0x1024e8b0
 {
@@ -346,15 +345,15 @@ void TManager_Time::ScaleTime(float scale, int rampUpTicks, int holdTicks, int r
 	m_rampDownTicks = rampDownTicks;
 }
 
-void TManager_Time::Frame_Tick(float elapsed) // STUB: SHH 0x1024e930 // VC8 emits DebugKeyState calls where retail expands the helper.
+void TManager_Time::Frame_Tick(float elapsed) // FUNCTION: SHH 0x1024e930
 {
 	float trueElapsed = GetTrueElapsed();
 	float additionalElapsed = trueElapsed - elapsed;
 	if (additionalElapsed > 0.0)
 		gGame->m_pManagerObject->AdditionalGameObjectTick(additionalElapsed);
-	if (IStandard->base.pIF->Input()->DebugKeyState(DIK_SEMICOLON) == 1 && !IStandard->base.pIF->lpConsole->GetActive())
+	if (IEngine()->Input()->DebugKeyState(DIK_SEMICOLON) == 1 && !IStandard->base.pIF->lpConsole->GetActive())
 	{
-		if (IStandard->base.pIF->Input()->DebugKeyState(DIK_LCONTROL))
+		if (IEngine()->Input()->DebugKeyState(DIK_LCONTROL))
 		{
 
 			m_stopwatchRunning = false;

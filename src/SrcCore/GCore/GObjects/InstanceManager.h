@@ -83,7 +83,7 @@ struct TScriptDef : public TInstanceManager /* +0x10 */, public TPropertySystem 
 		short m_objectCount; /* +0x010 */
 		bool m_drawnLastFrame; /* +0x012 */
 		TTimeProfile() { m_sortOrder = -1; m_drawnLastFrame = false; } // instancemanager.h:115
-		void Reset(); // instancemanager.h:116
+		void Reset() { m_objectCount = 0; m_spikeTime = 0.0f; m_microSeconds = 0.0f; m_spikeID = -1; } // instancemanager.h:116
 		void Accum(float time, int id); // instancemanager.h:117
 	}; // sizeof 0x14
 	typedef bool (*TScriptDefCallback)(TScriptDef*, int, void*);
