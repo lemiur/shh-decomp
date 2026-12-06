@@ -178,7 +178,7 @@ struct TResourceManager
 		AssetFreeFunc freeAsset, AssetNameFunc getName, AssetDependenciesFunc getDependencies, AssetFreeFunc unk7);
 	TResource_Base* GetResource(const TIDString& filename, unsigned int type);
 	bool QueryResourceExists(const TFileName& filename, unsigned int type);
-	bool Lock(TResource_Base* resource, TTextReaderParams* readerParams);
+	bool Lock(TResource_Base* resource, TTextReaderParams* readerParams); template <typename T> bool Lock(TResource<T>& res, TTextReaderParams* readerParams = 0);
 	TResource_Base* PreCache(const TFileName& filename, unsigned int type, unsigned int flags); // stdglobalresource.cpp:999
 	TResource_Base* PreCache(const TIDString& filename, unsigned int type, unsigned int flags); // stdglobalresource.cpp:1044
 	bool Unlock(TResource_Base* resource, bool unlockAll, bool unloadEvenIfPersistent); // stdglobalresource.cpp:1704
@@ -725,5 +725,10 @@ template <class T>
 inline void TResourceManager::PreCache(TResource<T>& res, const TFileName& filename, unsigned int type, unsigned int flags)
 {
 	PreCache(res, TIDString(filename.GetFile(REMOVE_EXT)), type, flags);
+}
+template <class T>
+inline bool TResourceManager::Lock(TResource<T>& res, TTextReaderParams* readerParams)
+{
+	return Lock(res.m_pResBase, readerParams);
 }
 #endif

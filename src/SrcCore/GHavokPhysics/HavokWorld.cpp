@@ -28,6 +28,7 @@ const TResource<TSectorCollisionData> ImportSceneSector(const TString& name);
 
 namespace debug
 {
+static inline float ToSlayerScalar(float meters) { static const float METER_TO_INCH = 39.37007874f; return meters * METER_TO_INCH; }
 void AssignSectorCollision(TArray<TRndImmGeometry*>& geoList, const float* dVertexComponent, int nVertexComponent, const unsigned short* dIndexComponent, int nIndexComponent);
 }
 
@@ -156,109 +157,108 @@ physics::TSectorShape::TSectorShape(const TMeshProps& props) // STUB: SHH 0x10fa
 
 
 
-// STUB: SHH 0x10fa19b0 // void physics::debug::AssignSectorCollision(TArray<TRndImmGeometry *>& geoList, const float* dVertexComponent, int nVertexComponent, const unsigned short* dIndexComponent, int nIndexComponent). Body reconstruction is open.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void physics::debug::AssignSectorCollision(TArray<TRndImmGeometry*>& geoList, const float* dVertexComponent, int nVertexComponent, const unsigned short* dIndexComponent, int nIndexComponent) // FUNCTION: SHH 0x10fa19b0
+{
+	TResource<TRndTexture> pTexture;
+	IStandard->base.pIF->pRes->GetResource(pTexture, "White", RESOURCETYPE_TEXTURE);
+	IStandard->base.pIF->pRes->Lock(pTexture);
+	if (!pTexture.IsPtrValid())
+		return;
+
+	Mem_PushCategory("DebugPhysicsRender", MEMORYGROUP_FIXED_OVERHEAD);
+
+	int numIndices = nIndexComponent;
+	const unsigned short* indexData = dIndexComponent;
+	while (numIndices)
+	{
+		int nIndicesThisTime = numIndices;
+		if (nIndicesThisTime > 64000)
+			nIndicesThisTime = 64000;
+
+		TRndImmGeometry* pRender = TRndImmGeometry::Create(0, nIndicesThisTime, 2, 3, static_cast<eRndCoordSystem>(0));
+		if (pRender)
+		{
+			pRender->SetMaterial(pTexture, 0, RND_FINALBLEND_ALPHA, RND_ALPHATEST_GREATER, 2.0f);
+			TRndImmStream& vtx = pRender->GetStream(IMMSTREAM_VERTEX);
+			if (vtx.Lock(0, -1))
+			{
+				float r, g, b;
+				for (int i = 0; i < nIndicesThisTime; ++i)
+				{
+					if (i % 3 == 0)
+					{
+						r = TGO::Rand(1.0f) * 0.05f + 0.05f;
+						g = TGO::Rand(1.0f) * 0.1f + 0.9f;
+						b = TGO::Rand(1.0f) * 0.05f + 0.05f;
+					}
+					float x = ToSlayerScalar(dVertexComponent[indexData[i] * 3]);
+					float y = ToSlayerScalar(dVertexComponent[indexData[i] * 3 + 1]);
+					float z = ToSlayerScalar(dVertexComponent[indexData[i] * 3 + 2]);
+					vtx.SetPosition(x, y, z);
+					vtx.SetColor(TRGBA(1.0f, r, g, b));
+					vtx.SetUV(0.0f, 0.0f);
+					vtx.Next();
+				}
+				vtx.Unlock();
+				geoList.Add(pRender);
+			}
+		}
+
+		indexData += nIndicesThisTime;
+		numIndices -= nIndicesThisTime;
+	}
+
+	while (nIndexComponent)
+	{
+		int nIndicesThisTime = nIndexComponent;
+		if (nIndicesThisTime > 9000)
+			nIndicesThisTime = 9000;
+
+		TRndImmGeometry* pRender = TRndImmGeometry::Create(2, nIndicesThisTime * 6, 2, 3, static_cast<eRndCoordSystem>(0));
+		if (pRender)
+		{
+			pRender->SetMaterial(pTexture, 0, RND_FINALBLEND_ALPHA, RND_ALPHATEST_GREATER, 2.0f);
+			TRndImmStream& vtx = pRender->GetStream(IMMSTREAM_VERTEX);
+			if (vtx.Lock(0, -1))
+			{
+				TRGBA color(1.0f, 0.0f, 0.0f, 1.0f);
+				for (int i = 0; i < nIndicesThisTime; i += 3)
+				{
+					TVector vec1[3];
+					TVector vec2[3];
+					TVectorP* dVector = (TVectorP*)dVertexComponent;
+					for (int j = 0; j < 3; ++j)
+					{
+						vec1[j].x = ToSlayerScalar(dVector[dIndexComponent[i + j]].x);
+						vec1[j].y = ToSlayerScalar(dVector[dIndexComponent[i + j]].y);
+						vec1[j].z = ToSlayerScalar(dVector[dIndexComponent[i + j]].z);
+					}
+					vec2[0] = vec1[1];
+					vec2[1] = vec1[2];
+					vec2[2] = vec1[0];
+					for (int j = 0; j < 3; ++j)
+					{
+						vtx.SetPosition(vec1[j].x, vec1[j].y, vec1[j].z);
+						vtx.SetColor(color);
+						vtx.SetUV(0.0f, 0.0f);
+						vtx.Next();
+						vtx.SetPosition(vec2[j].x, vec2[j].y, vec2[j].z);
+						vtx.SetColor(color);
+						vtx.SetUV(0.0f, 0.0f);
+						vtx.Next();
+					}
+				}
+				vtx.Unlock();
+				geoList.Add(pRender);
+			}
+		}
+
+		dIndexComponent += nIndicesThisTime;
+		nIndexComponent -= nIndicesThisTime;
+	}
+
+	Mem_PopCategory("DebugPhysicsRender");
+}
 
 
 
