@@ -15433,7 +15433,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x104660e0	src/SrcCore/GCore/WpnComOmniLight.cpp	?InitInLevel@TWeaponComponentOmniLight@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	895cc9db70f53e1e24072832ce853c8b1da47776	13d651631dcdeeef
 0x104660f0	src/SrcCore/GCore/WpnComOmniLight.cpp	?Tick@TWeaponComponentOmniLight@@UAEXABUTGTickParams@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	d4352ae96bc0ce84d3515395c32b94538905d23c	626644a47726e694
 0x10466290	src/SrcCore/GCore/WpnComOmniLight.cpp	?XML_Serialize@TWeaponComponentOmniLight@@UAEXAAUTXMLPropertyFormatter@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	fee6cad1c865fa1f4a302a5a50ec566042df3750	3047234e52215a6f
-0x10466680	src/SrcCore/GCore/WpnComOmniLight.cpp	?SetAttenuationType@TRndPixelLight@@QAEXW4TRndLightAttenuationType@@M@Z	STUB	DIFF	54.71	54.71	54.71	82c76acd3ef08f623ae9fcc373d68d68bd416cd3	91c57ac2ac1da975
+0x10466680	src/SrcCore/GCore/WpnComOmniLight.cpp	?SetAttenuationType@TRndPixelLight@@QAEXW4TRndLightAttenuationType@@M@Z	STUB	DIFF	54.71	54.71	54.71	82c76acd3ef08f623ae9fcc373d68d68bd416cd3	40e8a73842a5f159
 0x10466790	src/SrcCore/GCore/WpnComOmniLight.cpp	?SetOuter@TRndPixelLight@@QAEXM@Z	FUNCTION	MATCH	100.00	100.00	100.00	82c76acd3ef08f623ae9fcc373d68d68bd416cd3	174c429d0ec5a05a
 0x10466860	src/SrcCore/GCore/WpnComOmniLight.cpp	?SetInner@TRndPixelLight@@QAEXM@Z	FUNCTION	MATCH	100.00	100.00	100.00	82c76acd3ef08f623ae9fcc373d68d68bd416cd3	8cab268db1d0b711
 0x10466920	src/SrcCore/GCore/GObjects/WpnComPack.cpp	??0TWeaponComponentPack@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	fee6cad1c865fa1f4a302a5a50ec566042df3750	e73d9f5462838e55
@@ -21056,7 +21056,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x105e30b0	src/SrcCore/GCore/AIAStarFaceNodeNeighborCallbacks.cpp	?GetNeighbor@TFaceNode_FloodFill_AcceptEveryNeighbor@@UAEIPAUTAI@@PAUTAIAStarNodeBase@@H@Z	FUNCTION	MATCH	100.00	100.00	100.00	aad4d2e4c59ee9076771742261eee911c97c6ea6	aedf61c7b53069b5
 0x105e31b0	src/SrcCore/GCore/AIAStarFaceNodeNeighborCallbacks.cpp	?GetNeighbor@TFaceNode_FloodFill_FaceInAIRegion@@UAEIPAUTAI@@PAUTAIAStarNodeBase@@H@Z	FUNCTION	MATCH	100.00	100.00	100.00	aad4d2e4c59ee9076771742261eee911c97c6ea6	440586b71d54207a
 0x105e32d0	src/SrcCore/GCore/AIAStarFaceNodeNeighborCallbacks.cpp	?TestFace@TFaceNode_FloodFill_FaceInAIRegion@@QAEIPAUTAIAStarNavMeshFace@@PAUTNavMesh@@ABUTBoundBox@@ABUTNMFaceLocater@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	aad4d2e4c59ee9076771742261eee911c97c6ea6	c93c50b21ef51fb1
-0x105e38d0	src/SrcCore/GCore/AIAStarFaceNodeNeighborCallbacks.cpp	?CollidesWith2D_XZ@TBoundBox@@QBE_NABU1@M@Z	FUNCTION	MATCH	100.00	100.00	100.00	aad4d2e4c59ee9076771742261eee911c97c6ea6	d457b10ca29d7b6a
+0x105e38d0	src/SrcCore/GCore/AIAStarFaceNodeNeighborCallbacks.cpp	?CollidesWith2D_XZ@TBoundBox@@QBE_NABU1@M@Z	FUNCTION	MATCH	100.00	100.00	100.00	aad4d2e4c59ee9076771742261eee911c97c6ea6	d2105a66128e5911
 0x105e39a0	src/SrcCore/GCore/AIAStarPathNodeNeighborCallbacks.cpp	?GetNeighbor@TPathNode_PathFind_Standard@@UAEIPAUTAI@@PAUTAIAStarNodeBase@@H@Z	FUNCTION	MATCH	100.00	100.00	100.00	895cc9db70f53e1e24072832ce853c8b1da47776	157f14b8a15775b1
 0x105e39e0	src/SrcCore/GCore/AIAStarPathNodeNeighborCallbacks.cpp	?GetNeighbor@TPathNode_FloodFill_AcceptAllNodes@@UAEIPAUTAI@@PAUTAIAStarNodeBase@@H@Z	FUNCTION	MATCH	100.00	100.00	100.00	895cc9db70f53e1e24072832ce853c8b1da47776	2e47767df4b56d7e
 0x105e3a10	src/SrcCore/GCore/AIAStarPathNodeNeighborCallbacks.cpp	?GetHeuristicDistance@TPathNode_PathFind_Standard@@UAEMPAUTAIAStarNodeBase@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	895cc9db70f53e1e24072832ce853c8b1da47776	9a68a2fb4a5d0d8f
@@ -24767,6 +24767,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x106cd9e0	src/SrcCore/GCore/IPartnerManager.cpp	?GetTypeName@IPartnerManager@@UAEPBDXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	919041f645d7e276
 0x106cda00	src/SrcCore/GCore/IPartnerManager.cpp	?IsEditorType@IPartnerManager@@UBE_NXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	919041f645d7e276
 0x106cda10	src/SrcCore/GCore/IPartnerManager.cpp	??_GIPartnerManager@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	e638f6bbf7080fe4
+0x106cda50	src/SrcCore/GCore/IPartnerManager.cpp	?CollidesWith@TBoundBox@@QBE_NABU1@M@Z	FUNCTION	MATCH	100.00	100.00	100.00	ab953d37eef9eaabd131b661307025de28b675a2	74d97c3fbdc6d875
 0x106cdb70	src/SrcCore/GCore/IPartnerManager.cpp	?IsInCheckpoint@TPartnerCheckpointInfo@@IAE_NPAUIObject@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	90059a16f85b444d7a480f8286e64494815e2f22	a100b315db024a0e
 0x106cdcb0	src/SrcCore/GCore/IPartnerManager.cpp	??0?$TArray@UTPartnerCheckpointInfo@@@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	665a97608aa73642c7b9ac2299d9ef016dd1d8bb	143b89b941df4444
 0x106cdd30	src/SrcCore/GCore/IPartnerManager.cpp	??1?$TArray@UTPartnerCheckpointInfo@@@@UAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	665a97608aa73642c7b9ac2299d9ef016dd1d8bb	b5c53e15186cbdf1
@@ -27333,10 +27334,10 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x1076c170	src/SrcCore/GCore/IStreamedCinematicManager.cpp	?ContainsCameraData@IStreamedCinematicManager@@QAE_NXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	9c81366b836eaacf
 0x1076c1f0	src/SrcCore/GCore/IStreamedCinematicManager.cpp	?IsStreamingCinePlaying@IStreamedCinematicManager@@SAPAU1@XZ	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	34ab2c0a9c289eb4
 0x1076c260	src/SrcCore/GCore/IStreamedCinematicManager.cpp	?IsSubtitleActive@IStreamedCinematicManager@@SA_NXZ	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	4c5d3157620eb30c
-0x1076c270	src/SrcCore/GCore/IStreamedCinematicManager.cpp	?CinObjects_SetShot@IStreamedCinematicManager@@QAEXH@Z	STUB	MISSING	0.00	0.00	0.00	-	815bdc66d4bbc6d9
+0x1076c270	src/SrcCore/GCore/IStreamedCinematicManager.cpp	?CinObjects_SetShot@IStreamedCinematicManager@@QAEXH@Z	FUNCTION	MATCH	100.00	100.00	100.00	ab953d37eef9eaabd131b661307025de28b675a2	23612d5555f1ff44
 0x1076c8e0	src/SrcCore/GCore/IStreamedCinematicManager.cpp	?Object_SetVisible@@YAXPAUIObject@@_N@Z	FUNCTION	MATCH	100.00	100.00	100.00	ab0824e7f8ea4c477535adaa44736d1c29356ecf	569c5c88d76694d7
 0x1076c950	src/SrcCore/GCore/IStreamedCinematicManager.cpp	?QueryObjectTargetMatrix@IStreamedCinematicManager@@QAE?AU?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@HHM_NAAUTMatrix4@@@Z	STUB	DIFF	49.40	49.40	49.40	ab0824e7f8ea4c477535adaa44736d1c29356ecf	03360959a99f2a6a
-0x1076cc50	src/SrcCore/GCore/IStreamedCinematicManager.cpp	?ElapseCamera@IStreamedCinematicManager@@QAEXHM@Z	STUB	MISSING	0.00	0.00	0.00	-	5a7b14f0a5ce980f
+0x1076cc50	src/SrcCore/GCore/IStreamedCinematicManager.cpp	?ElapseCamera@IStreamedCinematicManager@@QAEXHM@Z	FUNCTION	MATCH	100.00	100.00	100.00	ab953d37eef9eaabd131b661307025de28b675a2	a9d58ca5e51e4deb
 0x1076d350	src/SrcCore/GCore/IStreamedCinematicManager.cpp	?CinObjects_Elapse@IStreamedCinematicManager@@QAEXAAMMM@Z	FUNCTION	MATCH	100.00	100.00	100.00	5ade39abe0a4d9672e42c1bda386a9fe952043bb	40020befe22ce077
 0x1076d820	src/SrcCore/GCore/IStreamedCinematicManager.cpp	?Tick@IStreamedCinematicManager@@UAEXABUTGTickParams@@@Z	STUB	MISSING	0.00	0.00	0.00	-	5e0384be7b3c92a9
 0x1076e510	src/SrcCore/GCore/IStreamedCinematicManager.cpp	?Pre_ElapseDirector@IStreamedCinematicManager@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	ab0824e7f8ea4c477535adaa44736d1c29356ecf	aa9bcf897318c0a1
@@ -31010,6 +31011,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x108051d0	src/SrcCore/GCore/UIScreenItems.cpp	?GetRenderWidth@TUITextureScreenItem@_UI@@UBEHXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	080ae7a4a29a891b
 0x108051f0	src/SrcCore/GCore/UIScreenItems.cpp	?GetRenderHeight@TUITextureScreenItem@_UI@@UBEHXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	f20763e8c764aae6
 0x10805210	src/SrcCore/GCore/UIScreenItems.cpp	??_GTUITextureScreenItem@_UI@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	725e1d2fc0b5ba4b
+0x10805250	src/SrcCore/GCore/UIScreenItems.cpp	?Create@TUISimpleRenderParameters@_UI@@QAEXU?$TResource@UTRndTexture@@@@IIAAUTVector@@MMM_N@Z	FUNCTION	MATCH	100.00	100.00	100.00	ab953d37eef9eaabd131b661307025de28b675a2	318a5fc9c1c2b0f4
 0x10805490	src/SrcCore/GCore/UIScreenItems.cpp	?XML_GetInstName@TUIHeavyTextureScreenItem@_UI@@UBEPBDXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	b8ebc1d73577bf4b
 0x108054b0	src/SrcCore/GCore/UIScreenItems.cpp	?GetTypeInfo@TUIHeavyTextureScreenItem@_UI@@UBE?AUTTypeInfoPrim@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	b27baedd42c95487
 0x108054e0	src/SrcCore/GCore/UIScreenItems.cpp	?IsTypeOf@TUIHeavyTextureScreenItem@_UI@@UBE_NUTTypeInfoPrim@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	b27baedd42c95487
@@ -31022,6 +31024,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x108056c0	src/SrcCore/GCore/UIScreenItems.cpp	?GetParentTypeInfo@TUILightScreenItem@_UI@@UBE?AUTTypeInfoPrim@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	fdbff25c773ed44f9158394dec7798110ed54b1c	23ae2edd8e69aaeb
 0x108056f0	src/SrcCore/GCore/UIScreenItems.cpp	?GetTypeName@TUILightScreenItem@_UI@@UAEPBDXZ	FUNCTION	MATCH	100.00	100.00	100.00	fdbff25c773ed44f9158394dec7798110ed54b1c	23ae2edd8e69aaeb
 0x10805710	src/SrcCore/GCore/UIScreenItems.cpp	??_GTUILightScreenItem@_UI@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	fdbff25c773ed44f9158394dec7798110ed54b1c	6993271d509d5c0e
+0x10805750	src/SrcCore/GCore/UIScreenItems.cpp	?SetPosition@TRndPixelLight@@QAEXABUTVector@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	ab953d37eef9eaabd131b661307025de28b675a2	41d1384bc1f073f5
 0x108057e0	src/SrcCore/GCore/UIScreenItems.cpp	?XML_GetInstName@TUIMeshScreenItem@_UI@@UBEPBDXZ	FUNCTION	MATCH	100.00	100.00	100.00	fdbff25c773ed44f9158394dec7798110ed54b1c	0dc1a5774f22c80f
 0x10805800	src/SrcCore/GCore/UIScreenItems.cpp	?GetTypeInfo@TUIMeshScreenItem@_UI@@UBE?AUTTypeInfoPrim@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	fdbff25c773ed44f9158394dec7798110ed54b1c	9fb3d2b7f358378b
 0x10805830	src/SrcCore/GCore/UIScreenItems.cpp	?IsTypeOf@TUIMeshScreenItem@_UI@@UBE_NUTTypeInfoPrim@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	fdbff25c773ed44f9158394dec7798110ed54b1c	9fb3d2b7f358378b
@@ -32541,7 +32544,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10874070	src/SrcCore/GCore/TGameFacialAnimation.cpp	?Tick@TGameFacialAnimation@@QAEXM@Z	STUB	DIFF	57.37	57.37	57.37	717f574d8debb960907606e5c7f4ee888d83ec19	a726e4cd59e7e501
 0x108746e0	src/SrcCore/GCore/TGameFacialAnimation.cpp	?SwitchToHandAnimation@TGameFacialAnimation@@QAEXM@Z	FUNCTION	MATCH	100.00	100.00	100.00	2dcf333e2d58d062869f9cdd72ff68b9f8b02eed	34417f8ab641699e
 0x10874870	src/SrcCore/GCore/TGameFacialAnimation.cpp	?RestoreFromHandAnimation@TGameFacialAnimation@@QAEXM@Z	FUNCTION	MATCH	100.00	100.00	100.00	2dcf333e2d58d062869f9cdd72ff68b9f8b02eed	5710099afb2168d1
-0x10874a40	src/SrcCore/GCore/TGameFacialAnimation.cpp	?TickPhonemePlayback@TGameFacialAnimation@@QAEXM@Z	STUB	DIFF	99.07	99.07	99.07	717f574d8debb960907606e5c7f4ee888d83ec19	9ff0c017124e6285
+0x10874a40	src/SrcCore/GCore/TGameFacialAnimation.cpp	?TickPhonemePlayback@TGameFacialAnimation@@QAEXM@Z	FUNCTION	MATCH	100.00	100.00	100.00	ab953d37eef9eaabd131b661307025de28b675a2	f4ca9856a049e5d5
 0x10874f60	src/SrcCore/GCore/TGameFacialAnimation.cpp	?TickPhoneme@TGameFacialAnimation@@QAE_NXZ	FUNCTION	MATCH	100.00	100.00	100.00	5ade39abe0a4d9672e42c1bda386a9fe952043bb	5877581df625f8a7
 0x108752d0	src/SrcCore/GCore/TGameFacialAnimation.cpp	?TickWord@TGameFacialAnimation@@QAE_NXZ	FUNCTION	MATCH	100.00	100.00	100.00	2dcf333e2d58d062869f9cdd72ff68b9f8b02eed	ff9c5e857bbb95c0
 0x10875390	src/SrcCore/GCore/TGameFacialAnimation.cpp	?PlayPhonemeData@TGameFacialAnimation@@QAEXPAUTPhonemeData@@PAUGSound@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	81b11cf8c705b5328442bf753cf7bbe035c02f7b	2c9abb69bcfe3d10
@@ -32562,7 +32565,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10877db0	src/SrcCore/GCore/TGameFacialAnimation.cpp	?HeadTrackOn@TGameFacialAnimation@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	70b00d37aa80f9c5
 0x10877dd0	src/SrcCore/GCore/TGameFacialAnimation.cpp	?HeadTrackOff@TGameFacialAnimation@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	c7f1934a96bc0114
 0x10877df0	src/SrcCore/GCore/TGameFacialAnimation.cpp	?SetHeadTrackBlocked@TGameFacialAnimation@@QAEX_N@Z	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	14e451aad2bb64a7
-0x10877e10	src/SrcCore/GCore/TGameFacialAnimation.cpp	?HeadTrackingTempDisable@TGameFacialAnimation@@QAEXM@Z	STUB	DIFF	13.86	13.86	13.86	2dcf333e2d58d062869f9cdd72ff68b9f8b02eed	492074240baee754
+0x10877e10	src/SrcCore/GCore/TGameFacialAnimation.cpp	?HeadTrackingTempDisable@TGameFacialAnimation@@QAEXM@Z	FUNCTION	MATCH	100.00	100.00	100.00	ab953d37eef9eaabd131b661307025de28b675a2	90c5f3472d84ca2b
 0x10877e40	src/SrcCore/GCore/TGameFacialAnimation.cpp	?ValidateName@@YAXPBD@Z	FUNCTION	MATCH	100.00	100.00	100.00	717f574d8debb960907606e5c7f4ee888d83ec19	e3b0c44298fc1c14
 0x10879390	src/SrcCore/GCore/TGameFacialAnimation.cpp	??0TRGBA@@QAE@ABU0@@Z	FUNCTION	MATCH	100.00	100.00	100.00	895cc9db70f53e1e24072832ce853c8b1da47776	d67cda2dd8ce0457
 0x108793e0	src/SrcCore/GCore/TGameFacialAnimation.cpp	??0TEmotionSystem_FacialMood@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	33650aafb2783f29
