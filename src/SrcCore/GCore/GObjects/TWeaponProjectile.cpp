@@ -43,12 +43,12 @@ const char* ExplosionTriggerTypeStrings[3] = { "contact", "timer", "proximity" }
 #include "../../../Slayer/Engine/eGraphics/Scene/RndScene.h"
 #include "../../GHavokPhysics/HavokCollisionSystem.h"
 #include "../../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
-
-
-
-
-
-
+#include "../../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
+#include "../AIDatabase.h"
+#include "../AITools.h"
+#include "AI.h"
+#include "../AIBrain.h"
 
 
 
@@ -1498,6 +1498,22 @@ void TWeaponProjectile::SetData(const TWeaponProjectileTemplate* data, IObject* 
 
 
 
+bool TWeaponProjectile::Tick(float elapsed) // STUB: SHH 0x104c6390 // dpIgnore TArray<IObject*>::TArray() inlines (+44 B); all other 7326 B match
+{
+	if (m_pLight && !m_deleteLight)
+		m_pLight->AddToRenderList(TRndScene::GetDefaultWorldListID());
+	if (elapsed == 0.0f)
+		return true;
+	m_templateData->UpdateProjectile(this, elapsed);
+	TTimerManager::PushTimer(__FILE__, __LINE__, "Projectile_Tick");
+	if (m_templateData->m_RoundInfo.m_lifeTime != 0.0f)
+	{
+		m_lifetimeElapsedTime += elapsed;
+		if (m_lifetimeElapsedTime > m_templateData->m_RoundInfo.m_lifeTime)
+		{
+			if (m_templateData->m_RoundInfo.m_explosiveBehavior)
+				m_templateData->m_RoundInfo.m_explosiveBehavior->BeginUpdate(this);
+			m_bDeleteMe = true;
 
 
 
@@ -1505,6 +1521,215 @@ void TWeaponProjectile::SetData(const TWeaponProjectileTemplate* data, IObject* 
 
 
 
+			TTimerManager::PopTimer(__FILE__, __LINE__);
+			return true;
+		}
+	}
+	int nRangeCount = m_templateData->m_RoundInfo.m_RoundRangeData.Length();
+	float fMaxRange = 0.0f;
+	TMatrix4 worldMatrix;
+	if (m_collisionRep)
+	{
+		worldMatrix = m_collisionRep->GetWorldTransform();
+		m_position = worldMatrix.rl;
+		m_direction = worldMatrix.rz;
+	}
+	else
+	{
+		worldMatrix.rz = m_direction;
+		worldMatrix.rx = TVector::UNITY % m_direction;
+		worldMatrix.rx.Normalize();
+		worldMatrix.ry = worldMatrix.rz % worldMatrix.rx;
+		worldMatrix.ry.Normalize();
+		worldMatrix.rl = m_position;
+	}
+	TVector vTraveled;
+	vTraveled = worldMatrix.rl - m_spawnPosition;
+	if (nRangeCount != 0)
+	{
+		--nRangeCount;
+		fMaxRange = m_templateData->m_RoundInfo.m_RoundRangeData[nRangeCount].m_RangeLimit;
+		if (vTraveled.LengthSquared() + 0.01f >= fMaxRange * fMaxRange)
+		{
+			m_bDeleteMe = true;
+			Detonate();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+			TTimerManager::PopTimer(__FILE__, __LINE__);
+			return true;
+		}
+	}
+	else
+	{
+		Warning(WARNING_Programming, TString("Potential Error, no range information exists for %s", *m_templateData->m_strName));
+		fMaxRange = 70.0f;
+		if (vTraveled.LengthSquared() + 0.01f >= fMaxRange * fMaxRange)
+		{
+			m_bDeleteMe = true;
+			Detonate();
+
+
+
+			TTimerManager::PopTimer(__FILE__, __LINE__);
+			return true;
+		}
+	}
+	if (m_numObjectsHit >= m_templateData->m_RoundInfo.m_maxNumCanHit)
+	{
+		m_bDeleteMe = true;
+
+
+
+		TTimerManager::PopTimer(__FILE__, __LINE__);
+		return true;
+	}
+	TMatrix4 fxLocation;
+	fxLocation = m_gunMuzzleMatrix;
+	fxLocation.rl = fxLocation.rl + fxLocation.rz * (vTraveled ^ fxLocation.rz);
+	if (m_pFXEvent && m_pFXEvent->IsActive())
+		m_pFXEvent->UpdatePosition(fxLocation);
+	if (m_pLight)
+		m_pLight->SetMatrix(fxLocation);
+	if (!m_templateData->m_RoundInfo.m_motionBehavior || m_templateData->m_RoundInfo.m_motionBehavior->m_Mass == 0.0f)
+	{
+		TVector vOrigPos = m_position;
+		TArray<physics::tests::TWorldTraceOutput> coll;
+		TArray<IObject*> dpObjectsHit;
+		TArray<IObject*> dpIgnore;
+		ICharacter* pCharOwner = 0;
+		TVector v1; v1 = m_position;
+		TVector v2;
+		if (m_templateData->m_MuzzleVelocity != 0.0f)
+		{
+			v2 = m_position + m_direction * m_templateData->m_MuzzleVelocity * elapsed;
+		}
+		else
+		{
+			v2 = m_spawnPosition + m_direction * (fMaxRange + 5.0f);
+		}
+		IObject* pOwner = TGO::GetObject(m_ownerID, false);
+		if (m_characterOwnerID)
+			pCharOwner = rtti_cast<ICharacter>(TGO::GetObject(m_characterOwnerID, false));
+		else
+			pCharOwner = rtti_cast<ICharacter>(pOwner);
+		if (pCharOwner)
+		{
+			dpIgnore.Add(pCharOwner);
+			dpIgnore.Add(pCharOwner->pCapsules);
+		}
+		if (pOwner)
+		{
+			dpIgnore.Add(pOwner);
+		}
+		int nMaxHits = m_templateData->m_RoundInfo.m_maxNumCanHit;
+		while (nMaxHits != 0)
+		{
+			int iHit = -1;
+			bool bHit = false;
+			float fRadius = m_templateData->m_RoundInfo.m_collisionBehavior->m_collisionRadius;
+			bHit = TGO::ProjectileLineTrace(coll, v1, v2, fRadius, m_physClassTest, &dpObjectsHit, &dpIgnore);
+			if (IStandard->base.pIF->pDynamicParams->drawPhysics)
+			{
+				TRnd3DPrim::Sphere(v1, fRadius, TRGBA(1.0f, 0.0f, 1.0f, 0.0f), 8, 8, true, false, -1);
+				TRnd3DPrim::Sphere(v2, fRadius, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), 8, 8, true, false, -1);
+				TRnd3DPrim::Line(v1, v2, 1.0f, bHit ? TRGBA(1.0f, 1.0f, 0.0f, 0.0f) : TRGBA(1.0f, 0.0f, 1.0f, 0.0f), false, -1);
+			}
+			if (bHit)
+			{
+			}
+			else
+			{
+				m_position = v2;
+			}
+			TAIDB_StimulusRecord* pStim = TAIDatabaseMgr::GetInstance()->GetStimulusRecord(static_cast<EAIStimulusType>(2));
+			float fStimDuration = pStim ? pStim->fDuration : 2.0f;
+			if (pCharOwner && (TGO::GetPlayer() == pCharOwner || (TAITools::GetElapsedTime() - fStimDuration) > pCharOwner->GetAI()->GetBrain()->Get_LastFireTime()))
+			{
+				if (bHit)
+					BroadcastAILineEvent(v1, coll[0].m_details.contactPoint);
+				else
+					BroadcastAILineEvent(v1, v2);
+				pCharOwner->GetAI()->GetBrain()->Set_LastFireTime(TAITools::GetElapsedTime());
+			}
+			if (bHit)
+			{
+				IObject* pHitObj = 0;
+				int i = 0, nCount = coll.Length();
+				for (; i < nCount; ++i)
+				{
+					if (coll[i].m_hitObject && StrICmp(coll[i].m_hitObject->GetTypeName(), "IWaterRippleTrigger") == 0)
+					{
+						TGDamage damage;
+						damage.pObject = coll[i].m_hitObject;
+						damage.pObjectAttacker = TGO::GetObject(m_ownerID, false);
+						damage.damage = 0.0f;
+						damage.vImpactPoint = coll[i].m_details.contactPoint;
+						damage.vImpactVelocity = TVector(0.0f, 1.0f, 0.0f);
+						damage.m_physicsRep = coll[i].m_rep;
+						TGO::Object_Damage(coll[i].m_hitObject, damage);
+					}
+					else
+					{
+						pHitObj = coll[i].m_hitObject;
+						break;
+					}
+				}
+				if (i < coll.Length())
+				{
+					TProjectileManager::GetInstance()->SetCollidingProjectileTemplate(m_templateData);
+					m_collisionPoint = coll[i].m_details.contactPoint;
+					OnHitSomething(v1, v2, coll[i], pHitObj, dpIgnore, elapsed);
+					TProjectileManager::GetInstance()->SetCollidingProjectileTemplate(0);
+					TProjectileManager::GetInstance()->SetCollidingObject(0);
+					v1 = coll[i].m_details.contactPoint;
+					--nMaxHits;
+					++m_numObjectsHit;
+				}
+				else
+				{
+					m_position = v2;
+					nMaxHits = 0;
+					break;
+				}
+			}
+			else
+			{
+				TVector location = v1 - m_spawnPosition;
+				location = m_gunMuzzleMatrix.rl + m_gunMuzzleMatrix.rz * (location ^ m_gunMuzzleMatrix.rz);
+				if (m_templateData->m_RoundInfo.m_TracerRate > 0.0f)
+					UpdateTracerTrail(location, v2);
+				m_position = v2;
+				nMaxHits = 0;
+				break;
+			}
+		}
+		m_position = v2;
+		if (((m_characterOwnerID && TGO::GetObject(m_characterOwnerID, false) != TGO::GetPlayer()) || (!m_characterOwnerID && TGO::GetObject(m_ownerID, false) != TGO::GetPlayer())) && m_templateData->m_RoundInfo.m_TracerRate > 0.0f)
+		{
+			UpdateTracerTrail(m_gunMuzzleMatrix.rl, fxLocation.rl);
+		}
+	}
+	if (m_Mesh)
+	{
+		m_Mesh->m_pModel->AddToRenderList(TRndScene::GetDefaultWorldListID(), 1);
+		m_Mesh->Update_Base(worldMatrix, elapsed, 1.0f, TVector::ZERO);
+	}
 
 
 
@@ -1631,234 +1856,9 @@ void TWeaponProjectile::SetData(const TWeaponProjectileTemplate* data, IObject* 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+	return true;
+}
 
 
 
