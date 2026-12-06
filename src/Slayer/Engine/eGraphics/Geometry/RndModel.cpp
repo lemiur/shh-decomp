@@ -368,8 +368,8 @@ void TRndModel::CleanUpProceduralGeometryData() // FUNCTION: SHH 0x110515a0
 		}
 	}
 }
-
-
+#include "../system/RndMemImage.h"
+#include "../system/RndMemory.h"
 
 unsigned short TRndModel::GetNumMeshes() const // FUNCTION: SHH 0x11051630
 {
@@ -673,10 +673,16 @@ unsigned char* TRndModel::ConvertIndexBufferFromTriStripToTriList(unsigned char*
 
 
 }
-
-
-TRndModel* TRndModel::LoadFromArchiveMemoryImage(TArchive& archive, bool ignoreMaterials) // STUB: SHH 0x11052160 // The memory image layout and Direct3D buffer reconstruction remain open.
+#include "../platform_specific/dx9/RndResource_DX9.h"
+#include "../system/RndDriver.h"
+TRndModel* TRndModel::LoadFromArchiveMemoryImage(TArchive& archive, bool ignoreMaterials) // FUNCTION: SHH 0x11052160
 {
+	enum { RND_MODEL_MEM_IMAGE_VERSION = 4 };
+	unsigned int archivePos = archive.Pos();
+	archive.BeginEIFFMode();
+	archive.ChunkBegin("MODL", -1, 0xff, false);
+	unsigned int memImageVersion;
+	archive << memImageVersion;
 
 
 
@@ -684,6 +690,12 @@ TRndModel* TRndModel::LoadFromArchiveMemoryImage(TArchive& archive, bool ignoreM
 
 
 
+	ASSERTMSG(memImageVersion==RND_MODEL_MEM_IMAGE_VERSION, *TString("Expected MDL mem image version to be %ld", RND_MODEL_MEM_IMAGE_VERSION));
+	unsigned char guid[16];
+	archive.Serialize(guid, 16);
+	TRndMemImage memImage;
+	memImage.LoadHeader(archive);
+	unsigned int allocGroup0Size = memImage.GetAllocationGroupSize(0);
 
 
 
@@ -695,6 +707,54 @@ TRndModel* TRndModel::LoadFromArchiveMemoryImage(TArchive& archive, bool ignoreM
 
 
 
+	void* pData = __Mem_Allocate(allocGroup0Size, 128, __FILE__, __LINE__);
+	memImage.LoadAndInitAllocationGroup(archive, 0, pData, archivePos);
+	unsigned int allocGroup1Size = memImage.GetAllocationGroupSize(1);
+	void* pTempData = array_pool_new<unsigned char>(allocGroup1Size);
+	memImage.LoadAndInitAllocationGroup(archive, 1, pTempData, archivePos);
+	memImage.PatchGlobalPointers(archive);
+	TRndModel* pNewModel = static_cast<TRndModel*>(pData);
+	pNewModel->MemoryImagePostLoad(ignoreMaterials);
+	delete[] static_cast<unsigned char*>(pTempData);
+	unsigned int allocGroup2Size = memImage.GetAllocationGroupSize(2);
+	void* pVertexIndexInfo = array_pool_new<unsigned char>(allocGroup2Size);
+	memImage.LoadAndInitAllocationGroup(archive, 2, pVertexIndexInfo, archivePos);
+	struct TRndVerteIndexBufferInfo
+	{
+		unsigned int byteLength;
+		bool isVertexBuffer;
+		bool isIndex16;
+		bool isStripped;
+	};
+	unsigned int numEntries = *static_cast<unsigned int*>(pVertexIndexInfo);
+	TRndVerteIndexBufferInfo* pVertexIndexInfoArray = reinterpret_cast<TRndVerteIndexBufferInfo*>(static_cast<unsigned char*>(pVertexIndexInfo) + 4);
+	unsigned int groupID = 3;
+	TRndIndexBufferResource* strippedIndexBuffer = 0;
+	TRndIndexBufferResource* unstrippedIndexBuffer = 0;
+	TRndVertexBufferResource* vtxBuffer[32];
+	unsigned int numVtxBuffers = 0;
+	for (unsigned int i = 0; i < numEntries; i++)
+	{
+		if (pVertexIndexInfoArray[i].isVertexBuffer)
+		{
+			TRndHeap::PushCategory((pNewModel->m_flags & 1) ? "Sector Vertex Buffer" : "Model Vertex Buffer");
+			unsigned int allocStreamSize = pVertexIndexInfoArray[i].byteLength;
+			void* vtxBufferData;
+			if (gpD3DDevice)
+			{
+				vtxBuffer[numVtxBuffers] = TRndResourceManager::CreateVertexBuffer(allocStreamSize, 0, D3DPOOL_MANAGED, false);
+				vtxBuffer[numVtxBuffers]->Lock(0, 0, &vtxBufferData, 0);
+			}
+			else
+			{
+				vtxBufferData = new unsigned char[allocStreamSize];
+			}
+			memImage.LoadAndInitAllocationGroup(archive, groupID, vtxBufferData, archivePos);
+			if (gpD3DDevice)
+				vtxBuffer[numVtxBuffers]->Unlock();
+			else
+				delete[] static_cast<unsigned char*>(vtxBufferData);
+			numVtxBuffers++;
 
 
 
@@ -743,6 +803,28 @@ TRndModel* TRndModel::LoadFromArchiveMemoryImage(TArchive& archive, bool ignoreM
 
 
 
+			ASSERT(numVtxBuffers <= 32);
+			groupID++;
+			TRndHeap::PopCategory();
+		}
+		else
+		{
+			TRndIndexBufferResource** pIndexBuffer;
+			if (pVertexIndexInfoArray[i].isStripped)
+				pIndexBuffer = &strippedIndexBuffer;
+			else
+				pIndexBuffer = &unstrippedIndexBuffer;
+			TRndHeap::PushCategory((pNewModel->m_flags & 1) ? "Sector Index Buffer" : "Model Index Buffer");
+			void* indexBufferData;
+			unsigned int stride;
+			if (TRndDeviceManager::s_clientParams.m_convertTriStripsIntoTriLists && pVertexIndexInfoArray[i].isStripped)
+			{
+				unsigned int numOriginalIndices = pVertexIndexInfoArray[i].isIndex16 ? (pVertexIndexInfoArray[i].byteLength / 2) : (pVertexIndexInfoArray[i].byteLength / 4);
+				unsigned char* pOriginalIndexBufferData = array_pool_new<unsigned char>(pVertexIndexInfoArray[i].byteLength);
+				unsigned char* pConvertedIndexBufferData = 0;
+				unsigned int convertedIndexBufferDataLength = 0;
+				memImage.LoadAndInitAllocationGroup(archive, groupID, pOriginalIndexBufferData, archivePos);
+				pConvertedIndexBufferData = pNewModel->ConvertIndexBufferFromTriStripToTriList(pOriginalIndexBufferData, numOriginalIndices, pVertexIndexInfoArray[i].isIndex16, convertedIndexBufferDataLength);
 
 
 
@@ -764,6 +846,23 @@ TRndModel* TRndModel::LoadFromArchiveMemoryImage(TArchive& archive, bool ignoreM
 
 
 
+				ASSERTMSG(*pIndexBuffer == NULL, "Index buffer already set!");
+				if (pVertexIndexInfoArray[i].isIndex16) stride = D3DFMT_INDEX16; else stride = D3DFMT_INDEX32;
+				if (gpD3DDevice)
+				{
+					*pIndexBuffer = TRndResourceManager::CreateIndexBuffer(convertedIndexBufferDataLength, 0, stride, D3DPOOL_MANAGED, false);
+					(*pIndexBuffer)->Lock(0, 0, &indexBufferData, 0);
+				}
+				else
+				{
+					indexBufferData = new unsigned char[convertedIndexBufferDataLength];
+				}
+				memcpy(indexBufferData, pConvertedIndexBufferData, convertedIndexBufferDataLength);
+				delete[] pOriginalIndexBufferData;
+				delete[] pConvertedIndexBufferData;
+			}
+			else
+			{
 
 
 
@@ -778,199 +877,100 @@ TRndModel* TRndModel::LoadFromArchiveMemoryImage(TArchive& archive, bool ignoreM
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return 0;
+				ASSERTMSG(*pIndexBuffer == NULL, "Index buffer already set!");
+				if (pVertexIndexInfoArray[i].isIndex16) stride = D3DFMT_INDEX16; else stride = D3DFMT_INDEX32;
+				if (gpD3DDevice)
+				{
+					*pIndexBuffer = TRndResourceManager::CreateIndexBuffer(pVertexIndexInfoArray[i].byteLength, 0, stride, D3DPOOL_MANAGED, false);
+					(*pIndexBuffer)->Lock(0, 0, &indexBufferData, 0);
+				}
+				else
+				{
+					indexBufferData = new unsigned char[pVertexIndexInfoArray[i].byteLength];
+				}
+				memImage.LoadAndInitAllocationGroup(archive, groupID, indexBufferData, archivePos);
+			}
+			if (gpD3DDevice)
+				(*pIndexBuffer)->Unlock();
+			else
+				delete[] static_cast<unsigned char*>(indexBufferData);
+			groupID++;
+			TRndHeap::PopCategory();
+		}
+	}
+	for (unsigned int i = 0; i < pNewModel->m_numMeshes; i++)
+	{
+		TRndMeshStatic* pMesh = &pNewModel->m_pMeshes[i];
+		for (unsigned int j = 0; j < pMesh->m_numGeometries; j++)
+		{
+			TRndGeometry* pGeometry = &pMesh->m_pGeometries[j];
+			if (pGeometry->m_numIndices)
+			{
+				if (pGeometry->m_primitiveType == D3DPT_TRIANGLESTRIP || pGeometry->m_primitiveType == -1)
+				{
+					pGeometry->m_pIndexBuffer = strippedIndexBuffer;
+					if (pGeometry->m_primitiveType == -1)
+						pGeometry->m_primitiveType = D3DPT_TRIANGLELIST;
+				}
+				else
+				{
+					pGeometry->m_pIndexBuffer = unstrippedIndexBuffer;
+				}
+			}
+			else
+			{
+				pGeometry->m_pIndexBuffer = 0;
+			}
+			for (unsigned int streamID = 0; streamID < pGeometry->m_numVtxStreams; streamID++)
+			{
+				pGeometry->m_pVtxStreams[streamID].m_pVertexBuffer = vtxBuffer[streamID];
+				if (pGeometry->m_stateFlags & 0xc00)
+				{
+					pGeometry->m_pVtxStreams[streamID].m_pOriginalVertexBuffer = vtxBuffer[streamID];
+				}
+			}
+		}
+	}
+	delete[] static_cast<unsigned char*>(pVertexIndexInfo);
+	archive.ChunkEnd("MODL");
+	archive.EndEIFFMode();
+	return pNewModel;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
