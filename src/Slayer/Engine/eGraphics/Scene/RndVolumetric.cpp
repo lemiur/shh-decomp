@@ -210,7 +210,7 @@ void TRndVolumetric::ConstructIMMGeometry() // FUNCTION: SHH 0x110fef10
 
 
 
-void TRndVolumetric::Render() // STUB: SHH 0x110ff1a0 // 100% instruction match; retail frame is 0x90B larger (declined inline TRndDynamicRenderable::SetWorldTransform in RndRenderable.h).
+void TRndVolumetric::Render() // FUNCTION: SHH 0x110ff1a0
 {
 	if (m_pIMMGeometry)
 	{

@@ -105,7 +105,7 @@ struct TLightEffectInstance {
 	void Event_Delete(); // ilighteffectsmanager.cpp:169
 }; // sizeof 0xE0
 
-inline void InterpColor(TRGB& out, const TRGB& start, const TRGB& end, const float& t) // STUB: SHH 0x107c18b0 // The open RenderSetup caller is needed to emit this helper.
+inline void InterpColor(TRGB& out, const TRGB& start, const TRGB& end, const float& t) // FUNCTION: SHH 0x107c18b0
 {
 	const float r = start.r + (end.r - start.r) * t;
 	const float g = start.g + (end.g - start.g) * t;

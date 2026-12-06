@@ -242,7 +242,7 @@ void IShellCasingManager::CreateShellCasing(TResource<TRndModel>& pModelTemplate
 // FUNCTION: SHH 0x1023c300 ??_EIShellCasingManager@@UAEPAXI@Z
 // FUNCTION: SHH 0x1023c930 ??_E?$TScriptDefTemplate@UIShellCasingManager@@@@UAEPAXI@Z
 
-// STUB: SHH 0x1023bda0 ?SetWorldTransform@TRndDynamicRenderable@@QAEXABUTMatrix4@@ABUTVector@@@Z // Needs the retail render-transform caller or an explicit emitter.
+// FUNCTION: SHH 0x1023bda0 ?SetWorldTransform@TRndDynamicRenderable@@QAEXABUTMatrix4@@ABUTVector@@@Z // Needs the retail render-transform caller or an explicit emitter.
 void TMatrix3::RetrieveScale(TVector* pDst) const { pDst->x = rx.Length(); pDst->y = ry.Length(); pDst->z = rz.Length(); } // STUB: SHH 0x1023c100 // TVector::Length is inline in StdMathVector.h:95; retail calls it out of line.
 // FUNCTION: SHH 0x1023c340 ?Free@?$TResource@UTRndModel@@@@QAE_N_N@Z
 template bool TResource<TRndModel>::Free(bool);

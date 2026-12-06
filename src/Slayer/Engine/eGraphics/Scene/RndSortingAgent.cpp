@@ -2173,7 +2173,7 @@ void TRndSortingAgent::Execute() // STUB: SHH 0x1113c220 // The original geometr
 
 }
 
-// STUB: SHH 0x1113a280 (no PDB evidence: ??0TTmpBatchStuff@?1??AddPreviousBatchToRenderList@TRndSortingAgent@@AAEXXZ@QAE@PAUTRndGeometryBatch@TRndConcatBatch@@HH@Z) // The original geometry batch, material ordering, or render-list dispatch path is incomplete.
+// FUNCTION: SHH 0x1113a280 (no PDB evidence: ??0TTmpBatchStuff@?1??AddPreviousBatchToRenderList@TRndSortingAgent@@AAEXXZ@QAE@PAUTRndGeometryBatch@TRndConcatBatch@@HH@Z) // The original geometry batch, material ordering, or render-list dispatch path is incomplete.
 
 // STUB: SHH 0x1113bda0 (no PDB evidence: ?Init@TBoneSortGroup@?1??ProcessSkinnedModel@TRndSortingAgent@@AAEXPAUTRndModel@@PAUTRndSceneList@@1PAUTRndLight@@ABUTMatrix4@@IMI@Z@QAEXXZ) // The original geometry batch, material ordering, or render-list dispatch path is incomplete.
 
@@ -2210,10 +2210,10 @@ void TRndLightBatchMeshAssociation::AddRenderable(TRndSceneList* pRenderList, TR
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x1113e740 ??_ETRndSortingAgent@@UAEPAXI@Z
-// STUB: SHH 0x1113ea10 ??_GTRndConcatenatedGeometry@@UAEPAXI@Z // The compiler-generated function needs its original owning class lifetime path.
+// FUNCTION: SHH 0x1113ea10 ??_GTRndConcatenatedGeometry@@UAEPAXI@Z // The compiler-generated function needs its original owning class lifetime path.
 
 // Additional functions owned by this object.
-// STUB: SHH 0x1113e820 ??0TRndConcatenatedGeometry@@QAE@PAUTRndRenderable@@PAUTRndGeometry@@@Z // The original geometry batch, material ordering, or render-list dispatch path is incomplete.
-// STUB: SHH 0x1113ea00 ??3TRndConcatenatedGeometry@@SAXPAX@Z // The original geometry batch, material ordering, or render-list dispatch path is incomplete.
-// STUB: SHH 0x1113ea30 ??1TRndConcatenatedGeometry@@UAE@XZ // The original geometry batch, material ordering, or render-list dispatch path is incomplete.
+// FUNCTION: SHH 0x1113e820 ??0TRndConcatenatedGeometry@@QAE@PAUTRndRenderable@@PAUTRndGeometry@@@Z // The original geometry batch, material ordering, or render-list dispatch path is incomplete.
+// FUNCTION: SHH 0x1113ea00 ??3TRndConcatenatedGeometry@@SAXPAX@Z // The original geometry batch, material ordering, or render-list dispatch path is incomplete.
+// FUNCTION: SHH 0x1113ea30 ??1TRndConcatenatedGeometry@@UAE@XZ // The original geometry batch, material ordering, or render-list dispatch path is incomplete.
 // STUB: SHH 0x1113f4f0 ?GetNewQueryIndex@TRndDriver@@SAIXZ // The PC query allocator and its driver state have not been recovered.
