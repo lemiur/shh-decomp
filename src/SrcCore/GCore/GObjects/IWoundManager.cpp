@@ -32,9 +32,9 @@ struct TRTTI;
 #include "../../GMesh/GMAnimMeshAHO.h"
 #include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
 // include: c:\slayer\pc\slayer\stdglobal
-
-
-
+#include "HitLocations.h"
+#include "StdCollision.h"
+static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 
 
 
@@ -664,50 +664,49 @@ void IWoundManager::TWoundXML::TBillboard::PreCache() // STUB: SHH 0x102c1340 //
 		IStandard->base.pIF->pRes->PreCache(fileName, RESOURCETYPE_MATERIAL, 0);
 	}
 }
-// STUB: SHH 0x102c1480 ?Init@TBillboard@TWoundXML@IWoundManager@@UAE_NXZ // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool IWoundManager::TWoundXML::TBillboard::Init() // FUNCTION: SHH 0x102c1480
+{
+	if (m_bInited)
+		return true;
+	bool bBaseInit = TBase::Init();
+	TResource<TRndMaterial> mat(0);
+	bool bCenter = false;
+	bool bHasMat = false;
+	int count = m_dMaterialNames.Length();
+	int i;
+	for (i = 0; i < count; i++)
+	{
+		TFileName file(m_dMaterialNames[i].GetBufPtr());
+		if (!IEngine()->Res()->QueryResourceExists(file, RESOURCETYPE_MATERIAL))
+		{
+			Warning((TWarningCategory)6, TString("Invalid resource %s is not a material", m_dMaterialNames[i].GetBufPtr()));
+			continue;
+		}
+		bHasMat = true;
+		mat = TRndMaterial::CreateFromAsset(m_dMaterialNames[i].GetBufPtr());
+		m_dMaterials.Add(mat);
+	}
+	count = m_dCenterMaterialNames.Length();
+	for (i = 0; i < count; i++)
+	{
+		TFileName file(m_dCenterMaterialNames[i].GetBufPtr());
+		if (!IEngine()->Res()->QueryResourceExists(file, RESOURCETYPE_MATERIAL))
+		{
+			Warning((TWarningCategory)6, TString("Invalid resource %s is not a material", m_dCenterMaterialNames[i].GetBufPtr()));
+			continue;
+		}
+		bCenter = true;
+		mat = TRndMaterial::CreateFromAsset(m_dCenterMaterialNames[i].GetBufPtr());
+		m_dCenterMaterials.Add(mat);
+	}
+	if (!bCenter && m_fUseCenterTexOrMat > 0.0f)
+	{
+		Warning((TWarningCategory)6, TString("There are no center materials for a blood spurt the distance to use the center texture will be set to 0"));
+		m_fUseCenterTexOrMat = 0.0f;
+	}
+	m_bCreateBillboard = bHasMat;
+	return true;
+}
 
 
 
@@ -1072,17 +1071,16 @@ IWoundManager::TWoundXML::TDamagablePart::TDamagablePart() : m_hitLocation(0) //
 {}
 
 
-// STUB: SHH 0x102c38a0 ?XML_Serialize@TDamagablePart@TWoundXML@IWoundManager@@QAEXAAUTXMLPropertyFormatter@@@Z // THitLocations::NameToFlag is needed to accumulate the XML hit locations.
-
-
-
-
-
-
-
-
-
-
+void IWoundManager::TWoundXML::TDamagablePart::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102c38a0
+{
+	f.XML_ChildValueList("HitLocation", dHitLocation);
+	if (f.XML_IsReading())
+	{
+		for (unsigned int i = 0, nHitLocations = dHitLocation.Length(); i < nHitLocations; ++i)
+			m_hitLocation |= THitLocations::NameToFlag(dHitLocation[i]);
+	}
+	f.XML_ElementList("MeshPart", m_dMeshPart, INT_MAX);
+}
 
 
 
@@ -2020,59 +2018,58 @@ bool IWoundManager::TSpawnGroupInstance::Init(ICharacter* pChar, TIDString idsSp
 }
 
 
-// STUB: SHH 0x102c9d40 ?Tick@TSpawnGroupInstance@IWoundManager@@UAEXM@Z // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IWoundManager::TSpawnGroupInstance::Tick(float elapsed) // FUNCTION: SHH 0x102c9d40
+{
+	TInstance::Tick(elapsed);
+	if (m_delayTimer > 0.0f)
+	{
+		m_delayTimer -= elapsed;
+	}
+	else if (m_pSpawnGroup->m_bDontUpdateRelative && (m_velocity != 0.0f || m_pSpawnGroup->m_acceleration != 0.0f)
+		&& (m_pSpawnGroup->m_bSpawnOnCharacterImpact || m_pSpawnGroup->m_bSpawnOnWorldImpact))
+	{
+		TCollision col;
+		unsigned int mask = 0;
+		if (m_pSpawnGroup->m_bSpawnOnCharacterImpact)
+			mask |= 0x60;
+		if (m_pSpawnGroup->m_bSpawnOnWorldImpact)
+			mask |= 0x6001c;
+		if (TGO::TestCollision_LineTrace(col, m_lastWorldMatrix.rl, m_matWorldImpact.rl, 0.0f, mask, 0, 0))
+		{
+			m_matWorldImpact.rl = col.contactPoint;
+			m_matWorldImpact.rz = col.normal;
+			m_matWorldImpact.rx = TVector::UNITY % m_matWorldImpact.rz;
+			m_surfaceMaterialId = col.m_surfaceMaterialId;
+			if (m_matWorldImpact.rx.IsZero())
+				m_matWorldImpact.rx = TVector::UNITX;
+			else
+				m_matWorldImpact.rx.Normalize();
+			m_matWorldImpact.ry = m_matWorldImpact.rz % m_matWorldImpact.rx;
+			if (m_matWorldImpact.ry.IsZero())
+				m_matWorldImpact.ry = TVector::UNITY;
+			SpawnGroup();
+			Kill();
+		}
+	}
+	else if (m_respawnTimer > 0.0f)
+	{
+		m_respawnTimer -= elapsed;
+		if (m_respawnTimer < 0.0f && m_numRespawns != 0)
+		{
+			m_numRespawns--;
+			SpawnGroup();
+			m_respawnTime = m_pSpawnGroup->m_respawnTime + (m_pSpawnGroup->m_respawnTimeVariance - TGO::Rand(m_pSpawnGroup->m_respawnTimeVariance * 2.0f));
+			if (m_respawnTime < 0.0f)
+				m_respawnTime = m_pSpawnGroup->m_respawnTime;
+			m_respawnTimer = m_respawnTime;
+		}
+	}
+	else
+	{
+		Kill();
+	}
+	m_lastWorldMatrix = m_matWorldImpact;
+}
 
 
 
@@ -2750,129 +2747,130 @@ bool IWoundManager::TFXInstance::Init(ICharacter* pChar, TIDString idsFX, const 
 
 
 
-// STUB: SHH 0x102cea40 ?Tick@TFXInstance@IWoundManager@@UAEXM@Z // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IWoundManager::TFXInstance::Tick(float elapsed) // FUNCTION: SHH 0x102cea40
+{
+	TLimitedLifeInstance::Tick(elapsed);
+	if (!m_pFX)
+	{
+		Kill();
+		return;
+	}
+	if (m_delayTimer > 0.0f)
+		return;
+	if (m_pFX->m_lifeTime != 0.0f)
+	{
+		if (m_lifeTimer > 0.0f || m_pFX->m_lifeTime < 0.0f)
+		{
+			if (!m_fxID && !m_pFX->m_idsParticleFX.IsEmpty())
+			{
+				TFXHandle* pHandle = IFXHandleManager::SpawnTransientEffect(m_pFX->m_idsParticleFX);
+				if (pHandle)
+				{
+					m_fxID = pHandle->GetID();
+					pHandle->SetPosition(m_matWorldImpact);
+					pHandle->ProcEvent(TFXEvent(PEM_TRIGGER));
+				}
+				else
+				{
+					Kill();
+				}
+			}
+			else if (m_fxID)
+			{
+				TFXHandle* pHandle = IFXHandleManager::GetHandle(m_fxID);
+				if (pHandle)
+				{
+					if (pHandle->IsActive())
+						pHandle->SetPosition(m_matWorldImpact);
+				}
+				else
+				{
+					m_fxID = 0;
+				}
+			}
+		}
+		else if (m_delayLifeTimer > 0.0f)
+		{
+			if (m_fxID)
+			{
+				TFXHandle* pHandle = IFXHandleManager::GetHandle(m_fxID);
+				if (pHandle)
+				{
+					if (pHandle->IsActive())
+						pHandle->ProcEvent(TFXEvent(PEM_UNTRIGGER));
+				}
+				else
+				{
+					m_fxID = 0;
+				}
+			}
+		}
+		else if (m_numTimes > 0)
+		{
+			m_numTimes--;
+			m_lifeTimer = m_pFX->m_lifeTime;
+			m_delayLifeTimer = m_pFX->m_delayLifeTime;
+		}
+	}
+	else if (m_lifeTimer > 0.0f)
+	{
+		m_lifeTimer = -1.0f;
+		if (!m_fxID && !m_pFX->m_idsParticleFX.IsEmpty())
+		{
+			TFXHandle* pHandle = IFXHandleManager::SpawnTransientEffect(m_pFX->m_idsParticleFX);
+			if (pHandle)
+			{
+				m_lifeTimer = 1.0f;
+				m_fxID = pHandle->GetID();
+				pHandle->SetPosition(m_matWorldImpact);
+				pHandle->ProcEvent(TFXEvent(PEM_TRIGGER));
+				pHandle->ForceTick();
+			}
+			else
+			{
+				Kill();
+			}
+		}
+		else if (m_fxID)
+		{
+			TFXHandle* pHandle = IFXHandleManager::GetHandle(m_fxID);
+			if (pHandle)
+			{
+				if (pHandle->IsActive())
+				{
+					m_lifeTimer = 1.0f;
+					pHandle->SetPosition(m_matWorldImpact);
+				}
+			}
+			else
+			{
+				m_fxID = 0;
+			}
+		}
+	}
+	else if (m_delayLifeTimer > 0.0f)
+	{
+		if (m_fxID)
+		{
+			TFXHandle* pHandle = IFXHandleManager::GetHandle(m_fxID);
+			if (pHandle)
+			{
+				if (pHandle->IsActive())
+					pHandle->ProcEvent(TFXEvent(PEM_UNTRIGGER));
+			}
+			else
+			{
+				m_fxID = 0;
+			}
+		}
+	}
+	else if (m_numTimes > 0)
+	{
+		m_numTimes--;
+		m_lifeTimer = 1.0f;
+		m_delayLifeTimer = m_pFX->m_delayLifeTime;
+	}
+}
 
 
 
