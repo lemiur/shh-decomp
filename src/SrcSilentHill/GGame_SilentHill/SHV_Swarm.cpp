@@ -665,6 +665,40 @@ bool TSwarmAttachmentManager::IsCharacterAttached(int characterID) const // FUNC
 
 // Template and compiler-generated instances in this object:
 
+TCommit_FlyToTarget::TCommit_FlyToTarget(ICharacter* pCharacter, float travelTime, TIDString boneName, int targetID) // FUNCTION: SHH 0x10ceb180
+	: TCommitCharacterPhysics(pCharacter)
+	, m_travelDist(0.0f)
+	, m_bFaceFlightPath(true)
+	, m_midairCollision(false)
+	, m_blendAmount(0.0f)
+	, m_blendToAttachment(false)
+	, m_speed(0.0f)
+	, m_useSpeed(false)
+	, m_targetBone(boneName)
+	, m_targetID(targetID)
+	, m_travelTime(travelTime)
+	, m_elapsedTime(0.0f)
+	, m_targetWorldPos(0.0f, 0.0f, 0.0f)
+	, m_hasTickedOnce(false)
+	, m_isAttached(false)
+	, m_speedModifier(1.0f)
+{
+	pCharacter->m_canBeATarget = false;
+	m_startTan.Reset(TVector(0.0f, 0.0f, 0.0f));
+	m_startTan.SetSmoothTime(0.1f);
+	m_endTan.Reset(TVector(0.0f, 0.0f, 0.0f));
+	m_endTan.SetSmoothTime(0.1f);
+	m_startOffset.Reset(TVector(0.0f, 0.0f, 0.0f));
+	m_startOffset.SetSmoothTime(0.1f);
+	m_endOffset.Reset(TVector(0.0f, 0.0f, 0.0f));
+	m_endOffset.SetSmoothTime(0.1f);
+	m_mtxAtLiftoff.Identity();
+	m_MoveToMtx.Identity();
+	m_startPos = pCharacter->Mtx_GetPosition();
+	pCharacter->m_worldCollisionRep->Disable();
+	TGO::SetRelativeObjectTickOrder(TGO::GetObject(m_targetID, false), pCharacter);
+}
+
 TCommit_FlyToTarget::~TCommit_FlyToTarget() // FUNCTION: SHH 0x10ceb760
 {
 	pCharacter->m_canBeATarget = true;
