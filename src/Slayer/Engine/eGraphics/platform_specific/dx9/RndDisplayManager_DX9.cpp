@@ -7,6 +7,8 @@
 #include "../../material/RndTexture.h"
 #include "../../system/RndResourceManager.h"
 #include "../../../../Standard/StdAssert.h"
+#include "../../../../Standard/StdCriticalSection.h"
+#include "../../../../Standard/StdSimple.h"
 bool GetValidFullscreenMode(float width, float height, IDirect3D9* pD3D, unsigned int adapter, D3DDISPLAYMODE* pMode) // FUNCTION: SHH 0x1116c540
 {
 	const D3DFORMAT formats[] = { D3DFMT_X8R8G8B8 };
@@ -53,9 +55,7 @@ static TRndTexture* gCachedTextures[MAX_NUM_CACHED_TEXTURES];
 static bool gDisableTextureCaching;
 static bool gTextureCacheInitialized;
 static unsigned int gNumCachedTextures;
-
-
-
+static IDirect3DQuery9* gpDeviceQuery;
 
 
 
@@ -1770,14 +1770,71 @@ void TRndDeviceManager::RemoveManagedTexture(TRndTexture* texture) // FUNCTION: 
 
 
 
-void TRndDeviceManager::OnDeactivate() // STUB: SHH 0x1116dd70 // The PC deactivation and managed-resource transitions are incomplete.
+static void ReleaseCachedResources() // FUNCTION: SHH 0x1116de40 static ReleaseCachedResources
 {
-
+	TRndResource::ReleaseManaged();
+	for (unsigned int i = 0; i < gNumCachedTextures; ++i)
+	{
+		gDisableTextureCaching = true;
+		if (gCachedTextures[i])
+		{
+			Trace(TErrorString("\tDeallocating %s", gCachedTextures[i]->GetName()));
+			gCachedTextures[i]->Deallocate();
+			Trace("\tDone deallocating");
+		}
+		gDisableTextureCaching = false;
+	}
+	if (gpDeviceQuery)
+	{
+		TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_unk16));
+		gpDeviceQuery->Release();
+		gpDeviceQuery = 0;
+	}
 }
 
-void TRndDeviceManager::ScanManagedTexturesForConsistency() // STUB: SHH 0x1116dfb0 // The debug checks need the original managed-texture list traversal.
+void TRndDeviceManager::OnDeactivate() // FUNCTION: SHH 0x1116dd70
 {
+	Trace("eGraphics: Application lost focus...");
+	if (!IsActivated())
+		return;
+	ReleaseCachedResources();
+	s_bActivated = false;
+	Trace("eGraphics: Done deactivating");
+}
 
+void TRndDeviceManager::ScanManagedTexturesForConsistency() // FUNCTION: SHH 0x1116dfb0
+{
+	// Original bug: non-static local resets to 0 on every call.
+	unsigned int lastScanTime = 0;
+	unsigned int currentTime = static_cast<unsigned int>(s_currentTimeMs);
+	if (IsActivated() && currentTime - lastScanTime > 2000)
+	{
+		bool bNeedReset = false;
+		for (unsigned int i = 0; i < gNumCachedTextures; ++i)
+		{
+			if (gCachedTextures[i])
+			{
+				if ((gCachedTextures[i]->m_flags & RND_TEXTUREUSAGE_RENDERTARGET) && !gCachedTextures[i]->m_platformSpecific.m_pDX9ColorSurfaceHandle)
+				{
+					bNeedReset = true;
+				}
+				if ((gCachedTextures[i]->m_flags & RND_TEXTUREUSAGE_DEPTHBUFFER) && !gCachedTextures[i]->m_platformSpecific.m_pDX9DepthSurfaceHandle)
+				{
+					bNeedReset = true;
+				}
+			}
+		}
+		if (bNeedReset)
+		{
+			Log("eGraphics Info: Some render targets could not be reallocated on app activate. Will retry every 2 secs...");
+			Log("Deactivating...");
+			OnDeactivate();
+			Log("Activating...");
+			OnActivate(false);
+			Log("Done!");
+		}
+		lastScanTime = currentTime;
+	}
 }
 
 
