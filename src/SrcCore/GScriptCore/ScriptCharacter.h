@@ -325,7 +325,7 @@ public: TSequence* GetPrimarySequence() const { return m_sequences[0]; }
 	void Grapple_Release(); int Grapple_Target();
 	bool Inventory_EquipID(int PickupId, bool bInstantEquip, const char* meshName, bool secondary);
 	TSequence* CurSequence_Get(int slot); static void MarkTransed(int slot) { ASSERTMSG(slot >= 0 && slot < MaxSequences, TErrorString("Invalid sequence slot accessing s_transed talk to Neal or Bill")); s_transed[slot] = true; } // FUNCTION: SHH 0x1119dae0
-	TSequence* GetSeqPtr(short index) const { return index < 0 ? 0 : m_mySequences.At(index).GetSequence(); }
+	TSequence* GetSeqPtr(short index) const { return index < 0 ? 0 : m_mySequences.At(index).GetSequence(); } TSequence* GetDefaultSeqPtr(short index) const { return index < 0 ? 0 : TSequenceTable::GetSequence(index); }
 	const scripting::TSequenceMapping& GetMySequence(short index) const { return m_mySequences.At(index); }
 	bool IsCurSequence(TSequence* seqPtr) { return CurSequence_Get(0) == seqPtr; }
 	bool IsCurSequence(short seqIndex) { return CurSequence_Get(0) == GetSeqPtr(seqIndex); } // FUNCTION: SHH 0x105ed340
