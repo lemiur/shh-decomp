@@ -892,8 +892,73 @@ TWeatherGridTreeNodes::TWeatherGridTreeNodes() // FUNCTION: SHH 0x10f3ef20
 		m_Nodes[i] = 0;
 }
 
-// STUB: SHH 0x10f3f010 ?Construct@TWeatherGridTreeNodes@@QAEXAAUTVector2@@0@Z // Open. The recursive child allocation and subdivision bounds still need reconstruction.
-// STUB: SHH 0x10f3f6a0 ?Construct@TWeatherGridCeilingSurface@@QAE_NPAUTVector@@I@Z // Open. The ceiling polygon plane and vertex winding still need reconstruction.
+void TWeatherGridTreeNodes::Construct(TVector2& min, TVector2& max) // STUB: SHH 0x10f3f010 // Open. Retail allocates 0x10 extra stack bytes (4x4b) before this, same inline-frame pattern as RemoveEmptyNode/GetFitNode.
+{
+	m_bounds.Construct(min, max);
+	unsigned int maxSize = static_cast<unsigned int>((m_bounds.m_radiusw > m_bounds.m_radiush) ? m_bounds.m_radiusw : m_bounds.m_radiush);
+	if (maxSize > 128)
+	{
+		TVector2 topLeft, topMid, center, botMid, midRight;
+		topLeft.x = min.x;
+		topLeft.y = static_cast<float>(min.y + (max.y - min.y) / 2.0);
+		topMid.x = static_cast<float>(min.x + (max.x - min.x) / 2.0);
+		topMid.y = max.y;
+		center.x = topMid.x;
+		center.y = topLeft.y;
+		botMid.x = topMid.x;
+		botMid.y = min.y;
+		midRight.x = max.x;
+		midRight.y = topLeft.y;
+
+		m_Nodes[0] = new TWeatherGridTreeNodes;
+		m_Nodes[0]->Construct(topLeft, topMid);
+		m_Nodes[1] = new TWeatherGridTreeNodes;
+		m_Nodes[1]->Construct(min, center);
+		m_Nodes[2] = new TWeatherGridTreeNodes;
+		m_Nodes[2]->Construct(center, max);
+		m_Nodes[3] = new TWeatherGridTreeNodes;
+		m_Nodes[3]->Construct(botMid, midRight);
+	}
+}
+
+bool TWeatherGridCeilingSurface::Construct(TVector* pList, unsigned int nPoints) // FUNCTION: SHH 0x10f3f6a0
+{
+	if (!pList || nPoints < 3)
+		return false;
+
+	TVector2 min, max;
+	min.x = pList[0].x;
+	min.y = pList[0].z;
+	max.x = pList[0].x;
+	max.y = pList[0].z;
+	m_height = pList[0].y;
+	for (unsigned int i = 1; i < nPoints; ++i)
+	{
+		if (min.x > pList[i].x)
+			min.x = pList[i].x;
+		if (min.y > pList[i].z)
+			min.y = pList[i].z;
+		if (max.x < pList[i].x)
+			max.x = pList[i].x;
+		if (max.y < pList[i].z)
+			max.y = pList[i].z;
+		if (m_height > pList[i].y)
+			m_height = pList[i].y;
+	}
+	m_bounds.Construct(min, max);
+	m_nPolys = static_cast<unsigned short>(nPoints / 3);
+	m_polys = new TWeatherGridCeilingTri[m_nPolys];
+	for (unsigned int i = 0; i < m_nPolys; ++i)
+	{
+		m_polys[i].m_verts[0] = static_cast<short>(pList[i * 3].x - m_bounds.m_center.x);
+		m_polys[i].m_verts[1] = static_cast<short>(pList[i * 3].z - m_bounds.m_center.y);
+		m_polys[i].m_verts[2] = static_cast<short>(pList[i * 3 + 1].x - m_bounds.m_center.x);
+		m_polys[i].m_verts[3] = static_cast<short>(pList[i * 3 + 1].z - m_bounds.m_center.y);
+		m_polys[i].m_verts[4] = static_cast<short>(pList[i * 3 + 2].x - m_bounds.m_center.x);
+		m_polys[i].m_verts[5] = static_cast<short>(pList[i * 3 + 2].z - m_bounds.m_center.y);
+	}
+	return true;
+}
 
 
 bool TWeatherGridTreeNodes::GetFitNode(TVector& p, TWeatherGridTreeNodes** node) // STUB: SHH 0x10f3e790 // Open. The point lookup agrees, but the retail stack frame is larger.
