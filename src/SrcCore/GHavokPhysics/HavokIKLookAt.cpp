@@ -1,6 +1,7 @@
+// include: c:\slayer\PC\Slayer\Engine\EAnimation
 #include "HavokIKLookAt.h"
 #include "../../Slayer/Standard/StdAssert.h"
-#include "../../Slayer/Engine/EAnimation/HavokAnimationAPI.h"
+#include <HavokAnimationAPI.h>
 #include "HavokRigidBodyApi.h"
 using namespace HavokAnimationAPI;
 struct hkQuadReal { float f[4]; }; extern const hkQuadReal hkQuadRealMinusHalf;
@@ -15,7 +16,6 @@ public:
 	};
 	static hkBool __cdecl solve(const Setup& setup, const hkVector4& targetMS, float gain, hkQsTransform& boneModelSpaceInOut);
 };
-
 
 
 
@@ -148,3 +148,5 @@ void hkVector4::setCross(const hkVector4& a, const hkVector4& b) // FUNCTION: SH
 	float z = a(0) * b(1) - a(1) * b(0);
 	set(x, y, z, 0.0f);
 }
+
+// FUNCTION: SHH 0x10f90d30 ?GetBoneParentIndex@THavokSkeletonInst@HavokAnimationAPI@@QAEHH@Z

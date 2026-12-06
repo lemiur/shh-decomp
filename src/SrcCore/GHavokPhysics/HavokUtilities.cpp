@@ -47,14 +47,14 @@ physics::TCharacterProxy* physics::GetCharacterProxy(const hkpCollidable* c) // 
 		return rtti_cast<TCharacterProxy>(reinterpret_cast<TRTTI*>(phantom->getUserData()));
 	return 0;
 }
-physics::TCollisionRep* physics::GetRep(const hkpCollidable* c) // STUB: SHH 0x10fa13e0 // Frame 0x14 against retail 0x0c: the two inline hkGetRigidBody/hkGetPhantom expansions reserve two dwords retail does not.
+physics::TCollisionRep* physics::GetRep(const hkpCollidable* c) // FUNCTION: SHH 0x10fa13e0
 {
-	TCollisionRep* rep = 0;
-	hkpRigidBody* rb = hkGetRigidBody(c);
-	if (rb) rep = reinterpret_cast<TCollisionRep*>(rb->getUserData());
-	hkpPhantom* phantom = hkGetPhantom(c);
-	if (phantom) rep = reinterpret_cast<TCollisionRep*>(phantom->getUserData());
-	return rep;
+	unsigned long data = 0;
+	if (hkpRigidBody* r = hkGetRigidBody(c))
+		data = r->getUserData();
+	if (hkpPhantom* p = hkGetPhantom(c))
+		data = p->getUserData();
+	return reinterpret_cast<TCollisionRep*>(data);
 }
 IObject* physics::GetOwner(const hkpCollidable* c) // FUNCTION: SHH 0x10fa1460
 {
