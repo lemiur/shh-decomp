@@ -15,7 +15,7 @@ TArray<const char*> g_FontNameMessages;
 #include "GO.h"
 #include "../../GMesh/GMAttachment.h"
 #include "StdTimer.h"
-
+#include "XMLDataLoader.hpp"
 
 INSTANCE_IMPLEMENT(ICustomTextManager, IEntity) // FUNCTION: SHH 0x10284970 // FUNCTION: SHH 0x10284980 // FUNCTION: SHH 0x10284990 // FUNCTION: SHH 0x102849a0 // FUNCTION: SHH 0x102849b0
 
@@ -502,68 +502,68 @@ bool ICustomTextPoint::ValidString() // FUNCTION: SHH 0x10285e80
 	return true;
 }
 
-// void ICustomTextPoint::Prop_Serialize() // STUB: SHH 0x10285ef0 // The point property schema and font selection setup remain to be reconstructed.
+static void LoadFontNameMessages();
+void ICustomTextPoint::Prop_Serialize() // FUNCTION: SHH 0x10285ef0
+{
+	Parent::Prop_Serialize();
+	TScriptDef* pScriptDef = GetClassScriptDef();
+	if (TGO::RunningEditor())
+	{
+		if (g_FontNameMessages.IsEmpty())
+			LoadFontNameMessages();
+		pScriptDef->Prop_AddDrpStr("FontName", m_fontName, 0, g_FontNameMessages);
+	}
+	else
+	{
+		pScriptDef->Prop_AddStr("FontName", m_fontName, 0);
+	}
+	pScriptDef->Prop_AddStr("Text", m_text, 0)->nSlayEdPropType = 2;
+	pScriptDef->Prop_AddBool("Managed", m_bManaged, 0);
+	TProperty* pProp = pScriptDef->Prop_AddFlt("Character Height", m_height, 0, -1e38f, 1e38f);
+	pProp->SetHelpText("Height of an average character.");
+	pProp->nSlayEdPropType = 2;
+	pProp = pScriptDef->Prop_AddInstPtr("Parent Object", m_pObject, 0);
+	pProp->SetHelpText("Moving parent for the object.");
+	pProp->nSlayEdPropType = 2;
+	pScriptDef->Prop_AddStr("Attachment Point", m_attName, 0)->SetHelpText("The name of the attachment point.");
+	pProp = pScriptDef->Prop_AddClr("Text Color", m_color, 0);
+	pProp->SetHelpText("Color of the text");
+	pProp->nSlayEdPropType = 2;
+}
 
+static void LoadFontNameMessages()
+{
+	TXMLFont xmlFont;
+	TXMLDataLoader::XML_Deserialize("customtext", xmlFont, TFileName("GameInfo\\CustomText.xml"), false);
+	for (int i = 0; i < xmlFont.m_fontList.Length(); ++i)
+	{
+		TString& name = xmlFont.m_fontList[i].m_name;
+		char* pName = new char[name.Length() + 1];
+		StrCpy(pName, name.GetBufPtr());
+		pName[name.Length()] = 0;
+		g_FontNameMessages.Add(pName);
+	}
+	if (g_FontNameMessages.IsEmpty())
+		g_FontNameMessages.Add("none");
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// void ICustomTextPoint::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // STUB: SHH 0x10286230 // The editor draw primitive and text setup remain to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICustomTextPoint::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10286230
+{
+	Parent::SlayEd_QueryDrawInfo(dList);
+	bool bValid = ValidString(); // Original quirk (R36): result stored and unused.
+	float width, height;
+	CalculateSize(width, height);
+	dList.Add(new TInstRenderDataDirection(TInstRenderDataDirection::showDir_zNeg));
+	TVector vSize(width, height, 1.0f);
+	if (width > 0.0 && height > 0.0)
+	{
+		dList.Add(new TInstRenderDataBox(vSize, false, TVector(0.0f, 0.0f, 0.0f)));
+	}
+	if (m_pObject)
+	{
+		dList.Add(new TInstRenderDataLink(this, m_pObject, TRGB(0.0f, 0.0f, 1.0f), true, 1.0f, false));
+	}
+}
 
 
 
@@ -608,39 +608,39 @@ void ICustomTextManager::SlayEd_Init() // FUNCTION: SHH 0x102867b0
 }
 
 
-// bool ICustomTextManager::SlayEd_BorrowData(IObject* pObject) // STUB: SHH 0x10286810 // The point-data conversion and custom-text construction remain to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool ICustomTextManager::SlayEd_BorrowData(IObject* pObject) // STUB: SHH 0x10286810 // Body reconstructed (752/750B); IInstancePtr::operator=(T*) in IInstancePtr.hpp spills rhs through an extra IInstance* local.
+{
+	if (pObject->IsTypeOf(ICustomTextPoint::GetRTTI()))
+	{
+		ICustomTextPoint* pPoint = static_cast<ICustomTextPoint*>(pObject);
+		TCustomText cText;
+		cText.m_fontName = pPoint->m_fontName;
+		cText.m_text = pPoint->m_text;
+		cText.m_height = pPoint->m_height;
+		cText.m_pObject = pPoint->m_pObject;
+		cText.m_world = pPoint->Mtx_GetWorld();
+		cText.m_color = pPoint->m_color;
+		cText.m_attName = pPoint->m_attName;
+		cText.m_bManaged = pPoint->m_bManaged;
+		if (!cText.m_bManaged)
+			cText.m_pCustomTextPoint = pPoint;
+		for (int i = 0, max = m_fonts.Length(); i < max; ++i)
+		{
+			TFontData& font = m_fonts[i];
+			if (font.m_fontName == cText.m_fontName)
+			{
+				cText.m_fontNum = i;
+				font.LoadTextures();
+			}
+		}
+		m_customText.Add(cText);
+		if (cText.m_bManaged == true)
+			return true;
+		else
+			return false;
+	}
+	return false;
+}
 
 
 
@@ -725,39 +725,39 @@ bool ICustomTextManager::Init() // FUNCTION: SHH 0x10286de0
 }
 
 
-// void ICustomTextManager::InitInLevel() // STUB: SHH 0x10286e40 // The level text, attachment, and font resolution remain to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICustomTextManager::InitInLevel() // FUNCTION: SHH 0x10286e40
+{
+	for (int i = 0; i < m_fonts.Length(); ++i)
+	{
+		TFontData& font = m_fonts[i];
+		font.CalculateUVs();
+	}
+	for (int i = 0; i < m_customText.Length(); ++i)
+	{
+		TCustomText& cText = m_customText[i];
+		for (int j = 0, max = m_fonts.Length(); j < max; ++j)
+		{
+			if (m_fonts[j].m_fontName == cText.m_fontName)
+				cText.m_fontNum = j;
+		}
+		if (cText.m_fontNum == -1)
+			cText.m_fontNum = 0;
+		cText.m_fontData = &m_fonts[cText.m_fontNum];
+		if (cText.m_pObject)
+		{
+			TMatrix4 Inverse;
+			Matrix4Inverse(&Inverse, &cText.m_pObject->Mtx_GetWorld());
+			Matrix4Mul(&cText.m_world, &cText.m_world, &Inverse);
+			if (cText.m_attName.Length() > 0)
+				cText.m_pAttach = cText.m_pObject->Attachment_Get(TIDString(cText.m_attName), false);
+		}
+	}
+	for (int i = 0; i < m_customText.Length(); ++i)
+	{
+		if (m_customText[i].m_textureData.Length() == 0)
+			m_customText[i].ConstructTexture();
+	}
+}
 
 
 
@@ -939,7 +939,7 @@ void ICustomTextManager::CleanupSingleton() // FUNCTION: SHH 0x10287470
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x10288a60 ??_GICustomTextPoint@@UAEPAXI@Z
 // FUNCTION: SHH 0x10288aa0 ??1ICustomTextPoint@@UAE@XZ
-// STUB: SHH 0x10288b40 ??1TXMLFont@@QAE@XZ // The TXMLFont destructor needs emission from the font data loader.
+// FUNCTION: SHH 0x10288b40 ??1TXMLFont@@QAE@XZ
 // FUNCTION: SHH 0x10288c80 ??_EICustomTextManager@@UAEPAXI@Z
 // FUNCTION: SHH 0x10288cc0 ??1TCustomText@@QAE@XZ
 // FUNCTION: SHH 0x10288d60 ??1TFontData@@QAE@XZ
