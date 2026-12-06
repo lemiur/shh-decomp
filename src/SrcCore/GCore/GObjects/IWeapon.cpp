@@ -29,15 +29,15 @@ float IWeapon::sm_shootFromModeParam;
 #include "CharacterInventory.h"
 #include "../../GHavokPhysics/HavokCollisionSystem.h"
 #include "../../GHavokPhysics/HavokRigidBody.h"
-
-
-
-
-
-
-
-
-
+#include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "BreakProperties.h"
+#include "XMLDataLoader.hpp"
+struct TWeaponComponentController
+{
+	TWeaponComponentBase* operator()(TXMLPropertyFormatter& f, const char* name) const;
+};
+#include "../../../SrcOptionalLibs/TSaxParser/TSaxParser.h"
+#include "StdRTTI.h"
 
 
 
@@ -1119,34 +1119,34 @@ void IWeapon::Parent_Bump(const TEventParams_Bump& params, TEventOutput_Bump& ou
 {
 	IObject::Event_Bump(params, output);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IWeapon::PlayAnimation(char* animName, bool loop, float speed, short skipTicks, float fTweenTime) // FUNCTION: SHH 0x1043cc10
+{
+	if (!m_pMesh)
+	{
+		TGO::UIMessage(TString("%s weapon has no mesh?!?!", *m_name), false, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
+		return;
+	}
+	if (!animName)
+	{
+		Warning(WARNING_Scripting, TString("No animation name specified for %s", m_name));
+		return;
+	}
+	TIDString animToFind(animName);
+	for (int i = 0, numAnimations = m_animations.Length(); i < numAnimations; ++i)
+	{
+		if (m_animations[i].m_animationName == animToFind)
+		{
+			m_animIsLooping = loop;
+			m_animCurrentlyPlaying = true;
+			m_animHasPlayed = true;
+			m_currentAnimTween = fTweenTime * TTickTime::m_tickTime;
+			m_animTween = fTweenTime;
+			m_currentAnimElapsed = TTickTime::TicksToTime(skipTicks);
+			m_currentAnimLength = TAnimationAPI::Anim_GetLength(m_animations[i].m_animationHandle);
+			m_pMesh->TweenToAnimation(0, m_animations[i].m_animationHandle, fTweenTime, (float)skipTicks, 0.0f, -1.0f, loop, speed);
+		}
+	}
+}
 
 
 
@@ -1233,42 +1233,6 @@ inline void TWeaponXMLPreCacher::XML_Serialize(TXMLPropertyFormatter& f) // STUB
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void IWeapon::PreCache(const TString& weaponName) // FUNCTION: SHH 0x1043d210
 {
 	PreCache(*weaponName);
@@ -1299,43 +1263,6 @@ bool IWeapon::ReInitialize() // FUNCTION: SHH 0x1043d330
 	}
 	return bSucceeded;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1381,6 +1308,79 @@ bool IWeapon::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x104
 	}
 	return aArchive.errorMessage == 0;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IWeapon::SlayEd_Init() // FUNCTION: SHH 0x1043d710
+{
+	IMesh::SlayEd_Init();
+	if (!m_fileName.IsEmpty())
+	{
+		TXMLPropertyArchiveHandler handler;
+		TSaxParserInterface* pParser = TSaxParser::CreateParser(SAX_PARSIFAL);
+		ASSERTMSG(&handler, "XML Property system has not been initialized!");
+		ASSERTMSG(pParser, "XML sax parser has not been initialized!");
+		TXMLTextReaderParams readerParams;
+		TFileName xmlFile(m_fileName);
+		xmlFile.SetExt(".xml");
+		TTextReader textReader(xmlFile.GetFullFilePath(), readerParams);
+		if (!handler.XML_DeserializeText("Weapon", *this, textReader, pParser))
+		{
+			Warning(WARNING_Programming, TString("%s failed to load properly, Talk to Brandon", *m_fileName));
+		}
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -1914,6 +1914,35 @@ TWeaponComponentBase* IWeapon::GetComponent(const char* componentName) const // 
 	return 0;
 }
 
+void IWeapon::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1043ec30
+{
+	f.XML_Attr("instanceName", instanceName);
+	if (f.XML_IsReading() && !instanceName.IsEmpty())
+		m_instanceName = TIDString(instanceName);
+	f.XML_Attr("Name", m_name);
+	f.XML_Attr("EquipType", m_EquipType);
+	f.XML_Attr("Mesh", fileName);
+	if (f.XML_IsReading())
+		mesh.m_file.Set(fileName);
+	f.XML_Attr("ChunkMesh", chunkName);
+	if (f.XML_IsReading() && !chunkName.IsEmpty())
+	{
+		m_breakController.SetTrait(ChunkSystem::TBreakTrait::TYPE_Chunk);
+		ChunkSystem::TBreakChunkTrait* pChunkTrait = rtti_cast<ChunkSystem::TBreakChunkTrait>(m_breakController.GetData());
+		if (pChunkTrait)
+			pChunkTrait->AddMeshTemplate(chunkName);
+	}
+	f.XML_Attr("DestroyedWeapon", m_destroyedWeapon);
+	f.XML_Attr("BreakFX", m_breakFX);
+	f.XML_Attr("Effects", m_strFXEventKey);
+	f.XML_Element("BreakFXOffset", m_breakOffsetPos);
+	f.XML_Attr("BreakSound", m_breakSoundFile);
+	f.XML_Attr("CurrentHealth", m_health.current);
+	f.XML_Attr("MaxHealth", m_health.max);
+	f.XML_ElementList("Animation", m_animations, INT_MAX);
+	f.XML_ElementInstanceList(TWeaponComponentController(), m_components, INT_MAX);
+}
+
 #include "CameraTools.h"
 #include "BreakProperties.h"
 #include "StdRTTI.h"
@@ -2189,3 +2218,8 @@ template IInstance* TScriptDefTemplate<IWeapon>::CreateInstance();
 // FUNCTION: SHH 0x1044d810 ?CreateDefaultInstance@?$TScriptDefTemplate@UIWeapon@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<IWeapon>::CreateDefaultInstance();
 // FUNCTION: SHH 0x10446840 ??_G?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10446440 ??$XML_ElementInstanceList@UTWeaponComponentBase@@UTWeaponComponentController@@@TXMLPropertyFormatter@@QAEXABUTWeaponComponentController@@AAU?$TArray@PAUTWeaponComponentBase@@@@H@Z
+// FUNCTION: SHH 0x104489c0 ??$XML_ElementInstanceList@UTWeaponComponentBase@@UTWeaponComponentController@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTWeaponComponentController@@AAU?$TArray@PAUTWeaponComponentBase@@@@H@Z
+// FUNCTION: SHH 0x10448ab0 ??$XML_ElementInstanceList@UTWeaponComponentBase@@UTWeaponComponentController@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTWeaponComponentController@@AAU?$TArray@PAUTWeaponComponentBase@@@@H@Z
+// FUNCTION: SHH 0x10448bd0 ??$XML_ElementInstanceList@UTWeaponComponentBase@@UTWeaponComponentController@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTWeaponComponentController@@AAU?$TArray@PAUTWeaponComponentBase@@@@H@Z
+// FUNCTION: SHH 0x10448dd0 ??$XML_ElementInstanceList@UTWeaponComponentBase@@UTWeaponComponentController@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTWeaponComponentController@@AAU?$TArray@PAUTWeaponComponentBase@@@@H@Z
