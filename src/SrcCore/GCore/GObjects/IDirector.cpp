@@ -683,36 +683,33 @@ void IDirector::StopRunning(TDirectorItem* pItem, float fSplitTime) // FUNCTION:
 	pItem->Run(fSplitTime);
 }
 
-void IDirector::Cine_Tick(float fElapsed) // STUB: SHH 0x10763da0
+void IDirector::Cine_Tick(float fElapsed) // FUNCTION: SHH 0x10763da0
 {
 	if (m_bDirectChildren)
 	{
-		// Original initializes these locals before overriding fRealElapsed; fUnused and bUnused are dead stores kept by /Od.
-		float fStartTime = 0.0f;
-		float fRealElapsed = 0.0f;
-		bool bLooping = false;
-		fRealElapsed = fElapsed;
+		TGTickParams aParams;
+		aParams.elapsed = fElapsed;
 
 		if (m_bElapseToEndNextTick)
 		{
 			Pre_ElapseDirector();
 			float fEndTime = 0.0f;
-			for (int ii = 0, nTotal = m_aRuntimeList.Length(); ii < nTotal; ++ii)
+			for (int ii = 0, iTotal = m_aRuntimeList.Length(); ii < iTotal; ++ii)
 			{
 				if (m_aRuntimeList[ii]->GetCinematic())
 				{
-					float fItemEnd = m_aRuntimeList[ii]->GetCinematic()->GetLastEventTime();
-					fEndTime = (fItemEnd > fEndTime) ? fItemEnd : fEndTime;
+					float fLastEventTime = m_aRuntimeList[ii]->GetCinematic()->GetLastEventTime();
+					fEndTime = (fLastEventTime > fEndTime) ? fLastEventTime : fEndTime;
 				}
 			}
 
 			if (m_pCinematics->GetCurrentCinematic())
 			{
-				float fCineEnd = m_pCinematics->GetCurrentCinematic()->GetLastEventTime();
-				fEndTime = MathMax(MathMax(fCineEnd, fEndTime), TTickTime::TicksToTime(GetStreamedCinematicLength()));
+				float fDirectorLastTime = m_pCinematics->GetCurrentCinematic()->GetLastEventTime();
+				fEndTime = MathMax(MathMax(fDirectorLastTime, fEndTime), TTickTime::TicksToTime(GetStreamedCinematicLength()));
 			}
 
-			fRealElapsed = (float)(fEndTime - Cine_GetTime() + 1.0);
+			aParams.elapsed = (float)(fEndTime - Cine_GetTime() + 1.0);
 			m_bElapseToEndNextTick = false;
 
 			if (IStandard->base.pIF->pDynamicParams->bLogCinematics)
@@ -721,30 +718,30 @@ void IDirector::Cine_Tick(float fElapsed) // STUB: SHH 0x10763da0
 			}
 		}
 
-		float fTime = Cine_GetTime();
-		if (m_pCinematics->GetCurrentCinematic()->IsLooping() && fTime + fRealElapsed > GetLastEventTime())
+		float fPreviousTime = Cine_GetTime();
+		if (m_pCinematics->GetCurrentCinematic()->IsLooping() && fPreviousTime + aParams.elapsed > GetLastEventTime())
 		{
-			float fSplitTime = GetLastEventTime() - fTime;
-			IObject::Cine_Tick(fSplitTime);
+			float fFirstHalf = GetLastEventTime() - fPreviousTime;
+			IObject::Cine_Tick(fFirstHalf);
 			Cine_SetTime(0.0f);
-			for (int ii = 0, nTotal = m_aRuntimeList.Length(); ii < nTotal; ++ii)
+			for (int ii = 0, iTotal = m_aRuntimeList.Length(); ii < iTotal; ++ii)
 			{
 				m_aRuntimeList[ii]->Run(GetLastEventTime());
 				m_aRuntimeList[ii]->Run(0.0f);
 			}
-			IObject::Cine_Tick(fRealElapsed - fSplitTime);
+			IObject::Cine_Tick(aParams.elapsed - fFirstHalf);
 		}
 		else
 		{
-			IObject::Cine_Tick(fRealElapsed);
+			IObject::Cine_Tick(aParams.elapsed);
 		}
 
 		if (Cine_IsPlaying())
 		{
-			float fNewTime = Cine_GetTime();
-			for (int ii = 0, nTotal = m_aRuntimeList.Length(); ii < nTotal; ++ii)
+			float fTime = Cine_GetTime();
+			for (int ii = 0, iTotal = m_aRuntimeList.Length(); ii < iTotal; ++ii)
 			{
-				m_aRuntimeList[ii]->Run(fNewTime);
+				m_aRuntimeList[ii]->Run(fTime);
 			}
 		}
 	}
@@ -753,6 +750,10 @@ void IDirector::Cine_Tick(float fElapsed) // STUB: SHH 0x10763da0
 		IObject::Cine_Tick(fElapsed);
 	}
 }
+
+
+
+
 
 
 
