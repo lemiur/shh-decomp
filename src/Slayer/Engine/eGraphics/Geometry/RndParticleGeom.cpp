@@ -207,40 +207,40 @@ void TRndParticleGeom::ShutDown() // FUNCTION: SHH 0x1105a390
 }
 
 
-// STUB: SHH 0x1105a3b0 ??0TRndParticleGeom@@QAE@_N0@Z // The PC vtable needs the original access of the inherited virtuals.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TRndParticleGeom::TRndParticleGeom(bool bIsLit, bool bAllocFromPool) // FUNCTION: SHH 0x1105a3b0
+{
+	unsigned int flags = 0;
+	if (bIsLit)
+		flags = 0x80;
+	// Original cross-platform buffer flag local (unused on PC, preserved under /Od).
+	unsigned int bufferFlags = 0;
+	m_handlePoolIndex = 0;
+	m_renderBufferIndex = 0;
+	InitialiseBatch(flags | 5, 4, 3, 3, static_cast<eRndCoordSystem>(0));
+	m_pTexture = TResource<TRndTexture>::Null;
+	m_FrameCount = 1;
+	m_brightness = 1.0f;
+	m_refractionScale = 0.0f;
+	m_pNormalMap = TResource<TRndTexture>::Null;
+	m_pDensityMap = TResource<TRndTexture>::Null;
+	m_diffuseMultiplier = TRndColorConvert(1.0f, 1.0f, 1.0f, 1.0f);
+	m_specularMultiplier = TRndColorConvert(0.0f, 0.0f, 0.0f, 0.0f);
+	m_normalMapScale = 1.0f;
+	m_parallaxScale = 0.0f;
+	m_specularPower = 1.0f;
+	m_FrameCountAcross = 1;
+	m_FrameCountDown = 1;
+	m_fadeMult = 1.0f;
+	m_bAffectedByLights = bIsLit;
+	m_bLocalLightIsSunlight = false;
+	m_sortBias = 0.0f;
+	m_sortingGroup = 0x1a;
+	ClearCalcRadianceAndLightingFlag();
+	SetDisableRadianceGridFlag();
+	DisableFrustumCulling();
+	DisableSectorable();
+	SetAsParticle();
+}
 
 
 
@@ -452,16 +452,23 @@ void TRndParticleGroup::AddToRenderList(const int renderList) // STUB: SHH 0x110
 }
 
 
-void TRndParticleGroup::AddToGroup(TRndParticleGeom* pGeom, unsigned short renderList) // STUB: SHH 0x1105b1f0 // The particle group update needs the original array helpers.
+void TRndParticleGroup::AddToGroup(TRndParticleGeom* pGeom, unsigned short renderList) // FUNCTION: SHH 0x1105b1f0
 {
 	if (pGeom)
 	{
 		const unsigned int renderListMask = 1 << renderList;
 		if (!(m_renderListFlags & renderListMask))
 		{
-			pGeom->AddStateFlag(0x100, 0);
+			pGeom->SetGroupedRenderFlag();
 			pGeom->AddToRenderList(renderList, -1);
 			m_particle[0].Add(pGeom);
+		}
+		const unsigned short groupPass = m_sortFlags & 0x3c0;
+		const unsigned short newPass = pGeom->m_sortFlags & 0x3c0;
+		if (newPass > groupPass)
+		{
+			m_sortFlags -= 0x3c0;
+			m_sortFlags += newPass;
 		}
 	}
 }
@@ -485,7 +492,7 @@ void TRndParticleGeom::OnMapUnload() // FUNCTION: SHH 0x1105a380
 {
 }
 // Compiler-generated in this object:
-// STUB: SHH 0x1105b720 ??_ETRndParticleGeom@@UAEPAXI@Z // Emission depends on the particle geometry vtable and destructor.
+// FUNCTION: SHH 0x1105b720 ??_ETRndParticleGeom@@UAEPAXI@Z
 // FUNCTION: SHH 0x1105b770 ?Clear@?$TArray@PAUTRndParticleGeom@@@@QAEXXZ
 // FUNCTION: SHH 0x1105b7f0 ?Add@?$TArray@PAUTRndParticleGeom@@@@QAEHABQAUTRndParticleGeom@@@Z
 // STUB: SHH 0x1105b950 ?At@?$TArray@PAUTRndParticleGeom@@@@QAEAAPAUTRndParticleGeom@@H@Z // The array bounds assertion requires the original particle-array instantiation.

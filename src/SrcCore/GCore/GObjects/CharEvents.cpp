@@ -11,6 +11,16 @@
 #include "../../../Slayer/StdGlobal/StdGlobalParticleEvents.h"
 #include "../../../Slayer/Standard/StdTime.h"
 enum { TICK_EVENT_ENTER = 1, TICK_EVENT_EXIT = 2, TICK_EVENT_ALWAYS = 4 };
+#include "../ScriptSequenceEditor.h"
+#include "../AITools.h"
+#include "../AIDatabase.h"
+#include "CharacterInventory.h"
+#include "IPickup.h"
+#include "IFXGroup.h"
+#include "CharScriptImplement.h"
+#include "GO.h"
+#include "../../../Slayer/Standard/PC/StdMathMatrix_pc.hpp"
+unsigned int MoveCondition_Get(const char* pName);
 
 
 
@@ -39,34 +49,24 @@ enum { TICK_EVENT_ENTER = 1, TICK_EVENT_EXIT = 2, TICK_EVENT_ALWAYS = 4 };
 
 
 
-
-
-
-
-
-
-
-
-
-void TCharEvent_LoadSound::Init(TCharEventManager* pParent) // STUB: SHH 0x10723140
+void TCharEvent_LoadSound::Init(TCharEventManager* pParent) // FUNCTION: SHH 0x10723140
 {
-	// statement
+	if (!m_soundCueName.IsEmpty())
+	{
+		GSound* pSound = new GSound();
 
-	// statement
+		if (pSound->Init(pParent->GetCharacter()->GetScriptDef(), m_soundCueName))
+		{
+			pParent->AddSound(pSound);
+		}
+		else
+		{
+			delete pSound;
+			pSound = 0;
+		}
 
-	// statement
-
-	// statement
-
-
-
-	// statement
-	// statement
-
-
-	// statement
-
-
+		m_pSound = pSound;
+	}
 }
 
 
@@ -78,16 +78,16 @@ void TCharEvent_LoadSound::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: 
 
 
 
+bool TCharEvent_LoadSound::InGameSequenceEditorValidateEventData(TInGameSequenceEditorBaseGroup* pDisplay) // FUNCTION: SHH 0x107232b0
+{
+	if (m_soundCueName.IsEmpty())
+	{
+		pDisplay->ErrorMessage(TString("Load Sound Events must reference a cue name"), 180);
+		return false;
+	}
 
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 
@@ -113,26 +113,28 @@ void TCharEvent_LoadFX::Init(TCharEventManager* pParent) // FUNCTION: SHH 0x1072
 
 
 
-void TCharEvent_LoadFX::InitInLevel(TCharEventManager* pParent) // STUB: SHH 0x10723440
+void TCharEvent_LoadFX::InitInLevel(TCharEventManager* pParent) // FUNCTION: SHH 0x10723440
 {
-	// statement
-	// statement
+	TFXHandle* pHandle = pParent->GetFX(*m_refID);
+	if (pHandle)
+	{
 
+		unsigned int id = pHandle->GetID();
 
-	// statement
+		if (!m_attachmentName.IsEmpty())
+		{
+			pHandle->GetFXGroup()->Attach_Attachment(pParent->GetCharacter()->GetID(), m_attachmentName);
+		}
+		else if (!m_boneName.IsEmpty())
+		{
 
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
+			pParent->GetCharacter()->m_script->FX_AttachBone(id, m_boneName, true, 0);
+		}
+		if (m_offset.IsNonZero())
+		{
+			pParent->GetCharacter()->m_script->FX_SetOffset(id, m_offset.x, m_offset.y, m_offset.z, m_rotation.x, m_rotation.y, m_rotation.z, 1);
+		}
+	}
 }
 
 
@@ -209,7 +211,7 @@ void TCharEvent_Sequence::InitInLevel(TCharEventManager* pParent) // FUNCTION: S
 
 
 
-void TCharEvent_Sequence::FrameTick(int tick, TCharEventManager* pParent) // STUB: SHH 0x10723930
+void TCharEvent_Sequence::FrameTick(int tick, TCharEventManager* pParent) // FUNCTION: SHH 0x10723930
 {
 
 
@@ -217,29 +219,29 @@ void TCharEvent_Sequence::FrameTick(int tick, TCharEventManager* pParent) // STU
 
 
 
-	// statement
+	if (TInGameSequenceEditor::Instance()->ShouldIgnoreEvent())
+		return;
 
 
 
 
+	for (int i = 0; i < m_events.Length(); ++i)
+	{
+		if (m_events[i]->GetFlags() & TICK_EVENT_ALWAYS)
+		{
+			m_events[i]->Event_Trigger(pParent);
+			continue;
+		}
 
-	// statement
+		if (m_events[i]->GetFlags())
+			continue;
 
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-
+		int eventTick = m_events[i]->GetTick();
+		if (eventTick == tick)
+			m_events[i]->Event_Trigger(pParent);
+		else if (eventTick > tick)
+			break;
+	}
 }
 
 
@@ -340,24 +342,24 @@ void TCharEvent_TickEvent::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: 
 }
 
 
-void TCharEvent_PlaySound::Event_Trigger(TCharEventManager* pParent) // STUB: SHH 0x10723e00
+void TCharEvent_PlaySound::Event_Trigger(TCharEventManager* pParent) // FUNCTION: SHH 0x10723e00
 {
-	// statement
+	GSound* pSound = pParent->GetSound(*m_cueName);
 
-	// statement
+	if (pSound && m_volume != 0.0f)
+	{
 
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
+		if (!pSound->IsValid())
+		{
+			pSound->Init();
+		}
+		pSound->LinkToObject(pParent->GetCharacter()->GetID());
+		pSound->Play(m_volume / 100.0);
+	}
+	else if (TInGameSequenceEditor::Instance()->GetVisible() && !m_cueName.IsEmpty())
+	{
+		TInGameSequenceEditor::Instance()->ErrorMessage(TString("Unable to find sound %s", m_cueName), 180);
+	}
 
 
 }
@@ -379,70 +381,69 @@ void TCharEvent_PlaySound::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: 
 
 
 
-void TCharEvent_AINotifySound::Event_Trigger(TCharEventManager* pParent) // STUB: SHH 0x10723ff0
+void TCharEvent_AINotifySound::Event_Trigger(TCharEventManager* pParent) // FUNCTION: SHH 0x10723ff0
 {
 
 
-	// statement
+	if (TAITools::GetElapsedTime() < m_fNextTriggerTime)
+		return;
+
+
+
+
+
+	for (unsigned int i = 0; i < m_dMoveConditions.Length(); ++i)
+	{
+		TXMLMoveCondition& cond = m_dMoveConditions.At(i);
+		if (cond.m_moveCondition != 0)
+		{
+
+			bool bMet = pParent->GetCharacter()->m_script->IsMoveConditionMet(cond.m_moveCondition, 0.0f, 0, 0);
+			if (bMet != cond.m_bValue)
+				return;
+		}
+	}
 
 
 
 
 
 
-	// statement
-
-	// statement
-	// statement
 
 
-	// statement
-	// statement
+	TGO::MakeNoise(pParent->GetCharacter(), pParent->GetCharacter()->Mtx_GetPosition(), m_fVolume, (EAIStimulusType)m_eStimType, 0);
 
-
-
-
-
-
-
-
-
-
-
-	// statement
-
-	// statement
+	m_fNextTriggerTime = TAITools::GetElapsedTime() + m_fInterval;
 }
 
 
 
-void TCharEvent_AINotifySound::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10724100
+void TCharEvent_AINotifySound::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10724100
 {
-	// statement
+	TCharEvent_TickEvent::XML_Serialize(f);
 
 
 
 
+	f.XML_Attr("Stimulus", stimTypeName);
+	if (f.XML_IsReading())
+	{
+		if (!stimTypeName.IsEmpty())
+		{
+			m_eStimType = TAITools::StimulusNameToEnum(*stimTypeName);
+		}
+		else
+		{
+			m_eStimType = STIMTYPE_DisturbanceSound;
+		}
+		TAIDB_StimulusRecord* pStimDB = TAIDatabaseMgr::GetInstance()->GetStimulusRecord((EAIStimulusType)m_eStimType);
+		ASSERTMSG(pStimDB, TString("Unable to locate database record for stimulus \"%s\".", *stimTypeName).GetBufPtr());
+		m_fInterval = pStimDB->fDuration;
+	}
 
-	// statement
-	// statement
 
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-	// statement
+	f.XML_Attr("Volume", m_fVolume);
+	f.XML_ElementList("MoveCondition", m_dMoveConditions, INT_MAX);
 }
 
 void TCharEvent_AINotifySound::TXMLMoveCondition::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10724320
@@ -452,23 +453,23 @@ void TCharEvent_AINotifySound::TXMLMoveCondition::XML_Serialize(TXMLPropertyForm
 
 
 
-	// statement
-	// statement
-	// statement
+	f.XML_Attr("Name", moveConditionName);
+	if (f.XML_IsReading())
+		m_moveCondition = MoveCondition_Get(*moveConditionName);
 
-	// statement
-	// statement
+	f.XML_Attr("Value", conditionValue);
+	if (f.XML_IsReading())
+	{
 
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-
+		if (StrICmp(*conditionValue, "true") == 0 || StrICmp(*conditionValue, "1") == 0)
+		{
+			m_bValue = true;
+		}
+		else
+		{
+			m_bValue = false;
+		}
+	}
 }
 
 
@@ -498,33 +499,34 @@ TCharEvent_Footstep::TCharEvent_Footstep() : m_volume(100.0f), m_range(500.0f) /
 
 
 
-void TCharEvent_Footstep::Event_Trigger(TCharEventManager* pParent) // STUB: SHH 0x10724560
+void TCharEvent_Footstep::Event_Trigger(TCharEventManager* pParent) // FUNCTION: SHH 0x10724560
 {
 
 
-	// statement
-
-	// statement
-
-
-
-
-
-	// statement
-	// statement
+	if (m_boneName.IsEmpty())
+	{
+		Warning(WARNING_Scripting, TString("Footstep event for character %s missing bonename!", pParent->GetCharacter()->Cine_GetScriptName()));
+		return;
+	}
 
 
 
-	// statement
+	if (!m_loopID.IsEmpty())
+	{
+		pParent->GetCharacter()->PlayLoopingFootstep(*m_loopID, *m_type, *m_option, m_boneName, m_volume, m_range);
+		return;
+	}
+
+	float pitch = 1.0f;
 
 
-	// statement
+	if (m_pitchVariation != 0.0f)
+	{
+		float var = m_pitchVariation;
+		var *= 0.01f; pitch += var * 0.5; var = TGO::Rand(var); pitch -= var;
+	}
 
-	// statement
-	// statement
-
-
-	// statement
+	pParent->GetCharacter()->PlayFootstep(*m_type, *m_option, m_boneName, m_volume, m_range, pitch);
 
 }
 
@@ -576,36 +578,36 @@ void TCharEvent_TriggerFX::Event_Trigger(TCharEventManager* pParent) // FUNCTION
 
 
 
-void TCharEvent_TriggerFX::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x107249d0
+void TCharEvent_TriggerFX::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107249d0
 {
-	// statement
-	// statement
+	TCharEvent_TickEvent::XML_Serialize(f);
+	f.XML_Attr("RefID", m_refID);
 
 
 
 
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
+	f.XML_Attr("Event", eventName);
+	if (f.XML_IsReading())
+	{
+		for (int i = 0; PARTICLE_EVENT_NAMES[i]; ++i)
+		{
+			if (StrICmp(PARTICLE_EVENT_NAMES[i], *eventName) == 0)
+			{
+				m_event = i;
+				break;
+			}
+		}
+	}
 }
 
 
 
 
-void TCharEvent_ExecuteScript::Event_Trigger(TCharEventManager* pParent) // STUB: SHH 0x10724a90
+void TCharEvent_ExecuteScript::Event_Trigger(TCharEventManager* pParent) // FUNCTION: SHH 0x10724a90
 {
-	if (!m_script.IsEmpty()) {
-		float fTime = (float)m_delayTicks / (float)TTickTime::m_tps;
-		pParent->GetCharacter()->ExecuteScript(m_script, fTime, 0);
+	if (!m_script.IsEmpty())
+	{
+		pParent->GetCharacter()->ExecuteScript(m_script, TTickTime::TicksToTime(m_delayTicks), 0);
 	}
 }
 
@@ -626,33 +628,32 @@ TCharEvent_ItemCollision::TCharEvent_ItemCollision() : m_swing(true), m_toggle(f
 
 
 
-void TCharEvent_ItemCollision::Event_Trigger(TCharEventManager* pParent) // STUB: SHH 0x10724c00
+void TCharEvent_ItemCollision::Event_Trigger(TCharEventManager* pParent) // FUNCTION: SHH 0x10724c00
 {
-	// statement
-	// statement
+	ICharacter* pChar = pParent->GetCharacter();
+	IPickup* pPickup = pChar->Inventory()->HeldItem();
+	if (pPickup)
+	{
+		if (m_scale)
+			pPickup->CapsuleScale(m_scaleRadius, m_scaleLength);
 
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-
+		if (m_toggle)
+		{
+			if (m_enable)
+			{
+				pPickup->SetAttackerSequence(pChar);
+				if (m_swing)
+					pPickup->Event_Swing();
+			}
+			else
+			{
+				if (m_swing)
+					pPickup->UnFire(0, TVector::ZERO);
+				pPickup->CapsuleScale(1.0f, 1.0f);
+			}
+			pPickup->SetCollision(m_enable, false, m_allowSelfDamage, false);
+		}
+	}
 }
 
 
@@ -679,24 +680,23 @@ TCharEvent_ChangeVelocity::TCharEvent_ChangeVelocity() : m_add(true), m_localSpa
 
 
 
-void TCharEvent_ChangeVelocity::Event_Trigger(TCharEventManager* pParent) // STUB: SHH 0x10724e70
+void TCharEvent_ChangeVelocity::Event_Trigger(TCharEventManager* pParent) // FUNCTION: SHH 0x10724e70
 {
-	// statement
-	// statement
+	ICharacter* pCharacter = pParent->GetCharacter();
+	if (pCharacter->BlockVelocityChanges())
+		return;
 
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
+	if (m_localSpace)
+	{
+		TVector globSpace;
+		pCharacter->pScriptData->ConvertCharToGlob(m_dir, globSpace);
+		globSpace *= m_magnitude;
+		if (m_add)
+			pCharacter->AddVelocity(globSpace);
+		else
+			pCharacter->SetVelocity(globSpace);
+	}
+	ASSERTMSG((pCharacter->GetVelocity()).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", pCharacter->GetVelocity().x, pCharacter->GetVelocity().y, pCharacter->GetVelocity().z, __LINE__, __FILE__));
 }
 
 

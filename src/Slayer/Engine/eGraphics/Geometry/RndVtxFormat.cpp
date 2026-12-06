@@ -3,7 +3,7 @@
 #include "../../../Standard/StdArchive.h"
 #include "../../../Standard/StdAssert.h"
 #include "../../../Standard/StdMemory.h"
-
+#include "../../../Standard/StdTrivialMemoryPool.h"
 
 enum { MAX_REGISTERED_FORMATS = 256 };
 static TRndVtxFormat* s_vtxFormatDB[MAX_REGISTERED_FORMATS];
@@ -247,75 +247,75 @@ void TRndVtxFormat::UnRegister(TRndVtxFormat* pVtxFormat) // FUNCTION: SHH 0x110
 	}
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TRndVtxFormat* TRndVtxFormat::Register(bool createPlatformData, const TRndVtxAttribute* pAttributes, int numAttributes, bool streamOffsets) // FUNCTION: SHH 0x1105c160
+{
+	unsigned int lower = 0;
+	unsigned int limit = s_vtxFormatCnt;
+	unsigned int pos = 0;
+	if (s_vtxFormatCnt)
+	{
+		TRndVtxFormat* curFormat;
+		while (limit - lower)
+		{
+			unsigned int mid = (limit + lower) >> 1;
+			curFormat = s_vtxFormatDB[mid];
+			pos = mid;
+			if (s_vtxFormatName == curFormat->m_name)
+			{
+				TRndVtxFormat* pFound = s_vtxFormatDB[mid];
+				if (!pFound->m_platformSpecificHandle && createPlatformData)
+				{
+					pFound->ConvertToPlatformSpecific();
+				}
+				++pFound->m_refCount;
+				return pFound;
+			}
+			if (s_vtxFormatName < curFormat->m_name)
+				limit = mid;
+			else
+				lower = mid + 1;
+		}
+		if (s_vtxFormatDB[pos]->m_name < s_vtxFormatName)
+			++pos;
+		for (unsigned int i = s_vtxFormatCnt; i > pos; --i)
+			s_vtxFormatDB[i] = s_vtxFormatDB[i - 1];
+	}
+	TTrivialMemoryPool::PushMemoryPool(0);
+	TRndVtxFormat* pVtxFormat = new TRndVtxFormat((unsigned short)numAttributes);
+
+
+	ASSERT(pVtxFormat);
+	unsigned int stream0Count = 0;
+	unsigned int stream0Inc = 1;
+	pVtxFormat->m_name = s_vtxFormatName;
+	for (unsigned short i = 0; i < numAttributes; ++i)
+	{
+		pVtxFormat->m_pVtxAttributes[i].m_usage = pAttributes[i].m_usage;
+		if (pVtxFormat->m_pVtxAttributes[i].m_usage == RND_VTXATTRIBUTEUSAGE_STREAMDELIMITER)
+		{
+			pVtxFormat->m_pVtxAttributes[i].a.m_streamID = pAttributes[i].a.m_streamID;
+			if (pAttributes[i].a.m_streamID > 0)
+				stream0Inc = 0;
+		}
+		else
+		{
+			pVtxFormat->m_pVtxAttributes[i].m_size = pAttributes[i].m_size;
+		}
+		stream0Count += stream0Inc;
+	}
+	if (createPlatformData)
+		pVtxFormat->ConvertToPlatformSpecific();
+	++pVtxFormat->m_refCount;
+	s_vtxFormatDB[pos] = pVtxFormat;
+	++s_vtxFormatCnt;
+	TTrivialMemoryPool::PopMemoryPool();
+	if (streamOffsets && stream0Count < (unsigned int)numAttributes)
+	{
+		s_vtxFormatName = MakeVtxFormatName(pAttributes, stream0Count);
+		pVtxFormat->unk1C = Register(createPlatformData, pAttributes, stream0Count, false);
+	}
+	return pVtxFormat;
+}
 
 
 
@@ -765,4 +765,4 @@ TRndVtxFormat* TRndVtxFormat::EndAndRegister(bool createPlatformData, bool strea
 	return pFormat;
 }
 
-// STUB: SHH 0x1105c160 ?Register@TRndVtxFormat@@CAPAU1@_NPBUTRndVtxAttribute@@H0@Z // The PC four-argument registration body and deduplication are incomplete.
+

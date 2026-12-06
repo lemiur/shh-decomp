@@ -132,7 +132,7 @@ bool TBlurJitter::IsRunning() // FUNCTION: SHH 0x10df1180
 	return GetTGMMesh() != 0;
 }
 
-void TBlurJitter::Tick(float fElapsed) // STUB: SHH 0x10df11a0 // FRAME -64: TRndRenderable::VisualHint_Tint missing inline body in RndRenderable.h:490
+void TBlurJitter::Tick(float fElapsed) // FUNCTION: SHH 0x10df11a0
 {
 	TGMMesh* pTGMMesh = GetTGMMesh();
 
@@ -164,7 +164,7 @@ void TBlurJitter::Tick(float fElapsed) // STUB: SHH 0x10df11a0 // FRAME -64: TRn
 	}
 
 	TRGBA colorGold(1.0f, 1.0f, 1.0f, 1.0f);
-	colorGold.r += fPulseScale * 0.9f;
+	colorGold.r += fPulseScale * 0.95f;
 	colorGold.g += fPulseScale * 0.75f;
 	if (!m_bDoNotTint)
 	{

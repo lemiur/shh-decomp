@@ -459,7 +459,7 @@ struct ICameraControl : public IEntity /* +0x0 */ {
     virtual void RenderCameraDebug(); // vtbl slot 147, icameracontrol.cpp:2905
     virtual void FindBestBlender(ICameraControl* from, ICameraControl* to, int& bestScore, TCameraControlBlenderData** bestBlender); // vtbl slot 148, icameracontrol.cpp:2915
     TCameraControlComponentBase* FindComponent(int CameraId); // icameracontrol.cpp:2929
-    void SetCameraData(const TCamData& camData); // icameracontrol.h:474
+    void SetCameraData(const TCamData& camData) { m_camData = camData; } // icameracontrol.h:474
     const char* GetName(); // icameracontrol.cpp:2942
     void SetPriority(ECameraPriority _priority) { m_priority = _priority; } // icameracontrol.h:477
     ECameraPriority GetPriority() { return m_priority; } // icameracontrol.h:478

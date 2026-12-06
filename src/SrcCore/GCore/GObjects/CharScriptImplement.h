@@ -338,6 +338,7 @@ struct TCharScript_LocalHealth
 	bool BlockPartDestruction(const TIDString& groupName);
 	bool UnblockPartDestruction(const TIDString& groupName);
 private:
+	friend struct TConsoleDismember;
 	TArray<TCharScript_LocalHealth::HPGroup *> m_dHPGroups;
 	TCharScript_LocalHealth::HPGroup* m_pCurrentGroup;
 	TCharScript_LocalHealth_EventHandler* m_pEventHandler;

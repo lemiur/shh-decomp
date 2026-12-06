@@ -26,36 +26,36 @@ struct TRndRectanglePrim { TVector2 pos[4]; TVector2 uv[4]; };
 
 
 
-// STUB: SHH 0x10fd4000 static TRnd2DPrim::SetLine // The file-static helper requires the original immediate vertex stream and line endpoints.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+namespace TRnd2DPrim
+{
+static inline void SetLine(const TVector2& p0, const TVector2& p1, float Width, TColor color, float depth) // FUNCTION: SHH 0x10fd4000 static TRnd2DPrim::SetLine
+{
+	TVector2 tmp; tmp = p1 - p0;
+	TVector2 vW(tmp.y, -tmp.x);
+	vW.Normalize();
+	tmp = vW * (-Width / 2.0);
+	tmp.x += p0.x; tmp.y += p0.y;
+	TRndImmStreamAPI* pVtx = TRndImm::GetCurrentStream();
+	pVtx->SetColor(color);
+	pVtx->SetPosition(tmp.x, tmp.y, depth);
+	pVtx->Next();
+	tmp = vW * (Width / 2.0);
+	tmp.x += p0.x; tmp.y += p0.y;
+	pVtx->SetColor(color);
+	pVtx->SetPosition(tmp.x, tmp.y, depth);
+	pVtx->Next();
+	tmp = vW * (-Width / 2.0);
+	tmp.x += p1.x; tmp.y += p1.y;
+	pVtx->SetColor(color);
+	pVtx->SetPosition(tmp.x, tmp.y, depth);
+	pVtx->Next();
+	tmp = vW * (Width / 2.0);
+	tmp.x += p1.x; tmp.y += p1.y;
+	pVtx->SetColor(color);
+	pVtx->SetPosition(tmp.x, tmp.y, depth);
+	pVtx->Next();
+}
+}
 
 
 
@@ -104,86 +104,84 @@ void TRnd2DPrim::FullScreenRectangle(TColor color, bool fAlphaBlend, float depth
 }
 
 
-void TRnd2DPrim::Rectangle(const TRectangle& rect, bool bFill, TColor, bool, float, bool, int) // STUB: SHH 0x10fd3910 // Rectangle stream batching and render-list selection remain incomplete.
+void TRnd2DPrim::Rectangle(const TRectangle& rect, bool bFill, TColor color, bool fAlphaBlend, float depth, bool ignoreDepthRead, int renderList) // STUB: SHH 0x10fd3910
 {
-	// Rectangle stream batching and render-list selection need recovery.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (!fAlphaBlend)
+		color.a = 255;
+
+	unsigned int nMaterialType = 6;
+	if (ignoreDepthRead || s_bIgnoreZBuffer)
+		nMaterialType |= 1;
+
+	TRndImm::SetMaterial(TResource<TRndTexture>::Null, nMaterialType, color.a < 255 ? RND_FINALBLEND_ALPHA : RND_FINALBLEND_REPLACE, RND_ALPHATEST_GREATER, 2.0f);
+
+	if (renderList == -1)
+		renderList = s_defaultRenderList;
+
+	if (bFill)
+	{
+		TRndImmStreamAPI* pVtx = TRndImm::Begin(renderList, 1, 4, RND2DCOORD_VIRTUAL, 1);
+		if (pVtx)
+		{
+			pVtx->SetColor(color);
+			pVtx->SetPosition(rect.x, rect.y, depth);
+			pVtx->Next();
+
+			pVtx->SetColor(color);
+			pVtx->SetPosition(rect.x, rect.y + rect.height, depth);
+			pVtx->Next();
+
+			pVtx->SetColor(color);
+			pVtx->SetPosition(rect.x + rect.width, rect.y, depth);
+			pVtx->Next();
+
+			pVtx->SetColor(color);
+			pVtx->SetPosition(rect.x + rect.width, rect.y + rect.height, depth);
+			pVtx->Next();
+
+			TRndImm::End();
+		}
+	}
+	else
+	{
+		TRndImmStreamAPI* pVtx = TRndImm::Begin(renderList, 2, 8, RND2DCOORD_VIRTUAL, 1);
+		if (pVtx)
+		{
+			pVtx->SetColor(color);
+			pVtx->SetPosition(rect.x, rect.y, depth);
+			pVtx->Next();
+
+			pVtx->SetColor(color);
+			pVtx->SetPosition(rect.x, rect.y + rect.height, depth);
+			pVtx->Next();
+
+			pVtx->SetColor(color);
+			pVtx->SetPosition(rect.x, rect.y + rect.height, depth);
+			pVtx->Next();
+
+			pVtx->SetColor(color);
+			pVtx->SetPosition(rect.x + rect.width, rect.y + rect.height, depth);
+			pVtx->Next();
+
+			pVtx->SetColor(color);
+			pVtx->SetPosition(rect.x + rect.width, rect.y + rect.height, depth);
+			pVtx->Next();
+
+			pVtx->SetColor(color);
+			pVtx->SetPosition(rect.x + rect.width, rect.y, depth);
+			pVtx->Next();
+
+			pVtx->SetColor(color);
+			pVtx->SetPosition(rect.x + rect.width, rect.y, depth);
+			pVtx->Next();
+
+			pVtx->SetColor(color);
+			pVtx->SetPosition(rect.x, rect.y, depth);
+			pVtx->Next();
+
+			TRndImm::End();
+		}
+	}
 }
 
 
@@ -227,57 +225,35 @@ void TRnd2DPrim::GetSafeRect(TRectangle& safeRect, bool isText) // FUNCTION: SHH
 		safeRect.width = w * 0.85f;
 		safeRect.height = h * 0.93f;
 	}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-}
-
-
-
-void TRnd2DPrim::Line(const TVector2& p0, const TVector2& p1, float Width, TColor, float, bool, int, eRndCoordSystem) // STUB: SHH 0x10fd3f40 // Line batching requires the file-static SetLine helper and its vertex stream.
-{
-	// The line batch and static SetLine helper need recovery.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 
 
 
-void TRnd2DPrim::LineList(TArray<TVector2>& dPoint, eHelperPrimType type, const TColor& color, float depth, float Width, bool ignoreDepthRead, int renderList, eRndCoordSystem CoordSys) // STUB: SHH 0x10fd4420 // The strip, loop, and individual-line batching paths remain incomplete.
+
+
+
+
+
+
+
+void TRnd2DPrim::Line(const TVector2& p0, const TVector2& p1, float Width, TColor color, float depth, bool ignoreDepthRead, int renderList, eRndCoordSystem CoordSys) // FUNCTION: SHH 0x10fd3f40
 {
-	// The line and loop batching paths need recovery.
+	unsigned int nMaterialType = 6;
+	if (ignoreDepthRead || s_bIgnoreZBuffer)
+		nMaterialType |= 1;
+
+	TRndImm::SetMaterial(TResource<TRndTexture>::Null, nMaterialType, color.a < 255 ? RND_FINALBLEND_ALPHA : RND_FINALBLEND_REPLACE, RND_ALPHATEST_GREATER, 2.0f);
+
+	if (renderList == -1)
+		renderList = s_defaultRenderList;
+
+	if (TRndImm::Begin(renderList, 1, 4, CoordSys, 1))
+	{
+		SetLine(p0, p1, Width, color, depth);
+		TRndImm::End();
+	}
+}
 
 
 
@@ -285,37 +261,46 @@ void TRnd2DPrim::LineList(TArray<TVector2>& dPoint, eHelperPrimType type, const 
 
 
 
+void TRnd2DPrim::LineList(TArray<TVector2>& dPoint, eHelperPrimType type, const TColor& color, float depth, float Width, bool ignoreDepthRead, int renderList, eRndCoordSystem CoordSys) // STUB: SHH 0x10fd4420
+{
+	if (dPoint.Length() < 2)
+		return;
 
+	unsigned int nMaterialType = 6;
+	if (ignoreDepthRead || s_bIgnoreZBuffer)
+		nMaterialType |= 1;
 
+	TRndImm::SetMaterial(TResource<TRndTexture>::Null, nMaterialType, color.a < 255 ? RND_FINALBLEND_ALPHA : RND_FINALBLEND_REPLACE, RND_ALPHATEST_GREATER, 2.0f);
 
+	if (renderList == -1)
+		renderList = s_defaultRenderList;
 
+	ASSERTMSG(((type >= 0) && (type < CONTEXTPRIM_MAX)), "unknown primitive type");
 
+	bool bVerts = (type == CONTEXTPRIM_VERTLIST) || (type == CONTEXTPRIM_VERTLOOP);
+	bool bLoop = (type == CONTEXTPRIM_LINELOOP) || (type == CONTEXTPRIM_VERTLOOP);
 
+	ASSERTMSG(bVerts || !(dPoint.Length() & 1), "Vert count for line lists need to be divisible by 2");
 
+	unsigned int numLines = bVerts ? (dPoint.Length() - 1) : dPoint.Length();
+	unsigned int inc = bVerts ? 1 : 2;
+	unsigned int loop = bLoop ? 2 : 0;
+	unsigned int numVerts = ((bVerts ? numLines * 2 : numLines) + loop) * 2;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (TRndImm::Begin(renderList, 1, numVerts, CoordSys, 1))
+	{
+		for (unsigned int i = 0; i < numLines; i += inc)
+		{
+			TVector2& pStart = dPoint.At(i);
+			TVector2& pEnd = dPoint.At(i + 1);
+			SetLine(pStart, pEnd, Width, color, depth);
+		}
+		if (bLoop)
+		{
+			SetLine(dPoint.At(dPoint.Length() - 1), dPoint.At(0), Width, color, depth);
+		}
+		TRndImm::End();
+	}
 }
 
 void TRnd2DPrim::Ellipse(const TVector2& center, float width, float height, int lineSegsTimes4, const TRGBA& color, float depth, bool ignoreZBuffer, int renderList, eRndCoordSystem CoordSys) // STUB: SHH 0x10fd47b0 // Ellipse tessellation, color conversion, and the final line-list submission remain incomplete.

@@ -8,13 +8,11 @@
 #include "IPatrolNode.h"
 #include "IInstancePtr.hpp"
 #include "StdDynArray.hpp"
+#include "GO.h"
+#include "AIAttributes.h"
+#include "AIDatabase.h"
 
-
-
-
-
-
-
+inline void TAIBrain::Set_PatrolPath(IPatrolPath* pPath) { m_pPatrolPath = pPath; }
 
 
 
@@ -54,102 +52,104 @@ TAIGoalPatrol::~TAIGoalPatrol() // FUNCTION: SHH 0x10688380
 
 
 
-// STUB: SHH 0x106883a0 ?CalculateGoalRelevance@TAIGoalPatrol@@UAEXXZ // Not written: the patrol-path selection switch reads an uninitialised copy before the path type; needs its inline accessor.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TAIGoalPatrol::CalculateGoalRelevance() // STUB: SHH 0x106883a0
+{
+	TAIWMFact factQuery;
+	factQuery.SetFactType(FACT_Task, 1.0f);
+	factQuery.SetTaskType(TASK_Patrol, 1.0f);
+	TAIWMFact* pPatrolTask = m_pAI->GetWorkingMemory()->FindWMFact(factQuery);
+	IPatrolPath* pPath;
+	if (pPatrolTask)
+	{
+		pPath = static_cast<IPatrolPath*>(TGO::GetObject(pPatrolTask->GetTargetObject(), false));
+		m_bScripted = (pPatrolTask->GetFactFlags() & 1);
+	}
+	else
+	{
+		pPath = m_pAI->GetBrain()->m_pPatrolPath;
+		m_bScripted = false;
+	}
+
+	if (m_pCurrentPath != pPath)
+	{
+		m_pCurrentPath = pPath;
+		m_iPatrolNode = 0;
+	}
+
+	if (pPath)
+	{
+		if (pPath->GetCurrentPatroller() && pPath->GetCurrentPatroller() != m_pAI->m_pCharacter)
+		{
+			m_fGoalRelevance = 0.0f;
+			return;
+		}
+		if (pPath->GetNumNodes() == 0)
+		{
+			m_fGoalRelevance = 0.0f;
+			return;
+		}
+		int iNode = m_iPatrolNode;
+		if (iNode < 0 || iNode >= pPath->GetNumNodes())
+		{
+			switch (pPath->GetOnCompleteAction())
+			{
+			case IPatrolPath::EndPatrol:
+				pPath->CancelPatrol(m_pAI->m_pCharacter);
+				pPath->NotifyPatrolComplete();
+				m_pCurrentPath = 0;
+				break;
+			case IPatrolPath::Loop:
+				iNode = 0;
+				m_bReverse = false;
+				pPath->NotifyPatrolComplete();
+				break;
+			case IPatrolPath::Reverse:
+				pPath->NotifyPatrolComplete();
+				m_bReverse = !m_bReverse;
+				if (pPath->GetNumNodes() > 1)
+				{
+					if (m_bReverse)
+						iNode = pPath->GetNumNodes() - 2;
+					else
+						iNode = 1;
+				}
+				else
+				{
+					iNode = 0;
+				}
+				break;
+			}
+			if (m_pAI->GetBrain()->m_pPatrolPath.GetPtr() != m_pCurrentPath)
+			{
+				m_bReverse = false;
+				m_fGoalRelevance = 0.0f;
+				return;
+			}
+		}
+		if (m_bReverse)
+		{
+			while (iNode > 0 && !ClaimNode(pPath, iNode))
+				--iNode;
+		}
+		else
+		{
+			while (iNode < pPath->GetNumNodes() - 1 && !ClaimNode(pPath, iNode))
+				++iNode;
+		}
+		if (!ClaimNode(pPath, iNode))
+		{
+			m_fGoalRelevance = 0.0f;
+			return;
+		}
+		m_iPatrolNode = iNode;
+		m_fGoalRelevance = m_pAI->GetAttributes()->Get_GoalRelevance(m_pGoalRecord->eGoalType);
+		m_pTaskHint = pPath->GetNodeAtIndex(iNode);
+		m_pAI->GetBrain()->Set_PatrolPath(pPath);
+		return;
+	}
+
+	m_fGoalRelevance = 0.0f;
+}
 
 
 

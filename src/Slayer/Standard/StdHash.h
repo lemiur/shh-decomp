@@ -303,14 +303,14 @@ protected:
 		THashNode* pNode;
 		Key nIndex;
 
-		iterator(const THashCustom* hash = 0) : pHash(hash), pNode(0), nIndex(static_cast<Key>(-1)) { ++*this; }
+		iterator(const THashCustom* hash = 0) : pHash(hash), pNode(0), nIndex(static_cast<Key>(-1)) { operator++(0); }
 		iterator(const THashCustom* hash, THashNode* node, Key index) : pHash(hash), pNode(node), nIndex(index) {}
 		iterator(const iterator& other) : pHash(other.pHash), pNode(other.pNode), nIndex(other.nIndex) {}
 
 		T& second() const { return pNode->object; }
 		Key first() const { return pNode->key; }
 		bool operator==(iterator other) const { return pHash == other.pHash && pNode == other.pNode; }
-		bool operator!=(iterator other) const { return !(*this == other); }
+		bool operator!=(iterator other) const { return pHash != other.pHash || pNode != other.pNode; }
 		iterator& operator++()
 		{
 			if (pHash)
@@ -374,13 +374,13 @@ public:
 
 	iterator FindItem(Key key) const
 	{
-		Key index = key % divisor;
-		for (THashNode* pNode = ppNode[index]; pNode; pNode = pNode->pNext)
+		iterator iItem = end();
+		Key nIndex = key % divisor;
+		for (THashNode* pNode = ppNode[nIndex]; pNode; pNode = pNode->pNext)
 			if (pNode->key == key)
-				return iterator(this, pNode, index);
-		return end();
+				iItem = iterator(this, pNode, nIndex);
+		return iItem;
 	}
-
 	void SetDivisor(Key _divisor)
 	{
 		ASSERTMSG(!ppNode, "Divisor already initialized!");
@@ -389,22 +389,22 @@ public:
 		ppNode = new THashNode*[static_cast<unsigned int>(divisor)];
 		MemSet(ppNode, 0, static_cast<unsigned int>(divisor * sizeof(*ppNode)));
 	}
-
 	void Clear()
 	{
-		for (Key i = 0; i < divisor; ++i)
-		{
+		for (Key i = 0; i < divisor; ++i) {
 			THashNode* pNode = ppNode[i];
-			while (pNode)
-			{
-				THashNode* pNext = pNode->pNext;
-				FreeNode(pNode);
-				pNode = pNext;
+			if (pNode) {
+				while (pNode) {
+					THashNode* pDel = pNode;
+					pNode = pNode->pNext;
+					FreeNode(pDel);
+				}
+				ppNode[i] = 0;
 			}
-			ppNode[i] = 0;
 		}
 		nCount = 0;
 	}
+
 
 protected:
 	void FreeNode(THashNode* pNode)

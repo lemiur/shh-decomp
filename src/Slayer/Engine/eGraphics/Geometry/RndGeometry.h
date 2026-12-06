@@ -59,7 +59,7 @@ public:
 	unsigned int m_profileNumPolys;
 	virtual const TRndBlendShapeMapper* GetBlendShapeMapper() const;
 	bool IsSkinned();
-private:
+private: friend struct TRndMeshStatic; friend struct TRndMesh; friend struct TRndClothMesh;
 	unsigned int m_renderRangeStart;
 	unsigned int m_renderRangeCount;
 	unsigned int m_numVtx;
@@ -79,7 +79,7 @@ public:
 	void LoadFromArchive(TArchive& archive);
 	void LoadBlendShapeData(TArchive& archive);
 	void LoadHackForVertexBufferSkinning();
-	void SetFlags(unsigned int flags);
+	void SetFlags(unsigned int flags) { m_flags |= flags; }
 	unsigned int GetFlags(unsigned int) const;
 	unsigned int GetNumVtx() const;
 	unsigned int GetNumVtxStreams() const;
@@ -94,19 +94,19 @@ public:
 
 struct TRndGeometryRef : public TRndRenderable
 {
-	TRndGeometry* m_pTemplate;
+	TRndGeometry* m_pTemplate; void SetTemplate(TRndGeometry* pTemplate) { m_pTemplate = pTemplate; }
 	TRndGeometryRef();
 	virtual ~TRndGeometryRef() {}
 	virtual void PrepareRender();
 	virtual void Render();
 };
 
-inline TRndGeometryBoundData::TRndGeometryBoundData() // STUB: SHH 0x11044950 // The bound-data constructor needs the original caller to emit it.
+inline TRndGeometryBoundData::TRndGeometryBoundData() // FUNCTION: SHH 0x11044950
 	: m_numMiniBBoxes(0), m_pMiniBBoxes(0)
 {
 }
 
-inline const TRndBlendShapeMapper* TRndGeometry::GetBlendShapeMapper() const // STUB: SHH 0x11044a60 // The blend-shape accessor needs the PC object layout and an emitting caller.
+inline const TRndBlendShapeMapper* TRndGeometry::GetBlendShapeMapper() const // FUNCTION: SHH 0x11044a60
 {
 	return &m_blendShapeData;
 }

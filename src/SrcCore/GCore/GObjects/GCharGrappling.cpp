@@ -9,7 +9,7 @@
 #include "../../GMesh/GMAnimMeshAHO.h"
 #include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
 #include "StdTime.h"
-
+#include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 
 
 
@@ -262,32 +262,30 @@ void TGrappleManager::Grab(int targetId, bool bKeepAtSameHeights, bool bDontAllo
 	// statement
 }
 
-void TGrappleManager::Grabbed(ICharacter* attacker, bool bDontAllowAttakerMovement, bool bSetMinimumY, bool bSetMaximumXZ) // STUB: SHH 0x106e6650
+void TGrappleManager::Grabbed(ICharacter* attacker, bool bDontAllowAttakerMovement, bool bSetMinimumY, bool bSetMaximumXZ) // FUNCTION: SHH 0x106e6650
 {
-	// statement
+	int attackerId = attacker->GetID();
+	if (!m_partners.Contains(attackerId))
+		m_partners.Add(attackerId);
 
-	// statement
-	// statement
+	m_enabled = true;
+	m_self->Phys_SetCharacterCollisions(false);
+	m_driver = false;
+	m_self->m_lastHitBy = attackerId;
 
+	if (m_timeUngrappled > 0.5)
+		m_self->Rumble("grabbed", 0.0f, 0.0f, 0.0f, false, 0, 0.0f);
 
+	m_physics->SetDriver(attacker);
+	m_self->m_pPhysicsControl = m_physics;
+	m_physics->FindGrappleBone();
+	m_physics->DisablePositioningForThisFrameOnly();
+	m_physics->SetKeepAtSameHeights(attacker->pScriptData->m_grappleManager->m_bKeepAtSameHeights);
+	m_physics->m_bDontAllowAttakerMovement = bDontAllowAttakerMovement;
+	m_physics->m_bSetMinimumY = bSetMinimumY;
+	m_physics->m_minimumY = m_self->Mtx_GetPosition().y;
 
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
+	m_self->ExecuteScript(TIDStringLiteral("GrappleStart"), 0.0f, 0);
 
 
 
@@ -295,7 +293,9 @@ void TGrappleManager::Grabbed(ICharacter* attacker, bool bDontAllowAttakerMoveme
 
 
 
-	// statement
+
+
+
 }
 
 void TGrappleManager::Release() // FUNCTION: SHH 0x106e6800
@@ -739,50 +739,47 @@ ICharacter* TCommit_GrappleFollow::GetDriver() const // FUNCTION: SHH 0x106e8740
 }
 
 
-void TCommit_GrappleFollow::Render_Debug(const TDebugDrawOptions& options) // STUB: SHH 0x106e8770
+void TCommit_GrappleFollow::Render_Debug(const TDebugDrawOptions& options) // FUNCTION: SHH 0x106e8770
 {
+	ICharacter* pDriver = GetDriver();
+	if (pDriver && pCharacter->pState->IsCurCategory(0x10))
+	{
+		TMatrix4 attackerOriginTM;
+		TAnimationAPI::Skel_GetBoneTransformInWorldSpace(pDriver->m_pMesh->GetSkelInst(), 0, attackerOriginTM);
+		TRnd3DPrim::Sphere(attackerOriginTM, 5.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), 5, 5, false, false, -1);
 
-	// statement
+		TMatrix4 attackerGrappleTM;
+		TAnimationAPI::Skel_GetBoneTransformInWorldSpace(pDriver->m_pMesh->GetSkelInst(), m_grappleBone, attackerGrappleTM);
+		TRnd3DPrim::Matrix(attackerGrappleTM, 10.0f, 1.0f);
 
-	// statement
+		TMatrix4 reactorOriginTM;
+		TAnimationAPI::Skel_GetBoneTransformInWorldSpace(pCharacter->m_pMesh->GetSkelInst(), 0, reactorOriginTM);
+		TRnd3DPrim::Matrix(reactorOriginTM, 6.0f, 1.5f);
 
+		if (m_bDebugReactorCollided)
+		{
+			TMatrix4 mat(true);
+			mat.rl = m_debugReactorContactPoint;
+			TRnd3DPrim::Matrix(mat, 20.0f, 0.2f);
+			TRnd3DPrim::Line(m_debugReactorStart, m_debugReactorEnd, 0.5f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false, -1);
+		}
+		else
+		{
+			TRnd3DPrim::Line(m_debugReactorStart, m_debugReactorEnd, 0.5f, TRGBA(1.0f, 0.0f, 1.0f, 0.0f), false, -1);
+		}
 
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-
-
+		if (m_bDebugAttackerCollided)
+		{
+			TMatrix4 mat(true);
+			mat.rl = m_debugAttackerContactPoint;
+			TRnd3DPrim::Matrix(mat, 20.0f, 0.2f);
+			TRnd3DPrim::Line(m_debugAttackerStart, m_debugAttackerEnd, 0.5f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false, -1);
+		}
+		else
+		{
+			TRnd3DPrim::Line(m_debugAttackerStart, m_debugAttackerEnd, 0.5f, TRGBA(1.0f, 0.0f, 1.0f, 0.0f), false, -1);
+		}
+	}
 }
 
 

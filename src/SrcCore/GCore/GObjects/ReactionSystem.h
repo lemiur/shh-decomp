@@ -431,4 +431,14 @@ inline const char* TReactionTable::Get_String(short index) const // FUNCTION: SH
 	return (const char*)(m_pTableData + offset_string + offset);
 }
 
+
+inline const char* TReactionTable::Get_SoundString(short index) // FUNCTION: SHH 0x1070ed70
+{
+	ASSERT(( m_pTableData + m_TableDataSize ) > ( m_pTableData + offset_sound + index * sizeof( short ) ));
+	short offset = ((short*)(m_pTableData + offset_sound))[index];
+
+	ASSERT(( m_pTableData + m_TableDataSize ) > ( m_pTableData + offset_sound + offset ));
+	return (const char*)(m_pTableData + offset_sound + offset);
+}
+
 #endif

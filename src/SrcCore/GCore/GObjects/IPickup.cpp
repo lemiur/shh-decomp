@@ -39,9 +39,9 @@ template<bool bEnabled> struct TCrashDataGuard {
 private:
 	TCrashDataContext m_savedContext;
 };
-
-
-
+#include "GAttackCollision.h"
+#include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "../../GMesh/GMAnimMeshAHO.h"
 
 
 
@@ -103,22 +103,22 @@ void PhysicsLog(IPickup* pPickup, int nIndentDelta, const TString& string) // FU
 	}
 }
 
+const char* g_dPickUpRuleDesc[4] = // GLOBAL: SHH 0x118e44cc
+{
+	"Anyone Can Pick This Up",
+	"Only Player Can Pick This Up",
+	"AI Can Use After Player Has It",
+	0
+};
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+static const char* g_dSetupModeDesc[4] =
+{
+	"Normal Physics",
+	"Stopped",
+	"Stop On First Bump",
+	0
+};
+static float s_rootRelFallbackLerpTime = 0.1f;
 
 
 
@@ -429,6 +429,9 @@ bool IPickup::Sleep_AttemptToSleep() // FUNCTION: SHH 0x1042d5d0
 }
 
 
+bool IPickup::Init() // FUNCTION: SHH 0x1042d630
+{
+	Mem_PushCategory("Pickup", MEMORYGROUP_PROGRAMMING);
 
 
 
@@ -437,110 +440,107 @@ bool IPickup::Sleep_AttemptToSleep() // FUNCTION: SHH 0x1042d5d0
 
 
 
+	if (spawnCategory == 3 && IStandard->base.pIF->pStaticParams->dumpData)
+		m_canDeleteIfStatic = true;
 
 
+	if (mesh.m_file.GetFileLen() == 0)
+	{
 
 
 
+		m_pMesh = 0;
 
+		bool ret = IMesh::Init();
 
+		Mem_PopCategory("Pickup");
+		return ret;
+	}
+	if (!IMesh::Init())
+	{
+		SetManagerFlags(managerFlags & ~0x40);
 
+		Mem_PopCategory("Pickup");
 
+		return false;
+	}
 
 
 
 
 
 
+	m_useTickVelocities = false;
 
+	if (reactionTableName.Length())
+	{
+		pReactionTable = TReactionTable::Cache(reactionTableName.GetBufPtr(), 0);
+		if (pReactionTable)
+			pReactionTable->InitAfterLoad();
+	}
 
 
 
+	TResource<TRndModel> model;
+	TFileName modelFilename;
+	mesh.GetResourceLockName(modelFilename);
 
+	IStandard->base.pIF->pRes->GetResource(model, modelFilename.GetFile(REMOVE_EXT), RESOURCETYPE_MODEL);
 
+	if (!model.CanBeStreamed() && m_pMesh)
+		m_pMesh->GetLocalBounds(0, m_bbLocal);
 
 
 
 
 
+	if (spawnCategory == 3)
+		m_nSetupMode = SETUPMODE_PHYSICS;
 
+	if (m_bWaitForTriggerToInitOwner)
+		m_nSetupMode = SETUPMODE_STOPPED;
 
+	if (m_bHoldPosition)
+		m_nSetupMode = SETUPMODE_STOPPED;
 
 
+	switch (m_nSetupMode)
+	{
+	case SETUPMODE_PHYSICS:
+	case SETUPMODE_STOPONFIRSTBUMP:
+		PrepareCollisionForPhysicsMode();
+		m_moveMode = 1;
+		break;
 
+	case SETUPMODE_STOPPED:
+		PrepareCollisionForNonPhysicsMode();
+		SetCollision(false, false, true, false);
+		m_moveMode = 0;
+		break;
+	}
 
+	SetDefaultPickupSound();
+	mSoundCanPickup.Init();
+	mSoundCanPickup.LinkToObject(GetID());
 
 
+	if (!m_strFXEventKey.IsEmpty() && !m_pFXEvent)
+	{
+		m_pFXEvent = IFXHandleManager::SpawnHandle(m_strFXEventKey, this);
 
+		if (!m_strFXAttachmentPoint.IsEmpty())
+			SpawnParticleEventProcessor(m_strFXEventKey, m_strFXAttachmentPoint);
+	}
 
 
 
 
 
 
+	Mem_PopCategory("Pickup");
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 
@@ -670,134 +670,134 @@ bool IPickup::SetAnimation(TString, bool, float) // FUNCTION: SHH 0x1042dfc0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TMatrix4 IPickup::UpdateHeldPosition(float elapsedTime, bool bApplyNewMatrix) // FUNCTION: SHH 0x1042dfe0
+{
+	TMatrix4 tmReturn(Mtx_GetWorld());
+
+	IObject* pOwner = Owner();
+
+	if (!pOwner)
+	{
+		BeDropped();
+		return tmReturn;
+	}
+
+	if (m_moveMode != 2)
+		return tmReturn;
+
+	ICharacter* pCharOwner = CharacterOwner();
+
+	if (m_bLockPosition)
+	{
+		TMatrix4 m(m_lockOffset * pCharOwner->Mtx_GetWorld());
+
+		if (bApplyNewMatrix)
+			Mtx_SetWorld(m, true);
+
+		if (pCharOwner->pState->IsCurCategory(13))
+			m_bNoFadeUpUntilTweenComplete = true;
+
+		return m;
+	}
+
+	m_enableGravity = false;
+
+	if ((IsHeld() || m_bRootRelForced) && pCharOwner)
+	{
+		int nBoneIndex = -1;
+		const char* pszBoneName = 0;
+
+		switch (GetHand())
+		{
+		case 1:
+			pszBoneName = "Attachment_R";
+			break;
+		case 0:
+			pszBoneName = "Attachment_L";
+			break;
+		default:
+			Abort(TErrorString("???"));
+			break;
+		}
+
+		TMatrix4 attachmentWorld;
+		bool bValid = false;
+
+		int boneIndex = TAnimationAPI::Skel_GetBoneIndex(pCharOwner->m_pMesh->GetSkelInst(), pszBoneName);
+		if (boneIndex != -1)
+		{
+			attachmentWorld = TAnimationAPI::Skel_GetWorldMatrices(pCharOwner->m_pMesh->GetSkelInst())[boneIndex];
+			bValid = true;
+
+			if (m_rootRelFallback.m_attachment)
+			{
+				if (!m_rootRelFallback.m_active && m_rootRelFallback.m_lerpElapsed >= m_rootRelFallback.m_lerpTime)
+				{
+				}
+				else if (!m_rootRelFallback.m_active && m_rootRelFallback.m_lerpTime > 0.0)
+				{
+					m_rootRelFallback.m_lerpElapsed += elapsedTime;
+					float t = MClamp(m_rootRelFallback.m_lerpElapsed / m_rootRelFallback.m_lerpTime, 0.0f, 1.0f);
+					Matrix4Interpolate(attachmentWorld, m_rootRelFallback.m_lerpFrom, attachmentWorld, t);
+				}
+				else
+				{
+					m_rootRelFallback.m_lerpElapsed = 0.0f;
+					m_rootRelFallback.m_lerpTime = s_rootRelFallbackLerpTime;
+					m_rootRelFallback.m_lerpFrom = Mtx_GetWorld();
+				}
+				m_rootRelFallback.m_active = false;
+			}
+		}
+		else if (m_rootRelFallback.m_attachment)
+		{
+			bValid = true;
+
+			if (m_rootRelFallback.m_active && m_rootRelFallback.m_lerpElapsed >= m_rootRelFallback.m_lerpTime)
+			{
+				attachmentWorld = m_rootRelFallback.m_attachment->GetWorld();
+			}
+			else if (m_rootRelFallback.m_active && m_rootRelFallback.m_lerpTime > 0.0)
+			{
+				TMatrix4 to = m_rootRelFallback.m_attachment->GetWorld();
+				m_rootRelFallback.m_lerpElapsed += elapsedTime;
+				float t = MClamp(m_rootRelFallback.m_lerpElapsed / m_rootRelFallback.m_lerpTime, 0.0f, 1.0f);
+				Matrix4Interpolate(attachmentWorld, m_rootRelFallback.m_lerpFrom, to, t);
+			}
+			else
+			{
+				attachmentWorld = Mtx_GetWorld();
+				m_rootRelFallback.m_lerpElapsed = 0.0f;
+				m_rootRelFallback.m_lerpTime = s_rootRelFallbackLerpTime;
+				m_rootRelFallback.m_lerpFrom = Mtx_GetWorld();
+			}
+			m_rootRelFallback.m_active = true;
+		}
+
+		if (bValid)
+		{
+			if (bApplyNewMatrix)
+				Mtx_SetWorld(attachmentWorld, true);
+			return attachmentWorld;
+		}
+	}
+
+	if (!m_bUseWearAttachment && m_pAttachment && m_pAttachment2)
+	{
+		m_bSnapTween = false;
+	}
+	else if (m_pAttachment)
+	{
+		TMatrix4 tmAdjustedForAttachment(m_attachInv * m_pAttachment->GetWorld());
+		if (bApplyNewMatrix)
+			Mtx_SetWorld(tmAdjustedForAttachment, true);
+		tmReturn = tmAdjustedForAttachment;
+	}
+
+	SpecialTickCases();
+
+	return tmReturn;
+}
 
 
 
@@ -916,67 +916,67 @@ void IPickup::UpdatePhysicsAndCollisions(const TGTickParams& params) // FUNCTION
 
 
 
+void IPickup::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1042ef50
+{
+	TCrashDataGuard<true> scopedCrash(CRASH_USER, id, "IPickup::Tick 1");
+
+	IObject* owner = Owner();
+	if (owner)
+		m_tieToSector = owner;
+	else
+		m_tieToSector = 0;
+
+
+	if ((m_bInitToPlayerInventory || m_pInitToThisInventory.GetPtr()) && !m_bWaitForTriggerToInitOwner)
+	{
+		ICharacter* pChar = (ICharacter*)(m_bInitToPlayerInventory ? TGO::GetPlayer() : m_pInitToThisInventory.GetPtr());
+
+		if (pChar->Disabled())
+		{
+			TGO::Object_Delete(this);
+			return;
+		}
+		else
+		{
+			if (pChar->Inventory())
+			{
+				m_bCanPickup = true;
+				if (m_bInitIntoHand)
+					pChar->Inventory()->Equip(this, false, false);
+				else if (!m_cinematicAttachmentPoint.IsEmpty())
+					BeHeld(pChar, true);
+				else
+					pChar->Inventory()->Pack(this);
+			}
+
+			m_pInitToThisInventory = 0;
+			m_bInitToPlayerInventory = false;
+		}
+	}
+
+
+	IStandard->base.pIF->SetCrashInfo(CRASH_USER, "IPickup::Tick 2", id);
+
+	TickFade(params);
+
+	IStandard->base.pIF->SetCrashInfo(CRASH_USER, "IPickup::Tick 3", id);
 
 
 
 
+	if (!m_bVisible)
+		return;
 
+	IMesh::Tick(params);
 
+	bool tickLog = (m_moveMode == 1);
+	if (tickLog)
+		PhysicsLog(this, 1, "::Tick()");
 
+	IStandard->base.pIF->SetCrashInfo(CRASH_USER, "IPickup::Tick 4", id);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	UpdatePhysicsAndCollisions(params);
+}
 
 
 
@@ -1025,48 +1025,48 @@ void IPickup::Event_NoRoomInInventory() // FUNCTION: SHH 0x1042f710
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IPickup::UpdatePhysics(float fElapsed) // FUNCTION: SHH 0x1042f790
+{
+	bool bMoved = false;
+	switch (m_moveMode)
+	{
+	case 1:
+		bMoved = true;
+		AlignToVelocity();
+		if (m_spinRotation.angle > 0.0f)
+		{
+			m_spinRotation.axis = Mtx_GetWorld().rx * m_spinAxis.x + Mtx_GetWorld().ry * m_spinAxis.y + Mtx_GetWorld().rz * m_spinAxis.z;
+			TGO::MoveRelative(this, fElapsed, TVector(0.0f, 0.0f, 0.0f), &m_spinRotation, true);
+		}
+		else
+		{
+			TGO::MoveRelative(this, fElapsed, TVector(0.0f, 0.0f, 0.0f), 0, true);
+		}
+		break;
+	case 0:
+		{
+			bool bOldGravity = m_enableGravity;
+			m_enableGravity = false;
+			SetVelocity(TVector(0.0f, 0.0f, 0.0f));
+			TGO::MoveRelative(this, fElapsed, TVector(0.0f, 0.0f, 0.0f), 0, true);
+			m_enableGravity = bOldGravity;
+		}
+		break;
+	case 2:
+		bMoved = true;
+		UpdateHeldPosition(fElapsed, true);
+		{
+			ICharacter* pOwner = CharacterOwner();
+			if (m_bLockPosition && pOwner)
+			{
+				TCharState* pState = pOwner->m_script->m_scriptData->pState;
+				if (!pState->CurCategoryWithOverrides().IsSet(1))
+					m_bLockPosition = false;
+			}
+		}
+		break;
+	}
+}
 
 
 
@@ -1826,45 +1826,45 @@ ICharacter* IPickup::GetAttackOwningCharacter() const // FUNCTION: SHH 0x10430a7
 
 
 
+void IPickup::CauseReaction(ICharacter* pCharacter, int capsuleIndex) // FUNCTION: SHH 0x10430aa0
+{
+	if (!m_pPickupAttackerSequence)
+		return;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TAttackCollision data;
+	data.m_pAttacker = this;
+	data.m_pAttackerCharacter = GetAttackOwningCharacter();
+	data.m_pDefender = pCharacter;
+	data.m_pAttackSequence = m_pPickupAttackerSequence;
+	data.m_attackerLabel = m_pickupAttackerLabel;
+	ICharacter* pCharOwner = CharacterOwner();
+	data.m_pSpecialReactionTable = pReactionTable;
+	data.m_pUseWeaponTable = 0;
+	data.m_attackerWorldPoint = Mtx_GetWorld().rl;
+	switch (m_moveMode)
+	{
+	case 1:
+		data.m_attackerWorldVelocity = GetVelocity();
+		break;
+	case 2:
+		data.m_attackerWorldVelocity = GetVelocity();
+		break;
+	}
+	if (data.m_pAttackerCharacter && IsHeld())
+	{
+		TVector input = data.m_attackerWorldVelocity;
+		TVector attackLineZ = pCharacter->Mtx_GetPosition() - data.m_pAttackerCharacter->Mtx_GetPosition();
+		attackLineZ.y = 0.0f;
+		attackLineZ.Normalize();
+		data.m_pAttackerCharacter->pScriptData->pState->GetForcedVelocityDir(data.m_attackerWorldVelocity, attackLineZ, input);
+	}
+	TRegisterCapsule* pCapsule = pCharacter->QueryCapsule(capsuleIndex);
+	data.m_boneData.Set(0, pCapsule);
+	ModifyAttackData(data);
+	pCharacter->Reaction_Call(0, data, 0);
+	if (m_pPickupAttackerSequence && GetAttackOwningCharacter()->pScriptData->pState->IsCategory(m_pPickupAttackerSequence, 20))
+		ClearAttackData();
+}
 
 
 
@@ -1912,6 +1912,19 @@ void IPickup::AdjustStickPoint(ICharacter* pCharacter, TMatrix4& stickPoint) // 
 	tmStickPoint.rl.Zero();
 }
 
+void IPickup::Execute_HitChar(ICharacterCapsules* pCapsules, int capsuleIndex) // FUNCTION: SHH 0x10430ff0
+{
+	ICharacter* pCharacter = pCapsules->m_pOwner;
+	ASSERTMSG(pCharacter, "Null character.");
+
+	const TCapsuleDef& def = pCapsules->DefensiveCapsule(capsuleIndex);
+	TRegisterCapsule& cap = pCapsules->m_dList.At(capsuleIndex);
+
+	switch (m_moveMode)
+	{
+	case 1:
+	case 2:
+		{
 
 
 
@@ -1921,46 +1934,33 @@ void IPickup::AdjustStickPoint(ICharacter* pCharacter, TMatrix4& stickPoint) // 
 
 
 
+			float speed = 0.0f; // original dead local kept by /Od
 
 
 
 
+			if (cap.valid)
+			{
+				TVector p1 = def.m_p1;
+				TVector p2 = def.m_p2;
+				TMatrix4 stickPoint(Mtx_GetWorld());
+				stickPoint.rl = (p1 + p2) * 0.5;
 
+				PlayHitEnemyDialog(pCharacter);
 
+				AdjustStickPoint(pCharacter, stickPoint);
 
+				pCharacter->DLG.m_lastItemHitBy = GetID();
 
+				CauseReaction(pCharacter, cap.index);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+				if (m_pFXEvent && AllowFXImpact())
+					m_pFXEvent->ProcEvent(TFXEvent(PEM_IMPACT, 2, stickPoint.rl, TVector(0.0f, 1.0f, 0.0f)));
+			}
+		}
+		break;
+	}
+}
 
 void IPickup::PlayHitEnemyDialog(ICharacter* pEnemy) // FUNCTION: SHH 0x104314d0
 {
@@ -2293,25 +2293,25 @@ bool IPickup::QueryAttackerClassify(TArray<TString>& dList) const // FUNCTION: S
 	}
 	return false;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IPickup::Prop_Serialize() // FUNCTION: SHH 0x10431f40
+{
+	IMesh::Prop_Serialize();
+	TScriptDef* pScript = GetClassScriptDef();
+	pScript->Prop_AddInstPtr("Trigger On Pickup", m_pTriggerWhenPickedUp, 0);
+	pScript->Prop_AddInstPtr("Owned By", m_pInitToThisInventory, 0)->SetHelpText("The pickup will be created in this character's inventory.");
+	pScript->Prop_AddBool("Owned By Player?", m_bInitToPlayerInventory, 0)->SetHelpText("The pickup will be created in the player's inventory.");
+	pScript->Prop_AddBool("Place In Hand?", m_bInitIntoHand, 0)->SetHelpText("The pickup will be created in the character's hand.");
+	pScript->Prop_AddBool("Switch Hand?", m_bSwitchHand, 0)->SetHelpText("Should the opposite hand be used from normal.");
+	pScript->Prop_AddBool("Wait For Trigger To Init Owner?", m_bWaitForTriggerToInitOwner, 0)->SetHelpText("Set true and the item is placed in the character's inventory when you trigger it ( unghost it ) - usually you will have the item ghosted initially.");
+	pScript->Prop_AddBool("Trigger only on first pickup?", m_bTriggerWhenPickedUpOnlyOnce, 0)->SetHelpText("If TRUE, then the 'Trigger On Pickup' item will only be triggered when this item is first picked up.");
+	pScript->Prop_AddBool("Lock Position?", m_bHoldPosition, 0)->SetHelpText("Set True if you want the item to remain exactly as placed until picked up.");
+	pScript->Prop_AddBool("Can Player Pickup?", m_bCanPickup, 0)->SetHelpText("Can player Pickup?");
+	pScript->Prop_AddBool("Can NPCs Pickup?", m_bCanNPCPickup, 0)->SetHelpText("Can NPCs Pickup?");
+	pScript->Prop_AddIDStr("Cinematic Attachment", m_cinematicAttachmentPoint, 0);
+	pScript->Prop_AddDrp("Initial Physics Mode", (unsigned int&)m_nSetupMode, 0, g_dSetupModeDesc, 3);
+	pScript->Prop_AddDrp("Pick Up Mode", (unsigned int&)m_pickupRule, 0, g_dPickUpRuleDesc, 3)->SetHelpText("Can AI pick this up? Or can AI pick this up after player picks it up.");
+	pScript->Prop_AddGrp_("Pick up Sound", mSoundCanPickup, 0, __FILE__, __LINE__)->SetHelpText("");
+}
 
 
 bool IPickup::Reaction_Handle(const TReactionExt& reaction, const TAttackCollision* pAttackCollision) // FUNCTION: SHH 0x104321d0
@@ -2934,36 +2934,36 @@ void IPickup::LockPosition(bool bLock) // FUNCTION: SHH 0x104337e0
 	m_lockOffset = Mtx_GetWorld() * mOwnerInverse;
 }
 
+void IPickup::Attach(const TIDString& objectAttachment, const TIDString& pickUpAttachment) // FUNCTION: SHH 0x104338a0
+{
+	ASSERTMSG(Owner(), "No owner.");
+
+	IObject* pOwner = Owner();
+	TGMAttachment* pAttachment = pOwner->Attachment_Get(objectAttachment, false);
+
+	if (!pAttachment)
+	{
+		pAttachment = Owner()->Attachment_Add(objectAttachment, Owner()->Mtx_GetWorld());
+		pAttachment->m_bDelete = false;
+	}
 
 
+	SetAttachment(pAttachment);
 
+	ASSERTMSG(m_pAttachment, TErrorString("Could not find the attachment %s on this character.", objectAttachment.ToCharPtr()));
+	if (!pickUpAttachment.IsEmpty() && Mesh())
+	{
+		TGMAttachment* grabAttachment = Attachment_Get(pickUpAttachment, false);
+		if (!grabAttachment)
+			grabAttachment = Attachment_Add(pickUpAttachment, Mtx_GetWorld());
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		ASSERTMSG(grabAttachment, TErrorString("Unable to find attachment point %s on pickup to hold this object.", pickUpAttachment.ToCharPtr()));
+		m_attachInv = grabAttachment->GetOffsetInverse();
+		Attachment_Release(grabAttachment);
+	}
+	else
+		m_attachInv.Identity();
+}
 
 void IPickup::Attach(const TIDString& boneName, const TMatrix4& offSet) // FUNCTION: SHH 0x10433bd0
 {
@@ -3156,82 +3156,82 @@ void IPickup::GetAsTarget(TGTargetProspect& aProspect, const IObject* pTriggerer
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IPickup::Position() // FUNCTION: SHH 0x10434260
+{
+	ASSERTMSG(Owner(), "Can't detect owner.");
+
+	if (!m_cinematicAttachmentPoint.IsEmpty())
+	{
+		Attach(m_cinematicAttachmentPoint, TIDString());
+	}
+	else if (m_bUseWearAttachment)
+	{
+
+		TGMAttachment* objectAttachment = Attachment_Get(m_wearAttachmentPoint, true);
+		ASSERTMSG(objectAttachment, "Could not find the attachment on this object.");
+
+
+		TGMAttachment* ownerAttachment = Owner()->Attachment_Get(m_wearAttachmentPoint, true);
+		ASSERTMSG(ownerAttachment, "Could not find the attachment on this character.");
+
+		Attach(m_wearAttachmentPoint, m_wearAttachmentPoint);
+	}
+	else
+	{
+		static TIDString idAttRH = TIDStringLiteral("Att-RH");
+		static TIDString idAttLH = TIDStringLiteral("Att-LH");
+
+		switch (GetHand())
+		{
+		case 2:
+			{
+				TIDString* pAtt1 = &idAttRH;
+				TIDString* pAtt2 = &idAttLH;
+
+				SetAttachment(Owner()->Attachment_Get(*pAtt1, true));
+				ASSERTMSG(m_pAttachment, "Could not find the attachment on this character.");
+
+				SetAttachment2(Owner()->Attachment_Get(*pAtt2, true));
+				ASSERTMSG(m_pAttachment2, "Could not find the attachment on this character.");
+
+				TGMAttachment* grabAttachment = Attachment_Get(*pAtt1, true);
+				ASSERTMSG(grabAttachment, "Unable to find attachment point on pickup to hold this object.");
+				m_attachInv = grabAttachment->GetOffsetInverse();
+
+				TGMAttachment* grabAttachment2 = Attachment_Get(*pAtt2, true);
+				ASSERTMSG(grabAttachment2, "Unable to find attachment point on pickup to hold this object.");
+			}
+			break;
+
+
+
+
+
+
+
+		case 1:
+			Attach(idAttRH, idAttRH);
+			break;
+		case 0:
+			Attach(idAttLH, idAttLH);
+			break;
+		case 3:
+			{
+				static TIDString idAttAux1 = TIDStringLiteral("Att-AUX1");
+				Attach(idAttAux1, idAttAux1);
+			}
+			break;
+		case 4:
+			{
+				static TIDString idAttAux2 = TIDStringLiteral("Att-AUX2");
+				Attach(idAttAux2, idAttAux2);
+			}
+			break;
+		}
+	}
+
+	UpdateHeldPosition(0.0f, true);
+}
 float IPickup::GetInitialHealth() // FUNCTION: SHH 0x10434b70
 {
 	return IMesh::GetInitialHealth();

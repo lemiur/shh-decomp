@@ -43,7 +43,7 @@ struct TGameStatus
 	float timeScale; /* +0x00C */
 	bool input_holdingControl; /* +0x010 */
 	bool input_holdingAlt; /* +0x011 */
-	TGameStatus() // STUB: SHH 0x101dde20 // The reconstructed callers do not emit this inline game-status constructor.
+	TGameStatus() // FUNCTION: SHH 0x101dde20
 		: renderGame(true), mapLoaded(false), gamePaused(false), timeScale(1.0f), input_holdingControl(false), input_holdingAlt(false)
 	{
 	}
@@ -61,7 +61,7 @@ struct TString;
 struct TFileName;
 struct TStandardPersistent;
 struct TManager_Base {
-	friend struct TStandardPersistent;
+	friend struct TStandardPersistent; friend struct TGame;
 	// vfptr /* +0x000 */, 22-slot vtable
 	TManager_Base(TGameStatus* pStatus); // manager_base.cpp:202
 	virtual ~TManager_Base(); // vtbl slot 0, manager_base.cpp:211

@@ -74,6 +74,7 @@ protected:
 private:
 	friend struct IChunkSystemManager;
 	friend struct TChunkPool;
+	friend struct TChunkSetupProperties;
 
 	float m_alpha;
 	float m_lifetime;

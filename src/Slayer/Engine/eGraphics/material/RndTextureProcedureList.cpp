@@ -2,15 +2,15 @@
 #include "StdDynArray.hpp"
 #include "TXMLPropertyFormatter.hpp"
 #include <limits.h>
-
-
-
-
-
-
-
-
-
+#include "RndTextureProcedure_TextureHint.h"
+#include "RndTextureProcedure_Damage.h"
+#include "RndTextureProcedure_ProjectedDamage.h"
+#include "RndTextureProcedure_DynamicWater.h"
+#include "XMLDataLoader.hpp"
+#include "StdTextReader.h"
+#include "Standard.h"
+static inline TResourceManager* IResource() { return IStandard->base.pIF->pRes; }
+#include "../../../../SrcOptionalLibs/TSaxParser/TSaxParser.h"
 
 
 
@@ -84,27 +84,26 @@ void TRndTextureProcedureList::ClearList() // FUNCTION: SHH 0x1106ec80
 
 
 
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x1106fe60 // Recover XML procedure construction and instance-property handling.
-
-
-
-
-
-
-
-
-
-
-void TRndTextureProcedureList::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1106ece0
+inline TRndTextureProcedure* TRndTextureProcedureConstructor::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x1106fe60
+{
+	if (StrICmp(name, "TRndTextureProcedure") == 0)
+	{
+		TRndTextureProcedure_TextureHint* pProc = new TRndTextureProcedure_TextureHint(); pProc->XML_Serialize(f); return pProc;
+	}
+	if (StrICmp(name, "TRndTextureProcedure") == 0)
+	{
+		TRndTextureProcedure_Damage* pProc = new TRndTextureProcedure_Damage(); pProc->XML_Serialize(f); return pProc;
+	}
+	if (StrICmp(name, "TRndTextureProcedure") == 0)
+	{
+		TRndTextureProcedure_ProjectedDamage* pProc = new TRndTextureProcedure_ProjectedDamage(); pProc->XML_Serialize(f); return pProc;
+	}
+	if (StrICmp(name, "TRndTextureProcedure_DynamicWater") == 0)
+	{
+		TRndTextureProcedure_DynamicWater* pProc = new TRndTextureProcedure_DynamicWater(); pProc->XML_Serialize(f); return pProc;
+	}
+	return 0;
+}void TRndTextureProcedureList::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1106ece0
 {
 
 
@@ -122,26 +121,25 @@ void TRndTextureProcedureList::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTI
 
 
 
-// STUB: SHH 0x1106ed80 // Recover the formatter and SAX reader setup for the source file.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TRndTextureProcedureList::PopulateFromXML(const char* filename) // STUB: SHH 0x1106ed80 // 652/652 bytes; frame is 0x100 vs 0xfc (inline IResource temp).
+{
+	TXMLTextReaderParams params;
+	TResource<TTextReader> textReader;
+	IResource()->GetResource(textReader, TFileName(filename), 0x15);
+	IResource()->Lock(textReader.m_pResBase, &params);
+	if (textReader.IsPtrValid())
+	{
+		TXMLPropertyArchiveHandler handler;
+		TSaxParserInterface* pParser = xml::CreateSaxParser();
+		if (pParser)
+		{
+			if (pParser->Parse(&handler, textReader.GetPtr()))
+				handler.XML_DeserializeText(0, *this, *textReader.GetPtr(), pParser);
+			TSaxParser::DestroyParser(pParser);
+		}
+	}
+	IResource()->Unlock(textReader.m_pResBase, false, false);
+}
 
 
 
@@ -195,15 +193,14 @@ TRndTextureProcedureList::~TRndTextureProcedureList() // FUNCTION: SHH 0x1106f02
 // FUNCTION: SHH 0x1106f770 ?Contains@?$TArray@PAVTRndTextureProcedure@@@@QBE_NABQAVTRndTextureProcedure@@@Z
 // FUNCTION: SHH 0x1106f7d0 ??$XML_ElementInstanceList@VTRndTextureProcedure@@UTRndTextureProcedureConstructor@@@TXMLPropertyFormatter@@QAEXABUTRndTextureProcedureConstructor@@AAU?$TArray@PAVTRndTextureProcedure@@@@H@Z
 // FUNCTION: SHH 0x1106f930 ??$XML_DeserializeText@UTRndTextureProcedureList@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTRndTextureProcedureList@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
-#include "XMLDataLoader.hpp"
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TRndTextureProcedureList>(char const*, TRndTextureProcedureList&, TTextReader&, TSaxParserInterface*);
 // FUNCTION: SHH 0x1106fa60 ?At@?$TArray@PAVTRndTextureProcedure@@@@QAEAAPAVTRndTextureProcedure@@H@Z
 // FUNCTION: SHH 0x1106fb50 ?Remove@?$TArray@PAVTRndTextureProcedure@@@@QAE_NH@Z
 // FUNCTION: SHH 0x1106fbc0 ?Idx@?$TArray@PAVTRndTextureProcedure@@@@QBEHABQAVTRndTextureProcedure@@@Z
 // FUNCTION: SHH 0x1106fc20 ?Expand@?$TArray@PAVTRndTextureProcedure@@@@AAEXH@Z
 // FUNCTION: SHH 0x1106fcc0 ?MoveToNewBuffer@?$TArray@PAVTRndTextureProcedure@@@@AAEXXZ
-// STUB: SHH 0x1106fd70 ??$XML_ElementInstanceList@VTRndTextureProcedure@@UTRndTextureProcedureConstructor@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTRndTextureProcedureConstructor@@AAU?$TArray@PAVTRndTextureProcedure@@@@H@Z // Recover the XML text reader's instance-list template.
-// STUB: SHH 0x11070100 ??$XML_ElementInstanceList@VTRndTextureProcedure@@UTRndTextureProcedureConstructor@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTRndTextureProcedureConstructor@@AAU?$TArray@PAVTRndTextureProcedure@@@@H@Z // Recover the XML binary reader's instance-list template.
+// FUNCTION: SHH 0x1106fd70 ??$XML_ElementInstanceList@VTRndTextureProcedure@@UTRndTextureProcedureConstructor@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTRndTextureProcedureConstructor@@AAU?$TArray@PAVTRndTextureProcedure@@@@H@Z
+// FUNCTION: SHH 0x11070100 ??$XML_ElementInstanceList@VTRndTextureProcedure@@UTRndTextureProcedureConstructor@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTRndTextureProcedureConstructor@@AAU?$TArray@PAVTRndTextureProcedure@@@@H@Z
 // FUNCTION: SHH 0x11070220 ??$XML_ElementInstanceList@VTRndTextureProcedure@@UTRndTextureProcedureConstructor@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTRndTextureProcedureConstructor@@AAU?$TArray@PAVTRndTextureProcedure@@@@H@Z
 // FUNCTION: SHH 0x11070420 ??$XML_ElementInstanceList@VTRndTextureProcedure@@UTRndTextureProcedureConstructor@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTRndTextureProcedureConstructor@@AAU?$TArray@PAVTRndTextureProcedure@@@@H@Z
 // FUNCTION: SHH 0x11070550 ??$Deserialize@UTRndTextureProcedureList@@@TXMLPropertyFormatter@@AAEXPBDAAUTRndTextureProcedureList@@PBUTXMLPropNodeLink@@@Z // Recover the formatter's node-linked Deserialize template.
