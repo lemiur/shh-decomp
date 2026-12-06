@@ -102,16 +102,16 @@ struct TI_C_D_D_Creator
 
 struct TTimeScrubberSequenceEventBase
 {
-	friend struct TTimeScrubber;
+	friend struct TTimeScrubber; friend struct TInGameSequenceEditor;
 
 	virtual ~TTimeScrubberSequenceEventBase() {} // vtbl slot 0, scriptsequenceeditor.h:85
 	virtual void Render() = 0; // vtbl slot 1
 	virtual TVector2 GetExtents() const = 0; // vtbl slot 2
-	void SetPosition(const TVector2& position); // scriptsequenceeditor.h:90
+	void SetPosition(const TVector2& position) { m_position = position; } // scriptsequenceeditor.h:90
 	unsigned short GetTick() const; // scriptsequenceeditor.cpp:2067
 	bool IsSelected() const { return m_bSelected; } // scriptsequenceeditor.h:94
 	float GetScale() const;
-	void SetScale(float scale); // scriptsequenceeditor.h:98
+	void SetScale(float scale) { m_scale = scale; } // scriptsequenceeditor.h:98
 	TTimeScrubberSequenceEventBase(TCharEvent_Sequence* pParent, TCharEvent_TickEvent* pEvent); // scriptsequenceeditor.cpp:2057
 	static int TickSort(TTimeScrubberSequenceEventBase* const* p1, TTimeScrubberSequenceEventBase* const* p2); // scriptsequenceeditor.cpp:2047
 	void CreateTI_C_D_D_Elements(TInGameSequenceEditorEventElement* pParentGroup); // scriptsequenceeditor.cpp:2062
@@ -164,14 +164,14 @@ struct TTimeScrubber
 	void ResetEvents(); // scriptsequenceeditor.cpp:1764
 	void Tick(); // scriptsequenceeditor.cpp:1817
 	void AddSequenceEvent(TCharEvent_Sequence* pParent, TCharEvent_TickEvent* pEvent); // scriptsequenceeditor.cpp:1807
-	void SetNumberOfFrames(unsigned int numberOfFrames); // scriptsequenceeditor.h:185
+	void SetNumberOfFrames(unsigned int numberOfFrames) { m_numberOfFrames = numberOfFrames; } // scriptsequenceeditor.h:185
 	void SetStartFrame(unsigned int);
 	void SetCurrentFrame(unsigned int currentFrame); // scriptsequenceeditor.cpp:1946
 	void SetEndFrame(unsigned int);
-	const TVector2& GetExtents() const; // scriptsequenceeditor.h:193
-	void SetExtents(const TVector2& extents); // scriptsequenceeditor.h:195
-	const TVector2& GetPosition() const; // scriptsequenceeditor.h:197
-	void SetPosition(const TVector2& position); // scriptsequenceeditor.h:199
+	const TVector2& GetExtents() const { return m_extents; } // scriptsequenceeditor.h:193
+	void SetExtents(const TVector2& extents) { m_extents = extents; } // scriptsequenceeditor.h:195
+	const TVector2& GetPosition() const { return m_position; } // scriptsequenceeditor.h:197
+	void SetPosition(const TVector2& position) { m_position = position; } // scriptsequenceeditor.h:199
 	const TColor& GetBackgroundColor() const;
 	const TColor& GetCursorColor() const;
 	const TColor& GetTickMarkColor() const;
@@ -185,9 +185,9 @@ struct TTimeScrubber
 	void SelectAllEvents(); // scriptsequenceeditor.cpp:1998
 	void SelectEvent(TTimeScrubberSequenceEventBase* pEvent); // scriptsequenceeditor.cpp:2010
 	void DeSelectEvent(TTimeScrubberSequenceEventBase* pEvent); // scriptsequenceeditor.cpp:2017
-	const TArray<TTimeScrubberSequenceEventBase *>& GetSelectedEvents() const; // scriptsequenceeditor.h:227
-	const TArray<TTimeScrubberSequenceEventBase *>& GetEvents() const; // scriptsequenceeditor.h:229
-	float GetTickTime(); // scriptsequenceeditor.h:231
+	const TArray<TTimeScrubberSequenceEventBase *>& GetSelectedEvents() const { return m_dpSelectedSequenceEvents; } // scriptsequenceeditor.h:227
+	const TArray<TTimeScrubberSequenceEventBase *>& GetEvents() const { return m_dpSequenceEvents; } // scriptsequenceeditor.h:229
+	float GetTickTime() { return m_tickIncrement; } // scriptsequenceeditor.h:231
 	unsigned int GetNumberOfFrames() { return m_numberOfFrames; } // scriptsequenceeditor.h:233
 	void SetMarker(unsigned int frame); // scriptsequenceeditor.h:235
 	void RemoveMarker(unsigned int frame); // scriptsequenceeditor.h:237
@@ -400,7 +400,7 @@ struct TInGameSequenceSelectedGroup : public TInGameSequenceEditorBaseGroup
 	virtual void Hide(); // override, scriptsequenceeditor.cpp:1715
 protected: friend struct TInGameSequenceEditor;
 	void GetDataFromSequence(); // scriptsequenceeditor.cpp:1709
-	scripting::TSequence* GetSequence(); // scriptsequenceeditor.h:583
+	scripting::TSequence* GetSequence() { return m_sequence; } // scriptsequenceeditor.h:583
 	scripting::TSequence* m_sequence; /* +0x108 */
 	void SetSequence(scripting::TSequence* sequence); // scriptsequenceeditor.h:585
 	bool m_bLoopAnim; /* +0x10C */
@@ -582,7 +582,7 @@ protected:
 
 
 
-
+inline void TInGameSequenceSelectedGroup::SetSequence(scripting::TSequence* sequence) { ASSERT(sequence); m_sequence = sequence; }
 
 
 

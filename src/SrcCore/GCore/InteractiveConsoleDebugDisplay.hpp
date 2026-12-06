@@ -814,15 +814,15 @@ inline TI_C_D_D_Element* TInteractiveConsoleDebugDisplay::GetFocusElement() cons
 	return m_pMainGroup ? m_pMainGroup->GetFocusElement() : NULL;
 }
 
+inline const TVector2& TInteractiveConsoleDebugDisplay::GetWindowPosition() const
+{
+	return m_position;
+}
 
-
-
-
-
-
-
-
-
+inline void TI_C_D_D_CommandList::SetHoldThrottle(int commandThrottle)
+{
+	m_commandThrottle = commandThrottle;
+}
 
 
 

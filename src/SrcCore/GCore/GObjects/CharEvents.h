@@ -88,7 +88,7 @@ struct TCharEvent_Sequence : public TCharEventNode, public TCharEventPool<TCharE
 	void OnEnter(TCharEventManager* pParent);
 	void OnExit(TCharEventManager* pParent);
 	const TString& GetName() { return m_seqName; }
-	const TArray<TCharEvent_TickEvent *>& GetEvents();
+	const TArray<TCharEvent_TickEvent *>& GetEvents() { return m_events; }
 	bool IsAnim() { return m_isAnim; }
 private:
 	static int TickSort(TCharEvent_TickEvent* const* p1, TCharEvent_TickEvent* const* p2);

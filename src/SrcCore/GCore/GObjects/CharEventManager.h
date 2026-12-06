@@ -103,7 +103,7 @@ struct TCharEventManager
 	GSound* GetSound(const char* name) const;
 	TFXHandle* GetFX(const char* refID) const;
 	~TCharEventManager();
-private: friend struct TInGameSoundListGroup;
+private: friend struct TInGameSoundListGroup; friend struct TInGameSequenceEditor;
 	TCharEventManager(TCharEventTree* pEventTree, ICharacter* pParent);
 	float m_elapsed;
 	int m_lastTick[33];

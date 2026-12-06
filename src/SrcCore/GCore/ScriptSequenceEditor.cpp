@@ -20,7 +20,7 @@
 #include "../../Slayer/StdAudio/StdAudioHierarchy.h"
 // GLOBAL: SHH 0x11aa3b84
 TInGameSequenceEditor* TInGameSequenceEditor::ms_pInstance;
-
+#include "GObjects/CameraTools.h"
 
 
 
@@ -818,74 +818,6 @@ TInGameSequenceEditor::~TInGameSequenceEditor() // FUNCTION: SHH 0x10856a10 // V
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 bool TInGameSequenceEditor::SetVariableStateCharacterSelect() // FUNCTION: SHH 0x1085aff0
 {
 	if (m_pSelectedCharacter)
@@ -905,6 +837,74 @@ bool TInGameSequenceEditor::SetVariableStateCharacterSelect() // FUNCTION: SHH 0
 	TGO::Interface_MasterCamera()->Debug_SetCameraLocked(false);
 	m_bTicking = false;
 	return true;
+}
+
+bool TInGameSequenceEditor::SetVariableStateCharacterSelected() // FUNCTION: SHH 0x1085b380
+{
+	GetSelectedCharacter()->m_script->ExecuteTransition(GetSelectedCharacter()->m_script->GetDefaultSequence(), 0, 0, 0, 6, 0.0f, false, true);
+	GetSelectedCharacter()->m_script->SetEditorTick(true);
+	GetSelectedCharacter()->Phys_SetTranslationEnabled(false);
+	GetSelectedCharacter()->Phys_TurnOffAllCollisions();
+	m_bTicking = false;
+	ICameraControlManager* pCamera = TGO::Interface_MasterCamera();
+	if (pCamera)
+	{
+		TMatrix4 charMtx = GetSelectedCharacter()->Mtx_GetWorld();
+		TVector pos;
+		pos.x = charMtx.rl.x;
+		pos.y = charMtx.rl.y;
+		pos.z = charMtx.rl.z;
+		charMtx.rl = TVector::ZERO;
+		TVector offset;
+		Matrix4Transform(&offset, &charMtx, &m_initialCameraOffset);
+		TVector camOffset;
+		camOffset.x = offset.x;
+		camOffset.y = offset.y;
+		camOffset.z = offset.z;
+		TVector camPos = pos + camOffset;
+		pos = pos + TVector::UNITY * 0.5f * GetSelectedCharacter()->GetPrimaryBoundHeight();
+		TMatrix4 camMtx = ConstructLookatMatrix(camPos, pos, charMtx, false);
+		pCamera->Mtx_SetWorld(camMtx, true);
+		TGO::Interface_MasterCamera()->Debug_SetCameraLocked(true);
+	}
+	if (m_bCharacterChanged)
+	{
+		m_bCharacterChanged = false;
+		return GetCharacterSelectedGroup()->StartUp();
+	}
+	return true;
+}
+
+bool TInGameSequenceEditor::SetVariableStateSequenceSelected() // FUNCTION: SHH 0x1085b890
+{
+	const char* szSeqName = GetCharacterSelectedGroup()->GetSequenceName();
+	if (!szSeqName)
+		return true;
+	scripting::TSequence* pSeq = GetSelectedCharacter()->m_script->FindSequence(szSeqName);
+	if (!pSeq)
+		return false;
+	if (GetSelectedCharacter()->m_script->ExecuteTransition(pSeq, 0, 0, 0, 6, 0.0f, false, true))
+	{
+		m_bTicking = true;
+		m_timeScrubber.ResetEvents();
+		GetSequenceSelectedGroup()->SetSequence(pSeq);
+		for (int i = GetSelectedCharacter()->m_eventManagers.Length() - 1; i >= 0; --i)
+		{
+			TCharEvent_Sequence* pSeqEvent = GetSelectedCharacter()->m_eventManagers[i]->m_sequenceTable.GetHash().Find(pSeq->GetName());
+			if (pSeqEvent)
+			{
+				for (int j = pSeqEvent->GetEvents().Length() - 1; j >= 0; --j)
+					m_timeScrubber.AddSequenceEvent(pSeqEvent, pSeqEvent->GetEvents()[j]);
+			}
+		}
+		m_timeScrubber.SetNumberOfFrames(pSeq->GetSequenceTicks());
+		GetAllEventsGroup()->ExtractEvents(m_timeScrubber);
+		GetSelectedEventsGroup()->ExtractSelectedEvents(m_timeScrubber);
+		GetSequenceSelectedGroup()->SetDisplayName(TString("Selected Sequence = %s", szSeqName));
+		return GetSequenceSelectedGroup()->StartUp();
+	}
+	else
+		return false;
 }
 
 void TInGameSequenceEditor::CreateError(const TString& errorString, bool fatalError) // FUNCTION: SHH 0x1085bd60
@@ -1043,53 +1043,51 @@ void TInGameSequenceEditor::Cleanup() // FUNCTION: SHH 0x1085c920
 	}
 }
 
+void TInGameSequenceEditor::ReadInUserOptions(bool bResetToDefaults) // FUNCTION: SHH 0x1085c960
+{
+	TInGameSequenceEditorXMLUserOptions options;
+	TFileName fileName("SeqEdOpts.xml");
+	if (StdGetInterface()->base.pIF->pRes->QueryResourceExists(fileName, 0x15) && !bResetToDefaults)
+	{
+		StdGetInterface()->base.pIF->pRes->BeginDebugLock();
+		bool bLoaded = TXMLDataLoader::XML_Deserialize("UserOptions", options, fileName, true);
+		StdGetInterface()->base.pIF->pRes->EndDebugLock();
+	}
+	SetWindowPosition(options.m_mainWindowPosition);
+	GetCharacterSelectedGroup()->SetWindowPosition(options.m_characterSelectedWindowPosition);
+	GetSequenceSelectedGroup()->SetWindowPosition(options.m_sequenceSelectedWindowPosition);
+	GetAllEventsGroup()->SetWindowPosition(options.m_userInputWindowPosition);
+	m_timeScrubber.SetExtents(options.m_timerScrubberExtent);
+	m_timeScrubber.SetPosition(options.m_timerScrubberPosition);
+	GetSelectedEventsGroup()->SetWindowPosition(options.m_selectedEventsWindowPosition);
+	GetSoundListGroup()->SetWindowPosition(options.m_soundListWindowPosition);
+	GetCreateTickEventGroup()->SetWindowPosition(options.m_createTickEventWindowPostition);
+	m_moveEventBackCommand.SetHoldThrottle(options.m_eventMoveThrottle);
+	m_moveEventForwardtCommand.SetHoldThrottle(options.m_eventMoveThrottle);
+	m_moveThrottle = options.m_eventMoveThrottle;
+	GetCreateLoadEventGroup()->SetWindowPosition(options.m_createLoadEventWindowPostition);
+	m_initialCameraOffset = options.m_initialCameraOffset;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TInGameSequenceEditor::WriteOutUserOptions() // FUNCTION: SHH 0x1085cd80
+{
+	TInGameSequenceEditorXMLUserOptions options;
+	TFileName fileName("SeqEdOpts.xml");
+	options.m_characterSelectedWindowPosition = GetCharacterSelectedGroup()->GetWindowPosition();
+	options.m_mainWindowPosition = GetWindowPosition();
+	options.m_sequenceSelectedWindowPosition = GetSequenceSelectedGroup()->GetWindowPosition();
+	options.m_timerScrubberPosition = m_timeScrubber.GetPosition();
+	options.m_timerScrubberExtent = m_timeScrubber.GetExtents();
+	options.m_userInputWindowPosition = GetAllEventsGroup()->GetWindowPosition();
+	options.m_createTickEventWindowPostition = GetCreateTickEventGroup()->GetWindowPosition();
+	options.m_soundListWindowPosition = GetSoundListGroup()->GetWindowPosition();
+	options.m_selectedEventsWindowPosition = GetSelectedEventsGroup()->GetWindowPosition();
+	options.m_timeScrubberTickIncrement = m_timeScrubber.GetTickTime();
+	options.m_createLoadEventWindowPostition = GetCreateLoadEventGroup()->GetWindowPosition();
+	options.m_initialCameraOffset = m_initialCameraOffset;
+	options.m_eventMoveThrottle = m_moveThrottle;
+	TXMLDataLoader::XML_Serialize("UserOptions", options, fileName, NULL);
+}
 
 
 
@@ -1485,33 +1483,35 @@ const scripting::TScriptCharacter* TInGameSequenceEditor::GetSelectedCharacterSc
 	return GetSelectedCharacter()->m_script;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TInGameSequenceEditor::DeleteSelectedEvents() // FUNCTION: SHH 0x1085f240
+{
+	const char* szSeqName = GetSequenceSelectedGroup()->GetSequence()->GetName();
+	for (int i = GetSelectedCharacter()->m_eventManagers.Length() - 1; i >= 0; --i)
+	{
+		TCharEvent_Sequence* pSeqEvent = GetSelectedCharacter()->m_eventManagers[i]->m_sequenceTable.GetHash().Find(szSeqName);
+		if (pSeqEvent)
+		{
+			for (int j = 0; j < m_timeScrubber.GetSelectedEvents().Length(); ++j)
+			{
+				pSeqEvent->InGameSequenceEditorDeleteEvent(m_timeScrubber.GetSelectedEvents()[j]->m_pEvent);
+				m_timeScrubber.GetSelectedEvents()[j]->m_pEvent = NULL;
+			}
+		}
+	}
+	m_timeScrubber.ResetEvents();
+	for (int i = GetSelectedCharacter()->m_eventManagers.Length() - 1; i >= 0; --i)
+	{
+		TCharEvent_Sequence* pSeqEvent = GetSelectedCharacter()->m_eventManagers[i]->m_sequenceTable.GetHash().Find(szSeqName);
+		if (pSeqEvent)
+		{
+			for (int j = pSeqEvent->GetEvents().Length() - 1; j >= 0; --j)
+				m_timeScrubber.AddSequenceEvent(pSeqEvent, pSeqEvent->GetEvents()[j]);
+		}
+	}
+	m_timeScrubber.SetNumberOfFrames(GetSequenceSelectedGroup()->GetSequence()->GetSequenceTicks());
+	GetAllEventsGroup()->ExtractEvents(m_timeScrubber);
+	GetSelectedEventsGroup()->ExtractSelectedEvents(m_timeScrubber);
+}
 
 
 
@@ -1851,31 +1851,31 @@ void TTimeScrubber::RenderScrubber() // FUNCTION: SHH 0x108607a0
 	}
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TTimeScrubber::RenderEvents() // FUNCTION: SHH 0x10860b50
+{
+	int endFrame = Ceil((float)((double)m_extents.x / (double)m_tickIncrement)) + m_currentStartOfRender;
+	int i;
+	for (i = 0; i < m_dpSequenceEvents.Length() && m_dpSequenceEvents[i]->GetTick() < m_currentStartOfRender; ++i);
+	for (; i < m_dpSequenceEvents.Length() && m_dpSequenceEvents[i]->GetTick() < endFrame; ++i)
+	{
+		int currentTick = m_dpSequenceEvents[i]->GetTick();
+		int j;
+		for (j = i; j < m_dpSequenceEvents.Length() && m_dpSequenceEvents[j]->GetTick() == currentTick; ++j);
+		float height;
+		if (i != j)
+			height = m_extents.y / (j - i);
+		else
+			height = m_extents.y;
+		for (j = i; j < m_dpSequenceEvents.Length() && m_dpSequenceEvents[j]->GetTick() == currentTick; ++j)
+		{
+			float scale = height / m_dpSequenceEvents[j]->GetExtents().y;
+			scale = MathMin(scale, m_tickIncrement / m_dpSequenceEvents[j]->GetExtents().y);
+			m_dpSequenceEvents[j]->SetScale(scale);
+			m_dpSequenceEvents[j]->SetPosition(m_position + TVector2((currentTick - m_currentStartOfRender) * m_tickIncrement, (j - i) * height));
+			m_dpSequenceEvents[j]->Render();
+		}
+	}
+}
 
 
 
@@ -3262,3 +3262,7 @@ template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TInGameSequenceEdi
 template void* TXMLDataLoader::Res_DeserializeText<TInGameSequenceEditorXMLUserOptions>(TArchive&, int, TFileName const&, void*);
 // FUNCTION: SHH 0x108705f0 ??$XML_DeserializeText@UTInGameSequenceEditorXMLUserOptions@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTInGameSequenceEditorXMLUserOptions@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TInGameSequenceEditorXMLUserOptions>(char const*, TInGameSequenceEditorXMLUserOptions&, TArchive&, int, TSaxParserInterface*);
+// STUB: SHH 0x1086bad0 ??HTVector2@@QBE?AU0@ABU0@@Z
+// FUNCTION: SHH 0x1086d5e0 ??$XML_Deserialize@UTInGameSequenceEditorXMLUserOptions@@@TXMLDataLoader@@SA_NPBDAAUTInGameSequenceEditorXMLUserOptions@@ABUTFileName@@_N@Z
+// FUNCTION: SHH 0x1086f390 ??$XML_DeserializeDelegate@UTInGameSequenceEditorXMLUserOptions@@@TXMLDataLoader@@SA_NPBDAAUTInGameSequenceEditorXMLUserOptions@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
+// FUNCTION: SHH 0x1086f8d0 ??$XML_SerializeBinaryOnlyIfNeeded@UTInGameSequenceEditorXMLUserOptions@@@TXMLDataLoader@@SAXAAUTInGameSequenceEditorXMLUserOptions@@ABUTFileName@@I@Z
