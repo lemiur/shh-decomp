@@ -799,20 +799,20 @@ inline bool TI_C_D_D_ElementEdit::Editing() const
 	return m_bEditing;
 }
 
+inline bool TI_C_D_D_ElementGroup::IsCollabsable() const
+{
+	return m_bCollapsable;
+}
 
+inline int TI_C_D_D_ElementGroup::GetNumberOfElements() const
+{
+	return m_dpElements.Length();
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
+inline TI_C_D_D_Element* TInteractiveConsoleDebugDisplay::GetFocusElement() const
+{
+	return m_pMainGroup ? m_pMainGroup->GetFocusElement() : NULL;
+}
 
 
 

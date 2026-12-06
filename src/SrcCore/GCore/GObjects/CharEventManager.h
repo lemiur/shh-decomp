@@ -103,7 +103,7 @@ struct TCharEventManager
 	GSound* GetSound(const char* name) const;
 	TFXHandle* GetFX(const char* refID) const;
 	~TCharEventManager();
-private:
+private: friend struct TInGameSoundListGroup;
 	TCharEventManager(TCharEventTree* pEventTree, ICharacter* pParent);
 	float m_elapsed;
 	int m_lastTick[33];
@@ -135,7 +135,7 @@ struct TXMLPropertyArchiveHandler;
 
 struct TCharEventTreeSerializer
 {
-	friend struct TCharEventManager;
+	friend struct TCharEventManager; friend struct TInGameSequenceEditor;
 
 private:
 	static TCharEventTree* Lock(const TFileName& resource);

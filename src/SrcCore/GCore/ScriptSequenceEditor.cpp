@@ -17,7 +17,7 @@
 #include "../GScriptCore/ScriptCharacter.h"
 #include "GObjects/GO.h"
 #include "GObjects/ICameraControl.h"
-
+#include "../../Slayer/StdAudio/StdAudioHierarchy.h"
 // GLOBAL: SHH 0x11aa3b84
 TInGameSequenceEditor* TInGameSequenceEditor::ms_pInstance;
 
@@ -886,26 +886,26 @@ TInGameSequenceEditor::~TInGameSequenceEditor() // FUNCTION: SHH 0x10856a10 // V
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TInGameSequenceEditor::SetVariableStateCharacterSelect() // FUNCTION: SHH 0x1085aff0
+{
+	if (m_pSelectedCharacter)
+	{
+		GetSelectedCharacter()->m_script->SetEditorTick(false);
+		GetSelectedCharacter()->m_script->ExecuteTransition(GetSelectedCharacter()->m_script->GetDefaultSequence(), 0, 0, 0, 6, 0.0f, false, true);
+		GetSelectedCharacter()->Phys_RestoreCollisions();
+		GetSelectedCharacter()->Phys_SetTranslationEnabled(true);
+	}
+	ChangeWindowState(true, this, false);
+	ChangeWindowState(false, GetCharacterSelectedGroup(), false);
+	ChangeWindowState(false, GetSequenceSelectedGroup(), false);
+	ChangeWindowState(false, GetAllEventsGroup(), false);
+	GetSelectedEventsGroup()->SetFocus(false);
+	GetSequenceSelectedGroup()->m_sequence = NULL;
+	m_pMainGroup->DeleteAllElements();
+	TGO::Interface_MasterCamera()->Debug_SetCameraLocked(false);
+	m_bTicking = false;
+	return true;
+}
 
 void TInGameSequenceEditor::CreateError(const TString& errorString, bool fatalError) // FUNCTION: SHH 0x1085bd60
 {
@@ -941,24 +941,23 @@ void TInGameSequenceEditor::Show() // FUNCTION: SHH 0x1085be40
 		pCameraManager->Debug_SetCameraMode(1);
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TInGameSequenceEditor::Hide() // FUNCTION: SHH 0x1085c010
+{
+	TInteractiveConsoleDebugDisplay::Hide();
+	ChangeState(STARTUP_STATE);
+	ICameraControlManager* pCameraManager = rtti_cast<ICameraControlManager>(TGO::GetCamera());
+	if (pCameraManager)
+		pCameraManager->Debug_SetCameraMode(0);
+	IStandard->base.pIF->pDynamicParams->aiDisabled = m_bSavedAIValue;
+	AlterWindowVisibility(false, GetAllEventsGroup());
+	AlterWindowVisibility(false, GetCharacterSelectedGroup());
+	AlterWindowVisibility(false, GetSequenceSelectedGroup());
+	AlterWindowVisibility(false, GetSelectedEventsGroup());
+	AlterWindowVisibility(false, GetCreateTickEventGroup());
+	AlterWindowVisibility(false, GetSoundListGroup());
+	AlterWindowVisibility(false, GetCreateLoadEventGroup());
+	WriteOutUserOptions();
+}
 
 
 
@@ -1416,30 +1415,31 @@ bool TInGameSequenceEditor::GetVisible() // FUNCTION: SHH 0x1085ea70
 	return static_cast<TConsoleWindow*>(m_hDbgWnd)->GetVisible();
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TInGameSequenceEditor::SetVariableStateFinalOutput() // FUNCTION: SHH 0x1085ea90
+{
+	SetVariableStateCharacterSelect();
+	TArray<TString> dFileNames;
+	TCharEventTreeSerializer::GetFileNameList(dFileNames);
+	TI_C_D_D_Element* pElement;
+	for (int i = dFileNames.Length() - 1; i >= 0; --i)
+	{
+		pElement = new TI_C_D_D_Element(this);
+		TI_C_D_D_Element::SetStandard(pElement, true);
+		pElement->SetText(dFileNames[i]);
+		AddElementToMainGroup(pElement);
+	}
+	TI_C_D_D_ElementToggle* pToggle = new TI_C_D_D_ElementToggle(this, TString("Write Out All Files"), m_bCreateTickEvent);
+	TI_C_D_D_ElementToggle::SetStandard(pToggle, true);
+	pToggle->SetDisplayFieldValue(false);
+	AddElementToMainGroup(pToggle);
+	pToggle = new TI_C_D_D_ElementToggle(this, TString("Done Writing Files"), m_bCreateLoadEvent);
+	TI_C_D_D_ElementToggle::SetStandard(pToggle, true);
+	pToggle->SetDisplayFieldValue(false);
+	AddElementToMainGroup(pToggle);
+	m_bPositioningWindow = false;
+	TGO::Interface_MasterCamera()->Debug_SetCameraLocked(false);
+	return dFileNames.Length() == 0;
+}
 
 
 
@@ -1634,24 +1634,24 @@ bool TInGameCharacterSelectedGroup::StartUp() // FUNCTION: SHH 0x1085fb80
 	return true;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+const char* TInGameCharacterSelectedGroup::GetSequenceName() // FUNCTION: SHH 0x1085fd00
+{
+	if (!m_pMainGroup->GetNumberOfElements())
+	{
+		return NULL;
+	}
+	if (m_pMainGroup->IsCollabsable())
+	{
+		m_pMainGroup->SetCollapsable(false);
+		const char* szName = GetFocusElement()->GetText().GetBufPtr();
+		m_pMainGroup->SetCollapsable(true);
+		return szName;
+	}
+	else
+	{
+		return GetFocusElement()->GetText().GetBufPtr();
+	}
+}
 
 void TInGameCharacterSelectedGroup::DrawDebugInfo(const TRectangle& rectangle, const TVector2& textExtent) // FUNCTION: SHH 0x1085fdf0 // Verify the draw-text guard.
 {
@@ -1825,31 +1825,31 @@ void TTimeScrubber::Tick() // FUNCTION: SHH 0x10860740
 	RenderCursor();
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TTimeScrubber::RenderScrubber() // FUNCTION: SHH 0x108607a0
+{
+	TRectangle rect(m_position.x, m_position.y, m_extents.x, m_extents.y);
+	TRnd2DPrim::Rectangle(rect, true, m_backgroundColor, true, 10.0f, false, TRndScene::GetDefaultScreenFXListID());
+	float fTickHeight = m_extents.y * 0.75;
+	float tickSize = m_extents.x / m_numberOfFrames;
+	for (int i = 0; i < m_numberOfFrames; ++i)
+	{
+		TVector2 top;
+		top.x = m_position.x + i * m_tickIncrement;
+		if (i % 10 == 0)
+			top.y = m_position.y;
+		else
+			top.y = m_position.y + m_extents.y - fTickHeight;
+		TVector2 bottom;
+		bottom.x = m_position.x + i * m_tickIncrement;
+		bottom.y = m_position.y + fTickHeight + m_extents.y - fTickHeight;
+		TRnd2DPrim::Line(top, bottom, m_tickIncrement * 0.25, m_tickMarkColor, 9.0f, false, TRndScene::GetDefaultScreenFXListID(), RND2DCOORD_VIRTUAL);
+		if (m_dMarkers.Contains(i))
+		{
+			TRectangle markerRect(m_position.x + m_tickIncrement * i, m_position.y, m_tickIncrement, m_extents.y);
+			TRnd2DPrim::Rectangle(markerRect, true, m_markerColor, true, 4.0f, false, TRndScene::GetDefaultScreenFXListID());
+		}
+	}
+}
 
 
 
@@ -1942,19 +1942,19 @@ void TTimeScrubber::UpdateSizeVars() // FUNCTION: SHH 0x108610b0
 
 
 
+void TTimeScrubber::SetCurrentFrame(unsigned int currentFrame) // FUNCTION: SHH 0x10861100
+{
 
+	m_currentFrame = currentFrame;
 
+	if (m_currentFrame >= m_startFrame + Ceil((float)((double)m_extents.x / (double)m_tickIncrement)) - 1)
+		m_currentFrame = -1;
 
-
-
-
-
-
-
-
-
-
-
+	for (int i = 0, len = m_dpSequenceEvents.Length(); i < len; ++i)
+	{
+		m_dpSequenceEvents[i]->SetCurrentFrame(m_currentFrame);
+	}
+}
 void TTimeScrubber::SelectAllEventsAtCurrentFrame() // FUNCTION: SHH 0x108611e0
 {
 	int i;
@@ -2166,44 +2166,44 @@ void TInGameSequenceEditorXMLUserOptions::XML_Serialize(TXMLPropertyFormatter& f
 
 
 
-TInGameSequenceEditorXMLUserOptions::TInGameSequenceEditorXMLUserOptions() // FUNCTION: SHH 0x10861e60
-	: m_timerScrubberPosition(256.0f, 576.0f),
-	  m_timerScrubberExtent(1024.0f, 144.0f),
-	  m_sequenceSelectedWindowPosition(400.0f, 0.0f),
-	  m_characterSelectedWindowPosition(200.0f, 0.0f),
-	  m_userInputWindowPosition(600.0f, 0.0f),
-	  m_mainWindowPosition(0.0f, 0.0f),
-	  m_selectedEventsWindowPosition(800.0f, 0.0f),
-	  m_timeScrubberTickIncrement(10.0f),
-	  m_userOptionsWindowPosition(200.0f, 300.0f),
-	  m_soundListWindowPosition(0.0f, 300.0f),
-	  m_createTickEventWindowPostition(400.0f, 300.0f),
-	  m_eventMoveThrottle(10),
-	  m_initialCameraOffset(50.0f, 50.0f, 50.0f)
+TInGameSequenceEditorXMLUserOptions::TInGameSequenceEditorXMLUserOptions() : m_timerScrubberPosition(256.0f, 576.0f), m_timerScrubberExtent(1024.0f, 144.0f), m_sequenceSelectedWindowPosition(400.0f, 0.0f), m_characterSelectedWindowPosition(200.0f, 0.0f), m_userInputWindowPosition(600.0f, 0.0f), m_mainWindowPosition(0.0f, 0.0f), m_selectedEventsWindowPosition(800.0f, 0.0f), m_timeScrubberTickIncrement(10.0f), m_userOptionsWindowPosition(200.0f, 300.0f), m_soundListWindowPosition(0.0f, 300.0f), m_createTickEventWindowPostition(400.0f, 300.0f), m_eventMoveThrottle(10), m_initialCameraOffset(50.0f, 50.0f, 50.0f) // FUNCTION: SHH 0x10861e60
 {
 }
+
+
+
+
 
 TInGameSequenceEditorEventElement::TInGameSequenceEditorEventElement(TInteractiveConsoleDebugDisplay* pMaster, TTimeScrubberSequenceEventBase* pEvent) : TI_C_D_D_ElementGroup(pMaster, TString("")), m_pEvent(pEvent) // FUNCTION: SHH 0x10862050
 {
 }
 
 
+void TInGameSequenceEditorEventElement::Tick() // FUNCTION: SHH 0x108620e0
+{
+	bool bEditingBefore = false;
+	TInGameSequenceEditorBaseGroup* pMaster = rtti_cast<TInGameSequenceEditorBaseGroup>(m_pMaster);
+	ASSERT(pMaster);
+	TInGameSequenceEditorEventEditElement* pEditElement = rtti_cast<TInGameSequenceEditorEventEditElement>(GetFocusElement());
 
+	if (pEditElement)
+		bEditingBefore = pEditElement->Editing();
 
+	if (m_pEvent && m_bFocus && pMaster->Toggled())
+		m_pEvent->SetUpdated();
 
+	TI_C_D_D_ElementGroup::Tick();
 
+	if (pEditElement && pEditElement->Editing() && !bEditingBefore && pEditElement->IsGettingString())
+		pMaster->SetEditing(true);
 
-
-
-
-
-
-
-
-
-
-
-
+	if (bEditingBefore && !pEditElement->Editing())
+	{
+		if (m_pEvent)
+			m_pEvent->SetUpdated();
+		pMaster->SetEditing(false);
+	}
+}
 
 
 
@@ -2284,32 +2284,32 @@ bool TInGameSoundListGroup::StartUp() // FUNCTION: SHH 0x10862a30
 	return true;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TInGameSoundListGroup::GetChildNames(const StdAudio::StdAudioHierarchy& audioHierarchy, TI_C_D_D_ElementGroup* pGroup) // FUNCTION: SHH 0x10862a40
+{
+	for (int i = audioHierarchy.m_Children.Length() - 1; i >= 0; --i)
+	{
+		if (audioHierarchy.m_Children[i].m_bIsGroup)
+		{
+			TI_C_D_D_ElementGroup* pNewGroup = new TI_C_D_D_ElementGroup(pGroup->GetMasterDisplay(), audioHierarchy.m_Children[i].m_Name);
+			TI_C_D_D_ElementGroup::SetStandard(pNewGroup, true);
+			pNewGroup->SetCollapsable(true);
+			pNewGroup->SetFilter(TI_C_D_D_ElementGroup::FilterElementsByTextField);
+			GetChildNames(audioHierarchy.m_Children[i], pNewGroup);
+			pGroup->AddElement(pNewGroup);
+		}
+		else
+		{
+			TI_C_D_D_Element* pNewElement = new TI_C_D_D_Element(pGroup->GetMasterDisplay());
+			TI_C_D_D_Element::SetStandard(pNewElement, true);
+			pNewElement->SetText(audioHierarchy.m_Children[i].m_Name);
+			if (!TSoundAPI::GetSingleton()->IsValidCueName(audioHierarchy.m_Children[i].m_Name))
+				pNewElement->SetColor(TColor(255, 1, 0, 0));
+			pNewElement->SetCanHaveFocus(true);
+			pGroup->AddElement(pNewElement);
+		}
+	}
+	pGroup->SortElements(TI_C_D_D_ElementGroup::SortElementsByTextField);
+}
 
 
 
@@ -2318,86 +2318,86 @@ void TInGameSoundListGroup::LookUpSoundList() // FUNCTION: SHH 0x10862c80 // Ver
 	GetChildNames(TSoundAPI::GetSingleton()->GetGlobalHierarchy(), m_pSoundList);
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TInGameSoundListGroup::GetLoadedSounds() // FUNCTION: SHH 0x10862cc0
+{
+	m_pLoadedSoundList->DeleteAllElements();
+	for (int i = GetSelectedCharacter()->m_eventManagers.Length() - 1; i >= 0; --i)
+	{
+		TArray<TLoadedSoundInfo> dSounds;
+		GetSelectedCharacter()->m_eventManagers[i]->GetLoadedSoundInfo(dSounds);
+		for (int j = dSounds.Length() - 1; j >= 0; --j)
+		{
+			if (!dSounds[j].m_soundName.IsEmpty())
+			{
+				TInGameSequenceEditorSoundListElement* pElement = new TInGameSequenceEditorSoundListElement(this, dSounds[j].m_refID, dSounds[j].m_soundName);
+				TI_C_D_D_Element::SetStandard(pElement, true);
+				pElement->SetText(TString("CueName = %s", dSounds[j].m_soundName.GetBufPtr()));
+				pElement->SetCanHaveFocus(true);
+				m_pLoadedSoundList->AddElement(pElement);
+			}
+		}
+	}
+	m_pLoadedSoundList->SortElements(TInGameSequenceEditorSoundListElement::SortBySoundName);
+}
+
+void TInGameSoundListGroup::DrawDebugInfo(const TRectangle& rectangle, const TVector2& textExtent) // FUNCTION: SHH 0x10862f40
+{
+	if (!GetDrawText())
+		return;
+	if (m_bSelectLoadedSound)
+	{
+		if (m_bLoad)
+		{
+			GetLoadedSounds();
+			m_bLoad = false;
+		}
+		DrawDebugInfoResizeThis(rectangle, textExtent);
+		DrawDebugInfoResetParams();
+		m_pLoadedSoundList->Tick();
+		DrawDebugInfoLines(rectangle, textExtent);
+		DrawDebugInfoErrorMessages(rectangle, textExtent);
+		if (m_selectSoundCommand.On(true))
+		{
+			TInGameSequenceEditorSoundListElement* pElement = rtti_cast<TInGameSequenceEditorSoundListElement>(m_pLoadedSoundList->GetFocusElement());
+			if (pElement)
+				m_selectedRefID = pElement->m_soundName;
+			m_bSelectLoadedSound = false;
+			m_bLoad = true;
+		}
+	}
+	else if (m_bSelectSound)
+	{
+		if (m_bLoad)
+			m_bLoad = false;
+		DrawDebugInfoResizeThis(rectangle, textExtent);
+		DrawDebugInfoResetParams();
+		m_pSoundList->Tick();
+		DrawDebugInfoLines(rectangle, textExtent);
+		DrawDebugInfoErrorMessages(rectangle, textExtent);
+		if (m_selectSoundCommand.On(true))
+		{
+			TI_C_D_D_ElementGroup* pGroup = rtti_cast<TI_C_D_D_ElementGroup>(m_pSoundList->GetFocusElement());
+			TI_C_D_D_ElementGroup* pLastGroup = m_pSoundList;
+			while (pGroup)
+			{
+				pLastGroup = pGroup;
+				pGroup = rtti_cast<TI_C_D_D_ElementGroup>(pLastGroup->GetFocusElement());
+			}
+			TI_C_D_D_Element* pElement = rtti_cast<TI_C_D_D_Element>(pLastGroup->GetFocusElement());
+			if (pElement)
+				m_selectedSound = pElement->GetText();
+			else
+				m_selectedSound.Empty();
+			m_bSelectSound = false;
+			m_bLoad = true;
+		}
+	}
+	else
+	{
+		m_bLoad = true;
+		TInteractiveConsoleDebugDisplay::DrawDebugInfo(rectangle, textExtent);
+	}
+}
 
 
 
@@ -2902,52 +2902,52 @@ int TInGameSequenceEditorSoundListElement::SortBySoundName(TI_C_D_D_Element* con
 	return StrICmp(pSound1->m_soundName.GetBufPtr(), pSound2->m_soundName.GetBufPtr());
 }
 
+void TInGameSequenceEditorEventEditElement::Tick() // FUNCTION: SHH 0x10865560
+{
+	bool bWasGettingString = m_bGettingString;
+	if (m_dUserFields.Length() > 0)
+	{
+		TInGameSequenceEditorSoundNameField* pField = rtti_cast<TInGameSequenceEditorSoundNameField>(m_dUserFields[m_focus]);
+		if (Editing() && pField && !m_bGettingString)
+		{
+			if (pField->IsRefID())
+			{
+				TInGameSequenceEditor::Instance()->SetSelectRefID();
+				m_bGettingString = true;
+			}
+			else if (pField->IsSoundName())
+			{
+				TInGameSequenceEditor::Instance()->SetSelectSoundName();
+				m_bGettingString = true;
+			}
+		}
+		if (m_bGettingString && TInGameSequenceEditor::Instance()->SelectionDone())
+		{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			ASSERT(pField);
+			if (pField->IsRefID())
+			{
+				if (!TInGameSequenceEditor::Instance()->GetRefID().IsEmpty())
+					pField->SetField(TString(TInGameSequenceEditor::Instance()->GetRefID()));
+			}
+			else
+			{
+				pField->SetField(TInGameSequenceEditor::Instance()->GetSoundName());
+			}
+			m_bEditing = false;
+			SetIgnoreInput(false);
+			m_bGettingString = false;
+		}
+	}
+	if (m_bGettingString || bWasGettingString)
+	{
+		TickDrawFields();
+	}
+	else
+	{
+		TI_C_D_D_ElementEdit::Tick();
+	}
+}
 
 
 
@@ -3087,9 +3087,10 @@ void TInGameSequenceEditorBaseGroup::SetFocus(bool bFocus) // FUNCTION: SHH 0x10
 	m_bDrawSecondaryTitle = bFocus;
 }
 
-
-
-
+bool TInGameSequenceEditorCommand::HasInputBeenUsed() const // FUNCTION: SHH 0x10866bf0
+{
+	return TI_C_D_D_Base::HasInputBeenUsed() || (!TGO::Interface_MasterCamera()->Debug_IsCameraLocked() && TInGameSequenceEditor::Instance()->InCameraInputLockedState());
+}
 
 
 
@@ -3100,7 +3101,7 @@ void TInGameSequenceEditorBaseGroup::SetFocus(bool bFocus) // FUNCTION: SHH 0x10
 // FUNCTION: SHH 0x1086ba10 ?GetTypeName@TInGameSequenceEditor@@UAEPBDXZ // Verify the emitted inline body and its retail vtable.
 // FUNCTION: SHH 0x1086ba30 ??_GTInGameSequenceEditor@@MAEPAXI@Z // Verify the emitted inline body and its retail vtable.
 // FUNCTION: SHH 0x1086ba70 ??1TInGameSequenceEditorCommand@@UAE@XZ
-// STUB: SHH 0x1086ba90 ??_ETInGameSequenceEditorCommand@@UAEPAXI@Z // Verify the compiler-generated deleting destructor.
+// STUB: SHH 0x1086ba90 ??_GTInGameSequenceEditorCommand@@UAEPAXI@Z // Verify the compiler-generated deleting destructor.
 // STUB: SHH 0x1086bb50 ?GetCreateLoadEventGroup@TInGameSequenceEditor@@IAEPAUTInGameCreateLoadEventGroup@@XZ // Needs the retail load-event caller to emit the inline accessor.
 // FUNCTION: SHH 0x1086bbb0 ??1TInGameSequenceEditorBaseGroup@@UAE@XZ // Verify the emitted inline body and its retail vtable.
 // FUNCTION: SHH 0x1086bc20 ?GetTypeInfo@TInGameSequenceEditorBaseGroup@@UBE?AUTTypeInfoPrim@@XZ // Verify the emitted inline body and its retail vtable.
