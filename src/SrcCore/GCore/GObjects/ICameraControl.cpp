@@ -402,67 +402,67 @@ void ICameraControlManager::PreCache() // FUNCTION: SHH 0x1048df70
 
 
 
+#include "../GameInfoManager.h"
 
 
+void ICameraControlManager::Debug_CameraCheck(float elapsed) // FUNCTION: SHH 0x1048eb40
+{
+	m_MovementScale = MClamp(m_MovementScale, 0.0f, 10.0f);
+	m_RotationScale = MClamp(m_RotationScale, 0.0f, 10.0f);
 
+	if (elapsed <= 0.0f)
+		return;
 
+	unsigned char nInputStream = static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream);
+	TGameInfoManager* pGameInfoManager = TGameInfoManager::GetSingleton();
+	TCommandManager* pCommandManager = static_cast<TCommandManager*>(TCommandManager::GetSingleton());
 
+	if (pGameInfoManager->m_DEBUG_CameraCommand_MoveUp != COMMAND_COUNT && pCommandManager->GetCommandState(nInputStream, pGameInfoManager->m_DEBUG_CameraCommand_MoveUp, false, 0).m_Info.m_on &&
+		pGameInfoManager->m_DEBUG_CameraCommand_MoveDown != COMMAND_COUNT && pCommandManager->GetCommandState(nInputStream, pGameInfoManager->m_DEBUG_CameraCommand_MoveDown, false, 0).m_Info.m_on &&
+		pGameInfoManager->m_DEBUG_CameraCommand_SpeedUp != COMMAND_COUNT && pCommandManager->GetCommandState(nInputStream, pGameInfoManager->m_DEBUG_CameraCommand_SpeedUp, false, 0).m_Info.m_on &&
+		pGameInfoManager->m_DEBUG_CameraCommand_SpeedDown != COMMAND_COUNT && pCommandManager->GetCommandState(nInputStream, pGameInfoManager->m_DEBUG_CameraCommand_SpeedDown, false, 0).m_Info.m_on)
+	{
+		ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+		if (pPlayer && !static_cast<TCommandManager*>(TCommandManager::GetSingleton())->IsInputStreamLocked(pPlayer->inputId))
+		{
+			m_InputStreamWasLocked = true;
+			static_cast<TCommandManager*>(TCommandManager::GetSingleton())->LockInputStream(pPlayer->inputId, true, true);
+		}
+		m_LockDebugCameraChange = true;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (pGameInfoManager->m_DEBUG_CameraCommand_LightToggle != COMMAND_COUNT && pCommandManager->GetCommandState(nInputStream, pGameInfoManager->m_DEBUG_CameraCommand_LightToggle, false, 0).m_Info.m_FirstOn)
+		{
+			Debug_SetCameraLocked(!Debug_IsCameraLocked());
+		}
+		else if (pGameInfoManager->m_DEBUG_CameraCommand_ShowCollision != COMMAND_COUNT && pCommandManager->GetCommandState(nInputStream, pGameInfoManager->m_DEBUG_CameraCommand_ShowCollision, false, 0).m_Info.m_FirstOn)
+		{
+			if (m_CameraMode == 1)
+				Debug_SetCameraMode(0);
+			else
+				Debug_SetCameraMode(1);
+		}
+		else if (pGameInfoManager->m_DEBUG_CameraCommand_WiredOrShaded != COMMAND_COUNT && pCommandManager->GetCommandState(nInputStream, pGameInfoManager->m_DEBUG_CameraCommand_WiredOrShaded, false, 0).m_Info.m_FirstOn)
+		{
+			if (m_CameraMode == 2)
+				Debug_SetCameraMode(0);
+			else
+				Debug_SetCameraMode(2);
+		}
+	}
+	else if (!((pGameInfoManager->m_DEBUG_CameraCommand_MoveUp != COMMAND_COUNT && pCommandManager->GetCommandState(nInputStream, pGameInfoManager->m_DEBUG_CameraCommand_MoveUp, false, 0).m_Info.m_on) ||
+		(pGameInfoManager->m_DEBUG_CameraCommand_MoveDown != COMMAND_COUNT && pCommandManager->GetCommandState(nInputStream, pGameInfoManager->m_DEBUG_CameraCommand_MoveDown, false, 0).m_Info.m_on) ||
+		(pGameInfoManager->m_DEBUG_CameraCommand_SpeedUp != COMMAND_COUNT && pCommandManager->GetCommandState(nInputStream, pGameInfoManager->m_DEBUG_CameraCommand_SpeedUp, false, 0).m_Info.m_on) ||
+		(pGameInfoManager->m_DEBUG_CameraCommand_SpeedDown != COMMAND_COUNT && pCommandManager->GetCommandState(nInputStream, pGameInfoManager->m_DEBUG_CameraCommand_SpeedDown, false, 0).m_Info.m_on)))
+	{
+		m_LockDebugCameraChange = false;
+		ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+		if (pPlayer && m_CameraMode == 0 && m_InputStreamWasLocked)
+		{
+			m_InputStreamWasLocked = false;
+			static_cast<TCommandManager*>(TCommandManager::GetSingleton())->LockInputStream(pPlayer->inputId, false, false);
+		}
+	}
+}
 
 
 
@@ -2042,44 +2042,44 @@ bool ICameraControlManager::IsDefaultCameraActive(const char* queryName) // FUNC
 
 
 
+void ICameraControlManager::Prop_SerializeControllerItems(TScriptDef* pScriptDef) // FUNCTION: SHH 0x104959d0
+{
+	pScriptDef->Prop_Controller_AddNull("None");
+	TCamComPrimaryFocusList tCamComPrimaryFocusList;
+	TCamComPositioning tCamComPositioning;
+	TCamComConstrainDistance tCamComConstrainDistance;
+	TCamComConstrainPosition tCamComConstrainPosition;
+	TCamComConstrainRotation tCamComConstrainRotation;
+	TCamComConstrainFOV tCamComConstrainFOV;
+	TCamComControlOrientation tCamComControlOrientation;
+	TCamComControlPivot tCamComControlPivot;
+	TCamComCollideGeometry tCamComCollideGeometry;
+	TCamComSmoothing tCamComSmoothing;
+	TCamComFraming tCamComFraming;
+	TCamComLookAhead tCamComLookAhead;
+	TCamComBlending tCamComBlending;
+	TCamComFirstPerson tCamComFirstPerson;
+	TCamComAnimatedCamera tCamComAnimatedCamera;
+	TCamComOmniNavigation tCamComOmniNavigation;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	pScriptDef->Prop_Controller_Add_("Focus Primary", tCamComPrimaryFocusList, __FILE__, __LINE__)->SetHelpText("List of primary focus objects");
+	pScriptDef->Prop_Controller_Add_("Positioning", tCamComPositioning, __FILE__, __LINE__)->SetHelpText("The type of positioning method to use. Most camera controls will use one of these.");
+	pScriptDef->Prop_Controller_Add_("Constrain Distance", tCamComConstrainDistance, __FILE__, __LINE__)->SetHelpText("Constrain the distance between the camera and the primary focal point");
+	pScriptDef->Prop_Controller_Add_("Constrain Position", tCamComConstrainPosition, __FILE__, __LINE__)->SetHelpText("Constrain the position to any bound type or keyframed rail");
+	pScriptDef->Prop_Controller_Add_("Constrain Rotation", tCamComConstrainRotation, __FILE__, __LINE__)->SetHelpText("Constrain the rotation using the orientation of the camera control object or a helper object");
+	pScriptDef->Prop_Controller_Add_("Constrain FOV", tCamComConstrainFOV, __FILE__, __LINE__)->SetHelpText("Constrain the FOV");
+	pScriptDef->Prop_Controller_Add_("Control Orientation", tCamComControlOrientation, __FILE__, __LINE__)->SetHelpText("Control the orientation using the right stick");
+	pScriptDef->Prop_Controller_Add_("Control Pivot", tCamComControlPivot, __FILE__, __LINE__)->SetHelpText("Control the camera pivot using the right stick");
+	pScriptDef->Prop_Controller_Add_("Collide Geometry", tCamComCollideGeometry, __FILE__, __LINE__)->SetHelpText("Trace a line from focus to position to check for collision with geometry");
+	pScriptDef->Prop_Controller_Add_("Smoothing", tCamComSmoothing, __FILE__, __LINE__)->SetHelpText("Apply smoothing latency to camera motion and fov");
+	pScriptDef->Prop_Controller_Add_("Framing", tCamComFraming, __FILE__, __LINE__)->SetHelpText("Frame Focal objects by dollying or fov zooming the camera");
+	pScriptDef->Prop_Controller_Add_("Look Ahead", tCamComLookAhead, __FILE__, __LINE__)->SetHelpText("Look ahead of player to reveal more screen space");
+	pScriptDef->Prop_Controller_Add_("Blending", tCamComBlending, __FILE__, __LINE__)->SetHelpText("Set blending behavior between two camera control objects");
+	pScriptDef->Prop_Controller_Add_("FirstPerson", tCamComFirstPerson, __FILE__, __LINE__)->SetHelpText("First person component");
+	pScriptDef->Prop_Controller_Add_("[ignore]", tCamComPrimaryFocusList, __FILE__, __LINE__)->SetHelpText("Do not use.");
+	pScriptDef->Prop_Controller_Add_("[AnimatedCamera-ignore]", tCamComAnimatedCamera, __FILE__, __LINE__)->SetHelpText("Component to support camera animations. Do not use.");
+	pScriptDef->Prop_Controller_Add_("[OmniNavigation-ignore]", tCamComOmniNavigation, __FILE__, __LINE__)->SetHelpText("Component to support omni navigation camera. Do not use.");
+}
 
 
 
@@ -3493,3 +3493,4 @@ template void TXMLDataLoader::XML_SerializeBinaryOnlyIfNeeded<ICameraControl>(IC
 // FUNCTION: SHH 0x104a6840 ??$XML_ElementInstanceList@UTCameraControlComponentBase@@UTCameraControlController@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTCameraControlController@@AAU?$TArray@PAUTCameraControlComponentBase@@@@H@Z
 // FUNCTION: SHH 0x104a6a50 ??4ICameraControl@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x104a7e10 ??$UninitializedCopy@PAUTFileName@@PAU1@@opt@@YAXPAUTFileName@@00@Z
+
