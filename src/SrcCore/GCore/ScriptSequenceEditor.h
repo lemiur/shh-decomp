@@ -247,7 +247,7 @@ struct TInGameSequenceEditor : public TInteractiveConsoleDebugDisplay
 	int GetCurrentTick() { return m_timeScrubber.GetCurrentFrame(); } // scriptsequenceeditor.h:608
 	void SetAcceptingInput(bool);
 	void ExecuteConsoleCommand(); // scriptsequenceeditor.cpp:1403
-	bool ShouldIgnoreEvent() const; // scriptsequenceeditor.h:614
+	bool ShouldIgnoreEvent() const { return m_bIgnoreEvents; } // scriptsequenceeditor.h:614
 	bool CharacterSelected() const { return m_pSelectedCharacter != NULL; } // scriptsequenceeditor.h:616
 	bool InCameraInputLockedState() // STUB: SHH 0x1086ced0 // Needs the retail camera-input caller that emits this inline predicate.
 	{
