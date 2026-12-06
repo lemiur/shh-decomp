@@ -599,8 +599,8 @@ inline hkArray<T>& hkArray<T>::operator=(const hkArray<T>& other)
 	if ((m_capacityAndFlags & CAPACITY_MASK) < other.m_size)
 	{
 		releaseMemory();
-		hkThreadMemory& mem = hkThreadMemory::getInstance();
-		m_data = static_cast<T*>(mem.allocateChunk(other.m_size * static_cast<int>(sizeof(T)), HK_MEMORY_CLASS_ARRAY));
+		m_data = static_cast<T*>(hkThreadMemory::getInstance().allocateChunk(other.m_size * static_cast<int>(sizeof(T)), HK_MEMORY_CLASS_ARRAY));
+
 		m_capacityAndFlags = (m_capacityAndFlags & LOCKED_FLAG) | other.m_size;
 	}
 	m_size = other.m_size;
