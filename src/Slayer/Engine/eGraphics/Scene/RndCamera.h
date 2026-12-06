@@ -157,7 +157,7 @@ public:
 	void ReleaseID();
 	virtual void SyncFromRenderer() = 0; // vtbl slot 2
 	virtual void SyncToRenderer(TRndCameraBase*) = 0; // vtbl slot 3
-	TRndCameraBase* GetCloneRef();
+	TRndCameraBase* GetCloneRef() { return m_pOwner; }
 	void SetMatrix(const TMatrix4& matrix);
 	void SetLookAtMatrix(const TVector& look, const TVector& at);
 	void SetFOV(const float fov);

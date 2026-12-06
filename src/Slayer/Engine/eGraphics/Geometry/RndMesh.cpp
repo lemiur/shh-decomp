@@ -7,7 +7,7 @@ namespace
 {
 	enum { MESH_DEFAULT_FLAGS = 0xB38, MESH_VISIBLE = 0x100,
 		MESH_HIDE_NORMAL_CAMERAS = 0x8000, MESH_HIDE_REFLECTION_CAMERAS = 0x10000 };
-	enum { HAS_VISUAL_HINTS = 0x200000, MESH_SEPARATE_VISIBILITY = 0x2, PC_CURRENT_CAMERA = 127, RND_MESH_FLAG_IS_INSTANCE = 0x1 };
+	enum { HAS_VISUAL_HINTS = 0x200000, MESH_SEPARATE_VISIBILITY = 0x2, PC_CURRENT_CAMERA = 127, RND_MESH_FLAG_IS_INSTANCE = 0x1, RND_MESH_FLAG_USES_CUSTOMIZED_MATERIAL = 0x4 };
 }
 #include "RndClothMesh.h"
 #include <new>
@@ -15,8 +15,8 @@ TRndMeshStatic::TRndMeshStatic() // STUB: SHH 0x110495a0 // The existing static-
 {
 	m_type = RND_RENDERABLE_MESH;
 	m_pRootSector = 0;
-
 }
+#include "RndModel.h"
 
 
 
@@ -123,7 +123,21 @@ TRndMeshDynamic::TRndMeshDynamic() // STUB: SHH 0x11049810 // The dynamic render
 
 
 
-// STUB: SHH 0x11049ec0 // The bounds-copy and reference initialization paths are unrecovered.
+TRndMeshRef::TRndMeshRef(const TRndMeshStatic* pMesh) // FUNCTION: SHH 0x11049ec0
+{
+	m_lodBitField = 0xffffffff;
+	m_lodScale = 1.0f;
+	m_pTemplate = 0;
+	m_pGeometries = 0;
+	SetRenderableType(RND_RENDERABLE_MESH_REF);
+	const TRndMeshStatic* pTemplate = pMesh->GetTemplate();
+	TBoundBox bbox;
+	TBoundSphere bsphere;
+	pTemplate->GetBoundBox(bbox);
+	pTemplate->GetBoundSphere(bsphere);
+	InitBoundSphereAndBoundBox(bsphere, bbox);
+	SetTemplateBoundSphere(bsphere);
+	CreateFromTemplate(pTemplate);
 
 
 
@@ -132,24 +146,10 @@ TRndMeshDynamic::TRndMeshDynamic() // STUB: SHH 0x11049810 // The dynamic render
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ASSERT(m_pTemplate);
+	SetAsStatic();
+	ClearSkinningFlags();
+}
 
 
 
@@ -227,7 +227,7 @@ TResource<TRndMaterial>& TRndMesh::GetMaterial(unsigned short idx) const // FUNC
 
 
 
-void TRndMesh::SetMaterial(unsigned short idx, TResource<TRndMaterial>& pMaterial) // STUB: SHH 0x1104a660 // The two material resource dereferences and temporary stack allocation still differ.
+void TRndMesh::SetMaterial(unsigned short idx, TResource<TRndMaterial>& pMaterial) // FUNCTION: SHH 0x1104a660
 {
 	ASSERTMSG(idx < m_numGeometries, TString("Invalid material index %d. The number of materials for this mesh is %d!!Trying to get out-of-range material", idx, m_numGeometries));
 	ASSERTMSG(m_pMaterials, TString("Materials is NULL for this mesh!! This mesh might not be loaded correctly!"));
@@ -303,8 +303,35 @@ void TRndMeshRef::Render() // FUNCTION: SHH 0x1104adf0
 
 
 
-// STUB: SHH 0x1104ae90 // The memory-image resource fixups and geometry load callbacks are unrecovered.
+void TRndMeshStatic::MemoryImagePostLoad() // FUNCTION: SHH 0x1104ae90
+{
+	m_name = TIDString(m_pName);
+	bool bHasBlendShapes = false;
+	TRndModel* pModel = static_cast<TRndModel*>(const_cast<TRndStaticRenderable*>(m_pParent));
+	if (pModel->m_flags & 0x80)
+		m_flags |= RND_MESH_FLAG_IS_INSTANCE;
 
+	for (unsigned int i = 0; i < m_numGeometries; ++i)
+	{
+		m_pMaterials[i] = pModel->m_pModelMaterials[reinterpret_cast<unsigned int>(m_pMaterials[i].m_pResBase)];
+		TRndGeometry* pGeom = &m_pGeometries[i];
+		pGeom->SetParent(this);
+		pGeom->MemoryImagePostLoad();
+		if (m_pMaterials[i].GetPtr())
+			m_pMaterials[i]->AttachToRenderable(pGeom);
+		if (m_pGeometries[i].m_blendShapeData.m_numBlendShapes)
+			bHasBlendShapes = true;
+	}
+	if (m_pClothMesh)
+	{
+		SetupFlagsAndPatchClothMeshes();
+		m_pClothMesh->MemoryImagePostLoad();
+	}
+	if (m_flags & 0x20000)
+		SetIsAWeatherBlocker();
+	if (bHasBlendShapes)
+		CreatePlatformSpecificBlendShapeData();
+}
 
 
 
@@ -329,57 +356,31 @@ void TRndMeshRef::Render() // FUNCTION: SHH 0x1104adf0
 
 
 
+void TRndMeshStatic::SetupFlagsAndPatchClothMeshes() // FUNCTION: SHH 0x1104b0a0
+{
+	if (m_pClothMesh)
+	{
+		m_stateFlags += 0x4000a00;
+		m_stateFlags -= 0x1000;
+		TRndRenderable* pParent = const_cast<TRndStaticRenderable*>(m_pParent);
+		while (pParent)
+		{
+			pParent->m_stateFlags += 0xa00;
+			pParent = const_cast<TRndStaticRenderable*>(pParent->m_pParent);
+		}
 
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x1104b0a0 // Material flags and cloth mesh patching are unrecovered.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		ASSERT(m_numGeometries == 1);
+		m_pGeometries[0].m_stateFlags += 0x4000a00;
+		m_pGeometries[0].m_stateFlags -= 0x1000;
+		m_pClothMesh->m_pParentMesh = this;
+		m_pClothMesh->m_pGeometry = m_pGeometries;
+	}
+}
 
 
 
@@ -756,7 +757,15 @@ void TRndMeshRef::Render() // FUNCTION: SHH 0x1104adf0
 
 
 
-// STUB: SHH 0x1104c090 // Customized material allocation and ownership are unrecovered.
+void TRndMesh::EnableMaterialCustomization() // FUNCTION: SHH 0x1104c090
+{ ASSERTMSG((m_flags & RND_MESH_FLAG_USES_CUSTOMIZED_MATERIAL)==0, TString("Material customization is already enabled"));
+	ASSERTMSG(m_pMaterials, TString("Cannot enable material customization on an unitialized object"));
+	ASSERTMSG(m_pTemplate, TString("m_pTemplate is NULL"));
+
+	m_pMaterials = new TResource<TRndMaterial>[m_numGeometries];
+	for (unsigned short i = 0; i < m_numGeometries; ++i)
+		m_pMaterials[i] = m_pTemplate->GetMaterial(i);
+}
 
 
 
@@ -764,57 +773,48 @@ void TRndMeshRef::Render() // FUNCTION: SHH 0x1104adf0
 
 
 
+void TRndMesh::DisableMaterialCustomization() // FUNCTION: SHH 0x1104c380
+{ ASSERTMSG((m_flags & RND_MESH_FLAG_USES_CUSTOMIZED_MATERIAL)!=0, TString("Material customization is already disabled"));
+	ASSERTMSG(m_pMaterials, TString("Cannot disable material customization on an unitialized object"));
+	ASSERTMSG(m_pTemplate, TString("m_pTemplate is NULL"));
+
+	delete[] m_pMaterials;
+	m_pMaterials = m_pTemplate->GetMaterialList();
+}
 
 
 
 
 
+inline void TRndMesh::_CreateFromTemplate(const TRndMeshStatic* pTemplate) // FUNCTION: SHH 0x1104fad0
+{
+	m_flags = pTemplate->m_flags;
+	m_pName = const_cast<char*>(pTemplate->GetName());
+	m_name = pTemplate->m_name;
+	m_shadowmapDepthBias = pTemplate->m_shadowmapDepthBias;
+	m_sortBias = pTemplate->m_sortBias;
+	m_numGeometries = pTemplate->GetNumGeometries();
+	if (pTemplate->m_pClothMesh)
+		m_pClothMesh = TRndClothMesh::CreateFromTemplate(pTemplate->m_pClothMesh);
+	else
+		m_pClothMesh = 0;
 
-
-
-// STUB: SHH 0x1104c380 // Customized material release and template restoration are unrecovered.
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x1104fad0 // Pool allocation and cloth and geometry copy semantics are unrecovered.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_pGeometries = new TRndGeometry[m_numGeometries];
+	TRndGeometry* pSrcGeom = pTemplate->m_pGeometries;
+	for (unsigned short i = 0; i < m_numGeometries; ++i)
+	{
+		m_pGeometries[i] = pSrcGeom[i];
+		m_pGeometries[i].m_pVtxStreams = new TRndVtxStream[m_pGeometries[i].m_numVtxStreams];
+		for (unsigned int j = 0; j < m_pGeometries[i].m_numVtxStreams; ++j)
+			m_pGeometries[i].m_pVtxStreams[j] = pSrcGeom[i].m_pVtxStreams[j];
+		m_pGeometries[i].SetFlags(1);
+	}
+	m_pMaterials = pTemplate->GetMaterialList();
+	for (unsigned short i = 0; i < m_numGeometries; ++i)
+		m_pMaterials[i]->AttachToRenderable(&m_pGeometries[i]);
+	m_flags |= RND_MESH_FLAG_IS_INSTANCE;
+	m_pTemplate = pTemplate;
+}
 
 
 
@@ -884,23 +884,23 @@ void TRndMesh::DestroyPlatformSpecificBlendShapeData() // FUNCTION: SHH 0x1104c5
 
 
 
-// STUB: SHH 0x1104c5f0 // Geometry reference allocation and inherited render-state copying are unrecovered.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TRndMeshRef::CreateFromTemplate(const TRndMeshStatic* pTemplate) // FUNCTION: SHH 0x1104c5f0
+{
+	m_pTemplate = pTemplate;
+	m_pGeometries = new TRndGeometryRef[pTemplate->m_numGeometries];
+	CopyFlags(pTemplate);
+	AddStateFlag(0x80, 0);
+	AddStateFlag(0x1000000, 0);
+	for (unsigned short i = 0; i < pTemplate->m_numGeometries; ++i)
+	{
+		m_pGeometries[i].SetParent(this);
+		m_pGeometries[i].SetTransformParent(this);
+		m_pGeometries[i].SetTemplate(&pTemplate->m_pGeometries[i]);
+		pTemplate->m_pMaterials[i]->AttachToRenderable(&m_pGeometries[i]);
+		m_pGeometries[i].ClearSkinningFlags();
+	}
+	m_stateFlags -= 0x200;
+}
 
 
 
@@ -925,7 +925,30 @@ void TRndMeshRef::MapUnloadCleanup() // FUNCTION: SHH 0x1104c840
 
 
 
-// STUB: SHH 0x1104c8d0 // The model parent, bounds and static geometry initialization are unrecovered.
+void TRndMeshStatic::CreateFromTemplate(const TRndMeshStatic* pTemplate, const TResource<TRndModel>& pParentModel) // FUNCTION: SHH 0x1104c8d0
+{
+	CopyFlags(pTemplate);
+	m_lodBitField = pTemplate->m_lodBitField;
+	m_lodScale = pTemplate->m_lodScale;
+	TBoundBox boundBox;
+	TBoundSphere boundSphere;
+	pTemplate->GetBoundSphere(boundSphere);
+	pTemplate->GetBoundBox(boundBox);
+	InitBoundSphereAndBoundBox(boundSphere, boundBox);
+	if (pParentModel.IsPtrValid())
+	{
+		SetTransformParent(pParentModel.GetPtr());
+		SetParent(pParentModel.GetPtr());
+	}
+	_CreateFromTemplate(pTemplate);
+	for (unsigned short i = 0; i < m_numGeometries; ++i)
+	{
+		m_pGeometries[i].SetParent(this);
+		m_pGeometries[i].SetTransformParent(GetTransformParent());
+	}
+	if (m_pClothMesh)
+	{
+		m_pClothMesh->m_pParentMesh = this;
 
 
 
@@ -938,6 +961,25 @@ void TRndMeshRef::MapUnloadCleanup() // FUNCTION: SHH 0x1104c840
 
 
 
+		ASSERT(m_numGeometries == 1);
+		m_pClothMesh->m_pGeometry = m_pGeometries;
+	}
+	TRndStaticRenderable* pParent = const_cast<TRndStaticRenderable*>(m_pParent);
+	if (m_stateFlags & 0x2000)
+	{
+		if (pParent)
+			pParent->m_stateFlags += 0x2000;
+		for (unsigned short i = 0; i < m_numGeometries; ++i)
+			m_pGeometries[i].m_stateFlags += 0x2000;
+	}
+	else
+	{
+		if (pParent)
+			pParent->m_stateFlags -= 0x2000;
+		for (unsigned short i = 0; i < m_numGeometries; ++i)
+			m_pGeometries[i].m_stateFlags -= 0x2000;
+	}
+}
 
 
 
@@ -946,6 +988,45 @@ void TRndMeshRef::MapUnloadCleanup() // FUNCTION: SHH 0x1104c840
 
 
 
+void TRndMeshDynamic::CreateFromTemplate(const TRndMeshStatic* pTemplate, const TResource<TRndModel>& pParentModel) // FUNCTION: SHH 0x1104cdf0
+{
+	CopyFlags(pTemplate);
+	m_lodBitField = pTemplate->m_lodBitField;
+	m_lodScale = pTemplate->m_lodScale;
+	TBoundBox boundBox;
+	TBoundSphere boundSphere;
+	pTemplate->GetBoundBox(boundBox);
+	pTemplate->GetBoundSphere(boundSphere);
+	InitBoundSphereAndBoundBox(boundSphere, boundBox);
+	SetTemplateBoundSphere(boundSphere);
+	if (pParentModel.IsPtrValid())
+	{
+		SetParent(pParentModel.GetPtr());
+	}
+	_CreateFromTemplate(pTemplate);
+	for (unsigned short i = 0; i < m_numGeometries; ++i)
+	{
+		m_pGeometries[i].SetParent(this);
+		m_pGeometries[i].SetTransformParent(this);
+	}
+	TRndStaticRenderable* pParent = const_cast<TRndStaticRenderable*>(m_pParent);
+	if (m_stateFlags & 0x2000)
+	{
+		if (pParent)
+			pParent->m_stateFlags += 0x2000;
+		for (unsigned short i = 0; i < m_numGeometries; ++i)
+			m_pGeometries[i].m_stateFlags += 0x2000;
+	}
+	else
+	{
+		if (pParent)
+			pParent->m_stateFlags -= 0x2000;
+		for (unsigned short i = 0; i < m_numGeometries; ++i)
+			m_pGeometries[i].m_stateFlags -= 0x2000;
+	}
+	EnableFrustumCulling();
+	MakeSectorable();
+}
 
 
 
@@ -963,95 +1044,14 @@ void TRndMeshRef::MapUnloadCleanup() // FUNCTION: SHH 0x1104c840
 
 
 
+void TRndMesh::RestoreMaterialsFromTemplate() // FUNCTION: SHH 0x1104d300
+{ ASSERTMSG((m_flags & RND_MESH_FLAG_USES_CUSTOMIZED_MATERIAL)!=0, TString("Cannot restore materials. Call EnableMaterialCustomization first"));
+	ASSERTMSG(m_pTemplate, TString("m_pTemplate is NULL"));
+	ASSERTMSG(m_pMaterials, TString("m_pMaterials is NULL"));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x1104cdf0 // The model parent, bounds and dynamic geometry initialization are unrecovered.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x1104d300 // Template material ownership and restoration are unrecovered.
-
-
-
-
-
-
-
-
+	for (unsigned short i = 0; i < m_numGeometries; ++i)
+		m_pMaterials[i] = m_pTemplate->GetMaterial(i);
+}
 
 
 
@@ -1532,19 +1532,19 @@ void TRndMeshRef::SynchronizeForMultiThreading() // FUNCTION: SHH 0x1104e1d0
 // FUNCTION: SHH 0x1104f840 ??_ETRndMeshRef@@UAEPAXI@Z
 // FUNCTION: SHH 0x1104f880 ??_GTRndMesh@@UAEPAXI@Z
 // FUNCTION: SHH 0x1104f970 ??_ETRndGeometry@@UAEPAXI@Z
-// STUB: SHH 0x1104fa30 // The relevant class lifetime path has yet to emit this deleting destructor. ??_ETRndGeometryRef@@UAEPAXI@Z
-// STUB: SHH 0x1104ff30 // The geometry construction or copy path that emits this symbol is incomplete. ??4TRndGeometry@@QAEAAU0@ABU0@@Z
-// STUB: SHH 0x11050150 // The definition or original call that emits this symbol is unrecovered. ??4TRndRenderable@@QAEAAU0@ABU0@@Z
-// STUB: SHH 0x11050280 // The definition or original call that emits this symbol is unrecovered. ??4TRndVisualHintManager@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x1104fa30 ??_ETRndGeometryRef@@UAEPAXI@Z
+// FUNCTION: SHH 0x1104ff30 ??4TRndGeometry@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x11050150 ??4TRndRenderable@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x11050280 ??4TRndVisualHintManager@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x110505a0 ??_ETRndMeshStatic@@WDE@AEPAXI@Z
 // FUNCTION: SHH 0x110505b0 ??_ETRndMeshDynamic@@WEA@AEPAXI@Z
 
 
 // FUNCTION: SHH 0x1104f600 ??1TRndConvexHull@@QAE@XZ
-// STUB: SHH 0x1104f7b0 // The shared TRndRenderable implementation has no emitting call or vtable reference in this object. ?ClearSkinningFlags@TRndRenderable@@QAEXXZ
-// STUB: SHH 0x1104f8c0 // The shared TRndRenderable implementation has no emitting call or vtable reference in this object. ?SetParent@TRndRenderable@@QAEXPBUTRndStaticRenderable@@@Z
-// STUB: SHH 0x1104fa00 // The geometry-reference lifetime path and compiler emission are incomplete. ??1TRndGeometryRef@@UAE@XZ
-// STUB: SHH 0x11050320 // The source allocation site that emits this pool specialization is incomplete. ??$pool_new@UTRndClothMesh@@@@YAPAUTRndClothMesh@@XZ
+// FUNCTION: SHH 0x1104f7b0 ?ClearSkinningFlags@TRndRenderable@@QAEXXZ
+// FUNCTION: SHH 0x1104f8c0 ?SetParent@TRndRenderable@@QAEXPBUTRndStaticRenderable@@@Z
+// FUNCTION: SHH 0x1104fa00 ??1TRndGeometryRef@@UAE@XZ
+// STUB: SHH 0x11050320 ??$pool_new@UTRndClothMesh@@@@YAPAUTRndClothMesh@@XZ
 // FUNCTION: SHH 0x110503d0 ??$array_pool_new@UTRndGeometry@@@@YAPAUTRndGeometry@@I@Z
 // FUNCTION: SHH 0x110504e0 ??$array_pool_new@U?$TResource@UTRndMaterial@@@@@@YAPAU?$TResource@UTRndMaterial@@@@I@Z
 

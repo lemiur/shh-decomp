@@ -6,11 +6,10 @@
 #include "Chunk.h"
 #include "GO.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
-
-
-
-
-
+#include "ChunkSystem.h"
+#include "StdMem_Track.h"
+#include "../../GMesh/GMMesh.h"
+#include "../../../Slayer/StdGlobal/StdGlobalStream.h"
 enum { CHUNK_RANDOM_ORIENTATION = 2 };
 
 
@@ -86,8 +85,79 @@ void ChunkSystem::TChunkMeshTemplate::PreCache() // FUNCTION: SHH 0x10502ea0
 	m_chunkProps.PreCache();
 }
 
-// void ChunkSystem::TChunkMeshTemplate::Cleanup() // STUB: SHH 0x10502ef0 // Needs the retail control flow and member operations.
-// {
+void ChunkSystem::TChunkMeshTemplate::Cleanup() // FUNCTION: SHH 0x10502ef0
+{
+	for (int i = m_chunkMeshes.Length() - 1; i >= 0; --i)
+	{
+		if (m_chunkMeshes[i] < 0)
+			continue;
+
+		const TCachedChunkMesh* pMesh = static_cast<IChunkSystemManager*>(IChunkSystemManager::GetSingleton())->GetChunkMesh(m_chunkMeshes[i]);
+		if (pMesh && !Mem_DataIsInGlobalHeap(pMesh))
+		{
+			static_cast<IChunkSystemManager*>(IChunkSystemManager::GetSingleton())->ReleaseChunkMesh(m_chunkMeshes[i]);
+			m_chunkMeshes.Remove(i);
+		}
+	}
+
+	if (!Mem_DataIsInGlobalHeap(m_pMesh))
+	{
+		delete m_pMesh;
+		m_pMesh = 0;
+	}
+}
+
+bool ChunkSystem::TChunkMeshTemplate::Init() // FUNCTION: SHH 0x10503040
+{
+	if (!StrLen(m_meshSpec.m_file.GetFile(REMOVE_EXT)))
+		return false;
+
+	if (m_pMesh)
+		return true;
+
+	IStandard->base.pIF->pRes->Push_DepartmentWarningCategory(WARNING_EnvironmentalArt);
+	TGMMesh* pMesh = new TGMMesh();
+	bool loaded = pMesh->Load(m_meshSpec);
+	IStandard->base.pIF->pRes->Pop_DepartmentWarningCategory();
+
+	if (!loaded)
+	{
+		delete pMesh;
+		return false;
+	}
+
+	if (pMesh->m_pModel.CanBeStreamed())
+	{
+		TResource<TRndModel> pTemplate;
+		TFileName fileName;
+		m_meshSpec.GetResourceLockName(fileName);
+		IStandard->base.pIF->pRes->GetResource(pTemplate, fileName.GetFile(REMOVE_EXT), RESOURCETYPE_MODEL);
+		if (pTemplate.CanBeStreamed())
+		{
+			IStandard->base.pIF->pStreamMgr->RegisterInstanceCallback(pTemplate.m_pResBase, this, 0, IChunkSystemManager::StreamingCallbackLoad, IChunkSystemManager::StreamingCallbackActivate, IChunkSystemManager::StreamingCallbackDeactivate, IChunkSystemManager::StreamingCallbackUnload);
+		}
+	}
+
+	if (pMesh->m_pModel.IsPtrValid())
+	{
+		TArray<TRndMeshEntry> entries;
+		pMesh->m_pModel->GetMeshEntries(entries);
+		TGMMeshSpec chunkSpec = m_meshSpec;
+		int nEntries = entries.Length();
+		for (int i = 0; i < nEntries; ++i)
+		{
+			TRndMeshEntry& entry = entries[i];
+			int meshIdx = i; // NOTE: Original dead store recorded on PDB line 158 (R36).
+			chunkSpec.m_baseMeshName = entry.name;
+			int handle = static_cast<IChunkSystemManager*>(IChunkSystemManager::GetSingleton())->CacheChunkMesh(m_pMesh, chunkSpec, m_iSegment, false);
+			if (handle != -1)
+				m_chunkMeshes.Add(handle);
+		}
+	}
+
+	m_pMesh = pMesh;
+	return true;
+}
 
 
 
@@ -99,78 +169,6 @@ void ChunkSystem::TChunkMeshTemplate::PreCache() // FUNCTION: SHH 0x10502ea0
 
 
 
-
-
-
-
-
-
-
-// }
-
-// bool ChunkSystem::TChunkMeshTemplate::Init() // STUB: SHH 0x10503040 // Needs the retail control flow and member operations.
-// {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// }
 
 void ChunkSystem::TChunkMeshTemplate::SetupChunk(ChunkSystem::TChunk* chunk, IObject* source) const // FUNCTION: SHH 0x105034a0
 {
@@ -212,7 +210,7 @@ void ChunkSystem::TChunkMeshTemplate::XML_Serialize(TXMLPropertyFormatter& f) //
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x10503c90 ??1TRndMeshEntry@@QAE@XZ
 // FUNCTION: SHH 0x105044a0 ??_E?$TArray@UTRndMeshEntry@@@@UAEPAXI@Z
-// STUB: SHH 0x10503b70 ?GetMeshEntries@TRndModel@@QBEXAAU?$TArray@UTRndMeshEntry@@@@@Z // The header body needs the mesh initialization caller that emits it.
+// FUNCTION: SHH 0x10503b70 ?GetMeshEntries@TRndModel@@QBEXAAU?$TArray@UTRndMeshEntry@@@@@Z
 // FUNCTION: SHH 0x10503cb0 ??0?$TArray@UTRndMeshEntry@@@@QAE@XZ
 template TArray<TRndMeshEntry>::TArray();
 // FUNCTION: SHH 0x10503d30 ??1?$TArray@UTRndMeshEntry@@@@UAE@XZ

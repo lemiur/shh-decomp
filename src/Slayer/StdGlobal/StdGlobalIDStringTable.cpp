@@ -688,51 +688,51 @@ localization::TText TStringTable_Implementation::GetLocalText(const TIDString& k
 
 
 
-int TStringTable_Implementation::LoadNameTable(const char* pszFile, int tableID) // STUB: SHH 0x10ef37e0 // The name-table resource load and temporary lifetimes differ.
+int TStringTable_Implementation::LoadNameTable(const char* pszFile, int tableID) // STUB: SHH 0x10ef37e0 // 878/878 (97.3%): 4-byte frame size diff (0x1244 vs 0x1240) after m_NameTables[tableID].
 {
 	TTimerManager::PushTimer(const_cast<char*>(__FILE__), __LINE__, "LoadStringTables");
 
+	TResource<TTextReader> pReader;
 	TTextReaderParams params(0, 0, 0, 0);
-	params.bIgnoreEmptyLines = false;
-	TString tableName(pszFile);
+	int ret = -1;
+	TString strFile(pszFile);
 	Mem_PushCategory("String tables", MEMORYGROUP_PROGRAMMING);
-	TFileName fileName(tableName, LOWERCASE);
 	enum { TextReaderResource = 15, KeepLoaded = 0x1000 };
-	TResource<TTextReader> resource(IStandard->base.pIF->Res()->PreCache(TIDString(fileName.GetFile(REMOVE_EXT)), TextReaderResource, KeepLoaded));
-	IStandard->base.pIF->Res()->Lock(resource.GetResourceBase(), &params);
+	IStandard->base.pIF->pRes->PreCache(pReader, strFile, TextReaderResource, KeepLoaded);
+	IStandard->base.pIF->Res()->Lock(pReader.m_pResBase, &params);
 
 	if (m_NameTables.Length() > tableID)
 	{
 		if (m_NameTables[tableID])
-			m_NameTables[tableID]->Append(*resource);
+			m_NameTables[tableID]->Append(*pReader);
 		else
-			m_NameTables[tableID] = new TNameTable(*resource);
+			m_NameTables[tableID] = new TNameTable(*pReader);
 	}
 	else
 	{
 		while (m_NameTables.Length() != tableID)
 			m_NameTables.Add(0);
 
-		m_NameTables.Add(new TNameTable(*resource));
+		m_NameTables.Add(new TNameTable(*pReader));
 	}
 	m_NameTables[tableID]->m_tableFile = pszFile;
-	IStandard->base.pIF->Res()->Unlock(resource.GetResourceBase(), false, false);
-	int result = tableID;
+	IStandard->base.pIF->Res()->Unlock(pReader.m_pResBase, false, false);
+	ret = tableID;
 	Mem_PopCategory("String tables");
+
+
+
+
+
+
+
+
+
+
+
 	TTimerManager::PopTimer(const_cast<char*>(__FILE__), __LINE__);
-	return result;
+	return ret;
 }
-
-
-
-
-
-
-
-
-
-
-
 
 
 const char* TStringTable_Implementation::GetName(const TIDString& key, int tableID) const // FUNCTION: SHH 0x10ef3b50

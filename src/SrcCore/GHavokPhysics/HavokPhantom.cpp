@@ -153,7 +153,7 @@ physics::TPhantom::~TPhantom() // FUNCTION: SHH 0x10f92970
 	m_phantom->removeReference();
 	m_phantom = 0;
 }
-TMatrix4 physics::TPhantom::GetWorldTransform() const // STUB: SHH 0x10f92a50 // retail frame size 0xbc vs ours 0x4 (m_motionState/getTransform helper)
+TMatrix4 physics::TPhantom::GetWorldTransform() const // FUNCTION: SHH 0x10f92a50
 {
 	return ToSlayerTransform(m_phantom->getTransform());
 }
@@ -485,8 +485,8 @@ void physics::TPhantom::SetActive() // FUNCTION: SHH 0x10f93840
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x10f93f00 ??_GTPhantom@physics@@UAEPAXI@Z
-// STUB: SHH 0x10f93f40 ??_EhkpCdBodyPairCollector@@UAEPAXI@Z // operator delete inline depth (+0xc stack frame)
-// STUB: SHH 0x10f94060 ??_GhkpAllCdBodyPairCollector@@UAEPAXI@Z // operator delete inline depth (+0xc stack frame)
+// FUNCTION: SHH 0x10f93f40 ??_GhkpCdBodyPairCollector@@UAEPAXI@Z
+// FUNCTION: SHH 0x10f94060 ??_GhkpAllCdBodyPairCollector@@UAEPAXI@Z
 // FUNCTION: SHH 0x10f94760 ??_EhkpPhantomOverlapListener@@UAEPAXI@Z
 // FUNCTION: SHH 0x10f94a10 ??_GTPhantomOverlapListener@physics@@UAEPAXI@Z
 

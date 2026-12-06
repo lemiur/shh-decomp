@@ -2,6 +2,7 @@
 #define RNDVISUALHINT_ADDLIGHT_H
 
 #include "RndVisualHint.h"
+#include "../RndColor.h"
 #include "../system/RndMemory.h"
 #include "../../../Standard/StdMemory.h"
 
@@ -44,7 +45,7 @@ public:
 	TRndColor* GetAmbient() { return m_pAmbient; }
 	TRndTexture* GetRadianceTexture() { return m_pRadianceTexture; }
 	float GetBeautyStrength() { return m_beautyStrength; }
-	float GetSunStrength() { return m_sunStrength; }
+	float GetSunStrength() { return m_sunStrength; } void SetSunStrength(float sunStrength) { m_sunStrength = sunStrength; }
 };
 
 struct TRndVisualHintT_AddLight : public TRndVisualHintP_AddLight
@@ -75,5 +76,26 @@ struct TRndVisualHintT_LightBatch : public TRndVisualHint
 	static void* operator new(size_t size) { return TRndStackPool::Alloc(size, RND_MEM_ALIGN_16); }
 	static void operator delete(void*) {}
 };
+
+inline TRndVisualHintP_AddLight::TRndVisualHintP_AddLight(const TRndLight* pLight, TRndTexture* pRadianceTexture, float beautyStrength, unsigned int numAmbient)
+{
+	TRndColor* pAmbient = 0;
+	if (numAmbient)
+		pAmbient = new TRndColor[numAmbient];
+	m_pLight = pLight;
+	m_pAmbient = pAmbient;
+	m_pRadianceTexture = pRadianceTexture;
+	m_beautyStrength = beautyStrength;
+	m_sunStrength = 1.0f;
+	m_type = RND_VISUALHINT_ADDLIGHT;
+	m_lifespan = RND_VISUALHINTLIFE_PERSISTENT;
+}
+
+inline TRndVisualHintP_AddLight::~TRndVisualHintP_AddLight()
+{
+	delete[] m_pAmbient;
+	m_pAmbient = 0;
+	m_pRadianceTexture = 0;
+}
 
 #endif

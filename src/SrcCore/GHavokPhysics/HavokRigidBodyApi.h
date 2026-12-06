@@ -25,7 +25,7 @@ __declspec(align(16)) class hkTransform
 {
 public:
 	hkTransform() {} hkTransform(const hkQuaternion& q, const hkVector4& t); void get4x4ColumnMajor(float* p) const;
-	const hkVector4& getTranslation() const { return m_translation; } void setIdentity() { m_rotation.setIdentity(); m_translation.setZero4(); } void setTranslation(const hkVector4& t) { m_translation.m_quad.m128_f32[0] = t.m_quad.m128_f32[0]; m_translation.m_quad.m128_f32[1] = t.m_quad.m128_f32[1]; m_translation.m_quad.m128_f32[2] = t.m_quad.m128_f32[2]; m_translation.m_quad.m128_f32[3] = t.m_quad.m128_f32[3]; }
+	const hkVector4& getTranslation() const { return m_translation; } const hkRotation& getRotation() const { return m_rotation; } const hkVector4& getColumn(int i) const { return m_rotation.getColumn(i); } void setIdentity() { m_rotation.setIdentity(); m_translation.setZero4(); } void setTranslation(const hkVector4& t) { m_translation.m_quad.m128_f32[0] = t.m_quad.m128_f32[0]; m_translation.m_quad.m128_f32[1] = t.m_quad.m128_f32[1]; m_translation.m_quad.m128_f32[2] = t.m_quad.m128_f32[2]; m_translation.m_quad.m128_f32[3] = t.m_quad.m128_f32[3]; }
 
 private:
 	hkRotation m_rotation;
@@ -269,6 +269,7 @@ public:
 	hkBool isActive() const;
 	void activate();
 	void deactivate();
+	void addCollisionListener(class hkpCollisionListener* cl);
 };
 
 class hkpRigidBody : public hkpEntity
@@ -314,7 +315,11 @@ public:
 
 __declspec(align(16)) class hkQsTransform {
 public: // Transform export
-	hkQsTransform() {} hkQsTransform(const hkQsTransform& other); void setIdentity(); void setInverse(const hkQsTransform& a); void setMul(const hkQsTransform& a, const hkQsTransform& b); void get4x4ColumnMajor(float* matrix) const; hkBool set4x4ColumnMajor(const float* p); hkQsTransform& operator=(const hkQsTransform& transform); void setTranslation(const hkVector4& t) { m_translation = t; } void setRotation(const hkVector4& r) { m_rotation = r; } void setScale(const hkVector4& s) { m_scale = s; } const hkVector4& getTranslation() const { return m_translation; } const hkQuaternion& getRotation() const { return *reinterpret_cast<const hkQuaternion*>(&m_rotation); } const hkVector4& getScale() const { return m_scale; }
+	hkQsTransform() {} inline hkQsTransform(const hkQsTransform& other) { m_translation = other.m_translation; m_rotation = other.m_rotation; m_scale = other.m_scale; } // FUNCTION: SHH 0x10f8fdd0
+	inline void setIdentity() { m_translation.setZero4(); m_rotation.set(0.0f, 0.0f, 0.0f, 1.0f); m_scale.set(1.0f, 1.0f, 1.0f, 1.0f); } // FUNCTION: SHH 0x10f8fcb0
+	void setInverse(const hkQsTransform& a); void setMul(const hkQsTransform& a, const hkQsTransform& b); void get4x4ColumnMajor(float* matrix) const; hkBool set4x4ColumnMajor(const float* p);
+	inline hkQsTransform& operator=(const hkQsTransform& transform) { m_translation = transform.m_translation; m_rotation = transform.m_rotation; m_scale = transform.m_scale; return *this; } // FUNCTION: SHH 0x10f8fec0
+	void setTranslation(const hkVector4& t) { m_translation = t; } void setRotation(const hkVector4& r) { m_rotation = r; } void setScale(const hkVector4& s) { m_scale = s; } const hkVector4& getTranslation() const { return m_translation; } const hkQuaternion& getRotation() const { return *reinterpret_cast<const hkQuaternion*>(&m_rotation); } const hkVector4& getScale() const { return m_scale; }
 	hkVector4 m_translation; /* +0x000 */
 	hkVector4 m_rotation; /* +0x010 */
 	hkVector4 m_scale; /* +0x020 */
@@ -388,7 +393,7 @@ namespace physics
 {
 void SetAllocationMark(int mark);
 void ClearAllocationMark();
-TMatrix4 ToSlayerTransform(const hkTransform& tm);
+inline TVector ToSlayerVector(const hkVector4& v); inline TMatrix4 ToSlayerTransform(const hkTransform& tm) { TMatrix4 out; const hkVector4& col0 = tm.getColumn(0); const hkVector4& col1 = tm.getColumn(1); const hkVector4& col2 = tm.getColumn(2); out.rx.Set(col0(0), col0(1), col0(2)); out.ry.Set(col1(0), col1(1), col1(2)); out.rz.Set(col2(0), col2(1), col2(2)); out.rl = ToSlayerVector(tm.getTranslation()); return out; }
 hkTransform ToHavokTransform(const TMatrix4& tm);
 inline TVector CastVector(const hkVector4& v) { return TVector(v(0), v(1), v(2)); } inline TVector ToSlayerVector(const hkVector4& v) { static const float METER_TO_INCH = 39.37007874f; hkVector4 converted; converted = v; converted.mul4(METER_TO_INCH); return CastVector(converted); }
 hkVector4 ToHavokVector(const TVector& v);

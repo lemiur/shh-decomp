@@ -15,47 +15,139 @@ void TNMPathNodeManager::CleanupList() // FUNCTION: SHH 0x10073f90
 
 
 
-// STUB: SHH 0x10073fb0 // The adjacency-building pass still needs the edge attributes and degeneracy checks. (void TNMPathNodeManager::GeneratePathNodeList())
+void TNMPathNodeManager::GeneratePathNodeList() // FUNCTION: SHH 0x10073fb0
+{
+	TNavMesh* pNavmesh = TNavMesh::GetSingleton();
+	if (!pNavmesh)
+		return;
 
 
+	int nTotalPathNodes = 0;
+	for (unsigned char areaidx = 0; areaidx < pNavmesh->m_AreaList.Length(); ++areaidx)
+		nTotalPathNodes += pNavmesh->m_AreaList[areaidx].m_EdgeList.Length();
 
+	unsigned char lastareaidx = 0xff;
 
 
+	s_dNodeList.Reserve(nTotalPathNodes);
+	for (unsigned char areaidx = 0; areaidx < pNavmesh->m_AreaList.Length(); ++areaidx)
+	{
+		TNMArea* pArea = &pNavmesh->m_AreaList.At(areaidx);
 
+		for (unsigned short edgeidx = 0; edgeidx < pArea->m_EdgeList.Length(); ++edgeidx)
+		{
+			TNMEdge* pEdge = &pArea->m_EdgeList.At(edgeidx);
+			unsigned short nEdgeAtrIdx = pEdge->GetAtrIdx();
+			TNMEdgeAtr* pEdgeAtr = &pArea->m_EdgeAtrList.At(nEdgeAtrIdx);
 
+			unsigned int pnidx = s_dNodeList.Add(TNM_PathNode());
+			TNM_PathNode& pPN = s_dNodeList.At(pnidx);
 
 
+			pPN.m_data.m_area = areaidx;
+			pPN.m_data.m_edge = edgeidx;
+			pPN.m_fCost = (float)(pEdgeAtr->m_Cost / 100.0);
+			pPN.m_nNumConnections = 0;
+			pPN.m_fHeat = 0.0f;
+			pPN.m_flags = 0;
 
 
+			TVector& v1 = pArea->m_VertList[pEdge->m_nV[0]];
+			TVector& v2 = pArea->m_VertList[pEdge->m_nV[1]];
+			pPN.m_vLocation.Set(v1 + ((v2 - v1) * 0.5));
 
 
 
 
+			if (!pEdge->GetAreaFace1().IsValid() || !pEdge->GetAreaFace2().IsValid())
 
+				pPN.m_flags = 2;
 
 
 
+			if (lastareaidx != areaidx)
+			{
+				m_dPathNodeAreaBaseIdx[areaidx] = pnidx;
+				lastareaidx = areaidx;
+			}
+		}
+	}
 
 
+	for (unsigned int pnidx = 0; pnidx < (unsigned int)s_dNodeList.Length(); ++pnidx)
+	{
+		TNM_PathNode* pPN = &s_dNodeList.At(pnidx);
+		unsigned char PathNodeEdgeAreaIdx = pPN->m_data.GetAreaIndex();
+		unsigned short PathNodeEdgeIdx = pPN->m_data.GetEdgeIndex();
+		TNMEdgeAtr* pPathNodeEdgeAttr = pNavmesh->GetEdgeAttribute(pPN->m_data);
+		TNMArea* pPathNodeArea = &pNavmesh->m_AreaList.At(PathNodeEdgeAreaIdx);
+		TNMEdge* pPathNodeEdge = &pPathNodeArea->m_EdgeList.At(PathNodeEdgeIdx);
+		unsigned short nEdgeAtrIdx = pPathNodeEdge->GetAtrIdx();
+		pPN->id = pnidx;
 
+		unsigned int VertIdxA1 = pPathNodeEdge->m_nV[0];
+		unsigned int VertIdxA2 = pPathNodeEdge->m_nV[1];
+		TVector& Va1 = pPathNodeArea->m_VertList.At(VertIdxA1);
+		TVector& Va2 = pPathNodeArea->m_VertList.At(VertIdxA2);
 
 
+		TNMFaceLocater ConnectedFaces[2] = {
+			pPathNodeEdge->m_areaface[0],
 
 
+			pPathNodeEdge->m_areaface[1] };
+		for (unsigned char face = 0; face < 2; ++face)
+		{
+			unsigned char ConFaceAreaidx = ConnectedFaces[face].GetAreaIndex();
+			unsigned short ConFaceFaceidx = ConnectedFaces[face].GetFaceIndex();
+			if (ConFaceFaceidx == 0xffff || ConFaceAreaidx == 0xff)
+				continue;
 
+			TNMArea* pConnectedFaceArea = &pNavmesh->m_AreaList.At(ConFaceAreaidx);
+			TNMFace* pConnectedFace = &pConnectedFaceArea->m_FaceList.At(ConFaceFaceidx);
 
 
+			unsigned char nMatches = 0;
+			for (unsigned char ConFaceEdgeIdx = 0; ConFaceEdgeIdx < 3; ++ConFaceEdgeIdx)
+			{
+				unsigned short faceedgeidx = pConnectedFace->GetEdgeIdx(ConFaceEdgeIdx);
+				TNMEdge* pFaceEdge = &pConnectedFaceArea->m_EdgeList.At(faceedgeidx);
 
+				unsigned int VertIdxB1 = pFaceEdge->m_nV[0];
+				unsigned int VertIdxB2 = pFaceEdge->m_nV[1];
+				TVector& Vb1 = pConnectedFaceArea->m_VertList.At(VertIdxB1);
+				TVector& Vb2 = pConnectedFaceArea->m_VertList.At(VertIdxB2);
 
 
 
 
+				if (pNavmesh->EdgesMatch(Va1, Va2, Vb1, Vb2))
+				{
+					++nMatches;
+					continue;
+				}
 
 
 
+				if (pPN->m_nNumConnections < 4)
+					pPN->m_dConnections[pPN->m_nNumConnections++] = m_dPathNodeAreaBaseIdx[ConFaceAreaidx] + faceedgeidx;
 
 
+				else
+				{
+					if (nMatches == 2) ASSERTMSG(0, "A NAVMESH FACE IS DEGENERATE\n\t\t two of three edges are the same");
 
+					if (nMatches == 3)
+					{
+						ASSERTMSG(0, "A NAVMESH FACE IS DEGENERATE\n\t\t all three edges are the same. Oy!");
+					}
+					else
+					{	ASSERTMSG(0, "A NAVMESH EDGE IS CONNECTED TO 2 FACES THAT DO NOT CONTAIN THE EDGE!\n\tSomeone ignored the export warning:\n\t\tBAD NAV MESH: More than two nav mesh faces are sharing the same edge!!!\n\t\t\t ABORT NOW or crash later.. your choice.");
+					}
+				}
+			}
+		}
+	}
 
 
 
@@ -93,100 +185,8 @@ void TNMPathNodeManager::CleanupList() // FUNCTION: SHH 0x10073f90
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	s_bGenerated = true;
+}
 
 
 

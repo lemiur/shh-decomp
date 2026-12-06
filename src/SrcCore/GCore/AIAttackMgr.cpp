@@ -27,7 +27,7 @@ TArray<int> TAIAttackMgr::TDecisionGroup::s_dRetreat;
 #include "AIMgr.h"
 #include "GObjects/GCharGrappling.h"
 
-
+#define LOG_TRANS_INFO(msg) if (IStandard->base.pIF->pDynamicParams->logTransInfo) Log(msg)
 
 
 
@@ -275,15 +275,15 @@ void TAIAttackMgr::UpdateCurrentAttack(float fElapsed) // STUB: SHH 0x105e6ab0
 
 	if (m_pCurrentAttack && !m_pAI->m_pCharacter->m_script->IsCurSequence(m_pCurrentAttack->GetSeqIndex()))
 	{
-		TAttackInfo info;
-		if (!GetInfo(m_pCurrentAttack, info))
+		TAttackInfo attackInfo;
+		if (!GetInfo(m_pCurrentAttack, attackInfo))
 			return;
 
-		float fDelay = TGO::RandInRange(info.delaymin, info.delaymax);
-		float fReadyTime = TAITools::GetElapsedTime() + fDelay;
-		short nSeqIndex = m_pCurrentAttack->GetSeqIndex();
-		m_dMoveDelayMap.Set(nSeqIndex, fReadyTime);
+		float fDelay = TGO::RandInRange(attackInfo.delaymin, attackInfo.delaymax);
+		m_dMoveDelayMap.Set(m_pCurrentAttack->GetSeqIndex(), TAITools::GetElapsedTime() + fDelay);
 		m_pCurrentAttack = 0;
+
+
 	}
 
 
@@ -547,136 +547,136 @@ bool TAIAttackMgr::IsAttackValid(scripting::TSequence* pSequence) // FUNCTION: S
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TAIAttackMgr::ValidateTrans(const TAITrans& trans) // FUNCTION: SHH 0x105e7420
+{
+	const scripting::TSequence* pSequence = trans.pSequence;
+	TAttackInfo attackInfo;
+	GetInfo(pSequence, attackInfo);
+
+	float fDelayUntil = 0.0f;
+	if (pSequence && m_dMoveDelayMap.Get(pSequence->GetSeqIndex(), fDelayUntil) && fDelayUntil > TAITools::GetElapsedTime())
+	{
+		if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+			LOG_TRANS_INFO(TString("AI rejected \"%s\" because it is delayed until at least %.2f", pSequence->GetName(), fDelayUntil));
+		return false;
+	}
+
+	if (TGO::Rand(1.0f) > attackInfo.probability)
+	{
+		if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+			LOG_TRANS_INFO(TString("AI rejected \"%s\" because probability of %.2f failed", pSequence->GetName(), attackInfo.probability));
+		return false;
+	}
+
+	if ((attackInfo.flags & 0x2000) && m_fThrowWaitTime > 0.0f && !attackInfo.weaponName.IsEmpty())
+	{
+		if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+			LOG_TRANS_INFO(TString("AI rejects \"%s\" because the AI threw an item and wants to delay doing ranged moves for a while.", pSequence->GetName()));
+		return false;
+	}
+
+	if (!(attackInfo.flags & 0x3000) && m_pAI->GetAttributes()->Get_AttacksRequireWalkable() && !m_pAI->GetBrain()->Get_TargetIsWalkable() && !IsMySequence(_sqcat_suspended))
+	{
+		if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+			LOG_TRANS_INFO(TString("AI rejects \"%s\" because the target cannot be walked to directly.", pSequence->GetName()));
+		return false;
+	}
+
+	if (!m_pCharacter->m_script->m_scriptData->pState->IsCategory(pSequence, _sqcat_attack))
+	{
+		if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+			LOG_TRANS_INFO(TString("AI rejects \"%s\" because it is not a _seq_attack.", pSequence->GetName()));
+		return false;
+	}
+
+	if (!IsRangeOK(trans, attackInfo))
+	{
+		if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+			LOG_TRANS_INFO(TString("AI rejects \"%s\" because it's not in an acceptable range.", pSequence->GetName()));
+		return false;
+	}
+
+	if (attackInfo.flags & 0x2)
+	{
+		if (m_lastEnemyAttackFlags & 0x1004002)
+		{
+			if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+				LOG_TRANS_INFO(TString("AI rejects \"%s\" because the enemy is doing a NoDodge or Dodge flagged move.", pSequence->GetName()));
+			return false;
+		}
+		if (!(attackInfo.flags & 0x100000) && !IsEnemySequence(_sqcat_attack))
+		{
+			if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+				LOG_TRANS_INFO(TString("AI rejects \"%s\" because the enemy is not attacking.", pSequence->GetName()));
+			return false;
+		}
+	}
+
+	if ((attackInfo.flags & 0x1) && !DoGrabs(true))
+	{
+		if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+			LOG_TRANS_INFO(TString("AI rejected \"%s\" because grabs are not currently valid.", pSequence->GetName()));
+		return false;
+	}
+
+	if (m_pCharacter->m_script->m_scriptData->pState->IsCategory(pSequence, _sqcat_counter) && m_bPlanningCounter && !m_bCurrentlyCountering)
+	{
+		if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+			LOG_TRANS_INFO(TString("AI rejects \"%s\" because it is a counter move and the AI is not currently planning to counter.", pSequence->GetName()));
+		return false;
+	}
+
+	if ((attackInfo.flags & 0x4000000) && !(attackInfo.flags & 0x100000))
+	{
+		if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+			LOG_TRANS_INFO(TString("AI rejects \"%s\" because it's a dead taunt.", pSequence->GetName()));
+		return false;
+	}
+
+	if (!(attackInfo.flags & 0x400) && (attackInfo.flags & 0x800) && !m_bCanAttackHelpless)
+	{
+		if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+			LOG_TRANS_INFO(TString("AI rejects \"%s\" because it is a helpless move.", pSequence->GetName()));
+		return false;
+	}
+
+	if (!(attackInfo.flags & 0xc04) && (IsEnemyDown() || m_pAI->GetBrain()->Get_EnemyRecoverTime() > TAITools::GetElapsedTime()))
+	{
+		if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+			LOG_TRANS_INFO(TString("AI rejects \"%s\" because the enemy is temporarily disabled.", pSequence->GetName()));
+		return false;
+	}
+
+	if ((attackInfo.flags & 0x20) && !(attackInfo.flags & 0x100000) && !GetCurrentEnemy()->Health_Critical())
+	{
+		if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+			LOG_TRANS_INFO(TString("AI rejects \"%s\" because it is a kill attack and the enemy is not low on health.", pSequence->GetName()));
+		return false;
+	}
+
+	if (attackInfo.bias <= 0.0f)
+	{
+		if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+			LOG_TRANS_INFO(TString("AI rejects \"%s\" because the bias is 0.f", pSequence->GetName()));
+		return false;
+	}
+
+	if (!m_pAI->GetBrain()->Get_TargetVisibleFromEye() && !(attackInfo.flags & 0x1000))
+	{
+		if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+			LOG_TRANS_INFO(TString("AI rejects \"%s\" because the target is not visible and this is teleport attack.", pSequence->GetName()));
+		return false;
+	}
+
+	if (m_pAI->m_pCharacter->SpecialHandleTrans(trans))
+	{
+		if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+			LOG_TRANS_INFO(TString("AI was requested not to handle Trans by project-specific override, but using SpecialHandleTrans."));
+		return false;
+	}
+
+	return true;
+}
 
 
 

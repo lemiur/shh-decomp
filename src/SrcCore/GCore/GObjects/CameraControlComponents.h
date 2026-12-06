@@ -141,8 +141,8 @@ struct TPrimaryFocus { // FUNCTION: SHH 0x10483690
     void GetFocalPoint(TVector& point) { point = m_focalPoint; } // cameracontrolcomponents.h:141
     float GetRadius() { return m_point.GetRadius(); } // cameracontrolcomponents.h:142
     void GetBoundBox(TBoundBox&);
-    void GetBoundSphere(TSphere& sphere); // cameracontrolcomponents.h:144
-    bool IsActive(); // cameracontrolcomponents.h:145
+    void GetBoundSphere(TSphere& sphere) { sphere.center = m_focalPoint; sphere.radius = m_point.GetRadius(); } // cameracontrolcomponents.h:144
+    bool IsActive() { return m_bActive; } // cameracontrolcomponents.h:145
     TString GetDebugString(); // cameracontrolcomponents.cpp:1922
     TObjectPoint m_point; /* +0x000 */ // check alignment (holds TPropVector)
     TVector m_focalPoint; /* +0x050 */ // check alignment
@@ -393,7 +393,7 @@ struct TCamComPrimaryFocusList : public TCameraControlComponentBase /* +0x0 */, 
     virtual void RenderCameraDebug(); // cameracontrolcomponents.cpp:288
 
 
-    float GetRadius(); // cameracontrolcomponents.h:396
+    float GetRadius() { return m_sphere.radius; } // cameracontrolcomponents.h:396
     TObjectPoint* GetPrimaryFocusPoint(); // cameracontrolcomponents.cpp:268
     TSphere m_sphere; /* +0x008 */
     TArray<TPrimaryFocus> m_dFocusList; /* +0x018 */

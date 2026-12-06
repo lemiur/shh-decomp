@@ -142,189 +142,188 @@ void IAlex::PreCache() // FUNCTION: SHH 0x10cc94d0
 	}
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "../../SrcCore/GCore/GObjects/IWoundManager.h"
+#include "../../SrcCore/GCore/GObjects/WpnComAmmo.h"
+#include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../../SrcCore/GCore/GObjects/IWeapon.h"
+#include "../../SrcCore/GCore/GObjects/InstanceProperties.h"
+#include "../../SrcCore/GCore/GObjects/CharacterInventory.h"
+#include "../../SrcCore/GScriptCore/ScriptCharacter.h"
+
+bool IAlex::Init() // STUB: SHH 0x10cc96d0
+{
+	if (!ICharacterSilentHill::Init())
+		return false;
+
+	if (!Mem_IsInLevelHeap())
+	{
+		const InstanceTemplates::TXMLPropertyTemplate* pTemplate = FindPropertyTemplate(TIDString("AlexStatic"));
+		if (pTemplate)
+		{
+			TFlashlightProperties* pFlashlightProps = m_LightFlashlight.GetProperties();
+			TFlashlightProperties* pTemplateFlashlightProps = ((IAlex*)pTemplate->GetInstance())->m_LightFlashlight.GetProperties();
+			*pFlashlightProps = *pTemplateFlashlightProps;
+
+			TFlashlightOmniProperties* pOmniProps = m_LightFlashlight.GetOmniProperties();
+			TFlashlightOmniProperties* pTemplateOmniProps = ((IAlex*)pTemplate->GetInstance())->m_LightFlashlight.GetOmniProperties();
+			pTemplateOmniProps->m_bRenderingNow = false;
+			*pOmniProps = *pTemplateOmniProps;
+		}
+
+		void* pSkeletonInstance = m_pMesh->GetSkelInst();
+		m_pFootIK = new TFootIK(pSkeletonInstance, this);
+		m_pHeldItemIK = new THeldItemIK(pSkeletonInstance, this);
+		TAnimationAPI::Skel_RegisterCallback(pSkeletonInstance, m_pFootIK);
+		TAnimationAPI::Skel_RegisterCallback(pSkeletonInstance, m_pHeldItemIK);
+		m_pMesh->m_updateIK = true;
+		m_pMesh->ForceIKUpdate();
+
+		if (TGO::GetPlayer() == this)
+		{
+			InitFlashlight();
+			SetManagerFlags(managerFlags | 8);
+		}
+	}
+
+	return true;
+}
+
+void IAlex::LoadCostume() // FUNCTION: SHH 0x10cc9950
+{
+	if (m_sCostumeIndex == 0)
+	{
+		if (IStandard->base.pIF->pStaticParams->costumeIndex == 0)
+			return;
+		m_sCostumeIndex = IStandard->base.pIF->pStaticParams->costumeIndex;
+	}
+
+	if (m_pCostumeModel.IsPtrValid())
+		IStandard->base.pIF->Res()->Unlock(m_pCostumeModel.m_pResBase, true, false);
+
+	TFileName resName(pBaseInformation->m_dMeshData[m_sCostumeIndex].m_pMeshNameHR, LOWERCASE);
+	TResource<TRndModel> pTemplate;
+	IStandard->base.pIF->Res()->GetResource(pTemplate, resName, RESOURCETYPE_MODEL);
+	IStandard->base.pIF->Res()->Lock(pTemplate.m_pResBase, 0);
+	m_pCostumeModel.Allocate(RESOURCETYPE_MODEL);
+	m_pCostumeModel->CreateFromTemplate(pTemplate, 0);
+}
+
+void IAlex::ReplaceModelWithCostume() // FUNCTION: SHH 0x10cc9b00
+{
+	if (m_sCostumeIndex == 0)
+		return;
+	if (m_pMesh->m_pModel == m_pCostumeModel)
+		return;
+
+	if (m_pMesh->m_pModel.IsPtrValid())
+	{
+		m_pMesh->m_pModel->RemoveFromAllRenderLists();
+		m_pMesh->m_pModel->VisualHint_RemoveLights();
+	}
+
+	if (!m_pOriginalModel.IsPtrValid())
+		m_pOriginalModel = m_pMesh->m_pModel;
+
+	m_pMesh->m_pModel = m_pCostumeModel;
+	m_pMesh->RemapSkeleton();
+	m_pMesh->m_pModel->SetAsCharacter();
+	m_pMesh->m_pModel->AddToRenderList(TRndScene::GetDefaultWorldListID(), 0);
+	m_pMesh->m_pModel->EnableMotionBlur();
+
+	if (m_idsVariationName.IsEmpty())
+		m_idsVariationName = TIDStringLiteral("Default");
+	static_cast<ICharacterVariationManager*>(ICharacterVariationManager::GetSingleton())->InitCharacterVariation(this);
+	static_cast<IWoundManager*>(IWoundManager::GetSingleton())->ResetCharacterWounds(this, false);
+	static_cast<IWoundManager*>(IWoundManager::GetSingleton())->InitCharacterWounds(this);
+}
+
+static inline TEInterface* IEngine() { return IStandard->base.pIF; }
+void IAlex::LoadPickupsFromRelaunch() // FUNCTION: SHH 0x10cccaa0
+{
+	TString& savedPickups = IEngine()->pStaticParams->savedPickups;
+	if (savedPickups.IsEmpty())
+		return;
+
+	TArray<TString> dPickupList;
+	savedPickups.GetDelimited(dPickupList, ',', false);
+	Inventory()->IsLoading(true);
+
+	for (int i = 0, num = dPickupList.Length(); i < num; ++i)
+	{
+		TArray<TString> dPickupInfo;
+		dPickupList[i].GetDelimited(dPickupInfo, ':', false);
+		if (dPickupInfo.Length() < 4)
+			continue;
+
+		TIDString name(*dPickupInfo[0]);
+		int iWeaponId = TWeaponManager::GetInstance()->GetWeaponID(name);
+		IPickup* pPickup = LoadInventoryItem(iWeaponId, 0, false, true);
+		IWeapon* pWeapon = rtti_cast<IWeapon>(pPickup);
+		if (pWeapon && pWeapon->Weapon_HasRangedComponent())
+		{
+			int ammoInClip = AToI(*dPickupInfo[1]);
+			int unloadedAmmo = AToI(*dPickupInfo[2]);
+			int maxClipAmmo = AToI(*dPickupInfo[3]);
+			TArray<TWeaponComponentBase*> dComponentList;
+			pWeapon->GetComponents("Ammo", dComponentList);
+			if (dComponentList.Length() > 0)
+			{
+				TWeaponComponentAmmo* pAmmo = (TWeaponComponentAmmo*)dComponentList[0];
+				pAmmo->SetCurrentAmmoInClip(ammoInClip);
+				pAmmo->SetUnloadedAmmo(unloadedAmmo);
+				pAmmo->SetAmmoPerClip(maxClipAmmo);
+				pAmmo->SetAmmoToReload(maxClipAmmo);
+				pAmmo->SetMaxUnloadedAmmo(maxClipAmmo * 2);
+			}
+		}
+	}
+
+	Inventory()->IsLoading(false);
+}
+
+void IAlex::UpgradePickupsFromRelaunch() // FUNCTION: SHH 0x10ccce70
+{
+	if (Inventory()->FindByName("ceremonialdagger"))
+		m_script->Weapon_Upgrade("largeknife", "ceremonialdagger");
+	if (Inventory()->FindByName("crowbar"))
+		m_script->Weapon_Upgrade("pipe", "crowbar");
+	if (Inventory()->FindByName("pulaskiaxe"))
+		m_script->Weapon_Upgrade("axe", "pulaskiaxe");
+	if (Inventory()->FindByName("upgrade_pistol"))
+		m_script->Weapon_Upgrade("pistol", "upgrade_pistol");
+	if (Inventory()->FindByName("upgrade_shotgun"))
+		m_script->Weapon_Upgrade("shotgun", "upgrade_shotgun");
+	if (Inventory()->FindByName("upgrade_rifle"))
+		m_script->Weapon_Upgrade("rifle", "upgrade_rifle");
+}
+
+bool IAlex::PrecachePickupsFromRelaunch() // FUNCTION: SHH 0x10ccd0e0
+{
+	if (!IEngine()->pStaticParams)
+		return false;
+	TString& savedPickups = IEngine()->pStaticParams->savedPickups;
+	if (savedPickups.IsEmpty())
+		return false;
+
+	TArray<TString> dPickupList;
+	savedPickups.GetDelimited(dPickupList, ',', false);
+	for (int i = 0, num = dPickupList.Length(); i < num; ++i)
+	{
+		TArray<TString> dPickupInfo;
+		dPickupList[i].GetDelimited(dPickupInfo, ':', false);
+		if (dPickupInfo.Length() < 3)
+			continue;
+		TWeaponManager::GetInstance()->PreCache(*dPickupInfo[0]);
+	}
+	return true;
+}
+
+void IAlex::XML_Serialize(InstanceTemplates::TXMLPropertyTemplate& t) // FUNCTION: SHH 0x10ccd380
+{
+	IObject::XML_Serialize(t);
+	t.GetFormattter().XML_Element("Flashlight", m_LightFlashlight, 0, "id");
+}
 
 
 
@@ -909,10 +908,8 @@ void IAlex::AddLightEffectToFlashlight() // FUNCTION: SHH 0x10ccc720
 
 
 
-static inline TEInterface* IEngine()
-{
-	return IStandard->base.pIF;
-}
+
+
 
 #include "../../Slayer/Engine/eShellManager/input/input.h"
 #include <dinput.h>
@@ -1292,6 +1289,9 @@ void IAlex::Event_CineEnd() // FUNCTION: SHH 0x10ccd410
 
 
 
+
+
+
 void IAlex::PreCacheSecondaryModel(const char* modelName) // FUNCTION: SHH 0x10cce7b0
 {
 
@@ -1301,7 +1301,7 @@ void IAlex::PreCacheSecondaryModel(const char* modelName) // FUNCTION: SHH 0x10c
 	IStandard->base.pIF->pRes->PreCache(static_cast<const TFileName&>(modelName), RESOURCETYPE_SKELETON_MODEL, 0);
 }
 
-void IAlex::LoadSecondaryModel(const char* modelName) // STUB: SHH 0x10cce960 // Retail stores the GetResource wrapper's result before its TIDString temporary dies, in a frame 20 bytes larger.
+void IAlex::LoadSecondaryModel(const char* modelName) // FUNCTION: SHH 0x10cce960
 {
 
 
@@ -1309,7 +1309,7 @@ void IAlex::LoadSecondaryModel(const char* modelName) // STUB: SHH 0x10cce960 //
 
 	TFileName resName(modelName);
 	TResource<TRndModel> pTemplate;
-	pTemplate.m_pResBase = IStandard->base.pIF->Res()->GetResource(resName, RESOURCETYPE_MODEL);
+	IStandard->base.pIF->Res()->GetResource(pTemplate, resName, RESOURCETYPE_MODEL);
 	IStandard->base.pIF->Res()->Lock(pTemplate.m_pResBase, 0);
 	ASSERTMSG(pTemplate.IsPtrValid(), TErrorString("Invalid Resource when loading Tertiary model"));
 
@@ -1321,28 +1321,28 @@ void IAlex::LoadSecondaryModel(const char* modelName) // STUB: SHH 0x10cce960 //
 	ASSERTMSG(m_pSecondaryModel.IsPtrValid(), TErrorString("Invalid Resource when loading Tertiary model"));
 }
 
+void IAlex::SwapForSecondaryModel() // FUNCTION: SHH 0x10ccec60
+{
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ASSERTMSG(m_pSecondaryModel.IsPtrValid(), TErrorString("Invalid Resource when loading secondary model"));
+	if (IsUsingTertiaryModel())
+		SwapForTertiaryModel();
+	if (!m_pOriginalModel.IsPtrValid())
+		m_pOriginalModel = m_pMesh->m_pModel;
+	m_pMesh->m_pModel->VisualHint_RemoveLights();
+	m_pMesh->m_pModel->RemoveFromAllRenderLists();
+	// Original bug: assigns m_pTertiaryModel instead of m_pSecondaryModel.
+	m_pMesh->m_pModel = m_pTertiaryModel;
+	m_pMesh->RemapSkeleton();
+	m_pMesh->m_pModel->SetAsCharacter();
+	m_pMesh->m_pModel->AddToRenderList(TRndScene::GetDefaultWorldListID(), 0);
+	if (m_idsVariationName.IsEmpty())
+		m_idsVariationName = TIDStringLiteral("Default");
+	static_cast<ICharacterVariationManager*>(ICharacterVariationManager::GetSingleton())->InitCharacterVariation(this);
+	static_cast<IWoundManager*>(IWoundManager::GetSingleton())->ResetCharacterWounds(this, false);
+	static_cast<IWoundManager*>(IWoundManager::GetSingleton())->InitCharacterWounds(this);
+}
 
 
 
@@ -1366,14 +1366,14 @@ void IAlex::PreCacheTertiaryModel(const char* modelName) // FUNCTION: SHH 0x10cc
 	IStandard->base.pIF->pRes->PreCache(static_cast<const TFileName&>(modelName), RESOURCETYPE_SKELETON_MODEL, 0);
 }
 
-void IAlex::LoadTertiaryModel(const char* modelName) // STUB: SHH 0x10ccf0e0 // Retail stores the GetResource wrapper's result before its TIDString temporary dies, in a frame 20 bytes larger.
+void IAlex::LoadTertiaryModel(const char* modelName) // FUNCTION: SHH 0x10ccf0e0
 {
 
 
 	ASSERTMSG(!m_pTertiaryModel.IsPtrValid(), TErrorString("Tertiary model already set cannot use two Tertiary models"));
 	TFileName resName(modelName);
 	TResource<TRndModel> pTemplate;
-	pTemplate.m_pResBase = IStandard->base.pIF->Res()->GetResource(resName, RESOURCETYPE_MODEL);
+	IStandard->base.pIF->Res()->GetResource(pTemplate, resName, RESOURCETYPE_MODEL);
 	IStandard->base.pIF->Res()->Lock(pTemplate.m_pResBase, 0);
 	ASSERTMSG(pTemplate.IsPtrValid(), TErrorString("Invalid Resource when loading Tertiary model"));
 
@@ -1385,29 +1385,27 @@ void IAlex::LoadTertiaryModel(const char* modelName) // STUB: SHH 0x10ccf0e0 // 
 	ASSERTMSG(m_pTertiaryModel.IsPtrValid(), TErrorString("Invalid Resource when loading Tertiary model"));
 }
 
+void IAlex::SwapForTertiaryModel() // FUNCTION: SHH 0x10ccf3e0
+{
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ASSERTMSG(m_pTertiaryModel.IsPtrValid(), TErrorString("Invalid Resource when loading Tertiary model"));
+	if (IsUsingSecondaryModel())
+		SwapForSecondaryModel();
+	if (!m_pOriginalModel.IsPtrValid())
+		m_pOriginalModel = m_pMesh->m_pModel;
+	m_pMesh->m_pModel->VisualHint_RemoveLights();
+	m_pMesh->m_pModel->RemoveFromAllRenderLists();
+	m_pMesh->m_pModel = m_pTertiaryModel;
+	m_pMesh->RemapSkeleton();
+	m_pMesh->m_pModel->SetAsCharacter();
+	m_pMesh->m_pModel->AddToRenderList(TRndScene::GetDefaultWorldListID(), 0);
+	if (m_idsVariationName.IsEmpty())
+		m_idsVariationName = TIDStringLiteral("Default");
+	static_cast<ICharacterVariationManager*>(ICharacterVariationManager::GetSingleton())->InitCharacterVariation(this);
+	static_cast<IWoundManager*>(IWoundManager::GetSingleton())->ResetCharacterWounds(this, false);
+	static_cast<IWoundManager*>(IWoundManager::GetSingleton())->InitCharacterWounds(this);
+}
 
 
 
@@ -1532,6 +1530,7 @@ bool IAlex::ReplicateObjectExclusions(IObject* pObj) // FUNCTION: SHH 0x10ccfa80
 // FUNCTION: SHH 0x10cd18a0 ?IsEditorType@IAlex@@UBE_NXZ
 // FUNCTION: SHH 0x10cd18c0 ??_GIAlex@@UAEPAXI@Z
 // FUNCTION: SHH 0x10cd1900 ??1TAlexFlashlight@@QAE@XZ
+// FUNCTION: SHH 0x10cd1920 ??4TFlashlightProperties@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x10cd1dd0 ??$XML_Element@UTAlexFlashlight@@@TXMLPropertyFormatter@@QAEXPBDAAUTAlexFlashlight@@00@Z
 #include "XMLDataLoader.hpp"
 template void TXMLPropertyFormatter::XML_Element<TAlexFlashlight>(char const*, TAlexFlashlight&, char const*, char const*);

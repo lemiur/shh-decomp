@@ -736,6 +736,56 @@ short TReactionTable::Find_StringIndex(const TString& compare) const // FUNCTION
 	}
 }
 
+bool TReactionTable::ReCache(const char* baseFilename) // STUB: SHH 0x107070c0 // blocked on EqualsI(const TString&, const char*) overload and IStandard->base.pIF->Res() temp
+{
+	TReactionTable* pTable = NULL;
+	for (TReactionTable* pScan = g_pReactionTableList; pScan; pScan = pScan->pNext)
+	{
+		if (EqualsI(pScan->pLockInfo->lockName.GetBufPtr(), baseFilename))
+		{
+			pTable = pScan;
+			break;
+		}
+	}
+	if (!pTable)
+		return false;
+
+	char fullPath[256];
+	StrCpy(fullPath, "Meshes\\Chars\\Common\\");
+	StrCat(fullPath, baseFilename);
+	StrCat(fullPath, ".csv");
+
+	if (!IStandard->base.pIF->Res()->QueryResourceExists(fullPath, RESOURCETYPE_CSVFILE))
+	{
+		sprintf(g_szBuffer, "Couldn't open character table file '%s'", fullPath);
+		Abort(g_szBuffer);
+		TGO::UIMessage(g_szBuffer, false, 5.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
+		return false;
+	}
+
+	IStandard->base.pIF->Res()->BeginDebugLock();
+	TReactionTable* pData = LoadReactions(fullPath, pTable->tableType);
+	IStandard->base.pIF->Res()->EndDebugLock();
+	if (!pData)
+		return false;
+
+	delete[] pTable->m_pTableData;
+	pTable->m_TableDataSize = pData->m_TableDataSize;
+	pTable->m_pTableData = pData->m_pTableData;
+	pTable->m_reactionRules = pData->m_reactionRules;
+	pTable->m_reactionSubtables = pData->m_reactionSubtables;
+	pTable->tbl_defaultReaction = pData->tbl_defaultReaction;
+	for (int i = 0; i < 64; i++)
+		pTable->dtbl_classes[i] = pData->dtbl_classes[i];
+	pTable->count_string = pData->count_string;
+	pTable->count_sound = pData->count_sound;
+	pTable->offset_string = pData->offset_string;
+	pTable->offset_sound = pData->offset_sound;
+	pData->m_pTableData = NULL;
+	delete pData;
+	return true;
+}
+
 TReactionTable* TReactionTable::Cache(const char* baseFilename, int tableType) // STUB: SHH 0x10707530 // 886/886 (98.4%): retail saves IStandard->base.pIF in temp before loading pRes.
 {
 	if (!baseFilename)
@@ -747,7 +797,7 @@ TReactionTable* TReactionTable::Cache(const char* baseFilename, int tableType) /
 
 	for (TReactionTable* pTable = g_pReactionTableList; pTable; pTable = pTable->pNext)
 	{
-		if (EqualsI(pTable->pLockInfo->lockName, baseFilename))
+		if (EqualsI(pTable->pLockInfo->lockName.GetBufPtr(), baseFilename))
 		{
 			pTable->pLockInfo->lockCount++;
 			return pTable;
@@ -830,6 +880,38 @@ reaction::TStringArray::TStringArray() : pStrTable(0) // FUNCTION: SHH 0x1070f3d
 reaction::TStringArray::~TStringArray() // FUNCTION: SHH 0x1070f400
 {
 	delete pStrTable;
+}
+
+void reaction::TStringArray::InitializeFromDelimitedData(const char* pInput, char* delimiter) // FUNCTION: SHH 0x1070f490
+{
+	pStrTable = new TStrTable(StrLen(pInput) + 1, 64);
+	int nString = TOpCharArray::GetDelimited_Count(pInput, delimiter);
+	dEntry.SetLength(nString, NULL);
+	const char* pDelimitScan = pInput;
+	char buffer[256];
+	for (int i = 0; i < nString; i++)
+	{
+		TOpCharArray::GetDelimited_Value(buffer, pDelimitScan, delimiter, 256);
+		unsigned short idx = pStrTable->Insert(buffer, false);
+		dEntry.At(i) = (*pStrTable)[idx];
+	}
+}
+
+inline void reaction::TStringArray::MustOwnData() // FUNCTION: SHH 0x1070f7d0
+{
+	if (pStrTable)
+		return;
+	int nBytes = 0;
+	for (int i = 0; i < dEntry.Length(); i++)
+	{
+		nBytes += StrLen(dEntry[i]) + 1;
+	}
+	pStrTable = new TStrTable(nBytes, 64);
+	for (int i = 0; i < dEntry.Length(); i++)
+	{
+		unsigned short idx = pStrTable->Insert(dEntry[i], false);
+		dEntry.At(i) = (*pStrTable)[idx];
+	}
 }
 
 

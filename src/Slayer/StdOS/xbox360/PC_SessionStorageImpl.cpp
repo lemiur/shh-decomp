@@ -511,7 +511,7 @@ bool TPCGetPreviewsProcess::Start() // FUNCTION: SHH 0x10c12f30
 	return true;
 }
 
-void TPCGetPreviewsProcess::Tick() // STUB: SHH 0x10c12fa0 // Preview loop locals and file-header buffer await byte verification.
+void TPCGetPreviewsProcess::Tick() // FUNCTION: SHH 0x10c12fa0
 {
 	if (m_pContentListProcess->IsPending())
 	{
@@ -524,7 +524,7 @@ void TPCGetPreviewsProcess::Tick() // STUB: SHH 0x10c12fa0 // Preview loop local
 			}
 			else
 			{
-				for (int i = 0, count = m_dFileList.Length(); i < count; ++i)
+				for (int i = 0, numFiles = m_dFileList.Length(); i < numFiles; ++i)
 				{
 					TSessionDateTime dateTime;
 					TString fileName(m_dFileList[i]->name);
@@ -535,14 +535,14 @@ void TPCGetPreviewsProcess::Tick() // STUB: SHH 0x10c12fa0 // Preview loop local
 					unsigned char headerData[1024];
 					if (hFile != INVALID_HANDLE_VALUE)
 					{
-						FILETIME ignoredTime;
-						FILETIME writeTime;
-						if (GetFileTime(hFile, &ignoredTime, &ignoredTime, &writeTime) == TRUE)
+						FILETIME dummyTime;
+						FILETIME lastWriteTime;
+						if (GetFileTime(hFile, &dummyTime, &dummyTime, &lastWriteTime) == TRUE)
 						{
-							FILETIME localTime;
+							FILETIME localFileTime;
 							SYSTEMTIME systemTime;
-							FileTimeToLocalFileTime(&writeTime, &localTime);
-							FileTimeToSystemTime(&localTime, &systemTime);
+							FileTimeToLocalFileTime(&lastWriteTime, &localFileTime);
+							FileTimeToSystemTime(&localFileTime, &systemTime);
 							dateTime.year = systemTime.wYear;
 							dateTime.month = (unsigned char)systemTime.wMonth;
 							dateTime.day = (unsigned char)systemTime.wDay;
@@ -550,14 +550,14 @@ void TPCGetPreviewsProcess::Tick() // STUB: SHH 0x10c12fa0 // Preview loop local
 							dateTime.minute = (unsigned char)systemTime.wMinute;
 							dateTime.second = (unsigned char)systemTime.wSecond;
 						}
-						DWORD bytesRead;
-						ReadFile(hFile, headerData, sizeof(headerData), &bytesRead, 0);
+						DWORD numRead;
+						ReadFile(hFile, headerData, sizeof(headerData), &numRead, 0);
 						CloseHandle(hFile);
 					}
 
 					// NOTE: The original adds a preview even when opening or reading its header fails.
-					TSessionPreview preview(*fileName, *fileName, 1, dateTime, headerData);
-					m_dPreviews.Add(preview);
+					TSessionPreview sessionPreview(*fileName, *fileName, 1, dateTime, headerData);
+					m_dPreviews.Add(sessionPreview);
 				}
 				OnProcessSuccess();
 			}

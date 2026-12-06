@@ -404,16 +404,16 @@ void physics::TRigidBody::DisableConstraints() // FUNCTION: SHH 0x10f9bcd0
 
 
 
-void physics::TRigidBody::CreateWorldTransform(TMatrix4& transform) const // STUB: SHH 0x10f9bd30
+void physics::TRigidBody::CreateWorldTransform(TMatrix4& transform) const // FUNCTION: SHH 0x10f9bd30
 {
 	if (m_identityTransform)
 		transform = ToSlayerTransform(m_rigidBody->getTransform());
 	else
-		transform = m_ToSlayerTransform * ToSlayerTransform(m_rigidBody->getTransform());
+	{
+		TMatrix4 rigidBodyTransform = ToSlayerTransform(m_rigidBody->getTransform());
+		transform = m_ToSlayerTransform * rigidBodyTransform;
+	}
 }
-
-
-
 
 void physics::TRigidBody::CreateRigidBodyTransform(TMatrix4& rigidBodyTransform, const TMatrix4& FromSlayerObject) const // FUNCTION: SHH 0x10f9be10
 {
@@ -598,7 +598,7 @@ void physics::TRigidBody::SetWorldTarget(const TMatrix4& world) // FUNCTION: SHH
 	m_keyframeTarget = world;
 }
 
-TMatrix4 physics::TRigidBody::GetWorldTransform() const // STUB: SHH 0x10f9c900
+TMatrix4 physics::TRigidBody::GetWorldTransform() const // FUNCTION: SHH 0x10f9c900
 {
 	return ToSlayerTransform(m_rigidBody->getTransform());
 }

@@ -14,7 +14,9 @@ struct TInspectItem
 	void PlayerInput_Action();
 	void PlayerInput_Back();
 	void SystemInput_Interrupt();
-	int GetState();
+	int GetState() { return m_InspectStateMachine.GetState(); }
+	bool IsDone() { return m_InspectStateMachine.IsDone(); }
+	bool IsInspecting() const { return m_InspectStateMachine.IsInspecting(); }
 
 protected:
 	TInvestigationInputEnum m_input;

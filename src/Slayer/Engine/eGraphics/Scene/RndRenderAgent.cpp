@@ -173,7 +173,7 @@ void TRndRenderAgent::PushRenderingMode(const TRenderHint& listRenderHint, unsig
 
 
 
-void TRndRenderAgent::PopRenderingMode(const TRenderHint& listRenderHint, unsigned int zprePassValidityFlag) // STUB: SHH 0x11127c80 // Render-state and viewport helper expansions need recovery.
+void TRndRenderAgent::PopRenderingMode(const TRenderHint& listRenderHint, unsigned int zprePassValidityFlag) // FUNCTION: SHH 0x11127c80
 {
 	if (m_pSavedRenderTarget)
 	{
