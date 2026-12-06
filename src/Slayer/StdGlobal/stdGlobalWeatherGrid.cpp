@@ -109,8 +109,8 @@ struct TWeatherGridCeilingSurfaceList
 	TWeatherGridCeilingSurfaceList* m_end;
 	TWeatherGridCeilingSurfaceList(TWeatherGridCeilingSurface& s) { m_surface = s; m_next = 0; m_end = 0; }
 	static void Clear(TWeatherGridCeilingSurfaceList* list) { TWeatherGridCeilingSurfaceList* pPrev; TWeatherGridCeilingSurfaceList* pCurr = list; while (pCurr) { pPrev = pCurr; pCurr = pCurr->m_next; delete pPrev; } }
+	TWeatherGridCeilingSurfaceList(TVector* list, unsigned int nPoints) { m_surface.Construct(list, nPoints); m_next = 0; m_end = 0; }
 };
-
 
 
 
@@ -530,110 +530,110 @@ bool TWeatherGrid::ProcessAll() // FUNCTION: SHH 0x10f3b9f0
 
 
 
-void TWeatherGrid::AddSurface(TVector* vertexList, unsigned int numVerts, unsigned int surfaceType) // STUB: SHH 0x10f3c220 // Open. The polygon partitioning and registration path still needs reconstruction.
+void TWeatherGrid::AddSurface(TVector* vertexList, unsigned int numVerts, unsigned int surfaceType) // FUNCTION: SHH 0x10f3c220
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (!vertexList)
+		return;
+	if (!surfaceType)
+		return;
+	for (unsigned int i = 0; i < numVerts; i++)
+	{
+		if (gFirst)
+		{
+			gMin.x = vertexList[i].x;
+			gMin.y = vertexList[i].z;
+			gMax.x = vertexList[i].x;
+			gMax.y = vertexList[i].z;
+			gFirst = false;
+		}
+		else
+		{
+			if (gMin.x > vertexList[i].x) gMin.x = vertexList[i].x;
+			if (gMin.y > vertexList[i].z) gMin.y = vertexList[i].z;
+			if (gMax.x < vertexList[i].x) gMax.x = vertexList[i].x;
+			if (gMax.y < vertexList[i].z) gMax.y = vertexList[i].z;
+		}
+	}
+	switch (surfaceType)
+	{
+	case 2:
+		if (!gRootCeilingSurface)
+		{
+			gRootCeilingSurface = new TWeatherGridCeilingSurfaceList(vertexList, numVerts);
+			gRootCeilingSurface->m_end = gRootCeilingSurface;
+		}
+		else
+		{
+			gRootCeilingSurface->m_end->m_next = new TWeatherGridCeilingSurfaceList(vertexList, numVerts);
+			gRootCeilingSurface->m_end = gRootCeilingSurface->m_end->m_next;
+		}
+		gTotalCeilingSurface++;
+		break;
+	case 3:
+		if (!gRootExclusionSurface)
+		{
+			gRootExclusionSurface = new TWeatherGridExclusionSurfaceList(vertexList, numVerts);
+			gRootExclusionSurface->m_end = gRootExclusionSurface;
+		}
+		else
+		{
+			gRootExclusionSurface->m_end->m_next = new TWeatherGridExclusionSurfaceList(vertexList, numVerts);
+			gRootExclusionSurface->m_end = gRootExclusionSurface->m_end->m_next;
+		}
+		gTotalExclusionSurface++;
+		break;
+	case 1:
+		{
+			unsigned int numTris = numVerts / 3;
+			for (unsigned int i = 0; i < numTris; i++)
+			{
+				if (!gRootList)
+				{
+					gRootList = new WVectorList(vertexList[0]);
+					gRootList->m_end = gRootList;
+					WVectorList* pCurr = gRootList->m_end;
+					pCurr->m_next = new WVectorList(vertexList[1]);
+					pCurr = pCurr->m_next;
+					pCurr->m_next = new WVectorList(vertexList[2]);
+				}
+				else
+				{
+					WVectorList* pCurr = gRootList->m_end;
+					pCurr->m_next = new WVectorList(vertexList[i * 3]);
+					gRootList->m_end = pCurr->m_next;
+					pCurr = pCurr->m_next;
+					pCurr->m_next = new WVectorList(vertexList[i * 3 + 1]);
+					pCurr = pCurr->m_next;
+					pCurr->m_next = new WVectorList(vertexList[i * 3 + 2]);
+				}
+				gTotalPoints += 3;
+				gRootList->m_end = reinterpret_cast<WVectorList*>(TessilateTri(gRootList->m_end, &gTotalPoints));
+			}
+		}
+		break;
+	}
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void* TWeatherGrid::TessilateTri(void* vList, unsigned int* nVectors) // STUB: SHH 0x10f3c9e0 // Open. The triangle subdivision rules and list mutation still need reconstruction.
 {
