@@ -59,7 +59,7 @@ private:
 	TFXModMapper m_ModMapper[MAX_MOD_MAPPERS];
 public:
 	TFXModAttribute() {} // FUNCTION: SHH 0x10feae30
-	TFXModAttribute(float max) { SetAttribute(max, 0.0f); }
+	TFXModAttribute(float max) { m_fMaximum = max; }
 	TFXModAttribute(float, float);
 
 	~TFXModAttribute() {}
