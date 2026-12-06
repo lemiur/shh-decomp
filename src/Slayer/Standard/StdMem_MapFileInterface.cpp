@@ -46,7 +46,7 @@ static DWORD s_dummy;
 
 
 
-void TStdMem_MapFileInterface::ProcessMapFile(const char* szMapFile, unsigned int* pForAddresses, unsigned int nNumAddress, TStackEntry* pDestEntries) // STUB: SHH 0x10103780 // Buffered read loop, assertion placement and static counter referent remain unresolved.
+void TStdMem_MapFileInterface::ProcessMapFile(const char* szMapFile, unsigned int* pForAddresses, unsigned int nNumAddress, TStackEntry* pDestEntries) // FUNCTION: SHH 0x10103780
 {
 	TStackEntry* pEntry = m_pEntryHead;
 	while (pEntry)
@@ -63,6 +63,7 @@ void TStdMem_MapFileInterface::ProcessMapFile(const char* szMapFile, unsigned in
 			ASSERTMSG(0, "Provided an address array but no count!");
 			return;
 		}
+
 		if (!pDestEntries)
 		{
 			ASSERTMSG(0, "Provided an address array but no destination entries!");
@@ -79,8 +80,8 @@ void TStdMem_MapFileInterface::ProcessMapFile(const char* szMapFile, unsigned in
 	TStackEntry previousEntry;
 	TStackEntry currentEntry;
 	const unsigned int nBufferSize = 1024;
-	char szTempBuffer[nBufferSize + 1] = "";
-	char szLineBuffer[nBufferSize + 1] = "";
+	char szTempBuffer[nBufferSize + 1] = { 0 };
+	char szLineBuffer[nBufferSize + 1] = { 0 };
 	unsigned int nPosInLine = 0;
 	// NOTE: The original initializes this index but scans addresses with a loop-local index.
 	unsigned int nInputAddrIndex = 0;
@@ -88,126 +89,125 @@ void TStdMem_MapFileInterface::ProcessMapFile(const char* szMapFile, unsigned in
 	unsigned int n = 0;
 
 	HANDLE hMapFile = CreateFileA(szMapFile, GENERIC_READ, 0, 0, OPEN_EXISTING, 0, 0);
-	if (!hMapFile || hMapFile == INVALID_HANDLE_VALUE)
+	if (hMapFile && hMapFile != INVALID_HANDLE_VALUE)
 	{
-		return;
-	}
-
-	DWORD nLength = 0;
-	nLength = GetFileSize(hMapFile, &nLength);
-	unsigned int nTotalRead = 0;
-	while (nTotalRead < nLength && !bStopParsing)
-	{
-		unsigned int nReadThisTime = 0;
-		if (nTotalRead + nBufferSize < nLength)
+		unsigned int nLength = 0;
+		nLength = GetFileSize(hMapFile, reinterpret_cast<DWORD*>(&nLength));
+		unsigned int nTotalRead = 0;
+		while (nTotalRead < nLength && !bStopParsing)
 		{
-			nReadThisTime = nBufferSize;
-			ReadFile(hMapFile, szTempBuffer, nBufferSize, &s_dummy, 0);
-			nTotalRead += nBufferSize;
-			szTempBuffer[nBufferSize] = '\0';
-		}
-		else
-		{
-			nReadThisTime = nLength - nTotalRead;
-			ReadFile(hMapFile, szTempBuffer, nReadThisTime, &s_dummy, 0);
-			szTempBuffer[nReadThisTime] = '\0';
-			nTotalRead = nLength;
-		}
-
-		for (unsigned int i = 0; i < nReadThisTime; ++i)
-		{
-			bool bProcLine = false;
-			unsigned int nProcLineLen = 0;
-			char c = szTempBuffer[i];
-			if (c == '\r')
+			unsigned int nReadThisTime = 0;
+			if (nTotalRead + nBufferSize < nLength)
 			{
-				continue;
-			}
-			if (c == '\n')
-			{
-				if (nPosInLine > 0)
-				{
-					szLineBuffer[nPosInLine] = '\0';
-					bProcLine = true;
-					nProcLineLen = nPosInLine;
-					nPosInLine = 0;
-				}
+				nReadThisTime = nBufferSize;
+				ReadFile(hMapFile, szTempBuffer, nBufferSize, reinterpret_cast<DWORD*>(&s_dummy), 0);
+				nTotalRead += nBufferSize;
+				szTempBuffer[nBufferSize] = '\0';
 			}
 			else
 			{
-				szLineBuffer[nPosInLine++] = c;
-				if (nPosInLine >= nBufferSize)
-				{
-					ASSERTMSG(0, "Hit maximum line length!");
-					szLineBuffer[nBufferSize] = '\0';
-					bProcLine = true;
-					nProcLineLen = nBufferSize;
-					nPosInLine = 0;
-				}
+				nReadThisTime = nLength - nTotalRead;
+				ReadFile(hMapFile, szTempBuffer, nReadThisTime, reinterpret_cast<DWORD*>(&s_dummy), 0);
+				szTempBuffer[nReadThisTime] = '\0';
+				nTotalRead = nLength;
 			}
 
-			if (bProcLine)
+			for (unsigned int i = 0; i < nReadThisTime; ++i)
 			{
-				++n;
-				if (StrNCmp(szLineBuffer, " Static symbols", sizeof(" Static symbols") - 1) == 0)
+				bool bProcLine = false;
+				unsigned int nProcLineLen = 0;
+				char c = szTempBuffer[i];
+				if (c == '\r')
 				{
-					bStopParsing = true;
-					break;
+					continue;
 				}
-				if (ProcessLine(szLineBuffer, nProcLineLen, currentEntry))
+				if (c == '\n')
 				{
-					if (pForAddresses)
+					if (nPosInLine > 0)
 					{
-						for (unsigned int i = 0; i < nNumAddress; ++i)
-						{
-							unsigned int addrWeCareAbout = pForAddresses[i];
-							unsigned int prevAddr = previousEntry.m_functionAddress;
-							unsigned int currentAddr = currentEntry.m_functionAddress;
-							if (currentAddr >= addrWeCareAbout && prevAddr <= addrWeCareAbout)
-							{
-								pDestEntries[i] = previousEntry;
-								pDestEntries[i].m_addressOffset = currentAddr - addrWeCareAbout;
-							}
-						}
+						szLineBuffer[nPosInLine] = '\0';
+						bProcLine = true;
+						nProcLineLen = nPosInLine;
+						nPosInLine = 0;
 					}
-					else
+				}
+				else
+				{
+					szLineBuffer[nPosInLine++] = c;
+					if (nPosInLine >= nBufferSize)
 					{
-						TStackEntry* pNewEntry = new TStackEntry;
-						*pNewEntry = currentEntry;
-						pNewEntry->m_pNext = 0;
-						if (m_pEntryTail)
+
+
+
+
+
+
+
+
+
+
+
+						ASSERTMSG(0, "Hit maximum line length!");
+						szLineBuffer[nBufferSize] = '\0';
+						bProcLine = true;
+						nProcLineLen = nBufferSize;
+						nPosInLine = 0;
+					}
+				}
+
+				if (bProcLine)
+				{
+					++n;
+					if (StrNCmp(szLineBuffer, " Static symbols", sizeof(" Static symbols") - 1) == 0)
+					{
+						bStopParsing = true;
+						break;
+					}
+					if (ProcessLine(szLineBuffer, nProcLineLen, currentEntry))
+					{
+						if (pDestEntries)
 						{
-							m_pEntryTail->m_pNext = pNewEntry;
+							for (unsigned int i = 0; i < nNumAddress; ++i)
+							{
+								unsigned int addrWeCareAbout = pForAddresses[i];
+								unsigned int prevAddr = previousEntry.m_functionAddress;
+								unsigned int currentAddr = currentEntry.m_functionAddress;
+								if (currentAddr >= addrWeCareAbout && prevAddr <= addrWeCareAbout)
+								{
+									pDestEntries[i] = previousEntry;
+									pDestEntries[i].m_addressOffset = currentAddr - addrWeCareAbout;
+								}
+							}
 						}
 						else
 						{
-							m_pEntryHead = pNewEntry;
+							TStackEntry* pNewEntry = new TStackEntry;
+							*pNewEntry = currentEntry;
+							pNewEntry->m_pNext = 0;
+							if (m_pEntryTail)
+							{
+								m_pEntryTail->m_pNext = pNewEntry;
+							}
+							else
+							{
+								m_pEntryHead = pNewEntry;
+							}
+							m_pEntryTail = pNewEntry;
+							++m_nNumEntries;
 						}
-						m_pEntryTail = pNewEntry;
-						++m_nNumEntries;
+						previousEntry = currentEntry;
 					}
-					previousEntry = currentEntry;
+					bProcLine = false;
+					nProcLineLen = 0;
 				}
 			}
 		}
+
+		m_bMapFileRead = true;
+		CloseHandle(hMapFile);
+		hMapFile = 0;
 	}
-
-	m_bMapFileRead = true;
-	CloseHandle(hMapFile);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
