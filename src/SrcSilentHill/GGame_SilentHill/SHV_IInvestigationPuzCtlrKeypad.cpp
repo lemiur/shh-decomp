@@ -77,115 +77,115 @@ bool IInvestigationPuzzle_Keypad::Init() // FUNCTION: SHH 0x10e832c0
 	}
 	return true;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IInvestigationPuzzle_Keypad::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10e83660
+{
+	if (m_bSolutionTimerStarted)
+	{
+		if (m_timer < 0.0f)
+		{
+			if (!m_bButtonDown && !m_bSolved)
+			{
+				m_bSolved = true;
+				if (GetPuzzleControllerData()->m_successSound.IsValid())
+				{
+					GetPuzzleControllerData()->m_successSound.Play();
+				}
+				SendAllTriggers();
+			}
+		}
+		else
+		{
+			m_timer -= params.elapsed;
+		}
+	}
+
+	IInvestigationPuzzleController::Tick(params);
+
+	if (m_bInAction)
+	{
+		if (!m_bButtonDown && !AMeshIsMoving())
+		{
+			m_bButtonDown = true;
+			m_timer = GetPuzzleControllerData()->m_buttonDepressedTime - params.elapsed;
+			if (m_pButton->m_sound.IsValid())
+			{
+				m_pButton->m_sound.Play();
+			}
+		}
+		else if (m_bButtonDown && m_timer > 0.0f)
+		{
+			m_timer -= params.elapsed;
+		}
+		else if (m_bButtonDown && m_timer <= 0.0f)
+		{
+			UnpressButton();
+		}
+	}
+	else if (m_bButtonDown && !AMeshIsMoving())
+	{
+		m_bButtonDown = false;
+		TWireSwapMessageActionOver message;
+		GetInvestigationPtr()->GetActiveFocusPoint()->GetState()->PuzzleControllerMessage(&message);
+		m_pButton = 0;
+	}
+
+	TMatrix4 textMat;
+	m_textOffset.z += 0.1f;
+	Matrix4Construct(textMat, 0.0f, 3.1415927f, 0.0f, m_textOffset);
+	m_textOffset.z -= 0.1f;
+	textMat = textMat * Mtx_GetWorld();
+
+	unsigned short* pUnicodeString = new unsigned short[m_solutionEntered.Length() + 1];
+	TIDString fontName(GetPuzzleControllerData()->m_fontName);
+	float stringWidth;
+	if (m_solutionEntered.Length() > 0)
+	{
+		TString temp;
+		temp.SetToChar((*m_solutionEntered)[0], 1);
+		temp.UnicodeString(pUnicodeString, 2);
+		stringWidth = TGO::GetFontManager()->GetStringWidth(fontName, pUnicodeString) * m_textWidthScale;
+		textMat.rl += textMat.rx * stringWidth;
+	}
+	m_solutionEntered.UnicodeString(pUnicodeString, m_solutionEntered.Length() + 1);
+	stringWidth = TGO::GetFontManager()->GetStringWidth(fontName, pUnicodeString) * m_textWidthScale;
+	textMat.rl -= textMat.rx * stringWidth;
+
+	TFontRenderParams fontRenderParams(textMat);
+	unsigned char AlphaValue = (unsigned char)((GetPuzzleControllerData()->m_fFontAlpha / 100.0f) * 255.0f);
+	if (m_bColorTextForFailure && m_timer > 0.0f)
+	{
+		fontRenderParams.startColor = TColor(AlphaValue, 255, 0, 0);
+		fontRenderParams.renderColor = TColor(AlphaValue, 255, 0, 0);
+		m_timer -= params.elapsed;
+	}
+	else if (m_bSolutionTimerStarted)
+	{
+		fontRenderParams.startColor = TColor(AlphaValue, 0, 255, 0);
+		fontRenderParams.renderColor = TColor(AlphaValue, 0, 255, 0);
+	}
+	else
+	{
+		fontRenderParams.startColor = TColor(AlphaValue, 175, 175, 175);
+		fontRenderParams.renderColor = TColor(AlphaValue, 175, 175, 175);
+		m_bColorTextForFailure = false;
+	}
+
+	fontRenderParams.widthScale = m_textWidthScale;
+	fontRenderParams.heightScale = m_textHeightScale;
+	fontRenderParams.pUnicodeString = pUnicodeString;
+	fontRenderParams.renderList = TRndScene::GetDefaultWorldListID();
+	fontRenderParams.fontName = fontName;
+	TGO::GetFontManager()->RenderString(fontRenderParams);
+
+	delete [] pUnicodeString;
+	pUnicodeString = 0;
+
+	GetPuzzleControllerData()->HighlightButtons(m_pHighlightedButton);
+	if (!IInvestigation::GetActiveInvestigation())
+	{
+		End();
+	}
+}
 
 
 
@@ -1290,3 +1290,9 @@ void TXMLKeypadPuzzleControllerData::HighlightButtons(TXMLKeypadButton* m_pHighl
 
 // FUNCTION: SHH 0x10e89ac0 ??0TRndVisualHintT_Texture@@QAE@AAU?$TResource@UTRndTexture@@@@I_N@Z
 // FUNCTION: SHH 0x10e89b10 ?Length@?$TSList@PAUIInvestigation@@@@QBEHXZ
+// FUNCTION: SHH 0x10e89960 ?GetTypeInfo@TWireSwapMessageActionOver@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10e89990 ?IsTypeOf@TWireSwapMessageActionOver@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x10e89a10 ?GetParentTypeInfo@TWireSwapMessageActionOver@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10e89a40 ?GetTypeName@TWireSwapMessageActionOver@@UAEPBDXZ
+// FUNCTION: SHH 0x10e89a60 ??1TWireSwapMessageActionOver@@UAE@XZ
+// FUNCTION: SHH 0x10e89a80 ??_ETWireSwapMessageActionOver@@UAEPAXI@Z
