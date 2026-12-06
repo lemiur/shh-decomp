@@ -269,6 +269,7 @@ public:
 	hkBool isActive() const;
 	void activate();
 	void deactivate();
+	void addCollisionListener(class hkpCollisionListener* cl);
 };
 
 class hkpRigidBody : public hkpEntity

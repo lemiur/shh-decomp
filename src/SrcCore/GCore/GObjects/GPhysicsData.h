@@ -162,7 +162,7 @@ struct TPhysicsManager;
 
 struct TCollisionRep : public TRTTI
 {
-	friend struct TPhysicsManager;
+	friend struct TPhysicsManager; friend struct TObjectInterface;
 	RTTI_DECLARE_NO_ID(TCollisionRep, TRTTI)
 	virtual void Enable() = 0;
 	virtual void Disable() = 0;
