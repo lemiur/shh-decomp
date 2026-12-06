@@ -187,50 +187,53 @@ TWeatherGridExclusionSurfaceList::TWeatherGridExclusionSurfaceList(TVector* list
 
 
 
-bool TWeatherGridExclusionSurface::Construct(TVector* pList, unsigned int nPoints) // STUB: SHH 0x10f3ae00 // Open. The retail clipping and polygon bounds construction still need reconstruction.
+bool TWeatherGridExclusionSurface::Construct(TVector* pList, unsigned int nPoints) // STUB: SHH 0x10f3ae00 // 1023/1023 (99.4%): only addsd xmm0,xmm1 vs xmm1,xmm0 on (max-min)/2.0+min.
 {
-	// Bounds and exclusion polygon allocation still need reconstruction.
-	return false;
+	if (!nPoints)
+		return false;
 
+	m_nPoints = static_cast<unsigned short>(nPoints);
+	m_points = new TVectorP[nPoints];
 
+	TVectorP min;
+	min = pList[0];
+	TVectorP max;
+	max = pList[0];
 
+	for (unsigned int i = 0; i < nPoints; ++i)
+	{
+		m_points[i].x = pList[i].x;
+		m_points[i].y = pList[i].y;
+		m_points[i].z = pList[i].z;
 
+		if (min.x > m_points[i].x)
+			min.x = m_points[i].x;
+		if (min.y > m_points[i].y)
+			min.y = m_points[i].y;
+		if (min.z > m_points[i].z)
+			min.z = m_points[i].z;
 
+		if (max.x < m_points[i].x)
+			max.x = m_points[i].x;
+		if (max.y < m_points[i].y)
+			max.y = m_points[i].y;
+		if (max.z < m_points[i].z)
+			max.z = m_points[i].z;
+	}
 
+	TVector2 min2, max2;
+	min2.x = min.x;
+	min2.y = min.z;
+	max2.x = max.x;
+	max2.y = max.z;
+	m_bounds.Construct(min2, max2);
 
+	m_center.x = static_cast<float>((max.x - min.x) / 2.0 + min.x);
+	m_center.y = static_cast<float>((max.y - min.y) / 2.0 + min.y);
+	m_center.z = static_cast<float>((max.z - min.z) / 2.0 + min.z);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_radius = (max - m_center).Length();
+	return true;
 }
 
 
@@ -771,7 +774,7 @@ void* TWeatherGrid::TessilateTri(void* vList, unsigned int* nVectors) // STUB: S
 	return vList;
 }
 
-void TWeatherGridArea::Construct(const TVector2& min, const TVector2& max) // FUNCTION: SHH 0x10f3e440
+inline void TWeatherGridArea::Construct(const TVector2& min, const TVector2& max) // FUNCTION: SHH 0x10f3e440
 {
 	m_radiusw = (max.x - min.x) / 2.0;
 	m_radiush = (max.y - min.y) / 2.0;
@@ -779,7 +782,7 @@ void TWeatherGridArea::Construct(const TVector2& min, const TVector2& max) // FU
 	m_center.y = min.y + m_radiush;
 }
 
-void TWeatherGridTreeNodes::RemoveEmptyNode() // STUB: SHH 0x10f3e500 // Open. The recursive removal agrees, but the retail stack frame is larger.
+void TWeatherGridTreeNodes::RemoveEmptyNode() // FUNCTION: SHH 0x10f3e500
 {
 	for (unsigned int i = 0; i < 4; i++)
 	{
@@ -796,7 +799,7 @@ void TWeatherGridTreeNodes::RemoveEmptyNode() // STUB: SHH 0x10f3e500 // Open. T
 	}
 }
 
-bool TWeatherGridTreeNodes::IsEmpty() // FUNCTION: SHH 0x10f3e5c0
+inline bool TWeatherGridTreeNodes::IsEmpty() // FUNCTION: SHH 0x10f3e5c0
 {
 	if (m_nPoints || m_nExclusionSurface || m_nCeilingSurface)
 		return false;
@@ -805,7 +808,7 @@ bool TWeatherGridTreeNodes::IsEmpty() // FUNCTION: SHH 0x10f3e5c0
 	return true;
 }
 
-void TWeatherGridTreeNodes::Destroy() // FUNCTION: SHH 0x10f3e630
+inline void TWeatherGridTreeNodes::Destroy() // FUNCTION: SHH 0x10f3e630
 {
 	for (unsigned int i = 0; i < 4; i++)
 	{
@@ -840,7 +843,7 @@ void TWeatherGridTreeNodes::Destroy() // FUNCTION: SHH 0x10f3e630
 	}
 }
 
-bool TWeatherGridArea::IsInArea(float x, float y, float radius) // FUNCTION: SHH 0x10f3e870
+inline bool TWeatherGridArea::IsInArea(float x, float y, float radius) // FUNCTION: SHH 0x10f3e870
 {
 	float dx = x - m_center.x;
 	if (dx > m_radiusw + radius || dx < -m_radiusw - radius)
@@ -851,7 +854,7 @@ bool TWeatherGridArea::IsInArea(float x, float y, float radius) // FUNCTION: SHH
 	return true;
 }
 
-bool TWeatherGridArea::SimpleCollide(const TWeatherGridArea& a) // FUNCTION: SHH 0x10f3ebe0
+inline bool TWeatherGridArea::SimpleCollide(const TWeatherGridArea& a) // FUNCTION: SHH 0x10f3ebe0
 {
 	float dx = a.m_center.x - m_center.x;
 	float combinedWidth = a.m_radiusw + m_radiusw;
@@ -865,7 +868,7 @@ bool TWeatherGridArea::SimpleCollide(const TWeatherGridArea& a) // FUNCTION: SHH
 	return true;
 }
 
-void TWeatherGrid::ConstructQuadTrees(TVector2& min, TVector2& max) // STUB: SHH 0x10f3ee20 // Open. The quadtree replacement still differs in the new-node temporary layout.
+void TWeatherGrid::ConstructQuadTrees(TVector2& min, TVector2& max) // FUNCTION: SHH 0x10f3ee20
 {
 	if (m_grid)
 	{
@@ -876,7 +879,7 @@ void TWeatherGrid::ConstructQuadTrees(TVector2& min, TVector2& max) // STUB: SHH
 	m_grid = new TWeatherGridTreeNodes;
 	m_grid->Construct(min, max);
 }
-TWeatherGridTreeNodes::TWeatherGridTreeNodes() // FUNCTION: SHH 0x10f3ef20
+inline TWeatherGridTreeNodes::TWeatherGridTreeNodes() // FUNCTION: SHH 0x10f3ef20
 {
 	m_points = 0;
 	m_Ceilings = 0;
@@ -892,7 +895,7 @@ TWeatherGridTreeNodes::TWeatherGridTreeNodes() // FUNCTION: SHH 0x10f3ef20
 		m_Nodes[i] = 0;
 }
 
-void TWeatherGridTreeNodes::Construct(TVector2& min, TVector2& max) // STUB: SHH 0x10f3f010 // Open. Retail allocates 0x10 extra stack bytes (4x4b) before this, same inline-frame pattern as RemoveEmptyNode/GetFitNode.
+inline void TWeatherGridTreeNodes::Construct(TVector2& min, TVector2& max) // STUB: SHH 0x10f3f010 // 766/766: same addsd xmm0,xmm1 vs xmm1,xmm0 on (max-min)/2.0+min.
 {
 	m_bounds.Construct(min, max);
 	unsigned int maxSize = static_cast<unsigned int>((m_bounds.m_radiusw > m_bounds.m_radiush) ? m_bounds.m_radiusw : m_bounds.m_radiush);
@@ -900,8 +903,8 @@ void TWeatherGridTreeNodes::Construct(TVector2& min, TVector2& max) // STUB: SHH
 	{
 		TVector2 topLeft, topMid, center, botMid, midRight;
 		topLeft.x = min.x;
-		topLeft.y = static_cast<float>(min.y + (max.y - min.y) / 2.0);
-		topMid.x = static_cast<float>(min.x + (max.x - min.x) / 2.0);
+		topLeft.y = static_cast<float>((max.y - min.y) / 2.0 + min.y);
+		topMid.x = static_cast<float>((max.x - min.x) / 2.0 + min.x);
 		topMid.y = max.y;
 		center.x = topMid.x;
 		center.y = topLeft.y;
@@ -961,7 +964,7 @@ bool TWeatherGridCeilingSurface::Construct(TVector* pList, unsigned int nPoints)
 }
 
 
-bool TWeatherGridTreeNodes::GetFitNode(TVector& p, TWeatherGridTreeNodes** node) // STUB: SHH 0x10f3e790 // Open. The point lookup agrees, but the retail stack frame is larger.
+bool TWeatherGridTreeNodes::GetFitNode(TVector& p, TWeatherGridTreeNodes** node) // FUNCTION: SHH 0x10f3e790
 {
 	if (*node)
 		return true;
@@ -984,7 +987,7 @@ bool TWeatherGridTreeNodes::GetFitNode(TVector& p, TWeatherGridTreeNodes** node)
 	return true;
 }
 
-bool TWeatherGridTreeNodes::GetFitNode(TWeatherGridArea& p, TWeatherGridTreeNodes** node) // STUB: SHH 0x10f3e980 // Open. The area lookup agrees, but the retail stack frame is larger.
+bool TWeatherGridTreeNodes::GetFitNode(TWeatherGridArea& p, TWeatherGridTreeNodes** node) // FUNCTION: SHH 0x10f3e980
 {
 	if (*node)
 		return true;
@@ -1007,19 +1010,19 @@ bool TWeatherGridTreeNodes::GetFitNode(TWeatherGridArea& p, TWeatherGridTreeNode
 	return true;
 }
 
-unsigned int TWeatherGridArea::Collide(const TWeatherGridArea& a) // STUB: SHH 0x10f3ea50 // Open. The side tests still differ in operand order and temporary layout.
+inline unsigned int TWeatherGridArea::Collide(const TWeatherGridArea& a) // FUNCTION: SHH 0x10f3ea50
 {
 	if (!SimpleCollide(a))
 		return 0;
 
 	unsigned int sides = 0;
-	if (a.m_center.x - a.m_radiusw <= Left())
+	if (a.m_center.x - a.m_radiusw <= m_center.x - m_radiusw)
 		sides |= CrossesLeft;
-	if (a.m_center.x + a.m_radiusw >= Right())
+	if (a.m_center.x + a.m_radiusw >= m_center.x + m_radiusw)
 		sides |= CrossesRight;
-	if (a.m_center.y - a.m_radiush <= Bottom())
+	if (a.m_center.y - a.m_radiush <= m_center.y - m_radiush)
 		sides |= CrossesBottom;
-	if (a.m_center.y + a.m_radiush >= Top())
+	if (a.m_center.y + a.m_radiush >= m_center.y + m_radiush)
 		sides |= CrossesTop;
 	if (!sides)
 		sides = Contained;
