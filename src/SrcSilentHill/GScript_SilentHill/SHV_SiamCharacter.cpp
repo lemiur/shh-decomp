@@ -357,190 +357,123 @@ void char_script_Siam::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH
 
 
 
-void char_script_Siam::UpdateSiamFacing() // STUB: SHH 0x10a40260
+void char_script_Siam::UpdateSiamFacing() // FUNCTION: SHH 0x10a40260
 {
-
-
-
-	// statement
-
-
-	// statement
-
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-
-
-
-
-
-
-
-
-
-	// statement
-
-
-
-
-	// statement
-
-
-
-
-
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-
-
-
-
-	// statement
-	// statement
-	// statement
-
+	SCRIPT_CHARACTER_CONTEXT(char_script_Siam);
+	static TVector vOriginalFacing;
+	static float rMult = 0.0f;
+	static float rTurnAmount = 0.0f;
+	bool bTargAttackAvailable = c.Target_DistanceWithin(135.0f, -1) && !c.bRetreatingToResetArmor;
+	TVector vToTarget;
+	c.AI_GetFacingToTarget(vToTarget);
+	TVector vMovementDir;
+	c.AI_GetMovementDirection(vMovementDir);
+	TVector vRetreatDir = c.Siam_GetRetreatDir();
+	bool bShouldRetreat = c.bRetreatingToResetArmor && c.Siam_CanRetreat(60.0f);
+	bool bHasTarget = c.AI_GetTargetCharClass() != -1;
+	bool bNavigationSet = c.AI_GetBrain().Get_NavStatus() == NAV_Set;
+	float fDegsToFacing = 0.0f;
+	float fDegsToFacingAbs = 0.0f;
+	if (bShouldRetreat)
+		fDegsToFacing = c.AI_GetAngleToFacing(vRetreatDir);
+	else if (bNavigationSet)
+		fDegsToFacing = c.AI_GetAngleToFacing(vMovementDir);
+	else if (bHasTarget)
+		fDegsToFacing = c.AI_GetAngleToFacing(vToTarget);
+	fDegsToFacingAbs = MAbs(fDegsToFacing);
+	if (!c.bIsSiamDoingTurn)
+	{
+		if (c.Player_Controlled() || (!c.bRetreatingToResetArmor && fDegsToFacingAbs < 45.0) || (c.bRetreatingToResetArmor && c.rDegToRetreatFacing < 25.0))
+			return;
+		bool bTargetSeqCatStopsAttk = c.Target_IsSqCat(_sqcat_knockdown, -1) || c.Target_IsSqCat(_sqcat_knockedfacedown, -1) || c.Target_IsSqCat(_sqcat_reaction, -1) || c.Target_IsSqCat(_sqcat_dodge, -1);
+		short sTargSeq;
+		if (fDegsToFacing > 0.0)
+		{
+			if (fDegsToFacing > 155.0)
+			{
+				if (bTargAttackAvailable && !bTargetSeqCatStopsAttk && c.TargetInFOV(120.0f, 4, false, c.stalkTarget))
+					c.OverrideSequence(c.sTurnR, sq_idx_SAM_Turn180_R_Atk);
+				else
+					c.OverrideSequence(c.sTurnR, sq_idx_SAM_TurnR_180);
+				rTurnAmount = 180.0f;
+			}
+			else
+			{
+				if (bTargAttackAvailable && !bTargetSeqCatStopsAttk && c.TargetInFOV(120.0f, 2, false, c.stalkTarget))
+					c.OverrideSequence(c.sTurnR, sq_idx_SAM_Turn90_R_Atk);
+				else
+					c.RestoreOverriddenSequence(c.sTurnR);
+				rTurnAmount = 90.0f;
+			}
+			sTargSeq = c.sTurnR;
+			rMult = -1.0f;
+		}
+		else
+		{
+			if (fDegsToFacing < -155.0)
+			{
+				if (bTargAttackAvailable && !bTargetSeqCatStopsAttk && c.TargetInFOV(120.0f, 4, false, c.stalkTarget))
+					c.OverrideSequence(c.sTurnL, sq_idx_SAM_Turn180_L_Atk);
+				else
+					c.OverrideSequence(c.sTurnL, sq_idx_SAM_TurnL_180);
+				rTurnAmount = 180.0f;
+			}
+			else
+			{
+				if (bTargAttackAvailable && !bTargetSeqCatStopsAttk && c.TargetInFOV(120.0f, 6, false, c.stalkTarget))
+					c.OverrideSequence(c.sTurnL, sq_idx_SAM_Turn90_L_Atk);
+				else
+					c.RestoreOverriddenSequence(c.sTurnL);
+				rTurnAmount = 90.0f;
+			}
+			sTargSeq = c.sTurnL;
+			rMult = 1.0f;
+		}
+		c.Blend(sTargSeq, 0, 20, false);
+		vOriginalFacing = c.grCharFacingDir(0);
+		c.bIsSiamDoingTurn = true;
+	}
+	else
+	{
+		bool bTurningSameDir = true;
+		float fStartToCurAngle = c.AI_GetAngleBetweenFacings(vOriginalFacing, c.grCharFacingDir(0));
+		float fStartToDesAngle = 0.0f;
+		if (c.bRetreatingToResetArmor)
+			fStartToDesAngle = c.AI_GetAngleBetweenFacings(vOriginalFacing, vRetreatDir);
+		else if (bNavigationSet)
+			fStartToDesAngle = c.AI_GetAngleBetweenFacings(vOriginalFacing, vMovementDir);
+		else if (bHasTarget)
+			fStartToDesAngle = c.AI_GetAngleBetweenFacings(vOriginalFacing, vToTarget);
+		if (c.IsCurSequence(c.sTurnR) && fStartToDesAngle < 0.0)
+			fStartToDesAngle += 360.0;
+		else if (c.IsCurSequence(c.sTurnL) && fStartToDesAngle > 0.0)
+			fStartToDesAngle += -360.0;
+		if (MAbs(fStartToCurAngle) >= MAbs(fStartToDesAngle))
+			bTurningSameDir = false;
+		if (c.bNMareInTurnSeq && bTurningSameDir)
+		{
+			float fActualAngle = fStartToDesAngle;
+			if (rMult == -1.0 && fStartToDesAngle < 0.0)
+				fActualAngle = fStartToDesAngle + 360.0;
+			else if (rMult == 1.0 && fStartToDesAngle > 0.0)
+				fActualAngle = fStartToDesAngle + -360.0;
+			float rPerc = c.GetRotationAnimAmountComplete(rTurnAmount);
+			float rAmtToRot = fActualAngle * rPerc;
+			TVector vUp(0.0f, 1.0f, 0.0f);
+			TVector vFacing(vOriginalFacing);
+			vFacing.RotateAroundVector(vUp, rAmtToRot * 0.017453292f);
+			c.Rotate_TowardsFacing(vFacing, 250.0f, false, false);
+		}
+		else
+		{
+			c.Blend(c.sIdle, 0, 15, false);
+			c.bIsSiamDoingTurn = false;
+		}
+	}
+	if (c.bRetreatingToResetArmor)
+		c.rDestAngleDelta = c.AI_GetAngleBetweenFacings(vOriginalFacing, vRetreatDir);
+	else
+		c.rDestAngleDelta = c.AI_GetAngleBetweenFacings(vOriginalFacing, vToTarget);
 }
 
 
@@ -550,97 +483,76 @@ void char_script_Siam::UpdateSiamFacing() // STUB: SHH 0x10a40260
 
 
 
-void char_script_Siam::PlayerSiamFacingUpdate() // STUB: SHH 0x10a40cb0
+void char_script_Siam::PlayerSiamFacingUpdate() // FUNCTION: SHH 0x10a40cb0
 {
-
-
-
-	// statement
-	// statement
-
-
-
-
-
-
-	// statement
-
-
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-	// statement
+	SCRIPT_CHARACTER_CONTEXT(char_script_Siam);
+	const bool bCameraLocked = c.IsCameraLocked() || c.IsLDCamera();
+	const bool bNeedCamRel = c.Player_Controlled() && !bCameraLocked;
+	float rCtrlX = c.replicatedControls.ctrlX;
+	float rCtrlZ = c.replicatedControls.ctrlZ;
+	float rCtrlSpeed = c.replicatedControls.ctrlSpeed;
+	if (bNeedCamRel)
+	{
+		rCtrlX = c.replicatedControls.ctrlCameraX;
+		rCtrlZ = 0.0f;
+		rCtrlSpeed = (c.replicatedControls.ctrlCameraSpeed <= 0.1f) ? 0.0f : c.replicatedControls.ctrlCameraSpeed;
+	}
+	TVector vIntendedFacing(c.grCharFacingDir(0));
+	if (rCtrlX != 0.0f || rCtrlZ != 0.0f)
+	{
+		if (bNeedCamRel || !c.Player_Controlled())
+			vIntendedFacing = c.grCtrlFacingDir_CharRel(rCtrlX, rCtrlZ);
+		else
+			vIntendedFacing = c.grCtrlFacingDir_CamRel(rCtrlX, rCtrlZ);
+	}
+	c.SetIntendedFacingDir(vIntendedFacing);
+	c.rDestAngleDelta = (rCtrlX == 0.0f && rCtrlZ == 0.0f) ? 0.0f : MAbs(c.grFacingAngle(c.IntendedFacingDir()));
+	if (bNeedCamRel)
+	{
+		float rTurnScale = (MAbs(rCtrlX) >= c.Default_Stick_Min) ? rCtrlSpeed : 0.0f;
+		if (rTurnScale != 0.0f)
+		{
+			float rAnglePeak = MAbs(c.replicatedControls.ctrlCameraAngle);
+			if (rAnglePeak > 90.0)
+				rAnglePeak = 90.0 - (rAnglePeak - 90.0);
+			rTurnScale = (rAnglePeak / 90.0) * c.replicatedControls.ctrlCameraSpeed;
+			rTurnScale = (MCos(rTurnScale * 3.14159265f + 3.14159265f) + 1.0) / 2.0;
+		}
+		c.SetTurnScale(rTurnScale);
+	}
+	else if (c.rDestAngleDelta != 0.0f)
+		c.SetTurnScale((c.rDestAngleDelta / 180.0) * rCtrlSpeed);
+	if (c.GetTurnScale() == 0.0f)
+		c.ResetIntendedFacingDir();
+	else if (c.IsCurSequence(c.sTurnL_Precision) || c.IsCurSequence(c.sTurnR_Precision) || c.IsCurSequence(c.sTurnL_Stalk) || c.IsCurSequence(c.sTurnR_Stalk) || c.IsCurSequence(c.sTurnL_Hurt) || c.IsCurSequence(c.sTurnR_Hurt) || c.IsCurSequence(c.sTurnL_Wade) || c.IsCurSequence(c.sTurnR_Wade) || c.IsCurSequence(c.sTurnL) || c.IsCurSequence(c.sTurnR))
+	{
+		const float rAnimSpeed = (c.Player_Controlled() && bCameraLocked) ? 2.0 : ((c.Turn_AnimSpeed_Max - c.Turn_AnimSpeed_Min) * c.GetTurnScale() + c.Turn_AnimSpeed_Min);
+		c.Anim_SetSpeed(rAnimSpeed, 0);
+	}
+	float rSpeedMin = 0.0f;
+	float rSpeedRange = 0.0f;
+	if (c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min)
+	{
+		rSpeedMin = c.Idle_TurnSpeed_Min;
+		rSpeedRange = c.Idle_TurnSpeed_Max - rSpeedMin;
+	}
+	else
+	{
+		switch (c.nav_State)
+		{
+		default:
+			rSpeedMin = c.Walk_TurnSpeed_Min;
+			rSpeedRange = c.Walk_TurnSpeed_Max - rSpeedMin;
+			break;
+		case RUNNING:
+			rSpeedMin = c.Run_TurnSpeed_Min;
+			rSpeedRange = c.Run_TurnSpeed_Max - rSpeedMin;
+			break;
+		}
+	}
+	c.SetTurnSpeed(c.GetTurnScale() * rSpeedRange + rSpeedMin);
+	if (!c.IsSqCat(TBitField<96>(_sqcat_attack, _sqcat_reaction, _sqcat_grab, _sqcat_grabreact, _sqcat_block, _sqcat_counter), 0) && c.rDestAngleDelta != 0.0f)
+		c.Rotate_TowardsFacing(c.IntendedFacingDir(), c.GetTurnSpeed(), false, false);
 }
 
 
@@ -661,7 +573,7 @@ void char_script_Siam::PlayerSiamFacingUpdate() // STUB: SHH 0x10a40cb0
 // FUNCTION: SHH 0x10a42600 ?Enter@?$TScriptState_siam_nav@Uchar_script_Siam@@@@UAEXXZ
 // FUNCTION: SHH 0x10a42640 ?Exit@?$TScriptState_siam_nav@Uchar_script_Siam@@@@UAEXXZ
 // FUNCTION: SHH 0x10a42680 ?SetAnim@?$TScriptState_siam_nav@Uchar_script_Siam@@@@UAEXXZ
-// STUB: SHH 0x10a426e0 ?ScoreControl@?$TScriptState_siam_nav@Uchar_script_Siam@@@@UAE_NXZ
+// FUNCTION: SHH 0x10a426e0 ?ScoreControl@?$TScriptState_siam_nav@Uchar_script_Siam@@@@UAE_NXZ
 // FUNCTION: SHH 0x10a42a20 ?ExecuteNavigation@?$TScriptState_siam_nav@Uchar_script_Siam@@@@UAEXM@Z
 // FUNCTION: SHH 0x10a42cd0 ?ExecuteMoves@?$TScriptState_siam_nav@Uchar_script_Siam@@@@UAEXM@Z
 // FUNCTION: SHH 0x10a42cf0 ?DuringCommitted@?$TScriptState_siam_nav@Uchar_script_Siam@@@@UAEXM@Z
