@@ -32,6 +32,21 @@ public:
 	virtual int tell() const;
 };
 
+class hkIArchive : public hkReferencedObject
+{
+public:
+	hkIArchive(hkStreamReader* sr, hkBool bs = false);
+	virtual ~hkIArchive();
+	void readArrayGeneric(void* array, int elemSize, int arraySize);
+	hkBool isOk() const;
+	int read32() { int x; readArrayGeneric(&x, 4, 1); return x; }
+	float readFloat32() { float x; readArrayGeneric(&x, 4, 1); return x; }
+	unsigned short read16u() { unsigned short x; readArrayGeneric(&x, 2, 1); return x; }
+protected:
+	hkStreamReader* m_streamReader;
+	hkBool m_byteSwap;
+};
+
 class hkBufferedStreamWriter : public hkStreamWriter
 {
 public:
