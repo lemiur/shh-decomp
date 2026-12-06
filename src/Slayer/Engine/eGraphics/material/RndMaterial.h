@@ -292,8 +292,8 @@ private:
 		s_numProjectorsUncapped = 0;
 		s_numPerPixelsUncapped = 0;
 	}
-	static void SetLights(TRndLightBatch* pLightBatch); // rndmaterial.cpp:1933
 public:
+	static void SetLights(TRndLightBatch* pLightBatch); // rndmaterial.cpp:1933
 	TIDString m_name; /* +0x088 */
 	static TResource<TRndMaterial> CreateFromAsset(const char* assetName); // rndmaterial.cpp:1551
 	static TRndMaterial* CreateMaterialByType(TRndMaterialType materialType); // rndmaterial.cpp:1291
