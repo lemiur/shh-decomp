@@ -45,7 +45,14 @@ struct TNMEdgeAtr
 };
 
 bool operator==(const TNMFaceAtr& fa1, const TNMFaceAtr& fa2);
-bool operator==(const TNMEdgeAtr& ea1, const TNMEdgeAtr& ea2);
+inline bool operator==(const TNMEdgeAtr& ea1, const TNMEdgeAtr& ea2)
+{
+	bool bEqual = false;
+	bEqual = (ea1.m_Flags == ea2.m_Flags);
+	bEqual &= (ea1.m_Cost == ea2.m_Cost);
+	bEqual &= (ea1.m_Link1 == ea2.m_Link1);
+	return bEqual;
+}
 
 struct TNMArea
 {
