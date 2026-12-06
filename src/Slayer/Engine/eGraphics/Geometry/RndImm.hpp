@@ -276,7 +276,7 @@ inline void TRndImmStream::SetElementCount(const unsigned short num)
 
 
 
-inline void TRndImmStreamAPI::Next()
+inline void TRndImmStreamAPI::Next() // FUNCTION: SHH 0x10199e50
 {
 
 	ASSERT(m_pBuffer);
@@ -326,7 +326,7 @@ inline void TRndImmStreamAPI::NextAndBreakStrip()
 
 
 
-inline void TRndImmStreamAPI::SetPosition(float x, float y, float z)
+inline void TRndImmStreamAPI::SetPosition(float x, float y, float z) // FUNCTION: SHH 0x10199fe0
 {
 	const TRndImmVtxElementData& element = m_format.m_element[RND_VTXATTRIBUTEUSAGE_POSITION][0];
 
@@ -349,7 +349,7 @@ inline void TRndImmStreamAPI::SetPosition(const TVector& pos)
 }
 
 
-inline void TRndImmStreamAPI::SetUV(float u, float v)
+inline void TRndImmStreamAPI::SetUV(float u, float v) // FUNCTION: SHH 0x1019a0d0
 {
 	const TRndImmVtxElementData& element = m_format.m_element[RND_VTXATTRIBUTEUSAGE_TEXCOORD][0];
 

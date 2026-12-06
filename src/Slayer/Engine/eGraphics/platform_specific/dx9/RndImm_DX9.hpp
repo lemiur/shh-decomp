@@ -6,7 +6,7 @@
 #include "StdColor.h"
 
 
-inline void TRndImmStreamAPI::SetColor(const TColor& col)
+inline void TRndImmStreamAPI::SetColor(const TColor& col) // FUNCTION: SHH 0x1019a2b0
 {
 	const TRndImmVtxElementData& element = m_format.m_element[RND_VTXATTRIBUTEUSAGE_COLOR][0];
 
@@ -20,7 +20,7 @@ inline void TRndImmStreamAPI::SetColor(const TColor& col)
 
 }
 
-inline void TRndImmStreamAPI::SetColor(const TRGBA& col)
+inline void TRndImmStreamAPI::SetColor(const TRGBA& col) // FUNCTION: SHH 0x1019a1a0
 {
 	SetColor(TColor(((unsigned int)(col.a * 255.0f) << 24) | ((unsigned int)(col.r * 255.0f) << 16) | ((unsigned int)(col.g * 255.0f) << 8) | (unsigned int)(col.b * 255.0f)));
 }
