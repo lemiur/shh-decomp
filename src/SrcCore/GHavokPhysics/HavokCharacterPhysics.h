@@ -121,7 +121,7 @@ struct TBoundShapeSetupData : public TRTTI /* +0x0 */
 struct TBoundShape
 {
 protected:
-	friend struct TBoundTransform;
+	friend struct TBoundTransform; friend struct TBoundShapeManager;
 	physics::TBoundShapeSetupData* m_pSetupData; /* +0x000 */
 	unsigned int m_operationFlags; /* +0x004 */
 	hkpShape* GetShape() { ASSERTMSG(m_pSetupData, TString("Invalid access TBoundShape not yet inited in functionName")); return m_pSetupData->GetShape(); } // FUNCTION: SHH 0x10f75750
@@ -163,7 +163,7 @@ protected:
 	hkpTransformShape* m_pTransformShape; /* +0x000 */
 	physics::TBoundShape* m_pBoundShape; /* +0x004 */
 	unsigned int m_myKey; /* +0x008 */
-	hkpTransformShape* GetTransformShape() { ASSERTMSG(m_pTransformShape && m_pBoundShape, TString("TBoundTransform referenced without initialization")); return m_pTransformShape; } // STUB: SHH 0x10f75c60
+	hkpTransformShape* GetTransformShape() { ASSERTMSG(m_pTransformShape && m_pBoundShape, TString("TBoundTransform referenced without initialization")); return m_pTransformShape; } // FUNCTION: SHH 0x10f75c60
 	void SetBoundInPhantom(bool bInPhantom); // havokcharacterphysics.cpp:408
 	void SetBoundUpdating(bool bBoundUpdating); // havokcharacterphysics.cpp:389
 	void SetUpBoundTransfom(physics::TBoundShape* pBoundShape); // havokcharacterphysics.cpp:350

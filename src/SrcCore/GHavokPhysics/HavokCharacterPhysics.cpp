@@ -22,8 +22,8 @@ struct TCharacterProxyListener : public hkReferencedObject, public hkpCharacterP
 struct TCharacterProxyPointCollector : public hkpAllCdPointCollector { virtual void addCdPoint(const hkpCdPoint& event); };
 }
 #include "../../Slayer/Tools/HavokTools/HavokFactory.h"
-
-
+#define TOTAL_CONSTRAINTS 28
+#define MAXIMUM_STORED_CHARACTERPROXY_BOUNDS 20
 
 
 
@@ -99,8 +99,22 @@ void physics::TCharacterProxyPointCollector::addCdPoint(const hkpCdPoint& event)
 	}
 }
 
-void physics::TCharacterProxyListener::processConstraintsCallback(const hkArray<hkpRootCdPoint>& manifold, hkpSimplexSolverInput& input) // STUB: SHH 0x10f6db80
+void physics::TCharacterProxyListener::processConstraintsCallback(const hkArray<hkpRootCdPoint>& manifold, hkpSimplexSolverInput& input) // FUNCTION: SHH 0x10f6db80
 {
+	m_owner->GetOwner()->Event_ProcessProxyConstraints(manifold, input);
+
+	for (int i = MMin(input.m_numConstraints - 1, manifold.getSize() - 1); i >= 0; --i)
+	{
+		TCollisionRep* rep = GetRep(manifold[i].m_rootCollidableB);
+		if (rep && rep->GetOwner())
+		{
+			input.m_constraints[i].m_priority = 2;
+		}
+		else
+		{
+			input.m_constraints[i].m_priority = 3;
+		}
+	}
 
 
 
@@ -117,28 +131,14 @@ void physics::TCharacterProxyListener::processConstraintsCallback(const hkArray<
 
 
 
-
-
-
-
-
-
-
-
-
-
-
+	ASSERTMSG(input.m_numConstraints <= TOTAL_CONSTRAINTS, TString("Too many constraints for proxy! (%d/%d) Object %s", input.m_numConstraints, TOTAL_CONSTRAINTS, *m_owner->GetOwner()->m_instanceName.ToString()));
 }
-
 void physics::TCharacterProxyListener::objectInteractionCallback(hkpCharacterProxy* proxy, const hkpCharacterObjectInteractionEvent& input, hkpCharacterObjectInteractionResult& output) // FUNCTION: SHH 0x10f6dd80
 {
 	if (input.m_body)
 	{
 		IObject* self = GetOwner(proxy);
 		IObject* other;
-
-
-
 
 
 		ASSERT(self == m_owner->GetOwner());
@@ -362,21 +362,21 @@ void physics::TBoundTransform::SetUpBoundTransfom(physics::TBoundShape* pBoundSh
 	ClearAllocationMark();
 }
 
-void physics::TBoundTransform::UpdateTransformShape() // STUB: SHH 0x10f6f190
+void physics::TBoundTransform::UpdateTransformShape() // FUNCTION: SHH 0x10f6f190
 {
 
 
 
 
-
-
-
-
-
-
-
-
-
+	ASSERTMSG(m_pTransformShape && m_pBoundShape, TString("TBoundTransform referenced without initialization"));
+	ASSERT(BoundInPhantom());
+	if (BoundUpdating())
+	{
+		TMatrix4 characterLocalMat;
+		m_pBoundShape->GetSlayerTransform(characterLocalMat);
+		hkTransform transform = ToHavokTransform(characterLocalMat);
+		m_pTransformShape->setTransform(transform);
+	}
 }
 
 void physics::TBoundTransform::RemoveBoundTransform() // FUNCTION: SHH 0x10f6f390
@@ -463,106 +463,106 @@ void physics::TBoundShapeManager::CreatePhantom() // FUNCTION: SHH 0x10f6f680
 
 }
 
-int physics::TBoundShapeManager::AddBoundShape(physics::TBoundShapeSetupData* pBoundShapeSetupData) // STUB: SHH 0x10f6f7e0
+int physics::TBoundShapeManager::AddBoundShape(physics::TBoundShapeSetupData* pBoundShapeSetupData) // FUNCTION: SHH 0x10f6f7e0
 {
-	return -1;
+
+
+
+
+
+	ASSERTMSG(m_dBoundTransforms.Length() < MAXIMUM_STORED_CHARACTERPROXY_BOUNDS, TString("Too many stored bound shapes 20 maximum, this is a hack till I fix the problem this restriction will not stay around"));
+	TBoundShape* pBoundShape = new TBoundShape();
+	pBoundShape->SetUpBound(pBoundShapeSetupData);
+	for (int i = m_dBoundTransforms.Length() - 1; i >= 0; --i)
+	{
+		if (!m_dBoundTransforms[i].BoundValid())
+		{
+			m_dBoundTransforms[i].SetUpBoundTransfom(pBoundShape);
+			return i;
+		}
+	}
+	TBoundTransform newTransform;
+	int newHandle = m_dBoundTransforms.Length();
+	m_dBoundTransforms.Add(newTransform);
+	m_dBoundTransforms[newHandle].SetUpBoundTransfom(pBoundShape);
+	return newHandle;
+}
+
+bool physics::TBoundShapeManager::AddBoundShapeToPhantom(int boundHandle) // FUNCTION: SHH 0x10f6fa00
+{
 
 
 
 
 
 
+	ASSERTMSG((boundHandle < m_dBoundTransforms.Length())&&(boundHandle >= 0), TString("Invalid TBoundHandle in functionName"));
+	if (m_dBoundTransforms[boundHandle].BoundInPhantom())
+	{
 
-
-
-
-
-
-
-
-
-
-
-
-
+		ASSERTMSG(FALSE, TString("Bound already added to phantom you can ignore this assert it is safe but you should check if the bound is in the phantom using BoundShapeInPhantom"));
+	}
+	else
+	{
+		m_dBoundTransforms[boundHandle].SetBoundInPhantom(true);
+		++m_numerOfBoundsInThePhantom;
+	}
+	UpdatePhantomShape();
+	return true;
 
 
 }
 
-bool physics::TBoundShapeManager::AddBoundShapeToPhantom(int boundHandle) // STUB: SHH 0x10f6fa00
+void physics::TBoundShapeManager::SetupListShape(hkpListShape** ppListShape) // STUB: SHH 0x10f6fc00 // Frame 0xbc vs retail 0xa8 (declined inline pushBack/GetTransformShape reserve differs by 20 bytes)
 {
-	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	SetAllocationMark(12);
+	hkArray<hkpShape*> ShapeArray;
+	int ShapeSize;
+	hkpShape** ppShape;
+	{
+		int i = 0;
+		int shapeKey = 0;
+		for (; i < m_dBoundTransforms.Length(); ++i)
+		{
+			if (m_dBoundTransforms[i].BoundValid() && m_dBoundTransforms[i].BoundInPhantom())
+			{
+				ShapeArray.pushBack(m_dBoundTransforms[i].GetTransformShape());
+				m_dBoundTransforms[i].SetShapeKey(shapeKey);
+				++shapeKey;
+			}
+		}
+		ShapeSize = ShapeArray.getSize();
+		if (ShapeSize == 0)
+		{
+			DestroyPhantom();
+			*ppListShape = 0;
+			ClearAllocationMark();
+			return;
+		}
+		ppShape = &ShapeArray[0];
+		*ppListShape = factory::InstantiateHavokClass<hkpListShape>(ppShape, ShapeSize);
+		for (int i = 0; i < m_dBoundTransforms.Length(); ++i)
+		{
+			if (m_dBoundTransforms[i].BoundValid() && m_dBoundTransforms[i].BoundInPhantom())
+				(*ppListShape)->setCollisionFilterInfo(m_dBoundTransforms[i].GetShapeKey(), m_dBoundTransforms[i].GetPhysicsClass());
+		}
+		ClearAllocationMark();
+	}
 }
-
-void physics::TBoundShapeManager::SetupListShape(hkpListShape** ppListShape) // STUB: SHH 0x10f6fc00
+void physics::TBoundShapeManager::RemoveBoundShapeFromPhantom(int boundHandle) // FUNCTION: SHH 0x10f6ff30
 {
+	ASSERTMSG((boundHandle < m_dBoundTransforms.Length())&&(boundHandle >= 0), TString("Invalid TBoundHandle in functionName"));
+	if (!m_dBoundTransforms[boundHandle].BoundInPhantom())
+	{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-}
-
-void physics::TBoundShapeManager::RemoveBoundShapeFromPhantom(int boundHandle) // STUB: SHH 0x10f6ff30
-{
-
-
-
-
-
-
-
-
-
-
-
-
+		ASSERTMSG(FALSE, TString("Bound not in phantom you can ignore this assert it is safe but you should check if the bound is in the phantom using BoundShapeInPhantom"));
+	}
+	else
+	{
+		m_dBoundTransforms[boundHandle].SetBoundInPhantom(false);
+		--m_numerOfBoundsInThePhantom;
+	}
+	UpdatePhantomShape();
 
 
 
@@ -660,20 +660,20 @@ bool physics::TBoundShapeManager::GroupIDExists(unsigned int groupID) // FUNCTIO
 
 }
 
-void physics::TBoundShapeManager::CalculateGroupBound(unsigned int groupID, TBoundBox& bbox) const // STUB: SHH 0x10f704c0
+void physics::TBoundShapeManager::CalculateGroupBound(unsigned int groupID, TBoundBox& bbox) const // STUB: SHH 0x10f704c0 // Retail calls hkVector4::operator= out of line where HavokSystemApi.h inlines it
 {
-
-
-
-
-
-
-
-
-
-
-
-
+	ASSERT(m_pListShape);
+	bbox.Reset();
+	for (int i = m_dBoundTransforms.Length() - 1; i >= 0; --i)
+	{
+		if (m_dBoundTransforms[i].BoundValid() && m_dBoundTransforms[i].GetGroupID() == groupID)
+		{
+			hkAabb aabb;
+			m_dBoundTransforms[i].GetBoundShape()->getAabb(hkTransform::getIdentity(), 0.0f, aabb);
+			hkVector4 vMin; vMin = aabb.m_min; vMin.mul4(INCHES_PER_METER); bbox.AddPoint(CastVector(vMin));
+			hkVector4 vMax; vMax = aabb.m_max; vMax.mul4(INCHES_PER_METER); bbox.AddPoint(CastVector(vMax));
+		}
+	}
 
 
 
@@ -1360,6 +1360,7 @@ template void hkArray<hkpRootCdPoint>::releaseMemory();
 // STUB: SHH 0x10f76fd0 ?Instance@TPhysicsManager@physics@@SAPAU12@XZ
 // FUNCTION: SHH 0x10f77780 ??$InstantiateHavokClass@VhkpTransformShape@@PAVhkpShape@@VhkTransform@@@factory@physics@@YAPAVhkpTransformShape@@AAPAVhkpShape@@AAVhkTransform@@@Z
 // FUNCTION: SHH 0x10f77840 ??3hkpTransformShape@@SAXPAX@Z
+// FUNCTION: SHH 0x10f77920 ??$InstantiateHavokClass@VhkpListShape@@PAPAVhkpShape@@H@factory@physics@@YAPAVhkpListShape@@AAPAPAVhkpShape@@AAH@Z
 // FUNCTION: SHH 0x10f779e0 ??$InstantiateHavokClass@VhkpSphereShape@@M@factory@physics@@YAPAVhkpSphereShape@@AAM@Z
 // FUNCTION: SHH 0x10f77aa0 ??$InstantiateHavokClass@VhkpCapsuleShape@@VhkVector4@@V2@M@factory@physics@@YAPAVhkpCapsuleShape@@AAVhkVector4@@0AAM@Z
 // FUNCTION: SHH 0x10f77b60 ??$InstantiateHavokClass@VhkpCylinderShape@@VhkVector4@@V2@M@factory@physics@@YAPAVhkpCylinderShape@@AAVhkVector4@@0AAM@Z
