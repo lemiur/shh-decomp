@@ -48,13 +48,13 @@ static void ReportMemoryCallback(const char* pText, bool, bool) // FUNCTION: SHH
 #include "IUIManager.h"
 void MainSummarizeMemory(const char* pFileName);
 
-
-
-
-
-
-
-
+#include "ISectorInfo.h"
+#include "IStreamGroup.h"
+#include "IStreamBucket.h"
+#include "IInteractiveMesh.h"
+#include "../../Slayer/StdGlobal/StdGlobalStream.h"
+#include "../GScriptCore/ScriptBind.h"
+#include "../GScriptCore/Scripting.h"
 
 
 
@@ -474,96 +474,96 @@ TPerformanceTracker::TPerformanceTracker() // FUNCTION: SHH 0x101ee720
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TPerformanceTracker::LogOutput() // FUNCTION: SHH 0x101ef2c0
+{
+	if (!enabled)
+		return;
+	if (alreadyLogged)
+		return;
+	if (!dNode.Length())
+		return;
+	alreadyLogged = true;
+	m_firstLog = true;
+	TString displayName = IStandard->base.pIF->pStaticParams->levelName;
+	TString fname("pc_perf_%s.csv", *displayName);
+	const TStdFileHandle* file = StdFile::Open(CreateAccess, *fname, false);
+	if (StdFile::GetError(file))
+		return;
+	TString text = "";
+	int percentAboveOrAtTargetFPS = static_cast<int>((timeAboveTarget * 100.0) / (timeAboveTarget + timeUnderTarget));
+	text.Set("Percent CPU time >= target FPS,ID,Time,FPS,CharCount");
+	StdFile::Serialize(file, text.Length(), (void*)*text);
+	TTimerManagerContext* pTimer = TTimerManager::GetTimerContext();
+	for (unsigned int i = 0; i < TTimerManagerContext::TIMER_GROUP_COUNT; i++)
+	{
+		text.Set(",");
+		StdFile::Serialize(file, text.Length(), (void*)*text);
+		text.Set("%s", pTimer->dGroup[i].desc);
+		StdFile::Serialize(file, text.Length(), (void*)*text);
+	}
+	text.Set(",Total");
+	StdFile::Serialize(file, text.Length(), (void*)*text);
+	text.Set(",Num Lights");
+	StdFile::Serialize(file, text.Length(), (void*)*text);
+	text.Set(",Num Polys No Shadow");
+	StdFile::Serialize(file, text.Length(), (void*)*text);
+	text.Set(",Num Static Geometries No Shadow");
+	StdFile::Serialize(file, text.Length(), (void*)*text);
+	text.Set(",Num Dynamic Geometries No Shadow");
+	StdFile::Serialize(file, text.Length(), (void*)*text);
+	text.Set(",Num Polys With Shadow");
+	StdFile::Serialize(file, text.Length(), (void*)*text);
+	text.Set(",Num Static Geometries With Shadow");
+	StdFile::Serialize(file, text.Length(), (void*)*text);
+	text.Set(",Num Dynamic Geometries With Shadow");
+	StdFile::Serialize(file, text.Length(), (void*)*text);
+	text.Set("\n");
+	StdFile::Serialize(file, text.Length(), (void*)*text);
+	TString msg;
+	float curTime = 0.034f;
+	for (int i = 0; i < dNode.Length(); i++)
+	{
+		if (m_firstLog)
+		{
+			msg.Set("%d,%d,%.3f,%d,%d", m_randomID, dNode[i].m_frameNumber, dNode[i].m_elapsedTime, dNode[i].m_averageFPS, dNode[i].m_charCount);
+			m_firstLog = false;
+		}
+		else
+		{
+			msg.Set("%d,%d,%.3f,%d,%d", percentAboveOrAtTargetFPS, dNode[i].m_frameNumber, dNode[i].m_elapsedTime, dNode[i].m_averageFPS, dNode[i].m_charCount);
+		}
+		StdFile::Serialize(file, msg.Length(), (void*)*msg);
+		curTime += (double)0.034f;
+		float total = 0.0f;
+		for (unsigned int j = 0; j < TTimerManagerContext::TIMER_GROUP_COUNT; j++)
+		{
+			total += dNode[i].m_timerTimes[j];
+			msg.Set(",%.3f", dNode[i].m_timerTimes[j]);
+			StdFile::Serialize(file, msg.Length(), (void*)*msg);
+		}
+		msg.Set(",%.3f", total);
+		StdFile::Serialize(file, msg.Length(), (void*)*msg);
+		msg.Set(",%d", dNode[i].m_numLights);
+		StdFile::Serialize(file, msg.Length(), (void*)*msg);
+		msg.Set(",%d", dNode[i].m_numPolysNoShadow);
+		StdFile::Serialize(file, msg.Length(), (void*)*msg);
+		msg.Set(",%d", dNode[i].m_numStaticGeometriesNoShadow);
+		StdFile::Serialize(file, msg.Length(), (void*)*msg);
+		msg.Set(",%d", dNode[i].m_numDynamicGeometriesNoShadow);
+		StdFile::Serialize(file, msg.Length(), (void*)*msg);
+		msg.Set(",%d", dNode[i].m_numPolysWithShadow);
+		StdFile::Serialize(file, msg.Length(), (void*)*msg);
+		msg.Set(",%d", dNode[i].m_numStaticGeometriesWithShadow);
+		StdFile::Serialize(file, msg.Length(), (void*)*msg);
+		msg.Set(",%d", dNode[i].m_numDynamicGeometriesWithShadow);
+		StdFile::Serialize(file, msg.Length(), (void*)*msg);
+		msg.Set("\n");
+		StdFile::Serialize(file, msg.Length(), (void*)*msg);
+	}
+	StdFile::Close(file);
+	m_bCameraOutputReady = false;
+	StdFile::Close(m_cameraFileHandle);
+}
 
 
 
@@ -636,109 +636,109 @@ void TPerformanceTracker::SetCameraOutput() // FUNCTION: SHH 0x101efce0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TPerformanceTracker::SetCameraFrame(int newFrameNumber) // FUNCTION: SHH 0x101efe50
+{
+	if (enabled)
+	{
+		IStandard->base.pIF->lpConsole->printf("Performance tracking has to be disabled when setting the camera frame");
+		return;
+	}
+	if (newFrameNumber < 0)
+	{
+		m_cameraControled = false;
+		ICameraControlManager* pCam = TGO::Interface_MasterCamera();
+		pCam->Debug_SetCameraMode(0);
+		pCam->Mtx_SetWorld(m_oldCameraMatrix, true);
+		return;
+	}
+	TString displayName = IStandard->base.pIF->pStaticParams->levelName;
+	TString fname("pc_camlog_%s.%s", *displayName, "cam");
+	if (!StdFile::Exists(*fname, false))
+	{
+		IStandard->base.pIF->lpConsole->printf("Camera data file not found");
+		return;
+	}
+	StdFile::SetReadOnly(*fname, true);
+	const TStdFileHandle* pCamFile = StdFile::Open(ReadAccess, *fname, false);
+	if (StdFile::GetError(pCamFile))
+	{
+		TString text("Cannot open file %s", *fname);
+		IStandard->base.pIF->lpConsole->printf(text.GetBufPtr());
+		return;
+	}
+	int fileID;
+	StdFile::Serialize(pCamFile, 4, &fileID);
+	TString f2name("pc_perf_%s.csv", *displayName);
+	if (!StdFile::Exists(*f2name, false))
+	{
+		IStandard->base.pIF->lpConsole->printf("Associated .csv file not found");
+	}
+	else
+	{
+		StdFile::SetReadOnly(*f2name, true);
+		const TStdFileHandle* pCsvFile = StdFile::Open(ReadAccess, *f2name, false);
+		if (StdFile::GetError(pCsvFile))
+		{
+			TString text("Cannot open file %s", *f2name);
+			IStandard->base.pIF->lpConsole->printf(text.GetBufPtr());
+		}
+		else
+		{
+			char buffer[16];
+			StdFile::Serialize(pCsvFile, 1, buffer);
+			while (buffer[0] != '\n' && !StdFile::Eof(pCsvFile))
+			{
+				StdFile::Serialize(pCsvFile, 1, buffer);
+			}
+			if (!StdFile::Eof(pCsvFile))
+			{
+				StdFile::Serialize(pCsvFile, 15, buffer);
+				int i = 0;
+				for (; i < 15 && buffer[i] != ','; i++)
+				{
+				}
+				buffer[i] = 0;
+				int csvID = TString(buffer).ToInt();
+				if (csvID != fileID)
+				{
+					IStandard->base.pIF->lpConsole->printf("Associated csv file has incorrect ID number");
+				}
+			}
+			else
+			{
+				TString text("%s is an invalid csv file", *f2name);
+				IStandard->base.pIF->lpConsole->printf(text.GetBufPtr());
+			}
+		}
+		StdFile::Close(pCsvFile);
+		StdFile::SetReadOnly(*f2name, false);
+	}
+	int frameNumber = -1;
+	TMatrix4 inMatrix;
+	while (!StdFile::Eof(pCamFile) && frameNumber != newFrameNumber)
+	{
+		StdFile::Serialize(pCamFile, 4, &frameNumber);
+		StdFile::Serialize(pCamFile, sizeof(TMatrix4), &inMatrix);
+	}
+	if (StdFile::Eof(pCamFile))
+	{
+		TString text("%d is not a valid frame number", newFrameNumber);
+		IStandard->base.pIF->lpConsole->printf(text.GetBufPtr());
+		StdFile::SetReadOnly(*fname, false);
+		StdFile::Close(pCamFile);
+		return;
+	}
+	ICameraControlManager* pCam = TGO::Interface_MasterCamera();
+	if (!m_cameraControled)
+	{
+		m_oldCameraMatrix = pCam->Mtx_GetWorld();
+	}
+	pCam->Debug_SetCameraMode(1);
+	pCam->Mtx_SetWorld(inMatrix, true);
+	m_cameraControled = true;
+	StdFile::SetReadOnly(*fname, false);
+	StdFile::Close(pCamFile);
+}
 
 
 
@@ -779,88 +779,88 @@ TGameMapManager::~TGameMapManager() // FUNCTION: SHH 0x101f0700
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TGameMapManager::ManageMap_SetInstances(TArray<IInstance *>& dInstance) // FUNCTION: SHH 0x101f07b0
+{
+	int i = dInstance.Length();
+	while (i--)
+	{
+		if (!dInstance[i])
+		{
+			dInstance.Remove(i);
+			continue;
+		}
+		ILevelProperties* pLevelProp = rtti_cast<ILevelProperties>(dInstance[i]);
+		if (pLevelProp)
+			m_pLevelProperties = pLevelProp;
+		if (!rtti_cast<IObject>(dInstance[i]))
+		{
+			dInstance.Remove(i);
+			continue;
+		}
+		gGame->m_pManagerObject->Add_Static(static_cast<IObject*>(dInstance[i]));
+	}
+	int j = dInstance.Length();
+	while (j--)
+	{
+		IInstance* pInst = dInstance[j];
+		ISectorInfo* pSectorInfo = rtti_cast<ISectorInfo>(pInst);
+		if (pSectorInfo)
+		{
+			if (pSectorInfo->m_tieToStreamGroup)
+			{
+				IStandard->base.pIF->pStreamMgr->RegisterStreamSector(*pSectorInfo->descOfSector, pSectorInfo->m_tieToStreamGroup->m_instanceName);
+			}
+		}
+		else if (IStreamGroup* pStreamGroup = rtti_cast<IStreamGroup>(pInst))
+		{
+			if (pStreamGroup->m_pStreamBucket)
+			{
+				IStandard->base.pIF->pStreamMgr->RegisterStreamGroup(pStreamGroup->m_instanceName, pStreamGroup->m_pStreamBucket->m_instanceName, pStreamGroup->ShouldLoadAtLevelLoad() ? 1 : 0);
+			}
+		}
+		else if (IStreamBucket* pStreamBucket = rtti_cast<IStreamBucket>(pInst))
+		{
+			IStandard->base.pIF->pStreamMgr->RegisterStreamBucket(pStreamBucket->m_instanceName, pStreamBucket->m_bucketSize, MEMORYGROUP_ENVIRONMENT_ART);
+		}
+	}
+	scripting::TSequenceTable::Init();
+	if (TScriptBindInstanceCounter* pCounter = TScriptBindSystem::GetSingleton()->GetInstanceCounter())
+	{
+		if (TStandardPersistent::Get(false) && TStandardPersistent::Get(false)->pCharacter && TStandardPersistent::Get(false)->pCharacter->pBaseInformation)
+			pCounter->m_CharacterNames.AddName(TStandardPersistent::Get(false)->pCharacter->pBaseInformation->m_ScriptName);
+	}
+	if (IStandard->base.pIF->pStaticParams && !IStandard->base.pIF->pStaticParams->createPakMode.IsEmpty())
+		TScriptBindSystem::GetSingleton()->FlagScriptBoundResources();
+	TScriptBindSystem::GetSingleton()->LevelInit();
+	TArray<IInteractiveMeshTrigger*> dList;
+	TGO::List_GetNearObject(reinterpret_cast<TArray<IObject*>&>(dList), TProximity(), IInteractiveMeshTrigger::GetClassScriptDef(), true, -1, false);
+	for (unsigned int k = 0, n = dList.Length(); k < n; k++)
+	{
+		dList[k]->ScriptBind();
+	}
+	TScriptBindSystem::GetSingleton()->ExcludeSequences(0);
+	if (!IStandard->base.pIF->pRes->IsPackMode() && IncludePreCacheStep())
+	{
+		for (j = dInstance.Length() - 1; j >= 0; j--)
+		{
+			IObject* pObj = rtti_cast<IObject>(dInstance[j]);
+			int streamGroup = IObject::GetStreamGroupIndexForObject(pObj);
+			IStandard->base.pIF->pRes->BeginStreamGroup(streamGroup);
+			dInstance[j]->PreCache();
+			IStandard->base.pIF->pRes->EndStreamGroup();
+		}
+	}
+	m_tempInstances = dInstance;
+	if (!m_pLevelProperties)
+	{
+		m_pLevelProperties = ILevelProperties::GetGlobalInstance();
+		if (!m_pLevelProperties)
+		{
+			m_pLevelProperties = new ILevelProperties();
+			ILevelProperties::SetGlobalInstance(m_pLevelProperties);
+		}
+	}
+}
 
 
 
