@@ -474,96 +474,96 @@ TPerformanceTracker::TPerformanceTracker() // FUNCTION: SHH 0x101ee720
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TPerformanceTracker::LogOutput() // FUNCTION: SHH 0x101ef2c0
+{
+	if (!enabled)
+		return;
+	if (alreadyLogged)
+		return;
+	if (!dNode.Length())
+		return;
+	alreadyLogged = true;
+	m_firstLog = true;
+	TString displayName = IStandard->base.pIF->pStaticParams->levelName;
+	TString fname("pc_perf_%s.csv", *displayName);
+	const TStdFileHandle* file = StdFile::Open(CreateAccess, *fname, false);
+	if (StdFile::GetError(file))
+		return;
+	TString text = "";
+	int percentAboveOrAtTargetFPS = static_cast<int>((timeAboveTarget * 100.0) / (timeAboveTarget + timeUnderTarget));
+	text.Set("Percent CPU time >= target FPS,ID,Time,FPS,CharCount");
+	StdFile::Serialize(file, text.Length(), (void*)*text);
+	TTimerManagerContext* pTimer = TTimerManager::GetTimerContext();
+	for (unsigned int i = 0; i < TTimerManagerContext::TIMER_GROUP_COUNT; i++)
+	{
+		text.Set(",");
+		StdFile::Serialize(file, text.Length(), (void*)*text);
+		text.Set("%s", pTimer->dGroup[i].desc);
+		StdFile::Serialize(file, text.Length(), (void*)*text);
+	}
+	text.Set(",Total");
+	StdFile::Serialize(file, text.Length(), (void*)*text);
+	text.Set(",Num Lights");
+	StdFile::Serialize(file, text.Length(), (void*)*text);
+	text.Set(",Num Polys No Shadow");
+	StdFile::Serialize(file, text.Length(), (void*)*text);
+	text.Set(",Num Static Geometries No Shadow");
+	StdFile::Serialize(file, text.Length(), (void*)*text);
+	text.Set(",Num Dynamic Geometries No Shadow");
+	StdFile::Serialize(file, text.Length(), (void*)*text);
+	text.Set(",Num Polys With Shadow");
+	StdFile::Serialize(file, text.Length(), (void*)*text);
+	text.Set(",Num Static Geometries With Shadow");
+	StdFile::Serialize(file, text.Length(), (void*)*text);
+	text.Set(",Num Dynamic Geometries With Shadow");
+	StdFile::Serialize(file, text.Length(), (void*)*text);
+	text.Set("\n");
+	StdFile::Serialize(file, text.Length(), (void*)*text);
+	TString msg;
+	float curTime = 0.034f;
+	for (int i = 0; i < dNode.Length(); i++)
+	{
+		if (m_firstLog)
+		{
+			msg.Set("%d,%d,%.3f,%d,%d", m_randomID, dNode[i].m_frameNumber, dNode[i].m_elapsedTime, dNode[i].m_averageFPS, dNode[i].m_charCount);
+			m_firstLog = false;
+		}
+		else
+		{
+			msg.Set("%d,%d,%.3f,%d,%d", percentAboveOrAtTargetFPS, dNode[i].m_frameNumber, dNode[i].m_elapsedTime, dNode[i].m_averageFPS, dNode[i].m_charCount);
+		}
+		StdFile::Serialize(file, msg.Length(), (void*)*msg);
+		curTime += (double)0.034f;
+		float total = 0.0f;
+		for (unsigned int j = 0; j < TTimerManagerContext::TIMER_GROUP_COUNT; j++)
+		{
+			total += dNode[i].m_timerTimes[j];
+			msg.Set(",%.3f", dNode[i].m_timerTimes[j]);
+			StdFile::Serialize(file, msg.Length(), (void*)*msg);
+		}
+		msg.Set(",%.3f", total);
+		StdFile::Serialize(file, msg.Length(), (void*)*msg);
+		msg.Set(",%d", dNode[i].m_numLights);
+		StdFile::Serialize(file, msg.Length(), (void*)*msg);
+		msg.Set(",%d", dNode[i].m_numPolysNoShadow);
+		StdFile::Serialize(file, msg.Length(), (void*)*msg);
+		msg.Set(",%d", dNode[i].m_numStaticGeometriesNoShadow);
+		StdFile::Serialize(file, msg.Length(), (void*)*msg);
+		msg.Set(",%d", dNode[i].m_numDynamicGeometriesNoShadow);
+		StdFile::Serialize(file, msg.Length(), (void*)*msg);
+		msg.Set(",%d", dNode[i].m_numPolysWithShadow);
+		StdFile::Serialize(file, msg.Length(), (void*)*msg);
+		msg.Set(",%d", dNode[i].m_numStaticGeometriesWithShadow);
+		StdFile::Serialize(file, msg.Length(), (void*)*msg);
+		msg.Set(",%d", dNode[i].m_numDynamicGeometriesWithShadow);
+		StdFile::Serialize(file, msg.Length(), (void*)*msg);
+		msg.Set("\n");
+		StdFile::Serialize(file, msg.Length(), (void*)*msg);
+	}
+	StdFile::Close(file);
+	m_bCameraOutputReady = false;
+	StdFile::Close(m_cameraFileHandle);
+}
 
 
 
