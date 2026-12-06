@@ -45,7 +45,13 @@ struct TRndConcatBatch
 	TRndVertexBufferResource* m_currentVertexBuffer;
 	TRndConcatBatch::TRndGeometryBatch* m_pTriStrippedGeomBatch;
 	TRndConcatBatch::TRndGeometryBatch* m_pTriListGeomBatch;
-	void Clean();
+	void Clean()
+	{
+		m_pTransformParent = 0;
+		m_currentVertexBuffer = 0;
+		m_pTriStrippedGeomBatch = 0;
+		m_pTriListGeomBatch = 0;
+	}
 	void AddMaterialAndGeometry(TRndMaterial* pMaterial, TRndRenderable* pRenderable, TRndGeometry* pGeometry);
 	TRndConcatBatch()
 	{
