@@ -1165,298 +1165,298 @@ bool char_script_BaseCharacter::Script_ExecuteScript(const TIDString& ScriptName
 
 
 
-void char_script_BaseCharacter::DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // STUB: SHH 0x10ac5740
+void char_script_BaseCharacter::DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x10ac5740
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	if (c.IsSqCat(_sqcat_block, -1))
+	{
+		if (!bHandled && weaponName == TIDStringLiteral("Smog_Breath"))
+			bHandled = true;
+		else
+			damageType = TIDStringLiteral("block");
+
+		if (c.AI_GetCharClass() == CHARCLASS_Smog)
+		{
+			if (damageType != TIDStringLiteral("Undetermined"))
+				damageType = TIDStringLiteral("SmogBlock");
+		}
+
+		if (!bHandled && weaponName == TIDStringLiteral("Pipe"))
+		{
+			if (c.IsSqCat(_sqcat_pipeHeld, -1))
+				damageType = TIDStringLiteral("PipeDeflect");
+		}
+
+		if (!bHandled && weaponName == TIDStringLiteral("Saw"))
+		{
+			if (c.Item_IsWeaponInHand(4, -1))
+				damageType = TIDStringLiteral("PipeBlockSaw");
+			if (c.Item_IsWeaponInHand(5, -1))
+				damageType = TIDStringLiteral("AxeBlockSaw");
+		}
+	}
+
+	if (c.IsSqCat(_sqcat_block, -1))
+	{
+		if (c.IsSqCat(_sqcat_pipeHeld, -1))
+		{
+			if (damageType == TIDStringLiteral("Undetermined"))
+				damageType = TIDStringLiteral("PipeDeflect");
+		}
+	}
+
+	if (c.IsSqCat(_sqcat_dodge, -1) || c.IsSqCat(_sqcat_dodgeAttack, -1))
+	{
+		if (damageType == TIDStringLiteral("Undetermined"))
+			bHandled = true;
+	}
+
+	if (damageType == TIDStringLiteral("Undetermined"))
+	{
+		if (!weaponName.IsEmpty())
+		{
+			if (!bHandled && attackerCharacterClass == CHARCLASS_INVALID)
+			{
+				GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("WallSplatter"), TIDStringLiteral("bind_head"));
+			}
+
+			if (damageType == TIDStringLiteral("Undetermined"))
+				if (!bHandled && weaponName == TIDStringLiteral("Pistol_Bullet"))
+					damageType = TIDStringLiteral("Pistol");
+
+			if (damageType == TIDStringLiteral("Undetermined"))
+				if (!bHandled && weaponName == TIDStringLiteral("Rifle_Bullet"))
+					damageType = TIDStringLiteral("Rifle");
+
+			if (damageType == TIDStringLiteral("Undetermined"))
+				if (!bHandled && weaponName == TIDStringLiteral("Laser_Blast"))
+					damageType = TIDStringLiteral("Laser");
+
+			if (damageType == TIDStringLiteral("Undetermined"))
+			{
+				if (!bHandled && weaponName == TIDStringLiteral("Shotgun_Shell"))
+				{
+					damageType = TIDStringLiteral("Shotgun");
+					if (c.tShotgunHitTimer.time < 0.2f)
+						bHandled = true;
+					else
+					{
+						c.tShotgunHitTimer = 0.0f;
+						c.tImmuneToShotgunTime = 10;
+					}
+				}
+			}
+
+			if (damageType == TIDStringLiteral("Undetermined"))
+			{
+				if (!bHandled && weaponName == TIDStringLiteral("LargeKnife"))
+				{
+					if (c.Target_IsSqCat(_sqcat_leftAttack, -1))
+					{
+						if (c.Target_IsSqCat(_sqcat_lightAttack, -1))
+							damageType = TIDStringLiteral("LeftSlash_Light");
+						else
+							damageType = TIDStringLiteral("LeftSlash");
+					}
+					else if (c.Target_IsSqCat(_sqcat_rightAttack, -1))
+					{
+						if (c.Target_IsSqCat(_sqcat_lightAttack, -1))
+							damageType = TIDStringLiteral("RightSlash_Light");
+						else
+							damageType = TIDStringLiteral("RightSlash");
+					}
+					else
+					{
+						if (c.Target_IsSqCat(_sqcat_lightAttack, -1))
+							damageType = TIDStringLiteral("Slash_Light");
+						else
+							damageType = TIDStringLiteral("Slash");
+					}
+				}
+			}
+
+			if (damageType == TIDStringLiteral("Undetermined"))
+			{
+				if (!bHandled && weaponName == TIDStringLiteral("Pipe"))
+				{
+					if (c.Target_IsSqCat(_sqcat_leftAttack, -1))
+					{
+						if (c.Target_IsSqCat(_sqcat_lightAttack, -1))
+							damageType = TIDStringLiteral("LeftBruise_Light");
+						else
+							damageType = TIDStringLiteral("LeftBruise");
+					}
+					else if (c.Target_IsSqCat(_sqcat_rightAttack, -1))
+					{
+						if (c.Target_IsSqCat(_sqcat_lightAttack, -1))
+							damageType = TIDStringLiteral("RightBruise_Light");
+						else
+							damageType = TIDStringLiteral("RightBruise");
+					}
+					else
+					{
+						if (c.Target_IsSqCat(_sqcat_lightAttack, -1))
+							damageType = TIDStringLiteral("Bruise_Light");
+						else
+							damageType = TIDStringLiteral("Bruise");
+					}
+				}
+			}
+
+			if (damageType == TIDStringLiteral("Undetermined"))
+			{
+				if (weaponName == TIDStringLiteral("Laser") || weaponName == TIDStringLiteral("Pistol") || weaponName == TIDStringLiteral("Rifle") || weaponName == TIDStringLiteral("Shotgun"))
+				{
+					if (c.Target_IsSqCat(_sqcat_leftAttack, -1))
+						damageType = TIDStringLiteral("LeftGunWhip");
+					else if (c.Target_IsSqCat(_sqcat_rightAttack, -1))
+						damageType = TIDStringLiteral("RightGunWhip");
+					else
+						damageType = TIDStringLiteral("GunWhip");
+				}
+			}
+
+			if (damageType == TIDStringLiteral("Undetermined"))
+			{
+				if (!bHandled && weaponName == TIDStringLiteral("Axe"))
+				{
+					if (c.Target_IsSqCat(_sqcat_leftAttack, -1))
+					{
+						if (c.Target_IsSqCat(_sqcat_lightAttack, -1))
+							damageType = TIDStringLiteral("LeftChop_Light");
+						else
+							damageType = TIDStringLiteral("LeftChop");
+					}
+					else if (c.Target_IsSqCat(_sqcat_rightAttack, -1))
+					{
+						if (c.Target_IsSqCat(_sqcat_lightAttack, -1))
+							damageType = TIDStringLiteral("RightChop_Light");
+						else
+							damageType = TIDStringLiteral("RightChop");
+					}
+					else
+					{
+						if (c.Target_IsSqCat(_sqcat_lightAttack, -1))
+							damageType = TIDStringLiteral("Chop_Light");
+						else
+							damageType = TIDStringLiteral("Chop");
+					}
+				}
+			}
+
+			if (damageType == TIDStringLiteral("Undetermined"))
+				if (!bHandled && weaponName == TIDStringLiteral("Saw"))
+					damageType = TIDStringLiteral("Sawed");
+
+			if (damageType == TIDStringLiteral("Undetermined"))
+				if (!bHandled && weaponName == TIDStringLiteral("Sword"))
+					damageType = TIDStringLiteral("Chop");
+
+			if (damageType == TIDStringLiteral("Undetermined"))
+				if (!bHandled && weaponName == TIDStringLiteral("Smog_Breath"))
+					damageType = TIDStringLiteral("SmogSmoke");
+		}
 
+		if (attackerCharacterClass != CHARCLASS_INVALID)
+		{
+			if (damageType == TIDStringLiteral("Undetermined"))
+			{
+				if (!bHandled && attackerCharacterClass == CHARCLASS_Asphyxia)
+				{
+					if (c.Target_IsSqCat(_sqcat_leftAttack, -1))
+						damageType = TIDStringLiteral("AsphSlashL");
+					else if (c.Target_IsSqCat(_sqcat_rightAttack, -1))
+						damageType = TIDStringLiteral("AsphSlashR");
+				}
+			}
 
+			if (damageType == TIDStringLiteral("Undetermined"))
+				if (!bHandled && attackerCharacterClass == CHARCLASS_AxeHead)
+					damageType = TIDStringLiteral("Axehead");
 
-	// statement
+			if (damageType == TIDStringLiteral("Undetermined"))
+				if (!bHandled && attackerCharacterClass == CHARCLASS_BloodBoss)
+					damageType = TIDStringLiteral("BloodBoss");
 
+			if (damageType == TIDStringLiteral("Undetermined"))
+				if (!bHandled && attackerCharacterClass == CHARCLASS_Feral)
+					damageType = TIDStringLiteral("Feral");
 
+			if (damageType == TIDStringLiteral("Undetermined"))
+				if (!bHandled && attackerCharacterClass == CHARCLASS_Lurker)
+					damageType = TIDStringLiteral("Lurker");
 
-	// statement
-	// statement
+			if (damageType == TIDStringLiteral("Undetermined"))
+				if (!bHandled && attackerCharacterClass == CHARCLASS_Sepulcher)
+					damageType = TIDStringLiteral("SepulcherPunched");
 
-	// statement
+			if (damageType == TIDStringLiteral("Undetermined"))
+				if (!bHandled && attackerCharacterClass == CHARCLASS_Needler)
+					damageType = TIDStringLiteral("Needler");
 
-	// statement
-	// statement
-	// statement
+			if (damageType == TIDStringLiteral("Undetermined"))
+				if (!bHandled && attackerCharacterClass == CHARCLASS_Nurse)
+					damageType = TIDStringLiteral("Nurse");
 
+			if (damageType == TIDStringLiteral("Undetermined"))
+				if (!bHandled && attackerCharacterClass == CHARCLASS_Order)
+					damageType = TIDStringLiteral("Order");
 
-	// statement
-	// statement
-	// statement
+			if (damageType == TIDStringLiteral("Undetermined"))
+				if (!bHandled && attackerCharacterClass == CHARCLASS_PyramidHead)
+					damageType = TIDStringLiteral("PyramidHead");
 
+			if (damageType == TIDStringLiteral("Undetermined"))
+			{
+				if (c.IsSqCat(_sqcat_block, -1))
+					damageType = TIDStringLiteral("PipeDeflect");
+				else if (!bHandled && attackerCharacterClass == CHARCLASS_Siam)
+					damageType = TIDStringLiteral("Siam");
+			}
 
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+			if (damageType == TIDStringLiteral("Undetermined"))
+				if (!bHandled && attackerCharacterClass == CHARCLASS_Smog)
+					damageType = TIDStringLiteral("Smog");
 
+			if (damageType == TIDStringLiteral("Undetermined"))
+				if (!bHandled && attackerCharacterClass == CHARCLASS_Swarm)
+					damageType = TIDStringLiteral("Swarm");
+		}
+	}
 
+	if (!bHandled)
+		parent::DetermineWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel);
 
 
-	// statement
 
-	// statement
-	// statement
 
 
 
-	// statement
 
-	// statement
-	// statement
 
 
 
 
-	// statement
 
 
-	// statement
 
-	// statement
-	// statement
 
 
-	// statement
-	// statement
-	// statement
 
 
 
-	// statement
-	// statement
-	// statement
 
 
 
-	// statement
-	// statement
-	// statement
 
 
 
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
 
 
 
 
 
-	// statement
-	// statement
-	// statement
 
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-
-
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
 
 
 
