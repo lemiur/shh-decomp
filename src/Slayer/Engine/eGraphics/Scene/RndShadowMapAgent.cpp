@@ -1990,7 +1990,7 @@ bool TRndShadowMapAgent::RequestPersonalizedProjector(TRndModel* pModel, TRndPro
 }
 
 
-bool TRndShadowMapAgent::CalculateProjectionForPersonalizedProjector(TRndCamera* pCamera, TRndProjectorLight* pOriginalProjector, TRndProjectorLight* pPersonalizedProjector, const TBoundSphere& focusBound, const TRndAtlas& srcAtlas) // STUB: SHH 0x1112d970 // The personalized projection still needs the focus-bound crop and viewport math.
+bool TRndShadowMapAgent::CalculateProjectionForPersonalizedProjector(TRndCamera* pCamera, TRndProjectorLight* pOriginalProjector, TRndProjectorLight* pPersonalizedProjector, const TBoundSphere& focusBound, const TRndAtlas& srcAtlas) // FUNCTION: SHH 0x1112d970
 {
 	TRectangle viewport;
 	if (CalcClippedFrustumViewport(pCamera, pOriginalProjector, focusBound, viewport))

@@ -223,7 +223,7 @@ bool TOctTreeNode::PostProcessTree(TOctTreeNode* pRoot) // FUNCTION: SHH 0x1009f
 
 
 
-void TOctTreeNode::TightenBounds(TOctTreeNode* pNode) // STUB: SHH 0x1009fc00 // Only the stack reservation differs. The PC reserves another 24 bytes with no observed accesses.
+void TOctTreeNode::TightenBounds(TOctTreeNode* pNode) // FUNCTION: SHH 0x1009fc00
 {
 	TBoundBox thisNodeBound;
 	for (unsigned int i = 0; i < 8; ++i)
