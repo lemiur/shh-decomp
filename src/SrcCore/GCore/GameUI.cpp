@@ -6,6 +6,18 @@
 #include "../../Slayer/Engine/eGraphics/Helpers/RndFont.h"
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd2DPrim.h"
 #include "../../Slayer/Engine/eGraphics/system/rndDeviceManager.h"
+#include "StdMem_util.h"
+#include "TGCoreInterface.h"
+#include "StdMemory.h"
+#include "StdTimer.h"
+#include "GObjects/GO.h"
+#include "GObjects/ICharacter.h"
+#include "GObjects/CharScriptImplement.h"
+#include "GObjects/GameCharState.h"
+#include "../GScriptCore/ScriptCharacter.h"
+#include "GObjects/TargetFinder.h"
+#include "Manager_Object.h"
+#include "StdRTTI.h"
 
 struct TStatusBarColorSet
 {
@@ -19,47 +31,24 @@ static int GetPolyDrawnCount(TProfilePoly& poly) // FUNCTION: SHH 0x1020b6d0 sta
 	return 0;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+static inline const char* GetBudgetMemoryGroupName(TMemoryGroup group)
+{
+	switch (group)
+	{
+	case MEMORYGROUP_ENVIRONMENT_ART: return "<EnvironmentArt>";
+	case MEMORYGROUP_CHARACTER_ART: return "<CharacterArt>";
+	case MEMORYGROUP_SCRIPT_ANIMATION: return "<Script/Animation>";
+	case MEMORYGROUP_LEVEL_DESIGN: return "<LevelDesign>";
+	case MEMORYGROUP_CINEMATIC: return "<Cinematic>";
+	case MEMORYGROUP_FX_UI: return "<FX/UI>";
+	case MEMORYGROUP_AUDIO: return "<Audio>";
+	case MEMORYGROUP_PROGRAMMING: return "<Code>";
+	case MEMORYGROUP_RENDERER_SYSTEM: return "<RendererSystem>";
+	case MEMORYGROUP_FIXED_OVERHEAD: return "<FixedOverhead>";
+	case MEMORYGROUP_UNCATEGORIZED: return "<Uncategorized>";
+	default: return "?";
+	}
+}
 
 
 
@@ -103,37 +92,6 @@ TMessage::~TMessage() // FUNCTION: SHH 0x1020aaf0
 {
 }
 
-
-// FUNCTION: SHH 0x10210650 ??1?$TArray@PAUTMessage@@@@UAE@XZ
-// FUNCTION: SHH 0x10210740 ?Clear@?$TArray@PAUTMessage@@@@QAEXXZ
-// FUNCTION: SHH 0x102107c0 ?OnHeapSwitch@?$TArray@PAUTMessage@@@@UAEXXZ
-// FUNCTION: SHH 0x10210800 ?OnHeapReset@?$TArray@PAUTMessage@@@@UAEXXZ
-// FUNCTION: SHH 0x102108c0 ?Add@?$TArray@PAUTMessage@@@@QAEHABQAUTMessage@@@Z
-// FUNCTION: SHH 0x10210a20 ??_E?$TArray@PAUTMessage@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x10210a60 ?At@?$TArray@PAUTString@@@@QAEAAPAUTString@@H@Z
-// FUNCTION: SHH 0x10210c40 ?At@?$TArray@PAUTMessage@@@@QAEAAPAUTMessage@@H@Z
-// FUNCTION: SHH 0x10210d30 ?Expand@?$TArray@PAUTMessage@@@@AAEXH@Z
-// FUNCTION: SHH 0x10210dd0 ?MoveToNewBuffer@?$TArray@PAUTMessage@@@@AAEXXZ
-// FUNCTION: SHH 0x10210e80 ?SetAllocLength@?$TArray@PAUTMessage@@@@QAEXH@Z
-// FUNCTION: SHH 0x10211030 ?Allocate@?$TArray@PAUTMessage@@@@CAPAPAUTMessage@@H@Z
-// FUNCTION: SHH 0x10211080 ?Erase@?$TArray@PAUTMessage@@@@QAEXPAPAUTMessage@@0@Z
-
-template TArray<TMessage*>::~TArray();
-template void TArray<TMessage*>::Clear();
-template void TArray<TMessage*>::OnHeapSwitch();
-template void TArray<TMessage*>::OnHeapReset();
-template int TArray<TMessage*>::Add(TMessage* const&);
-template TString*& TArray<TString*>::At(int);
-template TMessage*& TArray<TMessage*>::At(int);
-template void TArray<TMessage*>::Expand(int);
-template void TArray<TMessage*>::MoveToNewBuffer();
-template void TArray<TMessage*>::SetAllocLength(int);
-template TMessage** TArray<TMessage*>::Allocate(int);
-template void TArray<TMessage*>::Erase(TMessage**, TMessage**);
-
-#include "TargetFinder.h"
-// FUNCTION: SHH 0x10210b50 ?At@?$TArray@UTGTargetProspect@@@@QBEABUTGTargetProspect@@H@Z
-template TGTargetProspect const& TArray<TGTargetProspect>::At(int)const ;
 
 int TMessage::Format() // FUNCTION: SHH 0x1020ab50
 {
@@ -203,7 +161,7 @@ int TMessage::Format() // FUNCTION: SHH 0x1020ab50
 
 
 
-TGameInterface::TGameInterface() // STUB: SHH 0x1020ad80
+TGameInterface::TGameInterface() // FUNCTION: SHH 0x1020ad80
 {
 	pImmediate = NULL;
 	pTimed = NULL;
@@ -321,7 +279,7 @@ void TGameInterface::DrawStatusBar(const char* label, int position, float curren
 	TRnd2DPrim::Rectangle(rect, false, TColor(color.border), true, 0.0f, false, -1);
 
 	float scale = TRndFont::GetDesiredScaleX(NULL, 8);
-	TRndFont::DrawASCIIString(rect.x + rect.width + 10.0, rect.y + (rect.height - 16.0) / 2.0, label, TColor(color.text), scale, scale, -1, -1);
+	TRndFont::DrawASCIIString(rect.x + rect.width + 10.0, (rect.height - 16.0) / 2.0 + rect.y, label, TColor(color.text), scale, scale, -1, -1);
 
 	rect.x += 2.0;
 	rect.y += 2.0;
@@ -330,9 +288,9 @@ void TGameInterface::DrawStatusBar(const char* label, int position, float curren
 
 	if (current < 0.0)
 		current = 0.0f;
-	float ratio = current / max;
-	rect.width = static_cast<float>(static_cast<int>(rect.width * ratio));
-	TRnd2DPrim::Rectangle(rect, true, TColor((ratio <= 0.2f) ? color.inner[1] : color.inner[0]), true, 0.0f, false, -1);
+	float percent = current / max;
+	rect.width = static_cast<float>(static_cast<int>(rect.width * percent));
+	TRnd2DPrim::Rectangle(rect, true, TColor((percent <= 0.2f) ? color.inner[1] : color.inner[0]), true, 0.0f, false, -1);
 }
 
 void TGameInterface::DrawOverlayInfo() // FUNCTION: SHH 0x1020b4c0
@@ -365,186 +323,186 @@ void TGameInterface::DrawOverlayInfo() // FUNCTION: SHH 0x1020b4c0
 		DrawOverlay_Misc(false, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), overlay);
 	}
 }
-void TGameInterface::BeginFrame(float elapsed) // STUB: SHH 0x1020b6e0
+void TGameInterface::BeginFrame(float elapsed) // FUNCTION: SHH 0x1020b6e0
 {
-	// statement
-	// statement
+	TMessage* pPrev;
+	TMessage* pMsg;
+	TMessage* pNextMessage;
+	if (elapsed > 0.5)
+		elapsed = 0.5f;
 
-	// statement
+	if (elapsed != 0.0)
+	{
+		pPrev = NULL;
+		pMsg = pTimed;
+		while (pMsg)
+		{
+			if ((pMsg->timeRemaining -= elapsed) <= 0.0)
+			{
+				pNextMessage = pMsg->pNext;
+				delete pMsg;
+				if (pPrev)
+					pPrev->pNext = pNextMessage;
+				else
+					pTimed = pNextMessage;
+				pMsg = pNextMessage;
+			}
+			else
+			{
+				pPrev = pMsg;
+				pMsg = pMsg->pNext;
+			}
+		}
 
+		DeleteList(pImmediate);
+	}
+	float trueElapsed = TGO::Time_GetTrueElapsed();
 
-	// statement
-	// statement
+	if (clocksAtLastFrame)
+	{
+		float fullElapsed = TTimerManager::GetClocksDeltaAndConvertMs(clocksAtLastFrame) * 0.001f;
+		frameQueue_Novsync[frameQueueCount] = fullElapsed;
+		frameQueue_Full[frameQueueCount] = fullElapsed;
+		frameQueueCount++;
+		if (frameQueueCount > frameQueueMax)
+			frameQueueMax = frameQueueCount;
+		frameQueueCount &= 15;
 
-	// statement
+		timerElapseFrameCount++;
+		frameQueueDisplayElapse += fullElapsed;
 
+		static int s_frameCount = 0;
+		if (frameQueueDisplayElapse >= 0.5 || ++s_frameCount > 60)
+		{
+			s_frameCount = 0;
+			frameQueueDisplay_Full = 0.0f;
+			frameQueueDisplay_Novsync = 0.0f;
+			float totalTime = 0.0f;
+			int numFrames = 0;
+			int i;
+			for (i = 0; i < frameQueueMax; i++)
+			{
+				int idx = (frameQueueCount - 1 - i) & 15;
+				totalTime += frameQueue_Full[idx];
+				if (frameQueue_Full[idx] != 0.0)
+				{
+					frameQueueDisplay_Full += 1.0 / frameQueue_Full[idx];
+					frameQueueDisplay_Novsync += 1.0 / frameQueue_Novsync[idx];
+					numFrames++;
+					if (totalTime >= 2.0)
+						break;
+				}
+			}
 
-	// statement
-	// statement
-	// statement
+			if (numFrames)
+			{
+				float inv = 1.0 / static_cast<float>(numFrames);
+				frameQueueDisplay_Full *= inv;
+				frameQueueDisplay_Novsync *= inv;
+			}
+			else
+			{
+				frameQueueDisplay_Full = 0.0f;
+				frameQueueDisplay_Novsync = 0.0f;
+			}
 
-	// statement
+			frameQueueDisplayElapse = 0.0f;
+			timerElapseFrameDisplay = timerElapseFrameCount;
+			timerElapseFrameCount = 0;
+		}
+	}
 
-	// statement
+	clocksAtLastFrame = TTimerManager::GetClocks();
 
-	// statement
-
-	// statement
-	// statement
-
-
-
-	// statement
-
-
-
-	// statement
-	// statement
-
-	// statement
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-
-
-
-
-
-
-
-	// statement
-
-	// statement
-
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
+	if (elapsed != 0.0 || IStandard->base.pIF->pDynamicParams->timerUpdateWhileFrozen)
+	{
 
 
-	// statement
-
-	// statement
-	// statement
 
 
-	// statement
+		TTimerManager::PushGroup(__FILE__, __LINE__, TIMERCAT_DEBUG);
+		TTimerManager::PushTimer(__FILE__, __LINE__, "ResetProfilers");
 
-	// statement
-	// statement
+		TTimerManager::Update(-1);
+
+
+		TTimerManager::PopTimer(__FILE__, __LINE__);
+		TTimerManager::PopGroup(TIMERCAT_DEBUG);
+	}
+
+
+
 
 }
 
-void TGameInterface::Render(bool drawHUD) // STUB: SHH 0x1020bbe0
+void TGameInterface::Render(bool drawHUD) // FUNCTION: SHH 0x1020bbe0
 {
-	// statement
+	if (!IStandard->base.pIF->pDynamicParams->showNoText)
+	{
+		if (drawHUD && gGame->GetGameState() == TGAMESTATE_GAME)
+			Render_HUD();
+
+		if (gGame->InMenuState())
+			return;
+
+		Render_Watches();
+	}
+
+	Render_Messages(IStandard->base.pIF->pDynamicParams->showNoText);
+
+	if (IStandard->base.pIF->pDynamicParams->showNoText)
+		return;
+
+	ICharacter* pPlayer = static_cast<ICharacter*>(TGO::GetPlayer());
+	if (IStandard->base.pIF->pDynamicParams->drawHealth && pPlayer && !IStandard->base.pIF->pDynamicParams->showNoText)
+	{
+		TArray<int> dHealthTargets;
+		TTargetFinder* pTargetFinder = pPlayer->pScriptData->m_pTargetFinder;
+		int count = pTargetFinder->NumProspects(0);
+		for (int i = 0; i < count; i++)
+		{
+			dHealthTargets.Add(pTargetFinder->GetProspectId(0, i));
+		}
+
+		TStatusBarColorSet colors;
+		colors.text.Set(1.0f, 0.0f, 1.0f, 0.0f);
+		colors.border.Set(1.0f, 1.0f, 1.0f, 1.0f);
+		colors.inner[0].Set(1.0f, 1.0f, 1.0f, 1.0f);
+		colors.inner[1].Set(1.0f, 1.0f, 0.0f, 0.0f);
+
+		ICharacter* pPlayerCharacter = static_cast<ICharacter*>(TGO::GetPlayer());
+		int pos = 0;
+		for (int i = 0; i < dHealthTargets.Length(); i++)
+		{
+			ICharacter* pCharacter = rtti_cast<ICharacter>(gGame->m_pManagerObject->ObjectById(dHealthTargets[i], false));
+			if (!pCharacter)
+				continue;
+
+			if (++pos > 3)
+				break;
+
+			TRGBA color(1.0f, 1.0f, 1.0f, 1.0f);
+			if (pCharacter->id == pPlayerCharacter->pScriptData->pState->pLocals->stalkTarget)
+			{
+				color.Set(1.0f, 1.0f, 1.0f, 0.0f);
+			}
+			else if (pos == 1)
+			{
+				color.Set(1.0f, 1.0f, 0.0f, 1.0f);
+			}
+
+			colors.border = color;
+			colors.inner[0] = color;
+
+			TCharState* pState = pCharacter->pScriptData->pState;
+			DrawStatusBar(pCharacter->m_instanceName.ToCharPtr(), pos, pCharacter->Health_Get(), pCharacter->Health_GetMax(), colors);
+		}
+	}
 
 
 
 
 
-
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-
-
-
-	// statement
-	// statement
-
-
-	// statement
-
-
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-
-	// statement
 
 
 
@@ -702,43 +660,39 @@ void TGameInterface::Render_Messages(bool onlyGameplay) // STUB: SHH 0x1020c3c0
 
 
 }
-void TGameInterface::Render_Watches() // STUB: SHH 0x1020ca90
+void TGameInterface::Render_Watches() // FUNCTION: SHH 0x1020ca90
 {
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
+	TWatch* pW = pWatch;
+	float w, h;
+	TRndDeviceManager::GetCanvasResolution(w, h, NULL);
+	int y = static_cast<int>(h - 10.0 - 16.0);
+	int x = static_cast<int>(w - 10.0);
+	int fontWidth = 8;
+	int charHeight = 14;
+	float scaleX = static_cast<float>(fontWidth) / 15.0;
+	float scaleY = static_cast<float>(charHeight - 3) / 24.0;
+	while (pW && y > 10)
+	{
+		TString message("(%s) ", *pW->desc);
+		switch (pW->type)
+		{
+		case TWatch::type_string:
+			message.Append(TString("%s", ((TString*)pW->pAddress)->GetBufPtr()));
+			break;
+		case TWatch::type_int:
+			message.Append(TString("%d, 0x%X", *(int*)pW->pAddress, *(int*)pW->pAddress));
+			break;
+		case TWatch::type_float:
+			message.Append(TString("%7.2f", *(float*)pW->pAddress));
+			break;
+		default:
+			ASSERTMSG(0, "Unhandled");
+			break;
+		}
+		TRndFont::DrawASCIIString(static_cast<float>(x - message.Length() * fontWidth), static_cast<float>(y), *message, TColor(255, 255, 255, 255), scaleX, scaleY, -1, -1);
+		y -= 16;
+		pW = pW->pNext;
+	}
 }
 
 void TGameInterface::Render_HUD() // FUNCTION: SHH 0x1020cd80
@@ -996,50 +950,43 @@ void TGameInterface::DrawSpikeWarnings() // STUB: SHH 0x1020ce00
 }
 
 
-void TGameInterface::DrawBudgetWarnings() // STUB: SHH 0x1020dbe0
+void TGameInterface::DrawBudgetWarnings() // FUNCTION: SHH 0x1020dbe0
 {
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-
-
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-
-	// statement
-
-
-
-
-
+	enum { MaxMemCategoryNum = 256 };
+	const TMemoryCategory* dCategory[MaxMemCategoryNum];
+	unsigned int nCategory = 0;
+	int debugBytesPerAlloc;
+	const TMemoryCategory* pCat = Mem_QueryCategory(debugBytesPerAlloc);
+	while (pCat)
+	{
+		ASSERTMSG(nCategory <= MaxMemCategoryNum, "Out of memory categories!");
+		dCategory[nCategory] = pCat;
+		nCategory++;
+		pCat = pCat->pNext;
+	}
+	float perMegabyte = 1.0f / (1024.0f * 1024.0f);
+	float pBudget[MEMORYGROUP_MAX];
+	TGCoreInterface::GetGCoreInterface()->QueryMemoryBudgets(pBudget, false, false);
+	for (int i = 0; i < MEMORYGROUP_MAX; i++)
+	{
+		if (pBudget[i] > 0.0)
+		{
+			int total = 0;
+			for (int j = 0; j < (int)nCategory; j++)
+			{
+				pCat = dCategory[j];
+				if (pCat->current && pCat->group == i)
+				{
+					total += pCat->current;
+				}
+			}
+			if (static_cast<float>(total) * perMegabyte > pBudget[i])
+			{
+				char msg[256];
+				StrCpy(msg, GetBudgetMemoryGroupName((TMemoryGroup)i));
+			}
+		}
+	}
 }
 
 void TGameInterface::DrawOverlay_Gameplay(const char* string, TGameInterface::TOverlay& overlay) // STUB: SHH 0x1020df10
@@ -1325,3 +1272,33 @@ void TGameInterface::DrawOverlay_String(const char* value, const TRGBA& color, b
 // FUNCTION: SHH 0x10210390 ??1TReactionDescDetailed@@QAE@XZ
 // FUNCTION: SHH 0x10210490 ??1TReactionDesc@@QAE@XZ
 // FUNCTION: SHH 0x10210540 ??4TReactionDesc@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x10210650 ??1?$TArray@PAUTMessage@@@@UAE@XZ
+// FUNCTION: SHH 0x10210740 ?Clear@?$TArray@PAUTMessage@@@@QAEXXZ
+// FUNCTION: SHH 0x102107c0 ?OnHeapSwitch@?$TArray@PAUTMessage@@@@UAEXXZ
+// FUNCTION: SHH 0x10210800 ?OnHeapReset@?$TArray@PAUTMessage@@@@UAEXXZ
+// FUNCTION: SHH 0x102108c0 ?Add@?$TArray@PAUTMessage@@@@QAEHABQAUTMessage@@@Z
+// FUNCTION: SHH 0x10210a20 ??_E?$TArray@PAUTMessage@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10210a60 ?At@?$TArray@PAUTString@@@@QAEAAPAUTString@@H@Z
+// FUNCTION: SHH 0x10210c40 ?At@?$TArray@PAUTMessage@@@@QAEAAPAUTMessage@@H@Z
+// FUNCTION: SHH 0x10210d30 ?Expand@?$TArray@PAUTMessage@@@@AAEXH@Z
+// FUNCTION: SHH 0x10210dd0 ?MoveToNewBuffer@?$TArray@PAUTMessage@@@@AAEXXZ
+// FUNCTION: SHH 0x10210e80 ?SetAllocLength@?$TArray@PAUTMessage@@@@QAEXH@Z
+// FUNCTION: SHH 0x10211030 ?Allocate@?$TArray@PAUTMessage@@@@CAPAPAUTMessage@@H@Z
+// FUNCTION: SHH 0x10211080 ?Erase@?$TArray@PAUTMessage@@@@QAEXPAPAUTMessage@@0@Z
+
+template TArray<TMessage*>::~TArray();
+template void TArray<TMessage*>::Clear();
+template void TArray<TMessage*>::OnHeapSwitch();
+template void TArray<TMessage*>::OnHeapReset();
+template int TArray<TMessage*>::Add(TMessage* const&);
+template TString*& TArray<TString*>::At(int);
+template TMessage*& TArray<TMessage*>::At(int);
+template void TArray<TMessage*>::Expand(int);
+template void TArray<TMessage*>::MoveToNewBuffer();
+template void TArray<TMessage*>::SetAllocLength(int);
+template TMessage** TArray<TMessage*>::Allocate(int);
+template void TArray<TMessage*>::Erase(TMessage**, TMessage**);
+
+#include "TargetFinder.h"
+// FUNCTION: SHH 0x10210b50 ?At@?$TArray@UTGTargetProspect@@@@QBEABUTGTargetProspect@@H@Z
+template TGTargetProspect const& TArray<TGTargetProspect>::At(int)const ;
