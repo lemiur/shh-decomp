@@ -8,9 +8,9 @@
 #include "StdSimple.h"
 
 #include "StdFile.h"
-
-
-
+#include "../../../StdGlobal/EGInterface.h"
+#include <string.h>
+static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 
 
 
@@ -170,25 +170,25 @@ void TFXGroupTemplate::BindMappersToParents() // FUNCTION: SHH 0x1100ee50
 	}
 }
 
-void TFXGroupTemplate::DeleteEventMappersWithParent(TFXEventMapper* pEventMapper) // STUB: SHH 0x1100ef00 // The recursive parent-name matching and deletion loop still need reconstruction.
+void TFXGroupTemplate::DeleteEventMappersWithParent(TFXEventMapper* pEventMapper) // FUNCTION: SHH 0x1100ef00
 {
+	int i = 0;
+	ASSERT(pEventMapper);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	while (i < m_dEventArray.Length())
+	{
+		ASSERT(m_dEventArray[i]);
+		if (StrICmp(*pEventMapper->GetTemplateName(), *m_dEventArray[i]->GetParentMeshName()) == 0)
+		{
+			ASSERTMSG(pEventMapper != m_dEventArray[i], TString("Tried deleting an Event Mapper that is parented to itself!"));
+			delete m_dEventArray[i];
+			m_dEventArray.Remove(i);
+		}
+		else
+		{
+			++i;
+		}
+	}
 }
 
 void TFXGroupTemplate::SetRenderMode(EParticleGroupRenderMode nRenderMode) // FUNCTION: SHH 0x1100f120
@@ -221,9 +221,9 @@ int TFXGroupTemplate::GetFadeDistance() // FUNCTION: SHH 0x1100f1c0
 	return m_nFadeDistance;
 }
 
-void TFXGroupTemplate::SetPullDistance(float fDistance) // STUB: SHH 0x1100f1e0 // The clamp expands with different conditional branches and temporary homes.
+void TFXGroupTemplate::SetPullDistance(float fDistance) // FUNCTION: SHH 0x1100f1e0
 {
-	m_fCamPullPercentage = MMin(MMax(fDistance * 0.01f, 0.0f), 1.0f);
+	m_fCamPullPercentage = MClamp(fDistance * 0.01f, 0.0f, 1.0f);
 }
 
 float TFXGroupTemplate::GetPullDistance() // FUNCTION: SHH 0x1100f270
@@ -310,234 +310,234 @@ bool TFXGroupTemplate::ContainsTemplate(const char* pszTemplateName) // FUNCTION
 
 }
 
-bool TFXGroupTemplate::Serialize(TArchive& aArchive, TString& strError) // STUB: SHH 0x1100f5f0 // The legacy and current particle-group archive layouts still need reconstruction.
+bool TFXGroupTemplate::Serialize(TArchive& aArchive, TString& strError) // FUNCTION: SHH 0x1100f5f0
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return false;
+	bool bReturn = true;
+
+	aArchive.LabelBegin("ParticleGroup");
+	unsigned int nFileLength = aArchive.SizePush();
+
+	if (aArchive.IsReading())
+	{
+		if (aArchive.Tag("GroupVer"))
+		{
+			int nVer;
+			aArchive << nVer;
+			aArchive << m_strName;
+			if (nVer >= 2)
+			{
+				aArchive << m_nRenderMode;
+				aArchive << m_flgFlags;
+			}
+			else
+			{
+				m_nRenderMode = EPR_Auto;
+				m_flgFlags = 0;
+			}
+			if (nVer >= 3)
+			{
+				aArchive << m_fBoundingRadius;
+			}
+			else
+			{
+				m_fBoundingRadius = 100.0f;
+			}
+			if (nVer >= 4)
+			{
+				aArchive << m_bTickOffScreen;
+			}
+			else
+			{
+				m_bTickOffScreen = true;
+			}
+			if (nVer >= 5)
+			{
+				int nFade;
+				aArchive << nFade;
+				m_nFadeDistance = static_cast<EParticleFadeDistance>(nFade);
+			}
+			else
+			{
+				m_nFadeDistance = EPF_None;
+			}
+			if (nVer < 6)
+			{
+				m_flgFlags = 0;
+			}
+			if (nVer >= 7)
+			{
+				aArchive << m_fCamPullPercentage;
+			}
+			else
+			{
+				m_fCamPullPercentage = 0.05f;
+			}
+			if (nVer >= 8)
+			{
+				aArchive << m_bUseUIList;
+			}
+			else
+			{
+				m_bUseUIList = false;
+			}
+
+			int nEventMapCount = m_dEventArray.Length();
+			aArchive << nEventMapCount;
+
+			TFXEventMapper* pfxMapper;
+			for (int ii = 0; ii < nEventMapCount; ++ii)
+			{
+				pfxMapper = new TFXEventMapper;
+				if (pfxMapper)
+				{
+					pfxMapper->Serialize(aArchive);
+					m_dEventArray.Add(pfxMapper);
+				}
+			}
+		}
+		else if (aArchive.Tag("Group"))
+		{
+			if (IEngine()->pStaticParams)
+			{
+				TString msg("Loading particle group '%s', the version is obsolete - please close and reopen in the editor... (PACK MODE WILL NOT WORK)", aArchive.GetName());
+				Abort(msg);
+			}
+			aArchive << m_strName;
+			m_nRenderMode = EPR_Auto;
+			m_flgFlags = 0;
+			m_fBoundingRadius = 100.0f;
+
+			int nEventMapCount;
+			aArchive << nEventMapCount;
+
+			TFXEventMapper* pfxMapper;
+			for (int i = 0; i < nEventMapCount; ++i)
+			{
+				pfxMapper = new TFXEventMapper;
+				if (pfxMapper)
+				{
+					pfxMapper->Serialize(aArchive);
+					m_dEventArray.Add(pfxMapper);
+				}
+			}
+		}
+		else
+		{
+			strError.Set("Particle Group '%s' Tag not found!", aArchive.GetName());
+			bReturn = false;
+		}
+	}
+	else
+	{
+		aArchive.Tag("GroupVer");
+		int nVer = 8;
+		aArchive << nVer;
+		aArchive << m_strName;
+		aArchive << m_nRenderMode;
+		aArchive << m_flgFlags;
+		aArchive << m_fBoundingRadius;
+		aArchive << m_bTickOffScreen;
+		int nFade = m_nFadeDistance;
+		aArchive << nFade;
+		aArchive << m_fCamPullPercentage;
+		aArchive << m_bUseUIList;
+
+		int nEventMapCount = m_dEventArray.Length();
+		aArchive << nEventMapCount;
+
+		for (int i = 0; i < nEventMapCount; ++i)
+		{
+			if (m_dEventArray[i])
+			{
+				m_dEventArray[i]->Serialize(aArchive);
+			}
+		}
+	}
+
+	aArchive.LabelEnd();
+	aArchive.SizePop();
+
+	return bReturn;
 }
 
-void* TFXGroupTemplate::ResourceSerialize(TArchive& aArchive, int archiveLength, const TFileName& filename, void* pAppData) // STUB: SHH 0x1100fc10 // The EIFF loader still needs its particle dependency and error path reconstructed.
+
+
+
+
+
+
+
+
+
+
+
+
+
+void* TFXGroupTemplate::ResourceSerialize(TArchive& aArchive, int archiveLength, const TFileName& filename, void* pAppData) // FUNCTION: SHH 0x1100fc10
 {
+	Mem_PushCategory("Particles", MEMORYGROUP_FX_UI);
 
 
+	TFXGroupTemplate* pDst = new TFXGroupTemplate;
+	ASSERT(pDst);
+	TString strError;
+
+	unsigned int savedPos = aArchive.Pos();
 
 
+	TEIFFChunkHeader chunkHeader;
+	aArchive.Serialize(&chunkHeader, sizeof(TEIFFChunkHeader));
 
+	aArchive.SeekPosition(savedPos);
 
+	bool bIsEIFF = StrICmp("EIFF", chunkHeader.achId) == 0;
 
+	if (bIsEIFF)
+	{
+		aArchive.BeginEIFFMode();
+		aArchive.ChunkBegin("PGPC", -1, 0xff, false);
+	}
 
+	pDst->Serialize(aArchive, strError);
 
+	if (bIsEIFF)
+	{
+		aArchive.ChunkEnd("PGPC");
+		if (!aArchive.IsReading())
+		{
+			aArchive.ChunkBegin("DPND", -1, 0xff, false);
+			unsigned int numDependencies = pDst->GetEventMapperCount();
+			aArchive << numDependencies;
+			for (int i = 0; i < pDst->GetEventMapperCount(); ++i)
+			{
+				unsigned short resourceType = 0x10;
+				aArchive << resourceType;
+				TString filename = pDst->GetEventMapper(i)->m_strTemplateName;
+				unsigned int filenameLength = strlen(*filename) + 1;
+				aArchive << filenameLength;
+				aArchive.Serialize(const_cast<char*>(*filename), filenameLength);
+			}
+			aArchive.ChunkEnd("DPND");
+		}
+		aArchive.EndEIFFMode();
+	}
 
+	Mem_PopCategory("Particles");
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return 0;
+	return pDst;
 }
+
+
+
+
+
+
+
+
+
+
+
+
 
 void TFXGroupTemplate::ResourceFree(void* pData) // FUNCTION: SHH 0x1100fed0
 {
