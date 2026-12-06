@@ -3627,535 +3627,535 @@ void char_script_Human::Melee_DefenseOfferAttacks(int iWindowStart, int iWindowE
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void char_script_Human::HandleAction(EAIActionType action, EAIScriptEvent event, float timeInAction, float elapsedFrame, TAIBrain& Brain, bool interrupted) // FUNCTION: SHH 0x10ade0d0
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
+	switch (action)
+	{
+	case ACTIONTYPE_INVALID:
+		switch (event)
+		{
+		default:
+			break;
+		}
+		break;
+	case ACTIONTYPE_FindSquadTarget:
+		switch (event)
+		{
+		break;
+		case SE_ActionTick:
+			c.AI_PressMovementWorld(Brain.Get_MovementDir(), UrgencyToMagnitude(Brain.Get_MoveUrgency()), false);
+			break;
+		}
+		break;
+	case ACTIONTYPE_Search:
+		switch (event)
+		{
+		break;
+		case SE_ActionTick:
+			c.AI_PressMovementWorld(Brain.Get_MovementDir(), UrgencyToMagnitude(Brain.Get_MoveUrgency()), false);
+			break;
+		}
+		break;
+	case ACTIONTYPE_GotoDisturbance:
+		switch (event)
+		{
+		break;
+		case SE_ActionTick:
+			c.AI_PressMovementWorld(Brain.Get_MovementDir(), UrgencyToMagnitude(Brain.Get_MoveUrgency()), false);
+			break;
+		}
+		break;
+	case ACTIONTYPE_LookAtDisturbance:
+		switch (event)
+		{
+		break;
+		case SE_ActionTick:
+		{
+			TVector facingDir;
+			float turnAngleDeg;
+			if (c.AI_GetFacingDirWorld(facingDir, &turnAngleDeg) && MAbs(turnAngleDeg) > 10.0)
+				c.Rotate_TowardsFacing(facingDir, 800.0f, false, false);
+			else
+				c.AI_NotifyActionComplete();
+		}
+		break;
+		}
+		break;
+	case ACTIONTYPE_Attack:
+		switch (event)
+		{
+		break;
+		case SE_ActionTick:
+			c.AI_PressMovementWorld(Brain.Get_MovementDir(), UrgencyToMagnitude(Brain.Get_MoveUrgency()), false);
+			break;
+		}
+		break;
+	case ACTIONTYPE_AttackMeleeWait:
+		switch (event)
+		{
+		break;
+		case SE_ActionStart:
+		case SE_ActionTick:
+			if (!c.Item_IsAnythingInHand())
+			{
+				c.Item_SwitchEquipTypeImmediate(c.IV.Pipe_ID);
+				c.Item_SwitchEquipTypeImmediate(c.IV.Pistol_ID);
+				c.Item_SwitchEquipTypeImmediate(c.IV.Shotgun_ID);
+			}
+			Brain.Set_IgnoreQuadrantToAttack(true);
+			if (c.Item_IsRangedInHand())
+				c.Ranged_UpdateAIInput(Brain);
+			else
+				c.Stalk_UpdateAIInput(Brain);
+			break;
+		}
+		break;
+	case ACTIONTYPE_AttackMelee:
+		switch (event)
+		{
+		break;
+		case SE_ActionStart:
+		case SE_ActionTick:
+			if (!c.Item_IsAnythingInHand() && c.GetCharacterClass(0) == CHARCLASS_Sheriff)
+			{
+				c.Item_SwitchEquipTypeImmediate(c.IV.Pipe_ID);
+				c.Item_SwitchEquipTypeImmediate(c.IV.Pistol_ID);
+				c.Item_SwitchEquipTypeImmediate(c.IV.Shotgun_ID);
+			}
+			Brain.Set_IgnoreQuadrantToAttack(true);
+			if (c.Item_IsRangedInHand())
+				c.Ranged_UpdateAIInput(Brain);
+			else
+			{
+				if (!c.bSawMotorIsOn && (c.IsCharacterSawOrder() || c.bHumanCharIsCurtis))
+					c.PressButton(4);
+				c.Stalk_UpdateAIInput(Brain);
+			}
+			break;
+		}
+		break;
+	case ACTIONTYPE_RushEnemy:
+		switch (event)
+		{
+		break;
+		case SE_ActionStart:
+			Brain.Set_MovementRigidity(10.0f);
+			break;
+		case SE_ActionTick:
+			if (c.Item_IsRangedInHand())
+				c.Ranged_UpdateAIInput(Brain);
+			else
+				c.Idle_UpdateAIInput(Brain, 1.0f);
+			break;
+		}
+		break;
+	case ACTIONTYPE_ApproachEnemy:
+		switch (event)
+		{
+		break;
+		case SE_ActionStart:
+			Brain.Set_IgnoreQuadrantToAttack(true);
+			Brain.Set_MovementRigidity(10.0f);
+			break;
+		case SE_ActionTick:
+			c.Idle_UpdateAIInput(Brain, 1.0f);
+			break;
+		}
+		break;
+	case ACTIONTYPE_StalkEnemy:
+		switch (event)
+		{
+		break;
+		case SE_ActionTick:
+			if (c.Item_IsRangedInHand())
+				c.Ranged_UpdateAIInput(Brain);
+			else if (!c.Stalk_UpdateAIInput(Brain))
+				c.AI_PressMovementWorld(Brain.Get_MovementDir(), UrgencyToMagnitude(Brain.Get_MoveUrgency()), false);
+			break;
+		}
+		break;
+	case ACTIONTYPE_Idle:
+		switch (event)
+		{
+		break;
+		case SE_ActionStart:
+			Brain.Set_MovementRigidity(5.0f);
+			break;
+		case SE_ActionTick:
+			c.Idle_UpdateAIInput(Brain, 0.4f);
+			break;
+		}
+		break;
+	case ACTIONTYPE_GotoHint:
+		switch (event)
+		{
+		break;
+		case SE_ActionStart:
+			Brain.Set_MovementRigidity(5.0f);
+			break;
+		case SE_ActionTick:
+			if (c.IMS_CheckDisengage())
+				return;
+			if (Brain.Get_DistanceToDest() < 36.0)
+				c.AI_PressMovementWorld(Brain.Get_MovementDir(), 0.4f, !c.AI_IsSuppressed(0.0f));
+			else
+				c.AI_PressMovementWorld(Brain.Get_MovementDir(), UrgencyToMagnitude(Brain.Get_MoveUrgency()), !c.AI_IsSuppressed(0.0f));
+			break;
+		}
+		break;
+	case ACTIONTYPE_GotoFleeToRegion:
+		switch (event)
+		{
+		break;
+		case SE_ActionStart:
+			Brain.Set_MovementRigidity(5.0f);
+			break;
+		case SE_ActionTick:
+			if (c.IMS_CheckDisengage())
+				return;
+			if (Brain.Get_DistanceToDest() < 36.0)
+				c.AI_PressMovementWorld(Brain.Get_MovementDir(), 0.4f, !c.AI_IsSuppressed(0.0f));
+			else
+				c.AI_PressMovementWorld(Brain.Get_MovementDir(), UrgencyToMagnitude(Brain.Get_MoveUrgency()), !c.AI_IsSuppressed(0.0f));
+			break;
+		}
+		break;
+	case ACTIONTYPE_UseFleeToRegion:
+		switch (event)
+		{
+		break;
+		break;
+		case SE_ActionTick:
+		{
+			TVector facingDir;
+			float turnAngleDeg;
+			if (c.AI_GetFacingDirWorld(facingDir, &turnAngleDeg) && MAbs(turnAngleDeg) > 10.0)
+				c.Rotate_TowardsFacing(facingDir, 200.0f, false, false);
+		}
+		break;
+		}
+		break;
+	case ACTIONTYPE_UseCharacterGoto:
+		switch (event)
+		{
+		break;
+		break;
+		case SE_ActionTick:
+		{
+			TVector facingDir;
+			float turnAngleDeg;
+			if (c.AI_GetFacingDirWorld(facingDir, &turnAngleDeg) && MAbs(turnAngleDeg) > 10.0)
+			{
+				if (turnAngleDeg > 0.0)
+					c.AI_PressMovementLocal(TVector(1.0f, 0.0f, 0.0f), 0.5f, false);
+				else
+					c.AI_PressMovementLocal(TVector(-1.0f, 0.0f, 0.0f), 0.5f, false);
+			}
+			else if (c.AI_HintTasksComplete())
+				c.AI_NotifyActionComplete();
+		}
+		break;
+		}
+		break;
+	case ACTIONTYPE_UsePatrolNode:
+		switch (event)
+		{
+		break;
+		break;
+		case SE_ActionTick:
+		{
+			TVector facingDir;
+			float turnAngleDeg;
+			if (c.AI_GetFacingDirWorld(facingDir, &turnAngleDeg) && MAbs(turnAngleDeg) > 10.0)
+			{
+				c.Rotate_TowardsFacing(facingDir, 200.0f, false, false);
+				float turnMag = (float)(MAbs(turnAngleDeg) / 90.0);
+				if (turnAngleDeg > 0.0)
+					c.AI_PressMovementLocal(TVector(1.0f, 0.0f, 0.0f), MathMax(turnMag, 0.2f), false);
+				else
+					c.AI_PressMovementLocal(TVector(-1.0f, 0.0f, 0.0f), MathMax(turnMag, 0.2f), false);
+			}
+			else if (c.AI_HintTasksComplete())
+				c.AI_NotifyActionComplete();
+		}
+		break;
+		}
+		break;
+	case ACTIONTYPE_GotoCharacterGoto:
+		switch (event)
+		{
+		break;
+		case SE_ActionStart:
+			Brain.Set_MovementRigidity(10.0f);
+			c.eAINavMode = SCRIPTNAV_Normal;
+			break;
+		case SE_ActionTick:
+			if (c.IMS_CheckDisengage())
+				return;
+			c.AI_PressMovementWorld(Brain.Get_MovementDir(), UrgencyToMagnitude(Brain.Get_MoveUrgency()), !c.AI_IsSuppressed(0.0f));
+			break;
+		case SE_ActionEnd:
+			c.eAINavMode = SCRIPTNAV_Normal;
+			break;
+		}
+		break;
+	case ACTIONTYPE_GotoObject:
+		switch (event)
+		{
+		break;
+		case SE_ActionTick:
+			if (c.IMS_CheckDisengage())
+				return;
+			c.stalkTarget = 0;
+			c.AI_PressMovementWorld(Brain.Get_MovementDir(), UrgencyToMagnitude(Brain.Get_MoveUrgency()), !c.AI_IsSuppressed(0.0f));
+			break;
+		}
+		break;
+	case ACTIONTYPE_UseObject:
+		switch (event)
+		{
+		break;
+		case SE_ActionStart:
+		{
+			TVector facingDir;
+			float turnAngleDeg;
+			if (c.AI_GetFacingDirWorld(facingDir, &turnAngleDeg) && MAbs(turnAngleDeg) > 10.0)
+			{
+				c.Rotate_TowardsFacing(facingDir, 800.0f, false, false);
+				return;
+			}
+			c.PressButton(0x22);
+		}
+		break;
+		}
+		break;
+	case ACTIONTYPE_PickupWeapon:
+		switch (event)
+		{
+		break;
+		case SE_ActionStart:
+		{
+			TVector facingDir;
+			float turnAngleDeg;
+			if (c.AI_GetFacingDirWorld(facingDir, &turnAngleDeg) && MAbs(turnAngleDeg) > 10.0)
+			{
+				c.Rotate_TowardsFacing(facingDir, 800.0f, false, false);
+				return;
+			}
+		}
+		break;
+		case SE_ActionTick:
+			c.PressButton(0x22);
+			break;
+		}
+		break;
+	case ACTIONTYPE_GotoPatrolNode:
+		switch (event)
+		{
+		break;
+		case SE_ActionStart:
+			Brain.Set_MovementRigidity(10.0f);
+			c.eAINavMode = SCRIPTNAV_Normal;
+			break;
+		case SE_ActionTick:
+			if (c.IMS_CheckDisengage())
+				return;
+			c.AI_PressMovementWorld(Brain.Get_MovementDir(), UrgencyToMagnitude(Brain.Get_MoveUrgency()), !c.AI_IsSuppressed(0.0f));
+			break;
+		case SE_ActionEnd:
+			c.eAINavMode = SCRIPTNAV_Normal;
+			break;
+		}
+		break;
+	case ACTIONTYPE_GotoInterestPoint:
+		switch (event)
+		{
+		break;
+		case SE_ActionTick:
+			if (c.IMS_CheckDisengage())
+				return;
+			c.AI_PressMovementWorld(Brain.Get_MovementDir(), UrgencyToMagnitude(Brain.Get_MoveUrgency()), !c.AI_IsSuppressed(0.0f));
+			break;
+		}
+		break;
+	case ACTIONTYPE_UseInterestPoint:
+		switch (event)
+		{
+		break;
+		case SE_ActionTick:
+		{
+			TVector facingDir;
+			float turnAngleDeg;
+			if (c.AI_GetFacingDirWorld(facingDir, &turnAngleDeg) && MAbs(turnAngleDeg) > 10.0)
+			{
+				if (turnAngleDeg > 0.0)
+					c.AI_PressMovementLocal(TVector(1.0f, 0.0f, 0.0f), 0.5f, false);
+				else
+					c.AI_PressMovementLocal(TVector(-1.0f, 0.0f, 0.0f), 0.5f, false);
+				return;
+			}
+			c.AI_NotifyActionComplete();
+		}
+		break;
+		}
+		break;
+	case ACTIONTYPE_UseContainmentRegion:
+		switch (event)
+		{
+		break;
+		case SE_ActionStart:
+		case SE_ActionTick:
+		{
+			bool bInIMS = IMS_IsUsingIMS(0);
+			TVector facingDir;
+			float turnAngleDeg;
+			if (!bInIMS && c.AI_GetFacingDirWorld(facingDir, &turnAngleDeg) && MAbs(turnAngleDeg) > 10.0)
+				c.Rotate_TowardsFacing(facingDir, 200.0f, false, false);
+			else if (c.AI_HintTasksComplete())
+				c.AI_NotifyActionComplete();
+		}
+		break;
+		}
+		break;
+	case ACTIONTYPE_GotoContainmentRegion:
+		switch (event)
+		{
+		break;
+		case SE_ActionStart:
+			Brain.Set_MovementRigidity(10.0f);
+			break;
+		case SE_ActionTick:
+			if (c.IMS_CheckDisengage())
+				return;
+			c.AI_PressMovementWorld(Brain.Get_MovementDir(), UrgencyToMagnitude(Brain.Get_MoveUrgency()), false);
+			break;
+		}
+		break;
+	case ACTIONTYPE_UseHint:
+		switch (event)
+		{
+		break;
+		case SE_ActionTick:
+		{
+			TVector facingDir;
+			float turnAngleDeg;
+			if (c.AI_GetFacingDirWorld(facingDir, &turnAngleDeg) && MAbs(turnAngleDeg) > 10.0)
+			{
+				if (turnAngleDeg > 0.0)
+					c.AI_PressMovementLocal(TVector::UNITX, 0.5f, false);
+				else
+					c.AI_PressMovementLocal(-TVector::UNITX, 0.5f, false);
+				return;
+			}
+			c.AI_NotifyActionComplete();
+		}
+		break;
+		}
+		break;
+	case ACTIONTYPE_AttackExposed:
+		switch (event)
+		{
+		break;
+		case SE_ActionTick:
+			if (!c.AI_SafeToShoot())
+			{
+				TVector toTarget;
+				c.AI_GetFacingToTarget(toTarget);
+				if (!IMS_IsUsingIMS(0) && toTarget.IsNonZero())
+				{
+					if (MAbs(c.AI_GetAngleToFacing(toTarget)) > 15.0)
+						c.Rotate_TowardsFacing(toTarget, 200.0f, false, false);
+				}
+				return;
+			}
+			c.stalkTarget = Brain.Get_TargetObject();
+			if (c.Item_IsRangedInHand())
+				c.Ranged_UpdateAIInput(Brain);
+			else
+				c.Idle_UpdateAIInput(Brain, 1.0f);
+			break;
+		}
+		break;
+	case ACTIONTYPE_ArmWeapon:
+		switch (event)
+		{
+		break;
+		case SE_ActionStart:
+			c.Item_SwitchEquipTypeImmediate(c.IV.Pistol_ID);
+			c.Item_SwitchEquipTypeImmediate(c.IV.Shotgun_ID);
+			break;
+		case SE_ActionTick:
+			if (c.Weapon_HasRangedComponent())
+				c.AI_NotifyActionComplete();
+			break;
+		}
+		break;
+	case ACTIONTYPE_LoadWeapon:
+		switch (event)
+		{
+		break;
+		case SE_ActionTick:
+			c.PressButton(0x3f);
+			if (c.Weapon_HasAmmo())
+				c.AI_NotifyActionComplete();
+			break;
+		}
+		break;
+	case ACTIONTYPE_DodgeStrafe:
+		switch (event)
+		{
+		break;
+		case SE_ActionTick:
+			c.stalkTarget = Brain.Get_TargetObject();
+			if (c.Item_IsRangedInHand())
+				c.Ranged_UpdateAIInput(Brain);
+			else
+				c.Idle_UpdateAIInput(Brain, 1.0f);
+			break;
+		}
+		break;
+	case ACTIONTYPE_EvadeBackpedal:
+		switch (event)
+		{
+		break;
+		case SE_ActionTick:
+			c.stalkTarget = Brain.Get_TargetObject();
+			if (c.Item_IsRangedInHand())
+				c.Ranged_UpdateAIInput(Brain);
+			else
+				c.Idle_UpdateAIInput(Brain, 1.0f);
+			break;
+		}
+		break;
+	case ACTIONTYPE_GotoEnemyVisiblePosition:
+		switch (event)
+		{
+		break;
+		case SE_ActionTick:
+			c.stalkTarget = Brain.Get_TargetObject();
+			if (c.Item_IsRangedInHand())
+				c.Ranged_UpdateAIInput(Brain);
+			else
+				c.Idle_UpdateAIInput(Brain, 1.0f);
+			break;
+		}
+		break;
+	case ACTIONTYPE_RushPosition:
+		switch (event)
+		{
+		break;
+		case SE_ActionTick:
+			c.stalkTarget = 0;
+			c.AI_PressMovementWorld(Brain.Get_MovementDir(), UrgencyToMagnitude(Brain.Get_MoveUrgency()), false);
+			break;
+		}
+		break;
+	default:
+		parent::HandleAction(action, event, timeInAction, elapsedFrame, Brain, interrupted);
+		break;
+	}
+}
 
 
 
