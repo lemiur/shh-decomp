@@ -139,7 +139,7 @@ private:
 	void SetDepthBias(const float bias) { TRndCamera::SetDepthBias(bias); }
 	void SetSlopeBias(const float bias) { TRndCamera::SetSlopeBias(bias); }
 	void SetCamUsage(unsigned short);
-	void SetViewport(const TRectangle& dimensions);
+	void SetViewport(const TRectangle& dimensions) { TRndCamera::SetViewport(dimensions); }
 	void SetViewport(const int vx, const int vy, const int vwidth, const int vheight);
 	void SetTextureViewport(const TRectangle& dimensions);
 	void SetClearFunction(const unsigned char flags, const TColor, const float, const unsigned int);

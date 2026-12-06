@@ -105,7 +105,7 @@ public:
 	void ActivateVisualFX(const eFXPassType);
 	void Activate();
 	void ClearProjMatrix();
-	void SetProjMatrix(const TMatrix4x4& projMatrix);
+	void SetProjMatrix(const TMatrix4x4& projMatrix) { m_projMatrix = projMatrix; m_usageFlags |= 0x10; }
 	virtual void SyncFromRenderer();
 	virtual void SyncToRenderer(TRndCameraBase* pOriginalBase);
 	TRndCamera* CloneAndSynchronize();
