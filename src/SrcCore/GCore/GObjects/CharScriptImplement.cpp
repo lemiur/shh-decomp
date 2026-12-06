@@ -68,7 +68,7 @@ TRegisterCapsule* TCapsuleRef::Find(ICharacter* pCharacter, const TIDString& nam
 	return pCharacter->FindCapsule(name);
 }
 
-TCharScript_Navigation::TRule_WallNav* TCharScript_Navigation::Search_WallNav(float distance, const TVector& _velocity, const TVector& normal, const char* category, float height) // STUB: SHH 0x10588a30 // Retail calls TVector::Normal out of line; the shared inline body expands here (as in IRigidBodyRadialImpulse::Event_Touch).
+TCharScript_Navigation::TRule_WallNav* TCharScript_Navigation::Search_WallNav(float distance, const TVector& _velocity, const TVector& normal, const char* category, float height) // STUB: SHH 0x10588a30 // Exact (frame 0x60) when TVector::Normal's body is not visible here; StdMathVector.h's body expands it.
 {
 	TVector velocity = _velocity;
 
@@ -78,10 +78,10 @@ TCharScript_Navigation::TRule_WallNav* TCharScript_Navigation::Search_WallNav(fl
 	{
 		TRule_WallNav* pRule = dRule_WallNav[i];
 		bool bCategoryMatch = !category || !*category || TString(category) == pRule->category;
-		if (bCategoryMatch && cosAngle > pRule->cosAngleOfIncidence &&
-			distance < pRule->maxDistance &&
-			distance > pRule->minDistance &&
-			height > pRule->minHeight)
+		if (bCategoryMatch && pRule->cosAngleOfIncidence < cosAngle &&
+			pRule->maxDistance > distance &&
+			pRule->minDistance < distance &&
+			pRule->minHeight < height)
 			return pRule;
 	}
 	return 0;

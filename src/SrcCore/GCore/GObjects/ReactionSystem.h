@@ -377,7 +377,7 @@ struct TReaction
 		float attackerAngleMin;
 		float attackerAngleMax;
 
-		TApplyData() { Clear(); }
+		TApplyData() {}
 		void Clear();
 	};
 
@@ -391,7 +391,7 @@ struct TReaction
 	TString strCharacterSkinDamageType;
 	TIDString woundDamageType;
 
-	TReaction() { Clear(); }
+	TReaction() {} // FUNCTION: SHH 0x1053ac80
 	TReaction(const TReaction& source);
 	void Clear();
 	void SwapDefenderAttacker();
@@ -402,7 +402,7 @@ struct ICharacter;
 
 struct TReactionExt : public TReaction
 {
-	virtual int GetType() const { return 1; }
+	virtual int GetType() const { return 0; } // FUNCTION: SHH 0x1053b240
 	IObject* pAttacker;
 	ICharacter* pDefender;
 };
