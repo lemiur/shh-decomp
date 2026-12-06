@@ -29,7 +29,7 @@ static const char* s_dSkipModeDesc[] =
 	0
 }; // GLOBAL: SHH 0x118e8ad8
 
-enum { CUTSCENE_SKIP_FAST_FORWARD = 3 };
+enum { CUTSCENE_SKIP_FAST_FORWARD = 3 }; static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 static const char* s_dPlayerItemFadeDesc[] =
 {
 	"No Change",
@@ -458,7 +458,7 @@ void ICutscene::DoStart() // FUNCTION: SHH 0x1075fb30
 
 
 
-void ICutscene::DoStop(bool bStopUnderlyingCinematic) // STUB: SHH 0x1075fcd0 // Retail spills the interface pointer before Input(), 4 more frame bytes; the inline that does so is not recovered.
+void ICutscene::DoStop(bool bStopUnderlyingCinematic) // FUNCTION: SHH 0x1075fcd0
 {
 	if (m_bDelayStop)
 	{
@@ -536,7 +536,7 @@ void ICutscene::DoStop(bool bStopUnderlyingCinematic) // STUB: SHH 0x1075fcd0 //
 
 
 
-	IStandard->base.pIF->Input()->UnBlockAllDevices();
+	IEngine()->Input()->UnBlockAllDevices();
 }
 
 void ICutscene::UpdateHeldItem(bool bFadeDown) // FUNCTION: SHH 0x1075ff00
