@@ -985,75 +985,75 @@ void TGMAnimMesh::ForceIKUpdate() // FUNCTION: SHH 0x10bf1a60
 
 
 
+#include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
+#include "../../Slayer/Engine/eGraphics/Helpers/RndFont.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../GCore/GObjects/GO.h"
+#include "../GCore/GObjects/IObject.h"
+#include "../GCore/GObjects/ICameraControl.h"
 
+void TGMAnimMesh::Render_Debug() // FUNCTION: SHH 0x10bf1a90
+{
 
 
+	if (!m_pModel.IsPtrValid())
+		return;
 
+	TGMMesh::Render_Debug();
 
+	const TMatrix4& WorldMatrix = m_pModel->GetWorldTransform();
 
+	if (TGO::GetCamera() && (WorldMatrix.rl - TGO::GetCamera()->Mtx_GetPosition()).LengthSquared() > IStandard->base.pIF->pDynamicParams->watchRange * IStandard->base.pIF->pDynamicParams->watchRange)
+		return;
 
 
+	if (IStandard->base.pIF->pDynamicParams->conRenderOptions.bones)
+	{
+		const TMatrix4* dMatrix = TAnimationAPI::Skel_GetWorldMatrices(m_pSkeletonState->GetInstanceData());
+		int nMatrix = TAnimationAPI::Skel_GetBoneCount(m_pSkeletonState->GetInstanceData());
+		for (int i = 0; i < nMatrix; i++)
+		{
+			TRnd3DPrim::Sphere(dMatrix[i], 1.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), 3, 3, true, true, -1);
 
+			if (IStandard->base.pIF->pDynamicParams->conRenderOptions.bones == 2)
+			{
+				TRnd3DPrim::CoordinateSystem(dMatrix[i], TVector(2.0f, 2.0f, 2.0f), TVector(0.0f, 0.0f, 0.0f), 1.0f, false, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), TRGBA(1.0f, 0.0f, 1.0f, 0.0f), TRGBA(1.0f, 0.0f, 0.0f, 1.0f), -1);
 
+			}
 
+			else
+			{
 
+				IObject* camera = TGO::GetCamera();
 
+				if (camera && (dMatrix[i].rl - camera->Mtx_GetPosition()).LengthSquared() < 10000.0)
+				{
+					TRnd3DPrim::CoordinateSystem(dMatrix[i], TVector(2.0f, 2.0f, 2.0f), TVector(0.0f, 0.0f, 0.0f), 1.0f, false, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), TRGBA(1.0f, 0.0f, 1.0f, 0.0f), TRGBA(1.0f, 0.0f, 0.0f, 1.0f), -1);
+				}
+			}
 
 
+			if (TGO::GetCamera())
+			{
+				ICameraControlManager* pCam = rtti_cast<ICameraControlManager>(TGO::GetCamera());
 
+				const char* boneName = TAnimationAPI::Skel_GetBoneName(m_pSkeletonState->GetInstanceData(), i).ToCharPtr();
+				if (pCam && pCam->GetRenderCamera())
+				{
 
+					TRndFont::DebugText3D(pCam->GetRenderCamera(), 1, &boneName, dMatrix[i].rl, TRGBA(1.0f, 1.0f, 1.0f, 1.0f));
+				}
 
+			}
+		}
+		for (int i = 3; i < TAnimationAPI::Skel_GetBoneCount(m_pSkeletonState->GetInstanceData()); i++)
+		{
+			TRnd3DPrim::Sphere(dMatrix[i], 1.0f, TRGBA(1.0f, 0.0f, 1.0f, 0.0f), 3, 3, true, true, -1);
+		}
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -2309,4 +2309,139 @@ void TGMAnimMesh::PlayFacialAnimation(int slot, int facialAnimId, float time, fl
 			}
 		}
 	}
+}
+
+bool TGMAnimMesh::InitFacialAnimation(const char* EyeBalls, const char* EyeBrows, const char* Eyes, const char* Mouth, const char* Head, int* pEyeBallsID, int* pEyeBrowsID, int* pEyesID, int* pMouthID, int* pHeadID, int* pEyeBallsOldID, int* pEyeBrowsOldID, int* pEyesOldID, int* pMouthOldID, int* pHeadOldID, int* pEyeDartID) // FUNCTION: SHH 0x10bf5d10
+{
+	if (m_slots.Length() < 14)
+	{
+		return false;
+	}
+
+	TAnimSlot* facialSlot_eyeBalls = &m_slots[10];
+	TAnimSlot* facialSlot_eyeBrows = &m_slots[11];
+	TAnimSlot* facialSlot_eyes = &m_slots[12];
+	TAnimSlot* facialSlot_mouth = &m_slots[13];
+	TAnimSlot* facialSlot_head = &m_slots[14];
+
+	facialSlot_eyeBalls->GetPlayState().Reset();
+	facialSlot_eyeBrows->GetPlayState().Reset();
+	facialSlot_eyes->GetPlayState().Reset();
+	facialSlot_mouth->GetPlayState().Reset();
+	facialSlot_head->GetPlayState().Reset();
+
+	facialSlot_eyeBalls->m_stateIsTweening = false;
+	facialSlot_eyeBalls->m_stateTweenWeight = 1.0f;
+	facialSlot_eyeBalls->m_tweenInOutWeight = 0.0f;
+	facialSlot_eyeBalls->GetPlayState().m_looping = false;
+	facialSlot_eyeBalls->m_active = true;
+	facialSlot_eyeBalls->m_bIsProceduralFacial = true;
+
+	facialSlot_eyeBrows->m_stateIsTweening = false;
+	facialSlot_eyeBrows->m_stateTweenWeight = 1.0f;
+	facialSlot_eyeBrows->m_tweenInOutWeight = 0.0f;
+	facialSlot_eyeBrows->GetPlayState().m_looping = false;
+	facialSlot_eyeBrows->m_active = true;
+	facialSlot_eyeBrows->m_bIsProceduralFacial = true;
+
+	facialSlot_eyes->m_stateIsTweening = false;
+	facialSlot_eyes->m_stateTweenWeight = 1.0f;
+	facialSlot_eyes->m_tweenInOutWeight = 0.0f;
+	facialSlot_eyes->GetPlayState().m_looping = false;
+	facialSlot_eyes->m_active = true;
+	facialSlot_eyes->m_bIsProceduralFacial = true;
+
+	facialSlot_mouth->m_stateIsTweening = false;
+	facialSlot_mouth->m_stateTweenWeight = 1.0f;
+	facialSlot_mouth->m_tweenInOutWeight = 0.0f;
+	facialSlot_mouth->GetPlayState().m_looping = false;
+	facialSlot_mouth->m_active = true;
+	facialSlot_mouth->m_bIsProceduralFacial = true;
+
+	facialSlot_head->m_stateIsTweening = false;
+	facialSlot_head->m_stateTweenWeight = 0.0f;
+	facialSlot_head->m_tweenInOutWeight = 0.0f;
+	facialSlot_head->GetPlayState().m_looping = false;
+	facialSlot_head->m_active = true;
+	facialSlot_head->m_bIsProceduralFacial = true;
+
+	facialSlot_eyeBalls->SetPartialBoneGroup(10, this);
+	facialSlot_eyeBrows->SetPartialBoneGroup(11, this);
+	facialSlot_eyes->SetPartialBoneGroup(12, this);
+	facialSlot_mouth->SetPartialBoneGroup(13, this);
+	facialSlot_head->SetPartialBoneGroup(14, this);
+
+	float initWeight = 0.0f;
+	TResource<HavokAnimationAPI::THavokAnimData> anim;
+
+	*pEyeBallsID = *pEyeBrowsID = *pEyesID = *pMouthID = *pHeadID = -1;
+	*pEyeBallsOldID = *pEyeBrowsOldID = *pEyesOldID = *pMouthOldID = *pHeadOldID = -1;
+
+	if (strlen(EyeBalls))
+	{
+		IStandard->base.pIF->Res()->GetResource(anim, TIDString(EyeBalls), RESOURCETYPE_SKELETON_ANIM);
+		IStandard->base.pIF->Res()->Lock(anim.m_pResBase, 0);
+		*pEyeBallsID = AddAnimation(facialSlot_eyeBalls->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
+		*pEyeBallsOldID = AddAnimation(facialSlot_eyeBalls->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
+		AddAnimation(facialSlot_eyeBalls->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
+		*pEyeDartID = AddAnimation(facialSlot_eyeBalls->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
+	}
+	else
+	{
+		return false;
+	}
+
+	if (strlen(EyeBrows))
+	{
+		IStandard->base.pIF->Res()->GetResource(anim, TIDString(EyeBrows), RESOURCETYPE_SKELETON_ANIM);
+		IStandard->base.pIF->Res()->Lock(anim.m_pResBase, 0);
+		*pEyeBrowsID = AddAnimation(facialSlot_eyeBrows->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
+		*pEyeBrowsOldID = AddAnimation(facialSlot_eyeBrows->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
+		AddAnimation(facialSlot_eyeBrows->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
+	}
+	else
+	{
+		return false;
+	}
+
+	if (strlen(Eyes))
+	{
+		IStandard->base.pIF->Res()->GetResource(anim, TIDString(Eyes), RESOURCETYPE_SKELETON_ANIM);
+		IStandard->base.pIF->Res()->Lock(anim.m_pResBase, 0);
+		*pEyesID = AddAnimation(facialSlot_eyes->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
+		*pEyesOldID = AddAnimation(facialSlot_eyes->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
+		AddAnimation(facialSlot_eyes->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
+	}
+	else
+	{
+		return false;
+	}
+
+	if (strlen(Mouth))
+	{
+		IStandard->base.pIF->Res()->GetResource(anim, TIDString(Mouth), RESOURCETYPE_SKELETON_ANIM);
+		IStandard->base.pIF->Res()->Lock(anim.m_pResBase, 0);
+		*pMouthID = AddAnimation(facialSlot_mouth->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
+		*pMouthOldID = AddAnimation(facialSlot_mouth->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
+		AddAnimation(facialSlot_mouth->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
+	}
+	else
+	{
+		return false;
+	}
+
+	if (strlen(Head))
+	{
+		IStandard->base.pIF->Res()->GetResource(anim, TIDString(Head), RESOURCETYPE_SKELETON_ANIM);
+		IStandard->base.pIF->Res()->Lock(anim.m_pResBase, 0);
+		*pHeadID = AddAnimation(facialSlot_head->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
+		*pHeadOldID = AddAnimation(facialSlot_head->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
+		AddAnimation(facialSlot_head->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
+	}
+	else
+	{
+		return false;
+	}
+
+	return true;
 }
