@@ -26,7 +26,7 @@ struct TCSVTable
 	bool ReadRow(TArray<const char*>& dString);
 	bool SeekTo(const char* marker);
 
-	unsigned int GetLineNumber() { return row; }
+	unsigned int GetLineNumber() { return row - 1; }
 	void Reset() { row = 0; }
 	void SetLineNumber(const unsigned int);
 	static void GetReaderParams(TTextReaderParams& output);

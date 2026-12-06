@@ -579,7 +579,7 @@ hkpRigidBody* physics::TRagdoll::GetRidigBodyByBoneName(const TIDString& boneNam
 
 class hkpPositionConstraintMotor;
 
-// STUB: SHH 0x10f9a7c0 ??0?$hkLocalArray@PAVhkpPositionConstraintMotor@@@@QAE@H@Z
+// FUNCTION: SHH 0x10f9a7c0 ??0?$hkLocalArray@PAVhkpPositionConstraintMotor@@@@QAE@H@Z
 template hkLocalArray<hkpPositionConstraintMotor*>::hkLocalArray(int);
 // FUNCTION: SHH 0x10f9a890 ??1?$hkLocalArray@PAVhkpPositionConstraintMotor@@@@QAE@XZ
 template hkLocalArray<hkpPositionConstraintMotor*>::~hkLocalArray();

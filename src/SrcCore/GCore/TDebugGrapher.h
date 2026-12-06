@@ -27,7 +27,7 @@ struct TDebugGraph_Locator_Absolute : public TDebugGraph_Locator
 	virtual TMatrix4& GetMatrix() { return m_mtx; } // FUNCTION: SHH 0x108796f0
 	virtual TVector& GetPosition() { return m_mtx.GetTranslation(); } // FUNCTION: SHH 0x10879710
 	virtual float GetWidth() { return m_width; } // FUNCTION: SHH 0x10879730
-	void UpdateMatrix(TMatrix4& mtx);
+	void UpdateMatrix(TMatrix4& mtx) { m_mtx = mtx; }
 	const TDebugGraph_Locator_Absolute& operator=(const TDebugGraph_Locator_Absolute&);
 private:
 	TMatrix4 m_mtx;

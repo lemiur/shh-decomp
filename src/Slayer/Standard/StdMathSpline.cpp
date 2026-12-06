@@ -133,7 +133,7 @@ bool TKBPosSpline::IsEmpty() // FUNCTION: SHH 0x1008c1e0
 	return false;
 }
 
-void TKBPosSpline::Interpolate(float fTime, TVector& interpolation, bool bIgnoreLoop) const // STUB: SHH 0x1008c250 // The inline key lookup and segment-selection branches still differ.
+void TKBPosSpline::Interpolate(float fTime, TVector& interpolation, bool bIgnoreLoop) const // FUNCTION: SHH 0x1008c250
 {
 	if (userFrames.Length() == 1)
 	{
@@ -151,10 +151,10 @@ void TKBPosSpline::Interpolate(float fTime, TVector& interpolation, bool bIgnore
 
 
 
-
-
 	ASSERT(lastPosKeyframe);
 	ASSERT(firstPosKeyframe);
+
+
 	float range = lastPosKeyframe->time - firstPosKeyframe->time;
 	if (!bIgnoreLoop && IsLooped())
 	{
@@ -178,10 +178,11 @@ void TKBPosSpline::Interpolate(float fTime, TVector& interpolation, bool bIgnore
 		int i;
 		for (i = 0; i < posSplineInfo->numSegments; ++i)
 		{
-			if (fTime < posSplineInfo->segments[i].segmentInfo.max)
+			TPosSegment* seg = &posSplineInfo->segments[i];
+			if (fTime < seg->segmentInfo.max)
 			{
-				segment = &posSplineInfo->segments[i];
-				u = (fTime - segment->segmentInfo.min) / segment->segmentInfo.range;
+				u = (fTime - seg->segmentInfo.min) / seg->segmentInfo.range;
+				segment = seg;
 				break;
 			}
 		}
@@ -202,8 +203,7 @@ void TKBPosSpline::Interpolate(float fTime, TVector& interpolation, bool bIgnore
 
 
 
-
-void TKBPosSpline::FirstDerivative(float fTime, TVector& interpolation, bool bIgnoreLoop) const // STUB: SHH 0x1008c680 // The inline key lookup and first-derivative segment-selection branches still differ.
+void TKBPosSpline::FirstDerivative(float fTime, TVector& interpolation, bool bIgnoreLoop) const // FUNCTION: SHH 0x1008c680
 {
 	if (userFrames.Length() == 1)
 	{
@@ -221,10 +221,10 @@ void TKBPosSpline::FirstDerivative(float fTime, TVector& interpolation, bool bIg
 
 
 
-
-
 	ASSERT(lastPosKeyframe);
 	ASSERT(firstPosKeyframe);
+
+
 	float range = lastPosKeyframe->time - firstPosKeyframe->time;
 	if (!bIgnoreLoop && IsLooped())
 	{
@@ -248,10 +248,11 @@ void TKBPosSpline::FirstDerivative(float fTime, TVector& interpolation, bool bIg
 		int i;
 		for (i = 0; i < posSplineInfo->numSegments; ++i)
 		{
-			if (fTime < posSplineInfo->segments[i].segmentInfo.max)
+			TPosSegment* seg = &posSplineInfo->segments[i];
+			if (fTime < seg->segmentInfo.max)
 			{
-				segment = &posSplineInfo->segments[i];
-				u = (fTime - segment->segmentInfo.min) / segment->segmentInfo.range;
+				u = (fTime - seg->segmentInfo.min) / seg->segmentInfo.range;
+				segment = seg;
 				break;
 			}
 		}
@@ -273,8 +274,7 @@ void TKBPosSpline::FirstDerivative(float fTime, TVector& interpolation, bool bIg
 
 
 
-
-void TKBPosSpline::SecondDerivative(float fTime, TVector& interpolation, bool bIgnoreLoop) const // STUB: SHH 0x1008ca70 // The inline key lookup and second-derivative segment-selection branches still differ.
+void TKBPosSpline::SecondDerivative(float fTime, TVector& interpolation, bool bIgnoreLoop) const // FUNCTION: SHH 0x1008ca70
 {
 	if (userFrames.Length() == 1)
 	{
@@ -292,10 +292,10 @@ void TKBPosSpline::SecondDerivative(float fTime, TVector& interpolation, bool bI
 
 
 
-
-
 	ASSERT(lastPosKeyframe);
 	ASSERT(firstPosKeyframe);
+
+
 	float range = lastPosKeyframe->time - firstPosKeyframe->time;
 	if (!bIgnoreLoop && IsLooped())
 	{
@@ -319,10 +319,11 @@ void TKBPosSpline::SecondDerivative(float fTime, TVector& interpolation, bool bI
 		int i;
 		for (i = 0; i < posSplineInfo->numSegments; ++i)
 		{
-			if (fTime < posSplineInfo->segments[i].segmentInfo.max)
+			TPosSegment* seg = &posSplineInfo->segments[i];
+			if (fTime < seg->segmentInfo.max)
 			{
-				segment = &posSplineInfo->segments[i];
-				u = (fTime - segment->segmentInfo.min) / segment->segmentInfo.range;
+				u = (fTime - seg->segmentInfo.min) / seg->segmentInfo.range;
+				segment = seg;
 				break;
 			}
 		}
@@ -333,6 +334,68 @@ void TKBPosSpline::SecondDerivative(float fTime, TVector& interpolation, bool bI
 		}
 	}
 	SecondDerivative(u, segment, interpolation);
+}
+
+
+
+
+
+
+
+
+
+
+void TKBPosSpline::InterpolateByArcLength(float t, TVector& interpolation) // FUNCTION: SHH 0x1008e920
+{
+	if (posSplineInfo->numSegments == 0)
+		return;
+
+	if (IsLooped())
+	{
+		while (t < 0.0f)
+			t += 1.0;
+		while (t > 1.0f)
+			t -= 1.0;
+	}
+
+	TPosSegment* segment = 0;
+	float u = 0.0f;
+
+	if (t <= 0.0f)
+	{
+		segment = &posSplineInfo->segments[0];
+		u = 0.0f;
+	}
+	else if (t >= 1.0f)
+	{
+		u = 1.0f;
+		segment = &posSplineInfo->segments[posSplineInfo->numSegments - 1];
+	}
+	else
+	{
+		float totalLength = posSplineInfo->arcLength * t;
+		float length;
+		for (int i = 0; i < posSplineInfo->numSegments; ++i)
+		{
+			if (totalLength <= posSplineInfo->partialArcLengths[i + 1])
+			{
+				length = totalLength - posSplineInfo->partialArcLengths[i];
+				u = length / (posSplineInfo->partialArcLengths[i + 1] - posSplineInfo->partialArcLengths[i]);
+				segment = &posSplineInfo->segments[i];
+				break;
+			}
+		}
+
+		for (int i = 0; i < 16; ++i)
+		{
+			float diff = Length(u, segment) - length;
+			if (MAbs(diff) < 0.000001f)
+				break;
+			u -= diff / Velocity(u, segment);
+		}
+	}
+
+	Interpolation(u, segment, interpolation);
 }
 
 
@@ -455,140 +518,75 @@ void TKBPosSpline::SecondDerivative(float fTime, TVector& interpolation, bool bI
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "StdMathPlane.h"
+
+float TKBPosSpline::GetTimeFromClosestPosition(const TVector& inputLocation, int SearchPasses) // STUB: SHH 0x1008d920
+{
+	if (SearchPasses <= 0)
+		SearchPasses = 1;
+
+	float closestDistSq = 1e38f;
+	TKBPosKeyframe* closestControlPoint = 0;
+	int closestIndex = 0;
+	int lastIndex = userFrames.Length() - 1;
+
+	for (int i = 0; i <= lastIndex; ++i)
+	{
+		TKBPosKeyframe* currentControlPoint = GetKeyframe(i);
+		ASSERT(currentControlPoint);
+		TVectorP diff = TVectorP(inputLocation) - currentControlPoint->position;
+		float distSq = diff.LengthSquared();
+		if (distSq < closestDistSq)
+		{
+			closestDistSq = distSq;
+			closestIndex = i;
+			closestControlPoint = currentControlPoint;
+		}
+	}
+
+	if (closestIndex == 0)
+	{
+		GetKeyframe(1);
+	}
+	else if (closestIndex == lastIndex)
+	{
+		closestControlPoint = GetKeyframe(lastIndex - 1);
+	}
+	else
+	{
+		TKBPosKeyframe* nextControlPoint = GetKeyframe(closestIndex + 1);
+		TPlane plane(TVector(nextControlPoint->position - closestControlPoint->position), TVector(closestControlPoint->position));
+		if (plane.DistanceToPlane(inputLocation) < 0.0f)
+			closestControlPoint = GetKeyframe(closestIndex - 1);
+	}
+
+	TPosSegment* segment = posSplineInfo->segments;
+	for (int i = 0; i < posSplineInfo->numSegments; ++i, ++segment)
+	{
+		if (closestControlPoint->time < segment->segmentInfo.max)
+			break;
+	}
+
+	float low = 0.0f;
+	float mid = 0.5f;
+	float high = 1.0f;
+	for (int i = 0; i < SearchPasses; ++i)
+	{
+		TVector lowPos;
+		Interpolation(low, segment, lowPos);
+		float lowDistSq = (inputLocation - lowPos).LengthSquared();
+		TVector highPos;
+		Interpolation(high, segment, highPos);
+		float highDistSq = (inputLocation - highPos).LengthSquared();
+		if (highDistSq <= lowDistSq)
+			low = mid;
+		if (highDistSq > lowDistSq)
+			high = mid;
+		mid = (high + low) * 0.5;
+	}
+
+	return segment->segmentInfo.min + segment->segmentInfo.range * mid;
+}
 
 
 
@@ -823,34 +821,33 @@ void TKBPosSpline::SecondDerivative(float u, TPosSegment* segment, TVector& seco
 	secondDerivative.z = segment->cvs[3].z * (6.0 * u) + segment->cvs[2].z * 2.0;
 }
 
+float TKBPosSpline::Length(float u, TPosSegment* segment) // FUNCTION: SHH 0x1008e1a0
+{
+	static float weights[5] =
+	{
+		0.118463442f,
+		0.239314333f,
+		0.284444451f,
+		0.239314333f,
+		0.118463442f
+	};
 
+	static float roots[5] =
+	{
+		0.0469100773f,
+		0.230765343f,
+		0.5f,
+		0.769234657f,
+		0.9530899f
+	};
 
+	float result = 0.0f;
+	for (int i = 0; i < 5; ++i)
+		result += weights[i] * Velocity(u * roots[i], segment);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	result *= u;
+	return result;
+}
 
 
 
@@ -880,13 +877,12 @@ float TKBPosSpline::Acceleration(float u, TPosSegment* segment) // FUNCTION: SHH
 TKBRotKeyframe* TKBRotSpline::GetKeyframe(int slot) // FUNCTION: SHH 0x1008e390
 {
 	TArray<T_Keyframe*>& frames = userFrames;
-	if (slot >= 0)
+	if (slot < 0 || slot >= frames.Length())
 	{
-		if (slot < frames.Length())
-			return static_cast<TKBRotKeyframe*>(frames[slot]);
+		return 0;
 	}
 
-	return 0;
+	return static_cast<TKBRotKeyframe*>(frames[slot]);
 }
 
 
@@ -966,6 +962,19 @@ void TKBRotSpline::RemoveKeyframe(float time) // FUNCTION: SHH 0x1008ef10
 
 
 
+void TKBRotSpline::Interpolate(float t, TQuat& interpolation) // FUNCTION: SHH 0x1008e3c0
+{
+	if (userFrames.Length() == 1)
+	{
+		interpolation = GetKeyframe(0)->orientation;
+		return;
+	}
+
+	if (!rotSplineInfo->numSegments)
+		return;
+
+	TKBRotKeyframe* lastRotKeyframe = GetKeyframe(userFrames.Length() - 1);
+	TKBRotKeyframe* firstRotKeyframe = GetKeyframe(0);
 
 
 
@@ -976,58 +985,48 @@ void TKBRotSpline::RemoveKeyframe(float time) // FUNCTION: SHH 0x1008ef10
 
 
 
+	ASSERT(lastRotKeyframe);
+	ASSERT(firstRotKeyframe);
 
+	float range = lastRotKeyframe->time - firstRotKeyframe->time;
+	if (IsLooped())
+	{
+		while (t < firstRotKeyframe->time)
+			t += range;
+		while (t > lastRotKeyframe->time)
+			t -= range;
+	}
+	else
+	{
+		if (t < firstRotKeyframe->time)
+			t = firstRotKeyframe->time;
+		if (t > lastRotKeyframe->time)
+			t = lastRotKeyframe->time;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	float u = 0.0f;
+	TRotSegment* segment = rotSplineInfo->segments;
+	if (t > segment->segmentInfo.min)
+	{
+		int i;
+		for (i = 0; i < rotSplineInfo->numSegments; ++i)
+		{
+			TRotSegment* seg = &rotSplineInfo->segments[i];
+			if (t < seg->segmentInfo.max)
+			{
+				u = (t - seg->segmentInfo.min) / seg->segmentInfo.range;
+				segment = seg;
+				break;
+			}
+		}
+		if (i == rotSplineInfo->numSegments)
+		{
+			u = 1.0f;
+			segment = &rotSplineInfo->segments[rotSplineInfo->numSegments - 1];
+		}
+	}
+	Interpolation(u, segment, interpolation);
+}
 
 
 
@@ -1267,10 +1266,10 @@ template void opt::detail::MoveOpt(T_Keyframe**, T_Keyframe**, T_Keyframe**, opt
 
 // FUNCTION: SHH 0x1008a450 ??0TErrorString@@QAE@PBD@Z
 // FUNCTION: SHH 0x1008a480 ??0TVectorP@@QAE@XZ
-// STUB: SHH 0x1008a490 ??0TVectorP@@QAE@MMM@Z // The constructor or compiler-generated cleanup still needs its original emitting caller.
+// FUNCTION: SHH 0x1008a490 ??0TVectorP@@QAE@MMM@Z
 // FUNCTION: SHH 0x1008a4c0 ??0TVectorP@@QAE@ABUTVector@@@Z
-// STUB: SHH 0x1008a4e0 ??GTVectorP@@QBE?AU0@ABU0@@Z // The inline copy still needs its original emitting caller.
-// STUB: SHH 0x1008a560 ?LengthSquared@TVectorP@@QBEMXZ // The inline copy still needs its original emitting caller.
+// FUNCTION: SHH 0x1008a4e0 ??GTVectorP@@QBE?AU0@ABU0@@Z
+// FUNCTION: SHH 0x1008a560 ?LengthSquared@TVectorP@@QBEMXZ
 // FUNCTION: SHH 0x1008a590 ?IsZero@TVectorP@@QBE_NXZ
 // FUNCTION: SHH 0x1008a5e0 ??0TQuat@@QAE@ABUTAxisAngle@@@Z
 // STUB: SHH 0x1008a600 ?Set@TQuat@@QAEXMMMM@Z // The inline copy still needs its original emitting caller.
@@ -1345,8 +1344,8 @@ template void opt::detail::MoveOpt(T_Keyframe**, T_Keyframe**, T_Keyframe**, opt
 // FUNCTION: SHH 0x1008b970 ??$MoveOpt@PAUT_Keyframe@@@detail@opt@@YAXPAPAUT_Keyframe@@00U?$IsPODTag@$00@01@@Z
 // STUB: SHH 0x1008b9a0 ?Dot@@YAMABUTVector@@0@Z // The inline copy still needs its original emitting caller.
 // FUNCTION: SHH 0x1008b9d0 ??0TVector@@QAE@ABUTVectorP@@@Z
-// STUB: SHH 0x1008ba00 ??0TPlane@@QAE@ABUTVector@@0@Z // The constructor or compiler-generated cleanup still needs its original emitting caller.
-// STUB: SHH 0x1008bab0 ?DistanceToPlane@TPlane@@QBEMABUTVector@@@Z // The inline copy still needs its original emitting caller.
+// FUNCTION: SHH 0x1008ba00 ??0TPlane@@QAE@ABUTVector@@0@Z
+// FUNCTION: SHH 0x1008bab0 ?DistanceToPlane@TPlane@@QBEMABUTVector@@@Z
 // STUB: SHH 0x1008bb20 ??_FTQuat@@QAEXXZ // The constructor or compiler-generated cleanup still needs its original emitting caller.
 // FUNCTION: SHH 0x1008bb30 ??0TRotKeyframe@@QAE@XZ
 // FUNCTION: SHH 0x1008bb40 ?GetRTTI@TRotKeyframe@@SA?AUTTypeInfoPrim@@XZ
@@ -1370,15 +1369,12 @@ template void opt::detail::MoveOpt(T_Keyframe**, T_Keyframe**, T_Keyframe**, opt
 // FUNCTION: SHH 0x1008c120 ??$Move@PAPAUT_Keyframe@@PAPAU1@@opt@@YAXPAPAUT_Keyframe@@00@Z
 // STUB: SHH 0x1008c150 ??0TRotSegment@@QAE@XZ // The constructor or compiler-generated cleanup still needs its original emitting caller.
 // STUB: SHH 0x1008ce20 ?GetTimeFromClosestPosition@TKBPosSpline@@QAEMABUTVector@@@Z // The closest-position search still needs its interval and termination logic.
-// STUB: SHH 0x1008d920 ?GetTimeFromClosestPosition@TKBPosSpline@@QAEMABUTVector@@H@Z // The multi-pass closest-position search still needs its interval refinement logic.
-// STUB: SHH 0x1008e1a0 ?Length@TKBPosSpline@@IAEMMPAUTPosSegment@@@Z // The arc-length integrator still needs its subdivision and convergence logic.
-// STUB: SHH 0x1008e3c0 ?Interpolate@TKBRotSpline@@QAEXMAAUTQuat@@@Z // The rotation evaluator still needs its segment and quaternion blend boundaries.
+
 // FUNCTION: SHH 0x1008e6b0 ?Clear@?$TArray@PAUT_Keyframe@@@@QAEXXZ
 // FUNCTION: SHH 0x1008e6e0 ??$ClearAndDelete@U?$TArray@PAUT_Keyframe@@@@@@YAXAAU?$TArray@PAUT_Keyframe@@@@@Z
 // FUNCTION: SHH 0x1008e760 ?Erase@?$TArray@PAUT_Keyframe@@@@QAEXPAPAUT_Keyframe@@0@Z
 // FUNCTION: SHH 0x1008e7d0 ?MoveToNewBuffer@?$TArray@PAUT_Keyframe@@@@AAEXXZ
 // FUNCTION: SHH 0x1008e830 ?SetAllocLength@?$TArray@PAUT_Keyframe@@@@QAEXH@Z
-// STUB: SHH 0x1008e920 ?InterpolateByArcLength@TKBPosSpline@@QAEXMAAUTVector@@@Z // The partial arc-length search and inversion still need reconstruction.
 // FUNCTION: SHH 0x1008edc0 ?Remove@?$TArray@PAUT_Keyframe@@@@QAE_NH@Z
 // FUNCTION: SHH 0x1008edf0 ?Expand@?$TArray@PAUT_Keyframe@@@@AAEXH@Z
 // FUNCTION: SHH 0x1008efc0 ?Add@?$TArray@PAUT_Keyframe@@@@QAEHABQAUT_Keyframe@@@Z

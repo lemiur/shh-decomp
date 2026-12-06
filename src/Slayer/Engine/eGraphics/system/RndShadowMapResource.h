@@ -25,14 +25,14 @@ struct TRndShadowMap
 struct TRndShadowMapResource;
 struct TRndShadowMapCache
 {
-private: friend struct TRndShadowMapAgent; friend struct TRndShadowMapResource; friend struct TRndPortalAgent;
+private: friend struct TRndShadowMapAgent; friend struct TRndShadowMapResource; friend struct TRndPortalAgent; friend struct TRndGridProj;
 	TRndShadowMapResource* m_pResource;
 	TRndShadowMap* m_pShadowMap[2];
 	TRectangle* m_pAtlasArea[2];
 	unsigned short m_lodSampleTick;
 	unsigned char m_lodBit;
 	unsigned char m_lodChanged;
-	void SetAtlasArea(eRndShadowMapID id, TRectangle* pAtlasArea);
+	void SetAtlasArea(eRndShadowMapID id, TRectangle* pAtlasArea) { m_pAtlasArea[id] = pAtlasArea; }
 	TRectangle* GetAtlasArea(eRndShadowMapID id);
 public:
 	void BorrowBuffer(eRndShadowMapID destID, TRndShadowMapCache& srcMap, eRndShadowMapID srcID) // FUNCTION: SHH 0x11136d90

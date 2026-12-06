@@ -216,7 +216,7 @@ public:
 	void AddCamera(const TRndCamera* pCamera); // rndscene.cpp:100
 	bool AddRenderable(TRndRenderable* pRenderable, unsigned int addPerFrame); // rndscene.cpp:173
 	void AddLight(const void* pLight, TRndSceneLinkType type); // rndscene.h:346
-	void AddReflectionPlane(const void* pReflectionPlane, TRndSceneLinkType type); // rndscene.h:347
+	void AddReflectionPlane(const void* pReflectionPlane, TRndSceneLinkType type) { m_reflectionPlaneList.CreateAndAddLink(pReflectionPlane, type); } // rndscene.h:347
 	bool AddPersistentLight(const void* pLight); // rndscene.cpp:144
 	void AddMaterial(TRndMaterial* pMaterial); // rndscene.h:349
 	void AddConditionalNode(unsigned int nodeID, bool bSurvey, bool bBegin, TRndSceneLink* pOccludedLink); // rndscene.cpp:224

@@ -5,8 +5,8 @@
 #include "InstanceManager.h"
 #include "StdAssert.h"
 #include "StdMem_Track.h"
-
-template <class T> void InstanceTemplates::TXMLPropertyTemplate::AddProp(const char* name, T& data) {
+#include "TXMLPropertyFormatter.hpp"
+template <class T> inline void InstanceTemplates::TXMLPropertyTemplate::AddProp(const char* name, T& data) {
 	ASSERT(m_formatter);
 	if (m_formatter->XML_ChildValueExists(name))
 	{

@@ -799,30 +799,30 @@ inline bool TI_C_D_D_ElementEdit::Editing() const
 	return m_bEditing;
 }
 
+inline bool TI_C_D_D_ElementGroup::IsCollabsable() const
+{
+	return m_bCollapsable;
+}
 
+inline int TI_C_D_D_ElementGroup::GetNumberOfElements() const
+{
+	return m_dpElements.Length();
+}
 
+inline TI_C_D_D_Element* TInteractiveConsoleDebugDisplay::GetFocusElement() const
+{
+	return m_pMainGroup ? m_pMainGroup->GetFocusElement() : NULL;
+}
 
+inline const TVector2& TInteractiveConsoleDebugDisplay::GetWindowPosition() const
+{
+	return m_position;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+inline void TI_C_D_D_CommandList::SetHoldThrottle(int commandThrottle)
+{
+	m_commandThrottle = commandThrottle;
+}
 
 
 
@@ -840,6 +840,115 @@ inline bool TI_C_D_D_ElementEdit::Editing() const
 inline void TI_C_D_D_ElementToggleFlags::AddFlag(const TString& flagName)
 {
 	ASSERT(m_toggleNames.Length() < 32);
+	m_toggleNames.Add(flagName);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline void TI_C_D_D_ElementToggleFlagsByte::AddFlag(const TString& flagName) // FUNCTION: SHH 0x1086ce50
+{
+	ASSERT(m_toggleNames.Length() < 8);
 	m_toggleNames.Add(flagName);
 }
 

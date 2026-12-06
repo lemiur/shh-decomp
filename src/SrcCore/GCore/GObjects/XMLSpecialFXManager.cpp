@@ -81,50 +81,50 @@ void TXMLSpecialFXManager::BeginSerialization() // FUNCTION: SHH 0x10818300
 
 
 
-bool TXMLSpecialFXManager::MergeEffectSubGroups(const char* pGroupName, TXMLEffectsGroupManager& targetGroup, const TXMLEffectsGroupManager& sourceGroup) // STUB: SHH 0x10818330
+bool TXMLSpecialFXManager::MergeEffectSubGroups(const char* pGroupName, TXMLEffectsGroupManager& targetGroup, const TXMLEffectsGroupManager& sourceGroup) // FUNCTION: SHH 0x10818330
 {
 
-	int groupIdx = GetEffectsGroup(pGroupName, sourceGroup);
-	if (groupIdx == -1)
+	int idx = GetEffectsGroup(pGroupName, sourceGroup);
+	if (idx == -1)
 	{
 		Warning(WARNING_FXArt, TString("Attempting to insert an effect from a non existant sub group.", pGroupName));
 		return false;
 	}
-	TXMLEffectsGroup* pSrcGroup = sourceGroup.m_effectsGroup.At(groupIdx);
+	TXMLEffectsGroup* sourceSubGroup = sourceGroup.m_effectsGroup[idx];
 
 
-	groupIdx = GetEffectsGroup(pGroupName, targetGroup);
-	if (groupIdx == -1)
+	idx = GetEffectsGroup(pGroupName, targetGroup);
+	if (idx == -1)
 	{
 		Warning(WARNING_FXArt, TString("Attempting to insert an effect into a non existant group.", pGroupName));
 		return false;
 	}
-	TXMLEffectsGroup* pDestGroup = targetGroup.m_effectsGroup.At(groupIdx);
+	TXMLEffectsGroup* targetSubGroup = targetGroup.m_effectsGroup[idx];
 
 
-	bool isGlobal = pDestGroup->IsGlobal();
+	bool isGlobal = targetSubGroup->IsGlobal();
 
 
 
-	int srcCount = pSrcGroup->m_effects.Length();
-	for (int i = 0; i < srcCount; ++i)
+	int newEntryCount = sourceSubGroup->m_effects.Length();
+	for (int newEntry = 0; newEntry < newEntryCount; ++newEntry)
 	{
-		int destCount = pDestGroup->m_effects.Length();
-		bool found = false;
-		for (int j = 0; j < destCount; ++j)
+		int currentEntryCount = targetSubGroup->m_effects.Length();
+		bool matched = false;
+		for (int currentEntry = 0; currentEntry < currentEntryCount; ++currentEntry)
 		{
-			TXMLSpecialFX* pDestEffect = pDestGroup->m_effects.At(j);
-			TXMLSpecialFX* pSrcEffect = pSrcGroup->m_effects.At(i);
+			TXMLSpecialFX* oldEffect = targetSubGroup->m_effects.At(currentEntry);
+			TXMLSpecialFX* newEffect = sourceSubGroup->m_effects.At(newEntry);
 			bool match = false;
-			match = (pDestEffect->GetType() == pSrcEffect->GetType());
+			match = (oldEffect->GetType() == newEffect->GetType());
 			if (!isGlobal)
 			{
-				match = match && (pSrcEffect->m_name == pDestEffect->m_name);
+				match = match && (newEffect->m_name == oldEffect->m_name);
 			}
 			if (match)
 			{
-				*pDestEffect = *pSrcEffect;
-				found = true;
+				*oldEffect = *newEffect;
+				matched = true;
 				break;
 			}
 		}
@@ -138,11 +138,11 @@ bool TXMLSpecialFXManager::MergeEffectSubGroups(const char* pGroupName, TXMLEffe
 
 
 
-		if (!found)
+		if (!matched)
 		{
 
-			TXMLSpecialFX* effectCopy = pSrcGroup->m_effects[i]->CreateCopy();
-			pDestGroup->m_effects.Add(effectCopy);
+			TXMLSpecialFX* effectCopy = sourceSubGroup->m_effects[newEntry]->CreateCopy();
+			targetSubGroup->m_effects.Add(effectCopy);
 		}
 	}
 
@@ -303,7 +303,7 @@ bool TXMLSpecialFXManager::SetTriggerableEffect(const char* effectTypeName, cons
 
 
 
-bool TXMLSpecialFXManager::SetEffect(const char* groupName, const char* effectTypeName, const char* effectName, int channel) // STUB: SHH 0x10818e60 // The inlined array length and indexed lookup use different stack slots.
+bool TXMLSpecialFXManager::SetEffect(const char* groupName, const char* effectTypeName, const char* effectName, int channel) // FUNCTION: SHH 0x10818e60
 {
 	int subGroupID = GetEffectsGroup(groupName, m_effectsGroupMgr);
 	if (subGroupID == -1)
@@ -311,7 +311,7 @@ bool TXMLSpecialFXManager::SetEffect(const char* groupName, const char* effectTy
 		Warning(WARNING_FXArt, TString("Attempting to set an effect from a non existant group.", groupName));
 		return false;
 	}
-	TXMLEffectsGroup* pGroup = m_effectsGroupMgr.m_effectsGroup.At(subGroupID);
+	TXMLEffectsGroup* pGroup = m_effectsGroupMgr.m_effectsGroup[subGroupID];
 
 
 	TArray<int> indices;
@@ -334,7 +334,7 @@ bool TXMLSpecialFXManager::SetEffect(const char* groupName, const char* effectTy
 
 
 
-bool TXMLSpecialFXManager::ResetTriggerableEffect(const char* effectTypeName, bool firstTime) // STUB: SHH 0x10819100
+bool TXMLSpecialFXManager::ResetTriggerableEffect(const char* effectTypeName, bool firstTime) // FUNCTION: SHH 0x10819100
 {
 
 	XMLSpecialFXType type = GetEffectEnumeration(effectTypeName);
@@ -347,7 +347,7 @@ bool TXMLSpecialFXManager::ResetTriggerableEffect(const char* effectTypeName, bo
 		return false;
 	}
 
-	TXMLEffectsGroup* pGroup = m_effectsGroupMgr.m_effectsGroup.At(groupIdx);
+	TXMLEffectsGroup* pGroup = m_effectsGroupMgr.m_effectsGroup[groupIdx];
 
 
 	TArray<int> indices;
@@ -466,7 +466,7 @@ bool TXMLSpecialFXManager::SetEditorEffect(bool triggerable, const char* groupNa
 }
 
 
-TXMLSpecialFX* TXMLSpecialFXManager::CreateNewFX(bool triggerable, const char* groupName, const char* effectName) // STUB: SHH 0x10819700
+TXMLSpecialFX* TXMLSpecialFXManager::CreateNewFX(bool triggerable, const char* groupName, const char* effectName) // FUNCTION: SHH 0x10819700
 {
 	int groupIdx;
 	if (triggerable)
@@ -490,7 +490,7 @@ TXMLSpecialFX* TXMLSpecialFXManager::CreateNewFX(bool triggerable, const char* g
 	}
 
 
-	TXMLEffectsGroup* pGroup = m_effectsGroupMgr.m_effectsGroup.At(groupIdx);
+	TXMLEffectsGroup* pGroup = m_effectsGroupMgr.m_effectsGroup[groupIdx];
 	TXMLSpecialFX* newFX;
 	switch (effectType)
 	{

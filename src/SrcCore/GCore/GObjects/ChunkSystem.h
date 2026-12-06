@@ -84,7 +84,10 @@ struct TSpawningChunk
 {
 	TSpawningChunk(TChunk* inst) : m_inst(inst) {}
 	TSpawningChunk(const TSpawningChunk&);
-	~TSpawningChunk();
+	~TSpawningChunk() // FUNCTION: SHH 0x102e13d0
+	{
+		ASSERTMSG(!m_inst, "Chunk was never spawned! ChunkSpawnEnd never called?");
+	}
 	TChunk* Inst() { return m_inst; }
 
 private:

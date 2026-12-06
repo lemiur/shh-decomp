@@ -209,7 +209,7 @@ template <class T, class Factory> inline void TXMLPropertyBinaryStreamWriter::XM
 		list[i]->XML_Serialize(f);
 	}
 }
-
-
-
+inline bool TXMLPropertyBinaryStreamReader::XML_ChildValueExists(TXMLPropertyFormatter& f, const char* elementName) { return true; }
+inline bool TXMLPropertyBinaryStreamWriter::XML_ChildValueExists(TXMLPropertyFormatter& f, const char* elementName) // FUNCTION: SHH 0x10347fd0
+{ Warning((TWarningCategory)10, TString("XML_ChildValuseExists() is NOT available during Binary Reading, you have to use some other scheme like a Bool or this file will not be able to be used in Binary mode.")); return true; }
 #endif

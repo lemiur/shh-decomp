@@ -683,7 +683,7 @@ void TCamComCombatSHV::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10
 
 	if (f.XML_IsReading())
 	{
-		m_collisionCoolDownTime = MMax(0.0f, m_collisionCoolDownTime);
+		m_collisionCoolDownTime = MathMax(0.0f, m_collisionCoolDownTime);
 		for (int i = m_dWaypoints.Length() - 1; i >= 0; --i)
 		{
 			m_dWaypoints.At(i).SetTargetOffsetDistance();

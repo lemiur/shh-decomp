@@ -743,7 +743,7 @@ bool scripting::TScriptCharacter::ExecuteTransition(short seqIndex, int tweenTic
 	return ExecuteTransition(m_mySequences.At(seqIndex).GetSequence(), tweenTicks, skipTicks, slot, defaultTweenOutLength, tweenAnimSpeed, calledFromNetCode, allowTransToSelf);
 }
 
-bool scripting::TScriptCharacter::ExecuteTransition(scripting::TSequence* seq, int tweenTicks, int skipTicks, int slot, int defaultTweenOutLength, float tweenAnimSpeed, bool calledFromNetCode, bool allowTransToSelf) // STUB: SHH 0x1119b530 // Retail evaluates m_scriptData->pState into a temp before IsCategory's arguments (an inline accessor the PDB lacks) and reserves 8 more frame bytes.
+bool scripting::TScriptCharacter::ExecuteTransition(scripting::TSequence* seq, int tweenTicks, int skipTicks, int slot, int defaultTweenOutLength, float tweenAnimSpeed, bool calledFromNetCode, bool allowTransToSelf) // FUNCTION: SHH 0x1119b530
 {
 	if (!allowTransToSelf && m_sequences[slot] == seq)
 	{
@@ -799,7 +799,7 @@ bool scripting::TScriptCharacter::ExecuteTransition(scripting::TSequence* seq, i
 
 	float firstFrame = seq->GetRemappedAnimationFrame((float)skipTicks);
 
-	seq->PrepareMesh(m_owner->m_pMesh, slot, (float)tweenTicks, firstFrame, (float)seq->GetMinAnimFrame(), (float)seq->GetMaxAnimFrame(), m_scriptData->pState->IsCategory(seq, _sqcat_looped), GetRemappedSequence(seq->GetSeqIndex()));
+	seq->PrepareMesh(m_owner->m_pMesh, slot, (float)tweenTicks, firstFrame, (float)seq->GetMinAnimFrame(), (float)seq->GetMaxAnimFrame(), m_scriptData->pState->IsLooping(seq), GetRemappedSequence(seq->GetSeqIndex()));
 
 
 
@@ -829,7 +829,7 @@ void scripting::TScriptCharacter::RestoreOverriddenSequence(short seqIndex) // F
 	m_mySequences[seqIndex].SetBaseIndex(-1);
 }
 
-void scripting::TScriptCharacter::RemapSequence(short seqIndex, const char* names) // STUB: SHH 0x1119ba90
+void scripting::TScriptCharacter::RemapSequence(short seqIndex, const char* names) // FUNCTION: SHH 0x1119ba90
 {
 	TStyle* s = new TStyle;
 
@@ -848,12 +848,12 @@ void scripting::TScriptCharacter::RemapSequence(short seqIndex, const char* name
 	s->SetType(pSeqIndexStyle->m_type);
 	s->LoadAnimations(names);
 	s->InitializeStyle();
-	{
-		TResource<HavokAnimationAPI::THavokAnimData> remappedAnim = s->m_animRef[0].hAnim;
-		TResource<HavokAnimationAPI::THavokAnimData> originalAnim = TSequenceTable::GetSequence(seqIndex)->GetStyleData()->m_animRef[0].hAnim;
-		if (TAnimationAPI::Anim_GetLength(remappedAnim) < TAnimationAPI::Anim_GetLength(originalAnim))
-			Warning(WARNING_Scripting, TString("Remapped animation (%s) has a length shorter than original animation (%s) for sequence '%s'!  This is will cause glitchy looking animations and other asserts down the road!", names, TSequenceTable::GetSequence(seqIndex)->GetAnimName(), TSequenceTable::GetSequence(seqIndex)->GetName()));
-	}
+	if (TAnimationAPI::Anim_GetLength(s->GetAnimRef(0)) < TAnimationAPI::Anim_GetLength(TSequenceTable::GetSequence(seqIndex)->GetStyleData()->GetAnimRef(0)))
+		Warning(WARNING_Scripting, TString("Remapped animation (%s) has a length shorter than original animation (%s) for sequence '%s'!  This is will cause glitchy looking animations and other asserts down the road!", names, TSequenceTable::GetSequence(seqIndex)->GetAnimName(), TSequenceTable::GetSequence(seqIndex)->GetName()));
+
+
+
+
 	m_remappedAnims.At(seqIndex) = s;
 }
 
@@ -1288,12 +1288,12 @@ scripting::TSequence* scripting::TScriptCharacter::FindSequence(const char* seqN
 	return FindSequence(TIDStringLiteral(seqName));
 }
 
-scripting::TSequence* scripting::TScriptCharacter::FindSequence(const TIDString& seqName) const // STUB: SHH 0x1119c2c0 // The return and name-comparison temporaries still differ.
+scripting::TSequence* scripting::TScriptCharacter::FindSequence(const TIDString& seqName) const // FUNCTION: SHH 0x1119c2c0
 {
 	for (int i = 0; i < m_mySequences.Length(); ++i)
 	{
-		if (m_mySequences.At(i).IsValid() && m_mySequences.At(i).GetName() == seqName)
-			return m_mySequences.At(i).GetSequence();
+		if (m_mySequences[i].IsValid() && m_mySequences[i].GetName() == seqName)
+			return m_mySequences[i].GetSequence();
 	}
 	return 0;
 }

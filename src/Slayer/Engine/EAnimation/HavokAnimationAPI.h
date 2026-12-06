@@ -346,7 +346,7 @@ class hkEnum
 public:
 	hkEnum() {}
 	hkEnum(Enum value) : m_storage(static_cast<Storage>(value)) {}
-	operator Enum() const;
+	operator Enum() const { return static_cast<Enum>(m_storage); }
 	hkBool operator==(Enum value) const { return m_storage == static_cast<Storage>(value); }
 	hkBool operator!=(Enum value) const;
 	void operator=(Enum e) { m_storage = static_cast<Storage>(e); }
@@ -436,15 +436,25 @@ struct hkaDefaultChunkCacheCinfo
 {
 	unsigned int m_numberOfCachePools;
 	hkArray<hkaChunkPoolCinfo> m_cachePools;
-	~hkaDefaultChunkCacheCinfo();
 };
 
 class hkaChunkCache : public hkReferencedObject
 {
+public:
+	static void* operator new(unsigned int nbytes) { hkThreadMemory& mem = hkThreadMemory::getInstance(); hkReferencedObject* b = static_cast<hkReferencedObject*>(mem.allocateChunk(static_cast<int>(nbytes), static_cast<HK_MEMORY_CLASS>(0x3d))); b->m_memSizeAndFlags = static_cast<unsigned short>(nbytes); return b; }
+	static void operator delete(void* p) { hkReferencedObject* b = static_cast<hkReferencedObject*>(p); hkThreadMemory& mem = hkThreadMemory::getInstance(); mem.deallocateChunk(p, b->m_memSizeAndFlags, static_cast<HK_MEMORY_CLASS>(0x3d)); }
 };
 
 class hkaDefaultChunkCache : public hkaChunkCache
 {
+public:
+	struct slotUnit;
+	hkaDefaultChunkCache(hkaDefaultChunkCacheCinfo& cinfo);
+	virtual ~hkaDefaultChunkCache();
+	unsigned int m_numberOfCachePools;
+	hkArray<unsigned char*> m_cacheData;
+	hkArray<slotUnit*> m_cachePoolTables;
+	hkArray<hkaChunkPoolCinfo> m_cachePools;
 };
 
 class hkaAnimationBinding

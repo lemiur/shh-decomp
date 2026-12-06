@@ -1,14 +1,14 @@
 #include "RndTextureProcedureManager.h"
 #include "RndTextureProcedureList.h"
 #include "../Geometry/RndRenderable.h"
+#include "../Geometry/RndModel.hpp"
+#include "../Geometry/RndMesh.h"
 #include "StdDynArray.hpp"
 #include "StdMem_Track.h"
 #include <windows.h>
 
 TRndTextureProcedureManager TRndTextureProcedureManager::s_Instance;
 enum { INITIAL_PROCEDURE_CAPACITY = 128 };
-
-
 
 
 
@@ -104,8 +104,8 @@ void TRndTextureProcedureManager::AttachSharedTextureProcedureList(TRndTexturePr
 	Association newAssociation;
 	newAssociation.list = list;
 	newAssociation.renderable = renderable;
-	TArray<Association>& associations = GetInstance().m_Associations;
-	associations.Add(newAssociation);
+	TArray<Association>& rAssociations = GetInstance().m_Associations;
+	rAssociations.Add(newAssociation);
 
 	++list->m_ReferenceCount;
 }
@@ -180,7 +180,7 @@ TRndTextureProcedureList* TRndTextureProcedureManager::GetTextureProcedureList(c
 	return NULL;
 }
 
-void TRndTextureProcedureManager::UpdateInternal() // STUB: SHH 0x11070ec0 // The cleanup and update passes are present. The array Remove call boundaries and frame layout differ.
+void TRndTextureProcedureManager::UpdateInternal() // FUNCTION: SHH 0x11070ec0
 {
 	ASSERT(s_Instance.m_bInitialized);
 	if (!s_Instance.m_bInitialized)
@@ -252,9 +252,9 @@ void TRndTextureProcedureManager::UpdateInternal() // STUB: SHH 0x11070ec0 // Th
 
 	for (TRndTextureProcedure** it = s_Instance.m_Procedures.Begin(); it != s_Instance.m_Procedures.End(); ++it)
 	{
-		if (!(*it)->GetFlag(TRndTextureProcedure::EXECUTE_PER_CAMERA) &&
-		    !(*it)->GetFlag(TRndTextureProcedure::EXECUTED_THIS_FRAME))
-			(*it)->ExecuteUpdate();
+		if (!(*it)->GetFlag(TRndTextureProcedure::EXECUTE_PER_CAMERA) && (*it)->GetFlag(TRndTextureProcedure::EXECUTED_THIS_FRAME))
+			continue;
+		(*it)->ExecuteUpdate();
 	}
 
 	for (Association* it = s_Instance.m_Associations.Begin(); it != s_Instance.m_Associations.End(); ++it)
@@ -264,9 +264,9 @@ void TRndTextureProcedureManager::UpdateInternal() // STUB: SHH 0x11070ec0 // Th
 			for (int i = 0; i < it->list->m_ProcedureList.Length(); ++i)
 			{
 				TRndTextureProcedure* procedure = it->list->m_ProcedureList[i];
-				if (!procedure->GetFlag(TRndTextureProcedure::EXECUTE_PER_CAMERA) &&
-				    !procedure->GetFlag(TRndTextureProcedure::EXECUTED_THIS_FRAME))
-					procedure->ExecuteVisible(it->renderable);
+				if (!procedure->GetFlag(TRndTextureProcedure::EXECUTE_PER_CAMERA) && procedure->GetFlag(TRndTextureProcedure::EXECUTED_THIS_FRAME))
+					continue;
+				procedure->ExecuteVisible(it->renderable);
 			}
 		}
 	}
@@ -304,24 +304,37 @@ void TRndTextureProcedureManager::LoadTextureProcedureXMLTemplate(const char* fi
 }
 
 
-void TRndTextureProcedureManager::InstantiateTemplatesForModel(TRndModel* renderable) // STUB: SHH 0x11071560 // The PC material-template traversal discards the lookup results. The original source boundary is unresolved.
+void TRndTextureProcedureManager::InstantiateTemplatesForModel(TRndModel* renderable) // FUNCTION: SHH 0x11071560
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int meshIndex = 0; meshIndex < renderable->GetNumMeshes(); ++meshIndex)
+	{
+		TRndMeshStatic* mesh = renderable->GetMesh(meshIndex);
+		for (int matIndex = 0; matIndex < mesh->GetNumGeometries(); ++matIndex)
+		{
+			for (int templateIndex = 0; templateIndex < GetInstance().m_TemplateLists.Length(); ++templateIndex)
+			{
+				if (mesh->GetMaterial(matIndex).GetPtr() == GetInstance().m_TemplateLists[templateIndex].m_OwnerMaterial)
+				{
+				}
+			}
+		}
+	}
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void TRndTextureProcedureManager::SynchronizeForMultithreadingInternal() // FUNCTION: SHH 0x11071670
 {

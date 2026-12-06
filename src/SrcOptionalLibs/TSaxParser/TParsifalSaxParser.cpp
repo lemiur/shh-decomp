@@ -156,7 +156,7 @@ int TParsifalSaxParser::Parsifal_EndDocument(void* pUserData) // FUNCTION: SHH 0
 
 
 
-int TParsifalSaxParser::Parsifal_StartElementHandler(void* pUserData, const char* pUri, const char* pLocalName, const char* pQName, tagXMLVECTOR* atts) // STUB: SHH 0x10f6c0d0 // The attribute and SAX continuation temporaries occupy different PC exception-frame slots.
+int TParsifalSaxParser::Parsifal_StartElementHandler(void* pUserData, const char* pUri, const char* pLocalName, const char* pQName, tagXMLVECTOR* atts) // FUNCTION: SHH 0x10f6c0d0
 {
 
 
@@ -200,9 +200,9 @@ int TParsifalSaxParser::Parsifal_StartElementHandler(void* pUserData, const char
 	TSaxNode currentNode(&nodeData, &nodeMap);
 
 
-	bool accepted = parser->Send_StartElementEvent(currentNode);
+	bool continueParse = parser->Send_StartElementEvent(currentNode);
 
-	return accepted ? XML_OK : XML_ABORT;
+	return continueParse ? XML_OK : XML_ABORT;
 }
 
 

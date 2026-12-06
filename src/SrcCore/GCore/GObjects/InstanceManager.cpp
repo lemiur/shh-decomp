@@ -22,7 +22,7 @@ struct TProperty_FlagBit;
 struct IInstance;
 #include "StdFile.h"
 #include "IObject.h"
-
+// include: c:\slayer\PC\Slayer\standard
 
 
 
@@ -2116,9 +2116,9 @@ template void THashString<TProperty*, 1513>::OnMapUnload();
 template THashString<TScriptDef*, 237>::THashString(bool, int);
 // FUNCTION: SHH 0x1031c630 ??0?$THashString@PAUTProperty@@$0FOJ@@@QAE@_NH@Z
 template THashString<TProperty*, 1513>::THashString(bool, int);
-// STUB: SHH 0x1031d350 ?Allocate@?$THashAllocator@PAUTScriptDef@@@@QAEPAU?$THashNode@PAUTScriptDef@@@@XZ
+// FUNCTION: SHH 0x1031d350 ?Allocate@?$THashAllocator@PAUTScriptDef@@@@QAEPAU?$THashNode@PAUTScriptDef@@@@XZ
 template THashNode<TScriptDef*>* THashAllocator<TScriptDef*>::Allocate();
-// STUB: SHH 0x1031d470 ?Allocate@?$THashAllocator@PAUTProperty@@@@QAEPAU?$THashNode@PAUTProperty@@@@XZ
+// FUNCTION: SHH 0x1031d470 ?Allocate@?$THashAllocator@PAUTProperty@@@@QAEPAU?$THashNode@PAUTProperty@@@@XZ
 template THashNode<TProperty*>* THashAllocator<TProperty*>::Allocate();
 // FUNCTION: SHH 0x1031d5b0 ?PreAllocate@?$THashAllocator@PAUTScriptDef@@@@QAEXH@Z
 template void THashAllocator<TScriptDef*>::PreAllocate(int);

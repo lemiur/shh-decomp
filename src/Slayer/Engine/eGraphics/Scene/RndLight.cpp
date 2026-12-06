@@ -6,8 +6,9 @@
 #include "../../../Standard/StdDynArray.hpp"
 #include "../../../Standard/StdTrivialMemoryPool.h"
 #include "../../../StdGlobal/EGInterface.h"
-// path: Slayer\Engine\eGraphics\scene\RndLight.cpp
 #include "../material/RndMaterial.h"
+#include "../Geometry/RndIMM.h"
+#include "../Geometry/RndImm.hpp"
 unsigned int TRndProjectorLight::s_shaderConstantKey; // GLOBAL: SHH 0x11e0cc10
 static inline TResourceManager* IResourceManager() { return IStandard->base.pIF->pRes; }
 static TRndStructPool<TRndProjectorLight> s_clonedProjectorLights; // GLOBAL: SHH 0x11e0cc14
@@ -28,7 +29,6 @@ enum
 	RND_LIGHT_DEFAULT_AFFECTS = RND_LIGHT_AFFECTSSTATIC | RND_LIGHT_AFFECTSCHARACTERS |
 		RND_LIGHT_AFFECTSPROPS | RND_LIGHT_AFFECTS_PARTICLES
 };
-
 
 
 
@@ -1294,7 +1294,134 @@ TRndLight* TRndProjectorLight::CloneAndSynchronize() // FUNCTION: SHH 0x110eb230
 
 
 
+void TRndProjectorLight::SetShaderConstants(TRndProjectorLightShaderConstants* pShaderConstants, unsigned int bIsStatic, bool bRefresh) // STUB: SHH 0x110eb240 // Needs ternary TRndShadowMapCache::GetBuffer (breaks RndShadowMapAgent.cpp outside lane)
+{
+	TRndTexture* pShadowMap;
+	pShadowMap = m_shadowMap.GetBuffer(RND_SHADOWMAP_STATIC);
+	const float rprojWidth = 1.0f / pShadowMap->Width();
+	const float rprojHeight = 1.0f / pShadowMap->Height();
+	unsigned int isSubtractive = (m_flags & 0x8000000);
+	if ((m_flags & RND_LIGHT_FLAG_LIGHTMAPPED) && bIsStatic)
+	{
+		isSubtractive = 0x8000000;
+	}
 
+	if ((m_flags & RND_LIGHT_FLAG_SUNLIGHT_ATLASTECH) == 0)
+	{
+		const TRectangle& shadowViewportTexelSpace = m_atlas.m_shadowViewportTexelCorrected;
+		if (!isSubtractive)
+		{
+			pShaderConstants->m_pShaderAtlasMappingConstants = &m_atlas.m_shadowMapToColorMapFactors.x;
+		}
+		else
+		{
+			pShaderConstants->m_pShaderAtlasMappingConstants = &m_atlas.m_shadowMapToWhiteColorMapFactors.x;
+		}
+
+		if (isSubtractive || m_attenuationType == RND_LIGHT_ATTENUATION_NONE)
+		{
+			pShaderConstants->m_shaderAttenuationConstants.x = 0.0f;
+			pShaderConstants->m_shaderAttenuationConstants.y = 0.0f;
+			pShaderConstants->m_shaderAttenuationConstants.z = 0.0f;
+			pShaderConstants->m_shaderAttenuationConstants.w = 1.0f;
+		}
+		else
+		{
+			float depthNear;
+			float depthFar;
+			GetNearFarClip(depthNear, depthFar);
+			float attnScale = -1.0f / (depthFar - depthNear);
+			const TMatrix4& viewMtx = GetViewMatrix();
+
+			pShaderConstants->m_shaderAttenuationConstants.x = viewMtx.rx.z * attnScale;
+			pShaderConstants->m_shaderAttenuationConstants.y = viewMtx.ry.z * attnScale;
+			pShaderConstants->m_shaderAttenuationConstants.z = viewMtx.rz.z * attnScale;
+			pShaderConstants->m_shaderAttenuationConstants.w = (viewMtx.rl.z - depthFar) * attnScale;
+		}
+
+		pShaderConstants->m_shaderShadowAtlasConstants.x = shadowViewportTexelSpace.x * rprojWidth;
+		pShaderConstants->m_shaderShadowAtlasConstants.y = shadowViewportTexelSpace.y * rprojHeight;
+		pShaderConstants->m_shaderShadowAtlasConstants.z = (shadowViewportTexelSpace.x + shadowViewportTexelSpace.width) * rprojWidth;
+		pShaderConstants->m_shaderShadowAtlasConstants.w = (shadowViewportTexelSpace.y + shadowViewportTexelSpace.height) * rprojHeight;
+	}
+
+	const TVector& pos = m_matrix.rl;
+	const TVector& dir = m_matrix.rz;
+	const TRndColor& col = m_color[0];
+
+	pShaderConstants->m_shaderColPlusBorderScaleConstants = TVector4(col.r, col.g, col.b, 0.0f);
+	pShaderConstants->m_shaderPosPlusDPMinConstants = TVector4(pos.x, pos.y, pos.z, 0.0f);
+	pShaderConstants->m_shaderDirPlusIsSunlightConstants = TVector4(dir.x, dir.y, dir.z, 0.0f);
+
+	unsigned int key = 0x800;
+	if (m_flags & (0x20000 | RND_LIGHT_FLAG_FADE_TO_FAKE_SUNLIGHT))
+	{
+		key = 0;
+		if (bIsStatic)
+		{
+			pShaderConstants->m_shaderDirPlusIsSunlightConstants.w = 1.0f;
+		}
+	}
+	if (!bRefresh)
+	{
+		pShaderConstants->m_key = key;
+	}
+
+	if (m_type == RND_LIGHT_SPOT)
+	{
+		pShaderConstants->m_shaderLightInfo1Constants.x = 1.0f;
+	}
+	else
+	{
+		pShaderConstants->m_shaderLightInfo1Constants.x = 0.0f;
+	}
+
+	if (isSubtractive)
+	{
+		pShaderConstants->m_shaderLightInfo1Constants.y = 0.0f;
+		pShaderConstants->m_shaderLightInfo1Constants.z = 1.0f;
+		pShaderConstants->m_shaderPosPlusDPMinConstants.w = 1.0f;
+		pShaderConstants->m_shaderColPlusBorderScaleConstants.x = 1.0f;
+		pShaderConstants->m_shaderColPlusBorderScaleConstants.y = 1.0f;
+		pShaderConstants->m_shaderColPlusBorderScaleConstants.z = 1.0f;
+	}
+	else
+	{
+		pShaderConstants->m_shaderLightInfo1Constants.y = 1.0f;
+		pShaderConstants->m_shaderLightInfo1Constants.z = 0.0f;
+	}
+
+	if (m_flags & RND_LIGHT_FLAG_ACTIVELYSHADOWCASTING)
+	{
+		pShaderConstants->m_shaderLightInfo1Constants.w = 0.0f;
+	}
+	else
+	{
+		pShaderConstants->m_shaderLightInfo1Constants.w = 1.0f;
+	}
+
+	if (m_flags & RND_LIGHT_FLAG_AFFECTS_SUBSURFACE_AND_RIM)
+	{
+		pShaderConstants->m_shaderLightInfo2Constants.x = 1.0f;
+	}
+	else
+	{
+		pShaderConstants->m_shaderLightInfo2Constants.x = 0.0f;
+	}
+
+	pShaderConstants->m_shaderLightInfo2Constants.y = m_attenuationPower;
+	pShaderConstants->m_shaderLightInfo2Constants.z = rprojWidth;
+	pShaderConstants->m_shaderLightInfo2Constants.w = rprojHeight;
+
+	pShaderConstants->m_shaderFilterConstants = TVector4(1.0f / pShadowMap->Width(), 1.0f / pShadowMap->Height(), pShadowMap->Width(), pShadowMap->Height());
+
+	pShaderConstants->m_shaderLightShadowAttenuationFactors.x = Is2D() ? m_shaderTextureProjMatrix.rz.z : -m_shaderTextureProjMatrix.rz.z;
+	pShaderConstants->m_shaderLightShadowAttenuationFactors.y = Is2D() ? -m_shaderTextureProjMatrix.rl.z : m_shaderTextureProjMatrix.rl.z;
+	pShaderConstants->m_shaderLightShadowAttenuationFactors.z = !Is2D();
+	pShaderConstants->m_shaderLightShadowAttenuationFactors.w = !!Is2D();
+
+	pShaderConstants->m_pLight = this;
+}
 
 
 void TRndProjectorLight::InitializeShaderConstants() // FUNCTION: SHH 0x110ebbb0
@@ -1384,149 +1511,93 @@ void TRndProjectorLight::MarkForDeletion() // FUNCTION: SHH 0x110ebda0
 
 
 
-bool TRndProjectorLight::GenerateVisibleFrustumGeometry(TRndConvexHull& cameraHull, TRndCamera* pEyeCamera, TRndImmStreamAPI* pVtxStream) // STUB: SHH 0x110ebdf0 // Clip-hull traversal and immediate frustum geometry emission are incomplete.
+bool TRndProjectorLight::GenerateVisibleFrustumGeometry(TRndConvexHull& cameraHull, TRndCamera* pEyeCamera, TRndImmStreamAPI* pVtxStream) // FUNCTION: SHH 0x110ebdf0
 {
-	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	bool bLightIsVisible = false;
+
+	unsigned char vtxIndices[24];
+	vtxIndices[0] = 3; vtxIndices[1] = 2; vtxIndices[2] = 1; vtxIndices[3] = 0;
+	vtxIndices[4] = 0; vtxIndices[5] = 1; vtxIndices[6] = 5; vtxIndices[7] = 4;
+	vtxIndices[8] = 4; vtxIndices[9] = 5; vtxIndices[10] = 6; vtxIndices[11] = 7;
+	vtxIndices[12] = 7; vtxIndices[13] = 6; vtxIndices[14] = 2; vtxIndices[15] = 3;
+	vtxIndices[16] = 2; vtxIndices[17] = 6; vtxIndices[18] = 5; vtxIndices[19] = 1;
+	vtxIndices[20] = 3; vtxIndices[21] = 0; vtxIndices[22] = 4; vtxIndices[23] = 7;
+
+	TVector* pInPoints = static_cast<TVector*>(TRndStackPool::Push(4 * sizeof(TVector), RND_MEM_ALIGN_16));
+	TVector* pOutPoints = static_cast<TVector*>(TRndStackPool::Push(12 * sizeof(TVector), RND_MEM_ALIGN_16));
+
+	TVector* pEyeBox = pEyeCamera->GetFrustumBox();
+	for (unsigned int vtx = 0; vtx < 4; ++vtx)
+	{
+		pInPoints[vtx] = pEyeBox[vtxIndices[vtx]];
+	}
+
+	int numOutPoints = GetFrustumHull(false).TestCoplanarPolygonAndClip(pInPoints, 4, pOutPoints, 0, -1);
+	if (numOutPoints)
+	{
+		bLightIsVisible = true;
+		if (!pVtxStream)
+		{
+			return true;
+		}
+	}
+	if (pVtxStream)
+	{
+		TRGBA color(1.0f, 1.0f, 1.0f, 1.0f);
+		for (int i = 1; i < numOutPoints - 1; ++i)
+		{
+			pVtxStream->SetPosition(pOutPoints[0]);
+			pVtxStream->SetColor(color);
+			pVtxStream->Next();
+
+			pVtxStream->SetPosition(pOutPoints[i]);
+			pVtxStream->SetColor(color);
+			pVtxStream->Next();
+
+			pVtxStream->SetPosition(pOutPoints[i + 1]);
+			pVtxStream->SetColor(color);
+			pVtxStream->Next();
+		}
+	}
+
+	for (unsigned int face = 0; face < 6; ++face)
+	{
+		TVector* pLightBox = GetFrustumBox();
+		unsigned int startIndex = face * 4;
+		for (unsigned int vtx = 0; vtx < 4; ++vtx)
+		{
+			pInPoints[vtx] = pLightBox[vtxIndices[startIndex + vtx]];
+		}
+
+		int numOutPoints = cameraHull.TestCoplanarPolygonAndClip(pInPoints, 4, pOutPoints, 0, -1);
+		if (numOutPoints)
+		{
+			bLightIsVisible = true;
+		}
+		if (pVtxStream)
+		{
+			TRGBA color(1.0f, 1.0f, 1.0f, 1.0f);
+			for (int i = 1; i < numOutPoints - 1; ++i)
+			{
+				pVtxStream->SetPosition(pOutPoints[0]);
+				pVtxStream->SetColor(color);
+				pVtxStream->Next();
+
+				pVtxStream->SetPosition(pOutPoints[i]);
+				pVtxStream->SetColor(color);
+				pVtxStream->Next();
+
+				pVtxStream->SetPosition(pOutPoints[i + 1]);
+				pVtxStream->SetColor(color);
+				pVtxStream->Next();
+			}
+		}
+	}
+
+	TRndStackPool::Pop();
+	TRndStackPool::Pop();
+	return bLightIsVisible;
 }
-
-// STUB: SHH 0x110eb240 ?SetShaderConstants@TRndProjectorLight@@AAEXPAUTRndProjectorLightShaderConstants@@I_N@Z // The PC shader-constant signature has an extra refresh flag and its coefficient update branches are unrecovered.
 
 // FUNCTION: SHH 0x110ee060 ??3TRndElement@?$TRndStructPool@UTRndProjectorLight@@@@SAXPAXPAU01@@Z
 

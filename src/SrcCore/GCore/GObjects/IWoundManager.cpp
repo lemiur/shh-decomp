@@ -41,9 +41,9 @@ static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 #include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 #include "../../../Slayer/Engine/eGraphics/Helpers/RndFont.h"
 #include "StdMathLineSeg.h"
-
-
-
+#include "../../../Slayer/Engine/eGraphics/material/RndTextureProcedure_ProjectedDamage.h"
+#include "../../../Slayer/Engine/eGraphics/material/RndTextureProcedureList.h"
+#include "../../../Slayer/Engine/eGraphics/material/RndTextureProcedureManager.h"
 
 
 
@@ -311,124 +311,125 @@ void IWoundManager::TWoundXML::TSpawnGroup::PreCache() // FUNCTION: SHH 0x102bf2
 }
 
 
-// STUB: SHH 0x102bf720 ?Init@TSpawnGroup@TWoundXML@IWoundManager@@UAE_NXZ // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool IWoundManager::TWoundXML::TSpawnGroup::Init() // FUNCTION: SHH 0x102bf720
+{
+	bool ret = true;
+	for (unsigned int i = 0, num = m_dSoundInstance.Length(); i < num; ++i)
+	{
+		if (!m_dSoundInstance[i].IsEmpty())
+		{
+			IWoundManager::TWoundXML::TSound* pSound = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->FindSound(m_dSoundInstance[i]);
+			if (!pSound)
+			{
+				Warning(WARNING_Scripting, TString("Could not find Sound '%s' in any Wound xml file", m_dSoundInstance[i].ToCharPtr()));
+				ret = false;
+			}
+			else if (!pSound->Init())
+				ret = false;
+		}
+		else
+		{
+			Warning(WARNING_Scripting, TString("SoundInstance is empty in a Wound xml file"));
+			ret = false;
+		}
+	}
+	for (unsigned int i = 0, num = m_dFXInstance.Length(); i < num; ++i)
+	{
+		if (!m_dFXInstance[i].IsEmpty())
+		{
+			IWoundManager::TWoundXML::TFX* pFX = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->FindFX(m_dFXInstance[i]);
+			if (!pFX)
+			{
+				Warning(WARNING_Scripting, TString("Could not find FX '%s' in any Wound xml file", m_dFXInstance[i].ToCharPtr()));
+				ret = false;
+			}
+			else if (!pFX->Init())
+				ret = false;
+		}
+		else
+		{
+			Warning(WARNING_Scripting, TString("FXInstance is empty in a Wound xml file"));
+			ret = false;
+		}
+	}
+	for (unsigned int i = 0, num = m_dChunkInstance.Length(); i < num; ++i)
+	{
+		if (!m_dChunkInstance[i].IsEmpty())
+		{
+			IWoundManager::TWoundXML::TChunk* pChunk = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->FindChunk(m_dChunkInstance[i]);
+			if (!pChunk)
+			{
+				Warning(WARNING_Scripting, TString("Could not find Chunk '%s' in any Wound xml file", m_dChunkInstance[i].ToCharPtr()));
+				ret = false;
+			}
+			else if (!pChunk->Init())
+				ret = false;
+		}
+		else
+		{
+			Warning(WARNING_Scripting, TString("ChunkInstance is empty in a Wound xml file"));
+			ret = false;
+		}
+	}
+	for (unsigned int i = 0, num = m_dBillboardInstance.Length(); i < num; ++i)
+	{
+		if (!m_dBillboardInstance[i].IsEmpty())
+		{
+			IWoundManager::TWoundXML::TBillboard* pBillboard = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->FindBillboard(m_dBillboardInstance[i]);
+			if (!pBillboard)
+			{
+				Warning(WARNING_Scripting, TString("Could not find Billboard '%s' in any Wound xml file", m_dBillboardInstance[i].ToCharPtr()));
+				ret = false;
+			}
+			else if (!pBillboard->Init())
+				ret = false;
+		}
+		else
+		{
+			Warning(WARNING_Scripting, TString("BillboardInstance is empty in a Wound xml file"));
+			ret = false;
+		}
+	}
+	for (unsigned int i = 0, num = m_dCharacterDecalInstance.Length(); i < num; ++i)
+	{
+		if (!m_dCharacterDecalInstance[i].IsEmpty())
+		{
+			IWoundManager::TWoundXML::TCharacterDecal* pDecal = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->FindCharacterDecal(m_dCharacterDecalInstance[i]);
+			if (!pDecal)
+			{
+				Warning(WARNING_Scripting, TString("Could not find Character Decal '%s' in any Wound System xml", m_dCharacterDecalInstance[i].ToCharPtr()));
+				ret = false;
+			}
+			else if (!pDecal->Init())
+				ret = false;
+		}
+		else
+		{
+			Warning(WARNING_Scripting, TString("Character Decal Instance is empty in a Wound System xml"));
+			ret = false;
+		}
+	}
+	for (unsigned int i = 0, num = m_dSpawnGroupInstance.Length(); i < num; ++i)
+	{
+		if (!m_dSpawnGroupInstance[i].IsEmpty())
+		{
+			IWoundManager::TWoundXML::TSpawnGroup* pSpawnGroup = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->FindSpawnGroup(m_dSpawnGroupInstance[i]);
+			if (!pSpawnGroup)
+			{
+				Warning(WARNING_Scripting, TString("Could not find Spawn Group '%s' in any Wound System xml", m_dSpawnGroupInstance[i].ToCharPtr()));
+				ret = false;
+			}
+			else if (!pSpawnGroup->Init())
+				ret = false;
+		}
+		else
+		{
+			Warning(WARNING_Scripting, TString("SpawnGroup Instance is empty in a Wound System xml"));
+			ret = false;
+		}
+	}
+	return ret;
+}
 
 
 
@@ -873,131 +874,130 @@ void IWoundManager::TWoundXML::TDamage::PreCache() // FUNCTION: SHH 0x102c20f0
 }
 
 
-// STUB: SHH 0x102c2590 ?Init@TDamage@TWoundXML@IWoundManager@@QAE_NXZ // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool IWoundManager::TWoundXML::TDamage::Init() // FUNCTION: SHH 0x102c2590
+{
+	bool ret = true;
+	for (unsigned int i = 0, num = m_dSoundInstance.Length(); i < num; ++i)
+	{
+		if (!m_dSoundInstance[i].IsEmpty())
+		{
+			IWoundManager::TWoundXML::TSound* pSound = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->FindSound(m_dSoundInstance[i]);
+			if (!pSound)
+			{
+				Warning(WARNING_Scripting, TString("Could not find Sound '%s' in any Wound xml file", m_dSoundInstance[i].ToCharPtr()));
+				ret = false;
+			}
+			else if (!pSound->Init())
+				ret = false;
+		}
+		else
+		{
+			Warning(WARNING_Scripting, TString("SoundInstance is empty in a Wound xml file"));
+			ret = false;
+		}
+	}
+	for (unsigned int i = 0, num = m_dFXInstance.Length(); i < num; ++i)
+	{
+		if (!m_dFXInstance[i].IsEmpty())
+		{
+			IWoundManager::TWoundXML::TFX* pFX = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->FindFX(m_dFXInstance[i]);
+			if (!pFX)
+			{
+				Warning(WARNING_Scripting, TString("Could not find FX '%s' in any Wound xml file", m_dFXInstance[i].ToCharPtr()));
+				ret = false;
+			}
+			else if (!pFX->Init())
+				ret = false;
+		}
+		else
+		{
+			Warning(WARNING_Scripting, TString("FXInstance is empty in a Wound xml file"));
+			ret = false;
+		}
+	}
+	for (unsigned int i = 0, num = m_dChunkInstance.Length(); i < num; ++i)
+	{
+		if (!m_dChunkInstance[i].IsEmpty())
+		{
+			IWoundManager::TWoundXML::TChunk* pChunk = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->FindChunk(m_dChunkInstance[i]);
+			if (!pChunk)
+			{
+				Warning(WARNING_Scripting, TString("Could not find Chunk '%s' in any Wound xml file", m_dChunkInstance[i].ToCharPtr()));
+				ret = false;
+			}
+			else if (!pChunk->Init())
+				ret = false;
+		}
+		else
+		{
+			Warning(WARNING_Scripting, TString("ChunkInstance is empty in a Wound xml file"));
+			ret = false;
+		}
+	}
+	for (unsigned int i = 0, num = m_dBillboardInstance.Length(); i < num; ++i)
+	{
+		if (!m_dBillboardInstance[i].IsEmpty())
+		{
+			IWoundManager::TWoundXML::TBillboard* pBillboard = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->FindBillboard(m_dBillboardInstance[i]);
+			if (!pBillboard)
+			{
+				Warning(WARNING_Scripting, TString("Could not find Billboard '%s' in any Wound xml file", m_dBillboardInstance[i].ToCharPtr()));
+				ret = false;
+			}
+			else if (!pBillboard->Init())
+				ret = false;
+		}
+		else
+		{
+			Warning(WARNING_Scripting, TString("BillboardInstance is empty in a Wound xml file"));
+			ret = false;
+		}
+	}
+	for (unsigned int i = 0, num = m_dCharacterDecalInstance.Length(); i < num; ++i)
+	{
+		if (!m_dCharacterDecalInstance[i].IsEmpty())
+		{
+			IWoundManager::TWoundXML::TCharacterDecal* pDecal = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->FindCharacterDecal(m_dCharacterDecalInstance[i]);
+			if (!pDecal)
+			{
+				Warning(WARNING_Scripting, TString("Could not find Character Decal '%s' in any Wound System xml", m_dCharacterDecalInstance[i].ToCharPtr()));
+				ret = false;
+			}
+			else if (!pDecal->Init())
+				ret = false;
+		}
+		else
+		{
+			Warning(WARNING_Scripting, TString("Character Decal Instance is empty in a Wound System xml"));
+			ret = false;
+		}
+	}
+	for (unsigned int i = 0, num = m_dSpawnGroupInstance.Length(); i < num; ++i)
+	{
+		if (!m_dSpawnGroupInstance[i].IsEmpty())
+		{
+			IWoundManager::TWoundXML::TSpawnGroup* pSpawnGroup = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->FindSpawnGroup(m_dSpawnGroupInstance[i]);
+			if (!pSpawnGroup)
+			{
+				Warning(WARNING_Scripting, TString("Could not find Spawn Group '%s' in any Wound System xml", m_dSpawnGroupInstance[i].ToCharPtr()));
+				ret = false;
+			}
+			else if (!pSpawnGroup->Init())
+				ret = false;
+		}
+		else
+		{
+			Warning(WARNING_Scripting, TString("SpawnGroup Instance is empty in a Wound System xml"));
+			ret = false;
+		}
+	}
+	for (unsigned int i = 0, num = m_dDamage.Length(); i < num; ++i)
+	{
+		if (!m_dDamage[i].Init())
+			ret = false;
+	}
+	return ret;
+}
 
 
 
@@ -1602,108 +1602,108 @@ bool IWoundManager::TChunkInstance::Init(ICharacter* pChar, TIDString idsChunkNa
 	return true;
 }
 
-// STUB: SHH 0x102c82c0 ?Tick@TChunkInstance@IWoundManager@@UAEXM@Z // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IWoundManager::TChunkInstance::Tick(float elapsed) // STUB: SHH 0x102c82c0
+{
+	TInstance::Tick(elapsed);
+
+	if (!m_bChunked && elapsed > 0.0)
+	{
+		m_bChunked = true;
+
+		ICharacter* pChar = rtti_cast<ICharacter>(TGO::GetObject(m_charID));
+		if (!pChar)
+		{
+			Kill();
+			return;
+		}
+
+		TMatrix4 BoneMatrix(m_matWorldImpact);
+		if (m_overrideBoneIndex != 0)
+		{
+			TAnimationAPI::Skel_GetBoneTransformInWorldSpace(pChar->m_pMesh->GetSkelInst(), m_overrideBoneIndex, BoneMatrix);
+		}
+
+		TVector BoneLinearVelocity = TVector::ZERO;
+		if (m_pXMLChunk->m_bUseBoneLinearVelocity)
+		{
+			BoneLinearVelocity = BoneMatrix.rl - m_lastBoneWorldMatrix.rl;
+			BoneLinearVelocity /= elapsed;
+		}
+
+		for (unsigned int i = 0, num = m_pXMLChunk->m_chunkDef.m_template.GetNumMeshes(); i < num; ++i)
+		{
+			int MeshIndex = m_pXMLChunk->m_subMeshIndex;
+			if (m_pXMLChunk->m_idsChunkType == TIDStringLiteral("RandomSubMeshIndex"))
+			{
+				if (MeshIndex)
+					MeshIndex = TGO::RandInt(MeshIndex);
+				else
+					MeshIndex = TGO::RandInt(num);
+				i = num;
+			}
+			else if (m_pXMLChunk->m_idsChunkType == TIDStringLiteral("AllSubMeshs"))
+			{
+				MeshIndex = i;
+			}
+			else if (m_pXMLChunk->m_idsChunkType == TIDStringLiteral("SpecificSubMeshIndex"))
+			{
+				i = num;
+			}
+
+			TMatrix4 mat(pChar->Mtx_GetWorld());
+			mat.rl.Set(0.0f, 0.0f, 0.0f);
+			TVector LinearVelocity;
+			Matrix3TransformList(&LinearVelocity, mat.Get_Matrix3(), &m_pXMLChunk->m_linearVelocity, 1, sizeof(TVector));
+			LinearVelocity += BoneLinearVelocity;
+			LinearVelocity += (-m_matWorldImpact.rz) * m_pXMLChunk->m_impactForce;
+
+			if (m_pXMLChunk->m_randomVelocityHorizontal != 0.0 ||
+				m_pXMLChunk->m_randomVelocityHorizontalDeviation != 0.0 ||
+				m_pXMLChunk->m_randomVelocityVerticalBias != 0.0)
+			{
+				TVector vRandom;
+				vRandom.x = TGO::Rand(2.0f) - 1.0f;
+				vRandom.z = TGO::Rand(2.0f) - 1.0f;
+				vRandom.y = TGO::Rand(m_pXMLChunk->m_randomVelocityVerticalBias);
+				vRandom.Normalize();
+				vRandom *= m_pXMLChunk->m_randomVelocityHorizontal + (m_pXMLChunk->m_randomVelocityHorizontalDeviation - TGO::Rand(m_pXMLChunk->m_randomVelocityHorizontalDeviation) * 2.0f);
+				LinearVelocity += vRandom;
+			}
+
+			if (pChar)
+				IStandard->base.pIF->pRes->BeginStreamGroup(IObject::GetStreamGroupIndexForObject(pChar));
+
+			ChunkSystem::TSpawningChunk chunk = ChunkSystem::IChunkSystemManager::Instance()->ChunkSpawnBegin();
+			ChunkSystem::TChunk* pChunk = chunk.Inst();
+			m_pXMLChunk->m_chunkDef.m_template.SetupChunk(pChunk, MeshIndex, NULL);
+			pChunk->m_props = m_pXMLChunk->m_chunkDef.m_physicsProps;
+			pChunk->m_commonProps = &m_pXMLChunk->m_chunkDef.m_sharedPhysicsProps;
+			pChunk->m_owner = static_cast<IObject*>(IWoundManager::GetSingleton());
+			pChunk->EnableTimer(true);
+			pChunk->m_position = BoneMatrix.rl;
+			pChunk->m_orientation.Set(BoneMatrix);
+			pChunk->m_velocity += LinearVelocity;
+			ChunkSystem::IChunkSystemManager::Instance()->ChunkSpawnEnd(chunk);
+			m_dpChunk.Add(pChunk);
+
+			if (pChar)
+				IStandard->base.pIF->pRes->EndStreamGroup();
+		}
+	}
+	else if (m_bChunked)
+	{
+		bool bDone = true;
+		const TArray<ChunkSystem::TChunk*>& dActiveChunk = ChunkSystem::IChunkSystemManager::Instance()->GetActiveChunkList();
+		for (unsigned int i = 0, num = m_dpChunk.Length(); i < num; ++i)
+		{
+			if (dActiveChunk.Contains(m_dpChunk[i]))
+				bDone = false;
+		}
+
+		if (bDone)
+			Kill();
+	}
+}
 
 
 
@@ -2072,212 +2072,212 @@ void IWoundManager::TSpawnGroupInstance::Tick(float elapsed) // FUNCTION: SHH 0x
 
 
 
-
-
-
-
-
-
-
-// STUB: SHH 0x102ca2d0 ?SpawnGroup@TSpawnGroupInstance@IWoundManager@@UAEXXZ // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IWoundManager::TSpawnGroupInstance::SpawnGroup() // FUNCTION: SHH 0x102ca2d0
+{
+	ICharacter* pChar = rtti_cast<ICharacter>(TGO::GetObject(m_charID));
+	if (!pChar)
+	{
+		Kill();
+		return;
+	}
+
+	unsigned int numTotal =
+		m_pSpawnGroup->m_dTurnPartOff.Length() +
+		m_pSpawnGroup->m_dTurnPartOn.Length() +
+		m_pSpawnGroup->m_dSeverConstraintInstance.Length() +
+		m_pSpawnGroup->m_dReattachConstraint.Length() +
+		m_pSpawnGroup->m_dChunkInstance.Length() +
+		m_pSpawnGroup->m_dWorldDecalInstance.Length() +
+		m_pSpawnGroup->m_dFXInstance.Length() +
+		m_pSpawnGroup->m_dSoundInstance.Length() +
+		m_pSpawnGroup->m_dBillboardInstance.Length() +
+		m_pSpawnGroup->m_dCharacterDecalInstance.Length() +
+		m_pSpawnGroup->m_dSpawnGroupInstance.Length() +
+		m_pSpawnGroup->m_dKillGroupInstance.Length();
+
+	TArray<bool> dPicks;
+	dPicks.SetLength(numTotal, false);
+	for (unsigned int i = 0; i < numTotal; ++i)
+		dPicks[i] = true;
+
+	if (m_pSpawnGroup->m_numPickRandom > 0 && m_pSpawnGroup->m_numPickRandom < numTotal)
+	{
+		for (int i = 0, num = numTotal - m_pSpawnGroup->m_numPickRandom; i < num; ++i)
+		{
+			unsigned int idx = TGO::RandInt(numTotal);
+			if (!dPicks[idx])
+			{
+				bool bFound = false;
+				while (!bFound)
+				{
+					++idx;
+					if (idx >= numTotal)
+						idx = 0;
+					if (dPicks[idx])
+						bFound = true;
+				}
+			}
+
+			dPicks[idx] = false;
+		}
+	}
+
+
+
+
+
+	for (unsigned int i = 0, num = m_pSpawnGroup->m_dSeverConstraintInstance.Length(); i < num; ++i)
+	{
+		if (dPicks[--numTotal])
+		{
+			TSeverConstraintInstance* pInst = new TSeverConstraintInstance;
+			if (pInst)
+			{
+				pInst->Init(pChar, m_pSpawnGroup->m_dSeverConstraintInstance[i], m_matWorldImpact, m_boneIndex);
+				((IWoundManager*)IWoundManager::GetSingleton())->m_dpInstance.Add(pInst);
+			}
+		}
+	}
+
+	TArray<TString> dReattach;
+	for (unsigned int i = 0; i < m_pSpawnGroup->m_dReattachConstraint.Length(); ++i)
+	{
+		if (dPicks[--numTotal])
+			dReattach.Add(m_pSpawnGroup->m_dReattachConstraint[i]);
+	}
+	if (dReattach.Length())
+		((IWoundManager*)IWoundManager::GetSingleton())->ReattachConstraint(pChar, dReattach);
+
+	for (unsigned int i = 0, num = m_pSpawnGroup->m_dChunkInstance.Length(); i < num; ++i)
+	{
+		if (dPicks[--numTotal])
+		{
+			TChunkInstance* pInst = new TChunkInstance;
+			if (pInst)
+			{
+				pInst->Init(pChar, m_pSpawnGroup->m_dChunkInstance[i], m_matWorldImpact, m_boneIndex);
+				((IWoundManager*)IWoundManager::GetSingleton())->m_dpInstance.Add(pInst);
+			}
+		}
+	}
+
+	for (unsigned int i = 0, num = m_pSpawnGroup->m_dWorldDecalInstance.Length(); i < num; ++i)
+	{
+		if (dPicks[--numTotal])
+		{
+			TWoundXML::TWorldDecal* pDecal = ((IWoundManager*)IWoundManager::GetSingleton())->FindWorldDecal(m_pSpawnGroup->m_dWorldDecalInstance[i]);
+			if (pDecal)
+			{
+				if (m_pSpawnGroup->m_bSpawnOnWorldImpact && m_pSpawnGroup->m_bNoWorldDecalTrace)
+				{
+					((IGameDecalManager*)IGameDecalManager::GetSingleton())->CreateDecal(pDecal->m_idsDecalTemplateName, m_matWorldImpact.rl, m_matWorldImpact.rz, m_surfaceMaterialId, NULL, TVector(0.0f, 0.0f, 0.0f));
+				}
+				else
+				{
+					TInstance inst;
+					inst.Init(pChar, pDecal, m_matWorldImpact, m_boneIndex);
+					((IWoundManager*)IWoundManager::GetSingleton())->SpawnWorldDecals(pDecal->m_idsDecalTemplateName, inst.m_matWorldImpact.rl, inst.m_matWorldImpact.rz, pDecal->m_numDecals, pDecal->m_spreadAngle, pDecal->m_rayLength);
+				}
+			}
+		}
+	}
+
+	for (unsigned int i = 0, num = m_pSpawnGroup->m_dFXInstance.Length(); i < num; ++i)
+	{
+		if (dPicks[--numTotal])
+		{
+			TFXInstance* pInst = new TFXInstance;
+			if (pInst)
+			{
+				pInst->Init(pChar, m_pSpawnGroup->m_dFXInstance[i], m_matWorldImpact, m_boneIndex);
+				((IWoundManager*)IWoundManager::GetSingleton())->m_dpInstance.Add(pInst);
+			}
+		}
+	}
+
+	for (unsigned int i = 0, num = m_pSpawnGroup->m_dSoundInstance.Length(); i < num; ++i)
+	{
+		if (dPicks[--numTotal])
+		{
+			TSoundInstance* pInst = new TSoundInstance;
+			if (pInst)
+			{
+				pInst->Init(pChar, m_pSpawnGroup->m_dSoundInstance[i], m_matWorldImpact, m_boneIndex);
+				((IWoundManager*)IWoundManager::GetSingleton())->m_dpInstance.Add(pInst);
+			}
+		}
+	}
+
+	for (unsigned int i = 0, num = m_pSpawnGroup->m_dBillboardInstance.Length(); i < num; ++i)
+	{
+		if (dPicks[--numTotal])
+		{
+			TBillboardInstance* pInst = new TBillboardInstance;
+			if (pInst)
+			{
+				pInst->Init(pChar, m_pSpawnGroup->m_dBillboardInstance[i], m_matWorldImpact, m_boneIndex);
+				((IWoundManager*)IWoundManager::GetSingleton())->m_dpInstance.Add(pInst);
+			}
+		}
+	}
+
+	for (unsigned int i = 0, num = m_pSpawnGroup->m_dCharacterDecalInstance.Length(); i < num; ++i)
+	{
+		if (dPicks[--numTotal])
+		{
+			TCharacterDecalInstance* pInst = new TCharacterDecalInstance;
+			if (pInst)
+			{
+				pInst->Init(pChar, m_pSpawnGroup->m_dCharacterDecalInstance[i], m_matWorldImpact, m_boneIndex);
+				((IWoundManager*)IWoundManager::GetSingleton())->m_dpInstance.Add(pInst);
+			}
+		}
+	}
+
+	for (unsigned int i = 0, num = m_pSpawnGroup->m_dSpawnGroupInstance.Length(); i < num; ++i)
+	{
+		if (dPicks[--numTotal])
+		{
+			TSpawnGroupInstance* pInst = new TSpawnGroupInstance;
+			if (pInst)
+			{
+				pInst->Init(pChar, m_pSpawnGroup->m_dSpawnGroupInstance[i], m_matWorldImpact, m_boneIndex);
+				((IWoundManager*)IWoundManager::GetSingleton())->m_dpInstance.Add(pInst);
+			}
+		}
+	}
+
+	for (unsigned int i = 0, num = m_pSpawnGroup->m_dKillGroupInstance.Length(); i < num; ++i)
+	{
+		if (dPicks[--numTotal])
+		{
+			TKillGroupInstance* pInst = new TKillGroupInstance;
+			if (pInst)
+			{
+				pInst->Init(pChar, m_pSpawnGroup->m_dKillGroupInstance[i], m_boneIndex);
+				((IWoundManager*)IWoundManager::GetSingleton())->m_dpInstance.Add(pInst);
+			}
+		}
+	}
+
+	TArray<TIDString> dTurnOffPart;
+	for (unsigned int i = 0; i < m_pSpawnGroup->m_dTurnPartOff.Length(); ++i)
+	{
+		if (dPicks[--numTotal])
+			dTurnOffPart.Add(m_pSpawnGroup->m_dTurnPartOff[i]);
+	}
+	if (dTurnOffPart.Length())
+		((IWoundManager*)IWoundManager::GetSingleton())->EnableParts(pChar, dTurnOffPart, false);
+
+	TArray<TIDString> dTurnOnPart;
+	for (unsigned int i = 0; i < m_pSpawnGroup->m_dTurnPartOn.Length(); ++i)
+	{
+		if (dPicks[--numTotal])
+			dTurnOnPart.Add(m_pSpawnGroup->m_dTurnPartOn[i]);
+	}
+	if (dTurnOnPart.Length())
+		((IWoundManager*)IWoundManager::GetSingleton())->EnableParts(pChar, dTurnOnPart, true);
+}
 
 
 
@@ -2382,242 +2382,243 @@ void IWoundManager::TKillGroupInstance::Tick(float elapsed) // FUNCTION: SHH 0x1
 
 
 
-// STUB: SHH 0x102cbfb0 ?KillGroup@TKillGroupInstance@IWoundManager@@UAEXXZ // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IWoundManager::TKillGroupInstance::KillGroup() // STUB: SHH 0x102cbfb0
+{
+	ICharacter* character = rtti_cast<ICharacter>(TGO::GetObject(m_charID));
+	if (!character)
+	{
+		Kill();
+		return;
+	}
+
+	unsigned int numTotal =
+		m_pKillGroup->m_dSeverConstraintInstance.Length() +
+		m_pKillGroup->m_dWorldDecalInstance.Length() +
+		m_pKillGroup->m_dChunkInstance.Length() +
+		m_pKillGroup->m_dFXInstance.Length() +
+		m_pKillGroup->m_dSoundInstance.Length() +
+		m_pKillGroup->m_dBillboardInstance.Length() +
+		m_pKillGroup->m_dCharacterDecalInstance.Length() +
+		m_pKillGroup->m_dSpawnGroupInstance.Length() +
+		m_pKillGroup->m_dKillGroupInstance.Length();
+
+	IWoundManager* pWoundManager = (IWoundManager*)IWoundManager::GetSingleton();
+	if (!numTotal)
+	{
+		if (m_pKillGroup->m_bAllCharacters)
+			pWoundManager->KillAll(-1);
+		else
+			pWoundManager->KillAll(m_charID);
+		return;
+	}
+
+	TArray<bool> dPicks;
+	dPicks.SetLength(numTotal, false);
+	for (unsigned int i = 0; i < numTotal; ++i)
+		dPicks[i] = true;
+
+	if (m_pKillGroup->m_numPickRandom > 0 && m_pKillGroup->m_numPickRandom < numTotal)
+	{
+		for (int i = 0, num = numTotal - m_pKillGroup->m_numPickRandom; i < num; ++i)
+		{
+			unsigned int idx = TGO::RandInt(numTotal);
+			if (!dPicks[idx])
+			{
+				bool bFound = false;
+				while (!bFound)
+				{
+					++idx;
+					if (idx >= numTotal)
+						idx = 0;
+					if (dPicks[idx])
+						bFound = true;
+				}
+			}
+
+			dPicks[idx] = false;
+		}
+	}
+
+	TIDString wildCard = TIDStringLiteral("*");
+
+	for (unsigned int i = 0, num = m_pKillGroup->m_dSeverConstraintInstance.Length(); i < num; ++i)
+	{
+		if (dPicks[--numTotal])
+		{
+			for (int j = pWoundManager->m_dpInstance.Length() - 1; j > -1; --j)
+			{
+				TSeverConstraintInstance* pInst = rtti_cast<TSeverConstraintInstance>(pWoundManager->m_dpInstance[j]);
+				if (pInst &&
+					(m_pKillGroup->m_bAllCharacters || pInst->m_charID == m_charID) &&
+					(m_pKillGroup->m_bAllBones || pInst->m_boneIndex == m_boneIndex))
+				{
+					if (m_pKillGroup->m_dSeverConstraintInstance[i] == wildCard || pInst->m_pBase->m_idsName == m_pKillGroup->m_dSeverConstraintInstance[i])
+					{
+						pInst->Kill();
+						if (!(m_pKillGroup->m_dSeverConstraintInstance[i] == wildCard) && !m_pKillGroup->m_bAllMatches)
+							j = -1;
+					}
+				}
+			}
+		}
+	}
+
+	for (unsigned int i = 0, num = m_pKillGroup->m_dChunkInstance.Length(); i < num; ++i)
+	{
+		if (dPicks[--numTotal])
+		{
+			for (int j = pWoundManager->m_dpInstance.Length() - 1; j > -1; --j)
+			{
+				TChunkInstance* pInst = rtti_cast<TChunkInstance>(pWoundManager->m_dpInstance[j]);
+				if (pInst &&
+					(m_pKillGroup->m_bAllCharacters || pInst->m_charID == m_charID) &&
+					(m_pKillGroup->m_bAllBones || pInst->m_boneIndex == m_boneIndex))
+				{
+					if (m_pKillGroup->m_dChunkInstance[i] == wildCard || pInst->m_pBase->m_idsName == m_pKillGroup->m_dChunkInstance[i])
+					{
+						pInst->Kill();
+						if (!(m_pKillGroup->m_dChunkInstance[i] == wildCard) && !m_pKillGroup->m_bAllMatches)
+							j = -1;
+					}
+				}
+			}
+		}
+	}
+
+	for (unsigned int i = 0, num = m_pKillGroup->m_dFXInstance.Length(); i < num; ++i)
+	{
+		if (dPicks[--numTotal])
+		{
+			for (int j = pWoundManager->m_dpInstance.Length() - 1; j > -1; --j)
+			{
+				TFXInstance* pInst = rtti_cast<TFXInstance>(pWoundManager->m_dpInstance[j]);
+				if (pInst &&
+					(m_pKillGroup->m_bAllCharacters || pInst->m_charID == m_charID) &&
+					(m_pKillGroup->m_bAllBones || pInst->m_boneIndex == m_boneIndex))
+				{
+					if (m_pKillGroup->m_dFXInstance[i] == wildCard || pInst->m_pBase->m_idsName == m_pKillGroup->m_dFXInstance[i])
+					{
+						pInst->Kill();
+						if (!(m_pKillGroup->m_dFXInstance[i] == wildCard) && !m_pKillGroup->m_bAllMatches)
+							j = -1;
+					}
+				}
+			}
+		}
+	}
+
+	for (unsigned int i = 0, num = m_pKillGroup->m_dSoundInstance.Length(); i < num; ++i)
+	{
+		if (dPicks[--numTotal])
+		{
+			for (int j = pWoundManager->m_dpInstance.Length() - 1; j > -1; --j)
+			{
+				TSoundInstance* pInst = rtti_cast<TSoundInstance>(pWoundManager->m_dpInstance[j]);
+				if (pInst &&
+					(m_pKillGroup->m_bAllCharacters || pInst->m_charID == m_charID) &&
+					(m_pKillGroup->m_bAllBones || pInst->m_boneIndex == m_boneIndex))
+				{
+					if (m_pKillGroup->m_dSoundInstance[i] == wildCard || pInst->m_pBase->m_idsName == m_pKillGroup->m_dSoundInstance[i])
+					{
+						pInst->Kill();
+						if (!(m_pKillGroup->m_dSoundInstance[i] == wildCard) && !m_pKillGroup->m_bAllMatches)
+							j = -1;
+					}
+				}
+			}
+		}
+	}
+
+	for (unsigned int i = 0, num = m_pKillGroup->m_dBillboardInstance.Length(); i < num; ++i)
+	{
+		if (dPicks[--numTotal])
+		{
+			for (int j = pWoundManager->m_dpInstance.Length() - 1; j > -1; --j)
+			{
+				TBillboardInstance* pInst = rtti_cast<TBillboardInstance>(pWoundManager->m_dpInstance[j]);
+				if (pInst &&
+					(m_pKillGroup->m_bAllCharacters || pInst->m_charID == m_charID) &&
+					(m_pKillGroup->m_bAllBones || pInst->m_boneIndex == m_boneIndex))
+				{
+					if (m_pKillGroup->m_dBillboardInstance[i] == wildCard || pInst->m_pBase->m_idsName == m_pKillGroup->m_dBillboardInstance[i])
+					{
+						pInst->Kill();
+						if (!(m_pKillGroup->m_dBillboardInstance[i] == wildCard) && !m_pKillGroup->m_bAllMatches)
+							j = -1;
+					}
+				}
+			}
+		}
+	}
+
+	for (unsigned int i = 0, num = m_pKillGroup->m_dCharacterDecalInstance.Length(); i < num; ++i)
+	{
+		if (dPicks[--numTotal])
+		{
+			for (int j = pWoundManager->m_dpInstance.Length() - 1; j > -1; --j)
+			{
+				TCharacterDecalInstance* pInst = rtti_cast<TCharacterDecalInstance>(pWoundManager->m_dpInstance[j]);
+				if (pInst &&
+					(m_pKillGroup->m_bAllCharacters || pInst->m_charID == m_charID) &&
+					(m_pKillGroup->m_bAllBones || pInst->m_boneIndex == m_boneIndex))
+				{
+					if (m_pKillGroup->m_dCharacterDecalInstance[i] == wildCard || pInst->m_pBase->m_idsName == m_pKillGroup->m_dCharacterDecalInstance[i])
+					{
+						pInst->Kill();
+						if (!(m_pKillGroup->m_dCharacterDecalInstance[i] == wildCard) && !m_pKillGroup->m_bAllMatches)
+							j = -1;
+					}
+				}
+			}
+		}
+	}
+
+	for (unsigned int i = 0, num = m_pKillGroup->m_dSpawnGroupInstance.Length(); i < num; ++i)
+	{
+		if (dPicks[--numTotal])
+		{
+			for (int j = pWoundManager->m_dpInstance.Length() - 1; j > -1; --j)
+			{
+				TSpawnGroupInstance* pInst = rtti_cast<TSpawnGroupInstance>(pWoundManager->m_dpInstance[j]);
+				if (pInst &&
+					(m_pKillGroup->m_bAllCharacters || pInst->m_charID == m_charID) &&
+					(m_pKillGroup->m_bAllBones || pInst->m_boneIndex == m_boneIndex))
+				{
+					if (m_pKillGroup->m_dSpawnGroupInstance[i] == wildCard || pInst->m_pBase->m_idsName == m_pKillGroup->m_dSpawnGroupInstance[i])
+					{
+						pInst->Kill();
+						if (!(m_pKillGroup->m_dSpawnGroupInstance[i] == wildCard) && !m_pKillGroup->m_bAllMatches)
+							j = -1;
+					}
+				}
+			}
+		}
+	}
+
+	for (unsigned int i = 0, num = m_pKillGroup->m_dKillGroupInstance.Length(); i < num; ++i)
+	{
+		if (dPicks[--numTotal])
+		{
+			for (int j = pWoundManager->m_dpInstance.Length() - 1; j > -1; --j)
+			{
+				TKillGroupInstance* pInst = rtti_cast<TKillGroupInstance>(pWoundManager->m_dpInstance[j]);
+				if (pInst &&
+					(m_pKillGroup->m_bAllCharacters || pInst->m_charID == m_charID) &&
+					(m_pKillGroup->m_bAllBones || pInst->m_boneIndex == m_boneIndex))
+				{
+					if (m_pKillGroup->m_dKillGroupInstance[i] == wildCard || pInst->m_pBase->m_idsName == m_pKillGroup->m_dKillGroupInstance[i])
+					{
+						pInst->Kill();
+						if (!(m_pKillGroup->m_dKillGroupInstance[i] == wildCard) && !m_pKillGroup->m_bAllMatches)
+							j = -1;
+					}
+				}
+			}
+		}
+	}
+
+	Kill();
+}
 
 
 
@@ -3263,160 +3264,164 @@ TRndTextureProcedure_TextureHint* CreateTextureHintProcedure(TRndMeshStatic* pRn
 
 
 
-// STUB: SHH 0x102d2820 ?Init@TCharacterDecalInstance@IWoundManager@@UAE_NPAUICharacter@@UTIDString@@ABUTMatrix4@@F@Z // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool IWoundManager::TCharacterDecalInstance::Init(ICharacter* pChar, TIDString idsCharacterDecal, const TMatrix4& matWorldImpact, short boneIndex) // STUB: SHH 0x102d2820 // 5229/5277: exact frame 0x528/CFG; 12x movsd xmm1, [-1.0]; mulsd xmm0, xmm1 vs mulsd xmm0, [-1.0]
+{
+	m_pCharacterDecal = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->FindCharacterDecal(idsCharacterDecal);
+	if (!m_pCharacterDecal)
+	{
+		Kill();
+		return false;
+	}
+	if (!TInstance::Init(pChar, m_pCharacterDecal, matWorldImpact, boneIndex))
+	{
+		Kill();
+		return false;
+	}
+	bool bCameraUpdated = false;
+	if (m_pCharacterDecal->m_dMeshName.Length() != 0)
+	{
+		for (unsigned int i = 0, numi = m_pCharacterDecal->m_dMeshName.Length(); i < numi; ++i)
+		{
+			unsigned short meshIndex;
+			if (!pChar->m_pMesh->m_pModel->GetMesh(m_pCharacterDecal->m_dMeshName[i], meshIndex))
+				continue;
+			TRndMeshStatic* pMesh = pChar->m_pMesh->m_pModel->GetMesh(meshIndex);
+			if (!pMesh)
+				continue;
+			bool bAlloced = false;
+			TRndDynamicTexture* pRT = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->FindRenderTarget(m_charID, m_pCharacterDecal->m_dMeshName[i], bAlloced);
+			if (!pRT)
+				continue;
+			TRndTextureProcedure_ProjectedDamage* pProc = 0;
+			TRndTextureProcedureList* pProcList = TRndTextureProcedureManager::GetTextureProcedureList(pMesh, 0);
+			if (!pProcList)
+			{
+				pProcList = TRndTextureProcedureManager::AddNewTextureProcedureList(pMesh);
+				if (!pProcList)
+					continue;
+				pProc = new TRndTextureProcedure_ProjectedDamage(pChar->m_pMesh->m_pModel, pRT);
+				if (!pProc)
+					continue;
+				pProcList->AddProcedure(pProc);
+				if (bAlloced)
+				{
+					TRndTextureProcedure_ProjectedDamage::Instruction clear(TColor(0, 0, 0, 0));
+					pProc->PushInstruction(clear);
+				}
+				TRndTextureProcedure_TextureHint* pHint = CreateTextureHintProcedure(pMesh, 0);
+				pHint->SetInputProcedure(0, pProc, 0);
+				pProcList->AddProcedure(pHint);
+			}
+			else
+			{
+				pProc = static_cast<TRndTextureProcedure_ProjectedDamage*>(pProcList->FindProcedure(TRndTextureProcedure::TYPE_PROJECTEDDAMAGE));
+			}
+			if (!pProcList || !pProc)
+				continue;
+			if (pMesh->IsGhosted())
+				continue;
+			if (m_pCharacterDecal->m_idsType == TIDStringLiteral("Projected"))
+			{
+				if (!bCameraUpdated)
+				{
+					bCameraUpdated = true;
+					TMatrix4 matCamera(m_matWorldImpact);
+					matCamera.rz.x *= -1.0; matCamera.rz.y *= -1.0; matCamera.rz.z *= -1.0;
+					matCamera.rx.x *= -1.0; matCamera.rx.y *= -1.0; matCamera.rx.z *= -1.0;
+					s_pTmpCam->SetMatrix(matCamera);
+					s_pTmpCam->SetFOV(m_pCharacterDecal->m_scale);
+					m_matProjection = s_pTmpCam->GetViewProjMatrix();
+				}
+				TRndTextureProcedure_ProjectedDamage::Instruction decal(m_pCharacterDecal->m_RndTexture, m_matProjection, 0.0f, 20.0f, RND_FINALBLEND_ADD);
+				pProc->PushInstruction(decal);
+			}
+			else if (m_pCharacterDecal->m_idsType == TIDStringLiteral("Rectangle"))
+			{
+				TRndTextureProcedure_ProjectedDamage::Instruction decal(m_pCharacterDecal->m_RndTexture, m_pCharacterDecal->m_destinationRect, RND_FINALBLEND_ADD);
+				pProc->PushInstruction(decal);
+			}
+		}
+	}
+	else
+	{
+		TRndModel* pModel = pChar->m_pMesh->m_pModel.GetPtr();
+		if (!pModel)
+		{
+			Kill();
+			return false;
+		}
+		bool bAlloced = false;
+		TRndDynamicTexture* pRT = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->FindRenderTarget(m_charID, TIDString(), bAlloced);
+		if (!pRT)
+		{
+			Kill();
+			return false;
+		}
+		TRndTextureProcedure_ProjectedDamage* pProc = 0;
+		TRndTextureProcedureList* pProcList = TRndTextureProcedureManager::GetTextureProcedureList(pModel, 0);
+		if (!pProcList)
+		{
+			pProcList = TRndTextureProcedureManager::AddNewTextureProcedureList(pModel);
+			if (!pProcList)
+			{
+				Kill();
+				return false;
+			}
+			pProc = new TRndTextureProcedure_ProjectedDamage(pChar->m_pMesh->m_pModel, pRT);
+			if (!pProc)
+			{
+				Kill();
+				return false;
+			}
+			pProcList->AddProcedure(pProc);
+			if (bAlloced)
+			{
+				TRndTextureProcedure_ProjectedDamage::Instruction clear(TColor(0, 0, 0, 0));
+				pProc->PushInstruction(clear);
+			}
+			TRndTextureProcedure_TextureHint* pHint = CreateTextureHintProcedure(0, pModel);
+			pHint->SetInputProcedure(0, pProc, 0);
+			pProcList->AddProcedure(pHint);
+		}
+		else
+		{
+			pProc = static_cast<TRndTextureProcedure_ProjectedDamage*>(pProcList->FindProcedure(TRndTextureProcedure::TYPE_PROJECTEDDAMAGE));
+		}
+		if (!pProcList || !pProc)
+		{
+			Kill();
+			return false;
+		}
+		if (pModel->IsGhosted())
+		{
+			Kill();
+			return false;
+		}
+		if (m_pCharacterDecal->m_idsType == TIDStringLiteral("Projected"))
+		{
+			if (!bCameraUpdated)
+			{
+				bCameraUpdated = true;
+				TMatrix4 matCamera(m_matWorldImpact);
+				matCamera.rz.x *= -1.0; matCamera.rz.y *= -1.0; matCamera.rz.z *= -1.0;
+				matCamera.rx.x *= -1.0; matCamera.rx.y *= -1.0; matCamera.rx.z *= -1.0;
+				s_pTmpCam->SetMatrix(matCamera);
+				s_pTmpCam->SetFOV(m_pCharacterDecal->m_scale);
+				m_matProjection = s_pTmpCam->GetViewProjMatrix();
+			}
+			TRndTextureProcedure_ProjectedDamage::Instruction decal(m_pCharacterDecal->m_RndTexture, m_matProjection, 0.0f, 20.0f, RND_FINALBLEND_ADD);
+			pProc->PushInstruction(decal);
+		}
+		else if (m_pCharacterDecal->m_idsType == TIDStringLiteral("Rectangle"))
+		{
+			TRndTextureProcedure_ProjectedDamage::Instruction decal(m_pCharacterDecal->m_RndTexture, m_pCharacterDecal->m_destinationRect, RND_FINALBLEND_ADD);
+			pProc->PushInstruction(decal);
+		}
+	}
+	if (!IStandard->base.pIF->pDynamicParams->woundmanager)
+		Kill();
+	return true;
+}
 
 
 
@@ -4004,196 +4009,189 @@ void IWoundManager::WoundCharacter(ICharacter* pChar, unsigned int hitLocation, 
 
 
 
-// STUB: SHH 0x102d5910 ?WoundCharacter@IWoundManager@@UAEXPAUICharacter@@IUTIDString@@FABUTVector@@2@Z // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IWoundManager::WoundCharacter(ICharacter* pChar, unsigned int hitLocation, TIDString DamageType, const short boneIndex, const TVector& impactPos, const TVector& impactNormal) // STUB: SHH 0x102d5910
+{
+	if (!m_woundXML.m_bLoaded && !m_woundXML.Load())
+		return;
+
+	if (!pChar)
+		return;
+
+	if (pChar->m_wounds.m_bInited)
+	{
+		TMatrix4 matImpact;
+		matImpact.rl = impactPos;
+		matImpact.rz = impactNormal;
+		matImpact.rz.Normalize();
+		matImpact.rx = TVector::UNITY % impactNormal;
+		if (matImpact.rx.IsZero())
+			matImpact.rx = TVector::UNITX;
+		else
+			matImpact.rx.Normalize();
+		matImpact.ry = matImpact.rz % matImpact.rx;
+		if (matImpact.ry.IsZero())
+			matImpact.ry = TVector::UNITY;
+
+		TArray<TPart*> dParts;
+		pChar->m_wounds.GetActiveParts(pChar, hitLocation, dParts);
+		pChar->m_wounds.GetActiveParts(pChar, 0, dParts);
+
+		TArray<TDamageChoice> dDamageChoice;
+		for (int i = 0, num = dParts.Length(); i < num; ++i)
+		{
+			dParts[i]->FindDamageChoices(DamageType, dDamageChoice);
+			dParts[i]->FindDamageChoices(TIDStringLiteral("Any"), dDamageChoice);
+		}
+
+		if (dDamageChoice.IsEmpty())
+			return;
+
+		TMatrix4 boneMat;
+		TAnimationAPI::Skel_GetBoneTransformInWorldSpace(pChar->m_pMesh->GetSkelInst(), boneIndex, boneMat);
+		for (unsigned int i = 0, num = dDamageChoice.Length(); i < num; ++i)
+		{
+			TDamageChoice* pChoice = &dDamageChoice[i];
+			if (!pChoice->m_pDamage->m_damageLocation.m_idsBoneName.IsEmpty())
+			{
+				pChoice->m_boneIndex = TAnimationAPI::Skel_GetBoneIndex(pChar->m_pMesh->GetSkelInst(), pChoice->m_pDamage->m_damageLocation.m_idsBoneName);
+				TAnimationAPI::Skel_GetBoneTransformInWorldSpace(pChar->m_pMesh->GetSkelInst(), pChoice->m_boneIndex, boneMat);
+			}
+
+			TVector pos;
+			if (!pChoice->m_pDamage->m_damageLocation.m_offset.IsZero())
+				Matrix4TransformList(&pos, &boneMat, &pChoice->m_pDamage->m_damageLocation.m_offset, 1, sizeof(TVector));
+			else
+				pos = boneMat.rl;
+
+			pChoice->m_distance = (impactPos - pos).LengthSquared() - (pChoice->m_pDamage->m_damageLocation.m_radius * pChoice->m_pDamage->m_damageLocation.m_radius);
+		}
+
+		float minDist = 1e38f;
+		for (unsigned int i = 0, num = dDamageChoice.Length(); i < num; ++i)
+		{
+			if (dDamageChoice[i].m_distance < minDist)
+				minDist = dDamageChoice[i].m_distance;
+		}
+
+		TArray<TDamageChoice> dFinalChoice;
+		for (unsigned int i = 0, num = dDamageChoice.Length(); i < num; ++i)
+		{
+			if (dDamageChoice[i].m_distance <= minDist + 25.0)
+				dFinalChoice.Add(dDamageChoice[i]);
+		}
+
+		if (dFinalChoice.IsEmpty())
+			return;
+
+		TDamageChoice* pChoice = &dFinalChoice[TGO::RandInt(dFinalChoice.Length())];
+		short useBone = boneIndex;
+		if (pChoice->m_boneIndex != -1)
+			useBone = pChoice->m_boneIndex;
+
+		pChoice->m_pPart->UseDamage(pChoice->m_pDamage);
+
+		TWoundXML::TDamage* pDamage = pChoice->m_pDamage;
+
+		if (pDamage->m_dReattachConstraint.Length())
+			ReattachConstraint(pChar, pDamage->m_dReattachConstraint);
+
+		for (unsigned int i = 0, num = pDamage->m_dChunkInstance.Length(); i < num; ++i)
+		{
+			TChunkInstance* pInst = new TChunkInstance;
+			if (pInst)
+			{
+				pInst->Init(pChar, pDamage->m_dChunkInstance[i], matImpact, useBone);
+				m_dpInstance.Add(pInst);
+			}
+		}
+
+		for (unsigned int i = 0, num = pDamage->m_dSeverConstraintInstance.Length(); i < num; ++i)
+		{
+			TSeverConstraintInstance* pInst = new TSeverConstraintInstance;
+			if (pInst)
+			{
+				pInst->Init(pChar, pDamage->m_dSeverConstraintInstance[i], matImpact, useBone);
+				m_dpInstance.Add(pInst);
+			}
+		}
+
+		for (unsigned int i = 0, num = pDamage->m_dWorldDecalInstance.Length(); i < num; ++i)
+		{
+			TWoundXML::TWorldDecal* pDecal = FindWorldDecal(pDamage->m_dWorldDecalInstance[i]);
+			if (pDecal)
+			{
+				TInstance inst;
+				inst.Init(pChar, pDecal, matImpact, useBone);
+				SpawnWorldDecals(pDecal->m_idsDecalTemplateName, inst.m_matWorldImpact.rl, inst.m_matWorldImpact.rz, pDecal->m_numDecals, pDecal->m_spreadAngle, pDecal->m_rayLength);
+			}
+		}
+
+		for (unsigned int i = 0, num = pDamage->m_dFXInstance.Length(); i < num; ++i)
+		{
+			TFXInstance* pInst = new TFXInstance;
+			if (pInst)
+			{
+				pInst->Init(pChar, pDamage->m_dFXInstance[i], matImpact, useBone);
+				m_dpInstance.Add(pInst);
+			}
+		}
+
+		for (unsigned int i = 0, num = pDamage->m_dSoundInstance.Length(); i < num; ++i)
+		{
+			TSoundInstance* pInst = new TSoundInstance;
+			if (pInst)
+			{
+				pInst->Init(pChar, pDamage->m_dSoundInstance[i], matImpact, useBone);
+				m_dpInstance.Add(pInst);
+			}
+		}
+
+		for (unsigned int i = 0, num = pDamage->m_dBillboardInstance.Length(); i < num; ++i)
+		{
+			TBillboardInstance* pInst = new TBillboardInstance;
+			if (pInst)
+			{
+				pInst->Init(pChar, pDamage->m_dBillboardInstance[i], matImpact, useBone);
+				m_dpInstance.Add(pInst);
+			}
+		}
+
+		for (unsigned int i = 0, num = pDamage->m_dCharacterDecalInstance.Length(); i < num; ++i)
+		{
+			TCharacterDecalInstance* pInst = new TCharacterDecalInstance;
+			if (pInst)
+			{
+				pInst->Init(pChar, pDamage->m_dCharacterDecalInstance[i], matImpact, useBone);
+				m_dpInstance.Add(pInst);
+			}
+		}
+
+		for (unsigned int i = 0, num = pDamage->m_dSpawnGroupInstance.Length(); i < num; ++i)
+		{
+			TSpawnGroupInstance* pInst = new TSpawnGroupInstance;
+			if (pInst)
+			{
+				pInst->Init(pChar, pDamage->m_dSpawnGroupInstance[i], matImpact, useBone);
+				m_dpInstance.Add(pInst);
+			}
+		}
+
+		for (unsigned int i = 0, num = pDamage->m_dKillGroupInstance.Length(); i < num; ++i)
+		{
+			TKillGroupInstance* pInst = new TKillGroupInstance;
+			if (pInst)
+			{
+				pInst->Init(pChar, pDamage->m_dKillGroupInstance[i], useBone);
+				m_dpInstance.Add(pInst);
+			}
+		}
+
+		if (pDamage->m_dTurnPartOff.Length())
+			EnableParts(pChar, pDamage->m_dTurnPartOff, false);
+		if (pDamage->m_dTurnPartOn.Length())
+			EnableParts(pChar, pDamage->m_dTurnPartOn, true);
+	}
+}
 IWoundManager::TWoundXML::TCharacter* IWoundManager::FindCharacter(const char* name) // FUNCTION: SHH 0x102d7060
 {
 
@@ -4454,44 +4452,44 @@ void IWoundManager::TWounds::Reset() // FUNCTION: SHH 0x102d8520
 }
 
 
-bool IWoundManager::TWounds::AddWoundCharacterWounds(ICharacter* pICharacter, TArray<IWoundManager::TWoundXML::TCharacter*>& dpTCharacter) // STUB: SHH 0x102d8590
+bool IWoundManager::TWounds::AddWoundCharacterWounds(ICharacter* pICharacter, TArray<IWoundManager::TWoundXML::TCharacter*>& dpTCharacter) // FUNCTION: SHH 0x102d8590
 {
 	if (!pICharacter || dpTCharacter.Length() == 0)
 		return false;
 	m_bInited = true;
 	m_dpTCharacter = dpTCharacter;
 	m_pICharacter = pICharacter;
-	ICharacterVariationManager* pVarMgr = static_cast<ICharacterVariationManager*>(ICharacterVariationManager::GetSingleton());
-	for (unsigned int i = 0, count = m_dpTCharacter.Length(); i < count; ++i)
+	ICharacterVariationManager* pCharVarMan = static_cast<ICharacterVariationManager*>(ICharacterVariationManager::GetSingleton());
+	for (unsigned int k = 0, numk = m_dpTCharacter.Length(); k < numk; ++k)
 	{
-		TWoundXML::TCharacter* pChar = m_dpTCharacter[i];
-		for (unsigned int idxRT = 0, numRT = pChar->m_dRenderTarget.Length(); idxRT < numRT; ++idxRT)
+		TWoundXML::TCharacter* pTCharacter = m_dpTCharacter[k];
+		for (unsigned int i = 0, numi = pTCharacter->m_dRenderTarget.Length(); i < numi; ++i)
 		{
-			TWoundXML::TCharacter::TRenderTarget& rtDef = pChar->m_dRenderTarget[idxRT];
-			TWoundRenderTarget& rt = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->m_dRenderTargets.AddAndGet(TWoundRenderTarget());
-			rt.m_charID = pICharacter->GetID();
-			rt.m_dMeshName = rtDef.m_dMeshName;
-			rt.m_renderTargetFormat = rtDef.m_renderTargetFormat;
+			TWoundXML::TCharacter::TRenderTarget& XMLRenderTarget = pTCharacter->m_dRenderTarget[i];
+			TWoundRenderTarget& woundRenderTarget = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->m_dRenderTargets.AddAndGet(TWoundRenderTarget());
+			woundRenderTarget.m_charID = pICharacter->GetID();
+			woundRenderTarget.m_dMeshName = XMLRenderTarget.m_dMeshName;
+			woundRenderTarget.m_renderTargetFormat = XMLRenderTarget.m_renderTargetFormat;
 		}
-		for (unsigned int j = 0, cParts = pChar->m_dDamagablePart.Length(); j < cParts; ++j)
+		for (unsigned int i = 0, numi = pTCharacter->m_dDamagablePart.Length(); i < numi; ++i)
 		{
-			for (unsigned int k = 0, numMeshParts = pChar->m_dDamagablePart[j].m_dMeshPart.Length(); k < numMeshParts; ++k)
+			for (unsigned int j = 0, numj = pTCharacter->m_dDamagablePart[i].m_dMeshPart.Length(); j < numj; ++j)
 			{
-				if (pChar->m_dDamagablePart[j].m_dMeshPart[k].m_idsMeshName != TIDStringLiteral("Any"))
+				if (pTCharacter->m_dDamagablePart[i].m_dMeshPart[j].m_idsMeshName != TIDStringLiteral("Any"))
 				{
-					if (!pVarMgr->PartExists(pICharacter, pChar->m_dDamagablePart[j].m_dMeshPart[k].m_idsMeshName))
+					if (!pCharVarMan->PartExists(pICharacter, pTCharacter->m_dDamagablePart[i].m_dMeshPart[j].m_idsMeshName))
 					{
-						Warning((TWarningCategory)7, TString("Failed to find %s in model %s.", pChar->m_dDamagablePart[j].m_dMeshPart[k].m_idsMeshName.ToCharPtr(), pICharacter->m_pMesh->m_pModel->GetName()));
+						Warning((TWarningCategory)7, TString("Failed to find %s in model %s.", pTCharacter->m_dDamagablePart[i].m_dMeshPart[j].m_idsMeshName.ToCharPtr(), pICharacter->m_pMesh->m_pModel->GetName()));
 						continue;
 					}
 				}
 				TPart& part = m_parts.AddAndGet(TPart());
-				part.m_pDamagablePart = &pChar->m_dDamagablePart[j];
-				part.m_pMeshPart = &pChar->m_dDamagablePart[j].m_dMeshPart[k];
-				part.m_idsMeshName = pChar->m_dDamagablePart[j].m_dMeshPart[k].m_idsMeshName;
-				for (unsigned int m = 0, nDmg = part.m_pMeshPart->m_dDamage.Length(); m < nDmg; ++m)
+				part.m_pDamagablePart = &pTCharacter->m_dDamagablePart[i];
+				part.m_pMeshPart = &pTCharacter->m_dDamagablePart[i].m_dMeshPart[j];
+				part.m_idsMeshName = pTCharacter->m_dDamagablePart[i].m_dMeshPart[j].m_idsMeshName;
+				for (unsigned int z = 0, numz = part.m_pMeshPart->m_dDamage.Length(); z < numz; ++z)
 				{
-					part.m_dpDamage.Add(&part.m_pMeshPart->m_dDamage[m]);
+					part.m_dpDamage.Add(&part.m_pMeshPart->m_dDamage[z]);
 				}
 			}
 		}

@@ -242,7 +242,7 @@ struct TAIAttributes
 	void Set_Nav_IMSInteractDotCompare(float);
 	float Get_Nav_CharAvoidanceDotCompare() { return m_Data.m_fNav_CharAvoidanceDotCompare; } // aiattributes.h:384
 	void Set_Nav_CharAvoidanceDotCompare(float);
-	unsigned int Get_Nav_StringPullIterations(); // aiattributes.h:386
+	unsigned int Get_Nav_StringPullIterations() { return m_Data.m_nNav_StringPullIterations; } // aiattributes.h:386
 	void Set_Nav_StringPullIterations(unsigned int);
 	bool Get_Nav_UseSplines() { return m_Data.m_bNav_UseSplines; } // aiattributes.h:388
 	void Set_Nav_UseSplines(bool bUse) { m_Data.m_bNav_UseSplines = bUse; } // aiattributes.h:389

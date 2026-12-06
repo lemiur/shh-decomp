@@ -1970,7 +1970,7 @@ void TRoundTemplate::UpdateProjectile(TWeaponProjectile* proj, float elapsed) co
 
 
 
-void TRoundTemplate::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x104c8720 // 4018/4018 (95.4%): +8B unused stack from declined inline in TXMLPropertyFormatter.hpp
+void TRoundTemplate::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x104c8720
 {
 	f.XML_Attr("Mesh", meshFile);
 	if (f.XML_IsReading())

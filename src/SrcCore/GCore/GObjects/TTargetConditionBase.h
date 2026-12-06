@@ -197,8 +197,9 @@ inline TTC_DialogTalkerListener::TTC_DialogTalkerListener()
 }
 
 inline TTC_DialogTalkerListener::TTalkerState::TTalkerState()
+	: m_pTalker(0), m_pListener(0), m_bCharIsTalker(false), m_bCharIsListener(false),
+		m_bInvolvedInConversation(false), m_bInFOV(false), m_bConversationIsAnimated(false)
 {
-	Reset();
 }
 
 inline void TTC_DialogTalkerListener::TTalkerState::Reset()

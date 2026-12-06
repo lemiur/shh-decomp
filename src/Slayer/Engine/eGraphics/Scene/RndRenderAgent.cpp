@@ -201,7 +201,7 @@ void TRndRenderAgent::PopRenderingMode(const TRenderHint& listRenderHint, unsign
 
 
 
-void TRndRenderAgent::Execute() // STUB: SHH 0x11127d30 // Body matches retail instructions (1104/1104), but retail reserves 0x20 more frame bytes.
+void TRndRenderAgent::Execute() // FUNCTION: SHH 0x11127d30
 {
 	if (!(m_executionHintFlags & RND_EXEC_ZPREPASS))
 		TRndCameraState::GetCurrent()->ActivateVisualFX(RND_CAMFXPASS_PRE);

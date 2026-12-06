@@ -16,7 +16,7 @@ INSTANCE_IMPLEMENT(IUVScrollControl, IEntity) // FUNCTION: SHH 0x102b8830 // FUN
 #include "TInstRenderData.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../GMesh/GMMeshSpec.h"
-#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.h"
+#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
 #include "../../../Slayer/Engine/eGraphics/Geometry/RndMesh.h"
 #include "../../../Slayer/Engine/eGraphics/Scene/RndWorld.h"
 #include "../../../Slayer/Engine/eGraphics/Scene/RndSector.h"
@@ -33,7 +33,7 @@ IUVScrollControl::~IUVScrollControl() // FUNCTION: SHH 0x102b8920
 {
 }
 
-void IUVScrollControl::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // STUB: SHH 0x102b8980
+void IUVScrollControl::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x102b8980
 {
 	for (int i = 0, Count = m_dUVScrollMesh.Length(); i < Count; ++i)
 	{
@@ -177,9 +177,9 @@ static void InitScrollMesh(TUVScrollMesh* mesh) // STUB: SHH 0x102b8e00 static I
 	}
 }
 
-void IUVScrollControl::InitInLevel() // STUB: SHH 0x102b8db0
+void IUVScrollControl::InitInLevel() // FUNCTION: SHH 0x102b8db0
 {
-	for (int i = 0, n = m_dUVScrollMesh.Length(); i < n; ++i)
+	for (int i = 0; i < m_dUVScrollMesh.Length(); ++i)
 		InitScrollMesh(&m_dUVScrollMesh.At(i));
 }
 

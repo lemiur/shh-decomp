@@ -10,9 +10,9 @@
 #include "StdFile.h"
 #include "../../../StdGlobal/EGInterface.h"
 #include <string.h>
+#include "TOptionsList.h"
+#include "TOption.h"
 static inline TEInterface* IEngine() { return IStandard->base.pIF; }
-
-
 
 
 
@@ -602,8 +602,27 @@ TString TFXGroupTemplate::toString() // FUNCTION: SHH 0x11010170
 	return str;
 }
 
-void TFXGroupTemplate::GetOptionsList(TOptionsList&) // STUB: SHH 0x110102a0 // The PC editor options need the canonical TOptionsList declarations.
+void TFXGroupTemplate::GetOptionsList(TOptionsList& options) // FUNCTION: SHH 0x110102a0
 {
+	if (m_nFadeDistance > EPF_Far)
+	{
+		m_nFadeDistance = EPF_Far;
+	}
+
+	options.Opt_AddFloat("Bound Radius", m_fBoundingRadius, 0.0f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+		"The render radius of a particle group.  All particles outside of this sphere will not render.  CURRENTLY DISABLED.");
+	options.Opt_AddIntDropList("Fading Distance", reinterpret_cast<int&>(m_nFadeDistance), m_strFadeDistance, 0)->SetHelpText(
+		"The distance, as a percentage of the bounding radius, at which particles will fade away so as not to obscure the camera.  Near: 10%-50%, Medium: 50%-150%, Far: 150%-300%");
+	options.Opt_AddFloat("Camera Pull", m_fCamPullPercentage, 0.0f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+		"When enabled, particles in the group move directly toward the camera by the indicated percentage.");
+	options.Opt_AddBool("Tick Offscreen", m_bTickOffScreen, 0)->SetHelpText(
+		"When enabled, the group will continue to tick even if it is not on the screen.");
+	options.Opt_AddBool("Camera Splat", m_bUseUIList, 0)->SetHelpText(
+		"When enabled, the group system will render to the 2D render list.");
+	options.Opt_AddFlagBit("Fade By Camera Angle", reinterpret_cast<unsigned int&>(m_flgFlags), 0x10, 0)->SetHelpText(
+		"When enabled, particles in the group will fade based on the group's angle to the camera.");
+	options.Opt_AddFlagBit("Ignore Z", reinterpret_cast<unsigned int&>(m_flgFlags), 0x04, 0)->SetHelpText(
+		"When enabled, particles will ignore the Z buffer and appear in front of all geometry on the scene.");
 }
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x11011240 ??_E?$TArray@PAUTFXEventMapper@@@@UAEPAXI@Z

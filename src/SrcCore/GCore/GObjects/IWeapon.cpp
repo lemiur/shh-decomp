@@ -895,6 +895,110 @@ int IWeapon::HasActionAvailable(const int actionToFulfill, void* actionData) // 
 	return numAvailable;
 }
 
+
+bool IWeapon::Init() // STUB: SHH 0x1043bdf0 // 3054/3054 (90.2%): retail reserves 0xc0 unused bytes at XML_Deserialize (-0xd0..-0x18c), frame 0x260 vs 0x1b8.
+{
+	Mem_PushCategory("Weapons", MEMORYGROUP_PROGRAMMING);
+	TString path("gameinfo\\weapons\\%s", *m_fileName);
+	TFileName file(path);
+	file.SetExt(".xml");
+
+	if (!TWeaponManager::GetInstance()->IsWeaponLoaded(m_fileName))
+		Warning(WARNING_LevelDesign, TString("IWeapon %s is loading pickup %s, which is not registered with the pickup manager (not in \\engine\\gameinfo\\weapons\\_PickupLoadRules.xml).", *m_instanceName.ToString(), *m_fileName));
+
+	if (!TXMLDataLoader::XML_Deserialize("Weapon", *this, file, true))
+	{
+		Warning(WARNING_Programming, TString("%s failed to load properly, Talk to Brandon", *m_fileName));
+		Mem_PopCategory("Weapons");
+		return false;
+	}
+
+	Mem_PushCategory("Mesh", MEMORYGROUP_CHARACTER_ART);
+	bool bInitOkay = IPickup::Init();
+	Mem_PopCategory("Mesh");
+	if (!bInitOkay)
+	{
+		Mem_PopCategory("Weapons");
+		return false;
+	}
+
+	if (!m_animations.IsEmpty())
+	{
+		for (int idx = 0, count = m_animations.Length(); idx < count; ++idx)
+		{
+			Mem_PushCategory("WeaponAnimation", MEMORYGROUP_SCRIPT_ANIMATION);
+			IEngine()->Res()->GetResource(m_animations[idx].m_animationHandle, m_animations[idx].m_animationName, RESOURCETYPE_SKELETON_ANIM);
+			IEngine()->Res()->Lock(m_animations[idx].m_animationHandle.m_pResBase, NULL);
+			Mem_PopCategory("WeaponAnimation");
+
+			if (!m_animations[idx].m_animationHandle.IsPtrValid())
+				Warning(WARNING_Scripting, TString("Missing animation %s for Mesh Sequence %s", *m_animations[idx].m_animationName.ToString(), m_pMesh->m_pModel->GetName()));
+		}
+	}
+
+	m_useTickVelocities = false;
+	bool fixedColl = false;
+	bool dynamicColl = false;
+	switch (m_startingPhysics)
+	{
+	case 0:
+		dynamicColl = true;
+		break;
+	case 1:
+		break;
+	case 2:
+		fixedColl = true;
+		break;
+	}
+
+	if (GetPhysics())
+	{
+		GetPhysics()->EnableAllCollision(false);
+		const TArray<physics::TRigidBody*>& rigidBodies = m_physicsRep->GetRigidBodies();
+		unsigned int numRigidBodies = rigidBodies.Length();
+		for (int i = 0; i < numRigidBodies; ++i)
+		{
+			if (!rigidBodies[i]->IsFixedOrKeyframed())
+				rigidBodies[i]->SetMotionType(dynamicColl ? physics::TRigidBodyProps::Dynamic : (fixedColl ? physics::TRigidBodyProps::Fixed : physics::TRigidBodyProps::Keyframed));
+			else
+				Warning(WARNING_LevelDesign, TString("Trying to change the physics of %s from fixed to dynamic. Check the setup in Maya", *m_fileName));
+		}
+
+		if (!m_bHoldPosition)
+			GetPhysics()->EnableAllCollision(true);
+	}
+
+	m_pickupID = TWeaponManager::GetInstance()->GetWeaponID(*m_name);
+
+	if (!m_breakFX.IsEmpty())
+		m_breakFXHandle = IFXHandleManager::SpawnHandle(m_breakFX, NULL);
+
+	bool componentsInitSuccessful = true;
+	for (int iComponent = 0, numComponents = m_components.Length(); iComponent < numComponents; ++iComponent)
+	{
+		if (m_defaultFireGroup == 0 && m_components[iComponent]->Question(WEAPON_QUESTION_RANGED, 0))
+		{
+			TWeaponComponentShoot* m_defaultShoot = static_cast<TWeaponComponentShoot*>(m_components[iComponent]);
+			m_defaultFireGroup = m_defaultShoot->GetFireGroup();
+			if (m_defaultShoot->HasActionAvailable(WEAPON_ACTION_SHOOT_AUTO, &m_defaultFireGroup))
+				m_defaultFireMode = 3;
+			else if (m_defaultShoot->HasActionAvailable(WEAPON_ACTION_SHOOT_BURST, &m_defaultFireGroup))
+				m_defaultFireMode = 2;
+			else if (m_defaultShoot->HasActionAvailable(WEAPON_ACTION_SHOOT, &m_defaultFireGroup))
+				m_defaultFireMode = 1;
+		}
+
+		if (!m_components[iComponent]->Init(this))
+		{
+			Warning(WARNING_Programming, TString("%s's %i component failed to initialize properly, Talk to Brandon", *m_fileName, iComponent));
+			componentsInitSuccessful = false;
+		}
+	}
+
+	Mem_PopCategory("Weapons");
+	return componentsInitSuccessful;
+}
+
 void IWeapon::InitInLevel() // FUNCTION: SHH 0x1043c9e0
 {
 	if (!m_breakSoundFile.IsEmpty())
@@ -931,110 +1035,6 @@ void IWeapon::InitInLevel() // FUNCTION: SHH 0x1043c9e0
 		}
 	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

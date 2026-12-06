@@ -15,10 +15,10 @@ protected:
 	TPlane m_farPlane;
 	virtual void Update();
 	void Constructor(TRndLightType ltype);
+public:
 	float m_innerAngle;
 	float m_cosInnerAngle;
 	float m_cosOuterAngle;
-public:
 	void LoadFromArchive(TArchive& archive);
 	virtual void SyncFromRenderer() {} // FUNCTION: SHH 0x110ed270
 	virtual void SyncToRenderer(TRndCameraBase*) {} // FUNCTION: SHH 0x110ed280
@@ -139,7 +139,7 @@ private:
 	void SetDepthBias(const float bias) { TRndCamera::SetDepthBias(bias); }
 	void SetSlopeBias(const float bias) { TRndCamera::SetSlopeBias(bias); }
 	void SetCamUsage(unsigned short);
-	void SetViewport(const TRectangle& dimensions);
+	void SetViewport(const TRectangle& dimensions) { TRndCamera::SetViewport(dimensions); }
 	void SetViewport(const int vx, const int vy, const int vwidth, const int vheight);
 	void SetTextureViewport(const TRectangle& dimensions);
 	void SetClearFunction(const unsigned char flags, const TColor, const float, const unsigned int);
@@ -151,7 +151,7 @@ private:
 public:
 	virtual unsigned int GetLightID() { return GetID(); }
 	void LockForEdit();
-	void UnlockForEdit();
+	void UnlockForEdit() { if (m_flags & 0x2000000) { m_usageFlags &= ~RND_CAMUSAGE_LIMITED_ACCESS; m_flags &= ~RND_LIGHT_FLAG_LIMITED_ACCESS; } }
 	bool GenerateVisibleFrustumGeometry(TRndConvexHull& cameraHull, TRndCamera* pEyeCamera, TRndImmStreamAPI* pVtxStream);
 	virtual void SyncFromRenderer();
 	virtual void SyncToRenderer(TRndCameraBase* pOriginalBase);
@@ -283,10 +283,10 @@ protected:
 	TPlane m_clipPlanes[6];
 	virtual void Update();
 	void Constructor(TRndLightType ltype);
+public:
 	float m_innerAngle;
 	float m_cosInnerAngle;
 	float m_cosOuterAngle;
-public:
 	void LoadFromArchive(TArchive& archive);
 	virtual void SyncFromRenderer();
 	virtual void SyncToRenderer(TRndCameraBase* pOriginalBase);
@@ -365,6 +365,17 @@ inline TRndColorConvert::TRndColorConvert(const TRGB& col)
 	g = col.g;
 	b = col.b;
 	a = 1.0f;
+}
+
+inline void TRndPixelLight::SetPosition(const TVector& p)
+{
+	SetLookAtMatrix(p, p + TVector(m_matrix.rz));
+}
+
+inline void TRndPixelLight::SetDirection(const TVector& p) // FUNCTION: SHH 0x10e50bb0
+{
+	TVector position(m_matrix.rl);
+	SetLookAtMatrix(position, position + p);
 }
 
 #endif

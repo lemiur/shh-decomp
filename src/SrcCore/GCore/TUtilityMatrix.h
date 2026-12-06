@@ -35,7 +35,7 @@ struct TUtilityMatrix
 	ICharacter* GetCharacter() const { return m_pChar.GetPtr(); }
 	int GetJoint() const { return m_nJointID; }
 	ENUM_MATRIX_MODE GetMode() const { return m_eMode; }
-	bool IsUsingCharacter() const;
+	bool IsUsingCharacter() const { return m_pChar && (m_eMode == CHAR_REL_MTX || m_eMode == CHAR_REL_WITH_CAM_PITCH_MTX || m_eMode == CHAR_JOINT_REL_MTX); } // FUNCTION: SHH 0x10e50710
 	bool IsUsingObject() const { return m_pObj && (m_eMode == OBJ_REL_MTX || m_eMode == CHAR_REL_WITH_CAM_PITCH_MTX); }
 	bool IsUsingWorldMtx() const { return m_eMode == WORLD_MTX; }
 	void SetCurrentRelMtx(TMatrix4& wldMtx) { m_mtx = wldMtx; }
