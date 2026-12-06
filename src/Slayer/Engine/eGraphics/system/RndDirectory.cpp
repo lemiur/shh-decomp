@@ -1,6 +1,6 @@
 #include "RndDirectory.h"
 #include "../../../Standard/StdString.h"
-#include "StdHashString.h"
+#include "Slayer/Standard/StdHashString.h"
 #include "../../../Standard/StdMem_Track.h"
 #include "../../../Standard/StdFile.h"
 unsigned int TRndDirectory::m_numAddedDirectories;
@@ -10,15 +10,15 @@ THashString<TString, 1000>* TRndDirectory::m_pDirectoryHash;
 THashString<TRndDirectoryStatus, 1000>* TRndDirectory::m_pScannedDirectories;
 void* TRndDirectory::m_pTree;
 
-static bool gUseXMLFile = true;
-static bool gActuallyScanDirectories = true;
-
-
-
-
-
-
-
+static bool gUseXMLFile = true; static bool gActuallyScanDirectories = true;
+#include "StdDynArray.hpp"
+#include "../../../StdOS/PC/pcStdFile.h"
+#include "StdFileName.h"
+// include: c:\slayer\PC
+#include "../../../StdAssetManagement/AssetTree.h"
+#include "../../../StdGlobal/EGInterface.h"
+#include "../../../StdGlobal/StdGlobalParams.h"
+#include "StdSimple.h"
 
 void TRndDirectory::Init() // FUNCTION: SHH 0x11149200
 {
@@ -266,79 +266,133 @@ bool TRndDirectory::FindIfFileExistsAndRescan(const TString& originalDirectoryPa
 
 
 
-bool TRndDirectory::ScanDirectoryForFilename(const TString& directoryPath, const TString& filename) // STUB: SHH 0x1114a100 // The recursive directory search still needs the Dir_Find iteration and cached status updates.
+bool TRndDirectory::ScanDirectoryForFilename(const TString& directoryPath, const TString& filename) // FUNCTION: SHH 0x1114a100
 {
+	TString modifiedPath;
+	modifiedPath = directoryPath;
+	modifiedPath.ReplaceCharacter('/', '\\');
+	modifiedPath = modifiedPath + TString("\\");
+
+	TRndDirectoryStatus directoryStatus = RND_DIRECTORY_NOT_SCANNED;
+	m_pScannedDirectories->Find(directoryStatus, *modifiedPath);
+	if (directoryStatus != RND_DIRECTORY_SCANNED_FILENAMES_AND_DIRECTORIES)
+	{
+		TArray<TRefFile*> destList;
+		TString scanPath = modifiedPath + TString("*.*");
+		Dir_Find(destList, scanPath, true, true, false);
+		if (directoryStatus != RND_DIRECTORY_SCANNED_FILENAMES)
+		{
+			bool found = false;
+			for (unsigned int i = 0; i < (unsigned int)destList.Length(); ++i)
+			{
+				if (!(destList[i]->attr & TRefFile::Directory))
+				{
+					m_pDirectoryHash->Replace(destList[i]->name.GetBufPtr(), modifiedPath);
+					++m_numAddedFilenames;
+					if (StrICmp(destList[i]->name.GetBufPtr(), filename.GetBufPtr()) == 0)
+						found = true;
+				}
+			}
+			m_pScannedDirectories->Replace(*modifiedPath, RND_DIRECTORY_SCANNED_FILENAMES);
+			if (found)
+			{
+				ClearAndDelete(destList);
+				return true;
+			}
+		}
+
+		for (unsigned int i = 0; i < (unsigned int)destList.Length(); ++i)
+		{
+			if (destList[i]->attr & TRefFile::Directory)
+			{
+				bool bFound = ScanDirectoryForFilename(modifiedPath + destList[i]->name, filename);
+				if (bFound == true)
+				{
+					ClearAndDelete(destList);
+					return true;
+				}
+			}
+		}
+		m_pScannedDirectories->Replace(*modifiedPath, RND_DIRECTORY_SCANNED_FILENAMES_AND_DIRECTORIES);
+		++m_numAddedDirectories;
+		ClearAndDelete(destList);
+	}
 	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 
 
-bool TRndDirectory::GetPathOfFilename(TString& returnedPath, const TString& filenameWithoutPath) // STUB: SHH 0x1114a580 // The asset-directory lookup still needs the suffix routing, path normalization and search fallbacks.
+bool TRndDirectory::GetPathOfFilename(TString& returnedPath, const TString& filenameWithoutPath) // FUNCTION: SHH 0x1114a580
 {
+	if (m_pTree && gUseXMLFile)
+	{
+		TFileName filenameNoPath(filenameWithoutPath);
+		TFileName returnedFilename;
+		int resourceType = -1;
+		if (StrICmp(filenameNoPath.GetExt(false), "syt") == 0 || StrICmp(filenameNoPath.GetExt(false), "x2_syt") == 0 || StrICmp(filenameNoPath.GetExt(false), "p3_syt") == 0)
+			resourceType = 4;
+		else if (StrICmp(filenameNoPath.GetExt(false), "mat") == 0)
+			resourceType = 3;
+		else if (StrICmp(filenameNoPath.GetExt(false), "mdl") == 0 || StrICmp(filenameNoPath.GetExt(false), "x2_mdl") == 0 || StrICmp(filenameNoPath.GetExt(false), "p3_mdl") == 0 || StrICmp(filenameNoPath.GetExt(false), "pc_mdl") == 0)
+			resourceType = 2;
+		else if (StrICmp(filenameNoPath.GetExt(false), "sct") == 0)
+			resourceType = 1;
+		else if (StrICmp(filenameNoPath.GetExt(false), "mys") == 0)
+			resourceType = 0;
+
+		if (resourceType != -1 && ((PackageSystem::TAssetTree*)m_pTree)->QueryAssetPath(filenameNoPath.GetFile(REMOVE_EXT), resourceType, returnedFilename))
+		{
+			TString fullFilename(returnedFilename.GetFullFilePath());
+			if (resourceType == 2 && (!IStandard->base.pIF->pStaticParams || (IStandard->base.pIF->pStaticParams && !IStandard->base.pIF->pStaticParams->disableMemoryImages)))
+				fullFilename.Path_ReplaceExtension("pc_mdl");
+			if (StdFile::Exists(fullFilename.GetBufPtr(), false))
+			{
+				const char* pPath = returnedFilename.GetFullPath(static_cast<AppendPathType>(0));
+				returnedPath = TString(pPath);
+				return true;
+			}
+		}
+	}
+	if (m_pTree && gUseXMLFile && !gActuallyScanDirectories)
+		return false;
+
+	TString path;
+	if (m_pDirectoryHash->Find(path, filenameWithoutPath.GetBufPtr()))
+	{
+		returnedPath = path;
+		return FindIfFileExistsAndRescan(*m_pWorkingPath, returnedPath, filenameWithoutPath);
+	}
+
+
+
+
+
+
+
+
+
+	ASSERT(m_pWorkingPath);
+	if (ScanDirectoryForFilename(*m_pWorkingPath, filenameWithoutPath) == true)
+	{
+		if (m_pDirectoryHash->Find(path, filenameWithoutPath.GetBufPtr()))
+		{
+			returnedPath = path;
+			return FindIfFileExistsAndRescan(*m_pWorkingPath, returnedPath, filenameWithoutPath);
+		}
+	}
+	else
+	{
+		InvalidateDirectories();
+		bool found = ScanDirectoryForFilename(*m_pWorkingPath, filenameWithoutPath);
+		if (found)
+		{
+			if (m_pDirectoryHash->Find(path, filenameWithoutPath.GetBufPtr()))
+			{
+				returnedPath = path;
+				return true;
+			}
+		}
+	}
 	return false;
 
 
@@ -449,11 +503,11 @@ bool TRndDirectory::GetPathOfFilename(TString& returnedPath, const TString& file
 // FUNCTION: SHH 0x1114bae0 ??1?$THashString@UTString@@$0DOI@@@UAE@XZ
 // FUNCTION: SHH 0x1114bbe0 ??1?$THashString@W4TRndDirectoryStatus@@$0DOI@@@UAE@XZ
 // FUNCTION: SHH 0x1114bca0 ?HashKey@?$THashString@UTString@@$0DOI@@@QBEIPBD@Z
-// STUB: SHH 0x1114bd70 ?HashKey@?$THashString@W4TRndDirectoryStatus@@$0DOI@@@QBEIPBD@Z // The directory cache's lookup path does not yet emit the status hash specialization.
+// FUNCTION: SHH 0x1114bd70 ?HashKey@?$THashString@W4TRndDirectoryStatus@@$0DOI@@@QBEIPBD@Z
 // FUNCTION: SHH 0x1114be40 ??1?$THashAllocator@W4TRndDirectoryStatus@@@@QAE@XZ
 // FUNCTION: SHH 0x1114bf60 ?Free@?$THashAllocator@W4TRndDirectoryStatus@@@@IAE?AU?$THashNode@W4TRndDirectoryStatus@@@@PAU2@@Z
 
-// STUB: SHH 0x1114b200 ?Replace@?$THashString@UTString@@$0DOI@@@QAEXPBDUTString@@@Z // The directory cache's update paths do not yet emit this string hash specialization.
-// STUB: SHH 0x1114b640 ?Find@?$THashString@W4TRndDirectoryStatus@@$0DOI@@@QBE_NAAW4TRndDirectoryStatus@@PBD@Z // The directory cache's lookup path does not yet emit the status hash specialization.
-// STUB: SHH 0x1114b700 ?Replace@?$THashString@W4TRndDirectoryStatus@@$0DOI@@@QAEXPBDW4TRndDirectoryStatus@@@Z // The directory cache's update paths do not yet emit this status hash specialization.
-// STUB: SHH 0x1114bea0 ?Allocate@?$THashAllocator@W4TRndDirectoryStatus@@@@QAEPAU?$THashNode@W4TRndDirectoryStatus@@@@XZ // The directory cache's update paths do not yet emit this status hash specialization.
+// FUNCTION: SHH 0x1114b200 ?Replace@?$THashString@UTString@@$0DOI@@@QAEXPBDUTString@@@Z
+// FUNCTION: SHH 0x1114b640 ?Find@?$THashString@W4TRndDirectoryStatus@@$0DOI@@@QBE_NAAW4TRndDirectoryStatus@@PBD@Z
+// FUNCTION: SHH 0x1114b700 ?Replace@?$THashString@W4TRndDirectoryStatus@@$0DOI@@@QAEXPBDW4TRndDirectoryStatus@@@Z
+// FUNCTION: SHH 0x1114bea0 ?Allocate@?$THashAllocator@W4TRndDirectoryStatus@@@@QAEPAU?$THashNode@W4TRndDirectoryStatus@@@@XZ

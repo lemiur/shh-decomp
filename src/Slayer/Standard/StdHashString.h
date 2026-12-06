@@ -122,7 +122,7 @@ struct THashString
 	void AccumulateNames(TArray<const char*>& dName) const; void AccumulateDataPointers(TArray<T*>& dData) const;
 	int TableSize() const { return m_iSize; }
 	const TNode* operator[](int iIndex) const;
-	void Insert(const char* lpszKey, T lpData);
+	void Insert(const char* lpszKey, T lpData); void Replace(const char* lpszKey, T lpData);
 	void Clear();
 	void OnMapUnload();
 };
@@ -673,6 +673,51 @@ inline void THashString<T, N>::AccumulateDataPointers(TArray<T*>& dData) const
 			pNode = pNode->m_lpNext;
 		}
 	}
+}
+
+template<class T, int N>
+inline void THashString<T, N>::Replace(const char* lpszKey, T lpData)
+{
+	unsigned int key = HashKey(lpszKey);
+	TNode* pNode = m_rglpNodes[key];
+	while (pNode)
+	{
+		if (Compare(pNode->m_lpszKey, lpszKey))
+		{
+			pNode->m_lpData = lpData;
+			return;
+		}
+		pNode = pNode->m_lpNext;
+	}
+	TNode* pNewNode;
+	if (m_pAllocator)
+		pNewNode = m_pAllocator->Allocate();
+	else
+		pNewNode = new TNode;
+
+	if (!m_rglpNodes[key])
+	{
+		m_rglpNodes[key] = pNewNode;
+		pNode = m_rglpNodes[key];
+	}
+	else
+	{
+		pNode = m_rglpNodes[key];
+		while (pNode->m_lpNext)
+			pNode = pNode->m_lpNext;
+		pNode->m_lpNext = pNewNode;
+		pNode->m_lpNext->m_lpPrev = pNode;
+		pNode = pNode->m_lpNext;
+	}
+
+	pNode->m_lpData = lpData;
+	if (m_copyStrings)
+	{
+		pNode->m_lpszKey = new char[StrLen(lpszKey) + 1];
+		StrCpy(const_cast<char*>(pNode->m_lpszKey), lpszKey);
+	}
+	else
+		pNode->m_lpszKey = lpszKey;
 }
 
 #endif
