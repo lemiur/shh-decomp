@@ -7,8 +7,8 @@
 #include "../../StdGlobal/EGInterface.h"
 #include "../../StdOS/StdThreading.h"
 #include "../../../SrcCore/GCore/GObjects/GPhysicsData.h"
+#include "../../../SrcCore/GHavokPhysics/HavokShapeClasses.h"
 #include <stdio.h>
-
 using namespace physics;
 
 static const char* s_physClassNames[] =
@@ -796,33 +796,33 @@ int TFileStreamReader::tell() const // FUNCTION: SHH 0x108b2a10
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TSectorCollisionData::~TSectorCollisionData() // FUNCTION: SHH 0x108b2a30
+{
+	if (m_moppShape)
+	{
+		m_moppShape->removeReference();
+		m_moppShape = 0;
+	}
+	if (m_pMeshShape)
+	{
+		for (unsigned int i = 0; i < (unsigned int)m_pMeshShape->m_subparts.getSize(); ++i)
+		{
+			const hkpMeshShape::Subpart& subpart = m_pMeshShape->m_subparts[i];
+			if (subpart.m_materialIndexBase)
+			{
+				void* pMatIdx = const_cast<void*>(subpart.m_materialIndexBase);
+				Mem_Free(pMatIdx);
+			}
+			if (subpart.m_materialBase)
+			{
+				void* pMat = const_cast<void*>(static_cast<const void*>(subpart.m_materialBase));
+				hkDeallocate(pMat);
+			}
+		}
+		m_pMeshShape->removeReference();
+		m_pMeshShape = 0;
+	}
+}
 
 
 
@@ -904,7 +904,7 @@ TFileStreamWriter::TFileStreamWriter(const TString& path) // FUNCTION: SHH 0x108
 	m_file = fopen(*path, "wb");
 }
 
-TFileStreamWriter::~TFileStreamWriter() // STUB: SHH 0x108b27b0 // The writer destructor still emits a Havok stream-base call that retail inlines.
+TFileStreamWriter::~TFileStreamWriter() // FUNCTION: SHH 0x108b27b0
 {
 	if (m_file)
 		fclose(m_file);
@@ -957,7 +957,7 @@ bool physics::exporter::ExportMeshCollision(const TString& outputFilename, TMesh
 // STUB: SHH 0x108b0940 ?ExportSceneSector@exporter@physics@@YA_NABUTString@@ABUTMesh@TMeshBoundInfo@@@Z // The sector archive writing and Havok MOPP ownership still need recovery.
 // STUB: SHH 0x108b1430 ?ImportSceneSector@import@physics@@YAPAUTSectorCollisionData@2@AAUTArchive@@@Z // The sector archive format and Havok mesh reconstruction still need recovery.
 // STUB: SHH 0x108b1c20 ?ImportHavokCollision@import@physics@@YAPAUTMeshCollisionData@2@AAUTArchive@@H@Z // The packfile import and native collision data ownership still need recovery.
-// STUB: SHH 0x108b2a30 ??1TSectorCollisionData@physics@@UAE@XZ // The mesh subpart allocator and destruction order still need recovery.
+
 
 // FUNCTION: SHH 0x108b3750 ?removeReference@hkReferencedObject@@QBEXXZ
 
@@ -969,20 +969,20 @@ bool physics::exporter::ExportMeshCollision(const TString& outputFilename, TMesh
 
 
 // FUNCTION: SHH 0x108b37d0 ??_EhkBaseObject@@UAEPAXI@Z // The deleting destructor differs in the SDK base cleanup expansion.
-// STUB: SHH 0x108b3810 ??_GhkReferencedObject@@UAEPAXI@Z // The deleting destructor differs in the SDK base cleanup expansion.
-// STUB: SHH 0x108b3860 ??3hkReferencedObject@@SAXPAX@Z // The original helper and its emitting call site still need recovery.
+// FUNCTION: SHH 0x108b3810 ??_GhkReferencedObject@@UAEPAXI@Z
+// FUNCTION: SHH 0x108b3860 ??3hkReferencedObject@@SAXPAX@Z
 // FUNCTION: SHH 0x108b3980 ??_ETCollisionDataBase@physics@@UAEPAXI@Z
 // FUNCTION: SHH 0x108b39c0 ??_ETSectorCollisionData@physics@@UAEPAXI@Z
 // STUB: SHH 0x108b3a00 ??1TFileStreamReader@physics@@UAE@XZ // The constructor or destructor still needs its original class call site and compiler emission.
 // STUB: SHH 0x108b3a30 ??1TFaceContainer@physics@@QAE@XZ // The constructor or destructor still needs its original class call site and compiler emission.
 // STUB: SHH 0x108b3a50 ??1TFace@TFaceContainer@physics@@QAE@XZ // The constructor or destructor still needs its original class call site and compiler emission.
 // FUNCTION: SHH 0x108b3b10 ?flush@hkStreamWriter@@UAEXXZ
-// STUB: SHH 0x108b3b20 ??_EhkStreamWriter@@UAEPAXI@Z // The deleting destructor differs in the SDK base cleanup expansion.
-// STUB: SHH 0x108b3b70 ??3hkStreamWriter@@SAXPAX@Z // The original helper and its emitting call site still need recovery.
-// STUB: SHH 0x108b3be0 ??_ETFileStreamWriter@physics@@UAEPAXI@Z // The deleting destructor differs in the SDK base cleanup expansion.
-// STUB: SHH 0x108b3c20 ??_EhkStreamReader@@UAEPAXI@Z // The deleting destructor differs in the SDK base cleanup expansion.
-// STUB: SHH 0x108b3c70 ??3hkStreamReader@@SAXPAX@Z // The original helper and its emitting call site still need recovery.
-// STUB: SHH 0x108b3d00 ??_GTFileStreamReader@physics@@UAEPAXI@Z // The deleting destructor differs in the SDK base cleanup expansion.
+// FUNCTION: SHH 0x108b3b20 ??_EhkStreamWriter@@UAEPAXI@Z
+// FUNCTION: SHH 0x108b3b70 ??3hkStreamWriter@@SAXPAX@Z
+// FUNCTION: SHH 0x108b3be0 ??_ETFileStreamWriter@physics@@UAEPAXI@Z
+// FUNCTION: SHH 0x108b3c20 ??_EhkStreamReader@@UAEPAXI@Z
+// FUNCTION: SHH 0x108b3c70 ??3hkStreamReader@@SAXPAX@Z
+// FUNCTION: SHH 0x108b3d00 ??_GTFileStreamReader@physics@@UAEPAXI@Z
 // FUNCTION: SHH 0x108b3d50 ??_GTMeshCollisionData@physics@@UAEPAXI@Z
 // FUNCTION: SHH 0x108b3d90 ??0?$TArray@M@@QAE@ABU0@@Z
 template TArray<float>::TArray(const TArray<float>&);

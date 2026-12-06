@@ -615,7 +615,7 @@ void hkMatrix3::getCols(hkVector4& r0, hkVector4& r1, hkVector4& r2) const // FU
 // STUB: SHH 0x108b6a20 ??1?$hkPointerMap@HH@@QAE@XZ // Havok SDK routine at the prebuilt library boundary.
 // STUB: SHH 0x108b6a40 ??_EhkError@@UAEPAXI@Z // Havok SDK routine at the prebuilt library boundary.
 // STUB: SHH 0x108b6a90 ??_ETErrorHandler@physics@@UAEPAXI@Z // The generated destructor depends on the inlined Havok default-error destructor and class delete.
-// STUB: SHH 0x108b6b40 ??3?$hkSingleton@VhkError@@@@SAXPAX@Z // Havok SDK routine at the prebuilt library boundary.
+// FUNCTION: SHH 0x108b6b40 ??3?$hkSingleton@VhkError@@@@SAXPAX@Z
 // STUB: SHH 0x108b6b90 ??_E?$hkSingleton@VhkError@@@@UAEPAXI@Z // Havok SDK routine at the prebuilt library boundary.
 // FUNCTION: SHH 0x108b6be0 ?pushBack@?$hkArray@H@@QAEXABH@Z
 template void hkArray<int>::pushBack(const int&);

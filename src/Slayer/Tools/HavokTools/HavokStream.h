@@ -7,8 +7,7 @@ class hkStreamReader : public hkReferencedObject
 {
 public:
 	enum SeekWhence { STREAM_SET, STREAM_CUR, STREAM_END };
-	static void operator delete(void* p);
-	virtual ~hkStreamReader();
+	HK_DECLARE_CLASS_ALLOCATOR(HK_MEMORY_CLASS_STREAM)
 	virtual hkBool isOk() const = 0;
 	virtual int read(void* buf, int bytes) = 0;
 	virtual int skip(int bytes);
@@ -24,8 +23,7 @@ class hkStreamWriter : public hkReferencedObject
 {
 public:
 	enum SeekWhence { STREAM_SET, STREAM_CUR, STREAM_END };
-	static void operator delete(void* p);
-	virtual ~hkStreamWriter();
+	HK_DECLARE_CLASS_ALLOCATOR(HK_MEMORY_CLASS_STREAM)
 	virtual hkBool isOk() const = 0;
 	virtual int write(const void* buf, int bytes) = 0;
 	virtual void flush() {}
