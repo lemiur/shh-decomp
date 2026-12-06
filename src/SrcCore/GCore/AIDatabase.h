@@ -444,6 +444,108 @@ inline TAIDB_ConstantsRecord::TAIDB_ConstantsRecord()
 {
 }
 
+inline void TAIDB_AttributeSetRecord::XML_Serialize(TXMLPropertyFormatter& f)
+{
+	TXMLCustomFieldContainer::XML_Serialize(f);
+	f.XML_Attr("Name", attribSetName);
+	f.XML_ChildValue("CharacterClass", charClassName);
+	f.XML_ChildValue("SightRadius", attributeData.m_fSightRadius);
+	f.XML_ChildValue("HearingRadius", attributeData.m_fHearingRadius);
+	f.XML_ChildValue("HintSenseDistance_Cover", attributeData.m_fHintSenseDist_Cover);
+	f.XML_ChildValue("HintSenseDistance_InterestPoints", attributeData.m_fHintSenseDist_InterestPoints);
+	f.XML_ChildValue("HintSenseDistance_Other", attributeData.m_fHintSenseDist_Other);
+	f.XML_ChildValue("UpdateRate", attributeData.m_fUpdateRate);
+	f.XML_ChildValue("VerticalDisregardDistance", attributeData.m_fVerticalDisregardDistance);
+	f.XML_ChildValue("Accuracy", attributeData.m_fAccuracy);
+	f.XML_ChildValue("SightFOV", attributeData.m_fSightFOV);
+	f.XML_ChildValue("SightVerticalFOV", attributeData.m_fSightVerticalFOV);
+	f.XML_ChildValue("CanJoinSquads", attributeData.m_bCanJoinSquads);
+	f.XML_ChildValue("CanLeadSquads", attributeData.m_bCanLeadSquads);
+	f.XML_ChildValue("OuterAttackRadius", attributeData.m_fOuterAttackZoneRadius);
+	f.XML_ChildValue("InnerAttackRadius", attributeData.m_fInnerAttackZoneRadius);
+	f.XML_ChildValue("OuterWaitRadius", attributeData.m_fOuterWaitRadius);
+	f.XML_ChildValue("InnerWaitRadius", attributeData.m_fInnerWaitRadius);
+	f.XML_ChildValue("EncroachmentAggression", attributeData.m_fEncroachmentAggression);
+	f.XML_ChildValue("EnemyRecoveryTime", attributeData.m_fEnemyRecoveryTime);
+	f.XML_ChildValue("BlockProbability", attributeData.m_fBlockProbability);
+	f.XML_ChildValue("BlockMinCount", attributeData.m_nBlockMinCount);
+	f.XML_ChildValue("BlockMaxCount", attributeData.m_nBlockMaxCount);
+	f.XML_ChildValue("GuardErosionTime", attributeData.m_fGuardErosionTime);
+	f.XML_ChildValue("GuardErosionTimeCap", attributeData.m_fGuardErosionTimeCap);
+	f.XML_ChildValue("GuardResetIncrementTime", attributeData.m_fGuardResetIncrementTime);
+	f.XML_ChildValue("GuardSequence", attributeData.m_guardSequence);
+	f.XML_ChildValue("HitCountBeforeBlowbackMin", attributeData.m_nHitCountBeforeBlowbackMin);
+	f.XML_ChildValue("HitCountBeforeBlowbackMax", attributeData.m_nHitCountBeforeBlowbackMax);
+	f.XML_ChildValue("BlowbackSequence", attributeData.m_blowbackSequence);
+	f.XML_ChildValue("BlockRange", attributeData.m_fBlockRange);
+	f.XML_ChildValue("InitialAttackDelay", attributeData.m_fInitialAttackDelay);
+	f.XML_ChildValue("MinDistanceForRangedAttacks", attributeData.m_fMinDistForRangedAttacks);
+	f.XML_ChildValue("RecentlyVisibleTime", attributeData.m_fTargetRecentlyVisibleTime);
+	f.XML_ChildValue("StalkMotionChangeTimeMin", attributeData.m_fStalkMotionChangeTimeMin);
+	f.XML_ChildValue("StalkMotionChangeTimeMax", attributeData.m_fStalkMotionChangeTimeMax);
+	f.XML_ChildValue("StalkIdlePercentage", attributeData.m_fStalkIdlePercentage);
+	f.XML_ChildValue("StalkAttackIdlePercentage", attributeData.m_fStalkAttackIdlePercentage);
+	f.XML_ChildValue("SuppressionTime", attributeData.m_fSuppressionTime);
+	f.XML_ChildValue("CanBeSuppressed", attributeData.m_bCanBeSuppressed);
+	f.XML_ChildValue("CanAttackRanged", attributeData.m_bCanAttackRanged);
+	f.XML_ChildValue("AttacksRequireWalkableTrue", attributeData.m_bAttacksRequireWalkable);
+	f.XML_ChildValue("CarefulWithRangedAttacks", attributeData.m_bCarefulWithRangedAttacks);
+	f.XML_Element("Stances", stanceList);
+	f.XML_Element("DefaultSensors", useSensorList);
+	f.XML_ChildValue("BiasKill", attributeData.m_fAttackBias_Kill);
+	f.XML_ChildValue("DefaultAggressionLevel", attributeData.m_defaultAggressionLevel);
+	f.XML_ChildValue("DefaultConfidence", attributeData.m_fDefaultConfidence);
+	f.XML_Element("EventConfidenceEffects", attributeData.m_dEventConfidenceEffectList);
+	f.XML_Element("MovementControllers", attributeData.m_dMovementControllers);
+	f.XML_ChildValue("SplineGen_TanOffsetInchesPerFootPerSecond", attributeData.m_fSplineGen_TanOffsetInchesPerFootPerSecond);
+	f.XML_ChildValue("SplineGen_MaxTanDistance", attributeData.m_fSplineGen_MaxTanDistance);
+	f.XML_ChildValue("SplineGen_EndTangentLengthFraction", attributeData.m_fSplineGen_EndTangentLengthFraction);
+	f.XML_ChildValue("SplineGen_StartTangentLengthFraction", attributeData.m_fSplineGen_StartTangentLengthFraction);
+	f.XML_ChildValue("SplineNav_DotCompareForTBoost", attributeData.m_fSplineNav_DotCompareForTBoost);
+	f.XML_ChildValue("SplineNav_TBoostBySampleFactor", attributeData.m_fSplineNav_TBoostBySampleFactor);
+	f.XML_ChildValue("SplineNav_SampleSizeInchesPerFoot", attributeData.m_fSplineNav_SampleSizeInchesPerFoot);
+	f.XML_ChildValue("Nav_NoSplineTurnSpeedMin", attributeData.m_fNav_NoSplineTurnSpeedMin);
+	f.XML_ChildValue("Nav_NoSplineTurnSpeedMax", attributeData.m_fNav_NoSplineTurnSpeedMax);
+	f.XML_ChildValue("Nav_WithSplineTurnSpeedMin", attributeData.m_fNav_WithSplineTurnSpeedMin);
+	f.XML_ChildValue("Nav_WithSplineTurnSpeedMax", attributeData.m_fNav_WithSplineTurnSpeedMax);
+	f.XML_ChildValue("Nav_IMSInteractDotCompare", attributeData.m_fNav_IMSInteractDotCompare);
+	f.XML_ChildValue("Nav_CharAvoidanceDotCompare", attributeData.m_fNav_CharAvoidanceDotCompare);
+	f.XML_ChildValue("Nav_UseSplines", attributeData.m_bNav_UseSplines);
+	f.XML_ChildValue("Nav_AllowSplineElapsedMax", attributeData.m_fNav_AllowSplineElapsedMax);
+	f.XML_ChildValue("Nav_StringPullIterations", attributeData.m_nNav_StringPullIterations);
+	f.XML_ChildValue("AutoDecayAwareness", attributeData.m_bAutoDecayAwareness);
+	f.XML_ChildValue("AwarenessDecayTimeWhenAlert", attributeData.m_fAwarenessDecayTimeAlert);
+	f.XML_ChildValue("AwarenessDecayTimeWhenSuspicious", attributeData.m_fAwarenessDecayTimeSuspicious);
+	if (f.XML_IsReading())
+	{
+		attributeData.m_eCharClass = TAITools::CharClassNameToEnum(*charClassName);
+		attributeData.m_attributeSetName = TIDString(attribSetName);
+		for (int iCharType = 0; iCharType < TAITools::GetNumCharacterClasses(); ++iCharType)
+		{
+			attributeData.m_dCharacterStances[iCharType] = (EAIStance)1;
+		}
+		for (int iStance = 0; iStance < stanceList.dStances.Length(); ++iStance)
+		{
+			TAIXMLAttributeSetStanceData& stanceData = stanceList.dStances[iStance];
+			EAICharClass charClass = TAITools::CharClassNameToEnum(*stanceData.charClass);
+			EAIStance stanceType = TAITools::StanceNameToEnum(*stanceData.stanceValue);
+			if (charClass != (EAICharClass)-1 && stanceType != (EAIStance)-1)
+			{
+				attributeData.m_dCharacterStances[charClass] = stanceType;
+			}
+		}
+		for (int iSensor = 0; iSensor < useSensorList.dSensors.Length(); ++iSensor)
+		{
+			TAIXMLUseSensor& tmp = useSensorList.dSensors[iSensor];
+			EAISensorType eSensor = TAITools::SensorTypeNameToEnum(*tmp.sensorName);
+			if (eSensor != (EAISensorType)-1)
+			{
+				attributeData.m_dDefaultSensors.Add(eSensor);
+			}
+		}
+	}
+}
+
 inline void TAIDB_ConstantsRecord::XML_Serialize(TXMLPropertyFormatter& f)
 {
 	TXMLCustomFieldContainer::XML_Serialize(f);
@@ -461,10 +563,10 @@ inline void TAIDB_ConstantsRecord::XML_Serialize(TXMLPropertyFormatter& f)
 	if (f.XML_IsReading())
 	{
 		m_dInterestPointTypes.Clear();
-		for (int i = 0; i < dIPList.Length(); ++i)
+		for (unsigned int i = 0; i < (unsigned int)dIPList.Length(); ++i)
 			m_dInterestPointTypes.Add(dIPList.At(i).typeName);
 		m_dAggressionLevels.Clear();
-		for (int i = 0; i < dAggrList.Length(); ++i)
+		for (unsigned int i = 0; i < (unsigned int)dAggrList.Length(); ++i)
 			m_dAggressionLevels.Add(dAggrList.At(i).aggressionLevelName);
 	}
 }
