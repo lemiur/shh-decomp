@@ -11,7 +11,7 @@ inline TQuat TQuat::operator*(float s) const
 	return TQuat(x * s, y * s, z * s, w * s);
 }
 
-inline TQuat TQuat::operator~() const
+inline TQuat TQuat::operator~() const // FUNCTION: SHH 0x102e2050
 {
 	return TQuat(-x, -y, -z, w);
 }
@@ -37,6 +37,23 @@ inline TQuat& TQuat::MakeClosest(const TQuat& qto)
 		w = -w;
 	}
 	return *this;
+}
+
+inline TQuat MQuatMultiply(const TQuat& q, const TVector& v) // FUNCTION: SHH 0x102e2110
+{
+	TQuat ret;
+	ret.w = -(q.x * v.x + q.y * v.y + q.z * v.z);
+	ret.x = q.w * v.x + q.y * v.z - q.z * v.y;
+	ret.y = q.w * v.y + q.z * v.x - q.x * v.z;
+	ret.z = q.w * v.z + q.x * v.y - q.y * v.x;
+	return ret;
+}
+
+inline TVector MQuatRotate(const TQuat& q, const TVector& v) // FUNCTION: SHH 0x102e1f90
+{
+	TQuat qv = MQuatMultiply(q, v);
+	TQuat res = qv * ~q;
+	return TVector(res.x, res.y, res.z);
 }
 
 #endif

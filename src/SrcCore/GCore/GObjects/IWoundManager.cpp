@@ -44,7 +44,7 @@ static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 #include "../../../Slayer/Engine/eGraphics/material/RndTextureProcedure_ProjectedDamage.h"
 #include "../../../Slayer/Engine/eGraphics/material/RndTextureProcedureList.h"
 #include "../../../Slayer/Engine/eGraphics/material/RndTextureProcedureManager.h"
-
+#include "Geometry/RndIMM.h"
 
 
 
@@ -3024,172 +3024,172 @@ bool IWoundManager::TBillboardInstance::Init(ICharacter* charHit, TIDString idsB
 
 
 
+void IWoundManager::TBillboardInstance::Tick(float elapsed) // STUB: SHH 0x102d0830
+{
+	TInstance::Tick(elapsed);
+
+	if (!m_charID)
+		return;
+
+
+	IObject* camera = TGO::GetCamera();
+	ICharacter* charHit = rtti_cast<ICharacter>(TGO::GetObject(m_charID));
+	if (!camera || !charHit)
+	{
 
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x102d0830 ?Tick@TBillboardInstance@IWoundManager@@UAEXM@Z // The retail body remains to reconstruct.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		Kill();
+		return;
+	}
+
+
+	m_elapsed += elapsed;
+	if (m_elapsed > m_SPF)
+	{
+		m_FramesElapsed++;
+		m_elapsed = 0.0f;
+	}
+
+	if (m_FramesElapsed >= m_NumberOfFrames)
+	{
+		Kill();
+		return;
+	}
+
+
+
+	TVector Up; Up.Set(camera->Mtx_GetWorld().ry);
+	TVector ToCamera = camera->Mtx_GetWorld().rl - charHit->Mtx_GetWorld().rl;
+	TVector Left = ToCamera % Up;
+	Left.Normalize();
+	Up.Normalize();
+
+	TVector UL, UR, LL, LR;
+
+	if (m_bUseCenter)
+	{
+
+		int numtex = m_pInitData->m_dCenterMaterials[m_CenterMatIndex].GetPtr()->GetNumTextures();
+		for (int j = 0; j < numtex; ++j)
+		{
+			int curFrame = m_FramesElapsed % m_pInitData->m_dCenterMaterials[m_CenterMatIndex].GetPtr()->GetTexture(j).GetPtr()->NumFrames();
+			m_pInitData->m_dCenterMaterials[m_CenterMatIndex].GetPtr()->GetTexture(j).GetPtr()->SetFrame(curFrame);
+		}
+
+
+		TRndImm::SetMaterial(m_pInitData->m_dCenterMaterials[m_CenterMatIndex]);
+		TRndImmStreamAPI* pVtx = TRndImm::Begin(TRndScene::GetDefaultWorldListID(), 0x41, 4, (eRndCoordSystem)0, 3);
+		if (pVtx)
+		{
+			UL = Up * (float)m_pInitData->m_HalfHeight + Left * (float)m_pInitData->m_HalfWidth + m_impactMatrix.rl;
+			LL = (Up * -1.0f) * (float)m_pInitData->m_HalfHeight + Left * (float)m_pInitData->m_HalfWidth + m_impactMatrix.rl;
+			UR = Up * (float)m_pInitData->m_HalfHeight - Left * (float)m_pInitData->m_HalfWidth + m_impactMatrix.rl;
+			LR = (Up * -1.0f) * (float)m_pInitData->m_HalfHeight - Left * (float)m_pInitData->m_HalfWidth + m_impactMatrix.rl;
+
+			pVtx->SetPosition(UL.x, UL.y, UL.z);
+			pVtx->SetColor(m_pInitData->m_color);
+			pVtx->SetUV(0.0f, 0.0f);
+			pVtx->Next();
+
+			pVtx->SetPosition(UR.x, UR.y, UR.z);
+			pVtx->SetColor(m_pInitData->m_color);
+			pVtx->SetUV(1.0f, 0.0f);
+			pVtx->Next();
+
+			pVtx->SetPosition(LL.x, LL.y, LL.z);
+			pVtx->SetColor(m_pInitData->m_color);
+			pVtx->SetUV(0.0f, 1.0f);
+			pVtx->Next();
+
+			pVtx->SetPosition(LR.x, LR.y, LR.z);
+			pVtx->SetColor(m_pInitData->m_color);
+			pVtx->SetUV(1.0f, 1.0f);
+			pVtx->Next();
+
+			TRndImm::End();
+		}
+		ASSERT(pVtx);
+	}
+
+
+	if (!m_bUseCenter || (m_bUseCenter && m_pInitData->m_bUseCenterAndRectangles))
+	{
+		TVector rotationAxis = camera->Mtx_GetWorld().rl - m_impactMatrix.rl;
+		rotationAxis.Normalize();
+		TQuat rotatePoints;
+
+		int numtex = m_pInitData->m_dMaterials[m_MatIndex].GetPtr()->GetNumTextures();
+		for (int j = 0; j < numtex; ++j)
+		{
+			int curFrame = m_FramesElapsed % m_pInitData->m_dMaterials[m_MatIndex].GetPtr()->GetTexture(j).GetPtr()->NumFrames();
+			m_pInitData->m_dMaterials[m_MatIndex].GetPtr()->GetTexture(j).GetPtr()->SetFrame(curFrame);
+		}
+
+		TRndImm::SetMaterial(m_pInitData->m_dMaterials[m_MatIndex]);
+		TRndImmStreamAPI* pVtx = TRndImm::Begin(TRndScene::GetDefaultWorldListID(), 0x41, m_pInitData->m_NumberOfStrips * 4, (eRndCoordSystem)0, 3);
+		for (int i = 0; pVtx && i < m_pInitData->m_NumberOfStrips; ++i)
+		{
+
+
+			rotatePoints = MQuatFromAxisAng(m_dRandomRotationAngles[i], rotationAxis);
+			if (!m_bInitialDirectionIsLeft)
+			{
+
+
+				LR = Up * m_dHeight[i];
+				LR = MQuatRotate(rotatePoints, LR);
+				LR = LR + m_impactMatrix.rl;
+				UR = (Up * -1.0f) * m_dHeight[i];
+				UR = MQuatRotate(rotatePoints, UR);
+				UR = UR + m_impactMatrix.rl;
+				LL = Up * m_dHeight[i] - (Left * m_dWidth[i]) * 2.0f;
+				LL = MQuatRotate(rotatePoints, LL);
+				LL = LL + m_impactMatrix.rl;
+				UL = (Up * m_dHeight[i] + (Left * m_dWidth[i]) * 2.0f) * -1.0f;
+				UL = MQuatRotate(rotatePoints, UL);
+				UL = UL + m_impactMatrix.rl;
+			}
+			else
+			{
+				UL = Up * m_dHeight[i] + (Left * m_dWidth[i]) * 2.0f;
+				UL = MQuatRotate(rotatePoints, UL);
+				UL = UL + m_impactMatrix.rl;
+				LL = (Up * -1.0f) * m_dHeight[i] + (Left * m_dWidth[i]) * 2.0f;
+				LL = MQuatRotate(rotatePoints, LL);
+				LL = LL + m_impactMatrix.rl;
+				UR = Up * m_dHeight[i];
+				UR = MQuatRotate(rotatePoints, UR);
+				UR = UR + m_impactMatrix.rl;
+				LR = (Up * m_dHeight[i]) * -1.0f;
+				LR = MQuatRotate(rotatePoints, LR);
+				LR = LR + m_impactMatrix.rl;
+			}
+
+
+			pVtx->SetPosition(UL.x, UL.y, UL.z);
+			pVtx->SetColor(m_pInitData->m_color);
+			pVtx->SetUV(0.0f, 0.0f);
+			pVtx->Next();
+
+			pVtx->SetPosition(UR.x, UR.y, UR.z);
+			pVtx->SetColor(m_pInitData->m_color);
+			pVtx->SetUV(1.0f, 0.0f);
+			pVtx->Next();
+
+			pVtx->SetPosition(LL.x, LL.y, LL.z);
+			pVtx->SetColor(m_pInitData->m_color);
+			pVtx->SetUV(0.0f, 1.0f);
+			pVtx->Next();
+
+			pVtx->SetPosition(LR.x, LR.y, LR.z);
+			pVtx->SetColor(m_pInitData->m_color);
+			pVtx->SetUV(1.0f, 1.0f);
+			pVtx->Next();
+
+		}
+		TRndImm::End();
+		ASSERT(pVtx);
+	}
+}
 
 
 
