@@ -106,14 +106,14 @@ void TShellCasing::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1023b3b0
 	}
 }
 
-void TShellCasing::OnBump(const TEventParams_Bump& params, int ndxInCasingsArray) // STUB: SHH 0x1023b4b0 // The shared LengthSquared body expands at a site where retail emits a call.
+void TShellCasing::OnBump(const TEventParams_Bump& params, int ndxInCasingsArray) // FUNCTION: SHH 0x1023b4b0
 {
 	if (params.m_incomingVelocity.LengthSquared() < m_minVelForSfxSq)
 		return;
 
 
-	const int plinkChance = 20;
-	if (m_pPlinkSound && m_collisionRep && TGO::RandInt(plinkChance) == 1)
+
+	if (m_pPlinkSound && m_collisionRep && TGO::RandInt(20) == 1)
 	{
 		m_pPlinkSound->Set3DPosition(m_collisionRep->GetWorldTransform());
 		m_pPlinkSound->Play();
