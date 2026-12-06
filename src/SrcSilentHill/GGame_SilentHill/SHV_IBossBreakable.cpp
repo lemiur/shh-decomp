@@ -388,17 +388,17 @@ void IBossBreakable::GetAsTarget(TGTargetProspect& prospect, const IObject* trig
 
 
 
-void IBossBreakable::RegisterStreamingMesh() // STUB: SHH 0x10e24d90 // Retail stores the GetResource wrapper result without a return temporary; ours keeps one.
+void IBossBreakable::RegisterStreamingMesh() // FUNCTION: SHH 0x10e24d90
 {
 
 
 
-	TResource_Base* pResource = 0;
+	TResource<TRndModel> pResource;
 	TFileName fileName;
 	mesh.GetResourceLockName(fileName);
 
 
-	pResource = IStandard->base.pIF->Res()->GetResource(fileName.GetFile(REMOVE_EXT), RESOURCETYPE_MODEL);
+	IStandard->base.pIF->pRes->GetResource(pResource, fileName.GetFile(REMOVE_EXT), RESOURCETYPE_MODEL);
 
 
 
@@ -407,10 +407,10 @@ void IBossBreakable::RegisterStreamingMesh() // STUB: SHH 0x10e24d90 // Retail s
 
 
 
-	if (pResource && (pResource->m_flags & 0x20))
+	if (pResource.CanBeStreamed())
 	{
 
-		IStandard->base.pIF->pStreamMgr->RegisterInstanceCallback(pResource, this, 0, StreamingCallbackLoad, IMesh::StreamingCallbackActivate, IMesh::StreamingCallbackDeactivate, IMesh::StreamingCallbackUnload);
+		IStandard->base.pIF->pStreamMgr->RegisterInstanceCallback(pResource.m_pResBase, this, 0, StreamingCallbackLoad, IMesh::StreamingCallbackActivate, IMesh::StreamingCallbackDeactivate, IMesh::StreamingCallbackUnload);
 	}
 	int groupIndex = IObject::GetStreamGroupIndexForObject(this);
 	if (groupIndex != -1)

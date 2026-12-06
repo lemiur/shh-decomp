@@ -180,167 +180,167 @@ void IInvestigationPuzzle_BlockSlider::Prop_Serialize() // FUNCTION: SHH 0x10e76
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IInvestigationPuzzle_BlockSlider::ActionStart() // FUNCTION: SHH 0x10e76da0
+{
+	IInvestigationFocusPoint* pFP = m_pInvestigation->GetActiveFocusPoint();
+	TXML2DGridLocation location(1, 1);
+	if (!pFP)
+	{
+		IInvestigationFocusPoint* pDefaultFP = GetPuzzleControllerData()->GetFocusPointGrid().GetFocusPointRef(location)->GetFocusPoint();
+		m_pInvestigation->SelectNewFocus(pDefaultFP);
+		return;
+	}
+	TXML2DGridLocation currentFPlocation = pFP->GetState()->GetLocation();
+	TArray<TXML2DGridLocation> dPieceLocations;
+	TXMLBlockSliderPiece* pPiece = 0;
+	TXML2DGridLocation adjacentlocation;
+	int maxdepth;
+	if (currentFPlocation.IsValidLocation())
+	{
+		pPiece = GetPuzzleControllerData()->GetPiece(currentFPlocation);
+		adjacentlocation = pPiece->m_location;
+		switch (m_LastInput)
+		{
+		case INPUT_RSTICK_LT:
+			adjacentlocation.SetXCoord(adjacentlocation.x - 1);
+			maxdepth = adjacentlocation.x + 1;
+			break;
+		case INPUT_RSTICK_RT:
+			adjacentlocation.SetXCoord(adjacentlocation.x + 1);
+			maxdepth = GetPuzzleControllerData()->GetFocusPointGrid().GetGridXSize() - adjacentlocation.x;
+			break;
+		case INPUT_RSTICK_UP:
+			adjacentlocation.SetYCoord(adjacentlocation.GetYCoord() - 1);
+			maxdepth = adjacentlocation.GetYCoord() + 1;
+			break;
+		case INPUT_RSTICK_DN:
+			adjacentlocation.SetYCoord(adjacentlocation.GetYCoord() + 1);
+			maxdepth = GetPuzzleControllerData()->GetFocusPointGrid().GetGridYSize() - adjacentlocation.GetYCoord();
+			break;
+		}
+		pPiece->GetMyGridLocations(adjacentlocation, dPieceLocations);
+	}
+	if (dPieceLocations.Length())
+	{
+		TArray<TXML2DGridLocation> dEmptyLocations;
+		for (int depth = 0; depth < maxdepth; ++depth)
+		{
+			for (int i = 0; i < dPieceLocations.Length(); ++i)
+			{
+				TXML2DGridLocation testlocation = dPieceLocations[i];
+				switch (m_LastInput)
+				{
+				case INPUT_RSTICK_LT:
+					testlocation.SetXCoord(testlocation.x - depth);
+					break;
+				case INPUT_RSTICK_RT:
+					testlocation.SetXCoord(testlocation.x + depth);
+					break;
+				case INPUT_RSTICK_UP:
+					testlocation.SetYCoord(testlocation.GetYCoord() - depth);
+					break;
+				case INPUT_RSTICK_DN:
+					testlocation.SetYCoord(testlocation.GetYCoord() + depth);
+					break;
+				}
+				TXMLBlockSliderPiece* pTestPiece = GetPuzzleControllerData()->GetPiece(testlocation);
+				if (pTestPiece && pTestPiece != pPiece)
+				{
+					IInvestigationFocusPoint* pNewFP = GetPuzzleControllerData()->GetFocusPointGrid().GetFocusPointRef(testlocation)->GetFocusPoint();
+					m_pInvestigation->SelectNewFocus(pNewFP);
+					GetPuzzleControllerData()->GetFocusPointGrid().GetFocusPointRef(testlocation)->GetFocusPoint()->Activate();
+					return;
+				}
+				else if (!pTestPiece && depth == 0)
+				{
+					dEmptyLocations.Add(dPieceLocations[i]);
+				}
+			}
+		}
+		if (dEmptyLocations.Length() && pPiece)
+		{
+			int maxX = GetPuzzleControllerData()->GetFocusPointGrid().GetGridXSize() - 1;
+			int maxY = GetPuzzleControllerData()->GetFocusPointGrid().GetGridYSize() - 1;
+			switch (m_LastInput)
+			{
+			case INPUT_RSTICK_LT:
+			case INPUT_RSTICK_RT:
+			{
+				TXML2DGridLocation Scanlocation = dEmptyLocations[0];
+				for (int y = dEmptyLocations[0].GetYCoord() - 1; y >= 0; --y)
+				{
+					Scanlocation.y = y;
+					if (Scanlocation.ValidateData(maxX, maxY))
+					{
+						TXMLBlockSliderPiece* pTestPiece = GetPuzzleControllerData()->GetPiece(Scanlocation);
+						if (pTestPiece && pTestPiece != pPiece)
+						{
+							IInvestigationFocusPoint* pNewFP = GetPuzzleControllerData()->GetFocusPointGrid().GetFocusPointRef(Scanlocation)->GetFocusPoint();
+							m_pInvestigation->SelectNewFocus(pNewFP);
+							GetPuzzleControllerData()->GetFocusPointGrid().GetFocusPointRef(Scanlocation)->GetFocusPoint()->Activate();
+							return;
+						}
+					}
+				}
+				Scanlocation = dEmptyLocations[0];
+				for (int y = dEmptyLocations[0].GetYCoord() + 1; y <= maxY; ++y)
+				{
+					Scanlocation.y = y;
+					if (Scanlocation.ValidateData(maxX, maxY))
+					{
+						TXMLBlockSliderPiece* pTestPiece = GetPuzzleControllerData()->GetPiece(Scanlocation);
+						if (pTestPiece && pTestPiece != pPiece)
+						{
+							IInvestigationFocusPoint* pNewFP = GetPuzzleControllerData()->GetFocusPointGrid().GetFocusPointRef(Scanlocation)->GetFocusPoint();
+							m_pInvestigation->SelectNewFocus(pNewFP);
+							GetPuzzleControllerData()->GetFocusPointGrid().GetFocusPointRef(Scanlocation)->GetFocusPoint()->Activate();
+							return;
+						}
+					}
+				}
+				break;
+			}
+			case INPUT_RSTICK_UP:
+			case INPUT_RSTICK_DN:
+			{
+				TXML2DGridLocation Scanlocation = dEmptyLocations[0];
+				for (int x = dEmptyLocations[0].GetXCoord() - 1; x >= 0; --x)
+				{
+					Scanlocation.x = x;
+					if (Scanlocation.ValidateData(maxX, maxY))
+					{
+						TXMLBlockSliderPiece* pTestPiece = GetPuzzleControllerData()->GetPiece(Scanlocation);
+						if (pTestPiece && pTestPiece != pPiece)
+						{
+							IInvestigationFocusPoint* pNewFP = GetPuzzleControllerData()->GetFocusPointGrid().GetFocusPointRef(Scanlocation)->GetFocusPoint();
+							m_pInvestigation->SelectNewFocus(pNewFP);
+							GetPuzzleControllerData()->GetFocusPointGrid().GetFocusPointRef(Scanlocation)->GetFocusPoint()->Activate();
+							return;
+						}
+					}
+				}
+				Scanlocation = dEmptyLocations[0];
+				for (int x = dEmptyLocations[0].GetXCoord() + 1; x <= maxX; ++x)
+				{
+					Scanlocation.x = x;
+					if (Scanlocation.ValidateData(maxX, maxY))
+					{
+						TXMLBlockSliderPiece* pTestPiece = GetPuzzleControllerData()->GetPiece(Scanlocation);
+						if (pTestPiece && pTestPiece != pPiece)
+						{
+							IInvestigationFocusPoint* pNewFP = GetPuzzleControllerData()->GetFocusPointGrid().GetFocusPointRef(Scanlocation)->GetFocusPoint();
+							m_pInvestigation->SelectNewFocus(pNewFP);
+							GetPuzzleControllerData()->GetFocusPointGrid().GetFocusPointRef(Scanlocation)->GetFocusPoint()->Activate();
+							return;
+						}
+					}
+				}
+				break;
+			}
+			}
+		}
+	}
+}
 
 bool IInvestigationPuzzle_BlockSlider::ActionTick(float elapsed) // FUNCTION: SHH 0x10e77bc0
 {
@@ -1088,7 +1088,7 @@ void TXMLBlockSliderPiece::Remove_DescriptionTID() // FUNCTION: SHH 0x10e7a350
 }
 
 // GLOBAL: SHH 0x118fc82c
-static const char* g_pBlockSliderPieceOrientationStrings[] =
+static const char* g_pCurPieceSliderPieceOrientationStrings[] =
 {
 	"Forward",
 	"Right",
@@ -1099,9 +1099,9 @@ static const char* g_pBlockSliderPieceOrientationStrings[] =
 
 EBlockSliderPieceOrientation TXMLBlockSliderPiece::GetOrientationFromString(const char* orientation) // FUNCTION: SHH 0x10e79cf0 // Open. The original-path check must resolve the file-local orientation string table.
 {
-	for (int i = 0; g_pBlockSliderPieceOrientationStrings[i]; ++i)
+	for (int i = 0; g_pCurPieceSliderPieceOrientationStrings[i]; ++i)
 	{
-		if (StrICmp(g_pBlockSliderPieceOrientationStrings[i], orientation) == 0)
+		if (StrICmp(g_pCurPieceSliderPieceOrientationStrings[i], orientation) == 0)
 			return static_cast<EBlockSliderPieceOrientation>(i);
 	}
 	return INVALID_ORIENTATION;
