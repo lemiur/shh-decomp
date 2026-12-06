@@ -1,11 +1,11 @@
 #include "StdMem_util.h"
 #include "StdTrivialMemoryPool.h"
 #include "StdAssert.h"
+#include "StdSimple.h"
 #include "StdMem_Track.h"
 
 static bool s_bTrackSystemMemory;
 static TSystemMemoryTracker gExtendedSystemMemory;
-static unsigned int g_systemMemoryAllocatedBytes; // guess: aggregate byte counter for system allocations.
 
 
 
@@ -100,52 +100,55 @@ inline void TSystemMemoryTracker::Query(short minIndex, short maxIndex, bool (*c
 
 
 }
-void TSystemMemoryTracker::LogCat(const TMemoryCategory* pCat) // STUB: SHH 0x100fc380 // Open. The per-category logging loop still needs the retail formatting and counters.
+inline void TSystemMemoryTracker::LogCat(const TMemoryCategory* pCat) // FUNCTION: SHH 0x100fc380
 {
-	// Per-category allocation totals and log formatting still need reconstruction.
-
-
-
-
-
-
-
-
+	for (int i = 0; i < m_nNodeAllocatedLists; i++)
+	{
+		TSystemMemoryNode* pNode = m_dNodeAllocatedLists[i];
+		for (int j = 0; j < SYSTEM_MEMORY_NODES_PER_BLOCK; j++, pNode++)
+		{
+			if (!pNode->m_inFreeList && pNode->m_pCategory == pCat)
+			{
+				Log(TErrorString("\tSize = %7d    Seq = %6d", pNode->m_size, pNode->m_sequentialIndex));
+			}
+		}
+	}
 }
-void TSystemMemoryTracker::LogGroup(const TMemoryGroup, bool) // STUB: SHH 0x100fc4b0 // Open. The group logging loop still needs the retail aggregation and formatting.
+inline void TSystemMemoryTracker::LogGroup(const TMemoryGroup group, bool refinedMemory) // FUNCTION: SHH 0x100fc4b0
 {
-	// Per-group totals and refinement filtering still need reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	int count = 0;
+	int bytes = 0;
+	for (int i = 0; i < m_nNodeAllocatedLists; i++)
+	{
+		TSystemMemoryNode* pNode = m_dNodeAllocatedLists[i];
+		for (int j = 0; j < SYSTEM_MEMORY_NODES_PER_BLOCK; j++, pNode++)
+		{
+			if (!pNode->m_inFreeList && pNode->m_pCategory->group == group && (pNode->m_refinement != 0) == refinedMemory)
+			{
+				count++;
+				bytes += pNode->m_size;
+			}
+		}
+	}
+	if (count == 0)
+		return;
+	Log("===========");
+	Log(TErrorString("%d SYSTEM allocs, %d bytes", count, bytes));
+	count = 0;
+	bytes = 0;
+	for (int i = 0; i < m_nNodeAllocatedLists; i++)
+	{
+		TSystemMemoryNode* pNode = m_dNodeAllocatedLists[i];
+		for (int j = 0; j < SYSTEM_MEMORY_NODES_PER_BLOCK; j++, pNode++)
+		{
+			if (!pNode->m_inFreeList && pNode->m_pCategory->group == group && (pNode->m_refinement != 0) == refinedMemory)
+			{
+				Log(TErrorString("\tSize = %7d    Seq = %6d", pNode->m_size, pNode->m_sequentialIndex));
+			}
+		}
+	}
 }
-inline void TSystemMemoryTracker::Allocate(unsigned int size, void* pBuffer) // STUB: SHH 0x100fc7a0 // Open. The tracking path still differs in its bucket and reentry checks.
+inline void TSystemMemoryTracker::Allocate(unsigned int size, void* pBuffer) // FUNCTION: SHH 0x100fc7a0
 {
 	if (!m_initialized)
 		Init();
@@ -165,6 +168,13 @@ inline void TSystemMemoryTracker::Allocate(unsigned int size, void* pBuffer) // 
 	pNode->m_inFreeList = false;
 	pNode->m_sequentialIndex = m_sequentialCount++;
 
+	static int s_compare = 0;
+	if (pNode->m_sequentialIndex == s_compare)
+	{
+		// NOTE: original debug breakpoint trap (dead store kept by /Od).
+		int a = 5;
+	}
+
 	if (pNode->m_pCategory)
 	{
 		unsigned int alignedSize = (size + 31) & ~15;
@@ -173,58 +183,48 @@ inline void TSystemMemoryTracker::Allocate(unsigned int size, void* pBuffer) // 
 		pNode->m_pCategory->systemAlloc_bytes += alignedSize;
 		pNode->m_pCategory->systemAlloc_count++;
 	}
-	g_systemMemoryAllocatedBytes += (size + 31) & ~15;
+	g_memoryPeakAllocation_Physical += (size + 31) & ~15;
 	m_nAllocated++;
-
-
-
-
-
-
-
-
-
-
-
 }
-void TSystemMemoryTracker::Free(void* pBuffer) // STUB: SHH 0x100fca30 // Open. The free-list unlink and tracker counter updates still need reconstruction.
+inline void TSystemMemoryTracker::Free(void* pBuffer) // FUNCTION: SHH 0x100fca30
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	unsigned int hashIndex = reinterpret_cast<unsigned int>(pBuffer) % SYSTEM_MEMORY_HASH_BUCKETS;
+	TSystemMemoryNode* pPrev = 0;
+	TSystemMemoryNode* pScan = m_hashTable[hashIndex];
+	while (pScan)
+	{
+		if (pScan->m_pAddress == pBuffer)
+			break;
+		pPrev = pScan;
+		pScan = pScan->m_pHashNext;
+	}
+	if (!pScan)
+		return;
+	if (pPrev)
+		pPrev->m_pHashNext = pScan->m_pHashNext;
+	else
+		m_hashTable[hashIndex] = pScan->m_pHashNext;
+	pScan->m_pListNext = m_pFree;
+	pScan->m_inFreeList = true;
+	m_pFree = pScan;
+	if (pScan->m_pCategory)
+	{
+		unsigned int size = (pScan->m_size + 31) & ~15;
+		pScan->m_pCategory->current -= size;
+		pScan->m_pCategory->countAllocs--;
+		pScan->m_pCategory->systemAlloc_bytes -= size;
+		pScan->m_pCategory->systemAlloc_count--;
+	}
+	g_memoryPeakAllocation_Physical -= (pScan->m_size + 31) & ~15;
+	m_nAllocated--;
 }
+
+
+
+
+
+
+
 
 
 
@@ -255,13 +255,13 @@ void StdSystemMemTracker::QueryRefinementCategory(short minIndex, short maxIndex
 
 
 
-void StdSystemMemTracker::LogSystem(const TMemoryCategory* pCat) // STUB: SHH 0x100fbcd0 // Open. The category logging call agrees, but the retail wrapper reserves additional stack space.
+void StdSystemMemTracker::LogSystem(const TMemoryCategory* pCat) // FUNCTION: SHH 0x100fbcd0
 {
 	if (s_bTrackSystemMemory) gExtendedSystemMemory.LogCat(pCat);
 }
 
 
-void StdSystemMemTracker::LogSystem(TMemoryGroup group, bool refinedMemory) // STUB: SHH 0x100fbd00 // Open. The group logging call agrees, but the retail wrapper reserves additional stack space.
+void StdSystemMemTracker::LogSystem(TMemoryGroup group, bool refinedMemory) // FUNCTION: SHH 0x100fbd00
 {
 	if (s_bTrackSystemMemory) gExtendedSystemMemory.LogGroup(group, refinedMemory);
 }
@@ -290,7 +290,7 @@ void StdSystemMemTracker::Reset(void* pStartAddress, int lengthOfBlock) // FUNCT
 }
 
 
-bool StdSystemMemTracker::Register(void* address, unsigned int size) // STUB: SHH 0x100fbdf0 // Open. The pool check and registration calls agree, but the retail wrapper reserves additional stack space.
+bool StdSystemMemTracker::Register(void* address, unsigned int size) // FUNCTION: SHH 0x100fbdf0
 {
 	if (TTrivialMemoryPool::GetActiveMemoryPool())
 		return true;

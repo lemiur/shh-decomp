@@ -76,5 +76,6 @@ namespace StdSystemMemTracker
 
 short Mem_GetRefinementCategory();
 void Mem_SetRefinementCategory(short category);
+extern unsigned int g_memoryPeakAllocation_Physical;
 
 #endif

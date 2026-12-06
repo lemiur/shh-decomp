@@ -146,11 +146,11 @@ void TPlatformDataFactory::Initialize() // FUNCTION: SHH 0x10c9dfc0
 		m_data.SetDivisor(101);
 }
 
-void TPlatformDataFactory::OnMapUnload() // STUB: SHH 0x10c9dff0 // Iterator comparison and deletion temporaries still produce a different stack frame.
+void TPlatformDataFactory::OnMapUnload() // FUNCTION: SHH 0x10c9dff0
 {
 	Clean();
-	THash<TDataEntry>::iterator it(&m_data);
-	while (it != m_data.end())
+	THash<TDataEntry>::iterator it = m_data.begin();
+	while (it != THash<TDataEntry>::iterator())
 	{
 		TDataEntry& entry = it.second();
 		if (!entry.m_pData)
@@ -164,7 +164,7 @@ void TPlatformDataFactory::OnMapUnload() // STUB: SHH 0x10c9dff0 // Iterator com
 			TAsyncFileData* pData = static_cast<TAsyncFileData*>(entry.m_pData);
 			entry.m_pData = 0;
 			delete pData;
-			break;
+			// NOTE: original omits break and falls through (m_pData is already 0, so the next delete is a no-op).
 		}
 		case PLATFORM_MEMORY_FILE:
 		{

@@ -63,27 +63,27 @@ void TThreadManager::Init() // FUNCTION: SHH 0x10cbbbc0
 
 
 
-void TThreadManager::Shutdown() // STUB: SHH 0x10cbbcd0 // Open. The owned-thread release loop still differs in cleanup and exception handling.
+void TThreadManager::Shutdown() // FUNCTION: SHH 0x10cbbcd0
 {
 	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_GLOBAL));
 	if (s_bInitialized)
 	{
-		for (int i = 0; i < s_numThreadSlots; i++)
+		int entry = s_numThreadSlots;
+		TThreadInfo* pThreadInfo = s_threads;
+		while (entry--)
 		{
-			TThreadInfo& info = s_threads[i];
-			if (info.m_pThread && (info.m_flags & ThreadOwnedByManager))
+			if (pThreadInfo->m_pThread && (pThreadInfo->m_flags & ThreadOwnedByManager))
 			{
-				info.m_pThread->Exit();
-				delete info.m_pThread;
+				pThreadInfo->m_pThread->Exit();
+				delete pThreadInfo->m_pThread;
+				pThreadInfo->m_pThread = NULL;
 			}
+			pThreadInfo++;
 		}
 		Reset();
 		FreeThreadLocalStorage();
-		s_bInitialized = false;
 	}
-
-
-
+	s_bInitialized = false;
 
 
 
