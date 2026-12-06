@@ -212,7 +212,17 @@ void ICameraControlManager::PreCache() // FUNCTION: SHH 0x1048df70
 
 
 
+static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 
+void ICameraControlManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1048df90
+{
+	if (mPendingUnTrigger)
+	{
+		if (mPendingUnTriggerCamera)
+			SendTrigger(mPendingUnTriggerCamera, true);
+		mPendingUnTrigger = false;
+	}
+	GetCameraControlData(m_camData);
 
 
 
@@ -227,25 +237,93 @@ void ICameraControlManager::PreCache() // FUNCTION: SHH 0x1048df70
 
 
 
+	static TMatrix4 camMat;
 
+	if (TCamComAnimatedCamera::AnimatedCameraPlaying(true) && m_maxPriority < CAM_PRIO_LD)
+	{
+		camMat = TCamComAnimatedCamera::GetAnimatedCameraMatrix();
 
 
+		m_camData.m_pos = camMat.rl;
 
+		m_camData.m_foc = camMat.rl + camMat.rz;
+	}
+	else
+	{
+		m_camData.GetMat(camMat);
+	}
 
+	unsigned int nShakes = m_activeScreenShakes.Length();
+	for (unsigned int i = 0; i < nShakes; ++i)
+	{
 
 
+		m_activeScreenShakes.At(i)->UpdateCamera(camMat);
+	}
 
 
 
+	Debug_CameraCheck(TGO::Time_GetTrueElapsed());
 
+	if (m_Debug_IsCameraLocked)
+	{
+		if (m_Debug_LockedInObjectCamera)
+		{
+			IObject* pObj = TGO::GetObject(m_Debug_ObjectCameraFocusId, false);
+			if (pObj)
+			{
+				Mtx_SetWorld(m_Debug_LockedCameraMatrix * pObj->Mtx_GetWorld(), true);
+			}
+			else
+				m_Debug_LockedInObjectCamera = false;
+		}
+		else
+			Mtx_SetWorld(m_Debug_LockedCameraMatrix, true);
+	}
+	else if (m_CameraMode == 2)
+	{
+		TMatrix4 DebugCamera(Mtx_GetWorld());
+		Debug_ObjectCameraUpdate(TGO::Time_GetTrueElapsed(), DebugCamera);
+		Mtx_SetWorld(DebugCamera, true);
+	}
+	else if (m_CameraMode == 1)
+	{
+		TMatrix4 DebugCamera(Mtx_GetWorld());
+		Debug_CameraUpdate(TGO::Time_GetTrueElapsed(), DebugCamera);
+		Mtx_SetWorld(DebugCamera, true);
+	}
+	else
+	{
+		if (m_IsCameraLocked)
+		{
+		}
+		else
+		{
+			Mtx_SetWorld(camMat, true);
+		}
+	}
+	if (!m_IsCameraCached)
+		m_CachedCameraMatrix = Mtx_GetWorld();
 
+	if (m_blender.IsActive() && (!TGO::InTimeFreezeMode() || TGO::IsFrozenTimeStepped()))
+	{
+		m_blender.Tick(params.elapsed);
+		if (!m_blender.IsActive())
+		{
+			m_blender.m_from->Event_BlendFinal(false);
+			m_blender.m_to->Event_BlendFinal(true);
+		}
+	}
 
+	if (m_effect.IsActive())
+		m_effect.Tick(params.elapsed);
 
 
 
 
 
 
+}
 
 
 
@@ -263,142 +341,64 @@ void ICameraControlManager::PreCache() // FUNCTION: SHH 0x1048df70
 
 
 
+void ICameraControlManager::Debug_AdjustFrozenCamera(float time, TMatrix4& mat) // STUB: SHH 0x1048e5a0 // needs inline TVector2::operator*= in StdMathVector.h:313
+{
+	float fScale = time * 150.0;
+	ICameraControlManager* pManager = TGO::GetCameraManager();
+	bool isMouse;
+	TVector moveInput;
+	TVector2 rotInput;
+	TVector2 fovZoom;
+	pManager->GetCameraInput(isMouse, moveInput, rotInput, fovZoom, false, false, 4);
+	if (IEngine()->Input()->DebugKeyState(0x2a))
+		moveInput *= 10.0f;
+	if (IEngine()->Input()->DebugKeyState(0x1d))
+	{
+		moveInput /= 10.0f;
+		rotInput /= 10.0f;
+	}
+	static bool bSlowMode = false;
+	static bool bCapsDown = false;
+	if (IEngine()->Input()->DebugKeyState(0x3a))
+	{
+		if (!bCapsDown)
+			bSlowMode = !bSlowMode;
+		bCapsDown = true;
+	}
+	else
+		bCapsDown = false;
 
+	unsigned char inputStream = static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream);
+	if (TGO::GetButton(8, inputStream, false))
+	{
+		moveInput *= 0.5f;
+		rotInput.x = 0.5f * rotInput.x;
+		rotInput.y = 0.5f * rotInput.y;
+	}
+	if (bSlowMode)
+	{
+		moveInput /= 10.0f;
+		rotInput /= 10.0f;
+	}
 
+	TVector pos(mat.rl);
 
+	mat.rl.Zero();
+	ApplyRotation(mat, mat.rx, rotInput.y * -0.02f * fScale);
 
 
 
 
 
+	ApplyRotation(mat, TVector(0.0f, 1.0f, 0.0f), rotInput.x * -0.02f * fScale);
+	mat.Normalize();
 
+	mat.rl = pos;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	mat.rl += mat.rx * moveInput.x * fScale;
+	mat.rl += mat.ry * moveInput.y * fScale;
+	mat.rl += mat.rz * moveInput.z * fScale;
+}
 
 
 
@@ -1814,7 +1814,7 @@ void ICameraControlManager::AddDefaultCameras() // STUB: SHH 0x10494c90 -- 1176/
 }
 
 
-static inline TEInterface* IEngine() { return IStandard->base.pIF; }
+
 void ICameraControlManager::ReloadDefaultCameras() // FUNCTION: SHH 0x10495130
 {
 	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML)
@@ -2084,58 +2084,58 @@ void ICameraControlManager::Prop_SerializeControllerItems(TScriptDef* pScriptDef
 
 
 
+#define DESTROY_CAMERA_TRAIT(Id, Component) case Id: if (TraitDestroy.GetData()) Component::Destructor(TraitDestroy.GetData()); TraitDestroy.SetData(0, 0); break;
+#define CONSTRUCT_CAMERA_TRAIT(Id, Component) case Id: TraitConstruct.SetData(Id, Component::Constructor()); ASSERT(TraitConstruct.GetData()); break;
+void ICameraControlManager::SetTrait(unsigned int nTrait, TCameraControlComponentController& Dst) // FUNCTION: SHH 0x10496030
+{
+	TCameraControlComponentController& TraitDestroy = Dst;
+	switch (TraitDestroy.GetTrait()) {
+	case 0: TraitDestroy.SetData(0, 0); break;
+		DESTROY_CAMERA_TRAIT(1, TCamComPrimaryFocusList)
+		DESTROY_CAMERA_TRAIT(2, TCamComPositioning)
+		DESTROY_CAMERA_TRAIT(3, TCamComConstrainDistance)
+		DESTROY_CAMERA_TRAIT(4, TCamComConstrainPosition)
+		DESTROY_CAMERA_TRAIT(5, TCamComConstrainRotation)
+		DESTROY_CAMERA_TRAIT(6, TCamComConstrainFOV)
+		DESTROY_CAMERA_TRAIT(7, TCamComControlOrientation)
+		DESTROY_CAMERA_TRAIT(8, TCamComControlPivot)
+		DESTROY_CAMERA_TRAIT(9, TCamComCollideGeometry)
+		DESTROY_CAMERA_TRAIT(10, TCamComSmoothing)
+		DESTROY_CAMERA_TRAIT(11, TCamComFraming)
+		DESTROY_CAMERA_TRAIT(12, TCamComLookAhead)
+		DESTROY_CAMERA_TRAIT(13, TCamComBlending)
+		DESTROY_CAMERA_TRAIT(14, TCamComFirstPerson)
+		DESTROY_CAMERA_TRAIT(16, TCamComAnimatedCamera)
+		DESTROY_CAMERA_TRAIT(17, TCamComOmniNavigation)
+	default: TraitDestroy.SetData(0, 0); break;
+	}
+	TCameraControlComponentController& TraitConstruct = Dst;
 
+	TraitConstruct.SetData(nTrait, 0);
 
+	switch (TraitConstruct.GetTrait()) {
+	case 0: TraitConstruct.SetData(0, 0); break;
+		CONSTRUCT_CAMERA_TRAIT(1, TCamComPrimaryFocusList)
+		CONSTRUCT_CAMERA_TRAIT(2, TCamComPositioning)
+		CONSTRUCT_CAMERA_TRAIT(3, TCamComConstrainDistance)
+		CONSTRUCT_CAMERA_TRAIT(4, TCamComConstrainPosition)
+		CONSTRUCT_CAMERA_TRAIT(5, TCamComConstrainRotation)
+		CONSTRUCT_CAMERA_TRAIT(6, TCamComConstrainFOV)
+		CONSTRUCT_CAMERA_TRAIT(7, TCamComControlOrientation)
+		CONSTRUCT_CAMERA_TRAIT(8, TCamComControlPivot)
+		CONSTRUCT_CAMERA_TRAIT(9, TCamComCollideGeometry)
+		CONSTRUCT_CAMERA_TRAIT(10, TCamComSmoothing)
+		CONSTRUCT_CAMERA_TRAIT(11, TCamComFraming)
+		CONSTRUCT_CAMERA_TRAIT(12, TCamComLookAhead)
+		CONSTRUCT_CAMERA_TRAIT(13, TCamComBlending)
+		CONSTRUCT_CAMERA_TRAIT(14, TCamComFirstPerson)
+		CONSTRUCT_CAMERA_TRAIT(16, TCamComAnimatedCamera)
+		CONSTRUCT_CAMERA_TRAIT(17, TCamComOmniNavigation)
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	default: TraitConstruct.SetData(-1, 0); break;
+	} }
+#undef CONSTRUCT_CAMERA_TRAIT
+#undef DESTROY_CAMERA_TRAIT
 // The copy cases repeat the same assertion and typed assignment.
 #define COPY_CAMERA_TRAIT(Id, Component) case Id: ASSERT(CopyTraitDst.GetData()); *static_cast<Component*>(CopyTraitDst.GetData()) = static_cast<const Component&>(CopyTraitSrc); break;
 void ICameraControlManager::CopyTrait(const unsigned int Trait, const TCameraControlComponentBase& Src, TCameraControlComponentController& Dst) // STUB: SHH 0x10496d80 // Retail calls TCamComFirstPerson::operator= out of line in case 14; ours expands it (frame 0xa4 vs 0x9c). The other 15 cases match.
@@ -2204,75 +2204,75 @@ void ICameraControlManager::InitCombatEffectCamera() // FUNCTION: SHH 0x10497580
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICameraControlManager::SetCombatEffectCamera(bool bOn, float zoomLevel, float distVsFOV, float interpTime, bool bIncludePlayer, float playerYOff, ICharacter* pEnemy, float enemyYOff, float maxRelDegrees) // STUB: SHH 0x104975b0 // IInstancePtr::operator=(T*) copies pEnemy to pInstance local
+{
+	ICameraControl* pCamera = FindDefaultCamera("combateffect");
+
+	if (pCamera && bOn != pCamera->m_bTriggered)
+	{
+
+
+
+	if (bOn)
+	{
+
+		TCameraControlComponentBase* pComp = pCamera->FindComponent(1);
+
+		TCamComPrimaryFocusList* pFocusList = static_cast<TCamComPrimaryFocusList*>(pComp);
+		pFocusList->m_dFocusList.Clear();
+		if (bIncludePlayer)
+		{
+			TPrimaryFocus pf;
+			IObject* pPlayer = TGO::GetPlayer();
+			pf.m_point.m_pObject = pPlayer;
+			pf.m_point.m_objId = pPlayer->GetID();
+			pf.m_point.m_offset.Get().y = playerYOff;
+			pFocusList->m_dFocusList.Add(pf);
+		}
+
+		if (pEnemy)
+		{
+			TPrimaryFocus pf;
+			pf.m_point.m_pObject = pEnemy;
+			pf.m_point.m_objId = pEnemy->GetID();
+			pf.m_point.m_offset.Get().y = enemyYOff;
+			pFocusList->m_dFocusList.Add(pf);
+		}
+		if (bIncludePlayer && pEnemy)
+		{
+			TPrimaryFocus& pf0 = pFocusList->m_dFocusList[0];
+			TPrimaryFocus& pf1 = pFocusList->m_dFocusList[1];
+			pf0.m_point.Update();
+			pf1.m_point.Update();
+
+
+
+
+			TVector p0; pf0.m_point.GetPoint(p0);
+			TVector p1; pf1.m_point.GetPoint(p1);
+			TVector camPos = m_camData.m_pos;
+			p0.y = p1.y = camPos.y = 0.0f;
+
+			TVector mid = (p0 + p1) * 0.5f;
+			TVector toCam = mid - camPos; toCam.Normalize();
+			TVector between = p1 - p0; between.Normalize();
+			float dot = between.x * toCam.x + between.y * toCam.y + between.z * toCam.z;
+			float angle = 90.0f - (acosf(MClamp(MAbs(dot), -1.0f, 1.0f)) * 57.29578f);
+
+			if (angle > maxRelDegrees)
+				return;
+		}
+
+
+		pComp = pCamera->FindComponent(11);
+		TCamComFraming* pFraming = static_cast<TCamComFraming*>(pComp);
+		pFraming->m_distVsFov = distVsFOV;
+		pFraming->m_frameSize = zoomLevel;
+		pComp = pCamera->FindComponent(13);
+		TCamComBlending* pBlending = static_cast<TCamComBlending*>(pComp);
+		pBlending->m_dBlenderList[0].m_interpTime.Set(ITP_FASTSLOW, interpTime);
+	}
+	SendTrigger(pCamera, !bOn); } }
 
 
 
@@ -2734,27 +2734,61 @@ bool ICameraControl::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int m
 
 
 
+void ICameraControl::GetCameraData(TControlInput& input) // STUB: SHH 0x10499730 // declined inline TVector::ValidNumbers (StdMathVector.h:210)
+{ ASSERT(m_camData.m_foc.ValidNumbers() && m_camData.m_pos.ValidNumbers());
 
+	static bool s_bDebugLog = false;
+	if (s_bDebugLog)
+	{
 
 
+		Log(TString("ICameraControl::GetCameraData: original camData: pos=<%.3f %.3f %.3f> fov=%.3f", m_camData.m_pos.x, m_camData.m_pos.y, m_camData.m_pos.z, m_camData.m_fov));
+	}
 
+	m_camData.m_elapsed = TGO::InTimeFreezeMode() ? TGO::Time_GetModifiedElapsed() : TGO::GetElapsedTimeThisFrame();
+	if (TGO::IsGameFrozen() && !TGO::IsFrozenTimeStepped())
+	{
+		input.m_moveInput.Zero();
+		input.m_rotInput.Set(0.0f, 0.0f);
+		input.m_fovZoom.Set(0.0f, 0.0f);
+		input.m_bUsingMouse = false;
 
+		m_camData.m_elapsed = 0.0f;
+	}
 
+	for (int i = 0, nComponents = m_dComponentList.Length(); i < nComponents; ++i)
+	{
+		if (m_dComponentList[i].GetData())
+		{
+			m_dComponentList[i].GetData()->ModifyCameraData(m_camData, input, m_bFirstTime);
+			ASSERT(m_camData.m_foc.ValidNumbers() && m_camData.m_pos.ValidNumbers());
 
 
+			if (s_bDebugLog)
+			{
 
 
 
 
+				Log(TString("  ICameraControl::GetCameraData: after %s: pos=<%.3f %.3f %.3f> foc=<%.3f %.3f %.3f> fov=%.3f", m_dComponentList[i].GetData()->XML_GetInstName(), m_camData.m_pos.x, m_camData.m_pos.y, m_camData.m_pos.z, m_camData.m_foc.x, m_camData.m_foc.y, m_camData.m_foc.z, m_camData.m_fov));
+			}
+		}
+	}
 
 
+	if (s_bDebugLog)
+	{
 
 
+		Log(TString("ICameraControl::GetCameraData: final camData: pos=<%.3f %.3f %.3f> fov=%.3f", m_camData.m_pos.x, m_camData.m_pos.y, m_camData.m_pos.z, m_camData.m_fov));
+	}
 
 
+	ASSERT(m_camData.m_foc.ValidNumbers() && m_camData.m_pos.ValidNumbers());
 
 
 
+	NormalizeCameraData();
 
 
 
@@ -2772,42 +2806,8 @@ bool ICameraControl::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int m
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_bFirstTime = false;
+}
 
 
 void ICameraControl::Event_PostBlendCamera(const TCamData& camData) // FUNCTION: SHH 0x10499d90
@@ -3494,3 +3494,4 @@ template void TXMLDataLoader::XML_SerializeBinaryOnlyIfNeeded<ICameraControl>(IC
 // FUNCTION: SHH 0x104a6a50 ??4ICameraControl@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x104a7e10 ??$UninitializedCopy@PAUTFileName@@PAU1@@opt@@YAXPAUTFileName@@00@Z
 
+// FUNCTION: SHH 0x1049ed80 ??_0TVector2@@QAEAAU0@M@Z
