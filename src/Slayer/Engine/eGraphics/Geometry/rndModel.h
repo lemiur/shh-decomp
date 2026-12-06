@@ -74,7 +74,7 @@ struct TRndPSDData
 
 struct TRndModel : public TRndDynamicRenderable
 {
-	friend struct TParticleSynthSlayerInterface;
+	friend struct TParticleSynthSlayerInterface; friend struct TRndKDTreeAgent;
 protected:
 	char* m_pName;
 	TIDString m_name;
