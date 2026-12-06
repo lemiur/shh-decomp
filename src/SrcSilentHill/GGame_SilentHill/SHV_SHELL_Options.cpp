@@ -214,6 +214,76 @@ void _UI::TUIOptionSliderScript::Init() // FUNCTION: SHH 0x10dac330
 {
 }
 
+bool _UI::TUIOptionSliderScript::Call(TIDString message) // FUNCTION: SHH 0x10dac340
+{
+	if (message == TIDStringLiteral("UpdateSliderList"))
+	{
+		UpdateSliderList();
+	}
+	else if (message == TIDStringLiteral("IncrementBrightness"))
+	{
+		IncrementSlider(Slider_Brightness, IStandard->base.pIF->pDynamicParams->gamma, -1.0f, 0.0f);
+		TRndDeviceManager::SetGammaAdjustment(IStandard->base.pIF->pDynamicParams->gamma);
+	}
+	else if (message == TIDStringLiteral("IncrementForceBrightness"))
+	{
+		IncrementSlider(Slider_ForceBrightness, IStandard->base.pIF->pDynamicParams->gamma, -1.0f, 0.0f);
+		TRndDeviceManager::SetGammaAdjustment(IStandard->base.pIF->pDynamicParams->gamma);
+	}
+	else if (message == TIDStringLiteral("IncrementMusic"))
+	{
+		IncrementSlider(Slider_MusicVolume, IStandard->base.pIF->pDynamicParams->soundVolumeMusic, 0.0f, 1.0f);
+	}
+	else if (message == TIDStringLiteral("IncrementVoice"))
+	{
+		IncrementSlider(Slider_VoiceVolume, IStandard->base.pIF->pDynamicParams->soundVolumeVoice, 0.0f, 1.0f);
+	}
+	else if (message == TIDStringLiteral("IncrementRadio"))
+	{
+		IncrementSlider(Slider_RadioVolume, ISilentHillRadio::s_globalRadioVolume, 0.0f, 1.0f);
+	}
+	else if (message == TIDStringLiteral("IncrementEffects"))
+	{
+		IncrementSlider(Slider_EffectsVolume, IStandard->base.pIF->pDynamicParams->soundVolumeFX, 0.0f, 1.0f);
+	}
+	else if (message == TIDStringLiteral("IncrementSensitivity"))
+	{
+		IncrementSlider(Slider_MouseSensitivity, IStandard->base.pIF->pDynamicParams->rMouseSpeed, 0.25f, 4.0f);
+	}
+	else if (message == TIDStringLiteral("DecrementBrightness"))
+	{
+		DecrementSlider(Slider_Brightness, IStandard->base.pIF->pDynamicParams->gamma, -1.0f, 0.0f);
+		TRndDeviceManager::SetGammaAdjustment(IStandard->base.pIF->pDynamicParams->gamma);
+	}
+	else if (message == TIDStringLiteral("DecrementForceBrightness"))
+	{
+		DecrementSlider(Slider_ForceBrightness, IStandard->base.pIF->pDynamicParams->gamma, -1.0f, 0.0f);
+		TRndDeviceManager::SetGammaAdjustment(IStandard->base.pIF->pDynamicParams->gamma);
+	}
+	else if (message == TIDStringLiteral("DecrementMusic"))
+	{
+		DecrementSlider(Slider_MusicVolume, IStandard->base.pIF->pDynamicParams->soundVolumeMusic, 0.0f, 1.0f);
+	}
+	else if (message == TIDStringLiteral("DecrementVoice"))
+	{
+		DecrementSlider(Slider_VoiceVolume, IStandard->base.pIF->pDynamicParams->soundVolumeVoice, 0.0f, 1.0f);
+	}
+	else if (message == TIDStringLiteral("DecrementRadio"))
+	{
+		DecrementSlider(Slider_RadioVolume, ISilentHillRadio::s_globalRadioVolume, 0.0f, 1.0f);
+	}
+	else if (message == TIDStringLiteral("DecrementEffects"))
+	{
+		DecrementSlider(Slider_EffectsVolume, IStandard->base.pIF->pDynamicParams->soundVolumeFX, 0.0f, 1.0f);
+	}
+	else if (message == TIDStringLiteral("DecrementSensitivity"))
+	{
+		DecrementSlider(Slider_MouseSensitivity, IStandard->base.pIF->pDynamicParams->rMouseSpeed, 0.25f, 4.0f);
+	}
+
+	return true;
+}
+
 _UI::TUIOptionSliderScript::TUIOptionSliderScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10dac290
 	: TUISilentHillScript(pMasterScript)
 {
@@ -278,6 +348,88 @@ bool _UI::TUIVideoScript::Call(TIDString message) // FUNCTION: SHH 0x10daeb20
 
 void _UI::TUIVideoScript::Tick(float elapsed) // FUNCTION: SHH 0x10daeb90
 {
+}
+
+void _UI::TUIVideoScript::ParseScriptMessage(TIDString scriptMessage) // STUB: SHH 0x10daeba0 (3063/3063, 1 extra 4-byte temp slot at ebp-0xd8 in DecrementResolution)
+{
+	if (scriptMessage == TIDStringLiteral("EnterMenu"))
+	{
+		ResetToCurrentValues();
+		UpdateText();
+	}
+	else if (scriptMessage == TIDStringLiteral("IncrementResolution"))
+	{
+		m_bSettingsChanged = true;
+		unsigned int prevRefresh = m_screenModes[m_resolutionIndex].m_refreshRates[m_refreshIndex];
+		m_resolutionIndex++;
+		if (m_resolutionIndex >= (unsigned int)m_screenModes.Length())
+			m_resolutionIndex = 0;
+		SetToPreviousRefresh(prevRefresh);
+		UpdateText();
+	}
+	else if (scriptMessage == TIDStringLiteral("DecrementResolution"))
+	{
+		m_bSettingsChanged = true;
+		unsigned int prevRefresh = m_screenModes[m_resolutionIndex].m_refreshRates[m_refreshIndex];
+		if (m_resolutionIndex > 0)
+			m_resolutionIndex--;
+		else
+			m_resolutionIndex = m_screenModes.Length() - 1;
+		SetToPreviousRefresh(prevRefresh);
+		UpdateText();
+	}
+	else if (scriptMessage == TIDStringLiteral("IncrementRefresh"))
+	{
+		m_bSettingsChanged = true;
+		m_refreshIndex++;
+		if (m_refreshIndex >= (unsigned int)m_screenModes[m_resolutionIndex].m_refreshRates.Length())
+			m_refreshIndex = 0;
+		UpdateText();
+	}
+	else if (scriptMessage == TIDStringLiteral("DecrementRefresh"))
+	{
+		m_bSettingsChanged = true;
+		if (m_refreshIndex > 0)
+			m_refreshIndex--;
+		else
+			m_refreshIndex = m_screenModes[m_resolutionIndex].m_refreshRates.Length() - 1;
+		UpdateText();
+	}
+	else if (scriptMessage == TIDStringLiteral("IncrementQuality"))
+	{
+		m_bSettingsChanged = true;
+		m_quality++;
+		if (m_quality >= 2)
+			m_quality = 0;
+		UpdateText();
+	}
+	else if (scriptMessage == TIDStringLiteral("DecrementQuality"))
+	{
+		m_bSettingsChanged = true;
+		if (m_quality > 0)
+			m_quality--;
+		else
+			m_quality = 1;
+		UpdateText();
+	}
+	else if (scriptMessage == TIDStringLiteral("AcceptSettings"))
+	{
+		if (IStandard->base.pIF->pDynamicParams->ScreenResWidth != (int)m_screenModes[m_resolutionIndex].m_width ||
+			IStandard->base.pIF->pDynamicParams->ScreenResHeight != (int)m_screenModes[m_resolutionIndex].m_height ||
+			IStandard->base.pIF->pDynamicParams->ScreenRefresh != (int)m_screenModes[m_resolutionIndex].m_refreshRates[m_refreshIndex] ||
+			IStandard->base.pIF->pDynamicParams->LowQualityShaders != (m_quality == 0))
+		{
+			g_ReloadVidRes = m_screenModes[m_resolutionIndex].m_width;
+			g_ReloadVidResH = m_screenModes[m_resolutionIndex].m_height;
+			g_ReloadRefresh = m_screenModes[m_resolutionIndex].m_refreshRates[m_refreshIndex];
+			g_ReloadLowQualityRendering = (m_quality == 0);
+			if (m_bSettingsChanged)
+			{
+				IStandard->base.pRelaunch(TString());
+			}
+			TGameManager::m_flags |= 1;
+		}
+	}
 }
 
 
