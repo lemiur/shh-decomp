@@ -136,7 +136,7 @@ public:
 
 	void SetRenderTarget(unsigned int idx, TRndTexture* pTexture, unsigned int mipLevel,
 		eRndCubeFaceID faceID, bool bUseBoundDepth);
-	TRndFrameBuffer();
+	TRndFrameBuffer() { Clear(); }
 	TRndFrameBuffer(TRndTexture* pTexture, const bool bUseBoundDepth);
 };
 

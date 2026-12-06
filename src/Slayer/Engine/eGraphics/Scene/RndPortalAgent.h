@@ -123,8 +123,8 @@ private:
 	void ClearVisibilityFlags();
 	void AssociateLightWithSectorsAndEnvironmentGeometry(TRndLight* pLight, TRndSector* pSector);
 public:
-	static const TVector& GetAllSectorsBottom();
-	static const TVector& GetAllSectorsTop();
+	static const TVector& GetAllSectorsBottom() { return s_allSectorsBottom; }
+	static const TVector& GetAllSectorsTop() { return s_allSectorsTop; }
 	static bool s_debugEnabledConditionalCull;
 	TRndPortalHull* m_pAntiHullStack;
 	int m_antiHullIndex;

@@ -378,33 +378,59 @@ bool TRndCamera::GetGPUClipPlane(unsigned char clipPlaneID, TPlane& plane) // FU
 		return false;
 	}
 }
-void TRndCamera::Update() // STUB: SHH 0x110df380 // The original PC camera state or lifetime path is incomplete.
+void TRndCamera::Update() // STUB: SHH 0x110df380 // 1888/1888 (99.8% when TMatrix4x4::operator* is inline): 1 /Ob1 inline slot on projectedTextureMatrix (Set vs copy ctor).
 {
+	ASSERTMSG(m_projection.m_near < m_projection.m_far, TErrorString("Invalid camera data! Near %f, Far %f\n", m_projection.m_near, m_projection.m_far));
 
 
+	Matrix4Inverse(&m_viewMatrix, &m_matrix);
 
 
 
 
 
+	float xScale, yScale;
+	if (!(m_usageFlags & 0x10))
+		BuildProjectionMatrix(xScale, yScale);
+	else
+	{
 
 
 
+		float tmpYScale = static_cast<float>(m_projection.m_fov * 0.5);
 
+		if (!(m_usageFlags & RND_CAMERA_UNK8) && !(m_usageFlags & RND_CAMERA_2D))
+		{
+			tmpYScale = static_cast<float>(tan(tmpYScale));
+		}
 
 
 
+		float tmpXScale = static_cast<float>(tmpYScale / m_projection.m_aspect);
 
+		xScale = tmpXScale;
+		yScale = tmpYScale;
+	}
 
 
 
+	TMatrix4x4 viewMtx4x4;
+	viewMtx4x4.Set(m_viewMatrix);
+	m_viewProjMatrix = viewMtx4x4 * m_projMatrix;
+	Matrix4x4Transpose(&m_transViewProjMatrix, &m_viewProjMatrix);
 
 
 
 
+	{
+		float halfWidth = static_cast<float>(m_textureViewport.width * 0.5);
+		float halfHeight = static_cast<float>(m_textureViewport.height * 0.5);
 
+		TMatrix4x4 textureMatrix;
+		textureMatrix.rx = TVector4(halfWidth, 0.0f, 0.0f, 0.0f);
 
 
+		textureMatrix.ry = TVector4(0.0f, -halfHeight, 0.0f, 0.0f);
 
 
 
@@ -425,15 +451,36 @@ void TRndCamera::Update() // STUB: SHH 0x110df380 // The original PC camera stat
 
 
 
+		float depthOffset = m_vpDepthOffset;
 
+		if (!(m_usageFlags & RND_CAMERA_2D))
+		{
+			static float s_perspBiasEpsilon = 0.00002f;
+			depthOffset -= GetDepthBias() * s_perspBiasEpsilon;
+		}
+		else
+		{
+			const float maxDepth = 16777215.0f;
+			float depthDeltaPerWorldUnit = static_cast<float>(maxDepth / (m_projection.m_far - m_projection.m_near));
+			static float s_orthoBiasEpsilon = 0.25f;
+			const float bias = static_cast<float>(GetDepthBias() * depthDeltaPerWorldUnit * s_orthoBiasEpsilon);
+			depthOffset -= bias / maxDepth;
+		}
 
 
 
 
+		textureMatrix.rz = TVector4(0.0f, 0.0f, m_vpDepthScale, 0.0f);
+		textureMatrix.rl = TVector4(m_textureViewport.x + halfWidth, m_textureViewport.y + halfHeight, depthOffset, 1.0f);
 
 
+		TMatrix4x4 screenMatrix = m_projMatrix * textureMatrix;
+		m_shaderTextureProjMatrix = screenMatrix;
+		TMatrix4x4 projectedTextureMatrix = viewMtx4x4 * screenMatrix;
 
 
+		Matrix4x4Transpose(&m_shaderTextureMatrix, &projectedTextureMatrix);
+	}
 
 
 
@@ -441,56 +488,10 @@ void TRndCamera::Update() // STUB: SHH 0x110df380 // The original PC camera stat
 
 
 
+	m_bIsDirty = false;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	BuildClipPlanesAndFrustumBox(xScale, yScale);
 }
 
 
@@ -671,50 +672,49 @@ void TRndCamera::BuildClipPlanesAndFrustumBox(const float xScale, const float yS
 
 
 
-void TRndCamera::BuildFrustumBox(const float nearPlane, const float farPlane, TVector* pBox) // STUB: SHH 0x110e09b0 // The projection or clipping math and its inline vector operations are incomplete.
+void TRndCamera::BuildFrustumBox(const float nearPlane, const float farPlane, TVector* pBox) // STUB: SHH 0x110e09b0 // 1759/1738 (96.0%): pBox[7] inlines TVector::Set while retail calls it (TVector copy ctor depth).
 {
+	if (m_bIsDirty)
+		Update();
 
+	const float recipXScale = static_cast<float>(1.0 / m_projMatrix.rx.x);
+	const float recipYScale = static_cast<float>(1.0 / m_projMatrix.ry.y);
 
+	float xNear, yNear, xFar, yFar;
 
+	if (!(m_usageFlags & RND_CAMERA_2D))
+	{
+		xNear = static_cast<float>(nearPlane * recipXScale);
+		yNear = static_cast<float>(nearPlane * recipYScale);
+		xFar = static_cast<float>(farPlane * recipXScale);
+		yFar = static_cast<float>(farPlane * recipYScale);
+	}
+	else
+	{
+		xNear = recipXScale;
+		yNear = recipYScale;
+		xFar = recipXScale;
+		yFar = recipYScale;
+	}
 
+	TVector p1(-xNear, -yNear, nearPlane);
+	TVector p2(-xNear, yNear, nearPlane);
+	TVector p3(xNear, yNear, nearPlane);
+	TVector p4(xNear, -yNear, nearPlane);
 
+	TVector p5(-xFar, -yFar, farPlane);
+	TVector p6(-xFar, yFar, farPlane);
+	TVector p7(xFar, yFar, farPlane);
+	TVector p8(xFar, -yFar, farPlane);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	pBox[0] = m_matrix * p1;
+	pBox[1] = m_matrix * p2;
+	pBox[2] = m_matrix * p3;
+	pBox[3] = m_matrix * p4;
+	pBox[4] = m_matrix * p5;
+	pBox[5] = m_matrix * p6;
+	pBox[6] = m_matrix * p7;
+	pBox[7] = m_matrix * p8;
 
 
 
@@ -1005,7 +1005,7 @@ void TRndCamera::SyncFromRenderer() // FUNCTION: SHH 0x110e1900
 
 
 
-template <class T> TRndVFX* DuplicateFX(T* pOriginal) // FUNCTION: SHH 0x110e3c50
+template <class T> inline TRndVFX* DuplicateFX(T* pOriginal) // FUNCTION: SHH 0x110e3c50
 {
 	T* pDup = new (TRndStackPool::Alloc(sizeof(T), RND_MEM_ALIGN_16)) T;
 	pDup->UnRegister();
@@ -1019,7 +1019,7 @@ template <class T> TRndVFX* DuplicateFX(T* pOriginal) // FUNCTION: SHH 0x110e3c5
 }
 
 
-void TRndCameraVFX::SynchronizeForMultithreading(TRndCameraVFX& original) // STUB: SHH 0x110e1910 // The effect or render-list state propagation path is incomplete.
+void TRndCameraVFX::SynchronizeForMultithreading(TRndCameraVFX& original) // FUNCTION: SHH 0x110e1910
 {
 	Reset();
 
@@ -1049,6 +1049,12 @@ void TRndCameraVFX::SynchronizeForMultithreading(TRndCameraVFX& original) // STU
 				pDupFX = DuplicateFX(static_cast<TRndVFXFog*>(pFX));
 				break;
 			}
+
+
+
+
+
+
 
 
 
@@ -1170,9 +1176,7 @@ TRndCamera* TRndCamera::CloneAndSynchronize() // FUNCTION: SHH 0x110e1a80
 // Additional functions owned by this object.
 
 
-// STUB: SHH 0x110e2b70 ?Matrix4x4Transpose@@YAXPAUTMatrix4x4@@PBU1@@Z // The PC helper body and its original caller have not both been recovered.
 // STUB: SHH 0x110e2c70 ??GTPlane@@QBE?AU0@XZ // The PC helper body and its original caller have not both been recovered.
-// STUB: SHH 0x110e2de0 ??DTMatrix4x4@@QBE?AUTVector4@@ABU1@@Z // The PC helper body and its original caller have not both been recovered.
 // FUNCTION: SHH 0x110e3030 ?Free@?$TRndStructPool@UTRndCamID@@@@QAEXPAUTRndCamID@@@Z
 // FUNCTION: SHH 0x110e31f0 ??A?$TRndStructPool@UTRndCamID@@@@QAEAAUTRndCamID@@H@Z
 // FUNCTION: SHH 0x110e3360 ?Init@?$TRndStructPool@UTRndCamID@@@@QAEXII@Z
