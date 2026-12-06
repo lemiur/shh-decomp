@@ -14,10 +14,10 @@
 #include "../TGCoreInterface.h"
 #include "../IUIManager.h"
 #include "../UIControllers.h"
-
-
-
-
+#include "CharacterInventory.h"
+#include "IPickup.h"
+#include "DialogueEngine.h"
+#include "TInstRenderData.h"
 static const char* s_dSkipModeDesc[] =
 {
 	"None",
@@ -213,23 +213,23 @@ void ICutscene::Prop_Serialize() // FUNCTION: SHH 0x1075e600
 	GetScriptDef()->Prop_AddBool("Allow Combat?", m_bAllowCombat, 0)->SetHelpText("If TRUE, ai combat continues.");
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICutscene::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1075ec10
+{
+	IEntity::SlayEd_QueryDrawInfo(dList);
+	dList.Add(new TInstRenderDataSprite("Cutscene", 32.0f));
+	if (m_nSkipMode == 2 && m_pSetupObject)
+	{
+		dList.Add(new TInstRenderDataLink(this, m_pSetupObject, TRGB(0.5f, 0.0f, 1.0f), true, 1.0f, false));
+	}
+	if (m_nSkipMode == 1 && m_pMapTrigger)
+	{
+		dList.Add(new TInstRenderDataLink(this, m_pMapTrigger, TRGB(1.0f, 0.0f, 1.0f), true, 1.0f, false));
+	}
+	for (int i = 0; i < m_dTriggerUponSkip.Length(); ++i)
+	{
+		dList.Add(new TInstRenderDataLink(this, m_dTriggerUponSkip[i], TRGB(1.0f, 0.0f, 1.0f), true, 1.0f, false));
+	}
+}
 
 
 
@@ -539,87 +539,88 @@ void ICutscene::DoStop(bool bStopUnderlyingCinematic) // STUB: SHH 0x1075fcd0 //
 	IStandard->base.pIF->Input()->UnBlockAllDevices();
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICutscene::UpdateHeldItem(bool bFadeDown) // FUNCTION: SHH 0x1075ff00
+{
+	ICharacter* pPlayer = static_cast<ICharacter*>(TGO::GetPlayer());
+	if (!pPlayer)
+		return;
+	IPickup* pHeldItem = pPlayer ? pPlayer->Inventory()->HeldItem() : 0;
+	if (m_playerItemFadeMode == 0)
+		return;
+	if (!bFadeDown)
+		pPlayer->Inventory()->FadeControlled(false);
+	if (pPlayer && pHeldItem)
+	{
+		if (!m_bRestoreHeldItem && !bFadeDown)
+		{
+			if (!pHeldItem->CanPack(pPlayer))
+			{
+				pPlayer->Inventory()->Drop(pHeldItem);
+				pHeldItem->Ghost();
+				pHeldItem->SetOwner(0);
+			}
+			else
+			{
+				pPlayer->Inventory()->ToggleHeld(true);
+			}
+			return;
+		}
+
+		switch (m_playerItemFadeMode)
+		{
+		case 2:
+			if (bFadeDown)
+			{
+				pPlayer->Inventory()->FadeControlled(true);
+				pHeldItem->FadeDown(1.8f);
+			}
+			else
+			{
+				pHeldItem->FadeUp(1.0f, 0);
+			}
+			break;
+		case 1:
+			if (bFadeDown)
+			{
+				pPlayer->Inventory()->FadeControlled(true);
+				pHeldItem->FadeDown(-1.0f);
+			}
+			else
+			{
+				pHeldItem->FadeUp(-1.0f, 0);
+			}
+			break;
+		case 3:
+		case 4:
+			if (!pHeldItem->CanPack(pPlayer))
+			{
+				Warning(WARNING_Programming, TString("Item %s was supposed to be packed but player is holding an unpackable item - fading instead.", pHeldItem->GetScriptName()));
+				if (bFadeDown)
+				{
+					pPlayer->Inventory()->FadeControlled(true);
+					if (m_playerItemFadeMode == 4)
+						pHeldItem->FadeDown(-1.0f);
+					else
+						pHeldItem->FadeDown(1.8f);
+				}
+				else
+				{
+					pPlayer->Inventory()->FadeControlled(false);
+					if (m_playerItemFadeMode == 4)
+						pHeldItem->FadeUp(-1.0f, 0);
+					else
+						pHeldItem->FadeUp(1.0f, 0);
+				}
+			}
+			else if (bFadeDown)
+			{
+				Log(TString("ICutScene was set to pack item %s, so it will not be restored to player's hand.", pHeldItem->GetScriptName()));
+				pPlayer->Inventory()->ToggleHeld(m_playerItemFadeMode == 4);
+			}
+			break;
+		}
+	}
+}
 
 
 
@@ -649,84 +650,85 @@ void ICutscene::HaltCinematics() // STUB: SHH 0x107603d0 // The sorted-array tea
 	}
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool ICutscene::DoSkip() // STUB: SHH 0x107604b0 // Same TArraySorted destructor teardown diff as HaltCinematics (StdSortedArray.h).
+{
+	s_bLastCutsceneWasSkipped = true;
+	unsigned int nSkipMode = m_nSkipMode;
+	if (IStandard->base.pIF->pDynamicParams->ffAllCinematics)
+	{
+		nSkipMode = CUTSCENE_SKIP_FAST_FORWARD;
+	}
+	if (nSkipMode == 0)
+		return true;
+
+	static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->Pause(false);
+	m_nState = CUTSCENE_SKIPPING;
+
+	for (int i = m_dTriggerUponSkip.Length() - 1; i >= 0; --i)
+	{
+		SendTrigger(m_dTriggerUponSkip[i], false);
+	}
+
+	switch (nSkipMode)
+	{
+	case 4:
+		TGO::Interface_DialogueEngine()->SkipDialog(false);
+		HaltCinematics();
+		m_nTicksUntilStop = 1;
+		break;
+	case 2:
+		if (m_pSetupObject)
+		{
+			HaltCinematics();
+			IObject::GlobalSendTrigger(m_pSetupObject, false, this, true, &m_strSetupSequence, false);
+			DoStop(true);
+		}
+		else
+		{
+			Warning(WARNING_LevelDesign, TString("ICutscene '%s''s Setup Object property is blank.", m_instanceName.ToCharPtr()));
+		}
+		break;
+	case 1:
+		if (m_pMapTrigger)
+		{
+			HaltCinematics();
+			DoStop(true);
+			m_pMapTrigger->DoMapChange();
+		}
+		else
+		{
+			Warning(WARNING_LevelDesign, TString("ICutscene '%s''s Map Trigger property is blank.", m_instanceName.ToCharPtr()));
+		}
+		break;
+	case 5:
+		{
+			TArraySorted<TCinematicInfo, IObject*> dInfo;
+			static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->GetCinematicsInfo(dInfo);
+			m_bDelayStop = true;
+			bool bDone = true;
+			for (int i = 0; i < dInfo.Length(); ++i)
+			{
+				IObject* pObject;
+				TCinematicInfo aInfo = dInfo.Get(i, pObject);
+				if (!aInfo.bRunningBeforeCurrentCutscene)
+				{
+					IDirector* pDirector = rtti_cast<IDirector>(pObject);
+					if (pDirector)
+					{
+						pDirector->ElapseToEnd();
+						bDone = false;
+					}
+				}
+			}
+			TGO::Interface_DialogueEngine()->SkipDialog(true);
+			return bDone;
+		}
+	case 3:
+		break;
+	}
+
+	return true;
+}
 
 
 

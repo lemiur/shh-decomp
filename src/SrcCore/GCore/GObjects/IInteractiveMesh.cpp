@@ -29,10 +29,10 @@ enum { SLAYED_UPDATE_DRAW_INFO = 2 };
 #include "StdMathTrig.h"
 #include "../../GMesh/GMAttachment.h"
 #include "../AIAttributes.h"
-struct TInteractiveMeshGroup;
-struct TInteractiveStateBounds;
-struct TInteractiveAttachmentOverrideBound;
-struct TInteractiveAttachmentOverrideFeedback;
+#include "../../../Slayer/Tools/HavokTools/GNavMesh/tnavmesh.h"
+#include "../AIMgr.h"
+#include "../AIPathFinder.h"
+#include "../../../Slayer/Tools/HavokTools/GNavMesh/nm_pathnode.h"
 struct TLinkedMeshMapEntry;
 struct TInteractiveTriggerList;
 struct TInteractiveMeshEntry;
@@ -9727,48 +9727,48 @@ void IInteractiveMesh::StopAllSounds() // FUNCTION: SHH 0x103b9d70
 	StopStateSounds();
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IInteractiveMesh::CheckLinkedMeshSounds(float BeginingFrame, float Endframe) // FUNCTION: SHH 0x103b9da0
+{
+	float LowFrame = min(BeginingFrame, Endframe);
+	float HighFrame = max(BeginingFrame, Endframe);
+	TSoundAPI* pSoundAPI = TSoundAPI::GetSingleton();
+	for (unsigned int i = 0, numi = m_ddLinkedMeshSoundState.Length(); i < numi; ++i)
+	{
+		TLinkedMeshMapEntry& mapEntry = m_dLinkedMeshMap.At(i);
+		TInternalLinkedMesh& internalMesh = m_dInternalLinkedMesh.At(i);
+		for (unsigned int j = 0, numj = m_ddLinkedMeshSoundState.At(i).Length(); j < numj; ++j)
+		{
+			TInteractivePlayState& playState = m_ddLinkedMeshSoundState.At(i)[j];
+			int index = playState.m_index;
+			if (index < 0)
+				continue;
+			TInteractiveSound& soundData = internalMesh.m_pLinkedMesh->m_dSound[index];
+			if (soundData.m_frame >= LowFrame && soundData.m_frame <= HighFrame)
+			{
+				switch (playState.m_state)
+				{
+				case IMS_PLAY_NOTPLAYED:
+					playState.m_state = IMS_PLAY_PLAYED;
+					if (TGO::Rand(1.0f) > soundData.m_randomness)
+						break;
+					if (!soundData.m_idsMountName.IsEmpty())
+					{
+						TMatrix4 mat;
+						GetMount(soundData.m_idsMountName, mat);
+						if (!pSoundAPI->Play(playState.m_hSound, TString(), soundData.m_strSoundCueName, &mat))
+							playState.m_state = IMS_PLAY_ERROR;
+					}
+					else
+					{
+						if (!pSoundAPI->Play(playState.m_hSound, TString(), soundData.m_strSoundCueName, 0, true))
+							playState.m_state = IMS_PLAY_ERROR;
+					}
+					break;
+				}
+			}
+		}
+	}
+}
 
 
 
@@ -9783,63 +9783,63 @@ void IInteractiveMesh::CheckLinkedMeshModifyMesh(float BeginingFrame, float Endf
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IInteractiveMesh::CheckAttachmentSounds(float BeginingFrame, float Endframe) // FUNCTION: SHH 0x103ba290
+{
+	float LowFrame = min(BeginingFrame, Endframe);
+	float HighFrame = max(BeginingFrame, Endframe);
+	TSoundAPI* pSoundAPI = TSoundAPI::GetSingleton();
+	for (unsigned int i = 0, numi = m_dAttachmentSoundState.Length(); i < numi; ++i)
+	{
+		TInteractivePlayState& playState = m_dAttachmentSoundState.At(i);
+		int index = playState.m_index;
+		if (index < 0)
+			continue;
+		TInteractiveSound* pSoundData = 0;
+		if (m_bHasRequirements)
+		{
+			if (m_pScriptOverride)
+				pSoundData = &m_pScriptOverride->m_dSound[index];
+			else if (m_pInteractiveAttachment)
+				pSoundData = &m_pInteractiveAttachment->m_dSound[index];
+		}
+		else
+		{
+			if (m_pScriptOverride)
+			{
+				if (m_pScriptOverride->m_pFailedSequence)
+					pSoundData = &m_pScriptOverride->m_pFailedSequence->m_dSound[index];
+			}
+			else if (m_pInteractiveAttachment)
+			{
+				if (m_pInteractiveAttachment->m_pFailedSequence)
+					pSoundData = &m_pInteractiveAttachment->m_pFailedSequence->m_dSound[index];
+			}
+		}
+		if (pSoundData->m_frame >= LowFrame && pSoundData->m_frame <= HighFrame)
+		{
+			switch (playState.m_state)
+			{
+			case IMS_PLAY_NOTPLAYED:
+				playState.m_state = IMS_PLAY_PLAYED;
+				if (TGO::Rand(1.0f) > pSoundData->m_randomness)
+					break;
+				if (!pSoundData->m_idsMountName.IsEmpty())
+				{
+					TMatrix4 mat;
+					GetMount(pSoundData->m_idsMountName, mat);
+					if (!pSoundAPI->Play(playState.m_hSound, TString(), pSoundData->m_strSoundCueName, &mat))
+						playState.m_state = IMS_PLAY_ERROR;
+				}
+				else
+				{
+					if (!pSoundAPI->Play(playState.m_hSound, TString(), pSoundData->m_strSoundCueName, 0, true))
+						playState.m_state = IMS_PLAY_ERROR;
+				}
+				break;
+			}
+		}
+	}
+}
 
 
 
@@ -10841,191 +10841,191 @@ void IInteractiveMesh::CheckAttachmentModifyMesh(float BeginingFrame, float Endf
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IInteractiveMesh::Interruption(float elapsed) // STUB: SHH 0x103be9b0
+{
+	bool bDone = true;
+	if (m_bHasAnim)
+	{
+		float animTime = m_objectAnimTime;
+		float startFrame = m_objectAnimTime * (float)TTickTime::m_tps;
+		switch (m_interruptionMode)
+		{
+		case 0:
+			if (m_bPlayBackward)
+			{
+				m_objectAnimTime += elapsed * m_animationSpeed;
+				if (m_objectAnimTime >= m_objectAnimLength)
+					m_objectAnimTime = m_objectAnimLength;
+				else
+					bDone = false;
+			}
+			else
+			{
+				m_objectAnimTime -= elapsed * m_animationSpeed;
+				if (m_objectAnimTime <= 0.0f)
+					m_objectAnimTime = 0.0f;
+				else
+					bDone = false;
+			}
+			break;
+		case 1:
+			if (m_bPlayBackward)
+			{
+				m_objectAnimTime -= elapsed * m_animationSpeed;
+				if (m_objectAnimTime <= 0.0f)
+					m_objectAnimTime = 0.0f;
+				else
+					bDone = false;
+			}
+			else
+			{
+				m_objectAnimTime += elapsed * m_animationSpeed;
+				if (m_objectAnimTime >= m_objectAnimLength)
+					m_objectAnimTime = m_objectAnimLength;
+				else
+					bDone = false;
+			}
+			break;
+		}
+		float endFrame = m_objectAnimTime * (float)TTickTime::m_tps;
+		if (m_bPlayBackward)
+		{
+			float totalFrames = m_objectAnimLength * (float)TTickTime::m_tps;
+			float prevFrame = totalFrames - startFrame;
+			float nextFrame = totalFrames - endFrame;
+			if (m_dAttachmentSoundState.Length())
+				CheckAttachmentSounds(prevFrame, nextFrame);
+			if (m_dAttachmentFXState.Length())
+				CheckAttachmentFX(prevFrame, nextFrame);
+			if (m_dAttachmentChunkState.Length())
+				CheckAttachmentChunks(prevFrame, nextFrame);
+			CheckAttachmentModifyMesh(prevFrame, nextFrame);
+		}
+		else
+		{
+			if (m_dAttachmentSoundState.Length())
+				CheckAttachmentSounds(startFrame, endFrame);
+			if (m_dAttachmentFXState.Length())
+				CheckAttachmentFX(startFrame, endFrame);
+			if (m_dAttachmentChunkState.Length())
+				CheckAttachmentChunks(startFrame, endFrame);
+			CheckAttachmentModifyMesh(startFrame, endFrame);
+		}
+		if (animTime != m_objectAnimTime || m_animationTween != 0.0f)
+		{
+			float clampedTime = MClamp(m_objectAnimTime, 0.0001f, m_objectAnimLength - 0.0001f);
+			UpdateObjectAnimation(this, clampedTime, m_animationTween, m_tweenTicks, elapsed);
+		}
+		if (m_dLinkedMeshMap.Length() && m_dInternalLinkedMesh.Length())
+			SyncLinkedMeshes(elapsed);
+	}
+	if (bDone)
+	{
+		m_bHasAnim = false;
+		m_imsState = IMS_STATE_ATTEMPT_INTERRUPTED;
+		TickState(0.0f);
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+void IInteractiveMesh::FinishSuccess() // STUB: SHH 0x103beee0
+{
+	ICharacter* curChar = (ICharacter*)TGO::GetObject(m_characterID, false);
+	if (curChar == TGO::GetPlayer())
+	{
+		TInteractiveMeshManager* pMgr = TInteractiveMeshManager::GetSingleton();
+		if (!m_pInteractiveMeshBound->m_dOnSuccessText.IsEmpty())
+		{
+			m_pInteractiveMeshBound->m_indexOnSuccessText = TGO::RandInt(m_pInteractiveMeshBound->m_dOnSuccessText.Length());
+			pMgr->TriggerText(m_pInteractiveMeshBound->m_dOnSuccessText[m_pInteractiveMeshBound->m_indexOnSuccessText], &m_pInteractiveMeshBound->m_indexOnSuccessText, 0.0f, m_pInteractiveMeshBound->m_onSuccessTextTime);
+		}
+	}
+	m_bTriggerMeshOnly = false;
+	m_timeSinceLastUsed = 0.0f;
+	if (m_dTriggerOnObjectPercentage.Length())
+		ActivateTriggerList(m_dTriggerOnObjectPercentage, 100.0f);
+	if (m_dTriggerOnCharacterPercentage.Length())
+		ActivateTriggerList(m_dTriggerOnCharacterPercentage, 100.0f);
+	if (m_dTriggerOnFinish.Length())
+		ActivateTriggerList(m_dTriggerOnFinish, 100.0f);
+	if (m_dTriggerOnSucessfulFinish.Length())
+		ActivateTriggerList(m_dTriggerOnSucessfulFinish, 100.0f);
+	--m_numTimesCanBeUsed;
+	if (m_numTimesCanBeUsed == 0)
+		m_imsState = IMS_STATE_INACTIVE;
+	else
+		m_imsState = IMS_STATE_ACTIVE;
+	if (m_pScriptOverride)
+	{
+		if (!m_pScriptOverride->m_idsTypeOnSucess.IsEmpty())
+		{
+			m_idsType = m_pScriptOverride->m_idsTypeOnSucess;
+			m_idsState = m_pScriptOverride->m_idsStateOnSucess;
+			ResetMesh();
+			CreateBounds();
+		}
+		SetState(m_pScriptOverride->m_idsStateOnSucess, true, false);
+	}
+	else if (m_pInteractiveAttachment)
+	{
+		if (!m_pInteractiveAttachment->m_idsTypeOnSucess.IsEmpty())
+		{
+			m_idsType = m_pInteractiveAttachment->m_idsTypeOnSucess;
+			m_idsState = m_pInteractiveAttachment->m_idsStateOnSucess;
+			ResetMesh();
+			CreateBounds();
+		}
+		SetState(m_pInteractiveAttachment->m_idsStateOnSucess, true, false);
+	}
+	if (m_dLinkedMeshMap.Length())
+		SnapLinkedMeshes(false);
+	if (curChar)
+	{
+		curChar->SetRigidBodiesKeyframed(false);
+		curChar->EnableAllIK(true);
+		if (!curChar->PlayingCinematic())
+			curChar->EnableFootIK(true);
+	}
+	if (m_pScriptOverride)
+	{
+		if (m_pScriptOverride->m_bAutomaticStartNextState)
+		{
+			m_imsState = IMS_STATE_AUTOMATIC_START;
+			m_automaticStartAttachment = m_pScriptOverride->m_automaticStartAttachment;
+		}
+	}
+	else if (m_pInteractiveAttachment->m_bAutomaticStartNextState)
+	{
+		m_imsState = IMS_STATE_AUTOMATIC_START;
+		m_automaticStartAttachment = m_pInteractiveAttachment->m_automaticStartAttachment;
+	}
+	float curFrame = m_objectAnimLength * (float)TTickTime::m_tps;
+	float finalFrame = 9999999.0f;
+	if (m_dAttachmentSoundState.Length())
+		CheckAttachmentSounds(curFrame, finalFrame);
+	if (m_dAttachmentFXState.Length())
+		CheckAttachmentFX(curFrame, finalFrame);
+	if (m_dAttachmentChunkState.Length())
+		CheckAttachmentChunks(curFrame, finalFrame);
+	CheckAttachmentModifyMesh(curFrame, finalFrame);
+	TickState(0.0f);
+	if (m_pNextIMS)
+	{
+		m_pNextIMS->m_pChar = curChar;
+		if (!m_bSuspendAllTriggers)
+			SendTrigger(m_pNextIMS, false);
+	}
+}
 
 
 
@@ -11854,74 +11854,74 @@ const TInteractiveMeshNPCSettings& IInteractiveMesh::GetNPCSettings() const // F
 	return m_pType->m_NPCSettings;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IInteractiveMesh::UpdateNavmeshState(bool bFirstInit) // FUNCTION: SHH 0x103c3550
+{
+	if (!TNavMesh::GetSingleton())
+		return;
+	if (m_pNavMeshBlocker)
+		m_pNavMeshBlocker->UnBlockNavMesh(this);
+	if (Ghosted())
+		return;
+	if (m_pNavMeshBlocker)
+	{
+		if (m_pState && m_pState->m_bBlockNavmesh)
+		{
+			m_pNavMeshBlocker->UpdateCurrentFace(this);
+			m_pNavMeshBlocker->BlockNavMesh(this);
+		}
+		if (m_characterID)
+		{
+			ICharacter* pChar = (ICharacter*)TGO::GetObject(m_characterID, false);
+			if (pChar && pChar->AI())
+				pChar->GetAI()->GetBrain()->Set_InvalidatePath(true);
+		}
+	}
+	if (bFirstInit && GetNPCSettings().m_vPolyFlagEndLocalOffset.IsNonZero())
+	{
+		TInteractiveMeshState* pState = m_pState;
+		if (pState)
+		{
+			bool bFound = false;
+			TVector vStartPosLocal(0.0f, 0.0f, 0.0f);
+			const TVector& vEndPosLocal = GetNPCSettings().m_vPolyFlagEndLocalOffset;
+			for (unsigned int i = 0; i < (unsigned int)pState->m_dMeshAttachment.Length(); ++i)
+			{
+				TInteractiveAttachment& att = pState->m_dMeshAttachment.At(i);
+				if (att.m_dAttachmentName.Contains(GetNPCSettings().m_idsPolyFlagStartAttachmentName))
+				{
+					bFound = true;
+					vStartPosLocal = att.m_offset;
+					break;
+				}
+			}
+			if (bFound)
+			{
+				TVector vStartWorld = Mtx_GetWorld() * vStartPosLocal;
+				TVector vEndWorld = Mtx_GetWorld() * vEndPosLocal;
+				TAIPath path;
+				if (TAIMgr::GetPathFinder()->FindPath(((ICharacter*)TGO::GetPlayer())->GetAI(), vStartWorld, vEndWorld, path, PATHTYPE_INVALID))
+				{
+					for (unsigned int i = 0; i < (unsigned int)path.dPathNodes.Length(); ++i)
+					{
+						TAIPathNode& node = path.dPathNodes.At(i);
+						TNMArea* pArea = TNavMesh::GetSingleton()->GetArea(node.pPathNode->m_data);
+						if (pArea)
+						{
+							TNMEdgeAtr* pAtr = pArea->CreateEdgeAttribute(node.pPathNode->m_data.m_edge);
+							if (pAtr)
+							{
+								if (GetNPCSettings().m_bMarkNavPolysUpwardOnly)
+									pAtr->m_Flags.Set(1);
+								else if (GetNPCSettings().m_bMarkNavPolysDownwardOnly)
+									pAtr->m_Flags.Set(0);
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}
 
 
 
@@ -12279,38 +12279,38 @@ bool IInteractiveMeshTrigger::Init() // FUNCTION: SHH 0x103c53c0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IInteractiveMesh::ScriptBind(TScriptBindInstanceCounter* pBind) // FUNCTION: SHH 0x103c65a0
+{
+	TInteractiveMeshManager* pMgr = TInteractiveMeshManager::GetSingleton();
+	m_pGroup = pMgr->GetMeshGroup(TIDStringLiteral(mesh.m_file.GetFile(REMOVE_EXT)));
+	if (!m_pGroup)
+	{
+		Warning(WARNING_Scripting, TString("IInteractiveMesh< %s - %s > ScriptBind Error: Could not find the Group for mesh %s", m_idsType.ToCharPtr(), m_idsState.ToCharPtr(), mesh.m_file.GetFile(REMOVE_EXT)));
+		return;
+	}
+	m_pProfile = pMgr->GetMeshProfile(TIDStringLiteral(mesh.m_file.GetFile(REMOVE_EXT)));
+	if (!m_pProfile)
+	{
+		Warning(WARNING_Scripting, TString("IInteractiveMesh< %s - %s > ScriptBind Error: Could not find the Profile for mesh %s", m_idsType.ToCharPtr(), m_idsState.ToCharPtr(), mesh.m_file.GetFile(REMOVE_EXT)));
+		return;
+	}
+	m_pGroup->ClearFlags();
+	if (m_bForceAllTypeAssetLoad || m_pGroup->m_bForceLoadAllTypeAssets)
+	{
+		for (unsigned int i = 0, num = m_pGroup->m_dMeshType.Length(); i < num; ++i)
+			m_pGroup->m_dMeshType[i].ScriptBind(this, pBind, true);
+	}
+	else
+	{
+		m_pType = pMgr->GetMeshType(m_pProfile, m_pGroup, m_idsType);
+		if (!m_pType)
+		{
+			Warning(WARNING_Scripting, TString("IInteractiveMesh< %s - %s > ScriptBind Error: Could not find the Type for mesh %s", m_idsType.ToCharPtr(), m_idsState.ToCharPtr(), m_idsType.ToCharPtr(), mesh.m_file.GetFile(REMOVE_EXT)));
+			return;
+		}
+		m_pType->ScriptBind(this, pBind, false);
+	}
+}
 
 
 
