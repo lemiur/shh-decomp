@@ -132,7 +132,7 @@ public:
 	void GetMeshEntries(TArray<TRndMeshEntry>& dList) const;
 	unsigned short GetNumMeshes() const;
 	void CreateFromTemplate(TResource<TRndModel>& pTemplate, char* pszName);
-	TRndMeshStatic* GetMesh(unsigned short meshIdx) const;
+	TRndMeshStatic* GetMesh(unsigned short meshIdx) const; void GetLocalBoundBox(unsigned short meshIdx, TBoundBox& bound) const;
 	bool GetMesh(const TIDString& name, unsigned short& meshOut) const;
 	void GetRenderableMeshes(unsigned short baseIndex, TArray<unsigned short>& dOut) const;
 	bool AddToRenderList(unsigned int groupBitVector, unsigned int addPerFrame);
@@ -195,7 +195,7 @@ struct TRndCapsule
 
 unsigned int CalcLODBit(float inputScale, float& blendScale);
 float CalcLODScale(TRndStaticRenderable* pRenderable, const TMatrix4& camMtx, float yProj);
-
+inline void TRndModel::GetLocalBoundBox(unsigned short meshIdx, TBoundBox& bound) const { GetMesh(meshIdx)->GetTemplate()->GetBoundBox(bound); }
 
 
 

@@ -61,8 +61,7 @@ struct TAnimatedCameraPotentialPathSet
 	bool IsChoosingLeastObscuredOK() const;
 	void SetObscureCollisionRayLength(float);
 	float GetObscureCollisionRayLength() const;
-	int GetAnimCamHandle() const;
-	const TAnimatedCameraPotentialPath& GetPotentialPathConst(int ndx) const;
+	int GetAnimCamHandle() const { return m_animCamHandle; }
 
 
 
@@ -75,8 +74,9 @@ struct TAnimatedCameraPotentialPathSet
 
 
 
+	const TAnimatedCameraPotentialPath& GetPotentialPathConst(int ndx) const { ASSERT(ndx >= 0 && ndx < m_numPotentialPaths); return m_potentialPaths[ndx]; }
 	TAnimatedCameraPotentialPath& GetPotentialPath(int ndx) { ASSERT(ndx >= 0 && ndx < m_numPotentialPaths); return m_potentialPaths[ndx]; }
-	int GetRelativeToCharacterID() const;
+	int GetRelativeToCharacterID() const { return m_relativeToCharacterID; }
 	void SetRelativeToCharacterID(int charID) const { const_cast<TAnimatedCameraPotentialPathSet*>(this)->m_relativeToCharacterID = charID; }
 protected:
 	float m_obscureCollisionRayLength;
