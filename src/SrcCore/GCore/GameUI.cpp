@@ -49,9 +49,9 @@ static inline const char* GetBudgetMemoryGroupName(TMemoryGroup group)
 	default: return "?";
 	}
 }
-
-
-
+#include "Manager_Time.h"
+#include "GObjects/ICinematicsManager.h"
+#include "GObjects/ICameraControl.h"
 
 
 
@@ -989,156 +989,114 @@ void TGameInterface::DrawBudgetWarnings() // FUNCTION: SHH 0x1020dbe0
 	}
 }
 
-void TGameInterface::DrawOverlay_Gameplay(const char* string, TGameInterface::TOverlay& overlay) // STUB: SHH 0x1020df10
+void TGameInterface::DrawOverlay_Gameplay(const char* string, TGameInterface::TOverlay& overlay) // FUNCTION: SHH 0x1020df10
 {
-
-
-
-	// statement
-
-
-
-
-	// statement
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	// statement
-	// statement
-
-
-
-
-
-
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-
-
-	// statement
-	// statement
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	// statement
-	// statement
-
-
-
-
-
-
-	// statement
-	// statement
-
+	float ScreenWidth, ScreenHeight;
+	TRndDeviceManager::GetCanvasResolution(ScreenWidth, ScreenHeight, 0);
+
+	const float ScaleX = 0.75f;
+	const float ScaleY = 0.75f;
+	const int charWidth = (int)(ScaleX * 15.0);
+	const int charHeight = (int)(TRndFont::GetHeight(0, ScaleY) + 0.5);
+	const int UpperLeftX = 0;
+	const int UpperLeftY = 20;
+	const int LineSpacing = 1;
+	const int ScreenBorderWidthL = 60;
+	const int ScreenBorderWidthR = 150;
+	const int ScreenBorderHeight = 40;
+	const int WindowBorderWidth = 10;
+	const int WindowBorderHeight = 10;
+
+	TRectangle InfoWindowRect(UpperLeftX, UpperLeftY, overlay.w, overlay.h);
+
+	if (InfoWindowRect.x < ScreenBorderWidthL)
+		InfoWindowRect.x = ScreenBorderWidthL;
+	if (InfoWindowRect.y < ScreenBorderHeight)
+		InfoWindowRect.y = ScreenBorderHeight;
+	if (InfoWindowRect.x + InfoWindowRect.width >= ScreenWidth - ScreenBorderWidthR)
+		InfoWindowRect.width = ScreenWidth - ScreenBorderWidthR - InfoWindowRect.x;
+	if (InfoWindowRect.y + InfoWindowRect.height >= ScreenHeight - ScreenBorderHeight)
+		InfoWindowRect.height = ScreenHeight - ScreenBorderHeight - InfoWindowRect.y;
+
+	TRectangle InfoTextRect(InfoWindowRect.x + WindowBorderWidth, InfoWindowRect.y + WindowBorderHeight, InfoWindowRect.width - 2 * WindowBorderWidth, InfoWindowRect.height - 2 * WindowBorderHeight);
+
+	const int charsPerLine = (int)(InfoTextRect.width / (float)charWidth);
+	int MaxWidth = 0;
+	int Height = -LineSpacing;
+	TArray<TString> dDisplay;
+	char temp[1024];
+	const char* pSrc = string;
+	int length = StrLen(string);
+	while (length)
+	{
+		Height += charHeight + LineSpacing;
+		while (length && (*pSrc == ' ' || *pSrc == '\n'))
+		{
+			length--;
+			pSrc++;
+		}
+
+		int useLength = 0;
+		bool newLine = false;
+		for (useLength = 0; useLength < length && useLength < charsPerLine; useLength++)
+		{
+			if (pSrc[useLength] == '\n' || pSrc[useLength] == '\r')
+			{
+				useLength++;
+				newLine = true;
+				break;
+			}
+		}
+		if (!newLine && useLength != length)
+		{
+			int i;
+			for (i = useLength - 1; i >= 0; i--)
+			{
+				if (pSrc[i] == ' ')
+					break;
+			}
+			if (i > 0)
+				useLength = i;
+		}
+
+		MemCpy(temp, pSrc, useLength);
+		temp[useLength] = 0;
+		dDisplay.Add(TString(temp));
+		if (useLength + 1 > MaxWidth)
+			MaxWidth = useLength + 1;
+
+		pSrc += useLength;
+		length -= useLength;
+	}
+
+	if ((float)Height <= InfoTextRect.height)
+	{
+		InfoTextRect.height = (float)Height;
+		InfoWindowRect.height = InfoTextRect.height + 2 * WindowBorderHeight;
+	}
+	else
+	{
+		InfoTextRect.height = (float)Height;
+		InfoWindowRect.height = InfoTextRect.height + 2 * WindowBorderHeight;
+		if (InfoWindowRect.y + InfoWindowRect.height >= ScreenHeight - ScreenBorderHeight)
+			InfoWindowRect.height = ScreenHeight - ScreenBorderHeight - InfoWindowRect.y;
+		InfoTextRect.height = InfoWindowRect.height - WindowBorderHeight;
+	}
+
+	int ActualWidth = MaxWidth * charWidth;
+	if (InfoTextRect.width > (float)ActualWidth)
+	{
+		InfoTextRect.width = (float)ActualWidth;
+		InfoWindowRect.width = InfoTextRect.width + 2 * WindowBorderWidth;
+	}
+
+	int TextY = (int)InfoTextRect.y;
+	TColor textColor(255, 255, 255, 255);
+	for (int i = 0; i < dDisplay.Length(); i++)
+	{
+		TRndFont::DrawASCIIString(InfoTextRect.x, (float)TextY + 50.0, dDisplay[i].GetBufPtr(), textColor, ScaleX, ScaleY, -1, -1);
+		TextY += charHeight + LineSpacing;
+	}
 }
 
 
@@ -1150,97 +1108,139 @@ void TGameInterface::DrawOverlay_Gameplay(const char* string, TGameInterface::TO
 
 
 
-void TGameInterface::DrawOverlay_Misc(bool left, const TRGBA& color, TGameInterface::TOverlay& overlay) // STUB: SHH 0x1020e670
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TGameInterface::DrawOverlay_Misc(bool left, const TRGBA& color, TGameInterface::TOverlay& overlay) // FUNCTION: SHH 0x1020e670
 {
+	if (IStandard->base.pIF->pDynamicParams->drawFPS)
+	{
+		char buffer[256];
+		sprintf(buffer, "FPS : %6.2f", gGame->m_pUI->frameQueueDisplay_Full);
+		DrawOverlay_String(buffer, color, false, overlay, 0, true);
+		if (gGame->m_pUI->frameQueueDisplay_Full != gGame->m_pUI->frameQueueDisplay_Novsync)
+		{
+			char buffer[256];
+			sprintf(buffer, "(novsync) : %6.2f", gGame->m_pUI->frameQueueDisplay_Novsync);
+			DrawOverlay_String(buffer, color, false, overlay, 0, false);
+		}
+	}
 
-	// statement
+	if (TGO::GetTotalElapsedGameTime() > 1.0f)
+	{
+		DrawSpikeWarnings();
+		DrawBudgetWarnings();
+	}
 
+	if (gGame->m_pManagerTime->QueryApplyTimescale() != 1.0f)
+		DrawOverlay_String(TString("Timescale: %.2f", gGame->m_pManagerTime->QueryApplyTimescale()).GetBufPtr(), color, false, overlay, 0, false);
 
-	// statement
-	// statement
-	// statement
+	if (IStandard->base.pIF->pDynamicParams->testDynamicLight)
+		DrawOverlay_String("Test dyn light <Alt-L>", color, false, overlay, 0, false);
 
+	if (IStandard->base.pIF->pDynamicParams->flagDebug)
+		DrawOverlay_String("[flag debug]", color, false, overlay, 0, false);
 
-	// statement
-	// statement
+	if (!IStandard->base.pIF->pDynamicParams->gravity)
+		DrawOverlay_String("Gravity off", color, false, overlay, 0, false);
 
+	if (!IStandard->base.pIF->pDynamicParams->chunkPhysics)
+		DrawOverlay_String("Chunk physics off", color, false, overlay, 0, false);
 
+	if (!IStandard->base.pIF->pDynamicParams->conRenderOptions.particles)
+		DrawOverlay_String("Particles off <Alt-P>", color, false, overlay, 0, false);
 
+	if (IStandard->base.pIF->pDynamicParams->aiDisabled)
+		DrawOverlay_String("AI Disabled <Ctrl-B>", color, false, overlay, 0, false);
 
+	if (IStandard->base.pIF->pDynamicParams->armageddon)
+		DrawOverlay_String("Armageddon", color, false, overlay, 0, false);
 
-	// statement
+	if (IStandard->base.pIF->pDynamicParams->godMode)
+		DrawOverlay_String("God Mode", color, false, overlay, 0, false);
 
-	// statement
-	// statement
+	if (IStandard->base.pIF->pDynamicParams->deathMode)
+		DrawOverlay_String("You are Walking Death", color, false, overlay, 0, false);
 
+	if (IStandard->base.pIF->pDynamicParams->everythingEquipable)
+		DrawOverlay_String("Everything Equippable", color, false, overlay, 0, false);
 
+	if (IStandard->base.pIF->pDynamicParams->ffAllCinematics)
+		DrawOverlay_String("All Cinematics FF", color, false, overlay, 0, false);
 
-	// statement
+	if (IStandard->base.pIF->pDynamicParams->noMusic)
+		DrawOverlay_String("Music disabled", color, false, overlay, 0, false);
 
-	// statement
+	if (!TGO::PlayCinematics())
+		DrawOverlay_String("Cinematics disabled", color, false, overlay, 0, false);
 
+	if (((ICinematicsManager*)ICinematicsManager::GetSingleton())->IsPaused())
+		DrawOverlay_String("Cinematics paused", color, false, overlay, 0, false);
 
-	// statement
-	// statement
+	if (TGO::PlayerOnly())
+		DrawOverlay_String("Player only", color, false, overlay, 0, false);
 
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-
-
-
+	if (TGO::Interface_MasterCamera())
+	{
+		if (TGO::Interface_MasterCamera()->Debug_IsCameraLocked())
+			DrawOverlay_String("Camera LOCKED for debug <Ctrl-H>", color, false, overlay, 0, false);
+		if (TGO::Interface_MasterCamera()->IsCameraLocked())
+			DrawOverlay_String("Camera LOCKED by game", color, false, overlay, 0, false);
+		if (TGO::Interface_MasterCamera()->Debug_GetCameraModeName())
+			DrawOverlay_String(TGO::Interface_MasterCamera()->Debug_GetCameraModeName(), color, false, overlay, 0, false);
+	}
 }
+
+
+
+
+
+
+
+
+
+
+
+
 
 void TGameInterface::DrawOverlay_String(const char* value, const TRGBA& color, bool leftSide, TGameInterface::TOverlay& overlay, int indent, bool large) // FUNCTION: SHH 0x1020ec30
 {

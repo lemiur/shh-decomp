@@ -318,6 +318,7 @@ struct TVector2
 	TVector2 operator-(const TVector2& source) const;
 	TVector2 operator*(float pMul) const;
 	TVector2& operator*=(float pMul);
+	TVector2& operator+=(float pAdd) { x += pAdd; y += pAdd; return *this; }
 	TVector2& operator/=(float pDiv) { float inv = 1.0 / pDiv; x *= inv; y *= inv; return *this; }
 	float Length() const;
 	float Normalize();
