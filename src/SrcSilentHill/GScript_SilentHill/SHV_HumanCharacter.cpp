@@ -4657,103 +4657,103 @@ void char_script_Human::Melee_SelectTargetBone(TVector& vSourcePos, TVector& vTa
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "../../SrcCore/GCore/MouseCursor.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "SHV_ScriptMessage.h"
+
+
+
+
+
+void char_script_Human::Ranged_UpdateAimBlend() // FUNCTION: SHH 0x10aed820
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
+	if (c.Player_Controlled() && c.GetID() == c.GetPlayerID())
+	{
+		float blendWeight;
+		if (c.IsCameraInputLocked())
+		{
+			c.rAimDirection = 0.0f;
+			c.fPrevVertInput = 0.0f;
+			c.fVertStickVelocity = 0.0f;
+		}
+		else if (MAbs(c.replicatedControls.ctrlCameraY) > 0.1f || (!IStandard->base.pIF->pDynamicParams->inputstream || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()))
+		{
+			float rotationScale;
+			if (!IStandard->base.pIF->pDynamicParams->inputstream || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
+				rotationScale = c.replicatedControls.ctrlCameraY;
+			else
+				rotationScale = MathMax(c.replicatedControls.ctrlCameraY * c.replicatedControls.ctrlCameraY, 0.05f);
+			float targetScale = 1.0f;
+			if (c.rangedTarget && (IStandard->base.pIF->pDynamicParams->inputstream && !static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()))
+			{
+				float distance = c.Target_Distance(c.rangedTarget, 0.0f, 0.0f, 0.0f);
+				if (distance > 200.0f)
+					c.fStickyTimer = MathMax(0.25f - (distance / 800.0f) * 0.15f, 0.1f);
+				else
+					c.fStickyTimer = 0.25f;
+			}
+			if (c.fStickyTimer > 0.0f && (IStandard->base.pIF->pDynamicParams->inputstream && !static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()))
+			{
+				if (c.rangedTarget)
+				{
+					float distance = c.Target_Distance(c.rangedTarget, 0.0f, 0.0f, 0.0f);
+					if (distance > 200.0f)
+						targetScale = MathMax(0.5f - (distance / 800.0f) * 0.2f, 0.3f);
+					else
+						targetScale = 0.5f;
+				}
+				else
+					targetScale = 0.5f;
+			}
+			if (!IStandard->base.pIF->pDynamicParams->inputstream || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
+			{
+				static float s_fMousePitchScale = 0.52359879f;
+				if (c.Hud_IsPrecisionCameraVerticallyInverted())
+					c.rAimDirection += c.replicatedControls.ctrlCameraY * -s_fMousePitchScale;
+				else
+					c.rAimDirection += c.replicatedControls.ctrlCameraY * s_fMousePitchScale;
+			}
+			else
+			{
+				c.fPrevVertInput = c.SmoothInput(c.fPrevVertInput * targetScale, rotationScale * targetScale, c.fVertStickVelocity, 0.3f, rotationScale * targetScale);
+				if (c.Hud_IsPrecisionCameraVerticallyInverted())
+					c.fPrevVertInput *= -1.0f;
+				c.rAimDirection += c.GetElapsed() * c.fPrevVertInput * ((c.replicatedControls.ctrlCameraY > 0.0f) ? 0.78539819f : -0.78539819f);
+			}
+			c.rAimDirection = MClamp(c.rAimDirection, -0.78539819f, 0.78539819f);
+			TFloatMessage message(10, c.rAimDirection);
+			c.SendMessageToCamera(0, &message);
+		}
+		else
+		{
+			c.fPrevVertInput = 0.0f;
+			c.fVertStickVelocity = 0.0f;
+		}
+		if (c.Item_Is1HRangedInHand())
+		{
+			blendWeight = c.rAimDirection * 0.9f;
+			if (blendWeight > 0.0f)
+				blendWeight *= 0.9f;
+		}
+		else
+		{
+			blendWeight = c.rAimDirection * 0.85f;
+		}
+		c.SetParams2Pose(blendWeight);
+		c.UpdateBlendRatio(1, 1.0f);
+	}
+	else if (c.stalkTarget && c.TargetHealth_GetPoints(c.stalkTarget) > 0.0f)
+	{
+		static TIDString boneID = TIDStringLiteral("bind_head");
+		TVector vOffsetWorldPos = c.GetOffsetWorldPos(0.0f, 0.0f, -20.0f);
+		TVector vSourcePos(vOffsetWorldPos.x, c.GetBonePos(boneID).y, vOffsetWorldPos.z);
+		TVector vTargetPos = c.GetBonePosByIndex(c.GetTargetingBoneIndex(c.stalkTarget), c.stalkTarget);
+		c.Setup2PoseBlend(vTargetPos, c.lastAimZ, 0.0175f, 50.0f, vSourcePos, 1.0f);
+		c.UpdateBlendRatio(1, 1.0f);
+	}
+}
 
 
 
