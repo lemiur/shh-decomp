@@ -195,8 +195,8 @@ protected: friend struct TConsoleCommandKill; friend struct TConsoleCommandKillA
 	TConRenderOptions* m_renderOptionsDirty; /* +0x1C4 */
 	TArray<IObject *> m_dSingleton; /* +0x1C8 */
 private:
-	bool m_consoleFrozen; /* +0x1E8 */
-	bool m_wasCameraLocked; /* +0x1E9 */
+	int m_consoleFrozen; /* +0x1E8 */
+	bool m_wasCameraLocked; /* +0x1EC */
 }; // sizeof 0x1F0
 
 extern TGame* gGame;

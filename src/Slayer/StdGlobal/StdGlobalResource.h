@@ -713,4 +713,6 @@ inline void TResourceManager::GetResource(TResource<T>& res, const TFileName& fi
 	GetResource(res, TIDString(filename.GetFile(REMOVE_EXT)), type);
 }
 
+extern bool g_isThisProgramExemptFromPrecaching;
+
 #endif
