@@ -9,6 +9,15 @@
 #include "StdMem_util.h"
 #include "TGCoreInterface.h"
 #include "StdMemory.h"
+#include "StdTimer.h"
+#include "GObjects/GO.h"
+#include "GObjects/ICharacter.h"
+#include "GObjects/CharScriptImplement.h"
+#include "GObjects/GameCharState.h"
+#include "../GScriptCore/ScriptCharacter.h"
+#include "GObjects/TargetFinder.h"
+#include "Manager_Object.h"
+#include "StdRTTI.h"
 
 struct TStatusBarColorSet
 {
@@ -40,15 +49,6 @@ static inline const char* GetBudgetMemoryGroupName(TMemoryGroup group)
 	default: return "?";
 	}
 }
-
-
-
-
-
-
-
-
-
 
 
 
@@ -323,186 +323,186 @@ void TGameInterface::DrawOverlayInfo() // FUNCTION: SHH 0x1020b4c0
 		DrawOverlay_Misc(false, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), overlay);
 	}
 }
-void TGameInterface::BeginFrame(float elapsed) // STUB: SHH 0x1020b6e0
+void TGameInterface::BeginFrame(float elapsed) // FUNCTION: SHH 0x1020b6e0
 {
-	// statement
-	// statement
+	TMessage* pPrev;
+	TMessage* pMsg;
+	TMessage* pNextMessage;
+	if (elapsed > 0.5)
+		elapsed = 0.5f;
 
-	// statement
+	if (elapsed != 0.0)
+	{
+		pPrev = NULL;
+		pMsg = pTimed;
+		while (pMsg)
+		{
+			if ((pMsg->timeRemaining -= elapsed) <= 0.0)
+			{
+				pNextMessage = pMsg->pNext;
+				delete pMsg;
+				if (pPrev)
+					pPrev->pNext = pNextMessage;
+				else
+					pTimed = pNextMessage;
+				pMsg = pNextMessage;
+			}
+			else
+			{
+				pPrev = pMsg;
+				pMsg = pMsg->pNext;
+			}
+		}
 
+		DeleteList(pImmediate);
+	}
+	float trueElapsed = TGO::Time_GetTrueElapsed();
 
-	// statement
-	// statement
+	if (clocksAtLastFrame)
+	{
+		float fullElapsed = TTimerManager::GetClocksDeltaAndConvertMs(clocksAtLastFrame) * 0.001f;
+		frameQueue_Novsync[frameQueueCount] = fullElapsed;
+		frameQueue_Full[frameQueueCount] = fullElapsed;
+		frameQueueCount++;
+		if (frameQueueCount > frameQueueMax)
+			frameQueueMax = frameQueueCount;
+		frameQueueCount &= 15;
 
-	// statement
+		timerElapseFrameCount++;
+		frameQueueDisplayElapse += fullElapsed;
 
+		static int s_frameCount = 0;
+		if (frameQueueDisplayElapse >= 0.5 || ++s_frameCount > 60)
+		{
+			s_frameCount = 0;
+			frameQueueDisplay_Full = 0.0f;
+			frameQueueDisplay_Novsync = 0.0f;
+			float totalTime = 0.0f;
+			int numFrames = 0;
+			int i;
+			for (i = 0; i < frameQueueMax; i++)
+			{
+				int idx = (frameQueueCount - 1 - i) & 15;
+				totalTime += frameQueue_Full[idx];
+				if (frameQueue_Full[idx] != 0.0)
+				{
+					frameQueueDisplay_Full += 1.0 / frameQueue_Full[idx];
+					frameQueueDisplay_Novsync += 1.0 / frameQueue_Novsync[idx];
+					numFrames++;
+					if (totalTime >= 2.0)
+						break;
+				}
+			}
 
-	// statement
-	// statement
-	// statement
+			if (numFrames)
+			{
+				float inv = 1.0 / static_cast<float>(numFrames);
+				frameQueueDisplay_Full *= inv;
+				frameQueueDisplay_Novsync *= inv;
+			}
+			else
+			{
+				frameQueueDisplay_Full = 0.0f;
+				frameQueueDisplay_Novsync = 0.0f;
+			}
 
-	// statement
+			frameQueueDisplayElapse = 0.0f;
+			timerElapseFrameDisplay = timerElapseFrameCount;
+			timerElapseFrameCount = 0;
+		}
+	}
 
-	// statement
+	clocksAtLastFrame = TTimerManager::GetClocks();
 
-	// statement
-
-	// statement
-	// statement
-
-
-
-	// statement
-
-
-
-	// statement
-	// statement
-
-	// statement
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-
-
-
-
-
-
-
-	// statement
-
-	// statement
-
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
+	if (elapsed != 0.0 || IStandard->base.pIF->pDynamicParams->timerUpdateWhileFrozen)
+	{
 
 
-	// statement
-
-	// statement
-	// statement
 
 
-	// statement
+		TTimerManager::PushGroup(__FILE__, __LINE__, TIMERCAT_DEBUG);
+		TTimerManager::PushTimer(__FILE__, __LINE__, "ResetProfilers");
 
-	// statement
-	// statement
+		TTimerManager::Update(-1);
+
+
+		TTimerManager::PopTimer(__FILE__, __LINE__);
+		TTimerManager::PopGroup(TIMERCAT_DEBUG);
+	}
+
+
+
 
 }
 
-void TGameInterface::Render(bool drawHUD) // STUB: SHH 0x1020bbe0
+void TGameInterface::Render(bool drawHUD) // FUNCTION: SHH 0x1020bbe0
 {
-	// statement
+	if (!IStandard->base.pIF->pDynamicParams->showNoText)
+	{
+		if (drawHUD && gGame->GetGameState() == TGAMESTATE_GAME)
+			Render_HUD();
+
+		if (gGame->InMenuState())
+			return;
+
+		Render_Watches();
+	}
+
+	Render_Messages(IStandard->base.pIF->pDynamicParams->showNoText);
+
+	if (IStandard->base.pIF->pDynamicParams->showNoText)
+		return;
+
+	ICharacter* pPlayer = static_cast<ICharacter*>(TGO::GetPlayer());
+	if (IStandard->base.pIF->pDynamicParams->drawHealth && pPlayer && !IStandard->base.pIF->pDynamicParams->showNoText)
+	{
+		TArray<int> dHealthTargets;
+		TTargetFinder* pTargetFinder = pPlayer->pScriptData->m_pTargetFinder;
+		int count = pTargetFinder->NumProspects(0);
+		for (int i = 0; i < count; i++)
+		{
+			dHealthTargets.Add(pTargetFinder->GetProspectId(0, i));
+		}
+
+		TStatusBarColorSet colors;
+		colors.text.Set(1.0f, 0.0f, 1.0f, 0.0f);
+		colors.border.Set(1.0f, 1.0f, 1.0f, 1.0f);
+		colors.inner[0].Set(1.0f, 1.0f, 1.0f, 1.0f);
+		colors.inner[1].Set(1.0f, 1.0f, 0.0f, 0.0f);
+
+		ICharacter* pPlayerCharacter = static_cast<ICharacter*>(TGO::GetPlayer());
+		int pos = 0;
+		for (int i = 0; i < dHealthTargets.Length(); i++)
+		{
+			ICharacter* pCharacter = rtti_cast<ICharacter>(gGame->m_pManagerObject->ObjectById(dHealthTargets[i], false));
+			if (!pCharacter)
+				continue;
+
+			if (++pos > 3)
+				break;
+
+			TRGBA color(1.0f, 1.0f, 1.0f, 1.0f);
+			if (pCharacter->id == pPlayerCharacter->pScriptData->pState->pLocals->stalkTarget)
+			{
+				color.Set(1.0f, 1.0f, 1.0f, 0.0f);
+			}
+			else if (pos == 1)
+			{
+				color.Set(1.0f, 1.0f, 0.0f, 1.0f);
+			}
+
+			colors.border = color;
+			colors.inner[0] = color;
+
+			TCharState* pState = pCharacter->pScriptData->pState;
+			DrawStatusBar(pCharacter->m_instanceName.ToCharPtr(), pos, pCharacter->Health_Get(), pCharacter->Health_GetMax(), colors);
+		}
+	}
 
 
 
 
 
-
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-
-
-
-	// statement
-	// statement
-
-
-	// statement
-
-
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-
-	// statement
 
 
 
