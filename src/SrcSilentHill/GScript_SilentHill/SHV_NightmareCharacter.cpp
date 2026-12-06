@@ -6,6 +6,9 @@
 #include "SHV_NightmareState_Death.h"
 #include "../../Slayer/Standard/StdDynArray.hpp"
 #include "../../Slayer/Standard/StdColor.h"
+#include "../../SrcCore/GCore/AIBrain.h"
+#include "../GGame_SilentHill/SHV_AIEnumValues.h"
+#include "../../Slayer/Standard/StdMathTrig.h"
 static scripting::TScriptCharacterDefImpl<char_script_Nightmare> tmp_cs_Nightmare_("Nightmare"); bool char_script_Nightmare::m_unDeadStripped; SCRIPT_CHARACTER_CLASS_INFO(char_script_Nightmare) // FUNCTION: SHH 0x10bc3850 // FUNCTION: SHH 0x10bc38d0
 
 	m_classInfo->m_attackTable.Add("a_Human");
@@ -108,9 +111,353 @@ bool char_script_Nightmare::CheckActionPreconditions(EAIActionType action, TAIBr
 	SCRIPT_CHARACTER_CONTEXT(char_script_Nightmare);
 	switch (action) { default: return parent::CheckActionPreconditions(action, Brain); }
 }
-void char_script_Nightmare::HandleAction(EAIActionType action, EAIScriptEvent event, float timeInAction, float elapsedFrame, TAIBrain& Brain, bool interrupted) // STUB: SHH 0x10bc44d0
+void char_script_Nightmare::HandleAction(EAIActionType action, EAIScriptEvent event, float timeInAction, float elapsedFrame, TAIBrain& Brain, bool interrupted) // FUNCTION: SHH 0x10bc44d0
 {
-	// Needs HandleAction body reconstruction.
+	SCRIPT_CHARACTER_CONTEXT(char_script_Nightmare);
+	float turnMag = 0.0f;
+	float urgency;
+	TVector facingDir;
+	float turnAngleDeg;
+	switch (action)
+	{
+	case ACTIONTYPE_INVALID:
+		switch (event)
+		{
+		default:
+			break;
+		}
+		break;
+	case ACTIONTYPE_FindSquadTarget:
+		switch (event)
+		{
+		break;
+		case SE_ActionTick:
+			c.AI_PressMovementWorld(Brain.Get_MovementDir(), UrgencyToMagnitude(Brain.Get_MoveUrgency()), false);
+			break;
+		}
+		break;
+	case ACTIONTYPE_Search:
+		switch (event)
+		{
+		break;
+		case SE_ActionTick:
+			c.AI_PressMovementWorld(Brain.Get_MovementDir(), UrgencyToMagnitude(Brain.Get_MoveUrgency()), false);
+			break;
+		}
+		break;
+	case ACTIONTYPE_GotoDisturbance:
+		switch (event)
+		{
+		break;
+		case SE_ActionTick:
+			c.AI_PressMovementWorld(Brain.Get_MovementDir(), UrgencyToMagnitude(Brain.Get_MoveUrgency()), false);
+			break;
+		}
+		break;
+	case ACTIONTYPE_GotoObject:
+		switch (event)
+		{
+		break;
+		case SE_ActionTick:
+			c.AI_PressMovementWorld(Brain.Get_MovementDir(), UrgencyToMagnitude(Brain.Get_MoveUrgency()), false);
+			break;
+		}
+		break;
+	case ACTIONTYPE_DestroyBreakables:
+		switch (event)
+		{
+		break;
+		case SE_ActionTick:
+		{
+			int enemyID = Brain.Get_TargetObject();
+		}
+		break;
+		}
+		break;
+	case ACTIONTYPE_LookAtDisturbance:
+		switch (event)
+		{
+		break;
+		case SE_ActionTick:
+		{
+			TVector facingDir;
+			float turnAngleDeg;
+			if (c.AI_GetFacingDirWorld(facingDir, &turnAngleDeg) && MAbs(turnAngleDeg) > 10.0)
+				c.Rotate_TowardsFacing(facingDir, 800.0f, false, false);
+			else
+				c.AI_NotifyActionComplete();
+		}
+		break;
+		}
+		break;
+	case ACTIONTYPE_Attack:
+		switch (event)
+		{
+		break;
+		case SE_ActionTick:
+			c.AI_PressMovementWorld(Brain.Get_MovementDir(), UrgencyToMagnitude(Brain.Get_MoveUrgency()), false);
+			break;
+		}
+		break;
+	case ACTIONTYPE_AttackMeleeWait:
+		switch (event)
+		{
+		break;
+		case SE_ActionStart:
+			Brain.Set_IgnoreQuadrantToAttack(true);
+			break;
+		case SE_ActionTick:
+			c.PressButton(7);
+			switch (Brain.Get_StalkMode())
+			{
+			case STALK_Left:
+				c.AI_PressMovementLocal(TVector(-1.0f, 0.0f, 0.0f), 1.0f, false);
+				break;
+			case STALK_Right:
+				c.AI_PressMovementLocal(TVector(1.0f, 0.0f, 0.0f), 1.0f, false);
+				break;
+			case STALK_Approach:
+				c.AI_PressMovementLocal(TVector(0.0f, 0.0f, 1.0f), 1.0f, false);
+				break;
+			case STALK_Retreat:
+				c.AI_PressMovementLocal(TVector(0.0f, 0.0f, -1.0f), 1.0f, false);
+				break;
+			}
+			break;
+		}
+		break;
+	case ACTIONTYPE_AttackMelee:
+		switch (event)
+		{
+		break;
+		case SE_ActionStart:
+			Brain.Set_IgnoreQuadrantToAttack(true);
+			break;
+		case SE_ActionTick:
+			c.Stalk_UpdateAIInput(Brain);
+			break;
+		}
+		break;
+	case ACTIONTYPE_RushEnemy:
+		switch (event)
+		{
+		break;
+		case SE_ActionStart:
+			Brain.Set_IgnoreQuadrantToAttack(true);
+			Brain.Set_MovementRigidity(10.0f);
+			break;
+		case SE_ActionTick:
+			c.Idle_UpdateAIInput(Brain, 1.0f);
+			break;
+		}
+		break;
+	case ACTIONTYPE_ApproachEnemy:
+		switch (event)
+		{
+		break;
+		case SE_ActionStart:
+			Brain.Set_IgnoreQuadrantToAttack(true);
+			Brain.Set_MovementRigidity(10.0f);
+			break;
+		case SE_ActionTick:
+			c.Idle_UpdateAIInput(Brain, 1.0f);
+			break;
+		}
+		break;
+	case ACTIONTYPE_StalkEnemy:
+		switch (event)
+		{
+		break;
+		case SE_ActionTick:
+			if (!c.Stalk_UpdateAIInput(Brain))
+				c.AI_PressMovementWorld(Brain.Get_MovementDir(), UrgencyToMagnitude(Brain.Get_MoveUrgency()), false);
+			break;
+		}
+		break;
+	case ACTIONTYPE_Idle:
+		switch (event)
+		{
+		default:
+			break;
+		}
+		break;
+	case ACTIONTYPE_GotoHint:
+		switch (event)
+		{
+		break;
+		case SE_ActionStart:
+			Brain.Set_MovementRigidity(5.0f);
+			break;
+		case SE_ActionTick:
+			if (c.IMS_CheckDisengage())
+				return;
+			urgency = c.UrgencyToMagnitude(Brain.Get_MoveUrgency());
+			c.AI_PressMovementWorld(Brain.Get_MovementDir(), urgency, !c.AI_IsSuppressed(0.0f));
+			break;
+		}
+		break;
+	case ACTIONTYPE_UseCharacterGoto:
+		switch (event)
+		{
+		break;
+		break;
+		case SE_ActionTick:
+			if (c.AI_GetFacingDirWorld(facingDir, &turnAngleDeg) && MAbs(turnAngleDeg) > 10.0)
+			{
+				c.Rotate_TowardsFacing(facingDir, 200.0f, false, false);
+				turnMag = (float)(MAbs(turnAngleDeg) / 90.0);
+				if (turnAngleDeg > 0.0)
+					c.AI_PressMovementLocal(TVector(1.0f, 0.0f, 0.0f), MathMax(turnMag, 0.2f), false);
+				else
+					c.AI_PressMovementLocal(TVector(-1.0f, 0.0f, 0.0f), MathMax(turnMag, 0.2f), false);
+			}
+			else if (c.AI_HintTasksComplete())
+				c.AI_NotifyActionComplete();
+			break;
+		}
+		break;
+	case ACTIONTYPE_UseContainmentRegion:
+		switch (event)
+		{
+		break;
+		break;
+		case SE_ActionTick:
+			if (c.AI_GetFacingDirWorld(facingDir, &turnAngleDeg) && MAbs(turnAngleDeg) > 10.0)
+			{
+				c.Rotate_TowardsFacing(facingDir, 200.0f, false, false);
+				turnMag = (float)(MAbs(turnAngleDeg) / 90.0);
+				if (turnAngleDeg > 0.0)
+					c.AI_PressMovementLocal(TVector(1.0f, 0.0f, 0.0f), MathMax(turnMag, 0.2f), false);
+				else
+					c.AI_PressMovementLocal(TVector(-1.0f, 0.0f, 0.0f), MathMax(turnMag, 0.2f), false);
+			}
+			else if (c.AI_HintTasksComplete())
+				c.AI_NotifyActionComplete();
+			break;
+		}
+		break;
+	case ACTIONTYPE_UsePatrolNode:
+		switch (event)
+		{
+		break;
+		break;
+		case SE_ActionTick:
+			if (c.AI_GetFacingDirWorld(facingDir, &turnAngleDeg) && MAbs(turnAngleDeg) > 10.0)
+			{
+				c.Rotate_TowardsFacing(facingDir, 200.0f, false, false);
+				turnMag = (float)(MAbs(turnAngleDeg) / 90.0);
+				if (turnAngleDeg > 0.0)
+					c.AI_PressMovementLocal(TVector(1.0f, 0.0f, 0.0f), MathMax(turnMag, 0.2f), false);
+				else
+					c.AI_PressMovementLocal(TVector(-1.0f, 0.0f, 0.0f), MathMax(turnMag, 0.2f), false);
+			}
+			else if (c.AI_HintTasksComplete())
+				c.AI_NotifyActionComplete();
+			break;
+		}
+		break;
+	case ACTIONTYPE_GotoCharacterGoto:
+		switch (event)
+		{
+		break;
+		case SE_ActionStart:
+			Brain.Set_MovementRigidity(10.0f);
+			c.eAINavMode = SCRIPTNAV_Normal;
+			c.bIsUsingGoto = true;
+			break;
+		case SE_ActionTick:
+			if (c.IMS_CheckDisengage())
+				return;
+			urgency = UrgencyToMagnitude(Brain.Get_MoveUrgency());
+			c.AI_PressMovementWorld(Brain.Get_MovementDir(), urgency, !c.AI_IsSuppressed(0.0f));
+			break;
+		case SE_ActionEnd:
+			c.eAINavMode = SCRIPTNAV_Normal;
+			c.bIsUsingGoto = false;
+			break;
+		}
+		break;
+	case ACTIONTYPE_GotoContainmentRegion:
+		switch (event)
+		{
+		break;
+		case SE_ActionStart:
+			c.eAINavMode = SCRIPTNAV_Normal;
+			break;
+		case SE_ActionTick:
+			if (c.IMS_CheckDisengage())
+				return;
+			urgency = UrgencyToMagnitude(Brain.Get_MoveUrgency());
+			c.AI_PressMovementWorld(Brain.Get_MovementDir(), urgency, !c.AI_IsSuppressed(0.0f));
+			break;
+		case SE_ActionEnd:
+			c.eAINavMode = SCRIPTNAV_Normal;
+			break;
+		}
+		break;
+	case ACTIONTYPE_GotoPatrolNode:
+		switch (event)
+		{
+		break;
+		case SE_ActionStart:
+			Brain.Set_MovementRigidity(10.0f);
+			c.eAINavMode = SCRIPTNAV_Normal;
+			break;
+		case SE_ActionTick:
+			if (c.IMS_CheckDisengage())
+				return;
+			urgency = UrgencyToMagnitude(Brain.Get_MoveUrgency());
+			c.AI_PressMovementWorld(Brain.Get_MovementDir(), urgency, !c.AI_IsSuppressed(0.0f));
+			break;
+		case SE_ActionEnd:
+			c.eAINavMode = SCRIPTNAV_Normal;
+			break;
+		}
+		break;
+	case ACTIONTYPE_GotoInterestPoint:
+		switch (event)
+		{
+		break;
+		case SE_ActionTick:
+			if (c.IMS_CheckDisengage())
+				return;
+			urgency = UrgencyToMagnitude(Brain.Get_MoveUrgency());
+			c.AI_PressMovementWorld(Brain.Get_MovementDir(), urgency, !c.AI_IsSuppressed(0.0f));
+			break;
+		}
+		break;
+	case ACTIONTYPE_UseInterestPoint:
+		switch (event)
+		{
+		break;
+		case SE_ActionTick:
+			if (c.AI_GetFacingDirWorld(facingDir, &turnAngleDeg) && MAbs(turnAngleDeg) > 10.0)
+			{
+				c.Rotate_TowardsFacing(facingDir, 800.0f, false, false);
+				return;
+			}
+			c.AI_NotifyActionComplete();
+			break;
+		}
+		break;
+	case ACTIONTYPE_UseHint:
+		switch (event)
+		{
+		break;
+		case SE_ActionTick:
+			if (c.AI_GetFacingDirWorld(facingDir, &turnAngleDeg) && MAbs(turnAngleDeg) > 10.0)
+			{
+				c.Rotate_TowardsFacing(facingDir, 800.0f, false, false);
+				return;
+			}
+			c.AI_NotifyActionComplete();
+			break;
+		}
+		break;
+	default:
+		parent::HandleAction(action, event, timeInAction, elapsedFrame, Brain, interrupted);
+		break;
+	}
 }
 bool char_script_Nightmare::Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData) // FUNCTION: SHH 0x10bc59b0
 {
