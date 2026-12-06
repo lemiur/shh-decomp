@@ -17,10 +17,10 @@ static inline TEInterface* IEngine()
 
 #define MAX_BUFFERED_EVENTS MAX_INPUT_FRAMES
 #include "IRumbleRecorder.h"
+#include "../../Slayer/Engine/eGraphics/system/rndDeviceManager.h"
 
-
-
-
+float autoValue1 = 0.0f;
+float autoValue2 = 0.0f;
 
 
 
@@ -1272,211 +1272,211 @@ void TCommandManager::SetRumbleDirect(unsigned char stream, float motor1, float 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TCommandManager::GenericTrigger(TInputStream* pStream, TCommandBinding& CommandBinding, TCommandState* pCommandState, float elapsed) // FUNCTION: SHH 0x1010c010
+{
+	ASSERT(pCommandState);
+
+	if (!m_rgFrames)
+		return false;
+
+	pCommandState->m_Info.m_value = 0.0f;
+
+	unsigned char bCount = IEngine()->Input()->GetPortCount(CommandBinding.input.device);
+	if (!bCount)
+		return false;
+
+	float x;
+	float y;
+	TRndDeviceManager::GetDisplayResolution(x, y, 0);
+
+	unsigned char bDevID = (CommandBinding.input.bDevID == 0xFE) ? 0 : CommandBinding.input.bDevID;
+	do
+	{
+		if (!IEngine()->Input()->GetDevice(CommandBinding.input.device, bDevID))
+			continue;
+
+		const TInputData& ie = m_rgFrames->m_rgdEvents[CommandBinding.input.device][bDevID];
+
+		bool fBindTriggered = false;
+		bool triggered = false; // Original dead store on controller buttons 0 and 8.
+
+		switch (CommandBinding.input.device)
+		{
+		case INPUT_DEVICE_KEYBOARD:
+			if (ie.IsKeyDown(CommandBinding.input.binding))
+			{
+				pCommandState->m_Info.m_value = 1.0f;
+				fBindTriggered = true;
+			}
+			break;
+
+		case INPUT_DEVICE_CONTROLLER:
+			switch (CommandBinding.input.object)
+			{
+			case INPUT_OBJECT_AXIS:
+				switch (CommandBinding.input.binding)
+				{
+				case 0:
+				{
+					float v = TInputData::MapChar(ie.CONTROLLER.m_rJoyLX);
+					if (CommandBinding.IsValid(v))
+					{
+						pCommandState->m_Info.m_value = v;
+						fBindTriggered = true;
+					}
+					break;
+				}
+				case 1:
+				{
+					float v = TInputData::MapChar(ie.CONTROLLER.m_rJoyLY);
+					if (CommandBinding.IsValid(v))
+					{
+						pCommandState->m_Info.m_value = v;
+						fBindTriggered = true;
+					}
+					break;
+				}
+				case 2:
+				{
+					float v = TInputData::MapChar(ie.CONTROLLER.m_rJoyLZ);
+					if (CommandBinding.IsValid(v))
+					{
+						pCommandState->m_Info.m_value = v;
+						fBindTriggered = true;
+					}
+					break;
+				}
+				case 3:
+				{
+					float v = TInputData::MapChar(ie.CONTROLLER.m_rJoyRX);
+					if (CommandBinding.IsValid(v))
+					{
+						pCommandState->m_Info.m_value = v;
+						fBindTriggered = true;
+					}
+					break;
+				}
+				case 4:
+				{
+					float v = TInputData::MapChar(ie.CONTROLLER.m_rJoyRY);
+					if (CommandBinding.IsValid(v))
+					{
+						pCommandState->m_Info.m_value = v;
+						fBindTriggered = true;
+					}
+					break;
+				}
+				case 5:
+				{
+					float v = TInputData::MapChar(ie.CONTROLLER.m_rJoyRZ);
+					if (CommandBinding.IsValid(v))
+					{
+						pCommandState->m_Info.m_value = v;
+						fBindTriggered = true;
+					}
+					break;
+				}
+				}
+				break;
+
+			case INPUT_OBJECT_BUTTON:
+				if (CommandBinding.IsValid(ie.GetControllerButtonValue(CommandBinding.input.binding)))
+				{
+					pCommandState->m_Info.m_value = ie.GetControllerButtonValue(CommandBinding.input.binding);
+					fBindTriggered = true;
+					if (CommandBinding.input.binding == 8 || CommandBinding.input.binding == 0)
+						triggered = true;
+				}
+				break;
+			}
+			break;
+
+		case INPUT_DEVICE_MOUSE:
+			switch (CommandBinding.input.object)
+			{
+			case INPUT_OBJECT_AXIS:
+				switch (CommandBinding.input.binding)
+				{
+				case 0:
+					if (ie.MOUSE.lAxisX != 0 || autoValue1 != 0.0)
+					{
+						if (autoValue1 != 0.0)
+							pCommandState->m_Info.m_value = autoValue1;
+						else
+							pCommandState->m_Info.m_value = static_cast<float>(ie.MOUSE.lAxisX) * (1.0f / x) * IStandard->base.pIF->pDynamicParams->rMouseSpeed;
+
+						if (pCommandState->m_Info.m_value < -1.0)
+							pCommandState->m_Info.m_value = -1.0f;
+						else if (pCommandState->m_Info.m_value > 1.0)
+							pCommandState->m_Info.m_value = 1.0f;
+
+						fBindTriggered = true;
+					}
+					break;
+				case 1:
+					if (ie.MOUSE.lAxisY != 0 || autoValue2 != 0.0)
+					{
+						if (autoValue2 != 0.0)
+							pCommandState->m_Info.m_value = autoValue2;
+						else
+							pCommandState->m_Info.m_value = static_cast<float>(ie.MOUSE.lAxisY) * (1.0f / y) * IStandard->base.pIF->pDynamicParams->rMouseSpeed;
+
+						if (pCommandState->m_Info.m_value < -1.0)
+							pCommandState->m_Info.m_value = -1.0f;
+						else if (pCommandState->m_Info.m_value > 1.0)
+							pCommandState->m_Info.m_value = 1.0f;
+
+						fBindTriggered = true;
+					}
+					break;
+				}
+				break;
+
+			case INPUT_OBJECT_BUTTON:
+				if ((1 << CommandBinding.input.binding) & ie.MOUSE.ulButtons)
+				{
+					pCommandState->m_Info.m_value = 1.0f;
+					fBindTriggered = true;
+				}
+				break;
+			}
+			break;
+		}
+
+		if (fBindTriggered)
+		{
+			if (CommandBinding.unk10 && CommandBinding.unk10_1)
+				CommandBinding.unk10_1 = 0;
+
+			pCommandState->Pressed(elapsed, m_rRepeatDelay);
+			pCommandState->m_Info.m_device = CommandBinding.input.device;
+			pCommandState->m_Info.m_value *= CommandBinding.scaler;
+
+			if (CommandBinding.input.device == INPUT_DEVICE_CONTROLLER && pStream->m_pConsumer == TGO::GetPlayer())
+				IStandard->base.pIF->pStaticParams->idxController = bDevID;
+
+			CommandBinding.input.bDevID = bDevID;
+			pStream->m_bDevID = bDevID;
+			pStream->m_device = CommandBinding.input.device;
+			return true;
+		}
+	} while (CommandBinding.input.bDevID == 0xFE && bDevID++ < bCount);
+
+	if (CommandBinding.unk10)
+	{
+		if (!CommandBinding.unk10_1 && CommandBinding.m_BoundCommandState.m_Info.m_on && CommandBinding.m_BoundCommandState.m_Info.m_Time < 0.5)
+			CommandBinding.unk10_1 = 1;
+
+		if (CommandBinding.unk10_1)
+		{
+			pCommandState->Pressed(elapsed, m_rRepeatDelay);
+			return true;
+		}
+	}
+
+	pCommandState->Released(elapsed);
+	return false;
+}
 
 
 
@@ -1883,131 +1883,131 @@ void TCommandManager::FlushStream(unsigned char stream, bool fBlock) // FUNCTION
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-bool TCommandManager::StickTaps(unsigned char stream, int TapAmount, float Angle, float AngleRange, int HoldTicks, int MaxHoldTicks, int MaxReleaseTicks, int BackTicks, bool CountHeldButtonAtBegin, bool CountHeldButtonAtEnd, int FrameOffset) // FUNCTION: SHH 0x1010ef10 // Verify the count overload and argument order.
+void TCommandManager::TickRumble() // FUNCTION: SHH 0x1010d3d0
 {
-	return TapAmount == StickTaps(stream, Angle, AngleRange, HoldTicks, MaxHoldTicks, MaxReleaseTicks, BackTicks, CountHeldButtonAtBegin, CountHeldButtonAtEnd, FrameOffset);
+	bool rumbleState = IStandard->base.pIF->pDynamicParams->rumble;
+	if (m_lastRumbleState != rumbleState)
+	{
+		m_lastRumbleState = rumbleState;
+		if (!rumbleState)
+		{
+			for (int i = 0; i < INPUT_STREAM_COUNT; ++i)
+			{
+				if (m_InputStream[i])
+					IEngine()->pInput->SetMotorSpeed(m_InputStream[i]->m_device, m_InputStream[i]->m_bDevID, 0.0f, 0.0f);
+			}
+			return;
+		}
+	}
+
+	float currentGameSpeed = TGO::IsGameFrozen() ? 0.0f : 1.0f;
+	if (currentGameSpeed == 0.0f && m_lastGameSpeed != 0.0f)
+	{
+		for (int n = 0; n < m_dEffects.Length(); ++n)
+			m_dEffects[n]->m_bPaused = true;
+	}
+	else if (currentGameSpeed != 0.0f && m_lastGameSpeed == 0.0f)
+	{
+		for (int n = 0; n < m_dEffects.Length(); ++n)
+			m_dEffects[n]->m_bPaused = false;
+	}
+	m_lastGameSpeed = currentGameSpeed;
+
+	if (m_dEffects.Length() != 0)
+	{
+		for (int i = 0; i < m_dEffects.Length(); ++i)
+		{
+			if (!m_dEffects[i]->Tick())
+			{
+				delete m_dEffects[i];
+				m_dEffects.Remove(i--);
+				continue;
+			}
+			m_dEffects[i]->ApplyEnvelope();
+			m_dEffects[i]->ComputeForce();
+
+
+		}
+	}
+
+	TArray<TRumble*> dTemp;
+	if (!TGO::GetPlayer())
+	{
+		for (int i = 0; i < INPUT_STREAM_COUNT; ++i)
+		{
+			if (!m_InputStream[i])
+				continue;
+			m_InputStream[i]->m_fRumbling = false;
+			for (int x = 0; x < m_dEffects.Length(); ++x)
+			{
+				if (m_dEffects[x]->m_bPaused)
+					continue;
+				if (m_dEffects[x]->GetStream() == i)
+				{
+					m_InputStream[i]->m_fRumbling = true;
+					dTemp.Add(m_dEffects[x]);
+				}
+			}
+			if (dTemp.Length() != 0)
+			{
+				dTemp.Sort(SortEffectsByForce);
+				dTemp[0]->Play();
+			}
+			else
+			{
+				IEngine()->Input()->SetMotorSpeed(m_InputStream[i]->m_device, m_InputStream[i]->m_bDevID, 0.0f, 0.0f);
+			}
+		}
+	}
+	else
+	{
+		static int tempHack = 0;
+		for (int curStream = 0; curStream < INPUT_STREAM_COUNT; ++curStream)
+		{
+			int useRumble = 0;
+			if (!m_InputStream[curStream])
+				continue;
+			if (m_dEffects.Length() != 0)
+			{
+				m_dEffects.Sort(SortEffectsByForce);
+				while (useRumble < m_dEffects.Length())
+				{
+					if (m_dEffects[useRumble]->m_bPaused || m_dEffects[useRumble]->m_bDevID != m_InputStream[curStream]->m_bDevID || m_dEffects[useRumble]->m_device != m_InputStream[curStream]->m_device)
+						useRumble++;
+					else
+						break;
+				}
+			}
+			if (useRumble < m_dEffects.Length())
+			{
+				m_dEffects[useRumble]->Play();
+				ASSERTMSG(m_dEffects[useRumble]->GetStream() >= 0 && m_dEffects[useRumble]->GetStream() < INPUT_STREAM_COUNT, TErrorString("Bad stream!"));
+				m_InputStream[m_dEffects[useRumble]->GetStream()]->m_fRumbling = true;
+			}
+			else
+			{
+				if (!m_InputStream[curStream] || !m_InputStream[curStream]->m_fRumbling)
+					continue;
+				if (IEngine()->Input()->SetMotorSpeed(m_InputStream[curStream]->m_device, m_InputStream[curStream]->m_bDevID, 0.0f, 0.0f))
+					m_InputStream[curStream]->m_fRumbling = false;
+			}
+		}
+		if (TGO::GetPlayer())
+		{
+			unsigned char playerInputStream = static_cast<unsigned char>(static_cast<ICharacter*>(TGO::GetPlayer())->inputId);
+			if (playerInputStream >= 0 && playerInputStream < INPUT_STREAM_COUNT && m_InputStream[playerInputStream])
+			{
+				tempHack++;
+				if (tempHack > 30)
+				{
+					tempHack = 0;
+					if (!m_InputStream[playerInputStream]->m_fRumbling)
+						IEngine()->Input()->SetMotorSpeed(m_InputStream[playerInputStream]->m_device, m_InputStream[playerInputStream]->m_bDevID, 0.0f, 0.0f);
+				}
+			}
+		}
+	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -2387,136 +2387,136 @@ bool TCommandManager::CommandWasOn(unsigned char stream, unsigned char Command, 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+unsigned int TCommandManager::StickTaps(unsigned char stream, float Angle, float AngleRange, int HoldTicks, int MaxHoldTicks, int MaxReleaseTicks, int TickBegin, bool CountHeldButtonAtBegin, bool CountHeldButtonAtEnd, int FrameOffset) // FUNCTION: SHH 0x1010e8b0
+{
+	ASSERT(TickBegin < MAX_BUFFERED_EVENTS);
+
+	if (stream >= INPUT_STREAM_COUNT || !m_InputStream[stream])
+		return 0;
+
+	TInputStream* pInputStream = m_InputStream[stream];
+
+	ASSERT(pInputStream->m_pConsumer && pInputStream->m_pConsumer->IsTypeOf( GETID( ICharacter ) ));
+	ICharacter* pCharacter = static_cast<ICharacter*>(pInputStream->m_pConsumer);
+
+	const TVector& Facing = pCharacter->Mtx_GetWorld().rz;
+	float FacingAngle = MATan(Facing.x, Facing.z) * 57.295780181884766f;
+	float TapAngle = FacingAngle + Angle;
+
+	if (TapAngle > 360.0f)
+		TapAngle -= 360.0f;
+	else if (TapAngle < 0.0f)
+		TapAngle += 360.0f;
+
+	bool WasOn = false;
+	bool FoundOff = CountHeldButtonAtBegin;
+	unsigned int NumberOfTaps = 0;
+
+	int NumberOfFrames;
+	int InputFrame;
+	OffsetPosition(TickBegin, FrameOffset, NumberOfFrames, InputFrame);
+
+	float TicksStickAngleCorrect = 0.0f;
+	float TicksSincePress = 0.0f;
+	float RealHoldTicks = HoldTicks * (1.0f / 60.0f);
+	float RealMaxHoldTicks = MaxHoldTicks * (1.0f / 60.0f);
+	float RealMaxReleaseTicks = MaxReleaseTicks * (1.0f / 60.0f);
+
+	const TInputStream::TStickState* pStickState = &pInputStream->m_StickStateArray[InputFrame];
+	const float* pTicksElapsed = &m_TicksElapsed[InputFrame];
+
+	if (CountHeldButtonAtEnd)
+		NumberOfFrames--;
+
+	while (NumberOfFrames > 0)
+	{
+		const float& StickAngle = pStickState->m_StickAngle;
+		const float& StickSpeed = pStickState->m_StickSpeed;
+
+		bool StickCorrect = false;
+		if (StickSpeed > 0.9f)
+		{
+			float AngleDiff = MAbs(StickAngle - TapAngle);
+			if (AngleDiff > 180.0f)
+				AngleDiff = 360.0f - AngleDiff;
+
+			if (MAbs(AngleDiff) < AngleRange)
+				StickCorrect = true;
+		}
+
+		if (StickCorrect)
+		{
+			if (FoundOff)
+			{
+				TicksStickAngleCorrect += *pTicksElapsed;
+				if (TicksStickAngleCorrect >= RealHoldTicks)
+					WasOn = true;
+				if (TicksStickAngleCorrect > RealMaxHoldTicks)
+					WasOn = false;
+			}
+		}
+		else if (StickSpeed < 0.8f)
+		{
+			TicksStickAngleCorrect = 0.0f;
+			if (!FoundOff)
+				FoundOff = true;
+
+			if (WasOn)
+			{
+				TicksSincePress = 0.0f;
+				NumberOfTaps++;
+				WasOn = false;
+			}
+
+			TicksSincePress += *pTicksElapsed;
+			if (TicksSincePress >= RealMaxReleaseTicks)
+				NumberOfTaps = 0;
+		}
+
+		NumberOfFrames--;
+		InputFrame++;
+		pStickState++;
+		pTicksElapsed++;
+
+		if (InputFrame >= MAX_BUFFERED_EVENTS)
+		{
+			InputFrame = 0;
+			pStickState = &pInputStream->m_StickStateArray[InputFrame];
+			pTicksElapsed = &m_TicksElapsed[InputFrame];
+		}
+	}
+
+	if (CountHeldButtonAtEnd)
+	{
+		const float& StickAngle = pStickState->m_StickAngle;
+		const float& StickSpeed = pStickState->m_StickSpeed;
+
+		if (StickSpeed > 0.01f)
+		{
+			float AngleDiff = MAbs(StickAngle - TapAngle);
+			if (AngleDiff > 180.0f)
+				AngleDiff = 360.0f - AngleDiff;
+
+			bool StickCorrect = false;
+			if (MAbs(AngleDiff) < AngleRange)
+				StickCorrect = true;
+
+			if (StickCorrect)
+			{
+				TicksStickAngleCorrect += *pTicksElapsed;
+				if (TicksStickAngleCorrect >= RealHoldTicks && TicksStickAngleCorrect <= RealMaxHoldTicks)
+					NumberOfTaps++;
+			}
+		}
+	}
+
+	return NumberOfTaps;
+}
+
+bool TCommandManager::StickTaps(unsigned char stream, int TapAmount, float Angle, float AngleRange, int HoldTicks, int MaxHoldTicks, int MaxReleaseTicks, int BackTicks, bool CountHeldButtonAtBegin, bool CountHeldButtonAtEnd, int FrameOffset) // FUNCTION: SHH 0x1010ef10 // Verify the count overload and argument order.
+{
+	return TapAmount == StickTaps(stream, Angle, AngleRange, HoldTicks, MaxHoldTicks, MaxReleaseTicks, BackTicks, CountHeldButtonAtBegin, CountHeldButtonAtEnd, FrameOffset);
+}
 
 
 

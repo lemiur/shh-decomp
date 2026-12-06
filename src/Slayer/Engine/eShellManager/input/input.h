@@ -339,7 +339,7 @@ inline unsigned char TInputData::MapFloat(float f) // FUNCTION: SHH 0x10f47cc0
 inline float TInputData::MapChar(unsigned char c)
 {
 	static const float DIV_255 = 1.0f / 255.0f;
-	return static_cast<float>((static_cast<double>(DIV_255) * static_cast<float>(c)) * 2.0 - 1.0);
+	return static_cast<float>(c) * DIV_255 * 2.0f - 1.0f;
 }
 
 
