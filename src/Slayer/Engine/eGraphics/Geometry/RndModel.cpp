@@ -1763,35 +1763,35 @@ const char* TRndModel::Resource_Stat(void* pData, int bytes, int iter, char* out
 
 
 
-void TRndModel::Resource_GetDependencies(TArchiveReadFile& archive, TArray<TFileDependency>& fileDependencies) // STUB: SHH 0x110559d0 // The archive dependency extraction and file dependency record remain open.
+void TRndModel::Resource_GetDependencies(TArchiveReadFile& archive, TArray<TFileDependency>& fileDependencies) // FUNCTION: SHH 0x110559d0
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (archive.IsFileEIFF())
+	{
+		archive.BeginEIFFMode();
+		if (archive.version >= 0xB0015)
+		{
+			archive.ChunkBegin("MODL", 0, 255, false);
+			archive.ChunkEnd("MODL");
+			archive.ChunkBegin("DPND", -1, 255, false);
+			unsigned int numDependencies = 0;
+			archive << numDependencies;
+			for (unsigned int i = 0; i < numDependencies; ++i)
+			{
+				unsigned short resourceType = 0xffff;
+				archive << resourceType;
+				char nameBuf[1024];
+				unsigned int nameLength = 0;
+				archive << nameLength;
+				archive.Serialize(nameBuf, nameLength);
+				TFileDependency& fileDependency = fileDependencies.AddAndGet(TFileDependency());
+				fileDependency.m_iStreamGroup = IStandard->base.pIF->Res()->QueryStreamingGroup();
+				fileDependency.m_iFileType = resourceType;
+				fileDependency.m_strFileName = TIDString(nameBuf);
+			}
+			archive.ChunkEnd("DPND");
+		}
+		archive.EndEIFFMode();
+	}
 
 
 
@@ -1925,40 +1925,40 @@ void TRndModel::SkinPoint(const TRndBoneData* pBoneData, const unsigned int* pBo
 
 
 
-void TRndModel::SkinCapsules() // STUB: SHH 0x11056080 // The capsule layout and transformed skinning endpoints remain open.
+void TRndModel::SkinCapsules() // FUNCTION: SHH 0x11056080
 {
+	if (!m_numCapsules)
+		return;
 
+	if (IsSkinned())
+	{
+		const TRndBoneData* pBoneData = m_pBoneData;
+		const unsigned int* pBoneIndices = 0;
+		for (unsigned int i = 0; i < m_numCapsules; ++i)
+		{
+			TRndCapsule* pCapsule = &m_pCapsules[i];
 
+			pCapsule->m_previousSkinnedCenter[0] = pCapsule->m_skinnedCenter[0];
+			pCapsule->m_previousSkinnedCenter[1] = pCapsule->m_skinnedCenter[1];
 
+			SkinPoint(pBoneData, pBoneIndices, pCapsule->m_skinningWeights, pCapsule->m_skinningIndices, 1, &pCapsule->m_center[0], &pCapsule->m_skinnedCenter[0]);
+			SkinPoint(pBoneData, pBoneIndices, pCapsule->m_skinningWeights, pCapsule->m_skinningIndices, 1, &pCapsule->m_center[1], &pCapsule->m_skinnedCenter[1]);
+		}
+	}
+	else
+	{
+		for (unsigned int i = 0; i < m_numCapsules; ++i)
+		{
+			const TMatrix4& worldTransform = m_worldTransform[0];
+			TRndCapsule* pCapsule = &m_pCapsules[i];
 
+			pCapsule->m_previousSkinnedCenter[0] = pCapsule->m_skinnedCenter[0];
+			pCapsule->m_previousSkinnedCenter[1] = pCapsule->m_skinnedCenter[1];
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			pCapsule->m_skinnedCenter[0] = worldTransform * pCapsule->m_center[0];
+			pCapsule->m_skinnedCenter[1] = worldTransform * pCapsule->m_center[1];
+		}
+	}
 
 
 
@@ -1997,28 +1997,27 @@ void TRndModel::RenderMeshUnlinkAll() // FUNCTION: SHH 0x110563e0
 }
 void TRndModel::Update() // STUB: SHH 0x11056450 // The bone and PSD update dependencies remain open.
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_numMeshes)
+	{
+		TMatrix4& worldMtx = m_worldTransform[0];
+		TVector modelScale;
+		worldMtx.Get_Matrix3()->RetrieveScale(&modelScale);
+		float maxAxisScale = MathMax(MathMax(modelScale.x, modelScale.y), modelScale.z);
+		int meshCnt = m_numMeshes;
+		TRndMeshStatic* pMesh = m_pMeshes;
+		while (meshCnt--)
+		{
+			if (pMesh->m_flags & RND_MESH_RENDER_LINKED)
+			{
+				TBoundSphere bound;
+				pMesh->m_pTemplate->GetBoundSphere(bound);
+				bound.m_center = worldMtx * TVector(bound.m_center);
+				bound.m_radius *= maxAxisScale;
+				pMesh->SetBoundSphere(bound);
+			}
+			++pMesh;
+		}
+	}
 
 
 
@@ -2030,78 +2029,79 @@ void TRndModel::Update() // STUB: SHH 0x11056450 // The bone and PSD update depe
 
 
 
-void TRndModel::ClearPSDs() // STUB: SHH 0x110566f0 // The PSD resource layout and blend-shape reset remain open.
+void TRndModel::ClearPSDs() // FUNCTION: SHH 0x110566f0
 {
+	if (!m_pPSDData)
+		return;
 
 
 
 
 
 
+	ASSERTMSG(m_pBoneData, TString("PSD data found but no bone data!"));
 
 
+	ASSERTMSG(m_pBlendShapeData, TString("PSD data found but no blend shape data!"));
 
 
+	float* pWeights = m_pBlendShapeData->GetBlendShapeWeights();
 
+	for (unsigned int i = 0; i < m_pPSDData->m_numDriverBoneEntries; ++i)
+	{
+		unsigned int blendShapeID = m_pPSDData->m_pDriverBoneEntries[i].m_blendShapeID;
 
-
-
-
-
-
-
-
-
-
+		ASSERTMSG(blendShapeID < m_pBlendShapeData->m_numBlendShapes, TString("PSD Driver Bone Entry Corrupted."));
+		pWeights[blendShapeID] = 0.0f;
+	}
 }
-
 
 
 void TRndModel::ProcessPSDs() // STUB: SHH 0x110569a0 // PSD evaluation needs the authored pose and blend-shape helpers.
 {
+	if (!m_pPSDData)
+		return;
 
 
 
 
 
+	ASSERTMSG(m_pBoneData, TString("PSD data found but no bone data!"));
 
 
+	ASSERTMSG(m_pBlendShapeData, TString("PSD data found but no blend shape data!"));
 
+	if (!((m_stateFlags & 0x100000) == 0))
+		return;
 
+	const unsigned int threadIdx = 0;
+	float* pWeights = m_pBlendShapeData->GetBlendShapeWeights();
+	float* pAngles = m_pPSDData->m_pDriverBoneAngles[threadIdx];
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (unsigned int i = 0; i < m_pPSDData->m_numDriverBoneEntries; ++i)
+	{
+		float angle = pAngles[i];
+		float minAngle = m_pPSDData->m_pDriverBoneEntries[i].m_minAngle;
+		float floatIdx = (angle - minAngle) * m_pPSDData->m_pDriverBoneEntries[i].m_ooStep;
+		int idx = static_cast<int>(floatIdx);
+		float result;
+		if (floatIdx < 0.0)
+		{
+			result = m_pPSDData->m_pDriverBoneEntries[i].m_pTableEntries[0];
+		}
+		else if (static_cast<unsigned int>(idx) >= m_pPSDData->m_pDriverBoneEntries[i].m_numTableEntries - 1)
+		{
+			result = m_pPSDData->m_pDriverBoneEntries[i].m_pTableEntries[m_pPSDData->m_pDriverBoneEntries[i].m_numTableEntries - 1];
+		}
+		else
+		{
+			float a = m_pPSDData->m_pDriverBoneEntries[i].m_pTableEntries[idx];
+			float b = m_pPSDData->m_pDriverBoneEntries[i].m_pTableEntries[idx + 1];
+			float interpolate = floatIdx - static_cast<float>(idx);
+			result = a + interpolate * (b - a);
+		}
+		pWeights[m_pPSDData->m_pDriverBoneEntries[i].m_blendShapeID] += result;
+	}
 
 
 
