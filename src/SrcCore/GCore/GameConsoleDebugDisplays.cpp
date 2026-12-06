@@ -89,9 +89,9 @@ TArray<TColor> g_dBarColors;
 #include "../../Slayer/Engine/eGraphics/Geometry/RndIMM.h"
 #include "GameInfoManager.h"
 #include "GObjects/ILevelProperties.h"
-
-
-
+#include "GObjects/ICutscene.h"
+#include "GObjects/TCinematics.h"
+#include "GObjects/TCinematic.h"
 
 
 
@@ -4898,131 +4898,131 @@ void TConsoleDebugDisplayMusic::DrawDebugInfo(const TRectangle& rcArea, const TV
 }
 
 
+void TConsoleDebugDisplayCinematics::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x10173590
+{
+	TVector2 vOffset(0.0f, 0.0f);
 
+	TArraySorted<TCinematicInfo, IObject*> dCineInfo;
+	static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->GetCinematicsInfo(dCineInfo);
 
+	if (static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->IsPaused())
+	{
+		IStandard->base.pIF->lpConsole->DrawDebugString(
+			m_hDbgWnd,
+			"Paused",
+			vOffset,
+			TColor(255, 255, 0, 0),
+			DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+	}
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	if (ICutscene* pCutscene = ICutscene::GetCurrent())
+	{
+		TString strDesc(
+			"Cutscene(%d '%s') \"%s %s\"",
+			pCutscene->GetID(),
+			pCutscene->m_instanceName.ToCharPtr(),
+			ICutscene::GetSkipModeName(pCutscene->GetSkipMode()),
+			ICutscene::IsCurrentSkipping() ? "*Skipping*" : "");
+		IStandard->base.pIF->lpConsole->DrawDebugString(
+			m_hDbgWnd,
+			*strDesc,
+			vOffset,
+			TColor(255, 0, 255, 0),
+			DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+	}
+
+	TString strHeader("   PR   Time Ticks    Length   Sequence                   Object");
+	IStandard->base.pIF->lpConsole->DrawDebugString(
+		m_hDbgWnd,
+		*strHeader,
+		vOffset,
+		TColor(255, 255, 255, 255),
+		DBGALIGN_LEFT);
+	vOffset.y += vTextExtent.y;
+	strHeader.Set("__________________________________________________________");
+	IStandard->base.pIF->lpConsole->DrawDebugString(
+		m_hDbgWnd,
+		*strHeader,
+		vOffset,
+		TColor(255, 255, 255, 255),
+		DBGALIGN_LEFT);
+	vOffset.y += vTextExtent.y;
+
+	for (int ii = 0; ii < dCineInfo.Length(); ++ii)
+	{
+		IObject* pObject = 0;
+		TCinematicInfo aInfo;
+		aInfo = dCineInfo.Get(ii, pObject);
+
+		TColor aColor(255, 255, 255, 255);
+		if (IDirector* pDirector = rtti_cast<IDirector>(pObject))
+		{
+			aColor = TColor(255, 255, 255, 0);
+		}
+
+		char cPosUpdateMode;
+		switch (pObject->m_pCinematics->GetCurrentCinematic()->GetTranslationUpdateMode())
+		{
+		case CINE_UPDATEMODE_FREE:		cPosUpdateMode = 'F'; break;
+		case CINE_UPDATEMODE_RELATIVE:	cPosUpdateMode = 'R'; break;
+		case CINE_UPDATEMODE_LOCKED:	cPosUpdateMode = 'L'; break;
+		default:						cPosUpdateMode = 'E'; break;
+		}
+
+		char cRotUpdateMode;
+		switch (pObject->m_pCinematics->GetCurrentCinematic()->GetOrientationUpdateMode())
+		{
+		case CINE_UPDATEMODE_FREE:		cRotUpdateMode = 'F'; break;
+		case CINE_UPDATEMODE_RELATIVE:	cRotUpdateMode = 'R'; break;
+		case CINE_UPDATEMODE_LOCKED:	cRotUpdateMode = 'L'; break;
+		default:						cRotUpdateMode = 'E'; break;
+		}
+
+		float seconds = pObject->m_pCinematics->GetTime();
+		int ticks = TTickTime::TimeToTicks(seconds);
+
+		TString strDesc(
+			"%c%c %c%c %6.2f (%d) / %6.2f : %-24s : '%s'",
+			aInfo.bRunningBeforeCurrentCutscene ? 'B' : ' ',
+			pObject->Cine_GetState() == CINESTATE_DIRECTOR_PLAYING ? 'D' : ' ',
+			cPosUpdateMode,
+			cRotUpdateMode,
+			seconds,
+			ticks,
+			pObject->m_pCinematics->GetCurrentCinematic()->GetLastEventTime(),
+			pObject->m_pCinematics->GetCurrentCinematic()->GetName(),
+			pObject->m_instanceName.ToCharPtr());
+		IStandard->base.pIF->lpConsole->DrawDebugString(
+			m_hDbgWnd,
+			*strDesc,
+			vOffset,
+			aColor,
+			DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+	}
+}
 
 
 
@@ -5140,7 +5140,7 @@ TConsoleDebugDisplayTrigger::TConsoleDebugDisplayTrigger() // FUNCTION: SHH 0x10
 
 
 
-void TConsoleDebugDisplayTrigger::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // STUB: SHH 0x10173ba0 // 4-byte temp shift after TArray<TTriggerInfo>::At (same as AddNewTriggerEvent).
+void TConsoleDebugDisplayTrigger::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x10173ba0
 {
 	TVector2 vOffset(0.0f, 0.0f);
 	TRGBA useColor(0.8f, 1.0f, 1.0f, 1.0f);
@@ -5158,7 +5158,7 @@ void TConsoleDebugDisplayTrigger::DrawDebugInfo(const TRectangle& rcArea, const 
 	vOffset.y += vTextExtent.y;
 	for (int ii = m_dTriggers.Length() - 1; ii >= 0; --ii)
 	{
-		TTriggerInfo& aInfo = m_dTriggers.At(ii);
+		TTriggerInfo& aInfo = m_dTriggers[ii];
 		aInfo.m_TriggerFilter = MClamp(aInfo.m_TriggerFilter, 0, 8);
 		if (m_FilterToDisplay != -1 && m_FilterToDisplay != aInfo.m_TriggerFilter)
 			continue;
@@ -5205,7 +5205,7 @@ void TConsoleDebugDisplayTrigger::DrawDebugInfo(const TRectangle& rcArea, const 
 
 
 
-unsigned int TConsoleDebugDisplayTrigger::AddNewTriggerEvent(const TTriggerInfo& aInfo) // STUB: SHH 0x10174200 // One unused 4-byte frame slot more than retail between the two Length temporaries.
+unsigned int TConsoleDebugDisplayTrigger::AddNewTriggerEvent(const TTriggerInfo& aInfo) // FUNCTION: SHH 0x10174200
 {
 	if (m_FilterToDisplay != -1 && m_FilterToDisplay != aInfo.m_TriggerFilter)
 		return aInfo.nEventID;
@@ -5218,7 +5218,7 @@ unsigned int TConsoleDebugDisplayTrigger::AddNewTriggerEvent(const TTriggerInfo&
 		m_dTriggers.Add(aInfo);
 		m_nLastEventID++;
 
-		m_dTriggers.At(m_dTriggers.Length() - 1).nEventID = m_nLastEventID;
+		m_dTriggers[m_dTriggers.Length() - 1].nEventID = m_nLastEventID;
 
 
 		if (m_dTriggers.Length() > 24)
@@ -11290,7 +11290,7 @@ template TArray<TConsoleDebugDisplayDamage::TDamageInfo>::~TArray();
 
 // STUB: SHH 0x1016e310 ?DrawDebugInfo@TConsoleDebugDisplayReaction@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x10171f40 ?DrawDebugInfo@TConsoleDebugInput@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
-// STUB: SHH 0x10173590 ?DrawDebugInfo@TConsoleDebugDisplayCinematics@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
+
 
 
 
@@ -11584,7 +11584,7 @@ void TConsoleDebugDisplaySound::TSoundDebugActiveSoundsElement::GetList(TArray<T
 // FUNCTION: SHH 0x1019ac20 ??_GTSoundDebugSettingsElement@TConsoleDebugDisplaySound@@UAEPAXI@Z
 // FUNCTION: SHH 0x1019acd0 ??_GTSoundDebugConfigurationsElement@TConsoleDebugDisplaySound@@UAEPAXI@Z
 // FUNCTION: SHH 0x1019ad80 ??_GTSoundDebugActiveSoundsElement@TConsoleDebugDisplaySound@@UAEPAXI@Z
-// STUB: SHH 0x1019bbd0 ??1?$TArraySorted@UTCinematicInfo@@PAUIObject@@@@QAE@XZ
+// FUNCTION: SHH 0x1019bbd0 ??1?$TArraySorted@UTCinematicInfo@@PAUIObject@@@@QAE@XZ
 template TArraySorted<TCinematicInfo, IObject*>::~TArraySorted();
 // FUNCTION: SHH 0x1019fcf0 ??$rtti_cast@UIDirector@@@@YAPAUIDirector@@PAUTRTTI@@@Z
 template IDirector* rtti_cast<IDirector>(TRTTI*);

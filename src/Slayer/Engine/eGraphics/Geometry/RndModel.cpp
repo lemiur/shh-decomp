@@ -7,7 +7,7 @@
 #include <stdio.h>
 #include "../../../StdGlobal/StdGlobalParams.h"
 namespace { enum { RND_MESH_RENDER_LINKED = 0x200, HAS_VISUAL_HINTS = 0x200000 }; }
-
+#include "../material/RndMaterial.h"
 #include "StdTrivialMemoryPool.h"
 TRndModel::TRndModel() // STUB: SHH 0x110505c0 // The scene mask and handle initialization still allocate a different frame.
 {
@@ -40,230 +40,230 @@ TRndModel::TRndModel() // STUB: SHH 0x110505c0 // The scene mask and handle init
 
 
 }
+#include "../../../StdGlobal/EGInterface.h"
+#include "../system/RndResourceManager.h"
 
-
-
-TRndModel::~TRndModel() // STUB: SHH 0x110507d0 // The memory-image and streaming ownership branches for model destruction remain open.
+TRndModel::~TRndModel() // FUNCTION: SHH 0x110507d0
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (!(m_flags & 2))
+	{
+		for (unsigned int i = 0; i < m_numModelMaterials; ++i)
+		{
+			if (m_pModelMaterials[i].IsPtrValid())
+			{
+				if (TResourceManager::s_bUseResourceManager)
+					IStandard->base.pIF->Res()->Unlock(m_pModelMaterials[i]);
+				else
+					m_pModelMaterials[i].Free(false);
+			}
+		}
+	}
+
+	if (m_pLightmap.IsPtrValid())
+	{
+		if (TResourceManager::s_bUseResourceManager)
+			IStandard->base.pIF->Res()->Unlock(m_pLightmap.m_pResBase, false, false);
+		else
+			m_pLightmap.Free(false);
+	}
+
+	m_resource.Free(true);
+	CleanUpProceduralGeometryData();
+
+	if (!(m_flags & 2) && (m_flags & 0x80))
+	{
+		if (m_pBoneData)
+		{
+			for (int i = 0; i < 1; ++i)
+			{
+				if (m_pBoneData->m_pBoneMatrices[i])
+				{
+					delete[] m_pBoneData->m_pBoneMatrices[i];
+					m_pBoneData->m_pBoneMatrices[i] = 0;
+				}
+			}
+		}
+		if (m_pBlendShapeData)
+		{
+			for (int i = 0; i < 1; ++i)
+			{
+				if (m_pBlendShapeData->m_pBlendShapeWeights[i])
+				{
+					delete[] m_pBlendShapeData->m_pBlendShapeWeights[i];
+					m_pBlendShapeData->m_pBlendShapeWeights[i] = 0;
+				}
+			}
+		}
+		if (m_pPSDData)
+		{
+			for (int i = 0; i < 1; ++i)
+			{
+				if (m_pPSDData->m_pDriverBoneAngles[i])
+				{
+					delete[] m_pPSDData->m_pDriverBoneAngles[i];
+					m_pPSDData->m_pDriverBoneAngles[i] = 0;
+				}
+			}
+		}
+		if (m_pModelMaterials)
+		{
+			delete[] m_pModelMaterials;
+			m_pModelMaterials = 0;
+		}
+		TArray<void*> dAlreadyReleasedBuffers;
+		for (unsigned int i = 0; i < m_numMeshes; ++i)
+		{
+			for (unsigned int j = 0; j < m_pMeshes[i].m_numGeometries; ++j)
+			{
+				TRndGeometry* pGeometry = &m_pMeshes[i].m_pGeometries[j];
+				pGeometry->PreDeleteVtxStreamCleanup();
+				if (pGeometry->m_pIndexBuffer)
+				{
+					if (!dAlreadyReleasedBuffers.Contains(pGeometry->m_pIndexBuffer))
+					{
+						dAlreadyReleasedBuffers.Add(pGeometry->m_pIndexBuffer);
+						TRndResourceManager::Destroy(pGeometry->m_pIndexBuffer);
+					}
+					pGeometry->m_pIndexBuffer = 0;
+				}
+				for (unsigned int k = 0; k < pGeometry->m_numVtxStreams; ++k)
+				{
+					if (pGeometry->m_pVtxStreams[k].m_pVertexBuffer)
+					{
+						if (!dAlreadyReleasedBuffers.Contains(pGeometry->m_pVtxStreams[k].m_pVertexBuffer))
+						{
+							dAlreadyReleasedBuffers.Add(pGeometry->m_pVtxStreams[k].m_pVertexBuffer);
+							TRndResourceManager::Destroy(pGeometry->m_pVtxStreams[k].m_pVertexBuffer);
+						}
+						pGeometry->m_pVtxStreams[k].m_pVertexBuffer = 0;
+					}
+					if (pGeometry->m_pVtxStreams[k].m_pOriginalVertexBuffer)
+					{
+						if (!dAlreadyReleasedBuffers.Contains(pGeometry->m_pVtxStreams[k].m_pOriginalVertexBuffer))
+						{
+							dAlreadyReleasedBuffers.Add(pGeometry->m_pVtxStreams[k].m_pOriginalVertexBuffer);
+							TRndResourceManager::Destroy(pGeometry->m_pVtxStreams[k].m_pOriginalVertexBuffer);
+						}
+						pGeometry->m_pVtxStreams[k].m_pOriginalVertexBuffer = 0;
+					}
+				}
+			}
+			m_pMeshes[i].m_name = TIDString();
+		}
+	}
+	else
+	{
+		if (!(m_flags & 2))
+		{
+			if (m_pName)
+			{
+				delete[] m_pName;
+				m_pName = 0;
+			}
+			if (m_pFilename)
+			{
+				delete[] m_pFilename;
+				m_pFilename = 0;
+			}
+			delete[] m_pModelMaterials;
+			m_pModelMaterials = 0;
+		}
+		if (m_pMeshes)
+		{
+			delete[] m_pMeshes;
+			m_pMeshes = 0;
+		}
+		if (m_pBoneData)
+		{
+			for (int i = 0; i < 1; ++i)
+			{
+				if (m_pBoneData->m_pBoneMatrices[i])
+				{
+					delete[] m_pBoneData->m_pBoneMatrices[i];
+					m_pBoneData->m_pBoneMatrices[i] = 0;
+				}
+			}
+			if (!(m_flags & 2))
+			{
+				if (m_pBoneData->m_pBoneNames)
+				{
+					delete[] m_pBoneData->m_pBoneNames[0];
+					delete[] m_pBoneData->m_pBoneNames;
+					m_pBoneData->m_pBoneNames = 0;
+				}
+				if (m_pBoneData->m_pBoneEulerRotOrders)
+				{
+					delete[] m_pBoneData->m_pBoneEulerRotOrders;
+					m_pBoneData->m_pBoneEulerRotOrders = 0;
+				}
+				if (m_pBoneData->m_pBoneGroupIndexCounts)
+				{
+					delete[] m_pBoneData->m_pBoneGroupIndexCounts;
+					m_pBoneData->m_pBoneGroupIndexCounts = 0;
+				}
+				if (m_pBoneData->m_pBoneGroupIndices)
+				{
+					for (unsigned int i = 0; i < m_pBoneData->m_numBoneGroups; ++i)
+						delete[] m_pBoneData->m_pBoneGroupIndices[i];
+					delete[] m_pBoneData->m_pBoneGroupIndices;
+					m_pBoneData->m_pBoneGroupIndices = 0;
+				}
+			}
+			delete m_pBoneData;
+			m_pBoneData = 0;
+		}
+		if (m_pBlendShapeData)
+		{
+			for (int i = 0; i < 1; ++i)
+			{
+				if (m_pBlendShapeData->m_pBlendShapeWeights[i])
+				{
+					delete[] m_pBlendShapeData->m_pBlendShapeWeights[i];
+					m_pBlendShapeData->m_pBlendShapeWeights[i] = 0;
+				}
+			}
+			if (m_pBlendShapeData->m_pBlendShapeNames && !(m_flags & 2))
+			{
+				delete[] m_pBlendShapeData->m_pBlendShapeNames[0];
+				delete[] m_pBlendShapeData->m_pBlendShapeNames;
+				m_pBlendShapeData->m_pBlendShapeNames = 0;
+			}
+			delete m_pBlendShapeData;
+			m_pBlendShapeData = 0;
+		}
+		if (m_pPSDData)
+		{
+			for (int i = 0; i < 1; ++i)
+			{
+				if (m_pPSDData->m_pDriverBoneAngles[i])
+				{
+					delete[] m_pPSDData->m_pDriverBoneAngles[i];
+					m_pPSDData->m_pDriverBoneAngles[i] = 0;
+				}
+			}
+			if (!(m_flags & 2))
+			{
+				for (unsigned int i = 0; i < m_pPSDData->m_numDriverBoneEntries; ++i)
+				{
+					if (m_pPSDData->m_pDriverBoneEntries[i].m_pTableEntries)
+					{
+						delete[] m_pPSDData->m_pDriverBoneEntries[i].m_pTableEntries;
+						m_pPSDData->m_pDriverBoneEntries[i].m_pTableEntries = 0;
+					}
+				}
+				delete[] m_pPSDData->m_pDriverBoneEntries;
+				m_pPSDData->m_pDriverBoneEntries = 0;
+			}
+			delete m_pPSDData;
+			m_pPSDData = 0;
+		}
+		if (m_pCapsules)
+		{
+			delete[] m_pCapsules;
+			m_pCapsules = 0;
+			m_numCapsules = 0;
+		}
+	}
 
 
 
@@ -323,7 +323,7 @@ TRndModel::~TRndModel() // STUB: SHH 0x110507d0 // The memory-image and streamin
 
 }
 #include "StdFile.h"
-#include "../../../StdGlobal/EGInterface.h"
+
 #include "RndClothMesh.h"
 void TRndModel::CleanUpProceduralGeometryData() // FUNCTION: SHH 0x110515a0
 {
@@ -974,74 +974,74 @@ TRndModel* TRndModel::LoadFromArchiveMemoryImage(TArchive& archive, bool ignoreM
 
 
 
-void TRndModel::MemoryImagePostLoad(bool ignoreMaterials) // STUB: SHH 0x11052d20 // The post-load resource and geometry pointer fixups remain open.
+void TRndModel::MemoryImagePostLoad(bool ignoreMaterials) // FUNCTION: SHH 0x11052d20
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_flags |= 0x80;
+	m_name = TIDString(m_pName);
+	m_resource.Allocate(this, RESOURCETYPE_MODEL);
+
+	if (m_pBoneData)
+	{
+		for (int i = 0; i < 1; ++i)
+		{
+			m_pBoneData->m_pBoneMatrices[i] = array_pool_new<TMatrix4>(m_pBoneData->m_numBones);
+			for (unsigned int j = 0; j < m_pBoneData->m_numBones; ++j)
+				m_pBoneData->m_pBoneMatrices[i][j].Identity();
+		}
+	}
+
+	if (m_pBlendShapeData)
+	{
+		for (int i = 0; i < 1; ++i)
+		{
+			m_pBlendShapeData->m_pBlendShapeWeights[i] = array_pool_new<float>(m_pBlendShapeData->m_numBlendShapes);
+			memset(m_pBlendShapeData->m_pBlendShapeWeights[i], 0, m_pBlendShapeData->m_numBlendShapes * sizeof(float));
+		}
+	}
+
+	if (m_pPSDData)
+	{
+		for (int i = 0; i < 1; ++i)
+		{
+			m_pPSDData->m_pDriverBoneAngles[i] = array_pool_new<float>(m_pPSDData->m_numDriverBoneEntries);
+			memset(m_pPSDData->m_pDriverBoneAngles[i], 0, m_pPSDData->m_numDriverBoneEntries * sizeof(float));
+		}
+	}
+
+	char** pMaterialNames = reinterpret_cast<char**>(m_pModelMaterials);
+	m_pModelMaterials = array_pool_new<TResource<TRndMaterial> >(m_numModelMaterials);
+	if (!ignoreMaterials)
+	{
+		for (unsigned int i = 0; i < m_numModelMaterials; ++i)
+			m_pModelMaterials[i] = TRndMaterial::CreateFromAsset(pMaterialNames[i]);
+	}
+
+	if (!ignoreMaterials && m_pLightmap.GetResourceBase() == reinterpret_cast<TResource_Base*>(-1))
+		m_pLightmap = TRndTexture::CreateFromAsset(m_pFilename);
+
+	for (unsigned int i = 0; i < m_numMeshes; ++i)
+	{
+		TRndMeshStatic* pMesh = &m_pMeshes[i];
+		pMesh->SetParent(this);
+		pMesh->MemoryImagePostLoad();
+	}
+
+	if (m_flags & 1)
+		SetAsStaticProp();
+	else
+		SetAsProp();
+
+	if (m_numCapsules)
+		AddStateFlag(0x8000200, 0);
+
+	if (!ignoreMaterials)
+		TRndTextureProcedureManager::InstantiateTemplatesForModel(this);
+
+	for (unsigned short i = 0; i < m_numMeshes; ++i)
+	{
+		if (m_pMeshes[i].m_lodBitField != 0xffffffff || (m_pMeshes[i].m_flags & 0x800))
+			m_lodBitField = 1;
+	}
 
 
 
@@ -1463,236 +1463,236 @@ void TRndModel::LoadFromArchiveIntermediate(TArchive& archive, bool ignoreMateri
 
 
 
-void TRndModel::CreateFromTemplate(TResource<TRndModel>& pTemplateModel, char* pStreamingName) // STUB: SHH 0x11054740 // The streaming copy needs the renderer pool helpers and the original bone and blend-shape ownership.
+void TRndModel::CreateFromTemplate(TResource<TRndModel>& pTemplateModel, char* pStreamingName) // FUNCTION: SHH 0x11054740
 {
 
 
+	ASSERTMSG(pTemplateModel.IsPtrValid() || pTemplateModel.CanBeStreamed(), TString("pTemplateModel is NULL"));
 
 
 
 
+	if (pTemplateModel.CanBeStreamed())
+	{
 
 
 
 
 
 
+		TResource_Base* pMasterResource = pTemplateModel.GetResourceBase();
+		TResource_Base* pInstanceResource = m_resource.GetResourceBase();
 
+		if (pStreamingName && !m_pName)
+		{
+			TResource_Base TempResource;
+			TempResource = *pMasterResource;
+			TempResource.m_pData = pInstanceResource->m_pData;
+			*pInstanceResource = TempResource;
 
 
+			m_pTemplate = pTemplateModel;
+			m_flags |= 2;
 
 
+			pInstanceResource->m_filename = TIDString("");
 
 
+			ASSERTMSG(pStreamingName != NULL, "Creating a streamed character from template without specifying a name.");
+			m_pName = pStreamingName;
+		}
 
 
+		if (!pTemplateModel.IsPtrValid())
+		{
+			return;
+		}
 
 
 
+		m_flags |= pTemplateModel->m_flags;
+		int iThread = 1;
 
+		while (iThread--)
+		{
 
+			CopyAndMergeFlags(pTemplateModel.GetPtr());
+		}
+	}
 
 
 
+	else
+	{
+		m_flags = pTemplateModel->m_flags;
+		CopyFlags(pTemplateModel.GetPtr());
+	}
 
 
+	m_lodBitField = pTemplateModel->m_lodBitField;
+	m_lodScale = pTemplateModel->m_lodScale;
+	m_pTemplate = pTemplateModel;
+	m_pName = pTemplateModel->m_pName;
+	m_pFilename = pTemplateModel->m_pFilename;
+	m_name = pTemplateModel->m_name;
 
+	m_flags |= 2;
 
 
+	SetTemplateBoundSphere(pTemplateModel->GetTemplateBoundSphere());
+	InitBoundSphereAndBoundBox(pTemplateModel->GetTemplateBoundSphere(), pTemplateModel->m_boundBox[0]);
 
+	SetNumMeshes(m_pTemplate->GetNumMeshes());
 
 
 
+	if (pTemplateModel->m_pBoneData)
+	{
+		m_pBoneData = new TRndBoneData;
+		m_pBoneData->m_numBones = pTemplateModel->m_pBoneData->m_numBones;
+		for (int i = 0; i < 1; i++)
+			m_pBoneData->m_pBoneMatrices[i] = new TMatrix4[m_pBoneData->m_numBones];
+		m_pBoneData->m_pBoneNames = pTemplateModel->m_pBoneData->m_pBoneNames;
+		m_pBoneData->m_pBoneEulerRotOrders = pTemplateModel->m_pBoneData->m_pBoneEulerRotOrders;
 
+		m_pBoneData->m_numBoneGroups = pTemplateModel->m_pBoneData->m_numBoneGroups;
+		m_pBoneData->m_pBoneGroupIndexCounts = pTemplateModel->m_pBoneData->m_pBoneGroupIndexCounts;
+		m_pBoneData->m_pBoneGroupIndices = pTemplateModel->m_pBoneData->m_pBoneGroupIndices;
+	}
+	else
+	{
+		m_pBoneData = 0;
+	}
 
 
 
 
+	if (pTemplateModel->m_pBlendShapeData)
+	{
+		m_pBlendShapeData = new TRndBlendShapeData;
+		m_pBlendShapeData->m_numBlendShapes = pTemplateModel->m_pBlendShapeData->m_numBlendShapes;
 
+		for (int i = 0; i < 1; i++)
+		{
+			m_pBlendShapeData->m_pBlendShapeWeights[i] = new float[m_pBlendShapeData->m_numBlendShapes];
 
+			MemSet(m_pBlendShapeData->m_pBlendShapeWeights[i], 0, sizeof(float) * m_pBlendShapeData->m_numBlendShapes);
+		}
 
+		m_pBlendShapeData->m_pBlendShapeNames = pTemplateModel->m_pBlendShapeData->m_pBlendShapeNames;
+	}
+	else
+	{
+		m_pBlendShapeData = 0;
+	}
 
 
 
+	if (pTemplateModel->m_pPSDData)
+	{
+		m_pPSDData = new TRndPSDData;
+		m_pPSDData->m_numDriverBoneEntries = pTemplateModel->m_pPSDData->m_numDriverBoneEntries;
+		m_pPSDData->m_pDriverBoneEntries = pTemplateModel->m_pPSDData->m_pDriverBoneEntries;
 
+		for (int j = 0; j < 1; j++)
+		{
+			float* pDriverBoneAnglesDest = new float[m_pPSDData->m_numDriverBoneEntries];
+			float* pDriverBoneAnglesSrc = pTemplateModel->m_pPSDData->m_pDriverBoneAngles[j];
 
+			m_pPSDData->m_pDriverBoneAngles[j] = pDriverBoneAnglesDest;
 
+			for (unsigned int i = 0; i < m_pPSDData->m_numDriverBoneEntries; i++)
+				pDriverBoneAnglesDest[i] = pDriverBoneAnglesSrc[i];
+		}
+	}
 
 
+	if (pTemplateModel->m_pCapsules)
+	{
+		m_numCapsules = pTemplateModel->m_numCapsules;
+		m_pCapsules = new TRndCapsule[m_numCapsules];
+		for (unsigned int i = 0; i < m_numCapsules; i++)
+			m_pCapsules[i] = pTemplateModel->m_pCapsules[i];
+	}
 
 
+	for (unsigned short i = 0; i < m_numMeshes; i++)
+	{
+		m_pMeshes[i].CreateFromTemplate(m_pTemplate->GetMesh(i), m_resource);
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TRndTextureProcedureManager::InstantiateTemplatesForModel(this);
 }
 
 
 
-void TRndModel::ReleaseStreamingInstance() // STUB: SHH 0x11055480 // Streaming teardown needs the matching model-resource and pool ownership helpers.
+void TRndModel::ReleaseStreamingInstance() // FUNCTION: SHH 0x11055480
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (!m_resource.CanBeStreamed() || !(m_flags & 2))
+		return;
+
+	m_pName = 0;
+	m_pFilename = 0;
+	CleanUpProceduralGeometryData();
+
+	if (m_pMeshes)
+	{
+		delete[] m_pMeshes;
+		m_pMeshes = 0;
+		m_numMeshes = 0;
+	}
+
+	if (m_pBoneData)
+	{
+		for (int i = 0; i < 1; ++i)
+		{
+			if (m_pBoneData->m_pBoneMatrices[i])
+			{
+				delete[] m_pBoneData->m_pBoneMatrices[i];
+				m_pBoneData->m_pBoneMatrices[i] = 0;
+			}
+		}
+		m_pBoneData->m_pBoneNames = 0;
+		m_pBoneData->m_pBoneEulerRotOrders = 0;
+		delete m_pBoneData;
+		m_pBoneData = 0;
+	}
+
+	if (m_pBlendShapeData)
+	{
+		for (int i = 0; i < 1; ++i)
+		{
+			if (m_pBlendShapeData->m_pBlendShapeWeights[i])
+			{
+				delete[] m_pBlendShapeData->m_pBlendShapeWeights[i];
+				m_pBlendShapeData->m_pBlendShapeWeights[i] = 0;
+			}
+		}
+		if (m_pBlendShapeData->m_pBlendShapeNames)
+		{
+			m_pBlendShapeData->m_pBlendShapeNames = 0;
+		}
+		delete m_pBlendShapeData;
+		m_pBlendShapeData = 0;
+	}
+
+	if (m_pPSDData)
+	{
+		for (int i = 0; i < 1; ++i)
+		{
+			if (m_pPSDData->m_pDriverBoneAngles[i])
+			{
+				delete[] m_pPSDData->m_pDriverBoneAngles[i];
+				m_pPSDData->m_pDriverBoneAngles[i] = 0;
+			}
+		}
+		m_pPSDData->m_pDriverBoneEntries = 0;
+		delete m_pPSDData;
+		m_pPSDData = 0;
+	}
+
+	TRndTextureProcedureManager::RemoveTextureProcedureList(this, 0);
 
 
 
@@ -1763,35 +1763,35 @@ const char* TRndModel::Resource_Stat(void* pData, int bytes, int iter, char* out
 
 
 
-void TRndModel::Resource_GetDependencies(TArchiveReadFile& archive, TArray<TFileDependency>& fileDependencies) // STUB: SHH 0x110559d0 // The archive dependency extraction and file dependency record remain open.
+void TRndModel::Resource_GetDependencies(TArchiveReadFile& archive, TArray<TFileDependency>& fileDependencies) // FUNCTION: SHH 0x110559d0
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (archive.IsFileEIFF())
+	{
+		archive.BeginEIFFMode();
+		if (archive.version >= 0xB0015)
+		{
+			archive.ChunkBegin("MODL", 0, 255, false);
+			archive.ChunkEnd("MODL");
+			archive.ChunkBegin("DPND", -1, 255, false);
+			unsigned int numDependencies = 0;
+			archive << numDependencies;
+			for (unsigned int i = 0; i < numDependencies; ++i)
+			{
+				unsigned short resourceType = 0xffff;
+				archive << resourceType;
+				char nameBuf[1024];
+				unsigned int nameLength = 0;
+				archive << nameLength;
+				archive.Serialize(nameBuf, nameLength);
+				TFileDependency& fileDependency = fileDependencies.AddAndGet(TFileDependency());
+				fileDependency.m_iStreamGroup = IStandard->base.pIF->Res()->QueryStreamingGroup();
+				fileDependency.m_iFileType = resourceType;
+				fileDependency.m_strFileName = TIDString(nameBuf);
+			}
+			archive.ChunkEnd("DPND");
+		}
+		archive.EndEIFFMode();
+	}
 
 
 
@@ -1925,40 +1925,40 @@ void TRndModel::SkinPoint(const TRndBoneData* pBoneData, const unsigned int* pBo
 
 
 
-void TRndModel::SkinCapsules() // STUB: SHH 0x11056080 // The capsule layout and transformed skinning endpoints remain open.
+void TRndModel::SkinCapsules() // FUNCTION: SHH 0x11056080
 {
+	if (!m_numCapsules)
+		return;
 
+	if (IsSkinned())
+	{
+		const TRndBoneData* pBoneData = m_pBoneData;
+		const unsigned int* pBoneIndices = 0;
+		for (unsigned int i = 0; i < m_numCapsules; ++i)
+		{
+			TRndCapsule* pCapsule = &m_pCapsules[i];
 
+			pCapsule->m_previousSkinnedCenter[0] = pCapsule->m_skinnedCenter[0];
+			pCapsule->m_previousSkinnedCenter[1] = pCapsule->m_skinnedCenter[1];
 
+			SkinPoint(pBoneData, pBoneIndices, pCapsule->m_skinningWeights, pCapsule->m_skinningIndices, 1, &pCapsule->m_center[0], &pCapsule->m_skinnedCenter[0]);
+			SkinPoint(pBoneData, pBoneIndices, pCapsule->m_skinningWeights, pCapsule->m_skinningIndices, 1, &pCapsule->m_center[1], &pCapsule->m_skinnedCenter[1]);
+		}
+	}
+	else
+	{
+		for (unsigned int i = 0; i < m_numCapsules; ++i)
+		{
+			const TMatrix4& worldTransform = m_worldTransform[0];
+			TRndCapsule* pCapsule = &m_pCapsules[i];
 
+			pCapsule->m_previousSkinnedCenter[0] = pCapsule->m_skinnedCenter[0];
+			pCapsule->m_previousSkinnedCenter[1] = pCapsule->m_skinnedCenter[1];
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			pCapsule->m_skinnedCenter[0] = worldTransform * pCapsule->m_center[0];
+			pCapsule->m_skinnedCenter[1] = worldTransform * pCapsule->m_center[1];
+		}
+	}
 
 
 
@@ -1997,28 +1997,27 @@ void TRndModel::RenderMeshUnlinkAll() // FUNCTION: SHH 0x110563e0
 }
 void TRndModel::Update() // STUB: SHH 0x11056450 // The bone and PSD update dependencies remain open.
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_numMeshes)
+	{
+		TMatrix4& worldMtx = m_worldTransform[0];
+		TVector modelScale;
+		worldMtx.Get_Matrix3()->RetrieveScale(&modelScale);
+		float maxAxisScale = MathMax(MathMax(modelScale.x, modelScale.y), modelScale.z);
+		int meshCnt = m_numMeshes;
+		TRndMeshStatic* pMesh = m_pMeshes;
+		while (meshCnt--)
+		{
+			if (pMesh->m_flags & RND_MESH_RENDER_LINKED)
+			{
+				TBoundSphere bound;
+				pMesh->m_pTemplate->GetBoundSphere(bound);
+				bound.m_center = worldMtx * TVector(bound.m_center);
+				bound.m_radius *= maxAxisScale;
+				pMesh->SetBoundSphere(bound);
+			}
+			++pMesh;
+		}
+	}
 
 
 
@@ -2030,78 +2029,79 @@ void TRndModel::Update() // STUB: SHH 0x11056450 // The bone and PSD update depe
 
 
 
-void TRndModel::ClearPSDs() // STUB: SHH 0x110566f0 // The PSD resource layout and blend-shape reset remain open.
+void TRndModel::ClearPSDs() // FUNCTION: SHH 0x110566f0
 {
+	if (!m_pPSDData)
+		return;
 
 
 
 
 
 
+	ASSERTMSG(m_pBoneData, TString("PSD data found but no bone data!"));
 
 
+	ASSERTMSG(m_pBlendShapeData, TString("PSD data found but no blend shape data!"));
 
 
+	float* pWeights = m_pBlendShapeData->GetBlendShapeWeights();
 
+	for (unsigned int i = 0; i < m_pPSDData->m_numDriverBoneEntries; ++i)
+	{
+		unsigned int blendShapeID = m_pPSDData->m_pDriverBoneEntries[i].m_blendShapeID;
 
-
-
-
-
-
-
-
-
-
+		ASSERTMSG(blendShapeID < m_pBlendShapeData->m_numBlendShapes, TString("PSD Driver Bone Entry Corrupted."));
+		pWeights[blendShapeID] = 0.0f;
+	}
 }
-
 
 
 void TRndModel::ProcessPSDs() // STUB: SHH 0x110569a0 // PSD evaluation needs the authored pose and blend-shape helpers.
 {
+	if (!m_pPSDData)
+		return;
 
 
 
 
 
+	ASSERTMSG(m_pBoneData, TString("PSD data found but no bone data!"));
 
 
+	ASSERTMSG(m_pBlendShapeData, TString("PSD data found but no blend shape data!"));
 
+	if (!((m_stateFlags & 0x100000) == 0))
+		return;
 
+	const unsigned int threadIdx = 0;
+	float* pWeights = m_pBlendShapeData->GetBlendShapeWeights();
+	float* pAngles = m_pPSDData->m_pDriverBoneAngles[threadIdx];
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (unsigned int i = 0; i < m_pPSDData->m_numDriverBoneEntries; ++i)
+	{
+		float angle = pAngles[i];
+		float minAngle = m_pPSDData->m_pDriverBoneEntries[i].m_minAngle;
+		float floatIdx = (angle - minAngle) * m_pPSDData->m_pDriverBoneEntries[i].m_ooStep;
+		int idx = static_cast<int>(floatIdx);
+		float result;
+		if (floatIdx < 0.0)
+		{
+			result = m_pPSDData->m_pDriverBoneEntries[i].m_pTableEntries[0];
+		}
+		else if (static_cast<unsigned int>(idx) >= m_pPSDData->m_pDriverBoneEntries[i].m_numTableEntries - 1)
+		{
+			result = m_pPSDData->m_pDriverBoneEntries[i].m_pTableEntries[m_pPSDData->m_pDriverBoneEntries[i].m_numTableEntries - 1];
+		}
+		else
+		{
+			float a = m_pPSDData->m_pDriverBoneEntries[i].m_pTableEntries[idx];
+			float b = m_pPSDData->m_pDriverBoneEntries[i].m_pTableEntries[idx + 1];
+			float interpolate = floatIdx - static_cast<float>(idx);
+			result = a + interpolate * (b - a);
+		}
+		pWeights[m_pPSDData->m_pDriverBoneEntries[i].m_blendShapeID] += result;
+	}
 
 
 
@@ -2564,7 +2564,6 @@ void TRndModel::VisualHint_Light(const TRndLight* pLight, TRndProjectorLightShad
 // FUNCTION: SHH 0x1105a180 ??_ETRndMeshStatic@@UAEPAXI@Z
 
 // Out-of-line instances owned by this object.
-// STUB: SHH 0x11059530 ?CopyAndMergeFlags@TRndRenderable@@QAEXPBU1@@Z // The PC flag merge needs the shared renderable helper body.
 // FUNCTION: SHH 0x110595c0 ??0TRndCapsule@@QAE@XZ
 // FUNCTION: SHH 0x110599c0 ?Allocate@?$TResource@UTRndModel@@@@QAE_NPAUTRndModel@@W4RESOURCETYPE@@@Z // The model resource allocator needs the canonical Allocate template and constructor call.
 // FUNCTION: SHH 0x11059b00 ?Contains@?$TArray@PAX@@QBE_NABQAX@Z

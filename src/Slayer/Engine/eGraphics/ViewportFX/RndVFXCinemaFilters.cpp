@@ -1,9 +1,35 @@
 #include "RndVFXCinemaFilters.h"
 #include "../platform_specific/dx9/RndShaderLib_DX9.h"
 #include "../system/rndDeviceManager.h"
+#include "../system/RndDisplayManager.h"
+#include "../system/RndRenderTargetGroup.h"
+#include "../material/RndTexture.h"
 #include "../../../Standard/StdMathVector.h"
 #include "../../../Standard/StdMemory.h"
+#include "../../../Standard/StdMem_Track.h"
+#include "../../../Standard/StdAssert.h"
 #include <stdlib.h>
+
+enum { RND_BLOOM_MAXTEXTUREBANDS = 16 };
+struct TRndBloomBand
+{
+	unsigned int width;
+	unsigned int height;
+	float invWidth;
+	float invHeight;
+	TRndPixelFormat format;
+	TRndTexture* pTexture;
+	TRndBloomBand() {}
+	TRndBloomBand(unsigned int w, unsigned int h, TRndPixelFormat f)
+	{
+		width = w;
+		height = h;
+		invWidth = static_cast<float>(1.0 / static_cast<float>(static_cast<int>(w)));
+		invHeight = static_cast<float>(1.0 / static_cast<float>(static_cast<int>(h)));
+		format = f;
+		pTexture = 0;
+	}
+};
 
 static const unsigned int CINEMA_FILTER_NOISE_FRAMES = 64;
 static const char* s_vShaderNames[] = { "VS_Thru" };
@@ -24,39 +50,12 @@ static TRndPShader* s_pFilterShaders[6];
 static TRndPShader* s_pMainShaders[16];
 static unsigned int s_referenceCount;
 static TVector2 s_noiseOffsets[CINEMA_FILTER_NOISE_FRAMES];
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+static TRndRenderTargetGroup* s_pRenderTargetGroup;
+static TRndTexture* s_pAverageLuminanceTexture;
+static TRndTexture* s_pDampenedLuminanceTexture;
+static TRndTexture* s_pTonemappedLuminanceTexture;
+static unsigned int s_numBloomBands;
+static TRndBloomBand s_bloomBands[RND_BLOOM_MAXTEXTUREBANDS];
 
 
 
@@ -185,33 +184,16 @@ static TVector2 s_noiseOffsets[CINEMA_FILTER_NOISE_FRAMES];
 
 
 // The cinema-filter shader selection helper needs recovery.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void TRndVFXCinemaFilters::PreAllocateTextures() // STUB: SHH 0x1115b830 // Bloom, luminance, and blur target preallocation remains incomplete.
+void TRndVFXCinemaFilters::PreAllocateTextures() // FUNCTION: SHH 0x1115b830
 {
+	ASSERTMSG(!s_pRenderTargetGroup, "We already have a texture group!");
+	unsigned int width = TRndDisplayManager::GetBackBufferRenderTarget()->Width();
+	unsigned int backBufferHeight = TRndDisplayManager::GetBackBufferRenderTarget()->Height();
+	TRndPixelFormat pixFormat = TRndDisplayManager::GetBackBufferRenderTarget()->m_pixelFormat;
+	s_numBloomBands = 1;
+	s_bloomBands[0] = TRndBloomBand(width, backBufferHeight, pixFormat);
+	backBufferHeight >>= 1;
+	width >>= 1;
 
 
 
@@ -220,51 +202,83 @@ void TRndVFXCinemaFilters::PreAllocateTextures() // STUB: SHH 0x1115b830 // Bloo
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	while (width >= 2 && backBufferHeight >= 2)
+	{
+		ASSERTMSG(s_numBloomBands <= RND_BLOOM_MAXTEXTUREBANDS, TErrorString("Run out of bloom bands!"));
+		s_bloomBands[s_numBloomBands] = TRndBloomBand(width, backBufferHeight, pixFormat);
+		width >>= 1;
+		backBufferHeight >>= 1;
+		++s_numBloomBands;
+	}
+	unsigned int lumWidth = s_bloomBands[s_numBloomBands - 1].width;
+	unsigned int lumHeight = s_bloomBands[s_numBloomBands - 1].height;
+	s_pDampenedLuminanceTexture = new TRndTexture;
+	s_pDampenedLuminanceTexture->Allocate("Dampened Luminance Texture", lumWidth, lumHeight, 1, ST_TEXTUREDIMENSION_2D, RND_PIXELFORMAT_64BIT_HALF, RND_TEXTUREUSAGE_TEXTURE | RND_TEXTUREUSAGE_RENDERTARGET, 1);
+	s_pRenderTargetGroup = TRndRenderTargetGroup::CreateAndOpen();
+	if (s_pRenderTargetGroup)
+	{
+		s_pAverageLuminanceTexture = s_pRenderTargetGroup->PreAllocate("Average Luminance Texture", lumWidth, lumHeight, 1, ST_TEXTUREDIMENSION_2D, RND_PIXELFORMAT_64BIT_HALF, RND_TEXTUREUSAGE_TEXTURE | RND_TEXTUREUSAGE_RENDERTARGET, 1);
+		s_pTonemappedLuminanceTexture = s_pRenderTargetGroup->PreAllocate("Tonemapped Luminance Texture", lumWidth, lumHeight, 1, ST_TEXTUREDIMENSION_2D, RND_PIXELFORMAT_64BIT_HALF, RND_TEXTUREUSAGE_TEXTURE | RND_TEXTUREUSAGE_RENDERTARGET, 1);
+		for (unsigned int i = 0; i < s_numBloomBands; ++i)
+		{
+			TRndBloomBand* pBand = &s_bloomBands[i];
+			pBand->pTexture = s_pRenderTargetGroup->PreAllocate("Band Bloom surface", pBand->width, pBand->height, 1, ST_TEXTUREDIMENSION_2D, pBand->format, RND_TEXTUREUSAGE_TEXTURE | RND_TEXTUREUSAGE_RENDERTARGET, 1);
+		}
+		s_pRenderTargetGroup->Close();
+	}
+	LoadShaders();
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 void TRndVFXCinemaFilters::Init() // FUNCTION: SHH 0x1115bc60
@@ -393,53 +407,85 @@ void TRndVFXCinemaFilters::PreRenderUpdateState() // FUNCTION: SHH 0x1115c1b0
 
 
 
-void TRndVFXCinemaFilters::Release() // STUB: SHH 0x1115c240 // The render-target and shader release sequence remains incomplete.
+void TRndVFXCinemaFilters::Release() // FUNCTION: SHH 0x1115c240
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (s_referenceCount)
+		--s_referenceCount;
+	if (!s_referenceCount)
+	{
+		m_pFilmGrainNoiseTexture = TResource<TRndTexture>::Null;
+		if (!Mem_DataIsInGlobalHeap(s_pRenderTargetGroup))
+		{
+			delete s_pRenderTargetGroup;
+			s_pRenderTargetGroup = 0;
+		}
+		for (unsigned int i = 0; i < s_numBloomBands; ++i)
+		{
+			TRndBloomBand* pBand = &s_bloomBands[i];
+			if (pBand->pTexture && !Mem_DataIsInGlobalHeap(pBand->pTexture))
+			{
+				pBand->pTexture->Deallocate();
+				delete pBand->pTexture;
+				pBand->pTexture = 0;
+			}
+		}
+		if (s_pAverageLuminanceTexture && !Mem_DataIsInGlobalHeap(s_pAverageLuminanceTexture))
+		{
+			s_pAverageLuminanceTexture->Deallocate();
+			delete s_pAverageLuminanceTexture;
+			s_pAverageLuminanceTexture = 0;
+		}
+		if (s_pDampenedLuminanceTexture && !Mem_DataIsInGlobalHeap(s_pDampenedLuminanceTexture))
+		{
+			s_pDampenedLuminanceTexture->Deallocate();
+			delete s_pDampenedLuminanceTexture;
+			s_pDampenedLuminanceTexture = 0;
+		}
+	}
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

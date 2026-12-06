@@ -131,12 +131,12 @@ int TChunkMeshCache::Cache(const TGMMesh* pMesh, const TGMMeshSpec& meshSpec, in
 	return handle;
 }
 
-bool TChunkMeshCache::Find(int& outHandle, const TGMMeshSpec& meshSpec, int iSegment) const // STUB: SHH 0x10509c30 // The mesh-spec and segment accessors still leave different stack temporaries.
+bool TChunkMeshCache::Find(int& outHandle, const TGMMeshSpec& meshSpec, int iSegment) const // FUNCTION: SHH 0x10509c30
 {
-	for (int i = 0, nCount = Length(); i < nCount; ++i)
+	for (int i = 0, end = Length(); i < end; ++i)
 	{
-		TCachedChunkMesh* pCachedMesh = (*this)[i];
-		if (pCachedMesh && meshSpec == pCachedMesh->GetMeshSpec() && iSegment == pCachedMesh->GetSegment())
+		TCachedChunkMesh* pMesh = (*this)[i];
+		if (pMesh && meshSpec == pMesh->GetMeshSpec() && iSegment == pMesh->GetSegment())
 		{
 			outHandle = i;
 			return true;

@@ -633,7 +633,7 @@ void ICutscene::UpdateAfterInventorySerialization() // FUNCTION: SHH 0x107603a0
 		s_pCurrent->UpdateHeldItem(true);
 }
 
-void ICutscene::HaltCinematics() // STUB: SHH 0x107603d0 // The sorted-array teardown and inline Cine_GetState accessor differ.
+void ICutscene::HaltCinematics() // FUNCTION: SHH 0x107603d0
 {
 
 

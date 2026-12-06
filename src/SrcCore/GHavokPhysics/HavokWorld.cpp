@@ -18,7 +18,7 @@
 #include "../../Slayer/StdGlobal/EGlobalPhysicsClasses.h"
 #include "../../Slayer/Tools/HavokTools/HavokSerialization.h"
 #include "StdMem_Track.h"
-
+#include "HavokShapeClasses.h"
 namespace physics
 {
 namespace import
@@ -28,6 +28,7 @@ const TResource<TSectorCollisionData> ImportSceneSector(const TString& name);
 
 namespace debug
 {
+static inline float ToSlayerScalar(float meters) { static const float METER_TO_INCH = 39.37007874f; return meters * METER_TO_INCH; }
 void AssignSectorCollision(TArray<TRndImmGeometry*>& geoList, const float* dVertexComponent, int nVertexComponent, const unsigned short* dIndexComponent, int nIndexComponent);
 }
 
@@ -156,109 +157,108 @@ physics::TSectorShape::TSectorShape(const TMeshProps& props) // STUB: SHH 0x10fa
 
 
 
-// STUB: SHH 0x10fa19b0 // void physics::debug::AssignSectorCollision(TArray<TRndImmGeometry *>& geoList, const float* dVertexComponent, int nVertexComponent, const unsigned short* dIndexComponent, int nIndexComponent). Body reconstruction is open.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void physics::debug::AssignSectorCollision(TArray<TRndImmGeometry*>& geoList, const float* dVertexComponent, int nVertexComponent, const unsigned short* dIndexComponent, int nIndexComponent) // FUNCTION: SHH 0x10fa19b0
+{
+	TResource<TRndTexture> pTexture;
+	IStandard->base.pIF->pRes->GetResource(pTexture, "White", RESOURCETYPE_TEXTURE);
+	IStandard->base.pIF->pRes->Lock(pTexture);
+	if (!pTexture.IsPtrValid())
+		return;
+
+	Mem_PushCategory("DebugPhysicsRender", MEMORYGROUP_FIXED_OVERHEAD);
+
+	int numIndices = nIndexComponent;
+	const unsigned short* indexData = dIndexComponent;
+	while (numIndices)
+	{
+		int nIndicesThisTime = numIndices;
+		if (nIndicesThisTime > 64000)
+			nIndicesThisTime = 64000;
+
+		TRndImmGeometry* pRender = TRndImmGeometry::Create(0, nIndicesThisTime, 2, 3, static_cast<eRndCoordSystem>(0));
+		if (pRender)
+		{
+			pRender->SetMaterial(pTexture, 0, RND_FINALBLEND_ALPHA, RND_ALPHATEST_GREATER, 2.0f);
+			TRndImmStream& vtx = pRender->GetStream(IMMSTREAM_VERTEX);
+			if (vtx.Lock(0, -1))
+			{
+				float r, g, b;
+				for (int i = 0; i < nIndicesThisTime; ++i)
+				{
+					if (i % 3 == 0)
+					{
+						r = TGO::Rand(1.0f) * 0.05f + 0.05f;
+						g = TGO::Rand(1.0f) * 0.1f + 0.9f;
+						b = TGO::Rand(1.0f) * 0.05f + 0.05f;
+					}
+					float x = ToSlayerScalar(dVertexComponent[indexData[i] * 3]);
+					float y = ToSlayerScalar(dVertexComponent[indexData[i] * 3 + 1]);
+					float z = ToSlayerScalar(dVertexComponent[indexData[i] * 3 + 2]);
+					vtx.SetPosition(x, y, z);
+					vtx.SetColor(TRGBA(1.0f, r, g, b));
+					vtx.SetUV(0.0f, 0.0f);
+					vtx.Next();
+				}
+				vtx.Unlock();
+				geoList.Add(pRender);
+			}
+		}
+
+		indexData += nIndicesThisTime;
+		numIndices -= nIndicesThisTime;
+	}
+
+	while (nIndexComponent)
+	{
+		int nIndicesThisTime = nIndexComponent;
+		if (nIndicesThisTime > 9000)
+			nIndicesThisTime = 9000;
+
+		TRndImmGeometry* pRender = TRndImmGeometry::Create(2, nIndicesThisTime * 6, 2, 3, static_cast<eRndCoordSystem>(0));
+		if (pRender)
+		{
+			pRender->SetMaterial(pTexture, 0, RND_FINALBLEND_ALPHA, RND_ALPHATEST_GREATER, 2.0f);
+			TRndImmStream& vtx = pRender->GetStream(IMMSTREAM_VERTEX);
+			if (vtx.Lock(0, -1))
+			{
+				TRGBA color(1.0f, 0.0f, 0.0f, 1.0f);
+				for (int i = 0; i < nIndicesThisTime; i += 3)
+				{
+					TVector vec1[3];
+					TVector vec2[3];
+					TVectorP* dVector = (TVectorP*)dVertexComponent;
+					for (int j = 0; j < 3; ++j)
+					{
+						vec1[j].x = ToSlayerScalar(dVector[dIndexComponent[i + j]].x);
+						vec1[j].y = ToSlayerScalar(dVector[dIndexComponent[i + j]].y);
+						vec1[j].z = ToSlayerScalar(dVector[dIndexComponent[i + j]].z);
+					}
+					vec2[0] = vec1[1];
+					vec2[1] = vec1[2];
+					vec2[2] = vec1[0];
+					for (int j = 0; j < 3; ++j)
+					{
+						vtx.SetPosition(vec1[j].x, vec1[j].y, vec1[j].z);
+						vtx.SetColor(color);
+						vtx.SetUV(0.0f, 0.0f);
+						vtx.Next();
+						vtx.SetPosition(vec2[j].x, vec2[j].y, vec2[j].z);
+						vtx.SetColor(color);
+						vtx.SetUV(0.0f, 0.0f);
+						vtx.Next();
+					}
+				}
+				vtx.Unlock();
+				geoList.Add(pRender);
+			}
+		}
+
+		dIndexComponent += nIndicesThisTime;
+		nIndexComponent -= nIndicesThisTime;
+	}
+
+	Mem_PopCategory("DebugPhysicsRender");
+}
 
 
 
@@ -524,51 +524,51 @@ physics::TWorld::~TWorld() // FUNCTION: SHH 0x10fa2a60
 
 
 
-void physics::TWorld::PreCache(const TString& map) // STUB: SHH 0x10fa2bb0 // 99/99: TFileName stack alignment [ebp-0x4c] vs [ebp-0x4a]
+void physics::TWorld::PreCache(const TString& map) // FUNCTION: SHH 0x10fa2bb0
 {
-	TFileName filename(map, LOWERCASE);
-	IStandard->base.pIF->pRes->PreCache(filename, RESOURCETYPE_HAVOK_COLLISION, 0);
+	IStandard->base.pIF->pRes->PreCache(map, RESOURCETYPE_HAVOK_COLLISION, 0);
+
 }
 void physics::TWorld::Cleanup() // FUNCTION: SHH 0x10fa2c20
 {
 	DeallocateWorldCollision();
 }
 
-// STUB: SHH 0x10fa2c40 // void physics::TWorld::Init(const TString& map). Body reconstruction is open.
+void physics::TWorld::Init(const TString& map) // FUNCTION: SHH 0x10fa2c40
+{
+	DeallocateWorldCollision();
 
+	if (!map.IsEmpty())
+	{
+		m_sectorShapes.Add(new TSectorShape(TMeshProps(map)));
+	}
 
+	if (m_sectorShapes.IsEmpty())
+		Warning(WARNING_LevelDesign, TString("No collision sectors found in level"));
 
+	if (!m_sectorShapes.IsEmpty())
+	{
+		for (int i = 0; i < m_sectorShapes.Length(); ++i)
+		{
+			if (m_sectorShapes[i]->m_moppShape)
+			{
+				TRigidBodyProps props;
+				props.m_myClass = PHYSICS_CLASS_SCENE;
+				props.m_motionType = TRigidBodyProps::Fixed;
+				props.m_userData = this;
+				props.m_data.m_mass = 0.0f;
 
+				TRigidBody* rbToAdd = new TRigidBody(0, props, m_sectorShapes[i]->m_moppShape);
+				m_bsp.Add(rbToAdd);
+				hkDebugDisplay::getInstance().setGeometryColor(hkColor::rgbFromChars(0x80, 0xff, 0x80, 0xff), (unsigned long)rbToAdd->GetRigidBody()->getCollidableRw());
+				m_world->addEntity(rbToAdd->GetRigidBody(), HK_ENTITY_ACTIVATION_DO_ACTIVATE);
+			}
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (m_bsp.Length() == 0)
+			Warning(WARNING_LevelDesign, TString("No collision sectors found in level"));
+	}
+}
 
 
 
@@ -757,7 +757,7 @@ void physics::TWorld::AllocateWorldCollision() // FUNCTION: SHH 0x10fa34c0
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x10fa3d00 ??_EhkpWorldCinfo@@UAEPAXI@Z // ~hkBaseObject non-inline in HavokSystemApi.h
 // FUNCTION: SHH 0x10fa3e60 ??_ETBroadPhaseBorder@physics@@UAEPAXI@Z
-// STUB: SHH 0x10fa41d0 ??1TMeshProps@physics@@QAE@XZ
+// FUNCTION: SHH 0x10fa41d0 ??1TMeshProps@physics@@QAE@XZ
 // FUNCTION: SHH 0x10fa4f20 ??_GTCollisionFilter@physics@@UAEPAXI@Z
 
 

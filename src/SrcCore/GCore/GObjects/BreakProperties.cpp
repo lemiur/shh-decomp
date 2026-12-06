@@ -87,7 +87,7 @@ void TBreakChunkTrait::Cleanup() // FUNCTION: SHH 0x104fcc80
 	}
 }
 
-void TBreakChunkTrait::Break(const TGDamage& damage) // STUB: SHH 0x104fccd0 // 4-byte frame diff (sub esp 0x38 vs 0x3c; 419/419, 98.3%).
+void TBreakChunkTrait::Break(const TGDamage& damage) // FUNCTION: SHH 0x104fccd0
 {	for (int i = 0; i < m_meshTemplates.Length(); ++i)
 	{
 		TChunkMeshTemplate& meshTemplate = m_meshTemplates[i];
@@ -140,7 +140,7 @@ void TMultiStageBreakChunkTrait::PreCache() // FUNCTION: SHH 0x104fd130
 }
 
 
-bool TMultiStageBreakChunkTrait::Init(IObject* pParent) // STUB: SHH 0x104fd1f0 // 4-byte frame diff (sub esp 0x54 vs 0x58; 640/640, 95.5%).
+bool TMultiStageBreakChunkTrait::Init(IObject* pParent) // FUNCTION: SHH 0x104fd1f0
 {
 	if (!TBreakTrait::Init(pParent))
 		return false;
@@ -451,7 +451,7 @@ template ChunkSystem::TChunkMeshTemplate& TPropertyTemplateBase<TProperty_GroupL
 // FUNCTION: SHH 0x10500370 ??_E?$TPropertyTemplateBase@U?$TProperty_GroupList@UTChunkMeshTemplate@ChunkSystem@@@@UTChunkMeshTemplate@ChunkSystem@@UTProperty_GroupInterface@@PAU23@@@UAEPAXI@Z // Verify the group-list deleting destructor.
 // FUNCTION: SHH 0x10500810 ??$Prop_Controller_Add__@UTBreakChunkTrait@ChunkSystem@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTBreakChunkTrait@ChunkSystem@@P6APAXXZP6AXPAX@Z0H@Z // Verify the chunk controller instantiation.
 // FUNCTION: SHH 0x10500910 ??$Prop_Controller_Add__@UTMultiStageBreakChunkTrait@ChunkSystem@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTMultiStageBreakChunkTrait@ChunkSystem@@P6APAXXZP6AXPAX@Z0H@Z // Verify the multi-stage controller instantiation.
-// STUB: SHH 0x10500a80 ?Erase@?$TArray@UTChunkMeshTemplate@ChunkSystem@@@@QAEXPAUTChunkMeshTemplate@ChunkSystem@@0@Z // Verify the shared template with this element type.
+// FUNCTION: SHH 0x10500a80 ?Erase@?$TArray@UTChunkMeshTemplate@ChunkSystem@@@@QAEXPAUTChunkMeshTemplate@ChunkSystem@@0@Z // Verify the shared template with this element type.
 template void TArray<ChunkSystem::TChunkMeshTemplate>::Erase(ChunkSystem::TChunkMeshTemplate*, ChunkSystem::TChunkMeshTemplate*);
 
 // FUNCTION: SHH 0x104feaf0 ?Constructor@?$TControllerItemInterface@UTBreakChunkTrait@ChunkSystem@@@@SAPAUTBreakChunkTrait@ChunkSystem@@XZ

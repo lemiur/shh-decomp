@@ -53,12 +53,12 @@ PackageSystem::TAssetConfiguration::~TAssetConfiguration() // FUNCTION: SHH 0x10
 
 
 
-bool PackageSystem::TAssetConfiguration::Read(const char* configFile) // STUB: SHH 0x10bcd0a0 // The text-reader setup and PC file-name temporary lifetimes still differ.
+bool PackageSystem::TAssetConfiguration::Read(const char* configFile) // FUNCTION: SHH 0x10bcd0a0
 {
-	TTextReaderParams params(" 	", "	\"", " 	", "#");
-	TFileName filename(configFile, LOWERCASE);
-	TTextReader reader(filename, params);
+	TTextReaderParams params(" 	", "'\"", " 	", "#");
+	TTextReader reader(configFile, params);
 	printf("Reading configuration file: %s\n", configFile);
+
 
 	if (reader.m_bInitialized && reader.m_dErrors.Length() == 0)
 	{

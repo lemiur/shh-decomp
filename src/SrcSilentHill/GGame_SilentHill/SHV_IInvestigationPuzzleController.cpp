@@ -7,9 +7,9 @@
 #include "../../SrcCore/GMesh/GMMesh.h"
 #include "StdMathInclude.h"
 #include "StdMathBound.h"
-
-
-
+#include "../../Slayer/Engine/eGraphics/Geometry/rndModel.hpp"
+// Name inferred; matches the inline linear-interpolation helper in ILensGlow.cpp.
+static inline float InterpValues(float a, float b, float t) { return a * (1.0f - t) + b * t; }
 
 
 
@@ -539,43 +539,43 @@ void IInvestigationPuzzleController::FadeMesh(TGMMesh* pMesh, bool bFadeOut, flo
 	m_dMeshFadeData.Add(newData);
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IInvestigationPuzzleController::ProcessMeshFade(float elapsed) // FUNCTION: SHH 0x10ea1c60
+{
+	for (int i = m_dMeshFadeData.Length() - 1; i >= 0; --i)
+	{
+		if (m_dMeshFadeData[i].m_bFadingOut)
+		{
+			if (!m_bMeshFadeOutPaused)
+				m_dMeshFadeData[i].m_meshFadeOutTimer += elapsed;
+			float fLerp = m_dMeshFadeData[i].m_meshFadeOutTimer / m_dMeshFadeData[i].m_meshFadeOutTime;
+			fLerp = MClamp(fLerp, 0.0f, 1.0f);
+			if (m_dMeshFadeData[i].m_pCurrentlyFadingOutMesh->m_pModel.IsResourceValid())
+			{
+				m_dMeshFadeData[i].m_pCurrentlyFadingOutMesh->m_pModel->VisualHint_Tint(InterpValues(1.0f, 0.0f, fLerp), TRGBA(1.0f, 1.0f, 1.0f, 1.0f), TRGBA(0.0f, 0.0f, 0.0f, 0.0f), false);
+			}
+			if (fLerp >= 1.0f)
+			{
+				m_dMeshFadeData[i].m_pCurrentlyFadingOutMesh->m_pModel->SetVisible(false);
+				m_dMeshFadeData.Remove(i);
+			}
+		}
+		else
+		{
+			if (m_dMeshFadeData[i].m_meshFadeOutTimer == 0.0f)
+				m_dMeshFadeData[i].m_pCurrentlyFadingOutMesh->m_pModel->SetVisible(true);
+			if (!m_bMeshFadeOutPaused)
+				m_dMeshFadeData[i].m_meshFadeOutTimer += elapsed;
+			float fLerp = m_dMeshFadeData[i].m_meshFadeOutTimer / m_dMeshFadeData[i].m_meshFadeOutTime;
+			fLerp = MClamp(fLerp, 0.0f, 1.0f);
+			if (m_dMeshFadeData[i].m_pCurrentlyFadingOutMesh->m_pModel.IsResourceValid())
+			{
+				m_dMeshFadeData[i].m_pCurrentlyFadingOutMesh->m_pModel->VisualHint_Tint(InterpValues(0.0f, 1.0f, fLerp), TRGBA(1.0f, 1.0f, 1.0f, 1.0f), TRGBA(0.0f, 0.0f, 0.0f, 0.0f), false);
+			}
+			if (fLerp >= 1.0f)
+				m_dMeshFadeData.Remove(i);
+		}
+	}
+}
 
 
 

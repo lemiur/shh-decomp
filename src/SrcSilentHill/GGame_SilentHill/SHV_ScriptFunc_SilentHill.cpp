@@ -885,7 +885,7 @@ int char_script_BaseCharacter::GetCurrentDifficulty() // FUNCTION: SHH 0x10ddc30
 {
 	return IStandard->base.pIF->pDynamicParams->nDifficultyLevel;
 }
-
+#include "../../Slayer/Engine/eGraphics/VisualHints/RndVisualHint_MotionBlurNudge.h"
 void char_script_BaseCharacter::SetMotionBlurNudge(float x, float y, float z, int target) // FUNCTION: SHH 0x10ddc320
 {
 	ICharacter* pCharacter = m_owner;
@@ -1012,20 +1012,20 @@ void char_script_BaseCharacter::Target_StalkState_FindProspects() // FUNCTION: S
 
 
 
-// STUB: SHH 0x10ddc9f0 ?Target_StalkState_FindCharacterProspects@char_script_BaseCharacter@@QAEXXZ // Needs TTargetFinder::SortCharacters in TargetFinder.h
+void char_script_BaseCharacter::Target_StalkState_FindCharacterProspects() // FUNCTION: SHH 0x10ddc9f0
+{
+	ICharacter* pMe = m_owner;
 
+	static_cast<char_script_BaseCharacter*>(pMe->pState->pLocals)->bCharacterTarget = false;
 
+	m_scriptData->m_pTargetFinder->FindCharacters();
 
+	TSortProspectsStalkStateSHV sorter(m_owner);
+	m_scriptData->m_pTargetFinder->SortCharacters(sorter);
 
-
-
-
-
-
-
-
-
-
+	if (m_scriptData->m_pTargetFinder->NumCharacters() > 0)
+		static_cast<char_script_BaseCharacter*>(pMe->pState->pLocals)->bCharacterTarget = true;
+}
 
 
 
@@ -3267,9 +3267,9 @@ void char_script_BaseCharacter::Hud_TurnOffAmmoCountInstantly() // FUNCTION: SHH
 
 
 
-// STUB: SHH 0x10de3660 ?VisualHint_MotionBlurNudge@TRndRenderable@@QAEXABUTVector@@ABU?$TResource@UTRndMaterial@@@@@Z // The motion-blur hint class and renderer base vtable need recovery.
-// STUB: SHH 0x10de3740 ?Duplicate@TRndVisualHint_MotionBlurNudge@@MAEPAU1@XZ // The renderer base constructor, destructor and protected vtable entries need recovery.
-// STUB: SHH 0x10de3810 ??_ETRndVisualHint_MotionBlurNudge@@UAEPAXI@Z // The deleting destructor depends on the renderer base constructor and destructor declarations.
+
+
+// FUNCTION: SHH 0x10de3810 ??_ETRndVisualHint_MotionBlurNudge@@UAEPAXI@Z
 template IElle* rtti_cast<IElle>(TRTTI*); // FUNCTION: SHH 0x10de39a0
 template INeedler* rtti_cast<INeedler>(TRTTI*); // FUNCTION: SHH 0x10de3a10
 template IOrder* rtti_cast<IOrder>(TRTTI*); // FUNCTION: SHH 0x10de3a80
