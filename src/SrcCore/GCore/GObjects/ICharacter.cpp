@@ -78,7 +78,7 @@ static const char* g_pCharacterTextureSuffix = 0;
 #include "DodgeTable.h"
 #include "IFXHandleManager.h"
 #include "../../../Slayer/Tools/HavokTools/SurfaceMaterial.h"
-#include "ITeleport.h"
+#include "GCharGrappling.h"
 
 
 
@@ -1597,57 +1597,57 @@ ICharacter::ICharacter() // STUB: SHH 0x10516760 // The rest of the body needs t
 
 
 
+ICharacter::~ICharacter() // FUNCTION: SHH 0x10517bf0
+{
+	if (IStandard->base.pIF->pStreamMgr)
+		IStandard->base.pIF->pStreamMgr->RemoveInstanceCallbacks(this);
 
+	TAITools::HandleDeadAI(GetAI(), true);
 
+	if (pCapsules)
+		pCapsules->m_pOwner = 0;
 
+	delete m_lastReaction;
+	delete m_pInventory;
 
+	m_pAttachedPhantom = 0;
+	m_worldCollisionRep = 0;
 
+	if (pScriptData)
+	{
+		for (int i = 0; i < pScriptData->interact.pDodgeTable.Length(); ++i)
+			TDodgeTable::Uncache(pScriptData->interact.pDodgeTable[i], true);
+		pScriptData->interact.pDodgeTable.Clear();
 
+		for (int i = 0; i < pScriptData->interact.pReactTable.Length(); ++i)
+			TReactionTable::Uncache(pScriptData->interact.pReactTable[i], true);
+		pScriptData->interact.pReactTable.Clear();
 
+		for (int i = 0; i < pScriptData->interact.pAttackTable.Length(); ++i)
+			TAttackTable::Uncache(pScriptData->interact.pAttackTable[i], true);
+		pScriptData->interact.pAttackTable.Clear();
 
+		TReactionTable::Uncache(pScriptData->interact.pGrappleTable, true);
+		TReactionTable::Uncache(pScriptData->interact.pBodyTable, true);
+	}
 
+	delete pState;
+	delete pScriptData;
+	delete m_pMesh;
+	delete m_pFootstepManager;
 
+	m_pBoneInfo = 0;
+	m_pLoadInfo = 0;
 
+	if (DLG.m_charTable)
+	{
+		delete [] DLG.m_charTable;
+		DLG.m_charTable = 0;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	delete m_profile;
+	delete m_script;
+}
 
 
 
@@ -3564,84 +3564,84 @@ void ICharacter::UpdateLayerRule() // STUB: SHH 0x10520a00
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICharacter::InformEnteringSequence(const scripting::TSequence* pSequence, int tweenTicks, int skipTicks, int slot) // STUB: SHH 0x10520c20 // 2811/2812 (91.7%): 1-step GPR rotation (eax vs ecx) at +0x9ad after impactSpeed = 1.0f.
+{
+	if (IStandard->base.pIF->pStaticParams->logTransitions)
+	{
+		Log(TString("[Trans] [Char %s:%s, id 0x%08X], -> (tw %2d  skip %2d) %s  [anim %s] [at %6.1f %6.1f %6.1f with y veloc %6.1f]",
+			GetScriptName(), m_meshSpec.m_file.GetFile((AppendFileType)1), id, tweenTicks, skipTicks,
+			pSequence->GetName(), pSequence->GetAnimName(),
+			Mtx_GetPosition().x, Mtx_GetPosition().y, Mtx_GetPosition().z, GetVelocity().y));
+	}
+
+	pScriptData->flags |= 8;
+	m_hitsThisSequence = 0;
+	m_hitsGivenThisSequence = 0;
+
+	if (pScriptData->pState->IsCategory(pSequence, 2) && !pScriptData->m_grappleManager->IsFollower())
+	{
+		m_lastHitBy = 0;
+		m_bHitByFallingBody = false;
+	}
+
+	if (pScriptData->pState->IsCategory(pSequence, 1))
+	{
+		m_lastReactionPowerLevel = 1;
+	}
+
+	bool bCanStickToGround = !pScriptData->pState->IsCategory(pSequence, 9, 5, 10);
+	m_bStrickToGround = bCanStickToGround;
+	if (!pScriptData->pState->IsCategory(pSequence, 31) && bCanStickToGround)
+		SnapFriction();
+
+	m_linearDamping = 0.0f;
+
+	bool bIsJump = pScriptData->pState->IsCategory(pSequence, 15, 16);
+
+	if (!pScriptData->pState->IsCategory(pSequence, 1, 10) && !TGO::Cine_IsCutsceneRunning() && Inventory() && Inventory()->HeldItem() && Inventory()->HeldItem()->Faded())
+	{
+		Inventory()->HeldItem()->FadeUp(1.0f, tweenTicks);
+	}
+
+	if (pScriptData->pState->IsCategory(pSequence, 2) && pState->IsCurCategory(10) && !TGO::Cine_IsCutsceneRunning() && Inventory() && Inventory()->HeldItem())
+	{
+		if (Inventory()->HeldItem()->Faded() || !Inventory()->HeldItem()->IsVisible())
+		{
+			TMatrix4 m(Inventory()->HeldItem()->Mtx_GetWorld());
+			m.rl = Mtx_GetPosition();
+			Inventory()->HeldItem()->SetVisible(true);
+			Inventory()->HeldItem()->FadeUp(1.0f, 0);
+			Inventory()->HeldItem()->Mtx_SetWorld(m, true);
+		}
+	}
+
+	if (AI())
+		GetAI()->InformEnteringSequence(pSequence);
+
+	if (m_pPhysicsControl && !m_pPhysicsControl->ChangeSequence(pSequence))
+		m_physicsControlDone = true;
+
+	if ((pScriptData->flags & 1) && pState->IsCurCategory(5))
+		pState->pLocals->impactSpeed = 1.0f;
+
+	m_setAttackPowerLevel = 0;
+	if (!(pScriptData->flags & 0x1000))
+		m_shiftAttackPowerLevel = 0;
+	if (!(pScriptData->flags & 0x800))
+		m_shiftDefensePowerLevel = 0;
+	if (!(pScriptData->flags & 0x2000))
+		m_shiftDefenseBlockPowerLevel = 0;
+	if (!(pScriptData->flags & 0x4000))
+		m_shiftAttackBlockPowerLevel = 0;
+
+	if (slot == 0)
+		Immunity_Clear(0xA0000000);
+
+	CheckSequenceEnterTriggers(pSequence);
+
+	for (int i = 0; i < m_eventManagers.Length(); ++i)
+		m_eventManagers[i]->EnterSequence(pSequence, slot);
+}
 
 
 
@@ -7416,90 +7416,90 @@ void ICharacter::RegisterBoneGroup(int slot, const char* boneGroupName) // FUNCT
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICharacter::UpdateCarryRule(int tween, bool bForceLayer) // STUB: SHH 0x1052f460 // Retail aligns stack 16B (and esp,-16) with no visible 16B-aligned local (likely dead Root-Rel block in lines 7433-7458).
+{
+	bool bDebug = IStandard->base.pIF->pDynamicParams && IStandard->base.pIF->pDynamicParams->bDebugCarryRules;
+
+	if (!Inventory())
+		return;
+
+	IPickup* pPickup = Inventory()->HeldItem();
+	if (!pPickup)
+		return;
+
+	if (!pPickup->IsVisible())
+		return;
+
+	if (bDebug)
+		Log(TString("Root Rel information missing on animation, picking a pickup Rule:"));
+
+	if (pPickup->Faded())
+		return;
+
+	if (pState->IsCurCategory(24))
+		return;
+
+	for (int i = 0; i < pScriptData->nav.dRule_CarryRule.Length(); ++i)
+	{
+		TCharScript_Navigation::TRule_CarryRule& rule = pScriptData->nav.dRule_CarryRule[i];
+
+		if (bDebug)
+			Log(TString("evaluating rule: %s (anim: %s) ", rule.m_pItemName, rule.m_pSequence->GetAnimName()));
+
+		const TBitField<96> curCat = (pState->GetCurrentSequence() != pState->NextSequence())
+			? pState->CategoryWithOverrides(pState->NextSequence())
+			: pState->CurCategoryWithOverrides();
+
+		bool bMatch = false;
+		if (rule.m_bRecursive)
+		{
+			for (TScriptDef* pDef = pPickup->GetScriptDef(); pDef; pDef = pDef->m_pScriptDefParent)
+			{
+				if (StrICmp(rule.m_pItemName, pDef->m_szScript) == 0)
+				{
+					if (bDebug)
+						Log(TString("\tMATCHED %s!", pDef->m_szScript));
+					bMatch = true;
+				}
+				else if (bDebug)
+				{
+					Log(TString("\tFAIL MATCH %s!", pDef->m_szScript));
+				}
+
+				if (pDef->GetTypeInfo() == IPickup::GetRTTI())
+					break;
+			}
+		}
+		else
+		{
+			if (StrICmp(rule.m_pItemName, pPickup->GetPickupRuleName()) == 0)
+			{
+				if (bDebug)
+					Log(TString("\tMATCHED pPickup->GetPickupRuleName() %s!", pPickup->GetPickupRuleName()));
+				bMatch = true;
+			}
+			else if (bDebug)
+			{
+				Log(TString("FAIL MATCH pPickup->GetPickupRuleName() %s!", pPickup->GetPickupRuleName()));
+			}
+		}
+
+		if (bMatch && (rule.m_requiredCat.IsZero() || curCat.IsSet(rule.m_requiredCat)))
+		{
+			if (!rule.m_requiredState || (pScriptData->pState->GetCurrentStateId() & rule.m_requiredState))
+			{
+				int boneGroup = rule.m_boneGroup;
+				if (boneGroup == 1)
+					boneGroup = 19;
+
+				if (bDebug)
+					Log(TString("Playing Animation: %s boneGroup %d, speed: %.3f", rule.m_pSequence->GetAnimName(), boneGroup, rule.m_pSequence->GetDefaultSpeed()));
+
+				break;
+			}
+		}
+	}
+}
 
 
 
@@ -7591,12 +7591,39 @@ void ICharacter::Cinematic_Stop() // FUNCTION: SHH 0x10530250
 }
 
 
+void ICharacter::ApplyMomentumDistance(bool horiz, bool vert, float time, float power, float scale) // STUB: SHH 0x105302d0 // Blocked on StdMathVector.h TVector::operator*=(float) not inline.
+{
+	if (m_unconvertedMomentumVector.IsZero())
+		return;
 
+	if (pState->IsCurCategory(4))
+	{
+		m_unconvertedMomentumVector.Normalize();
+		m_unconvertedMomentumVector *= m_unconvertedMomentumBlockValue;
+	}
 
+	m_unconvertedMomentumVector *= scale;
 
+	TVector momentum_z;
+	if (m_randomMomentumDirection)
+		momentum_z = TGO::RandNormal();
+	else
+		momentum_z = Mtx_GetPosition() - m_unconvertedMomentumAttackerMatrix.rl;
 
+	momentum_z.y = 0.0f;
+	momentum_z.Normalize();
 
+	TVector momentum_y(0.0f, 1.0f, 0.0f);
+	TVector momentum_x = momentum_y % momentum_z;
 
+	if (m_unconvertedMomentumVector.y > 0.0 && vert)
+	{
+		float gravity = m_scaleGravity * 384.0;
+		float t = MSqrt(m_unconvertedMomentumVector.y * 2.0 / gravity);
+		float vx = m_unconvertedMomentumVector.x * 0.5 / t;
+		float vz = m_unconvertedMomentumVector.z * 0.5 / t;
+		float vy = gravity * t;
+		SetVelocity(GetVelocity() + (momentum_x * vx + momentum_y * vy + momentum_z * vz));
 
 
 
@@ -7640,41 +7667,14 @@ void ICharacter::Cinematic_Stop() // FUNCTION: SHH 0x10530250
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		ASSERTMSG((GetVelocity()).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", GetVelocity().x, GetVelocity().y, GetVelocity().z, __LINE__, __FILE__));
+	}
+	else
+	{
+		TVector applyVelocity = momentum_x * m_unconvertedMomentumVector.x + momentum_z * m_unconvertedMomentumVector.z;
+		SetupPowerSlide(applyVelocity, time, power);
+	}
+}
 
 void ICharacter::SetupPowerSlide(const TVector& distance, float time, float power) // FUNCTION: SHH 0x10530d60
 {
@@ -8872,7 +8872,7 @@ template IInstance* TScriptDefTemplate<ICharacter>::CreateInstance();
 // FUNCTION: SHH 0x1055d5d0 ?CreateDefaultInstance@?$TScriptDefTemplate@UICharacter@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<ICharacter>::CreateDefaultInstance();
 
-// STUB: SHH 0x10517bf0 ??1ICharacter@@UAE@XZ // Needs the attack-table, character-state, profile, and physics cleanup dependencies.
+
 
 
 // FUNCTION: SHH 0x10539df0 ??0TLod@TCharacter@TXML@ICharacterVariationManager@@QAE@XZ

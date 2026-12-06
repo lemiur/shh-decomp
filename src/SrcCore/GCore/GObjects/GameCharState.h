@@ -91,7 +91,7 @@ struct TCharState
 	bool IsCategory(const scripting::TSequence* pSeqToExamine, const TBitField<96>& inCats) const;
 	bool IsCategory(const scripting::TSequence* pSeqToExamine, unsigned int cat) const;
 	bool IsCategory(const scripting::TSequence* pSeqToExamine, unsigned int seq, unsigned int seq2) const { return IsCategory(pSeqToExamine, seq) || IsCategory(pSeqToExamine, seq2); } // gamecharstate.h:157
-	bool IsCategory(const scripting::TSequence* pSeqToExamine, unsigned int seq, unsigned int seq2, unsigned int seq3) const;
+	bool IsCategory(const scripting::TSequence* pSeqToExamine, unsigned int seq, unsigned int seq2, unsigned int seq3) const { return IsCategory(pSeqToExamine, seq) || IsCategory(pSeqToExamine, seq2) || IsCategory(pSeqToExamine, seq3); }
 	bool IsCategory(const scripting::TSequence*, unsigned int, unsigned int, unsigned int, unsigned int) const;
 	bool IsCategory(const scripting::TSequence*, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int) const;
 	void RemoveAllCatOverridesFromCur();
