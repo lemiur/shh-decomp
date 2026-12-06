@@ -48,13 +48,13 @@ static void ReportMemoryCallback(const char* pText, bool, bool) // FUNCTION: SHH
 #include "IUIManager.h"
 void MainSummarizeMemory(const char* pFileName);
 
-
-
-
-
-
-
-
+#include "ISectorInfo.h"
+#include "IStreamGroup.h"
+#include "IStreamBucket.h"
+#include "IInteractiveMesh.h"
+#include "../../Slayer/StdGlobal/StdGlobalStream.h"
+#include "../GScriptCore/ScriptBind.h"
+#include "../GScriptCore/Scripting.h"
 
 
 
@@ -779,88 +779,88 @@ TGameMapManager::~TGameMapManager() // FUNCTION: SHH 0x101f0700
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TGameMapManager::ManageMap_SetInstances(TArray<IInstance *>& dInstance) // FUNCTION: SHH 0x101f07b0
+{
+	int i = dInstance.Length();
+	while (i--)
+	{
+		if (!dInstance[i])
+		{
+			dInstance.Remove(i);
+			continue;
+		}
+		ILevelProperties* pLevelProp = rtti_cast<ILevelProperties>(dInstance[i]);
+		if (pLevelProp)
+			m_pLevelProperties = pLevelProp;
+		if (!rtti_cast<IObject>(dInstance[i]))
+		{
+			dInstance.Remove(i);
+			continue;
+		}
+		gGame->m_pManagerObject->Add_Static(static_cast<IObject*>(dInstance[i]));
+	}
+	int j = dInstance.Length();
+	while (j--)
+	{
+		IInstance* pInst = dInstance[j];
+		ISectorInfo* pSectorInfo = rtti_cast<ISectorInfo>(pInst);
+		if (pSectorInfo)
+		{
+			if (pSectorInfo->m_tieToStreamGroup)
+			{
+				IStandard->base.pIF->pStreamMgr->RegisterStreamSector(*pSectorInfo->descOfSector, pSectorInfo->m_tieToStreamGroup->m_instanceName);
+			}
+		}
+		else if (IStreamGroup* pStreamGroup = rtti_cast<IStreamGroup>(pInst))
+		{
+			if (pStreamGroup->m_pStreamBucket)
+			{
+				IStandard->base.pIF->pStreamMgr->RegisterStreamGroup(pStreamGroup->m_instanceName, pStreamGroup->m_pStreamBucket->m_instanceName, pStreamGroup->ShouldLoadAtLevelLoad() ? 1 : 0);
+			}
+		}
+		else if (IStreamBucket* pStreamBucket = rtti_cast<IStreamBucket>(pInst))
+		{
+			IStandard->base.pIF->pStreamMgr->RegisterStreamBucket(pStreamBucket->m_instanceName, pStreamBucket->m_bucketSize, MEMORYGROUP_ENVIRONMENT_ART);
+		}
+	}
+	scripting::TSequenceTable::Init();
+	if (TScriptBindInstanceCounter* pCounter = TScriptBindSystem::GetSingleton()->GetInstanceCounter())
+	{
+		if (TStandardPersistent::Get(false) && TStandardPersistent::Get(false)->pCharacter && TStandardPersistent::Get(false)->pCharacter->pBaseInformation)
+			pCounter->m_CharacterNames.AddName(TStandardPersistent::Get(false)->pCharacter->pBaseInformation->m_ScriptName);
+	}
+	if (IStandard->base.pIF->pStaticParams && !IStandard->base.pIF->pStaticParams->createPakMode.IsEmpty())
+		TScriptBindSystem::GetSingleton()->FlagScriptBoundResources();
+	TScriptBindSystem::GetSingleton()->LevelInit();
+	TArray<IInteractiveMeshTrigger*> dList;
+	TGO::List_GetNearObject(reinterpret_cast<TArray<IObject*>&>(dList), TProximity(), IInteractiveMeshTrigger::GetClassScriptDef(), true, -1, false);
+	for (unsigned int k = 0, n = dList.Length(); k < n; k++)
+	{
+		dList[k]->ScriptBind();
+	}
+	TScriptBindSystem::GetSingleton()->ExcludeSequences(0);
+	if (!IStandard->base.pIF->pRes->IsPackMode() && IncludePreCacheStep())
+	{
+		for (j = dInstance.Length() - 1; j >= 0; j--)
+		{
+			IObject* pObj = rtti_cast<IObject>(dInstance[j]);
+			int streamGroup = IObject::GetStreamGroupIndexForObject(pObj);
+			IStandard->base.pIF->pRes->BeginStreamGroup(streamGroup);
+			dInstance[j]->PreCache();
+			IStandard->base.pIF->pRes->EndStreamGroup();
+		}
+	}
+	m_tempInstances = dInstance;
+	if (!m_pLevelProperties)
+	{
+		m_pLevelProperties = ILevelProperties::GetGlobalInstance();
+		if (!m_pLevelProperties)
+		{
+			m_pLevelProperties = new ILevelProperties();
+			ILevelProperties::SetGlobalInstance(m_pLevelProperties);
+		}
+	}
+}
 
 
 
