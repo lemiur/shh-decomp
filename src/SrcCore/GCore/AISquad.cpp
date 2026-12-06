@@ -549,7 +549,7 @@ void TAISquad::UpdateSquadLeader() // FUNCTION: SHH 0x106e29e0
 
 
 
-void TAISquad::MonitorStanceChanges() // STUB: SHH 0x106e2a80 // retail spills the Erase(T*) argument into a temp before Erase(first, last); the inline in StdDynArray.hpp does not (see the Erase wall)
+void TAISquad::MonitorStanceChanges() // FUNCTION: SHH 0x106e2a80
 {
 
 
@@ -566,8 +566,8 @@ void TAISquad::MonitorStanceChanges() // STUB: SHH 0x106e2a80 // retail spills t
 				UpdateSquadLeader();
 			}
 
-			m_dSquadMembers.Erase(ppAI);
-			--ppAI;
+			m_dSquadMembers.Erase(ppAI--);
+
 		}
 	}
 }
