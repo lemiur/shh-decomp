@@ -11,18 +11,18 @@ static const char* s_szFlagOps[3] =
 	"Unset",
 	"Do Nothing"
 };
-
-
-
-
-
-
-
+#include "AIDatabase.h"
+#include "AINavMeshFloodFiller.h"
+#include "AIAStarFaceNodeNeighborCallbacks.h"
+#include "AIAStarNavMeshFace.h"
+#include "../../Slayer/Tools/HavokTools/GNavMesh/tnavmesh.h"
+#include "../../Slayer/Tools/HavokTools/GNavMesh/nm_area.h"
+#include "../../Slayer/Tools/HavokTools/GNavMesh/nm_face.h"
 INSTANCE_IMPLEMENT(INavMeshSwitch, IAIHintRegion) // FUNCTION: SHH 0x106c5580 // FUNCTION: SHH 0x106c5590 // FUNCTION: SHH 0x106c55a0 // FUNCTION: SHH 0x106c55b0 // FUNCTION: SHH 0x106c55c0
 
 static TIDString idsNone("<None>");
 static TIDString idsEnabled("Enabled");
-
+#include <Slayer\standard\StdBitField.h>
 
 
 
@@ -80,58 +80,58 @@ void INavMeshSwitch::UnTrigger() // FUNCTION: SHH 0x106c56a0
 
 
 
-void INavMeshSwitch::InitInLevel() // STUB: SHH 0x106c56c0 // blocked: IAIHint.h is partial (owned by another lane) and needs AINavMeshFloodFiller
+void INavMeshSwitch::InitInLevel() // FUNCTION: SHH 0x106c56c0
 {
+	Parent::InitInLevel();
+	CacheNavMeshFlags();
+
+	for (TNavMeshSwitchEvent* itEvent = m_dSwitchEvents.Begin(); itEvent != m_dSwitchEvents.End(); ++itEvent)
+	{
+		TNavMeshSwitchEvent& switchEvent = *itEvent;
+		switchEvent.CacheFlagIndex(this, s_dFlagNames);
+	}
+
+	TBoundBox boundBox;
+	GetAABB(boundBox);
+
+	TAINavMeshFaceFloodFiller m_NavFaceSearch;
+	TFaceNode_FloodFill_FaceInAIRegion m_AStarCallback_InRegion(&m_NavFaceSearch);
+
+	TVector vGroundPos = Mtx_GetPosition();
+	TCollision coll;
+	IObject* pHitObject = 0;
+	if (TGO::TestCollision_LineTrace(coll, vGroundPos + TVector(0.0f, 36.0f, 0.0f), vGroundPos + TVector(0.0f, -80.0f, 0.0f), 0.0f, 0xc, &pHitObject, 0))
+	{
+		vGroundPos = coll.contactPoint;
+	}
+	vGroundPos.y += 1.0f;
+
+	m_AStarCallback_InRegion.SetRegion(this);
+	m_NavFaceSearch.MapSetObject(this);
+	m_NavFaceSearch.MapSetNeighborCallback(&m_AStarCallback_InRegion);
+	m_NavFaceSearch.MapSetCallback(0, 0);
+
+	TAIAStarNodeNavMeshFace* pFaceHead = m_NavFaceSearch.FloodFill(vGroundPos, 0.0f);
+	TAIAStarNodeNavMeshFace* pWalk = pFaceHead;
+	while (pWalk)
+	{
+		if (pWalk == pFaceHead)
+		{
+			if (!m_AStarCallback_InRegion.TestFace(m_NavFaceSearch.GetAStar(), TNavMesh::GetInstance(), boundBox, pWalk->m_FaceNode))
+			{
+				pWalk = static_cast<TAIAStarNodeNavMeshFace*>(pWalk->m_pNext);
+				continue;
+			}
+		}
+		m_dContainedFaces.Add(pWalk->m_FaceNode);
+		pWalk = static_cast<TAIAStarNodeNavMeshFace*>(pWalk->m_pNext);
+	}
+
+	if (m_bTriggerOnStartup)
+	{
+		Trigger();
+	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -185,57 +185,56 @@ void INavMeshSwitch::Prop_Serialize() // FUNCTION: SHH 0x106c5bf0
 
 
 
-void INavMeshSwitch::ApplySwitchEvents(bool bTriggered) // STUB: SHH 0x106c5ca0 // blocked: IAIHint.h is partial (owned by another lane), so member offsets differ
+void INavMeshSwitch::ApplySwitchEvents(bool bTriggered) // FUNCTION: SHH 0x106c5ca0
 {
+
+	TNavMeshSwitchEvent* itEvent;
+	TNMFaceLocater* itFace;
+	TNavMesh* pNavMesh = TNavMesh::GetInstance();
+	ASSERT(pNavMesh);
+	for (itEvent = m_dSwitchEvents.Begin(); itEvent != m_dSwitchEvents.End(); ++itEvent)
+	{
+		TNavMeshSwitchEvent& switchEvent = *itEvent;
+		if (!switchEvent.m_bValid)
+			continue;
+		unsigned int eOp = bTriggered ? switchEvent.m_eOpOnTrigger : switchEvent.m_eOpOnUnTrigger;
+		for (itFace = m_dContainedFaces.Begin(); itFace != m_dContainedFaces.End(); ++itFace)
+		{
+			if (switchEvent.m_nFlagIndex == 0x0fffffff)
+			{
+				TNMFace* pFace = pNavMesh->GetFace(*itFace);
+				if (pFace)
+				{
+					switch (eOp)
+					{
+					case TNavMeshSwitchEvent::OP_Set:
+						pFace->SetEnabled(true);
+						break;
+					case TNavMeshSwitchEvent::OP_Unset:
+						pFace->SetEnabled(false);
+						break;
+					}
+				}
+			}
+			else
+			{
+				TNMFaceAtr* pFaceAttr = pNavMesh->GetFaceAttribute(*itFace);
+				if (pFaceAttr)
+				{
+					switch (eOp)
+					{
+					case TNavMeshSwitchEvent::OP_Set:
+						pFaceAttr->m_Flags.Set(switchEvent.m_nFlagIndex);
+						break;
+					case TNavMeshSwitchEvent::OP_Unset:
+						pFaceAttr->m_Flags.Unset(switchEvent.m_nFlagIndex);
+						break;
+					}
+				}
+			}
+		}
+	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -277,23 +276,23 @@ void INavMeshSwitch::SlayEd_Init() // FUNCTION: SHH 0x106c5e90
 
 
 
-void INavMeshSwitch::CacheNavMeshFlags() // STUB: SHH 0x106c5eb0 // blocked: IAIHint.h is partial and needs TAIDatabaseMgr (owned by another lane)
+void INavMeshSwitch::CacheNavMeshFlags() // FUNCTION: SHH 0x106c5eb0
 {
+	if (s_dFlagNames.Length() <= 1)
+	{
+		TAIDB_NavMeshFlagsRecord* pNavMeshFlagsDB = TAIDatabaseMgr::GetInstance()->GetNavMeshFlagsRecord();
+		s_dFlagNames.Add(idsNone);
+		if (pNavMeshFlagsDB)
+		{
+			s_dFlagNames.Add(pNavMeshFlagsDB->m_dFaceFlagNames);
+		}
+		s_dFlagNames.Add(idsEnabled);
+	}
+	for (unsigned int iEvent = 0; iEvent < (unsigned int)m_dSwitchEvents.Length(); ++iEvent)
+	{
+		m_dSwitchEvents[iEvent].Refresh();
+	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -497,3 +496,4 @@ template TTypeInfoPrim TScriptDefTemplate<INavMeshSwitch>::GetTypeInfo();
 // FUNCTION: SHH 0x106c8ac0 ?CreateDefaultInstance@?$TScriptDefTemplate@UINavMeshSwitch@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<INavMeshSwitch>::CreateDefaultInstance();
 // FUNCTION: SHH 0x106c8c60 ??_G?$TScriptDefTemplate@UINavMeshSwitch@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x106c69c0 ?Unset@?@@@@QAEXI@Z

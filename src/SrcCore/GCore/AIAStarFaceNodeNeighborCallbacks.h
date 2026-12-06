@@ -12,11 +12,11 @@ struct TNavMesh;
 struct TNMFaceLocater;
 
 struct TFaceNode_FloodFill_FaceInAIRegion : public TAIAStarGetNeighborCallback /* +0x0 */ {
-	TFaceNode_FloodFill_FaceInAIRegion(void* pAStarBase) : TAIAStarGetNeighborCallback(pAStarBase) {}
+	TFaceNode_FloodFill_FaceInAIRegion(void* pAStarBase) : TAIAStarGetNeighborCallback(pAStarBase), m_pRegion(0) {}
 	virtual unsigned int GetNeighbor(TAI* pAI, TAIAStarNodeBase* pNode, int iNeighbor);
-	virtual float GetHeuristicDistance(TAIAStarNodeBase* pNode) { return 1.0f; }
-	virtual bool IsSearchFinished(TAIAStarNodeBase* pNode) { return false; }
-	void SetRegion(IAIHintRegion* pRegion);
+	virtual float GetHeuristicDistance(TAIAStarNodeBase* pNode) { return 1.0f; } // FUNCTION: SHH 0x106c68b0
+	virtual bool IsSearchFinished(TAIAStarNodeBase* pNode) { return false; } // FUNCTION: SHH 0x106c68d0
+	void SetRegion(IAIHintRegion* pRegion) { m_pRegion = pRegion; }
 	unsigned int TestFace(TAIAStarNavMeshFace* pAStar, TNavMesh* pNavMesh, const TBoundBox& regionBound, const TNMFaceLocater& face);
 
 private:

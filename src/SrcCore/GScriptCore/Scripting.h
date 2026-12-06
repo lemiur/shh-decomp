@@ -232,7 +232,7 @@ struct TBitField
 	void Set(unsigned int bit);
 	void Set(unsigned int a, unsigned int b) { Set(a); Set(b); }
 	void Set(const TBitField& other) { for (unsigned int i = 0; i < sizeof(m_BitArray) / sizeof(m_BitArray[0]); ++i) m_BitArray[i] |= other.m_BitArray[i]; }
-	void Unset(const TBitField& other) { for (unsigned int i = 0; i < sizeof(m_BitArray) / sizeof(m_BitArray[0]); ++i) m_BitArray[i] &= ~other.m_BitArray[i]; }
+	void Unset(unsigned int bit); void Unset(const TBitField& other) { for (unsigned int i = 0; i < sizeof(m_BitArray) / sizeof(m_BitArray[0]); ++i) m_BitArray[i] &= ~other.m_BitArray[i]; }
 	void SetBasedOnUsageMask(const TBitField& usageMask, const TBitField& newValues) { for (unsigned int i = 0; i < sizeof(m_BitArray) / sizeof(m_BitArray[0]); ++i) { m_BitArray[i] &= ~usageMask.m_BitArray[i]; m_BitArray[i] |= (newValues.m_BitArray[i] & usageMask.m_BitArray[i]); } }
 	bool IsSet(unsigned int bit) const; bool IsSet(unsigned int a, unsigned int b) const { return IsSet(a) || IsSet(b); }
 	void Clear() { MemSet(m_BitArray, 0, sizeof(m_BitArray)); } void SetAll() { MemSet(m_BitArray, -1, sizeof(m_BitArray)); } bool IsZero() const { for (unsigned int i = 0; i < sizeof(m_BitArray) / sizeof(m_BitArray[0]); ++i) { if (m_BitArray[i] != 0) return false; } return true; }
