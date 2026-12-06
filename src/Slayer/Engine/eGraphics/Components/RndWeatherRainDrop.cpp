@@ -818,5 +818,5 @@ void TRndWeatherRain::SetTextures(TResource<TRndTexture>& diffuse, TResource<TRn
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x11184bb0 ??_GTRainParticleSystem@@UAEPAXI@Z
 
-// STUB: SHH 0x11184c00 ?VisualHintPersist_WeatherData@TRndRenderable@@QAEXABUTVector@@ABUTVector2@@@Z // The weather-data hint requires the canonical visual-hint layout and inline construction.
+
 // FUNCTION: SHH 0x11184d40 ?SetRenderPassHint_PostBackBufferBlur@TRndRenderable@@QAEXXZ

@@ -593,4 +593,9 @@ inline TRndVisualHintP_AddLight* TRndDynamicRenderable::GetRadianceHint()
 	}
 	return static_cast<TRndVisualHintP_AddLight*>(pHint);
 }
+#include "../VisualHints/RndVisualHint_RainSplash.h"
+inline void TRndRenderable::VisualHintPersist_WeatherData(const TVector& gridCenter, const TVector2& offset) // FUNCTION: SHH 0x11184c00
+{
+	m_visualHints[0].Add(new TRndVisualHintP_WeatherData(gridCenter, offset));
+}
 #endif
