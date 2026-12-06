@@ -3307,7 +3307,7 @@ void scripting::TScriptCharacter::GetFeetPositionOfTarget(int id, TVector* vec) 
 }
 
 
-void scripting::TScriptCharacter::LayerRule(int layerID, const char* pAnimName, int boneGroup, float speed, int startFrame, const TBitField<96>& requiredCategory, const TBitField<96>& preventCategory) // STUB: SHH 0x105ace00 // Pending comparison with the retail body.
+void scripting::TScriptCharacter::LayerRule(int layerID, const char* pAnimName, int boneGroup, float speed, int startFrame, const TBitField<96>& requiredCategory, const TBitField<96>& preventCategory) // FUNCTION: SHH 0x105ace00
 {
 
 
@@ -3317,11 +3317,11 @@ void scripting::TScriptCharacter::LayerRule(int layerID, const char* pAnimName, 
 	TRule_LayerRuleData newData(pAnimName, static_cast<TCBoneGroup>(boneGroup), speed, startFrame, requiredCategory, preventCategory);
 
 
-	for (int i = 0; i < dRule.Length(); ++i)
+	for (int n = 0; n < dRule.Length(); ++n)
 	{
-		if (dRule.At(i).m_id == layerID)
+		if (dRule[n].m_id == layerID)
 		{
-			dRule.At(i).m_dData.Add(newData);
+			dRule.At(n).m_dData.Add(newData);
 			return;
 		}
 	}
