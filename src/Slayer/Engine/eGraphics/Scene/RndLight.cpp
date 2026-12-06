@@ -67,7 +67,7 @@ void TRndLight::Init() // FUNCTION: SHH 0x110e8a50
 }
 
 
-void TRndLight::SychronizeRenderableAssociation() // STUB: SHH 0x110e8b00 // The two association queues still expand renderable classification and scene-list access differently.
+void TRndLight::SychronizeRenderableAssociation() // FUNCTION: SHH 0x110e8b00
 {
 	for (unsigned int i = 0; i < static_cast<unsigned int>(s_deferredLightAssociationRemoveList.Length()); ++i)
 	{
@@ -76,7 +76,11 @@ void TRndLight::SychronizeRenderableAssociation() // STUB: SHH 0x110e8b00 // The
 		if (pRenderable)
 		{
 			TRndLight* pLight = association.m_pLight;
-			TRndSceneList* pSceneList = pRenderable->IsStatic() ? pLight->m_pStaticObjectsVisible : pLight->m_pDynamicObjectsVisible;
+			TRndSceneList* pSceneList;
+			if (pRenderable->IsStatic())
+				pSceneList = pLight->m_pStaticObjectsVisible;
+			else
+				pSceneList = pLight->m_pDynamicObjectsVisible;
 			TRndSceneLink* pLink = pSceneList->m_persistentRenderableList.RemoveLink(pRenderable);
 			delete pLink;
 
@@ -104,21 +108,17 @@ void TRndLight::SychronizeRenderableAssociation() // STUB: SHH 0x110e8b00 // The
 			bool addLight = pLight->_AddToRenderList(TRndScene::GetDefaultWorldListID(), true);
 			if (addLight)
 			{
-				TRndSceneList* pSceneList = pRenderable->IsStatic() ? pLight->m_pStaticObjectsVisible : pLight->m_pDynamicObjectsVisible;
+				TRndSceneList* pSceneList;
+				if (pRenderable->IsStatic())
+					pSceneList = pLight->m_pStaticObjectsVisible;
+				else
+					pSceneList = pLight->m_pDynamicObjectsVisible;
 				pSceneList->AddRenderable(pRenderable, 0);
 			}
 		}
 	}
 	s_deferredLightAssociationAddList.Clear();
 	s_deferredLightAssociationRemoveList.Clear();
-
-
-
-
-
-
-
-
 
 
 
