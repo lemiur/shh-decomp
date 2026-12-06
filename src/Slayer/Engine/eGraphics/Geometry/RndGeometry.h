@@ -89,7 +89,7 @@ public:
 	virtual void PrepareRender();
 	void MemoryImagePostLoad();
 	void PreDeleteVtxStreamCleanup();
-	static void* operator new(unsigned int s, void* addr);
+	static void* operator new(unsigned int s, void* addr) { return addr; }
 };
 
 struct TRndGeometryRef : public TRndRenderable

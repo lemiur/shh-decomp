@@ -98,21 +98,21 @@ static const STD_CRITSEC_CATEGORY STD_CRITSEC_RENDERABLEDEADLIST_PC = static_cas
 #include "../platform_specific/dx9/RndProfile_DX9.hpp"
 // The PC renderer guards the deferred-deletion lists with category 23.
 static const STD_CRITSEC_CATEGORY STD_CRITSEC_DEFERREDDEADLIST_PC = static_cast<STD_CRITSEC_CATEGORY>(23);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "../../../StdGlobal/EGInterface.h"
+#include "../../../StdGlobal/StdGlobalParams.h"
+#include "../../../StdGlobal/StdGlobalStream.h"
+#include "../../../Standard/StdMemory.h"
+#include "../Scene/RndShadowMapAgent.h"
+#include "RndShaderPak.h"
+#include "../Geometry/RndVtxFormat.h"
+#include "../Scene/RndLight.h"
+#define RndCurrentThreadID() Threading_GetCurrentThreadId()
+static inline TEInterface* IEngine() { return IStandard->base.pIF; }
+#include "../Helpers/RndFont.h"
+#include "RndMemImage.h"
+#include "../VisualHints/RndVisualHint.h"
+#include "../VisualHints/RndVisualHint_Debug.h"
+#include "RndCameraState.h"
 
 
 
@@ -578,15 +578,16 @@ void TRndDeviceManager::SetOwnerThread() // FUNCTION: SHH 0x11147870
 }
 
 
-bool TRndDeviceManager::BeginFrame() // STUB: SHH 0x111478b0 // Frame setup still needs activation handling, frame timing and renderer startup.
+bool TRndDeviceManager::BeginFrame() // FUNCTION: SHH 0x111478b0
 {
-	return false;
 
 
 
 
 
 
+	ASSERTMSG(s_ownerThreadID == RndCurrentThreadID(), "Cannot render from this thread!");
+	Mem_PushCategory("UNKNOWN", (TMemoryGroup)8);
 
 
 
@@ -629,36 +630,35 @@ bool TRndDeviceManager::BeginFrame() // STUB: SHH 0x111478b0 // Frame setup stil
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ASSERT(IsActivated()==TRUE);
+	if (IStandard->base.pIF->Stream() && s_bOwnerThreadIsMainThread)
+		IStandard->base.pIF->Stream()->SynchronizeWithRender();
+	if (s_bOwnerThreadIsMainThread)
+		TRndLight::SychronizeRenderableAssociation();
+	TRndLight::DeleteDeferredLights();
+	if (s_bOwnerThreadIsMainThread)
+		TRndShadowMapAgent::SynchronizeRegisteredProjectors();
+	TRndCamera::DeleteDeferredCameras();
+	DeleteDeadRenderables();
+	TRndClothMeshInterface::SynchronizeAllForMultithreading();
+	TRndVFX::PrepareAllForRendering();
+	TRndScene::PatchReflectionPlanePointers();
+	ScanManagedTexturesForConsistency();
+	++TRndDisplayManager::s_currentFrameCount;
+	if (s_bEnableMovieSynchronization)
+		TRndPlaybackInterface::SynchronizeForMultithreading();
+	TRndMoviePlayer::DecodeNextFrame();
+	if (s_bEnableMovieSynchronization)
+		TRndMoviePlayer::SynchronizeAndUpdateMovies();
+	TRndDriver::RenderStates_SetToDefault();
+	TRndProcGeometryAgent::BeginFrame();
+	TRndTextureProcedureManager::BeginFrame();
+	TRndReflectionAgent::BeginFrame();
+	if (!s_bMapUnloading)
+		TRndMoviePlayer::RenderAllCompositeFrames();
+	s_bReadyForRendering = true;
+	Mem_PopCategory("UNKNOWN");
+	return true;
 
 
 
@@ -1269,53 +1269,52 @@ void TRndDeviceManager::ShutdownMovieSystem() // FUNCTION: SHH 0x11148080
 	TRndMoviePlayer::Shutdown();
 }
 
-bool TRndDeviceManager::ShutDown() // STUB: SHH 0x111480d0 // Device shutdown still needs the resource-release and thread teardown sequence.
+bool TRndDeviceManager::ShutDown() // FUNCTION: SHH 0x111480d0
 {
-	return false;
+
+
+	ASSERTMSG(s_bInitialized==TRUE, TString("Renderer was attempted to be shutdown without being initialized first (or was already shutdown)"));
+	if (!s_bInitialized)
+		return false;
+	s_bInitialized = false;
+	ShutdownMovieSystem();
+	TRndClothMeshInterface::Shutdown();
+	TRndParticleGeom::ShutDown();
+	TRndFont::ShutDown();
+	TRndComponentManager::ShutDown();
+	DeleteDeadRenderables();
+	for (unsigned int i = 0; i < RND_DEFERRED_DEAD_LISTS; ++i)
+	{
+		DeleteDeferredDeadRenderables();
+		s_deferredDeadRenderableIndex = (s_deferredDeadRenderableIndex + 1) & (RND_DEFERRED_DEAD_LISTS - 1);
+	}
+	TRndVFX::ShutDown();
+	TRndImmGeometry::ShutDown();
+	TRndLight::Shutdown();
+	TRndScene::Shutdown();
+	TRndStackPool::Shutdown();
+	TRndVisualHintManager::Clean();
+	TRndVisualHintP_Debug::ShutDown();
+	TRndMaterial_Particle::ShutDown();
+	UnloadStartupShaders();
+	UnloadShaders();
+	if (IStandard && IEngine() && IEngine()->pStaticParams && IEngine()->pStaticParams->setPackMode)
+		TRndShaderPak::ShutDown();
+	TRndDisplayManager::DeleteDebugTextures();
+	TRndDisplayManager::DeallocateTextures();
+	TRndDisplayManager::ShutDown();
+	TRndTextureProcedureManager::Deinitialize();
+	TRndDynamicTextureManager::Deinitialize();
+	TRndCameraState::ShutDown();
+	TRndCamID::Shutdown();
+	TRndVtxFormat::ShutDown();
+	TRndMemImage::Shutdown();
+	s_deadRenderables.Reset();
+	for (int j = 0; j < RND_DEFERRED_DEAD_LISTS; ++j)
+		s_deferredDeadRenderables[j].Reset();
+	TRndHeap::ShutdownPreAllocated();
+	return true;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
