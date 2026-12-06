@@ -14,7 +14,7 @@ int TCharacterHeadTracker::nDebugLine;
 
 
 
-TCharacterHeadTracker::TCharacterHeadTracker() : m_headBoneIndex(-1) // STUB: SHH 0x106ef280
+TCharacterHeadTracker::TCharacterHeadTracker() : m_headBoneIndex(-1) // FUNCTION: SHH 0x106ef280
 {
 	m_selector.Reset();
 
