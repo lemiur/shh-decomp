@@ -627,26 +627,55 @@ bool TAIPathFinder::FindPath(TAI* pAI, const TNMFaceLocater& endFace, int nStart
 
 
 
-
-
-
-
-
-bool TAIPathFinder::StraightPathExists(TAI* pAI, const TVector& vEndPos, const TVector* pvStartPos, const TNMFaceLocater* pEndPoly) // STUB: SHH 0x106a9950
+bool TAIPathFinder::StraightPathExists(TAI* pAI, const TVector& vEndPos, const TVector* pvStartPos, const TNMFaceLocater* pEndPoly) // FUNCTION: SHH 0x106a9950
 {
 
+	TNavMesh* pNavMesh = TNavMesh::GetInstance();
+	ASSERTMSG(pNavMesh, TString("This level is missing a nav mesh but something is trying to use it."));
+	if (!pNavMesh)
+		return false;
 
-	// statement
-	// statement
+	TNMFaceLocater faceStart;
+	TNMFaceLocater faceEnd;
+	float fDistStart = 0.0f;
+	float fDist = 0.0f;
 
+	TVector vStartPos = pvStartPos ? *pvStartPos : pAI->GetPosition();
 
+	pNavMesh->GetNearestFace(vStartPos, faceStart, fDistStart, pAI->GetOrientationPlane().n, true);
+	if (pEndPoly)
+	{
+		faceEnd = *pEndPoly;
+	}
+	else
+	{
+		pNavMesh->GetNearestFace(vEndPos, faceEnd, fDist, pAI->GetOrientationPlane().n, true);
+	}
 
-	// statement
+	if (fDist > pAI->GetAttributes()->Get_VerticalDisregardDistance())
+	{
+		return false;
+	}
 
+	if (!faceStart.IsValid() || !faceEnd.IsValid())
+	{
+		return false;
+	}
 
-	// statement
+	unsigned int nStartID = m_AStarMapStraightPath.FaceLocaterToNodeID(faceStart);
+	unsigned int nEndID = m_AStarMapStraightPath.FaceLocaterToNodeID(faceEnd);
 
+	EAIPathResult ePathResult = pAI->GetPathKnowledgeMgr()->GetPathKnowledge(nStartID, nEndID, PATHTYPE_Straight);
+	if (ePathResult == PATHRESULT_PathFound)
+	{
+		return true;
+	}
+	else if (ePathResult == PATHRESULT_PathNotFound)
+	{
+		return false;
+	}
 
+	PrepareForAStarStraightPath(vStartPos, vEndPos, nStartID, nEndID);
 
 
 
@@ -658,23 +687,16 @@ bool TAIPathFinder::StraightPathExists(TAI* pAI, const TVector& vEndPos, const T
 
 
 
-	// statement
 
 
-	// statement
 
-	// statement
 
-	// statement
 
-	// statement
 
 
 
 
-	// statement
 
-	// statement
 
 
 
@@ -694,42 +716,21 @@ bool TAIPathFinder::StraightPathExists(TAI* pAI, const TVector& vEndPos, const T
 
 
 
-	// statement
-	// statement
+	TTimerManager::PushTimer(__FILE__, __LINE__, "AI_StraightPathfinder");
+	m_AStarStraightPath.RunAStar(pAI);
+	TTimerManager::PopTimer(__FILE__, __LINE__);
 
+	TAIAStarNodeNavMeshFace* pAStarNode = m_AStarStraightPath.GetAStarNodeCur();
+	if (!pAStarNode)
+	{
+		pAI->GetPathKnowledgeMgr()->RegisterPathKnowledge(nStartID, nEndID, PATHTYPE_Straight, PATHRESULT_PathNotFound);
+	}
+	else
+	{
+		pAI->GetPathKnowledgeMgr()->RegisterPathKnowledge(nStartID, nEndID, PATHTYPE_Straight, PATHRESULT_PathFound);
+	}
 
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-
-
-
-
-	// statement
-
-
-
-	// statement
-
-
-	return false; // placeholder
+	return (pAStarNode != 0);
 }
 
 

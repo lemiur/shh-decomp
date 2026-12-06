@@ -97,7 +97,7 @@ struct TAISquad : public TAIObjectBase
 	bool SquadRecentlySawTarget(EAITargetType eTargetType, unsigned int hTarget);
 	bool IsSquadEngaged();
 	bool OverlapsSquad(TBoundBox& boundBox);
-	static TAISquad* AllocateSquad() { Mem_PushCategory("AI_\"AISquad\"", MEMORYGROUP_PROGRAMMING); TAISquad* pSquad = new TAISquad; Mem_PopCategory("AI_\"AISquad\""); return pSquad; } // STUB: SHH 0x106e4c20
+	static TAISquad* AllocateSquad() { Mem_PushCategory("AI_\"AISquad\"", MEMORYGROUP_PROGRAMMING); TAISquad* pSquad = new TAISquad; Mem_PopCategory("AI_\"AISquad\""); return pSquad; } // FUNCTION: SHH 0x106e4c20
 	static int CompareActivities(const TAIActivity** ppActivity1, const TAIActivity** ppActivity2);
 
 protected:
