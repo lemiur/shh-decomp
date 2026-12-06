@@ -869,38 +869,38 @@ void IAIHint::SlayEdRefresh() // FUNCTION: SHH 0x106b03f0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IAIHint::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x106b0530
+{
+	if (m_bObeyFacing)
+	{
+		dList.Add(new TInstRenderDataDirection(5, TMatrix4(true)));
+	}
+	for (int i = 0; i < m_dTaskCharacters.Length(); i++)
+	{
+		IObject* pObj = m_dTaskCharacters[i];
+		if (pObj)
+			dList.Add(new TInstRenderDataLink(this, pObj, TRGB(0.0f, 1.0f, 0.0f), true, 1.0f, false));
+	}
+	for (int i = 0; i < m_dAllowCharacters.Length(); i++)
+	{
+		IObject* pObj = m_dAllowCharacters[i];
+		if (pObj)
+			dList.Add(new TInstRenderDataLink(this, pObj, TRGB(0.5f, 0.5f, 0.5f), true, 1.0f, false));
+	}
+	for (int i = 0; i < m_dTriggerOnComplete.Length(); i++)
+	{
+		IObject* pObj = m_dTriggerOnComplete[i];
+		if (pObj)
+			dList.Add(new TInstRenderDataLink(this, pObj, TRGB(0.0f, 0.8f, 0.8f), true, 1.0f, false));
+	}
+	for (int i = 0; i < m_dTriggerOnArrival.Length(); i++)
+	{
+		IObject* pObj = m_dTriggerOnArrival[i];
+		if (pObj)
+			dList.Add(new TInstRenderDataLink(this, pObj, TRGB(0.8f, 0.8f, 0.0f), true, 1.0f, false));
+	}
+	IEntity::SlayEd_QueryDrawInfo(dList);
+}
 
 
 
