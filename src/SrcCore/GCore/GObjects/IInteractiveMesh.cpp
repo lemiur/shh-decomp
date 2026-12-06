@@ -920,103 +920,103 @@ TInteractiveScriptOverride::TInteractiveScriptOverride() : m_bInited(false), m_b
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TInteractiveScriptOverride::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10388750
+{
+	TProfiled::XML_Serialize(f);
+	TCharacterClassRestrictions::XML_Serialize(f);
+	f.XML_Attr("ScriptName", m_idsScriptName);
+	f.XML_Attr("CharacterSequence", m_idsCharacterSequence);
+	f.XML_Attr("MeshAnimation", m_idsMeshAnimation);
+	f.XML_Attr("StateOnSucess", m_idsStateOnSucess);
+	f.XML_Attr("StateOnRewind", m_idsStateOnRewind);
+	f.XML_Attr("TypeOnSucess", m_idsTypeOnSucess);
+	f.XML_Attr("TypeOnRewind", m_idsTypeOnRewind);
+	f.XML_Attr("Skip", m_skip);
+	f.XML_Attr("Tween", m_tween);
+	f.XML_Attr("NumAHOInterpFrames", m_numAHOInterpFrames);
+	f.XML_Attr("AnimationTime", m_animationTime);
+	f.XML_Attr("AnimationSpeed", m_animationSpeed);
+	f.XML_Attr("AnimationTween", m_animationTween);
+	if (f.XML_IsReading())
+	{
+		if (f.XML_IsBinary())
+		{
+			f.XML_Attr("HasFailedSequence", m_bHasFailedSequence);
+			if (m_bHasFailedSequence)
+			{
+				m_pFailedSequence = new TInteractionFailedSequence;
+				f.XML_Element("FailedSequence", *m_pFailedSequence, 0, "id");
+			}
+		}
+		else if (f.XML_ChildValueExists("FailedSequence"))
+		{
+			f.XML_Attr("HasFailedSequence", m_bHasFailedSequence);
+			m_bHasFailedSequence = true;
+			m_pFailedSequence = new TInteractionFailedSequence;
+			f.XML_Element("FailedSequence", *m_pFailedSequence, 0, "id");
+		}
+	}
+	else if (m_pFailedSequence)
+	{
+		m_bHasFailedSequence = true;
+		f.XML_Attr("HasFailedSequence", m_bHasFailedSequence);
+		m_pFailedSequence->XML_Serialize(f);
+	}
+	else
+	{
+		m_bHasFailedSequence = false;
+		f.XML_Attr("HasFailedSequence", m_bHasFailedSequence);
+	}
+	f.XML_ElementList("LinkedMesh", m_dLinkedMesh);
+	f.XML_Attr("PlayBackward", m_bPlayBackward);
+	f.XML_Attr("AutomaticStartNextState", m_bAutomaticStartNextState);
+	f.XML_Attr("AutomaticStartAttachment", m_automaticStartAttachment);
+	f.XML_Attr("AutomaticStartRewindState", m_bAutomaticStartRewindState);
+	f.XML_Attr("AutomaticStartRewindAttachment", m_automaticStartRewindAttachment);
+	f.XML_ElementList("Sound", m_dSound);
+	f.XML_ElementList("FX", m_dFX);
+	f.XML_ElementList("Chunk", m_dChunk);
+	f.XML_Attr("DoneOnAnimEnd", m_bDoneOnAnimEnd);
+	f.XML_ElementList("MeshModify", m_dMeshModify);
+	f.XML_Attr("SyncAnimationToCharacter", m_bSyncAnimToCharacter);
+	f.XML_Attr("LoopIfNotSyncedToCharacter", m_bLoopIfNotSyncedToCharacter);
+	if (f.XML_IsReading())
+	{
+		if (f.XML_IsBinary())
+		{
+			f.XML_Attr("HasRequirements", m_bHasRequirements);
+			if (m_bHasRequirements)
+			{
+				m_pRequirements = new TInteractiveRequirements;
+				f.XML_Element("Requirements", *m_pRequirements, 0, "id");
+			}
+		}
+		else if (f.XML_ChildValueExists("Requirements"))
+		{
+			f.XML_Attr("HasRequirements", m_bHasRequirements);
+			m_bHasRequirements = true;
+			m_pRequirements = new TInteractiveRequirements;
+			f.XML_Element("Requirements", *m_pRequirements, 0, "id");
+		}
+	}
+	else if (m_pRequirements)
+	{
+		m_bHasRequirements = true;
+		f.XML_Attr("HasRequirements", m_bHasRequirements);
+		m_pRequirements->XML_Serialize(f);
+	}
+	else
+	{
+		m_bHasRequirements = false;
+		f.XML_Attr("HasRequirements", m_bHasRequirements);
+	}
+	f.XML_Attr("LowFrame", m_lowFrame);
+	f.XML_Attr("HighFrame", m_highFrame);
+	f.XML_Attr("ObjectSkip", m_objectSkip);
+	f.XML_ChildValueList("BindCharacterSequence", m_dBindCharacterSequence);
+	f.XML_Attr("DisableFootIK", m_bDisableFootIK);
+	f.XML_Attr("DisableAllIK", m_bDisableAllIK);
+}
 
 
 
@@ -1491,34 +1491,34 @@ TInteractiveAttachmentOverrideBound::TInteractiveAttachmentOverrideBound() : m_b
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TInteractiveAttachmentOverrideBound::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1038b690
+{
+	if (!m_dStateNames.Length())
+		m_dStateNames.Add(TIDStringLiteral("Any"));
+	if (!m_dAttachmentNames.Length())
+		m_dAttachmentNames.Add(TIDStringLiteral("Any"));
+	pScriptDef->Prop_AddDataDrpIDStr("State", m_idsStateName, 0, m_dStateNames)->SetHelpText("Select the State")->nSlayEdPropType = SLAYED_UPDATE_DRAW_INFO;
+	pScriptDef->Prop_AddDataDrpIDStr("Attachment", m_idsAttachmentName, 0, m_dAttachmentNames)->SetHelpText("Select the Attachment")->nSlayEdPropType = SLAYED_UPDATE_DRAW_INFO;
+	pScriptDef->Prop_AddBool("Can Player Use", m_bCanPlayerUse, 0)->SetHelpText("Can the player use this attachment");
+	pScriptDef->Prop_AddBool("Can NPC Use", m_bCanNPCUse, 0)->SetHelpText("Can an NPC use this attachment");
+	pScriptDef->Prop_AddBool("AutomaticInteraction", m_bAutomaticInteraction, 0)->SetHelpText("This bound should start Automaticly");
+	pScriptDef->Prop_AddBool("Override Radius", m_bRadius, 0)->SetHelpText("Set to True to Override the radius of the bound.")->nSlayEdPropType = SLAYED_UPDATE_DRAW_INFO;
+	pScriptDef->Prop_AddFlt("Radius", m_radius, 0, 0.1f, 1e38f)->SetHelpText("Override the radius to this.")->nSlayEdPropType = SLAYED_UPDATE_DRAW_INFO;
+	pScriptDef->Prop_AddBool("Override Width", m_bWidth, 0)->SetHelpText("Set to True to Override the radius of the bound.")->nSlayEdPropType = SLAYED_UPDATE_DRAW_INFO;
+	pScriptDef->Prop_AddFlt("Width", m_width, 0, 0.1f, 1e38f)->SetHelpText("Override the width to this.")->nSlayEdPropType = SLAYED_UPDATE_DRAW_INFO;
+	pScriptDef->Prop_AddBool("Override Length", m_bLength, 0)->SetHelpText("Set to True to Override the length of the bound.")->nSlayEdPropType = SLAYED_UPDATE_DRAW_INFO;
+	pScriptDef->Prop_AddFlt("Length", m_length, 0, 0.1f, 1e38f)->SetHelpText("Override the length to this.")->nSlayEdPropType = SLAYED_UPDATE_DRAW_INFO;
+	pScriptDef->Prop_AddBool("Override Height", m_bHeight, 0)->SetHelpText("Set to True to Override the height of the bound.")->nSlayEdPropType = SLAYED_UPDATE_DRAW_INFO;
+	pScriptDef->Prop_AddFlt("Height", m_height, 0, 0.1f, 1e38f)->SetHelpText("Override the height to this.")->nSlayEdPropType = SLAYED_UPDATE_DRAW_INFO;
+	pScriptDef->Prop_AddBool("Override Offset", m_bOffset, 0)->SetHelpText("Set to True to Override the offset of the bound.")->nSlayEdPropType = SLAYED_UPDATE_DRAW_INFO;
+	pScriptDef->Prop_AddFlt("OffsetX", m_offset.x, 0, -1e38f, 1e38f)->SetHelpText("Override the offset in X to this.")->nSlayEdPropType = SLAYED_UPDATE_DRAW_INFO;
+	pScriptDef->Prop_AddFlt("OffsetY", m_offset.y, 0, -1e38f, 1e38f)->SetHelpText("Override the offset in Y to this.")->nSlayEdPropType = SLAYED_UPDATE_DRAW_INFO;
+	pScriptDef->Prop_AddFlt("OffsetZ", m_offset.z, 0, -1e38f, 1e38f)->SetHelpText("Override the offset in Z to this.")->nSlayEdPropType = SLAYED_UPDATE_DRAW_INFO;
+	pScriptDef->Prop_AddBool("Override AlignmentMode", m_bAlignment, 0)->SetHelpText("Set to True to Override the way the character aligns to the attachment point.");
+	pScriptDef->Prop_AddDataDrpIDStr("AlignmentMode", m_idsAlignmentMode, 0, m_dAlignmentModes)->SetHelpText("Select the Alignment Mode");
+	pScriptDef->Prop_AddBool("Override DynamicBound", m_bDynamicBound, 0)->SetHelpText("Set to True to Override the creation of the dynamic bound.");
+	pScriptDef->Prop_AddBool("Enable DynamicBound", m_bEnableDynamicBound, 0)->SetHelpText("Enable the dynamic bound created to keep dyanmic object away from the interaction area.");
+}
 
 
 
@@ -1628,39 +1628,39 @@ TInteractiveAttachmentOverrideFeedback::TInteractiveAttachmentOverrideFeedback()
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TInteractiveAttachmentOverrideFeedback::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1038c5e0
+{
+	if (!m_dStateNames.Length())
+		m_dStateNames.Add(TIDStringLiteral("Any"));
+	if (!m_dAttachmentNames.Length())
+		m_dAttachmentNames.Add(TIDStringLiteral("Any"));
+	pScriptDef->Prop_AddDataDrpIDStr("State", m_idsStateName, 0, m_dStateNames)->SetHelpText("Select the State")->nSlayEdPropType = SLAYED_UPDATE_DRAW_INFO;
+	pScriptDef->Prop_AddDataDrpIDStr("Attachment", m_idsAttachmentName, 0, m_dAttachmentNames)->SetHelpText("Select the Attachment")->nSlayEdPropType = SLAYED_UPDATE_DRAW_INFO;
+	pScriptDef->Prop_AddBool("Override On Touch Not Equiped Text", m_bOnTouchNotEquipedText, 0)->SetHelpText("Set to True to Override.")->nSlayEdPropType = SLAYED_UPDATE_DRAW_INFO;
+	pScriptDef->Prop_AddIDStrList("On Touch Not Equiped Text Feedback", m_dOnTouchNotEquipedText, 8, 0)->SetHelpText("The Text you want when you touch the bound and you dont have the correct item equiped.");
+	pScriptDef->Prop_AddFlt("Delay On Touch Not Equiped Text", m_delayOnTouchNotEquipedText, 0, 0.0f, 1e38f)->SetHelpText("Delay the Text you want when you touch the bound and you dont have the correct item equiped.");
+	pScriptDef->Prop_AddBool("Override On Touch Missing Requirement Text", m_bOnTouchMissingRequirementText, 0)->SetHelpText("Set to True to Override.")->nSlayEdPropType = SLAYED_UPDATE_DRAW_INFO;
+	pScriptDef->Prop_AddIDStrList("On Touch Missing Requirement Text Feedback", m_dOnTouchMissingRequirementText, 8, 0)->SetHelpText("The Text you want to when you touch the bound and you dont have the requirement.");
+	pScriptDef->Prop_AddFlt("Delay On Touch Missing Requirement Text", m_delayOnTouchMissingRequirementText, 0, 0.0f, 1e38f)->SetHelpText("Delay the Text you want to when you touch the bound and you dont have the requirement.");
+	pScriptDef->Prop_AddBool("Override On Touch Text", m_bOnTouchText, 0)->SetHelpText("Set to True to Override.")->nSlayEdPropType = SLAYED_UPDATE_DRAW_INFO;
+	pScriptDef->Prop_AddIDStrList("On Touch Text Feedback", m_dOnTouchText, 8, 0)->SetHelpText("The Text you want to when you touch the bound.");
+	pScriptDef->Prop_AddFlt("Delay On Touch Text", m_delayOnTouchText, 0, 0.0f, 1e38f)->SetHelpText("Delay the Text you want to when you touch the bound.");
+	pScriptDef->Prop_AddBool("Override On Touch Has Requirement Text", m_bOnTouchHasRequirementText, 0)->SetHelpText("Set to True to Override.")->nSlayEdPropType = SLAYED_UPDATE_DRAW_INFO;
+	pScriptDef->Prop_AddIDStrList("On Touch Has Requirement Text Feedback", m_dOnTouchHasRequirementText, 8, 0)->SetHelpText("The Text you want to when you touch the bound and you have the requirments.");
+	pScriptDef->Prop_AddFlt("Delay On Touch Has Requirement Text", m_delayOnTouchHasRequirementText, 0, 0.0f, 1e38f)->SetHelpText("Delay the Text you want to when you touch the bound.");
+	pScriptDef->Prop_AddBool("Override On Success Text", m_bOnSuccessText, 0)->SetHelpText("Set to True to Override.")->nSlayEdPropType = SLAYED_UPDATE_DRAW_INFO;
+	pScriptDef->Prop_AddIDStrList("On Success Text Feedback", m_dOnSuccessText, 8, 0)->SetHelpText("The Text you want to see when you use the bound sucessfully.");
+	pScriptDef->Prop_AddFlt("On Success Text Time", m_onSuccessTextTime, 0, 0.0f, 1e38f)->SetHelpText("The Time the text string you want to see is on.");
+	pScriptDef->Prop_AddBool("Override On Failed Text", m_bOnFailedText, 0)->SetHelpText("Set to True to Override.")->nSlayEdPropType = SLAYED_UPDATE_DRAW_INFO;
+	pScriptDef->Prop_AddIDStrList("On Failed Text Feedback", m_dOnFailedText, 8, 0)->SetHelpText("The Text you want to when you stop fail to use the bound.");
+	pScriptDef->Prop_AddFlt("On Failed Text Time", m_onFailedTextTime, 0, 0.0f, 1e38f)->SetHelpText("The Time the text string you want to see is on.");
+	pScriptDef->Prop_AddBool("Override On Failed Missing Requirement Text", m_bOnFailedMissingRequirementText, 0)->SetHelpText("Set to True to Override.")->nSlayEdPropType = SLAYED_UPDATE_DRAW_INFO;
+	pScriptDef->Prop_AddIDStrList("On Failed Missing Requirement Text Feedback", m_dOnFailedMissingRequirementText, 8, 0)->SetHelpText("The Text you want to when you stop fail to use the bound.");
+	pScriptDef->Prop_AddFlt("On Failed Failed Missing Text  Time", m_onFailedMissingRequirementTextTime, 0, 0.0f, 1e38f)->SetHelpText("The Time the text string you want to see is on.");
+	pScriptDef->Prop_AddBool("Override On Failed Not Equiped Text", m_bOnFailedNotEquipedText, 0)->SetHelpText("Set to True to Override.")->nSlayEdPropType = SLAYED_UPDATE_DRAW_INFO;
+	pScriptDef->Prop_AddIDStrList("On Failed Not Equiped Text Feedback", m_dOnFailedNotEquipedText, 8, 0)->SetHelpText("The Text you want to when you stop fail to use the bound.");
+	pScriptDef->Prop_AddFlt("On Failed Not Equiped Text Time", m_onFailedNotEquipedTextTime, 0, 0.0f, 1e38f)->SetHelpText("The Time the text string you want to see is on.");
+}
 
 
 
@@ -1858,112 +1858,112 @@ TInteractiveAttachment::TInteractiveAttachment() : m_bInited(false), m_bPreCache
 	m_bound.m_idsType = TIDStringLiteral("None");
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TInteractiveAttachment::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1038db90
+{
+	Parent::XML_Serialize(f);
+	TProfiled::XML_Serialize(f);
+	TCharacterClassRestrictions::XML_Serialize(f);
+	f.XML_ChildValueList("AttachmentName", m_dAttachmentName);
+	f.XML_Attr("CharacterSequence", m_idsCharacterSequence);
+	f.XML_Attr("MeshAnimation", m_idsMeshAnimation);
+	f.XML_Attr("TypeOnSucess", m_idsTypeOnSucess);
+	f.XML_Attr("TypeOnRewind", m_idsTypeOnRewind);
+	f.XML_Attr("StateOnSucess", m_idsStateOnSucess);
+	f.XML_Attr("StateOnRewind", m_idsStateOnRewind);
+	f.XML_Attr("Skip", m_skip);
+	f.XML_Attr("Tween", m_tween);
+	f.XML_Attr("NumAHOInterpFrames", m_numAHOInterpFrames);
+	f.XML_Attr("AnimationTime", m_animationTime);
+	f.XML_Attr("AnimationSpeed", m_animationSpeed);
+	f.XML_Attr("AnimationTween", m_animationTween);
+	f.XML_Attr("FacingAngle", m_facingAngle);
+	f.XML_ElementList("ScriptOverride", m_dScriptOverride);
+	if (f.XML_IsReading())
+	{
+		if (f.XML_IsBinary())
+		{
+			f.XML_Attr("HasFailedSequence", m_bHasFailedSequence);
+			if (m_bHasFailedSequence)
+			{
+				m_pFailedSequence = new TInteractionFailedSequence;
+				f.XML_Element("FailedSequence", *m_pFailedSequence, 0, "id");
+			}
+		}
+		else if (f.XML_ChildValueExists("FailedSequence"))
+		{
+			f.XML_Attr("HasFailedSequence", m_bHasFailedSequence);
+			m_bHasFailedSequence = true;
+			m_pFailedSequence = new TInteractionFailedSequence;
+			f.XML_Element("FailedSequence", *m_pFailedSequence, 0, "id");
+		}
+	}
+	else if (m_pFailedSequence)
+	{
+		m_bHasFailedSequence = true;
+		f.XML_Attr("HasFailedSequence", m_bHasFailedSequence);
+		m_pFailedSequence->XML_Serialize(f);
+	}
+	else
+	{
+		m_bHasFailedSequence = false;
+		f.XML_Attr("HasFailedSequence", m_bHasFailedSequence);
+	}
+	f.XML_Element("bound:Bound", m_bound, 0, "id");
+	f.XML_Attr("AlignmentMode", m_idsAlignmentMode);
+	f.XML_Element("OffsetBoundFromAttachment", m_offset, 0, "id");
+	f.XML_ElementList("LinkedMesh", m_dLinkedMesh);
+	f.XML_Attr("PlayBackward", m_bPlayBackward);
+	f.XML_Attr("AutomaticStartNextState", m_bAutomaticStartNextState);
+	f.XML_Attr("AutomaticStartAttachment", m_automaticStartAttachment);
+	f.XML_Attr("AutomaticStartRewindState", m_bAutomaticStartRewindState);
+	f.XML_Attr("AutomaticStartRewindAttachment", m_automaticStartRewindAttachment);
+	f.XML_ElementList("Sound", m_dSound);
+	f.XML_ElementList("FX", m_dFX);
+	f.XML_ElementList("Chunk", m_dChunk);
+	f.XML_Attr("DoneOnAnimEnd", m_bDoneOnAnimEnd);
+	f.XML_Attr("SyncAnimationToCharacter", m_bSyncAnimToCharacter);
+	f.XML_Attr("LoopIfNotSyncedToCharacter", m_bLoopIfNotSyncedToCharacter);
+	f.XML_ElementList("ModifyMesh", m_dMeshModify);
+	f.XML_Attr("AutomaticInteraction", m_bAutomaticInteraction);
+	if (f.XML_IsReading())
+	{
+		if (f.XML_IsBinary())
+		{
+			f.XML_Attr("HasRequirements", m_bHasRequirements);
+			if (m_bHasRequirements)
+			{
+				m_pRequirements = new TInteractiveRequirements;
+				f.XML_Element("Requirements", *m_pRequirements, 0, "id");
+			}
+		}
+		else if (f.XML_ChildValueExists("Requirements"))
+		{
+			f.XML_Attr("HasRequirements", m_bHasRequirements);
+			m_bHasRequirements = true;
+			m_pRequirements = new TInteractiveRequirements;
+			f.XML_Element("Requirements", *m_pRequirements, 0, "id");
+		}
+	}
+	else if (m_pRequirements)
+	{
+		m_bHasRequirements = true;
+		f.XML_Attr("HasRequirements", m_bHasRequirements);
+		m_pRequirements->XML_Serialize(f);
+	}
+	else
+	{
+		m_bHasRequirements = false;
+		f.XML_Attr("HasRequirements", m_bHasRequirements);
+	}
+	f.XML_Attr("LowFrame", m_lowFrame);
+	f.XML_Attr("HighFrame", m_highFrame);
+	f.XML_Attr("ObjectSkip", m_objectSkip);
+	f.XML_ChildValueList("BindCharacterSequence", m_dBindCharacterSequence);
+	f.XML_Element("AutoNavOffset", m_autoNavOffset, 0, "id");
+	f.XML_Attr("DisableFootIK", m_bDisableFootIK);
+	f.XML_Attr("DisableAllIK", m_bDisableAllIK);
+	f.XML_Attr("EnableDynamicBound", m_bEnableDynamicBound);
+}
 
 
 
@@ -4564,18 +4564,18 @@ TInteractiveTriggerList::TInteractiveTriggerList() : m_pObject(0), m_bUntrigger(
 	m_idsAttachmentName = TIDStringLiteral("Any");
 }
 
-void TInteractiveTriggerList::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x1039b430 // The editor property registration still needs the retail argument and inline call sequence.
+void TInteractiveTriggerList::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1039b430
 {
 	pScriptDef->Prop_AddInstPtr("Object", m_pObject, 0)->SetHelpText("Object to trigger or untrigger.");
 	pScriptDef->Prop_AddBool("Untrigger", m_bUntrigger, 0);
 	pScriptDef->Prop_AddBool("Only Once", m_bOnce, 0);
 	pScriptDef->Prop_AddFlt("Percent Complete", m_percentage, 0, 0.0f, 100.0f);
 
-	if (m_dStateNames.IsEmpty())
+	if (!m_dStateNames.Length())
 	{
 		m_dStateNames.Add(TIDStringLiteral("Any"));
 	}
-	if (m_dAttachmentNames.IsEmpty())
+	if (!m_dAttachmentNames.Length())
 	{
 		m_dAttachmentNames.Add(TIDStringLiteral("Any"));
 	}
@@ -11971,31 +11971,31 @@ IInteractiveMeshTrigger::IInteractiveMeshTrigger() : m_pIMS(0), m_bActivateObjec
 	m_idsChangeState = TIDStringLiteral("None");
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IInteractiveMeshTrigger::Prop_Serialize() // FUNCTION: SHH 0x103c3cb0
+{
+	Parent::Prop_Serialize();
+	if (!m_dTypeNames.Length())
+		m_dTypeNames.Add(TIDStringLiteral("None"));
+	if (!m_dStateNames.Length())
+		m_dStateNames.Add(TIDStringLiteral("None"));
+	if (!m_dAttachmentNames.Length())
+		m_dAttachmentNames.Add(TIDStringLiteral("None"));
+	GetClassScriptDef()->Prop_AddInstPtr("InteractiveMesh", m_pIMS, 0)->SetHelpText("Set the Interactive Mesh to control")->nSlayEdPropType = SLAYED_UPDATE_DRAW_INFO;
+	GetClassScriptDef()->Prop_AddBool("Activate Object", m_bActivateObject, 0)->SetHelpText("If the object is inactive this will activate it.");
+	GetClassScriptDef()->Prop_AddBool("Deactivate Object", m_bDeactivateObject, 0)->SetHelpText("If the object is active this will deactivate it.");
+	GetClassScriptDef()->Prop_AddBool("Activate Physics", m_bActivatePhysics, 0)->SetHelpText("If the object is inactive this will activate it.");
+	GetClassScriptDef()->Prop_AddBool("Deactivate Physics", m_bDeactivatePhysics, 0)->SetHelpText("If the object is active this will deactivate it.");
+	GetClassScriptDef()->Prop_AddBool("Allow Player to Use", m_bAllowPlayerUse, 0)->SetHelpText("Set this and the IMS will allow the player to use it.");
+	GetClassScriptDef()->Prop_AddBool("Disallow Player to Use", m_bDisallowPlayerUse, 0)->SetHelpText("Set this and the IMS will no longer allow the player to use it.");
+	GetClassScriptDef()->Prop_AddBool("Allow NPC to Use", m_bAllowNPCUse, 0)->SetHelpText("Set this and the IMS will allow the player to use it.");
+	GetClassScriptDef()->Prop_AddBool("Disallow NPC to Use", m_bDisallowNPCUse, 0)->SetHelpText("Set this and the IMS will no longer allow the player to use it.");
+	GetClassScriptDef()->Prop_AddBool("Interrupt", m_bInterrupt, 0)->SetHelpText("This will interupt anyone using the IMS. In other words if any character is using the IMS they will disengage.");
+	GetClassScriptDef()->Prop_AddDataDrpIDStr("Change To Type", m_idsChangeType, 0, m_dTypeNames)->SetHelpText("Select the Type of mesh. NOTE: to change the type you MUST choose a state")->nSlayEdPropType = SLAYED_UPDATE_DRAW_INFO;
+	GetClassScriptDef()->Prop_AddDataDrpIDStr("Change To State", m_idsChangeState, 0, m_dStateNames)->SetHelpText("Select the State of mesh")->nSlayEdPropType = SLAYED_UPDATE_DRAW_INFO;
+	GetClassScriptDef()->Prop_AddInstPtr("Force Character", m_pChar, 0)->SetHelpText("Set this to the character you want to force to use this IMS: Leave it blank for the player")->nSlayEdPropType = SLAYED_UPDATE_DRAW_INFO;
+	GetClassScriptDef()->Prop_AddDataDrpIDStr("AttachmentPoint", m_idsAttachmentName, 0, m_dAttachmentNames)->SetHelpText("Select the State Attachment")->SetHelpText("This is the name of the attachment point you want to use. This is how we distinguish which interaction is used. This is usually just attachmentPoint1 or 2. Ask the scripter which one to use.");
+	GetClassScriptDef()->Prop_AddBool("TriggerMeshOnly", m_bTriggerMeshOnly, 0)->SetHelpText("Set to true if you only want to trigger the mesh and not the player to use it.");
+}
 
 
 
