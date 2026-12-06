@@ -326,7 +326,7 @@ public:
 	TVector2 GetUVVelocity(int) const;
 
 
-	unsigned short GetNumTextures() const; // rndmaterial.h:316
+	unsigned short GetNumTextures() const { return m_numTextures; } // rndmaterial.h:316
 	TResource<TRndTexture>& GetTexture(unsigned short textureIdx) const; // rndmaterial.h:347
 	void SetNumTextures(unsigned short numTextures); // rndmaterial.h:363
 	void SetTexture(unsigned short textureIdx, TResource<TRndTexture> pTexture); // rndmaterial.h:355
@@ -343,7 +343,7 @@ private: friend struct TRndImm;
 	virtual void Enable() = 0; // vtbl slot 7
 }; // sizeof 0x94
 
-inline TResource<TRndTexture>& TRndMaterial::GetTexture(unsigned short textureIdx) const // STUB: SHH 0x102e1e70
+inline TResource<TRndTexture>& TRndMaterial::GetTexture(unsigned short textureIdx) const // FUNCTION: SHH 0x102e1e70
 {
 	ASSERTMSG(textureIdx < m_numTextures, TString("Out of range texture slot while trying to get texture"));
 	return m_pTextures[textureIdx];

@@ -738,3 +738,5 @@ template bool TXMLDataLoader::XML_Deserialize<TProjectileManager>(const char*, T
 template bool TXMLDataLoader::XML_DeserializeDelegate<TProjectileManager>(const char*, TProjectileManager&, const TFileName&, unsigned int, void* (*)(TArchive&, int, const TFileName&, void*));
 // FUNCTION: SHH 0x104c0d30 ??$XML_SerializeBinaryOnlyIfNeeded@UTProjectileManager@@@TXMLDataLoader@@SAXAAUTProjectileManager@@ABUTFileName@@I@Z
 template void TXMLDataLoader::XML_SerializeBinaryOnlyIfNeeded<TProjectileManager>(TProjectileManager&, const TFileName&, unsigned int);
+// FUNCTION: SHH 0x104be370 ??1TAttachmentInfo@@QAE@XZ
+// FUNCTION: SHH 0x104c16c0 ??4TProjectileManager@@QAEAAU0@ABU0@@Z

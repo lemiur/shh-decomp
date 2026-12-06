@@ -69,6 +69,8 @@ struct TIdentityQuat : public TQuat
 extern const TIdentityQuat identQuat;
 
 TQuat MQuatInverse(const TQuat& q);
+TQuat MQuatMultiply(const TQuat& q, const TVector& v);
+TVector MQuatRotate(const TQuat& q, const TVector& v);
 TQuat MQuatConjugate(const TQuat& q);
 TQuat MQuatLogN(const TQuat& q);
 TQuat MQuatExp(const TQuat& q);
