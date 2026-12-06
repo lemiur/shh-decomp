@@ -287,81 +287,81 @@ bool scripting::TScriptCharacter::Player_Controlled() // FUNCTION: SHH 0x105b84c
 	return m_owner->inputId >= 0 && !m_owner->IsAIControlled();
 }
 
-int scripting::TScriptCharacter::GetStalkTarget(bool indexNext) // STUB: SHH 0x105b8510 // 1046/1055: TTargetFinder::GetProspect inline jump shape differs by 2 bytes per call.
+int scripting::TScriptCharacter::GetStalkTarget(bool indexNext) // FUNCTION: SHH 0x105b8510
 {
 	static TArray<int> s_dPreviousSelections;
-	static int s_listIndex = 0;
+
 
 	bool bPlayer = (m_owner == TGO::GetPlayer());
 	if (bPlayer && !indexNext)
 		s_dPreviousSelections.Clear();
 
-	TAI* ai = m_owner->AI();
-	if (ai)
+	TAI* pAI = m_owner->AI();
+	if (pAI)
 	{
-		if (!TAITools::CanAttackMelee(ai))
+		if (!TAITools::CanAttackMelee(pAI))
 			return 0;
-		else
-			return ai->GetBrain()->Get_TargetObject();
+		return pAI->GetBrain()->Get_TargetObject();
 	}
-
-	TTargetFinder* targetFinder = m_scriptData->m_pTargetFinder;
-	targetFinder->FindProspects(0, 1);
-
-	TSortProspectsStalk sorter(m_owner);
-	targetFinder->SortProspects(0, sorter);
-
-	int numProspects = targetFinder->NumProspects(0);
-	if (indexNext && bPlayer)
+	else
 	{
-		for (int i = 0; i < numProspects; ++i)
-		{
-			const TGTargetProspect* pProspect = targetFinder->GetProspect(0, i);
-			if (!pProspect || s_dPreviousSelections.Contains(pProspect->id))
-				continue;
+		TTargetFinder* pFinder = m_scriptData->m_pTargetFinder;
+		pFinder->FindProspects(0, 1);
 
-			if (bPlayer && !s_dPreviousSelections.Contains(pProspect->id))
-				s_dPreviousSelections.Add(pProspect->id);
-			return pProspect->id;
-		}
+		TSortProspectsStalk sorter(m_owner);
+		pFinder->SortProspects(0, sorter);
 
-		for (int i = s_dPreviousSelections.Length() - 1; i > 0; --i)
+		int nProspects = pFinder->NumProspects(0);
+		if (indexNext && bPlayer)
 		{
-			bool found = false;
-			for (int j = 0; j < numProspects; ++j)
+			static int s_listIndex = 0;
+			for (int n = 0; n < nProspects; ++n)
 			{
-				const TGTargetProspect* pProspect = targetFinder->GetProspect(0, i); // Original bug: passes i instead of j.
-				if (pProspect && pProspect->id == s_dPreviousSelections.At(i))
-					found = true;
+				const TGTargetProspect* pProspect = pFinder->GetProspect(0, n);
+				if (!pProspect || s_dPreviousSelections.Contains(pProspect->id))
+					continue;
+
+				if (bPlayer && !s_dPreviousSelections.Contains(pProspect->id))
+					s_dPreviousSelections.Add(pProspect->id);
+				return pProspect->id;
 			}
-			if (!found)
-				s_dPreviousSelections.Remove(i);
+
+			for (int n = s_dPreviousSelections.Length() - 1; n > 0; --n)
+			{
+				bool bValid = false;
+				for (int p = 0; p < nProspects; ++p)
+				{
+					const TGTargetProspect* pProspect = pFinder->GetProspect(0, n); // Original bug: passes n instead of p.
+					if (pProspect && pProspect->id == s_dPreviousSelections[n])
+						bValid = true;
+				}
+				if (!bValid)
+					s_dPreviousSelections.Remove(n);
+			}
+
+			if (s_listIndex >= s_dPreviousSelections.Length())
+				s_listIndex = 0;
+
+			if (nProspects && s_listIndex < s_dPreviousSelections.Length())
+				return s_dPreviousSelections[s_listIndex++];
+			else
+				s_dPreviousSelections.Clear();
 		}
 
-		if (s_listIndex >= s_dPreviousSelections.Length())
-			s_listIndex = 0;
-
-		if (numProspects && s_listIndex < s_dPreviousSelections.Length())
-			return s_dPreviousSelections.At(s_listIndex++);
-		else
-			s_dPreviousSelections.Clear();
-	}
-
-	if (targetFinder->NumProspects(0) > 0)
-	{
-		const TGTargetProspect* pProspect = targetFinder->GetProspect(0, 0);
-		if (pProspect)
+		if (pFinder->NumProspects(0) > 0)
 		{
-			if (bPlayer && !s_dPreviousSelections.Contains(pProspect->id))
-				s_dPreviousSelections.Add(pProspect->id);
-			return pProspect->id;
+			const TGTargetProspect* pProspect = pFinder->GetProspect(0, 0);
+			if (pProspect)
+			{
+				if (bPlayer && !s_dPreviousSelections.Contains(pProspect->id))
+					s_dPreviousSelections.Add(pProspect->id);
+				return pProspect->id;
+			}
 		}
+
+		return 0;
 	}
-
-	return 0;
 }
-
-
 
 
 

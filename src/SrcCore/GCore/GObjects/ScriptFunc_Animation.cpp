@@ -746,20 +746,20 @@ int scripting::TScriptCharacter::Sequence_GetLength(int slot) // FUNCTION: SHH 0
 	return m_frameManagers[slot].GetLastFrame();
 }
 
-int scripting::TScriptCharacter::Anim_GetFirstFrame(int slot) // STUB: SHH 0x105a4bb0 // Open. The frame remapping call agrees. The slot getter still uses a different temporary.
+int scripting::TScriptCharacter::Anim_GetFirstFrame(int slot) // FUNCTION: SHH 0x105a4bb0
 {
-	return static_cast<int>(GetSeqPtrAtSlot(slot)->GetRemappedAnimationFrame(0.0f));
+	return GetAnimFirstFrame(slot);
 }
 
-int scripting::TScriptCharacter::Anim_GetLastFrame(int slot) // STUB: SHH 0x105a4bf0 // Open. The slot lookup and end-frame conversion still differ in temporary placement.
+int scripting::TScriptCharacter::Anim_GetLastFrame(int slot) // FUNCTION: SHH 0x105a4bf0
 {
-	TSequence* seq = GetSeqPtrAtSlot(slot);
-	return static_cast<int>(seq->GetRemappedAnimationFrame(static_cast<float>(seq->GetSequenceTicks())));
+	return GetAnimLastFrame(slot);
 }
-int scripting::TScriptCharacter::GetAnimationLastFrame(int seqIndex) // STUB: SHH 0x105a4c40 // Open. The sequence lookup and conversion agree. The inline mapping accessor still uses different stack slots.
+int scripting::TScriptCharacter::GetAnimationLastFrame(int seqIndex) // FUNCTION: SHH 0x105a4c40
 {
-	TSequence* seq = m_mySequences.At(seqIndex).GetSequence();
-	return static_cast<int>(seq->GetRemappedAnimationFrame(static_cast<float>(seq->GetSequenceTicks())));
+	const TSequenceMapping& seqMap = m_mySequences.At(seqIndex);
+
+	return seqMap.GetSequence()->GetLastAnimFrame();
 
 }
 
@@ -1931,7 +1931,7 @@ float scripting::TScriptCharacter::Target_GetDist(int target) // FUNCTION: SHH 0
 	ASSERTMSG(0, "Deprecated. This function was implemented retardedly.");
 	return 0.0f;
 }
-bool scripting::TScriptCharacter::Target_IsInFOV(float fov, int target) // STUB: SHH 0x105a7df0 // Open: retail loads angleError before fov * 0.5f in the final compare; both operand orders here load fov first
+bool scripting::TScriptCharacter::Target_IsInFOV(float fov, int target) // FUNCTION: SHH 0x105a7df0
 {
 
 
@@ -1946,7 +1946,7 @@ bool scripting::TScriptCharacter::Target_IsInFOV(float fov, int target) // STUB:
 		float dot = pathToTarget.Normal() ^ pMe->Mtx_GetWorld().rz;
 		float angleError = MACos(dot) * 57.29578f;
 
-		if (angleError <= fov * 0.5f)
+		if (angleError <= fov * 0.5)
 
 			return true;
 	}
@@ -2327,7 +2327,7 @@ TVector scripting::TScriptCharacter::Target_DirLocal(int optionalTarget) // FUNC
 	return deltaLocal;
 }
 
-bool scripting::TScriptCharacter::Target_Behind(float angleRange, int optionalTarget) // STUB: SHH 0x105a9160 // Open: retail computes the MCos argument (angleRange * 0.5 * DEGREES_TO_RADIANS) on the x87 stack, ours in SSE2 (0.5L does not change it); everything else agrees.
+bool scripting::TScriptCharacter::Target_Behind(float angleRange, int optionalTarget) // FUNCTION: SHH 0x105a9160
 {
 
 
@@ -2348,7 +2348,7 @@ bool scripting::TScriptCharacter::Target_Behind(float angleRange, int optionalTa
 		delta.y = 0.0f;
 		delta.Normalize();
 
-		float angle = MCos(angleRange * 0.5 * DEGREES_TO_RADIANS);
+		float angle = MCos(angleRange * 0.5 * 0.017453292f);
 
 		if ((facing ^ delta) <= -angle)
 		{
@@ -3307,7 +3307,7 @@ void scripting::TScriptCharacter::GetFeetPositionOfTarget(int id, TVector* vec) 
 }
 
 
-void scripting::TScriptCharacter::LayerRule(int layerID, const char* pAnimName, int boneGroup, float speed, int startFrame, const TBitField<96>& requiredCategory, const TBitField<96>& preventCategory) // STUB: SHH 0x105ace00 // Pending comparison with the retail body.
+void scripting::TScriptCharacter::LayerRule(int layerID, const char* pAnimName, int boneGroup, float speed, int startFrame, const TBitField<96>& requiredCategory, const TBitField<96>& preventCategory) // FUNCTION: SHH 0x105ace00
 {
 
 
@@ -3317,11 +3317,11 @@ void scripting::TScriptCharacter::LayerRule(int layerID, const char* pAnimName, 
 	TRule_LayerRuleData newData(pAnimName, static_cast<TCBoneGroup>(boneGroup), speed, startFrame, requiredCategory, preventCategory);
 
 
-	for (int i = 0; i < dRule.Length(); ++i)
+	for (int n = 0; n < dRule.Length(); ++n)
 	{
-		if (dRule.At(i).m_id == layerID)
+		if (dRule[n].m_id == layerID)
 		{
-			dRule.At(i).m_dData.Add(newData);
+			dRule.At(n).m_dData.Add(newData);
 			return;
 		}
 	}
@@ -3876,7 +3876,7 @@ template void TTargetFinder::SortProspects<TSortProspectsDefault>(TArray<TGTarge
 
 
 
-// STUB: SHH 0x105b1e90 ?GetTweenTick@TScriptCharacter@scripting@@QBEHH@Z // Inline body in ScriptCharacter.h; the subtraction loads m_tweenLength before m_tween in retail, ours the other way.
+
 // FUNCTION: SHH 0x105b5cc0 ??$_Rotate@PAUTGTargetProspect@@HU1@@std@@YAXPAUTGTargetProspect@@00PAH0@Z // The VC8 STL instance still needs byte verification.
 
 float scripting::TScriptCharacter::Target_GetVertDistanceToTarget(int targetId) // FUNCTION: SHH 0x105a89b0

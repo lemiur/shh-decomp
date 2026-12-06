@@ -267,12 +267,12 @@ protected:
 public: TSequence* GetPrimarySequence() const { return m_sequences[0]; }
 	void Damage(float amount, int optionalType);
 	float GetAnimTime(int slot) const { return GetSeqPtrAtSlot(slot)->GetRemappedAnimationTime(GetSequenceTime(slot)); }
-	int GetAnimFirstFrame(int slot) const { return static_cast<int>(GetSeqPtrAtSlot(slot)->GetRemappedAnimationFrame(0.0f)); }
+	int GetAnimFirstFrame(int slot) const { return GetSeqPtrAtSlot(slot)->GetFirstAnimFrame(); }
 	int GetAnimLastFrame(int slot) const
 	{
-		TSequence* seq = GetSeqPtrAtSlot(slot);
-		return static_cast<int>(seq->GetRemappedAnimationFrame(static_cast<float>(seq->GetSequenceTicks())));
+		return GetSeqPtrAtSlot(slot)->GetLastAnimFrame();
 	}
+
 	float GetSequenceTime(int slot) const { return m_frameManagers[slot].GetTime(); }
 	float GetSequenceLength(int slot) const { return m_frameManagers[slot].GetDuration(); } float GetTweenElapsed(int slot) const { return m_frameManagers[slot].GetTween(); } float GetTweenLength(int slot) const { return m_frameManagers[slot].GetTweenLength(); }
 	int GetSequenceTick(int slot) const { return (int)m_frameManagers[slot].GetFrame(); }
@@ -314,7 +314,7 @@ public: TSequence* GetPrimarySequence() const { return m_sequences[0]; }
 	void SetIMSReturnSeq(short retSeq);
 	short GetIMSReturnSeq();
 	int GetAnimTick(int slot) const { return static_cast<int>(GetSeqPtrAtSlot(slot)->GetRemappedAnimationFrame(m_frameManagers[slot].GetFrame())); }
-	int GetTweenTick(int slot) const { if (m_frameManagers[slot].IsTweening() && m_frameManagers[slot].GetTweenAnimSpeed() == 0.0f) return static_cast<int>(static_cast<double>(static_cast<float>(TTickTime::m_tps)) * static_cast<float>(m_frameManagers[slot].GetTween() - m_frameManagers[slot].GetTweenLength())); else return static_cast<int>(m_frameManagers[slot].GetFrame()); }
+	int GetTweenTick(int slot) const { if (m_frameManagers[slot].IsTweening() && m_frameManagers[slot].GetTweenAnimSpeed() == 0.0f) return TTickTime::TimeToTicks(m_frameManagers[slot].GetTween() - m_frameManagers[slot].GetTweenLength()); else return static_cast<int>(m_frameManagers[slot].GetFrame()); } // FUNCTION: SHH 0x105b1e90
 	int Sequence_GetTweenTick(int slot);
 	float Sequence_GetTime(int slot);
 	float Sequence_GetTotalElapsed(int slot);

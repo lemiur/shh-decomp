@@ -29,18 +29,46 @@ void TPoseBlendViewMapper::SampleBonePosition(int x, int y) // FUNCTION: SHH 0x1
 	TAnimationAPI::Skel_GetBoneTransformInModelSpace(m_pMesh->GetSkelInst(), m_nBoneId, m_dPoseViewData[unk1].mMat);
 }
 
-void TPoseBlendViewMapper::GetNearestPoseFromTargetWorldPos(float& x, float& y, const TVector& TargetWorldPos) // STUB: SHH 0x10714270 // Needs the pose grid interpolation and closest-pose search.
+void TPoseBlendViewMapper::GetNearestPoseFromTargetWorldPos(float& x, float& y, const TVector& TargetWorldPos) // FUNCTION: SHH 0x10714270
 {
-	// Needs the pose grid interpolation and closest-pose search.
+	int centerIdx_x = (m_PoseCountX - 1) / 2;
+	int centerIdx_y = (m_PoseCountY - 1) / 2;
 
+	TMatrix4 charMat(m_pChar->Mtx_GetWorld());
 
+	float fNearestDot = 0.0f;
 
+	int nNearestIdx_x = -1;
+	int nNearestIdx_y = -1;
+	int nNearestIndex = -1;
+	int yIndex;
+	for (yIndex = 0; yIndex < m_PoseCountY; yIndex++)
+	{
+		for (int xIndex = 0; xIndex < m_PoseCountX; xIndex++)
+		{
 
+			int nIdx = m_PoseCountX * yIndex + xIndex;
 
 
+			TMatrix4 poseMatWrld(m_dPoseViewData.At(nIdx).mMat * charMat);
+			poseMatWrld.rz.Normalize();
 
+			TVector vecToTarget = TargetWorldPos - poseMatWrld.rl;
+			vecToTarget.Normalize();
 
+			float fDotProd = vecToTarget ^ poseMatWrld.rz;
+			if (fDotProd > fNearestDot)
+			{
+				nNearestIndex = nIdx;
+				fNearestDot = fDotProd;
+				nNearestIdx_x = xIndex;
+				nNearestIdx_y = yIndex;
+			}
+		}
+	}
 
+	float fNearestPose_x = ((float)nNearestIdx_x / ((float)m_PoseCountX - 1.0f)) * 2.0f - 1.0f;
+	float fNearestPose_y = ((float)nNearestIdx_y / ((float)m_PoseCountY - 1.0f)) * 2.0f - 1.0f;
 
 
 
@@ -126,36 +154,8 @@ void TPoseBlendViewMapper::GetNearestPoseFromTargetWorldPos(float& x, float& y, 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	x = fNearestPose_x;
+	y = fNearestPose_y;
 }
 
 

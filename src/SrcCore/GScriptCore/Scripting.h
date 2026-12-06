@@ -414,8 +414,8 @@ struct TSequence
 	float GetDefaultSpeed() const { return m_speed; }
 	int GetMinAnimFrame() const { return m_minFrame; }
 	int GetMaxAnimFrame() const { return m_maxFrame; }
-	int GetFirstAnimFrame() const;
-	int GetLastAnimFrame() const;
+	int GetFirstAnimFrame() const { return static_cast<int>(GetRemappedAnimationFrame(0.0f)); }
+	int GetLastAnimFrame() const { return static_cast<int>(GetRemappedAnimationFrame(static_cast<float>(GetSequenceTicks()))); }
 	float GetAnimDuration() const { return m_animDuration; }
 	int GetAnimTicks() const { return TTickTime::TimeToTicks(m_animDuration); } // scripting.h:268
 	float GetSequenceDuration() const { return TTickTime::TicksToTime(m_sequenceTicks); }
