@@ -10,10 +10,29 @@
 #include "CharScriptImplement.h"
 #include "GCharGrappling.h"
 #include "GO.h"
+#include "TInstRenderData.h"
 // include: c:\slayer\PC\SrcCore\GCore\GObjects
 INSTANCE_IMPLEMENT(IBound, IEntity) // FUNCTION: SHH 0x10e0e340 // FUNCTION: SHH 0x10e0e350 // FUNCTION: SHH 0x10e0e360 // FUNCTION: SHH 0x10e0e370 // FUNCTION: SHH 0x10e0e380
 
 INSTANCE_IMPLEMENT(ISpecialTriggerBound, IEntity) // FUNCTION: SHH 0x10e0e3c0 // FUNCTION: SHH 0x10e0e3d0 // FUNCTION: SHH 0x10e0e3e0 // FUNCTION: SHH 0x10e0e3f0 // FUNCTION: SHH 0x10e0e400
+
+struct TInstRenderDataBoundHandler : public TInstRenderDataHandler
+{
+private:
+	IBound* m_pBound;
+public:
+	TInstRenderDataBoundHandler(IBound* pBound);
+	virtual bool OnHandleUpdate(TInstHandleData* pInstHandleData);
+};
+
+struct TInstRenderDataBoundHandlerSpecial : public TInstRenderDataHandler
+{
+private:
+	ISpecialTriggerBound* m_pBound;
+public:
+	TInstRenderDataBoundHandlerSpecial(ISpecialTriggerBound* pBound);
+	virtual bool OnHandleUpdate(TInstHandleData* pInstHandleData);
+};
 
 IBound::IBound() // FUNCTION: SHH 0x10e0e440
 {
@@ -24,6 +43,13 @@ IBound::IBound() // FUNCTION: SHH 0x10e0e440
 	m_BoundHeight = 64.0f;
 	m_BoundType = 2;
 	managerFlags = 0xC0;
+}
+
+void IBound::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10e0e4d0
+{
+	dList.Add(new TInstRenderDataBoundHandler(this));
+	dList.Add(new TInstRenderDataDirection(TInstRenderDataDirection::showDir_zPos));
+	Parent::SlayEd_QueryDrawInfo(dList);
 }
 
 const char* IBound::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10e0e640
@@ -333,6 +359,128 @@ TVector IBound::GetBack() // FUNCTION: SHH 0x10e11dd0
 	return Mtx_GetPosition() + Mtx_GetWorld().ry * m_BoundHalfHeight + Mtx_GetWorld().rz * -m_BoundHalfWidth;
 }
 
+TInstRenderDataBoundHandler::TInstRenderDataBoundHandler(IBound* pBound) // STUB: SHH 0x10e105f0 // 3rd TInstHandleDataPosition new-expr inlining differs from retail (same as IAIHintRegion)
+{
+	m_pBound = pBound;
+
+	switch (m_pBound->GetBoundType())
+	{
+	case 1:
+	{
+		TInstRenderDataCylinder* pCylinder = new TInstRenderDataCylinder(TVector(0.0f, 0.0f, 0.0f), TVector(0.0f, m_pBound->GetHeight(), 0.0f), m_pBound->GetRadius(), 4, false);
+		pCylinder->m_nFilter = RENDER_BOUND;
+		m_aInstRenderDataArray.Add(pCylinder);
+
+		TInstHandleDataPosition* pHandle1 = new TInstHandleDataPosition(TVector(m_pBound->GetRadius(), 0.0f, 0.0f));
+		pHandle1->m_nHandleAxis = 1;
+		m_aInstHandleDataArray.Add(pHandle1);
+
+		TInstHandleDataPosition* pHandle2 = new TInstHandleDataPosition(TVector(0.0f, m_pBound->GetHeight(), 0.0f));
+		pHandle2->m_nHandleAxis = 2;
+		m_aInstHandleDataArray.Add(pHandle2);
+	}
+	break;
+	case 0:
+	{
+		TInstRenderDataSphere* pSphere = new TInstRenderDataSphere(TVector(0.0f, 0.0f, 0.0f), m_pBound->GetRadius());
+		pSphere->m_nFilter = RENDER_BOUND;
+		m_aInstRenderDataArray.Add(pSphere);
+
+		TInstHandleDataPosition* pHandle1 = new TInstHandleDataPosition(TVector(m_pBound->GetRadius(), 0.0f, 0.0f));
+		pHandle1->m_nHandleAxis = 1;
+		m_aInstHandleDataArray.Add(pHandle1);
+	}
+	break;
+	case 2:
+	{
+		TInstRenderDataBox* pBox = new TInstRenderDataBox(TVector(m_pBound->GetDepth(), m_pBound->GetHeight(), m_pBound->GetWidth()), false, TVector(0.0f, 0.0f, 0.0f));
+		pBox->originaAtBase = true;
+		pBox->m_nFilter = RENDER_BOUND;
+		m_aInstRenderDataArray.Add(pBox);
+
+		TInstHandleDataPosition* pHandle1 = new TInstHandleDataPosition(TVector(m_pBound->GetDepth() * 0.5f, 0.0f, 0.0f));
+		pHandle1->m_nHandleAxis = 1;
+		m_aInstHandleDataArray.Add(pHandle1);
+
+		TInstHandleDataPosition* pHandle2 = new TInstHandleDataPosition(TVector(0.0f, m_pBound->GetHeight(), 0.0f));
+		pHandle2->m_nHandleAxis = 2;
+		m_aInstHandleDataArray.Add(pHandle2);
+
+		TInstHandleDataPosition* pHandle3 = new TInstHandleDataPosition(TVector(0.0f, 0.0f, m_pBound->GetWidth() * 0.5f));
+		pHandle3->m_nHandleAxis = 4;
+		m_aInstHandleDataArray.Add(pHandle3);
+	}
+	break;
+	}
+}
+
+bool TInstRenderDataBoundHandler::OnHandleUpdate(TInstHandleData* pInstHandleData) // STUB: SHH 0x10e11410 // frame 0x104 vs 0x10c (-8): two TVector::Length() calls need inline body
+{
+	switch (m_pBound->GetBoundType())
+	{
+	case 1:
+	{
+		TInstRenderDataCylinder* pCylinder = rtti_cast<TInstRenderDataCylinder>(m_aInstRenderDataArray[0]);
+		switch (pInstHandleData->m_nHandleAxis)
+		{
+		case 1:
+		{
+			TInstHandleDataPosition* pPos = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
+			m_pBound->SetRadius(MathRange(1.0f, pPos->m_vPosition.Length(), 1e19f));
+			pCylinder->radius = m_pBound->GetRadius();
+		}
+		break;
+		case 2:
+		{
+			TInstHandleDataPosition* pPos = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
+			m_pBound->SetHeight(MathRange(1.0f, pPos->m_vPosition.y, 1e38f));
+			pCylinder->v2.y = m_pBound->GetHeight();
+		}
+		break;
+		}
+	}
+	break;
+	case 0:
+	{
+		TInstRenderDataSphere* pSphere = rtti_cast<TInstRenderDataSphere>(m_aInstRenderDataArray[0]);
+		TInstHandleDataPosition* pPos = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
+		m_pBound->SetRadius(MathRange(1.0f, pPos->m_vPosition.Length(), 1e19f));
+		pSphere->radius = m_pBound->GetRadius();
+	}
+	break;
+	case 2:
+	{
+		TInstRenderDataBox* pBox = rtti_cast<TInstRenderDataBox>(m_aInstRenderDataArray[0]);
+		switch (pInstHandleData->m_nHandleAxis)
+		{
+		case 1:
+		{
+			TInstHandleDataPosition* pPos = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
+			m_pBound->SetDepth(MathRange(1.0f, pPos->m_vPosition.x * 2.0f, 1e38f));
+			pBox->vSize.x = m_pBound->GetDepth();
+		}
+		break;
+		case 2:
+		{
+			TInstHandleDataPosition* pPos = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
+			m_pBound->SetHeight(MathRange(1.0f, pPos->m_vPosition.y, 1e38f));
+			pBox->vSize.y = m_pBound->GetHeight();
+		}
+		break;
+		case 4:
+		{
+			TInstHandleDataPosition* pPos = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
+			m_pBound->SetWidth(MathRange(1.0f, pPos->m_vPosition.z * 2.0f, 1e38f));
+			pBox->vSize.z = m_pBound->GetWidth();
+		}
+		break;
+		}
+	}
+	break;
+	}
+	return true;
+}
+
 ISpecialTriggerBound::ISpecialTriggerBound() // FUNCTION: SHH 0x10e11e60
 	: m_bTriggered(false)
 	, m_BoundRadius(16.0f)
@@ -342,6 +490,17 @@ ISpecialTriggerBound::ISpecialTriggerBound() // FUNCTION: SHH 0x10e11e60
 	, m_BoundType(2)
 {
 	managerFlags = 0xC0;
+}
+
+void ISpecialTriggerBound::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10e11f30
+{
+	dList.Add(new TInstRenderDataBoundHandlerSpecial(this));
+	dList.Add(new TInstRenderDataDirection(TInstRenderDataDirection::showDir_zPos));
+	Parent::SlayEd_QueryDrawInfo(dList);
+	for (int i = 0, len = m_dObjects.Length(); i < len; ++i)
+	{
+		dList.Add(new TInstRenderDataLink(this, m_dObjects[i], TRGB(1.0f, 0.0f, 1.0f), true, 1.0f, false));
+	}
 }
 
 const char* ISpecialTriggerBound::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10e122a0
@@ -403,7 +562,131 @@ void ISpecialTriggerBound::Event_Touch(const TEventParams_Touch& params) // FUNC
 	}
 }
 
+TInstRenderDataBoundHandlerSpecial::TInstRenderDataBoundHandlerSpecial(ISpecialTriggerBound* pBound) // STUB: SHH 0x10e13010 // 3rd TInstHandleDataPosition new-expr inlining differs from retail (same as IAIHintRegion)
+{
+	m_pBound = pBound;
+
+	switch (m_pBound->GetBoundType())
+	{
+	case 1:
+	{
+		TInstRenderDataCylinder* pCylinder = new TInstRenderDataCylinder(TVector(0.0f, 0.0f, 0.0f), TVector(0.0f, m_pBound->GetHeight(), 0.0f), m_pBound->GetRadius(), 4, false);
+		pCylinder->m_nFilter = RENDER_BOUND;
+		m_aInstRenderDataArray.Add(pCylinder);
+
+		TInstHandleDataPosition* pHandle1 = new TInstHandleDataPosition(TVector(m_pBound->GetRadius(), 0.0f, 0.0f));
+		pHandle1->m_nHandleAxis = 1;
+		m_aInstHandleDataArray.Add(pHandle1);
+
+		TInstHandleDataPosition* pHandle2 = new TInstHandleDataPosition(TVector(0.0f, m_pBound->GetHeight(), 0.0f));
+		pHandle2->m_nHandleAxis = 2;
+		m_aInstHandleDataArray.Add(pHandle2);
+	}
+	break;
+	case 0:
+	{
+		TInstRenderDataSphere* pSphere = new TInstRenderDataSphere(TVector(0.0f, 0.0f, 0.0f), m_pBound->GetRadius());
+		pSphere->m_nFilter = RENDER_BOUND;
+		m_aInstRenderDataArray.Add(pSphere);
+
+		TInstHandleDataPosition* pHandle1 = new TInstHandleDataPosition(TVector(m_pBound->GetRadius(), 0.0f, 0.0f));
+		pHandle1->m_nHandleAxis = 1;
+		m_aInstHandleDataArray.Add(pHandle1);
+	}
+	break;
+	case 2:
+	{
+		TInstRenderDataBox* pBox = new TInstRenderDataBox(TVector(m_pBound->GetDepth(), m_pBound->GetHeight(), m_pBound->GetWidth()), false, TVector(0.0f, 0.0f, 0.0f));
+		pBox->originaAtBase = true;
+		pBox->m_nFilter = RENDER_BOUND;
+		m_aInstRenderDataArray.Add(pBox);
+
+		TInstHandleDataPosition* pHandle1 = new TInstHandleDataPosition(TVector(m_pBound->GetDepth() * 0.5f, 0.0f, 0.0f));
+		pHandle1->m_nHandleAxis = 1;
+		m_aInstHandleDataArray.Add(pHandle1);
+
+		TInstHandleDataPosition* pHandle2 = new TInstHandleDataPosition(TVector(0.0f, m_pBound->GetHeight(), 0.0f));
+		pHandle2->m_nHandleAxis = 2;
+		m_aInstHandleDataArray.Add(pHandle2);
+
+		TInstHandleDataPosition* pHandle3 = new TInstHandleDataPosition(TVector(0.0f, 0.0f, m_pBound->GetWidth() * 0.5f));
+		pHandle3->m_nHandleAxis = 4;
+		m_aInstHandleDataArray.Add(pHandle3);
+	}
+	break;
+	}
+}
+
+bool TInstRenderDataBoundHandlerSpecial::OnHandleUpdate(TInstHandleData* pInstHandleData) // STUB: SHH 0x10e13e30 // frame 0x104 vs 0x10c (-8): two TVector::Length() calls need inline body
+{
+	switch (m_pBound->GetBoundType())
+	{
+	case 1:
+	{
+		TInstRenderDataCylinder* pCylinder = rtti_cast<TInstRenderDataCylinder>(m_aInstRenderDataArray[0]);
+		switch (pInstHandleData->m_nHandleAxis)
+		{
+		case 1:
+		{
+			TInstHandleDataPosition* pPos = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
+			m_pBound->SetRadius(MathRange(1.0f, pPos->m_vPosition.Length(), 1e19f));
+			pCylinder->radius = m_pBound->GetRadius();
+		}
+		break;
+		case 2:
+		{
+			TInstHandleDataPosition* pPos = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
+			m_pBound->SetHeight(MathRange(1.0f, pPos->m_vPosition.y, 1e38f));
+			pCylinder->v2.y = m_pBound->GetHeight();
+		}
+		break;
+		}
+	}
+	break;
+	case 0:
+	{
+		TInstRenderDataSphere* pSphere = rtti_cast<TInstRenderDataSphere>(m_aInstRenderDataArray[0]);
+		TInstHandleDataPosition* pPos = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
+		m_pBound->SetRadius(MathRange(1.0f, pPos->m_vPosition.Length(), 1e19f));
+		pSphere->radius = m_pBound->GetRadius();
+	}
+	break;
+	case 2:
+	{
+		TInstRenderDataBox* pBox = rtti_cast<TInstRenderDataBox>(m_aInstRenderDataArray[0]);
+		switch (pInstHandleData->m_nHandleAxis)
+		{
+		case 1:
+		{
+			TInstHandleDataPosition* pPos = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
+			m_pBound->SetDepth(MathRange(1.0f, pPos->m_vPosition.x * 2.0f, 1e38f));
+			pBox->vSize.x = m_pBound->GetDepth();
+		}
+		break;
+		case 2:
+		{
+			TInstHandleDataPosition* pPos = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
+			m_pBound->SetHeight(MathRange(1.0f, pPos->m_vPosition.y, 1e38f));
+			pBox->vSize.y = m_pBound->GetHeight();
+		}
+		break;
+		case 4:
+		{
+			TInstHandleDataPosition* pPos = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
+			m_pBound->SetWidth(MathRange(1.0f, pPos->m_vPosition.z * 2.0f, 1e38f));
+			pBox->vSize.z = m_pBound->GetWidth();
+		}
+		break;
+		}
+	}
+	break;
+	}
+	return true;
+}
+
 // Header and compiler-generated functions owned by this object:
+// FUNCTION: SHH 0x10e15dd0 ??_GTInstRenderDataBoundHandler@@UAEPAXI@Z
+// FUNCTION: SHH 0x10e15fc0 ??_GTInstRenderDataBoundHandlerSpecial@@UAEPAXI@Z
 // FUNCTION: SHH 0x10e15d00 ?GetTypeInfo@IBound@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10e15d30 ?GetParentTypeInfo@IBound@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10e15d60 ?GetTypeName@IBound@@UAEPBDXZ

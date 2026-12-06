@@ -33,7 +33,7 @@ class hkSingleton : public hkReferencedObject
 {
 public:
 	static T* s_instance;
-	static void replaceInstance(T* instance);
+	static void replaceInstance(T* instance) { if (s_instance) { s_instance->removeReference(); } s_instance = instance; }
 	static void* operator new(unsigned int size);
 	static void operator delete(void* p);
 	static T& getInstance() { return *s_instance; }

@@ -48,13 +48,39 @@ struct TRndThreadSafeFlags32
 
 enum TRndDebugMode
 {
+	RND_DEBUGMODE_INACTIVE = 0,
+	RND_DEBUGMODE_WIREFRAME = 0x1,
+	RND_DEBUGMODE_NOLIGHT = 0x2,
+	RND_DEBUGMODE_NOTEXTURE = 0x4,
+	RND_DEBUGMODE_NOSECTORMESH = 0x8,
+	RND_DEBUGMODE_NOINSTANCEDMESH = 0x10,
+	RND_DEBUGMODE_NOSKINNEDMESH = 0x20,
+	RND_DEBUGMODE_NOSTANDARDMESH = 0x40,
 	RND_DEBUGMODE_NOPARTICLES = 0x80,
-	RND_DEBUGMODE_NOFULLSCREENFX = 0x200, RND_DEBUGMODE_NOFOG = 0x400,
+	RND_DEBUGMODE_NULLSHADOWMAPS = 0x100,
+	RND_DEBUGMODE_NOFULLSCREENFX = 0x200,
+	RND_DEBUGMODE_NOFOG = 0x400,
+	RND_DEBUGMODE_NOHDR = 0x800,
+	RND_DEBUGMODE_NOCOLORCONTROL = 0x1000,
+	RND_DEBUGMODE_SHOWPROJECTORCOMPLEXITY = 0x2000,
+	RND_DEBUGMODE_SHOWPERPIXELCOMPLEXITY = 0x4000,
+	RND_DEBUGMODE_NOBLENDSHAPES = 0x8000,
+	RND_DEBUGMODE_PORTALS = 0x10000,
+	RND_DEBUGMODE_SECTORBOUNDS = 0x20000,
+	RND_DEBUGMODE_LIGHTFRUSTUMS = 0x40000,
+	RND_DEBUGMODE_GPUPROFILER = 0x80000,
+	RND_DEBUGMODE_CONVEXHULLS = 0x100000,
+	RND_DEBUGMODE_DISABLEVSYNC = 0x200000,
+	RND_DEBUGMODE_FORCEGPUFLUSH = 0x400000,
 	RND_DEBUGMODE_DISABLEOPAQUES = 0x800000,
 	RND_DEBUGMODE_DISABLETRANSPARENCIES = 0x1000000,
-	RND_DEBUGMODE_SHOWPROJECTORCOMPLEXITY = 0x2000, RND_DEBUGMODE_SHOWPERPIXELCOMPLEXITY = 0x4000, RND_DEBUGMODE_SHOWOVERDRAW = 0x2000000,
-	RND_DEBUGMODE_DISABLE_SUNLIGHT_SHADER = 0x8000000, RND_DEBUGMODE_DISABLE_PROJECTOR_SHADER = 0x10000000, RND_DEBUGMODE_DISABLE_PERPIXEL_SHADER = 0x20000000,
-	RND_DEBUGMODE_SHOWZPREPASS = 0x40000000, RND_DEBUGMODE_SHOWCULLDIRECTION = 0x80000000
+	RND_DEBUGMODE_SHOWOVERDRAW = 0x2000000,
+	RND_DEBUGMODE_DISABLEZPREPASS = 0x4000000,
+	RND_DEBUGMODE_DISABLE_SUNLIGHT_SHADER = 0x8000000,
+	RND_DEBUGMODE_DISABLE_PROJECTOR_SHADER = 0x10000000,
+	RND_DEBUGMODE_DISABLE_PERPIXEL_SHADER = 0x20000000,
+	RND_DEBUGMODE_SHOWZPREPASS = 0x40000000,
+	RND_DEBUGMODE_SHOWCULLDIRECTION = 0x80000000
 };
 
 enum TRndPixelFormat;
@@ -95,7 +121,7 @@ private:
 	static bool s_bRequestedBlurredBackBufferBands[1];
 	static TRndTexture* m_pBackBufferRenderTarget;
 	static TRndTexture* m_pDefaultBackBuffer;
-	static TRndTexture* m_pDefaultDepthBuffer; friend struct TRndMaterial_Particle; friend struct TRndMaterial_Particle_PointSprite;
+	static TRndTexture* m_pDefaultDepthBuffer; friend struct TRndMaterial_Particle; friend struct TRndMaterial_Particle_PointSprite; friend struct TRndVolumetricAgent;
 	static TRndTexture* m_pDefaultFrontBuffer;
 	static TRndPShader* s_pPShaderStencilMask;
 	static TRndPShader* s_pPSDepthConvert;
@@ -147,7 +173,7 @@ public:
 	static void EnableDebugRenderMode(TRndDebugMode mode) { m_currentDebugRenderMode += mode; }
 	static void DisableDebugRenderMode(TRndDebugMode mode) { m_currentDebugRenderMode -= mode; }
 	static unsigned int DebugRenderModeEnabled(TRndDebugMode mode) { return m_currentDebugRenderMode & mode; }
-	static TRndTexture* GetBackBufferRenderTarget() { return m_pBackBufferRenderTarget; } static TRndCamera* GetDefault2DCamera() { return &s_default2DCamera; } static TRndCamera* GetDefaultScreenFXCamera() { return &s_defaultScreenFXCamera; }
+	static TRndTexture* GetBackBufferRenderTarget() { return m_pBackBufferRenderTarget; } static TRndTexture* GetDefaultDepthBuffer() { return m_pDefaultDepthBuffer; } static TRndCamera* GetDefault2DCamera() { return &s_default2DCamera; } static TRndCamera* GetDefaultScreenFXCamera() { return &s_defaultScreenFXCamera; }
 	static bool s_overrideSamplerFiltering; static unsigned int s_samplerStateMag; static unsigned int s_samplerStateMin; static unsigned int s_samplerStateMip; static float s_samplerMIPLODBias; static unsigned int s_samplerAnisotropy; static TResource<TRndTexture> m_pBlackCubeMap; static TResource<TRndTexture> m_pUpNormalMap; static TResource<TRndTexture> m_pBlackTexture; static TResource<TRndTexture> m_pWaterDebugTexture; static unsigned short s_currentFrameCount;
 	static void RequestBlurredBackBufferBands()
 	{

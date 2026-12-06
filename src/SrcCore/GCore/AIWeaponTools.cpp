@@ -179,44 +179,42 @@ bool TAIWeaponTools::HasAnyWeaponDrawn(TAI* pAI) // FUNCTION: SHH 0x106194c0
 
 
 
-bool TAIWeaponTools::GetWeaponAmmo(TAI* pAI, int& nAmmo, int& nMaxAmmo, int& nAmmoPerShot) // STUB: SHH 0x10619510
+bool TAIWeaponTools::GetWeaponAmmo(TAI* pAI, int& nAmmo, int& nMaxAmmo, int& nAmmoPerShot) // FUNCTION: SHH 0x10619510
 {
-	// Recover the ammunition query and its output values.
+	if (!pAI)
+		return false;
+
+
+
+	IWeapon* pHeldWeapon = rtti_cast<IWeapon>(pAI->m_pCharacter->Inventory()->HeldItem());
+	if (pHeldWeapon && pHeldWeapon->Weapon_HasRangedComponent())
+	{
+		TWeaponAmmoQuestionInfo questionInfo;
+		int nPerShot = 0;
+		unsigned short nFieldsRetrieved = 0;
+		for (unsigned int iCmp = 0; iCmp < pHeldWeapon->m_components.Length(); ++iCmp)
+		{
+			if (pHeldWeapon->m_components[iCmp]->Question(WEAPON_QUESTION_AMMOAMOUNT, &questionInfo))
+			{
+				nAmmo = questionInfo.m_out_clip_ammo;
+				++nFieldsRetrieved;
+			}
+			if (pHeldWeapon->m_components[iCmp]->Question(WEAPON_QUESTION_AMMOMAXIMUMS, &questionInfo))
+			{
+				nMaxAmmo = questionInfo.m_out_clip_ammo;
+				++nFieldsRetrieved;
+			}
+			if (pHeldWeapon->m_components[iCmp]->Question(WEAPON_QUESTION_AMMOPERSHOT, &nPerShot))
+			{
+				nAmmoPerShot = nPerShot;
+				++nFieldsRetrieved;
+			}
+		}
+
+		return nFieldsRetrieved > 1;
+	}
+
 	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 
@@ -307,13 +305,13 @@ bool TAIWeaponTools::CurrentWeaponHasAmmo(TAI* pAI) // FUNCTION: SHH 0x10619770
 
 
 
-bool TAIWeaponTools::AnyWeaponHasAmmo(TAI* pAI) // STUB: SHH 0x106197a0 // Resolve the inlined inventory indexing and the two weapon queries.
+bool TAIWeaponTools::AnyWeaponHasAmmo(TAI* pAI) // FUNCTION: SHH 0x106197a0
 {
-	ICharacter* pCharacter = pAI->m_pCharacter;
-	const TArray<IPickup*>& items = pCharacter->Inventory()->Items();
-	for (unsigned int n = 0; n < items.Length(); ++n)
+	ICharacter* pChar = pAI->m_pCharacter;
+	const TArray<IPickup*>& dItems = pChar->Inventory()->Items();
+	for (unsigned int iItem = 0; iItem < dItems.Length(); ++iItem)
 	{
-		if (items.At(n)->Weapon_HasAmmo() || items.At(n)->Weapon_IsAbleToReload())
+		if (dItems[iItem]->Weapon_HasAmmo() || dItems[iItem]->Weapon_IsAbleToReload())
 		{
 			return true;
 		}
@@ -330,15 +328,15 @@ bool TAIWeaponTools::AnyWeaponHasAmmo(TAI* pAI) // STUB: SHH 0x106197a0 // Resol
 
 
 
-bool TAIWeaponTools::HasWeaponOfSameType(TAI* pAI, unsigned int hWeapon) // STUB: SHH 0x10619860 // Resolve the TString lifetime and inventory lookup control flow.
+bool TAIWeaponTools::HasWeaponOfSameType(TAI* pAI, unsigned int hWeapon) // FUNCTION: SHH 0x10619860
 {
-	IObject* pWeapon = TGO::GetObject(hWeapon, false);
+	IWeapon* pWeapon = static_cast<IWeapon*>(TGO::GetObject(hWeapon, false));
 	if (pWeapon)
 	{
-		IPickup* pPickup = pAI->m_pCharacter->Inventory()->FindByName(TString(pWeapon->GetName()));
-
-		if (pPickup)
+		if (pAI->m_pCharacter->Inventory()->FindByName(pWeapon->GetName()))
+		{
 			return true;
+		}
 	}
 	return false;
 }
@@ -392,9 +390,9 @@ float TAIWeaponTools::GetCurrentWeaponRank(TAI* pAI) // FUNCTION: SHH 0x10619990
 
 
 
-TVector TAIWeaponTools::GetWeaponVisiblityPosition(TAI* pAI) // STUB: SHH 0x106199f0 // Resolve the aligned TVector return and the forwarded character pointer.
+TVector TAIWeaponTools::GetWeaponVisiblityPosition(TAI* pAI) // FUNCTION: SHH 0x106199f0
 {
-
+	TVector vResult;
 
 
 

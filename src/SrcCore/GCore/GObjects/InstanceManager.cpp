@@ -652,54 +652,54 @@ void TScriptDef::EndTime_InitInLevel() // FUNCTION: SHH 0x10312250
 	for (int i = 0; i < s_initDepth; i++)
 		s_initChildClocks[i] += deltaClocks;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+static bool AccumInitTimers(TScriptDef* pDef, int depth, void* pData);
+static int SortInitTimers(TScriptDef* const* a, TScriptDef* const* b);
+void TScriptDef::LogInitTimers() // FUNCTION: SHH 0x10312320
+{
+	TArray<TScriptDef*> dTimerInfo;
+	ForEachScriptDef(AccumInitTimers, &dTimerInfo, 0, 0);
+	dTimerInfo.Sort(SortInitTimers);
+	float fTotalInit = 0.0f;
+	float fTotalInitInLevel = 0.0f;
+	for (int i = 0; i < dTimerInfo.Length(); ++i)
+	{
+		fTotalInit += dTimerInfo[i]->m_initTime;
+		fTotalInitInLevel += dTimerInfo[i]->m_initInLevelTime;
+	}
+	Log(TString("================================"));
+	Log(TString(" INIT TIME"));
+	Log(TString("================================"));
+	Log(TString("Total init time          : %6.3f", fTotalInit * 0.001f));
+	Log(TString("Total init-in-level time : %6.3f", fTotalInitInLevel * 0.001f));
+	Log(TString("================================"));
+	Log(TString("                                                                          -Total-        -Average-   "));
+	Log(TString("  Class(count)                        Alloc Free   File# LoadK BytPr   Init   IILvl    Init   IILvl   Prcnt"));
+	Log(TString("  ---------------------------         ----- -----  ----- ----- ----- | ------ ------ | ------ ------ | -----"));
+	for (int i = 0; i < dTimerInfo.Length(); ++i)
+	{
+		TString display("%s(%d)", dTimerInfo[i]->m_szScript, dTimerInfo[i]->m_initCount);
+		Log(TString("  %-34s  %5d %5d %6d %4dk %5d |%6.3f %6.3f  | %6.3f %6.3f | %5.3f", *display, dTimerInfo[i]->m_memAllocs, dTimerInfo[i]->m_memFrees, dTimerInfo[i]->m_fileCount, dTimerInfo[i]->m_fileBytes >> 10, dTimerInfo[i]->m_fileCount ? dTimerInfo[i]->m_fileBytes / dTimerInfo[i]->m_fileCount : 0, dTimerInfo[i]->m_initTime * 0.001f, dTimerInfo[i]->m_initInLevelTime * 0.001f, (dTimerInfo[i]->m_initTime * 0.001f) / (float)dTimerInfo[i]->m_initCount, (dTimerInfo[i]->m_initInLevelTime * 0.001f) / (float)dTimerInfo[i]->m_initCount, (dTimerInfo[i]->m_initInLevelTime + dTimerInfo[i]->m_initTime) / (fTotalInit + fTotalInitInLevel)));
+	}
+	Log(TString("================================"));
+	Log(TString("================================"));
+}
+static bool AccumInitTimers(TScriptDef* pDef, int depth, void* pData) // FUNCTION: SHH 0x10312e70 static AccumInitTimers
+{
+	TArray<TScriptDef*>* pList = (TArray<TScriptDef*>*)pData;
+	if (pDef->m_initCount)
+		pList->Add(pDef);
+	return true;
+}
+static int SortInitTimers(TScriptDef* const* a, TScriptDef* const* b) // FUNCTION: SHH 0x10312ea0 static SortInitTimers
+{
+	float totalA = (*a)->m_initTime + (*a)->m_initInLevelTime;
+	float totalB = (*b)->m_initTime + (*b)->m_initInLevelTime;
+	if (totalA > totalB)
+		return -1;
+	if (totalA < totalB)
+		return 1;
+	return 0;
+}
 
 
 

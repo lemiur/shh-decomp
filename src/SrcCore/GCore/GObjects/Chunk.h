@@ -59,7 +59,7 @@ struct TChunk : public TPhysicsBody
 	float GetAlpha() const;
 	float GetLifetime() const;
 	float GetTimeAlive() const;
-	void EnableTimer(bool enable);
+	void EnableTimer(bool enable) { m_timerEnabled = enable; }
 	unsigned int GetFlags() const;
 	const TRGB& GetOverrideColor() const;
 	int GetMeshHandle() const;

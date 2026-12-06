@@ -722,6 +722,14 @@ extern short sq_idx_Knife_Opener;
 extern short sq_idx_Knife_Ender1;
 extern short sq_idx_Pipe_Opener;
 extern short sq_idx_Axe_Light_1;
+extern short sq_idx_Knife_WallRecoil_L;
+extern short sq_idx_Knife_WallRecoil_R;
+extern short sq_idx_Pipe_WallRecoil_L;
+extern short sq_idx_Pipe_WallRecoil_R;
+extern short sq_idx_Axe_WallRecoil_L;
+extern short sq_idx_Axe_WallRecoil_R;
+extern short sq_idx_Saw_WallRecoil_L;
+extern short sq_idx_Saw_WallRecoil_R;
 extern short sq_idx_Axe_Heavy_1;
 extern short sq_idx_Knife_Idle;
 extern short sq_idx_Knife_Idle_Look;
@@ -939,5 +947,9 @@ extern short sq_idx_Saw_Dodge_Forward;
 extern short sq_idx_Saw_Dodge_Duck;
 extern short sq_idx_Female_Cine_Cower_In;
 extern short sq_idx_Female_Cine_Cower_Out;
+extern short sq_idx_Lurker_Down_Trans_Raised;
+extern short sq_idx_Lurker_Raised_To_Crawl;
+extern short sq_idx_Lurker_Down_To_Slither;
+extern short sq_idx_Lurker_Raised_To_Slither;
 
 #endif

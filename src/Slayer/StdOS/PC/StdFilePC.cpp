@@ -550,13 +550,13 @@ int StdOSFile::GetFileLength(void* fp) // FUNCTION: SHH 0x10cbe630
 
 
 
-int StdOSFile::GetFileLength(const char* pName) // STUB: SHH 0x10cbe650 // The GetFileSize and CloseHandle argument loads use different registers.
+int StdOSFile::GetFileLength(const char* pName) // FUNCTION: SHH 0x10cbe650
 {
 	HANDLE fileHandle = CreateFileA(pName, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
 	if (!fileHandle || fileHandle == INVALID_HANDLE_VALUE)
 	{
 		DWORD error = GetLastError();
-		IsDirtyDiscError(error);
+		if (IsDirtyDiscError(error)) {}
 		return -1;
 	}
 
@@ -670,7 +670,7 @@ int StdOSFile::ReadFileIntoBuffer(const char* pName, void* pData, int size) // F
 
 
 
-void* StdOSFile::Open(EStdFileAccess AccessMode, const char* pName, bool bHdd) // STUB: SHH 0x10cbe7b0 // The append branch passes its handle to Seek through a different register.
+void* StdOSFile::Open(EStdFileAccess AccessMode, const char* pName, bool bHdd) // FUNCTION: SHH 0x10cbe7b0
 {
 	HANDLE fileHandle = 0;
 	switch (AccessMode)
@@ -693,7 +693,7 @@ void* StdOSFile::Open(EStdFileAccess AccessMode, const char* pName, bool bHdd) /
 	{
 		DWORD error = GetLastError();
 		fileHandle = 0;
-		IsDirtyDiscError(error);
+		if (IsDirtyDiscError(error)) {}
 	}
 	if (AccessMode == AppendAccess)
 		Seek(fileHandle, SeekPosEnd, 0);

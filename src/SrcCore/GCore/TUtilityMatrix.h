@@ -31,14 +31,14 @@ struct TUtilityMatrix
 	void SetCharacter(const ICharacter* pNewChar);
 	void SetObjectAndCharacter(const IObject* pNewObj, const ICharacter* pNewChar);
 	void SetCharacterAndJoint(const ICharacter* pNewChar, const int nJointID);
-	IObject* GetObject() const;
+	IObject* GetObject() const { return m_pObj.GetPtr(); }
 	ICharacter* GetCharacter() const { return m_pChar.GetPtr(); }
 	int GetJoint() const { return m_nJointID; }
-	ENUM_MATRIX_MODE GetMode() const;
+	ENUM_MATRIX_MODE GetMode() const { return m_eMode; }
 	bool IsUsingCharacter() const;
-	bool IsUsingObject() const;
-	bool IsUsingWorldMtx() const;
-	void SetCurrentRelMtx(TMatrix4& wldMtx);
+	bool IsUsingObject() const { return m_pObj && (m_eMode == OBJ_REL_MTX || m_eMode == CHAR_REL_WITH_CAM_PITCH_MTX); }
+	bool IsUsingWorldMtx() const { return m_eMode == WORLD_MTX; }
+	void SetCurrentRelMtx(TMatrix4& wldMtx) { m_mtx = wldMtx; }
 	TMatrix4 GetCurrentRelMtx() const { return m_mtx; }
 	void StoreAsCharacterJointRelative(const TMatrix4& charJointRelMtx, const ICharacter* pChar, const int nJointID);
 	void StoreAsCharacterRelative(const TMatrix4& charRelMtx, const ICharacter* pChar);

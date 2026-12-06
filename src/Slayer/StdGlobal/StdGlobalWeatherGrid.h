@@ -2,6 +2,7 @@
 #define STDGLOBALWEATHERGRID_H
 
 #include "../Standard/StdMathVector.h"
+#include "../Standard/StdMem_Track.h"
 
 struct TWeatherGridSplashPoint
 {
@@ -131,5 +132,239 @@ struct TWeatherGridExclusionSurfaceList {
 	TWeatherGridExclusionSurfaceList(TWeatherGridExclusionSurface& s); // stdglobalweathergrid.cpp:159
 	static void Clear(TWeatherGridExclusionSurfaceList* list); // stdglobalweathergrid.cpp:167
 }; // sizeof 0x34
+
+
+inline void TWeatherGridArea::Construct(const TVector2& min, const TVector2& max) // FUNCTION: SHH 0x10f3e440
+{
+	m_radiusw = (max.x - min.x) / 2.0;
+	m_radiush = (max.y - min.y) / 2.0;
+	m_center.x = min.x + m_radiusw;
+	m_center.y = min.y + m_radiush;
+}
+
+inline void TWeatherGridTreeNodes::RemoveEmptyNode() // FUNCTION: SHH 0x10f3e500
+{
+	for (unsigned int i = 0; i < 4; i++)
+	{
+		if (m_Nodes[i])
+		{
+			m_Nodes[i]->RemoveEmptyNode();
+			if (m_Nodes[i]->IsEmpty())
+			{
+				m_Nodes[i]->Destroy();
+				delete m_Nodes[i];
+				m_Nodes[i] = 0;
+			}
+		}
+	}
+}
+
+inline bool TWeatherGridTreeNodes::IsEmpty() // FUNCTION: SHH 0x10f3e5c0
+{
+	if (m_nPoints || m_nExclusionSurface || m_nCeilingSurface)
+		return false;
+	if (m_nNodePoints || m_nNodesExclusions || m_nNodesCeilings)
+		return false;
+	return true;
+}
+
+inline void TWeatherGridTreeNodes::Destroy() // FUNCTION: SHH 0x10f3e630
+{
+	for (unsigned int i = 0; i < 4; i++)
+	{
+		if (m_Nodes[i])
+		{
+			m_Nodes[i]->Destroy();
+			delete m_Nodes[i];
+			m_Nodes[i] = 0;
+		}
+	}
+	m_nCeilingSurface = 0;
+	m_nExclusionSurface = 0;
+	m_nPoints = 0;
+	m_nNodesCeilings = 0;
+	m_nNodesExclusions = 0;
+	m_nNodePoints = 0;
+
+	if (m_points)
+	{
+		delete m_points;
+		m_points = 0;
+	}
+	if (m_Ceilings)
+	{
+		delete m_Ceilings;
+		m_Ceilings = 0;
+	}
+	if (m_Exclusions)
+	{
+		delete m_Exclusions;
+		m_Exclusions = 0;
+	}
+}
+
+inline bool TWeatherGridArea::IsInArea(float x, float y, float radius) // FUNCTION: SHH 0x10f3e870
+{
+	float dx = x - m_center.x;
+	if (dx > m_radiusw + radius || dx < -m_radiusw - radius)
+		return false;
+	float dy = y - m_center.y;
+	if (dy > m_radiush + radius || dy < -m_radiush - radius)
+		return false;
+	return true;
+}
+
+inline bool TWeatherGridArea::SimpleCollide(const TWeatherGridArea& a) // FUNCTION: SHH 0x10f3ebe0
+{
+	float dx = a.m_center.x - m_center.x;
+	float combinedWidth = a.m_radiusw + m_radiusw;
+	if (dx > combinedWidth || dx < -combinedWidth)
+		return false;
+
+	float yDistance = a.m_center.y - m_center.y;
+	float combinedHeight = a.m_radiush + m_radiush;
+	if (yDistance > combinedHeight || yDistance < -combinedHeight)
+		return false;
+	return true;
+}
+
+inline void TWeatherGrid::ConstructQuadTrees(TVector2& min, TVector2& max) // FUNCTION: SHH 0x10f3ee20
+{
+	if (m_grid)
+	{
+		m_grid->Destroy();
+		delete m_grid;
+		m_grid = 0;
+	}
+	m_grid = new TWeatherGridTreeNodes;
+	m_grid->Construct(min, max);
+}
+inline TWeatherGridTreeNodes::TWeatherGridTreeNodes() // FUNCTION: SHH 0x10f3ef20
+{
+	m_points = 0;
+	m_Ceilings = 0;
+	m_Exclusions = 0;
+	m_nCeilingSurface = 0;
+	m_nExclusionSurface = 0;
+	m_nPoints = 0;
+	m_nNodesCeilings = 0;
+	m_nNodesExclusions = 0;
+	m_nNodePoints = 0;
+	m_height = 0.0f;
+	for (unsigned int i = 0; i < 4; i++)
+		m_Nodes[i] = 0;
+}
+
+inline void TWeatherGridTreeNodes::Construct(TVector2& min, TVector2& max) // STUB: SHH 0x10f3f010 // 766/766: same addsd xmm0,xmm1 vs xmm1,xmm0 on (max-min)/2.0+min.
+{
+	m_bounds.Construct(min, max);
+	unsigned int maxSize = static_cast<unsigned int>((m_bounds.m_radiusw > m_bounds.m_radiush) ? m_bounds.m_radiusw : m_bounds.m_radiush);
+	if (maxSize > 128)
+	{
+		TVector2 topLeft, topMid, center, botMid, midRight;
+		topLeft.x = min.x;
+		topLeft.y = static_cast<float>((max.y - min.y) / 2.0 + min.y);
+		topMid.x = static_cast<float>((max.x - min.x) / 2.0 + min.x);
+		topMid.y = max.y;
+		center.x = topMid.x;
+		center.y = topLeft.y;
+		botMid.x = topMid.x;
+		botMid.y = min.y;
+		midRight.x = max.x;
+		midRight.y = topLeft.y;
+
+		m_Nodes[0] = new TWeatherGridTreeNodes;
+		m_Nodes[0]->Construct(topLeft, topMid);
+		m_Nodes[1] = new TWeatherGridTreeNodes;
+		m_Nodes[1]->Construct(min, center);
+		m_Nodes[2] = new TWeatherGridTreeNodes;
+		m_Nodes[2]->Construct(center, max);
+		m_Nodes[3] = new TWeatherGridTreeNodes;
+		m_Nodes[3]->Construct(botMid, midRight);
+	}
+}
+
+
+inline bool TWeatherGridTreeNodes::GetFitNode(TVector& p, TWeatherGridTreeNodes** node) // FUNCTION: SHH 0x10f3e790
+{
+	if (*node)
+		return true;
+	if (!m_bounds.IsInArea(p.x, p.z, 0.0f))
+		return false;
+
+	int leaf = 1;
+	for (unsigned int i = 0; i < 4; i++)
+	{
+		if (m_Nodes[i])
+		{
+			leaf = 0;
+			m_Nodes[i]->GetFitNode(p, node);
+			if (*node)
+				return true;
+		}
+	}
+	if (leaf)
+		*node = this;
+	return true;
+}
+
+inline bool TWeatherGridTreeNodes::GetFitNode(TWeatherGridArea& p, TWeatherGridTreeNodes** node) // FUNCTION: SHH 0x10f3e980
+{
+	if (*node)
+		return true;
+	if (m_bounds.Collide(p) != TWeatherGridArea::Contained)
+		return false;
+
+	int leaf = 1;
+	for (unsigned int i = 0; i < 4; i++)
+	{
+		if (m_Nodes[i])
+		{
+			if (m_Nodes[i]->GetFitNode(p, node))
+				leaf = 0;
+			if (*node)
+				return true;
+		}
+	}
+	if (leaf)
+		*node = this;
+	return true;
+}
+
+inline unsigned int TWeatherGridArea::Collide(const TWeatherGridArea& a) // FUNCTION: SHH 0x10f3ea50
+{
+	if (!SimpleCollide(a))
+		return 0;
+
+	unsigned int sides = 0;
+	if (a.m_center.x - a.m_radiusw <= m_center.x - m_radiusw)
+		sides |= CrossesLeft;
+	if (a.m_center.x + a.m_radiusw >= m_center.x + m_radiusw)
+		sides |= CrossesRight;
+	if (a.m_center.y - a.m_radiush <= m_center.y - m_radiush)
+		sides |= CrossesBottom;
+	if (a.m_center.y + a.m_radiush >= m_center.y + m_radiush)
+		sides |= CrossesTop;
+	if (!sides)
+		sides = Contained;
+	return sides;
+}
+
+inline void TWeatherGridTreeNodes::RetriveNodeCounts() // FUNCTION: SHH 0x10f3ed00
+{
+	m_nNodesCeilings += m_nCeilingSurface;
+	m_nNodesExclusions += m_nExclusionSurface;
+	m_nNodePoints += m_nPoints;
+	for (unsigned int i = 0; i < 4; i++)
+	{
+		if (m_Nodes[i])
+		{
+			m_Nodes[i]->RetriveNodeCounts();
+			m_nNodesCeilings += m_Nodes[i]->m_nNodesCeilings;
+			m_nNodesExclusions += m_Nodes[i]->m_nNodesExclusions;
+			m_nNodePoints += m_Nodes[i]->m_nNodePoints;
+		}
+	}
+}
 
 #endif

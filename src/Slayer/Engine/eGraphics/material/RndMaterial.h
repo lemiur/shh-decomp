@@ -343,7 +343,7 @@ public:
 	static TRndMaterialSortingGroupType StringToSortingGroupType(const char* str); // rndmaterial.cpp:2031
 	static const TArray<char const *>& GetSortingGroupTypeStrings(); // rndmaterial.cpp:2045
 	virtual bool PreProcessVisualHints(TRndRenderable* pRenderable); // vtbl slot 5, rndmaterial.hpp:7
-private:
+private: friend struct TRndImm;
 	virtual void Render(TRndRenderable*) = 0; // vtbl slot 6
 	virtual void Enable() = 0; // vtbl slot 7
 }; // sizeof 0x94

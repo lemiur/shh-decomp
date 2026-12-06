@@ -5,10 +5,10 @@
 #include "AIAttributes.h"
 #include "GObjects/AI.h"
 #include "AIBrain.h"
-
-
-
-
+#include "GObjects/ICharacter.h"
+#include "../GScriptCore/ScriptCharacter.h"
+#include "AIMovement.h"
+#include "../GHavokPhysics/HavokPhantom.h"
 
 
 
@@ -97,133 +97,119 @@ unsigned int TAIMovementControllerIMSInteract::Evaluate(bool bControllersBypasse
 
 bool TAIMovementControllerIMSInteract::TestForIMSInteract() // STUB: SHH 0x1069f890
 {
+	if (m_pAI->GetCharacter()->m_pInteractiveMesh)
+	{
+		return false;
+	}
 
-	// Recover mesh selection, approach checks and interaction state.
+	if (!m_pAI->GetMovement()->IsMoving())
+	{
+		return false;
+	}
+
+	float fIMSInteractAngle = m_fIMSInteractAngle;
+	const TVector& vCurrentPos = m_pAI->GetPosition();
+
+	static TVector vLastPos(TVector::ZERO);
+	static unsigned int numFramesStalled = 0;
+
+	if (!m_pAI->m_pCharacter->m_pInteractiveMesh && vLastPos.IsNonZero())
+	{
+		float fDiffSq = (vCurrentPos - vLastPos).LengthSquared();
+		if (fDiffSq < 2.0)
+		{
+			numFramesStalled++;
+		}
+		else
+		{
+			numFramesStalled = 0;
+		}
+		if (numFramesStalled > 15)
+		{
+			fIMSInteractAngle = 180.0f;
+		}
+	}
+
+	vLastPos = vCurrentPos;
+
+	TInteractiveMeshInfo info;
+	TInteractiveMeshManager::GetSingleton()->GetCharacterIMSInfo(m_pAI->m_pCharacter, info);
+
+	TArray<TInteractiveMeshEntry>& dReady = info.m_dReady;
+	TArray<TInteractiveMeshEntry>& dUsable = info.m_dUsable;
+
+	if (!dReady.Length() && !dUsable.Length())
+	{
+		return false;
+	}
+
+	IInteractiveMesh* pMesh = 0;
+	TInteractiveMeshBound* pBound = 0;
+	float nearestAngle = 1e38f;
+
+	if (dUsable.Length())
+	{
+		pMesh = dUsable[0].m_pInteractiveMesh;
+		pBound = dUsable[0].m_pInteractiveBound;
+		nearestAngle = dUsable[0].m_angle;
+
+		if (dUsable.Length() > 1)
+		{
+			for (int i = 1; i < dUsable.Length(); i++)
+			{
+				if (dUsable[i].m_angle < nearestAngle)
+				{
+					nearestAngle = dUsable[i].m_angle;
+					pMesh = dUsable[i].m_pInteractiveMesh;
+					pBound = dUsable[i].m_pInteractiveBound;
+				}
+			}
+		}
+	}
+	else if (dReady.Length())
+	{
+		pMesh = dReady[0].m_pInteractiveMesh;
+		pBound = dReady[0].m_pInteractiveBound;
+		nearestAngle = dReady[0].m_angle;
+
+		if (dReady.Length() > 1)
+		{
+			for (int i = 1; i < dReady.Length(); i++)
+			{
+				if (dReady[i].m_angle < nearestAngle)
+				{
+					nearestAngle = dReady[i].m_angle;
+					pMesh = dReady[i].m_pInteractiveMesh;
+					pBound = dReady[i].m_pInteractiveBound;
+				}
+			}
+		}
+	}
+
+	if (dUsable.Length() && nearestAngle <= fIMSInteractAngle)
+	{
+		if (pMesh != m_pAI->m_pCharacter->GetLastInteractiveMesh() || pMesh->m_timeSinceLastUsed > 0.0)
+		{
+			pMesh->StartInteraction(m_pAI->m_pCharacter->GetID(), pBound->m_pPhantom->GetID(), -1, -1, false, false);
+			return true;
+		}
+	}
 
 	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
-void TAIMovementControllerIMSInteract::DebugText(TArray<TString>& text, TAI* pAI) const // STUB: SHH 0x1069ff80
+void TAIMovementControllerIMSInteract::DebugText(TArray<TString>& text, TAI* pAI) const // FUNCTION: SHH 0x1069ff80
 {
-
-
-	// Recover the controller diagnostic text.
-
-
-
+	if (pAI->m_pCharacter->m_script->IMS_IsUsingIMS(0))
+	{
+		text.Add(TString("Using IMS %d", pAI->m_pCharacter->m_pInteractiveMesh->GetID()));
+	}
 }
 
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x106a0290 ??_GTAIMovementControllerIMSInteract@@UAEPAXI@Z
-// STUB: SHH 0x106a02d0 ??1TInteractiveMeshInfo@@QAE@XZ
+// FUNCTION: SHH 0x106a02d0 ??1TInteractiveMeshInfo@@QAE@XZ
 
 // FUNCTION: SHH 0x106a0330 ??0?$TArray@UTInteractiveMeshEntry@@@@QAE@XZ
 template TArray<TInteractiveMeshEntry>::TArray();

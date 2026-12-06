@@ -68,7 +68,7 @@ public:
 	static void SetRenderTarget(const TRndFrameBuffer& newFrameBuffer, const bool bSetViewport);
 	static void SetDepthMinMax(const float minz, const float maxz);
 	static const TMatrix4& GetCameraMatrix() { return s_cameraMtx; }
-	static const TMatrix4& GetViewMatrix();
+	static const TMatrix4& GetViewMatrix() { return s_viewMtx; }
 	static const TMatrix4& GetInvWorldViewMatrix();
 	static const TMatrix4& GetWorldViewMatrix();
 	static const TMatrix4x4& GetWorldViewProjMatrix()
@@ -77,19 +77,19 @@ public:
 			Update();
 		return s_worldViewProjMtx;
 	}
-	static const TMatrix4x4& GetProjectionMatrix();
+	static const TMatrix4x4& GetProjectionMatrix() { return s_baseProjMtx; }
 	static const TMatrix4x4& GetScreenMatrix();
 	static const TMatrix4x4& GetScreenViewportMatrix();
 	static const TRectangle& GetViewport() { return s_viewport; }
 	static const TRectangle& GetHardwareViewport();
-	static const TVector4& GetViewportConstants();
-	static const TMatrix4x4& GetShaderCameraMatrix();
+	static const TVector4& GetViewportConstants() { return s_vpMtxConstants; }
+	static const TMatrix4x4& GetShaderCameraMatrix() { if (s_mtxDirty) Update(); return s_shaderCameraMtx; }
 	static const TMatrix4x4& GetShaderViewMatrix() { if (s_mtxDirty) Update(); return s_shaderViewMtx; }
 	static const TMatrix4x4& GetShaderViewProjMatrix();
 	static const TMatrix4x4& GetShaderInvWorldViewMatrix();
-	static const TMatrix4x4& GetShaderWorldViewMatrix();
+	static const TMatrix4x4& GetShaderWorldViewMatrix() { if (s_mtxDirty) Update(); return s_shaderWorldViewMtx; }
 	static const TMatrix4x4& GetShaderScreenMatrix() { if (s_mtxDirty) Update(); return s_shaderWorldViewProjMtx; }
-	static const TMatrix4x4& GetShaderScreenViewportMatrix();
+	static const TMatrix4x4& GetShaderScreenViewportMatrix() { if (s_mtxDirty) Update(); return s_shaderViewProjMatrixWithViewport; }
 	static const TMatrix4x4& GetShaderProjMatrix();
 	static const TRndTexture* GetRenderTarget(const int);
 	static const TRndTexture* GetDepthTarget();

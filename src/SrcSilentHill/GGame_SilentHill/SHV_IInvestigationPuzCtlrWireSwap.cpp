@@ -2060,6 +2060,96 @@ void IInvestigationPuzzle_WireUnhide::Prop_Serialize() // FUNCTION: SHH 0x10e93f
 	pProp->SetHelpText("Integer value: 1 to 5 corresponds with entries in the puzzle XML file.");
 }
 
+#include "../../SrcCore/GCore/GObjects/TInstRenderData.h"
+#include "SHV_ISilentHillGuiManager.h"
+#include "SHV_UIScript.h"
+#include "SHV_SHELL_GameScript.h"
+#include "../../SrcCore/GCore/MouseCursor.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+
+void IInvestigationPuzzle_WireUnhide::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10e94030
+{
+	IEntity::SlayEd_QueryDrawInfo(dList);
+	dList.Add(new TInstRenderDataLink(this, m_pPuzController.GetPtr(), g_colorBlue, true, 1.0f, false));
+	TString str("%d", m_nWireIdx);
+	dList.Add(new TInstRenderData3DText(str, TVector2(12.0f, 3.0f)));
+}
+
+void IInvestigationPuzzle_WireSwap::DisplayActions() // FUNCTION: SHH 0x10e8f9c0
+{
+	if (!IInvestigation::GetActiveInvestigation())
+		return;
+	if (IInvestigation::GetActiveInvestigation()->GetPuzzleController() != this)
+		return;
+	if (!IInvestigation::GetActiveInvestigation()->IsPuzzleActive())
+	{
+		if (m_nDisplayState != 0)
+		{
+			switch (m_nDisplayState)
+			{
+			case 1:
+				static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->HelpButton_Deactivate(4);
+				break;
+			case 2:
+				static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->HelpButton_Deactivate(3);
+				break;
+			}
+			m_nDisplayState = 0;
+			m_eMoveState = MOVE_STATE_DISPLAY_INVITE;
+		}
+		return;
+	}
+
+	_UI::IUIManager* pUImgr = _UI::IUIManager::Instance();
+	TIDString tidsWireSrc("IDS_INVESTIGATION_WIRE_SOURCE");
+	TIDString tidsWireDst("IDS_INVESTIGATION_WIRE_DEST");
+	TIDString tidsWireSel("IDS_INVESTIGATION_WIRE_SELECT");
+	TIDString tidsWireBack("IDS_INVESTIGATION_WIRE_BACK");
+	TIDString tidsWireConnect("IDS_INVESTIGATION_WIRE_CONNECT");
+	TIDString tidsSwitch("IDS_INVESTIGATION_WIRE_SWITCH");
+
+	switch (m_eMoveState)
+	{
+	case MOVE_STATE_DISPLAY_INVITE:
+		m_nDisplayState = 1;
+		if (static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) && !static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
+		{
+			TArray<TUIHelpButtonData> dButtonList;
+			dButtonList.Add(TUIHelpButtonData(5, tidsWireSel));
+			dButtonList.Add(TUIHelpButtonData(4, tidsSwitch));
+			static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->HelpButton_Activate(dButtonList);
+		}
+		m_eMoveState = MOVE_STATE_WAITING;
+		break;
+	case MOVE_STATE_WAITING:
+		break;
+	case MOVE_STATE_SWITCH_ON:
+		if (GetPuzzleControllerData()->m_nSwitchState == TXMLWireSwapPuzzleControllerData::SWITCH_TURN_ON)
+			static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->HelpButton_Deactivate(4);
+		break;
+	case MOVE_STATE_STARTED_MOVE:
+		static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->HelpButton_Deactivate(4);
+		break;
+	case MOVE_STATE_INVITE_CONNECT:
+		m_nDisplayState = 2;
+		if (!static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
+		{
+			TArray<TUIHelpButtonData> dButtonList;
+			dButtonList.Add(TUIHelpButtonData(5, tidsWireConnect));
+			static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->HelpButton_Activate(dButtonList);
+		}
+		m_eMoveState = MOVE_STATE_WAITING_FOR_MOVE;
+		break;
+	case MOVE_STATE_WAITING_FOR_MOVE:
+		break;
+	case MOVE_STATE_FADING_OUT_ALREADY_ATTACHED:
+		static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->HelpButton_Deactivate(3);
+		break;
+	}
+}
+
+// FUNCTION: SHH 0x10e94280 static ValidateName
+
 
 
 

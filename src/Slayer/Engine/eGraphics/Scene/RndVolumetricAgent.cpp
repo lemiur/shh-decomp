@@ -31,6 +31,13 @@ void TRndVolumetricAgent::PreAllocateTextures() // FUNCTION: SHH 0x1113fc90
 	}
 }
 
+#include "../ViewportFX/RndVFXManager.h"
+#include "../platform_specific/dx9/RndProfile_DX9.hpp"
+#include "../../../Standard/StdStatistics.h"
+#include "../../../Standard/StdString.h"
+#include "RndCamera.hpp"
+static bool s_clearBackBuffer; // GLOBAL: SHH 0x11e57f54
+
 
 
 
@@ -126,8 +133,69 @@ void TRndVolumetricAgent::SetupVolAttenParams(bool directionAttenEnabled, float 
 
 
 
-void TRndVolumetricAgent::PrepareForVolumetricRendering(TRndTexture* pPenetrationBuffer, unsigned int windowWidth, unsigned int windowHeight, float defaultminz, float defaultmaxz, float densityScale, float densityPower, float densityClamp, float attenuationRange, float attenuationPower, float currentRangeScale, float currentRangeShift, unsigned int volumetricDensityAttenParamsReg, unsigned int volLightAttenReg, unsigned int rangeRescaleReg) // STUB: SHH 0x1113ffe0 // PC viewport, render-target and shader state sequence needs recovery.
+void TRndVolumetricAgent::PrepareForVolumetricRendering(TRndTexture* pPenetrationBuffer, unsigned int windowWidth, unsigned int windowHeight, float defaultminz, float defaultmaxz, float densityScale, float densityPower, float densityClamp, float attenuationRange, float attenuationPower, float currentRangeScale, float currentRangeShift, unsigned int volumetricDensityAttenParamsReg, unsigned int volLightAttenReg, unsigned int rangeRescaleReg) // STUB: SHH 0x1113ffe0 // AlphaTestEnable_Set inlines here where retail hits /Ob1 inline budget one call earlier.
 {
+	pPenetrationBuffer->SetDiscardFlag();
+	{
+		TRndFrameBuffer fb;
+		fb.SetRenderTarget(0, pPenetrationBuffer, 0, (eRndCubeFaceID)0, true);
+		TRndCameraState::SetRenderTarget(fb, false);
+	}
+
+	TRndCameraState::SetViewport(TRectangle(0.0f, 0.0f, (float)windowWidth, (float)windowHeight), false, defaultminz, defaultmaxz);
+	TRndDriver::ClearFrameBuffer(1, TColor(255, 0, 0, 0), 1.0f, 0);
+	TRndDriver::SetDepthTexture(0, TRndDisplayManager::GetDefaultDepthBuffer(), false);
+
+	TRndDriver::BlendFunc_Set(2, 1, 2, 2, 1, 1);
+	TRndDriver::BlendEnable_Set(1);
+	TRndDriver::DepthTest_Set(0, 0);
+	TRndDriver::AlphaTestEnable_Set(0);
+	TRndDriver::ZBias_Set(0.0f, 0.0f);
+
+	TRndDriver::SetVertexShader(gpVShaderFogBuffer);
+	TRndDriver::SetPixelShader(gpPShaderFogBuffer);
+
+	TRndDriver::SetVertexShaderConstant(0, (const float*)&TRndCameraState::GetShaderScreenMatrix(), 0, 1, 4);
+	TRndDriver::SetVertexShaderConstant(0xda, (const float*)&TRndCameraState::GetShaderWorldViewMatrix(), 0, 1, 3);
+
+	float depthCoefficients[4];
+	TRndCameraState::GetDepthCoefficients(depthCoefficients[0], depthCoefficients[1], depthCoefficients[2], depthCoefficients[3]);
+	TRndDriver::SetPixelShaderConstant(0x6d, depthCoefficients, 0, 1, 1);
+
+	const TMatrix4& cameraMtx = TRndCameraState::GetCameraMatrix();
+	TRndDriver::SetPixelShaderConstant(0, (const float*)&cameraMtx.rl, 0, 1, 1);
+	TRndDriver::SetPixelShaderVPOSToUVScaleConstant(0x6f, pPenetrationBuffer->Height(), windowWidth, windowHeight);
+
+	float densityAttenuationParams[4] = { (float)(1.0 / densityScale), densityPower, densityClamp, 0.0f };
+	TRndDriver::SetPixelShaderConstant(volumetricDensityAttenParamsReg, densityAttenuationParams, 0, 1, 1);
+
+	float lightAttenuationParams[4] = { (float)(1.0 / attenuationRange), attenuationPower, 0.0f, 0.0f };
+	TRndDriver::SetPixelShaderConstant(volLightAttenReg, lightAttenuationParams, 0, 1, 1);
+
+	SetRangeRescaleConstant(currentRangeScale, currentRangeShift, rangeRescaleReg);
+
+	TRndMaterial::SetupFogConstants(0xd3, 0x5e, (TRndFinalBlendType)3);
+
+	float fogConstants[4] = { 0.0f, TRndMaterial::s_fogDensity };
+	TRndDriver::SetPixelShaderConstant(0x5d, fogConstants, 0, 1, 1);
+
+	float fogVolConstants[4] = { TRndMaterial::s_fogVolFarPlane, 0.0f, 0.0f, 0.0f };
+	TRndDriver::SetPixelShaderConstant(0x73, fogVolConstants, 0, 1, 1);
+
+	float viewport[4] = {
+		(float)(1.0 / TRndCameraState::GetViewportConstants().x),
+		(float)(1.0 / TRndCameraState::GetViewportConstants().y),
+		-TRndCameraState::GetViewportConstants().z,
+		-TRndCameraState::GetViewportConstants().w
+	};
+	const TMatrix4x4& projMatrix = TRndCameraState::GetProjectionMatrix();
+	float invProjectionScales[2] = { (float)(1.0 / projMatrix.rx.x), (float)(1.0 / projMatrix.ry.y) };
+
+	TRndDriver::SetPixelShaderConstant(0x74, viewport, 0, 1, 1);
+	TRndDriver::SetPixelShaderConstant(0x75, invProjectionScales, 0, 1, 1);
+
+	const TMatrix4x4& invViewMatrix = TRndCameraState::GetShaderCameraMatrix();
+	TRndDriver::SetPixelShaderConstant(0x76, (const float*)&invViewMatrix, 0, 1, 4);
 }
 
 
@@ -142,172 +210,115 @@ void TRndVolumetricAgent::PrepareForVolumetricRendering(TRndTexture* pPenetratio
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void TRndVolumetricAgent::RenderIntoPenetrationBuffer(TRndRenderable* pRenderable, const TVector& origin, const TVector& shineDir, unsigned int volOriginReg, unsigned int writeoutMaskReg, unsigned int volumetricZReg) // STUB: SHH 0x111404a0 // The penetration pass's vertex constants and depth write masks need recovery.
+void TRndVolumetricAgent::RenderIntoPenetrationBuffer(TRndRenderable* pRenderable, const TVector& origin, const TVector& shineDir, unsigned int volOriginReg, unsigned int writeoutMaskReg, unsigned int volumetricZReg) // STUB: SHH 0x111404a0 // 649/649 (99.2%): needs inline CullMode_Set body in RndStateStack_DX9.hpp for two 12B frame slots.
 {
+	TRndDriver::SetPixelShaderConstant(volOriginReg, (const float*)&origin, 0, 1, 1);
+
+	pRenderable->PrepareRender();
+
+	TRndDriver::SetVertexShaderConstant(0, (const float*)&TRndCameraState::GetShaderScreenMatrix(), 0, 1, 4);
+	{
+		const TMatrix4* pWorldTransform = &((TRndDynamicRenderable*)pRenderable)->m_worldTransform[0];
+		static TMatrix4x4 transposedWorldTransform;
+		transposedWorldTransform.rx.x = pWorldTransform->rx.x;
+		transposedWorldTransform.rx.y = pWorldTransform->ry.x;
+		transposedWorldTransform.rx.z = pWorldTransform->rz.x;
+		transposedWorldTransform.rx.w = pWorldTransform->rl.x;
+		transposedWorldTransform.ry.x = pWorldTransform->rx.y;
+		transposedWorldTransform.ry.y = pWorldTransform->ry.y;
+		transposedWorldTransform.ry.z = pWorldTransform->rz.y;
+		transposedWorldTransform.ry.w = pWorldTransform->rl.y;
+		transposedWorldTransform.rz.x = pWorldTransform->rx.z;
+		transposedWorldTransform.rz.y = pWorldTransform->ry.z;
+		transposedWorldTransform.rz.z = pWorldTransform->rz.z;
+		transposedWorldTransform.rz.w = pWorldTransform->rl.z;
+		TRndDriver::SetVertexShaderConstant(4, (const float*)&transposedWorldTransform, 0, 1, 3);
+	}
+
+	TRndDriver::SetPixelShaderConstant(volumetricZReg, (const float*)&shineDir, 0, 1, 1);
+
+	static float maskAdditive[4] = { 1.0f, 0.0f, 0.0f, 0.0f };
+	TRndDriver::SetPixelShaderConstant(writeoutMaskReg, maskAdditive, 0, 1, 1);
+	TRndDriver::CullMode_Set(3);
+	pRenderable->Render();
+
+	static float maskSubtractive[4] = { 0.0f, 1.0f, 0.0f, 0.0f };
+	TRndDriver::SetPixelShaderConstant(writeoutMaskReg, maskSubtractive, 0, 1, 1);
+	TRndDriver::CullMode_Set(2);
+	pRenderable->Render();
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+struct TVolumetricRenderingPass
+{
+	enum {
+		MAX_RENDERABLES_PER_PASS = 128,
+	};
+	enum {
+		MAX_RENDERING_PASSES = 16,
+	};
+	float m_depthBufMin;
+	float m_depthBufMax;
+	float m_densityScale;
+	float m_densityPower;
+	float m_densityClamp;
+	float m_attenuationRange;
+	float m_attenuationPower;
+	TVector m_color;
+	unsigned int m_numRenderables;
+	unsigned int m_totalComplexity;
+	TRndVolumetric* m_pVols[128];
+
+	TVolumetricRenderingPass() { m_depthBufMin = FLT_MAX; m_depthBufMax = -FLT_MAX; m_numRenderables = 0; m_totalComplexity = 0; }
+
+	void AddInitial(TRndVolumetric* pVol, float depthBufMin, float depthBufMax) // FUNCTION: SHH 0x11141a80
+	{
+		m_depthBufMin = depthBufMin;
+		m_depthBufMax = depthBufMax;
+		m_totalComplexity = pVol->GetDepthComplexity();
+		m_densityClamp = pVol->GetDensityClamp();
+		m_densityScale = pVol->GetDensityScale();
+		m_densityPower = pVol->GetDensityPower();
+		m_color = pVol->GetColor();
+		m_attenuationRange = pVol->GetAttenuationRange();
+		m_attenuationPower = pVol->GetAttenuationPower();
+		Add(pVol, depthBufMin, depthBufMax);
+	}
+
+	bool DoVolumetricParamsMatch(TRndVolumetric* pVol) // FUNCTION: SHH 0x11141bd0
+	{
+		return m_densityClamp == pVol->GetDensityClamp() &&
+			m_densityScale == pVol->GetDensityScale() &&
+			m_densityPower == pVol->GetDensityPower() &&
+			m_color == pVol->GetColor() &&
+			m_attenuationPower == pVol->GetAttenuationPower() &&
+			m_attenuationRange == pVol->GetAttenuationRange();
+	}
+
+	void Add(TRndVolumetric* pVol, float depthBufMin, float depthBufMax) // FUNCTION: SHH 0x11141da0
+	{
+		if (depthBufMin > depthBufMax)
+		{
+			float temp = depthBufMin;
+			depthBufMin = depthBufMax;
+			depthBufMax = temp;
+		}
+		if (depthBufMax > m_depthBufMax)
+			m_depthBufMax = depthBufMax;
+		if (depthBufMin < m_depthBufMin)
+			m_depthBufMin = depthBufMin;
+		ASSERT(pVol->GetDensityClamp() == m_densityClamp);
+		ASSERT(pVol->GetDensityScale() == m_densityScale);
+		ASSERT(pVol->GetDensityPower() == m_densityPower);
+		ASSERT(pVol->GetColor() == m_color);
+		ASSERT(pVol->GetAttenuationPower() == m_attenuationPower);
+		ASSERT(pVol->GetAttenuationRange() == m_attenuationRange);
+		m_pVols[m_numRenderables] = pVol;
+		m_numRenderables++;
+		m_totalComplexity += pVol->GetDepthComplexity();
+		if (m_totalComplexity > 16.0)
+			m_totalComplexity = 16;
+	}
+};
 
 
 
@@ -365,14 +376,18 @@ void TRndVolumetricAgent::FitRenderPassIntoPrecisionRange(const TVolumetricRende
 
 
 
-float TRndVolumetricAgent::SimulatePixelShaderCalcs(TRndVolumetric* pVol, const TVector& worldPos, const TVector& eyePos) // STUB: SHH 0x11140740 // The projected Z computation needs the verified PC matrix and vector temporary layout.
+float TRndVolumetricAgent::SimulatePixelShaderCalcs(TRndVolumetric* pVol, const TVector& worldPos, const TVector& eyePos) // FUNCTION: SHH 0x11140740
 {
 	TMatrix4 worldMtx(pVol->m_worldTransform[0]);
 	TRndCameraState::SetWorldMtx(&worldMtx);
 	TVector4 pos;
-	pos.Set(worldPos.x, worldPos.y, worldPos.z, 1.0f);
+	pos.x = worldPos.x;
+	pos.y = worldPos.y;
+	pos.z = worldPos.z;
+	pos.w = 1.0f;
 	TVector4 proj = TRndCameraState::GetWorldViewProjMatrix() * pos;
-	return proj.z;
+	float outputDepth = proj.w;
+	return outputDepth;
 }
 
 
@@ -436,8 +451,32 @@ void TRndVolumetricAgent::RenderVolumetricPassIntoPenetrationBuffer(const TVolum
 
 
 
-void TRndVolumetricAgent::ApplyVolumetricPenetrationToBackBuffer(const TVolumetricRenderingPass* pVolumetricPass, unsigned int bufferHeight, unsigned int windowWidth, unsigned int windowHeight, float currentRangeScale) // STUB: SHH 0x111409e0 // Compositing state and fullscreen quad arguments need reconstruction.
+void TRndVolumetricAgent::ApplyVolumetricPenetrationToBackBuffer(const TVolumetricRenderingPass* pVolumetricPass, unsigned int bufferHeight, unsigned int windowWidth, unsigned int windowHeight, float currentRangeScale) // FUNCTION: SHH 0x111409e0
 {
+	TRndCameraState::SetRenderTarget(TRndFrameBuffer(TRndDisplayManager::GetBackBufferRenderTarget(), false), true);
+	TRndDriver::SetPixelShader(gpPShaderFullScreen);
+	TRndDriver::SetPixelShaderVPOSToUVScaleConstant(0x6f, bufferHeight, windowWidth, windowHeight);
+
+	TVector color(pVolumetricPass->m_color);
+	TRndDriver::SetPixelShaderConstant(0x70, (const float*)&color, 0, 1, 1);
+
+	float densityAttenuationParams[4] = {
+		(float)(1.0 / pVolumetricPass->m_densityScale / currentRangeScale),
+		pVolumetricPass->m_densityPower,
+		pVolumetricPass->m_densityClamp,
+		0.0f
+	};
+	TRndDriver::SetPixelShaderConstant(0x6c, densityAttenuationParams, 0, 1, 1);
+
+	TRndDriver::CullMode_Set(1);
+	TRndDriver::BlendEnable_Set(1);
+	TRndDriver::SetTexture(1, gpPenetrationBuffer);
+	TRndDriver::SetSamplerState(1, (TRndSamplerState)0x10, 3);
+	TRndDriver::SetSamplerState(1, (TRndSamplerState)0x21, 3);
+	TRndDriver::SetSamplerState(1, (TRndSamplerState)0x54, 1);
+	TRndDriver::SetSamplerState(1, (TRndSamplerState)0x65, 1);
+	TRndDriver::SetSamplerState(1, (TRndSamplerState)0x76, 0);
+	TRndVFX::DrawQuad(0.0f, 0.0f, 1.0f, 1.0f);
 }
 
 
@@ -493,8 +532,145 @@ void TRndVolumetricAgent::ApplyVolumetricPenetrationToBackBuffer(const TVolumetr
 
 
 
-void TRndVolumetricAgent::Execute() // STUB: SHH 0x11140bc0 // Pass grouping and target operations need reconstruction.
+void TRndVolumetricAgent::Execute() // FUNCTION: SHH 0x11140bc0
 {
+	TRndCamera* pCurrentCamera = TRndCameraState::GetCurrent();
+	if (pCurrentCamera->IsReflection())
+		return;
+
+	bool bailOut = true;
+	for (unsigned int index = 0; index < m_numInputLists; ++index)
+	{
+		TRndSceneList* pList = m_pInputLists[index];
+		if (pList)
+		{
+			TRndSceneLink* runner = pList->m_renderableList.GetHead();
+			if (runner)
+			{
+				bailOut = false;
+			}
+		}
+	}
+	if (bailOut)
+		return;
+
+	s_pRenderTargetGroup->Enable();
+	TRndCamera* pCam = TRndCameraState::GetCurrent();
+	float nearPlane = pCam->GetNearClip();
+	float farPlane = pCam->GetFarClip();
+	TRndCameraState::BeginContext(0, false);
+
+	float defaultminz;
+	float defaultmaxz;
+	TRndCameraState::GetDepthMinMax(defaultminz, defaultmaxz);
+
+	unsigned int numPasses = 0;
+	TVolumetricRenderingPass renderingPass[TVolumetricRenderingPass::MAX_RENDERING_PASSES];
+
+	if (s_clearBackBuffer)
+	{
+		TRndDriver::ClearFrameBuffer(1, TColor(0, 0, 0, 0), 1.0f, 0);
+	}
+
+	TMatrix4 viewMatrix(TRndCameraState::GetViewMatrix());
+	for (unsigned int index = 0; index < m_numInputLists; ++index)
+	{
+		TRndSceneList* pList = m_pInputLists[index];
+		if (pList)
+		{
+			TRndSceneLink* runner = pList->m_renderableList.GetHead();
+			while (runner)
+			{
+				TRndSceneLink* pNext = runner->m_pNext;
+				if (runner->m_type == 2)
+				{
+					TRndRenderable* pRenderable = (TRndRenderable*)runner->m_pData;
+					ASSERT(pRenderable->GetRenderableType()==RND_RENDERABLE_VOLUMETRIC);
+					TRndVolumetric* pVolumetricRenderable = (TRndVolumetric*)pRenderable;
+					float depthbufMin;
+					float depthbufMax;
+					CalcFinalPixelValueRange(pVolumetricRenderable, viewMatrix, depthbufMin, depthbufMax);
+
+					bool added = false;
+					for (unsigned int pass = 0; pass < numPasses; ++pass)
+					{
+						TVolumetricRenderingPass& thisPass = renderingPass[pass];
+						if (thisPass.DoVolumetricParamsMatch(pVolumetricRenderable))
+						{
+							thisPass.Add(pVolumetricRenderable, depthbufMin, depthbufMax);
+							added = true;
+						}
+					}
+
+
+
+
+
+
+
+
+					if (!added)
+					{
+						ASSERT(numPasses < TVolumetricRenderingPass::MAX_RENDERING_PASSES);
+						renderingPass[numPasses].AddInitial(pVolumetricRenderable, depthbufMin, depthbufMax);
+						numPasses++;
+					}
+				}
+				else
+				{
+
+					ASSERT(FALSE);
+				}
+				runner = pNext;
+			}
+		}
+	}
+
+	for (unsigned int pass = 0; pass < numPasses; ++pass)
+	{
+		const TVolumetricRenderingPass& thisPass = renderingPass[pass];
+		float currentRangeScale = 1.0f;
+		float currentRangeShift = 0.0f;
+		FitRenderPassIntoPrecisionRange(thisPass, currentRangeScale, currentRangeShift);
+
+		static bool s_bLogDebugInfo = false;
+		if (s_bLogDebugInfo)
+		{
+			Log(TString("pass %d: vols: %d range: %f - %f rangeScale: %f rangeShift: %f",
+				pass, thisPass.m_numRenderables, thisPass.m_depthBufMin, thisPass.m_depthBufMax,
+				currentRangeScale, currentRangeShift));
+		}
+
+		PrepareForVolumetricRendering(gpPenetrationBuffer, gpPenetrationBuffer->Width(), gpPenetrationBuffer->Height(),
+			defaultminz, defaultmaxz, thisPass.m_densityScale, thisPass.m_densityPower, thisPass.m_densityClamp,
+			thisPass.m_attenuationRange, thisPass.m_attenuationPower, currentRangeScale, currentRangeShift,
+			0x6c, 0x6b, 0x71);
+
+		TRndProfile::BeginGPUSample("Volumetric Agent - Penetrate");
+		RenderVolumetricPassIntoPenetrationBuffer(&thisPass);
+		TRndProfile::EndGPUSample();
+
+		{
+			static TIDString __s_statName("Total volumetric full-screen passes");
+			static TStatisticsManager::TStatisticsNode* __s_pStatNode = 0;
+			__s_pStatNode = TStatisticsManager::Increment(__s_pStatNode, __s_statName, ESTATCATEGORY_RENDER_SCENE_MANAGEMENT, 1);
+		}
+
+		unsigned int width = TRndDisplayManager::GetBackBufferRenderTarget()->Width();
+		unsigned int height = TRndDisplayManager::GetBackBufferRenderTarget()->Height();
+
+		TRndProfile::BeginGPUSample("Volumetric Agent - Accumulate");
+		ApplyVolumetricPenetrationToBackBuffer(&thisPass, height, width, height, currentRangeScale);
+		TRndProfile::EndGPUSample();
+	}
+
+	TRndCameraState::EndContext();
+	s_pRenderTargetGroup->Disable();
+
+	for (unsigned int index = 0; index < m_numInputLists; ++index)
+	{
+		m_pInputLists[index] = 0;
+	}
 }
 
 
@@ -791,6 +967,3 @@ void TRndVolumetricAgent::UnloadShaders() // FUNCTION: SHH 0x11141410
 	TRndShaderLib::ReleasePShader(gpPShaderFullScreen);
 }
 // FUNCTION: SHH 0x11141a40
-// STUB: SHH 0x11141a80 // Pass initialization needs the PC volumetric layout and natural use sites.
-// STUB: SHH 0x11141bd0 // Pass compatibility needs the PC volumetric layout and natural use sites.
-// STUB: SHH 0x11141da0 // Pass accumulation needs the PC volumetric layout and natural use sites.

@@ -164,6 +164,19 @@ int StdFile::SetPackMode(const TStdFileHandle* fileHandle, bool bEnable) // FUNC
 }
 
 
+int StdFile::SetStreamedMode(const TStdFileHandle* fileHandle, bool bEnable) // FUNCTION: SHH 0x100afc60
+{
+	if (!fileHandle)
+	{
+
+		ASSERTMSG(fileHandle != NULL, "Can not set a file to streamed mode until you have successfully opened the file.");
+		return -1;
+	}
+	TStdFileHandle* pWorkHandle = const_cast<TStdFileHandle*>(fileHandle);
+	pWorkHandle->m_bIsCompressed = bEnable; // PC stores streamed mode at +0x152 (X360 m_bIsCompressed).
+	return 0;
+}
+
 
 
 
@@ -196,19 +209,6 @@ int StdFile::SetFileCompressionType(const TStdFileHandle* fileHandle, ECompressi
 		}
 		else
 		{
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1687,7 +1687,7 @@ int StdFile::FindNext(int nHandle, _finddata64i32_t* pFindData) // FUNCTION: SHH
 
 
 
-// STUB: SHH 0x100afc60 ?SetStreamedMode@StdFile@@YAHPBUTStdFileHandle@@_N@Z // Retail writes the streamed-mode byte at +0x152, named m_bIsCompressed in the shared handle.
+
 
 int StdFile::FindClose(int nHandle) // FUNCTION: SHH 0x100b3460
 {

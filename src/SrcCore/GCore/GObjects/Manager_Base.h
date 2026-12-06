@@ -53,7 +53,7 @@ struct TStartupParameters {
 	bool loadShellMap; /* +0x001 */
 	bool flagLoadComplete; /* +0x002 */
 	const char* pLoadMap; /* +0x004 */
-	TStartupParameters(); // manager_base.h:44
+	TStartupParameters() { loadMapSequencer = true; loadShellMap = false; pLoadMap = 0; flagLoadComplete = true; } // manager_base.h:44
 }; // sizeof 0x8
 struct TStartupParameters;
 struct TMapSetParameters;

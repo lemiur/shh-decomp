@@ -215,7 +215,7 @@ inline void TRndProjectorLight::SetAttenuationType(TRndLightAttenuationType atte
 }
 
 // rndlight.h:218
-inline void TRndLight::SetName(const char* pName) // STUB: SHH 0x10e50670
+inline void TRndLight::SetName(const char* pName) // FUNCTION: SHH 0x10e50670
 {
 	m_name = TIDString(pName);
 	StrCpy(m_pName, pName);

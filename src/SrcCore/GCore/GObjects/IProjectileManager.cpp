@@ -47,7 +47,7 @@ INSTANCE_IMPLEMENT(TProjectileManager, IObject) // FUNCTION: SHH 0x104bb4b0 // F
 
 
 
-TProjectileTemplate* TProjectileTemplateController::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x104c1190
+inline TProjectileTemplate* TProjectileTemplateController::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x104c1190
 {
 	if (StrICmp(name, "WPTemplate") == 0)
 	{
@@ -83,16 +83,16 @@ TProjectileManager::~TProjectileManager() // FUNCTION: SHH 0x104bb650
 }
 
 
-void TProjectileManager::PreCache() // STUB: SHH 0x104bb790 // Blocked: enableBinaryXML sits at +0x81 in retail (StdGlobalParams.h), and retail passes the literal to PreCache by implicit conversion, which TIDString(const char*) makes ambiguous here.
+void TProjectileManager::PreCache() // FUNCTION: SHH 0x104bb790
 {
 
 	bool bBinary = IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryResourceExists("gameinfo\\weapons\\projectiles.xml", RESOURCETYPE_BINARY_XML);
 
 	if (bBinary)
 
-		IStandard->base.pIF->pRes->PreCache(TFileName("gameinfo\\weapons\\projectiles.xml", LOWERCASE), RESOURCETYPE_BINARY_XML, 0);
+		IStandard->base.pIF->pRes->PreCache("gameinfo\\weapons\\projectiles.xml", RESOURCETYPE_BINARY_XML, 0);
 	else
-		IStandard->base.pIF->pRes->PreCache(TFileName("gameinfo\\weapons\\projectiles.xml", LOWERCASE), RESOURCETYPE_XML, 0);
+		IStandard->base.pIF->pRes->PreCache("gameinfo\\weapons\\projectiles.xml", RESOURCETYPE_XML, 0);
 
 }
 
@@ -705,16 +705,16 @@ void TProjectileManager::CleanupSingleton() // FUNCTION: SHH 0x104bb760
 	ClearAndDelete(m_dpProjectiles);
 	ClearAndDelete(m_dpDeadProjectiles);
 }
-// STUB: SHH 0x104bfcc0 ??$XML_ElementInstanceList@UTProjectileTemplate@@UTProjectileTemplateController@@@TXMLPropertyFormatter@@QAEXABUTProjectileTemplateController@@AAU?$TArray@PAUTProjectileTemplate@@@@H@Z
+// FUNCTION: SHH 0x104bfcc0 ??$XML_ElementInstanceList@UTProjectileTemplate@@UTProjectileTemplateController@@@TXMLPropertyFormatter@@QAEXABUTProjectileTemplateController@@AAU?$TArray@PAUTProjectileTemplate@@@@H@Z
 #include "XMLDataLoader.hpp"
 template void TXMLPropertyFormatter::XML_ElementInstanceList<TProjectileTemplate, TProjectileTemplateController>(TProjectileTemplateController const&, TArray<TProjectileTemplate*>&, int);
 // FUNCTION: SHH 0x104c0660 ??$Res_DeserializeBinary@UTProjectileManager@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
 template void* TXMLDataLoader::Res_DeserializeBinary<TProjectileManager>(TArchive&, int, TFileName const&, void*);
 // FUNCTION: SHH 0x104c0b70 ??$Res_DeserializeText@UTProjectileManager@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
 template void* TXMLDataLoader::Res_DeserializeText<TProjectileManager>(TArchive&, int, TFileName const&, void*);
-// STUB: SHH 0x104c10a0 ??$XML_ElementInstanceList@UTProjectileTemplate@@UTProjectileTemplateController@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTProjectileTemplateController@@AAU?$TArray@PAUTProjectileTemplate@@@@H@Z
+// FUNCTION: SHH 0x104c10a0 ??$XML_ElementInstanceList@UTProjectileTemplate@@UTProjectileTemplateController@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTProjectileTemplateController@@AAU?$TArray@PAUTProjectileTemplate@@@@H@Z
 template void TXMLPropertyTextStreamReader::XML_ElementInstanceList<TProjectileTemplate, TProjectileTemplateController>(TXMLPropertyFormatter&, TProjectileTemplateController const&, TArray<TProjectileTemplate*>&, int);
-// STUB: SHH 0x104c1270 ??$XML_ElementInstanceList@UTProjectileTemplate@@UTProjectileTemplateController@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTProjectileTemplateController@@AAU?$TArray@PAUTProjectileTemplate@@@@H@Z
+// FUNCTION: SHH 0x104c1270 ??$XML_ElementInstanceList@UTProjectileTemplate@@UTProjectileTemplateController@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTProjectileTemplateController@@AAU?$TArray@PAUTProjectileTemplate@@@@H@Z
 template void TXMLPropertyBinaryStreamReader::XML_ElementInstanceList<TProjectileTemplate, TProjectileTemplateController>(TXMLPropertyFormatter&, TProjectileTemplateController const&, TArray<TProjectileTemplate*>&, int);
 // FUNCTION: SHH 0x104c1390 ??$XML_ElementInstanceList@UTProjectileTemplate@@UTProjectileTemplateController@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTProjectileTemplateController@@AAU?$TArray@PAUTProjectileTemplate@@@@H@Z
 template void TXMLPropertyTextStreamWriter::XML_ElementInstanceList<TProjectileTemplate, TProjectileTemplateController>(TXMLPropertyFormatter&, TProjectileTemplateController const&, TArray<TProjectileTemplate*>&, int);

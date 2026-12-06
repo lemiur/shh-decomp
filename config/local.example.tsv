@@ -4,9 +4,11 @@
 #   x360_dir       default <main checkout>\_extracted\X360   (Slayer_r.pdb, Slayer_r.map)
 #   vc8_dir        %VS80COMNTOOLS%\..\.., else C:\Program Files (x86)\Microsoft Visual Studio 8
 #   include_extra  %DXSDK_DIR%\Include, else none; a folder holding the DirectX 9 headers (d3d9.h)
+#   game_dir       none; an installed copy of the PC game, whose shader paks shaderpak reads (config\shaders.tsv)
 # build\tools\doctor.exe prints the paths in use and where each came from.
 # key	value
 # retail_dir	D:\Games\SHH-inputs\WIN
 # x360_dir	D:\Games\SHH-inputs\X360
 # vc8_dir	C:\Program Files (x86)\Microsoft Visual Studio 8
 # include_extra	C:\Program Files (x86)\Microsoft DirectX SDK (June 2010)\Include
+# game_dir	D:\SteamLibrary\steamapps\common\Silent Hill Homecoming

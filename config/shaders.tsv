@@ -1,0 +1,19 @@
+# The shader contract: the game's two shader paks, which the HLSL under shaders\ is matched against
+# (build\tools\shaderpak.exe match), and the compiler that builds it. The paks are game data: they come from an
+# installed copy of the PC game (config\local.tsv, game_dir; the Steam copy, since the 2008-10-22 archive holds only
+# the executables) and are never committed. docs\shaders.md describes the workflow.
+# key	value
+# Every pak shader's constant table names this compiler. It is the HLSL compiler inside D3DX9 of the DirectX SDK of
+# June 2008 (the game's DirectX folder ships it as Jun2008_d3dx9_38_*.cab); the x64 and x86 builds of the DLL emit
+# the same bytes. The flags are the defaults: the constant tables record 0x20000100, which is what this compiler
+# writes for them.
+compiler	d3dx9_38.dll
+compiler_version	Microsoft (R) HLSL Shader Compiler 9.23.949.2378
+flags	0x0
+pak	Engine\pak\pc\SHADERS.PAK
+pak_sha256	261ff494e0ca067f9dd9ddc706f8afb10eaf4473621ab4b41a2c96eb8ecd9ee6
+pak_low	Engine\pak\pc\SHADERSL.PAK
+pak_low_sha256	e30334dd1e741eccab8d1efc2294f84934db0e37a9cf18eef0b0372a700aa4b9
+# The defines that build the low-quality set (NAME=VALUE, separated by ';'). Not known yet: only the material pixel
+# shaders differ between the two paks (18 of each M_ family's 26 entries).
+low_defines	

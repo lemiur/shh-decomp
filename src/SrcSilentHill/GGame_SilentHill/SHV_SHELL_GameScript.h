@@ -159,8 +159,9 @@ struct TUIHelpButtonData
 
 
 inline TUIHelpButtonData::TUIHelpButtonData(int eCommand, TIDString textTag)
-	: m_eCommand(eCommand), m_textTag(textTag)
 {
+	m_eCommand = eCommand;
+	m_textTag = textTag;
 }
 
 #endif
