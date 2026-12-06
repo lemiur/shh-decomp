@@ -362,7 +362,7 @@ public:
 	void SetWorldTransform(const TMatrix4& matrix, const TVector& scale);
 	void SetUpMatrix() const;
 	TMatrix4& GetWorldTransform() { return m_worldTransform[0]; }
-	const TMatrix4& GetWorldTransform() const { return m_worldTransform[0]; } TRndVisualHintP_AddLight* GetRadianceHint(); const TBoundSphere& GetTemplateBoundSphere() const { return m_templateBoundSphere; }
+	const TMatrix4& GetWorldTransform() const { return m_worldTransform[0]; } TRndVisualHintP_AddLight* GetRadianceHint(); const TBoundSphere& GetTemplateBoundSphere() const { return m_templateBoundSphere; } TMatrix4* GetBoneMatrices() const;
 };
 
 // State flags 0x8, 0x10 and 0x1000000 are set for every dynamic renderable; their names are not recorded.
@@ -585,4 +585,276 @@ inline TRndVisualHintP_AddLight* TRndDynamicRenderable::GetRadianceHint()
 	}
 	return static_cast<TRndVisualHintP_AddLight*>(pHint);
 }
+#include "../../../Standard/StdAssert.h"
+enum TRndEulerRotOrder
+{
+	RND_EULER_ROT_XYZ = 0,
+	RND_EULER_ROT_YZX = 1,
+	RND_EULER_ROT_ZXY = 2,
+	RND_EULER_ROT_XZY = 3,
+	RND_EULER_ROT_YXZ = 4,
+	RND_EULER_ROT_ZYX = 5,
+	RND_EULER_ROT_NUMCASES = 6
+};
+
+struct TRndBoneData
+{
+	unsigned short m_numBones;
+	char** m_pBoneNames;
+	TRndEulerRotOrder* m_pBoneEulerRotOrders;
+	// The PC archive loader allocates a single matrix buffer.
+	TMatrix4* m_pBoneMatrices[1];
+	unsigned int m_numBoneGroups;
+	unsigned char* m_pBoneGroupIndexCounts;
+	unsigned int** m_pBoneGroupIndices;
+
+	void SetMatrix(unsigned int, TMatrix4&);
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline TMatrix4* TRndDynamicRenderable::GetBoneMatrices() const { ASSERT(m_pBoneData); return m_pBoneData->m_pBoneMatrices[0]; }
 #endif
