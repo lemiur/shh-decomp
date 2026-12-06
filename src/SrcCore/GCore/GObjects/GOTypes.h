@@ -63,7 +63,7 @@ struct TOwnership {
 	IObject* child; /* +0x000 */
 	IObject* parent; /* +0x004 */
 	IObject* sibling; /* +0x008 */
-	TOwnership(); // gotypes.h:538
+	TOwnership() { child = parent = sibling = 0; } // gotypes.h:538
 }; // sizeof 0xC
 
 struct IObject;
@@ -73,7 +73,7 @@ struct TDListFields {
 	unsigned char inList; /* +0x008 */
 	unsigned char listBack; /* +0x009 */
 	unsigned char pad[2]; /* +0x00A */
-	TDListFields(); // gotypes.h:550
+	TDListFields() { Reset(); } // gotypes.h:550
 	void Reset() { pNext = pPrev = 0; inList = listBack = 0; } // gotypes.h:551
 }; // sizeof 0xC
 

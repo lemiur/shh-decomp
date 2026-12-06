@@ -16,6 +16,7 @@
 #include "GOTypes.h"
 #include "TCinematics.h"
 #include "TCinematic.h"
+#include "TKeyframe.h"
 #include <InstanceProperties.hpp>
 #include "../gameexec.h"
 #include "../Manager_Object.h"
@@ -45,9 +46,8 @@
 
 
 
-
-
 // IObject::m_triggerFlags bits; the names follow the "Trigger Flags" property labels in Prop_Serialize.
+static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 enum
 {
 	TriggerToggles = 0x1,
@@ -165,62 +165,62 @@ INSTANCE_IMPLEMENT(IObject, IInstance) // FUNCTION: SHH 0x10339370 // FUNCTION: 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+IObject::IObject() // FUNCTION: SHH 0x103393f0
+	: m_pClassSpawnedBy(0), m_bDisallowBlocking(true), m_pNavMeshBlocker(0), m_initialized(false), m_fTickDuringStreamedCinematic(false), m_WasTickingWhenDisabled(false), m_health(0.0f), m_DEBUG_TriggerFilter(0), m_pMatrixRelativeToParent(0), m_registeredWithObjectManager(false), m_fPlayingCinematic(false)
+{
+	m_fadeOpacity = 1.0f;
+	m_editorScale = 1.0f;
+	m_sectorLocked = true;
+	m_useTickVelocities = true;
+	m_pInitFailMessage = 0;
+	m_LogCount = 0;
+	m_WarningCount = 0;
+	unk15D = false;
+	m_tickDisabled = false;
+	m_assignedToStreamGroup = -1;
+	m_dontAssignToStreamGroup = false;
+	m_dontManageIfReferenced = false;
+	m_canDeleteIfStatic = false;
+	m_fTeleportedDuringCinematic = false;
+	m_nInputID = 4;
+	m_renderInSector = -1;
+	m_isDeathInitiated = false;
+	m_pParent = 0;
+	m_bCanSleep = true;
+	m_pObjectPrev = 0;
+	m_pObjectNext = 0;
+	m_timerGroup = 0;
+	m_tieToSector = 0;
+	m_pTieToSector_Secondary = 0;
+	m_tieToStreamGroup = 0;
+	m_ghosted = false;
+	m_objectScale = 1.0f;
+	managerFlags_Registered = 0;
+	managerFlags = 0;
+	m_beingMovedByParent = false;
+	m_physicsRep = 0;
+	m_renderClassify = 0;
+	m_pEnabler = 0;
+	m_bindSector = 0;
+	managerSortOrder = 4;
+	m_disabled = 0;
+	m_waitingForDeletion = false;
+	spawnCategory = 0;
+	m_pPreviousTrigger = 0;
+	m_triggerFlags = 0;
+	m_strTargetCinematicSequence.Set("");
+	m_bCinematicTriggerRelative = false;
+	m_bTransformCinematics = false;
+	m_pCinematics = 0;
+	m_nCineState = CINESTATE_STOP;
+	m_pTriggerWhenDead = 0;
+	m_matrix.Identity();
+	m_ambient.Set(1.0f, 0.0f, 0.0f, 0.0f);
+	m_enableGravity = true;
+	m_scaleGravity = 1.0f;
+	m_velocity.Zero();
+	m_pObjectTickData = 0;
+}
 
 
 
@@ -430,7 +430,7 @@ bool IObject::InitRequest() // FUNCTION: SHH 0x1033ada0
 	return Init();
 }
 
-bool IObject::Init() // STUB: SHH 0x1033adc0
+bool IObject::Init() // FUNCTION: SHH 0x1033adc0
 {
 
 	m_matrix.Normalize();
@@ -449,7 +449,7 @@ bool IObject::Init() // STUB: SHH 0x1033adc0
 		unk15D = true;
 
 	if (IStandard->base.pIF->pStaticParams)
-		IStandard->base.pIF->pRes->TrackObject(GetScriptName(), id, m_instanceName, TRACK_ON_INIT);
+		IEngine()->pRes->TrackObject(GetScriptName(), id, m_instanceName, TRACK_ON_INIT);
 
 
 
@@ -801,96 +801,96 @@ void IObject::SerializeHierarchy(TArchive& aArchive) // FUNCTION: SHH 0x1033c500
 	}
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IObject::SerializeClass(TArchive& aArchive) // FUNCTION: SHH 0x1033c610
+{
+	IInstance::SerializeClass(aArchive);
+	if (aArchive.version < 0x42002)
+	{
+		if (aArchive.version < 0x40000)
+		{
+			int nID = 0;
+			if (aArchive.version >= 0x3000f)
+			{
+				aArchive << nID;
+			}
+			else if (aArchive.version >= 0x20053)
+			{
+				bool dummy;
+				aArchive << dummy;
+				if (dummy)
+					aArchive << nID;
+			}
+		}
+
+		if (aArchive.version > 0x20026 && aArchive.version <= 0x20051)
+		{
+			int nParentID = -1;
+			TArray<int> aChildIDList;
+			aArchive << nParentID;
+			aArchive << aChildIDList;
+		}
+
+		if (aArchive.version >= 0x40012)
+		{
+			aArchive << m_pCinematics;
+			if (aArchive.IsReading() && m_pCinematics)
+				m_pCinematics->Init(this);
+		}
+		else if (aArchive.version > 0x20028)
+		{
+			TKeyframeList aKeyframeList;
+			int nTotal = aKeyframeList.Length();
+			aArchive << nTotal;
+			if (aArchive.IsReading())
+			{
+				for (int i = 0; i < nTotal; i++)
+				{
+					TString strName;
+					aArchive << strName;
+					int j = 0;
+					int nCount = aKeyframeList.Length();
+					if (nCount == 1)
+					{
+						j = 0;
+					}
+					else
+					{
+						for (; j < nCount; j++)
+						{
+							if (aKeyframeList[j]->m_strName == strName)
+								break;
+						}
+					}
+					aArchive.SizePush();
+					if (j != nCount)
+					{
+						aKeyframeList[j]->Serialize(aArchive);
+						aKeyframeList[j]->m_initialMatrix = m_matrix;
+					}
+					aArchive.SizePop();
+				}
+				if (nTotal)
+				{
+					m_pCinematics = new TCinematics;
+					m_pCinematics->Init(this);
+					for (int i = 0; i < nTotal; i++)
+						m_pCinematics->NewCinematic(aKeyframeList[i]);
+				}
+			}
+			else
+			{
+				for (int i = 0; i < nTotal; i++)
+				{
+					TKeyframe* pKeyframe = aKeyframeList[i];
+					aArchive << pKeyframe->m_strName;
+					aArchive.SizePush();
+					pKeyframe->Serialize(aArchive);
+					aArchive.SizePop();
+				}
+			}
+		}
+	}
+}
 
 
 
@@ -3088,11 +3088,11 @@ bool IObject::IsLightExcluded(TRndLight* pLight) // FUNCTION: SHH 0x10343380
 	return false;
 }
 
-int IObject::GetStreamGroupIndexForObject(IObject* pObject) // STUB: SHH 0x10343440 // Retail materialises the m_tieToStreamGroup test as a bool (neg/sbb/neg); the helper that does it is unknown.
+int IObject::GetStreamGroupIndexForObject(IObject* pObject) // FUNCTION: SHH 0x10343440
 {
 	int nIndex = -1;
 
-	if (pObject && pObject->m_tieToStreamGroup)
+	if (pObject && (pObject->m_tieToStreamGroup != 0))
 	{
 		if (pObject->m_dontAssignToStreamGroup)
 		{

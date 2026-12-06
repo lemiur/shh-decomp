@@ -210,4 +210,10 @@ protected:
 	TKBPosSpline m_aPosSpline;
 };
 
+// FUNCTION: SHH 0x10346040
+// FUNCTION: SHH 0x10346060
+struct TKeyframeList : public TArray<TKeyframe *>
+{
+};
+
 #endif
