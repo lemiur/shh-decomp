@@ -14,8 +14,8 @@ private:
 
 public:
 	TLineSegment() : m_vEnd(0.0f, 0.0f, 0.0f) { m_vDir.Zero(); } // FUNCTION: SHH 0x10882ed0
-	TLineSegment(const TVector& vEndpnt1, const TVector& vEndpnt2)
-		: m_vEnd(vEndpnt1), m_vDir(vEndpnt2 - vEndpnt1), m_fDirSq(m_vDir.LengthSquared()) {}
+	TLineSegment(const TVector& vEndpnt1, const TVector& vEndpnt2) // FUNCTION: SHH 0x103328b0
+		: m_vEnd(vEndpnt1), m_vDir(vEndpnt2 - vEndpnt1), m_fDirSq(m_vDir ^ m_vDir) {}
 	TLineSegment(const TLineSegment& other);
 	void SetWithEndPoints(TVector& vStart, TVector& vEnd) // FUNCTION: SHH 0x10882f70
 	{
