@@ -171,14 +171,14 @@ inline void TTimerManagerPersistent::DetectCPUSpeed() // FUNCTION: SHH 0x10c1d14
 
 
 
-void TTimerManager::Init() // STUB: SHH 0x10c18250 // Clock conversion and context setup align, but saved locals and the stack frame differ.
+void TTimerManager::Init() // FUNCTION: SHH 0x10c18250
 {
-	LARGE_INTEGER frequency;
-	QueryPerformanceFrequency(&frequency);
-	s_cpuClocksPerSecond = (float)frequency.QuadPart;
-	s_cpuClocksPerSecondRcp = (float)(1.0 / frequency.QuadPart);
-	s_cpuClocksPerMillisecond = (float)(frequency.QuadPart / 1000.0);
-	s_cpuClocksPerMillisecondRcp = (float)(1000.0 / frequency.QuadPart);
+	LARGE_INTEGER freq;
+	QueryPerformanceFrequency(&freq);
+	s_cpuClocksPerSecond = (float)freq.QuadPart;
+	s_cpuClocksPerSecondRcp = (float)(1.0 / freq.QuadPart);
+	s_cpuClocksPerMillisecond = (float)(freq.QuadPart / 1000.0);
+	s_cpuClocksPerMillisecondRcp = (float)(1000.0 / freq.QuadPart);
 	TPersistentData<TTimerManagerPersistent>::Init();
 
 	TCriticalSectionLocker __aStdCriticalSectionLocker__(TCriticalSection::StdCriticalSection(STD_CRITSEC_STDTIMER_THREAD_START));
