@@ -693,12 +693,12 @@ _UI::TUIDialogueTreeScript::~TUIDialogueTreeScript() // FUNCTION: SHH 0x10da09e0
 }
 
 
-void _UI::TUIDialogueTreeScript::Init() // STUB: SHH 0x10da0a50
+void _UI::TUIDialogueTreeScript::Init() // FUNCTION: SHH 0x10da0a50
 {
-	// statement
-	// statement
-	// statement
-	// statement
+	m_dResponseDataList.Add(TResponseData(GetSilentHillScriptInterface(), TIDStringLiteral("FirstResponse_Container"), TIDStringLiteral("FirstResponse_Activate"), TIDStringLiteral("FirstResponse_Deactivate"), TIDStringLiteral("FirstResponse_Animate"), 0x37));
+	m_dResponseDataList.Add(TResponseData(GetSilentHillScriptInterface(), TIDStringLiteral("SecondResponse_Container"), TIDStringLiteral("SecondResponse_Activate"), TIDStringLiteral("SecondResponse_Deactivate"), TIDStringLiteral("SecondResponse_Animate"), 0x36));
+	m_dResponseDataList.Add(TResponseData(GetSilentHillScriptInterface(), TIDStringLiteral("ThirdResponse_Container"), TIDStringLiteral("ThirdResponse_Activate"), TIDStringLiteral("ThirdResponse_Deactivate"), TIDStringLiteral("ThirdResponse_Animate"), 0x2e));
+	m_dResponseDataList.Add(TResponseData(GetSilentHillScriptInterface(), TIDStringLiteral("FourthResponse_Container"), TIDStringLiteral("FourthResponse_Activate"), TIDStringLiteral("FourthResponse_Deactivate"), TIDStringLiteral("FourthResponse_Animate"), 0x31));
 }
 
 void _UI::TUIDialogueTreeScript::OnMapUnload() // FUNCTION: SHH 0x10da1060
@@ -820,23 +820,23 @@ _UI::TUIAmmoCountScript::TUIAmmoCountScript(TUISilentHillScriptInterface* pMaste
 _UI::TUIAmmoCountScript::~TUIAmmoCountScript() // FUNCTION: SHH 0x10da1670
 {
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void _UI::TUIAmmoCountScript::Init() // FUNCTION: SHH 0x10da16f0
+{
+	m_dAmmoDataList[0].weaponName = "pistol";
+	m_dAmmoDataList[0].screenItemName = TIDStringLiteral("PistolAmmoIcon");
+	m_dAmmoDataList[1].weaponName = "rifle";
+	m_dAmmoDataList[1].screenItemName = TIDStringLiteral("RifleAmmoIcon");
+	m_dAmmoDataList[2].weaponName = "shotgun";
+	m_dAmmoDataList[2].screenItemName = TIDStringLiteral("ShotgunAmmoIcon");
+	m_dAmmoDataList[3].weaponName = "laser";
+	m_dAmmoDataList[3].screenItemName = TIDStringLiteral("RaygunAmmoIcon");
+	m_pCurrentAmmoScreenItem = rtti_cast<TUINonLocalizedTextScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem(TIDStringLiteral("CurrentAmmoCount")));
+	m_pTotalAmmoScreenItem = rtti_cast<TUINonLocalizedTextScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem(TIDStringLiteral("TotalAmmoCount")));
+	m_pOldAmmoScreenItem = rtti_cast<TUINonLocalizedTextScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem(TIDStringLiteral("OldAmmoCount")));
+	m_pAmmoSlashScreenItem = rtti_cast<TUINonLocalizedTextScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem("AmmoSlash"));
+	for (int i = 0; i < 4; ++i)
+		m_dAmmoDataListScreenItem[i] = rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem(m_dAmmoDataList[i].screenItemName));
+}
 
 void _UI::TUIAmmoCountScript::Tick(float elapsed) // FUNCTION: SHH 0x10da1c70
 {
@@ -1025,11 +1025,11 @@ _UI::TUIInspectionScript::TUIInspectionScript(TUISilentHillScriptInterface* pMas
 {
 }
 
-
-
-
-
-
+_UI::TUIInspectionScript::~TUIInspectionScript() // FUNCTION: SHH 0x10da25a0
+{
+	delete m_pInspectItem;
+	m_pInspectItem = 0;
+}
 
 void _UI::TUIInspectionScript::OnMapUnload() // FUNCTION: SHH 0x10da2670
 {
@@ -1207,7 +1207,14 @@ _UI::TUISelectionAnimationScript::~TUISelectionAnimationScript() // FUNCTION: SH
 {
 }
 
-
+void _UI::TUISelectionAnimationScript::Init() // FUNCTION: SHH 0x10da2f80
+{
+	m_pBackupTextScreenItem = rtti_cast<TUITextScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetScreenItem("SelectionAnimationText"));
+	m_pBackupTextScreenItem_2 = rtti_cast<TUITextScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetScreenItem("SelectionAnimationText_2"));
+	m_pMovementTimer_Backup = rtti_cast<TUIControllerMovementTimer>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetController("SelectionAnimationMovementTimer_Backup"));
+	m_pMovementTimer_Backup_2 = rtti_cast<TUIControllerMovementTimer>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetController("SelectionAnimationMovementTimer_Backup_2"));
+	m_pMovementTimer_Main = rtti_cast<TUIControllerMovementTimer>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetController("SelectionAnimationMovementTimer_Main"));
+}
 
 bool _UI::TUISelectionAnimationScript::Call(TIDString scriptMessage) // FUNCTION: SHH 0x10da3280
 {
@@ -1581,16 +1588,19 @@ void _UI::TUIHelpButtonScript::OnMapUnload() // FUNCTION: SHH 0x10da52f0
 {
 	Deactivate(4);
 }
-
-
-
-
-
-
-
-
-
-
+void _UI::TUIHelpButtonScript::Activate(TArray<TUIHelpButtonData>& dButtonList) // FUNCTION: SHH 0x10da5310
+{
+	for (int i = 0; i < dButtonList.Length(); ++i)
+	{
+		TUITextScreenItem* pButtonText = GetButtonTextScreenItem(i);
+		TUITextureScreenItem* pButtonIcon = GetButtonIconScreenItem(i);
+		if (pButtonText)
+			pButtonText->SetText(dButtonList[i].m_textTag);
+		if (pButtonIcon)
+			pButtonIcon->SetTexture(static_cast<ISilentHillControllerRemapManager*>(ISilentHillControllerRemapManager::GetSingleton())->GetIconFileNameFromCommand((unsigned char)dButtonList[i].m_eCommand, false));
+	}
+	TurnOnButtons(dButtonList.Length());
+}
 
 void _UI::TUIHelpButtonScript::Deactivate(int numberOfButtons) // FUNCTION: SHH 0x10da5430
 {
@@ -1620,9 +1630,33 @@ _UI::TUITextureScreenItem* _UI::TUIHelpButtonScript::GetButtonIconScreenItem(int
 	}
 	return 0;
 }
+void _UI::TUIHelpButtonScript::TurnOnButtons(int numberOfButtons) // FUNCTION: SHH 0x10da5990
+{
+	TUIController* pController = 0;
+	switch (numberOfButtons)
+	{
+	case 1: pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetController("Foreground_EnableOneButton")); break;
+	case 2: pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetController("Foreground_EnableTwoButtons")); break;
+	case 3: pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetController("Foreground_EnableThreeButtons")); break;
+	case 4: pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetController("Foreground_EnableFourButtons")); break;
+	}
+	if (pController)
+		pController->Trigger(0);
+}
 
-
-
+void _UI::TUIHelpButtonScript::TurnOffButtons(int numberOfButtons) // FUNCTION: SHH 0x10da5c50
+{
+	TUIController* pController = 0;
+	switch (numberOfButtons)
+	{
+	case 1: pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetController("Foreground_DisableOneButton")); break;
+	case 2: pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetController("Foreground_DisableTwoButtons")); break;
+	case 3: pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetController("Foreground_DisableThreeButtons")); break;
+	case 4: pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetController("Foreground_DisableFourButtons")); break;
+	}
+	if (pController)
+		pController->Trigger(0);
+}
 
 template TArray<_UI::TSubtitleData*>::TArray();
 template TArray<_UI::TSubtitleData*>::~TArray();
