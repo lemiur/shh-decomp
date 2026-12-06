@@ -2,9 +2,9 @@
 
 #include "FXParticleCollisionSim.h"
 #include "StdArchive.h"
-
-
-
+#include "StdAssert.h"
+#include "StdCollision.h"
+#include "RndParticle.h"
 
 
 
@@ -48,81 +48,80 @@ void TFXParticleCollisionSim::BindCollisionProps(int& nCollisionAngle, float& fR
 	nSampleRate = m_nSampleRate;
 }
 
-// STUB: SHH 0x11025e70 // bool TFXParticleCollisionSim::Simulate(TParticle* pParticle) // The particle layout, collision query and vector response are unresolved.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TFXParticleCollisionSim::Simulate(TParticle* pParticle) // FUNCTION: SHH 0x11025e70
+{
+	bool bSuccess = true;
+
+	ASSERT(pParticle);
+
+	if (!(pParticle->flags & 0x10))
+	{
+		return false;
+	}
+
+	TCollision aCollision;
+	TVector vNewPt = pParticle->wsPt + pParticle->wsVel * m_fElapsedTime;
+
+	if (0) // Original disables the world collision query here while keeping the response switch.
+	{
+		pParticle->wsPt = aCollision.contactPoint + aCollision.normal * sm_fCollisionDistanceScale;
+		pParticle->normal.Set(aCollision.normal);
+		pParticle->wsLifetime += m_fAdditionalLife;
+
+		switch (m_nAngle)
+		{
+		case EPCA_NONE:
+			pParticle->wsVel = aCollision.normal;
+			break;
+		case EPCA_RETURN:
+			{
+				float fVel = pParticle->wsVel.Normalize();
+				fVel *= m_fReboundEnergy;
+				pParticle->wsVel.x = -pParticle->wsVel.x;
+				pParticle->wsVel.y = -pParticle->wsVel.y;
+				pParticle->wsVel.z = -pParticle->wsVel.z;
+				pParticle->wsVel *= fVel;
+			}
+			break;
+		case EPCA_MIRROR:
+			{
+				float fVel = pParticle->wsVel.Normalize();
+				fVel *= m_fReboundEnergy;
+				pParticle->wsVel = pParticle->wsVel - TVectorP(aCollision.normal * ((pParticle->wsVel ^ TVectorP(aCollision.normal)) * 2.0f));
+				pParticle->wsVel *= fVel;
+			}
+			break;
+		case EPCA_SLIDE:
+			break;
+		case EPCA_NORMAL:
+			{
+				float fVel = pParticle->wsVel.Length();
+				pParticle->wsVel = aCollision.normal * fVel;
+			}
+			break;
+		case EPCA_ANORMAL:
+			{
+				float fVel = pParticle->wsVel.Length();
+				pParticle->wsVel = aCollision.normal * fVel;
+				pParticle->wsVel.x = -pParticle->wsVel.x;
+				pParticle->wsVel.y = -pParticle->wsVel.y;
+				pParticle->wsVel.z = -pParticle->wsVel.z;
+			}
+			break;
+		}
+
+		pParticle->flags |= 0x20;
+		if (m_fReboundEnergy == 0.0)
+		{
+			pParticle->flags |= 0x09;
+			pParticle->flags &= ~0x10;
+			pParticle->wsVel = aCollision.normal;
+		}
+		pParticle->wsLifetimeRcp = (float)(1.0 / pParticle->wsLifetime);
+	}
+
+	return bSuccess;
+}
 
 
 
@@ -144,5 +143,3 @@ void TFXParticleCollisionSim::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x11026940 ??_GTFXParticleCollisionSim@@UAEPAXI@Z
-
-// STUB: SHH 0x11026980 ??XTVectorP@@QAEAAU0@M@Z // The TVectorP scale helper and its emitting collision path are unresolved.
