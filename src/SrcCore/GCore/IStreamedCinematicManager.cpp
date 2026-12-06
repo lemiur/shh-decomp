@@ -940,53 +940,53 @@ bool IStreamedCinematicManager::IsSubtitleActive() // FUNCTION: SHH 0x1076c260
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IStreamedCinematicManager::CinObjects_SetShot(int shotIndex) // FUNCTION: SHH 0x1076c270
+{
+	ElapseCamera(shotIndex, 0.0f);
+	for (int i = 0; i < m_dObject.Length(); ++i)
+	{
+		TStreamedCinematicObject& obj = m_dObject.At(i);
+		if (obj.m_pObject)
+		{
+			ASSERTMSG(!obj.m_pObject->WaitingForDeletion(), TErrorString("Cinematic object '%s' is supposed to be in cinematic but its instance has been deleted!", m_assetData->ObjectName(obj.m_headerIndex)));
+		}
+		if (obj.m_headerIndex >= m_assetData->ObjectCount())
+		{
+			ObjLog(TString("IStreamedCinematicManager::CinObjects_SetShot obj.m_headerIndex is not valid %d", obj.m_headerIndex));
+			return;
+		}
+		bool bHide = true;
+		if (!m_assetData->ValidObjectShot(obj.m_headerIndex, shotIndex))
+			ObjLog(TString("IStreamedCinematicManager::CinObjects_SetShot shotIndex is not valid %d", shotIndex));
+		else if (m_assetData->GetObjectAnim(obj.m_headerIndex, shotIndex) != 0)
+			bHide = false;
+		if (bHide != obj.m_renderDisabled)
+		{
+			obj.m_renderDisabled = bHide;
+			if (obj.m_pObject)
+				Object_SetVisible(obj.m_pObject, !bHide);
+		}
+		if (bHide)
+			continue;
+		TVector position;
+		TQuat rotation;
+		m_assetData->GetObjectShotStartingPos(obj.m_headerIndex, shotIndex, position, rotation);
+		TMatrix4 matrix;
+		matrix = MMatrixFromQuat(rotation);
+		matrix.rl = position;
+		if (obj.m_pObject)
+		{
+			if (obj.m_pCharacter)
+				obj.m_pCharacter->Mtx_SetWorldNoInterp(matrix, true);
+			else if (!obj.m_pObject->m_fTeleportedDuringCinematic)
+				obj.m_pObject->Mtx_SetWorld(matrix, true);
+			TGTickParams params;
+			params.elapsed = 0.0f;
+			obj.m_pObject->Tick(params);
+		}
+	}
+	TRndWeatherParticleFog::OnCameraCut(TGO::GetCamera()->Mtx_GetWorld().rl);
+}
 
 
 
@@ -2164,7 +2164,6 @@ template void opt::detail::MoveOpt<IStreamedCinematicManager::TUnfoundObject*, I
 
 
 
-// STUB: SHH 0x1076c270 ?CinObjects_SetShot@IStreamedCinematicManager@@QAEXH@Z // Needs the streaming, asset, or audio state updates and their original calls.
 
 // STUB: SHH 0x1076d820 ?Tick@IStreamedCinematicManager@@UAEXABUTGTickParams@@@Z // Needs the streaming, asset, or audio state updates and their original calls.
 
@@ -2210,3 +2209,4 @@ void TCineMusic::AdjustElapsed(float time, float& elapsed, float& m_audioTimeEla
 		Warning(WARNING_Programming, TErrorString("Streamed Cinematic adjusting by negative time"));
 	}
 }
+
