@@ -259,7 +259,7 @@ public:
 
 template <class T>
 class hkPointerMapBase
-{ public: ~hkPointerMapBase(); void clear(); hkResult remove(T key); void insert(T key, T value); T getWithDefault(T key, T defaultValue) const;
+{ public: hkPointerMapBase(); ~hkPointerMapBase(); void clear(); hkResult remove(T key); void insert(T key, T value); T getWithDefault(T key, T defaultValue) const;
 protected:
 	T* m_elem;
 	int m_numElems;
@@ -297,8 +297,8 @@ public: hkArray(); ~hkArray(); hkArray& operator=(const hkArray& other); void pu
 class hkDefaultError : public hkError
 {
 public:
-	hkDefaultError(void (*errorReportFunction)(const char*, void*), void* errorReportObject);
-	virtual ~hkDefaultError();
+	hkDefaultError(void (*errorReportFunction)(const char*, void*), void* errorReportObject)
+		: m_errorFunction(errorReportFunction), m_errorObject(errorReportObject) {}
 	virtual void setEnabled(int id, hkBool enabled);
 	virtual hkBool isEnabled(int id);
 	virtual void enableAll();
@@ -462,6 +462,14 @@ inline void hkReferencedObject::operator delete(void* p)
 {
 	hkReferencedObject* b = static_cast<hkReferencedObject*>(p);
 	hkThreadMemory::getInstance().deallocateChunk(p, b->m_memSizeAndFlags, HK_MEMORY_CLASS_OBJECT);
+}
+
+template <class T>
+inline void* hkSingleton<T>::operator new(unsigned int nbytes)
+{
+	hkReferencedObject* b = static_cast<hkReferencedObject*>(hkThreadMemory::getInstance().allocateChunk(static_cast<int>(nbytes), HK_MEMORY_CLASS_SINGLETON));
+	b->m_memSizeAndFlags = static_cast<unsigned short>(nbytes);
+	return b;
 }
 
 template <class T>
