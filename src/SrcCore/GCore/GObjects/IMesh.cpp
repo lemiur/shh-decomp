@@ -23,6 +23,15 @@
 #include "IStreamedCinematicManager.h"
 #include "../../GScriptCore/ProjectileMacro.h"
 #include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
+#include "../../../Slayer/Engine/eGraphics/Scene/RndScene.h"
+#include "../../../Slayer/Tools/HavokTools/SurfaceMaterial.h"
+#include "IInteractiveMesh.h"
+#include "TInstRenderData.h"
+#include "../../GMesh/GMAnimMesh.h"
+
+static const char* s_pTextureVariationName[4] = { "[Default]", "_var01", "_var02", NULL };
+static const char* s_pTextureSuffix = NULL;
+static const TIDString s_idsDefaultVariation("Default");
 
 INSTANCE_IMPLEMENT(IMesh, IEntity) // FUNCTION: SHH 0x104185c0 // FUNCTION: SHH 0x104185d0 // FUNCTION: SHH 0x104185e0 // FUNCTION: SHH 0x104185f0 // FUNCTION: SHH 0x10418600
 
@@ -38,6 +47,82 @@ void IMesh::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 0x10419070
 	}
 
 	IObject::SerializeProperties(aArchive);
+}
+
+bool IMesh::Init() // FUNCTION: SHH 0x10419120
+{
+	if (!IObject::Init())
+		return false;
+
+	if (!StrLen(mesh.m_file.GetFile(REMOVE_EXT)))
+		return false;
+
+	RegisterStreamingMesh();
+
+	if (!m_MyClassName.IsEmpty())
+		m_myClass = (PHYSICS_CLASS)GetCollisionFilterIndex(*m_MyClassName);
+
+	TSurfaceEdgePropertyManager* pSurfaceMgr = TSurfaceEdgePropertyManager::GetInstance();
+	m_pSurfaceMaterial = pSurfaceMgr->Find(TIDString(m_SurfaceMaterialName));
+
+	if (!LoadMesh())
+		return false;
+
+	if (m_idsVariationName.IsEmpty())
+		m_idsVariationName = s_idsDefaultVariation;
+
+	static_cast<IMeshVariationManager*>(IMeshVariationManager::GetSingleton())->InitMeshVariation(this);
+
+	if (!Breakable() && (managerFlags & 0x200))
+		SetManagerFlags(managerFlags & ~0x200);
+
+	if (Ghosted())
+		Ghost();
+
+	if (m_IsVisible && m_pMesh->m_pModel.IsResourceValid() && m_meshLinks.IsEmpty())
+	{
+		bool bRender = true;
+		IInteractiveMesh* pIMesh = rtti_cast<IInteractiveMesh>(this);
+		if (pIMesh && StrIStr(mesh.m_file.GetFile(REMOVE_EXT), "marker"))
+		{
+			SetVisible(false);
+			bRender = false;
+		}
+		if (bRender)
+			m_pMesh->m_pModel->AddToRenderList(TRndScene::GetDefaultWorldListID(), 0);
+	}
+
+	if (m_IsCameraFacing)
+		SetManagerFlags(managerFlags | MANAGERFLAG_UNK8);
+
+	return true;
+}
+
+void IMesh::SetTextureSuffix() // FUNCTION: SHH 0x1041a650
+{
+	if (!m_textureVariationOverride.IsEmpty())
+	{
+		s_pTextureSuffix = *m_textureVariationOverride;
+	}
+	else if (m_textureVariationIndex)
+	{
+		s_pTextureSuffix = s_pTextureVariationName[m_textureVariationIndex];
+	}
+}
+
+void IMesh::RegisterStreamingMesh() // STUB: SHH 0x1041b660 // TFileName stack alignment [ebp-0x8e] vs [ebp-0x90] (StdFileName.h wall)
+{
+	TResource<TRndModel> pRes;
+	TFileName fileName;
+	mesh.GetResourceLockName(fileName);
+	{
+		TFileName lowerName(fileName.GetFile(REMOVE_EXT), LOWERCASE);
+		pRes.m_pResBase = IStandard->base.pIF->pRes->GetResource(TIDString(lowerName.GetFile(REMOVE_EXT)), RESOURCETYPE_MODEL);
+	}
+	if (pRes.CanBeStreamed())
+	{
+		IStandard->base.pIF->pStreamMgr->RegisterInstanceCallback(pRes.m_pResBase, this, 0, StreamingCallbackLoad, StreamingCallbackActivate, StreamingCallbackDeactivate, StreamingCallbackUnload);
+	}
 }
 
 void IMesh::InitBounds() // FUNCTION: SHH 0x10419400
@@ -405,6 +490,45 @@ void IMesh::Event_ChunkDamage(ChunkSystem::TChunk* chunk, TEventParams_TakeDamag
 		m_breakController.TakeDamage(*params.m_pDamage);
 }
 
+void IMesh::Event_Die(TEventParams_Die& params) // FUNCTION: SHH 0x1041dea0
+{
+	if (m_bAllowBreak && params.m_pDamage)
+	{
+		m_breakController.Break(*params.m_pDamage);
+	}
+
+	const unsigned int num = m_triggerWhenDestroyed.Length();
+	for (unsigned int i = 0; i < num; ++i)
+	{
+		switch (m_triggerAction)
+		{
+		case 0:
+			m_triggerWhenDestroyed[i]->Trigger();
+			break;
+		case 1:
+			m_triggerWhenDestroyed[i]->UnTrigger();
+			break;
+		case 2:
+			TGO::Object_Destroy(m_triggerWhenDestroyed[i], 0, TGDamage(), false);
+			break;
+		case 3:
+			m_triggerWhenDestroyed[i]->Ghost();
+			break;
+		case 4:
+			m_triggerWhenDestroyed[i]->UnGhost();
+			break;
+		}
+	}
+
+	if (!m_keepCollisionAfterDeath)
+	{
+		GetPhysics()->EnableAllCollision(false);
+	}
+
+	HandleExplosion();
+	IObject::Event_Die(params);
+}
+
 void IMesh::HandleExplosion() // FUNCTION: SHH 0x1041e140
 {
 	if (m_eExplosion != -1)
@@ -469,6 +593,239 @@ TVector CalculateCenterOfMass(TGMMesh* pMesh) // FUNCTION: SHH 0x1041ee50
 	return sphere.GetCenter();
 }
 }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IMesh::StreamingCallbackLoad(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x1041ae80
+{
+	Mem_PushCategory("Stream_MeshLoad", MEMORYGROUP_PROGRAMMING);
+	IMesh* pMesh = (IMesh*)pThisInstance;
+	ASSERT(pMesh != NULL);
+	ASSERTMSG(pMesh->m_pMesh != NULL, TErrorString("Invalid mesh pointer for \"%s\"", pMesh->m_instanceName.ToCharPtr()));
+	ASSERT(pMasterResource != NULL && pMasterResource->m_type == RESOURCETYPE_MODEL);
+	IStandard->base.pIF->pRes->BeginStreamGroup(pMasterResource->m_streamGroup);
+	pMesh->m_pMesh->Load(pMesh->mesh);
+	IStandard->base.pIF->pRes->EndStreamGroup();
+	Mem_PopCategory("Stream_MeshLoad");
+}
+
+
+
+
+
+void IMesh::StreamingCallbackActivate(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x1041b000
+{
+	Mem_PushCategory("Stream_MeshActivate", MEMORYGROUP_PROGRAMMING);
+	IMesh* pMesh = (IMesh*)pThisInstance;
+	ASSERT(pMesh != NULL);
+	ASSERT(pMasterResource != NULL && pMasterResource->m_type == RESOURCETYPE_MODEL);
+	ASSERTMSG(pMesh->m_pMesh != NULL, TErrorString("Invalid mesh pointer for \"%s\"", pMesh->m_instanceName.ToCharPtr()));
+	pMesh->m_pMesh->m_pModel.m_pResBase->m_flags |= (Threading_GetCurrentThreadId() == TResourceManager::s_streamingThread) ? 4 : 2;
+	if (pMesh->m_IsVisible && pMesh->m_pMesh->m_pModel.IsPtrValid())
+	{
+		pMesh->SetupMeshes();
+		bool bRender = true;
+		if (pMesh->Ghosted())
+		{
+			pMesh->SetVisible(false);
+		}
+		else
+		{
+			IInteractiveMesh* pIMesh = rtti_cast<IInteractiveMesh>(pMesh);
+			if (pIMesh && StrIStr(pMesh->mesh.m_file.GetFile(REMOVE_EXT), "marker"))
+				bRender = false;
+			pMesh->SetVisible(true);
+		}
+		if (bRender && pMesh->m_meshLinks.IsEmpty())
+			pMesh->m_pMesh->m_pModel->AddToRenderList(TRndScene::GetDefaultWorldListID(), 0);
+		if (pMesh->m_idsVariationName.IsEmpty())
+			pMesh->m_idsVariationName = s_idsDefaultVariation;
+		static_cast<IMeshVariationManager*>(IMeshVariationManager::GetSingleton())->InitMeshVariation(pMesh);
+		if (pMesh->managerFlags & ~MANAGERFLAG_UNK8)
+		{
+			pMesh->UpdateMeshes();
+			pMesh->m_pMesh->Update_Base(pMesh->Mtx_GetWorld(), 0.0f, pMesh->Render_GetScale(), pMesh->m_vRndBoundOffset);
+		}
+	}
+	Mem_PopCategory("Stream_MeshActivate");
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IMesh::StreamingCallbackDeactivate(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x1041b340
+{
+	Mem_PushCategory("Stream_MeshDeactivate", MEMORYGROUP_PROGRAMMING);
+	IMesh* pMesh = (IMesh*)pThisInstance;
+	ASSERT(pMesh != NULL);
+	ASSERTMSG(pMesh->m_pMesh != NULL, TErrorString("Invalid mesh pointer for \"%s\"", pMesh->m_instanceName.ToCharPtr()));
+	ASSERT(pMasterResource != NULL && pMasterResource->m_type == RESOURCETYPE_MODEL);
+	pMesh->m_pMesh->HandleStreamingUnload();
+	pMesh->DeleteMeshes();
+	if (pMesh->m_meshLinks.IsEmpty())
+		pMesh->m_pMesh->m_pModel->RemoveFromAllRenderLists();
+	pMesh->m_pMesh->m_pModel.InvalidateMemory();
+	pMesh->m_pMesh->m_pModel.GetResourceBase()->m_pStreamedData = NULL;
+	Mem_PopCategory("Stream_MeshDeactivate");
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IMesh::StreamingCallbackUnload(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x1041b510
+{
+	Mem_PushCategory("Stream_MeshUnload", MEMORYGROUP_PROGRAMMING);
+	IMesh* pMesh = (IMesh*)pThisInstance;
+	ASSERT(pMesh != NULL);
+	ASSERTMSG(pMesh->m_pMesh != NULL, TErrorString("Invalid mesh pointer for \"%s\"", pMesh->m_instanceName.ToCharPtr()));
+	ASSERT(pMasterResource != NULL && pMasterResource->m_type == RESOURCETYPE_MODEL);
+	TResource_Base* pResBase = pMesh->m_pMesh->m_pModel.GetResourceBase();
+	static_cast<TRndModel*>(pResBase->m_pData)->ReleaseStreamingInstance();
+	Mem_PopCategory("Stream_MeshUnload");
 }
 
 // FUNCTION: SHH 0x10422240 ??_GIMesh@@UAEPAXI@Z
@@ -583,8 +940,6 @@ void IMeshVariationManager::SlayEd_SetVariation(IMesh* pIMesh, TInstRenderDataMe
 {
 }
 
-static const TIDString s_idsDefaultVariation("Default");
-
 void IMeshVariationManager::GetVariationNamesForMesh(IMesh* pIMesh, TArray<TIDString>& dVariationNames) // FUNCTION: SHH 0x1041ff50
 {
 	if (!m_bInited && !InitXML())
@@ -614,6 +969,229 @@ void IMeshVariationManager::GetVariationNamesForMesh(IMesh* pIMesh, TArray<TIDSt
 void IMesh::Teleport(const TMatrix4& mWorld) // FUNCTION: SHH 0x10420110
 {
 	Mtx_SetWorld(mWorld, true);
+}
+
+IMesh::IMesh() // FUNCTION: SHH 0x10418640
+	: m_IsCameraFacing(false)
+	, m_IsVisible(true)
+	, m_AutoGenerateBounds(false)
+	, m_UseHiResShadows(false)
+	, m_vRndBoundOffset(0.0f, 0.0f, 0.0f)
+	, m_eExplosion((unsigned int)-1)
+	, m_myClass(PHYSICS_CLASS_SCENE)
+	, m_SurfaceMaterialName("Default")
+{
+	m_textureVariationIndex = 0;
+	m_timerGroup = 6;
+	mesh.m_file.SetPath("");
+	managerFlags |= 0x200;
+	managerFlags |= MANAGERFLAG_UNK80;
+	managerFlags |= 0x40000;
+	m_pMesh = 0;
+	m_renderClassify = 1;
+	m_health.current = 20.0f;
+	m_alphaFadeWhenCharIsNear = false;
+	m_bHasCollision = true;
+	m_bAllowBreak = true;
+	m_thisFrameAlpha = -1.0f;
+	m_bApplyOnlyAmbientLighting = false;
+	m_thisFrameAlpha = 1.0f;
+	m_keepCollisionAfterDeath = false;
+	m_physicsProps.m_options |= 1;
+	m_meshPropertyMode = MESHPROP_UseDefault;
+	m_meshPropertiesIndex = 0;
+	unk384 = m_meshPropertiesIndex - 1;
+	m_overrideMeshProperties = false;
+	m_overridePhysicsProps = false;
+	m_triggerAction = 0;
+	m_dVariationNames.Add(TIDStringLiteral("Default"));
+}
+
+bool IMesh::LoadMesh() // FUNCTION: SHH 0x1041a6e0
+{
+	if (m_pMesh && Mem_DataIsInGlobalHeap(m_pMesh))
+		return true;
+
+	if (m_pMesh)
+	{
+		delete m_pMesh;
+	}
+	m_pMesh = 0;
+
+	if (IStandard->base.pIF->pRes->QueryResourceExists(mesh.m_file.GetFile(REMOVE_EXT), RESOURCETYPE_SKELETON_MODEL))
+	{
+		m_pMesh = new TGMAnimMesh;
+	}
+	else
+	{
+		m_pMesh = new TGMMesh;
+	}
+
+	PostLoadMesh();
+	bool bLoaded = m_pMesh->Load(mesh);
+	s_pTextureSuffix = 0;
+
+	if (bLoaded)
+	{
+		MeshIsLoaded();
+		Mtx_MeshVersionCorrect();
+		InitProperties();
+		InitBounds();
+		SetupMeshes();
+		UpdateMeshes();
+		m_pMesh->Update_Base(Mtx_GetWorld(), 0.0f, Render_GetScale(), m_vRndBoundOffset);
+		m_breakController.Init(this);
+		return true;
+	}
+	else
+	{
+		delete m_pMesh;
+		m_pMesh = 0;
+		TString msg("Mesh '%s' not found", mesh.m_file.GetFilePath(KEEP_EXT));
+		m_pInitFailMessage = new char[msg.Length() + 1];
+		StrCpy(m_pInitFailMessage, *msg);
+		return false;
+	}
+}
+
+void IMesh::SetupMeshes() // FUNCTION: SHH 0x1041c4d0
+{
+	if (!m_meshLinks.IsEmpty())
+		return;
+
+	if (!m_physicsRep)
+		return;
+
+	const TArray<physics::TRigidBody*>& bodies = m_physicsRep->GetRigidBodies();
+	if (bodies.IsEmpty())
+		return;
+
+	const TRndModel* pModel = m_pMesh->m_pModel.GetPtr();
+	int count = pModel->GetNumMeshes();
+	if (pModel->IsSkinned() || count <= 1)
+		return;
+
+	int validCount = 0;
+	for (int i = 0; i < count; ++i)
+	{
+		const TRndMeshStatic* pMesh = pModel->GetMesh(i);
+		if (!StrIStr(pMesh->GetName(), "LOD") && !StrIStr(pMesh->GetName(), "Glow"))
+			++validCount;
+	}
+	if (validCount <= 1)
+		return;
+
+	for (int i = 0; i < count; ++i)
+	{
+		// Original declares and zeroes an unused pointer before checking LOD/Glow.
+		physics::TRigidBody* pUnusedBody = 0;
+		const TRndMeshStatic* pMesh = pModel->GetMesh(i);
+		if (!StrIStr(pMesh->GetName(), "LOD") && !StrIStr(pMesh->GetName(), "Glow"))
+		{
+			TSubMeshLink link;
+			link.m_physicsRep = 0;
+			link.m_ref = new TRndMeshRef(pMesh);
+			link.m_ref->AddToRenderList(TRndScene::GetDefaultWorldListID(), 0);
+
+			for (int j = 0; j < bodies.Length(); ++j)
+			{
+				if (StrICmp(bodies[j]->GetName(), pMesh->GetName()) == 0)
+				{
+					link.m_physicsRep = bodies[j];
+					break;
+				}
+			}
+			m_meshLinks.Add(link);
+		}
+	}
+}
+
+void IMesh::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1041cbc0
+{
+	if (m_meshPropertyMode == MESHPROP_UseDefault)
+	{
+		m_meshPropertiesIndex = FindMeshPropertiesIndex();
+	}
+	if (m_meshPropertiesIndex != unk384)
+	{
+		SetMeshProperties(m_meshPropertiesIndex - 1);
+		unk384 = m_meshPropertiesIndex;
+	}
+
+	IEntity::SlayEd_QueryDrawInfo(dList);
+
+	for (int i = 0, count = dList.Length(); i < count; ++i)
+	{
+		TInstRenderDataMesh* pMesh = rtti_cast<TInstRenderDataMesh>(dList[i]);
+		if (pMesh && m_textureVariationIndex)
+		{
+			pMesh->pTextureSetSuffix = s_pTextureVariationName[m_textureVariationIndex];
+		}
+	}
+
+	m_breakController.SlayEd_QueryDrawInfo(this, dList);
+}
+
+void IMeshVariationManager::InitMeshVariation(IMesh* pIMesh) // STUB: SHH 0x1041fa70
+{
+	if (!m_bInited && !InitXML())
+		return;
+
+	TIDString name = TIDStringLiteral(pIMesh->mesh.m_file.GetFile(REMOVE_EXT));
+
+	for (unsigned int i = 0, max = m_XML.m_dMesh.Length(); i < max; ++i)
+	{
+		TXML::TMesh& meshEntry = m_XML.m_dMesh[i];
+		if (name == meshEntry.m_idsMeshName)
+		{
+			for (unsigned int j = 0, vcount = meshEntry.m_dVariation.Length(); j < vcount; ++j)
+			{
+				TXML::TMesh::TVariation& varEntry = meshEntry.m_dVariation[j];
+				if (pIMesh->m_idsVariationName == varEntry.m_idsVariationName)
+				{
+					for (unsigned int k = 0, offCount = varEntry.m_dPartOff.Length(); k < offCount; ++k)
+					{
+						unsigned short index;
+						if (pIMesh->m_pMesh->m_pModel->GetMesh(varEntry.m_dPartOff[k], index))
+						{
+							TRndMeshStatic* pPart = 0;
+							pPart = pIMesh->m_pMesh->m_pModel->GetMesh(index);
+							if (pPart)
+								pPart->SetGhostingStateFlag();
+						}
+					}
+					for (unsigned int k = 0, onCount = varEntry.m_dPartOn.Length(); k < onCount; ++k)
+					{
+						unsigned short index;
+						if (pIMesh->m_pMesh->m_pModel->GetMesh(varEntry.m_dPartOn[k], index))
+						{
+							TRndMeshStatic* pPart = 0;
+							pPart = pIMesh->m_pMesh->m_pModel->GetMesh(index);
+							if (pPart)
+								pPart->ClearGhostingStateFlag();
+						}
+					}
+					for (unsigned int k = 0, randCount = varEntry.m_dRandomPart.Length(); k < randCount; ++k)
+					{
+						unsigned short index;
+						if (pIMesh->m_pMesh->m_pModel->GetMesh(varEntry.m_dRandomPart[k], index))
+						{
+							TRndMeshStatic* pPart = 0;
+							pPart = pIMesh->m_pMesh->m_pModel->GetMesh(index);
+							if (pPart)
+							{
+								if (TGO::RandInt(1))
+									pPart->ClearGhostingStateFlag();
+								else
+									pPart->SetGhostingStateFlag();
+							}
+						}
+					}
+					return;
+				}
+			}
+		}
+	}
 }
 
 // FUNCTION: SHH 0x10422680 ?GetTypeInfo@IMeshVariationManager@@UBE?AUTTypeInfoPrim@@XZ

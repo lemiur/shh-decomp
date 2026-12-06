@@ -192,6 +192,7 @@ private:
 	IMesh::TMeshPropertyMode m_meshPropertyMode; /* +0x378 */
 	bool m_overrideMeshProperties; /* +0x37C */
 	mesh::TPropertiesBase m_props; /* +0x380 */
+	unsigned int unk384; /* +0x384: PC SlayEd last m_meshPropertiesIndex */
 }; // sizeof 0x390 (X360: 0x380)
 
 #endif
