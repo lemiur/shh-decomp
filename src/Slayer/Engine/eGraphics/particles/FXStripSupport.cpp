@@ -84,6 +84,6 @@ float TFXStripWaveDeformer::DeformSegment(TFXStripSegment& thisSeg, const TFXStr
 	TVector delta = nextSeg.m_base - thisSeg.m_base;
 	return delta.Length() + lenFromStart;
 }
-// STUB: SHH 0x11027bc0 ??Fiterator@?$TCircularArray@UTFXStripSegment@@@@QAE?AU01@XZ // The expanded previous-index helper uses different stack slots.
+// FUNCTION: SHH 0x11027bc0 ??Fiterator@?$TCircularArray@UTFXStripSegment@@@@QAE?AU01@XZ
 // FUNCTION: SHH 0x11027c30 ??0?$TArray@UTStripFXSineWave@@@@QAE@XZ
 // FUNCTION: SHH 0x11027cb0 ?At@?$TArray@UTStripFXSineWave@@@@QAEAAUTStripFXSineWave@@H@Z

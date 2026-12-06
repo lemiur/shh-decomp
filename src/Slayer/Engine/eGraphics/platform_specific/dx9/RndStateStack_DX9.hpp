@@ -237,12 +237,12 @@ inline void TRndDriver::BlendFunc_Pop() // FUNCTION: SHH 0x1114f350
 	}
 }
 
-inline void TRndDriver::BlendColor_Set(const TRndColor& color) // STUB: SHH 0x1114ed80 // The color conversion and Direct3D write are recovered, with different temporary slots.
+inline void TRndDriver::BlendColor_Set(const TRndColor& color) // FUNCTION: SHH 0x1114ed80
 {
 	TColor packedColor(static_cast<unsigned char>(color.a), static_cast<unsigned char>(color.r),
 		static_cast<unsigned char>(color.g), static_cast<unsigned char>(color.b));
 
-	if (InternalSet(RND_STID_BLENDFACTOR, packedColor.GetUlong()))
+	if (InternalSet(RND_STID_BLENDFACTOR, *reinterpret_cast<unsigned int*>(&packedColor)))
 	{
 		gpD3DDevice->SetRenderState(D3DRS_BLENDFACTOR, packedColor.GetUlong());
 	}

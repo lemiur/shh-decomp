@@ -120,7 +120,7 @@ void TRndDynamicTextureManager::DeallocatePools() // FUNCTION: SHH 0x1106b180
 
 
 
-TRndDynamicTexture* TRndDynamicTextureManager::LoadExternalTexture(const char* pFilename) // STUB: SHH 0x1106b220 // Recover acquisition, hash insertion, and resource temporary lifetimes.
+TRndDynamicTexture* TRndDynamicTextureManager::LoadExternalTexture(const char* pFilename) // FUNCTION: SHH 0x1106b220
 {
 
 	ASSERT(pFilename != NULL);
@@ -131,11 +131,11 @@ TRndDynamicTexture* TRndDynamicTextureManager::LoadExternalTexture(const char* p
 	if (m_pExternalTextureHash->Contains(key))
 		return m_pExternalTextureHash->Find(key);
 	TResource<TRndTexture> resourceTexture = TRndTexture::CreateFromAsset(pFilename);
-	TRndDynamicTexture* pTexture = new TRndDynamicTexture(resourceTexture.GetPtr(), RND_PROCTEXTURETYPE_EXTERNAL);
-	pTexture->IncrementReferenceCount();
-	pTexture->__ExternalTextureHashKey = key;
-	m_pExternalTextureHash->Insert(key, pTexture);
-	return pTexture;
+	TRndDynamicTexture* pExternalTexture = new TRndDynamicTexture(resourceTexture.GetPtr(), RND_PROCTEXTURETYPE_EXTERNAL);
+	pExternalTexture->IncrementReferenceCount();
+	pExternalTexture->__ExternalTextureHashKey = key;
+	m_pExternalTextureHash->Insert(key, pExternalTexture);
+	return pExternalTexture;
 }
 
 

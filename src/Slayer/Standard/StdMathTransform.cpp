@@ -685,17 +685,17 @@ TMatrix4::TMatrix4(const TMatrix4x4& src) // STUB: SHH 0x10c8d170 // The 4x4-to-
 	rl.Set(src.rl.x, src.rl.y, src.rl.z);
 }
 
-void TMatrix4x4::Multiply(const TMatrix4x4& pMat1, const TMatrix4x4& pMat2) // FUNCTION: SHH 0x10c8db60
-{
-	Matrix4x4Mul(this, &pMat1, &pMat2);
-}
 
-TMatrix4x4 TMatrix4x4::operator*(const TMatrix4x4& mtx) const // FUNCTION: SHH 0x10c8db80
-{
-	TMatrix4x4 result;
-	result.Multiply(*this, mtx);
-	return result;
-}
+
+
+
+
+
+
+
+
+
+
 
 TMatrix4x4& TMatrix4x4::operator*=(const TMatrix4x4& mtx) // FUNCTION: SHH 0x10c8dbb0
 {

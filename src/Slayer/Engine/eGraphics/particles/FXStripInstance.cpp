@@ -182,7 +182,7 @@ void TFXStripInstance::TickTextureFrame(float elapsed) // STUB: SHH 0x1100b180 /
 
 
 
-void TFXStripInstance::TickInterpolators(float elapsed) // STUB: SHH 0x1100b250 // Recover the interpolator update and color assignment sequence.
+void TFXStripInstance::TickInterpolators(float elapsed) // FUNCTION: SHH 0x1100b250
 {
 	if (m_fadeInSlider.IsActive())
 	{
@@ -554,12 +554,12 @@ inline float L_CalcAlphaFade(const TFXStripSegment& firstSeg, const TFXStripSegm
 // FUNCTION: SHH 0x1100cde0 ?GetTypeName@TFXStripInstance@@UAEPBDXZ
 // FUNCTION: SHH 0x1100dd20 ??C?$TResource@UTFXStripTemplate@@@@QBEPBUTFXStripTemplate@@XZ // Recover the const resource dereference and its assertion site.
 // FUNCTION: SHH 0x1100ddd0 ?Tick@?$TFXStripInterpolator@M@@QAEXM@Z
-// STUB: SHH 0x1100de50 ?GetInterpolant@?$TFXStripInterpolator@M@@QBEMXZ // Recover the interpolant's clamp and temporary layout.
+// STUB: SHH 0x1100de50 ?GetInterpolant@?$TFXStripInterpolator@M@@QBEMXZ // Retail loads m_time before m_elapsed for the division (right operand first); the same order wall as UpdateInternal's addsd.
 // FUNCTION: SHH 0x1100df00 ??0?$TFXStripInterpolator@UTRGBA@@@@QAE@ABUTRGBA@@0M@Z
 // FUNCTION: SHH 0x1100dff0 ?Tick@?$TFXStripInterpolator@UTRGBA@@@@QAEXM@Z
-// STUB: SHH 0x1100e070 ?GetCurrent@?$TFXStripInterpolator@UTRGBA@@@@QBE?AUTRGBA@@XZ // Recover color interpolation temporary placement.
+// FUNCTION: SHH 0x1100e070 ?GetCurrent@?$TFXStripInterpolator@UTRGBA@@@@QBE?AUTRGBA@@XZ
 // STUB: SHH 0x1100e100 ?GetNext@iterator@?$TCircularArray@UTFXStripSegment@@@@QBE?AU12@XZ // The iterator method is not emitted until a geometry caller is recovered.
-// STUB: SHH 0x1100e170 ?GetInterpolant@?$TFXStripInterpolator@UTRGBA@@@@QBEMXZ // Recover the interpolant's clamp and temporary layout.
+// STUB: SHH 0x1100e170 ?GetInterpolant@?$TFXStripInterpolator@UTRGBA@@@@QBEMXZ // Retail loads m_time before m_elapsed for the division (right operand first); the same order wall as UpdateInternal's addsd.
 // FUNCTION: SHH 0x1100e220 ??0?$TCircularArray@UTFXStripSegment@@@@QAE@I@Z
 // STUB: SHH 0x1100e330 ?Push@?$TCircularArray@UTFXStripSegment@@@@QAE_NABUTFXStripSegment@@@Z // Recover the circular buffer's inline space check and element copy.
 // FUNCTION: SHH 0x1100e420 ?At@?$TArray@U?$TResource@UTRndTexture@@@@@@QBEABU?$TResource@UTRndTexture@@@@H@Z
