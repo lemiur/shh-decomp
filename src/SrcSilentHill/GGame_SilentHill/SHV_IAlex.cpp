@@ -1152,58 +1152,58 @@ void IAlex::Event_CineEnd() // FUNCTION: SHH 0x10ccd410
 
 
 
+void IAlex::RestoreInventroy() // FUNCTION: SHH 0x10ccd4d0
+{
+	TString mapName;
+	TGO::Map_QueryName(mapName);
+
+	if (StrICmp(*mapName, "M06_SGTown3") == 0)
+	{
+		TCharacterInventory* pInventory = Inventory();
+		ASSERT(pInventory);
+		if (pInventory->FindByName("largeknife") == 0)
+			LoadInventoryItem(TWeaponManager::GetInstance()->GetWeaponID("largeknife"), 0, false, true);
+
+		if (pInventory->FindByName("pipe") == 0)
+		{
+			LoadInventoryItem(TWeaponManager::GetInstance()->GetWeaponID("pipe"), 0, false, true);
+			LinkWeaponUpgrade(TWeaponManager::GetInstance()->GetWeaponID("pipe"), TWeaponManager::GetInstance()->GetWeaponID("crowbar"));
+		}
+
+		if (pInventory->FindByName("axe") == 0)
+			LoadInventoryItem(TWeaponManager::GetInstance()->GetWeaponID("axe"), 0, false, true);
+
+		if (pInventory->FindByName("pistol") == 0)
+			LoadInventoryItem(TWeaponManager::GetInstance()->GetWeaponID("pistol"), 0, false, true);
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	else if (StrICmp(*mapName, "M14_Lair") == 0)
+	{
+		TCharacterInventory* pInventory = Inventory();
+		ASSERT(pInventory);
+		if (pInventory->FindByName("largeknife") == 0)
+		{
+			LoadInventoryItem(TWeaponManager::GetInstance()->GetWeaponID("largeknife"), 0, false, true);
+			LoadInventoryItem(TWeaponManager::GetInstance()->GetWeaponID("ceremonialdagger"), 0, false, true);
+		}
+		if (pInventory->FindByName("pipe") == 0)
+		{
+			LoadInventoryItem(TWeaponManager::GetInstance()->GetWeaponID("pipe"), 0, false, true);
+			LinkWeaponUpgrade(TWeaponManager::GetInstance()->GetWeaponID("pipe"), TWeaponManager::GetInstance()->GetWeaponID("crowbar"));
+		}
+		if (pInventory->FindByName("axe") == 0)
+		{
+			LoadInventoryItem(TWeaponManager::GetInstance()->GetWeaponID("axe"), 0, false, true);
+			LinkWeaponUpgrade(TWeaponManager::GetInstance()->GetWeaponID("axe"), TWeaponManager::GetInstance()->GetWeaponID("pulaskiaxe"));
+		}
+		if (pInventory->FindByName("pistol") == 0)
+			LoadInventoryItem(TWeaponManager::GetInstance()->GetWeaponID("pistol"), 0, false, true);
+		if (pInventory->FindByName("shotgun") == 0)
+			LoadInventoryItem(TWeaponManager::GetInstance()->GetWeaponID("shotgun"), 0, false, true);
+	}
+}
 
 
 
