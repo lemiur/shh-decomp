@@ -263,7 +263,7 @@ public:
 
 
 
-inline TRndFrameBuffer::TRndFrameBuffer(TRndTexture* pTexture, const bool bUseBoundDepth) // STUB: SHH 0x11076410 // Execute needs Standard TSList before it can instantiate this inline helper.
+inline TRndFrameBuffer::TRndFrameBuffer(TRndTexture* pTexture, const bool bUseBoundDepth) // FUNCTION: SHH 0x11076410
 {
 	Clear();
 	SetRenderTarget(0, pTexture, 0, RND_CUBEFACE_FIRST, bUseBoundDepth);

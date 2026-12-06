@@ -194,7 +194,7 @@ inline void TRndDriver::SetVertexTexture(unsigned int stage, TRndTexture* pTextu
 	SetTexture(stage | VERTEX_TEXTURE_STAGE, pTexture);
 }
 inline void TRndDriver::SetVertexShaderConstant(const unsigned int registerID, const float* pConstantData,
-	const int offset, const int count, const int elementSize) // STUB: SHH 0x110765c0 // Execute needs Standard TSList before it can instantiate this inline helper.
+	const int offset, const int count, const int elementSize) // FUNCTION: SHH 0x110765c0
 {
 	const int registerOffset = offset * elementSize;
 	const int registerCount = count * elementSize;
@@ -367,6 +367,18 @@ inline void TRndDriver::SetFrameBuffer(const TRndFrameBuffer& newFrameBuffer)
 	}
 	DepthTest_Set(Current(RND_STID_REQUESTED_ZTESTENABLE).iValue, Current(RND_STID_REQUESTED_ZWRITEENABLE).iValue);
 	StencilTestEnable_Set(Current(RND_STID_REQUESTED_STENCILENABLE).iValue);
+}
+
+inline void TRndDriver::SetVertexShader(TRndVShader* pVShader)
+{
+	if (TRndPlatformDriver::m_pVShader != pVShader)
+	{
+		TRndPlatformDriver::m_pVShader = pVShader;
+		if (pVShader)
+			gpD3DDevice->SetVertexShader(pVShader->m_pDX9Handle);
+		else
+			gpD3DDevice->SetVertexShader(0);
+	}
 }
 
 #endif

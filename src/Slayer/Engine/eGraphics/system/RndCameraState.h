@@ -88,7 +88,7 @@ public:
 	static const TMatrix4x4& GetShaderViewProjMatrix();
 	static const TMatrix4x4& GetShaderInvWorldViewMatrix();
 	static const TMatrix4x4& GetShaderWorldViewMatrix();
-	static const TMatrix4x4& GetShaderScreenMatrix();
+	static const TMatrix4x4& GetShaderScreenMatrix() { if (s_mtxDirty) Update(); return s_shaderWorldViewProjMtx; }
 	static const TMatrix4x4& GetShaderScreenViewportMatrix();
 	static const TMatrix4x4& GetShaderProjMatrix();
 	static const TRndTexture* GetRenderTarget(const int);
