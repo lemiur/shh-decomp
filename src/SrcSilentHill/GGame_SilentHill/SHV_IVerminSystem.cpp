@@ -537,105 +537,105 @@ IVerminSystem::TVermin::~TVermin() // STUB: SHH 0x10ec3640
 	m_dAllocatedSplines.Reset();
 }
 
-// STUB: SHH 0x10ec37f0 // Needs the PC spline, mesh and spawn-point setup.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool IVerminSystem::TVermin::Init(IVerminSystem* pVerminSystem, IVerminSystem::TVerminTemplate* pVerminTemplate) // FUNCTION: SHH 0x10ec37f0
+{
+	if (!pVerminSystem || !pVerminTemplate)
+		return false;
+
+	m_pVerminSystem = pVerminSystem;
+	m_pTemplate = pVerminTemplate;
+	m_pXMLVermin = static_cast<IVerminManager*>(IVerminManager::GetSingleton())->FindVermin(pVerminTemplate->m_idsVerminName);
+	if (!m_pXMLVermin)
+		return false;
+
+	for (unsigned int i = 0, numi = m_pXMLVermin->m_dMesh.Length(); i < numi; ++i)
+	{
+		m_dpMesh.Add(0);
+		if (IStandard->base.pIF->pRes->QueryResourceExists(m_pXMLVermin->m_dMesh[i].m_meshSpec.m_file.GetFile(REMOVE_EXT), RESOURCETYPE_SKELETON_MODEL))
+			m_dpMesh.At(i) = new TGMAnimMesh;
+		else
+			m_dpMesh.At(i) = new TGMMesh;
+
+		if (!m_dpMesh[i]->Load(m_pXMLVermin->m_dMesh[i].m_meshSpec))
+		{
+
+			ASSERTMSG(FALSE, TString("Failed to load Vermin mesh:%s\\%s", m_pXMLVermin->m_dMesh[i].m_meshSpec.m_file.GetPath(), m_pXMLVermin->m_dMesh[i].m_meshSpec.m_file.GetFile(REMOVE_EXT)));
+			return false;
+		}
+	}
+
+	m_scale = m_pTemplate->m_minScale + TGO::Rand(m_pTemplate->m_maxScale - m_pTemplate->m_minScale);
+	m_realScale = m_scale;
+	m_realInverseScale = 1.0 / m_realScale;
+
+	for (unsigned int i = 0, numi = m_dpMesh.Length(); i < numi; ++i)
+	{
+		TGMAnimMesh* pMesh = rtti_cast<TGMAnimMesh>(m_dpMesh[i]);
+		if (pMesh)
+		{
+			pMesh->SetScaleFactor(m_scale);
+			m_scale = 1.0f;
+		}
+	}
+
+	if (!SetState(m_pXMLVermin->m_idsDefaultState))
+		return false;
+
+	if (m_pXMLState->m_animationLength > 0.0)
+		m_pMesh->UpdateSlotAnimTime(0, 0.0f, false, 1.0f, 0.001f);
+
+	m_speed = m_pTemplate->m_minSpeed + TGO::Rand(m_pTemplate->m_maxSpeed - m_pTemplate->m_minSpeed);
+
+	if (!m_pMesh->m_pModel.CanBeStreamed())
+	{
+		TBoundBox box;
+		m_pMesh->GetLocalBounds(0, box);
+		m_boundRadius = box.GetMaxRadius() * m_realScale;
+	}
+
+	if (m_pTemplate->m_dpSplineCR.Length())
+	{
+		m_pPathSpline = m_pTemplate->m_dpSplineCR[TGO::RandInt(m_pTemplate->m_dpSplineCR.Length())];
+		m_pPathSpline = m_pPathSpline->GenerateRandomSpline();
+		m_dAllocatedSplines.Add(m_pPathSpline);
+		if (m_pTemplate->m_splineStart == 0)
+			m_rand = TGO::Rand(m_pTemplate->m_spawnTime);
+		else
+			m_pathTimer = TGO::Rand(static_cast<float>(m_pPathSpline->NumCombinedSegments()));
+	}
+	else if (m_pTemplate->m_dpBounds.Length())
+	{
+		m_pBound = m_pTemplate->m_dpBounds[TGO::RandInt(m_pTemplate->m_dpBounds.Length())];
+		if (m_pTemplate->m_splineStart == 0)
+			m_rand = TGO::Rand(m_pTemplate->m_spawnTime);
+
+		TMatrix4 BoundMatrix = m_pBound->Mtx_GetWorld();
+		TVector offset = BoundMatrix.ry * 0.001f;
+		TPlane groundPlane(BoundMatrix.ry, BoundMatrix.rl);
+		m_matWorld.rl = m_pBound->GetRandomPointInBound();
+		m_path[0] = m_matWorld.rl;
+		m_path[1] = m_matWorld.rl;
+		TVector dir = m_matWorld.rl + m_matWorld.rz;
+		groundPlane.ProjectPoint(dir);
+		dir.Normalize();
+		m_path[2] = m_matWorld.rl + dir * m_speed * m_pXMLState->m_pathMultiplier;
+		m_path[3] = m_path[2] + dir * m_speed * m_pXMLState->m_pathMultiplier;
+		m_up[3] = m_pBound->Mtx_GetWorld().ry;
+		m_up[2] = m_up[3];
+		m_up[1] = m_up[2];
+		m_up[0] = m_up[1];
+		groundPlane.ProjectPoint(m_path[0]);
+		groundPlane.ProjectPoint(m_path[1]);
+		groundPlane.ProjectPoint(m_path[2]);
+		groundPlane.ProjectPoint(m_path[3]);
+		m_path[0] += offset;
+		m_path[1] += offset;
+		m_path[2] += offset;
+		m_path[3] += offset;
+	}
+
+	return true;
+}
 
 
 
