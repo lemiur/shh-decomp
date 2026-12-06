@@ -40,8 +40,8 @@ private:
 	TCrashDataContext m_savedContext;
 };
 #include "GAttackCollision.h"
-
-
+#include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "../../GMesh/GMAnimMeshAHO.h"
 
 
 
@@ -118,7 +118,7 @@ static const char* g_dSetupModeDesc[4] =
 	"Stop On First Bump",
 	0
 };
-
+static float s_rootRelFallbackLerpTime = 0.1f;
 
 
 
@@ -670,134 +670,134 @@ bool IPickup::SetAnimation(TString, bool, float) // FUNCTION: SHH 0x1042dfc0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TMatrix4 IPickup::UpdateHeldPosition(float elapsedTime, bool bApplyNewMatrix) // FUNCTION: SHH 0x1042dfe0
+{
+	TMatrix4 tmReturn(Mtx_GetWorld());
+
+	IObject* pOwner = Owner();
+
+	if (!pOwner)
+	{
+		BeDropped();
+		return tmReturn;
+	}
+
+	if (m_moveMode != 2)
+		return tmReturn;
+
+	ICharacter* pCharOwner = CharacterOwner();
+
+	if (m_bLockPosition)
+	{
+		TMatrix4 m(m_lockOffset * pCharOwner->Mtx_GetWorld());
+
+		if (bApplyNewMatrix)
+			Mtx_SetWorld(m, true);
+
+		if (pCharOwner->pState->IsCurCategory(13))
+			m_bNoFadeUpUntilTweenComplete = true;
+
+		return m;
+	}
+
+	m_enableGravity = false;
+
+	if ((IsHeld() || m_bRootRelForced) && pCharOwner)
+	{
+		int nBoneIndex = -1;
+		const char* pszBoneName = 0;
+
+		switch (GetHand())
+		{
+		case 1:
+			pszBoneName = "Attachment_R";
+			break;
+		case 0:
+			pszBoneName = "Attachment_L";
+			break;
+		default:
+			Abort(TErrorString("???"));
+			break;
+		}
+
+		TMatrix4 attachmentWorld;
+		bool bValid = false;
+
+		int boneIndex = TAnimationAPI::Skel_GetBoneIndex(pCharOwner->m_pMesh->GetSkelInst(), pszBoneName);
+		if (boneIndex != -1)
+		{
+			attachmentWorld = TAnimationAPI::Skel_GetWorldMatrices(pCharOwner->m_pMesh->GetSkelInst())[boneIndex];
+			bValid = true;
+
+			if (m_rootRelFallback.m_attachment)
+			{
+				if (!m_rootRelFallback.m_active && m_rootRelFallback.m_lerpElapsed >= m_rootRelFallback.m_lerpTime)
+				{
+				}
+				else if (!m_rootRelFallback.m_active && m_rootRelFallback.m_lerpTime > 0.0)
+				{
+					m_rootRelFallback.m_lerpElapsed += elapsedTime;
+					float t = MClamp(m_rootRelFallback.m_lerpElapsed / m_rootRelFallback.m_lerpTime, 0.0f, 1.0f);
+					Matrix4Interpolate(attachmentWorld, m_rootRelFallback.m_lerpFrom, attachmentWorld, t);
+				}
+				else
+				{
+					m_rootRelFallback.m_lerpElapsed = 0.0f;
+					m_rootRelFallback.m_lerpTime = s_rootRelFallbackLerpTime;
+					m_rootRelFallback.m_lerpFrom = Mtx_GetWorld();
+				}
+				m_rootRelFallback.m_active = false;
+			}
+		}
+		else if (m_rootRelFallback.m_attachment)
+		{
+			bValid = true;
+
+			if (m_rootRelFallback.m_active && m_rootRelFallback.m_lerpElapsed >= m_rootRelFallback.m_lerpTime)
+			{
+				attachmentWorld = m_rootRelFallback.m_attachment->GetWorld();
+			}
+			else if (m_rootRelFallback.m_active && m_rootRelFallback.m_lerpTime > 0.0)
+			{
+				TMatrix4 to = m_rootRelFallback.m_attachment->GetWorld();
+				m_rootRelFallback.m_lerpElapsed += elapsedTime;
+				float t = MClamp(m_rootRelFallback.m_lerpElapsed / m_rootRelFallback.m_lerpTime, 0.0f, 1.0f);
+				Matrix4Interpolate(attachmentWorld, m_rootRelFallback.m_lerpFrom, to, t);
+			}
+			else
+			{
+				attachmentWorld = Mtx_GetWorld();
+				m_rootRelFallback.m_lerpElapsed = 0.0f;
+				m_rootRelFallback.m_lerpTime = s_rootRelFallbackLerpTime;
+				m_rootRelFallback.m_lerpFrom = Mtx_GetWorld();
+			}
+			m_rootRelFallback.m_active = true;
+		}
+
+		if (bValid)
+		{
+			if (bApplyNewMatrix)
+				Mtx_SetWorld(attachmentWorld, true);
+			return attachmentWorld;
+		}
+	}
+
+	if (!m_bUseWearAttachment && m_pAttachment && m_pAttachment2)
+	{
+		m_bSnapTween = false;
+	}
+	else if (m_pAttachment)
+	{
+		TMatrix4 tmAdjustedForAttachment(m_attachInv * m_pAttachment->GetWorld());
+		if (bApplyNewMatrix)
+			Mtx_SetWorld(tmAdjustedForAttachment, true);
+		tmReturn = tmAdjustedForAttachment;
+	}
+
+	SpecialTickCases();
+
+	return tmReturn;
+}
 
 
 
@@ -3156,82 +3156,82 @@ void IPickup::GetAsTarget(TGTargetProspect& aProspect, const IObject* pTriggerer
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IPickup::Position() // FUNCTION: SHH 0x10434260
+{
+	ASSERTMSG(Owner(), "Can't detect owner.");
+
+	if (!m_cinematicAttachmentPoint.IsEmpty())
+	{
+		Attach(m_cinematicAttachmentPoint, TIDString());
+	}
+	else if (m_bUseWearAttachment)
+	{
+
+		TGMAttachment* objectAttachment = Attachment_Get(m_wearAttachmentPoint, true);
+		ASSERTMSG(objectAttachment, "Could not find the attachment on this object.");
+
+
+		TGMAttachment* ownerAttachment = Owner()->Attachment_Get(m_wearAttachmentPoint, true);
+		ASSERTMSG(ownerAttachment, "Could not find the attachment on this character.");
+
+		Attach(m_wearAttachmentPoint, m_wearAttachmentPoint);
+	}
+	else
+	{
+		static TIDString idAttRH = TIDStringLiteral("Att-RH");
+		static TIDString idAttLH = TIDStringLiteral("Att-LH");
+
+		switch (GetHand())
+		{
+		case 2:
+			{
+				TIDString* pAtt1 = &idAttRH;
+				TIDString* pAtt2 = &idAttLH;
+
+				SetAttachment(Owner()->Attachment_Get(*pAtt1, true));
+				ASSERTMSG(m_pAttachment, "Could not find the attachment on this character.");
+
+				SetAttachment2(Owner()->Attachment_Get(*pAtt2, true));
+				ASSERTMSG(m_pAttachment2, "Could not find the attachment on this character.");
+
+				TGMAttachment* grabAttachment = Attachment_Get(*pAtt1, true);
+				ASSERTMSG(grabAttachment, "Unable to find attachment point on pickup to hold this object.");
+				m_attachInv = grabAttachment->GetOffsetInverse();
+
+				TGMAttachment* grabAttachment2 = Attachment_Get(*pAtt2, true);
+				ASSERTMSG(grabAttachment2, "Unable to find attachment point on pickup to hold this object.");
+			}
+			break;
+
+
+
+
+
+
+
+		case 1:
+			Attach(idAttRH, idAttRH);
+			break;
+		case 0:
+			Attach(idAttLH, idAttLH);
+			break;
+		case 3:
+			{
+				static TIDString idAttAux1 = TIDStringLiteral("Att-AUX1");
+				Attach(idAttAux1, idAttAux1);
+			}
+			break;
+		case 4:
+			{
+				static TIDString idAttAux2 = TIDStringLiteral("Att-AUX2");
+				Attach(idAttAux2, idAttAux2);
+			}
+			break;
+		}
+	}
+
+	UpdateHeldPosition(0.0f, true);
+}
 float IPickup::GetInitialHealth() // FUNCTION: SHH 0x10434b70
 {
 	return IMesh::GetInitialHealth();
