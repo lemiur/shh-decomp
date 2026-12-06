@@ -4454,44 +4454,44 @@ void IWoundManager::TWounds::Reset() // FUNCTION: SHH 0x102d8520
 }
 
 
-bool IWoundManager::TWounds::AddWoundCharacterWounds(ICharacter* pICharacter, TArray<IWoundManager::TWoundXML::TCharacter*>& dpTCharacter) // STUB: SHH 0x102d8590
+bool IWoundManager::TWounds::AddWoundCharacterWounds(ICharacter* pICharacter, TArray<IWoundManager::TWoundXML::TCharacter*>& dpTCharacter) // FUNCTION: SHH 0x102d8590
 {
 	if (!pICharacter || dpTCharacter.Length() == 0)
 		return false;
 	m_bInited = true;
 	m_dpTCharacter = dpTCharacter;
 	m_pICharacter = pICharacter;
-	ICharacterVariationManager* pVarMgr = static_cast<ICharacterVariationManager*>(ICharacterVariationManager::GetSingleton());
-	for (unsigned int i = 0, count = m_dpTCharacter.Length(); i < count; ++i)
+	ICharacterVariationManager* pCharVarMan = static_cast<ICharacterVariationManager*>(ICharacterVariationManager::GetSingleton());
+	for (unsigned int k = 0, numk = m_dpTCharacter.Length(); k < numk; ++k)
 	{
-		TWoundXML::TCharacter* pChar = m_dpTCharacter[i];
-		for (unsigned int idxRT = 0, numRT = pChar->m_dRenderTarget.Length(); idxRT < numRT; ++idxRT)
+		TWoundXML::TCharacter* pTCharacter = m_dpTCharacter[k];
+		for (unsigned int i = 0, numi = pTCharacter->m_dRenderTarget.Length(); i < numi; ++i)
 		{
-			TWoundXML::TCharacter::TRenderTarget& rtDef = pChar->m_dRenderTarget[idxRT];
-			TWoundRenderTarget& rt = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->m_dRenderTargets.AddAndGet(TWoundRenderTarget());
-			rt.m_charID = pICharacter->GetID();
-			rt.m_dMeshName = rtDef.m_dMeshName;
-			rt.m_renderTargetFormat = rtDef.m_renderTargetFormat;
+			TWoundXML::TCharacter::TRenderTarget& XMLRenderTarget = pTCharacter->m_dRenderTarget[i];
+			TWoundRenderTarget& woundRenderTarget = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->m_dRenderTargets.AddAndGet(TWoundRenderTarget());
+			woundRenderTarget.m_charID = pICharacter->GetID();
+			woundRenderTarget.m_dMeshName = XMLRenderTarget.m_dMeshName;
+			woundRenderTarget.m_renderTargetFormat = XMLRenderTarget.m_renderTargetFormat;
 		}
-		for (unsigned int j = 0, cParts = pChar->m_dDamagablePart.Length(); j < cParts; ++j)
+		for (unsigned int i = 0, numi = pTCharacter->m_dDamagablePart.Length(); i < numi; ++i)
 		{
-			for (unsigned int k = 0, numMeshParts = pChar->m_dDamagablePart[j].m_dMeshPart.Length(); k < numMeshParts; ++k)
+			for (unsigned int j = 0, numj = pTCharacter->m_dDamagablePart[i].m_dMeshPart.Length(); j < numj; ++j)
 			{
-				if (pChar->m_dDamagablePart[j].m_dMeshPart[k].m_idsMeshName != TIDStringLiteral("Any"))
+				if (pTCharacter->m_dDamagablePart[i].m_dMeshPart[j].m_idsMeshName != TIDStringLiteral("Any"))
 				{
-					if (!pVarMgr->PartExists(pICharacter, pChar->m_dDamagablePart[j].m_dMeshPart[k].m_idsMeshName))
+					if (!pCharVarMan->PartExists(pICharacter, pTCharacter->m_dDamagablePart[i].m_dMeshPart[j].m_idsMeshName))
 					{
-						Warning((TWarningCategory)7, TString("Failed to find %s in model %s.", pChar->m_dDamagablePart[j].m_dMeshPart[k].m_idsMeshName.ToCharPtr(), pICharacter->m_pMesh->m_pModel->GetName()));
+						Warning((TWarningCategory)7, TString("Failed to find %s in model %s.", pTCharacter->m_dDamagablePart[i].m_dMeshPart[j].m_idsMeshName.ToCharPtr(), pICharacter->m_pMesh->m_pModel->GetName()));
 						continue;
 					}
 				}
 				TPart& part = m_parts.AddAndGet(TPart());
-				part.m_pDamagablePart = &pChar->m_dDamagablePart[j];
-				part.m_pMeshPart = &pChar->m_dDamagablePart[j].m_dMeshPart[k];
-				part.m_idsMeshName = pChar->m_dDamagablePart[j].m_dMeshPart[k].m_idsMeshName;
-				for (unsigned int m = 0, nDmg = part.m_pMeshPart->m_dDamage.Length(); m < nDmg; ++m)
+				part.m_pDamagablePart = &pTCharacter->m_dDamagablePart[i];
+				part.m_pMeshPart = &pTCharacter->m_dDamagablePart[i].m_dMeshPart[j];
+				part.m_idsMeshName = pTCharacter->m_dDamagablePart[i].m_dMeshPart[j].m_idsMeshName;
+				for (unsigned int z = 0, numz = part.m_pMeshPart->m_dDamage.Length(); z < numz; ++z)
 				{
-					part.m_dpDamage.Add(&part.m_pMeshPart->m_dDamage[m]);
+					part.m_dpDamage.Add(&part.m_pMeshPart->m_dDamage[z]);
 				}
 			}
 		}
