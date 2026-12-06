@@ -671,7 +671,7 @@ TResource_Base* TResourceManager::FindResource(const TIDString& filename, unsign
 
 
 
-// STUB: SHH 0x10f13530 TResource_Base* TResourceManager::AddResource(const TIDString& filename, unsigned int type, unsigned int flags) // Open. The PC resource flags, path resolution branches, and stream-group key need a complete body.
+
 
 
 
@@ -745,6 +745,40 @@ void TResourceManager::AddResourceBatch(TArray<TResource_Base>& dBatchResources)
 
 
 
+TResource_Base* TResourceManager::AddResource(const TIDString& filename, unsigned int type, unsigned int flags) // FUNCTION: SHH 0x10f13530
+{
+	if (m_numResources >= MAX_RESOURCES)
+	{
+		Abort(TErrorString("Reached maximum number of resources (%d).", MAX_RESOURCES));
+		return 0;
+	}
+	if (IStandard->base.pIF->pStaticParams && !IStandard->base.pIF->pStaticParams->strDebugLoadResource.IsEmpty())
+	{
+		TString strFilename("%s%s", filename.ToCharPtr(), QueryResourceTypeExtension(type));
+		if (StrICmp(*strFilename, *IStandard->base.pIF->pStaticParams->strDebugLoadResource) == 0)
+		{
+			ASSERTMSG(0, "Adding debug resource");
+		}
+	}
+	int streamGroup = -1;
+	int size = 0;
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableStreaming &&
+		(type == RESOURCETYPE_TEXTURE || type == RESOURCETYPE_MATERIAL || type == RESOURCETYPE_MODEL || type == RESOURCETYPE_SECTOR))
+	{
+		streamGroup = QueryStreamingGroup();
+		if (streamGroup != -1)
+		{
+			flags |= RESOURCEFLAG_STREAMING;
+			if (m_numStreamGroups <= streamGroup)
+				m_numStreamGroups = streamGroup + 1;
+			if (IStandard->base.pIF->pStaticParams->createPakMode.IsEmpty() && !IStandard->base.pIF->pStaticParams->emulateStreaming && !IStandard->base.pIF->pStaticParams->setPackMode)
+			{
+				TFileName fullPath;
+				if (QueryPath(filename.ToCharPtr(), type, fullPath))
+				{
+					if (type == RESOURCETYPE_MODEL && (!IStandard->base.pIF->pStaticParams || (IStandard->base.pIF->pStaticParams && !IStandard->base.pIF->pStaticParams->disableMemoryImages)))
+						fullPath.SetExt("pc_mdl");
+					const TStdFileHandle* hFile = StdFile::Open(ReadAccess, fullPath.GetFullFilePath(), false);
 
 
 
@@ -781,6 +815,31 @@ void TResourceManager::AddResourceBatch(TArray<TResource_Base>& dBatchResources)
 
 
 
+					ASSERTMSG(hFile, TErrorString("The asset tree claims file '%s' exists, but this isn't found on disk!  Make sure you've run assetscanner on your latest \\engine folder", fullPath.GetFilePath(KEEP_EXT)));
+					size = StdFile::Length(hFile);
+					flags |= hFile->unk153 ? RESOURCEFLAG_NO_DOWNRES : 0;
+					StdFile::Close(hFile);
+				}
+				else
+					HandleMissingStreamingResource(filename, type, flags, streamGroup);
+			}
+		}
+	}
+	if (!IStandard->base.pIF->pStaticParams || !IStandard->base.pIF->pStaticParams->setPackMode)
+	{
+		if (((IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableStreaming) ||
+			(IStandard->base.pIF->pStaticParams && (IStandard->base.pIF->pStaticParams->skipFirstTextureMIP < 4096 || IStandard->base.pIF->pDynamicParams->AutoDownResTextures))) &&
+			(type == RESOURCETYPE_TEXTURE || type == RESOURCETYPE_MATERIAL || type == RESOURCETYPE_MODEL || type == RESOURCETYPE_SECTOR) &&
+			!size &&
+			IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->logXML &&
+			IStandard->base.pIF->pStaticParams->createPakMode.IsEmpty() && !IStandard->base.pIF->pStaticParams->emulateStreaming && !IStandard->base.pIF->pStaticParams->setPackMode)
+		{
+			TFileName fullPath;
+			if (QueryPath(filename.ToCharPtr(), type, fullPath))
+			{
+				if (type == RESOURCETYPE_MODEL && (!IStandard->base.pIF->pStaticParams || (IStandard->base.pIF->pStaticParams && !IStandard->base.pIF->pStaticParams->disableMemoryImages)))
+					fullPath.SetExt("pc_mdl");
+				const TStdFileHandle* hFile = StdFile::Open(ReadAccess, fullPath.GetFullFilePath(), false);
 
 
 
@@ -811,6 +870,19 @@ void TResourceManager::AddResourceBatch(TArray<TResource_Base>& dBatchResources)
 
 
 
+				ASSERTMSG(hFile, TErrorString("The asset tree claims file '%s' exists, but this isn't found on disk!  Make sure you've run assetscanner on your latest \\engine folder", fullPath.GetFilePath(KEEP_EXT)));
+				size = StdFile::Length(hFile);
+				StdFile::Close(hFile);
+			}
+		}
+		if (GetUntrackedCategory(type) != UNTRACKED_Uncategorized && (float)size == 0.0)
+		{
+			TFileName fullPath;
+			if (QueryPath(filename.ToCharPtr(), type, fullPath))
+			{
+				if (type == RESOURCETYPE_MODEL && (!IStandard->base.pIF->pStaticParams || (IStandard->base.pIF->pStaticParams && !IStandard->base.pIF->pStaticParams->disableMemoryImages)))
+					fullPath.SetExt("pc_mdl");
+				const TStdFileHandle* hFile = StdFile::Open(ReadAccess, fullPath.GetFullFilePath(), false);
 
 
 
@@ -827,6 +899,28 @@ void TResourceManager::AddResourceBatch(TArray<TResource_Base>& dBatchResources)
 
 
 
+				ASSERTMSG(hFile, TErrorString("The asset tree claims file '%s' exists, but this isn't found on disk!  Make sure you've run assetscanner on your latest \\engine folder", fullPath.GetFilePath(KEEP_EXT)));
+				size = StdFile::Length(hFile);
+				StdFile::Close(hFile);
+			}
+		}
+	}
+	if (!Mem_IsInLevelHeap() && !(flags & RESOURCEFLAG_STREAMING))
+		flags |= RESOURCEFLAG_GLOBALPAK;
+	unsigned int key = (unsigned int)(filename.ToUlong() + type + (unsigned int)((streamGroup + 1) << RESOURCE_KEY_GROUP_SHIFT));
+	QueryPath(filename.ToCharPtr(), type, m_resources[m_numResources].m_resourceManagerFilename);
+	TResource_Base* pRes = &m_resources[m_numResources];
+	pRes->m_filename = filename;
+	pRes->m_type = type;
+	pRes->m_lockCount = 0;
+	pRes->m_streamGroup = streamGroup;
+	pRes->m_flags = flags & ~RESOURCEFLAG_PLATFORM_ALL;
+	pRes->m_pData = 0;
+	pRes->m_pStreamedData = 0;
+	pRes->m_origSize = (float)size;
+	pRes->m_fileSize = size;
+	pRes->m_pakFilePos = 0;
+	pRes->m_unCompressedSize = size;
 
 
 
@@ -853,107 +947,13 @@ void TResourceManager::AddResourceBatch(TArray<TResource_Base>& dBatchResources)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ASSERT(size >= 0 && size < 100000000);
+	pRes->m_refinementCategory = 0;
+	pRes->m_hasBeenLoaded = false;
+	m_resourceHash.Insert(key, pRes);
+	m_numResources++;
+	return pRes;
+}
 
 
 
