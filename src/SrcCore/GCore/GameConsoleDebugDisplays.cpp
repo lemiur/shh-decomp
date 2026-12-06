@@ -141,93 +141,93 @@ TArray<TColor> g_dBarColors;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+static int L_CompareScriptTimer(const TScriptTimer* t1, const TScriptTimer* t2) // FUNCTION: SHH 0x10177e30 static L_CompareScriptTimer
+{ return StrICmp(t1->pName, t2->pName); }
+
+
+
+
+static void L_WriteProfilers(TArray<TProfiler*>& dAllProfiler, TArray<TProfiler*>& dPlayerProfiler, void* m_hDbgWnd, int objectCount, const TVector2& vTextExtent, float accumTime, float averageAccumCount) // STUB: SHH 0x101775f0 static L_WriteProfilers
+{
+	TArray<TScriptTimer> dTimer;
+	for (int listIdx = 0; listIdx < 2; listIdx++)
+	{
+		TArray<TProfiler*>& dProf = (listIdx == 0) ? dAllProfiler : dPlayerProfiler;
+		for (int i = 0; i < dProf.Length(); i++)
+		{
+			TProfiler* pProf = dProf.At(i);
+			ASSERT(pProf->pDesc);
+			float time = pProf->GetMicroseconds();
+			bool found = false;
+			for (int j = 0; j < dTimer.Length(); j++)
+			{
+				if (StrCmp(dTimer[j].pName, pProf->pDesc) == 0)
+				{
+					found = true;
+					dTimer[j].numChars++;
+					if (listIdx != 0)
+						dTimer[j].playerTime += time;
+					else
+						dTimer[j].sumTime += time;
+					if (time > dTimer[j].highVal)
+					{
+						dTimer[j].pHighChar = (ICharacter*)pProf->pAppData;
+						dTimer[j].highVal = time;
+					}
+					break;
+				}
+			}
+			if (!found)
+			{
+				TScriptTimer timer;
+				timer.pName = pProf->pDesc;
+				timer.sumTime = 0.0f;
+				timer.playerTime = 0.0f;
+				timer.numChars = 0;
+				if (listIdx != 0)
+					timer.playerTime = time;
+				else
+					timer.sumTime = time;
+				timer.pHighChar = (ICharacter*)pProf->pAppData;
+				timer.highVal = time;
+				dTimer.Add(timer);
+			}
+		}
+	}
+	dTimer.Sort(L_CompareScriptTimer);
+	TRGBA useColor(1.0f, 1.0f, 1.0f, 1.0f);
+	TVector2 vOffset(0.0f, 0.0f);
+	if (accumTime != 0.0)
+	{
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *TString("Total microseconds: %8.2f   Total miliseconds: %8.4f  (%.2f)", accumTime, accumTime / 1000.0, averageAccumCount), vOffset, useColor, DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+	}
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *TString("%-23s  Cnt(%2d)  Player  Num\t   High", "Script (microseconds)", objectCount), vOffset, useColor, DBGALIGN_LEFT);
+	vOffset.y += vTextExtent.y;
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *TString("%-23s  -------  ------  ----  ------", "---------------------"), vOffset, useColor, DBGALIGN_LEFT);
+	vOffset.y += vTextExtent.y;
+	TString str;
+	TString name;
+	const char* pszName;
+	for (int i = 0; i < dTimer.Length(); i++)
+	{
+		if (dTimer[i].pName[0] != '<' && dTimer[i].sumTime < 2.0)
+			continue;
+		if (StrLen(dTimer[i].pName) > 20)
+		{
+			name = dTimer[i].pName;
+			name.SetLength(20);
+			pszName = *name;
+		}
+		else
+		{
+			pszName = dTimer[i].pName;
+		}
+		str.Set("%-25s%6d  %6d  %4d\t %6d (%s : %s)", pszName, (int)dTimer[i].sumTime, (int)dTimer[i].playerTime, dTimer[i].numChars, (int)dTimer[i].highVal, *dTimer[i].pHighChar->m_SpeakerTag, dTimer[i].pHighChar->GetScriptName());
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *str, vOffset, useColor, DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+	}
+}
 
 
 
@@ -5866,44 +5866,44 @@ void TConsoleDebugDisplayDamage::OnMapUnload() // FUNCTION: SHH 0x10177040
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TConsoleDebugDisplayScriptTime::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // FUNCTION: SHH 0x10177110
+{
+	IObject* pPlayer = TGO::GetPlayer();
+	TArray<ICharacter*> dCharacter;
+	TGO::List_GetNearObject((TArray<IObject*>&)dCharacter, TProximity(), ICharacter::GetClassScriptDef(), true, 0xffffffff, false);
+	TArray<TProfiler*> dAll;
+	TArray<TProfiler*> dPlayer;
+	TArray<TProfiler*> dList;
+	int count = 0;
+	float accumTime = 0.0f;
+	int totalCount = 0;
+	int execCount = 0;
+	for (int i = 0; i < dCharacter.Length(); i++)
+	{
+		if (dCharacter[i]->Disabled() || dCharacter[i]->Ghosted() || dCharacter[i]->m_sleepData.Asleep())
+			continue;
+		ICharacter* pChar = dCharacter[i];
+		count++;
+		dList.Clear();
+		dList.Add(&pChar->pState->profileSequence);
+		dList.Add(&pChar->pState->profileAnim);
+		dList.Add(&pChar->pState->profileInterp);
+		dList.Add(pChar->pState->dProfileScript);
+		dList.Add(pChar->m_profile->m_scriptProfiler.GetProfilers());
+		for (int j = 0; j < dList.Length(); j++)
+			dList[j]->pAppData = pChar;
+		if (pChar == pPlayer)
+			dPlayer.Add(dList);
+		for (int j = 0; j < dList.Length(); j++)
+		{
+			accumTime += dList[j]->GetRecentMicroseconds();
+			execCount += dList[j]->execCounter;
+			totalCount++;
+		}
+		dAll.Add(dList);
+	}
+	L_WriteProfilers(dAll, dPlayer, m_hDbgWnd, count, vTextExtent, accumTime, (float)execCount != 0.0 ? (float)((float)execCount / (float)totalCount) : 0.0f);
+}
 
 
 
@@ -6255,33 +6255,33 @@ void TConsoleDebugDisplayTickTime::DrawDebugInfo(const TRectangle& __formal, con
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TConsoleDebugDisplayCharPhysics::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // FUNCTION: SHH 0x10179850
+{
+	IObject* pPlayer = TGO::GetPlayer();
+	TArray<ICharacter*> dCharacter;
+	TGO::List_GetNearObject((TArray<IObject*>&)dCharacter, TProximity(), ICharacter::GetClassScriptDef(), true, 0xffffffff, false);
+	TArray<TProfiler*> dAll;
+	TArray<TProfiler*> dPlayer;
+	TArray<TProfiler*> dList;
+	int count = 0;
+	for (int i = 0; i < dCharacter.Length(); i++)
+	{
+		if (dCharacter[i]->Disabled() || dCharacter[i]->Ghosted() || dCharacter[i]->m_sleepData.Asleep())
+			continue;
+		ICharacter* pChar = dCharacter[i];
+		count++;
+		dList.Clear();
+		for (int j = 0; j < 7; j++)
+		{
+			pChar->m_profile->m_dProfiler[j].pAppData = pChar;
+			dList.Add(&pChar->m_profile->m_dProfiler[j]);
+		}
+		if (pChar == pPlayer)
+			dPlayer.Add(dList);
+		dAll.Add(dList);
+	}
+	L_WriteProfilers(dAll, dPlayer, m_hDbgWnd, count, vTextExtent, 0.0f, 0.0f);
+}
 
 
 
@@ -11306,7 +11306,6 @@ template TArray<TConsoleDebugDisplayDamage::TDamageInfo>::~TArray();
 
 
 
-// STUB: SHH 0x10177110 ?DrawDebugInfo@TConsoleDebugDisplayScriptTime@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 
 
 
@@ -11314,7 +11313,8 @@ template TArray<TConsoleDebugDisplayDamage::TDamageInfo>::~TArray();
 
 
 
-// STUB: SHH 0x10179850 ?DrawDebugInfo@TConsoleDebugDisplayCharPhysics@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
+
+
 
 
 
