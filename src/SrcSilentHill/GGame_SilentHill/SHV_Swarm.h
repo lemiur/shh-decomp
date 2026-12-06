@@ -127,7 +127,7 @@ protected:
 	static bool sm_bonesSetup;
 	int m_flyingToBone; /* +0x004 */
 public:
-	static void OnMapUnload();
+	static void OnMapUnload() { sm_bones.Clear(); sm_bonesSetup = false; }
 }; // sizeof 0x8
 
 #endif
