@@ -1,73 +1,73 @@
 #include "DodgeTable.h"
 #include "StdDynArray.hpp"
-
+#include "csvtable.h"
+#include "GO.h"
+#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdFileName.h"
+#include "../../GScriptCore/ScriptCharacter.h"
+#include "../../../Slayer/StdGlobal/EGInterface.h"
+unsigned int MoveCondition_Get(const char* pName);
+static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 // GLOBAL: SHH 0x11a9fc5c
 static TDodgeTable* g_pDodgeTableList;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+enum
+{
+	DODGETABLE_ATTACKTYPE = 0,
+	DODGETABLE_ATTACKER,
+	DODGETABLE_WEAPON,
+	DODGETABLE_CONDITION,
+	DODGETABLE_RANGE,
+	DODGETABLE_FACING,
+	DODGETABLE_PRIORITY,
+	DODGETABLE_COMMANDSCRIPT,
+	DODGETABLE_AIDEFENSEPERCENT_0,
+	DODGETABLE_DODGESEQUENCE_0,
+	DODGETABLE_ATTACKERSEQUENCE_0,
+	DODGETABLE_BLENDSKIP_0,
+	DODGETABLE_AIDEFENSEPERCENT_1,
+	DODGETABLE_DODGESEQUENCE_1,
+	DODGETABLE_ATTACKERSEQUENCE_1,
+	DODGETABLE_BLENDSKIP_1,
+	DODGETABLE_AIDEFENSEPERCENT_2,
+	DODGETABLE_DODGESEQUENCE_2,
+	DODGETABLE_ATTACKERSEQUENCE_2,
+	DODGETABLE_BLENDSKIP_2,
+	DODGETABLE_AIDEFENSEPERCENT_3,
+	DODGETABLE_DODGESEQUENCE_3,
+	DODGETABLE_ATTACKERSEQUENCE_3,
+	DODGETABLE_BLENDSKIP_3,
+	LAST_DODGETABLE_INDEX
+};
+
+static const char* s_headers[] =
+{
+	"AttackType",
+	"Attacker",
+	"Weapon",
+	"Condition",
+	"Range",
+	"Facing",
+	"Priority",
+	"CommandScript",
+	"AIDefensePercent_0",
+	"DodgeSequence_0",
+	"AttackerSequence_0",
+	"BlendSkip_0",
+	"AIDefensePercent_1",
+	"DodgeSequence_1",
+	"AttackerSequence_1",
+	"BlendSkip_1",
+	"AIDefensePercent_2",
+	"DodgeSequence_2",
+	"AttackerSequence_2",
+	"BlendSkip_2",
+	"AIDefensePercent_3",
+	"DodgeSequence_3",
+	"AttackerSequence_3",
+	"BlendSkip_3",
+	0
+};
 
 
 
@@ -76,19 +76,19 @@ static TDodgeTable* g_pDodgeTableList;
 
 static int GetHeaderIndex(const char* name) // static: not in the PC map
 {
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int i = 0; s_headers[i]; ++i)
+	{
+		if (StrICmp(s_headers[i], name) == 0)
+		{
+			return i;
+		}
+	}
+	return -1;
 }
+
+
+
+
 
 
 
@@ -110,17 +110,17 @@ static int GetHeaderIndex(const char* name) // static: not in the PC map
 
 static bool ProcessIDString(const char* string, bool required, TIDString& output) // static: not in the PC map
 {
-
-
-
-
-
-
-
-
-
-
+	if (string && string[0])
+	{
+		output = TIDString(string);
+	}
+	else if (required)
+	{
+		return false;
+	}
+	return true;
 }
+
 
 
 
@@ -142,155 +142,155 @@ static bool ProcessIDString(const char* string, bool required, TIDString& output
 
 static bool ProcessShortPair(const char* string, bool required, short& output1, short& output2, short optionalDefault1, short optionalDefault2) // static: not in the PC map
 {
+	int length = StrLen(string);
+	int commaPos = 0;
+	char temp[256];
 
+	ASSERT(length < 256);
 
+	for (int i = 0; i < length; ++i)
+	{
+		if (string[i] == ',')
+		{
+			commaPos = i;
+			break;
+		}
+	}
 
+	if (commaPos < 1)
+	{
+		return false;
+	}
+	else
+	{
+		StrNCpy(temp, string, length);
+		temp[length] = '\0';
+		temp[commaPos] = '\0';
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (temp[commaPos + 1])
+	{
+		output1 = (short)AToI(temp);
+		output2 = (short)AToI(&temp[commaPos + 1]);
+	}
+	else
+	{
+		if (required)
+		{
+			return false;
+		}
+		else
+		{
+			output1 = optionalDefault1;
+			output2 = optionalDefault2;
+		}
+	}
+	return true;
 }
+
+
+
+
 
 static bool ProcessFacing(const char* string, bool required, unsigned char& angle, short& arc, unsigned char defaultAngle, short defaultArc) // static: not in the PC map
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	int length = StrLen(string);
+	int commaPos = 0;
+	char temp[256];
+
+	ASSERT(length < 256);
+
+	for (int i = 0; i < length; ++i)
+	{
+		if (string[i] == ',')
+		{
+			commaPos = i;
+			break;
+		}
+	}
+
+	if (commaPos < 1)
+	{
+		return false;
+	}
+	else
+	{
+		StrNCpy(temp, string, length);
+		temp[length] = '\0';
+		temp[commaPos] = '\0';
+	}
+
+	if (temp[commaPos + 1])
+	{
+		struct TFacingMap
+		{
+			const char* name;
+			unsigned char angle;
+		};
+		TFacingMap map[] =
+		{
+			{ "Front", 0 },
+			{ "FrontRight", 32 },
+			{ "Right", 64 },
+			{ "BackRight", 96 },
+			{ "Back", 128 },
+			{ "BackLeft", 160 },
+			{ "Left", 192 },
+			{ "FrontLeft", 224 },
+			{ 0, 0 }
+		};
+		int i;
+		for (i = 0; map[i].name; ++i)
+		{
+			if (StrICmp(map[i].name, temp) == 0)
+			{
+				angle = map[i].angle;
+				break;
+			}
+		}
+		if (!map[i].name)
+		{
+			return false;
+		}
+		arc = (short)AToI(&temp[commaPos + 1]);
+	}
+	else
+	{
+		if (required)
+		{
+			return false;
+		}
+		else
+		{
+			angle = defaultAngle;
+			arc = defaultArc;
+		}
+	}
+	return true;
 }
+
+
+
 
 static bool ProcessByte(const char* string, bool required, unsigned char& output, unsigned char optionalDefault) // static: not in the PC map
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (string && string[0])
+	{
+		output = (unsigned char)AToI(string);
+	}
+	else
+	{
+		if (required)
+		{
+			return false;
+		}
+		else
+		{
+			output = optionalDefault;
+		}
+	}
+	return true;
 }
-
-
-
-
-
-
-
-
 
 
 
@@ -325,207 +325,207 @@ static bool ProcessByte(const char* string, bool required, unsigned char& output
 
 static bool ProcessBlendSkip(const char* string, bool required, unsigned char& tween, unsigned char& skip, float& blendWeight, unsigned char defaultTween, unsigned char defaultSkip, float defaultWeight) // static: not in the PC map
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (string[0])
+	{
+		float values[3];
+		int num = TOpCharArray::GetCommaDelimitedFloatArray(string, values, 3);
+		if (required && num < 3)
+		{
+			return false;
+		}
+		if (num)
+		{
+			tween = (unsigned char)values[0];
+			if (num > 1)
+			{
+				skip = (unsigned char)values[1];
+			}
+			else
+			{
+				skip = defaultSkip;
+				blendWeight = defaultWeight;
+			}
+			if (num > 2)
+			{
+				blendWeight = values[2];
+			}
+			else
+			{
+				blendWeight = defaultWeight;
+			}
+		}
+		else
+		{
+			tween = defaultTween;
+			skip = defaultSkip;
+			blendWeight = defaultWeight;
+		}
+	}
+	else if (required)
+	{
+		return false;
+	}
+	return true;
 }
+
+
+
+
+
 
 static bool ProcessMoveCondition(const char* string, bool required, unsigned int& output, unsigned int optionalDefault) // static: not in the PC map
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (string && string[0])
+	{
+		output = MoveCondition_Get(string);
+	}
+	if (!output)
+	{
+		if (required)
+		{
+			return false;
+		}
+		else
+		{
+			output = optionalDefault;
+		}
+	}
+	return true;
 }
 
-bool TDodgeEntry::Process(const char* string, int index) // STUB: SHH 0x10701370 // Needs the dodge and defense entry CSV column parsing.
+
+
+bool TDodgeEntry::Process(const char* string, int index) // FUNCTION: SHH 0x10701370
 {
-	// Needs the dodge and defense entry CSV column parsing.
+	ASSERT(index < LAST_DODGETABLE_INDEX);
+
+	switch (index)
+	{
+	case DODGETABLE_ATTACKTYPE:
+		return ProcessIDString(string, true, attackType);
+	case DODGETABLE_ATTACKER:
+		return ProcessIDString(string, false, attacker);
+	case DODGETABLE_WEAPON:
+		return ProcessIDString(string, false, weapon);
+	case DODGETABLE_CONDITION:
+		return ProcessMoveCondition(string, false, moveCondition, 0);
+	case DODGETABLE_RANGE:
+		return ProcessShortPair(string, false, minRange, maxRange, 0, 10000);
+	case DODGETABLE_FACING:
+		return ProcessFacing(string, false, targetAngle, arcLength, 0, 360);
+	case DODGETABLE_PRIORITY:
+		return ProcessByte(string, false, priority, 0);
+	case DODGETABLE_COMMANDSCRIPT:
+		return ProcessIDString(string, false, commandScript);
+	case DODGETABLE_AIDEFENSEPERCENT_0:
+		return ProcessByte(string, true, aiDefenseEntries[0].aiDefensePercent, 0);
+	case DODGETABLE_DODGESEQUENCE_0:
+		return ProcessIDString(string, true, aiDefenseEntries[0].dodgeSequence);
+	case DODGETABLE_ATTACKERSEQUENCE_0:
+		return ProcessIDString(string, false, aiDefenseEntries[0].attackerSequence);
+	case DODGETABLE_BLENDSKIP_0:
+		return ProcessBlendSkip(string, false, aiDefenseEntries[0].blend, aiDefenseEntries[0].skip, aiDefenseEntries[0].blendWeight, 4, 4, 0.0f);
+	case DODGETABLE_AIDEFENSEPERCENT_1:
+		return ProcessByte(string, false, aiDefenseEntries[1].aiDefensePercent, 0);
+	case DODGETABLE_DODGESEQUENCE_1:
+		return ProcessIDString(string, false, aiDefenseEntries[1].dodgeSequence);
+	case DODGETABLE_ATTACKERSEQUENCE_1:
+		return ProcessIDString(string, false, aiDefenseEntries[1].attackerSequence);
+	case DODGETABLE_BLENDSKIP_1:
+		return ProcessBlendSkip(string, false, aiDefenseEntries[1].blend, aiDefenseEntries[1].skip, aiDefenseEntries[1].blendWeight, 4, 4, 0.0f);
+	case DODGETABLE_AIDEFENSEPERCENT_2:
+		return ProcessByte(string, false, aiDefenseEntries[2].aiDefensePercent, 0);
+	case DODGETABLE_DODGESEQUENCE_2:
+		return ProcessIDString(string, false, aiDefenseEntries[2].dodgeSequence);
+	case DODGETABLE_ATTACKERSEQUENCE_2:
+		return ProcessIDString(string, false, aiDefenseEntries[2].attackerSequence);
+	case DODGETABLE_BLENDSKIP_2:
+		return ProcessBlendSkip(string, false, aiDefenseEntries[2].blend, aiDefenseEntries[2].skip, aiDefenseEntries[2].blendWeight, 4, 4, 0.0f);
+	case DODGETABLE_AIDEFENSEPERCENT_3:
+		return ProcessByte(string, false, aiDefenseEntries[3].aiDefensePercent, 0);
+	case DODGETABLE_DODGESEQUENCE_3:
+		return ProcessIDString(string, false, aiDefenseEntries[3].dodgeSequence);
+	case DODGETABLE_ATTACKERSEQUENCE_3:
+		return ProcessIDString(string, false, aiDefenseEntries[3].attackerSequence);
+	case DODGETABLE_BLENDSKIP_3:
+		return ProcessBlendSkip(string, false, aiDefenseEntries[3].blend, aiDefenseEntries[3].skip, aiDefenseEntries[3].blendWeight, 4, 4, 0.0f);
+	}
 	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
-TDodgeTable* TDodgeTable::Cache(const char* szTableName, const scripting::TScriptCharacter* pDst, unsigned char type) // STUB: SHH 0x10701ca0 // Needs the table cache lookup and script character filter.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TDodgeTable* TDodgeTable::Cache(const char* szTableName, const scripting::TScriptCharacter* pDst, unsigned char type) // STUB: SHH 0x10701ca0 // Needs inline EqualsI(const TString&, const char*) in StdString.h:233
 {
-	// Needs the table cache lookup and script character filter.
-	return 0;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (!szTableName)
+	{
+		return 0;
+	}
+	TString fullPath("%s%s.%s", "Meshes\\Chars\\Common\\", szTableName, "csv");
+	TString lockName("%s", szTableName, pDst->GetScriptName());
+	for (TDodgeTable* pScan = g_pDodgeTableList; pScan; pScan = pScan->pNext)
+	{
+		if (EqualsI(pScan->pLockInfo->lockName.GetBufPtr(), szTableName))
+		{
+			++pScan->pLockInfo->lockCount;
+			return pScan;
+		}
+	}
+	if (!IEngine()->pRes->QueryResourceExists(fullPath, 9))
+	{
+		if (!IStandard->base.pIF->pRes->IsLoadComplete())
+		{
+			TGO::UIMessage(TString("Couldn't open dodge table file '%s'", *fullPath), true, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
+		}
+		return 0;
+	}
+	TDodgeTable* pNew = LoadTable(fullPath);
+	if (!pNew)
+	{
+		return 0;
+	}
+	pNew->pLockInfo = new TTableLockInfo;
+	pNew->pLockInfo->lockCount = 1;
+	pNew->pLockInfo->lockName = szTableName;
+	if (g_pDodgeTableList)
+	{
+		g_pDodgeTableList->pPrev = pNew;
+	}
+	pNew->pNext = g_pDodgeTableList;
+	pNew->pPrev = 0;
+	g_pDodgeTableList = pNew;
+	return pNew;
 }
+
+
+
+
+
+
+
+
 
 void TDodgeTable::Uncache(TDodgeTable* pTable, bool bDeleteIfNoRefs) // FUNCTION: SHH 0x10702010
 {
@@ -557,102 +557,102 @@ void TDodgeTable::Uncache(TDodgeTable* pTable, bool bDeleteIfNoRefs) // FUNCTION
 	}
 }
 
-TDodgeTable* TDodgeTable::LoadTable(const TString& fullPath) // STUB: SHH 0x10702120 // Needs the file parser and dodge entry allocation.
+TDodgeTable* TDodgeTable::LoadTable(const TString& fullPath) // FUNCTION: SHH 0x10702120
 {
-	// Needs the file parser and dodge entry allocation.
-	return 0;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TCSVTable csv;
+	if (!csv.LoadTable(fullPath)) {
+		TGO::UIMessage(TString("Unable to load dodge table %s", *fullPath), true, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
+		return 0; }
+	TDodgeTable* pDodgeTable = new TDodgeTable;
+	ASSERT(pDodgeTable);
+	TArray<const char*> topLine;
+	TArray<const char*> tableString;
+	csv.ReadRow(topLine);
+	while (true)
+	{
+		tableString.Clear();
+		if (!csv.ReadRow(tableString))
+		{
+			break;
+		}
+		if (!tableString.Length())
+		{
+			continue;
+		}
+		if (!tableString[0][0])
+		{
+			continue;
+		}
+		{ const char* pFirst = tableString[0];
+		if (pFirst[0] == 'E' && pFirst[1] == 'N' && pFirst[2] == 'D')
+		{
+			break;
+		} }
+		if (StrNCmp(tableString[0], "//", 2) == 0)
+		{
+			continue;
+		}
+
+
+		TDodgeEntry* entry = new TDodgeEntry;
+		ASSERT(entry);
+
+		char buffer[256] = "";
+		for (int i = 0; i < LAST_DODGETABLE_INDEX; ++i)
+		{
+			if (i < tableString.Length())
+			{
+
+				ASSERT(StrLen(tableString[i]) < 256);
+				StrCpy(buffer, tableString[i]);
+				TOpCharArray::RemoveCharacter(buffer, ' ');
+			}
+			int index = i;
+			if (i < topLine.Length())
+			{
+				index = GetHeaderIndex(topLine[i]);
+			}
+			if (!entry->Process(buffer, index))
+			{
+				TGO::UIMessage(TString("Error processing dodge table command '%s' for table '%s'.", s_headers[i], *fullPath), false, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
+				delete pDodgeTable;
+				return 0;
+			}
+		}
+		pDodgeTable->dodgeEntries.Add(entry);
+	}
+	if (!pDodgeTable->dodgeEntries.Length())
+	{
+		TGO::UIMessage(TString("No dodge entries processed for table '%s'.", *fullPath), true, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
+		delete pDodgeTable;
+		return 0;
+	}
+	return pDodgeTable;
 }
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // Compiler-generated in this object:
-// STUB: SHH 0x10702f00 ??_ETDodgeTable@@UAEPAXI@Z // Needs the table load/cache path that emits the record or deleting destructor.
-// STUB: SHH 0x10702fb0 ??0TDodgeEntry@@QAE@XZ // Needs the table load/cache path that emits the record or deleting destructor.
-// STUB: SHH 0x10703060 ??0TAIDefenseEntry@@QAE@XZ // Needs the table load/cache path that emits the record or deleting destructor.
+// FUNCTION: SHH 0x10702f00 ??_ETDodgeTable@@UAEPAXI@Z
+// FUNCTION: SHH 0x10702fb0 ??0TDodgeEntry@@QAE@XZ
+// FUNCTION: SHH 0x10703060 ??0TAIDefenseEntry@@QAE@XZ
 // FUNCTION: SHH 0x107030d0 ??1TAIDefenseEntry@@QAE@XZ
 // FUNCTION: SHH 0x10703220 ??1TDodgeEntry@@QAE@XZ
 
