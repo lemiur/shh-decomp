@@ -26,7 +26,7 @@ public:
 	};
 protected: class hkpConstraintOwner* m_owner; public:
 	hkpConstraintInstance(hkpEntity* entityA, hkpEntity* entityB, hkpConstraintData* data, ConstraintPriority priority = PRIORITY_PSI);
-	void setPriority(ConstraintPriority priority); class hkpConstraintOwner* getOwner() const { return m_owner; }
+	void setPriority(ConstraintPriority priority); class hkpConstraintOwner* getOwner() const { return m_owner; } hkpEntity* getEntityA() const { return m_entities[0]; } hkpEntity* getEntityB() const { return m_entities[1]; } hkpConstraintData* getData() const { return m_data; }
 	hkpConstraintData* m_data; /* +0x00c */
 	struct hkpModifierConstraintAtom* m_constraintModifiers; /* +0x010 */
 	hkpEntity* m_entities[2]; /* +0x014 */
