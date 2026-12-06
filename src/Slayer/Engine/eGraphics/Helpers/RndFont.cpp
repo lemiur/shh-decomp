@@ -329,12 +329,12 @@ void TRndFont::Set(TResource<TRndTexture>& pTexture, float kerning, float master
 
 
 
-TRndFont::~TRndFont() // STUB: SHH 0x10fdcbb0 // The font registry erase and nested destructor cleanup frame still differ.
+TRndFont::~TRndFont() // STUB: SHH 0x10fdcbb0 // Every instruction agrees; the declined DestroyUnicodeMap reserves 48 bytes here against retail's 24.
 {
 	if (m_unicodeMap)
 		gpUnicodeMapFactory->DestroyUnicodeMap(m_unicodeMap);
-	TRndFont** p = std::find(s_fonts.Begin(), s_fonts.End(), this);
-	s_fonts.Erase(p, p + 1);
+	s_fonts.Erase(std::find(s_fonts.Begin(), s_fonts.End(), this));
+
 }
 
 
