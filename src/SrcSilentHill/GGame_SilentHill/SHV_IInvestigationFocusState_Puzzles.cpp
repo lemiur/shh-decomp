@@ -979,3 +979,217 @@ template TWireSwapMessageActionOver* rtti_cast<TWireSwapMessageActionOver>(TRTTI
 template TWireSwapMessageTestSolution* rtti_cast<TWireSwapMessageTestSolution>(TRTTI*);
 // FUNCTION: SHH 0x10e73160 ??$rtti_cast@UTBlockSliderMessageDoneMoving@@@@YAPAUTBlockSliderMessageDoneMoving@@PAUTRTTI@@@Z
 template TBlockSliderMessageDoneMoving* rtti_cast<TBlockSliderMessageDoneMoving>(TRTTI*);
+
+static bool s_bMouseCrapCalculated = false;
+static TVector2 s_octPts[8];
+static TVector2 s_clockHourNormals[12];
+static TVector2 s_octEdgeNormals[8];
+static TVector2 s_clockMinEdgeNormals[12];
+static TVector2 s_octDiagNormals[8];
+static TVector2 s_clockHourPts[12];
+static TVector2 s_clockCenter;
+static TVector2 s_octBoundEdgeNormals[8];
+static TVector2 s_octBoundPts[8];
+static TVector2 s_clockMinPts[12];
+static TVector2 s_clockMinDiagNormals[12];
+static TVector2 s_clockHourEdgeNormals[12];
+
+inline float operator^(const TVector2& a, const TVector2& b)
+{
+	return a.x * b.x + a.y * b.y;
+}
+
+void CalculateBullshitMouseCrap() // FUNCTION: SHH 0x10e6fe00
+{
+	for (int i = 0; i < 8; ++i)
+	{
+		TVector2 diff = s_octPts[(i + 4) % 8] - s_octPts[i];
+		s_octDiagNormals[i] = TVector2(diff.y, -diff.x);
+		s_octDiagNormals[i].Normalize();
+
+		diff = s_octPts[i] - s_octPts[(i + 1) % 8];
+		s_octEdgeNormals[i] = TVector2(diff.y, -diff.x);
+		s_octEdgeNormals[i].Normalize();
+
+		diff = s_octBoundPts[i] - s_octBoundPts[(i + 1) % 8];
+		s_octBoundEdgeNormals[i] = TVector2(diff.y, -diff.x);
+		s_octBoundEdgeNormals[i].Normalize();
+	}
+
+	for (int i = 0; i < 12; ++i)
+	{
+		TVector2 diff = s_clockMinPts[(i + 6) % 12] - s_clockMinPts[i];
+		s_clockMinDiagNormals[i] = TVector2(diff.y, -diff.x);
+		s_clockMinDiagNormals[i].Normalize();
+
+		diff = s_clockHourPts[(i + 6) % 12] - s_clockHourPts[i];
+		s_clockHourNormals[i] = TVector2(diff.y, -diff.x);
+		s_clockHourNormals[i].Normalize();
+
+		diff = s_clockMinPts[i] - s_clockMinPts[(i + 1) % 12];
+		s_clockMinEdgeNormals[i] = TVector2(diff.y, -diff.x);
+		s_clockMinEdgeNormals[i].Normalize();
+
+		diff = s_clockHourPts[i] - s_clockHourPts[(i + 1) % 12];
+		s_clockHourEdgeNormals[i] = TVector2(diff.y, -diff.x);
+		s_clockHourEdgeNormals[i].Normalize();
+	}
+}
+
+bool TInvestigationFocusState_PuzzleDigitLock::DoesThisInputActivateThisFocusPoint() // STUB: SHH 0x10e70540
+{
+	if (!static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) ||
+		static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
+	{
+		TVector2 mousePos;
+		static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->GetCursorPos(mousePos.x, mousePos.y);
+		if (!s_bMouseCrapCalculated)
+		{
+			CalculateBullshitMouseCrap();
+			s_bMouseCrapCalculated = true;
+		}
+		bool bClock = (StrICmp("M09_Alex2", *IStandard->base.pIF->pStaticParams->strLevelName) == 0);
+		int numSlots;
+		TVector2* pPts;
+		TVector2* pNormals;
+		if (bClock)
+		{
+			numSlots = 12;
+			if (m_numberOfSlots == 60)
+			{
+				pPts = s_clockMinPts;
+				pNormals = s_clockMinDiagNormals;
+			}
+			else
+			{
+				pPts = s_clockHourPts;
+				pNormals = s_clockHourNormals;
+			}
+		}
+		else
+		{
+			pPts = s_octPts;
+			pNormals = s_octDiagNormals;
+			numSlots = 8;
+		}
+		int slot = numSlots - 1;
+		bool bPrevPos = false;
+		for (int i = 0; i < numSlots; ++i)
+		{
+			TVector2 toMouse = mousePos - pPts[i];
+			float dot = toMouse ^ pNormals[i];
+			if (bPrevPos && dot < 0.0)
+			{
+				slot = i - 1;
+				break;
+			}
+			if (dot >= 0.0)
+				bPrevPos = true;
+			else
+				bPrevPos = false;
+		}
+		if (bClock)
+		{
+			if (m_numberOfSlots == 60)
+			{
+				TVector2 v1 = s_clockMinPts[slot] - s_clockCenter;
+				TVector2 v2 = s_clockMinPts[(slot + 1) % 12] - s_clockCenter;
+				TVector2 vCur = mousePos - s_clockCenter;
+				v1.Normalize();
+				v2.Normalize();
+				vCur.Normalize();
+				float totalAngle = MACos(v2 ^ v1);
+				float curAngle = MACos(vCur ^ v1);
+				int subSlot = (int)((float)((curAngle / totalAngle) * 5.0) + 0.5);
+				unk1A0 = slot * 5 + subSlot;
+				return true;
+			}
+			if (slot != m_currentSlot)
+			{
+				unk1A0 = slot;
+				return true;
+			}
+		}
+		else
+		{
+			bool bInside = true;
+			bInside = true;
+			for (int i = 0; i < 8; ++i)
+			{
+				if (((mousePos - pPts[i]) ^ s_octEdgeNormals[i]) < 0.0)
+				{
+					bInside = false;
+					break;
+				}
+			}
+			if (bInside && slot != 0)
+			{
+				unk1A0 = slot;
+				return true;
+			}
+		}
+	}
+	else if (m_bLeftRight)
+	{
+		switch (m_eInput)
+		{
+		case INPUT_LSTICK_LT:
+		case INPUT_LSTICK_RT:
+		case INPUT_LDPAD_LT:
+		case INPUT_LDPAD_RT:
+			return true;
+		}
+	}
+	else
+	{
+		switch (m_eInput)
+		{
+		case INPUT_LSTICK_UP:
+		case INPUT_LSTICK_DN:
+		case INPUT_LDPAD_UP:
+		case INPUT_LDPAD_DN:
+			return true;
+		}
+	}
+	return false;
+}
+
+bool TInvestigationFocusState_PuzzleDigitLock::IsCursorInBounds(int mode) // FUNCTION: SHH 0x10e70b70
+{
+	if (!s_bMouseCrapCalculated)
+	{
+		CalculateBullshitMouseCrap();
+		s_bMouseCrapCalculated = true;
+	}
+
+	TVector2 mousePos;
+	static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->GetCursorPos(mousePos.x, mousePos.y);
+
+	bool result = true;
+	if (StrICmp("M09_Alex2", *IStandard->base.pIF->pStaticParams->strLevelName) == 0)
+	{
+		for (int i = 0; i < 12; ++i)
+		{
+			if (((mousePos - s_clockHourPts[i]) ^ s_clockHourEdgeNormals[i]) < 0.0)
+			{
+				result = false;
+				break;
+			}
+		}
+	}
+	else
+	{
+		for (int i = 0; i < 8; ++i)
+		{
+			if (((mousePos - s_octBoundPts[i]) ^ s_octBoundEdgeNormals[i]) < 0.0)
+			{
+				result = false;
+				break;
+			}
+		}
+	}
+
+	if (mode == 0)
+		return result;
+	return true;
+}
