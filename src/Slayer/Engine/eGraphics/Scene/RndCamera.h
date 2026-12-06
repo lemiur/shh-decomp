@@ -47,10 +47,7 @@ inline TRndSMData::TRndSMData()
 
 inline TRndSMData::TRndSMData(unsigned int flag)
 {
-	m_current[0] = flag;
-	m_current[1] = flag;
-	m_current[2] = flag;
-	m_current[3] = flag;
+	SetBits(flag);
 }
 
 inline TRndSMData& TRndSMData::operator|=(const TRndSMData& mask) // FUNCTION: SHH 0x110de330

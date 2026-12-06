@@ -251,7 +251,7 @@ public:
 	static void DeleteDeferredLights();
 	static void SychronizeRenderableAssociation();
 	static void Shutdown();
-	void SetParentSector(TRndSector* pSector);
+	void SetParentSector(TRndSector* pSector) { m_pParentSector = pSector; }
 public:
 	void SetAffectsFlags(unsigned int affectsFlags) { m_flags &= ~0x60e; m_flags |= (affectsFlags & 0x60e); }
 	bool AddToRenderList(unsigned int groupBitVector);
