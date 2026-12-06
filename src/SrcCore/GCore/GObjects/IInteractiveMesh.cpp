@@ -24,11 +24,11 @@
 enum { MANAGERFLAG_UNK4000 = 0x4000, MANAGERFLAG_UNK80000 = 0x80000 };
 enum { SLAYED_UPDATE_DRAW_INFO = 2 };
 #include "../TGCoreInterface.h"
-struct TInteractiveChangeState;
-struct TInteractiveMeshState;
-struct TInteractiveScriptBind;
-struct TInteractiveMeshProfile;
-struct TInteractiveMeshType;
+#include "../../GMesh/GMMesh.h"
+#include "AI.h"
+#include "StdMathTrig.h"
+#include "../../GMesh/GMAttachment.h"
+#include "../AIAttributes.h"
 struct TInteractiveMeshGroup;
 struct TInteractiveStateBounds;
 struct TInteractiveAttachmentOverrideBound;
@@ -117,30 +117,29 @@ void ModfiyMeshParts(IInteractiveMesh* pIMesh, TArray<TInteractiveMeshModify>& d
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void UpdateObjectAnimation(IMesh* pIMesh, float time, float& animationTween, float tweenTicks, float elapsed) // STUB: SHH 0x10383ea0
+{
+	float fTween = 1.0f;
+	if (animationTween > 0.0)
+	{
+		animationTween -= elapsed;
+		if (animationTween < 0.0)
+			animationTween = 0.0f;
+		float fTemp = float(1.0 - animationTween / tweenTicks);
+		fTween = MClamp(fTemp, 0.0f, 1.0f);
+	}
+	bool bTweening = (fTween != 1.0);
+	pIMesh->m_pMesh->UpdateSlotAnimTime(0, time * TTickTime::m_tps, bTweening, fTween, elapsed);
+	TQuat qRotation(false);
+	TVector vTranslation;
+	pIMesh->m_pMesh->ComputeAccumulatedMatrixDelta(qRotation, vTranslation, pIMesh->Mtx_GetWorld(), elapsed);
+	vTranslation *= pIMesh->Render_GetScale();
+	TMatrix4 m4Delta;
+	qRotation.MakeMatrix(m4Delta);
+	m4Delta.rl = vTranslation;
+	TMatrix4 world = m4Delta * pIMesh->Mtx_GetWorld();
+	pIMesh->Mtx_SetWorld(world, true);
+}
 
 
 
@@ -3663,21 +3662,21 @@ inline void TInteractiveMeshBindSystem::XML_Serialize(TXMLPropertyFormatter& f)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ANDORStrings(TArray<TString>& dBinds, TArray<TString>& dAllows) // FUNCTION: SHH 0x10395ea0
+{
+	if (dAllows.IsEmpty())
+		return;
+	TArray<TString> dTemp(dBinds);
+	for (unsigned int i = 0, num = dBinds.Length(); i < num; ++i)
+		dBinds[i] += TString(" & char%s", *dAllows[0]);
+	for (unsigned int i = 1, num = dAllows.Length(); i < num; ++i)
+	{
+		for (unsigned int j = 0, numj = dTemp.Length(); j < numj; ++j)
+		{
+			dBinds.Add(TString("%s & char%s", *dTemp[j], *dAllows[i]));
+		}
+	}
+}
 
 
 
@@ -3975,16 +3974,17 @@ TInteractiveMeshBound::TInteractiveMeshBound() : m_offset(0.0f, 0.0f, 0.0f), m_p
 }
 
 
-
-
-
-
-
-
-
-
-
-
+TMatrix4 TInteractiveMeshBound::GetWorld() // FUNCTION: SHH 0x10397870
+{
+	TMatrix4 mat = m_pMeshAttachment->GetWorld();
+	if (m_offset.IsNonZero())
+	{
+		TVector vOffset;
+		Matrix4Transform(&vOffset, &mat, &m_offset);
+		mat.rl += m_offset;
+	}
+	return mat;
+}
 
 TInteractiveMeshBound::~TInteractiveMeshBound() // FUNCTION: SHH 0x10397950
 {
@@ -4368,11 +4368,11 @@ void TInteractiveItem::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0
 }
 
 
-
-
-
-
-
+void TInteractiveItem::SlayEd_QueryDrawInfo(IInteractiveMesh* pThis, TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1039a140
+{
+	for (unsigned int i = 0, num = m_dpSpecificItem.Length(); i < num; ++i)
+		dList.Add(new TInstRenderDataLink(pThis, m_dpSpecificItem[i], TRGB(1.0f, 1.0f, 0.0f), true, 1.0f, false));
+}
 
 
 void TInteractiveItem::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1039a2d0
@@ -5403,27 +5403,27 @@ bool IInteractiveMesh::OffsetMatrixFromMount(TInteractiveMeshMount* pMeshMount, 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IInteractiveMesh::SnapLinkedMeshes(bool bJustContinous) // FUNCTION: SHH 0x103a22b0
+{
+	for (unsigned int i = 0, num = m_pState->m_dSnapLinkedMesh.Length(); i < num; ++i)
+	{
+		if (!bJustContinous || m_pState->m_dSnapLinkedMesh[i].m_bContinuousSnap)
+		{
+			for (unsigned int j = 0, numj = m_dLinkedMeshMap.Length(); j < numj; ++j)
+			{
+				if (m_pState->m_dSnapLinkedMesh[i].m_idsMountName == m_dLinkedMeshMap[j].m_idsMountName)
+				{
+					TMatrix4 mat;
+					if (GetMount(m_dLinkedMeshMap[j].m_idsMountName, mat))
+					{
+						m_dLinkedMeshMap[j].m_pIMesh->Mtx_SetWorld(mat, true);
+						m_dLinkedMeshMap[j].m_bNeedsTick = true;
+					}
+				}
+			}
+		}
+	}
+}
 
 
 void IInteractiveMesh::ActivatePhysics(bool bEnable) // FUNCTION: SHH 0x103a24c0
@@ -5693,29 +5693,29 @@ bool IInteractiveMesh::IsProfile(TArray<TIDString>& dProfileName) // FUNCTION: S
 }
 
 
+bool IInteractiveMesh::CanNPCCurrentlyUseIMS(TAI* pAI) // FUNCTION: SHH 0x103a3d00
+{
+	if (pAI)
+	{
+		if (m_pProfile->m_dDisallowCharClasses.Contains(pAI->GetAttributes()->Get_CharClass()) ||
+			m_pGroup->m_dDisallowCharClasses.Contains(pAI->GetAttributes()->Get_CharClass()) ||
+			m_pType->m_dDisallowCharClasses.Contains(pAI->GetAttributes()->Get_CharClass()) ||
+			m_pState->m_dDisallowCharClasses.Contains(pAI->GetAttributes()->Get_CharClass()))
+			return false;
 
+		if (m_pProfile->m_dAllowCharClasses.Length() && !m_pProfile->m_dAllowCharClasses.Contains(pAI->GetAttributes()->Get_CharClass()))
+			return false;
+		if (m_pGroup->m_dAllowCharClasses.Length() && !m_pGroup->m_dAllowCharClasses.Contains(pAI->GetAttributes()->Get_CharClass()))
+			return false;
+		if (m_pType->m_dAllowCharClasses.Length() && !m_pType->m_dAllowCharClasses.Contains(pAI->GetAttributes()->Get_CharClass()))
+			return false;
+		if (m_pState->m_dAllowCharClasses.Length() && !m_pState->m_dAllowCharClasses.Contains(pAI->GetAttributes()->Get_CharClass()))
+			return false;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		return true;
+	}
+	return false;
+}
 
 
 
