@@ -150,7 +150,7 @@ struct HumanInventoryVariables
 	void ResetEquipData() { EquipTemporary = false; EquipRanged = false; EquipMelee = false; ResetForceData(); }
 	void ResetForceData() { ForceTemporary = false; ForceRanged = false; ForceMelee = false; ForcePack = false; ForceEquip = false; ForceReload = false; ForceFire = false; ForceGrab = false; }
 	void ResetGrabData() { Grab_EquipType = 0; Grab_PickupID = 0; Grab_ObjectID = 0; Grab_ObjectID = 0; Grab_VerticalDist = 0.0f; }
-	bool IsBusy();
+	bool IsBusy() { return Equipping || Packing || FireTimer || Firing || Reloading || InMeleeSqCat; } // FUNCTION: SHH 0x108cc020
 	bool RangedIsEquipped() { return IsEquipped && (Current_EquipType == 3 || Current_EquipType == 4); }
 	bool RangedCanUpdate();
 	bool MeleeIsEquipped() { return IsEquipped && (Current_EquipType == 1 || Current_EquipType == 2); }

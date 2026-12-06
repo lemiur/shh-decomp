@@ -16,7 +16,7 @@
 #include "ICharacter.h"
 #include "GOTypes.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
-#include "StdMathInclude.h"
+
 #include "GO.h"
 #include "../../Slayer/StdGlobal/StdGlobalParticleEvents.h"
 #include "TInstRenderData.h"
@@ -25,10 +25,11 @@
 #include "../../Slayer/Engine/eGraphics/Scene/rndWorld.h"
 #include "../../Slayer/Engine/eGraphics/Scene/RndSector.h"
 #include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
+#include "../../Slayer/Tools/HavokTools/SurfaceMaterial.h"
+#include "../../SrcCore/GCore/GOPhysics.h"
+#include "../../SrcCore/GHavokPhysics/HavokShapes.h"
 struct TWaterRippleParticleData;
-struct TRTTI;
-
-INSTANCE_IMPLEMENT(IWaterRippleTrigger, ITrigger) // FUNCTION: SHH 0x10e3bbb0 // FUNCTION: SHH 0x10e3bbc0 // FUNCTION: SHH 0x10e3bbd0 // FUNCTION: SHH 0x10e3bbe0 // FUNCTION: SHH 0x10e3bbf0
+struct TRTTI;INSTANCE_IMPLEMENT(IWaterRippleTrigger, ITrigger) // FUNCTION: SHH 0x10e3bbb0 // FUNCTION: SHH 0x10e3bbc0 // FUNCTION: SHH 0x10e3bbd0 // FUNCTION: SHH 0x10e3bbe0 // FUNCTION: SHH 0x10e3bbf0
 INSTANCE_IMPLEMENT(IWaterRipplePoint, IPoint) // FUNCTION: SHH 0x10e3bc30 // FUNCTION: SHH 0x10e3bc40 // FUNCTION: SHH 0x10e3bc50 // FUNCTION: SHH 0x10e3bc60 // FUNCTION: SHH 0x10e3bc70
 
 // FUNCTION: SHH 0x10e410b0 ??0?$TArray@UTWaterRippleCharacterData@@@@QAE@XZ
@@ -443,9 +444,9 @@ void IWaterRippleTrigger::UnTrigger() // FUNCTION: SHH 0x10e3d560
 	SetManagerFlags(managerFlags & ~MANAGERFLAG_UNK8);
 }
 
-void IWaterRippleTrigger::PreCache() // STUB: SHH 0x10e3c5d0 // 94.1%: TIDStringLiteral temp at [ebp-0x24] vs [ebp-0x3c] (inline TResource PreCache wrapper)
+void IWaterRippleTrigger::PreCache() // FUNCTION: SHH 0x10e3c5d0
 {
-	m_pSplatTexture.m_pResBase = IStandard->base.pIF->Res()->PreCache(TIDStringLiteral("watersplat"), RESOURCETYPE_TEXTURE, 0);
+	IStandard->base.pIF->pRes->PreCache(m_pSplatTexture, TIDStringLiteral("watersplat"), RESOURCETYPE_TEXTURE, 0);
 	if (!m_projectileParticleEffectName.IsEmpty())
 		IFXHandleManager::PreCacheEffect(m_projectileParticleEffectName);
 	if (!m_characterParticleEffectName.IsEmpty())
@@ -505,29 +506,29 @@ void IWaterRippleTrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) 
 	dList.Add(pBox);
 }
 
-void IWaterRippleTrigger::UpdateActiveCharacterList() // STUB: SHH 0x10e3dba0
+void IWaterRippleTrigger::UpdateActiveCharacterList() // FUNCTION: SHH 0x10e3dba0
 {
-	int count = m_dActiveCharacterList.Length();
-	for (int i = count - 1; i > -1; --i)
+	for (int i = m_dActiveCharacterList.Length() - 1; i > -1; --i)
 	{
 		if (!m_dActiveCharacterList[i].m_pCharacter)
 		{
 			m_dActiveCharacterList.Remove(i);
 			continue;
 		}
-		TVector pos = m_dActiveCharacterList[i].m_pCharacter->Mtx_GetPosition();
-		if ((m_dActiveCharacterList[i].m_lastLocation - pos).LengthSquared() > 10.0)
+		TVector newLocation = m_dActiveCharacterList[i].m_pCharacter->Mtx_GetPosition();
+		TVector deltaLocation = m_dActiveCharacterList[i].m_lastLocation - newLocation;
+		if (deltaLocation.LengthSquared() > 10.0)
 		{
-			TFXHandle* pFX = GetCharacterFXHandle(m_dActiveCharacterList[i].m_pCharacter);
-			if (pFX)
+			TFXHandle* pHandle = GetCharacterFXHandle(m_dActiveCharacterList[i].m_pCharacter);
+			if (pHandle)
 			{
-				TVector fxPos = pos;
-				fxPos.y = (float)(fxPos.y + m_dimensions.y);
-				pFX->ProcEvent(TFXEvent((EParticleEventMsg)4));
-				pFX->SetPosition(fxPos);
+				TVector effectLocation = newLocation;
+				effectLocation.y = (float)(effectLocation.y + m_dimensions.y);
+				pHandle->ProcEvent(TFXEvent((EParticleEventMsg)4));
+				pHandle->SetPosition(effectLocation);
 			}
 		}
-		m_dActiveCharacterList[i].m_lastLocation = pos;
+		m_dActiveCharacterList[i].m_lastLocation = newLocation;
 	}
 }
 
@@ -558,50 +559,49 @@ TResource<TRndModel> IWaterRippleTrigger::GetModel() // FUNCTION: SHH 0x10e3e9f0
 	return TResource<TRndModel>::Null;
 }
 
+bool IWaterRippleTrigger::Init() // FUNCTION: SHH 0x10e3c730
+{
+	if (!ITrigger::Init())
+		return false;
 
+	m_sound.Init();
 
+	if (!m_projectileParticleEffectName.IsEmpty())
+		m_pProjectileFXEvent = IFXHandleManager::SpawnHandle(m_projectileParticleEffectName, 0);
 
+	if (!m_characterParticleEffectName.IsEmpty())
+		m_pCharacterFXEvent = IFXHandleManager::SpawnHandle(m_characterParticleEffectName, 0);
 
+	for (int i = 0; i < m_dParticleEffectList.Length(); ++i)
+		m_dParticleEffectList[i].Init();
 
+	physics::TRigidBodyProps props(PHYSICS_CLASS_ALL);
+	physics::InitPhysics(this, physics::TObjectParams());
 
+	props.m_myClass = (PHYSICS_CLASS)10;
+	props.m_motionType = physics::TRigidBodyProps::Fixed;
+	props.m_pSurfaceMaterial = TSurfaceEdgePropertyManager::GetInstance()->Find(TIDStringLiteral("Water"));
 
+	if (m_dimensions.x <= 0.0f)
+		m_dimensions.x = 0.1f;
+	if (m_dimensions.y <= 0.0f)
+		m_dimensions.y = 0.1f;
+	// Original checks m_dimensions.y twice instead of m_dimensions.z.
+	if (m_dimensions.y <= 0.0f)
+		m_dimensions.y = 0.1f;
 
+	physics::collision::CreateRigidBody(this, props, physics::CreateShape(physics::TBoxProps(m_dimensions * 0.5f), physics::TShapeProps()));
 
+	physics::TPhantomProps PhantomProps((PHYSICS_CLASS)0x10);
+	physics::collision::CreatePhantom(this, PhantomProps, physics::CreateShape(physics::TBoxProps(m_dimensions * 0.5f), physics::TShapeProps()));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (IStandard->base.pIF->pRes->QueryResourceExists("watersplat", RESOURCETYPE_TEXTURE))
+	{
+		IStandard->base.pIF->pRes->GetResource(m_pSplatTexture, "watersplat", RESOURCETYPE_TEXTURE);
+		IStandard->base.pIF->Res()->Lock(m_pSplatTexture.m_pResBase, 0);
+	}
+	return true;
+}
 
 
 
