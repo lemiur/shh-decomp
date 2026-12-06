@@ -1,4 +1,5 @@
 #include "RndTextureOperator_BlendBlit.h"
+#include "../platform_specific/dx9/RndDriver_DX9.hpp"
 #include "../platform_specific/dx9/RndShaderLib_DX9.h"
 #include "../system/RndCameraState.hpp"
 #include "../ViewportFX/RndVFXManager.h"
@@ -94,7 +95,7 @@ TRndTextureOperator* TRndTextureOperator_BlendBlit::CreateInstance() const // FU
 
 
 
-void TRndTextureOperator_BlendBlit::CopyBufferAlphaMask(TRndTexture* pSrc, TRndTexture* pDest, TRndDynamicTextureMaskChannel colorReadMask, TRndDynamicTextureMaskChannel colorWriteMask) // STUB: SHH 0x11074110 // The alpha-mask copy uses the recovered shader variants, but framebuffer setup and restoration still expand differently.
+void TRndTextureOperator_BlendBlit::CopyBufferAlphaMask(TRndTexture* pSrc, TRndTexture* pDest, TRndDynamicTextureMaskChannel colorReadMask, TRndDynamicTextureMaskChannel colorWriteMask) // FUNCTION: SHH 0x11074110
 {
 	TRndCameraState::PushCurrent(0);
 	TRndCameraState::BeginContext(0, false);
@@ -106,10 +107,9 @@ void TRndTextureOperator_BlendBlit::CopyBufferAlphaMask(TRndTexture* pSrc, TRndT
 	TRndDriver::SetSamplerState(0, RND_SMP_MINFILTER, D3DTEXF_LINEAR);
 	TRndDriver::SetPixelShader(m_pPxlShader_CopyColorWithMask);
 
-	TRndFrameBuffer frameBuffer;
-	frameBuffer.Clear();
-	frameBuffer.SetRenderTarget(0, pDest, 0, RND_CUBEFACE_FIRST, true);
-	TRndCameraState::SetRenderTarget(frameBuffer, true);
+
+	TRndCameraState::SetRenderTarget(TRndFrameBuffer(pDest, true), true);
+
 
 	TRndDriver::BlendEnable_Set(false);
 	TRndDriver::AlphaTestEnable_Set(false);
@@ -117,13 +117,12 @@ void TRndTextureOperator_BlendBlit::CopyBufferAlphaMask(TRndTexture* pSrc, TRndT
 	TRndDriver::DepthFunc_Set(D3DCMP_ALWAYS);
 	TRndDriver::DepthTest_Set(false, false);
 
-	float pixelShaderMask[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
-	TRndDynamicTexture::GetPixelShaderMask(colorReadMask, pixelShaderMask);
-	enum { COPY_MASK_REGISTER = 107 };
-	TRndDriver::SetPixelShaderConstant(COPY_MASK_REGISTER, pixelShaderMask, 0, 1, 1);
-	unsigned int writeMask = 0;
-	TRndDynamicTexture::GetDriverMask(colorWriteMask, writeMask);
-	TRndDriver::ColorWrite_Set(0, writeMask);
+	float pixelShaderColorReadMask[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
+	TRndDynamicTexture::GetPixelShaderMask(colorReadMask, pixelShaderColorReadMask);
+	TRndDriver::SetPixelShaderConstant(107, pixelShaderColorReadMask, 0, 1, 1);
+	unsigned int driverColorWriteMask = 0;
+	TRndDynamicTexture::GetDriverMask(colorWriteMask, driverColorWriteMask);
+	TRndDriver::ColorWrite_Set(0, driverColorWriteMask);
 
 	TRndVFX::DrawQuad(0.0f, 0.0f, 1.0f, 1.0f);
 	TRndCameraState::EndContext();
@@ -141,10 +140,89 @@ void TRndTextureOperator_BlendBlit::CopyBufferAlphaMask(TRndTexture* pSrc, TRndT
 
 }
 
-
-
-void TRndTextureOperator_BlendBlit::Execute() // STUB: SHH 0x11074320 // The blit execution still needs the framebuffer, viewport and per-channel blend sequence.
+void TRndTextureOperator_BlendBlit::Execute() // STUB: SHH 0x11074320
 {
+	ASSERTMSG(m_blitInitialized == TRUE, "You need to setup the blit before calling execute!");
+	TRndCameraState::PushCurrent(0);
+	TRndCameraState::BeginContext(0, false);
+
+	TRndTexture* pRenderTarget = m_BlitInfo.PtrResultRenderTarget->GetTexture();
+	TRndTexture* pSrcTexture = m_BlitInfo.PtrSrcReadTexture->GetTexture();
+	TRndTexture* pDestReadTexture = m_BlitInfo.PtrDestReadTexture->GetTexture();
+
+	if (m_BlitInfo.AlphaMaskBlit)
+		CopyBufferAlphaMask(pDestReadTexture, pRenderTarget, m_BlitInfo.DestinationReadMask, m_BlitInfo.ResultRenderWriteMask);
+	else
+		TRndVFX::CopyBuffer(pDestReadTexture, pRenderTarget, 0, 0, 0);
+
+	TRndDriver::SetTexture(0, pSrcTexture);
+	TRndDriver::SetSamplerState(0, RND_SMP_ADDRESSU, D3DTADDRESS_CLAMP);
+	TRndDriver::SetSamplerState(0, RND_SMP_ADDRESSV, D3DTADDRESS_CLAMP);
+	TRndDriver::SetSamplerState(0, RND_SMP_MAGFILTER, D3DTEXF_POINT);
+	TRndDriver::SetSamplerState(0, RND_SMP_MINFILTER, D3DTEXF_POINT);
+	TRndDriver::SetSamplerState(0, RND_SMP_MIPFILTER, D3DTEXF_NONE);
+
+	TRndDriver::SetTexture(1, pDestReadTexture);
+	TRndDriver::SetSamplerState(1, RND_SMP_ADDRESSU, D3DTADDRESS_CLAMP);
+	TRndDriver::SetSamplerState(1, RND_SMP_ADDRESSV, D3DTADDRESS_CLAMP);
+	TRndDriver::SetSamplerState(1, RND_SMP_MAGFILTER, D3DTEXF_POINT);
+	TRndDriver::SetSamplerState(1, RND_SMP_MINFILTER, D3DTEXF_POINT);
+	TRndDriver::SetSamplerState(1, RND_SMP_MIPFILTER, D3DTEXF_NONE);
+
+	if (m_BlitInfo.AlphaMaskBlit)
+		TRndDriver::SetPixelShader(m_pPxlShader_TextureBlendAlphaMask);
+	else
+		TRndDriver::SetPixelShader(m_pPxlShader_TextureBlendDiffuse);
+
+	const TRectangle& srcRect = m_BlitInfo.Source;
+	const TRectangle& dstRect = m_BlitInfo.Destination;
+	float uvOffsets[4];
+	uvOffsets[0] = srcRect.x;
+	uvOffsets[1] = srcRect.y;
+	uvOffsets[2] = dstRect.x;
+	uvOffsets[3] = dstRect.y;
+	float uvScale[2];
+	uvScale[0] = srcRect.width / dstRect.width;
+	uvScale[1] = srcRect.height / dstRect.height;
+
+	TRndDriver::SetPixelShaderConstant(104, &m_BlitInfo.BlendAmount, 0, 1, 1);
+	TRndDriver::SetPixelShaderConstant(105, uvOffsets, 0, 1, 1);
+	TRndDriver::SetPixelShaderConstant(106, uvScale, 0, 1, 1);
+
+	TRndCameraState::SetRenderTarget(TRndFrameBuffer(pRenderTarget, true), false);
+
+	TRndDriver::BlendEnable_Set(false);
+	TRndDriver::AlphaTestEnable_Set(false);
+	TRndDriver::CullMode_Set(D3DCULL_NONE);
+	TRndDriver::DepthFunc_Set(D3DCMP_ALWAYS);
+	TRndDriver::DepthTest_Set(false, false);
+
+	unsigned int driverResultRenderWriteMask = 0xf;
+	if (m_BlitInfo.AlphaMaskBlit)
+		TRndDynamicTexture::GetDriverMask(m_BlitInfo.ResultRenderWriteMask, driverResultRenderWriteMask);
+	TRndDriver::ColorWrite_Set(0, driverResultRenderWriteMask);
+
+	if (m_BlitInfo.AlphaMaskBlit)
+	{
+		float pixelShaderColorSrcReadMask[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
+		TRndDynamicTexture::GetPixelShaderMask(m_BlitInfo.SourceReadMask, pixelShaderColorSrcReadMask);
+		TRndDriver::SetPixelShaderConstant(107, pixelShaderColorSrcReadMask, 0, 1, 1);
+
+		float pixelShaderColorDstReadMask[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
+		TRndDynamicTexture::GetPixelShaderMask(m_BlitInfo.DestinationReadMask, pixelShaderColorDstReadMask);
+		TRndDriver::SetPixelShaderConstant(108, pixelShaderColorDstReadMask, 0, 1, 1);
+	}
+
+	TRectangle destRect(m_BlitInfo.Destination);
+	destRect.x *= pRenderTarget->Width();
+	destRect.width *= pRenderTarget->Width();
+	destRect.y *= pRenderTarget->Height();
+	destRect.height *= pRenderTarget->Height();
+	TRndCameraState::SetViewport(destRect, false, 0.0f, 1.0f);
+
+	TRndVFX::DrawQuad(m_BlitInfo.Destination.x, m_BlitInfo.Destination.y, m_BlitInfo.Destination.x + m_BlitInfo.Destination.width, m_BlitInfo.Destination.y + m_BlitInfo.Destination.height);
+	TRndCameraState::EndContext();
+	TRndCameraState::PopCurrent();
 
 
 
@@ -291,17 +369,17 @@ void TRndTextureOperator_BlendBlit::Execute() // STUB: SHH 0x11074320 // The bli
 // FUNCTION: SHH 0x11074cf0 ??1TRndTextureProcedureDataList@@QAE@XZ
 // FUNCTION: SHH 0x11075c30 ??1?$TSList@PAUTRndTextureProcedureData@@@@QAE@XZ
 
-// STUB: SHH 0x11074dd0 ??0TRenderTarget@TRndFrameBuffer@@QAE@XZ // The blit path does not yet emit the framebuffer target constructor.
-// STUB: SHH 0x11074e00 ?Clear@TRndFrameBuffer@@QAEXXZ // The blit path does not yet emit framebuffer target clearing.
-// STUB: SHH 0x11074e90 ?PushCurrent@TRndCameraState@@SAXPAUTRndCameraBase@@@Z // The blit path does not yet emit camera-state save and restore.
-// STUB: SHH 0x11074f10 ?PopCurrent@TRndCameraState@@SAXXZ // The blit path does not yet emit camera-state save and restore.
-// STUB: SHH 0x11074f80 ?SetRenderTarget@TRndCameraState@@SAXABUTRndFrameBuffer@@_N@Z // The blit path does not yet emit the camera render-target binding helper.
-// STUB: SHH 0x11075120 ?SetViewport@TRndCameraState@@SAXABUTRectangle@@_NMM@Z // The blit path does not yet emit viewport setup.
+// FUNCTION: SHH 0x11074dd0 ??0TRenderTarget@TRndFrameBuffer@@QAE@XZ
+// FUNCTION: SHH 0x11074e00 ?Clear@TRndFrameBuffer@@QAEXXZ
+// FUNCTION: SHH 0x11074e90 ?PushCurrent@TRndCameraState@@SAXPAUTRndCameraBase@@@Z
+// FUNCTION: SHH 0x11074f10 ?PopCurrent@TRndCameraState@@SAXXZ
+// FUNCTION: SHH 0x11074f80 ?SetRenderTarget@TRndCameraState@@SAXABUTRndFrameBuffer@@_N@Z
+// FUNCTION: SHH 0x11075120 ?SetViewport@TRndCameraState@@SAXABUTRectangle@@_NMM@Z
 
-// STUB: SHH 0x11075420 ?SetRenderTarget@TRndFrameBuffer@@QAEXIPAUTRndTexture@@IW4eRndCubeFaceID@@_N@Z // The blit path does not yet emit the texture-backed framebuffer slot helper.
-// STUB: SHH 0x11075540 ?SetPixelShaderConstant@TRndDriver@@SAXIPBMHHH@Z // The blit path does not yet emit pixel-shader constant upload.
-// STUB: SHH 0x110755a0 ?GetFrameBufferDimension@TRndDriver@@SA_NAAI0@Z // The blit path does not yet emit framebuffer dimension lookup.
+// FUNCTION: SHH 0x11075420 ?SetRenderTarget@TRndFrameBuffer@@QAEXIPAUTRndTexture@@IW4eRndCubeFaceID@@_N@Z
+// FUNCTION: SHH 0x11075540 ?SetPixelShaderConstant@TRndDriver@@SAXIPBMHHH@Z
+// FUNCTION: SHH 0x110755a0 ?GetFrameBufferDimension@TRndDriver@@SA_NAAI0@Z
 // STUB: SHH 0x11075630 ?SetFrameBuffer@TRndDriver@@CAXABUTRndFrameBuffer@@@Z // The Direct3D framebuffer binding path still needs the render-target and depth-surface ownership logic.
-// STUB: SHH 0x11075a10 ?StencilTestEnable_Set@TRndDriver@@SAXI@Z // The blit path does not yet emit the requested stencil-enable update.
-// STUB: SHH 0x11075af0 ?SetPixelShader@TRndDriver@@SAXPAUTRndPShader@@@Z // The blit path does not yet emit pixel-shader binding.
-// STUB: SHH 0x11075b60 ??0TRectangle@@QAE@ABU0@@Z // The blit path does not yet emit the rectangle copy constructor.
+// FUNCTION: SHH 0x11075a10 ?StencilTestEnable_Set@TRndDriver@@SAXI@Z
+// FUNCTION: SHH 0x11075af0 ?SetPixelShader@TRndDriver@@SAXPAUTRndPShader@@@Z
+// FUNCTION: SHH 0x11075b60 ??0TRectangle@@QAE@ABU0@@Z

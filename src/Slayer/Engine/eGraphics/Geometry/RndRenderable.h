@@ -499,8 +499,8 @@ inline void TRndRenderable::VisualHint_SetDisableBlendShapeFade(bool disable) { 
 
 inline void TRndRenderable::SetOpacityStateFlag(const float opacity, const unsigned int threadIndex)
 {
-	unsigned int invisibleFlag = (opacity < 0.01f) ? 2 : 0;
 	unsigned int transparentFlag = (opacity < 1.0) ? 1 : 0;
+	unsigned int invisibleFlag = (opacity < 0.01f) ? 2 : 0;
 	m_stateFlags[threadIndex] -= 3;
 	m_stateFlags[threadIndex] += transparentFlag | invisibleFlag | 0x200000;
 }

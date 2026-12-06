@@ -20,7 +20,7 @@ private:
 	static TRndMode m_currentRenderMode;
 	static void ResetPlatform();
 	static void InitPlatform(); static void EnqueueGammaRampChange(const struct TRndGammaRamp& ramp);
-	static void EndScene();
+	static void EndScene(); static void SetFrameBuffer(const struct TRndFrameBuffer& newFrameBuffer);
 	static bool m_bRenderingScene;
 	friend struct TRndCameraState;
 	static TRndStateValue m_states[];
@@ -98,7 +98,7 @@ enum eRndCubeFaceID
 
 struct TRndFrameBuffer
 {
-	friend struct TRndPlatformDriver; friend struct TRndDriver;
+	friend struct TRndPlatformDriver; friend struct TRndDriver; friend struct TRndCameraState;
 	union TRenderTarget
 	{
 		struct
@@ -263,7 +263,7 @@ public:
 
 
 
-inline TRndFrameBuffer::TRndFrameBuffer(TRndTexture* pTexture, const bool bUseBoundDepth) // STUB: SHH 0x11076410 // Execute needs Standard TSList before it can instantiate this inline helper.
+inline TRndFrameBuffer::TRndFrameBuffer(TRndTexture* pTexture, const bool bUseBoundDepth) // FUNCTION: SHH 0x11076410
 {
 	Clear();
 	SetRenderTarget(0, pTexture, 0, RND_CUBEFACE_FIRST, bUseBoundDepth);
@@ -328,7 +328,7 @@ struct TRndGammaRamp;
 
 struct TRndPlatformDriver
 {
-	friend struct TRndDriver;
+	friend struct TRndDriver; friend struct TRndCameraState;
 	friend struct TRndDeviceManager;
 protected:
 	static IDirect3DVertexDeclaration9* m_pVtxDecl;
