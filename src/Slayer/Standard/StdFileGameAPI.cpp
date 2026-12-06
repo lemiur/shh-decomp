@@ -582,7 +582,7 @@ const TStdFileHandle* StdFile::Open(EStdFileAccess FileAccess, const char* pRela
 
 
 
-int StdFile::Seek(const TStdFileHandle* fileHandle, EStdFileSeekMode SeekPos, int offset) // STUB: SHH 0x100b0a40 // The memory-file bounds and synchronous and queued seek branches differ.
+int StdFile::Seek(const TStdFileHandle* fileHandle, EStdFileSeekMode SeekPos, int offset) // FUNCTION: SHH 0x100b0a40
 {
 
 
@@ -647,7 +647,7 @@ int StdFile::Seek(const TStdFileHandle* fileHandle, EStdFileSeekMode SeekPos, in
 		}
 		else if (pWorkHandle->m_pSyncHandle)
 		{
-			return StdOSFile::Seek(pWorkHandle->m_pSyncHandle, SeekPos, offset);
+			StdOSFile::Seek(pWorkHandle->m_pSyncHandle, SeekPos, offset);
 		}
 		else
 		{
@@ -658,7 +658,7 @@ int StdFile::Seek(const TStdFileHandle* fileHandle, EStdFileSeekMode SeekPos, in
 
 
 			ASSERTMSG(fileHandle->m_fileReferenceId!=-1, "Invalid file reference id passed to StdFile::Serialize()!");
-			int stateIdx = SlayerFileSystem().m_stateTable.FindEntry(fileHandle->m_fileReferenceId);
+			int stateIdx = SlayerFileSystem().m_stateTable.FindEntry(pWorkHandle->m_fileReferenceId);
 			if (stateIdx == -1)
 				return -1;
 			TFileState& state = SlayerFileSystem().m_stateTable[stateIdx];
@@ -1043,7 +1043,7 @@ int StdFile::AsyncWrite(const TStdFileHandle* fileHandle, int buffSize, void* pB
 
 
 
-void StdFile::AsyncClose(const TStdFileHandle* fileHandle, void (*callback)(StdFileCallbackResults&, void*), unsigned int priority, void* pCallbackData) // STUB: SHH 0x100b1c70 // The invalid-reference branch and assert scope produce a different exception frame.
+void StdFile::AsyncClose(const TStdFileHandle* fileHandle, void (*callback)(StdFileCallbackResults&, void*), unsigned int priority, void* pCallbackData) // FUNCTION: SHH 0x100b1c70
 {
 	ASSERTMSG(g_fileSystemInitialized, "File system not initialized!");
 	if (fileHandle)
@@ -1054,7 +1054,7 @@ void StdFile::AsyncClose(const TStdFileHandle* fileHandle, void (*callback)(StdF
 		ASSERTMSG(fileHandle->m_fileReferenceId!=-1, "Invalid file reference id passed to StdFile::Close()!");
 		int stateIdx = SlayerFileSystem().m_stateTable.FindEntry(pWorkHandle->m_fileReferenceId);
 		if (stateIdx != -1)
-			SlayerFileSystem().m_requestTable.InsertClose(pWorkHandle->m_fileReferenceId, static_cast<unsigned char>(priority), callback, pCallbackData);
+			pWorkHandle->m_requestId = SlayerFileSystem().m_requestTable.InsertClose(pWorkHandle->m_fileReferenceId, static_cast<unsigned char>(priority), callback, pCallbackData);
 		SlayerFileSystem().m_fileHandleMgr.ReleaseHandle(fileHandle);
 		SlayerFileSystem().m_platformDataFactory.Clean();
 	}
@@ -1240,7 +1240,7 @@ const char* StdFile::GetFilePath(const TStdFileHandle* fileHandle) // FUNCTION: 
 
 
 
-unsigned int StdFile::Length(const TStdFileHandle* fileHandle) // STUB: SHH 0x100b28d0 // The compressed length and file-state branches differ, including the array-length temporary.
+unsigned int StdFile::Length(const TStdFileHandle* fileHandle) // FUNCTION: SHH 0x100b28d0
 {
 	if (!fileHandle)
 		return 0;
@@ -1256,8 +1256,8 @@ unsigned int StdFile::Length(const TStdFileHandle* fileHandle) // STUB: SHH 0x10
 	{
 		if (fileHandle->m_memoryFileReading)
 			return fileHandle->m_memoryFileReadLength;
-		else
-			return fileHandle->m_dMemoryFile.Length();
+		return fileHandle->m_dMemoryFile.Length();
+
 	}
 	else if (fileHandle->m_pSyncHandle)
 	{
@@ -1267,11 +1267,11 @@ unsigned int StdFile::Length(const TStdFileHandle* fileHandle) // STUB: SHH 0x10
 			StdOSFile::Tell(fileHandle->m_pSyncHandle, r);
 			return r;
 		}
-		else
-		{
-			r = StdOSFile::GetFileLength(fileHandle->m_pSyncHandle);
-			return r;
-		}
+
+		r = StdOSFile::GetFileLength(fileHandle->m_pSyncHandle);
+		return r;
+
+
 	}
 	else
 	{
@@ -1300,7 +1300,7 @@ unsigned int StdFile::Length(const TStdFileHandle* fileHandle) // STUB: SHH 0x10
 
 
 
-unsigned int StdFile::Pos(const TStdFileHandle* fileHandle) // STUB: SHH 0x100b2b30 // The compressed and queued file positions use different return branches and locals.
+unsigned int StdFile::Pos(const TStdFileHandle* fileHandle) // FUNCTION: SHH 0x100b2b30
 {
 	if (!fileHandle)
 		return 0;
@@ -1329,9 +1329,9 @@ unsigned int StdFile::Pos(const TStdFileHandle* fileHandle) // STUB: SHH 0x100b2
 	int stateIdx = SlayerFileSystem().m_stateTable.FindEntry(fileHandle->m_fileReferenceId);
 	if (stateIdx == -1)
 		return 0;
-	return SlayerFileSystem().m_stateTable[stateIdx].VirtualOffset();
+	TFileState& state = SlayerFileSystem().m_stateTable[stateIdx];
+	return state.VirtualOffset();
 }
-
 
 
 

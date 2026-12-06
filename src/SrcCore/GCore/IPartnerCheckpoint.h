@@ -39,7 +39,7 @@ struct IPartnerCheckpoint : public IContainmentRegion
 	bool SelectClosestHint() const { return m_bSelectClosestHint; }
 
 
-
+	friend struct IPartnerManager;
 	bool AllowRetreat() const { return m_bAllowRetreat; }
 	bool ForcesContainment() const { return m_bForceContainment; }
 

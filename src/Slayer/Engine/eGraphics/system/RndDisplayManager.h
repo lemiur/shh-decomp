@@ -147,7 +147,7 @@ public:
 	static void EnableDebugRenderMode(TRndDebugMode mode) { m_currentDebugRenderMode += mode; }
 	static void DisableDebugRenderMode(TRndDebugMode mode) { m_currentDebugRenderMode -= mode; }
 	static unsigned int DebugRenderModeEnabled(TRndDebugMode mode) { return m_currentDebugRenderMode & mode; }
-	static TRndTexture* GetBackBufferRenderTarget() { return m_pBackBufferRenderTarget; } static TRndCamera* GetDefault2DCamera() { return &s_default2DCamera; }
+	static TRndTexture* GetBackBufferRenderTarget() { return m_pBackBufferRenderTarget; } static TRndCamera* GetDefault2DCamera() { return &s_default2DCamera; } static TRndCamera* GetDefaultScreenFXCamera() { return &s_defaultScreenFXCamera; }
 	static bool s_overrideSamplerFiltering; static unsigned int s_samplerStateMag; static unsigned int s_samplerStateMin; static unsigned int s_samplerStateMip; static float s_samplerMIPLODBias; static unsigned int s_samplerAnisotropy; static TResource<TRndTexture> m_pBlackCubeMap;
 	static void RequestBlurredBackBufferBands()
 	{

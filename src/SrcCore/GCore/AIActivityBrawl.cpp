@@ -357,7 +357,7 @@ void TAIActivityBrawl::ClearDeadMembers() // STUB: SHH 0x106dde10 // Needs the P
 			m_dBrawlingAIs.Erase(it);
 			--it;
 		}
-		else if (pAI->m_pCharacter->IsHordeManaged())
+		else if (pAI->m_pCharacter->Ghosted())
 		{
 			m_dBrawlingAIs.Erase(it);
 			--it;
@@ -534,7 +534,7 @@ void TAIActivityBrawl::NotifyFightOwners() // STUB: SHH 0x106de170 // Frame 0x3c
 
 
 
-bool TAIActivityBrawl::ValidateOwnership(TAI* pAI, IObject* pTarget) // STUB: SHH 0x106de2b0 // Matches except ICharacter::IsHordeManaged() offset (+0x8f0 vs retail +0x213).
+bool TAIActivityBrawl::ValidateOwnership(TAI* pAI, IObject* pTarget) // FUNCTION: SHH 0x106de2b0
 {
 	if (!pTarget)
 		return false;
@@ -544,7 +544,7 @@ bool TAIActivityBrawl::ValidateOwnership(TAI* pAI, IObject* pTarget) // STUB: SH
 
 	if (pAI && pAI->GetBrain()->Get_TargetObject() != pTarget->GetID())
 		return false;
-	else if (pAI && pAI->m_pCharacter && pAI->m_pCharacter->IsHordeManaged())
+	else if (pAI && pAI->m_pCharacter && pAI->m_pCharacter->Ghosted())
 		return false;
 	else if (pAI && pAI->GetBrain()->Get_DisallowBrawlOwnerUntil() > TAITools::GetElapsedTime())
 		return false;

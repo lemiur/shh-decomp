@@ -178,7 +178,7 @@ bool TNMFaceBlockerList::IsBlocked() // FUNCTION: SHH 0x10072d30
 	return m_pBlockerSet->GetBlocker(0) != InvalidBlocker;
 }
 
-// STUB: SHH 0x10072f30 (no PDB evidence: ?SetManagedFlags@TStdContainerManaged@@UAEXG@Z) // The shared managed-flags setter emits a different body.
+// FUNCTION: SHH 0x10072f30 ?SetManagedFlags@TStdContainerManaged@@UAEXG@Z
 // FUNCTION: SHH 0x10072f70 (no PDB evidence: ?OnHeapResetComplete@TStdContainerManaged@@MAEXXZ)
 // FUNCTION: SHH 0x100730c0 (no PDB evidence: ??1TArrayManaged@@UAE@XZ)
 // FUNCTION: SHH 0x10072f80 ??_GTArrayManaged@@UAEPAXI@Z

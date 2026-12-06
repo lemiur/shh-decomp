@@ -401,4 +401,14 @@ struct TConsoleCommnadPlaycin : public TConsoleCommand
 	virtual bool Execute(const TArray<TString>& dArgs);
 };
 
+bool IsAlpha(char c); // declared here rather than StdMem_Helper.h to avoid /O2 scheduling drift in MXML.cpp
+struct TMemoryCategory;
+enum TMemoryGroup;
+void MainReportMemory(const char* pName);
+void Mem_LogCategory(const TMemoryCategory* pCat, bool bShowStacks);
+void Mem_LogGroup(TMemoryGroup group, const char* pDisplayName);
+void Mem_LogSequenceGroup(int seqNumber);
+void Mem_LogRefinementGroup(int seqNumber);
+namespace physics { void CreateMemorySnapshot(); }
+
 #endif

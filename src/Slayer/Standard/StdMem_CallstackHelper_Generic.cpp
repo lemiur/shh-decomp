@@ -1,11 +1,29 @@
 #include "StdMem_CallstackHelper.h"
 #include "StdMem_Helper.h"
+#include "StdString.h"
+#include "StdAssert.h"
+#include <windows.h>
+#include <dbghelp.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
+HANDLE m_thread;
+HANDLE m_process;
+HMODULE m_dbgHelp;
+bool s_bCallstackWalkInitialized;
+bool s_bInitializationAttempted;
 
+static BOOL (WINAPI *pSymInitialize)(HANDLE, PCSTR, BOOL);
+static BOOL (WINAPI *pStackWalk64)(DWORD, HANDLE, HANDLE, LPSTACKFRAME64, PVOID, PREAD_PROCESS_MEMORY_ROUTINE64, PFUNCTION_TABLE_ACCESS_ROUTINE64, PGET_MODULE_BASE_ROUTINE64, PTRANSLATE_ADDRESS_ROUTINE64);
+static PVOID (WINAPI *pSymFunctionTableAccess64)(HANDLE, DWORD64);
+static BOOL (WINAPI *pSymFromAddr)(HANDLE, DWORD64, PDWORD64, PSYMBOL_INFO);
+static BOOL (WINAPI *pSymGetLineFromAddr64)(HANDLE, DWORD64, PDWORD, PIMAGEHLP_LINE64);
+static BOOL (WINAPI *pSymCleanup)(HANDLE);
+static DWORD (WINAPI *pSymSetOptions)(DWORD);
+static DWORD64 (WINAPI *pSymGetModuleBase64)(HANDLE, DWORD64);
 
-
-
-
+static char s_szSymbolPath[2048];
 
 
 
@@ -71,16 +89,48 @@ void TStdMem_CallstackHelper::GetCurrentCallstackAsString(char* szBuffer, unsign
 	GetCallstackAsString(pAddresses, sizeof(pAddresses) / sizeof(*pAddresses), szBuffer, nMaxLen);
 }
 
-void TStdMem_CallstackHelper::GetCallstackAsString(void** pAddresses, unsigned int nCallstackLevels, char* szBuffer, unsigned int nMaxLen) // STUB: SHH 0x10cb3f10 // Needs the PC symbol path, stack walker, or map-file formatting.
+void TStdMem_CallstackHelper::GetCallstackAsString(void** pAddresses, unsigned int nCallstackLevels, char* szBuffer, unsigned int nMaxLen) // FUNCTION: SHH 0x10cb3f10
 {
+	SYMBOL_INFO* pSymbol = 0;
+	char* funcName = 0;
+	unsigned int nLine = 0;
+	const char* szFile = 0;
+	IMAGEHLP_LINE64 lineInfo;
+	DWORD lineDisplacement;
+	DWORD64 displacement;
+	char szLine[512];
 
-
-
-
-
-
-
-
+	szBuffer[0] = 0;
+	for (unsigned int i = 0; i < nCallstackLevels; ++i)
+	{
+		if (!pAddresses[i])
+			break;
+		DWORD64 addr = reinterpret_cast<int>(pAddresses[i]);
+		nLine = 0;
+		szFile = 0;
+		funcName = 0;
+		if (pSymGetLineFromAddr64(m_process, addr, &lineDisplacement, &lineInfo))
+		{
+			if (strstr(lineInfo.FileName, "afxmem.cpp") ||
+				strstr(lineInfo.FileName, "dbgheap.c") ||
+				strstr(lineInfo.FileName, "new.cpp") ||
+				strstr(lineInfo.FileName, "vld.cpp"))
+				continue;
+			nLine = lineInfo.LineNumber;
+			szFile = lineInfo.FileName;
+			if (!szFile)
+				continue;
+		}
+		if (pSymFromAddr(m_process, addr, &displacement, pSymbol))
+			funcName = pSymbol->Name;
+		sprintf(szLine, "\t%08X: %s - %s(%d)\r\n", static_cast<unsigned int>(addr),
+			funcName ? funcName : "(function not available)",
+			szFile ? szFile : "(filename not available)",
+			nLine);
+		if (StrLen(szBuffer) + StrLen(szLine) > nMaxLen)
+			break;
+		StrCat(szBuffer, szLine);
+	}
 }
 
 void TStdMem_CallstackHelper::GetCurrentCallstackAddresses(unsigned int* pAddresses, unsigned int nCallstackLevels, unsigned int nSkip) // FUNCTION: SHH 0x10cb41c0
@@ -88,16 +138,182 @@ void TStdMem_CallstackHelper::GetCurrentCallstackAddresses(unsigned int* pAddres
 	SaveStackTrace(reinterpret_cast<void**>(pAddresses), nCallstackLevels, nSkip);
 }
 
-void TStdMem_CallstackHelper::SaveStackTrace(void** pAddresses, unsigned int nCallstackLevels, unsigned int nSkip) // STUB: SHH 0x10cb4200 // Needs the PC symbol path, stack walker, or map-file formatting.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TStdMem_CallstackHelper::SaveStackTrace(void** pAddresses, unsigned int nCallstackLevels, unsigned int nSkip) // FUNCTION: SHH 0x10cb4200 // MATCH-PENDING: R18, original VLD inline __asm reading ebp and return address
 {
+	if (!s_bInitializationAttempted)
+	{
+		m_process = GetCurrentProcess();
+		m_thread = GetCurrentThread();
+		m_dbgHelp = LoadLibraryA("dbghelp.dll");
+		if (m_dbgHelp)
+		{
+			pStackWalk64 = reinterpret_cast<BOOL (WINAPI *)(DWORD, HANDLE, HANDLE, LPSTACKFRAME64, PVOID, PREAD_PROCESS_MEMORY_ROUTINE64, PFUNCTION_TABLE_ACCESS_ROUTINE64, PGET_MODULE_BASE_ROUTINE64, PTRANSLATE_ADDRESS_ROUTINE64)>(GetProcAddress(m_dbgHelp, "StackWalk64"));
+			ASSERT(pStackWalk64);
+			pSymFunctionTableAccess64 = reinterpret_cast<PVOID (WINAPI *)(HANDLE, DWORD64)>(GetProcAddress(m_dbgHelp, "SymFunctionTableAccess64"));
+			ASSERT(pSymFunctionTableAccess64);
 
+			pSymGetModuleBase64 = reinterpret_cast<DWORD64 (WINAPI *)(HANDLE, DWORD64)>(GetProcAddress(m_dbgHelp, "SymGetModuleBase64"));
+			ASSERT(pSymGetModuleBase64);
 
+			pSymCleanup = reinterpret_cast<BOOL (WINAPI *)(HANDLE)>(GetProcAddress(m_dbgHelp, "SymCleanup"));
+			ASSERT(pSymCleanup);
 
+			pSymFromAddr = reinterpret_cast<BOOL (WINAPI *)(HANDLE, DWORD64, PDWORD64, PSYMBOL_INFO)>(GetProcAddress(m_dbgHelp, "SymFromAddr"));
+			ASSERT(pSymFromAddr);
 
+			pSymGetLineFromAddr64 = reinterpret_cast<BOOL (WINAPI *)(HANDLE, DWORD64, PDWORD, PIMAGEHLP_LINE64)>(GetProcAddress(m_dbgHelp, "SymGetLineFromAddr64"));
+			ASSERT(pSymGetLineFromAddr64);
 
+			pSymSetOptions = reinterpret_cast<DWORD (WINAPI *)(DWORD)>(GetProcAddress(m_dbgHelp, "SymSetOptions"));
+			ASSERT(pSymSetOptions);
 
+			pSymInitialize = reinterpret_cast<BOOL (WINAPI *)(HANDLE, PCSTR, BOOL)>(GetProcAddress(m_dbgHelp, "SymInitialize"));
+			ASSERT(pSymInitialize);
 
+			pSymSetOptions(SYMOPT_UNDNAME | SYMOPT_DEFERRED_LOADS | SYMOPT_LOAD_LINES);
+			if (!pSymInitialize(m_process, BuildSymbolPath(), TRUE))
+			{
+				ASSERT(0);
+			}
+			s_bCallstackWalkInitialized = true;
+		}
+		s_bInitializationAttempted = true;
+	}
+	if (!s_bCallstackWalkInitialized)
+		return;
 
+	unsigned int count = 0;
+	DWORD architecture = IMAGE_FILE_MACHINE_I386;
+	unsigned int programcounter;
+	unsigned int framePointer;
+	__asm
+	{
+		mov eax, [ebp + 4]
+		mov programcounter, eax
+		mov framePointer, ebp
+	}
+	STACKFRAME64 sf;
+	memset(&sf, 0, sizeof(sf));
+	sf.AddrPC.Offset = programcounter;
+	sf.AddrPC.Mode = AddrModeFlat;
+	sf.AddrFrame.Offset = framePointer;
+	sf.AddrFrame.Mode = AddrModeFlat;
+	CONTEXT context;
+	unsigned int nWritten = 0;
+	while (count < nCallstackLevels + nSkip)
+	{
+		if (!pStackWalk64(architecture, m_process, m_thread, &sf, &context, 0, pSymFunctionTableAccess64, pSymGetModuleBase64, 0))
+			break;
+		++count;
+		if (count <= nSkip)
+			continue;
+		if (sf.AddrFrame.Offset == 0)
+			break;
+		pAddresses[nWritten] = reinterpret_cast<void*>(static_cast<unsigned int>(sf.AddrPC.Offset));
+		++nWritten;
+	}
 }
 
 
@@ -299,7 +515,47 @@ TStdMem_CallstackHelper::~TStdMem_CallstackHelper() // FUNCTION: SHH 0x10cb49a0
 {
 }
 
-// STUB: SHH 0x10cb3d80 (no PDB evidence: ?BuildSymbolPath@@YAPADXZ) // Needs the PC symbol path, stack walker, or map-file formatting.
+char* BuildSymbolPath() // FUNCTION: SHH 0x10cb3d80
+{
+	unsigned int pos = 0;
+	HMODULE hModule = GetModuleHandleA(0);
+	unsigned int k;
+	GetModuleFileNameA(hModule, s_szSymbolPath, 260);
+	StrCat(s_szSymbolPath, ";.\\");
+	char* szEnv = getenv("SYSTEMROOT");
+	if (szEnv)
+	{
+		StrCat(s_szSymbolPath, ";");
+		StrCat(s_szSymbolPath, szEnv);
+		StrCat(s_szSymbolPath, ";");
+		StrCat(s_szSymbolPath, szEnv);
+		StrCat(s_szSymbolPath, "\\system32");
+	}
+	szEnv = getenv("_NT_SYMBOL_PATH");
+	if (szEnv)
+	{
+		StrCat(s_szSymbolPath, ";");
+		StrCat(s_szSymbolPath, szEnv);
+	}
+	szEnv = getenv("_NT_ALT_SYMBOL_PATH");
+	if (szEnv)
+	{
+		StrCat(s_szSymbolPath, ";");
+		StrCat(s_szSymbolPath, szEnv);
+	}
+	pos = 0;
+	unsigned int length = StrLen(s_szSymbolPath);
+	while (pos < length)
+	{
+		if (s_szSymbolPath[pos] == '"')
+		{
+			for (k = pos; k < length; ++k)
+				s_szSymbolPath[k] = s_szSymbolPath[k + 1];
+		}
+		++pos;
+	}
+	return s_szSymbolPath;
+}
 
 
 void WriteAddressData(void*, int, int, int, void**) // FUNCTION: SHH 0x10cb41f0

@@ -441,638 +441,398 @@ bool char_script_BloodBoss::Script_ExecuteScript(const TIDString& ScriptName, vo
 		return parent::Script_ExecuteScript(ScriptName, __pOptionalData);
 }
 
-void char_script_BloodBoss::DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // STUB: SHH 0x1093ccf0
+void char_script_BloodBoss::DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x1093ccf0
 {
-
-
-
-
-
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-
-
-
-
-
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-
-
-
-
-
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-
-
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-
-
-
-
-
+	SCRIPT_CHARACTER_CONTEXT(char_script_BloodBoss);
+	if (damageType == TIDStringLiteral("Undetermined"))
+	{
+		if (!weaponName.IsEmpty() || attackerCharacterClass == CHARCLASS_INVALID)
+		{
+			if (damageType == TIDStringLiteral("Undetermined"))
+			{
+				bool bShot = (weaponName == TIDStringLiteral("Shotgun_Shell") || weaponName == TIDStringLiteral("Rifle_Bullet") || weaponName == TIDStringLiteral("Laser_Blast"));
+				if (weaponName == TIDStringLiteral("largeknife"))
+				{
+					if (c.bIsBiped)
+						damageType = TIDStringLiteral("defend");
+				}
+				else if (weaponName == TIDStringLiteral("Pipe") || weaponName == TIDStringLiteral("Axe") || weaponName == TIDStringLiteral("Shotgun") || weaponName == TIDStringLiteral("Rifle") || weaponName == TIDStringLiteral("Pistol") || weaponName == TIDStringLiteral("Laser") || attackerCharacterClass == CHARCLASS_INVALID)
+				{
+					if (c.bIsBiped)
+					{
+						if (c.IsSqCat(_sqcat_stunned, -1))
+						{
+							if ((hitLocation & 0x200) || (hitLocation & 0x70000000))
+							{
+								if (!c.BiBodyPartsBroken[4])
+								{
+									hitLocation = 0x20000000;
+									if (bShot && c.iBiLUArmHits <= 3)
+										c.iBiLUArmHits = 3;
+									else
+										c.iBiLUArmHits++;
+									if (iBiLUArmHits >= 3)
+									{
+										c.BiBodyPartsBroken[4] = true;
+										damageType = TIDStringLiteral("PipeDamage");
+									}
+									else
+										damageType = TIDStringLiteral("BulletNoBlood");
+								}
+								else if (!c.BiBodyPartsBroken[5])
+								{
+									hitLocation = 0x10000000;
+									if (bShot && c.iBiLLArmHits <= 3)
+										c.iBiLLArmHits = 3;
+									else
+										c.iBiLLArmHits++;
+									if (iBiLLArmHits >= 3)
+									{
+										c.BiBodyPartsBroken[5] = true;
+										damageType = TIDStringLiteral("PipeDamage");
+									}
+									else
+										damageType = TIDStringLiteral("BulletNoBlood");
+								}
+								else
+									damageType = TIDStringLiteral("BloodOnly");
+							}
+							else if ((hitLocation & 0x400) || (hitLocation & 0x7000000))
+							{
+								if (!c.BiBodyPartsBroken[6])
+								{
+									hitLocation = 0x2000000;
+									if (bShot && c.iBiRUArmHits <= 3)
+										c.iBiRUArmHits = 3;
+									else
+										c.iBiRUArmHits++;
+									if (iBiRUArmHits >= 3)
+									{
+										c.BiBodyPartsBroken[6] = true;
+										damageType = TIDStringLiteral("PipeDamage");
+									}
+									else
+										damageType = TIDStringLiteral("BulletNoBlood");
+								}
+								else if (!c.BiBodyPartsBroken[7])
+								{
+									hitLocation = 0x1000000;
+									if (bShot && iBiRLArmHits <= 3)
+										c.iBiRLArmHits = 3;
+									else
+										c.iBiRLArmHits++;
+									if (iBiRLArmHits >= 3)
+									{
+										c.BiBodyPartsBroken[7] = true;
+										damageType = TIDStringLiteral("PipeDamage");
+									}
+									else
+										damageType = TIDStringLiteral("BulletNoBlood");
+								}
+								else
+									damageType = TIDStringLiteral("BloodOnly");
+							}
+							else if (hitLocation & 0x80)
+							{
+								damageType = TIDStringLiteral("PipeDamage");
+							}
+							else if (hitLocation & 0x8000)
+							{
+								if (!c.BiBodyPartsBroken[8])
+								{
+									damageType = TIDStringLiteral("PipeDamage");
+									c.BiBodyPartsBroken[8] = true;
+								}
+								else
+									damageType = TIDStringLiteral("BloodOnly");
+							}
+							else if (hitLocation & 0xf000)
+							{
+								damageType = TIDStringLiteral("BulletNoBlood");
+							}
+						}
+						else
+						{
+							if ((hitLocation & 0x100000) && !c.BiBodyPartsBroken[0])
+							{
+								c.iBiLULegHits++;
+								if (bShot && c.iBiLULegHits <= 3)
+									c.iBiLULegHits = 4;
+								else if (powerLevel == 4 && c.iBiLULegHits <= 3)
+									c.iBiLULegHits++;
+								if (c.iBiLULegHits == 4)
+								{
+									c.BiBodyPartsBroken[0] = true;
+									c.Trans(sq_idx_BloodBoss_Bi_R1_LLegL, 0, 0, 0.0f, false);
+									damageType = TIDStringLiteral("PipeDamage");
+								}
+								else if (c.iBiLULegHits < 4)
+									damageType = TIDStringLiteral("BulletNoBlood");
+							}
+							else if ((hitLocation & 0x200000) || ((hitLocation & 0x100000) && c.BiBodyPartsBroken[0]))
+							{
+								hitLocation = 0x200000;
+								c.iBiLLLegHits++;
+								if (bShot && c.iBiLLLegHits <= 3)
+									c.iBiLLLegHits = 4;
+								else if (powerLevel == 4 && c.iBiLLLegHits <= 3)
+									c.iBiLLLegHits++;
+								if (c.iBiLLLegHits == 4)
+								{
+									c.BiBodyPartsBroken[1] = true;
+									c.Trans(sq_idx_BloodBoss_Bi_R1_LLegL, 0, 0, 0.0f, false);
+									damageType = TIDStringLiteral("PipeDamage");
+								}
+								else if (c.iBiLLLegHits < 4)
+									damageType = TIDStringLiteral("BulletNoBlood");
+							}
+							else if ((hitLocation & 0x10000) && !c.BiBodyPartsBroken[2])
+							{
+								c.iBiRULegHits++;
+								if (bShot && c.iBiRULegHits <= 3)
+									c.iBiRULegHits = 4;
+								else if (powerLevel == 4 && c.iBiRULegHits <= 3)
+									c.iBiRULegHits++;
+								if (c.iBiRULegHits == 4)
+								{
+									c.BiBodyPartsBroken[2] = true;
+									c.Trans(sq_idx_BloodBoss_Bi_R1_RLegR, 0, 0, 0.0f, false);
+									damageType = TIDStringLiteral("PipeDamage");
+								}
+								else if (c.iBiRULegHits < 4)
+									damageType = TIDStringLiteral("BulletNoBlood");
+							}
+							else if ((hitLocation & 0x20000) || ((hitLocation & 0x10000) && c.BiBodyPartsBroken[2]))
+							{
+								hitLocation = 0x20000;
+								c.iBiRLLegHits++;
+								if (bShot && c.iBiRLLegHits <= 3)
+									c.iBiRLLegHits = 4;
+								else if (powerLevel == 4 && c.iBiRLLegHits <= 3)
+									c.iBiRLLegHits++;
+								if (c.iBiRLLegHits == 4)
+								{
+									c.BiBodyPartsBroken[3] = true;
+									c.Trans(sq_idx_BloodBoss_Bi_R1_RLegR, 0, 0, 0.0f, false);
+									damageType = TIDStringLiteral("PipeDamage");
+								}
+								else if (c.iBiRLLegHits < 4)
+									damageType = TIDStringLiteral("BulletNoBlood");
+							}
+							else if (hitLocation & 0x20000000)
+							{
+								c.iBiLUArmHits++;
+								if (bShot && c.iBiLUArmHits <= 3)
+									c.iBiLUArmHits = 3;
+								else if (powerLevel == 4 && c.iBiLUArmHits <= 2)
+									c.iBiLUArmHits++;
+								if (c.iBiLUArmHits == 3)
+								{
+									c.BiBodyPartsBroken[4] = true;
+									if (!c.IsSqCat(_sqcat_stunned, -1))
+										c.Trans(sq_idx_BloodBoss_Bi_R1_LLegL, 0, 0, 0.0f, false);
+									damageType = TIDStringLiteral("PipeDamage");
+								}
+								else if (c.iBiLUArmHits < 3)
+									damageType = TIDStringLiteral("BulletNoBlood");
+							}
+							else if (hitLocation & 0x10000000)
+							{
+								c.iBiLLArmHits++;
+								if (bShot && c.iBiLLArmHits <= 2)
+									c.iBiLLArmHits = 3;
+								else if (powerLevel == 4 && c.iBiLLArmHits <= 2)
+									c.iBiLLArmHits++;
+								if (c.iBiLLArmHits == 3)
+								{
+									c.BiBodyPartsBroken[5] = true;
+									if (!c.IsSqCat(_sqcat_stunned, -1))
+										c.Trans(sq_idx_BloodBoss_Bi_R1_LLegL, 0, 0, 0.0f, false);
+									damageType = TIDStringLiteral("PipeDamage");
+								}
+								else if (c.iBiLLArmHits < 3)
+									damageType = TIDStringLiteral("BulletNoBlood");
+							}
+							else if (hitLocation & 0x70000000)
+							{
+								if (!c.BiBodyPartsBroken[4])
+								{
+									c.iBiLUArmHits++;
+									if (bShot && c.iBiLUArmHits <= 2)
+										c.iBiLUArmHits = 3;
+									else if (powerLevel == 4 && c.iBiLUArmHits <= 2)
+										c.iBiLUArmHits++;
+									hitLocation = 0x20000000;
+									if (c.iBiLUArmHits == 3)
+									{
+										c.BiBodyPartsBroken[4] = true;
+										if (!c.IsSqCat(_sqcat_stunned, -1))
+											c.Trans(sq_idx_BloodBoss_Bi_R1_LLegL, 0, 0, 0.0f, false);
+										damageType = TIDStringLiteral("PipeDamage");
+									}
+									else if (c.iBiLUArmHits < 3)
+										damageType = TIDStringLiteral("BulletNoBlood");
+								}
+								else if (!c.BiBodyPartsBroken[5])
+								{
+									c.iBiLLArmHits++;
+									if (bShot && c.iBiLLArmHits <= 2)
+										c.iBiLLArmHits = 3;
+									else if (powerLevel == 4 && c.iBiLLArmHits <= 2)
+										c.iBiLLArmHits++;
+									hitLocation = 0x10000000;
+									if (c.iBiLLArmHits == 3)
+									{
+										c.BiBodyPartsBroken[5] = true;
+										if (!c.IsSqCat(_sqcat_stunned, -1))
+											c.Trans(sq_idx_BloodBoss_Bi_R1_LLegL, 0, 0, 0.0f, false);
+										damageType = TIDStringLiteral("PipeDamage");
+									}
+									else if (c.iBiLLArmHits < 3)
+										damageType = TIDStringLiteral("BulletNoBlood");
+								}
+							}
+							else if (hitLocation & 0x2000000)
+							{
+								c.iBiRUArmHits++;
+								if (bShot && c.iBiRUArmHits <= 2)
+									c.iBiRUArmHits = 3;
+								else if (powerLevel == 4 && c.iBiRUArmHits <= 2)
+									c.iBiRUArmHits++;
+								if (c.iBiRUArmHits == 3)
+								{
+									c.BiBodyPartsBroken[6] = true;
+									if (!c.IsSqCat(_sqcat_stunned, -1))
+										c.Trans(sq_idx_BloodBoss_Bi_R1_RLegR, 0, 0, 0.0f, false);
+									damageType = TIDStringLiteral("PipeDamage");
+								}
+								else if (c.iBiRUArmHits < 3)
+									damageType = TIDStringLiteral("BulletNoBlood");
+							}
+							else if (hitLocation & 0x1000000)
+							{
+								c.iBiRLArmHits++;
+								if (bShot && c.iBiRLArmHits <= 2)
+									c.iBiRLArmHits = 3;
+								else if (powerLevel == 4 && c.iBiRLArmHits <= 2)
+									c.iBiRLArmHits++;
+								if (c.iBiRLArmHits == 3)
+								{
+									c.BiBodyPartsBroken[7] = true;
+									if (!c.IsSqCat(_sqcat_stunned, -1))
+										c.Trans(sq_idx_BloodBoss_Bi_R1_RLegR, 0, 0, 0.0f, false);
+									damageType = TIDStringLiteral("PipeDamage");
+								}
+								else if (c.iBiRLArmHits < 3)
+									damageType = TIDStringLiteral("BulletNoBlood");
+							}
+							else if (hitLocation & 0x7000000)
+							{
+								if (!c.BiBodyPartsBroken[6])
+								{
+									c.iBiRUArmHits++;
+									if (bShot && c.iBiRUArmHits <= 2)
+										c.iBiRUArmHits = 3;
+									else if (powerLevel == 4 && c.iBiRUArmHits <= 2)
+										c.iBiRUArmHits++;
+									hitLocation = 0x2000000;
+									if (c.iBiRUArmHits == 3)
+									{
+										c.BiBodyPartsBroken[6] = true;
+										if (!c.IsSqCat(_sqcat_stunned, -1))
+											c.Trans(sq_idx_BloodBoss_Bi_R1_RLegR, 0, 0, 0.0f, false);
+										damageType = TIDStringLiteral("PipeDamage");
+									}
+									else if (c.iBiRUArmHits < 3)
+										damageType = TIDStringLiteral("BulletNoBlood");
+								}
+								else if (!c.BiBodyPartsBroken[7])
+								{
+									c.iBiRLArmHits++;
+									if (bShot && c.iBiRLArmHits <= 2)
+										c.iBiRLArmHits = 3;
+									else if (powerLevel == 4 && c.iBiRLArmHits <= 2)
+										c.iBiRLArmHits++;
+									hitLocation = 0x1000000;
+									if (c.iBiRLArmHits == 3)
+									{
+										c.BiBodyPartsBroken[7] = true;
+										if (!c.IsSqCat(_sqcat_stunned, -1))
+											c.Trans(sq_idx_BloodBoss_Bi_R1_RLegR, 0, 0, 0.0f, false);
+										damageType = TIDStringLiteral("PipeDamage");
+									}
+									else if (c.iBiRLArmHits < 3)
+										damageType = TIDStringLiteral("BulletNoBlood");
+								}
+							}
+							else if (hitLocation & 0x80)
+							{
+								damageType = TIDStringLiteral("PipeDamage");
+							}
+							else if (hitLocation & 0x8000)
+							{
+								if (!c.BiBodyPartsBroken[8])
+								{
+									damageType = TIDStringLiteral("PipeDamage");
+									c.BiBodyPartsBroken[8] = true;
+								}
+								else
+									damageType = TIDStringLiteral("BloodOnly");
+							}
+							else if (hitLocation & 0x1000)
+							{
+								float rMaxDmg = 9.0f;
+								if (!c.bChestFBroke)
+								{
+									float rDmgCtr = 0.2f;
+									if (!bHandled && weaponName == TIDStringLiteral("Pistol_Bullet"))
+										rDmgCtr = 0.5f;
+									if (!bHandled && weaponName == TIDStringLiteral("Rifle_Bullet"))
+										rDmgCtr = 1.0f;
+									if (!bHandled && weaponName == TIDStringLiteral("Shotgun_Shell"))
+										rDmgCtr = 0.4f;
+									if (!bHandled && weaponName == TIDStringLiteral("Laser_Blast"))
+										rDmgCtr = 9.0f;
+									c.rChestFDmgCtr += rDmgCtr;
+									int iCtr = 0;
+									for (int i = 0; i < 4; i++)
+									{
+										if (c.BiBodyPartsBroken[i])
+											iCtr++;
+									}
+									switch (iCtr)
+									{
+									case 0: rMaxDmg = 8.0f; break;
+									case 1: rMaxDmg = 5.0f; break;
+									case 2: rMaxDmg = 2.5f; break;
+									case 3: rMaxDmg = 1.1f; break;
+									case 4: rMaxDmg = 1.0f; break;
+									}
+								}
+								if (!c.bChestFBroke && c.rChestFDmgCtr >= rMaxDmg)
+								{
+									damageType = TIDStringLiteral("PipeDamage");
+									c.bChestFBroke = true;
+								}
+								else if (c.bChestFBroke)
+									damageType = TIDStringLiteral("BloodOnly");
+								else
+									damageType = TIDStringLiteral("BulletNoBlood");
+							}
+						}
+
+						if (damageType == TIDStringLiteral("Undetermined"))
+							damageType = TIDStringLiteral("BloodOnly");
+					}
+					else
+						damageType = TIDStringLiteral("BloodOnly");
+				}
+			}
+		}
+	}
+
+	if (!bHandled)
+		parent::DetermineWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel);
 }
 
 void char_script_BloodBoss::HandleWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x1093fb80

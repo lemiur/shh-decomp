@@ -1012,7 +1012,7 @@ void char_script_BaseCharacter::Target_StalkState_FindProspects() // FUNCTION: S
 
 
 
-// STUB: SHH 0x10ddc9f0 ?Target_StalkState_FindCharacterProspects@char_script_BaseCharacter@@QAEXXZ // Retail body remains to be reconstructed.
+// STUB: SHH 0x10ddc9f0 ?Target_StalkState_FindCharacterProspects@char_script_BaseCharacter@@QAEXXZ // Needs TTargetFinder::SortCharacters in TargetFinder.h
 
 
 
@@ -1151,89 +1151,89 @@ int char_script_BaseCharacter::Weapon_GetFirstHitCharacter(const TVector& vFrom,
 
 
 
-// STUB: SHH 0x10ddd4c0 ?Weapon_RangedGetTargetType@char_script_BaseCharacter@@UAEH_N@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10ddd9d0 ?Weapon_GetCharacterUnderCursor@char_script_BaseCharacter@@UAEHH@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+int char_script_BaseCharacter::Weapon_RangedGetTargetType(bool accurate) // FUNCTION: SHH 0x10ddd4c0
+{
+	IWeapon* pWeapon;
+	if (!m_owner->Inventory()->HeldItem() || !(pWeapon = rtti_cast<IWeapon>(m_owner->Inventory()->HeldItem())))
+		return 0;
+
+
+	TArray<TWeaponComponentBase*> dComponents;
+	pWeapon->GetComponents("Ammo", dComponents);
+	for (int i = dComponents.Length() - 1; i >= 0; --i)
+	{
+		TWeaponComponentAmmo* pAmmo = rtti_cast<TWeaponComponentAmmo>(dComponents[i]);
+		ICharacter* pOwner = pAmmo->GetOwner()->CharacterOwner();
+		if (pAmmo)
+		{
+			TMatrix4 cameraMat(TGO::GetCamera()->Mtx_GetWorld());
+			TVector projectileOffset;
+			TVector projectilePath;
+			TMatrix4 fireFromPoint;
+			pAmmo->GetFireFromPoint(fireFromPoint, projectilePath, projectileOffset);
+			if (pOwner)
+			{
+				projectilePath = pOwner->m_weaponTarget - fireFromPoint.rl;
+				projectilePath.Normalize();
+			}
+			TVector endPoint;
+			endPoint = fireFromPoint.rl + projectilePath * 1000.0f;
+			if (accurate)
+				return Weapon_GetFirstHitTypeAccurate(fireFromPoint.rl, endPoint, 0.0f);
+			else
+				return Weapon_GetFirstHitType(fireFromPoint.rl, endPoint, 0.0f);
+		}
+	}
+	return 0;
+}
+
+
+
+
+
+
+
+int char_script_BaseCharacter::Weapon_GetCharacterUnderCursor(int stance) // FUNCTION: SHH 0x10ddd9d0
+{
+	IWeapon* pWeapon;
+	if (!m_owner->Inventory()->HeldItem() || !(pWeapon = rtti_cast<IWeapon>(m_owner->Inventory()->HeldItem())))
+		return 0;
+
+
+	TArray<TWeaponComponentBase*> dComponents;
+	pWeapon->GetComponents("Ammo", dComponents);
+	for (int i = dComponents.Length() - 1; i >= 0; --i)
+	{
+		TWeaponComponentAmmo* pAmmo = rtti_cast<TWeaponComponentAmmo>(dComponents[i]);
+		ICharacter* pOwner = pAmmo->GetOwner()->CharacterOwner();
+		if (pAmmo)
+		{
+			TMatrix4 cameraMat(TGO::GetCamera()->Mtx_GetWorld());
+			TVector projectileOffset;
+			TVector projectilePath;
+			TMatrix4 fireFromPoint;
+			pAmmo->GetFireFromPoint(fireFromPoint, projectilePath, projectileOffset);
+			if (pOwner)
+			{
+				projectilePath = pOwner->m_weaponTarget - fireFromPoint.rl;
+				projectilePath.Normalize();
+			}
+			TVector endPoint;
+			endPoint = fireFromPoint.rl + projectilePath * 1000.0f;
+			int id = Weapon_GetFirstHitCharacter(fireFromPoint.rl, endPoint, 0.0f);
+			if (stance >= 0)
+			{
+				if (GetCharacterStanceTowardAlex(static_cast<ICharacter*>(TGO::GetObject(id, false))) == stance)
+					return id;
+			}
+			else
+			{
+				return id;
+			}
+		}
+	}
+	return 0;
+}
 
 
 
@@ -2184,24 +2184,24 @@ void char_script_BaseCharacter::Swarm_SetFacingBlendTarget(float blend0to1) // F
 	pCharacter->GetSwarmAttachmentManager()->SetBlendAmount(blend0to1);
 }
 
-// STUB: SHH 0x10de0660 ?Swarm_AttachToAttachmentPoint@char_script_BaseCharacter@@QAE_NXZ // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool char_script_BaseCharacter::Swarm_AttachToAttachmentPoint() // FUNCTION: SHH 0x10de0660
+{
+	ICharacterSilentHill* pSHVChar = static_cast<ICharacterSilentHill*>(m_owner);
+	if (pSHVChar->GetSwarmAttachmentManager()->Attach())
+	{
+		TCommit_FlyToTarget* pPhys = rtti_cast<TCommit_FlyToTarget>(m_owner->m_pPhysicsControl);
+		if (pPhys)
+		{
+			if (TGO::GetObject(pPhys->GetTargetObjId(), false) == TGO::GetPlayer())
+			{
+				IAlex* Alex = rtti_cast<IAlex>(TGO::GetPlayer());
+				Alex->m_LightFlashlight.ExcludeLightsFromCharacter(pSHVChar);
+			}
+			return true;
+		}
+	}
+	return false;
+}
 
 
 

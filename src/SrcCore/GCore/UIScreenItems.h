@@ -30,7 +30,7 @@ struct TUITextLine;
 struct TUISimpleRenderParameters;
 struct TUIControllerStreamGroup;
 
-enum { UI_TEXT_LINE_MAX_LENGTH = 256 };
+enum { UI_TEXT_LINE_MAX_LENGTH = 256, UI_WORD_WRAPPED_TEXT_MAX_LENGTH = 1024 };
 
 struct TUITextLine
 {
@@ -146,7 +146,7 @@ struct TUITextScreenItem : public TUIScreenItem
 	UIJustification GetHorizontalJustification() const { return m_eHorizontalJustification; }
 	UIJustification GetVerticalJustification() const { return m_eVerticalJustification; }
 
-	bool RenderPost3D() const;
+	bool RenderPost3D() const { return m_bRenderPost3D; }
 	float GetHeightScale() const;
 	float GetWidthScale() const;
 
@@ -386,8 +386,8 @@ struct TUIHeavyTextureScreenItem : public TUITextureScreenItem
 	UIJustification GetHorizontalJustification() const { return m_eHorizontalJustification; }
 	UIJustification GetVerticalJustification() const { return m_eVerticalJustification; }
 
-	bool IsVerticallyInverted() const;
-	bool IsHorizontallyInverted() const;
+	bool IsVerticallyInverted() const { return m_bInvertVertically; }
+	bool IsHorizontallyInverted() const { return m_bInvertHorizontally; }
 	bool IsAdditiveMode() const;
 private:
 	TColor m_color;
@@ -471,7 +471,7 @@ struct TUIMeshScreenItem : public TUIStreamingScreenItem
 	float GetLerpPercent() const;
 
 
-	bool IsValid() const;
+	bool IsValid() const { return m_pMesh != 0; }
 	float GetXRotation() const;
 	float GetYRotation() const;
 

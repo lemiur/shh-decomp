@@ -195,12 +195,12 @@ void _UI::TUITipScreenItem::SetText(TIDString textTag) // FUNCTION: SHH 0x10d6b9
 	TUIWordWrappedTextScreenItem::SetText(textTag);
 }
 
-void _UI::TUITipScreenItem::CreateImbeddedTipIcon(_UI::TTipIcon* pTipIcon, int lineWidth, int currentLine) // STUB: SHH 0x10d6b9e0 (171/171 exact instructions; local-name slot order only)
+void _UI::TUITipScreenItem::CreateImbeddedTipIcon(_UI::TTipIcon* pTipIcon, int lineWidth, int currentLine) // FUNCTION: SHH 0x10d6b9e0
 {
-	int xCoord = lineWidth + pTipIcon->m_xOffset;
-	int yCoord = pTipIcon->m_yOffset;
-	TImbeddedTipIcon* pNewIcon = new TImbeddedTipIcon(xCoord, yCoord, currentLine, pTipIcon->m_pIconTexture);
-	m_dImbeddedIcons.Add(pNewIcon);
+	int xCord = lineWidth + pTipIcon->m_xOffset;
+	int yCord = pTipIcon->m_yOffset;
+	TImbeddedTipIcon* pIcon = new TImbeddedTipIcon(xCord, yCord, currentLine, pTipIcon->m_pIconTexture);
+	m_dImbeddedIcons.Add(pIcon);
 }
 
 void _UI::TUITipScreenItem::FreeLevelData() // FUNCTION: SHH 0x10d6ba90

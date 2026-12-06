@@ -19,9 +19,9 @@ TPhonemeInfo TGameFacialAnimation::m_phonemeInfo[256];
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../Slayer/StdGlobal/StdGlobalResource.h"
-
-
-
+#include "StdTextReader.h"
+#include <stdio.h>
+static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 
 
 
@@ -86,69 +86,69 @@ bool TGameFacialAnimation::InitData() // FUNCTION: SHH 0x10873070
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TGameFacialAnimation::InitPhonemeData() // FUNCTION: SHH 0x108730b0
+{
+	TString fileName("%s\\%s", "Animation\\FacialTables", "VisemeMapping.csv");
+	TTextReaderParams readerParams(",", "'\"", " \t", "#");
+	readerParams.bReturnSeparators = false;
+	readerParams.bIgnoreEmptyLines = true;
+	TResource<TTextReader> pText;
+	IEngine()->pRes->GetResource(pText, fileName, RESOURCETYPE_CSVFILE);
+	IEngine()->Res()->Lock(pText.m_pResBase, &readerParams);
+	if (!pText.IsPtrValid() || !pText->m_bInitialized)
+	{
+		printf("ERROR: Couldn't load viseme map file '%s'\n", "VisemeMapping.csv");
+		return false;
+	}
+	for (unsigned int i = 0; i < pText->nLines; ++i)
+	{
+		const char* phoneme = pText->GetLineString(i, 0);
+		if (!phoneme)
+			continue;
+		if (StrLen(phoneme) == 1)
+		{
+			unsigned int phonemeIndex = phoneme[0];
+			const char* viseme = pText->GetLineString(i, 3);
+			if (!viseme)
+				continue;
+			unsigned int visemeIndex = AToI(viseme);
+			if (visemeIndex >= 0 && visemeIndex <= 255)
+				m_phonemeInfo[phonemeIndex].m_iFrame = static_cast<unsigned char>(visemeIndex);
+			const char* visibility = pText->GetLineString(i, 6);
+			if (!visibility)
+				continue;
+			unsigned int visibilityIndex = AToI(visibility);
+			if (visibilityIndex >= 0 && visibilityIndex < PHNVIS_NUM)
+				m_phonemeInfo[phonemeIndex].m_eVisibility = static_cast<ePhonemeVisibility>(visibilityIndex);
+			const char* phnType = pText->GetLineString(i, 7);
+			if (!phnType)
+				continue;
+			unsigned int phnTypeIndex = AToI(phnType);
+			if (phnTypeIndex >= 0 && phnTypeIndex < PHNTYPE_NUM)
+				m_phonemeInfo[phonemeIndex].m_eType = static_cast<ePhonemeType>(phnTypeIndex);
+			const char* column = pText->GetLineString(i, 8);
+			if (!column)
+				continue;
+			unsigned int columnIndex = AToI(column);
+			if (columnIndex >= 0 && columnIndex < 7)
+				m_phonemeInfo[phonemeIndex].m_iColumn = static_cast<unsigned char>(columnIndex);
+			const char* consonant = pText->GetLineString(i, 9);
+			if (!consonant)
+				continue;
+			unsigned int consonantIndex = AToI(consonant);
+			if (consonantIndex >= 0 && consonantIndex < 2)
+				m_phonemeInfo[phonemeIndex].m_bConsonant = (consonantIndex == 1);
+			const char* secondFrame = pText->GetLineString(i, 10);
+			if (!secondFrame)
+				continue;
+			unsigned int secondFrameIndex = AToI(secondFrame);
+			if (secondFrameIndex >= 0 && secondFrameIndex < 255)
+				m_phonemeInfo[phonemeIndex].m_iSecondFrame = static_cast<unsigned char>(secondFrameIndex);
+			m_phonemeInfo[phonemeIndex].m_bInitialized = true;
+		}
+	}
+	return true;
+}
 
 
 
@@ -331,31 +331,31 @@ TGameFacialAnimation::~TGameFacialAnimation() // FUNCTION: SHH 0x10873df0
 
 
 
+bool TGameFacialAnimation::Init(TGMAnimMesh* owner, const char* EyeBalls, const char* EyeBrows, const char* Eyes, const char* Mouth, const char* Head) // FUNCTION: SHH 0x10873ea0
+{
+	if (owner && !m_initialized)
+	{
+		m_pFacialAnimation = TAnimationAPI::FacialAnimation_Init();
+		m_owner = owner;
+		m_initialized = m_owner->InitFacialAnimation(
+			EyeBalls, EyeBrows, Eyes, Mouth, Head,
+			&m_groupIDs[1], &m_groupIDs[0], &m_groupIDs[2], &m_groupIDs[3], &m_groupIDs[4],
+			&m_groupOldIDs[1], &m_groupOldIDs[0], &m_groupOldIDs[2], &m_groupOldIDs[3], &m_groupOldIDs[4],
+			&m_iEyeDartID);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (m_EmotionSystem.m_bInitialized)
+		{
+			m_CurrentMood = m_EmotionSystem.m_aFacialMoods.At(0);
+			m_CurrentMood.Init();
+			m_NextMood = m_EmotionSystem.m_aFacialMoods.At(0);
+			m_NextMood.Init();
+			m_durationActive = false;
+			m_durationRemaining = 0.0f;
+		}
+		return true;
+	}
+	return false;
+}
 
 void TGameFacialAnimation::InitHeadTracking(void* hndSkelInstance, int nSightJoint, int nHeadJoint, int nLeftShoulderJoint, int nRightShoulderJoint) // FUNCTION: SHH 0x10873ff0
 {
@@ -484,319 +484,319 @@ void TGameFacialAnimation::InitHeadTracking(void* hndSkelInstance, int nSightJoi
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-bool TGameFacialAnimation::TickWord() // STUB: SHH 0x108752d0 // Open. The timing conversion and locals are recovered. The word-advance loop still differs in its branch layout.
+void TGameFacialAnimation::SwitchToHandAnimation(float tweenTime) // FUNCTION: SHH 0x108746e0
 {
-	bool referencedNewWord = false;
-	int previousWord = m_iCurrentWord; // RULE-EXCEPTION: R17, the original retains the starting word index.
-	int nextWord = m_iCurrentWord + 1;
-	while (nextWord < m_pPhonemeData->GetWordCount())
+	m_savePrevInterp_Brows = -1.0f;
+	m_savePrevInterp_Head = -1.0f;
+	m_savePrevInterp_Glance = -1.0f;
+	m_savePrevInterp_Eyelids = -1.0f;
+	m_savePrevInterp_Mouth = -1.0f;
+	m_savePrevInterp_Brows = m_pFacialAnimation->GetAEToFAEInterp(0);
+	m_savePrevInterp_Glance = m_pFacialAnimation->GetAEToFAEInterp(1);
+	m_savePrevInterp_Eyelids = m_pFacialAnimation->GetAEToFAEInterp(2);
+	m_pFacialAnimation->SetAEToFAEInterp(0, 0.0f, tweenTime);
+	m_pFacialAnimation->SetAEToFAEInterp(2, 0.0f, tweenTime);
+	m_pFacialAnimation->SetAEToFAEInterp(1, 0.0f, tweenTime);
+	if (!m_pPhonemeData)
 	{
-		if (!(m_fCurrentTime >= m_pPhonemeData->GetWord(static_cast<unsigned short>(m_iCurrentWord))->GetFinishTime()))
-			break;
-		m_iCurrentWord = nextWord;
-		++nextWord;
-		referencedNewWord = true;
+		m_savePrevInterp_Mouth = m_pFacialAnimation->GetAEToFAEInterp(3);
+		m_pFacialAnimation->SetAEToFAEInterp(3, 0.0f, tweenTime);
 	}
-	return referencedNewWord;
+	m_bHandOnlyMode = true;
+}
+
+
+
+
+
+
+
+
+
+void TGameFacialAnimation::RestoreFromHandAnimation(float tweenTime) // FUNCTION: SHH 0x10874870
+{
+	if (m_savePrevInterp_Brows != -1.0f)
+		m_pFacialAnimation->SetAEToFAEInterp(0, m_savePrevInterp_Brows, tweenTime);
+	if (m_savePrevInterp_Head != -1.0f)
+		m_pFacialAnimation->SetAEToFAEInterp(4, m_savePrevInterp_Head, tweenTime);
+	if (m_savePrevInterp_Glance != -1.0f)
+		m_pFacialAnimation->SetAEToFAEInterp(1, m_savePrevInterp_Glance, tweenTime);
+	if (m_savePrevInterp_Eyelids != -1.0f)
+		m_pFacialAnimation->SetAEToFAEInterp(2, m_savePrevInterp_Eyelids, tweenTime);
+	if (m_savePrevInterp_Mouth != -1.0f)
+		m_pFacialAnimation->SetAEToFAEInterp(3, m_savePrevInterp_Mouth, tweenTime);
+	m_savePrevInterp_Brows = -1.0f;
+	m_savePrevInterp_Head = -1.0f;
+	m_savePrevInterp_Glance = -1.0f;
+	m_savePrevInterp_Eyelids = -1.0f;
+	m_savePrevInterp_Mouth = -1.0f;
+	m_bHandOnlyMode = false;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TGameFacialAnimation::TickWord() // FUNCTION: SHH 0x108752d0
+{
+	bool bNewWord = false;
+	int lastWordIndex = m_iCurrentWord; // RULE-EXCEPTION: R17, the original retains the starting word index.
+	int nextWordIndex = m_iCurrentWord + 1;
+	while (nextWordIndex < m_pPhonemeData->GetWordCount() && m_fCurrentTime >= m_pPhonemeData->GetWord(static_cast<unsigned short>(m_iCurrentWord))->GetFinishTime())
+	{
+		m_iCurrentWord = nextWordIndex;
+		nextWordIndex++;
+		bNewWord = true;
+	}
+	return bNewWord;
+
+
 
 }
 
@@ -889,35 +889,35 @@ void TGameFacialAnimation::Set(unsigned int group, unsigned int frame, float int
 
 
 
+void TGameFacialAnimation::UpdateAnimation() // FUNCTION: SHH 0x10875610
+{
+	if (m_pFacialAnimation && m_initialized)
+	{
+		unsigned int oldFrameIndex;
+		unsigned int frameIndex;
+		float oldInterp;
+		float interp;
+		float fBlendRatio;
 
+		m_pFacialAnimation->GetFrameDetails(1, &oldFrameIndex, &frameIndex, &oldInterp, &interp);
+		m_owner->PlayFacialAnimation(10, m_groupIDs[1], frameIndex * (1.0f / 60.0f), interp, m_groupOldIDs[1], oldFrameIndex * (1.0f / 60.0f), oldInterp * (1.0f - interp), m_pFacialAnimation->GetAEToFAEInterp(1), m_bIsAnimationImportant[1]);
 
+		m_pFacialAnimation->GetFrameDetails(0, &oldFrameIndex, &frameIndex, &oldInterp, &interp);
+		m_owner->PlayFacialAnimation(11, m_groupIDs[0], frameIndex * (1.0f / 60.0f), interp, m_groupOldIDs[0], oldFrameIndex * (1.0f / 60.0f), oldInterp * (1.0f - interp), m_pFacialAnimation->GetAEToFAEInterp(0), m_bIsAnimationImportant[0]);
 
+		m_pFacialAnimation->GetFrameDetails(2, &oldFrameIndex, &frameIndex, &oldInterp, &interp);
+		m_owner->PlayFacialAnimation(12, m_groupIDs[2], frameIndex * (1.0f / 60.0f), interp, m_groupOldIDs[2], oldFrameIndex * (1.0f / 60.0f), oldInterp * (1.0f - interp), m_pFacialAnimation->GetAEToFAEInterp(2), m_bIsAnimationImportant[2]);
 
+		m_pFacialAnimation->GetFrameDetails(3, &oldFrameIndex, &frameIndex, &oldInterp, &interp);
+		m_owner->PlayFacialAnimation(13, m_groupIDs[3], frameIndex * (1.0f / 60.0f), interp, m_groupOldIDs[3], oldFrameIndex * (1.0f / 60.0f), oldInterp * (1.0f - interp), m_pPhonemeData ? 1.0f : m_pFacialAnimation->GetAEToFAEInterp(3), m_bIsAnimationImportant[3] || m_pPhonemeData != 0);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		m_pFacialAnimation->GetFrameDetails(4, &oldFrameIndex, &frameIndex, &oldInterp, &interp);
+		fBlendRatio = m_pFacialAnimation->GetAEToFAEInterp(4);
+		if (!m_bHeadTrackingEnabled)
+			m_fTargetOutOfViewTween = 0.0f;
+		m_owner->UpdateHead(frameIndex * (1.0f / 60.0f), m_fTargetOutOfViewTween, oldFrameIndex * (1.0f / 60.0f), oldInterp, m_HeadPoseResults.fFrame * (1.0f / 60.0f), m_HeadPoseResults.fWeight, fBlendRatio, m_bIsAnimationImportant[2]);
+	}
+}
 
 
 
@@ -996,33 +996,33 @@ void TGameFacialAnimation::SetExpressionIndex(unsigned int index, float duration
 
 
 
+void TGameFacialAnimation::SetExpression(const char* name, float duration, float interpTime) // FUNCTION: SHH 0x10875bc0
+{
+	if (m_pFacialAnimation && m_EmotionSystem.m_bInitialized && StrICmp(name, "") != 0)
+	{
+		unsigned short index = 0xFFFF;
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		ASSERTMSG(name, TString("TGameFacialAnimation::SetExpression is being called with no name specified."));
+		m_EmotionSystem.m_MoodNameToIndex.Get(TIDString(name), index);
+		if (index < m_EmotionSystem.m_aFacialMoods.Length())
+		{
+			m_rampOutInTime = interpTime / 2.0f;
+			if (m_rampOutInTime > 0.0f)
+				m_rampOutInRecip = 1.0f / m_rampOutInTime;
+			else
+				m_rampOutInRecip = 0.0f;
+			m_bCurMoodRampingOut = true;
+			m_rampElapsed = 0.0f;
+			m_NextMood = m_EmotionSystem.m_aFacialMoods[index];
+			m_durationActive = duration > 0.0f;
+			m_durationRemaining = duration;
+		}
+	}
+}
 
 void TGameFacialAnimation::PlaySequence(TString strSequence, unsigned char iSpeed) // FUNCTION: SHH 0x10875e10
 {
@@ -1047,84 +1047,84 @@ void TGameFacialAnimation::PlaySequence(TString strSequence, unsigned char iSpee
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TGameFacialAnimation::TickEmotion(float elapsed) // FUNCTION: SHH 0x10875ed0
+{
+	if (m_EmotionSystem.m_bInitialized && m_pFacialAnimation)
+	{
+		float emoWeightMod = 1.0f;
+		if (m_durationActive)
+		{
+			m_durationRemaining -= elapsed;
+			if (m_durationRemaining <= 0.0f)
+			{
+				m_NextMood = m_EmotionSystem.m_aFacialMoods.At(0);
+				if (m_rampOutInTime == 0.0f)
+				{
+					m_rampOutInTime = 0.25f;
+					m_rampOutInRecip = 2.0f;
+				}
+				m_bCurMoodRampingOut = true;
+				m_rampElapsed = 0.0f;
+				m_durationActive = false;
+				m_durationRemaining = 0.0f;
+			}
+		}
+		m_rampElapsed += elapsed;
+		if (m_bCurMoodRampingOut)
+		{
+			if (m_rampElapsed >= m_rampOutInTime)
+			{
+				m_bCurMoodRampingOut = false;
+				m_rampElapsed = 0.0f;
+				m_CurrentMood = m_NextMood;
+				m_CurrentMood.Init();
+			}
+			else
+			{
+				emoWeightMod = 1.0f;
+				if (m_rampOutInTime != 0.0f)
+				{
+					float a = m_rampElapsed * m_rampOutInRecip;
+					if (a > 1.0f)
+						a = 1.0f;
+					emoWeightMod = 1.0f - a;
+				}
+			}
+		}
+		else
+		{
+			emoWeightMod = 1.0f;
+			if (m_rampOutInTime != 0.0f)
+			{
+				float a = m_rampElapsed * m_rampOutInRecip;
+				if (a > 1.0f)
+					a = 1.0f;
+				emoWeightMod = a;
+			}
+		}
+		m_CurrentMood.Tick(elapsed);
+		if (!m_bInCinematic)
+		{
+			for (int i = 0; i < 5; ++i)
+			{
+				if ((m_CurrentMood.m_iNewPoses & (1 << i)) && (i != 3 || (i == 3 && !m_pPhonemeData)))
+				{
+					m_bIsChannelSet[i] = true;
+					m_pFacialAnimation->SetAEToFAEInterp(i, 1.0f, 0.18f);
+					m_pFacialAnimation->Set(i, static_cast<unsigned int>(m_CurrentMood.GetPoseFrame(static_cast<short>(i))), m_CurrentMood.GetPoseTweenTime(static_cast<short>(i)), 1.0f, false);
+				}
+				m_bIsAnimationImportant[i] = m_CurrentMood.IsAnimationImportant(static_cast<unsigned short>(i));
+				if (!(m_CurrentMood.m_iChannelStatus & (1 << i)) && (i != 3 || (i == 3 && !m_pPhonemeData)))
+				{
+					m_bIsChannelSet[i] = false;
+					if (i != 4)
+						m_pFacialAnimation->SetAEToFAEInterp(i, 0.0f, 0.18f);
+					m_pFacialAnimation->Set(i, 0, 0.16f, 1.0f, false);
+				}
+			}
+		}
+	}
+}
 
 
 
@@ -1192,31 +1192,31 @@ void TGameFacialAnimation::DisableHeadTracking() // FUNCTION: SHH 0x10876390
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TGameFacialAnimation::UpdateHeadBob(float elapsed) // FUNCTION: SHH 0x10876400
+{
+	bool bDoIt = false;
+	float fTime = TGO::GetTotalElapsedGameTime();
+	if (m_iCurrentPhoneme != m_iLastPhoneme && fTime > m_fTalkTimer && m_bWobbleHead)
+		bDoIt = true;
+	if (bDoIt)
+	{
+		m_IntendedWobblePitch = TGO::RandInRange(-0.15f, 0.15f);
+		m_fTalkTimer = TGO::RandInRange(0.1f, 0.5f) + fTime;
+	}
+	else if (m_iCurrentPhoneme == -1)
+	{
+		m_IntendedWobblePitch = 0.0f;
+	}
+	if (m_IntendedWobblePitch != m_fWobblePitch)
+	{
+		float fPrevDiff = MAbs(m_fWobblePitch - m_IntendedWobblePitch);
+		if (fPrevDiff < 0.001f)
+			m_fWobblePitch = m_IntendedWobblePitch;
+		else
+			m_fWobblePitch += (m_IntendedWobblePitch * elapsed) / 0.2f;
+	}
+	m_fWobbleYaw = 0.0f;
+}
 
 
 
@@ -1485,8 +1485,14 @@ void TGameFacialAnimation::SetHeadTrackBlocked(bool bBlocked) // FUNCTION: SHH 0
 	m_bHeadTrackBlocked = bBlocked;
 }
 
+void TGameFacialAnimation::HeadTrackingTempDisable(float seconds) // STUB: SHH 0x10877e10
+{
+	m_headTrackingTempDisableCountdown = seconds;
+	m_fHeadTrackTween = 1.0f;
+}
 
 // FUNCTION: SHH 0x10879d90 ??0?$TArray@UTEmotionSystem_Expression@@@@QAE@XZ
+// FUNCTION: SHH 0x1087a100 ?Get@?$TMap@UTIDString@@G@@QBE_NABUTIDString@@AAG@Z
 // FUNCTION: SHH 0x10879ff0 ?OnHeapSwitch@?$TArray@UTEmotionSystem_Expression@@@@UAEXXZ
 // FUNCTION: SHH 0x1087b400 ?At@?$TArray@UTEmotionSystem_FacialMood@@@@QAEAAUTEmotionSystem_FacialMood@@H@Z
 // FUNCTION: SHH 0x1087bfc0 ?Expand@?$TArray@UTEmotionSystem_Expression@@@@AAEXH@Z

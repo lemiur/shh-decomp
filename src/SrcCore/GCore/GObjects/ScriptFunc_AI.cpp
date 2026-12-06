@@ -653,30 +653,30 @@ void scripting::TScriptCharacter::AI_NotifyDisengageHint() // FUNCTION: SHH 0x10
 	}
 }
 
-// STUB: SHH 0x1059d620 ?AI_GetFacingDirWorld@TScriptCharacter@scripting@@QAE_NAAUTVector@@PAM@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool scripting::TScriptCharacter::AI_GetFacingDirWorld(TVector& dir, float* pfTurnAngleDeg) // FUNCTION: SHH 0x1059d620
+{
+	ICharacter* pChar = m_scriptData->pCharacter;
+	if (pChar)
+	{
+		TAI* pAI = pChar->GetAI();
+		if (pAI)
+		{
+			const TVector& vFace = pAI->GetMovement()->GetActualFaceDir();
+			if (!vFace.IsZero())
+			{
+				const TVector& vLook = pChar->Mtx_GetWorld().rz;
+				float dot = vFace.Normal() ^ vLook.Normal();
+				float angleError = MACos(dot) * 57.29578f;
+				float sign = vLook.x * vFace.z - vLook.z * vFace.x;
+				if (pfTurnAngleDeg)
+					*pfTurnAngleDeg = angleError * (sign < 0.0f ? 1.0f : -1.0f);
+				dir = vFace;
+				return true;
+			}
+		}
+	}
+	return false;
+}
 
 
 
@@ -930,23 +930,23 @@ bool scripting::TScriptCharacter::AI_GetPositionOfObjectByID(int id, TVector& po
 	return false;
 }
 
-// STUB: SHH 0x1059e710 ?AI_GetFacingToObjectByID@TScriptCharacter@scripting@@QAEXHAAUTVector@@@Z // Retail body remains to be reconstructed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void scripting::TScriptCharacter::AI_GetFacingToObjectByID(int id, TVector& facing) // FUNCTION: SHH 0x1059e710
+{
+	if (!m_owner->AI())
+		return;
+	TVector vTargetPos;
+	AI_GetPositionOfObjectByID(id, vTargetPos);
+	if (!m_owner->AI())
+	{
+		Warning(WARNING_Programming, TString("Error, the AI seemed to be disabled so the facing is going to be wrong"));
+		facing.Zero();
+		return;
+	}
+	const TVector& vMyPos = m_owner->AI()->GetPosition();
+	TVector vDelta = vTargetPos - vMyPos;
+	vDelta.y = 0.0f;
+	facing = vDelta.Normal();
+}
 
 
 
@@ -1362,7 +1362,42 @@ bool scripting::TScriptCharacter::AI_CanIBeATarget() // FUNCTION: SHH 0x1059fb50
 }
 
 
-// STUB: SHH 0x1059fb70 ?AI_FriendlyInWayOfTarget@TScriptCharacter@scripting@@QAE_NHM@Z // Retail body remains to be reconstructed.
+bool scripting::TScriptCharacter::AI_FriendlyInWayOfTarget(int targetID, float fAngleThreshold) // FUNCTION: SHH 0x1059fb70
+{
+	if (!m_owner->GetAI()->GetBrain()->Get_TargetObject())
+		return false;
+
+	unsigned int squadID = TAIMgr::GetSquadMgr()->GetSquadID(m_owner->GetAI());
+	TVector vToTarget;
+	AI_GetFacingToTarget(vToTarget);
+	const TVector& vMyPos = m_owner->Mtx_GetPosition();
+	float fDistToTargetSq = m_owner->GetAI()->GetBrain()->Get_DistanceToEnemy();
+	fDistToTargetSq *= fDistToTargetSq;
+
+	if (squadID != (unsigned int)-1)
+	{
+		TAISquad* pSquad = TAIMgr::GetSquadMgr()->FindSquad(squadID);
+		if (pSquad && pSquad->GetNumSquadMembers() > 1)
+		{
+			for (unsigned int iMember = 0, nMembers = pSquad->GetNumSquadMembers(); iMember < nMembers; ++iMember)
+			{
+				TAI* pSquadPartner = pSquad->GetSquadMembers()[iMember];
+				if (pSquadPartner == m_owner->GetAI())
+					continue;
+				const TVector& vFriendlyPos = pSquadPartner->GetPosition();
+				TVector vToFriendly = vFriendlyPos - vMyPos;
+				float fAngle = MACos(vToTarget ^ vToFriendly.Normal()) * 57.29578f;
+				if (fAngle <= fAngleThreshold)
+				{
+					float fDistToFriendlySq = vToFriendly.LengthSquared();
+					if (fDistToFriendlySq < fDistToTargetSq)
+						return true;
+				}
+			}
+		}
+	}
+	return false;
+}
 
 
 struct TAIBranch;

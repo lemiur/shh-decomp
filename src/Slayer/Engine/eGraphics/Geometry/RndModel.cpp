@@ -397,7 +397,7 @@ void TRndModel::SetReflectionPlane(TRndReflectionPlane* plane) // FUNCTION: SHH 
 
 }
 
-void TRndModel::SetNumMeshes(unsigned short numMeshes) // STUB: SHH 0x11051770 // Body matches retail instructions (499/499), but retail reserves 0x14 more frame bytes.
+void TRndModel::SetNumMeshes(unsigned short numMeshes) // FUNCTION: SHH 0x11051770
 {
 
 	ASSERTMSG(m_pMeshes==NULL, "Meshes already set for this model!!!It might cause memory leaking and mesh overwritten!!!");

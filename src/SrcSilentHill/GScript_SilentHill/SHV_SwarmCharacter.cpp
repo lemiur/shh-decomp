@@ -9,6 +9,7 @@
 #include "../../Slayer/Standard/StdDynArray.hpp"
 #include "../../SrcCore/GCore/AIBrain.h"
 #include "../GGame_SilentHill/SHV_AIAttributesSHV.h"
+#include "../GGame_SilentHill/SHV_AIEnumValues.h"
 #include "IWoundManager.h"
 // FUNCTION: SHH 0x109c9cb0 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_Swarm@@@scripting@@UAEPAUTScriptCharacter@2@XZ
 static scripting::TScriptCharacterDefImpl<char_script_Swarm> tmp_cs_Swarm_("Swarm"); bool char_script_Swarm::m_unDeadStripped; SCRIPT_CHARACTER_CLASS_INFO(char_script_Swarm) // FUNCTION: SHH 0x109c48b0 // FUNCTION: SHH 0x109c4930
@@ -227,119 +228,76 @@ bool char_script_Swarm::Script_ExecuteScript(const TIDString& ScriptName, void* 
 	}
 	return parent::Script_ExecuteScript(ScriptName, __pOptionalData);
 }
-void char_script_Swarm::DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // STUB: SHH 0x109c5ab0
+void char_script_Swarm::DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x109c5ab0
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_Swarm);
+	if (damageType == TIDStringLiteral("Nurse"))
+		damageType = TIDStringLiteral("SWM_Pistol");
 
-	// statement
+	if (damageType == TIDStringLiteral("Undetermined"))
+	{
+		if (!weaponName.IsEmpty())
+		{
+			if (damageType == TIDStringLiteral("Undetermined"))
+				if (!bHandled && weaponName == TIDStringLiteral("largeknife"))
+					damageType = TIDStringLiteral("SWM_Pistol");
+			if (damageType == TIDStringLiteral("Undetermined"))
+				if (!bHandled && weaponName == TIDStringLiteral("nurseknife"))
+					damageType = TIDStringLiteral("SWM_Pistol");
+			if (damageType == TIDStringLiteral("Undetermined"))
+				if (!bHandled && weaponName == TIDStringLiteral("pipe"))
+					damageType = TIDStringLiteral("SWM_Pistol");
+			if (damageType == TIDStringLiteral("Undetermined"))
+				if (!bHandled && weaponName == TIDStringLiteral("axe"))
+					damageType = TIDStringLiteral("SWM_Pistol");
+			if (damageType == TIDStringLiteral("Undetermined"))
+				if (!bHandled && weaponName == TIDStringLiteral("saw"))
+					damageType = TIDStringLiteral("SWM_Pistol");
+			if (damageType == TIDStringLiteral("Undetermined"))
+				if (!bHandled && weaponName == TIDStringLiteral("pistol"))
+					damageType = TIDStringLiteral("SWM_Pistol");
+			if (damageType == TIDStringLiteral("Undetermined"))
+				if (!bHandled && weaponName == TIDStringLiteral("shotgun"))
+					damageType = TIDStringLiteral("SWM_Pistol");
+			if (damageType == TIDStringLiteral("Undetermined"))
+				if (!bHandled && weaponName == TIDStringLiteral("rifle"))
+					damageType = TIDStringLiteral("SWM_Pistol");
+			if (damageType == TIDStringLiteral("Undetermined"))
+				if (!bHandled && weaponName == TIDStringLiteral("laser"))
+					damageType = TIDStringLiteral("SWM_Pistol");
+			if (damageType == TIDStringLiteral("Undetermined"))
+				if (!bHandled && weaponName == TIDStringLiteral("Pistol_Bullet"))
+					damageType = TIDStringLiteral("SWM_Pistol");
+			if (damageType == TIDStringLiteral("Undetermined"))
+				if (!bHandled && weaponName == TIDStringLiteral("Rifle_Bullet"))
+					damageType = TIDStringLiteral("SWM_Rifle");
+			if (damageType == TIDStringLiteral("Undetermined"))
+				if (!bHandled && weaponName == TIDStringLiteral("Laser_Blast"))
+					damageType = TIDStringLiteral("SWM_Laser");
+			if (damageType == TIDStringLiteral("Undetermined"))
+				if (!bHandled && weaponName == TIDStringLiteral("Shotgun_Shell"))
+				{
+					damageType = TIDStringLiteral("SWM_Rifle");
+					if (c.tShotgunHitTimer.time < 0.2f)
+						bHandled = true;
+					else
+						c.tShotgunHitTimer = 0.0f;
+				}
+		}
 
-	// statement
+		if (attackerCharacterClass != CHARCLASS_INVALID)
+		{
+			if (damageType == TIDStringLiteral("Undetermined"))
+				if (!bHandled && attackerCharacterClass == CHARCLASS_Alex)
+					damageType = TIDStringLiteral("SWM_Bruise");
+		}
+	}
 
+	if (damageType == TIDStringLiteral("Undetermined"))
+		bHandled = true;
 
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-
-
-
-	// statement
-	// statement
-
+	if (!bHandled)
+		parent::DetermineWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel);
 }
 void char_script_Swarm::HandleWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x109c7d00
 { SCRIPT_CHARACTER_CONTEXT(char_script_Swarm); if (!bHandled)

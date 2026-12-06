@@ -13,11 +13,12 @@
 #include "GO.h"
 TArray<IPartnerManager*> IPartnerManager::s_dPartnerManagers; // GLOBAL: SHH 0x11a9f034
 // include: c:\slayer\PC
-
-
-
-
-
+#include "AIDebug.h"
+#include "StdTimer.h"
+#include "AITools.h"
+#include "AIWorkingMemory.h"
+#include "AIBrain.h"
+#include "GObjects/TInstRenderData.h"
 INSTANCE_IMPLEMENT(IPartnerManager, IEntity) // FUNCTION: SHH 0x106cafd0 // FUNCTION: SHH 0x106cafe0 // FUNCTION: SHH 0x106caff0 // FUNCTION: SHH 0x106cb000 // FUNCTION: SHH 0x106cb010
 
 
@@ -95,67 +96,65 @@ IPartnerManager::~IPartnerManager() // FUNCTION: SHH 0x106cb1d0
 
 }
 
+bool IPartnerManager::Init() // FUNCTION: SHH 0x106cb270
+{
+	if (!Parent::Init())
+		return false;
 
+	if (m_dFollowers.Length() == 0)
+	{
+		Warning(WARNING_LevelDesign, "IPartnerManager has no assigned followers.");
+		return false;
+	}
 
+	if (!m_pLeader)
+	{
+		m_pLeader = rtti_cast<ICharacter>(TGO::GetPlayer());
+		if (!m_pLeader)
+		{
+			Warning(WARNING_LevelDesign, "IPartnerManager has no assigned followers and the player could not be retrieved.");
+			return false;
+		}
+	}
 
+	if (!m_bEnabled)
+		ClearLeaderForFollowers();
 
+	for (unsigned int iCheckpoint = 0; iCheckpoint < m_dCheckpoints.Length(); ++iCheckpoint)
+	{
+		if (!m_dCheckpoints[iCheckpoint].Init())
+			return false;
+	}
 
+	for (unsigned int iCPOuter = 0; iCPOuter < m_dCheckpoints.Length(); ++iCPOuter)
+	{
+		for (unsigned int iCPInner = iCPOuter + 1; iCPInner < m_dCheckpoints.Length(); ++iCPInner)
+		{
+			IPartnerCheckpoint* pCheckpoint1 = m_dCheckpoints[iCPOuter].m_pCheckpoint;
+			IPartnerCheckpoint* pCheckpoint2 = m_dCheckpoints[iCPInner].m_pCheckpoint;
 
+			TVector vBox1Corner1(-pCheckpoint1->GetDepth() * 0.5f, 0.0f, -pCheckpoint1->GetWidth() * 0.5f);
+			TVector vBox1Corner2(pCheckpoint1->GetDepth() * 0.5f, pCheckpoint1->GetHeight(), pCheckpoint1->GetWidth() * 0.5f);
+			TVector vBox2Corner1(-pCheckpoint2->GetDepth() * 0.5f, 0.0f, -pCheckpoint2->GetWidth() * 0.5f);
+			TVector vBox2Corner2(pCheckpoint2->GetDepth() * 0.5f, pCheckpoint2->GetHeight(), pCheckpoint2->GetWidth() * 0.5f);
 
+			vBox1Corner1 = pCheckpoint1->Mtx_GetWorld() * vBox1Corner1;
+			vBox1Corner2 = pCheckpoint1->Mtx_GetWorld() * vBox1Corner2;
+			vBox2Corner1 = pCheckpoint2->Mtx_GetWorld() * vBox2Corner1;
+			vBox2Corner2 = pCheckpoint2->Mtx_GetWorld() * vBox2Corner2;
 
+			TBoundBox bound1(vBox1Corner1, vBox1Corner2);
+			TBoundBox bound2(vBox2Corner1, vBox2Corner2);
+			if (bound1.CollidesWith(bound2, 0.0f))
+			{
+				Warning(WARNING_LevelDesign, TString("IPartnerCheckpoints %d and %d are overlapping.", pCheckpoint1->GetID(), pCheckpoint2->GetID()));
+				break;
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 
@@ -254,15 +253,115 @@ void IPartnerManager::UpdateLeaderCheckpointIndex() // FUNCTION: SHH 0x106cbdc0
 	}
 }
 
+void IPartnerManager::UpdateFollowerCheckpointIndex(int idxCheckpoint) // FUNCTION: SHH 0x106cbe60
+{
+	if (m_idxFollowersCurrent == idxCheckpoint)
+	{
+		if (m_fUpdateRate == 0.0f || TAITools::GetElapsedTime() < m_fNextFollowerUpdateTime)
+		{
+			return;
+		}
+		m_fNextFollowerUpdateTime = TAITools::GetElapsedTime() + m_fUpdateRate;
+	}
+
+
+
+
+
+	TTimerManager::PushTimer(__FILE__, __LINE__, "AI_UpdateFollowerCheckpoints");
+	for (unsigned int iFollower = 0; iFollower < m_dFollowers.Length(); ++iFollower)
+	{
+		if (!TAITools::ObjectIsDead(m_dFollowers[iFollower]->GetID()))
+		{
+			TAI* pAI = m_dFollowers[iFollower]->GetAI();
+			IContainmentRegion* pNewRegion = 0;
+			if (idxCheckpoint != -1)
+			{
+				pNewRegion = m_dCheckpoints[idxCheckpoint].m_pCheckpoint;
+			}
+			else
+			{
+				pAI->GetBrain()->Set_SelectAction(true);
+				continue;
+			}
 
+			TPartnerCheckpointInfo& checkPoint = m_dCheckpoints[idxCheckpoint];
+			IPartnerCheckpoint* pCheckPointBound = checkPoint.m_pCheckpoint;
 
+			if (m_idxFollowersCurrent != idxCheckpoint && m_idxFollowersCurrent != -1)
+			{
+				if (m_dCheckpoints[m_idxFollowersCurrent].m_pCheckpoint->ForcesContainment())
+				{
+					pAI->GetBrain()->Set_ContainmentRegion(0);
+				}
+			}
 
+			TAIWMFact factQuery;
+			factQuery.SetFactType(FACT_Task, 1.0f);
+			factQuery.SetTaskType(TASK_UseHint, 1.0f);
+			TAIWMFact* pFactTask = pAI->GetWorkingMemory()->FindWMFact(factQuery);
 
+			bool bInCheckpoint = checkPoint.IsInCheckpoint(pAI->m_pCharacter);
+			if (bInCheckpoint && !pCheckPointBound->SelectClosestHint())
+			{
+				bool bOverrideTask = false;
+				if (pFactTask && pFactTask->IsSet(TAIWMFact::FACTMASK_TargetObject))
+				{
+					IAIHint* pHint = static_cast<IAIHint*>(TGO::GetObject(pFactTask->GetTargetObject(), false));
+					if (pHint != checkPoint.m_pCheckpoint && !checkPoint.m_pCheckpoint->GetHintList().Contains(pHint))
+					{
+						pFactTask = 0;
+						bOverrideTask = true;
+					}
+				}
 
+				if (!bOverrideTask)
+					continue;
+			}
 
+			IAIHint* pDelegate = 0;
+			if (pFactTask && pFactTask->IsSet(TAIWMFact::FACTMASK_TargetObject) && !(pFactTask->GetFactFlags() & FLAG_Scripted))
+			{
+				if (pFactTask->GetTargetObject() != checkPoint.m_pCheckpoint->GetID() && IsPartnerTaskObject(pFactTask->GetTargetObject()))
+				{
+					pDelegate = pCheckPointBound->SelectDelegateHint(pAI, &m_pLeader->Mtx_GetPosition(), 0, false);
+					if (pDelegate && pDelegate->GetID() != pFactTask->GetTargetObject())
+					{
+						IAIHint* pTaskHint = rtti_cast<IAIHint>(TGO::GetObject(pFactTask->GetTargetObject(), false));
+						if (pTaskHint)
+							pTaskHint->UnclaimHint(pAI);
+						pAI->GetWorkingMemory()->ClearWMFact(pFactTask);
+						pFactTask = 0;
+					}
+				}
+			}
 
+			if (!pFactTask)
+			{
+				IAIHint* pUseHint = pDelegate;
+				if (!pDelegate)
+				{
+					pUseHint = pCheckPointBound->SelectDelegateHint(pAI, &m_pLeader->Mtx_GetPosition(), 0, false);
+					if (!pUseHint)
+						pUseHint = pNewRegion;
+				}
 
+				if (!pUseHint->IsClaimedBy(pAI))
+				{
+					if (pCheckPointBound->ForcesContainment())
+					{
+						pAI->GetBrain()->Set_ContainmentRegion(pNewRegion);
+					}
 
+					if (pAI->GetCurrentHint(false) != pUseHint)
+					{
+						if (!bInCheckpoint || !TAITools::DistanceWithinThreshold(pAI, pUseHint->Mtx_GetPosition(), pAI->GetPosition(), 96.0f))
+						{
+							if (pUseHint->IsTacticallyValid(pAI, 0, 0, (EAITacticsStrictnessLevel)1))
+							{
+								if (pUseHint->ClaimHint(pAI))
+								{
+									pAI->ProcOrder_UseHint(pUseHint->GetHintType(), TASK_UseHint, false, FLAG_None, pUseHint->GetID());
 
 
 
@@ -303,121 +402,22 @@ void IPartnerManager::UpdateLeaderCheckpointIndex() // FUNCTION: SHH 0x106cbdc0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+									AI_DEBUG_MSG(0xffffffff, pAI, "\"Partner\"", TString("Partner: Assigned to hint %d", pUseHint ? pUseHint->id : 0));
+									pAI->GetBrain()->Set_SelectAction(true);
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	m_idxFollowersCurrent = idxCheckpoint;
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+}
 void IPartnerManager::Prop_Serialize() // FUNCTION: SHH 0x106cc790
 {
 	Parent::Prop_Serialize();
-
 
 
 	GetClassScriptDef()->Prop_AddGrpList_("Checkpoints", m_dCheckpoints, 256, 0, __FILE__, __LINE__)->SetHelpText("Assign checkpoints to create linear partner progression.");
@@ -485,33 +485,30 @@ bool IPartnerManager::IsPartnerTaskObject(unsigned int hObject) // FUNCTION: SHH
 	return false;
 }
 
+void IPartnerManager::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x106ccb00
+{
+	IObject* pFrom = this;
+	for (unsigned int iCheckpoint = 0; iCheckpoint < m_dCheckpoints.Length(); ++iCheckpoint)
+	{
+		if (m_dCheckpoints[iCheckpoint].m_pCheckpoint)
+		{
+			TPartnerCheckpointInfo& checkPoint = m_dCheckpoints[iCheckpoint];
+			dList.Add(new TInstRenderDataLink(pFrom, static_cast<IPartnerCheckpoint*>(m_dCheckpoints[iCheckpoint].m_pCheckpoint), TRGB(1.0f, 1.0f, 0.0f), true, 1.0f, false));
+			pFrom = checkPoint.m_pCheckpoint;
 
+			TArray<IInstancePtr<IAIHint> >& dHintList = m_dCheckpoints[iCheckpoint].m_pCheckpoint->GetHintList();
+			for (unsigned int iHint = 0; iHint < dHintList.Length(); ++iHint)
+			{
+				dList.Add(new TInstRenderDataLink(pFrom, dHintList[iHint], TRGB(0.0f, 1.0f, 1.0f), true, 1.0f, false));
+			}
 
+			if (m_fUpdateRate > 0.0f)
+				checkPoint.m_pCheckpoint->m_bAllowRetreat = false;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	Parent::SlayEd_QueryDrawInfo(dList);
+}
 
 
 void IPartnerManager::AssignLeader(ICharacter* pLeader) // FUNCTION: SHH 0x106ccf40

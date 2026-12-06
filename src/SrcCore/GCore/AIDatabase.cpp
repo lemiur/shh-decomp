@@ -942,73 +942,73 @@ bool TAIDatabaseMgr::LoadNavMeshFlagData(const char* filename) // FUNCTION: SHH 
 	return bSuccess;
 }
 
-bool TAIDB_NavMeshFlagsRecord::LoadFromGroupList(const TSurfaceEdgePropertyManager::TPropertyGroupList& groupList) // STUB: SHH 0x1062dcc0 // Needs the typed property-group conversion and character-class flag mapping.
+bool TAIDB_NavMeshFlagsRecord::LoadFromGroupList(const TSurfaceEdgePropertyManager::TPropertyGroupList& groupList) // STUB: SHH 0x1062dcc0
 {
-	// Requires the original XML loading and resource callbacks.
-	return false;
+	TXMLNavmeshFacePropGroup propGroupFaces;
+	TXMLNavmeshFacePropGroup propGroupChars;
+	TXMLNavmeshEdgePropGroup propGroupEdges;
+
+
+	for (unsigned int iGrp = 0, n = groupList.m_dGroups.Length(); iGrp < n; ++iGrp)
+	{
+		if (!groupList.m_dGroups[iGrp])
+			continue;
+
+		const TBasePropertyGroup& group = *groupList.m_dGroups.At(iGrp);
+
+		if (group.m_name == TIDStringLiteral("Nav Face Properties"))
+		{
+			for (unsigned int iProp = 0, nProp = group.m_properties.Length(); iProp < nProp; ++iProp)
+			{
+				TXMLNavmeshFacePropFlag& facePropFlag = propGroupFaces.dFaceFlags.AddAndGet(TXMLNavmeshFacePropFlag());
+				facePropFlag.flagName = group.m_properties[iProp]->m_name;
+			}
+		}
+		else if (group.m_name == TIDStringLiteral("Disallow Characters"))
+		{
+			for (unsigned int iProp = 0, nProp = group.m_properties.Length(); iProp < nProp; ++iProp)
+			{
+				TXMLNavmeshFacePropFlag& facePropFlag = propGroupChars.dFaceFlags.AddAndGet(TXMLNavmeshFacePropFlag());
+				facePropFlag.flagName = group.m_properties[iProp]->m_name;
+			}
+		}
+		else if (group.m_name == TIDStringLiteral("Nav Edge Properties"))
+		{
+			for (unsigned int iProp = 0, nProp = group.m_properties.Length(); iProp < nProp; ++iProp)
+			{
+				TXMLNavmeshEdgePropFlag& edgePropFlag = propGroupEdges.dEdgeFlags.AddAndGet(TXMLNavmeshEdgePropFlag());
+				edgePropFlag.flagName = group.m_properties[iProp]->m_name;
+			}
+		}
+	}
 
 
 
+	for (unsigned int iFlag = 0; iFlag < (unsigned int)propGroupFaces.dFaceFlags.Length(); ++iFlag)
+	{
+		m_dFaceFlagNames.Add(propGroupFaces.dFaceFlags.At(iFlag).flagName);
+	}
 
+	for (unsigned int iFlag = 0; iFlag < (unsigned int)propGroupChars.dFaceFlags.Length(); ++iFlag)
+	{
+		for (unsigned int iTestClass = 0; iTestClass < (unsigned int)TAITools::GetNumCharacterClasses(); ++iTestClass)
+		{
+			TIDString idCharClass(TAITools::CharClassNameFromEnum((EAICharClass)iTestClass));
+			if (idCharClass == propGroupChars.dFaceFlags.At(iFlag).flagName)
+			{
+				m_dDisallowCharacterBits.Set(iTestClass, 0);
 
+				break;
+			}
+		}
+	}
 
+	for (unsigned int iFlag = 0; iFlag < (unsigned int)propGroupEdges.dEdgeFlags.Length(); ++iFlag)
+	{
+		m_dEdgeFlagNames.Add(propGroupEdges.dEdgeFlags.At(iFlag).flagName);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
 }
 
 TAIDB_StimulusRecord* TAIDatabaseMgr::GetStimulusRecord(EAIStimulusType eStimType) // FUNCTION: SHH 0x1062e560
@@ -2105,7 +2105,7 @@ template void TArray<TAIXMLActivity>::Add<TAIXMLActivity const*>(TAIXMLActivity 
 // FUNCTION: SHH 0x10630d80 ??1TAIXMLActionList@@QAE@XZ
 // FUNCTION: SHH 0x10630f80 ??1TAIXMLStimulusList@@QAE@XZ
 // FUNCTION: SHH 0x10631140 ??1TAIXMLSensorList@@QAE@XZ
-// STUB: SHH 0x10631280 ??1TXMLNavmeshEdgePropGroup@@QAE@XZ // The original inline call site has yet to emit this symbol in this unit.
+// FUNCTION: SHH 0x10631280 ??1TXMLNavmeshEdgePropGroup@@QAE@XZ
 // FUNCTION: SHH 0x106312a0 ??1TXMLNavmeshFacePropFlag@@QAE@XZ
 // FUNCTION: SHH 0x106312c0 ??1TXMLNavmeshEdgePropFlag@@QAE@XZ
 // FUNCTION: SHH 0x106312e0 ??0?$TMap@IUTXMLCustomField@@@@QAE@XZ

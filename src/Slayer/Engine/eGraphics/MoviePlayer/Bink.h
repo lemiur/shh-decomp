@@ -109,6 +109,7 @@ struct BINKSUMMARY
 
 typedef void* (__stdcall *BINKMEMALLOC)(unsigned int);
 typedef void (__stdcall *BINKMEMFREE)(void*);
+typedef void* (__stdcall *BINKSNDSYSOPEN)(unsigned int);
 
 extern "C"
 {
@@ -127,13 +128,17 @@ extern "C"
 	__declspec(dllimport) void __stdcall BinkSetSoundTrack(unsigned int trackCount, unsigned int* tracks);
 	__declspec(dllimport) BINK* __stdcall BinkOpen(const char* filename, unsigned int flags);
 	__declspec(dllimport) int __stdcall BinkGetRects(BINK* bink, unsigned int flags);
+	__declspec(dllimport) void* __stdcall BinkOpenDirectSound(unsigned int param);
+	__declspec(dllimport) int __stdcall BinkSetSoundSystem(BINKSNDSYSOPEN open, unsigned int param);
+	__declspec(dllimport) void __stdcall BinkGetFrameBuffersInfo(BINK* bink, BINKFRAMEBUFFERS* fbset);
+	__declspec(dllimport) void __stdcall BinkRegisterFrameBuffers(BINK* bink, BINKFRAMEBUFFERS* fbset);
 }
 
 enum
 {
 	BINKFROMMEMORY = 0x04000000,
-	BINKBGIORESUME = 1,
-	BINKBGIOSUSPEND = 2
+	BINKBGIOSUSPEND = 1,
+	BINKBGIORESUME = 2
 };
 
 #endif

@@ -1222,27 +1222,27 @@ TRndPixelLight* TRndSector::GetPixelLight(const TIDString& name) // FUNCTION: SH
 
 
 
-const TResource<TRndTexture>& TRndSector::GetClosestCubemap(const TVector& position) // STUB: SHH 0x110fa640 // The typed resource lookup, archive read, or streaming ownership path is incomplete.
+const TResource<TRndTexture>& TRndSector::GetClosestCubemap(const TVector& position) // FUNCTION: SHH 0x110fa640
 {
-	float minDistance = 999999.0f;
-	TRndSectorCubemapProbe* pClosest = 0;
-	for (unsigned int i = 0; i < m_numCubemapProbes; ++i)
+	if (m_numCubemapProbes > 0)
 	{
-		TRndSectorCubemapProbe* pProbe = &m_pCubemapProbes[i];
-		float distance = (position - pProbe->m_position).Length();
-		if (distance < minDistance)
+		unsigned int bestIdx = 0;
+		float minDistance = 999999.0f;
+		for (unsigned int i = 1; i < m_numCubemapProbes; ++i)
 		{
-			minDistance = distance;
-			pClosest = pProbe;
+			float distance = (m_pCubemapProbes[i].m_position - position).Length();
+			if (distance < minDistance)
+			{
+				minDistance = distance;
+				bestIdx = i;
+			}
 		}
+		return m_pCubemapProbes[bestIdx].m_pCubemapTexture;
 	}
-	if (pClosest)
+	else
 	{
-		return pClosest->m_pCubemapTexture;
+		return TResource<TRndTexture>::Null;
 	}
-	return TResource<TRndTexture>::Null;
-
-
 
 
 

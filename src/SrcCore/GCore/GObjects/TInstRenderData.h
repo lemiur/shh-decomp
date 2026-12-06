@@ -133,7 +133,7 @@ struct TInstRenderDataBox : public TInstRenderData
 	TVector vSize;
 	bool originaAtBase;
 
-	TInstRenderDataBox(const TVector&, const TVector&, bool);
+	TInstRenderDataBox(const TVector& _vSize, const TVector& _vOffset, bool _useBaseOrigin = false) : TInstRenderData(RENDER_DEFAULT) { vSize = _vSize; m_offset = _vOffset; originaAtBase = _useBaseOrigin; }
 	TInstRenderDataBox(const TVector& _vSize, bool _useBaseOrigin, const TVector& _vOffset)
 		: TInstRenderData(RENDER_DEFAULT)
 	{

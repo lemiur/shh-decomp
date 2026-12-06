@@ -15,6 +15,7 @@ namespace physics
 {
 struct TShape;
 struct TPhantom;
+struct TRigidBody;
 struct TCollisionRep;
 
 struct TShapeCreator : public TRTTI /* +0x0 */ {
@@ -31,6 +32,7 @@ void InitPhysics(IObject* object, const physics::TObjectParams& params = physics
 namespace collision
 {
 physics::TPhantom* CreatePhantom(IObject* object, const physics::TPhantomProps& props, const physics::TShape& shape);
+physics::TRigidBody* CreateRigidBody(IObject* object, const physics::TRigidBodyProps& props, const physics::TShape& shape);
 void DeletePhysicsEntity(physics::TCollisionRep* rep);
 }
 

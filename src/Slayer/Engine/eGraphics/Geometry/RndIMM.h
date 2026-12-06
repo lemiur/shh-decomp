@@ -12,7 +12,7 @@ struct TRndImmBankPool;
 struct TRndImmHandleCoordinator;
 struct TRndInstancedImmGeometry;
 enum eRndCoordSystem;
-struct TRndVtxFormat;
+struct TRndVtxFormat; enum TRndVtxAttributeUsage;
 enum eIMMStream { IMMSTREAM_VERTEX = 0, IMMSTREAM_CONTROL = 1, IMMSTREAM_MAX = 2 };
 
 struct TRndImmVtxElementData
@@ -49,7 +49,7 @@ struct TRndImmStreamAPI : public TRndImmPlatformStream
 	void SetColor(unsigned int r, unsigned int g, unsigned int b, unsigned int a);
 	void Next();
 	void BreakStrip();
-	void NextAndBreakStrip(); void SetData(void* pData);
+	void NextAndBreakStrip(); void SetData(void* pData); void SetAttribute(TRndVtxAttributeUsage usage, const TVector& value, unsigned int index = 0);
 protected:
 	TRndImmStreamFormat m_format;
 	unsigned int m_numVertsAllocated;
@@ -199,7 +199,7 @@ public:
 	static void SetMaterial(TResource<TRndMaterial> material);
 	static void SetTextureOverride(TResource<TRndTexture>& pTexture);
 	static void SetMaterial(TResource<TRndTexture> pTexture, unsigned int materialType, TRndFinalBlendType blendType, TRndAlphaTestType alphaTestType, float alphaTestThreshold); static void SetMaterial(TRndTexture* pTexture, unsigned int materialType, TRndFinalBlendType blendType, TRndAlphaTestType alphaTestType, float alphaTestThreshold);
-	static void EndAndRenderNow();
+	static void EndAndRenderNow(); static TRndImmStreamAPI* GetCurrentStream() { TRndImmHelperData& tmpData = s_helperData[0]; return tmpData.m_pIMMStream; }
 };
 
 #include "RndImm.hpp"

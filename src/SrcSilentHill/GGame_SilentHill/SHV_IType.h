@@ -199,7 +199,7 @@ struct IBloodBoss : public INightmareCharacter
 {
 	INSTANCE_DECLARE(IBloodBoss, INightmareCharacter, true)
 	virtual void DefineControllers();
-	IBloodBoss() { pBaseInformation = &Info_BloodBoss; m_characterBoundType = BOUND_TYPE_CYLINDER; }
+	IBloodBoss() : m_pTriggerCine1(0), m_pTriggerCine2(0) { pBaseInformation = &Info_BloodBoss; m_characterBoundType = BOUND_TYPE_CYLINDER; }
 	virtual bool Movement_Drop(TVector& Movement) { return Movement_DropForCeilingCharacters(Movement); }
 	virtual void Prop_Serialize();
 	IInstancePtr<IObject> m_pTriggerCine1;
@@ -210,7 +210,7 @@ struct IAsphyxia : public INightmareCharacter
 {
 	INSTANCE_DECLARE(IAsphyxia, INightmareCharacter, true)
 	virtual void DefineControllers();
-	IAsphyxia() { s_pGlobalAsphyxia = this; pBaseInformation = &Info_Asphyxia; }
+	IAsphyxia() : m_pTriggerCine(0) { s_pGlobalAsphyxia = this; pBaseInformation = &Info_Asphyxia; }
 	virtual ~IAsphyxia() { s_pGlobalAsphyxia = 0; }
 	virtual bool Init();
 	virtual void Prop_Serialize();
@@ -225,7 +225,7 @@ struct IAmnion : public INightmareCharacter
 {
 	INSTANCE_DECLARE(IAmnion, INightmareCharacter, true)
 	virtual void DefineControllers();
-	IAmnion() { pBaseInformation = &Info_Amnion; m_characterBoundType = BOUND_TYPE_CYLINDER; }
+	IAmnion() : m_pTriggerCine1(0) { pBaseInformation = &Info_Amnion; m_characterBoundType = BOUND_TYPE_CYLINDER; }
 	virtual bool Init();
 	virtual void Prop_Serialize();
 	IInstancePtr<IObject> m_pTriggerCine1;

@@ -2,9 +2,9 @@
 #include "RndTextureOperator_BlendBlit.h"
 #include "../platform_specific/dx9/RndShaderLib_DX9.h"
 #include "../system/RndDriver.hpp"
-
-
-TRndVShader* TRndTextureOperator_RenderImmToTexture::m_pVShader; // GLOBAL: SHH 0x11dfef4c
+#include "../system/RndCameraState.hpp"
+#include "../ViewportFX/RndVFXManager.h"
+#include "../Geometry/RndIMM.h"TRndVShader* TRndTextureOperator_RenderImmToTexture::m_pVShader; // GLOBAL: SHH 0x11dfef4c
 TRndPShader* TRndTextureOperator_RenderImmToTexture::m_pPShaderColor; // GLOBAL: SHH 0x11dfef50
 TRndPShader* TRndTextureOperator_RenderImmToTexture::m_pPShaderDiffuse; // GLOBAL: SHH 0x11dfef54
 TRndPShader* TRndTextureOperator_RenderImmToTexture::m_pPShaderMask; // GLOBAL: SHH 0x11dfef58
@@ -91,116 +91,78 @@ TRndTextureOperator* TRndTextureOperator_RenderImmToTexture::CreateInstance() co
 
 
 
-void TRndTextureOperator_RenderImmToTexture::Execute() // STUB: SHH 0x11075ed0 // The render-target setup, shader constants, and render-state restoration need reconstruction.
+void TRndTextureOperator_RenderImmToTexture::Execute() // STUB: SHH 0x11075ed0
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TRndTexture* pResultRenderTarget = m_blitInfo.PtrResultTexture->GetTexture();
+	TRndTexture* pSourceReadTexture = m_blitInfo.PtrSourceTexture->GetTexture();
+	TRndTexture* pDiffuseTexture = m_blitInfo.PtrDiffuseTexture->GetTexture();
+
+	if (m_blitInfo.AlphaMaskBlit)
+		TRndTextureOperator_BlendBlit::CopyBufferAlphaMask(pSourceReadTexture, pResultRenderTarget, m_blitInfo.SourceReadMask, m_blitInfo.ResultRenderWriteMask);
+	else
+		TRndVFX::CopyBuffer(pSourceReadTexture, pResultRenderTarget, 0, 0, 0);
+
+	TRndCameraState::PushCurrent((TRndCameraBase*)m_blitInfo.PtrCamera);
+	TRndCameraState::BeginContext(0, false);
+
+	if (pDiffuseTexture)
+	{
+		TRndDriver::SetTexture(1, pDiffuseTexture);
+		TRndDriver::SetSamplerState(1, RND_SMP_ADDRESSU, D3DTADDRESS_WRAP);
+		TRndDriver::SetSamplerState(1, RND_SMP_ADDRESSV, D3DTADDRESS_WRAP);
+		TRndDriver::SetSamplerState(1, RND_SMP_MAGFILTER, D3DTEXF_POINT);
+		TRndDriver::SetSamplerState(1, RND_SMP_MINFILTER, D3DTEXF_POINT);
+		TRndDriver::SetSamplerState(1, RND_SMP_MIPFILTER, D3DTEXF_NONE);
+	}
+
+	TRndDriver::SetTexture(0, pSourceReadTexture);
+	TRndDriver::SetSamplerState(0, RND_SMP_ADDRESSU, D3DTADDRESS_WRAP);
+	TRndDriver::SetSamplerState(0, RND_SMP_ADDRESSV, D3DTADDRESS_WRAP);
+	TRndDriver::SetSamplerState(0, RND_SMP_MAGFILTER, D3DTEXF_POINT);
+	TRndDriver::SetSamplerState(0, RND_SMP_MINFILTER, D3DTEXF_POINT);
+	TRndDriver::SetSamplerState(0, RND_SMP_MIPFILTER, D3DTEXF_NONE);
+
+	TRndDriver::SetVertexShader(m_pVShader);
+	TRndDriver::SetVertexShaderConstant(0, (const float*)&TRndCameraState::GetShaderScreenMatrix(), 0, 1, 4);
+
+	if (m_blitInfo.AlphaMaskBlit)
+		TRndDriver::SetPixelShader(m_pPShaderMask);
+	else if (pDiffuseTexture)
+		TRndDriver::SetPixelShader(m_pPShaderDiffuse);
+	else
+		TRndDriver::SetPixelShader(m_pPShaderColor);
+
+	TRndDriver::SetPixelShaderConstant(104, &m_blitInfo.BlendAmount, 0, 1, 1);
+	TRndDriver::SetPixelShaderConstant(109, &m_blitInfo.BlitColor.r, 0, 1, 1);
+	TRndDriver::SetPixelShaderVPOSToUVScaleConstant(110, pResultRenderTarget->Height(), pResultRenderTarget->Width(), pResultRenderTarget->Height());
+
+	TRndCameraState::SetRenderTarget(TRndFrameBuffer(pResultRenderTarget, true), true);
+
+	TRndDriver::BlendEnable_Set(false);
+	TRndDriver::AlphaTestEnable_Set(false);
+	TRndDriver::CullMode_Set(D3DCULL_NONE);
+	TRndDriver::DepthFunc_Set(D3DCMP_ALWAYS);
+	TRndDriver::DepthTest_Set(false, false);
+
+	unsigned int driverResultRenderWriteMask = 0xf;
+	if (m_blitInfo.AlphaMaskBlit)
+		TRndDynamicTexture::GetDriverMask(m_blitInfo.ResultRenderWriteMask, driverResultRenderWriteMask);
+	TRndDriver::ColorWrite_Set(0, driverResultRenderWriteMask);
+
+	if (m_blitInfo.AlphaMaskBlit)
+	{
+		TRndDriver::SetPixelShaderConstant(107, m_blitInfo.DiffuseReadMask, 0, 1, 1);
+		float pixelShaderColorSourceReadMask[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
+		TRndDynamicTexture::GetPixelShaderMask(m_blitInfo.SourceReadMask, pixelShaderColorSourceReadMask);
+		TRndDriver::SetPixelShaderConstant(108, pixelShaderColorSourceReadMask, 0, 1, 1);
+	}
+
+	m_blitInfo.PtrImmGeometry->Render();
+	TRndCameraState::EndContext();
+	TRndCameraState::PopCurrent();
 }
 
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x110763d0 ??_GTRndTextureOperator_RenderImmToTexture@@UAEPAXI@Z
-// STUB: SHH 0x11076620 ?SetVertexShader@TRndDriver@@SAXPAUTRndVShader@@@Z // The render pass must emit this vertex shader helper.
+// FUNCTION: SHH 0x11076620 ?SetVertexShader@TRndDriver@@SAXPAUTRndVShader@@@Z

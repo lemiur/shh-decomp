@@ -186,10 +186,10 @@ public:
 
 
 
-
-
 inline void TStdContainerManaged::SetManagedFlags(unsigned short flags)
 {
+	if (m_eManagedFlags & (MANAGED_Registered | MANAGED_Ignore))
+		Managed_UnRegister();
 	m_eManagedFlags = flags;
 }
 

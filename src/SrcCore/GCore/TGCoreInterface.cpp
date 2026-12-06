@@ -186,79 +186,79 @@ _UI::ILoadingScreenManager* TGCoreInterface::CreateLoadingScreen() // FUNCTION: 
 	return new _UI::ILoadingScreenManager;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TGCoreInterface::GetRelaunchParameters(TArray<TString>& dParam, TArray<TString>& dClearParam, const TString& mapname) // FUNCTION: SHH 0x10883680
+{
+	Log(TString("GetRelaunchParameters: relaunching with checkpoint spawn index %d...", IStandard->base.pIF->pStaticParams->checkpoint));
+	IStandard->base.pIF->pStaticParams->sessionName.ReplaceCharacter(' ', '_');
+
+	dParam.Add(TString("controller:%d", IStandard->base.pIF->pStaticParams->idxController));
+	dParam.Add(TString("memoryunit:%d", IStandard->base.pIF->pStaticParams->idxMemoryUnit));
+	dParam.Add(TString("pack:%d", IStandard->base.pIF->pStaticParams->setPackMode));
+	dParam.Add(TString("session:%s", *IStandard->base.pIF->pStaticParams->sessionName));
+	dParam.Add(TString("nextmap:%d", IStandard->base.pIF->pStaticParams->nextmap));
+	dParam.Add(TString("preservebackbuffer:0"));
+	dParam.Add(TString("useSelectScreen:0"));
+	dParam.Add(TString("preservelogfile:1"));
+
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->SpecialDemoMode)
+	{
+		bool MapSet = false;
+		if (IStandard->base.pIF->pStaticParams->SpecialDemoMode == 1)
+		{
+			IStandard->base.pIF->pStaticParams->loadPersistentData = false;
+			if (StrICmp(*mapname, "shell") && StrICmp(*mapname, "m01_nightmare"))
+			{
+				dParam.Add(TString("map:shell"));
+				MapSet = true;
+			}
+		}
+		else if (IStandard->base.pIF->pStaticParams->SpecialDemoMode == 2)
+		{
+			IStandard->base.pIF->pStaticParams->loadPersistentData = false;
+			if (!StrICmp(*mapname, "M02_SGTown1"))
+			{
+				dParam.Add(TString("map:m05_hotel"));
+				MapSet = true;
+			}
+			else if (StrICmp(*mapname, "shell") && StrICmp(*mapname, "m01_nightmare") && StrICmp(*mapname, "m05_hotel"))
+			{
+				dParam.Add(TString("map:shell"));
+				MapSet = true;
+			}
+		}
+		else if (IStandard->base.pIF->pStaticParams->SpecialDemoMode == 3 || IStandard->base.pIF->pStaticParams->SpecialDemoMode == 4)
+		{
+			IStandard->base.pIF->pStaticParams->loadPersistentData = false;
+		}
+		else if (IStandard->base.pIF->pStaticParams->SpecialDemoMode == 5)
+		{
+			IStandard->base.pIF->pStaticParams->loadPersistentData = false;
+			if (StrICmp(*mapname, "shell") && StrICmp(*mapname, "m05_hotel"))
+			{
+				dParam.Add(TString("map:shell"));
+				MapSet = true;
+			}
+		}
+
+		if (!MapSet)
+		{
+			dParam.Add(TString("map:%s", *mapname));
+		}
+	}
+	else
+	{
+		dParam.Add(TString("map:%s", *mapname));
+	}
+
+	dParam.Add(TString("loadpersistentdata:%d", IStandard->base.pIF->pStaticParams->loadPersistentData));
+	dParam.Add(TString("previousmap:%s", *IStandard->base.pIF->pStaticParams->levelName));
+	dParam.Add(TString("cheats:%d", IStandard->base.pIF->pStaticParams->cheatsEnabled));
+	dParam.Add(TString("resurrected:%d", IStandard->base.pIF->pStaticParams->resurrected));
+	dParam.Add(TString("checkpoint:%d", IStandard->base.pIF->pStaticParams->checkpoint));
+	dParam.Add(TString("spawnindex:%d", IStandard->base.pIF->pStaticParams->spawnIndex));
+	dParam.Add(TString("language:%s", *IStandard->base.pIF->pStaticParams->strLanguage));
+	dParam.Add(TString("detectdirectlaunch:%d", IStandard->base.pIF->pStaticParams->detectDirectLaunch));
+}
 
 
 
@@ -1042,7 +1042,7 @@ template void TArray<TAIDB_AttributeSetRecord>::MoveToNewBuffer();
 // FUNCTION: SHH 0x1088b1f0 ??_GTAIXMLAttributeSetListCore@TAIDatabaseMgr@@UAEPAXI@Z
 // FUNCTION: SHH 0x1088b270 ??_E?$TAIXMLAttributeSetListBase@UTAIDB_AttributeSetRecord@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1088c050 ??0TAIDB_ConstantsRecord@@QAE@XZ
-// STUB: SHH 0x1088c1d0 ?XML_Serialize@TAIDB_ConstantsRecord@@UAEXAAUTXMLPropertyFormatter@@@Z
+// FUNCTION: SHH 0x1088c1d0 ?XML_Serialize@TAIDB_ConstantsRecord@@UAEXAAUTXMLPropertyFormatter@@@Z
 // FUNCTION: SHH 0x1088c440 ?XML_Serialize@?$TAIXMLAttributeSetListBase@UTAIDB_AttributeSetRecord@@@@UAEXAAUTXMLPropertyFormatter@@@Z
 // FUNCTION: SHH 0x1088c490 ?GetNumAttribSets@?$TAIXMLAttributeSetListBase@UTAIDB_AttributeSetRecord@@@@UAEHXZ
 // FUNCTION: SHH 0x1088c4b0 ?GetRecordByIndex@?$TAIXMLAttributeSetListBase@UTAIDB_AttributeSetRecord@@@@UAEPAUTAIDB_AttributeSetRecord@@H@Z
@@ -1057,7 +1057,6 @@ template void TArray<TAIDB_AttributeSetRecord>::MoveToNewBuffer();
 
 
 
-// STUB: SHH 0x10883680 ?GetRelaunchParameters@TGCoreInterface@@UAEXAAU?$TArray@UTString@@@@0ABUTString@@@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
 
 
 
@@ -1080,10 +1079,10 @@ template void TArray<TAIDB_AttributeSetRecord>::MoveToNewBuffer();
 // FUNCTION: SHH 0x1088b070 ??_ETAISensorMeleeTargetStatus@@UAEPAXI@Z
 // FUNCTION: SHH 0x1088b0b0 ??_ETAISensorInfoBounds@@UAEPAXI@Z
 // FUNCTION: SHH 0x1088b0f0 ??_ETAIActivityOrderlySearch@@UAEPAXI@Z
-// STUB: SHH 0x1088b490 ?XML_Serialize@TAIDB_AttributeSetRecord@@UAEXAAUTXMLPropertyFormatter@@@Z // Needs the retail record serializer or its remaining special-member expansion.
+// FUNCTION: SHH 0x1088b490 ?XML_Serialize@TAIDB_AttributeSetRecord@@UAEXAAUTXMLPropertyFormatter@@@Z
 // FUNCTION: SHH 0x1088c8e0 ??$XML_ElementList@UTDBInterestPointType@TAIDB_ConstantsRecord@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTDBInterestPointType@TAIDB_ConstantsRecord@@@@H@Z
 // FUNCTION: SHH 0x1088ca40 ??$XML_ElementList@UTDBAggressionLevel@TAIDB_ConstantsRecord@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTDBAggressionLevel@TAIDB_ConstantsRecord@@@@H@Z
-// STUB: SHH 0x1088cba0 ??$XML_Element@UTAIXMLAttributeSetStanceList@@@TXMLPropertyFormatter@@QAEXPBDAAUTAIXMLAttributeSetStanceList@@00@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
+// FUNCTION: SHH 0x1088cba0 ??$XML_Element@UTAIXMLAttributeSetStanceList@@@TXMLPropertyFormatter@@QAEXPBDAAUTAIXMLAttributeSetStanceList@@00@Z
 #include "XMLDataLoader.hpp"
 template void TXMLPropertyFormatter::XML_Element<TAIXMLAttributeSetStanceList>(char const*, TAIXMLAttributeSetStanceList&, char const*, char const*);
 // FUNCTION: SHH 0x1088cd40 ??$XML_ElementList@UTAIXMLAttributeSetStanceData@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLAttributeSetStanceData@@@@H@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
@@ -1098,8 +1097,8 @@ template void TXMLPropertyFormatter::XML_ChildValue<unsigned int>(char const*, u
 template void TArray<TCBoneAnimTarget>::SetLength(int, const TCBoneAnimTarget&);
 // FUNCTION: SHH 0x1088d6a0 ??0TCBoneAnimTarget@@QAE@ABU0@@Z // Needs the animation lane's TCBoneAnimTarget declaration and special members.
 // FUNCTION: SHH 0x1088db00 ??$XML_ElementList@UTAIDB_AttributeSetRecord@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIDB_AttributeSetRecord@@@@H@Z
-// STUB: SHH 0x1088e670 ?At@?$TArray@W4EAIStance@@@@QAEAAW4EAIStance@@H@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
-// STUB: SHH 0x1088f3a0 ??$XML_Element@UTAIXMLAttributeSetStanceList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLAttributeSetStanceList@@11@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
+// FUNCTION: SHH 0x1088e670 ?At@?$TArray@W4EAIStance@@@@QAEAAW4EAIStance@@H@Z
+// FUNCTION: SHH 0x1088f3a0 ??$XML_Element@UTAIXMLAttributeSetStanceList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLAttributeSetStanceList@@11@Z
 template void TXMLPropertyTextStreamWriter::XML_Element<TAIXMLAttributeSetStanceList>(TXMLPropertyFormatter&, char const*, TAIXMLAttributeSetStanceList&, char const*, char const*);
 // FUNCTION: SHH 0x1088f670 ??$XML_Element@UTEventConfidenceEffectList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTEventConfidenceEffectList@@11@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
 template void TXMLPropertyTextStreamWriter::XML_Element<TEventConfidenceEffectList>(TXMLPropertyFormatter&, char const*, TEventConfidenceEffectList&, char const*, char const*);

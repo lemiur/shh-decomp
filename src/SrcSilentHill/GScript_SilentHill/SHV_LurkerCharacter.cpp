@@ -4,6 +4,9 @@
 #include "GO.h"
 #include "../../SrcCore/GScriptCore/ScriptAPIDefs.h"
 #include "../../Slayer/Standard/StdMathTrig.h"
+#include "../../SrcCore/GCore/AIBrain.h"
+#include "../GGame_SilentHill/SHV_AIEnumValues.h"
+#include "SHV_SequenceCategories.h"
 #include "SHV_NightmareState_Death.h"
 #include "SHV_LurkerState_Idle.h"
 #include "SHV_LurkerState_Nav.h"
@@ -162,132 +165,144 @@ bool char_script_Lurker::Script_ExecuteScript(const TIDString& ScriptName, void*
 { SCRIPT_CHARACTER_CONTEXT(char_script_Lurker); return parent::Script_ExecuteScript(ScriptName, __pOptionalData);
 }
 
-void char_script_Lurker::DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // STUB: SHH 0x109abc10
+void char_script_Lurker::DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x109abc10
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_Lurker);
+	if (damageType == TIDStringLiteral("Undetermined"))
+	{
+		if (!bHandled && attackerCharacterClass == CHARCLASS_INVALID)
+		{
+			bool bAttackerIsPlayerAndClose = (c.AI_GetTargetCharClass() == CHARCLASS_Alex && c.AI_GetBrain().Get_DistanceToEnemy() <= 170.0f);
+			if (!bHandled && (hitLocation & 0x80))
+			{
+				if (!bHandled && weaponName == TIDStringLiteral("Shotgun_Shell"))
+				{
+					if (bAttackerIsPlayerAndClose)
+						damageType = TIDStringLiteral("LRK_ProjectileDecapPlayer");
+					else
+						damageType = TIDStringLiteral("LRK_ProjectileDecap");
+					c.bLurkerHeadless = true;
+				}
+				if (!bHandled && weaponName == TIDStringLiteral("Rifle_Bullet"))
+				{
+					if (bAttackerIsPlayerAndClose)
+						damageType = TIDStringLiteral("LRK_ProjectileDecapPlayer");
+					else
+						damageType = TIDStringLiteral("LRK_ProjectileDecap");
+					c.bLurkerHeadless = true;
+				}
+				if (!bHandled && weaponName == TIDStringLiteral("Laser_Blast"))
+				{
+					if (bAttackerIsPlayerAndClose)
+						damageType = TIDStringLiteral("LRK_ProjectileDecapPlayer");
+					else
+						damageType = TIDStringLiteral("LRK_ProjectileDecap");
+					c.bLurkerHeadless = true;
+				}
+				if (!bHandled && weaponName == TIDStringLiteral("Pistol_Bullet"))
+				{
+					bool bChanceDecap = (c.giRandom(1, 6) == 1);
+					if (bChanceDecap)
+					{
+						if (bAttackerIsPlayerAndClose)
+							damageType = TIDStringLiteral("LRK_ProjectileDecapPlayer");
+						else
+							damageType = TIDStringLiteral("LRK_ProjectileDecap");
+						c.bLurkerHeadless = true;
+					}
+					c.Health_SetAmount(-1.0f);
+				}
+			}
+		}
 
-	// statement
+		if (damageType == TIDStringLiteral("Undetermined"))
+		{
+			if (!weaponName.IsEmpty())
+			{
+				if (!bHandled && weaponName == TIDStringLiteral("largeknife"))
+				{
+					if (!bHandled && (hitLocation & 0x80))
+					{
+						if (!bHandled && powerLevel == 2)
+						{
+							bool bCritHealth = c.Health_Critical();
+							bool bStanding = (!c.IsSqCat(_sqcat_low, -1) && !c.IsSqCat(_sqcat_knockedfacedown, -1));
+							bool bChanceSlice = (c.giRandom(bHit_1, 6) == 1);
+							if (bStanding && (bCritHealth || bChanceSlice))
+							{
+								damageType = TIDStringLiteral("LRK_ThroatSlice");
+								c.Blend(sq_idx_Lurker_Throat_Slice, 0, 10, false);
+								c.bLurkerHeadless = true;
+							}
+						}
+					}
+				}
+				if (damageType == TIDStringLiteral("Undetermined"))
+				{
+					if (!bHandled && weaponName == TIDStringLiteral("Pipe"))
+					{
+						if (!bHandled && powerLevel == 4)
+						{
+							if (c.Target_IsSqCat(_sqcat_groundAttack, -1))
+							{
+								if (c.Health_Critical())
+								{
+									if (!bHandled && (hitLocation & 0x80))
+									{
+										if (c.AI_GetTargetCharClass() == CHARCLASS_Alex)
+											damageType = TIDStringLiteral("LRK_SmashDecapPlayer");
+										else
+											damageType = TIDStringLiteral("LRK_SmashDecap");
+										c.bLurkerHeadless = true;
+									}
+								}
+							}
+						}
+					}
+				}
+				if (damageType == TIDStringLiteral("Undetermined"))
+				{
+					if (!bHandled && weaponName == TIDStringLiteral("Axe"))
+					{
+						if (!bHandled && (hitLocation & 0x80))
+						{
+							if (c.AI_GetTargetCharClass() == CHARCLASS_Alex)
+								damageType = TIDStringLiteral("LRK_DecapPlayer");
+							else
+								damageType = TIDStringLiteral("LRK_Decap");
+							c.bLurkerHeadless = true;
+							bool bChanceLive = (c.giRandom(1, 3) == 1);
+							if (bChanceLive)
+								c.tHeadlessTimer.time = 5.0f;
+						}
+					}
+				}
+				if (damageType == TIDStringLiteral("Undetermined"))
+				{
+					if (!bHandled && weaponName == TIDStringLiteral("Saw"))
+					{
+						if (!c.Target_IsSqCat(_sqcat_grab, -1))
+						{
+							if (!bHandled && (hitLocation & 0x80))
+							{
+								if (c.AI_GetTargetCharClass() == CHARCLASS_Alex)
+									damageType = TIDStringLiteral("LRK_DecapPlayer");
+								else
+									damageType = TIDStringLiteral("LRK_Decap");
+								c.bLurkerHeadless = true;
+								bool bChanceLive = (c.giRandom(1, 3) == 1);
+								if (bChanceLive)
+									c.tHeadlessTimer.time = 5.0f;
+							}
+						}
+					}
+				}
+			}
+		}
+	}
 
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-
-
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-
-
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-
-
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-
-
-
-
-
-
-
-
-
-
-
+	if (!bHandled)
+		parent::DetermineWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel);
 }
 
 void char_script_Lurker::HandleWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x109ad1e0

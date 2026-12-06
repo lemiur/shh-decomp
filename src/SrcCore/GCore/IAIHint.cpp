@@ -30,8 +30,8 @@ struct TRTTI;
 
 // FUNCTION: SHH 0x106b4860 ?FindItem@?$TArray@I@@QBE_NABIAAH@Z
 template bool TArray<unsigned int>::FindItem(unsigned int const&, int&)const ;
-
-
+#include "../../Slayer/Tools/HavokTools/GNavMesh/tnavmesh.h"
+#include "AIAttributes.h"
 // GLOBAL: SHH 0x118e7778
 static const char* s_playModeValues[] = {
 	"Once",
@@ -150,62 +150,62 @@ void IAIHint::Tick(const TGTickParams& params) // FUNCTION: SHH 0x106ae090
 
 
 
+void IAIHint::InitInLevel() // FUNCTION: SHH 0x106ae130
+{
+	IObject::InitInLevel();
 
+	if (m_bAlignToGround)
+	{
+		static const TVector aDirections[6] = {
+			TVector(0.0f, -1.0f, 0.0f),
+			TVector(0.0f, 1.0f, 0.0f),
+			TVector(-1.0f, 0.0f, 0.0f),
+			TVector(1.0f, 0.0f, 0.0f),
+			TVector(0.0f, 0.0f, -1.0f),
+			TVector(0.0f, 0.0f, 1.0f),
+		};
 
+		TCollision coll;
+		bool bFound = false;
+		for (unsigned int i = 0; i < 6; ++i)
+		{
+			const TVector& vDir = aDirections[i];
+			TVector vFrom = Mtx_GetPosition();
+			vFrom -= vDir * 6.0;
+			TVector vTo = vFrom;
+			vTo += vDir * 48.0;
 
+			if (TGO::TestCollision_LineTrace(coll, vFrom, vTo, 1.0f, 2, NULL, NULL))
+			{
+				TMatrix4 mWorld = Mtx_GetWorld();
+				mWorld.rl = coll.contactPoint - vDir * 6.0;
+				Mtx_SetWorld(mWorld, true);
+				bFound = true;
+				break;
+			}
+		}
 
+		if (!bFound)
+		{
+			Warning(WARNING_LevelDesign, TString("IAIHint::InitInLevel: Unable to snap hint %d to any nearby sufaces.", GetID()));
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		TNMFaceLocater face;
+		if (TNavMesh* pNavMesh = TNavMesh::GetSingleton())
+		{
+			float fDist;
+			TNavMesh::GetSingleton()->GetNearestFace(Mtx_GetWorld().rl, face, fDist, TVector::UNITY, false);
+			if (!face.IsValid())
+			{
+				Warning(WARNING_LevelDesign, TString("IAIHint::InitInLevel: No NavMesh poly could be found under hint %d.  AIs will not be able to path to this hint.", GetID()));
+			}
+		}
+		else
+		{
+			Warning(WARNING_LevelDesign, TString("IAIHint::InitInLevel: No NavMesh could be found.  AIs will not be able to path to this hint."));
+		}
+	}
+}
 
 
 
@@ -1048,68 +1048,68 @@ void IAIHint::UnTriggerCharacter(ICharacter* pCharacter) // FUNCTION: SHH 0x106b
 
 
 
+bool IAIHint::IsPointTacticallyValid(const IAIHint* pHint, float fSafetyRadius, float fHintFOV, TAI* pAI, const TVector& vPos, EAITacticsStrictnessLevel eStrictness) // STUB: SHH 0x106b1420 // Blocked: TVector::Set(const TVector&) is inline in StdMathVector.h while retail calls it out of line.
+{
+	if (eStrictness == TACTICS_None)
+		return true;
 
+	unsigned int hTarget = pAI->GetBrain()->Get_TargetObject();
+	TAIWMFact* pFact = pAI->GetWorkingMemory()->FindFactCharacterNearest(pAI, vPos, false, false);
+	if (pFact)
+	{
+		float fMinDist = pAI->m_pCharacter->GetPrimaryBoundRadius() * 2.0f;
+		if ((pFact->GetPos() - vPos).LengthSquared() < fMinDist * fMinDist)
+			return false;
+	}
 
+	if (hTarget)
+	{
+		ICharacter* pTarget = TAITools::FastCharacterCast(hTarget);
+		if (pTarget && TAITools::ShouldAttack(pAI, hTarget, true))
+		{
+			const TVector& vAIPos = pAI->GetPosition();
+			const TVector& vTargetPos = pTarget->Mtx_GetPosition();
+			const TVector& vHintPos = vPos;
 
+			TVector vHintToTarget = pTarget->Mtx_GetPosition() - vHintPos;
+			vHintToTarget.y = 0.0f;
+			float fDistToTargetSq = vHintToTarget.LengthSquared();
 
+			TVector vAIToHint = vHintPos - vAIPos;
+			TVector vAIToTarget = vTargetPos - vAIPos;
+			vAIToHint.y = 0.0f;
+			vAIToTarget.y = 0.0f;
+			float fDistToHintSq = vAIToHint.LengthSquared();
+			float fAIDistToTargetSq = vAIToTarget.LengthSquared();
 
+			if (fDistToTargetSq < fSafetyRadius * fSafetyRadius)
+				return false;
 
+			vAIToHint.Normalize();
+			vAIToTarget.Normalize();
+			vHintToTarget.Normalize();
 
+			TVector vFacing;
+			vFacing.Set(pHint->Facing());
+			vFacing.y = 0.0f;
+			vFacing.Normalize();
 
+			float fDot = vHintToTarget ^ vFacing;
+			float fSightFOV = pAI->GetAttributes()->m_Data.m_fSightFOV;
+			float fAngle = MACos(fDot) * 57.29578f;
+			if (fAngle > fSightFOV * 0.5 || fAngle > fHintFOV * 0.5)
+				return false;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			if (eStrictness == TACTICS_Strict)
+			{
+				float fDirDot = vAIToHint ^ vAIToTarget;
+				if (fDirDot > 0.5 && fDistToHintSq > fAIDistToTargetSq)
+					return false;
+			}
+		}
+	}
+	return true;
+}
 
 
 

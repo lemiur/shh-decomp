@@ -46,13 +46,13 @@ SA_ERROR StdAudioSpeakerPCWin32::SetupXAudio() // STUB: SHH 0x10c7e200 // Needs 
 		m_pSourceVoices[i] = 0;
 
 	const unsigned int* pnChannel = saiLegalChannels;
+	WAVEFORMATEXTENSIBLE wfx;
 	UINT32 nFlags = 0;
 	CoInitializeEx(0, COINIT_MULTITHREADED);
 
 	HRESULT hr = XAudio2Create(&m_pXAudio2, nFlags, XAUDIO2_DEFAULT_PROCESSOR);
 	if (FAILED(hr))
 	{
-
 
 
 
@@ -188,7 +188,7 @@ SA_ERROR StdAudioSpeakerPCWin32::SetupXAudio() // STUB: SHH 0x10c7e200 // Needs 
 
 	while (*pnChannel)
 	{
-		WAVEFORMATEXTENSIBLE wfx = { 0 };
+		ZeroMemory(&wfx, sizeof(wfx));
 		wfx.Format.wFormatTag = WAVE_FORMAT_IEEE_FLOAT;
 		wfx.Format.nChannels = static_cast<WORD>(*pnChannel);
 		wfx.Format.nSamplesPerSec = 44100;
