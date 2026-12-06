@@ -70,7 +70,7 @@ class hkpMoppCode : public hkReferencedObject
 {
 };
 
-class hkpShapeCollection : public hkpShape
+class hkpShapeCollection : public hkpShape, public hkpShapeContainer
 {
 };
 
@@ -78,6 +78,32 @@ class hkpMoppCodeStreamer
 {
 public:
 	static hkpMoppCode* readMoppCodeFromArchive(class hkIArchive& input);
+	static void writeMoppCodeToArchive(const hkpMoppCode* code, class hkOArchive& output);
+};
+
+class hkpMoppCompilerInput
+{
+public:
+	hkpMoppCompilerInput();
+	hkVector4 m_absoluteFitToleranceOfAxisAlignedTriangles;
+	float m_relativeFitToleranceOfInternalNodes;
+	float m_absoluteFitToleranceOfInternalNodes;
+	float m_absoluteFitToleranceOfTriangles;
+	hkBool m_useShapeKeys;
+	hkBool m_enablePrimitiveSplitting;
+	hkBool m_enableChunkSubdivision;
+	hkBool m_enableInterleavedBuilding;
+	hkBool m_cachePrimitiveExtents;
+	hkBool m_embedTerminals;
+	unsigned char* m_embeddedMaterialIndices;
+};
+
+struct hkpMoppCodeReindexedTerminal;
+
+class hkpMoppUtility
+{
+public:
+	static hkpMoppCode* buildCode(const hkpShapeContainer* shapeContainer, const hkpMoppCompilerInput& req, hkArray<hkpMoppCodeReindexedTerminal>* reindexInfo = 0);
 };
 
 class hkpMoppBvTreeShape : public hkpShape
@@ -163,7 +189,7 @@ public:
 	inline const hkpMeshMaterial* getMeshMaterial(unsigned int key) const;
 	void setRadius(float r) { m_radius = r; }
 
-	unsigned char m_pad0[0x20];
+	unsigned char m_pad0[0x1c];
 	int m_numBitsForSubpartIndex;
 	hkArray<Subpart> m_subparts;
 	hkArray<unsigned short> m_weldingInfo;

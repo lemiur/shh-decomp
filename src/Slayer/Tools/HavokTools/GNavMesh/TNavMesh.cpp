@@ -869,7 +869,7 @@ void TNavMesh::SaveToArchiveLatestVersion(TArchive& archive) // FUNCTION: SHH 0x
 // FUNCTION: SHH 0x108ac160 ??$?6UTNMEdge@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTNMEdge@@@@@Z
 // FUNCTION: SHH 0x108ac290 ??0TNMEdge@@QAE@XZ
 // FUNCTION: SHH 0x108ac310 ?Binary_Serialize@TNMEdge@@QAEXAAUTArchive@@@Z
-// STUB: SHH 0x108ac3e0 ??$?6UTNMFace@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTNMFace@@@@@Z // The shared array serializer differs in element and archive helper expansions.
+// FUNCTION: SHH 0x108ac3e0 ??$?6UTNMFace@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTNMFace@@@@@Z
 // FUNCTION: SHH 0x108ac590 ?Binary_Serialize@TNMFace@@QAEXAAUTArchive@@@Z
 // FUNCTION: SHH 0x108ac670 ??$?6UTNMFaceAtr@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTNMFaceAtr@@@@@Z
 // FUNCTION: SHH 0x108ac7b0 ??0TNMFaceAtr@@QAE@XZ

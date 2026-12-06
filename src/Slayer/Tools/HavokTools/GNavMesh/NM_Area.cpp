@@ -586,7 +586,7 @@ unsigned short TNMArea::FindOrAddEdgeIndex(const TNMEdge& e) // FUNCTION: SHH 0x
 
 
 
-void TNMArea::BuildArea(const unsigned char areaIdx, const TArray<TVector>& inVerts, TArray<TSurfaceOptions>& faceopts, TArray<TEdgeOptions>& edgeopts) // STUB: SHH 0x1089f120 // Face constructor expansion and edge index staging differ.
+void TNMArea::BuildArea(const unsigned char areaIdx, const TArray<TVector>& inVerts, TArray<TSurfaceOptions>& faceopts, TArray<TEdgeOptions>& edgeopts) // FUNCTION: SHH 0x1089f120
 {
 	TArray<TNMFace>& areaFaces = m_FaceList;
 	areaFaces.Clear();
@@ -604,16 +604,16 @@ void TNMArea::BuildArea(const unsigned char areaIdx, const TArray<TVector>& inVe
 
 		TNMFace face;
 		unsigned short thisFace = areaFaces.Add(face);
-		areaFaces.At(thisFace).SetAtrIdx(FindOrAddFaceAttribute(faceopts[faceidx]));
-		++faceidx;
+		areaFaces.At(thisFace).SetAtrIdx(FindOrAddFaceAttribute(faceopts[faceidx++]));
+
 
 		unsigned int v1 = FindOrAddVertIndex(inVerts[i * TNMFace::EDGE_COUNT]);
 		unsigned int v2 = FindOrAddVertIndex(inVerts[i * TNMFace::EDGE_COUNT + 1]);
 		unsigned int v3 = FindOrAddVertIndex(inVerts[i * TNMFace::EDGE_COUNT + 2]);
 
-		unsigned short attr1 = FindOrAddEdgeAttribute(edgeopts[vertidx]); ++vertidx;
-		unsigned short attr2 = FindOrAddEdgeAttribute(edgeopts[vertidx]); ++vertidx;
-		unsigned short attr3 = FindOrAddEdgeAttribute(edgeopts[vertidx]); ++vertidx;
+		unsigned short attr1 = FindOrAddEdgeAttribute(edgeopts[vertidx++]);
+		unsigned short attr2 = FindOrAddEdgeAttribute(edgeopts[vertidx++]);
+		unsigned short attr3 = FindOrAddEdgeAttribute(edgeopts[vertidx++]);
 
 		TNMEdge edge1(v1, v2, thisFace, TNMEdge::INVALID_INDEX, areaIdx, static_cast<unsigned char>(-1), attr1);
 		TNMEdge edge2(v2, v3, thisFace, TNMEdge::INVALID_INDEX, areaIdx, static_cast<unsigned char>(-1), attr2);
@@ -677,7 +677,7 @@ void TNMArea::BuildArea(const unsigned char areaIdx, const TArray<TVector>& inVe
 // FUNCTION: SHH 0x108a2390 ?Remove@?$TArray@UTNMFaceSector@@@@QAE_NH@Z
 // FUNCTION: SHH 0x108a2400 ?Add@?$TArray@UTNMEdge@@@@QAEHABUTNMEdge@@@Z
 // FUNCTION: SHH 0x108a25a0 ?Clear@?$TArray@UTNMFace@@@@QAEXXZ
-// STUB: SHH 0x108a2630 ?Add@?$TArray@UTNMFace@@@@QAEHABUTNMFace@@@Z // The shared array emits different element construction and insertion code.
+// FUNCTION: SHH 0x108a2630 ?Add@?$TArray@UTNMFace@@@@QAEHABUTNMFace@@@Z
 // FUNCTION: SHH 0x108a2880 ?Add@?$TArray@UTNMFaceAtr@@@@QAEHABUTNMFaceAtr@@@Z
 // FUNCTION: SHH 0x108a2ac0 ?Add@?$TArray@UTNMEdgeAtr@@@@QAEHABUTNMEdgeAtr@@@Z
 // FUNCTION: SHH 0x108a2c80 ?Clear@?$TArray@U?$TArray@G@@@@QAEXXZ
@@ -698,7 +698,7 @@ void TNMArea::BuildArea(const unsigned char areaIdx, const TArray<TVector>& inVe
 // FUNCTION: SHH 0x108a3c30 ?MoveToNewBuffer@?$TArray@UTNMEdge@@@@AAEXXZ
 // FUNCTION: SHH 0x108a3d20 ?Expand@?$TArray@UTNMFace@@@@AAEXH@Z
 // FUNCTION: SHH 0x108a3dc0 ?MoveToNewBuffer@?$TArray@UTNMFace@@@@AAEXXZ
-// STUB: SHH 0x108a3e40 ??$Destroy@PAUTNMFace@@@opt@@YAXPAUTNMFace@@0@Z // The destruction loop differs in its element helper call and iteration.
+// FUNCTION: SHH 0x108a3e40 ??$Destroy@PAUTNMFace@@@opt@@YAXPAUTNMFace@@0@Z
 // FUNCTION: SHH 0x108a3eb0 ?At@?$TArray@UTNMFaceAtr@@@@QAEAAUTNMFaceAtr@@H@Z
 // FUNCTION: SHH 0x108a3fa0 ?Expand@?$TArray@UTNMFaceAtr@@@@AAEXH@Z
 // FUNCTION: SHH 0x108a4040 ?MoveToNewBuffer@?$TArray@UTNMFaceAtr@@@@AAEXXZ
@@ -740,7 +740,7 @@ void TNMArea::BuildArea(const unsigned char areaIdx, const TArray<TVector>& inVe
 // FUNCTION: SHH 0x108a6170 ?Reset@?$TArray@G@@QAEXXZ // The shared array emits different heap cleanup or unwind referents.
 // FUNCTION: SHH 0x108a6220 ??$Move@PAUTNMFaceAtr@@PAU1@@opt@@YAXPAUTNMFaceAtr@@00@Z
 // FUNCTION: SHH 0x108a62e0 ??$MoveOpt@PAUTNMFaceSector@@PAU1@@detail@opt@@YAXPAUTNMFaceSector@@00U?$IsPODTag@$0A@@01@@Z // The shared helper emits different element copy or construction code.
-// STUB: SHH 0x108a63b0 ??$MoveOpt@PAUTNMFace@@PAU1@@detail@opt@@YAXPAUTNMFace@@00U?$IsPODTag@$0A@@01@@Z // The shared helper emits different element copy or construction code.
+// FUNCTION: SHH 0x108a63b0 ??$MoveOpt@PAUTNMFace@@PAU1@@detail@opt@@YAXPAUTNMFace@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x108a6480 ??$MoveOpt@PAUTNMEdgeAtr@@PAU1@@detail@opt@@YAXPAUTNMEdgeAtr@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x108a6550 ??$placement_new@UTNMEdgeAtr@@U1@@@YAPAUTNMEdgeAtr@@PAXABU0@@Z
 
@@ -835,9 +835,10 @@ TNMFace::TNMFace()
 	m_walledges[2] = EdgeCoplanar;
 }
 
-TNMFace::~TNMFace()
-{
-}
+
+
+
+
 
 void TBoundBox::Add(const TBoundBox& bb)
 {
