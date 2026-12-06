@@ -1463,166 +1463,166 @@ void TRndModel::LoadFromArchiveIntermediate(TArchive& archive, bool ignoreMateri
 
 
 
-void TRndModel::CreateFromTemplate(TResource<TRndModel>& pTemplateModel, char* pStreamingName) // STUB: SHH 0x11054740 // The streaming copy needs the renderer pool helpers and the original bone and blend-shape ownership.
+void TRndModel::CreateFromTemplate(TResource<TRndModel>& pTemplateModel, char* pStreamingName) // FUNCTION: SHH 0x11054740
 {
 
 
+	ASSERTMSG(pTemplateModel.IsPtrValid() || pTemplateModel.CanBeStreamed(), TString("pTemplateModel is NULL"));
 
 
 
 
+	if (pTemplateModel.CanBeStreamed())
+	{
 
 
 
 
 
 
+		TResource_Base* pMasterResource = pTemplateModel.GetResourceBase();
+		TResource_Base* pInstanceResource = m_resource.GetResourceBase();
 
+		if (pStreamingName && !m_pName)
+		{
+			TResource_Base TempResource;
+			TempResource = *pMasterResource;
+			TempResource.m_pData = pInstanceResource->m_pData;
+			*pInstanceResource = TempResource;
 
 
+			m_pTemplate = pTemplateModel;
+			m_flags |= 2;
 
 
+			pInstanceResource->m_filename = TIDString("");
 
 
+			ASSERTMSG(pStreamingName != NULL, "Creating a streamed character from template without specifying a name.");
+			m_pName = pStreamingName;
+		}
 
 
+		if (!pTemplateModel.IsPtrValid())
+		{
+			return;
+		}
 
 
 
+		m_flags |= pTemplateModel->m_flags;
+		int iThread = 1;
 
+		while (iThread--)
+		{
 
+			CopyAndMergeFlags(pTemplateModel.GetPtr());
+		}
+	}
 
 
 
+	else
+	{
+		m_flags = pTemplateModel->m_flags;
+		CopyFlags(pTemplateModel.GetPtr());
+	}
 
 
+	m_lodBitField = pTemplateModel->m_lodBitField;
+	m_lodScale = pTemplateModel->m_lodScale;
+	m_pTemplate = pTemplateModel;
+	m_pName = pTemplateModel->m_pName;
+	m_pFilename = pTemplateModel->m_pFilename;
+	m_name = pTemplateModel->m_name;
 
+	m_flags |= 2;
 
 
+	SetTemplateBoundSphere(pTemplateModel->GetTemplateBoundSphere());
+	InitBoundSphereAndBoundBox(pTemplateModel->GetTemplateBoundSphere(), pTemplateModel->m_boundBox[0]);
 
+	SetNumMeshes(m_pTemplate->GetNumMeshes());
 
 
 
+	if (pTemplateModel->m_pBoneData)
+	{
+		m_pBoneData = new TRndBoneData;
+		m_pBoneData->m_numBones = pTemplateModel->m_pBoneData->m_numBones;
+		for (int i = 0; i < 1; i++)
+			m_pBoneData->m_pBoneMatrices[i] = new TMatrix4[m_pBoneData->m_numBones];
+		m_pBoneData->m_pBoneNames = pTemplateModel->m_pBoneData->m_pBoneNames;
+		m_pBoneData->m_pBoneEulerRotOrders = pTemplateModel->m_pBoneData->m_pBoneEulerRotOrders;
 
+		m_pBoneData->m_numBoneGroups = pTemplateModel->m_pBoneData->m_numBoneGroups;
+		m_pBoneData->m_pBoneGroupIndexCounts = pTemplateModel->m_pBoneData->m_pBoneGroupIndexCounts;
+		m_pBoneData->m_pBoneGroupIndices = pTemplateModel->m_pBoneData->m_pBoneGroupIndices;
+	}
+	else
+	{
+		m_pBoneData = 0;
+	}
 
 
 
 
+	if (pTemplateModel->m_pBlendShapeData)
+	{
+		m_pBlendShapeData = new TRndBlendShapeData;
+		m_pBlendShapeData->m_numBlendShapes = pTemplateModel->m_pBlendShapeData->m_numBlendShapes;
 
+		for (int i = 0; i < 1; i++)
+		{
+			m_pBlendShapeData->m_pBlendShapeWeights[i] = new float[m_pBlendShapeData->m_numBlendShapes];
 
+			MemSet(m_pBlendShapeData->m_pBlendShapeWeights[i], 0, sizeof(float) * m_pBlendShapeData->m_numBlendShapes);
+		}
 
+		m_pBlendShapeData->m_pBlendShapeNames = pTemplateModel->m_pBlendShapeData->m_pBlendShapeNames;
+	}
+	else
+	{
+		m_pBlendShapeData = 0;
+	}
 
 
 
+	if (pTemplateModel->m_pPSDData)
+	{
+		m_pPSDData = new TRndPSDData;
+		m_pPSDData->m_numDriverBoneEntries = pTemplateModel->m_pPSDData->m_numDriverBoneEntries;
+		m_pPSDData->m_pDriverBoneEntries = pTemplateModel->m_pPSDData->m_pDriverBoneEntries;
 
+		for (int j = 0; j < 1; j++)
+		{
+			float* pDriverBoneAnglesDest = new float[m_pPSDData->m_numDriverBoneEntries];
+			float* pDriverBoneAnglesSrc = pTemplateModel->m_pPSDData->m_pDriverBoneAngles[j];
 
+			m_pPSDData->m_pDriverBoneAngles[j] = pDriverBoneAnglesDest;
 
+			for (unsigned int i = 0; i < m_pPSDData->m_numDriverBoneEntries; i++)
+				pDriverBoneAnglesDest[i] = pDriverBoneAnglesSrc[i];
+		}
+	}
 
 
+	if (pTemplateModel->m_pCapsules)
+	{
+		m_numCapsules = pTemplateModel->m_numCapsules;
+		m_pCapsules = new TRndCapsule[m_numCapsules];
+		for (unsigned int i = 0; i < m_numCapsules; i++)
+			m_pCapsules[i] = pTemplateModel->m_pCapsules[i];
+	}
 
 
+	for (unsigned short i = 0; i < m_numMeshes; i++)
+	{
+		m_pMeshes[i].CreateFromTemplate(m_pTemplate->GetMesh(i), m_resource);
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TRndTextureProcedureManager::InstantiateTemplatesForModel(this);
 }
 
 
@@ -2564,7 +2564,6 @@ void TRndModel::VisualHint_Light(const TRndLight* pLight, TRndProjectorLightShad
 // FUNCTION: SHH 0x1105a180 ??_ETRndMeshStatic@@UAEPAXI@Z
 
 // Out-of-line instances owned by this object.
-// STUB: SHH 0x11059530 ?CopyAndMergeFlags@TRndRenderable@@QAEXPBU1@@Z // The PC flag merge needs the shared renderable helper body.
 // FUNCTION: SHH 0x110595c0 ??0TRndCapsule@@QAE@XZ
 // FUNCTION: SHH 0x110599c0 ?Allocate@?$TResource@UTRndModel@@@@QAE_NPAUTRndModel@@W4RESOURCETYPE@@@Z // The model resource allocator needs the canonical Allocate template and constructor call.
 // FUNCTION: SHH 0x11059b00 ?Contains@?$TArray@PAX@@QBE_NABQAX@Z
