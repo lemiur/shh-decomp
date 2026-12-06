@@ -4,12 +4,12 @@
 #include "GO.h"
 #include "ICharacter.h"
 #include "CharScriptImplement.h"
+#include "GCharGrappling.h"
 #include "StdAssert.h"
 #include "StdMathTrig.h"
 #ifdef GetObject
 #undef GetObject
 #endif
-
 #define DEGREES_TO_RADIANS (3.14159265358979323846f / 180.0f)
 
 inline float TTargetHomer::NormalizeAngle(float angle)
@@ -204,100 +204,91 @@ void TTargetHomer::ApplyMovement(const TVector& movement, const TVector& facing,
 
 }
 
-void TTargetHomer::Tick(float elapsed) // STUB: SHH 0x106ed350 // Needs the homing interpolation and completion checks.
+inline float TTargetHomer::SmoothScale(float scale)
 {
-	// Needs the homing interpolation and completion checks.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	float sq = MSqr(scale);
+	return sq * 3.0 - sq * 2.0 * scale;
 }
-// STUB: SHH 0x106ee2c0 ?Set@TRotation@@QAEXABUTAxisAngle@@@Z // The inline rotation helper is emitted by the homing code.
+
+void TTargetHomer::Tick(float elapsed) // STUB: SHH 0x106ed350 // Blocked on StdMathQuat.h TAxisAngle(const TVector&, float) storing w before x,y,z (conflicts with StdMathTransform.cpp).
+{
+	if (m_pMe->pScriptData->m_grappleManager->IsGrappling())
+		UnlockTarget();
+
+	if (IsHoming())
+	{
+		IObject* pObject = TGO::GetObject(m_idTarget, false);
+
+		if (pObject && !pObject->Ghosted())
+		{
+			float percentCut = 1.0f;
+			ICharacter* pCharacter = rtti_cast<ICharacter>(pObject);
+			if (pCharacter)
+			{
+				if (pCharacter->m_antiHoming >= 1.0)
+				{
+					UnlockTarget();
+					return;
+				}
+				else
+				{
+					percentCut -= pCharacter->m_antiHoming;
+				}
+			}
+
+			const TMatrix4& matrix = m_pMe->Mtx_GetWorld();
+			TMatrix4 targetMatrix = GetTargetMatrix(pObject);
+
+			m_movePrevElapsed = m_moveElapsed;
+			m_moveElapsed += elapsed;
+			if (m_moveElapsed > m_moveDuration)
+				m_moveElapsed = m_moveDuration;
+
+			m_rotatePrevElapsed = m_rotateElapsed;
+			m_rotateElapsed += elapsed;
+			if (m_rotateElapsed > m_rotateDuration)
+				m_rotateElapsed = m_rotateDuration;
+
+			TRotation finalRot;
+			if (m_rotationRemaining)
+			{
+				float scale = SmoothScale(m_rotateElapsed * (1.0 / m_rotateDuration));
+				float prevScale = SmoothScale(m_rotatePrevElapsed * (1.0 / m_rotateDuration));
+
+				TVector deltaVector = targetMatrix.rl - matrix.rl;
+				float endDelta = MATan(deltaVector.z, deltaVector.x) + m_rotationOffset - m_endAngle;
+
+				float angleDelta = NormalizeAngle((m_endAngle - m_startAngle) + endDelta);
+				float finalAngle = m_startAngle + angleDelta * scale;
+				float prevFinalAngle = m_startAngle + angleDelta * prevScale;
+
+				finalRot.Set(TAxisAngle(matrix.ry, finalAngle - prevFinalAngle));
+			}
+
+			TVector finalMove(0.0f, 0.0f, 0.0f);
+			if (m_distance >= 0.0)
+			{
+				float scale = SmoothScale(m_moveElapsed * (1.0 / m_moveDuration));
+				float prevScale = SmoothScale(m_movePrevElapsed * (1.0 / m_moveDuration));
+
+				m_prevMoveDist = m_moveDist;
+				TVector targetDelta = targetMatrix.rl - m_lastTargetPos;
+				m_moveDist += targetDelta ^ m_moveDir;
+
+				float moveDelta = m_moveDist * scale;
+				float prevMoveDelta = m_prevMoveDist * prevScale;
+
+				m_lastTargetPos = targetMatrix.rl;
+				finalMove = m_moveDir * (moveDelta - prevMoveDelta);
+			}
+
+			ApplyMovement(finalMove, matrix.rz, finalRot);
+		}
+		else
+		{
+			m_moveDuration = 0.0f;
+			m_rotateDuration = 0.0f;
+		}
+	}
+}
+// STUB: SHH 0x106ee2c0 ?Set@TRotation@@QAEXABUTAxisAngle@@@Z // Blocked on TRotation::Set(const TAxisAngle&) in StdMathTransform.h.
