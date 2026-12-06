@@ -273,7 +273,7 @@ public:
 	static bool CanSafelyDeleteRenderable() { return s_bDoingSafeDelete; } // rnddevicemanager.h:240
 	static void NotifyForSafeRenderableDeletion(bool);
 	static void SetOwnerThread(); // rnddevicemanager.cpp:541
-	static unsigned int GetOwnerThread(); // rnddevicemanager.h:243
+	static unsigned int GetOwnerThread() { return s_ownerThreadID; } // rnddevicemanager.h:243
 	static bool IsCurrentlyRendering();
 	static bool CreateShaderPak(); // rnddevicemanager.cpp:1765
 	static void LoadStartupShaders(); // rnddevicemanager.cpp:1755

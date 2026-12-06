@@ -651,13 +651,13 @@ void TRndWeatherParticleFog::TSubEffect::RenderSubEffect(TRndImmStream& vtx) // 
 
 }
 
-void TRndWeatherParticleFog::TSubEffect::ResetParticles() // STUB: SHH 0x11180900 // Particle-array reset uses a different pointer boundary in the initialization loop.
+void TRndWeatherParticleFog::TSubEffect::ResetParticles() // FUNCTION: SHH 0x11180900
 {
-	for (TFogParticle* pParticle = m_particles; pParticle != m_particles + MAX_FOG_PARTICLES; ++pParticle)
+	for (TFogParticle* pThisPart = &m_particles[0]; pThisPart - 1 != &m_particles[MAX_FOG_PARTICLES - 1]; ++pThisPart)
 	{
-		pParticle->m_visible = false;
-		pParticle->m_pos.Set(-6666666.0f, -6666666.0f, -6666666.0f);
-		pParticle->m_alpha = 1.0f;
+		pThisPart->m_visible = false;
+		pThisPart->m_pos.Set(-6666666.0f, -6666666.0f, -6666666.0f);
+		pThisPart->m_alpha = 1.0f;
 	}
 
 }
