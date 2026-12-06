@@ -1028,56 +1028,56 @@ TInteractiveScriptOverride::TInteractiveScriptOverride() : m_bInited(false), m_b
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TInteractiveScriptOverride::PreCache(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x10388ea0
+{
+	if (m_bPreCached)
+		return;
+	m_bPreCached = true;
+	if (!m_idsMeshAnimation.IsEmpty())
+		IEngine()->Res()->PreCache(m_idsMeshAnimation, RESOURCETYPE_SKELETON_ANIM, 0);
+	if (!m_idsTypeOnSucess.IsEmpty())
+	{
+		TInteractiveMeshType* pType = TInteractiveMeshManager::GetSingleton()->GetMeshType(pInteractiveMesh->m_pProfile, pInteractiveMesh->m_pGroup, m_idsTypeOnSucess);
+		if (pType)
+		{
+			TInteractiveMeshType* pOldType = pInteractiveMesh->m_pType;
+			pInteractiveMesh->m_pType = pType;
+			pType->PreCache(pInteractiveMesh, bForceLoad);
+			pInteractiveMesh->m_pType = pOldType;
+		}
+	}
+	if (!m_idsTypeOnRewind.IsEmpty())
+	{
+		TInteractiveMeshType* pType = TInteractiveMeshManager::GetSingleton()->GetMeshType(pInteractiveMesh->m_pProfile, pInteractiveMesh->m_pGroup, m_idsTypeOnRewind);
+		if (pType)
+		{
+			TInteractiveMeshType* pOldType = pInteractiveMesh->m_pType;
+			pInteractiveMesh->m_pType = pType;
+			pType->PreCache(pInteractiveMesh, bForceLoad);
+			pInteractiveMesh->m_pType = pOldType;
+		}
+	}
+	if (m_pFailedSequence)
+	{
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_pFailedSequence->m_dProfileName))
+			m_pFailedSequence->PreCache(pInteractiveMesh, bForceLoad);
+	}
+	for (unsigned int i = 0, num = m_dLinkedMesh.Length(); i < num; ++i)
+	{
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_dLinkedMesh[i].m_dProfileName))
+			m_dLinkedMesh[i].PreCache(pInteractiveMesh, bForceLoad);
+	}
+	for (unsigned int i = 0, num = m_dFX.Length(); i < num; ++i)
+	{
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_dFX[i].m_dProfileName))
+			m_dFX[i].PreCache();
+	}
+	for (unsigned int i = 0, num = m_dChunk.Length(); i < num; ++i)
+	{
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_dChunk[i].m_dProfileName))
+			m_dChunk[i].PreCache();
+	}
+}
 
 
 
@@ -1853,6 +1853,10 @@ void TInteractiveFeedback::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: 
 
 
 
+TInteractiveAttachment::TInteractiveAttachment() : m_bInited(false), m_bPreCached(false), m_bScriptBound(false), m_lowFrame(-1), m_highFrame(-1), m_objectSkip(0), m_bSyncAnimToCharacter(true), m_bLoopIfNotSyncedToCharacter(true), m_skip(0), m_tween(10.0f), m_numAHOInterpFrames(12), m_animationTime(1.0f), m_animationSpeed(1.0f), m_animationTween(0.0f), m_bHasFailedSequence(false), m_pFailedSequence(0), m_bPlayBackward(false), m_bAutomaticStartNextState(false), m_bAutomaticStartRewindState(false), m_bDoneOnAnimEnd(false), m_offset(0.0f, 0.0f, 0.0f), m_facingAngle(90.0f), m_bAutomaticInteraction(false), m_bHasRequirements(false), m_pRequirements(0), m_autoNavOffset(0.0f, 0.0f, 0.0f), m_bDisableFootIK(false), m_bDisableAllIK(false), m_bEnableDynamicBound(true) // FUNCTION: SHH 0x1038d7a0
+{
+	m_bound.m_idsType = TIDStringLiteral("None");
+}
 
 
 
@@ -1970,65 +1974,61 @@ void TInteractiveFeedback::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TInteractiveAttachment::PreCache(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x1038e3f0
+{
+	if (m_bPreCached)
+		return;
+	m_bPreCached = true;
+	if (!m_idsMeshAnimation.IsEmpty())
+		IEngine()->Res()->PreCache(m_idsMeshAnimation, RESOURCETYPE_SKELETON_ANIM, 0);
+	if (m_pFailedSequence)
+	{
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_pFailedSequence->m_dProfileName))
+			m_pFailedSequence->PreCache(pInteractiveMesh, bForceLoad);
+	}
+	if (!m_idsTypeOnSucess.IsEmpty())
+	{
+		TInteractiveMeshType* pType = TInteractiveMeshManager::GetSingleton()->GetMeshType(pInteractiveMesh->m_pProfile, pInteractiveMesh->m_pGroup, m_idsTypeOnSucess);
+		if (pType)
+		{
+			TInteractiveMeshType* pOldType = pInteractiveMesh->m_pType;
+			pInteractiveMesh->m_pType = pType;
+			pType->PreCache(pInteractiveMesh, bForceLoad);
+			pInteractiveMesh->m_pType = pOldType;
+		}
+	}
+	if (!m_idsTypeOnRewind.IsEmpty())
+	{
+		TInteractiveMeshType* pType = TInteractiveMeshManager::GetSingleton()->GetMeshType(pInteractiveMesh->m_pProfile, pInteractiveMesh->m_pGroup, m_idsTypeOnRewind);
+		if (pType)
+		{
+			TInteractiveMeshType* pOldType = pInteractiveMesh->m_pType;
+			pInteractiveMesh->m_pType = pType;
+			pType->PreCache(pInteractiveMesh, bForceLoad);
+			pInteractiveMesh->m_pType = pOldType;
+		}
+	}
+	for (unsigned int i = 0, num = m_dLinkedMesh.Length(); i < num; ++i)
+	{
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_dLinkedMesh[i].m_dProfileName))
+			m_dLinkedMesh[i].PreCache(pInteractiveMesh, bForceLoad);
+	}
+	for (unsigned int i = 0, num = m_dScriptOverride.Length(); i < num; ++i)
+	{
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_dScriptOverride[i].m_dProfileName))
+			m_dScriptOverride[i].PreCache(pInteractiveMesh, bForceLoad);
+	}
+	for (unsigned int i = 0, num = m_dFX.Length(); i < num; ++i)
+	{
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_dFX[i].m_dProfileName))
+			m_dFX[i].PreCache();
+	}
+	for (unsigned int i = 0, num = m_dChunk.Length(); i < num; ++i)
+	{
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_dChunk[i].m_dProfileName))
+			m_dChunk[i].PreCache();
+	}
+}
 
 
 
@@ -2272,63 +2272,63 @@ TInteractiveMeshState::TInteractiveMeshState() : m_bInited(false), m_bPreCached(
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TInteractiveMeshState::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1038fd30
+{
+	TProfiled::XML_Serialize(f);
+	TCharacterClassRestrictions::XML_Serialize(f);
+	f.XML_Attr("StateName", m_idsStateName);
+	f.XML_ElementList("SnapLinkedMesh", m_dSnapLinkedMesh);
+	f.XML_ElementList("MeshAttachment", m_dMeshAttachment);
+	f.XML_ElementList("ChangeState", m_dChangeState);
+	f.XML_ElementList("Sound", m_dSound);
+	f.XML_ElementList("FX", m_dFX);
+	f.XML_ElementList("Chunk", m_dChunk);
+	f.XML_Attr("MeshAnimation", m_idsMeshAnimation);
+	f.XML_Attr("AnimationSpeed", m_animationSpeed);
+	f.XML_Attr("AnimationTween", m_animationTween);
+	f.XML_Attr("PlayBackward", m_bPlayBackward);
+	f.XML_Attr("ContinueStateSoundsDuringInteraction", m_bContinueStateSoundsDuringInteraction);
+	f.XML_Attr("ContinueStateFXDuringInteraction", m_bContinueStateFXDuringInteraction);
+	f.XML_Attr("PackHeldItem", m_bPackHeldItem);
+	f.XML_Attr("BlockNavMesh", m_bBlockNavmesh);
+	f.XML_Attr("SelectAbleInEditor", m_bSelectableInEditor);
+	f.XML_Attr("ShouldAlwaysTick", m_bShouldAlwaysTick);
+	f.XML_Attr("AutomaticInteraction", m_bAutomaticInteraction);
+	if (f.XML_IsReading())
+	{
+		if (f.XML_IsBinary())
+		{
+			f.XML_Attr("HasRequirements", m_bHasRequirements);
+			if (m_bHasRequirements)
+			{
+				m_pRequirements = new TInteractiveRequirements;
+				f.XML_Element("Requirements", *m_pRequirements, 0, "id");
+			}
+		}
+		else if (f.XML_ChildValueExists("Requirements"))
+		{
+			f.XML_Attr("HasRequirements", m_bHasRequirements);
+			m_bHasRequirements = true;
+			m_pRequirements = new TInteractiveRequirements;
+			f.XML_Element("Requirements", *m_pRequirements, 0, "id");
+		}
+	}
+	else if (m_pRequirements)
+	{
+		m_bHasRequirements = true;
+		f.XML_Attr("HasRequirements", m_bHasRequirements);
+		m_pRequirements->XML_Serialize(f);
+	}
+	else
+	{
+		m_bHasRequirements = false;
+		f.XML_Attr("HasRequirements", m_bHasRequirements);
+	}
+	f.XML_Attr("LowFrame", m_lowFrame);
+	f.XML_Attr("HighFrame", m_highFrame);
+	f.XML_ChildValueList("BindCharacterSequence", m_dBindCharacterSequence);
+	f.XML_Attr("SoundAttenuationRange", m_soundAttenuationRange);
+}
 
 
 
@@ -2573,37 +2573,37 @@ void TInteractiveScriptBind::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TInteractiveScriptBind::PreCache(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x103912e0
+{
+	if (m_bPreCached)
+		return;
+	m_bPreCached = true;
+	TInteractiveMeshGroup* pGroup = TInteractiveMeshManager::GetSingleton()->GetMeshGroup(TIDStringLiteral(pInteractiveMesh->mesh.m_file.GetFile(REMOVE_EXT)));
+	if (!pGroup)
+	{
+		Warning(WARNING_Scripting, TString("IInteractiveMesh< %s - %s > ForceScriptBind PreCache Error: Could not find the Group for mesh %s", pInteractiveMesh->m_idsType.ToCharPtr(), pInteractiveMesh->m_idsState.ToCharPtr(), pInteractiveMesh->mesh.m_file.GetFile(REMOVE_EXT)));
+		return;
+	}
+	TInteractiveMeshProfile* pProfile = TInteractiveMeshManager::GetSingleton()->GetMeshProfile(TIDStringLiteral(pInteractiveMesh->mesh.m_file.GetFile(REMOVE_EXT)));
+	if (!pProfile)
+	{
+		Warning(WARNING_Scripting, TString("IInteractiveMesh< %s - %s > ForceScriptBind PreCache Error: Could not find the Profile for mesh %s", pInteractiveMesh->m_idsType.ToCharPtr(), pInteractiveMesh->m_idsState.ToCharPtr(), pInteractiveMesh->mesh.m_file.GetFile(REMOVE_EXT)));
+		return;
+	}
+	for (unsigned int i = 0, num = m_dTypeName.Length(); i < num; ++i)
+	{
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_dProfileName))
+		{
+			TInteractiveMeshType* pType = TInteractiveMeshManager::GetSingleton()->GetMeshType(pProfile, pGroup, m_dTypeName[i]);
+			if (!pType)
+			{
+				Warning(WARNING_Scripting, TString("IInteractiveMesh< %s - %s > ForceScriptBind PreCache Error: Could not find the forced Type %s for mesh %s", pInteractiveMesh->m_idsType.ToCharPtr(), pInteractiveMesh->m_idsState.ToCharPtr(), m_dTypeName[i].ToCharPtr(), pInteractiveMesh->mesh.m_file.GetFile(REMOVE_EXT)));
+				continue;
+			}
+			pType->PreCache(pInteractiveMesh, bForceLoad);
+		}
+	}
+}
 
 
 
@@ -2708,50 +2708,50 @@ TInteractiveMeshType::TInteractiveMeshType() : m_bInited(false), m_bPreCached(fa
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TInteractiveMeshType::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10392170
+{
+	TProfiled::XML_Serialize(f);
+	TCharacterClassRestrictions::XML_Serialize(f);
+	f.XML_Attr("TypeName", m_idsTypeName);
+	f.XML_Attr("AutomaticInteraction", m_bAutomaticInteraction);
+	f.XML_Attr("ShouldAlwaysTick", m_bShouldAlwaysTick);
+	f.XML_ElementList("MeshState", m_dMeshState);
+	m_NPCSettings.XML_Serialize(f);
+	f.XML_ElementList("MeshAnimation", m_dMeshAnimation);
+	f.XML_ElementList("ForceScriptBind", m_dScriptBind);
+	if (f.XML_IsReading())
+	{
+		if (f.XML_IsBinary())
+		{
+			f.XML_Attr("HasRequirements", m_bHasRequirements);
+			if (m_bHasRequirements)
+			{
+				m_pRequirements = new TInteractiveRequirements;
+				f.XML_Element("Requirements", *m_pRequirements, 0, "id");
+			}
+		}
+		else if (f.XML_ChildValueExists("Requirements"))
+		{
+			f.XML_Attr("HasRequirements", m_bHasRequirements);
+			m_bHasRequirements = true;
+			m_pRequirements = new TInteractiveRequirements;
+			f.XML_Element("Requirements", *m_pRequirements, 0, "id");
+		}
+	}
+	else if (m_pRequirements)
+	{
+		m_bHasRequirements = true;
+		f.XML_Attr("HasRequirements", m_bHasRequirements);
+		m_pRequirements->XML_Serialize(f);
+	}
+	else
+	{
+		m_bHasRequirements = false;
+		f.XML_Attr("HasRequirements", m_bHasRequirements);
+	}
+	f.XML_ChildValueList("BindCharacterSequence", m_dBindCharacterSequence);
+	f.XML_Attr("PushOthersOutOfTheWay", m_bPushOthersOutOfTheWay);
+}
 
 
 
