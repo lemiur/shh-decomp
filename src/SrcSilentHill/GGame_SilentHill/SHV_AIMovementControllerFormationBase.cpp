@@ -1262,3 +1262,4 @@ template TAIMovementControllerFormationBase::TFormationSector& TArray<TAIMovemen
 // FUNCTION: SHH 0x10e0c1d0 ?At@?$TArray@UTFormationSector@TAIMovementControllerFormationBase@@@@QBEABUTFormationSector@TAIMovementControllerFormationBase@@H@Z
 template TAIMovementControllerFormationBase::TFormationSector const& TArray<TAIMovementControllerFormationBase::TFormationSector>::At(int)const ;
 // FUNCTION: SHH 0x10e0bf90 ??_E?$TArray@UTFormationSector@TAIMovementControllerFormationBase@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10e0bba0 ??0TFormationSector@TAIMovementControllerFormationBase@@QAE@ABU01@@Z

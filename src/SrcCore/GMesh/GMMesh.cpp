@@ -324,50 +324,6 @@ bool TGMMesh::Load(const TGMMeshSpec& spec) // STUB: SHH 0x10c06a90 // 1936/1926
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void TGMMesh::SlayEd_Load(const TGMMeshSpec& spec) // FUNCTION: SHH 0x10c07220
 {
 	if (LoadPhysics(spec))
@@ -536,6 +492,50 @@ bool TGMMesh::Unload() // FUNCTION: SHH 0x10c07c90
 	}
 	m_dAttachment.Clear();
 	return true;
+}
+
+void TGMMesh::Update_Base(const TMatrix4& modelToWorld, float elapsed, float scale, const TVector& vRndBoundOffset) // STUB: SHH 0x10c07f90 // Retail expands GetBoneMatrices inline; ours declines it (the InsertScale chain uses up the /Ob1 budget).
+{
+	if (!m_pModel.IsResourceValid())
+		return;
+
+	bool bScaled = scale != 1.0f;
+
+	if (m_scaleCache != scale)
+	{
+		int numAttachments = m_dAttachment.Length();
+		for (int i = 0; i < numAttachments; ++i)
+		{
+			if (m_dAttachment[i])
+				m_dAttachment[i]->SetScale(scale);
+		}
+	}
+
+	if (bScaled)
+	{
+		TMatrix4 scaledMatrix(modelToWorld);
+		scaledMatrix.InsertScale(TVector(scale, scale, scale));
+		m_pModel->SetWorldTransform(scaledMatrix, vRndBoundOffset);
+	}
+	else
+	{
+		m_pModel->SetWorldTransform(modelToWorld, vRndBoundOffset);
+	}
+
+	m_pModel->Update();
+
+	if (!m_validBoneanimState && m_pModel->GetBoneData())
+	{
+		unsigned int numBones = m_pModel->GetBoneData()->m_numBones;
+		TMatrix4* pBoneMatrices = m_pModel->GetBoneMatrices();
+		for (unsigned int i = 0; i < numBones; ++i)
+			pBoneMatrices[i] = modelToWorld;
+	}
+
+	if (m_StopCulling)
+		m_pModel->RemoveStateFlag(0x80, 0);
+	else
+		m_pModel->AddStateFlag(0x80, 0);
 }
 
 void TGMMesh::ComputeAccumulatedMatrixDelta(TQuat& dstRot, TVector& dstTrans, const TMatrix4& charMtx, float dt) // FUNCTION: SHH 0x10c082d0
@@ -996,3 +996,5 @@ template TResource<TMeshCapsuleInfo> TResourceCache<TMeshCapsuleInfo, RESOURCETY
 
 // STUB: SHH 0x10c0adb0 ?Allocate@?$THashAllocator@U?$TResource@UTMeshCapsuleInfo@@@@@@QAEPAU?$THashNode@U?$TResource@UTMeshCapsuleInfo@@@@@@XZ
 template THashNode<TResource<TMeshCapsuleInfo> >* THashAllocator<TResource<TMeshCapsuleInfo> >::Allocate();
+// FUNCTION: SHH 0x10c09f70 ??1TResource_Base@@QAE@XZ
+// FUNCTION: SHH 0x10c0a9c0 ?Insert@?$THashString@U?$TResource@UTMeshCapsuleInfo@@@@$0CF@@@QAEXPBDU?$TResource@UTMeshCapsuleInfo@@@@@Z
