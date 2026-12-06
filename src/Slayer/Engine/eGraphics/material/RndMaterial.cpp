@@ -50,8 +50,8 @@
 #include "../Geometry/rndModel.h"
 #include "StdFile.h"
 #include "StdMathHomogeneousMatrix.h"
-
-
+#include "../system/RndDirectory.h"
+enum { STDFILE_SUCCESS = 0 };
 
 
 
@@ -1547,12 +1547,54 @@ void TRndMaterial::Resource_GetDependencies(TArchiveReadFile& archive, TArray<TF
 }
 
 
-TResource<TRndMaterial> TRndMaterial::CreateFromAsset(const char* assetName) // STUB: SHH 0x11063330 // Asset creation still needs the resource-manager fast path and fallback-file lookup.
+TResource<TRndMaterial> TRndMaterial::CreateFromAsset(const char* assetName) // FUNCTION: SHH 0x11063330
 {
+	TResource<TRndMaterial> pMaterial;
+	if (TResourceManager::s_bUseResourceManager)
+	{
+		IStandard->base.pIF->Res()->GetResource(pMaterial, assetName, RESOURCETYPE_MATERIAL);
+		IStandard->base.pIF->Res()->Lock(pMaterial.m_pResBase, 0);
+	}
+	else
+	{
+		TString materialPath;
+		TString materialFilename;
+		TString materialName(assetName);
+		bool found = TRndDirectory::GetPathOfFilename(materialPath, materialName);
+		if (found)
+		{
+			materialFilename = materialPath + materialName;
+			const TStdFileHandle* fileHandle = StdFile::Open(ReadAccess, *materialFilename, false);
 
 
 
+			ASSERTMSG(StdFile::GetError(fileHandle) == STDFILE_SUCCESS, TString("Couldnt open material file"));
+			TArchiveReadFile tArchive(fileHandle, false);
+			pMaterial.Allocate(CreateMaterialFromArchive(tArchive), RESOURCETYPE_MATERIAL);
+			StdFile::Close(fileHandle);
+		}
+	}
 
+	if (!pMaterial.IsPtrValid())
+	{
+		Warning(WARNING_MiscArt, TString("Missing material: %s\n", assetName));
+		TString defaultMaterialName("__missingMaterial.mat");
+		if (TResourceManager::s_bUseResourceManager)
+		{
+			IStandard->base.pIF->Res()->BeginStreamGroup(-1);
+			IStandard->base.pIF->Res()->GetResource(pMaterial, defaultMaterialName, RESOURCETYPE_MATERIAL);
+			IStandard->base.pIF->Res()->Lock(pMaterial.m_pResBase, 0);
+			IStandard->base.pIF->Res()->EndStreamGroup();
+		}
+		else
+		{
+			TString materialPath;
+			TString materialFilename;
+			bool found = TRndDirectory::GetPathOfFilename(materialPath, TString(defaultMaterialName));
+			if (found)
+			{
+				materialFilename = materialPath + defaultMaterialName;
+				const TStdFileHandle* fileHandle = StdFile::Open(ReadAccess, *materialFilename, false);
 
 
 
@@ -1560,67 +1602,25 @@ TResource<TRndMaterial> TRndMaterial::CreateFromAsset(const char* assetName) // 
 
 
 
+				ASSERTMSG(StdFile::GetError(fileHandle) == STDFILE_SUCCESS, TString("Couldnt open default material file"));
+				TArchiveReadFile tArchive(fileHandle, false);
+				pMaterial.Allocate(CreateMaterialFromArchive(tArchive), RESOURCETYPE_MATERIAL);
+				StdFile::Close(fileHandle);
+			}
+		}
 
 
+		ASSERTMSG(pMaterial.IsPtrValid(), TString("Failed to load default material (to replace missing material)"));
+	}
 
+	pMaterial->m_pResourceHandle = pMaterial;
+	return pMaterial;
 
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return TResource<TRndMaterial>();
 }
 
 void TRndMaterial::SetupFogConstants(const unsigned int fogCoeffReg, const unsigned int fogColReg, TRndFinalBlendType finalBlendType) // FUNCTION: SHH 0x11063b80
