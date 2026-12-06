@@ -13106,7 +13106,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x1038fa40	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	?ClearFlags@TInteractiveAttachment@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	98cdfe4f2bb68edd
 0x1038fb20	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	??0TInteractiveMeshState@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	c9abf3246d031402
 0x1038fd30	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	?XML_Serialize@TInteractiveMeshState@@QAEXAAUTXMLPropertyFormatter@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	2dcf333e2d58d062869f9cdd72ff68b9f8b02eed	84ce5a80d26ecc5d
-0x10390190	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	?PreCache@TInteractiveMeshState@@QAEXPAUIInteractiveMesh@@_N@Z	STUB	DIFF	94.81	94.81	94.81	fdbff25c773ed44f9158394dec7798110ed54b1c	e9bb74626152dead
+0x10390190	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	?PreCache@TInteractiveMeshState@@QAEXPAUIInteractiveMesh@@_N@Z	FUNCTION	MATCH	100.00	100.00	100.00	a07405dc06f7b0d1c52548abda8d1a81d09b32f2	0eda29a1efc68bb1
 0x10390410	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	?Init@TInteractiveMeshState@@QAE_NPAUIInteractiveMesh@@_N@Z	FUNCTION	MATCH	100.00	100.00	100.00	2dcf333e2d58d062869f9cdd72ff68b9f8b02eed	3672643f481a2e4a
 0x10390970	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	?ScriptBind@TInteractiveMeshState@@QAEXPAUIInteractiveMesh@@PAUTScriptBindInstanceCounter@@_N@Z	FUNCTION	MATCH	100.00	100.00	100.00	9f0a40cd628b0495aab09e78ab77fac1773ae51b	fb27fb1355bf948a
 0x10390ab0	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	?Cleanup@TInteractiveMeshState@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	0c82e0aa6d078c9b
@@ -13288,7 +13288,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x103be9b0	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	?Interruption@IInteractiveMesh@@QAEXM@Z	FUNCTION	MATCH	100.00	100.00	100.00	f75b6fc009a4f7192febf3f4d2343d141d4b2e0e	78e62aaaba522017
 0x103beee0	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	?FinishSuccess@IInteractiveMesh@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	f75b6fc009a4f7192febf3f4d2343d141d4b2e0e	175e71d78639a231
 0x103bf4b0	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	?HandleRequirements@IInteractiveMesh@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	a1c06b12c3f10241
-0x103bf4f0	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	?HandleSuccessRequirements@IInteractiveMesh@@QAEXXZ	STUB	DIFF	96.57	96.57	96.57	5ade39abe0a4d9672e42c1bda386a9fe952043bb	759649f4b394dad8
+0x103bf4f0	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	?HandleSuccessRequirements@IInteractiveMesh@@QAEXXZ	STUB	DIFF	96.83	96.83	96.83	a07405dc06f7b0d1c52548abda8d1a81d09b32f2	276ee7b02496d11e
 0x103bff90	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	?FinishFailed@IInteractiveMesh@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	5ade39abe0a4d9672e42c1bda386a9fe952043bb	e760f82b5ca8cbbd
 0x103c0840	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	?HandleFailedRequirements@IInteractiveMesh@@QAEXXZ	STUB	DIFF	96.55	96.55	96.55	5ade39abe0a4d9672e42c1bda386a9fe952043bb	c22aeef363641dad
 0x103c3530	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	?GetNPCSettings@IInteractiveMesh@@QBEABUTInteractiveMeshNPCSettings@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	d70ebfe84c1525d6
@@ -17294,7 +17294,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x104d9b00	src/SrcCore/GCore/GObjects/IMapTrigger.cpp	?Prop_Serialize@IMapTrigger@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	abe40f12ccf71abef6ccb71f24fa8354002dfadb	5a999546326dfcb4
 0x104d9c50	src/SrcCore/GCore/GObjects/IMapTrigger.cpp	?SlayEd_QueryDrawInfo@IMapTrigger@@UAEXAAU?$TArray@PAUTInstRenderData@@@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	abe40f12ccf71abef6ccb71f24fa8354002dfadb	e4d24ad02ecf1fdf
 0x104d9d70	src/SrcCore/GCore/GObjects/IMapTrigger.cpp	?Trigger@IMapTrigger@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	abe40f12ccf71abef6ccb71f24fa8354002dfadb	90eb32554f2917b9
-0x104d9e80	src/SrcCore/GCore/GObjects/IMapTrigger.cpp	?TickFade@IMapTrigger@@UAEXM@Z	STUB	DIFF	96.49	96.49	96.49	e5831deac1338649a58db08d0a9d9f438e697966	5e6f028d3d6a4c7f
+0x104d9e80	src/SrcCore/GCore/GObjects/IMapTrigger.cpp	?TickFade@IMapTrigger@@UAEXM@Z	FUNCTION	MATCH	100.00	100.00	100.00	a07405dc06f7b0d1c52548abda8d1a81d09b32f2	5c5fb75554b4bf08
 0x104da050	src/SrcCore/GCore/GObjects/IMapTrigger.cpp	?Tick@IMapTrigger@@UAEXABUTGTickParams@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	abe40f12ccf71abef6ccb71f24fa8354002dfadb	e4de1737dec28dfd
 0x104da190	src/SrcCore/GCore/GObjects/IMapTrigger.cpp	?DoMapChange@IMapTrigger@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	abe40f12ccf71abef6ccb71f24fa8354002dfadb	00e86c4877eb0f14
 0x104da620	src/SrcCore/GCore/GObjects/IMapTrigger.cpp	?GetTypeInfo@IMapTrigger@@UBE?AUTTypeInfoPrim@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	abe40f12ccf71abef6ccb71f24fa8354002dfadb	c7cc98d9c3ca4846
@@ -27065,7 +27065,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x1075b800	src/SrcCore/GCore/GObjects/ICinematicsManager.cpp	?OnHeapSwitch@?$TArray@UTCineEventInfo@@@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	2181b2e405c9aee1
 0x1075b840	src/SrcCore/GCore/GObjects/ICinematicsManager.cpp	?OnHeapReset@?$TArray@UTCineEventInfo@@@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	0b50f469f755ee45
 0x1075b910	src/SrcCore/GCore/GObjects/ICinematicsManager.cpp	?Add@?$TArray@UTCineEventInfo@@@@QAEHABUTCineEventInfo@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	4837889e2c86c49f
-0x1075bb40	src/SrcCore/GCore/GObjects/ICinematicsManager.cpp	?Remove@?$TArray@UTCineEventInfo@@@@QAE_NHH@Z	STUB	MISSING	0.00	0.00	0.00	-	9a41edbc895a8cc6
+0x1075bb40	src/SrcCore/GCore/GObjects/ICinematicsManager.cpp	?Remove@?$TArray@UTCineEventInfo@@@@QAE_NHH@Z	STUB	MISSING	0.00	0.00	0.00	-	0f2fdca333d193c0
 0x1075bbd0	src/SrcCore/GCore/GObjects/ICinematicsManager.cpp	?Remove@?$TArray@UTCineEventInfo@@@@QAE_NH@Z	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	bc207a2caecef74f
 0x1075bc40	src/SrcCore/GCore/GObjects/ICinematicsManager.cpp	??_G?$TArray@UTCineEventInfo@@@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	911dad7eb150e4a7
 0x1075bc80	src/SrcCore/GCore/GObjects/ICinematicsManager.cpp	?Expand@?$TArray@PAUICutscene@@@@AAEXH@Z	FUNCTION	MATCH	100.00	100.00	100.00	aee269982a1fd6a22b4ab115ca07c8b0e70292a6	2cd4bd1e54bd41d8
@@ -27146,7 +27146,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x1075ff00	src/SrcCore/GCore/GObjects/ICutscene.cpp	?UpdateHeldItem@ICutscene@@MAEX_N@Z	FUNCTION	MATCH	100.00	100.00	100.00	d913f3cff8c4b6766c8661f6fa308cee2902baa6	7027c243aa558054
 0x107603a0	src/SrcCore/GCore/GObjects/ICutscene.cpp	?UpdateAfterInventorySerialization@ICutscene@@SAXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	cbe4d33f1bb78a86
 0x107603d0	src/SrcCore/GCore/GObjects/ICutscene.cpp	?HaltCinematics@ICutscene@@MAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	622aaf845d55e8bad39a0b6b0e4b53c063c5c970	1d11ef357d308ac0
-0x107604b0	src/SrcCore/GCore/GObjects/ICutscene.cpp	?DoSkip@ICutscene@@MAE_NXZ	STUB	DIFF	99.48	99.48	99.48	622aaf845d55e8bad39a0b6b0e4b53c063c5c970	eb715320ac6ec573
+0x107604b0	src/SrcCore/GCore/GObjects/ICutscene.cpp	?DoSkip@ICutscene@@MAE_NXZ	FUNCTION	MATCH	100.00	100.00	100.00	a07405dc06f7b0d1c52548abda8d1a81d09b32f2	8cbf1baf80db4102
 0x10760940	src/SrcCore/GCore/GObjects/ICutscene.cpp	?Pause@ICutscene@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	166807753ed906a4
 0x10760970	src/SrcCore/GCore/GObjects/ICutscene.cpp	?UnPause@ICutscene@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	0f14c57f41825058
 0x10761420	src/SrcCore/GCore/GObjects/ICutscene.cpp	?GetTypeInfo@ICutscene@@UBE?AUTTypeInfoPrim@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	f637ecc4514034ba
