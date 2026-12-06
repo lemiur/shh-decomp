@@ -31,7 +31,7 @@ namespace
 		DEFAULT_FONT_CHAR_HEIGHT = 24, DEFAULT_FONT_CHARS_PER_LINE = 16 };
 	enum { FONT_PRIMITIVE = 0x41, FONT_VERTICES_PER_GLYPH = 4, FONT_VERTEX_COMPONENTS = 3 };
 }
-
+#include "../Scene/RndCamera.hpp"
 struct TRndFont::TUnicodeMap
 {
 	bool InitASCIIMap(unsigned char (&asciiMap)[128]) const;
@@ -512,34 +512,34 @@ void TRndFont::LoadSelectDefault() // FUNCTION: SHH 0x10fddae0
 
 
 
-
-// STUB: SHH 0x10fddaf0 // The resource load and fallback font selection are unrecovered.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "../../../StdGlobal/EGInterface.h"
+bool TRndFont::SetFont(void* fontHandle) // STUB: SHH 0x10fddaf0
+{
+	if (fontHandle)
+	{
+		s_currentFont = static_cast<TRndFont*>(fontHandle);
+	}
+	else
+	{
+		if (!s_defaultFont && TResourceManager::s_bUseResourceManager)
+		{
+			Mem_PushCategory("System font", MEMORYGROUP_FIXED_OVERHEAD);
+			TString strPath("%s\\stdfont", "Interface");
+			TResource<TRndTexture> resTexture;
+			{
+				TFileName fn(strPath, LOWERCASE);
+				TResourceManager* pResMgr = IStandard->base.pIF->Res();
+				resTexture.m_pResBase = pResMgr->PreCache(TIDString(fn.GetFile(REMOVE_EXT)), RESOURCETYPE_TEXTURE, 0);
+			}
+			IStandard->base.pIF->Res()->Lock(resTexture.m_pResBase, 0);
+			ASSERTMSG(resTexture.IsPtrValid(), TErrorString(TString("Failed to load font file '%s'", *strPath)));
+			SetDefault(CreateDefault(resTexture));
+			Mem_PopCategory("System font");
+		}
+		s_currentFont = s_defaultFont;
+	}
+	return s_currentFont != 0;
+}
 
 
 
@@ -832,23 +832,24 @@ bool TRndFont::DrawASCIIStringAbsoluteList(float x, float y, int yDelta, const c
 
 
 
-// STUB: SHH 0x10fde400 // World-to-screen projection and the debug text submission are unrecovered.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TRndFont::DebugText3D(TRndCamera* pCamera, int nMessages, const char** messages, const TVector& position, const TRGBA& color) // FUNCTION: SHH 0x10fde400
+{
+	TVector2 screenPos;
+	if (pCamera->ProjectWorld2Screen(screenPos, position, false))
+	{
+		int x = static_cast<int>(screenPos.x);
+		int y = static_cast<int>(screenPos.y) - (nMessages * 14) / 2;
+		TColor drawColor;
+		drawColor.Set(color);
+		float scale = 12.0 / GetHeight(0, 1.0f);
+		for (int i = 0; i < nMessages; ++i)
+		{
+			int halfW = static_cast<int>(GetASCIIStringWidth(0, messages[i], scale)) >> 1;
+			DrawASCIIStringAbsolute(static_cast<float>(x - halfW), static_cast<float>(y), messages[i], drawColor, scale, scale, -1, -1);
+			y += 14;
+		}
+	}
+}
 
 
 

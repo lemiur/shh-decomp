@@ -9,7 +9,7 @@
 // include: c:\slayer\pc\slayer\stdglobal
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
 static inline TEInterface* IEngine() { return IStandard->base.pIF; }
-
+static inline TEInterface* Interface_GetGameInterface() { return IStandard->base.pIF; }
 
 
 
@@ -44,9 +44,32 @@ void IRumbleRecorder::PreCache() // FUNCTION: SHH 0x1037a860
 }
 
 
+bool IRumbleRecorder::Init() // STUB: SHH 0x1037a900
+{
+	m_state = RR_None;
+	m_recordResolution = 10.0f;
+	if (!IObject::Init())
+		return false;
+	if (m_dRecordedRumble.Length() > 0)
+		return true;
 
 
 
+	ASSERTMSG(Interface_GetGameInterface()->pRes, "Resource Manager not allocated.");
+	TTextReaderParams params("", "\x27\"", " \t", "#");
+	params.bIgnoreEmptyLines = true;
+	params.bReturnBlankEntries = false;
+	TResource<TTextReader> pReader;
+	Interface_GetGameInterface()->pRes->GetResource(pReader, TString("%s\\%s", "GameInfo", "RumbleRecordings.pin"), RESOURCETYPE_PINTEXT);
+	Interface_GetGameInterface()->Res()->Lock(pReader.m_pResBase, &params);
+	if (!pReader.IsPtrValid() || pReader->m_dErrors.Length() != 0)
+		return false;
+	unsigned int line = 0;
+	if (pReader->nLines == 0)
+		return true;
+	while (true)
+	{
+		TRecordedRumble rumble;
 
 
 
@@ -64,64 +87,41 @@ void IRumbleRecorder::PreCache() // FUNCTION: SHH 0x1037a860
 
 
 
+		ASSERTMSG(pReader->GetLineStringCount( line ) == 2, TErrorString("Expected \x27nameOfRumble resolution\x27 but got: \x27%s\x27", pReader->GetString(line)));
+		rumble.m_name = pReader->GetLineString(line, 0);
+		float resolution = TString(pReader->GetLineString(line, 1)).ToFloat();
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		ASSERTMSG(resolution > 0, "Resolution must be greater than 0.");
+		rumble.m_sampleResolution = resolution;
+		if (rumble.m_sampleResolution > 20.0)
+			rumble.m_sampleResolution = 20.0f;
+		line++;
+		if (line >= pReader->nLines)
+			break;
+		for (int i = 0; i < pReader->GetLineStringCount(line); ++i)
+		{
+			float val = TString(pReader->GetLineString(line, i)).ToFloat();
+			MClamp(val, 0.0f, 1.0f); // original bug: return value discarded
+			rumble.m_left.Add((unsigned char)(val * 255.0f));
+		}
+		line++;
+		if (line >= pReader->nLines)
+			break;
+		for (int i = 0; i < pReader->GetLineStringCount(line); ++i)
+		{
+			float val = TString(pReader->GetLineString(line, i)).ToFloat();
+			MClamp(val, 0.0f, 1.0f); // original bug: return value discarded
+			rumble.m_right.Add((unsigned char)(val * 255.0f));
+		}
+		m_dRecordedRumble.Add(rumble);
+		line++;
+		if (line >= pReader->nLines)
+			break;
+	}
+	Interface_GetGameInterface()->Res()->Unlock(pReader.m_pResBase, false, false);
+	return true;
+}
 
 
 
@@ -140,25 +140,25 @@ void IRumbleRecorder::Event_Delete() // FUNCTION: SHH 0x1037b1a0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IRumbleRecorder::LogData() // FUNCTION: SHH 0x1037b1e0
+{
+	Log("----------------- RUMBLE DATA --------------------");
+	Log("");
+	for (int i = 0; i < m_dRecordedRumble.Length(); ++i)
+	{
+		Log(TString("%s %.2f", *m_dRecordedRumble[i].m_name, m_dRecordedRumble[i].m_sampleResolution));
+		TString left;
+		for (int j = 0; j < m_dRecordedRumble[i].m_left.Length(); ++j)
+			left.Append(TString("%.2f ", (float)m_dRecordedRumble[i].m_left[j] / 255.0f));
+		Log(left);
+		TString right;
+		for (int j = 0; j < m_dRecordedRumble[i].m_right.Length(); ++j)
+			right.Append(TString("%.2f ", (float)m_dRecordedRumble[i].m_right[j] / 255.0f));
+		Log(right);
+		Log("");
+	}
+	Log("--------------------------------------------------");
+}
 
 
 
@@ -172,57 +172,57 @@ void IRumbleRecorder::SetResolution(float resolution) // FUNCTION: SHH 0x1037b6d
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool IRumbleRecorder::Read(int index, float time, float timeToPlay, float& left, float& right) // FUNCTION: SHH 0x1037b720
+{
+	left = 0.0f;
+	right = 0.0f;
+	ASSERTMSG(index == -1 || ( index >= 0 && index < m_dRecordedRumble.Length()), TErrorString("Bad index - Internal Error with RumbleRecorder - Tell Michel."));
+	TRecordedRumble* pRumble = index >= 0 ? &m_dRecordedRumble[index] : &m_recordData;
+	int maxCount = MMax(pRumble->m_left.Length(), pRumble->m_right.Length());
+	int s1 = (int)(pRumble->m_sampleResolution * time);
+	int s2 = s1 + 1;
+	if (s2 >= pRumble->m_left.Length())
+		s2 = s1;
+	if ((time > timeToPlay && timeToPlay > 0.0f) || !IStandard->base.pIF->pDynamicParams->rumble)
+		return false;
+	if (timeToPlay > 0.0f)
+	{
+		while (s1 >= pRumble->m_left.Length())
+			s1 -= pRumble->m_left.Length();
+		s2 = s1 + 1;
+		if (s2 >= pRumble->m_left.Length())
+			s2 = 0;
+	}
+	else
+	{
+		if (index != -1 && s1 >= maxCount)
+			return false;
+		if (index == -1 && s1 >= maxCount + 30)
+			return false;
+	}
+	float leftStart = 0.0f;
+	float left2 = 0.0f;
+	float rightStart = 0.0f;
+	float r2 = 0.0f;
+	if (s1 < pRumble->m_left.Length())
+		leftStart = (float)pRumble->m_left[s1] / 255.0f;
+	if (s2 < pRumble->m_left.Length())
+		left2 = (float)pRumble->m_left[s2] / 255.0f;
+	if (s1 < pRumble->m_right.Length())
+		rightStart = (float)pRumble->m_right[s1] / 255.0f;
+	if (s2 < pRumble->m_right.Length())
+		r2 = (float)pRumble->m_right[s2] / 255.0f;
+	else
+		r2 = rightStart;
+	float period = 1.0f / pRumble->m_sampleResolution;
+	float t = time;
+	while (t > period)
+		t -= period;
+	t /= period;
+	left = leftStart + (left2 - leftStart) * t;
+	right = rightStart + (r2 - rightStart) * t;
+	return true;
+}
 
 
 

@@ -1,6 +1,7 @@
 #include "HitLocations.h"
 #include "StdHashString.h"
 #include "StdString.h"
+#include "StdIDString.hpp"
 
 enum
 {
@@ -242,7 +243,80 @@ THitLocations::THitLocationMember THitLocations::m_hitLocationMember[] =
 
 
 
-// STUB: SHH 0x10703b10 // Recover the ordered comparisons against the static hit-location IDs.
+static const TIDString s_idFront = TIDStringLiteral("FRONT");
+static const TIDString s_idBack = TIDStringLiteral("BACK");
+static const TIDString s_idLeft = TIDStringLiteral("LEFT");
+static const TIDString s_idRight = TIDStringLiteral("RIGHT");
+static const TIDString s_idFront180 = TIDStringLiteral("FRONT180");
+static const TIDString s_idBack180 = TIDStringLiteral("BACK180");
+static const TIDString s_idHead = TIDStringLiteral("HEAD");
+static const TIDString s_idHigh = TIDStringLiteral("HIGH");
+static const TIDString s_idMid = TIDStringLiteral("MID");
+static const TIDString s_idLow = TIDStringLiteral("LOW");
+static const TIDString s_idAir = TIDStringLiteral("AIR");
+static const TIDString s_idBlock = TIDStringLiteral("BLOCK");
+static const TIDString s_idRShoulder = TIDStringLiteral("RSHOULDER");
+static const TIDString s_idLShoulder = TIDStringLiteral("LSHOULDER");
+static const TIDString s_idAbdomen = TIDStringLiteral("ABDOMEN");
+static const TIDString s_idChest = TIDStringLiteral("CHEST");
+static const TIDString s_idTorso = TIDStringLiteral("TORSO");
+static const TIDString s_idRLeg = TIDStringLiteral("RLEG");
+static const TIDString s_idRThigh = TIDStringLiteral("RTHIGH");
+static const TIDString s_idRCalf = TIDStringLiteral("RCALF");
+static const TIDString s_idRFoot = TIDStringLiteral("RFOOT");
+static const TIDString s_idLLeg = TIDStringLiteral("LLEG");
+static const TIDString s_idLThigh = TIDStringLiteral("LTHIGH");
+static const TIDString s_idLCalf = TIDStringLiteral("LCALF");
+static const TIDString s_idLFoot = TIDStringLiteral("LFOOT");
+static const TIDString s_idLeg = TIDStringLiteral("LEG");
+static const TIDString s_idRArm = TIDStringLiteral("RARM");
+static const TIDString s_idRUpperArm = TIDStringLiteral("RUPPERARM");
+static const TIDString s_idRForearm = TIDStringLiteral("RFOREARM");
+static const TIDString s_idRHand = TIDStringLiteral("RHAND");
+static const TIDString s_idLArm = TIDStringLiteral("LARM");
+static const TIDString s_idLUpperArm = TIDStringLiteral("LUPPERARM");
+static const TIDString s_idLForearm = TIDStringLiteral("LFOREARM");
+static const TIDString s_idLHand = TIDStringLiteral("LHAND");
+static const TIDString s_idArm = TIDStringLiteral("ARM");
+unsigned int THitLocations::NameToFlag(const TIDString& name) // STUB: SHH 0x10703b10 // sub esp 0x118 vs 0xc8 (1190/1190, 99.8%)
+{
+	if (name == s_idFront) return 0x100;
+	if (name == s_idBack) return 0x800;
+	if (name == s_idLeft) return 0x200;
+	if (name == s_idRight) return 0x400;
+	if (name == s_idFront180) return 0x80000;
+	if (name == s_idBack180) return 0x800000;
+	if (name == s_idHead) return 0x80;
+	if (name == s_idHigh) return 0x40;
+	if (name == s_idMid) return 0x10;
+	if (name == s_idLow) return 0x20;
+	if (name == s_idAir) return 0x4;
+	if (name == s_idBlock) return 0x2;
+	if (name == s_idRShoulder) return 0x2000;
+	if (name == s_idLShoulder) return 0x4000;
+	if (name == s_idAbdomen) return 0x8000;
+	if (name == s_idChest) return 0x1000;
+	if (name == s_idTorso) return 0xF000;
+	if (name == s_idRLeg) return 0x70000;
+	if (name == s_idRThigh) return 0x10000;
+	if (name == s_idRCalf) return 0x20000;
+	if (name == s_idRFoot) return 0x40000;
+	if (name == s_idLLeg) return 0x700000;
+	if (name == s_idLThigh) return 0x100000;
+	if (name == s_idLCalf) return 0x200000;
+	if (name == s_idLFoot) return 0x400000;
+	if (name == s_idLeg) return 0x770000;
+	if (name == s_idRArm) return 0x7000000;
+	if (name == s_idRUpperArm) return 0x2000000;
+	if (name == s_idRForearm) return 0x1000000;
+	if (name == s_idRHand) return 0x4000000;
+	if (name == s_idLArm) return 0x70000000;
+	if (name == s_idLUpperArm) return 0x20000000;
+	if (name == s_idLForearm) return 0x10000000;
+	if (name == s_idLHand) return 0x40000000;
+	if (name == s_idArm) return 0x77000000;
+	return 0;
+}
 
 
 

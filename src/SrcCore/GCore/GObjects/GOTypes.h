@@ -309,6 +309,16 @@ struct TEventParams_GainParent
 	IObject* m_pObject;
 };
 
+struct TEventParams_GainChild
+{
+	IObject* m_pObject;
+};
+
+struct TEventParams_LoseChild
+{
+	IObject* m_pObject;
+};
+
 struct TEventParams_UnTouch
 {
 	IObject* m_pObject;

@@ -272,7 +272,7 @@ inline void TRndDriver::DepthFunc_Set(unsigned int val) // FUNCTION: SHH 0x11075
 	}
 }
 
-inline void TRndDriver::FillMode_Pop() // STUB: SHH 0x11067510
+inline void TRndDriver::FillMode_Pop() // FUNCTION: SHH 0x11067510
 {
 	if (InternalPop(RND_STID_FILLMODE))
 	{
@@ -280,7 +280,7 @@ inline void TRndDriver::FillMode_Pop() // STUB: SHH 0x11067510
 	}
 }
 
-inline void TRndDriver::BlendEnable_Pop() // STUB: SHH 0x11067690
+inline void TRndDriver::BlendEnable_Pop() // FUNCTION: SHH 0x11067690
 {
 	if (InternalPop(RND_STID_ALPHABLENDENABLE))
 	{
@@ -288,7 +288,7 @@ inline void TRndDriver::BlendEnable_Pop() // STUB: SHH 0x11067690
 	}
 }
 
-inline void TRndDriver::AlphaTestEnable_Pop() // STUB: SHH 0x11067700
+inline void TRndDriver::AlphaTestEnable_Pop() // FUNCTION: SHH 0x11067700
 {
 	if (InternalPop(RND_STID_ALPHATESTENABLE))
 	{
@@ -354,6 +354,20 @@ inline void TRndDriver::ColorWrite_Set(unsigned int rtidx, unsigned int mask) //
 		TRndPlatformDriver::m_frameBufferWriteable |= 1 << rtidx;
 	}
 	InternalSet(RND_STID_REQUESTED_COLORWRITEENABLE0 + rtidx, mask);
+}
+
+inline void TRndDriver::StencilTestEnable_Set(unsigned int isEnabled)
+{
+	unsigned int masked = isEnabled & TRndPlatformDriver::m_depthEnableMask;
+	if (InternalSet(RND_STID_STENCILENABLE, masked))
+	{
+		gpD3DDevice->SetRenderState(D3DRS_STENCILENABLE, masked);
+	}
+	InternalSet(RND_STID_REQUESTED_STENCILENABLE, isEnabled);
+	if (masked != 0)
+	{
+		TRndPlatformDriver::m_frameBufferWriteable |= 1 << 4;
+	}
 }
 
 #endif

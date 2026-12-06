@@ -164,7 +164,7 @@ struct TRndRenderable
 	void VisualHint_SetDisableRadianceGrid(bool);
 	void VisualHint_SetDisableBlendShapeFade(bool disable);
 	void VisualHint_RemoveAll();
-	void VisualHint_RemoveLights();
+	void VisualHint_RemoveLights() { RemoveVisualHintFromMaterial(TResource<TRndMaterial>::Null, (eRndVisualHintType)1); RemoveVisualHintFromMaterial(TResource<TRndMaterial>::Null, (eRndVisualHintType)13); }
 	void VisualHint_RemoveTexture(const TResource<TRndMaterial>&);
 	virtual bool IsCurrentlyVisibleToCamera() const;
 	void SetReplacementReflectionPlaneName(const TIDString& replacementPlaneName);
@@ -279,7 +279,7 @@ protected:
 	TBoundBox m_boundBox[1];
 	unsigned int m_lodBitField;
 	float m_lodScale;
-	float m_lodBlendAmount; friend struct TRndGeometry;
+	float m_lodBlendAmount; friend struct TRndGeometry; friend struct TRndMeshDynamic; friend struct TRndRadianceAgent;
 	friend struct TRndPortalHull; friend struct TRndPortalAgent; friend struct TRndSector; friend struct TParticleSynthSlayerInterface;
 public:
 	TRndStaticRenderable();
@@ -294,6 +294,7 @@ public:
 	// Name inferred from ClearSceneManagementFlags.
 	const TRndSMData& GetSceneManagementFlags() const { return m_smFlags; }
 	void GetBoundSphere(TBoundSphere& bound) const { bound = m_boundSphere[0]; }
+	const TBoundSphere* GetBoundSphere() const { return &m_boundSphere[0]; }
 	void GetBoundBox(TBoundBox& bound) const { bound = m_boundBox[0]; }
 	void SetBoundSphere(const TBoundSphere& bound);
 	void SetBoundBox(const TBoundBox& bound) { const unsigned int threadIdx = 0; m_boundBox[threadIdx] = bound; m_stateFlags[threadIdx] += 0x400000; AddStateFlag(0x80, threadIdx); }
@@ -499,8 +500,8 @@ inline void TRndRenderable::VisualHint_SetDisableBlendShapeFade(bool disable) { 
 
 inline void TRndRenderable::SetOpacityStateFlag(const float opacity, const unsigned int threadIndex)
 {
-	unsigned int invisibleFlag = (opacity < 0.01f) ? 2 : 0;
 	unsigned int transparentFlag = (opacity < 1.0) ? 1 : 0;
+	unsigned int invisibleFlag = (opacity < 0.01f) ? 2 : 0;
 	m_stateFlags[threadIndex] -= 3;
 	m_stateFlags[threadIndex] += transparentFlag | invisibleFlag | 0x200000;
 }
@@ -519,8 +520,69 @@ inline void TRndRenderable::VisualHint_Tint(const float opacity, const TRGBA& ti
 	SetOpacityStateFlag(opacity, threadIndex);
 	m_visualHints[threadIndex].Add(new TRndVisualHint_Tint(opacity, tintCol, addCol, bApplyAsAmbient));
 }
+inline void TRndRenderable::VisualHint_UVMod(const TMatrix3& mtx, unsigned int channel, const TResource<TRndMaterial>& pMaterial)
+{
+	AddVisualHintToMaterial(pMaterial, new TRndVisualHint_UVMod(mtx, channel));
+}
 inline void TRndRenderable::VisualHint_UVMod(const TVector2& bias, unsigned int channel, const TResource<TRndMaterial>& pMaterial)
 {
 	AddVisualHintToMaterial(pMaterial, new TRndVisualHint_UVMod(bias, channel));
+}
+inline void TRndRenderable::SetParent(const TRndStaticRenderable* pParent)
+{
+	m_pParent = pParent;
+	for (int i = 0; i < TRndVisualHintManager::RND_VISUALHINT_THREAD_BUFFER_COUNT; ++i)
+		m_visualHints[i].SetParent(&pParent->m_visualHints[i]);
+}
+inline void TRndRenderable::ClearSkinningFlags()
+{
+	unsigned int flags = 0x1000;
+	if (!(m_stateFlags & 0x1800))
+		flags |= 0x4000000;
+	if (!(m_stateFlags & 0xc00))
+		flags |= 0x200;
+	RemoveStateFlag(flags, 0);
+}
+inline void TRndRenderable::CopyFlags(const TRndRenderable* pTemplate)
+{
+	m_stateFlags.m_flags[0] = pTemplate->m_stateFlags & ~0x3;
+	m_sortFlags.m_flags[0] = pTemplate->m_sortFlags & 0xffff;
+}
+inline void TRndRenderable::SetIsAWeatherBlocker() { AddStateFlag(0x800000, 0); }
+inline void TRndRenderable::EnableFrustumCulling() { AddStateFlag(0x80, 0); }
+inline void TRndStaticRenderable::InitBoundSphereAndBoundBox(const TBoundSphere& sphere, const TBoundBox& box)
+{
+	for (int i = 0; i < 1; ++i)
+	{
+		m_boundSphere[i] = sphere;
+		m_boundBox[i] = box;
+	}
+}
+inline void TRndRenderable::SetGroupedRenderFlag() { AddStateFlag(0x100, 0); }
+#include "../VisualHints/RndVisualHint_AddLight.h"
+inline bool TRndRenderable::IsRequiringRadianceAndLightingCalc() const { return (m_stateFlags & 0x10) != 0; }
+inline bool TRndRenderable::IsDisabledRadianceGrid() const { return (m_stateFlags & 0x20) != 0; }
+inline TRndVisualHintP_AddLight* TRndRenderable::VisualHintPersist_Light(const TRndLight* pLight, TRndTexture* pRadianceTexture, float beautyStrength, const unsigned int numRadianceLights)
+{
+	TRndVisualHintP_AddLight* pHint = new TRndVisualHintP_AddLight(pLight, pRadianceTexture, beautyStrength, numRadianceLights);
+	m_visualHints[0].Add(pHint);
+	return pHint;
+}
+inline TRndVisualHintP_AddLight* TRndDynamicRenderable::GetRadianceHint()
+{
+	TRndVisualHintQueue& queue = m_visualHints[0].GetQueue(RND_VISUALHINTLIFE_PERSISTENT);
+	TRndVisualHint* pHint = queue.m_pNext;
+	const TRndVisualHint* pParent = queue.m_pParent;
+	while (pHint && pHint != pParent)
+	{
+		if (pHint->GetType() == RND_VISUALHINT_ADDLIGHT)
+		{
+			TRndVisualHintP_AddLight* pAddLight = static_cast<TRndVisualHintP_AddLight*>(pHint);
+			if (!pAddLight->GetLight())
+				break;
+		}
+		pHint = pHint->m_pNext;
+	}
+	return static_cast<TRndVisualHintP_AddLight*>(pHint);
 }
 #endif

@@ -1255,7 +1255,7 @@ SA_ERROR StdAudioContext::Save(StdAudioString name) // FUNCTION: SHH 0x10c2be90
 // FUNCTION: SHH 0x10c2cc90 ??1StdAudioController@StdAudio@@QAE@XZ
 // FUNCTION: SHH 0x10c2ccb0 ??0?$StdAudioPool@UStdAudioEvent@StdAudio@@@StdAudio@@QAE@XZ
 // FUNCTION: SHH 0x10c2cde0 ??1?$StdAudioPool@UStdAudioEvent@StdAudio@@@StdAudio@@UAE@XZ
-// STUB: SHH 0x10c2cf50 ?Acquire@?$StdAudioPool@UStdAudioEvent@StdAudio@@@StdAudio@@QAEPAUStdAudioEvent@2@XZ // Recover the exact exhausted-pool allocation branch and lock scope.
+// FUNCTION: SHH 0x10c2cf50 ?Acquire@?$StdAudioPool@UStdAudioEvent@StdAudio@@@StdAudio@@QAEPAUStdAudioEvent@2@XZ
 // FUNCTION: SHH 0x10c2d0f0 ?Release@?$StdAudioPool@UStdAudioEvent@StdAudio@@@StdAudio@@QAE?AW4SA_ERROR@2@PAUStdAudioEvent@2@@Z
 // FUNCTION: SHH 0x10c2d150 ??1?$StdAudioArray@PAUStdAudioItem@StdAudio@@@StdAudio@@QAE@XZ
 // FUNCTION: SHH 0x10c2d170 ??_G?$StdAudioPool@UStdAudioEvent@StdAudio@@@StdAudio@@UAEPAXI@Z

@@ -30,7 +30,7 @@ enum
 enum
 {
 	RND_PLATFORMMOVIE_STATUS_CLOSED = 0x1,
-	RND_PLATFORMMOVIE_STATUS_OPEN = 0x2,
+	RND_PLATFORMMOVIE_STATUS_OPEN = 0x2, RND_PLATFORMMOVIEPLAYER_STATUS_OPENED = 0x2,
 	RND_PLATFORMMOVIE_STATUS_PLAYING = 0x8,
 	RND_PLATFORMMOVIE_STATUS_PAUSED = 0x10,
 	RND_PLATFORMMOVIE_STATUS_DONE = 0x20,
@@ -97,16 +97,21 @@ TRndMoviePlayerPlatformSpecificData::~TRndMoviePlayerPlatformSpecificData() // F
 
 
 
-void TRndMoviePlayerPlatformSpecificData::Open(const char* pFilename, bool bSoundEnabled, bool bOpenFromMemoryFile) // STUB: SHH 0x111758c0 // Bink sound setup, frame-buffer registration and allocation remain open.
+void TRndMoviePlayerPlatformSpecificData::Open(const char* pFilename, bool bSoundEnabled, bool bOpenFromMemoryFile) // STUB: SHH 0x111758c0 // 634/634B (93.8%): 1-register rotation (eax/ecx/edx) starts at BinkGetFrameBuffersInfo after ASSERTMSG.
 {
 
 
 
 
 
+	ASSERT(m_BinkHandle == NULL);
 
 
+	ASSERT(! ( m_Status & RND_PLATFORMMOVIEPLAYER_STATUS_OPENED ));
 
+	if (bSoundEnabled)
+	{
+		unsigned int trackIDs[RND_BINKSOUNDTRACK_NUMTRACKS] = { 0, 1, 2, 3, 4, 5 };
 
 
 
@@ -120,7 +125,19 @@ void TRndMoviePlayerPlatformSpecificData::Open(const char* pFilename, bool bSoun
 
 
 
+		int retVal = BinkSetSoundSystem(BinkOpenDirectSound, 0);
+		ASSERT(retVal != 0);
+	}
+	else
+	{
+		BinkSetSoundTrack(0, NULL);
+	}
 
+	unsigned int flags = 0x104400;
+	if (bOpenFromMemoryFile)
+		m_BinkHandle = BinkOpen(pFilename, flags | BINKFROMMEMORY);
+	else
+		m_BinkHandle = BinkOpen(pFilename, flags);
 
 
 
@@ -146,6 +163,7 @@ void TRndMoviePlayerPlatformSpecificData::Open(const char* pFilename, bool bSoun
 
 
 
+	ASSERTMSG(m_BinkHandle != NULL, "Unable to open movie!");
 
 
 
@@ -224,32 +242,14 @@ void TRndMoviePlayerPlatformSpecificData::Open(const char* pFilename, bool bSoun
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-}
+	BinkGetFrameBuffersInfo(m_BinkHandle, &m_BinkBuffers);
+	ASSERT(m_BinkBuffers.TotalFrames == 2);
+	AllocateTexturesForBink();
+	BinkRegisterFrameBuffers(m_BinkHandle, &m_BinkBuffers);
+	BinkControlBackgroundIO(m_BinkHandle, BINKBGIOSUSPEND);
+	m_Status |= RND_PLATFORMMOVIE_STATUS_OPEN;
+	m_Status &= ~RND_PLATFORMMOVIE_STATUS_CLOSED;
+	m_Status |= RND_PLATFORMMOVIE_STATUS_FRAME_READY; m_Status &= ~RND_PLATFORMMOVIE_STATUS_DONE; }
 
 
 
@@ -1106,22 +1106,22 @@ static inline unsigned int BinkPercentageFull(BINK* bink)
 {
 	BINKREALTIME rt;
 	BinkGetRealtime(bink, &rt, 0);
-	unsigned int percent;
 	if (rt.ReadBufferSize == 0)
-		percent = 100;
+		return 100;
 	else
-		percent = rt.ReadBufferUsed * 100 / rt.ReadBufferSize;
-	return percent;
+		return rt.ReadBufferUsed * 100 / rt.ReadBufferSize;
 }
 
 
 
 
-unsigned int TRndMoviePlayer::GetLowestFilledIOBufferPercentage() // STUB: SHH 0x11177e00 // The Bink buffer percentage is reconstructed. The inlined iterator and returned percentage use different locals.
+
+
+unsigned int TRndMoviePlayer::GetLowestFilledIOBufferPercentage() // FUNCTION: SHH 0x11177e00
 {
 	unsigned int lowest = 100;
 	for (TSList<TRndMoviePlayerPlatformSpecificData*>::iterator it = m_pPlatformSpecficDataList->begin();
-	     it != m_pPlatformSpecficDataList->end(); it++)
+	     it != m_pPlatformSpecficDataList->end(); ++it)
 	{
 		TRndMoviePlayerPlatformSpecificData* pData = *it;
 		unsigned int percent = BinkPercentageFull(pData->m_BinkHandle);
@@ -1136,16 +1136,16 @@ unsigned int TRndMoviePlayer::GetLowestFilledIOBufferPercentage() // STUB: SHH 0
 
 
 
-void TRndMoviePlayer::SetSuspendAllMovieIO(bool bSuspend) // STUB: SHH 0x11177ec0 // The Bink I/O command loop uses different postfix-iterator temporaries.
+void TRndMoviePlayer::SetSuspendAllMovieIO(bool bSuspend) // FUNCTION: SHH 0x11177ec0
 {
-	unsigned int command = BINKBGIORESUME;
-	if (bSuspend)
-		command = BINKBGIOSUSPEND;
+	unsigned int command = BINKBGIOSUSPEND;
+	if (!bSuspend)
+		command = BINKBGIORESUME;
 	m_bAllIOIsSuspended = bSuspend;
 	if (m_pPlatformSpecficDataList)
 	{
 		for (TSList<TRndMoviePlayerPlatformSpecificData*>::iterator it = m_pPlatformSpecficDataList->begin();
-		     it != m_pPlatformSpecficDataList->end(); it++)
+		     it != m_pPlatformSpecficDataList->end(); ++it)
 		{
 			TRndMoviePlayerPlatformSpecificData* pData = *it;
 			BinkControlBackgroundIO(pData->m_BinkHandle, command);
@@ -1154,13 +1154,13 @@ void TRndMoviePlayer::SetSuspendAllMovieIO(bool bSuspend) // STUB: SHH 0x11177ec
 
 }
 
-bool TRndMoviePlayer::AreThereActiveMoviesPlaying() // STUB: SHH 0x11177f60 // The active-movie tests are present. The iterator and loop-exit instructions still differ.
+bool TRndMoviePlayer::AreThereActiveMoviesPlaying() // FUNCTION: SHH 0x11177f60
 {
 	bool playing = false;
 	if (m_pPlatformSpecficDataList)
 	{
 		for (TSList<TRndMoviePlayerPlatformSpecificData*>::iterator it = m_pPlatformSpecficDataList->begin();
-		     it != m_pPlatformSpecficDataList->end(); it++)
+		     it != m_pPlatformSpecficDataList->end(); ++it)
 		{
 			TRndMoviePlayerPlatformSpecificData* pData = *it;
 			if ((pData->m_Status & RND_PLATFORMMOVIE_STATUS_PLAYING) &&
@@ -1317,25 +1317,25 @@ void TRndMoviePlayer::Shutdown() // FUNCTION: SHH 0x11178520
 
 void TRndMoviePlayer::OnMapLoad() // FUNCTION: SHH 0x111788e0
 {
-
-
-
-
-
 }
-
-
 void TRndMoviePlayer::OnMapUnload() // FUNCTION: SHH 0x111788f0
 {
 	DeleteDeferredTextures();
-
-
-
-
-
-
 }
 
+
+
+
+void TRndMoviePlayer::BinkDummyOpen() // FUNCTION: SHH 0x111787d0
+{
+	TString path;
+	GetMovieFilePath("Start_Loop", path);
+	BinkSetSoundTrack(0, NULL);
+	const unsigned int flags = 0x4400;
+	BINK* binkHandle = BinkOpen(*path, flags);
+	ASSERTMSG(binkHandle != NULL, "Bink was unable to load movie! Make sure the movie you're trying to load exists on disk!");
+	BinkClose(binkHandle);
+}
 
 void TRndMoviePlayer::DeleteDeferredTextures() // FUNCTION: SHH 0x11178900
 {
@@ -1346,8 +1346,6 @@ void TRndMoviePlayer::DeleteDeferredTextures() // FUNCTION: SHH 0x11178900
 		delete pTexture;
 	}
 	m_pTexturesToBeDeletedList->Clear();
-
-
 }
 
 void TRndMoviePlayer::SetFilenameToOpen(const char* pFilename) // FUNCTION: SHH 0x111789a0
@@ -1359,6 +1357,8 @@ void TRndMoviePlayer::SetFilenameToOpen(const char* pFilename) // FUNCTION: SHH 
 	const unsigned int length = StrLen(pFilename) + 1;
 	m_movieFilename = new char[length];
 	StrCpy(m_movieFilename, pFilename);
+
+
 
 
 
@@ -1552,7 +1552,7 @@ TRndTexture* TRndMoviePlayer::GetCurrentFrame() // FUNCTION: SHH 0x11178e60
 	return m_pFinalCompositeTexture;
 }
 
-// STUB: SHH 0x111787d0 (no PDB evidence: ?BinkDummyOpen@TRndMoviePlayer@@CAXXZ) // The dummy Bink open depends on the unrecovered resource path helper.
+
 
 void TRndMoviePlayer::FreeGlobals() // FUNCTION: SHH 0x111788d0
 {

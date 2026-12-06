@@ -13,7 +13,7 @@ struct TGameLoadLog {
 	}; // sizeof 0x4
 	typedef void (*CustomDrawCallback)(float, float, void*);
 	static void Clear(); // gameloadlog.cpp:47
-	static void Message(const char* string, bool treatAsTemporary, bool updateRender, TRGB = s_white); // gameloadlog.cpp:88
+	static void Message(const char* string, bool treatAsTemporary = false, bool updateRender = true, TRGB color = s_white); // gameloadlog.cpp:88
 	static void Custom(void (*callback)(float, float, void*), void* pData, bool treatAsTemporary, bool updateRender); // gameloadlog.cpp:55
 	static void SetEnabled(bool enable); // gameloadlog.cpp:126
 	static void Render(); // gameloadlog.cpp:130

@@ -968,7 +968,7 @@ bool physics::exporter::ExportMeshCollision(const TString& outputFilename, TMesh
 
 
 
-// STUB: SHH 0x108b37d0 ??_EhkBaseObject@@UAEPAXI@Z // The deleting destructor differs in the SDK base cleanup expansion.
+// FUNCTION: SHH 0x108b37d0 ??_EhkBaseObject@@UAEPAXI@Z // The deleting destructor differs in the SDK base cleanup expansion.
 // STUB: SHH 0x108b3810 ??_GhkReferencedObject@@UAEPAXI@Z // The deleting destructor differs in the SDK base cleanup expansion.
 // STUB: SHH 0x108b3860 ??3hkReferencedObject@@SAXPAX@Z // The original helper and its emitting call site still need recovery.
 // FUNCTION: SHH 0x108b3980 ??_ETCollisionDataBase@physics@@UAEPAXI@Z

@@ -4,11 +4,7 @@
 #include "CameraControlComponents.h"
 #include "../../Slayer/StdGlobal/StdGlobalResource.h"
 #include "StdMathMatrix.h"
-struct TCineCameraNode {
-    TVector4P rotation; /* +0x000 */ // check alignment
-    TVectorP translation; /* +0x010 */
-    float fov; /* +0x01C */
-}; // sizeof 0x20
+#include "../../Slayer/Engine/EAnimation/CineCameraNode.h"
 namespace HavokAnimationAPI { struct THavokAnimData; }
 struct TCamComAnim : public TCameraControlComponentBase /* +0x0 */, public TControllerItemInterface<TCamComAnim> /* +0x8 */ {
 

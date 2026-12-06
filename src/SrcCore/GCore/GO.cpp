@@ -26,7 +26,7 @@
 #include "GObjects/IStreamedCinematicManager.h"
 #include "GObjects/ICharacter.h"
 #include "TFontManager.h"
-
+#include "GOPhysics.h"
 float TGO::s_streamCinematicTime = 0.0f;
 bool TGO::s_hudEnabled = true;
 int TGO::s_userCineIsRunningLock = 0;
@@ -51,7 +51,7 @@ bool Editor_GetMapName(TString& name);
 #include "../../Slayer/Standard/StdTextReader.h"
 #include "../../SrcOptionalLibs/TSaxParser/TSaxParser.h"
 #include "../../Slayer/StdGlobal/StdGlobalResource.h"
-
+#include "../../Slayer/Standard/PC/StdMathMatrix_pc.hpp"
 #include "../../Slayer/Standard/StdMatrixList.h"
 #include "../../Slayer/Engine/eGraphics/particles/FXParticleTemplate.h"
 #include "../../Slayer/Engine/eGraphics/particles/FXParticleInstance.h"
@@ -74,6 +74,13 @@ static bool s_bGOInitialized = false;
 static int s_nSpawnCount1 = 0;
 static int s_nSpawnCount2 = 0;
 
+#include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
+#include <stdio.h>
+enum { MAX_SPAWN_RECURSE = 32 };
+static IObject* s_SpawnStack[MAX_SPAWN_RECURSE];
+static int s_nSpawnStack = 0;
+
+#include "../GHavokPhysics/HavokCollisionTests.h"
 
 
 
@@ -115,23 +122,16 @@ static int s_nSpawnCount2 = 0;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+static void PushSpawnStack(IObject* pObject) // FUNCTION: SHH 0x10212d50 static PushSpawnStack
+{
+	ASSERTMSG(s_nSpawnStack < MAX_SPAWN_RECURSE, "You appear to have an infinite spawn recursion!");
+	s_SpawnStack[s_nSpawnStack++] = pObject;
+}
+static void PopSpawnStack() // FUNCTION: SHH 0x10212e10 static PopSpawnStack
+{
+	ASSERT(s_nSpawnStack);
+	s_nSpawnStack--;
+}
 
 
 
@@ -855,49 +855,49 @@ IObject* TGO::Object_Spawn(TTypeInfoPrim id, IObject* pOwner, const TMatrix4& ma
 
 
 
+static IObject* Object_Spawn_Internal(TScriptDef* pDef, IObject* pOwner, const TMatrix4& matrix) // FUNCTION: SHH 0x10212c80 static Object_Spawn_Internal
+{
+	IObject* pObject = (IObject*)TInstanceManager::CreateInstance(pDef);
+	if (!pObject)
+		return 0;
+	pObject->Mtx_SetWorld(matrix, true);
+	if (gGame)
+	{
+		if (pOwner)
+		{
+			PushSpawnStack(pObject);
+			bool status = gGame->m_pManagerObject->Add_Owned(pObject, pOwner);
+			PopSpawnStack();
+			if (!status)
+				return 0;
+		}
+		else
+		{
+			PushSpawnStack(pObject);
+			bool status = gGame->m_pManagerObject->Add_Dynamic(pObject, true, true);
+			PopSpawnStack();
+			if (!status)
+				return 0;
+		}
+	}
+	return pObject;
+}
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+IObject* TGO::Object_Spawn(TScriptDef* pDef, IObject* pOwner, const TMatrix4& matrix) // FUNCTION: SHH 0x10212af0
+{
+	Mem_PushCategory("Game Objects: Initialized", MEMORYGROUP_PROGRAMMING);
+	char desc[256];
+	sprintf(desc, "Spawn %s (from %s)", pDef->m_szScript, pOwner ? pOwner->GetScriptName() : "unowned");
+	TCrashDataContext save = IStandard->base.pIF->PushCrashDataContext(TCrashDataContext(CRASH_USER, pOwner ? pOwner->id : 0, desc));
+	IObject* pReturn = Object_Spawn_Internal(pDef, pOwner, matrix);
+	IStandard->base.pIF->PopCrashDataContext(save);
+	Mem_PopCategory("Game Objects: Initialized");
+	return pReturn;
+}
 IObject* TGO::Object_SpawnBegin(TTypeInfoPrim id) // FUNCTION: SHH 0x10212e60
 {
 	TScriptDef* pDef = TInstanceManager::FindScriptDef(id);
@@ -938,42 +938,42 @@ bool TGO::Object_SpawnAbort(IObject* pObject) // FUNCTION: SHH 0x10212fd0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TGO::Object_SpawnEnd(IObject* pObject, IObject* pOwner, const TMatrix4& matrix, bool allowInitInLevel) // FUNCTION: SHH 0x10213010
+{
+	if (!gGame)
+		return false;
+	ASSERTMSG(matrix.ValidNumbers(), TErrorString("Object_SpawnEnd on object of type %s, id 0x%08x (owner name = %s, id = 0x%08x) [<%.2f %.2f %.2f> <%.2f %.2f %.2f> <%.2f %.2f %.2f> <%.2f %.2f %.2f>]", pObject->GetScriptName(), pObject->id, pOwner ? pOwner->GetScriptName() : "(no owner)", pOwner ? pOwner->id : -1, matrix.rx.x, matrix.rx.y, matrix.rx.z, matrix.ry.x, matrix.ry.y, matrix.ry.z, matrix.rz.x, matrix.rz.y, matrix.rz.z, matrix.rl.x, matrix.rl.y, matrix.rl.z));
+	pObject->Mtx_SetWorld(matrix, true);
+	if (pOwner)
+	{
+		PushSpawnStack(pObject);
+		Mem_PushCategory("Game Objects: Initialized", MEMORYGROUP_PROGRAMMING);
+		char desc[256];
+		sprintf(desc, "SpawnEnd %s (from %s)", pObject->GetScriptName(), pOwner->GetScriptName());
+		TCrashDataContext save = IStandard->base.pIF->PushCrashDataContext(TCrashDataContext(CRASH_USER, pOwner->id, desc));
+		bool status = gGame->m_pManagerObject->Add_Owned(pObject, pOwner);
+		IStandard->base.pIF->PopCrashDataContext(save);
+		Mem_PopCategory("Game Objects: Initialized");
+		PopSpawnStack();
+		if (!status)
+			return false;
+	}
+	else
+	{
+		PushSpawnStack(pObject);
+		Mem_PushCategory("Game Objects: Initialized", MEMORYGROUP_PROGRAMMING);
+		char desc[256];
+		sprintf(desc, "SpawnEnd %s (unowned)", pObject->GetScriptName());
+		TCrashDataContext save = IStandard->base.pIF->PushCrashDataContext(TCrashDataContext(CRASH_USER, pObject->id, desc));
+		bool status = gGame->m_pManagerObject->Add_Dynamic(pObject, true, allowInitInLevel);
+		IStandard->base.pIF->PopCrashDataContext(save);
+		Mem_PopCategory("Game Objects: Initialized");
+		PopSpawnStack();
+		if (!status)
+			return false;
+	}
+	return true;
+}
 
 
 
@@ -1772,13 +1772,50 @@ void TGO::ResetCamera(float resetTime) // FUNCTION: SHH 0x102153e0 // Awaiting b
 
 
 
+bool TGO::TestCollision_LineTrace(physics::tests::TWorldTraceOutput& output, const TVector& p1, const TVector& p2, float radius, unsigned int physicsClass, IObject** pHitObject, TArray<IObject*>* pdpIgnore) // STUB: SHH 0x10215400 // Retail frame reserves 0x50 more bytes (2x 0x28 from declined TVector::ValidNumbers inline); all instructions match.
+{
+	ASSERTMSG((p1).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", (p1).x, (p1).y, (p1).z, __LINE__, __FILE__));
+	ASSERTMSG((p2).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", (p2).x, (p2).y, (p2).z, __LINE__, __FILE__));
 
+	bool ret = false;
+	if (radius > 0.0f)
+		ret = physics::tests::SphereTrace(output, p1, p2, radius, physicsClass, pdpIgnore);
+	else
+		ret = physics::tests::LineTrace(output, p1, p2, physicsClass, pdpIgnore);
 
+	if (ret)
+	{
+		if (pHitObject)
+			*pHitObject = output.m_hitObject;
+		return true;
+	}
+	return false;
+}
 
 
 
+bool TGO::ProjectileLineTrace(TArray<physics::tests::TWorldTraceOutput>& dOutputs, const TVector& p1, const TVector& p2, float radius, unsigned int physicsClass, TArray<IObject*>* pdpObjectsHits, TArray<IObject*>* pdpIgnore) // STUB: SHH 0x10215600 // Retail frame reserves 0x50 more bytes (2x 0x28 from declined TVector::ValidNumbers inline); all instructions match.
+{
+	ASSERTMSG((p1).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", (p1).x, (p1).y, (p1).z, __LINE__, __FILE__));
+	ASSERTMSG((p2).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", (p2).x, (p2).y, (p2).z, __LINE__, __FILE__));
 
+	bool ret = false;
+	if (radius > 0.0f)
+		ret = physics::tests::SphereTrace(dOutputs, p1, p2, radius, physicsClass, pdpIgnore);
+	else
+		ret = physics::tests::LineTrace(dOutputs, p1, p2, physicsClass, pdpIgnore);
 
+	if (pdpObjectsHits)
+	{
+		pdpObjectsHits->Clear();
+		for (int i = 0, numHits = dOutputs.Length(); i < numHits; ++i)
+		{
+			if (dOutputs[i].m_hitObject)
+				pdpObjectsHits->Add(dOutputs.At(i).m_hitObject);
+		}
+	}
+	return ret;
+}
 
 
 
@@ -1787,8 +1824,27 @@ void TGO::ResetCamera(float resetTime) // FUNCTION: SHH 0x102153e0 // Awaiting b
 
 
 
+bool TGO::TestCollision_LineTrace(TCollision& coll, const TVector& p1, const TVector& p2, float radius, unsigned int physicsClass, IObject** pHitObject, TArray<IObject*>* pdpIgnore) // FUNCTION: SHH 0x10215840
+{
+	ASSERTMSG((p1).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", (p1).x, (p1).y, (p1).z, __LINE__, __FILE__));
+	ASSERTMSG((p2).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", (p2).x, (p2).y, (p2).z, __LINE__, __FILE__));
 
+	physics::tests::TWorldTraceOutput output;
+	bool ret = false;
+	if (radius > 0.0f)
+		ret = physics::tests::SphereTrace(output, p1, p2, radius, physicsClass, pdpIgnore);
+	else
+		ret = physics::tests::LineTrace(output, p1, p2, physicsClass, pdpIgnore);
 
+	if (ret)
+	{
+		if (pHitObject)
+			*pHitObject = output.m_hitObject;
+		coll = output.m_details;
+		return true;
+	}
+	return false;
+}
 
 
 
@@ -1799,118 +1855,62 @@ void TGO::ResetCamera(float resetTime) // FUNCTION: SHH 0x102153e0 // Awaiting b
 
 
 
+bool TGO::TestCollision_LineTrace(IObject* pTestAgainst, physics::tests::TWorldTraceOutput& output, const TVector& p1, const TVector& p2, float radius, unsigned int nPhysicsClassesToTestFor, bool bCollideIfGhosted) // STUB: SHH 0x10215aa0 // Retail frame reserves 0x50 more bytes (2x 0x28 from declined TVector::ValidNumbers inline); all instructions match.
+{
+	ASSERTMSG((p1).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", (p1).x, (p1).y, (p1).z, __LINE__, __FILE__));
+	ASSERTMSG((p2).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", (p2).x, (p2).y, (p2).z, __LINE__, __FILE__));
 
+	bool ret = false;
+	if (radius > 0.0f)
+		ret = physics::tests::SphereTrace(output, pTestAgainst, p1, p2, radius, nPhysicsClassesToTestFor, bCollideIfGhosted);
+	else
+		ret = physics::tests::LineTrace(output, pTestAgainst, p1, p2, nPhysicsClassesToTestFor, bCollideIfGhosted);
+	return ret;
+}
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TGO::TestCollision_LineTrace(IObject* pTestAgainst, TCollision& coll, const TVector& p1, const TVector& p2, float radius, unsigned int nPhysicsClassesToTestFor, bool bCollideIfGhosted) // FUNCTION: SHH 0x10215c80
+{
+	ASSERTMSG((p1).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", (p1).x, (p1).y, (p1).z, __LINE__, __FILE__));
+	ASSERTMSG((p2).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", (p2).x, (p2).y, (p2).z, __LINE__, __FILE__));
+
+	physics::tests::TWorldTraceOutput output;
+	bool ret = false;
+	if (radius > 0.0f)
+		ret = physics::tests::SphereTrace(output, pTestAgainst, p1, p2, radius, nPhysicsClassesToTestFor, bCollideIfGhosted);
+	else
+		ret = physics::tests::LineTrace(output, pTestAgainst, p1, p2, nPhysicsClassesToTestFor, bCollideIfGhosted);
+
+	if (ret)
+	{
+		coll = output.m_details;
+		return true;
+	}
+	return false;
+}
+
+
+
+bool TGO::TestCollision_CylinderTrace(TCollision& coll, const TVector& p1, const TVector& p2, float radius, float height, unsigned int physicsClass, IObject** pHitObject, TArray<IObject*>* pdpIgnore) // FUNCTION: SHH 0x10215ed0
+{
+	ASSERTMSG((p2 - p1).Length() < 100000.0f, TErrorString("TestCollision_CylinderTrace distance exceeds 100,000 inches.  Movement from (%.2f %.2f %.2f) to (%.2f %.2f %.2f)", p1.x, p1.y, p1.z, p2.x, p2.y, p2.z));
+
+	ASSERTMSG((p1).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", (p1).x, (p1).y, (p1).z, __LINE__, __FILE__));
+	ASSERTMSG((p2).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", (p2).x, (p2).y, (p2).z, __LINE__, __FILE__));
+
+	physics::tests::TWorldTraceOutput output;
+	if (physics::tests::CylinderTrace(output, p1, p2, radius, height, physicsClass, pdpIgnore))
+	{
+		if (pHitObject)
+			*pHitObject = output.m_hitObject;
+		coll = output.m_details;
+		return true;
+	}
+	return false;
+}
 
 
 
@@ -1957,85 +1957,85 @@ IObject* TGO::Hier_GetParent(IObject* pObject) // FUNCTION: SHH 0x102164f0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TGO::Hier_SetParent(IObject* pParent, IObject* pChild) // FUNCTION: SHH 0x102165a0
+{
+	ASSERTMSG(pChild, "Invalid child pointer!");
+	ASSERT(pParent != pChild);
+
+	if (pChild->m_pParent == pParent && (!pParent || (pParent && Hier_IsChildOf(pParent, pChild))))
+		return true;
+
+
+
+
+	ASSERTMSG(!pParent || !pChild->m_waitingForDeletion, TErrorString("You are trying to make a parent-child pairing with child being deleted. type: %s, id: %d", pChild->GetScriptName(), pChild->GetID()));
+
+
+	if (pChild->m_waitingForDeletion)
+	{
+		if (pChild->m_pParent)
+			pChild->m_pParent->m_dChildren.RemoveItem(pChild);
+		return false;
+	}
+
+	if (pParent)
+	{
+		ASSERTMSG(!pParent->m_waitingForDeletion, TErrorString("You are trying to make a parent-child pairing with parent being deleted. type: %s, id: %d", pParent->GetScriptName(), pParent->GetID()));
+		if (pParent->m_waitingForDeletion)
+			return false;
+	}
+
+	ASSERTMSG(!pChild->m_dChildren.Contains(pParent), TErrorString("You are trying to make a parent-child pairing out of a child-parent pairing"));
+
+	if (pChild->m_pParent)
+	{
+		IObject* pOldParent = pChild->m_pParent;
+		{
+			TEventParams_LoseParent params;
+			params.m_pObject = pChild->m_pParent;
+			pChild->Event_LoseParent(params);
+		}
+		{
+			TEventParams_LoseChild params;
+			params.m_pObject = pChild;
+			pOldParent->Event_LoseChild(params);
+		}
+		while (pOldParent->m_dChildren.Contains(pChild))
+		{
+			pOldParent->m_dChildren.RemoveItem(pChild);
+		}
+		pChild->m_pParent = 0;
+	}
+
+	if (pParent)
+	{
+		{
+			TEventParams_GainParent params;
+			params.m_pObject = pParent;
+			if (!pChild->Event_GainParent(params))
+				return false;
+		}
+		{
+			TEventParams_GainChild params;
+			params.m_pObject = pChild;
+			pParent->Event_GainChild(params);
+			if (false) // Original dead rollback branch after Event_GainChild became void.
+			{
+				TEventParams_LoseParent params;
+				params.m_pObject = pParent;
+				pChild->Event_LoseParent(params);
+				return false;
+			}
+		}
+		if (!pParent->m_dChildren.Contains(pChild))
+		{
+			pParent->m_dChildren.Add(pChild);
+		}
+	}
+
+	pChild->m_pParent = pParent;
+	return true;
+}
 
 
 
@@ -2076,113 +2076,113 @@ bool TGO::Hier_IsChildOf(IObject* pParent, IObject* pChild) // FUNCTION: SHH 0x1
 
 
 
+void TGO::MoveRelative(IObject* pObject, float dynamicsTime, const TVector& worldDelta, const TRotation* pExtraRotation, bool checkForCollisions) // FUNCTION: SHH 0x10216df0
+{
 
 
 
 
+	ASSERTMSG(worldDelta.ValidNumbers(), TErrorString("Invalid delta passed to TGO::MoveRelative (object name %s, id %d)", pObject->GetScriptName(), pObject->id));
+	ASSERTMSG((pObject->m_velocity).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", pObject->m_velocity.x, pObject->m_velocity.y, pObject->m_velocity.z, __LINE__, __FILE__));
 
 
 
+	TVector velocityDelta(0.0f, 0.0f, 0.0f);
 
+	TRotation rotation;
+	if (pExtraRotation)
+		rotation = *pExtraRotation;
 
 
+	TVector parentDelta(worldDelta);
+	const float closeToZero = 0.0001f;
 
+	float sum = MAbs(parentDelta.x) + MAbs(parentDelta.y) + MAbs(parentDelta.z);
+	bool updateRotationOnly = false;
 
+	if (sum < closeToZero)
+	{
+		updateRotationOnly = true;
+	}
 
 
+	TRotation parentRotation = rotation;
 
 
 
 
+	physics::sim::SetPostVelocityDelta(pObject, parentDelta);
 
+	if (rotation.angle != 0.0f)
+		physics::sim::SetPostVelocityDelta(pObject, rotation);
 
 
 
 
 
 
+	if (pObject->Hier_GetChildren().Length())
+	{
 
 
 
 
+		const TVector& parentLocation = pObject->Mtx_GetWorld().rl;
 
 
+		TMatrix3 rotMatrix;
+		bool identityRotation = false;
 
+		if (parentRotation.angle != 0.0f)
+		{
+			rotMatrix = parentRotation.ToMatrix();
+		}
+		else
+		{
+			rotMatrix.Identity();
+			identityRotation = true;
+		}
 
 
 
+		static TArray<int> validationList;
 
+		int start = validationList.Length();
+		for (int i = 0; i < pObject->Hier_GetChildren().Length(); ++i)
+			validationList.Add(pObject->Hier_GetChildren().At(i).GetPtr()->GetID());
+		int end = validationList.Length();
 
+		for (int i = start; i < end; ++i)
+		{
+			IObject* child = GetObject(validationList[i]);
+			if (child)
+			{
+				ASSERT(child != pObject);
+				if (pObject->Hier_GetChildren().Contains(child))
+				{
+					TVector relative = child->Mtx_GetWorld().rl - TVector(parentLocation.x - parentDelta.x, parentLocation.y - parentDelta.y, parentLocation.z - parentDelta.z);
 
+					TVector newRelative;
+					if (!identityRotation)
+						newRelative = (rotMatrix * relative) + parentDelta;
+					else
+						newRelative = relative + parentDelta;
 
+					TVector delta = newRelative - relative;
 
+					child->m_beingMovedByParent = true;
 
+					MoveRelative(child, dynamicsTime, delta, &rotation, checkForCollisions);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+					child->m_beingMovedByParent = false;
+				}
+			}
+		}
+
+		for (int i = end - 1; i >= start; --i)
+			validationList.Remove(i);
+	}
+}
 
 void TGO::MoveRotate(IObject* pObject, const TRotation& rotation) // FUNCTION: SHH 0x10217800
 {
@@ -2756,39 +2756,39 @@ void TGO::SceneShutdown() // FUNCTION: SHH 0x10218c70
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TGO::PostRender() // FUNCTION: SHH 0x10218c80
+{
+	bool bDebugRender = false;
+	int countLine = (reinterpret_cast<unsigned char*>(&IStandard->base.pIF->pDynamicParams->drawDebug.dummyAlwaysLast) - reinterpret_cast<unsigned char*>(&IStandard->base.pIF->pDynamicParams->drawDebug)) + 1;
+	unsigned char* pCompare = reinterpret_cast<unsigned char*>(&IStandard->base.pIF->pDynamicParams->drawDebug);
+	while (countLine)
+	{
+		if (*pCompare++)
+		{
+			bDebugRender = true;
+			break;
+		}
+		countLine--;
+	}
+	if (bDebugRender)
+	{
+		TArray<IObject*> dSrcObject = gGame->m_pManagerObject->QueryGroup(8);
+		for (int i = 0; i < dSrcObject.Length(); ++i)
+		{
+			IObject* pObject = dSrcObject.At(i);
+			if (pObject->Ghosted())
+				continue;
+			IStandard->base.pIF->SetCrashInfo(CRASH_POSTRENDER, pObject->GetScriptName(), pObject->id);
+			unsigned __int64 clocks = TTimerManager::GetClocks();
+			pObject->Render_Debug(IStandard->base.pIF->pDynamicParams->drawDebug);
+			if (!gGame->m_pManagerTime->IsFrozen())
+				pObject->GetScriptDef()->m_renderProfile.Accum(TTimerManager::ConvertClocksToMs(TTimerManager::GetClocks() - clocks) * 1000.0f, pObject->id);
+			IStandard->base.pIF->SetCrashInfo(CRASH_UNDEFINED, "", 0);
+		}
+	}
+	if (IStandard->base.pIF->pDynamicParams->showAwakeCharacters)
+		RenderAwakeCharacters();
+}
 
 
 
@@ -2814,42 +2814,42 @@ void TGO::RenderCollisionInfo() // FUNCTION: SHH 0x10218f50
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TGO::RenderAwakeCharacters() // STUB: SHH 0x10218f60 // Retail calls TArray<TVector>::TArray() out-of-line where ours inlines it.
+{
+	TArray<ICharacter*> dCharacter;
+	List_GetNearObject(reinterpret_cast<TArray<IObject*>&>(dCharacter), TProximity(), ICharacter::GetClassScriptDef(), true, 0xFFFFFFFF, false);
+	TMatrix4 mat(true);
+	for (int i = 0; i < dCharacter.Length(); ++i)
+	{
+		ICharacter* pChar = dCharacter.At(i);
+		if (pChar->m_health.isDead)
+			continue;
+		float percent = 1.0f;
+		float radius = static_cast<float>(pChar->pBaseInformation->m_characterBoundDefaultRadius);
+		float height = static_cast<float>(pChar->pBaseInformation->m_characterBoundDefaultHeight);
+		mat.rl = pChar->m_matrix.rl;
+		mat.rl.y += height * 0.5f;
+		TRnd3DPrim::Box(mat, radius * 2.0f, height, radius * 2.0f, TRGBA(1.0f, 1.0f, 1.0f, percent), true, true, -1);
+	}
+	if (GetPlayer())
+	{
+		TArray<TVector> dVector;
+		for (int i = 0; i < dCharacter.Length(); ++i)
+		{
+			ICharacter* pChar = dCharacter.At(i);
+			if (pChar->m_health.isDead)
+				continue;
+			float percent = 1.0f;
+			dVector.Clear();
+			dVector.Add(GetPlayer()->Mtx_GetPosition());
+			dVector.Add(pChar->m_matrix.rl + RandNormal());
+			TRGBA color(1.0f, 1.0f, 1.0f, percent);
+			if (pChar->m_sleepData.Asleep())
+				color.Set(1.0f, 0.0f, 1.0f, 0.0f);
+			TRnd3DPrim::List(m4Identity, dVector, CONTEXTPRIM_LINELIST, color, 0.0f, true, -1);
+		}
+	}
+}
 
 
 

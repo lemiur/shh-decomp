@@ -127,27 +127,27 @@ struct TSaveGameHeader
 
 
 
+inline TSessionPreview::TSessionPreview(const char* fileName, const char* displayName, int deviceId, TSessionDateTime& dateTime, const unsigned char* headerData) // FUNCTION: SHH 0x10c143b0
+{
+	m_deviceId = deviceId;
+	m_dateTime = dateTime;
 
 
+	ASSERTMSG(StrLen(fileName) <= MAX_FILE_NAME_LENGTH, TString("Attempting to create a file name too long in lenght"));
+	StrCpy(m_fileName, fileName);
+	unsigned short buffer[MAX_DISPLAY_NAME_LENGTH];
+	int pos = 0;
+	for (const char* p = fileName; *p; ++p)
+	{
+		buffer[pos] = *p;
+		++pos;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		ASSERTMSG(pos < MAX_DISPLAY_NAME_LENGTH, TString("Attempting to create a display name too long in length."));
+	}
+	buffer[pos] = 0;
+	MemCpy(m_displayName, buffer, sizeof(m_displayName));
+	MemCpy(m_headerData, headerData, sizeof(m_headerData));
+}
 
 
 

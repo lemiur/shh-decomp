@@ -1116,7 +1116,7 @@ bool TTrivialMemoryPool::PoolAllowsFree() // FUNCTION: SHH 0x101021b0
 
 
 
-bool TTrivialMemoryPool::FreeFromPool(void* pData) // STUB: SHH 0x101021e0 // The breakpoint local and aligned-header restoration use different stack slots.
+bool TTrivialMemoryPool::FreeFromPool(void* pData) // FUNCTION: SHH 0x101021e0
 {
 
 
@@ -1124,53 +1124,53 @@ bool TTrivialMemoryPool::FreeFromPool(void* pData) // STUB: SHH 0x101021e0 // Th
 		return false;
 
 	// The original leaves a breakpoint location for the selected free count.
-	static unsigned int breakOnFreeCount;
-	if (m_overview.m_frees == breakOnFreeCount)
+	static unsigned int freeCount;
+	if (m_overview.m_frees == freeCount)
 	{
-		int breakpoint = 1;
+		int _q = 1;
 	}
 
-	unsigned char* pBase = static_cast<unsigned char*>(m_pRawBlock);
-	unsigned char* pEnd = pBase + m_overview.m_absoluteLimit;
+	unsigned int start = reinterpret_cast<unsigned int>(m_pRawBlock);
+	unsigned int end = start + m_overview.m_absoluteLimit;
 
-	if (pData >= pBase && pData < pEnd)
+	if (reinterpret_cast<unsigned int>(pData) >= start && reinterpret_cast<unsigned int>(pData) < end)
 	{
-		TAllocationNode* pNode = reinterpret_cast<TAllocationNode*>(pData) - 1;
-		if (pNode->m_header != ALLOCATION_HEADER)
+		TAllocationNode* pFreeNode = reinterpret_cast<TAllocationNode*>(pData) - 1;
+		if (pFreeNode->m_header != ALLOCATION_HEADER)
 			return false;
-		if (!(pNode->m_flags & FLAG_InUse))
+		if (!(pFreeNode->m_flags & FLAG_InUse))
 			return false;
-		if (pNode->m_pNext && pNode->m_pNext->m_header != ALLOCATION_HEADER)
+		if (pFreeNode->m_pNext && pFreeNode->m_pNext->m_header != ALLOCATION_HEADER)
 			return false;
-		if (pNode->m_pPrev && pNode->m_pPrev->m_header != ALLOCATION_HEADER)
+		if (pFreeNode->m_pPrev && pFreeNode->m_pPrev->m_header != ALLOCATION_HEADER)
 			return false;
 
-		TAllocationNode* pFreeNode = reinterpret_cast<TAllocationNode*>(reinterpret_cast<unsigned char*>(pNode) - pNode->m_alignment);
-		if (pNode->m_alignment > 0)
+		TAllocationNode* pFreeNodeOrig = reinterpret_cast<TAllocationNode*>(reinterpret_cast<unsigned char*>(pFreeNode) - pFreeNode->m_alignment);
+		if (pFreeNode->m_alignment > 0)
 		{
-			TAllocationNode* pSavedNext = pNode->m_pNext;
-			TAllocationNode* pSavedPrev = pNode->m_pPrev;
-			if (pNode->m_pPrev)
-				pNode->m_pPrev->m_pNext = pFreeNode;
-			if (pNode->m_pNext)
-				pNode->m_pNext->m_pPrev = pFreeNode;
-			if (m_pAllocList == pNode)
-				m_pAllocList = pFreeNode;
+			TAllocationNode* pNext = pFreeNode->m_pNext;
+			TAllocationNode* pPrev = pFreeNode->m_pPrev;
+			if (pFreeNode->m_pPrev)
+				pFreeNode->m_pPrev->m_pNext = pFreeNodeOrig;
+			if (pFreeNode->m_pNext)
+				pFreeNode->m_pNext->m_pPrev = pFreeNodeOrig;
+			if (m_pAllocList == pFreeNode)
+				m_pAllocList = pFreeNodeOrig;
 
 			TAllocationNode cacheNode;
-			MemCpy(&cacheNode, pNode, sizeof(cacheNode));
-			MemCpy(pFreeNode, &cacheNode, sizeof(cacheNode));
-			pFreeNode->m_pPrev = pSavedPrev;
-			pFreeNode->m_pNext = pSavedNext;
+			MemCpy(&cacheNode, pFreeNode, sizeof(cacheNode));
+			MemCpy(pFreeNodeOrig, &cacheNode, sizeof(cacheNode));
+			pFreeNodeOrig->m_pPrev = pPrev;
+			pFreeNodeOrig->m_pNext = pNext;
 		}
 
-		int sizeIncludingAlignment = pFreeNode->m_size;
-		int size = sizeIncludingAlignment - pFreeNode->m_alignment;
+		unsigned int sizeWithAlignment = pFreeNodeOrig->m_size;
+		unsigned int size = sizeWithAlignment - pFreeNodeOrig->m_alignment;
 		++m_overview.m_frees;
 		m_overview.m_bytesUsed -= size;
-		m_overview.m_bytesUsed_IncludingAlignment -= sizeIncludingAlignment;
-		m_overview.m_bytesAvail += sizeIncludingAlignment;
-		ConsolidateFreeNode(pFreeNode);
+		m_overview.m_bytesUsed_IncludingAlignment -= sizeWithAlignment;
+		m_overview.m_bytesAvail += sizeWithAlignment;
+		ConsolidateFreeNode(pFreeNodeOrig);
 		return true;
 	}
 	return false;

@@ -15,6 +15,17 @@
 #include "StdRTTI.h"
 #include "../../Slayer/StdAudio/Compat/TSoundAPI.h"
 #include "GObjects/ICinematicsManager.h"
+#include "../../Slayer/Engine/eGraphics/Scene/RndWorld.h"
+#include "../../Slayer/Engine/eGraphics/Scene/RndSector.h"
+#include "../../Slayer/Engine/eGraphics/Scene/RndScene.h"
+#include "../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
+#include "../../Slayer/Engine/eGraphics/Geometry/RndIMM.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../../Slayer/StdGlobal/StdGlobalLocalizedText.h"
+#include "../../Slayer/StdGlobal/StdGlobalIDStringTable.h"
+#include "TGCoreInterface.h"
+#include "../GMesh/GMMesh.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
 struct TRTTI;
 struct TMovieMesh;
 // GLOBAL: SHH 0x11a95aac
@@ -141,6 +152,68 @@ void TMovieMesh::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10373
 	{
 		pScriptDef->Prop_AddStrList("Mesh Names", m_dSubMeshList, 256, 0);
 	}
+}
+
+bool TMovieMesh::Setup() // FUNCTION: SHH 0x10373d80
+{
+	TResource<TRndModel> pRndModel;
+	if (m_pMesh && m_SceneMeshName.Length())
+		return false;
+
+	m_dSubMesh.Clear();
+
+	unsigned short meshIndex;
+
+	if (m_pMesh)
+	{
+		if (m_pMesh->Mesh())
+			pRndModel = m_pMesh->Mesh()->m_pModel;
+
+		if (pRndModel.IsResourceValid())
+		{
+			if (m_dSubMeshList.Length())
+			{
+				for (int i = 0, listLength = m_dSubMeshList.Length(); i < listLength; ++i)
+				{
+					if (pRndModel->GetMesh(TIDString(m_dSubMeshList[i]), meshIndex))
+					{
+						m_dSubMesh.Add(pRndModel->GetMesh(meshIndex));
+					}
+				}
+			}
+			else
+			{
+				for (int i = 0, listLength = pRndModel->GetNumMeshes(); i < listLength; ++i)
+				{
+					m_dSubMesh.Add(pRndModel->GetMesh(i));
+				}
+			}
+		}
+	}
+	else if (m_SceneMeshName.Length() && TRndWorld::GetWorld().IsPtrValid())
+	{
+		int indexofColon = m_SceneMeshName.FindNext(":", 0, false);
+		TString sectorName = m_SceneMeshName.Mid(0, indexofColon);
+		TString meshName = m_SceneMeshName.Mid(indexofColon + 1, m_SceneMeshName.Length() - indexofColon - 1);
+
+		TResource<TRndSector> pSector = TRndWorld::GetWorld()->GetSectorByName(TIDString(sectorName));
+		if (pSector.IsPtrValid())
+		{
+			for (int i = 0, listLength = pSector->GetModelCount(); i < listLength; ++i)
+			{
+				pRndModel = pSector->GetModel(i);
+				if (pRndModel.IsPtrValid() && pRndModel->GetMesh(TIDString(meshName), meshIndex))
+				{
+					m_dSubMesh.Add(pRndModel->GetMesh(meshIndex));
+					break;
+				}
+			}
+		}
+	}
+
+	if (m_dSubMesh.Length() == 0)
+		return false;
+	return true;
 }
 
 IMovieTrigger::IMovieTrigger() // FUNCTION: SHH 0x10374340
@@ -317,145 +390,120 @@ void IMovieTrigger::QueryMessages(TArray<TString>& dMessageList) // FUNCTION: SH
 	dMessageList.Add("ResumeMovie");
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IMovieTrigger::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10374e80
+{
+	Parent::Tick(params);
+
+	if (m_bFadeOnEnd)
+	{
+		if (IsMoviePlaying())
+		{
+			float fFrameRate = m_pMovieInterface->GetFrameRate();
+			float fEndTime = m_pMovieInterface->GetNumFrames() / fFrameRate;
+			float fCurrentTime = m_pMovieInterface->GetCurrentFrameNumber() / fFrameRate;
+
+			if (fEndTime - fCurrentTime <= m_endFadeInTime && !m_bIsFadingOnEnd && !m_bLooping)
+			{
+				TRGBA fadeColor(m_endFadeColor);
+				static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->GetFader().SetUpFade(m_endFadeOutTime, fadeColor);
+				m_bIsFadingOnEnd = true;
+				m_fadingInTicks = m_numHoldFadeOutTicks;
+			}
+		}
+
+		if (m_fadingInTicks >= 0 && !static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->GetFader().IsFading())
+		{
+			if (m_fadingInTicks == 0)
+			{
+				TRGBA fadeColor(m_endFadeColor);
+				fadeColor.a = 0.0f;
+				static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->GetFader().SetUpFade(m_endFadeInTime, fadeColor);
+				m_fadingInTicks = -1;
+				m_bIsFadingOnEnd = false;
+
+				if (!m_stoppedOnce)
+				{
+					StopMovie();
+					if (m_pTriggerWhenFinished)
+						GlobalSendTrigger(m_pTriggerWhenFinished, false, 0, 0, 0, 0);
+					SetManagerFlags(managerFlags & ~MANAGERFLAG_UNK8);
+				}
+			}
+			else
+			{
+				--m_fadingInTicks;
+			}
+		}
+	}
+
+	if (m_bIsFadingOnStart)
+	{
+		if (m_fadingInTicks >= 0 && !static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->GetFader().IsFading())
+		{
+			if (m_fadingInTicks == 0)
+			{
+				PlayMovie();
+				TRGBA fadeColor(m_startFadeColor);
+				fadeColor.a = 0.0f;
+				static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->GetFader().SetUpFade(m_endFadeInTime, fadeColor);
+				m_fadingInTicks = -1;
+				m_bIsFadingOnStart = false;
+			}
+			else
+			{
+				--m_fadingInTicks;
+			}
+		}
+	}
+
+	if (!IsMovieLoaded())
+		return;
+
+	if (IsMoviePlaying() && m_pMovieInterface)
+		m_pMovieInterface->SetVolumeAllTracks(IStandard->base.pIF->pDynamicParams->soundVolumeFX);
+
+	if (IsMovieFinished() && !m_bFadeOnEnd)
+	{
+		StopMovie();
+		if (m_pTriggerWhenFinished)
+			GlobalSendTrigger(m_pTriggerWhenFinished, false, 0, 0, 0, 0);
+		return;
+	}
+
+	if (m_pMovieInterface->IsPaused())
+		return;
+
+	m_elapsedTime += params.elapsed;
+
+	if (m_dSubtitleLines.Length() && m_currentSubtitle < m_dSubtitleLines.Length())
+	{
+		if (m_elapsedTime > m_dSubtitleLines[m_currentSubtitle].m_startTime)
+		{
+			TMovieSubtitleManager::TLineEntry& thisLine = m_dSubtitleLines[m_currentSubtitle];
+			TGCoreInterface::GetGCoreInterface()->DisplayDialogText(0,
+				IStandard->base.pIF->pStringTable->GetLocalText(TIDString(IStandard->base.pIF->pMovieSubtitleManager->String(thisLine.m_speaker)), 0),
+				IStandard->base.pIF->pStringTable->GetLocalText(thisLine.m_stringID, 0),
+				0, 0, 0, thisLine.m_duration);
+			++m_currentSubtitle;
+		}
+	}
+
+	if (CheckUserInput())
+	{
+		UnTrigger();
+		return;
+	}
+
+	if (m_bLooping == true && m_lastFrame == (int)m_pMovieInterface->GetCurrentFrameNumber())
+	{
+		m_pMovieInterface->Seek((unsigned int)m_firstFrame);
+	}
+
+	if (!IsFullScreen())
+		UpdateMeshListFromMovie();
+	else
+		TRndPlaybackInterface::GetFullscreenQuadGeometry()->AddToRenderList(TRndScene::GetDefaultUI2DListID(), -1);
+}
 
 
 
@@ -473,54 +521,6 @@ void IMovieTrigger::LoadMovie() // FUNCTION: SHH 0x103759a0
 		m_pMovieInterface->SetSoundEnabled(bSoundEnabled);
 	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

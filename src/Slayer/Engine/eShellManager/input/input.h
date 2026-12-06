@@ -74,9 +74,9 @@ struct __declspec(align(16)) TInputData
 	}
 	void SetKeyState(const unsigned char keyID, const bool onOff);
 	void JoyLX(float value) { CONTROLLER.m_rJoyLX = MapFloat(value); }
-	void JoyLY(float value) { CONTROLLER.m_rJoyLY = MapFloat(value); }
+	void JoyLY(float value) { CONTROLLER.m_rJoyLY = MapFloat(value); } void JoyLZ(float value) { CONTROLLER.m_rJoyLZ = MapFloat(value); }
 	void JoyRX(float value) { CONTROLLER.m_rJoyRX = MapFloat(value); }
-	void JoyRY(float value) { CONTROLLER.m_rJoyRY = MapFloat(value); }
+	void JoyRY(float value) { CONTROLLER.m_rJoyRY = MapFloat(value); } void JoyRZ(float value) { CONTROLLER.m_rJoyRZ = MapFloat(value); }
 	void SetControllerButtonValue(int index, float value)
 	{
 		CONTROLLER.m_rgrButtons[index] = static_cast<unsigned char>(value * 255.0f);
@@ -339,7 +339,7 @@ inline unsigned char TInputData::MapFloat(float f) // FUNCTION: SHH 0x10f47cc0
 inline float TInputData::MapChar(unsigned char c)
 {
 	static const float DIV_255 = 1.0f / 255.0f;
-	return static_cast<float>((static_cast<double>(DIV_255) * static_cast<float>(c)) * 2.0 - 1.0);
+	return static_cast<float>(c) * DIV_255 * 2.0f - 1.0f;
 }
 
 

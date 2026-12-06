@@ -31,7 +31,7 @@ public:
 	unsigned char m_sortingGroup;
 	TRndParticleInstanceAttributes m_instanceAttributes;
 	TRndParticleGeom(bool bIsLit, bool bAllocFromPool);
-	virtual ~TRndParticleGeom();
+	virtual ~TRndParticleGeom() {}
 	static void operator delete(void* p);
 	static void operator delete(void*, const char*, int);
 	static void operator delete[](void*);

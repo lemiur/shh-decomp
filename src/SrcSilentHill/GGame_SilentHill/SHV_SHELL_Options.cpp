@@ -1,18 +1,45 @@
 // include: c:\slayer\pc\slayer\stdos
 #include "SHV_SHELL_Options.h"
+#include "SHV_ControllerRemap.h"
 #include "SHV_SHELL_GameScript.h"
 #include "../../SrcCore/GCore/IUIManager.h"
 #include "../../Slayer/Engine/eGraphics/platform_specific/dx9/RndDriver_DX9.hpp"
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../SrcCore/GCore/UIScreenItems.h"
+#include "../../SrcCore/GCore/UIControllers.h"
 #include "StdMathInclude.h"
 #include "IRumbleRecorder.h"
 #include "CommandManager.h"
 #include "SHV_TSilentHillLoadSaveInterface.h"
 #include "StdAssert.h"
+#include "../../Slayer/Engine/eShellManager/gamemanager.h"
+#include "../../SrcCore/GCore/MouseCursor.h"
+#include "SHV_Main.h"
+#include "SHV_IRadio.h"
 namespace _UI
 {
+static const char* s_sliderHoverNames[Slider_Count] =
+{
+	"BrightnessSliderHover",
+	"MusicSliderHover",
+	"VoiceSliderHover",
+	"EffectsSliderHover",
+	"RadioSliderHover",
+	"BrightnessSliderHover",
+	"SensitivitySliderHover"
+};
+
+static const char* s_sliderBarHoverNames[Slider_Count] =
+{
+	"BrightnessSliderBarHover",
+	"MusicSliderBarHover",
+	"VoiceSliderBarHover",
+	"EffectsSliderBarHover",
+	"RadioSliderBarHover",
+	"BrightnessSliderBarHover",
+	"SensitivitySliderBarHover"
+};
 // PC command values used by the options screen.
 enum
 {
@@ -187,6 +214,76 @@ void _UI::TUIOptionSliderScript::Init() // FUNCTION: SHH 0x10dac330
 {
 }
 
+bool _UI::TUIOptionSliderScript::Call(TIDString message) // FUNCTION: SHH 0x10dac340
+{
+	if (message == TIDStringLiteral("UpdateSliderList"))
+	{
+		UpdateSliderList();
+	}
+	else if (message == TIDStringLiteral("IncrementBrightness"))
+	{
+		IncrementSlider(Slider_Brightness, IStandard->base.pIF->pDynamicParams->gamma, -1.0f, 0.0f);
+		TRndDeviceManager::SetGammaAdjustment(IStandard->base.pIF->pDynamicParams->gamma);
+	}
+	else if (message == TIDStringLiteral("IncrementForceBrightness"))
+	{
+		IncrementSlider(Slider_ForceBrightness, IStandard->base.pIF->pDynamicParams->gamma, -1.0f, 0.0f);
+		TRndDeviceManager::SetGammaAdjustment(IStandard->base.pIF->pDynamicParams->gamma);
+	}
+	else if (message == TIDStringLiteral("IncrementMusic"))
+	{
+		IncrementSlider(Slider_MusicVolume, IStandard->base.pIF->pDynamicParams->soundVolumeMusic, 0.0f, 1.0f);
+	}
+	else if (message == TIDStringLiteral("IncrementVoice"))
+	{
+		IncrementSlider(Slider_VoiceVolume, IStandard->base.pIF->pDynamicParams->soundVolumeVoice, 0.0f, 1.0f);
+	}
+	else if (message == TIDStringLiteral("IncrementRadio"))
+	{
+		IncrementSlider(Slider_RadioVolume, ISilentHillRadio::s_globalRadioVolume, 0.0f, 1.0f);
+	}
+	else if (message == TIDStringLiteral("IncrementEffects"))
+	{
+		IncrementSlider(Slider_EffectsVolume, IStandard->base.pIF->pDynamicParams->soundVolumeFX, 0.0f, 1.0f);
+	}
+	else if (message == TIDStringLiteral("IncrementSensitivity"))
+	{
+		IncrementSlider(Slider_MouseSensitivity, IStandard->base.pIF->pDynamicParams->rMouseSpeed, 0.25f, 4.0f);
+	}
+	else if (message == TIDStringLiteral("DecrementBrightness"))
+	{
+		DecrementSlider(Slider_Brightness, IStandard->base.pIF->pDynamicParams->gamma, -1.0f, 0.0f);
+		TRndDeviceManager::SetGammaAdjustment(IStandard->base.pIF->pDynamicParams->gamma);
+	}
+	else if (message == TIDStringLiteral("DecrementForceBrightness"))
+	{
+		DecrementSlider(Slider_ForceBrightness, IStandard->base.pIF->pDynamicParams->gamma, -1.0f, 0.0f);
+		TRndDeviceManager::SetGammaAdjustment(IStandard->base.pIF->pDynamicParams->gamma);
+	}
+	else if (message == TIDStringLiteral("DecrementMusic"))
+	{
+		DecrementSlider(Slider_MusicVolume, IStandard->base.pIF->pDynamicParams->soundVolumeMusic, 0.0f, 1.0f);
+	}
+	else if (message == TIDStringLiteral("DecrementVoice"))
+	{
+		DecrementSlider(Slider_VoiceVolume, IStandard->base.pIF->pDynamicParams->soundVolumeVoice, 0.0f, 1.0f);
+	}
+	else if (message == TIDStringLiteral("DecrementRadio"))
+	{
+		DecrementSlider(Slider_RadioVolume, ISilentHillRadio::s_globalRadioVolume, 0.0f, 1.0f);
+	}
+	else if (message == TIDStringLiteral("DecrementEffects"))
+	{
+		DecrementSlider(Slider_EffectsVolume, IStandard->base.pIF->pDynamicParams->soundVolumeFX, 0.0f, 1.0f);
+	}
+	else if (message == TIDStringLiteral("DecrementSensitivity"))
+	{
+		DecrementSlider(Slider_MouseSensitivity, IStandard->base.pIF->pDynamicParams->rMouseSpeed, 0.25f, 4.0f);
+	}
+
+	return true;
+}
+
 _UI::TUIOptionSliderScript::TUIOptionSliderScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10dac290
 	: TUISilentHillScript(pMasterScript)
 {
@@ -253,18 +350,217 @@ void _UI::TUIVideoScript::Tick(float elapsed) // FUNCTION: SHH 0x10daeb90
 {
 }
 
-
-
-void _UI::TUIOptionSliderScript::UpdateSliderList() // STUB: SHH 0x10dad990
+void _UI::TUIVideoScript::ParseScriptMessage(TIDString scriptMessage) // STUB: SHH 0x10daeba0 (3063/3063, 1 extra 4-byte temp slot at ebp-0xd8 in DecrementResolution)
 {
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
+	if (scriptMessage == TIDStringLiteral("EnterMenu"))
+	{
+		ResetToCurrentValues();
+		UpdateText();
+	}
+	else if (scriptMessage == TIDStringLiteral("IncrementResolution"))
+	{
+		m_bSettingsChanged = true;
+		unsigned int prevRefresh = m_screenModes[m_resolutionIndex].m_refreshRates[m_refreshIndex];
+		m_resolutionIndex++;
+		if (m_resolutionIndex >= (unsigned int)m_screenModes.Length())
+			m_resolutionIndex = 0;
+		SetToPreviousRefresh(prevRefresh);
+		UpdateText();
+	}
+	else if (scriptMessage == TIDStringLiteral("DecrementResolution"))
+	{
+		m_bSettingsChanged = true;
+		unsigned int prevRefresh = m_screenModes[m_resolutionIndex].m_refreshRates[m_refreshIndex];
+		if (m_resolutionIndex > 0)
+			m_resolutionIndex--;
+		else
+			m_resolutionIndex = m_screenModes.Length() - 1;
+		SetToPreviousRefresh(prevRefresh);
+		UpdateText();
+	}
+	else if (scriptMessage == TIDStringLiteral("IncrementRefresh"))
+	{
+		m_bSettingsChanged = true;
+		m_refreshIndex++;
+		if (m_refreshIndex >= (unsigned int)m_screenModes[m_resolutionIndex].m_refreshRates.Length())
+			m_refreshIndex = 0;
+		UpdateText();
+	}
+	else if (scriptMessage == TIDStringLiteral("DecrementRefresh"))
+	{
+		m_bSettingsChanged = true;
+		if (m_refreshIndex > 0)
+			m_refreshIndex--;
+		else
+			m_refreshIndex = m_screenModes[m_resolutionIndex].m_refreshRates.Length() - 1;
+		UpdateText();
+	}
+	else if (scriptMessage == TIDStringLiteral("IncrementQuality"))
+	{
+		m_bSettingsChanged = true;
+		m_quality++;
+		if (m_quality >= 2)
+			m_quality = 0;
+		UpdateText();
+	}
+	else if (scriptMessage == TIDStringLiteral("DecrementQuality"))
+	{
+		m_bSettingsChanged = true;
+		if (m_quality > 0)
+			m_quality--;
+		else
+			m_quality = 1;
+		UpdateText();
+	}
+	else if (scriptMessage == TIDStringLiteral("AcceptSettings"))
+	{
+		if (IStandard->base.pIF->pDynamicParams->ScreenResWidth != (int)m_screenModes[m_resolutionIndex].m_width ||
+			IStandard->base.pIF->pDynamicParams->ScreenResHeight != (int)m_screenModes[m_resolutionIndex].m_height ||
+			IStandard->base.pIF->pDynamicParams->ScreenRefresh != (int)m_screenModes[m_resolutionIndex].m_refreshRates[m_refreshIndex] ||
+			IStandard->base.pIF->pDynamicParams->LowQualityShaders != (m_quality == 0))
+		{
+			g_ReloadVidRes = m_screenModes[m_resolutionIndex].m_width;
+			g_ReloadVidResH = m_screenModes[m_resolutionIndex].m_height;
+			g_ReloadRefresh = m_screenModes[m_resolutionIndex].m_refreshRates[m_refreshIndex];
+			g_ReloadLowQualityRendering = (m_quality == 0);
+			if (m_bSettingsChanged)
+			{
+				IStandard->base.pRelaunch(TString());
+			}
+			TGameManager::m_flags |= 1;
+		}
+	}
+}
 
-	// statement
-	// statement
+
+
+void _UI::TUIOptionSliderScript::Tick(float elapsed) // FUNCTION: SHH 0x10dad260
+{
+	if (!(unsigned char)IStandard->base.pIF->pDynamicParams->inputstream || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
+	{
+		const TCommandState& state = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetCommandState(
+			(unsigned char)IStandard->base.pIF->pDynamicParams->inputstream, 0x4f, false, 0);
+
+		if (!state.m_Info.m_on)
+			m_draggedSlider = -1;
+
+		if (state.m_Info.m_on && state.m_Info.m_FirstOn)
+		{
+			for (int i = 0; i < Slider_Count; ++i)
+			{
+				if (m_dSliderRightArrowList[i] &&
+					GetScriptInterface()->GetManager()->GetScreenList()->GetCurrentScreen()->GetName() == m_dSliderRightArrowList[i]->GetScreen()->GetName() &&
+					m_dSliderRightArrowList[i]->IsHovering())
+				{
+					m_draggedSlider = i;
+					break;
+				}
+			}
+
+			if (m_draggedSlider == -1)
+			{
+				for (int i = 0; i < Slider_Count; ++i)
+				{
+					if (m_dSliderLeftArrowList[i] &&
+						GetScriptInterface()->GetManager()->GetScreenList()->GetCurrentScreen()->GetName() == m_dSliderLeftArrowList[i]->GetScreen()->GetName() &&
+						m_dSliderLeftArrowList[i]->IsHovering())
+					{
+						m_draggedSlider = i;
+						break;
+					}
+				}
+			}
+		}
+
+		if (m_draggedSlider != -1 && state.m_Info.m_on)
+		{
+			float cursorX, cursorY;
+			static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->GetCursorPos(cursorX, cursorY);
+			cursorX = (float)(cursorX * 1280.0);
+			cursorY = (float)(cursorY * 720.0);
+			float value = (float)((cursorX - 221.0) / 294.0);
+			switch (m_draggedSlider)
+			{
+			case Slider_Brightness:
+			case Slider_ForceBrightness:
+				SetSlider((EOptionsScreenSliderType)m_draggedSlider, IStandard->base.pIF->pDynamicParams->gamma, value, -1.0f, 0.0f);
+				TRndDeviceManager::SetGammaAdjustment(IStandard->base.pIF->pDynamicParams->gamma);
+				break;
+			case Slider_MusicVolume:
+				SetSlider((EOptionsScreenSliderType)m_draggedSlider, IStandard->base.pIF->pDynamicParams->soundVolumeMusic, value, 0.0f, 1.0f);
+				break;
+			case Slider_VoiceVolume:
+				SetSlider((EOptionsScreenSliderType)m_draggedSlider, IStandard->base.pIF->pDynamicParams->soundVolumeVoice, value, 0.0f, 1.0f);
+				break;
+			case Slider_EffectsVolume:
+				SetSlider((EOptionsScreenSliderType)m_draggedSlider, IStandard->base.pIF->pDynamicParams->soundVolumeFX, value, 0.0f, 1.0f);
+				break;
+			case Slider_RadioVolume:
+				SetSlider((EOptionsScreenSliderType)m_draggedSlider, ISilentHillRadio::s_globalRadioVolume, value, 0.0f, 1.0f);
+				break;
+			case Slider_MouseSensitivity:
+				SetSlider((EOptionsScreenSliderType)m_draggedSlider, IStandard->base.pIF->pDynamicParams->rMouseSpeed, value, 0.25f, 4.0f);
+				break;
+			}
+		}
+	}
+}
+
+void _UI::TUIOptionSliderScript::UpdateSliderList() // FUNCTION: SHH 0x10dad990
+{
+	if (TManager_SilentHill::GameMode() == 0)
+	{
+		m_dOptionSliderList[Slider_Brightness] = rtti_cast<TUITextureScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("VideoScreen"))->GetScreenItem("BrightnessSlider"));
+		m_dOptionSliderList[Slider_ForceBrightness] = rtti_cast<TUITextureScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("BrightnessScreen"))->GetScreenItem("BrightnessSlider"));
+		m_dOptionSliderList[Slider_MouseSensitivity] = rtti_cast<TUITextureScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("MouseControlsScreen"))->GetScreenItem("SensitivitySlider"));
+	}
+	else
+	{
+		m_dOptionSliderList[Slider_Brightness] = rtti_cast<TUITextureScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("DisplayScreen"))->GetScreenItem("BrightnessSlider"));
+	}
+
+	m_dOptionSliderList[Slider_MusicVolume] = rtti_cast<TUITextureScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("DisplayScreen"))->GetScreenItem("MusicSlider"));
+	m_dOptionSliderList[Slider_VoiceVolume] = rtti_cast<TUITextureScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("DisplayScreen"))->GetScreenItem("VoiceSlider"));
+	m_dOptionSliderList[Slider_RadioVolume] = rtti_cast<TUITextureScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("DisplayScreen"))->GetScreenItem("RadioSlider"));
+	m_dOptionSliderList[Slider_EffectsVolume] = rtti_cast<TUITextureScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("DisplayScreen"))->GetScreenItem("EffectsSlider"));
+
+	for (int i = 0; i < Slider_Count; ++i)
+	{
+		if (i == Slider_Brightness && TManager_SilentHill::GameMode() == 0)
+		{
+			m_dSliderLeftArrowList[i] = rtti_cast<TUICursorHoverController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("VideoScreen"))->GetController(s_sliderBarHoverNames[i]));
+			m_dSliderRightArrowList[i] = rtti_cast<TUICursorHoverController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("VideoScreen"))->GetController(s_sliderHoverNames[i]));
+		}
+		else if (i == Slider_ForceBrightness && TManager_SilentHill::GameMode() == 0)
+		{
+			m_dSliderLeftArrowList[i] = rtti_cast<TUICursorHoverController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("BrightnessScreen"))->GetController(s_sliderBarHoverNames[i]));
+			m_dSliderRightArrowList[i] = rtti_cast<TUICursorHoverController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("BrightnessScreen"))->GetController(s_sliderHoverNames[i]));
+		}
+		else if (i == Slider_MouseSensitivity)
+		{
+			if (TManager_SilentHill::GameMode() == 0)
+			{
+				m_dSliderLeftArrowList[i] = rtti_cast<TUICursorHoverController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("MouseControlsScreen"))->GetController(s_sliderBarHoverNames[i]));
+				m_dSliderRightArrowList[i] = rtti_cast<TUICursorHoverController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("MouseControlsScreen"))->GetController(s_sliderHoverNames[i]));
+			}
+		}
+		else
+		{
+			m_dSliderLeftArrowList[i] = rtti_cast<TUICursorHoverController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("DisplayScreen"))->GetController(s_sliderBarHoverNames[i]));
+			m_dSliderRightArrowList[i] = rtti_cast<TUICursorHoverController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("DisplayScreen"))->GetController(s_sliderHoverNames[i]));
+		}
+	}
+
+	UpdateSlider(Slider_Brightness, (float)((IStandard->base.pIF->pDynamicParams->gamma - -1.0) / 1.0));
+	UpdateSlider(Slider_MusicVolume, (float)((IStandard->base.pIF->pDynamicParams->soundVolumeMusic - 0.0) / 1.0));
+	UpdateSlider(Slider_VoiceVolume, (float)((IStandard->base.pIF->pDynamicParams->soundVolumeVoice - 0.0) / 1.0));
+	UpdateSlider(Slider_RadioVolume, (float)((ISilentHillRadio::s_globalRadioVolume - 0.0) / 1.0));
+	UpdateSlider(Slider_EffectsVolume, (float)((IStandard->base.pIF->pDynamicParams->soundVolumeFX - 0.0) / 1.0));
+	UpdateSlider(Slider_MouseSensitivity, (float)((IStandard->base.pIF->pDynamicParams->rMouseSpeed - 0.25) / 3.75));
+	if (TManager_SilentHill::GameMode() == 0)
+	{
+		UpdateSlider(Slider_ForceBrightness, (float)((IStandard->base.pIF->pDynamicParams->gamma - -1.0) / 1.0));
+	}
 }
 
 void _UI::TUIOptionSliderScript::UpdateSlider(_UI::EOptionsScreenSliderType eType, float percent) // FUNCTION: SHH 0x10dae5f0
@@ -307,8 +603,15 @@ void _UI::TUIOptionSliderScript::DecrementSlider(_UI::EOptionsScreenSliderType e
 	UpdateSlider(eType, (currentValue - minValue) / (maxValue - minValue));
 }
 
-
-
+void _UI::TUIOptionSliderScript::SetSlider(_UI::EOptionsScreenSliderType eType, float& currentValue, float percent, float minValue, float maxValue) // FUNCTION: SHH 0x10dae830
+{
+	currentValue = minValue + (maxValue - minValue) * percent;
+	if (currentValue < minValue)
+		currentValue = minValue;
+	if (currentValue > maxValue)
+		currentValue = maxValue;
+	UpdateSlider(eType, (currentValue - minValue) / (maxValue - minValue));
+}
 
 _UI::TUIStartScript::TUIStartScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10db2420
 	: TUISilentHillScript(pMasterScript)
@@ -327,6 +630,12 @@ bool _UI::TUIStartScript::Call(TIDString message) // FUNCTION: SHH 0x10db2480
 
 void _UI::TUIStartScript::Tick(float elapsed) // FUNCTION: SHH 0x10db24f0
 {
+}
+
+void _UI::TUIStartScript::ParseScriptMessage(TIDString scriptMessage) // FUNCTION: SHH 0x10db2500
+{
+	if (scriptMessage == TIDStringLiteral("ExitGame"))
+		TGameManager::m_flags |= 1;
 }
 
 void _UI::TUIControlsScript::StartPolling(unsigned char command) // FUNCTION: SHH 0x10db21d0
@@ -424,6 +733,14 @@ void _UI::TUICursorScript::Tick(float elapsed) // FUNCTION: SHH 0x10dafdd0
 {
 }
 
+void _UI::TUICursorScript::ParseScriptMessage(TIDString scriptMessage) // FUNCTION: SHH 0x10dafde0
+{
+	if (scriptMessage == TIDStringLiteral("EnableCursor"))
+		IUIManager::Instance()->EnableCursor();
+	else if (scriptMessage == TIDStringLiteral("DisableCursor"))
+		IUIManager::Instance()->DisableCursor();
+}
+
 _UI::TUIControlsScript::TUIControlsScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10daff70
 	: TUISilentHillScript(pMasterScript)
 {
@@ -442,6 +759,227 @@ bool _UI::TUIControlsScript::Call(TIDString message) // FUNCTION: SHH 0x10dafff0
 {
 	ParseScriptMessage(message);
 	return true;
+}
+
+void _UI::TUIControlsScript::Tick(float elapsed) // FUNCTION: SHH 0x10db0060
+{
+	if (m_bPolling)
+	{
+		m_pollDelay -= elapsed;
+		if (m_pollDelay > 0.0f)
+			return;
+
+		unsigned char deviceIndex = 0;
+		if (static_cast<TCommandManager*>(TCommandManager::GetSingleton())->IsAnyKeyboardKeyDown())
+		{
+			if (static_cast<TCommandManager*>(TCommandManager::GetSingleton())->IsKeyBoardKeyDown(1))
+			{
+				StopPolling();
+				return;
+			}
+			unsigned char key = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetKeyboardKeyDown(deviceIndex);
+			RemapCommandWithBinding(m_polledCommand, 0, deviceIndex, 0, key);
+			StopPolling();
+		}
+		else if (static_cast<TCommandManager*>(TCommandManager::GetSingleton())->IsAnyMouseButtonDown())
+		{
+			unsigned char button = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetMouseButtonDown(deviceIndex);
+			RemapCommandWithBinding(m_polledCommand, 1, deviceIndex, 2, button);
+			StopPolling();
+		}
+		else if (static_cast<TCommandManager*>(TCommandManager::GetSingleton())->IsAnyControllerAxisMoving())
+		{
+			unsigned char axis = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetControllerAxisMoving(deviceIndex);
+			RemapCommandWithBinding(m_polledCommand, 2, deviceIndex, 1, axis);
+			StopPolling();
+		}
+		else if (static_cast<TCommandManager*>(TCommandManager::GetSingleton())->IsAnyControllerButtonDown())
+		{
+			unsigned char button = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetControllerButtonDown(deviceIndex);
+			RemapCommandWithBinding(m_polledCommand, 2, deviceIndex, 2, button);
+			StopPolling();
+		}
+	}
+}
+
+void _UI::TUIVideoScript::ResetToCurrentValues() // FUNCTION: SHH 0x10daf7a0
+{
+	m_resolutionIndex = 0;
+	m_refreshIndex = 0;
+	m_quality = 0;
+
+	unsigned int count = m_screenModes.Length();
+	for (unsigned int i = 0; i < count; ++i)
+	{
+		TScreenMode& mode = m_screenModes[i];
+		if ((unsigned int)IStandard->base.pIF->pDynamicParams->ScreenResWidth == mode.m_width &&
+			(unsigned int)IStandard->base.pIF->pDynamicParams->ScreenResHeight == mode.m_height)
+		{
+			m_resolutionIndex = i;
+			break;
+		}
+	}
+
+	for (int i = 0; i < m_screenModes[m_resolutionIndex].m_refreshRates.Length(); ++i)
+	{
+		if ((unsigned int)IStandard->base.pIF->pDynamicParams->ScreenRefresh == m_screenModes[m_resolutionIndex].m_refreshRates[i])
+		{
+			m_refreshIndex = i;
+			break;
+		}
+	}
+
+	if (IStandard->base.pIF->pDynamicParams->LowQualityShaders)
+		m_quality = 0;
+	else
+		m_quality = 1;
+}
+
+void _UI::TUIVideoScript::UpdateText() // FUNCTION: SHH 0x10daf990
+{
+	TScreenMode& curMode = m_screenModes[m_resolutionIndex];
+	TString str("%i x %i", curMode.m_width, curMode.m_height);
+	TUINonLocalizedTextScreenItem* pText = rtti_cast<TUINonLocalizedTextScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("VideoScreen"))->GetScreenItem("ResolutionValueText"));
+	pText->SetNonLocalizedText(str);
+
+	str.Set("%i Hz", curMode.m_refreshRates[m_refreshIndex]);
+	pText = rtti_cast<TUINonLocalizedTextScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("VideoScreen"))->GetScreenItem("RefreshValueText"));
+	pText->SetNonLocalizedText(str);
+
+	TUITextScreenItem* pScreenItem = rtti_cast<TUITextScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("VideoScreen"))->GetScreenItem("QualityValueText"));
+	if (m_quality == 0)
+		pScreenItem->SetText(TIDStringLiteral("IDS_SHELL_QUALITY_MEDIUM"));
+	else
+		pScreenItem->SetText(TIDStringLiteral("IDS_SHELL_QUALITY_HIGH"));
+}
+
+void _UI::TUIControlsScript::UpdateText() // FUNCTION: SHH 0x10db1c30
+{
+	static const TIDString s_bindTextNames[24] = {
+		TIDStringLiteral("MoveForwardBindText"),
+		TIDStringLiteral("MoveBackBindText"),
+		TIDStringLiteral("StrafeRightBindText"),
+		TIDStringLiteral("StrafeLeftBindText"),
+		TIDStringLiteral("UseBindText"),
+		TIDStringLiteral("TargetBindText"),
+		TIDStringLiteral("LightAttackBindText"),
+		TIDStringLiteral("HeavyAttackBindText"),
+		TIDStringLiteral("DodgeBindText"),
+		TIDStringLiteral("ReloadBindText"),
+		TIDStringLiteral("NextWeaponBindText"),
+		TIDStringLiteral("PrevWeaponBindText"),
+		TIDStringLiteral("WeaponsBindText"),
+		TIDStringLiteral("InventoryBindText"),
+		TIDStringLiteral("MapBindText"),
+		TIDStringLiteral("FlashlightBindText"),
+		TIDStringLiteral("LookBindText"),
+		TIDStringLiteral("LookUpBindText"),
+		TIDStringLiteral("LookDownBindText"),
+		TIDStringLiteral("TurnLeftBindText"),
+		TIDStringLiteral("TurnRightBindText"),
+		TIDStringLiteral("WalkBindText"),
+		TIDStringLiteral("PauseBindText"),
+		TIDStringLiteral("FireBindText"),
+	};
+	static const unsigned char s_commands[24] = {
+		0, 1, 3, 2, 34, 7, 5, 4, 6, 63, 29, 28,
+		10, 8, 9, 26, 68, 91, 92, 89, 90, 11, 22, 24,
+	};
+	const int kNumCommands = 24;
+	TInputStream* pStream = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetInputStream(IStandard->base.pIF->pDynamicParams->inputstream);
+	if (!pStream)
+		return;
+	unsigned char device = 3;
+	unsigned char devIdx = 0xff;
+	unsigned char eObject = 3;
+	for (int i = 0; i < kNumCommands; ++i)
+	{
+		TUINonLocalizedTextScreenItem* pText = rtti_cast<TUINonLocalizedTextScreenItem>(
+			GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(
+				GetScriptInterface()->GetManager()->GetScreenList()->GetCurrentScreen()->GetName())->GetScreenItem(s_bindTextNames[i]));
+		if (pText)
+		{
+			unsigned char command = s_commands[i];
+			if ((command == 0x59 || command == 0x5a) && !IStandard->base.pIF->pStaticParams->totallySweetHack_CamX)
+				command = 0x13;
+			if ((command == 0x5b || command == 0x5c) && !IStandard->base.pIF->pStaticParams->totallySweetHack_CamY)
+				command = 0x14;
+			unsigned char binding = static_cast<ISilentHillControllerRemapManager*>(ISilentHillControllerRemapManager::GetSingleton())->GetCurrentBinding(m_controllerType, command, device, devIdx, eObject);
+			pText->SetNonLocalizedText(TString(static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetPrettyObjectBindString(eObject, binding)));
+			if (m_bPolling && m_polledCommand == s_commands[i])
+				pText->SetTextColorName(TIDStringLiteral("Green"));
+			else
+				pText->SetTextColorName(TIDStringLiteral("InventoryYellow"));
+		}
+	}
+}
+
+void _UI::TUIControlsScript::RemapCommandWithBinding(unsigned char command, unsigned char device, unsigned char deviceIndex, unsigned char object, unsigned char binding) // FUNCTION: SHH 0x10db2250
+{
+	if (device != 3)
+	{
+		if (command == 0x59 || command == 0x5a)
+		{
+			if (object == 1)
+			{
+				IStandard->base.pIF->pStaticParams->totallySweetHack_CamX = false;
+				command = 0x13;
+				RemapCommandWithBinding(0x59, 3, 0, 0, 0);
+				RemapCommandWithBinding(0x5a, 3, 0, 0, 0);
+			}
+			else
+			{
+				IStandard->base.pIF->pStaticParams->totallySweetHack_CamX = true;
+			}
+		}
+		if (command == 0x5b || command == 0x5c)
+		{
+			if (object == 1)
+			{
+				IStandard->base.pIF->pStaticParams->totallySweetHack_CamY = false;
+				command = 0x14;
+				RemapCommandWithBinding(0x5b, 3, 0, 0, 0);
+				RemapCommandWithBinding(0x5c, 3, 0, 0, 0);
+			}
+			else
+			{
+				IStandard->base.pIF->pStaticParams->totallySweetHack_CamY = true;
+			}
+		}
+	}
+	static_cast<ISilentHillControllerRemapManager*>(ISilentHillControllerRemapManager::GetSingleton())->RemapCommand(m_controllerType, command, device, deviceIndex, object, binding);
+	UpdateText();
+	if (m_controllerType == 1)
+	{
+		static const unsigned char s_linkedCommands[11][4] = {
+			{ 0, 44, 93, 93 },
+			{ 1, 45, 93, 93 },
+			{ 3, 43, 93, 93 },
+			{ 2, 42, 93, 93 },
+			{ 34, 46, 93, 93 },
+			{ 4, 54, 93, 93 },
+			{ 6, 49, 93, 93 },
+			{ 10, 50, 93, 93 },
+			{ 8, 51, 93, 93 },
+			{ 9, 55, 93, 93 },
+			{ 22, 48, 69, 93 },
+		};
+		const int kMaxLinked = 3;
+		const int kNumRows = 11;
+		for (int i = 0; i < kNumRows; ++i)
+		{
+			if (command == s_linkedCommands[i][0])
+			{
+				for (int j = 1; j < kMaxLinked + 1; ++j)
+				{
+					if (s_linkedCommands[i][j] != 0x5d)
+					{
+						static_cast<ISilentHillControllerRemapManager*>(ISilentHillControllerRemapManager::GetSingleton())->RemapCommand(m_controllerType, s_linkedCommands[i][j], device, deviceIndex, object, binding);
+					}
+				}
+			}
+		}
+	}
 }
 
 // Compiler-generated in this object:
