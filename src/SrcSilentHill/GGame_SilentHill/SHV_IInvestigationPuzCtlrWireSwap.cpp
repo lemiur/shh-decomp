@@ -238,7 +238,7 @@ void IInvestigationPuzzle_WireSwap::GrabSnapshot() // FUNCTION: SHH 0x10e8d550
 		m_Snapshot.Add(pWire->m_to);
 	}
 }
-bool IInvestigationPuzzle_WireSwap::Swap(const TXML2DGridLocation& from, const TXML2DGridLocation& to) // STUB: SHH 0x10e8d5d0
+bool IInvestigationPuzzle_WireSwap::Swap(const TXML2DGridLocation& from, const TXML2DGridLocation& to) // FUNCTION: SHH 0x10e8d5d0
 {
 	TXMLWirePuzzleWireData* pToWire = GetPuzzleControllerData()->GetWireByToLocation(to);
 	TXMLWirePuzzleWireData* pFromWire = GetPuzzleControllerData()->GetWire(from);
@@ -253,7 +253,7 @@ bool IInvestigationPuzzle_WireSwap::Swap(const TXML2DGridLocation& from, const T
 		LastSwapFrom.SetInvalidLocation();
 	}
 
-	if (LastSwapFrom.IsValidLocation() && (!(LastSwapFrom == from) || !(LastSwapTo == to)))
+	if (LastSwapFrom.IsValidLocation() && (LastSwapFrom != from || LastSwapTo != to))
 	{
 		TXML2DGridLocation undofrom = LastSwapFrom;
 		TXML2DGridLocation undoto = m_startingLocationTo;

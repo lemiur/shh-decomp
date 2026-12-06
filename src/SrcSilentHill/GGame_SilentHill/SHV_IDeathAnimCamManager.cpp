@@ -6,12 +6,12 @@
 #include "../../SrcCore/GScriptCore/Scripting.h"
 #include "ICameraAnim.h"
 #include "GO.h"
-
-
-
-
-
-
+#include "SHV_ICharacterSilentHill.h"
+#include "../../SrcCore/GMesh/GMMesh.h"
+#include "../../SrcCore/GMesh/GMAnimMeshAHO.h"
+#include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "../../Slayer/Standard/PC/StdMathVector_pc.hpp"
+#include "../../Slayer/Standard/PC/StdMathMatrix_pc.hpp"
 
 
 INSTANCE_IMPLEMENT(IDeathCamAnimManager, IObject) // FUNCTION: SHH 0x10d32c90 // FUNCTION: SHH 0x10d32ca0 // FUNCTION: SHH 0x10d32cb0 // FUNCTION: SHH 0x10d32cc0 // FUNCTION: SHH 0x10d32cd0
@@ -96,60 +96,60 @@ template void TArray<TDeathCamSpecification*>::Clear();
 template void TArray<TDeathCamSpecification*>::OnHeapSwitch();
 template void TArray<TDeathCamSpecification*>::OnHeapReset();
 
-// STUB: SHH 0x10d33070 ?IsObscured@TAvailableCamera@TDeathCamSpecification@@QAE_NPAUICharacter@@@Z // Recover the camera collision and visibility tests.
-// ---------------------------------------------------------------------------
-// Padding to line 191 for Play's ASSERT(FALSE).
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TDeathCamSpecification::TAvailableCamera::IsObscured(ICharacter* pCharacter) // FUNCTION: SHH 0x10d33070
+{
+	IAnimCamManager* pAnimCam = static_cast<IAnimCamManager*>(IAnimCamManager::GetSingleton());
+	float duration = pAnimCam->GetDuration(m_handle);
+	float dt = 0.03f;
+	float minMoveSq = 36.0f;
+	float maxDt = 0.1f;
+	TMatrix4 camMtx; camMtx.Identity();
+	TMatrix4 lastCamMtx; lastCamMtx.Identity();
+	float lastCheckTime = 0.0f;
+	for (float t = 0.0f; t < duration; t += dt)
+	{
+		float camFOV = 0.0f;
+		TMatrix4 rootTM;
+		TAnimationAPI::Skel_GetBoneTransformInWorldSpace(pCharacter->m_pMesh->GetSkelInst(), 0, rootTM);
+		rootTM.rl *= pCharacter->Render_GetScale();
+		TMatrix4 charTM(pCharacter->Mtx_GetWorld());
+		charTM.rl += pCharacter->Render_GetOffset();
+		TVector expectedPos; expectedPos = charTM.rl;
+		TMatrix4 newMat;
+		newMat = rootTM * charTM;
+		TMatrix4 relTM;
+		static_cast<IAnimCamManager*>(IAnimCamManager::GetSingleton())->GetTimeData(m_handle, t, relTM, camFOV, 0);
+		relTM.rl *= pCharacter->Render_GetScale();
+		newMat.rl += (pCharacter->Mtx_GetPosition() + pCharacter->Render_GetOffset()) - expectedPos;
+		relTM *= newMat;
+		camMtx = relTM;
+		TMatrix4 mtxChar;
+		mtxChar = newMat;
+		TVector diff = camMtx.rl - lastCamMtx.rl;
+		ICharacterSilentHill* pCharSH = rtti_cast<ICharacterSilentHill>(pCharacter); // R36: unused local kept by /Od
+		if (diff.LengthSquared() >= minMoveSq ||
+			lastCamMtx == TMatrix4::IDENTITY ||
+			(t - lastCheckTime) >= maxDt ||
+			t >= duration - 0.1f)
+		{
+			TCollision coll;
+			IObject* pHitObject = 0;
+			if (TGO::TestCollision_LineTrace(coll, mtxChar.rl, camMtx.rl, 10.0f, 0x6001c, &pHitObject, 0))
+			{
+				Log(TString("death cam failed collision check: t=%.3f p1=<%.3f %.3f %.3f> p2=<%.3f %.3f %.3f>",
+					t, camMtx.rl.x, camMtx.rl.y, camMtx.rl.z, mtxChar.rl.x, mtxChar.rl.y, mtxChar.rl.z));
+				if (pHitObject != pCharacter)
+				{
+					Log(TString("TDeathCamSpecification::TAvailableCamera::IsObscured(): %s cannot be played because character would be obscured.", m_pszCameraCinName));
+					return true;
+				}
+			}
+			lastCamMtx = camMtx;
+			lastCheckTime = dt; // R36: original stores dt instead of t (same as IAnimCamManager::GetTotalObscuredTime)
+		}
+	}
+	return false;
+}
 
 
 

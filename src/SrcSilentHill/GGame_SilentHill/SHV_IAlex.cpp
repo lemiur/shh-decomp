@@ -3,7 +3,7 @@
 #include "SHV_IAlex.h"
 struct TRndLight;
 struct IPointSpawnPlayer;
-
+// include: c:\slayer\PC\Slayer\StdOS
 // FUNCTION: SHH 0x10cd1a70 ?Contains@?$TArray@PAUTRndLight@@@@QBE_NABQAUTRndLight@@@Z
 // FUNCTION: SHH 0x10cd1ad0 ?Clear@?$TArray@UTSwarmBone@TSwarmAttachmentManager@@@@QAEXXZ
 // FUNCTION: SHH 0x10cd1b60 ??0?$TArray@PAUIPointSpawnPlayer@@@@QAE@XZ
@@ -616,142 +616,142 @@ void IAlex::XML_Serialize(InstanceTemplates::TXMLPropertyTemplate& t) // FUNCTIO
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "../../SrcCore/GCore/GObjects/CharScriptImplement.h"
+#include "../../SrcCore/GCore/GObjects/GCharGrappling.h"
+#include "../../SrcCore/GCore/GObjects/TargetFinder.h"
+#include "../../SrcCore/GCore/ScriptSequenceEditor.h"
+#include "SHV_TSilentHillLoadSaveInterface.h"
+void IAlex::Singleton_OnMapEvent(const char* szMapName, IObject::EMapEvent eEvent, unsigned int flags) // STUB: SHH 0x10ccb830
+{
+	if (eEvent == MAPEVENT_Unload)
+	{
+		TFlashlightOmniProperties* pOmni = m_LightFlashlight.GetOmniProperties();
+		if (pOmni)
+			pOmni->RemoveFromRenderLists();
+		m_LightFlashlight.OnMapUnload();
+		m_LightFlashlight.HandleModelDestruction(m_pMesh->m_pModel.GetPtr());
+
+		Mtx_SetWorld(TMatrix4::IDENTITY, true);
+		TGO::Hier_SetParent(0, this);
+		m_script->m_scriptData->m_pTargetFinder->SetTarget(-1);
+		static_cast<IWoundManager*>(IWoundManager::GetSingleton())->ResetCharacterWounds(this, true);
+		m_headtrackmgr.GetTargetSelector().Reset();
+
+		if (m_pInventory)
+		{
+			for (int i = m_pInventory->Items().Length() - 1; i >= 0; --i)
+			{
+				IPickup* pPickup = m_pInventory->Items().At(i);
+				if (!Mem_DataIsInGlobalHeap(pPickup))
+				{
+					pPickup->SetAttachment(0);
+					pPickup->SetAttachment2(0);
+					m_pInventory->Remove(pPickup);
+				}
+				else if (pPickup->Mesh())
+				{
+					pPickup->Mesh()->FreeLevelData();
+				}
+			}
+		}
+
+		if (m_pMesh)
+			m_pMesh->FreeLevelData();
+
+		if (pScriptData && pScriptData->m_grappleManager)
+			pScriptData->m_grappleManager->Reset();
+
+		if (!Mem_DataIsInGlobalHeap(m_lastReaction))
+		{
+			delete m_lastReaction;
+			m_lastReaction = 0;
+		}
+		if (!Mem_DataIsInGlobalHeap(DLG.m_charTable))
+		{
+			delete DLG.m_charTable;
+			DLG.m_charTable = 0;
+		}
+
+		m_health.isDead = false;
+		m_isDeathInitiated = false;
+
+		if (Inventory())
+			Inventory()->SetLastHeld(0);
+
+		m_script->OnMapUnload();
+		TInGameSequenceEditor::Cleanup();
+		TGMMesh::OnMapUnload();
+		m_pInteractiveMesh = 0;
+
+		if (m_pMesh && m_pMesh->m_pModel.IsPtrValid())
+		{
+			TRndModel* pModel = m_pMesh->m_pModel.GetPtr();
+			pModel->RemoveVisualHintFromMaterial(TResource<TRndMaterial>::Null, RND_VISUALHINT_ADDLIGHT);
+			pModel->RemoveVisualHintFromMaterial(TResource<TRndMaterial>::Null, RND_VISUALHINT_LIGHTBATCH);
+		}
+
+		m_notifiedKillerOfDeath = false;
+		m_timeSinceDeathInitiated = 0.0f;
+
+		if (m_pCostumeModel.IsPtrValid() && (m_pCostumeModel.GetResourceBase()->m_flags & RESOURCEFLAG_UNLOCK_DURING_MAP_UNLOAD))
+		{
+			m_LightFlashlight.HandleModelDestruction(m_pCostumeModel.GetPtr());
+			m_pCostumeModel->VisualHint_RemoveLights();
+			m_pCostumeModel->RemoveFromAllRenderLists();
+			m_pCostumeModel.Free(false);
+			m_pCostumeModel = 0;
+		}
+
+		if (m_pSecondaryModel.IsPtrValid() && (m_pSecondaryModel.GetResourceBase()->m_flags & RESOURCEFLAG_UNLOCK_DURING_MAP_UNLOAD) && !Mem_DataIsInGlobalHeap(m_pSecondaryModel.GetPtr()))
+		{
+			m_LightFlashlight.HandleModelDestruction(m_pSecondaryModel.GetPtr());
+			m_pSecondaryModel->VisualHint_RemoveLights();
+			m_pSecondaryModel->RemoveFromAllRenderLists();
+			m_pSecondaryModel.Free(false);
+			m_pSecondaryModel = 0;
+		}
+
+		if (m_pTertiaryModel.IsPtrValid() && (m_pTertiaryModel.GetResourceBase()->m_flags & RESOURCEFLAG_UNLOCK_DURING_MAP_UNLOAD) && !Mem_DataIsInGlobalHeap(m_pTertiaryModel.GetPtr()))
+		{
+			m_LightFlashlight.HandleModelDestruction(m_pTertiaryModel.GetPtr());
+			m_pTertiaryModel->VisualHint_RemoveLights();
+			m_pTertiaryModel->RemoveFromAllRenderLists();
+			m_pTertiaryModel.Free(false);
+			m_pTertiaryModel = 0;
+		}
+
+		if (m_pOriginalModel.IsPtrValid())
+		{
+			m_pMesh->m_pModel = m_pOriginalModel;
+			m_pMesh->RemapSkeleton();
+			m_pMesh->m_pModel->SetAsCharacter();
+			m_LightFlashlight.HandleModelDestruction(m_pMesh->m_pModel.GetPtr());
+			m_pOriginalModel = 0;
+		}
+
+		if (m_pMesh && m_pMesh->m_pModel.IsPtrValid())
+		{
+			TRndModel* pModel = m_pMesh->m_pModel.GetPtr();
+			pModel->SetAsCharacter();
+			pModel->AddToRenderList(TRndScene::GetDefaultWorldListID(), 0);
+			TFlashlightOmniProperties* pOmni = m_LightFlashlight.GetOmniProperties();
+			if (pOmni)
+				pOmni->RemoveFromRenderLists();
+			m_LightFlashlight.OnMapUnload();
+			m_LightFlashlight.HandleModelDestruction(m_pMesh->m_pModel.GetPtr());
+		}
+
+		m_script->m_scriptData->m_grappleManager->Release();
+		Sessions::TSilentHillLoadSaveInterface::OnMapUnload();
+		m_AllowPhysicsControllerToDelete = true;
+		if (m_pPhysicsControl)
+			Phys_RemoveController();
+		TSwarmAttachmentManager::OnMapUnload();
+		m_LightFlashlight.HandleModelDestruction(m_pMesh->m_pModel.GetPtr());
+	}
+
+	ICharacterSilentHill::Singleton_OnMapEvent(szMapName, eEvent, flags);
+}
 
 
 
@@ -1215,60 +1215,60 @@ void IAlex::RestoreInventroy() // FUNCTION: SHH 0x10ccd4d0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IAlex::RestoreInventoryItem(const TString& sWeaponName) // FUNCTION: SHH 0x10ccda30
+{
+	TCharacterInventory* pInventory = Inventory();
+	ASSERT(pInventory);
+	if (TIDString(sWeaponName) == TIDString("largeknife"))
+	{
+		if (pInventory->FindByName("largeknife") == 0)
+		{
+			LoadInventoryItem(TWeaponManager::GetInstance()->GetWeaponID("largeknife"), 0, false, true);
+			LoadInventoryItem(TWeaponManager::GetInstance()->GetWeaponID("ceremonialdagger"), 0, false, true);
+		}
+	}
+	else if (TIDString(sWeaponName) == TIDString("pipe"))
+	{
+		if (pInventory->FindByName("pipe") == 0)
+		{
+			LoadInventoryItem(TWeaponManager::GetInstance()->GetWeaponID("pipe"), 0, false, true);
+			LinkWeaponUpgrade(TWeaponManager::GetInstance()->GetWeaponID("pipe"), TWeaponManager::GetInstance()->GetWeaponID("crowbar"));
+		}
+	}
+	else if (TIDString(sWeaponName) == TIDString("axe"))
+	{
+		if (pInventory->FindByName("axe") == 0)
+		{
+			LoadInventoryItem(TWeaponManager::GetInstance()->GetWeaponID("axe"), 0, false, true);
+			LinkWeaponUpgrade(TWeaponManager::GetInstance()->GetWeaponID("axe"), TWeaponManager::GetInstance()->GetWeaponID("pulaskiaxe"));
+		}
+	}
+	else if (TIDString(sWeaponName) == TIDString("pistol"))
+	{
+		if (pInventory->FindByName("pistol") == 0)
+			LoadInventoryItem(TWeaponManager::GetInstance()->GetWeaponID("pistol"), 0, false, true);
+	}
+	else if (TIDString(sWeaponName) == TIDString("shotgun"))
+	{
+		if (pInventory->FindByName("shotgun") == 0)
+			LoadInventoryItem(TWeaponManager::GetInstance()->GetWeaponID("shotgun"), 0, false, true);
+	}
+	else if (TIDString(sWeaponName) == TIDString("rifle"))
+	{
+		if (pInventory->FindByName("rifle") == 0)
+			LoadInventoryItem(TWeaponManager::GetInstance()->GetWeaponID("rifle"), 0, false, true);
+	}
+	else if (TIDString(sWeaponName) == TIDString("laser"))
+	{
+		if (pInventory->FindByName("laser") == 0)
+			LoadInventoryItem(TWeaponManager::GetInstance()->GetWeaponID("laser"), 0, false, true);
+	}
+	else if (TIDString(sWeaponName) == TIDString("saw"))
+	{
+		if (pInventory->FindByName("saw") == 0)
+			LoadInventoryItem(TWeaponManager::GetInstance()->GetWeaponID("saw"), 0, false, true);
+	}
+}
 
 
 
