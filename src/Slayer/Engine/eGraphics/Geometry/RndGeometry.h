@@ -101,12 +101,12 @@ struct TRndGeometryRef : public TRndRenderable
 	virtual void Render();
 };
 
-inline TRndGeometryBoundData::TRndGeometryBoundData() // STUB: SHH 0x11044950 // The bound-data constructor needs the original caller to emit it.
+inline TRndGeometryBoundData::TRndGeometryBoundData() // FUNCTION: SHH 0x11044950
 	: m_numMiniBBoxes(0), m_pMiniBBoxes(0)
 {
 }
 
-inline const TRndBlendShapeMapper* TRndGeometry::GetBlendShapeMapper() const // STUB: SHH 0x11044a60 // The blend-shape accessor needs the PC object layout and an emitting caller.
+inline const TRndBlendShapeMapper* TRndGeometry::GetBlendShapeMapper() const // FUNCTION: SHH 0x11044a60
 {
 	return &m_blendShapeData;
 }
