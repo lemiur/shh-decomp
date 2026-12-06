@@ -201,7 +201,8 @@ struct TResourceManager
 	TResource_Base* GetResource(const TFileName& filename, unsigned int type) { return GetResource(TIDString(filename.GetFile(REMOVE_EXT)), type); }
 	template <typename T> void GetResource(TResource<T>& res, const TFileName& filename, unsigned int type);
 	template <typename T> void GetResource(TResource<T>& res, const TIDString& filename, unsigned int type);
-
+	template <typename T> void PreCache(TResource<T>& res, const TFileName& filename, unsigned int type, unsigned int flags = 0);
+	template <typename T> void PreCache(TResource<T>& res, const TIDString& filename, unsigned int type, unsigned int flags = 0);
 	TResource_Base* FindResource(const TIDString& filename, unsigned int type); // stdglobalresource.cpp:593
 	void DisableResource(const TIDString& filename, unsigned int type); // stdglobalresource.cpp:972
 	void DisableResource(TResource_Base* pResource); // stdglobalresource.cpp:981
@@ -551,7 +552,6 @@ public:
 
 
 
-
 unsigned long Threading_GetCurrentThreadId();
 
 template <class T>
@@ -715,4 +715,15 @@ inline void TResourceManager::GetResource(TResource<T>& res, const TFileName& fi
 
 extern bool g_isThisProgramExemptFromPrecaching;
 
+template <class T>
+inline void TResourceManager::PreCache(TResource<T>& res, const TIDString& filename, unsigned int type, unsigned int flags)
+{
+	res.m_pResBase = PreCache(filename, type, flags);
+}
+
+template <class T>
+inline void TResourceManager::PreCache(TResource<T>& res, const TFileName& filename, unsigned int type, unsigned int flags)
+{
+	PreCache(res, TIDString(filename.GetFile(REMOVE_EXT)), type, flags);
+}
 #endif
