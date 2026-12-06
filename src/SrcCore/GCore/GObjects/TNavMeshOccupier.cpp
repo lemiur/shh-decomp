@@ -17,10 +17,10 @@
 #include "../../GHavokPhysics/HavokRigidBody.h"
 #include "PC/StdMathMatrix_pc.hpp"
 #include <float.h>
-
+#include "../../GMesh/GMAttachment.h"
+#include "StdMathLineSeg.h"
 static int s_nUnblockTimerOffset = 0;
 static int s_nRetestTimerOffset = 0;
-
 struct TObjectOverlapCallbackData // FUNCTION: SHH 0x10332320 ??0TObjectOverlapCallbackData@@QAE@XZ
 {
 	IObject* pObj;
@@ -424,6 +424,147 @@ void TNavMeshOccupier::BlockNavMesh(IObject* pObj) // FUNCTION: SHH 0x1032d250
 
 
 
+void TNavMeshOccupier::ProcessBlockedNodes(IObject* pObj) // STUB: SHH 0x1032ddc0 // Blocked on TVector::Normal() being inline in StdMathVector.h (calls Normalize + copy ctor instead of Normal).
+{
+	TTimerManager::PushTimer(__FILE__, __LINE__, "ProcessBlockedNodes");
+	TNavMesh* pNavMesh = TNavMesh::GetInstance();
+	TCollision coll;
+	bool bFoundValid = false;
+	static TArray<unsigned int> dFacePathNodes;
+	TArray<TNM_PathNode>& dPathNodes = TNMPathNodeManager::GetPathNodeList();
+	static TArray<TNMEdge*> dUniqueEdges;
+	dUniqueEdges.Clear();
+	for (TNMFaceLocater* pFaceLoc = m_BlockedFaces.Begin(); pFaceLoc != m_BlockedFaces.End(); ++pFaceLoc)
+	{
+		TNMFaceLocater& faceLoc = *pFaceLoc;
+		if (faceLoc.IsValid())
+		{
+		TNMArea* pArea = pNavMesh->GetArea(faceLoc);
+		if (pArea)
+		{
+		unsigned short pEdgeIndices[3];
+		pArea->GetFaceEdges(faceLoc.m_face, 0, pEdgeIndices);
+		TNMFace* pFace = pArea->GetFace(faceLoc.m_face);
+		dFacePathNodes.Clear();
+		TNMPathNodeManager::GetPathNodeIdx(faceLoc, dFacePathNodes);
+		unsigned int flags = pFace->GetFaceFlags();
+		flags &= ~2;
+		flags |= 1;
+		pFace->SetBlockerStatusChangeTime(TAITools::GetElapsedTime());
+		pFace->SetFaceFlags(flags);
+		for (unsigned int iEdge = 0; iEdge < 3; ++iEdge)
+		{
+			unsigned short nEdgeIdx = pEdgeIndices[iEdge];
+			TNMEdge& edge = pArea->m_EdgeList.At(nEdgeIdx);
+			if (dUniqueEdges.Contains(&edge))
+				continue;
+			dUniqueEdges.Add(&edge);
+			TNM_PathNode* pNode = 0;
+			for (unsigned int iNode = 0; iNode < 3; ++iNode)
+			{
+				unsigned int nNodeIdx = dFacePathNodes[iNode];
+				TNM_PathNode& node = dPathNodes[nNodeIdx];
+				if (node.m_data.m_area == faceLoc.m_area && node.m_data.m_edge == nEdgeIdx)
+				{
+					pNode = &node;
+					break;
+				}
+			}
+			pNode->m_flags &= ~1;
+			unsigned int nV1 = edge.m_nV[0];
+			TVector& v1 = pArea->m_VertList.At(nV1);
+			unsigned int nV2 = edge.m_nV[1];
+			TVector& v2 = pArea->m_VertList.At(nV2);
+			TVector vMidPoint;
+			vMidPoint = v1 + (v2 - v1) * 0.5f;
+			bool bOpenDoor = false;
+			IInteractiveMesh* pIMS = 0;
+			if (pObj->managerFlags & 0x4000)
+			{
+				static TIDString idsStateOpenLeft = TIDStringLiteral("OpenLeft");
+				static TIDString idsStateOpenRight = TIDStringLiteral("OpenRight");
+				pIMS = rtti_cast<IInteractiveMesh>(pObj);
+				if (pIMS && pIMS->m_pMeshAttachment)
+				{
+					if (pIMS->m_idsState == idsStateOpenLeft || pIMS->m_idsState == idsStateOpenRight)
+					{
+						bOpenDoor = true;
+					}
+				}
+			}
+			bool bCanBlock = true;
+			IObject* pHitObj = 0;
+			unsigned int collFlags = 0x18;
+			if (bOpenDoor || TGO::TestCollision_LineTrace(coll, vMidPoint, vMidPoint + TVector(0.0f, 36.0f, 0.0f), m_fNodeShiftEdgeBuffer, collFlags, &pHitObj, 0))
+			{
+				bFoundValid = false;
+				TVector vDir = (v2 - v1).Normal();
+				TVector vPoint1 = v1 + vDir * m_fNodeShiftEdgeBuffer;
+				TVector vPoint2 = v2 + (-vDir) * m_fNodeShiftEdgeBuffer;
+				TVector vPointAux = TVector::ZERO;
+				if (bOpenDoor)
+				{
+					bCanBlock = false;
+					TMatrix4 mIMSWorld = pIMS->m_pMeshAttachment->GetWorld();
+					TVector vEdge1 = v1;
+					TVector vEdge2 = v2;
+					vEdge1.y = vEdge2.y = 0.0f;
+					TVector vIMS1 = mIMSWorld.rl - mIMSWorld.rx * 500.0f;
+					TVector vIMS2 = mIMSWorld.rl + mIMSWorld.rx * 500.0f;
+					vIMS1.y = vIMS2.y = 0.0f;
+					TLineSegment segEdge(vEdge1, vEdge2);
+					TLineSegment segIMS(vIMS1, vIMS2);
+					TVector vIntersectPos;
+					if (segEdge.Intersect(segIMS, vIntersectPos))
+					{
+						vIntersectPos.y = v1.y;
+						vPointAux = vIntersectPos;
+					}
+				}
+				TVector vValidPos;
+				if (vPointAux != TVector::ZERO && !TGO::TestCollision_LineTrace(coll, vPointAux, vPointAux + TVector(0.0f, 36.0f, 0.0f), m_fNodeShiftEdgeBuffer * 0.5f, collFlags, &pHitObj, 0))
+				{
+					bFoundValid = true;
+					vValidPos = vPointAux;
+				}
+				else if (!TGO::TestCollision_LineTrace(coll, vPoint1, vPoint1 + TVector(0.0f, 36.0f, 0.0f), m_fNodeShiftEdgeBuffer, collFlags, &pHitObj, 0))
+				{
+					bFoundValid = true;
+					vValidPos = vPoint1;
+				}
+				else if (!TGO::TestCollision_LineTrace(coll, vPoint2, vPoint2 + TVector(0.0f, 36.0f, 0.0f), m_fNodeShiftEdgeBuffer, collFlags, &pHitObj, 0))
+				{
+					bFoundValid = true;
+					vValidPos = vPoint2;
+				}
+				if (bFoundValid)
+				{
+					pNode->m_vLocation = vValidPos;
+					pNode->m_flags |= 4;
+				}
+				else if (bCanBlock)
+				{
+					pNode->m_flags |= 1;
+				}
+			}
+		}
+		unsigned int nBlockedCount = 0;
+		for (unsigned int iNode = 0; iNode < 3; ++iNode)
+		{
+			unsigned int nNodeIdx = dFacePathNodes[iNode];
+			TNM_PathNode& node = dPathNodes[nNodeIdx];
+			if (node.m_flags & 1)
+				++nBlockedCount;
+		}
+		if (nBlockedCount >= 2)
+		{
+			flags = pFace->GetFaceFlags();
+			flags |= 2;
+			pFace->SetFaceFlags(flags);
+		}
+		}
+		}
+	}
 
 
 
@@ -494,149 +635,8 @@ void TNavMeshOccupier::BlockNavMesh(IObject* pObj) // FUNCTION: SHH 0x1032d250
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+}
 
 
 

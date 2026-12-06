@@ -126,11 +126,11 @@ TReactionTable::TReactionTable() // FUNCTION: SHH 0x10704ad0
 }
 
 
-TReactionTable::~TReactionTable() // STUB: SHH 0x10704b70
+TReactionTable::~TReactionTable() // FUNCTION: SHH 0x10704b70
 {
 	if (m_pTableData)
 	{
-		Mem_Free(m_pTableData);
+		delete[] m_pTableData;
 		m_pTableData = 0;
 	}
 	if (pLockInfo)
@@ -141,19 +141,19 @@ TReactionTable::~TReactionTable() // STUB: SHH 0x10704b70
 }
 
 
-void TReactionTable::InitAfterLoad() // STUB: SHH 0x10704c80
+void TReactionTable::InitAfterLoad() // FUNCTION: SHH 0x10704c80
 {
 	dSound.Clear();
 	int i = 0;
-	if (StrLen(Get_SoundString(0)) == 0)
+	const char* pFirst = Get_SoundString(0);
+	if (StrLen(pFirst) == 0)
 	{
 		i = 1;
-		dSound.Add(TString(""));
+		dSound.Add("");
 	}
 	for (; i < count_sound; ++i)
-		dSound.Add(TString(Get_SoundString(i)));
+		dSound.Add(Get_SoundString(i));
 }
-
 
 
 
@@ -741,7 +741,7 @@ bool TReactionTable::ReCache(const char* baseFilename) // STUB: SHH 0x107070c0 /
 	TReactionTable* pTable = NULL;
 	for (TReactionTable* pScan = g_pReactionTableList; pScan; pScan = pScan->pNext)
 	{
-		if (EqualsI(pScan->pLockInfo->lockName.GetBufPtr(), baseFilename))
+		if (EqualsI(*pScan->pLockInfo->lockName, baseFilename))
 		{
 			pTable = pScan;
 			break;
@@ -797,7 +797,7 @@ TReactionTable* TReactionTable::Cache(const char* baseFilename, int tableType) /
 
 	for (TReactionTable* pTable = g_pReactionTableList; pTable; pTable = pTable->pNext)
 	{
-		if (EqualsI(pTable->pLockInfo->lockName.GetBufPtr(), baseFilename))
+		if (EqualsI(*pTable->pLockInfo->lockName, baseFilename))
 		{
 			pTable->pLockInfo->lockCount++;
 			return pTable;

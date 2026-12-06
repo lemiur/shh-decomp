@@ -362,7 +362,7 @@ public:
 	bool Get_SelectTarget() const { return m_bSelectTarget; }
 	float Get_TargetChangeTime() const { return m_fTargetChangeTime; }
 	void Set_TargetChangeTime(float fTargetChangeTime) { m_fTargetChangeTime = fTargetChangeTime; } float Get_TargetFirstThreatTime() const { return m_fTargetFirstThreatTime; } void Set_TargetFirstThreatTime(float fTime) { m_fTargetFirstThreatTime = fTime; }
-	void Set_ShotsFiredAtTarget(unsigned int nFired) { m_nShotsFiredAtTarget = nFired; }
+	void Set_ShotsFiredAtTarget(unsigned int nFired) { m_nShotsFiredAtTarget = nFired; } float Get_LastFireTime() const { return m_fLastFireTime; } void Set_LastFireTime(float fTime) { m_fLastFireTime = fTime; }
 	void Set_MovementDir(const TVector& vDir) { m_vMoveDir = vDir; }
 	float Get_TargetVisibilityConfidence() const { return m_fTargetVisibilityConfidence; }
 	float Get_TargetAudibilityConfidence() const { return m_fTargetAudibilityConfidence; }
