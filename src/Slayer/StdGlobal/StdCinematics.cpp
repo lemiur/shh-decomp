@@ -96,12 +96,12 @@ bool TAnimatedCinematicData::TCinematicObject::LoadAnims() // STUB: SHH 0x10eeb0
 }
 
 
-void TAnimatedCinematicData::TCinematicObject::FreeAnims() // STUB: SHH 0x10eeb340 // Resource validity accessor expansion changes the loop and temporary frame.
+void TAnimatedCinematicData::TCinematicObject::FreeAnims() // FUNCTION: SHH 0x10eeb340
 {
 	for (int i = 0; i < m_dAnimationData.Length(); ++i)
 	{
 		if (m_dAnimationData[i].IsPtrValid())
-			IStandard->base.pIF->Res()->Unlock(m_dAnimationData[i].GetResourceBase(), false, false);
+			IStandard->base.pIF->Res()->Unlock(m_dAnimationData[i].m_pResBase, false, false);
 	}
 
 	m_dAnimationData.Reset();
@@ -143,11 +143,11 @@ int TAnimatedCinematicData::TCinematicObject::GetAnimSize() // FUNCTION: SHH 0x1
 
 
 
-TAnimatedCinematicData::TCinematicObject::~TCinematicObject() // STUB: SHH 0x10eeb640 // The inlined FreeAnims loop still differs.
+TAnimatedCinematicData::TCinematicObject::~TCinematicObject() // FUNCTION: SHH 0x10eeb640
 {
 	for (int i = 0; i < m_dAnimationData.Length(); ++i)
 		if (m_dAnimationData[i].IsPtrValid())
-			IStandard->base.pIF->Res()->Unlock(m_dAnimationData[i].GetResourceBase(), false, false);
+			IStandard->base.pIF->Res()->Unlock(m_dAnimationData[i].m_pResBase, false, false);
 
 
 }
