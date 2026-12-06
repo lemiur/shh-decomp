@@ -87,7 +87,7 @@ void TCineList::SerializeEvent(TCine_Event* pEvent) // FUNCTION: SHH 0x107a2d30
 }
 
 
-void TCineList::AddEvent(TCine_Event* pEvent) // STUB: SHH 0x107a2d50 // Retail emits larger iterator temporaries around the ordered event insertion.
+void TCineList::AddEvent(TCine_Event* pEvent) // FUNCTION: SHH 0x107a2d50
 {
 	TCine_Event* pEventPrev = TCine_Event::FindEvent(pEvent->GetID());
 	if (pEvent->GetID() <= 0 || (pEventPrev && pEventPrev != pEvent))
@@ -2831,7 +2831,7 @@ TVector TCinematic::GetAnimationPivot(float fTime) // FUNCTION: SHH 0x107ab130
 // FUNCTION: SHH 0x107af000 ??_GTCineScrollingTextureAlphaPositionList@@UAEPAXI@Z
 // FUNCTION: SHH 0x107af040 ??_GTCineScrollingTextureAlphaRotationList@@UAEPAXI@Z
 // FUNCTION: SHH 0x107af080 ??_GTCineScrollingTextureAlphaScaleList@@UAEPAXI@Z
-// STUB: SHH 0x107af0c0 ??4TCinePositionList@@QAEAAU0@ABU0@@Z // Needs the original constructor, destructor, or caller that emits this compiler-generated body.
+// FUNCTION: SHH 0x107af0c0 ??4TCinePositionList@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x107af1e0 ??Eiterator@TCinematic@@QAE?AU01@XZ
 // FUNCTION: SHH 0x107af280 ??1iterator@TCinematic@@UAE@XZ
 void TCinematic::OnPropChanged() // FUNCTION: SHH 0x107ab3c0
@@ -3011,7 +3011,7 @@ TCinematic& TCinematic::operator=(const TCinematic& aCinematic) // FUNCTION: SHH
 
 // FUNCTION: SHH 0x107af3b0 ?ApplyRotationToMatrix@@YAXAAUTMatrix4@@ABUTVector@@M@Z
 // FUNCTION: SHH 0x107af7c0 ?ApplyRotationAnglesToMatrix@@YAXAAUTMatrix4@@ABUTVector@@@Z
-// STUB: SHH 0x107b0680 ?Insert@?$TDList@PAUTCine_Event@@@@QAE?AUiterator@1@U21@00@Z // Needs the original template body or its instantiating caller.
+// FUNCTION: SHH 0x107b0680 ?Insert@?$TDList@PAUTCine_Event@@@@QAE?AUiterator@1@U21@00@Z
 
 bool TCinematic::IsTransformationApplicable() // FUNCTION: SHH 0x107ab210
 {
@@ -3048,14 +3048,14 @@ CINE_UPDATEMODE TCinematic::GetOrientationUpdateMode() // FUNCTION: SHH 0x107ab3
 	return mode;
 }
 
-// STUB: SHH 0x107af910 ??4?$TDList@PAUTCine_Event@@@@QAEAAU0@ABU0@@Z // Needs the original template body or its instantiating caller.
+// FUNCTION: SHH 0x107af910 ??4?$TDList@PAUTCine_Event@@@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x107afa40 ??1?$TDList@PAUTCine_Event@@@@QAE@XZ
 // FUNCTION: SHH 0x107afa70 ?Clear@?$TDList@PAUTCine_Event@@@@QAEXXZ
-// STUB: SHH 0x107afaf0 ?Insert@?$TDList@PAUTCine_Event@@@@QAE?AUiterator@1@U21@ABU1@@Z // Needs the original template body or its instantiating caller.
-// STUB: SHH 0x107afb50 ?Insert@?$TDList@PAUTCine_Event@@@@QAE?AUiterator@1@U21@ABQAUTCine_Event@@@Z // Needs the original template body or its instantiating caller.
+// FUNCTION: SHH 0x107afaf0 ?Insert@?$TDList@PAUTCine_Event@@@@QAE?AUiterator@1@U21@ABU1@@Z
+// FUNCTION: SHH 0x107afb50 ?Insert@?$TDList@PAUTCine_Event@@@@QAE?AUiterator@1@U21@ABQAUTCine_Event@@@Z
 // FUNCTION: SHH 0x107afc50 ?Remove@?$TDList@PAUTCine_Event@@@@QAE?AUiterator@1@ABQAUTCine_Event@@@Z
 // FUNCTION: SHH 0x107afcd0 ?Remove@?$TDList@PAUTCine_Event@@@@QAE?AUiterator@1@U21@@Z
-// STUB: SHH 0x107afdb0 ?Serialize@?$TDList@PAUTCine_Event@@@@UAEXAAUTArchive@@@Z // The template instance still differs in its compiled body or referents.
+// FUNCTION: SHH 0x107afdb0 ?Serialize@?$TDList@PAUTCine_Event@@@@UAEXAAUTArchive@@@Z
 // FUNCTION: SHH 0x107b0710 ?PushBack@?$TDList@PAUTCine_Event@@@@QAEXABQAUTCine_Event@@@Z
 
 
