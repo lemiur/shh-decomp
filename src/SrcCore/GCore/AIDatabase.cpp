@@ -22,7 +22,7 @@ TArray<TAIObjectBase*> TAIDatabaseMgr::s_dNotifyOnRefresh;
 #include "AIMgr.h"
 #include "GObjects/AI.h"
 #include "AIAttributes.h"
-
+static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 
 
 
@@ -185,12 +185,12 @@ TAIDatabaseMgr::~TAIDatabaseMgr() // STUB: SHH 0x1062b0a0 // Shared THash destru
 
 }
 
-bool TAIDatabaseMgr::LoadAIData() // STUB: SHH 0x1062b370 // The shared PC static-parameter layout still places the binary XML flags at the X360 offsets.
+bool TAIDatabaseMgr::LoadAIData() // FUNCTION: SHH 0x1062b370 // The shared PC static-parameter layout still places the binary XML flags at the X360 offsets.
 {
 
-	bool bDebugLock = IStandard->base.pIF->Res()->IsDebugLockEnabled();
+	bool bDebugLock = IEngine()->Res()->IsDebugLockEnabled();
 	if (!bDebugLock)
-		IStandard->base.pIF->Res()->BeginDebugLock();
+		IEngine()->Res()->BeginDebugLock();
 
 
 
@@ -237,7 +237,7 @@ bool TAIDatabaseMgr::LoadAIData() // STUB: SHH 0x1062b370 // The shared PC stati
 	}
 
 	if (!bDebugLock)
-		IStandard->base.pIF->Res()->EndDebugLock();
+		IEngine()->Res()->EndDebugLock();
 
 	SendRefreshNotifications();
 
@@ -493,7 +493,7 @@ bool TAIDatabaseMgr::LoadActivitySetData(const char* filename) // STUB: SHH 0x10
 		for (int i = 0; i < activitySetList.dActivitySets.Length(); i++)
 		{
 			TAIXMLActivitySet& xmlData = activitySetList.dActivitySets.At(i);
-			TAIDB_ActivitySetRecord* pExisting = GetActivitySetRecord(*xmlData.setName);
+			TAIDB_ActivitySetRecord* pExisting = GetActivitySetRecord(xmlData.setName.GetBufPtr());
 
 
 
@@ -502,12 +502,12 @@ bool TAIDatabaseMgr::LoadActivitySetData(const char* filename) // STUB: SHH 0x10
 
 
 
-			ASSERTMSG(!pExisting, TErrorString(TString("TAIDatabaseMgr::LoadActivitySetData(): The activity set \"%s\" already exists.", *xmlData.setName)));
+			ASSERTMSG(!pExisting, TString("TAIDatabaseMgr::LoadActivitySetData(): The activity set \"%s\" already exists.", xmlData.setName.GetBufPtr()));
 
 			TAIDB_ActivitySetRecord* pNewRec = new TAIDB_ActivitySetRecord(xmlData);
 			ASSERTMSG(pNewRec, "AI: The activity set record could not be allocated.");
 
-			pNewRec->activitySetID = TAITools::GetStringHash(*pNewRec->activitySetName);
+			pNewRec->activitySetID = TAITools::GetStringHash(pNewRec->activitySetName.GetBufPtr());
 			TAIDB_ActivitySetRecord* pOldRec;
 			if (!m_dActivitySetRecords.Find(pOldRec, pNewRec->activitySetID))
 				m_dActivitySetRecords.Insert(pNewRec->activitySetID, pNewRec);
@@ -544,7 +544,7 @@ bool TAIDatabaseMgr::LoadActionSetData(const char* filename) // STUB: SHH 0x1062
 		for (int i = 0; i < actionSetList.dActionSets.Length(); i++)
 		{
 			TAIXMLActionSet& xmlData = actionSetList.dActionSets.At(i);
-			unsigned int actionSetID = TAITools::GetStringHash(*xmlData.setName);
+			unsigned int actionSetID = TAITools::GetStringHash(xmlData.setName.GetBufPtr());
 			TAIDB_ActionSetRecord* pExisting = GetActionSetRecord(actionSetID);
 
 
@@ -556,7 +556,7 @@ bool TAIDatabaseMgr::LoadActionSetData(const char* filename) // STUB: SHH 0x1062
 
 
 
-			ASSERTMSG(!pExisting, TErrorString(TString("TAIDatabaseMgr::LoadActionSetData(): The action set \"%s\" already exists.", *xmlData.setName)));
+			ASSERTMSG(!pExisting, TString("TAIDatabaseMgr::LoadActionSetData(): The action set \"%s\" already exists.", xmlData.setName.GetBufPtr()));
 
 			TAIDB_ActionSetRecord* pNewRec = new TAIDB_ActionSetRecord(xmlData);
 			ASSERTMSG(pNewRec, "AI: The action set record could not be allocated.");
@@ -606,7 +606,7 @@ bool TAIDatabaseMgr::LoadGoalSetData(const char* filename) // STUB: SHH 0x1062c8
 			TAIDB_GoalSetRecord* pNewRec = new TAIDB_GoalSetRecord(xmlData);
 			ASSERTMSG(pNewRec, "AI: The goal set record could not be allocated.");
 
-			pNewRec->goalSetID = TAITools::GetStringHash(*pNewRec->goalSetName);
+			pNewRec->goalSetID = TAITools::GetStringHash(pNewRec->goalSetName.GetBufPtr());
 			TAIDB_GoalSetRecord* pOldRec;
 			if (!m_dGoalSetRecords.Find(pOldRec, pNewRec->goalSetID))
 				m_dGoalSetRecords.Insert(pNewRec->goalSetID, pNewRec);
