@@ -204,7 +204,7 @@ void scripting::TScriptCharacter::Command_FlushStream() // FUNCTION: SHH 0x105bd
 
 
 
-float scripting::TScriptCharacter::grCtrlAngle(float x, float z) // STUB: SHH 0x105bd420 // Open: retail passes the cross product to operator^ by re-taking the temporary's address (lea), ours pushes eax.
+float scripting::TScriptCharacter::grCtrlAngle(float x, float z) // FUNCTION: SHH 0x105bd420
 {
 	TVector vCtrl(x, 0.0f, z);
 	TVector vZ(0.0f, 0.0f, 1.0f);
@@ -216,13 +216,13 @@ float scripting::TScriptCharacter::grCtrlAngle(float x, float z) // STUB: SHH 0x
 	rAngle = MACos(vCtrl ^ vZ);
 	if (rAngle != 0.0f)
 	{
-		if ((vZ ^ (vCtrl % TVector(0.0f, 1.0f, 0.0f))) < 0.0f)
+		TVector vCross = vCtrl % TVector(0.0f, 1.0f, 0.0f);
+		if ((vZ ^ vCross) < 0.0f)
 			rAngle = -rAngle;
 	}
 
 	return rAngle * 57.29578f;
 }
-
 
 
 
