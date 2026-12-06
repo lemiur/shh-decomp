@@ -7,7 +7,8 @@
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../SrcCore/GCore/GObjects/InstanceManager.h"
 #include "../../SrcCore/GCore/GObjects/GO.h"
-
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../../SrcCore/GCore/GObjects/ICharacter.h"
 #include <limits.h>
 #include "../../SrcCore/GCore/VariableSystem.h"
 #include "../../SrcCore/GCore/TFontManager.h"
@@ -18,8 +19,7 @@ INSTANCE_IMPLEMENT(IInvestigationPuzzle_Keypad, IInvestigationPuzzleController) 
 
 // GLOBAL: SHH 0x11def83c
 TArray<TString> IInvestigationPuzzle_Keypad::s_dVariableArray;
-
-
+static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 
 
 
@@ -353,88 +353,88 @@ void IInvestigationPuzzle_Keypad::PressButton(const TXML2DGridLocation& location
 	m_bInAction = true;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IInvestigationPuzzle_Keypad::UnpressButton() // FUNCTION: SHH 0x10e84a60
+{
+	ASSERT(m_pButton);
+	if (m_pButton->m_buttonValue >= 0)
+	{
+		bool bPlayError = true;
+		if (m_secretCodeTracker.Length() < 10)
+		{
+			m_secretCodeTracker.Append(TString("%d", m_pButton->m_buttonValue));
+			if (m_secretCodeTracker == TString("9496981548"))
+			{
+				SetSolutionFromVariables();
+				m_solutionEntered.Set(GetPuzzleControllerData()->m_solution.GetBufPtr());
+				m_bSolutionTimerStarted = true;
+				m_timer = GetPuzzleControllerData()->m_successSoundDelay;
+				bPlayError = false;
+			}
+			else if (m_secretCodeTracker == TString("9496981550"))
+			{
+				IObject* pPlayer = TGO::GetPlayer();
+				pPlayer->m_health = TGHealth(0.0f);
+				bPlayError = false;
+			}
+			else if (m_secretCodeTracker == TString("9496981537"))
+			{
+				IEngine()->pDynamicParams->armageddon = true;
+				bPlayError = false;
+			}
+			else if (m_secretCodeTracker == TString("5646928766"))
+			{
+				ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+				pPlayer->m_health = TGHealth(65535.0f);
+				SetSolutionFromVariables();
+				m_solutionEntered.Set(GetPuzzleControllerData()->m_solution.GetBufPtr());
+				m_bSolutionTimerStarted = true;
+				m_timer = GetPuzzleControllerData()->m_successSoundDelay;
+				bPlayError = false;
+			}
+			else if (m_secretCodeTracker == TString("9496981544"))
+			{
+				bPlayError = false;
+			}
+		}
+		if (m_solutionEntered.Length() < GetPuzzleControllerData()->m_maxNumberOfEntries)
+		{
+			m_solutionEntered.Append(TString("%d", m_pButton->m_buttonValue));
+			SetSolutionFromVariables();
+			if (m_solutionEntered == GetPuzzleControllerData()->m_solution)
+			{
+				m_bSolutionTimerStarted = true;
+				m_timer = GetPuzzleControllerData()->m_successSoundDelay;
+			}
+			else if (m_solutionEntered.Length() == GetPuzzleControllerData()->m_maxNumberOfEntries)
+			{
+				if (GetPuzzleControllerData()->m_failureSound.IsValid())
+					GetPuzzleControllerData()->m_failureSound.Play();
+				m_timer = GetPuzzleControllerData()->m_failureTextColorTimer;
+				m_bColorTextForFailure = true;
+			}
+		}
+		else if (bPlayError)
+		{
+			if (GetPuzzleControllerData()->m_failureSound.IsValid())
+				GetPuzzleControllerData()->m_failureSound.Play();
+			m_timer = GetPuzzleControllerData()->m_failureTextColorTimer;
+			m_bColorTextForFailure = true;
+		}
+	}
+	else
+	{
+		m_secretCodeTracker.Empty();
+		m_solutionEntered.Empty();
+	}
+	TVector offset(0.0f, 0.0f, GetPuzzleControllerData()->m_offsetDistance * 1.0);
+	TMatrix4 oldLocation = m_pButton->m_pMesh->m_pModel->GetWorldTransform();
+	TMatrix4 newLocation = oldLocation;
+	TVector worldOffset;
+	Matrix3Transform(&worldOffset, oldLocation.Get_Matrix3(), &offset);
+	newLocation.rl = newLocation.rl + worldOffset;
+	MoveMesh(m_pButton->m_pMesh, oldLocation, newLocation, GetPuzzleControllerData()->m_buttonPressTime);
+	m_bInAction = false;
+}
 
 
 
