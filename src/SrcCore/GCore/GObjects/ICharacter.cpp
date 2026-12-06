@@ -1653,166 +1653,166 @@ ICharacter::~ICharacter() // FUNCTION: SHH 0x10517bf0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "../../../Slayer/StdGlobal/EGlobalPhysicsClasses.h"
+#include "../TGCoreInterface.h"
+#include "GWatchState.h"
+
+bool ICharacter::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x10518400
+{
+	IObject::GetDebugWatchInfo(dList, mode, worldOrigin);
+
+	TWatchText text;
+	text.color = TColor(255, 255, 255, 255);
+	int watchGroup = 0;
+
+	worldOrigin = Mtx_GetWorld().rl + TVector(0.0f, GetPrimaryBoundHeight(), 0.0f);
+
+	if (Disabled())
+	{
+		text.string = TString("(Disabled/Deleted)");
+		dList.Add(text);
+	}
+	else
+	{
+	bool bShowDefault = true;
+	switch (mode)
+	{
+	case 0:
+	{
+		text.color = TColor(255, 255, 255, 0);
+		text.string = TString("Seq TickNum: %d'", m_script->GetSequenceTick(0));
+		dList.Add(text);
+		text.string = TString("Sect: %d  Slp: %d", m_sleepData.inSector, m_sleepData.Asleep());
+		dList.Add(text);
+		text.string = TString("Grav: %.2f (%s)", m_scaleGravity, m_enableGravity ? "Enabled" : "Disabled");
+		dList.Add(text);
+		TVector pos(Mtx_GetWorld().rl);
+		TVector look(Mtx_GetWorld().rz);
+		text.string = TString("rndr: <%7.2f,%7.2f,%7.2f>", pos.x, pos.y, pos.z);
+		dList.Add(text);
+		text.string = TString("look: <%7.3f,%7.3f,%7.3f>", look.x, look.y, look.z);
+		dList.Add(text);
+		text.string = TString("<No physics>");
+		dList.Add(text);
+		text.string = TString("Script alpha: %6.3f (%.2f,%.2f,%.2f)", m_scriptInterpCurrent[0], m_scriptInterpCurrent[1], m_scriptInterpCurrent[2], m_scriptInterpCurrent[3]);
+		dList.Add(text);
+		text.string = TString("Health: %.1f / %.1f", m_health.current, m_health.max);
+		dList.Add(text);
+		break;
+	}
+	case 6:
+		bShowDefault = false;
+		break;
+	case 7:
+		text.string = TString("health: %4.2f / %4.2f", Health_Get(), Health_GetMax());
+		dList.Add(text);
+		break;
+	case 5:
+		++watchGroup;
+	case 4:
+		++watchGroup;
+	case 3:
+		++watchGroup;
+	case 2:
+		++watchGroup;
+	case 1:
+	{
+		++watchGroup;
+		const TArray<TScrWatch>& dWatch = m_script->m_watchList;
+		for (int i = 0; i < dWatch.Length(); ++i)
+		{
+			const TScrWatch& w = dWatch.At(i);
+			if (w.index == watchGroup)
+			{
+				text.string = TString("%s ", w.pDesc);
+				switch (w.type)
+				{
+				case TScrWatch::type_string:
+					text.string.Append(TString("(str): %s", *reinterpret_cast<const char**>(reinterpret_cast<char*>(pState->pLocals) + w.offset)));
+					break;
+				case TScrWatch::type_slong:
+					text.string.Append(TString("(int): %d", *reinterpret_cast<int*>(reinterpret_cast<char*>(pState->pLocals) + w.offset)));
+					break;
+				case TScrWatch::type_float:
+					text.string.Append(TString("(real): %8.3f", *reinterpret_cast<float*>(reinterpret_cast<char*>(pState->pLocals) + w.offset)));
+					break;
+				case TScrWatch::type_bool:
+					text.string.Append(TString("(bool): %s", *reinterpret_cast<bool*>(reinterpret_cast<char*>(pState->pLocals) + w.offset) ? "TRUE" : "FALSE"));
+					break;
+				case TScrWatch::type_timer:
+					text.string.Append(TString("(timer): %d", *reinterpret_cast<int*>(reinterpret_cast<char*>(pState->pLocals) + w.offset)));
+					break;
+				default:
+					text.string.Append(TString("(ptr): ?"));
+					break;
+				}
+				dList.Add(text);
+			}
+		}
+		if (!dList.Length())
+		{
+			text.string = "<no variables>";
+			dList.Add(text);
+		}
+		break;
+	}
+	case 9:
+		break;
+	case 14:
+		if (m_pPhysicsControl)
+			m_pPhysicsControl->GetDebugWatchInfo(dList, worldOrigin);
+		break;
+	default:
+		return false;
+	}
+
+	if (mode == 0)
+	{
+		text.color = TColor(255, 255, 255, 0);
+		for (int slot = 0; slot < m_pMesh->GetNumSlots(); ++slot)
+		{
+			if (m_pMesh->GetSlotState(slot).m_active)
+			{
+				scripting::TSequence* pSeq = m_script->GetSeqPtrAtSlot(slot);
+				if (pSeq)
+				{
+					TBitField<96> defaultCats = pSeq->GetDefaultSequenceCategory();
+					TBitField<96> currentCats = m_script->m_scriptData->pState->CategoryWithOverrides(pSeq);
+					text.string = TString("slt %d current cats: %s", slot, *TGCoreInterface::GetGCoreInterface()->BitsToSequenceCategoryString(currentCats));
+					dList.Add(text);
+					text.string = TString("slt %d default cats: %s", slot, *TGCoreInterface::GetGCoreInterface()->BitsToSequenceCategoryString(defaultCats));
+					dList.Add(text);
+				}
+			}
+		}
+
+		text.string = TString("sequence: %s", pScriptData->pState->GetCurrentSequence()->GetName());
+		dList.Add(text);
+		text.string = TString("animation: %s", pScriptData->pState->GetCurrentSequence()->GetAnimName());
+		dList.Add(text);
+		text.string = TString("state: %s", m_script->GetCurrentState()->GetName());
+		dList.Add(text);
+
+		TCollision coll;
+		TMatrix4 mtx(Mtx_GetWorld());
+		TVector up(Mtx_GetWorld().ry);
+		if (TGO::TestCollision_LineTrace(coll, mtx.rl + up * 32.0f, mtx.rl + up * -32.0f, 0.0f, 0x6001c, 0, 0))
+		{
+			const TBaseProperty* pProp = TSurfaceEdgePropertyManager::GetInstance()->GetBaseProperty(coll.m_surfaceMaterialId);
+			text.string = TString("on surface: %s", pProp->m_name.ToCharPtr());
+			dList.Add(text);
+		}
+		text.string = TString("World bound type : %s", GetCollisionFilterMapName(m_characterBoundsFilter));
+		dList.Add(text);
+		text.string = TString("Combat bound type : %s", GetCollisionFilterMapName(m_combatBoundFilter));
+		dList.Add(text);
+		text.string = TString("Dynamic bound type : %s", GetCollisionFilterMapName(m_objectBoundsFilter));
+		dList.Add(text);
+	}
+	}
+
+	return true;
+}
 
 
 
@@ -2376,179 +2376,179 @@ TCharacterInventory* ICharacter::SpawnInventory() // FUNCTION: SHH 0x1051c1e0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICharacter::PreCache() // STUB: SHH 0x1051c260
+{
+	if (!pBaseInformation)
+		return;
+
+	if (!m_pLoadInfo)
+	{
+		const char* scriptName = pBaseInformation->m_ScriptName;
+		TString infoFilePath("Meshes\\Chars\\Common\\%s.xml", scriptName);
+		if (!g_CharacterLoadInfoCache.Find(*infoFilePath, m_pLoadInfo))
+		{
+			bool bFound = false;
+			TFileName characterInfoXMLFile(infoFilePath, LOWERCASE);
+			if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
+				IStandard->base.pIF->pRes->QueryResourceExists(characterInfoXMLFile, RESOURCETYPE_BINARY_XML))
+			{
+				IStandard->base.pIF->pRes->PreCache(characterInfoXMLFile, RESOURCETYPE_BINARY_XML, 0);
+				bFound = true;
+			}
+			else if (IStandard->base.pIF->pRes->QueryResourceExists(characterInfoXMLFile, RESOURCETYPE_XML))
+			{
+				IStandard->base.pIF->pRes->PreCache(characterInfoXMLFile, RESOURCETYPE_XML, 0);
+				bFound = true;
+			}
+			if (bFound)
+			{
+				TCharacterLoadInfo* pLoadInfo = CreateLoadInfo();
+				if (!TXMLDataLoader::XML_Deserialize("CharacterLoadInfo", *pLoadInfo, characterInfoXMLFile, true))
+				{
+					DestroyLoadInfo(pLoadInfo);
+				}
+				else
+				{
+					g_CharacterLoadInfoCache.Add(*infoFilePath, pLoadInfo);
+					m_pLoadInfo = pLoadInfo;
+					pLoadInfo->PreCache();
+				}
+			}
+		}
+	}
+
+	if (m_pLoadInfo && !m_pBoneInfo && !m_pLoadInfo->m_customBoneInfoFile.IsEmpty())
+	{
+		if (!g_CharacterBoneInfoCache.Find(*m_pLoadInfo->m_customBoneInfoFile, m_pBoneInfo))
+		{
+			bool bFound = false;
+			TFileName characterBoneXMLFile(m_pLoadInfo->m_customBoneInfoFile, LOWERCASE);
+			if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
+				IStandard->base.pIF->pRes->QueryResourceExists(characterBoneXMLFile, RESOURCETYPE_BINARY_XML))
+			{
+				bFound = true;
+			}
+			else if (IStandard->base.pIF->pRes->QueryResourceExists(characterBoneXMLFile, RESOURCETYPE_XML))
+			{
+				bFound = true;
+			}
+			if (bFound)
+			{
+				TCharacterBoneInfo* pBoneInfo = CreateBoneInfo();
+				if (!TXMLDataLoader::XML_Deserialize("CharacterBoneInfo", *pBoneInfo, characterBoneXMLFile, true))
+				{
+					DestroyBoneInfo(pBoneInfo);
+				}
+				else
+				{
+					g_CharacterBoneInfoCache.Add(*m_pLoadInfo->m_customBoneInfoFile, pBoneInfo);
+					m_pBoneInfo = pBoneInfo;
+					pBoneInfo->PreCache();
+				}
+			}
+		}
+	}
+
+	const char* scriptName = pBaseInformation->m_ScriptName;
+	TString boneGroupFile("%s_bonegroup", scriptName);
+	TFileName characterBoneGroupXMLFile(boneGroupFile, LOWERCASE);
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
+		IStandard->base.pIF->pRes->QueryResourceExists(characterBoneGroupXMLFile, RESOURCETYPE_BINARY_XML))
+		IStandard->base.pIF->pRes->PreCache(characterBoneGroupXMLFile, RESOURCETYPE_BINARY_XML, 0);
+	else if (IStandard->base.pIF->pRes->QueryResourceExists(characterBoneGroupXMLFile, RESOURCETYPE_XML))
+		IStandard->base.pIF->pRes->PreCache(characterBoneGroupXMLFile, RESOURCETYPE_XML, 0);
+
+	int prevMesh = m_MeshIdentifier;
+	unsigned int numMeshes = 0;
+	for (int i = 0; i < MAX_MESHES; ++i)
+	{
+		if (!pBaseInformation->m_dMeshData[i].m_Description)
+			continue;
+		++numMeshes;
+	}
+
+	for (int i = 0; i < MAX_MESHES; ++i)
+	{
+		if (!pBaseInformation->m_dMeshData[i].m_Description)
+			continue;
+		Set_Mesh(i);
+		unsigned int flags = 0;
+		if (numMeshes > 1 && i > 0)
+			flags |= 0x2000;
+		TResource_Base* pModel = IStandard->base.pIF->pRes->PreCache(m_meshSpec.m_file.GetFile(REMOVE_EXT), RESOURCETYPE_MODEL, flags);
+		IStandard->base.pIF->pRes->PreCache(m_meshSpec.m_file.GetFile(REMOVE_EXT), RESOURCETYPE_HAVOK_COLLISION, 0);
+		IStandard->base.pIF->pRes->PreCache(m_meshSpec.m_file.GetFile(REMOVE_EXT), RESOURCETYPE_HAVOK_DATA, 0);
+		if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
+			IStandard->base.pIF->pRes->QueryResourceExists(m_meshSpec.m_file.GetFile(REMOVE_EXT), RESOURCETYPE_BINARY_GAT))
+			IStandard->base.pIF->pRes->PreCache(m_meshSpec.m_file.GetFile(REMOVE_EXT), RESOURCETYPE_BINARY_GAT, 0);
+		else if (IStandard->base.pIF->pRes->QueryResourceExists(m_meshSpec.m_file.GetFile(REMOVE_EXT), RESOURCETYPE_GAT))
+			IStandard->base.pIF->pRes->PreCache(m_meshSpec.m_file.GetFile(REMOVE_EXT), RESOURCETYPE_GAT, 0);
+		IStandard->base.pIF->pRes->PreCache(m_meshSpec.m_file.GetFile(REMOVE_EXT), RESOURCETYPE_SKELETON_MODEL, 0);
+		if (IStandard->base.pIF->pRes->QueryResourceExists(TString("%s_psddrivers", m_meshSpec.m_file.GetFile(REMOVE_EXT)), RESOURCETYPE_STANDARDTEXT))
+			IStandard->base.pIF->pRes->PreCache(TString("%s_psddrivers", m_meshSpec.m_file.GetFile(REMOVE_EXT)), RESOURCETYPE_STANDARDTEXT, 0);
+		if (m_meshSpec.m_ragdollName)
+			IStandard->base.pIF->pRes->PreCache(m_meshSpec.m_ragdollName, RESOURCETYPE_HAVOK_DATA, 0);
+	}
+	m_MeshIdentifier = prevMesh;
+	Set_Mesh(prevMesh);
+
+	{ scripting::TScriptCharacter* pScript = scripting::CreateScript(this);
+	if (!pScript)
+		Warning(WARNING_Programming, "Unable to create script for ICharacter");
+	else
+	{
+		pScript->SetupClassInfo();
+		if (!pScript->GetClassInfo()->m_initialized)
+			pScript->InitClassInfo();
+	}
+
+	scripting::TScriptCharacterDef* pDef = pScript->m_scriptDef;
+	if (!pDef->m_precached || !Mem_DataIsInGlobalHeap(this))
+	{
+		pDef->m_precached = true;
+		pScript->PreCache();
+	}
+
+	for (int i = 0; i < pScript->GetClassInfo()->m_boneGroups.Length(); ++i)
+	{
+		TString boneGroupTextFile("%s_%s", m_meshSpec.m_file.GetFile(REMOVE_EXT), pScript->GetClassInfo()->m_boneGroups[i].boneGroupName);
+		IStandard->base.pIF->pRes->PreCache(boneGroupTextFile, RESOURCETYPE_STANDARDTEXT, 0);
+	}
+
+	for (int i = 0; i < 5; ++i)
+	{
+		if (pScript->GetClassInfo()->m_facialAnims[i])
+			IStandard->base.pIF->pRes->PreCache(pScript->GetClassInfo()->m_facialAnims[i], RESOURCETYPE_SKELETON_ANIM, 0);
+	}
+
+	IStandard->base.pIF->pRes->PreCache(pScript->GetClassInfo()->m_bodyTable, RESOURCETYPE_CSVFILE, 0);
+	TReactionTable* pTable = TReactionTable::Cache(pScript->GetClassInfo()->m_bodyTable, 1);
+	TReactionTable::Uncache(pTable, false);
+
+	for (int i = 0; i < pScript->GetClassInfo()->m_reactionTable.Length(); ++i)
+	{
+		IStandard->base.pIF->pRes->PreCache(pScript->GetClassInfo()->m_reactionTable[i], RESOURCETYPE_CSVFILE, 0);
+		pTable = TReactionTable::Cache(pScript->GetClassInfo()->m_reactionTable[i], 0);
+		TReactionTable::Uncache(pTable, false);
+	}
+
+	for (int i = 0; i < pScript->GetClassInfo()->m_attackTable.Length(); ++i)
+	{
+		IStandard->base.pIF->pRes->PreCache(pScript->GetClassInfo()->m_attackTable[i], RESOURCETYPE_CSVFILE, 0);
+		TAttackTable* pAttack = TAttackTable::Cache(pScript->GetClassInfo()->m_attackTable[i], pScript, i);
+		TAttackTable::Uncache(pAttack, false);
+	}
+
+	for (int i = 0; i < pScript->GetClassInfo()->m_dodgeTable.Length(); ++i)
+	{
+		IStandard->base.pIF->pRes->PreCache(pScript->GetClassInfo()->m_dodgeTable[i], RESOURCETYPE_CSVFILE, 0);
+		TDodgeTable* pDodge = TDodgeTable::Cache(pScript->GetClassInfo()->m_dodgeTable[i], pScript, i);
+		TDodgeTable::Uncache(pDodge, false);
+	}
+
+	static_cast<IWoundManager*>(IWoundManager::GetSingleton())->PreCacheCharacterWounds(pScript);
+	delete pScript; }
+}
 
 
 

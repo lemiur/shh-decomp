@@ -189,7 +189,7 @@ struct TScriptCharacter : public TRTTI
 	static int s_currentSlot;
 	virtual ~TScriptCharacter();
 protected: scripting::TStickyCapsule* GetStickyCapDef(const TIDString& name);
-	friend TScriptCharacter* CreateScript(ICharacter* owner); virtual void Setup(ICharacter* owner);
+	friend struct ICharacter; friend TScriptCharacter* CreateScript(ICharacter* owner); virtual void Setup(ICharacter* owner);
 	virtual void InitCollision() {} void InitStates(); // FUNCTION: SHH 0x108d05b0
 	virtual void InitStickyCapsules() {} // FUNCTION: SHH 0x108cfc40
 	virtual void TickScript(float elapsed);
