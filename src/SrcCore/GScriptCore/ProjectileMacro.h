@@ -68,7 +68,7 @@ struct TEventParams_ProjImpact
 	TVector impactLocation;
 	TVector impactNormal;
 	unsigned int impactSurfaceMaterialId;
-	TEventParams_ProjImpact(); // projectilemacro.h:42
+	TEventParams_ProjImpact() { impactSurfaceMaterialId = 0; typeId = 0; } // projectilemacro.h:42
 	TEventParams_ProjImpact(unsigned int);
 }; // sizeof 0x40
 

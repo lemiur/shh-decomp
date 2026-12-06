@@ -49,9 +49,9 @@ const char* ExplosionTriggerTypeStrings[3] = { "contact", "timer", "proximity" }
 #include "../AITools.h"
 #include "AI.h"
 #include "../AIBrain.h"
-
-
-
+#include "GameDecalManager.h"
+#include "../../GHavokPhysics/HavokRigidBodyApi.h"
+#include "../../GHavokPhysics/HavokCharacterProxyApi.h"
 
 
 
@@ -1043,6 +1043,61 @@ void TWeaponProjectile::UpdateTracerTrail(TVector& v1, TVector& v2) // FUNCTION:
 
 
 
+void TWeaponProjectile::OnHitSomething(TVector& v1, TVector& v2, physics::tests::TWorldTraceOutput& coll, IObject* pObject, TArray<IObject*>& dpIgnore, float rElapsed) // STUB: SHH 0x104c4350 // Blocked: StdMathVector.h operator-/Normal inline mismatch (retail calls operator- and Set out of line).
+{	TTimerManager::PushTimer(__FILE__, __LINE__, "OnHitSomething");
+	ICharacter* pChar = 0;
+	ICharacterCapsules* pCaps = 0;
+	if (m_templateData->m_RoundInfo.m_TracerRate > 0.0f)
+	{
+		TVector location = m_gunMuzzleMatrix.rl + m_gunMuzzleMatrix.rz * ((v1 - m_spawnPosition) ^ m_gunMuzzleMatrix.rz);
+		UpdateTracerTrail(location, coll.m_details.contactPoint);
+	}
+	if (pObject)
+	{
+		int rangeInc = -1;
+		TVector distanceVec = coll.m_details.contactPoint - m_spawnPosition;
+		for (int i = 0; i < m_templateData->m_RoundInfo.m_RoundRangeData.Length(); i++)
+		{
+			if (distanceVec.LengthSquared() < m_templateData->m_RoundInfo.m_RoundRangeData[i].m_RangeLimit * m_templateData->m_RoundInfo.m_RoundRangeData[i].m_RangeLimit)
+			{
+				rangeInc = i;
+				break;
+			}
+		}
+		float dmgToApply = 0.0f;
+		if (rangeInc != -1)
+			dmgToApply = m_templateData->m_RoundInfo.m_RoundRangeData[rangeInc].m_DamageInRange;
+		pCaps = rtti_cast<ICharacterCapsules>(pObject);
+		if (pCaps)
+			pChar = pCaps->m_pOwner;
+		else
+			pChar = rtti_cast<ICharacter>(pObject);
+		int boundIndex = -1;
+		float impulseForce = 0.0f;
+		if (rangeInc != -1)
+			impulseForce = m_templateData->m_RoundInfo.m_RoundRangeData[rangeInc].m_ImpulseInRange;
+		TVector impulse = (v2 - v1).Normal() * impulseForce;
+		if (pCaps)
+		{
+			physics::tests::TWorldTraceOutput ragdollColl;
+			physics::tests::LineTrace(ragdollColl, v1, v2, 1 << PHYSICS_CLASS_RAGDOLL, 0);
+			physics::TRigidBody* rb = rtti_cast<physics::TRigidBody>(ragdollColl.m_rep);
+			if (rb)
+				rb->ApplyLinearImpulse(impulse);
+			else
+				physics::sim::ApplyPointImpulse(pObject, impulse, v2);
+		}
+		else
+		{
+			physics::TRigidBody* rb = rtti_cast<physics::TRigidBody>(coll.m_rep);
+			if (rb)
+				rb->ApplyLinearImpulse(impulse);
+			else
+				physics::sim::ApplyPointImpulse(pObject, impulse, v2);
+			if (pChar)
+			{
+				if (!physics::tests::LineTrace(coll, v1, v2, 1 << PHYSICS_CLASS_DEFENSIVECAPSULE, 0))
+				{
 
 
 
@@ -1082,7 +1137,35 @@ void TWeaponProjectile::UpdateTracerTrail(TVector& v1, TVector& v2) // FUNCTION:
 
 
 
+					TTimerManager::PopTimer(__FILE__, __LINE__);
+					return;
+				}
+			}
+		}
+		TTimerManager::PopTimer(__FILE__, __LINE__);
 
+		TTimerManager::PushTimer(__FILE__, __LINE__, "OnHitSomething_SecondHalf");
+		TProjectileManager::GetInstance()->SetCollidingObject(pObject);
+		if (pChar)
+		{
+			TProjectileManager::GetInstance()->SetCollidingObject(pChar);
+			IObject* pOwner = TGO::GetObject(m_ownerID, false);
+			if (pChar->Health_Get() > 0.0f)
+			{
+				TAttackCollision data;
+				data.m_pAttacker = pOwner;
+				data.m_pDefender = pChar;
+				ICharacter* pCharOwner = rtti_cast<ICharacter>(data.m_pAttacker);
+				data.m_pAttackSequence = m_attackerSequence;
+				data.m_pSpecialReactionTable = TProjectileManager::GetInstance()->GetReactionTable();
+				data.m_pUseWeaponTable = 0;
+				data.m_dReactionEntryNames.Add(m_templateData->m_strName);
+				data.m_damageOverride = dmgToApply;
+				data.m_attackerWorldPoint = coll.m_details.contactPoint;
+				data.m_attackerWorldVelocity = m_direction;
+				data.m_attackRankFlags = 0;
+				data.m_attackPowerLevel = 0;
+				TRegisterCapsule* cap = pChar->QueryCapsule(coll.m_rep);
 
 
 
@@ -1097,6 +1180,29 @@ void TWeaponProjectile::UpdateTracerTrail(TVector& v1, TVector& v2) // FUNCTION:
 
 
 
+				ASSERTMSG(!pCaps || cap, "Projectile hit capsules but could not retrieve hit capsule");
+				data.m_boneData.Set(0, cap);
+				pChar->Reaction_Call(0, data, 0);
+			}
+		}
+		else
+		{
+			if (dmgToApply > 0.0f)
+			{
+				TGDamage damage;
+				damage.pObject = pObject;
+				damage.pObjectAttacker = TGO::GetObject(m_ownerID, false);
+				damage.damage = dmgToApply;
+				damage.vImpactPoint = coll.m_details.contactPoint;
+				damage.vImpactVelocity = impulse;
+				damage.m_physicsRep = coll.m_rep;
+				TGO::Object_Damage(pObject, damage);
+			}
+			TEventParams_ProjImpact params;
+			params.typeId = m_templateData->m_TypeId;
+			params.impactNormal = coll.m_details.normal;
+			params.impactLocation = coll.m_details.contactPoint;
+			params.impactSurfaceMaterialId = coll.m_details.m_surfaceMaterialId;
 
 
 
@@ -1104,6 +1210,46 @@ void TWeaponProjectile::UpdateTracerTrail(TVector& v1, TVector& v2) // FUNCTION:
 
 
 
+			TTimerManager::PushTimer(__FILE__, __LINE__, "EventImpact");
+			TProjectileManager::GetInstance()->Event_Impact(params);
+			TTimerManager::PopTimer(__FILE__, __LINE__);
+		}
+		dpIgnore.Add(pObject);
+	}
+	else if (coll.m_pRidigBody)
+	{
+		int rangeInc = -1;
+		TVector distanceVec = coll.m_details.contactPoint - m_spawnPosition;
+		for (int i = 0; i < m_templateData->m_RoundInfo.m_RoundRangeData.Length(); i++)
+		{
+			if (distanceVec.LengthSquared() < m_templateData->m_RoundInfo.m_RoundRangeData[i].m_RangeLimit * m_templateData->m_RoundInfo.m_RoundRangeData[i].m_RangeLimit)
+			{
+				rangeInc = i;
+				break;
+			}
+		}
+		float dmgToApply = 0.0f;
+		if (rangeInc != -1)
+			dmgToApply = m_templateData->m_RoundInfo.m_RoundRangeData[rangeInc].m_DamageInRange;
+		pCaps = rtti_cast<ICharacterCapsules>(pObject);
+		if (pCaps)
+			pChar = pCaps->m_pOwner;
+		else
+			pChar = rtti_cast<ICharacter>(pObject);
+		int boundIndex = -1;
+		float impulseForce = 0.0f;
+		if (rangeInc != -1)
+			impulseForce = m_templateData->m_RoundInfo.m_RoundRangeData[rangeInc].m_ImpulseInRange;
+		TVector impulse = (v2 - v1).Normal() * impulseForce;
+		coll.m_pRidigBody->applyLinearImpulse(physics::ToHavokVector(impulse));
+	}
+	else
+	{
+		TEventParams_ProjImpact params;
+		params.typeId = m_templateData->m_TypeId;
+		params.impactNormal = coll.m_details.normal;
+		params.impactLocation = coll.m_details.contactPoint;
+		params.impactSurfaceMaterialId = coll.m_details.m_surfaceMaterialId;
 
 
 
@@ -1125,6 +1271,37 @@ void TWeaponProjectile::UpdateTracerTrail(TVector& v1, TVector& v2) // FUNCTION:
 
 
 
+		TTimerManager::PushTimer(__FILE__, __LINE__, "EventImpact");
+		TProjectileManager::GetInstance()->Event_Impact(params);
+		TTimerManager::PopTimer(__FILE__, __LINE__);
+	}
+	if (!pObject)
+	{
+		physics::TRigidBody* pRigidBody = rtti_cast<physics::TRigidBody>(coll.m_rep);
+		if (pRigidBody && pRigidBody->GetProps().m_motionType == physics::TRigidBodyProps::Fixed)
+		{
+			if (!m_templateData->m_decalClassId.IsEmpty())
+			{
+				((IGameDecalManager*)IGameDecalManager::GetSingleton())->CreateDecal(
+					m_templateData->m_decalClassId,
+					coll.m_details.contactPoint,
+					coll.m_details.normal,
+					coll.m_details.m_surfaceMaterialId,
+					0,
+					TVector(0.0f, 0.0f, 0.0f));
+			}
+		}
+	}
+	Detonate();
+	if (m_pFXEvent)
+		m_pFXEvent->ProcEvent(TFXEvent(PEM_UNTRIGGER));
+	if (pObject == TGO::GetPlayer())
+	{
+		TRGBA color(1.0f, 0.0f, 0.0f, 0.4f);
+		int ticks_fadein = 4;
+		int ticks_hold = 4;
+		int ticks_fadeout = 4;
+	}
 
 
 
@@ -1134,203 +1311,25 @@ void TWeaponProjectile::UpdateTracerTrail(TVector& v1, TVector& v2) // FUNCTION:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+}
 
 bool TWeaponProjectile::QueryAttackerClassify(TArray<TString>& dList) const // FUNCTION: SHH 0x104c5710 // Awaiting byte comparison for the classifier's array insertion.
 {
 	dList.Add(m_templateData->m_strName);
-
 	return true;
 }
-
-
 bool TWeaponProjectile::QueryReactionClassify(TArray<TString>& dList) const // FUNCTION: SHH 0x104c5740 // Awaiting byte comparison for the classifier's array insertion.
 {
 	dList.Add(m_templateData->m_strName);
-
 	return true;
 }
-
-
-
-
-
-
 void TWeaponProjectile::Render_Debug() // FUNCTION: SHH 0x104c5770
 {
-
 }
-
 void TWeaponProjectile::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x104c5780
 {
-
-
 }
-
 void GetRBBounds(TArray<TMeshBoundInfo::TBound const *>& dBound, const TMeshBoundInfo::TRigidBodySerialized* rigidBody) // FUNCTION: SHH 0x104c5790
 {
 	for (int i = 0; i < rigidBody->m_boundingBoxes.Length(); i++)
@@ -1346,6 +1345,7 @@ void GetRBBounds(TArray<TMeshBoundInfo::TBound const *>& dBound, const TMeshBoun
 	for (int i = 0; i < rigidBody->m_boundingHulls.Length(); i++)
 		dBound.Add(&rigidBody->m_boundingHulls[i]);
 }
+
 
 
 
