@@ -50,163 +50,163 @@ TFXParticleCreationParams::~TFXParticleCreationParams() // FUNCTION: SHH 0x11014
 {
 }
 
-void TFXParticleCreationParams::Serialize(TArchive& aArchive) // STUB: SHH 0x110140b0 // The versioned creation-parameter serialization still needs reconstruction.
+void TFXParticleCreationParams::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x110140b0
 {
+	m_ParticleLifespan.Serialize(aArchive);
+	m_Velocity.Serialize(aArchive);
+	m_Direction.Serialize(aArchive);
+	m_SpinIncPos.Serialize(aArchive);
+	m_ColorStart.Serialize(aArchive);
+
+	if (aArchive.version >= 0x9001D)
+	{
+		aArchive << m_ColorTableCount;
+	}
+	else
+	{
+		m_ColorTableCount = 1;
+	}
 
 
+	for (int i = 0; i < 8; ++i)
+	{
+		aArchive << m_ColorTable[i].b;
+		aArchive << m_ColorTable[i].g;
+		aArchive << m_ColorTable[i].r;
+		aArchive << m_ColorTable[i].a;
+	}
+
+	if (aArchive.version >= 0xB0005)
+	{
+		aArchive << m_Intensity;
+	}
+	else
+	{
+		m_Intensity.m_fMaximum = 1.0f;
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (aArchive.IsReading() && aArchive.version < 0x9001D)
+	{
+		int nCount = 1;
+		for (int i = 1; i < 8; ++i)
+		{
+			if (TColor(255, 255, 255, 255) == m_ColorTable[i])
+			{
+				bool bEnd = true;
+				for (int j = i + 1; j < 8; ++j)
+				{
+					if (TColor(255, 255, 255, 255) != m_ColorTable[j])
+					{
+						bEnd = false;
+					}
+				}
+				if (bEnd)
+				{
+					nCount = i;
+					break;
+				}
+			}
+		}
+		m_ColorTableCount = nCount;
+	}
 }
 
 
 
 
 
-TFXParticleLivingParams::TFXParticleLivingParams() // STUB: SHH 0x110142f0 // The living-parameter constructor still needs its modulation defaults and tint initialization.
+TFXParticleLivingParams::TFXParticleLivingParams() // FUNCTION: SHH 0x110142f0
 {
+	m_bUseEndColor = false;
+	m_EndColor.r = 0;
+	m_EndColor.g = 0;
+	m_EndColor.b = 0;
+	m_Flags = 0x2000;
+	m_BlendMode = 0;
+	m_SpinOffset.Set(0.0f, 0.0f, 0.0f);
+	m_Size.SetAttribute(5.0f, 4.0f);
+	m_Alpha.AddModMapper(MF_TRIANGLE, 2, 1.0f);
+	m_Weight.SetAttribute(0.0f, 0.0f);
+	m_TextureFrame.SetAttribute(0.0f, 0.0f);
+	m_TextureFrame.AddModMapper(MF_RANDOM, 2, 1.0f);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_normalMapScale = 1.0f;
+	m_specularPower = 8.0f;
+	m_parallaxScale = 1.0f;
+	m_diffuseTint = TRGB(1.0f, 1.0f, 1.0f);
+	m_specularTint = TRGB(0.0f, 0.0f, 0.0f);
+	m_refractionScale = 0.0f;
 }
 
 TFXParticleLivingParams::~TFXParticleLivingParams() // FUNCTION: SHH 0x11014600
 {
 }
 
-void TFXParticleLivingParams::Serialize(TArchive& aArchive) // STUB: SHH 0x11014610 // The versioned living-parameter serialization still needs reconstruction.
+void TFXParticleLivingParams::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x11014610
 {
+	m_Alpha.Serialize(aArchive);
+	m_Size.Serialize(aArchive);
+	m_AspectRatio.Serialize(aArchive);
+	m_SpinRate.Serialize(aArchive);
+	m_Velocity.Serialize(aArchive);
+	m_Weight.Serialize(aArchive);
 
 
+	m_TextureFrame.Serialize(aArchive);
+	m_TextureFrame.m_fMinimum = 0.0f;
+
+	aArchive << m_EndColor.b;
+	aArchive << m_EndColor.g;
+	aArchive << m_EndColor.r;
+	aArchive << m_EndColor.a;
 
 
+	aArchive << m_SpinOffset.x;
+	aArchive << m_SpinOffset.y;
+	aArchive << m_bUseEndColor;
+
+	if (aArchive.IsReading())
+	{
+		unsigned int ulRead;
+		aArchive << ulRead;
+		m_BlendMode = ulRead;
+		aArchive << ulRead;
+		m_Flags = ulRead;
+	}
+	else
+	{
+		unsigned int ulWrite;
+		ulWrite = m_BlendMode;
+		aArchive << ulWrite;
+		ulWrite = m_Flags;
+		aArchive << ulWrite;
+	}
 
 
+	if (aArchive.version >= 0xB000F)
+	{
+		aArchive << m_normalMapScale;
+		aArchive << m_specularPower;
+		aArchive << m_parallaxScale;
+		aArchive << m_diffuseTint;
+		aArchive << m_specularTint;
 
 
+		if (aArchive.version >= 0xB0027)
+		{
+			aArchive << m_refractionScale;
+		}
+	}
+	else
+	{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		m_Flags &= ~0x2000;
+	}
 }
+
+
 
 void TFXParticleCommonParams::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x11014890
 {
@@ -725,37 +725,39 @@ void TFXParticleTemplate::Serialize(TArchive& aArchive) // STUB: SHH 0x11015da0 
 
 }
 
-void* TFXParticleTemplate::ResourceSerialize(TArchive& aArchive, int archiveLength, const TFileName& filename, void* pAppData) // STUB: SHH 0x11016620 // The resource reader still needs the legacy-size warning and description normalization.
+void* TFXParticleTemplate::ResourceSerialize(TArchive& aArchive, int archiveLength, const TFileName& filename, void* pAppData) // FUNCTION: SHH 0x11016620
 {
+	Mem_PushCategory("Particles", MEMORYGROUP_FX_UI);
+
+
+	TFXParticleTemplate* pDst = new TFXParticleTemplate();
+
+	if (archiveLength >= 2500)
+	{
 
 
 
 
 
 
+		pDst->Serialize(aArchive);
+		Warning(WARNING_FXArt, TString("WARNING: Loaded an old-style particle template (%s)", filename.GetFullPath(APPEND_SEPARATOR)));
+	}
+	else
+	{
+		pDst->Serialize(aArchive);
+	}
 
 
 
+	Mem_PopCategory("Particles");
 
+	pDst->m_Description.Empty();
+	pDst->m_TextureName.ReplaceCharacter(':', '\\');
+	pDst->m_normalMapName.ReplaceCharacter(':', '\\');
+	pDst->m_heightMapName.ReplaceCharacter(':', '\\');
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return 0;
+	return pDst;
 }
 
 void TFXParticleTemplate::ResourceFree(void* pData) // FUNCTION: SHH 0x110167d0
