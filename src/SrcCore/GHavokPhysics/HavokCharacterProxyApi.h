@@ -24,6 +24,14 @@ public:
 	unsigned long m_userData; /* +0x008 */
 	unsigned int m_type; /* +0x00c */
 	hkpShapeType getType() const { return static_cast<hkpShapeType>(m_type); }
+	void setUserData(unsigned long data) { m_userData = data; }
+	void getAabb(const hkTransform& localToWorld, float tolerance, class hkAabb& out) const { getAabbImpl(localToWorld, tolerance, out); }
+	virtual float getMaximumProjection(const hkVector4&) const;
+	virtual void castRayWithCollector(const void*, const hkpCdBody&, void*) const;
+	virtual const class hkpShapeContainer* getContainer() const;
+	virtual int calcSizeForSpu(const void*, int) const;
+	virtual void getAabbImpl(const hkTransform&, float, class hkAabb&) const;
+	virtual hkBool castRayImpl(const void*, void*) const;
 };
 
 class hkpTransformShape : public hkpShape

@@ -181,7 +181,7 @@ public:
 	virtual void castRayWithCollector(const void*, const hkpCdBody&, void*) const;
 	virtual const hkpShapeContainer* getContainer() const;
 	virtual int calcSizeForSpu(const void*, int) const;
-	virtual void getAabbImpl(const hkTransform&, float, void*) const;
+	virtual void getAabbImpl(const hkTransform&, float, hkAabb&) const;
 	virtual hkBool castRayImpl(const void*, void*) const;
 	virtual void addSubpart(const Subpart& part);
 
