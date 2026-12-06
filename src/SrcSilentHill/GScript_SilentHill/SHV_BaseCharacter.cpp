@@ -299,412 +299,412 @@ void char_script_BaseCharacter::PreCache() // FUNCTION: SHH 0x10abfe80
 	c.AnimCam_PreCache("alx_d_onback_cam");
 	c.AnimCam_PreCache("alx_d_onfront_cam");
 }
-void char_script_BaseCharacter::InitScript() // STUB: SHH 0x10ac07d0
+void char_script_BaseCharacter::InitScript() // FUNCTION: SHH 0x10ac07d0
 {
-
-
-	// statement
-
-
-
-
-
-
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-
-
-
-
-
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-
-
-
-
-
-
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-
-
-
-
-
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-
-
-
-
-
-
-
-
-
-
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-
+	parent::InitScript();
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	idsName = TIDString(GetScriptName());
+	c.AnimCam_Load("CAM_ALX_OnBack_Recovery_180");
+	c.AnimCam_Load("CAM_Asph_Finisher");
+	c.AnimCam_Load("GA_ALX_Knife_FRL_Finisher_CAM");
+	c.AnimCam_Load("GA_ALX_Pipe_FRL_Finisher_CAM");
+	c.AnimCam_Load("GR_ALX_Saw_FRL_LSide_Finisher_CAM");
+	c.AnimCam_Load("GA_ALX_Axe_FRL_Finisher_Cam");
+	c.AnimCam_Load("GA_FRL_ArmMaul_Finisher_CAM");
+	c.AnimCam_Load("GA_FRL_ArmMaul_DeathIdle_CAM");
+	c.AnimCam_Load("GA_FRL_ArmMaul_KnockOff_CAM");
+	c.AnimCam_Load("GA_FRL_ArmMaul_Pounce_CAM");
+	c.AnimCam_Load("GA_FRL_ArmMaul_Shake_CAM");
+	c.AnimCam_Load("GA_FRL_ArmMaul_ShakeHit_CAM");
+	c.AnimCam_Load("GA_FRL_FrontMaul_DeathIdle_CAM");
+	c.AnimCam_Load("GA_FRL_FrontMaul_Finisher_CAM");
+	c.AnimCam_Load("GA_FRL_FrontMaul_KnockOff_CAM");
+	c.AnimCam_Load("GA_FRL_FrontMaul_Pounce_CAM");
+	c.AnimCam_Load("GA_FRL_FrontMaul_Shake_CAM");
+	c.AnimCam_Load("GA_FRL_BackMaul_Dismount_CAM");
+	c.AnimCam_Load("GA_FRL_BackMaul_Finisher_CAM");
+	c.AnimCam_Load("GA_FRL_BackMaul_Pounce_CAM");
+	c.AnimCam_Load("GA_FRL_BackMaul_Shake_CAM");
+	c.AnimCam_Load("GA_FRL_BackMaul_DeathIdle_CAM");
+	c.AnimCam_Load("GA_AHD_Choke_Finisher_CAM");
+	c.AnimCam_Load("GA_AHD_Choke_DeathIdle_CAM");
+	c.AnimCam_Load("GA_AHD_Choke_Grab_CAM");
+	c.AnimCam_Load("GA_AHD_Choke_Hold_CAM");
+	c.AnimCam_Load("GA_AHD_Choke_Release_CAM");
+	c.AnimCam_Load("GA_ALX_Knife_AHD_Finisher_CAM");
+	c.AnimCam_Load("GA_ALX_Pipe_AHD_Finisher_Cam");
+	c.AnimCam_Load("GA_ALX_Axe_AHD_Finisher_CAM");
+	c.AnimCam_Load("GA_ALX_Saw_AHD_Finisher_Cam");
+	c.AnimCam_Load("GA_ALXNDL_Knife_Fnish_CAM");
+	c.AnimCam_Load("GA_ALXNDL_Pipe_Finish_CAM");
+	c.AnimCam_Load("GA_ALXNDL_Axe_Finish_CAM");
+	c.AnimCam_Load("Cam_alx_knife_nrs_finisher");
+	c.AnimCam_Load("Cam_alx_pipe_nrs_finisher");
+	c.AnimCam_Load("Cam_Axe_NRS_Finisher");
+	c.AnimCam_Load("Cam_alx_saw_nrs_finisher");
+	c.AnimCam_Load("ga_alx_knife_sam_finisher_cam");
+	c.AnimCam_Load("GA_ALX_Pipe_SAM_Finisher_CAM");
+	c.AnimCam_Load("GA_ALX_Axe_SAM_Finisher_CAM");
+	c.AnimCam_Load("Cam_alx_knife_smg_finisher");
+	c.AnimCam_Load("Cam_alx_pipe_smg_finisher");
+	c.AnimCam_Load("Cam_alx_axe_smg_finisher");
+	c.AnimCam_Load("GA_ALX_Knife_ODR_Finisher_CAM");
+	c.AnimCam_Load("GA_ALX_Pipe_ODR_Finisher_CAM");
+	c.AnimCam_Load("GA_ALX_Axe_ODR_Finisher_CAM");
+	c.AnimCam_Load("ims_alx_vault_cam");
+	c.AnimCam_Load("ims_alx_lever_pull_cam");
+	c.AnimCam_Load("IMS_ALX_ElecLever_Pull_cam");
+	c.AnimCam_Load("ims_alx_gap_6ft_jump_cam");
+	c.AnimCam_Load("ims_alx_push_4fth_6ft_cam");
+	c.AnimCam_Load("ims_alx_push_fearreact_cam");
+	c.AnimCam_Load("ims_alx_crouch_cam");
+	c.AnimCam_Load("ims_helldoor_alx_openin_cam");
+	c.AnimCam_Load("ims_alx_hole_bunnyreach_cam");
+	c.AnimCam_Load("ims_alx_hole_struggle_cam");
+	c.AnimCam_Load("ims_alx_hole_strug_bunnysucc_cam");
+	c.AnimCam_Load("ims_alx_hole_strug_fail1_cam");
+	c.AnimCam_Load("ims_alx_hole_strug_succ_cam");
+	c.AnimCam_Load("ims_alx_hole_reach_cam");
+	c.AnimCam_Load("ims_alx_hole_strug_keysucc_cam");
+	c.AnimCam_Load("ims_alx_ledge_8ft_down_cam");
+	c.AnimCam_Load("ims_alx_ledge_8ft_up_cam");
+	c.AnimCam_Load("ims_alx_ledge_12ft_down_cam");
+	c.AnimCam_Load("ims_alx_ledge_12ft_down_v2_cam");
+	c.AnimCam_Load("ims_alx_ladder_12ft_climbdown_cam");
+	c.AnimCam_Load("ims_alx_ladder_12ft_climbup_cam");
+	c.AnimCam_Load("ims_alx_ladder_20ft_climbdown_cam");
+	c.AnimCam_Load("ims_alx_ladder_20ft_climbup_cam");
+	c.AnimCam_Load("ims_alx_fleshwall_in_cam");
+	c.AnimCam_Load("IMS_ALX_FleshWall_Tug_CAM");
+	c.AnimCam_Load("IMS_ALX_FleshWall_Struggle_CAM");
+	c.AnimCam_Load("ims_alx_fleshwall_cut_cam");
+	c.AnimCam_Load("ims_alx_fleshwall_idle_cam");
+	c.AnimCam_Load("ims_alx_fleshwall_out_cam");
+	c.AnimCam_Load("IMS_ALX_Pry_In_Cam");
+	c.AnimCam_Load("IMS_ALX_Pry_Tug_Cam");
+	c.AnimCam_Load("IMS_ALX_Pry_Cam");
+	c.AnimCam_Load("IMS_ALX_Pry_Struggle_Cam");
+	c.AnimCam_Load("IMS_ALX_Pry_Idle_Cam");
+	c.AnimCam_Load("IMS_ALX_Pry_Out_Cam");
+	c.AnimCam_Load("IMS_BoardedDoor_Idle_Cam");
+	c.AnimCam_Load("IMS_BoardedDoor_Swing1_Cam");
+	c.AnimCam_Load("IMS_BoardedDoor_Swing2_Cam");
+	c.AnimCam_Load("IMS_BoardedDoor_Swing3_Cam");
+	c.AnimCam_Load("ims_alx_weakwall_in_cam");
+	c.AnimCam_Load("ims_alx_weakwall_idle_cam");
+	c.AnimCam_Load("ims_alx_weakwall_tug_cam");
+	c.AnimCam_Load("ims_alx_weakwall_struggle_cam");
+	c.AnimCam_Load("ims_alx_weakwall_break_cam");
+	c.AnimCam_Load("ims_alx_weakwall_out_cam");
+	c.AnimCam_Load("cam_ims_gurney_struggle_idle");
+	c.AnimCam_Load("CAM_IMS_Gurney_Struggle");
+	c.AnimCam_Load("cam_ims_gurney_struggle_suc");
+	c.AnimCam_Load("CAM_IMS_Squeeze_Through_Short");
+	c.AnimCam_Load("IMS_ALX_Dagger_Cam");
+	c.AnimCam_Load("ims_alx_elevator_buttonpush_CAM");
+	c.AnimCam_Load("IMS_TortureChairS1_Drill_Cam");
+	c.AnimCam_Load("IMS_TortureChairS1_Struggle_Cam");
+	c.AnimCam_Load("IMS_TortureChairS2_Loose_Cam");
+	c.AnimCam_Load("IMS_TortureChairS2_Win_Cam");
+	c.AnimCam_Load("IMS_NMD_Turn_CAM");
+	c.AnimCam_Load("IMS_NMD_Out_CAM");
+	c.AnimCam_Load("alx_r4_highfu_cam");
+	c.AnimCam_Load("alx_r4_highb_cam");
+	c.AnimCam_Load("alx_d_onback_cam");
+	c.AnimCam_Load("alx_d_onfront_cam");
+	c.iCurrentWatch = 1;
+	if (c.iCurrentWatch == c.iWatchSeparator && !c.bLastWatchWasSeparator) { TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, _________________________, "_________________________", m_watchList); c.bLastWatchWasSeparator = true; }
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, replicatedControls.ctrlSpeed, "replicatedControls.ctrlSpeed", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, replicatedControls.ctrlAngle, "replicatedControls.ctrlAngle", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, replicatedControls.ctrlX, "replicatedControls.ctrlX", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, replicatedControls.ctrlZ, "replicatedControls.ctrlZ", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+	if (c.iCurrentWatch == c.iWatchSeparator && !c.bLastWatchWasSeparator) { TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, _________________________, "_________________________", m_watchList); c.bLastWatchWasSeparator = true; }
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, replicatedControls.ctrlCameraSpeed, "replicatedControls.ctrlCameraSpeed", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, replicatedControls.ctrlCameraAngle, "replicatedControls.ctrlCameraAngle", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, replicatedControls.ctrlCameraX, "replicatedControls.ctrlCameraX", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, replicatedControls.ctrlCameraY, "replicatedControls.ctrlCameraY", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+	if (c.iCurrentWatch == c.iWatchSeparator && !c.bLastWatchWasSeparator) { TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, _________________________, "_________________________", m_watchList); c.bLastWatchWasSeparator = true; }
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, turnSpeed, "turnSpeed", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, turnScale, "turnScale", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+	if (c.iCurrentWatch == c.iWatchSeparator && !c.bLastWatchWasSeparator) { TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, _________________________, "_________________________", m_watchList); c.bLastWatchWasSeparator = true; }
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, rCurNavX, "rCurNavX", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, rCurNavZ, "rCurNavZ", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, rLastNavX, "rLastNavX", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, rLastNavZ, "rLastNavZ", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+	if (c.iCurrentWatch == c.iWatchSeparator && !c.bLastWatchWasSeparator) { TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, _________________________, "_________________________", m_watchList); c.bLastWatchWasSeparator = true; }
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, bOnSolidGround, "bOnSolidGround", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, rDistanceToGround, "rDistanceToGround", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+	if (c.iCurrentWatch == c.iWatchSeparator && !c.bLastWatchWasSeparator) { TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, _________________________, "_________________________", m_watchList); c.bLastWatchWasSeparator = true; }
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, rWorldPosX, "rWorldPosX", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, rWorldPosY, "rWorldPosY", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, rWorldPosZ, "rWorldPosZ", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+	if (c.iCurrentWatch == c.iWatchSeparator && !c.bLastWatchWasSeparator) { TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, _________________________, "_________________________", m_watchList); c.bLastWatchWasSeparator = true; }
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, rTargetWorldPosX, "rTargetWorldPosX", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, rTargetWorldPosY, "rTargetWorldPosY", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, rTargetWorldPosZ, "rTargetWorldPosZ", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+	if (c.iCurrentWatch == c.iWatchSeparator && !c.bLastWatchWasSeparator) { TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, _________________________, "_________________________", m_watchList); c.bLastWatchWasSeparator = true; }
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, rTargetHeightDiff, "rTargetHeightDiff", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+	if (c.iCurrentWatch == c.iWatchSeparator && !c.bLastWatchWasSeparator) { TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, _________________________, "_________________________", m_watchList); c.bLastWatchWasSeparator = true; }
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, stalkTarget, "stalkTarget", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+	c.CAM_ALX_OnBack_Recovery_180 = c.AnimCam_GetId("CAM_ALX_OnBack_Recovery_180");
+	c.CAM_Asph_Finisher = c.AnimCam_GetId("CAM_Asph_Finisher");
+	c.GA_ALX_Knife_FRL_Finisher_CAM = c.AnimCam_GetId("GA_ALX_Knife_FRL_Finisher_CAM");
+	c.GA_ALX_Pipe_FRL_Finisher_CAM = c.AnimCam_GetId("GA_ALX_Pipe_FRL_Finisher_CAM");
+	c.GR_ALX_Saw_FRL_LSide_Finisher_CAM = c.AnimCam_GetId("GR_ALX_Saw_FRL_LSide_Finisher_CAM");
+	c.GA_ALX_Axe_FRL_Finisher_Cam = c.AnimCam_GetId("GA_ALX_Axe_FRL_Finisher_Cam");
+	c.GA_FRL_ArmMaul_Finisher_CAM = c.AnimCam_GetId("GA_FRL_ArmMaul_Finisher_CAM");
+	c.GA_FRL_ArmMaul_DeathIdle_CAM = c.AnimCam_GetId("GA_FRL_ArmMaul_DeathIdle_CAM");
+	c.GA_FRL_ArmMaul_KnockOff_CAM = c.AnimCam_GetId("GA_FRL_ArmMaul_KnockOff_CAM");
+	c.GA_FRL_ArmMaul_Pounce_CAM = c.AnimCam_GetId("GA_FRL_ArmMaul_Pounce_CAM");
+	c.GA_FRL_ArmMaul_Shake_CAM = c.AnimCam_GetId("GA_FRL_ArmMaul_Shake_CAM");
+	c.GA_FRL_ArmMaul_ShakeHit_CAM = c.AnimCam_GetId("GA_FRL_ArmMaul_ShakeHit_CAM");
+	c.GA_FRL_FrontMaul_DeathIdle_CAM = c.AnimCam_GetId("GA_FRL_FrontMaul_DeathIdle_CAM");
+	c.GA_FRL_FrontMaul_Finisher_CAM = c.AnimCam_GetId("GA_FRL_FrontMaul_Finisher_CAM");
+	c.GA_FRL_FrontMaul_KnockOff_CAM = c.AnimCam_GetId("GA_FRL_FrontMaul_KnockOff_CAM");
+	c.GA_FRL_FrontMaul_Pounce_CAM = c.AnimCam_GetId("GA_FRL_FrontMaul_Pounce_CAM");
+	c.GA_FRL_FrontMaul_Shake_CAM = c.AnimCam_GetId("GA_FRL_FrontMaul_Shake_CAM");
+	c.GA_FRL_BackMaul_Dismount_CAM = c.AnimCam_GetId("GA_FRL_BackMaul_Dismount_CAM");
+	c.GA_FRL_BackMaul_Finisher_CAM = c.AnimCam_GetId("GA_FRL_BackMaul_Finisher_CAM");
+	c.GA_FRL_BackMaul_Pounce_CAM = c.AnimCam_GetId("GA_FRL_BackMaul_Pounce_CAM");
+	c.GA_FRL_BackMaul_Shake_CAM = c.AnimCam_GetId("GA_FRL_BackMaul_Shake_CAM");
+	c.GA_FRL_BackMaul_DeathIdle_CAM = c.AnimCam_GetId("GA_FRL_BackMaul_DeathIdle_CAM");
+	c.GA_AHD_Choke_Finisher_CAM = c.AnimCam_GetId("GA_AHD_Choke_Finisher_CAM");
+	c.GA_AHD_Choke_Finisher_P2_CAM = c.AnimCam_GetId("GA_AHD_Choke_DeathIdle_CAM");
+	c.GA_AHD_Choke_Grab_CAM = c.AnimCam_GetId("GA_AHD_Choke_Grab_CAM");
+	c.GA_AHD_Choke_Hold_CAM = c.AnimCam_GetId("GA_AHD_Choke_Hold_CAM");
+	c.GA_AHD_Choke_Release_CAM = c.AnimCam_GetId("GA_AHD_Choke_Release_CAM");
+	c.GA_ALX_Knife_AHD_Finisher_CAM = c.AnimCam_GetId("GA_ALX_Knife_AHD_Finisher_CAM");
+	c.GA_ALX_Pipe_AHD_Finisher_Cam = c.AnimCam_GetId("GA_ALX_Pipe_AHD_Finisher_Cam");
+	c.GA_ALX_Axe_AHD_Finisher_CAM = c.AnimCam_GetId("GA_ALX_Axe_AHD_Finisher_CAM");
+	c.GA_ALX_Saw_AHD_Finisher_Cam = c.AnimCam_GetId("GA_ALX_Saw_AHD_Finisher_Cam");
+	c.CAM_GA_NDL_Knife_Finisher = c.AnimCam_GetId("GA_ALXNDL_Knife_Fnish_CAM");
+	c.CAM_GA_NDL_Pipe_Finisher = c.AnimCam_GetId("GA_ALXNDL_Pipe_Finish_CAM");
+	c.CAM_GA_NDL_Axe_Finisher = c.AnimCam_GetId("GA_ALXNDL_Axe_Finish_CAM");
+	c.Cam_alx_knife_nrs_finisher = c.AnimCam_GetId("Cam_alx_knife_nrs_finisher");
+	c.Cam_alx_pipe_nrs_finisher = c.AnimCam_GetId("Cam_alx_pipe_nrs_finisher");
+	c.Cam_Axe_NRS_Finisher = c.AnimCam_GetId("Cam_Axe_NRS_Finisher");
+	c.Cam_alx_saw_nrs_finisher = c.AnimCam_GetId("Cam_alx_saw_nrs_finisher");
+	c.GA_ALX_Knife_SAM_Finisher_CAM = c.AnimCam_GetId("ga_alx_knife_sam_Finisher_cam");
+	c.GA_ALX_Pipe_SAM_Finisher_CAM = c.AnimCam_GetId("GA_ALX_Pipe_SAM_Finisher_CAM");
+	c.GA_ALX_Axe_SAM_Finisher_CAM = c.AnimCam_GetId("GA_ALX_Axe_SAM_Finisher_CAM");
+	c.GA_ALX_Knife_SMG_Finisher_CAM = c.AnimCam_GetId("Cam_alx_knife_smg_finisher");
+	c.GA_ALX_Pipe_SMG_Finisher_CAM = c.AnimCam_GetId("Cam_alx_pipe_smg_finisher");
+	c.GA_ALX_Axe_SMG_Finisher_CAM = c.AnimCam_GetId("Cam_alx_axe_smg_finisher");
+	c.GA_ALX_Knife_ORD_Finisher_CAM = c.AnimCam_GetId("GA_ALX_Knife_ODR_Finisher_CAM");
+	c.GA_ALX_Pipe_ORD_Finisher_CAM = c.AnimCam_GetId("GA_ALX_Pipe_ODR_Finisher_CAM");
+	c.GA_ALX_Axe_ORD_Finisher_CAM = c.AnimCam_GetId("GA_ALX_Axe_ODR_Finisher_CAM");
+	c.CAM_ims_alx_vault_cam = c.AnimCam_GetId("ims_alx_vault_cam");
+	c.CAM_ims_alx_lever_pull_cam = c.AnimCam_GetId("ims_alx_lever_pull_cam");
+	c.IMS_ALX_ElecLever_Pull_cam = c.AnimCam_GetId("IMS_ALX_ElecLever_Pull_cam");
+	c.CAM_ims_alx_gap_6ft_jump_cam = c.AnimCam_GetId("ims_alx_gap_6ft_jump_cam");
+	c.CAM_ims_alx_push_4fth_6ft_cam = c.AnimCam_GetId("ims_alx_push_4fth_6ft_cam");
+	c.CAM_ims_alx_push_freakout = c.AnimCam_GetId("ims_alx_push_fearreact_cam");
+	c.CAM_ims_alx_crouch_cam = c.AnimCam_GetId("ims_alx_crouch_cam");
+	c.CAM_ims_helldoor_alx_openin_cam = c.AnimCam_GetId("ims_helldoor_alx_openin_cam");
+	c.CAM_ims_alx_hole_reach_cam = c.AnimCam_GetId("ims_alx_hole_bunnyreach_cam");
+	c.CAM_ims_alx_Sentinel_reach_cam = c.AnimCam_GetId("ims_alx_hole_reach_cam");
+	c.ims_alx_hole_strug_succ_cam = c.AnimCam_GetId("ims_alx_hole_strug_succ_cam");
+	c.CAM_ims_alx_hole_struggle_cam = c.AnimCam_GetId("ims_alx_hole_struggle_cam");
+	c.CAM_ims_alx_hole_strug_bunnysucc_cam = c.AnimCam_GetId("ims_alx_hole_strug_bunnysucc_cam");
+	c.CAM_ims_alx_hole_strug_fail1_cam = c.AnimCam_GetId("ims_alx_hole_strug_fail1_cam");
+	c.ims_alx_hole_strug_keysucc_cam = c.AnimCam_GetId("ims_alx_hole_strug_keysucc_cam");
+	c.ims_alx_ledge_8ft_down_cam = c.AnimCam_GetId("ims_alx_ledge_8ft_down_cam");
+	c.ims_alx_ledge_8ft_up_cam = c.AnimCam_GetId("ims_alx_ledge_8ft_up_cam");
+	c.ims_alx_ledge_12ft_down_cam = c.AnimCam_GetId("ims_alx_ledge_12ft_down_cam");
+	c.ims_alx_ledge_12ft_down_v2_cam = c.AnimCam_GetId("ims_alx_ledge_12ft_down_v2_cam");
+	c.ims_alx_ladder_12ft_climbdown_cam = c.AnimCam_GetId("ims_alx_ladder_12ft_climbdown_cam");
+	c.ims_alx_ladder_12ft_climbup_cam = c.AnimCam_GetId("ims_alx_ladder_12ft_climbup_cam");
+	c.ims_alx_ladder_20ft_climbdown_cam = c.AnimCam_GetId("ims_alx_ladder_20ft_climbdown_cam");
+	c.ims_alx_ladder_20ft_climbup_cam = c.AnimCam_GetId("ims_alx_ladder_20ft_climbup_cam");
+	c.ims_alx_fleshwall_in_cam = c.AnimCam_GetId("ims_alx_fleshwall_in_cam");
+	c.IMS_ALX_FleshWall_Tug_CAM = c.AnimCam_GetId("IMS_ALX_FleshWall_Tug_CAM");
+	c.IMS_ALX_FleshWall_Struggle_CAM = c.AnimCam_GetId("IMS_ALX_FleshWall_Struggle_CAM");
+	c.ims_alx_fleshwall_cut_cam = c.AnimCam_GetId("ims_alx_fleshwall_cut_cam");
+	c.ims_alx_fleshwall_idle_cam = c.AnimCam_GetId("ims_alx_fleshwall_idle_cam");
+	c.ims_alx_fleshwall_out_cam = c.AnimCam_GetId("ims_alx_fleshwall_out_cam");
+	c.IMS_ALX_Pry_In_CAM = c.AnimCam_GetId("IMS_ALX_Pry_In_Cam");
+	c.IMS_ALX_Pry_Idle_CAM = c.AnimCam_GetId("IMS_ALX_Pry_Idle_Cam");
+	c.IMS_ALX_Pry_Tug_CAM = c.AnimCam_GetId("IMS_ALX_Pry_Tug_Cam");
+	c.IMS_ALX_Pry_Struggle_CAM = c.AnimCam_GetId("IMS_ALX_Pry_Struggle_Cam");
+	c.IMS_ALX_Pry_CAM = c.AnimCam_GetId("IMS_ALX_Pry_Cam");
+	c.IMS_ALX_Pry_Out_CAM = c.AnimCam_GetId("IMS_ALX_Pry_Out_Cam");
+	IMS_BoardedDoor_Idle_Cam = c.AnimCam_GetId("IMS_BoardedDoor_Idle_Cam");
+	IMS_BoardedDoor_Swing1_Cam = c.AnimCam_GetId("IMS_BoardedDoor_Swing1_Cam");
+	IMS_BoardedDoor_Swing2_Cam = c.AnimCam_GetId("IMS_BoardedDoor_Swing2_Cam");
+	IMS_BoardedDoor_Swing3_Cam = c.AnimCam_GetId("IMS_BoardedDoor_Swing3_Cam");
+	c.ims_alx_weakwall_in_cam = c.AnimCam_GetId("ims_alx_weakwall_in_cam");
+	c.ims_alx_weakwall_idle_cam = c.AnimCam_GetId("ims_alx_weakwall_idle_cam");
+	c.ims_alx_weakwall_tug_cam = c.AnimCam_GetId("ims_alx_weakwall_tug_cam");
+	c.ims_alx_weakwall_struggle_cam = c.AnimCam_GetId("ims_alx_weakwall_struggle_cam");
+	c.ims_alx_weakwall_break_cam = c.AnimCam_GetId("ims_alx_weakwall_break_cam");
+	c.ims_alx_weakwall_out_cam = c.AnimCam_GetId("ims_alx_weakwall_out_cam");
+	c.CAM_IMS_ALX_Gurney_Struggle_Success = c.AnimCam_GetId("cam_ims_gurney_struggle_suc");
+	c.CAM_IMS_ALX_Gurney_Struggle_Idle = c.AnimCam_GetId("cam_ims_gurney_struggle_idle");
+	c.CAM_IMS_ALX_Gurney_Struggle = c.AnimCam_GetId("CAM_IMS_Gurney_Struggle");
+	c.CAM_IMS_SqueezeThrough_Short = c.AnimCam_GetId("CAM_IMS_Squeeze_Through_Short");
+	c.CAM_IMS_SqueezeThrough_Long = c.AnimCam_GetId("CAM_IMS_ALX_Squeeze_Through_Long");
+	c.IMS_ALX_Dagger_Cam = c.AnimCam_GetId("IMS_ALX_Dagger_Cam");
+	c.ims_alx_elevator_buttonpush_CAM = c.AnimCam_GetId("ims_alx_elevator_buttonpush_CAM");
+	c.IMS_TortureChairS1_Drill_Cam = c.AnimCam_GetId("IMS_TortureChairS1_Drill_Cam");
+	c.IMS_TortureChairS1_Struggle_Cam = c.AnimCam_GetId("IMS_TortureChairS1_Struggle_Cam");
+	c.IMS_TortureChairS2_Loose_Cam = c.AnimCam_GetId("IMS_TortureChairS2_Loose_Cam");
+	c.IMS_TortureChairS2_Win_Cam = c.AnimCam_GetId("IMS_TortureChairS2_Win_Cam");
+	c.IMS_NMD_Turn_CAM = c.AnimCam_GetId("IMS_NMD_Turn_CAM");
+	c.IMS_NMD_Out_CAM = c.AnimCam_GetId("IMS_NMD_Out_CAM");
+	c.ALX_R4_High_Front_CAM = c.AnimCam_GetId("alx_r4_highfu_cam");
+	c.ALX_R4_High_Back_CAM = c.AnimCam_GetId("alx_r4_highb_cam");
+	c.ALX_OnBack_Death_CAM = c.AnimCam_GetId("alx_d_onback_cam");
+	c.ALX_OnFront_Death_CAM = c.AnimCam_GetId("alx_d_onfront_cam");
+	c.bTriggeredDeathScreen = false;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void char_script_BaseCharacter::InitInLevel() // FUNCTION: SHH 0x10ac2700
 {
 	parent::InitInLevel();
