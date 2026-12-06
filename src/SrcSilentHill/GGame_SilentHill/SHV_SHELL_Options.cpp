@@ -605,13 +605,12 @@ void _UI::TUIControlsScript::UpdateText() // FUNCTION: SHH 0x10db1c30
 				GetScriptInterface()->GetManager()->GetScreenList()->GetCurrentScreen()->GetName())->GetScreenItem(s_bindTextNames[i]));
 		if (pText)
 		{
-			unsigned char binding;
-			unsigned char cmd = s_commands[i];
-			if ((cmd == 0x59 || cmd == 0x5a) && !IStandard->base.pIF->pStaticParams->totallySweetHack_CamX)
-				cmd = 0x13;
-			if ((cmd == 0x5b || cmd == 0x5c) && !IStandard->base.pIF->pStaticParams->totallySweetHack_CamY)
-				cmd = 0x14;
-			binding = static_cast<ISilentHillControllerRemapManager*>(ISilentHillControllerRemapManager::GetSingleton())->GetCurrentBinding(m_controllerType, cmd, device, devIdx, eObject);
+			unsigned char command = s_commands[i];
+			if ((command == 0x59 || command == 0x5a) && !IStandard->base.pIF->pStaticParams->totallySweetHack_CamX)
+				command = 0x13;
+			if ((command == 0x5b || command == 0x5c) && !IStandard->base.pIF->pStaticParams->totallySweetHack_CamY)
+				command = 0x14;
+			unsigned char binding = static_cast<ISilentHillControllerRemapManager*>(ISilentHillControllerRemapManager::GetSingleton())->GetCurrentBinding(m_controllerType, command, device, devIdx, eObject);
 			pText->SetNonLocalizedText(TString(static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetPrettyObjectBindString(eObject, binding)));
 			if (m_bPolling && m_polledCommand == s_commands[i])
 				pText->SetTextColorName(TIDStringLiteral("Green"));
