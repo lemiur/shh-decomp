@@ -399,4 +399,85 @@ inline void TRndImmStreamAPI::SetData(void* pData)
 	MemCpy(m_pBuffer, pData, m_format.m_stride);
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline void TRndImmStreamAPI::SetPointSprite(const TVectorP& pos, const TColor& color, float size)
+{
+	ASSERT(m_pBuffer);
+	SetPosition(pos.x, pos.y, pos.z);
+	SetColor(color);
+	SetUV(size, 0.0f);
+}
 #endif
