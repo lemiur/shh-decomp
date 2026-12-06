@@ -40,7 +40,7 @@ static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 #include "GObjects/ISectorInfo.h"
 #include "../../Slayer/Engine/eGraphics/Helpers/RndFont.h"
 #include "../../Slayer/Engine/eGraphics/system/rndDeviceManager.h" 
-
+#include "GameMapManager.h"
 
 
 
@@ -245,6 +245,64 @@ void TDebugRender::Render(IEntity* pEntity) // FUNCTION: SHH 0x1023e410
 
 
 
+TManager_Object::TManager_Object(TGameStatus* pStatus) // FUNCTION: SHH 0x1023e420
+	: TManager_Base(pStatus)
+{
+	m_pAllCallbackTimer = 0;
+	m_timeIntoTick = 0.0f;
+	m_tickCur = -1;
+	m_ticking = false;
+	m_dSleepInfoPerSector = 0;
+	m_dObjectRenderBoundToSectorSecondary = 0;
+	m_lastCameraSector = -1;
+	m_allinitCalled = false;
+	MemSet(curInput, 0, sizeof(curInput));
+	MemSet(validInput, 0, sizeof(validInput));
+	hashedInstances.SetDivisor(2717);
+	m_validPhysics = false;
+	m_physicsSystem = 0;
+	m_shuttingDown = false;
+	m_isMapUnloading = false;
+	m_renderFrame = 0;
+	m_okayToDelete = false;
+	m_pDefaultDebugRender = m_pDebugRender = new TDebugRender("Weapon");
+	m_pDefaultDebugRender->pNext = 0;
+	m_inInterpolateMode = true;
+	m_timeSinceLastRender = 0.0f;
+	m_pListBySector = 0;
+	m_nSector = 0;
+	MemSet(m_pListPrioritized_Tick, 0, sizeof(m_pListPrioritized_Tick));
+	MemSet(m_cachedTimer, 0, sizeof(m_cachedTimer));
+	for (int i = 0; i < 26; i++)
+	{
+		switch (i)
+		{
+		case 0: m_cachedTimer[i] = TTimerManager::CacheTimer(TIMERCAT_GAMEPLAY, "T_Other"); m_cachedTimerGroup[i] = TIMERCAT_GAMEPLAY; break;
+		case 1: m_cachedTimer[i] = TTimerManager::CacheTimer(TIMERCAT_FX, "T_FX"); m_cachedTimerGroup[i] = TIMERCAT_FX; break;
+		case 2: m_cachedTimer[i] = TTimerManager::CacheTimer(TIMERCAT_CHARACTER, "T_Capsules"); m_cachedTimerGroup[i] = TIMERCAT_CHARACTER; break;
+		case 3: m_cachedTimer[i] = TTimerManager::CacheTimer(TIMERCAT_CHARACTER, "T_Chars"); m_cachedTimerGroup[i] = TIMERCAT_CHARACTER; break;
+		case 4: m_cachedTimer[i] = TTimerManager::CacheTimer(TIMERCAT_GAMEPLAY, "T_Pickups"); m_cachedTimerGroup[i] = TIMERCAT_GAMEPLAY; break;
+		case 5: m_cachedTimer[i] = TTimerManager::CacheTimer(TIMERCAT_GAMEPLAY, "T_IMS"); m_cachedTimerGroup[i] = TIMERCAT_GAMEPLAY; break;
+		case 6: m_cachedTimer[i] = TTimerManager::CacheTimer(TIMERCAT_GAMEPLAY, "T_Meshes"); m_cachedTimerGroup[i] = TIMERCAT_GAMEPLAY; break;
+		case 7: m_cachedTimer[i] = TTimerManager::CacheTimer(TIMERCAT_GAMEPLAY, "T_Cloth"); m_cachedTimerGroup[i] = TIMERCAT_GAMEPLAY; break;
+		case 8: m_cachedTimer[i] = TTimerManager::CacheTimer(TIMERCAT_GAMEPLAY, "T_MovingProp"); m_cachedTimerGroup[i] = TIMERCAT_GAMEPLAY; break;
+		case 9: m_cachedTimer[i] = TTimerManager::CacheTimer(TIMERCAT_GAMEPLAY, "T_Vermin"); m_cachedTimerGroup[i] = TIMERCAT_GAMEPLAY; break;
+		case 10: m_cachedTimer[i] = TTimerManager::CacheTimer(TIMERCAT_GAMEPLAY, "T_Projectiles"); m_cachedTimerGroup[i] = TIMERCAT_GAMEPLAY; break;
+		case 11: m_cachedTimer[i] = TTimerManager::CacheTimer(TIMERCAT_GAMEPLAY, "T_Fragments"); m_cachedTimerGroup[i] = TIMERCAT_GAMEPLAY; break;
+		case 12: m_cachedTimer[i] = TTimerManager::CacheTimer(TIMERCAT_GAMEPLAY, "T_Chunks"); m_cachedTimerGroup[i] = TIMERCAT_GAMEPLAY; break;
+		case 13: m_cachedTimer[i] = TTimerManager::CacheTimer(TIMERCAT_FX, "T_ParticleSynth"); m_cachedTimerGroup[i] = TIMERCAT_FX; break;
+		case 14: m_cachedTimer[i] = TTimerManager::CacheTimer(TIMERCAT_FX, "T_StripFX"); m_cachedTimerGroup[i] = TIMERCAT_FX; break;
+		case 15: m_cachedTimer[i] = TTimerManager::CacheTimer(TIMERCAT_GAMEPLAY, "T_Sequencer"); m_cachedTimerGroup[i] = TIMERCAT_GAMEPLAY; break;
+		case 16: m_cachedTimer[i] = TTimerManager::CacheTimer(TIMERCAT_GAMEPLAY, "T_Investigation"); m_cachedTimerGroup[i] = TIMERCAT_GAMEPLAY; break;
+		case 17: m_cachedTimer[i] = TTimerManager::CacheTimer(TIMERCAT_GAMEPLAY, "T_Cutscene"); m_cachedTimerGroup[i] = TIMERCAT_GAMEPLAY; break;
+		case 18: m_cachedTimer[i] = TTimerManager::CacheTimer(TIMERCAT_GAMEPLAY, "T_Director"); m_cachedTimerGroup[i] = TIMERCAT_GAMEPLAY; break;
+		case 19: m_cachedTimer[i] = TTimerManager::CacheTimer(TIMERCAT_GAMEPLAY, "T_WoundManager"); m_cachedTimerGroup[i] = TIMERCAT_GAMEPLAY; break;
+		case 20: m_cachedTimer[i] = TTimerManager::CacheTimer(TIMERCAT_GAMEPLAY, "T_LoadSave"); m_cachedTimerGroup[i] = TIMERCAT_GAMEPLAY; break;
+		case 21: m_cachedTimer[i] = TTimerManager::CacheTimer(TIMERCAT_GAMEPLAY, "T_ScreenFilter"); m_cachedTimerGroup[i] = TIMERCAT_GAMEPLAY; break;
+		case 22: m_cachedTimer[i] = TTimerManager::CacheTimer(TIMERCAT_GAMEPLAY, "T_Dialog"); m_cachedTimerGroup[i] = TIMERCAT_GAMEPLAY; break;
+		case 23: m_cachedTimer[i] = TTimerManager::CacheTimer(TIMERCAT_GAMEPLAY, "T_UI"); m_cachedTimerGroup[i] = TIMERCAT_GAMEPLAY; break;
+		case 24: m_cachedTimer[i] = TTimerManager::CacheTimer(TIMERCAT_GAMEPLAY, "T_Decal"); m_cachedTimerGroup[i] = TIMERCAT_GAMEPLAY; break;
+		case 25: m_cachedTimer[i] = TTimerManager::CacheTimer(TIMERCAT_GAMEPLAY, "T_Camera"); m_cachedTimerGroup[i] = TIMERCAT_GAMEPLAY; break;
 
 
 
@@ -347,73 +405,15 @@ void TDebugRender::Render(IEntity* pEntity) // FUNCTION: SHH 0x1023e410
 
 
 
+		default:
+			ASSERT(0);
+			break;
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		ASSERT(m_cachedTimer[i]);
+	}
+	Reset();
+}
 
 
 
@@ -803,18 +803,26 @@ void TManager_Object::QueueAddObject(IObject* pObject, bool ShouldInitialize) //
 
 
 
+void TManager_Object::SortPrioritizedObjects() // FUNCTION: SHH 0x102411d0
+{
 
 
 
 
 
 
+	TCrashDataContext saveContext = IStandard->base.pIF->PushCrashDataContext(TCrashDataContext(CRASH_USER, m_dDirtySector.Length(), "SortPrioritizedObjects"));
+	TTimerManager::PushTimer(__FILE__, __LINE__, "AssignToSectors");
 
 
 
 
+	bool save = m_ticking;
 
+	m_ticking = false;
 
+	for (int i = 0; i < m_dManagerFlagUpdateObject.Length(); i++)
+		UpdateInstanceManagerFlags(m_dManagerFlagUpdateObject[i], false);
 
 
 
@@ -822,21 +830,63 @@ void TManager_Object::QueueAddObject(IObject* pObject, bool ShouldInitialize) //
 
 
 
+	m_dManagerFlagUpdateObject.Clear();
 
+	m_ticking = save;
 
+	TCollisionInterface* pCollision = IEngine()->pCollision;
 
+	for (int i = 0; i < m_dDirtySector.Length(); i++)
+	{
 
 
+		IObject* pObject = m_dDirtySector[i];
+		short iSector;
 
+		m_objectsSortedIntoSectors++;
+		bool exclude = pObject->Disabled() || pObject->m_sleepData.asleep;
 
 
+		if (exclude)
+		{
 
+			if (pObject->m_lPrioritized_Tick.inList)
+				L_ListRemove(pObject, &pObject->m_lPrioritized_Tick, m_pListPrioritized_Tick[pObject->managerSortOrder]);
+			if (pObject->Disabled())
+			{
+				if (pObject->m_lInSector.inList)
+				{
+					TSectorList* pList = &m_pListBySector[pObject->m_sleepData.inSector];
+					L_ListRemove(pObject, &pObject->m_lInSector, pObject->m_lInSector.listBack ? pList->asleep : pList->awake);
 
+				}
+				continue;
+			}
+		}
+		else if (pObject->managerFlags_Registered & 8)
+		{
+			if (!pObject->m_lPrioritized_Tick.inList && (pObject->managerFlags_Registered & 8))
+				L_ListAdd(pObject, &pObject->m_lPrioritized_Tick, m_pListPrioritized_Tick[pObject->managerSortOrder], (pObject->m_pParent || pObject->m_ownership.parent));
+		} else ASSERTMSG(!pObject->m_lPrioritized_Tick.inList, TErrorString("Object name '%s' (id=%d) is in the tick list, but doesn't have any tick manager flags...  WTF?", pObject->GetScriptName(), pObject->id));
 
 
 
 
 
+		if (pObject->m_tieToSector)
+		{
+			if (pObject->m_pTieToSector_Secondary)
+			{
+				if (m_lastCameraSector == pObject->m_pTieToSector_Secondary->indexSector)
+					iSector = (short)m_lastCameraSector;
+				else
+					iSector = pObject->m_tieToSector->m_sleepData.inSector;
+			}
+			else
+				iSector = pObject->m_tieToSector->m_sleepData.inSector;
+		}
+		else
+			iSector = 0;
 
 
 
@@ -847,91 +897,41 @@ void TManager_Object::QueueAddObject(IObject* pObject, bool ShouldInitialize) //
 
 
 
+		bool listBack = pObject->m_lInSector.listBack != 0;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (iSector != pObject->m_sleepData.inSector || exclude != listBack)
+		{
+			if (pObject->m_lInSector.inList)
+			{
+				TSectorList* pList = &m_pListBySector[pObject->m_sleepData.inSector];
+				L_ListRemove(pObject, &pObject->m_lInSector, pObject->m_lInSector.listBack ? pList->asleep : pList->awake);
+
+			}
+			ISectorInfo* pSectorTo = gGame->m_pManager_Map->GetSectorInfo(iSector);
+			ISectorInfo* pSectorFrom = gGame->m_pManager_Map->GetSectorInfo(pObject->m_sleepData.inSector);
+			pObject->Event_ChangeSector(pSectorTo, pSectorFrom);
+			if (pSectorFrom) pSectorFrom->Event_ObjectExited(pObject, pSectorTo);
+			if (pSectorTo) pSectorTo->Event_ObjectEntered(pObject, pSectorFrom);
+			pObject->m_sleepData.inSector = iSector;
+
+
+			ASSERTMSG(pObject->m_sleepData.inSector < m_nSector, TErrorString("Object in sector out of bounds! (sector %d, where count is %d)", pObject->m_sleepData.inSector, m_nSector));
+			if (pObject->m_sleepData.inSector < m_nSector)
+			{
+				TSectorList* pList = &m_pListBySector[pObject->m_sleepData.inSector];
+				L_ListAdd(pObject, &pObject->m_lInSector, exclude ? pList->asleep : pList->awake, exclude);
+
+			}
+		}
+	}
+	m_dDirtySector.Clear();
+	if (m_dDirtySector.Capacity() > 200)
+		m_dDirtySector.SetAllocLength(200);
+
+	IStandard->base.pIF->PopCrashDataContext(saveContext);
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+}
 
 bool TManager_Object::ReAdd_Persistent(IObject* pObject) // FUNCTION: SHH 0x10241dd0
 {
@@ -2239,6 +2239,42 @@ void TManager_Object::Frame_Tick(float elapsed) // FUNCTION: SHH 0x10246230
 
 
 
+void TManager_Object::CallAllTick(TObjectLinkedList* dListPrioritized, float elapsed, bool fixedTick, bool lastFixedTick, float interpolateElapsed) // FUNCTION: SHH 0x102463a0
+{
+	fixedTick = false;
+	lastFixedTick = false;
+	m_ticking = true;
+	m_inInterpolateMode = false;
+	TGTickParams tickParams;
+	tickParams.elapsed = elapsed;
+	tickParams.interpolateElapsed = interpolateElapsed;
+	if (TGO::PlayerOnly())
+	{
+		TGO::GetPlayer()->Tick(tickParams);
+		TGO::GetPlayer()->RenderSetup(tickParams);
+		TGO::GetCamera()->Tick(tickParams);
+		TGO::GetCamera()->RenderSetup(tickParams);
+		return;
+	}
+	IStandard->base.pIF->SetCrashInfo(CRASH_USER, "SortPrioritized 1", 0);
+	SortPrioritizedObjects();
+	IStandard->base.pIF->SetCrashInfo(CRASH_USER, "ObjectTimers", 0);
+	ProcessObjectTimers(elapsed);
+	IStandard->base.pIF->tickCrashArea = CRASH_TICK;
+	IStandard->base.pIF->SetCrashInfo(CRASH_USER, "TickLoop", 0);
+	int* pCrashId = &IStandard->base.pIF->tickCrashId;
+	physics::SetAllocationMark(14);
+	int i;
+	for (i = 0; i < 7; i++)
+	{
+		IObject* pObject = dListPrioritized[i].pHead;
+		while (pObject)
+		{
+			IStandard->base.pIF->SetCrashInfo(CRASH_TICK, pObject->GetScriptName(), pObject->id);
+			unsigned __int64 clocks = TTimerManager::GetClocks();
+			*pCrashId = pObject->id;
+			IStandard->base.pIF->pTickCrashName = pObject->GetScriptName();
+			pObject->GetScriptName();
 
 
 
@@ -2279,8 +2315,33 @@ void TManager_Object::Frame_Tick(float elapsed) // FUNCTION: SHH 0x10246230
 
 
 
+			TTimerManager::PushGroup(__FILE__, __LINE__, m_cachedTimerGroup[pObject->m_timerGroup]);
+			TTimerManager::MakeTimerActive(m_cachedTimer[pObject->m_timerGroup]);
+			IStandard->base.pIF->pRes->BeginStreamGroup(IObject::GetStreamGroupIndexForObject(pObject));
+			pObject->Tick(tickParams);
+			IStandard->base.pIF->pRes->EndStreamGroup();
 
 
+			TTimerManager::PushTimer(__FILE__, __LINE__, "RenderSetup");
+			pObject->RenderSetup(tickParams);
+			TTimerManager::PopTimer(__FILE__, __LINE__);
+			TTimerManager::PopGroup(m_cachedTimerGroup[pObject->m_timerGroup]);
+			pObject->GetScriptDef()->m_tickProfile.Accum((float)(TTimerManager::ConvertClocksToMs(TTimerManager::GetClocks() - clocks) * 1000.0), pObject->id);
+			pObject = pObject->m_lPrioritized_Tick.pNext;
+		}
+	}
+	physics::ClearAllocationMark();
+	*pCrashId = 0;
+	IStandard->base.pIF->SetCrashInfo(CRASH_USER, "SortPrioritized 2", 0);
+	SortPrioritizedObjects();
+	m_ticking = false;
+	IStandard->base.pIF->SetCrashInfo(CRASH_USER, "ClearDeletable", 0);
+	ClearDeletableInstances();
+	IStandard->base.pIF->SetCrashInfo(CRASH_UNDEFINED, "", 0);
+	AddQueuedInstances();
+	m_inInterpolateMode = true;
+	if (!fixedTick)
+	{
 
 
 
@@ -2300,68 +2361,7 @@ void TManager_Object::Frame_Tick(float elapsed) // FUNCTION: SHH 0x10246230
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		TTimerManager::PushGroup(__FILE__, __LINE__, TIMERCAT_HAVOK); physics::TPhysicsManager::Instance()->StepSimulation(elapsed); TTimerManager::PopGroup(TIMERCAT_HAVOK); } }
 void TManager_Object::ProcessObjectTimers(float elapsed) // FUNCTION: SHH 0x102469c0
 {
 	TCallbackTimer* pPrev = 0;
@@ -2794,3 +2794,9 @@ template THash<IObject*>::iterator THash<IObject*>::FindItem(unsigned int) const
 template THash<IObject*>::THashNode* THash<IObject*>::AllocNode();
 // FUNCTION: SHH 0x1024cd40 ?Insert@?$TArray@PAUIObject@@@@QAEPAPAUIObject@@PAPAU2@ABQAU2@@Z
 template IObject** TArray<IObject*>::Insert(IObject**, IObject* const&);
+// FUNCTION: SHH 0x10249810 ??_GTManager_Object@@UAEPAXI@Z
+// FUNCTION: SHH 0x10249850 ??_E?$TArray@PAUIObject@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10249960 ??0?$T_TriSortList@UIObject@@@@QAE@XZ
+// FUNCTION: SHH 0x102499f0 ??1?$T_TriSortList@UIObject@@@@UAE@XZ
+// FUNCTION: SHH 0x10249db0 ??_E?$T_TriSortList@UIObject@@@@UAEPAXI@Z
+// STUB: SHH 0x1024c260 ?Purge@?$THash@PAUIObject@@@@QAEXXZ
