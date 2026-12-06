@@ -265,14 +265,14 @@ bool TRndTexture::LoadFromArchivePrivate(TArchiveReadFile& archive, bool bReadin
 
 
 
-bool TRndTexture::LoadFromFilename(const char* filename) // STUB: SHH 0x11069230 // The file, image validation and import paths still differ.
+bool TRndTexture::LoadFromFilename(const char* filename) // FUNCTION: SHH 0x11069230
 {
-	bool success = false;
-	enum { NAMEBUFFERSIZE = 256 };
-	char texture_name[NAMEBUFFERSIZE];
-	texture_name[NAMEBUFFERSIZE - 1] = 0;
-	StrNCpy(texture_name, filename, NAMEBUFFERSIZE - 1);
-	ASSERT(StrLen( texture_name ) < ( NAMEBUFFERSIZE - 3 ));
+	bool bSuccess = false;
+	enum { NAMEBUFFERLENGTH = 256 };
+	char texture_name[NAMEBUFFERLENGTH];
+	texture_name[NAMEBUFFERLENGTH - 1] = 0;
+	StrNCpy(texture_name, filename, NAMEBUFFERLENGTH - 1);
+	ASSERT(StrLen( texture_name ) < ( NAMEBUFFERLENGTH - 3 ));
 	StrCat(texture_name, ".syt");
 	TString returnedPath;
 	if (TRndDirectory::GetPathOfFilename(returnedPath, TString(texture_name)))
@@ -280,16 +280,17 @@ bool TRndTexture::LoadFromFilename(const char* filename) // STUB: SHH 0x11069230
 		returnedPath = returnedPath + TString(texture_name);
 
 
-		ASSERT(returnedPath.Length() < NAMEBUFFERSIZE);
+		ASSERT(returnedPath.Length() < NAMEBUFFERLENGTH);
 		StrCpy(texture_name, *returnedPath);
 		const TStdFileHandle* fileHandle = StdFile::Open(ReadAccess, texture_name, false);
 
 		ASSERTMSG(StdFile::GetError(fileHandle) == 0, TString("Couldnt open texture file %s", texture_name));
-		TArchiveReadFile archive(fileHandle, false);
-		success = LoadFromArchive(archive);
+		TArchiveReadFile tArchive(fileHandle, false);
+		bSuccess = LoadFromArchive(tArchive);
 		StdFile::Close(fileHandle);
+		return bSuccess;
 	}
-	return success;
+	return false;
 }
 
 
