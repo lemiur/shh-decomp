@@ -60,9 +60,9 @@ struct TScriptState_stalk : public scripting::TScriptStateImpl<T>
 	virtual void SetAnim()
 	{
 		T& c = *this->m_character;
-		short sTargetSequence = c.Nav_HurtStateNeeded() ? c.sIdle_ToStalk_Hurt : c.sIdle_ToStalk;
+		const short sIdle_ToStalk = c.Nav_HurtStateNeeded() ? c.sIdle_ToStalk_Hurt : c.sIdle_ToStalk;
 		c.Blend((c.IsCurSequence(c.sIdle) || c.IsCurSequence(c.sIdle_Look) || c.IsCurSequence(c.sIdle_Hurt) || c.IsCurSequence(c.sIdle_Look_Hurt)
-			|| (c.IsCurSequence(c.sOmni_Wade) && c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min)) ? sTargetSequence : c.sOmni_Stalk, 0, 10, false);
+			|| (c.IsCurSequence(c.sOmni_Wade) && c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min)) ? sIdle_ToStalk : c.sOmni_Stalk, 0, 10, false);
 		c.nav_State = STALKING;
 		c.Stalk_UpdateState();
 	}
@@ -75,19 +75,19 @@ struct TScriptState_stalk : public scripting::TScriptStateImpl<T>
 				return false;
 
 			const bool bHeldWeaponValid = (c.IV.ReEquip_InStalk || (c.IV.IsEquipped && (c.Item_IsMeleeInHand() || c.Item_IsTempInHand()))) ? true : false;
-			const bool bCanStalk = (c.giCommand_On(7, 0) > 0 && bHeldWeaponValid && c.tCoughTimer.time == 0.0 && !c.Item_IsWeaponInHand(1, -1)) ? true : false;
+			const bool bAllowEnterState = (c.giCommand_On(7, 0) > 0 && bHeldWeaponValid && c.tCoughTimer.time == 0.0 && !c.Item_IsWeaponInHand(1, -1)) ? true : false; // the PC slot order gives these names; the X360 PDB swaps bAllowEnterState and bCanStalk
 			const bool bInStalk = (this == c.GetCurrentState());
 			const bool bIsBusy = c.IV.IsBusy();
 			const bool bBusyInState = (bInStalk && bIsBusy) ? true : false;
 			const bool bBusyNotInState = (!bInStalk && bIsBusy) ? true : false;
 			const bool bAttachingToIMS = c.bIMS_AttemptingToAttach;
-			const bool bPlayerCanStalk = (!bBusyNotInState && (bBusyInState || bCanStalk) && !bAttachingToIMS) ? true : false;
+			const bool bPlayerCanStalk = (!bBusyNotInState && (bBusyInState || bAllowEnterState) && !bAttachingToIMS) ? true : false;
 			const bool bAICanStalk = (bPlayerCanStalk && c.stalkTarget != 0 && !c.stalkTargetIsFar) ? true : false;
-			const bool bAllowEnterState = (c.Player_Controlled() && c.GetID() == c.GetPlayerID()) ? bPlayerCanStalk : bAICanStalk;
-			if (bInStalk && !bAllowEnterState && c.replicatedControls.ctrlSpeed == 0.0 && c.replicatedControls.ctrlCameraSpeed == 0.0
+			const bool bCanStalk = (c.Player_Controlled() && c.GetID() == c.GetPlayerID()) ? bPlayerCanStalk : bAICanStalk;
+			if (bInStalk && !bCanStalk && c.replicatedControls.ctrlSpeed == 0.0 && c.replicatedControls.ctrlCameraSpeed == 0.0
 				&& !c.IsCurSequence(c.sIdle_FromStalk) && !c.IsCurSequence(c.sIdle_FromStalk_Hurt))
 				c.Blend(c.Nav_HurtStateNeeded() ? c.sIdle_FromStalk_Hurt : c.sIdle_FromStalk, 0, 10, false);
-			return bAllowEnterState;
+			return bCanStalk;
 		}
 	}
 
