@@ -3,6 +3,7 @@
 
 #include "RndAgent.h"
 #include "../../../Standard/StdMathVector.h"
+#include <float.h>
 
 struct TRndVolumetric;
 struct TMatrix4;
@@ -30,32 +31,6 @@ public:
 	static void CalcRangeScaleAndShift(float attenuationRange, float attenuationPower, float currentRangeScale, float& outScale, float& outShift);
 	static float SimulatePixelShaderCalcs(TRndVolumetric* pVol, const TVector& worldPos, const TVector& eyePos);
 	static void FitRenderPassIntoPrecisionRange(const TVolumetricRenderingPass& thisPass, float& outScale, float& outShift);
-};
-
-struct TRndVolumetric;
-struct TVolumetricRenderingPass
-{
-	TVolumetricRenderingPass();
-	void AddInitial(TRndVolumetric* pVol, float depthBufMin, float depthBufMax);
-	bool DoVolumetricParamsMatch(TRndVolumetric* pVol);
-	void Add(TRndVolumetric* pVol, float depthBufMin, float depthBufMax);
-	enum {
-		MAX_RENDERABLES_PER_PASS = 128,
-	};
-	enum {
-		MAX_RENDERING_PASSES = 16,
-	};
-	float m_depthBufMin;
-	float m_depthBufMax;
-	float m_densityScale;
-	float m_densityPower;
-	float m_densityClamp;
-	float m_attenuationRange;
-	float m_attenuationPower;
-	TVector m_color; // check alignment
-	unsigned int m_numRenderables;
-	unsigned int m_totalComplexity;
-	TRndVolumetric* m_pVols[128];
 };
 
 #endif
