@@ -77,10 +77,10 @@ struct TBoundShapeSetupData : public TRTTI /* +0x0 */
 	bool Init(); // havokcharacterphysics.cpp:158
 	unsigned int GetFlags() const; // havokcharacterphysics.cpp:196
 	hkpShape* GetShape() const { ASSERTMSG(m_pShape != NULL, TString("You are trying to set up a bound with invalid or uninitialized set up data")); return m_pShape; } // FUNCTION: SHH 0x10f75860
-	IObject* GetOwner() const { ASSERTMSG(m_pShape != NULL, TString("You are trying to set up a bound with invalid or uninitialized set up data")); return m_pOwner; } // STUB: SHH 0x10f74fb0
-	TGMAttachment* GetAttachment() const { ASSERTMSG(m_pShape != NULL, TString("You are trying to set up a bound with invalid or uninitialized set up data")); return m_pAttachment; } // STUB: SHH 0x10f751e0
-	const TMatrix4& GetOffset() const { ASSERTMSG(m_pShape != NULL, TString("You are trying to set up a bound with invalid or uninitialized set up data")); return m_offset; } // STUB: SHH 0x10f75410
-	int GetBoneIndex() const { ASSERTMSG(m_pShape != NULL, TString("You are trying to set up a bound with invalid or uninitialized set up data")); return m_boneIndex; } // STUB: SHH 0x10f75640
+	IObject* GetOwner() const { ASSERTMSG(m_pShape != NULL, TString("You are trying to set up a bound with invalid or uninitialized set up data")); return m_pOwner; } // FUNCTION: SHH 0x10f74fb0
+	TGMAttachment* GetAttachment() const { ASSERTMSG(m_pShape != NULL, TString("You are trying to set up a bound with invalid or uninitialized set up data")); return m_pAttachment; } // FUNCTION: SHH 0x10f751e0
+	const TMatrix4& GetOffset() const { ASSERTMSG(m_pShape != NULL, TString("You are trying to set up a bound with invalid or uninitialized set up data")); return m_offset; } // FUNCTION: SHH 0x10f75410
+	int GetBoneIndex() const { ASSERTMSG(m_pShape != NULL, TString("You are trying to set up a bound with invalid or uninitialized set up data")); return m_boneIndex; } // FUNCTION: SHH 0x10f75640
 	PHYSICS_CLASS GetPhysicsClass() const { return m_myClass; }
 	void RemoveShapeReference(); // havokcharacterphysics.cpp:229
 	EBoundType GetBoundType(); // havokcharacterphysics.cpp:238
@@ -132,10 +132,10 @@ protected:
 	void SetUpBound(physics::TBoundShapeSetupData* pInitInfo); // havokcharacterphysics.cpp:330
 	void RemoveBound(); // havokcharacterphysics.cpp:259
 	void SetPhysicsClass(PHYSICS_CLASS myClass) { m_pSetupData->SetPhysicsClass(myClass); }
-	IObject* GetOwner() { ASSERTMSG(m_pSetupData, TString("Invalid access TBoundShape not yet inited in functionName")); return m_pSetupData->GetOwner(); } // STUB: SHH 0x10f74e90
-	TGMAttachment* GetAttachment() { ASSERTMSG(m_pSetupData, TString("Invalid access TBoundShape not yet inited in functionName")); return m_pSetupData->GetAttachment(); } // STUB: SHH 0x10f750c0
-	const TMatrix4& GetOffset() { ASSERTMSG(m_pSetupData, TString("Invalid access TBoundShape not yet inited in functionName")); return m_pSetupData->GetOffset(); } // STUB: SHH 0x10f752f0
-	int GetBoneIndex() { ASSERTMSG(m_pSetupData, TString("Invalid access TBoundShape not yet inited in functionName")); return m_pSetupData->GetBoneIndex(); } // STUB: SHH 0x10f75520
+	IObject* GetOwner() { ASSERTMSG(m_pSetupData, TString("Invalid access TBoundShape not yet inited in functionName")); return m_pSetupData->GetOwner(); } // FUNCTION: SHH 0x10f74e90
+	TGMAttachment* GetAttachment() { ASSERTMSG(m_pSetupData, TString("Invalid access TBoundShape not yet inited in functionName")); return m_pSetupData->GetAttachment(); } // FUNCTION: SHH 0x10f750c0
+	const TMatrix4& GetOffset() { ASSERTMSG(m_pSetupData, TString("Invalid access TBoundShape not yet inited in functionName")); return m_pSetupData->GetOffset(); } // FUNCTION: SHH 0x10f752f0
+	int GetBoneIndex() { ASSERTMSG(m_pSetupData, TString("Invalid access TBoundShape not yet inited in functionName")); return m_pSetupData->GetBoneIndex(); } // FUNCTION: SHH 0x10f75520
 	EBoundType GetBoundType() { ASSERTMSG(m_pSetupData, TString("Invalid access TBoundShape not yet inited in functionName")); return m_pSetupData->GetBoundType(); } // FUNCTION: SHH 0x10575080
 	physics::TBoundShapeSetupData* GetSetupData() { return m_pSetupData; }
 public:

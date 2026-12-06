@@ -25,9 +25,9 @@ struct TCharacterProxyPointCollector : public hkpAllCdPointCollector { virtual v
 #define TOTAL_CONSTRAINTS 28
 #define MAXIMUM_STORED_CHARACTERPROXY_BOUNDS 20
 #include "../GMesh/GMMesh.h"
-
-
-
+#include "../GMesh/GMAttachment.h"
+#define BOUNDSHAPE_FLAG_BOUND_TO_ATTACHMENT BOUNDSHAPE_FLAG_HAS_ATTACHMENT
+#define BOUNDSHAPE_FLAG_BOUND_TO_BONE BOUNDSHAPE_FLAG_HAS_BONE
 
 
 
@@ -276,62 +276,62 @@ void physics::TBoundShape::RemoveBound() // FUNCTION: SHH 0x10f6e570
 }
 
 
-
-
-
-
-
-
-
-
-void physics::TBoundShape::GetSlayerTransform(TMatrix4& chararacterLocalTransform) // STUB: SHH 0x10f6e6b0
+void physics::TBoundShape::GetSlayerTransform(TMatrix4& chararacterLocalTransform) // STUB: SHH 0x10f6e6b0 // StdMathMatrix.h TMatrix4::operator*(TVector) inline budget/Set vs copy-ctor differs
 {
+	TVector boundLocation;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ASSERTMSG(((m_operationFlags != BOUNDSHAPE_FLAG_NONE)&&(m_operationFlags & BOUNDSHAPE_FLAG_VALID)), TString("USE OF PROTECTED FLAG IN BOUND SHAPE functionName"));
+	ASSERTMSG(!((m_operationFlags & BOUNDSHAPE_FLAG_BOUND_TO_ATTACHMENT) && (m_operationFlags & BOUNDSHAPE_FLAG_BOUND_TO_BONE)), TString("MUTUALLY EXCLUSIVE FLAGS IN BOUND SHAPE"));
+	if (m_operationFlags & BOUNDSHAPE_FLAG_HAS_OFFSET)
+	{
+		chararacterLocalTransform = GetOffset();
+		boundLocation = chararacterLocalTransform.rl;
+		if (m_operationFlags & BOUNDSHAPE_FLAG_BOUND_TO_ATTACHMENT)
+		{
+			boundLocation = GetAttachment()->GetModelTransform() * boundLocation;
+			chararacterLocalTransform = chararacterLocalTransform * GetAttachment()->GetWorld();
+		}
+		else if (m_operationFlags & BOUNDSHAPE_FLAG_BOUND_TO_BONE)
+		{
+			TGMMesh* pMesh = GetOwner()->Mesh();
+			ASSERT(pMesh);
+			TMatrix4 temp;
+			TAnimationAPI::Skel_GetBoneTransformInModelSpace(pMesh->GetSkelInst(), GetBoneIndex(), temp);
+			boundLocation = temp * boundLocation;
+			TAnimationAPI::Skel_GetBoneTransformInWorldSpace(pMesh->GetSkelInst(), GetBoneIndex(), temp);
+			chararacterLocalTransform = chararacterLocalTransform * temp;
+		}
+		TMatrix4 temp(GetOwner()->Mtx_GetWorld());
+		temp.rl = TVector::ZERO;
+		boundLocation = temp * boundLocation;
+		chararacterLocalTransform.rl = boundLocation;
+	}
+	else if (m_operationFlags & BOUNDSHAPE_FLAG_BOUND_TO_ATTACHMENT)
+	{
+		chararacterLocalTransform = GetAttachment()->GetWorld();
+		TMatrix4 temp(GetOwner()->Mtx_GetWorld());
+		temp.rl = TVector::ZERO;
+		chararacterLocalTransform.rl = temp * GetAttachment()->GetModelTransform().rl;
+	}
+	else if (m_operationFlags & BOUNDSHAPE_FLAG_BOUND_TO_BONE)
+	{
+		TGMMesh* pMesh = GetOwner()->Mesh();
+		ASSERT(pMesh);
+		TMatrix4 temp;
+		TAnimationAPI::Skel_GetBoneTransformInModelSpace(pMesh->GetSkelInst(), GetBoneIndex(), temp);
+		chararacterLocalTransform = GetOwner()->Mtx_GetWorld();
+		chararacterLocalTransform.rl = TVector::ZERO;
+		temp.rl = chararacterLocalTransform * temp.rl;
+		TAnimationAPI::Skel_GetBoneTransformInWorldSpace(pMesh->GetSkelInst(), GetBoneIndex(), chararacterLocalTransform);
+		chararacterLocalTransform.rl = temp.rl;
+	}
+	else
+	{
+		chararacterLocalTransform = GetOwner()->Mtx_GetWorld();
+		chararacterLocalTransform.rl = TVector::ZERO;
+	}
 }
-
 
 
 void physics::TBoundShape::SetUpBound(physics::TBoundShapeSetupData* pInitInfo) // FUNCTION: SHH 0x10f6efa0
