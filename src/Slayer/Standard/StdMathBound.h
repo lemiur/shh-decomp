@@ -184,6 +184,22 @@ inline void TBoundBox::SplitQuad(TBoundBox* box) const // STUB: SHH 0x10093a70 /
 	box[3] = TBoundBox(TVector(center.x, vMin.y, vMin.z), TVector(vMax.x, vMax.y, center.z));
 }
 
+inline void TBoundBox::SplitOct(TBoundBox* box) const // FUNCTION: SHH 0x108a0360
+{
+	TVector cent = GetCenter();
+	TVector emax(m_vMax);
+	TVector emin(m_vMin);
+
+	box[0] = TBoundBox(TVector(cent.x, cent.y, cent.z), TVector(emax.x, emax.y, emax.z));
+	box[1] = TBoundBox(TVector(cent.x, cent.y, cent.z), TVector(emin.x, emax.y, emax.z));
+	box[2] = TBoundBox(TVector(cent.x, cent.y, cent.z), TVector(emax.x, emin.y, emax.z));
+	box[3] = TBoundBox(TVector(cent.x, cent.y, cent.z), TVector(emin.x, emin.y, emax.z));
+	box[4] = TBoundBox(TVector(cent.x, cent.y, cent.z), TVector(emax.x, emax.y, emin.z));
+	box[5] = TBoundBox(TVector(cent.x, cent.y, cent.z), TVector(emin.x, emax.y, emin.z));
+	box[6] = TBoundBox(TVector(cent.x, cent.y, cent.z), TVector(emax.x, emin.y, emin.z));
+	box[7] = TBoundBox(TVector(cent.x, cent.y, cent.z), TVector(emin.x, emin.y, emin.z));
+}
+
 inline void TBoundSphere::ToBoundBox(TBoundBox& retVal) const // FUNCTION: SHH 0x100a48b0
 {
 	TVector radius(m_radius, m_radius, m_radius);
