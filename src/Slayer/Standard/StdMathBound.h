@@ -76,6 +76,12 @@ inline TBoundBox& TBoundBox::operator-=(const TVector& vOffset) // FUNCTION: SHH
 	return *this;
 }
 
+inline bool TBoundBox::Contains2D_XZ(const TBoundBox& bb, float fExtend) const // FUNCTION: SHH 0x103327e0
+{
+	return bb.m_vMin.x >= m_vMin.x - fExtend && bb.m_vMin.z >= m_vMin.z - fExtend &&
+		bb.m_vMax.x <= m_vMax.x + fExtend && bb.m_vMax.z <= m_vMax.z + fExtend;
+}
+
 inline void TBoundBox::GenerateCornerVectors(TVector* pDst) const // FUNCTION: SHH 0x10346be0
 {
 	pDst[0].Set(m_vMin.x, m_vMin.y, m_vMin.z);

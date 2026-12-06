@@ -193,6 +193,11 @@ inline TVectorP& TVectorP::operator*=(const TVectorP& pSrc) // FUNCTION: SHH 0x1
 	return *this;
 }
 
+inline float TVectorP::operator^(const TVectorP& pSrc) const // FUNCTION: SHH 0x10332790
+{
+	return pSrc.x * x + pSrc.y * y + pSrc.z * z;
+}
+
 inline float TVector::Normalize() // FUNCTION: SHH 0x1007b5c0
 {
 	float length = x * x + y * y + z * z;

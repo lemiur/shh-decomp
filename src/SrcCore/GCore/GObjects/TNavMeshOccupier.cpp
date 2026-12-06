@@ -77,120 +77,119 @@ static void NavObjectOnFaceCallback(TAIAStarNodeNavMeshFace* pFaceNode, void* pD
 	}
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+static void NavFaceObjOverlapCallback(TAIAStarNodeNavMeshFace* pFaceNode, void* pData) // STUB: SHH 0x1032d460 static NavFaceObjOverlapCallback // TVector::Normal() inlined in StdMathVector.h vs out-of-line call in retail
+{
+	TObjectOverlapCallbackData* pCallbackdata = static_cast<TObjectOverlapCallbackData*>(pData);
+	IObject* pObj = pCallbackdata->pObj;
+	if (!pObj)
+		return;
+
+	TNavMesh* pNavmesh = TNavMesh::GetInstance();
+	TBoundBox ObjBound(pCallbackdata->ObjBound);
+	TBoundBox FaceBound;
+	pNavmesh->GetFaceBoundBox(pFaceNode->m_FaceNode, FaceBound);
+
+	TNMFace* pFace = pNavmesh->GetFace(pFaceNode->m_FaceNode);
+	TNMArea* pArea = pNavmesh->GetArea(pFaceNode->m_FaceNode);
+	if (!pFace || !pArea)
+		return;
+
+	TVector vFaceCenter = FaceBound.GetCenter();
+	float fObjectHeight = ObjBound.m_vMax.y - ObjBound.m_vMin.y;
+
+	bool bIntersected = false;
+	if (ObjBound.Contains2D_XZ(FaceBound, 0.0f))
+	{
+		bIntersected = true;
+	}
+
+	if (!bIntersected)
+	{
+		float sideLenSq[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
+		static TArray<TVector> faceverts;
+		faceverts.Reserve(3);
+		faceverts.Clear();
+		pNavmesh->GetUniqueFaceVerts(pFaceNode->m_FaceNode, faceverts);
+
+		const TVector& vert1 = faceverts[0];
+		const TVector& vert2 = faceverts[1];
+		const TVector& vert3 = faceverts[2];
+		TVector triedge1 = vert1 - vert2;
+		TVector triedge2 = vert3 - vert2;
+		TVector vSaveDir = triedge2 % triedge1;
+		TPlane FacePlane;
+		FacePlane.Set(vSaveDir.Normal(), vert1);
+
+		TVector Corners[4];
+		FacePlane.PointOnPlane(Corners[0], pCallbackdata->corner[0]);
+		FacePlane.PointOnPlane(Corners[1], pCallbackdata->corner[1]);
+		FacePlane.PointOnPlane(Corners[2], pCallbackdata->corner[2]);
+		FacePlane.PointOnPlane(Corners[3], pCallbackdata->corner[3]);
+
+		bool bSameSign = false;
+		bool bCornerResults[4] = { true, true, true, true };
+		for (unsigned int nVert = 0; nVert < 3; ++nVert)
+		{
+			const TVector& vert1 = faceverts[nVert];
+			const TVector& vert2 = faceverts[nVert == 2 ? 0 : nVert + 1];
+			TVector triedge = vert2 - vert1;
+			for (unsigned int nCorner = 0; nCorner < 4; ++nCorner)
+			{
+				if (!bCornerResults[nCorner])
+					continue;
+				TVector toBoxPoint = Corners[nCorner] - vert1;
+				TVector cross = toBoxPoint % triedge;
+				if ((cross ^ vSaveDir) < 0.0f)
+				{
+					bCornerResults[nCorner] &= false;
+				}
+			}
+			if (!bCornerResults[0] && !bCornerResults[1] && !bCornerResults[2] && !bCornerResults[3])
+				break;
+		}
+		if (bCornerResults[0] || bCornerResults[1] || bCornerResults[2] || bCornerResults[3])
+			bIntersected = true;
+
+		if (!bIntersected)
+		{
+			for (unsigned int nVert = 0; nVert < 3; ++nVert)
+			{
+				const TVector& vert1 = faceverts[nVert];
+				const TVector& vert2 = faceverts[nVert == 2 ? 0 : nVert + 1];
+				for (unsigned int nPlane = 0; nPlane < 4; ++nPlane)
+				{
+					TVector edgeintersect;
+					if (pCallbackdata->planes[nPlane].IntersectLineSegment(&edgeintersect, vert1, vert2))
+					{
+						TVector tointersect = edgeintersect - pCallbackdata->corner2[nPlane];
+						float edgeIntersectDot = tointersect ^ pCallbackdata->AABEdge[nPlane];
+						if (edgeIntersectDot >= 0.0f && edgeIntersectDot <= pCallbackdata->sideLenSq[nPlane])
+						{
+							bIntersected = true;
+							break;
+						}
+					}
+				}
+				if (bIntersected)
+					break;
+			}
+		}
+	}
+
+	if (bIntersected)
+	{
+		if ((pCallbackdata->ObjBound.m_vMin.y - vFaceCenter.y) > 96.0f || (vFaceCenter.y - pCallbackdata->ObjBound.m_vMax.y) > 12.0f)
+		{
+			bIntersected = false;
+		}
+	}
+
+	if (bIntersected)
+	{
+		pNavmesh->BlockFace(pFaceNode->m_FaceNode, pObj->m_pNavMeshBlocker->GetBlockerID());
+		pCallbackdata->pOccupier->m_BlockedFaces.Add(pFaceNode->m_FaceNode);
+	}
+}
 
 
 
@@ -385,41 +384,42 @@ void TNavMeshOccupier::FindNearestFace(IObject* pObj) // FUNCTION: SHH 0x1032cd7
 	}
 }
 
+void TNavMeshOccupier::BlockNavMesh(IObject* pObj) // FUNCTION: SHH 0x1032d250
+{
+	if (!m_NM_NearestFace.IsValid())
+		return;
+	if (pObj->m_bDisallowBlocking)
+		return;
+
+	TNavMesh* pNavmesh = TNavMesh::GetInstance();
+
+
+
+	TTimerManager::PushTimer(__FILE__, __LINE__, "__Blocknavmesh");
+	if (m_bFloodFillBlocking)
+	{
+		TObjectOverlapCallbackData callbackdata;
+		callbackdata.Set(pObj, this);
+		ResetBlockedFaces(pObj);
+		m_AStarCallback_AABBOverlap.SetObjBound(callbackdata.ObjBound);
+		m_NavFaceSearch.MapSetNeighborCallback(&m_AStarCallback_AABBOverlap);
+		m_NavFaceSearch.MapSetCallback(NavFaceObjOverlapCallback, &callbackdata);
+		m_NavFaceSearch.MapSetObject(pObj);
+		m_NavFaceSearch.FloodFill(m_NM_NearestFace, 0.0f);
+	}
+	else
+	{
+		pNavmesh->BlockFace(m_NM_NearestFace, pObj->m_pNavMeshBlocker->GetBlockerID());
+		ResetBlockedFaces(pObj);
+		m_BlockedFaces.Add(m_NM_NearestFace);
+	}
+	ProcessBlockedNodes(pObj);
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+}
 
 
 
