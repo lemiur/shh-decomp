@@ -3,10 +3,10 @@
 #include "IObject.h"
 #include "TInstRenderData.h"
 #include "StdDynArray.hpp"
-
+#include "GPhysicsInterface.h"
 #include "InstanceManager.h"
 #include "../GHavokPhysics/HavokPhantom.h"
-
+#include "../GHavokPhysics/HavokShapes.h"
 
 
 
@@ -285,29 +285,26 @@ TCollisionBound::TCollisionBound() // FUNCTION: SHH 0x1021e2f0
 	m_pOwner = 0;
 	m_nMyClass = PHYSICS_CLASS_NONE;
 	m_handle = 0;
+}void TCollisionBound::Init(IObject* owner, PHYSICS_CLASS myClass, const TVector& offset) // FUNCTION: SHH 0x1021e370
+{
+	physics::InitPhysics(owner);
+	physics::TPhantomProps PhantomProps(myClass);
+	PhantomProps.m_offset = offset;
+	switch (m_type)
+	{
+	case CB_CYLINDER:
+		m_handle = physics::collision::CreatePhantom(owner, PhantomProps, physics::CreateShape(physics::TCylinderProps(m_radius, m_height)));
+		break;
+	case CB_SPHERE:
+		m_handle = physics::collision::CreatePhantom(owner, PhantomProps, physics::CreateShape(physics::TSphereProps(m_radius)));
+		break;
+	case CB_BOX:
+		m_handle = physics::collision::CreatePhantom(owner, PhantomProps, physics::CreateShape(physics::TBoxProps(TVector(m_length * 0.5, m_width * 0.5, m_height * 0.5))));
+		break;
+	}
+	m_pOwner = owner;
+	m_nMyClass = myClass;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -410,11 +407,11 @@ bool TCollisionBound::ContainsWorldPoint(const TVector& v) const // FUNCTION: SH
 
 
 
-bool TCollisionBound::ContainsPoint(const TVector& v) const // STUB: SHH 0x1021ee40 // Verify float evaluation and comparison order.
+bool TCollisionBound::ContainsPoint(const TVector& v) const // FUNCTION: SHH 0x1021ee40
 {	switch (m_type)
 	{
 	case CB_CYLINDER:
-		return v.y >= 0 && v.y <= m_height && v.x * v.x + v.z * v.z <= m_radius * m_radius;
+		return v.y >= 0 && v.y <= m_height && v.LengthHorizSquared() <= m_radius * m_radius;
 	case CB_SPHERE:
 		return v.LengthSquared() <= m_radius * m_radius;
 	case CB_BOX:
@@ -449,6 +446,9 @@ void TCollisionBound::Resize(float units) // FUNCTION: SHH 0x1021f020 // Verify 
 
 
 
+
+
+
 void CollisionClass::Prop_Serialize(TScriptDef* pScriptDef, unsigned int& flags) // FUNCTION: SHH 0x1021f0c0 // Verify the flag setters and property help text.
 {	pScriptDef->Prop_AddFlg_Begin_("Collision Flags", flags, 0, __FILE__, __LINE__);
 	pScriptDef->Prop_AddFlgBit("Scene", flags, 0, SCENE)->SetHelpText("Static scene geometry");
@@ -477,10 +477,10 @@ void TIgnoreList::Prop_Serialize(TScriptDef* scriptDef) // FUNCTION: SHH 0x1021f
 }
 
 
-bool TIgnoreList::Ignores(IObject* obj) const // STUB: SHH 0x1021f370 // Verify the instance pointer conversion and type comparison.
+bool TIgnoreList::Ignores(IObject* obj) const // FUNCTION: SHH 0x1021f370
 {
 	for (int i = 0; i < m_ignoreInstances.Length(); ++i)
-		if (obj == static_cast<IObject*>(m_ignoreInstances[i])) return true;
+		if (obj == m_ignoreInstances[i]) return true;
 
 	for (int i = 0; i < m_ignoreClasses.Length(); ++i)
 		if (m_ignoreClasses[i] == obj->GetTypeInfo()) return true;
@@ -494,6 +494,8 @@ int TIgnoreList::Length() const // FUNCTION: SHH 0x1021f440
 	return m_ignoreInstances.Length() + m_ignoreClasses.Length();
 }
 
+// FUNCTION: SHH 0x1021f990 ??0TPhantomProps@physics@@QAE@W4PHYSICS_CLASS@@@Z
+// FUNCTION: SHH 0x1021f9c0 ??0TEntityProps@physics@@QAE@W4PHYSICS_CLASS@@@Z
 // FUNCTION: SHH 0x10221f10 ??0?$TArray@UTTypeInfoPrim@@@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x10221fe0 ??0?$TArray@PAUTInstRenderData@@@@QAE@XZ
 // FUNCTION: SHH 0x10222060 ??1?$TArray@PAUTInstRenderData@@@@UAE@XZ
