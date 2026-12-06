@@ -11,6 +11,7 @@
 #include "SHV_HumanState_Precision.h"
 #include "SHV_ScriptMessage.h"
 #include "../../SrcCore/GScriptCore/ScriptAPIDefs.h"
+#include "../../SrcCore/GCore/VariableDefinition.h"
 
 struct TScrWatch;
 struct TRTTI;
@@ -18,7 +19,6 @@ struct TRTTI;
 static TIDString Variable_elevatorBrokenL = TIDStringLiteral("ElevatorBrokenL");
 static TIDString Variable_elevatorBrokenR = TIDStringLiteral("ElevatorBrokenR");
 static TIDString Variable_elevatorBrokenF = TIDStringLiteral("ElevatorBrokenF");
-
 
 
 
@@ -492,23 +492,236 @@ void char_script_Alex::HandleWoundDamageType(bool& bHandled, EAICharClass& attac
 
 
 
-bool char_script_Alex::Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData) // STUB: SHH 0x108c4680
+bool char_script_Alex::Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData) // FUNCTION: SHH 0x108c4680
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_Alex);
+
+	if (ScriptName == TIDStringLiteral("SwapOrderMesh"))
+	{
+		c.SwapForTertiaryModel();
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("ElevatorBroken_Changed"))
+	{
+		TScriptData_VarChange* gamemessage = (TScriptData_VarChange*)__pOptionalData;
+		if (gamemessage && gamemessage->pNewVar->m_bValue == true && !gamemessage->pOldVar->m_bValue)
+		{
+			if (gamemessage->pNewVar->m_name == Variable_elevatorBrokenL)
+			{
+				c.elevatorBrokenFlags |= 2;
+			}
+			else if (gamemessage->pNewVar->m_name == Variable_elevatorBrokenR)
+			{
+				c.elevatorBrokenFlags |= 1;
+			}
+			else if (gamemessage->pNewVar->m_name == Variable_elevatorBrokenF)
+			{
+				c.elevatorBrokenFlags |= 4;
+			}
+		}
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("SepulcherCameraTrigger"))
+	{
+		TScriptData_VarChange* gamemessage = (TScriptData_VarChange*)__pOptionalData;
+		if (gamemessage)
+		{
+			c.bUseSepulCam = gamemessage->pNewVar->m_bValue;
+		}
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("EquipKnifeNow"))
+	{
+		TScriptData_VarChange* gamemessage = (TScriptData_VarChange*)__pOptionalData;
+		if (gamemessage && gamemessage->pNewVar->m_bValue)
+		{
+			c.Inventory_EquipID(c.Weapon_GetID("largeknife"), true, 0, 0);
+		}
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("SwitchToIdle"))
+	{
+		c.Tween(c.sIdle, 0, 13, true);
+		c.SwitchState(0, false);
+		c.Phys_SetWorldCollision(true, true);
+		c.Phys_ScaleMyGravity(1.0f);
+		c.SendMessageToCamera(SCRIPT_MESSAGE_CHANGE_NAV_CAM_RESET_PITCH, 0);
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("Radio_ToggleOnOffState"))
+	{
+		c.SoundPlay(c.sfxRadioSwitch, 1.0f);
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("Flashlight_ToggleOnOffState"))
+	{
+		if (!c.FV.PlayerInputBlocked)
+		{
+			c.FV.UpdateStatus(true);
+		}
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("Flashlight_BlockPlayerInput"))
+	{
+		c.FV.PlayerInputBlocked = true;
+		c.FV.PreBlockState = c.FV.IsOn;
+		c.Flashlight_Enable(c.FV.IsOn);
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("Flashlight_RestorePlayerInput"))
+	{
+		if (c.FV.PlayerInputBlocked)
+		{
+			c.FV.PlayerInputBlocked = false;
+			c.FV.IsOn = c.FV.PreBlockState;
+		}
+		c.Flashlight_Enable(c.FV.IsOn);
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("Flashlight_TurnOn"))
+	{
+		c.FV.IsOn = true;
+		c.Flashlight_Enable(c.FV.IsOn);
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("Flashlight_TurnOff"))
+	{
+		c.FV.IsOn = false;
+		c.Flashlight_Enable(c.FV.IsOn);
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("Flashlight_IsPlayerInputAllowed"))
+	{
+		TSlongMessage* gamemessage = (TSlongMessage*)__pOptionalData;
+		if (!c.FV.PlayerInputBlocked)
+			gamemessage->m_Value = 1;
+		else
+			gamemessage->m_Value = 0;
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("Investigation_SetTempHeldItem"))
+	{
+		const char** gamemessage = (const char**)__pOptionalData;
+		sInvestigation_HeldItem = (const char*)gamemessage;
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("Investigation_SaveHeldItem"))
+	{
+		iInvestigation_SavedPickupID = c.IV.Current_PickupID;
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("Investigation_RestoreOriginalHeldItem"))
+	{
+		c.sInvestigation_HeldItem = "";
+		if (iInvestigation_SavedPickupID >= 0)
+			c.Inventory_EquipID(iInvestigation_SavedPickupID, true, 0, 0);
+		else
+			c.Inventory_Pack(c.Inventory_GetPickupID(0), true);
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("M06_RestoreInventory"))
+	{
+		c.Inventory_Restore();
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("RestoreKnife"))
+	{
+		c.InventoryItem_Restore("largeknife");
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("RestorePipe"))
+	{
+		c.InventoryItem_Restore("pipe");
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("RestoreAxe"))
+	{
+		c.InventoryItem_Restore("axe");
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("RestorePistol"))
+	{
+		c.InventoryItem_Restore("pistol");
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("RestoreShotgun"))
+	{
+		c.InventoryItem_Restore("shotgun");
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("RestoreRifle"))
+	{
+		c.InventoryItem_Restore("rifle");
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("RestoreLaser"))
+	{
+		c.InventoryItem_Restore("laser");
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("RestoreSaw"))
+	{
+		c.InventoryItem_Restore("saw");
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("RemoveAllWeapons"))
+	{
+		c.Inventory_Delete("largeknife");
+		c.Inventory_Delete("axe");
+		c.Inventory_Delete("pipe");
+		c.Inventory_Delete("pistol");
+		c.Inventory_Delete("shotgun");
+		c.Inventory_Delete("rifle");
+		c.Inventory_Delete("saw");
+		c.Inventory_Delete("laser");
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("HitByGlass"))
+	{
+		c.Blend(sq_idx_R3_Hit_High_Front_Up, 0, 10, false);
+		c.Damage(20.0f, 0);
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("CinematicStart"))
+	{
+		if (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 5)
+		{
+			c.SwitchState(0, true);
+		}
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("CinematicStop"))
+	{
+		if (c.IV.WeaponToRestore_ID != 0)
+		{
+			c.Inventory_EquipID(c.IV.WeaponToRestore_ID, true, 0, 0);
+			c.IV.WeaponToRestore_ID = 0;
+		}
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("GrappleStart"))
+	{
+		if (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 5)
+		{
+			c.bLookAtCameraOn = false;
+		}
+		return true;
+	}
+	else
+	{
+		return parent::Script_ExecuteScript(ScriptName, __pOptionalData);
+	}
 
 
 
 
-	// statement
 
-	// statement
 
-	// statement
 
 
 
 
 
-	// statement
 
 
 
@@ -516,327 +729,114 @@ bool char_script_Alex::Script_ExecuteScript(const TIDString& ScriptName, void* _
 
 
 
-	// statement
 
-	// statement
 
 
-	// statement
 
-	// statement
 
 
-	// statement
 
-	// statement
 
 
-	// statement
 
 
 
-	// statement
 
 
 
 
-	// statement
 
 
 
-	// statement
-	// statement
 
-	// statement
 
 
 
 
-	// statement
 
 
 
-	// statement
-	// statement
 
-	// statement
 
 
 
 
-	// statement
 
-	// statement
-	// statement
 
-	// statement
-	// statement
 
-	// statement
 
-	// statement
 
 
 
 
-	// statement
-	// statement
-	// statement
 
 
 
-	// statement
 
 
 
-	// statement
-	// statement
 
-	// statement
 
 
 
 
-	// statement
 
 
 
-	// statement
-	// statement
 
-	// statement
 
 
 
 
-	// statement
 
 
-	// statement
 
 
-	// statement
 
-	// statement
 
-	// statement
 
 
 
 
-	// statement
 
 
 
-	// statement
 
-	// statement
 
 
 
 
-	// statement
 
 
 
-	// statement
 
-	// statement
 
 
 
 
-	// statement
 
 
 
-	// statement
-	// statement
 
-	// statement
 
-	// statement
 
 
 
 
-	// statement
 
 
 
 
-	// statement
 
 
 
 
-	// statement
 
-	// statement
 
-	// statement
 
 
 
 
-	// statement
-
-
-
-
-	// statement
-	// statement
-
-
-	// statement
-
-
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
 }
 
 
