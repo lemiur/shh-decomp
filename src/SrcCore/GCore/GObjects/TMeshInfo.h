@@ -89,4 +89,9 @@ inline void TCharacterInformation::CreateMeshSpec(TGMMeshSpec& spec, const char*
 	spec.m_file.SetFile(Get_MeshName(identifier, lowres));
 	spec.m_ragdollName = Get_RagdollName(identifier);
 }
+
+inline char* TCharacterInformation::Get_TextureSuffix(int index)
+{
+	return index ? m_textureSet[index - 1] : 0;
+}
 #endif

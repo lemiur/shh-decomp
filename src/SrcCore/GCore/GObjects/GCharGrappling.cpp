@@ -10,9 +10,9 @@
 #include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
 #include "StdTime.h"
 #include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
-
-
-
+#include "CharacterInventory.h"
+#include "IPickup.h"
+#undef GetObject
 
 
 
@@ -177,89 +177,89 @@ void TGrappleManager::FlipAttackerAndDefender() // FUNCTION: SHH 0x106e5c20 // C
 	ASSERT(pGrappleFollow);
 }
 
-void TGrappleManager::Grab(int targetId, bool bKeepAtSameHeights, bool bDontAllowAttakerMovement, bool bSetMinimumY, bool bSetMaximumXZ) // STUB: SHH 0x106e5f10
+void TGrappleManager::Grab(int targetId, bool bKeepAtSameHeights, bool bDontAllowAttakerMovement, bool bSetMinimumY, bool bSetMaximumXZ) // FUNCTION: SHH 0x106e5f10
 {
-	// statement
+	if (!m_self || !m_self->pScriptData || !m_self->pScriptData->m_pTargetFinder)
+		return;
+
+	ICharacter* target = rtti_cast<ICharacter>(TGO::GetObject(targetId, false));
+	if (!target && m_self->DLG.m_lastHitBy != 0 && m_self->GetID() != m_self->DLG.m_lastHitBy)
+		target = rtti_cast<ICharacter>(TGO::GetObject(m_self->DLG.m_lastHitBy, false));
+	if (!target && m_self->m_lastGuyIHit != 0)
+		target = rtti_cast<ICharacter>(TGO::GetObject(m_self->m_lastGuyIHit, false));
+	if (!target)
+		return;
+
+	m_bKeepAtSameHeights = bKeepAtSameHeights;
+	m_bDontAllowAttakerMovement = bDontAllowAttakerMovement;
+	m_bSetMinimumY = bSetMinimumY;
+	m_minimumY = target->Mtx_GetPosition().y;
+
+	if (TGO::Cine_IsCutsceneRunning() && !target)
+	{
+		TArray<ICharacter*> dChar;
+		TGO::List_GetNearObject(reinterpret_cast<TArray<IObject*>&>(dChar), TProximity(), ICharacter::GetClassScriptDef(), true, (unsigned int)-1, false);
+		float bestDist = 1e38f;
+		for (int i = 0; i < dChar.Length(); ++i)
+		{
+			if (m_self != dChar[i])
+			{
+				float dist = (m_self->Mtx_GetWorld().rl - dChar[i]->Mtx_GetWorld().rl).Length();
+				if (dist < bestDist)
+				{
+					target = dChar[i];
+					bestDist = dist;
+				}
+			}
+		}
+	}
+
+	if (!target || !target->pScriptData || !target->pScriptData->m_grappleManager)
+		return;
+
+	if (IsDriver() && IsPartner(target->GetID()))
+		return;
+
+	if (IsFollower() && IsPartner(target->GetID()))
+		Release();
+
+	TGO::SetRelativeObjectTickOrder(m_self, target);
+
+	m_enabled = true;
+	m_self->Phys_SetCharacterCollisions(false);
+	m_driver = true;
+	if (!m_partners.Contains(target->GetID()))
+		m_partners.Add(target->GetID());
+
+	m_self->m_lastGuyIHit = target->GetID();
+
+	m_self->ExecuteScript(TIDStringLiteral("GrappleStart"), 0.0f, 0);
+
+	target->pScriptData->m_grappleManager->Grabbed(m_self, bDontAllowAttakerMovement, bSetMinimumY, bSetMaximumXZ);
+
+	IPickup* pItem = NULL;
+	if (target->Inventory())
+		pItem = target->Inventory()->HeldItem();
+	if (pItem && pItem->GetHand() == 2)
+	{
+		if (pItem->CanPack(target) && TGO::GetPlayer() == target)
+		{
+			pItem->FadeDown(2.5f);
+		}
+		else
+		{
+			target->Inventory()->Drop(pItem);
+		}
+	}
+
+	m_bFirstTick = true;
 
 
 
 
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
 
 
 
-	// statement
-	// statement
-
-
-	// statement
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	// statement
-
-
-
-	// statement
-
-
-
-	// statement
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-
-
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
 }
 
 void TGrappleManager::Grabbed(ICharacter* attacker, bool bDontAllowAttakerMovement, bool bSetMinimumY, bool bSetMaximumXZ) // FUNCTION: SHH 0x106e6650

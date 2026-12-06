@@ -487,7 +487,7 @@ void ICameraControlManager::Debug_CameraCheck(float elapsed) // FUNCTION: SHH 0x
 
 
 
-
+#include "PC/StdMathMatrix_pc.hpp"
 
 
 void ICameraControlManager::Debug_SetCameraLocked(bool Enable) // FUNCTION: SHH 0x1048efe0
@@ -523,180 +523,180 @@ void ICameraControlManager::Debug_SetCameraLocked(bool Enable) // FUNCTION: SHH 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICameraControlManager::Debug_ObjectCameraUpdate(float elapsed, TMatrix4& CameraMatrix) // FUNCTION: SHH 0x1048f120
+{
+	if (elapsed <= 0.0f)
+		return;
+
+	if (m_LockDebugCameraChange)
+		return;
+
+	m_MovementScale = 1.0f;
+	m_RotationScale = 1.0f;
+
+	if (IEngine()->Input()->DebugKeyState(0x3a))
+	{
+		if (!m_DebugKeyHeld)
+			m_SlayEdCameraSlowMode = !m_SlayEdCameraSlowMode;
+		m_DebugKeyHeld = true;
+	}
+	else
+		m_DebugKeyHeld = false;
+
+	if (IEngine()->Input()->DebugKeyState(0x2a))
+		m_MovementScale = 10.0f;
+
+	if (IEngine()->Input()->DebugKeyState(0x1d) || m_SlayEdCameraSlowMode)
+	{
+		m_MovementScale = 0.1f;
+		m_RotationScale = 0.1f;
+	}
+
+	TVector move(0.0f, 0.0f, 0.0f);
+	TVector2 rot(0.0f, 0.0f);
+
+	unsigned char nInputStream = static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream);
+	TGameInfoManager* pGameInfoManager = TGameInfoManager::GetSingleton();
+	TCommandManager* pCommandManager = static_cast<TCommandManager*>(TCommandManager::GetSingleton());
+
+	if (pGameInfoManager->m_DEBUG_CameraCommand_Forward != COMMAND_COUNT &&
+		pGameInfoManager->m_DEBUG_CameraCommand_Back != COMMAND_COUNT &&
+		pGameInfoManager->m_DEBUG_CameraCommand_Left != COMMAND_COUNT &&
+		pGameInfoManager->m_DEBUG_CameraCommand_Right != COMMAND_COUNT)
+	{
+		const TCommandState& ComForward = pCommandManager->GetCommandState(nInputStream, pGameInfoManager->m_DEBUG_CameraCommand_Forward, false, 0);
+		const TCommandState& ComBack = pCommandManager->GetCommandState(nInputStream, pGameInfoManager->m_DEBUG_CameraCommand_Back, false, 0);
+		const TCommandState& ComLeft = pCommandManager->GetCommandState(nInputStream, pGameInfoManager->m_DEBUG_CameraCommand_Left, false, 0);
+		const TCommandState& ComRight = pCommandManager->GetCommandState(nInputStream, pGameInfoManager->m_DEBUG_CameraCommand_Right, false, 0);
+
+		if (MAbs(ComForward.m_Info.m_value) > 0.1f)
+			move.z = (ComForward.m_Info.m_value > 0.0f ? 1.0f : -1.0f) * (ComForward.m_Info.m_value * ComForward.m_Info.m_value);
+		else if (MAbs(ComBack.m_Info.m_value) > 0.1f)
+			move.z = (ComBack.m_Info.m_value > 0.0f ? 1.0f : -1.0f) * (ComBack.m_Info.m_value * ComBack.m_Info.m_value);
+
+		if (MAbs(ComLeft.m_Info.m_value) > 0.1f)
+			move.x = (ComLeft.m_Info.m_value > 0.0f ? 1.0f : -1.0f) * (ComLeft.m_Info.m_value * ComLeft.m_Info.m_value);
+		else if (MAbs(ComRight.m_Info.m_value) > 0.1f)
+			move.x = (ComRight.m_Info.m_value > 0.0f ? 1.0f : -1.0f) * (ComRight.m_Info.m_value * ComRight.m_Info.m_value);
+	}
+	else
+	{
+		Warning(WARNING_Scripting, TString("Commands in engine\\gameinfo\\GameInfo.xml are missing. Commands: CameraCommand_Forward, CameraCommand_Back, CameraCommand_Left, CameraCommand_Right."));
+	}
+
+	if (pGameInfoManager->m_DEBUG_CameraCommand_CameraX != COMMAND_COUNT &&
+		pGameInfoManager->m_DEBUG_CameraCommand_CameraY != COMMAND_COUNT)
+	{
+		const TCommandState& ComCameraX = pCommandManager->GetCommandState(nInputStream, pGameInfoManager->m_DEBUG_CameraCommand_CameraX, false, 0);
+		const TCommandState& ComCameraY = pCommandManager->GetCommandState(nInputStream, pGameInfoManager->m_DEBUG_CameraCommand_CameraY, false, 0);
+
+		if (MAbs(ComCameraX.m_Info.m_value) > 0.1f)
+			rot.x = -((ComCameraX.m_Info.m_value > 0.0f ? 1.0f : -1.0f) * (ComCameraX.m_Info.m_value * ComCameraX.m_Info.m_value));
+
+		if (MAbs(ComCameraY.m_Info.m_value) > 0.1f)
+			rot.y = -((ComCameraY.m_Info.m_value > 0.0f ? 1.0f : -1.0f) * (ComCameraY.m_Info.m_value * ComCameraY.m_Info.m_value));
+	}
+	else
+	{
+		Warning(WARNING_Scripting, TString("Commands in engine\\gameinfo\\GameInfo.xml are missing. Commands: CameraCommand_CameraX, CameraCommand_CameraY."));
+	}
+
+	if (pGameInfoManager->m_DEBUG_CameraCommand_MoveUp != COMMAND_COUNT &&
+		pGameInfoManager->m_DEBUG_CameraCommand_MoveDown != COMMAND_COUNT)
+	{
+		const TCommandState& ComMoveUp = pCommandManager->GetCommandState(nInputStream, pGameInfoManager->m_DEBUG_CameraCommand_MoveUp, false, 0);
+		const TCommandState& ComMoveDown = pCommandManager->GetCommandState(nInputStream, pGameInfoManager->m_DEBUG_CameraCommand_MoveDown, false, 0);
+
+		if (MAbs(ComMoveUp.m_Info.m_value) > 0.1f)
+			move.y = (ComMoveUp.m_Info.m_value > 0.0f ? 1.0f : -1.0f) * (ComMoveUp.m_Info.m_value * ComMoveUp.m_Info.m_value);
+		else if (MAbs(ComMoveDown.m_Info.m_value) > 0.1f)
+			move.y = -((ComMoveDown.m_Info.m_value > 0.0f ? 1.0f : -1.0f) * (ComMoveDown.m_Info.m_value * ComMoveDown.m_Info.m_value));
+	}
+	else
+	{
+		Warning(WARNING_Scripting, TString("Commands in engine\\gameinfo\\GameInfo.xml are missing. Commands: CameraCommand_MoveUp, CameraCommand_MoveDown."));
+	}
+
+	if (pGameInfoManager->m_DEBUG_CameraCommand_SpeedUp != COMMAND_COUNT &&
+		pCommandManager->GetCommandState(nInputStream, pGameInfoManager->m_DEBUG_CameraCommand_SpeedUp, false, 0).m_Info.m_on)
+		m_MovementScale = 10.0f;
+
+	if (pGameInfoManager->m_DEBUG_CameraCommand_SpeedDown != COMMAND_COUNT &&
+		pCommandManager->GetCommandState(nInputStream, pGameInfoManager->m_DEBUG_CameraCommand_SpeedDown, false, 0).m_Info.m_on)
+	{
+		m_RotationScale = 0.1f;
+		m_MovementScale = 0.1f;
+	}
+
+	if (pGameInfoManager->m_DEBUG_CameraCommand_WiredOrShaded != COMMAND_COUNT &&
+		pCommandManager->GetCommandState(nInputStream, pGameInfoManager->m_DEBUG_CameraCommand_WiredOrShaded, false, 0).m_Info.m_FirstOn)
+		IEngine()->pDynamicParams->conRenderOptions.wire = !IEngine()->pDynamicParams->conRenderOptions.wire;
+
+	if (pGameInfoManager->m_DEBUG_CameraCommand_LightToggle != COMMAND_COUNT &&
+		pCommandManager->GetCommandState(nInputStream, pGameInfoManager->m_DEBUG_CameraCommand_LightToggle, false, 0).m_Info.m_FirstOn)
+		IEngine()->pDynamicParams->conRenderOptions.lighting = !IEngine()->pDynamicParams->conRenderOptions.lighting;
+
+	if (pGameInfoManager->m_DEBUG_CameraCommand_ShowSectors != COMMAND_COUNT &&
+		pCommandManager->GetCommandState(nInputStream, pGameInfoManager->m_DEBUG_CameraCommand_ShowSectors, false, 0).m_Info.m_FirstOn)
+		IEngine()->pDynamicParams->conRenderOptions.sectorBounds = !IEngine()->pDynamicParams->conRenderOptions.sectorBounds;
+
+	if (pGameInfoManager->m_DEBUG_CameraCommand_ShowLightSplitting != COMMAND_COUNT &&
+		pCommandManager->GetCommandState(nInputStream, pGameInfoManager->m_DEBUG_CameraCommand_ShowLightSplitting, false, 0).m_Info.m_FirstOn)
+		Debug_UpdateObjectCameraTarget(true);
+
+	if (pGameInfoManager->m_DEBUG_CameraCommand_ShowRealTimeLights != COMMAND_COUNT &&
+		pCommandManager->GetCommandState(nInputStream, pGameInfoManager->m_DEBUG_CameraCommand_ShowRealTimeLights, false, 0).m_Info.m_FirstOn)
+		Debug_UpdateObjectCameraTarget(false);
+
+	move *= 40.0f;
+	rot *= 90.0f;
+
+
+
+	move *= m_MovementScale;
+	rot *= m_RotationScale;
+
+	float pitchRad = m_Debug_Pitch * 0.017453292f;
+	float yawRad = m_Debug_Yaw * 0.017453292f;
+	float cosPitch = MAbs(cosf(pitchRad));
+	TVector dir;
+	dir.x = cosf(yawRad) * cosPitch;
+	dir.y = sinf(pitchRad);
+	dir.z = sinf(yawRad) * cosPitch;
+	float len = dir.Length();
+	float invLen = 1.0f / len;
+	dir.x *= invLen;
+	dir.y *= invLen;
+	dir.z *= invLen;
+
+	CameraMatrix.rz = -dir;
+	if (MAbs(CameraMatrix.rz.y) >= 0.99f)
+		CameraMatrix.ry.Set(0.0f, 0.0f, 1.0f);
+	else
+		CameraMatrix.ry.Set(0.0f, 1.0f, 0.0f);
+
+	TVector rx = CameraMatrix.ry % CameraMatrix.rz;
+	CameraMatrix.rx = rx;
+	CameraMatrix.rx.Normalize();
+	TVector ry = CameraMatrix.rz % CameraMatrix.rx;
+	CameraMatrix.ry = ry;
+	CameraMatrix.Normalize();
+
+	TVector right(CameraMatrix.rx);
+	right.y = 0.0f;
+	m_Debug_Focus += right * (move.x * elapsed);
+	m_Debug_Focus.y += move.y * elapsed;
+	m_Debug_Yaw += rot.x * elapsed;
+	m_Debug_Pitch += rot.y * elapsed;
+	if (m_Debug_Pitch >= 89.0f)
+		m_Debug_Pitch = 89.0f;
+	else if (m_Debug_Pitch <= -89.0f)
+		m_Debug_Pitch = -89.0f;
+	m_Debug_Zoom -= move.z * elapsed;
+	if (m_Debug_Zoom < 0.0f)
+		m_Debug_Zoom = 0.0f;
+	CameraMatrix.rl = m_Debug_Focus + CameraMatrix.rz * (-m_Debug_Zoom);
+}
 
 
 
@@ -777,127 +777,127 @@ bool ICameraControlManager::Debug_ObjectCameraUpdate_UpdateFocus() // FUNCTION: 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ICameraControlManager::Debug_CameraUpdate(float elapsed, TMatrix4& CameraMatrix) // FUNCTION: SHH 0x104910c0
+{
+	if (elapsed <= 0.0f)
+		return;
+
+	if (m_LockDebugCameraChange)
+		return;
+
+	m_MovementScale = 1.0f;
+	m_RotationScale = 1.0f;
+
+	if (IEngine()->Input()->DebugKeyState(0x3a))
+	{
+		if (!m_DebugKeyHeld)
+			m_SlayEdCameraSlowMode = !m_SlayEdCameraSlowMode;
+		m_DebugKeyHeld = true;
+	}
+	else
+		m_DebugKeyHeld = false;
+
+	if (IEngine()->Input()->DebugKeyState(0x2a))
+		m_MovementScale = 10.0f;
+
+	if (IEngine()->Input()->DebugKeyState(0x1d) || m_SlayEdCameraSlowMode)
+	{
+		m_MovementScale = 0.1f;
+		m_RotationScale = 0.1f;
+	}
+
+	TVector move(0.0f, 0.0f, 0.0f);
+	TVector2 rot(0.0f, 0.0f);
+
+	unsigned char nInputStream = static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream);
+	TGameInfoManager* pGameInfoManager = TGameInfoManager::GetSingleton();
+	TCommandManager* pCommandManager = static_cast<TCommandManager*>(TCommandManager::GetSingleton());
+
+	if (pGameInfoManager->m_DEBUG_CameraCommand_Forward != COMMAND_COUNT &&
+		pGameInfoManager->m_DEBUG_CameraCommand_Back != COMMAND_COUNT &&
+		pGameInfoManager->m_DEBUG_CameraCommand_Left != COMMAND_COUNT &&
+		pGameInfoManager->m_DEBUG_CameraCommand_Right != COMMAND_COUNT)
+	{
+		const TCommandState& ComForward = pCommandManager->GetCommandState(nInputStream, pGameInfoManager->m_DEBUG_CameraCommand_Forward, false, 0);
+		const TCommandState& ComBack = pCommandManager->GetCommandState(nInputStream, pGameInfoManager->m_DEBUG_CameraCommand_Back, false, 0);
+		const TCommandState& ComLeft = pCommandManager->GetCommandState(nInputStream, pGameInfoManager->m_DEBUG_CameraCommand_Left, false, 0);
+		const TCommandState& ComRight = pCommandManager->GetCommandState(nInputStream, pGameInfoManager->m_DEBUG_CameraCommand_Right, false, 0);
+
+		if (MAbs(ComForward.m_Info.m_value) > 0.1f)
+			move.z = (ComForward.m_Info.m_value > 0.0f ? 1.0f : -1.0f) * (ComForward.m_Info.m_value * ComForward.m_Info.m_value);
+		else if (MAbs(ComBack.m_Info.m_value) > 0.1f)
+			move.z = (ComBack.m_Info.m_value > 0.0f ? 1.0f : -1.0f) * (ComBack.m_Info.m_value * ComBack.m_Info.m_value);
+
+		if (MAbs(ComLeft.m_Info.m_value) > 0.1f)
+			move.x = (ComLeft.m_Info.m_value > 0.0f ? 1.0f : -1.0f) * (ComLeft.m_Info.m_value * ComLeft.m_Info.m_value);
+		else if (MAbs(ComRight.m_Info.m_value) > 0.1f)
+			move.x = (ComRight.m_Info.m_value > 0.0f ? 1.0f : -1.0f) * (ComRight.m_Info.m_value * ComRight.m_Info.m_value);
+	}
+	else
+	{
+		Warning(WARNING_Scripting, TString("Commands in engine\\gameinfo\\GameInfo.xml are missing. Commands: CameraCommand_Forward, CameraCommand_Back, CameraCommand_Left, CameraCommand_Right."));
+	}
+
+	if (pGameInfoManager->m_DEBUG_CameraCommand_CameraX != COMMAND_COUNT &&
+		pGameInfoManager->m_DEBUG_CameraCommand_CameraY != COMMAND_COUNT)
+	{
+		const TCommandState& ComCameraX = pCommandManager->GetCommandState(nInputStream, pGameInfoManager->m_DEBUG_CameraCommand_CameraX, false, 0);
+		const TCommandState& ComCameraY = pCommandManager->GetCommandState(nInputStream, pGameInfoManager->m_DEBUG_CameraCommand_CameraY, false, 0);
+
+		if (MAbs(ComCameraX.m_Info.m_value) > 0.1f)
+			rot.x = -((ComCameraX.m_Info.m_value > 0.0f ? 1.0f : -1.0f) * (ComCameraX.m_Info.m_value * ComCameraX.m_Info.m_value));
+
+		if (MAbs(ComCameraY.m_Info.m_value) > 0.1f)
+			rot.y = -((ComCameraY.m_Info.m_value > 0.0f ? 1.0f : -1.0f) * (ComCameraY.m_Info.m_value * ComCameraY.m_Info.m_value));
+	}
+	else
+	{
+		Warning(WARNING_Scripting, TString("Commands in engine\\gameinfo\\GameInfo.xml are missing. Commands: CameraCommand_CameraX, CameraCommand_CameraY."));
+	}
+
+	if (pGameInfoManager->m_DEBUG_CameraCommand_MoveUp != COMMAND_COUNT &&
+		pGameInfoManager->m_DEBUG_CameraCommand_MoveDown != COMMAND_COUNT)
+	{
+		const TCommandState& ComMoveUp = pCommandManager->GetCommandState(nInputStream, pGameInfoManager->m_DEBUG_CameraCommand_MoveUp, false, 0);
+		const TCommandState& ComMoveDown = pCommandManager->GetCommandState(nInputStream, pGameInfoManager->m_DEBUG_CameraCommand_MoveDown, false, 0);
+
+		if (MAbs(ComMoveUp.m_Info.m_value) > 0.1f)
+			move.y = (ComMoveUp.m_Info.m_value > 0.0f ? 1.0f : -1.0f) * (ComMoveUp.m_Info.m_value * ComMoveUp.m_Info.m_value);
+		else if (MAbs(ComMoveDown.m_Info.m_value) > 0.1f)
+			move.y = -((ComMoveDown.m_Info.m_value > 0.0f ? 1.0f : -1.0f) * (ComMoveDown.m_Info.m_value * ComMoveDown.m_Info.m_value));
+	}
+	else
+	{
+		Warning(WARNING_Scripting, TString("Commands in engine\\gameinfo\\GameInfo.xml are missing. Commands: CameraCommand_MoveUp, CameraCommand_MoveDown."));
+	}
+
+	if (pGameInfoManager->m_DEBUG_CameraCommand_SpeedUp != COMMAND_COUNT &&
+		pCommandManager->GetCommandState(nInputStream, pGameInfoManager->m_DEBUG_CameraCommand_SpeedUp, false, 0).m_Info.m_on)
+		m_MovementScale = 10.0f;
+
+	if (pGameInfoManager->m_DEBUG_CameraCommand_SpeedDown != COMMAND_COUNT &&
+		pCommandManager->GetCommandState(nInputStream, pGameInfoManager->m_DEBUG_CameraCommand_SpeedDown, false, 0).m_Info.m_on)
+	{
+		m_RotationScale = 0.1f;
+		m_MovementScale = 0.1f;
+	}
+
+	move *= pGameInfoManager->m_DEBUG_Camera_MoveSpeed;
+	rot *= pGameInfoManager->m_DEBUG_Camera_RotateSpeed;
+	move *= m_MovementScale;
+	rot *= m_RotationScale;
+
+	TVector pos(CameraMatrix.rl);
+	CameraMatrix.rl.Zero();
+	ApplyRotation(CameraMatrix, CameraMatrix.rx, rot.y * elapsed);
+	ApplyRotation(CameraMatrix, TVector(0.0f, 1.0f, 0.0f), rot.x * elapsed);
+	CameraMatrix.Normalize();
+	CameraMatrix.rl = pos;
+
+	CameraMatrix.rl += CameraMatrix.rx * move.x * elapsed;
+	CameraMatrix.rl += CameraMatrix.ry * move.y * elapsed;
+	CameraMatrix.rl += CameraMatrix.rz * move.z * elapsed;
+}
 
 
 
