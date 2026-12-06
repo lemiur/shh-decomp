@@ -18,6 +18,7 @@
 #include "../../../Slayer/Engine/eGraphics/particles/FXParticleTemplate.h"
 #include "../../../Slayer/Engine/eGraphics/particles/FXStripTemplate.h"
 #include "../../../Slayer/Engine/eGraphics/particles/FXStripInstance.h"
+#include "../../../_unplaced/IParticleSynthTemplate.h"
 #include "ICharacter.h"
 #include "../../GMesh/GMAttachment.h"
 #include "../../GMesh/GMMesh.h"
@@ -295,10 +296,6 @@ int IFXGroup::SlayEd_Tick(float fElapsed) // FUNCTION: SHH 0x107b5520
 	return 2;
 }
 
-void IFXGroup::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // STUB: SHH 0x107b5630 // The editor render-data construction is incomplete.
-{
-	// TODO: reconstruct body
-}
 
 void IFXGroup::SlayEd_Trigger() // FUNCTION: SHH 0x107b5ce0
 {
@@ -396,6 +393,9 @@ void IFXGroup::UpdatePosition(const TMatrix4& mat) // FUNCTION: SHH 0x107b6280
 		m_bPlaced = true;
 	}
 }
+
+
+
 
 
 
@@ -653,47 +653,47 @@ void IFXGroup::Attach_Mesh(int nObjectID, const TIDString& meshName, TGMMesh* pM
 		Attach_MeshToInstances(pMeshToAttach);
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IFXGroup::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x107b5630
+{
+	dList.Add(new TInstRenderDataSprite("Particle", 32.0f));
+	if (m_GroupInstance.GetGroupTemplate().IsPtrValid())
+	{
+		TInstRenderDataSphere* pSphere = new TInstRenderDataSphere(TVector(0.0f, 0.0f, 0.0f), m_GroupInstance.GetGroupTemplate()->GetBoundingRadius());
+		pSphere->m_nFilter = RENDER_BOUND;
+		dList.Add(pSphere);
+		TFileName meshName;
+		TFXInstance* pInst = 0;
+		for (int i = 0, iTotal = m_GroupInstance.GetInstanceCount(); i < iTotal; ++i)
+		{
+			pInst = m_GroupInstance.GetInstance(i);
+			if (pInst)
+			{
+				switch (pInst->GetType())
+				{
+				case FXPARTICLE:
+					dList.Add(new TInstRenderDataParticleSynth((TFXParticleInstance*)pInst));
+					break;
+				case FXMESH:
+					{
+						meshName.Clear();
+						TFXEventMapper* pMap = m_GroupInstance.GetGroupTemplate()->GetEventMapper(i);
+						if (pMap && pMap->m_aTemplateType == FXMESH && pMap->m_pTemplate.IsPtrValid())
+						{
+							TResource<TFXMeshTemplate> pMeshTemplate(pMap->m_pTemplate.m_pResBase);
+							meshName = pMeshTemplate->m_strMeshFilename;
+						}
+						if (meshName.GetFile(REMOVE_EXT))
+						{
+							dList.Add(new TInstRenderDataMeshEffect(meshName.GetPath(), meshName.GetFile(REMOVE_EXT), (TFXMeshInstance*)pInst));
+						}
+					}
+					break;
+				}
+			}
+		}
+	}
+	IEntity::SlayEd_QueryDrawInfo(dList);
+}
 
 
 
