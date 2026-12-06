@@ -83,7 +83,7 @@ inline void TCommandState::Clear() // FUNCTION: SHH 0x101134f0
 	m_Info.m_device = 3;
 }
 
-inline void TCommandState::Pressed(float Elapsed, float RepeatDelay) // STUB: SHH 0x10113d50 // The retail command update caller that emits this inline method remains open.
+inline void TCommandState::Pressed(float Elapsed, float RepeatDelay) // FUNCTION: SHH 0x10113d50
 {
 	m_Info.m_FirstOn = 0;
 	if (!m_Info.m_on)
@@ -102,7 +102,7 @@ inline void TCommandState::Pressed(float Elapsed, float RepeatDelay) // STUB: SH
 	}
 }
 
-inline void TCommandState::Released(float Elapsed) // STUB: SHH 0x10113e60 // The retail command update caller that emits this inline method remains open.
+inline void TCommandState::Released(float Elapsed) // FUNCTION: SHH 0x10113e60
 {
 	if (m_Info.m_on)
 	{
@@ -133,7 +133,7 @@ inline TCommandBinding::TCommandBinding() // FUNCTION: SHH 0x10113960
 	input.binding = 0;
 }
 
-inline bool TCommandBinding::IsValid(float test) const // STUB: SHH 0x10113f30 // The retail trigger caller that emits this inline range check remains open.
+inline bool TCommandBinding::IsValid(float test) const // FUNCTION: SHH 0x10113f30
 {
 	return test != 0.0f && MAbs(test) > 0.0001f && test >= minrange && test <= maxrange;
 }
@@ -222,7 +222,7 @@ public:
 
 	TRumble();
 	float GetForce() { return m_rForce; }
-	INPUT_STREAM GetStream() { return static_cast<INPUT_STREAM>(m_stream); }
+	unsigned char GetStream() { return m_stream; }
 	virtual bool Tick();
 	virtual void Init();
 	virtual void Play();
