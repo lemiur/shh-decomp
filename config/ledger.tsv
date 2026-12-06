@@ -8256,7 +8256,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10258b90	src/SrcCore/GCore/VariableSystem.cpp	?RegisterVariableCallback@TVariableSystem@@QAEXABUTIDString@@P6AX0HABUTVariableDefinition@@1@Z@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	7809891f07f3b3ab
 0x10258be0	src/SrcCore/GCore/VariableSystem.cpp	?RegisterVariableScript@TVariableSystem@@QAEXABUTIDString@@0@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	993c29f8e9954d55
 0x10258c40	src/SrcCore/GCore/VariableSystem.cpp	?SaveVariablesForRelaunch@TVariableSystem@@QAEXAAUTString@@@Z	STUB	DIFF	94.89	94.89	94.89	717f574d8debb960907606e5c7f4ee888d83ec19	786d759efc4e6ed4
-0x102594d0	src/SrcCore/GCore/VariableSystem.cpp	?LoadVariablesFromRelaunch@TVariableSystem@@QAEXABUTString@@@Z	STUB	DIFF	99.30	99.30	99.30	717f574d8debb960907606e5c7f4ee888d83ec19	f7bc4f7f851b2580
+0x102594d0	src/SrcCore/GCore/VariableSystem.cpp	?LoadVariablesFromRelaunch@TVariableSystem@@QAEXABUTString@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	6d47c25b1be24c521a6ec75161023723099293f2	ba1edab554c649d8
 0x1025aa50	src/SrcCore/GCore/VariableSystem.cpp	??1?$TMap@_KUTVariableDefinition@@@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	8403c4e3ea7c04c2
 0x1025aab0	src/SrcCore/GCore/VariableSystem.cpp	??1?$TMap@_KP6AXABUTIDString@@HABUTVariableDefinition@@1@Z@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	43cee67a6b71fbbd
 0x1025ab10	src/SrcCore/GCore/VariableSystem.cpp	??1?$TMap@_KUTIDString@@@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	676b7f171f719d50
@@ -13072,6 +13072,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10386c40	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	??0TInteractionFailedSequence@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	8948b23319721e41
 0x10386ed0	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	?XML_Serialize@TInteractionFailedSequence@@QAEXAAUTXMLPropertyFormatter@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	2dcf333e2d58d062869f9cdd72ff68b9f8b02eed	dfe035193dbb468b
 0x103871d0	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	?PreCache@TInteractionFailedSequence@@QAEXPAUIInteractiveMesh@@_N@Z	FUNCTION	MATCH	100.00	100.00	100.00	2dcf333e2d58d062869f9cdd72ff68b9f8b02eed	2b60ed1373ddb665
+0x103874d0	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	?Init@TInteractionFailedSequence@@QAE_NPAUIInteractiveMesh@@_N@Z	FUNCTION	MATCH	100.00	100.00	100.00	6d47c25b1be24c521a6ec75161023723099293f2	495d3f4b88c5e8f8
 0x10388250	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	?ScriptBind@TInteractionFailedSequence@@QAEXPAUIInteractiveMesh@@PAUTScriptBindInstanceCounter@@_N@Z	FUNCTION	MATCH	100.00	100.00	100.00	9f0a40cd628b0495aab09e78ab77fac1773ae51b	ed5d418e58119655
 0x10388390	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	?Cleanup@TInteractionFailedSequence@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	d196b32066ac218a
 0x10388400	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	?ClearFlags@TInteractionFailedSequence@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	eb976aa548ca938b
@@ -13238,7 +13239,8 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x103abaa0	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	?ActivateTriggerList@IInteractiveMesh@@QAEXAAU?$TArray@UTInteractiveTriggerList@@@@M@Z	FUNCTION	MATCH	100.00	100.00	100.00	2dcf333e2d58d062869f9cdd72ff68b9f8b02eed	4d46094e03b5d2b8
 0x103abf50	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	?AutomaticStartInteraction@IInteractiveMesh@@QAE_N_N0@Z	FUNCTION	MATCH	100.00	100.00	100.00	9f0a40cd628b0495aab09e78ab77fac1773ae51b	27cd5b6314ceb7b8
 0x103ac0e0	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	?SetInteraction@IInteractiveMesh@@QAEXPAUICharacter@@AAUTIDString@@MMMMMU?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@_NHHH33AAU?$TArray@UTInteractiveSound@@@@AAU?$TArray@UTInteractiveFX@@@@AAU?$TArray@UTInteractiveChunk@@@@AAU?$TArray@UTInteractiveLinkedMesh@@@@333@Z	FUNCTION	MATCH	100.00	100.00	100.00	fb66ccf388bc51264030fcb3256a047c4ed1ce7e	67f4e9c4db983839
-0x103acb00	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	?SetNullInteraction@IInteractiveMesh@@QAEXPAUICharacter@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	2f4e9a45001e87c6
+0x103acb00	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	?SetNullInteraction@IInteractiveMesh@@QAEXPAUICharacter@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	74e89d9458e6db7e
+0x103ae3e0	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	?CalculateAlignmentMatrix@IInteractiveMesh@@QAEXAAUTIDString@@@Z	STUB	DIFF	80.84	80.84	80.84	6d47c25b1be24c521a6ec75161023723099293f2	23ce00fa281bd4c2
 0x103af1e0	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	?TickLinkedMeshes@IInteractiveMesh@@QAE_NM@Z	FUNCTION	MATCH	100.00	100.00	100.00	ab0824e7f8ea4c477535adaa44736d1c29356ecf	e59538ecba5dc5e6
 0x103b0c40	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	?SyncLinkedMeshes@IInteractiveMesh@@QAEXM@Z	FUNCTION	MATCH	100.00	100.00	100.00	5ade39abe0a4d9672e42c1bda386a9fe952043bb	2fbc671ed3bee942
 0x103b2c80	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	?ChangeState@IInteractiveMesh@@QAEXM@Z	FUNCTION	MATCH	100.00	100.00	100.00	2dcf333e2d58d062869f9cdd72ff68b9f8b02eed	5135101c3ba85538
@@ -57364,9 +57366,10 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10c06740	src/SrcCore/GMesh/GMMesh.cpp	?GetResourceLockName@TGMMeshSpec@@QBEXAAUTFileName@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	17ec36044096c53e431fbbef4ffddeaa95b19cb3	c1f7ce2d4e58dd98
 0x10c06830	src/SrcCore/GMesh/GMMesh.cpp	??0TGMMesh@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	418406d6dadbfb3d
 0x10c069b0	src/SrcCore/GMesh/GMMesh.cpp	??1TGMMesh@@UAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	862ddb6c3e7ecc2e
+0x10c06a90	src/SrcCore/GMesh/GMMesh.cpp	?Load@TGMMesh@@UAE_NABUTGMMeshSpec@@@Z	STUB	DIFF	6.35	6.35	6.35	6d47c25b1be24c521a6ec75161023723099293f2	df37be560ae555f1
 0x10c07220	src/SrcCore/GMesh/GMMesh.cpp	?SlayEd_Load@TGMMesh@@QAEXABUTGMMeshSpec@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	48e2e5ceaec8a151
 0x10c07250	src/SrcCore/GMesh/GMMesh.cpp	?LoadPhysics@TGMMesh@@QAE_NABUTGMMeshSpec@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	d913f3cff8c4b6766c8661f6fa308cee2902baa6	70a475bba1710a2a
-0x10c073b0	src/SrcCore/GMesh/GMMesh.cpp	?LoadProperties@TGMMesh@@IAE_NPBD@Z	STUB	DIFF	98.97	98.97	98.97	ab0824e7f8ea4c477535adaa44736d1c29356ecf	381483818d4e1ac9
+0x10c073b0	src/SrcCore/GMesh/GMMesh.cpp	?LoadProperties@TGMMesh@@IAE_NPBD@Z	STUB	DIFF	30.92	30.92	98.97	ab0824e7f8ea4c477535adaa44736d1c29356ecf	0064f2cd45fbef42
 0x10c07840	src/SrcCore/GMesh/GMMesh.cpp	?InitPhysics@TGMMesh@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	68e9a44184a7b480
 0x10c07850	src/SrcCore/GMesh/GMMesh.cpp	?InitProperties@TGMMesh@@IAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	ab0824e7f8ea4c477535adaa44736d1c29356ecf	eaee30b36ce20a49
 0x10c07c40	src/SrcCore/GMesh/GMMesh.cpp	?GetMeshOrigin@TGMMesh@@UAE?AUTVector@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	5f98b1e737d1056d
@@ -65385,7 +65388,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10df8ca0	src/SrcSilentHill/GGame_SilentHill/SHV_AIStateFeralStalk.cpp	??_GTAIStateFeralStalk@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	3f6244be3a637041e1ffa9905c31bbac5ba5eb15	0b7e1398fafbc835
 0x10df8ce0	src/SrcSilentHill/GGame_SilentHill/SHV_AIStateFeralStalk.cpp	?GetCustomField@TXMLCustomFieldContainer@@QAEPBUTXMLCustomField@@ABUTIDString@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	d4352ae96bc0ce84d3515395c32b94538905d23c	f1ca711f8a2f1949
 0x10df8da0	src/SrcSilentHill/GGame_SilentHill/SHV_AIStateFeralStalk.cpp	?GetAsRef@?$TMap@IUTXMLCustomField@@@@QAEAAUTXMLCustomField@@ABI@Z	FUNCTION	MATCH	100.00	100.00	100.00	d4352ae96bc0ce84d3515395c32b94538905d23c	33f3404c06d09d73
-0x10df8f50	src/SrcSilentHill/GGame_SilentHill/SHV_AISensorApproachingCharacter.cpp	?UpdateSensor@TAISensorApproachingCharacter@@UAE_NXZ	STUB	DIFF	0.20	0.20	0.20	d93c8fe181db2917c0314589332f4ee93a6777e9	5ef7de9e92bbce90
+0x10df8f50	src/SrcSilentHill/GGame_SilentHill/SHV_AISensorApproachingCharacter.cpp	?UpdateSensor@TAISensorApproachingCharacter@@UAE_NXZ	STUB	DIFF	38.71	38.71	38.71	6d47c25b1be24c521a6ec75161023723099293f2	a5059b859ac2c9cc
 0x10df96a0	src/SrcSilentHill/GGame_SilentHill/SHV_AISensorBreakable.cpp	??0TAISensorBreakables@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	d93c8fe181db2917c0314589332f4ee93a6777e9	024ffc5de0601020
 0x10df9700	src/SrcSilentHill/GGame_SilentHill/SHV_AISensorBreakable.cpp	??1TAISensorBreakables@@UAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	d93c8fe181db2917c0314589332f4ee93a6777e9	c8e9a7f9c51d0dcd
 0x10df9760	src/SrcSilentHill/GGame_SilentHill/SHV_AISensorBreakable.cpp	?UpdateSensor@TAISensorBreakables@@UAE_NXZ	FUNCTION	MATCH	100.00	100.00	100.00	aad4d2e4c59ee9076771742261eee911c97c6ea6	0392c304170eabdb
@@ -65415,7 +65418,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10dfc6e0	src/SrcSilentHill/GGame_SilentHill/SHV_AISensorNeedlerFleshSack.cpp	??_GTAISensorNeedlerFleshSack@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	d93c8fe181db2917c0314589332f4ee93a6777e9	26215cc85c2051b8
 0x10dfc720	src/SrcSilentHill/GGame_SilentHill/SHV_AISensorNeedlerRetreatPosition.cpp	?InitSensor@TAISensorNeedlerRetreatPosition@@UAEXW4EAISensorType@@PAUTAI@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	d93c8fe181db2917c0314589332f4ee93a6777e9	548e1325cd2c1a96
 0x10dfc760	src/SrcSilentHill/GGame_SilentHill/SHV_AISensorNeedlerRetreatPosition.cpp	?UpdateSensor@TAISensorNeedlerRetreatPosition@@UAE_NXZ	STUB	DIFF	0.10	0.10	0.10	d93c8fe181db2917c0314589332f4ee93a6777e9	6fab2a32f31a9ffe
-0x10dfd260	src/SrcSilentHill/GGame_SilentHill/SHV_AISensorNeedlerRetreatPosition.cpp	?NotifyDatabaseRefreshed@TAISensorNeedlerRetreatPosition@@UAEXXZ	STUB	DIFF	1.42	1.42	1.42	d93c8fe181db2917c0314589332f4ee93a6777e9	48e46db094819cc6
+0x10dfd260	src/SrcSilentHill/GGame_SilentHill/SHV_AISensorNeedlerRetreatPosition.cpp	?NotifyDatabaseRefreshed@TAISensorNeedlerRetreatPosition@@UAEXXZ	STUB	DIFF	94.28	94.28	94.28	6d47c25b1be24c521a6ec75161023723099293f2	8f0e8302f285383d
 0x10dfd640	src/SrcSilentHill/GGame_SilentHill/SHV_AISensorNurseHearDisturbance.cpp	??0TAISensorNurseHearDisturbance@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	d4352ae96bc0ce84d3515395c32b94538905d23c	d179913c0fa1bf3d
 0x10dfd6c0	src/SrcSilentHill/GGame_SilentHill/SHV_AISensorNurseHearDisturbance.cpp	?InitSensor@TAISensorNurseHearDisturbance@@UAEXW4EAISensorType@@PAUTAI@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	d4352ae96bc0ce84d3515395c32b94538905d23c	a5f17533c2abeff8
 0x10dfd6f0	src/SrcSilentHill/GGame_SilentHill/SHV_AISensorNurseHearDisturbance.cpp	?NotifyDatabaseRefreshed@TAISensorNurseHearDisturbance@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	d4352ae96bc0ce84d3515395c32b94538905d23c	7c2163ef8ca3817e
@@ -65580,7 +65583,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10e06490	src/SrcSilentHill/GGame_SilentHill/SHV_AIAttributesSHV.cpp	?Get_GoalRelevance@TAIAttributesSHV@@UAEMW4EAIGoalType@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	d93c8fe181db2917c0314589332f4ee93a6777e9	b01c3eccc404c855
 0x10e064c0	src/SrcSilentHill/GGame_SilentHill/SHV_AIAttributesSHV.cpp	?ActivityInSet@TAIAttributesSHV@@UAE_NW4EAIActivityType@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	d93c8fe181db2917c0314589332f4ee93a6777e9	e79ab40d66358f10
 0x10e064f0	src/SrcSilentHill/GGame_SilentHill/SHV_AIAttributesSHV.cpp	?AddActivity@TAIAttributesSHV@@UAEXW4EAIActivityType@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	d93c8fe181db2917c0314589332f4ee93a6777e9	1981a3622fd17026
-0x10e06520	src/SrcSilentHill/GGame_SilentHill/SHV_AIAttributesSHV.cpp	?RemoveActivity@TAIAttributesSHV@@UAEXW4EAIActivityType@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	d93c8fe181db2917c0314589332f4ee93a6777e9	d18f147ed02fc7b3
+0x10e06520	src/SrcSilentHill/GGame_SilentHill/SHV_AIAttributesSHV.cpp	?RemoveActivity@TAIAttributesSHV@@UAEXW4EAIActivityType@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	d93c8fe181db2917c0314589332f4ee93a6777e9	4c3454cc197a35e5
 0x10e06550	src/SrcSilentHill/GGame_SilentHill/SHV_AIAttributesSHV.cpp	??_GTAIAttributesSHV@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	d93c8fe181db2917c0314589332f4ee93a6777e9	0990dff38a2755fe
 0x10e06590	src/SrcSilentHill/GGame_SilentHill/SHV_AIAttributesSHV.cpp	?Contains@?$TArray@W4EAIGoalType@@@@QBE_NABW4EAIGoalType@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	d93c8fe181db2917c0314589332f4ee93a6777e9	c8696cb742f84cf4
 0x10e065f0	src/SrcSilentHill/GGame_SilentHill/SHV_AIAttributesSHV.cpp	?Contains@?$TArray@W4EAIActivityType@@@@QBE_NABW4EAIActivityType@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	d93c8fe181db2917c0314589332f4ee93a6777e9	8ac04b7d088d1e64
@@ -70622,7 +70625,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10f765f0	src/SrcCore/GHavokPhysics/HavokCharacterPhysics.cpp	?GetTypeName@TCharacterProxy@physics@@UAEPBDXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	19e56cb48f6c3b20
 0x10f76610	src/SrcCore/GHavokPhysics/HavokCharacterPhysics.cpp	?GetPhysClass@TCharacterProxy@physics@@UBEIXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	8a1d85f41285b4fc
 0x10f76630	src/SrcCore/GHavokPhysics/HavokCharacterPhysics.cpp	?GetUserData@TCharacterProxy@physics@@UBEPAXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	e8c9c1df6cf7c07a
-0x10f76650	src/SrcCore/GHavokPhysics/HavokCharacterPhysics.cpp	?IsEnable@TCharacterProxy@physics@@UAE_NXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	61d14287c2c4d181
+0x10f76650	src/SrcCore/GHavokPhysics/HavokCharacterPhysics.cpp	?IsEnable@TCharacterProxy@physics@@UAE_NXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	34510fb30496ed1a
 0x10f766a0	src/SrcCore/GHavokPhysics/HavokCharacterPhysics.cpp	??_GTCharacterProxy@physics@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	22b7cddbf7d62346
 0x10f766e0	src/SrcCore/GHavokPhysics/HavokCharacterPhysics.cpp	?lengthInverse3@hkVector4@@QBEMXZ	FUNCTION	MATCH	100.00	100.00	100.00	17ec36044096c53e431fbbef4ffddeaa95b19cb3	95477b87ee0f9b81
 0x10f767b0	src/SrcCore/GHavokPhysics/HavokCharacterPhysics.cpp	??0hkpCharacterProxyCinfo@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	622aaf845d55e8bad39a0b6b0e4b53c063c5c970	44f891122c77cd88
@@ -70705,7 +70708,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10f7ad20	src/SrcCore/GHavokPhysics/HavokCollisionSystem.cpp	?RequiresSimulationUpdate@TObjectInterface@physics@@QBE_NXZ	FUNCTION	MATCH	100.00	100.00	100.00	4df32c91c34de45db9d34b6bc93b8e5a9d259599	c26b9f81f7054e1d
 0x10f7ada0	src/SrcCore/GHavokPhysics/HavokCollisionSystem.cpp	?NotifyUpdate@TObjectInterface@physics@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	fdbff25c773ed44f9158394dec7798110ed54b1c	7f6d354af1bdccac
 0x10f7adf0	src/SrcCore/GHavokPhysics/HavokCollisionSystem.cpp	?DeactivateRigidBodies@TObjectInterface@physics@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	fdbff25c773ed44f9158394dec7798110ed54b1c	a9aa3207ec7046c8
-0x10f7b540	src/SrcCore/GHavokPhysics/HavokCollisionSystem.cpp	?isFixedOrKeyframed@hkpEntity@@QBE?AVhkBool@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	622aaf845d55e8bad39a0b6b0e4b53c063c5c970	ea60159561170334
+0x10f7b540	src/SrcCore/GHavokPhysics/HavokCollisionSystem.cpp	?isFixedOrKeyframed@hkpEntity@@QBE?AVhkBool@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	622aaf845d55e8bad39a0b6b0e4b53c063c5c970	6e682fb0d09240b7
 0x10f7b5e0	src/SrcCore/GHavokPhysics/HavokCollisionSystem.cpp	?Remove@?$TArray@PAUTRigidBody@physics@@@@QAE_NH@Z	FUNCTION	MATCH	100.00	100.00	100.00	aee269982a1fd6a22b4ab115ca07c8b0e70292a6	978e151fd107a0b2
 0x10f7b650	src/SrcCore/GHavokPhysics/HavokCollisionSystem.cpp	??0?$TArray@PAUTPhantom@physics@@@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	aee269982a1fd6a22b4ab115ca07c8b0e70292a6	c0dc0e36bbf05e81
 0x10f7b6d0	src/SrcCore/GHavokPhysics/HavokCollisionSystem.cpp	??1?$TArray@PAUTPhantom@physics@@@@UAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	aee269982a1fd6a22b4ab115ca07c8b0e70292a6	4e80b0bc771d8e1b
@@ -70810,10 +70813,11 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10f86f10	src/SrcCore/GHavokPhysics/HavokConstraints.cpp	??$InstantiateHavokClass@VhkpConstraintInstance@@PAVhkpRigidBody@@PAV2@PAVhkpConstraintData@@@factory@physics@@YAPAVhkpConstraintInstance@@AAPAVhkpRigidBody@@0AAPAVhkpConstraintData@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	9f0a40cd628b0495aab09e78ab77fac1773ae51b	c06895720564bbc8
 0x10f86fe0	src/SrcCore/GHavokPhysics/HavokConstraints.cpp	??3hkpConstraintInstance@@SAXPAX@Z	FUNCTION	MATCH	100.00	100.00	100.00	9f0a40cd628b0495aab09e78ab77fac1773ae51b	b697baccd984a0c2
 0x10f87030	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	?SaveWorldSnapshot@physics@@YA_NPBD_N@Z	FUNCTION	MATCH	100.00	100.00	100.00	d913f3cff8c4b6766c8661f6fa308cee2902baa6	9bcdeab3e6f9c4a1
-0x10f87110	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	??0TVisualDebugger@physics@@QAE@PAVhkpWorld@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	d913f3cff8c4b6766c8661f6fa308cee2902baa6	8d4eb4c560fe45ba
+0x10f87110	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	??0TVisualDebugger@physics@@QAE@PAVhkpWorld@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	d913f3cff8c4b6766c8661f6fa308cee2902baa6	fcb07f25574204a2
 0x10f87250	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	??1TVisualDebugger@physics@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	88bc2895849ccca5b71a75a6ef3214abe845c8e9	a7eeb37388e90275
 0x10f872a0	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	?BeginFrame@TVisualDebugger@physics@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	14446c22649d2243
 0x10f872b0	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	?EndFrame@TVisualDebugger@physics@@QAEXM@Z	FUNCTION	MATCH	100.00	100.00	100.00	d913f3cff8c4b6766c8661f6fa308cee2902baa6	5c79e52dc0dce783
+0x10f88720	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	?RenderCtrlF1Style@TVisualDebugger@physics@@QAEXXZ	STUB	DIFF	7.13	7.13	7.13	6d47c25b1be24c521a6ec75161023723099293f2	15de8f833b2f8e25
 0x10f89d20	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	?PrintMonitors@physics@@YAXPAUNode@hkMonitorStreamAnalyzer@@H0AAUTVector2@@ABUTRectangle@@ABU4@PAX@Z	FUNCTION	MATCH	100.00	100.00	100.00	d913f3cff8c4b6766c8661f6fa308cee2902baa6	1feb1e68a001ee02
 0x10f89f70	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	?CheckMonitorStream@physics@@YA_NXZ	FUNCTION	MATCH	100.00	100.00	100.00	4df32c91c34de45db9d34b6bc93b8e5a9d259599	6b7d847624dd8ba2
 0x10f89fe0	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	??0TConsoleDebugDisplayHavokPerf@physics@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	4df32c91c34de45db9d34b6bc93b8e5a9d259599	8e7842ed98263c54
@@ -70899,7 +70903,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10f8fca0	src/SrcCore/GHavokPhysics/HavokIKFoot.cpp	??3hkaFootPlacementIkSolver@@SAXPAX0@Z	FUNCTION	MATCH	100.00	100.00	100.00	d913f3cff8c4b6766c8661f6fa308cee2902baa6	38d771940e0f7bbb
 0x10f8fcb0	src/SrcCore/GHavokPhysics/HavokIKFoot.cpp	?setIdentity@hkQsTransform@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	d913f3cff8c4b6766c8661f6fa308cee2902baa6	3aa7bf9bb1680894
 0x10f8fdd0	src/SrcCore/GHavokPhysics/HavokIKFoot.cpp	??0hkQsTransform@@QAE@ABV0@@Z	FUNCTION	MATCH	100.00	100.00	100.00	d913f3cff8c4b6766c8661f6fa308cee2902baa6	ea5e1fec0be051bb
-0x10f8fec0	src/SrcCore/GHavokPhysics/HavokIKFoot.cpp	??4hkQsTransform@@QAEAAV0@ABV0@@Z	FUNCTION	MATCH	100.00	100.00	100.00	d913f3cff8c4b6766c8661f6fa308cee2902baa6	36b9472fff61f690
+0x10f8fec0	src/SrcCore/GHavokPhysics/HavokIKFoot.cpp	??4hkQsTransform@@QAEAAV0@ABV0@@Z	FUNCTION	MATCH	100.00	100.00	100.00	d913f3cff8c4b6766c8661f6fa308cee2902baa6	5a3c5a0f508417e1
 0x10f8ffb0	src/SrcCore/GHavokPhysics/HavokIKFoot.cpp	??_GTHavokSpring@HavokAnimationAPI@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	c97007b9fe61d82393c0400b0b82ce6844741161	7ca3a9ef7966fa8f
 0x10f8fff0	src/SrcCore/GHavokPhysics/HavokIKFoot.cpp	??C?$TResource@UTHavokSkeletonData@HavokAnimationAPI@@@@QAEPAUTHavokSkeletonData@HavokAnimationAPI@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	fdbff25c773ed44f9158394dec7798110ed54b1c	dd4925416e24b5fe
 0x10f90150	src/SrcCore/GHavokPhysics/HavokIKLookAt.cpp	??0THavokIKLookAt@HavokAnimationAPI@@QAE@PAX@Z	FUNCTION	MATCH	100.00	100.00	100.00	c97007b9fe61d82393c0400b0b82ce6844741161	220fd58dae0c3e69
@@ -71064,7 +71068,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10f97240	src/SrcCore/GHavokPhysics/HavokRagdoll.cpp	??0TGlobalMotorSettings@TRagdoll@physics@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	5d7efb2c5d7c18dc
 0x10f97290	src/SrcCore/GHavokPhysics/HavokRagdoll.cpp	?SetKeyframedBonesFromAnim@TRagdoll@physics@@IAEXMABUTMatrix4@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	4b8e62d1d423f0a0f594d46e02a010058ebb4816	203617d7d1f2aac8
 0x10f97730	src/SrcCore/GHavokPhysics/HavokRagdoll.cpp	?SetKeyframedBonesFromRagdoll@TRagdoll@physics@@IAEXABUTMatrix4@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	4b8e62d1d423f0a0f594d46e02a010058ebb4816	aa3ddc05a10348b6
-0x10f97c50	src/SrcCore/GHavokPhysics/HavokRagdoll.cpp	?SetupRagdoll@TRagdoll@physics@@QAEXXZ	STUB	DIFF	0.09	0.09	0.09	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	afb9d0c1a794fb4b
+0x10f97c50	src/SrcCore/GHavokPhysics/HavokRagdoll.cpp	?SetupRagdoll@TRagdoll@physics@@QAEXXZ	STUB	DIFF	9.95	9.95	9.95	6d47c25b1be24c521a6ec75161023723099293f2	288b3c4c7990538e
 0x10f98940	src/SrcCore/GHavokPhysics/HavokRagdoll.cpp	?SetRagdollPosition@TRagdoll@physics@@QAEXAAUTMatrix4@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	4b8e62d1d423f0a0f594d46e02a010058ebb4816	b90aa80ded8f05fb
 0x10f98b20	src/SrcCore/GHavokPhysics/HavokRagdoll.cpp	?Tick@TRagdoll@physics@@QAEXMABUTMatrix4@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	4b8e62d1d423f0a0f594d46e02a010058ebb4816	41adc1397dca7469
 0x10f990d0	src/SrcCore/GHavokPhysics/HavokRagdoll.cpp	?StartRagdoll@TRagdoll@physics@@QAEXM@Z	FUNCTION	MATCH	100.00	100.00	100.00	4b8e62d1d423f0a0f594d46e02a010058ebb4816	c28ef895eb273bf1
@@ -71179,7 +71183,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10f9f560	src/SrcCore/GHavokPhysics/HavokShapes.cpp	?IsTypeOf@TShapeCreator@physics@@UBE_NUTTypeInfoPrim@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	d221aea003cc0e69
 0x10f9f600	src/SrcCore/GHavokPhysics/HavokShapes.cpp	?GetParentTypeInfo@TShapeCreator@physics@@UBE?AUTTypeInfoPrim@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	d221aea003cc0e69
 0x10f9f630	src/SrcCore/GHavokPhysics/HavokShapes.cpp	?GetTypeName@TShapeCreator@physics@@UAEPBDXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	d221aea003cc0e69
-0x10f9f650	src/SrcCore/GHavokPhysics/HavokShapes.cpp	??1TShapeCreator@physics@@UAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	dc30d18058db25ea
+0x10f9f650	src/SrcCore/GHavokPhysics/HavokShapes.cpp	??1TShapeCreator@physics@@UAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	d213e41202f87434
 0x10f9f680	src/SrcCore/GHavokPhysics/HavokShapes.cpp	??_GTShapeCreator@physics@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	7ab2955558a92227
 0x10f9f6d0	src/SrcCore/GHavokPhysics/HavokShapes.cpp	?GetTypeInfo@TShapeCreatorImpl@physics@@UBE?AUTTypeInfoPrim@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	1ddd023b7c498b89
 0x10f9f700	src/SrcCore/GHavokPhysics/HavokShapes.cpp	?IsTypeOf@TShapeCreatorImpl@physics@@UBE_NUTTypeInfoPrim@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	1ddd023b7c498b89
@@ -72844,7 +72848,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x11027310	src/Slayer/Engine/eGraphics/particles/FXStripSupport.cpp	?DeformStripForward@TFXStripWaveDeformer@@QAEXABUiterator@?$TCircularArray@UTFXStripSegment@@@@0M@Z	STUB	DIFF	14.76	14.76	14.76	90059a16f85b444d7a480f8286e64494815e2f22	aebae338a2ca9753
 0x11027550	src/Slayer/Engine/eGraphics/particles/FXStripSupport.cpp	?DeformStripBackward@TFXStripWaveDeformer@@QAEXABUiterator@?$TCircularArray@UTFXStripSegment@@@@0M@Z	STUB	DIFF	12.04	12.41	12.41	62b5579156d0f4590549d68320d3464d5917854a	1965abb4bb224566
 0x110278d0	src/Slayer/Engine/eGraphics/particles/FXStripSupport.cpp	?CalcUp@TFXStripWaveDeformer@@IAE?AUTVector@@ABU2@@Z	FUNCTION	MATCH	100.00	100.00	100.00	1803dcb7b1ef0e9ad5373019dcb36fa99ccb3cea	80fc90ca0d245b21
-0x11027940	src/Slayer/Engine/eGraphics/particles/FXStripSupport.cpp	?DeformSegment@TFXStripWaveDeformer@@IAEMAAUTFXStripSegment@@ABU2@ABUTVector@@MMM@Z	STUB	DIFF	62.52	62.52	62.52	90059a16f85b444d7a480f8286e64494815e2f22	1ed4625ba75285b1
+0x11027940	src/Slayer/Engine/eGraphics/particles/FXStripSupport.cpp	?DeformSegment@TFXStripWaveDeformer@@IAEMAAUTFXStripSegment@@ABU2@ABUTVector@@MMM@Z	FUNCTION	MATCH	100.00	100.00	100.00	6d47c25b1be24c521a6ec75161023723099293f2	dcad43d259a8556c
 0x11027bc0	src/Slayer/Engine/eGraphics/particles/FXStripSupport.cpp	??Fiterator@?$TCircularArray@UTFXStripSegment@@@@QAE?AU01@XZ	STUB	DIFF	93.25	93.25	93.25	1803dcb7b1ef0e9ad5373019dcb36fa99ccb3cea	9d4bd784440131fe
 0x11027c30	src/Slayer/Engine/eGraphics/particles/FXStripSupport.cpp	??0?$TArray@UTStripFXSineWave@@@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	1803dcb7b1ef0e9ad5373019dcb36fa99ccb3cea	55548c422f12046d
 0x11027cb0	src/Slayer/Engine/eGraphics/particles/FXStripSupport.cpp	?At@?$TArray@UTStripFXSineWave@@@@QAEAAUTStripFXSineWave@@H@Z	FUNCTION	MATCH	100.00	100.00	100.00	1803dcb7b1ef0e9ad5373019dcb36fa99ccb3cea	596a879c494a6be7
@@ -73405,7 +73409,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x1106b410	src/Slayer/Engine/eGraphics/material/RndDynamicTextureManager.cpp	?DeleteExternalTexture@TRndDynamicTextureManager@@SAXPAUTRndDynamicTexture@@@Z	STUB	DIFF	74.45	74.45	74.45	cc4b66dd3478acbb1cf96b0ed7fa279891f87039	cc1695c79b6719ff
 0x1106b580	src/Slayer/Engine/eGraphics/material/RndDynamicTextureManager.cpp	?AcquireTexture@TRndDynamicTextureManager@@SAPAUTRndDynamicTexture@@PAU2@@Z	FUNCTION	MATCH	100.00	100.00	100.00	e696eeb8f19b8cb21a6ad797ef050cc1eb66dd67	eec6e73fb164a416
 0x1106b5e0	src/Slayer/Engine/eGraphics/material/RndDynamicTextureManager.cpp	?AcquireTexture@TRndDynamicTextureManager@@SAPAUTRndDynamicTexture@@W4TRndDynamicTextureFormat@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	e696eeb8f19b8cb21a6ad797ef050cc1eb66dd67	ef74454d04511552
-0x1106b620	src/Slayer/Engine/eGraphics/material/RndDynamicTextureManager.cpp	?AcquireTexture@TRndDynamicTextureManager@@SAPAUTRndDynamicTexture@@PAUTRndTexture@@@Z	STUB	DIFF	95.21	95.21	95.21	07c701780dc6ac2b9674a7d41ab7e21f45b824ee	b166e099c870feaa
+0x1106b620	src/Slayer/Engine/eGraphics/material/RndDynamicTextureManager.cpp	?AcquireTexture@TRndDynamicTextureManager@@SAPAUTRndDynamicTexture@@PAUTRndTexture@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	6d47c25b1be24c521a6ec75161023723099293f2	24f3c92861bfd56a
 0x1106b710	src/Slayer/Engine/eGraphics/material/RndDynamicTextureManager.cpp	?AcquireTextureExclusive@TRndDynamicTextureManager@@SAPAUTRndDynamicTexture@@W4TRndDynamicTextureFormat@@PAU2@@Z	FUNCTION	MATCH	100.00	100.00	100.00	e696eeb8f19b8cb21a6ad797ef050cc1eb66dd67	8203de821382f1d4
 0x1106b760	src/Slayer/Engine/eGraphics/material/RndDynamicTextureManager.cpp	?ReleaseTexture@TRndDynamicTextureManager@@SAXPAUTRndDynamicTexture@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	e696eeb8f19b8cb21a6ad797ef050cc1eb66dd67	a4512e508d289f6e
 0x1106b7e0	src/Slayer/Engine/eGraphics/material/RndDynamicTextureManager.cpp	?OnMapUnload@TRndDynamicTextureManager@@SAXXZ	FUNCTION	MATCH	100.00	100.00	100.00	cc4b66dd3478acbb1cf96b0ed7fa279891f87039	0d30319772517f30
@@ -75864,7 +75868,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x1118ee80	src/SrcCore/GScriptCore/ScriptBind.cpp	?XML_Serialize@TScriptBind@@QAEXAAUTXMLPropertyFormatter@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	05d21deae9aa084825f9a2a20d266578e6dac686	9ada332d4478dea1
 0x1118eee0	src/SrcCore/GScriptCore/ScriptBind.cpp	?XML_Serialize@TScriptBindList@@QAEXAAUTXMLPropertyFormatter@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	cc4b66dd3478acbb1cf96b0ed7fa279891f87039	05ddde53fb75487a
 0x1118ef20	src/SrcCore/GScriptCore/ScriptBind.cpp	?FindScriptBind@TScriptBindList@@QBEPBUTScriptBind@@PBD@Z	FUNCTION	MATCH	100.00	100.00	100.00	05d21deae9aa084825f9a2a20d266578e6dac686	132c8837e356b369
-0x1118ef90	src/SrcCore/GScriptCore/ScriptBind.cpp	?Deserialize@TScriptBindSystem@@QAEXXZ	STUB	MISSING	0.00	0.00	0.00	-	68e865c44f231ea9
+0x1118ef90	src/SrcCore/GScriptCore/ScriptBind.cpp	?Deserialize@TScriptBindSystem@@QAEXXZ	STUB	DIFF	96.28	96.28	96.28	6d47c25b1be24c521a6ec75161023723099293f2	e22d57b46e2dd2f5
 0x1118f890	src/SrcCore/GScriptCore/ScriptBind.cpp	?XML_Serialize@TScriptBindSystem@@QAEXAAUTXMLPropertyFormatter@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	cc4b66dd3478acbb1cf96b0ed7fa279891f87039	88e4857eb5af4693
 0x1118f8c0	src/SrcCore/GScriptCore/ScriptBind.cpp	?LevelInit@TScriptBindSystem@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	05d21deae9aa084825f9a2a20d266578e6dac686	d75a1efc7ddc0525
 0x1118f940	src/SrcCore/GScriptCore/ScriptBind.cpp	?FlagScriptBoundResources@TScriptBindSystem@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	ab0824e7f8ea4c477535adaa44736d1c29356ecf	795e68c5f4990197
