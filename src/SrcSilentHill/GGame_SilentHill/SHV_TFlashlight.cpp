@@ -3,7 +3,10 @@
 #include "../../SrcCore/GCore/GObjects/ILightEffectsManager.h"
 #include "../../Slayer/Standard/TXMLPropertyFormatter.h"
 #include "../../Slayer/Engine/eGraphics/Scene/RndLight.hpp"
+#include "../../Slayer/Engine/eGraphics/Scene/RndScene.h"
 #include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
+#include "GO.h"
+#include "../../SrcCore/GMesh/GMMesh.h"
 #include "ICharacter.h"
 #include "SHV_IInvestigation.h"
 #include "../../SrcCore/GMesh/GMAnimMeshAHO.h"
@@ -20,7 +23,7 @@ TFlashlightProperties::TFlashlightProperties() // FUNCTION: SHH 0x10e4b760
 
 const char* LIGHT_ATTENUATION_TYPE_STRINGS[4] = { "None", "Linear", "Exponential", 0 };
 
-void TFlashlightProperties::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10e4b890 // the PC frame keeps unused 0x34-byte locals
+void TFlashlightProperties::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e4b890
 {
 	f.XML_Attr("Enabled", m_bEnabled);
 	f.XML_EnumAttr("Attenuation", m_nAttenuation, LIGHT_ATTENUATION_TYPE_STRINGS);
@@ -36,7 +39,8 @@ void TFlashlightProperties::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH
 	f.XML_Attr("AspectRatio", m_fAspectRatio);
 	f.XML_Attr("RandomFlicker", m_bRandomFlicker);
 	f.XML_Attr("FlickerColorRange", m_fFlickerColorRange);
-	f.XML_Attr("FlickerDistanceRange", m_fFlickerDistanceRange);
+	// Original bug: FlickerDistanceRange serializes m_fFlickerColorRange instead of m_fFlickerDistanceRange.
+	f.XML_Attr("FlickerDistanceRange", m_fFlickerColorRange);
 	f.XML_Attr("UserCustomTexture", m_bUseCustomTexture);
 	f.XML_Attr("CustomTextureName", m_strCustomTexture);
 	f.XML_Attr("ZOffset", m_fZoffset);
@@ -74,8 +78,70 @@ void TFlashlightOmniProperties::XML_Serialize(TXMLPropertyFormatter& f) // FUNCT
 	f.XML_Attr("AlwaysOn", m_bAlwaysOn);
 }
 
-void TFlashlightOmniProperties::SynchronizeOmniRenderState(bool bStateOn) // STUB: SHH 0x10e4bd20
+void TFlashlightOmniProperties::SynchronizeOmniRenderState(bool bStateOn) // FUNCTION: SHH 0x10e4bd20
 {
+	bool bTurnOnExclusive = false;
+	bool bTurnOffExclusive = false;
+	bool bAddToRenderList = false;
+	if (bStateOn || m_bAlwaysOn)
+	{
+		if (m_bPlayerOnly)
+		{
+			if (m_bEnabled && m_bWithinRange && !m_bRenderingNow)
+			{
+				bTurnOnExclusive = true;
+			}
+			else if (!m_bEnabled && m_bRenderingNow)
+			{
+				bTurnOffExclusive = true;
+			}
+			else if (!m_bWithinRange && m_bRenderingNow)
+			{
+				bTurnOffExclusive = true;
+			}
+		}
+		else
+		{
+			if (m_bEnabled && m_bWithinRange)
+			{
+				if (m_bRenderingNow)
+				{
+					bTurnOffExclusive = true;
+				}
+				bAddToRenderList = true;
+			}
+			else if (m_bRenderingNow)
+			{
+				bTurnOffExclusive = true;
+			}
+		}
+	}
+	else if (m_bRenderingNow)
+	{
+		bTurnOffExclusive = true;
+	}
+
+	TGMMesh* pGameMesh = TGO::GetPlayer()->Mesh();
+	if (bTurnOnExclusive)
+	{
+		if (pGameMesh->m_pModel.IsResourceValid())
+		{
+			m_pOmniLight->AddToRenderable(pGameMesh->m_pModel.GetPtr());
+		}
+		m_bRenderingNow = true;
+	}
+	if (bTurnOffExclusive)
+	{
+		if (pGameMesh->m_pModel.IsResourceValid())
+		{
+			m_pOmniLight->RemoveFromRenderable(pGameMesh->m_pModel.GetPtr());
+		}
+		m_bRenderingNow = false;
+	}
+	if (bAddToRenderList)
+	{
+		m_pOmniLight->AddToRenderList(TRndScene::GetDefaultWorldListID());
+	}
 }
 
 void TFlashlightOmniProperties::RemoveFromRenderLists() // FUNCTION: SHH 0x10e4bf60
@@ -94,12 +160,12 @@ TFlashlight::TFlashlight() // FUNCTION: SHH 0x10e4bf80
 	m_dTargetLightEffects.Clear();
 }
 
-TFlashlight::~TFlashlight() // STUB: SHH 0x10e4c1b0 // The cleanup calls agree. The frame and first unwind funclet differ from retail.
+TFlashlight::~TFlashlight() // FUNCTION: SHH 0x10e4c1b0
 {
-	if (m_omniProp.m_pOmniLight)
-		m_omniProp.m_pOmniLight->MarkForDeletion();
 	if (m_pLight)
 		m_pLight->MarkForDeletion();
+	if (m_omniProp.m_pOmniLight)
+		m_omniProp.m_pOmniLight->MarkForDeletion();
 	if (m_pSpotLight)
 		m_pSpotLight->MarkForDeletion();
 }
@@ -133,8 +199,17 @@ TFlashlightOmniProperties* TFlashlight::GetOmniProperties() // FUNCTION: SHH 0x1
 	return &m_omniProp;
 }
 
-void TFlashlight::UpdateOmniProperties() // STUB: SHH 0x10e4d3c0
+void TFlashlight::UpdateOmniProperties() // FUNCTION: SHH 0x10e4d3c0
 {
+	TRGB color = m_omniProp.m_color * m_omniProp.m_currentBrightness;
+	m_omniProp.m_pOmniLight->SetColor(color);
+	m_omniProp.m_pOmniLight->SetNearClip(m_omniProp.m_nearClip);
+	m_omniProp.m_pOmniLight->SetRange(m_omniProp.m_farClip);
+	m_omniProp.m_pOmniLight->SetAspectRatio(m_omniProp.m_aspectRatio);
+	m_omniProp.m_currentBrightness = m_omniProp.m_maxBrightness;
+	m_pSpotLight->SetColor(color);
+	s_fOverrideRange = (float)(m_aProjProps.m_fFarDistance / 12.0);
+	m_pSpotLight->SetRange(m_aProjProps.m_fFarDistance);
 }
 
 void TFlashlight::AddSourceLightEffect(TLightEffectInfo* pLEInfo) // FUNCTION: SHH 0x10e4d5c0
@@ -373,8 +448,14 @@ void TFlashlight::SnapInterpToTarget() // FUNCTION: SHH 0x10e4ec60
 	m_IterpMtx.ElapseToTarget();
 }
 
-void TFlashlight::SetProjectorPosition() // STUB: SHH 0x10e4ec80
+void TFlashlight::SetProjectorPosition() // FUNCTION: SHH 0x10e4ec80
 {
+	TVector vDir = m_CurTargetMtx.rl - m_CurSourceMtx.rl;
+	vDir.Normalize();
+	vDir *= m_aProjProps.m_fZoffset;
+	TVector vPos = m_CurSourceMtx.rl + vDir;
+	m_pLight->SetLookAtMatrix(vPos, m_CurTargetMtx.rl);
+	m_pLight->SetFarClip(m_aProjProps.m_fFarDistance);
 }
 
 TVector TFlashlight::GetLightDirection() // FUNCTION: SHH 0x10e4ed40
@@ -392,8 +473,18 @@ void TFlashlight::SetPerPixelSpotPosition() // STUB: SHH 0x10e4f190 // The posit
 	m_pSpotLight->SetDirection(m_CurDirection);
 }
 
-void TFlashlight::SetLightEffectsPositions() // STUB: SHH 0x10e4f1d0
+void TFlashlight::SetLightEffectsPositions() // FUNCTION: SHH 0x10e4f1d0
 {
+	TLightEffectInfo** ppIter = m_dSourceLightEffects.Begin();
+	TMatrix4 srcMtx = m_SourceMtx.Mtx_GetWorld();
+	TMatrix4 tgtMtx = m_TargetMtx.Mtx_GetWorld();
+	while (ppIter != m_dSourceLightEffects.End())
+	{
+		TMatrix4 lookAt;
+		Matrix4LookAt(lookAt, srcMtx.rl, tgtMtx.rl, g_vY);
+		(*ppIter)->SetInstanceWorld(lookAt);
+		++ppIter;
+	}
 }
 
 void TFlashlight::UpdateLightEffectsStates() // FUNCTION: SHH 0x10e4f2a0
@@ -410,8 +501,18 @@ void TFlashlight::UpdateLightEffectsStates() // FUNCTION: SHH 0x10e4f2a0
 	}
 }
 
-void TFlashlight::TickOmniFlicker() // STUB: SHH 0x10e4f320
+void TFlashlight::TickOmniFlicker() // FUNCTION: SHH 0x10e4f320
 {
+	TRGB color = m_omniProp.m_color * m_omniProp.m_currentBrightness;
+	if (m_aProjProps.m_bRandomFlicker)
+	{
+		m_omniProp.m_pOmniLight->SetColor(color * (float)(TGO::Rand(1.0f) * (1.0f - 0.8f) + 0.8f));
+	}
+	else
+	{
+		m_omniProp.m_pOmniLight->SetColor(color);
+	}
+	m_pSpotLight->SetColor(color);
 }
 
 void TFlashlight::SetInterpTargetMode(bool val) // STUB: SHH 0x10e4f4e0 // Retail computes the reciprocal from the stored end time in the inline TInterpolator helper.
