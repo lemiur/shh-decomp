@@ -10,7 +10,7 @@
 #include "AIEvents.h"
 #include "AIBrain.h"
 #include "GObjects/ICharacter.h"
-
+#include "AIDatabase.h"
 
 
 
@@ -304,23 +304,17 @@ void TAISensorSuppressed::FindUnstimulatedWorkingMemoryFacts(TArray<TAIWMFact *>
 
 
 
-bool TAISensorSuppressed::DoComplexCheck(TAIStimulusRecord* pRecord, float& fRateModifier) // STUB: SHH 0x10694bc0
+bool TAISensorSuppressed::DoComplexCheck(TAIStimulusRecord* pRecord, float& fRateModifier) // FUNCTION: SHH 0x10694bc0
 {
+	TVector start = pRecord->m_vStimulusPos;
+	TVector end = pRecord->m_vStimulusPos2;
 
 
 
-
-
-	// Recover the retail control flow and call sites.
-
-	return false;
-
-
-
-
-
-
-
+	if (IsSuppressorMyAlly(pRecord->m_hStimulusSource))
+	{
+		return false;
+	}
 
 
 
@@ -328,25 +322,32 @@ bool TAISensorSuppressed::DoComplexCheck(TAIStimulusRecord* pRecord, float& fRat
 
 
 
+	TVector charFootPos = m_pAI->GetPosition();
+	TVector charHeadPos = charFootPos;
+	charHeadPos += m_pAI->GetOrientationPlane().n * m_pAI->m_pCharacter->GetPrimaryBoundHeight();
+
+	float fCompareDistSq = pRecord->m_pAIDB_Stimulus->fDistance * pRecord->m_pAIDB_Stimulus->fDistance;
+
+	bool bCloseEnough = false;
+	for (unsigned int i = 0; i < 2; ++i)
+	{
+		TVector* pTestPos = (i == 0) ? &charHeadPos : &charFootPos;
 
 
+		TVector intersectPos = TAITools::ClosestPointOnLineToPosition(start, end, *pTestPos);
 
 
+		float fDistToBulletSq = (intersectPos - *pTestPos).LengthSquared();
 
+		if (fDistToBulletSq < fCompareDistSq)
+		{
+			m_bulletNearbyPos = intersectPos;
+			bCloseEnough = true;
+			break;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return bCloseEnough;
 }
 
 
