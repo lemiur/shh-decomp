@@ -7,9 +7,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include "AssetConfiguration.h"
+#include "../StdOS/PC/pcStdFile.h"
 
 using namespace PackageSystem;
-
 
 
 
@@ -241,7 +241,57 @@ using namespace PackageSystem;
 
 
 
-// STUB: SHH 0x10bdf830 ?GetFilesInTree@TDirectoryTree@PackageSystem@@SAXABUTString@@QBDAAU?$TArray@UTPathFilePair@Helpers@PackageSystem@@@@I@Z // Legacy directory scan still needs the recursive find-handle and platform-filter path.
+void PackageSystem::TDirectoryTree::GetFilesInTree(const TString& path, const char* const extension, TArray<PackageSystem::Helpers::TPathFilePair>& outList, unsigned int type) // FUNCTION: SHH 0x10bdf830
+{
+	TArray<TRefFile*> dirList;
+	TFileName dirMask;
+	dirMask.SetFile("*");
+	TString sourcePath = path + "/*";
+	Dir_Find(dirList, sourcePath, false, true, false);
+	if (dirList.Length() > 0)
+	{
+		TRefFile** it = dirList.Begin();
+		while (it != dirList.End())
+		{
+			TRefFile* pRef = *it;
+			TString childPath = path + "/" + pRef->name;
+			GetFilesInTree(childPath, extension, outList, type);
+			++it;
+		}
+		ClearAndDelete(dirList);
+	}
+	TArray<TRefFile*> files;
+	TString extensionMask = path + "/*" + extension;
+	Dir_Find(files, extensionMask, true, false, false);
+	if (files.Length() > 0)
+	{
+		Helpers::TPathFilePair pathFiles;
+		pathFiles.m_Path = path;
+		TRefFile** it = files.Begin();
+		while (it != files.End())
+		{
+			Helpers::TFileTimePair pair;
+			pair.m_Filename = (*it)->name;
+			TString pathFile = path + "/" + pair.m_Filename;
+			pair.m_Timestamp = StdFile::TimeAndDate(*pathFile);
+			int limit = s_maxFilenameLength;
+			if (s_dIsMultiPlatformType[type] && s_isScanningPCPlatform)
+				limit -= 3;
+			if (pair.m_Filename.Length() > limit)
+				s_dNameTooLong.Add(pair.m_Filename);
+			else if (StrICmp(extension, ".txt") != 0 && StdFile::Length(*pathFile) == 0)
+			{
+				if (!s_dZeroByteFiles.Contains(pathFile))
+					s_dZeroByteFiles.Add(pathFile);
+			}
+			else
+				pathFiles.m_FileList.Add(pair);
+			++it;
+		}
+		outList.Add(pathFiles);
+		ClearAndDelete(files);
+	}
+}
 
 
 
@@ -258,65 +308,18 @@ using namespace PackageSystem;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void PackageSystem::TDirectoryTree::GetTimestamps(TArray<PackageSystem::Helpers::TPathFilePair>& fileList) // STUB: SHH 0x10bdfd90 // Timestamp update loop and local lifetimes differ from retail.
+void PackageSystem::TDirectoryTree::GetTimestamps(TArray<PackageSystem::Helpers::TPathFilePair>& fileList) // FUNCTION: SHH 0x10bdfd90
 {
 	for (Helpers::TPathFilePair* pPath = fileList.Begin(); pPath != fileList.End(); ++pPath)
 	{
 		TArray<Helpers::TFileTimePair>& files = pPath->m_FileList;
 		TString path = pPath->m_Path + "/";
 		for (Helpers::TFileTimePair* pFile = files.Begin(); pFile != files.End(); ++pFile)
-			pFile->m_Timestamp = StdFile::TimeAndDate(*(path + pFile->m_Filename));
+		{
+			TString filePath = path + pFile->m_Filename;
+			pFile->m_Timestamp = StdFile::TimeAndDate(*filePath);
+		}
 	}
-
-
-
-
 }
 
 
@@ -484,28 +487,30 @@ struct TTreeFileListEntry
 
 TArray<TTreeFileListEntry> g_TreeFileList; // GLOBAL: SHH 0x11b7a328
 
-void ProcessFile(const char* pFilename, _finddata64i32_t* pInfo) // STUB: SHH 0x10bdf010 // Path splitting normalization and file-entry temporary layout differ.
+void ProcessFile(const char* pFilename, _finddata64i32_t* pInfo) // STUB: SHH 0x10bdf010 // 427/427 (99.5%): only drive buffer slot (-0x114 vs -0x22c) differs.
 {
-	char drive[_MAX_DRIVE];
+	char disk[_MAX_DRIVE];
 	char dir[_MAX_DIR];
-	char name[_MAX_FNAME];
+	char fname[_MAX_FNAME];
 	char ext[_MAX_EXT];
-	_splitpath(pFilename, drive, dir, name, ext);
+	_splitpath(pFilename, disk, dir, fname, ext);
 
-	for (char* p = dir; *p; ++p)
+	char* cur = dir;
+	while (*cur)
 	{
-		if (*p == '\\')
+		if (*cur == '\\')
 		{
-			if (p[1] == 0)
-				*p = 0;
+			if (cur[1] == 0)
+				*cur = 0;
 			else
-				*p = '/';
+				*cur = '/';
 		}
+		++cur;
 	}
 
 	TTreeFileListEntry entry;
 	entry.m_Path = dir;
-	entry.m_Filename = name;
+	entry.m_Filename = fname;
 	entry.m_Filename.Append(ext);
 	entry.m_Timestamp = pInfo->time_write;
 	entry.m_Extension = ext;
