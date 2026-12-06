@@ -651,6 +651,11 @@ public:
 		if (!m_pResBase)
 			return false;
 
+		m_pResBase->m_type = resourceType;
+		m_pResBase->m_pData = new T;
+		m_pResBase->m_flags |= RESOURCEFLAG_UNLOCK_DURING_MAP_UNLOAD;
+		return m_pResBase->m_pData != NULL;
+	}
 
 
 

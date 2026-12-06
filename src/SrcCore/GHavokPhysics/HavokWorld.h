@@ -23,8 +23,8 @@ struct TSectorCollisionData;
 struct TSectorShape
 {
 	TSectorShape(const TMeshProps& props);
-	~TSectorShape();
-	const TSectorCollisionData* GetSectorData() const;
+	~TSectorShape() {}
+	const TSectorCollisionData* GetSectorData() const { return m_sector.GetPtr(); }
 
 	hkpMoppBvTreeShape* m_moppShape;
 

@@ -578,17 +578,17 @@ inline void hkArray<T>::setSize(int n)
 template <class T>
 void hkArray<T>::swap(hkArray& a)
 {
-	T* data = m_data;
+	T* d = m_data;
 	m_data = a.m_data;
-	a.m_data = data;
+	a.m_data = d;
 
-	int size = m_size;
+	int s = m_size;
 	m_size = a.m_size;
-	a.m_size = size;
+	a.m_size = s;
 
-	int storageFlags = m_capacityAndFlags;
+	int c = m_capacityAndFlags;
 	m_capacityAndFlags = a.m_capacityAndFlags;
-	a.m_capacityAndFlags = storageFlags;
+	a.m_capacityAndFlags = c;
 }
 
 inline void hkString::setLength(int length)

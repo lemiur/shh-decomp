@@ -4,6 +4,7 @@
 #include "GPhysicsData.h"
 #include "HavokPhantom.h"
 #include "../../Slayer/Engine/eShellManager/console/consolewindows.h"
+#include "../../Slayer/Engine/eShellManager/input/input.h"
 #include "../GCore/GObjects/GO.h"
 #include "../../Slayer/Tools/HavokTools/HavokSystemApi.h"
 #include "StdMem_Track.h"
@@ -617,6 +618,56 @@ void TConsoleDebugDisplayHavokPerf::Hide() // FUNCTION: SHH 0x10f8a0a0
 {
 }
 
+void PrintMonitors(hkMonitorStreamAnalyzer::Node* node, int depth, hkMonitorStreamAnalyzer::Node* activeNode, TVector2& offset, const TRectangle& rect, const TVector2& textExtent, void* hDbgWnd);
+
+void TConsoleDebugDisplayHavokPerf::DrawDebugInfo(const TRectangle& rect, const TVector2& textExtent) // STUB: SHH 0x10f8a0b0 // ~hkString() inlining and getStart/getEnd temp slots differ
+{
+	hkMonitorStreamFrameInfo frameInfo;
+	frameInfo.m_indexOfTimer0 = 0;
+	frameInfo.m_indexOfTimer1 = -1;
+	frameInfo.m_timerFactor0 = static_cast<float>(1000.0 / hkStopwatch::getTicksPerSecond());
+	frameInfo.m_timerFactor1 = 1.0f;
+	frameInfo.m_absoluteTimeCounter = hkMonitorStreamFrameInfo::ABSOLUTE_TIME_TIMER_0;
+
+	char* frameStart = hkMonitorStream::getInstance().getStart();
+	char* frameEnd = hkMonitorStream::getInstance().getEnd();
+
+	if (!m_statsTree)
+	{
+		hkObjectArray<hkString> streamNames;
+		streamNames.pushBack("Main");
+		m_statsTree = hkMonitorStreamAnalyzer::makeStatisticsTreeForSingleFrame(frameStart, frameEnd, frameInfo, "/", true);
+		m_activeNode = 0;
+	}
+	else
+	{
+		hkMonitorStreamAnalyzer::Node* currentTree = hkMonitorStreamAnalyzer::makeStatisticsTreeForSingleFrame(frameStart, frameEnd, frameInfo, "/", true);
+		hkMonitorStreamAnalyzer::mergeTreesForCombinedThreadSummary(m_statsTree, currentTree, 0, 0, 0.8f);
+		delete currentTree;
+	}
+
+	hkMonitorStream::getInstance().reset();
+
+	if (!m_activeNode && m_statsTree && m_statsTree->m_children.getSize() > 0)
+	{
+		m_statsTree->m_userFlags |= 1;
+		m_activeNode = m_statsTree->m_children[0];
+	}
+
+	hkMonitorStreamAnalyzer::CursorKeys keys;
+	keys.m_upPressed = IStandard->base.pIF->pInput->DebugKeyState(0xc8) == 1;
+	keys.m_downPressed = IStandard->base.pIF->pInput->DebugKeyState(0xd0) == 1;
+	keys.m_leftPressed = IStandard->base.pIF->pInput->DebugKeyState(0xcb) == 1;
+	keys.m_rightPressed = IStandard->base.pIF->pInput->DebugKeyState(0xcd) == 1;
+
+	m_activeNode = hkMonitorStreamAnalyzer::navigateMonitors(keys, m_activeNode);
+
+	TVector2 offset;
+	offset.x = 0.0f;
+	offset.y = 0.0f;
+	PrintMonitors(m_statsTree, 0, m_activeNode, offset, rect, textExtent, m_hDbgWnd);
+}
+
 
 
 
@@ -688,7 +739,6 @@ TConsoleDebugDisplay* CreatePerformanceDebugDisplay() // FUNCTION: SHH 0x10f8a6c
 	return new TConsoleDebugDisplayHavokPerf;
 }
 
-// STUB: SHH 0x10f8a0b0 // TConsoleDebugDisplayHavokPerf::DrawDebugInfo needs the monitor analyzer's node traversal.
 // FUNCTION: SHH 0x10f8b900 ??_ETConsoleDebugDisplayHavokPerf@physics@@UAEPAXI@Z
 
 
@@ -792,5 +842,5 @@ hkString::hkString(const hkString& other) // FUNCTION: SHH 0x10f8c630
 template hkArray<hkString>::~hkArray();
 // FUNCTION: SHH 0x10f8d040 ?releaseMemory@?$hkArray@VhkString@@@@IAEXXZ
 template void hkArray<hkString>::releaseMemory();
-// STUB: SHH 0x10f8d1c0 ?swap@?$hkArray@VhkString@@@@QAEXAAV1@@Z
+// FUNCTION: SHH 0x10f8d1c0 ?swap@?$hkArray@VhkString@@@@QAEXAAV1@@Z
 template void hkArray<hkString>::swap(hkArray<hkString>&);
