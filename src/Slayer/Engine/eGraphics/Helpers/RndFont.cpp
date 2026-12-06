@@ -608,12 +608,12 @@ float TRndFont::GetStringWidth(void* fontHandle, const unsigned short* string, f
 			SetFont(0);
 		fontHandle = s_defaultFont;
 	}
-	const TRndFont* pFont = static_cast<const TRndFont*>(fontHandle);
+	const TRndFont* font = static_cast<const TRndFont*>(fontHandle);
 	float width = 0.0f;
 	for (; *string; ++string)
 	{
-		int charIndex = pFont->CharIndexByUnicode(*string);
-		width += pFont->ExactCharWidthByIndex(charIndex) + pFont->Kerning();
+		int charIndex = font->CharIndexByUnicode(*string);
+		width += font->ExactCharWidthByIndex(charIndex) + font->Kerning();
 	}
 	return width * scaleX;
 
@@ -634,12 +634,12 @@ float TRndFont::GetASCIIStringWidth(void* fontHandle, const char* string, float 
 			SetFont(0);
 		fontHandle = s_defaultFont;
 	}
-	const TRndFont* pFont = static_cast<const TRndFont*>(fontHandle);
+	const TRndFont* font = static_cast<const TRndFont*>(fontHandle);
 	float width = 0.0f;
 	for (; *string; ++string)
 	{
-		int charIndex = pFont->CharIndexByUnicode(static_cast<unsigned char>(*string));
-		width += pFont->ExactCharWidthByIndex(charIndex) + pFont->Kerning();
+		int charIndex = font->CharIndexByUnicode(*string);
+		width += font->ExactCharWidthByIndex(charIndex) + font->Kerning();
 	}
 	return width * scaleX;
 
@@ -683,7 +683,9 @@ inline bool TRndFont::RenderString(const TVector2& position, const T* string, co
 	for (int i = 0; i != nChars && *pScan; ++pScan, ++i)
 	{
 		if (*pScan != ' ')
+		{
 			++numDrawnChars;
+		}
 	}
 
 	TRndImm::SetMaterial(s_pMaterial);
@@ -704,8 +706,6 @@ inline bool TRndFont::RenderString(const TVector2& position, const T* string, co
 			for (const T* current = string; numDrawn < numDrawnChars; ++current)
 			{
 				unsigned short c = static_cast<unsigned short>(*current);
-
-
 
 
 

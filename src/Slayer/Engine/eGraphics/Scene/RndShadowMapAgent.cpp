@@ -1,7 +1,7 @@
 #include "RndShadowMapAgent.h"
 #include "RndLight.hpp"
 #include "RndProcGeometryAgent.h"
-#include "../material/RndTexture.h"
+#include "../material/RndTexture.hpp"
 #include "../../../Standard/StdDynArray.hpp"
 #include "../../../Standard/StdCriticalSection.h"
 #include "../Geometry/RndRenderable.h"
@@ -747,7 +747,7 @@ void TRndShadowMapAgent::UnregisterProjector(TRndProjectorLight* pLight) // FUNC
 }
 
 
-void TRndShadowMapAgent::SynchronizeRegisteredProjectors() // STUB: SHH 0x11128e00 // The texture lookup inlines still reserve 0x50 bytes for the frame instead of 0x5c.
+void TRndShadowMapAgent::SynchronizeRegisteredProjectors() // FUNCTION: SHH 0x11128e00
 {
 
 
