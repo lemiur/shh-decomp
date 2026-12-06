@@ -165,62 +165,62 @@ INSTANCE_IMPLEMENT(IObject, IInstance) // FUNCTION: SHH 0x10339370 // FUNCTION: 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+IObject::IObject() // FUNCTION: SHH 0x103393f0
+	: m_pClassSpawnedBy(0), m_bDisallowBlocking(true), m_pNavMeshBlocker(0), m_initialized(false), m_fTickDuringStreamedCinematic(false), m_WasTickingWhenDisabled(false), m_health(0.0f), m_DEBUG_TriggerFilter(0), m_pMatrixRelativeToParent(0), m_registeredWithObjectManager(false), m_fPlayingCinematic(false)
+{
+	m_fadeOpacity = 1.0f;
+	m_editorScale = 1.0f;
+	m_sectorLocked = true;
+	m_useTickVelocities = true;
+	m_pInitFailMessage = 0;
+	m_LogCount = 0;
+	m_WarningCount = 0;
+	unk15D = false;
+	m_tickDisabled = false;
+	m_assignedToStreamGroup = -1;
+	m_dontAssignToStreamGroup = false;
+	m_dontManageIfReferenced = false;
+	m_canDeleteIfStatic = false;
+	m_fTeleportedDuringCinematic = false;
+	m_nInputID = 4;
+	m_renderInSector = -1;
+	m_isDeathInitiated = false;
+	m_pParent = 0;
+	m_bCanSleep = true;
+	m_pObjectPrev = 0;
+	m_pObjectNext = 0;
+	m_timerGroup = 0;
+	m_tieToSector = 0;
+	m_pTieToSector_Secondary = 0;
+	m_tieToStreamGroup = 0;
+	m_ghosted = false;
+	m_objectScale = 1.0f;
+	managerFlags_Registered = 0;
+	managerFlags = 0;
+	m_beingMovedByParent = false;
+	m_physicsRep = 0;
+	m_renderClassify = 0;
+	m_pEnabler = 0;
+	m_bindSector = 0;
+	managerSortOrder = 4;
+	m_disabled = 0;
+	m_waitingForDeletion = false;
+	spawnCategory = 0;
+	m_pPreviousTrigger = 0;
+	m_triggerFlags = 0;
+	m_strTargetCinematicSequence.Set("");
+	m_bCinematicTriggerRelative = false;
+	m_bTransformCinematics = false;
+	m_pCinematics = 0;
+	m_nCineState = CINESTATE_STOP;
+	m_pTriggerWhenDead = 0;
+	m_matrix.Identity();
+	m_ambient.Set(1.0f, 0.0f, 0.0f, 0.0f);
+	m_enableGravity = true;
+	m_scaleGravity = 1.0f;
+	m_velocity.Zero();
+	m_pObjectTickData = 0;
+}
 
 
 
