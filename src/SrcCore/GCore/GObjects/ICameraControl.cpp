@@ -1236,6 +1236,12 @@ void ICameraControlManager::RemoveScreenShake(IScreenShake* pShake) // FUNCTION:
 
 
 
+void ICameraControlManager::Mtx_SetWorld(const TMatrix4& input, bool bUpdateRigidBodies) // FUNCTION: SHH 0x104933c0
+{
+	if (IStandard->base.pIF->pDynamicParams->debugTest)
+	{
+		Log(TString("Changing camera matrix x from %.2f to %.2f (0x%08X)", Mtx_GetWorld().rl.x, input.rl.x, *(unsigned int*)&input.rl.x));
+	}
 
 
 
@@ -1244,33 +1250,26 @@ void ICameraControlManager::RemoveScreenShake(IScreenShake* pShake) // FUNCTION:
 
 
 
+	ASSERTMSG(input.ValidNumbers(), TErrorString("Mtx_SetWorld on object of type %s, id 0x%08x [<%.2f %.2f %.2f> <%.2f %.2f %.2f> <%.2f %.2f %.2f> <%.2f %.2f %.2f>]", GetScriptName(), id, input.rx.x, input.rx.y, input.rx.z, input.ry.x, input.ry.y, input.ry.z, input.rz.x, input.rz.y, input.rz.z, input.rl.x, input.rl.y, input.rl.z));
 
+	const TVector* pVec = &input.rx;
+	for (int i = 0; i < 3; ++i)
+	{
+		float lenSq = pVec->LengthSquared();
+		// NOTE: Original uses && instead of || here (R36).
+		if (lenSq < 0.96f && lenSq > 1.04f)
+		{
+			ASSERTMSG(FALSE, "Camera has abnormal scale present");
+			TMatrix4 NewInput(input);
+			NewInput.Normalize();
+			IObject::Mtx_SetWorld(NewInput, bUpdateRigidBodies);
+			return;
+		}
+		++pVec;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	IObject::Mtx_SetWorld(input, bUpdateRigidBodies);
+}
 
 
 
@@ -1315,59 +1314,60 @@ void ICameraControlManager::GetControlInput() // FUNCTION: SHH 0x10493860
 
 
 
+void ICameraControlManager::GetCameraControlData(TCamData& newData) // FUNCTION: SHH 0x10493950
+{
+	GetControlInput();
+	ICameraControl* pPrimary = GetPrimaryCamera();
+	m_maxPriority = (ECameraPriority)0;
+	if (m_dActiveCameras.Length())
+	{
+		for (int i = m_dActiveCameras.Length() - 1; i >= 0; --i)
+		{
+			m_dActiveCameras[i].m_camera->GetCameraData(m_controlInput);
+			if (m_maxPriority < m_dActiveCameras[i].m_camera->GetPriority())
+				m_maxPriority = m_dActiveCameras[i].m_camera->GetPriority();
+		}
+	}
+	else
+	{
+		m_pDefaultCamera->GetCameraData(m_controlInput);
+		m_maxPriority = m_pDefaultCamera->GetPriority();
+	}
 
+	if (m_blender.IsActive() && m_blender.m_from && !m_blender.m_from->m_bTriggered)
+	{
+		m_blender.m_from->GetCameraData(m_controlInput);
+		m_blender.m_from->SetCameraData(m_blender.m_from->GetCameraData());
+	}
 
+	ApplyBlending();
 
+	if (m_dActiveCameras.Length())
+	{
+		for (int i = m_dActiveCameras.Length() - 1; i >= 0; --i)
+		{
+			m_dActiveCameras[i].m_camera->Event_PostBlendCamera(m_camData);
+		}
+	}
+	else
+	{
+		m_pDefaultCamera->Event_PostBlendCamera(m_camData);
+	}
 
+	if (m_blender.IsActive() && m_blender.m_from && !m_blender.m_from->m_bTriggered)
+	{
+		m_blender.m_from->Event_PostBlendCamera(m_camData);
+	}
 
+	newData = m_camData;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	IObject* pPlayer = TGO::GetPlayer();
+	if (pPlayer && m_bEnableTraceLineFading)
+	{
+		TVector focus = TGO::GetChestLocation(pPlayer);
+		TCameraUtility::TraceLineFadeObjects(TGO::GetElapsedTimeThisFrame(), focus, newData.m_pos, 12.0f);
+	}
+}
 
 
 

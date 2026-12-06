@@ -11,7 +11,7 @@
 // FUNCTION: SHH 0x10836540 ?Clear@?$TArray@U?$IInstancePtr@UICharacter@@@@@@QAEXXZ
 template void TArray<IInstancePtr<ICharacter> >::Clear();
 #include "CharScriptImplement.h"
-
+#include "ILevelProperties.h"
 
 
 
@@ -326,55 +326,55 @@ void TCamComOmniNavigation::Activate(bool status) // STUB: SHH 0x10827d80
 
 
 
+void TCamComOmniNavigation::ResetCamera(TVector* dir, bool bSnap, bool bFacePlayer, float rate) // FUNCTION: SHH 0x10827ee0
+{
+	ICharacter* pPlayer = GetCharTarget();
+	if (!pPlayer)
+		return;
 
+	UpdatePlayerMat();
+	TVector resetDir;
+	if (dir)
+	{
+		resetDir = *dir;
+		resetDir.y = 0.0f;
+		if (resetDir.Normalize() == 0.0)
+			resetDir = playerMat.rz;
+	}
+	else
+	{
+		resetDir = playerMat.rz;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (bFacePlayer)
+	{
+		TMatrix4 m(true);
+		m.rz = resetDir;
+		TVector right = m.ry % m.rz;
+		m.rx = right;
+		m.rl = pPlayer->Mtx_GetPosition();
+		pPlayer->Mtx_SetWorld(m, true);
+		pPlayer->m_intendedFacingDir = resetDir;
+	}
+	if (bSnap)
+	{
+		ResetVars();
+		ASSERTMSG((resetDir).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", resetDir.x, resetDir.y, resetDir.z, __LINE__, __FILE__));
+		SnapCamera(resetDir);
+		return;
+	}
+	else
+	{
+		resetVector = resetDir;
+		if (rate == 0.0)
+			rate = 0.03f;
+		if (resetRate < rate)
+			resetRate = rate;
+		resetRateAccel = 0.0f;
+		lastResetAngle = 3.14159274f;
+	}
+	rotRate = forceRotRate = TVector2(0.0f, 0.0f);
+}
 
 
 
@@ -783,31 +783,31 @@ void TCamComOmniNavigation::DumpDebug(unsigned int stage, float v) // FUNCTION: 
 
 
 
+void TCamComOmniNavigation::CombatAdjust() // FUNCTION: SHH 0x1082b2a0
+{
+	ICharacter* pPlayer = GetCharTarget();
+	if (!pPlayer)
+		return;
 
+	bTrackingEnemies = enemyArray.Tick(time, pPlayer, playerFocus, location);
+	ILevelProperties* pLevelProps = ILevelProperties::GetGlobalInstance();
+	bBossFight = bTrackingEnemies && pLevelProps;
 
+	combatRatio = enemyArray.GetTweenValue();
+	combatFocusOffset = enemyArray.GetFocusOffset(playerFocus, location);
+	combatDistance = enemyArray.GetRadius() + GetCombatCameraDistance();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (bTrackingEnemies)
+	{
+		timeSinceInput = 0.0f;
+		float fovAdd = MClamp((enemyArray.GetRadius() / IStandard->base.pIF->pDynamicParams->cameraDistance) * 9.0f - 6.0f, 0.0f, 30.0f);
+		desiredFOV = IStandard->base.pIF->pDynamicParams->defaultfov + fovAdd;
+	}
+	else
+	{
+		desiredFOV = IStandard->base.pIF->pDynamicParams->defaultfov;
+	}
+}
 
 
 
