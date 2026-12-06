@@ -26,10 +26,10 @@
 #include "../../GMesh/GMAnimMeshAHO.h"
 #include "../AIAttributes.h"
 static const double DEGREES_TO_RADIANS = 0.017453292f;
-
-
-
-
+#include "CharacterInventory.h"
+#include "IPickup.h"
+#undef GetObject
+struct TGTargeterTransform { TVector pos; TMatrix3 invRotation; };
 
 
 
@@ -2442,125 +2442,125 @@ int scripting::TScriptCharacter::AI_GetBuddyTransID(float direction, float angle
 	return 0;
 }
 
-// STUB: SHH 0x105a9800 ?AI_BuddyTrans@TScriptCharacter@scripting@@QAE_NMMPBDHHMMM@Z // The transition and target-selection logic still needs reconstruction.
+bool scripting::TScriptCharacter::AI_BuddyTrans(float direction, float angle, const char* sequenceName, int tween, int skip, float distance, float bias, float tweenAnimSpeed) // FUNCTION: SHH 0x105a9800
+{
 
 
+	TAI* pMyAI = m_owner->GetAI();
 
+	if (pMyAI)
+	{
 
+		if (distance <= 0.0f)
+		{
+			distance = pMyAI->GetAttributes()->Get_OuterWaitRadius();
+		}
 
 
+		TRotation rotation(pMyAI->m_pCharacter->Mtx_GetWorld().ry, direction);
+		TVector dir = rotation.ToMatrix() * pMyAI->m_pCharacter->Mtx_GetWorld().rz;
 
 
 
+		ICharacter* pBuddy = 0;
 
+		if (m_owner->m_buddyCharacterID)
+		{
+			pBuddy = rtti_cast<ICharacter>(TGO::GetObject(m_owner->m_buddyCharacterID, false));
+		}
+		else
+		{
+			pBuddy = TAITools::GetClosestSquadMember(pMyAI, dir, angle, distance);
+			if (pBuddy)
+			{
+				m_owner->m_buddyCharacterID = pBuddy->GetID();
+			}
+		}
 
+		if (pBuddy)
+		{
+			ASSERTMSG(pBuddy != m_owner, "Character is his own buddy! Not good! Tell Graeme!");
 
 
+			if (pBuddy->Disabled())
+				return false;
 
 
+			if (!pBuddy->IsAIControlled())
+				return false;
 
 
+			if (pBuddy->m_script->m_scriptData->pState->IsCurCategory(1))
+				return false;
 
 
+			scripting::TSequence* pSequence = pBuddy->m_script->FindSequence(sequenceName);
+			if (!pSequence)
+				return false;
 
+			if (pBuddy->m_script->m_scriptData->pState->IsCategory(pSequence, 7))
+			{
+				short overrideIndex = pBuddy->m_script->GetOverriddenSeqIndex(pSequence);
+				if (overrideIndex != -1)
+				{
+					pSequence = scripting::TSequenceTable::GetSequence(overrideIndex);
+					ASSERT(pSequence);
+				}
 
+				scripting::TScrSequenceInstanceData* pSequenceData = GetSequenceData(pSequence->GetSeqIndex());
+				const TAttackEntry* pInfo = m_attackTable[pSequenceData->tableIndex]->GetAttackEntry(pSequenceData->attackTableEntry);
+				if (!pInfo)
+				{
+					if (IStandard->base.pIF->pStaticParams->assertScriptErrors)
+					{
+						Log(TString("Can't find sequence %s in attack table for %s.", pSequence->GetName(), pBuddy->GetScriptName()));
+					}
+					return false;
+				}
 
 
 
 
 
 
+				if (pInfo->weaponName.Length() != 0)
+				{
+					TCharacterInventory* pInv = pBuddy->Inventory();
+					IPickup* pItem = pInv->HeldItem();
+					if (!pItem || !pItem->ReadyToUse() || StrICmp(pItem->GetName(), *pInfo->weaponName) != 0)
+						return false;
+				}
 
 
 
 
 
+				TAITrans trans(pSequence, true, tween, skip, bias, tweenAnimSpeed);
+				trans.power = pInfo->slayerPower;
+				trans.states = pInfo->states;
+				trans.openLevel = pInfo->aiTrans.open;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+				IObject* pTarget = TGO::GetObject(m_owner->GetAI()->GetBrain()->Get_TargetObject(), false);
+				if (pTarget)
+				{
+					TGTargeterTransform aTransform;
+					aTransform.pos = pBuddy->Mtx_GetPosition();
+					Matrix3Inverse(&aTransform.invRotation, pBuddy->Mtx_GetWorld().Get_Matrix3());
+					TGTargetProspect aProspect;
+					pTarget->GetAsTarget(aProspect, pBuddy, aTransform);
+
+					if (L_CheckAttack(trans, pBuddy, pInfo, &aProspect, 0.0f, -1.0f, TIDString(), 0))
+					{
+						pBuddy->pState->AddAIBuddyTrans(trans);
+						return true;
+					}
+				}
+			}
+		}
+	}
+
+	return false;
+}
 
 
 
