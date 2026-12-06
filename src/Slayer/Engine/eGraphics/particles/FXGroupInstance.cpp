@@ -13,10 +13,10 @@
 #include "FXModulatorManager.h"
 #include "FXParticleInstance.h"
 #include "FXParticleEmitterObject.h"
+#include "FXMeshInstance.h"
+#include "FXParticleCollisionSim.h"
 namespace { enum { MOD_PROGRAM_COUNT = 4 }; }
-
-
-
+static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 // GLOBAL: SHH 0x11dfc8c8
 short TParticleGroupAssetTrack::s_dTemplate[24];
 // GLOBAL: SHH 0x11dfc8f8
@@ -124,37 +124,36 @@ void TFXGroupInstance::PreCache() // STUB: SHH 0x10fee900 // The temporary filen
 	PreCache(*m_strGroupName, m_id);
 }
 
-// STUB: SHH 0x10fee990 // The PC resource and group initialization, diagnostics and collision settings are unrecovered.
+bool TFXGroupInstance::Init(float fParticleCollisionDistanceScale, bool& bSleep) // FUNCTION: SHH 0x10fee990
+{
+	bool bSuccess = false;
+	TFXParticleCollisionSim::sm_fCollisionDistanceScale = fParticleCollisionDistanceScale;
+	if (IEngine()->pStaticParams && IEngine()->pStaticParams->logMemory)
+		TParticleGroupAssetTrack::Begin_ID(m_id, *m_strGroupName);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	IStandard->base.pIF->Res()->SuspendStreamGroup(true);
+	IStandard->base.pIF->Res()->Push_DepartmentWarningCategory(WARNING_FXArt);
+	TResource<TFXGroupTemplate> paGroup = TParticleSynthInterface::GetInterface()->Group_Lock(*m_strGroupName);
+	if (paGroup.IsPtrValid())
+	{
+		bSuccess = SetGroupTemplate(paGroup);
+		if (bSuccess)
+		{
+			if (paGroup->CanTickOffscreen() || m_alwaysTickOffscreen)
+				bSleep = false;
+			SendEvent(TFXEvent(PEM_CREATION));
+		}
+	}
+	else
+	{
+		Warning(WARNING_FXArt, TString("TFXGroupInstance::Init() - Unable to lock resource: '%s', exiting Init with FALSE", *m_strGroupName));
+	}
+	IStandard->base.pIF->Res()->Pop_DepartmentWarningCategory();
+	if (IEngine()->pStaticParams && IEngine()->pStaticParams->logMemory)
+		TParticleGroupAssetTrack::End();
+	IStandard->base.pIF->Res()->SuspendStreamGroup(false);
+	return bSuccess;
+}
 
 
 
@@ -193,9 +192,9 @@ void TFXGroupInstance::KillParticles() // FUNCTION: SHH 0x10feecc0
 
 }
 
-void TFXGroupInstance::Tick(float fElapsed, bool bOnScreen, const TMatrix4& ptmParent, const TVector& vMovementDiff, const TVector& vMovementNorm, bool bPositionDirty) // STUB: SHH 0x10feed80 // Retail materializes each engine-interface lookup before testing the console flag.
+void TFXGroupInstance::Tick(float fElapsed, bool bOnScreen, const TMatrix4& ptmParent, const TVector& vMovementDiff, const TVector& vMovementNorm, bool bPositionDirty) // FUNCTION: SHH 0x10feed80
 {
-	if (IStandard->base.pIF->pDynamicParams && !IStandard->base.pIF->pDynamicParams->conRenderOptions.particleSynth)
+	if (IEngine()->pDynamicParams && !IEngine()->pDynamicParams->conRenderOptions.particleSynth)
 		return;
 
 	if (!m_paGroup.IsPtrValid())
@@ -533,76 +532,74 @@ int TFXGroupInstance::DoTick(float fElapsed, const TMatrix4& ptmParent, const TV
 
 
 
-// STUB: SHH 0x10ff0330 // The resource release path and original unlock assertions are unrecovered.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10ff04f0 // Template resource precaching and asset tracking have unrecovered paths.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TFXGroupInstance::UnLock() // FUNCTION: SHH 0x10ff0330
+{
+	if (IEngine()->pStaticParams && m_paGroup.IsPtrValid())
+	{
+		TFXEventMapper* pEventMapper = 0;
+		for (int i = 0, iTotal = m_paGroup->GetEventMapperCount(); i < iTotal; ++i)
+		{
+			pEventMapper = m_paGroup->GetEventMapper(i);
+			if (pEventMapper)
+			{
+				if (pEventMapper->m_pTemplate.IsPtrValid())
+				{
+
+
+
+
+
+
+					bool ret = IStandard->base.pIF->Res()->Unlock(pEventMapper->m_pTemplate.m_pResBase, false, false);
+					ASSERT(ret);
+				}
+			}
+		}
+
+		bool ret = IStandard->base.pIF->Res()->Unlock(m_paGroup.m_pResBase, false, false);
+		ASSERT(ret);
+		m_paGroup = 0;
+	}
+}
+bool TFXGroupInstance::PreCache(const char* pszFilename, const TIDString& pszKey) // FUNCTION: SHH 0x10ff04f0
+{
+	bool bSuccess = true;
+	if (IEngine()->pStaticParams && IEngine()->pStaticParams->logMemory)
+		TParticleGroupAssetTrack::Begin_ID(pszKey, pszFilename);
+
+	IStandard->base.pIF->Res()->SuspendStreamGroup(true);
+	TResource<TFXGroupTemplate> paGroup = TParticleSynthInterface::GetInterface()->Group_Lock(pszFilename);
+	if (!paGroup.IsPtrValid())
+	{
+		if (!IEngine()->bSlayEd)
+			Warning(WARNING_FXArt, TString("Unable to precache group '%s' (referred to by key '%s')", pszFilename, *pszKey.ToString()));
+		bSuccess = false;
+	}
+	else
+	{
+		TFXEventMapper* pEventMapper = 0;
+		for (int i = 0, iTotal = paGroup->GetEventMapperCount(); i < iTotal; ++i)
+		{
+			pEventMapper = paGroup->GetEventMapper(i);
+			if (pEventMapper)
+			{
+				pEventMapper->m_pTemplate = TParticleSynthInterface::GetInterface()->Template_Lock(*pEventMapper->m_strTemplateName, pEventMapper->m_aTemplateType);
+				if (pEventMapper->m_pTemplate.IsPtrValid())
+				{
+					pEventMapper->m_pTemplate->SetName(*pEventMapper->m_strTemplateName);
+					if (IEngine()->pStaticParams)
+						pEventMapper->m_pTemplate->PreCache();
+				}
+			}
+		}
+	}
+
+	if (IEngine()->pStaticParams && IEngine()->pStaticParams->logMemory)
+		TParticleGroupAssetTrack::End();
+	IStandard->base.pIF->Res()->SuspendStreamGroup(false);
+	return bSuccess;
+}
 
 
 
@@ -630,123 +627,125 @@ void TFXGroupInstance::SendEvent_Finish() // FUNCTION: SHH 0x10ff08a0
 
 }
 
-void TFXGroupInstance::SendEvent_Reset() // STUB: SHH 0x10ff0920 // The aligned reset matrix and repeated array access frame still differ.
+void TFXGroupInstance::SendEvent_Reset() // FUNCTION: SHH 0x10ff0920
 {
 	for (int i = 0, n = m_dInstanceArray.Length(); i < n; ++i)
 	{
 		if (m_dInstanceArray[i])
 		{
-			TMatrix4 tmIdentity;
-			tmIdentity.Identity();
+			TMatrix4 tmIdentity(false);
 			m_dInstanceArray[i]->Reset(tmIdentity);
 		}
 	}
 	m_Age = 0.0f;
 	m_OldAge = 0.0f;
 }
-// STUB: SHH 0x10ff09e0 // Mapper resource assignment and particle activation still need their PC source bodies.
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10ff0b10 // The event message switch and mapper dispatch are unrecovered.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TFXGroupInstance::ActivateParticleInstance(int iInstance, TFXEventMapper* pEventMapper) // FUNCTION: SHH 0x10ff09e0
+{
+	if (!m_dInstanceArray[iInstance])
+	{
+		if (pEventMapper->m_pTemplate.GetResourceBase()->GetName().ToUlong() == 0xd5499462)
+		{
+			// Original debug breakpoint guard preserved for /Od frame parity.
+			int nBreak = 1;
+		}
+		m_dInstanceArray[iInstance] = TFXEffectsInstanceManager::AllocDynamicInstance(pEventMapper->m_pTemplate);
+		Update_DynamicInstance(m_dInstanceArray[iInstance], pEventMapper);
+	}
+	if (m_dInstanceArray[iInstance])
+	{
+		m_dInstanceArray[iInstance]->ChangeState(TFXInstance::FXACTIVATE, pEventMapper->m_Start.m_fTime);
+	}
+}void TFXGroupInstance::SendEvent(const TFXEvent& aEvent) // FUNCTION: SHH 0x10ff0b10
+{
+	bool bCreated = false;
+	m_aState = aEvent.m_msg;
+	if (!m_paGroup.IsPtrValid())
+		return;
+
+	TFXEventMapper* pEventMap = 0;
+	switch (m_aState)
+	{
+		case PEM_FINISH:
+			SendEvent_Finish();
+			break;
+		case PEM_RESET:
+			SendEvent_Reset();
+			break;
+		case PEM_CREATION:
+			bCreated = true;
+		default:
+			for (int i = 0, iTotal = m_dInstanceArray.Length(); i < iTotal; ++i)
+			{
+				pEventMap = m_paGroup->GetEventMapper(i);
+				if (pEventMap && pEventMap->m_pTemplate.IsPtrValid())
+				{
+					if (m_aState == pEventMap->m_Start.m_nMsg)
+					{
+						switch (pEventMap->m_Start.m_nMsg)
+						{
+							case PEM_COLLISIONBOUNCE:
+							case PEM_COLLISIONSTICK:
+								if ((pEventMap->m_Start.m_nSubMsg & 1) || (pEventMap->m_Start.m_nSubMsg & aEvent.m_subMsg))
+									ActivateParticleInstance(i, pEventMap);
+								break;
+							case PEM_IMPACT:
+								if ((pEventMap->m_Start.m_nSubMsg & 1) || (pEventMap->m_Start.m_nSubMsg & aEvent.m_subMsg))
+									ActivateParticleInstance(i, pEventMap);
+								break;
+							default:
+								ActivateParticleInstance(i, pEventMap);
+								break;
+						}
+					}
+
+					if (m_dInstanceArray[i])
+					{
+						if (m_aState == pEventMap->m_Stop.m_nMsg)
+						{
+							switch (pEventMap->m_Stop.m_nMsg)
+							{
+								case PEM_COLLISIONBOUNCE:
+								case PEM_COLLISIONSTICK:
+									// Original reads m_Start sub-message and time here.
+									if ((pEventMap->m_Start.m_nSubMsg & 1) || (pEventMap->m_Start.m_nSubMsg & aEvent.m_subMsg))
+										m_dInstanceArray[i]->ChangeState(TFXInstance::FXDEACTIVATE, pEventMap->m_Start.m_fTime);
+									break;
+								case PEM_IMPACT:
+									if ((pEventMap->m_Stop.m_nSubMsg & 1) || (pEventMap->m_Stop.m_nSubMsg & aEvent.m_subMsg))
+										m_dInstanceArray[i]->ChangeState(TFXInstance::FXDEACTIVATE, pEventMap->m_Stop.m_fTime);
+									break;
+								default:
+									m_dInstanceArray[i]->ChangeState(TFXInstance::FXDEACTIVATE, pEventMap->m_Stop.m_fTime);
+									break;
+							}
+						}
+
+						if (m_aState == pEventMap->m_Drop.m_nMsg)
+						{
+							TMatrix4 tmIdentity(false);
+							m_dInstanceArray[i]->Reset(tmIdentity);
+							m_dInstanceArray[i]->SetLockInstanceTime(pEventMap->m_Drop.m_fTime);
+						}
+					}
+				}
+			}
+			break;
+	}
+
+	switch (m_aState)
+	{
+		case PEM_CREATION:
+			SendEvent(TFXEvent(PEM_IDLE));
+			SendEvent(TFXEvent(PEM_TIME));
+		case PEM_UNTRIGGER:
+			SendEvent(TFXEvent(PEM_IDLE));
+			break;
+		case PEM_TRIGGER:
+			SendEvent(TFXEvent(PEM_TIME));
+			break;
+	}
+}
 
 
 
@@ -798,50 +797,49 @@ bool TFXGroupInstance::IsFinished() // FUNCTION: SHH 0x10ff1120
 
 }
 
-// STUB: SHH 0x10ff11e0 // Inactive instance cleanup, state checks and iterator lifetime are unrecovered.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TFXGroupInstance::IsActive(bool bFreeInactive) // FUNCTION: SHH 0x10ff11e0
+{
+	if (!m_paGroup.IsPtrValid())
+		return false;
+	bool bActive = false;
+	if (IEngine()->pStaticParams)
+	{
+		for (int i = 0, iTotal = m_dInstanceArray.Length(); i < iTotal; ++i)
+		{
+			if (m_dInstanceArray[i])
+			{
+				if (m_dInstanceArray[i]->IsActive())
+					bActive = true;
+				else if (m_dInstanceArray[i]->GetType() != FXSTRIP && bFreeInactive)
+				{
+					m_dInstanceArray[i]->Finish(0.0f);
+					TFXEffectsInstanceManager::FreeDynamicInstance(m_dInstanceArray[i]);
+					m_dInstanceArray[i] = 0;
+				}
+			}
+		}
+	}
+	else
+	{
+		for (int i = 0, iTotal = m_dInstanceArray.Length(); i < iTotal; ++i)
+		{
+			if (m_dInstanceArray[i])
+			{
+				if (m_dInstanceArray[i]->IsActive())
+				{
+					if (m_dInstanceArray[i]->GetTemplate().IsPtrValid())
+						bActive = true;
+				}
+				else if (m_dInstanceArray[i]->GetType() != FXSTRIP && bFreeInactive)
+				{
+					TFXEffectsInstanceManager::FreeDynamicInstance(m_dInstanceArray[i]);
+					m_dInstanceArray[i] = 0;
+				}
+			}
+		}
+	}
+	return bActive;
+}
 
 
 
@@ -940,41 +938,39 @@ bool TFXGroupInstance::CacheTemplatesAndInstantiateInstances() // STUB: SHH 0x10
 
 
 
-// STUB: SHH 0x10ff18e0 // The particle and mesh attachment APIs and their dispatch are unrecovered.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TFXGroupInstance::Attach_InternalMeshes() // FUNCTION: SHH 0x10ff18e0
+{
+	if (!m_paGroup.IsPtrValid())
+		return;
+	int iTotal = m_paGroup->GetEventMapperCount();
+	int iParentMesh = -1;
+	if (m_dInstanceArray.Length() != iTotal)
+		Warning(WARNING_FXArt, TString("Invalid number of instances for template '%s'!  %s (Make sure all listed templates exist!)", *m_strGroupName, *toString()));
+	TFXEventMapper* pEventMap = 0;
+	for (int i = 0; i < iTotal; ++i)
+	{
+		pEventMap = m_paGroup->GetEventMapper(i);
+		if (pEventMap)
+		{
+			if (pEventMap->GetTemplateType() == FXPARTICLE)
+			{
+				if (!pEventMap->m_strParentMesh.IsEmpty())
+				{
+					int iParent = m_paGroup->FindEventMapperNamed(pEventMap->m_strParentMesh, FXMESH);
+					if (iParent >= 0 && iParent < iTotal)
+					{
+						if (m_dInstanceArray[iParent] && m_dInstanceArray[iParent]->GetType() == FXMESH)
+						{
+							TFXParticleInstance* pParticle = static_cast<TFXParticleInstance*>(m_dInstanceArray[i]);
+							if (pParticle)
+								pParticle->SetMesh(static_cast<TFXMeshInstance*>(m_dInstanceArray[iParent]));
+						}
+					}
+				}
+			}
+		}
+	}
+}
 
 
 
@@ -999,29 +995,33 @@ bool TFXGroupInstance::RemoveInstance(int nIdx) // FUNCTION: SHH 0x10ff1c00
 	return bRemoved;
 }
 
-// STUB: SHH 0x10ff1c80 // The event mapper parent indices, matrix update and error path are unrecovered.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TFXGroupInstance::UpdateOffsets() // FUNCTION: SHH 0x10ff1c80
+{
+	if (m_paGroup.IsPtrValid())
+	{
+		TFXEventMapper* pEventMapper = 0;
+		int total = m_paGroup->GetEventMapperCount();
+		if (total == m_dInstanceArray.Length())
+		{
+			for (int i = 0; i < total; ++i)
+			{
+				if (m_dInstanceArray[i])
+				{
+					pEventMapper = m_paGroup->GetEventMapper(i);
+					if (pEventMapper)
+					{
+						pEventMapper->UpdateOffset();
+						m_dInstanceArray[i]->SetOffset(&pEventMapper->m_tmOffset);
+					}
+				}
+			}
+		}
+		else
+		{
+			Warning(WARNING_FXArt, TString("TFXGroupInstance::UpdateOffsets() Failed.  '%s' - Mappers: %d  Instances: %d", m_paGroup->GetName(), total, m_dInstanceArray.Length()));
+		}
+	}
+}
 
 
 
@@ -1085,29 +1085,28 @@ void TFXGroupInstance::Scale(float fScale) // FUNCTION: SHH 0x10ff20d0
 
 
 
-// STUB: SHH 0x10ff21c0 // Effect initialization and parent mapper offsets are unrecovered.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TFXGroupInstance::Update_DynamicInstance(TFXInstance* pInstance, TFXEventMapper* pEventMapper) // FUNCTION: SHH 0x10ff21c0
+{
+	if (!pInstance)
+	{
+		Warning(WARNING_FXArt, TString("TFXGroupInstance::Update_DynamicInstance(NULL, pMapper) - Invalid instance!\nThis means that an instance failed to be created (via new or not enough\neffects instances in the effects manager pool.)"));
+		return false;
+	}
+	if (!pEventMapper)
+	{
+		Warning(WARNING_FXArt, TString("TFXGroupInstance::Update_DynamicInstance(pInstance, NULL) - Invalid mapper!\nThis was passed in by:"));
+		return false;
+	}
+	pInstance->Init(pEventMapper->m_pTemplate);
+	pInstance->Scale(pEventMapper->m_fScale * m_fGroupScale, true);
+	pInstance->SetOffset(pEventMapper->m_bHasOffset ? &pEventMapper->m_tmOffset : 0);
+	if (pEventMapper->GetTemplateType() == FXPARTICLE)
+	{
+		// Original cast local preserved for /Od frame parity.
+		TFXParticleInstance* pParticle = static_cast<TFXParticleInstance*>(pInstance);
+	}
+	return true;
+}
 
 
 
@@ -1173,29 +1172,30 @@ void TFXGroupInstance::SetGeoDims(float fWidth, float fHeight, float fDepth) // 
 }
 
 
-// STUB: SHH 0x10ff25d0 // Instance and mapper diagnostic formatting is unrecovered.
+static inline int MinInt(int a, int b) { return a <= b ? a : b; }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+const TString TFXGroupInstance::toString() // FUNCTION: SHH 0x10ff25d0
+{
+	TString str;
+	if (m_paGroup.IsPtrValid())
+	{
+		str.Set("\nTFXGroupInstance Name: %s\nMappers: %d; Instances: %d\n", m_paGroup->GetName(), m_paGroup->GetEventMapperCount(), m_dInstanceArray.Length());
+		for (int i = 0, iTotal = MinInt(m_dInstanceArray.Length(), m_paGroup->GetEventMapperCount()); i < iTotal; ++i)
+		{
+			TFXEventMapper* pEventMapper = m_paGroup->GetEventMapper(i);
+			if (pEventMapper)
+			{
+				TResource<TFXTemplate> pTemplate = TParticleSynthInterface::GetInterface()->Template_Lock(*pEventMapper->m_strTemplateName, pEventMapper->m_aTemplateType);
+				pEventMapper->m_pTemplate->SetName(*pEventMapper->m_strTemplateName);
+				str += TString("  [%d] Mapper = %s (%s); Instance = %x\n", i, *pEventMapper->m_strTemplateName, pTemplate.IsPtrValid() ? "Success" : "FAILED", m_dInstanceArray[i]);
+			}
+		}
+	}
+	else
+		str = "[No Group Template!]";
+	str += TString("\n");
+	return str;
+}
 
 
 

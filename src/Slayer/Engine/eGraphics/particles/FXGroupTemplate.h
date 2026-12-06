@@ -62,7 +62,7 @@ public:
 	int GetFadeDistance();
 	void SetPullDistance(float fDistance);
 	float GetPullDistance();
-	bool CanTickOffscreen();
+	bool CanTickOffscreen() { return m_bTickOffScreen; }
 	void SetTickOffscreen(bool);
 	bool UseUIList();
 	void SetUseUIList(bool);
