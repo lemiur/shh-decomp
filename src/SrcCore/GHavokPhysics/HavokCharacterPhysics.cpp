@@ -8,7 +8,7 @@
 #ifndef FALSE
 #define FALSE 0
 #endif
-static const float INCH_TO_METER = 0.0254f;
+#include "../../Slayer/Tools/HavokTools/HavokStandard.h"
 namespace physics
 {
 struct TCharacterProxyListener : public hkReferencedObject, public hkpCharacterProxyListener
@@ -20,7 +20,7 @@ struct TCharacterProxyListener : public hkReferencedObject, public hkpCharacterP
 	TCharacterProxy* m_proxy;
 };
 }
-
+#include "../../Slayer/Tools/HavokTools/HavokFactory.h"
 
 
 
@@ -689,14 +689,14 @@ void physics::TBoundShapeManager::ChangeFilterInfo(int boundHandle, PHYSICS_CLAS
 
 }
 
-hkpShape* physics::TBoundSphereSetupData::CreateShape() // STUB: SHH 0x10f708a0 // Retail converts INCH_TO_METER before m_radius and multiplies into the m_radius register.
+hkpShape* physics::TBoundSphereSetupData::CreateShape() // FUNCTION: SHH 0x10f708a0
 {
-	float radius = m_radius * INCH_TO_METER;
+	float radius = ToHavokUnits(m_radius);
 	hkpShape* pShape = factory::InstantiateHavokClass<hkpSphereShape>(radius);
 	return pShape;
 }
 
-hkpShape* physics::TBoundCapsuleSetupData::CreateShape() // STUB: SHH 0x10f708e0 // Same INCH_TO_METER operand order as the sphere shape; the rest agrees.
+hkpShape* physics::TBoundCapsuleSetupData::CreateShape() // FUNCTION: SHH 0x10f708e0
 {
 
 	if (!TBoundCapsuleCylinderSetupData::CreateShape())
@@ -705,12 +705,12 @@ hkpShape* physics::TBoundCapsuleSetupData::CreateShape() // STUB: SHH 0x10f708e0
 
 	hkVector4 ep1 = ToHavokVector(m_ep1);
 	hkVector4 ep2 = ToHavokVector(m_ep2);
-	float radius = m_radius * INCH_TO_METER;
+	float radius = ToHavokUnits(m_radius);
 	hkpShape* pShape = factory::InstantiateHavokClass<hkpCapsuleShape>(ep1, ep2, radius);
 	return pShape;
 }
 
-hkpShape* physics::TBoundCylinderSetupData::CreateShape() // STUB: SHH 0x10f70980 // Same INCH_TO_METER operand order as the sphere shape; the rest agrees.
+hkpShape* physics::TBoundCylinderSetupData::CreateShape() // FUNCTION: SHH 0x10f70980
 {
 
 	if (!TBoundCapsuleCylinderSetupData::CreateShape())
@@ -719,7 +719,7 @@ hkpShape* physics::TBoundCylinderSetupData::CreateShape() // STUB: SHH 0x10f7098
 
 	hkVector4 ep1 = ToHavokVector(m_ep1);
 	hkVector4 ep2 = ToHavokVector(m_ep2);
-	float radius = m_radius * INCH_TO_METER;
+	float radius = ToHavokUnits(m_radius);
 	hkpShape* pShape = factory::InstantiateHavokClass<hkpCylinderShape>(ep1, ep2, radius);
 	return pShape;
 }
@@ -1353,3 +1353,14 @@ template hkArray<hkpShape*>::~hkArray();
 template void hkArray<hkpShape*>::pushBack(hkpShape* const&);
 // FUNCTION: SHH 0x10f78520 ?releaseMemory@?$hkArray@PAVhkpShape@@@@IAEXXZ
 template void hkArray<hkpShape*>::releaseMemory();
+// FUNCTION: SHH 0x10f77fa0 ?releaseMemory@?$hkArray@UhkpRootCdPoint@@@@IAEXXZ
+template void hkArray<hkpRootCdPoint>::releaseMemory();
+// STUB: SHH 0x10f75bf0 ??3hkpPhantom@@SAXPAX@Z
+// STUB: SHH 0x10f76fd0 ?Instance@TPhysicsManager@physics@@SAPAU12@XZ
+// FUNCTION: SHH 0x10f77780 ??$InstantiateHavokClass@VhkpTransformShape@@PAVhkpShape@@VhkTransform@@@factory@physics@@YAPAVhkpTransformShape@@AAPAVhkpShape@@AAVhkTransform@@@Z
+// FUNCTION: SHH 0x10f77840 ??3hkpTransformShape@@SAXPAX@Z
+// STUB: SHH 0x10f779e0 ??$InstantiateHavokClass@VhkpSphereShape@@M@factory@physics@@YAPAVhkpSphereShape@@AAM@Z
+// FUNCTION: SHH 0x10f77aa0 ??$InstantiateHavokClass@VhkpCapsuleShape@@VhkVector4@@V2@M@factory@physics@@YAPAVhkpCapsuleShape@@AAVhkVector4@@0AAM@Z
+// STUB: SHH 0x10f77b60 ??$InstantiateHavokClass@VhkpCylinderShape@@VhkVector4@@V2@M@factory@physics@@YAPAVhkpCylinderShape@@AAVhkVector4@@0AAM@Z
+// STUB: SHH 0x10f77cf0 ??3hkpCharacterProxy@@SAXPAX@Z
+// STUB: SHH 0x10f77d40 ??$InstantiateHavokClass@UTCharacterProxyListener@physics@@QAUTCharacterProxy@2@@factory@physics@@YAPAUTCharacterProxyListener@1@ABQAUTCharacterProxy@1@@Z
