@@ -90,7 +90,7 @@ inline int TRndFont::TUnicodeMap::Lookup(unsigned short c) const // FUNCTION: SH
 
 
 
-TRndFont::TUnicodeMap::TUnicodeMap(int numChars) // STUB: SHH 0x10fdf110 // The default map initialization and array growth helpers still differ.
+inline TRndFont::TUnicodeMap::TUnicodeMap(int numChars) // FUNCTION: SHH 0x10fdf110
 {
 	m_refCounter = 1;
 	m_map.Reserve(numChars);
@@ -108,7 +108,7 @@ TRndFont::TUnicodeMap::TUnicodeMap(int numChars) // STUB: SHH 0x10fdf110 // The 
 
 
 
-void TRndFont::TUnicodeMap::RemapLowerToUpperCase() // STUB: SHH 0x10fdf220 // Instructions agree; the frame is 0x178 against 0x148 (declined-inline reservation, likely the std::lower_bound depth inside Lookup).
+inline void TRndFont::TUnicodeMap::RemapLowerToUpperCase() // STUB: SHH 0x10fdf220 // Instructions agree; the frame is 0x178 against 0x148 (declined-inline reservation, likely the std::lower_bound depth inside Lookup).
 {
 	static const unsigned short s_pRemap[][2] =
 	{
@@ -170,30 +170,30 @@ void TRndFont::TUnicodeMap::RemapLowerToUpperCase() // STUB: SHH 0x10fdf220 // I
 
 
 
-const TRndFont::TUnicodeMap* TUnicodeMapFactory::CreateUnicodeMap(int numChars) // STUB: SHH 0x10fdef60 // The shared-map cache search and allocation frame still differ.
+inline const TRndFont::TUnicodeMap* TUnicodeMapFactory::CreateUnicodeMap(int numChars) // STUB: SHH 0x10fdef60 // Instructions agree; retail allocates the map[i] reference temp before the new-expression and Length temps.
 {
-	for (int i = 0, n = m_maps.Length(); i < n; ++i)
+	for (int i = 0, numMaps = m_maps.Length(); i != numMaps; ++i)
 	{
 		TRndFont::TUnicodeMap* pMap = m_maps.At(i);
-		int j = 0;
-		if (pMap->m_map.Length() >= numChars)
-		{
-			for (; j < numChars; ++j)
-				if (pMap->m_map.At(j).unicode != j + ' ')
-					break;
-			if (j == numChars)
-			{
-				++pMap->m_refCounter;
-				return pMap;
-			}
-		}
+		const TArray<TUnicodeMapRec>& mapEntries = pMap->m_map;
+		if (mapEntries.Length() != numChars)
+			continue;
+		int j;
+		for (j = 0; j < numChars; ++j)
+			if (mapEntries[i].unicode != j + ' ') // the original compares entry i, not j
+				break;
+		if (j != numChars)
+			continue;
+		++pMap->m_refCounter;
+		return pMap;
 	}
-	TRndFont::TUnicodeMap* pMap = new TRndFont::TUnicodeMap(numChars);
-	m_maps.Add(pMap);
-	return pMap;
+	TRndFont::TUnicodeMap* newMap = new TRndFont::TUnicodeMap(numChars);
+	m_maps.Add(newMap);
+	return newMap;
 }
 
-void TUnicodeMapFactory::DestroyUnicodeMap(const TRndFont::TUnicodeMap* map) // FUNCTION: SHH 0x10fdf600
+
+inline void TUnicodeMapFactory::DestroyUnicodeMap(const TRndFont::TUnicodeMap* map) // FUNCTION: SHH 0x10fdf600
 {
 	for (TRndFont::TUnicodeMap** p = m_maps.Begin(), **end = m_maps.End(); p != end; ++p)
 	{
@@ -231,7 +231,7 @@ void TUnicodeMapFactory::DestroyUnicodeMap(const TRndFont::TUnicodeMap* map) // 
 	ASSERT(0);
 }
 
-TUnicodeMapFactory::~TUnicodeMapFactory() // FUNCTION: SHH 0x10fdf740
+inline TUnicodeMapFactory::~TUnicodeMapFactory() // FUNCTION: SHH 0x10fdf740
 {
 	for (TRndFont::TUnicodeMap** p = m_maps.Begin(), **end = m_maps.End(); p != end; ++p)
 		delete *p;
@@ -329,12 +329,12 @@ void TRndFont::Set(TResource<TRndTexture>& pTexture, float kerning, float master
 
 
 
-TRndFont::~TRndFont() // STUB: SHH 0x10fdcbb0 // The font registry erase and nested destructor cleanup frame still differ.
+TRndFont::~TRndFont() // STUB: SHH 0x10fdcbb0 // Every instruction agrees; the declined DestroyUnicodeMap reserves 48 bytes here against retail's 24.
 {
 	if (m_unicodeMap)
 		gpUnicodeMapFactory->DestroyUnicodeMap(m_unicodeMap);
-	TRndFont** p = std::find(s_fonts.Begin(), s_fonts.End(), this);
-	s_fonts.Erase(p, p + 1);
+	s_fonts.Erase(std::find(s_fonts.Begin(), s_fonts.End(), this));
+
 }
 
 
@@ -375,7 +375,7 @@ void TRndFont::Init() // FUNCTION: SHH 0x10fdccd0
 
 }
 
-void TRndFont::ShutDown() // STUB: SHH 0x10fdcdc0 // The material and font release helpers still differ.
+void TRndFont::ShutDown() // FUNCTION: SHH 0x10fdcdc0
 {
 	s_pMaterial.Free(false);
 	if (s_defaultFont)
@@ -608,12 +608,12 @@ float TRndFont::GetStringWidth(void* fontHandle, const unsigned short* string, f
 			SetFont(0);
 		fontHandle = s_defaultFont;
 	}
-	const TRndFont* pFont = static_cast<const TRndFont*>(fontHandle);
+	const TRndFont* font = static_cast<const TRndFont*>(fontHandle);
 	float width = 0.0f;
 	for (; *string; ++string)
 	{
-		int charIndex = pFont->CharIndexByUnicode(*string);
-		width += pFont->ExactCharWidthByIndex(charIndex) + pFont->Kerning();
+		int charIndex = font->CharIndexByUnicode(*string);
+		width += font->ExactCharWidthByIndex(charIndex) + font->Kerning();
 	}
 	return width * scaleX;
 
@@ -634,12 +634,12 @@ float TRndFont::GetASCIIStringWidth(void* fontHandle, const char* string, float 
 			SetFont(0);
 		fontHandle = s_defaultFont;
 	}
-	const TRndFont* pFont = static_cast<const TRndFont*>(fontHandle);
+	const TRndFont* font = static_cast<const TRndFont*>(fontHandle);
 	float width = 0.0f;
 	for (; *string; ++string)
 	{
-		int charIndex = pFont->CharIndexByUnicode(static_cast<unsigned char>(*string));
-		width += pFont->ExactCharWidthByIndex(charIndex) + pFont->Kerning();
+		int charIndex = font->CharIndexByUnicode(*string);
+		width += font->ExactCharWidthByIndex(charIndex) + font->Kerning();
 	}
 	return width * scaleX;
 
@@ -683,7 +683,9 @@ inline bool TRndFont::RenderString(const TVector2& position, const T* string, co
 	for (int i = 0; i != nChars && *pScan; ++pScan, ++i)
 	{
 		if (*pScan != ' ')
+		{
 			++numDrawnChars;
+		}
 	}
 
 	TRndImm::SetMaterial(s_pMaterial);
@@ -704,8 +706,6 @@ inline bool TRndFont::RenderString(const TVector2& position, const T* string, co
 			for (const T* current = string; numDrawn < numDrawnChars; ++current)
 			{
 				unsigned short c = static_cast<unsigned short>(*current);
-
-
 
 
 

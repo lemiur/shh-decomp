@@ -82,16 +82,16 @@ struct TScriptState_precision : public scripting::TScriptStateImpl<T>
 			const bool bSwarmObscures = (c.Swarm_IsBugOnAttachment(0) || c.Swarm_IsBugOnAttachment(1) || c.Swarm_IsBugOnAttachment(2)) ? true : false;
 			const bool bHeldWeaponValid = (c.IV.ReEquip_InPrecision || (c.IV.IsEquipped && c.Item_IsRangedInHand())) ? true : false;
 			const bool bDisallowForDodge = (c.gbCommand_WasOn(6, 15, 0, 2) && c.giCommand_On(10, 0) <= 0 && !c.Hud_IsPlayerInTextMessage()) ? true : false;
-			const bool bCanPrecision = ((c.giCommand_On(7, 0) > 0 && bHeldWeaponValid && !bSwarmObscures && !c.IsSqCat(TBitField<96>(_sqcat_attack, _sqcat_reaction, _sqcat_grab, _sqcat_grabreact, _sqcat_block, _sqcat_counter), 0) && c.tCoughTimer.time == 0.0 && !bDisallowForDodge) || bPrecisionLockInfoBound) ? true : false;
+			const bool bAllowEnterState = ((c.giCommand_On(7, 0) > 0 && bHeldWeaponValid && !bSwarmObscures && !c.IsSqCat(TBitField<96>(_sqcat_attack, _sqcat_reaction, _sqcat_grab, _sqcat_grabreact, _sqcat_block, _sqcat_counter), 0) && c.tCoughTimer.time == 0.0 && !bDisallowForDodge) || bPrecisionLockInfoBound) ? true : false; // the PC slot order gives these names; the X360 PDB swaps bAllowEnterState and bCanPrecision
 			const bool bInPrecision = (this == c.GetCurrentState());
 			const bool bIsBusy = c.IV.IsBusy();
 			const bool bBusyInState = (bInPrecision && bIsBusy) ? true : false;
 			const bool bBusyNotInState = (!bInPrecision && bIsBusy) ? true : false;
 			const bool bAttachingToIMS = c.bIMS_AttemptingToAttach;
-			const bool bPlayerCanPrecision = (!bBusyNotInState && (bBusyInState || bCanPrecision) && !bAttachingToIMS) ? true : false;
+			const bool bPlayerCanPrecision = (!bBusyNotInState && (bBusyInState || bAllowEnterState) && !bAttachingToIMS) ? true : false;
 			const bool bAICanPrecision = ((bPlayerCanPrecision && c.stalkTarget != 0 && !c.stalkTargetIsFar) || bBusyInState) ? true : false;
-			const bool bAllowEnterState = (c.Player_Controlled() && c.GetID() == c.GetPlayerID()) ? bPlayerCanPrecision : bAICanPrecision;
-			return bAllowEnterState;
+			const bool bCanPrecision = (c.Player_Controlled() && c.GetID() == c.GetPlayerID()) ? bPlayerCanPrecision : bAICanPrecision;
+			return bCanPrecision;
 		}
 	}
 

@@ -257,7 +257,7 @@ void char_script_Curtis::ExecuteConditionalScripts(float elapsed) // FUNCTION: S
 }
 
 // FUNCTION: SHH 0x108fec40 ??_Gchar_script_Curtis@@UAEPAXI@Z
-// STUB: SHH 0x108fddc0 ?ScoreControl@?$TScriptState_stalk@Uchar_script_Curtis@@@@UAE_NXZ // 98.8% (773/773): bAllowEnterState and bCanStalk slots shifted vs X360 PDB
+// FUNCTION: SHH 0x108fddc0 ?ScoreControl@?$TScriptState_stalk@Uchar_script_Curtis@@@@UAE_NXZ
 template bool TScriptState_stalk<char_script_Curtis>::ScoreControl();
 // FUNCTION: SHH 0x108fe2b0 ?ExecuteMoves@?$TScriptState_stalk@Uchar_script_Curtis@@@@UAEXM@Z
 template void TScriptState_stalk<char_script_Curtis>::ExecuteMoves(float);
