@@ -20,7 +20,7 @@ private:
 	static TRndMode m_currentRenderMode;
 	static void ResetPlatform();
 	static void InitPlatform(); static void EnqueueGammaRampChange(const struct TRndGammaRamp& ramp);
-	static void EndScene();
+	static void EndScene(); static void SetFrameBuffer(const struct TRndFrameBuffer& newFrameBuffer);
 	static bool m_bRenderingScene;
 	friend struct TRndCameraState;
 	static TRndStateValue m_states[];
@@ -98,7 +98,7 @@ enum eRndCubeFaceID
 
 struct TRndFrameBuffer
 {
-	friend struct TRndPlatformDriver; friend struct TRndDriver;
+	friend struct TRndPlatformDriver; friend struct TRndDriver; friend struct TRndCameraState;
 	union TRenderTarget
 	{
 		struct
@@ -328,7 +328,7 @@ struct TRndGammaRamp;
 
 struct TRndPlatformDriver
 {
-	friend struct TRndDriver;
+	friend struct TRndDriver; friend struct TRndCameraState;
 	friend struct TRndDeviceManager;
 protected:
 	static IDirect3DVertexDeclaration9* m_pVtxDecl;

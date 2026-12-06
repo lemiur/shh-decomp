@@ -434,7 +434,7 @@ bool TRndMaterial::ApplyDebugHints(const TRndRenderable* pRenderable, bool& bDis
 	return false;
 }
 
-void TRndMaterial::ResetDebugHints(const TRndRenderable* pRenderable) // STUB: SHH 0x1105e1e0 // The state-pop calls agree and their inline expansion leaves a different caller frame.
+void TRndMaterial::ResetDebugHints(const TRndRenderable* pRenderable) // FUNCTION: SHH 0x1105e1e0
 {
 	TRndDriver::FillMode_Pop();
 	TRndDriver::BlendEnable_Pop();
