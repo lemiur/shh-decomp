@@ -751,7 +751,7 @@ TVector ICharacterCapsules::GetCapsuleCenter(int index) const // FUNCTION: SHH 0
 // FUNCTION: SHH 0x10563130 ??1?$TArray@UTCapsuleDef@@@@UAE@XZ
 // FUNCTION: SHH 0x10563240 ?OnHeapSwitch@?$TArray@UTCapsuleDef@@@@UAEXXZ
 // FUNCTION: SHH 0x10563280 ?OnHeapReset@?$TArray@UTCapsuleDef@@@@UAEXXZ
-// STUB: SHH 0x10563360 ?SetLength@?$TArray@UTCapsuleDef@@@@QAEXHABUTCapsuleDef@@@Z
+// FUNCTION: SHH 0x10563360 ?SetLength@?$TArray@UTCapsuleDef@@@@QAEXHABUTCapsuleDef@@@Z
 // FUNCTION: SHH 0x105634f0 ??0?$TArray@UTOffensiveCapsuleState@ICharacterCapsules@@@@QAE@XZ
 // FUNCTION: SHH 0x10563570 ??1?$TArray@UTOffensiveCapsuleState@ICharacterCapsules@@@@UAE@XZ
 // FUNCTION: SHH 0x10563680 ?OnHeapSwitch@?$TArray@UTOffensiveCapsuleState@ICharacterCapsules@@@@UAEXXZ
@@ -772,7 +772,7 @@ TVector ICharacterCapsules::GetCapsuleCenter(int index) const // FUNCTION: SHH 0
 // FUNCTION: SHH 0x10564220 ??$rtti_cast@$$CBUTRigidBody@physics@@@@YAPBUTRigidBody@physics@@PBUTRTTI@@@Z
 // FUNCTION: SHH 0x10564290 ??_E?$TArray@UTRegisterCapsule@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x105642d0 ??_E?$TArray@UTCapsuleDef@@@@UAEPAXI@Z
-// STUB: SHH 0x10564310 ??0TCapsuleDef@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x10564310 ??0TCapsuleDef@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x10564610 ??_G?$TArray@UTOffensiveCapsuleState@ICharacterCapsules@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10564650 ??0TOffensiveCapsuleState@ICharacterCapsules@@QAE@ABU01@@Z
 // FUNCTION: SHH 0x10564730 ??_G?$TArray@PAUTRegisterCapsule@@@@UAEPAXI@Z
@@ -784,7 +784,7 @@ TVector ICharacterCapsules::GetCapsuleCenter(int index) const // FUNCTION: SHH 0
 // FUNCTION: SHH 0x10564b40 ?Erase@?$TArray@UTCapsuleDef@@@@QAEXPAUTCapsuleDef@@0@Z
 // FUNCTION: SHH 0x10564c60 ?Expand@?$TArray@UTCapsuleDef@@@@AAEXH@Z
 // FUNCTION: SHH 0x10564d00 ?At@?$TArray@UTOffensiveCapsuleState@ICharacterCapsules@@@@QAEAAUTOffensiveCapsuleState@ICharacterCapsules@@H@Z
-// STUB: SHH 0x10564df0 ?SetAllocLength@?$TArray@UTOffensiveCapsuleState@ICharacterCapsules@@@@QAEXH@Z
+// FUNCTION: SHH 0x10564df0 ?SetAllocLength@?$TArray@UTOffensiveCapsuleState@ICharacterCapsules@@@@QAEXH@Z
 // FUNCTION: SHH 0x10564f50 ?Expand@?$TArray@UTOffensiveCapsuleState@ICharacterCapsules@@@@AAEXH@Z
 // FUNCTION: SHH 0x10564ff0 ?MoveToNewBuffer@?$TArray@UTOffensiveCapsuleState@ICharacterCapsules@@@@AAEXXZ
 // FUNCTION: SHH 0x10565070 ?At@?$TArray@PAUTRegisterCapsule@@@@QAEAAPAUTRegisterCapsule@@H@Z
@@ -798,7 +798,7 @@ TVector ICharacterCapsules::GetCapsuleCenter(int index) const // FUNCTION: SHH 0
 // FUNCTION: SHH 0x10565810 ?Expand@?$TArray@PBUTCapsule@TMeshCapsuleInfo@@@@AAEXH@Z
 // FUNCTION: SHH 0x105658b0 ?MoveToNewBuffer@?$TArray@PBUTCapsule@TMeshCapsuleInfo@@@@AAEXXZ
 // FUNCTION: SHH 0x10565960 ?SetAllocLength@?$TArray@UTRegisterCapsule@@@@QAEXH@Z
-// STUB: SHH 0x10565b90 ?SetAllocLength@?$TArray@UTCapsuleDef@@@@QAEXH@Z
+// FUNCTION: SHH 0x10565b90 ?SetAllocLength@?$TArray@UTCapsuleDef@@@@QAEXH@Z
 // FUNCTION: SHH 0x10565d40 ?Erase@?$TArray@UTOffensiveCapsuleState@ICharacterCapsules@@@@QAEXPAUTOffensiveCapsuleState@ICharacterCapsules@@0@Z
 // FUNCTION: SHH 0x10565e50 ?Allocate@?$TArray@UTOffensiveCapsuleState@ICharacterCapsules@@@@CAPAUTOffensiveCapsuleState@ICharacterCapsules@@H@Z
 // FUNCTION: SHH 0x10565ea0 ??$UninitializedCopy@PAUTOffensiveCapsuleState@ICharacterCapsules@@PAU12@@opt@@YAXPAUTOffensiveCapsuleState@ICharacterCapsules@@00@Z
@@ -809,8 +809,8 @@ TVector ICharacterCapsules::GetCapsuleCenter(int index) const // FUNCTION: SHH 0
 // FUNCTION: SHH 0x10566300 ?Allocate@?$TArray@PBUTCapsule@TMeshCapsuleInfo@@@@CAPAPBUTCapsule@TMeshCapsuleInfo@@H@Z
 // FUNCTION: SHH 0x10566350 ?Allocate@?$TArray@UTRegisterCapsule@@@@CAPAUTRegisterCapsule@@H@Z
 // FUNCTION: SHH 0x105663a0 ?Allocate@?$TArray@UTCapsuleDef@@@@CAPAUTCapsuleDef@@H@Z
-// STUB: SHH 0x105663f0 ??$UninitializedCopy@PAUTCapsuleDef@@PAU1@@opt@@YAXPAUTCapsuleDef@@00@Z
-// STUB: SHH 0x105664f0 ??$Move@PAUTCapsuleDef@@PAU1@@opt@@YAXPAUTCapsuleDef@@00@Z
+// FUNCTION: SHH 0x105663f0 ??$UninitializedCopy@PAUTCapsuleDef@@PAU1@@opt@@YAXPAUTCapsuleDef@@00@Z
+// FUNCTION: SHH 0x105664f0 ??$Move@PAUTCapsuleDef@@PAU1@@opt@@YAXPAUTCapsuleDef@@00@Z
 // FUNCTION: SHH 0x105665f0 ?CreateInstance@?$TScriptDefTemplate@UICharacterCapsules@@@@UAEPAUIInstance@@XZ
 // FUNCTION: SHH 0x10566770 ?GetTypeInfo@?$TScriptDefTemplate@UICharacterCapsules@@@@UAE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x105667a0 ?CreateDefaultInstance@?$TScriptDefTemplate@UICharacterCapsules@@@@MAEPAUIInstance@@XZ

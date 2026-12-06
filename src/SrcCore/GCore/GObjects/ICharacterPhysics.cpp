@@ -1059,7 +1059,7 @@ int ICharacter::CreateBoundToOffsetCharacterProxyBoundSphere(bool bCharacterBoun
 
 }
 
-int ICharacter::CreateBoundToAttachmentCharacterProxyBoundCylinder(bool bCharacterBound, float radius, const TVector& endPoint1, const TVector& endPoint2, const TIDString& idsAttachmentName, const TVector& offset) // STUB: SHH 0x1056a840
+int ICharacter::CreateBoundToAttachmentCharacterProxyBoundCylinder(bool bCharacterBound, float radius, const TVector& endPoint1, const TVector& endPoint2, const TIDString& idsAttachmentName, const TVector& offset) // FUNCTION: SHH 0x1056a840
 {
 	if (!m_worldCollisionRep)
 		return -1;
@@ -1082,7 +1082,7 @@ int ICharacter::CreateBoundToAttachmentCharacterProxyBoundCylinder(bool bCharact
 
 }
 
-int ICharacter::CreateBoundToBoneCharacterProxyBoundCylinder(bool bCharacterBound, float radius, const TVector& endPoint1, const TVector& endPoint2, const TIDString& idsBoneName, const TVector& offset) // STUB: SHH 0x1056aaf0
+int ICharacter::CreateBoundToBoneCharacterProxyBoundCylinder(bool bCharacterBound, float radius, const TVector& endPoint1, const TVector& endPoint2, const TIDString& idsBoneName, const TVector& offset) // FUNCTION: SHH 0x1056aaf0
 {
 	if (!m_worldCollisionRep)
 		return -1;
@@ -1105,7 +1105,7 @@ int ICharacter::CreateBoundToBoneCharacterProxyBoundCylinder(bool bCharacterBoun
 
 }
 
-int ICharacter::CreateBoundToOffsetCharacterProxyBoundCylinder(bool bCharacterBound, float radius, const TVector& endPoint1, const TVector& endPoint2, const TVector& offset) // STUB: SHH 0x1056ada0
+int ICharacter::CreateBoundToOffsetCharacterProxyBoundCylinder(bool bCharacterBound, float radius, const TVector& endPoint1, const TVector& endPoint2, const TVector& offset) // FUNCTION: SHH 0x1056ada0
 {
 	if (!m_worldCollisionRep)
 		return -1;
@@ -1177,7 +1177,7 @@ int ICharacter::CreateCharacterProxyBoundCylinderByBone(bool bCharacterBound, fl
 
 }
 
-int ICharacter::CreateBoundToAttachmentCharacterProxyBoundCapsule(bool bCharacterBound, float radius, const TVector& endPoint1, const TVector& endPoint2, const TIDString& idsAttachmentName, const TVector& offset) // STUB: SHH 0x1056b4f0
+int ICharacter::CreateBoundToAttachmentCharacterProxyBoundCapsule(bool bCharacterBound, float radius, const TVector& endPoint1, const TVector& endPoint2, const TIDString& idsAttachmentName, const TVector& offset) // FUNCTION: SHH 0x1056b4f0
 {
 	if (!m_worldCollisionRep)
 		return -1;
@@ -1200,7 +1200,7 @@ int ICharacter::CreateBoundToAttachmentCharacterProxyBoundCapsule(bool bCharacte
 
 }
 
-int ICharacter::CreateBoundToBoneCharacterProxyBoundCapsule(bool bCharacterBound, float radius, const TVector& endPoint1, const TVector& endPoint2, const TIDString& idsBoneName, const TVector& offset) // STUB: SHH 0x1056b7a0
+int ICharacter::CreateBoundToBoneCharacterProxyBoundCapsule(bool bCharacterBound, float radius, const TVector& endPoint1, const TVector& endPoint2, const TIDString& idsBoneName, const TVector& offset) // FUNCTION: SHH 0x1056b7a0
 {
 	if (!m_worldCollisionRep)
 		return -1;
@@ -1223,7 +1223,7 @@ int ICharacter::CreateBoundToBoneCharacterProxyBoundCapsule(bool bCharacterBound
 
 }
 
-int ICharacter::CreateBoundToOffsetCharacterProxyBoundCapsule(bool bCharacterBound, float radius, const TVector& endPoint1, const TVector& endPoint2, const TVector& offset) // STUB: SHH 0x1056ba50
+int ICharacter::CreateBoundToOffsetCharacterProxyBoundCapsule(bool bCharacterBound, float radius, const TVector& endPoint1, const TVector& endPoint2, const TVector& offset) // FUNCTION: SHH 0x1056ba50
 {
 	if (!m_worldCollisionRep)
 		return -1;

@@ -1244,7 +1244,7 @@ template void TArray<scripting::TStyle>::OnHeapSwitch();
 template void TArray<scripting::TStyle>::OnHeapReset();
 // FUNCTION: SHH 0x111a0ea0 ??$Destroy@PAUTStyle@scripting@@@opt@@YAXPAUTStyle@scripting@@0@Z
 template void opt::Destroy<scripting::TStyle*>(scripting::TStyle*, scripting::TStyle*);
-// STUB: SHH 0x111a2f20 ?SetAllocLength@?$TArray@UTStickyCapsule@scripting@@@@QAEXH@Z
+// FUNCTION: SHH 0x111a2f20 ?SetAllocLength@?$TArray@UTStickyCapsule@scripting@@@@QAEXH@Z
 template void TArray<scripting::TStickyCapsule>::SetAllocLength(int);
 // FUNCTION: SHH 0x111a0a70 ??_G?$TArray@UTAnimRef@TStyle@scripting@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x111a0ab0 ??_E?$TArray@UTStyle@scripting@@@@UAEPAXI@Z

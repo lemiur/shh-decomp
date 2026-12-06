@@ -439,7 +439,7 @@ void char_script_Needler::HandleWoundDamageType(bool& bHandled, EAICharClass& at
 // FUNCTION: SHH 0x109f8870 ?ScoreControl@?$TScriptState_needler_fall@Uchar_script_Needler@@@@UAE_NXZ
 // FUNCTION: SHH 0x109f8900 ?ExecuteNavigation@?$TScriptState_needler_fall@Uchar_script_Needler@@@@UAEXM@Z
 // FUNCTION: SHH 0x109f8930 ?ExecuteMoves@?$TScriptState_needler_fall@Uchar_script_Needler@@@@UAEXM@Z
-// STUB: SHH 0x109f8950 ?DuringCommitted@?$TScriptState_needler_fall@Uchar_script_Needler@@@@UAEXM@Z
+// FUNCTION: SHH 0x109f8950 ?DuringCommitted@?$TScriptState_needler_fall@Uchar_script_Needler@@@@UAEXM@Z
 // FUNCTION: SHH 0x109f8b40 ?Init@?$TScriptState_needler_interaction@Uchar_script_Needler@@@@UAEXXZ
 // FUNCTION: SHH 0x109f8b60 ?Enter@?$TScriptState_needler_interaction@Uchar_script_Needler@@@@UAEXXZ
 // FUNCTION: SHH 0x109f8bc0 ?Exit@?$TScriptState_needler_interaction@Uchar_script_Needler@@@@UAEXXZ

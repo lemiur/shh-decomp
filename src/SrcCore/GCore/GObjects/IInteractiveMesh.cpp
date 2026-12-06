@@ -13866,7 +13866,7 @@ template int TPropertyTemplateBase<TProperty_GroupList<TInteractiveTriggerList>,
 template void TArray<TResource<HavokAnimationAPI::THavokAnimData> >::SetAllocLength(int);
 // STUB: SHH 0x103fcb00 ?SetLength@?$TArray@UTInteractiveChunk@@@@QAEXHABUTInteractiveChunk@@@Z // The generated array growth cleanup differs in its first unwind funclet.
 template void TArray<TInteractiveChunk>::SetLength(int, TInteractiveChunk const&);
-// STUB: SHH 0x103fd310 ?SetLength@?$TArray@UTInteractiveAttachment@@@@QAEXHABUTInteractiveAttachment@@@Z // The generated attachment array growth cleanup differs in its first unwind funclet.
+// FUNCTION: SHH 0x103fd310 ?SetLength@?$TArray@UTInteractiveAttachment@@@@QAEXHABUTInteractiveAttachment@@@Z // The generated attachment array growth cleanup differs in its first unwind funclet.
 template void TArray<TInteractiveAttachment>::SetLength(int, TInteractiveAttachment const&);
 // FUNCTION: SHH 0x103fdac0 ?SetLength@?$TArray@UTInteractiveMeshMount@@@@QAEXHABUTInteractiveMeshMount@@@Z
 template void TArray<TInteractiveMeshMount>::SetLength(int, TInteractiveMeshMount const&);
@@ -13926,7 +13926,7 @@ template TArray<TResource<HavokAnimationAPI::THavokAnimData> >& TArray<TResource
 template void TArray<TResource<HavokAnimationAPI::THavokAnimData> >::Add(TArray<TResource<HavokAnimationAPI::THavokAnimData> > const&);
 // STUB: SHH 0x10410dc0 ?MoveToNewBuffer@?$TArray@UTInteractiveChunk@@@@AAEXXZ // The generated copy and exception cleanup differ from the retail specialization.
 template void TArray<TInteractiveChunk>::MoveToNewBuffer();
-// STUB: SHH 0x10411b50 ?MoveToNewBuffer@?$TArray@UTInteractiveAttachment@@@@AAEXXZ // The generated copy and exception cleanup differ from the retail specialization.
+// FUNCTION: SHH 0x10411b50 ?MoveToNewBuffer@?$TArray@UTInteractiveAttachment@@@@AAEXXZ // The generated copy and exception cleanup differ from the retail specialization.
 template void TArray<TInteractiveAttachment>::MoveToNewBuffer();
 // FUNCTION: SHH 0x10412ec0 ?MoveToNewBuffer@?$TArray@UTInteractiveMeshMount@@@@AAEXXZ
 template void TArray<TInteractiveMeshMount>::MoveToNewBuffer();
@@ -13950,7 +13950,7 @@ template TLinkedMeshMapEntry* TArray<TLinkedMeshMapEntry>::Allocate(int);
 template void TArray<TInteractiveTriggerList>::SetAllocLength(int);
 // FUNCTION: SHH 0x10414940 ?Allocate@?$TArray@UTInteractiveTriggerList@@@@CAPAUTInteractiveTriggerList@@H@Z
 template TInteractiveTriggerList* TArray<TInteractiveTriggerList>::Allocate(int);
-// STUB: SHH 0x10415230 ?SetAllocLength@?$TArray@UTAttachment@TMeshAttachmentInfo@@@@QAEXH@Z // The shared array template emits a different initialization or cleanup sequence.
+// FUNCTION: SHH 0x10415230 ?SetAllocLength@?$TArray@UTAttachment@TMeshAttachmentInfo@@@@QAEXH@Z // The shared array template emits a different initialization or cleanup sequence.
 template void TArray<TMeshAttachmentInfo::TAttachment>::SetAllocLength(int);
 // FUNCTION: SHH 0x104154b0 ?Reset@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@QAEXXZ
 template void TArray<TResource<HavokAnimationAPI::THavokAnimData> >::Reset();
@@ -14172,7 +14172,7 @@ template void TArray<EAICharClass>::Add<const EAICharClass*>(const EAICharClass*
 // FUNCTION: SHH 0x10411260 ??$UninitializedCopy@PAUTInteractiveLinkedMesh@@PAU1@@opt@@YAXPAUTInteractiveLinkedMesh@@00@Z
 // FUNCTION: SHH 0x10411580 ??$UninitializedCopy@PAUTInteractiveScriptOverride@@PAU1@@opt@@YAXPAUTInteractiveScriptOverride@@00@Z
 // FUNCTION: SHH 0x10411890 ??$UninitializedCopy@PAUTInteractiveSnapLinkedMesh@@PAU1@@opt@@YAXPAUTInteractiveSnapLinkedMesh@@00@Z
-// STUB: SHH 0x10411bd0 ??$UninitializedCopy@PAUTInteractiveAttachment@@PAU1@@opt@@YAXPAUTInteractiveAttachment@@00@Z // The generated attachment copy cleanup differs in the first unwind funclet.
+// FUNCTION: SHH 0x10411bd0 ??$UninitializedCopy@PAUTInteractiveAttachment@@PAU1@@opt@@YAXPAUTInteractiveAttachment@@00@Z // The generated attachment copy cleanup differs in the first unwind funclet.
 // FUNCTION: SHH 0x10411ef0 ??$UninitializedCopy@PAUTInteractiveChangeState@@PAU1@@opt@@YAXPAUTInteractiveChangeState@@00@Z
 // FUNCTION: SHH 0x10412210 ??$UninitializedCopy@PAUTInteractiveMeshState@@PAU1@@opt@@YAXPAUTInteractiveMeshState@@00@Z
 // FUNCTION: SHH 0x10412550 ??$UninitializedCopy@PAUTInteractiveMeshAnimation@@PAU1@@opt@@YAXPAUTInteractiveMeshAnimation@@00@Z

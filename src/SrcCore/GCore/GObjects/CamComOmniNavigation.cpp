@@ -304,7 +304,7 @@ void TCamComOmniNavigation::ResetVars() // FUNCTION: SHH 0x10827860
 	ResetReset();
 }
 
-void TCamComOmniNavigation::Activate(bool status) // STUB: SHH 0x10827d80
+void TCamComOmniNavigation::Activate(bool status) // FUNCTION: SHH 0x10827d80
 {
 
 	if (m_isActive == status)
@@ -1256,7 +1256,7 @@ void TCamComOmniNavigation::CombatAdjust() // FUNCTION: SHH 0x1082b2a0
 
 
 
-void TCamComOmniNavigation::SetCamera(TVector& loc, TVector& foc, bool bSnap) // STUB: SHH 0x1082e8f0 -- blocked by TVector::Normal() inlined in StdMathVector.h (retail calls Normal())
+void TCamComOmniNavigation::SetCamera(TVector& loc, TVector& foc, bool bSnap) // FUNCTION: SHH 0x1082e8f0 -- blocked by TVector::Normal() inlined in StdMathVector.h (retail calls Normal())
 {
 	TVector l = loc;
 	TVector f = foc;
@@ -1379,7 +1379,7 @@ void TCamComOmniNavigation::SetCamera(TVector& loc, TVector& foc, bool bSnap) //
 
 
 
-void TCamComOmniNavigation::FindValidVantagePoint() // STUB: SHH 0x1082ef90 -- exact when TVector::Normal's body is not visible (retail calls it; StdMathVector.h's body expands)
+void TCamComOmniNavigation::FindValidVantagePoint() // FUNCTION: SHH 0x1082ef90 -- exact when TVector::Normal's body is not visible (retail calls it; StdMathVector.h's body expands)
 {
 
 

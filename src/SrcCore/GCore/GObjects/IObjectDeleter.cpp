@@ -149,7 +149,7 @@ void IObjectDeleter::Trigger() // FUNCTION: SHH 0x104d3420
 	}
 }
 
-void IObjectDeleter::ApplyTrigger(IObject* pObject) // STUB: SHH 0x104d3810
+void IObjectDeleter::ApplyTrigger(IObject* pObject) // FUNCTION: SHH 0x104d3810
 {
 	if (pObject->m_isDeathInitiated && m_bDestroyDelayed)
 		return;

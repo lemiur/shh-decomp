@@ -1724,7 +1724,7 @@ template void TArray<TAnimSlot>::Erase(TAnimSlot*, TAnimSlot*);
 // FUNCTION: SHH 0x10bfb290 ?Expand@?$TArray@UTAnimSlot@@@@AAEXH@Z
 template void TArray<TAnimSlot>::Expand(int);
 // FUNCTION: SHH 0x10bfb330 ??4TAnimSlot@@QAEAAU0@ABU0@@Z
-// STUB: SHH 0x10bfb4a0 ?SetAllocLength@?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@QAEXH@Z
+// FUNCTION: SHH 0x10bfb4a0 ?SetAllocLength@?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@QAEXH@Z
 template void TArray<TGMMesh::TAccumulatedMatrixData>::SetAllocLength(int);
 // FUNCTION: SHH 0x10bfb650 ?Allocate@?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@CAPAUTAccumulatedMatrixData@TGMMesh@@H@Z
 template TGMMesh::TAccumulatedMatrixData* TArray<TGMMesh::TAccumulatedMatrixData>::Allocate(int);

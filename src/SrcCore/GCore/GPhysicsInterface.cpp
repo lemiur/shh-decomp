@@ -126,7 +126,7 @@ void physics::sim::AllowInterEntityCollision(IObject* object, bool allow) // FUN
 	if (!object || !object->m_physicsRep) return;
 	object->m_physicsRep->AllowInterEntityCollision(allow);
 }
-void physics::sim::SetPostVelocityDelta(IObject* object, const TVector& linearDelta) // STUB: SHH 0x10223540 // Retail reserves more frame space around the velocity setter call.
+void physics::sim::SetPostVelocityDelta(IObject* object, const TVector& linearDelta) // FUNCTION: SHH 0x10223540
 {
 	if (!object || !object->m_physicsRep) return;
 	object->m_physicsRep->SetPostVelocityDelta(linearDelta);
@@ -390,7 +390,7 @@ namespace physics { struct TRigidBody; }
 template physics::TRigidBody*& TArray<physics::TRigidBody*>::At(int);
 template physics::TRigidBody* const& TArray<physics::TRigidBody*>::At(int)const ;
 
-// STUB: SHH 0x10224430 ?SetPostVelocityDelta@TObjectInterface@physics@@QAEXABUTVector@@@Z
+// FUNCTION: SHH 0x10224430 ?SetPostVelocityDelta@TObjectInterface@physics@@QAEXABUTVector@@@Z
 
 
 

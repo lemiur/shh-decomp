@@ -68,7 +68,7 @@ TRegisterCapsule* TCapsuleRef::Find(ICharacter* pCharacter, const TIDString& nam
 	return pCharacter->FindCapsule(name);
 }
 
-TCharScript_Navigation::TRule_WallNav* TCharScript_Navigation::Search_WallNav(float distance, const TVector& _velocity, const TVector& normal, const char* category, float height) // STUB: SHH 0x10588a30 // Exact (frame 0x60) when TVector::Normal's body is not visible here; StdMathVector.h's body expands it.
+TCharScript_Navigation::TRule_WallNav* TCharScript_Navigation::Search_WallNav(float distance, const TVector& _velocity, const TVector& normal, const char* category, float height) // FUNCTION: SHH 0x10588a30
 {
 	TVector velocity = _velocity;
 

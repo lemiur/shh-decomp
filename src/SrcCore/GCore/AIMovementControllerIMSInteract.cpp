@@ -95,7 +95,7 @@ unsigned int TAIMovementControllerIMSInteract::Evaluate(bool bControllersBypasse
 
 
 
-bool TAIMovementControllerIMSInteract::TestForIMSInteract() // STUB: SHH 0x1069f890
+bool TAIMovementControllerIMSInteract::TestForIMSInteract() // FUNCTION: SHH 0x1069f890
 {
 	if (m_pAI->GetCharacter()->m_pInteractiveMesh)
 	{

@@ -2579,7 +2579,7 @@ template TProperty* TScriptDef::Prop_AddInstPtr<ICharacterManager>(const char*, 
 // FUNCTION: SHH 0x10270a50 ??_G?$TArray@U?$IInstancePtr@UICharacterSpawnLocation@@@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10270a90 ??_E?$TArray@UTSpawnEngine@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10270ad0 ??_G?$TArray@UTSpawnLocation@@@@UAEPAXI@Z
-// STUB: SHH 0x10270b10 ??0TSpawnLocation@@QAE@ABU0@@Z // The compiler-generated aligned spawn-location copy differs in its exception unwind funclet.
+// FUNCTION: SHH 0x10270b10 ??0TSpawnLocation@@QAE@ABU0@@Z // The compiler-generated aligned spawn-location copy differs in its exception unwind funclet.
 // FUNCTION: SHH 0x10270d60 ??_E?$TArray@UTCharacterTemplate@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10270da0 ??_E?$TArray@UTManagedCharacter@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10270de0 ??_E?$TArray@UTReceiveTriggerEvent@@@@UAEPAXI@Z
@@ -2629,7 +2629,7 @@ template void opt::Destroy<TSpawnEngine*>(TSpawnEngine*, TSpawnEngine*);
 template TSpawnLocation& TArray<TSpawnLocation>::At(int);
 // FUNCTION: SHH 0x102720f0 ?Expand@?$TArray@UTSpawnLocation@@@@AAEXH@Z
 template void TArray<TSpawnLocation>::Expand(int);
-// STUB: SHH 0x10272190 ?MoveToNewBuffer@?$TArray@UTSpawnLocation@@@@AAEXXZ // The aligned spawn-location element move needs the original inline copy stack allocation.
+// FUNCTION: SHH 0x10272190 ?MoveToNewBuffer@?$TArray@UTSpawnLocation@@@@AAEXXZ // The aligned spawn-location element move needs the original inline copy stack allocation.
 template void TArray<TSpawnLocation>::MoveToNewBuffer();
 // FUNCTION: SHH 0x10272210 ??$Destroy@PAUTSpawnLocation@@@opt@@YAXPAUTSpawnLocation@@0@Z
 template void opt::Destroy<TSpawnLocation*>(TSpawnLocation*, TSpawnLocation*);
@@ -2938,7 +2938,7 @@ template void TArray<TSpawnEngine>::SetLength(int, TSpawnEngine const&);
 template int TArray<TSpawnEngine>::Add(TSpawnEngine const&);
 // FUNCTION: SHH 0x10279250 ?Remove@?$TArray@UTSpawnEngine@@@@QAE_NH@Z
 template bool TArray<TSpawnEngine>::Remove(int);
-// STUB: SHH 0x102792c0 ?SetLength@?$TArray@UTSpawnLocation@@@@QAEXHABUTSpawnLocation@@@Z // The aligned spawn-location fill has a differing exception unwind funclet.
+// FUNCTION: SHH 0x102792c0 ?SetLength@?$TArray@UTSpawnLocation@@@@QAEXHABUTSpawnLocation@@@Z // The aligned spawn-location fill has a differing exception unwind funclet.
 template void TArray<TSpawnLocation>::SetLength(int, TSpawnLocation const&);
 // FUNCTION: SHH 0x10279410 ?Remove@?$TArray@UTSpawnLocation@@@@QAE_NH@Z
 template bool TArray<TSpawnLocation>::Remove(int);
@@ -2946,7 +2946,7 @@ template bool TArray<TSpawnLocation>::Remove(int);
 template void TArray<TSpawnLocation>::SetAllocLength(int);
 // FUNCTION: SHH 0x10279600 ?Allocate@?$TArray@UTSpawnLocation@@@@CAPAUTSpawnLocation@@H@Z
 template TSpawnLocation* TArray<TSpawnLocation>::Allocate(int);
-// STUB: SHH 0x10279650 ??$UninitializedCopy@PAUTSpawnLocation@@PAU1@@opt@@YAXPAUTSpawnLocation@@00@Z // The aligned spawn-location copy loop has a differing exception unwind funclet.
+// FUNCTION: SHH 0x10279650 ??$UninitializedCopy@PAUTSpawnLocation@@PAU1@@opt@@YAXPAUTSpawnLocation@@00@Z // The aligned spawn-location copy loop has a differing exception unwind funclet.
 template void opt::UninitializedCopy<TSpawnLocation*, TSpawnLocation*>(TSpawnLocation*, TSpawnLocation*, TSpawnLocation*);
 // FUNCTION: SHH 0x10279720 ?SetLength@?$TArray@UTCharacterTemplate@@@@QAEXHABUTCharacterTemplate@@@Z
 template void TArray<TCharacterTemplate>::SetLength(int, TCharacterTemplate const&);
@@ -3129,7 +3129,7 @@ template void TArray<TSpawnEngine>::SetAllocLength(int);
 template TSpawnEngine* TArray<TSpawnEngine>::Allocate(int);
 // FUNCTION: SHH 0x1027e790 ??$UninitializedCopy@PAUTSpawnEngine@@PAU1@@opt@@YAXPAUTSpawnEngine@@00@Z
 template void opt::UninitializedCopy<TSpawnEngine*, TSpawnEngine*>(TSpawnEngine*, TSpawnEngine*, TSpawnEngine*);
-// STUB: SHH 0x1027e860 ??$MoveOpt@PAUTSpawnLocation@@PAU1@@detail@opt@@YAXPAUTSpawnLocation@@00U?$IsPODTag@$0A@@01@@Z // The aligned spawn-location element move still differs in its temporary layout.
+// FUNCTION: SHH 0x1027e860 ??$MoveOpt@PAUTSpawnLocation@@PAU1@@detail@opt@@YAXPAUTSpawnLocation@@00U?$IsPODTag@$0A@@01@@Z // The aligned spawn-location element move still differs in its temporary layout.
 template void opt::detail::MoveOpt<TSpawnLocation*, TSpawnLocation*>(TSpawnLocation*, TSpawnLocation*, TSpawnLocation*, opt::detail::IsPODTag<false>);
 // FUNCTION: SHH 0x1027e930 ?SetAllocLength@?$TArray@UTCharacterTemplate@@@@QAEXH@Z
 template void TArray<TCharacterTemplate>::SetAllocLength(int);

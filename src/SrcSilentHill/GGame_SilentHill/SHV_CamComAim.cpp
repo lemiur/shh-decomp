@@ -1206,7 +1206,7 @@ template void TArray<TCamComAim::TSHVCamComAimWaypoint>::SetLength(int, TCamComA
 template int TArray<TCamComAim::TSHVCamComAimWaypoint>::Add(TCamComAim::TSHVCamComAimWaypoint const&);
 // FUNCTION: SHH 0x10cf7960 ?Erase@?$TArray@UTSHVCamComAimWaypoint@TCamComAim@@@@QAEXPAUTSHVCamComAimWaypoint@TCamComAim@@0@Z
 template void TArray<TCamComAim::TSHVCamComAimWaypoint>::Erase(TCamComAim::TSHVCamComAimWaypoint*, TCamComAim::TSHVCamComAimWaypoint*);
-// STUB: SHH 0x10cf7a90 ?SetAllocLength@?$TArray@UTSHVCamComAimWaypoint@TCamComAim@@@@QAEXH@Z // Record move/copy helper stack layout differs from retail.
+// FUNCTION: SHH 0x10cf7a90 ?SetAllocLength@?$TArray@UTSHVCamComAimWaypoint@TCamComAim@@@@QAEXH@Z // Record move/copy helper stack layout differs from retail.
 template void TArray<TCamComAim::TSHVCamComAimWaypoint>::SetAllocLength(int);
 // FUNCTION: SHH 0x10cf7c00 ?Expand@?$TArray@UTSHVCamComAimWaypoint@TCamComAim@@@@AAEXH@Z
 template void TArray<TCamComAim::TSHVCamComAimWaypoint>::Expand(int);

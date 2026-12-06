@@ -282,17 +282,17 @@ public:
 	int GetEndpoint2BoneIndex() { return m_boneIndex2; }
 	const TVector& GetEndpoint1() { return m_ep1; }
 	const TVector& GetEndpoint2() { return m_ep2; }
-	TBoundCapsuleCylinderSetupData(unsigned int groupdID, const TMatrix4& offset, float radius, bool bBoundToAttachment, TIDString name1, TIDString name2, IObject* pOwner, PHYSICS_CLASS myClass, bool bStartBoundUpdate) // STUB: SHH 0x10573f90
+	TBoundCapsuleCylinderSetupData(unsigned int groupdID, const TMatrix4& offset, float radius, bool bBoundToAttachment, TIDString name1, TIDString name2, IObject* pOwner, PHYSICS_CLASS myClass, bool bStartBoundUpdate) // FUNCTION: SHH 0x10573f90
 		: TBoundSphereSetupData(groupdID, offset, radius, bBoundToAttachment, name1, pOwner, myClass, bStartBoundUpdate),
 		  m_pAttachment2(0), m_boneIndex2(-1), m_idsBoneOrAttachment2Name(name2), m_ep1(0.0f, 0.0f, 0.0f), m_ep2(0.0f, 0.0f, 0.0f), m_bEndPointConstructor(false)
 	{
 	}
-	TBoundCapsuleCylinderSetupData(unsigned int groupdID, const TMatrix4& offset, float radius, const TVector& ep1, const TVector& ep2, IObject* pOwner, PHYSICS_CLASS myClass, bool bStartBoundUpdate) // STUB: SHH 0x10573dd0
+	TBoundCapsuleCylinderSetupData(unsigned int groupdID, const TMatrix4& offset, float radius, const TVector& ep1, const TVector& ep2, IObject* pOwner, PHYSICS_CLASS myClass, bool bStartBoundUpdate) // FUNCTION: SHH 0x10573dd0
 		: TBoundSphereSetupData(groupdID, radius, offset, pOwner, myClass, bStartBoundUpdate),
 		  m_pAttachment2(0), m_boneIndex2(-1), m_idsBoneOrAttachment2Name(TIDStringLiteral("THISISANINVALIDBOUNDNAME")), m_ep1(ep1), m_ep2(ep2), m_bEndPointConstructor(false)
 	{
 	}
-	TBoundCapsuleCylinderSetupData(bool bBoundToAttachment, TIDString name, unsigned int groupdID, const TMatrix4& offset, float radius, const TVector& ep1, const TVector& ep2, IObject* pOwner, PHYSICS_CLASS myClass, bool bStartBoundUpdate) // STUB: SHH 0x10573880
+	TBoundCapsuleCylinderSetupData(bool bBoundToAttachment, TIDString name, unsigned int groupdID, const TMatrix4& offset, float radius, const TVector& ep1, const TVector& ep2, IObject* pOwner, PHYSICS_CLASS myClass, bool bStartBoundUpdate) // FUNCTION: SHH 0x10573880
 		: TBoundSphereSetupData(groupdID, radius, offset, pOwner, myClass, bStartBoundUpdate),
 		  m_pAttachment2(0), m_boneIndex2(-1), m_idsBoneOrAttachment2Name(TIDStringLiteral("THISISANINVALIDBOUNDNAME")), m_ep1(ep1), m_ep2(ep2), m_bEndPointConstructor(true)
 	{
@@ -307,11 +307,11 @@ protected:
 	virtual hkpShape* CreateShape(); // override, havokcharacterphysics.cpp:692
 public:
 	RTTI_DECLARE_NO_ID(TBoundCapsuleSetupData, physics::TBoundCapsuleCylinderSetupData) // FUNCTION: SHH 0x105742f0 // FUNCTION: SHH 0x10574320 // FUNCTION: SHH 0x105743a0 // FUNCTION: SHH 0x105743d0
-	TBoundCapsuleSetupData(unsigned int groupdID, const TMatrix4& offset, float radius, bool bBoundToAttachment, TIDString name1, TIDString name2, IObject* pOwner, PHYSICS_CLASS myClass, bool bStartBoundUpdate) // STUB: SHH 0x10574490
+	TBoundCapsuleSetupData(unsigned int groupdID, const TMatrix4& offset, float radius, bool bBoundToAttachment, TIDString name1, TIDString name2, IObject* pOwner, PHYSICS_CLASS myClass, bool bStartBoundUpdate) // FUNCTION: SHH 0x10574490
 		: TBoundCapsuleCylinderSetupData(groupdID, offset, radius, bBoundToAttachment, name1, name2, pOwner, myClass, bStartBoundUpdate)
 	{
 	}
-	TBoundCapsuleSetupData(unsigned int groupdID, float radius, const TMatrix4& offset, const TVector& ep1, const TVector& ep2, IObject* pOwner, PHYSICS_CLASS myClass, bool bStartBoundUpdate) // STUB: SHH 0x10574430
+	TBoundCapsuleSetupData(unsigned int groupdID, float radius, const TMatrix4& offset, const TVector& ep1, const TVector& ep2, IObject* pOwner, PHYSICS_CLASS myClass, bool bStartBoundUpdate) // FUNCTION: SHH 0x10574430
 		: TBoundCapsuleCylinderSetupData(groupdID, offset, radius, ep1, ep2, pOwner, myClass, bStartBoundUpdate)
 	{
 	}
@@ -327,11 +327,11 @@ protected:
 	virtual hkpShape* CreateShape(); // override, havokcharacterphysics.cpp:706
 public:
 	RTTI_DECLARE_NO_ID(TBoundCylinderSetupData, physics::TBoundCapsuleCylinderSetupData) // FUNCTION: SHH 0x10573c90 // FUNCTION: SHH 0x10573cc0 // FUNCTION: SHH 0x10573d40 // FUNCTION: SHH 0x10573d70
-	TBoundCylinderSetupData(unsigned int groupdID, const TMatrix4& offset, float radius, bool bBoundToAttachment, TIDString name1, TIDString name2, IObject* pOwner, PHYSICS_CLASS myClass, bool bStartBoundUpdate) // STUB: SHH 0x10574210
+	TBoundCylinderSetupData(unsigned int groupdID, const TMatrix4& offset, float radius, bool bBoundToAttachment, TIDString name1, TIDString name2, IObject* pOwner, PHYSICS_CLASS myClass, bool bStartBoundUpdate) // FUNCTION: SHH 0x10574210
 		: TBoundCapsuleCylinderSetupData(groupdID, offset, radius, bBoundToAttachment, name1, name2, pOwner, myClass, bStartBoundUpdate)
 	{
 	}
-	TBoundCylinderSetupData(unsigned int groupdID, float radius, const TMatrix4& offset, const TVector& ep1, const TVector& ep2, IObject* pOwner, PHYSICS_CLASS myClass, bool bStartBoundUpdate) // STUB: SHH 0x10573f30
+	TBoundCylinderSetupData(unsigned int groupdID, float radius, const TMatrix4& offset, const TVector& ep1, const TVector& ep2, IObject* pOwner, PHYSICS_CLASS myClass, bool bStartBoundUpdate) // FUNCTION: SHH 0x10573f30
 		: TBoundCapsuleCylinderSetupData(groupdID, offset, radius, ep1, ep2, pOwner, myClass, bStartBoundUpdate)
 	{
 	}

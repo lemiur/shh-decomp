@@ -2628,7 +2628,7 @@ template void TArray<TPrimaryFocus>::SetLength(int, TPrimaryFocus const&);
 template int TArray<TPrimaryFocus>::Add(TPrimaryFocus const&);
 // FUNCTION: SHH 0x10487320 ??$rtti_cast@U?$TProperty_GroupList@UTPrimaryFocus@@@@@@YAPAU?$TProperty_GroupList@UTPrimaryFocus@@@@PAUTRTTI@@@Z
 template TProperty_GroupList<TPrimaryFocus>* rtti_cast<TProperty_GroupList<TPrimaryFocus> >(TRTTI*);
-// STUB: SHH 0x10487730 ?SetAllocLength@?$TArray@UTPrimaryFocus@@@@QAEXH@Z // The TPrimaryFocus allocator path differs.
+// FUNCTION: SHH 0x10487730 ?SetAllocLength@?$TArray@UTPrimaryFocus@@@@QAEXH@Z // The TPrimaryFocus allocator path differs.
 template void TArray<TPrimaryFocus>::SetAllocLength(int);
 // FUNCTION: SHH 0x10487890 ?Expand@?$TArray@UTPrimaryFocus@@@@AAEXH@Z
 template void TArray<TPrimaryFocus>::Expand(int);

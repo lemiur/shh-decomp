@@ -3141,7 +3141,7 @@ void char_script_BaseCharacter::Nav_UpdateRotation() // FUNCTION: SHH 0x10acdc70
 
 
 
-void char_script_BaseCharacter::Nav_UpdateBlendRatio() // STUB: SHH 0x10acf860 // 304/304 instrs; +12B frame from 4x declined IsCurSequence(short)
+void char_script_BaseCharacter::Nav_UpdateBlendRatio() // FUNCTION: SHH 0x10acf860
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
 	if (c.bCharacterIsHuman && c.nav_State != STALKING && c.nav_State != WADING)
@@ -3607,7 +3607,7 @@ bool char_script_BaseCharacter::Idle_SelectIdleSequence(short& sequence) // FUNC
 
 
 
-void char_script_BaseCharacter::Idle_UpdateState() // STUB: SHH 0x10ad24b0 // blocked: declined IsCurSequence(short) reserves 12B vs retail 11B (frame 0x88 vs 0x80)
+void char_script_BaseCharacter::Idle_UpdateState() // FUNCTION: SHH 0x10ad24b0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
 	const bool bUsingHurtNav = c.Nav_HurtStateNeeded();

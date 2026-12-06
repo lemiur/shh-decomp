@@ -1772,7 +1772,7 @@ void TGO::ResetCamera(float resetTime) // FUNCTION: SHH 0x102153e0 // Awaiting b
 
 
 
-bool TGO::TestCollision_LineTrace(physics::tests::TWorldTraceOutput& output, const TVector& p1, const TVector& p2, float radius, unsigned int physicsClass, IObject** pHitObject, TArray<IObject*>* pdpIgnore) // STUB: SHH 0x10215400 // Retail frame reserves 0x50 more bytes (2x 0x28 from declined TVector::ValidNumbers inline); all instructions match.
+bool TGO::TestCollision_LineTrace(physics::tests::TWorldTraceOutput& output, const TVector& p1, const TVector& p2, float radius, unsigned int physicsClass, IObject** pHitObject, TArray<IObject*>* pdpIgnore) // FUNCTION: SHH 0x10215400
 {
 	ASSERTMSG((p1).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", (p1).x, (p1).y, (p1).z, __LINE__, __FILE__));
 	ASSERTMSG((p2).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", (p2).x, (p2).y, (p2).z, __LINE__, __FILE__));
@@ -1794,7 +1794,7 @@ bool TGO::TestCollision_LineTrace(physics::tests::TWorldTraceOutput& output, con
 
 
 
-bool TGO::ProjectileLineTrace(TArray<physics::tests::TWorldTraceOutput>& dOutputs, const TVector& p1, const TVector& p2, float radius, unsigned int physicsClass, TArray<IObject*>* pdpObjectsHits, TArray<IObject*>* pdpIgnore) // STUB: SHH 0x10215600 // Retail frame reserves 0x50 more bytes (2x 0x28 from declined TVector::ValidNumbers inline); all instructions match.
+bool TGO::ProjectileLineTrace(TArray<physics::tests::TWorldTraceOutput>& dOutputs, const TVector& p1, const TVector& p2, float radius, unsigned int physicsClass, TArray<IObject*>* pdpObjectsHits, TArray<IObject*>* pdpIgnore) // FUNCTION: SHH 0x10215600
 {
 	ASSERTMSG((p1).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", (p1).x, (p1).y, (p1).z, __LINE__, __FILE__));
 	ASSERTMSG((p2).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", (p2).x, (p2).y, (p2).z, __LINE__, __FILE__));
@@ -1855,7 +1855,7 @@ bool TGO::TestCollision_LineTrace(TCollision& coll, const TVector& p1, const TVe
 
 
 
-bool TGO::TestCollision_LineTrace(IObject* pTestAgainst, physics::tests::TWorldTraceOutput& output, const TVector& p1, const TVector& p2, float radius, unsigned int nPhysicsClassesToTestFor, bool bCollideIfGhosted) // STUB: SHH 0x10215aa0 // Retail frame reserves 0x50 more bytes (2x 0x28 from declined TVector::ValidNumbers inline); all instructions match.
+bool TGO::TestCollision_LineTrace(IObject* pTestAgainst, physics::tests::TWorldTraceOutput& output, const TVector& p1, const TVector& p2, float radius, unsigned int nPhysicsClassesToTestFor, bool bCollideIfGhosted) // FUNCTION: SHH 0x10215aa0
 {
 	ASSERTMSG((p1).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", (p1).x, (p1).y, (p1).z, __LINE__, __FILE__));
 	ASSERTMSG((p2).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", (p2).x, (p2).y, (p2).z, __LINE__, __FILE__));

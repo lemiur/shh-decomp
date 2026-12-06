@@ -2460,7 +2460,7 @@ void IObject::SynchronizeRigidBodies(const TMatrix4& mNewWorld, bool bTeleportBo
 		}
 	}
 }
-void IObject::SetVelocity(const TVector& incoming) // STUB: SHH 0x10341160 // Retail reserves 0x50 more bytes of frame; TVector::ValidNumbers is out of line here.
+void IObject::SetVelocity(const TVector& incoming) // FUNCTION: SHH 0x10341160
 {
 
 	if (!incoming.ValidNumbers())

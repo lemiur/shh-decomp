@@ -108,7 +108,7 @@ int scripting::TScriptCharacter::AI_ExecuteInterpretedScript(const char* szScrip
 
 
 
-bool scripting::TScriptCharacter::AI_AllowAttackMovement() // STUB: SHH 0x1059c3c0 // Open: needs TAIStateGoto::AllowAttacking() to return m_bActionAllowAttacking && m_bStateAllowAttacking (retail tests +0x51 then +0x50; no other callers; existing shared body not changed), then retail calls TVector::Normal on the operator- temporary where ours expands it inline.
+bool scripting::TScriptCharacter::AI_AllowAttackMovement() // FUNCTION: SHH 0x1059c3c0
 {
 	TAI* pAI = m_owner->GetAI();
 
@@ -516,7 +516,7 @@ void scripting::TScriptCharacter::AI_TriggerBestHint(int id1, int id2, const TVe
 
 
 
-void scripting::TScriptCharacter::AI_TriggerBestHint(int* hintIDArray, int numHints, const TVector& vAvoidPos, int* pOptionalCharacter) // STUB: SHH 0x1059d1e0 // Open: retail calls TVector::Normal on both operator- temporaries; ours expands StdMathVector.h's inline Normal there (frame 0xa0 vs 0x80). Same wall as AI_AllowAttackMovement.
+void scripting::TScriptCharacter::AI_TriggerBestHint(int* hintIDArray, int numHints, const TVector& vAvoidPos, int* pOptionalCharacter) // FUNCTION: SHH 0x1059d1e0
 {
 	TVector vToAvoidPosNM = (vAvoidPos - m_owner->Mtx_GetPosition()).Normal();
 

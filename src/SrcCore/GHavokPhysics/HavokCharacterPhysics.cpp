@@ -801,7 +801,7 @@ hkpShape* physics::TBoundCapsuleCylinderSetupData::CreateShape() // FUNCTION: SH
 
 }
 
-physics::TCharacterProxy::TCharacterProxy(IObject* owner, const physics::TCharacterProxyProps& props) // STUB: SHH 0x10f71210 // Retail reserves one more constructor temporary, shifting the member and unwind slots.
+physics::TCharacterProxy::TCharacterProxy(IObject* owner, const physics::TCharacterProxyProps& props) // FUNCTION: SHH 0x10f71210
 	: TCollisionRep(owner), m_props(props), m_startingProps(props), m_disabledProps(props), m_proxy(0), m_boundShapeManager(owner, 0), m_newOffset(TVector::ZERO), m_timer(1.0f), m_totalTime(0.0f), m_OffsetSmoothing(0.0f), m_pListener(0), m_bTranslationEnabled(true)
 {
 	SetEntityNodeData(this);

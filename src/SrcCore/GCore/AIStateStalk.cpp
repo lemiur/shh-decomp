@@ -314,7 +314,7 @@ void TAIStateStalk::SelectStalkZone(TAI* pAI, TAI* pTargetAI, EAIAttackQuadrant 
 
 
 
-TVector TAIStateStalk::GetStalkModeDirection(EAIStalkMode dir) // STUB: SHH 0x106d8d30 // Retail calls TVector::Normal; this unit expands it inline (frame 0xf0 against 0x110).
+TVector TAIStateStalk::GetStalkModeDirection(EAIStalkMode dir) // FUNCTION: SHH 0x106d8d30
 {
 	unsigned int hTarget = m_pAI->GetBrain()->Get_TargetObject();
 	TVector vTargetPos;

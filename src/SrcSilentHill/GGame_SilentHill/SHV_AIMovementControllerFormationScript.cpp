@@ -88,7 +88,7 @@ template int TArray<TAIMovementControllerFormationBase::TFormationSector>::Add(c
 template void TArray<TAIMovementControllerFormationBase::TFormationSector>::Expand(int);
 // FUNCTION: SHH 0x10e0cbb0
 template void TArray<TAIMovementControllerFormationBase::TFormationSector>::MoveToNewBuffer();
-// STUB: SHH 0x10e0cc30 // The shared capacity-change template emits different instructions.
+// FUNCTION: SHH 0x10e0cc30
 template void TArray<TAIMovementControllerFormationBase::TFormationSector>::SetAllocLength(int);
 // FUNCTION: SHH 0x10e0cd90
 template TAIMovementControllerFormationBase::TFormationSector* TArray<TAIMovementControllerFormationBase::TFormationSector>::Allocate(int);

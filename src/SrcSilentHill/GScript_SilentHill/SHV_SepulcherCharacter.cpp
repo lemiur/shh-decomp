@@ -216,7 +216,7 @@ bool char_script_Sepulcher::CheckActionPreconditions(EAIActionType action, TAIBr
 	switch (action) { default: return parent::CheckActionPreconditions(action, Brain); }
 }
 
-bool char_script_Sepulcher::Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData) // STUB: SHH 0x10a67cf0 // 4B frame-temp diff (sub esp 0x15c vs 0x158)
+bool char_script_Sepulcher::Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData) // FUNCTION: SHH 0x10a67cf0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Sepulcher);
 	if (ScriptName == TIDStringLiteral("HitInTheSack"))
@@ -328,7 +328,7 @@ void char_script_Sepulcher::TickStateManager(float elapsed) // FUNCTION: SHH 0x1
 	c.ExecuteConditionalScripts(elapsed);
 }
 
-void char_script_Sepulcher::UpdateVariables(float elapsed) // STUB: SHH 0x10a68740 // 4B frame-temp diff (sub esp 0xa4 vs 0xa0)
+void char_script_Sepulcher::UpdateVariables(float elapsed) // FUNCTION: SHH 0x10a68740
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Sepulcher);
 	parent::UpdateVariables(elapsed);

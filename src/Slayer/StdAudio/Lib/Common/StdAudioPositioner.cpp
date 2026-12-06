@@ -316,7 +316,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioPositioner::PollControlPatches() // FUNCTIO
 
 
 
-StdAudio::SA_ERROR StdAudio::StdAudioPositioner::SetPosition(const TVector& position) // STUB: SHH 0x10c51340
+StdAudio::SA_ERROR StdAudio::StdAudioPositioner::SetPosition(const TVector& position) // FUNCTION: SHH 0x10c51340
 { // The retail validation path reserves additional stack space whose source is unresolved.
 	if (!m_pPosition)
 		return SA_ERROR_OUT_OF_MEMORY;

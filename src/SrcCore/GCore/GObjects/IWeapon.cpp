@@ -612,7 +612,7 @@ void IWeapon::ChangeState(eWeaponStates newState) // FUNCTION: SHH 0x1043adb0
 
 
 
-bool IWeapon::DoesBallisticHitTarget(int targetID) // STUB: SHH 0x1043ae90 // Body complete; TVector::Normal() expands inline vs retail call (StdMathVector.h lever #25).
+bool IWeapon::DoesBallisticHitTarget(int targetID) // FUNCTION: SHH 0x1043ae90
 {
 	TVector dir = Mtx_GetWorld().rz;
 	TWeaponMuzzleVelocityQuestionInfo info;

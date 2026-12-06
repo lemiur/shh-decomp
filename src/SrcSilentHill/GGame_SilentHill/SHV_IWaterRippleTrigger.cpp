@@ -865,7 +865,7 @@ template void TArray<TWaterRippleCharacterData>::Erase(TWaterRippleCharacterData
 template void TArray<TWaterRippleCharacterData>::Expand(int);
 // FUNCTION: SHH 0x10e41dd0 ?MoveToNewBuffer@?$TArray@UTWaterRippleCharacterData@@@@AAEXXZ
 template void TArray<TWaterRippleCharacterData>::MoveToNewBuffer();
-// STUB: SHH 0x10e43180 ?SetAllocLength@?$TArray@UTWaterRippleCharacterData@@@@QAEXH@Z
+// FUNCTION: SHH 0x10e43180 ?SetAllocLength@?$TArray@UTWaterRippleCharacterData@@@@QAEXH@Z
 template void TArray<TWaterRippleCharacterData>::SetAllocLength(int);
 // FUNCTION: SHH 0x10e432e0 ?Allocate@?$TArray@UTWaterRippleCharacterData@@@@CAPAUTWaterRippleCharacterData@@H@Z
 template TWaterRippleCharacterData* TArray<TWaterRippleCharacterData>::Allocate(int);

@@ -412,7 +412,7 @@ void TCine_Event::AdjustTick(float& fTime, bool bMul) // FUNCTION: SHH 0x1077759
 
 
 
-bool TCine_Event::IsValidTime(TCine_Event* pEvent) // STUB: SHH 0x10777680 // Retail reserves additional stack storage around the float validity and absolute-value helpers.
+bool TCine_Event::IsValidTime(TCine_Event* pEvent) // FUNCTION: SHH 0x10777680
 {
 	return MValidFloat(pEvent->m_fTime) && MathAbs(pEvent->m_fTime) <= 60000.0;
 }

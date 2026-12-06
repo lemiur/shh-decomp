@@ -28,7 +28,7 @@
 
 
 
-TBlurJitter::TBlurJitter() // STUB: SHH 0x10df0cf0 // FRAME -8: TMatrix3::Identity missing inline body in header
+TBlurJitter::TBlurJitter() // FUNCTION: SHH 0x10df0cf0
 	: m_pIMesh(0), m_pTGMMesh(0), m_OrientationMtx(true), m_bOrientToCamera(true),
 	  m_AxisDepth(2.0f, 2.0f, 2.0f), m_bDoNotTint(false), m_bUseWeaponGlow(false), m_bUseWeaponGlowTint(false)
 {

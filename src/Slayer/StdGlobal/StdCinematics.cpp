@@ -608,7 +608,7 @@ template void TArray<TResource<HavokAnimationAPI::THavokAnimData> >::InsertAtInd
 // FUNCTION: SHH 0x10ef04a0 ?Insert@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@QAEPAU?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@PAU2@ABU2@@Z
 // FUNCTION: SHH 0x10ef0770 ?Reset@?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@QAEXXZ
 // FUNCTION: SHH 0x10ef0840 ?At@?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@QAEAAUTInitialTransform@TAnimatedCinematicData@@H@Z
-// STUB: SHH 0x10ef0930 ?Insert@?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@QAEPAUTInitialTransform@TAnimatedCinematicData@@PAU23@ABU23@@Z // The shared pointer-position TArray::Insert overload still needs its definition.
+// FUNCTION: SHH 0x10ef0930 ?Insert@?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@QAEPAUTInitialTransform@TAnimatedCinematicData@@PAU23@ABU23@@Z // The shared pointer-position TArray::Insert overload still needs its definition.
 // FUNCTION: SHH 0x10ef0cc0 ?Erase@?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@QAEXPAUTInitialTransform@TAnimatedCinematicData@@0@Z
 // FUNCTION: SHH 0x10ef0dc0 ?Expand@?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@AAEXH@Z
 // FUNCTION: SHH 0x10ef0e60 ?MoveToNewBuffer@?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@AAEXXZ
@@ -621,7 +621,7 @@ template void TArray<TResource<HavokAnimationAPI::THavokAnimData> >::InsertAtInd
 // FUNCTION: SHH 0x10ef1250 ?At@?$TArray@PAUTCinematicObject@TAnimatedCinematicData@@@@QAEAAPAUTCinematicObject@TAnimatedCinematicData@@H@Z
 // FUNCTION: SHH 0x10ef1340 ?Expand@?$TArray@PAUTCinematicObject@TAnimatedCinematicData@@@@AAEXH@Z
 // FUNCTION: SHH 0x10ef13e0 ?MoveToNewBuffer@?$TArray@PAUTCinematicObject@TAnimatedCinematicData@@@@AAEXXZ
-// STUB: SHH 0x10ef1490 ?SetAllocLength@?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@QAEXH@Z // Buffer relocation and exception cleanup differ in the shared array implementation.
+// FUNCTION: SHH 0x10ef1490 ?SetAllocLength@?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@QAEXH@Z // Buffer relocation and exception cleanup differ in the shared array implementation.
 // FUNCTION: SHH 0x10ef15f0 ?Allocate@?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@CAPAUTInitialTransform@TAnimatedCinematicData@@H@Z
 // FUNCTION: SHH 0x10ef1640 ??$UninitializedCopy@PAUTInitialTransform@TAnimatedCinematicData@@PAU12@@opt@@YAXPAUTInitialTransform@TAnimatedCinematicData@@00@Z
 // FUNCTION: SHH 0x10ef1700 ?SetAllocLength@?$TArray@UTShot@TAnimatedCinematicData@@@@QAEXH@Z

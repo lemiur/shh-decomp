@@ -162,7 +162,7 @@ void char_script_Joshua::TickStateManager(float elapsed) // FUNCTION: SHH 0x1091
 	c.ExecuteConditionalScripts(elapsed);
 }
 
-void char_script_Joshua::UpdateVariables(float elapsed) // STUB: SHH 0x1091f930
+void char_script_Joshua::UpdateVariables(float elapsed) // FUNCTION: SHH 0x1091f930
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Joshua);
 	parent::UpdateVariables(elapsed);

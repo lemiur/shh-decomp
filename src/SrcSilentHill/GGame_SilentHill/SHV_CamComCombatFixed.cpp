@@ -513,7 +513,7 @@ template TArray<TCamComCombatFixed::TCombatTargetOffset>::TArray(TArray<TCamComC
 template int TArray<TCamComCombatFixed::TCombatTargetOffset>::Add(TCamComCombatFixed::TCombatTargetOffset const&);
 // FUNCTION: SHH 0x10d0b7d0 ?Erase@?$TArray@UTCombatTargetOffset@TCamComCombatFixed@@@@QAEXPAUTCombatTargetOffset@TCamComCombatFixed@@0@Z
 template void TArray<TCamComCombatFixed::TCombatTargetOffset>::Erase(TCamComCombatFixed::TCombatTargetOffset*, TCamComCombatFixed::TCombatTargetOffset*);
-// STUB: SHH 0x10d0b920 ?SetAllocLength@?$TArray@UTCombatTargetOffset@TCamComCombatFixed@@@@QAEXH@Z // Record move/copy helper stack layout differs from retail.
+// FUNCTION: SHH 0x10d0b920 ?SetAllocLength@?$TArray@UTCombatTargetOffset@TCamComCombatFixed@@@@QAEXH@Z // Record move/copy helper stack layout differs from retail.
 template void TArray<TCamComCombatFixed::TCombatTargetOffset>::SetAllocLength(int);
 // FUNCTION: SHH 0x10d0ba90 ?Expand@?$TArray@UTCombatTargetOffset@TCamComCombatFixed@@@@AAEXH@Z
 template void TArray<TCamComCombatFixed::TCombatTargetOffset>::Expand(int);

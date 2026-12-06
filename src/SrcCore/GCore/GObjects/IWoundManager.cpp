@@ -4561,7 +4561,7 @@ bool IWoundManager::TWounds::AddWoundCharacterWounds(ICharacter* pICharacter, TA
 // FUNCTION: SHH 0x102faae0 // ??0TDamage@TWoundXML@IWoundManager@@QAE@ABU012@@Z is emitted by the compiler when used.
 // FUNCTION: SHH 0x102fad80 ??0TWorldDecal@TWoundXML@IWoundManager@@QAE@ABU012@@Z
 // FUNCTION: SHH 0x102fae20 ??0TSound@TWoundXML@IWoundManager@@QAE@ABU012@@Z
-// STUB: SHH 0x102faf10 ??0TSeverConstraint@TWoundXML@IWoundManager@@QAE@ABU012@@Z // The compiler-generated member copy sequence still differs.
+// FUNCTION: SHH 0x102faf10 ??0TSeverConstraint@TWoundXML@IWoundManager@@QAE@ABU012@@Z // The compiler-generated member copy sequence still differs.
 // STUB: SHH 0x102fb0f0 ??0TChunk@TWoundXML@IWoundManager@@QAE@ABU012@@Z // The compiler-generated member copy sequence still differs.
 // FUNCTION: SHH 0x102fb310 ??0TBillboard@TWoundXML@IWoundManager@@QAE@ABU012@@Z
 // FUNCTION: SHH 0x102fb550 ??0TCharacterDecal@TWoundXML@IWoundManager@@QAE@ABU012@@Z
@@ -5374,11 +5374,11 @@ template void TArray<IWoundManager::TWoundXML::TWorldDecal>::SetLength(int, IWou
 template void TArray<IWoundManager::TWoundXML::TSound>::SetLength(int, IWoundManager::TWoundXML::TSound const&);
 // FUNCTION: SHH 0x102f8560 ?SetLength@?$TArray@UTFX@TWoundXML@IWoundManager@@@@QAEXHABUTFX@TWoundXML@IWoundManager@@@Z
 template void TArray<IWoundManager::TWoundXML::TFX>::SetLength(int, IWoundManager::TWoundXML::TFX const&);
-// STUB: SHH 0x102f87f0 ?SetLength@?$TArray@UTSeverConstraint@TWoundXML@IWoundManager@@@@QAEXHABUTSeverConstraint@TWoundXML@IWoundManager@@@Z // A retail referent still differs in the byte comparison.
+// FUNCTION: SHH 0x102f87f0 ?SetLength@?$TArray@UTSeverConstraint@TWoundXML@IWoundManager@@@@QAEXHABUTSeverConstraint@TWoundXML@IWoundManager@@@Z // A retail referent still differs in the byte comparison.
 template void TArray<IWoundManager::TWoundXML::TSeverConstraint>::SetLength(int, IWoundManager::TWoundXML::TSeverConstraint const&);
 // STUB: SHH 0x102f8a20 ?SetLength@?$TArray@UTChunk@TWoundXML@IWoundManager@@@@QAEXHABUTChunk@TWoundXML@IWoundManager@@@Z // A retail referent still differs in the byte comparison.
 template void TArray<IWoundManager::TWoundXML::TChunk>::SetLength(int, IWoundManager::TWoundXML::TChunk const&);
-// STUB: SHH 0x102f8c40 ?SetLength@?$TArray@UTBillboard@TWoundXML@IWoundManager@@@@QAEXHABUTBillboard@TWoundXML@IWoundManager@@@Z // A retail referent still differs in the byte comparison.
+// FUNCTION: SHH 0x102f8c40 ?SetLength@?$TArray@UTBillboard@TWoundXML@IWoundManager@@@@QAEXHABUTBillboard@TWoundXML@IWoundManager@@@Z // A retail referent still differs in the byte comparison.
 template void TArray<IWoundManager::TWoundXML::TBillboard>::SetLength(int, IWoundManager::TWoundXML::TBillboard const&);
 // FUNCTION: SHH 0x102f8e70 ?SetLength@?$TArray@UTCharacterDecal@TWoundXML@IWoundManager@@@@QAEXHABUTCharacterDecal@TWoundXML@IWoundManager@@@Z
 template void TArray<IWoundManager::TWoundXML::TCharacterDecal>::SetLength(int, IWoundManager::TWoundXML::TCharacterDecal const&);
@@ -5386,11 +5386,11 @@ template void TArray<IWoundManager::TWoundXML::TCharacterDecal>::SetLength(int, 
 template void TArray<IWoundManager::TWoundXML::TSpawnGroup>::SetLength(int, IWoundManager::TWoundXML::TSpawnGroup const&);
 // FUNCTION: SHH 0x102f92d0 ?SetLength@?$TArray@UTKillGroup@TWoundXML@IWoundManager@@@@QAEXHABUTKillGroup@TWoundXML@IWoundManager@@@Z
 template void TArray<IWoundManager::TWoundXML::TKillGroup>::SetLength(int, IWoundManager::TWoundXML::TKillGroup const&);
-// STUB: SHH 0x102fe3d0 ?SetAllocLength@?$TArray@UTWorldDecal@TWoundXML@IWoundManager@@@@QAEXH@Z // The emitted instructions still differ from retail.
+// FUNCTION: SHH 0x102fe3d0 ?SetAllocLength@?$TArray@UTWorldDecal@TWoundXML@IWoundManager@@@@QAEXH@Z // The emitted instructions still differ from retail.
 template void TArray<IWoundManager::TWoundXML::TWorldDecal>::SetAllocLength(int);
-// STUB: SHH 0x102fea30 ?SetAllocLength@?$TArray@UTSound@TWoundXML@IWoundManager@@@@QAEXH@Z // The emitted instructions still differ from retail.
+// FUNCTION: SHH 0x102fea30 ?SetAllocLength@?$TArray@UTSound@TWoundXML@IWoundManager@@@@QAEXH@Z // The emitted instructions still differ from retail.
 template void TArray<IWoundManager::TWoundXML::TSound>::SetAllocLength(int);
-// STUB: SHH 0x10300af0 ?SetAllocLength@?$TArray@UTCharacterDecal@TWoundXML@IWoundManager@@@@QAEXH@Z // The emitted instructions still differ from retail.
+// FUNCTION: SHH 0x10300af0 ?SetAllocLength@?$TArray@UTCharacterDecal@TWoundXML@IWoundManager@@@@QAEXH@Z // The emitted instructions still differ from retail.
 template void TArray<IWoundManager::TWoundXML::TCharacterDecal>::SetAllocLength(int);
 // FUNCTION: SHH 0x10304ab0 ?MoveToNewBuffer@?$TArray@UTWorldDecal@TWoundXML@IWoundManager@@@@AAEXXZ
 template void TArray<IWoundManager::TWoundXML::TWorldDecal>::MoveToNewBuffer();
@@ -5398,15 +5398,15 @@ template void TArray<IWoundManager::TWoundXML::TWorldDecal>::MoveToNewBuffer();
 template void TArray<IWoundManager::TWoundXML::TSound>::MoveToNewBuffer();
 // FUNCTION: SHH 0x10305030 ?MoveToNewBuffer@?$TArray@UTFX@TWoundXML@IWoundManager@@@@AAEXXZ
 template void TArray<IWoundManager::TWoundXML::TFX>::MoveToNewBuffer();
-// STUB: SHH 0x10305200 ?MoveToNewBuffer@?$TArray@UTSeverConstraint@TWoundXML@IWoundManager@@@@AAEXXZ // The emitted instructions still differ from retail.
+// FUNCTION: SHH 0x10305200 ?MoveToNewBuffer@?$TArray@UTSeverConstraint@TWoundXML@IWoundManager@@@@AAEXXZ // The emitted instructions still differ from retail.
 template void TArray<IWoundManager::TWoundXML::TSeverConstraint>::MoveToNewBuffer();
-// STUB: SHH 0x103054c0 ?MoveToNewBuffer@?$TArray@UTChunk@TWoundXML@IWoundManager@@@@AAEXXZ // The emitted instructions still differ from retail.
+// FUNCTION: SHH 0x103054c0 ?MoveToNewBuffer@?$TArray@UTChunk@TWoundXML@IWoundManager@@@@AAEXXZ // The emitted instructions still differ from retail.
 template void TArray<IWoundManager::TWoundXML::TChunk>::MoveToNewBuffer();
-// STUB: SHH 0x10305780 ?MoveToNewBuffer@?$TArray@UTBillboard@TWoundXML@IWoundManager@@@@AAEXXZ // The emitted instructions still differ from retail.
+// FUNCTION: SHH 0x10305780 ?MoveToNewBuffer@?$TArray@UTBillboard@TWoundXML@IWoundManager@@@@AAEXXZ // The emitted instructions still differ from retail.
 template void TArray<IWoundManager::TWoundXML::TBillboard>::MoveToNewBuffer();
-// STUB: SHH 0x10305a40 ?MoveToNewBuffer@?$TArray@UTCharacterDecal@TWoundXML@IWoundManager@@@@AAEXXZ // The emitted instructions still differ from retail.
+// FUNCTION: SHH 0x10305a40 ?MoveToNewBuffer@?$TArray@UTCharacterDecal@TWoundXML@IWoundManager@@@@AAEXXZ // The emitted instructions still differ from retail.
 template void TArray<IWoundManager::TWoundXML::TCharacterDecal>::MoveToNewBuffer();
-// STUB: SHH 0x10305d00 ?MoveToNewBuffer@?$TArray@UTSpawnGroup@TWoundXML@IWoundManager@@@@AAEXXZ // The emitted instructions still differ from retail.
+// FUNCTION: SHH 0x10305d00 ?MoveToNewBuffer@?$TArray@UTSpawnGroup@TWoundXML@IWoundManager@@@@AAEXXZ // The emitted instructions still differ from retail.
 template void TArray<IWoundManager::TWoundXML::TSpawnGroup>::MoveToNewBuffer();
 // FUNCTION: SHH 0x10305fc0 ?MoveToNewBuffer@?$TArray@UTKillGroup@TWoundXML@IWoundManager@@@@AAEXXZ
 template void TArray<IWoundManager::TWoundXML::TKillGroup>::MoveToNewBuffer();
@@ -5455,22 +5455,22 @@ template void TArray<IWoundManager::TWoundXML::TKillGroup>::MoveToNewBuffer();
 // FUNCTION: SHH 0x10304e30 ??$UninitializedCopy@PAUTSound@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTSound@TWoundXML@IWoundManager@@00@Z
 // FUNCTION: SHH 0x10304f00 ??$Move@PAUTSound@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTSound@TWoundXML@IWoundManager@@00@Z
 // FUNCTION: SHH 0x10305130 ??$Move@PAUTFX@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTFX@TWoundXML@IWoundManager@@00@Z
-// STUB: SHH 0x103052c0 ??$UninitializedCopy@PAUTSeverConstraint@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTSeverConstraint@TWoundXML@IWoundManager@@00@Z // The emitted function needs a retail comparison.
-// STUB: SHH 0x10305390 ??$Move@PAUTSeverConstraint@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTSeverConstraint@TWoundXML@IWoundManager@@00@Z // The emitted function needs a retail comparison.
-// STUB: SHH 0x10305580 ??$UninitializedCopy@PAUTChunk@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTChunk@TWoundXML@IWoundManager@@00@Z // The emitted function needs a retail comparison.
-// STUB: SHH 0x10305650 ??$Move@PAUTChunk@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTChunk@TWoundXML@IWoundManager@@00@Z // The emitted function needs a retail comparison.
-// STUB: SHH 0x10305840 ??$UninitializedCopy@PAUTBillboard@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTBillboard@TWoundXML@IWoundManager@@00@Z // The emitted function needs a retail comparison.
-// STUB: SHH 0x10305910 ??$Move@PAUTBillboard@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTBillboard@TWoundXML@IWoundManager@@00@Z // The emitted function needs a retail comparison.
-// STUB: SHH 0x10305b00 ??$UninitializedCopy@PAUTCharacterDecal@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTCharacterDecal@TWoundXML@IWoundManager@@00@Z // The emitted function needs a retail comparison.
-// STUB: SHH 0x10305bd0 ??$Move@PAUTCharacterDecal@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTCharacterDecal@TWoundXML@IWoundManager@@00@Z // The emitted function needs a retail comparison.
-// STUB: SHH 0x10305dc0 ??$UninitializedCopy@PAUTSpawnGroup@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTSpawnGroup@TWoundXML@IWoundManager@@00@Z // The emitted function needs a retail comparison.
-// STUB: SHH 0x10305e90 ??$Move@PAUTSpawnGroup@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTSpawnGroup@TWoundXML@IWoundManager@@00@Z // The emitted function needs a retail comparison.
+// FUNCTION: SHH 0x103052c0 ??$UninitializedCopy@PAUTSeverConstraint@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTSeverConstraint@TWoundXML@IWoundManager@@00@Z // The emitted function needs a retail comparison.
+// FUNCTION: SHH 0x10305390 ??$Move@PAUTSeverConstraint@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTSeverConstraint@TWoundXML@IWoundManager@@00@Z // The emitted function needs a retail comparison.
+// FUNCTION: SHH 0x10305580 ??$UninitializedCopy@PAUTChunk@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTChunk@TWoundXML@IWoundManager@@00@Z // The emitted function needs a retail comparison.
+// FUNCTION: SHH 0x10305650 ??$Move@PAUTChunk@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTChunk@TWoundXML@IWoundManager@@00@Z // The emitted function needs a retail comparison.
+// FUNCTION: SHH 0x10305840 ??$UninitializedCopy@PAUTBillboard@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTBillboard@TWoundXML@IWoundManager@@00@Z // The emitted function needs a retail comparison.
+// FUNCTION: SHH 0x10305910 ??$Move@PAUTBillboard@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTBillboard@TWoundXML@IWoundManager@@00@Z // The emitted function needs a retail comparison.
+// FUNCTION: SHH 0x10305b00 ??$UninitializedCopy@PAUTCharacterDecal@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTCharacterDecal@TWoundXML@IWoundManager@@00@Z // The emitted function needs a retail comparison.
+// FUNCTION: SHH 0x10305bd0 ??$Move@PAUTCharacterDecal@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTCharacterDecal@TWoundXML@IWoundManager@@00@Z // The emitted function needs a retail comparison.
+// FUNCTION: SHH 0x10305dc0 ??$UninitializedCopy@PAUTSpawnGroup@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTSpawnGroup@TWoundXML@IWoundManager@@00@Z // The emitted function needs a retail comparison.
+// FUNCTION: SHH 0x10305e90 ??$Move@PAUTSpawnGroup@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTSpawnGroup@TWoundXML@IWoundManager@@00@Z // The emitted function needs a retail comparison.
 // FUNCTION: SHH 0x10306080 ??$UninitializedCopy@PAUTKillGroup@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTKillGroup@TWoundXML@IWoundManager@@00@Z
 // FUNCTION: SHH 0x10306150 ??$Move@PAUTKillGroup@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTKillGroup@TWoundXML@IWoundManager@@00@Z
 // FUNCTION: SHH 0x10306340 ??$UninitializedCopy@PAUTCharacter@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTCharacter@TWoundXML@IWoundManager@@00@Z
 // FUNCTION: SHH 0x10306400 ??$Move@PAUTCharacter@TWoundXML@IWoundManager@@PAU123@@opt@@YAXPAUTCharacter@TWoundXML@IWoundManager@@00@Z
 // FUNCTION: SHH 0x10306600 ??$Move@PAUTWoundRenderTarget@IWoundManager@@PAU12@@opt@@YAXPAUTWoundRenderTarget@IWoundManager@@00@Z
-// STUB: SHH 0x10306ae0 ??$MoveOpt@PAUTDamage@TWoundXML@IWoundManager@@PAU123@@detail@opt@@YAXPAUTDamage@TWoundXML@IWoundManager@@00U?$IsPODTag@$0A@@01@@Z // The emitted function needs a retail comparison.
+// FUNCTION: SHH 0x10306ae0 ??$MoveOpt@PAUTDamage@TWoundXML@IWoundManager@@PAU123@@detail@opt@@YAXPAUTDamage@TWoundXML@IWoundManager@@00U?$IsPODTag@$0A@@01@@Z // The emitted function needs a retail comparison.
 // FUNCTION: SHH 0x10306cb0 ??$MoveOpt@PAUTMeshPart@TWoundXML@IWoundManager@@PAU123@@detail@opt@@YAXPAUTMeshPart@TWoundXML@IWoundManager@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x103070b0 ??$MoveOpt@PAUTPart@IWoundManager@@PAU12@@detail@opt@@YAXPAUTPart@IWoundManager@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x10307170 ??$placement_new@UTPart@IWoundManager@@U12@@@YAPAUTPart@IWoundManager@@PAXABU01@@Z

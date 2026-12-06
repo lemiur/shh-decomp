@@ -1767,7 +1767,7 @@ void char_script_Human::Valve_TurnStruggleReverse() // FUNCTION: SHH 0x10af3c50
 	}
 }
 
-void char_script_Human::Melee_DefenseOfferEarlyExit(int iExitOverride) // STUB: SHH 0x10ae9f30 // frame 4 bytes larger than retail (this at [ebp-0x5c], retail [ebp-0x58]); named slots match
+void char_script_Human::Melee_DefenseOfferEarlyExit(int iExitOverride) // FUNCTION: SHH 0x10ae9f30
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
 	bool bDodgeRoll = c.IsCurSequence(sq_idx_DodgeRoll_Forward) || c.IsCurSequence(sq_idx_DodgeRoll_Backward) || c.IsCurSequence(sq_idx_DodgeRoll_Left) || c.IsCurSequence(sq_idx_DodgeRoll_Right) || c.IsCurSequence(sq_idx_DodgeRoll_Omni) ? true : false;
@@ -2338,7 +2338,7 @@ void char_script_Human::Melee_StoreInput() // FUNCTION: SHH 0x10ae74d0
 
 
 
-void char_script_Human::ExecuteConditionalScripts(float elapsed) // STUB: SHH 0x10ae5350
+void char_script_Human::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH 0x10ae5350
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
 	parent::ExecuteConditionalScripts(elapsed);

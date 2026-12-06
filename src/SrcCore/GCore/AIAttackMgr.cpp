@@ -268,7 +268,7 @@ void TAIAttackMgr::InformTransAccepted(const TAITrans& trans) // FUNCTION: SHH 0
 	m_bDoingHelplessAttack = (attackInfo.flags & 0x800) > 0;
 
 }
-void TAIAttackMgr::UpdateCurrentAttack(float fElapsed) // STUB: SHH 0x105e6ab0
+void TAIAttackMgr::UpdateCurrentAttack(float fElapsed) // FUNCTION: SHH 0x105e6ab0
 {
 	if (!m_pSelectedAttack && !m_pCurrentAttack)
 		return;

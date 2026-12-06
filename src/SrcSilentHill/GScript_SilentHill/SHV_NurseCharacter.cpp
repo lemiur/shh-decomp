@@ -401,7 +401,7 @@ bool char_script_Nurse::Stalk_UpdateAIInput(TAIBrain& Brain) // FUNCTION: SHH 0x
 // FUNCTION: SHH 0x10a201f0 ?Exit@?$TScriptState_nurse_idle@Uchar_script_Nurse@@@@UAEXXZ
 // FUNCTION: SHH 0x10a20230 ?SetAnim@?$TScriptState_nurse_idle@Uchar_script_Nurse@@@@UAEXXZ
 // FUNCTION: SHH 0x10a20270 ?ScoreControl@?$TScriptState_nurse_idle@Uchar_script_Nurse@@@@UAE_NXZ
-// STUB: SHH 0x10a20290 ?ExecuteNavigation@?$TScriptState_nurse_idle@Uchar_script_Nurse@@@@UAEXM@Z
+// FUNCTION: SHH 0x10a20290 ?ExecuteNavigation@?$TScriptState_nurse_idle@Uchar_script_Nurse@@@@UAEXM@Z
 // FUNCTION: SHH 0x10a205e0 ?ExecuteMoves@?$TScriptState_nurse_idle@Uchar_script_Nurse@@@@UAEXM@Z
 // FUNCTION: SHH 0x10a20600 ?DuringCommitted@?$TScriptState_nurse_idle@Uchar_script_Nurse@@@@UAEXM@Z
 // FUNCTION: SHH 0x10a20620 ?Init@?$TScriptState_nurse_navigation@Uchar_script_Nurse@@@@UAEXXZ

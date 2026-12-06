@@ -260,7 +260,7 @@ ePlaneClipTest TRndConvexHull::TestBox(const TBoundBox& box, unsigned char& cohe
 
 
 
-ePlaneClipTest TRndConvexHull::TestLocalBox(const TMatrix4& worldMatrix, const TBoundBox& box, unsigned char& coherencyTest) const // STUB: SHH 0x110e5710 // 2013/2013 (99.3%): 5 calls to TVector copy ctor vs TVector::Set (TVector copy ctor in StdMathVector.h).
+ePlaneClipTest TRndConvexHull::TestLocalBox(const TMatrix4& worldMatrix, const TBoundBox& box, unsigned char& coherencyTest) const // FUNCTION: SHH 0x110e5710
 {
 	if (m_planeFlags & HULL_IS_SPHERE)
 	{

@@ -1673,7 +1673,7 @@ template int TArray<TLightEffectTemplate>::Add(TLightEffectTemplate const&);
 template bool TArray<TLightEffectTemplate>::Remove(int);
 // FUNCTION: SHH 0x107c7090 ?SetLength@?$TArray@UTLightEffectInstance@@@@QAEXHABUTLightEffectInstance@@@Z
 template void TArray<TLightEffectInstance>::SetLength(int, TLightEffectInstance const&);
-// STUB: SHH 0x107c72f0 ?MoveToNewBuffer@?$TArray@UTLightEffectInstance@@@@AAEXXZ // The existing reallocation template gives this instance a smaller stack frame.
+// FUNCTION: SHH 0x107c72f0 ?MoveToNewBuffer@?$TArray@UTLightEffectInstance@@@@AAEXXZ // The existing reallocation template gives this instance a smaller stack frame.
 template void TArray<TLightEffectInstance>::MoveToNewBuffer();
 // FUNCTION: SHH 0x107c7370 ?SetLength@?$TArray@UTLensFlareStripped@@@@QAEXHABUTLensFlareStripped@@@Z
 template void TArray<TLensFlareStripped>::SetLength(int, TLensFlareStripped const&);
@@ -1751,10 +1751,10 @@ template TProperty* TPropertySystem::Prop_AddGrpList__<TLensFlareStripped, TScri
 // FUNCTION: SHH 0x107c78a0 ??0TLightFanFlare@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x107c7960 ??0TLightFan@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x107c7ab0 ??0TLightFanProjector@@QAE@ABU0@@Z
-// STUB: SHH 0x107c7f70 ??$UninitializedCopy@PAUTLightEffectInstance@@PAU1@@opt@@YAXPAUTLightEffectInstance@@00@Z // The existing sequence template allocates a different copy frame.
+// FUNCTION: SHH 0x107c7f70 ??$UninitializedCopy@PAUTLightEffectInstance@@PAU1@@opt@@YAXPAUTLightEffectInstance@@00@Z // The existing sequence template allocates a different copy frame.
 // FUNCTION: SHH 0x107c8330 ??$UninitializedCopy@PAUTLensFlareStripped@@PAU1@@opt@@YAXPAUTLensFlareStripped@@00@Z
 // STUB: SHH 0x107c8610 ??$UninitializedCopy@PAUTLightEffectTemplate@@PAU1@@opt@@YAXPAUTLightEffectTemplate@@00@Z // The existing sequence template allocates a different copy frame.
-// STUB: SHH 0x107c86e0 ??$Move@PAUTLightEffectInstance@@PAU1@@opt@@YAXPAUTLightEffectInstance@@00@Z // The existing sequence template allocates a different move frame.
+// FUNCTION: SHH 0x107c86e0 ??$Move@PAUTLightEffectInstance@@PAU1@@opt@@YAXPAUTLightEffectInstance@@00@Z // The existing sequence template allocates a different move frame.
 // FUNCTION: SHH 0x107c87c0 ??$MoveOpt@PAUTLensFlareStripped@@PAU1@@detail@opt@@YAXPAUTLensFlareStripped@@00U?$IsPODTag@$0A@@01@@Z
 // STUB: SHH 0x107c88e0 ??$MoveOpt@PAUTLightEffectTemplate@@PAU1@@detail@opt@@YAXPAUTLightEffectTemplate@@00U?$IsPODTag@$0A@@01@@Z // The existing sequence template uses different move temporary slots.
 // FUNCTION: SHH 0x107c8d00 ??_E?$TScriptDefTemplate@UILightEffectsManager@@@@UAEPAXI@Z

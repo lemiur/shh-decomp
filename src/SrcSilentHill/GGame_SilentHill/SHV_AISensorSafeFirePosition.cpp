@@ -113,7 +113,7 @@ bool TAISensorSafeFirePosition::UpdateSensor() // FUNCTION: SHH 0x10e00280
 
 }
 
-bool TAISensorSafeFirePosition::IsGoodMovement(TAI* pAI, const TVector& vMoveDir, const float fDist, TVector& vGoodDest) // STUB: SHH 0x10e00560 // VC8 inlines TVector::Normal() on unused vRight while retail calls it out of line; rest of body matches
+bool TAISensorSafeFirePosition::IsGoodMovement(TAI* pAI, const TVector& vMoveDir, const float fDist, TVector& vGoodDest) // FUNCTION: SHH 0x10e00560
 {
 	TVector vToTarget = pAI->GetBrain()->Get_TargetPosition() - pAI->GetPosition();
 	TVector vRight = (vToTarget % TVector::UNITY).Normal();

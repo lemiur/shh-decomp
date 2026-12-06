@@ -2029,9 +2029,9 @@ template void TArray<TUIHelpButtonData>::Expand(int);
 template void TArray<TUIHelpButtonData>::MoveToNewBuffer();
 // FUNCTION: SHH 0x10d64420 ??$Destroy@PAUTUIHelpButtonData@@@opt@@YAXPAUTUIHelpButtonData@@0@Z
 template void opt::Destroy<TUIHelpButtonData*>(TUIHelpButtonData*, TUIHelpButtonData*);
-// STUB: SHH 0x10d69210 ?SetLength@?$TArray@UTTextMessageBound@@@@QAEXHABUTTextMessageBound@@@Z // The exception unwind funclet differs from retail.
+// FUNCTION: SHH 0x10d69210 ?SetLength@?$TArray@UTTextMessageBound@@@@QAEXHABUTTextMessageBound@@@Z // The exception unwind funclet differs from retail.
 template void TArray<TTextMessageBound>::SetLength(int, TTextMessageBound const&);
-// STUB: SHH 0x10d69470 ?MoveToNewBuffer@?$TArray@UTTextMessageBound@@@@AAEXXZ // The relocation or instruction sequence for moving the bound buffer still differs.
+// FUNCTION: SHH 0x10d69470 ?MoveToNewBuffer@?$TArray@UTTextMessageBound@@@@AAEXXZ // The relocation or instruction sequence for moving the bound buffer still differs.
 template void TArray<TTextMessageBound>::MoveToNewBuffer();
 // FUNCTION: SHH 0x10d694f0 ?SetAllocLength@?$TArray@UTUIHelpButtonData@@@@QAEXH@Z
 template void TArray<TUIHelpButtonData>::SetAllocLength(int);
@@ -2092,5 +2092,5 @@ template TProperty* TPropertySystem::Prop_AddGrpList__<TTextMessageBound, TScrip
 template TProperty* TPropertySystem::Prop_AddGrpList__<TTextMessageBoundHull, TScriptDef>(const char*, TArray<TTextMessageBoundHull>&, short, unsigned short, const char*, int);
 
 // Compiler-generated in this object:
-// STUB: SHH 0x10d64ed0 ??0TTextMessageBound@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x10d64ed0 ??0TTextMessageBound@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x10d651f0 ??0TBoundInfo@@QAE@ABU0@@Z

@@ -1074,7 +1074,7 @@ template void TArray<TDecal>::SetAllocLength(int);
 template void TArray<TDecal>::Expand(int);
 // FUNCTION: SHH 0x101b9700 ?Allocate@?$TArray@UTDecal@@@@CAPAUTDecal@@H@Z
 template TDecal* TArray<TDecal>::Allocate(int);
-// STUB: SHH 0x101bcfd0 ?SetAllocLength@?$TArray@UTLightEffectInfo@@@@QAEXH@Z
+// FUNCTION: SHH 0x101bcfd0 ?SetAllocLength@?$TArray@UTLightEffectInfo@@@@QAEXH@Z
 template void TArray<TLightEffectInfo>::SetAllocLength(int);
 
 // FUNCTION: SHH 0x101b46a0

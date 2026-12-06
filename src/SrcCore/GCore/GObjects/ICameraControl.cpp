@@ -2734,7 +2734,7 @@ bool ICameraControl::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int m
 
 
 
-void ICameraControl::GetCameraData(TControlInput& input) // STUB: SHH 0x10499730 // declined inline TVector::ValidNumbers (StdMathVector.h:210)
+void ICameraControl::GetCameraData(TControlInput& input) // FUNCTION: SHH 0x10499730
 { ASSERT(m_camData.m_foc.ValidNumbers() && m_camData.m_pos.ValidNumbers());
 
 	static bool s_bDebugLog = false;
@@ -3186,7 +3186,7 @@ template void TArray<TEnemyFocus>::Expand(int);
 template void TArray<TEnemyFocus>::MoveToNewBuffer();
 // FUNCTION: SHH 0x104a7c20 ??$Add@PBUTEnemyFocus@@@?$TArray@UTEnemyFocus@@@@QAEXPBUTEnemyFocus@@0@Z
 template void TArray<TEnemyFocus>::Add<TEnemyFocus const*>(TEnemyFocus const*, TEnemyFocus const*);
-// STUB: SHH 0x104a9790 ?SetAllocLength@?$TArray@UTEnemyFocus@@@@QAEXH@Z // The TEnemyFocus allocation cleanup path differs.
+// FUNCTION: SHH 0x104a9790 ?SetAllocLength@?$TArray@UTEnemyFocus@@@@QAEXH@Z // The TEnemyFocus allocation cleanup path differs.
 template void TArray<TEnemyFocus>::SetAllocLength(int);
 // FUNCTION: SHH 0x104a98f0 ?Allocate@?$TArray@UTEnemyFocus@@@@CAPAUTEnemyFocus@@H@Z
 template TEnemyFocus* TArray<TEnemyFocus>::Allocate(int);

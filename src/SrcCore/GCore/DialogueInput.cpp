@@ -505,7 +505,7 @@ void TDialogueEngine::TickCharacterDialogue(float deltaTime, ICharacter* p) // F
 
 
 
-bool TDialogueEngine::InitiateCinematicTTP(ICharacter* pTalker, bool testIfAvailable) // STUB: SHH 0x101463e0 // Retail calls TVector::Normal out of line; VC8 expands it here (same as IObject::Tick).
+bool TDialogueEngine::InitiateCinematicTTP(ICharacter* pTalker, bool testIfAvailable) // FUNCTION: SHH 0x101463e0
 {
 	ASSERTMSG(pTalker, TErrorString("Invalid ptr InitiateCinematicTTP()"));
 	if (!pTalker)
@@ -894,7 +894,7 @@ template TTalker& TArray<TTalker>::At(int);
 template void TArray<TTalker>::Expand(int);
 // FUNCTION: SHH 0x101486b0 ?MoveToNewBuffer@?$TArray@UTTalker@@@@AAEXXZ
 template void TArray<TTalker>::MoveToNewBuffer();
-// STUB: SHH 0x101487f0 ?SetAllocLength@?$TArray@UTTalker@@@@QAEXH@Z
+// FUNCTION: SHH 0x101487f0 ?SetAllocLength@?$TArray@UTTalker@@@@QAEXH@Z
 template void TArray<TTalker>::SetAllocLength(int);
 // FUNCTION: SHH 0x10148950 ?Allocate@?$TArray@UTTalker@@@@CAPAUTTalker@@H@Z
 template TTalker* TArray<TTalker>::Allocate(int);

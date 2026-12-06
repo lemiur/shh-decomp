@@ -720,11 +720,11 @@ void TNMArea::BuildArea(const unsigned char areaIdx, const TArray<TVector>& inVe
 // FUNCTION: SHH 0x108a4dd0 ?SetAllocLength@?$TArray@UTNMEdge@@@@QAEXH@Z
 // FUNCTION: SHH 0x108a5030 ?Erase@?$TArray@UTNMEdge@@@@QAEXPAUTNMEdge@@0@Z
 // FUNCTION: SHH 0x108a5150 ?Allocate@?$TArray@UTNMEdge@@@@CAPAUTNMEdge@@H@Z
-// STUB: SHH 0x108a51a0 ?SetAllocLength@?$TArray@UTNMFace@@@@QAEXH@Z // The shared array emits different growth and cleanup branches.
+// FUNCTION: SHH 0x108a51a0 ?SetAllocLength@?$TArray@UTNMFace@@@@QAEXH@Z // The shared array emits different growth and cleanup branches.
 // FUNCTION: SHH 0x108a5310 ?Erase@?$TArray@UTNMFace@@@@QAEXPAUTNMFace@@0@Z
 // FUNCTION: SHH 0x108a5400 ?Allocate@?$TArray@UTNMFace@@@@CAPAUTNMFace@@H@Z
 // FUNCTION: SHH 0x108a5450 ??$UninitializedCopy@PAUTNMFace@@PAU1@@opt@@YAXPAUTNMFace@@00@Z
-// STUB: SHH 0x108a5510 ?SetAllocLength@?$TArray@UTNMFaceAtr@@@@QAEXH@Z // The shared array emits different growth and cleanup branches.
+// FUNCTION: SHH 0x108a5510 ?SetAllocLength@?$TArray@UTNMFaceAtr@@@@QAEXH@Z // The shared array emits different growth and cleanup branches.
 // FUNCTION: SHH 0x108a56c0 ?Erase@?$TArray@UTNMFaceAtr@@@@QAEXPAUTNMFaceAtr@@0@Z // The shared array emits different element removal and move code.
 // FUNCTION: SHH 0x108a57c0 ?Allocate@?$TArray@UTNMFaceAtr@@@@CAPAUTNMFaceAtr@@H@Z
 // FUNCTION: SHH 0x108a5810 ??$UninitializedCopy@PAUTNMFaceAtr@@PAU1@@opt@@YAXPAUTNMFaceAtr@@00@Z

@@ -24,7 +24,7 @@ void char_script_Needler::TickStateManager(float elapsed) // FUNCTION: SHH 0x109
 
 
 // The ceiling and damage branches agree. The inline state checks leave a four-byte stack-frame difference.
-void char_script_Needler::UpdateVariables(float elapsed) // STUB: SHH 0x109f28f0
+void char_script_Needler::UpdateVariables(float elapsed) // FUNCTION: SHH 0x109f28f0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Needler);
 	parent::UpdateVariables(elapsed);

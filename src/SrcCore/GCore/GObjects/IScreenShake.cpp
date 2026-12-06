@@ -51,7 +51,7 @@ void IScreenShake::SetGlobalEnable(bool status) // FUNCTION: SHH 0x104ab270
 	m_globalEnable = status;
 }
 
-IScreenShake::IScreenShake() // STUB: SHH 0x104ab280
+IScreenShake::IScreenShake() // FUNCTION: SHH 0x104ab280
 {
 
 

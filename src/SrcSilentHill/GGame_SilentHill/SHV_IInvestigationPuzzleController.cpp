@@ -706,7 +706,7 @@ template void TArray<IInvestigationPuzzleController::TMeshFadeData>::Erase(IInve
 template void TArray<IInvestigationPuzzleController::TMeshFadeData>::Expand(int);
 // FUNCTION: SHH 0x10ea4c00 ?MoveToNewBuffer@?$TArray@UTMeshFadeData@IInvestigationPuzzleController@@@@AAEXXZ
 template void TArray<IInvestigationPuzzleController::TMeshFadeData>::MoveToNewBuffer();
-// STUB: SHH 0x10ea5850 ?SetAllocLength@?$TArray@UTMeshMovementData@IInvestigationPuzzleController@@@@QAEXH@Z // Open. The retail template expansion differs in record copy, allocation or cleanup.
+// FUNCTION: SHH 0x10ea5850 ?SetAllocLength@?$TArray@UTMeshMovementData@IInvestigationPuzzleController@@@@QAEXH@Z // Open. The retail template expansion differs in record copy, allocation or cleanup.
 template void TArray<IInvestigationPuzzleController::TMeshMovementData>::SetAllocLength(int);
 // FUNCTION: SHH 0x10ea5a00 ?Allocate@?$TArray@UTMeshMovementData@IInvestigationPuzzleController@@@@CAPAUTMeshMovementData@IInvestigationPuzzleController@@H@Z
 template IInvestigationPuzzleController::TMeshMovementData* TArray<IInvestigationPuzzleController::TMeshMovementData>::Allocate(int);
