@@ -598,7 +598,7 @@ void physics::import::THavokDataLoader::Init() // FUNCTION: SHH 0x108b21a0
 }
 
 
-TResource<void> physics::import::THavokDataLoader::Lock(const TString& filename, TResType type, unsigned int flags) // STUB: SHH 0x108b2220 // The resource lock still differs in argument evaluation and resource-manager temporary layout.
+TResource<void> physics::import::THavokDataLoader::Lock(const TString& filename, TResType type, unsigned int flags) // STUB: SHH 0x108b2220 // 436/436 (97.2%): Res() return temp sits below TIDString instead of above.
 {
 	unsigned short iThreadContext = Threading_GetCurrentThreadIndex() != 0;
 	m_currentType[iThreadContext] = type;
@@ -606,14 +606,14 @@ TResource<void> physics::import::THavokDataLoader::Lock(const TString& filename,
 
 	if (type != RES_HavokCollision)
 	{
-		TFileName filepath(filename, LOWERCASE);
-		resource.m_pResBase = IStandard->base.pIF->Res()->GetResource(TIDString(filepath.GetFile(REMOVE_EXT)), RESOURCETYPE_HAVOK_COLLISION);
+
+		IStandard->base.pIF->Res()->GetResource(resource, filename, RESOURCETYPE_HAVOK_COLLISION);
 		IStandard->base.pIF->Res()->Lock(resource.m_pResBase, 0);
 	}
 	else
 	{
-		TFileName filepath(filename, LOWERCASE);
-		resource.m_pResBase = IStandard->base.pIF->Res()->GetResource(TIDString(filepath.GetFile(REMOVE_EXT)), RESOURCETYPE_HAVOK_DATA);
+
+		IStandard->base.pIF->Res()->GetResource(resource, filename, RESOURCETYPE_HAVOK_DATA);
 		IStandard->base.pIF->Res()->Lock(resource.m_pResBase, 0);
 	}
 	return resource;
