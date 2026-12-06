@@ -42,6 +42,7 @@ struct TMatrix4 {
 	}
 	void Identity(); void Normalize();
 	void Set(const TVector& p1, const TVector& p2, const TVector& p3, const TVector& p4);
+	void Set(const TMatrix3& pMat, const TVector& pLoc);
 	void Set(const TMatrix4& pMat) { rx = pMat.rx; ry = pMat.ry; rz = pMat.rz; rl = pMat.rl; }
 	void ExtractScale(TVector* pDst);
 	void WriteToLog(const char* prefix);
@@ -95,6 +96,13 @@ struct TMatrix3
 	static const TMatrix3 IDENTITY;
 };
 inline TMatrix4::TMatrix4(const TMatrix3& pMat, const TVector& pLoc)
+{
+	rx = pMat.rx;
+	ry = pMat.ry;
+	rz = pMat.rz;
+	rl = pLoc;
+}
+inline void TMatrix4::Set(const TMatrix3& pMat, const TVector& pLoc)
 {
 	rx = pMat.rx;
 	ry = pMat.ry;

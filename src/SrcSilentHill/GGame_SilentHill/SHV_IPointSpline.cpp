@@ -9,6 +9,8 @@
 #include "StdDynArray.hpp"
 #include "SHV_TGSilentHillInterface.h"
 #include "SHV_TSilentHillOptions.h"
+#include "TInstRenderData.h"
+#include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 struct TControlPoint;
 struct TSplineCR;
 struct TStrippedIPointSpline;
@@ -113,10 +115,20 @@ IPointSpline::IPointSpline() // FUNCTION: SHH 0x10ea8400
 	m_renderIncrement = 0.25f;
 	managerFlags |= 0x80000;
 }
-
-
-
-
+void IPointSpline::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10ea84d0
+{
+	IPoint::SlayEd_QueryDrawInfo(dList);
+	unk231 = false;
+	dList.Add(new TInstRenderDataDirection(3, TMatrix4(true)));
+	if (m_pNextPoint.GetPtr())
+	{
+		dList.Add(new TInstRenderDataLink(this, m_pNextPoint, TRGB(0.0f, 0.2f, 0.0f), true, 1.0f, false));
+	}
+	if (m_bForceDraw)
+	{
+		SlayEd_DrawSpline(dList);
+	}
+}
 
 const char* IPointSpline::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10ea87b0
 {
@@ -196,20 +208,6 @@ ISplineManager::~ISplineManager() // FUNCTION: SHH 0x10eabb10
 }
 
 // Padding lines so ISplineManager::Prop_Serialize sits on its PDB line (387 = 0x183) for __LINE__.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -727,6 +725,50 @@ bool TSplineCR::PrependControlPoint(TControlPoint* pControlPoint) // FUNCTION: S
 		pControlPoint->m_deviationDown,
 		pControlPoint->m_deviationRight,
 		pControlPoint->m_deviationLeft));
+	CalculateNumCombinedSegments();
+	return true;
+}
+
+bool TSplineCR::AppendControlPoint(TVector& Position, const TVector& Up, bool bLinear, float DeviationUp, float DeviationDown, float DeviationRight, float DeviationLeft) // FUNCTION: SHH 0x10eaf3d0
+{
+	unsigned int nControlPoints = m_dpControlPoints.Length();
+	// Original quirk: inverted IsSplineValid() check.
+	if (!m_bInited || IsSplineValid())
+		return false;
+
+	delete m_dpControlPoints.At(nControlPoints - 1);
+	m_dpControlPoints.At(nControlPoints - 1) = 0;
+	TControlPoint* pControlPoint = new TControlPoint(Position, Up, bLinear, DeviationUp, DeviationDown, DeviationRight, DeviationLeft);
+	m_dpControlPoints.At(nControlPoints - 1) = pControlPoint;
+	pControlPoint = new TControlPoint(
+		m_dpControlPoints[nControlPoints - 1]->m_position + (m_dpControlPoints[nControlPoints - 1]->m_position - m_dpControlPoints[nControlPoints - 2]->m_position),
+		m_dpControlPoints[nControlPoints - 1]->m_up,
+		m_dpControlPoints[nControlPoints - 1]->m_bLinear,
+		m_dpControlPoints[nControlPoints - 1]->m_deviationUp,
+		m_dpControlPoints[nControlPoints - 1]->m_deviationDown,
+		m_dpControlPoints[nControlPoints - 1]->m_deviationRight,
+		m_dpControlPoints[nControlPoints - 1]->m_deviationLeft);
+	m_dpControlPoints.Add(pControlPoint);
+	CalculateNumCombinedSegments();
+	return true;
+}
+
+bool TSplineCR::AppendControlPoint(TControlPoint* pControlPoint) // FUNCTION: SHH 0x10eaf8a0
+{
+	unsigned int nControlPoints = m_dpControlPoints.Length();
+	if (!m_bInited || nControlPoints < 4)
+		return false;
+
+	delete m_dpControlPoints.At(nControlPoints - 1);
+	m_dpControlPoints.At(nControlPoints - 1) = pControlPoint;
+	m_dpControlPoints.Add(new TControlPoint(
+		m_dpControlPoints[nControlPoints - 1]->m_position + (m_dpControlPoints[nControlPoints - 1]->m_position - m_dpControlPoints[nControlPoints - 2]->m_position),
+		m_dpControlPoints[nControlPoints - 1]->m_up,
+		m_dpControlPoints[nControlPoints - 1]->m_bLinear,
+		m_dpControlPoints[nControlPoints - 1]->m_deviationUp,
+		m_dpControlPoints[nControlPoints - 1]->m_deviationDown,
+		m_dpControlPoints[nControlPoints - 1]->m_deviationRight,
+		m_dpControlPoints[nControlPoints - 1]->m_deviationLeft));
 	CalculateNumCombinedSegments();
 	return true;
 }
@@ -2042,4 +2084,40 @@ TSplineCR* TSplineCR::GenerateRandomSpline(TVector& startPoint) // FUNCTION: SHH
 	}
 	pNewSpline->Init();
 	return pNewSpline;
+}
+
+void SplineCRRender(const float Increment, const TVector& ControlPoint0, const TVector& ControlPoint1, const TVector& ControlPoint2, const TVector& ControlPoint3, const TVector& Up0, const TVector& Up1, const TVector& Up2, const TVector& Up3, const bool bRenderUp) // FUNCTION: SHH 0x10eb68f0
+{
+	bool first = true;
+	TRGBA lineColor(1.0f, 1.0f, 0.0f, 1.0f);
+	TRGBA upColor(1.0f, 1.0f, 0.0f, 1.0f);
+	float t = 0.0f;
+	TMatrix4 m;
+	TVector prevPoint;
+	while (t <= 1.0)
+	{
+		m.rl = SplineCRInterp(t, ControlPoint0, ControlPoint1, ControlPoint2, ControlPoint3);
+		if (bRenderUp)
+		{
+			float velocity;
+			m.Set(SplineCRMatrix3(t, ControlPoint0, ControlPoint1, ControlPoint2, ControlPoint3, Up0, Up1, Up2, Up3, velocity), m.rl);
+		}
+		if (first)
+		{
+			first = false;
+		}
+		else
+		{
+			TRnd3DPrim::RealLine(prevPoint, m.rl, lineColor, false, -1);
+			lineColor.g += Increment;
+			if (lineColor.g > 1.0)
+				lineColor.g = 0.0f;
+		}
+		if (bRenderUp)
+		{
+			TRnd3DPrim::RealLine(m.rl, m.rl + m.ry * 10.0f, upColor, false, -1);
+		}
+		prevPoint = m.rl;
+		t += Increment;
+	}
 }
