@@ -332,7 +332,7 @@ struct TGenericTable;
 
 struct TReactionDesc
 {
-	TReactionDesc();
+	TReactionDesc() {} // FUNCTION: SHH 0x1020ff30
 
 	TString attacker;
 	TString defender;
@@ -352,8 +352,42 @@ struct TReactionDesc
 
 struct TReactionDescDetailed
 {
-	TReactionDescDetailed();
-	void Clear();
+	TReactionDescDetailed() { Clear(); } // FUNCTION: SHH 0x1020ffe0
+	void Clear() // FUNCTION: SHH 0x102100f0
+	{
+		bHitBlockingCharacter = false;
+		moveTypes.Clear();
+		attackerClassTypes.Clear();
+		defenderClassTypes.Clear();
+		modifiedPowerLevel = -1;
+		modifiedDamage = -1.0f;
+		modifiedRankFlags = -1;
+		damageTicks = -1;
+		stunDamage = -1.0f;
+		powerLevel_table = NULL;
+		damage_table = NULL;
+		damageAttacker_table = NULL;
+		lengthMod_table = NULL;
+		lengthModBlock_table = NULL;
+		modifiedMomentumVector.Zero();
+		modifiedMomentumBlockValue = 0.0f;
+		momentumVector.Zero();
+		momentumBlockValue = 0.0f;
+		momentum_table = NULL;
+		homingOffset_table = NULL;
+		homingTicks_table = NULL;
+		reaction_table = NULL;
+		reactionAttacker_table = NULL;
+		sound_table = NULL;
+		soundVolume = 0.0f;
+		effect_table = NULL;
+		characterSkinDamageType_table = NULL;
+		tween_table = NULL;
+		skip_table = NULL;
+		tweenAttacker_table = NULL;
+		skipAttacker_table = NULL;
+		range_table = NULL;
+	}
 
 	int powerLevel;
 	int rankFlags;
