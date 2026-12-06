@@ -15,8 +15,8 @@ static inline TEInterface* IEngine()
 	return IStandard->base.pIF;
 }
 
-
-
+#define MAX_BUFFERED_EVENTS MAX_INPUT_FRAMES
+#include "IRumbleRecorder.h"
 
 
 
@@ -102,303 +102,303 @@ void TCommandManager::Tick(float elapsed) // FUNCTION: SHH 0x10108c40
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCommandManager::Update(float elapsed) // FUNCTION: SHH 0x10108c80
+{
+	unsigned int frames = IEngine()->Input()->GetInput(&m_rgFrames);
+	ASSERT(frames != 0);
+	UpdateCommands(elapsed);
+	if (IStandard->base.pIF->pStaticParams->totallySweetHack_CamX) {
+		TCommandState& rCamX = const_cast<TCommandState&>(GetCommandState(1, 0x13, false, 0));
+		const TCommandState& rCamLeft = GetCommandState(1, 0x59, false, 0);
+		const TCommandState& rCamRight = GetCommandState(1, 0x5a, false, 0);
+		rCamX.m_Info.m_value = -rCamLeft.m_Info.m_value + rCamRight.m_Info.m_value;
+		rCamX.m_Info.m_FirstOn = rCamLeft.m_Info.m_FirstOn | rCamRight.m_Info.m_FirstOn;
+		rCamX.m_Info.m_on = rCamLeft.m_Info.m_on | rCamRight.m_Info.m_on;
+		rCamX.m_Info.m_device = rCamLeft.m_Info.m_device != INPUT_DEVICE_COUNT ? rCamLeft.m_Info.m_device : rCamRight.m_Info.m_device;
+	}
+	if (IStandard->base.pIF->pStaticParams->totallySweetHack_CamY) {
+		TCommandState& yState = const_cast<TCommandState&>(GetCommandState(1, 0x14, false, 0));
+		const TCommandState& upState = GetCommandState(1, 0x5b, false, 0);
+		const TCommandState& downState = GetCommandState(1, 0x5c, false, 0);
+		yState.m_Info.m_value = upState.m_Info.m_value + (-downState.m_Info.m_value);
+		yState.m_Info.m_FirstOn = upState.m_Info.m_FirstOn | downState.m_Info.m_FirstOn;
+		yState.m_Info.m_on = upState.m_Info.m_on | downState.m_Info.m_on;
+		yState.m_Info.m_device = upState.m_Info.m_device != INPUT_DEVICE_COUNT ? upState.m_Info.m_device : downState.m_Info.m_device;
+	}
+	TCommandState& rCamX = const_cast<TCommandState&>(GetCommandState(1, 0x13, false, 0));
+	TCommandState& rY = const_cast<TCommandState&>(GetCommandState(1, 0x14, false, 0));
+	if (rCamX.m_Info.m_value != 0.0f || rY.m_Info.m_value != 0.0f) {
+		float fScale = MathMax(fabsf(rCamX.m_Info.m_value), fabsf(rY.m_Info.m_value)) / MSqrt(rCamX.m_Info.m_value * rCamX.m_Info.m_value + rY.m_Info.m_value * rY.m_Info.m_value);
+		rCamX.m_Info.m_value *= fScale; rY.m_Info.m_value *= fScale;
+	}
+}
+void TCommandManager::UpdateCommands(float elapsed) // FUNCTION: SHH 0x10109060
+{
+	for (unsigned int ulStream = 0; ulStream < INPUT_STREAM_COUNT; ++ulStream)
+	{
+		bool bInput = false;
+		bool bActive = false;
+
+		if (!m_InputStream[ulStream])
+			continue;
+
+		TInputStream* pStream = m_InputStream[ulStream];
+		TCommandBinding* pCurBind = pStream->m_CommandBinds.Begin();
+		TCommandBinding* pLast = pStream->m_CommandBinds.End();
+		for (; pCurBind != pLast; ++pCurBind)
+		{
+			bool bHit = false;
+			TCommandBinding& rBind = *pCurBind;
+			TCommandState* pState = &rBind.m_BoundCommandState;
+			if (rBind.input.device < INPUT_DEVICE_COUNT && rBind.input.bDevID != 0xFF)
+			{
+				bHit = GenericTrigger(pStream, rBind, pState, elapsed);
+				if (bHit)
+				{
+					bInput = true;
+					if (rBind.input.object != INPUT_OBJECT_AXIS)
+						bActive = true;
+				}
+			}
+			rBind.input.bDevID = pStream->m_bDevID;
+		}
+
+		if (bInput)
+			pStream->m_rLastUnbufferedTriggerTime = TGO::GetTotalElapsedGameTimeWithPause();
+
+		if (bActive)
+		{
+			IStandard->base.pIF->pStaticParams->demoTimeTotal = 0.0f;
+			pStream->m_fUnbufferedTriggerThisFrame = true;
+		}
+		else
+		{
+			pStream->m_fUnbufferedTriggerThisFrame = false;
+		}
+
+		for (unsigned int ulCmd = 0; ulCmd < COMMAND_COUNT; ++ulCmd)
+		{
+			TCommandStateContainer* pCmdCont = &pStream->m_CommandBindsIndex[ulCmd];
+			TCommandState* pCmdState = &pCmdCont->m_CommandState;
+			for (int i = 0; i < TCommandStateContainer::MAX_BINDINGS; ++i)
+			{
+				unsigned char bindIndex = pCmdCont->m_CommandStateIndex[i];
+				if (bindIndex == 0xFF)
+					break;
+				TCommandBinding* pBind = &pStream->m_CommandBinds.At(bindIndex);
+				TCommandState* pCurState = &pBind->m_BoundCommandState;
+				*pCmdState = *pCurState;
+				if (pCurState->m_Info.m_device < INPUT_DEVICE_COUNT)
+					break;
+			}
+
+			if (pStream->m_buttonIgnore[ulCmd] && !pCmdState->m_Info.m_on)
+			{
+				pStream->m_buttonIgnore[ulCmd] = false;
+				FlushCommand(static_cast<unsigned char>(ulStream), static_cast<unsigned char>(ulCmd), true);
+			}
+		}
+	}
+}
+
+
+
+void TCommandManager::UpdateBufferedCommands(float elapsed) // FUNCTION: SHH 0x101092c0
+{
+	unsigned int ulFrameLast = m_ulFrame;
+	m_ulFrame++;
+	if (m_ulFrame >= MAX_BUFFERED_EVENTS)
+		m_ulFrame = 0;
+	m_TicksElapsed[ulFrameLast] = elapsed;
+
+	for (unsigned int ulStream = 0; ulStream < INPUT_STREAM_COUNT; ++ulStream)
+	{
+		if (!m_InputStream[ulStream])
+			continue;
+
+		TInputStream* pStream = m_InputStream[ulStream];
+		ICharacter* pPlayer = rtti_cast<ICharacter>(pStream->m_pConsumer);
+		if (pPlayer && pPlayer->m_health.isDead)
+			continue;
+
+		bool fValidNonAxis = false;
+		TCommandBinding* index = pStream->m_CommandBinds.Begin();
+		TCommandBinding* end = pStream->m_CommandBinds.End();
+		for (unsigned int i = 0; index != end; ++index, ++i)
+		{
+			bool fTriggered = false;
+			TCommandBinding& CommandBinding = *index;
+			TCommandState& CommandState = CommandBinding.m_BoundCommandStateBuffered;
+			if (CommandBinding.input.device < INPUT_DEVICE_COUNT && CommandBinding.input.bDevID != 0xFF)
+			{
+				fTriggered = GenericTrigger(pStream, CommandBinding, &CommandState, elapsed);
+				if (fTriggered && CommandBinding.input.object != INPUT_OBJECT_AXIS)
+					fValidNonAxis = true;
+			}
+		}
+		if (fValidNonAxis)
+		{
+			IStandard->base.pIF->pStaticParams->demoTimeTotal = 0.0f;
+			pStream->m_rLastBufferedTriggerTime = TGO::TimeGetTotalElapsed();
+			pStream->m_fBufferedTriggerThisFrame = true;
+		}
+		else
+		{
+			pStream->m_fBufferedTriggerThisFrame = false;
+		}
+
+		TCommandState* pCamXState = 0;
+		TCommandState* pYState = 0;
+		for (unsigned int ulCommand = 0; ulCommand < COMMAND_COUNT; ++ulCommand)
+		{
+			TCommandStateContainer& CommandMap = pStream->m_CommandBindsIndex[ulCommand];
+			TCommandFrame& CommandFrame = CommandMap.m_CommandFrame[m_ulFrame];
+			TCommandState& CommandStateBuffered = CommandFrame.m_CommandState;
+			if (ulStream == 1 && ulCommand == 0x13 && !pCamXState)
+			{
+				pCamXState = &CommandStateBuffered;
+				if (IStandard->base.pIF->pStaticParams->totallySweetHack_CamX) { CommandStateBuffered.Clear(); continue; }
+			}
+			if (ulStream == 1 && ulCommand == 0x14 && !pYState)
+			{
+				pYState = &CommandStateBuffered;
+				if (IStandard->base.pIF->pStaticParams->totallySweetHack_CamY) { CommandStateBuffered.Clear(); continue; }
+			}
+			for (int j = 0; j < TCommandStateContainer::MAX_BINDINGS; ++j)
+			{
+				unsigned char CommandBindIndex = CommandMap.m_CommandStateIndex[j];
+				if (CommandBindIndex == 0xFF) break;
+				TCommandBinding& CommandBinding = pStream->m_CommandBinds.At(CommandBindIndex);
+				TCommandState& BindCommandState = CommandBinding.m_BoundCommandStateBuffered;
+				CommandStateBuffered = BindCommandState;
+				if (BindCommandState.m_Info.m_device < INPUT_DEVICE_COUNT) break;
+			}
+			if (ulStream == 1)
+			{
+				if (IStandard->base.pIF->pStaticParams->totallySweetHack_CamX)
+				{
+					if (ulCommand == 0x59 && pCamXState) {
+						if (CommandStateBuffered.m_Info.m_device != INPUT_DEVICE_COUNT) {
+							pCamXState->m_Info.m_device = CommandStateBuffered.m_Info.m_device;
+							pCamXState->m_Info.m_FirstOn |= CommandStateBuffered.m_Info.m_FirstOn;
+							pCamXState->m_Info.m_on |= CommandStateBuffered.m_Info.m_on;
+							pCamXState->m_Info.m_value += -CommandStateBuffered.m_Info.m_value;
+						}
+					} else if (ulCommand == 0x5a && pCamXState) {
+						if (CommandStateBuffered.m_Info.m_device != INPUT_DEVICE_COUNT) {
+							pCamXState->m_Info.m_device = CommandStateBuffered.m_Info.m_device;
+							pCamXState->m_Info.m_FirstOn |= CommandStateBuffered.m_Info.m_FirstOn;
+							pCamXState->m_Info.m_on |= CommandStateBuffered.m_Info.m_on;
+							pCamXState->m_Info.m_value += CommandStateBuffered.m_Info.m_value;
+						}
+					}
+				}
+				if (IStandard->base.pIF->pStaticParams->totallySweetHack_CamY)
+				{
+					if (ulCommand == 0x5b && pYState) {
+						if (CommandStateBuffered.m_Info.m_device != INPUT_DEVICE_COUNT) {
+							pYState->m_Info.m_device = CommandStateBuffered.m_Info.m_device;
+							pYState->m_Info.m_FirstOn |= CommandStateBuffered.m_Info.m_FirstOn;
+							pYState->m_Info.m_on |= CommandStateBuffered.m_Info.m_on;
+							pYState->m_Info.m_value += CommandStateBuffered.m_Info.m_value;
+						}
+					} else if (ulCommand == 0x5c && pYState) {
+						if (CommandStateBuffered.m_Info.m_device != INPUT_DEVICE_COUNT) {
+							pYState->m_Info.m_device = CommandStateBuffered.m_Info.m_device;
+							pYState->m_Info.m_FirstOn |= CommandStateBuffered.m_Info.m_FirstOn;
+							pYState->m_Info.m_on |= CommandStateBuffered.m_Info.m_on;
+							pYState->m_Info.m_value += -CommandStateBuffered.m_Info.m_value;
+						}
+					}
+				}
+			}
+			if (pStream->m_buttonIgnore[ulCommand] && !CommandStateBuffered.m_Info.m_on)
+				pStream->m_buttonIgnore[ulCommand] = false;
+		}
+		if (ulStream == 1 && pCamXState && pYState)
+		{
+			if (pCamXState->m_Info.m_value != 0.0f || pYState->m_Info.m_value != 0.0f)
+			{
+				float fScale = MathMax(fabsf(pCamXState->m_Info.m_value), fabsf(pYState->m_Info.m_value)) / MSqrt(pCamXState->m_Info.m_value * pCamXState->m_Info.m_value + pYState->m_Info.m_value * pYState->m_Info.m_value);
+				pCamXState->m_Info.m_value *= fScale; pYState->m_Info.m_value *= fScale;
+			}
+		}
+		UpdateStickAngle(pStream);
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TCommandManager::UpdateStickAngle(TInputStream* pStream) // FUNCTION: SHH 0x10109aa0
+{
+	if (!pStream->m_pConsumer)
+		return;
+
+	TCommandStateContainer* pUpCont = &pStream->m_CommandBindsIndex[0];
+	TCommandState* pUp = &pUpCont->m_CommandFrame[m_ulFrame].m_CommandState;
+	TCommandStateContainer* pDownCont = &pStream->m_CommandBindsIndex[1];
+	TCommandState* pDown = &pDownCont->m_CommandFrame[m_ulFrame].m_CommandState;
+	TCommandStateContainer* pRightCont = &pStream->m_CommandBindsIndex[3];
+	TCommandState* pRight = &pRightCont->m_CommandFrame[m_ulFrame].m_CommandState;
+	TCommandStateContainer* pLeftCont = &pStream->m_CommandBindsIndex[2];
+	TCommandState* pLeft = &pLeftCont->m_CommandFrame[m_ulFrame].m_CommandState;
+
+	float fX = 0.0f;
+	float fY = 0.0f;
+
+	if (pUp->m_Info.m_on)
+		fY = pUp->m_Info.m_value;
+	else if (pDown->m_Info.m_on)
+	{
+		if (pLeft->m_Info.m_value > 0.0f)
+			fY = -pDown->m_Info.m_value;
+		else
+			fY = pDown->m_Info.m_value;
+	}
+
+	if (pRight->m_Info.m_on)
+		fX = pRight->m_Info.m_value;
+	else if (pLeft->m_Info.m_on)
+	{
+		if (pLeft->m_Info.m_value > 0.0f)
+			fX = -pLeft->m_Info.m_value;
+		else
+			fX = pLeft->m_Info.m_value;
+	}
+
+	float fAngle = 0.0f;
+	float fSpeed = 0.0f;
+
+	if (MAbs(fX) > 0.0f || MAbs(fY) > 0.0f)
+	{
+		fSpeed = MSqrt(fX * fX + fY * fY);
+		TVector vInput(fX, 0.0f, fY);
+		const TMatrix4& rCamMtx = TGO::GetCamera()->Mtx_GetWorld();
+		TVector vWorld;
+		Matrix3Transform(&vWorld, rCamMtx.Get_Matrix3(), &vInput);
+		fAngle = MATan(vWorld.x, vWorld.z) * 57.295780181884766f;
+	}
+
+	TInputStream::TStickState* pStick = &pStream->m_StickStateArray[m_ulFrame];
+	pStick->m_StickAngle = fAngle;
+	pStick->m_StickSpeed = fSpeed;
+}
 
 
 
@@ -800,47 +800,47 @@ void TCommandManager::LockInputStream(unsigned char stream, bool fLock, bool fFl
 
 
 
+void TCommandManager::SetConfigBinding(int deviceUID, int configID, unsigned char cmd, unsigned char device, unsigned char inputObj, unsigned char binding, float minRange, float maxRange, float scalar) // FUNCTION: SHH 0x1010a930
+{
 
+	ASSERTMSG(deviceUID >= 0 && deviceUID < MaxDeviceUIDs, TErrorString("%d device id's are not supported, only %d", deviceUID, MaxDeviceUIDs)); ASSERTMSG(configID >= 0 && configID < MaxConfigs, TErrorString("%d configurations are not supported, only %d", configID, MaxConfigs));
 
+	m_bindConfigs[deviceUID][configID].Add(TCommandConfigRecord(cmd, device, inputObj, binding, minRange, maxRange, scalar));
 
+}
 
+void TCommandManager::ActivateConfig(unsigned char inputStream, int deviceUID, int configID) // FUNCTION: SHH 0x1010aaa0
+{	ASSERTMSG(deviceUID >= 0 && deviceUID < MaxDeviceUIDs, TErrorString("%d device id's are not supported, only %d", deviceUID, MaxDeviceUIDs)); ASSERTMSG(configID >= 0 && configID < MaxConfigs, TErrorString("%d configurations are not supported, only %d", configID, MaxConfigs));
+	if (m_bindConfigs[deviceUID][configID].IsEmpty())
+	{
+		Warning(WARNING_Programming, TString("Could not set control configuration %d : %d because there are no bindings", deviceUID, configID));
+		return;
+	}
 
+	TInputStream* pStream = m_InputStream[inputStream];
+	if (!pStream)
+		return;
 
+	const TArray<TCommandConfigRecord>& rConfig = m_bindConfigs[deviceUID][configID];
+	for (int i = 0; i < rConfig.Length(); ++i)
+	{
+		const TCommandConfigRecord& rRecord = rConfig.At(i);
+		TCommandBinding cmdBinding;
+		cmdBinding.input.device = rRecord.m_device;
+		cmdBinding.input.object = rRecord.m_inputObj;
+		cmdBinding.input.bDevID = pStream->m_bDevID;
+		cmdBinding.input.binding = rRecord.m_binding;
+		cmdBinding.minrange = rRecord.m_minRange;
+		cmdBinding.maxrange = rRecord.m_maxRange;
+		cmdBinding.scaler = rRecord.m_scalar;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		int nBindIdx = pStream->m_CommandBinds.Add(cmdBinding);
+		TCommandStateContainer* pState = &pStream->m_CommandBindsIndex[rRecord.m_cmd];
+		for (int j = 0; j < TCommandStateContainer::MAX_BINDINGS; ++j)
+			pState->m_CommandStateIndex[j] = 0xFF;
+		pState->m_CommandStateIndex[0] = static_cast<unsigned char>(nBindIdx);
+	}
+}
 
 
 
@@ -1597,55 +1597,55 @@ float TCommandManager::CommandAmount(unsigned char stream, unsigned char command
 
 
 
+void TCommandManager::IgnoreCommandUntilRelease(unsigned char stream, unsigned char command, bool ignore) // FUNCTION: SHH 0x1010c8c0
+{
+	if (stream >= INPUT_STREAM_COUNT || command >= COMMAND_COUNT)
+		return;
 
+	TInputStream* pInputStream = m_InputStream[stream];
+	if (!pInputStream)
+		return;
 
+	pInputStream->m_buttonIgnore[command] = ignore;
 
+	unsigned char rgBindings[TCommandStateContainer::MAX_BINDINGS];
+	int nBindings = 0;
 
+	TCommandStateContainer* pState = &pInputStream->m_CommandBindsIndex[command];
+	for (int i = 0; i < TCommandStateContainer::MAX_BINDINGS; ++i)
+	{
+		if (pState->m_CommandStateIndex[i] != 0xFF)
+		{
+			int bindIndex = pState->m_CommandStateIndex[i];
+			TCommandBinding* pCur = &pInputStream->m_CommandBinds.At(bindIndex);
+			rgBindings[i] = pCur->input.binding;
+			++nBindings;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int j = 0; j < nBindings; ++j)
+	{
+		for (int cmd = 0; cmd < COMMAND_COUNT; ++cmd)
+		{
+			TCommandStateContainer* pOtherState = &pInputStream->m_CommandBindsIndex[cmd];
+			for (int k = 0; k < TCommandStateContainer::MAX_BINDINGS; ++k)
+			{
+				if (pOtherState->m_CommandStateIndex[k] != 0xFF)
+				{
+					int bindIndex = pOtherState->m_CommandStateIndex[k];
+					TCommandBinding* pCur = &pInputStream->m_CommandBinds.At(bindIndex);
+					if (pCur->input.binding == rgBindings[j])
+					{
+						if (cmd == 0 || cmd == 1 || cmd == 2 || cmd == 3 || cmd == 0x13 || cmd == 0x14 || cmd == 0x4d || cmd == 0x4e)
+							;
+						else
+							pInputStream->m_buttonIgnore[cmd] = ignore;
+					}
+				}
+			}
+		}
+	}
+}
 
 
 
@@ -1709,107 +1709,107 @@ bool TCommandManager::StopRumble(unsigned char stream, const char* pName) // FUN
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCommandManager::BindToStream(ICharacter* pPlayer, unsigned char stream) // FUNCTION: SHH 0x1010cd00
+{
+	if (stream >= INPUT_STREAM_COUNT)
+	{
+		if (pPlayer->inputId < INPUT_STREAM_COUNT && m_InputStream[pPlayer->inputId])
+			m_InputStream[pPlayer->inputId]->m_pConsumer = 0;
+		pPlayer->inputId = INPUT_STREAM_COUNT;
+		return;
+	}
+
+	for (int i = 0; i < INPUT_STREAM_COUNT; ++i)
+	{
+		if (m_InputStream[i] && m_InputStream[i]->m_pConsumer == pPlayer)
+		{
+			m_InputStream[i]->m_pConsumer = 0;
+			break;
+		}
+	}
+
+	if (!m_InputStream[stream])
+	{
+		m_InputStream[stream] = new TInputStream();
+
+		ASSERT(m_InputStream[stream]);
+	}
+
+	m_InputStream[stream]->m_pConsumer = pPlayer;
+	pPlayer->inputId = stream;
+}
+
+
+
+
+
+void TCommandManager::BindToStream(IObject* pChar, unsigned char stream) // FUNCTION: SHH 0x1010ceb0
+{
+	if (stream >= INPUT_STREAM_COUNT && pChar)
+	{
+		if (pChar->m_nInputID < INPUT_STREAM_COUNT && m_InputStream[pChar->m_nInputID])
+			m_InputStream[pChar->m_nInputID]->m_pConsumer = 0;
+		pChar->m_nInputID = INPUT_STREAM_COUNT;
+		return;
+	}
+
+	for (int i = 0; i < INPUT_STREAM_COUNT; ++i)
+	{
+		if (m_InputStream[i] && m_InputStream[i]->m_pConsumer == pChar && m_InputStream[i]->m_pConsumer)
+		{
+			m_InputStream[i]->m_pConsumer = 0;
+			break;
+		}
+	}
+
+	if (!m_InputStream[stream])
+	{
+		m_InputStream[stream] = new TInputStream();
+
+
+		ASSERT(m_InputStream[stream]);
+	}
+
+	m_InputStream[stream]->m_pConsumer = pChar;
+	if (pChar)
+		pChar->m_nInputID = stream;
+}
+
+
+
+
+
+void TCommandManager::FlushStream(unsigned char stream, bool fBlock) // FUNCTION: SHH 0x1010d090
+{
+	if (stream >= INPUT_STREAM_COUNT)
+		return;
+
+	TInputStream* pInputStream = m_InputStream[stream];
+	if (!pInputStream)
+		return;
+
+	TCommandBinding* it = pInputStream->m_CommandBinds.Begin();
+	TCommandBinding* itEnd = pInputStream->m_CommandBinds.End();
+	for (; it != itEnd; ++it)
+	{
+		TCommandBinding* pCur = it;
+		pCur->m_BoundCommandState.Clear();
+		pCur->m_BoundCommandStateBuffered.Clear();
+	}
+
+	for (int i = 0; i < COMMAND_COUNT; ++i)
+	{
+		TCommandStateContainer* pState = &pInputStream->m_CommandBindsIndex[i];
+		TCommandFrame* pFrame = pState->m_CommandFrame;
+		pState->m_CommandState.Clear();
+
+		for (int j = 0; j < MAX_INPUT_FRAMES; ++j, ++pFrame)
+			pFrame->m_CommandState.Clear();
+	}
+
+	if (fBlock)
+		IEngine()->Input()->BlockAllDevicesUntilRelease(INPUT_DEVICE_COUNT);
+}
 
 
 
@@ -2042,49 +2042,49 @@ bool TCommandManager::StickTaps(unsigned char stream, int TapAmount, float Angle
 
 
 
+void TCommandManager::OffsetPosition(int BackTicks, int FrameOffset, int& NumberOfFrames, int& InputFrame) // FUNCTION: SHH 0x1010de70
+{
+	ASSERT(( BackTicks < MAX_BUFFERED_EVENTS ) && ( BackTicks >= 0.0f ));
+
+	int InputFrameEnd = m_ulFrame;
+
+	if (FrameOffset != 0)
+	{
+		float OffsetTime = FrameOffset * (1.0f / 60.0f);
+
+		while (OffsetTime > 0.0f)
+		{
+
+			ASSERT(InputFrameEnd < MAX_BUFFERED_EVENTS);
+			OffsetTime -= m_TicksElapsed[InputFrameEnd];
+			if (--InputFrameEnd < 0)
+				InputFrameEnd = MAX_BUFFERED_EVENTS - 1;
+		}
+	}
+
+	float BackTime = BackTicks * (1.0f / 60.0f);
+	InputFrame = InputFrameEnd;
+
+	while (BackTime > 0.0f)
+	{
+
+		ASSERT(InputFrame < MAX_BUFFERED_EVENTS);
+		BackTime -= m_TicksElapsed[InputFrame];
+		InputFrame--;
+		if (InputFrame < 0)
+			InputFrame = MAX_BUFFERED_EVENTS - 1;
+	}
+
+	NumberOfFrames = InputFrameEnd - InputFrame + 1;
+	if (NumberOfFrames < 0)
+		NumberOfFrames += MAX_BUFFERED_EVENTS;
+	if (NumberOfFrames > MAX_BUFFERED_EVENTS - 1)
+		NumberOfFrames = MAX_BUFFERED_EVENTS - 1;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ASSERT(InputFrame < MAX_BUFFERED_EVENTS);
+	ASSERT(NumberOfFrames < MAX_BUFFERED_EVENTS);
+}
 
 
 
@@ -2169,6 +2169,823 @@ const TCommandState& TCommandManager::GetCommandState(unsigned char stream, unsi
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+unsigned int TCommandManager::CommandTaps(unsigned char stream, unsigned char command, unsigned int ulTapTicks, unsigned int ulTickBegin, unsigned int ulTickEnd) // FUNCTION: SHH 0x1010e4a0
+{
+	ASSERT(ulTickBegin <= MAX_BUFFERED_EVENTS);
+	ASSERT(ulTickEnd <= MAX_BUFFERED_EVENTS);
+	ASSERT(ulTickBegin >= ulTickEnd);
+
+	TInputStream* pInputStream = m_InputStream[stream];
+	if (stream >= INPUT_STREAM_COUNT || !pInputStream)
+		return 0;
+
+	float TapTime = static_cast<float>(ulTapTicks) * (1.0f / 60.0f);
+	unsigned int ulTaps = 0;
+	unsigned int ulHiTaps = 0;
+	float ulLastOn = 0.0f;
+
+	int ulTicks;
+	int ulTick;
+	OffsetPosition(ulTickBegin, 0, ulTicks, ulTick);
+
+	TCommandStateContainer& CommandMap = pInputStream->m_CommandBindsIndex[command];
+	TCommandFrame* pCommandFrame = &CommandMap.m_CommandFrame[ulTick];
+
+	while (ulTicks)
+	{
+		TCommandState& CommandState = pCommandFrame->m_CommandState;
+		if (CommandState.m_Info.m_on)
+		{
+			if (CommandState.m_Info.m_Time >= TapTime)
+			{
+				if (ulHiTaps < ulTaps)
+					ulHiTaps = ulTaps;
+				ulTaps = 0;
+			}
+			ulLastOn = CommandState.m_Info.m_Time;
+		}
+		else
+		{
+			if (ulLastOn != 0.0f && ulLastOn < TapTime)
+				++ulTaps;
+			else if (CommandState.m_Info.m_Time >= TapTime)
+			{
+				if (ulHiTaps < ulTaps)
+					ulHiTaps = ulTaps;
+				ulTaps = 0;
+			}
+			ulLastOn = 0.0f;
+		}
+
+		++ulTick;
+		++pCommandFrame;
+		if (ulTick == MAX_BUFFERED_EVENTS)
+		{
+			ulTick = 0;
+			pCommandFrame = &CommandMap.m_CommandFrame[ulTick];
+		}
+		--ulTicks;
+	}
+
+	if (ulHiTaps < ulTaps)
+		ulHiTaps = ulTaps;
+	return ulHiTaps;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TCommandManager::CommandWasOn(unsigned char stream, unsigned char Command, bool Buffered, unsigned int BackTicks) // FUNCTION: SHH 0x1010e6e0
+{
+	if (stream >= INPUT_STREAM_COUNT || Command >= COMMAND_COUNT)
+		return false;
+
+	TInputStream* pInputStream = m_InputStream[stream];
+	if (!pInputStream)
+		return false;
+
+	TCommandStateContainer* pContainer = &pInputStream->m_CommandBindsIndex[Command];
+	bool* pButtonIgnore = &pInputStream->m_buttonIgnore[Command];
+
+	if (Buffered)
+	{
+		int NumberOfFrames;
+		int HistoryIndex;
+		OffsetPosition(BackTicks, 0, NumberOfFrames, HistoryIndex);
+
+		HistoryIndex = m_ulFrame;
+		TCommandFrame* pCurFrame = &pContainer->m_CommandFrame[HistoryIndex];
+		while (NumberOfFrames > 0)
+		{
+			ASSERT(( HistoryIndex >= 0 ) && ( HistoryIndex < MAX_BUFFERED_EVENTS ));
+			TCommandState* pState = &pCurFrame->m_CommandState;
+			if (pState->m_Info.m_on && *pButtonIgnore)
+				return false;
+			if (pState->m_Info.m_on && pState->m_Info.m_FirstOn)
+				return true;
+			--pCurFrame;
+			--HistoryIndex;
+			--NumberOfFrames;
+			if (HistoryIndex < 0)
+			{
+				HistoryIndex += MAX_BUFFERED_EVENTS;
+				pCurFrame = &pContainer->m_CommandFrame[HistoryIndex];
+			}
+		}
+	}
+	else
+	{
+		TCommandState* pState = &pContainer->m_CommandState;
+		if (pState->m_Info.m_on && *pButtonIgnore)
+			return false;
+		if (pState->m_Info.m_on && pState->m_Info.m_FirstOn)
+			return true;
+	}
+	return false;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+unsigned int TCommandManager::CommandTaps(unsigned char stream, unsigned char command, int HoldTicks, int ReleaseTicks, int TickBegin, bool CountHeldButton, int FrameOffset) // FUNCTION: SHH 0x1010ef60
+{
+	ASSERT(TickBegin <= MAX_BUFFERED_EVENTS);
+	if (stream >= INPUT_STREAM_COUNT || !m_InputStream[stream])
+		return 0;
+
+	TCommandState* pComandState = 0;
+	bool WasOn = false;
+	bool FoundOff = false;
+	unsigned int NumberOfTaps = 0;
+
+	float HoldTime = HoldTicks * (1.0f / 60.0f);
+	float ReleaseTime = ReleaseTicks * (1.0f / 60.0f);
+
+	int NumberOfFrames;
+	int InputFrame;
+	OffsetPosition(TickBegin, FrameOffset, NumberOfFrames, InputFrame);
+
+	TInputStream* pInputStream = m_InputStream[stream];
+	TCommandStateContainer& CommandMap = pInputStream->m_CommandBindsIndex[command];
+	TCommandFrame* pCommandFrame = &CommandMap.m_CommandFrame[InputFrame];
+
+	if (CountHeldButton)
+		--NumberOfFrames;
+
+	while (NumberOfFrames > 0)
+	{
+		pComandState = &pCommandFrame->m_CommandState;
+		if (pComandState->m_Info.m_on)
+		{
+			if (FoundOff && pComandState->m_Info.m_Time >= HoldTime)
+				WasOn = true;
+		}
+		else
+		{
+			if (!FoundOff)
+				FoundOff = true;
+			if (pComandState->m_Info.m_Time >= ReleaseTime && WasOn)
+			{
+				++NumberOfTaps;
+				WasOn = false;
+			}
+		}
+		--NumberOfFrames;
+		++InputFrame;
+		++pCommandFrame;
+		if (InputFrame >= MAX_BUFFERED_EVENTS)
+		{
+			InputFrame = 0;
+			pCommandFrame = &CommandMap.m_CommandFrame[InputFrame];
+		}
+	}
+
+	if (CountHeldButton && pComandState && pComandState->m_Info.m_on && WasOn)
+		++NumberOfTaps;
+	return NumberOfTaps;
+}
+
+
+
+
+
+
+
+
+
+
+
+// The eight 45-degree stick sectors GetSector sorts an angle into; sector 0 wraps through zero degrees.
+struct TSector
+{
+	float rAngleMin;
+	float rAngleMax;
+};
+
+// GLOBAL: SHH 0x118e2ef0
+static TSector g_rgSectorTable[8] =
+{
+	{ 337.5f, 22.5f }, { 22.5f, 67.5f }, { 67.5f, 112.5f }, { 112.5f, 157.5f },
+	{ 157.5f, 202.5f }, { 202.5f, 247.5f }, { 247.5f, 292.5f }, { 292.5f, 337.5f },
+};
+
+bool TCommandManager::GetStreamDeviceInfo(unsigned char stream, unsigned char* pDevice, unsigned char* pbDevID) // FUNCTION: SHH 0x1010f150
+{
+	ASSERT(pDevice);
+	ASSERT(pbDevID);
+	ASSERT(stream < INPUT_STREAM_COUNT);
+
+	if (!m_InputStream[stream])
+		return false;
+
+	*pDevice = m_InputStream[stream]->m_device;
+	*pbDevID = m_InputStream[stream]->m_bDevID;
+
+	return true;
+}
+
+unsigned int TCommandManager::GetSector(float rAngle) // FUNCTION: SHH 0x1010f240
+{
+
+	if (rAngle > g_rgSectorTable[0].rAngleMin)
+		return 0;
+
+	for (int i = 0; i < 8; ++i)
+	{
+		if (rAngle <= g_rgSectorTable[i].rAngleMax)
+			return i;
+	}
+
+	// Every angle from 0 to 360 falls in a sector, so only a bad angle gets here.
+
+	ASSERT(0);
+	return 0;
+}
+
+
+// Each binding-name table ends in an invalid entry, which an out-of-range binding reads.
+const char* TCommandManager::GetObjectBindString(unsigned char eObject, unsigned char bBinding) // FUNCTION: SHH 0x1010f3f0
+{
+	if (eObject == INPUT_OBJECT_KEY)
+	{
+		if (bBinding >= 222)
+			return GetBindKeysStringArray()[222];
+		return GetBindKeysStringArray()[bBinding];
+	}
+	else if (eObject == INPUT_OBJECT_AXIS)
+	{
+		if (bBinding >= CONTROLLER_AXES)
+			return GetBindAxesStringArray()[CONTROLLER_AXES];
+		return GetBindAxesStringArray()[bBinding];
+	}
+	else if (eObject == INPUT_OBJECT_BUTTON)
+	{
+		if (bBinding >= CONTROLLER_BUTTONS)
+			return GetBindButtonsStringArray()[CONTROLLER_BUTTONS];
+		return GetBindButtonsStringArray()[bBinding];
+	}
+
+	return 0;
+}
+
+const char* TCommandManager::GetPrettyObjectBindString(unsigned char eObject, unsigned char bBinding) // FUNCTION: SHH 0x1010f490
+{
+	if (eObject == INPUT_OBJECT_KEY)
+	{
+		if (bBinding >= 222)
+			return GetBindPrettyKeysStringArray()[222];
+		return GetBindPrettyKeysStringArray()[bBinding];
+	}
+	else if (eObject == INPUT_OBJECT_AXIS)
+	{
+		if (bBinding >= CONTROLLER_AXES)
+			return GetBindPrettyAxesStringArray()[CONTROLLER_AXES];
+		return GetBindPrettyAxesStringArray()[bBinding];
+	}
+	else if (eObject == INPUT_OBJECT_BUTTON)
+	{
+		if (bBinding >= CONTROLLER_BUTTONS)
+			return GetBindPrettyButtonsStringArray()[CONTROLLER_BUTTONS];
+		return GetBindPrettyButtonsStringArray()[bBinding];
+	}
+
+	return 0;
+}
+
+bool TCommandManager::StringToBindTarget(unsigned char* pbBind, unsigned char* pObject, unsigned char device, const char* pszBuf) // FUNCTION: SHH 0x1010f530
+{
+	int count;
+	switch (device)
+	{
+	case INPUT_DEVICE_KEYBOARD:
+		count = GetSizeOfBindKeysStringArray() / sizeof(const char*);
+		for (int i = 0; i < count; ++i)
+		{
+			if (GetBindKeysStringArray()[i] && StrICmp(pszBuf, GetBindKeysStringArray()[i]) == 0)
+			{
+				*pbBind = static_cast<unsigned char>(i);
+				*pObject = INPUT_OBJECT_KEY;
+				return true;
+			}
+		}
+		break;
+	case INPUT_DEVICE_MOUSE:
+	case INPUT_DEVICE_CONTROLLER:
+		count = GetSizeOfBindAxesStringArray() / sizeof(const char*);
+		for (int i = 0; i < count; ++i)
+		{
+			if (StrICmp(pszBuf, GetBindAxesStringArray()[i]) == 0)
+			{
+				*pbBind = static_cast<unsigned char>(i);
+				*pObject = INPUT_OBJECT_AXIS;
+				return true;
+			}
+		}
+		count = GetSizeOfBindButtonsStringArray() / sizeof(const char*);
+		for (int i = 0; i < count; ++i)
+		{
+			if (StrICmp(pszBuf, GetBindButtonsStringArray()[i]) == 0)
+			{
+				*pbBind = static_cast<unsigned char>(i);
+				*pObject = INPUT_OBJECT_BUTTON;
+				return true;
+			}
+		}
+		break;
+	}
+	return false;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TRumbleRamp::Init() // FUNCTION: SHH 0x1010f990
+{
+	ASSERT(m_ulDuration);
+	ASSERT(m_ulSamplePeriod);
+
+	TRumble::Init();
+
+
+	m_rForceStep = (m_rEnd - m_rStart) / (static_cast<float>(m_ulDuration) / m_ulSamplePeriod);
+	m_rForce = m_rStart;
+}
 
 
 bool TCommandManager::StringToInputDevice(unsigned char* pid, const char* pszBuf) // FUNCTION: SHH 0x1010f2d0 // Verify the PC string-table search.
@@ -2359,15 +3176,59 @@ void TRumbleRecorded::ComputeForce() // FUNCTION: SHH 0x1010fc10 // Verify the r
 {
 }
 
+void TRumbleRecorded::Play() // FUNCTION: SHH 0x1010fc20
+{
+	IEngine()->Input()->SetMotorSpeed(m_device, m_bDevID, m_readLeft, m_readRight);
+	if (IStandard->base.pIF->pDynamicParams->logRumble)
+	{
+		Log(TString("Rumbling: %.2f, %.2f FadeUp: %.2f FadeDown %.2f TimeElapsed: %.2f TimeToPlay: %.2f",
+			m_readLeft, m_readRight, m_fadeUpTime, m_fadeDownTime, m_timeElapsed, m_timeToPlay));
+	}
+}
 
+bool TRumbleRecorded::Tick() // FUNCTION: SHH 0x1010fd90
+{
+	m_timeElapsed += TTickTime::m_tickTime;
+	bool bReturn = static_cast<IRumbleRecorder*>(IRumbleRecorder::GetSingleton())->Read(m_index, m_timeElapsed, m_timeToPlay, m_readLeft, m_readRight);
 
+	float percent = 1.0f;
+	if (m_timeElapsed < m_fadeUpTime)
+		percent = m_timeElapsed / m_fadeUpTime;
+	if (m_timeElapsed > m_timeToPlay - m_fadeDownTime)
+		percent = 1.0f - (m_timeToPlay - m_timeElapsed) / m_fadeDownTime;
+	percent = MClamp(percent, 0.0f, 1.0f);
 
+	if (m_rumbleSource != 0 && m_range > 0.0f)
+	{
+		IObject* pRumbleSource = TGO::GetObject(m_rumbleSource, false);
+		if (pRumbleSource && TGO::GetPlayer())
+		{
+			float playerRange = (TGO::GetPlayer()->Mtx_GetPosition() - pRumbleSource->Mtx_GetPosition()).Length();
+			if (playerRange > m_range)
+				percent = 0.0f;
+			else if (playerRange > m_range * 0.5f)
+			{
+				float r = m_range - m_range * 0.5f;
+				float d = playerRange - m_range * 0.5f;
+				float factor = d / r;
+				percent *= 1.0f - factor;
+			}
+			if (IStandard->base.pIF->pDynamicParams->logRumble)
+			{
+				Log(TString("Percent: %.2f Player Range: %.2f RumbleRange %.2f", percent, playerRange, m_range));
+			}
+		}
+		else
+		{
+			m_rumbleSource = 0;
+		}
+	}
 
-
-
-
-
-
+	m_readLeft *= percent;
+	m_readRight *= percent;
+	m_rForce = MathMax(m_readLeft, m_readRight);
+	return bReturn;
+}
 
 
 
@@ -2646,348 +3507,6 @@ const char* IToggleCharacterInputDisable::SlayEd_QueryDrawSpriteID() // FUNCTION
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// The eight 45-degree stick sectors GetSector sorts an angle into; sector 0 wraps through zero degrees.
-struct TSector
-{
-	float rAngleMin;
-	float rAngleMax;
-};
-
-// GLOBAL: SHH 0x118e2ef0
-static TSector g_rgSectorTable[8] =
-{
-	{ 337.5f, 22.5f }, { 22.5f, 67.5f }, { 67.5f, 112.5f }, { 112.5f, 157.5f },
-	{ 157.5f, 202.5f }, { 202.5f, 247.5f }, { 247.5f, 292.5f }, { 292.5f, 337.5f },
-};
-
-bool TCommandManager::GetStreamDeviceInfo(unsigned char stream, unsigned char* pDevice, unsigned char* pbDevID) // FUNCTION: SHH 0x1010f150
-{
-	ASSERT(pDevice);
-	ASSERT(pbDevID);
-	ASSERT(stream < INPUT_STREAM_COUNT);
-
-	if (!m_InputStream[stream])
-		return false;
-
-	*pDevice = m_InputStream[stream]->m_device;
-	*pbDevID = m_InputStream[stream]->m_bDevID;
-
-	return true;
-}
-
-unsigned int TCommandManager::GetSector(float rAngle) // FUNCTION: SHH 0x1010f240
-{
-
-	if (rAngle > g_rgSectorTable[0].rAngleMin)
-		return 0;
-
-	for (int i = 0; i < 8; ++i)
-	{
-		if (rAngle <= g_rgSectorTable[i].rAngleMax)
-			return i;
-	}
-
-	// Every angle from 0 to 360 falls in a sector, so only a bad angle gets here.
-
-	ASSERT(0);
-	return 0;
-}
-
-
-// Each binding-name table ends in an invalid entry, which an out-of-range binding reads.
-const char* TCommandManager::GetObjectBindString(unsigned char eObject, unsigned char bBinding) // FUNCTION: SHH 0x1010f3f0
-{
-	if (eObject == INPUT_OBJECT_KEY)
-	{
-		if (bBinding >= 222)
-			return GetBindKeysStringArray()[222];
-		return GetBindKeysStringArray()[bBinding];
-	}
-	else if (eObject == INPUT_OBJECT_AXIS)
-	{
-		if (bBinding >= CONTROLLER_AXES)
-			return GetBindAxesStringArray()[CONTROLLER_AXES];
-		return GetBindAxesStringArray()[bBinding];
-	}
-	else if (eObject == INPUT_OBJECT_BUTTON)
-	{
-		if (bBinding >= CONTROLLER_BUTTONS)
-			return GetBindButtonsStringArray()[CONTROLLER_BUTTONS];
-		return GetBindButtonsStringArray()[bBinding];
-	}
-
-	return 0;
-}
-
-const char* TCommandManager::GetPrettyObjectBindString(unsigned char eObject, unsigned char bBinding) // FUNCTION: SHH 0x1010f490
-{
-	if (eObject == INPUT_OBJECT_KEY)
-	{
-		if (bBinding >= 222)
-			return GetBindPrettyKeysStringArray()[222];
-		return GetBindPrettyKeysStringArray()[bBinding];
-	}
-	else if (eObject == INPUT_OBJECT_AXIS)
-	{
-		if (bBinding >= CONTROLLER_AXES)
-			return GetBindPrettyAxesStringArray()[CONTROLLER_AXES];
-		return GetBindPrettyAxesStringArray()[bBinding];
-	}
-	else if (eObject == INPUT_OBJECT_BUTTON)
-	{
-		if (bBinding >= CONTROLLER_BUTTONS)
-			return GetBindPrettyButtonsStringArray()[CONTROLLER_BUTTONS];
-		return GetBindPrettyButtonsStringArray()[bBinding];
-	}
-
-	return 0;
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void TRumbleRamp::Init() // FUNCTION: SHH 0x1010f990
-{
-	ASSERT(m_ulDuration);
-	ASSERT(m_ulSamplePeriod);
-
-	TRumble::Init();
-
-
-	m_rForceStep = (m_rEnd - m_rStart) / (static_cast<float>(m_ulDuration) / m_ulSamplePeriod);
-	m_rForce = m_rStart;
-}
-
-
 #include "StdDynArray.hpp"
 #include "IInstance.h"
 #include "IInstancePtr.hpp"
@@ -3204,7 +3723,7 @@ template void TArray<TCommandConfigRecord>::Erase(TCommandConfigRecord*, TComman
 // FUNCTION: SHH 0x101136b0 ?IsTypeOf@IInstance@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x10113730 ?IsTypeOf@TPropertyHandler@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x101137b0 ?IsTypeOf@TDataInterface@@UBE_NUTTypeInfoPrim@@@Z
-// STUB: SHH 0x10113bf0 ??0TCommandFrame@@QAE@XZ
+// FUNCTION: SHH 0x10113bf0 ??0TCommandFrame@@QAE@XZ
 
 
 
