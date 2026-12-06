@@ -906,7 +906,7 @@ int StdFile::AsyncSeek(const TStdFileHandle* fileHandle, EStdFileSeekMode SeekPo
 
 
 
-int StdFile::AsyncRead(const TStdFileHandle* fileHandle, unsigned int buffSize, void* pBuff, void (*callback)(StdFileCallbackResults&, void*), unsigned int priority, void* pCallbackData) // STUB: SHH 0x100b1700 // The invalid-reference path and callback-result lifetime produce different branches and exception cleanup.
+int StdFile::AsyncRead(const TStdFileHandle* fileHandle, unsigned int buffSize, void* pBuff, void (*callback)(StdFileCallbackResults&, void*), unsigned int priority, void* pCallbackData) // FUNCTION: SHH 0x100b1700
 {
 	ASSERTMSG(g_fileSystemInitialized, "File system not initialized!");
 	if (fileHandle && buffSize)
@@ -921,7 +921,7 @@ int StdFile::AsyncRead(const TStdFileHandle* fileHandle, unsigned int buffSize, 
 		{
 			if (fileHandle->m_fileReferenceId == -1)
 			{
-				Abort("Invalid file reference id passed to StdFile::Serialize!");
+				Log("Invalid file reference id passed to StdFile::Serialize!");
 				return ERROR_READ_FAULT;
 			}
 			int stateIdx = SlayerFileSystem().m_stateTable.FindEntry(pWorkHandle->m_fileReferenceId);
