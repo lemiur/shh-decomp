@@ -41,11 +41,11 @@ int TCharState::Anim_GetFirstFrame(int slot) const // FUNCTION: SHH 0x105857c0
 	return m_script->GetAnimFirstFrame(slot);
 }
 
-int TCharState::Anim_GetLastFrame(int slot) const // STUB: SHH 0x10585810 // The sequence tick helper needs byte comparison.
+int TCharState::Anim_GetLastFrame(int slot) const // FUNCTION: SHH 0x10585810
 {
-	scripting::TSequence* seq = m_script->GetSeqPtrAtSlot(slot);
-	return static_cast<int>(seq->GetRemappedAnimationFrame(static_cast<float>(seq->GetSequenceTicks())));
+	return m_script->GetAnimLastFrame(slot);
 }
+
 void TCharState::ExecuteScript(const TIDString& ScriptName, void* pData) // FUNCTION: SHH 0x10585870
 {
 	m_script->Script_ExecuteScript(ScriptName, pData);

@@ -178,10 +178,10 @@ struct TResourceManager
 		AssetFreeFunc freeAsset, AssetNameFunc getName, AssetDependenciesFunc getDependencies, AssetFreeFunc unk7);
 	TResource_Base* GetResource(const TIDString& filename, unsigned int type);
 	bool QueryResourceExists(const TFileName& filename, unsigned int type);
-	bool Lock(TResource_Base* resource, TTextReaderParams* readerParams);
+	bool Lock(TResource_Base* resource, TTextReaderParams* readerParams); template <typename T> bool Lock(TResource<T>& res, TTextReaderParams* readerParams = 0);
 	TResource_Base* PreCache(const TFileName& filename, unsigned int type, unsigned int flags); // stdglobalresource.cpp:999
 	TResource_Base* PreCache(const TIDString& filename, unsigned int type, unsigned int flags); // stdglobalresource.cpp:1044
-	bool Unlock(TResource_Base* resource, bool unlockAll, bool unloadEvenIfPersistent); // stdglobalresource.cpp:1704
+	bool Unlock(TResource_Base* resource, bool unlockAll, bool unloadEvenIfPersistent); template <typename T> bool Unlock(TResource<T>& res, bool unlockAll = false, bool unloadEvenIfPersistent = false); // stdglobalresource.cpp:1704
 	bool Unlock(void* pData); // stdglobalresource.cpp:3787
 	bool QueryPath(const char* filename, unsigned int type, TFileName& path);
 	const char* QueryResourceTypeExtension(unsigned int type);
@@ -351,8 +351,8 @@ public:
 	void RegisterQueryLooseAssetPath(bool (*fnQueryLooseAssetPath)(const char*, unsigned int, TFileName*)); // stdglobalresource.cpp:4210
 	EUntrackedMemCat GetUntrackedCategory(unsigned int resType); // stdglobalresource.cpp:258
 	const char* GetUntrackedCategoryName(unsigned int resType); // stdglobalresource.cpp:275
-	void SetResourcePreLoadCallback(void (*pCallback)(TResource_Base&)); // stdglobalresource.h:400
-	void SetResourcePostLoadCallback(void (*pCallback)(TResource_Base&)); // stdglobalresource.h:401
+	void SetResourcePreLoadCallback(void (*pCallback)(TResource_Base&)) { m_pResPreLoadCallback = pCallback; } // stdglobalresource.h:400
+	void SetResourcePostLoadCallback(void (*pCallback)(TResource_Base&)) { m_pResPostLoadCallback = pCallback; } // stdglobalresource.h:401
 protected:
 	void CreateCompressionBuffers();
 	void DestroyCompressionBuffers();
@@ -725,5 +725,17 @@ template <class T>
 inline void TResourceManager::PreCache(TResource<T>& res, const TFileName& filename, unsigned int type, unsigned int flags)
 {
 	PreCache(res, TIDString(filename.GetFile(REMOVE_EXT)), type, flags);
+}
+
+template <class T>
+inline bool TResourceManager::Lock(TResource<T>& res, TTextReaderParams* readerParams)
+{
+	return Lock(res.m_pResBase, readerParams);
+}
+
+template <class T>
+inline bool TResourceManager::Unlock(TResource<T>& res, bool unlockAll, bool unloadEvenIfPersistent)
+{
+	return Unlock(res.m_pResBase, unlockAll, unloadEvenIfPersistent);
 }
 #endif

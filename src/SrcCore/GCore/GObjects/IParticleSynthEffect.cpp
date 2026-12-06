@@ -11,7 +11,7 @@
 #include "GWatchState.h"
 #include "../../../Slayer/Engine/eGraphics/material/RndMaterial.h"
 #include "TInstRenderData.h"
-
+#include "StdDynArray.hpp"
 const float EFFECT_ACTIVE_CHECK_DELAY = 0.5f;
 
 
@@ -136,7 +136,7 @@ IParticleSynthEffect::~IParticleSynthEffect() // FUNCTION: SHH 0x1073d7a0
 
 
 
-void IParticleSynthEffect::Prop_Serialize() // STUB: SHH 0x1073d850 // frame 0x98 vs 0xb0 (24B Prop_AddInstPtr declined inline)
+void IParticleSynthEffect::Prop_Serialize() // FUNCTION: SHH 0x1073d850
 {
 	IFXGroup::Prop_Serialize();
 	m_fxDataController.Prop_Serialize(GetClassScriptDef());

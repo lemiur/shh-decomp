@@ -557,84 +557,84 @@ void TRndCamera::BuildProjectionMatrix(float& xScale, float& yScale) // FUNCTION
 
 
 
-void TRndCameraBase::BuildClipPlanes(TPlane* pClipPlanes, const float xScale, const float yScale, const float nearScale, const float farScale) // STUB: SHH 0x110dfd00 // The projection or clipping math and its inline vector operations are incomplete.
+void TRndCameraBase::BuildClipPlanes(TPlane* pClipPlanes, const float xScale, const float yScale, const float nearScale, const float farScale) // STUB: SHH 0x110dfd00 // Blocked by StdMathMatrix.h TMatrix4::operator*(TVector) inline depth (TVector copy ctor vs Set)
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TMatrix4 tmpMtxNoTrans(m_matrix);
+	tmpMtxNoTrans.rl.x = 0.0f;
+	tmpMtxNoTrans.rl.y = 0.0f;
+	tmpMtxNoTrans.rl.z = 0.0f;
+
+	TVector origin;
+	origin = m_matrix.rl;
+	TVector leftABC, rightABC, topABC, bottomABC;
+	float leftD, rightD, topD, bottomD;
+
+	if (m_usageFlags & RND_CAMERA_2D)
+	{
+		leftABC = tmpMtxNoTrans * TVector(-1.0f, 0.0f, 0.0f);
+		rightABC = tmpMtxNoTrans * TVector(1.0f, 0.0f, 0.0f);
+		topABC = tmpMtxNoTrans * TVector(0.0f, 1.0f, 0.0f);
+		bottomABC = tmpMtxNoTrans * TVector(0.0f, -1.0f, 0.0f);
+
+		TVector someLeftPoint = origin + leftABC * xScale;
+		TVector someRightPoint = origin + rightABC * xScale;
+		TVector someTopPoint = origin + topABC * yScale;
+		TVector someBottomPoint = origin + bottomABC * yScale;
+
+		leftD = someLeftPoint ^ leftABC;
+		rightD = someRightPoint ^ rightABC;
+		topD = someTopPoint ^ topABC;
+		bottomD = someBottomPoint ^ bottomABC;
+
+		m_frustumHull.m_planeFlags |= 8;
+	}
+	else
+	{
+		TVector p1 = tmpMtxNoTrans * TVector(xScale, yScale, 1.0f);
+		TVector p2 = tmpMtxNoTrans * TVector(-xScale, yScale, 1.0f);
+		TVector p3 = tmpMtxNoTrans * TVector(xScale, -yScale, 1.0f);
+		TVector p4 = tmpMtxNoTrans * TVector(-xScale, -yScale, 1.0f);
+
+		leftABC = p4 % p2;
+		leftABC.Normalize();
+		leftD = origin ^ leftABC;
+
+		rightABC = p1 % p3;
+		rightABC.Normalize();
+		rightD = origin ^ rightABC;
+
+		topABC = p2 % p1;
+		topABC.Normalize();
+		topD = origin ^ topABC;
+
+		bottomABC = p3 % p4;
+		bottomABC.Normalize();
+		bottomD = origin ^ bottomABC;
+	}
+
+	TVector nearABC = tmpMtxNoTrans * TVector(0.0f, 0.0f, -1.0f);
+	TVector farABC = tmpMtxNoTrans * TVector(0.0f, 0.0f, 1.0f);
+
+	TVector someNearPoint = origin + farABC * nearScale;
+	TVector someFarPoint = origin + farABC * farScale;
+
+	float nearD = someNearPoint ^ nearABC;
+	float farD = someFarPoint ^ farABC;
+
+	pClipPlanes[0] = TPlane(leftABC, leftD);
+	pClipPlanes[1] = TPlane(rightABC, rightD);
+	pClipPlanes[2] = TPlane(topABC, topD);
+	pClipPlanes[3] = TPlane(bottomABC, bottomD);
+	pClipPlanes[5] = TPlane(nearABC, nearD);
+	pClipPlanes[4] = TPlane(farABC, farD);
+
+	if (IsReflection())
+	{
+		pClipPlanes[0] = -pClipPlanes[0];
+		pClipPlanes[1] = -pClipPlanes[1];
+		pClipPlanes[2] = -pClipPlanes[2];
+		pClipPlanes[3] = -pClipPlanes[3];
+	}
 
 
 
@@ -820,7 +820,7 @@ static bool CompareVFXLinks(TRndVFXLink* pLink0, TRndVFXLink* pLink1) // FUNCTIO
 }
 
 
-void TRndCameraVFX::AddVisualFX(TRndVFX* pFX) // STUB: SHH 0x110e15d0 // Map extent 399B includes file-static CompareVFXLinks at 0x110e16e0 (258B body itself).
+void TRndCameraVFX::AddVisualFX(TRndVFX* pFX) // FUNCTION: SHH 0x110e15d0
 {
 	TRndVFXLink* pLink = m_pVFX;
 	while (pLink)
@@ -833,40 +833,40 @@ void TRndCameraVFX::AddVisualFX(TRndVFX* pFX) // STUB: SHH 0x110e15d0 // Map ext
 	if (!pLink)
 	{
 		TRndVFXLink* pNewLink = TRndVFXLink::Alloc(pFX);
-		TRndVFXLink* pCur = m_pVFX;
-		TRndVFXLink* pPrev = pNewLink;
-		bool bInserted = false;
+		TRndVFXLink* pCurrent = m_pVFX;
+		TRndVFXLink* pPrevious = pNewLink;
+		bool bWasAdded = false;
 
-		while (pCur)
+		while (pCurrent)
 		{
-			if (CompareVFXLinks(pCur, pNewLink))
+			if (CompareVFXLinks(pCurrent, pNewLink))
 			{
-				if (pPrev != pNewLink)
-					pPrev->m_pNext = pNewLink;
-				else if (pPrev == pNewLink)
+				if (pPrevious != pNewLink)
+					pPrevious->m_pNext = pNewLink;
+				else if (pPrevious == pNewLink)
 					m_pVFX = pNewLink;
-				pNewLink->m_pNext = pCur;
-				pPrev = pCur;
-				bInserted = true;
+				pNewLink->m_pNext = pCurrent;
+				pPrevious = pCurrent;
+				bWasAdded = true;
 				break;
 			}
-			pPrev = pCur;
-			pCur = pCur->m_pNext;
+			pPrevious = pCurrent;
+			pCurrent = pCurrent->m_pNext;
 		}
 
-		while (pCur)
+		while (pCurrent)
 		{
-			pPrev = pCur;
-			pCur = pCur->m_pNext;
+			pPrevious = pCurrent;
+			pCurrent = pCurrent->m_pNext;
 		}
 
-		if (!bInserted)
+		if (!bWasAdded)
 		{
-			pPrev = pNewLink;
-			*m_ppVFX = pPrev;
+			pPrevious = pNewLink;
+			*m_ppVFX = pPrevious;
 		}
 
-		m_ppVFX = &pPrev->m_pNext;
+		m_ppVFX = &pPrevious->m_pNext;
 	}
 
 
@@ -1176,7 +1176,6 @@ TRndCamera* TRndCamera::CloneAndSynchronize() // FUNCTION: SHH 0x110e1a80
 // Additional functions owned by this object.
 
 
-// STUB: SHH 0x110e2c70 ??GTPlane@@QBE?AU0@XZ // The PC helper body and its original caller have not both been recovered.
 // FUNCTION: SHH 0x110e3030 ?Free@?$TRndStructPool@UTRndCamID@@@@QAEXPAUTRndCamID@@@Z
 // FUNCTION: SHH 0x110e31f0 ??A?$TRndStructPool@UTRndCamID@@@@QAEAAUTRndCamID@@H@Z
 // FUNCTION: SHH 0x110e3360 ?Init@?$TRndStructPool@UTRndCamID@@@@QAEXII@Z

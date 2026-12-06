@@ -953,7 +953,7 @@ template void TXMLPropertyTextStreamWriter::XML_ElementList<TXMLKeypadButton>(TX
 template void TArray<TXMLKeypadButton>::SetLength(int, TXMLKeypadButton const&);
 // STUB: SHH 0x10e8ac80 ?Add@?$TArray@UTXMLKeypadButton@@@@QAEHABUTXMLKeypadButton@@@Z // Open. The keypad record cleanup or mesh-spec copy expansion differs from retail.
 template int TArray<TXMLKeypadButton>::Add(TXMLKeypadButton const&);
-// STUB: SHH 0x10e8aef0 ?Erase@?$TArray@UTXMLKeypadButton@@@@QAEXPAUTXMLKeypadButton@@0@Z // Open. The keypad record cleanup or mesh-spec copy expansion differs from retail.
+// FUNCTION: SHH 0x10e8aef0 ?Erase@?$TArray@UTXMLKeypadButton@@@@QAEXPAUTXMLKeypadButton@@0@Z // Open. The keypad record cleanup or mesh-spec copy expansion differs from retail.
 template void TArray<TXMLKeypadButton>::Erase(TXMLKeypadButton*, TXMLKeypadButton*);
 // FUNCTION: SHH 0x10e8aff0 ?SetAllocLength@?$TArray@UTXMLKeypadButton@@@@QAEXH@Z // Open. The keypad record cleanup or mesh-spec copy expansion differs from retail.
 template void TArray<TXMLKeypadButton>::SetAllocLength(int);

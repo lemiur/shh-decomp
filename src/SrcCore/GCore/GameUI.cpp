@@ -579,7 +579,7 @@ bool TGameInterface::InsertWatch(const void* address, int type, const TString& d
 
 
 }
-void TGameInterface::Render_Messages(bool onlyGameplay) // STUB: SHH 0x1020c3c0
+void TGameInterface::Render_Messages(bool onlyGameplay) // FUNCTION: SHH 0x1020c3c0
 {
 	int nLinesTimed = 0;
 	int nLinesImmediate = 0;
@@ -606,7 +606,7 @@ void TGameInterface::Render_Messages(bool onlyGameplay) // STUB: SHH 0x1020c3c0
 			dMessage.Add(pScan);
 		for (j = dMessage.Length() - 1; j >= 0; j--)
 		{
-			pScan = dMessage.At(j);
+			pScan = dMessage[j];
 			TRGBA color;
 			if (pScan->color == TRGBA(-1.0f, 0.0f, 0.0f, 0.0f))
 				color = TRGBA(1.0f, 1.0f, 0.0f, 1.0f);
@@ -629,7 +629,7 @@ void TGameInterface::Render_Messages(bool onlyGameplay) // STUB: SHH 0x1020c3c0
 	}
 	for (j = dMessage.Length() - 1; j >= 0; j--)
 	{
-		pScan = dMessage.At(j);
+		pScan = dMessage[j];
 		TRGBA color;
 		if (pScan->color == TRGBA(-1.0f, 0.0f, 0.0f, 0.0f))
 			color = TRGBA(1.0f, 1.0f, 1.0f, 0.0f);
@@ -712,57 +712,228 @@ void TGameInterface::DeleteList(TMessage*& pList) // FUNCTION: SHH 0x1020cd90
 }
 
 
-void TGameInterface::DrawSpikeWarnings() // STUB: SHH 0x1020ce00
+void TGameInterface::DrawSpikeWarnings() // STUB: SHH 0x1020ce00 // 3551/3549: extra fxch st(1) before fucompi st(1) on GetTotalElapsedGameTime() + 5.0 == m_pSpikeValues[writeIndex]
 {
+	int x = 0;
+	int y = 0;
+	int displayWidth;
+	int drawSpikeTimerCount;
+	char display[256];
+	int timersIndex;
+	TRectangle safeRect;
+	TRnd2DPrim::GetSafeRect(safeRect, false);
+	int displayHeight = static_cast<int>(TRndFont::GetHeight(NULL, 0.5f));
+	TTimerManagerContext* pTimer = TTimerManager::GetTimerContext();
+	TTimer* pTimerChild;
+	int index;
+
+	for (index = 0; index < 16; index++)
+	{
+		for (pTimerChild = pTimer->dGroup[index].pChild; pTimerChild; pTimerChild = pTimerChild->pSibling)
+		{
+			if (pTimerChild->enabled && pTimerChild->results.aveTime > 2.0 && pTimerChild->results.aveTime * 5.0 < pTimerChild->results.time)
+			{
+				bool timerAlreadyExists = false;
+				for (timersIndex = 0; timersIndex < 4; timersIndex++)
+				{
+					if (m_pSpikeTimers[timersIndex] && pTimerChild == m_pSpikeTimers[timersIndex] && m_pSpikeDisplayTimes[timersIndex] > TGO::GetTotalElapsedGameTime())
+					{
+						timerAlreadyExists = true;
+						break;
+					}
+				}
+
+				if (!timerAlreadyExists)
+				{
+					bool roomToInsert = false;
+					for (timersIndex = 0; timersIndex < 4; timersIndex++)
+					{
+						if (!m_pSpikeTimers[timersIndex] || TGO::GetTotalElapsedGameTime() >= m_pSpikeDisplayTimes[timersIndex])
+						{
+							m_pSpikeTimers[timersIndex] = NULL;
+							roomToInsert = true;
+						}
+					}
+					if (!roomToInsert)
+						break;
+
+					int writeIndex = 0;
+					int readIndex = writeIndex;
+					while (readIndex < 4)
+					{
+						if (m_pSpikeDisplayTimes[readIndex] != 0.0)
+						{
+							if (writeIndex != readIndex)
+							{
+								m_pSpikeTimers[writeIndex] = m_pSpikeTimers[readIndex];
+								m_pSpikeDisplayTimes[writeIndex] = m_pSpikeDisplayTimes[readIndex];
+								m_pSpikeValues[writeIndex] = m_pSpikeValues[readIndex];
+							}
+							writeIndex++;
+						}
+						readIndex++;
+					}
+
+					for (writeIndex = 0; writeIndex < 4; writeIndex++)
+					{
+						if (!m_pSpikeTimers[writeIndex] || (pTimerChild->results.time > m_pSpikeValues[writeIndex] && TGO::GetTotalElapsedGameTime() + 5.0 == m_pSpikeValues[writeIndex]))
+							break;
+					}
+					if (writeIndex < 4)
+					{
+						for (readIndex = 3; readIndex > writeIndex; readIndex--)
+						{
+							m_pSpikeTimers[readIndex] = m_pSpikeTimers[readIndex - 1];
+							m_pSpikeDisplayTimes[readIndex] = m_pSpikeDisplayTimes[readIndex - 1];
+							m_pSpikeValues[readIndex] = m_pSpikeValues[readIndex - 1];
+						}
+						m_pSpikeTimers[writeIndex] = pTimerChild;
+						m_pSpikeDisplayTimes[writeIndex] = TGO::GetTotalElapsedGameTime() + 5.0;
+						m_pSpikeValues[writeIndex] = pTimerChild->results.time;
+					}
+				}
+			}
+		}
+	}
+
+	drawSpikeTimerCount = 0;
+	for (timersIndex = 0; timersIndex < 4; timersIndex++)
+	{
+		if (m_pSpikeTimers[timersIndex] && m_pSpikeTimers[timersIndex]->enabled && m_pSpikeDisplayTimes[timersIndex] > TGO::GetTotalElapsedGameTime())
+			drawSpikeTimerCount++;
+	}
+
+	displayWidth = static_cast<int>(TRndFont::GetASCIIStringWidth(NULL, "100.0->100.0 BigFatLongString", 0.5f));
+	x = static_cast<int>(safeRect.x + safeRect.width - static_cast<float>(displayWidth));
+	if (drawSpikeTimerCount > 0)
+	{
+		y = static_cast<int>(safeRect.y);
+		TRndFont::DrawASCIIString(static_cast<float>(x), static_cast<float>(y), "SPIKES", TColor(255, 0, 255, 0), 0.5f, 0.5f, -1, -1);
+		int arrayIndex;
+		int drawIndex = 1;
+		for (arrayIndex = 0; arrayIndex < 4; arrayIndex++)
+		{
+			if (m_pSpikeTimers[arrayIndex] && m_pSpikeTimers[arrayIndex]->enabled && m_pSpikeDisplayTimes[arrayIndex] > TGO::GetTotalElapsedGameTime())
+			{
+				sprintf(display, "%5.2f->%5.2f %s", m_pSpikeTimers[arrayIndex]->results.aveTime, m_pSpikeValues[arrayIndex], m_pSpikeTimers[arrayIndex]->desc);
+				TRndFont::DrawASCIIString(static_cast<float>(x + 5), static_cast<float>(y + drawIndex++ * displayHeight + 2), display, TColor(255, 0, 255, 0), 0.5f, 0.5f, -1, -1);
+			}
+		}
+	}
+
+	if (gGame->m_pUI->frameQueueDisplay_Novsync < 30.0)
+	{
+		if (TGO::GetTotalElapsedGameTime() > m_showLowFPSTimer)
+		{
+			m_showLowFPSDisplaySwap = 0.0f;
+			m_numberOfElementsToShow = 0;
+		}
+		m_showLowFPSTimer = TGO::GetTotalElapsedGameTime() + 3.0;
+	}
 
+	if (m_showLowFPSTimer != 0.0 && m_showLowFPSTimer > TGO::GetTotalElapsedGameTime())
+	{
+		int numberToShow;
+		if (TGO::GetTotalElapsedGameTime() > m_showLowFPSDisplaySwap)
+		{
+			m_showLowFPSDisplaySwap = TGO::GetTotalElapsedGameTime() + 1.0;
+			int timersIndex;
+			for (timersIndex = 0; timersIndex < 4; timersIndex++)
+				m_pSlowestTimers[timersIndex] = NULL;
+			TTimerManagerContext* pTimer = TTimerManager::GetTimerContext();
+			for (int index = 0; index < 16; index++)
+			{
+				for (pTimerChild = pTimer->dGroup[index].pChild; pTimerChild; pTimerChild = pTimerChild->pSibling)
+				{
+					if (pTimerChild->enabled)
+					{
+						for (timersIndex = 0; timersIndex < 4; timersIndex++)
+						{
+							if (!m_pSlowestTimers[timersIndex] || pTimerChild->results.time > m_pSlowestTimers[timersIndex]->results.time)
+							{
+								for (int timersIndex2 = 3; timersIndex2 > timersIndex; timersIndex2--)
+								{
+									m_pSlowestTimers[timersIndex2] = m_pSlowestTimers[timersIndex2 - 1];
+									m_pSlowestValues[timersIndex2] = m_pSlowestValues[timersIndex2 - 1];
+								}
+								m_pSlowestTimers[timersIndex] = pTimerChild;
+								m_pSlowestValues[timersIndex] = pTimerChild->results.time;
+								break;
+							}
+						}
+					}
+				}
+			}
+			m_lowFPSTimeTotal = 0.0f;
+			m_numberOfElementsToShow = 0;
+			timersIndex = 0;
+			numberToShow = 0;
+			for (; timersIndex < 4 && m_lowFPSTimeTotal < pTimer->root.results.time * 0.25; timersIndex++)
+			{
+				if (m_pSlowestTimers[timersIndex] && m_pSlowestTimers[timersIndex]->enabled)
+				{
+					m_lowFPSTimeTotal += m_pSlowestTimers[timersIndex]->results.time;
+					m_numberOfElementsToShow++;
+					m_lowFPSRootTimer = pTimer->root.results.time;
+				}
+			}
+		}
 
+		if (m_numberOfElementsToShow > 0)
+		{
+			y += displayHeight * 5 + 12;
+			if (TGO::IsGameFrozen())
+			{
+				sprintf(display, "%2.1f FPS, %2.1f%% spent in:", m_frozenFPS, (m_lowFPSTimeTotal * 100.0) / m_lowFPSRootTimer);
+			}
+			else
+			{
+				sprintf(display, "%2.1f FPS, %2.1f%% spent in:", gGame->m_pUI->frameQueueDisplay_Novsync, (m_lowFPSTimeTotal * 100.0) / m_lowFPSRootTimer);
+				m_frozenFPS = gGame->m_pUI->frameQueueDisplay_Novsync;
+			}
+			TRndFont::DrawASCIIString(static_cast<float>(x), static_cast<float>(y), display, TColor(255, 0, 255, 0), 0.5f, 0.5f, -1, -1);
+			for (timersIndex = 0; timersIndex < m_numberOfElementsToShow; timersIndex++)
+			{
+				if (m_pSlowestTimers[timersIndex] && m_pSlowestTimers[timersIndex]->enabled)
+				{
+					sprintf(display, "%5.2f %s", m_pSlowestValues[timersIndex], m_pSlowestTimers[timersIndex]->desc);
+					TRndFont::DrawASCIIString(static_cast<float>(x + 5), static_cast<float>(y + (timersIndex + 1) * displayHeight + 2), display, TColor(255, 0, 255, 0), 0.5f, 0.5f, -1, -1);
+				}
+			}
+		}
+	}
 
 
 
 
 
 
-	// statement
 
-	// statement
 
 
-	// statement
 
-	// statement
 
-	// statement
 
 
-	// statement
 
 
 
-	// statement
-	// statement
 
-	// statement
 
-	// statement
 
 
 
 
 
-	// statement
 
-	// statement
 
 
 
-	// statement
 
 
-	// statement
 
 
 
-	// statement
 
 
 
@@ -770,179 +941,8 @@ void TGameInterface::DrawSpikeWarnings() // STUB: SHH 0x1020ce00
 
 
 
-	// statement
 
-	// statement
 
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-
-
-
-
-
-	// statement
-
-
-
-	// statement
-
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-
-
-
-
-
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-
-	// statement
-
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-
-
-
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-
-
-
-
-
-
-
-
-
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-
-	// statement
-	// statement
 
 
 

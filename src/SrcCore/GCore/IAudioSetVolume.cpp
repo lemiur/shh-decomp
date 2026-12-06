@@ -47,12 +47,12 @@ void IAudioSetVolume::SlayEd_Init() // FUNCTION: SHH 0x104b88e0
 }
 
 
-void IAudioSetVolume::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // STUB: SHH 0x104b8900 // 679/670: IInstancePtr::operator!= calls GetPtr() adding 4-byte temp.
+void IAudioSetVolume::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x104b8900
 {
 	dList.Add(new TInstRenderDataSprite("audio", 32.0f));
 	for (unsigned int i = 0; i < mSoundList.Length(); ++i)
 	{
-		if (mSoundList.At(i) != 0)
+		if (mSoundList[i] != 0)
 		{
 			dList.Add(new TInstRenderDataLink(this, mSoundList.At(i), TRGB(1.0f, 0.0f, 1.0f), true, 1.0f, false));
 		}

@@ -440,7 +440,7 @@ inline TRGBA TRGBA::operator*(float fMul) const // FUNCTION: SHH 0x1026cb40
 	return TRGBA(a * fMul, r * fMul, g * fMul, b * fMul);
 }
 
-inline TRGBA TRGBA::operator/(float fDiv) const // STUB: SHH 0x10ced820
+inline TRGBA TRGBA::operator/(float fDiv) const // FUNCTION: SHH 0x10ced820
 {
 	return TRGBA(a / fDiv, r / fDiv, g / fDiv, b / fDiv);
 }

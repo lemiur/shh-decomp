@@ -8,8 +8,8 @@
 #include "StdFile.h"
 #include "StdDynArray.hpp"
 #include <string.h>
-
-
+#include "TOptionsList.h"
+#include "TOption.h"
 
 
 
@@ -228,7 +228,61 @@ void TFXMeshTemplate::Resource_GetDependencies(TArchiveReadFile& archive, TArray
 
 
 
-// STUB: SHH 0x11012590 (no PDB evidence: ?GetTemplateOptions@TFXMeshTemplate@@UAEXAAUTOptionsList@@@Z) // The PC options-list operations are unresolved.
+void TFXMeshTemplate::GetTemplateOptions(TOptionsList& aOptionsList) // FUNCTION: SHH 0x11012590
+{
+	aOptionsList.Opt_AddFile("Mesh Filename", m_strMeshName, "mdl", "Model Files (*.mdl)|*.mdl|All Files (*.*)|*.*||", "C:\\slayer\\assets\\shv\\engine\\Effects\\Mesh\\Resources\\", 0)->SetHelpText(
+		"The name of the .mdl file for this mesh template.  Path and extension are not required.");
+	aOptionsList.Opt_AddFloat("Lifetime", m_fLifetime, -1.0e38f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+		"The number of seconds that this mesh template lives for.");
+	aOptionsList.Opt_AddMod("Opacity", m_anOpacity, 0.0f, 1.0f, "%0.2f", 0)->SetHelpText(
+		"The opacity, or transparency, of the model.");
+
+	aOptionsList.Opt_AddGroupPush("Color", 0)->SetHelpText(
+		"The color modifier to apply over the model.");
+	aOptionsList.Opt_AddMod("Red", m_aColor.r, 0.0f, 1.0f, "%0.2f", 0)->SetHelpText(
+		"The color modifier to apply over the model.");
+	aOptionsList.Opt_AddMod("Green", m_aColor.g, 0.0f, 1.0f, "%0.2f", 0)->SetHelpText(
+		"The color modifier to apply over the model.");
+	aOptionsList.Opt_AddMod("Blue", m_aColor.b, 0.0f, 1.0f, "%0.2f", 0)->SetHelpText(
+		"The color modifier to apply over the model.");
+	aOptionsList.Opt_AddGroupPop("Color", 0);
+
+	aOptionsList.Opt_AddGroupPush("Scale", 0)->SetHelpText(
+		"The amount to multiply the size of the model by.");
+	aOptionsList.Opt_AddMod("X", m_aScale.x, -1.0e38f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+		"The amount to multiply the size of the model by.");
+	aOptionsList.Opt_AddMod("Y", m_aScale.y, -1.0e38f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+		"The amount to multiply the size of the model by.");
+	aOptionsList.Opt_AddMod("Z", m_aScale.z, -1.0e38f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+		"The amount to multiply the size of the model by.");
+	aOptionsList.Opt_AddGroupPop("Scale", 0);
+
+	aOptionsList.Opt_AddGroupPush("Offset", 0)->SetHelpText(
+		"The offset of the model's center from the mesh template's center.");
+	aOptionsList.Opt_AddMod("X", m_aOffset.x, -1.0e38f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+		"The offset of the model's center from the mesh template's center.");
+	aOptionsList.Opt_AddMod("Y", m_aOffset.y, -1.0e38f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+		"The offset of the model's center from the mesh template's center.");
+	aOptionsList.Opt_AddMod("Z", m_aOffset.z, -1.0e38f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+		"The offset of the model's center from the mesh template's center.");
+	aOptionsList.Opt_AddGroupPop("Offset", 0);
+
+	aOptionsList.Opt_AddGroupPush("Rotation", 0)->SetHelpText(
+		"The rotation of the model relative to the mesh template's origin.");
+	aOptionsList.Opt_AddMod("X", m_aRotation.x, -1.0e38f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+		"The rotation of the model relative to the mesh template's origin.");
+	aOptionsList.Opt_AddMod("Y", m_aRotation.y, -1.0e38f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+		"The rotation of the model relative to the mesh template's origin.");
+	aOptionsList.Opt_AddMod("Z", m_aRotation.z, -1.0e38f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+		"The rotation of the model relative to the mesh template's origin.");
+	aOptionsList.Opt_AddGroupPop("Rotation", 0);
+
+	aOptionsList.Opt_AddGroupPush("Texture Scrolling", 0)->SetHelpText(
+		"Put curves in here to control the horizontal (U) and vertical (V) scrolling of the texture.");
+	aOptionsList.Opt_AddMod("U", m_aTextureCoords.u, -1.0e38f, 1.0e38f, "%0.2f", 0);
+	aOptionsList.Opt_AddMod("V", m_aTextureCoords.v, -1.0e38f, 1.0e38f, "%0.2f", 0);
+	aOptionsList.Opt_AddGroupPop("Texture Scrolling", 0);
+}
 
 
 // Compiler-generated in this object:

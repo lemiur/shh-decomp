@@ -9,16 +9,16 @@
 #include "SHV_AlexState_Investigation.h"
 #include "SHV_HumanState_Stalk.h"
 #include "SHV_HumanState_Precision.h"
+#include "SHV_ScriptMessage.h"
+#include "../../SrcCore/GScriptCore/ScriptAPIDefs.h"
+#include "../../SrcCore/GCore/VariableDefinition.h"
 
 struct TScrWatch;
 struct TRTTI;
 
-
-
-
-
-
-
+static TIDString Variable_elevatorBrokenL = TIDStringLiteral("ElevatorBrokenL");
+static TIDString Variable_elevatorBrokenR = TIDStringLiteral("ElevatorBrokenR");
+static TIDString Variable_elevatorBrokenF = TIDStringLiteral("ElevatorBrokenF");
 
 
 
@@ -119,154 +119,154 @@ void char_script_Alex::PreCacheLevelSpecific() // FUNCTION: SHH 0x108c3430
 
 
 
-void char_script_Alex::InitScript() // STUB: SHH 0x108c3470
+void char_script_Alex::InitScript() // FUNCTION: SHH 0x108c3470
 {
-
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-
-
-
-
-
-
-
-
-
-	// statement
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	// statement
-
-
-
-
-
-
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	// statement
-
+	char_script_Human::InitScript();
+	SCRIPT_CHARACTER_CONTEXT(char_script_Alex);
+
+	c.sfxRadioSwitch = c.SoundCache("radio_switch", -1);
+	c.FV.SwitchSound = c.SoundCache("flashlight_click", -1);
+
+	c.ConsoleAddVariable("precisionmode", &PrecisionMode, 0);
+	c.ConsoleAddVariable("intendedfacing", &IntendedFacing, 0);
+	c.ConsoleAddVariable("targetdebug", &TargetDebug, 0);
+	c.ConsoleAddVariable("flashdebug", &FlashDebug, 0);
+	c.ConsoleAddVariable("wallhitdebug", &WallHitDebug, 0);
+	c.ConsoleAddVariable("bumpdebug", &BumpDebug, 0);
+	c.ConsoleAddVariable("bumppollrate", &BumpPollRate, 0);
+	c.ConsoleAddVariable("tutorial", &TutorialActive, 0);
+	c.ConsoleAddVariable("controlscheme", &ControlScheme, 0);
+
+	c.ConsoleAddVariable("knife_heavy", &Knife_Heavy, 0);
+	c.ConsoleAddVariable("knife_combo", &Knife_Combo, 0);
+	c.ConsoleAddVariable("knife_stun", &Knife_Stun, 0);
+	c.ConsoleAddVariable("knife_finisher", &Knife_Finisher, 0);
+	c.ConsoleAddVariable("knife_defense", &Knife_Defense, 0);
+	c.ConsoleAddVariable("knife_perfectdefense", &Knife_PerfectDefense, 0);
+	c.ConsoleAddVariable("knife_counterattack", &Knife_CounterAttack, 0);
+	c.ConsoleAddVariable("knife_counterstun", &Knife_CounterStun, 0);
+	c.ConsoleAddVariable("knife_instantfinisher", &Knife_InstantFinisher, 0);
+
+	c.ConsoleAddVariable("pipe_heavy", &Pipe_Heavy, 0);
+	c.ConsoleAddVariable("pipe_combo", &Pipe_Combo, 0);
+	c.ConsoleAddVariable("pipe_stun", &Pipe_Stun, 0);
+	c.ConsoleAddVariable("pipe_finisher", &Pipe_Finisher, 0);
+	c.ConsoleAddVariable("pipe_defense", &Pipe_Defense, 0);
+	c.ConsoleAddVariable("pipe_perfectdefense", &Pipe_PerfectDefense, 0);
+	c.ConsoleAddVariable("pipe_counterattack", &Pipe_CounterAttack, 0);
+	c.ConsoleAddVariable("pipe_counterstun", &Pipe_CounterStun, 0);
+	c.ConsoleAddVariable("pipe_instantfinisher", &Pipe_InstantFinisher, 0);
+
+	c.ConsoleAddVariable("axe_heavy", &Axe_Heavy, 0);
+	c.ConsoleAddVariable("axe_combo", &Axe_Combo, 0);
+	c.ConsoleAddVariable("axe_stun", &Axe_Stun, 0);
+	c.ConsoleAddVariable("axe_finisher", &Axe_Finisher, 0);
+	c.ConsoleAddVariable("axe_defense", &Axe_Defense, 0);
+	c.ConsoleAddVariable("axe_perfectdefense", &Axe_PerfectDefense, 0);
+	c.ConsoleAddVariable("axe_counterattack", &Axe_CounterAttack, 0);
+	c.ConsoleAddVariable("axe_counterstun", &Axe_CounterStun, 0);
+	c.ConsoleAddVariable("axe_instantfinisher", &Axe_InstantFinisher, 0);
+
+	c.ConsoleAddVariable("saw_heavy", &Saw_Heavy, 0);
+	c.ConsoleAddVariable("saw_combo", &Saw_Combo, 0);
+	c.ConsoleAddVariable("saw_stun", &Saw_Stun, 0);
+	c.ConsoleAddVariable("saw_finisher", &Saw_Finisher, 0);
+	c.ConsoleAddVariable("saw_defense", &Saw_Defense, 0);
+	c.ConsoleAddVariable("saw_perfectdefense", &Saw_PerfectDefense, 0);
+	c.ConsoleAddVariable("saw_counterattack", &Saw_CounterAttack, 0);
+	c.ConsoleAddVariable("saw_counterstun", &Saw_CounterStun, 0);
+	c.ConsoleAddVariable("saw_instantfinisher", &Saw_InstantFinisher, 0);
+
+	c.VariableListen(Variable_elevatorBrokenL, TIDStringLiteral("ElevatorBroken_Changed"));
+	c.VariableListen(Variable_elevatorBrokenR, TIDStringLiteral("ElevatorBroken_Changed"));
+	c.VariableListen(Variable_elevatorBrokenF, TIDStringLiteral("ElevatorBroken_Changed"));
+	c.VariableListen(TIDStringLiteral("UseSepulCam"), TIDStringLiteral("SepulcherCameraTrigger"));
+	c.VariableListen(TIDStringLiteral("EquipKnifeNow"), TIDStringLiteral("EquipKnifeNow"));
+
+	c.vPrevCFacing = TVector4(0.0f, -1.0f, 0.0f, 0.0f);
+	SetupHealth();
+
+	c.iCurrentWatch = 5;
+	if (c.iCurrentWatch == c.iWatchSeparator && !c.bLastWatchWasSeparator) { TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, _________________________, "_________________________", m_watchList); c.bLastWatchWasSeparator = true; }
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, rHumanGrapplePowerPool, "rHumanGrapplePowerPool", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, rEnemyGrapplePower, "rEnemyGrapplePower", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, tTicksUntilSmogPwrCountsDown, "tTicksUntilSmogPwrCountsDown", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, tImmuneToSmogProj, "tImmuneToSmogProj", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+
+	InitCharacterSpecific();
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void char_script_Alex::InitLevelSpecific() // FUNCTION: SHH 0x108c4070
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Alex);
@@ -492,23 +492,236 @@ void char_script_Alex::HandleWoundDamageType(bool& bHandled, EAICharClass& attac
 
 
 
-bool char_script_Alex::Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData) // STUB: SHH 0x108c4680
+bool char_script_Alex::Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData) // FUNCTION: SHH 0x108c4680
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_Alex);
+
+	if (ScriptName == TIDStringLiteral("SwapOrderMesh"))
+	{
+		c.SwapForTertiaryModel();
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("ElevatorBroken_Changed"))
+	{
+		TScriptData_VarChange* gamemessage = (TScriptData_VarChange*)__pOptionalData;
+		if (gamemessage && gamemessage->pNewVar->m_bValue == true && !gamemessage->pOldVar->m_bValue)
+		{
+			if (gamemessage->pNewVar->m_name == Variable_elevatorBrokenL)
+			{
+				c.elevatorBrokenFlags |= 2;
+			}
+			else if (gamemessage->pNewVar->m_name == Variable_elevatorBrokenR)
+			{
+				c.elevatorBrokenFlags |= 1;
+			}
+			else if (gamemessage->pNewVar->m_name == Variable_elevatorBrokenF)
+			{
+				c.elevatorBrokenFlags |= 4;
+			}
+		}
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("SepulcherCameraTrigger"))
+	{
+		TScriptData_VarChange* gamemessage = (TScriptData_VarChange*)__pOptionalData;
+		if (gamemessage)
+		{
+			c.bUseSepulCam = gamemessage->pNewVar->m_bValue;
+		}
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("EquipKnifeNow"))
+	{
+		TScriptData_VarChange* gamemessage = (TScriptData_VarChange*)__pOptionalData;
+		if (gamemessage && gamemessage->pNewVar->m_bValue)
+		{
+			c.Inventory_EquipID(c.Weapon_GetID("largeknife"), true, 0, 0);
+		}
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("SwitchToIdle"))
+	{
+		c.Tween(c.sIdle, 0, 13, true);
+		c.SwitchState(0, false);
+		c.Phys_SetWorldCollision(true, true);
+		c.Phys_ScaleMyGravity(1.0f);
+		c.SendMessageToCamera(SCRIPT_MESSAGE_CHANGE_NAV_CAM_RESET_PITCH, 0);
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("Radio_ToggleOnOffState"))
+	{
+		c.SoundPlay(c.sfxRadioSwitch, 1.0f);
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("Flashlight_ToggleOnOffState"))
+	{
+		if (!c.FV.PlayerInputBlocked)
+		{
+			c.FV.UpdateStatus(true);
+		}
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("Flashlight_BlockPlayerInput"))
+	{
+		c.FV.PlayerInputBlocked = true;
+		c.FV.PreBlockState = c.FV.IsOn;
+		c.Flashlight_Enable(c.FV.IsOn);
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("Flashlight_RestorePlayerInput"))
+	{
+		if (c.FV.PlayerInputBlocked)
+		{
+			c.FV.PlayerInputBlocked = false;
+			c.FV.IsOn = c.FV.PreBlockState;
+		}
+		c.Flashlight_Enable(c.FV.IsOn);
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("Flashlight_TurnOn"))
+	{
+		c.FV.IsOn = true;
+		c.Flashlight_Enable(c.FV.IsOn);
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("Flashlight_TurnOff"))
+	{
+		c.FV.IsOn = false;
+		c.Flashlight_Enable(c.FV.IsOn);
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("Flashlight_IsPlayerInputAllowed"))
+	{
+		TSlongMessage* gamemessage = (TSlongMessage*)__pOptionalData;
+		if (!c.FV.PlayerInputBlocked)
+			gamemessage->m_Value = 1;
+		else
+			gamemessage->m_Value = 0;
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("Investigation_SetTempHeldItem"))
+	{
+		const char** gamemessage = (const char**)__pOptionalData;
+		sInvestigation_HeldItem = (const char*)gamemessage;
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("Investigation_SaveHeldItem"))
+	{
+		iInvestigation_SavedPickupID = c.IV.Current_PickupID;
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("Investigation_RestoreOriginalHeldItem"))
+	{
+		c.sInvestigation_HeldItem = "";
+		if (iInvestigation_SavedPickupID >= 0)
+			c.Inventory_EquipID(iInvestigation_SavedPickupID, true, 0, 0);
+		else
+			c.Inventory_Pack(c.Inventory_GetPickupID(0), true);
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("M06_RestoreInventory"))
+	{
+		c.Inventory_Restore();
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("RestoreKnife"))
+	{
+		c.InventoryItem_Restore("largeknife");
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("RestorePipe"))
+	{
+		c.InventoryItem_Restore("pipe");
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("RestoreAxe"))
+	{
+		c.InventoryItem_Restore("axe");
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("RestorePistol"))
+	{
+		c.InventoryItem_Restore("pistol");
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("RestoreShotgun"))
+	{
+		c.InventoryItem_Restore("shotgun");
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("RestoreRifle"))
+	{
+		c.InventoryItem_Restore("rifle");
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("RestoreLaser"))
+	{
+		c.InventoryItem_Restore("laser");
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("RestoreSaw"))
+	{
+		c.InventoryItem_Restore("saw");
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("RemoveAllWeapons"))
+	{
+		c.Inventory_Delete("largeknife");
+		c.Inventory_Delete("axe");
+		c.Inventory_Delete("pipe");
+		c.Inventory_Delete("pistol");
+		c.Inventory_Delete("shotgun");
+		c.Inventory_Delete("rifle");
+		c.Inventory_Delete("saw");
+		c.Inventory_Delete("laser");
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("HitByGlass"))
+	{
+		c.Blend(sq_idx_R3_Hit_High_Front_Up, 0, 10, false);
+		c.Damage(20.0f, 0);
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("CinematicStart"))
+	{
+		if (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 5)
+		{
+			c.SwitchState(0, true);
+		}
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("CinematicStop"))
+	{
+		if (c.IV.WeaponToRestore_ID != 0)
+		{
+			c.Inventory_EquipID(c.IV.WeaponToRestore_ID, true, 0, 0);
+			c.IV.WeaponToRestore_ID = 0;
+		}
+		return true;
+	}
+	else if (ScriptName == TIDStringLiteral("GrappleStart"))
+	{
+		if (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 5)
+		{
+			c.bLookAtCameraOn = false;
+		}
+		return true;
+	}
+	else
+	{
+		return parent::Script_ExecuteScript(ScriptName, __pOptionalData);
+	}
 
 
 
 
-	// statement
 
-	// statement
 
-	// statement
 
 
 
 
 
-	// statement
 
 
 
@@ -516,327 +729,114 @@ bool char_script_Alex::Script_ExecuteScript(const TIDString& ScriptName, void* _
 
 
 
-	// statement
 
-	// statement
 
 
-	// statement
 
-	// statement
 
 
-	// statement
 
-	// statement
 
 
-	// statement
 
 
 
-	// statement
 
 
 
 
-	// statement
 
 
 
-	// statement
-	// statement
 
-	// statement
 
 
 
 
-	// statement
 
 
 
-	// statement
-	// statement
 
-	// statement
 
 
 
 
-	// statement
 
-	// statement
-	// statement
 
-	// statement
-	// statement
 
-	// statement
 
-	// statement
 
 
 
 
-	// statement
-	// statement
-	// statement
 
 
 
-	// statement
 
 
 
-	// statement
-	// statement
 
-	// statement
 
 
 
 
-	// statement
 
 
 
-	// statement
-	// statement
 
-	// statement
 
 
 
 
-	// statement
 
 
-	// statement
 
 
-	// statement
 
-	// statement
 
-	// statement
 
 
 
 
-	// statement
 
 
 
-	// statement
 
-	// statement
 
 
 
 
-	// statement
 
 
 
-	// statement
 
-	// statement
 
 
 
 
-	// statement
 
 
 
-	// statement
-	// statement
 
-	// statement
 
-	// statement
 
 
 
 
-	// statement
 
 
 
 
-	// statement
 
 
 
 
-	// statement
 
-	// statement
 
-	// statement
 
 
 
 
-	// statement
-
-
-
-
-	// statement
-	// statement
-
-
-	// statement
-
-
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
 }
 
 
@@ -1318,53 +1318,227 @@ void char_script_Alex::AnimCam_StopFinisherCam() // FUNCTION: SHH 0x108c7910
 
 
 
-void char_script_Alex::Camera_UpdateMode() // STUB: SHH 0x108c7980
+void char_script_Alex::Camera_UpdateMode() // FUNCTION: SHH 0x108c7980
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_Alex);
+
+	if (!c.bIsIntialPitchReset)
+	{
+		if (c.tInitialPitchResetTimer > 0)
+			c.tInitialPitchResetTimer--;
+		else
+		{
+			c.bIsIntialPitchReset = true;
+			c.SendMessageToCamera(SCRIPT_MESSAGE_CHANGE_NAV_CAM_RESET_PITCH, 0);
+		}
+	}
+
+	if (c.bUseSepulCam && (!c.GetCurrentState() || c.GetCurrentState()->GetScore() != 6))
+	{
+		if (!c.bSepulCamOn)
+		{
+			c.TriggerCamera("SepulcherBossCam", true, true);
+			c.bSepulCamOn = true;
+		}
+		if (char_script_BaseCharacter::bUseStageTwoSepulCam)
+		{
+			TVectorMessage vMessage(SCRIPT_MESSAGE_SEPULCHER_CAM_SET_CENTER, TVector(-1104.0f, 60.0f, -1754.0f));
+			c.SendMessageFromEnemyToCamera(SCRIPT_MESSAGE_SEPULCHER_CAM_SET_CENTER, &vMessage);
+			TDualFloatMessage FOV(0, 35.0f, 35.0f);
+			c.SendMessageFromEnemyToCamera(0, &FOV);
+			char_script_BaseCharacter::bUseStageTwoSepulCam = false;
+		}
+		c.bPrecisionCameraOn = false;
+		return;
+	}
+
+	if (c.IsInInfoBound(0x19, 0, 0, 0) || c.IsInInfoBound(0x18, 0, 0, 0))
+		c.iCameraEnvironment = 0;
+
+	const char* sCombatCamera = "Combat";
+
+	if (c.tSwarmAttachmentTimer > 0)
+	{
+		c.iCameraState = 3;
+		c.sCam_Idle = "Swarm_Idle";
+		c.sCam_Walk = "Swarm_Walk";
+		c.sCam_Run = "Swarm_Run";
+		c.tSwarmAttachmentTimer--;
+	}
+	else if (c.IsInInfoBound(0x18, 0, 0, 0) || c.iCameraEnvironment == 1)
+	{
+		if (c.iCameraState != 1)
+		{
+			c.iCameraState = 1;
+			c.sCam_Idle = "Idle_Medium";
+			c.sCam_Walk = "Walk_Medium";
+			c.sCam_Run = "Run_Medium";
+		}
+	}
+	else if (c.IsInInfoBound(0x19, 0, 0, 0) || c.iCameraEnvironment == 2)
+	{
+		if (c.iCameraState != 2)
+		{
+			c.iCameraState = 2;
+			c.sCam_Idle = "Idle_Small";
+			c.sCam_Walk = "Walk_Small";
+			c.sCam_Run = "Run_Small";
+		}
+	}
+	else
+	{
+		if (c.iCameraState != 0)
+		{
+			c.iCameraState = 0;
+			c.sCam_Idle = "Idle";
+			c.sCam_Walk = "Walk";
+			c.sCam_Run = "Run";
+		}
+	}
+
+	if (c.Swarm_IsAnyAttachmentPointClaimed() || c.IsSwarmInTargetList())
+		c.tSwarmAttachmentTimer = 120;
+
+	bool bNeedCombatCamera = false;
+	if (c.stalkTarget && c.GetCurrentState() && c.GetCurrentState()->GetScore() == 8)
+	{
+		const bool bInWedgeDist = c.bCombatCameraOn ? c.Target_DistanceWithin(550.0f, c.stalkTarget) : c.Target_DistanceWithin(500.0f, c.stalkTarget);
+		const bool bInWedgeAngle = c.bCombatCameraOn ? c.TargetInFOV(155.0f, 0, false, c.stalkTarget) : c.TargetInFOV(135.0f, 0, false, c.stalkTarget);
+		bNeedCombatCamera = !c.IsInInfoBound(0xd, 0, 0, 0) && bInWedgeDist && bInWedgeAngle;
+	}
+
+	if (c.IsInInfoBound(0x21, 0, 0, 0) && c.GetCurrentState() && c.GetCurrentState()->GetScore() == 6)
+	{
+		c.bNavCameraOn = false;
+		c.bCombatCameraOn = false;
+		c.bPrecisionCameraOn = true;
+		c.TriggerCamera("Precision", true, true);
+	}
+	else if (c.IsInInfoBound(0x21, 0, 0, 0))
+	{
+		c.bNavCameraOn = false;
+		c.bCombatCameraOn = false;
+		c.bPrecisionCameraOn = false;
+		c.Ranged_UpdateAimBlend();
+		c.TriggerCamera("elevator", true, true);
+	}
+	else if (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 9)
+	{
+		c.bNavCameraOn = false;
+		c.bCombatCameraOn = false;
+		c.bPrecisionCameraOn = false;
+	}
+	else if (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 6)
+	{
+		if (!c.bPrecisionCameraOn)
+		{
+			c.TriggerCamera("Precision", true, true);
+			TFloatMessage message(SCRIPT_MESSAGE_UPDATE_PRECISION_CAM_LOCATION, c.rAimDirection);
+			c.SendMessageToCamera(0, &message);
+			if (c.bUseSepulCam)
+			{
+				TBoolMessage message(SCRIPT_MESSAGE_SET_PERCESION_CAM_ROTATE_PLAYER_TO_FACE_CAMERA, true);
+				c.SendMessageFromEnemyToCamera(SCRIPT_MESSAGE_SET_PERCESION_CAM_ROTATE_PLAYER_TO_FACE_CAMERA, &message);
+			}
+		}
+		c.bNavCameraOn = false;
+		c.bCombatCameraOn = false;
+		c.bSepulCamOn = false;
+		c.bPrecisionCameraOn = true;
+	}
+	else if (c.bLookAtCameraOn && !c.IsSqCat(TBitField<96>(_sqcat_reaction, _sqcat_grabreact), 0))
+	{
+		c.TriggerCamera("FirstPerson", true, true);
+		c.bNavCameraOn = false;
+		c.bCombatCameraOn = false;
+		c.bPrecisionCameraOn = false;
+	}
+	else if (bNeedCombatCamera && !char_script_BaseCharacter::bDisallowCombatCam)
+	{
+		if (!c.bCombatCameraOn)
+		{
+			c.TriggerCamera(sCombatCamera, true, true);
+		}
+		c.bNavCameraOn = false;
+		c.bCombatCameraOn = true;
+		c.bPrecisionCameraOn = false;
+	}
+	else if (!c.bNavCameraOn)
+	{
+		if (c.bCombatCameraOn)
+		{
+			c.SendMessageToCamera(SCRIPT_MESSAGE_CHANGE_NAV_CAM_RESET_PITCH, 0);
+		}
+		c.bNavCameraOn = true;
+		c.bCombatCameraOn = false;
+		c.bPrecisionCameraOn = false;
+		c.TriggerCamera("Navigation", true, true);
+		c.tInitialPitchResetTimer = 10;
+		c.bIsIntialPitchReset = false;
+	}
 
+	if (c.bNavCameraOn)
+	{
+		TNavCamMessage Message;
+		if (c.IsSqCat(TBitField<96>(_sqcat_knockdown, _sqcat_knockedfacedown), -1))
+		{
+			Message.m_SettingsName = TIDStringLiteral("On_Ground");
+		}
+		else if (!c.bForceDodgeCamOff)
+		{
+			Message.m_SettingsName = TIDStringLiteral("Dodge_Roll");
+		}
+		else if ((c.GetCurrentState() && c.GetCurrentState()->GetScore() == 1) ||
+		         (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 4) ||
+		         (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 8))
+		{
+			if (c.nav_State == RUNNING || (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 8))
+			{
+				Message.m_SettingsName = TIDStringLiteral(c.sCam_Run);
+			}
+			else if (c.nav_State == IDLING)
+			{
+				Message.m_SettingsName = TIDStringLiteral(c.sCam_Idle);
+			}
+			else
+			{
+				Message.m_SettingsName = TIDStringLiteral(c.sCam_Walk);
+			}
+		}
+		else
+		{
+			Message.m_SettingsName = TIDStringLiteral(c.sCam_Idle);
+		}
+		c.SendMessageToCamera(0, &Message);
+	}
 
 
 
 
-	// statement
 
-	// statement
-	// statement
 
 
-	// statement
 
 
-	// statement
 
 
 
 
-	// statement
 
-	// statement
 
-	// statement
-	// statement
 
 
 
-	// statement
 
 
-	// statement
 
 
-	// statement
 
-	// statement
 
 
-	// statement
 
 
 
-	// statement
-	// statement
 
 
 
@@ -1372,7 +1546,6 @@ void char_script_Alex::Camera_UpdateMode() // STUB: SHH 0x108c7980
 
 
 
-	// statement
 
 
 
@@ -1380,199 +1553,26 @@ void char_script_Alex::Camera_UpdateMode() // STUB: SHH 0x108c7980
 
 
 
-	// statement
 
 
-	// statement
 
-	// statement
 
 
 
-	// statement
 
-	// statement
 
 
 
-	// statement
 
-	// statement
 
 
 
 
 
-	// statement
 
-	// statement
 
-	// statement
 
 
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-
-
-
-
-
-
-	// statement
-
-
-
-
-
-	// statement
-
-
-	// statement
-
-
-
-
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-
-
-
-
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-
-	// statement
-
-
-
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
 }
 
 
@@ -1597,168 +1597,169 @@ void char_script_Alex::Camera_UpdateRotationLock() // FUNCTION: SHH 0x108c8ce0
 
 
 
-void char_script_Alex::Item_UpdateTarget() // STUB: SHH 0x108c8d50
+void char_script_Alex::Item_UpdateTarget() // FUNCTION: SHH 0x108c8d50
 {
-
-
-
-
-	// statement
-	// statement
-
-
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-
-
-
-
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-
-
-
-
-	// statement
-
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-
-
-
-	// statement
-
-	// statement
-
-
-
-
-
-
-
-
-
-
-
-	// statement
-	// statement
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-
-
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-
-
-
-
-
-	// statement
-	// statement
-
-
-
-
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-
+	SCRIPT_CHARACTER_CONTEXT(char_script_Alex);
+
+	int iMode = 0;
+
+	bool bInKnockDown = c.CurSequence_IsCategories(TBitField<96>(_sqcat_knockdown, _sqcat_knockedfacedown), -1);
+
+	if (!c.IsInGrapple() && !c.FV.bInGrappleKeepOnTargBone)
+	{
+		c.FV.bInGrappleKeepOnTargBone = true;
+	}
+
+	if (c.IsInGrapple() && c.stalkTarget)
+	{
+		if (c.FV.bInGrappleKeepOnTargBone)
+			iMode = 3;
+		else
+			iMode = 4;
+	}
+	else if (c.IsLDCamera() || c.IMS_IsUsingIMS(0) || (c.IsSqCat(TBitField<96>(_sqcat_reaction, _sqcat_grabreact), 0) && (!c.GetCurrentState() || c.GetCurrentState()->GetScore() != 8)) || bInKnockDown)
+	{
+		iMode = 4;
+	}
+	else if (c.stalkTarget && c.bCombatCameraOn)
+	{
+		iMode = 3;
+	}
+	else if (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 6)
+	{
+		iMode = 2;
+		TVector vTargetLoc(0.0f, 0.0f, 0.0f);
+		if (!c.Player_Controlled() || c.GetID() != c.GetPlayerID())
+		{
+			c.AI_GetPositionOfTarget(vTargetLoc);
+		}
+		else
+		{
+			vTargetLoc = c.Camera_Position() + c.Camera_LookDirection() * 500.0f;
+		}
+		c.SetWeaponTarget(vTargetLoc);
+	}
+	else
+	{
+		iMode = 1;
+	}
+
+	if (iMode != c.FV.TargetState || iMode == 3)
+	{
+		switch (iMode)
+		{
+		case 1:
+			c.Flashlight_SetSourceAndTargetToDefault();
+			break;
+		case 2:
+			c.Flashlight_SetTargetPrecision();
+			break;
+		case 3:
+			if (c.stalkTarget)
+			{
+				int iBoneID = c.GetTargetingBoneIndex(c.stalkTarget);
+				if (c.GetCharacterClass(c.stalkTarget) == 23)
+				{
+					if (c.iNearBoneNum == c.BossTargetBoneOne)
+					{
+						iBoneID = c.GetBoneIndex("bind_leftLeg", c.stalkTarget);
+					}
+					else if (c.iNearBoneNum == c.BossTargetBoneFour)
+					{
+						iBoneID = c.GetBoneIndex("bind_rightLeg", c.stalkTarget);
+					}
+				}
+				if (c.stalkTarget != c.FV.iCurStalkTargID || iBoneID != c.FV.iCurFLTargBoneID)
+				{
+					c.FV.iCurStalkTargID = c.stalkTarget;
+					c.FV.iCurFLTargBoneID = iBoneID;
+					c.Flashlight_TargetLockRelativeToEnemyJoint_Interp(c.stalkTarget, c.FV.iCurFLTargBoneID);
+				}
+			}
+			break;
+		case 4:
+			c.Flashlight_SetTargetBoneFacing();
+			break;
+		default:
+			c.Flashlight_SetSourceAndTargetToDefault();
+			break;
+		}
+
+		if (iMode != 3 && c.FV.TargetState == 3)
+		{
+			c.FV.iCurFLTargBoneID = 0;
+			c.FV.iCurStalkTargID = 0;
+		}
+
+		c.FV.TargetState = iMode;
+	}
+
+	TVector4 vCFacing;
+	vCFacing.SetZeroed(c.Camera_LookDirection());
+	vCFacing.Normalize();
+	float ang = MACos(vPrevCFacing ^ vCFacing) * 57.295780181884766;
+	bCamHasSnapped = false;
+	if (ang > 15.0)
+		bCamHasSnapped = true;
+	vPrevCFacing = vCFacing;
+	if (bCamHasSnapped)
+		c.Flashlight_Snap();
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -2097,7 +2098,7 @@ void char_script_Alex::Melee_OfferDefenses() // FUNCTION: SHH 0x108ca090
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x108cbf10 ??0TScriptState@scripting@@QAE@PBDIH@Z
 // FUNCTION: SHH 0x108cbfe0 ??_ETScriptState@scripting@@UAEPAXI@Z
-// STUB: SHH 0x108cc0a0 ??1TNavCamMessage@@QAE@XZ
+// FUNCTION: SHH 0x108cc0a0 ??1TNavCamMessage@@QAE@XZ
 // FUNCTION: SHH 0x108cc300 ?GetTypeInfo@?$TScriptStateImpl@Uchar_script_Alex@@@scripting@@UBE?AUTTypeInfoPrim@@XZ
 template TTypeInfoPrim scripting::TScriptStateImpl<char_script_Alex>::GetTypeInfo() const;
 // FUNCTION: SHH 0x108cc330 ?IsTypeOf@?$TScriptStateImpl@Uchar_script_Alex@@@scripting@@UBE_NUTTypeInfoPrim@@@Z
@@ -2214,3 +2215,5 @@ template TScrWatch* TArray<TScrWatch>::Allocate(int);
 template void TArray<TScrWatch>::Erase(TScrWatch*, TScrWatch*);
 // FUNCTION: SHH 0x108cdb50 ?ExecuteNavigation@?$TScriptState_precision@Uchar_script_Alex@@@@UAEXM@Z
 template void TScriptState_precision<char_script_Alex>::ExecuteNavigation(float);
+// FUNCTION: SHH 0x108ccf30 ?ExecuteMoves@?$TScriptState_stalk@Uchar_script_Alex@@@@UAEXM@Z
+template void TScriptState_stalk<char_script_Alex>::ExecuteMoves(float);

@@ -29,7 +29,7 @@ struct TCharEvent_TickEvent : public TCharEventNode
 	unsigned short GetTick() const { return m_tick; }
 	unsigned char GetFlags() const { return m_flags; }
 private:
-	friend struct TTimeScrubberSequenceEventBase;
+	friend struct TTimeScrubberSequenceEventBase; friend struct TInGameCreateTickEventGroup; friend struct TI_C_D_D_Creator;
 	void SetTick(unsigned short tick) { m_tick = tick; }
 	unsigned short m_tick;
 	unsigned char m_flags;
@@ -69,7 +69,7 @@ struct TCharEvent_LoadSound : public TCharEventNode, public TCharEventPool<TChar
 	virtual void Init(TCharEventManager* pParent);
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 	virtual bool InGameSequenceEditorValidateEventData(TInGameSequenceEditorBaseGroup* pDisplay);
-private: friend struct TCharEventManager;
+private: friend struct TCharEventManager; friend struct TI_C_D_D_Creator;
 	GSound* m_pSound;
 	TString m_soundCueName;
 };
@@ -88,7 +88,7 @@ struct TCharEvent_Sequence : public TCharEventNode, public TCharEventPool<TCharE
 	void OnEnter(TCharEventManager* pParent);
 	void OnExit(TCharEventManager* pParent);
 	const TString& GetName() { return m_seqName; }
-	const TArray<TCharEvent_TickEvent *>& GetEvents();
+	const TArray<TCharEvent_TickEvent *>& GetEvents() { return m_events; }
 	bool IsAnim() { return m_isAnim; }
 private:
 	static int TickSort(TCharEvent_TickEvent* const* p1, TCharEvent_TickEvent* const* p2);
@@ -101,7 +101,7 @@ public:
 	void InGameSequenceEditorRequestReSort();
 	void SetUpdated() { m_pParent->SetUpdated(); }
 private:
-	friend struct TCharEventManager;
+	friend struct TCharEventManager; friend struct TInGameCreateTickEventGroup;
 	void SetParent(TCharEventTree* pParent) { m_pParent = pParent; }
 	TCharEventTree* m_pParent;
 };
@@ -115,7 +115,7 @@ struct TCharEvent_Footstep : public TCharEvent_TickEvent, public TCharEventPool<
 	virtual void Event_Trigger(TCharEventManager* pParent);
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 	const char* GetType() { return m_type.GetBufPtr(); }
-private:
+private: friend struct TI_C_D_D_Creator;
 	float m_volume;
 	float m_pitchVariation;
 	float m_range;
@@ -144,7 +144,7 @@ struct TCharEvent_StopSound : public TCharEvent_TickEvent, public TCharEventPool
 	RTTI_DECLARE_NO_ID(TCharEvent_StopSound, TCharEvent_TickEvent) // FUNCTION: SHH 0x10728730 ?GetTypeInfo@TCharEvent_StopSound@@UBE?AUTTypeInfoPrim@@XZ // FUNCTION: SHH 0x10728760 ?IsTypeOf@TCharEvent_StopSound@@UBE_NUTTypeInfoPrim@@@Z // FUNCTION: SHH 0x107287e0 ?GetParentTypeInfo@TCharEvent_StopSound@@UBE?AUTTypeInfoPrim@@XZ // FUNCTION: SHH 0x10728810 ?GetTypeName@TCharEvent_StopSound@@UAEPBDXZ
 	virtual const char* XML_GetInstName() const { return "CharEvent_StopSound"; } // FUNCTION: SHH 0x10728830 ?XML_GetInstName@TCharEvent_StopSound@@UBEPBDXZ
 	static const char* XML_GetName();
-	TCharEvent_StopSound() {} // STUB: SHH 0x10728690
+	TCharEvent_StopSound();
 	virtual void Event_Trigger(TCharEventManager* pParent);
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 private:
@@ -156,7 +156,7 @@ struct TCharEvent_StopFootstep : public TCharEvent_TickEvent, public TCharEventP
 	RTTI_DECLARE_NO_ID(TCharEvent_StopFootstep, TCharEvent_TickEvent) // FUNCTION: SHH 0x10728970 ?GetTypeInfo@TCharEvent_StopFootstep@@UBE?AUTTypeInfoPrim@@XZ // FUNCTION: SHH 0x107289a0 ?IsTypeOf@TCharEvent_StopFootstep@@UBE_NUTTypeInfoPrim@@@Z // FUNCTION: SHH 0x10728a20 ?GetParentTypeInfo@TCharEvent_StopFootstep@@UBE?AUTTypeInfoPrim@@XZ // FUNCTION: SHH 0x10728a50 ?GetTypeName@TCharEvent_StopFootstep@@UAEPBDXZ
 	virtual const char* XML_GetInstName() const { return "CharEvent_StopFootstep"; } // FUNCTION: SHH 0x10728a70 ?XML_GetInstName@TCharEvent_StopFootstep@@UBEPBDXZ
 	static const char* XML_GetName();
-	TCharEvent_StopFootstep() {} // FUNCTION: SHH 0x107288d0
+	TCharEvent_StopFootstep();
 	virtual void Event_Trigger(TCharEventManager* pParent);
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 private:
@@ -183,7 +183,7 @@ struct TCharEvent_PlaySound : public TCharEvent_TickEvent, public TCharEventPool
 	TCharEvent_PlaySound() : m_volume(100.0f), m_pitchVariation(0.0f), m_loopCount(1), m_range(1000.0f) {} // FUNCTION: SHH 0x10728100
 	virtual void Event_Trigger(TCharEventManager* pParent);
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
-private:
+private: friend struct TI_C_D_D_Creator;
 	float m_volume;
 	float m_pitchVariation;
 	int m_loopCount;
@@ -255,7 +255,7 @@ struct TCharEvent_ChangeHealth : public TCharEvent_TickEvent, public TCharEventP
 	RTTI_DECLARE_NO_ID(TCharEvent_ChangeHealth, TCharEvent_TickEvent) // FUNCTION: SHH 0x10728f30 ?GetTypeInfo@TCharEvent_ChangeHealth@@UBE?AUTTypeInfoPrim@@XZ // FUNCTION: SHH 0x10728f60 ?IsTypeOf@TCharEvent_ChangeHealth@@UBE_NUTTypeInfoPrim@@@Z // FUNCTION: SHH 0x10728fe0 ?GetParentTypeInfo@TCharEvent_ChangeHealth@@UBE?AUTTypeInfoPrim@@XZ // FUNCTION: SHH 0x10729010 ?GetTypeName@TCharEvent_ChangeHealth@@UAEPBDXZ
 	virtual const char* XML_GetInstName() const { return "CharEvent_ChangeHealth"; } // FUNCTION: SHH 0x10729030 ?XML_GetInstName@TCharEvent_ChangeHealth@@UBEPBDXZ
 	static const char* XML_GetName();
-	TCharEvent_ChangeHealth() {} // STUB: members not initialised yet; the constructor emits the vtable here
+	TCharEvent_ChangeHealth() : m_delta(0.0f) {}
 	virtual void Event_Trigger(TCharEventManager* pParent);
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 private:

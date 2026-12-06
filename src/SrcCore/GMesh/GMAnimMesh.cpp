@@ -1,6 +1,9 @@
+// include: c:\slayer\PC\slayer\engine\eanimation
+// include: c:\slayer\pc\slayer\engine\egraphics\geometry
+#include <RndRenderable.h>
 #include "GMMesh.h"
 #include "StdDynArray.hpp"
-#include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include <SceneBoneAnimAPI.h>
 #include "GMAnimMesh.h"
 #include "StdSequenceOptimizers.hpp"
 #include "StdMem_Track.h"
@@ -50,9 +53,6 @@ void TAnimFadeOutBuffer::Reset() // FUNCTION: SHH 0x10bed5d0
 		m_entries[i].m_weight = 0.0f;
 	}
 }
-
-
-
 
 
 
@@ -1668,7 +1668,7 @@ void TGMAnimMesh::UpdateHead(float time, float weight, float timeOld, float weig
 // FUNCTION: SHH 0x10bf9610 ??0TAnimPlayState@@QAE@XZ
 // FUNCTION: SHH 0x10bf9680 ??0TAnimFadeOutBuffer@@QAE@XZ
 // STUB: SHH 0x10bf9720 ?AddRep@TSkeletonState@TAnimationAPI@@QAEXABUTAnimationRep@2@@Z
-// STUB: SHH 0x10bf9820 ??ATSkeletonState@TAnimationAPI@@QAEAAUTAnimationRep@1@I@Z
+// STUB: SHH 0x10bf9820 ??ATSkeletonState@TAnimationAPI@@QAEAAUTAnimationRep@1@I@Z // Line 270 vs 170 in SceneBoneAnimAPI.h
 // FUNCTION: SHH 0x10bf9b90 ?Clear@?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@QAEXXZ
 template void TArray<TGMMesh::TAccumulatedMatrixData>::Clear();
 // FUNCTION: SHH 0x10bf9c30 ?Add@?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@QAEHABUTAccumulatedMatrixData@TGMMesh@@@Z
@@ -1799,8 +1799,8 @@ TGMAnimMesh::TGMAnimMesh() // FUNCTION: SHH 0x10beed60
 	m_pBoneGroups.SetLength(34, TCBoneAnimTarget());
 }
 
-void TGMAnimMesh::UpdateSkeletonMatrixArray(const TMatrix4& World) // STUB: SHH 0x10bf18d0 // Needs TRndDynamicRenderable::GetBoneMatrices() (assert at RndRenderable.h:859).
-{
+void TGMAnimMesh::UpdateSkeletonMatrixArray(const TMatrix4& World) // FUNCTION: SHH 0x10bf18d0
+{ if (m_pSkeletonState && m_pSkeletonState->GetInstanceData() && m_pModel.IsPtrValid() && m_pModel.IsResourceValid() && m_pModel->GetBoneMatrices() && m_pModel->GetBoneData()) TAnimationAPI::Skel_UpdateMatrixArray(m_pSkeletonState->GetInstanceData(), World, m_pModel->GetBoneMatrices());
 }
 
 void TGMAnimMesh::RemapSkeleton() // FUNCTION: SHH 0x10bf6c10

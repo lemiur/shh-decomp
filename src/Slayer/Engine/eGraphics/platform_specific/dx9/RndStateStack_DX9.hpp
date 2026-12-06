@@ -296,7 +296,7 @@ inline void TRndDriver::AlphaTestEnable_Pop() // FUNCTION: SHH 0x11067700
 	}
 }
 
-inline void TRndDriver::DepthTest_Set(unsigned int enable, unsigned int compare) // STUB: SHH 0x11067a40
+inline void TRndDriver::DepthTest_Set(unsigned int enable, unsigned int compare) // FUNCTION: SHH 0x11067a40
 {
 	unsigned int testEnable = enable & TRndPlatformDriver::m_depthEnableMask;
 	unsigned int writeEnable = testEnable ? compare : 0;

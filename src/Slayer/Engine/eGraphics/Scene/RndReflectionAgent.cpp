@@ -1,4 +1,5 @@
 #include "RndReflectionAgent.h"
+// path: Slayer\Engine\eGraphics\scene\RndReflectionAgent.cpp
 #include "RndCamera.hpp"
 #include "RndScene.h"
 #include "../../../Standard/StdSimple.h"
@@ -10,6 +11,7 @@
 #include "../ViewportFX/RndVFXManager.h"
 #include "../platform_specific/dx9/RndProfile_DX9.hpp"
 #include "../../../Standard/StdMem_Track.h"
+#include "RndReflectionPlane.h"
 enum { MAX_REFLECTION_TEXTURES = 4 };
 static bool gReflectionTextureProcessed[MAX_REFLECTION_TEXTURES]; // GLOBAL: SHH 0x11e56190
 // Array names inferred from the camera and render-target assignments.
@@ -24,6 +26,11 @@ static unsigned int gNumReflectionMipLevels = 4; // GLOBAL: SHH 0x11901004
 static TRndPShader* gpPShaderBlur; // GLOBAL: SHH 0x11e561c8
 static TRndPShader* gpPShaderCopy; // GLOBAL: SHH 0x11e561cc
 static TVector2 s_poissonTaps[8]; // GLOBAL: SHH 0x11e561d8
+
+
+
+
+
 
 
 
@@ -137,60 +144,6 @@ void TRndReflectionAgent::PreAllocateTextures() // FUNCTION: SHH 0x11124c70
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 TRndReflectionAgent::TRndReflectionAgent() // FUNCTION: SHH 0x11125020
 {
 	InitLists(1, 0, 1);
@@ -247,42 +200,9 @@ TRndReflectionAgent::~TRndReflectionAgent() // FUNCTION: SHH 0x11125110
 	}
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void TRndReflectionAgent::BeginFrame() // FUNCTION: SHH 0x111252c0
 {
 }
-
-
-
-
-
-
-
-
 
 TRndTexture* GetReflectionTexture(TRndCamera* pCamera) // FUNCTION: SHH 0x111252d0
 {
@@ -301,21 +221,192 @@ TRndTexture* GetReflectionTexture(TRndCamera* pCamera) // FUNCTION: SHH 0x111252
 	}
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-TRndCameraCache* TRndReflectionAgent::InsertReflectionCameras(TRndCameraCache* pCameraCache, TRndReflectionPlaneSectorInfo** ppReflectionPlaneSectorInfo) // STUB: SHH 0x111253a0 // PC reflected camera construction and sector traversal need reconstruction.
+TRndCameraCache* TRndReflectionAgent::InsertReflectionCameras(TRndCameraCache* pCameraCache, TRndReflectionPlaneSectorInfo** ppReflectionPlaneSectorInfo) // STUB: SHH 0x111253a0 // 4320/4280B: InitPlanes inlined instead of out-of-line call + TVectorP copy ctor in StdMathVector.h.
 {
-	return pCameraCache;
+	TRndCameraCache* pCameraCacheRunner = pCameraCache;
+	TRndCameraCache* pCameraCacheHead = pCameraCache;
+	TRndCameraCache* pPreviousCameraCache = 0;
+
+	TRndReflectionPlane* ppReflectionCameraPlanes[128];
+	unsigned int numReflectionCamerasAdded = 0;
+
+	while (pCameraCacheRunner)
+	{
+		TRndCamera* pCurrentCamera = pCameraCacheRunner->m_pCamera;
+		TRndSceneLink* pLink = pCameraCacheRunner->m_pStatic.m_reflectionPlaneList.BeginIterator();
+		TRndReflectionPlane* pReflectionPlanes[128];
+		float pReflectionPlaneDepths[128];
+		unsigned int numReflectionPlanesInArray = 0;
+
+		while (pLink)
+		{
+			ASSERTMSG(pLink->m_type==RND_SCENELINK_REFLECTIONPLANE, "Was expecting reflection planes only on this list");
+			TRndReflectionPlane* pReflectionPlane = static_cast<TRndReflectionPlane*>(pLink->m_pData);
+
+			TVector centerPoint = pCurrentCamera->GetMatrix().rl;
+			TMatrix4 viewMatrix(pCurrentCamera->GetViewMatrix());
+			centerPoint = viewMatrix * centerPoint;
+			float size = (pReflectionPlane->m_width > pReflectionPlane->m_height) ? pReflectionPlane->m_width : pReflectionPlane->m_height;
+			float depth = centerPoint.z - size;
+
+			pReflectionPlanes[numReflectionPlanesInArray] = pReflectionPlane;
+			pReflectionPlaneDepths[numReflectionPlanesInArray] = depth;
+			++numReflectionPlanesInArray;
+
+			pLink = pLink->m_pNext;
+		}
+
+		for (unsigned int i = 0; i < numReflectionPlanesInArray; ++i)
+		{
+			for (unsigned int j = 0; j < numReflectionPlanesInArray - 1; ++j)
+			{
+				if (pReflectionPlaneDepths[j] > pReflectionPlaneDepths[j + 1])
+				{
+					float temp = pReflectionPlaneDepths[j + 1];
+					pReflectionPlaneDepths[j + 1] = pReflectionPlaneDepths[j];
+					pReflectionPlaneDepths[j] = temp;
+
+					TRndReflectionPlane* tempRP = pReflectionPlanes[j + 1];
+					pReflectionPlanes[j + 1] = pReflectionPlanes[j];
+					pReflectionPlanes[j] = tempRP;
+				}
+			}
+		}
+
+		gNumUsedReflectionTextures = 0;
+
+		for (unsigned int i = 0; i < numReflectionPlanesInArray; ++i)
+		{
+			TRndReflectionPlane* pReflectionPlane = pReflectionPlanes[i];
+
+			TRndCamera* pReflectionCamera = new TRndCamera(RND_CAMERA_REFLECTION);
+			ppReflectionCameraPlanes[numReflectionCamerasAdded] = pReflectionPlane;
+			++numReflectionCamerasAdded;
+
+			pReflectionCamera->SetFOV(pCurrentCamera->GetFOV());
+			pReflectionCamera->SetAspectRatio(pCurrentCamera->GetAspectRatio());
+			pReflectionCamera->SetNearAndFarClip(pCurrentCamera->GetNearClip(), pCurrentCamera->GetFarClip());
+			pReflectionCamera->SetClearFunction(0x51, TColor(0), 1.0f, 0);
+			pReflectionCamera->SetClearColor(pCurrentCamera->GetClearColor());
+
+			TRndTexture* pReflectionTexture = GetReflectionTexture(pReflectionCamera);
+			pReflectionPlane->m_pTexture = pReflectionTexture;
+			pReflectionCamera->SetRenderTarget(gReflectionBlurTarget);
+
+			{
+				TMatrix4 cameraMatrix(pCurrentCamera->GetMatrix());
+				TPlane plane;
+				plane = pReflectionPlane->m_plane;
+
+				TMatrix4 planeMatrix;
+				planeMatrix.rz.x = plane.n.x;
+				planeMatrix.rz.y = plane.n.y;
+				planeMatrix.rz.z = plane.n.z;
+				TVector p12 = pReflectionPlane->m_pVertices[1] - pReflectionPlane->m_pVertices[0];
+				p12.Normalize();
+				planeMatrix.rx = p12 % planeMatrix.rz;
+				planeMatrix.ry = planeMatrix.rx % planeMatrix.rz;
+				planeMatrix.rl = pReflectionPlane->m_pVertices[0];
+
+				TMatrix4 invPlaneMatrix;
+				Matrix4Inverse(&invPlaneMatrix, &planeMatrix);
+
+				TMatrix4 zMirrorMatrix;
+				zMirrorMatrix.rx = TVector(1.0f, 0.0f, 0.0f);
+				zMirrorMatrix.ry = TVector(0.0f, 1.0f, 0.0f);
+				zMirrorMatrix.rz = TVector(0.0f, 0.0f, -1.0f);
+				zMirrorMatrix.rl = TVector(0.0f, 0.0f, 0.0f);
+
+				TMatrix4 reflectionMatrix;
+				reflectionMatrix = (invPlaneMatrix * zMirrorMatrix) * planeMatrix;
+
+				TMatrix4 reflectedCameraMatrix;
+				Matrix4Transform(&reflectedCameraMatrix.rl, &reflectionMatrix, &cameraMatrix.rl);
+				reflectionMatrix.rl = TVector(0.0f, 0.0f, 0.0f);
+				Matrix4Transform(&reflectedCameraMatrix.rx, &reflectionMatrix, &cameraMatrix.rx);
+				Matrix4Transform(&reflectedCameraMatrix.ry, &reflectionMatrix, &cameraMatrix.ry);
+				Matrix4Transform(&reflectedCameraMatrix.rz, &reflectionMatrix, &cameraMatrix.rz);
+
+				pReflectionCamera->SetMatrix(reflectedCameraMatrix);
+			}
+
+			pReflectionCamera->EnableGPUClipPlane(0, pReflectionPlane->m_plane);
+
+			{
+				TPlane plane1;
+				TPlane plane2;
+				TPlane plane3;
+				TPlane plane4;
+
+				plane1.Compute(pReflectionPlane->m_pVertices[0], pReflectionPlane->m_pVertices[1], pReflectionCamera->GetMatrix().rl, 0.0f);
+				plane2.Compute(pReflectionPlane->m_pVertices[1], pReflectionPlane->m_pVertices[2], pReflectionCamera->GetMatrix().rl, 0.0f);
+				plane3.Compute(pReflectionPlane->m_pVertices[2], pReflectionPlane->m_pVertices[3], pReflectionCamera->GetMatrix().rl, 0.0f);
+				plane4.Compute(pReflectionPlane->m_pVertices[3], pReflectionPlane->m_pVertices[0], pReflectionCamera->GetMatrix().rl, 0.0f);
+
+				pReflectionCamera->EnableGPUClipPlane(1, plane1);
+				pReflectionCamera->EnableGPUClipPlane(2, plane2);
+				pReflectionCamera->EnableGPUClipPlane(3, plane3);
+				pReflectionCamera->EnableGPUClipPlane(4, plane4);
+			}
+
+			TRndCameraCache* pNewCameraCache = static_cast<TRndCameraCache*>(TRndStackPool::Alloc(sizeof(TRndCameraCache), RND_MEM_ALIGN_4));
+			pNewCameraCache->m_complete = false;
+			pNewCameraCache->m_pCamera = pReflectionCamera;
+
+			if (pPreviousCameraCache)
+			{
+				pNewCameraCache->m_pNext = pPreviousCameraCache->m_pNext;
+				pPreviousCameraCache->m_pNext = pNewCameraCache;
+				pPreviousCameraCache = pNewCameraCache;
+			}
+			else
+			{
+				pNewCameraCache->m_pNext = pCameraCacheRunner;
+				pPreviousCameraCache = pNewCameraCache;
+				pCameraCacheHead = pNewCameraCache;
+			}
+		}
+
+		pPreviousCameraCache = pCameraCacheRunner;
+		pCameraCacheRunner = pCameraCacheRunner->m_pNext;
+	}
+
+	if (numReflectionCamerasAdded)
+	{
+		TRndReflectionPlaneSectorInfo* pReflectionPlaneSectorInfo = new TRndReflectionPlaneSectorInfo[numReflectionCamerasAdded];
+		unsigned int reflectionPlaneID = 0;
+
+		pCameraCacheRunner = pCameraCacheHead;
+		while (pCameraCacheRunner)
+		{
+			if (pCameraCacheRunner->m_pCamera->IsReflection())
+			{
+				TRndReflectionPlane* pReflectionPlane = ppReflectionCameraPlanes[reflectionPlaneID];
+				pReflectionPlaneSectorInfo[reflectionPlaneID].m_pReflectionPlane = pReflectionPlane;
+
+				TPlane* pPlanes = new TPlane[5];
+				pPlanes[0].Compute(pCameraCacheRunner->m_pCamera->GetMatrix().rl, pReflectionPlane->m_pVertices[0], pReflectionPlane->m_pVertices[1], 0.0f);
+				pPlanes[1].Compute(pCameraCacheRunner->m_pCamera->GetMatrix().rl, pReflectionPlane->m_pVertices[1], pReflectionPlane->m_pVertices[2], 0.0f);
+				pPlanes[2].Compute(pCameraCacheRunner->m_pCamera->GetMatrix().rl, pReflectionPlane->m_pVertices[2], pReflectionPlane->m_pVertices[3], 0.0f);
+				pPlanes[3].Compute(pCameraCacheRunner->m_pCamera->GetMatrix().rl, pReflectionPlane->m_pVertices[3], pReflectionPlane->m_pVertices[0], 0.0f);
+				pPlanes[4].Compute(pReflectionPlane->m_pVertices[0], pReflectionPlane->m_pVertices[1], pReflectionPlane->m_pVertices[2], 0.0f);
+
+				pReflectionPlaneSectorInfo[reflectionPlaneID].m_convexHull.InitPlanes(5, pPlanes);
+				pReflectionPlaneSectorInfo[reflectionPlaneID].m_pPlanes = pPlanes;
+				++reflectionPlaneID;
+			}
+
+			pCameraCacheRunner = pCameraCacheRunner->m_pNext;
+		}
+
+		*ppReflectionPlaneSectorInfo = pReflectionPlaneSectorInfo;
+	}
+	else
+	{
+		*ppReflectionPlaneSectorInfo = 0;
+	}
+
+	return pCameraCacheHead;
 }
 
 
@@ -791,14 +882,14 @@ void TRndRenderable::PatchReflectionPlanePointer() // FUNCTION: SHH 0x11126a30 /
 
 // FUNCTION: SHH 0x11127270
 
-// STUB: SHH 0x111272b0 // Hull initialization needs the engine-tools lane's allocation template.
+// STUB: SHH 0x111272b0 // Inlined into InsertReflectionCameras instead of emitted out-of-line.
 
-// STUB: SHH 0x11127320 // Near and far clipping need the PC camera base layout.
+// FUNCTION: SHH 0x11127320
 
 
 // FUNCTION: SHH 0x111273f0
 
-// STUB: SHH 0x11127480 // Reflection sector info needs its complete owning declaration.
+// FUNCTION: SHH 0x11127480
 
 // FUNCTION: SHH 0x111274b0
 

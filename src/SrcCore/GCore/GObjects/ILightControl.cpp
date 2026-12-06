@@ -93,11 +93,11 @@ void ILightControl::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& renderList) /
 
 
 
-void ILightControl::Prop_Serialize() // STUB: SHH 0x1029f270 // Retail initializes a stack local before registering the filter group.
+void ILightControl::Prop_Serialize() // STUB: SHH 0x1029f270 // 0x10 fewer frame bytes than retail (0x1c4 vs 0x1d4).
 {
 	IObject::Prop_Serialize();
 
-
+	TProperty* pProperty = 0; // R36: unused local recorded in Slayer_d.pdb at line 100
 
 	if (GetScriptDef()->Prop_AddFltrGrpBegin_("Light Control Type", m_LightControlMode, 0, __FILE__, __LINE__))
 	{
@@ -270,94 +270,94 @@ void ILightControl::LinkResources(TControlledLight& light, IObject* pCaller, boo
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ILightControl::ProcessLightExclusion() // FUNCTION: SHH 0x1029fdd0
+{
+	TResource<TRndWorld> World = GetRndWorld();
+	if (!World.IsPtrValid())
+		return;
+
+	TRndWorld* pWorld = &(*World);
+
+	for (int i = 0, Count = m_dLightsToExclude.Length(); i < Count; ++i)
+	{
+		TControlledLightExclusion& Light = m_dLightsToExclude[i];
+
+		if (!Light.m_ExcludeAllButThese)
+		{
+			if (Light.m_dObjectsToExclude.IsEmpty())
+				continue;
+
+			for (int k = 0, kCount = Light.m_dLightNames.Length(); k < kCount; ++k)
+			{
+				TRndLight* pRndLight = GetLight(Light.m_dLightNames[k]);
+				if (!pRndLight)
+				{
+					Warning(WARNING_LevelDesign, TString("ILightControl %s could not find light %s.", *m_instanceName.ToString(), *Light.m_dLightNames[k]));
+					continue;
+				}
+
+				for (int j = 0, jCount = Light.m_dObjectsToExclude.Length(); j < jCount; ++j)
+					Light.m_dObjectsToExclude[j]->AddLightExclusion(pRndLight);
+
+				for (int j = 0, jCount = Light.m_dModelNames.Length(); j < jCount; ++j)
+				{
+					TRndMeshStatic* pRndMeshStatic = GetMesh(Light.m_dModelNames[j]);
+					if (!pRndMeshStatic)
+					{
+						Warning(WARNING_LevelDesign, TString("ILightControl %s could not find mesh %s.", *m_instanceName.ToString(), *Light.m_dModelNames[j]));
+						continue;
+					}
+				}
+			}
+		}
+		else
+		{
+			if (!Light.m_dObjectsToExclude.IsEmpty())
+			{
+				for (int j = 0, jCount = Light.m_dObjectsToExclude.Length(); j < jCount; ++j)
+				{
+					TArray<TRndLight*> dLights;
+
+					for (int s = 0, sCount = pWorld->GetNumOfSectors(); s < sCount; ++s)
+					{
+						// R36: original passes outer index i instead of s
+						TResource<TRndSector> Sector = pWorld->GetSector(i, false);
+						if (!Sector.IsPtrValid())
+							continue;
+
+						TRndSector* pSector = Sector.GetPtr();
+
+						for (int l = 0, lCount = pSector->GetNumProjectors(); l < lCount; ++l)
+						{
+							TRndProjectorLight* pLight = pSector->GetProjectorLight(l);
+							dLights.Add(pLight);
+						}
+					}
+
+					// R36: original increments l instead of decrementing in reverse loop
+					for (int l = dLights.Length() - 1; l >= 0; ++l)
+					{
+						for (int k = 0, kCount = Light.m_dLightNames.Length(); k < kCount; ++k)
+						{
+							TRndLight* pRndLight = GetLight(Light.m_dLightNames[k]);
+							if (!pRndLight)
+							{
+								Warning(WARNING_LevelDesign, TString("ILightControl %s could not find light %s.", *m_instanceName.ToString(), *Light.m_dLightNames[k]));
+								continue;
+							}
+
+							if (pRndLight == dLights[l])
+								dLights.Remove(l);
+						}
+					}
+
+					for (int l = 0, lCount = dLights.Length(); l < lCount; ++l)
+						Light.m_dObjectsToExclude[l]->AddLightExclusion(dLights[l]);
+				}
+			}
+		}
+	}
+}
 
 
 
@@ -1106,7 +1106,6 @@ template IInstance* TScriptDefTemplate<ISectorControl>::CreateDefaultInstance();
 
 
 
-// STUB: SHH 0x1029fdd0 ?ProcessLightExclusion@ILightControl@@IAEXXZ // The exclusion traversal over sectors, meshes, and objects is open.
 
 
 

@@ -8933,6 +8933,58 @@ TGCharConditionChecker::~TGCharConditionChecker()
 // STUB: SHH 0x1053b400 ??_ETGCharConditionChecker@@UAEPAXI@Z // Retail emits a vector deleting destructor with a different allocation path.
 
 
+void ICharacter::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1051a710
+{
+	if (pBaseInformation)
+	{
+		bool found = false;
+		for (int i = 0; pBaseInformation->m_dMeshData[i].m_Description; ++i)
+		{
+			if (i == m_MeshIdentifier)
+			{
+				found = true;
+				break;
+			}
+		}
+		if (!found)
+			m_MeshIdentifier = 0;
+		pBaseInformation->CreateMeshSpec(m_meshSpec, "Chars", m_MeshIdentifier, true);
+		if (m_SpeakerTag == "NPC")
+			m_SpeakerTag = pBaseInformation->Get_DialogueTag(m_MeshIdentifier);
+	}
+
+	IEntity::SlayEd_QueryDrawInfo(dList);
+
+	for (int i = dList.Length() - 1; i >= 0; --i)
+	{
+		if (rtti_cast<TInstRenderDataDefault>(dList[i]))
+		{
+			delete dList[i];
+			dList.Remove(i);
+		}
+		else
+		{
+			TInstRenderDataMesh* pMeshData = rtti_cast<TInstRenderDataMesh>(dList[i]);
+			if (pMeshData)
+				pMeshData->pTextureSetSuffix = pBaseInformation->Get_TextureSuffix(m_TextureIndexStart);
+		}
+	}
+
+	if (m_pTriggerWhenHit.GetPtr())
+		dList.Add(new TInstRenderDataLink(this, m_pTriggerWhenHit, TRGB(1.0f, 0.5f, 0.5f), true, 1.0f, false));
+	if (m_pTriggerWhenDying.GetPtr())
+		dList.Add(new TInstRenderDataLink(this, m_pTriggerWhenDying, TRGB(1.0f, 0.5f, 0.5f), true, 1.0f, false));
+	if (m_pTriggerWhenDyingFromPlayer.GetPtr())
+		dList.Add(new TInstRenderDataLink(this, m_pTriggerWhenDyingFromPlayer, TRGB(1.0f, 0.5f, 0.5f), true, 1.0f, false));
+	if (m_pTriggerWhenStunned.GetPtr())
+		dList.Add(new TInstRenderDataLink(this, m_pTriggerWhenStunned, TRGB(1.0f, 0.5f, 0.5f), true, 1.0f, false));
+	if (m_pTriggerWhenNoHealth.GetPtr())
+		dList.Add(new TInstRenderDataLink(this, m_pTriggerWhenNoHealth, TRGB(1.0f, 0.5f, 0.5f), true, 1.0f, false));
+
+	if (ai)
+		ai->GetAttributes()->SlayEd_QueryDrawInfo(dList, this);
+}
+
 int ICharacter::SlayEd_Tick(float fElapsed) // FUNCTION: SHH 0x1051b1e0
 {
 	IInstance::SlayEd_Tick(fElapsed);

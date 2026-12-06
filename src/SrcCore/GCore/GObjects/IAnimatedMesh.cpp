@@ -10,7 +10,7 @@
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "GPhysicsInterface.h"
 #include "../THavokRagdollManager.h"
-#include "../../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
+#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
 #include "GO.h"
 #include "GWatchState.h"
 #include "IMessenger.h"
@@ -457,7 +457,7 @@ void IAnimatedMesh::Event_CineEnd() // FUNCTION: SHH 0x1034c8d0
 
 
 
-void IAnimatedMesh::RemoveHighlight() // STUB: SHH 0x1034c8f0 // Retail reserves 0x30 more frame bytes (likely declined-inline slots); instructions are identical.
+void IAnimatedMesh::RemoveHighlight() // FUNCTION: SHH 0x1034c8f0
 {
 	unsigned short meshIDX = 0xFFFF;
 
@@ -575,9 +575,9 @@ void TMesh_Sequence::PreCache() // FUNCTION: SHH 0x1034cfb0
 
 
 
-void TMesh_Sequence::Init(TMesh_SequenceManager* pManager) // STUB: SHH 0x1034d020 // Retail stores m_AnimationHandle.m_pResBase before ~TIDString without the inline return-value temp.
+void TMesh_Sequence::Init(TMesh_SequenceManager* pManager) // FUNCTION: SHH 0x1034d020
 {
-	m_AnimationHandle.m_pResBase = IEngine()->Res()->GetResource(m_AnimationName, RESOURCETYPE_SKELETON_ANIM);
+	IEngine()->Res()->GetResource(m_AnimationHandle, m_AnimationName, RESOURCETYPE_SKELETON_ANIM);
 	IEngine()->Res()->Lock(m_AnimationHandle.m_pResBase, NULL);
 
 	if (m_AnimationHandle.IsPtrValid())

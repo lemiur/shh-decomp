@@ -1177,33 +1177,33 @@ void IBloodBoss::Prop_Serialize() // FUNCTION: SHH 0x10cdb0d0
 
 
 
+#define ADD_HAVOK_SPRING(skel, bone, a, b, c, d, dir) { HavokAnimationAPI::THavokSpring* pBreast = new HavokAnimationAPI::THavokSpring(skel, TIDStringLiteral(bone), a, b, c, d, dir); TAnimationAPI::Skel_RegisterCallback(skel, pBreast); }
 
-
-bool IAsphyxia::Init() // STUB: SHH 0x10cdb150
+bool IAsphyxia::Init() // FUNCTION: SHH 0x10cdb150
 {
 	if (!ICharacterSilentHill::Init())
 		return false;
 
 
-	void* pSkel = m_pMesh->GetSkelInst();
+	void* SkelInst = m_pMesh->GetSkelInst();
 
-	TAnimationAPI::Skel_RegisterCallback(pSkel, new HavokAnimationAPI::THavokSpring(pSkel, TIDStringLiteral("leftBreast_A"), 8.0f, 15.0f, 0.65f, 4.0f, HavokAnimationAPI::SpringDirection_Horizontal)); TAnimationAPI::Skel_RegisterCallback(pSkel, new HavokAnimationAPI::THavokSpring(pSkel, TIDStringLiteral("leftBreast_A"), 9.0f, 20.0f, 0.45f, 1.0f, HavokAnimationAPI::SpringDirection_Vertical));
-	TAnimationAPI::Skel_RegisterCallback(pSkel, new HavokAnimationAPI::THavokSpring(pSkel, TIDStringLiteral("rightBreast_A"), 8.0f, 15.0f, 0.65f, 4.0f, HavokAnimationAPI::SpringDirection_Horizontal)); TAnimationAPI::Skel_RegisterCallback(pSkel, new HavokAnimationAPI::THavokSpring(pSkel, TIDStringLiteral("rightBreast_A"), 9.0f, 20.0f, 0.45f, 1.0f, HavokAnimationAPI::SpringDirection_Vertical));
+	ADD_HAVOK_SPRING(SkelInst, "leftBreast_A", 8.0f, 15.0f, 0.65f, 4.0f, HavokAnimationAPI::SpringDirection_Horizontal); ADD_HAVOK_SPRING(SkelInst, "leftBreast_A", 9.0f, 20.0f, 0.45f, 1.0f, HavokAnimationAPI::SpringDirection_Vertical);
+	ADD_HAVOK_SPRING(SkelInst, "rightBreast_A", 8.0f, 15.0f, 0.65f, 4.0f, HavokAnimationAPI::SpringDirection_Horizontal); ADD_HAVOK_SPRING(SkelInst, "rightBreast_A", 9.0f, 20.0f, 0.45f, 1.0f, HavokAnimationAPI::SpringDirection_Vertical);
 
-	TAnimationAPI::Skel_RegisterCallback(pSkel, new HavokAnimationAPI::THavokSpring(pSkel, TIDStringLiteral("leftBreast_B"), 8.0f, 15.0f, 0.65f, 4.0f, HavokAnimationAPI::SpringDirection_Horizontal)); TAnimationAPI::Skel_RegisterCallback(pSkel, new HavokAnimationAPI::THavokSpring(pSkel, TIDStringLiteral("leftBreast_B"), 9.0f, 20.0f, 0.45f, 1.0f, HavokAnimationAPI::SpringDirection_Vertical));
-	TAnimationAPI::Skel_RegisterCallback(pSkel, new HavokAnimationAPI::THavokSpring(pSkel, TIDStringLiteral("rightBreast_B"), 8.0f, 15.0f, 0.65f, 4.0f, HavokAnimationAPI::SpringDirection_Horizontal)); TAnimationAPI::Skel_RegisterCallback(pSkel, new HavokAnimationAPI::THavokSpring(pSkel, TIDStringLiteral("rightBreast_B"), 9.0f, 20.0f, 0.45f, 1.0f, HavokAnimationAPI::SpringDirection_Vertical));
+	ADD_HAVOK_SPRING(SkelInst, "leftBreast_B", 8.0f, 15.0f, 0.65f, 4.0f, HavokAnimationAPI::SpringDirection_Horizontal); ADD_HAVOK_SPRING(SkelInst, "leftBreast_B", 9.0f, 20.0f, 0.45f, 1.0f, HavokAnimationAPI::SpringDirection_Vertical);
+	ADD_HAVOK_SPRING(SkelInst, "rightBreast_B", 8.0f, 15.0f, 0.65f, 4.0f, HavokAnimationAPI::SpringDirection_Horizontal); ADD_HAVOK_SPRING(SkelInst, "rightBreast_B", 9.0f, 20.0f, 0.45f, 1.0f, HavokAnimationAPI::SpringDirection_Vertical);
 
-	TAnimationAPI::Skel_RegisterCallback(pSkel, new HavokAnimationAPI::THavokSpring(pSkel, TIDStringLiteral("leftBreast_D"), 8.0f, 15.0f, 0.65f, 4.0f, HavokAnimationAPI::SpringDirection_Horizontal)); TAnimationAPI::Skel_RegisterCallback(pSkel, new HavokAnimationAPI::THavokSpring(pSkel, TIDStringLiteral("leftBreast_D"), 9.0f, 20.0f, 0.45f, 1.0f, HavokAnimationAPI::SpringDirection_Vertical));
-	TAnimationAPI::Skel_RegisterCallback(pSkel, new HavokAnimationAPI::THavokSpring(pSkel, TIDStringLiteral("rightBreast_D"), 8.0f, 15.0f, 0.65f, 4.0f, HavokAnimationAPI::SpringDirection_Horizontal)); TAnimationAPI::Skel_RegisterCallback(pSkel, new HavokAnimationAPI::THavokSpring(pSkel, TIDStringLiteral("rightBreast_D"), 9.0f, 20.0f, 0.45f, 1.0f, HavokAnimationAPI::SpringDirection_Vertical));
+	ADD_HAVOK_SPRING(SkelInst, "leftBreast_D", 8.0f, 15.0f, 0.65f, 4.0f, HavokAnimationAPI::SpringDirection_Horizontal); ADD_HAVOK_SPRING(SkelInst, "leftBreast_D", 9.0f, 20.0f, 0.45f, 1.0f, HavokAnimationAPI::SpringDirection_Vertical);
+	ADD_HAVOK_SPRING(SkelInst, "rightBreast_D", 8.0f, 15.0f, 0.65f, 4.0f, HavokAnimationAPI::SpringDirection_Horizontal); ADD_HAVOK_SPRING(SkelInst, "rightBreast_D", 9.0f, 20.0f, 0.45f, 1.0f, HavokAnimationAPI::SpringDirection_Vertical);
 
-	TAnimationAPI::Skel_RegisterCallback(pSkel, new HavokAnimationAPI::THavokSpring(pSkel, TIDStringLiteral("leftBreast_E"), 8.0f, 15.0f, 0.65f, 4.0f, HavokAnimationAPI::SpringDirection_Horizontal)); TAnimationAPI::Skel_RegisterCallback(pSkel, new HavokAnimationAPI::THavokSpring(pSkel, TIDStringLiteral("leftBreast_E"), 9.0f, 20.0f, 0.45f, 1.0f, HavokAnimationAPI::SpringDirection_Vertical));
-	TAnimationAPI::Skel_RegisterCallback(pSkel, new HavokAnimationAPI::THavokSpring(pSkel, TIDStringLiteral("rightBreast_E"), 8.0f, 15.0f, 0.65f, 4.0f, HavokAnimationAPI::SpringDirection_Horizontal)); TAnimationAPI::Skel_RegisterCallback(pSkel, new HavokAnimationAPI::THavokSpring(pSkel, TIDStringLiteral("rightBreast_E"), 9.0f, 20.0f, 0.45f, 1.0f, HavokAnimationAPI::SpringDirection_Vertical));
+	ADD_HAVOK_SPRING(SkelInst, "leftBreast_E", 8.0f, 15.0f, 0.65f, 4.0f, HavokAnimationAPI::SpringDirection_Horizontal); ADD_HAVOK_SPRING(SkelInst, "leftBreast_E", 9.0f, 20.0f, 0.45f, 1.0f, HavokAnimationAPI::SpringDirection_Vertical);
+	ADD_HAVOK_SPRING(SkelInst, "rightBreast_E", 8.0f, 15.0f, 0.65f, 4.0f, HavokAnimationAPI::SpringDirection_Horizontal); ADD_HAVOK_SPRING(SkelInst, "rightBreast_E", 9.0f, 20.0f, 0.45f, 1.0f, HavokAnimationAPI::SpringDirection_Vertical);
 
-	TAnimationAPI::Skel_RegisterCallback(pSkel, new HavokAnimationAPI::THavokSpring(pSkel, TIDStringLiteral("leftBreast_F"), 8.0f, 15.0f, 0.65f, 4.0f, HavokAnimationAPI::SpringDirection_Horizontal)); TAnimationAPI::Skel_RegisterCallback(pSkel, new HavokAnimationAPI::THavokSpring(pSkel, TIDStringLiteral("leftBreast_F"), 9.0f, 20.0f, 0.45f, 1.0f, HavokAnimationAPI::SpringDirection_Vertical));
-	TAnimationAPI::Skel_RegisterCallback(pSkel, new HavokAnimationAPI::THavokSpring(pSkel, TIDStringLiteral("rightBreast_F"), 8.0f, 15.0f, 0.65f, 4.0f, HavokAnimationAPI::SpringDirection_Horizontal)); TAnimationAPI::Skel_RegisterCallback(pSkel, new HavokAnimationAPI::THavokSpring(pSkel, TIDStringLiteral("rightBreast_F"), 9.0f, 20.0f, 0.45f, 1.0f, HavokAnimationAPI::SpringDirection_Vertical));
+	ADD_HAVOK_SPRING(SkelInst, "leftBreast_F", 8.0f, 15.0f, 0.65f, 4.0f, HavokAnimationAPI::SpringDirection_Horizontal); ADD_HAVOK_SPRING(SkelInst, "leftBreast_F", 9.0f, 20.0f, 0.45f, 1.0f, HavokAnimationAPI::SpringDirection_Vertical);
+	ADD_HAVOK_SPRING(SkelInst, "rightBreast_F", 8.0f, 15.0f, 0.65f, 4.0f, HavokAnimationAPI::SpringDirection_Horizontal); ADD_HAVOK_SPRING(SkelInst, "rightBreast_F", 9.0f, 20.0f, 0.45f, 1.0f, HavokAnimationAPI::SpringDirection_Vertical);
 
-	TAnimationAPI::Skel_RegisterCallback(pSkel, new HavokAnimationAPI::THavokSpring(pSkel, TIDStringLiteral("leftBreast_G"), 8.0f, 15.0f, 0.65f, 4.0f, HavokAnimationAPI::SpringDirection_Horizontal)); TAnimationAPI::Skel_RegisterCallback(pSkel, new HavokAnimationAPI::THavokSpring(pSkel, TIDStringLiteral("leftBreast_G"), 9.0f, 20.0f, 0.45f, 1.0f, HavokAnimationAPI::SpringDirection_Vertical));
-	TAnimationAPI::Skel_RegisterCallback(pSkel, new HavokAnimationAPI::THavokSpring(pSkel, TIDStringLiteral("rightBreast_G"), 8.0f, 15.0f, 0.65f, 4.0f, HavokAnimationAPI::SpringDirection_Horizontal)); TAnimationAPI::Skel_RegisterCallback(pSkel, new HavokAnimationAPI::THavokSpring(pSkel, TIDStringLiteral("rightBreast_G"), 9.0f, 20.0f, 0.45f, 1.0f, HavokAnimationAPI::SpringDirection_Vertical));
+	ADD_HAVOK_SPRING(SkelInst, "leftBreast_G", 8.0f, 15.0f, 0.65f, 4.0f, HavokAnimationAPI::SpringDirection_Horizontal); ADD_HAVOK_SPRING(SkelInst, "leftBreast_G", 9.0f, 20.0f, 0.45f, 1.0f, HavokAnimationAPI::SpringDirection_Vertical);
+	ADD_HAVOK_SPRING(SkelInst, "rightBreast_G", 8.0f, 15.0f, 0.65f, 4.0f, HavokAnimationAPI::SpringDirection_Horizontal); ADD_HAVOK_SPRING(SkelInst, "rightBreast_G", 9.0f, 20.0f, 0.45f, 1.0f, HavokAnimationAPI::SpringDirection_Vertical);
 
 
 	m_pMesh->m_updateIK = true;
@@ -1280,28 +1280,28 @@ void IAsphyxia::Prop_Serialize() // FUNCTION: SHH 0x10cdccd0
 
 
 
-bool IAmnion::Init() // STUB: SHH 0x10cdcd10
+bool IAmnion::Init() // FUNCTION: SHH 0x10cdcd10
 {
 	if (!ICharacterSilentHill::Init())
 		return false;
 
 
-	void* pSkel = m_pMesh->GetSkelInst();
+	void* SkelInst = m_pMesh->GetSkelInst();
 
-	TAnimationAPI::Skel_RegisterCallback(pSkel, new HavokAnimationAPI::THavokSpring(pSkel, TIDStringLiteral("left_breast1"), 2.0f, 3.75f, 0.65f, 1.0f, HavokAnimationAPI::SpringDirection_Horizontal)); TAnimationAPI::Skel_RegisterCallback(pSkel, new HavokAnimationAPI::THavokSpring(pSkel, TIDStringLiteral("left_breast1"), 4.0f, 8.0f, 0.45f, 10.0f, HavokAnimationAPI::SpringDirection_Vertical));
-	TAnimationAPI::Skel_RegisterCallback(pSkel, new HavokAnimationAPI::THavokSpring(pSkel, TIDStringLiteral("right_breast1"), 2.0f, 3.75f, 0.65f, 1.0f, HavokAnimationAPI::SpringDirection_Horizontal)); TAnimationAPI::Skel_RegisterCallback(pSkel, new HavokAnimationAPI::THavokSpring(pSkel, TIDStringLiteral("right_breast1"), 4.0f, 8.0f, 0.45f, 10.0f, HavokAnimationAPI::SpringDirection_Vertical));
+	ADD_HAVOK_SPRING(SkelInst, "left_breast1", 2.0f, 3.75f, 0.65f, 1.0f, HavokAnimationAPI::SpringDirection_Horizontal); ADD_HAVOK_SPRING(SkelInst, "left_breast1", 4.0f, 8.0f, 0.45f, 10.0f, HavokAnimationAPI::SpringDirection_Vertical);
+	ADD_HAVOK_SPRING(SkelInst, "right_breast1", 2.0f, 3.75f, 0.65f, 1.0f, HavokAnimationAPI::SpringDirection_Horizontal); ADD_HAVOK_SPRING(SkelInst, "right_breast1", 4.0f, 8.0f, 0.45f, 10.0f, HavokAnimationAPI::SpringDirection_Vertical);
 
-	TAnimationAPI::Skel_RegisterCallback(pSkel, new HavokAnimationAPI::THavokSpring(pSkel, TIDStringLiteral("left_breast2"), 2.0f, 3.75f, 0.65f, 1.0f, HavokAnimationAPI::SpringDirection_Horizontal)); TAnimationAPI::Skel_RegisterCallback(pSkel, new HavokAnimationAPI::THavokSpring(pSkel, TIDStringLiteral("left_breast2"), 4.0f, 8.0f, 0.45f, 10.0f, HavokAnimationAPI::SpringDirection_Vertical));
-	TAnimationAPI::Skel_RegisterCallback(pSkel, new HavokAnimationAPI::THavokSpring(pSkel, TIDStringLiteral("right_breast2"), 2.0f, 3.75f, 0.65f, 1.0f, HavokAnimationAPI::SpringDirection_Horizontal)); TAnimationAPI::Skel_RegisterCallback(pSkel, new HavokAnimationAPI::THavokSpring(pSkel, TIDStringLiteral("right_breast2"), 4.0f, 8.0f, 0.45f, 10.0f, HavokAnimationAPI::SpringDirection_Vertical));
+	ADD_HAVOK_SPRING(SkelInst, "left_breast2", 2.0f, 3.75f, 0.65f, 1.0f, HavokAnimationAPI::SpringDirection_Horizontal); ADD_HAVOK_SPRING(SkelInst, "left_breast2", 4.0f, 8.0f, 0.45f, 10.0f, HavokAnimationAPI::SpringDirection_Vertical);
+	ADD_HAVOK_SPRING(SkelInst, "right_breast2", 2.0f, 3.75f, 0.65f, 1.0f, HavokAnimationAPI::SpringDirection_Horizontal); ADD_HAVOK_SPRING(SkelInst, "right_breast2", 4.0f, 8.0f, 0.45f, 10.0f, HavokAnimationAPI::SpringDirection_Vertical);
 
-	TAnimationAPI::Skel_RegisterCallback(pSkel, new HavokAnimationAPI::THavokSpring(pSkel, TIDStringLiteral("left_breast3"), 2.0f, 3.75f, 0.65f, 1.0f, HavokAnimationAPI::SpringDirection_Horizontal)); TAnimationAPI::Skel_RegisterCallback(pSkel, new HavokAnimationAPI::THavokSpring(pSkel, TIDStringLiteral("left_breast3"), 4.0f, 8.0f, 0.45f, 10.0f, HavokAnimationAPI::SpringDirection_Vertical));
-	TAnimationAPI::Skel_RegisterCallback(pSkel, new HavokAnimationAPI::THavokSpring(pSkel, TIDStringLiteral("right_breast3"), 2.0f, 3.75f, 0.65f, 1.0f, HavokAnimationAPI::SpringDirection_Horizontal)); TAnimationAPI::Skel_RegisterCallback(pSkel, new HavokAnimationAPI::THavokSpring(pSkel, TIDStringLiteral("right_breast3"), 4.0f, 8.0f, 0.45f, 10.0f, HavokAnimationAPI::SpringDirection_Vertical));
+	ADD_HAVOK_SPRING(SkelInst, "left_breast3", 2.0f, 3.75f, 0.65f, 1.0f, HavokAnimationAPI::SpringDirection_Horizontal); ADD_HAVOK_SPRING(SkelInst, "left_breast3", 4.0f, 8.0f, 0.45f, 10.0f, HavokAnimationAPI::SpringDirection_Vertical);
+	ADD_HAVOK_SPRING(SkelInst, "right_breast3", 2.0f, 3.75f, 0.65f, 1.0f, HavokAnimationAPI::SpringDirection_Horizontal); ADD_HAVOK_SPRING(SkelInst, "right_breast3", 4.0f, 8.0f, 0.45f, 10.0f, HavokAnimationAPI::SpringDirection_Vertical);
 
 
 
-	TAnimationAPI::Skel_RegisterCallback(pSkel, new HavokAnimationAPI::THavokSpring(pSkel, TIDStringLiteral("stomach"), 10.0f, 8.0f, 0.45f, 10.0f, HavokAnimationAPI::SpringDirection_Vertical));
-
-	TAnimationAPI::Skel_RegisterCallback(pSkel, new HavokAnimationAPI::THavokSpring(pSkel, TIDStringLiteral("stomach"), 4.0f, 8.0f, 0.45f, 10.0f, HavokAnimationAPI::SpringDirection_Vertical));
+	HavokAnimationAPI::THavokSpring* pStomach = new HavokAnimationAPI::THavokSpring(SkelInst, TIDStringLiteral("stomach"), 10.0f, 8.0f, 0.45f, 10.0f, HavokAnimationAPI::SpringDirection_Vertical);
+	TAnimationAPI::Skel_RegisterCallback(SkelInst, pStomach);
+	ADD_HAVOK_SPRING(SkelInst, "stomach", 4.0f, 8.0f, 0.45f, 10.0f, HavokAnimationAPI::SpringDirection_Vertical);
 
 
 	m_pMesh->m_updateIK = true;

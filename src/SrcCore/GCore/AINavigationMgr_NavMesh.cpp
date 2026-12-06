@@ -9,7 +9,7 @@
 #include "AIMgr.h"
 #include "GObjects/ICharacter.h"
 #include "AIPathKnowledgeMgr.h"
-
+#include "AIFaceValidators.h"
 
 
 
@@ -452,11 +452,24 @@ void TAINavigationMgr_NavMesh::CheckNodeArrival() // FUNCTION: SHH 0x106a1570
 
 
 
+void TAINavigationMgr_NavMesh::StringPullPath() // FUNCTION: SHH 0x106a1680
+{
+	if (m_currentPath.dPathNodes.Length() == 0)
+		return;
+	const TVector& vPos = m_pAI->GetPosition();
+	const TVector& vDestPos = m_pAI->GetBrain()->Get_DestPos();
+	TNMEdgeLocater e;
+	TNMEdge* pEdgeE = 0;
+	float fGapDistance = m_pAI->m_pCharacter->GetPrimaryBoundRadius() * 2.0f;
+	TVector vPPrev, vPNext, vE1, vE2, Pe;
+	TVector vClosestToCenter, vClosestToE1, vClosestToE2;
 
 
+	TNavMesh* pNavMesh = TNavMesh::GetSingleton();
 
 
 
+	TTimerManager::PushTimer(__FILE__, __LINE__, "_StringPullPath");
 
 
 
@@ -464,6 +477,16 @@ void TAINavigationMgr_NavMesh::CheckNodeArrival() // FUNCTION: SHH 0x106a1570
 
 
 
+	if (m_currentPath.dPathNodes.Length() >= 2u)
+	{
+		TAIPathNode& firstNode = m_currentPath.dPathNodes[0];
+		TAIPathNode& secondNode = m_currentPath.dPathNodes[1];
+		TNMFaceLocater sharedFace = GetSharedFace(firstNode.pPathNode, secondNode.pPathNode);
+		if (sharedFace == m_pAI->GetBrain()->Get_NavMeshFace())
+		{
+			m_currentPath.dPathNodes.Erase(m_currentPath.dPathNodes.Begin());
+		}
+	}
 
 
 
@@ -482,6 +505,10 @@ void TAINavigationMgr_NavMesh::CheckNodeArrival() // FUNCTION: SHH 0x106a1570
 
 
 
+	unsigned int iIteration = 0;
+	unsigned int nMaxIterations = m_pAI->GetAttributes()->Get_Nav_StringPullIterations();
+	while (iIteration < nMaxIterations)
+	{
 
 
 
@@ -489,16 +516,33 @@ void TAINavigationMgr_NavMesh::CheckNodeArrival() // FUNCTION: SHH 0x106a1570
 
 
 
+		vPNext = vDestPos;
 
+		int iEIndex = m_currentPath.dPathNodes.Length() - 1;
+		while (iEIndex >= 0)
+		{
+			TAIPathNode& currentNode = m_currentPath.dPathNodes[iEIndex];
+			TVector& vNodePos = currentNode.vUsePos;
 
 
 
+			if (iEIndex > 0)
 
 
+				vPPrev = m_currentPath.dPathNodes[iEIndex - 1].vUsePos;
+			else
+				vPPrev = vPos;
 
+			e = currentNode.pPathNode->m_data;
 
+			pEdgeE = pNavMesh->GetEdge(e);
+			TNMFaceLocater face1 = pEdgeE->GetAreaFace1();
+			TNMFaceLocater face2 = pEdgeE->GetAreaFace2();
+			bool bFaceBlocked = false;
 
 
+			if (!TAIFaceValidator_NotBlocked::ValidateSimple(m_pAI, face1, 0.0f, false) || !TAIFaceValidator_NotBlocked::ValidateSimple(m_pAI, face2, 0.0f, false))
+				bFaceBlocked = true;
 
 
 
@@ -506,17 +550,28 @@ void TAINavigationMgr_NavMesh::CheckNodeArrival() // FUNCTION: SHH 0x106a1570
 
 
 
+			Pe = currentNode.vUsePos;
 
+			if (!bFaceBlocked)
+			{
 
 
 
 
 
+				vE1 = pNavMesh->GetArea(e.m_area)->m_VertList[pEdgeE->m_nV[0]];
 
 
+				vE2 = pNavMesh->GetArea(e.m_area)->m_VertList[pEdgeE->m_nV[1]];
+				TVector vEdgeDir = vE2 - vE1;
 
+				float fEdgeLengthSq = vEdgeDir.LengthSquared();
+				vEdgeDir.Normalize();
+				if (fGapDistance * fGapDistance * 4.0 < fEdgeLengthSq)
+				{
 
 
+					const TVector& vCenter = vNodePos;
 
 
 
@@ -526,120 +581,65 @@ void TAINavigationMgr_NavMesh::CheckNodeArrival() // FUNCTION: SHH 0x106a1570
 
 
 
+					vE1 = vE1 + vEdgeDir * fGapDistance;
+					vE2 = vE2 - vEdgeDir * fGapDistance;
 
 
 
 
+					TLineSegment E(vE1, vE2);
+					TLineSegment L(vPPrev, vPNext);
+					if (!StringPull_IntersectSegments(E, L, Pe))
+					{
+						vClosestToCenter = TAITools::ClosestPointOnLineToPosition(vPNext, vPPrev, vCenter);
+						vClosestToE1 = TAITools::ClosestPointOnLineToPosition(vPNext, vPPrev, vE1);
+						vClosestToE2 = TAITools::ClosestPointOnLineToPosition(vPNext, vPPrev, vE2);
+						float fCenterDistSq = (vCenter - vClosestToCenter).LengthSquared();
+						float fE1DistSq = (vE1 - vClosestToE1).LengthSquared();
+						float fE2DistSq = (vE2 - vClosestToE2).LengthSquared();
+						if (fE1DistSq < fE2DistSq)
+						{
+							if (fE1DistSq < fCenterDistSq)
+								Pe = vE1;
+							else
+								Pe = vCenter;
+						}
+						else
+						{
+							if (fE2DistSq < fCenterDistSq)
+								Pe = vE2;
+							else
+								Pe = vCenter;
+						}
+					}
+				}
+				currentNode.vUsePos = Pe;
+			}
 
 
 
 
+			if (iEIndex == m_currentPath.currentStepIndex + 1)
+				break;
 
 
 
 
 
 
+			vPNext = Pe;
+			--iEIndex;
+		}
+		++iIteration;
+	}
 
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+}
 
 
 
@@ -704,23 +704,57 @@ bool TAINavigationMgr_NavMesh::StringPull_IntersectSegments(TLineSegment& E, TLi
 
 
 
+bool TAINavigationMgr_NavMesh::OptimizeCurrentPath() // STUB: SHH 0x106a2270 // TVector::Normal is expanded in ours, called in retail
+{
 
 
+	if (m_lastFaceWhenOptimized.IsValid() && m_pAI->GetBrain()->Get_NavMeshFace() == m_lastFaceWhenOptimized)
 
+		return false;
 
+	m_lastFaceWhenOptimized = m_pAI->GetBrain()->Get_NavMeshFace();
 
+	TNavMesh* pNavMesh = TNavMesh::GetSingleton();
 
+	TAIPathNode* pN = 0;
+	TAIPathNode* pM = 0;
+	unsigned int nSkip = 0;
+	bool bStopOptimizing = false;
 
+	float fVerticalDisregardDistSq = m_pAI->GetAttributes()->Get_VerticalDisregardDistance();
+	fVerticalDisregardDistSq *= fVerticalDisregardDistSq;
 
+	const TVector& vAtPos = m_pAI->GetPosition();
 
+	float fEdgeOffset = m_pAI->m_pCharacter->GetPrimaryBoundRadius() * 1.5;
 
 
 
+	static TArray<unsigned int> dPathNodeIndices;
+	dPathNodeIndices.Reserve(3);
 
+	dPathNodeIndices.Clear();
 
+	if (m_pAI->GetBrain()->Get_NavMeshFace().IsValid())
+		TNMPathNodeManager::GetPathNodeIdx(m_pAI->GetBrain()->Get_NavMeshFace(), dPathNodeIndices);
 
 
 
+	if ((unsigned int)m_currentPath.currentStepIndex < m_currentPath.dPathNodes.Length())
+	{
+		const TVector& vToPos = m_currentPath.dPathNodes[m_currentPath.currentStepIndex].vUsePos;
+		if (!TAIFaceValidator_NotBlocked::ValidateWithCollision(m_pAI, vAtPos, vToPos, m_pAI->GetBrain()->Get_NavMeshFace(), 12.0f, m_pAI->GetAttributes()->Get_MinBlockerWeight(), false))
+		{
+			m_pAI->GetBrain()->Set_AdvancePath(false);
+			return false;
+		}
+		TNMFaceLocater currentFace = m_pAI->GetBrain()->Get_NavMeshFace();
+		if (!TAIFaceValidator_NotBlocked::ValidateSimple(m_pAI, currentFace, 0.0f, false))
+		{
+			m_pAI->GetBrain()->Set_AdvancePath(false);
+			return false;
+		}
+	}
 
 
 
@@ -729,189 +763,155 @@ bool TAINavigationMgr_NavMesh::StringPull_IntersectSegments(TLineSegment& E, TLi
 
 
 
+	if (m_currentPath.currentStepIndex >= 0)
+	{
+	for (unsigned int iN = m_currentPath.currentStepIndex + 1; iN <= m_currentPath.dPathNodes.Length(); ++iN)
+	{
 
 
 
+		TVector vSkipToPos;
+		if (iN == m_currentPath.dPathNodes.Length())
+			vSkipToPos = m_vDestPos;
+		else
+		{
+			vSkipToPos = m_currentPath.dPathNodes[iN].vUsePos;
+			pN = &m_currentPath.dPathNodes[iN];
+		}
+		if (pN)
+		{
 
+			TVector vNodeDelta = pN->vUsePos - m_pAI->GetPosition();
+			TVector vVertComponent = vNodeDelta * TVector(m_pAI->GetOrientationPlane().n);
+			if (vVertComponent.LengthSquared() > fVerticalDisregardDistSq)
+			{
+				bStopOptimizing = true;
+				break;
+			}
+		}
 
+		for (unsigned int iM = m_currentPath.currentStepIndex; iM < iN; ++iM)
+		{
 
 
 
+			pM = &m_currentPath.dPathNodes[iM];
 
 
+			TVector vNextPos;
+			if (iM + 1 < m_currentPath.dPathNodes.Length())
+				vNextPos = m_currentPath.dPathNodes[iM + 1].vUsePos;
+			else
+				vNextPos = m_vDestPos;
 
 
+			if (pM && pN)
+			{
+				TNMFaceLocater sharedFace;
 
 
 
+				if (iM < m_currentPath.dPathNodes.Length() - 1)
+				{
+					TAIPathNode& nodeAfterM = m_currentPath.dPathNodes[iM + 1];
+					sharedFace = GetSharedFace(pM->pPathNode, nodeAfterM.pPathNode);
+				}
 
+				if (sharedFace.IsValid())
+				{
 
 
+					if (!TAIFaceValidator_NotBlocked::ValidateSimple(m_pAI, sharedFace, m_pAI->GetAttributes()->Get_MinBlockerWeight(), false))
+					{
+						bStopOptimizing = true;
+						break;
+					}
+				}
+			}
 
 
 
 
 
 
+			TNMEdge* pEdge = pNavMesh->GetEdge(TNMEdgeLocater(pM->pPathNode->m_data.GetAreaIndex(), pM->pPathNode->m_data.GetEdgeIndex()));
+			TNMArea* pArea = pNavMesh->GetArea(pM->pPathNode->m_data);
+			unsigned int vert1Index = pEdge->m_nV[0];
+			unsigned int vert2Index = pEdge->m_nV[1];
+			const TVector& vEdgePoint1 = pArea->m_VertList[vert1Index];
+			const TVector& vEdgePoint2 = pArea->m_VertList[vert2Index];
 
 
 
+			if (pN && pM)
+			{
 
+				TVector vNodeDelta = pN->vUsePos - pM->vUsePos;
+				TVector vVertComponent = vNodeDelta * TVector(m_pAI->GetOrientationPlane().n);
+				if (vVertComponent.LengthSquared() > fVerticalDisregardDistSq)
+				{
+					bStopOptimizing = true;
+					break;
+				}
+			}
 
 
 
+			if ((vEdgePoint2 - vEdgePoint1).LengthSquared() < fEdgeOffset * fEdgeOffset)
+			{
+				bStopOptimizing = true;
+				break;
+			}
 
 
 
 
 
+			TVector vToNode = vSkipToPos - vAtPos;
 
 
 
+			TVector vEdgeDir = (vEdgePoint2 - vEdgePoint1).Normal();
+			TVector vToV1 = (vEdgePoint1 + vEdgeDir * fEdgeOffset) - vAtPos;
+			TVector vToV2 = (vEdgePoint2 - vEdgeDir * fEdgeOffset) - vAtPos;
 
+			float fSign1 = vToNode.x * vToV1.z - vToNode.z * vToV1.x;
+			float fSign2 = vToNode.x * vToV2.z - vToNode.z * vToV2.x;
 
 
 
 
+			if ((fSign1 < 0.0 && fSign2 < 0.0) || (fSign1 > 0.0 && fSign2 > 0.0))
+			{
 
+				bStopOptimizing = true;
+				break;
+			}
 
+		}
 
+		if (bStopOptimizing)
+			break;
 
 
+		++nSkip;
+	}
 
 
 
 
+	m_pAI->GetBrain()->Set_AdvancePath(false);
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (nSkip > 0)
+		{
+			AdvancePath(nSkip, false);
+			return true;
+		}
+	}
+	return false;
+}
 
 
 

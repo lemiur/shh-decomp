@@ -27,7 +27,7 @@ struct TRndGeometryBoundData
 };
 
 struct TRndVtxFormat;
-struct TRndVertexBufferResource;
+struct TRndVertexBufferResource; struct TRndIndexBufferResource;
 struct TRndVtxStream
 {
 	unsigned int m_vtxSize;
@@ -70,7 +70,7 @@ private: friend struct TRndMeshStatic; friend struct TRndMesh; friend struct TRn
 	unsigned int m_numIndices;
 	unsigned int unk90; // Vertex count passed to the PC indexed draw.
 	unsigned int m_numPrimitives;
-	void* m_pIndexBuffer;
+	TRndIndexBufferResource* m_pIndexBuffer;
 	TRndBlendShapeMapper m_blendShapeData;
 	TRndGeometryBoundData m_boundData;
 public:

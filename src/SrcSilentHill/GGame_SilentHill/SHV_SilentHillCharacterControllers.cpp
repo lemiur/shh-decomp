@@ -11,8 +11,8 @@
 	ICharacter* pOwner = (pChar);
 #define CONTROLLERS_INHERIT() \
 	CONTROLLERS_ATTRIBUTES(this) \
-	bool bOverride = false; \
-	if (Parent::GetRTTI() == ICharacter::GetRTTI()) DefineDefaultControllers(this); Parent::DefineControllers();
+	bool bUse = false; \
+	if (bUse) {} if (Parent::GetRTTI() == ICharacter::GetRTTI()) DefineDefaultControllers(this); Parent::DefineControllers();
 void DefineDefaultControllers(ICharacter* pCharacter) // FUNCTION: SHH 0x10ce7450
 {
 	CONTROLLERS_ATTRIBUTES(pCharacter)
@@ -29,7 +29,7 @@ void DefineDefaultControllers(ICharacter* pCharacter) // FUNCTION: SHH 0x10ce745
 
 
 
-void ICharacterSilentHill::DefineControllers() // STUB: SHH 0x10ce74d0 // the RTTI compare takes eax where ours takes edx (one register further in the rotation); locals and frame agree
+void ICharacterSilentHill::DefineControllers() // FUNCTION: SHH 0x10ce74d0
 {
 
 	CONTROLLERS_INHERIT();
@@ -45,7 +45,7 @@ void ICharacterSilentHill::DefineControllers() // STUB: SHH 0x10ce74d0 // the RT
 
 
 
-void IAlex::DefineControllers() // STUB: SHH 0x10ce7550 // the RTTI compare takes eax where ours takes edx (one register further in the rotation); locals and frame agree
+void IAlex::DefineControllers() // FUNCTION: SHH 0x10ce7550
 {
 
 	CONTROLLERS_INHERIT();
@@ -63,7 +63,7 @@ void IAlex::DefineControllers() // STUB: SHH 0x10ce7550 // the RTTI compare take
 
 
 
-void IElle::DefineControllers() // STUB: SHH 0x10ce75e0 // the RTTI compare takes eax where ours takes edx (one register further in the rotation); locals and frame agree
+void IElle::DefineControllers() // FUNCTION: SHH 0x10ce75e0
 {
 
 	CONTROLLERS_INHERIT();
@@ -83,7 +83,7 @@ void IElle::DefineControllers() // STUB: SHH 0x10ce75e0 // the RTTI compare take
 
 
 
-void ISheriff::DefineControllers() // STUB: SHH 0x10ce76d0 // the RTTI compare takes eax where ours takes edx (one register further in the rotation); locals and frame agree
+void ISheriff::DefineControllers() // FUNCTION: SHH 0x10ce76d0
 {
 
 	CONTROLLERS_INHERIT();
@@ -110,7 +110,7 @@ void ISheriff::DefineControllers() // STUB: SHH 0x10ce76d0 // the RTTI compare t
 
 
 
-void IDoctor::DefineControllers() // STUB: SHH 0x10ce77b0 // the RTTI compare takes eax where ours takes edx (one register further in the rotation); locals and frame agree
+void IDoctor::DefineControllers() // FUNCTION: SHH 0x10ce77b0
 {
 
 	CONTROLLERS_INHERIT();
@@ -130,7 +130,7 @@ void IDoctor::DefineControllers() // STUB: SHH 0x10ce77b0 // the RTTI compare ta
 
 
 
-void ICurtis::DefineControllers() // STUB: SHH 0x10ce78a0 // the RTTI compare takes eax where ours takes edx (one register further in the rotation); locals and frame agree
+void ICurtis::DefineControllers() // FUNCTION: SHH 0x10ce78a0
 {
 
 	CONTROLLERS_INHERIT();
@@ -150,7 +150,7 @@ void ICurtis::DefineControllers() // STUB: SHH 0x10ce78a0 // the RTTI compare ta
 
 
 
-void IJoshua::DefineControllers() // STUB: SHH 0x10ce7990 // the RTTI compare takes eax where ours takes edx (one register further in the rotation); locals and frame agree
+void IJoshua::DefineControllers() // FUNCTION: SHH 0x10ce7990
 {
 
 	CONTROLLERS_INHERIT();
@@ -168,7 +168,7 @@ void IJoshua::DefineControllers() // STUB: SHH 0x10ce7990 // the RTTI compare ta
 
 
 
-void IAdam::DefineControllers() // STUB: SHH 0x10ce7a80 // the RTTI compare takes eax where ours takes edx (one register further in the rotation); locals and frame agree
+void IAdam::DefineControllers() // FUNCTION: SHH 0x10ce7a80
 {
 
 	CONTROLLERS_INHERIT();
@@ -176,16 +176,7 @@ void IAdam::DefineControllers() // STUB: SHH 0x10ce7a80 // the RTTI compare take
 }
 
 
-void IMayor::DefineControllers() // STUB: SHH 0x10ce7b00 // the RTTI compare takes eax where ours takes edx (one register further in the rotation); locals and frame agree
-{
-
-	CONTROLLERS_INHERIT();
-
-}
-
-
-
-void IJudge::DefineControllers() // STUB: SHH 0x10ce7b80 // the RTTI compare takes eax where ours takes edx (one register further in the rotation); locals and frame agree
+void IMayor::DefineControllers() // FUNCTION: SHH 0x10ce7b00
 {
 
 	CONTROLLERS_INHERIT();
@@ -194,7 +185,16 @@ void IJudge::DefineControllers() // STUB: SHH 0x10ce7b80 // the RTTI compare tak
 
 
 
-void ILillian::DefineControllers() // STUB: SHH 0x10ce7c00 // the RTTI compare takes eax where ours takes edx (one register further in the rotation); locals and frame agree
+void IJudge::DefineControllers() // FUNCTION: SHH 0x10ce7b80
+{
+
+	CONTROLLERS_INHERIT();
+
+}
+
+
+
+void ILillian::DefineControllers() // FUNCTION: SHH 0x10ce7c00
 {
 
 	CONTROLLERS_INHERIT();
@@ -209,7 +209,7 @@ void ILillian::DefineControllers() // STUB: SHH 0x10ce7c00 // the RTTI compare t
 
 
 
-void IFeral::DefineControllers() // STUB: SHH 0x10ce7c80 // the RTTI compare takes eax where ours takes edx (one register further in the rotation); locals and frame agree
+void IFeral::DefineControllers() // FUNCTION: SHH 0x10ce7c80
 {
 
 	CONTROLLERS_INHERIT();
@@ -229,7 +229,7 @@ void IFeral::DefineControllers() // STUB: SHH 0x10ce7c80 // the RTTI compare tak
 
 
 
-void IAxeHead::DefineControllers() // STUB: SHH 0x10ce7d70 // the RTTI compare takes eax where ours takes edx (one register further in the rotation); locals and frame agree
+void IAxeHead::DefineControllers() // FUNCTION: SHH 0x10ce7d70
 {
 
 	CONTROLLERS_INHERIT();
@@ -249,7 +249,7 @@ void IAxeHead::DefineControllers() // STUB: SHH 0x10ce7d70 // the RTTI compare t
 
 
 
-void ILurker::DefineControllers() // STUB: SHH 0x10ce7e60 // the RTTI compare takes eax where ours takes edx (one register further in the rotation); locals and frame agree
+void ILurker::DefineControllers() // FUNCTION: SHH 0x10ce7e60
 {
 
 	CONTROLLERS_INHERIT();
@@ -269,7 +269,7 @@ void ILurker::DefineControllers() // STUB: SHH 0x10ce7e60 // the RTTI compare ta
 
 
 
-void ISwarm::DefineControllers() // STUB: SHH 0x10ce7f50 // the RTTI compare takes eax where ours takes edx (one register further in the rotation); locals and frame agree
+void ISwarm::DefineControllers() // FUNCTION: SHH 0x10ce7f50
 {
 
 	CONTROLLERS_INHERIT();
@@ -289,7 +289,7 @@ void ISwarm::DefineControllers() // STUB: SHH 0x10ce7f50 // the RTTI compare tak
 
 
 
-void ISmog::DefineControllers() // STUB: SHH 0x10ce8040 // the RTTI compare takes eax where ours takes edx (one register further in the rotation); locals and frame agree
+void ISmog::DefineControllers() // FUNCTION: SHH 0x10ce8040
 {
 
 	CONTROLLERS_INHERIT();
@@ -309,7 +309,7 @@ void ISmog::DefineControllers() // STUB: SHH 0x10ce8040 // the RTTI compare take
 
 
 
-void INeedler::DefineControllers() // STUB: SHH 0x10ce8130 // the RTTI compare takes eax where ours takes edx (one register further in the rotation); locals and frame agree
+void INeedler::DefineControllers() // FUNCTION: SHH 0x10ce8130
 {
 
 	CONTROLLERS_INHERIT();
@@ -329,7 +329,7 @@ void INeedler::DefineControllers() // STUB: SHH 0x10ce8130 // the RTTI compare t
 
 
 
-void INurse::DefineControllers() // STUB: SHH 0x10ce8220 // the RTTI compare takes eax where ours takes edx (one register further in the rotation); locals and frame agree
+void INurse::DefineControllers() // FUNCTION: SHH 0x10ce8220
 {
 
 	CONTROLLERS_INHERIT();
@@ -349,7 +349,7 @@ void INurse::DefineControllers() // STUB: SHH 0x10ce8220 // the RTTI compare tak
 
 
 
-void IOrder::DefineControllers() // STUB: SHH 0x10ce8310 // the RTTI compare takes eax where ours takes edx (one register further in the rotation); locals and frame agree
+void IOrder::DefineControllers() // FUNCTION: SHH 0x10ce8310
 {
 
 	CONTROLLERS_INHERIT();
@@ -369,7 +369,7 @@ void IOrder::DefineControllers() // STUB: SHH 0x10ce8310 // the RTTI compare tak
 
 
 
-void ISiam::DefineControllers() // STUB: SHH 0x10ce8400 // the RTTI compare takes eax where ours takes edx (one register further in the rotation); locals and frame agree
+void ISiam::DefineControllers() // FUNCTION: SHH 0x10ce8400
 {
 
 	CONTROLLERS_INHERIT();
@@ -396,7 +396,7 @@ void ISiam::DefineControllers() // STUB: SHH 0x10ce8400 // the RTTI compare take
 
 
 
-void IPyramidHead::DefineControllers() // STUB: SHH 0x10ce84f0 // the RTTI compare takes eax where ours takes edx (one register further in the rotation); locals and frame agree
+void IPyramidHead::DefineControllers() // FUNCTION: SHH 0x10ce84f0
 {
 
 	CONTROLLERS_INHERIT();
@@ -416,7 +416,7 @@ void IPyramidHead::DefineControllers() // STUB: SHH 0x10ce84f0 // the RTTI compa
 
 
 
-void ISepulcher::DefineControllers() // STUB: SHH 0x10ce85e0 // the RTTI compare takes eax where ours takes edx (one register further in the rotation); locals and frame agree
+void ISepulcher::DefineControllers() // FUNCTION: SHH 0x10ce85e0
 {
 
 	CONTROLLERS_INHERIT();
@@ -436,7 +436,7 @@ void ISepulcher::DefineControllers() // STUB: SHH 0x10ce85e0 // the RTTI compare
 
 
 
-void IMeatsack::DefineControllers() // STUB: SHH 0x10ce86d0 // the RTTI compare takes eax where ours takes edx (one register further in the rotation); locals and frame agree
+void IMeatsack::DefineControllers() // FUNCTION: SHH 0x10ce86d0
 {
 
 	CONTROLLERS_INHERIT();
@@ -454,7 +454,7 @@ void IMeatsack::DefineControllers() // STUB: SHH 0x10ce86d0 // the RTTI compare 
 
 
 
-void IBloodBoss::DefineControllers() // STUB: SHH 0x10ce87c0 // the RTTI compare takes eax where ours takes edx (one register further in the rotation); locals and frame agree
+void IBloodBoss::DefineControllers() // FUNCTION: SHH 0x10ce87c0
 {
 
 	CONTROLLERS_INHERIT();
@@ -474,7 +474,7 @@ void IBloodBoss::DefineControllers() // STUB: SHH 0x10ce87c0 // the RTTI compare
 
 
 
-void IAsphyxia::DefineControllers() // STUB: SHH 0x10ce88b0 // the RTTI compare takes eax where ours takes edx (one register further in the rotation); locals and frame agree
+void IAsphyxia::DefineControllers() // FUNCTION: SHH 0x10ce88b0
 {
 
 	CONTROLLERS_INHERIT();
@@ -494,7 +494,7 @@ void IAsphyxia::DefineControllers() // STUB: SHH 0x10ce88b0 // the RTTI compare 
 
 
 
-void IAmnion::DefineControllers() // STUB: SHH 0x10ce89a0 // the RTTI compare takes eax where ours takes edx (one register further in the rotation); locals and frame agree
+void IAmnion::DefineControllers() // FUNCTION: SHH 0x10ce89a0
 {
 
 	CONTROLLERS_INHERIT();

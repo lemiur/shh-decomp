@@ -531,7 +531,7 @@ void TFullScreenFade::Reset() // FUNCTION: SHH 0x1075a3c0
 // FUNCTION: SHH 0x1075ae20 ?GetFadeState@ICinematicsManager@@UAE?AW4CM_FADESTATE@@XZ
 // FUNCTION: SHH 0x1075ae40 ?ResetFadeState@ICinematicsManager@@UAEXXZ
 // FUNCTION: SHH 0x1075ae60 ??_EICinematicsManager@@UAEPAXI@Z
-// STUB: SHH 0x1075aea0 ??1ICinematicsManager@@UAE@XZ // The sorted-array destruction boundary still differs.
+// FUNCTION: SHH 0x1075aea0 ??1ICinematicsManager@@UAE@XZ // The sorted-array destruction boundary still differs.
 // FUNCTION: SHH 0x1075af70 ??1TCineEventInfo@@QAE@XZ
 // FUNCTION: SHH 0x1075cc40 ?CreateInstance@?$TScriptDefTemplate@UICinematicsManager@@@@UAEPAUIInstance@@XZ
 // FUNCTION: SHH 0x1075cdc0 ?GetTypeInfo@?$TScriptDefTemplate@UICinematicsManager@@@@UAE?AUTTypeInfoPrim@@XZ

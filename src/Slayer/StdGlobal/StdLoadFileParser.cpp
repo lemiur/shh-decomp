@@ -10,7 +10,7 @@ TLoadFileParser::~TLoadFileParser() // FUNCTION: SHH 0x10f3fb40
 {
 }
 
-void TLoadFileParser::Parse(const TString& name) // STUB: SHH 0x10f3fb60 // Open. The token loop and exception exits still diverge from the retail control flow.
+void TLoadFileParser::Parse(const TString& name) // FUNCTION: SHH 0x10f3fb60
 {
 
 	TTextReaderParams params(" ", "'\"", " \t", "#");
@@ -43,44 +43,44 @@ void TLoadFileParser::Parse(const TString& name) // STUB: SHH 0x10f3fb60 // Open
 			}
 
 			bool suspended = false;
-			unsigned int type = TString(pGet[0]).ToInt();
+			unsigned int index = TString(pGet[0]).ToInt();
+			unsigned int type;
 
 			if (reader.dLine[line].indexStringCount > 256)
 				reader.dLine[line].indexStringCount = 256;
 			for (unsigned int token = 1; token < reader.dLine[line].indexStringCount; token++)
 				pGet[token] = reader.GetString(reader.dLine[line].indexFirstString + token);
 
-			unsigned int token = 1;
+			unsigned int nToken = 1;
 			TString extension;
-			int segment = -1;
-			const char* pCompare = 0;
-			while (token < reader.dLine[line].indexStringCount)
+			int nSegment = -1;
+			const char* pCompare; // Original quirk (R36): uninitialized if no '(' token is found.
+			while (nToken < reader.dLine[line].indexStringCount)
 			{
-				if (*pGet[token] == '(')
+				if (*pGet[nToken] == '(')
 				{
-					type = TString(pGet[token + 1]).ToInt();
-					extension = TString(pGet[token + 2]);
-					pCompare = pGet[token + 3];
+					type = TString(pGet[nToken + 1]).ToInt();
+					extension = TString(pGet[nToken + 2]);
+					pCompare = pGet[nToken + 3];
 					break;
 				}
-				else if (!StrCmp(pGet[token], "SUSPENDED"))
+				if (!StrCmp(pGet[nToken], "SUSPENDED"))
 					suspended = true;
-				else if (!StrNCmp(pGet[token], "Seg[", 4) && token + 2 < reader.dLine[line].indexStringCount)
+				else if (!StrNCmp(pGet[nToken], "Seg[", 4) && nToken + 2 < reader.dLine[line].indexStringCount)
 				{
-					segment = AToI(pGet[token + 1]);
-					token++;
+					nSegment = AToI(pGet[nToken + 1]);
+					nToken++;
 				}
-				token++;
+				nToken++;
 			}
 
 			if (!pCompare)
 				throw TString("File '%s', line %d, couldn't find valid compare string", *name, line);
-			OnResource(pCompare, *extension, segment, type, suspended);
+			OnResource(pCompare, *extension, nSegment, type, suspended);
 		}
 	}
 	if (!terminated)
 		throw TString("Resource file '%s' doesn't appear to be terminated!", *name);
-
 
 
 

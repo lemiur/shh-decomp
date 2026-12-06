@@ -207,19 +207,19 @@ void TMeshBoundInfo::Binary_Serialize(TArchive& archive) // FUNCTION: SHH 0x10ef
 
 
 
-void TMeshBoundInfo::TBox::QueryBoundBoxPoints(TVector dst[8], const TMatrix4* pAdditionalTransform) const // STUB: SHH 0x10efd0d0 // The corner constructions and matrix copy use different temporaries.
+void TMeshBoundInfo::TBox::QueryBoundBoxPoints(TVector dst[8], const TMatrix4* pAdditionalTransform) const // FUNCTION: SHH 0x10efd0d0
 {
 	TVector src[8];
-	TVector lower(-m_dims.x * 0.5, -m_dims.y * 0.5, -m_dims.z * 0.5);
-	TVector upper = lower + m_dims;
-	src[0].Set(lower);
-	src[1].Set(lower.x, lower.y, upper.z);
-	src[2].Set(lower.x, upper.y, lower.z);
-	src[3].Set(lower.x, upper.y, upper.z);
-	src[4].Set(upper.x, lower.y, lower.z);
-	src[5].Set(upper.x, lower.y, upper.z);
-	src[6].Set(upper.x, upper.y, lower.z);
-	src[7].Set(upper);
+	TVector minv(-m_dims.x * 0.5, -m_dims.y * 0.5, -m_dims.z * 0.5);
+	TVector maxv = minv + m_dims;
+	src[0].Set(minv.x, minv.y, minv.z);
+	src[1].Set(minv.x, minv.y, maxv.z);
+	src[2].Set(minv.x, maxv.y, minv.z);
+	src[3].Set(minv.x, maxv.y, maxv.z);
+	src[4].Set(maxv.x, minv.y, minv.z);
+	src[5].Set(maxv.x, minv.y, maxv.z);
+	src[6].Set(maxv.x, maxv.y, minv.z);
+	src[7].Set(maxv.x, maxv.y, maxv.z);
 	TMatrix4 transform;
 	m_transform.MakeMatrix(transform);
 	transform.rl = m_offset;
@@ -240,40 +240,37 @@ void TMeshBoundInfo::TBox::QueryBoundBoxPoints(TVector dst[8], const TMatrix4* p
 
 
 
-void TMeshBoundInfo::TSphere::Transform(TSphere& dst, const TSphere& src, const TMatrix4& transform) // STUB: SHH 0x10efd6c0 // The normal and offset temporaries produce extra copies.
+void TMeshBoundInfo::TSphere::Transform(TSphere& dst, const TSphere& src, const TMatrix4& transform) // FUNCTION: SHH 0x10efd6c0
 {
-	TVector scale;
-	Matrix3Transform(&scale, transform.Get_Matrix3(), &TVector(1.0f, 1.0f, 1.0f).Normal());
+	TVector test_in = TVector(1.0f, 1.0f, 1.0f).Normal();
+	TVector test_out;
+	Matrix3Transform(&test_out, transform.Get_Matrix3(), &test_in);
 	TVector center;
 	Matrix4Transform(&center, &transform, &src.m_offset);
 	dst.m_offset = TVector(center);
-	dst.m_radius = scale.Length() * src.m_radius;
+	dst.m_radius = test_out.Length() * src.m_radius;
 }
 
 
 
-void TMeshBoundInfo::TCylinder::Transform(TCylinder& dst, const TCylinder& src, const TMatrix4& transform) // STUB: SHH 0x10efd790 // The packed transform, scalar calculation, and vector temporaries differ.
+void TMeshBoundInfo::TCylinder::Transform(TCylinder& dst, const TCylinder& src, const TMatrix4& transform) // STUB: SHH 0x10efd790 // Blocked by shared StdMathVector.h: TVector(const TVector&) inlines Set(pSrc) in retail (out-of-line on 2nd transform).
 {
-	TVector start(src.m_offset);
-	TVector end = start + TVector(0.0f, src.m_height, 0.0f);
-	TVector transformed;
-	Matrix4Transform(&transformed, &transform, &start);
-	TVector bottom(transformed);
-	Matrix4Transform(&transformed, &transform, &end);
-	TVector top;
-	top.Set(transformed);
-	TVector scale;
-	transform.Get_Matrix3()->RetrieveScale(&scale);
-	float uniformScale = pow(scale.x * scale.y * scale.z, 1.0f / 3.0f);
-	dst.m_height = MAbs(top.y - bottom.y);
-	dst.m_offset = (bottom + top) * 0.5f - TVector(0.0f, dst.m_height * 0.5 * uniformScale, 0.0f);
-	TVector tilt = top - bottom;
-	tilt.y = 0.0f;
-	TVector radiusScale;
-	TVector axis(1.0f, 1.0f, 1.0f);
-	Matrix3Transform(&radiusScale, transform.Get_Matrix3(), &axis);
-	dst.m_radius = tilt.Length() * 0.5 + radiusScale.Length() * src.m_radius;
-	if (dst.m_height < dst.m_radius)
+	TVector src_p1(src.m_offset);
+	TVector src_p2 = src_p1 + TVector(0.0f, src.m_height, 0.0f);
+	TVector dst_p1 = transform * src_p1;
+	TVector dst_p2 = transform * src_p2;
+	TVector scaleV;
+	transform.Get_Matrix3()->RetrieveScale(&scaleV);
+	float scale = pow(scaleV.x * scaleV.y * scaleV.z, 1.0f / 3.0f);
+	dst.m_height = MAbs(dst_p2.y - dst_p1.y);
+	dst.m_offset = (dst_p1 + dst_p2) * 0.5f - TVector(0.0f, dst.m_height * 0.5 * scale, 0.0f);
+	TVector horizDelta = dst_p2 - dst_p1;
+	horizDelta.y = 0.0f;
+	TVector test_in(1.0f, 1.0f, 1.0f);
+	TVector test_out;
+	Matrix3Transform(&test_out, transform.Get_Matrix3(), &test_in);
+	dst.m_radius = horizDelta.Length() * 0.5 + test_out.Length() * src.m_radius;
+	if (dst.m_radius > dst.m_height)
 	{
 		dst.m_offset -= TVector(0.0f, (dst.m_radius - dst.m_height) * 0.5, 0.0f);
 		dst.m_height += dst.m_radius - dst.m_height;

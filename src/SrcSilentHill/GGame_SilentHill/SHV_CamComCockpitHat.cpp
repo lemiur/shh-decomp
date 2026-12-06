@@ -7,12 +7,11 @@
 #include "StdColor.h"
 #include "StdMathTrig.h"
 #include <limits.h>
-
-
-
-
-
-
+#undef GetObject
+#include "GO.h"
+#include "ICharacter.h"
+#include "CameraTools.h"
+#include "StdMathInclude.h"
 
 
 
@@ -115,82 +114,82 @@ void TCamComCockpitHat::UnTrigger() // FUNCTION: SHH 0x10d04230
 {
 }
 
-// STUB: SHH 0x10d04240 ?ModifyCameraData@TCamComCockpitHat@@UAEXAAUTCamData@@AAUTControlInput@@_N@Z // Camera update control flow and engine calls need reconstruction.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCamComCockpitHat::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // STUB: SHH 0x10d04240 // Blocked by Standard header StdMathVector.h: TVector copy ctor calls Set() in retail
+{
+	m_targetLookDeg.x = (input.m_rotInput.x > 0.0) ? input.m_rotInput.x * m_lookRight : -input.m_rotInput.x * m_lookLeft;
+	m_targetLookDeg.y = (input.m_rotInput.y > 0.0) ? input.m_rotInput.y * m_lookDown : -input.m_rotInput.y * m_lookUp;
+
+	m_curLookDeg = Smooth(m_curLookDeg, m_targetLookDeg, m_curLookVel, m_smoothTime, modified.m_elapsed);
+
+	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+	TMatrix4 playerMtx = pPlayer->Mtx_GetWorld();
+
+	TVector newPos;
+	newPos.x = cosf(m_curLookDeg.x * 0.017453292f - 1.5707964f) * m_distAwayFromPlayer;
+	newPos.z = sinf(m_curLookDeg.x * 0.017453292f - 1.5707964f) * m_distAwayFromPlayer;
+	newPos.y = 0.0f;
+
+	TVector offset = modified.m_foc - modified.m_pos;
+	TVector offset2(0.0f, offset.y, offset.LengthHoriz());
+	SpinViewAroundX(m_curLookDeg.y * 0.017453292f, offset2);
+
+	TMatrix4 playerPlusCamPosMtx(playerMtx);
+	playerPlusCamPosMtx.rl = modified.m_pos;
+	playerPlusCamPosMtx.rl += playerMtx.rz * m_distAwayFromPlayer;
+
+	TVector newPosWorld;
+	Matrix4Transform(&newPosWorld, &playerPlusCamPosMtx, &newPos);
+	newPosWorld.y = modified.m_pos.y;
+	modified.m_pos = newPosWorld;
+
+	if (m_useAltFocusLogic)
+	{
+		float horzDegNeg1to1 = (m_curLookDeg.x < 0.0) ? -(m_curLookDeg.x / m_lookLeft) : (m_curLookDeg.x / m_lookRight);
+		TVector posToFoc = modified.m_foc - modified.m_pos;
+		float newHorz = m_altFocusHorzDeg * 0.017453292f * horzDegNeg1to1;
+		float newVert = m_altFocusVertDeg * 0.017453292f * horzDegNeg1to1;
+
+		m_curAltFocusHorzDeg = Smooth(m_curAltFocusHorzDeg, newHorz, m_smoothHorzVel, m_smoothTime, modified.m_elapsed);
+		m_curAltFocusVertDeg = Smooth(m_curAltFocusVertDeg, newVert, m_smoothVertVel, m_smoothTime, modified.m_elapsed);
+
+		TRotator rot(0.0f, m_curAltFocusHorzDeg, 0.0f);
+		TMatrix3 mtx; mtx = rot.ToMatrix3(1, 2, 3);
+		TVector rotPosToFoc;
+		Matrix3Transform(&rotPosToFoc, &mtx, &posToFoc);
+		modified.m_foc = modified.m_pos + rotPosToFoc;
+
+		float alpha = (horzDegNeg1to1 < 0.0) ? -horzDegNeg1to1 : horzDegNeg1to1;
+		TMatrix4 invPlayerMtx;
+		Matrix4Inverse(&invPlayerMtx, &playerMtx);
+		TVector noLookTargetPos = invPlayerMtx * modified.m_pos;
+
+		TVector interpPos;
+		if (horzDegNeg1to1 < 0.0)
+		{
+			interpPos = m_altFocusFullLookLeftTargetPos * alpha + noLookTargetPos * (1.0f - alpha);
+		}
+		else
+		{
+			interpPos = m_altFocusFullLookRightTargetPos * alpha + noLookTargetPos * (1.0f - alpha);
+		}
+
+		TVector interpPosWorld;
+		Matrix4TransformList(&interpPosWorld, &playerMtx, &interpPos, 1, sizeof(TVector));
+		modified.m_pos = interpPosWorld;
+	}
+	else
+	{
+		modified.m_foc = playerMtx.rl;
+		modified.m_foc.y = modified.m_pos.y + offset2.y;
+	}
+
+	float camToFloor = modified.m_pos.y - playerMtx.rl.y;
+	modified.m_pos.y += ((m_curLookDeg.y / 90.0) * camToFloor) * m_dip;
+
+	TVector camToPlayer = playerMtx.rl - modified.m_pos;
+	camToPlayer.y = 0.0f;
+	modified.m_pos += camToPlayer * (m_curLookDeg.y / 90.0) * ((m_curLookDeg.y < 0.0) ? -m_slideInWhileLookingUp : m_slideOutWhileLookingDown);
+}
 
 
 
@@ -248,6 +247,6 @@ void TCamComCockpitHat::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCT
 
 // FUNCTION: SHH 0x10d05f90 ??_GTCamComCockpitHat@@UAEPAXI@Z // Body requires reconstruction. 
 
-// STUB: SHH 0x10d05fd0 ??$Smooth@UTVector2@@@@YA?AUTVector2@@ABU0@0AAU0@MM@Z // Not emitted by the reconstructed callers.
+// FUNCTION: SHH 0x10d05fd0 ??$Smooth@UTVector2@@@@YA?AUTVector2@@ABU0@0AAU0@MM@Z
 
 // FUNCTION: SHH 0x10d05680 static ValidateName
