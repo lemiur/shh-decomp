@@ -682,7 +682,7 @@ IVariableQuery::TVariableQuery::~TVariableQuery() // FUNCTION: SHH 0x1084e2f0
 
 
 
-void IVariableQuery::TVariableQuery::SlayEd_QueryDrawInfo(IVariableQuery* pVariableQuery, TArray<TInstRenderData*>& dList) // STUB: SHH 0x1084e3b0 // 4344/4344 (99.6%): bFound at [ebp-0x111] vs retail [ebp-0x121] (after if-block locals).
+void IVariableQuery::TVariableQuery::SlayEd_QueryDrawInfo(IVariableQuery* pVariableQuery, TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1084e3b0
 {
 	char szName[256];
 	const TArray<TVariableDefinition>& dDefList = TVariableSystem::GetInstance()->GetDefinitionList();
@@ -701,79 +701,81 @@ void IVariableQuery::TVariableQuery::SlayEd_QueryDrawInfo(IVariableQuery* pVaria
 		}
 	}
 
-	m_dOperationArray.Reset();
-	switch (m_VariableQueryType)
 	{
-	case QUERY_SET_CONSTANT:
-	case QUERY_SET_VARIABLE:
-		break;
-	case QUERY_TEST_CONSTANT:
-	case QUERY_TEST_VARIABLE:
-		for (int i = 0, len = m_dTriggerListOnTrue.Length(); i < len; i++)
-			dList.Add(new TInstRenderDataLink(pVariableQuery, m_dTriggerListOnTrue[i], TRGB(0.0f, 1.0f, 0.0f), true, 1.0f, false));
-		for (int i = 0, len = m_dTriggerListOnFalse.Length(); i < len; i++)
-			dList.Add(new TInstRenderDataLink(pVariableQuery, m_dTriggerListOnFalse[i], TRGB(0.0f, 0.0f, 1.0f), true, 1.0f, false));
-		switch (m_VariableType)
+		m_dOperationArray.Reset();
+		switch (m_VariableQueryType)
 		{
-		case VARTYPE_INVALID:
-			m_dOperationArray.Add("None");
+		case QUERY_SET_CONSTANT:
+		case QUERY_SET_VARIABLE:
 			break;
-		case VARTYPE_Bool:
-			m_dOperationArray.Add(g_OperationString[4]);
-			m_dOperationArray.Add(g_OperationString[5]);
+		case QUERY_TEST_CONSTANT:
+		case QUERY_TEST_VARIABLE:
+			for (int i = 0, len = m_dTriggerListOnTrue.Length(); i < len; i++)
+				dList.Add(new TInstRenderDataLink(pVariableQuery, m_dTriggerListOnTrue[i], TRGB(0.0f, 1.0f, 0.0f), true, 1.0f, false));
+			for (int i = 0, len = m_dTriggerListOnFalse.Length(); i < len; i++)
+				dList.Add(new TInstRenderDataLink(pVariableQuery, m_dTriggerListOnFalse[i], TRGB(0.0f, 0.0f, 1.0f), true, 1.0f, false));
+			switch (m_VariableType)
+			{
+			case VARTYPE_INVALID:
+				m_dOperationArray.Add("None");
+				break;
+			case VARTYPE_Bool:
+				m_dOperationArray.Add(g_OperationString[4]);
+				m_dOperationArray.Add(g_OperationString[5]);
+				break;
+			case VARTYPE_Int:
+				m_dOperationArray.Add(g_OperationString[0]);
+				m_dOperationArray.Add(g_OperationString[1]);
+				m_dOperationArray.Add(g_OperationString[2]);
+				m_dOperationArray.Add(g_OperationString[3]);
+				m_dOperationArray.Add(g_OperationString[4]);
+				m_dOperationArray.Add(g_OperationString[5]);
+				break;
+			case VARTYPE_Float:
+				m_dOperationArray.Add(g_OperationString[0]);
+				m_dOperationArray.Add(g_OperationString[1]);
+				m_dOperationArray.Add(g_OperationString[2]);
+				m_dOperationArray.Add(g_OperationString[3]);
+				m_dOperationArray.Add(g_OperationString[4]);
+				m_dOperationArray.Add(g_OperationString[5]);
+				break;
+			}
 			break;
-		case VARTYPE_Int:
-			m_dOperationArray.Add(g_OperationString[0]);
-			m_dOperationArray.Add(g_OperationString[1]);
-			m_dOperationArray.Add(g_OperationString[2]);
-			m_dOperationArray.Add(g_OperationString[3]);
-			m_dOperationArray.Add(g_OperationString[4]);
-			m_dOperationArray.Add(g_OperationString[5]);
+		case QUERY_MATH_CONSTANT:
+			if (m_VariableType != VARTYPE_Bool)
+			{
+				m_dOperationArray.Add(g_MathWithConstantString[0]);
+				m_dOperationArray.Add(g_MathWithConstantString[1]);
+				m_dOperationArray.Add(g_MathWithConstantString[2]);
+				m_dOperationArray.Add(g_MathWithConstantString[3]);
+				m_dOperationArray.Add(g_MathWithConstantString[4]);
+			}
 			break;
-		case VARTYPE_Float:
-			m_dOperationArray.Add(g_OperationString[0]);
-			m_dOperationArray.Add(g_OperationString[1]);
-			m_dOperationArray.Add(g_OperationString[2]);
-			m_dOperationArray.Add(g_OperationString[3]);
-			m_dOperationArray.Add(g_OperationString[4]);
-			m_dOperationArray.Add(g_OperationString[5]);
+		case QUERY_MATH_VARIABLE:
+			if (m_VariableType != VARTYPE_Bool)
+			{
+				m_dOperationArray.Add(g_MathWithConstantString[2]);
+				m_dOperationArray.Add(g_MathWithConstantString[3]);
+				m_dOperationArray.Add(g_MathWithConstantString[4]);
+			}
 			break;
 		}
-		break;
-	case QUERY_MATH_CONSTANT:
-		if (m_VariableType != VARTYPE_Bool)
-		{
-			m_dOperationArray.Add(g_MathWithConstantString[0]);
-			m_dOperationArray.Add(g_MathWithConstantString[1]);
-			m_dOperationArray.Add(g_MathWithConstantString[2]);
-			m_dOperationArray.Add(g_MathWithConstantString[3]);
-			m_dOperationArray.Add(g_MathWithConstantString[4]);
-		}
-		break;
-	case QUERY_MATH_VARIABLE:
-		if (m_VariableType != VARTYPE_Bool)
-		{
-			m_dOperationArray.Add(g_MathWithConstantString[2]);
-			m_dOperationArray.Add(g_MathWithConstantString[3]);
-			m_dOperationArray.Add(g_MathWithConstantString[4]);
-		}
-		break;
-	}
 
-	if (m_dOperationArray.IsEmpty())
-		m_dOperationArray.Add("none");
+		if (m_dOperationArray.IsEmpty())
+			m_dOperationArray.Add("none");
 
-	bool bFound = false;
-	for (int i = 0, len = m_dOperationArray.Length(); i < len; i++)
-	{
-		if (m_dOperationArray[i] == m_OperationTypeString)
+		bool bFound = false;
+		for (int i = 0, len = m_dOperationArray.Length(); i < len; i++)
 		{
-			bFound = true;
-			break;
+			if (m_dOperationArray[i] == m_OperationTypeString)
+			{
+				bFound = true;
+				break;
+			}
 		}
+		if (!bFound)
+			m_OperationTypeString = m_dOperationArray.At(0);
 	}
-	if (!bFound)
-		m_OperationTypeString = m_dOperationArray.At(0);
 
 	m_dVariable2Array.Reset();
 	if (m_VariableType != VARTYPE_INVALID)
@@ -790,8 +792,6 @@ void IVariableQuery::TVariableQuery::SlayEd_QueryDrawInfo(IVariableQuery* pVaria
 	if (m_dVariable2Array.IsEmpty())
 		m_dVariable2Array.Add("none");
 }
-
-
 
 
 
