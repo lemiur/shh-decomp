@@ -1,6 +1,6 @@
 #include "StdGlobalWeatherGrid.h"
 #include "../Standard/StdMem_Track.h"
-
+#include "../Standard/StdAssert.h"
 
 
 
@@ -102,12 +102,12 @@ void WVectorList::RemoveSamePositionFromList(unsigned int* nVectors) // STUB: SH
 
 
 
-
-
-
-
-
-
+struct TWeatherGridCeilingSurfaceList
+{
+	TWeatherGridCeilingSurface m_surface;
+	TWeatherGridCeilingSurfaceList* m_next;
+	TWeatherGridCeilingSurfaceList* m_end;
+};
 
 
 
@@ -237,130 +237,130 @@ bool TWeatherGridExclusionSurface::Construct(TVector* pList, unsigned int nPoint
 }
 
 
-void TWeatherGridTreeNodes::ProcessFromRawList() // STUB: SHH 0x10f3b200 // Open. The raw polygon subdivision and child queue still need reconstruction.
+void TWeatherGridTreeNodes::ProcessFromRawList() // FUNCTION: SHH 0x10f3b200
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	WVectorList* pointList = reinterpret_cast<WVectorList*>(m_points);
+	TWeatherGridCeilingSurfaceList* ceilList = reinterpret_cast<TWeatherGridCeilingSurfaceList*>(m_Ceilings);
+	TWeatherGridExclusionSurfaceList* pExclusionList = reinterpret_cast<TWeatherGridExclusionSurfaceList*>(m_Exclusions);
+	unsigned int CellCount = 0;
+	if (m_nCeilingSurface)
+	{
+		m_Ceilings = new TWeatherGridCeilingSurface[m_nCeilingSurface + 1];
+		TWeatherGridCeilingSurfaceList* pPrev;
+		TWeatherGridCeilingSurfaceList* pCurr = ceilList;
+		while (pCurr)
+		{
+			m_Ceilings[CellCount] = pCurr->m_surface;
+			CellCount++;
+			pCurr = pCurr->m_next;
+		}
+
+
+
+		ASSERTMSG(m_nCeilingSurface==CellCount, "Ceiling surface number mismached!\n");
+		pCurr = ceilList;
+		while (pCurr)
+		{
+			pPrev = pCurr;
+			pCurr = pCurr->m_next;
+			delete pPrev;
+		}
+	}
+	if (m_nExclusionSurface)
+	{
+		m_Exclusions = new TWeatherGridExclusionSurface[m_nExclusionSurface + 1];
+		CellCount = 0;
+		TWeatherGridExclusionSurfaceList* pPrev;
+		TWeatherGridExclusionSurfaceList* pCurr = pExclusionList;
+		while (pCurr)
+		{
+			m_Exclusions[CellCount] = pCurr->m_surface;
+			CellCount++;
+			pCurr = pCurr->m_next;
+		}
+
+
+
+		ASSERTMSG(m_nExclusionSurface==CellCount, "exclusion surface number mismached!\n");
+		pCurr = pExclusionList;
+		while (pCurr)
+		{
+			pPrev = pCurr;
+			pCurr = pCurr->m_next;
+			delete pPrev;
+		}
+	}
+	if (m_nPoints)
+	{
+		m_points = new TWeatherGridSplashPoint[m_nPoints + 1];
+		CellCount = 0;
+		WVectorList* cur = pointList;
+		float avgHeight = 0.0f;
+		while (cur)
+		{
+			avgHeight += cur->m_p.y;
+			CellCount++;
+			cur = cur->m_next;
+		}
+
+
+
+
+
+
+
+
+
+
+		ASSERTMSG(m_nPoints==CellCount, "Splash point number mismached!\n");
+		avgHeight /= CellCount;
+		m_height = avgHeight;
+		cur = pointList;
+		CellCount = 0;
+		WVectorList* del;
+		while (cur)
+		{
+			int t = static_cast<int>(cur->m_p.x - m_bounds.m_center.x);
+
+
+
+			ASSERTMSG((t<=127)&&(t>=-127), "x is over 127!\n");
+			m_points[CellCount].x = static_cast<signed char>(t);
+			t = static_cast<int>(cur->m_p.z - m_bounds.m_center.y);
+
+
+
+			ASSERTMSG((t<=127)&&(t>=-127), "y is over 127!\n");
+			m_points[CellCount].y = static_cast<signed char>(t);
+			t = static_cast<int>(cur->m_p.y - m_height);
+
+
+
+			ASSERTMSG((t<=32767)&&(t>=-32767), "height is over 32767!\n");
+			m_points[CellCount].height = static_cast<short>(t);
+			CellCount++;
+			cur = cur->m_next;
+		}
+		cur = pointList;
+		while (cur)
+		{
+			del = cur;
+			cur = cur->m_next;
+			delete del;
+		}
+	}
+	for (unsigned int i = 0; i < 4; i++)
+	{
+		if (m_Nodes[i])
+			m_Nodes[i]->ProcessFromRawList();
+	}
 }
+
+
+
+
+
+
 
 
 
