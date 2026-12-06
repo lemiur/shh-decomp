@@ -1,6 +1,6 @@
 #include "StdDynArray.hpp"
 #include "StdContainerManager.h"
-#include "StdHashString.h"
+#include "Slayer/standard/StdHashString.h"
 #include "IObject.h"
 #include "StdHash.h"
 #include "GWatchState.h"
@@ -15,7 +15,7 @@ struct TClassType;
 struct TRTTI;
 struct TSectorStatus;
 struct TWatchText;
-
+// include: c:\slayer\PC
 #include "gameexec.h"
 #include "GO.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
@@ -2783,7 +2783,7 @@ template void T_TriSortList<IObject>::OnHeapReset();
 template void T_TriSortList<IObject>::Add(IObject*);
 template bool T_TriSortList<IObject>::Contains(IObject*);
 template void T_TriSortList<IObject>::RemoveAll(TArray<IObject*>*);
-// STUB: SHH 0x1024a110 ?Allocate@?$THashAllocator@PAUTClassType@@@@QAEPAU?$THashNode@PAUTClassType@@@@XZ
+// FUNCTION: SHH 0x1024a110 ?Allocate@?$THashAllocator@PAUTClassType@@@@QAEPAU?$THashNode@PAUTClassType@@@@XZ
 template THashNode<TClassType*>* THashAllocator<TClassType*>::Allocate();
 // FUNCTION: SHH 0x1024ad60 ?Contains@?$THash@PAUIObject@@@@QAE_NI@Z
 template bool THash<IObject*>::Contains(unsigned int);
