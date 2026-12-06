@@ -10,7 +10,7 @@
 extern IDirect3D9* gpD3D;
 extern IDirect3DDevice9* gpD3DDevice;
 #include "../../system/rndDeviceManager.h"
-
+extern D3DPRESENT_PARAMETERS gD3DPresentParams;
 
 
 
@@ -485,6 +485,22 @@ inline void TRndDriver::ClearFrameBuffer(unsigned int clearFlags, TColor color, 
 			gpD3DDevice->Clear(0, 0, d3dFlags, color.GetUlong(), depth, stencil);
 		TRndPlatformDriver::m_frameBufferFlags |= dirtyFlags & TRndPlatformDriver::m_frameBufferWriteable;
 	}
+}
+
+inline void TRndDriver::ApplyQueuedGammaChangeIfAny() // FUNCTION: SHH 0x1116e900
+{
+	if (!TRndPlatformDriver::m_gammaRampChanged)
+		return;
+	D3DGAMMARAMP d3dRamp;
+	for (int i = 0; i < 256; ++i)
+	{
+		d3dRamp.red[i] = TRndPlatformDriver::m_lastGammaRamp.m_red[i >> 1].m_base;
+		d3dRamp.green[i] = TRndPlatformDriver::m_lastGammaRamp.m_green[i >> 1].m_base;
+		d3dRamp.blue[i] = TRndPlatformDriver::m_lastGammaRamp.m_blue[i >> 1].m_base;
+	}
+	gpD3DDevice->SetGammaRamp(0, 0, &d3dRamp);
+	Log(TString("TRndDriver::ApplyQueuedGammaChangeIfAny: new gamma ramp set from gamma=%0.2f.", TRndPlatformDriver::m_lastGammaRamp.GetGeneratedFromGamma()));
+	TRndPlatformDriver::m_gammaRampChanged = false;
 }
 
 #endif

@@ -37,6 +37,7 @@ private:
 	static const _StateVal& Current(unsigned int state);
 public:
 	static void ClearFrameBuffer(unsigned int clearFlags, TColor color, float depth, unsigned int stencil);
+	static void ApplyQueuedGammaChangeIfAny();
 	static bool Init();
 	static void Reset();
 	static void RenderStates_SetToDefault();
@@ -144,7 +145,7 @@ public:
 	void SetRenderTarget(unsigned int idx, TRndTexture* pTexture, unsigned int mipLevel,
 		eRndCubeFaceID faceID, bool bUseBoundDepth);
 	TRndFrameBuffer() { Clear(); }
-	TRndFrameBuffer(TRndTexture* pTexture, const bool bUseBoundDepth);
+	TRndFrameBuffer(TRndTexture* pTexture, const bool bUseBoundDepth = true);
 };
 
 
@@ -365,6 +366,8 @@ protected:
 	static _D3DVIEWPORT9 m_currentViewport;
 	static tagRECT m_currentScissor;
 	static void CheckRenderTargetsAgainstTextures();
+public:
+	static void ResetQueryCount() { m_queryIndex = 0; }
 };
 
 enum
