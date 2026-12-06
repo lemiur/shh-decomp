@@ -494,7 +494,7 @@ void TPackage::OptimizeStrings() // FUNCTION: SHH 0x10be6380
 // FUNCTION: SHH 0x10be7a10 ?OnHeapReset@?$TArray@PAUTPackage@PackageSystem@@@@UAEXXZ
 // FUNCTION: SHH 0x10be7ad0 ?Add@?$TArray@PAUTPackage@PackageSystem@@@@QAEHABQAUTPackage@PackageSystem@@@Z
 // FUNCTION: SHH 0x10be7c30 ??$Serialize@UTPackage@PackageSystem@@@PackageSystem@@YA_NPBD0AAUTPackage@0@_N@Z
-// STUB: SHH 0x10be7e10 ??$Deserialize@UTPackage@PackageSystem@@@PackageSystem@@YA_NPBD0AAUTPackage@0@_N@Z // The package XML archive template body is still missing.
+// FUNCTION: SHH 0x10be7e10 ??$Deserialize@UTPackage@PackageSystem@@@PackageSystem@@YA_NPBD0AAUTPackage@0@_N@Z
 // FUNCTION: SHH 0x10be82c0 ??1?$TArray@UTAssetRefSerializer@TPackage@PackageSystem@@@@UAE@XZ
 // FUNCTION: SHH 0x10be83c0 ?OnHeapSwitch@?$TArray@UTAssetRefSerializer@TPackage@PackageSystem@@@@UAEXXZ
 // FUNCTION: SHH 0x10be8400 ?OnHeapReset@?$TArray@UTAssetRefSerializer@TPackage@PackageSystem@@@@UAEXXZ

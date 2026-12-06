@@ -746,119 +746,169 @@ void* TTrivialMemoryPool::AllocateFromPool(unsigned int size, int alignment) // 
 
 
 
-
-void* TTrivialMemoryPool::AllocateFromPool_Tracked(unsigned int size, int alignment) // STUB: SHH 0x10101360 // The tracked allocator's aligned split, bookkeeping and assert expansion need further recovery.
+#define IN_RANGE(ptr, len) (reinterpret_cast<unsigned char*>(ptr) >= static_cast<unsigned char*>(m_overview.m_preAssignedAddress) && reinterpret_cast<unsigned char*>(ptr) + (len) < static_cast<unsigned char*>(m_overview.m_preAssignedAddress) + m_overview.m_absoluteLimit)
+void* TTrivialMemoryPool::AllocateFromPool_Tracked(unsigned int size, int alignment) // FUNCTION: SHH 0x10101360
 {
 	ASSERTMSG(m_initialized, TErrorString("Can't use memory pool %d without having initialized it (allocation, size=%d)", m_overview.m_uniqueIdentifier, size));
 	ASSERTMSG(alignment >= 4, "Alignment must be >= 4");
 	ASSERTMSG((alignment & (alignment - 1)) == 0, TErrorString("Alignment %d invalid - it must be a power of two!", alignment));
 
-	unsigned int alignmentMask = alignment - 1;
+	unsigned int maskForZero = alignment - 1;
+
+
+
+
 	if (!m_pFreeList)
 	{
-		unsigned int dataAddress = (reinterpret_cast<unsigned int>(m_pRawBlock) + alignmentMask + sizeof(TAllocationNode)) & ~alignmentMask;
-		m_pFreeList = reinterpret_cast<TAllocationNode*>(dataAddress) - 1;
+		unsigned char* pData = reinterpret_cast<unsigned char*>((reinterpret_cast<unsigned int>(m_pRawBlock) + maskForZero + sizeof(TAllocationNode)) & ~maskForZero);
+		m_pFreeList = reinterpret_cast<TAllocationNode*>(pData) - 1;
 		m_pFreeList->m_header = ALLOCATION_HEADER;
 		m_pFreeList->m_alignment = reinterpret_cast<char*>(m_pFreeList) - static_cast<char*>(m_pRawBlock);
 		m_pFreeList->m_flags = FLAG_Free;
 		m_pFreeList->m_pPrev = 0;
 		m_pFreeList->m_pNext = 0;
-		m_pFreeList->m_size = m_overview.m_absoluteLimit - ((dataAddress - reinterpret_cast<unsigned int>(m_pRawBlock)) >> 2);
+		m_pFreeList->m_size = m_overview.m_absoluteLimit - ((pData - static_cast<unsigned char*>(m_pRawBlock)) >> 2);
 		++m_overview.m_nodeCount;
 	}
 
+	// Retail debug breakpoint hook (allocCount and _q from Slayer_d.pdb).
+	static unsigned int allocCount = 0;
+	if (m_overview.m_allocations == allocCount)
+	{
+		int _q = 1;
+	}
+
+	TAllocationNode* pScan = m_pFreeList;
 	if (!m_bFailed)
 	{
-		for (TAllocationNode* pScan = m_pFreeList; pScan;)
+		while (pScan)
 		{
-			TAllocationNode* pNext = pScan->m_pNext;
+			TAllocationNode* pPrevNode = pScan->m_pPrev;
+			TAllocationNode* pNextNode = pScan->m_pNext;
+
+
 			ASSERT((pScan->m_flags & FLAG_InUse) == 0);
 			if (!(pScan->m_flags & FLAG_InUse))
 			{
-				unsigned int pDataBegin = (reinterpret_cast<unsigned int>(pScan + 1) + alignmentMask) & ~alignmentMask;
-				unsigned int nAlignmentLoss = pDataBegin - reinterpret_cast<unsigned int>(pScan + 1);
+				unsigned char* pDataBegin = reinterpret_cast<unsigned char*>((reinterpret_cast<unsigned int>(pScan + 1) + maskForZero) & ~maskForZero);
+				unsigned int nAlignmentLoss = pDataBegin - reinterpret_cast<unsigned char*>(pScan + 1);
 				unsigned int allocationSize = size + nAlignmentLoss;
 				if (static_cast<unsigned int>(pScan->m_size) >= allocationSize)
 				{
-					TAllocationNode* pAllocNode = pScan;
-					if (static_cast<unsigned int>(pScan->m_size) == allocationSize && !nAlignmentLoss)
+					if (static_cast<unsigned int>(pScan->m_size) == allocationSize && !(reinterpret_cast<unsigned int>(pScan + 1) & maskForZero))
 					{
 						pScan->m_flags &= ~FLAG_Free;
 						pScan->m_flags |= FLAG_InUse;
-						pScan->m_alignment = nAlignmentLoss;
+						pScan->m_alignment = pDataBegin - reinterpret_cast<unsigned char*>(pScan + 1);
 						MoveToAllocList(pScan);
-						unsigned int base = reinterpret_cast<unsigned int>(m_overview.m_preAssignedAddress);
-						ASSERTMSG(pDataBegin >= base && pDataBegin + allocationSize < base + m_overview.m_absoluteLimit, "Allocation is out of range.");
-						InitializeMemory(reinterpret_cast<void*>(pDataBegin), size, allocationSize);
-						return reinterpret_cast<void*>(pDataBegin);
-					}
 
-					pAllocNode = reinterpret_cast<TAllocationNode*>(pDataBegin) - 1;
-					ASSERT(reinterpret_cast<unsigned int>(pAllocNode) == reinterpret_cast<unsigned int>(pScan) + nAlignmentLoss);
-					if (nAlignmentLoss > 0)
-					{
-						TAllocationNode cacheNode;
-						MemCpy(&cacheNode, pScan, sizeof(cacheNode));
-						MemCpy(pAllocNode, &cacheNode, sizeof(cacheNode));
-						if (pAllocNode->m_pPrev)
-							pAllocNode->m_pPrev->m_pNext = pAllocNode;
-						if (pAllocNode->m_pNext)
-							pAllocNode->m_pNext->m_pPrev = pAllocNode;
-					}
 
-					if (static_cast<unsigned int>(pAllocNode->m_size) > allocationSize + 2 * sizeof(TAllocationNode))
-					{
-						TAllocationNode* pRemainderNode = reinterpret_cast<TAllocationNode*>(pDataBegin + size);
-						ASSERT(reinterpret_cast<char*>(pAllocNode + 1) + size == reinterpret_cast<char*>(pRemainderNode));
-						++m_overview.m_nodeCount;
-						pRemainderNode->m_pNext = pAllocNode->m_pNext;
-						if (pAllocNode->m_pNext)
-							pAllocNode->m_pNext->m_pPrev = pRemainderNode;
-						pRemainderNode->m_pPrev = pAllocNode;
-						pAllocNode->m_pNext = pRemainderNode;
-						pRemainderNode->m_header = ALLOCATION_HEADER;
-						pRemainderNode->m_flags = FLAG_Free;
-						pRemainderNode->m_alignment = 0;
-						pRemainderNode->m_size = pAllocNode->m_size - (allocationSize + sizeof(TAllocationNode));
-						pAllocNode->m_size = allocationSize;
-						ASSERT(reinterpret_cast<char*>(pScan + 1) + pAllocNode->m_size == reinterpret_cast<char*>(pRemainderNode));
+
+
+
+
+
+
+
+						ASSERTMSG(IN_RANGE( pDataBegin, allocationSize ), "Allocation is out of range.");
+						InitializeMemory(pDataBegin, size, allocationSize);
+						return pDataBegin;
 					}
 					else
 					{
-						size = pAllocNode->m_size - nAlignmentLoss;
-						allocationSize = size + nAlignmentLoss;
-					}
+						TAllocationNode* pAllocNode = reinterpret_cast<TAllocationNode*>(pDataBegin) - 1;
 
-					pAllocNode->m_alignment = nAlignmentLoss;
-					pAllocNode->m_flags &= ~FLAG_Free;
-					pAllocNode->m_flags |= FLAG_InUse;
-					MoveToAllocList(pAllocNode);
-					InitializeMemory(reinterpret_cast<void*>(pDataBegin), size, allocationSize);
-					return reinterpret_cast<void*>(pDataBegin);
+
+
+
+
+
+
+
+
+
+						ASSERT((Ulong)pAllocNode == (Ulong)pScan + nAlignmentLoss);
+						if (nAlignmentLoss > 0)
+						{
+							TAllocationNode cacheNode;
+							MemCpy(&cacheNode, pScan, sizeof(cacheNode));
+							MemCpy(pAllocNode, &cacheNode, sizeof(cacheNode));
+							if (pAllocNode->m_pPrev)
+								pAllocNode->m_pPrev->m_pNext = pAllocNode;
+							if (pAllocNode->m_pNext)
+								pAllocNode->m_pNext->m_pPrev = pAllocNode;
+						}
+
+						void* pNextData = pDataBegin + size + sizeof(TAllocationNode);
+						if (static_cast<unsigned int>(pAllocNode->m_size) > allocationSize + 2 * sizeof(TAllocationNode))
+						{
+							TAllocationNode* pRemainderNode = reinterpret_cast<TAllocationNode*>(pNextData) - 1;
+
+
+
+
+
+							ASSERT((Ulong)((Ulong)pAllocNode + sizeof(TAllocationNode) + size) == (Ulong)pRemainderNode);
+							++m_overview.m_nodeCount;
+							pRemainderNode->m_pNext = pAllocNode->m_pNext;
+							if (pAllocNode->m_pNext)
+								pAllocNode->m_pNext->m_pPrev = pRemainderNode;
+							pRemainderNode->m_pPrev = pAllocNode;
+							pAllocNode->m_pNext = pRemainderNode;
+							pRemainderNode->m_header = ALLOCATION_HEADER;
+							pRemainderNode->m_flags = FLAG_Free;
+							pRemainderNode->m_alignment = 0;
+							pRemainderNode->m_size = pAllocNode->m_size - (allocationSize + sizeof(TAllocationNode));
+							pAllocNode->m_size = allocationSize;
+
+
+
+
+
+
+							ASSERT((Ulong)((Ulong)pScan + sizeof(TAllocationNode) + pAllocNode->m_size) == (Ulong)pRemainderNode);
+						}
+						else
+						{
+							size = pAllocNode->m_size - nAlignmentLoss;
+							allocationSize = size + nAlignmentLoss;
+						}
+
+						pAllocNode->m_alignment = nAlignmentLoss;
+						pAllocNode->m_flags &= ~FLAG_Free;
+						pAllocNode->m_flags |= FLAG_InUse;
+						MoveToAllocList(pAllocNode);
+						InitializeMemory(pDataBegin, size, allocationSize);
+						return pDataBegin;
+					}
 				}
 			}
-			pScan = pNext;
+			pScan = pNextNode;
 		}
 	}
 
 	if (m_bAllowFailure)
 	{
-		if (m_overview.m_pPoolName)
+		if (m_overview.m_pPoolName && m_overview.m_pGroupName)
 		{
-			IStandard->base.pAbort(TErrorString("\nFixed memory pool \"%s\" could not accommodate an allocation request for %d bytes with alignment of %d bytes from group \"%s\". \nTotal pool size is %d bytes (%d MB), only %d available bytes left in pool.",
+			Abort(TErrorString("\nFixed memory pool \"%s\" could not accommodate an allocation request for %d bytes with alignment of %d bytes from group \"%s\". \nTotal pool size is %d bytes (%d MB), only %d available bytes left in pool.",
 				m_overview.m_pPoolName, size, alignment, m_overview.m_pGroupName, m_overview.m_absoluteLimit,
-				m_overview.m_absoluteLimit / (1024 * 1024), m_overview.m_bytesAvail).GetBuffer());
+				m_overview.m_absoluteLimit / (1024 * 1024), m_overview.m_bytesAvail));
 		}
 		else
 		{
-			IStandard->base.pAbort(TErrorString("\nFixed memory pool %d could not accommodate an allocation request for %d bytes with alignment of %d bytes.\nTotal pool size is %d bytes (%d MB), only %d available bytes left in pool.",
+			Abort(TErrorString("\nFixed memory pool %d could not accommodate an allocation request for %d bytes with alignment of %d bytes.\nTotal pool size is %d bytes (%d MB), only %d available bytes left in pool.",
 				m_overview.m_uniqueIdentifier, size, alignment, m_overview.m_absoluteLimit,
-				m_overview.m_absoluteLimit / (1024 * 1024), m_overview.m_bytesAvail).GetBuffer());
+				m_overview.m_absoluteLimit / (1024 * 1024), m_overview.m_bytesAvail));
 		}
 	}
-	m_bFailed = true;
+	else
+	{
+		m_bFailed = true;
+	}
 	return 0;
 }
+#undef IN_RANGE
 
 
 
@@ -869,64 +919,44 @@ void* TTrivialMemoryPool::AllocateFromPool_Tracked(unsigned int size, int alignm
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void* TTrivialMemoryPool::AllocateFromPool_UnTracked(unsigned int size, int alignment) // STUB: SHH 0x10101ad0 // The untracked allocator's second scan, split and failure branches differ from retail.
+void* TTrivialMemoryPool::AllocateFromPool_UnTracked(unsigned int size, int alignment) // FUNCTION: SHH 0x10101ad0
 {
 	ASSERTMSG(m_initialized, TErrorString("Can't use memory pool %d without having initialized it (allocation, size=%d)", m_overview.m_uniqueIdentifier, size));
+
+
+
 	ASSERTMSG((alignment & (alignment - 1)) == 0, TErrorString("Alignment %d invalid - it must be a power of two!", alignment));
 	ASSERTMSG(alignment >= 16, "Alignment must be at least 16");
 
-	unsigned int alignmentMask = alignment - 1;
-	int allocationSize = (size + alignment - 1) & ~alignmentMask;
+	unsigned int maskForZero = alignment - 1;
+	int allocationSize = (size + alignment - 1) & ~maskForZero;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 	if (!m_pFreeList && !m_overview.m_allocations)
 	{
 		m_pFreeList = static_cast<TAllocationNode*>(m_pRawBlock);
@@ -935,92 +965,130 @@ void* TTrivialMemoryPool::AllocateFromPool_UnTracked(unsigned int size, int alig
 		m_pFreeList->m_pNext = 0;
 	}
 
+
+	TAllocationNode* pScan = m_pFreeList;
 	if (!m_bFailed)
 	{
-		for (TAllocationNode* pScan = m_pFreeList; pScan; pScan = pScan->m_pNext)
+		while (pScan)
 		{
-			if (pScan->m_size < allocationSize || (reinterpret_cast<unsigned int>(pScan) & alignmentMask))
-				continue;
-
-			if (pScan->m_size == allocationSize)
+			if (pScan->m_size >= allocationSize && !(reinterpret_cast<unsigned int>(pScan) & maskForZero))
 			{
-				if (pScan->m_pPrev)
-					pScan->m_pPrev->m_pNext = pScan->m_pNext;
+				if (pScan->m_size == allocationSize)
+				{
+					if (pScan->m_pPrev)
+						pScan->m_pPrev->m_pNext = pScan->m_pNext;
+					else
+						m_pFreeList = pScan->m_pNext;
+					if (pScan->m_pNext)
+						pScan->m_pNext->m_pPrev = pScan->m_pPrev;
+					InitializeMemory(pScan, size, allocationSize);
+					return pScan;
+				}
 				else
-					m_pFreeList = pScan->m_pNext;
-				if (pScan->m_pNext)
-					pScan->m_pNext->m_pPrev = pScan->m_pPrev;
-				InitializeMemory(pScan, size, allocationSize);
-				return pScan;
-			}
+				{
+					TAllocationNode* pNewTarget = reinterpret_cast<TAllocationNode*>(reinterpret_cast<char*>(pScan) + allocationSize);
+					if (reinterpret_cast<char*>(pNewTarget) < static_cast<char*>(m_pRawBlock) + m_overview.m_absoluteLimit - sizeof(TAllocationNode))
+					{
+						pNewTarget->m_pPrev = pScan->m_pPrev;
+						pNewTarget->m_pNext = pScan->m_pNext;
+						pNewTarget->m_size = pScan->m_size - allocationSize;
 
-			TAllocationNode* pNewTarget = reinterpret_cast<TAllocationNode*>(reinterpret_cast<char*>(pScan) + allocationSize);
-			if (reinterpret_cast<char*>(pNewTarget) < static_cast<char*>(m_pRawBlock) + m_overview.m_absoluteLimit - sizeof(TAllocationNode))
-			{
-				pNewTarget->m_pPrev = pScan->m_pPrev;
-				pNewTarget->m_pNext = pScan->m_pNext;
-				pNewTarget->m_size = pScan->m_size - allocationSize;
-				ASSERT(pNewTarget->m_size > 0);
-				if (pScan->m_pPrev)
-					pScan->m_pPrev->m_pNext = pNewTarget;
-				else
-					m_pFreeList = pNewTarget;
-				if (pScan->m_pNext)
-					pScan->m_pNext->m_pPrev = pNewTarget;
+
+
+
+
+						ASSERT(pNewTarget->m_size > 0);
+						if (pScan->m_pPrev)
+							pScan->m_pPrev->m_pNext = pNewTarget;
+						else
+							m_pFreeList = pNewTarget;
+						if (pScan->m_pNext)
+							pScan->m_pNext->m_pPrev = pNewTarget;
+					}
+					InitializeMemory(pScan, size, allocationSize);
+					return pScan;
+				}
 			}
-			InitializeMemory(pScan, size, allocationSize);
-			return pScan;
+			pScan = pScan->m_pNext;
 		}
 
-		for (TAllocationNode* pScan = m_pFreeList; pScan; pScan = pScan->m_pNext)
+
+
+
+
+
+
+
+		// Retail initializes pLastGoodBlock (from Slayer_d.pdb) without reading it again.
+		TAllocationNode* pLastGoodBlock = 0;
+		pScan = m_pFreeList;
+		while (pScan)
 		{
-			int initialSize = pScan->m_size;
-			unsigned int address = reinterpret_cast<unsigned int>(pScan);
-			unsigned int alignedAddress = (address + alignment - 1) & ~alignmentMask;
-			int skipSpace = alignedAddress - address;
-			if (!skipSpace)
-				continue;
-
-			ASSERT(skipSpace < alignment);
-			if (address + pScan->m_size == alignedAddress + allocationSize)
+			unsigned int initialSize = pScan->m_size;
+			unsigned int offset = reinterpret_cast<unsigned int>(pScan);
+			unsigned int mustStartAt = (offset + alignment - 1) & ~maskForZero;
+			unsigned int skipSpace = mustStartAt - offset;
+			if (skipSpace)
 			{
-				pScan->m_size -= allocationSize;
-				InitializeMemory(reinterpret_cast<void*>(alignedAddress), size, allocationSize);
-				return reinterpret_cast<void*>(alignedAddress);
-			}
+				ASSERT(skipSpace < alignment);
+				if (offset + pScan->m_size == mustStartAt + allocationSize)
+				{
+					pScan->m_size -= allocationSize;
+					void* pReturn = reinterpret_cast<void*>(mustStartAt);
+					InitializeMemory(pReturn, size, allocationSize);
+					return pReturn;
+				}
+				else if (offset + pScan->m_size > mustStartAt + allocationSize)
+				{
+					TAllocationNode* pNewNode = reinterpret_cast<TAllocationNode*>(mustStartAt + allocationSize);
+					pNewNode->m_pPrev = pScan;
+					pNewNode->m_pNext = pScan->m_pNext;
+					if (pNewNode->m_pNext)
+						pNewNode->m_pNext->m_pPrev = pNewNode;
+					pScan->m_pNext = pNewNode;
+					pNewNode->m_size = offset + pScan->m_size - (mustStartAt + allocationSize);
+					pScan->m_size = mustStartAt - offset;
 
-			if (address + pScan->m_size > alignedAddress + allocationSize)
-			{
-				TAllocationNode* pNewNode = reinterpret_cast<TAllocationNode*>(alignedAddress + allocationSize);
-				pNewNode->m_pPrev = pScan;
-				pNewNode->m_pNext = pScan->m_pNext;
-				if (pNewNode->m_pNext)
-					pNewNode->m_pNext->m_pPrev = pNewNode;
-				pScan->m_pNext = pNewNode;
-				pNewNode->m_size = address + pScan->m_size - (alignedAddress + allocationSize);
-				pScan->m_size = alignedAddress - address;
-				ASSERT(pNewNode->m_size > 0);
-				ASSERT(pScan->m_size > 0);
-				ASSERT(pNewNode->m_size + pScan->m_size + allocationSize == initialSize);
-				InitializeMemory(reinterpret_cast<void*>(alignedAddress), size, allocationSize);
-				return reinterpret_cast<void*>(alignedAddress);
+
+
+
+
+
+
+					ASSERT(pNewNode->m_size > 0);
+					ASSERT(pScan->m_size > 0);
+					ASSERT(pNewNode->m_size + pScan->m_size + allocationSize == initialSize);
+					void* pReturn = reinterpret_cast<void*>(mustStartAt);
+					InitializeMemory(pReturn, size, allocationSize);
+					return pReturn;
+				}
 			}
+			pLastGoodBlock = pScan;
+			pScan = pScan->m_pNext;
 		}
 	}
 
+
+
+
+
+
+
+
+
 	if (m_bAllowFailure)
 	{
-		if (m_overview.m_pPoolName)
+		if (m_overview.m_pPoolName && m_overview.m_pGroupName)
 		{
-			IStandard->base.pAbort(TErrorString("\nFixed memory pool \"%s\" could not accommodate an allocation request for %d bytes with alignment of %d bytes from group \"%s\". \nTotal pool size is %d bytes (%d MB), only %d available bytes left in pool.",
+			Abort(TErrorString("\nFixed memory pool \"%s\" could not accommodate an allocation request for %d bytes with alignment of %d bytes from group \"%s\". \nTotal pool size is %d bytes (%d MB), only %d available bytes left in pool.",
 				m_overview.m_pPoolName, size, alignment, m_overview.m_pGroupName, m_overview.m_absoluteLimit,
-				m_overview.m_absoluteLimit / (1024 * 1024), m_overview.m_bytesAvail).GetBuffer());
+				m_overview.m_absoluteLimit / (1024 * 1024), m_overview.m_bytesAvail));
 		}
 		else
 		{
-			IStandard->base.pAbort(TErrorString("\nFixed memory pool %d could not accommodate an allocation request for %d bytes with alignment of %d bytes.\nTotal pool size is %d bytes (%d MB), only %d available bytes left in pool.",
+			Abort(TErrorString("\nFixed memory pool %d could not accommodate an allocation request for %d bytes with alignment of %d bytes.\nTotal pool size is %d bytes (%d MB), only %d available bytes left in pool.",
 				m_overview.m_uniqueIdentifier, size, alignment, m_overview.m_absoluteLimit,
-				m_overview.m_absoluteLimit / (1024 * 1024), m_overview.m_bytesAvail).GetBuffer());
+				m_overview.m_absoluteLimit / (1024 * 1024), m_overview.m_bytesAvail));
 		}
 	}
 	else
@@ -1030,74 +1098,6 @@ void* TTrivialMemoryPool::AllocateFromPool_UnTracked(unsigned int size, int alig
 	}
 	return 0;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 bool TTrivialMemoryPool::PoolAllowsFree() // FUNCTION: SHH 0x101021b0
 {
