@@ -99,7 +99,11 @@ float scripting::TScriptCharacter::Nav_HitWallAngle() // FUNCTION: SHH 0x105c881
 
 
 
-// STUB: SHH 0x105c8840 ?Nav_IsBlocked@TScriptCharacter@scripting@@QAE_NABUTVector@@_N@Z // Retail body remains to be reconstructed.
+bool scripting::TScriptCharacter::Nav_IsBlocked(const TVector& v, bool bFirst) // FUNCTION: SHH 0x105c8840
+{
+	enum { NAV_HIT_WALL = 0x02 };
+
+	TVector hitWallNormal = -m_scriptData->hitWallNormal;
 
 
 
@@ -113,17 +117,13 @@ float scripting::TScriptCharacter::Nav_HitWallAngle() // FUNCTION: SHH 0x105c881
 
 
 
+	if ((!bFirst || (m_scriptData->flags & NAV_HIT_WALL)) && ((m_scriptData->lastHitWallLocation - m_owner->Mtx_GetPosition()).LengthSquared() < (bFirst ? 2.0f : 4.0f)) && ((hitWallNormal ^ v) > (bFirst ? 0.8f : 0.7f)))
+	{
 
-
-
-
-
-
-
-
-
-
-
+		return true;
+	}
+	return false;
+}
 bool scripting::TScriptCharacter::InFallingDeath() // FUNCTION: SHH 0x105c8990
 {
 	return m_owner->m_bFallingDeath;

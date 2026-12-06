@@ -407,4 +407,28 @@ struct TReactionExt : public TReaction
 	ICharacter* pDefender;
 };
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline const char* TReactionTable::Get_String(short index) const // FUNCTION: SHH 0x1070ee90
+{
+	ASSERT(( m_pTableData + m_TableDataSize ) > ( m_pTableData + offset_string + index * sizeof( short ) ));
+	short offset = ((short*)(m_pTableData + offset_string))[index];
+
+	ASSERT(( m_pTableData + m_TableDataSize ) > ( m_pTableData + offset_string + offset ));
+	return (const char*)(m_pTableData + offset_string + offset);
+}
+
 #endif

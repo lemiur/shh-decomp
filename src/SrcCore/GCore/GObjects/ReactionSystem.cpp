@@ -1,21 +1,19 @@
 #include "ReactionSystem.h"
 #include "StdDynArray.hpp"
 #include "StdStringTable.h"
+#include "csvtable.h"
+#include "GO.h"
+#include "../../../Slayer/StdGlobal/EGInterface.h"
+#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdColor.h"
+#include <stdio.h>
+typedef short Sshort;
+typedef unsigned char Byte;
 
+// GLOBAL: SHH 0x11a9fe68
+static char g_szBuffer[1024];
 // GLOBAL: SHH 0x11aa0268
 static TReactionTable* g_pReactionTableList;
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -700,202 +698,129 @@ void TReactionTable::InitAfterLoad() // STUB: SHH 0x10704c80
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+short TReactionTable::Find_StringIndex(const TString& compare) const // FUNCTION: SHH 0x10706ef0
+{
+	const char* pCompare = compare.GetBufPtr();
+	short l = 1;
+	short r = (short)count_string - 1;
+	if (r < l)
+		return 0;
+
+
+
+	ASSERT(( m_pTableData + m_TableDataSize ) > ( m_pTableData + offset_string + count_string * sizeof(Sshort) ));
+	short* dSort = (short*)(m_pTableData + offset_string + count_string * sizeof(Sshort));
+	for (;;)
+	{
+
+		ASSERT(l <= r);
+		short m = (short)((l + r) >> 1);
+
+
+		ASSERT(( m_pTableData + m_TableDataSize ) > (Byte*)( dSort + m ));
+		const char* pStr = Get_String(dSort[m]);
+		int cmp = StrICmp(pStr, pCompare);
+		if (cmp == 0)
+			return dSort[m];
+		if (l == r)
+			return 0;
+		if (cmp > 0)
+			r = m;
+		else
+		{
+			if (l == m)
+				l++;
+			else
+				l = m;
+		}
+	}
+}
+
+TReactionTable* TReactionTable::Cache(const char* baseFilename, int tableType) // STUB: SHH 0x10707530 // 886/886 (98.4%): retail saves IStandard->base.pIF in temp before loading pRes.
+{
+	if (!baseFilename)
+		return NULL;
+	char szFilename[256];
+	StrCpy(szFilename, "Meshes\\Chars\\Common\\");
+	StrCat(szFilename, baseFilename);
+	StrCat(szFilename, ".csv");
+
+	for (TReactionTable* pTable = g_pReactionTableList; pTable; pTable = pTable->pNext)
+	{
+		if (EqualsI(pTable->pLockInfo->lockName, baseFilename))
+		{
+			pTable->pLockInfo->lockCount++;
+			return pTable;
+		}
+	}
+
+	if (!IStandard->base.pIF->Res()->QueryResourceExists(szFilename, RESOURCETYPE_CSVFILE))
+	{
+		sprintf(g_szBuffer, "Couldn't open character table file '%s'", szFilename);
+		Abort(g_szBuffer);
+		TGO::UIMessage(g_szBuffer, false, 5.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
+		return NULL;
+	}
+
+	TReactionTable* pTable = LoadReactions(szFilename, tableType);
+	if (!pTable)
+		return NULL;
+
+	pTable->pLockInfo = new TTableLockInfo;
+	pTable->pLockInfo->lockCount = 1;
+	pTable->pLockInfo->lockName = baseFilename;
+
+	if (g_pReactionTableList)
+		g_pReactionTableList->pPrev = pTable;
+	pTable->pNext = g_pReactionTableList;
+	pTable->pPrev = NULL;
+	g_pReactionTableList = pTable;
+	return pTable;
+}
+
+void TReactionTable::Uncache(TReactionTable* pTable, bool bDeleteIfNoRefs) // FUNCTION: SHH 0x107078b0
+{
+	if (!pTable)
+		return;
+	if (pTable->pLockInfo->lockCount)
+		pTable->pLockInfo->lockCount--;
+	if (bDeleteIfNoRefs && pTable->pLockInfo->lockCount == 0)
+	{
+		if (pTable->pPrev)
+			pTable->pPrev->pNext = pTable->pNext;
+		else
+			g_pReactionTableList = pTable->pNext;
+		if (pTable->pNext)
+			pTable->pNext->pPrev = pTable->pPrev;
+		delete pTable;
+	}
+}
+
+void TReactionTable::GetSoundEntry(TSubtable_Rule* pRule, TReactionRule& rule, const TString& baseFileName, TCSVTable& csv, TCSVStringTable& soundTable) // FUNCTION: SHH 0x10707990
+{
+	if (StrICmp(*pRule->sound, "None") == 0)
+		rule.tbl_sound = (unsigned short)-1;
+	else if (StrICmp(*pRule->sound, "NULL") == 0)
+		rule.tbl_sound = (unsigned short)-1;
+	else if (pRule->sound.Length())
+		rule.tbl_sound = soundTable.Insert(pRule->sound, true);
+	rule.tbl_soundVolume = (unsigned short)(pRule->soundVolume * 65535.0);
+	rule.tbl_pitch = pRule->pitch;
+	rule.tbl_pitchVariation = pRule->pitchVariation;
+}
+
+int TReactionTable::Constrain(int value, int min, int max, const char* desc) // FUNCTION: SHH 0x1070cb80
+{
+	if (value >= min && value <= max)
+		return value;
+	else if (value == 0x600df00d)
+		return value;
+	sprintf(g_szBuffer, "%s must be between %d and %d: you entered %d", desc, min, max, value);
+	TGO::UIMessage(g_szBuffer, true, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
+	if (value < min)
+		return min;
+	return max;
+}
 
 reaction::TStringArray::TStringArray() : pStrTable(0) // FUNCTION: SHH 0x1070f3d0
 {
