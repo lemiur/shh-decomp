@@ -1840,32 +1840,32 @@ void scripting::TScriptCharacter::UpdateCharacters() // FUNCTION: SHH 0x105a7a40
 
 
 
-// STUB: SHH 0x105a7b30 ?Target_FindProspects@TScriptCharacter@scripting@@QAE_NXZ // The transition and target-selection logic still needs reconstruction.
+bool scripting::TScriptCharacter::Target_FindProspects() // FUNCTION: SHH 0x105a7b30
+{
+	ICharacter* pMe = m_owner;
 
+	if (!pMe->m_bUpdateProspects)
+		return pMe->pState->pLocals->bCharacterTarget;
+	pMe->m_bUpdateProspects = false;
+	pMe->pState->pLocals->bCharacterTarget = false;
 
+	unsigned int types = pMe->GetTargetTypes();
+	m_scriptData->m_pTargetFinder->FindProspects(0, types);
 
+	TSortProspectsDefault sorter(m_owner);
+	m_scriptData->m_pTargetFinder->SortProspects(0, sorter);
 
+	if (m_scriptData->m_pTargetFinder->NumProspects(0) > 0)
+	{
+		const TGTargetProspect* pProspect = m_scriptData->m_pTargetFinder->GetProspect(0, 0);
+		if (pProspect && TGO::GetObject(pProspect->id, false)->IsTypeOf(ICharacter::GetRTTI()))
+		{
+			pMe->pState->pLocals->bCharacterTarget = true;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return pMe->pState->pLocals->bCharacterTarget;
+}
 
 
 
