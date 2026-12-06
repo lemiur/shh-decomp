@@ -201,22 +201,22 @@ void IAnimCamManager::Singleton_OnMapEvent(const char* szMapName, IObject::EMapE
 
 
 
-void IAnimCamManager::TCamAnim::PreCache() // STUB: SHH 0x10489940 // The reconstructed body still differs from retail in the compiler comparison.
+void IAnimCamManager::TCamAnim::PreCache() // FUNCTION: SHH 0x10489940
 {
-	IStandard->base.pIF->Res()->PreCache(TFileName(m_filename, LOWERCASE), RESOURCETYPE_SKELETON_ANIM, 0);
+	IStandard->base.pIF->Res()->PreCache(m_filename, RESOURCETYPE_SKELETON_ANIM, 0);
 }
 
-
-
-
-
-
-
-
-
-
-
-
+void IAnimCamManager::TCamAnim::Load() // FUNCTION: SHH 0x104899b0
+{
+	ASSERT(m_isLoaded == FALSE);
+	IStandard->base.pIF->Res()->GetResource(m_animHandle, m_filename, RESOURCETYPE_SKELETON_ANIM);
+	IStandard->base.pIF->Res()->Lock(m_animHandle.m_pResBase, 0);
+	if (!m_animHandle.IsPtrValid())
+	{
+		Warning(WARNING_Cinematics, TString("Corrupt camera animation file %s", *m_filename));
+	}
+	m_isLoaded = true;
+}
 
 
 bool IAnimCamManager::TCamAnim::Unload() // FUNCTION: SHH 0x10489bb0
@@ -229,29 +229,29 @@ bool IAnimCamManager::TCamAnim::Unload() // FUNCTION: SHH 0x10489bb0
 	return true;
 }
 
-bool IAnimCamManager::PreCacheAnim(const char* fileName) // STUB: SHH 0x10489c00 // The reconstructed body still differs from retail in the compiler comparison.
+bool IAnimCamManager::PreCacheAnim(const char* fileName) // FUNCTION: SHH 0x10489c00
 {
-
-	if (IStandard->base.pIF->Res()->QueryResourceExists(TFileName(fileName, LOWERCASE), RESOURCETYPE_SKELETON_ANIM))
+	bool bRet = false;
+	if (IStandard->base.pIF->Res()->QueryResourceExists(fileName, RESOURCETYPE_SKELETON_ANIM))
 	{
-		IStandard->base.pIF->Res()->PreCache(TFileName(fileName, LOWERCASE), RESOURCETYPE_SKELETON_ANIM, 0);
-		return true;
+		IStandard->base.pIF->Res()->PreCache(fileName, RESOURCETYPE_SKELETON_ANIM, 0);
+		bRet = true;
 	}
-	return false;
+	return bRet;
 }
 
 
 
 
-int IAnimCamManager::Load(const char* fileName) // STUB: SHH 0x10489cd0 // The reconstructed body still differs from retail in the compiler comparison.
+int IAnimCamManager::Load(const char* fileName) // FUNCTION: SHH 0x10489cd0
 {
 	int index = -1;
 
-	bool bExists = IStandard->base.pIF->Res()->QueryResourceExists(TFileName(fileName, LOWERCASE), RESOURCETYPE_SKELETON_ANIM);
+	bool bExists = IStandard->base.pIF->Res()->QueryResourceExists(fileName, RESOURCETYPE_SKELETON_ANIM);
 	if (bExists)
 	{
 		index = m_camAnims.Length();
-		m_camAnims.Add(TCamAnim(TString(fileName)));
+		m_camAnims.Add(TCamAnim(fileName));
 		m_camAnims[m_camAnims.Length() - 1].Load();
 	}
 	else
@@ -310,13 +310,13 @@ int IAnimCamManager::GetCameraIndex(const char* fileName) // FUNCTION: SHH 0x104
 // FUNCTION: SHH 0x1048d7e0 ?CreateDefaultInstance@?$TScriptDefTemplate@UIAnimCamManager@@@@MAEPAUIInstance@@XZ
 // FUNCTION: SHH 0x1048d980 ??_G?$TScriptDefTemplate@UIAnimCamManager@@@@UAEPAXI@Z
 
-// STUB: SHH 0x104899b0 ?Load@TCamAnim@IAnimCamManager@@QAEXXZ // Needs the original animated-camera playback or resource management call sequence.
 // STUB: SHH 0x10489f50 ?Choose@IAnimCamManager@@UAEHABUTAnimatedCameraPotentialPathSet@@@Z // Needs the animation resource and camera path sampling call chain.
 // STUB: SHH 0x1048aa50 ?OnSortItem@TSortPathsList@?6??Choose@IAnimCamManager@@UAEHABUTAnimatedCameraPotentialPathSet@@@Z@UAE_NAAPBUTAnimatedCameraPotentialPath@@1@Z // Needs the animation resource and camera path sampling call chain.
 // STUB: SHH 0x1048aab0 ?PlayPath@IAnimCamManager@@UAE_NHHMM_NW4TINTERPTYPE@@HM@Z // Needs the original animated-camera playback or resource management call sequence.
-// STUB: SHH 0x1048aca0 ?Play@IAnimCamManager@@UAEHABUTAnimatedCameraPotentialPathSet@@@Z // Needs the original animated-camera playback or resource management call sequence.
-// STUB: SHH 0x1048ada0 ?PlayLast@IAnimCamManager@@UAEHXZ // Needs the original animated-camera playback or resource management call sequence.
-// STUB: SHH 0x1048ae80 ?StopAll@IAnimCamManager@@UAEXXZ // Needs the original animated-camera playback or resource management call sequence.
+
+
+
+
 int IAnimCamManager::WhatQuadIsAnimCamInAtTime(int cam, int path, float time) // FUNCTION: SHH 0x1048af70
 {
 	TMatrix4 outMtx;
@@ -532,6 +532,24 @@ float IAnimCamManager::GetDuration(int cam) // FUNCTION: SHH 0x1048b210
 
 
 
+int IAnimCamManager::Play(const TAnimatedCameraPotentialPathSet& pathSet) // FUNCTION: SHH 0x1048aca0
+{
+	m_lastPathSet = pathSet;
+	int potentialPathToPlay = Choose(pathSet);
+	if (potentialPathToPlay == -1)
+		return -1;
+	m_lastPotentialPathToPlay = potentialPathToPlay;
+	const TAnimatedCameraPotentialPath& thePath = pathSet.GetPotentialPathConst(potentialPathToPlay);
+	PlayPath(pathSet.GetAnimCamHandle(), thePath.m_pathNdx, thePath.m_blendInSecs, thePath.m_blendOutSecs, thePath.m_bMoveWhileTweening, thePath.m_interpType, pathSet.GetRelativeToCharacterID(), 0.0f);
+	return potentialPathToPlay;
+}
+
+int IAnimCamManager::PlayLast() // FUNCTION: SHH 0x1048ada0
+{
+	const TAnimatedCameraPotentialPath& path = m_lastPathSet.GetPotentialPathConst(m_lastPotentialPathToPlay);
+	PlayPath(m_lastPathSet.GetAnimCamHandle(), path.m_pathNdx, path.m_blendInSecs, path.m_blendOutSecs, path.m_bMoveWhileTweening, path.m_interpType, m_lastPathSet.GetRelativeToCharacterID(), 0.0f);
+	return m_lastPotentialPathToPlay;
+}
 
 
 
@@ -543,34 +561,16 @@ float IAnimCamManager::GetDuration(int cam) // FUNCTION: SHH 0x1048b210
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IAnimCamManager::StopAll() // FUNCTION: SHH 0x1048ae80
+{
+	ICameraControlManager* pManager = TGO::GetCameraManager();
+	ASSERT(pManager);
+	TCamComAnimatedCamera* pCamera = rtti_cast<TCamComAnimatedCamera>(pManager->GetPrimaryCamera()->FindComponent(0x10));
+	if (pCamera)
+		pCamera->Stop(false);
+	else
+		Warning(WARNING_Scripting, "Attempting to stop an animated camera when the active camera does not have an animated camera component.");
+}
 
 
 
