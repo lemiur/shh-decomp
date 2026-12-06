@@ -59,7 +59,7 @@ public:
 	unsigned int m_profileNumPolys;
 	virtual const TRndBlendShapeMapper* GetBlendShapeMapper() const;
 	bool IsSkinned();
-private: friend struct TRndMeshStatic; friend struct TRndMesh;
+private: friend struct TRndMeshStatic; friend struct TRndMesh; friend struct TRndClothMesh;
 	unsigned int m_renderRangeStart;
 	unsigned int m_renderRangeCount;
 	unsigned int m_numVtx;
