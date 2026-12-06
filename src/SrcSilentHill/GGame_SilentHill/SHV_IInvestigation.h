@@ -111,7 +111,7 @@ struct IInvestigation : public ITriggerBound /* +0x0 */ {
 	bool IsEntering();
 	bool IsActingOnAction();
 	IInvestigationFocusPoint* GetActiveFocusPoint() { return m_pActiveFocusPoint; } // shv_iinvestigation.h:97
-	bool HasActiveFocusPoint(); // shv_iinvestigation.h:98
+	bool HasActiveFocusPoint() { return m_pActiveFocusPoint && m_pActiveFocusPoint->IsActive(); } // shv_iinvestigation.h:98
 	IInvestigationFocusPoint::TIPActionEnum GetActiveFocusPointAction(); // shv_iinvestigation.cpp:1825
 	bool IsCursorInBounds(IInvestigationFocusPoint* pFocusPoint); void SelectNewFocus(IInvestigationFocusPoint* pObj); // shv_iinvestigation.cpp:1773
 	bool IsGrabInitiated(); // shv_iinvestigation.cpp:1834
