@@ -15,10 +15,10 @@ protected:
 	TPlane m_farPlane;
 	virtual void Update();
 	void Constructor(TRndLightType ltype);
+public:
 	float m_innerAngle;
 	float m_cosInnerAngle;
 	float m_cosOuterAngle;
-public:
 	void LoadFromArchive(TArchive& archive);
 	virtual void SyncFromRenderer() {} // FUNCTION: SHH 0x110ed270
 	virtual void SyncToRenderer(TRndCameraBase*) {} // FUNCTION: SHH 0x110ed280
@@ -283,10 +283,10 @@ protected:
 	TPlane m_clipPlanes[6];
 	virtual void Update();
 	void Constructor(TRndLightType ltype);
+public:
 	float m_innerAngle;
 	float m_cosInnerAngle;
 	float m_cosOuterAngle;
-public:
 	void LoadFromArchive(TArchive& archive);
 	virtual void SyncFromRenderer();
 	virtual void SyncToRenderer(TRndCameraBase* pOriginalBase);

@@ -7,9 +7,11 @@
 #include "../Scene/RndLight.hpp"
 #include "../Scene/RndSector.h"
 #include "../Scene/RndConvexHull.h"
-
-
-
+#include "../Geometry/RndIMM.h"
+#include "../Geometry/RndImm.hpp"
+#include "../Helpers/Rnd2DPrim.h"
+#include "../Scene/RndScene.h"
+#include "../../../Standard/StdMathTrig.h"
 void TRndDebug::DrawLightFrustum(TRndLight* pLight, const TRGBA& debugCol) // STUB: SHH 0x11027da0 // The light frustum helpers and renderer state are incomplete.
 {
 
@@ -204,23 +206,20 @@ void TRndDebug::DrawSectorBoxes(TRndSector* pSector) // FUNCTION: SHH 0x11028a60
 }
 
 
-void TRndDebug::DrawConvexHull(TRndConvexHull* pRndConvexHull, const TRGBA& debugCol) // STUB: SHH 0x11028b40 // The convex-hull edge traversal needs the PC hull layout.
+void TRndDebug::DrawConvexHull(TRndConvexHull* pRndConvexHull, const TRGBA& debugCol) // FUNCTION: SHH 0x11028b40
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TRndImm::SetMaterial(TResource<TRndTexture>::Null, 2, RND_FINALBLEND_ALPHA, RND_ALPHATEST_GREATER, 2.0f);
+	TRndImmStreamAPI* pStream = TRndImm::Begin(TRndScene::Get3DDebugList(), 0, pRndConvexHull->m_numVertices, RND3DCOORD, 1);
+	if (pStream)
+	{
+		for (int i = 0; i < pRndConvexHull->m_numVertices; ++i)
+		{
+			pStream->SetPosition(pRndConvexHull->m_pVertices[i]);
+			pStream->SetColor(debugCol);
+			pStream->Next();
+		}
+		TRndImm::End();
+	}
 }
 
 
@@ -258,10 +257,10 @@ void TRndDebug::DrawVertexLight(const TRndVertexLight* pRndVertexLight) // FUNCT
 
 
 
-void TRndDebug::GetLookAtMatrix(const TVector& vPos, const TVector& vDir, TMatrix4& tmDst) // STUB: SHH 0x11028d30 // The vector normalization and matrix setup differ from retail.
+void TRndDebug::GetLookAtMatrix(const TVector& vPos, const TVector& vDir, TMatrix4& tmDst) // STUB: SHH 0x11028d30 // 492/502B: operator% return copy reads [eax] instead of [esp+0x70].
 {
 	TVector vY;
-	if ((vDir.y < 0.0 ? -vDir.y : vDir.y) >= 0.99999f)
+	if (MAbs(vDir.y) >= 0.99999f)
 	{
 		vY.Set(0.0f, 0.0f, 1.0f);
 	}
@@ -269,29 +268,24 @@ void TRndDebug::GetLookAtMatrix(const TVector& vPos, const TVector& vDir, TMatri
 	{
 		vY.Set(0.0f, 1.0f, 0.0f);
 	}
-	TVector vX = vY % vDir;
+	TVector vX;
+	vX = vY % vDir;
 	vX.Normalize();
 	vY = vDir % vX;
-	TMatrix4 tm;
-	tm.rx = vX;
-	tm.ry = vY;
-	tm.rz = vDir;
-	tm.rl = vPos;
-	tmDst = tm;
+	tmDst = TMatrix4(vX, vY, vDir, vPos);
 }
 
 
 
 
 
-void TRndDebug::DrawSpotVertexLight(const TRndVertexLight* pRndVertexLight) // STUB: SHH 0x11028f30 // The spotlight overload needs the PC vertex-light type definition.
+void TRndDebug::DrawSpotVertexLight(const TRndVertexLight* pRndVertexLight) // FUNCTION: SHH 0x11028f30
 {
-
-
-
-
-
-
+	const TRndColor& rgbLight = pRndVertexLight->GetColor();
+	TRGBA rgbaInner(1.0f, rgbLight.r, rgbLight.g, rgbLight.b);
+	TRGBA rgbaOuter(1.0f, static_cast<float>(rgbLight.r * 0.5), static_cast<float>(rgbLight.g * 0.5), static_cast<float>(rgbLight.b * 0.5));
+	DrawSpotVertexLight(pRndVertexLight, pRndVertexLight->m_innerAngle, rgbaInner);
+	DrawSpotVertexLight(pRndVertexLight, const_cast<TRndVertexLight*>(pRndVertexLight)->GetOuter(), rgbaOuter);
 }
 
 void TRndDebug::DrawSpotVertexLight(const TRndVertexLight* pRndVertexLight, float fAngle, const TRGBA& rgbaColor) // STUB: SHH 0x11029050 // The spotlight cone geometry and PC vertex-light layout are incomplete.
