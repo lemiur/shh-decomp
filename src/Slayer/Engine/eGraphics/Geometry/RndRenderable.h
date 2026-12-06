@@ -279,7 +279,7 @@ protected:
 	TBoundBox m_boundBox[1];
 	unsigned int m_lodBitField;
 	float m_lodScale;
-	float m_lodBlendAmount; friend struct TRndGeometry;
+	float m_lodBlendAmount; friend struct TRndGeometry; friend struct TRndMeshDynamic;
 	friend struct TRndPortalHull; friend struct TRndPortalAgent; friend struct TRndSector; friend struct TParticleSynthSlayerInterface;
 public:
 	TRndStaticRenderable();
@@ -522,5 +522,35 @@ inline void TRndRenderable::VisualHint_Tint(const float opacity, const TRGBA& ti
 inline void TRndRenderable::VisualHint_UVMod(const TVector2& bias, unsigned int channel, const TResource<TRndMaterial>& pMaterial)
 {
 	AddVisualHintToMaterial(pMaterial, new TRndVisualHint_UVMod(bias, channel));
+}
+inline void TRndRenderable::SetParent(const TRndStaticRenderable* pParent)
+{
+	m_pParent = pParent;
+	for (int i = 0; i < TRndVisualHintManager::RND_VISUALHINT_THREAD_BUFFER_COUNT; ++i)
+		m_visualHints[i].SetParent(&pParent->m_visualHints[i]);
+}
+inline void TRndRenderable::ClearSkinningFlags()
+{
+	unsigned int flags = 0x1000;
+	if (!(m_stateFlags & 0x1800))
+		flags |= 0x4000000;
+	if (!(m_stateFlags & 0xc00))
+		flags |= 0x200;
+	RemoveStateFlag(flags, 0);
+}
+inline void TRndRenderable::CopyFlags(const TRndRenderable* pTemplate)
+{
+	m_stateFlags.m_flags[0] = pTemplate->m_stateFlags & ~0x3;
+	m_sortFlags.m_flags[0] = pTemplate->m_sortFlags & 0xffff;
+}
+inline void TRndRenderable::SetIsAWeatherBlocker() { AddStateFlag(0x800000, 0); }
+inline void TRndRenderable::EnableFrustumCulling() { AddStateFlag(0x80, 0); }
+inline void TRndStaticRenderable::InitBoundSphereAndBoundBox(const TBoundSphere& sphere, const TBoundBox& box)
+{
+	for (int i = 0; i < 1; ++i)
+	{
+		m_boundSphere[i] = sphere;
+		m_boundBox[i] = box;
+	}
 }
 #endif
