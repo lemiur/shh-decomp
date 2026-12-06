@@ -31,7 +31,7 @@ static inline TResourceManager* IResource()
 // include: c:\slayer\PC\SrcCore\GCore\GObjects
 #include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
 #include "GO.h"
-
+#include "../../Slayer/StdGlobal/StdGlobalStream.h"
 
 
 
@@ -1168,28 +1168,28 @@ IVerminSystem::~IVerminSystem() // FUNCTION: SHH 0x10ec8480
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+int IVerminSystem::SlayEd_Tick(float fElapsed) // FUNCTION: SHH 0x10ec8710
+{
+	bool bDirty = false;
+	for (unsigned int i = 0, numi = m_dVerminTemplate.Length(); i < numi; i++)
+	{
+		TVerminTemplate& verminTemplate = m_dVerminTemplate.At(i);
+		for (unsigned int j = 0, numj = verminTemplate.m_dpSplines.Length(); j < numj; j++)
+		{
+			IPointSpline* pSpline = verminTemplate.m_dpSplines.At(j);
+			while (pSpline)
+			{
+				if (pSpline->unk231)
+					bDirty = true;
+				pSpline->unk231 = false;
+				pSpline = pSpline->m_pNextPoint;
+			}
+		}
+	}
+	if (bDirty)
+		return Parent::SlayEd_Tick(fElapsed) | 2;
+	return Parent::SlayEd_Tick(fElapsed);
+}
 
 void IVerminSystem::Prop_Serialize() // FUNCTION: SHH 0x10ec8820
 {
@@ -1406,24 +1406,23 @@ void IVerminSystem::TVerminTemplate::PreCache() // FUNCTION: SHH 0x10ec9ef0
 	static_cast<IVerminManager*>(IVerminManager::GetSingleton())->PreCacheVerminTemplate(m_idsVerminName);
 }
 
-// STUB: SHH 0x10ec9f30 // Needs the retail spline references and vermin template initialization.
+bool IVerminSystem::TVerminTemplate::InitInLevel() // FUNCTION: SHH 0x10ec9f30
+{
+	if (!static_cast<IVerminManager*>(IVerminManager::GetSingleton())->InitVerminTemplate(m_idsVerminName))
+		return false;
 
+	for (unsigned int i = 0, num = m_dSplineID.Length(); i < num; i++)
+	{
+		TSplineCR* pSpline = ISplineManager::GetSplineManager()->GetSpline(m_dSplineID[i]);
+		if (pSpline)
+			m_dpSplineCR.Add(pSpline);
+	}
 
+	if (!m_dpSplineCR.Length() && !m_dpBounds.Length())
+		return false;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 void IVerminSystem::TVerminTemplate::InBound(const TVector& position, TArray<IInstancePtr<IBound> >& dpBounds) // FUNCTION: SHH 0x10eca010
 {
@@ -1444,7 +1443,26 @@ IBound* IVerminSystem::TVerminTemplate::InBound(const TVector& position) // FUNC
 	}
 	return 0;
 }
-// STUB: SHH 0x10eca170 // Needs the resource streaming callback registration sequence.
+void IVerminSystem::RegisterStreamingCallbacks() // STUB: SHH 0x10eca170
+{
+	for (unsigned int i = 0, numi = m_dVerminTemplate.Length(); i < numi; i++)
+	{
+		IVerminManager::TVermin* pVermin = static_cast<IVerminManager*>(IVerminManager::GetSingleton())->FindVermin(m_dVerminTemplate[i].m_idsVerminName);
+		if (pVermin)
+		{
+			for (unsigned int iMesh = 0, nMesh = pVermin->m_dMesh.Length(); iMesh < nMesh; iMesh++)
+			{
+				TResource<TRndModel> pTemplate;
+				TFileName fileName;
+				pVermin->m_dMesh.At(iMesh).m_meshSpec.GetResourceLockName(fileName);
+				TFileName lowerName(fileName.GetFile(REMOVE_EXT), LOWERCASE);
+				IStandard->base.pIF->pRes->GetResource(pTemplate, lowerName, RESOURCETYPE_MODEL);
+				if (pTemplate.CanBeStreamed())
+					IStandard->base.pIF->pStreamMgr->RegisterInstanceCallback(pTemplate.m_pResBase, this, 0, StreamingCallbackLoad, 0, 0, 0);
+			}
+		}
+	}
+}
 
 
 
@@ -1459,38 +1477,18 @@ IBound* IVerminSystem::TVerminTemplate::InBound(const TVector& position) // FUNC
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x10eca3a0 // Needs the resource streaming callback and active mesh traversal.
-
-
-
-
-
-
-
-
-
-
-
-
+void IVerminSystem::StreamingCallbackLoad(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x10eca3a0
+{
+	IVerminSystem* pSystem = static_cast<IVerminSystem*>(pThisInstance);
+	if (pSystem)
+	{
+		for (unsigned int iVermin = 0, nVermin = pSystem->m_dVermin.Length(); iVermin < nVermin; iVermin++)
+		{
+			TVermin& vermin = pSystem->m_dVermin.At(iVermin);
+			vermin.StreamingCallbackLoad();
+		}
+	}
+}
 
 
 
