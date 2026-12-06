@@ -975,7 +975,6 @@ void ICharacter::Event_WallSplat(const TEventParams_Bump& params, TEventOutput_B
 
 
 
-
 }
 
 
