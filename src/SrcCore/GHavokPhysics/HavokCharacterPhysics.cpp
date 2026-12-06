@@ -13,7 +13,7 @@ namespace physics
 {
 struct TCharacterProxyListener : public hkReferencedObject, public hkpCharacterProxyListener
 {
-	TCharacterProxyListener(TCharacterProxy* owner) : m_owner(owner) {}
+	HK_DECLARE_CLASS_ALLOCATOR((HK_MEMORY_CLASS)0x14); TCharacterProxyListener(TCharacterProxy* owner) : m_owner(owner) {}
 	virtual void processConstraintsCallback(const hkArray<hkpRootCdPoint>& manifold, hkpSimplexSolverInput& input);
 	virtual void objectInteractionCallback(hkpCharacterProxy* proxy, const hkpCharacterObjectInteractionEvent& input, hkpCharacterObjectInteractionResult& output);
 	virtual void characterInteractionCallback(hkpCharacterProxy* proxy, hkpCharacterProxy* otherProxy, const hkContactPoint& contact);
@@ -24,7 +24,7 @@ struct TCharacterProxyPointCollector : public hkpAllCdPointCollector { virtual v
 #include "../../Slayer/Tools/HavokTools/HavokFactory.h"
 #define TOTAL_CONSTRAINTS 28
 #define MAXIMUM_STORED_CHARACTERPROXY_BOUNDS 20
-
+#include "../GMesh/GMMesh.h"
 
 
 
@@ -160,40 +160,40 @@ void physics::TCharacterProxyListener::characterInteractionCallback(hkpCharacter
 
 }
 
-bool physics::TBoundShapeSetupData::Init() // STUB: SHH 0x10f6de80
+bool physics::TBoundShapeSetupData::Init() // FUNCTION: SHH 0x10f6de80
 {
-	return false;
+	SetAllocationMark(12);
+	if (m_idsBoneOrAttachmentName != TIDStringLiteral("THISISANINVALIDBOUNDNAME"))
+	{
+		if (m_bBoundToAttachment)
+		{
+			m_pAttachment = m_pOwner->Attachment_Get(m_idsBoneOrAttachmentName, false);
+
+
+
+			ASSERTMSG(m_pAttachment, TString("INVALID ATTACHMENT NAME %s cannot create proxy bound shape", m_idsBoneOrAttachmentName.ToCharPtr()));
+			if (!m_pAttachment)
+				return false;
+		}
+		else
+		{
+			TGMMesh* pMesh = m_pOwner->Mesh();
+			if (!pMesh)
+				return false;
+			m_boneIndex = TAnimationAPI::Skel_GetBoneIndex(pMesh->GetSkelInst(), m_idsBoneOrAttachmentName);
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			ASSERTMSG(m_boneIndex >= 0, TString("INVALID BONE NAME %s cannot create proxy bound shape", m_idsBoneOrAttachmentName.ToCharPtr()));
+			if (m_boneIndex < 0)
+				return false;
+		}
+	}
+	m_pShape = CreateShape();
+	ClearAllocationMark();
+	return m_pShape != NULL;
 
 }
 
@@ -813,26 +813,26 @@ physics::TCharacterProxy::~TCharacterProxy() // FUNCTION: SHH 0x10f713e0
 	DestroyHavokProxy();
 }
 
-void physics::TCharacterProxy::CreateHavokProxy() // STUB: SHH 0x10f71470
+void physics::TCharacterProxy::CreateHavokProxy() // FUNCTION: SHH 0x10f71470
 {
-	m_pListener = new TCharacterProxyListener(this);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	SetAllocationMark(12);
+	TPhysicsManager::Instance()->RegisterEntity(this);
+	hkpCharacterProxyCinfo info;
+	info.m_position = ToHavokVector(m_owner->Mtx_GetWorld().rl);
+	info.m_staticFriction = 0.0f;
+	info.m_dynamicFriction = 1.0f;
+	info.m_userPlanes = 4;
+	info.m_shapePhantom = m_boundShapeManager.GetOrCreatePhantom();
+	info.m_maxSlope = 1.3962634f;
+	info.m_keepDistance = (float)(METERS_PER_INCH * 2.0);
+	info.m_up.setNeg4(TPhysicsManager::Instance()->GetWorld()->GetHavokWorld()->getGravity());
+	info.m_up.normalize3();
+	m_proxy = factory::InstantiateHavokClass<hkpCharacterProxy>(info);
+	TCharacterProxy* const pThis = this;
+	m_pListener = factory::InstantiateHavokClass<TCharacterProxyListener>(pThis);
+	m_proxy->addCharacterProxyListener(m_pListener);
+	m_disabledProps.m_myClass = (PHYSICS_CLASS)1;
+	ClearAllocationMark();
 
 
 
@@ -1364,5 +1364,6 @@ template void hkArray<hkpRootCdPoint>::releaseMemory();
 // FUNCTION: SHH 0x10f779e0 ??$InstantiateHavokClass@VhkpSphereShape@@M@factory@physics@@YAPAVhkpSphereShape@@AAM@Z
 // FUNCTION: SHH 0x10f77aa0 ??$InstantiateHavokClass@VhkpCapsuleShape@@VhkVector4@@V2@M@factory@physics@@YAPAVhkpCapsuleShape@@AAVhkVector4@@0AAM@Z
 // FUNCTION: SHH 0x10f77b60 ??$InstantiateHavokClass@VhkpCylinderShape@@VhkVector4@@V2@M@factory@physics@@YAPAVhkpCylinderShape@@AAVhkVector4@@0AAM@Z
-// STUB: SHH 0x10f77cf0 ??3hkpCharacterProxy@@SAXPAX@Z
-// STUB: SHH 0x10f77d40 ??$InstantiateHavokClass@UTCharacterProxyListener@physics@@QAUTCharacterProxy@2@@factory@physics@@YAPAUTCharacterProxyListener@1@ABQAUTCharacterProxy@1@@Z
+// FUNCTION: SHH 0x10f77c30 ??$InstantiateHavokClass@VhkpCharacterProxy@@VhkpCharacterProxyCinfo@@@factory@physics@@YAPAVhkpCharacterProxy@@AAVhkpCharacterProxyCinfo@@@Z
+// FUNCTION: SHH 0x10f77cf0 ??3hkpCharacterProxy@@SAXPAX@Z
+// FUNCTION: SHH 0x10f77d40 ??$InstantiateHavokClass@UTCharacterProxyListener@physics@@QAUTCharacterProxy@2@@factory@physics@@YAPAUTCharacterProxyListener@1@ABQAUTCharacterProxy@1@@Z

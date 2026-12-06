@@ -71,13 +71,62 @@ public:
 	void setTransform(const hkTransform& transform); const hkTransform& getTransform() const { return m_motionTransform; }
 	void setPosition(const hkVector4& position, float extraTolerance); unsigned char m_padShapePhantom[0x08]; hkTransform m_motionTransform;
 };
+class hkpCharacterProxyCinfo
+{
+public:
+	hkpCharacterProxyCinfo() // FUNCTION: SHH 0x10f767b0
+		: m_position(0.0f, 0.0f, 0.0f, 0.0f),
+		  m_velocity(0.0f, 0.0f, 0.0f, 0.0f),
+		  m_dynamicFriction(1.0f),
+		  m_staticFriction(0.0f),
+		  m_keepContactTolerance(0.1f),
+		  m_up(0.0f, 1.0f, 0.0f, 0.0f),
+		  m_extraUpStaticFriction(0.0f),
+		  m_extraDownStaticFriction(0.0f),
+		  m_shapePhantom(0),
+		  m_keepDistance(0.05f),
+		  m_contactAngleSensitivity(10.0f),
+		  m_userPlanes(4),
+		  m_maxCharacterSpeedForSolver(10.0f),
+		  m_characterStrength(3.402820018e+38f),
+		  m_characterMass(0.0f),
+		  m_maxSlope(1.57079637f),
+		  m_penetrationRecoverySpeed(1.0f),
+		  m_maxCastIterations(10),
+		  m_refreshManifoldInCheckSupport(false)
+	{
+	}
+	hkVector4 m_position;
+	hkVector4 m_velocity;
+	float m_dynamicFriction;
+	float m_staticFriction;
+	float m_keepContactTolerance;
+	hkVector4 m_up;
+	float m_extraUpStaticFriction;
+	float m_extraDownStaticFriction;
+	hkpShapePhantom* m_shapePhantom;
+	float m_keepDistance;
+	float m_contactAngleSensitivity;
+	unsigned int m_userPlanes;
+	float m_maxCharacterSpeedForSolver;
+	float m_characterStrength;
+	float m_characterMass;
+	float m_maxSlope;
+	float m_penetrationRecoverySpeed;
+	int m_maxCastIterations;
+	bool m_refreshManifoldInCheckSupport;
+};
 class hkpCharacterProxy : public hkReferencedObject
 {
 public:
+	HK_DECLARE_CLASS_ALLOCATOR((HK_MEMORY_CLASS)0x33);
+	hkpCharacterProxy(const hkpCharacterProxyCinfo& info);
 	const hkVector4& getPosition() const;
 	void setPosition(const hkVector4& pos);
 	const hkVector4& getLinearVelocity() const;
 	hkpShapePhantom* getShapePhantom(); void setLinearVelocity(const hkVector4& vel); void checkSupport(const hkVector4& direction, struct hkpSurfaceInfo& ground);
+	void addCharacterProxyListener(class hkpCharacterProxyListener* listener);
+	unsigned char m_padCharacterProxy[0xB8];
 };
 struct hkpSurfaceInfo
 {
