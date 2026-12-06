@@ -13,7 +13,7 @@ struct HeadTrackingVariables
 	float LastX;
 	float LastZ;
 	HeadTrackingVariables() { Init(); }
-	void Init();
+	void Init() { Enabled = false; Tracking = false; TrackVertical = true; X_TrackRate = 2.0f; Z_TrackRate = 2.0f; LastX = 0.0f; LastZ = 0.0f; } // FUNCTION: SHH 0x108d2630
 	void Update(float newX, float newZ, bool bInPrecision);
 };
 

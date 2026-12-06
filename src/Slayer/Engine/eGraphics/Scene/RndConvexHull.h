@@ -207,4 +207,29 @@ inline TRndConvexHull::~TRndConvexHull()
 	}
 }
 
+#include "../../../Standard/StdTrivialMemoryPool.h"
+inline void TRndConvexHull::InitPlanes(const unsigned int numPlanes, TPlane* pPlaneMemory)
+{
+	m_numPlanes = static_cast<unsigned short>(numPlanes);
+	if (!pPlaneMemory && numPlanes)
+	{
+		m_pPlanes = array_pool_new<TPlane>(numPlanes);
+		m_memoryOwned |= RND_CONVEXHULLMEMORY_PLANES;
+	}
+	else
+		m_pPlanes = pPlaneMemory;
+}
+
+inline void TRndConvexHull::InitVertices(unsigned int numVertices, TVector* pVertices)
+{
+	m_numVertices = static_cast<unsigned short>(numVertices);
+	if (!pVertices && numVertices)
+	{
+		m_pVertices = array_pool_new<TVector>(numVertices);
+		m_memoryOwned |= RND_CONVEXHULLMEMORY_VERTICES;
+	}
+	else
+		m_pVertices = pVertices;
+}
+
 #endif

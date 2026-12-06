@@ -10,11 +10,11 @@
 #include "GObjects/GO.h"
 #include "AIDatabase.h"
 #include <float.h>
-
-
-
-
-
+#include "IAIHint.h"
+#include "IContainmentRegion.h"
+#include "AIBrain.h"
+#include "AIMgr.h"
+#include "AIPathFinder.h"
 
 
 
@@ -1096,112 +1096,113 @@ int CompareHints(const TAIWMFact** ppHint1, const TAIWMFact** ppHint2) // FUNCTI
 
 
 
-// STUB: SHH 0x1061c0e0 TAIWorkingMemory::FindFactHintMax (blocked on IAIHint.h: VariableConditionsMet, SatisfiesVariables, DisatisfiesVariables)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TAIWMFact* TAIWorkingMemory::FindFactHintMax(TAI* pAI, EAIHintType eHintType, unsigned int hExclude, EAITacticsStrictnessLevel eStrictness, TAIHintFilterSpecifier* pHintFilter) // FUNCTION: SHH 0x1061c0e0
+{
+	TAIWMFact* pMaxFact = 0;
+	TAIWMFact* pFact = 0;
+	float fMaxConfidence = 0.0f;
+	IAIHint* pHint = 0;
+
+	TAIWMFact factRemoveQuery;
+	factRemoveQuery.SetFactType(FACT_Hint, 1.0f);
+	factRemoveQuery.SetTargetObject(0, 1.0f);
+	ClearWMFacts(factRemoveQuery);
+
+	static TArray<TAIWMFact*> m_dPossibleFacts;
+	m_dPossibleFacts.Clear();
+
+	TAIWMFact** itFact;
+	for (itFact = m_dWMFacts.Begin(); itFact != m_dWMFacts.End(); ++itFact)
+	{
+		pFact = *itFact;
+		if (pFact->IsDeleted())
+			continue;
+
+		if (pFact->GetFactType() != FACT_Hint)
+			continue;
+
+		if (eHintType != HINTTYPE_INVALID && !(pFact->GetHintType() & eHintType))
+			continue;
+
+		if (pFact->GetTargetObject() == hExclude)
+			continue;
+
+		if (pFact->GetConfidence(TAIWMFact::FACTMASK_Position) < fMaxConfidence)
+			continue;
+
+		m_dPossibleFacts.Add(pFact);
+	}
+
+	if (m_dPossibleFacts.Length() > 1)
+	{
+		___pAI = pAI;
+		m_dPossibleFacts.Sort((int (*)(TAIWMFact* const*, TAIWMFact* const*))CompareHints);
+	}
+
+	float fConfidence = 0.0f;
+	for (unsigned int iFact = 0; iFact < (unsigned int)m_dPossibleFacts.Length(); iFact++)
+	{
+		pFact = m_dPossibleFacts[iFact];
+		pHint = static_cast<IAIHint*>(TAITools::GetObject(pFact->GetTargetObject()));
+		if (!pHint || !pHint->ValidForCharacter(pAI->m_pCharacter))
+			continue;
+
+		if (!pHint->VariableConditionsMet(pAI))
+			continue;
+
+		if (eStrictness != TACTICS_None && pAI->GetBrain()->Get_TargetObject())
+		{
+			if (!pHint->IsTacticallyValid(pAI, 0, 0, eStrictness))
+				continue;
+		}
+
+		IContainmentRegion* pRegion = pAI->GetBrain()->Get_ContainmentRegion();
+		if (pRegion && !pRegion->PointInRegion(pFact->GetPos(), 6.0f))
+			continue;
+
+		const TVector& vHintPos = pHint->GetHintUsePosition(pAI);
+		if (TAITools::DestinationTooRisky(pAI, vHintPos))
+			continue;
+
+		if (!TAITools::CanMoveToHint(pAI, pHint, 6.0f))
+			continue;
+
+		fConfidence = pFact->GetConfidence(TAIWMFact::FACTMASK_Position);
+		float fModifiedConfidence = fConfidence;
+		if (pHintFilter && pHintFilter->m_pCallback)
+		{
+			if (!pHintFilter->m_pCallback(pAI, pHint, pHintFilter->m_pData, fConfidence, fModifiedConfidence))
+			{
+				continue;
+			}
+			else
+			{
+				fConfidence = fModifiedConfidence;
+			}
+		}
+
+		if (pHint->SatisfiesVariables(pAI))
+		{
+			fConfidence += 1.0;
+		}
+
+		if (pHint->DisatisfiesVariables(pAI))
+		{
+			fConfidence *= 0.1f;
+		}
+
+		if (fConfidence > fMaxConfidence)
+		{
+			if (TAIMgr::GetPathFinder()->HasSafePath(pAI, vHintPos))
+			{
+				pMaxFact = pFact;
+				fMaxConfidence = fConfidence;
+			}
+		}
+	}
+
+	return pMaxFact;
+}
 
 
 

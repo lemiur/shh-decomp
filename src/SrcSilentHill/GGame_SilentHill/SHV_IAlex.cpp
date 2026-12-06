@@ -151,38 +151,38 @@ void IAlex::PreCache() // FUNCTION: SHH 0x10cc94d0
 #include "../../SrcCore/GCore/GObjects/CharacterInventory.h"
 #include "../../SrcCore/GScriptCore/ScriptCharacter.h"
 
-bool IAlex::Init() // STUB: SHH 0x10cc96d0
+bool IAlex::Init() // FUNCTION: SHH 0x10cc96d0
 {
 	if (!ICharacterSilentHill::Init())
 		return false;
 
 	if (!Mem_IsInLevelHeap())
 	{
-		const InstanceTemplates::TXMLPropertyTemplate* pTemplate = FindPropertyTemplate(TIDString("AlexStatic"));
-		if (pTemplate)
 		{
-			TFlashlightProperties* pFlashlightProps = m_LightFlashlight.GetProperties();
-			TFlashlightProperties* pTemplateFlashlightProps = ((IAlex*)pTemplate->GetInstance())->m_LightFlashlight.GetProperties();
-			*pFlashlightProps = *pTemplateFlashlightProps;
-
-			TFlashlightOmniProperties* pOmniProps = m_LightFlashlight.GetOmniProperties();
-			TFlashlightOmniProperties* pTemplateOmniProps = ((IAlex*)pTemplate->GetInstance())->m_LightFlashlight.GetOmniProperties();
-			pTemplateOmniProps->m_bRenderingNow = false;
-			*pOmniProps = *pTemplateOmniProps;
-		}
-
-		void* pSkeletonInstance = m_pMesh->GetSkelInst();
-		m_pFootIK = new TFootIK(pSkeletonInstance, this);
-		m_pHeldItemIK = new THeldItemIK(pSkeletonInstance, this);
-		TAnimationAPI::Skel_RegisterCallback(pSkeletonInstance, m_pFootIK);
-		TAnimationAPI::Skel_RegisterCallback(pSkeletonInstance, m_pHeldItemIK);
-		m_pMesh->m_updateIK = true;
-		m_pMesh->ForceIKUpdate();
-
-		if (TGO::GetPlayer() == this)
-		{
-			InitFlashlight();
-			SetManagerFlags(managerFlags | 8);
+			const InstanceTemplates::TXMLPropertyTemplate* t = FindPropertyTemplate(TIDString("AlexStatic"));
+			if (t)
+			{
+				TFlashlightProperties* pProps = m_LightFlashlight.GetProperties();
+				TFlashlightProperties* pTemplateProperties = ((IAlex*)t->GetInstance())->m_LightFlashlight.GetProperties();
+				*pProps = *pTemplateProperties;
+				TFlashlightOmniProperties* pOmniProps = m_LightFlashlight.GetOmniProperties();
+				TFlashlightOmniProperties* pTemplateOmniProperties = ((IAlex*)t->GetInstance())->m_LightFlashlight.GetOmniProperties();
+				pTemplateOmniProperties->m_bRenderingNow = false;
+				*pOmniProps = *pTemplateOmniProperties;
+			}
+		} {
+			void* SkelInst = m_pMesh->GetSkelInst();
+			m_pFootIK = new TFootIK(SkelInst, this);
+			m_pHeldItemIK = new THeldItemIK(SkelInst, this);
+			TAnimationAPI::Skel_RegisterCallback(SkelInst, m_pFootIK);
+			TAnimationAPI::Skel_RegisterCallback(SkelInst, m_pHeldItemIK);
+			m_pMesh->m_updateIK = true;
+			m_pMesh->ForceIKUpdate();
+			if (TGO::GetPlayer() == this)
+			{
+				InitFlashlight();
+				SetManagerFlags(managerFlags | 8);
+			}
 		}
 	}
 
@@ -1152,58 +1152,58 @@ void IAlex::Event_CineEnd() // FUNCTION: SHH 0x10ccd410
 
 
 
+void IAlex::RestoreInventroy() // FUNCTION: SHH 0x10ccd4d0
+{
+	TString mapName;
+	TGO::Map_QueryName(mapName);
+
+	if (StrICmp(*mapName, "M06_SGTown3") == 0)
+	{
+		TCharacterInventory* pInventory = Inventory();
+		ASSERT(pInventory);
+		if (pInventory->FindByName("largeknife") == 0)
+			LoadInventoryItem(TWeaponManager::GetInstance()->GetWeaponID("largeknife"), 0, false, true);
+
+		if (pInventory->FindByName("pipe") == 0)
+		{
+			LoadInventoryItem(TWeaponManager::GetInstance()->GetWeaponID("pipe"), 0, false, true);
+			LinkWeaponUpgrade(TWeaponManager::GetInstance()->GetWeaponID("pipe"), TWeaponManager::GetInstance()->GetWeaponID("crowbar"));
+		}
+
+		if (pInventory->FindByName("axe") == 0)
+			LoadInventoryItem(TWeaponManager::GetInstance()->GetWeaponID("axe"), 0, false, true);
+
+		if (pInventory->FindByName("pistol") == 0)
+			LoadInventoryItem(TWeaponManager::GetInstance()->GetWeaponID("pistol"), 0, false, true);
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	else if (StrICmp(*mapName, "M14_Lair") == 0)
+	{
+		TCharacterInventory* pInventory = Inventory();
+		ASSERT(pInventory);
+		if (pInventory->FindByName("largeknife") == 0)
+		{
+			LoadInventoryItem(TWeaponManager::GetInstance()->GetWeaponID("largeknife"), 0, false, true);
+			LoadInventoryItem(TWeaponManager::GetInstance()->GetWeaponID("ceremonialdagger"), 0, false, true);
+		}
+		if (pInventory->FindByName("pipe") == 0)
+		{
+			LoadInventoryItem(TWeaponManager::GetInstance()->GetWeaponID("pipe"), 0, false, true);
+			LinkWeaponUpgrade(TWeaponManager::GetInstance()->GetWeaponID("pipe"), TWeaponManager::GetInstance()->GetWeaponID("crowbar"));
+		}
+		if (pInventory->FindByName("axe") == 0)
+		{
+			LoadInventoryItem(TWeaponManager::GetInstance()->GetWeaponID("axe"), 0, false, true);
+			LinkWeaponUpgrade(TWeaponManager::GetInstance()->GetWeaponID("axe"), TWeaponManager::GetInstance()->GetWeaponID("pulaskiaxe"));
+		}
+		if (pInventory->FindByName("pistol") == 0)
+			LoadInventoryItem(TWeaponManager::GetInstance()->GetWeaponID("pistol"), 0, false, true);
+		if (pInventory->FindByName("shotgun") == 0)
+			LoadInventoryItem(TWeaponManager::GetInstance()->GetWeaponID("shotgun"), 0, false, true);
+	}
+}
 
 
 

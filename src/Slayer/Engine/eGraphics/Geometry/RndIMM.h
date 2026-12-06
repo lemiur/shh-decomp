@@ -31,7 +31,7 @@ struct TRndImmStreamFormat
 	void Clean();
 	void SetStreamFormat(TRndVtxFormat* pVtxFormat, unsigned short streamID);
 };
-
+struct TRndImmPrim;
 struct TRndImmVtxFormat
 {
 	TRndVtxFormat* m_pVtxFormat;
@@ -43,13 +43,13 @@ struct TRndImmStreamAPI : public TRndImmPlatformStream
 {
 	void SetPosition(const TVector& position);
 	void SetPosition(float x, float y, float z);
-	void SetUV(float u, float v);
+	void SetUV(float u, float v); void SetUV(const TVector2& uv);
 	void SetColor(const TRGBA& color);
 	void SetColor(const TColor& color);
 	void SetColor(unsigned int r, unsigned int g, unsigned int b, unsigned int a);
 	void Next();
 	void BreakStrip();
-	void NextAndBreakStrip(); void SetData(void* pData); void SetAttribute(TRndVtxAttributeUsage usage, const TVector& value, unsigned int index = 0);
+	void NextAndBreakStrip(); void SetData(void* pData); void SetAttribute(TRndVtxAttributeUsage usage, const TVector& value, unsigned int index = 0); void SetPointSprite(const TVectorP& pos, const TColor& color, float size);
 protected:
 	TRndImmStreamFormat m_format;
 	unsigned int m_numVertsAllocated;
@@ -75,9 +75,9 @@ struct TRndImmGeometry : public TRndDynamicRenderable
 {
 private:
 	friend struct TRndInstancedImmGeometry;
-	friend struct TRndImmGeometryBatch;
+	friend struct TRndImmGeometryBatch; friend struct TRndImm;
 	static TRndImmHandleCoordinator s_handleCoordinator[];
-	static TRndImmVtxFormat s_vtxFormats[]; static unsigned char s_vtxFmtLookup[]; static TRndImmVtxFormat* GetVertexFormat(unsigned int vtxComponents);
+	static TRndImmVtxFormat s_vtxFormats[]; static unsigned char s_vtxFmtLookup[]; static TRndImmPrim s_primTranslate[]; static TRndImmVtxFormat* GetVertexFormat(unsigned int vtxComponents);
 	static TRndImmMaterial* CreateMaterial(TRndTexture*, unsigned int, TRndFinalBlendType, TRndAlphaTestType, float);
 	void SetMaterial(const TResource<TRndMaterial>&, TRndImmMaterial*);
 	void FreeMaterial();
@@ -132,7 +132,7 @@ public:
 	virtual void MarkForDeletion();
 	bool IsLightAsStatic();
 	void SetVertexFormat(const TRndVtxFormat* pFormat);
-	unsigned int GetPrimType() { return m_primType; } bool SetMaterial(TResource<TRndMaterial> material) { SetMaterial(material, 0); return true; } bool SetMaterial(TRndTexture* pTexture, const unsigned int materialType, TRndFinalBlendType blendMode, TRndAlphaTestType alphaTestType, float alphaTestThreshold);
+	unsigned int GetPrimType() { return m_primType; } TResource<TRndMaterial>& GetMaterial() { return m_pMaterial; } bool SetMaterial(TResource<TRndMaterial> material) { SetMaterial(material, 0); return true; } bool SetMaterial(TRndTexture* pTexture, const unsigned int materialType, TRndFinalBlendType blendMode, TRndAlphaTestType alphaTestType, float alphaTestThreshold);
 	TRndImmStream& GetStream(eIMMStream streamID) { return m_dataStream[m_renderBufferIndex][streamID]; } // rndimm.h:372
 	void AddToRenderList(int renderList, int sortGroup);
 };
@@ -205,4 +205,143 @@ public:
 #include "RndImm.hpp"
 #include "../platform_specific/dx9/RndImm_DX9.hpp"
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#include "../../../Standard/StdMem_Track.h"
+inline void* TRndImmGeometry::operator new(unsigned int s) { return __Mem_Allocate(s, 16, __FILE__, __LINE__); }
+struct TRndImmPrim
+{
+	unsigned int m_primitiveType;
+	float m_scale;
+	int m_add;
+};
 #endif

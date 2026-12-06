@@ -253,7 +253,7 @@ public:
 	static void Shutdown();
 	void SetParentSector(TRndSector* pSector);
 public:
-	void SetAffectsFlags(unsigned int affectsFlags);
+	void SetAffectsFlags(unsigned int affectsFlags) { m_flags &= ~0x60e; m_flags |= (affectsFlags & 0x60e); }
 	bool AddToRenderList(unsigned int groupBitVector);
 	void AddToRenderable(TRndRenderable* pRenderable);
 	void RemoveFromRenderable(TRndRenderable* pRenderable);

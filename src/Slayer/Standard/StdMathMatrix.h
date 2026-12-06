@@ -85,7 +85,7 @@ struct TMatrix3
 	TVector rz;
 	void Identity();
 	TMatrix3() {} TMatrix3(bool bIdentity) { if (bIdentity) Identity(); }
-	TMatrix3(const TVector& p1, const TVector& p2, const TVector& p3) { rx = p1; ry = p2; rz = p3; }
+	TMatrix3(const TVector& p1, const TVector& p2, const TVector& p3) { rx = p1; ry = p2; rz = p3; } void Set(const TVector& p1, const TVector& p2, const TVector& p3) { rx = p1; ry = p2; rz = p3; }
 	TMatrix3(const TMatrix3& pMat) { rx = pMat.rx; ry = pMat.ry; rz = pMat.rz; }
 	void Multiply(const TMatrix3& pMat1, const TMatrix3& pMat2);
 	TMatrix3& operator*=(const TMatrix3& p);

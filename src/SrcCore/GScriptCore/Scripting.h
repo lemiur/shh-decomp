@@ -22,7 +22,7 @@ struct TAnimFrameManager
 	float GetTweenAnimSpeed() const { return m_tweenAnimSpeed; }
 	bool IsTweeningOut() const { return m_tweenOutLength > 0.0; }
 	float GetTweenOut() const;
-	float GetDefaultTweenOutLength() const;
+	float GetDefaultTweenOutLength() const { return m_defaultTweenOutLength; }
 	float GetTweenOutLength() const;
 	float GetTweenOutWeight() const { if (IsTweeningOut()) return 1.0f - (m_tweenOut / m_tweenOutLength); else return 1.0f; } // FUNCTION: SHH 0x1119d890
 	void SetTweenOutLength(float length) { m_tweenOutLength = length; } // scripting.h:167
@@ -41,9 +41,9 @@ struct TAnimFrameManager
 	void UpdateTime(float time);
 	float GetTotalElapsed() const { return m_totalElapsed; }
 	void CloneExecutionState(const scripting::TAnimFrameManager& fm);
-	void SetLooping(bool bLooping);
-	void SetLastFrameEvent(int FrameEvent);
-	int GetLastFrameEvent();
+	void SetLooping(bool bLooping) { m_bLooping = bLooping; }
+	void SetLastFrameEvent(int FrameEvent) { m_lastFrameEvent = FrameEvent; }
+	int GetLastFrameEvent() { return m_lastFrameEvent; }
 private:
 	float m_duration;
 	float m_currentTime;

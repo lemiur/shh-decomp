@@ -9,10 +9,10 @@
 #include "StdAssert.h"
 #include "StdMathTrig.h"
 #include "StdString.h"
-
-
-
-
+#include "IContainmentRegion.h"
+#include "AIBrain.h"
+#include "GObjects/ICharacter.h"
+#include "GO.h"
 
 
 
@@ -143,98 +143,98 @@ bool TAISensorBaseStimulatable::UpdateSensor() // FUNCTION: SHH 0x1068cd90
 
 
 
-// Blocked: reads IContainmentRegion::m_bContainSenses (+0x3c3) and calls IAIHintRegion::PointInRegion; IAIHint.h (owned by another lane) is partial so IContainmentRegion layout cannot reach +0x3c3.
-bool TAISensorBaseStimulatable::StimulateSensor(TAIStimulusRecord* pStimulusRecord) // STUB: SHH 0x1068cf00
+bool TAISensorBaseStimulatable::StimulateSensor(TAIStimulusRecord* pStimulusRecord) // FUNCTION: SHH 0x1068cf00
 {
-	return false;
+	if (!m_pAI)
+	{
+		return false;
+	}
+
+	if (!m_pSensorRecord)
+	{
+		return false;
+	}
+
+	if (!pStimulusRecord)
+	{
+		return false;
+	}
+
+	if (!(m_pSensorRecord->dwStimulusTypes & pStimulusRecord->m_eStimulusType))
+	{
+		return false;
+	}
+
+	float fDistSq = (pStimulusRecord->m_vStimulusPos - m_pAI->GetPosition()).LengthSquared();
+	if (fDistSq > GetSenseDistSq(pStimulusRecord->m_fDistance))
+	{
+		return false;
+	}
+
+	IContainmentRegion* pRegion = m_pAI->GetBrain()->Get_ContainmentRegion();
+	if (pRegion && pRegion->ContainsSenses())
+	{
+		if (!pRegion->PointInRegion(pStimulusRecord->m_vStimulusPos, m_pAI->m_pCharacter->GetPrimaryBoundHeight() * 0.5))
+		{
+			return false;
+		}
+	}
+
+	float fRateModifier = 1.0f;
+	if (!DoComplexCheck(pStimulusRecord, fRateModifier))
+	{
+		return false;
+	}
+
+	TAIWMFact* pFact = CreateWorkingMemoryFact(pStimulusRecord);
+	if (!pFact)
+	{
+		return false;
+	}
+
+	TAIDB_StimulusRecord* pStimulusDB = GetStimulusDBRecord(pStimulusRecord);
+
+	pFact->SetFactFlags(0, 1.0f);
+
+	SetFactTargetObject(pFact, pStimulusRecord);
+
+	{
+		float fConfidence = 0.0f;
+		if (pFact->IsSet(TAIWMFact::FACTMASK_Stimulus))
+		{
+			fConfidence = pFact->GetConfidence(TAIWMFact::FACTMASK_Stimulus);
+		}
+		fConfidence = IncreaseStimulation(fConfidence, fRateModifier, pStimulusRecord, pStimulusDB);
+		if (fConfidence > 1.0)
+		{
+			fConfidence = 1.0f;
+		}
+		SetFactStimulus(pFact, pStimulusRecord, fConfidence);
+		SetFactStimulusPos(pFact, pStimulusRecord, fConfidence);
+	}
+
+	pFact->SetDir(pStimulusRecord->m_vStimulusDir, 1.0f);
+	pFact->SetRadius(pStimulusRecord->m_fDistance, 1.0f);
+
+	if (pFact->GetConfidence(TAIWMFact::FACTMASK_Stimulus) >= m_fStimulationThreshold)
+	{
+		m_pAI->GetBrain()->Set_AlarmLevel(pStimulusRecord->m_nStimulusAlarmLevel);
+	}
+
+	if (pStimulusRecord->m_pAIDB_Stimulus->v2ReactionDelay.y > 0.0)
+	{
+		float fUpdateTime = TGO::RandInRange(pStimulusRecord->m_pAIDB_Stimulus->v2ReactionDelay.x, pStimulusRecord->m_pAIDB_Stimulus->v2ReactionDelay.y) + pStimulusRecord->m_fTimeStamp;
+		pFact->SetUpdateTime(fUpdateTime);
+		m_dReactionDelays.Add(pFact);
+		if (ReactionDelayexists(pFact))
+		{
+			return true;
+		}
+	}
+
+	pFact->SetUpdateTime(pStimulusRecord->m_fTimeStamp);
+	return true;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -512,16 +512,16 @@ float TAISensorBaseStimulatable::IncreaseStimulation(float fCurrentStim, float f
 
 
 	float fTimeDelta = TAITools::GetElapsedTime() - m_fLastSensorUpdate;
-	fCurrentStim = MMin(m_fStimulationMax, fCurrentStim + MMax(fTimeDelta, m_pAI->GetSenseUpdateRate()) * fRate * fRateModifier);
+	fCurrentStim = MathMin(m_fStimulationMax, fCurrentStim + MathMax(fTimeDelta, m_pAI->GetSenseUpdateRate()) * fRate * fRateModifier);
+
+
+
 
 
 
 
 
 	AI_DEBUG_MSG(32, m_pAI, "Senses", TString("%s + to %.2f in \"%s\", src=%d, tgt=%d.", TAITools::StimulusNameFromEnum(pStimulus->eStimulusType), fCurrentStim, TAITools::SensorTypeNameFromEnum(m_eSensorType), pStimRecord->m_hStimulusSource, pStimRecord->m_hStimulusTarget));
-
-
-
 
 	m_pAI->GetBrain()->Set_SelectTarget(true);
 

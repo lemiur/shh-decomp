@@ -17,8 +17,8 @@ struct TRTTI;
 #include "../../SrcCore/GCore/GObjects/GameCharState.h"
 #include "../../SrcCore/GCore/GObjects/CharScriptImplement.h"
 #include "../../SrcCore/GScriptCore/ScriptCharacter.h"
-
-
+#include "../../SrcCore/GCore/GObjects/GAttackCollision.h"
+#include "../../SrcCore/GScriptCore/ScriptAPIDefs.h"
 
 
 
@@ -318,62 +318,43 @@ void IMeatsack::InitInLevel() // FUNCTION: SHH 0x10cd7f40
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool IMeatsack::Reaction_Call(const TEventParams_Bump* params, TAttackCollision& data, scripting::TSequence** ppSequence) // FUNCTION: SHH 0x10cd80d0
+{
+	ASSERTMSG(TGO::GetObject(m_sepulcherID) != NULL, "Out of Sepulchers!");
+	bool success = false;
+	if (data.m_pAttacker->GetID() != m_sepulcherID && (!data.m_pAttackerCharacter || data.m_pAttackerCharacter->GetID() != m_sepulcherID))
+	{
+		float prevHealth = Health_Get();
+		success = ICharacterSilentHill::Reaction_Call(params, data, ppSequence);
+		if (success)
+		{
+			TSackData data;
+			data.health = Health_Get();
+			data.damage = prevHealth - data.health;
+			ICharacter* pSepulcher = rtti_cast<ICharacter>(TGO::GetObject(m_sepulcherID));
+			if (pSepulcher)
+			{
+				TVector dir = (Mtx_GetPosition() - pSepulcher->Mtx_GetPosition()).Normal();
+				float forward = pSepulcher->Mtx_GetWorld().rz ^ dir;
+				float right = pSepulcher->Mtx_GetWorld().rx ^ dir;
+				if (forward > 0.66745716f)
+					data.facing = 0;
+				else if (right > 0.66745716f)
+					data.facing = 2;
+				else if (right < -0.66745716f)
+					data.facing = 6;
+				else
+					data.facing = 4;
+				pSepulcher->ExecuteScript(TIDStringLiteral("HitInTheSack"), 0.0f, &data);
+			}
+			else
+			{
+				data.facing = 0;
+			}
+		}
+	}
+	return success;
+}
 
 // FUNCTION: SHH 0x10cd8a40 ??_GISepulcher@@UAEPAXI@Z
 // FUNCTION: SHH 0x10cd8a80 ??1ISepulcher@@UAE@XZ

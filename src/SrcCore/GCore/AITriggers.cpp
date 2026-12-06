@@ -4,9 +4,9 @@
 #include "AIConditionMgr.h"
 #include "GObjects/AI.h"
 #include "IAIHint.h"
-
-
-
+#include "AIBrain.h"
+#include "AIWorkingMemory.h"
+#include "GObjects/GO.h"
 
 
 
@@ -184,99 +184,91 @@ void TAITrigger_HintList::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SH
 	pScriptDef->Prop_AddBool("Forget Enemy", m_bClearKnowledgeOfEnemy, 0)->SetHelpText("If TRUE, the NPC will clear knowledge of the enemy.");
 }
 
-bool TAITrigger_HintList::Execute(TAI* pAI) // STUB: SHH 0x106298c0
+bool TAITrigger_HintList::Execute(TAI* pAI) // FUNCTION: SHH 0x106298c0
 {
-	return false; /* placeholder: TAI is not declared */
-	// statement
+	if (!TAITriggerBase::Execute(pAI))
+		return false;
 
-	// statement
-	// statement
+	if (!pAI->GetBrain()->Get_TargetObject())
+		return false;
 
+	float fBestDistSq = 0.0f;
+	IAIHint* pBestHint = 0;
 
+	if (m_eListMode == Random)
+	{
+		pBestHint = m_dHintList[TGO::RandInt(m_dHintList.Length() - 1)].GetPtr();
+	}
+	else
+	{
+		for (unsigned int iHint = 0; iHint < (unsigned int)m_dHintList.Length(); iHint++)
+		{
+			IAIHint* pHint = m_dHintList[iHint].GetPtr();
+			float fDistSq = 0.0f;
 
+			switch (m_eListMode)
+			{
+			case FurthestFromEnemy:
+				fDistSq = (pHint->GetHintUsePosition(pAI) - pAI->GetBrain()->Get_TargetPosition()).LengthSquared();
+				fDistSq *= fDistSq;
+				if (fDistSq > fBestDistSq)
+				{
+					fBestDistSq = fDistSq;
+					pBestHint = pHint;
+				}
+				break;
 
+			case FurthestFromNPC:
+				fDistSq = (pHint->GetHintUsePosition(pAI) - pAI->GetPosition()).LengthSquared();
+				fDistSq *= fDistSq;
+				if (fDistSq > fBestDistSq)
+				{
+					fBestDistSq = fDistSq;
+					pBestHint = pHint;
+				}
+				break;
 
+			case ClosestToEnemy:
+				fDistSq = (pHint->GetHintUsePosition(pAI) - pAI->GetBrain()->Get_TargetPosition()).LengthSquared();
+				fDistSq *= fDistSq;
+				if (fDistSq < fBestDistSq)
+				{
+					fBestDistSq = fDistSq;
+					pBestHint = pHint;
+				}
+				break;
 
-	// statement
+			case ClosestToNPC:
+				fDistSq = (pHint->GetHintUsePosition(pAI) - pAI->GetPosition()).LengthSquared();
+				fDistSq *= fDistSq;
+				if (fDistSq < fBestDistSq)
+				{
+					fBestDistSq = fDistSq;
+					pBestHint = pHint;
+				}
+				break;
+			}
+		}
+	}
 
-	// statement
+	if (pBestHint)
+	{
+		pBestHint->TriggerCharacter(pAI->GetCharacter());
+	}
 
-	// statement
+	if (m_bClearKnowledgeOfEnemy)
+	{
+		TAIWMFact factQuery;
+		factQuery.SetTargetObject(pAI->GetBrain()->Get_TargetObject(), 1.0f);
+		factQuery.SetFactType(FACT_Character, 1.0f);
+		pAI->GetWorkingMemory()->ClearWMFacts(factQuery);
+		factQuery.SetFactType(FACT_Knowledge, 1.0f);
+		pAI->GetWorkingMemory()->ClearWMFacts(factQuery);
+		factQuery.SetFactType(FACT_Object, 1.0f);
+		pAI->GetWorkingMemory()->ClearWMFacts(factQuery);
+	}
 
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-
-
-
-
-
-
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-
-
-
-
-
-
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-
-	// statement
+	return true;
 }
 
 void TAITrigger_Script::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1062a250

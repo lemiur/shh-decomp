@@ -4474,6 +4474,8 @@ template void detail::WriteArrayHeader(TArchive&, const TArray<TDialogueLine>&);
 template void detail::WriteArrayHeader(TArchive&, const TArray<TDialogueSpeaker>&);
 
 // Template instances and compiler-generated functions emitted by the recovered code.
+// FUNCTION: SHH 0x10133530 ??0TDialogueDirection@@QAE@XZ
+// FUNCTION: SHH 0x101335c0 ??1TDialogueDirection@@QAE@XZ
 // FUNCTION: SHH 0x10133250 ??1TFeedbackEntry@TFeedbackEngine@@QAE@XZ
 // FUNCTION: SHH 0x101393f0 ??1TDialogueEvent@@QAE@XZ
 // FUNCTION: SHH 0x1013a720 ??1TAnimationDirection@@QAE@XZ

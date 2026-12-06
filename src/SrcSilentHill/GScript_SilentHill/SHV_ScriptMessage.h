@@ -1,6 +1,7 @@
 #ifndef SHV_SCRIPTMESSAGE_H
 #define SHV_SCRIPTMESSAGE_H
 #include "StdMathVector.h"
+#include "StdIDString.hpp"
 struct TScriptMessage
 {
 	int m_MessageId;
@@ -70,6 +71,12 @@ struct TVectorMessage : public TScriptMessage
 	}
 };
 
+struct TUsePickupMessage : public TScriptMessage
+{
+	bool m_bSuccessful;
+	TUsePickupMessage() : m_bSuccessful(false) {} // shv_scriptmessage.h:290
+};
+
 struct TGrabPickupMessage : public TScriptMessage
 {
 	bool m_bSuccessful;
@@ -89,6 +96,13 @@ struct TWallRecoilMessage : public TScriptMessage
 		m_Normal = normal;
 		m_bReact = false;
 	}
+};
+
+struct TNavCamMessage : public TScriptMessage
+{
+	TIDString m_SettingsName;
+	TNavCamMessage(const TIDString& SettingsName) : TScriptMessage(SCRIPT_MESSAGE_CHANGE_NAV_CAM_SETTING, sizeof(TNavCamMessage)), m_SettingsName(SettingsName) {}
+	TNavCamMessage() : TScriptMessage(SCRIPT_MESSAGE_CHANGE_NAV_CAM_SETTING, sizeof(TNavCamMessage)) {}
 };
 
 #endif

@@ -35,7 +35,7 @@ float IWeapon::sm_shootFromModeParam;
 struct TWeaponComponentController
 {
 	TWeaponComponentBase* operator()(TXMLPropertyFormatter& f, const char* name) const;
-};
+}; static inline TEInterface* IEngine() { return IStandard->base.pIF; } struct TWeaponFirePointQuestionInfo { TWeaponFirePointQuestionInfo() : m_out_firePoint(true), m_out_projectilePath(0.0f, 0.0f, 0.0f), m_out_projectileOffset(0.0f, 0.0f, 0.0f) {} TMatrix4 m_out_firePoint; TVector m_out_projectilePath; TVector m_out_projectileOffset; };
 #include "../../../SrcOptionalLibs/TSaxParser/TSaxParser.h"
 #include "StdRTTI.h"
 #include "WpnComCasing.h"
@@ -258,7 +258,7 @@ IWeapon::~IWeapon() // STUB: SHH 0x10439b10 // The animation resource release st
 	for (int i = 0, animationCount = m_animations.Length(); i < animationCount; ++i)
 	{
 		if (m_animations[i].m_animationHandle.IsPtrValid())
-			IStandard->base.pIF->Res()->Unlock(m_animations[i].m_animationHandle.m_pResBase, false, false);
+			IEngine()->Res()->Unlock(m_animations[i].m_animationHandle.m_pResBase, false, false);
 	}
 }
 
@@ -612,59 +612,59 @@ void IWeapon::ChangeState(eWeaponStates newState) // FUNCTION: SHH 0x1043adb0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool IWeapon::DoesBallisticHitTarget(int targetID) // STUB: SHH 0x1043ae90 // Body complete; TVector::Normal() expands inline vs retail call (StdMathVector.h lever #25).
+{
+	TVector dir = Mtx_GetWorld().rz;
+	TWeaponMuzzleVelocityQuestionInfo info;
+	TWeaponMaxRangeQuestionInfo range;
+	info.fireGroup = m_defaultFireGroup;
+	info.fireMode = m_defaultFireMode;
+	range.fireGroup = m_defaultFireGroup;
+	range.fireMode = m_defaultFireMode;
+	for (int i = 0, count = m_components.Length(); i < count; ++i)
+	{
+		m_components[i]->Question(WEAPON_QUESTION_MUZZLEVELOCITY, &info);
+		m_components[i]->Question(WEAPON_QUESTION_MAXRANGE, &range);
+	}
+	float dt = 0.0333f;
+	float velocity = info.m_out_velocity;
+	float maxRange = range.m_out_max_range;
+	if (velocity == 0.0f)
+	{
+		velocity = 100000.0f;
+		maxRange = 3000.0f;
+	}
+	float totalTime = maxRange / velocity;
+	int numIter = (int)(totalTime / dt);
+	if (numIter < 1)
+		numIter = 1;
+	TCollision coll;
+	TArray<IObject*> ignoreList;
+	ICharacter* pCharOwner = CharacterOwner();
+	if (pCharOwner)
+		ignoreList.Add((IObject*)pCharOwner->pCapsules);
+	ignoreList.Add(Owner());
+	TWeaponFirePointQuestionInfo fpinfo;
+	for (int i = 0, count = m_components.Length(); i < count; ++i)
+		m_components[i]->Question(WEAPON_QUESTION_FIREPOINT, &fpinfo);
+	TVector startPos = fpinfo.m_out_firePoint.rl;
+	TVector endPos = fpinfo.m_out_firePoint.rl;
+	TVector vel = fpinfo.m_out_projectilePath.Normal() * velocity;
+	IObject* pObjectHit = 0;
+	for (int i = 0; i < numIter; ++i)
+	{
+		startPos = endPos;
+		endPos = startPos + vel * dt;
+		TCollision lineColl;
+		if (TGO::TestCollision_LineTrace(lineColl, startPos, endPos, 0.0f, 0x451c, &pObjectHit, &ignoreList))
+		{
+			if (pObjectHit && pObjectHit->GetID() == targetID)
+				return true;
+		}
+		vel += TVector(0.0f, -385.82678f, 0.0f) * dt;
+	}
+	return false;
+}
 
 
 
@@ -1147,57 +1147,27 @@ void IWeapon::PlayAnimation(char* animName, bool loop, float speed, short skipTi
 		}
 	}
 }
-
-
-
-
-
-
-
-
-
-
 void IWeapon::PreCache() // FUNCTION: SHH 0x1043cf90
 {
-
 	IMesh::PreCache();
-
-
 	TWeaponManager::GetInstance()->PreCache(*m_fileName);
 }
-
-
-
-
-
-
-
-inline void TWeaponXMLPreCacher::TAnimation::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1044b850 // The TFileName local is two bytes farther from the frame pointer than in retail.
+inline void TWeaponXMLPreCacher::TAnimation::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1044b850
 {
 	f.XML_Attr("Name", m_strAnimName);
 	if (f.XML_IsReading())
 	{
-		TFileName animationFile(m_strAnimName, LOWERCASE);
-		IStandard->base.pIF->pRes->PreCache(animationFile, RESOURCETYPE_SKELETON_ANIM, 0);
+		IStandard->base.pIF->pRes->PreCache(m_strAnimName, RESOURCETYPE_SKELETON_ANIM, 0);
 	}
 }
-
-
-
-
-
-
-inline void TWeaponXMLPreCacher::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1044b450 // The filename and formatter temporaries still occupy different stack slots.
+inline void TWeaponXMLPreCacher::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1044b450
 {
 	f.XML_Attr("Mesh", m_Mesh);
-
 	f.XML_Attr("ChunkMesh", m_ChunkMesh);
-
 	f.XML_Attr("BreakFX", m_idsBreakFX);
 	if (f.XML_IsReading())
 	{
-		TFileName breakFXFile(IFXHandleManager::GetStringTable()->GetGroupFilePath(m_idsBreakFX), LOWERCASE);
-		IStandard->base.pIF->pRes->PreCache(breakFXFile, RESOURCETYPE_PARTICLE_GROUP, 0);
+		IStandard->base.pIF->pRes->PreCache(IFXHandleManager::GetStringTable()->GetGroupFilePath(m_idsBreakFX), RESOURCETYPE_PARTICLE_GROUP, 0);
 	}
 	f.XML_ElementList("Animation", m_animations, INT_MAX);
 	f.XML_ElementInstanceList(TWeaponComponentPrecacheController(), m_dummy, INT_MAX);
@@ -1205,23 +1175,53 @@ inline void TWeaponXMLPreCacher::XML_Serialize(TXMLPropertyFormatter& f) // STUB
 	if (f.XML_IsReading() && !m_destroyedWeaponName.IsEmpty())
 		TWeaponManager::GetInstance()->PreCache(m_destroyedWeaponName.GetBufPtr());
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+inline void TWeaponXMLPreCacher::Precache() // FUNCTION: SHH 0x10442db0
+{
+	if (!m_Mesh.IsEmpty())
+	{
+		IStandard->base.pIF->pRes->PreCache(m_Mesh, RESOURCETYPE_MODEL, 0);
+		TFileName gatFile(m_Mesh, LOWERCASE);
+		if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryResourceExists(gatFile, RESOURCETYPE_BINARY_GAT))
+			IStandard->base.pIF->pRes->PreCache(gatFile, RESOURCETYPE_BINARY_GAT, 0);
+		else if (IStandard->base.pIF->pRes->QueryResourceExists(m_Mesh, RESOURCETYPE_GAT))
+			IStandard->base.pIF->pRes->PreCache(gatFile, RESOURCETYPE_GAT, 0);
+		if (IStandard->base.pIF->pRes->QueryResourceExists(m_Mesh, RESOURCETYPE_SKELETON_MODEL))
+			IStandard->base.pIF->pRes->PreCache(m_Mesh, RESOURCETYPE_SKELETON_MODEL, 0);
+	}
+	if (!m_ChunkMesh.IsEmpty())
+	{
+		IStandard->base.pIF->pRes->PreCache(m_ChunkMesh, RESOURCETYPE_MODEL, 0);
+		TFileName gatFile(m_ChunkMesh, LOWERCASE);
+		if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryResourceExists(gatFile, RESOURCETYPE_BINARY_GAT))
+			IStandard->base.pIF->pRes->PreCache(gatFile, RESOURCETYPE_BINARY_GAT, 0);
+		else if (IStandard->base.pIF->pRes->QueryResourceExists(gatFile, RESOURCETYPE_GAT))
+			IStandard->base.pIF->pRes->PreCache(gatFile, RESOURCETYPE_GAT, 0);
+		if (IStandard->base.pIF->pRes->QueryResourceExists(m_ChunkMesh, RESOURCETYPE_SKELETON_MODEL))
+			IStandard->base.pIF->pRes->PreCache(m_ChunkMesh, RESOURCETYPE_SKELETON_MODEL, 0);
+	}
+}
+void IWeapon::PreCache(const char* weaponName) // STUB: SHH 0x1043cfd0 // 566/566 (99.1%): sub esp 0x37c vs 0x384 (8B frame diff in declined inline Precache()).
+{
+	if (!IStandard->base.pIF->pRes->IsPackMode())
+	{
+		TString strPath("gameinfo\\weapons\\%s", weaponName);
+		TFileName XMLFile(strPath, LOWERCASE);
+		IStandard->base.pIF->pRes->PreCache(weaponName, RESOURCETYPE_XML, 0);
+		XMLFile.SetExt(".xml");
+		if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryResourceExists(XMLFile, RESOURCETYPE_BINARY_XML))
+		{
+			IStandard->base.pIF->pRes->PreCache(XMLFile, RESOURCETYPE_BINARY_XML, 0);
+			if (!IStandard->base.pIF->pRes->IsPackMode())
+			{
+				TResource_Base* pRes = IStandard->base.pIF->pRes->GetResource(weaponName, RESOURCETYPE_XML);
+				pRes->m_flags |= RESOURCEFLAG_DEAD;
+			}
+		}
+		TWeaponXMLPreCacher preCacher;
+		TXMLDataLoader::XML_Deserialize("Weapon", preCacher, XMLFile, false);
+		preCacher.Precache();
+	}
+}
 
 
 
@@ -1953,7 +1953,7 @@ template TSmoother<float>::~TSmoother();
 template ChunkSystem::TBreakChunkTrait* rtti_cast<ChunkSystem::TBreakChunkTrait>(TRTTI*);
 // FUNCTION: SHH 0x1044cf20 ??$Serialize@UIWeapon@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUIWeapon@@AAUTArchive@@@Z
 template void TXMLPropertyTextStreamWriter::Serialize<IWeapon>(TXMLPropertyFormatter&, char const*, IWeapon&, TArchive&);
-// STUB: SHH 0x1044d250 ??$Serialize@UTWeaponXMLPreCacher@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTWeaponXMLPreCacher@@AAUTArchive@@@Z // Verify the emitted template instance.
+// FUNCTION: SHH 0x1044d250 ??$Serialize@UTWeaponXMLPreCacher@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTWeaponXMLPreCacher@@AAUTArchive@@@Z
 template void TXMLPropertyTextStreamWriter::Serialize<TWeaponXMLPreCacher>(TXMLPropertyFormatter&, char const*, TWeaponXMLPreCacher&, TArchive&);
 
 
@@ -2005,7 +2005,7 @@ template void TXMLPropertyFormatter::XML_ElementList<TWeaponAnimationData>(char 
 template void* TXMLDataLoader::Res_DeserializeBinary<IWeapon>(TArchive&, int, TFileName const&, void*);
 // FUNCTION: SHH 0x10447370 ??$Res_DeserializeText@UIWeapon@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
 template void* TXMLDataLoader::Res_DeserializeText<IWeapon>(TArchive&, int, TFileName const&, void*);
-// STUB: SHH 0x10447900 ??$Res_DeserializeBinary@UTWeaponXMLPreCacher@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+// FUNCTION: SHH 0x10447900 ??$Res_DeserializeBinary@UTWeaponXMLPreCacher@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
 template void* TXMLDataLoader::Res_DeserializeBinary<TWeaponXMLPreCacher>(TArchive&, int, TFileName const&, void*);
 // FUNCTION: SHH 0x10447e10 ??$Res_DeserializeText@UTWeaponXMLPreCacher@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
 template void* TXMLDataLoader::Res_DeserializeText<TWeaponXMLPreCacher>(TArchive&, int, TFileName const&, void*);
@@ -2017,19 +2017,19 @@ template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<IWeapon>(IWeapon
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<IWeapon>(char const*, IWeapon&, TArchive&, int, TSaxParserInterface*);
 // FUNCTION: SHH 0x104497c0 ??$XML_SerializeBinary@UIWeapon@@@TXMLPropertyArchiveHandler@@QAE_NAAUIWeapon@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<IWeapon>(IWeapon&, TArchive&);
-// STUB: SHH 0x104499a0 ??$XML_DeserializeBinary@UTWeaponXMLPreCacher@@@TXMLPropertyArchiveHandler@@QAE_NAAUTWeaponXMLPreCacher@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x104499a0 ??$XML_DeserializeBinary@UTWeaponXMLPreCacher@@@TXMLPropertyArchiveHandler@@QAE_NAAUTWeaponXMLPreCacher@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TWeaponXMLPreCacher>(TWeaponXMLPreCacher&, TArchive&);
 // FUNCTION: SHH 0x10449c10 ??$XML_DeserializeText@UTWeaponXMLPreCacher@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTWeaponXMLPreCacher@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TWeaponXMLPreCacher>(char const*, TWeaponXMLPreCacher&, TArchive&, int, TSaxParserInterface*);
-// STUB: SHH 0x10449d40 ??$XML_SerializeBinary@UTWeaponXMLPreCacher@@@TXMLPropertyArchiveHandler@@QAE_NAAUTWeaponXMLPreCacher@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x10449d40 ??$XML_SerializeBinary@UTWeaponXMLPreCacher@@@TXMLPropertyArchiveHandler@@QAE_NAAUTWeaponXMLPreCacher@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TWeaponXMLPreCacher>(TWeaponXMLPreCacher&, TArchive&);
 // FUNCTION: SHH 0x1044abb0 ??$Serialize@UIWeapon@@@TXMLPropertyFormatter@@AAEXPBDAAUIWeapon@@AAUTArchive@@@Z
 template void TXMLPropertyFormatter::Serialize<IWeapon>(char const*, IWeapon&, TArchive&);
-// STUB: SHH 0x1044b310 ??$Serialize@UTWeaponXMLPreCacher@@@TXMLPropertyFormatter@@AAEXPBDAAUTWeaponXMLPreCacher@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x1044b310 ??$Serialize@UTWeaponXMLPreCacher@@@TXMLPropertyFormatter@@AAEXPBDAAUTWeaponXMLPreCacher@@AAUTArchive@@@Z
 template void TXMLPropertyFormatter::Serialize<TWeaponXMLPreCacher>(char const*, TWeaponXMLPreCacher&, TArchive&);
 // FUNCTION: SHH 0x1044c690 ??$XML_DeserializeText@UTWeaponXMLPreCacher@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTWeaponXMLPreCacher@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TWeaponXMLPreCacher>(char const*, TWeaponXMLPreCacher&, TTextReader&, TSaxParserInterface*);
-// STUB: SHH 0x1044d3b0 ??$Deserialize@UTWeaponXMLPreCacher@@@TXMLPropertyFormatter@@AAEXPBDAAUTWeaponXMLPreCacher@@PBUTXMLPropNodeLink@@@Z
+// FUNCTION: SHH 0x1044d3b0 ??$Deserialize@UTWeaponXMLPreCacher@@@TXMLPropertyFormatter@@AAEXPBDAAUTWeaponXMLPreCacher@@PBUTXMLPropNodeLink@@@Z
 template void TXMLPropertyFormatter::Deserialize<TWeaponXMLPreCacher>(char const*, TWeaponXMLPreCacher&, TXMLPropNodeLink const*);
 // FUNCTION: SHH 0x104442d0 ??$XML_Deserialize@UIWeapon@@@TXMLDataLoader@@SA_NPBDAAUIWeapon@@ABUTFileName@@_N@Z
 template bool TXMLDataLoader::XML_Deserialize<IWeapon>(const char*, IWeapon&, const TFileName&, bool);
@@ -2218,6 +2218,10 @@ template IInstance* TScriptDefTemplate<IWeapon>::CreateInstance();
 // FUNCTION: SHH 0x1044d810 ?CreateDefaultInstance@?$TScriptDefTemplate@UIWeapon@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<IWeapon>::CreateDefaultInstance();
 // FUNCTION: SHH 0x10446840 ??_G?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x104432b0 ??0TWeaponXMLPreCacher@@QAE@XZ
+// FUNCTION: SHH 0x10443360 ??1TWeaponXMLPreCacher@@QAE@XZ
+// FUNCTION: SHH 0x10448f00 ??4TWeaponXMLPreCacher@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x10442cf0 ??0TWeaponFirePointQuestionInfo@@QAE@XZ
 // FUNCTION: SHH 0x10446440 ??$XML_ElementInstanceList@UTWeaponComponentBase@@UTWeaponComponentController@@@TXMLPropertyFormatter@@QAEXABUTWeaponComponentController@@AAU?$TArray@PAUTWeaponComponentBase@@@@H@Z
 // FUNCTION: SHH 0x104489c0 ??$XML_ElementInstanceList@UTWeaponComponentBase@@UTWeaponComponentController@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTWeaponComponentController@@AAU?$TArray@PAUTWeaponComponentBase@@@@H@Z
 // FUNCTION: SHH 0x10448ab0 ??$XML_ElementInstanceList@UTWeaponComponentBase@@UTWeaponComponentController@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTWeaponComponentController@@AAU?$TArray@PAUTWeaponComponentBase@@@@H@Z

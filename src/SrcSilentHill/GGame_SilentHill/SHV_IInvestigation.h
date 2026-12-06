@@ -89,7 +89,7 @@ struct IInvestigation : public ITriggerBound /* +0x0 */ {
 	static bool AnInvestigationIsActive() { return s_m_dActiveInvestigations.Length() > 0; } // shv_iinvestigation.h:63
 	static bool IsCurrentInvestigationInviting() { if (s_m_dActiveInvestigations.Length() == 0) return false; return s_m_dActiveInvestigations.GetFirstItem()->InvitingOrOff(); } // shv_iinvestigation.h:64 // FUNCTION: SHH 0x10d8c410
 	static bool IsCurrentInvestigationEntering();
-	static bool DoesCurrentInvestigationAllowInventory(); // shv_iinvestigation.h:67
+	static bool DoesCurrentInvestigationAllowInventory() { if (s_m_dActiveInvestigations.Length() == 0) return true; return s_m_dActiveInvestigations.GetFirstItem()->IsInventoryWheelAllowed(); } // shv_iinvestigation.h:67 // FUNCTION: SHH 0x10dc0110
 	static bool CanUseItemNow(); // shv_iinvestigation.cpp:141
 	static bool UseItemExternally(IWeapon* pItem); // shv_iinvestigation.cpp:166
 	static bool UseItem(IWeapon* pItem); // shv_iinvestigation.cpp:235
@@ -111,7 +111,7 @@ struct IInvestigation : public ITriggerBound /* +0x0 */ {
 	bool IsEntering();
 	bool IsActingOnAction();
 	IInvestigationFocusPoint* GetActiveFocusPoint() { return m_pActiveFocusPoint; } // shv_iinvestigation.h:97
-	bool HasActiveFocusPoint(); // shv_iinvestigation.h:98
+	bool HasActiveFocusPoint() { return m_pActiveFocusPoint && m_pActiveFocusPoint->IsActive(); } // shv_iinvestigation.h:98
 	IInvestigationFocusPoint::TIPActionEnum GetActiveFocusPointAction(); // shv_iinvestigation.cpp:1825
 	bool IsCursorInBounds(IInvestigationFocusPoint* pFocusPoint); void SelectNewFocus(IInvestigationFocusPoint* pObj); // shv_iinvestigation.cpp:1773
 	bool IsGrabInitiated(); // shv_iinvestigation.cpp:1834
@@ -119,7 +119,7 @@ struct IInvestigation : public ITriggerBound /* +0x0 */ {
 	bool IsSwipeInitiated(); // shv_iinvestigation.cpp:1866
 	bool IsInvitingToFocusPoint() { return m_eState == INVESTIGATION_STATE_INVITE_TO_ACTION_POINT || m_eState == INVESTIGATION_STATE_INVITATION_TO_ACTION_POINT_STANDS; } // shv_iinvestigation.h:105
 	bool IsOverInteractionTarget() { return IsInvitingToFocusPoint() || m_eState == INVESTIGATION_STATE_WAIT_FOR_ACTION; } // shv_iinvestigation.h:107
-	bool IsPuzzleActive(); // shv_iinvestigation.h:110
+	bool IsPuzzleActive() { return m_eState == INVESTIGATION_STATE_BEGIN_FIRST_PERSON || m_eState == INVESTIGATION_STATE_WAIT_FOR_FIRST_PERSON || m_eState == INVESTIGATION_STATE_LOOK_FOR_ACTION_POINTS || m_eState == INVESTIGATION_STATE_INVITE_TO_ACTION_POINT || m_eState == INVESTIGATION_STATE_INVITATION_TO_ACTION_POINT_STANDS || m_eState == INVESTIGATION_STATE_FP_CONSUME_ACTION || m_eState == INVESTIGATION_STATE_PERFORM_ACTION || m_eState == INVESTIGATION_STATE_WAIT_FOR_ACTION || m_eState == INVESTIGATION_STATE_PERFORM_PUZZLE_CONTROLLER_ACTION || m_eState == INVESTIGATION_STATE_WAIT_FOR_PUZZLE_CONTROLLER_ACTION; } // shv_iinvestigation.h:110 // FUNCTION: SHH 0x10e96b90
 	void SetPerformAction(bool bPerformAction); // shv_iinvestigation.cpp:2192
 	virtual void ReceiveMessage(int MessageId, TScriptMessage* pScriptMessage); // vtbl slot 157, shv_iinvestigation.cpp:2201
 	IInvestigationPuzzleController* GetPuzzleController() { return m_PuzzleController.GetPtr(); } // shv_iinvestigation.h:126
@@ -176,7 +176,7 @@ private:
 	void PlayerInput_DPad(E_DIRECTION dir); // shv_iinvestigation.cpp:1499
 	static void SetActiveInvestigation(IInvestigation* pInvestigation); // shv_iinvestigation.cpp:72
 	static void RemoveActiveInvestigation(IInvestigation* pInvestigation); // shv_iinvestigation.cpp:78
-	bool CurrentlyActive(); // shv_iinvestigation.h:201
+	bool CurrentlyActive() { return GetActiveInvestigation() == this; } // shv_iinvestigation.h:201
 	IInvestigation::TInvestigationStateEnum NextState(); // shv_iinvestigation.cpp:533
 	void ProcessState(float elapsed); // shv_iinvestigation.cpp:844
 	unsigned int NumActiveFocusPoints(); // shv_iinvestigation.cpp:2036

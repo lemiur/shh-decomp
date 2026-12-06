@@ -406,6 +406,37 @@ inline void TRndDriver::SetStreamSource(const unsigned char streamNum, TRndVerte
 	gpD3DDevice->SetStreamSource(streamNum, pVB ? pVB->GetBuffer() : 0, offset, stride);
 }
 
+inline void TRndDriver::SetStreamSourceFreq(const unsigned char streamNum, unsigned int freq)
+{
+	gpD3DDevice->SetStreamSourceFreq(streamNum, freq);
+}
+
+inline void TRndDriver::SetIndices(TRndIndexBufferResource* pIB)
+{
+	gpD3DDevice->SetIndices(pIB ? pIB->GetBuffer() : 0);
+}
+
+inline void TRndDriver::SetVertexDeclaration(IDirect3DVertexDeclaration9* pVtxDecl)
+{
+	if (TRndPlatformDriver::m_pVtxDecl != pVtxDecl)
+	{
+		TRndPlatformDriver::m_pVtxDecl = pVtxDecl;
+		gpD3DDevice->SetVertexDeclaration(pVtxDecl);
+	}
+}
+
+inline void TRndDriver::DrawPrimitive(unsigned int primType, unsigned int startVertex, unsigned int primCount)
+{
+	TRndPlatformDriver::m_frameBufferFlags |= TRndPlatformDriver::m_frameBufferWriteable;
+	gpD3DDevice->DrawPrimitive(static_cast<D3DPRIMITIVETYPE>(primType), startVertex, primCount);
+}
+
+inline void TRndDriver::DrawIndexedPrimitive(unsigned int primType, int baseVertexIndex, unsigned int minVertexIndex, unsigned int numVertices, unsigned int startIndex, unsigned int primCount)
+{
+	TRndPlatformDriver::m_frameBufferFlags |= TRndPlatformDriver::m_frameBufferWriteable;
+	gpD3DDevice->DrawIndexedPrimitive(static_cast<D3DPRIMITIVETYPE>(primType), baseVertexIndex, minVertexIndex, numVertices, startIndex, primCount);
+}
+
 #include "../../../../Standard/StdColor.h"
 
 inline void TRndDriver::ClearFrameBuffer(unsigned int clearFlags, TColor color, float depth, unsigned int stencil)

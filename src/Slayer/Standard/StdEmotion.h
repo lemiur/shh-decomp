@@ -165,6 +165,10 @@ inline TEmotionSystem_FacialMood::TEmotionSystem_FacialMood() // FUNCTION: SHH 0
 	m_bInDialogue = false;
 	m_strMoodName = TIDString("Untitled Mood");
 }
+inline bool TEmotionSystem_FacialMood::IsAnimationImportant(unsigned short i) { // FUNCTION: SHH 0x10879af0
+	ASSERT(i < CHANNEL_COUNT);
+	return m_iCurrentExpressionIndex[i] < 0;
+}
 
 inline TEmotionSystem_FacialSequence::TEmotionSystem_FacialSequence() // FUNCTION: SHH 0x1087e5a0
 {
