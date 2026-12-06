@@ -138,10 +138,10 @@ void IExplosion::Prop_Serialize() // FUNCTION: SHH 0x103586b0
 
 
 
-void IExplosion::PreCache() // STUB: SHH 0x103586e0 // The TFileName local is two bytes away from its retail stack slot.
+void IExplosion::PreCache() // FUNCTION: SHH 0x103586e0
 {
-	TFileName name(IFXHandleManager::GetStringTable()->GetGroupFilePath(m_props.m_fxID), LOWERCASE);
-	IStandard->base.pIF->pRes->PreCache(name, RESOURCETYPE_PARTICLE_GROUP, 0);
+	IStandard->base.pIF->pRes->PreCache(IFXHandleManager::GetStringTable()->GetGroupFilePath(m_props.m_fxID), RESOURCETYPE_PARTICLE_GROUP, 0);
+
 }
 
 
@@ -195,7 +195,7 @@ void IExplosion::Tick(const TGTickParams& params) // STUB: SHH 0x10358980 // 98.
 
 
 
-		m_radius = ratio * m_props.m_endRadius + m_props.m_startRadius * (1.0f - ratio);
+		m_radius = ratio * m_props.m_endRadius + (1.0f - ratio) * m_props.m_startRadius;
 
 
 
