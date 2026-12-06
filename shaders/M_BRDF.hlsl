@@ -44,7 +44,7 @@ Surface GetSurface(PS_INPUT input)
 
 float2 BRDFCoord(Surface surface, float lightTerm)
 {
-	return float2(surface.viewCoord, lightTerm * 0.5 + 0.5);
+	return float2(surface.viewCoord, lightTerm / 2 + 0.5);
 }
 
 void AddBRDFLight(Surface surface, float2 brdfCoord, half3 colour, inout half3 diffuse, inout half3 specular)
@@ -98,11 +98,11 @@ BRDF_PS(0, 4, 0) // SHADER-STUB: ps_3_0 PS_040 literal pool order (same instruct
 BRDF_PS(0, 4, 1) // SHADER-STUB: ps_3_0 PS_041 literal pool order (same instructions)
 BRDF_PS(1, 0, 0) // SHADER: ps_3_0 PS_100
 BRDF_PS(1, 0, 1) // SHADER-STUB: ps_3_0 PS_101 literal pool order (same instructions)
-BRDF_PS(1, 1, 0) // SHADER-STUB: ps_3_0 PS_110 matches SHADERS.PAK; the low build: literal pool order (same instructions)
+BRDF_PS(1, 1, 0) // SHADER-STUB: ps_3_0 PS_110 literal pool order (same instructions)
 BRDF_PS(1, 1, 1) // SHADER-STUB: ps_3_0 PS_111 literal pool order (same instructions)
-BRDF_PS(1, 2, 0) // SHADER-STUB: ps_3_0 PS_120 matches SHADERS.PAK; the low build: literal pool order (same instructions)
+BRDF_PS(1, 2, 0) // SHADER-STUB: ps_3_0 PS_120 literal pool order (same instructions)
 BRDF_PS(1, 2, 1) // SHADER-STUB: ps_3_0 PS_121 literal pool order (same instructions)
 BRDF_PS(1, 3, 0) // SHADER-STUB: ps_3_0 PS_130 matches SHADERS.PAK; the low build: literal pool order (same instructions)
 BRDF_PS(1, 3, 1) // SHADER-STUB: ps_3_0 PS_131 literal pool order (same instructions)
-BRDF_PS(1, 4, 0) // SHADER-STUB: ps_3_0 PS_140 matches SHADERS.PAK; the low build: literal pool order (same instructions)
+BRDF_PS(1, 4, 0) // SHADER: ps_3_0 PS_140
 BRDF_PS(1, 4, 1) // SHADER-STUB: ps_3_0 PS_141 literal pool order (same instructions)

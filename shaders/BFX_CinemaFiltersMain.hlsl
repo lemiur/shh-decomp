@@ -9,7 +9,7 @@ float4 mTintColor : register(c1);
 float4 mNoiseDimensionIntensity : register(c14);
 float4 mNoiseOffsetScale : register(c15);
 
-float3 Overlay(float base, float3 blend)
+float3 Overlay(float3 base, float3 blend)
 {
 	return base < 0.5 ? base * 2 * blend : lerp(blend, 1, base * 2 - 1);
 }
@@ -56,5 +56,5 @@ CINEMA_ENTRY(PS_Main1010, true, false, true, false) // SHADER: ps_3_0 PS_Main101
 CINEMA_ENTRY(PS_Main1011, true, false, true, true) // SHADER: ps_3_0 PS_Main1011
 CINEMA_ENTRY(PS_Main1100, true, true, false, false) // SHADER: ps_3_0 PS_Main1100
 CINEMA_ENTRY(PS_Main1101, true, true, false, true) // SHADER: ps_3_0 PS_Main1101
-CINEMA_ENTRY(PS_Main1110, true, true, true, false) // SHADER-STUB: ps_3_0 PS_Main1110 literal pool: def c2 and c3 swap
-CINEMA_ENTRY(PS_Main1111, true, true, true, true) // SHADER-STUB: ps_3_0 PS_Main1111 literal pool: def c2 and c3 swap
+CINEMA_ENTRY(PS_Main1110, true, true, true, false) // SHADER: ps_3_0 PS_Main1110
+CINEMA_ENTRY(PS_Main1111, true, true, true, true) // SHADER: ps_3_0 PS_Main1111

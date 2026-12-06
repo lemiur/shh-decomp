@@ -53,7 +53,7 @@ Surface GetSurface(PS_INPUT input)
 	half3 normal0 = BumpNormal(normalMap0, input.texCoord.xy, mNormalAndParallaxScale0.x, input);
 	half3 normal1 = BumpNormal(normalMap1, input.texCoord.xy, mNormalAndParallaxScale1.x, input);
 	half mask = saturate(tex2D(lerpMaskTexture, input.texCoord1.zw).r);
-	half past = saturate((mask - 0.5) * 2);
+	half past = saturate(2 * (mask - 0.5));
 	surface.mask = saturate(mask * 2 - 0.5);
 	// A pixel short of half way takes pow(1) rather than pow(0): no darkening.
 	surface.darkening = saturate(pow(past + (past == 0), 0.5f) + 0.4);
@@ -129,7 +129,7 @@ VS_LIGHTMAPPED_THREEUV(VS_STLM1, GEOMETRY_STATIC) // SHADER: vs_3_0 VS_STLM1
 
 LIT_PS(0, 0, 0) // SHADER: ps_3_0 PS_000
 LIT_PS(0, 0, 1) // SHADER-STUB: ps_3_0 PS_001 literal pool order (same instructions)
-LIT_PS(0, 1, 0) // SHADER-STUB: ps_3_0 PS_010 literal pool order (same instructions)
+LIT_PS(0, 1, 0) // SHADER: ps_3_0 PS_010
 LIT_PS(0, 1, 1) // SHADER-STUB: ps_3_0 PS_011 matches SHADERS.PAK; the low build: literal pool order (same instructions)
 LIT_PS(0, 2, 0) // SHADER-STUB: ps_3_0 PS_020 matches SHADERS.PAK; the low build: literal pool order (same instructions)
 LIT_PS(0, 2, 1) // SHADER-STUB: ps_3_0 PS_021 literal pool order (same instructions)

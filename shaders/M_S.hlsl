@@ -150,7 +150,7 @@ void BakedLight(PS_INPUT input, Surface surface, half3 eyeDir, uniform bool bLig
 	}
 	else
 	{
-		half lightAmount = max(dot(surface.normal, input.lightDir.xyz), 0);
+		half lightAmount = max(dot(surface.normal, input.lightDir.xyz), 0.0f);
 		half3 halfVector = HalfVector(eyeDir + input.lightDir.xyz);
 		diffuse = lightAmount * input.lightColour.rgb * mAmbTintAndLerp.rgb + mAmbAdd;
 		specular = diffuse * SpecularPower(dot(halfVector, surface.normal), surface.specularPower);
@@ -189,7 +189,7 @@ float4 SpecularPixel(PS_INPUT input, uniform bool bSunlight, uniform int numProj
 
 S_PS(0, 0, 0) // SHADER: ps_3_0 PS_000
 S_PS(0, 0, 1) // SHADER: ps_3_0 PS_001
-S_PS(0, 1, 0) // SHADER-STUB: ps_3_0 PS_010 matches SHADERS.PAK; the low build: literal pool order (same instructions)
+S_PS(0, 1, 0) // SHADER: ps_3_0 PS_010
 S_PS(0, 1, 1) // SHADER-STUB: ps_3_0 PS_011 literal pool order (same instructions)
 S_PS(0, 2, 0) // SHADER-STUB: ps_3_0 PS_020 literal pool order (same instructions)
 S_PS(0, 2, 1) // SHADER-STUB: ps_3_0 PS_021 literal pool order (same instructions)

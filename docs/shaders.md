@@ -112,9 +112,14 @@ so the original's disassembly is evidence for all three.
   the original's evaluation order fix most scheduling differences. A binary operation's operands often come out in
   reverse source order (`a * b` as `mul ..., b, a`); `dot(constant, v)` keeps the constant first; in `a*b + c*d`
   the second product becomes the `mul` and the first the `mad`.
-- **Literal pool.** `def` registers are numbered as the compiler meets their values, which depends on how a literal
-  arises (`(x - 0.5) * 2` is not `x * 2 - 1`), on statement order across branches, and even on code later removed
-  as dead. A `static const` table puts its literals at the end.
+- **Literal pool.** The compiler keeps every literal operand as an object in one list: a dozen of its own first
+  (`1`, `0`, `-1`, ...), then the source's literals in inlined source order, dead code included, then the literals
+  later passes create (folds, `lerp`/`pow` expansions, `static const` reads). It merges equal values several times by
+  an unstable heapsort, keeping whichever copy the sort puts first; then it packs the values into `def` rows in
+  instruction order, and numbers the rows by the list position of the earliest surviving object in each. So which
+  copy of `0`, `1` or `-1` survives, and with it the row order, depends on every literal in the shader: the order is
+  chaotic in the source, and a literal's spelling counts (`* 0.5` or `/ 2`, `0` or `0.0f`, int or float, operand
+  order, how many copies a helper parameter's width makes).
 - **Registers.** Vertex output registers follow the output struct's member order, with gaps for members not
   written, so each output layout is its own struct; inputs are packed in declaration order of the members used.
   Two struct members may share a semantic to read one interpolator at two precisions.
@@ -134,17 +139,18 @@ so the original's disassembly is evidence for all three.
 
 ## Walls
 
-`match` lists every parked shader with the difference that remains. As of 2026-12-06, 541 of the 885 shaders
-match both paks, 326 are written and parked, and 18 are not written (`M_LMASKSKIN`'s projector and sunlight
+`match` lists every parked shader with the difference that remains. As of 2026-12-06, 548 of the 885 shaders
+match both paks, 319 are written and parked, and 18 are not written (`M_LMASKSKIN`'s projector and sunlight
 permutations, which use a shadow test of their own). Apart from `M_GF` and one particle shader, every parked shader
 has the pak's instructions; what still differs:
 
-- **Literal pool order** (about 185): the same instructions, with the `def` groups in another order, mostly in
-  the lightmapped and sunlit permutations of the lit materials. The order depends on how the code is divided into
-  functions: splitting the shadow filter into `FiveTapLit` and `EdgeShadow` fixed it in some files and broke it in
-  others, so what remains reflects the original's exact function structure rather than a spelling. The two parked
-  `BFX_CinemaFiltersMain` shaders are this wall.
-- **Instruction order or register allocation** (about 80): the same instructions, scheduled or allocated
+- **Literal pool order** (about 180): the same instructions, with the `def` rows in another order, mostly in the
+  lightmapped and sunlit permutations of the lit materials. Since the order follows which copy of each literal
+  survives the merge (above), it records the original's exact literal spellings and function structure. A search
+  of single respellings per file found every one that gains without losing a shader matched today; changing the
+  shared headers' spellings gains up to 30 in one build but always loses some already matched, so the rest needs
+  several spellings found together, or is out of reach with plausible code.
+- **Instruction order or register allocation** (about 77): the same instructions, scheduled or allocated
   differently (`M_SKIN`'s sunlit shaders, `BFX_DepthOfField_PS_DOF_WriteDepth`).
 - **The low build only** (52): the shader matches `SHADERS.PAK`, and its `LOW_QUALITY_SHADERS` build differs from
   `SHADERSL.PAK`'s by one of the two walls above.
