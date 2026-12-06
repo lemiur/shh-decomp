@@ -7,15 +7,27 @@
 //       build\shaders\<pak name> in the checkout)
 //   shaderpak disasm <file>...
 //       prints the disassembly of compiled shader files (a .pso/.vso from a pak, or one fxc wrote)
+//   shaderpak match [<file.hlsl>...] [--summary] [--diff <text>]
+//       compiles each entry point the HLSL under shaders\ marks (every file, or the files named) and compares it
+//       with the paks of config\shaders.tsv, found under game_dir; --summary prints only what needs attention, and
+//       --diff prints the disassembly of ours against the pak's for the first shader whose name contains the text
 // A game folder stands for the SHADERS*.PAK files under it. --match keeps the shaders whose name contains the text
-// (case ignored). Exit status: 0, 1 when a shader is malformed or did not disassemble, 2 on a usage or input error.
+// (case ignored). Exit status: 0, 1 when a shader is malformed or did not disassemble (match: when a claimed shader
+// does not match the pak), 2 on a usage or input error.
 //
 // The format is the one TRndShaderPak::Open reads: a 16-byte header {"PAK_", version 1, entry count, 0}, then one
 // 76-byte entry per shader {name[64], file position, size, type: 0 pixel, 1 vertex}, then the shaders. The name is
 // the HLSL file and the entry point, joined by "_" (TRndShaderLib::LoadPixelShaderIntoSlot). A shader is Direct3D 9
 // bytecode as the HLSL compiler wrote it. The disassembler is D3DDisassemble from d3dcompiler_47.dll (Windows 10
 // and later), loaded at run time; it reads shader model 3.0 and prints each shader's constant table.
+//
+// match: a marker on an entry point's line claims that shader (docs\shaders.md):
+//     float4 PS_Main0000(float2 texCoord : TEXCOORD0) : COLOR // SHADER: ps_3_0 PS_Main0000
+//     // SHADER-STUB: ps_3_0 PS_Main1110 <reason>   parks it: compiled and compared, not counted
+// The pak name is the file's name without its extension, "_", and the entry point. The compiler is
+// D3DXCompileShaderFromFileA from the contract's D3DX DLL, loaded at run time, with the contract's flags.
 #include "project.h"
+#include "linediff.h"
 
 #define COBJMACROS
 #include <windows.h>
@@ -302,17 +314,306 @@ static int cmd_disasm(int argc, char **argv, pD3DDisassemble disasm)
     return status;
 }
 
+// ---- match ----
+
+// D3DX9's compile function and macro type, declared here because the DirectX SDK's d3dx9.h is not on the tools'
+// include path. An ID3DXBuffer has an ID3DBlob's vtable (IUnknown, GetBufferPointer, GetBufferSize).
+typedef struct {
+    const char *Name;
+    const char *Definition;
+} D3DXMacro;
+typedef HRESULT(WINAPI *D3DXCompileShaderFromFileFn)(const char *src_file, const D3DXMacro *defines, void *include,
+                                                     const char *function, const char *profile, DWORD flags,
+                                                     ID3DBlob **shader, ID3DBlob **errors, void **constant_table);
+
+typedef struct {
+    char *path;             // as given or found
+    int line;
+    bool stub;
+    char *profile, *entry, *reason;
+    char *pak_name;         // <file stem>_<entry>
+} ShaderMarker;
+
+typedef VEC(ShaderMarker) MarkerVec;
+
+static char *next_token(char **s)
+{
+    while (**s == ' ' || **s == '\t') (*s)++;
+    char *start = *s;
+    while (**s && **s != ' ' && **s != '\t') (*s)++;
+    return start == *s ? NULL : xstrndup(start, (size_t)(*s - start));
+}
+
+// "// SHADER: <profile> <entry>" and "// SHADER-STUB: <profile> <entry> [reason]", one per line.
+static void scan_markers(const char *path, MarkerVec *out)
+{
+    size_t n;
+    char *text = (char *)read_file(path, &n);
+    if (!text) die("cannot read %s", path);
+    char *stem = xstrdup(path_basename(path));
+    char *dot = strrchr(stem, '.');
+    if (dot) *dot = 0;
+    int lineno = 0;
+    for (char *line = text; line;) {
+        char *nl = strchr(line, '\n');
+        if (nl) *nl = 0;
+        lineno++;
+        char *tag = strstr(line, "// SHADER");
+        if (tag && (starts_with(tag, "// SHADER:") || starts_with(tag, "// SHADER-STUB:"))) {
+            ShaderMarker m = {0};
+            m.path = xstrdup(path);
+            m.line = lineno;
+            m.stub = starts_with(tag, "// SHADER-STUB:");
+            char *s = strchr(tag, ':') + 1;
+            m.profile = next_token(&s);
+            m.entry = next_token(&s);
+            m.reason = xstrdup(trim(s));
+            if (!m.profile || !m.entry) die("%s(%d): a marker needs a profile and an entry point", path, lineno);
+            bool pixel = starts_with(m.profile, "ps_"), vertex = starts_with(m.profile, "vs_");
+            if ((!pixel && !vertex) || (pixel && !starts_with(m.entry, "PS_")) || (vertex && !starts_with(m.entry, "VS_")))
+                die("%s(%d): %s %s: a ps_ profile needs a PS_ entry point and a vs_ profile a VS_ one", path, lineno,
+                    m.profile, m.entry);
+            m.pak_name = xsprintf("%s_%s", stem, m.entry);
+            VEC_PUSH(*out, m);
+        }
+        line = nl ? nl + 1 : NULL;
+    }
+    free(stem);
+    free(text);
+}
+
+static const PakEntry *pak_find(const Pak *pak, const char *name)
+{
+    for (size_t i = 0; i < pak->entries.len; i++)
+        if (!_stricmp(pak->entries.data[i].name, name)) return &pak->entries.data[i];
+    return NULL;
+}
+
+static void pak_load_pinned(const Project *p, const char *rel, const char *sha256, Pak *pak)
+{
+    char *path = path_join(p->game_dir, rel);
+    pak_load(path, pak);
+    char *h = sha256_hex(pak->data, pak->size);
+    if (strcmp(h, sha256)) die("%s: sha256 %s is not the contract's %s (config\\shaders.tsv)", path, h, sha256);
+    free(h);
+    free(path);
+}
+
+// "A=1;B" -> {{"A","1"}, {"B","1"}, {NULL,NULL}}; NULL for an empty list.
+static D3DXMacro *parse_defines(const char *list)
+{
+    if (!*list) return NULL;
+    VEC(D3DXMacro) defs = {0};
+    char *copy = xstrdup(list);
+    for (char *item = strtok(copy, ";"); item; item = strtok(NULL, ";")) {
+        item = trim(item);
+        if (!*item) continue;
+        char *eq = strchr(item, '=');
+        D3DXMacro m = {xstrdup(item), "1"};
+        if (eq) { ((char *)m.Name)[eq - item] = 0; m.Definition = xstrdup(eq + 1); }
+        VEC_PUSH(defs, m);
+    }
+    D3DXMacro end = {NULL, NULL};
+    VEC_PUSH(defs, end);
+    return defs.data;
+}
+
+typedef struct {
+    uint8_t *code;
+    size_t size;
+    char *errors;           // the compiler's messages, or NULL
+} Compiled;
+
+static bool compile_entry(D3DXCompileShaderFromFileFn compile, const ShaderMarker *m, uint32_t flags,
+                          const D3DXMacro *defines, Compiled *out)
+{
+    memset(out, 0, sizeof(*out));
+    ID3DBlob *code = NULL, *errors = NULL;
+    HRESULT hr = compile(m->path, defines, NULL, m->entry, m->profile, flags, &code, &errors, NULL);
+    if (errors) {
+        out->errors = xstrndup(ID3D10Blob_GetBufferPointer(errors), ID3D10Blob_GetBufferSize(errors));
+        ID3D10Blob_Release(errors);
+    }
+    if (FAILED(hr) || !code) {
+        if (!out->errors) out->errors = xsprintf("D3DXCompileShaderFromFileA failed (0x%08lx)", (unsigned long)hr);
+        if (code) ID3D10Blob_Release(code);
+        return false;
+    }
+    out->size = ID3D10Blob_GetBufferSize(code);
+    out->code = xmalloc(out->size);
+    memcpy(out->code, ID3D10Blob_GetBufferPointer(code), out->size);
+    ID3D10Blob_Release(code);
+    return true;
+}
+
+// "MATCH", "DIFF" (with where), or "MISSING" when the pak has no shader of that name.
+static const char *compare_entry(const Pak *pak, const char *name, const Compiled *ours, char **detail)
+{
+    const PakEntry *e = pak_find(pak, name);
+    if (!e) { *detail = xsprintf("%s has no shader %s", path_basename(pak->path), name); return "MISSING"; }
+    const uint8_t *theirs = pak->data + e->pos;
+    if (ours->size == e->size && !memcmp(ours->code, theirs, e->size)) {
+        *detail = xsprintf("%zu bytes", ours->size);
+        return "MATCH";
+    }
+    size_t n = ours->size < e->size ? ours->size : e->size, i = 0;
+    while (i < n && ours->code[i] == theirs[i]) i++;
+    *detail = xsprintf("ours %zu bytes, the pak's %u, first difference at byte %zu", ours->size, e->size, i);
+    return "DIFF";
+}
+
+static char **split_lines(char *text, size_t *count)
+{
+    VEC(char *) lines = {0};
+    for (char *line = text; line;) {
+        char *nl = strchr(line, '\n');
+        if (nl) *nl = 0;
+        VEC_PUSH(lines, line);
+        line = nl ? nl + 1 : NULL;
+    }
+    *count = lines.len;
+    return lines.data;
+}
+
+// The two disassemblies, lines only in the pak's marked "-", lines only in ours "+".
+static void print_disasm_diff(pD3DDisassemble disasm, const char *name, const Compiled *ours, const Pak *pak)
+{
+    const PakEntry *e = pak_find(pak, name);
+    if (!e) return;
+    HRESULT hr;
+    char *a = disassemble(disasm, pak->data + e->pos, e->size, &hr), *b = disassemble(disasm, ours->code, ours->size, &hr);
+    if (!a || !b) { fprintf(stderr, "shaderpak: D3DDisassemble refused %s\n", name); return; }
+    bool *keep_a, *keep_b;
+    size_t na, nb;
+    if (!linediff_unchanged(a, b, &keep_a, &na) || !linediff_unchanged(b, a, &keep_b, &nb)) {
+        fprintf(stderr, "shaderpak: the disassemblies of %s differ too much to compare\n", name);
+        return;
+    }
+    size_t la, lb;
+    char **lines_a = split_lines(a, &la), **lines_b = split_lines(b, &lb);
+    printf("--- %s (%s)\n+++ ours\n", name, path_basename(pak->path));
+    size_t i = 0, j = 0;
+    while (i < la || j < lb) {
+        if (i < la && i < na && !keep_a[i]) printf("- %s\n", lines_a[i++]);
+        else if (j < lb && j < nb && !keep_b[j]) printf("+ %s\n", lines_b[j++]);
+        else if (i < la && j < lb) { printf("  %s\n", lines_a[i++]); j++; }
+        else if (i < la) printf("- %s\n", lines_a[i++]);
+        else printf("+ %s\n", lines_b[j++]);
+    }
+    free(keep_a);
+    free(keep_b);
+    free(lines_a);
+    free(lines_b);
+    free(a);
+    free(b);
+}
+
+static int cmd_match(int argc, char **argv)
+{
+    bool summary = false;
+    const char *diff = NULL;
+    StrVec files = {0};
+    for (int i = 0; i < argc; i++) {
+        if (!strcmp(argv[i], "--summary")) summary = true;
+        else if (!strcmp(argv[i], "--diff") && i + 1 < argc) diff = argv[++i];
+        else if (!strncmp(argv[i], "--", 2)) die("match: unknown option %s", argv[i]);
+        else VEC_PUSH(files, xstrdup(argv[i]));
+    }
+    Project p = {0};
+    project_load(&p);
+    ShaderContract c;
+    if (!project_load_shaders(&p, &c)) die("no config\\shaders.tsv in %s", p.root);
+    if (!*p.game_dir) die("no game_dir in config\\local.tsv: set it to an installed copy of the game (its Engine "
+                          "folder holds the shader paks)");
+    if (!files.len) {
+        static const char *const suffixes[] = {".hlsl"};
+        char *dir = project_path(&p, "shaders");
+        if (dir_exists(dir)) list_files(dir, suffixes, 1, &files);
+        free(dir);
+    }
+    MarkerVec markers = {0};
+    for (size_t i = 0; i < files.len; i++) scan_markers(files.data[i], &markers);
+    if (!markers.len) { printf("no shader markers under shaders\\\n"); return 0; }
+    for (size_t i = 0; i < markers.len; i++)
+        for (size_t j = i + 1; j < markers.len; j++)
+            if (!_stricmp(markers.data[i].pak_name, markers.data[j].pak_name))
+                die("%s(%d) and %s(%d) both mark %s", markers.data[i].path, markers.data[i].line, markers.data[j].path,
+                    markers.data[j].line, markers.data[i].pak_name);
+
+    HMODULE module = LoadLibraryA(c.compiler);
+    D3DXCompileShaderFromFileFn compile =
+        module ? (D3DXCompileShaderFromFileFn)GetProcAddress(module, "D3DXCompileShaderFromFileA") : NULL;
+    if (!compile) die("%s with D3DXCompileShaderFromFileA not found: install it from the game's DirectX folder "
+                      "(DXSETUP.exe) or the DirectX End-User Runtime", c.compiler);
+    pD3DDisassemble disasm = diff ? load_disassembler() : NULL;
+    if (diff && !disasm) die("D3DDisassemble not found (d3dcompiler_47.dll ships with Windows 10 and later)");
+    Pak high, low;
+    pak_load_pinned(&p, c.pak, c.pak_sha256, &high);
+    pak_load_pinned(&p, c.pak_low, c.pak_low_sha256, &low);
+    D3DXMacro *low_defines = parse_defines(c.low_defines);
+
+    size_t claimed = 0, claimed_ok = 0, claimed_low_ok = 0, stubs = 0, stubs_ok = 0;
+    bool diffed = false;
+    for (size_t i = 0; i < markers.len; i++) {
+        const ShaderMarker *m = &markers.data[i];
+        if (m->stub) stubs++;
+        else claimed++;
+        Compiled ours, ours_low;
+        if (!compile_entry(compile, m, c.flags, NULL, &ours)) {
+            printf("ERROR %-5s %s\n", m->stub ? "stub" : "", m->pak_name);
+            fprintf(stderr, "%s(%d): %s %s\n%s\n", m->path, m->line, m->profile, m->entry, ours.errors);
+            continue;
+        }
+        char *creator = shader_creator(ours.code, ours.size);
+        if (!creator || strcmp(creator, c.compiler_version))
+            die("%s builds with \"%s\", not the contract's \"%s\"", c.compiler, creator ? creator : "(no constant table)",
+                c.compiler_version);
+        free(creator);
+        bool low_ok = true;
+        if (low_defines) low_ok = compile_entry(compile, m, c.flags, low_defines, &ours_low);
+        else ours_low = ours;
+        char *detail, *low_detail = NULL;
+        const char *status = compare_entry(&high, m->pak_name, &ours, &detail);
+        const char *low_status = low_ok ? compare_entry(&low, m->pak_name, &ours_low, &low_detail) : "ERROR";
+        bool match = !strcmp(status, "MATCH");
+        if (m->stub && match) stubs_ok++;
+        if (!m->stub && match) claimed_ok++;
+        if (!m->stub && !strcmp(low_status, "MATCH")) claimed_low_ok++;
+        // --summary: what needs attention, a claimed shader that does not match or a parked one that now does.
+        if (!summary || match == m->stub)
+            printf("%-7s %-5s %s (%s; low %s)%s%s\n", status, m->stub ? "stub" : "", m->pak_name, detail, low_status,
+                   m->stub && *m->reason ? " " : "", m->stub ? m->reason : "");
+        if (diff && !diffed && contains_ci(m->pak_name, diff)) {
+            print_disasm_diff(disasm, m->pak_name, &ours, &high);
+            diffed = true;
+        }
+        free(detail);
+        free(low_detail);
+        if (low_defines && low_ok) free(ours_low.code);
+        free(ours.code);
+    }
+    if (diff && !diffed) fprintf(stderr, "shaderpak: no marked shader's name contains \"%s\"\n", diff);
+    printf("claimed %zu: %zu match %s, %zu match %s%s; parked %zu, %zu of them match\n", claimed, claimed_ok,
+           path_basename(high.path), claimed_low_ok, path_basename(low.path),
+           low_defines ? "" : " (low_defines unknown: built like the first)", stubs, stubs_ok);
+    printf("%s: %zu of %zu shaders matched (%.1f%%)\n", path_basename(high.path), claimed_ok, high.entries.len,
+           100.0 * (double)claimed_ok / (double)high.entries.len);
+    return claimed_ok == claimed ? 0 : 1;
+}
+
 static void usage(void)
 {
     fprintf(stderr, "usage: shaderpak list <pak|game folder>... [--match <text>]\n"
                     "       shaderpak extract <pak|game folder>... [--match <text>] [--out <dir>] [--raw]\n"
-                    "       shaderpak disasm <file>...\n");
+                    "       shaderpak disasm <file>...\n"
+                    "       shaderpak match [<file.hlsl>...] [--summary] [--diff <text>]\n");
     exit(2);
 }
 
 int main(int argc, char **argv)
 {
     set_tool_name("shaderpak");
+    if (argc >= 2 && !strcmp(argv[1], "match")) return cmd_match(argc - 2, argv + 2);
     if (argc < 3) usage();
     const char *cmd = argv[1];
     bool list = !strcmp(cmd, "list"), extract = !strcmp(cmd, "extract"), dis = !strcmp(cmd, "disasm");
