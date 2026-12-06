@@ -143,7 +143,7 @@ void TMovieMesh::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10373
 	}
 }
 
-IMovieTrigger::IMovieTrigger() // STUB: SHH 0x10374340
+IMovieTrigger::IMovieTrigger() // FUNCTION: SHH 0x10374340
 	: m_pMovieInterface(0)
 	, m_pTriggerWhenFinished(0)
 	, m_firstFrame(1)
@@ -165,8 +165,8 @@ IMovieTrigger::IMovieTrigger() // STUB: SHH 0x10374340
 	m_startFadeOutTime = 0.5f;
 	m_bFadeOnStart = false;
 	m_bIsFadingOnStart = false;
-	m_startFadeColor = TRGB(TColor(TRGBA(0.0f, 0.0f, 0.0f, 0.0f)));
-	m_endFadeColor = TRGB(TColor(TRGBA(0.0f, 0.0f, 0.0f, 0.0f)));
+	m_startFadeColor = TRGBA::Black();
+	m_endFadeColor = TRGBA::Black();
 	m_stoppedOnce = false;
 	m_numHoldFadeInTicks = 1;
 	m_numHoldFadeOutTicks = 1;
@@ -760,7 +760,7 @@ const char* IMovieTrigger::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10376ac
 	return "movieplayer";
 }
 
-#include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
+#include "../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
 #include "../../Slayer/Engine/eGraphics/Geometry/RndMesh.h"
 #include "../../Slayer/Engine/eGraphics/VisualHints/RndVisualHint_Texture.h"
 #include "GObjects/IMessenger.h"
@@ -768,7 +768,7 @@ const char* IMovieTrigger::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10376ac
 
 static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 
-void TMovieMesh::SlayEd_QueryDrawInfo() // STUB: SHH 0x10373a60
+void TMovieMesh::SlayEd_QueryDrawInfo() // FUNCTION: SHH 0x10373a60
 {
 	m_dMeshNameList.Clear();
 	if (m_pMesh)
@@ -783,7 +783,7 @@ void TMovieMesh::SlayEd_QueryDrawInfo() // STUB: SHH 0x10373a60
 		}
 		if (pRndModel)
 		{
-			for (int i = 0, n = pRndModel->GetNumMeshes(); i < n; ++i)
+			for (int i = 0, numMeshes = pRndModel->GetNumMeshes(); i < numMeshes; ++i)
 			{
 				TRndMeshStatic* pSub = pRndModel->GetMesh(i);
 				m_dMeshNameList.Add(pSub->GetName());
