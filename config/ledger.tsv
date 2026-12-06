@@ -15534,6 +15534,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10472a10	src/SrcCore/GCore/GObjects/CameraControlComponents.cpp	?Prop_Serialize@TCamComPositioning@@UAEXPAUTScriptDef@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	4540f38ea354cae610e40a25ede21bd1143692a9	b1d568d4e6834a3a
 0x10472a80	src/SrcCore/GCore/GObjects/CameraControlComponents.cpp	?SlayEd_QueryDrawInfo@TCamComPositioning@@UAEXAAU?$TArray@PAUTInstRenderData@@@@PAUICameraControl@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	61ff5e1b332e3b32
 0x10472c00	src/SrcCore/GCore/GObjects/CameraControlComponents.cpp	?XML_Serialize@TCamComPositioning@@UAEXAAUTXMLPropertyFormatter@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	17ec36044096c53e431fbbef4ffddeaa95b19cb3	3f496fab871f2a85
+0x10472d20	src/SrcCore/GCore/GObjects/CameraControlComponents.cpp	?ModifyCameraData@TCamComPositioning@@UAEXAAUTCamData@@AAUTControlInput@@_N@Z	FUNCTION	MATCH	100.00	100.00	100.00	52d590de2a23e2a1776c5a496fd79494851e8117	74d69e11cfbb1de2
 0x10473320	src/SrcCore/GCore/GObjects/CameraControlComponents.cpp	?GetDebugStrings@TCamComPositioning@@UAEXAAU?$TArray@UTColorString@@@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	607e5571e3fb2ef5cce834dabdaee0aef9d1010c	7c2e1739a60bbcf6
 0x104737b0	src/SrcCore/GCore/GObjects/CameraControlComponents.cpp	??0TCamComConstrainDistance@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	7f7393171ee9fbfd
 0x10473800	src/SrcCore/GCore/GObjects/CameraControlComponents.cpp	??1TCamComConstrainDistance@@UAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	a0adea0ec2a0778f
@@ -15579,6 +15580,8 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10475690	src/SrcCore/GCore/GObjects/CameraControlComponents.cpp	?XML_Serialize@TCamComControlPivot@@UAEXAAUTXMLPropertyFormatter@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	487be7c03bd99821
 0x10475710	src/SrcCore/GCore/GObjects/CameraControlComponents.cpp	?Trigger@TCamComControlPivot@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	5c3435ce82485dc9
 0x10475780	src/SrcCore/GCore/GObjects/CameraControlComponents.cpp	?Reset@TCamComControlPivot@@UAEXAAUTCamData@@M@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	e2f29f6d2268e6d1
+0x104757f0	src/SrcCore/GCore/GObjects/CameraControlComponents.cpp	?ModifyCameraData@TCamComControlPivot@@UAEXAAUTCamData@@AAUTControlInput@@_N@Z	FUNCTION	MATCH	100.00	100.00	100.00	52d590de2a23e2a1776c5a496fd79494851e8117	cc705b08e3f9c010
+0x10475f80	src/SrcCore/GCore/GObjects/CameraControlComponents.cpp	?GetDebugStrings@TCamComControlPivot@@UAEXAAU?$TArray@UTColorString@@@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	52d590de2a23e2a1776c5a496fd79494851e8117	7166445176c36fbc
 0x10476570	src/SrcCore/GCore/GObjects/CameraControlComponents.cpp	??0TCamComCollideGeometry@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	8a4f04fb990e51ac
 0x104765c0	src/SrcCore/GCore/GObjects/CameraControlComponents.cpp	??1TCamComCollideGeometry@@UAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	b0bfcd540ea25406
 0x104765e0	src/SrcCore/GCore/GObjects/CameraControlComponents.cpp	?Prop_Serialize@TCamComCollideGeometry@@UAEXPAUTScriptDef@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	4ccc8255fc455bfb
@@ -15654,6 +15657,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10479a70	src/SrcCore/GCore/GObjects/CameraControlComponents.cpp	?Prop_Serialize@THelperBound@@QAEXPAUTScriptDef@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	90059a16f85b444d7a480f8286e64494815e2f22	ccc8bb055651596c
 0x10479b80	src/SrcCore/GCore/GObjects/CameraControlComponents.cpp	?SlayEd_QueryDrawInfo@THelperBound@@QAEXAAU?$TArray@PAUTInstRenderData@@@@I@Z	FUNCTION	MATCH	100.00	100.00	100.00	0a26d23e4f1d2e517aa5bcf8da225a1316823b3f	da836ddffffcaa59
 0x1047a1c0	src/SrcCore/GCore/GObjects/CameraControlComponents.cpp	?ContainsPoint@THelperBound@@QBE_NABUTVector@@@Z	STUB	DIFF	24.89	24.89	24.89	17ec36044096c53e431fbbef4ffddeaa95b19cb3	4696618f4cd8eb92
+0x1047a3a0	src/SrcCore/GCore/GObjects/CameraControlComponents.cpp	?ConstrainPoint@THelperBound@@QAEXAAUTVector@@PAU2@@Z	STUB	DIFF	75.59	75.59	75.59	52d590de2a23e2a1776c5a496fd79494851e8117	81fcfbbad5d193b0
 0x1047ad60	src/SrcCore/GCore/GObjects/CameraControlComponents.cpp	?GetDebugString@THelperBound@@QAE?AUTString@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	4540f38ea354cae610e40a25ede21bd1143692a9	b4cdb1b0c51a316c
 0x1047ade0	src/SrcCore/GCore/GObjects/CameraControlComponents.cpp	??0TControlInput@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	ee039ffc179ee0cb
 0x1047ae80	src/SrcCore/GCore/GObjects/CameraControlComponents.cpp	?Interpolate@TControlInput@@QAEXAAU1@M@Z	FUNCTION	MATCH	100.00	100.00	100.00	44f4966eef05ecda4a903b2a68533da7ae2bc3fd	180763f99e63abf8
@@ -59175,7 +59179,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10c94510	src/Slayer/Standard/StdColor.cpp	?Set@TRGB@@QAEXG@Z	FUNCTION	MATCH	100.00	100.00	100.00	cb09d6bdcb0de098cc78bd37954031cf1494cf74	eda53dd58c27962c
 0x10c94580	src/Slayer/Standard/StdColor.cpp	?Set@TRGB@@QAEXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	cb09d6bdcb0de098cc78bd37954031cf1494cf74	81e0836f75061cb3
 0x10c945f0	src/Slayer/Standard/StdColor.cpp	?ConvertToShort@TRGB@@QBEGXZ	STUB	DIFF	25.00	25.00	25.00	cb09d6bdcb0de098cc78bd37954031cf1494cf74	bb5ad9ff2597a193
-0x10c94650	src/Slayer/Standard/StdColor.cpp	?ConvertToLong@TRGB@@QBEIXZ	FUNCTION	MATCH	100.00	100.00	100.00	cb09d6bdcb0de098cc78bd37954031cf1494cf74	9be8f2ade5add21d
+0x10c94650	src/Slayer/Standard/StdColor.cpp	?ConvertToLong@TRGB@@QBEIXZ	FUNCTION	MATCH	100.00	100.00	100.00	cb09d6bdcb0de098cc78bd37954031cf1494cf74	54b65cc04b1453be
 0x10c94710	src/Slayer/Standard/StdColor.cpp	?SerializeShort@TRGB@@QAEXAAUTArchive@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	cb09d6bdcb0de098cc78bd37954031cf1494cf74	4a8bd822a5817152
 0x10c94800	src/Slayer/Standard/StdColor.cpp	?SerializeLong@TRGB@@QAEXAAUTArchive@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	cb09d6bdcb0de098cc78bd37954031cf1494cf74	1236cc2cb5977cae
 0x10c94890	src/Slayer/Standard/StdColor.cpp	?Serialize3Byte@TRGB@@QAEXAAUTArchive@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	cb09d6bdcb0de098cc78bd37954031cf1494cf74	ebfbd01b3712e8e8
@@ -72284,10 +72288,10 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x11013ec0	src/Slayer/Engine/eGraphics/particles/FXMeshTemplate.cpp	??_GTFXMeshTemplate@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	1803dcb7b1ef0e9ad5373019dcb36fa99ccb3cea	94778fccb9d2ef20
 0x11013f00	src/Slayer/Engine/eGraphics/particles/FXParticleTemplate.cpp	??0TFXParticleCreationParams@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	90059a16f85b444d7a480f8286e64494815e2f22	11aeedd983013380
 0x11014090	src/Slayer/Engine/eGraphics/particles/FXParticleTemplate.cpp	??1TFXParticleCreationParams@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	b60480e8f4ca7b66175a501d352314c5633cac9a	6c7cc3fe14639552
-0x110140b0	src/Slayer/Engine/eGraphics/particles/FXParticleTemplate.cpp	?Serialize@TFXParticleCreationParams@@QAEXAAUTArchive@@@Z	STUB	DIFF	0.52	0.52	0.52	b60480e8f4ca7b66175a501d352314c5633cac9a	baa2de5947f4fe0a
-0x110142f0	src/Slayer/Engine/eGraphics/particles/FXParticleTemplate.cpp	??0TFXParticleLivingParams@@QAE@XZ	STUB	DIFF	16.90	17.54	17.54	b60480e8f4ca7b66175a501d352314c5633cac9a	ab1999a07be846e1
+0x110140b0	src/Slayer/Engine/eGraphics/particles/FXParticleTemplate.cpp	?Serialize@TFXParticleCreationParams@@QAEXAAUTArchive@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	52d590de2a23e2a1776c5a496fd79494851e8117	b37c37d2e0469a78
+0x110142f0	src/Slayer/Engine/eGraphics/particles/FXParticleTemplate.cpp	??0TFXParticleLivingParams@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	52d590de2a23e2a1776c5a496fd79494851e8117	e23cdfe47f08212e
 0x11014600	src/Slayer/Engine/eGraphics/particles/FXParticleTemplate.cpp	??1TFXParticleLivingParams@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	b60480e8f4ca7b66175a501d352314c5633cac9a	81d55a7092c5db13
-0x11014610	src/Slayer/Engine/eGraphics/particles/FXParticleTemplate.cpp	?Serialize@TFXParticleLivingParams@@QAEXAAUTArchive@@@Z	STUB	DIFF	0.47	0.47	0.47	b60480e8f4ca7b66175a501d352314c5633cac9a	5fced9dbdb7c9a64
+0x11014610	src/Slayer/Engine/eGraphics/particles/FXParticleTemplate.cpp	?Serialize@TFXParticleLivingParams@@QAEXAAUTArchive@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	52d590de2a23e2a1776c5a496fd79494851e8117	c04f8f509010a0f6
 0x11014890	src/Slayer/Engine/eGraphics/particles/FXParticleTemplate.cpp	?Serialize@TFXParticleCommonParams@@QAEXAAUTArchive@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	b60480e8f4ca7b66175a501d352314c5633cac9a	e9487c52b3886db6
 0x11014920	src/Slayer/Engine/eGraphics/particles/FXParticleTemplate.cpp	??0TFXParticleTemplateProfile@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	b60480e8f4ca7b66175a501d352314c5633cac9a	7cc8eebc60688a0b
 0x11014940	src/Slayer/Engine/eGraphics/particles/FXParticleTemplate.cpp	?TrackFrame@TFXParticleTemplateProfile@@QAEX_N@Z	FUNCTION	MATCH	100.00	100.00	100.00	b60480e8f4ca7b66175a501d352314c5633cac9a	a329c047a06cad4b
@@ -72307,7 +72311,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x11015cd0	src/Slayer/Engine/eGraphics/particles/FXParticleTemplate.cpp	?DeleteSimulation@TFXParticleTemplate@@QAE_NPAUTFXParticleSim@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	a04b248c67ccffce7d050e9724a56fd294ccf86d	752e5511ab47f794
 0x11015d80	src/Slayer/Engine/eGraphics/particles/FXParticleTemplate.cpp	?SimulationCount@TFXParticleTemplate@@QAEHXZ	FUNCTION	MATCH	100.00	100.00	100.00	b60480e8f4ca7b66175a501d352314c5633cac9a	bb7370de392d45c4
 0x11015da0	src/Slayer/Engine/eGraphics/particles/FXParticleTemplate.cpp	?Serialize@TFXParticleTemplate@@UAEXAAUTArchive@@@Z	STUB	DIFF	0.18	0.18	0.18	b60480e8f4ca7b66175a501d352314c5633cac9a	b47bc9599bac63cd
-0x11016620	src/Slayer/Engine/eGraphics/particles/FXParticleTemplate.cpp	?ResourceSerialize@TFXParticleTemplate@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z	STUB	DIFF	0.71	0.71	0.71	b60480e8f4ca7b66175a501d352314c5633cac9a	aeda59151c275323
+0x11016620	src/Slayer/Engine/eGraphics/particles/FXParticleTemplate.cpp	?ResourceSerialize@TFXParticleTemplate@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z	FUNCTION	MATCH	100.00	100.00	100.00	52d590de2a23e2a1776c5a496fd79494851e8117	8eeeb494b02abecd
 0x110167d0	src/Slayer/Engine/eGraphics/particles/FXParticleTemplate.cpp	?ResourceFree@TFXParticleTemplate@@SAXPAX@Z	FUNCTION	MATCH	100.00	100.00	100.00	b60480e8f4ca7b66175a501d352314c5633cac9a	df76a4a49adde60a
 0x11016810	src/Slayer/Engine/eGraphics/particles/FXParticleTemplate.cpp	?Resource_GetDependencies@TFXParticleTemplate@@SAXAAUTArchiveReadFile@@AAU?$TArray@UTFileDependency@@@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	b60480e8f4ca7b66175a501d352314c5633cac9a	17b8f1739b61a039
 0x11016a30	src/Slayer/Engine/eGraphics/particles/FXParticleTemplate.cpp	?GetOptionsList@TFXParticleCreationParams@@QAEXAAUTOptionsList@@@Z	STUB	MISSING	0.00	0.00	0.00	-	5d871b0d355d68d9
