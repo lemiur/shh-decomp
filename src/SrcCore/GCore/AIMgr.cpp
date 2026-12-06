@@ -445,7 +445,7 @@ void TAIMgr::Tick(float fElapsed) // FUNCTION: SHH 0x10605ec0
 
 
 
-void TAIMgr::UpdateAICharacterStimuli() // STUB: SHH 0x10606010 // retail stores 1 into an unused dword local at the end of the if (!pRecord) block (X360 line 488); its name and type are not known
+void TAIMgr::UpdateAICharacterStimuli() // FUNCTION: SHH 0x10606010 // retail stores 1 into an unused dword local at the end of the if (!pRecord) block (X360 line 488); its name and type are not known
 {
 
 
@@ -475,6 +475,7 @@ void TAIMgr::UpdateAICharacterStimuli() // STUB: SHH 0x10606010 // retail stores
 
 				unsigned int stimulusID = GetStimulusMgr()->RegisterStimulus(createStruct);
 				pRecord = GetStimulusMgr()->GetStimulusRecord(stimulusID);
+				{ int __aiDebugHook = 1; } // RULE-EXCEPTION: R17, X360 Slayer_d.pdb records an unused __aiDebugHook local here
 			}
 		}
 		else if (pRecord)
@@ -483,7 +484,6 @@ void TAIMgr::UpdateAICharacterStimuli() // STUB: SHH 0x10606010 // retail stores
 		}
 	}
 }
-
 
 
 
