@@ -119,7 +119,7 @@ struct IInvestigation : public ITriggerBound /* +0x0 */ {
 	bool IsSwipeInitiated(); // shv_iinvestigation.cpp:1866
 	bool IsInvitingToFocusPoint() { return m_eState == INVESTIGATION_STATE_INVITE_TO_ACTION_POINT || m_eState == INVESTIGATION_STATE_INVITATION_TO_ACTION_POINT_STANDS; } // shv_iinvestigation.h:105
 	bool IsOverInteractionTarget() { return IsInvitingToFocusPoint() || m_eState == INVESTIGATION_STATE_WAIT_FOR_ACTION; } // shv_iinvestigation.h:107
-	bool IsPuzzleActive(); // shv_iinvestigation.h:110
+	bool IsPuzzleActive() { return m_eState == INVESTIGATION_STATE_BEGIN_FIRST_PERSON || m_eState == INVESTIGATION_STATE_WAIT_FOR_FIRST_PERSON || m_eState == INVESTIGATION_STATE_LOOK_FOR_ACTION_POINTS || m_eState == INVESTIGATION_STATE_INVITE_TO_ACTION_POINT || m_eState == INVESTIGATION_STATE_INVITATION_TO_ACTION_POINT_STANDS || m_eState == INVESTIGATION_STATE_FP_CONSUME_ACTION || m_eState == INVESTIGATION_STATE_PERFORM_ACTION || m_eState == INVESTIGATION_STATE_WAIT_FOR_ACTION || m_eState == INVESTIGATION_STATE_PERFORM_PUZZLE_CONTROLLER_ACTION || m_eState == INVESTIGATION_STATE_WAIT_FOR_PUZZLE_CONTROLLER_ACTION; } // shv_iinvestigation.h:110 // FUNCTION: SHH 0x10e96b90
 	void SetPerformAction(bool bPerformAction); // shv_iinvestigation.cpp:2192
 	virtual void ReceiveMessage(int MessageId, TScriptMessage* pScriptMessage); // vtbl slot 157, shv_iinvestigation.cpp:2201
 	IInvestigationPuzzleController* GetPuzzleController() { return m_PuzzleController.GetPtr(); } // shv_iinvestigation.h:126
