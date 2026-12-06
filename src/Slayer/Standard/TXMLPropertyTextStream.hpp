@@ -380,7 +380,7 @@ template <class T, class Factory> inline void TXMLPropertyTextStreamWriter::XML_
 
 
 
-
-
+inline bool TXMLPropertyTextStreamReader::XML_ChildValueExists(TXMLPropertyFormatter& f, const char* elementName) { return FindChild(elementName, 0, 0) != 0; }
+inline bool TXMLPropertyTextStreamWriter::XML_ChildValueExists(TXMLPropertyFormatter& f, const char* elementName) { return true; }
 
 #endif
