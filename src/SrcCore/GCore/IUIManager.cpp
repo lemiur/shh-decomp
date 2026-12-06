@@ -30,7 +30,7 @@ namespace _UI { struct TUIFont; }
 #include "TFontManager.h"
 #include "../../Slayer/Engine/eGraphics/system/RndDisplayManager.h"
 #include "XMLDataLoader.h"
-
+#include "../../SrcSilentHill/GGame_SilentHill/SHV_Main.h"
 
 
 
@@ -1778,18 +1778,18 @@ void _UI::IUIManager::RenderTexture(_UI::TUIAdvancedRenderParameters& params) //
 		TRndImm::End();
 	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
+void _UI::IUIManager::EnableCursor() // FUNCTION: SHH 0x107d27d0
+{
+	bool bShowCursor = (IStandard->base.pIF->pDynamicParams->inputstream == 0) ||
+		static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled() ||
+		(TManager_SilentHill::GameMode() == GAMEMODE_Shell) ||
+		(GetScreenList()->GetCurrentScreen()->GetName() == TIDStringLiteral("ControllerControlsScreen"));
+	if (bShowCursor)
+	{
+		GetController(TIDStringLiteral("ShowCursor"))->Trigger(0);
+		static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->EnableCursor(true);
+	}
+}
 
 
 void _UI::IUIManager::DisableCursor() // FUNCTION: SHH 0x107d29f0

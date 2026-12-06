@@ -146,11 +146,11 @@ TRndVFXHeatHaze::~TRndVFXHeatHaze() // FUNCTION: SHH 0x1115f9a0
 
 
 
-void TRndVFXHeatHaze::PreCacheResources() // STUB: SHH 0x1115fa00 // The texture precache unwind funclet and temporary lifetime still differ.
+void TRndVFXHeatHaze::PreCacheResources() // FUNCTION: SHH 0x1115fa00
 {
-	TFileName name("perlin2dnoise_octaves", LOWERCASE);
-	TResourceManager* pRes = IStandard->base.pIF->Res();
-	gs_pPerlinTexture.m_pResBase = pRes->PreCache(TIDString(name.GetFile(REMOVE_EXT)), RESOURCETYPE_TEXTURE, 0);
+	IStandard->base.pIF->Res()->PreCache(gs_pPerlinTexture, "perlin2dnoise_octaves", RESOURCETYPE_TEXTURE, 0);
+
+
 }
 
 

@@ -67,7 +67,7 @@ static const char* s_resourceFlagNames[15] = {
 	"resourceflag_missing", "resourceflag_ignore", "resourceflag_dead",
 	"resourceflag_nofailmessage", "resourceflag_noautoload", "resourceflag_xboxcompressed"
 };
-
+TResourceManager* s_pResMgr;
 
 
 
@@ -3483,7 +3483,7 @@ bool TResourceManager::QueryRegisterAssetType(unsigned int type, bool& canBeImme
 
 
 
-// STUB: SHH 0x10f1bb40 TResourceManager::TResourceManager(TResourceManager::EResourceManagerMode eResourceManagerMode, unsigned int platform) // Open. The constructor still needs the PC pack-mode option offsets and the packed global-resource preload sequence.
+
 
 
 
@@ -4007,6 +4007,112 @@ bool TResourceManager::QueryPath(const char* pResName, unsigned int type, TFileN
 
 
 
+TResourceManager::TResourceManager(TResourceManager::EResourceManagerMode eResourceManagerMode, unsigned int platform) // FUNCTION: SHH 0x10f1bb40
+	: m_numResources(0), m_isPrecaching(true), m_bIsGlobalPreCachePhase(true), m_levelPakHandle(0)
+	, m_refinementCategory(0), m_pTree(0), m_bGameReinitializing(true), m_pSlayEdStreamingCacheManager(0)
+	, m_loadComplete(false), m_debugLock(false), m_eResourceManagerMode(eResourceManagerMode), m_unlocking(false)
+	, m_fnQueryLooseAssetPath(0), m_pResPreLoadCallback(0), m_pResPostLoadCallback(0)
+	, unk142844(0), unk142884(0), unk1428C4(0), unk142904(false), unk142905(false), unk142906(false)
+	, m_suspendStreamingCount(1), m_numStreamGroups(0)
+{
+	Mem_PushCategory("Resource manager", MEMORYGROUP_PROGRAMMING);
+	s_pResMgr = this;
+	CreateCompressionBuffers();
+	MemSet(m_pDefaultResource, 0, sizeof(m_pDefaultResource));
+	MemSet(m_nStackSegment, 0, sizeof(m_nStackSegment));
+	if (!platform)
+		platform = RESOURCEFLAG_PLATFORM_PC;
+	m_platform = platform;
+	if (m_eResourceManagerMode != eToolDebug)
+	{
+		TTimerManager::PushTimer(__FILE__, __LINE__, "AssetTree");
+		m_pTree = static_cast<PackageSystem::TAssetTree*>(LoadAssetTree(m_pTree, m_platform));
+		TTimerManager::PopTimer(__FILE__, __LINE__);
+	}
+	MemSet(m_dLoadTime, 0, sizeof(m_dLoadTime));
+	MemSet(m_dLoadCount, 0, sizeof(m_dLoadCount));
+	MemSet(m_dLoadBytes, 0, sizeof(m_dLoadBytes));
+	s_clocksStart = TTimerManager::GetClocks();
+	m_resourceHash.SetDivisor(101);
+	s_pIOSyncEvent = new TSynchronizationEvent(true, true);
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->setPackMode)
+	{
+		const TString& allFiles = IStandard->base.pIF->pStaticParams->strLooseAssetFiles;
+		allFiles.GetDelimited(s_looseAssetFiles, ',', false);
+		if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->strLevelName.GetBufPtr())
+		{
+			TString reportName("resmgrout-");
+			reportName.Append(IStandard->base.pIF->pStaticParams->strLevelName);
+			reportName.Append(".txt");
+			m_debugOut = StdFile::Open(CreateAccess, reportName.GetBufPtr(), false);
+		}
+		else
+			m_debugOut = StdFile::Open(CreateAccess, "resmgrout.txt", false);
+		s_pAlignedReadBuffer = new unsigned char[PACKED_ASSET_PAD_BYTES];
+		TFileName pakFile("Pak\\PC\\global.pak", LOWERCASE);
+		ReadPakFile(pakFile, PakFileType_Global);
+		m_globalPakHandle = StdFile::Open(ReadAccess, pakFile.GetFullFilePath(), false);
+		m_isPrecaching = false;
+		m_bIsGlobalPreCachePhase = false;
+		RegisterAssetTypeAsRawData(RESOURCETYPE_XML);
+		for (unsigned int i = 0; i < m_numResources; ++i)
+		{
+			TResource_Base* pResource = &m_resources[i];
+			unsigned int flags = pResource->m_flags;
+			if (pResource->m_lockCount || pResource->m_pData)
+				continue;
+			if (flags & RESOURCEFLAG_FORCE_LOOSE)
+				continue;
+			if (pResource->m_type != RESOURCETYPE_XML)
+				continue;
+			if (flags & 0x400)
+				continue;
+			if (!pResource->m_pakFilePos)
+				continue;
+			BeginStreamGroup(pResource->m_streamGroup);
+			Lock(pResource, 0);
+			EndStreamGroup();
+		}
+	}
+	else
+		m_debugOut = 0;
+	Mem_PopCategory("Resource manager");
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -4023,10 +4129,7 @@ bool TResourceManager::QueryIsResourceAddress(const void* pData, unsigned int ty
 			return true;
 	}
 	return false;
-
 }
-
-
 const char* TResourceManager::QueryResourceTypeExtension(unsigned int type) // FUNCTION: SHH 0x10f1dab0
 {
 	if (m_pTree)
@@ -4034,34 +4137,16 @@ const char* TResourceManager::QueryResourceTypeExtension(unsigned int type) // F
 	Abort("NYI");
 	return 0;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 bool TResourceManager::QueryTypeFromExtension(const char* pszExt, unsigned int& type) // FUNCTION: SHH 0x10f1dbb0
 {
 	if (m_pTree)
 		return m_pTree->QueryTypeExt(pszExt, type);
 	return false;
 }
-
-
-
 bool TResourceManager::QueryResourceExists(const TFileName& fullName, unsigned int type) // FUNCTION: SHH 0x10f1dbf0
 {
 	if (!m_pTree && !m_fnQueryLooseAssetPath)
 		Abort("NYI");
-
 	bool bFound = false;
 	if (m_pTree)
 		bFound = m_pTree->QueryAssetExists(fullName.GetFile(REMOVE_EXT), type);
@@ -4069,13 +4154,6 @@ bool TResourceManager::QueryResourceExists(const TFileName& fullName, unsigned i
 		bFound = m_fnQueryLooseAssetPath(fullName.GetFile(REMOVE_EXT), type, 0);
 	return bFound;
 }
-
-
-
-
-
-
-
 bool TResourceManager::QueryResourceNameFromData(TFileName& output, void* pData, unsigned int type) // FUNCTION: SHH 0x10f1dcf0
 {
 	for (unsigned int i = 0; i < m_numResources; ++i)
@@ -4088,18 +4166,6 @@ bool TResourceManager::QueryResourceNameFromData(TFileName& output, void* pData,
 	}
 	return false;
 }
-
-
-
-
-
-
-
-
-
-
-
-
 TMemoryGroup TResourceManager::QueryMemoryCategoryFromResourcePath(const char* pPath) // FUNCTION: SHH 0x10f1dda0
 {
 	TMemoryGroup group = MEMORYGROUP_UNCATEGORIZED;
@@ -4112,17 +4178,6 @@ TMemoryGroup TResourceManager::QueryMemoryCategoryFromResourcePath(const char* p
 		group = MEMORYGROUP_ENVIRONMENT_ART;
 	return group;
 }
-
-
-
-
-
-
-
-
-
-
-
 bool TResourceManager::QueryResourceMemCategory(const char* pPath, char* pCategoryName, TMemoryGroup& MemGroup) // FUNCTION: SHH 0x10f1de50
 {
 	MemGroup = MEMORYGROUP_UNCATEGORIZED;
@@ -4136,82 +4191,27 @@ bool TResourceManager::QueryResourceMemCategory(const char* pPath, char* pCatego
 	}
 	return bFound;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 TWarningCategory TResourceManager::GetCurrentDeparthmentWarningCategory(TWarningCategory defaultCat) // FUNCTION: SHH 0x10f1dfe0
 {
 	if (m_dWarningCategory.Length())
 		return m_dWarningCategory[m_dWarningCategory.Length() - 1];
 	return defaultCat;
 }
-
-
 void TResourceManager::_MissingAsset(const TIDString& name, unsigned int type, unsigned int flags) // FUNCTION: SHH 0x10f1e030
 {
 	if (flags & RESOURCEFLAG_SILENT)
 		return;
-
 	TWarningCategory category = WARNING_Programming;
 	if (m_dWarningCategory.Length())
 		category = m_dWarningCategory[m_dWarningCategory.Length() - 1];
 	Warning(category, TString("Couldn't load resource '%s' (extension=%s, type=%d)",
 		name.ToCharPtr(), QueryResourceTypeExtension(type), type));
 }
-
-
-
-
-
-
-
-
-
-
-
-
 void TResourceManager::_StdText_Unload(void* pData) // FUNCTION: SHH 0x10f1e2b0
 {
 	if (pData != &TTextReader::s_NullReader)
 		delete static_cast<TTextReader*>(pData);
 }
-
-
-
-
 void TResourceManager::Reset() // FUNCTION: SHH 0x10f1c4e0
 {
 
@@ -5420,12 +5420,8 @@ int AdjustTextureSizeForDownresing(int nSize, TSYTImageHeader& header) // STUB: 
 	{
 		if (skippedFirst && i == 0)
 		{
-			unsigned int w = header.m_Width >> i;
-			if (w < 8)
-				w = 8;
-			unsigned int h = header.m_Height >> i;
-			if (h < 8)
-				h = 8;
+			unsigned int w, h;
+			header.ComputeMipmapDim(i, &w, &h);
 			unsigned int pitch;
 			switch (header.m_DataType)
 			{
@@ -5449,12 +5445,8 @@ int AdjustTextureSizeForDownresing(int nSize, TSYTImageHeader& header) // STUB: 
 		}
 		else if (nLevelsSkipped && static_cast<int>(nLevelsSkipped - i) > 0)
 		{
-			unsigned int w = header.m_Width / 1;
-			if (w < 8)
-				w = 8;
-			unsigned int h = header.m_Height / 1;
-			if (h < 8)
-				h = 8;
+			unsigned int w, h;
+			header.ComputeMipmapDim(0, &w, &h);
 			unsigned int pitch;
 			switch (header.m_DataType)
 			{
@@ -5473,7 +5465,7 @@ int AdjustTextureSizeForDownresing(int nSize, TSYTImageHeader& header) // STUB: 
 				break;
 			}
 			pitch = static_cast<unsigned int>(pitch * pow(2.0, static_cast<double>(nLevelsSkipped - i)));
-			h *= pow(2.0, static_cast<double>(nLevelsSkipped - i));
+			h = static_cast<unsigned int>(h * pow(2.0, static_cast<double>(nLevelsSkipped - i)));
 			nSize -= pitch * h;
 		}
 	}
@@ -5490,7 +5482,7 @@ void __stdcall XMemDestroyCompressionContext(void* Context);
 long __stdcall XMemCompress(void* Context, void* pDestination, unsigned long* pDestSize, const void* pSource, unsigned long SrcSize);
 }
 
-TResourceManager* s_pResMgr;
+// TResourceManager* s_pResMgr moved to top of unit.
 
 bool CreateXBox360CompressedFile(unsigned short, TString& strInFile, TString& strOutFile) // FUNCTION: SHH 0x10f173d0
 {

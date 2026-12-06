@@ -1208,7 +1208,7 @@ TRGBA TCineFadeList::GetFade(float fTime) // FUNCTION: SHH 0x107a5880
 	return aReturn;
 }
 
-TCinematic::TCinematic() // STUB: SHH 0x107a5a00 // The inlining decisions for the embedded list constructors and their unwind referents still differ.
+TCinematic::TCinematic() // FUNCTION: SHH 0x107a5a00
 {
 	m_isLocalIdentity = false;
 	m_noScalePresent = false;
@@ -1247,44 +1247,42 @@ TCinematic::TCinematic() // STUB: SHH 0x107a5a00 // The inlining decisions for t
 	m_aCineListList.Add(&m_aCineAlphaScaleList);
 }
 
+TCinematic::TCinematic(const TCinematic& aCinematic) // FUNCTION: SHH 0x107a64a0
+{
+	m_isLocalIdentity = false;
+	m_noScalePresent = false;
 
+	m_firstEventTime = aCinematic.m_firstEventTime;
+	m_lastEventTime = aCinematic.m_lastEventTime;
 
+	m_pCineEventData = 0;
+	m_bInvertRotations = aCinematic.m_bInvertRotations;
 
+	m_aCineListList.Add(&m_aCinePositionList);
+	m_aCineListList.Add(&m_aCineOrientationList);
+	m_aCineListList.Add(&m_aCineLocalRotationList);
+	m_aCineListList.Add(&m_aCineScaleList);
+	m_aCineListList.Add(&m_aCineFOVList);
+	m_aCineListList.Add(&m_aCineFadeList);
+	m_aCineListList.Add(&m_aCineTimeScaleList);
+	m_aCineListList.Add(&m_aCineAlphaList);
+	m_aCineListList.Add(&m_aCineAnimationTriggerList);
+	m_aCineListList.Add(&m_aCineEventList);
+	m_aCineListList.Add(&m_aCineDiffusePositionList);
+	m_aCineListList.Add(&m_aCineDiffuseRotationList);
+	m_aCineListList.Add(&m_aCineDiffuseScaleList);
+	m_aCineListList.Add(&m_aCineSpecularPositionList);
+	m_aCineListList.Add(&m_aCineSpecularRotationList);
+	m_aCineListList.Add(&m_aCineSpecularScaleList);
+	m_aCineListList.Add(&m_aCineNormalPositionList);
+	m_aCineListList.Add(&m_aCineNormalRotationList);
+	m_aCineListList.Add(&m_aCineNormalScaleList);
+	m_aCineListList.Add(&m_aCineAlphaPositionList);
+	m_aCineListList.Add(&m_aCineAlphaRotationList);
+	m_aCineListList.Add(&m_aCineAlphaScaleList);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	*this = aCinematic;
+}
 
 
 
@@ -2731,7 +2729,7 @@ TMatrix4 TCinematic::Mtx_GetLocal(float fTime) // FUNCTION: SHH 0x107aab00
 }
 // FUNCTION: SHH 0x107ade70 ?IsValidType@TCinePhaseEventList@@UAE_NH@Z
 // FUNCTION: SHH 0x107adec0 ?IsValidType@TCineInterpolatedEventList@@UAE_NH@Z
-// STUB: SHH 0x107adf10 ??0TCinePositionList@@QAE@XZ // Needs the original inline TKBPosSpline constructor and initialization boundary.
+// FUNCTION: SHH 0x107adf10 ??0TCinePositionList@@QAE@XZ
 // FUNCTION: SHH 0x107ae040 ?IsValidType@TCinePositionList@@UAE_NH@Z
 // FUNCTION: SHH 0x107ae060 ?GetName@TCinePositionList@@UAEPBDXZ
 // FUNCTION: SHH 0x107ae080 ??_GTCinePositionList@@UAEPAXI@Z // Needs the original inline TKBPosSpline destruction boundary.
@@ -2965,7 +2963,7 @@ void TCinematic::UpdateLargestSingleEventCount() // FUNCTION: SHH 0x107a8bd0
 }
 
 
-// STUB: SHH 0x107a64a0 ??0TCinematic@@QAE@ABU0@@Z // Needs the original event traversal, interpolation, or timeline state updates.
+
 TCinematic& TCinematic::operator=(const TCinematic& aCinematic) // FUNCTION: SHH 0x107a73e0
 {
 	m_isLocalIdentity = false;

@@ -10,28 +10,13 @@
 TMatrix4* TRainParticles::s_particleGrid;
 // GLOBAL: SHH 0x11e97e60
 TRainParticleSystem* s_pRainParticleSystem;
+// GLOBAL: SHH 0x11e97e64
+TVectorP TRainParticles::s_lastGridPos;
 #include "../VisualHints/RndVisualHint_RainSplash.h"
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "rndWeatherMgr.h"
+#include "../system/RndDisplayManager.h"
+#include "../../../Standard/StdTimer.h"
+struct TParticleStream { TVectorP m_vPosition; float m_size; unsigned int m_vColor; unsigned int m_normal_frame; unsigned int m_velocity; short m_vRotation; short m_vAspect; };
 
 
 
@@ -100,39 +85,77 @@ void TRainParticleSystem::Reset() // FUNCTION: SHH 0x11182a80
 	}
 	pParticle->m_vNext = 0;
 }
-TRainParticleSystem::TRainParticleSystem(const unsigned short availableParticles) // STUB: SHH 0x11182b20 // Particle-pool allocation, element initialization, and freelist wiring remain incomplete.
+
+TRainParticleSystem::TRainParticleSystem(const unsigned short availableParticles) // FUNCTION: SHH 0x11182b20
 {
-	// The rain particle allocation, initialization and free-list setup need recovery.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_numParticlesAllocated = availableParticles;
+	const int partSize = availableParticles * sizeof(TVelocitySpriteParticle);
+	char* pParticleMem = static_cast<char*>(__Mem_Allocate(partSize, 128, __FILE__, __LINE__));
+	m_pParticlesBase = pParticleMem; TVelocitySpriteParticle* particle = reinterpret_cast<TVelocitySpriteParticle*>(pParticleMem); m_pParticles = particle;
+	for (int i = 0; i < availableParticles; ++i) { particle->m_vRotation = 0; particle->m_vAspect = 64; particle->m_vFrame = 0; particle->m_vLifeLeft = -1.0f; particle->m_vNext = particle + 1; ++particle; }
+	(--particle)->m_vNext = 0; m_vFreeHead = m_pParticles; m_pMaterials = 0; m_pNext = s_pSystems; s_pSystems = this; SystemRenderFunc = TPointSpriteParticle::RenderParticles;
+	m_speed = 400.0f;
+	if (!TRainParticles::s_particleGrid)
+		TRainParticles::s_particleGrid = new TMatrix4[43];
+	{
+		TSimpleParticle* pParticle = m_pParticles;
+		while (pParticle) {
+			pParticle->m_vColor.Set(255, 255, 255, 255);
+			pParticle->m_vSize = 48;
+			pParticle->m_vRotation = 0x8000;
+			pParticle->m_vAspect = 0x200;
+			pParticle = pParticle->m_vNext;
+		}
+	}
+	SystemRenderFunc = TRainParticles::RenderParticles;
+	for (int i = 0; i < 43; ++i) TRainParticles::s_particleGrid[i].Identity();
+	TRainParticles::s_lastGridPos = TVectorP(-9999.0f, -9999.0f, -9999.0f);
 }
 
 
-void TRainParticleSystem::Update(const float elapsedTime) // STUB: SHH 0x11182dc0 // Active-list traversal, particle integration, and expiry removal remain incomplete.
+
+
+
+
+
+
+
+void TRainParticleSystem::Update(const float elapsedTime) // FUNCTION: SHH 0x11182dc0
 {
-	// The particle integration and expiration traversal need recovery.
+	TTimerManager::PushTimer(__FILE__, __LINE__, "RainUpdate");
+	float partSpeed = m_speed * elapsedTime;
+	TSimpleParticleMaterial* pMaterialGroup = m_pMaterials;
+	while (pMaterialGroup) {
+		if (pMaterialGroup->m_bEnabled) {
+			TSimpleParticle* pSimpleParticle = pMaterialGroup->m_pUsedHead; TSimpleParticle** ppParticle = &pMaterialGroup->m_pUsedHead; int particleCount = pMaterialGroup->m_vParticlesUsed;
+			TRndImmStream& vertices = pMaterialGroup->m_pRenderable->GetStream(IMMSTREAM_CONTROL);
+			if (vertices.Lock(0, -1)) {
+				while (pSimpleParticle) {
+					const float timeLeft = pSimpleParticle->m_vLifeLeft - elapsedTime; TSimpleParticle* pNextParticle = pSimpleParticle->m_vNext;
+					if (timeLeft >= 0.0f) {
+						pSimpleParticle->m_vLifeLeft = timeLeft; ppParticle = &pSimpleParticle->m_vNext;
+						TVelocitySpriteParticle* pParticle = static_cast<TVelocitySpriteParticle*>(pSimpleParticle);
+						{
+							const float vx = pParticle->m_vVelocity.x * partSpeed; const float vy = pParticle->m_vVelocity.y * partSpeed; const float vz = pParticle->m_vVelocity.z * partSpeed;
+							pParticle->m_vPosition.x += vx; pParticle->m_vPosition.y += vy; pParticle->m_vPosition.z += vz;
+							TVectorP normal = pParticle->m_vVelocity; TColor& col = pParticle->m_vColor; normal.Normalize();
+							TParticleStream pcontrol; pcontrol.m_vPosition = pParticle->m_vPosition; pcontrol.m_size = pParticle->m_vSize / 32.0;
+							pcontrol.m_vColor = (col.a << 24) | (col.b << 16) | (col.g << 8) | col.r; pcontrol.m_normal_frame = 0;
+							pcontrol.m_velocity = (static_cast<unsigned char>(normal.z * 127.0 + 128.0) << 16) | (static_cast<unsigned char>(normal.y * 127.0 + 128.0) << 8) | static_cast<unsigned char>(normal.x * 127.0 + 128.0);
+							pcontrol.m_vAspect = pParticle->m_vAspect; vertices.SetData(&pcontrol); vertices.Next();
+						}
+					} else { *ppParticle = pNextParticle; pSimpleParticle->m_vLifeLeft = -1.0f; pSimpleParticle->m_vNext = m_vFreeHead; m_vFreeHead = pSimpleParticle; --particleCount; }
+					pSimpleParticle = pNextParticle;
+				}
+				vertices.Unlock();
+			}
+			pMaterialGroup->m_ppUsedHead = ppParticle; pMaterialGroup->m_vParticlesUsed = particleCount;
+		}
+		pMaterialGroup = pMaterialGroup->m_pNextInSystem;
+	}
+
+
+	TTimerManager::PopTimer(__FILE__, __LINE__);
 
 
 
@@ -346,30 +369,6 @@ void TRainParticles::RenderParticles(TSimpleParticleMaterial* pMaterial, TRndCam
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 
@@ -384,18 +383,20 @@ void TRainParticles::RenderParticles(TSimpleParticleMaterial* pMaterial, TRndCam
 
 
 
-TRndWeatherRain::TRndWeatherRain() // STUB: SHH 0x11183970 // Weather-resource ownership and the launch parameter defaults remain incomplete.
+TRndWeatherRain::TRndWeatherRain() // FUNCTION: SHH 0x11183970
+	: m_speed(500.0f), m_accumulatedTime(0.0f), m_fovMultiplier(1.25f), m_depthMultiplier(1.25f),
+	  m_colorHead(0.53125f, 0.53125f, 0.5625f), m_alphaHead(0.8f),
+	  m_colorTail(0.53125f, 0.53125f, 0.5625f), m_alphaTail(0.8f)
 {
-	// The rain resource initializers and launch defaults need recovery.
-
-
-
-
-
-
-
-
-
+	m_numParticles = 704;
+	m_rainDropDiffuseTexture.m_pResBase = TResource<TRndTexture>().GetResourceBase();
+	m_rainDropNormalTexture.m_pResBase = TResource<TRndTexture>().GetResourceBase();
+	m_enable = false;
+	m_numToLaunch = 0.0f;
+	m_force = true;
+	m_pMaterial.m_pResBase = TResource<TRndMaterial>().GetResourceBase();
+	m_pParticleMaterial = 0;
+	m_pOcclusionHint = 0;
 }
 
 
@@ -560,10 +561,111 @@ bool TRndWeatherRain::Render() // FUNCTION: SHH 0x11183f60
 }
 
 
-bool TRndWeatherRain::Tick(const TMatrix4& cameraMatrix, float elapsedTime) // STUB: SHH 0x11183fc0 // Weather bounds, rain density, and the particle-spawn loop remain incomplete.
+
+bool TRndWeatherRain::Tick(const TMatrix4& cameraMatrix, float elapsedTime) // FUNCTION: SHH 0x11183fc0
 {
-	// The rain density, weather bounds and particle spawn loop need recovery.
-	return false;
+	if (!m_rainDropDiffuseTexture.IsPtrValid() || !m_enable || !m_pParticleMaterial)
+		return false;
+	if (!UpdateVolume(cameraMatrix, elapsedTime))
+		return false;
+	if (!m_force && m_pParticleMaterial->GetNumParticlesUsed() == 0)
+	{
+		m_enable = false;
+		m_force = true;
+		TurnOff();
+		return true;
+	}
+	m_pOcclusionHint->SetGridCenter(cameraMatrix.rl);
+	m_pOcclusionHint->SetBlockableFlags(m_bBlockableByGeometry ? 0xd : 0);
+	TTimerManager::PushTimer(__FILE__, __LINE__, "RainTick");
+	m_pParticleMaterial->Enable(true);
+	TRndDisplayManager::RequestBlurredBackBufferBands();
+	const float intensity = g_pRndWeatherMgr->GetIntensity();
+	m_numToLaunch += elapsedTime * 704.0f * intensity;
+	int particlesToSpawn = static_cast<int>(m_numToLaunch);
+	m_numToLaunch -= static_cast<float>(particlesToSpawn);
+	if (!m_force)
+		particlesToSpawn = 0;
+	if (particlesToSpawn > 0)
+	{
+		TVector vWind;
+		vWind = g_pRndWeatherMgr->GetWind();
+		TVector vPartVel;
+		vPartVel.x = vWind.x;
+		vPartVel.y = -1.0f;
+		vPartVel.z = vWind.z;
+		while (particlesToSpawn--)
+		{
+			TVelocitySpriteParticle* pParticle = static_cast<TVelocitySpriteParticle*>(m_pParticleMaterial->SpawnNewParticle());
+			if (!pParticle)
+				break;
+			pParticle->m_vLifeLeft = TRndWeatherManager::RandInRange(0.9f, 1.1f);
+			pParticle->m_vPosition.x = TRndWeatherManager::RandInRange(-128.0f, 128.0f);
+			pParticle->m_vPosition.y = TRndWeatherManager::RandInRange(350.0f, 400.0f);
+			pParticle->m_vPosition.z = TRndWeatherManager::RandInRange(-128.0f, 128.0f);
+			pParticle->m_vVelocity = vPartVel;
+		}
+	}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+	m_splash.Tick(cameraMatrix, elapsedTime);
+	return true;
 
 
 

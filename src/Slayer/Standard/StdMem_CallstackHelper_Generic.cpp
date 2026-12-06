@@ -333,122 +333,123 @@ void TStdMem_CallstackHelper::SaveStackTrace(void** pAddresses, unsigned int nCa
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void TStdMem_CallstackHelper::WriteNodeStackTrace(void* hFile, TMemCategoryNode* pNode) // STUB: SHH 0x10cb4600 // Needs the PC symbol path, stack walker, or map-file formatting.
+void TStdMem_CallstackHelper::WriteNodeStackTrace(void* hFile, TMemCategoryNode* pNode) // FUNCTION: SHH 0x10cb4600
 {
+	ASSERT(hFile);
+	ASSERT(pNode);
 
+	SYMBOL_INFO* pSymbol = 0;
+	char* funcName = 0;
+	unsigned int nLine = 0;
+	const char* szFile = 0;
+	char szText[512] = { 0 };
+	DWORD writeCount = 0;
+	char symMem[sizeof(SYMBOL_INFO) + 255];
+	pSymbol = reinterpret_cast<SYMBOL_INFO*>(symMem);
+	memset(pSymbol, 0, sizeof(symMem));
+	pSymbol->SizeOfStruct = sizeof(SYMBOL_INFO);
+	pSymbol->MaxNameLen = 256;
+	IMAGEHLP_LINE64 lineInfo;
+	memset(&lineInfo, 0, sizeof(lineInfo));
+	lineInfo.SizeOfStruct = sizeof(IMAGEHLP_LINE64);
+	DWORD lineDisplacement;
+	DWORD64 ullDisplacement;
 
+	sprintf(szText, "Seq id 0, Cat n/a, Call stack with %d entries:\r\n", 15);
+	WriteFile(hFile, szText, StrLen(szText), &writeCount, 0);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (unsigned int i = 0; i < 15; ++i)
+	{
+		if (!pNode->callstackData.callstackAddresses[i])
+			break;
+		DWORD64 addr = reinterpret_cast<int>(pNode->callstackData.callstackAddresses[i]);
+		nLine = 0;
+		szFile = 0;
+		funcName = 0;
+		if (pSymGetLineFromAddr64(m_process, addr, &lineDisplacement, &lineInfo))
+		{
+			if (strstr(lineInfo.FileName, "afxmem.cpp") ||
+				strstr(lineInfo.FileName, "dbgheap.c") ||
+				strstr(lineInfo.FileName, "new.cpp") ||
+				strstr(lineInfo.FileName, "vld.cpp"))
+				continue;
+			nLine = lineInfo.LineNumber;
+			szFile = lineInfo.FileName;
+			if (!szFile)
+				continue;
+		}
+		if (pSymFromAddr(m_process, addr, &ullDisplacement, pSymbol))
+			funcName = pSymbol->Name;
+		MemSet(szText, 0, sizeof(szText));
+		sprintf(szText, "\t%08X: %s - %s(%d)\r\n", static_cast<unsigned int>(addr),
+			funcName ? funcName : "(function not available)",
+			szFile ? szFile : "(filename not available)",
+			nLine);
+		WriteFile(hFile, szText, StrLen(szText), &writeCount, 0);
+	}
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void TStdMem_CallstackHelper::LogLoadedModules() // FUNCTION: SHH 0x10cb49b0
 {

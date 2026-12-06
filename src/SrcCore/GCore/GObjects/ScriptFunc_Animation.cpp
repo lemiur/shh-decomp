@@ -26,15 +26,15 @@
 #include "../../GMesh/GMAnimMeshAHO.h"
 #include "../AIAttributes.h"
 static const double DEGREES_TO_RADIANS = 0.017453292f;
-
-
-
-
-
-
-
-
-
+#include "CharacterInventory.h"
+#include "IPickup.h"
+#undef GetObject
+struct TGTargeterTransform { TVector pos; TMatrix3 invRotation; };
+#include "StdBitField.h"
+#include "../AIAttackMgr.h"
+#include "../AIMgr.h"
+#include "../AIPathFinder.h"
+#define GTARGETMODE_COMBAT 0
 
 
 
@@ -325,16 +325,119 @@ int scripting::TScriptCharacter::GetNearestHomingBone(int target) // FUNCTION: S
 
 
 
-// STUB: SHH 0x105a2e80 ?L_CheckAttack@TScriptCharacter@scripting@@QAE_NAAUTAITrans@@PAUICharacter@@PBUTAttackEntry@@PBUTGTargetProspect@@MMABUTIDString@@H@Z // The transition and target-selection logic still needs reconstruction.
+bool scripting::TScriptCharacter::L_CheckAttack(TAITrans& trans, ICharacter* pChar, const TAttackEntry* pInfo, const TGTargetProspect* pProspect, float boostRange, float overrideMinRange, const TIDString& pTargetBone, int targetable) // FUNCTION: SHH 0x105a2e80
+{
+
+
+	ASSERTMSG(pProspect->type != GTARGETTYPE_NONE, "Internal Error - Target Type is NONE.");
+
+
+	IObject* pTarget = TGO::GetObject(pProspect->id, false);
+
+	if (!pTarget)
+	{
+		if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+			Log("Invalid Target.");
+		return false;
+	}
+
+	short boneIndex = -1;
+
+	if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+	{
+		if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+			Log(TString("Checking Attack against: %s", pTarget->GetScriptName()));
+	}
+
+	ICharacter* pTargetChar = 0;
+	TVector targetPos;
+	if (pProspect->type & GTARGETTYPE_CHARACTER)
+	{
+		pTargetChar = static_cast<ICharacter*>(pTarget);
+		targetPos = pTargetChar->GetAimAtPosition();
+	}
+	else
+	{
+		targetPos = pTarget->Mtx_GetPosition();
+	}
 
+	bool bIsAI = pChar->IsAIControlled();
 
+	if (pTarget)
+	{
+		if ((pProspect->type & GTARGETTYPE_BREAKABLE) && !(pInfo->flags & 0x2000000))
+		{
+			if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+				Log("We won't target the nearbye breakable because this move not flagged as 'HitObjects'.");
+			return false;
+		}
 
+		float angleCenter = static_cast<float>(pInfo->aiTrans.targetAngle * 360 / 256);
+		float angleRange = static_cast<float>(pInfo->aiTrans.arcLength);
+		float enemyFacingAngle = static_cast<float>(pInfo->aiTrans.enemyFacingAngle * 360 / 256);
+		float enemyFacingRange = static_cast<float>(pInfo->aiTrans.facingArcLength);
+		float minRange = static_cast<float>(pInfo->aiTrans.minRange);
+		if (!bIsAI)
+			minRange = static_cast<float>(pInfo->aiTrans.minPlayerRange);
+		if (overrideMinRange >= 0.0f)
+			minRange = overrideMinRange;
+		float maxRange = static_cast<float>(pInfo->aiTrans.maxRange) + boostRange;
+		float minVRange = static_cast<float>(pInfo->aiTrans.minVRange);
+		float maxVRange = static_cast<float>(pInfo->aiTrans.maxVRange);
+		if (minVRange == 0.0f && maxVRange == 0.0f)
+		{
+			minVRange = -32.0f;
+			maxVRange = 68.0f;
+		}
 
+		if (boostRange > 0.0f || !pTargetChar || pInfo->enemyCategories.IsZero() || pInfo->enemyCategories.IsSet(pTargetChar->pState->CurCategoryWithOverrides()))
+		{
+			if (!pTargetChar || pInfo->notEnemyCategories.IsZero() || !pInfo->notEnemyCategories.IsSet(pTargetChar->pState->CurCategoryWithOverrides()))
+			{
+				TVector targetFacing = pTarget->Mtx_GetWorld().rz;
 
+				bool bInAngle;
+				if (targetable & 4)
+				{
+					bInAngle = L_Target_IsInIntendedAngle(pChar, targetPos, angleCenter, angleRange);
+				}
+				else
+				{
+					const TVector& charPos = pChar->Mtx_GetPosition();
+					TVector toTarget(targetPos.x - charPos.x, targetPos.y - charPos.y, targetPos.z - charPos.z);
+					bInAngle = L_Target_IsInAngle(toTarget, angleCenter, angleRange) && L_Target_IsFacing(pChar, targetPos, targetFacing, enemyFacingAngle, enemyFacingRange);
+				}
 
+				if (pTargetChar && !pTargetChar->CanBeATarget())
+					bInAngle = false;
 
+				if (bInAngle)
+				{
+					bool bInBaseRange = L_Target_IsInRange(targetPos, minRange, static_cast<float>(pInfo->aiTrans.maxRange), minVRange, maxVRange, targetable);
+					const TVector& charPos = pChar->Mtx_GetPosition();
+					TVector toTarget(targetPos.x - charPos.x, targetPos.y - charPos.y, targetPos.z - charPos.z);
+					float distHorizSq = toTarget.LengthHorizSquared();
 
+					if (pTargetChar)
+					{
+						if (pTargetChar && pTargetChar->pState->NumHomingBones() != 0)
+						{
+							float closestDistHoriz;
+							float closestDeltaY;
+							short bone = L_GetClosestHomingBone(pChar, pTargetChar, closestDistHoriz, closestDeltaY);
+							if (bone != -1)
+							{
+								if (closestDeltaY < maxVRange && closestDeltaY > minVRange && closestDistHoriz > minRange && closestDistHoriz < maxRange)
+									trans.bValidRange = true;
+								else
+									trans.bValidRange = false;
 
+								distHorizSq = closestDistHoriz * closestDistHoriz;
+								bInBaseRange = (closestDistHoriz <= static_cast<float>(pInfo->aiTrans.maxRange));
+								boneIndex = bone;
+							}
+							else
+							{
 
 
 
@@ -397,222 +500,119 @@ int scripting::TScriptCharacter::GetNearestHomingBone(int target) // FUNCTION: S
 
 
 
+								ASSERTMSG(bone != -1, "WTF? This should never happen!");
+								trans.bValidRange = false;
+								bInBaseRange = false;
+							}
+						}
+						else
+						{
+							trans.bValidRange = L_Target_IsInRange(targetPos, minRange, maxRange, minVRange, maxVRange, targetable);
+						}
 
+						if (bInBaseRange && pTargetChar->pState->IsCurCategory(7) && pTargetChar->pState->m_pScriptData->m_pTargetHomer->IsHoming())
+							bInBaseRange = false;
+					}
+					else
+					{
+						trans.bValidRange = L_Target_IsInRange(targetPos, minRange, maxRange, minVRange, maxVRange, targetable);
+					}
 
+					trans.minRange = minRange;
+					trans.maxRange = maxRange;
+					trans.minVertRange = minVRange;
+					trans.maxVertRange = maxVRange;
 
+					if (trans.bValidRange)
+					{
+						L_SetupHomingFromAttack(trans.homing, pProspect->id, pInfo, boneIndex);
+					}
 
+					trans.homing.distance = -1;
+					bool bForceScoot = pInfo->enemyCategories.IsSet(17, 14);
+					if (pInfo->aiTrans.homing.scootDistance >= 0 && bInBaseRange)
+					{
+						float distHoriz = sqrtf(distHorizSq);
+						if (bIsAI || bForceScoot || (pInfo->flags & 0x80000) || distHoriz > static_cast<float>(pInfo->aiTrans.homing.scootDistance))
+						{
+							trans.homing.distance = pInfo->aiTrans.homing.scootDistance;
+							if (pInfo->aiTrans.homing.maxScootMove >= 0)
+							{
+								float delta = distHoriz - static_cast<float>(trans.homing.distance);
+								float excess = ((delta < 0.0f) ? -delta : delta) - static_cast<float>(pInfo->aiTrans.homing.maxScootMove);
+								if (delta > static_cast<float>(pInfo->aiTrans.homing.maxScootMove))
+								{
+									trans.homing.distance += static_cast<short>(excess);
+								}
+								else if (delta < static_cast<float>(-pInfo->aiTrans.homing.maxScootMove))
+								{
+									trans.homing.distance -= static_cast<short>(excess);
+								}
+							}
+						}
+					}
 
+					if (trans.bValidRange && bInAngle)
+					{
+						if (pTargetChar && !pInfo->enemyClasses.IsEmpty())
+						{
+							bool bClassMatch = false;
+							TArray<TString> dList;
+							pInfo->enemyClasses.GetDelimited(dList, ',', false);
+							for (int i = 0; i < dList.Length() && !bClassMatch; ++i)
+							{
+								for (int j = 0; j < pTargetChar->m_script->GetClassificationList().Length() && !bClassMatch; ++j)
+								{
+									if (StrICmp(*pTargetChar->m_script->GetClassificationList().At(j), *dList.At(i)) == 0)
+										bClassMatch = true;
+								}
+							}
+							if (!bClassMatch)
+							{
+								if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+									Log(TString("This move has the requirement that the enemy be of type: %s. However, the enemy is a %s.", *pInfo->enemyClasses, pTargetChar->GetScriptName()));
+								return false;
+							}
+						}
 
+						if (bInAngle)
+							return true;
+					}
+					else
+					{
+						if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+							Log("This is a player controlled character and the move is not in range.");
+						return false;
+					}
+				}
 
+				if (!bInAngle)
+				{
+					if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+						Log(TString("The target is not in the specified facing direction %.2f and fov %.2f.", angleCenter, angleRange));
+					return false;
+				}
+			}
+		}
+		else
+		{
+			if (!pInfo->enemyCategories.IsZero() && !pTargetChar->pState->IsCurCategory(pInfo->enemyCategories))
+			{
+				if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+					Log("The attack table has enemy category requirements which don't match the enemy's category, so we can't do this move.");
+				return false;
+			}
+			if (!pInfo->notEnemyCategories.IsZero() && pTargetChar->pState->IsCurCategory(pInfo->notEnemyCategories))
+			{
+				if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+					Log("The attack table has NOT enemy category requirements which match the enemy's category, so we can't do this move.");
+				return false;
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 
 
@@ -1840,32 +1840,32 @@ void scripting::TScriptCharacter::UpdateCharacters() // FUNCTION: SHH 0x105a7a40
 
 
 
-// STUB: SHH 0x105a7b30 ?Target_FindProspects@TScriptCharacter@scripting@@QAE_NXZ // The transition and target-selection logic still needs reconstruction.
+bool scripting::TScriptCharacter::Target_FindProspects() // FUNCTION: SHH 0x105a7b30
+{
+	ICharacter* pMe = m_owner;
 
+	if (!pMe->m_bUpdateProspects)
+		return pMe->pState->pLocals->bCharacterTarget;
+	pMe->m_bUpdateProspects = false;
+	pMe->pState->pLocals->bCharacterTarget = false;
 
+	unsigned int types = pMe->GetTargetTypes();
+	m_scriptData->m_pTargetFinder->FindProspects(0, types);
 
+	TSortProspectsDefault sorter(m_owner);
+	m_scriptData->m_pTargetFinder->SortProspects(0, sorter);
 
+	if (m_scriptData->m_pTargetFinder->NumProspects(0) > 0)
+	{
+		const TGTargetProspect* pProspect = m_scriptData->m_pTargetFinder->GetProspect(0, 0);
+		if (pProspect && TGO::GetObject(pProspect->id, false)->IsTypeOf(ICharacter::GetRTTI()))
+		{
+			pMe->pState->pLocals->bCharacterTarget = true;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return pMe->pState->pLocals->bCharacterTarget;
+}
 
 
 
@@ -2442,125 +2442,125 @@ int scripting::TScriptCharacter::AI_GetBuddyTransID(float direction, float angle
 	return 0;
 }
 
-// STUB: SHH 0x105a9800 ?AI_BuddyTrans@TScriptCharacter@scripting@@QAE_NMMPBDHHMMM@Z // The transition and target-selection logic still needs reconstruction.
+bool scripting::TScriptCharacter::AI_BuddyTrans(float direction, float angle, const char* sequenceName, int tween, int skip, float distance, float bias, float tweenAnimSpeed) // FUNCTION: SHH 0x105a9800
+{
 
 
+	TAI* pMyAI = m_owner->GetAI();
 
+	if (pMyAI)
+	{
 
+		if (distance <= 0.0f)
+		{
+			distance = pMyAI->GetAttributes()->Get_OuterWaitRadius();
+		}
 
 
+		TRotation rotation(pMyAI->m_pCharacter->Mtx_GetWorld().ry, direction);
+		TVector dir = rotation.ToMatrix() * pMyAI->m_pCharacter->Mtx_GetWorld().rz;
 
 
 
+		ICharacter* pBuddy = 0;
 
+		if (m_owner->m_buddyCharacterID)
+		{
+			pBuddy = rtti_cast<ICharacter>(TGO::GetObject(m_owner->m_buddyCharacterID, false));
+		}
+		else
+		{
+			pBuddy = TAITools::GetClosestSquadMember(pMyAI, dir, angle, distance);
+			if (pBuddy)
+			{
+				m_owner->m_buddyCharacterID = pBuddy->GetID();
+			}
+		}
 
+		if (pBuddy)
+		{
+			ASSERTMSG(pBuddy != m_owner, "Character is his own buddy! Not good! Tell Graeme!");
 
 
+			if (pBuddy->Disabled())
+				return false;
 
 
+			if (!pBuddy->IsAIControlled())
+				return false;
 
 
+			if (pBuddy->m_script->m_scriptData->pState->IsCurCategory(1))
+				return false;
 
 
+			scripting::TSequence* pSequence = pBuddy->m_script->FindSequence(sequenceName);
+			if (!pSequence)
+				return false;
 
+			if (pBuddy->m_script->m_scriptData->pState->IsCategory(pSequence, 7))
+			{
+				short overrideIndex = pBuddy->m_script->GetOverriddenSeqIndex(pSequence);
+				if (overrideIndex != -1)
+				{
+					pSequence = scripting::TSequenceTable::GetSequence(overrideIndex);
+					ASSERT(pSequence);
+				}
 
+				scripting::TScrSequenceInstanceData* pSequenceData = GetSequenceData(pSequence->GetSeqIndex());
+				const TAttackEntry* pInfo = m_attackTable[pSequenceData->tableIndex]->GetAttackEntry(pSequenceData->attackTableEntry);
+				if (!pInfo)
+				{
+					if (IStandard->base.pIF->pStaticParams->assertScriptErrors)
+					{
+						Log(TString("Can't find sequence %s in attack table for %s.", pSequence->GetName(), pBuddy->GetScriptName()));
+					}
+					return false;
+				}
 
 
 
 
 
 
+				if (pInfo->weaponName.Length() != 0)
+				{
+					TCharacterInventory* pInv = pBuddy->Inventory();
+					IPickup* pItem = pInv->HeldItem();
+					if (!pItem || !pItem->ReadyToUse() || StrICmp(pItem->GetName(), *pInfo->weaponName) != 0)
+						return false;
+				}
 
 
 
 
 
+				TAITrans trans(pSequence, true, tween, skip, bias, tweenAnimSpeed);
+				trans.power = pInfo->slayerPower;
+				trans.states = pInfo->states;
+				trans.openLevel = pInfo->aiTrans.open;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+				IObject* pTarget = TGO::GetObject(m_owner->GetAI()->GetBrain()->Get_TargetObject(), false);
+				if (pTarget)
+				{
+					TGTargeterTransform aTransform;
+					aTransform.pos = pBuddy->Mtx_GetPosition();
+					Matrix3Inverse(&aTransform.invRotation, pBuddy->Mtx_GetWorld().Get_Matrix3());
+					TGTargetProspect aProspect;
+					pTarget->GetAsTarget(aProspect, pBuddy, aTransform);
+
+					if (L_CheckAttack(trans, pBuddy, pInfo, &aProspect, 0.0f, -1.0f, TIDString(), 0))
+					{
+						pBuddy->pState->AddAIBuddyTrans(trans);
+						return true;
+					}
+				}
+			}
+		}
+	}
+
+	return false;
+}
 
 
 
@@ -2576,32 +2576,77 @@ bool scripting::TScriptCharacter::AI_Trans(bool inputCondition, short seqIndex, 
 	return AI_Trans(inputCondition, seqIndex, tween, skip, target, TIDString(), bias, 0.0f, false);
 }
 
-// STUB: SHH 0x105aa220 ?AI_Trans@TScriptCharacter@scripting@@QAE_N_NFHHHABUTIDString@@MM0@Z // The transition and target-selection logic still needs reconstruction.
+bool scripting::TScriptCharacter::AI_Trans(bool inputCondition, short seqIndex, int tween, int skip, int targetable, const TIDString& pPreferredTargetBone, float bias, float tweenAnimSpeed, bool testStraightPath) // FUNCTION: SHH 0x105aa220
+{
 
 
+	ICharacter* pChar = m_owner;
+	bool bIsAI = pChar->IsAIControlled();
 
+	if (!bIsAI && !inputCondition)
+	{
+		return false;
+	}
 
+	if (bIsAI && IStandard->base.pIF->pDynamicParams->aiDisabled)
+		return false;
 
+	TAI* pAI = m_owner->GetAI();
+	TAIAttackMgr* pAttackMgr = pAI->GetAttackMgr();
+	short overriddenIndex;
+	scripting::TSequence* pSequence = pAttackMgr->GetAttackSequence(seqIndex, overriddenIndex);
 
 
+	if (!pSequence)
+	{
+		if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+			Log("EXIT: AI_Trans was given a NULL sequence or sequence was not marked _sqcat_attack!");
+		return false;
+	}
 
+	scripting::TScrSequenceInstanceData* pSequenceData = GetSequenceData(overriddenIndex);
+	if (bIsAI && IStandard->base.pIF->pDynamicParams->logTransInfo)
+		Log(TString("*** AI_Trans: %s", pSequence->GetName()));
+	TCharState* pMyState = pChar->pState;
 
+	if (bIsAI)
+		targetable = 0;
 
+	if (!bIsAI && IStandard->base.pIF->pDynamicParams->logTransInfo)
+		Log(TString("*** AI_Trans: %s", pSequence->GetName()));
 
 
+	unsigned int curStateId = pMyState->GetCurrentStateId();
 
 
 
+	if (bIsAI && pMyState->IsCategory(pSequence, 19) && pChar->GetAI() && pChar->GetAI()->m_counterCharacterID == 0)
+	{
+		if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+			Log(TString("EXIT: This move is a _counter move but no counter is currently offered."));
+		return false;
+	}
 
+	const TAttackEntry* pInfo = m_attackTable[pSequenceData->tableIndex]->GetAttackEntry(pSequenceData->attackTableEntry);
 
+	if (!pInfo)
+	{
 
 
 
 
 
 
+		ASSERTMSG(FALSE, TErrorString("Can't find %s in attack table ( table_attack ) for %s.", pSequence->GetName(), pChar->GetScriptName()));
+		return false;
+	}
 
 
+	bool bValid = true;
+	if (!bIsAI && !pChar->m_script->m_scriptData->pState->IsCurCategory(1) && pInfo->states != 0 && !(curStateId & pInfo->states))
+	{
+		bValid = false;
+	}
 
 
 
@@ -2609,25 +2654,83 @@ bool scripting::TScriptCharacter::AI_Trans(bool inputCondition, short seqIndex, 
 
 
 
+	if (pInfo->weaponName.Length() != 0)
+	{
+		TArray<TString> dList;
+		pInfo->weaponName.GetMultiDelimited(dList, 3, ", ", false);
 
+		bool bFound = false;
+		for (int i = 0; i < dList.Length(); i++)
+		{
+			TString matchName("I");
+			matchName.Append(dList.At(i));
 
+			if (bIsAI)
+			{
+				if (pChar->Inventory()->Find(matchName, 0))
+					bFound = true;
+			}
+			else
+			{
+				TCharacterInventory* pInv = pChar->Inventory();
+				IPickup* pItem = pInv->HeldItem();
+				if (pItem && pItem->ReadyToUse() && StrICmp(pItem->GetName(), *dList.At(i)) == 0)
+					bFound = true;
+			}
+		}
 
+		if (!bFound)
+		{
+			bValid = false;
+			if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+				Log(TString("EXIT: This move requires the character to be holding: %s", *pInfo->weaponName));
+			return false;
+		}
+	}
 
+	if (!pAttackMgr->TestConfidence(pInfo->aggression, pInfo->confidenceMin, pInfo->confidenceMax))
+	{
+		bValid = false;
+		if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+			Log(TString("EXIT: This move requires a different aggression/confidence than what the character has."));
+		return false;
+	}
 
+	if (testStraightPath)
+	{
+		TVector offset;
+		pSequence->GetAnimTranslationDelta(offset);
+		const TVector& fwd = pChar->Mtx_GetWorld().rz;
+		TVector destination = pChar->Mtx_GetPosition() + TVector(fwd.x * offset.x, fwd.y * offset.y, fwd.z * offset.z);
 
+		if (!TAIMgr::GetPathFinder()->StraightPathExists(pChar->GetAI(), destination, 0, 0))
+		{
+			bValid = false;
+			if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+				Log(TString("EXIT: This attack cannot translate in a straight line without being blocked."));
+			return false;
+		}
+	}
 
 
 
 
 
+	if (bValid)
+	{
 
 
 
+		if (m_owner->m_bUpdateProspects && bIsAI)
+		{
+			Target_FindProspects();
+		}
 
 
 
 
 
+		TAITrans trans(pSequence, !bIsAI && inputCondition, tween, skip, bias, tweenAnimSpeed);
 
 
 
@@ -2638,16 +2741,82 @@ bool scripting::TScriptCharacter::AI_Trans(bool inputCondition, short seqIndex, 
 
 
 
+		trans.power = pInfo->slayerPower;
+		trans.states = pInfo->states;
+		trans.openLevel = pInfo->aiTrans.open;
 
 
 
 
 
+		TTargetFinder* pTargeter = m_scriptData->m_pTargetFinder;
+		int nProspects = pTargeter->NumProspects(GTARGETMODE_COMBAT);
+		for (int i = 0; i < nProspects; i++)
+		{
+			const TGTargetProspect* pProspect = pTargeter->GetProspect(GTARGETMODE_COMBAT, i);
 
+			if ((targetable & 8) && pProspect->id != pMyState->pLocals->stalkTarget)
+			{
+				continue;
+			}
 
+			if (L_CheckAttack(trans, m_owner, pInfo, pProspect, 0.0f, -1.0f, pPreferredTargetBone, targetable))
+			{
+				if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+				{
+					Log(TString("AI Trans was accepted at the script level. %s",
+						m_owner->AI() ? "AI will consider this move for selection." : "This is a player character and this move will be used."));
+				}
 
+				bool bAccept = true;
+				if (m_owner->m_script->m_scriptData->pState->IsCategory(pSequence, 19))
+				{
+					bAccept = false;
+					TAI* pAI2 = pChar->GetAI();
+					TCharState* pState2 = pChar->pState;
+					if (pAI2->m_counterCharacterID == pProspect->id)
+					{
+						for (int j = 0; j < pAI2->m_dCounterRuleIndex.Length(); j++)
+						{
+							int ruleIndex = pAI2->m_dCounterRuleIndex.At(j);
+							scripting::TSequence* pCounterSeq = pAI2->m_dCounterRule.At(ruleIndex).m_pCounterSequence;
+							int defaultIdx = GetDefaultSeqIndex(pCounterSeq);
+							if (pSequence == pCounterSeq || (defaultIdx >= 0 && pSequence == GetDefaultSeqPtr(static_cast<short>(defaultIdx))))
+							{
+								bAccept = true;
+							}
+						}
+					}
+				}
 
+				if (bAccept)
+				{
+					pMyState->AddAITrans(trans);
+				}
+				else
+				{
+					if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+						Log(TString("%s is a counter only move.", pSequence->GetName()));
+					if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+						Log("EXIT: AI_Trans not accepted.");
+					return false;
+				}
+				return true;
+			}
+			if ((targetable & 2) || (targetable & 8))
+			{
+				if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+					Log("This is a TARG_PRIMARY move and will only check the primary target - the current enemy.");
+				break;
+			}
+		}
 
+		if (!bIsAI && (targetable & 0x10) && !TGO::UseAttackRanges())
+		{
+			if (!pMyState->IsCategory(pSequence, 19))
+			{
+				if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+					Log("This is a TARG_ALL move used by a player - this move will always succeed even if no enemies are around.");
 
 
 
@@ -2659,200 +2828,31 @@ bool scripting::TScriptCharacter::AI_Trans(bool inputCondition, short seqIndex, 
 
 
 
+				ASSERT(nProspects == pTargeter->NumProspects(GTARGETMODE_COMBAT));
+				if (nProspects) {
+					const TGTargetProspect* pProspect = pTargeter->GetProspect(GTARGETMODE_COMBAT, 0);
+					if (L_CheckAttack(trans, m_owner, pInfo, pProspect, 120.0f, 0.0f, pPreferredTargetBone, targetable)) {
+						if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+							Log(TString("TARG_ALL moves will home on targets up to RADIUS_FOR_TARGALL_HOMING_WHEN_OUT_OF_RANGE: %.2f ( radius * 10 ) units away when out of range.", 120.0f));
+						if (!trans.bValidRange)
+							L_SetupHomingFromAttack(trans.homing, pProspect->id, pInfo, -1);
+					}
+				}
+				pMyState->AddAITrans(trans);
+				return true;
+			}
+			else if (nProspects == 0) {
+				if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+					Log(TString("EXIT: %s has no targets to attack.", m_owner->GetScriptName()));
+				return false;
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+		Log("EXIT: AI_Trans not accepted.");
+	return false;
+}
 
 bool scripting::TScriptCharacter::Anim_Translate(bool enabled, bool yOnly, bool RotationOnly) // FUNCTION: SHH 0x105abaf0
 {

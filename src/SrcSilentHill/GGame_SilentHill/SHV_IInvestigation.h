@@ -89,7 +89,7 @@ struct IInvestigation : public ITriggerBound /* +0x0 */ {
 	static bool AnInvestigationIsActive() { return s_m_dActiveInvestigations.Length() > 0; } // shv_iinvestigation.h:63
 	static bool IsCurrentInvestigationInviting() { if (s_m_dActiveInvestigations.Length() == 0) return false; return s_m_dActiveInvestigations.GetFirstItem()->InvitingOrOff(); } // shv_iinvestigation.h:64 // FUNCTION: SHH 0x10d8c410
 	static bool IsCurrentInvestigationEntering();
-	static bool DoesCurrentInvestigationAllowInventory(); // shv_iinvestigation.h:67
+	static bool DoesCurrentInvestigationAllowInventory() { if (s_m_dActiveInvestigations.Length() == 0) return true; return s_m_dActiveInvestigations.GetFirstItem()->IsInventoryWheelAllowed(); } // shv_iinvestigation.h:67 // FUNCTION: SHH 0x10dc0110
 	static bool CanUseItemNow(); // shv_iinvestigation.cpp:141
 	static bool UseItemExternally(IWeapon* pItem); // shv_iinvestigation.cpp:166
 	static bool UseItem(IWeapon* pItem); // shv_iinvestigation.cpp:235
@@ -111,7 +111,7 @@ struct IInvestigation : public ITriggerBound /* +0x0 */ {
 	bool IsEntering();
 	bool IsActingOnAction();
 	IInvestigationFocusPoint* GetActiveFocusPoint() { return m_pActiveFocusPoint; } // shv_iinvestigation.h:97
-	bool HasActiveFocusPoint(); // shv_iinvestigation.h:98
+	bool HasActiveFocusPoint() { return m_pActiveFocusPoint && m_pActiveFocusPoint->IsActive(); } // shv_iinvestigation.h:98
 	IInvestigationFocusPoint::TIPActionEnum GetActiveFocusPointAction(); // shv_iinvestigation.cpp:1825
 	bool IsCursorInBounds(IInvestigationFocusPoint* pFocusPoint); void SelectNewFocus(IInvestigationFocusPoint* pObj); // shv_iinvestigation.cpp:1773
 	bool IsGrabInitiated(); // shv_iinvestigation.cpp:1834

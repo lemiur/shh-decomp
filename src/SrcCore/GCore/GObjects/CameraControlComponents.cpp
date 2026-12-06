@@ -73,8 +73,8 @@ const char* g_pOffsetType[3] = { "Object Relative", "World Relative", 0 };
 #include "StdMathInclude.h"
 #include "../../GScriptCore/ScriptAPIDefs.h"
 #include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
-
-
+#include "TCinematics.h"
+#include "TCinematic.h"
 
 
 
@@ -361,80 +361,80 @@ void TCamComPositioning::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNC
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCamComPositioning::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x10472d20
+{	TTimerManager::PushTimer(__FILE__, __LINE__, "CAMCOM_POSITIONING_MODIFYCAMERADATA");
+
+	const TMatrix4& mat = m_pOwner->Mtx_GetWorld();
+	switch (m_type)
+	{
+	case 1:
+	case 2:
+	{
+
+		modified.m_pos = mat.rl;
+		if (m_type == 1)
+			modified.m_foc = modified.m_pos + mat.rz;
+		break;
+	}
+	case 3:
+	{
+
+		TVector dir = modified.m_foc - mat.rl;
+		dir.Normalize();
+		modified.m_pos = modified.m_foc + dir;
+		break;
+	}
+	case 4:
+	{
+
+		TVector dir = -mat.rz;
+		dir.Normalize();
+		modified.m_pos = modified.m_foc + dir;
+		break;
+	}
+	case 5:
+	case 6:
+	{
+		IObject* pObj = m_helper ? rtti_cast<IObject>(m_helper.GetPtr()) : rtti_cast<IObject>(m_pOwner);
+
+		TVector playerPos = modified.m_foc;
+		if (m_type == 5)
+		{
+			IObject* pPlayer = TGO::GetPlayer();
+			playerPos = pPlayer->Mtx_GetPosition();
+		}
+		IObject* pParent = pObj->Hier_GetParent();
+		if (pParent)
+		{
+			TMatrix4 tmWorld = pParent->Mtx_GetWorld();
+			TMatrix4 tmWorldInv;
+			Matrix4Inverse(&tmWorldInv, &tmWorld);
+			playerPos = tmWorldInv * playerPos;
+		}
+		m_keyTime = pObj->Cine_GetTimeFromClosestPosition(playerPos);
+		TMatrix4 keyMat = m_pOwner->Mtx_GetKeyframeWorld(m_keyTime);
+		modified.m_pos = keyMat.rl;
+		if (m_type == 5)
+			modified.m_foc = modified.m_pos + keyMat.rz;
+		break;
+	}
+	case 7:
+	case 8:
+	{
+		TCinematic* pCine = m_pOwner->m_pCinematics->GetCurrentCinematic();
+		float maxTime = pCine->GetLastEventTime();
+		m_keyTime = m_pOwner->m_elapsed;
+		if (m_keyTime > maxTime)
+			m_keyTime = maxTime;
+		TMatrix4 keyMat = m_pOwner->Mtx_GetKeyframeWorld(m_keyTime);
+		modified.m_pos = keyMat.rl;
+		if (m_type == 7)
+			modified.m_foc = modified.m_pos + keyMat.rz;
+		break;
+	}
+	}
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+}
 
 
 void TCamComPositioning::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10473320
@@ -1000,62 +1000,62 @@ void TCamComControlPivot::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SH
 
 
 
+void TCamComControlPivot::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x104757f0
+{	TTimerManager::PushTimer(__FILE__, __LINE__, "CAMCOM_CONTROLPIVOT_MODIFYCAMERADATA");
+
+	TVector v = modified.m_foc - modified.m_pos;
+	float elapsed = TGO::GetElapsedTimeThisFrame();
+
+	if (m_AutoCenter && MAbs(input.m_rotInput.y) <= 0.001f && MAbs(input.m_rotInput.x) <= 0.001f)
+	{
+		if (m_TargetPitch > 0.0f)
+			m_TargetPitch = MClamp(m_TargetPitch - m_pitchRate * elapsed, 0.0f, m_pitchMax);
+		else if (m_TargetPitch < 0.0f)
+			m_TargetPitch = MClamp(m_TargetPitch + m_pitchRate * elapsed, -m_pitchMax, 0.0f);
+
+		if (m_TargetYaw > 0.0f)
+			m_TargetYaw = MClamp(m_TargetYaw - m_yawRate * elapsed, 0.0f, m_yawMax);
+		else if (m_TargetYaw < 0.0f)
+			m_TargetYaw = MClamp(m_TargetYaw + m_yawRate * elapsed, -m_yawMax, 0.0f);
+	}
+	else
+	{
+		m_TargetPitch = MClamp(m_TargetPitch + input.m_rotInput.y * m_pitchRate * elapsed, -m_pitchMax, m_pitchMax);
+		m_TargetYaw = MClamp(m_TargetYaw + input.m_rotInput.x * m_yawRate * elapsed, -m_yawMax, m_yawMax);
+	}
+
+
+	m_pitch = Smooth(m_pitch, m_TargetPitch, m_PitchSmooth, 0.1f, elapsed);
+	m_yaw = Smooth(m_yaw, m_TargetYaw, m_YawSmooth, 0.1f, elapsed);
+
+	SpinViewAroundX(-m_pitch * 0.017453292f, v);
+	SpinViewAroundY(m_yaw * 0.017453292f, v);
+
+	modified.m_foc = modified.m_pos + v;
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+}
 
 
 
+void TCamComControlPivot::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10475f80
+{
+	dStrings.Add(TColorString(g_colorCyan, "    << CONTROL PIVOT >>"));
+	dStrings.Add(TColorString(g_colorWhite, TString("      Yaw: %.3f Pitch: %.3f", m_yaw, m_pitch)));
+	dStrings.Add(TColorString(g_colorWhite, TString("      Max Yaw: %.3f Max Pitch: %.3f", m_yawMax, m_pitchMax)));
 
+	const TMatrix4& mat = m_pOwner->Mtx_GetWorld();
 
+	float parentYaw = MATan(mat.rz.x, mat.rz.z) * 57.29578f;
+	float parentPitch = MASin(mat.rz.y) * 57.29578f;
 
+	dStrings.Add(TColorString(g_colorWhite, TString("      Parent Yaw: %.3f Parent Pitch: %.3f", parentYaw, parentPitch)));
 
+	const TCamData& worldData = m_pOwner->GetCameraData();
 
+	TRnd3DPrim::Sphere(worldData.m_foc, 2.0f, TRGBA(1.0f, 0.9f, 0.9f, 0.9f), 4, 4, false, false, -1);
+	TRnd3DPrim::Sphere(worldData.m_pos, 2.0f, TRGBA(1.0f, 1.0f, 1.0f, 1.0f), 4, 4, false, false, -1);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -2047,68 +2047,68 @@ bool THelperBound::ContainsPoint(const TVector& v) const // STUB: SHH 0x1047a1c0
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void THelperBound::ConstrainPoint(TVector& pos, TVector* foc) // STUB: SHH 0x1047a3a0 // Blocked by Standard header StdMathVector.h: TVector copy ctor calls Set() in retail
+{	const TMatrix4& mat = m_pOwner->Mtx_GetWorld();
+	TVector newPos;
+	switch (m_type)
+	{
+	case HB_POINT:
+		newPos = mat.rl;
+		break;
+	case HB_CYLINDER:
+	{
+		TVector v = pos - mat.rl;
+		v.y = 0.0f;
+		float dist = v.LengthHoriz();
+		if (dist > m_radius)
+		{
+			v.Normalize();
+			newPos = mat.rl + v * m_radius;
+		}
+		newPos.y = MClamp(pos.y, mat.rl.y, mat.rl.y + m_height);
+		break;
+	}
+	case HB_SPHERE:
+	{
+		TVector v = pos - mat.rl;
+		float dist = v.Length();
+		if (dist > m_radius)
+		{
+			v.Normalize();
+			newPos = mat.rl + v * m_radius;
+		}
+		break;
+	}
+	case HB_BOX:
+	{
+		TVector v = pos - mat.rl;
+		const TMatrix3* pMat3 = mat.Get_Matrix3();
+		TMatrix3 mat3Inverse;
+		Matrix3Inverse(&mat3Inverse, pMat3);
+		v = mat3Inverse * v;
+		v.x = MClamp(v.x, m_length * -0.5f, m_length * 0.5f);
+		v.y = MClamp(v.y, 0.0f, m_height);
+		v.z = MClamp(v.z, m_width * -0.5f, m_width * 0.5f);
+		v = (*pMat3) * v;
+		newPos = mat.rl + v;
+		break;
+	}
+	case HB_PLANE:
+	{
+		TVector v = pos - mat.rl;
+		const TMatrix3* pMat3 = mat.Get_Matrix3();
+		TMatrix3 mat3Inverse;
+		Matrix3Inverse(&mat3Inverse, pMat3);
+		v = mat3Inverse * v;
+		v.x = MClamp(v.x, m_length * -0.5f, m_length * 0.5f);
+		v.y = 0.0f;
+		v.z = MClamp(v.z, m_width * -0.5f, m_width * 0.5f);
+		v = (*pMat3) * v;
+		newPos = mat.rl + v;
+		break;
+	}
+	}
+	pos = newPos; }
 
 
 

@@ -78,6 +78,8 @@ public:
 	TRndWeatherSnow& GetSnowManager() { return m_SnowMgr; }
 	TRndWeatherFog& GetFogManager() { return m_fog[0]; }
 	TRndWeatherParticleFog& GetParticleFogManager() { return m_particleFog; }
+	float GetIntensity() const { return m_intensity; }
+	const TVector& GetWind() const { return m_vWind; }
 	void SetIntensity(float intensityMin, float changeTimeMin, float changeTimeMax, float intensity) { m_intensityMgr.SetIntensity(intensityMin, changeTimeMin, changeTimeMax, intensity); }
 	void SetFogIntensity(float fogIntensity) {}
 	void SetWind(float windDirInDegrees, float windMagnitude, float windChangeMinInSecond, float windChangeMaxInSecond) { m_windMgr.SetWind(windDirInDegrees, windMagnitude, windChangeMinInSecond, windChangeMaxInSecond); }

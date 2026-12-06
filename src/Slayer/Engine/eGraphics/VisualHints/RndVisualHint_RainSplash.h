@@ -33,6 +33,7 @@ struct TRndVisualHintP_WeatherData : public TRndVisualHint
 	unsigned int GetBlockableFlags() const { return m_blockerFlags; }
 	void SetBlockableFlags(unsigned int flags) { m_blockerFlags = flags; }
 	const TVector& GetGridCenter() const { return m_gridCenter; }
+	void SetGridCenter(const TVector& center) { m_gridCenter = center; }
 	const TVector2& GetOffset() const { return m_offset; }
 };
 

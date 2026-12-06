@@ -140,20 +140,20 @@ inline void TRndImm::End() // STUB: SHH 0x10199d80
 
 
 
+inline void TRndImm::EndAndRenderNow() // FUNCTION: SHH 0x1107cf10
+{
+	TRndImmHelperData& tmpData = s_helperData[0];
+	ASSERT(tmpData.m_pIMMGeom);
+	ASSERT(tmpData.m_pIMMStream);
 
+	tmpData.m_pIMMStream->Unlock();
+	tmpData.m_pIMMGeom->PrepareRender();
+	tmpData.m_pIMMGeom->GetMaterial()->Enable();
+	tmpData.m_pIMMGeom->GetMaterial()->Render(tmpData.m_pIMMGeom);
 
-
-
-
-
-
-
-
-
-
-
-
-
+	tmpData.m_pIMMGeom = NULL;
+	tmpData.m_pIMMStream = NULL;
+}
 
 
 
@@ -365,10 +365,10 @@ inline void TRndImmStreamAPI::SetUV(float u, float v)
 }
 
 
-
-
-
-
+inline void TRndImmStreamAPI::SetUV(const TVector2& uv)
+{
+	SetUV(uv.x, uv.y);
+}
 
 
 
@@ -399,4 +399,85 @@ inline void TRndImmStreamAPI::SetData(void* pData)
 	MemCpy(m_pBuffer, pData, m_format.m_stride);
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline void TRndImmStreamAPI::SetPointSprite(const TVectorP& pos, const TColor& color, float size)
+{
+	ASSERT(m_pBuffer);
+	SetPosition(pos.x, pos.y, pos.z);
+	SetColor(color);
+	SetUV(size, 0.0f);
+}
 #endif
