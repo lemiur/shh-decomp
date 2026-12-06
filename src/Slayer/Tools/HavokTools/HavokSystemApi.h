@@ -275,7 +275,7 @@ private: hkPointerMapBase<unsigned long> m_map;
 template <class T>
 class hkArray
 {
-public: hkArray(); ~hkArray(); hkArray& operator=(const hkArray& other); void pushBack(const T& value); void reserve(int n); void setSize(int n); void setSizeUnchecked(int n) { m_size = n; } void swap(hkArray& a);
+public: hkArray(); hkArray(int size) : m_data(static_cast<T*>(hkThreadMemory::getInstance().allocateChunk(size * sizeof(T), HK_MEMORY_CLASS_ARRAY))), m_size(size), m_capacityAndFlags(size) {} ~hkArray(); hkArray& operator=(const hkArray& other); void pushBack(const T& value); void reserve(int n); void setSize(int n); void setSizeUnchecked(int n) { m_size = n; } void swap(hkArray& a);
 	T* m_data;
 	int m_size; int getSize() const { return m_size; } hkBool isEmpty() const { return m_size == 0; } void popBack() { --m_size; } T& back() { return m_data[m_size - 1]; }
 	int m_capacityAndFlags;

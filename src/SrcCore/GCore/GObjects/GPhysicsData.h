@@ -246,6 +246,29 @@ struct TTriangleProps
 private:
 	TVector m_v[3];
 };
+
+struct TConvexPolygonProps
+{
+	TConvexPolygonProps(TArray<TVector>& verts);
+	const TArray<TVector>& GetVertices() const { return m_verts; }
+
+private:
+	TArray<TVector> m_verts;
+};
+
+struct TConvexHullProps
+{
+	TConvexHullProps(const TMeshBoundInfo::THull* hullData);
+	TConvexHullProps(const TString& meshPath, const TIDString& boundName);
+	TConvexHullProps(const TString& meshPath);
+	const TString& GetConvexHullPath() const { return m_meshPath; }
+	const TMeshBoundInfo::THull* GetConvexHullData() const { return m_hullData; }
+
+private:
+	TString m_meshPath;
+	TIDString m_boundName;
+	const TMeshBoundInfo::THull* m_hullData;
+};
 }
 
 #endif

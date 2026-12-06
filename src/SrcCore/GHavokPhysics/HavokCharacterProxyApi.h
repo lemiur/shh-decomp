@@ -35,7 +35,7 @@ public:
 };
 
 class hkpListShape : public hkpShape
-{
+{ public: HK_DECLARE_CLASS_ALLOCATOR(HK_MEMORY_CLASS_COLLIDE); hkpListShape(const hkpShape* const* shapeArray, int numShapes); unsigned char m_padListShape[0x60];
 };
 extern float hkConvexShapeDefaultRadius; class hkpSphereRepShape : public hkpShape {}; class hkpConvexShape : public hkpSphereRepShape { public: void setRadius(float radius) { m_radius = radius; } protected: float m_radius; /* +0x010 */ }; class hkpSphereShape : public hkpConvexShape { public: hkpSphereShape(float radius); }; class hkpCapsuleShape : public hkpConvexShape { public: hkpCapsuleShape(const hkVector4& vertexA, const hkVector4& vertexB, float radius); void setVertex(int i, const hkVector4& position) { (&m_vertexA)[i] = position; (&m_vertexA)[i](3) = m_radius; } protected: hkVector4 m_vertexA; hkVector4 m_vertexB; }; class hkpCylinderShape : public hkpConvexShape { public: hkpCylinderShape(const hkVector4& vertexA, const hkVector4& vertexB, float cylinderRadius, float paddingRadius = hkConvexShapeDefaultRadius); void setCylinderRadius(float radius); void setVertex(int i, const hkVector4& position) { (&m_vertexA)[i] = position; } protected: hkVector4 m_vertexA; hkVector4 m_vertexB; };
 class hkpPhantom : public hkpWorldObject

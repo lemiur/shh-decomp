@@ -198,4 +198,52 @@ public:
 	int m_pad[3];
 };
 
+struct hkGeometry
+{
+	static void* operator new(unsigned int nbytes) { return hkThreadMemory::getInstance().allocateChunkConstSize(static_cast<int>(nbytes), HK_MEMORY_CLASS_COLLIDE); }
+	static void* operator new(unsigned int, void* p) { return p; }
+	static void operator delete(void*, void*) {}
+	HK_DECLARE_NONVIRTUAL_CLASS_ALLOCATOR(HK_MEMORY_CLASS_COLLIDE, hkGeometry)
+
+	struct Triangle
+	{
+		int m_a;
+		int m_b;
+		int m_c;
+	};
+
+	hkArray<hkVector4> m_vertices;
+	hkArray<Triangle> m_triangles;
+};
+
+struct hkStridedVertices
+{
+	const float* m_vertices;
+	int m_numVertices;
+	int m_striding;
+};
+
+enum hkpGeomConvexHullMode
+{
+	HK_GEOM_CONVEXHULL_MODE_INVALID = 0,
+	HK_GEOM_CONVEXHULL_MODE_FAST = 1,
+	HK_GEOM_CONVEXHULL_MODE_ACCURATE_BUT_SLOW = 2,
+	HK_GEOM_CONVEXHULL_MODE_MAX_ID = 3
+};
+
+class hkpGeometryUtility
+{
+public:
+	static void createConvexGeometry(const hkStridedVertices& input, hkGeometry& geometryOut, hkArray<hkVector4>& planeEquationsOut, hkpGeomConvexHullMode mode = HK_GEOM_CONVEXHULL_MODE_FAST);
+};
+
+class hkpConvexVerticesShape : public hkpConvexShape
+{
+public:
+	HK_DECLARE_CLASS_ALLOCATOR(HK_MEMORY_CLASS_COLLIDE);
+	hkpConvexVerticesShape(const hkStridedVertices& vertsIn, const hkArray<hkVector4>& planeEquations, float radius = hkConvexShapeDefaultRadius);
+
+	unsigned char m_pad[0x4c];
+};
+
 #endif
