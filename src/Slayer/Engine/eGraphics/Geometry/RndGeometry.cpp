@@ -10,8 +10,8 @@
 enum TRndPrimitiveTypeCrossPlatform { RND_PTCP_TRIANGLELIST = 0, RND_PTCP_TRIANGLESTRIP = 1 };
 struct TRndBlendVector { unsigned int m_vtxIDToAffect; unsigned int m_normalAndAODiff; unsigned int m_binormalDiff; unsigned int m_tangentDiff; TVector m_posDiff; };
 struct TRndBlendShape { unsigned int m_modelBlendShapeID; unsigned int m_numVectors; TRndBlendVector* m_pVectors; };
-
-
+#include "../../../Standard/StdStatistics.h"
+#include "../system/RndDriver.h"
 
 TRndVtxStream::TRndVtxStream() // FUNCTION: SHH 0x11041110
 {
@@ -938,9 +938,46 @@ void TRndGeometry::PrepareRender() // FUNCTION: SHH 0x11043110
 
 
 
-
-void TRndGeometry::Render() // STUB: SHH 0x110431a0 // The PC virtual requires public access and the PC geometry layout.
+#define STAT_INC_GEOM(name, val) { static TStatisticsManager::TStatisticsNode* __s_pStatNode = 0; static TIDString __s_statName(name); __s_pStatNode = TStatisticsManager::Increment(__s_pStatNode, __s_statName, ESTATCATEGORY_RENDER_GEOMETRY, (val)); }
+void TRndGeometry::Render() // FUNCTION: SHH 0x110431a0
 {
+	if (!m_numVtx || !m_numVtxStreams)
+		return;
+	TRndMode renderMode = TRndDriver::GetRenderMode();
+	if (renderMode == RND_MODE_NORMAL)
+	{
+		STAT_INC_GEOM("Normal Rendering - Geometries Total", 1);
+		if (m_boneGroupID != -1)
+			STAT_INC_GEOM("Normal Rendering - Geometries Skinned", 1)
+		else if (!IsStatic())
+			STAT_INC_GEOM("Normal Rendering - Geometries Dynamic", 1)
+		else
+			STAT_INC_GEOM("Normal Rendering - Geometries Static", 1)
+	}
+	else if (renderMode == RND_MODE_SHADOWMAP || renderMode == RND_MODE_SHADOWMAP_DYNAMIC)
+	{
+		STAT_INC_GEOM("Shadowmap Rendering - Geometries Total", 1);
+		if (m_boneGroupID != -1)
+			STAT_INC_GEOM("Shadowmap Rendering - Geometries Skinned", 1)
+		else if (!IsStatic())
+			STAT_INC_GEOM("Shadowmap Rendering - Geometries Dynamic", 1)
+		else
+			STAT_INC_GEOM("Shadowmap Rendering - Geometries Static", 1)
+	}
+	else if (renderMode == RND_MODE_ZPREPASS)
+	{
+		STAT_INC_GEOM("ZPrepass Rendering - Geometries Total", 1);
+		if (m_boneGroupID != -1)
+			STAT_INC_GEOM("ZPrepass Rendering - Geometries Skinned", 1)
+		else if (!IsStatic())
+			STAT_INC_GEOM("ZPrepass Rendering - Geometries Dynamic", 1)
+		else
+			STAT_INC_GEOM("ZPrepass Rendering - Geometries Static", 1)
+	}
+	for (unsigned int streamID = 0; streamID < m_numVtxStreams; streamID++)
+	{
+		TRndDriver::SetStreamSource(static_cast<unsigned char>(streamID), m_pVtxStreams[streamID].m_pVertexBuffer, m_pVtxStreams[streamID].m_vertexBufferOffset, static_cast<unsigned short>(m_pVtxStreams[streamID].m_vtxSize));
+	}
 
 
 
@@ -972,85 +1009,48 @@ void TRndGeometry::Render() // STUB: SHH 0x110431a0 // The PC virtual requires p
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ASSERTMSG(m_pVtxFormat, TString("Vertex format not set for this geometry!"));
+	TRndDriver::SetVertexDeclaration(reinterpret_cast<IDirect3DVertexDeclaration9*>(m_pVtxFormat->GetPlatformSpecificHandle()));
+	if (m_pIndexBuffer)
+	{
+		if (m_useIndex16)
+			TRndDriver::SetIndices(m_pIndexBuffer);
+		else
+			TRndDriver::SetIndices(m_pIndexBuffer);
+		if (m_renderRangeStart == -1)
+			m_renderRangeStart = 0;
+		if (m_renderRangeCount == -1)
+			m_renderRangeCount = m_numPrimitives;
+		TRndDriver::DrawIndexedPrimitive(m_primitiveType, 0, 0, unk90, m_renderRangeStart, m_renderRangeCount);
+	}
+	else
+	{
+		if (m_renderRangeStart == -1)
+			m_renderRangeStart = 0;
+		if (m_renderRangeCount == -1)
+			m_renderRangeCount = m_numVtx / 3;
+		TRndDriver::DrawPrimitive(D3DPT_TRIANGLELIST, m_renderRangeStart, m_renderRangeCount);
+	}
+	if (renderMode == RND_MODE_NORMAL)
+	{
+		STAT_INC_GEOM("Normal Rendering - Total Num Primitives", m_profileNumPolys);
+		STAT_INC_GEOM("Normal Rendering - Total Num Vertices", m_numVtx);
+	}
+	else if (renderMode == RND_MODE_SHADOWMAP || renderMode == RND_MODE_SHADOWMAP_DYNAMIC)
+	{
+		STAT_INC_GEOM("Shadowmap Rendering - Total Num Primitives", m_profileNumPolys);
+		STAT_INC_GEOM("Shadowmap Rendering - Total Num Vertices", m_numVtx);
+	}
+	else if (renderMode == RND_MODE_ZPREPASS)
+	{
+		STAT_INC_GEOM("ZPrepass Rendering - Total Num Primitives", m_profileNumPolys);
+		STAT_INC_GEOM("ZPrepass Rendering - Total Num Vertices", m_numVtx);
+	}
 }
+
+
+
+
 
 
 
