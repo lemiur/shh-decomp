@@ -634,7 +634,7 @@ public:
 	virtual int GetImageIndex();
 	virtual bool ModifyBegin(TOptionHandler* pHandler);
 
-protected:
+public:
 	friend struct TOptionsList;
 
 	bool m_bUseRelativePath;

@@ -9,10 +9,10 @@
 #include "../material/RndTexture.h"
 #include "StdFile.h"
 #include "StdSortedArray.h"
-
-
-
-
+#include "TOptionsList.h"
+#include "TOption.h"
+#include "../../../StdGlobal/EGInterface.h"
+#include "RndParticleInterface.h"
 
 
 
@@ -389,13 +389,68 @@ void TFXParticleTemplate::Setup() // FUNCTION: SHH 0x11015120
 	TResourceManager::RegisterAssetType(RESOURCETYPE_PARTICLE_TEMPLATE, false, ResourceSerialize, 0, ResourceFree, 0, Resource_GetDependencies, 0);
 }
 
-bool TFXParticleTemplate::PreCache() // STUB: SHH 0x11015150 // Texture precaching still needs the numbered-frame and companion-map asset lookup.
+bool TFXParticleTemplate::PreCache() // FUNCTION: SHH 0x11015150
 {
+	m_TextureName.Path_GetName();
+	IStandard->base.pIF->Res()->PreCache(m_TextureName, RESOURCETYPE_TEXTURE, 0);
+	m_hndTexture = TParticleSynthInterface::GetInterface()->Texture_Precache(*m_TextureName, true);
 
+	if (!m_hndTexture.IsPtrValid())
+	{
+		static TArraySorted<unsigned int, int> s_aFailedTextureIDArray;
+		TIDString strTextureName(TString("%s%s", *m_Description, *m_TextureName));
+		unsigned int nID = static_cast<unsigned int>(strTextureName.ToUlong());
+		if (!s_aFailedTextureIDArray.Contains(nID))
+		{
+			s_aFailedTextureIDArray.Add(nID, nID);
+			Warning(WARNING_FXArt, TString("TFXParticleTemplate (%s) unable to load Texture '%s'", *m_Description, *m_TextureName));
+		}
+	}
 
+	if (m_ParticleParams.m_Flags & 0x1000)
+	{
+		m_normalMapName.Path_GetName();
+		m_hndNormalTexture = TParticleSynthInterface::GetInterface()->Texture_Precache(*m_normalMapName, true);
 
+		if (!m_hndNormalTexture.IsPtrValid())
+		{
+			static TArraySorted<unsigned int, int> s_aFailedTextureIDArray;
+			TIDString strTextureName(TString("%s%s", *m_Description, *m_normalMapName));
+			unsigned int nID = static_cast<unsigned int>(strTextureName.ToUlong());
+			if (!s_aFailedTextureIDArray.Contains(nID))
+			{
+				s_aFailedTextureIDArray.Add(nID, nID);
+				Warning(WARNING_FXArt, TString("TFXParticleTemplate (%s) unable to load Texture '%s'", *m_Description, *m_normalMapName));
+			}
+		}
+	}
+	else
+	{
+		m_hndNormalTexture = 0;
+	}
 
+	if (m_ParticleParams.m_Flags & 0x800)
+	{
+		m_heightMapName.Path_GetName();
+		m_hndHeightTexture = TParticleSynthInterface::GetInterface()->Texture_Precache(*m_heightMapName, true);
 
+		if (!m_hndHeightTexture.IsPtrValid())
+		{
+			static TArraySorted<unsigned int, int> s_aFailedTextureIDArray;
+			// Original bug: passes *m_hndHeightTexture (TRndTexture by value) instead of *m_heightMapName.
+			TIDString strTextureName(TString("%s%s", *m_Description, *m_hndHeightTexture));
+			unsigned int nID = static_cast<unsigned int>(strTextureName.ToUlong());
+			if (!s_aFailedTextureIDArray.Contains(nID))
+			{
+				s_aFailedTextureIDArray.Add(nID, nID);
+				Warning(WARNING_FXArt, TString("TFXParticleTemplate (%s) unable to load Texture '%s'", *m_Description, *m_hndHeightTexture));
+			}
+		}
+	}
+	else
+	{
+		m_hndHeightTexture = 0;
+	}
 
 
 
@@ -411,62 +466,7 @@ bool TFXParticleTemplate::PreCache() // STUB: SHH 0x11015150 // Texture precachi
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return false;
+	return true;
 }
 
 void TFXParticleTemplate::operator=(const TFXParticleTemplate& CopyFrom) // FUNCTION: SHH 0x11015b00
@@ -809,17 +809,295 @@ void TFXParticleTemplate::Resource_GetDependencies(TArchiveReadFile& archive, TA
 
 }
 
-// STUB: SHH 0x11016a30 (no PDB evidence: ?GetOptionsList@TFXParticleCreationParams@@QAEXAAUTOptionsList@@@Z) // The creation options need the canonical PC editor TOptionsList declarations.
+void TFXParticleCreationParams::GetOptionsList(TOptionsList& options) // FUNCTION: SHH 0x11016a30
+{
+	options.Opt_AddMod("Particle Lifespan", m_ParticleLifespan, -1.0e38f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+		"The number of seconds an individual particle will live.");
+	options.Opt_AddMod("Spin Position", m_SpinIncPos, -1.0e38f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+		"The angle in the particle's spin at which it will start.");
+	options.Opt_AddMod("Velocity", m_Velocity, -1.0e38f, 1.0e38f, "%0.2f", 0);
 
-// STUB: SHH 0x11016f20 (no PDB evidence: ?GetOptionsList@TFXParticleLivingParams@@QAEXAAUTOptionsList@@@Z) // The living options need the canonical PC editor TOptionsList declarations.
+	options.Opt_AddGroupPush("Direction", 0)->SetHelpText(
+		"The initial direction of the particle.");
+	options.Opt_AddMod("X", m_Direction.x, -1.0e38f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+		"The initial direction of the particle.");
+	options.Opt_AddMod("Y", m_Direction.y, -1.0e38f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+		"The initial direction of the particle.");
+	options.Opt_AddMod("Z", m_Direction.z, -1.0e38f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+		"The initial direction of the particle.");
+	options.Opt_AddGroupPop("Direction", 0);
 
-// STUB: SHH 0x11017e20 (no PDB evidence: ?GetOptionsList@TFXParticleTemplate@@UAEXAAUTOptionsList@@@Z) // The template options dispatcher still needs the PC editor field and group calls.
+	options.Opt_AddMod("Intensity", m_Intensity, -1.0e38f, 1.0e38f, "%0.2f", 0);
+}
 
-// STUB: SHH 0x11018620 (no PDB evidence: ?GetTemplateOptions@TFXParticleTemplate@@UAEXAAUTOptionsList@@@Z) // The template editor group still needs the canonical TOptionsList operation signatures.
+void TFXParticleLivingParams::GetOptionsList(TOptionsList& options) // FUNCTION: SHH 0x11016f20
+{
+	if (m_strBlendModes.Length() == 0)
+	{
+		m_strBlendModes.Add("Additive");
+		m_strBlendModes.Add("Average");
+	}
 
-// STUB: SHH 0x11018b30 (no PDB evidence: ?GetEmitterOptions@TFXParticleTemplate@@UAEXAAUTOptionsList@@@Z) // The emitter editor group still needs the canonical TOptionsList operation signatures.
+	options.Opt_AddGroupPush("Visual", 0)->SetHelpText(
+		"Options that affect the way a particle looks during its life.");
+	options.Opt_AddMod("Size", m_Size, -1.0e38f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+		"The size of each particle.");
+	options.Opt_AddAspectRatioMod("Aspect Ratio", m_AspectRatio, 0)->SetHelpText(
+		"The aspect ratio of each particle.");
+	options.Opt_AddIntDropList("Blend Mode", reinterpret_cast<int&>(m_BlendMode), m_strBlendModes, 0)->SetHelpText(
+		"How to blend overlapping particles.  Additive will make them get brighter as they overlap.  Average will have them retain their color.");
+	options.Opt_AddMod("Alpha", m_Alpha, -1.0e38f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+		"The opacity of each particle.");
+	options.Opt_AddFloat("Normal Map Scale", m_normalMapScale, -1.0e38f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+		"!!!!FILL THIS OUT!!!!");
+	options.Opt_AddFloat("Specular Power", m_specularPower, -1.0e38f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+		"!!!!FILL THIS OUT!!!!");
+	options.Opt_AddFloat("Parallax Scale", m_parallaxScale, -1.0e38f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+		"!!!!FILL THIS OUT!!!!");
 
-// STUB: SHH 0x11018fb0 (no PDB evidence: ?GetParticleOptions@TFXParticleTemplate@@UAEXAAUTOptionsList@@@Z) // The particle editor group still needs the canonical TOptionsList operation signatures.
+	options.Opt_AddGroupPush("Colors", 0);
+	options.Opt_AddRGBA("Diffuse Light Tint", reinterpret_cast<TRGBA&>(m_diffuseTint), 0)->SetHelpText(
+		"!!!!FILL THIS OUT!!!!");
+	options.Opt_AddRGBA("Specular Light Tint", reinterpret_cast<TRGBA&>(m_specularTint), 0)->SetHelpText(
+		"!!!!FILL THIS OUT!!!!");
+	options.Opt_AddGroupPop("Colors", 0);
+
+	options.Opt_AddGroupPop("Visual", 0);
+
+	options.Opt_AddGroupPush("Movement", 0);
+	options.Opt_AddSpinOffset("Spin Offset", m_SpinOffset, &m_Size.m_fMaximum, &m_AspectRatio.m_fMaximum, 0)->SetHelpText(
+		"The vector to offset each particle's rotation by.");
+	options.Opt_AddMod("Spin Rate", m_SpinRate, -1.0e38f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+		"The number of degrees each particle should spin per second.");
+	options.Opt_AddMod("Velocity", m_Velocity, -1.0e38f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+		"The particle's velocity.  This is only valid when Directly Control Velocity is enabled.");
+	options.Opt_AddMod("Weight", m_Weight, -1.0e38f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+		"The amount of force gravity should exert on each particle.  This can be set negative for upward motion.");
+	options.Opt_AddGroupPop("Movement", 0);
+
+	options.Opt_AddGroupPush("Options", 0);
+	options.Opt_AddFlagBit("Alternate Spin Direction", m_Flags, 1, 0)->SetHelpText(
+		"When enabled, each new particle spawned will spin the opposite direction of the last.");
+	options.Opt_AddFlagBit("Directly Control Velocity", m_Flags, 2, 0)->SetHelpText(
+		"When enabled, each particle will directly control its own velocity as opposed to allowing the emitter to determine that.");
+	options.Opt_AddFlagBit("Depth-Sort Particles", m_Flags, 4, 0)->SetHelpText(
+		"When enabled, these particles will be depth-sorted among the other particles in the group.  This will slow down performance.");
+	options.Opt_AddFlagBit("Control Starting Direction", m_Flags, 8, 0)->SetHelpText(
+		"!!!FILL THIS OUT!!!");
+	options.Opt_AddFlagBit("Attach Particles to Emitter", m_Flags, 0x10, 0)->SetHelpText(
+		"When this is enabled, all previously spawned particles will move if the emitter moves.");
+	options.Opt_AddFlagBit("Emission-Based Size", m_Flags, 0x20, 0)->SetHelpText(
+		"!!!FILL THIS OUT!!!");
+	options.Opt_AddFlagBit("Emission-Based Texture Frame", m_Flags, 0x40, 0)->SetHelpText(
+		"!!!FILL THIS OUT!!!");
+	options.Opt_AddFlagBit("Normal = Velocity", m_Flags, 0x80, 0);
+	options.Opt_AddFlagBit("Normal = Emitter Velocity", m_Flags, 0x200, 0);
+	options.Opt_AddFlagBit("Start Immediately", m_Flags, 0x100, 0);
+	options.Opt_AddFlagBit("Creation Orientation Lock", m_Flags, 0x400, 0);
+	options.Opt_AddFlagBit("Volumetric Rendering", m_Flags, 0x800, 0);
+	options.Opt_AddFlagBit("Normal-Mapped Rendering", m_Flags, 0x1000, 0);
+	options.Opt_AddFlagBit("Locally Sectored", m_Flags, 0x2000, 0);
+	options.Opt_AddGroupPop("Options", 0);
+}
+
+void TFXParticleTemplate::GetOptionsList(TOptionsList& options) // FUNCTION: SHH 0x11017e20
+{
+	if (m_strOrientMode.Length() == 0)
+	{
+		m_strOrientMode.Add("Billboard");
+		m_strOrientMode.Add("Velocity Aligned");
+		m_strOrientMode.Add("Normal Aligned");
+	}
+
+	options.Opt_AddGroupPush("System Properties", 0)->SetHelpText(
+		"Properties that affect how the entire system starts and stops.");
+	options.Opt_AddFloat("System Lifespan", m_CommonParams.m_SystemLifespan, 0.0f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+		"The total number of seconds the entire system will live.");
+	options.Opt_AddInteger("Precalculate Ticks", m_CommonParams.m_PrecalcTicks, 0, 0x7fffffff, 0)->SetHelpText(
+		"The total number of ticks the system must pre-process before it starts.");
+	options.Opt_AddGroupPop("System Properties", 0);
+
+	options.Opt_AddGroupPush("Emission", 0)->SetHelpText(
+		"Properties that affect the emitter and how particles are emitted.");
+	m_Emitter.GetOptionsList(options);
+	options.Opt_AddGroupPop("Emission", 0);
+
+	options.Opt_AddGroupPush("Starting Properties", 0)->SetHelpText(
+		"Properties that are set when a new particle is born.");
+	m_CreationParams.GetOptionsList(options);
+	options.Opt_AddGroupPop("Starting Properties", 0);
+
+	options.Opt_AddGroupPush("Living Properties", 0)->SetHelpText(
+		"Properties that change over the course of a particle's life.");
+	m_ParticleParams.GetOptionsList(options);
+	options.Opt_AddGroupPop("Living Properties", 0);
+
+	options.Opt_AddGroupPush("Textures", 0)->SetHelpText(
+		"The textures used for rendering the particles.");
+	options.Opt_AddIntDropList("Orient Mode", reinterpret_cast<int&>(m_CommonParams.m_OrientMode), m_strOrientMode, 0)->SetHelpText(
+		"The particle orientation mode.  Billboard means camera-facing.  Velocity means camera-facing, but the particle follows its velocity.  Normal-aligned means the polygon's normal follows the velocity.");
+	options.Opt_AddImage("Texture", m_TextureName, ".", 0)->SetHelpText(
+		"The texture used on each particle.");
+	options.Opt_AddMod("Frame", m_ParticleParams.m_TextureFrame, -1.0e38f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+		"The current frame in the texture.");
+	options.Opt_AddImage("Height Map", m_heightMapName, ".", 0)->SetHelpText(
+		"The texture to use as the height map.");
+	options.Opt_AddImage("Normal Map", m_normalMapName, ".", 0)->SetHelpText(
+		"The texture to use as the normal map.");
+	options.Opt_AddGroupPop("Textures", 0);
+}
+
+void TFXParticleTemplate::GetTemplateOptions(TOptionsList& options) // FUNCTION: SHH 0x11018620
+{
+	if (m_strOrientMode.Length() == 0)
+	{
+		m_strOrientMode.Add("Billboard");
+		m_strOrientMode.Add("Velocity Aligned");
+		m_strOrientMode.Add("Normal Aligned");
+	}
+
+	options.Opt_AddGroupPush("System Properties", 0)->SetHelpText(
+		"Properties that affect how the entire system starts and stops.");
+	options.Opt_AddFloat("System Lifespan", m_CommonParams.m_SystemLifespan, 0.0f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+		"The total number of seconds the entire system will live.");
+	options.Opt_AddInteger("Precalculate Ticks", m_CommonParams.m_PrecalcTicks, 0, 0x7fffffff, 0)->SetHelpText(
+		"The total number of ticks the system must instantly pre-process before it renders.");
+	options.Opt_AddGroupPop("System Properties", 0);
+
+	options.Opt_AddFlagBit("Depth-Sort Particles", m_ParticleParams.m_Flags, 4, 0)->SetHelpText(
+		"When enabled, these particles will be depth-sorted among the other particles in the group.  This will slow down performance.");
+	options.Opt_AddFlagBit("Locally Sectored", m_ParticleParams.m_Flags, 0x2000, 0)->SetHelpText(
+		"???");
+
+	options.Opt_AddGroupPush("Orientation", 0);
+	options.Opt_AddIntDropList("Orient Mode", reinterpret_cast<int&>(m_CommonParams.m_OrientMode), m_strOrientMode, 0)->SetHelpText(
+		"The particle orientation mode.  Billboard means camera-facing.  Velocity means camera-facing, but the particle rotates in the screen-relative direction it is moving.  Normal-aligned means the polygon's normal follows the velocity.");
+	options.Opt_AddFlagBit("Normal = Velocity", m_ParticleParams.m_Flags, 0x80, 0)->SetHelpText(
+		"When orientation is normal-aligned, this sets the normal of the particle to dynamically follow the direction of travel.");
+	options.Opt_AddFlagBit("Normal = Emitter Velocity", m_ParticleParams.m_Flags, 0x200, 0);
+	options.Opt_AddFlagBit("Creation Orientation Lock", m_ParticleParams.m_Flags, 0x400, 0)->SetHelpText(
+		"When enabled, the particle's orientation is locked to what it was when it was emitted.");
+	options.Opt_AddGroupPop("Orientation", 0);
+}
+
+void TFXParticleTemplate::GetEmitterOptions(TOptionsList& options) // FUNCTION: SHH 0x11018b30
+{
+	m_Emitter.GetEmitterOptionsList(options);
+
+	options.Opt_AddFlagBit("Attach Particles to Emitter", m_ParticleParams.m_Flags, 0x10, 0)->SetHelpText(
+		"When this is enabled, all previously spawned particles will move with the emitter.");
+
+	int nFlags = 0;
+	options.Opt_AddFlagBit("Control Starting Direction", m_ParticleParams.m_Flags, 8, 0)->SetHelpText(
+		"When enabled, the initial direction will override other directional parameters specified in the emitter.");
+
+	if ((m_ParticleParams.m_Flags & 8) > 0)
+	{
+		options.Opt_AddGroupPush("Direction", nFlags)->SetHelpText(
+			"The initial direction of the particle.  This is only visible when Control Starting Direction is enabled.");
+		options.Opt_AddMod("X", m_CreationParams.m_Direction.x, -1.0e38f, 1.0e38f, "%0.2f", nFlags)->SetHelpText(
+			"The initial direction of the particle.  This is only visible when Control Starting Direction is enabled.");
+		options.Opt_AddMod("Y", m_CreationParams.m_Direction.y, -1.0e38f, 1.0e38f, "%0.2f", nFlags)->SetHelpText(
+			"The initial direction of the particle.  This is only visible when Control Starting Direction is enabled.");
+		options.Opt_AddMod("Z", m_CreationParams.m_Direction.z, -1.0e38f, 1.0e38f, "%0.2f", nFlags)->SetHelpText(
+			"The initial direction of the particle.  This is only visible when Control Starting Direction is enabled.");
+		options.Opt_AddGroupPop("Direction", nFlags);
+	}
+
+	options.Opt_AddGroupPush("Options", 0);
+	m_Emitter.GetFlagOptionsList(options);
+	options.Opt_AddFlagBit("Start Immediately", m_ParticleParams.m_Flags, 0x100, 0)->SetHelpText(
+		"???");
+	options.Opt_AddGroupPop("Options", 0);
+}
+
+void TFXParticleTemplate::GetParticleOptions(TOptionsList& options) // FUNCTION: SHH 0x11018fb0
+{
+	if (m_ParticleParams.m_strBlendModes.Length() == 0)
+	{
+		m_ParticleParams.m_strBlendModes.Add("Additive");
+		m_ParticleParams.m_strBlendModes.Add("Average");
+	}
+
+	options.Opt_AddGroupPush("Movement/Scale", 0);
+	options.Opt_AddMod("Particle Lifespan", m_CreationParams.m_ParticleLifespan, -1.0e38f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+		"The number of seconds an individual particle will live.");
+	options.Opt_AddMod("Size", m_ParticleParams.m_Size, -1.0e38f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+		"The size of each particle.");
+	options.Opt_AddFlagBit("Emission-Based Size", m_ParticleParams.m_Flags, 0x20, 0)->SetHelpText(
+		"When enabled, particles are locked to having the size they emitted with.");
+	options.Opt_AddAspectRatioMod("Aspect Ratio", m_ParticleParams.m_AspectRatio, 0)->SetHelpText(
+		"The aspect ratio of each particle.");
+	options.Opt_AddFlagBit("Directly Control Velocity", m_ParticleParams.m_Flags, 2, 0)->SetHelpText(
+		"When enabled, each particle will directly control its own velocity as opposed to allowing the emitter to determine that.");
+	if ((m_ParticleParams.m_Flags & 2) > 0)
+	{
+		options.Opt_AddMod("Velocity", m_ParticleParams.m_Velocity, -1.0e38f, 1.0e38f, "%0.2f", 0);
+	}
+	else
+	{
+		options.Opt_AddMod("Velocity", m_CreationParams.m_Velocity, -1.0e38f, 1.0e38f, "%0.2f", 0);
+	}
+	options.Opt_AddMod("Weight", m_ParticleParams.m_Weight, -1.0e38f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+		"The amount of force gravity should exert on each particle.  This can be set negative for upward motion.");
+	options.Opt_AddMod("Spin Position", m_CreationParams.m_SpinIncPos, -1.0e38f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+		"The angle in the particle's spin at which it will start.");
+	options.Opt_AddMod("Spin Rate", m_ParticleParams.m_SpinRate, -1.0e38f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+		"The number of degrees each particle should spin per second.");
+	options.Opt_AddSpinOffset("Spin Offset", m_ParticleParams.m_SpinOffset, &m_ParticleParams.m_Size.m_fMaximum, &m_ParticleParams.m_AspectRatio.m_fMaximum, 0)->SetHelpText(
+		"The location, relative to the particle's center, upon which the particle uses to spin around.");
+	options.Opt_AddFlagBit("Alternate Spin Direction", m_ParticleParams.m_Flags, 1, 0)->SetHelpText(
+		"When enabled, each new particle spawned will spin the opposite direction of the last.");
+	options.Opt_AddGroupPop("Movement/Scale", 0);
+
+	options.Opt_AddGroupPush("Textures", 0);
+	m_TextureName.Path_GetName();
+	TFileName fileName;
+	IStandard->base.pIF->Res()->QueryPath(*m_TextureName, RESOURCETYPE_TEXTURE, fileName);
+	TOption_Image* pOption = static_cast<TOption_Image*>(options.Opt_AddImage("Diffuse Map", m_TextureName, fileName.GetFullPath(APPEND_SEPARATOR), 0)->SetHelpText(
+		"The texture used on each particle."));
+	m_normalMapName.Path_GetName();
+	IStandard->base.pIF->Res()->QueryPath(*m_normalMapName, RESOURCETYPE_TEXTURE, fileName);
+	pOption = static_cast<TOption_Image*>(options.Opt_AddImage("Normal Map", m_normalMapName, fileName.GetFullPath(APPEND_SEPARATOR), 0)->SetHelpText(
+		"The texture to use as the normal map."));
+	options.Opt_AddFloat("Normal Map Scale", m_ParticleParams.m_normalMapScale, -1.0e38f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+		"???");
+	m_heightMapName.Path_GetName();
+	IStandard->base.pIF->Res()->QueryPath(*m_heightMapName, RESOURCETYPE_TEXTURE, fileName);
+	pOption = options.Opt_AddImage("Height Map", m_heightMapName, fileName.GetFullPath(APPEND_SEPARATOR), 0);
+	pOption->SetHelpText("The texture to use as the height map.");
+	pOption->m_bUseRelativePath = false;
+	options.Opt_AddFloat("Parallax Scale", m_ParticleParams.m_parallaxScale, -1.0e38f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+		"???");
+	options.Opt_AddMod("Frame", m_ParticleParams.m_TextureFrame, -1.0e38f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+		"The current frame in the texture.");
+	options.Opt_AddInteger("Texture Frame Height", m_TextureFrameHeight, static_cast<int>(0x80000002), 0x7fffffff, 0)->SetHelpText(
+		"The height of the texture in frames");
+	options.Opt_AddFlagBit("Emission-Based Texture Frame", m_ParticleParams.m_Flags, 0x40, 0)->SetHelpText(
+		"The texture frame chosen at emission-time is held for the lifetime of each particle.");
+	options.Opt_AddIntDropList("Blend Mode", reinterpret_cast<int&>(m_ParticleParams.m_BlendMode), m_ParticleParams.m_strBlendModes, 0)->SetHelpText(
+		"How to blend overlapping particles.  Additive will make them get brighter as they overlap.  Average will have them retain their color.");
+	options.Opt_AddColorGradient("Color", m_CreationParams.m_ColorTable, &m_CreationParams.m_ColorTableCount, &m_ParticleParams.m_bUseEndColor, &m_ParticleParams.m_EndColor, 0)->SetHelpText(
+		"The color gradient to apply to the texture over its lifetime and the range of colors to choose from when creating new particles.");
+	options.Opt_AddMod("Alpha", m_ParticleParams.m_Alpha, -1.0e38f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+		"The opacity of each particle.");
+	options.Opt_AddFlagBit("Render Refracted", m_ParticleParams.m_Flags, 0x8000, 0);
+	options.Opt_AddFloat("Refraction Scale", m_ParticleParams.m_refractionScale, -1.0e38f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+		"???");
+	options.Opt_AddGroupPop("Textures", 0);
+
+	options.Opt_AddGroupPush("Lighting", 0);
+	options.Opt_AddFloat("Specular Power", m_ParticleParams.m_specularPower, -1.0e38f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+		"???");
+	// Original stores the returned option pointers into locals without using them further.
+	TOption_RGB* pSpecOpt = options.Opt_AddColor("Specular Light Tint", m_ParticleParams.m_specularTint, 0);
+	TOption_RGB* pDiffOpt = options.Opt_AddColor("Diffuse Light Tint", m_ParticleParams.m_diffuseTint, 0);
+	options.Opt_AddFlagBit("Affected By Lights", m_ParticleParams.m_Flags, 0x1000, 0);
+	options.Opt_AddFlagBit("Local Light Is Sunlight", m_ParticleParams.m_Flags, 0x4000, 0);
+	options.Opt_AddFlagBit("Volumetric Rendering", m_ParticleParams.m_Flags, 0x800, 0);
+	options.Opt_AddMod("Intensity", m_CreationParams.m_Intensity, -1.0e38f, 1.0e38f, "%0.2f", 0);
+	options.Opt_AddGroupPop("Lighting", 0);
+}
 
 void TFXParticleTemplate::SwapVelocity() // FUNCTION: SHH 0x1101a3c0
 {
@@ -853,21 +1131,6 @@ void TFXParticleTemplate::ResetTextureWidth() // FUNCTION: SHH 0x1101a410
 // FUNCTION: SHH 0x1101c3b0 ??4TFXParticleEmitter@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x1101c460 ??4TFXModVectorAttribute@@QAEAAU0@ABU0@@Z
 
-void TFXParticleTemplate::GetOptionsList(TOptionsList&)
-{
-}
-
-void TFXParticleTemplate::GetTemplateOptions(TOptionsList&)
-{
-}
-
-void TFXParticleTemplate::GetEmitterOptions(TOptionsList&)
-{
-}
-
-void TFXParticleTemplate::GetParticleOptions(TOptionsList&)
-{
-}
 
 
 // Out-of-line instances owned by this object.
