@@ -39,8 +39,8 @@ THashString<TParticleGroupAssetTrack::TEntryGroup*, 101> TParticleGroupAssetTrac
 THashString<short, 101> TParticleGroupAssetTrack::s_hLookupTemplate;
 // GLOBAL: SHH 0x11dfce44
 TArray<TString*> TParticleGroupAssetTrack::s_dTemplateName;
-
-
+#include "TOptionsList.h"
+#include "TOption.h"
 
 
 
@@ -1510,7 +1510,127 @@ void TFXGroupInstance::PlaySingleInstance(int nIdx) // FUNCTION: SHH 0x10ff2890
 	}
 }
 
-// STUB: SHH 0x10ff2900 // The PC options list construction is unrecovered. (no PDB evidence: ?GetInstanceOptionsList@TFXGroupInstance@@QAEXAAUTOptionsList@@G@Z)
+void TFXGroupInstance::GetInstanceOptionsList(TOptionsList& options, unsigned short nIndex) // FUNCTION: SHH 0x10ff2900
+{
+	if (m_strMessages.Length() == 0)
+	{
+		m_strMessages.Add("");
+		m_strMessages.Add("None");
+		m_strMessages.Add("Creation");
+		m_strMessages.Add("Idle");
+		m_strMessages.Add("Trigger");
+		m_strMessages.Add("Untrigger");
+		m_strMessages.Add("Destruction");
+		m_strMessages.Add("Pickup");
+		m_strMessages.Add("Throw");
+		m_strMessages.Add("Collision Bounce");
+		m_strMessages.Add("Collision Stick");
+		m_strMessages.Add("Impact");
+		m_strMessages.Add("Damage");
+		m_strMessages.Add("Time");
+		m_strMessages.Add("Detonate");
+		m_strMessages.Add("Finish");
+	}
+
+	if (m_strSubMessages.Length() == 0)
+	{
+		m_strSubMessages.Add("Any");
+		m_strSubMessages.Add("Carpet");
+		m_strSubMessages.Add("Chainlink");
+		m_strSubMessages.Add("Concrete");
+		m_strSubMessages.Add("Glass");
+		m_strSubMessages.Add("Grass");
+		m_strSubMessages.Add("Gravel");
+		m_strSubMessages.Add("Ice");
+		m_strSubMessages.Add("Metal (Hollow)");
+		m_strSubMessages.Add("Metal (Solid)");
+		m_strSubMessages.Add("Mud");
+		m_strSubMessages.Add("Rock");
+		m_strSubMessages.Add("Shrubbery");
+		m_strSubMessages.Add("Snow");
+		m_strSubMessages.Add("Water");
+		m_strSubMessages.Add("Waxed Floor");
+		m_strSubMessages.Add("Wood");
+		m_strSubMessages.Add("Dirt");
+		m_strSubMessages.Add("Office Space");
+		m_strSubMessages.Add("Flesh");
+		m_strSubMessages.Add("Ether");
+		m_strSubMessages.Add("Electronics");
+		m_strSubMessages.Add("Bamboo");
+		m_strSubMessages.Add("Brick");
+		m_strSubMessages.Add("Steel (Hollow)");
+	}
+
+	TFXEventMapper* pEventMapper = m_paGroup->GetEventMapper(nIndex);
+	if (pEventMapper)
+	{
+		if (pEventMapper->m_Start.m_nSubMsg > static_cast<unsigned int>(m_strSubMessages.Length()))
+		{
+			pEventMapper->m_Start.m_nSubMsg = 0;
+		}
+		if (pEventMapper->m_Stop.m_nSubMsg > static_cast<unsigned int>(m_strSubMessages.Length()))
+		{
+			pEventMapper->m_Stop.m_nSubMsg = 0;
+		}
+		if (pEventMapper->m_Drop.m_nSubMsg > static_cast<unsigned int>(m_strSubMessages.Length()))
+		{
+			pEventMapper->m_Drop.m_nSubMsg = 0;
+		}
+
+		options.Opt_AddFloat("Scale", pEventMapper->m_fScale, 0.0f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+			"A multiplier for this instance's size.");
+
+		options.Opt_AddGroupPush("Offset", 0)->SetHelpText(
+			"The location offset of this instance from the group's center.");
+		options.Opt_AddFloat("X", pEventMapper->m_tmOffset.rl.x, -1.0e38f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+			"The location offset of this instance from the group's center.");
+		options.Opt_AddFloat("Y", pEventMapper->m_tmOffset.rl.y, -1.0e38f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+			"The location offset of this instance from the group's center.");
+		options.Opt_AddFloat("Z", pEventMapper->m_tmOffset.rl.z, -1.0e38f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+			"The location offset of this instance from the group's center.");
+		options.Opt_AddGroupPop("Offset", 0);
+
+		options.Opt_AddGroupPush("Rotation", 0)->SetHelpText(
+			"The rotation of this instance relative to the group.");
+		options.Opt_AddFloat("X", pEventMapper->m_vRotation.x, -1.0e38f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+			"The rotation of this instance relative to the group.");
+		options.Opt_AddFloat("Y", pEventMapper->m_vRotation.y, -1.0e38f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+			"The rotation of this instance relative to the group.");
+		options.Opt_AddFloat("Z", pEventMapper->m_vRotation.z, -1.0e38f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+			"The rotation of this instance relative to the group.");
+		options.Opt_AddGroupPop("Rotation", 0);
+
+		options.Opt_AddGroupPush("Start", 0)->SetHelpText(
+			"The criteria required to start this instance.");
+		options.Opt_AddIntDropList("Condition", pEventMapper->m_Start.m_nMsg, m_strMessages, 0)->SetHelpText(
+			"The event message required to start this instance.");
+		options.Opt_AddIntDropList("SubCondition", reinterpret_cast<int&>(pEventMapper->m_Start.m_nSubMsg), m_strSubMessages, 0)->SetHelpText(
+			"The material type required to start this instance.  This is only valid for Collision Bounce and Collision Stick messages.");
+		options.Opt_AddFloat("Time", pEventMapper->m_Start.m_fTime, -1.0e38f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+			"The number of seconds to wait after receiving the message before starting this instance.");
+		options.Opt_AddGroupPop("Start", 0);
+
+		options.Opt_AddGroupPush("Stop", 0)->SetHelpText(
+			"The criteria required to stop this instance.");
+		options.Opt_AddIntDropList("Condition", pEventMapper->m_Stop.m_nMsg, m_strMessages, 0)->SetHelpText(
+			"The event message required to stop this instance.");
+		options.Opt_AddIntDropList("SubCondition", reinterpret_cast<int&>(pEventMapper->m_Stop.m_nSubMsg), m_strSubMessages, 0)->SetHelpText(
+			"The material type required to stop this instance.  This is only valid for Collision Bounce and Collision Stick messages.");
+		options.Opt_AddFloat("Time", pEventMapper->m_Stop.m_fTime, -1.0e38f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+			"The number of seconds to wait after receiving the message before stopping this instance.");
+		options.Opt_AddGroupPop("Stop", 0);
+
+		options.Opt_AddGroupPush("Drop", 0)->SetHelpText(
+			"The criteria required to drop this instance.");
+		options.Opt_AddIntDropList("Condition", pEventMapper->m_Drop.m_nMsg, m_strMessages, 0)->SetHelpText(
+			"The event message required to drop this instance.");
+		options.Opt_AddIntDropList("SubCondition", reinterpret_cast<int&>(pEventMapper->m_Drop.m_nSubMsg), m_strSubMessages, 0)->SetHelpText(
+			"The material type required to drop this instance.  This is only valid for Collision Bounce and Collision Stick messages.");
+		options.Opt_AddFloat("Time", pEventMapper->m_Drop.m_fTime, -1.0e38f, 1.0e38f, "%0.2f", 0)->SetHelpText(
+			"The number of seconds to wait after receiving the message before dropping this instance.");
+		options.Opt_AddGroupPop("Drop", 0);
+	}
+}
 
 
 // Compiler-generated in this object:
