@@ -1,6 +1,7 @@
 #include "StdDynArray.hpp"
 #include "StdSimple.h"
 // include: c:\slayer\PC
+#include <Slayer\standard\StdSortedArray.h>
 #include "GObjects/ICinematicsManager.h"
 #include "StdColor.h"
 #include "StdFuncProfiler.h"
@@ -40,7 +41,6 @@ void Mem_QueryAllocations(unsigned int* pNews, unsigned int* pDeletes);
 #include "StdMathTrig.h"
 #include "StdMemory.h"
 #include "../../Slayer/Engine/eGraphics/system/rndDeviceManager.h"
-#include "StdSortedArray.h"
 #include "AIDebug.h"
 #include "GObjects/IDirector.h"
 #include "GObjects/CamComAnimatedCamera.h"
@@ -11663,4 +11663,4 @@ template TAnimSlot& TArray<TAnimSlot>::At(int);
 template TAIPathNode const& TArray<TAIPathNode>::At(int) const;
 // FUNCTION: SHH 0x10197ac0 ?GetName@TUIElement@_UI@@QBE?AUTIDString@@XZ
 // FUNCTION: SHH 0x10197b10 ?GetCurrentInputFocus@TUIScreen@_UI@@QBE?AUTIDString@@XZ
-// STUB: SHH 0x1019bc00 ?Get@?$TArraySorted@UTCinematicInfo@@PAUIObject@@@@QBE?AUTCinematicInfo@@HAAPAUIObject@@@Z
+// FUNCTION: SHH 0x1019bc00 ?Get@?$TArraySorted@UTCinematicInfo@@PAUIObject@@@@QBE?AUTCinematicInfo@@HAAPAUIObject@@@Z
