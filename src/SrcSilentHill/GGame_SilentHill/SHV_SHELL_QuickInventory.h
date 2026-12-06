@@ -26,7 +26,7 @@ struct TInventoryWheelNode
 	void TurnOff();
 	void Select();
 	bool IsAvailable() const;
-	IInstancePtr<IWeapon> GetWeapon() const;
+	IInstancePtr<IWeapon> GetWeapon() const { return m_pWeapon; } // FUNCTION: SHH 0x10dc0180
 	TWeaponComponentSHVInfo* GetWeaponInfo() const { return m_pWeaponInfo; }
 	TUIScriptInterface* GetScriptInterface() const;
 private:
@@ -46,7 +46,7 @@ struct TInventoryHealthItem
 	void Clear();
 	void Reset();
 	bool IsAvailable() const;
-	IInstancePtr<IWeapon> GetWeapon() const;
+	IInstancePtr<IWeapon> GetWeapon() const { return m_pWeapon; } // STUB: SHH 0x10dc0210
 	TWeaponComponentSHVInfo* GetWeaponInfo() const { return m_pWeaponInfo; }
 	const char* GetPickupName() const { return *m_pickupName; }
 	TUIScriptInterface* GetScriptInterface() const;

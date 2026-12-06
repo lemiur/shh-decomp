@@ -18,6 +18,9 @@
 #include "../../SrcCore/GScriptCore/Scripting.h"
 #include "../../Slayer/Engine/eGraphics/MoviePlayer/RndPlaybackInterface.h"
 #include "StdMathInclude.h"
+#include "../../SrcCore/GCore/MouseCursor.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
 
 
 
@@ -39,10 +42,7 @@
 
 
 
-
-
-
-
+static inline float operator^(const TVector2& a, const TVector2& b) { return b.x * a.x + b.y * a.y; }
 _UI::TInventoryWheelNode::TInventoryWheelNode() : m_pWeapon(0), m_pWeaponInfo(0) // FUNCTION: SHH 0x10db97a0
 {
 
@@ -255,7 +255,7 @@ void _UI::TUIInventoryWheelScript::Activate() // FUNCTION: SHH 0x10dba5d0
 	TurnOnWheel(true);
 }
 
-bool _UI::TUIInventoryWheelScript::ShouldWheelTick() const // STUB: SHH 0x10dba5f0 (446/446 exact instructions; frame 0x3c vs 0x44)
+bool _UI::TUIInventoryWheelScript::ShouldWheelTick() const // FUNCTION: SHH 0x10dba5f0
 {
 	if (!GetSilentHillScriptInterface()->IsHUDActive())
 		return false;
@@ -276,7 +276,7 @@ bool _UI::TUIInventoryWheelScript::ShouldWheelTick() const // STUB: SHH 0x10dba5
 		return false;
 	if (pPlayer->m_health.isDead || pPlayer->m_health.current <= 0.0 || pPlayer->m_isDeathInitiated)
 		return false;
-	if (pPlayer->m_script->GetCurrentState()->GetStateId() == 5)
+	if (pPlayer->m_script->GetCurrentState()->GetScore() == 5)
 		return false;
 	if (GetSilentHillScriptInterface()->Reticule_IsActive())
 		return false;
@@ -567,9 +567,65 @@ int _UI::TUIInventoryWheelScript::GetClosestSelectedIndex(int index) const // FU
 	return closestIndex;
 }
 
-int _UI::TUIInventoryWheelScript::GetSelectedIndex() const // STUB: SHH 0x10dbb790
+int _UI::TUIInventoryWheelScript::GetSelectedIndex() const // FUNCTION: SHH 0x10dbb790
 {
-	return 0;
+	if (!IStandard->base.pIF->pDynamicParams->inputstream || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
+	{
+		TIDString hoverNames[12] = {
+			TIDString("QuickInventoryHover_Item1"),
+			TIDString("QuickInventoryHover_Item2"),
+			TIDString("QuickInventoryHover_Item3"),
+			TIDString("QuickInventoryHover_Item4"),
+			TIDString("QuickInventoryHover_Item5"),
+			TIDString("QuickInventoryHover_Item6"),
+			TIDString("QuickInventoryHover_Item7"),
+			TIDString("QuickInventoryHover_Item8"),
+			TIDString("QuickInventoryHover_Item9"),
+			TIDString("QuickInventoryHover_Item10"),
+			TIDString("QuickInventoryHover_Item11"),
+			TIDString("QuickInventoryHover_Item12")
+		};
+		const int numItems = 12;
+		int index = -1;
+		for (int i = 0; i < numItems; ++i)
+		{
+			TUICursorHoverController* pController = static_cast<TUICursorHoverController*>(IUIManager::Instance()->GetController(hoverNames[i]));
+			if (pController && pController->IsHovering())
+			{
+				index = i;
+				break;
+			}
+		}
+		return index;
+	}
+	else
+	{
+		float x = TGO::GetControl(3, 0xff) + TGO::GetControl(2, 0xff);
+		float y = TGO::GetControl(0, 0xff) + TGO::GetControl(1, 0xff);
+		if (MAbs(x) < 0.1f && MAbs(y) < 0.1f)
+		{
+			x = TGO::GetControl(0x13, 0xff);
+			y = TGO::GetControl(0x14, 0xff);
+		}
+		if (MAbs(x) < 0.1f && MAbs(y) < 0.1f)
+		{
+			return -1;
+		}
+
+		TVector2 point1(0.0f, 1.0f);
+		TVector2 point(x, y);
+		point.Normalize();
+		float angle = point1 ^ point;
+		float degrees = MACos(angle) * 57.29578f;
+		if (x < 0.0f)
+		{
+			degrees = 360.0f - degrees;
+		}
+		degrees = (float)((int)degrees % 360);
+		int sizeofArc = 360 / 12;
+		float selection = degrees / (float)sizeofArc;
+		return (int)(selection + 0.5) % 12;
+	}
 }
 
 int _UI::TUIInventoryWheelScript::GetNumberOfActiveNodes() const // FUNCTION: SHH 0x10dbbd70

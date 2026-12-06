@@ -4,6 +4,9 @@
 #include "SHV_ISilentHillGuiManager.h"
 #include "../../SrcCore/GCore/UIScreenItems.h"
 #include "../../SrcCore/GCore/UIControllers.h"
+#include "../../SrcCore/GCore/MouseCursor.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "StdSimple.h"
 #include "GO.h"
 #include "CommandManager.h"
@@ -44,10 +47,7 @@ namespace
 
 
 
-
-
-
-
+static inline float operator^(const TVector2& a, const TVector2& b) { return b.x * a.x + b.y * a.y; }
 _UI::TCombatWheelNode::TCombatWheelNode() // FUNCTION: SHH 0x10d853a0
 	: m_pWeapon(0), m_pWeaponInfo(0)
 {
@@ -771,43 +771,69 @@ int _UI::TUICombatWheelScript::GetClosestSelectedIndex(int index) const // FUNCT
 	}
 
 	return closestIndex;
+}int _UI::TUICombatWheelScript::GetSelectedIndex() const // FUNCTION: SHH 0x10d882b0
+{
+	if (!IStandard->base.pIF->pDynamicParams->inputstream || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
+	{
+		TIDString hoverNames[14] = {
+			TIDString("CombatWheelHover_Knife"),
+			TIDString("CombatWheelHover_Dagger"),
+			TIDString("CombatWheelHover_Pipe"),
+			TIDString("CombatWheelHover_CrowBar"),
+			TIDString("CombatWheelHover_Axe"),
+			TIDString("CombatWheelHover_PulaskiAxe"),
+			TIDString("CombatWheelHover_Saw"),
+			TIDString("CombatWheelHover_HandGun"),
+			TIDString("CombatWheelHover_LaserGun"),
+			TIDString("CombatWheelHover_ShotGun"),
+			TIDString("CombatWheelHover_Rifle"),
+			TIDString("CombatWheelHover_HandGun_Upgrade"),
+			TIDString("CombatWheelHover_ShotGun_Upgrade"),
+			TIDString("CombatWheelHover_Rifle_Upgrade")
+		};
+		const int numItems = 14;
+		int indexMap[14] = { 0, 0, 1, 1, 2, 2, 3, 4, 5, 6, 7, 4, 6, 7 };
+		int index = -1;
+		for (int i = 0; i < numItems; ++i)
+		{
+			TUICursorHoverController* pController = static_cast<TUICursorHoverController*>(IUIManager::Instance()->GetController(hoverNames[i]));
+			if (pController && pController->IsHovering())
+			{
+				index = indexMap[i];
+				break;
+			}
+		}
+		return index;
+	}
+	else
+	{
+		float x = TGO::GetControl(3, 0xff) + TGO::GetControl(2, 0xff);
+		float y = TGO::GetControl(0, 0xff) + TGO::GetControl(1, 0xff);
+		if (MAbs(x) < 0.1f && MAbs(y) < 0.1f)
+		{
+			x = TGO::GetControl(0x13, 0xff);
+			y = TGO::GetControl(0x14, 0xff);
+		}
+		if (MAbs(x) < 0.1f && MAbs(y) < 0.1f)
+		{
+			return -1;
+		}
+
+		TVector2 point1(0.0f, 1.0f);
+		TVector2 point(x, y);
+		point.Normalize();
+		float angle = point1 ^ point;
+		float degrees = MACos(angle) * 57.29578f;
+		if (x < 0.0f)
+		{
+			degrees = 360.0f - degrees;
+		}
+		degrees = (float)((int)degrees % 360);
+		int sizeofArc = 360 / COMBATWHEEL_NUM_NODES;
+		float selection = degrees / (float)sizeofArc;
+		return (int)(selection + 0.5) % COMBATWHEEL_NUM_NODES;
+	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 int _UI::TUICombatWheelScript::GetIndexOfWeapon(IInstancePtr<IWeapon> pWeapon) const // FUNCTION: SHH 0x10d88930
 {
