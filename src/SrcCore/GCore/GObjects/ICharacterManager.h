@@ -292,7 +292,7 @@ struct TSpawnLocation
 	bool InitGoto(ICharacter* pCharacter) { return m_postSpawnSettings.InitGoto(pCharacter); }
 	bool InitCinematic(ICharacter* pCharacter) { return m_postSpawnSettings.InitCinematic(pCharacter); }
 	bool InitContainToRegion(ICharacter* pCharacter) { return m_postSpawnSettings.InitContainToRegion(pCharacter); }
-	bool Blocked(bool bSpecificListed) { return m_bDisabled || m_triggerThrottle.Blocked() || (!bSpecificListed && m_bOnlyUseIfSpecific); } // STUB: SHH 0x1026ce60 // The inline body is reconstructed. The retail caller that emits its standalone copy still needs reconstruction.
+	bool Blocked(bool bSpecificListed) { return m_bDisabled || m_triggerThrottle.Blocked() || (!bSpecificListed && m_bOnlyUseIfSpecific); } // FUNCTION: SHH 0x1026ce60
 	bool TestTemplate(TCharacterTemplate* pTemplate, bool bOnlyUseExclusiveCharacter, bool bSpawnOnscreenOK);
 	TMatrix4& GetMat() { return m_mat; }
 	float CalcDistanceToPoint(TVector& pos);
