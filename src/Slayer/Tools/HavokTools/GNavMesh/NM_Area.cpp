@@ -551,16 +551,20 @@ unsigned int TNMArea::FindOrAddVertIndex(const TVector& v) // FUNCTION: SHH 0x10
 }
 
 
-unsigned short TNMArea::FindOrAddEdgeIndex(const TNMEdge& e) // STUB: SHH 0x1089ef50 // The retail diagnostic store and edge fallback have different control flow.
+unsigned short TNMArea::FindOrAddEdgeIndex(const TNMEdge& e) // FUNCTION: SHH 0x1089ef50
 {
+	if (e.m_areaface[0].m_area == 0 && (e.m_areaface[0].m_face == 0 || e.m_areaface[1].m_face == 18))
+	{
+		int bp = 1;
+	}
 	for (unsigned short edgeidx = 0; edgeidx < m_EdgeList.Length(); ++edgeidx)
 	{
 		if (e == m_EdgeList[edgeidx])
 		{
 			if (m_EdgeList[edgeidx].AddAreaFace(e.GetAreaFace1()))
 				return edgeidx;
-
-			Warning(WARNING_LevelDesign, "BAD NAV MESH: More than two nav mesh faces are sharing the same edge!!!");
+			else
+				Warning(WARNING_LevelDesign, "BAD NAV MESH: More than two nav mesh faces are sharing the same edge!!!");
 		}
 	}
 
@@ -817,20 +821,6 @@ TNMEdgeAtr::TNMEdgeAtr(TEdgeOptions& edgeopt)
 
 	m_Cost = edgeopt.m_fCost;
 	m_Link1 = edgeopt.m_link1;
-}
-
-bool operator==(const TNMEdge& e1, const TNMEdge& e2)
-{
-	bool bEqual = false;
-	if (((e1.m_nV[0] == e2.m_nV[0] && e1.m_nV[1] == e2.m_nV[1])
-			|| (e1.m_nV[0] == e2.m_nV[1] && e1.m_nV[1] == e2.m_nV[0]))
-		&& ((e1.m_areaface[0].GetAreaIndex() == e2.m_areaface[0].GetAreaIndex()
-				&& e1.m_areaface[1].GetAreaIndex() == e2.m_areaface[1].GetAreaIndex())
-			|| (e1.m_areaface[0].GetAreaIndex() == e2.m_areaface[1].GetAreaIndex()
-				&& e1.m_areaface[1].GetAreaIndex() == e2.m_areaface[0].GetAreaIndex()))
-		&& e1.m_nEdgeAtrIdx == e2.m_nEdgeAtrIdx)
-		bEqual = true;
-	return bEqual;
 }
 
 TNMFace::TNMFace()
