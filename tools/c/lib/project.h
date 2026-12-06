@@ -19,9 +19,10 @@ typedef struct {
     // vc8_dir, DXSDK_DIR for include_extra), then to a default relative to the main checkout.
     char *retail_dir, *vc8_dir, *include_extra;
     char *x360_dir;         // the Xbox 360 evidence build (Slayer_r.map, Slayer_r.pdb)
+    char *game_dir;         // an installed copy of the PC game, for its data (the shader paks); "" when not set
     char *local_path;       // the config/local.tsv that was read, or NULL
     // Where each machine path came from: "local.tsv", the environment variable's name, or "default".
-    const char *retail_dir_from, *vc8_dir_from, *include_extra_from, *x360_dir_from;
+    const char *retail_dir_from, *vc8_dir_from, *include_extra_from, *x360_dir_from, *game_dir_from;
 } Project;
 
 void project_load(Project *p);
@@ -30,6 +31,20 @@ char *project_retail_binary(const Project *p);
 char *project_retail_map(const Project *p);
 // Loads the retail image and map, verifying both against the contract's hashes (dies on mismatch).
 void project_load_retail(const Project *p, PeImage *pe, MapFile *map);
+
+// config/shaders.tsv (versioned): the game's shader paks, which the HLSL under shaders\ is matched against
+// (shaderpak match), and the compiler that builds it. Pak paths are relative to game_dir.
+typedef struct {
+    char *compiler;         // the D3DX DLL whose D3DXCompileShaderFromFileA builds the shaders, "d3dx9_38.dll"
+    char *compiler_version; // the creator string in every pak shader's constant table
+    uint32_t flags;         // D3DXSHADER_* compile flags
+    char *pak, *pak_sha256;
+    char *pak_low, *pak_low_sha256; // the low-quality set
+    char *low_defines;      // NAME=VALUE pairs separated by ';' that build the low-quality set; "" while unknown
+} ShaderContract;
+
+// Reads config/shaders.tsv; false when the checkout has none.
+bool project_load_shaders(const Project *p, ShaderContract *c);
 
 typedef enum { ANN_FUNCTION, ANN_STUB, ANN_GLOBAL } AnnKind;
 

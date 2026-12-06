@@ -9,13 +9,13 @@
 #include "../../SrcCore/GScriptCore/ScriptAPIDefs.h"
 #include "../../SrcCore/GScriptCore/ScriptCharacter.h"
 #include "ICharacter.h"
+#include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 
 // GLOBAL: SHH 0x11debf00
 TAIMovementControllerFormationBase::TSortRef_DotToAlignment TAIMovementControllerFormationBase::s_sortRef_DotToAlignment;
 
 // GLOBAL: SHH 0x11debf10
 TAIMovementControllerFormationBase::TSortRef_NearestToPoint TAIMovementControllerFormationBase::s_sortRef_NearestToPoint;
-
 
 
 
@@ -66,44 +66,41 @@ TAIMovementControllerFormationBase::~TAIMovementControllerFormationBase() // FUN
 
 
 
+bool TAIMovementControllerFormationBase::Initialize(TAI* pAI, const TMovementControllerEntry& xmlData, TAIMovement* pMovement) // FUNCTION: SHH 0x10e07190
+{
+	if (!Parent::Initialize(pAI, xmlData, pMovement))
+		return false;
 
 
 
 
+	DefineFormation();
+	if (m_dFormationSectors.Length() == 0)
+		return false;
 
 
 
 
+	m_dSortedSectorIndices.Clear();
+	for (unsigned short iSector = 0; iSector < m_dFormationSectors.Length(); ++iSector)
+		m_dSortedSectorIndices.Add(iSector);
 
 
+	m_dSortedSectorIndices.Sort(FormationSectorSort_DotToAlignment);
 
+	Reset();
 
+	const TXMLCustomField* pFieldCondition = m_xmlData.GetCustomField(TIDStringLiteral("ConditionScript"));
+	const TXMLCustomField* pFieldConditionArg = m_xmlData.GetCustomField(TIDStringLiteral("ConditionScriptArg"));
+	if (pFieldCondition)
+	{
+		m_conditionScript = TIDString(pFieldCondition->GetAsString());
+		if (pFieldConditionArg)
+			m_conditionScriptArg = TIDString(pFieldConditionArg->GetAsString());
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 
@@ -248,96 +245,78 @@ unsigned int TAIMovementControllerFormationBase::Evaluate(bool bControllersBypas
 
 
 
+unsigned int TAIMovementControllerFormationBase::EvaluateAsFollower(TAISquad* pSquad, TAIMovementControllerFormationBase* pController) // FUNCTION: SHH 0x10e077d0
+{
 
 
 
+	unsigned int hLeader = pController->GetFormationLeader();
 
+	TArray<TFormationSector>& dSectors = pController->GetConfiguration();
+	for (int iSector = 0; iSector < dSectors.Length(); ++iSector)
+	{
+		TFormationSector& sector = dSectors.At(iSector);
+		if (sector.m_hOccupant == m_pAI->GetHOBJECT())
+		{
 
 
 
 
 
+			if (sector.IsSet(0x40) && SectorIsBehindMember(hLeader, iSector, m_pAI))
+			{
+				if (sector.IsSet(0x80))
+				{
+					m_pAI->GetBrain()->Set_MovementDir(TVector::ZERO);
+					return CONTROLLERFLAG_BypassAll;
+				}
+				else
+					return CONTROLLERFLAG_Pass;
+			}
 
 
 
 
 
 
+			TVector vSectorCenter = pController->GetSectorWorldPosition(hLeader, iSector, Center);
+			TVector vSectorTop = pController->GetSectorWorldPosition(hLeader, iSector, Center_Top);
 
 
 
+			const TVector& vMyPos = m_pAI->GetPosition();
+			m_pAI->GetOrientationPlane().ProjectPoint(vSectorCenter);
+			m_pAI->GetOrientationPlane().ProjectPoint(vSectorTop);
 
+			TVector vToSectorCenter = vSectorCenter - vMyPos;
+			float fDistToCenterSq = vToSectorCenter.LengthSquared();
 
+			TVector vToSectorTop = vSectorTop - vMyPos;
+			float fDistToTopSq = vToSectorTop.LengthSquared();
 
+			float fArrivalThresholdSq = sector.m_fSectorLength * 0.5;
+			fArrivalThresholdSq *= fArrivalThresholdSq;
 
+			if (fDistToCenterSq > fArrivalThresholdSq)
+			{
+				m_pAI->GetMovement()->SetMovementDest(vSectorCenter, false);
+				return CONTROLLERFLAG_BypassControllers | CONTROLLERFLAG_DestinationOverriden;
+			}
+			else if (fDistToTopSq > fArrivalThresholdSq)
+			{
+				m_pAI->GetMovement()->SetMovementDest(vSectorTop, false);
+				return CONTROLLERFLAG_BypassControllers | CONTROLLERFLAG_DestinationOverriden;
+			}
+			else
+			{
+				m_pAI->GetBrain()->Set_MovementDir(TVector::ZERO);
+				return CONTROLLERFLAG_BypassAll;
+			}
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return CONTROLLERFLAG_Pass;
+}
 
 
 
@@ -721,39 +700,18 @@ bool TAIMovementControllerFormationBase::SectorIsBehindMember(unsigned int hLead
 {
 	TFormationSector& sector = m_dFormationSectors.At(iSectorIndex);
 	TVector vSectorCenter = GetSectorWorldPosition(hLeader, iSectorIndex, Center_Top);
-
 	ICharacter* pLeader = TAITools::FastCharacterCast(m_hFormationLeader);
 	if (!pLeader)
-	{
 		return false;
-	}
-
-
-
 	const TVector& vLeaderPos = pLeader->Mtx_GetPosition();
 	TVector vFormationToAI = m_formationMtx.rl - pAI->GetPosition();
 	vFormationToAI.Normalize();
 	TVector vSectorToAI = vSectorCenter - pAI->GetPosition();
 	vSectorToAI.Normalize();
-
 	if ((vFormationToAI ^ vSectorToAI) < 0.0f)
-	{
 		return true;
-	}
-
 	return false;
 }
-
-
-
-
-
-
-
-
-
-
-
 void TAIMovementControllerFormationBase::NotifyBypassed() // FUNCTION: SHH 0x10e08eb0
 {
 	Reset();
@@ -761,6 +719,48 @@ void TAIMovementControllerFormationBase::NotifyBypassed() // FUNCTION: SHH 0x10e
 
 
 
+
+void TAIMovementControllerFormationBase::UpdateFormationMatrix(unsigned int hRelativeTo, bool bInterp) // STUB: SHH 0x10e08ed0
+{
+
+
+	ICharacter* pChar = TAITools::FastCharacterCast(hRelativeTo);
+	ASSERT(pChar);
+
+
+
+
+	TVector vDest;
+	if (pChar->GetAI()->GetMovement()->IsMoving())
+		vDest = pChar->GetAI()->GetMovement()->GetMovementDest();
+	else
+		vDest = pChar->GetAI()->GetBrain()->Get_TargetPosition();
+
+	pChar->GetAI()->GetOrientationPlane().ProjectPoint(vDest);
+	TVector vTargetPos = (vDest - pChar->Mtx_GetPosition()).Normal();
+	TMatrix4 mNewMtx;
+	mNewMtx.rz = vTargetPos;
+	mNewMtx.rx = TVector::UNITY % mNewMtx.rz;
+	mNewMtx.ry = mNewMtx.rz % mNewMtx.rx;
+	mNewMtx.rl = pChar->Mtx_GetPosition();
+
+	if (!bInterp || (m_formationMtx.rl.x == 0.0 && m_formationMtx.rl.y == 0.0 && m_formationMtx.rl.z == 0.0))
+	{
+		m_formationMtx = mNewMtx;
+	}
+	else if ((m_formationMtx.rz ^ mNewMtx.rz) < 0.9f)
+	{
+		TRotator prevRotation(m_formationMtx);
+		TRotator nextRotation(mNewMtx);
+		TRotator adjusted = prevRotation.Interpolate(nextRotation, 0.1f);
+		m_formationMtx = adjusted.ToMatrix4(1, 2, 3);
+		m_formationMtx.rl = mNewMtx.rl;
+	}
+	else
+	{
+		m_formationMtx = mNewMtx;
+	}
+}
 
 
 
@@ -1045,157 +1045,157 @@ void TAIMovementControllerFormationBase::ResetConfiguration() // FUNCTION: SHH 0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-inline bool TAIMovementControllerFormationBase::GetOccupiedSector(TAI* pAI, short& iSector) const
+void TAIMovementControllerFormationBase::RenderDebug(TAI* pAI) const // FUNCTION: SHH 0x10e09ad0
 {
-	unsigned int hAI = TAITools::GetAIObjectID(pAI);
-	return GetOccupiedSector(hAI, iSector);
+	if (m_bIsActive)
+	{
+		unsigned int hPrimary = m_hFormationLeader;
+		ICharacter* pPrimaryChar = TAITools::FastCharacterCast(hPrimary);
+		if (!pPrimaryChar)
+			return;
+		TAI* pPrimary = pPrimaryChar->GetAI();
+		if (!pPrimary)
+			return;
+		const TMatrix4& mChar = m_formationMtx;
+		for (short iSector = 0; iSector < m_dFormationSectors.Length(); ++iSector)
+		{
+			const TFormationSector& sector = m_dFormationSectors.At(iSector);
+			const TVector& vCenter = sector.m_vCenter;
+			float fXOffset = vCenter.x;
+			float fZOffset = vCenter.z;
+			TVector vSectorPosLocal(fXOffset, 0.0f, fZOffset);
+			TMatrix4 mBox;
+			mBox.Identity();
+			mBox.rl = vSectorPosLocal;
+			mBox = mBox * mChar;
+			TRnd3DPrim::Box(mBox, sector.m_fSectorWidth, 6.0f, sector.m_fSectorLength, TRGBA(0.2f, 0.0f, 0.0f, 0.8f), false, false, -1);
+			if (sector.m_hOccupant)
+			{
+				TVector vPos;
+				if (TAITools::GetObjectPosition(sector.m_hOccupant, vPos))
+					TRnd3DPrim::Line(vPos, GetSectorWorldPosition(hPrimary, iSector, Center), 0.5f, TRGBA(0.3f, 0.0f, 1.0f, 0.0f), false, -1);
+			}
+		}
+	}
+	else
+	{
+		TAIMovementControllerFormationBase* pController = GetActiveControllerForSquad(m_eController, pAI->GetCurrentSquad(), NULL);
+		if (pController)
+		{
+			pController->RenderDebug(pAI);
+			TArray<TFormationSector>& dSectors = pController->GetConfiguration();
+			for (int iSector = 0; iSector < dSectors.Length(); ++iSector)
+			{
+				if (dSectors[iSector].m_hOccupant == pAI->GetHOBJECT())
+				{
+					TMatrix4 mBoxPos(true);
+					mBoxPos.rl = dSectors[iSector].m_vOccupantSelPos;
+					TRnd3DPrim::Box(mBoxPos, 6.0f, 6.0f, 6.0f, TRGBA(TRGB(1.0f, 0.0f, 0.0f)), true, false, -1);
+				}
+			}
+		}
+	}
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+int TAIMovementControllerFormationBase::FormationSectorSort_DotToAlignment(const unsigned short* pSectorIdx1, const unsigned short* pSectorIdx2) // FUNCTION: SHH 0x10e0a180
+{ ASSERT(pSectorIdx1 && pSectorIdx2);
+
+	static TVector vPinDir(0.0f, 0.0f, -1.0f);
+	static TVector vPinOrigin(0.0f, 0.0f, 1000.0f);
+
+	TArray<TFormationSector>& dSectors = s_sortRef_DotToAlignment.pFormationInstance->GetConfiguration();
+	TFormationSector& sector1 = dSectors[*pSectorIdx1];
+	TFormationSector& sector2 = dSectors[*pSectorIdx2];
+
+	const TVector& vSector1Center = sector1.m_vCenter;
+	const TVector& vSector2Center = sector2.m_vCenter;
+	TVector vSector1TestDir = (vSector1Center - vPinOrigin).Normal();
+	TVector vSector2TestDir = (vSector2Center - vPinOrigin).Normal();
+	float fDot1 = vPinDir ^ vSector1TestDir;
+	float fDot2 = vPinDir ^ vSector2TestDir;
+
+	float fSign1 = vPinDir.x * vSector1Center.z - vPinDir.z * vSector1Center.x; // QUIRK: Unused in original.
+	float fSign2 = vPinDir.x * vSector2Center.z - vPinDir.z * vSector2Center.x; // QUIRK: Unused in original.
+
+	if (fDot1 < fDot2)
+		return 1;
+
+	return -1;
+}
+
+
+
+
+
+
+
+
+
+
+int TAIMovementControllerFormationBase::ParticipantSort_DotToAlignment(TAI* const* ppParticipant1, TAI* const* ppParticipant2) // STUB: SHH 0x10e0a510
+{ ASSERT(ppParticipant1 && ppParticipant2);
+	const TVector& vPosition1 = (*ppParticipant1)->GetPosition();
+	const TVector& vPosition2 = (*ppParticipant2)->GetPosition();
+	static const TMatrix4& mAlignment = s_sortRef_DotToAlignment.pFormationInstance->GetFormationAlignmentMatrix(s_sortRef_DotToAlignment.pFormationInstance->GetFormationLeader());
+	static TMatrix4 mAlignmentInv(true);
+	if (mAlignmentInv.rl.x == 0.0 && mAlignmentInv.rl.y == 0.0 && mAlignmentInv.rl.z == 0.0)
+		Matrix4Inverse(&mAlignmentInv, &mAlignment);
+	static TVector vPinDir(0.0f, 0.0f, -1.0f);
+	static TVector vPinOrigin(0.0f, 0.0f, 1000.0f);
+	TVector vPosition1Rel = mAlignmentInv * vPosition1;
+	TVector vPosition2Rel = mAlignmentInv * vPosition2;
+	TVector vPosition1TestDir = (vPosition1Rel - vPinOrigin).Normal();
+	TVector vPosition2TestDir = (vPosition2Rel - vPinOrigin).Normal();
+	float fDot1 = vPinDir ^ vPosition1TestDir;
+	float fDot2 = vPinDir ^ vPosition2TestDir;
+	float fSign1 = vPinDir.x * vPosition1TestDir.z - vPinDir.z * vPosition1TestDir.x; // QUIRK: Unused in original.
+	float fSign2 = vPinDir.x * vPosition2TestDir.z - vPinDir.z * vPosition2TestDir.x; // QUIRK: Unused in original.
+	if (fDot1 < fDot2) return 1; return -1; }
+
+
+
+inline bool TAIMovementControllerFormationBase::GetOccupiedSector(TAI* pAI, short& iSector) const { unsigned int hAI = TAITools::GetAIObjectID(pAI); return GetOccupiedSector(hAI, iSector); }
 void TAIMovementControllerFormationBase::DebugText(TArray<TString>& text, TAI* pAI) const // FUNCTION: SHH 0x10e0a000
 {
 	short iSector;

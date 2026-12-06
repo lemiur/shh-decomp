@@ -31,8 +31,8 @@ void TAnimatedCameraPotentialPathSet::AddPotentialPath(const TAnimatedCameraPote
 	}
 	++m_numPotentialPaths;
 }
-
-
+#include "ScriptTimer.h"
+#include "../GCore/GObjects/GameCharState.h"
 
 
 namespace scripting
@@ -709,7 +709,7 @@ void TSequence::Validate() // FUNCTION: SHH 0x111a6a20
 
 
 template <class T>
-int FindNextEventTime(int& nextFrame, const TArray<T>& events, float time, bool bLooping)
+inline int FindNextEventTime(int& nextFrame, const TArray<T>& events, float time, bool bLooping)
 {
 	ASSERT(events.Length() > 0);
 	if (time == events[events.Length() - 1].m_condition.m_seqEnd)
@@ -938,24 +938,44 @@ void TSequence::RunCharEventManagers(TScriptCharacter* c, int startFrame, int en
 }
 
 
+void TSequence::Tick(TScriptCharacter* c, int sequenceSlot, TAnimFrameManager& frameManager, float& elapsed) // STUB: SHH 0x111a6dc0 // Retail evaluates frameManager.GetSpeed() before TTickTime::m_tickTime in divsd (1408/1408, 99.1%).
+{
+	if (GetSequenceDuration() <= 0.0)
+		elapsed = 0.0f;
 
+	if (elapsed <= 0.0)
+		return;
 
+	const float deltaTime = elapsed;
 
+	TScriptCharacter::ClearTransed();
 
+	float tickStartFrame = frameManager.GetFrame();
 
+	while (elapsed > 0.0)
+	{
+		if (TScriptCharacter::HasTransed(sequenceSlot))
+		{
 
 
 
+			return;
+		}
 
 
 
 
 
 
+		float speed = frameManager.GetSpeed();
+		ASSERTMSG(speed >= 0.f, TString("Negative speed unsupported in sequences."));
 
+		int nextFrameEvent = -1;
 
 
 
+		int nextFrameEventIndex = -1;
+		int nextEventBlock = -1;
 
 
 
@@ -963,152 +983,132 @@ void TSequence::RunCharEventManagers(TScriptCharacter* c, int startFrame, int en
 
 
 
+		if (nextFrameEventIndex < 0)
+			nextFrameEventIndex = FindNextEventTime(nextFrameEvent, m_frameEvents, frameManager.GetTime(), false);
 
+		bool looped = false;
 
+		float preStepElapsed = elapsed;
+		bool eventExecuted = frameManager.Tick(elapsed, looped, speed, nextFrameEvent);
 
 
+		ScriptTimer::elapsed = TTickTime::m_tickTime / frameManager.GetSpeed();
 
+		if (looped)
+		{
+			ASSERT(eventExecuted);
 
+			c->GetOwner()->InformLoopedSequence(this);
+			OnEvent(c, TAnimEventCondition::AnimEnd);
 
+			if (TScriptCharacter::HasTransed(sequenceSlot))
+			{
 
 
 
+				return;
+			}
 
+			if (sequenceSlot > 0 && !IsDefaultSequenceCategory(_sqcat_looped))
+			{
+				ASSERT(frameManager.GetDefaultTweenOutLength() > 0.0f);
 
+				OnEvent(c, TAnimEventCondition::Exit);
+				frameManager.SetTweenOutLength(frameManager.GetDefaultTweenOutLength());
+			}
+		}
+		else if (eventExecuted)
+		{
+			if (nextFrameEventIndex >= 0 && frameManager.GetLastFrameEvent() != nextFrameEvent)
+			{
+				RunFrameEvents(nextFrameEvent, nextFrameEventIndex, sequenceSlot, c);
+				TSequence* pNewSeq = c->GetOwner()->pState->GetCurrentSequence();
+				if (pNewSeq != this)
+				{
+					nextFrameEventIndex = FindNextEventTime(nextFrameEvent, pNewSeq->m_frameEvents, 0.0f, false);
+					pNewSeq->RunFrameEvents(nextFrameEvent, nextFrameEventIndex, sequenceSlot, c);
+				}
 
 
 
+				RunSpecialEvents(nextFrameEvent, nextFrameEventIndex, sequenceSlot, c);
 
+				frameManager.SetLastFrameEvent(nextFrameEvent);
+			}
+		}
 
+		if (eventExecuted && frameManager.IsDoneTweeningOut())
+			break;
+	}
 
+	ScriptTimer::UpdateElapsed(deltaTime - elapsed);
 
+	RunCharEventManagers(c, static_cast<int>(tickStartFrame), static_cast<int>(frameManager.GetFrame()));
+	InternalTick(c, deltaTime);
+}
 
 
+void TSequence::SequenceEditorTick(TScriptCharacter* c, int sequenceSlot, TAnimFrameManager& frameManager, float& elapsed) // STUB: SHH 0x111a7340 // Retail evaluates frameManager.GetSpeed() before TTickTime::m_tickTime in divsd (973/973, 98.7%).
+{
+	if (GetSequenceDuration() <= 0.0)
+		elapsed = 0.0f;
 
+	frameManager.SetLooping(m_bLooping);
 
+	const float deltaTime = elapsed;
 
+	TScriptCharacter::ClearTransed();
 
+	float tickStartFrame = frameManager.GetFrame();
 
+	float continuationCondiditon = elapsed;
+	while (continuationCondiditon * elapsed > 0.0)
+	{
+		if (TScriptCharacter::HasTransed(sequenceSlot))
+		{
+			return;
+		}
 
 
+		float speed = frameManager.GetSpeed();
+		ASSERTMSG(speed >= 0.f, TString("Negative speed unsupported in sequences."));
 
+		bool looped = false;
 
+		int nextFrameEvent = -1;
+		float preStepElapsed = elapsed;
+		bool eventExecuted = frameManager.Tick(elapsed, looped, speed, nextFrameEvent);
 
 
+		ScriptTimer::elapsed = TTickTime::m_tickTime / frameManager.GetSpeed();
 
+		if (looped)
+		{
+			ASSERT(eventExecuted);
 
+			c->GetOwner()->InformLoopedSequence(this);
 
+			if (TScriptCharacter::HasTransed(sequenceSlot))
+			{
+				return;
+			}
 
+			if (sequenceSlot > 0 && !IsDefaultSequenceCategory(_sqcat_looped))
+			{
+				ASSERT(frameManager.GetDefaultTweenOutLength() > 0.0f);
+				frameManager.SetTweenOutLength(frameManager.GetDefaultTweenOutLength());
+			}
+		}
 
 
+		if (eventExecuted && frameManager.IsDoneTweeningOut())
+			break;
+	}
 
+	ScriptTimer::UpdateElapsed(deltaTime - elapsed);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	RunCharEventManagers(c, static_cast<int>(tickStartFrame), static_cast<int>(frameManager.GetFrame()));
+}
 
 
 int TSequence::GetEventBlockAtAnimFrame(int animFrame) const // FUNCTION: SHH 0x111a7710

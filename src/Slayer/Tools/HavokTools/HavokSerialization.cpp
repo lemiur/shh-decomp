@@ -43,11 +43,11 @@ TResType physics::import::THavokDataLoader::m_currentType[TC_Count];
 
 // GLOBAL: SHH 0x11aa5090
 char physics::exporter::errorString[256];
-
-
-
-
-
+#include "../../Standard/StdOperatorNew.h"
+#include "SurfaceMaterial.h"
+#include "../../StdGlobal/StdGlobalMeshProperties.h"
+struct TPhysicsMeshMaterial : public hkpMeshMaterial { const TBaseProperty* m_pMaterial; };
+static int s_debugFaceIndex = 2724;
 
 
 PHYSICS_CLASS GetPhysClassFromFaceString(const char* physClassStr) // FUNCTION: SHH 0x108b02d0
@@ -154,16 +154,27 @@ PHYSICS_CLASS GetPhysClassFromFaceList(const TArray<TString>& physClassList) // 
 
 
 
+namespace physics {
+hkpMeshShape* CreateMeshShape(const TArray<float>& vertexBuffer, const TArray<unsigned short>& dIndexBuffer, const TMeshBoundInfo::TMesh* pCollisionData, TFaceContainer* pFaceContainer) // STUB: SHH 0x108b03a0
+{	ASSERT(pCollisionData || pFaceContainer);
 
 
 
+	int NumberOfFaces = 0;
+	if (!pFaceContainer)
+		NumberOfFaces = pCollisionData->m_faces.Length();
+	else
+		NumberOfFaces = pFaceContainer->m_dFaceList.Length();
+	TSurfaceEdgePropertyManager* pPropMan = TSurfaceEdgePropertyManager::GetInstance();
 
+	unsigned short* pMatIndices = new unsigned short[NumberOfFaces];
 
 
 
 
 
 
+	TPhysicsMeshMaterial* pSurfaceMaterials = new TPhysicsMeshMaterial[NumberOfFaces];
 
 
 
@@ -174,9 +185,36 @@ PHYSICS_CLASS GetPhysClassFromFaceList(const TArray<TString>& physClassList) // 
 
 
 
+	ASSERTMSG(NumberOfFaces < 0x0ffff, TString("WORLD COLLISION: The max number of surfaces for a collision mesh is %d, this mesh has %d. This will cause errors related to systems based on surface materials.", 0x0ffff, NumberOfFaces));
 
 
 
+	if (!pFaceContainer)
+	{
+		for (int i = 0, num = NumberOfFaces; i < num; ++i)
+		{
+			if (s_debugFaceIndex == i) { int bp = 0; }
+			TPhysicsMeshMaterial& material = pSurfaceMaterials[i];
+			const TMeshBoundInfo::TFaceInformation& face = pCollisionData->m_faces.At(i);
+			if (face.m_faceHvkMaterial.Length() > 1) { int bp = 0; }
+			material.m_pMaterial = pPropMan->Find(face.m_faceHvkMaterial.At(0));
+			material.m_filterInfo = GetPhysClassFromFaceList(face.m_faceHvkMaterial);
+			pMatIndices[i] = (unsigned short)i;
+		}
+	}
+	else
+	{
+		for (int i = 0, num = NumberOfFaces; i < num; ++i)
+		{
+			if (s_debugFaceIndex == i) { int bp = 0; }
+			TPhysicsMeshMaterial& material = pSurfaceMaterials[i];
+			TFaceContainer::TFace& face = pFaceContainer->m_dFaceList.At(i);
+			if (face.m_dMaterialNameList.Length() > 1) { int bp = 0; }
+			material.m_pMaterial = pPropMan->Find(face.m_dMaterialNameList.At(0));
+			material.m_filterInfo = GetPhysClassFromFaceList(face.m_dMaterialNameList);
+			pMatIndices[i] = (unsigned short)i;
+		}
+	}
 
 
 
@@ -231,10 +269,30 @@ PHYSICS_CLASS GetPhysClassFromFaceList(const TArray<TString>& physClassList) // 
 
 
 
+	hkpMeshShape::Subpart part;
+	part.m_numTriangles = dIndexBuffer.Length() / 3;
+	part.m_vertexBase = &vertexBuffer.At(0);
+	part.m_vertexStriding = 12;
+	part.m_numVertices = vertexBuffer.Length() / 3;
+	part.m_indexBase = &dIndexBuffer.At(0);
+	part.m_indexStriding = 6;
+	part.m_stridingType = hkpMeshShape::INDICES_INT16;
+	part.m_materialIndexBase = pMatIndices;
+	part.m_materialIndexStriding = 2;
+	part.m_materialIndexStridingType = hkpMeshShape::MATERIAL_INDICES_INT16;
+	part.m_numMaterials = NumberOfFaces;
+	part.m_materialBase = pSurfaceMaterials;
+	part.m_materialStriding = 8;
 
 
 
+	hkpMeshShape* pMeshShape = operator_new::Instantiate<hkpMeshShape>();
+	hkDefaultTriangleDegeneracyTolerance = 0.001f;
 
+	pMeshShape->addSubpart(part);
+	return pMeshShape;
+}
+}
 
 
 
@@ -339,143 +397,85 @@ PHYSICS_CLASS GetPhysClassFromFaceList(const TArray<TString>& physClassList) // 
 
 
 
+enum { HCL_ID = 0x1b5f, NEW_HCL_ID = 0x1b60, FIX_HCL_ID = 0x1b61, LENGTH_OF_MATERIAL_BUFFER = 64 };
 
+TSectorCollisionData* physics::import::ImportSceneSector(TArchive& a) // STUB: SHH 0x108b1430
+{	memory::TScopeMemTracker memTracker("Havok Scene Collision", MEMORYGROUP_LEVEL_DESIGN);
 
 
 
 
 
+	TSectorCollisionData* pSectorCollisionData = 0;
+	TFileStreamReader reader(a);
+	hkIArchive archive(&reader, false);
+	if (archive.isOk()) { int id = archive.read32();
+		ASSERTMSG(id == HCL_ID || id == NEW_HCL_ID || id == FIX_HCL_ID, TString("This does not appear to be a valid HCL file"));
 
+		if (id != FIX_HCL_ID)
 
+			Warning(WARNING_Programming, TString("Please re-export %s HCL file. For better collision export", a.GetName()));
 
 
+		pSectorCollisionData = new TSectorCollisionData;
+		pSectorCollisionData->m_eType = RES_SectorCollision;
 
 
+		pSectorCollisionData->m_vertexBuffer.SetLength(archive.read32(), 0.0f);
+		for (int i = 0; i < pSectorCollisionData->m_vertexBuffer.Length(); ++i)
+			pSectorCollisionData->m_vertexBuffer.At(i) = archive.readFloat32();
 
 
+		pSectorCollisionData->m_indexBuffer.SetLength(archive.read32(), 0);
+		for (int i = 0; i < pSectorCollisionData->m_indexBuffer.Length(); ++i)
+			pSectorCollisionData->m_indexBuffer.At(i) = archive.read16u();
 
 
+		hkpMoppCode* pMoppCode = hkpMoppCodeStreamer::readMoppCodeFromArchive(archive);
 
 
+		TFaceContainer m_FaceList;
 
+		if (id == NEW_HCL_ID || id == FIX_HCL_ID)
+		{
+			int numFaces = archive.read32();
+			m_FaceList.m_dFaceList.SetLength(numFaces, TFaceContainer::TFace());
+			for (int i = 0; i < numFaces; ++i)
+			{
+				TFaceContainer::TFace& face = m_FaceList.m_dFaceList.At(i);
 
+				int numMats = archive.read32();
 
 
+				face.m_dMaterialNameList.SetLength(numMats, TString());
+				for (int j = 0; j < numMats; ++j)
+				{
+					TString& matName = face.m_dMaterialNameList.At(j);
 
+					int sizeOfString = archive.read32();
 
 
+					ASSERTMSG(sizeOfString < LENGTH_OF_MATERIAL_BUFFER, TString("The scene has a material name bigger than the internal buffer. Increase the size of this buffer."));
 
+					char materialBuff[LENGTH_OF_MATERIAL_BUFFER] = "";
+					archive.readArrayGeneric(materialBuff, 1, sizeOfString);
+					matName.Set(materialBuff);
+				}
+			}
+		}
 
 
+		hkpMeshShape* pMeshShape = CreateMeshShape(pSectorCollisionData->m_vertexBuffer, pSectorCollisionData->m_indexBuffer, 0, &m_FaceList);
 
 
+		pMeshShape->setRadius(0.005f);
+		pSectorCollisionData->m_moppShape = operator_new::Instantiate<hkpMoppBvTreeShape>(pMeshShape, pMoppCode);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		pMoppCode->removeReference();
+		pSectorCollisionData->m_pMeshShape = pMeshShape;
+		return pSectorCollisionData;
+	} return 0; }
 
 
 
@@ -598,7 +598,7 @@ void physics::import::THavokDataLoader::Init() // FUNCTION: SHH 0x108b21a0
 }
 
 
-TResource<void> physics::import::THavokDataLoader::Lock(const TString& filename, TResType type, unsigned int flags) // STUB: SHH 0x108b2220 // 436/436 (97.2%): Res() return temp sits below TIDString instead of above.
+TResource<void> physics::import::THavokDataLoader::Lock(const TString& filename, TResType type, unsigned int flags) // FUNCTION: SHH 0x108b2220
 {
 	unsigned short iThreadContext = Threading_GetCurrentThreadIndex() != 0;
 	m_currentType[iThreadContext] = type;
@@ -607,13 +607,13 @@ TResource<void> physics::import::THavokDataLoader::Lock(const TString& filename,
 	if (type != RES_HavokCollision)
 	{
 
-		IStandard->base.pIF->Res()->GetResource(resource, filename, RESOURCETYPE_HAVOK_COLLISION);
+		IStandard->base.pIF->pRes->GetResource(resource, filename, RESOURCETYPE_HAVOK_COLLISION);
 		IStandard->base.pIF->Res()->Lock(resource.m_pResBase, 0);
 	}
 	else
 	{
 
-		IStandard->base.pIF->Res()->GetResource(resource, filename, RESOURCETYPE_HAVOK_DATA);
+		IStandard->base.pIF->pRes->GetResource(resource, filename, RESOURCETYPE_HAVOK_DATA);
 		IStandard->base.pIF->Res()->Lock(resource.m_pResBase, 0);
 	}
 	return resource;
@@ -953,9 +953,8 @@ bool physics::exporter::ExportMeshCollision(const TString& outputFilename, TMesh
 	return false;
 }
 
-// STUB: SHH 0x108b03a0 ?CreateMeshShape@physics@@YAPAVhkpMeshShape@@ABU?$TArray@M@@ABU?$TArray@G@@PBUTMesh@TMeshBoundInfo@@PAUTFaceContainer@1@@Z // The mesh subpart layout and Havok material buffer ownership still need recovery.
 // STUB: SHH 0x108b0940 ?ExportSceneSector@exporter@physics@@YA_NABUTString@@ABUTMesh@TMeshBoundInfo@@@Z // The sector archive writing and Havok MOPP ownership still need recovery.
-// STUB: SHH 0x108b1430 ?ImportSceneSector@import@physics@@YAPAUTSectorCollisionData@2@AAUTArchive@@@Z // The sector archive format and Havok mesh reconstruction still need recovery.
+
 // STUB: SHH 0x108b1c20 ?ImportHavokCollision@import@physics@@YAPAUTMeshCollisionData@2@AAUTArchive@@H@Z // The packfile import and native collision data ownership still need recovery.
 
 
@@ -973,9 +972,9 @@ bool physics::exporter::ExportMeshCollision(const TString& outputFilename, TMesh
 // FUNCTION: SHH 0x108b3860 ??3hkReferencedObject@@SAXPAX@Z
 // FUNCTION: SHH 0x108b3980 ??_ETCollisionDataBase@physics@@UAEPAXI@Z
 // FUNCTION: SHH 0x108b39c0 ??_ETSectorCollisionData@physics@@UAEPAXI@Z
-// STUB: SHH 0x108b3a00 ??1TFileStreamReader@physics@@UAE@XZ // The constructor or destructor still needs its original class call site and compiler emission.
-// STUB: SHH 0x108b3a30 ??1TFaceContainer@physics@@QAE@XZ // The constructor or destructor still needs its original class call site and compiler emission.
-// STUB: SHH 0x108b3a50 ??1TFace@TFaceContainer@physics@@QAE@XZ // The constructor or destructor still needs its original class call site and compiler emission.
+// FUNCTION: SHH 0x108b3a00 ??1TFileStreamReader@physics@@UAE@XZ
+// FUNCTION: SHH 0x108b3a30 ??1TFaceContainer@physics@@QAE@XZ
+// FUNCTION: SHH 0x108b3a50 ??1TFace@TFaceContainer@physics@@QAE@XZ
 // FUNCTION: SHH 0x108b3b10 ?flush@hkStreamWriter@@UAEXXZ
 // FUNCTION: SHH 0x108b3b20 ??_EhkStreamWriter@@UAEPAXI@Z
 // FUNCTION: SHH 0x108b3b70 ??3hkStreamWriter@@SAXPAX@Z
@@ -1002,16 +1001,15 @@ template void TArray<physics::TFaceContainer::TFace>::OnHeapSwitch();
 template void TArray<physics::TFaceContainer::TFace>::OnHeapReset();
 // FUNCTION: SHH 0x108b4550 ?SetLength@?$TArray@UTFace@TFaceContainer@physics@@@@QAEXHABUTFace@TFaceContainer@physics@@@Z
 template void TArray<physics::TFaceContainer::TFace>::SetLength(int, const physics::TFaceContainer::TFace&);
-// STUB: SHH 0x108b46a0 ??$Instantiate@VhkpMeshShape@@@operator_new@@YAPAVhkpMeshShape@@XZ // The Havok SDK declaration or inline allocation boundary still needs recovery.
-// STUB: SHH 0x108b4760 ??3hkpMeshShape@@SAXPAX@Z // The original helper and its emitting call site still need recovery.
-// STUB: SHH 0x108b47b0 ??$Instantiate@VhkpMoppBvTreeShape@@PAVhkpMeshShape@@PAVhkpMoppCode@@@operator_new@@YAPAVhkpMoppBvTreeShape@@AAPAVhkpMeshShape@@AAPAVhkpMoppCode@@@Z // The Havok SDK declaration or inline allocation boundary still needs recovery.
-// STUB: SHH 0x108b4870 ??3hkpShape@@SAXPAX@Z // The original helper and its emitting call site still need recovery.
+// FUNCTION: SHH 0x108b46a0 ??$Instantiate@VhkpMeshShape@@@operator_new@@YAPAVhkpMeshShape@@XZ
+// FUNCTION: SHH 0x108b4760 ??3hkpMeshShape@@SAXPAX@Z
+// FUNCTION: SHH 0x108b47b0 ??$Instantiate@VhkpMoppBvTreeShape@@PAVhkpMeshShape@@PAVhkpMoppCode@@@operator_new@@YAPAVhkpMoppBvTreeShape@@AAPAVhkpMeshShape@@AAPAVhkpMoppCode@@@Z
+// FUNCTION: SHH 0x108b4870 ??3hkpShape@@SAXPAX@Z
 // FUNCTION: SHH 0x108b48c0 ??_E?$TArray@PAVhkpPhysicsSystem@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x108b4900 ??_G?$TArray@UTFace@TFaceContainer@physics@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x108b4940 ?Add@?$TArray@M@@QAEXABU1@@Z
 template void TArray<float>::Add(const TArray<float>&);
 // FUNCTION: SHH 0x108b49d0 ?At@?$TArray@UTFaceInformation@TMeshBoundInfo@@@@QBEABUTFaceInformation@TMeshBoundInfo@@H@Z // Verify the const accessor and its assertion path.
-template const TMeshBoundInfo::TFaceInformation& TArray<TMeshBoundInfo::TFaceInformation>::At(int) const;
 // FUNCTION: SHH 0x108b4ac0 ?SetAllocLength@?$TArray@PAVhkpPhysicsSystem@@@@QAEXH@Z
 template void TArray<hkpPhysicsSystem*>::SetAllocLength(int);
 // FUNCTION: SHH 0x108b4c70 ?Expand@?$TArray@PAVhkpPhysicsSystem@@@@AAEXH@Z
@@ -1019,7 +1017,6 @@ template void TArray<hkpPhysicsSystem*>::Expand(int);
 // FUNCTION: SHH 0x108b4d10 ?MoveToNewBuffer@?$TArray@PAVhkpPhysicsSystem@@@@AAEXXZ
 template void TArray<hkpPhysicsSystem*>::MoveToNewBuffer();
 // FUNCTION: SHH 0x108b4dc0 ?At@?$TArray@UTFace@TFaceContainer@physics@@@@QAEAAUTFace@TFaceContainer@physics@@H@Z
-template physics::TFaceContainer::TFace& TArray<physics::TFaceContainer::TFace>::At(int);
 // FUNCTION: SHH 0x108b4eb0 ?Erase@?$TArray@UTFace@TFaceContainer@physics@@@@QAEXPAUTFace@TFaceContainer@physics@@0@Z
 template void TArray<physics::TFaceContainer::TFace>::Erase(physics::TFaceContainer::TFace*, physics::TFaceContainer::TFace*);
 // FUNCTION: SHH 0x108b4f90 ?Expand@?$TArray@UTFace@TFaceContainer@physics@@@@AAEXH@Z

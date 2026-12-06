@@ -4287,47 +4287,47 @@ bool TInteractiveMeshBound::UnloadHavokObjects() // FUNCTION: SHH 0x10399910
 
 
 
+bool TInteractiveMeshBound::SlayEdInit(TInteractiveAttachment* pInteractiveAttachment, TMeshAttachmentInfo::TAttachment* pMeshAttachment, IInteractiveMesh* pInteractiveMesh, const TIDString& stateName, const TIDString& attName) // FUNCTION: SHH 0x103999d0
+{
+	m_idsStateName = stateName;
+	m_idsAttachmentName = attName;
+	m_bound = pInteractiveAttachment->m_bound;
+	m_offset = pInteractiveAttachment->m_offset;
+	m_pInteractiveAttachment = pInteractiveAttachment;
+	m_pMeshAttachment = 0;
+	m_pInteractiveMesh = pInteractiveMesh;
+	m_AttRot = pMeshAttachment->m_rotation;
+	m_AttOffset = pMeshAttachment->m_translation;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TArray<TInteractiveAttachmentOverrideBound>& dOverride = m_pInteractiveMesh->m_dAttachmentOverrideBound;
+	for (unsigned int i = 0, numi = dOverride.Length(); i < numi; ++i)
+	{
+		TInteractiveAttachmentOverrideBound& override = dOverride[i];
+		if (override.m_idsStateName == TIDStringLiteral("Any") || override.m_idsStateName == stateName)
+		{
+			if (override.m_idsAttachmentName == TIDStringLiteral("Any") || override.m_idsAttachmentName == attName)
+			{
+				if (override.m_bRadius)
+				{
+					m_bound.m_sphere.m_radius = override.m_radius;
+					m_bound.m_cylinder.m_radius = override.m_radius;
+				}
+				if (override.m_bWidth)
+					m_bound.m_box.m_width = override.m_width;
+				if (override.m_bLength)
+					m_bound.m_box.m_length = override.m_length;
+				if (override.m_bHeight)
+				{
+					m_bound.m_box.m_height = override.m_height;
+					m_bound.m_cylinder.m_height = override.m_height;
+				}
+				if (override.m_bOffset)
+					m_offset = override.m_offset;
+			}
+		}
+	}
+	return true;
+}
 
 
 
@@ -7803,95 +7803,95 @@ void IInteractiveMesh::SetNullInteraction(ICharacter* pCharacter) // FUNCTION: S
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool IInteractiveMesh::TickLinkedMeshes(float elapsed) // FUNCTION: SHH 0x103af1e0
+{
+	bool finished = true;
+	float objectFrame = m_objectAnimTime * (float)TTickTime::m_tps; // R36: unused local kept by /Od
+	TArray<TIDString> dDone;
+
+	for (unsigned int i = 0, numi = m_dLinkedMeshMap.Length(); i < numi; ++i)
+	{
+		TLinkedMeshMapEntry& entry = m_dLinkedMeshMap[i];
+		for (unsigned int j = 0, numj = m_dInternalLinkedMesh.Length(); j < numj; ++j)
+		{
+			TInternalLinkedMesh& mesh = m_dInternalLinkedMesh[j];
+			if (entry.m_idsMountName == mesh.m_idsMountName)
+			{
+				if (!dDone.Contains(mesh.m_idsMountName))
+				{
+					dDone.Add(mesh.m_idsMountName);
+					if (mesh.m_AnimationHandle.IsPtrValid())
+					{
+						float lastFrame = mesh.m_currentAnimTime * (float)TTickTime::m_tps;
+						if (m_imsState == IMS_STATE_ATTEMPT_INTERRUPTED)
+						{
+							if (mesh.m_bPlayBackward)
+							{
+								mesh.m_currentAnimTime += elapsed * mesh.m_animationSpeed;
+								if (mesh.m_currentAnimTime > mesh.m_totalAnimTime)
+								{
+									mesh.m_bPlayAfterFinished = false;
+									mesh.m_currentAnimTime = mesh.m_totalAnimTime;
+								}
+								else
+									finished = false;
+							}
+							else
+							{
+								mesh.m_currentAnimTime -= elapsed * mesh.m_animationSpeed;
+								if (mesh.m_currentAnimTime < 0.0)
+								{
+									mesh.m_bPlayAfterFinished = false;
+									mesh.m_currentAnimTime = 0.0f;
+								}
+								else
+									finished = false;
+							}
+						}
+						else
+						{
+							if (mesh.m_bPlayBackward)
+							{
+								mesh.m_currentAnimTime -= elapsed * mesh.m_animationSpeed;
+								if (mesh.m_currentAnimTime < 0.0)
+								{
+									mesh.m_bPlayAfterFinished = false;
+									mesh.m_currentAnimTime = 0.0f;
+								}
+								else
+									finished = false;
+							}
+							else
+							{
+								mesh.m_currentAnimTime += elapsed * mesh.m_animationSpeed;
+								if (mesh.m_currentAnimTime > mesh.m_totalAnimTime)
+								{
+									mesh.m_bPlayAfterFinished = false;
+									mesh.m_currentAnimTime = mesh.m_totalAnimTime;
+								}
+								else
+									finished = false;
+							}
+						}
+
+						float thisFrame = mesh.m_currentAnimTime * (float)TTickTime::m_tps;
+						CheckLinkedMeshSounds(lastFrame, thisFrame);
+						CheckLinkedMeshFX(lastFrame, thisFrame);
+						CheckLinkedMeshChunks(lastFrame, thisFrame);
+						CheckLinkedMeshModifyMesh(lastFrame, thisFrame);
+
+						float animTime = MClamp(mesh.m_currentAnimTime, 0.0001f, mesh.m_totalAnimTime - 0.0001f);
+						UpdateObjectAnimation(entry.m_pIMesh, animTime, mesh.m_animationTween, mesh.m_tweenTicks, elapsed);
+						entry.m_bNeedsTick = true;
+					}
+				}
+				j = numj;
+			}
+		}
+	}
+
+	return finished;
+}
 
 
 
@@ -12168,37 +12168,37 @@ bool IInteractiveMeshTrigger::Init() // FUNCTION: SHH 0x103c53c0
 }
 
 
+void IInteractiveMeshTrigger::InitInLevel() // FUNCTION: SHH 0x103c53e0
+{
+	if (!m_pIMS)
+		Warning(WARNING_Scripting, TString("IInteractiveMeshTrigger< %i > IMS Link is Empty.", GetID()));
 
+	if (m_pIMS && !m_idsChangeType.IsEmpty() && m_idsChangeType != TIDStringLiteral("None"))
+	{
+		TInteractiveMeshGroup* pGroup = TInteractiveMeshManager::GetSingleton()->GetMeshGroup(TIDStringLiteral(m_pIMS->mesh.m_file.GetFile(REMOVE_EXT)));
+		if (!pGroup)
+		{
+			Warning(WARNING_Scripting, TString("IInteractiveMeshTrigger< %i >: Linked IMS < %i >: not Initialized.", GetID(), m_pIMS->GetID()));
+			return;
+		}
 
+		TInteractiveMeshProfile* pProfile = TInteractiveMeshManager::GetSingleton()->GetMeshProfile(TIDStringLiteral(m_pIMS->mesh.m_file.GetFile(REMOVE_EXT)));
+		if (!pProfile)
+		{
+			Warning(WARNING_Scripting, TString("IInteractiveMeshTrigger< %i >: Linked IMS < %i >: not Initialized.", GetID(), m_pIMS->GetID()));
+			return;
+		}
 
+		TInteractiveMeshType* pType = TInteractiveMeshManager::GetSingleton()->GetMeshType(pProfile, pGroup, m_idsChangeType);
+		if (!pType)
+		{
+			Warning(WARNING_Scripting, TString("IInteractiveMeshTrigger< %i >: Change To Type '%s' not Valid.", GetID(), m_idsChangeType.ToCharPtr()));
+			return;
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		pType->Init(m_pIMS, false);
+	}
+}
 
 
 

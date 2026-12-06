@@ -1,3 +1,4 @@
+#include "../../../Standard/StdDynArray.hpp"
 #include "RndTextureProcedure_DynamicWater.h"
 #include "RndDynamicTextureManager.h"
 #include "../platform_specific/dx9/RndShaderLib_DX9.h"
@@ -15,13 +16,12 @@ static TRndPShader* gs_pPerturbWaterPixelShader;
 #include "StdStatistics.h"
 #include "StdSimple.h"
 #include "StdColor.h"
-
-
-
-
-
-
-
+#include "../ViewportFX/RndVFXManager.h"
+#include "../Scene/RndCamera.hpp"
+#include "../platform_specific/dx9/RndStateStack_DX9.hpp"
+#include "../Geometry/RndModel.h"
+#include "../../../Standard/StdContainerManager.h"
+static TRndCamera gs_projectionCamera;
 
 
 
@@ -279,24 +279,93 @@ TRndTexture* TRndTextureProcedure_DynamicWater::GetPreviousSimulationTexture() /
 
 
 
-// STUB: SHH 0x1107a110 // Recover the simulation texture passes and shader bindings.
+void TRndTextureProcedure_DynamicWater::UpdateSimTextures() // STUB: SHH 0x1107a110
+{
+	TRndDynamicTexture* pRenderTarget = TRndDynamicTextureManager::AcquireTexture(m_waterSimTextureFormat);
+	TRndCameraState::PushCurrent(0);
+	TRndCameraState::BeginContext(0, false);
+	pRenderTarget->GetTexture()->SetDiscardFlag();
+	TRndCameraState::SetRenderTarget(TRndFrameBuffer(pRenderTarget->GetTexture(), true), true);
 
 
+	TRndDriver::SetTexture(0, m_pCurrentSimTexture->GetTexture());
+	TRndDriver::SetSamplerState(0, RND_SMP_ADDRESSU, 1);
+	TRndDriver::SetSamplerState(0, RND_SMP_ADDRESSV, 1);
+	TRndDriver::SetSamplerState(0, RND_SMP_MIPFILTER, 0);
+	TRndDriver::SetSamplerState(0, RND_SMP_MAGFILTER, 1);
+	TRndDriver::SetSamplerState(0, RND_SMP_MINFILTER, 1);
 
+	TRndDriver::SetTexture(1, m_pPreviousSimTexture->GetTexture());
+	TRndDriver::SetSamplerState(1, RND_SMP_ADDRESSU, 1);
+	TRndDriver::SetSamplerState(1, RND_SMP_ADDRESSV, 1);
+	TRndDriver::SetSamplerState(1, RND_SMP_MIPFILTER, 0);
+	TRndDriver::SetSamplerState(1, RND_SMP_MAGFILTER, 1);
+	TRndDriver::SetSamplerState(1, RND_SMP_MINFILTER, 1);
 
+	if (m_pDampeningTexture.IsPtrValid())
+		TRndDriver::SetTexture(2, m_pDampeningTexture.GetPtr());
+	TRndDriver::SetSamplerState(2, RND_SMP_ADDRESSU, 1);
+	TRndDriver::SetSamplerState(2, RND_SMP_ADDRESSV, 1);
+	TRndDriver::SetSamplerState(2, RND_SMP_MIPFILTER, 0);
+	TRndDriver::SetSamplerState(2, RND_SMP_MAGFILTER, 2);
+	TRndDriver::SetSamplerState(2, RND_SMP_MINFILTER, 2);
 
+	TRndDriver::BlendEnable_Set(false);
+	TRndDriver::AlphaTestEnable_Set(false);
+	TRndDriver::CullMode_Set(1);
+	TRndDriver::DepthFunc_Set(8);
+	TRndDriver::SetPixelShader(gs_pUpdateWaterSimPixelShader);
 
+	float invRenderTargetWidthHeight[2];
+	invRenderTargetWidthHeight[0] = (float)(1.0 / (float)pRenderTarget->GetTexture()->Width());
+	invRenderTargetWidthHeight[1] = (float)(1.0 / (float)pRenderTarget->GetTexture()->Height());
+	TRndDriver::SetPixelShaderConstant(0x68, invRenderTargetWidthHeight, 0, 1, 1);
 
+	float verletFriction[2];
+	verletFriction[0] = (float)(2.0 - m_WaterFriction);
+	verletFriction[1] = (float)(1.0 - m_WaterFriction);
+	TRndDriver::SetPixelShaderConstant(0x69, verletFriction, 0, 1, 1);
 
+	float temp = m_GravityDampening;
+	TRndDriver::SetPixelShaderConstant(0x6a, &temp, 0, 1, 1);
 
+	temp = (float)(1.0 - m_ReflectionDampening);
+	temp = (temp < 0.0) ? 0.0f : ((temp > 1.0) ? 1.0f : temp);
+	TRndDriver::SetPixelShaderConstant(0x6b, &temp, 0, 1, 1);
 
+	TRndDriver::SetPixelShaderConstant(0x6c, &m_WaveSpeed, 0, 1, 1);
 
+	temp = (float)(m_TimeStep / (float)m_SubframeCount);
+	TRndDriver::SetPixelShaderConstant(0x6d, &temp, 0, 1, 1);
 
+	static const float normalHeightScale = 18.0f;
+	static const float normalHeightClamp = 0.5f;
+	static const float normalWidth = 1.0f;
+	TRndDriver::SetPixelShaderConstant(0x70, &normalHeightScale, 0, 1, 1);
+	TRndDriver::SetPixelShaderConstant(0x71, &normalHeightClamp, 0, 1, 1);
+	TRndDriver::SetPixelShaderConstant(0x73, &normalWidth, 0, 1, 1);
 
+	float wind[2];
+	wind[0] = 0.0f;
+	wind[1] = 0.0f;
+	TRndDriver::SetPixelShaderConstant(0x74, wind, 0, 1, 1);
 
+	static float noiseClampingParameters[3] = { 0.1f, 0.15f, 0.02f };
+	TRndDriver::SetPixelShaderConstant(0x6f, noiseClampingParameters, 0, 1, 1);
 
+	TRndDriver::SetPixelShaderConstant(0x72, &m_SimulationBounds, 0, 1, 1);
 
+	TRndDriver::DepthTest_Set(false, false);
+	TRndDriver::ColorWrite_Set(0, 0xf);
+	TRndVFX::DrawQuad(0.0f, 0.0f, 1.0f, 1.0f);
+	TRndCameraState::EndContext();
+	TRndCameraState::SetRenderTarget(TRndFrameBuffer(0, true), true);
+	TRndCameraState::PopCurrent();
 
+	TRndDynamicTextureManager::ReleaseTexture(m_pPreviousSimTexture);
+	m_pPreviousSimTexture = m_pCurrentSimTexture;
+	m_pCurrentSimTexture = pRenderTarget;
+}
 
 
 
@@ -342,104 +411,35 @@ TRndTexture* TRndTextureProcedure_DynamicWater::GetPreviousSimulationTexture() /
 
 
 
+void TRndTextureProcedure_DynamicWater::UpdateHeightmap() // STUB: SHH 0x1107a720
+{
+	TRndCameraState::PushCurrent(0);
+	TRndCameraState::BeginContext(0, false);
 
+	TRndDriver::SetTexture(0, m_pCurrentSimTexture->GetTexture());
+	TRndDriver::SetSamplerState(0, RND_SMP_ADDRESSU, 3);
+	TRndDriver::SetSamplerState(0, RND_SMP_ADDRESSV, 3);
+	TRndDriver::SetSamplerState(0, RND_SMP_MIPFILTER, 0);
+	TRndDriver::SetSamplerState(0, RND_SMP_MAGFILTER, 1);
+	TRndDriver::SetSamplerState(0, RND_SMP_MINFILTER, 1);
 
+	m_pCurrentHeightmap->GetTexture()->SetDiscardFlag();
+	TRndCameraState::SetRenderTarget(TRndFrameBuffer(m_pCurrentHeightmap->GetTexture(), true), true);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x1107a720 // Recover the heightmap pass and simulation texture bindings.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TRndDriver::BlendEnable_Set(false);
+	TRndDriver::AlphaTestEnable_Set(false);
+	TRndDriver::CullMode_Set(1);
+	TRndDriver::DepthFunc_Set(8);
+	TRndDriver::SetPixelShader(gs_pUpdateHeightmapPixelShader);
+	TRndDriver::SetPixelShaderConstant(0x6e, &m_VertexDisplacementScale, 0, 1, 1);
+	TRndDriver::DepthTest_Set(false, false);
+	TRndDriver::ColorWrite_Set(0, 0xf);
+	TRndVFX::DrawQuad(0.0f, 0.0f, 1.0f, 1.0f);
+	TRndCameraState::EndContext();
+	TRndCameraState::SetRenderTarget(TRndFrameBuffer(0, true), true);
+	TRndCameraState::PopCurrent();
+}
 
 
 
@@ -506,7 +506,33 @@ void TRndTextureProcedure_DynamicWater::PeturbWater(TRndTextureProcedure_Dynamic
 
 
 
-// STUB: SHH 0x1107aa20 // Recover splat rotation, projection, and draw submission.
+void TRndTextureProcedure_DynamicWater::PeturbWaterPrivate(TRndTextureProcedure_DynamicWater::Splat& splat) // STUB: SHH 0x1107aa20
+{
+	if (!splat.m_pSplatTexture.IsPtrValid())
+		return;
+	if (!splat.model.IsPtrValid())
+		return;
+	if (!(splat.model.GetResourceBase()->m_flags & RESOURCEFLAG_IN_MEMORY))
+		return;
+
+	m_projectionOperator.m_Texture = splat.m_pSplatTexture.GetPtr();
+	TRndCamera* pCam = &gs_projectionCamera;
+	pCam->SetViewport(TRectangle(0.0f, 0.0f, (float)splat.m_pSplatTexture->Width(), (float)splat.m_pSplatTexture->Height()));
+	pCam->SetLookAtMatrix(splat.position, splat.position + splat.direction);
+	pCam->SetFOV(splat.width);
+	m_projectionOperator.m_ProjectionMatrix = pCam->GetShaderTextureMatrix();
+	m_projectionOperator.m_TintColor.r = splat.magnitude;
+	m_projectionOperator.m_Model = splat.model.GetPtr();
+
+	static TArray<int> meshIndices;
+	static TArray<int> materialIndices;
+	TStdContainerManager::GetInstance()->Register(&meshIndices);
+	TStdContainerManager::GetInstance()->Register(&materialIndices);
+	meshIndices.Clear();
+	if (splat.meshID != -1)
+		meshIndices.Add(splat.meshID);
+	m_projectionOperator.ExecuteBatch(meshIndices, materialIndices);
+}
 
 
 
@@ -521,37 +547,11 @@ void TRndTextureProcedure_DynamicWater::PeturbWater(TRndTextureProcedure_Dynamic
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void TRndTextureProcedure_DynamicWater::ExecuteUpdate() // STUB: SHH 0x1107aeb0 // Recover the profiling and camera-context temporary lifetimes.
+void TRndTextureProcedure_DynamicWater::ExecuteUpdate() // FUNCTION: SHH 0x1107aeb0
 {
 	if (!m_bInitialized)
 		Init();
-	if (!(m_TimeStep > 0.0))
+	if (m_TimeStep <= 0.0)
 		return;
 
 	static TStatisticsManager::TStatisticsNode* pStat;

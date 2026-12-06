@@ -5,8 +5,8 @@
 #include "AIAttributes.h"
 #include "GObjects/AI.h"
 #include "AIBrain.h"
-
-
+#include "GObjects/ICharacter.h"
+#include "../GScriptCore/ScriptCharacter.h"
 
 
 
@@ -210,14 +210,12 @@ bool TAIMovementControllerIMSInteract::TestForIMSInteract() // STUB: SHH 0x1069f
 
 }
 
-void TAIMovementControllerIMSInteract::DebugText(TArray<TString>& text, TAI* pAI) const // STUB: SHH 0x1069ff80
+void TAIMovementControllerIMSInteract::DebugText(TArray<TString>& text, TAI* pAI) const // FUNCTION: SHH 0x1069ff80
 {
-
-
-	// Recover the controller diagnostic text.
-
-
-
+	if (pAI->m_pCharacter->m_script->IMS_IsUsingIMS(0))
+	{
+		text.Add(TString("Using IMS %d", pAI->m_pCharacter->m_pInteractiveMesh->GetID()));
+	}
 }
 
 

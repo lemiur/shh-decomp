@@ -118,9 +118,9 @@ void TFXGroupInstance::Reset() // FUNCTION: SHH 0x10fee800
 	m_OldAge = 0.0f;
 }
 
-void TFXGroupInstance::PreCache() // STUB: SHH 0x10fee900 // The temporary filename and resource-manager helper frame still differ.
+void TFXGroupInstance::PreCache() // FUNCTION: SHH 0x10fee900
 {
-	IStandard->base.pIF->Res()->PreCache(TFileName(m_strGroupName, LOWERCASE), RESOURCETYPE_PARTICLE_GROUP, 0);
+	IStandard->base.pIF->Res()->PreCache(m_strGroupName, RESOURCETYPE_PARTICLE_GROUP, 0);
 	PreCache(*m_strGroupName, m_id);
 }
 

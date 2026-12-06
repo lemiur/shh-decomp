@@ -1043,13 +1043,25 @@ struct TConsoleDebugDisplayAnimatedCamera : public TConsoleDebugDisplay
 	virtual void DrawDebugInfo(const TRectangle& rect, const TVector2& vTextExtent);
 	static void Tick(float elapsed);
 	static void LogPlayAttempt(const TString&);
-	static void SetNumAttempts(int n);
+	static void SetNumAttempts(int n) { if (m_isForcingPlay) return; m_numAttempts = n; }
 	virtual void Show() { m_isShown = true; } // FUNCTION: SHH 0x10198e40 // Verify the emitted visibility setter.
 	virtual void Hide() { m_isShown = false; } // FUNCTION: SHH 0x10198e60 // Verify the emitted visibility setter.
 	static void SetAttempt(int attempt, int path, float blendIn, float blendOut, bool bMoveWhileTweening,
-		TINTERPTYPE interpType, int startQuad, int endQuad, eAnimCamPlayAttemptResult r);
+		TINTERPTYPE interpType, int startQuad, int endQuad, eAnimCamPlayAttemptResult r)
+	{
+		if (m_isForcingPlay) return;
+		m_attempts[attempt].m_bMoveWhileTweening = bMoveWhileTweening;
+		m_attempts[attempt].m_path = path;
+		m_attempts[attempt].m_blendIn = blendIn;
+		m_attempts[attempt].m_blendOut = blendOut;
+		m_attempts[attempt].m_interpType = interpType;
+		if (startQuad != -1) m_attempts[attempt].m_startQuad = startQuad;
+		if (endQuad != -1) m_attempts[attempt].m_endQuad = endQuad;
+		m_attempts[attempt].m_result = r;
+		m_atLeastOneCameraPlayed = true;
+	}
 	static TAnimCamTraceCollPt& GetNextTraceCollPt();
-	static void SetCurAttempt(int a);
+	static void SetCurAttempt(int a) { if (m_isForcingPlay) return; m_curAttempt = a; m_attempts[a].m_nextCollPt = 0; }
 private:
 	static const char* QuadrantToRomanNumeral(int quadrant);
 	enum { MAX_ATTEMPTS = 8 };

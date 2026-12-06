@@ -428,33 +428,33 @@ void IInvestigationPuzzle_BlockSlider::PuzzleStateMachineMessage(TPuzzleStateMac
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IInvestigationPuzzle_BlockSlider::InitInLevel() // FUNCTION: SHH 0x10e77f90
+{
+	IInvestigationPuzzleController::InitInLevel();
+	for (int i = GetPuzzleControllerData()->GetFocusPointGrid().GetFocusPointRefs().Length() - 1; i >= 0; --i)
+	{
+		IInvestigationFocusPoint* pFP = GetPuzzleControllerData()->GetFocusPointGrid().GetFocusPointRefs()[i].GetFocusPoint();
+		ASSERT(pFP);
+		TMatrix4 FPWorldMat(pFP->Mtx_GetWorld());
+		FPWorldMat.rl = FPWorldMat.rl;
+		pFP->Mtx_SetWorld(FPWorldMat, true);
+	}
+	for (int i = GetPuzzleControllerData()->m_dPuzzlePieces.Length() - 1; i >= 0; --i)
+	{
+		TXMLFocusPointref* pFPRef = GetPuzzleControllerData()->m_focusPointGrid.GetFocusPointRef(GetPuzzleControllerData()->m_dPuzzlePieces[i].m_location);
+		ASSERT(pFPRef);
+		IInvestigationFocusPoint* pFP = pFPRef->GetFocusPoint();
+		ASSERT(pFP);
+		if (GetPuzzleControllerData()->m_dPuzzlePieces[i].m_pMesh)
+		{
+			ASSERT(GetPuzzleControllerData()->m_dPuzzlePieces[i].GetRenderMatrix().ValidNumbers());
+			TMatrix4 fromMat(GetPuzzleControllerData()->m_dPuzzlePieces[i].GetRenderMatrix() * pFP->Mtx_GetWorld());
+			ASSERT(pFP->Mtx_GetWorld().ValidNumbers());
+			GetPuzzleControllerData()->m_dPuzzlePieces[i].m_pMesh->Update_Base(fromMat, 1.0f, 1.0f, TVector::ZERO);
+			GetPuzzleControllerData()->ActivateFocusPoints(&GetPuzzleControllerData()->m_dPuzzlePieces[i]);
+		}
+	}
+}
 
 
 
@@ -647,48 +647,48 @@ bool TXMLBlockSliderPiece::ValidateXMLData() // FUNCTION: SHH 0x10e79b20
 
 
 
-// GLOBAL: SHH 0x118fc82c
-static const char* g_pBlockSliderPieceOrientationStrings[] =
-{
-	"Forward",
-	"Right",
-	"Backward",
-	"Left",
-	0
-};
 
 
-EBlockSliderPieceOrientation TXMLBlockSliderPiece::GetOrientationFromString(const char* orientation) // FUNCTION: SHH 0x10e79cf0 // Open. The original-path check must resolve the file-local orientation string table.
+
+
+void TXMLBlockSliderPiece::CreateXMLAssets() // FUNCTION: SHH 0x10e796d0
 {
-	for (int i = 0; g_pBlockSliderPieceOrientationStrings[i]; ++i)
+	m_shape.CreateXMLAssets();
+	m_meshSpec.m_file.Set(m_meshName);
+	m_pMesh = new TGMMesh();
+	m_pMesh->Load(m_meshSpec);
+	m_pMesh->m_pModel->AddToRenderList(TRndScene::GetDefaultWorldListID(), 0);
+	switch (m_eOrientation)
 	{
-		if (StrICmp(g_pBlockSliderPieceOrientationStrings[i], orientation) == 0)
-			return static_cast<EBlockSliderPieceOrientation>(i);
+	case DEG0:
+		Matrix4Construct(m_renderMatrix, m_rotationOffset.x, m_rotationOffset.y, m_rotationOffset.z, TVector(0.0f, 0.0f, 0.0f));
+		ASSERT(m_renderMatrix.ValidNumbers());
+		break;
+	case DEG90:
+		Matrix4Construct(m_renderMatrix, m_rotationOffset.x, m_rotationOffset.y, m_rotationOffset.z + 1.5707963705062866f, TVector(0.0f, 0.0f, 0.0f));
+
+
+		ASSERT(m_renderMatrix.ValidNumbers());
+		break;
+	case DEG180:
+		Matrix4Construct(m_renderMatrix, m_rotationOffset.x, m_rotationOffset.y, m_rotationOffset.z + 3.1415927410125732f, TVector(0.0f, 0.0f, 0.0f));
+
+
+		ASSERT(m_renderMatrix.ValidNumbers());
+		break;
+	case DEG270:
+		Matrix4Construct(m_renderMatrix, m_rotationOffset.x, m_rotationOffset.y, m_rotationOffset.z + 4.7123889923095703f, TVector(0.0f, 0.0f, 0.0f));
+
+
+		ASSERT(m_renderMatrix.ValidNumbers());
+		break;
+	default:
+
+
+		ASSERT(FALSE);
+		break;
 	}
-	return INVALID_ORIENTATION;
 }
-
-
-bool TXMLBlockSliderPiece::IsSolved() // FUNCTION: SHH 0x10e79fb0
-{
-	if (m_solution.IsValidLocation())
-		return m_location == m_solution;
-	return true;
-}
-
-
-void TXMLBlockSliderPiece::Clear() // FUNCTION: SHH 0x10e7a030 // Open. Original-path byte verification is pending.
-{
-	if (m_pMesh)
-	{
-		delete m_pMesh;
-		m_pMesh = 0;
-	}
-}
-
-
-
-
 
 
 
@@ -1087,6 +1087,90 @@ void TXMLBlockSliderPiece::Remove_DescriptionTID() // FUNCTION: SHH 0x10e7a350
 	}
 }
 
+// GLOBAL: SHH 0x118fc82c
+static const char* g_pBlockSliderPieceOrientationStrings[] =
+{
+	"Forward",
+	"Right",
+	"Backward",
+	"Left",
+	0
+};
+
+EBlockSliderPieceOrientation TXMLBlockSliderPiece::GetOrientationFromString(const char* orientation) // FUNCTION: SHH 0x10e79cf0 // Open. The original-path check must resolve the file-local orientation string table.
+{
+	for (int i = 0; g_pBlockSliderPieceOrientationStrings[i]; ++i)
+	{
+		if (StrICmp(g_pBlockSliderPieceOrientationStrings[i], orientation) == 0)
+			return static_cast<EBlockSliderPieceOrientation>(i);
+	}
+	return INVALID_ORIENTATION;
+}
+
+bool TXMLBlockSliderPiece::IsSolved() // FUNCTION: SHH 0x10e79fb0
+{
+	if (m_solution.IsValidLocation())
+		return m_location == m_solution;
+	return true;
+}
+
+void TXMLBlockSliderPiece::Clear() // FUNCTION: SHH 0x10e7a030 // Open. Original-path byte verification is pending.
+{
+	if (m_pMesh)
+	{
+		delete m_pMesh;
+		m_pMesh = 0;
+	}
+}
+
+#include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
+
+void TBlockSliderDebugInfo::DrawDebugInfo() // FUNCTION: SHH 0x10e7af00
+{
+	if (m_highlightLocation.IsValidLocation())
+	{
+		TXMLFocusPointref* pFPRef = m_pPuzzleController->GetPuzzleControllerData()->GetFocusPointGrid().GetFocusPointRef(m_highlightLocation);
+		if (pFPRef)
+		{
+			TRnd3DPrim::Sphere(pFPRef->GetFocusPoint()->Mtx_GetWorld(), 1.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), 6, 6, false, false, -1);
+		}
+	}
+	for (int i = m_pPuzzleController->GetPuzzleControllerData()->GetFocusPointGrid().GetFocusPointRefs().Length() - 1; i >= 0; --i)
+	{
+		if (m_pPuzzleController->GetPuzzleControllerData()->GetFocusPointGrid().GetFocusPointRefs()[i].GetFocusPoint()->IsActive())
+		{
+			TRnd3DPrim::Sphere(m_pPuzzleController->GetPuzzleControllerData()->GetFocusPointGrid().GetFocusPointRefs()[i].GetFocusPoint()->Mtx_GetWorld(), 0.8f, TRGBA(1.0f, 0.0f, 1.0f, 0.0f), 6, 6, false, false, -1);
+		}
+	}
+}
+
+void IInvestigationPuzzle_BlockSlider::MovePiece(TXMLBlockSliderPiece* pPiece, const TXML2DGridLocation& to) // FUNCTION: SHH 0x10e78690
+{
+	pMovingPiece = pPiece;
+	TMatrix4 fromMat(pPiece->m_renderMatrix * GetPuzzleControllerData()->GetFocusPointGrid().GetFocusPointRef(pPiece->m_location)->GetFocusPoint()->Mtx_GetWorld());
+	fromMat.rl = fromMat.rl;
+	TMatrix4 toMat(pPiece->m_renderMatrix * GetPuzzleControllerData()->GetFocusPointGrid().GetFocusPointRef(to)->GetFocusPoint()->Mtx_GetWorld());
+	toMat.rl = toMat.rl;
+	MoveMesh(pPiece->m_pMesh, fromMat, toMat, GetPuzzleControllerData()->m_movementTime);
+	m_movingto = to;
+	if (GetPuzzleControllerData()->m_SndMove.IsValid())
+	{
+		GetPuzzleControllerData()->m_SndMove.Set3DPosition(fromMat);
+		GetPuzzleControllerData()->m_SndMove.Play();
+	}
+	if (!IStandard->base.pIF->pDynamicParams->inputstream || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
+	{
+		TVector worldPos(pMovingPiece->m_pMesh->m_pModel->GetWorldTransform().rl);
+		TVector2 screenPos;
+		TGO::WorldToScreen(screenPos, worldPos, false);
+		float x, y;
+		static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->GetCursorPosScreenSpace(x, y);
+		m_cursorOffset = TVector2(x - screenPos.x, y - screenPos.y);
+		m_pDraggedMesh = pMovingPiece->m_pMesh;
+		static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->LockCursor(true);
+	}
+}
+
 TXMLBlockSliderPiece* TXMLBlockSliderPuzzleControllerData::CanMovePiece(const TXML2DGridLocation& from, const TXML2DGridLocation& to) // FUNCTION: SHH 0x10e7a800
 {
 	TXMLBlockSliderPiece* pPiece = GetPiece(from);
@@ -1448,3 +1532,4 @@ template void TArray<IInvestigationPuzzleController::TMeshFadeData>::OnHeapReset
 // FUNCTION: SHH 0x10e7c7f0 ??1TBlockSliderMessageDoneMoving@@UAE@XZ
 // FUNCTION: SHH 0x10e7c810 ??_GTBlockSliderMessageDoneMoving@@UAEPAXI@Z
 // FUNCTION: SHH 0x10e7c850 ??0TPuzzleControllerMessage@@QAE@XZ
+// FUNCTION: SHH 0x10e7b0d0 static ValidateName

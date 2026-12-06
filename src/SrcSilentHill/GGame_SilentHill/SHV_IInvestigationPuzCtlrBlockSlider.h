@@ -80,7 +80,7 @@ private:
 	GSound m_SndBlocked;
 	TXML2DGridLocation m_lastPosition;
 	TRGBA m_highlightColor;
-protected:
+protected: friend struct TBlockSliderDebugInfo;
 	void DisplayPieceDescription(const TXML2DGridLocation& location);
 	void RemovePieceDescription();
 	friend struct IInvestigationPuzzle_BlockSlider; // IInvestigationPuzzle_BlockSlider::Tick removes the piece description
@@ -116,7 +116,7 @@ struct IInvestigationPuzzle_BlockSlider : public IInvestigationPuzzleController
 	virtual bool IsCursorInBounds(IInvestigationFocusPoint* pFocusPoint);
 	IInvestigationPuzzle_BlockSlider();
 	virtual ~IInvestigationPuzzle_BlockSlider();
-protected:
+protected: friend struct TBlockSliderDebugInfo;
 	void HighlightPiece(const TGTickParams& params);
 	void DisplayActions();
 	TXMLBlockSliderPuzzleControllerData* GetPuzzleControllerData() { return (TXMLBlockSliderPuzzleControllerData*)m_pXMLData; }

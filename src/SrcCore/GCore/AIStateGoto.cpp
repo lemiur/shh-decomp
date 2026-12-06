@@ -9,7 +9,7 @@
 #include "AIStateGoto.h"
 #include "AIMovement.h"
 #include "AIWorldState.h"
-
+#include "AIDatabase.h"
 
 
 
@@ -104,119 +104,117 @@ void TAIStateGoto::Uninitialize() // FUNCTION: SHH 0x106d5820
 
 
 
-void TAIStateGoto::Update() // STUB: SHH 0x106d58b0 // Needs the destination/navigation branch or AIBrain inline accessor.
+void TAIStateGoto::Update() // FUNCTION: SHH 0x106d58b0
 {
 
 
 
 
+	if (m_eStateStatus == STATESTATUS_Complete || m_eStateStatus == STATESTATUS_Failed)
+	{
+		m_pAI->GetBrain()->Set_DestinationHint(0);
 
+		return;
+	}
 
+	if (m_eStateStatus != STATESTATUS_Complete)
+	{
+		TVector vDynDestPos;
+		switch (m_pAI->GetBrain()->Get_NavStatus())
+		{
+		case NAV_Complete:
+			m_eStateStatus = STATESTATUS_Complete;
 
 
+			m_pAI->GetBrain()->Set_NavStatus(NAV_Unset);
 
+			if (m_hDestHint)
+			{
 
+				NotifyHintOfArrival();
+			}
+			break;
 
 
 
 
+		case NAV_Failed:
+			m_eStateStatus = STATESTATUS_Failed;
+			m_pAI->GetBrain()->Set_NavStatus(NAV_Unset);
 
+			break;
 
 
 
 
 
 
+		case NAV_Set:
+			if (m_hDestObject && m_pAI->GetBrain()->Get_DestIsDynamic())
+			{
 
 
+				TAITools::GetObjectPosition(m_hDestObject, m_vDestPos);
+				TAITools::ApplyVerticalDisregardToPoint(m_pAI, m_vDestPos);
 
+				if (!IsAtDest(m_vDestPos, m_pAI->GetBrain()->Get_DestDistanceThreshold()))
+				{
+					m_pAI->GetBrain()->Set_DestPos(m_vDestPos);
+				}
+			}
 
 
 
+			else if (m_hDestHint)
+			{
+				IAIHint* pHint = static_cast<IAIHint*>(TGO::GetObject(m_hDestHint, false));
+				if (pHint)
+				{
 
 
 
 
+					if (pHint->CanHintMove())
+					{
+						vDynDestPos = pHint->GetHintUsePosition(m_pAI);
+						if ((vDynDestPos - m_pAI->GetBrain()->Get_DestPos()).LengthSquared() > 4.0)
+						{
+							m_pAI->GetBrain()->Set_DestPos(vDynDestPos);
+						}
+					}
 
 
 
 
+					if (TAITools::GetElapsedTime() > m_fNextTacticsCheckTime)
+					{
+						if (!pHint->IsTacticallyValid(m_pAI, 0, 0, TACTICS_Standard))
+						{
+							m_eStateStatus = STATESTATUS_Failed;
+							m_pAI->GetBrain()->Set_NavStatus(NAV_Unset);
+							return;
+						}
 
+						m_fNextTacticsCheckTime = TAITools::GetElapsedTime() + 2.0;
+					}
+				}
+			}
+			break;
 
+		case NAV_Unset:
+			m_eStateStatus = STATESTATUS_Failed;
+			break;
 
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		default:
+			ASSERTMSG(0, "TAIStateGoto::Update(): Invalid nav status.");
+			break;
+		}
+	}
 }
 
 
@@ -234,63 +232,64 @@ TAIStateBase* TAIStateGoto::Clone() // FUNCTION: SHH 0x106d5de0
 	return pState;
 }
 
-void TAIStateGoto::SetDestHint(unsigned int hHint) // STUB: SHH 0x106d5e60 // Needs the destination/navigation branch or AIBrain inline accessor.
+void TAIStateGoto::SetDestHint(unsigned int hHint) // FUNCTION: SHH 0x106d5e60
 {
 
 
 
 
+	TAIWorldStateProperty* pPropAtNode = m_pAI->GetWorldState()->GetWSProp(WSK_AtNode);
+
+	if (pPropAtNode && pPropAtNode->m_hWSValue == hHint)
+	{
+		m_eStateStatus = STATESTATUS_Complete;
+		return;
+	}
 
 
 
 
+	NotifyHintOfDeparture();
+
+	IAIHint* pHint = static_cast<IAIHint*>(TAITools::GetObject(hHint));
+	if (pHint)
+	{
 
 
 
+		if (TAITools::DistanceWithinThreshold(m_pAI, m_pAI->GetPosition(), pHint->GetHintUsePosition(m_pAI), pHint->GetOffset()))
+		{
+			pHint->HandleArrival(m_pAI);
+			m_eStateStatus = STATESTATUS_Complete;
+			return;
+		}
+
+		THintUsageRequest request;
+		THintUsageResponse response;
+
+
+		if (pHint->GetUsageParams(m_pAI, request, response) && pHint->ClaimHint(m_pAI))
+		{
+			m_hDestHint = pHint->GetID();
+
+			SetDestPosition(response.m_vPosition, TVector::ZERO, false);
+			SetDistanceThreshold(response.m_fOffset);
+			SetUrgency(pHint->GetMoveUrgency());
+
+
+			m_pAI->GetBrain()->Set_HintUsageInfo(response);
+			m_pAI->GetBrain()->Set_DestinationHint(pHint);
+
+			m_bStateAllowAttacking = AllowAttackMovement(pHint);
+		}
+		else
+		{
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-}
+			m_eStateStatus = STATESTATUS_Failed;
+		}
+	} }
 
 void TAIStateGoto::SetAllowAttacking(bool bAllow) // FUNCTION: SHH 0x106d60e0
 {
@@ -302,105 +301,113 @@ void TAIStateGoto::SetAllowAttacking(bool bAllow) // FUNCTION: SHH 0x106d60e0
 	m_bStateAllowAttacking = AllowAttackMovement(pHint);
 }
 
-void TAIStateGoto::SetDestHintCombat(unsigned int hCover, unsigned int coverFlags, bool bStillInHint) // STUB: SHH 0x106d6120 // Needs the destination/navigation branch or AIBrain inline accessor.
+void TAIStateGoto::SetDestHintCombat(unsigned int hCover, unsigned int coverFlags, bool bStillInHint) // FUNCTION: SHH 0x106d6120
 {
 
+	TAIWorldStateProperty* pPropAtHint = m_pAI->GetWorldState()->GetWSProp(WSK_AtNode);
 
 
 
 
+	if (pPropAtHint && pPropAtHint->m_hWSValue != hCover)
+	{
+		IAIHint* pHint = static_cast<IAIHint*>(TAITools::GetObject(pPropAtHint->m_hWSValue));
+		if (pHint)
+		{
+			pHint->HandleDeparture(m_pAI);
+		}
+	}
 
 
 
+	IAIHint* pCover = static_cast<IAIHint*>(TAITools::GetObject(hCover));
+	if (pCover)
+	{
 
 
 
 
+		THintUsageRequest request;
+		THintUsageResponse response;
 
+		request.m_coverFlags = coverFlags;
+		request.m_hTarget = m_pAI->GetBrain()->Get_TargetObject();
 
+		if (!pCover->GetUsageParams(m_pAI, request, response))
+		{
 
 
 
+			m_eStateStatus = STATESTATUS_Failed;
+			return;
+		}
 
 
 
 
 
 
+		if (pCover->GetHintType() == HINTTYPE_CoverRegion && pPropAtHint && pPropAtHint->m_hWSValue == hCover)
+		{
+		}
+		else
+		{
 
 
 
 
+			if (TAITools::DistanceWithinThreshold(m_pAI, m_pAI->GetPosition(), pCover->Mtx_GetPosition(), pCover->GetOffset()))
+			{
+				m_pAI->GetBrain()->Set_HintUsageInfo(response);
+				pCover->HandleArrival(m_pAI);
+				m_eStateStatus = STATESTATUS_Complete;
+				return;
+			}
+		}
 
 
 
 
 
+		if (pCover->ClaimHint(m_pAI))
+		{
+			m_hDestHint = pCover->GetID();
 
 
 
+			SetDestPosition(response.m_vPosition, TVector::ZERO, bStillInHint);
 
 
 
 
 
 
+			if ((coverFlags & COVERFLAG_MoveLeft) > 0 || (coverFlags & COVERFLAG_MoveRight) > 0)
+			{
+				SetDistanceThreshold(TAIDatabaseMgr::GetInstance()->GetConstantsRecord()->fMoveInCoverArrivalThreshold);
+			}
+			else
+			{
+				SetDistanceThreshold(pCover->GetOffset());
+			}
 
 
+			SetUrgency(pCover->GetMoveUrgency());
 
 
+			m_pAI->GetBrain()->Set_HintUsageInfo(response);
+			m_pAI->GetBrain()->Set_DestinationHint(pCover);
 
+			m_bStateAllowAttacking = AllowAttackMovement(pCover);
+		}
+		else
+		{
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-}
+			m_eStateStatus = STATESTATUS_Failed;
+		}
+	} }
 
 void TAIStateGoto::SetUrgency(EAIMoveUrgency eUrgency) // FUNCTION: SHH 0x106d64f0
 {
