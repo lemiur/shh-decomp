@@ -77,25 +77,25 @@ PHYSICS_CLASS GetPhysClassFromFaceList(const TArray<TString>& physClassList) // 
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "HavokStandard.h"
+enum { HCL_ID = 0x1b5f, NEW_HCL_ID = 0x1b60, FIX_HCL_ID = 0x1b61, LENGTH_OF_MATERIAL_BUFFER = 64 };
+namespace physics
+{
+	struct TFileStreamWriter : public hkStreamWriter
+	{
+		TFileStreamWriter(const TString& path);
+		virtual ~TFileStreamWriter();
+		virtual hkBool isOk() const;
+		virtual int write(const void* buf, int bytes);
+		virtual void flush();
+		virtual hkBool seekTellSupported() const;
+		virtual hkResult seek(int offset, SeekWhence whence);
+		virtual int tell() const;
+	private:
+		FILE* m_file;
+	};
+	namespace exporter { bool ExportSceneSector(const TString& outputFilename, const TMeshBoundInfo::TMesh& collisionData); }
+}
 
 
 
@@ -309,12 +309,68 @@ hkpMeshShape* CreateMeshShape(const TArray<float>& vertexBuffer, const TArray<un
 
 
 
+bool physics::exporter::ExportSceneSector(const TString& outputFilename, const TMeshBoundInfo::TMesh& collisionData) // FUNCTION: SHH 0x108b0940
+{
+	TString filename(outputFilename);
+	filename.Path_ReplaceExtension(".hcl");
+	if (collisionData.m_vertices.IsEmpty())
+	{
+		Log(TString("There is no collision. No collision will be exported"));
+		return false;
+	}
+	TFileStreamWriter writer(filename);
+	Log(TString("Exporting havok scene collision file: %s", *filename));
+	{
+		hkOArchive archive(&writer, false);
+		if (!archive.isOk())
+		{
+			sprintf(errorString, "Failed to serialize scene collision file '%s' because archive could not be opened", *filename);
+			return false;
+		}
+		TArray<float> vertexBuffer(collisionData.m_vertices);
+		for (int i = 0; i < vertexBuffer.Length(); ++i)
+		{
+			float fVal = (float)((double)vertexBuffer[i] * METERS_PER_INCH);
+			vertexBuffer.At(i) = fVal;
+		}
+		Log(TString("Creating Mesh Shape"));
+		hkpMeshShape* pMeshShape = CreateMeshShape(vertexBuffer, collisionData.m_indices, &collisionData, 0);
+		pMeshShape->setRadius(0.005f);
+		hkpMoppCompilerInput mci;
+		hkpMoppCode* moppCode = hkpMoppUtility::buildCode(pMeshShape, mci);
 
 
 
 
 
 
+		ASSERT(moppCode);
+		Log(TString("Write out HCL_ID %i", FIX_HCL_ID));
+		archive.write32(FIX_HCL_ID);
+		archive.write32(vertexBuffer.Length());
+		for (int i = 0; i < vertexBuffer.Length(); ++i)
+			archive.writeFloat32(vertexBuffer[i]);
+		archive.write32(collisionData.m_indices.Length());
+		for (int i = 0; i < collisionData.m_indices.Length(); ++i)
+			archive.write16u(collisionData.m_indices[i]);
+		Log(TString("Writing MOPP"));
+		hkpMoppCodeStreamer::writeMoppCodeToArchive(moppCode, archive);
+		Log(TString("Writing Faces: %i", collisionData.m_faces.Length()));
+		archive.write32(collisionData.m_faces.Length());
+		for (int i = 0; i < collisionData.m_faces.Length(); ++i)
+		{
+			archive.write32(collisionData.m_faces[i].m_faceHvkMaterial.Length());
+			for (int j = 0; j < collisionData.m_faces[i].m_faceHvkMaterial.Length(); ++j)
+			{
+				archive.write32(collisionData.m_faces[i].m_faceHvkMaterial[j].Length());
+				archive.writeArrayGeneric(collisionData.m_faces[i].m_faceHvkMaterial[j].GetBufPtr(), 1, collisionData.m_faces[i].m_faceHvkMaterial[j].Length());
+			}
+		}
+		pMeshShape->removeReference();
+		moppCode->removeReference();
+	}
+	return true;
+}
 
 
 
@@ -342,65 +398,9 @@ hkpMeshShape* CreateMeshShape(const TArray<float>& vertexBuffer, const TArray<un
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-enum { HCL_ID = 0x1b5f, NEW_HCL_ID = 0x1b60, FIX_HCL_ID = 0x1b61, LENGTH_OF_MATERIAL_BUFFER = 64 };
 
 TSectorCollisionData* physics::import::ImportSceneSector(TArchive& a) // STUB: SHH 0x108b1430
-{	memory::TScopeMemTracker memTracker("Havok Scene Collision", MEMORYGROUP_LEVEL_DESIGN);
+{	memory::TScopeMemTracker catScope("Havok Scene Collision", MEMORYGROUP_LEVEL_DESIGN);
 
 
 
@@ -450,7 +450,7 @@ TSectorCollisionData* physics::import::ImportSceneSector(TArchive& a) // STUB: S
 				face.m_dMaterialNameList.SetLength(numMats, TString());
 				for (int j = 0; j < numMats; ++j)
 				{
-					TString& matName = face.m_dMaterialNameList.At(j);
+					TString& materialName = face.m_dMaterialNameList.At(j);
 
 					int sizeOfString = archive.read32();
 
@@ -459,7 +459,7 @@ TSectorCollisionData* physics::import::ImportSceneSector(TArchive& a) // STUB: S
 
 					char materialBuff[LENGTH_OF_MATERIAL_BUFFER] = "";
 					archive.readArrayGeneric(materialBuff, 1, sizeOfString);
-					matName.Set(materialBuff);
+					materialName.Set(materialBuff);
 				}
 			}
 		}
@@ -880,23 +880,23 @@ hkBool TFileStreamReader::seekTellSupported() const // FUNCTION: SHH 0x108b3ce0
 	return false;
 }
 
-namespace physics
-{
-	struct TFileStreamWriter : public hkStreamWriter
-	{
-		TFileStreamWriter(const TString& path);
-		virtual ~TFileStreamWriter();
-		virtual hkBool isOk() const;
-		virtual int write(const void* buf, int bytes);
-		virtual void flush();
-		virtual hkBool seekTellSupported() const;
-		virtual hkResult seek(int offset, SeekWhence whence);
-		virtual int tell() const;
 
-	private:
-		FILE* m_file; // Descriptive name for the PC-only writer's stream.
-	};
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 TFileStreamWriter::TFileStreamWriter(const TString& path) // FUNCTION: SHH 0x108b2740
 {
@@ -946,14 +946,13 @@ hkBool TFileStreamWriter::seekTellSupported() const // FUNCTION: SHH 0x108b3bc0
 	return true;
 }
 
-
 bool physics::exporter::ExportMeshCollision(const TString& outputFilename, TMeshBoundInfo& collisionData) // FUNCTION: SHH 0x108b08b0
 {
 	Warning(WARNING_MiscArt, "HCL collision for meshes is obsolete!");
 	return false;
 }
 
-// STUB: SHH 0x108b0940 ?ExportSceneSector@exporter@physics@@YA_NABUTString@@ABUTMesh@TMeshBoundInfo@@@Z // The sector archive writing and Havok MOPP ownership still need recovery.
+
 
 
 

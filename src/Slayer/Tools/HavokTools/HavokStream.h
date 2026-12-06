@@ -47,6 +47,21 @@ protected:
 	hkBool m_byteSwap;
 };
 
+class hkOArchive : public hkReferencedObject
+{
+public:
+	hkOArchive(hkStreamWriter* sw, hkBool bs = false);
+	virtual ~hkOArchive();
+	void write16u(unsigned short u);
+	void write32(int i);
+	void writeFloat32(float f);
+	void writeArrayGeneric(const void* array, int elemSize, int arraySize);
+	hkBool isOk() const;
+protected:
+	hkStreamWriter* m_writer;
+	hkBool m_byteSwap;
+};
+
 class hkBufferedStreamWriter : public hkStreamWriter
 {
 public:
