@@ -19,8 +19,8 @@ struct TCapsuleRef;
 #include "../../GMesh/GMAnimMeshAHO.h"
 #include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.h"
 #include "StdAssert.h"
+#include "../GOPhysics.h"
 TCharScriptData* TCharScriptData::pScriptDataList = 0; // GLOBAL: SHH 0x11a9d1c8
-
 
 
 
@@ -114,80 +114,80 @@ TRule_PickupRule* TCharScript_Navigation::GetPickupRule(IPickup* pPickup) // FUN
 
 
 
+void TCharScript_Navigation::Tick(float elapsed, ICharacter* pCharacter) // FUNCTION: SHH 0x10588d70
+{
+	if (fScriptSpeed != 0.0f && vScriptDir.LengthSquared() > 0.01f)
+	{
+		const TMatrix4& mtx = pCharacter->Mtx_GetWorld();
 
 
+		const TMatrix3* pMtx = mtx.Get_Matrix3();
+		TVector vTargetDir = vScriptDir;
+		vTargetDir.y = 0.0f;
+		vTargetDir.Normalize();
+		TVector vDesired; vDesired = vTargetDir;
 
 
 
 
+		TVector vCurDir = pMtx->rz;
+		vCurDir.y = 0.0f;
+		vCurDir.Normalize();
 
 
+		TVector vCross = vDesired % vCurDir;
 
+		float fDot = vDesired ^ vCurDir;
+		float fAngle = MACos(fDot);
 
+		if (vCross.y < 0.0f)
 
+			fAngle *= -1.0f;
 
+		fAngle += fScriptOffset;
 
 
+		while (fAngle < -3.14159265358979323846f)
 
+			fAngle += 6.28318530717958647692f;
 
 
+		while (fAngle > 3.14159265358979323846f)
 
+			fAngle -= 6.28318530717958647692f;
+		if (iScriptDir < 0)
+		{
+			if (fAngle > 0.0f)
 
+				fAngle -= 6.28318530717958647692f;
+		}
+		else if (iScriptDir > 0)
+		{
+			if (fAngle < 0.0f)
+				fAngle += 6.28318530717958647692f;
+		}
 
+		float fMaxTurn = fScriptSpeed * elapsed;
+		bool bDone = false;
+		float fTurn;
+		if (MAbs(fMaxTurn) > MAbs(fAngle))
+		{
+			fTurn = fAngle;
+			bDone = true;
+		}
+		else
+		{
+			fTurn = fAngle > 0.0f ? fMaxTurn : -fMaxTurn;
+		}
 
 
+		physics::sim::SetPostVelocityDelta(pCharacter, TRotation(TVector(0.0f, 1.0f, 0.0f), fTurn * 57.29578f));
+		fScriptSpeed = 0.0f;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (bDone)
+			vScriptDir.Set(0.0f, 0.0f, 0.0f);
+	}
+}
 
 
 
