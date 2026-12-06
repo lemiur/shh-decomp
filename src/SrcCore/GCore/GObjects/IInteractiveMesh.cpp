@@ -1365,77 +1365,77 @@ void TInteractiveChangeState::ScriptBind(IInteractiveMesh* pInteractiveMesh, TSc
 		if (pType)
 			pType->ScriptBind(pInteractiveMesh, pBind, bForceLoad);
 	}
+}bool TInteractiveChangeState::Init(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x1038a9a0
+{
+	if (m_bInited) return true;
+	m_bInited = true;
+	bool ret = true;
+	if (!m_idsMeshAnimation.IsEmpty())
+	{
+		m_AnimationHandle = IEngine()->Res()->GetResource(m_idsMeshAnimation, RESOURCETYPE_SKELETON_ANIM);
+		IEngine()->Res()->Lock(m_AnimationHandle.m_pResBase, 0);
+		if (!m_AnimationHandle.IsPtrValid())
+		{
+			Warning(WARNING_Scripting, TString("IInteractiveMesh< %s - %s > ChangeState Error: Failed to find Animation %s", pInteractiveMesh->m_idsType.ToCharPtr(), pInteractiveMesh->m_idsState.ToCharPtr(), m_idsMeshAnimation.ToCharPtr()));
+			ret = false;
+		}
+	}
+	if (!m_idsTypeOnChange.IsEmpty())
+	{
+		TInteractiveMeshType* pType = TInteractiveMeshManager::GetSingleton()->GetMeshType(pInteractiveMesh->m_pProfile, pInteractiveMesh->m_pGroup, m_idsTypeOnChange);
+		if (!pType)
+		{
+			Warning(WARNING_Scripting, TString("IInteractiveMesh< %s - %s > ChangeState Error: Failed to find Type on Change: %s", pInteractiveMesh->m_idsType.ToCharPtr(), pInteractiveMesh->m_idsState.ToCharPtr(), m_idsTypeOnChange.ToCharPtr()));
+		}
+		else
+		{
+			ret = pType->Init(pInteractiveMesh, bForceLoad);
+			if (!m_idsStateOnChange.IsEmpty())
+			{
+				if (!TInteractiveMeshManager::GetSingleton()->GetMeshState(pInteractiveMesh->m_pProfile, pType, m_idsStateOnChange))
+					Warning(WARNING_Scripting, TString("IInteractiveMesh< %s - %s > ChangeState Error: Failed to find State On Change: %s", pType->m_idsTypeName.ToCharPtr(), pInteractiveMesh->m_idsState.ToCharPtr(), m_idsStateOnChange.ToCharPtr()));
+			}
+		}
+	}
+	else if (!m_idsStateOnChange.IsEmpty())
+	{
+		if (!TInteractiveMeshManager::GetSingleton()->GetMeshState(pInteractiveMesh->m_pProfile, pInteractiveMesh->m_pType, m_idsStateOnChange))
+			Warning(WARNING_Scripting, TString("IInteractiveMesh< %s - %s > ChangeState Error: Failed to find State On Change: %s", pInteractiveMesh->m_idsType.ToCharPtr(), pInteractiveMesh->m_idsState.ToCharPtr(), m_idsStateOnChange.ToCharPtr()));
+	}
+	for (unsigned int i = 0, num = m_dLinkedMesh.Length(); i < num; ++i)
+	{
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_dLinkedMesh[i].m_dProfileName))
+		{
+			if (!m_dLinkedMesh[i].Init(pInteractiveMesh, bForceLoad))
+				ret = false;
+		}
+	}
+	for (unsigned int i = 0, num = m_dSound.Length(); i < num; ++i)
+	{
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_dSound[i].m_dProfileName))
+		{
+			if (!m_dSound[i].Init(pInteractiveMesh))
+				ret = false;
+		}
+	}
+	for (unsigned int i = 0, num = m_dFX.Length(); i < num; ++i)
+	{
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_dFX[i].m_dProfileName))
+		{
+			if (!m_dFX[i].Init(pInteractiveMesh))
+				ret = false;
+		}
+	}
+	for (unsigned int i = 0, num = m_dChunk.Length(); i < num; ++i)
+	{
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_dChunk[i].m_dProfileName))
+		{
+			if (!m_dChunk[i].Init(pInteractiveMesh))
+				ret = false;
+		}
+	}
+	return ret;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void TInteractiveChangeState::Cleanup() // FUNCTION: SHH 0x1038b280
 {
@@ -1536,69 +1536,68 @@ void TInteractiveAttachmentOverrideBound::Prop_Serialize(TScriptDef* pScriptDef)
 
 
 
+void TInteractiveAttachmentOverrideBound::SlayEd_QueryDrawInfo(IInteractiveMesh* pThis, TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1038bbb0
+{
+	m_dStateNames.Clear();
+	m_dStateNames = pThis->m_dStateNames;
+	m_dStateNames.Add(TIDStringLiteral("Any"));
+	if (!m_dStateNames.Contains(m_idsStateName))
+		m_idsStateName = TIDStringLiteral("Any");
 
+	m_dAttachmentNames.Clear();
+	m_dAttachmentNames.Add(TIDStringLiteral("Any"));
+	for (unsigned int i = 0, num = pThis->m_pType->m_dMeshState.Length(); i < num; ++i)
+	{
+		TInteractiveMeshState& state = pThis->m_pType->m_dMeshState[i];
+		if (m_idsStateName == TIDStringLiteral("Any") || m_idsStateName == state.m_idsStateName)
+		{
+			for (unsigned int j = 0, count = state.m_dMeshAttachment.Length(); j < count; ++j)
+			{
+				TInteractiveAttachment& att = state.m_dMeshAttachment[j];
+				for (unsigned int k = 0, count = att.m_dAttachmentName.Length(); k < count; ++k)
+				{
+					TIDString& name = att.m_dAttachmentName[k];
+					if (!m_dAttachmentNames.Contains(name))
+						m_dAttachmentNames.Add(name);
+				}
+			}
+		}
+	}
+	if (!m_dAttachmentNames.Contains(m_idsAttachmentName))
+		m_idsAttachmentName = TIDStringLiteral("Any");
+	if (m_idsAttachmentName == TIDStringLiteral("Any"))
+		return;
 
+	TInteractiveMeshState* pState = TInteractiveMeshManager::GetSingleton()->GetMeshState(pThis->m_pProfile, pThis->m_pType, m_idsStateName);
+	if (!pState)
+		return;
+	TInteractiveAttachment* pAtt = TInteractiveMeshManager::GetSingleton()->GetMeshAttachment(pThis->m_pProfile, pState, m_idsAttachmentName);
+	if (!pAtt)
+		return;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (!m_bAlignment)
+		m_idsAlignmentMode = pAtt->m_idsAlignmentMode;
+	if (!m_bRadius)
+	{
+		if (pAtt->m_bound.m_idsType == TIDStringLiteral("Sphere"))
+			m_radius = pAtt->m_bound.m_sphere.m_radius;
+		else
+			m_radius = pAtt->m_bound.m_cylinder.m_radius;
+	}
+	if (!m_bWidth)
+		m_width = pAtt->m_bound.m_box.m_width;
+	if (!m_bLength)
+		m_length = pAtt->m_bound.m_box.m_length;
+	if (!m_bHeight)
+	{
+		if (pAtt->m_bound.m_idsType == TIDStringLiteral("Box"))
+			m_height = pAtt->m_bound.m_box.m_height;
+		else
+			m_height = pAtt->m_bound.m_cylinder.m_height;
+	}
+	if (!m_bOffset)
+		m_offset = pAtt->m_offset;
+}
 
 
 
@@ -1674,91 +1673,90 @@ void TInteractiveAttachmentOverrideFeedback::Prop_Serialize(TScriptDef* pScriptD
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TInteractiveAttachmentOverrideFeedback::SlayEd_QueryDrawInfo(IInteractiveMesh* pThis, TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1038cbe0
+{
+	m_dStateNames.Clear();
+	m_dStateNames = pThis->m_dStateNames;
+	m_dStateNames.Add(TIDStringLiteral("Any"));
+	if (!m_dStateNames.Contains(m_idsStateName))
+		m_idsStateName = TIDStringLiteral("Any");
+
+	m_dAttachmentNames.Clear();
+	m_dAttachmentNames.Add(TIDStringLiteral("Any"));
+	for (unsigned int i = 0, num = pThis->m_pType->m_dMeshState.Length(); i < num; ++i)
+	{
+		TInteractiveMeshState& state = pThis->m_pType->m_dMeshState[i];
+		if (m_idsStateName == TIDStringLiteral("Any") || m_idsStateName == state.m_idsStateName)
+		{
+			for (unsigned int j = 0, count = state.m_dMeshAttachment.Length(); j < count; ++j)
+			{
+				TInteractiveAttachment& att = state.m_dMeshAttachment[j];
+				for (unsigned int k = 0, count = att.m_dAttachmentName.Length(); k < count; ++k)
+				{
+					TIDString& name = att.m_dAttachmentName[k];
+					if (!m_dAttachmentNames.Contains(name))
+						m_dAttachmentNames.Add(name);
+				}
+			}
+		}
+	}
+
+	if (!m_bOnTouchNotEquipedText)
+		m_dOnTouchNotEquipedText.Clear();
+	if (!m_bOnTouchMissingRequirementText)
+		m_dOnTouchMissingRequirementText.Clear();
+	if (!m_bOnTouchText)
+		m_dOnTouchText.Clear();
+	if (!m_bOnTouchHasRequirementText)
+		m_dOnTouchHasRequirementText.Clear();
+	if (!m_bOnSuccessText)
+		m_dOnSuccessText.Clear();
+	if (!m_bOnFailedText)
+		m_dOnFailedText.Clear();
+
+	if (!m_dAttachmentNames.Contains(m_idsAttachmentName))
+		m_idsAttachmentName = TIDStringLiteral("Any");
+	if (m_idsAttachmentName == TIDStringLiteral("Any"))
+		return;
+
+	TInteractiveMeshState* pState = TInteractiveMeshManager::GetSingleton()->GetMeshState(pThis->m_pProfile, pThis->m_pType, m_idsStateName);
+	if (!pState)
+		return;
+	TInteractiveAttachment* pAtt = TInteractiveMeshManager::GetSingleton()->GetMeshAttachment(pThis->m_pProfile, pState, m_idsAttachmentName);
+	if (!pAtt)
+		return;
+
+	if (!m_bOnTouchNotEquipedText)
+	{
+		m_dOnTouchNotEquipedText = pAtt->m_dOnTouchNotEquipedText;
+		m_delayOnTouchNotEquipedText = pAtt->m_delayOnTouchNotEquipedText;
+	}
+	if (!m_bOnTouchMissingRequirementText)
+	{
+		m_dOnTouchMissingRequirementText = pAtt->m_dOnTouchMissingRequirementText;
+		m_delayOnTouchMissingRequirementText = pAtt->m_delayOnTouchMissingRequirementText;
+	}
+	if (!m_bOnTouchText)
+	{
+		m_dOnTouchText = pAtt->m_dOnTouchText;
+		m_delayOnTouchText = pAtt->m_delayOnTouchText;
+	}
+	if (!m_bOnTouchHasRequirementText)
+	{
+		m_dOnTouchHasRequirementText = pAtt->m_dOnTouchHasRequirementText;
+		m_delayOnTouchHasRequirementText = pAtt->m_delayOnTouchHasRequirementText;
+	}
+	if (!m_bOnSuccessText)
+	{
+		m_dOnSuccessText = pAtt->m_dOnSuccessText;
+		m_onSuccessTextTime = pAtt->m_onSuccessTextTime;
+	}
+	if (!m_bOnFailedText)
+	{
+		m_dOnFailedText = pAtt->m_dOnFailedText;
+		m_onFailedTextTime = pAtt->m_onFailedTextTime;
+	}
+}
 
 
 
@@ -4467,55 +4465,53 @@ TInteractiveRequirements::TInteractiveRequirements() : m_idsStateName(TIDStringL
 
 
 
+void TInteractiveRequirements::SlayEd_QueryDrawInfo(IInteractiveMesh* pThis, TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1039aa90
+{
+	m_dStateNames.Clear();
+	m_dStateNames = pThis->m_dStateNames;
+	m_dStateNames.Add(TIDStringLiteral("Any"));
+	if (!m_dStateNames.Contains(m_idsStateName))
+		m_idsStateName = TIDStringLiteral("Any");
 
+	m_dAttachmentNames.Clear();
+	m_dAttachmentNames.Add(TIDStringLiteral("Any"));
+	for (unsigned int i = 0, num = pThis->m_pType->m_dMeshState.Length(); i < num; ++i)
+	{
+		TInteractiveMeshState& state = pThis->m_pType->m_dMeshState[i];
+		if (m_idsStateName == TIDStringLiteral("Any") || m_idsStateName == state.m_idsStateName)
+		{
+			for (unsigned int j = 0, count = state.m_dMeshAttachment.Length(); j < count; ++j)
+			{
+				TInteractiveAttachment& att = state.m_dMeshAttachment[j];
+				for (unsigned int k = 0, count = att.m_dAttachmentName.Length(); k < count; ++k)
+				{
+					TIDString& name = att.m_dAttachmentName[k];
+					if (!m_dAttachmentNames.Contains(name))
+						m_dAttachmentNames.Add(name);
+				}
+			}
+		}
+	}
+	if (!m_dAttachmentNames.Contains(m_idsAttachmentName))
+		m_idsAttachmentName = TIDStringLiteral("Any");
+	if (m_idsAttachmentName == TIDStringLiteral("Any"))
+		return;
 
+	TInteractiveMeshState* pState = TInteractiveMeshManager::GetSingleton()->GetMeshState(pThis->m_pProfile, pThis->m_pType, m_idsStateName);
+	if (!pState)
+		return;
+	TInteractiveAttachment* pAtt = TInteractiveMeshManager::GetSingleton()->GetMeshAttachment(pThis->m_pProfile, pState, m_idsAttachmentName);
+	if (!pAtt)
+		return;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (unsigned int i = 0; i < m_requiredInventoryItems.Length(); ++i)
+		m_requiredInventoryItems.At(i).SlayEd_QueryDrawInfo(pThis, dList);
+	for (unsigned int i = 0; i < m_dSucessItem.Length(); ++i)
+		m_dSucessItem.At(i).SlayEd_QueryDrawInfo(pThis, dList);
+	for (unsigned int i = 0; i < m_dFailedItem.Length(); ++i)
+		m_dFailedItem.At(i).SlayEd_QueryDrawInfo(pThis, dList);
+	m_heldItem.SlayEd_QueryDrawInfo(pThis, dList);
+}
 
 
 
