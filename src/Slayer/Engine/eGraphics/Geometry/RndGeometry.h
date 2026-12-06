@@ -48,6 +48,7 @@ struct TRndGeometry : public TRndRenderable
 	friend struct TRndProcGeometryAgent;
 	friend struct TRndSortingAgent;
 	friend struct TRndConcatBatch;
+	friend struct TRndConcatenatedGeometry;
 protected:
 	unsigned int m_flags;
 	TRndVtxFormat* m_pVtxFormat;

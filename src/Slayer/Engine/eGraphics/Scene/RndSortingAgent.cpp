@@ -41,6 +41,53 @@ static TRndSortBand* s_sortingBands;
 static unsigned int s_lightReceiverFlag;
 static unsigned int s_activeLightReceiverFlag;
 
+struct TRndConcatenatedGeometry : public TRndGeometry
+{
+	TRndConcatenatedGeometry(TRndRenderable* pRenderable, TRndGeometry* pGeometry) // FUNCTION: SHH 0x1113e820
+	{
+		m_pTransformParent = pRenderable->m_pTransformParent;
+		m_stateFlags = pRenderable->m_stateFlags;
+		m_sortFlags = pRenderable->m_sortFlags;
+		m_boneGroupID = pGeometry->m_boneGroupID;
+		m_pVtxFormat = pGeometry->m_pVtxFormat;
+		m_numVtx = pGeometry->m_numVtx;
+		m_pVtxStreams = pGeometry->m_pVtxStreams;
+		m_numVtxStreams = 1;
+		m_renderRangeStart = pGeometry->m_renderRangeStart;
+		m_renderRangeCount = pGeometry->m_renderRangeCount;
+		m_useIndex16 = pGeometry->m_useIndex16;
+		m_primitiveType = pGeometry->m_primitiveType;
+		m_pIndexBuffer = pGeometry->m_pIndexBuffer;
+		m_numIndices = pGeometry->m_numIndices;
+		unk90 = pGeometry->unk90;
+		m_profileNumPolys = pGeometry->m_profileNumPolys;
+		m_visualHints[0].SetParent(&pRenderable->m_visualHints[0]);
+	}
+	virtual ~TRndConcatenatedGeometry() // FUNCTION: SHH 0x1113ea30 // FUNCTION: SHH 0x1113ea10 ??_GTRndConcatenatedGeometry@@UAEPAXI@Z
+	{
+		m_pVtxFormat = 0;
+		m_pVtxStreams = 0;
+		m_numVtxStreams = 0;
+		m_pIndexBuffer = 0;
+		m_visualHints[0].SetParent(0);
+	}
+	void AppendGeometry(TRndGeometry* pGeometry)
+	{
+		m_numVtx += pGeometry->m_numVtx;
+		m_numIndices += pGeometry->m_numIndices;
+		if (unk90 < pGeometry->unk90)
+		{
+			unk90 = pGeometry->unk90;
+		}
+		m_profileNumPolys += pGeometry->m_profileNumPolys;
+	}
+	static void* operator new(unsigned int size)
+	{
+		return TRndStackPool::Alloc(size, RND_MEM_ALIGN_16);
+	}
+	static void operator delete(void*) {} // FUNCTION: SHH 0x1113ea00
+};
+
 
 
 
@@ -589,8 +636,84 @@ void TRndSortingAgent::SortOpaques() // STUB: SHH 0x11139c20 // The original geo
 
 
 
-void TRndSortingAgent::AddPreviousBatchToRenderList() // STUB: SHH 0x11139fa0 // The original geometry batch, material ordering, or render-list dispatch path is incomplete.
+void TRndSortingAgent::AddPreviousBatchToRenderList() // FUNCTION: SHH 0x11139fa0
 {
+	struct TTmpBatchStuff
+	{
+		TRndConcatBatch::TRndGeometryBatch* m_pBatch;
+		int m_indexMultiplier;
+		int m_indexOffset;
+		TTmpBatchStuff(TRndConcatBatch::TRndGeometryBatch* pBatch, int indexMultiplier, int indexOffset) // FUNCTION: SHH 0x1113a280
+		{
+			m_pBatch = pBatch;
+			m_indexMultiplier = indexMultiplier;
+			m_indexOffset = indexOffset;
+		}
+	};
+
+	TTmpBatchStuff batchPointers[2] = {
+		TTmpBatchStuff(m_concatenationData.m_pTriListGeomBatch, 3, 0),
+		TTmpBatchStuff(m_concatenationData.m_pTriStrippedGeomBatch, 1, -2)
+	};
+
+	for (unsigned int i = 0; i < 2; ++i)
+	{
+		TTmpBatchStuff* pBatchStuff = &batchPointers[i];
+		TRndConcatBatch::TRndGeometryBatch* pBatch = pBatchStuff->m_pBatch;
+		if (pBatch)
+		{
+			unsigned int prevOffset = 0xffffffff;
+			unsigned int lastBase = 0xffffffff;
+			TRndSceneLinkManager* pRenderLink = &GetOutputList(7, 0)->m_renderableList;
+			TRndConcatenatedGeometry* pConcat = 0;
+			TRndMaterial* pFirstMat = pBatch->m_pMaterial;
+			pRenderLink->CreateAndAddLink(pFirstMat, RND_SCENELINK_MATERIAL);
+
+			while (pBatch)
+			{
+				TRndMaterial* pMat = pBatch->m_pMaterial;
+				TRndRenderable* pRenderable = pBatch->m_pRenderable;
+				TRndGeometry* pGeometry = pBatch->m_pGeometry;
+				unsigned int useCmdBuf = pRenderable->m_stateFlags & 0x200;
+				unsigned int offset = pGeometry->m_pVtxStreams->m_vertexBufferOffset;
+
+				if (pBatch->m_rangeStart != prevOffset || useCmdBuf || pGeometry->m_boneGroupID != 0xffffffff || offset != lastBase)
+				{
+					if (pConcat)
+					{
+						unsigned int numPrims = pConcat->m_numIndices / pBatchStuff->m_indexMultiplier + pBatchStuff->m_indexOffset;
+						pConcat->m_renderRangeCount = numPrims;
+					}
+					if (useCmdBuf || pGeometry->m_boneGroupID != 0xffffffff)
+					{
+						pRenderLink->CreateAndAddLink(pRenderable, RND_SCENELINK_RENDERABLE);
+					}
+					else
+					{
+						pConcat = new TRndConcatenatedGeometry(pRenderable, pGeometry);
+						pRenderLink->CreateAndAddLink(pConcat, RND_SCENELINK_RENDERABLE);
+					}
+				}
+				else
+				{
+					pConcat->AppendGeometry(pGeometry);
+				}
+
+				unsigned int numIndices = (pGeometry->m_renderRangeCount - pBatchStuff->m_indexOffset) * pBatchStuff->m_indexMultiplier;
+				lastBase = offset;
+				prevOffset = pGeometry->m_renderRangeStart + numIndices;
+				pBatch = pBatch->m_pNext;
+			}
+
+			if (pConcat)
+			{
+				unsigned int numPrims = pConcat->m_numIndices / pBatchStuff->m_indexMultiplier + pBatchStuff->m_indexOffset;
+				pConcat->m_renderRangeCount = numPrims;
+			}
+		}
+	}
+
+	m_concatenationData.Clean();
 
 
 
@@ -1482,27 +1605,33 @@ void TRndSortingAgent::AssignLightBatch(TRndStaticRenderable* pRenderable) // ST
 }
 
 
-TRndLight* TRndSortingAgent::CalculateModelLightValidity(TRndDynamicRenderable* pParent, TRndLight* pValidLight, TRndLight* pDefaultCurrentLight, unsigned int lightExclusionFlags, const TRndSMData& zeroMask, float& sunStrength, unsigned int& shadowCasterExclusion) // STUB: SHH 0x1113f5e0 // Body matches retail logic; retail frame is 0x18 bytes larger (0x3c vs 0x24).
+TRndLight* TRndSortingAgent::CalculateModelLightValidity(TRndDynamicRenderable* pParent, TRndLight* pValidLight, TRndLight* pDefaultCurrentLight, unsigned int lightExclusionFlags, const TRndSMData& zeroMask, float& sunStrength, unsigned int& shadowCasterExclusion) // FUNCTION: SHH 0x1113f5e0
 {
 	const TRndSMData* pLightReceiverExclusionFlags = pParent->GetLightReceiverExclusionFlags();
 	const TRndSMData* pShadowCasterExclusionFlags = pParent->GetShadowCasterExclusionFlags();
 	sunStrength = 0.0f;
-	if (pLightReceiverExclusionFlags && !(*pLightReceiverExclusionFlags == zeroMask))
+	if (pLightReceiverExclusionFlags)
 	{
-		if (!(*pLightReceiverExclusionFlags & m_lightCameraFlags))
+		if (*pLightReceiverExclusionFlags == zeroMask)
 		{
-			pDefaultCurrentLight = pValidLight;
-			s_activeLightReceiverFlag = s_lightReceiverFlag;
 		}
 		else
 		{
-			pDefaultCurrentLight = 0;
-			s_activeLightReceiverFlag = 0;
+			if (!(*pLightReceiverExclusionFlags & m_lightCameraFlags))
+			{
+				pDefaultCurrentLight = pValidLight;
+				s_activeLightReceiverFlag = s_lightReceiverFlag;
+			}
+			else
+			{
+				pDefaultCurrentLight = 0;
+				s_activeLightReceiverFlag = 0;
+			}
 		}
 	}
 	if (pDefaultCurrentLight)
 	{
-		const unsigned int stateFlags = pParent->m_stateFlags[0].m_sumFlags;
+		const unsigned int stateFlags = pParent->m_stateFlags.m_flags[0].m_sumFlags;
 		if (!(stateFlags & s_lightReceiverFlag) || (stateFlags & lightExclusionFlags))
 		{
 			pDefaultCurrentLight = 0;
