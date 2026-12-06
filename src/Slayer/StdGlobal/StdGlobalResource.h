@@ -351,8 +351,8 @@ public:
 	void RegisterQueryLooseAssetPath(bool (*fnQueryLooseAssetPath)(const char*, unsigned int, TFileName*)); // stdglobalresource.cpp:4210
 	EUntrackedMemCat GetUntrackedCategory(unsigned int resType); // stdglobalresource.cpp:258
 	const char* GetUntrackedCategoryName(unsigned int resType); // stdglobalresource.cpp:275
-	void SetResourcePreLoadCallback(void (*pCallback)(TResource_Base&)); // stdglobalresource.h:400
-	void SetResourcePostLoadCallback(void (*pCallback)(TResource_Base&)); // stdglobalresource.h:401
+	void SetResourcePreLoadCallback(void (*pCallback)(TResource_Base&)) { m_pResPreLoadCallback = pCallback; } // stdglobalresource.h:400
+	void SetResourcePostLoadCallback(void (*pCallback)(TResource_Base&)) { m_pResPostLoadCallback = pCallback; } // stdglobalresource.h:401
 protected:
 	void CreateCompressionBuffers();
 	void DestroyCompressionBuffers();

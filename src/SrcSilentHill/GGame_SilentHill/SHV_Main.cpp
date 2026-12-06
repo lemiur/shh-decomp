@@ -58,14 +58,14 @@ TManager_SilentHill::~TManager_SilentHill() // FUNCTION: SHH 0x10dd9120
 {
 	TAnimationAPI::Shutdown();
 }
-
-bool IntroMoviePlayingCallback() // STUB: SHH 0x10dd9170 // The input-interface inline chain still emits different temporary loads.
+static inline TEInterface* IEngine() { return IStandard->base.pIF; }
+bool IntroMoviePlayingCallback() // FUNCTION: SHH 0x10dd9170
 {
-	TInputDevice* pKeyboard = IStandard->base.pIF->Input()->GetDevice(INPUT_DEVICE_KEYBOARD, 0);
+	TInputDevice* pKeyboard = IEngine()->pInput->GetDevice(INPUT_DEVICE_KEYBOARD, 0);
 	if (pKeyboard)
 	{
-		IStandard->base.pIF->Input()->Poll();
-		IStandard->base.pIF->Input()->Update(10);
+		IEngine()->pInput->Poll();
+		IEngine()->pInput->Update(10);
 		bool bSkipIntro = false;
 		TObjectState* pState;
 
