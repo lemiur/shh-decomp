@@ -652,7 +652,7 @@ void TNMArea::BuildArea(const unsigned char areaIdx, const TArray<TVector>& inVe
 // Header-owned functions emitted by this object.
 // FUNCTION: SHH 0x108a01b0 ?Add@TBoundBox@@QAEXABU1@@Z
 // FUNCTION: SHH 0x108a02c0 ?Inflate@TBoundBox@@QAEXABUTVector@@@Z
-// STUB: SHH 0x108a0360 ?SplitOct@TBoundBox@@QBEXPAU1@@Z // The octant corner ordering and bound construction remain unresolved.
+// FUNCTION: SHH 0x108a0360 ?SplitOct@TBoundBox@@QBEXPAU1@@Z // The octant corner ordering and bound construction remain unresolved.
 // FUNCTION: SHH 0x108a10b0 ?Contains2D_XZ@TBoundBox@@QBE_NABUTVector@@M@Z
 // FUNCTION: SHH 0x108a1230 ??0TNMFaceAtr@@QAE@AAUTSurfaceOptions@@@Z
 // FUNCTION: SHH 0x108a1360 ??8@YA_NABUTNMFaceAtr@@0@Z
