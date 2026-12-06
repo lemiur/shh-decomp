@@ -488,192 +488,192 @@ int __cdecl L_SortGroup(TClassType* const* p1, TClassType* const* p2) // FUNCTIO
 		return 1;
 	return 0;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TManager_Object::LogMemory() // FUNCTION: SHH 0x1023f430
+{
+	THashString<TClassType*, 71> dHash;
+	for (int i = 0; i < dObject.dObject.Length(); i++)
+	{
+		IObject* pObject = dObject.dObject[i];
+		const char* pName = pObject->GetScriptName();
+
+
+		TClassType* pOutput = dHash.Find(pName);
+		if (!pOutput)
+		{
+			TClassType* data = new TClassType;
+			data->size = pObject->GetScriptSize();
+			data->count = 0;
+			data->countPlaced = 0;
+			data->countDynamic = 0;
+			data->pName = pName;
+			data->sizeTotal = 0;
+
+			dHash.Insert(pName, data);
+			pOutput = dHash.Find(pName);
+		}
+		if (pObject->id >= 0x40000000)
+			pOutput->countDynamic++;
+		else
+			pOutput->countPlaced++;
+		unsigned int statusFlags = 0;
+		if (pObject->Ghosted())
+			statusFlags |= 1;
+		if (pObject->Disabled())
+			statusFlags |= 2;
+		if (pObject->m_sleepData.Asleep())
+			statusFlags |= 8;
+		if (pObject->m_waitingForDeletion)
+			statusFlags |= 4;
+		pOutput->statusFlags.Add(statusFlags);
+		if (pObject->spawnCategory == 3)
+			pOutput->dSpawnedBy.Add(pObject->m_pClassSpawnedBy);
+		pOutput->count++;
+		pOutput->sizeTotal += pOutput->size;
+	}
+	TArray<TClassType*> dGroup;
+	dHash.AccumulateData(dGroup);
+	int totalCount = 0;
+	int totalBytes = 0;
+	for (int i = 0; i < dGroup.Length(); i++)
+	{
+		totalCount += dGroup[i]->count;
+		totalBytes += dGroup[i]->sizeTotal;
+	}
+
+	Log(TString("================================================"));
+	Log(TString(" Logging class counts (%d instances, %d kb)", totalCount, totalBytes >> 10));
+	Log(TString("================================================"));
+
+	Log(TString(" mem     isz  icount  dyn  name"));
+	Log(TString("-----   ----- ------ ---- -------------------"));
+	dGroup.Sort(L_SortGroup);
+	for (int i = 0; i < dGroup.Length(); i++)
+	{
+		int n = dGroup[i]->countPlaced + dGroup[i]->countDynamic;
+		Log(TString("%3d k = %5d x %3d  %.2f  %s", (dGroup[i]->size * n) >> 10, dGroup[i]->size, n, (float)dGroup[i]->countDynamic / (float)n, dGroup[i]->pName));
+
+
+		if (dGroup[i]->dSpawnedBy.Length())
+		{
+			const char* dType[64];
+			int dCount[64];
+			int nCount = 0;
+			for (int j = 0; j < dGroup[i]->dSpawnedBy.Length(); j++)
+			{
+				const char* pObject = dGroup[i]->dSpawnedBy[j];
+				if (!pObject)
+					pObject = "?";
+				bool found = false;
+				for (int k = 0; k < nCount; k++)
+				{
+					if (pObject == dType[k])
+					{
+						dCount[k]++;
+						found = true;
+						break;
+					}
+				}
+				if (!found)
+				{
+					dCount[nCount] = 1;
+					dType[nCount] = pObject;
+					nCount++;
+				}
+			}
+			for (int j = 0; j < nCount - 1; j++)
+			{
+				for (int k = j + 1; k < nCount; k++)
+				{
+					if (dCount[j] < dCount[k])
+					{
+						int tmp = dCount[k];
+						dCount[k] = dCount[j];
+						dCount[j] = tmp;
+						const char* p = dType[k];
+						dType[k] = dType[j];
+						dType[j] = p;
+					}
+				}
+			}
+			if (nCount)
+			{
+				Log(TString("                           Spawned By"));
+				for (int j = 0; j < nCount; j++)
+				{
+					Log(TString("                           [=> %3d] %s", dCount[j], dType[j]));
+				}
+			}
+		}
+		if (!dGroup[i]->statusFlags.IsEmpty())
+		{
+			int classCount[64];
+			unsigned int classFlags[64];
+			int classIndex = 0;
+			for (int j = 0; j < dGroup[i]->statusFlags.Length(); j++)
+			{
+				bool found = false;
+				unsigned int flags = dGroup[i]->statusFlags[j];
+				for (int k = 0; k < classIndex; k++)
+				{
+					if (flags == classFlags[k])
+					{
+						classCount[k]++;
+						found = true;
+					}
+				}
+				if (!found)
+				{
+					classCount[classIndex] = 1;
+					classFlags[classIndex] = flags;
+					classIndex++;
+				}
+			}
+			for (int j = 0; j < classIndex - 1; j++)
+			{
+				for (int k = j + 1; k < classIndex; k++)
+				{
+					if (classCount[j] < classCount[k])
+					{
+						{ int tmp = classCount[k]; classCount[k] = classCount[j]; classCount[j] = tmp; }
+						{ unsigned int tmp = classFlags[k]; classFlags[k] = classFlags[j]; classFlags[j] = tmp; }
+					}
+				}
+			}
+			bool found = false;
+			for (int j = 0; j < classIndex; j++)
+			{
+				if (classFlags[j] != 0)
+				{
+					found = true;
+					break;
+				}
+			}
+			if (found)
+			{
+				Log(TString("                           Status Flags"));
+				for (int j = 0; j < classIndex; j++)
+				{
+					if (classFlags[j] == 0)
+						continue;
+					char flagDesc[64];
+					flagDesc[0] = 0;
+					if (classFlags[j] & 1)
+						StrCat(flagDesc, "ghstd ");
+					if (classFlags[j] & 2)
+						StrCat(flagDesc, "disbld ");
+					if (classFlags[j] & 8)
+						StrCat(flagDesc, "sleep ");
+					if (classFlags[j] & 4)
+						StrCat(flagDesc, "delted ");
+					Log(TString("                           [=> %3d] %s", classCount[j], flagDesc));
+				}
+			}
+		}
+	}
+
+
+	ClearAndDelete(dGroup);
+}
 
 
 
@@ -2650,6 +2650,7 @@ TDebugRender* TManager_Object::GetCachedTexture(const TString& name) // FUNCTION
 
 
 // FUNCTION: SHH 0x1024a1d0 ?Free@?$THashAllocator@PAUTClassType@@@@QAEPAU?$THashNode@PAUTClassType@@@@PAU2@@Z
+// FUNCTION: SHH 0x10249bf0 ?Insert@?$THashString@PAUTClassType@@$0EH@@@QAEXPBDPAUTClassType@@@Z
 // FUNCTION: SHH 0x1024a250 ?Idx@?$TArray@PAUIObject@@@@QBEHABQAUIObject@@@Z
 // FUNCTION: SHH 0x1024a2b0 ?Pop@?$TArray@PAUIObject@@@@QAEPAUIObject@@XZ
 // FUNCTION: SHH 0x1024aaa0 ??1?$THash@PAUIObject@@@@QAE@XZ
