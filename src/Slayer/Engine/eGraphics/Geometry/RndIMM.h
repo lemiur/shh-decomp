@@ -31,14 +31,7 @@ struct TRndImmStreamFormat
 	void Clean();
 	void SetStreamFormat(TRndVtxFormat* pVtxFormat, unsigned short streamID);
 };
-
-struct TRndImmPrim
-{
-	unsigned int m_primitiveType;
-	float m_scale;
-	int m_add;
-};
-
+struct TRndImmPrim;
 struct TRndImmVtxFormat
 {
 	TRndVtxFormat* m_pVtxFormat;
@@ -345,4 +338,10 @@ public:
 
 #include "../../../Standard/StdMem_Track.h"
 inline void* TRndImmGeometry::operator new(unsigned int s) { return __Mem_Allocate(s, 16, __FILE__, __LINE__); }
+struct TRndImmPrim
+{
+	unsigned int m_primitiveType;
+	float m_scale;
+	int m_add;
+};
 #endif
