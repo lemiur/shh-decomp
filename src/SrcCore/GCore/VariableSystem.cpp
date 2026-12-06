@@ -767,7 +767,7 @@ void TVariableSystem::SaveVariablesForRelaunch(TString& SaveData) // STUB: SHH 0
 
 
 
-void TVariableSystem::LoadVariablesFromRelaunch(const TString& SaveData) // STUB: SHH 0x102594d0
+void TVariableSystem::LoadVariablesFromRelaunch(const TString& SaveData) // FUNCTION: SHH 0x102594d0
 {
 	if (SaveData.IsEmpty())
 		return;
@@ -794,8 +794,8 @@ void TVariableSystem::LoadVariablesFromRelaunch(const TString& SaveData) // STUB
 		StrNCpy(szBuffer, pStart, len);
 		szBuffer[len] = '\0';
 
-		unsigned __int64 varID = 0;
-		AToI(szBuffer, varID);
+		unsigned __int64 idString = 0;
+		AToI(szBuffer, idString);
 
 		const char* pVal = pColon + 1;
 		if (!pVal)
@@ -818,7 +818,7 @@ void TVariableSystem::LoadVariablesFromRelaunch(const TString& SaveData) // STUB
 			szCur = pComma + 1;
 		}
 
-		if (GetInstance()->GetVariableDefinition(varID, def))
+		if (GetInstance()->GetVariableDefinition(idString, def))
 		{
 			switch (def.m_eType)
 			{
