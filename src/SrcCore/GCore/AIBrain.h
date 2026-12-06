@@ -333,10 +333,10 @@ public:
 	unsigned int Get_PrimaryPartner() const { return m_hPrimaryPartner; }
 	float Get_DistanceToDest() const { return m_fDistanceToDest; }
 	float Get_LastHintUseTime() const { return m_fHintUseTime; } void Set_LastHintUseTime(float fTime) { m_fHintUseTime = fTime; }
-	void Set_GuardErosionTimer(float time) { m_fGuardErosionTimer = time; }
-	void Set_HitsBlocked(int hits) { m_nHitsBlocked = hits; }
+	void Set_GuardErosionTimer(float time) { m_fGuardErosionTimer = time; } void Increment_GuardErosionTimer(float time) { m_fGuardErosionTimer += time; }
+	void Set_HitsBlocked(int hits) { m_nHitsBlocked = hits; } void Increment_HitsBlocked(int hits = 1) { m_nHitsBlocked += hits; }
 	void Set_HitCountBeforeBlocking(int count) { m_nHitCountBeforeBlocking = count; }
-	void Set_BlockCount(int count) { m_nBlockCount = count; }
+	void Set_BlockCount(int count) { m_nBlockCount = count; } void Increment_BlockCount(int count = 1) { m_nBlockCount += count; }
 	void Set_HitCountBeforeBlowback(int count) { m_nHitCountBeforeBlowback = count; }
 	void Set_LastStickPressTime(float fTime) { m_fLastStickPressTime = fTime; }
 	void Set_LastSensorUpdateTime(float fTime) { m_fLastSensorUpdateTime = fTime; }

@@ -80,12 +80,12 @@ static const char* g_pCharacterTextureSuffix = 0;
 #include "../../../Slayer/Tools/HavokTools/SurfaceMaterial.h"
 #include "GCharGrappling.h"
 
-
-
-
-
-
-
+#include "IProjectileManager.h"
+#include "../../GScriptCore/ProjectileMacro.h"
+#include "IWeapon.h"
+#include "IInteractiveMesh.h"
+#include "PC/StdMathMatrix_pc.hpp"
+#include "../../GScriptCore/ScriptAPIDefs.h"
 
 
 
@@ -5919,6 +5919,55 @@ void ICharacter::DoTableEffect(const TEventParams_Bump* params, const TReactionE
 
 
 
+bool ICharacter::Reaction_Handle(const TEventParams_Bump* params, const TReactionExt& reaction, unsigned int hitLocation, const TAttackCollision* pAttackCollision, TImmunityEntry* pImmunity, int damageType) // FUNCTION: SHH 0x1052aae0
+{
+	if (!GetInteractiveMesh())
+	{
+		scripting::TSequence* pSeq = m_script->GetPrimarySequence();
+		if (m_script->m_scriptData->pState->IsCategory(pSeq, 4))
+			m_StunCurrentPoints -= reaction.defender.stunDamage * m_StunBlockDamagePercent * m_StunDamageMultiplier;
+		else
+			m_StunCurrentPoints -= reaction.defender.stunDamage * m_StunDamageMultiplier;
+	}
+	if (GetInteractiveMesh() && (!pImmunity || pImmunity->m_bPlayReactions))
+		GetInteractiveMesh()->Interrupt();
+	m_randomMomentumDirection = false;
+	if (!m_lastReaction)
+		m_lastReaction = new TReactionExt;
+	*m_lastReaction = reaction;
+	m_lastReactionPowerLevel = 1;
+	scripting::TScriptCharacter* pScriptChar = m_script;
+	TCharState* pCharState = pScriptData->pState;
+	IObject* pAttacker = reaction.pAttacker;
+	ICharacter* pAttackerChar = NULL;
+	IObject* pAttackerOwner = NULL;
+	if (reaction.pAttacker && reaction.pAttacker->GetAttackOwningCharacter())
+		pAttackerOwner = reaction.pAttacker->GetAttackOwningCharacter();
+	pAttackerChar = rtti_cast<ICharacter>(pAttackerOwner);
+	if (pAttackerChar && pAttackerChar != this && pAttackerChar->pState->GetCurrentSequence())
+	{
+		TAttackInfo info;
+		if (pAttackerChar->GetInfo(pAttackerChar->pState->GetCurrentSequence(), info))
+			m_lastReactionPowerLevel = info.powerLevel;
+		if (IsAIControlled())
+		{
+			TAIBrain* pBrain = GetAI()->GetBrain();
+			pBrain->Increment_HitsBlocked(1);
+			if (pBrain->Get_GuardErosionTimer() <= 0.0f)
+				pBrain->Set_GuardErosionTimer(GetAI()->GetAttributes()->Get_GuardErosionTime());
+			else
+			{
+				pBrain->Increment_GuardErosionTimer(GetAI()->GetAttributes()->Get_GuardResetIncrementTime());
+				if (pBrain->Get_GuardErosionTimer() > GetAI()->GetAttributes()->Get_GuardErosionTimeCap())
+					pBrain->Set_GuardErosionTimer(GetAI()->GetAttributes()->Get_GuardErosionTimeCap());
+			}
+		}
+	}
+	TString reactionString = reaction.defender.reaction;
+	if (reactionString.Contains(','))
+	{
+		TArray<TString> dString;
+		reactionString.GetDelimited(dString, ',', false);
 
 
 
@@ -5991,83 +6040,196 @@ void ICharacter::DoTableEffect(const TEventParams_Bump* params, const TReactionE
 
 
 
+		ASSERT(dString.Length()>= 2);
 
 
 
 
 
+		int iRandom = rand() % dString.Length();
+		reactionString = dString.At(iRandom);
+	}
+	scripting::TSequence* pReactSeq = m_script->FindSequence(reactionString.GetBufPtr());
 
 
 
+	if (reaction.defender.homing.nTicks && pAttackerOwner && pReactSeq)
+	{
+		THoming homing;
 
+		homing.idTarget = pAttackerOwner->id;
 
 
 
+		homing.m_homeTime = reaction.defender.homing.nTicks * TTickTime::m_tickTime;
+		homing.nDegsOffset = (reaction.defender.homing.offset * 360) / 256;
 
+		if ((!pImmunity || pImmunity->m_immunityMomentumPercent > 0.0f || pImmunity->m_bPlayReactions) && homing.idTarget != reaction.pDefender->GetID())
+		{
 
 
 
+			reaction.pDefender->pScriptData->m_pTargetFinder->SetTarget(homing.idTarget);
+			reaction.pDefender->pScriptData->m_pTargetHomer->LockOnTarget(homing);
+		}
+	}
 
 
+	int lengthMod = reaction.defender.timingLengthMod;
+	if (pReactSeq && m_script->m_scriptData->pState->IsCategory(pReactSeq, 4) && reaction.defender.timingLengthMod2 > 0)
+		lengthMod = reaction.defender.timingLengthMod2;
 
+	if (IsAIControlled() && pReactSeq && reaction.pDefender->m_script->m_scriptData->pState->IsCategory(pReactSeq, 4))
+	{
+		TAIBrain* pBrain = GetAI()->GetBrain();
+		pBrain->Increment_BlockCount(1);
+	}
+	if (pReactSeq && reaction.pDefender->m_script->m_scriptData->pState->IsCategory(pReactSeq, 4) && Inventory() && Inventory()->HeldItem())
+	{
+		if (Inventory()->HeldItem())
+		{
+			IPickup* pHeldItem = Inventory()->HeldItem();
+			TGDamage damage;
 
+			damage.pObject = pAttackerChar;
+			damage.pObjectAttacker = pAttackerChar;
+			damage.damage = (float)reaction.defender.damage;
 
 
 
 
 
+			TGO::Object_Damage(pHeldItem, damage);
+		}
+	}
+	TGO::GetDetailedReaction().modifiedMomentumVector = TGO::GetDetailedReaction().momentumVector;
 
 
+	TGO::GetDetailedReaction().modifiedMomentumBlockValue = TGO::GetDetailedReaction().momentumBlockValue;
+	if (!pImmunity || pImmunity->m_immunityMomentumPercent > 0.0f || pImmunity->m_bPlayReactions)
+	{
 
 
 
+		m_unconvertedMomentumVector.Set((float)reaction.defender.momentumData.x, (float)reaction.defender.momentumData.y, (float)reaction.defender.momentumData.z);
 
+		m_unconvertedMomentumBlockValue = (float)reaction.defender.momentumData.block;
 
+		m_unconvertedMomentumAttacker = pAttackerOwner ? pAttackerOwner->GetID() : 0;
+		if (pAttackerOwner)
 
 
+			m_unconvertedMomentumAttackerMatrix = pAttackerOwner->Mtx_GetWorld();
 
 
+		else
 
 
+			m_randomMomentumDirection = true;
 
 
+		if (pImmunity)
+		{
 
 
 
+			m_unconvertedMomentumVector *= pImmunity->m_immunityMomentumPercent;
 
+			m_unconvertedMomentumBlockValue *= pImmunity->m_immunityMomentumPercent;
 
 
 
+			TGO::GetDetailedReaction().modifiedMomentumVector = TGO::GetDetailedReaction().momentumVector * pImmunity->m_immunityMomentumPercent;
+		}
+	}
 
+	bool bRet = true;
 
 
+	if (reactionString.Length() && StrICmp(reactionString.GetBufPtr(), "NULL") != 0)
+	{
 
 
 
 
+		if (!pAttackCollision || pAttackCollision->m_haltTargetVelocity)
 
 
+			SetVelocity(TVector(0.0f, 0.0f, 0.0f));
+		ICharacter* pDefender = reaction.pDefender;
 
 
 
+		if (pAttackerChar)
 
 
 
 
+			pAttackerChar->Event_GaveHit(pReactSeq, pDefender);
+		if (reactionString.GetBufPtr()[0] == '*')
+		{
+			if (!pImmunity || pImmunity->m_bPlayReactions)
+				ExecuteScript(TIDString(&reactionString[1]), 0.0f, NULL);
+		}
+		else if (pReactSeq && Event_PlayReaction(pAttackCollision, pReactSeq))
+		{
+			if (!pImmunity || pImmunity->m_bPlayReactions)
+			{
+				pScriptData->m_grappleManager->OnReaction(reaction);
+				if (pReactSeq->GetBoneGroup())
+					m_script->PlayLayeredSequence(pReactSeq->GetSeqIndex(), pReactSeq->GetBoneGroup(), reaction.defender.tween, reaction.defender.tween, 0, 0.0f, true);
+				else
+				{
+					if (m_script->ExecuteTransition(pReactSeq, reaction.defender.tween, reaction.defender.skip, 0, 6, reaction.defender.blendWeight, false, true))
+					{
+						Event_ReactionTrans(pReactSeq);
+						if (lengthMod > 0)
+						{
+							int modRange = pReactSeq->GetLengthModEnd() - pReactSeq->GetLengthModBegin();
+							if (modRange > 0)
+							{
+								float trimTicks = (float)pReactSeq->GetSequenceTicks() / pReactSeq->GetDefaultSpeed() - (float)lengthMod;
+								int maxTrim = modRange - pReactSeq->GetLengthModMin();
+								if (trimTicks > (float)maxTrim)
+									trimTicks = (float)maxTrim;
+								float newModRange = (float)modRange - trimTicks;
+								m_script->SetLengthModSpeed((float)modRange / newModRange);
+							}
+						}
+					}
+					else
+						bRet = false;
+				}
+			}
+		}
+		else
+		{
+			TGO::UIMessage(TString("Couldn't find reaction sequence %s for character %s",
+				reactionString.Length() ? reactionString.GetBufPtr() : "< UNKNOWN >",
+				m_script->GetClassificationList().Length() >= 2 ? m_script->GetClassificationList().At(1).GetBufPtr() : "< UNKNOWN >").GetBufPtr(), true, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
+		}
+	}
 
 
 
 
 
 
+	if (pImmunity && pImmunity->m_pScript)
 
 
+		ExecuteScript(TIDString(pImmunity->m_pScript), 0.0f, NULL);
+	bool bDamageOverride = false;
 
 
+	float damage = (float)reaction.defender.damage;
 
 
+	if (pAttackCollision && pAttackCollision->m_damageOverride > 0.0f)
+	{
 
 
+		damage = pAttackCollision->m_damageOverride;
 
 
 
@@ -6082,6 +6244,9 @@ void ICharacter::DoTableEffect(const TEventParams_Bump* params, const TReactionE
 
 
 
+		bDamageOverride = true;
+	}
+	ModifyDamage(damage, pAttacker, pAttackerChar, damageType, hitLocation);
 
 
 
@@ -6097,24 +6262,95 @@ void ICharacter::DoTableEffect(const TEventParams_Bump* params, const TReactionE
 
 
 
+	if (pImmunity)
+		damage *= pImmunity->m_immunityDamagePercent;
+	DLG.m_lastHitDamage = damage;
 
 
 
 
+	TGO::GetDetailedReaction().modifiedDamage = damage;
+	int damageTicks = reaction.defender.damageTicks;
+	if (bDamageOverride || damageTicks <= 0)
+	{
+		if (TGO::GetPlayer() != this || !(IStandard->base.pIF->pStaticParams->cheatsEnabled & 0x10))
 
 
+			Health_Change(-damage, false, pAttacker);
+	}
 
 
+	if (damage > 0.0f && pAttackerChar)
+	{
+		TEventParams_CausedDamage causedParams;
+		causedParams.m_pVictim = this;
+		causedParams.m_pDamage = NULL;
+		causedParams.m_amount = damage;
+	}
+	const TAttackCollisionBoneData* pBoneData = pAttackCollision ? &pAttackCollision->m_boneData : NULL;
 
+	if (pBoneData && pScriptData->m_pLocalHealthManager && pBoneData->m_pDefenderCapsule && damage > 0.0f)
+		pScriptData->m_pLocalHealthManager->UpdateHitPoints(pBoneData->m_pDefenderCapsule->pCreatedFrom->m_name, -damage);
 
 
+	TScriptData_Damage damageData;
+	damageData.m_attackerID = pAttackerChar ? pAttackerChar->GetID() : 0;
+	damageData.m_defenderID = GetID();
+	damageData.m_damage = (float)reaction.defender.damage;
+	damageData.m_defenderCurrentHealth = m_health.current;
+	damageData.m_willKill = (m_health.current - damage) <= 0.0f;
+	damageData.m_hitLocation = hitLocation;
+	damageData.m_pAttackCollision = pAttackCollision;
+	m_script->Script_ExecuteScript(TIDString("DamageReceived"), &damageData);
 
 
 
+	if (m_pTriggerWhenHit && reaction.defender.damage)
+		SendTrigger(m_pTriggerWhenHit, false);
 
+	DLG.m_lastHitBy = pAttackerChar ? pAttackerChar->GetID() : 0;
+	if (pAttackCollision)
+		Event_HitBy(*pAttackCollision);
+	if (pAttackerChar)
+		Event_HitBy(pAttackerChar);
+	if (!pImmunity || pImmunity->m_bPlayReactions)
+		DoTableEffect(params, reaction, pAttackCollision);
 
+	if (!pAttackCollision)
 
+		return bRet;
+	bool bIsProjectile = pAttackCollision->m_pSpecialReactionTable && pAttackCollision->m_pSpecialReactionTable == TProjectileManager::GetInstance()->GetReactionTable();
+	TVector impactNormal = -pAttackCollision->m_attackerWorldVelocity;
+	impactNormal.Normalize();
+	if (pAttackCollision->m_boneData.m_pDefenderCapsule)
+	{
+		if (bIsProjectile)
+		{
 
+			m_script->HandleWound((EAICharClass)-1, TIDString(TProjectileManager::GetInstance()->GetCollidingProjectileTemplate()->m_strName), pAttackCollision->m_reactionPosition, !reaction.woundDamageType.IsEmpty() ? reaction.woundDamageType : TIDStringLiteral("Undetermined"), pAttackCollision->m_boneData.m_pDefenderCapsule->boneIndex, pAttackCollision->m_attackerWorldPoint, impactNormal, pAttackCollision->m_attackPowerLevel);
+		}
+		else
+		{
+			ICharacter* pAttackerCharacter = rtti_cast<ICharacter>(pAttackCollision->m_pAttacker);
+			if (pAttackerCharacter)
+			{
+				EAICharClass eClass = pAttackerCharacter->GetAI()->GetAttributes()->Get_CharClass();
+				m_script->HandleWound(eClass, TIDString(), pAttackCollision->m_reactionPosition, !reaction.woundDamageType.IsEmpty() ? reaction.woundDamageType : TIDStringLiteral("Undetermined"), pAttackCollision->m_boneData.m_pDefenderCapsule->boneIndex, pAttackCollision->m_attackerWorldPoint, impactNormal, pAttackCollision->m_attackPowerLevel);
+			}
+			else
+			{
+				IWeapon* pWeapon = rtti_cast<IWeapon>(pAttackCollision->m_pAttacker);
+				if (pWeapon)
+				{
+					ICharacter* pOwner = rtti_cast<ICharacter>(pWeapon->CharacterOwner());
+					EAICharClass eClass = (EAICharClass)-1;
+					if (pOwner)
+						eClass = pOwner->GetAI()->GetAttributes()->Get_CharClass();
+					m_script->HandleWound(eClass, TIDString(pWeapon->GetName()), pAttackCollision->m_reactionPosition, !reaction.woundDamageType.IsEmpty() ? reaction.woundDamageType : TIDStringLiteral("Undetermined"), pAttackCollision->m_boneData.m_pDefenderCapsule->boneIndex, pAttackCollision->m_attackerWorldPoint, impactNormal, pAttackCollision->m_attackPowerLevel);
+				}
+			}
+		}
+	}
 
 
 
@@ -6148,244 +6384,8 @@ void ICharacter::DoTableEffect(const TEventParams_Bump* params, const TReactionE
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return bRet;
+}
 
 
 void ICharacter::HandleRumble(IObject* pAttackObject, ICharacter* pAttackerCharacter, float damage) // FUNCTION: SHH 0x1052cbe0
