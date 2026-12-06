@@ -32,9 +32,46 @@ void char_script_Nightmare::AddStates() // FUNCTION: SHH 0x10bc3960
 void char_script_Nightmare::PreCache() // FUNCTION: SHH 0x10bc3bd0
 { parent::PreCache(); SCRIPT_CHARACTER_CONTEXT(char_script_Nightmare); }
 
-void char_script_Nightmare::InitScript() // STUB: SHH 0x10bc3bf0
+void char_script_Nightmare::InitScript() // FUNCTION: SHH 0x10bc3bf0
 {
-	// Needs InitScript body reconstruction.
+	parent::InitScript();
+	SCRIPT_CHARACTER_CONTEXT(char_script_Nightmare);
+	c.iCurrentWatch = 2;
+	if (c.iCurrentWatch == c.iWatchSeparator && !c.bLastWatchWasSeparator)
+	{
+		TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, _________________________, "_________________________", m_watchList);
+		c.bLastWatchWasSeparator = true;
+	}
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, IntendedBlendRatio, "IntendedBlendRatio", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, ActualBlendRatio, "ActualBlendRatio", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+	if (c.iCurrentWatch == c.iWatchSeparator && !c.bLastWatchWasSeparator)
+	{
+		TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, _________________________, "_________________________", m_watchList);
+		c.bLastWatchWasSeparator = true;
+	}
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, replicatedControls.ctrlX, "replicatedControls.ctrlX", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, replicatedControls.ctrlZ, "replicatedControls.ctrlZ", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+	if (c.iCurrentWatch == c.iWatchSeparator && !c.bLastWatchWasSeparator)
+	{
+		TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, _________________________, "_________________________", m_watchList);
+		c.bLastWatchWasSeparator = true;
+	}
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, rRawNavX, "rRawNavX", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, rRawNavZ, "rRawNavZ", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+	if (c.iCurrentWatch == c.iWatchSeparator && !c.bLastWatchWasSeparator)
+	{
+		TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, _________________________, "_________________________", m_watchList);
+		c.bLastWatchWasSeparator = true;
+	}
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, rCurNavX, "rCurNavX", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, rCurNavZ, "rCurNavZ", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+	if (c.iCurrentWatch == c.iWatchSeparator && !c.bLastWatchWasSeparator)
+	{
+		TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, _________________________, "_________________________", m_watchList);
+		c.bLastWatchWasSeparator = true;
+	}
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, rLastNavX, "rLastNavX", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
+	TScrWatch::Internal_AddWatch(c.iCurrentWatch, this, rLastNavZ, "rLastNavZ", m_watchList); c.iWatchSeparator = c.iCurrentWatch; c.bLastWatchWasSeparator = false;
 }
 void char_script_Nightmare::InitInLevel() // FUNCTION: SHH 0x10bc4300
 { parent::InitInLevel(); SCRIPT_CHARACTER_CONTEXT(char_script_Nightmare); }
