@@ -215,16 +215,16 @@ TRndDynamicTexture* TRndDynamicTextureManager::AcquireTexture(TRndDynamicTexture
 
 
 
-TRndDynamicTexture* TRndDynamicTextureManager::AcquireTexture(TRndTexture* pInternalTexture) // STUB: SHH 0x1106b620 // Recover the external hash iterator and texture acquisition frame.
+TRndDynamicTexture* TRndDynamicTextureManager::AcquireTexture(TRndTexture* pInternalTexture) // FUNCTION: SHH 0x1106b620
 {
 	unsigned int key = GetHashKey(pInternalTexture);
 	if (m_pExternalTextureHash->Contains(key))
 		return m_pExternalTextureHash->Find(key);
-	TRndDynamicTexture* pTexture = new TRndDynamicTexture(pInternalTexture, RND_PROCTEXTURETYPE_EXTERNAL);
-	pTexture->IncrementReferenceCount();
-	pTexture->__ExternalTextureHashKey = key;
-	m_pExternalTextureHash->Insert(key, pTexture);
-	return pTexture;
+	TRndDynamicTexture* pNew = new TRndDynamicTexture(pInternalTexture, RND_PROCTEXTURETYPE_EXTERNAL);
+	pNew->IncrementReferenceCount();
+	pNew->__ExternalTextureHashKey = key;
+	m_pExternalTextureHash->Insert(key, pNew);
+	return pNew;
 }
 
 
