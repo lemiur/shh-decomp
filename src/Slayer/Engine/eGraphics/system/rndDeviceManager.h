@@ -292,7 +292,7 @@ public:
 	static void SetGammaAdjustment(float adjNeg1To1); // rnddevicemanager.cpp:1426
 
 
-	static float GetGammaAdjustment(); // rnddevicemanager.h:236
+	static float GetGammaAdjustment() { return s_lastGammaAdjNeg1To1; } // rnddevicemanager.h:236
 	static void GetGammaRamp(TRndGammaRamp& output); // rnddevicemanager.cpp:1440
 	static unsigned int GetRenderThreadID();
 
@@ -319,7 +319,7 @@ struct TRndGammaRamp
 	TRndGammaRamp::TRndGammaRampEntry m_red[128];
 	TRndGammaRamp::TRndGammaRampEntry m_green[128];
 	TRndGammaRamp::TRndGammaRampEntry m_blue[128];
-	float GetGeneratedFromGamma() const;
+	float GetGeneratedFromGamma() const { return m_generatedFromGamma; }
 protected:
 	float m_generatedFromGamma;
 };

@@ -86,9 +86,9 @@ TArray<TColor> g_dBarColors;
 #include "GObjects/TNavMeshRenderer.h"
 #include "GOPhysics.h"
 #include "AIMgr.h"
-
-
-
+#include "../../Slayer/Engine/eGraphics/Geometry/RndIMM.h"
+#include "GameInfoManager.h"
+#include "GObjects/ILevelProperties.h"
 
 
 
@@ -7742,17 +7742,63 @@ void TConsoleDebugDisplayStreaming::AddSizeMeter(int index, float x, float y, fl
 
 
 }
+void TConsoleDebugDisplayStreaming::DrawDebugInfo(const TRectangle& rect, const TVector2& vTextExtent) // FUNCTION: SHH 0x1017f210
+{
+	TVector2 vOffset(0.0f, 0.0f);
 
+	if (ILevelProperties::GetGlobalInstance()->m_dStreamError.Length())
+	{
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "Streaming disabled:", vOffset, TColor(TRGBA(1.0f, 1.0f, 1.0f, 1.0f)), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
 
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "===================", vOffset, TColor(TRGBA(1.0f, 1.0f, 1.0f, 1.0f)), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
 
+		for (int i = 0; i < ILevelProperties::GetGlobalInstance()->m_dStreamError.Length(); i++)
+		{
+			DrawLineString(vOffset, vTextExtent, TRGBA(1.0f, 1.0f, 1.0f, 1.0f), TString("* %s", ILevelProperties::GetGlobalInstance()->m_dStreamError[i].GetBufPtr()));
+		}
+	}
+	else if (!IStandard->base.pIF->pStaticParams->enableStreaming)
+	{
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "User-disabled streaming", vOffset, TColor(TRGBA(1.0f, 1.0f, 1.0f, 1.0f)), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+	}
+	else
+	{
+		int meterIndex = 0;
+		int iPlayer = ILevelProperties::GetGlobalInstance()->m_iSegmentPlayer;
+		TArray<TString> dString;
+		TArray<StreamingStatusAttributes> dAttributes;
+		TArray<TString> dWarningStrings;
+		IStandard->base.pIF->pStreamMgr->QueryStreamInfo(s_groupFocus, s_bExpand, dString, dAttributes, dWarningStrings);
 
 
+		int numStrings = dString.Length();
+		if (dWarningStrings.Length() == 0)
+			numStrings--;
 
+		for (int i = 0; i < numStrings; i++)
+		{
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, dString[i].GetBufPtr(), vOffset, TColor(dAttributes[i].color), DBGALIGN_LEFT);
+			if (dAttributes[i].percent >= 0.0)
+			{
 
 
 
+				AddSizeMeter(meterIndex++, (float)((rect.width - 40.0) + rect.x), (float)(vOffset.y + rect.y + 2.0), dAttributes[i].percent, false);
+				AddSizeMeter(meterIndex++, (float)((rect.width - 40.0) + rect.x), (float)(vOffset.y + rect.y + 2.0), 1.0f, true);
+			}
+			vOffset.y += vTextExtent.y;
+		}
 
+		for (int i = 0; i < dWarningStrings.Length(); i++)
+		{
 
+			TRGBA color(1.0f, 1.0f, 0.0f, 0.0f);
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, dWarningStrings[i].GetBufPtr(), vOffset, TColor(color), DBGALIGN_LEFT);
+			vOffset.y += vTextExtent.y;
+		}
 
 
 
@@ -7790,58 +7836,12 @@ void TConsoleDebugDisplayStreaming::AddSizeMeter(int index, float x, float y, fl
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		for (TMessage* pScan = m_pMessage; pScan != NULL; pScan = pScan->pNext)
+		{
+			DrawLineString(vOffset, vTextExtent, pScan->timeShown > 3.0 ? TRGBA(1.0f, 0.5f, 0.5f, 0.5f) : TRGBA(1.0f, 1.0f, 0.6f, 0.6f), pScan->message);
+		}
+	}
+}
 void TConsoleDebugDisplayStreaming::Tick(float elapsed) // FUNCTION: SHH 0x1017fa90
 {
 	if (!s_pGlobalInst)
@@ -9276,102 +9276,105 @@ TExampleConsoleDisplay::TExampleConsoleDisplay() // FUNCTION: SHH 0x10184830
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TConsoleDebugDisplayGamma::DrawDebugInfo(const TRectangle& rect, const TVector2& textExtent) // STUB: SHH 0x10185820
+{
+	TVector2 offset(0.0f, 0.0f);
+
+	static TString buf;
+	TColor yellow(0xffffff00);
+	TColor white(0xffffffff);
+
+	TColor gray(0xff5f5f5f);
+	TRndGammaRamp ramp;
+
+	TRndDeviceManager::GetGammaRamp(ramp);
+	buf.Set("Current gamma adjustment: %.2f", TRndDeviceManager::GetGammaAdjustment());
+
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *buf, offset, yellow, DBGALIGN_LEFT);
+
+	m_windowRect = rect;
+	offset.y += 256.0;
+	buf.Set("Current gamma: %.2f", ramp.GetGeneratedFromGamma());
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *buf, offset, white, DBGALIGN_LEFT);
+	offset.y += 13.0;
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "(up/dn arrow to change)", offset, gray, DBGALIGN_LEFT);
+
+
+
+	if (IEngine()->Input()->DebugKeyState(DIK_DOWN))
+	{
+		float gammaAdj = TRndDeviceManager::GetGammaAdjustment();
+		gammaAdj -= 0.01f;
+		if (gammaAdj < -1.0)
+			gammaAdj = -1.0f;
+		TRndDeviceManager::SetGammaAdjustment(gammaAdj);
+		IStandard->base.pIF->pDynamicParams->gamma = gammaAdj;
+	}
+
+
+	if (IEngine()->Input()->DebugKeyState(DIK_UP))
+	{
+		float gammaAdj = TRndDeviceManager::GetGammaAdjustment();
+		gammaAdj += 0.01f;
+		if (gammaAdj > 1.0)
+			gammaAdj = 1.0f;
+		TRndDeviceManager::SetGammaAdjustment(gammaAdj);
+		IStandard->base.pIF->pDynamicParams->gamma = gammaAdj;
+	}
+
+	m_windowRect = rect;
+
+
+
+
+	{
+		static bool s_TextureFailedToLoad = false;
+		static TResource<TRndTexture> s_pTexture;
+
+		if (s_pTexture.IsPtrValid())
+		{
+			TRndImm::SetMaterial(s_pTexture, 0xc, RND_FINALBLEND_ALPHA, RND_ALPHATEST_GREATER, 2.0f);
+
+			TRndImmStreamAPI* pVtx = TRndImm::Begin(TRndScene::Get2DDebugList(), 1, 4, RND2DCOORD_HOMOGENOUS, 3);
+			if (pVtx)
+			{
+				pVtx->SetPosition(-1.0f, -1.0f, 0.0f);
+				pVtx->SetColor(TRGBA(1.0f, 1.0f, 1.0f, 1.0f));
+				pVtx->SetUV(0.0f, 1.0f);
+				pVtx->Next();
+
+				pVtx->SetPosition(-1.0f, 1.0f, 0.0f);
+				pVtx->SetColor(TRGBA(1.0f, 1.0f, 1.0f, 1.0f));
+				pVtx->SetUV(0.0f, 0.0f);
+				pVtx->Next();
+
+				pVtx->SetPosition(1.0f, -1.0f, 0.0f);
+				pVtx->SetColor(TRGBA(1.0f, 1.0f, 1.0f, 1.0f));
+				pVtx->SetUV(1.0f, 1.0f);
+				pVtx->Next();
+
+				pVtx->SetPosition(1.0f, 1.0f, 0.0f);
+				pVtx->SetColor(TRGBA(1.0f, 1.0f, 1.0f, 1.0f));
+				pVtx->SetUV(1.0f, 0.0f);
+				pVtx->Next();
+
+				TRndImm::End();
+			}
+		}
+		else if (!s_TextureFailedToLoad)
+		{
+			IEngine()->Res()->BeginDebugLock();
+			TGameInfoManager* pGameInfoManager = TGameInfoManager::GetSingleton();
+			IStandard->base.pIF->pRes->GetResource(s_pTexture, pGameInfoManager->m_GammaTexture.GetBufPtr(), 4);
+			IStandard->base.pIF->Res()->Lock(s_pTexture.m_pResBase, 0);
+			if (!s_pTexture.IsPtrValid())
+			{
+				s_TextureFailedToLoad = true;
+			}
+			IEngine()->Res()->EndDebugLock();
+		}
+	}
+}
 
 
 void TConsoleDebugDisplayGamma::PostRender() // FUNCTION: SHH 0x101860b0
@@ -11345,7 +11348,6 @@ void TConsoleDebugDisplayMemory::Show() // FUNCTION: SHH 0x1017ce10
 
 
 
-// STUB: SHH 0x1017f210 ?DrawDebugInfo@TConsoleDebugDisplayStreaming@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 
 // STUB: SHH 0x1017ff50 ?DrawDebugInfo@TConsoleDebugDisplayAnimatedCamera@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 // STUB: SHH 0x10181340 ?Tick@TConsoleDebugDisplayAnimatedCamera@@SAXM@Z // Needs the retail frame update and state changes.
@@ -11379,7 +11381,6 @@ void TInteractiveConsoleDisplay::TElement::TickAndDraw(bool hasFocus) // FUNCTIO
 
 
 // STUB: SHH 0x10184890 ?CreateElements@TExampleConsoleDisplay@@QAEXXZ // Needs reconstruction of the retail body and its call sites.
-// STUB: SHH 0x10185820 ?DrawDebugInfo@TConsoleDebugDisplayGamma@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the retail display formatting, renderer calls, or branch structure.
 
 
 
