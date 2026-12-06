@@ -254,7 +254,7 @@ void TRndTextureOperator_OverrideModelRenderToTexture::EndBatch() // FUNCTION: S
 // FUNCTION: SHH 0x11077ae0 ??_ETRndLight@@UAEPAXI@Z
 // FUNCTION: SHH 0x11077ba0 ??_GTRndProjectorLight@@UAEPAXI@Z
 // FUNCTION: SHH 0x11077be0 ??_ETRndProjectorLight@@WLA@AEPAXI@Z
-// STUB: SHH 0x11077920 ??1TRndProjectorLight@@UAE@XZ // The batch render path must emit this light method.
+// FUNCTION: SHH 0x11077920 ??1TRndProjectorLight@@UAE@XZ // The batch render path must emit this light method.
 // FUNCTION: SHH 0x11077a70 ??1TRndLight@@UAE@XZ
 // FUNCTION: SHH 0x11077aa0 ?GetLightID@TRndLight@@UAEIXZ
 // FUNCTION: SHH 0x11077ab0 ?CloneAndSynchronize@TRndLight@@UAEPAU1@XZ

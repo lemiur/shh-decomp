@@ -12,7 +12,7 @@
 
 
 
-inline void TRndProjectorLight::SetLightType(TRndLightType lightType) // STUB: SHH 0x10e50780 // the assert's __LINE__ is 17
+inline void TRndProjectorLight::SetLightType(TRndLightType lightType) // FUNCTION: SHH 0x10e50780
 {
 	ASSERTMSG((m_usageFlags & RND_CAMUSAGE_LIMITED_ACCESS)==0, "Can not edit a sector light!");
 	m_type = lightType;
@@ -25,7 +25,7 @@ inline void TRndProjectorLight::SetLightType(TRndLightType lightType) // STUB: S
 
 
 
-inline void TRndProjectorLight::SetShadowmapContainsStatic(bool enable) // STUB: SHH 0x10e508a0 // the assert's __LINE__ is 30
+inline void TRndProjectorLight::SetShadowmapContainsStatic(bool enable) // FUNCTION: SHH 0x10e508a0
 {
 	ASSERTMSG((m_usageFlags & RND_CAMUSAGE_LIMITED_ACCESS)==0, "Can not edit a sector light!");
 	if (enable)
@@ -36,7 +36,7 @@ inline void TRndProjectorLight::SetShadowmapContainsStatic(bool enable) // STUB:
 
 
 
-inline void TRndProjectorLight::SetShadowmapContainsDynamic(bool enable) // STUB: SHH 0x10e509a0 // the assert's __LINE__ is 41
+inline void TRndProjectorLight::SetShadowmapContainsDynamic(bool enable) // FUNCTION: SHH 0x10e509a0
 {
 	ASSERTMSG((m_usageFlags & RND_CAMUSAGE_LIMITED_ACCESS)==0, "Can not edit a sector light!");
 	if (enable)
@@ -47,7 +47,7 @@ inline void TRndProjectorLight::SetShadowmapContainsDynamic(bool enable) // STUB
 
 
 
-inline void TRndProjectorLight::SetAttenuationType(TRndLightAttenuationType attenuationType, float power) // STUB: SHH 0x10e50aa0 // the assert's __LINE__ is 52
+inline void TRndProjectorLight::SetAttenuationType(TRndLightAttenuationType attenuationType, float power) // FUNCTION: SHH 0x10e50aa0
 {
 	ASSERTMSG((m_usageFlags & RND_CAMUSAGE_LIMITED_ACCESS)==0, "Can not edit a sector light!");
 	m_attenuationType = attenuationType;
@@ -107,7 +107,7 @@ inline bool TRndLight::AddToRenderList(unsigned int groupBitVector) // FUNCTION:
 
 
 
-inline void TRndPixelLight::SetAttenuationType(TRndLightAttenuationType attenuationType, float power) // STUB: SHH 0x10466680 // the assert's __LINE__ is 112
+inline void TRndPixelLight::SetAttenuationType(TRndLightAttenuationType attenuationType, float power) // FUNCTION: SHH 0x10466680
 {
 	ASSERTMSG((m_usageFlags & RND_CAMUSAGE_LIMITED_ACCESS)==0, "Can not edit a sector light!");
 	m_attenuationType = attenuationType;

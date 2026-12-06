@@ -383,4 +383,4 @@ template IInstance* TScriptDefTemplate<IProjectorLight>::CreateInstance();
 template TTypeInfoPrim TScriptDefTemplate<IProjectorLight>::GetTypeInfo();
 // FUNCTION: SHH 0x10298780 ?CreateDefaultInstance@?$TScriptDefTemplate@UIProjectorLight@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<IProjectorLight>::CreateDefaultInstance();
-// STUB: SHH 0x10297db0 ?SetTexture@TRndProjectorLight@@QAEXU?$TResource@UTRndTexture@@@@@Z
+// FUNCTION: SHH 0x10297db0 ?SetTexture@TRndProjectorLight@@QAEXU?$TResource@UTRndTexture@@@@@Z

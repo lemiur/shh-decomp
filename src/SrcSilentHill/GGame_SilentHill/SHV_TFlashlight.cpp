@@ -494,7 +494,7 @@ TFlashlightProperties* TFlashlight::GetProperties() // FUNCTION: SHH 0x10e4d620
 	return &m_aProjProps;
 }
 
-void TFlashlight::UpdateProjectorProperties() // STUB: SHH 0x10e4d640
+void TFlashlight::UpdateProjectorProperties() // FUNCTION: SHH 0x10e4d640
 {
 	if (!m_pLight)
 		return;
