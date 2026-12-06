@@ -361,120 +361,119 @@ void IMesh::SetMeshProperties(int index) // FUNCTION: SHH 0x1041c940
 	}
 }
 
-void IMesh::XML_Serialize(InstanceTemplates::TXMLPropertyTemplate& t) // FUNCTION: SHH 0x1041cba0
+#include "IStatic.h"
+#include "IAnimatedMesh.h"
+#include "IBreakable.h"
+#include "GWatchState.h"
+#include "../../GHavokPhysics/HavokShapes.h"
+#include "../../GHavokPhysics/HavokCharacterProxyApi.h"
+namespace physics
 {
-	IObject::XML_Serialize(t);
+namespace helpers
+{
+float CalculateMeshMass(TGMMesh* pMesh) // FUNCTION: SHH 0x1041ed80
+{
+	TBoundSphere sphere;
+	pMesh->m_pModel->GetLocalBoundSphere(pMesh->m_baseMesh, sphere);
+	return (sphere.m_radius * 2.0f / 12.0 * 10.0) * 0.45f;
 }
 
-bool IMesh::SlayEd_GetFlipState(bool& bFlipX, bool& bFlipY, bool& bFlipZ) // FUNCTION: SHH 0x1041ccd0
+TVector CalculateCenterOfMass(TGMMesh* pMesh) // FUNCTION: SHH 0x1041ee50
 {
-	return true;
+	// Original fetches the bounding box into a local and never uses it.
+	TBoundBox tempBox;
+	pMesh->m_pModel->GetLocalBoundBox(pMesh->m_baseMesh, tempBox);
+	TBoundSphere sphere;
+	pMesh->m_pModel->GetLocalBoundSphere(pMesh->m_baseMesh, sphere);
+	return sphere.GetCenter();
+}
+}
 }
 
-void IMesh::SlayEd_SetFlipState(bool bFlipX, bool bFlipY, bool bFlipZ) // FUNCTION: SHH 0x1041cce0
-{
-}
 
-bool IMesh::SlayEd_InitPhysics() // FUNCTION: SHH 0x1041ccf0
+
+
+
+
+
+
+
+
+physics::TRigidBody* IMesh::InitBounds(IObject* inst, TGMMesh* mesh, PHYSICS_CLASS physicsFlags, unsigned int collisionMode, bool alwaysAllowResize, bool autoGenBounds) // FUNCTION: SHH 0x10419490
 {
-	if (!m_pMesh)
+	if (!inst || !mesh)
+		return NULL;
+
+	physics::TRigidBody* rigidBody = NULL;
+	physics::InitPhysics(inst, physics::TObjectParams());
+	IMesh* meshInst = rtti_cast<IMesh>(inst);
+
+	inst->SetManagerFlags(inst->managerFlags | 0x40);
+
+	physics::TRigidBodyProps props(physicsFlags);
+	props.m_motionType = physics::TRigidBodyProps::Dynamic;
+
+	if (rtti_cast<IStatic>(inst))
+		props.m_motionType = physics::TRigidBodyProps::Fixed;
+	else if (rtti_cast<IAnimatedMesh>(inst))
+		props.m_motionType = physics::TRigidBodyProps::Keyframed;
+	else if (rtti_cast<IBreakable>(inst))
 	{
-		m_pMesh = new TGMMesh;
-		m_pMesh->SlayEd_Load(mesh);
+		IBreakable* pBreakable = static_cast<IBreakable*>(inst);
+		if (pBreakable->IsFixed())
+			props.m_motionType = physics::TRigidBodyProps::Fixed;
 	}
-	return true;
-}
 
-bool IMesh::SlayEd_DeInitPhysics() // FUNCTION: SHH 0x1041cda0
-{
-	if (m_physicsRep)
+	if (meshInst->m_overridePhysicsProps)
 	{
-		GetPhysics()->EnableAllCollision(false);
-		delete m_physicsRep;
-		m_physicsRep = 0;
+		props.m_data = meshInst->m_physicsProps;
+		props.m_overrideData = true;
+	}
 
-		if (m_pMesh)
+	props.m_data.m_options = meshInst->m_physicsProps.m_options;
+
+	if (mesh->m_pCollisionFileData.IsPtrValid())
+	{
+		inst->GetPhysics()->LoadPhysicsData(props, mesh->m_pCollisionFileData.GetPtr(), NULL);
+	}
+	else if (autoGenBounds && !TGO::RunningEditor())
+	{
+		if (mesh->m_pModel.CanBeStreamed())
 		{
-			delete m_pMesh;
-			m_pMesh = 0;
+			Warning(WARNING_LevelDesign, TString("IMesh %d has been flagged to auto-generate collision, but is a streamed mesh.  Collision cannot be generated.", inst->GetID()).GetBufPtr());
 		}
-		return true;
-	}
-	return false;
-}
-
-int IMesh::FindMeshPropertiesIndex() // FUNCTION: SHH 0x1041ca00
-{
-	TString meshName(mesh.m_file.GetFilePath(KEEP_EXT));
-	for (int i = m_meshProperties.m_propList.Length() - 1; i >= 0; --i)
-	{
-		if (UsesPropertyType(m_meshProperties.m_propList[i]) && !m_meshProperties.m_propList[i]->m_props.m_path.IsEmpty())
+		else
 		{
-			TString propName(m_meshProperties.m_propList[i]->m_props.m_path);
-			propName.Path_GetName();
-			if (StrICmp(*meshName, *propName) == 0)
+			TBoundBox boundBox;
+			mesh->m_pModel->GetLocalBoundBox(mesh->m_baseMesh, boundBox);
+			TVector halfExtents = (boundBox.m_vMax - boundBox.m_vMin) * 0.5;
+			TVector centerPoint = (boundBox.m_vMax + boundBox.m_vMin) * 0.5;
+
+			ASSERTMSG(halfExtents.x > 0.0f, TErrorString("Bound of mesh %s has a bad Width and will cause a Havok crash. Width = %.4f", mesh->m_pModel->GetName(), halfExtents.x));
+			ASSERTMSG(halfExtents.y > 0.0f, TErrorString("Bound of mesh %s has a bad Height and will cause a Havok crash. Height = %.4f", mesh->m_pModel->GetName(), halfExtents.y));
+			ASSERTMSG(halfExtents.z > 0.0f, TErrorString("Bound of mesh %s has a bad Depth and will cause a Havok crash. Depth = %.4f", mesh->m_pModel->GetName(), halfExtents.z));
+
+			physics::TBoxProps autoGenBox(halfExtents);
+			props.m_data = meshInst->m_physicsProps;
+			props.m_overrideData = true;
+			props.m_data.m_mass = physics::helpers::CalculateMeshMass(mesh);
+			props.m_data.m_centerOfMass = physics::helpers::CalculateCenterOfMass(mesh);
+
+			if (!centerPoint.Compare(TVector::ZERO, 0.01f))
 			{
-				return i + 1;
+				rigidBody = physics::collision::CreateRigidBody(inst, props, physics::CreateShape(autoGenBox, centerPoint));
+			}
+			else
+			{
+				rigidBody = physics::collision::CreateRigidBody(inst, props, physics::CreateShape(autoGenBox));
 			}
 		}
 	}
-	return 0;
+
+	return rigidBody;
 }
 
-TRGBA IMesh::Render_QueryDebugColor() const // FUNCTION: SHH 0x1041d550
-{
-	return TRGBA(0.3f, 0.25f, 0.75f, 1.0f);
-}
 
-TRGB IMesh::QueryWireColor() const // FUNCTION: SHH 0x1041d5a0
-{
-	return TRGB(0.8f, 0.8f, 0.8f);
-}
-
-void IMesh::Event_TakeDamage(TEventParams_TakeDamage& params) // FUNCTION: SHH 0x1041db50
-{
-	if (m_bAllowBreak && m_breakController.Breakable() && params.m_pDamage->damage >= m_breakController.GetDamageThreshold())
-	{
-		params.m_healthAfter->current += m_breakController.GetDamageThreshold();
-
-		if (params.m_healthAfter->current > 0.0f)
-		{
-			params.m_healthAfter->isDead = false;
-			params.m_bDestroyObject = false;
-		}
-	}
-	else
-	{
-		*params.m_healthAfter = *params.m_healthBefore;
-		params.m_bDestroyObject = false;
-	}
-}
-
-void IMesh::Event_CineStart(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1041dc50
-{
-	IObject::Event_CineStart(pCine);
-	if (m_UseHiResShadows && m_pMesh && m_pMesh->m_pModel.IsPtrValid())
-	{
-		m_pMesh->m_pModel->EnableHiResSunLighting();
-	}
-}
-
-void IMesh::Event_CineEnd() // FUNCTION: SHH 0x1041dcf0
-{
-	IObject::Event_CineEnd();
-	if (m_UseHiResShadows && m_pMesh && m_pMesh->m_pModel.IsPtrValid())
-	{
-		m_pMesh->m_pModel->DisableHiResSunLighting();
-	}
-}
-
-void IMesh::Event_ActivatedByPhysics() // FUNCTION: SHH 0x1041dd90
-{
-	if (m_pCinematics || (Hier_GetParent() && Hier_GetParent()->m_bTransformCinematics))
-	{
-		SetManagerFlags(managerFlags | MANAGERFLAG_UNK8);
-	}
-}
 
 void IMesh::Event_DeactivatedByPhysics() // FUNCTION: SHH 0x1041de00
 {
@@ -572,28 +571,29 @@ void IMesh::Trigger() // FUNCTION: SHH 0x1041e340
 	}
 }
 
-namespace physics
+void IMesh::XML_Serialize(InstanceTemplates::TXMLPropertyTemplate& t) // FUNCTION: SHH 0x1041cba0
 {
-namespace helpers
+	IObject::XML_Serialize(t);
+}
+bool IMesh::SlayEd_GetFlipState(bool& bFlipX, bool& bFlipY, bool& bFlipZ) // FUNCTION: SHH 0x1041ccd0
 {
-float CalculateMeshMass(TGMMesh* pMesh) // FUNCTION: SHH 0x1041ed80
+	return true;
+}
+void IMesh::SlayEd_SetFlipState(bool bFlipX, bool bFlipY, bool bFlipZ) // FUNCTION: SHH 0x1041cce0
 {
-	TBoundSphere sphere;
-	pMesh->m_pModel->GetLocalBoundSphere(pMesh->m_baseMesh, sphere);
-	return (sphere.m_radius * 2.0f / 12.0 * 10.0) * 0.45f;
+}
+bool IMesh::SlayEd_InitPhysics() // FUNCTION: SHH 0x1041ccf0
+{
+	if (!m_pMesh)
+	{
+		m_pMesh = new TGMMesh;
+		m_pMesh->SlayEd_Load(mesh);
+	}
+	return true;
 }
 
-TVector CalculateCenterOfMass(TGMMesh* pMesh) // FUNCTION: SHH 0x1041ee50
-{
-	// Original fetches the bounding box into a local and never uses it.
-	TBoundBox tempBox;
-	pMesh->m_pModel->GetLocalBoundBox(pMesh->m_baseMesh, tempBox);
-	TBoundSphere sphere;
-	pMesh->m_pModel->GetLocalBoundSphere(pMesh->m_baseMesh, sphere);
-	return sphere.GetCenter();
-}
-}
-}
+
+
 
 float IMesh::GetInitialHealth() // FUNCTION: SHH 0x1041a4f0
 {
@@ -1683,4 +1683,208 @@ template bool TXMLDataLoader::XML_DeserializeDelegate<IMeshVariationManager::TXM
 template void TXMLDataLoader::XML_SerializeBinaryOnlyIfNeeded<IMeshVariationManager::TXML>(IMeshVariationManager::TXML&, const TFileName&, unsigned int);
 // FUNCTION: SHH 0x104299e0 ??_G?$TScriptDefTemplate@UIMeshVariationManager@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10422190 ??1TRigidBodyData@physics@@QAE@XZ
+// FUNCTION: SHH 0x10422280 ??4TRigidBodyData@physics@@QAEAAU01@ABU01@@Z
 // FUNCTION: SHH 0x10422550 ??1TProjectileInfo@@QAE@XZ
+
+bool IMesh::SlayEd_DeInitPhysics() // FUNCTION: SHH 0x1041cda0
+{
+	if (m_physicsRep)
+	{
+		GetPhysics()->EnableAllCollision(false);
+		delete m_physicsRep;
+		m_physicsRep = 0;
+
+		if (m_pMesh)
+		{
+			delete m_pMesh;
+			m_pMesh = 0;
+		}
+		return true;
+	}
+	return false;
+}
+
+int IMesh::FindMeshPropertiesIndex() // FUNCTION: SHH 0x1041ca00
+{
+	TString meshName(mesh.m_file.GetFilePath(KEEP_EXT));
+	for (int i = m_meshProperties.m_propList.Length() - 1; i >= 0; --i)
+	{
+		if (UsesPropertyType(m_meshProperties.m_propList[i]) && !m_meshProperties.m_propList[i]->m_props.m_path.IsEmpty())
+		{
+			TString propName(m_meshProperties.m_propList[i]->m_props.m_path);
+			propName.Path_GetName();
+			if (StrICmp(*meshName, *propName) == 0)
+			{
+				return i + 1;
+			}
+		}
+	}
+	return 0;
+}
+
+TRGBA IMesh::Render_QueryDebugColor() const // FUNCTION: SHH 0x1041d550
+{
+	return TRGBA(0.3f, 0.25f, 0.75f, 1.0f);
+}
+
+TRGB IMesh::QueryWireColor() const // FUNCTION: SHH 0x1041d5a0
+{
+	return TRGB(0.8f, 0.8f, 0.8f);
+}
+
+void IMesh::Event_TakeDamage(TEventParams_TakeDamage& params) // FUNCTION: SHH 0x1041db50
+{
+	if (m_bAllowBreak && m_breakController.Breakable() && params.m_pDamage->damage >= m_breakController.GetDamageThreshold())
+	{
+		params.m_healthAfter->current += m_breakController.GetDamageThreshold();
+
+		if (params.m_healthAfter->current > 0.0f)
+		{
+			params.m_healthAfter->isDead = false;
+			params.m_bDestroyObject = false;
+		}
+	}
+	else
+	{
+		*params.m_healthAfter = *params.m_healthBefore;
+		params.m_bDestroyObject = false;
+	}
+}
+
+void IMesh::Event_CineStart(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1041dc50
+{
+	IObject::Event_CineStart(pCine);
+	if (m_UseHiResShadows && m_pMesh && m_pMesh->m_pModel.IsPtrValid())
+	{
+		m_pMesh->m_pModel->EnableHiResSunLighting();
+	}
+}
+
+void IMesh::Event_CineEnd() // FUNCTION: SHH 0x1041dcf0
+{
+	IObject::Event_CineEnd();
+	if (m_UseHiResShadows && m_pMesh && m_pMesh->m_pModel.IsPtrValid())
+	{
+		m_pMesh->m_pModel->DisableHiResSunLighting();
+	}
+}
+
+void IMesh::Event_ActivatedByPhysics() // FUNCTION: SHH 0x1041dd90
+{
+	if (m_pCinematics || (Hier_GetParent() && Hier_GetParent()->m_bTransformCinematics))
+	{
+		SetManagerFlags(managerFlags | MANAGERFLAG_UNK8);
+	}
+}
+
+bool IMesh::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // STUB: SHH 0x1041b9c0 // 2830/2830 (97.0%): 4-byte unused stack slot at ebp-0x12c between IsEmpty() and isActive()
+{
+	bool status = IObject::GetDebugWatchInfo(dList, mode, worldOrigin);
+
+	switch (mode)
+	{
+		case WATCHMODE_UNK0:
+			if (!m_pMesh)
+			{
+				dList.Add(TWatchText("No mesh!", TColor(0xffff0000)));
+			}
+			else
+			{
+				dList.Add(TWatchText(TString("Mesh '%s'", mesh.m_file.GetFilePath(KEEP_EXT)), TColor(0xffffffff)));
+				dList.Add(TWatchText(TString("[%d rnd sector]", m_sleepData.inSector), TColor(0xffffffff)));
+			}
+			status = true;
+			break;
+
+		case WATCHMODE_UNK13:
+		{
+			TWatchText aText;
+			aText.color.a = 255;
+			aText.color.r = 255;
+			aText.color.g = 64;
+			aText.color.b = 64;
+			aText.string.Set("Physics Class = ");
+			aText.string += GetCollisionFilterMapName(m_myClass);
+			dList.Add(aText);
+			aText.string.Set("Test-against Classes = ");
+			GetCollisionFilterMapCollisionNames(m_myClass, &aText.string);
+			dList.Add(aText);
+			status = true;
+		}
+		break;
+	}
+
+	{
+		// R36: original builds aText then adds a separate temporary TWatchText instead of aText.
+		TWatchText aText;
+		aText.color.a = 255;
+		aText.color.r = 255;
+		aText.color.g = 85;
+		aText.color.b = 85;
+		aText.string.Set("Tick: %s", (managerFlags & MANAGERFLAG_UNK8) ? "Enabled" : "Disabled");
+		dList.Add(TWatchText(TString("Tick: %s", (managerFlags & MANAGERFLAG_UNK8) ? "Enabled" : "Disabled"), TColor(0xffffffff)));
+	}
+
+	if (GetPhysics())
+	{
+		TArray<physics::TRigidBody*>& dRigidBodyList = GetPhysics()->GetRigidBodies();
+
+		bool PrintDefaultPhysClass = true;
+
+		if (!dRigidBodyList.IsEmpty())
+		{
+			PHYSICS_CLASS ActualPhysClass = (PHYSICS_CLASS)dRigidBodyList[0]->GetActualPhysClass();
+			if (ActualPhysClass != m_myClass)
+			{
+				dList.Add(TWatchText(TString("Physics Class = %s Actual = %s", GetCollisionFilterMapName(m_myClass), GetCollisionFilterMapName(ActualPhysClass)), TColor(0xffff0000)));
+				PrintDefaultPhysClass = false;
+			}
+
+			if (dRigidBodyList[0]->IsFixed())
+			{
+				dList.Add(TWatchText(TString("Motion Type = Fixed"), TColor(0xffff0000)));
+			}
+			else if (dRigidBodyList[0]->IsFixedOrKeyframed())
+			{
+				dList.Add(TWatchText(TString("Motion Type = Keyframed"), TColor(0xffff0000)));
+			}
+			else
+			{
+				dList.Add(TWatchText(TString("Motion Type = Dynamic"), TColor(0xffff0000)));
+			}
+		}
+
+		if (PrintDefaultPhysClass)
+		{
+			dList.Add(TWatchText(TString("Physics Class = %s", GetCollisionFilterMapName(m_myClass)), TColor(0xffffffff)));
+		}
+
+		dList.Add(TWatchText(TString("Material = %s", m_SurfaceMaterialName.GetBufPtr()), TColor(0xffffffff)));
+
+		if (!dRigidBodyList.IsEmpty())
+		{
+			if (dRigidBodyList[0]->GetRigidBody()->isActive())
+			{
+				TWatchText aText;
+				aText.color.a = 255;
+				aText.color.r = 255;
+				aText.color.g = 85;
+				aText.color.b = 85;
+				aText.string.Set("Collision: Active Shape: %s", hkGetShapeTypeName(dRigidBodyList[0]->GetRigidBody()->getCollidable()->getShape()->getType()));
+				dList.Add(aText);
+			}
+			else
+			{
+				TWatchText aText;
+				aText.color.a = 255;
+				aText.color.r = 85;
+				aText.color.g = 255;
+				aText.color.b = 85;
+				aText.string.Set("Collision: Inactive Shape: %s", hkGetShapeTypeName(dRigidBodyList[0]->GetRigidBody()->getCollidable()->getShape()->getType()));
+				dList.Add(aText);
+			}
+		}
+	}
+
+	return status;
+}
