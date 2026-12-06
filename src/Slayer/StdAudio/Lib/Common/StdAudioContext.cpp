@@ -12,15 +12,15 @@
 #include "../../../Standard/StdSimple.h"
 #include "../../../Standard/StdMemory.h"
 #include "../../../StdGlobal/EGInterface.h"
+#include "../../../Standard/StdTimer.h"
+#include "../PC-Win32/StdAudioClockPCWin32.h"
 // include: c:\slayer\PC\Slayer\Standard
 using namespace StdAudio;
 // include: c:\slayer\pc\slayer\stdaudio
 // GLOBAL: SHH 0x11b7bfc0
 StdAudioContext* StdAudio::g_pDefaultStdAudioContext;
 
-namespace
-{
-// Inferred names for the audio context's reserved IDs.
+namespace {
 const int CONTEXT_ID = 0xFF00;
 const int FIRST_DYNAMIC_ID = 0x11F00;
 const unsigned int CONTEXT_HASH_DIVISOR = 0x7F80;
@@ -402,37 +402,6 @@ SA_ERROR StdAudioContext::Remove(StdAudioItem* itemToRemove) // FUNCTION: SHH 0x
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 SA_ERROR StdAudioContext::RemoveFromHashLockless(int id) // FUNCTION: SHH 0x10c2a2a0
 {
 	StdAudioItem* pItem = 0;
@@ -454,24 +423,55 @@ SA_ERROR StdAudioContext::RemoveFromHashLockless(int id) // FUNCTION: SHH 0x10c2
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-SA_ERROR StdAudioContext::ScheduleIDForRemoval(int id) // STUB: SHH 0x10c2a3e0 // Recover the pending-removal scheduling lock scopes and error exits.
+SA_ERROR StdAudioContext::ScheduleIDForRemoval(int id) // FUNCTION: SHH 0x10c2a3e0
 {
-	// Needs the pending-removal list and error handling.
-	return SA_WARNING_NOT_IMPLEMENTED;
+	if (!m_pgPendingRemovals)
+	{
+
+		STDAUDIO_DEBUG("Cannot schedule ID for removal; shutting down context now?");
+		return SA_ERROR_NOT_AN_ITEM;
+	}
+	SA_ERROR eResult = SA_ERROR_OK;
+	while ((eResult = m_HashLock.Lock(id)) == SA_ERROR_CANNOT_LOCK)
+		StdAudioRest::Rest();
+
+
+
+	if (IsError(eResult))
+		STDAUDIO_DEBUG("Could not lock hash table for remove");
+	while ((eResult = m_pgPendingRemovals->Insert(id)) == SA_ERROR_CANNOT_LOCK)
+		StdAudioRest::Rest();
+	StdAudioItem* pItem = 0;
+	if (m_ItemHash.Contains(id))
+	{
+		pItem = m_ItemHash.Find(id)->Get();
+
+
+
+		if (pItem->m_Id != id)
+			STDAUDIO_DEBUG("Item hash table collision: multiple items with same ID");
+		if (pItem)
+			m_ItemHash.Remove(id, pItem);
+	}
+	if (pItem && m_NameHash.Contains(pItem->GetName().GetHash(), id))
+		m_NameHash.Remove(pItem->GetName().GetHash(), id);
+	m_HashLock.Unlock();
+	return SA_ERROR_OK;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -802,15 +802,6 @@ SA_ERROR StdAudioContext::InsertToEventsPending(int id) // FUNCTION: SHH 0x10c2b
 	return SA_ERROR_OK;
 }
 
-
-
-
-
-
-
-
-
-
 SA_ERROR StdAudioContext::RemoveFromEventsPending(int id) // FUNCTION: SHH 0x10c2b330
 {
 	SA_ERROR eResult; // NOTE: The original declares this result and never uses it.
@@ -825,175 +816,184 @@ SA_ERROR StdAudioContext::RemoveFromEventsPending(int id) // FUNCTION: SHH 0x10c
 
 
 
-
-
-
-
-
-
-
-
-SA_ERROR StdAudioContext::Heartbeat() // STUB: SHH 0x10c2b3e0 // Recover the context event dispatch and pending-removal heartbeat loop.
+SA_ERROR StdAudioContext::Heartbeat() // FUNCTION: SHH 0x10c2b3e0
 {
-	// Needs the pending event and playback traversal.
-	return SA_WARNING_NOT_IMPLEMENTED;
+	TTimerManager::PushTimer(__FILE__, __LINE__, "StdAudioEventsProcessing");
+	StdAudioClock clock;
+	unsigned int curItem;
+	unsigned int qLength;
+	float fLastTime = static_cast<float>(clock.Get());
+	StdAudioProcess* pProcess;
+	unsigned int curIndex;
+	float fCurrentTime;
+	float fActualTime;
+	while (!IsError(curItem = m_pgHasEventsPending->GetFirst()))
+	{
+		fCurrentTime = static_cast<float>(clock.Get());
+		pProcess = LockTurn<StdAudioProcess>(curItem);
+		RemoveFromEventsPending(curItem);
+		if (!IsError(pProcess))
+		{
+			if (pProcess->m_Id != static_cast<int>(curItem))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+				STDAUDIO_DEBUG("Events-pending queue id mismatch");
+			if (pProcess->m_bIsProcess && pProcess->HasEventsPending())
+			{
+				pProcess->ProcessEvents();
+				++m_nEventsProcessed;
+			}
+			pProcess->Unlock();
+		}
+		fLastTime = fCurrentTime;
+		fCurrentTime = static_cast<float>(clock.Get());
+		fActualTime = fCurrentTime - fLastTime;
+	}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+	if (!m_pgNowPlaying || IsError(m_pgNowPlaying))
+		return SA_ERROR_OK;
+	if (IsError(m_pgNowPlaying->m_Id))
+
+
+
+
+		STDAUDIO_DEBUG("WTF?");
+	while ((qLength = m_pgNowPlaying->Length()) == SA_ERROR_CANNOT_LOCK)
+		StdAudioRest::Rest();
+	if (IsError(qLength))
+		return static_cast<SA_ERROR>(qLength);
+
+
+
+
+
+	TTimerManager::PushTimer(__FILE__, __LINE__, "StdAudioHeartbeat");
+	for (curIndex = 0; curIndex < qLength; ++curIndex)
+	{
+		curItem = m_pgNowPlaying->Get(curIndex);
+		if (!IsError(curItem))
+		{
+			fLastTime = static_cast<float>(clock.Get());
+			pProcess = LockTurn<StdAudioProcess>(curItem);
+			if (!IsError(pProcess) && pProcess->m_bIsProcess && pProcess->IsPlaying())
+			{
+				pProcess->Heartbeat(1.0);
+				++m_nHeartbeatsProcessed;
+			}
+			if (!IsError(pProcess))
+				pProcess->Unlock();
+			fCurrentTime = static_cast<float>(clock.Get());
+			fActualTime = fCurrentTime - fLastTime;
+		}
+	}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+	return SA_ERROR_OK;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
