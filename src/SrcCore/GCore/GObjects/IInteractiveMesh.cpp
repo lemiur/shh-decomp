@@ -751,109 +751,109 @@ void TInteractionFailedSequence::PreCache(IInteractiveMesh* pInteractiveMesh, bo
 	}
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TInteractionFailedSequence::Init(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x103874d0
+{
+	if (m_bInited)
+		return true;
+	m_bInited = true;
+	bool ret = true;
+	if (!m_idsMeshAnimation.IsEmpty())
+	{
+		m_AnimationHandle = IEngine()->Res()->GetResource(m_idsMeshAnimation, RESOURCETYPE_SKELETON_ANIM);
+		IEngine()->Res()->Lock(m_AnimationHandle.m_pResBase, 0);
+		if (!m_AnimationHandle.IsPtrValid())
+		{
+			Warning(WARNING_Scripting, TString("IInteractiveMesh< %s - %s > FailedSequence Error: Failed to Init Animation '%s'", pInteractiveMesh->m_idsType.ToCharPtr(), pInteractiveMesh->m_idsState.ToCharPtr(), m_idsMeshAnimation.ToCharPtr()));
+			ret = false;
+		}
+	}
+	if (!m_idsTypeOnRewind.IsEmpty())
+	{
+		TInteractiveMeshType* pType = TInteractiveMeshManager::GetSingleton()->GetMeshType(pInteractiveMesh->m_pProfile, pInteractiveMesh->m_pGroup, m_idsTypeOnRewind);
+		if (!pType)
+		{
+			Warning(WARNING_Scripting, TString("IInteractiveMesh< %s - %s > FailedSequence Error: Failed to find Type on Rewind: %s", pInteractiveMesh->m_idsType.ToCharPtr(), pInteractiveMesh->m_idsState.ToCharPtr(), m_idsTypeOnRewind.ToCharPtr()));
+		}
+		else
+		{
+			ret = pType->Init(pInteractiveMesh, bForceLoad);
+			if (!m_idsStateOnRewind.IsEmpty())
+			{
+				if (!TInteractiveMeshManager::GetSingleton()->GetMeshState(pInteractiveMesh->m_pProfile, pType, m_idsStateOnRewind))
+				{
+					Warning(WARNING_Scripting, TString("IInteractiveMesh< %s - %s > FailedSequence Error: Failed to find State On Rewind: %s", pType->m_idsTypeName.ToCharPtr(), pInteractiveMesh->m_idsState.ToCharPtr(), m_idsStateOnRewind.ToCharPtr()));
+				}
+			}
+		}
+	}
+	else if (!m_idsStateOnRewind.IsEmpty())
+	{
+		if (!TInteractiveMeshManager::GetSingleton()->GetMeshState(pInteractiveMesh->m_pProfile, pInteractiveMesh->m_pType, m_idsStateOnRewind))
+		{
+			Warning(WARNING_Scripting, TString("IInteractiveMesh< %s - %s > FailedSequence Error: Failed to find State On Rewind: %s", pInteractiveMesh->m_idsType.ToCharPtr(), pInteractiveMesh->m_idsState.ToCharPtr(), m_idsStateOnRewind.ToCharPtr()));
+		}
+	}
+	if (!m_idsTypeOnFail.IsEmpty())
+	{
+		TInteractiveMeshType* pType = TInteractiveMeshManager::GetSingleton()->GetMeshType(pInteractiveMesh->m_pProfile, pInteractiveMesh->m_pGroup, m_idsTypeOnFail);
+		if (!pType)
+		{
+			Warning(WARNING_Scripting, TString("IInteractiveMesh< %s - %s > FailedSequence Error: Failed to find Type on Fail: %s", pInteractiveMesh->m_idsType.ToCharPtr(), pInteractiveMesh->m_idsState.ToCharPtr(), m_idsTypeOnFail.ToCharPtr()));
+		}
+		else
+		{
+			ret = pType->Init(pInteractiveMesh, bForceLoad);
+			if (!m_idsStateOnFail.IsEmpty())
+			{
+				if (!TInteractiveMeshManager::GetSingleton()->GetMeshState(pInteractiveMesh->m_pProfile, pType, m_idsStateOnFail))
+				{
+					Warning(WARNING_Scripting, TString("IInteractiveMesh< %s - %s > FailedSequence Error: Failed to find State On Fail: %s", pType->m_idsTypeName.ToCharPtr(), pInteractiveMesh->m_idsState.ToCharPtr(), m_idsStateOnFail.ToCharPtr()));
+				}
+			}
+		}
+	}
+	else if (!m_idsStateOnFail.IsEmpty())
+	{
+		if (!TInteractiveMeshManager::GetSingleton()->GetMeshState(pInteractiveMesh->m_pProfile, pInteractiveMesh->m_pType, m_idsStateOnFail))
+		{
+			Warning(WARNING_Scripting, TString("IInteractiveMesh< %s - %s > FailedSequence Error: Failed to find State On Fail: %s", pInteractiveMesh->m_idsType.ToCharPtr(), pInteractiveMesh->m_idsState.ToCharPtr(), m_idsStateOnFail.ToCharPtr()));
+		}
+	}
+	for (unsigned int i = 0, num = m_dLinkedMesh.Length(); i < num; ++i)
+	{
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_dLinkedMesh[i].m_dProfileName))
+		{
+			if (!m_dLinkedMesh[i].Init(pInteractiveMesh, bForceLoad))
+				ret = false;
+		}
+	}
+	for (unsigned int i = 0, num = m_dSound.Length(); i < num; ++i)
+	{
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_dSound[i].m_dProfileName))
+		{
+			if (!m_dSound[i].Init(pInteractiveMesh))
+				ret = false;
+		}
+	}
+	for (unsigned int i = 0, num = m_dFX.Length(); i < num; ++i)
+	{
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_dFX[i].m_dProfileName))
+		{
+			if (!m_dFX[i].Init(pInteractiveMesh))
+				ret = false;
+		}
+	}
+	for (unsigned int i = 0, num = m_dChunk.Length(); i < num; ++i)
+	{
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_dChunk[i].m_dProfileName))
+		{
+			if (!m_dChunk[i].Init(pInteractiveMesh))
+				ret = false;
+		}
+	}
+	// R36: original tracks ret throughout but returns true unconditionally.
+	return true;
+}
 
 void TInteractionFailedSequence::ScriptBind(IInteractiveMesh* pInteractiveMesh, TScriptBindInstanceCounter* pBind, bool bForceLoad) // FUNCTION: SHH 0x10388250
 {
@@ -7754,53 +7754,53 @@ void IInteractiveMesh::SetNullInteraction(ICharacter* pCharacter) // FUNCTION: S
 
 
 
+#include "StdMathLineSeg.h"
+void IInteractiveMesh::CalculateAlignmentMatrix(TIDString& AlignmentMode) // STUB: SHH 0x103ae3e0 // Needs inline TVector::operator*=(float) in StdMathVector.h (fi 0x1007f040)
+{
+	ICharacter* pCharacter = static_cast<ICharacter*>(TGO::GetObject(m_characterID, false));
+	if (!pCharacter)
+		return;
 
+	if (AlignmentMode == TIDStringLiteral("None"))
+		return;
+	else
+		m_targetMatrix = m_pMeshAttachment->GetWorld();
 
+	TVector vStart;
+	TVector vEnd;
 
+	if (AlignmentMode == TIDStringLiteral("AlignToXLine"))
+	{
+		float dist;
+		if (m_pInteractiveAttachment->m_bound.m_idsType == TIDStringLiteral("Box"))
+			dist = m_pInteractiveAttachment->m_bound.m_box.m_width * 0.5;
+		else if (m_pInteractiveAttachment->m_bound.m_idsType == TIDStringLiteral("Sphere"))
+			dist = m_pInteractiveAttachment->m_bound.m_sphere.m_radius * 0.5;
+		else
+			dist = m_pInteractiveAttachment->m_bound.m_cylinder.m_radius * 0.5;
 
+		vStart = m_targetMatrix.rl + m_targetMatrix.rx * dist;
+		vEnd = m_targetMatrix.rl + (-m_targetMatrix.rx) * dist;
+		m_targetMatrix.rl = ClosestPointOnLineToPosition(vStart, vEnd, pCharacter->Mtx_GetPosition());
+	}
+	else if (AlignmentMode == TIDStringLiteral("AlignFacingBoundCenter"))
+	{
+		TVector p(m_targetMatrix.rl);
+		TVector v = pCharacter->Mtx_GetPosition() - m_targetMatrix.rl;
+		v.Normalize();
+		if (m_pInteractiveAttachment->m_bound.m_idsType == TIDStringLiteral("Sphere"))
+			v *= m_pInteractiveAttachment->m_bound.m_sphere.m_radius * 0.5;
+		else
+			v *= m_pInteractiveAttachment->m_bound.m_cylinder.m_radius * 0.5;
 
+		m_targetMatrix.rl += v;
+		m_targetMatrix.rz = p - pCharacter->Mtx_GetPosition();
+		m_targetMatrix.rz.Normalize();
+		m_targetMatrix.rx = m_targetMatrix.ry % m_targetMatrix.rz;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_targetMatrix.Normalize();
+}
 bool IInteractiveMesh::TickLinkedMeshes(float elapsed) // FUNCTION: SHH 0x103af1e0
 {
 	bool finished = true;
