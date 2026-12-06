@@ -7,7 +7,7 @@
 #include "StdAssert.h"
 #include "StdMemory.h"
 #include <windows.h>
-
+#undef GetObject
 template <class T>
 void XML_SerializationDelegate(T& data, TXMLPropertyFormatter& f);
 
@@ -198,12 +198,12 @@ inline void TXMLPropertyFormatter::XML_ElementInstanceList(const Factory& factor
 
 
 
-
-
-
-
-
-
+inline bool TXMLPropertyFormatter::XML_ChildValueExists(const char* elementName) // FUNCTION: SHH 0x10347ef0
+{
+	int Test = 0;
+	XML_FORMATTER_DISPATCH_RETURN(XML_ChildValueExists(*this, elementName))
+	return false;
+}
 
 
 template <class T>

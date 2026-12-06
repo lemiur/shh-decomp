@@ -312,12 +312,7 @@ public:
 
 
 
-
-
-
-
-
-	const TIDString& GetNameID(); // rndmaterial.h:302
+	const TIDString& GetNameID() { return m_name; } // rndmaterial.h:302
 
 	TRndMaterialType GetType() { return m_type; } // rndmaterial.h:304
 	const TRndVtxFormat* GetVtxFormat(); // rndmaterial.h:305
@@ -348,20 +343,7 @@ private: friend struct TRndImm;
 	virtual void Enable() = 0; // vtbl slot 7
 }; // sizeof 0x94
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-inline TResource<TRndTexture>& TRndMaterial::GetTexture(unsigned short textureIdx) const // emitted out of line at 0x102e1e70 (IWoundManager.obj)
+inline TResource<TRndTexture>& TRndMaterial::GetTexture(unsigned short textureIdx) const // STUB: SHH 0x102e1e70
 {
 	ASSERTMSG(textureIdx < m_numTextures, TString("Out of range texture slot while trying to get texture"));
 	return m_pTextures[textureIdx];
@@ -369,7 +351,7 @@ inline TResource<TRndTexture>& TRndMaterial::GetTexture(unsigned short textureId
 
 
 
-inline void TRndMaterial::SetTexture(unsigned short textureIdx, TResource<TRndTexture> pTexture) // STUB: SHH 0x103835d0
+inline void TRndMaterial::SetTexture(unsigned short textureIdx, TResource<TRndTexture> pTexture) // FUNCTION: SHH 0x103835d0
 {
 	ASSERTMSG(textureIdx < m_numTextures, TString("Out of range texture slot while trying to set texture"));
 	m_pTextures[textureIdx] = pTexture;
