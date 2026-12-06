@@ -105,26 +105,26 @@ inline void TWeatherFXTextures::Dbg_Serialize(TDbgXmlPropertyReader& f) // FUNCT
 	CommonSerialize(f);
 }
 
-inline void TWeatherFXTextures::Lock(TResource<TRndTexture>& res, TString& name) // STUB: SHH 0x10368870 // The filename temporary and resource accessor occupy different slots.
+inline void TWeatherFXTextures::Lock(TResource<TRndTexture>& res, TString& name) // FUNCTION: SHH 0x10368870
 {
 	if (!name.IsEmpty() && !res.IsPtrValid())
 	{
-		const TFileName filename(*name, LOWERCASE);
-		res.m_pResBase = IStandard->base.pIF->Res()->GetResource(TIDString(filename.GetFile(REMOVE_EXT)), RESOURCETYPE_TEXTURE);
+		IStandard->base.pIF->pRes->GetResource(res, *name, RESOURCETYPE_TEXTURE);
+
 		IStandard->base.pIF->Res()->Lock(res.m_pResBase, 0);
 	}
 }
 
-inline void TWeatherFXTextures::Precache(TResource<TRndTexture>& res, TString& name) // STUB: SHH 0x10368ac0 // The filename temporary and resource accessor occupy different slots.
+inline void TWeatherFXTextures::Precache(TResource<TRndTexture>& res, TString& name) // FUNCTION: SHH 0x10368ac0
 {
 	if (!name.IsEmpty())
 	{
-		const TFileName filename(name, LOWERCASE);
-		res.m_pResBase = IStandard->base.pIF->Res()->PreCache(TIDString(filename.GetFile(REMOVE_EXT)), RESOURCETYPE_TEXTURE, 0);
+		IStandard->base.pIF->pRes->PreCache(res, name, RESOURCETYPE_TEXTURE);
+
 	}
 }
 
-inline void TWeatherFXTextures::LockResources() // STUB: SHH 0x10368820 // Retail reserves more stack space around the texture-lock calls.
+inline void TWeatherFXTextures::LockResources() // FUNCTION: SHH 0x10368820
 {
 	Mem_PushCategory("Weather Textures", MEMORYGROUP_FX_UI);
 	ToAllTextures(Lock);
@@ -133,7 +133,7 @@ inline void TWeatherFXTextures::LockResources() // STUB: SHH 0x10368820 // Retai
 
 #include "../../../Slayer/Engine/eGraphics/Components/rndWeatherMgr.h"
 
-inline void TWeatherFXTextures::PreCacheResources() // STUB: SHH 0x10368a70 // Retail reserves more stack space around the texture and fog precache calls.
+inline void TWeatherFXTextures::PreCacheResources() // FUNCTION: SHH 0x10368a70
 {
 	ToAllTextures(Precache);
 	g_pRndWeatherMgr->GetFogManager().PreCache();

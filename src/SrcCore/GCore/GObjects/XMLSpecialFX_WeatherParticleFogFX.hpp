@@ -46,7 +46,7 @@ inline TXMLSpecialFX* TWeatherParticleFogFX::CreateCopy() // FUNCTION: SHH 0x103
 	return pNewFx;
 }
 
-inline void TWeatherParticleFogFX::LockResources() // STUB: SHH 0x10369b60 // Retail reserves additional stack space around the resource calls.
+inline void TWeatherParticleFogFX::LockResources() // FUNCTION: SHH 0x10369b60
 {
 	if (m_textureFilename.IsEmpty())
 		return;
@@ -55,7 +55,7 @@ inline void TWeatherParticleFogFX::LockResources() // STUB: SHH 0x10369b60 // Re
 	Mem_PopCategory("Weather Textures");
 }
 
-inline void TWeatherParticleFogFX::PreCacheResources() // STUB: SHH 0x10369c00 // Retail reserves additional stack space around the texture precache call.
+inline void TWeatherParticleFogFX::PreCacheResources() // FUNCTION: SHH 0x10369c00
 {
 	if (m_textureFilename.IsEmpty())
 		return;
