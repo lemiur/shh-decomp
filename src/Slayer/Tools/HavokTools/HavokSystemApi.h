@@ -134,8 +134,8 @@ public:
 	void deallocateChunk(void* p, int nbytes, HK_MEMORY_CLASS cl);
 	void* allocate(int nbytes, HK_MEMORY_CLASS cl);
 	void deallocate(void* p);
-	void* allocateChunkConstSize(int, HK_MEMORY_CLASS);
-	void deallocateChunkConstSize(void*, int, HK_MEMORY_CLASS);
+	inline void* allocateChunkConstSize(int nbytes, HK_MEMORY_CLASS cl);
+	inline void deallocateChunkConstSize(void* p, int nbytes, HK_MEMORY_CLASS cl);
 	void* allocateStack(int);
 	void shrinkAllocatedStack(void* ptr, int nbytesin);
 	void deallocateStack(void*);
@@ -193,8 +193,8 @@ public:
 	        MAX_FREELIST = 0xFFFFFFF,
 	    };
 	    FreeList();
-	    void put(void*);
-	    void* get();
+	    void put(void* p) { m_numElem++; FreeElem* fl = static_cast<FreeElem*>(p); fl->m_next = m_head; m_head = fl; }
+	    void* get() { FreeElem* p = m_head; if (p) { m_numElem--; m_head = m_head->m_next; return p; } return 0; }
 	    struct FreeElem {
 	        hkThreadMemory::FreeList::FreeElem* m_next;
 	    };
@@ -206,6 +206,24 @@ public:
 	char m_small_size_to_row_lut[513];
 	int m_large_size_to_row_lut[8];
 };
+
+inline void* hkThreadMemory::allocateChunkConstSize(int nbytes, HK_MEMORY_CLASS cl)
+{
+	int rowIndex = constSizeToRow(nbytes);
+	void* ptr = m_free_list[rowIndex].get();
+	if (ptr)
+		return ptr;
+	return onRowEmpty(rowIndex);
+}
+
+inline void hkThreadMemory::deallocateChunkConstSize(void* p, int nbytes, HK_MEMORY_CLASS cl)
+{
+	int rowIndex = constSizeToRow(nbytes);
+	if (m_free_list[rowIndex].m_numElem >= m_maxNumElemsOnFreeList)
+		onRowFull(rowIndex, p);
+	else
+		m_free_list[rowIndex].put(p);
+}
 
 class hkLimitedMemoryListener
 {
