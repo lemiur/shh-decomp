@@ -1627,9 +1627,22 @@ void TRndClothMesh::ApplyTriangleTaperedCapsuleConstraints() // FUNCTION: SHH 0x
 
 
 
-void TRndClothMesh::ApplyExternalTaperedCapsuleConstraints() // STUB: SHH 0x111623a0
+void TRndClothMesh::ApplyExternalTaperedCapsuleConstraints() // STUB: SHH 0x111623a0 // 189/217B: TRndClothMeshTaperedCapsule needs 16-byte alignment (and esp, -16).
 {
-	// Pending the PC SIMD implementation of this cloth operation.
+	for (unsigned int i = 0; i < m_numOfExternalTaperedCapsules; ++i)
+	{
+		TRndClothMeshExternalTaperedCapsule* pExt = &m_externalTaperedCapsules[i];
+		TRndClothMeshTaperedCapsule capsule;
+		capsule.m_center0X = pExt->m_currentPosition0.x;
+		capsule.m_center0Y = pExt->m_currentPosition0.y;
+		capsule.m_center0Z = pExt->m_currentPosition0.z;
+		capsule.m_center1X = pExt->m_currentPosition1.x;
+		capsule.m_center1Y = pExt->m_currentPosition1.y;
+		capsule.m_center1Z = pExt->m_currentPosition1.z;
+		capsule.m_radius0 = pExt->m_radius0;
+		capsule.m_radius1 = pExt->m_radius1;
+		ApplyTriangleTaperedCapsuleConstraintPrivate(&capsule);
+	}
 
 
 
@@ -1680,9 +1693,23 @@ void TRndClothMesh::ApplyExternalTaperedCapsuleConstraints() // STUB: SHH 0x1116
 
 
 
-void TRndClothMesh::ApplyEdgeConstraints() // STUB: SHH 0x11162480
+void TRndClothMesh::ApplyEdgeConstraints() // FUNCTION: SHH 0x11162480
 {
-	// Pending the PC SIMD implementation of this cloth operation.
+	for (unsigned int i = 0; i < m_numOfEdgeConstraints; ++i)
+	{
+		TRndClothMeshConstraint* pConstraint = &m_pEdgeConstraints[i];
+		TRndClothMeshVector* pV0 = &m_pNewPositions[pConstraint->m_index0];
+		TRndClothMeshVector* pV1 = &m_pNewPositions[pConstraint->m_index1];
+		TRndClothMeshVector delta = *pV1 - *pV0;
+		float deltaLen = delta.Length();
+		float restLen = pConstraint->m_distance;
+		if (deltaLen > 0.0)
+		{
+			float diff = static_cast<float>((static_cast<double>(deltaLen) - static_cast<double>(restLen)) / static_cast<double>(deltaLen));
+			*pV0 += (delta * static_cast<float>(diff * 0.5)) * pConstraint->m_bias0;
+			*pV1 -= (delta * static_cast<float>(diff * 0.5)) * pConstraint->m_bias1;
+		}
+	}
 
 
 
@@ -1813,9 +1840,40 @@ void TRndClothMesh::ApplyEdgeConstraints() // STUB: SHH 0x11162480
 
 
 
-void TRndClothMesh::ApplyBoundConstraints() // STUB: SHH 0x111628a0
+void TRndClothMesh::ApplyBoundConstraints() // FUNCTION: SHH 0x111628a0
 {
-	// Pending the PC SIMD implementation of this cloth operation.
+	for (unsigned int i = 0; i < m_numOfBoundConstraints; ++i)
+	{
+		TRndClothMeshConstraint* pConstraint = &m_pBoundConstraints[i];
+		TRndClothMeshVector* pPos0 = &m_pNewPositions[pConstraint->m_index0];
+		TRndClothMeshVector* pPos1 = &m_pNewPositions[pConstraint->m_index1];
+		TRndClothMeshVector* pNorm0 = &m_pNormals[pConstraint->m_index0];
+		TRndClothMeshVector* pNorm1 = &m_pNormals[pConstraint->m_index1];
+		TRndClothMeshVector* pTang0 = &m_pTangents[pConstraint->m_index0];
+		TRndClothMeshVector* pTang1 = &m_pTangents[pConstraint->m_index1];
+		TRndClothMeshVector* pBita0 = &m_pBitangents[pConstraint->m_index0];
+		TRndClothMeshVector* pBita1 = &m_pBitangents[pConstraint->m_index1];
+
+		TRndClothMeshVector vPos;
+		MVectorLerp(vPos, *pPos0, *pPos1, 0.5f);
+		*pPos0 = vPos;
+		*pPos1 = vPos;
+
+		TRndClothMeshVector vNorm;
+		TRndClothMeshVector vTang;
+		TRndClothMeshVector vBita;
+		MVectorLerp(vNorm, *pNorm0, *pNorm1, 0.5f);
+		MVectorLerp(vTang, *pTang0, *pTang1, 0.5f);
+		MVectorLerp(vBita, *pBita0, *pBita1, 0.5f);
+
+		*pNorm0 = vNorm;
+		*pNorm1 = vNorm;
+		// Original bug: writes bitangent lerp to tangents and tangent lerp to bitangents.
+		*pTang0 = vBita;
+		*pTang1 = vBita;
+		*pBita0 = vTang;
+		*pBita1 = vTang;
+	}
 
 
 
@@ -1875,9 +1933,23 @@ void TRndClothMesh::ApplyBoundConstraints() // STUB: SHH 0x111628a0
 
 
 
-void TRndClothMesh::ApplyStiffConstraints() // STUB: SHH 0x11162680
+void TRndClothMesh::ApplyStiffConstraints() // FUNCTION: SHH 0x11162680
 {
-	// Pending the PC SIMD implementation of this cloth operation.
+	for (unsigned int i = 0; i < m_numOfStiffConstraints; ++i)
+	{
+		TRndClothMeshConstraint* pConstraint = &m_pStiffConstraints[i];
+		TRndClothMeshVector* pV0 = &m_pNewPositions[pConstraint->m_index0];
+		TRndClothMeshVector* pV1 = &m_pNewPositions[pConstraint->m_index1];
+		TRndClothMeshVector delta = *pV1 - *pV0;
+		float deltaLen = delta.Length();
+		float restLen = pConstraint->m_distance;
+		if (deltaLen > 0.0 && deltaLen < restLen)
+		{
+			float diff = static_cast<float>((static_cast<double>(deltaLen) - static_cast<double>(restLen)) / static_cast<double>(deltaLen));
+			*pV0 += (delta * static_cast<float>(diff * 0.5)) * pConstraint->m_bias0;
+			*pV1 -= (delta * static_cast<float>(diff * 0.5)) * pConstraint->m_bias1;
+		}
+	}
 
 
 
