@@ -56,7 +56,7 @@ bool WVectorList::Equal(TVector& p1, TVector& p2) // FUNCTION: SHH 0x10f3f530
 
 }
 
-inline void WVectorList::RemoveSamePositionFromList(unsigned int* nVectors) // STUB: SHH 0x10f3f3d0 // Open. The walk agrees in shape, but copying the vector emits different instructions.
+inline void WVectorList::RemoveSamePositionFromList(unsigned int* nVectors) // FUNCTION: SHH 0x10f3f3d0
 {
 	WVectorList* tail = m_next;
 	WVectorList* previous = this;
@@ -71,7 +71,7 @@ inline void WVectorList::RemoveSamePositionFromList(unsigned int* nVectors) // S
 
 
 
-		TVector p = previous->m_p;
+		TVector p; p = previous->m_p;
 
 		unsigned int count = 0;
 		while (next && count < 300)
@@ -635,8 +635,78 @@ void TWeatherGrid::AddSurface(TVector* vertexList, unsigned int numVerts, unsign
 
 
 
-void* TWeatherGrid::TessilateTri(void* vList, unsigned int* nVectors) // STUB: SHH 0x10f3c9e0 // Open. The triangle subdivision rules and list mutation still need reconstruction.
+void* TWeatherGrid::TessilateTri(void* vList, unsigned int* nVectors) // FUNCTION: SHH 0x10f3c9e0
 {
+	WVectorList* list = reinterpret_cast<WVectorList*>(vList);
+	TVector t1; t1 = list->m_p;
+	list = list->m_next;
+	TVector t2; t2 = list->m_p;
+	list = list->m_next;
+	TVector t3; t3 = list->m_p;
+	float d1 = (t1 - t2).Length();
+	float d2 = (t1 - t3).Length();
+	float d3 = (t2 - t3).Length();
+	if (d1 <= 15.0 && d2 <= 15.0 && d3 <= 15.0)
+		return list;
+	TVector edge[2];
+	TVector min = t1;
+	TVector max = t1;
+	if (min.x > t2.x) min.x = t2.x;
+	if (min.y > t2.y) min.y = t2.y;
+	if (min.z > t2.z) min.z = t2.z;
+	if (min.x > t3.x) min.x = t3.x;
+	if (min.y > t3.y) min.y = t3.y;
+	if (min.z > t3.z) min.z = t3.z;
+	if (max.x < t2.x) max.x = t2.x;
+	if (max.y < t2.y) max.y = t2.y;
+	if (max.z < t2.z) max.z = t2.z;
+	if (max.x < t3.x) max.x = t3.x;
+	if (max.y < t3.y) max.y = t3.y;
+	if (max.z < t3.z) max.z = t3.z;
+	TVector top;
+	float maxLen;
+	if (d1 <= d2 && d1 <= d3) { edge[0] = t1; edge[1] = t2; top = t3; maxLen = d1; }
+	else if (d2 <= d1 && d2 <= d3) { edge[0] = t1; edge[1] = t3; top = t2; maxLen = d2; }
+	else { edge[0] = t2; edge[1] = t3; top = t1; maxLen = d3; }
+	int nEdge = static_cast<int>(maxLen / 15.0 - 1.0);
+	TVector* edgePoints = new TVector[nEdge + 2];
+	edgePoints[0] = edge[0];
+	edgePoints[1] = edge[1];
+	if (nEdge >= 1)
+	{
+		unsigned int dist = 15;
+		TVector dir = edge[1] - edge[0];
+		dir.Normalize();
+		for (unsigned int i = 0; i < static_cast<unsigned int>(nEdge); i++)
+		{
+			edgePoints[i + 2] = edge[0] + dir * static_cast<float>(dist);
+			dist += 15;
+			if (dist >= maxLen)
+				break;
+		}
+	}
+	unsigned int numEdgePoints = nEdge + 2;
+	int skip = 0;
+	for (unsigned int i = 0; i < numEdgePoints; i++)
+	{
+		TVector dir = top - edgePoints[i];
+		unsigned int l = static_cast<unsigned int>(dir.Length());
+		int nSteps = l / 15 - 1;
+		if (nSteps >= 1)
+		{
+			dir.Normalize();
+			unsigned int dist;
+			if (i < 2)
+				dist = 15;
+			else
+				dist = 0;
+			int done = 0;
+			for (unsigned int j = 0; j < static_cast<unsigned int>(nSteps) && !done; j++)
+			{
+				if (!skip)
+				{
+					TVector v = edgePoints[i] + dir * static_cast<float>(dist);
+					if (v.x < min.x || v.z < min.z)
 
 
 
@@ -677,102 +747,32 @@ void* TWeatherGrid::TessilateTri(void* vList, unsigned int* nVectors) // STUB: S
 
 
 
+						ASSERT(0);
+					if (v.x > max.x || v.z > max.z)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return vList;
+						ASSERT(0);
+					list->m_next = new WVectorList(v);
+					list = list->m_next;
+					(*nVectors)++;
+				}
+				dist += 15;
+				if (dist >= l)
+					done = 1;
+				skip = !skip;
+			}
+		}
+	}
+	return list;
 }
+
+
+
+
+
+
+
 
 bool TWeatherGridCeilingSurface::Construct(TVector* pList, unsigned int nPoints) // FUNCTION: SHH 0x10f3f6a0
 {
