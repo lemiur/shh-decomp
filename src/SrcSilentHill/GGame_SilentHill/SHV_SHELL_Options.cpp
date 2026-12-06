@@ -1,5 +1,6 @@
 // include: c:\slayer\pc\slayer\stdos
 #include "SHV_SHELL_Options.h"
+#include "SHV_ControllerRemap.h"
 #include "SHV_SHELL_GameScript.h"
 #include "../../SrcCore/GCore/IUIManager.h"
 #include "../../Slayer/Engine/eGraphics/platform_specific/dx9/RndDriver_DX9.hpp"
@@ -556,6 +557,136 @@ void _UI::TUIVideoScript::UpdateText() // FUNCTION: SHH 0x10daf990
 		pScreenItem->SetText(TIDStringLiteral("IDS_SHELL_QUALITY_MEDIUM"));
 	else
 		pScreenItem->SetText(TIDStringLiteral("IDS_SHELL_QUALITY_HIGH"));
+}
+
+void _UI::TUIControlsScript::UpdateText() // FUNCTION: SHH 0x10db1c30
+{
+	static const TIDString s_bindTextNames[24] = {
+		TIDStringLiteral("MoveForwardBindText"),
+		TIDStringLiteral("MoveBackBindText"),
+		TIDStringLiteral("StrafeRightBindText"),
+		TIDStringLiteral("StrafeLeftBindText"),
+		TIDStringLiteral("UseBindText"),
+		TIDStringLiteral("TargetBindText"),
+		TIDStringLiteral("LightAttackBindText"),
+		TIDStringLiteral("HeavyAttackBindText"),
+		TIDStringLiteral("DodgeBindText"),
+		TIDStringLiteral("ReloadBindText"),
+		TIDStringLiteral("NextWeaponBindText"),
+		TIDStringLiteral("PrevWeaponBindText"),
+		TIDStringLiteral("WeaponsBindText"),
+		TIDStringLiteral("InventoryBindText"),
+		TIDStringLiteral("MapBindText"),
+		TIDStringLiteral("FlashlightBindText"),
+		TIDStringLiteral("LookBindText"),
+		TIDStringLiteral("LookUpBindText"),
+		TIDStringLiteral("LookDownBindText"),
+		TIDStringLiteral("TurnLeftBindText"),
+		TIDStringLiteral("TurnRightBindText"),
+		TIDStringLiteral("WalkBindText"),
+		TIDStringLiteral("PauseBindText"),
+		TIDStringLiteral("FireBindText"),
+	};
+	static const unsigned char s_commands[24] = {
+		0, 1, 3, 2, 34, 7, 5, 4, 6, 63, 29, 28,
+		10, 8, 9, 26, 68, 91, 92, 89, 90, 11, 22, 24,
+	};
+	const int kNumCommands = 24;
+	TInputStream* pStream = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetInputStream(IStandard->base.pIF->pDynamicParams->inputstream);
+	if (!pStream)
+		return;
+	unsigned char device = 3;
+	unsigned char devIdx = 0xff;
+	unsigned char eObject = 3;
+	for (int i = 0; i < kNumCommands; ++i)
+	{
+		TUINonLocalizedTextScreenItem* pText = rtti_cast<TUINonLocalizedTextScreenItem>(
+			GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(
+				GetScriptInterface()->GetManager()->GetScreenList()->GetCurrentScreen()->GetName())->GetScreenItem(s_bindTextNames[i]));
+		if (pText)
+		{
+			unsigned char binding;
+			unsigned char cmd = s_commands[i];
+			if ((cmd == 0x59 || cmd == 0x5a) && !IStandard->base.pIF->pStaticParams->totallySweetHack_CamX)
+				cmd = 0x13;
+			if ((cmd == 0x5b || cmd == 0x5c) && !IStandard->base.pIF->pStaticParams->totallySweetHack_CamY)
+				cmd = 0x14;
+			binding = static_cast<ISilentHillControllerRemapManager*>(ISilentHillControllerRemapManager::GetSingleton())->GetCurrentBinding(m_controllerType, cmd, device, devIdx, eObject);
+			pText->SetNonLocalizedText(TString(static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetPrettyObjectBindString(eObject, binding)));
+			if (m_bPolling && m_polledCommand == s_commands[i])
+				pText->SetTextColorName(TIDStringLiteral("Green"));
+			else
+				pText->SetTextColorName(TIDStringLiteral("InventoryYellow"));
+		}
+	}
+}
+
+void _UI::TUIControlsScript::RemapCommandWithBinding(unsigned char command, unsigned char device, unsigned char deviceIndex, unsigned char object, unsigned char binding) // FUNCTION: SHH 0x10db2250
+{
+	if (device != 3)
+	{
+		if (command == 0x59 || command == 0x5a)
+		{
+			if (object == 1)
+			{
+				IStandard->base.pIF->pStaticParams->totallySweetHack_CamX = false;
+				command = 0x13;
+				RemapCommandWithBinding(0x59, 3, 0, 0, 0);
+				RemapCommandWithBinding(0x5a, 3, 0, 0, 0);
+			}
+			else
+			{
+				IStandard->base.pIF->pStaticParams->totallySweetHack_CamX = true;
+			}
+		}
+		if (command == 0x5b || command == 0x5c)
+		{
+			if (object == 1)
+			{
+				IStandard->base.pIF->pStaticParams->totallySweetHack_CamY = false;
+				command = 0x14;
+				RemapCommandWithBinding(0x5b, 3, 0, 0, 0);
+				RemapCommandWithBinding(0x5c, 3, 0, 0, 0);
+			}
+			else
+			{
+				IStandard->base.pIF->pStaticParams->totallySweetHack_CamY = true;
+			}
+		}
+	}
+	static_cast<ISilentHillControllerRemapManager*>(ISilentHillControllerRemapManager::GetSingleton())->RemapCommand(m_controllerType, command, device, deviceIndex, object, binding);
+	UpdateText();
+	if (m_controllerType == 1)
+	{
+		static const unsigned char s_linkedCommands[11][4] = {
+			{ 0, 44, 93, 93 },
+			{ 1, 45, 93, 93 },
+			{ 3, 43, 93, 93 },
+			{ 2, 42, 93, 93 },
+			{ 34, 46, 93, 93 },
+			{ 4, 54, 93, 93 },
+			{ 6, 49, 93, 93 },
+			{ 10, 50, 93, 93 },
+			{ 8, 51, 93, 93 },
+			{ 9, 55, 93, 93 },
+			{ 22, 48, 69, 93 },
+		};
+		const int kMaxLinked = 3;
+		const int kNumRows = 11;
+		for (int i = 0; i < kNumRows; ++i)
+		{
+			if (command == s_linkedCommands[i][0])
+			{
+				for (int j = 1; j < kMaxLinked + 1; ++j)
+				{
+					if (s_linkedCommands[i][j] != 0x5d)
+					{
+						static_cast<ISilentHillControllerRemapManager*>(ISilentHillControllerRemapManager::GetSingleton())->RemapCommand(m_controllerType, s_linkedCommands[i][j], device, deviceIndex, object, binding);
+					}
+				}
+			}
+		}
+	}
 }
 
 // Compiler-generated in this object:

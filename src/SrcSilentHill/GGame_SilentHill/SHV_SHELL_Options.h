@@ -143,6 +143,7 @@ private:
 	bool m_bPolling;
 	unsigned char m_polledCommand;
 	float m_pollDelay;
+	unsigned char m_controllerType;
 };
 
 struct TUIStartScript : public TUISilentHillScript
