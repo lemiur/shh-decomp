@@ -166,7 +166,7 @@ public:
 	void SetFarClip(const float infar);
 	void SetNearAndFarClip(const float innear, const float infar)
 	{
-		if (m_projection.m_near > infar)
+		if (infar < m_projection.m_near)
 		{
 			_SetNearClip(innear);
 			_SetFarClip(infar);
@@ -189,7 +189,7 @@ public:
 			AllocID();
 		return static_cast<unsigned char>(m_pCamID->m_val);
 	}
-	float GetAspectRatio() const;
+	float GetAspectRatio() const { return m_projection.m_aspect; }
 	void GetDepthMinMax(float& zmin, float& zmax) const;
 	bool IsOrthogonal() const;
 	bool IsProjector() const { return (m_usageFlags & RND_CAMERA_PROJECTOR) != 0; }

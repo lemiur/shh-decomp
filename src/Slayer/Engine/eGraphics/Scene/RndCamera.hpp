@@ -142,7 +142,7 @@ public:
 	float GetDepthBias() const { return m_depthBias; }
 	float GetSlopeBias() const;
 	void GetViewportDepthScaleAndOffset(float&, float&);
-	const TColor& GetClearColor();
+	const TColor& GetClearColor() { return m_clearColour; }
 	bool ProjectAndClip(float&, TRectangle&, const TArray<TVector>&, TRectangle&, const bool);
 	bool ProjectWorld2Screen(TVector2& screenPoint, const TVector& worldPoint, const bool ignoreFrustrum);
 	void ProjectScreen2World(TVector& worldPoint, const TVector2& screenPoint, const bool clipNearDepth, const float depth);
