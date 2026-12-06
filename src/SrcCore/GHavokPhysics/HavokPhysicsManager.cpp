@@ -282,9 +282,9 @@ void physics::TPhysicsManager::RegisterRep(physics::TCollisionRep* rep) // FUNCT
 	++nextId;
 	m_instanceTable.Insert(rep->m_id, rep);
 }
-void physics::TPhysicsManager::UnregisterRep(physics::TCollisionRep* rep) // STUB: SHH 0x10f957e0 // Retail calls THash::Remove. The shared definition expands inline.
+void physics::TPhysicsManager::UnregisterRep(physics::TCollisionRep* rep) // FUNCTION: SHH 0x10f957e0
 {
-	m_instanceTable.Remove(rep->GetID());
+	m_instanceTable.Remove(rep->m_id);
 }
 
 void physics::TPhysicsManager::MoveToActiveList(physics::TPhantom* pPhantom) // FUNCTION: SHH 0x10f95810
