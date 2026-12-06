@@ -1436,24 +1436,21 @@ const char* TGameDecalsXMLPreCacher::TSurface::XML_GetInstName() const // FUNCTI
 {
 	return XML_GetName();
 }
-inline void TGameDecalsXMLPreCacher::TSurface::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x102039b0
+inline void TGameDecalsXMLPreCacher::TSurface::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102039b0
 {
 	TArray<TString> list;
 	f.XML_ChildValueList("Material", list);
 	for (int i = 0; i < list.Length(); ++i)
-		IStandard->base.pIF->pRes->PreCache(TFileName(list[i], LOWERCASE), RESOURCETYPE_MATERIAL, 0);
+		IStandard->base.pIF->pRes->PreCache(list[i], RESOURCETYPE_MATERIAL, 0);
 	list.Clear();
 	f.XML_ChildValueList("ImpactParticleFXID", list);
 	for (int i = 0; i < list.Length(); ++i)
-	{
-		TIDString fxID(list[i]);
-		IStandard->base.pIF->pRes->PreCache(TFileName(IFXHandleManager::GetStringTable()->GetGroupFilePath(fxID), LOWERCASE), RESOURCETYPE_PARTICLE_GROUP, 0);
-	}
+		IStandard->base.pIF->pRes->PreCache(IFXHandleManager::GetStringTable()->GetGroupFilePath(TIDString(list[i])), RESOURCETYPE_PARTICLE_GROUP, 0);
 	list.Clear();
 }
 inline TGameDecalsXMLPreCacher::TSurface* TGameDecalsXMLPreCacher::TSurfaceController::operator()(TXMLPropertyFormatter& f, const char* name) const
 {
-	if (StrICmp(name, TSurface::XML_GetName()) == 0)
+	if (StrICmp(name, TSurface::XML_GetName()) == 0 || StrICmp(name, "Defaults") == 0)
 	{
 		TSurface temp;
 		temp.XML_Serialize(f);
@@ -1505,40 +1502,34 @@ TGameDecalsXMLPreCacher::~TGameDecalsXMLPreCacher() // FUNCTION: SHH 0x101f50c0
 
 
 
-inline void TProjectilePreCacher::TPrimaryBlast::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10201f70
+inline void TProjectilePreCacher::TPrimaryBlast::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10201f70
 {
 	TString explosionFX;
 	f.XML_Attr("ExplosionFX", explosionFX);
-	if (explosionFX.Length())
-	{
-		TIDString fxID(explosionFX);
-		IStandard->base.pIF->pRes->PreCache(TFileName(IFXHandleManager::GetStringTable()->GetGroupFilePath(fxID), LOWERCASE), RESOURCETYPE_PARTICLE_GROUP, 0);
-	}
+	if (!explosionFX.IsEmpty())
+		IStandard->base.pIF->pRes->PreCache(IFXHandleManager::GetStringTable()->GetGroupFilePath(TIDString(explosionFX)), RESOURCETYPE_PARTICLE_GROUP, 0);
 }
 inline void TProjectilePreCacher::TExplosiveInfo::XML_Serialize(TXMLPropertyFormatter& f)
 {
 	TPrimaryBlast primaryBlast;
 	f.XML_Element("PrimaryBlast", primaryBlast, 0, "id");
 }
-inline void TProjectilePreCacher::TRoundInformation::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10201860
+inline void TProjectilePreCacher::TRoundInformation::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10201860
 {
 	TExplosiveInfo explosiveInfo;
 	TString string;
 	f.XML_Attr("Mesh", string);
-	if (string.Length())
-		IStandard->base.pIF->pRes->PreCache(TFileName(string, LOWERCASE), RESOURCETYPE_MODEL, 0);
+	if (!string.IsEmpty())
+		IStandard->base.pIF->pRes->PreCache(string, RESOURCETYPE_MODEL, 0);
 	string.Empty();
 	f.XML_Attr("TrailFX", string);
-	if (string.Length())
-	{
-		TIDString fxID(string);
-		IStandard->base.pIF->pRes->PreCache(TFileName(IFXHandleManager::GetStringTable()->GetGroupFilePath(fxID), LOWERCASE), RESOURCETYPE_PARTICLE_GROUP, 0);
-	}
+	if (!string.IsEmpty())
+		IStandard->base.pIF->pRes->PreCache(IFXHandleManager::GetStringTable()->GetGroupFilePath(TIDString(string)), RESOURCETYPE_PARTICLE_GROUP, 0);
 	f.XML_Element("ExplosiveInfo", explosiveInfo, 0, "id");
 	string.Empty();
 	f.XML_Attr("TracerTexture", string);
-	if (string.Length())
-		IStandard->base.pIF->pRes->PreCache(TFileName(string, LOWERCASE), RESOURCETYPE_TEXTURE, 0);
+	if (!string.IsEmpty())
+		IStandard->base.pIF->pRes->PreCache(string, RESOURCETYPE_TEXTURE, 0);
 }
 
 
@@ -1592,21 +1583,27 @@ const char* TSurfacePropsPreCacher::TBasePropertyGroupPreCache::THavokFaceProper
 {
 	return XML_GetName();
 }
-inline void TSurfacePropsPreCacher::TBasePropertyGroupPreCache::THavokFacePropertyPreCache::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10200260
+inline void TSurfacePropsPreCacher::TBasePropertyGroupPreCache::THavokFacePropertyPreCache::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10200260
 {
-	TIDString bulletImpactVFX, shotgunImpactVFX, rifleImpactVFX, laserImpactVFX;
-	f.XML_Attr("bulletImpactVFX", bulletImpactVFX);
-	f.XML_Attr("shotgunImpactVFX", shotgunImpactVFX);
-	f.XML_Attr("rifleImpactVFX", rifleImpactVFX);
-	f.XML_Attr("laserImpactVFX", laserImpactVFX);
-	if (!bulletImpactVFX.IsEmpty())
-		IFXHandleManager::PreCacheEffect(bulletImpactVFX);
-	if (!shotgunImpactVFX.IsEmpty())
-		IFXHandleManager::PreCacheEffect(shotgunImpactVFX);
-	if (!rifleImpactVFX.IsEmpty())
-		IFXHandleManager::PreCacheEffect(rifleImpactVFX);
-	if (!laserImpactVFX.IsEmpty())
-		IFXHandleManager::PreCacheEffect(laserImpactVFX);
+	TIDString m_idsBulletImpactVFX;
+	TIDString m_idsShotgunImpactVFX;
+	TIDString m_idsRifleImpactVFX;
+	TIDString m_idsLaserImpactVFX;
+	f.XML_Attr("bulletImpactVFX", m_idsBulletImpactVFX);
+	f.XML_Attr("shotgunImpactVFX", m_idsShotgunImpactVFX);
+	f.XML_Attr("rifleImpactVFX", m_idsRifleImpactVFX);
+	f.XML_Attr("laserImpactVFX", m_idsLaserImpactVFX);
+	if (f.XML_IsReading())
+	{
+		if (!m_idsBulletImpactVFX.IsEmpty())
+			IFXHandleManager::PreCacheEffect(TIDString(m_idsBulletImpactVFX));
+		if (!m_idsShotgunImpactVFX.IsEmpty())
+			IFXHandleManager::PreCacheEffect(TIDString(m_idsShotgunImpactVFX));
+		if (!m_idsRifleImpactVFX.IsEmpty())
+			IFXHandleManager::PreCacheEffect(TIDString(m_idsRifleImpactVFX));
+		if (!m_idsLaserImpactVFX.IsEmpty())
+			IFXHandleManager::PreCacheEffect(TIDString(m_idsLaserImpactVFX));
+	}
 }
 
 
@@ -1619,7 +1616,7 @@ inline void TSurfacePropsPreCacher::TBasePropertyGroupPreCache::THavokFaceProper
 
 
 
-inline TSurfacePropsPreCacher::TBasePropertyGroupPreCache::THavokFacePropertyPreCache* TSurfacePropsPreCacher::TBasePropertyGroupPreCache::TBasePropertyControllerPreCache::operator()(TXMLPropertyFormatter& f, const char* name) const // STUB: SHH 0x102001b0 // Verify the allocation and virtual table initialization.
+inline TSurfacePropsPreCacher::TBasePropertyGroupPreCache::THavokFacePropertyPreCache* TSurfacePropsPreCacher::TBasePropertyGroupPreCache::TBasePropertyControllerPreCache::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x102001b0
 {
 	if (StrICmp(name, THavokFacePropertyPreCache::XML_GetName()) == 0)
 	{
@@ -1969,11 +1966,11 @@ template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TGameDecalsXMLPreC
 // STUB: SHH 0x101ff9d0 ??$Serialize@UTSurfacePropsPreCacher@@@TXMLPropertyFormatter@@AAEXPBDAAUTSurfacePropsPreCacher@@AAUTArchive@@@Z
 // FUNCTION: SHH 0x101ffb30 ??$XML_ElementInstanceList@UTBasePropertyGroupPreCache@TSurfacePropsPreCacher@@UTPropertyGroupControllerPreCache@2@@TXMLPropertyFormatter@@QAEXABUTPropertyGroupControllerPreCache@TSurfacePropsPreCacher@@AAU?$TArray@PAUTBasePropertyGroupPreCache@TSurfacePropsPreCacher@@@@H@Z
 // FUNCTION: SHH 0x101ffc90 ??$XML_ElementInstanceList@UTBasePropertyGroupPreCache@TSurfacePropsPreCacher@@UTPropertyGroupControllerPreCache@2@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTPropertyGroupControllerPreCache@TSurfacePropsPreCacher@@AAU?$TArray@PAUTBasePropertyGroupPreCache@TSurfacePropsPreCacher@@@@H@Z
-// STUB: SHH 0x101fff40 ??$XML_ElementInstanceList@UTHavokFacePropertyPreCache@TBasePropertyGroupPreCache@TSurfacePropsPreCacher@@UTBasePropertyControllerPreCache@23@@TXMLPropertyFormatter@@QAEXABUTBasePropertyControllerPreCache@TBasePropertyGroupPreCache@TSurfacePropsPreCacher@@AAU?$TArray@PAUTHavokFacePropertyPreCache@TBasePropertyGroupPreCache@TSurfacePropsPreCacher@@@@H@Z
-// STUB: SHH 0x102000a0 ??$XML_ElementInstanceList@UTHavokFacePropertyPreCache@TBasePropertyGroupPreCache@TSurfacePropsPreCacher@@UTBasePropertyControllerPreCache@23@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTBasePropertyControllerPreCache@TBasePropertyGroupPreCache@TSurfacePropsPreCacher@@AAU?$TArray@PAUTHavokFacePropertyPreCache@TBasePropertyGroupPreCache@TSurfacePropsPreCacher@@@@H@Z
-// STUB: SHH 0x10200590 ??$XML_ElementInstanceList@UTHavokFacePropertyPreCache@TBasePropertyGroupPreCache@TSurfacePropsPreCacher@@UTBasePropertyControllerPreCache@23@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTBasePropertyControllerPreCache@TBasePropertyGroupPreCache@TSurfacePropsPreCacher@@AAU?$TArray@PAUTHavokFacePropertyPreCache@TBasePropertyGroupPreCache@TSurfacePropsPreCacher@@@@H@Z
-// STUB: SHH 0x102006c0 ??$XML_ElementInstanceList@UTHavokFacePropertyPreCache@TBasePropertyGroupPreCache@TSurfacePropsPreCacher@@UTBasePropertyControllerPreCache@23@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTBasePropertyControllerPreCache@TBasePropertyGroupPreCache@TSurfacePropsPreCacher@@AAU?$TArray@PAUTHavokFacePropertyPreCache@TBasePropertyGroupPreCache@TSurfacePropsPreCacher@@@@H@Z
-// STUB: SHH 0x102008e0 ??$XML_ElementInstanceList@UTHavokFacePropertyPreCache@TBasePropertyGroupPreCache@TSurfacePropsPreCacher@@UTBasePropertyControllerPreCache@23@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTBasePropertyControllerPreCache@TBasePropertyGroupPreCache@TSurfacePropsPreCacher@@AAU?$TArray@PAUTHavokFacePropertyPreCache@TBasePropertyGroupPreCache@TSurfacePropsPreCacher@@@@H@Z
+// FUNCTION: SHH 0x101fff40 ??$XML_ElementInstanceList@UTHavokFacePropertyPreCache@TBasePropertyGroupPreCache@TSurfacePropsPreCacher@@UTBasePropertyControllerPreCache@23@@TXMLPropertyFormatter@@QAEXABUTBasePropertyControllerPreCache@TBasePropertyGroupPreCache@TSurfacePropsPreCacher@@AAU?$TArray@PAUTHavokFacePropertyPreCache@TBasePropertyGroupPreCache@TSurfacePropsPreCacher@@@@H@Z
+// FUNCTION: SHH 0x102000a0 ??$XML_ElementInstanceList@UTHavokFacePropertyPreCache@TBasePropertyGroupPreCache@TSurfacePropsPreCacher@@UTBasePropertyControllerPreCache@23@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTBasePropertyControllerPreCache@TBasePropertyGroupPreCache@TSurfacePropsPreCacher@@AAU?$TArray@PAUTHavokFacePropertyPreCache@TBasePropertyGroupPreCache@TSurfacePropsPreCacher@@@@H@Z
+// FUNCTION: SHH 0x10200590 ??$XML_ElementInstanceList@UTHavokFacePropertyPreCache@TBasePropertyGroupPreCache@TSurfacePropsPreCacher@@UTBasePropertyControllerPreCache@23@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTBasePropertyControllerPreCache@TBasePropertyGroupPreCache@TSurfacePropsPreCacher@@AAU?$TArray@PAUTHavokFacePropertyPreCache@TBasePropertyGroupPreCache@TSurfacePropsPreCacher@@@@H@Z
+// FUNCTION: SHH 0x102006c0 ??$XML_ElementInstanceList@UTHavokFacePropertyPreCache@TBasePropertyGroupPreCache@TSurfacePropsPreCacher@@UTBasePropertyControllerPreCache@23@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTBasePropertyControllerPreCache@TBasePropertyGroupPreCache@TSurfacePropsPreCacher@@AAU?$TArray@PAUTHavokFacePropertyPreCache@TBasePropertyGroupPreCache@TSurfacePropsPreCacher@@@@H@Z
+// FUNCTION: SHH 0x102008e0 ??$XML_ElementInstanceList@UTHavokFacePropertyPreCache@TBasePropertyGroupPreCache@TSurfacePropsPreCacher@@UTBasePropertyControllerPreCache@23@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTBasePropertyControllerPreCache@TBasePropertyGroupPreCache@TSurfacePropsPreCacher@@AAU?$TArray@PAUTHavokFacePropertyPreCache@TBasePropertyGroupPreCache@TSurfacePropsPreCacher@@@@H@Z
 // FUNCTION: SHH 0x10200a20 ??$XML_ElementInstanceList@UTBasePropertyGroupPreCache@TSurfacePropsPreCacher@@UTPropertyGroupControllerPreCache@2@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTPropertyGroupControllerPreCache@TSurfacePropsPreCacher@@AAU?$TArray@PAUTBasePropertyGroupPreCache@TSurfacePropsPreCacher@@@@H@Z
 // STUB: SHH 0x10200b60 ??$XML_ElementInstanceList@UTBasePropertyGroupPreCache@TSurfacePropsPreCacher@@UTPropertyGroupControllerPreCache@2@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTPropertyGroupControllerPreCache@TSurfacePropsPreCacher@@AAU?$TArray@PAUTBasePropertyGroupPreCache@TSurfacePropsPreCacher@@@@H@Z
 // FUNCTION: SHH 0x10200da0 ??$XML_ElementInstanceList@UTBasePropertyGroupPreCache@TSurfacePropsPreCacher@@UTPropertyGroupControllerPreCache@2@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTPropertyGroupControllerPreCache@TSurfacePropsPreCacher@@AAU?$TArray@PAUTBasePropertyGroupPreCache@TSurfacePropsPreCacher@@@@H@Z
@@ -1987,7 +1984,7 @@ template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TSurfacePropsPreCa
 // FUNCTION: SHH 0x10201c70 ??$XML_Element@UTExplosiveInfo@TProjectilePreCacher@@@TXMLPropertyFormatter@@QAEXPBDAAUTExplosiveInfo@TProjectilePreCacher@@00@Z
 // FUNCTION: SHH 0x10201df0 ??$XML_Element@UTPrimaryBlast@TProjectilePreCacher@@@TXMLPropertyFormatter@@QAEXPBDAAUTPrimaryBlast@TProjectilePreCacher@@00@Z
 // FUNCTION: SHH 0x10202090 ??$XML_Attr@UTString@@@TXMLPropertyTextStreamReader@@QAE_NAAUTXMLPropertyFormatter@@PBDAAUTString@@@Z
-// STUB: SHH 0x10202130 ??$XML_Element@UTPrimaryBlast@TProjectilePreCacher@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTPrimaryBlast@TProjectilePreCacher@@11@Z
+// FUNCTION: SHH 0x10202130 ??$XML_Element@UTPrimaryBlast@TProjectilePreCacher@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTPrimaryBlast@TProjectilePreCacher@@11@Z
 // FUNCTION: SHH 0x10202400 ??$XML_Element@UTExplosiveInfo@TProjectilePreCacher@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTExplosiveInfo@TProjectilePreCacher@@11@Z
 // FUNCTION: SHH 0x102026e0 ??$XML_Element@UTRoundInformation@TProjectilePreCacher@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTRoundInformation@TProjectilePreCacher@@11@Z
 // STUB: SHH 0x102029b0 ??$XML_ElementInstanceList@UTWPTemplate@TProjectilePreCacher@@UTWPTemplateController@2@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTWPTemplateController@TProjectilePreCacher@@AAU?$TArray@PAUTWPTemplate@TProjectilePreCacher@@@@H@Z
@@ -2000,13 +1997,13 @@ template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TProjectilePreCach
 // FUNCTION: SHH 0x102032a0 ??$XML_ElementInstanceList@UTGenericDecalTemplate@TGameDecalsXMLPreCacher@@UTGenericDecalTemplateController@2@@TXMLPropertyFormatter@@QAEXABUTGenericDecalTemplateController@TGameDecalsXMLPreCacher@@AAU?$TArray@PAUTGenericDecalTemplate@TGameDecalsXMLPreCacher@@@@H@Z
 // FUNCTION: SHH 0x10203410 ??$XML_ElementInstanceList@UTGenericDecalTemplate@TGameDecalsXMLPreCacher@@UTGenericDecalTemplateController@2@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTGenericDecalTemplateController@TGameDecalsXMLPreCacher@@AAU?$TArray@PAUTGenericDecalTemplate@TGameDecalsXMLPreCacher@@@@H@Z
 // FUNCTION: SHH 0x102036d0 ??$XML_ElementInstanceList@UTSurface@TGameDecalsXMLPreCacher@@UTSurfaceController@2@@TXMLPropertyFormatter@@QAEXABUTSurfaceController@TGameDecalsXMLPreCacher@@AAU?$TArray@PAUTSurface@TGameDecalsXMLPreCacher@@@@H@Z
-// STUB: SHH 0x10203830 ??$XML_ElementInstanceList@UTSurface@TGameDecalsXMLPreCacher@@UTSurfaceController@2@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTSurfaceController@TGameDecalsXMLPreCacher@@AAU?$TArray@PAUTSurface@TGameDecalsXMLPreCacher@@@@H@Z
-// STUB: SHH 0x10203bd0 ??$XML_ElementInstanceList@UTSurface@TGameDecalsXMLPreCacher@@UTSurfaceController@2@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTSurfaceController@TGameDecalsXMLPreCacher@@AAU?$TArray@PAUTSurface@TGameDecalsXMLPreCacher@@@@H@Z
+// FUNCTION: SHH 0x10203830 ??$XML_ElementInstanceList@UTSurface@TGameDecalsXMLPreCacher@@UTSurfaceController@2@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTSurfaceController@TGameDecalsXMLPreCacher@@AAU?$TArray@PAUTSurface@TGameDecalsXMLPreCacher@@@@H@Z
+// FUNCTION: SHH 0x10203bd0 ??$XML_ElementInstanceList@UTSurface@TGameDecalsXMLPreCacher@@UTSurfaceController@2@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTSurfaceController@TGameDecalsXMLPreCacher@@AAU?$TArray@PAUTSurface@TGameDecalsXMLPreCacher@@@@H@Z
 // FUNCTION: SHH 0x10203d40 ??$XML_ElementInstanceList@UTSurface@TGameDecalsXMLPreCacher@@UTSurfaceController@2@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTSurfaceController@TGameDecalsXMLPreCacher@@AAU?$TArray@PAUTSurface@TGameDecalsXMLPreCacher@@@@H@Z
 // FUNCTION: SHH 0x10203f60 ??$XML_ElementInstanceList@UTSurface@TGameDecalsXMLPreCacher@@UTSurfaceController@2@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTSurfaceController@TGameDecalsXMLPreCacher@@AAU?$TArray@PAUTSurface@TGameDecalsXMLPreCacher@@@@H@Z
 // FUNCTION: SHH 0x102040a0 ??$XML_ElementInstanceList@UTGenericDecalTemplate@TGameDecalsXMLPreCacher@@UTGenericDecalTemplateController@2@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTGenericDecalTemplateController@TGameDecalsXMLPreCacher@@AAU?$TArray@PAUTGenericDecalTemplate@TGameDecalsXMLPreCacher@@@@H@Z
 // STUB: SHH 0x102041c0 ??$XML_ElementInstanceList@UTGenericDecalTemplate@TGameDecalsXMLPreCacher@@UTGenericDecalTemplateController@2@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTGenericDecalTemplateController@TGameDecalsXMLPreCacher@@AAU?$TArray@PAUTGenericDecalTemplate@TGameDecalsXMLPreCacher@@@@H@Z
-// STUB: SHH 0x10204400 ??$XML_ElementInstanceList@UTGenericDecalTemplate@TGameDecalsXMLPreCacher@@UTGenericDecalTemplateController@2@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTGenericDecalTemplateController@TGameDecalsXMLPreCacher@@AAU?$TArray@PAUTGenericDecalTemplate@TGameDecalsXMLPreCacher@@@@H@Z
+// FUNCTION: SHH 0x10204400 ??$XML_ElementInstanceList@UTGenericDecalTemplate@TGameDecalsXMLPreCacher@@UTGenericDecalTemplateController@2@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTGenericDecalTemplateController@TGameDecalsXMLPreCacher@@AAU?$TArray@PAUTGenericDecalTemplate@TGameDecalsXMLPreCacher@@@@H@Z
 // STUB: SHH 0x10204820 ??$XML_DeserializeText@UTGameDecalsXMLPreCacher@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTGameDecalsXMLPreCacher@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TGameDecalsXMLPreCacher>(const char*, TGameDecalsXMLPreCacher&, TTextReader&, TSaxParserInterface*);
 // FUNCTION: SHH 0x102053d0 ??$Serialize@UTSurfacePropsPreCacher@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTSurfacePropsPreCacher@@AAUTArchive@@@Z
