@@ -92,33 +92,33 @@ void char_script_Elle::AddStates() // FUNCTION: SHH 0x1090d4e0
 	TScriptState_death<char_script_Elle>* new_state_death = new TScriptState_death<char_script_Elle>(this); AddState(new_state_death);
 
 }
-void char_script_Elle::InitCollision() // STUB: SHH 0x1090d740
+void char_script_Elle::InitCollision() // FUNCTION: SHH 0x1090d740
 {
-
-	// statement
-
-
-	// statement
-	// statement
+	parent::InitCollision(); SCRIPT_CHARACTER_CONTEXT(char_script_Elle);
+	m_capsule_Dbind_hips = DefineCollisionCapsule("Dbind_hips", 0x8000);
 
 
-	// statement
-	// statement
+	m_capsule_Dbind_leftupleg = DefineCollisionCapsule("Dbind_leftupleg", 0x100000);
+	m_capsule_Dbind_leftleg = DefineCollisionCapsule("Dbind_leftleg", 0x200000);
 
 
-	// statement
+	m_capsule_Dbind_rightupleg = DefineCollisionCapsule("Dbind_rightupleg", 0x10000);
+	m_capsule_Dbind_rightleg = DefineCollisionCapsule("Dbind_rightleg", 0x20000);
+
+
+	m_capsule_Dbind_spine2 = DefineCollisionCapsule("Dbind_spine2", 0x1000);
 
 
 
-	// statement
-	// statement
+	m_capsule_Dbind_leftarm = DefineCollisionCapsule("Dbind_leftarm", 0x20000000);
+	m_capsule_Dbind_leftforearm = DefineCollisionCapsule("Dbind_leftforearm", 0x10000000);
 
 
-	// statement
-	// statement
+	m_capsule_Dbind_rightarm = DefineCollisionCapsule("Dbind_rightarm", 0x2000000);
+	m_capsule_Dbind_rightforearm = DefineCollisionCapsule("Dbind_rightforearm", 0x1000000);
 
 
-	// statement
+	m_capsule_Dbind_head = DefineCollisionCapsule("Dbind_head", 0x80);
 
 }
 

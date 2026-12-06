@@ -914,5 +914,7 @@ extern short sq_idx_Amnion_BF_TurnL180;
 extern short sq_idx_Amnion_BF_TurnL90;
 extern short sq_idx_GR_NDL_Axe_Finish;
 extern short sq_idx_GR_NDL_Knife_Finish;
+extern short sq_idx_Feral_StalkR;
+extern short sq_idx_Feral_StalkB;
 
 #endif
