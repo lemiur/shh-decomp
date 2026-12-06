@@ -707,7 +707,7 @@ bool IWoundManager::TWoundXML::TBillboard::Init() // FUNCTION: SHH 0x102c1480
 	m_bCreateBillboard = bHasMat;
 	return true;
 }
-// FUNCTION: SHH 0x102d8c00 static ValidateName
+
 
 
 
@@ -1255,7 +1255,7 @@ bool IWoundManager::TWoundXML::Load() // FUNCTION: SHH 0x102c3e50
 	}
 	return true;
 }
-// FUNCTION: SHH 0x102d8c00 static ValidateName
+
 
 
 
@@ -1602,7 +1602,7 @@ bool IWoundManager::TChunkInstance::Init(ICharacter* pChar, TIDString idsChunkNa
 
 	return true;
 }
-// FUNCTION: SHH 0x102d8c00 static ValidateName
+
 // STUB: SHH 0x102c82c0 ?Tick@TChunkInstance@IWoundManager@@UAEXM@Z // The retail body remains to reconstruct.
 
 
@@ -1761,7 +1761,7 @@ bool IWoundManager::TSeverConstraintInstance::Init(ICharacter* pChar, TIDString 
 
 	return true;
 }
-// FUNCTION: SHH 0x102d8c00 static ValidateName
+
 void IWoundManager::TSeverConstraintInstance::Tick(float elapsed) // FUNCTION: SHH 0x102c9420
 {
 	TInstance::Tick(elapsed);
@@ -1928,7 +1928,7 @@ bool IWoundManager::TLimitedLifeInstance::Init(ICharacter* pChar, IWoundManager:
 
 	return true;
 }
-// FUNCTION: SHH 0x102d8c00 static ValidateName
+
 void IWoundManager::TLimitedLifeInstance::Tick(float elapsed) // FUNCTION: SHH 0x102c97c0
 {
 	TInstance::Tick(elapsed);
@@ -2015,7 +2015,7 @@ bool IWoundManager::TSpawnGroupInstance::Init(ICharacter* pChar, TIDString idsSp
 	m_lastWorldMatrix = m_matWorldImpact;
 	return true;
 }
-// FUNCTION: SHH 0x102d8c00 static ValidateName
+
 
 void IWoundManager::TSpawnGroupInstance::Tick(float elapsed) // FUNCTION: SHH 0x102c9d40
 {
@@ -2349,7 +2349,7 @@ bool IWoundManager::TKillGroupInstance::Init(ICharacter* pChar, TIDString idsKil
 
 	return true;
 }
-// FUNCTION: SHH 0x102d8c00 static ValidateName
+
 void IWoundManager::TKillGroupInstance::Tick(float elapsed) // FUNCTION: SHH 0x102cbe20
 {
 	TInstance::Tick(elapsed);
@@ -2659,7 +2659,7 @@ bool IWoundManager::TSoundInstance::Init(ICharacter* pChar, TIDString idsSound, 
 
 	return true;
 }
-// FUNCTION: SHH 0x102d8c00 static ValidateName
+
 
 void IWoundManager::TSoundInstance::Tick(float elapsed) // FUNCTION: SHH 0x102ce610
 {
@@ -2743,7 +2743,7 @@ bool IWoundManager::TFXInstance::Init(ICharacter* pChar, TIDString idsFX, const 
 
 	return true;
 }
-// FUNCTION: SHH 0x102d8c00 static ValidateName
+
 
 
 void IWoundManager::TFXInstance::Tick(float elapsed) // FUNCTION: SHH 0x102cea40
@@ -3703,7 +3703,7 @@ bool IWoundManager::InitCharacterWounds(ICharacter* pChar) // FUNCTION: SHH 0x10
 	}
 	return true;
 }
-// FUNCTION: SHH 0x102d8c00 static ValidateName
+
 
 
 
@@ -4499,7 +4499,7 @@ bool IWoundManager::TWounds::AddWoundCharacterWounds(ICharacter* pICharacter, TA
 	}
 	return true;
 }
-// FUNCTION: SHH 0x102d8c00 static ValidateName
+
 
 
 
@@ -4638,7 +4638,7 @@ template void TArray<TResource<TRndMaterial> >::Add(TArray<TResource<TRndMateria
 template TArray<TResource<TRndMaterial> >& TArray<TResource<TRndMaterial> >::operator=(TArray<TResource<TRndMaterial> > const&);
 
 
-// FUNCTION: SHH 0x102d8c00 static ValidateName
+
 // FUNCTION: SHH 0x102e9020 ??$XML_Attr@I@TXMLPropertyFormatter@@QAE_NPBDAAI@Z
 template bool TXMLPropertyFormatter::XML_Attr<unsigned int>(const char*, unsigned int&);
 // FUNCTION: SHH 0x102f0d00 ??$XML_Attr@I@TXMLPropertyTextStreamReader@@QAE_NAAUTXMLPropertyFormatter@@PBDAAI@Z
