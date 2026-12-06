@@ -26,9 +26,9 @@
 #include <math.h>
 #include "SHV_AIEnumValues.h"
 
-
-
-
+#include "../../SrcCore/GCore/GObjects/GCharGrappling.h"
+#include "../../SrcCore/GCore/GObjects/CharScriptImplement.h"
+#include "../../SrcCore/GCore/GObjects/GameCharState.h"
 
 
 
@@ -796,76 +796,76 @@ TSwarmAttachmentManager* ICharacterSilentHill::GetSwarmAttachmentManager() // FU
 
 
 
-// STUB: SHH 0x10cd4540 // bool ICharacterSilentHill::Movement_DropForCeilingCharacters(TVector& Movement) - pending reconstruction
 
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool ICharacterSilentHill::Movement_DropForCeilingCharacters(TVector& Movement) // FUNCTION: SHH 0x10cd4540
+{
+	Movement.Set(0.0f, 0.0f, 0.0f);
+	const TMatrix4& CharacterMatrix = Mtx_GetWorld();
+	float TraceDistance = 420.0f;
+	TVector Start;
+	if (pState->IsCurCategory(0x29))
+	{
+		TraceDistance = GetPrimaryBoundRadius() - 4.0 - 400.0;
+		Start = CharacterMatrix.rl + CharacterMatrix.ry * (float)-(GetPrimaryBoundRadius() - 4.0);
+	}
+	else
+	{
+		Start = CharacterMatrix.rl + CharacterMatrix.ry * 20.0f;
+	}
+	TVector End = CharacterMatrix.rl + CharacterMatrix.ry * -TraceDistance;
+	TCollision CollisionInfo;
+	IObject* pHitObject = 0;
+	m_onSceneGeometryLastFrame = false;
+	pScriptData->flags &= ~1;
+	float radius = MClamp((float)(GetPrimaryBoundRadius() - 4.0), 0.0f, 15.0f);
+	unsigned int testAgainstClass = 0xc;
+	if (!pScriptData->m_grappleManager->IsGrappling())
+		testAgainstClass |= 0x20000;
+	if (TGO::TestCollision_LineTrace(CollisionInfo, Start, End, radius, testAgainstClass, &pHitObject, 0))
+	{
+		if (pState->IsCurCategory(0x29))
+			m_DistanceToGround = TraceDistance * CollisionInfo.t;
+		else
+			m_DistanceToGround = TraceDistance * CollisionInfo.t - 20.0;
+		m_DistanceToGround = MClamp(m_DistanceToGround, 0.0f, 1.0e38f);
+		m_floorNormal = CollisionInfo.normal;
+		m_lastGroundContactPoint = CollisionInfo.contactPoint;
+		if (Phys_GetStickToGround())
+		{
+			if (pHitObject && pHitObject != this && !pHitObject->Ghosted())
+			{
+				if (pHitObject != TGO::Hier_GetParent(this))
+					TGO::Hier_SetParent(pHitObject, this);
+			}
+			else
+			{
+				m_onSceneGeometryLastFrame = true;
+				if (TGO::Hier_GetParent(this))
+					TGO::Hier_SetParent(0, this);
+			}
+			m_DistanceToGround = 0.0f;
+			pScriptData->flags |= 1;
+			if (m_applyGravity || pScriptData->m_grappleManager->IsDriver())
+			{
+				if (MAbs(CollisionInfo.contactPoint.y - CharacterMatrix.rl.y) > 0.0)
+					Movement.Set(0.0f, CollisionInfo.contactPoint.y - CharacterMatrix.rl.y, 0.0f);
+			}
+			return true;
+		}
+	}
+	else
+	{
+		m_DistanceToGround = 1.0e38f;
+		if (TGO::Hier_GetParent(this))
+			TGO::Hier_SetParent(0, this);
+	}
+	return false;
+}
 
 
 
