@@ -29,15 +29,15 @@ public:
 	bool CreateCollision();
 	virtual void Event_Touch(const TEventParams_Touch& params);
 	virtual void Event_UnTouch(const TEventParams_UnTouch& params);
-	float GetRadius() const;
-	float GetWidth() const;
-	float GetHeight() const;
-	float GetDepth() const;
+	float GetRadius() const { return m_BoundRadius; }
+	float GetWidth() const { return m_BoundWidth; }
+	float GetHeight() const { return m_BoundHeight; }
+	float GetDepth() const { return m_BoundDepth; }
 	void SetRadius(float Radius) { m_BoundRadius = Radius; m_BoundRadiusSq = Radius * Radius; }
 	void SetWidth(float Width) { m_BoundWidth = Width; m_BoundHalfWidth = Width * 0.5f; }
 	void SetHeight(float Height) { m_BoundHeight = Height; m_BoundHalfHeight = Height * 0.5f; }
 	void SetDepth(float Depth) { m_BoundDepth = Depth; m_BoundHalfDepth = Depth * 0.5f; }
-	int GetBoundType() const;
+	int GetBoundType() const { return m_BoundType; }
 	virtual void Render_Debug(const TDebugDrawOptions& options);
 	virtual bool InBound(const TVector& point);
 	virtual bool InOpenBottomBound(const TVector& point);
@@ -72,6 +72,15 @@ public:
 	virtual bool Init();
 	virtual void Tick(const TGTickParams& params);
 	virtual void Event_Touch(const TEventParams_Touch& params);
+	float GetRadius() const { return m_BoundRadius; }
+	float GetWidth() const { return m_BoundWidth; }
+	float GetHeight() const { return m_BoundHeight; }
+	float GetDepth() const { return m_BoundDepth; }
+	void SetRadius(float Radius) { m_BoundRadius = Radius; }
+	void SetWidth(float Width) { m_BoundWidth = Width; }
+	void SetHeight(float Height) { m_BoundHeight = Height; }
+	void SetDepth(float Depth) { m_BoundDepth = Depth; }
+	int GetBoundType() const { return m_BoundType; }
 };
 
 #endif
