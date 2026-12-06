@@ -83,7 +83,7 @@ void TOptionsList::Serialize(CXMLTree* pTree, bool bLoad) // STUB: SHH 0x100bf2c
 	}
 }
 
-void TOptionsList::LoadFromString(const TString& str) // STUB: SHH 0x100bf650 // Resolve the option-string array and loop local placement.
+void TOptionsList::LoadFromString(const TString& str) // FUNCTION: SHH 0x100bf650
 {
 	CRASH_TRACE();
 	if (!str.IsEmpty())
@@ -92,15 +92,15 @@ void TOptionsList::LoadFromString(const TString& str) // STUB: SHH 0x100bf650 //
 		str.GetDelimited(aOptionStrings, '\n', false);
 		for (int i = 0, count = aOptionStrings.Length(); i < count; i += 2)
 		{
-			TOption* pOption = FindOption(aOptionStrings[i], false, i / 2);
-			if (pOption)
+			const TString& name = aOptionStrings[i];
+			if (TOption* pOption = FindOption(name, false, i / 2))
 			{
-				pOption->SetValue(aOptionStrings[i + 1]);
+				const TString& value = aOptionStrings[i + 1];
+				pOption->SetValue(value);
 			}
 		}
 	}
 }
-
 
 
 

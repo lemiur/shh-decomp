@@ -21,7 +21,7 @@ TRndWeatherAgent::~TRndWeatherAgent() // FUNCTION: SHH 0x11142210
 
 
 
-void TRndWeatherAgent::Execute() // STUB: SHH 0x11142290 // The fog render path uses an additional slot in the retail frame.
+void TRndWeatherAgent::Execute() // FUNCTION: SHH 0x11142290
 {
 	if (g_pRndWeatherMgr && g_pRndWeatherMgr->GetFogManager().GetEnabled())
 		g_pRndWeatherMgr->GetFogManager().Render(TRndCameraState::GetCurrent());

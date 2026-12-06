@@ -56,6 +56,8 @@ protected:
 void SpinViewAroundX(float deg, TVector& v);
 void SpinViewAroundY(float deg, TVector& v);
 float ConvertFOV(float horizAngle);
+TMatrix4 ConstructLookatMatrix(const TVector& orig, const TVector& target, const TMatrix4& oldMatrix, bool useOldMtxForRoll);
+float GetVectorAngleOnPlane(const TVector& v1, const TVector& v2, const TVector& normal);
 
 
 

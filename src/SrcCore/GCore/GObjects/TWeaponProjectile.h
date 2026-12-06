@@ -310,7 +310,7 @@ public:
 	void SetLightFadeUp(bool fadeUp) { m_lightFadeUp = fadeUp; } // tweaponprojectile.h:532
 	void SetDeleteLight(bool bDelete) { m_deleteLight = bDelete; } // tweaponprojectile.h:533
 	virtual void BroadcastAILineEvent(const TVector& start, const TVector& end); // vtbl slot 3, tweaponprojectile.cpp:236
-	void DeleteNextTick(); // tweaponprojectile.h:539
+	void DeleteNextTick() { m_bDeleteMe = true; } // tweaponprojectile.h:539
 	void Detonate(); // tweaponprojectile.cpp:258
 	virtual void DoImpactMesh(ICharacter* pChar, TRegisterCapsule* capsuleHit, const TVector& vPoint); // vtbl slot 4, tweaponprojectile.cpp:268
 	bool IsLightOff(); // tweaponprojectile.cpp:969

@@ -5,6 +5,12 @@
 #include "GO.h"
 #include "ICharacter.h"
 #include "TInstRenderData.h"
+#include "../../../Slayer/StdGlobal/EGInterface.h"
+#include "../../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../VariableSystem.h"
+#include "ILevelProperties.h"
+#include "IWoundManager.h"
+#include "../GameLoadLog.h"
 INSTANCE_IMPLEMENT(IPoint, IEntity) // FUNCTION: SHH 0x1046b880 // FUNCTION: SHH 0x1046b890 // FUNCTION: SHH 0x1046b8a0 // FUNCTION: SHH 0x1046b8b0 // FUNCTION: SHH 0x1046b8c0
 
 IPoint::IPoint() // FUNCTION: SHH 0x1046b900
@@ -256,6 +262,149 @@ ICharacter* IPointSpawnPlayer::GetPlayerToSpawn() const // FUNCTION: SHH 0x1046c
 TIDString IPointSpawnPlayer::GetSpawnVariableName() const // FUNCTION: SHH 0x1046cbd0
 {
 	return TIDStringLiteral("Checkpoint");
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool IPointSpawnPlayer::ShouldSpawnPlayer() const // FUNCTION: SHH 0x1046cc10
+{
+	if (TGO::DisableDefaultPlayerSpawn())
+		return false;
+
+
+
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->SpecialDemoMode == 4)
+	{
+		if (StrICmp(IStandard->base.pIF->pStaticParams->strLevelName.GetBufPtr(), "M07_Descent") == 0)
+		{
+			if (GetID() == 19609)
+				return true;
+			else
+				return false;
+		}
+	}
+
+
+
+
+	TVariableDefinition variableDef;
+
+	if (!TVariableSystem::GetInstance()->GetVariableDefinition(GetSpawnVariableName(), variableDef))
+	{
+		Warning(WARNING_LevelDesign, TString("The spawn point variable '%s' was not found in the Variables.xml file.", GetSpawnVariableName().ToCharPtr()));
+		variableDef.m_nInstanceIDValue = -1;
+	}
+
+
+
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->spawnIndex != -1 && rtti_cast<IPointSpawnPlayer>(TGO::GetObject(IStandard->base.pIF->pStaticParams->spawnIndex, false)))
+	{
+		if (GetID() == IStandard->base.pIF->pStaticParams->spawnIndex)
+			return true;
+		else
+			return false;
+	}
+
+
+
+
+
+	if (variableDef.m_nInstanceIDValue == GetID())
+		return true;
+
+	if (variableDef.m_nInstanceIDValue == -1)
+	{
+		if (ILevelProperties::GetGlobalInstance()->m_defaultSpawnPointID == -1)
+		{
+			Warning(WARNING_LevelDesign, TString("The 'Default Spawn Point ID' variable in ILevelProperties is not set, spawning at %s.", m_instanceName.ToCharPtr()));
+			ILevelProperties::GetGlobalInstance()->m_defaultSpawnPointID = GetID();
+		}
+
+		if (ILevelProperties::GetGlobalInstance()->m_defaultSpawnPointID == GetID())
+			return true;
+	}
+
+	return false;
+}
+
+void IPointSpawnPlayer::SpawnPlayer(ICharacter* pPlayer) // FUNCTION: SHH 0x1046d0f0
+{
+	ASSERTMSG(pPlayer, TErrorString("IPointSpawnPlayer %s attempt to spawn a null character", m_instanceName.ToCharPtr()));
+
+	m_pPlayer = pPlayer;
+
+
+
+
+
+
+
+
+
+	pPlayer->m_pTriggerWhenDead = m_pPlayerDeathTrigger;
+	pPlayer->m_pTriggerWhenSpawned = m_pSpawnTrigger;
+
+
+	if (!m_dLightEffects.IsEmpty())
+	{
+		TGO::GetPlayer()->m_dLightEffects = m_dLightEffects;
+		m_dLightEffects.Clear();
+	}
+
+	if (!m_characterVariation.IsEmpty())
+	{
+		pPlayer->m_idsVariationName = m_characterVariation;
+
+
+		static_cast<ICharacterVariationManager*>(ICharacterVariationManager::GetSingleton())->InitCharacterVariation(pPlayer);
+
+
+		static_cast<IWoundManager*>(IWoundManager::GetSingleton())->InitCharacterWounds(pPlayer);
+	}
+
+
+	TGameLoadLog::Message(TString("Spawning player at ISpawnPointPlayer %d", GetID()).GetBufPtr());
+
+}
+
+void IPointSpawnPlayer::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x1046d350
+{
+	dList.Add(new TInstRenderDataDirection(TInstRenderDataDirection::showDir_zPos));
+	for (int i = 0; i < m_dInitialTriggerList.Length(); ++i)
+		dList.Add(new TInstRenderDataLink(this, m_dInitialTriggerList[i], TRGB(1.0f, 0.0f, 1.0f), true, 1.0f, false));
+	if (m_pSpawnTrigger.GetPtr())
+		dList.Add(new TInstRenderDataLink(this, m_pSpawnTrigger, TRGB(0.25f, 0.25f, 0.25f), true, 1.0f, false));
+	IPoint::SlayEd_QueryDrawInfo(dList);
 }
 
 const char* IPointSpawnPlayer::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x1046d7f0

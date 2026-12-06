@@ -17,6 +17,9 @@ struct TBoundBox
 	TBoundBox(const TBoundBox& bb);
 	TBoundBox(const TVector& vMin, const TVector& vMax);
 	TBoundBox& operator+=(const TBoundBox& bb);
+	TBoundBox& operator+=(const TVector& vOffset);
+	TBoundBox& operator-=(const TVector& vOffset);
+	void Scale(const TVector& vScale);
 	TBoundBox operator+(const TBoundBox& bb);
 	bool Contains(const TVector& vPoint, float fExtend) const;
 	bool Contains(const TBoundBox& bb, float fExtend) const;
@@ -48,6 +51,35 @@ inline void TBoundBox::Reset() // FUNCTION: SHH 0x10092ba0
 {
 	m_vMin.Set(1.0e38f, 1.0e38f, 1.0e38f);
 	m_vMax.Set(-1.0e38f, -1.0e38f, -1.0e38f);
+}
+
+inline void TBoundBox::Scale(const TVector& vScale) // STUB: SHH 0x103314c0 // TVector(const TVectorP&) inlined in StdMathVector.h vs out-of-line call in retail
+{
+	TVector vCenter = (m_vMax + m_vMin) * 0.5f;
+	*this -= vCenter;
+	m_vMax *= vScale;
+	m_vMin *= vScale;
+	*this += vCenter;
+}
+
+inline TBoundBox& TBoundBox::operator+=(const TVector& vOffset) // FUNCTION: SHH 0x10331660
+{
+	m_vMin += vOffset;
+	m_vMax += vOffset;
+	return *this;
+}
+
+inline TBoundBox& TBoundBox::operator-=(const TVector& vOffset) // FUNCTION: SHH 0x10331790
+{
+	m_vMin -= vOffset;
+	m_vMax -= vOffset;
+	return *this;
+}
+
+inline bool TBoundBox::Contains2D_XZ(const TBoundBox& bb, float fExtend) const // FUNCTION: SHH 0x103327e0
+{
+	return bb.m_vMin.x >= m_vMin.x - fExtend && bb.m_vMin.z >= m_vMin.z - fExtend &&
+		bb.m_vMax.x <= m_vMax.x + fExtend && bb.m_vMax.z <= m_vMax.z + fExtend;
 }
 
 inline void TBoundBox::GenerateCornerVectors(TVector* pDst) const // FUNCTION: SHH 0x10346be0
@@ -105,7 +137,7 @@ inline void TBoundBox::AddPoint(const TVector& vPoint)
 	m_vMax.z = MathMax(m_vMax.z, vPoint.z);
 }
 
-inline TBoundBox::TBoundBox(const TVector& vMin, const TVector& vMax) // STUB: SHH 0x10093360 // The two AddPoint expansions have a different instruction schedule.
+inline TBoundBox::TBoundBox(const TVector& vMin, const TVector& vMax) // FUNCTION: SHH 0x10093360
 {
 	Reset();
 	AddPoint(vMin);

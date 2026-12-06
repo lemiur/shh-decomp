@@ -138,7 +138,7 @@ public:
 	TRndGeometry* GetGeometry(unsigned short idx); // rndmesh.cpp:248
 public:
 	TRndClothMeshInterface* GetClothMeshInterface(); // rndmesh.cpp:267
-private:
+public:
 	void SetFlags(unsigned int);
 	unsigned int GetFlags(unsigned int flags) const; // rndmesh.h:137
 	TRndGeometry* GetGeometryList() const; // rndmesh.h:139

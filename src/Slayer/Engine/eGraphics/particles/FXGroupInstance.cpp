@@ -1,3 +1,5 @@
+// include: c:\slayer\PC
+#include "Slayer/Standard/StdHashString.h"
 #include "FXGroupInstance.h"
 #include "FXGroupTemplate.h"
 #include "FXInstance.h"
@@ -37,8 +39,6 @@ THashString<TParticleGroupAssetTrack::TEntryGroup*, 101> TParticleGroupAssetTrac
 THashString<short, 101> TParticleGroupAssetTrack::s_hLookupTemplate;
 // GLOBAL: SHH 0x11dfce44
 TArray<TString*> TParticleGroupAssetTrack::s_dTemplateName;
-
-
 
 
 
@@ -1528,8 +1528,8 @@ void TFXGroupInstance::PlaySingleInstance(int nIdx) // FUNCTION: SHH 0x10ff2890
 // FUNCTION: SHH 0x10ff76e0 ?Insert@?$THashString@PAUTEntryGroup@TParticleGroupAssetTrack@@$0GF@@@QAEXPBDPAUTEntryGroup@TParticleGroupAssetTrack@@@Z
 // FUNCTION: SHH 0x10ff78a0 ?HashKey@?$THashString@F$0GF@@@QBEIPBD@Z
 // FUNCTION: SHH 0x10ff7970 ?HashKey@?$THashString@PAUTEntryGroup@TParticleGroupAssetTrack@@$0GF@@@QBEIPBD@Z
-// STUB: SHH 0x10ff7a40 // The shared hash template emits different code for node allocation. ?Allocate@?$THashAllocator@F@@QAEPAU?$THashNode@F@@XZ
-// STUB: SHH 0x10ff7b00 // The shared hash template emits different code for node allocation. ?Allocate@?$THashAllocator@PAUTEntryGroup@TParticleGroupAssetTrack@@@@QAEPAU?$THashNode@PAUTEntryGroup@TParticleGroupAssetTrack@@@@XZ
+// FUNCTION: SHH 0x10ff7a40 ?Allocate@?$THashAllocator@F@@QAEPAU?$THashNode@F@@XZ
+// FUNCTION: SHH 0x10ff7b00 ?Allocate@?$THashAllocator@PAUTEntryGroup@TParticleGroupAssetTrack@@@@QAEPAU?$THashNode@PAUTEntryGroup@TParticleGroupAssetTrack@@@@XZ
 // FUNCTION: SHH 0x10ff7bc0 ??0?$TArray@PAUTRndParticleGeom@@@@QAE@XZ
 // FUNCTION: SHH 0x10ff7c40 ??1?$TArray@PAUTRndParticleGeom@@@@UAE@XZ
 // FUNCTION: SHH 0x10ff7d30 ?OnHeapSwitch@?$TArray@PAUTRndParticleGeom@@@@UAEXXZ

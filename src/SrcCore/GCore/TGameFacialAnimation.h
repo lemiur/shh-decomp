@@ -72,7 +72,7 @@ struct TGameFacialAnimation
 	void SetExpressionIndex(unsigned int index, float duration, float interpTime);
 	void SetExpression(const char* name, float duration, float interpTime);
 	void SetHeadTrackDuringGestures(bool);
-	bool ShouldHeadTrackDuringGestures() const;
+	bool ShouldHeadTrackDuringGestures() const { return m_headTrackDuringGestures; }
 	void TickEmotion(float elapsed);
 	void UpdateAnimation();
 	void PlaySequence(TString, unsigned char);

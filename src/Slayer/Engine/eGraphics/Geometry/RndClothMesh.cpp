@@ -19,22 +19,22 @@ TSList<TRndClothMeshInterface*> TRndClothMeshInterface::m_currentListOfInterface
 // GLOBAL: SHH 0x11dfd504
 THashMulti<TRndClothMeshInterface::TRndClothSharedResource> TRndClothMeshInterface::m_sharedResourcesHash;
 // include: c:\slayer\PC\Slayer\Standard
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "../../../Standard/StdRandom.h"
+#include "../../../Standard/StdTimer.h"
+#include "RndRenderable.h"
+#include "RndGeometry.h"
+#include "RndMesh.h"
+#include "rndModel.h"
+struct TRndClothDeferredJob
+{
+	TRndClothMesh* m_pMesh;
+	const TRndDynamicRenderable* m_pParentRenderable;
+	TRndGeometry* m_pGeometry;
+	unsigned short m_numIterations;
+	bool m_bTeleported;
+	TRndClothDeferredJob* m_pNext;
+};
+static void TeleportBindings(const TMatrix4& worldTransform, TRndClothMeshSkinnedBinding* pBindings, unsigned int numBindings);
 
 
 
@@ -1166,24 +1166,23 @@ void TRndClothMesh::MemoryImagePreUnload() // FUNCTION: SHH 0x110352b0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TRndClothMesh::UpdateGlobalForces(float deltaTime) // FUNCTION: SHH 0x110352d0
+{
+	if (m_bUseWind)
+	{
+		float windVelocity = TRandom::RandInRange(m_windVelocity - m_windTurbulence / 2.0f, m_windVelocity + m_windTurbulence / 2.0f);
+		m_vWindDirection = TRndClothMeshVector(m_windDirection);
+		m_vWindFactor = TRndClothMeshVector(m_windDirection * (windVelocity * deltaTime));
+	}
+	else
+	{
+		m_vWindFactor = TRndClothMeshVector(0.0f, 0.0f, 0.0f, 0.0f);
+		m_vWindDirection = m_vWindFactor;
+	}
+	m_vConstants.x = m_gravityScalar * (m_timeStep * m_timeStep);
+	m_vConstants.y = m_dampingScalar;
+	m_vConstants.z = 0.5f;
+}
 
 
 
@@ -1238,61 +1237,60 @@ void TRndClothMesh::GetCurrentIterationsAndTimestep(unsigned int& newNumIteratio
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TRndClothMesh::UpdateWithCurrentBindingPositions() // FUNCTION: SHH 0x11035730
+{
+	for (unsigned int i = 0; i < m_numOfSphereBindings; ++i)
+	{
+		TRndClothMeshSkinnedBinding& binding = m_pSphereBindings[i];
+		const TRndClothMeshVector& pos = binding.m_currentPosition;
+		TRndClothMeshSphere& sphere = m_pSphereConstraints[binding.m_originalPositionIndex];
+		sphere.m_centerX = pos.x;
+		sphere.m_centerY = pos.y;
+		sphere.m_centerZ = pos.z;
+	}
+	for (unsigned int i = 0; i < m_numOfCapsuleBindings; i += 2)
+	{
+		TRndClothMeshSkinnedBinding& binding0 = m_pCapsuleBindings[i];
+		TRndClothMeshSkinnedBinding& binding1 = m_pCapsuleBindings[i + 1];
+		TVector pos0 = binding0.m_currentPosition;
+		TVector pos1 = binding1.m_currentPosition;
+		TRndClothMeshCapsule& capsule = m_pCapsuleConstraints[binding0.m_originalPositionIndex];
+		capsule.m_center0X = pos0.x;
+		capsule.m_center0Y = pos0.y;
+		capsule.m_center0Z = pos0.z;
+		capsule.m_center1X = pos1.x;
+		capsule.m_center1Y = pos1.y;
+		capsule.m_center1Z = pos1.z;
+	}
+	for (unsigned int i = 0; i < m_numOfTaperedCapsuleBindings; i += 2)
+	{
+		TRndClothMeshSkinnedBinding& binding0 = m_pTaperedCapsuleBindings[i];
+		TRndClothMeshSkinnedBinding& binding1 = m_pTaperedCapsuleBindings[i + 1];
+		TVector pos0 = binding0.m_currentPosition;
+		TVector pos1 = binding1.m_currentPosition;
+		TRndClothMeshTaperedCapsule& capsule = m_pTaperedCapsuleConstraints[binding0.m_originalPositionIndex];
+		capsule.m_center0X = pos0.x;
+		capsule.m_center0Y = pos0.y;
+		capsule.m_center0Z = pos0.z;
+		capsule.m_center1X = pos1.x;
+		capsule.m_center1Y = pos1.y;
+		capsule.m_center1Z = pos1.z;
+	}
+	for (unsigned int i = 0; i < m_numOfTriangleTaperedCapsuleBindings; i += 2)
+	{
+		TRndClothMeshSkinnedBinding& binding0 = m_pTriangleTaperedCapsuleBindings[i];
+		TRndClothMeshSkinnedBinding& binding1 = m_pTriangleTaperedCapsuleBindings[i + 1];
+		TVector pos0 = binding0.m_currentPosition;
+		TVector pos1 = binding1.m_currentPosition;
+		TRndClothMeshTaperedCapsule& capsule = m_pTriangleTaperedCapsuleConstraints[binding0.m_originalPositionIndex];
+		capsule.m_center0X = pos0.x;
+		capsule.m_center0Y = pos0.y;
+		capsule.m_center0Z = pos0.z;
+		capsule.m_center1X = pos1.x;
+		capsule.m_center1Y = pos1.y;
+		capsule.m_center1Z = pos1.z;
+	}
+}
 
 
 
@@ -1605,6 +1603,29 @@ void TRndClothMesh::InterpolateExternalTaperedCapsuleConstraints(float lerpAmoun
 
 
 
+void TRndClothMesh::UpdateAttachmentPoints(const TRndDynamicRenderable* pParentRenderable, unsigned int boneGroupID) // STUB: SHH 0x11036a80
+{	TTimerManager::PushTimer(__FILE__, __LINE__, "Cloth_UpdateAttachmentPoints");
+	if (pParentRenderable)
+	{
+		const TMatrix4& worldTransform = pParentRenderable->GetWorldTransform();
+		UpdatePreviousPositionsForBindings(m_pAttachmentBindings, m_numOfAttachmentBindings);
+		for (unsigned int i = 0; i < m_numOfAttachmentBindings; ++i)
+		{
+			TRndClothMeshSkinnedBinding& binding = m_pAttachmentBindings[i];
+			if (!binding.m_enabled)
+				continue;
+			const TRndClothMeshVector& bindPosePos = m_pBindPoseVertices[binding.m_originalPositionIndex];
+			binding.m_finalPosition = worldTransform * bindPosePos;
+			if (boneGroupID != 0xffffffff)
+			{
+				const TVector* pSrcPos = &m_pBindPoseVertices[binding.m_originalPositionIndex];
+				TVector* pOutPos = &binding.m_finalPosition;
+				const TRndBoneData* pBoneData = pParentRenderable->m_pBoneData;
+				const unsigned int* pBoneIndices = pBoneData->m_pBoneGroupIndices[boneGroupID];
+				TRndModel::SkinPoint(pBoneData, pBoneIndices, binding.m_skinningWeights, binding.m_skinningIndices, 4, pSrcPos, pOutPos);
+			}
+		}
+	}
 
 
 
@@ -1620,33 +1641,8 @@ void TRndClothMesh::InterpolateExternalTaperedCapsuleConstraints(float lerpAmoun
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+}
 
 
 
@@ -1680,6 +1676,44 @@ float TRndClothMesh::LerpFloat(float a, float b, float amount) // FUNCTION: SHH 
 
 
 
+bool TRndClothMesh::HasChangedSuddenly() // STUB: SHH 0x11036cf0
+{
+	float maxDelta = -999999.0f;
+	TVector deltaVec;
+	for (unsigned int i = 0; i < m_numOfSphereBindings; ++i)
+	{
+		TRndClothMeshSkinnedBinding& binding = m_pSphereBindings[i];
+		deltaVec = binding.m_finalPosition - binding.m_previousPosition;
+		float delta = deltaVec.Length();
+		maxDelta = MathMax(maxDelta, delta);
+	}
+	for (unsigned int i = 0; i < m_numOfCapsuleBindings; i += 2)
+	{
+		TRndClothMeshSkinnedBinding& binding = m_pCapsuleBindings[i];
+		deltaVec = binding.m_finalPosition - binding.m_previousPosition;
+		float delta = deltaVec.Length();
+		maxDelta = MathMax(maxDelta, delta);
+	}
+	for (unsigned int i = 0; i < m_numOfTaperedCapsuleBindings; i += 2)
+	{
+		TRndClothMeshSkinnedBinding& binding = m_pTaperedCapsuleBindings[i];
+		deltaVec = binding.m_finalPosition - binding.m_previousPosition;
+		float delta = deltaVec.Length();
+		maxDelta = MathMax(maxDelta, delta);
+	}
+	for (unsigned int i = 0; i < m_numOfTriangleTaperedCapsuleBindings; i += 2)
+	{
+		TRndClothMeshSkinnedBinding& binding = m_pTriangleTaperedCapsuleBindings[i];
+		deltaVec = binding.m_finalPosition - binding.m_previousPosition;
+		float delta = deltaVec.Length();
+		maxDelta = MathMax(maxDelta, delta);
+	}
+	const float maxAllowedDelta = 5.0f;
+	if (maxDelta > maxAllowedDelta)
+		return true;
+	else
+		return false;
+}
 
 
 
@@ -1748,58 +1782,23 @@ float TRndClothMesh::LerpFloat(float a, float b, float amount) // FUNCTION: SHH 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TRndClothMesh::PrepareClothForSuddenChange(unsigned int numFixupIterations) // FUNCTION: SHH 0x11037520
+{
+	for (unsigned int i = 0; i < m_numOfVertices; ++i)
+	{
+		m_pOldPositions[i] = TRndClothMeshVector(m_pNewPositions[i] - m_pOldPositions[i]);
+	}
+	for (unsigned int i = 0; i < numFixupIterations; ++i)
+	{
+		float lerpAmount = (float)(i + 1) / (float)numFixupIterations;
+		InterpolateAllBindings(lerpAmount);
+		ApplyAttachmentConstraints();
+	}
+	for (unsigned int i = 0; i < m_numOfVertices; ++i)
+	{
+		m_pOldPositions[i] = TRndClothMeshVector(m_pNewPositions[i] - m_pOldPositions[i]);
+	}
+}
 
 
 
@@ -1875,22 +1874,21 @@ void TRndClothMesh::ResetClothMesh() // FUNCTION: SHH 0x11037910
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TRndClothMesh::TeleportClothMesh(const TMatrix4& worldTransform) // FUNCTION: SHH 0x110379b0
+{
+	for (unsigned int i = 0; i < m_numOfVertices; ++i)
+	{
+		TRndClothMeshVector& newPos = m_pNewPositions[i];
+		TRndClothMeshVector& oldPos = m_pOldPositions[i];
+		newPos = worldTransform * newPos;
+		oldPos = worldTransform * oldPos;
+	}
+	TeleportBindings(worldTransform, m_pAttachmentBindings, m_numOfAttachmentBindings);
+	TeleportBindings(worldTransform, m_pSphereBindings, m_numOfSphereBindings);
+	TeleportBindings(worldTransform, m_pCapsuleBindings, m_numOfCapsuleBindings);
+	TeleportBindings(worldTransform, m_pTaperedCapsuleBindings, m_numOfTaperedCapsuleBindings);
+	TeleportBindings(worldTransform, m_pTriangleTaperedCapsuleBindings, m_numOfTriangleTaperedCapsuleBindings);
+}
 
 
 
@@ -1962,6 +1960,58 @@ void TRndClothMesh::UpdateMinMaxPositions() // FUNCTION: SHH 0x11038170
 	}
 }
 
+
+
+
+
+
+
+
+
+
+
+void TRndClothMesh::UpdateParentGeometryBoundingBoxes(TRndClothDeferredJob* pRootJob) // STUB: SHH 0x11038310
+{
+	TRndClothDeferredJob* pJob = pRootJob;
+	while (pJob != NULL)
+	{
+		TRndClothMesh* pClothMesh = pJob->m_pMesh;
+		TRndGeometry* pGeometry = pJob->m_pGeometry;
+		const TRndDynamicRenderable* pParentRenderable = pJob->m_pParentRenderable;
+
+
+		ASSERT(pParentRenderable != NULL);
+		const TVector& parentPos = pParentRenderable->GetWorldTransform().rl;
+		TVector minPosUntransformed = pClothMesh->m_vMinPosition - parentPos;
+		TVector maxPosUntransformed = pClothMesh->m_vMaxPosition - parentPos;
+		TBoundBox boundBoxUntransformed;
+		boundBoxUntransformed.AddPoint(minPosUntransformed);
+		boundBoxUntransformed.AddPoint(maxPosUntransformed);
+		TBoundSphere boundSphereTransformed;
+		TBoundBox boundBoxTransformed;
+		boundBoxTransformed.AddPoint(pClothMesh->m_vMinPosition);
+		boundBoxTransformed.AddPoint(pClothMesh->m_vMaxPosition);
+		boundBoxTransformed.ToSphere(boundSphereTransformed);
+		pGeometry->m_boundData.m_boundBox = boundBoxUntransformed;
+		pGeometry->m_boundData.m_boundSphere = boundSphereTransformed;
+		if (pClothMesh->m_pParentMesh != NULL)
+		{
+			pClothMesh->m_pParentMesh->SetBoundBox(boundBoxUntransformed);
+			pClothMesh->m_pParentMesh->SetBoundSphere(boundSphereTransformed);
+			if (pClothMesh->m_pParentMesh->m_pParent != NULL)
+			{
+				TRndModel* pModel = (TRndModel*)pClothMesh->m_pParentMesh->m_pParent;
+				if (pModel->m_numMeshes == 1)
+				{
+					pModel->SetBoundBox(boundBoxUntransformed);
+					pModel->SetBoundSphere(boundSphereTransformed);
+				}
+			}
+		}
+		pJob = pJob->m_pNext;
+	}
+}
+
 template TRndClothMeshData_Capsule** TArray<TRndClothMeshData_Capsule*>::Allocate(int);
 
 template void TArray<TRndClothMeshData_TaperedCapsule*>::SetAllocLength(int);
@@ -1977,19 +2027,10 @@ template TRndClothMeshData_TaperedCapsule** TArray<TRndClothMeshData_TaperedCaps
 // STUB: SHH 0x11032ca0 ?ExtractAttachmentBindings@TRndClothMesh@@QAEXPBUTRndClothMeshData@@@Z // The attachment record extraction and skinning data layout remain open.
 // STUB: SHH 0x110330a0 ?ExtractRenderData@TRndClothMesh@@QAEXPBUTRndClothMeshData@@@Z // The cloth render vertex/triangle extraction paths still need reconstruction.
 // STUB: SHH 0x11033480 ?LoadFromArchive@TRndClothMesh@@QAEXAAUTArchive@@@Z // The runtime archive loader still needs version and allocation-path reconstruction.
-// STUB: SHH 0x110352d0 ?UpdateGlobalForces@TRndClothMesh@@QAEXM@Z // The wind-vector and gravity packing arithmetic still needs reconstruction.
-// STUB: SHH 0x11035730 ?UpdateWithCurrentBindingPositions@TRndClothMesh@@QAEXXZ // The binding updates for the collision primitives still need reconstruction.
 // STUB: SHH 0x11036060 ?UpdateInternalCollisionPrimitives@TRndClothMesh@@QAEXPBUTRndDynamicRenderable@@@Z // The skinning inputs and internal collision primitive updates remain open.
-// STUB: SHH 0x11036a80 ?UpdateAttachmentPoints@TRndClothMesh@@QAEXPBUTRndDynamicRenderable@@I@Z // Attachment updates still need the typed skinning inputs and binding flags.
-// STUB: SHH 0x11036cf0 ?HasChangedSuddenly@TRndClothMesh@@QAE_NXZ // The sudden-change metrics and thresholds still need reconstruction.
 // STUB: SHH 0x110370a0 ?ComputeNumOfAdditionalIterationsRequiredForSuddenChanges@TRndClothMesh@@QBEIXZ // The iteration heuristic's joint, radius, and movement thresholds remain open.
-// STUB: SHH 0x11037520 ?PrepareClothForSuddenChange@TRndClothMesh@@QAEXI@Z // The position and constraint reset branches still need reconstruction.
-// STUB: SHH 0x110379b0 ?TeleportClothMesh@TRndClothMesh@@QAEXABUTMatrix4@@@Z // The pose transform and per-vertex weight updates remain open.
 // STUB: SHH 0x11037e20 ?RenderDebugCollisionPrimitives@TRndClothMesh@@QAEXXZ // The debug primitive drawing helpers and geometry accessors still need reconstruction.
-// STUB: SHH 0x11038310 ?UpdateParentGeometryBoundingBoxes@TRndClothMesh@@SAXPAUTRndClothDeferredJob@@@Z // The deferred job layout and parent geometry bounds update remain open.
 // STUB: SHH 0x11038690 ?UpdateExternalCollisionLists@TRndClothMesh@@SAXPAUTRndClothDeferredJob@@PAUTRndCapsuleContainer@@@Z // The capsule container iteration and collision-group filtering remain open.
-// STUB: SHH 0x11039050 ?HandleDeferredReset@TRndClothMesh@@QAEXXZ // The bone-group and parent-renderable accessors need typed declarations.
-// STUB: SHH 0x11039120 ?UpdateAllSimulations@TRndClothMesh@@SAXPAUTRndClothDeferredJob@@@Z // The deferred job layout and timed simulation dispatch remain open.
 // FUNCTION: SHH 0x1103be50 ??_ETRndClothMeshData_Vertex@@QAEPAXI@Z
 // FUNCTION: SHH 0x1103bee0 ??1TRndClothMeshData_Vertex@@QAE@XZ
 // FUNCTION: SHH 0x1103bf00 ??_ETRndClothMeshInterface@@UAEPAXI@Z
@@ -2111,4 +2152,230 @@ template void THashMulti<TRndClothMeshInterface::TRndClothSharedResource>::Inser
 // FUNCTION: SHH 0x1103ee20 ?GetNewNode@?$THashMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@AAEPAU?$THashNodeMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@XZ
 template THashNodeMulti<TRndClothMeshInterface::TRndClothSharedResource>* THashMulti<TRndClothMeshInterface::TRndClothSharedResource>::GetNewNode();
 // FUNCTION: SHH 0x11041060 ??0?$THashMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@QAE@XZ
+void TRndClothMesh::HandleDeferredReset() // FUNCTION: SHH 0x11039050
+{
+	if (m_bDeferReset)
+	{
+		m_bDeferReset = false;
+		ResetClothMesh();
+		ResetAllBindingsToBindPose();
+		TeleportClothMesh(m_previousWorldTransform);
+		for (unsigned int i = 0; i < m_numOfAttachmentBindings; ++i)
+		{
+			m_pAttachmentBindings[i].m_enabled = true;
+			m_pAttachmentBindings[i].m_updateFlag = 0;
+		}
+		UpdateAttachmentPoints(m_pParentMesh->GetTransformParent(), m_pGeometry->GetBoneGroupID());
+		InterpolateAllBindings(1.0f);
+		ApplyAttachmentConstraints();
+	}
+}
+
+static void TeleportBindings(const TMatrix4& worldTransform, TRndClothMeshSkinnedBinding* pBindings, unsigned int numBindings) // FUNCTION: SHH 0x11037be0 static TeleportBindings
+{
+	for (unsigned int i = 0; i < numBindings; ++i)
+	{
+		TRndClothMeshSkinnedBinding& binding = pBindings[i];
+		TVector pos = worldTransform * binding.m_bindPosePosition;
+		binding.m_previousPosition = pos;
+		binding.m_currentPosition = pos;
+		binding.m_finalPosition = pos;
+	}
+}
+
 template THashMulti<TRndClothMeshInterface::TRndClothSharedResource>::THashMulti();
+
+
+
+
+
+
+
+
+
+
+
+
+void TRndClothMesh::UpdateAllSimulations(TRndClothDeferredJob* pJob) // FUNCTION: SHH 0x11039120
+{
+	while (pJob != NULL)
+	{
+		TRndClothMesh* pClothMesh = pJob->m_pMesh;
+		float timeStepSave = pClothMesh->m_timeStep;
+		bool bTeleported = pJob->m_bTeleported;
+
+		TTimerManager::PushTimer(__FILE__, __LINE__, "ClothMeshUpdate");
+		do
+		{
+			if (!pClothMesh->m_bIsActive || !TRndClothMeshInterface::GetEnabledAllClothMeshes())
+				break;
+
+
+
+
+
+			TTimerManager::PushTimer(__FILE__, __LINE__, "ClothMeshUpdateTimestepGlobalForces");
+			unsigned int numIterations;
+			float timeStep;
+			pClothMesh->GetCurrentIterationsAndTimestep(numIterations, timeStep);
+			if (!bTeleported)
+				pClothMesh->UpdateGlobalForces(timeStep);
+			else
+				numIterations = 16;
+			float ooNumIterations = 1.0f / (float)numIterations;
+
+
+
+
+
+
+
+
+
+
+
+			TTimerManager::PopTimer(__FILE__, __LINE__);
+			for (unsigned int i = 0; i < numIterations; ++i)
+			{
+				float lerpAmount = (float)(i + 1) * ooNumIterations;
+
+
+
+
+
+
+				TTimerManager::PushTimer(__FILE__, __LINE__, "ClothMeshInterpolateBindings");
+				pClothMesh->InterpolateAllBindings(lerpAmount);
+
+
+
+				TTimerManager::PopTimer(__FILE__, __LINE__);
+
+				TTimerManager::PushTimer(__FILE__, __LINE__, "ClothMeshExternalTaperedCapsules");
+				pClothMesh->InterpolateExternalTaperedCapsuleConstraints(lerpAmount);
+
+
+
+				TTimerManager::PopTimer(__FILE__, __LINE__);
+
+				TTimerManager::PushTimer(__FILE__, __LINE__, "ClothMeshClearPositionWeights");
+				pClothMesh->ClearCurrentPositionWeights();
+
+
+
+				TTimerManager::PopTimer(__FILE__, __LINE__);
+
+
+				TTimerManager::PushTimer(__FILE__, __LINE__, "ClothMeshInternalCollisionConstraints");
+				pClothMesh->ApplyTriangleTaperedCapsuleConstraints();
+				pClothMesh->ApplyTaperedCapsuleConstraints();
+
+
+
+
+
+
+
+
+
+
+
+				TTimerManager::PopTimer(__FILE__, __LINE__);
+
+
+				TTimerManager::PushTimer(__FILE__, __LINE__, "ClothMeshExternalCollisionConstraints");
+				if (pClothMesh->m_collisionFlags & 4)
+					pClothMesh->ApplyExternalTaperedCapsuleConstraints();
+
+
+
+				TTimerManager::PopTimer(__FILE__, __LINE__);
+
+
+				TTimerManager::PushTimer(__FILE__, __LINE__, "ClothMeshIntegrate");
+				pClothMesh->Integrate();
+
+
+
+				TTimerManager::PopTimer(__FILE__, __LINE__);
+
+
+				TTimerManager::PushTimer(__FILE__, __LINE__, "ClothMeshEdgeConstraints0");
+				pClothMesh->ApplyEdgeConstraints();
+
+
+
+				TTimerManager::PopTimer(__FILE__, __LINE__);
+
+
+				TTimerManager::PushTimer(__FILE__, __LINE__, "ClothMeshStiffConstraints");
+				pClothMesh->ApplyStiffConstraints();
+
+
+
+				TTimerManager::PopTimer(__FILE__, __LINE__);
+
+
+				TTimerManager::PushTimer(__FILE__, __LINE__, "ClothMeshEdgeConstraints1");
+				pClothMesh->ApplyEdgeConstraints();
+
+
+
+				TTimerManager::PopTimer(__FILE__, __LINE__);
+
+
+				TTimerManager::PushTimer(__FILE__, __LINE__, "ClothMeshAttachmentConstraints");
+				pClothMesh->ApplyAttachmentConstraints();
+
+
+
+				TTimerManager::PopTimer(__FILE__, __LINE__);
+
+				TTimerManager::PushTimer(__FILE__, __LINE__, "ClothMeshBoundConstraints");
+				pClothMesh->ApplyBoundConstraints();
+
+
+				TTimerManager::PopTimer(__FILE__, __LINE__);
+			}
+			if (bTeleported)
+			{
+				bTeleported = false;
+				pClothMesh->CopyCurrentPositionsToPrevious();
+			}
+			else
+			{
+				break;
+			}
+		} while (true);
+
+
+
+
+		TTimerManager::PopTimer(__FILE__, __LINE__);
+		pClothMesh->HandleDeferredReset();
+
+
+
+
+
+
+
+
+
+
+
+		TTimerManager::PushTimer(__FILE__, __LINE__, "ClothMeshUpdateRenderData");
+		if (pClothMesh->m_bIsActive || !pClothMesh->m_bSimulationRanOnceAtLeast)
+			pClothMesh->UpdateRenderData(false);
+
+
+
+
+
+
+		TTimerManager::PopTimer(__FILE__, __LINE__);
+		pClothMesh->m_bSimulationRanOnceAtLeast = true;
+		pClothMesh->RenderDebugCollisionPrimitives();
+		pJob = pJob->m_pNext;
+	}
+}

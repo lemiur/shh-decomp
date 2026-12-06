@@ -11,11 +11,11 @@
 #include "StdMemory.h"
 #include "StdMem_Track.h"
 #include "HavokCharacterProxyApi.h"
-
-
-
-
-
+#include "HavokRagdoll.h"
+#include "HavokCollisionProcessor.h"
+#include "HavokConstraints.h"
+#include "HavokConstraintApi.h"
+#include "HavokWorld.h"
 
 
 
@@ -116,20 +116,20 @@ void physics::TObjectInterface::Teleport(const TMatrix4& transform, bool transla
 		m_characterProxy->UpdatePosition(ToHavokVector(transform.rl));
 }
 
+void physics::TObjectInterface::SetPostAngularDelta(const TRotation& angularDelta) // STUB: SHH 0x10f79910
+{
+	if (angularDelta.angle == 0.0f)
+		return;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_characterProxy && m_characterProxy->IsEnabled() && angularDelta.angle != 0.0f)
+	{
+		TMatrix4 world(m_parent->Mtx_GetWorld());
+		*world.Get_Matrix3() *= angularDelta.ToMatrix();
+		m_updating = true;
+		m_parent->Mtx_SetWorld(world, true);
+		m_updating = false;
+	}
+}
 
 
 
@@ -328,68 +328,62 @@ void physics::TObjectInterface::SetCharacterProxy(TCharacterProxy* proxy) // FUN
 	m_characterProxy = proxy;
 }
 
+void physics::TObjectInterface::CreateRagdollSystem(const TRagdoll* ragdoll, const TRigidBodyProps& props) // STUB: SHH 0x10f7a540
+{
+	memory::TScopeMemTracker __scope_mem_tracker("Havok_Physics", MEMORYGROUP_PROGRAMMING);
+	for (int i = 0; i < ragdoll->m_RagdollInstance->m_rigidBodies.getSize(); ++i)
+	{
+		TRigidBody* body = new TRigidBody(m_parent, props, ragdoll->m_RagdollInstance->m_rigidBodies[i]);
+		m_rigidBodies.Add(body);
+		TPhysicsManager::Instance()->NotifyEntityAdded(this);
+		ragdoll->m_RagdollInstance->m_rigidBodies[i]->addCollisionListener(TRagdollCollisionListener::Instance(TPhysicsManager::Instance()->GetWorld()));
+	}
+	for (int i = 0; i < ragdoll->m_RagdollInstance->m_constraints.getSize(); ++i)
+	{
+		hkpConstraintInstance* curConstraint = static_cast<hkpConstraintInstance*>(ragdoll->m_RagdollInstance->m_constraints[i]);
+		hkpRigidBody* bodyA = static_cast<hkpRigidBody*>(curConstraint->m_entities[0]);
+		hkpRigidBody* bodyB = static_cast<hkpRigidBody*>(curConstraint->m_entities[1]);
+		int indexA = -1;
+		int indexB = -1;
+		for (int j = 0; j < m_rigidBodies.Length(); ++j)
+		{
+			if (m_rigidBodies[j]->GetRigidBody() == bodyA)
+				indexA = j;
+			else if (m_rigidBodies[j]->GetRigidBody() == bodyB)
+				indexB = j;
+			if (indexA != -1 && indexB != -1)
+			{
+				TConstraint* constraint = new TConstraint(m_rigidBodies[indexA], m_rigidBodies[indexB], curConstraint->m_data, curConstraint);
+				m_rigidBodies[indexB]->AddConstraint(constraint);
+				m_rigidBodies[indexA]->AddConstraint(constraint);
+				curConstraint->addReference();
+				m_ragdollConstraints.Add(constraint);
+				break;
+			}
+		}
+	}
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void physics::TObjectInterface::DeleteCollision(TCollisionRep* rep) // FUNCTION: SHH 0x10f7a920
+{
+	for (int i = m_rigidBodies.Length() - 1; i >= 0; --i)
+	{
+		if (m_rigidBodies[i] == rep)
+			m_rigidBodies.Remove(i);
+	}
+	for (int i = m_phantoms.Length() - 1; i >= 0; --i)
+	{
+		if (m_phantoms[i] == rep)
+			m_phantoms.Remove(i);
+	}
+	if (m_characterProxy == rep)
+		m_characterProxy = NULL;
+	for (int i = 0; i < m_ragdollConstraints.Length(); ++i)
+		delete m_ragdollConstraints[i];
+	m_ragdollConstraints.Clear();
+	delete rep;
+	TPhysicsManager::Instance()->NotifyEntityRemoved(this);
+}
 
 unsigned int physics::TObjectInterface::AddRigidBody(TRigidBody* body) // FUNCTION: SHH 0x10f7aad0
 {

@@ -2,12 +2,14 @@
 #define RNDDRIVER_DX9_HPP
 
 #include "RndDriver_DX9.h"
+#include "RndShaderLib_DX9.h"
+#include "RndResource_DX9.h"
+#include "../../material/RndTexture.h"
 #include <d3d9.h>
 
 extern IDirect3D9* gpD3D;
 extern IDirect3DDevice9* gpD3DDevice;
 #include "../../system/rndDeviceManager.h"
-
 
 
 
@@ -192,7 +194,7 @@ inline void TRndDriver::SetVertexTexture(unsigned int stage, TRndTexture* pTextu
 	SetTexture(stage | VERTEX_TEXTURE_STAGE, pTexture);
 }
 inline void TRndDriver::SetVertexShaderConstant(const unsigned int registerID, const float* pConstantData,
-	const int offset, const int count, const int elementSize) // STUB: SHH 0x110765c0 // Execute needs Standard TSList before it can instantiate this inline helper.
+	const int offset, const int count, const int elementSize) // FUNCTION: SHH 0x110765c0
 {
 	const int registerOffset = offset * elementSize;
 	const int registerCount = count * elementSize;
@@ -237,6 +239,221 @@ inline void TRndDriver::EnqueueGammaRampChange(const TRndGammaRamp& ramp)
 {
 	TRndPlatformDriver::m_lastGammaRamp = ramp;
 	TRndPlatformDriver::m_gammaRampChanged = true;
+}
+
+inline void TRndDriver::SetPixelShader(TRndPShader* pPShader)
+{
+	if (TRndPlatformDriver::m_pPShader != pPShader)
+	{
+		TRndPlatformDriver::m_pPShader = pPShader;
+		if (pPShader)
+			gpD3DDevice->SetPixelShader(pPShader->m_pDX9Handle);
+		else
+			gpD3DDevice->SetPixelShader(0);
+	}
+}
+
+inline void TRndFrameBuffer::SetRenderTarget(unsigned int idx, TRndTexture* pTexture, unsigned int mipLevel,
+	eRndCubeFaceID faceID, bool bUseBoundDepth)
+{
+	if (pTexture)
+	{
+		if (idx == 0)
+		{
+			if (pTexture->m_flags & 2)
+			{
+				m_bufferSetFlags |= (1 << idx);
+				m_buffer[0].m_pTexture = pTexture;
+				m_buffer[0].m_mipLevel = (unsigned short)mipLevel;
+				m_buffer[0].m_faceID = (unsigned short)faceID;
+			}
+			if ((pTexture->m_flags & 4) && bUseBoundDepth)
+			{
+				TRndTexture* pDepth;
+				if (pTexture->m_pSharedDepth)
+					pDepth = pTexture->m_pSharedDepth;
+				else
+					pDepth = pTexture;
+				SetRenderTarget(4, pDepth, 0, RND_CUBEFACE_FIRST, true);
+			}
+		}
+		else
+		{
+			m_bufferSetFlags |= (1 << idx);
+			m_buffer[idx].m_pTexture = pTexture;
+			m_buffer[idx].m_mipLevel = (unsigned short)mipLevel;
+			m_buffer[idx].m_faceID = (unsigned short)faceID;
+		}
+	}
+}
+
+#include "RndStateStack_DX9.hpp"
+
+inline bool TRndDriver::GetFrameBufferDimension(unsigned int& width, unsigned int& height)
+{
+	TRndTexture* pTex = TRndPlatformDriver::m_frameBuffer.m_buffer[0].m_pTexture ? TRndPlatformDriver::m_frameBuffer.m_buffer[0].m_pTexture : TRndPlatformDriver::m_frameBuffer.m_buffer[4].m_pTexture;
+	if (pTex)
+	{
+		width = pTex->Width() >> TRndPlatformDriver::m_frameBuffer.m_buffer[0].m_mipLevel;
+		height = pTex->Height() >> TRndPlatformDriver::m_frameBuffer.m_buffer[0].m_mipLevel;
+		return true;
+	}
+	return false;
+}
+
+inline void TRndDriver::SetFrameBuffer(const TRndFrameBuffer& newFrameBuffer)
+{
+	unsigned int colorMaskBit = 1;
+	TRndPlatformDriver::m_depthEnableMask = 0;
+	TRndPlatformDriver::m_colourEnableMask = 0;
+	for (unsigned int rtIdx = 0; rtIdx < 4; ++rtIdx)
+	{
+		const TRndFrameBuffer::TRenderTarget& target = newFrameBuffer.m_buffer[rtIdx];
+		TRndTexture* pTexture = target.m_pTexture;
+		IDirect3DSurface9* pSurface = 0;
+		IDirect3DSurface9* pOldSurface = 0;
+		TRndFrameBuffer::TRenderTarget& oldTarget = TRndPlatformDriver::m_frameBuffer.m_buffer[rtIdx];
+		TRndTexture* pOldTexture = oldTarget.m_pTexture;
+		if (pOldTexture && (pOldTexture->m_dimensionType == ST_TEXTUREDIMENSION_CUBE || oldTarget.m_mipLevel > 0))
+		{
+			gpD3DDevice->GetRenderTarget(rtIdx, &pOldSurface);
+		}
+		if (pTexture)
+		{
+			if (pTexture->m_dimensionType == ST_TEXTUREDIMENSION_CUBE)
+			{
+				((IDirect3DCubeTexture9*)pTexture->m_platformSpecific.m_ActivepDX9Handle)->GetCubeMapSurface((D3DCUBEMAP_FACES)target.m_faceID, 0, &pSurface);
+			}
+			else if (target.m_mipLevel > 0)
+			{
+				((IDirect3DTexture9*)pTexture->m_platformSpecific.m_ActivepDX9Handle)->GetSurfaceLevel(target.m_mipLevel, &pSurface);
+			}
+			else
+			{
+				pSurface = pTexture->m_platformSpecific.m_pDX9ColorSurfaceHandle;
+			}
+		}
+		if (pSurface)
+		{
+
+
+
+
+
+
+
+			ASSERTMSG(pTexture->m_flags & RND_TEXTUREUSAGE_COLORBUFFER, "Render target is not a color buffer!");
+			gpD3DDevice->SetRenderTarget(rtIdx, pSurface);
+			TRndPlatformDriver::m_colourEnableMask |= colorMaskBit;
+		}
+		if (pOldSurface)
+		{
+			pOldSurface->Release();
+		}
+		ColorWrite_Set(rtIdx, Current(RND_STID_REQUESTED_COLORWRITEENABLE0 + rtIdx).iValue);
+		colorMaskBit <<= 1;
+	}
+	TRndPlatformDriver::m_frameBuffer = newFrameBuffer;
+	TRndTexture* pDepthTexture = TRndPlatformDriver::m_frameBuffer.m_buffer[4].m_pTexture;
+	if (pDepthTexture)
+	{
+		gpD3DDevice->SetDepthStencilSurface(pDepthTexture->m_platformSpecific.m_pDX9DepthSurfaceHandle);
+		TRndPlatformDriver::m_depthEnableMask = ~0U;
+	}
+	else
+	{
+		gpD3DDevice->SetDepthStencilSurface(0);
+		TRndPlatformDriver::m_depthEnableMask = 0;
+	}
+	DepthTest_Set(Current(RND_STID_REQUESTED_ZTESTENABLE).iValue, Current(RND_STID_REQUESTED_ZWRITEENABLE).iValue);
+	StencilTestEnable_Set(Current(RND_STID_REQUESTED_STENCILENABLE).iValue);
+}
+
+inline void TRndDriver::SetVertexShader(TRndVShader* pVShader)
+{
+	if (TRndPlatformDriver::m_pVShader != pVShader)
+	{
+		TRndPlatformDriver::m_pVShader = pVShader;
+		if (pVShader)
+			gpD3DDevice->SetVertexShader(pVShader->m_pDX9Handle);
+		else
+			gpD3DDevice->SetVertexShader(0);
+	}
+}
+
+inline void TRndDriver::SetViewport(const int x, const int y, const int width, const int height, const float minz, const float maxz)
+{
+	TRndPlatformDriver::m_currentViewport.MinZ = minz;
+	TRndPlatformDriver::m_currentViewport.MaxZ = maxz;
+	TRndPlatformDriver::m_currentViewport.X = x;
+	TRndPlatformDriver::m_currentViewport.Y = y;
+	TRndPlatformDriver::m_currentViewport.Width = width;
+	TRndPlatformDriver::m_currentViewport.Height = height;
+	gpD3DDevice->SetViewport(&TRndPlatformDriver::m_currentViewport);
+}
+
+inline void TRndDriver::SetScissor(const int x, const int y, const int width, const int height)
+{
+	TRndPlatformDriver::m_currentScissor.left = x;
+	TRndPlatformDriver::m_currentScissor.top = y;
+	TRndPlatformDriver::m_currentScissor.right = x + width;
+	TRndPlatformDriver::m_currentScissor.bottom = y + height;
+	gpD3DDevice->SetScissorRect(&TRndPlatformDriver::m_currentScissor);
+}
+
+inline void TRndDriver::SetStreamSource(const unsigned char streamNum, TRndVertexBufferResource* pVB, unsigned int offset, unsigned short stride)
+{
+	gpD3DDevice->SetStreamSource(streamNum, pVB ? pVB->GetBuffer() : 0, offset, stride);
+}
+
+#include "../../../../Standard/StdColor.h"
+
+inline void TRndDriver::ClearFrameBuffer(unsigned int clearFlags, TColor color, float depth, unsigned int stencil)
+{
+	unsigned int d3dFlags = 0;
+	unsigned int dirtyFlags = 0;
+	if ((clearFlags & 1) && TRndPlatformDriver::m_frameBuffer.m_buffer[0].m_pTexture && (TRndPlatformDriver::m_frameBuffer.m_buffer[0].m_pTexture->m_flags & 2))
+	{
+		d3dFlags |= D3DCLEAR_TARGET;
+		dirtyFlags |= 1;
+		TRndPlatformDriver::m_frameBuffer.m_buffer[0].m_pTexture->m_flags &= ~0x40;
+	}
+	if ((clearFlags & 2) && TRndPlatformDriver::m_frameBuffer.m_buffer[1].m_pTexture && (TRndPlatformDriver::m_frameBuffer.m_buffer[1].m_pTexture->m_flags & 2))
+	{
+		d3dFlags |= D3DCLEAR_TARGET;
+		dirtyFlags |= 2;
+		TRndPlatformDriver::m_frameBuffer.m_buffer[1].m_pTexture->m_flags &= ~0x40;
+	}
+	if ((clearFlags & 4) && TRndPlatformDriver::m_frameBuffer.m_buffer[2].m_pTexture && (TRndPlatformDriver::m_frameBuffer.m_buffer[2].m_pTexture->m_flags & 2))
+	{
+		d3dFlags |= D3DCLEAR_TARGET;
+		dirtyFlags |= 4;
+		TRndPlatformDriver::m_frameBuffer.m_buffer[2].m_pTexture->m_flags &= ~0x40;
+	}
+	if ((clearFlags & 8) && TRndPlatformDriver::m_frameBuffer.m_buffer[3].m_pTexture && (TRndPlatformDriver::m_frameBuffer.m_buffer[3].m_pTexture->m_flags & 2))
+	{
+		d3dFlags |= D3DCLEAR_TARGET;
+		dirtyFlags |= 8;
+		TRndPlatformDriver::m_frameBuffer.m_buffer[3].m_pTexture->m_flags &= ~0x40;
+	}
+	if ((clearFlags & 0x10) && TRndPlatformDriver::m_frameBuffer.m_buffer[4].m_pTexture && (TRndPlatformDriver::m_frameBuffer.m_buffer[4].m_pTexture->m_flags & 4))
+	{
+		d3dFlags |= D3DCLEAR_ZBUFFER;
+		dirtyFlags |= 0x10;
+		TRndPlatformDriver::m_frameBuffer.m_buffer[4].m_pTexture->m_flags &= ~0x40;
+	}
+	if ((clearFlags & 0x20) && TRndPlatformDriver::m_frameBuffer.m_buffer[4].m_pTexture && (TRndPlatformDriver::m_frameBuffer.m_buffer[4].m_pTexture->m_flags & 4))
+	{
+		d3dFlags |= D3DCLEAR_STENCIL;
+		dirtyFlags |= 0x10;
+		TRndPlatformDriver::m_frameBuffer.m_buffer[4].m_pTexture->m_flags &= ~0x40;
+	}
+	if (d3dFlags)
+	{
+		if (d3dFlags)
+			gpD3DDevice->Clear(0, 0, d3dFlags, color.GetUlong(), depth, stencil);
+		TRndPlatformDriver::m_frameBufferFlags |= dirtyFlags & TRndPlatformDriver::m_frameBufferWriteable;
+	}
 }
 
 #endif

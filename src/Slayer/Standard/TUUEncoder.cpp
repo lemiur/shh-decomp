@@ -118,29 +118,30 @@ bool TUUEncoder::UUEncode(const unsigned char* pbSrcData, int nSrcLen, char* psz
 
 
 
-bool TUUEncoder::UUDecode(unsigned char* pbSrcData, int nSrcLen, unsigned char* pbDest, int* pnDestLen) // STUB: SHH 0x10108420 // Line counters, character and decode buffer occupy different VC8 stack slots.
+bool TUUEncoder::UUDecode(unsigned char* pbSrcData, int nSrcLen, unsigned char* pbDest, int* pnDestLen) // FUNCTION: SHH 0x10108420
 {
 	bool bSuccess = false;
 	if (pbSrcData && pbDest && pnDestLen)
 	{
 		bSuccess = true;
-		int nGroup = 0;
-		int nLineWritten = 0;
+		int nConvert = 0;
+		int nDecoded = 0;
 		int nWritten = 0;
-		int nSkipLine = 0;
-		int nLineLength = 0;
-		char szBuffer[4];
+		int fSkipLine = 0;
+		int nLineLen = 0;
+		char szChars[4];
+		char ch;
 
 		while (nSrcLen > 0 && bSuccess)
 		{
 			if (*pbSrcData == '\r' || *pbSrcData == '\n')
 			{
-				nSkipLine = 0;
+				fSkipLine = 0;
 				++pbSrcData;
 				--nSrcLen;
-				nLineLength = 0;
+				nLineLen = 0;
 			}
-			else if (nSkipLine)
+			else if (fSkipLine)
 			{
 				++pbSrcData;
 				--nSrcLen;
@@ -150,18 +151,17 @@ bool TUUEncoder::UUDecode(unsigned char* pbSrcData, int nSrcLen, unsigned char* 
 				|| (static_cast<unsigned int>(nSrcLen) >= sizeof("end") - 1
 				&& StrNICmp(reinterpret_cast<const char*>(pbSrcData), "end", sizeof("end") - 1) == 0))
 			{
-				nSkipLine = 1;
+				fSkipLine = 1;
 			}
 			else
 			{
-				nLineLength = *pbSrcData == '`' ? 0 : (*pbSrcData - ' ') & 0x3f;
+				nLineLen = *pbSrcData == '`' ? 0 : (*pbSrcData - ' ') & 0x3f;
 				++pbSrcData;
 				--nSrcLen;
-				nGroup = 0;
-				nLineWritten = 0;
-				while (nLineWritten < nLineLength)
+				nConvert = 0;
+				nDecoded = 0;
+				while (nDecoded < nLineLen)
 				{
-					char c;
 					if (nSrcLen > 0)
 					{
 						if (*pbSrcData == '\r' || *pbSrcData == '\n')
@@ -169,28 +169,28 @@ bool TUUEncoder::UUDecode(unsigned char* pbSrcData, int nSrcLen, unsigned char* 
 							bSuccess = false;
 							break;
 						}
-						c = *pbSrcData++;
+						ch = *pbSrcData++;
 						--nSrcLen;
 					}
 					else
 					{
-						c = ' ';
+						ch = ' ';
 					}
 
-					szBuffer[nGroup] = c == '`' ? 0 : (c - ' ') & 0x3f;
-					++nGroup;
-					if (nGroup == sizeof(szBuffer))
+					szChars[nConvert] = ch == '`' ? 0 : (ch - ' ') & 0x3f;
+					++nConvert;
+					if (nConvert == sizeof(szChars))
 					{
-						if (nLineWritten++ < nLineLength)
-							*pbDest++ = ((szBuffer[0] & 0x3f) << 2) | ((szBuffer[1] & 0x3f) >> 4);
-						if (nLineWritten++ < nLineLength)
-							*pbDest++ = ((szBuffer[1] & 0x3f) << 4) | ((szBuffer[2] & 0x3f) >> 2);
-						if (nLineWritten++ < nLineLength)
-							*pbDest++ = ((szBuffer[2] & 0x3f) << 6) | (szBuffer[3] & 0x3f);
-						nGroup = 0;
+						if (nDecoded++ < nLineLen)
+							*pbDest++ = ((szChars[0] & 0x3f) << 2) | ((szChars[1] & 0x3f) >> 4);
+						if (nDecoded++ < nLineLen)
+							*pbDest++ = ((szChars[1] & 0x3f) << 4) | ((szChars[2] & 0x3f) >> 2);
+						if (nDecoded++ < nLineLen)
+							*pbDest++ = ((szChars[2] & 0x3f) << 6) | (szChars[3] & 0x3f);
+						nConvert = 0;
 					}
 				}
-				nWritten += nLineLength;
+				nWritten += nLineLen;
 			}
 		}
 		*pnDestLen = nWritten;

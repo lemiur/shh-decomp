@@ -2902,17 +2902,113 @@ template TArray<T_Keyframe*>& TArray<T_Keyframe*>::operator=(TArray<T_Keyframe*>
 
 
 
+void TCinematic::UpdateLargestSingleEventCount() // FUNCTION: SHH 0x107a8bd0
+{
+	m_nSingleEventCount = 0;
+	if (m_aCinePositionList.Length())
+		m_nSingleEventCount++;
+	if (m_aCineOrientationList.Length())
+		m_nSingleEventCount++;
+	if (m_aCineLocalRotationList.Length())
+		m_nSingleEventCount++;
+	if (m_aCineScaleList.Length())
+		m_nSingleEventCount++;
+	if (m_aCineFOVList.Length())
+		m_nSingleEventCount++;
+	if (m_aCineTimeScaleList.Length())
+		m_nSingleEventCount++;
+	if (m_aCineFadeList.Length())
+		m_nSingleEventCount++;
+	if (m_aCineAlphaList.Length())
+		m_nSingleEventCount++;
+	if (m_aCineAnimationTriggerList.Length())
+		m_nSingleEventCount++;
+	if (m_aCineDiffusePositionList.Length())
+		m_nSingleEventCount++;
+	if (m_aCineDiffuseRotationList.Length())
+		m_nSingleEventCount++;
+	if (m_aCineDiffuseScaleList.Length())
+		m_nSingleEventCount++;
+	if (m_aCineSpecularPositionList.Length())
+		m_nSingleEventCount++;
+	if (m_aCineSpecularRotationList.Length())
+		m_nSingleEventCount++;
+	if (m_aCineSpecularScaleList.Length())
+		m_nSingleEventCount++;
+	if (m_aCineNormalPositionList.Length())
+		m_nSingleEventCount++;
+	if (m_aCineNormalRotationList.Length())
+		m_nSingleEventCount++;
+	if (m_aCineNormalScaleList.Length())
+		m_nSingleEventCount++;
+	if (m_aCineAlphaPositionList.Length())
+		m_nSingleEventCount++;
+	if (m_aCineAlphaRotationList.Length())
+		m_nSingleEventCount++;
+	if (m_aCineAlphaScaleList.Length())
+		m_nSingleEventCount++;
+	float fPrevTime = -FLT_MAX;
+	int nEventCount = 0;
+	int nTempCount = 0;
+	for (TCineList::TEventIterator iEvent = m_aCineEventList.Begin(); iEvent != m_aCineEventList.End(); ++iEvent)
+	{
+		if (MathIsEqual((*iEvent)->m_fTime, fPrevTime, 0.001f))
+			nTempCount++;
+		else
+		{
+			fPrevTime = (*iEvent)->m_fTime;
+			nTempCount = 1;
+		}
+		nEventCount = MathMax(nEventCount, nTempCount);
+	}
+	m_nSingleEventCount += nEventCount;
+}
+
+
 // STUB: SHH 0x107a64a0 ??0TCinematic@@QAE@ABU0@@Z // Needs the original event traversal, interpolation, or timeline state updates.
-// STUB: SHH 0x107a73e0 ??4TCinematic@@UAEAAU0@ABU0@@Z // Needs the original constructor, destructor, or caller that emits this compiler-generated body.
+TCinematic& TCinematic::operator=(const TCinematic& aCinematic) // FUNCTION: SHH 0x107a73e0
+{
+	m_isLocalIdentity = false;
+	m_noScalePresent = false;
+	m_firstEventTime = aCinematic.m_firstEventTime;
+	m_lastEventTime = aCinematic.m_lastEventTime;
+	m_nSingleEventCount = aCinematic.m_nSingleEventCount;
+	m_strName = aCinematic.m_strName;
+	m_vPivot = aCinematic.m_vPivot;
+	m_bLoop = aCinematic.m_bLoop;
+	m_bInvertRotations = aCinematic.m_bInvertRotations;
+	m_aCinePositionList = aCinematic.m_aCinePositionList;
+	m_aCineOrientationList = aCinematic.m_aCineOrientationList;
+	m_aCineLocalRotationList = aCinematic.m_aCineLocalRotationList;
+	m_aCineScaleList = aCinematic.m_aCineScaleList;
+	m_aCineFOVList = aCinematic.m_aCineFOVList;
+	m_aCineFadeList = aCinematic.m_aCineFadeList;
+	m_aCineTimeScaleList = aCinematic.m_aCineTimeScaleList;
+	m_aCineAlphaList = aCinematic.m_aCineAlphaList;
+	m_aCineAnimationTriggerList = aCinematic.m_aCineAnimationTriggerList;
+	m_aCineEventList = aCinematic.m_aCineEventList;
+	m_aCineDiffusePositionList = aCinematic.m_aCineDiffusePositionList;
+	m_aCineDiffuseRotationList = aCinematic.m_aCineDiffuseRotationList;
+	m_aCineDiffuseScaleList = aCinematic.m_aCineDiffuseScaleList;
+	m_aCineSpecularPositionList = aCinematic.m_aCineSpecularPositionList;
+	m_aCineSpecularRotationList = aCinematic.m_aCineSpecularRotationList;
+	m_aCineSpecularScaleList = aCinematic.m_aCineSpecularScaleList;
+	m_aCineNormalPositionList = aCinematic.m_aCineNormalPositionList;
+	m_aCineNormalRotationList = aCinematic.m_aCineNormalRotationList;
+	m_aCineNormalScaleList = aCinematic.m_aCineNormalScaleList;
+	m_aCineAlphaPositionList = aCinematic.m_aCineAlphaPositionList;
+	m_aCineAlphaRotationList = aCinematic.m_aCineAlphaRotationList;
+	m_aCineAlphaScaleList = aCinematic.m_aCineAlphaScaleList;
+	return *this;
+}
 
 
 
 
-// STUB: SHH 0x107a8bd0 ?UpdateLargestSingleEventCount@TCinematic@@QAEXXZ // Needs the original event traversal, interpolation, or timeline state updates.
 
 // STUB: SHH 0x107ad900 ??DTMatrix4x4@@QBE?AUTVector@@ABU1@@Z // Needs the original event traversal, interpolation, or timeline state updates.
 // FUNCTION: SHH 0x107aec00 ??_ETCinematic@@UAEPAXI@Z
-// STUB: SHH 0x107af160 ??4TSpline@@QAEAAU0@ABU0@@Z // Needs the original constructor, destructor, or caller that emits this compiler-generated body.
+// FUNCTION: SHH 0x107af160 ??4TSpline@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x107af2a0 ??0TCineEventData@@QAE@ABU0@@Z
 
 // FUNCTION: SHH 0x107af3b0 ?ApplyRotationToMatrix@@YAXAAUTMatrix4@@ABUTVector@@M@Z

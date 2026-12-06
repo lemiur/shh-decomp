@@ -58,23 +58,22 @@ TRndVtxStream::~TRndVtxStream() // FUNCTION: SHH 0x11041170
 
 
 
-// STUB: SHH 0x110411f0 ??0TRndGeometry@@QAE@XZ // The PC geometry layout and access of Render and PrepareRender are unresolved.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TRndGeometry::TRndGeometry() // FUNCTION: SHH 0x110411f0
+{
+	SetRenderableType(RND_RENDERABLE_GEOMETRY);
+	m_flags = 0;
+	m_renderRangeStart = 0xffffffff;
+	m_renderRangeCount = 0xffffffff;
+	m_numVtx = 0;
+	m_pVtxFormat = 0;
+	m_numVtxStreams = 0;
+	m_pVtxStreams = 0;
+	m_numPrimitives = 0;
+	m_primitiveType = D3DPT_TRIANGLELIST;
+	m_pIndexBuffer = 0;
+	m_useIndex16 = false;
+	m_profileNumPolys = 0;
+}
 
 
 
@@ -128,41 +127,42 @@ void TRndGeometry::PreDeleteVtxStreamCleanup() // FUNCTION: SHH 0x11041330
 
 
 
-// STUB: SHH 0x11041440 ??1TRndGeometry@@UAE@XZ // The PC geometry layout and access of Render and PrepareRender are unresolved.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TRndGeometry::~TRndGeometry() // FUNCTION: SHH 0x11041440
+{
+	PreDeleteVtxStreamCleanup();
+	if (m_pVtxStreams)
+	{
+		delete[] m_pVtxStreams;
+		m_pVtxStreams = 0;
+	}
+	if (!(m_flags & 1))
+	{
+		if (m_pIndexBuffer)
+		{
+			TRndResourceManager::Destroy(static_cast<TRndIndexBufferResource*>(m_pIndexBuffer));
+			m_pIndexBuffer = 0;
+		}
+		if (m_blendShapeData.m_pBlendShapes)
+		{
+			for (unsigned int i = 0; i < m_blendShapeData.m_numBlendShapes; ++i)
+			{
+				if (m_blendShapeData.m_pBlendShapes[i].m_pVectors)
+				{
+					delete[] m_blendShapeData.m_pBlendShapes[i].m_pVectors;
+					m_blendShapeData.m_pBlendShapes[i].m_pVectors = 0;
+				}
+			}
+			delete[] m_blendShapeData.m_pBlendShapes;
+			m_blendShapeData.m_pBlendShapes = 0;
+		}
+		if (m_boundData.m_pMiniBBoxes)
+		{
+			delete[] m_boundData.m_pMiniBBoxes;
+			m_boundData.m_numMiniBBoxes = 0;
+			m_boundData.m_pMiniBBoxes = 0;
+		}
+	}
+}
 
 
 
@@ -1088,8 +1088,8 @@ void TRndGeometryRef::Render() // FUNCTION: SHH 0x11043df0
 
 
 // Compiler-generated in this object:
-// STUB: SHH 0x11044a80 ??_GTRndGeometry@@UAEPAXI@Z // Emission depends on the PC geometry destructor and vtable.
-// STUB: SHH 0x11044ac0 ??_ETRndVtxStream@@QAEPAXI@Z // The vector deleting destructor needs the original vertex-stream array caller.
+// FUNCTION: SHH 0x11044a80 ??_GTRndGeometry@@UAEPAXI@Z
+// FUNCTION: SHH 0x11044ac0 ??_ETRndVtxStream@@QAEPAXI@Z
 // FUNCTION: SHH 0x11044b50 ??_GTRndGeometryRef@@UAEPAXI@Z
 // FUNCTION: SHH 0x11044ba0 ??$array_pool_new@UTRndBlendShape@@@@YAPAUTRndBlendShape@@I@Z
 // FUNCTION: SHH 0x11044c00 ??$array_pool_new@UTRndBlendVector@@@@YAPAUTRndBlendVector@@I@Z

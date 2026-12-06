@@ -933,7 +933,7 @@ protected:
 public:
 	const TCharacterLoadInfo* GetLoadInfo() const;
 
-	const TCharacterBoneInfo* GetBoneInfo() const; // icharacter.h:936
+	const TCharacterBoneInfo* GetBoneInfo() const { return m_pBoneInfo; } // icharacter.h:936
 
 	TIDString GetRightWeaponAttachment() { ASSERT(m_pBoneInfo); return m_pBoneInfo->m_rightWeaponAttachment; } // icharacter.h:938
 	TIDString GetLeftWeaponAttachment() { ASSERT(m_pBoneInfo); return m_pBoneInfo->m_leftWeaponAttachment; } // icharacter.h:939

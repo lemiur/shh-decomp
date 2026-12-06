@@ -217,7 +217,7 @@ unsigned int TRndRadiance::GetNodeOffset(const TRndNodeCoord& pos) // FUNCTION: 
 	return z * m_nodeDimy + y * m_nodeDimx + x;
 }
 
-bool TRndRadiance::GetNode(const TVector& inpos, TRndRadianceNodeHiRes& radianceNode, float& sunlightIntensity, const unsigned int beautylit) // STUB: SHH 0x110f0290 // Exact 4727/4727B (97.9%): only xmm0/xmm1 evaluation order in frac_x/y/z subtraction differs.
+bool TRndRadiance::GetNode(const TVector& inpos, TRndRadianceNodeHiRes& radianceNode, float& sunlightIntensity, const unsigned int beautylit) // FUNCTION: SHH 0x110f0290
 {
 	if (m_pData)
 	{
@@ -239,9 +239,9 @@ bool TRndRadiance::GetNode(const TVector& inpos, TRndRadianceNodeHiRes& radiance
 		int pos_y = static_cast<int>(static_cast<double>(pos.y) / static_cast<double>(m_step));
 		int pos_z = static_cast<int>(static_cast<double>(pos.z) / static_cast<double>(m_step));
 
-		float frac_x = static_cast<float>((static_cast<double>(pos.x) - (static_cast<double>(static_cast<float>(pos_x)) * static_cast<double>(m_step))) / static_cast<double>(m_step));
-		float frac_y = static_cast<float>((static_cast<double>(pos.y) - (static_cast<double>(static_cast<float>(pos_y)) * static_cast<double>(m_step))) / static_cast<double>(m_step));
-		float frac_z = static_cast<float>((static_cast<double>(pos.z) - (static_cast<double>(static_cast<float>(pos_z)) * static_cast<double>(m_step))) / static_cast<double>(m_step));
+		float frac_x = (pos.x - pos_x * m_step) / m_step;
+		float frac_y = (pos.y - pos_y * m_step) / m_step;
+		float frac_z = (pos.z - pos_z * m_step) / m_step;
 
 		TVector worldPos = pos + m_offset;
 		TRndRadianceNode* pNode = &m_pData[GetNodeOffset(TRndNodeCoord(pos_x, pos_y, pos_z))];

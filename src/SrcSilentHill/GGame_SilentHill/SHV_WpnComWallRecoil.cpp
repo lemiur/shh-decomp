@@ -2,12 +2,97 @@
 #include "StdDynArray.hpp"
 #include "StdSequenceOptimizers.hpp"
 #include "TXMLPropertyFormatter.hpp"
-
-struct TWeaponRecoilData;
-struct TXMLPropertyFormatter;
 #include "ICharacterCapsules.h"
 #include "IBreakable.h"
 #include "IAnimatedMesh.h"
+#include "ICharacter.h"
+#undef GetObject
+#include "GO.h"
+#include "GOTypes.h"
+#include "StdAssert.h"
+#include "../../Slayer/Standard/PC/StdMathMatrix_pc.hpp"
+#include "../../Slayer/Tools/HavokTools/SurfaceMaterial.h"
+#include "../../SrcCore/GHavokPhysics/HavokCollisionTests.h"
+#include "../GScript_SilentHill/SHV_ScriptMessage.h"
+
+struct TWallRecoilMessage : public TScriptMessage
+{
+	TVector m_ContactPoint;
+	TVector m_Normal;
+	bool m_bReact;
+	TWallRecoilMessage(const TVector& contactPoint, const TVector& normal)
+	{
+		m_ContactPoint = contactPoint;
+		m_Normal = normal;
+		m_bReact = false;
+	}
+};
+void TWeaponRecoilData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10ee8bf0
+{
+	f.XML_Attr("SurfaceMaterial", m_surfaceMaterial);
+	f.XML_Attr("EnvironmentAttackName", m_environmentAttackName);
+}
+TWeaponComponentWallRecoil::TWeaponComponentWallRecoil() {} // FUNCTION: SHH 0x10ee8c30
+TWeaponComponentWallRecoil::~TWeaponComponentWallRecoil() {} // FUNCTION: SHH 0x10ee8c90
+
+bool TWeaponComponentWallRecoil::IgnoreRecoilOnObject(IObject* pHitObject) // FUNCTION: SHH 0x10ee8cf0
+{
+	if (rtti_cast<ICharacterCapsules>(pHitObject))
+		return true;
+	if (rtti_cast<IBreakable>(pHitObject))
+		return true;
+	if (rtti_cast<IAnimatedMesh>(pHitObject))
+		return true;
+	return false;
+}
+
+void TWeaponComponentWallRecoil::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // FUNCTION: SHH 0x10ee8d40
+{
+	if (GetOwner()->m_currentState != WEAPONSTATE_USE)
+		return;
+	if (IgnoreRecoilOnObject(params.m_pTouched))
+		return;
+	IWeapon* pWeapon = GetOwner();
+	ASSERT(pWeapon);
+	const TBaseProperty* pMaterial = TSurfaceEdgePropertyManager::GetInstance()->GetBaseProperty(params.m_surfaceMaterialId);
+	static TIDString idsAny = TIDStringLiteral("Any");
+	for (int i = 0, listLength = m_dRecoilList.Length(); i < listLength; ++i)
+	{
+		if (m_dRecoilList[i].m_surfaceMaterial == idsAny || m_dRecoilList[i].m_surfaceMaterial == pMaterial->m_name)
+		{
+			if (pWeapon->HasOwner())
+			{
+				ICharacter* pCharacterHoldingWeapon = rtti_cast<ICharacter>(TGO::GetObject(pWeapon->GetOwnerID(), false));
+				if (pCharacterHoldingWeapon)
+				{
+					TVector pointToWeapon = GetOwner()->Mtx_GetWorld().rl - params.m_contactPoint;
+					pointToWeapon.Normalize();
+					pointToWeapon *= 5.0f;
+					TVector from = params.m_contactPoint - pointToWeapon;
+					TVector to = params.m_contactPoint + pointToWeapon;
+					physics::tests::TWorldTraceOutput output;
+					if (physics::tests::LineTrace(output, from, to, 0x2411c, 0))
+					{
+						pCharacterHoldingWeapon->m_storedAttackPowerLevel = 0;
+						TWallRecoilMessage recoilMessage(output.m_details.contactPoint, output.m_details.normal);
+						pCharacterHoldingWeapon->ExecuteScript(TIDStringLiteral("ValidateEnvironmentalAttack"), 0.0f, &recoilMessage);
+						if (recoilMessage.m_bReact)
+						{
+							TGO::EnvironmentalAttack(pCharacterHoldingWeapon, 0, *m_dRecoilList[i].m_environmentAttackName, params.m_contactPoint, 0, 0.0f, true, 0);
+						}
+					}
+				}
+			}
+			break;
+		}
+	}
+}
+
+void TWeaponComponentWallRecoil::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10ee9330
+{
+	TWeaponComponentBase::XML_Serialize(f);
+	f.XML_ElementList("RecoilData", m_dRecoilList);
+}
 
 // FUNCTION: SHH 0x10ee9830 ??0?$TArray@UTWeaponRecoilData@@@@QAE@XZ
 template TArray<TWeaponRecoilData>::TArray();
@@ -44,37 +129,6 @@ template void TXMLPropertyTextStreamReader::XML_ElementList<TWeaponRecoilData>(T
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<TWeaponRecoilData>(TXMLPropertyFormatter&, char const*, TArray<TWeaponRecoilData>&, int);
 // FUNCTION: SHH 0x10eea1b0 ??$XML_ElementList@UTWeaponRecoilData@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTWeaponRecoilData@@@@H@Z
 template void TXMLPropertyTextStreamWriter::XML_ElementList<TWeaponRecoilData>(TXMLPropertyFormatter&, char const*, TArray<TWeaponRecoilData>&, int);
-
-TWeaponComponentWallRecoil::TWeaponComponentWallRecoil() // FUNCTION: SHH 0x10ee8c30
-{
-}
-
-TWeaponComponentWallRecoil::~TWeaponComponentWallRecoil() // FUNCTION: SHH 0x10ee8c90
-{
-}
-
-bool TWeaponComponentWallRecoil::IgnoreRecoilOnObject(IObject* pHitObject) // FUNCTION: SHH 0x10ee8cf0
-{
-	if (rtti_cast<ICharacterCapsules>(pHitObject))
-		return true;
-	if (rtti_cast<IBreakable>(pHitObject))
-		return true;
-	if (rtti_cast<IAnimatedMesh>(pHitObject))
-		return true;
-	return false;
-}
-
-void TWeaponRecoilData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10ee8bf0
-{
-	f.XML_Attr("SurfaceMaterial", m_surfaceMaterial);
-	f.XML_Attr("EnvironmentAttackName", m_environmentAttackName);
-}
-
-void TWeaponComponentWallRecoil::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10ee9330
-{
-	TWeaponComponentBase::XML_Serialize(f);
-	f.XML_ElementList("RecoilData", m_dRecoilList);
-}
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x10ee97f0 ??_GTWeaponComponentWallRecoil@@UAEPAXI@Z

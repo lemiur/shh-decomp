@@ -6,6 +6,9 @@
 #include <mmsystem.h>
 #include <limits.h>
 #include "../../../../Standard/StdMem_Track.h"
+#include "../../../../StdGlobal/EGInterface.h"
+#include "../../../../StdGlobal/StdGlobalParams.h"
+#include <stdio.h>
 namespace
 {
 	const int MOUSE_AXES = 3;
@@ -21,6 +24,7 @@ namespace
 	UINT s_uTimer;
 	// GLOBAL: SHH 0x11df47d0
 	IDirectInput8A* s_lpdi;
+	static int s_fUpdating;
 	// GLOBAL: SHH 0x11df47d8
 	TCircularQueue<unsigned char, MAX_INPUT_FRAMES> s_debugKeyQueue;
 	// GLOBAL: SHH 0x11df4824
@@ -34,50 +38,46 @@ namespace
 	// GLOBAL: SHH 0x11df4c30
 	unsigned char s_debugKeys[MAX_INPUT_FRAMES];
 }
-// STUB: SHH 0x10f48cf0 ?L_RemapControllers@@YAXPAUTIF_Input_Implement@@@Z // Recover the controller GUID remapping loop and array mutations.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void L_RemapControllers(TIF_Input_Implement* lpInput) // STUB: SHH 0x10f48cf0
+{
+	HKEY hKey = 0;
+	if (RegOpenKeyExA(HKEY_CURRENT_USER, "SOFTWARE\\Konami\\Silent Hill Homecoming\\1.0", 0, KEY_READ, &hKey) == ERROR_SUCCESS)
+	{
+		char szGuid[MAX_PATH];
+		DWORD dwType;
+		DWORD dwSize = MAX_PATH;
+		if (RegQueryValueExA(hKey, "InstanceGUID", 0, &dwType, (LPBYTE)szGuid, &dwSize) == ERROR_SUCCESS)
+		{
+			wchar_t* pWideGuid = 0;
+			pWideGuid = new wchar_t[dwSize + 1];
+			swprintf(pWideGuid, sizeof(pWideGuid), L"%S", szGuid);
+			GUID guid;
+			if (CLSIDFromString(pWideGuid, &guid) == NOERROR)
+			{
+				for (unsigned int i = 0; i < lpInput->m_nControllers; ++i)
+				{
+					TInputDeviceController* lpController = static_cast<TInputDeviceController*>(lpInput->m_rgdlpDevices[INPUT_DEVICE_CONTROLLER][i]);
+					GUID devGuid = lpController->m_guidInstance;
+					if (IsEqualGUID(devGuid, guid))
+					{
+						if (i != 0)
+						{
+							TInputDeviceController* lpFirst = static_cast<TInputDeviceController*>(lpInput->m_rgdlpDevices[INPUT_DEVICE_CONTROLLER][0]);
+							lpInput->m_rgdlpDevices[INPUT_DEVICE_CONTROLLER][0] = lpController;
+							lpInput->m_rgdlpDevices[INPUT_DEVICE_CONTROLLER][i] = lpFirst;
+							unsigned char bOldId = lpFirst->m_bDevID;
+							lpFirst->m_bDevID = lpController->m_bDevID;
+							lpController->m_bDevID = bOldId;
+						}
+						break;
+					}
+				}
+			}
+			delete[] pWideGuid;
+		}
+		RegCloseKey(hKey);
+	}
+}
 
 
 
@@ -371,8 +371,70 @@ bool TIF_Input_Implement::InitMouse() // FUNCTION: SHH 0x10f497c0
 	return true;
 }
 
-// STUB: SHH 0x10f49aa0 ?InitControllers@TIF_Input_Implement@@IAE_NXZ // Recover enumeration and device initialization.
-// STUB: SHH 0x10f49c90 ?Init@TIF_Input_Implement@@UAE_NPAX@Z // Recover the warning paths and polling timer setup.
+bool TIF_Input_Implement::InitControllers() // FUNCTION: SHH 0x10f49aa0
+{
+	if (IStandard->base.pIF->pStaticParams->useDirectInputAPI)
+	{
+		HRESULT hr = s_lpdi->EnumDevices(DI8DEVCLASS_GAMECTRL, CreateControllers, this, DIEDFL_ATTACHEDONLY);
+		if (hr != DI_OK)
+		{
+			Warning(WARNING_Programming, TString("EnumDevices"));
+			return false;
+		}
+		L_RemapControllers(this);
+		TInputDeviceController* lpDevice;
+		for (unsigned int i = 0; i < m_nControllers; ++i)
+		{
+			lpDevice = static_cast<TInputDeviceController*>(m_rgdlpDevices[INPUT_DEVICE_CONTROLLER][i]);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+			ASSERT(lpDevice);
+			lpDevice->m_lpdid->EnumObjects(EnumAxesCallback, lpDevice, DIDFT_AXIS);
+			hr = lpDevice->m_lpdid->EnumEffects(EnumEffectsCallback, lpDevice, DIEFT_CONSTANTFORCE);
+			lpDevice->m_lpdid->Acquire();
+		}
+	}
+	return true;
+}
+
+bool TIF_Input_Implement::Init(void* lpvWindowHandle) // FUNCTION: SHH 0x10f49c90
+{
+	s_hWnd = static_cast<HWND>(lpvWindowHandle);
+	HRESULT hr = DirectInput8Create(GetModuleHandleA(0), DIRECTINPUT_VERSION, IID_IDirectInput8A, (void**)&s_lpdi, 0);
+	if (hr != DI_OK)
+	{
+		Warning(WARNING_Programming, TString("DirectInput8Create"));
+		return false;
+	}
+	InitKeyboard();
+	InitMouse();
+	if (!IStandard->base.pIF->pStaticParams->useDirectInputAPI)
+	{
+		if (m_XNAControllerManager.Init(m_rgdlpDevices[INPUT_DEVICE_CONTROLLER], this))
+			IStandard->base.pIF->pStaticParams->useDirectInputAPI = false;
+		else
+			IStandard->base.pIF->pStaticParams->useDirectInputAPI = true;
+	}
+	InitControllers();
+	s_uTimer = timeSetEvent(16, 0, InputTimerProc, (DWORD_PTR)this, TIME_PERIODIC);
+	if (!s_uTimer)
+		Warning(WARNING_Programming, TString("Input could not initialize polling timer for keyboard"));
+	return TIF_Input::Init(lpvWindowHandle);
+}
+
 void TIF_Input_Implement::UpdateDebugKeys() // FUNCTION: SHH 0x10f49ed0 // Verify the debug queue and its inlined reset.
 {
 	s_nDebugKeys = s_debugKeyQueue.GetItemCount();
@@ -381,77 +443,15 @@ void TIF_Input_Implement::UpdateDebugKeys() // FUNCTION: SHH 0x10f49ed0 // Verif
 	s_debugKeyQueue.Clear(false);
 }
 
-// STUB: SHH 0x10f49f60 ?Update@TIF_Input_Implement@@UAEXH@Z // Recover the engine parameter guard for XInput device changes.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TIF_Input_Implement::Update(int lMinFrames) // FUNCTION: SHH 0x10f49f60
+{
+	s_fUpdating = 1;
+	TIF_Input::Update(lMinFrames);
+	UpdateDebugKeys();
+	if (!IStandard->base.pIF->pStaticParams->useDirectInputAPI)
+		m_XNAControllerManager.HandleDeviceChanges(m_rgdlpDevices[INPUT_DEVICE_CONTROLLER], this, m_pCallback);
+	s_fUpdating = 0;
+}
 
 
 
@@ -789,8 +789,51 @@ bool TInputDeviceController::CanUnblock(TInputData& data) // FUNCTION: SHH 0x10f
 	return true;
 }
 
-// STUB: SHH 0x10f4b390 ?Poll@TInputDeviceController@@UAE_NXZ // Recover joystick state scaling and event creation.
-// STUB: SHH 0x10f4c1b0 _IsEqualGUID // Recover the controller remapping caller that emits the SDK helper.
+bool TInputDeviceController::Poll() // STUB: SHH 0x10f4b390
+{
+	DIJOYSTATE diJoyState;
+	MemSet(&diJoyState, 0, sizeof(diJoyState));
+	if (!TInputDevice_DI::Poll())
+		return false;
+	if (m_lEvents >= MAX_INPUT_FRAMES)
+		return true;
+	TInputData* lpData = &m_rgEvents[m_lEvents++];
+	lpData->ClearController();
+	m_lpdid->GetDeviceState(sizeof(diJoyState), &diJoyState);
+	float rX = (float)((float)diJoyState.lX / 1000.0);
+	float rY = (float)((float)-diJoyState.lY / 1000.0);
+	float rZ = (float)((float)diJoyState.lZ / 1000.0);
+	float rRx = (float)((float)diJoyState.lRx / 1000.0);
+	float rRy = (float)((float)-diJoyState.lRy / 1000.0);
+	float rRz = (float)((float)diJoyState.lRz / 1000.0);
+	AdjustValueToZones(rX);
+	AdjustValueToZones(rY);
+	AdjustValueToZones(rZ);
+	AdjustValueToZones(rRx);
+	AdjustValueToZones(rRy);
+	AdjustValueToZones(rRz);
+	lpData->JoyLX(rX);
+	lpData->JoyLY(rY);
+	lpData->JoyLZ(rZ);
+	lpData->JoyRX(rRx);
+	lpData->JoyRY(rRy);
+	lpData->JoyRZ(rRz);
+	for (int i = 0; i < 32; ++i)
+	{
+		if (diJoyState.rgbButtons[i] & BUTTON_PRESSED)
+			lpData->SetControllerButtonValue(i, 1.0f);
+	}
+	if ((diJoyState.rgdwPOV[0] <= 4500 && diJoyState.rgdwPOV[0] >= 0) || (diJoyState.rgdwPOV[0] >= 31500 && diJoyState.rgdwPOV[0] < 36000))
+		lpData->SetControllerButtonValue(28, 1.0f);
+	else if (diJoyState.rgdwPOV[0] <= 22500 && diJoyState.rgdwPOV[0] >= 13500)
+		lpData->SetControllerButtonValue(29, 1.0f);
+	else if (diJoyState.rgdwPOV[0] >= 22500 && diJoyState.rgdwPOV[0] <= 31500)
+		lpData->SetControllerButtonValue(30, 1.0f);
+	else if (diJoyState.rgdwPOV[0] >= 4500 && diJoyState.rgdwPOV[0] <= 13500)
+		lpData->SetControllerButtonValue(31, 1.0f);
+	return true;
+}
+// FUNCTION: SHH 0x10f4c1b0 _IsEqualGUID
 // FUNCTION: SHH 0x10f4c2f0 ??_GTIF_Input_Implement@@UAEPAXI@Z // Verify the generated deleting destructor.
 // FUNCTION: SHH 0x10f4c330 ??_ETInputDevice_DI@@UAEPAXI@Z // Verify the generated deleting destructor.
 // FUNCTION: SHH 0x10f4c370 ??_GTInputDeviceKeyboard@@UAEPAXI@Z // Verify the generated deleting destructor.
