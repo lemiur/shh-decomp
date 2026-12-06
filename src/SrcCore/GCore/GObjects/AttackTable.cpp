@@ -12,6 +12,8 @@ struct TItemBase;
 struct TTableField;
 unsigned int MoveCondition_Get(const char* pName); // defined later in this unit
 #include "../../GScriptCore/ScriptCharacter.h"
+#include "../../../Slayer/StdGlobal/EGInterface.h"
+#include "CharScriptImplement.h"
 #define SCRIPT_SUBCLASS_MAX 24
 // Attack-table statics at PC 0x11a9f890 (attack name) and 0x11a9fb98 (current field); LoadTable uses them too.
 // Provisional names until LoadTable is decoded.
@@ -32,12 +34,10 @@ inline TTableField::~TTableField()
 {
 	ClearAndDelete(dData);
 }
-
-
-
-
-
-
+static inline TEInterface* IEngine()
+{
+	return IStandard->base.pIF;
+}
 
 // FUNCTION: SHH 0x106f4b50 static ?InvalidTableEntry@@YAXABUTString@@@Z
 static void InvalidTableEntry(const TString& data)
@@ -1000,7 +1000,7 @@ void TAttackTable::LinkSequencesToTable(const scripting::TScriptCharacter* pDst,
 	}
 }
 
-// STUB: SHH 0x106f3aa0
+// Cache defined below.
 // TAttackTable* TAttackTable::Cache(const char* szTableName, const scripting::TScriptCharacter* pDst, unsigned char type)
 // FUNCTION: SHH 0x106f46a0
 void TAttackTable::Uncache(TAttackTable* pTable, bool bDeleteIfNoRefs)
@@ -1034,6 +1034,130 @@ void TAttackTable::Uncache(TAttackTable* pTable, bool bDeleteIfNoRefs)
 		delete[] (unsigned char*)pTable;
 	}
 }
+TAttackTable* TAttackTable::Cache(const char* szTableName, const scripting::TScriptCharacter* pDst, unsigned char type) // FUNCTION: SHH 0x106f3aa0
+{
+	if (!szTableName)
+		return 0;
+	TString fullPath("%s%s.%s", "Meshes\\Chars\\Common\\", szTableName, "csv");
+	TString lockName("%s", szTableName, pDst->GetScriptName());
+	for (TAttackTable* pScan = s_pTableHead; pScan != 0; pScan = pScan->pNext)
+	{
+		if (EqualsI(pScan->pLockInfo->lockName, lockName))
+		{
+			pScan->pLockInfo->lockCount++;
+			pScan->LinkSequencesToTable(pDst, type);
+			return pScan;
+		}
+	}
+	if (!IEngine()->pRes->QueryResourceExists(fullPath, 9))
+	{
+		if (!IStandard->base.pIF->pRes->IsLoadComplete())
+		{
+			TGO::UIMessage(*TString("Couldn't open attack table file '%s'", *fullPath), true, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
+		}
+		return 0;
+	}
+	TTimerManager::PushTimer(__FILE__, __LINE__, "AttackTableLoadReactions");
+
+
+
+	ASSERTMSG(pDst->GetClassInfo()->m_categories.Length() < SCRIPT_SUBCLASS_MAX-3, TErrorString("Maximum character subclasses exceeded"));
+	s_nSubClasses = pDst->GetClassInfo()->m_categories.Length();
+	for (int cat = 0; cat < s_nSubClasses; ++cat)
+		StrCpy(s_szSubClasses[cat], pDst->GetClassInfo()->m_categories[cat]);
+	StrCpy(s_szSubClasses[s_nSubClasses++], pDst->GetClassInfo()->m_charType1);
+	StrCpy(s_szSubClasses[s_nSubClasses++], pDst->GetClassInfo()->m_charType2);
+	StrCpy(s_szSubClasses[SCRIPT_SUBCLASS_MAX - 1], "NOT VALID");
+	TAttackTable* pData = LoadTable(fullPath);
+	if (!pData)
+	{
+
+		TTimerManager::PopTimer(__FILE__, __LINE__);
+		return 0;
+	}
+	TArray<TIDString> dNotInTable;
+	TArray<bool> dUsed;
+	dUsed.SetLength(pData->count_attack, false);
+	MemSet(dUsed.Data(), 0, dUsed.Length());
+	const TArray<scripting::TSequenceMapping>& sequences = pDst->GetMySequences();
+	for (int i = 0; i < sequences.Length(); ++i)
+	{
+		const scripting::TSequenceMapping& seqMap = sequences[i];
+		if (!seqMap.IsValid())
+			continue;
+		int index = pData->GetIndexOf(seqMap.GetName());
+		if (index == -1)
+		{
+			bool addToTable = false;
+			if (!pDst->m_scriptData->pState)
+			{
+				if (seqMap.GetSequence()->IsDefaultSequenceCategory(_sqcat_attack))
+					addToTable = true;
+			}
+			else if (pDst->m_scriptData->pState->IsCategory(seqMap.GetSequence(), _sqcat_attack))
+			{
+				addToTable = true;
+			}
+			if (addToTable)
+				dNotInTable.Add(seqMap.GetName());
+		}
+		else
+		{
+			dUsed[index] = true;
+		}
+	}
+	pData->LinkSequencesToTable(pDst, type);
+	TArray<TString> dNotUsed;
+	for (int i = 0; i < dUsed.Length(); ++i)
+	{
+		if (!dUsed[i])
+		{
+			TAttackInfo info;
+			pData->Get(info, i);
+			dNotUsed.Add(info.attack_OLDFORMAT);
+		}
+	}
+	TString message;
+	if (dNotInTable.Length())
+	{
+		message.Append("You have sequences categorized as 'attack' that are not in the attack table:\n");
+		for (int i = 0; i < dNotInTable.Length(); ++i)
+		{
+			if (i < 16)
+			{
+				message.Append(TString("\t%s\n", dNotInTable[i].ToCharPtr()));
+			}
+			else
+			{
+				message.Append(TString("\t<*** %d more ***>\n", dNotInTable.Length() - 16));
+				break;
+			}
+		}
+	}
+	if (dNotUsed.Length())
+	{
+		message.Append("You have attack table entries for which no sequences exist:\n");
+		for (int i = 0; i < dNotUsed.Length(); ++i)
+		{
+			if (i < 16)
+			{
+				message.Append(TString("\t%s\n", *dNotUsed[i]));
+			}
+			else
+			{
+				message.Append(TString("\t<*** %d more ***>\n", dNotUsed.Length() - 16));
+				break;
+			}
+		}
+	}
+	pData->pLockInfo = new TTableLockInfo;
+	pData->pLockInfo->lockCount = 1;
+	pData->pLockInfo->lockName = lockName;
+	if (s_pTableHead != 0)
+		s_pTableHead->pPrev = pData;
+	pData->pNext = s_pTableHead;
+	pData->pPrev = 0;
+	s_pTableHead = pData;
 
 
 
@@ -1051,133 +1175,9 @@ void TAttackTable::Uncache(TAttackTable* pTable, bool bDeleteIfNoRefs)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+	return pData;
+}
 
 
 

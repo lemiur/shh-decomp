@@ -929,7 +929,7 @@ struct TDialogueCameraFuncAdaptor_Default : public TDialogueCameraFuncAdaptor
 
 struct TDialogueEngine
 {
-	int m_talker;
+	friend struct TDialogueCameraFuncAdaptor_Default; int m_talker;
 	int m_listener;
 	TString CurrentLineType;
 	int CurrentLineIndex;

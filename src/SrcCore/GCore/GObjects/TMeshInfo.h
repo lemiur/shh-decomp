@@ -52,7 +52,7 @@ inline const char* TCharacterInformation::GetCurrentDescription(int meshIndex) /
 }
 
 // tmeshinfo.h:90
-inline char* TCharacterInformation::Get_MeshName(int index, bool preferLowRes) // STUB: SHH 0x101333e0
+inline char* TCharacterInformation::Get_MeshName(int index, bool preferLowRes) // FUNCTION: SHH 0x101333e0
 {
 	for (int i = 0; m_dMeshData[i].m_Description; i++)
 	{
