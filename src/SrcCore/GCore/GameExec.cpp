@@ -6341,3 +6341,8 @@ template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TSpecialFXXMLPreCa
 // FUNCTION: SHH 0x101ddea0 ?GetInstance@TGameNetDebugServer@@SAPAU1@XZ
 // FUNCTION: SHH 0x101e1eb0 ?IsResourceValid@?$TResource@UTRndModel@@@@QBE_NXZ
 template bool TResource<TRndModel>::IsResourceValid() const;
+// STUB: SHH 0x101de1c0 ??0TRndVisualHint_Tint@@QAE@MABUTRGB@@0_N@Z // blocked by TRndVisualHint dtor MAE vs UAE
+// FUNCTION: SHH 0x101de530 ??3TRndVisualHint_Tint@@SAXPAX@Z
+// FUNCTION: SHH 0x101de540 ??_GTRndVisualHint_Tint@@UAEPAXI@Z
+// STUB: SHH 0x101de720 ?SetMatrix@TRndCameraBase@@QAEXABUTMatrix4@@@Z // __FILE__ referent RndCamera.hpp relative path
+// FUNCTION: SHH 0x101de810 ??1TVariableDefinition@@QAE@XZ

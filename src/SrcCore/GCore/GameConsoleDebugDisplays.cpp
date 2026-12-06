@@ -11661,3 +11661,6 @@ template TAIBrain::TDebugLine& TArray<TAIBrain::TDebugLine>::At(int);
 template TAnimSlot& TArray<TAnimSlot>::At(int);
 // FUNCTION: SHH 0x101a2ed0 ?At@?$TArray@UTAIPathNode@@@@QBEABUTAIPathNode@@H@Z
 template TAIPathNode const& TArray<TAIPathNode>::At(int) const;
+// FUNCTION: SHH 0x10197ac0 ?GetName@TUIElement@_UI@@QBE?AUTIDString@@XZ
+// FUNCTION: SHH 0x10197b10 ?GetCurrentInputFocus@TUIScreen@_UI@@QBE?AUTIDString@@XZ
+// STUB: SHH 0x1019bc00 ?Get@?$TArraySorted@UTCinematicInfo@@PAUIObject@@@@QBE?AUTCinematicInfo@@HAAPAUIObject@@@Z
