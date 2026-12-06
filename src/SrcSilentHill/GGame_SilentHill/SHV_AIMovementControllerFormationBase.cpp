@@ -5,6 +5,9 @@
 #include "../../SrcCore/GCore/AISquad.h"
 #include "../../SrcCore/GCore/AIMovement.h"
 #include "../../SrcCore/GCore/AITools.h"
+#include "../../SrcCore/GCore/IAIHint.h"
+#include "../../SrcCore/GScriptCore/ScriptAPIDefs.h"
+#include "../../SrcCore/GScriptCore/ScriptCharacter.h"
 #include "ICharacter.h"
 
 // GLOBAL: SHH 0x11debf00
@@ -116,6 +119,23 @@ void TAIMovementControllerFormationBase::NotifyDatabaseRefreshed() // FUNCTION: 
 {
 }
 
+bool TAIMovementControllerFormationBase::IsValidParticipant(TAI* pAI, const TVector& vLeaderDest) // FUNCTION: SHH 0x10e07450
+{
+	if (!pAI->GetCharacter()->GetNearestFace().IsValid())
+		return false;
+	if (!pAI->GetMovement()->IsMoving())
+		return false;
+	TAIStateBase* pState = pAI->GetActiveState(static_cast<EAIState>(0));
+	if (!pState || pState->GetStatus() != 0)
+		return false;
+	if (!TAITools::DistanceWithinThreshold(pAI, pAI->GetBrain()->Get_DestPos(), vLeaderDest, 48.0f))
+		return false;
+	IAIHint* pHint = pAI->GetBrain()->Get_DestinationHint();
+	if (pHint && !pHint->AllowFormationsDuringTask())
+		return false;
+	return true;
+}
+
 
 
 
@@ -192,6 +212,35 @@ bool TAIMovementControllerFormationBase::GetOccupiedSector(unsigned int hAI, sho
 	}
 
 	return false;
+}
+
+unsigned int TAIMovementControllerFormationBase::Evaluate(bool bControllersBypassed) // FUNCTION: SHH 0x10e07610
+{
+	TAISquad* pCurrentSquad = m_pAI->GetCurrentSquad();
+	if (!pCurrentSquad || pCurrentSquad->GetNumSquadMembers() <= 1)
+	{
+		Reset();
+		return 1;
+	}
+
+	TAIMovementControllerFormationBase* pLeader = GetActiveControllerForSquad(m_eController, pCurrentSquad, NULL);
+	TAIMovementControllerFormationBase* pFormController = pLeader ? pLeader : this;
+	if (m_conditionScript.ToUlong() != 0)
+	{
+		TScriptData_FormationAllowQuery query;
+		query.m_allow = true;
+		query.m_formationName = pFormController->m_conditionScriptArg;
+		if (m_pAI->GetCharacter()->m_script->Script_ExecuteScript(pFormController->m_conditionScript, &query) && !query.m_allow)
+		{
+			if (m_bIsActive)
+				Reset();
+			return 1;
+		}
+	}
+
+	if (pLeader && pLeader != this)
+		return EvaluateAsFollower(pCurrentSquad, pLeader);
+	return EvaluateAsLeader(pCurrentSquad);
 }
 
 
@@ -769,12 +818,6 @@ void TAIMovementControllerFormationBase::NotifyBypassed() // FUNCTION: SHH 0x10e
 
 
 
-
-
-
-
-
-
 bool TAIMovementControllerFormationBase::VerifyBestLeader(TAI* pAI) // FUNCTION: SHH 0x10e09390
 {
 	TAISquad* pSquad = pAI->GetCurrentSquad();
@@ -782,81 +825,38 @@ bool TAIMovementControllerFormationBase::VerifyBestLeader(TAI* pAI) // FUNCTION:
 	{
 		return false;
 	}
-
-
-
-
-
 	const TArray<TAI*>& dSquadMembers = pSquad->GetSquadMembers();
 	const TVector& vDest = pAI->GetBrain()->Get_DestPos();
 	float fBestDist = FLT_MAX;
-
 	TAI* pBestLeader = NULL;
 	TAI* const* ppMember;
-
-
-
-
 	for (ppMember = dSquadMembers.Begin(); ppMember != dSquadMembers.End(); ++ppMember)
 	{
-
-
-
-
-
 		TAI* pMember = *ppMember;
 		if (!pMember->GetCharacter()->m_hackInitialized)
 			return false;
-
-
-
-
 		if (!IsValidParticipant(pMember, vDest))
 			continue;
 		if (m_dFormationSectors.At(0).IsSet(0x20) && pMember != pSquad->GetSquadLeader()) // NOTE: the flag name is not recorded.
 			continue;
-
-
-
-
-
-
 		float fDist = pMember->GetBrain()->Get_DistanceToDest();
 		if (fDist < fBestDist)
 		{
 			fBestDist = fDist;
 			pBestLeader = pMember;
 		}
-
-
 	}
-
 	if (pBestLeader != pAI)
 		return false;
-
-
-
 	m_hFormationLeader = TAITools::GetAIObjectID(pAI);
 	return true;
 }
-
-
-
-
-
-
-
-
-
-
 TVector TAIMovementControllerFormationBase::FormationLocalToWorld(unsigned int hRelativeTo, const TVector& vLocal) const // FUNCTION: SHH 0x10e09510
 {
 	const TMatrix4& mtx = GetFormationAlignmentMatrix(hRelativeTo);
 	TVector vWorld = mtx * vLocal;
 	return vWorld;
 }
-
-
 TVector TAIMovementControllerFormationBase::GetSectorWorldPosition(unsigned int hRelativeTo, short iSector, ESectorPosition ePos) const // FUNCTION: SHH 0x10e095a0
 {
 	ASSERT(hRelativeTo);
@@ -1191,28 +1191,28 @@ void TAIMovementControllerFormationBase::ResetConfiguration() // FUNCTION: SHH 0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+inline bool TAIMovementControllerFormationBase::GetOccupiedSector(TAI* pAI, short& iSector) const
+{
+	unsigned int hAI = TAITools::GetAIObjectID(pAI);
+	return GetOccupiedSector(hAI, iSector);
+}
+void TAIMovementControllerFormationBase::DebugText(TArray<TString>& text, TAI* pAI) const // FUNCTION: SHH 0x10e0a000
+{
+	short iSector;
+	TAIMovementControllerFormationBase* pController = GetActiveControllerForSquad(m_eController, pAI->GetCurrentSquad(), NULL);
+	if (pController)
+	{
+		if (pController->GetOccupiedSector(pAI, iSector))
+		{
+			text.Add(TString("Leader: %d", pController->GetFormationLeader()));
+			text.Add(TString("Assigned to Sector: %d", iSector));
+			if (pController->IsPausingForStragglers())
+			{
+				text.Add(TString("Pausing for Stragglers..."));
+			}
+		}
+	}
+}
 int TAIMovementControllerFormationBase::ParticipantSort_NearestToPoint(TAI* const* ppParticipant1, TAI* const* ppParticipant2) // FUNCTION: SHH 0x10e0aa20
 {
 	ASSERT(ppParticipant1 && ppParticipant2);
@@ -1237,6 +1237,7 @@ int TAIMovementControllerFormationBase::ParticipantSort_NearestToPoint(TAI* cons
 }
 
 // FUNCTION: SHH 0x10e0ba40 ??_ETAIMovementControllerFormationBase@@UAEPAXI@Z
+// FUNCTION: SHH 0x10e0ba80 ??1TScriptData_FormationAllowQuery@@QAE@XZ
 
 // FUNCTION: SHH 0x10e0bc80 ?Sort@?$TArray@PAUTAI@@@@QAEXP6AHPBQAUTAI@@0@Z@Z
 // FUNCTION: SHH 0x10e0bf60 ?Sort@?$TArray@G@@QAEXP6AHPBG0@Z@Z

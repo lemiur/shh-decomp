@@ -93,11 +93,12 @@ struct TAIMovementControllerFormationBase : public TAIMovementControllerBase
 
 	unsigned int GetFormationLeader() const { return m_hFormationLeader; }
 	bool GetOccupiedSector(unsigned int hAI, short& iSector) const;
+	bool GetOccupiedSector(TAI* pAI, short& iSector) const;
 
 
 
 
-	bool IsPausingForStragglers() const { return m_bPausingForStragglers; }
+	bool IsPausingForStragglers() const { return m_bIsActive && m_bPausingForStragglers; }
 	bool IsStraggler(unsigned int hAI) const;
 
 
