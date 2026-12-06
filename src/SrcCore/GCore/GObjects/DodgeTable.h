@@ -48,6 +48,12 @@ protected:
 	static TDodgeTable* LoadTable(const TString& fullPath);
 };
 
+inline TDodgeTable::TDodgeTable()
+{
+	pNext = 0;
+	pPrev = 0;
+}
+
 inline TDodgeTable::~TDodgeTable()
 {
 	ClearAndDelete(dodgeEntries);
