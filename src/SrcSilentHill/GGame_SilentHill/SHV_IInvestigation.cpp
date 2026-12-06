@@ -718,6 +718,56 @@ bool IInvestigation::PerformAction() // FUNCTION: SHH 0x10e58a00
 	return false;
 }
 
+
+
+
+
+void IInvestigation::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10e53970
+{
+	TScopeTimer st_IInvestigation_Tick(__FILE__, __LINE__, "IInvestigation_Tick");
+	if (CurrentlyActive() && !InvitingOrOff() && TGO::Cine_IsCutsceneRunning())
+	{
+		DisableAllFocusPoints();
+		Character_EndTween();
+		RemoveInvitation();
+		m_lastHighlightedAction = IInvestigationFocusPoint::TYPE_NONE;
+		StopFlashlight();
+		RestoreCamera();
+		SendExitTriggers();
+		Character_StartHeadTracking();
+		Ghost();
+		m_eState = INVESTIGATION_STATE_EXIT;
+	}
+	else if (CurrentlyActive() && TGO::GetPlayer()->IsDeathInitiated())
+	{
+		DisableAllFocusPoints();
+		Character_EndTween();
+		m_InvitationMgr.RemoveAll();
+		m_lastHighlightedAction = IInvestigationFocusPoint::TYPE_NONE;
+		StopFlashlight();
+		RestoreCamera();
+		Character_StartHeadTracking();
+		Ghost();
+		m_eState = INVESTIGATION_STATE_EXIT;
+	}
+
+	if (m_fSelectionLockoutTimer > 0.0f)
+		m_fSelectionLockoutTimer -= params.elapsed;
+	else
+		m_fSelectionLockoutTimer = 0.0f;
+
+	ITrigger::Tick(params);
+	CheckForCharacterNotTouchingBound();
+	if (!m_bAllowStand && !m_bAllowCrouch)
+		m_bAllowStand = true;
+
+	if (GetActiveInvestigation() == this && m_eState != INVESTIGATION_STATE_OFF)
+		ProcessState(params.elapsed);
+
+	if (GetActiveFocusPoint())
+		GetActiveFocusPoint()->HighlightFocusPoint();
+}
+
 bool IInvestigation::CheckForExternalActions() // FUNCTION: SHH 0x10e58a60
 {
 	IInvestigationFocusPoint* pFocusPoint = GetActiveFocusPoint();

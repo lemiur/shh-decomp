@@ -176,7 +176,7 @@ private:
 	void PlayerInput_DPad(E_DIRECTION dir); // shv_iinvestigation.cpp:1499
 	static void SetActiveInvestigation(IInvestigation* pInvestigation); // shv_iinvestigation.cpp:72
 	static void RemoveActiveInvestigation(IInvestigation* pInvestigation); // shv_iinvestigation.cpp:78
-	bool CurrentlyActive(); // shv_iinvestigation.h:201
+	bool CurrentlyActive() { return GetActiveInvestigation() == this; } // shv_iinvestigation.h:201
 	IInvestigation::TInvestigationStateEnum NextState(); // shv_iinvestigation.cpp:533
 	void ProcessState(float elapsed); // shv_iinvestigation.cpp:844
 	unsigned int NumActiveFocusPoints(); // shv_iinvestigation.cpp:2036
