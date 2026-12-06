@@ -279,7 +279,7 @@ protected:
 	TBoundBox m_boundBox[1];
 	unsigned int m_lodBitField;
 	float m_lodScale;
-	float m_lodBlendAmount; friend struct TRndGeometry; friend struct TRndMeshDynamic;
+	float m_lodBlendAmount; friend struct TRndGeometry; friend struct TRndMeshDynamic; friend struct TRndRadianceAgent;
 	friend struct TRndPortalHull; friend struct TRndPortalAgent; friend struct TRndSector; friend struct TParticleSynthSlayerInterface;
 public:
 	TRndStaticRenderable();
@@ -552,5 +552,32 @@ inline void TRndStaticRenderable::InitBoundSphereAndBoundBox(const TBoundSphere&
 		m_boundSphere[i] = sphere;
 		m_boundBox[i] = box;
 	}
+}
+inline void TRndRenderable::SetGroupedRenderFlag() { AddStateFlag(0x100, 0); }
+#include "../VisualHints/RndVisualHint_AddLight.h"
+inline bool TRndRenderable::IsRequiringRadianceAndLightingCalc() const { return (m_stateFlags & 0x10) != 0; }
+inline bool TRndRenderable::IsDisabledRadianceGrid() const { return (m_stateFlags & 0x20) != 0; }
+inline TRndVisualHintP_AddLight* TRndRenderable::VisualHintPersist_Light(const TRndLight* pLight, TRndTexture* pRadianceTexture, float beautyStrength, const unsigned int numRadianceLights)
+{
+	TRndVisualHintP_AddLight* pHint = new TRndVisualHintP_AddLight(pLight, pRadianceTexture, beautyStrength, numRadianceLights);
+	m_visualHints[0].Add(pHint);
+	return pHint;
+}
+inline TRndVisualHintP_AddLight* TRndDynamicRenderable::GetRadianceHint()
+{
+	TRndVisualHintQueue& queue = m_visualHints[0].GetQueue(RND_VISUALHINTLIFE_PERSISTENT);
+	TRndVisualHint* pHint = queue.m_pNext;
+	const TRndVisualHint* pParent = queue.m_pParent;
+	while (pHint && pHint != pParent)
+	{
+		if (pHint->GetType() == RND_VISUALHINT_ADDLIGHT)
+		{
+			TRndVisualHintP_AddLight* pAddLight = static_cast<TRndVisualHintP_AddLight*>(pHint);
+			if (!pAddLight->GetLight())
+				break;
+		}
+		pHint = pHint->m_pNext;
+	}
+	return static_cast<TRndVisualHintP_AddLight*>(pHint);
 }
 #endif

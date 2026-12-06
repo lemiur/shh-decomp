@@ -199,7 +199,7 @@ public:
 	static void SetMaterial(TResource<TRndMaterial> material);
 	static void SetTextureOverride(TResource<TRndTexture>& pTexture);
 	static void SetMaterial(TResource<TRndTexture> pTexture, unsigned int materialType, TRndFinalBlendType blendType, TRndAlphaTestType alphaTestType, float alphaTestThreshold); static void SetMaterial(TRndTexture* pTexture, unsigned int materialType, TRndFinalBlendType blendType, TRndAlphaTestType alphaTestType, float alphaTestThreshold);
-	static void EndAndRenderNow();
+	static void EndAndRenderNow(); static TRndImmStreamAPI* GetCurrentStream() { TRndImmHelperData& tmpData = s_helperData[0]; return tmpData.m_pIMMStream; }
 };
 
 #include "RndImm.hpp"
