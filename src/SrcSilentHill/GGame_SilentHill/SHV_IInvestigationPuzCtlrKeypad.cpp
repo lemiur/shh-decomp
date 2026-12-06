@@ -12,9 +12,9 @@
 #include "../../SrcCore/GCore/VariableSystem.h"
 #include "../../SrcCore/GCore/TFontManager.h"
 #include "../../Slayer/Engine/eGraphics/Geometry/RndModel.h"
+#include "../../SrcCore/GCore/GObjects/TInstRenderData.h"
+#include "../../SrcCore/GCore/MouseCursor.h"
 INSTANCE_IMPLEMENT(IInvestigationPuzzle_Keypad, IInvestigationPuzzleController) // FUNCTION: SHH 0x10e82ef0 // FUNCTION: SHH 0x10e82f00 // FUNCTION: SHH 0x10e82f10 // FUNCTION: SHH 0x10e82f20 // FUNCTION: SHH 0x10e82f30
-
-
 
 // GLOBAL: SHH 0x11def83c
 TArray<TString> IInvestigationPuzzle_Keypad::s_dVariableArray;
@@ -27,7 +27,7 @@ TArray<TString> IInvestigationPuzzle_Keypad::s_dVariableArray;
 
 
 
-IInvestigationPuzzle_Keypad::IInvestigationPuzzle_Keypad() // STUB: SHH 0x10e82f70 // Open. The current body emits different instructions or relocation targets.
+IInvestigationPuzzle_Keypad::IInvestigationPuzzle_Keypad() // FUNCTION: SHH 0x10e82f70
 	: m_textOffset(0.0f, 0.0f, 0.0f), m_textHeightScale(1.0f), m_textWidthScale(1.0f),
 	  m_solutionEntered(""), m_pHighlightedButton(0), m_pButton(0), m_bButtonDown(false), m_timer(0.0f),
 	  m_bSolutionTimerStarted(false), m_bInAction(false), m_bColorTextForFailure(false), m_ActionTimer(0.0f)
@@ -36,7 +36,7 @@ IInvestigationPuzzle_Keypad::IInvestigationPuzzle_Keypad() // STUB: SHH 0x10e82f
 	m_pXMLData->SetFocusPointType(TYPE_PUZZLE_KEYPAD);
 	unk331 = true;
 	if (TGO::RunningEditor() && s_dVariableArray.IsEmpty())
-		s_dVariableArray.Add(TString("None"));
+		s_dVariableArray.Add("None");
 }
 
 
@@ -844,11 +844,11 @@ void TXMLKeypadPuzzleControllerData::PreCacheDataFromXML() // FUNCTION: SHH 0x10
 
 
 
-bool TXMLKeypadPuzzleControllerData::ValidatePuzzleData() // STUB: SHH 0x10e87300 // Open. The keypad record cleanup or mesh-spec copy expansion differs from retail.
+bool TXMLKeypadPuzzleControllerData::ValidatePuzzleData() // FUNCTION: SHH 0x10e87300
 {
 	for (int i = m_buttons.Length() - 1; i >= 0; --i)
 	{
-		if (!m_buttons.At(i).ValidateData())
+		if (!m_buttons[i].ValidateData())
 			return false;
 	}
 	return TXMLPuzzleControllerData::ValidatePuzzleData();
@@ -1092,3 +1092,201 @@ bool TXMLKeypadButton::ValidateData() // STUB: SHH 0x10e87de0
 {
 	return m_location.ValidateData(3, 4);
 }
+// FUNCTION: SHH 0x10e87e30 static ValidateName
+
+void IInvestigationPuzzle_Keypad::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10e85620
+{
+	IInvestigationPuzzleController::SlayEd_QueryDrawInfo(dList);
+	if (TGO::RunningEngine())
+		return;
+	float textHeight = GetTextHeight();
+	float textWidth = GetTextWidth();
+	TInstRenderDataBox* pBox = new TInstRenderDataBox(
+		TVector(textWidth, textHeight, 0.1f),
+		TVector((float)(m_textOffset.x - textWidth * 0.5), (float)(m_textOffset.y - textHeight * 0.5), 0.1f),
+		false);
+	dList.Add(pBox);
+
+	const TArray<TVariableDefinition>& dVarDefs = TVariableSystem::GetInstance()->GetDefinitionList();
+	if (!dVarDefs.IsEmpty())
+	{
+		s_dVariableArray.Reset();
+		s_dVariableArray.SetLength(dVarDefs.Length(), TString());
+		for (int i = 0, n = dVarDefs.Length(); i < n; ++i)
+		{
+			const TVariableDefinition& varDef = dVarDefs[i];
+			s_dVariableArray[i].Set("%s, %s", *varDef.m_name.ToString(), TVariableDefinition::VarTypeEnumToName(varDef.m_eType));
+		}
+	}
+	if (s_dVariableArray.IsEmpty())
+		s_dVariableArray.Add("none");
+}
+
+void IInvestigationPuzzle_Keypad::ActionStart() // FUNCTION: SHH 0x10e85a90
+{
+	IInvestigationFocusPoint* pFP = m_pInvestigation->GetActiveFocusPoint();
+	TXML2DGridLocation location(1, 1);
+	if (pFP)
+	{
+		TXML2DGridLocation fpLoc = pFP->GetState()->GetLocation();
+		if (fpLoc.IsValidLocation())
+		{
+			TXML2DGridLocation newLoc = fpLoc;
+			switch (m_LastInput)
+			{
+			case INPUT_LSTICK_LT:
+			case INPUT_LDPAD_LT:
+			case INPUT_RSTICK_LT:
+				newLoc.SetXCoord(newLoc.GetXCoord() - 1);
+				if (newLoc == TXML2DGridLocation(1, 3))
+					newLoc.SetXCoord(newLoc.GetXCoord() - 1);
+				break;
+			case INPUT_LSTICK_RT:
+			case INPUT_LDPAD_RT:
+			case INPUT_RSTICK_RT:
+				newLoc.SetXCoord(newLoc.GetXCoord() + 1);
+				if (newLoc == TXML2DGridLocation(1, 3))
+					newLoc.SetXCoord(newLoc.GetXCoord() + 1);
+				break;
+			case INPUT_LSTICK_UP:
+			case INPUT_LDPAD_UP:
+			case INPUT_RSTICK_UP:
+				if (newLoc == TXML2DGridLocation(2, 3))
+					newLoc.SetXCoord(newLoc.GetXCoord() - 1);
+				newLoc.SetYCoord(newLoc.GetYCoord() - 1);
+				break;
+			case INPUT_LSTICK_DN:
+			case INPUT_LDPAD_DN:
+			case INPUT_RSTICK_DN:
+				newLoc.SetYCoord(newLoc.GetYCoord() + 1);
+				if (newLoc == TXML2DGridLocation(1, 3))
+					newLoc.SetXCoord(newLoc.GetXCoord() + 1);
+				break;
+			}
+			location = newLoc;
+		}
+	}
+	if (location.IsValidLocation())
+	{
+		m_pButton = GetPuzzleControllerData()->GetButton(location);
+		m_ActionTimer = 0.0f;
+		if (m_pButton)
+		{
+			IInvestigationFocusPoint* pNewFP = GetPuzzleControllerData()->GetFocusPointGrid().GetFocusPointRef(location)->GetFocusPoint();
+			m_pInvestigation->SelectNewFocus(pNewFP);
+			m_ActionTimer = 0.1f;
+		}
+	}
+}
+
+bool IInvestigationPuzzle_Keypad::IsCursorInBounds(IInvestigationFocusPoint* pFocusPoint) // FUNCTION: SHH 0x10e86180
+{
+	TXMLKeypadButton* pButton = 0;
+	TXMLFocusPointref* pFocusPointRef = GetPuzzleControllerData()->GetFocusPointGrid().GetFocusPointRef(pFocusPoint);
+	if (pFocusPointRef)
+		pButton = GetPuzzleControllerData()->GetButton(pFocusPointRef->GetLocation());
+
+	if (pButton)
+	{
+		TBoundBox bounds;
+		pButton->m_pMesh->GetLocalBounds(0, bounds);
+		bounds.m_vMin = pButton->m_pMesh->m_pModel->GetWorldTransform() * TVector(bounds.m_vMin);
+		bounds.m_vMax = pButton->m_pMesh->m_pModel->GetWorldTransform() * TVector(bounds.m_vMax);
+		TVector2 min;
+		TVector2 max;
+		ConvertToScreenBounds(bounds, min, max);
+		float x, y;
+		static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->GetCursorPosScreenSpace(x, y);
+		if (x >= min.x && x < max.x && y >= min.y && y < max.y)
+			return true;
+	}
+	return false;
+}
+
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../../Slayer/Engine/eGraphics/VisualHints/RndVisualHint_Texture.h"
+#ifdef FindResource
+#undef FindResource
+#endif
+
+void TXMLKeypadPuzzleControllerData::CreateXMLAssets() // FUNCTION: SHH 0x10e86bb0
+{
+	if (TGO::RunningEngine())
+	{
+		TXMLPuzzleControllerData::CreateXMLAssets();
+
+		if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
+			IStandard->base.pIF->pRes->QueryResourceExists(m_fontName, RESOURCETYPE_BINARY_XML))
+			TGO::GetFontManager()->LoadFont(*m_fontName);
+		else if (IStandard->base.pIF->pRes->QueryResourceExists(m_fontName, RESOURCETYPE_XML))
+			TGO::GetFontManager()->LoadFont(*m_fontName);
+
+		if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
+			IStandard->base.pIF->pRes->QueryResourceExists(m_failureFontName, RESOURCETYPE_BINARY_XML))
+			TGO::GetFontManager()->LoadFont(*m_failureFontName);
+		else if (IStandard->base.pIF->pRes->QueryResourceExists(m_failureFontName, RESOURCETYPE_XML))
+			TGO::GetFontManager()->LoadFont(*m_failureFontName);
+
+		for (int i = m_buttons.Length() - 1; i >= 0; --i)
+			m_buttons.At(i).CreateXMLAssets();
+
+		if (IStandard->base.pIF->pRes->QueryResourceExists(m_normalTextureSpec, RESOURCETYPE_TEXTURE))
+		{
+			m_textureNSpec = IStandard->base.pIF->pRes->FindResource(TIDString(m_normalTextureSpec), RESOURCETYPE_TEXTURE);
+			IStandard->base.pIF->Res()->Lock(m_textureNSpec.m_pResBase, 0);
+		}
+		if (IStandard->base.pIF->pRes->QueryResourceExists(m_normalTextureDiff, RESOURCETYPE_TEXTURE))
+		{
+			m_textureNDiff = IStandard->base.pIF->pRes->FindResource(TIDString(m_normalTextureDiff), RESOURCETYPE_TEXTURE);
+			IStandard->base.pIF->Res()->Lock(m_textureNDiff.m_pResBase, 0);
+		}
+		if (IStandard->base.pIF->pRes->QueryResourceExists(m_hightlightTextureSpec, RESOURCETYPE_TEXTURE))
+		{
+			m_textureHSpec = IStandard->base.pIF->pRes->FindResource(TIDString(m_hightlightTextureSpec), RESOURCETYPE_TEXTURE);
+			IStandard->base.pIF->Res()->Lock(m_textureHSpec.m_pResBase, 0);
+		}
+		if (IStandard->base.pIF->pRes->QueryResourceExists(m_hightlightTextureDiff, RESOURCETYPE_TEXTURE))
+		{
+			m_textureHDiff = IStandard->base.pIF->pRes->FindResource(TIDString(m_hightlightTextureDiff), RESOURCETYPE_TEXTURE);
+			IStandard->base.pIF->Res()->Lock(m_textureHDiff.m_pResBase, 0);
+		}
+	}
+	if (TGO::RunningEditor())
+		TXMLPuzzleControllerData::CreateXMLAssets();
+}
+
+void TXMLKeypadPuzzleControllerData::HighlightButtons(TXMLKeypadButton* m_pHighlighted) // STUB: SHH 0x10e87370
+{
+	if (!IInvestigation::AnInvestigationIsActive())
+		return;
+	if (!IInvestigation::GetActiveInvestigation()->IsOverInteractionTarget())
+		return;
+	if (IInvestigation::GetActiveInvestigation() != m_focusPointGrid.GetFocusPointRef(m_buttons[0].m_location)->GetFocusPoint()->GetInvestigationObject())
+		return;
+
+	for (int i = 0; i < m_buttons.Length(); ++i)
+	{
+		if (m_buttons[i].m_pMesh->m_pModel.IsResourceValid())
+		{
+			if (!m_pHighlighted || &m_buttons.At(i) != m_pHighlighted)
+			{
+				if (m_textureNSpec.IsPtrValid())
+					m_buttons[i].m_pMesh->m_pModel->VisualHint_Texture(m_textureNSpec, TResource<TRndMaterial>(), 1, false);
+				if (m_textureNDiff.IsPtrValid())
+					m_buttons[i].m_pMesh->m_pModel->VisualHint_Texture(m_textureNDiff, TResource<TRndMaterial>(), 0, false);
+			}
+			else
+			{
+				if (m_textureHSpec.IsPtrValid())
+					m_buttons[i].m_pMesh->m_pModel->VisualHint_Texture(m_textureHSpec, TResource<TRndMaterial>(), 1, false);
+				if (m_textureHDiff.IsPtrValid())
+					m_buttons[i].m_pMesh->m_pModel->VisualHint_Texture(m_textureHDiff, TResource<TRndMaterial>(), 0, false);
+				if (!m_textureHSpec.IsPtrValid() && !m_textureHDiff.IsPtrValid())
+					m_buttons[i].m_pMesh->m_pModel->VisualHint_Tint(1.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), TRGBA(), false);
+			}
+		}
+	}
+}
+
+// FUNCTION: SHH 0x10e89ac0 ??0TRndVisualHintT_Texture@@QAE@AAU?$TResource@UTRndTexture@@@@I_N@Z
+// FUNCTION: SHH 0x10e89b10 ?Length@?$TSList@PAUIInvestigation@@@@QBEHXZ
