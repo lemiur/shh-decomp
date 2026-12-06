@@ -9,6 +9,8 @@
 #include "SHV_AlexState_Investigation.h"
 #include "SHV_HumanState_Stalk.h"
 #include "SHV_HumanState_Precision.h"
+#include "SHV_ScriptMessage.h"
+#include "../../SrcCore/GScriptCore/ScriptAPIDefs.h"
 
 struct TScrWatch;
 struct TRTTI;
@@ -16,8 +18,6 @@ struct TRTTI;
 static TIDString Variable_elevatorBrokenL = TIDStringLiteral("ElevatorBrokenL");
 static TIDString Variable_elevatorBrokenR = TIDStringLiteral("ElevatorBrokenR");
 static TIDString Variable_elevatorBrokenF = TIDStringLiteral("ElevatorBrokenF");
-
-
 
 
 
@@ -1318,53 +1318,227 @@ void char_script_Alex::AnimCam_StopFinisherCam() // FUNCTION: SHH 0x108c7910
 
 
 
-void char_script_Alex::Camera_UpdateMode() // STUB: SHH 0x108c7980
+void char_script_Alex::Camera_UpdateMode() // FUNCTION: SHH 0x108c7980
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_Alex);
+
+	if (!c.bIsIntialPitchReset)
+	{
+		if (c.tInitialPitchResetTimer > 0)
+			c.tInitialPitchResetTimer--;
+		else
+		{
+			c.bIsIntialPitchReset = true;
+			c.SendMessageToCamera(SCRIPT_MESSAGE_CHANGE_NAV_CAM_RESET_PITCH, 0);
+		}
+	}
+
+	if (c.bUseSepulCam && (!c.GetCurrentState() || c.GetCurrentState()->GetScore() != 6))
+	{
+		if (!c.bSepulCamOn)
+		{
+			c.TriggerCamera("SepulcherBossCam", true, true);
+			c.bSepulCamOn = true;
+		}
+		if (char_script_BaseCharacter::bUseStageTwoSepulCam)
+		{
+			TVectorMessage vMessage(SCRIPT_MESSAGE_SEPULCHER_CAM_SET_CENTER, TVector(-1104.0f, 60.0f, -1754.0f));
+			c.SendMessageFromEnemyToCamera(SCRIPT_MESSAGE_SEPULCHER_CAM_SET_CENTER, &vMessage);
+			TDualFloatMessage FOV(0, 35.0f, 35.0f);
+			c.SendMessageFromEnemyToCamera(0, &FOV);
+			char_script_BaseCharacter::bUseStageTwoSepulCam = false;
+		}
+		c.bPrecisionCameraOn = false;
+		return;
+	}
+
+	if (c.IsInInfoBound(0x19, 0, 0, 0) || c.IsInInfoBound(0x18, 0, 0, 0))
+		c.iCameraEnvironment = 0;
+
+	const char* sCombatCamera = "Combat";
+
+	if (c.tSwarmAttachmentTimer > 0)
+	{
+		c.iCameraState = 3;
+		c.sCam_Idle = "Swarm_Idle";
+		c.sCam_Walk = "Swarm_Walk";
+		c.sCam_Run = "Swarm_Run";
+		c.tSwarmAttachmentTimer--;
+	}
+	else if (c.IsInInfoBound(0x18, 0, 0, 0) || c.iCameraEnvironment == 1)
+	{
+		if (c.iCameraState != 1)
+		{
+			c.iCameraState = 1;
+			c.sCam_Idle = "Idle_Medium";
+			c.sCam_Walk = "Walk_Medium";
+			c.sCam_Run = "Run_Medium";
+		}
+	}
+	else if (c.IsInInfoBound(0x19, 0, 0, 0) || c.iCameraEnvironment == 2)
+	{
+		if (c.iCameraState != 2)
+		{
+			c.iCameraState = 2;
+			c.sCam_Idle = "Idle_Small";
+			c.sCam_Walk = "Walk_Small";
+			c.sCam_Run = "Run_Small";
+		}
+	}
+	else
+	{
+		if (c.iCameraState != 0)
+		{
+			c.iCameraState = 0;
+			c.sCam_Idle = "Idle";
+			c.sCam_Walk = "Walk";
+			c.sCam_Run = "Run";
+		}
+	}
+
+	if (c.Swarm_IsAnyAttachmentPointClaimed() || c.IsSwarmInTargetList())
+		c.tSwarmAttachmentTimer = 120;
+
+	bool bNeedCombatCamera = false;
+	if (c.stalkTarget && c.GetCurrentState() && c.GetCurrentState()->GetScore() == 8)
+	{
+		const bool bInWedgeDist = c.bCombatCameraOn ? c.Target_DistanceWithin(550.0f, c.stalkTarget) : c.Target_DistanceWithin(500.0f, c.stalkTarget);
+		const bool bInWedgeAngle = c.bCombatCameraOn ? c.TargetInFOV(155.0f, 0, false, c.stalkTarget) : c.TargetInFOV(135.0f, 0, false, c.stalkTarget);
+		bNeedCombatCamera = !c.IsInInfoBound(0xd, 0, 0, 0) && bInWedgeDist && bInWedgeAngle;
+	}
+
+	if (c.IsInInfoBound(0x21, 0, 0, 0) && c.GetCurrentState() && c.GetCurrentState()->GetScore() == 6)
+	{
+		c.bNavCameraOn = false;
+		c.bCombatCameraOn = false;
+		c.bPrecisionCameraOn = true;
+		c.TriggerCamera("Precision", true, true);
+	}
+	else if (c.IsInInfoBound(0x21, 0, 0, 0))
+	{
+		c.bNavCameraOn = false;
+		c.bCombatCameraOn = false;
+		c.bPrecisionCameraOn = false;
+		c.Ranged_UpdateAimBlend();
+		c.TriggerCamera("elevator", true, true);
+	}
+	else if (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 9)
+	{
+		c.bNavCameraOn = false;
+		c.bCombatCameraOn = false;
+		c.bPrecisionCameraOn = false;
+	}
+	else if (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 6)
+	{
+		if (!c.bPrecisionCameraOn)
+		{
+			c.TriggerCamera("Precision", true, true);
+			TFloatMessage message(SCRIPT_MESSAGE_UPDATE_PRECISION_CAM_LOCATION, c.rAimDirection);
+			c.SendMessageToCamera(0, &message);
+			if (c.bUseSepulCam)
+			{
+				TBoolMessage message(SCRIPT_MESSAGE_SET_PERCESION_CAM_ROTATE_PLAYER_TO_FACE_CAMERA, true);
+				c.SendMessageFromEnemyToCamera(SCRIPT_MESSAGE_SET_PERCESION_CAM_ROTATE_PLAYER_TO_FACE_CAMERA, &message);
+			}
+		}
+		c.bNavCameraOn = false;
+		c.bCombatCameraOn = false;
+		c.bSepulCamOn = false;
+		c.bPrecisionCameraOn = true;
+	}
+	else if (c.bLookAtCameraOn && !c.IsSqCat(TBitField<96>(_sqcat_reaction, _sqcat_grabreact), 0))
+	{
+		c.TriggerCamera("FirstPerson", true, true);
+		c.bNavCameraOn = false;
+		c.bCombatCameraOn = false;
+		c.bPrecisionCameraOn = false;
+	}
+	else if (bNeedCombatCamera && !char_script_BaseCharacter::bDisallowCombatCam)
+	{
+		if (!c.bCombatCameraOn)
+		{
+			c.TriggerCamera(sCombatCamera, true, true);
+		}
+		c.bNavCameraOn = false;
+		c.bCombatCameraOn = true;
+		c.bPrecisionCameraOn = false;
+	}
+	else if (!c.bNavCameraOn)
+	{
+		if (c.bCombatCameraOn)
+		{
+			c.SendMessageToCamera(SCRIPT_MESSAGE_CHANGE_NAV_CAM_RESET_PITCH, 0);
+		}
+		c.bNavCameraOn = true;
+		c.bCombatCameraOn = false;
+		c.bPrecisionCameraOn = false;
+		c.TriggerCamera("Navigation", true, true);
+		c.tInitialPitchResetTimer = 10;
+		c.bIsIntialPitchReset = false;
+	}
 
+	if (c.bNavCameraOn)
+	{
+		TNavCamMessage Message;
+		if (c.IsSqCat(TBitField<96>(_sqcat_knockdown, _sqcat_knockedfacedown), -1))
+		{
+			Message.m_SettingsName = TIDStringLiteral("On_Ground");
+		}
+		else if (!c.bForceDodgeCamOff)
+		{
+			Message.m_SettingsName = TIDStringLiteral("Dodge_Roll");
+		}
+		else if ((c.GetCurrentState() && c.GetCurrentState()->GetScore() == 1) ||
+		         (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 4) ||
+		         (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 8))
+		{
+			if (c.nav_State == RUNNING || (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 8))
+			{
+				Message.m_SettingsName = TIDStringLiteral(c.sCam_Run);
+			}
+			else if (c.nav_State == IDLING)
+			{
+				Message.m_SettingsName = TIDStringLiteral(c.sCam_Idle);
+			}
+			else
+			{
+				Message.m_SettingsName = TIDStringLiteral(c.sCam_Walk);
+			}
+		}
+		else
+		{
+			Message.m_SettingsName = TIDStringLiteral(c.sCam_Idle);
+		}
+		c.SendMessageToCamera(0, &Message);
+	}
 
 
 
 
-	// statement
 
-	// statement
-	// statement
 
 
-	// statement
 
 
-	// statement
 
 
 
 
-	// statement
 
-	// statement
 
-	// statement
-	// statement
 
 
 
-	// statement
 
 
-	// statement
 
 
-	// statement
 
-	// statement
 
 
-	// statement
 
 
 
-	// statement
-	// statement
 
 
 
@@ -1372,7 +1546,6 @@ void char_script_Alex::Camera_UpdateMode() // STUB: SHH 0x108c7980
 
 
 
-	// statement
 
 
 
@@ -1380,199 +1553,26 @@ void char_script_Alex::Camera_UpdateMode() // STUB: SHH 0x108c7980
 
 
 
-	// statement
 
 
-	// statement
 
-	// statement
 
 
 
-	// statement
 
-	// statement
 
 
 
-	// statement
 
-	// statement
 
 
 
 
 
-	// statement
 
-	// statement
 
-	// statement
 
 
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-
-
-
-
-
-
-	// statement
-
-
-
-
-
-	// statement
-
-
-	// statement
-
-
-
-
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-
-	// statement
-
-
-
-
-
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-	// statement
-
-
-
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-
-
-	// statement
-
-
-
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
 }
 
 
@@ -2098,7 +2098,7 @@ void char_script_Alex::Melee_OfferDefenses() // FUNCTION: SHH 0x108ca090
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x108cbf10 ??0TScriptState@scripting@@QAE@PBDIH@Z
 // FUNCTION: SHH 0x108cbfe0 ??_ETScriptState@scripting@@UAEPAXI@Z
-// STUB: SHH 0x108cc0a0 ??1TNavCamMessage@@QAE@XZ
+// FUNCTION: SHH 0x108cc0a0 ??1TNavCamMessage@@QAE@XZ
 // FUNCTION: SHH 0x108cc300 ?GetTypeInfo@?$TScriptStateImpl@Uchar_script_Alex@@@scripting@@UBE?AUTTypeInfoPrim@@XZ
 template TTypeInfoPrim scripting::TScriptStateImpl<char_script_Alex>::GetTypeInfo() const;
 // FUNCTION: SHH 0x108cc330 ?IsTypeOf@?$TScriptStateImpl@Uchar_script_Alex@@@scripting@@UBE_NUTTypeInfoPrim@@@Z
