@@ -269,13 +269,19 @@ void StdAudio::StdAudioPitchGain::RenderMonoToMonoVariableVolumePitch(unsigned i
 
 
 
-void StdAudio::StdAudioPitchGain::RenderMonoToMono(unsigned int& nActualInputSamples, float*& pfInput, unsigned int& nActualOutputSamples, float*& pfOutput) // STUB: SHH 0x10c4a910
-{ // The nested dispatch still produces a different branch target.
+void StdAudio::StdAudioPitchGain::RenderMonoToMono(unsigned int& nActualInputSamples, float*& pfInput, unsigned int& nActualOutputSamples, float*& pfOutput) // FUNCTION: SHH 0x10c4a910
+{
 	if (m_fVolumeAccel != 0.0 || m_fPitchAccel != 0.0)
+	{
 		RenderMonoToMonoVariableVolumePitch(nActualInputSamples, pfInput, nActualOutputSamples, pfOutput);
-	else if (m_fVolumeStart == 0.0)
+		return;
+	}
+	if (m_fVolumeStart == 0.0)
+	{
 		RenderMonoToMonoSilence(nActualInputSamples, pfInput, nActualOutputSamples, pfOutput);
-	else if (m_fPitchStart == 1.0)
+		return;
+	}
+	if (m_fPitchStart == 1.0)
 	{
 		if (m_fVolumeStart == 1.0)
 		{
@@ -283,18 +289,13 @@ void StdAudio::StdAudioPitchGain::RenderMonoToMono(unsigned int& nActualInputSam
 			return;
 		}
 		else
+		{
 			RenderMonoToMonoNoPitch(nActualInputSamples, pfInput, nActualOutputSamples, pfOutput);
+			return;
+		}
 	}
-	else
-		RenderMonoToMonoFixedVolumePitch(nActualInputSamples, pfInput, nActualOutputSamples, pfOutput);
+	RenderMonoToMonoFixedVolumePitch(nActualInputSamples, pfInput, nActualOutputSamples, pfOutput);
 }
-
-
-
-
-
-
-
 void StdAudio::StdAudioPitchGain::RenderMonoToMonoNoPitch(unsigned int& nActualInputSamples, float*& pfInput, unsigned int& nActualOutputSamples, float*& pfOutput) // FUNCTION: SHH 0x10c4aa50
 {
 	nActualOutputSamples -= nActualInputSamples;
@@ -325,23 +326,24 @@ void StdAudio::StdAudioPitchGain::RenderMonoToMonoNoPitchNoVolume(unsigned int& 
 }
 
 
-void StdAudio::StdAudioPitchGain::RenderMonoToMonoFixedVolumePitch(unsigned int& nActualInputSamples, float*& pfInput, unsigned int& nActualOutputSamples, float*& pfOutput) // STUB: SHH 0x10c4ab70
-{ // The pitch-error expression and interpolation temporary layout still differ.
+void StdAudio::StdAudioPitchGain::RenderMonoToMonoFixedVolumePitch(unsigned int& nActualInputSamples, float*& pfInput, unsigned int& nActualOutputSamples, float*& pfOutput) // FUNCTION: SHH 0x10c4ab70
+{
 	float fActualOutputSamples;
 	float fInputPatchOffset;
 	unsigned int nInterpolations;
-	float fSecondSampleAmount;
 	float fPitch;
 	float fActualInputSamples;
 	unsigned int nInputPatchOffset;
-	float fPitchError;
+	float fSecondSampleAmount;
 	float fFirstSampleAmount;
 
 	fActualInputSamples = nActualInputSamples - 1;
 	fActualOutputSamples = nActualOutputSamples;
-	fPitchError = fActualOutputSamples * m_fPitchStart - fActualInputSamples;
-	if (fabsf(fPitchError) > 4.0)
+	if (fabsf(m_fPitchStart * fActualOutputSamples - fActualInputSamples) > 4.0)
 		fActualOutputSamples = fActualInputSamples / m_fPitchStart;
+
+
+
 
 	fActualInputSamples = floorf(fActualInputSamples);
 	fActualOutputSamples = floorf(fActualOutputSamples + 0.5f);
