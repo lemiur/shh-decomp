@@ -20,19 +20,21 @@ static TRndVtxFormat* s_pVtxFormat; // GLOBAL: SHH 0x11e0da7c
 
 
 
-TRndVolumetric::TRndVolumetric() // STUB: SHH 0x110feac0 // The PC base constructor and bound setup sequence differ.
+TRndVolumetric::TRndVolumetric() : m_shineDirection(0.0f, 0.0f, 1.0f) // FUNCTION: SHH 0x110feac0
 {
-	m_shineDirection.Set(0.0f, 0.0f, 1.0f);
+	TRndConvexHull(); // R36: The original constructs and discards a temporary base object here.
 	m_pIMMGeometry = 0;
 	m_depthComplexityCalc = RND_VOLUMETRIC_DEPTH_COMPLEXITY_AUTO_CALCULATE;
 	m_depthComplexity = 4;
-	m_color.Set(1.0f, 1.0f, 1.0f);
-	m_origin.Set(0.0f, 0.0f, 0.0f);
+	m_color.x = m_color.y = m_color.z = 1.0f;
+	m_origin = TVector(0.0f, 0.0f, 0.0f);
 	m_attenuationRange = 1000.0f;
 	m_attenuationPower = 1.0f;
 	m_densityScale = 1000.0f;
 	m_densityPower = 1.0f;
 	SetRenderableType(RND_RENDERABLE_VOLUMETRIC);
+	DisableSectorable();
+	DisableFrustumCulling();
 }
 
 
@@ -115,8 +117,45 @@ void TRndVolumetric::SynchronizeForMultiThreading() // FUNCTION: SHH 0x110fef00
 
 
 
-void TRndVolumetric::ConstructIMMGeometry() // STUB: SHH 0x110fef10 // Immediate-mode geometry construction and vertex format need recovery.
+void TRndVolumetric::ConstructIMMGeometry() // FUNCTION: SHH 0x110fef10
 {
+	if (!s_pVtxFormat)
+	{
+		TRndVtxFormat::Begin(2);
+		TRndVtxFormat::AddStreamDelimiter(0);
+		TRndVtxFormat::AddVtxAttribute(RND_VTXATTRIBUTEUSAGE_POSITION, RND_VTXATTRIBUTESIZE_FLOAT32_3);
+		s_pVtxFormat = TRndVtxFormat::EndAndRegister(true, false);
+	}
+	TVector farPoint(0.0f, 0.0f, 0.0f);
+	float maxDistSq = 0.0f;
+	unsigned int numVertices = m_numVertices;
+	m_pIMMGeometry = TRndImmGeometry::Create(0, numVertices, 0, 3, static_cast<eRndCoordSystem>(0));
+	if (m_pIMMGeometry)
+	{
+		m_pIMMGeometry->SetWorldMtx(&TMatrix4::IDENTITY);
+		m_pIMMGeometry->SetVertexFormat(s_pVtxFormat);
+		m_pIMMGeometry->SetBoundSphere(m_bound);
+		TRndImmStream& stream = m_pIMMGeometry->GetStream(IMMSTREAM_VERTEX);
+		if (stream.Lock(0, -1))
+		{
+			for (unsigned int i = 0; i != m_numVertices; ++i)
+			{
+				stream.SetAttribute(RND_VTXATTRIBUTEUSAGE_POSITION, m_pVertices[i], 0);
+				stream.Next();
+				TVector diff = m_pVertices[i] - m_origin;
+				float distSq = diff.LengthSquared();
+				if (distSq > maxDistSq)
+				{
+					farPoint = m_pVertices[i];
+					maxDistSq = distSq;
+				}
+			}
+			stream.Unlock();
+		}
+	}
+	m_shineDirection = farPoint - m_origin;
+	m_shineDirection.Normalize();
+	ConstructBoundingPrimitives();
 }
 
 
@@ -171,7 +210,7 @@ void TRndVolumetric::ConstructIMMGeometry() // STUB: SHH 0x110fef10 // Immediate
 
 
 
-void TRndVolumetric::Render() // STUB: SHH 0x110ff1a0 // The PC immediate geometry renderer and failure path need reconstruction.
+void TRndVolumetric::Render() // STUB: SHH 0x110ff1a0 // 100% instruction match; retail frame is 0x90B larger (declined inline TRndDynamicRenderable::SetWorldTransform in RndRenderable.h).
 {
 	if (m_pIMMGeometry)
 	{
