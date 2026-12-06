@@ -3,11 +3,11 @@
 #include "../../../Standard/StdMathMatrix.h"
 #include "../../../Standard/StdArchive.h"
 #include <math.h>
+#include "RndPortal.h"
+#include "../system/RndMemory.h"
 
 // Name inferred from the bounding-sphere dispatch.
 enum { HULL_IS_SPHERE = 0x4 };
-
-
 
 
 
@@ -355,14 +355,14 @@ ePlaneClipTest TRndConvexHull::TestPoint(const TVector& worldPoint) const // FUN
 
 
 
-static int ClipLinesToPlane(TVector* pInPoints, const int numInPoints, TPlane& plane, TVector* pOutPoints) // STUB: SHH 0x110e6380 static ClipLinesToPlane // The interpolated vector temporaries and aligned stack layout still differ.
+static int ClipLinesToPlane(TVector* pInPoints, const int numInPoints, TPlane& plane, TVector* pOutPoints) // FUNCTION: SHH 0x110e6380 static ClipLinesToPlane
 {
+	int numClipped = 0; // NOTE: original initializes this counter and never reads it.
 	int numPoints = numInPoints - 1;
 	TVector point1 = *pInPoints++;
 	TVector firstPoint = point1;
 	bool bOutside1 = false;
 	int numOutPoints = 0;
-
 
 
 
@@ -389,7 +389,8 @@ static int ClipLinesToPlane(TVector* pInPoints, const int numInPoints, TPlane& p
 		{
 			TVector lerpPoint = point2 - point1;
 			float t = distance1 / (distance1 - distance2);
-			*pOutPoints++ = point1 + lerpPoint * t;
+			TVector newPoint = point1 + lerpPoint * t;
+			*pOutPoints++ = newPoint;
 			++numOutPoints;
 		}
 
@@ -408,11 +409,10 @@ static int ClipLinesToPlane(TVector* pInPoints, const int numInPoints, TPlane& p
 	{
 		TVector lerpPoint = firstPoint - point1;
 		float t = distance1 / (distance1 - firstDistance);
-		*pOutPoints++ = point1 + lerpPoint * t;
+		TVector newPoint = point1 + lerpPoint * t;
+		*pOutPoints++ = newPoint;
 		++numOutPoints;
 	}
-
-
 
 
 
@@ -429,54 +429,54 @@ static int ClipLinesToPlane(TVector* pInPoints, const int numInPoints, TPlane& p
 
 
 
-int TRndConvexHull::TestCoplanarPolygonAndClip(TVector* pInPoints, const int numInPoints, TVector* pOutPoints, TRndPortal* pPortal, int numTestPlanes) const // STUB: SHH 0x110e6090 // Portal clipping sequence and scratch-buffer ownership need reconstruction.
+int TRndConvexHull::TestCoplanarPolygonAndClip(TVector* pInPoints, const int numInPoints, TVector* pOutPoints, TRndPortal* pPortal, int numTestPlanes) const // STUB: SHH 0x110e6090 // blocked by TPlane(const TPlane&) initializer list in StdMathPlane.h
 {
-	return 0;
+	TPlane* pPlane = m_pPlanes;
+	unsigned int numPlanes = (numTestPlanes < 0) ? m_numPlanes : numTestPlanes;
+	if (m_planeFlags & HULL_IS_SPHERE)
+	{
+		TVector center(m_bound.m_center);
+		float radius = m_bound.m_radius;
+		TPlane portalPlane = pPortal->m_plane;
+		TVector normal(portalPlane.n);
+		portalPlane.n *= -1.0f;
+		portalPlane.d = static_cast<float>(portalPlane.d * -1.0);
+		float distance = portalPlane.DistanceToPlane(center);
+		if (distance >= radius)
+			return 0;
+	}
+
+	TVector* pSrc = pInPoints;
+	int numPoints = numInPoints;
+	int toggle = 0;
+	unsigned int planeMask = (1 << numPlanes) - 1;
+	TVector* pClipVectors[2];
+	pClipVectors[0] = static_cast<TVector*>(TRndStackPool::Push(numInPoints * sizeof(TVector) * 3, RND_MEM_ALIGN_16));
+	pClipVectors[1] = static_cast<TVector*>(TRndStackPool::Push(numInPoints * sizeof(TVector) * 3, RND_MEM_ALIGN_16));
+
+	for (unsigned int i = 0; i < numPlanes; ++i)
+	{
+		unsigned int nextMask = planeMask >> 1;
+		toggle = (toggle + 1) & 1;
+		TVector* pDst = pClipVectors[toggle];
+		if (nextMask == 0)
+			pDst = pOutPoints;
+		numPoints = ClipLinesToPlane(pSrc, numPoints, *pPlane, pDst);
+		if (numPoints == 0)
+		{
+			TRndStackPool::Pop();
+			TRndStackPool::Pop();
+			return 0;
+		}
+		pSrc = pClipVectors[toggle];
+		planeMask = nextMask;
+		++pPlane;
+	}
+
+	TRndStackPool::Pop();
+	TRndStackPool::Pop();
+	return numPoints;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

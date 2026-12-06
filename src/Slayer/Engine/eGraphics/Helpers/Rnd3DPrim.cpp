@@ -15,8 +15,8 @@ static bool s_bIgnoreZBuffer;
 namespace TRnd3DPrim
 {
 	inline void SphereCoord(float radius, float theta, float phi, TVector& coord);
-	static float LerpFloat(float a, float b, float amount);
-	static void SwapFloat(float& a, float& b);
+	static inline float LerpFloat(float a, float b, float amount);
+	static inline void SwapFloat(float& a, float& b);
 }
 
 
@@ -47,7 +47,7 @@ bool TRnd3DPrim::GetIgnoreZBuffer() // FUNCTION: SHH 0x10fd5130
 
 
 
-void TRnd3DPrim::SphereCoord(float radius, float theta, float phi, TVector& coord) // STUB: SHH 0x10fdc3e0 // The unfinished sphere renderer does not yet emit the spherical coordinate helper.
+void TRnd3DPrim::SphereCoord(float radius, float theta, float phi, TVector& coord) // FUNCTION: SHH 0x10fdc3e0
 {
 	float r = radius * sinf(theta);
 	coord.x = r * cosf(phi);
@@ -58,69 +58,72 @@ void TRnd3DPrim::SphereCoord(float radius, float theta, float phi, TVector& coor
 }
 
 
-void TRnd3DPrim::Sphere(const TMatrix4& matrix, float radius, const TRGBA& color, int nCross, int nRadial, bool wireframe, bool ignoreZbuffer, int renderList) // STUB: SHH 0x10fd5140 // Sphere tessellation still needs the indexed strip and wireframe paths.
+void TRnd3DPrim::Sphere(const TMatrix4& matrix, float radius, const TRGBA& color, int nCross, int nRadial, bool wireframe, bool ignoreZbuffer, int renderList) // FUNCTION: SHH 0x10fd5140
 {
+	unsigned int nMaterialType = 0;
+	if (ignoreZbuffer || s_bIgnoreZBuffer)
+		nMaterialType |= 3;
 
+	TRndImm::SetMaterial(TResource<TRndTexture>::Null, nMaterialType,
+		color.a >= 1.0 ? RND_FINALBLEND_REPLACE : RND_FINALBLEND_ALPHA, RND_ALPHATEST_GREATER, 2.0f);
 
+	if (renderList == -1)
+		renderList = s_defaultRenderList;
 
+	int numVerts = nCross * nRadial * 6 + nRadial * 6;
+	TRndImmStreamAPI* pVtx = TRndImm::Begin(renderList, 0, numVerts, RND3DCOORD, 1);
+	if (pVtx)
+	{
+		TRndImm::SetWorldMtx(&matrix);
+		float theta = 0.0f;
+		float phi = 0.0f;
+		float d_theta = static_cast<float>(double(3.1415927f) / float(nCross + 1));
+		float d_phi = static_cast<float>(double(2.0f * 3.1415927f) / float(nRadial));
+		TVector v[4];
 
+		for (unsigned int i = 1; i < static_cast<unsigned int>(nCross); ++i)
+		{
+			theta = static_cast<float>(i * static_cast<float>(double(3.1415927f) / (nCross + 1)));
+			for (unsigned int j = 0; j < static_cast<unsigned int>(nRadial); ++j)
+			{
+				phi = static_cast<float>(j * 2.0 * double(3.1415927f) / nRadial);
+				SphereCoord(radius, theta, phi, v[0]);
+				SphereCoord(radius, theta, phi + d_phi, v[1]);
+				SphereCoord(radius, theta + d_theta, phi, v[2]);
+				SphereCoord(radius, theta + d_theta, phi + d_phi, v[3]);
 
+				pVtx->SetPosition(v[2]); pVtx->SetColor(color); pVtx->Next();
+				pVtx->SetPosition(v[3]); pVtx->SetColor(color); pVtx->Next();
+				pVtx->SetPosition(v[1]); pVtx->SetColor(color); pVtx->Next();
 
+				pVtx->SetPosition(v[2]); pVtx->SetColor(color); pVtx->Next();
+				pVtx->SetPosition(v[1]); pVtx->SetColor(color); pVtx->Next();
+				pVtx->SetPosition(v[0]); pVtx->SetColor(color); pVtx->Next();
+			}
+		}
 
+		for (unsigned int j = 0; j < static_cast<unsigned int>(nRadial); ++j)
+		{
+			phi = static_cast<float>(j * 2.0 * double(3.1415927f) / nRadial);
+			SphereCoord(radius, d_theta, phi, v[1]);
+			SphereCoord(radius, d_theta, phi - d_phi, v[2]);
+			v[0].x = 0.0f; v[0].y = radius; v[0].z = 0.0f;
+			pVtx->SetPosition(v[2]); pVtx->SetColor(color); pVtx->Next();
+			pVtx->SetPosition(v[1]); pVtx->SetColor(color); pVtx->Next();
+			pVtx->SetPosition(v[0]); pVtx->SetColor(color); pVtx->Next();
 
+			SphereCoord(radius, static_cast<float>(double(3.1415927f) - d_theta), phi, v[1]);
+			SphereCoord(radius, static_cast<float>(double(3.1415927f) - d_theta), phi - d_phi, v[2]);
+			v[0].x = 0.0f; v[0].y = -radius; v[0].z = 0.0f;
+			pVtx->SetPosition(v[1]); pVtx->SetColor(color); pVtx->Next();
+			pVtx->SetPosition(v[2]); pVtx->SetColor(color); pVtx->Next();
+			pVtx->SetPosition(v[0]); pVtx->SetColor(color); pVtx->Next();
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (wireframe)
+			TRndImm::SetDebugVisualHintWireFrame(true);
+		TRndImm::End();
+	}
 
 
 
@@ -151,8 +154,8 @@ void TRnd3DPrim::Sphere(const TVector& position, float radius, const TRGBA& colo
 
 float TRnd3DPrim::LerpFloat(float a, float b, float amount) // static: not in the PC map
 {
-	return a + (b - a) * amount;
-
+	float inv = static_cast<float>(1.0 - amount);
+	return a * inv + b * amount;
 }
 
 void TRnd3DPrim::SwapFloat(float& a, float& b) // static: not in the PC map
@@ -162,175 +165,175 @@ void TRnd3DPrim::SwapFloat(float& a, float& b) // static: not in the PC map
 	b = t;
 }
 
-void TRnd3DPrim::Capsule(const TVector& position0, const TVector& position1, float radius0, float radius1, const TRGBA& color, int nCross, int nRadial, bool wireframe, bool ignoreZbuffer, int renderList) // STUB: SHH 0x10fd5a90 // Capsule tessellation still needs the endcaps, axis basis and stream submission.
+void TRnd3DPrim::Capsule(const TVector& position0, const TVector& position1, float radius0, float radius1, const TRGBA& color, int nCross, int nRadial, bool wireframe, bool ignoreZbuffer, int renderList) // FUNCTION: SHH 0x10fd5a90
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	unsigned int nMaterialType = 0;
+	if (ignoreZbuffer || s_bIgnoreZBuffer)
+		nMaterialType |= 3;
+
+	TRndImm::SetMaterial(TResource<TRndTexture>::Null, nMaterialType,
+		color.a >= 1.0 ? RND_FINALBLEND_REPLACE : RND_FINALBLEND_ALPHA, RND_ALPHATEST_GREATER, 2.0f);
+
+	if (renderList == -1)
+		renderList = s_defaultRenderList;
+
+	int numVerts = nCross * nRadial * 6 + nCross * nRadial * 6 + nRadial * 6;
+	TRndImmStreamAPI* pVtx = TRndImm::Begin(renderList, 0, numVerts, RND3DCOORD, 1);
+	if (pVtx)
+	{
+		TMatrix4 mat;
+		mat.Identity();
+
+		TVector lowerPoint;
+		TVector higherPoint;
+		if (position0.y < position1.y)
+		{
+			lowerPoint = position0;
+			higherPoint = position1;
+			SwapFloat(radius0, radius1);
+		}
+		else
+		{
+			lowerPoint = position1;
+			higherPoint = position0;
+		}
+
+		TVector Dist = higherPoint - lowerPoint;
+		TVector Up;
+		Up.x = 0.0f;
+		Up.y = 1.0f;
+		Up.z = 0.0f;
+
+		float capLength = Dist.Length();
+		float halfLength = static_cast<float>(capLength / 2.0);
+		TVector Y;
+		Y = Dist;
+		Y.Normalize();
+		TVector Z;
+		Z = Y % Up;
+		Z.Normalize();
+		TVector X;
+		if (Z.Length() < 0.00001f)
+		{
+			X.x = 1.0f; X.y = 0.0f; X.z = 0.0f;
+			Y.x = 0.0f; Y.y = 1.0f; Y.z = 0.0f;
+			Z.x = 0.0f; Z.y = 0.0f; Z.z = 1.0f;
+		}
+		else
+		{
+			X = Z % Y;
+			X.Normalize();
+		}
+
+		mat.rx = X;
+		mat.ry = Y;
+		mat.rz = Z;
+		mat.rl = lowerPoint;
+
+		TMatrix4 tmp;
+		tmp.Identity();
+		TVector offset;
+		offset.x = 0.0f;
+		offset.y = capLength;
+		offset.z = 0.0f;
+		tmp.rl = offset;
+		tmp = tmp * mat;
+
+		TRndImm::SetWorldMtx(&tmp);
+
+		float halfPi = 1.5707964f;
+		float theta = 0.0f;
+		float phi = 0.0f;
+		float d_theta = static_cast<float>(double(3.1415927f) / float(nCross + 1));
+		float d_phi = static_cast<float>(double(2.0f * 3.1415927f) / float(nRadial));
+		TVector v[4];
+
+		unsigned int i = 0;
+		for (i = 1; i < static_cast<unsigned int>(nCross); ++i)
+		{
+			theta = static_cast<float>(i * static_cast<float>(double(3.1415927f) / (nCross + 1)));
+			for (unsigned int j = 0; j < static_cast<unsigned int>(nRadial); ++j)
+			{
+				phi = static_cast<float>(j * 2.0 * double(3.1415927f) / nRadial);
+				SphereCoord(radius0, theta, phi, v[0]);
+				SphereCoord(radius0, theta, phi + d_phi, v[1]);
+				SphereCoord(radius0, theta + d_theta, phi, v[2]);
+				SphereCoord(radius0, theta + d_theta, phi + d_phi, v[3]);
+
+				pVtx->SetPosition(v[2]); pVtx->SetColor(color); pVtx->Next();
+				pVtx->SetPosition(v[3]); pVtx->SetColor(color); pVtx->Next();
+				pVtx->SetPosition(v[1]); pVtx->SetColor(color); pVtx->Next();
+
+				pVtx->SetPosition(v[2]); pVtx->SetColor(color); pVtx->Next();
+				pVtx->SetPosition(v[1]); pVtx->SetColor(color); pVtx->Next();
+				pVtx->SetPosition(v[0]); pVtx->SetColor(color); pVtx->Next();
+			}
+			if (theta + d_theta >= halfPi)
+				break;
+		}
+
+		theta = halfPi;
+		for (unsigned int k = 0; k < static_cast<unsigned int>(nCross - 1); ++k)
+		{
+			float t0 = static_cast<float>(static_cast<double>(k) / nCross);
+			float t1 = static_cast<float>(static_cast<double>(k + 1) / nCross);
+			float r0 = LerpFloat(radius0, radius1, t0);
+			float r1 = LerpFloat(radius0, radius1, t1);
+			float y0 = capLength * t0;
+			float y1 = capLength * t1;
+			for (unsigned int j = 0; j < static_cast<unsigned int>(nRadial); ++j)
+			{
+				phi = static_cast<float>(j * 2.0 * double(3.1415927f) / nRadial);
+				SphereCoord(r0, theta, phi, v[0]);
+				SphereCoord(r0, theta, phi + d_phi, v[1]);
+				SphereCoord(r1, theta, phi, v[2]);
+				SphereCoord(r1, theta, phi + d_phi, v[3]);
+
+				v[0].y -= y0;
+				v[1].y -= y0;
+				v[2].y -= y1;
+				v[3].y -= y1;
+
+				pVtx->SetPosition(v[2]); pVtx->SetColor(color); pVtx->Next();
+				pVtx->SetPosition(v[3]); pVtx->SetColor(color); pVtx->Next();
+				pVtx->SetPosition(v[1]); pVtx->SetColor(color); pVtx->Next();
+
+				pVtx->SetPosition(v[2]); pVtx->SetColor(color); pVtx->Next();
+				pVtx->SetPosition(v[1]); pVtx->SetColor(color); pVtx->Next();
+				pVtx->SetPosition(v[0]); pVtx->SetColor(color); pVtx->Next();
+			}
+		}
+
+		for (i -= 1; i < static_cast<unsigned int>(nCross); ++i)
+		{
+			theta = static_cast<float>(i * static_cast<float>(double(3.1415927f) / (nCross + 1)));
+			for (unsigned int j = 0; j < static_cast<unsigned int>(nRadial); ++j)
+			{
+				phi = static_cast<float>(j * 2.0 * double(3.1415927f) / nRadial);
+				SphereCoord(radius1, theta, phi, v[0]);
+				SphereCoord(radius1, theta, phi + d_phi, v[1]);
+				SphereCoord(radius1, theta + d_theta, phi, v[2]);
+				SphereCoord(radius1, theta + d_theta, phi + d_phi, v[3]);
+
+				v[0].y -= capLength;
+				v[1].y -= capLength;
+				v[2].y -= capLength;
+				v[3].y -= capLength;
+
+				pVtx->SetPosition(v[2]); pVtx->SetColor(color); pVtx->Next();
+				pVtx->SetPosition(v[3]); pVtx->SetColor(color); pVtx->Next();
+				pVtx->SetPosition(v[1]); pVtx->SetColor(color); pVtx->Next();
+
+				pVtx->SetPosition(v[2]); pVtx->SetColor(color); pVtx->Next();
+				pVtx->SetPosition(v[1]); pVtx->SetColor(color); pVtx->Next();
+				pVtx->SetPosition(v[0]); pVtx->SetColor(color); pVtx->Next();
+			}
+		}
+
+		if (wireframe)
+			TRndImm::SetDebugVisualHintWireFrame(true);
+		TRndImm::End();
+	}
 
 
 
@@ -345,97 +348,95 @@ void TRnd3DPrim::Capsule(const TVector& position0, const TVector& position1, flo
 }
 
 
-void TRnd3DPrim::Box(const TMatrix4* pMtx, const TBoundBox& bound, const TRGBA& color, bool wireframe, bool ignoreZbuffer, int renderList) // STUB: SHH 0x10fd6ed0 // Box rendering still needs the corner generation and edge/face submission paths.
+void TRnd3DPrim::Box(const TMatrix4* pMtx, const TBoundBox& bound, const TRGBA& color, bool wireframe, bool ignoreZbuffer, int renderList) // FUNCTION: SHH 0x10fd6ed0
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TVector boxCorner[8];
+	TColor vtxColor;
+	vtxColor.Set(color);
+
+	boxCorner[0].Set(bound.m_vMin.x, bound.m_vMin.y, bound.m_vMin.z);
+	boxCorner[1].Set(bound.m_vMax.x, bound.m_vMin.y, bound.m_vMin.z);
+	boxCorner[2].Set(bound.m_vMin.x, bound.m_vMax.y, bound.m_vMin.z);
+	boxCorner[3].Set(bound.m_vMax.x, bound.m_vMax.y, bound.m_vMin.z);
+	boxCorner[4].Set(bound.m_vMin.x, bound.m_vMin.y, bound.m_vMax.z);
+	boxCorner[5].Set(bound.m_vMax.x, bound.m_vMin.y, bound.m_vMax.z);
+	boxCorner[6].Set(bound.m_vMin.x, bound.m_vMax.y, bound.m_vMax.z);
+	boxCorner[7].Set(bound.m_vMax.x, bound.m_vMax.y, bound.m_vMax.z);
+
+	unsigned int nMaterialType = 6;
+	if (ignoreZbuffer || s_bIgnoreZBuffer)
+		nMaterialType |= 1;
+
+	TRndImm::SetMaterial(TResource<TRndTexture>::Null, nMaterialType,
+		color.a >= 1.0 ? RND_FINALBLEND_REPLACE : RND_FINALBLEND_ALPHA, RND_ALPHATEST_GREATER, 2.0f);
+
+	if (renderList == -1)
+		renderList = s_defaultRenderList;
+
+	if (!wireframe)
+	{
+		TRndImmStreamAPI* pVtx = TRndImm::Begin(renderList, 0x41, 18, RND3DCOORD, 1);
+		if (pVtx)
+		{
+			TRndImm::SetWorldMtx(pMtx);
+			static unsigned char strip1[10] = { 0, 2, 1, 3, 5, 7, 4, 6, 0, 2 };
+			for (int i = 0; i < 10; ++i)
+			{
+				pVtx->SetPosition(boxCorner[strip1[i]]);
+				pVtx->SetColor(vtxColor);
+				pVtx->Next();
+			}
+			pVtx->BreakStrip();
+			static unsigned char strip2[8] = { 0, 4, 1, 5, 2, 6, 3, 7 };
+			for (int i = 0; i < 8; ++i)
+			{
+				pVtx->SetPosition(boxCorner[strip2[i]]);
+				pVtx->SetColor(vtxColor);
+				if (i != 4)
+					pVtx->Next();
+				else
+					pVtx->NextAndBreakStrip();
+			}
+			TRndImm::End();
+		}
+	}
+	else
+	{
+		TRndImmStreamAPI* pVtx = TRndImm::Begin(renderList, 2, 32, RND3DCOORD, 1);
+		if (pVtx)
+		{
+			TRndImm::SetWorldMtx(pMtx);
+			static unsigned char wireIdx[18] = { 0, 4, 6, 2, 0, 1, 5, 7, 3, 1, 0, 1, 4, 5, 2, 3, 6, 7 };
+			for (int i = 0; i < 4; ++i)
+			{
+				pVtx->SetPosition(boxCorner[wireIdx[i]]);
+				pVtx->SetColor(vtxColor);
+				pVtx->Next();
+				pVtx->SetPosition(boxCorner[wireIdx[i + 1]]);
+				pVtx->SetColor(vtxColor);
+				pVtx->Next();
+			}
+			for (int i = 5; i < 9; ++i)
+			{
+				pVtx->SetPosition(boxCorner[wireIdx[i]]);
+				pVtx->SetColor(vtxColor);
+				pVtx->Next();
+				pVtx->SetPosition(boxCorner[wireIdx[i + 1]]);
+				pVtx->SetColor(vtxColor);
+				pVtx->Next();
+			}
+			for (int i = 10; i < 18; i += 2)
+			{
+				pVtx->SetPosition(boxCorner[wireIdx[i]]);
+				pVtx->SetColor(vtxColor);
+				pVtx->Next();
+				pVtx->SetPosition(boxCorner[wireIdx[i + 1]]);
+				pVtx->SetColor(vtxColor);
+				pVtx->Next();
+			}
+			TRndImm::End();
+		}
+	}
 
 
 
@@ -514,61 +515,60 @@ void TRnd3DPrim::Box(float dx, float dy, float dz, const TRGBA& color, bool wire
 }
 
 
-void TRnd3DPrim::Cone(const TMatrix4& matrix, float radius, float height, const TRGBA& color, int nCross, int nRadial, bool wireframe, bool ignoreZbuffer, int renderList) // STUB: SHH 0x10fd78f0 // Cone rendering still needs the base and side vertex submission paths.
+void TRnd3DPrim::Cone(const TMatrix4& matrix, float radius, float height, const TRGBA& color, int nCross, int nRadial, bool wireframe, bool ignoreZbuffer, int renderList) // FUNCTION: SHH 0x10fd78f0
 {
+	if (nCross <= 0)
+		return;
 
+	unsigned int nMaterialType = 0;
+	if (ignoreZbuffer || s_bIgnoreZBuffer)
+		nMaterialType |= 3;
 
+	TRndImm::SetMaterial(TResource<TRndTexture>::Null, nMaterialType,
+		color.a >= 1.0 ? RND_FINALBLEND_REPLACE : RND_FINALBLEND_ALPHA, RND_ALPHATEST_GREATER, 2.0f);
 
+	if (renderList == -1)
+		renderList = s_defaultRenderList;
 
+	int numVerts = nCross * nRadial * 6 + nRadial * 6;
+	TRndImmStreamAPI* pVtx = TRndImm::Begin(renderList, 0, numVerts, RND3DCOORD, 1);
+	float r = radius;
+	if (pVtx)
+	{
+		TRndImm::SetWorldMtx(&matrix);
+		float phi = 0.0f;
+		float d_phi = static_cast<float>(double(2.0f * 3.1415927f) / float(nRadial));
+		TVector v[4];
 
+		for (unsigned int j = 0; j < static_cast<unsigned int>(nRadial); ++j)
+		{
+			phi = static_cast<float>(j * 2.0 * double(3.1415927f) / nRadial);
+			v[0].x = 0.0f; v[0].y = 0.0f; v[0].z = 0.0f;
+			v[1].x = static_cast<float>(double(radius) * cosf(phi));
+			v[1].z = static_cast<float>(double(radius) * sinf(phi));
+			v[1].y = 0.0f;
+			v[2].x = static_cast<float>(double(radius) * cosf(phi + d_phi));
+			v[2].z = static_cast<float>(double(radius) * sinf(phi + d_phi));
+			v[2].y = 0.0f;
+			v[3].Set(0.0f, height, 0.0f);
 
+			pVtx->SetPosition(v[0]); pVtx->SetColor(color); pVtx->Next();
+			pVtx->SetPosition(v[2]); pVtx->SetColor(color); pVtx->Next();
+			pVtx->SetPosition(v[3]); pVtx->SetColor(color); pVtx->Next();
+			pVtx->SetPosition(v[2]); pVtx->SetColor(color); pVtx->Next();
+			pVtx->SetPosition(v[1]); pVtx->SetColor(color); pVtx->Next();
+			pVtx->SetPosition(v[1]); pVtx->SetColor(color); pVtx->Next();
+			pVtx->SetPosition(v[2]); pVtx->SetColor(color); pVtx->Next();
+			pVtx->SetPosition(v[3]); pVtx->SetColor(color); pVtx->Next();
+			pVtx->SetPosition(v[1]); pVtx->SetColor(color); pVtx->Next();
+			pVtx->SetPosition(v[0]); pVtx->SetColor(color); pVtx->Next();
+			pVtx->SetPosition(v[1]); pVtx->SetColor(color); pVtx->Next();
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (wireframe)
+			TRndImm::SetDebugVisualHintWireFrame(true);
+		TRndImm::End();
+	}
 
 
 }
@@ -581,89 +581,89 @@ void TRnd3DPrim::Cone(float radius, float height, const TRGBA& color, int nCross
 
 
 
-void TRnd3DPrim::Cylinder(const TMatrix4& matrix, float radius, float height, const TRGBA& color, int nCross, int nRadial, bool wireframe, bool ignoreZbuffer, int renderList) // STUB: SHH 0x10fd7fe0 // Cylinder rendering still needs the cap and side vertex submission paths.
+void TRnd3DPrim::Cylinder(const TMatrix4& matrix, float radius, float height, const TRGBA& color, int nCross, int nRadial, bool wireframe, bool ignoreZbuffer, int renderList) // FUNCTION: SHH 0x10fd7fe0
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (nCross <= 0)
+		return;
+
+	unsigned int nMaterialType = 0;
+	if (ignoreZbuffer || s_bIgnoreZBuffer)
+		nMaterialType |= 3;
+
+	TRndImm::SetMaterial(TResource<TRndTexture>::Null, nMaterialType,
+		color.a >= 1.0 ? RND_FINALBLEND_REPLACE : RND_FINALBLEND_ALPHA, RND_ALPHATEST_GREATER, 2.0f);
+
+	if (renderList == -1)
+		renderList = s_defaultRenderList;
+
+	int numVerts = nCross * nRadial * 6 + nRadial * 6;
+	TRndImmStreamAPI* pVtx = TRndImm::Begin(renderList, 0, numVerts, RND3DCOORD, 1);
+	if (pVtx)
+	{
+		TRndImm::SetWorldMtx(&matrix);
+		float phi = 0.0f;
+		float d_phi = static_cast<float>(double(2.0f * 3.1415927f) / float(nRadial));
+		TVector v[4];
+
+		for (unsigned int i = 0; i < static_cast<unsigned int>(nCross); ++i)
+		{
+			for (unsigned int j = 0; j < static_cast<unsigned int>(nRadial); ++j)
+			{
+				phi = static_cast<float>(j * 2.0 * double(3.1415927f) / nRadial);
+				v[0].x = static_cast<float>(double(radius) * cosf(phi));
+				v[0].z = static_cast<float>(double(radius) * sinf(phi));
+				v[0].y = static_cast<float>(i * height / nCross);
+
+				v[1].x = static_cast<float>(double(radius) * cosf(phi + d_phi));
+				v[1].z = static_cast<float>(double(radius) * sinf(phi + d_phi));
+				v[1].y = static_cast<float>(i * height / nCross);
+
+				v[2].x = v[0].x;
+				v[2].z = v[0].z;
+				v[2].y = static_cast<float>((i + 1) * height / nCross);
+
+				v[3].x = v[1].x;
+				v[3].z = v[1].z;
+				v[3].y = static_cast<float>((i + 1) * height / nCross);
+
+				pVtx->SetPosition(v[0]); pVtx->SetColor(color); pVtx->Next();
+				pVtx->SetPosition(v[1]); pVtx->SetColor(color); pVtx->Next();
+				pVtx->SetPosition(v[2]); pVtx->SetColor(color); pVtx->Next();
+
+				pVtx->SetPosition(v[1]); pVtx->SetColor(color); pVtx->Next();
+				pVtx->SetPosition(v[3]); pVtx->SetColor(color); pVtx->Next();
+				pVtx->SetPosition(v[2]); pVtx->SetColor(color); pVtx->Next();
+			}
+		}
+
+		for (unsigned int j = 0; j < static_cast<unsigned int>(nRadial); ++j)
+		{
+			phi = static_cast<float>(j * 2.0 * double(3.1415927f) / nRadial);
+			v[0].x = 0.0f; v[0].y = 0.0f; v[0].z = 0.0f;
+			v[1].x = static_cast<float>(double(radius) * cosf(phi));
+			v[1].z = static_cast<float>(double(radius) * sinf(phi));
+			v[1].y = 0.0f;
+			v[2].x = static_cast<float>(double(radius) * cosf(phi + d_phi));
+			v[2].z = static_cast<float>(double(radius) * sinf(phi + d_phi));
+			v[2].y = 0.0f;
+
+			pVtx->SetPosition(v[0]); pVtx->SetColor(color); pVtx->Next();
+			pVtx->SetPosition(v[2]); pVtx->SetColor(color); pVtx->Next();
+			pVtx->SetPosition(v[1]); pVtx->SetColor(color); pVtx->Next();
+
+			v[0].x = 0.0f; v[0].y = height; v[0].z = 0.0f;
+			v[1].y = height;
+			v[2].y = height;
+
+			pVtx->SetPosition(v[0]); pVtx->SetColor(color); pVtx->Next();
+			pVtx->SetPosition(v[1]); pVtx->SetColor(color); pVtx->Next();
+			pVtx->SetPosition(v[2]); pVtx->SetColor(color); pVtx->Next();
+		}
+
+		if (wireframe)
+			TRndImm::SetDebugVisualHintWireFrame(true);
+		TRndImm::End();
+	}
 
 
 }
@@ -863,10 +863,10 @@ void TRnd3DPrim::Matrix(const TMatrix4& mat, float lineLen, float thickness) // 
 }
 
 
-void TRnd3DPrim::CoordinateSystem(const TMatrix4& csToRender, const TVector& lengths, const TVector& negLengths, float width, bool ignoreZbuffer, const TRGBA& colorX, const TRGBA& colorY, const TRGBA& colorZ, int renderList) // STUB: SHH 0x10fd9a20 // The recovered axis draws use a different vector and TArray construction sequence.
+void TRnd3DPrim::CoordinateSystem(const TMatrix4& csToRender, const TVector& lengths, const TVector& negLengths, float width, bool ignoreZbuffer, const TRGBA& colorX, const TRGBA& colorY, const TRGBA& colorZ, int renderList) // FUNCTION: SHH 0x10fd9a20
 {
 	TArray<TVector> dPoint;
-	dPoint.SetLength(2, TVector(0.0f, 0.0f, 0.0f));
+	dPoint.SetLength(2, TVector());
 	dPoint.At(0).Set(-negLengths.x, 0.0f, 0.0f);
 	dPoint.At(1).Set(lengths.x, 0.0f, 0.0f);
 	List(csToRender, dPoint, CONTEXTPRIM_LINELIST, colorX, width, ignoreZbuffer, renderList);
@@ -956,23 +956,23 @@ void TRnd3DPrim::QuadTextured(const TRndQuadPrim& aRndQuad, const TRGBA& color, 
 		TRndImm::End();
 	}
 }
-void TRnd3DPrim::Arrow(const TMatrix4& matrix, float length, float thickness, const TRGBA& color, bool ignoreZbuffer, int renderList, const TVector& normal) // STUB: SHH 0x10fda040 // Arrow drawing still needs the shaft and arrowhead basis and vertex submission.
+void TRnd3DPrim::Arrow(const TMatrix4& matrix, float length, float thickness, const TRGBA& color, bool ignoreZbuffer, int renderList, const TVector& normal) // STUB: SHH 0x10fda040 // blocked by inline TVector::Set(const TVector&) in StdMathVector.h
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TArray<TVector> points;
+	points.SetLength(7, TVector());
+	TVector dir;
+	dir.Set(TVector::UNITZ);
+	TVector side = dir % normal;
+	float shaftLen = static_cast<float>(length * 0.75);
+	float halfThick = static_cast<float>(thickness / 2.0);
+	points[0] = dir * length;
+	points[1] = dir * shaftLen + side * thickness;
+	points[2] = dir * shaftLen + side * halfThick;
+	points[3] = side * halfThick;
+	points[4] = -(side * halfThick);
+	points[5] = dir * shaftLen - side * halfThick;
+	points[6] = dir * shaftLen - side * thickness;
+	Polygon(matrix, points, color, ignoreZbuffer, renderList, false);
 
 
 
@@ -987,4 +987,4 @@ void TRnd3DPrim::Arrow(const TMatrix4& matrix, float length, float thickness, co
 
 }
 
-// STUB: SHH 0x10fdc370 ?SetDebugVisualHintWireFrame@TRndImm@@SAX_N@Z // The inline wireframe helper needs the original RndIMM.hpp assertion site and emitted caller.
+// FUNCTION: SHH 0x10fdc370 ?SetDebugVisualHintWireFrame@TRndImm@@SAX_N@Z

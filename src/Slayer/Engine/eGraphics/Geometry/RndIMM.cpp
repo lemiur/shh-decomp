@@ -103,10 +103,10 @@ bool TRndImmStream::s_bDiscardDynamicBuffer[RND_IMM_NUM_BUFFER_SETS];
 
 static unsigned int s_bankBufferIndex[RND_IMM_NUM_BUFFER_SETS];
 
-enum { RND_IMM_NUM_VTX_FORMATS = 7 };
+enum { RND_IMM_NUM_VTX_FORMATS = 7, IMMBUFFER_ONESHOT = 0, IMMBUFFER_STATIC = 1, IMMBUFFER_REUSABLE = 2, IMMBUFFER_EDITABLE = 4 };
 // GLOBAL: SHH 0x11dfda38
 TRndImmVtxFormat TRndImmGeometry::s_vtxFormats[RND_IMM_NUM_VTX_FORMATS];
-
+unsigned char TRndImmGeometry::s_vtxFmtLookup[8]; TMatrix4 TRndImmGeometry::s_coordSysMtx[3]; TRndImmPrim TRndImmGeometry::s_primTranslate[6];
 #define Int(value) static_cast<int>(value)
 
 enum { RND_IMM_CONSTRUCTED = 0x10 };
@@ -371,106 +371,106 @@ void TRndImmStream::OnMapUnload() // FUNCTION: SHH 0x11045590
 
 
 
-void TRndImmGeometry::Init(const int numHandles, const int numPreAllocHandles, const int numPreAllocMaterials, const int memoryAllowance, const int resolutionWidth, const int resolutionHeight, const int virtualScreenWidth, const int virtualScreenHeight) // STUB: SHH 0x110455e0 // Renderer initialization still needs the handle batches, coordinate matrices and stream capacities.
+void TRndImmGeometry::Init(const int numHandles, const int numPreAllocHandles, const int numPreAllocMaterials, const int memoryAllowance, const int resolutionWidth, const int resolutionHeight, const int virtualScreenWidth, const int virtualScreenHeight) // FUNCTION: SHH 0x110455e0
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	Mem_PushCategory("IMM Handles", MEMORYGROUP_RENDERER_SYSTEM);
+	for (int i = 0; i < RND_IMM_NUM_BUFFER_SETS; ++i)
+	{
+		TRndImmHandleCoordinator& coordinator = s_handleCoordinator[i];
+		TRndImmGeometryBatch* pGeomBatch = new TRndImmGeometryBatch(numPreAllocHandles);
+		*coordinator.m_ppGeomHandleBatch = pGeomBatch;
+		coordinator.m_ppGeomHandleBatch = &pGeomBatch->m_pNext;
+		coordinator.m_pFreeHandle = pGeomBatch->m_pHandles;
+		coordinator.m_ppDeadHandle = &coordinator.m_pDeadHandle[0];
+	}
+	Mem_PopCategory("IMM Handles");
+
+	Mem_PushCategory("IMM Materials", MEMORYGROUP_RENDERER_SYSTEM);
+	for (int i = 0; i < RND_IMM_NUM_BUFFER_SETS; ++i)
+	{
+		TRndImmHandleCoordinator& coordinator = s_handleCoordinator[i];
+		TRndImmMaterialBatch* pMatBatch = new TRndImmMaterialBatch(numPreAllocMaterials);
+		*coordinator.m_ppMaterialBatch = pMatBatch;
+		coordinator.m_ppMaterialBatch = &pMatBatch->m_pNext;
+		coordinator.m_pFreeMaterial = pMatBatch->m_pImmMaterials;
+	}
+	Mem_PopCategory("IMM Materials");
+
+	for (int i = 0; i < 3; ++i)
+	{
+		s_coordSysMtx[i].Identity();
+	}
+	s_coordSysMtx[1].rx.x = static_cast<float>(static_cast<float>(resolutionWidth - 1) * 2.0 / static_cast<float>(virtualScreenWidth - 1));
+	s_coordSysMtx[1].ry.y = static_cast<float>(static_cast<float>(resolutionHeight - 1) * -2.0 / static_cast<float>(virtualScreenHeight - 1));
+	s_coordSysMtx[1].rl.x = -1.0f;
+	s_coordSysMtx[1].rl.y = 1.0f;
+	s_coordSysMtx[2].rx.x = 2.0f;
+	s_coordSysMtx[2].ry.y = -2.0f;
+	s_coordSysMtx[2].rl.x = -1.0f;
+	s_coordSysMtx[2].rl.y = 1.0f;
+
+	TRndImmStream::Init(memoryAllowance);
+
+	TRndImmVtxFormat* pFmt = &s_vtxFormats[0];
+	TRndVtxFormat::Begin(5);
+	TRndVtxFormat::AddStreamDelimiter(0);
+	TRndVtxFormat::AddVtxAttribute(RND_VTXATTRIBUTEUSAGE_POSITION, RND_VTXATTRIBUTESIZE_FLOAT32_3);
+	TRndVtxFormat::AddVtxAttribute(RND_VTXATTRIBUTEUSAGE_COLOR, RND_VTXATTRIBUTESIZE_D3DCOLOR);
+	TRndVtxFormat::AddVtxAttribute(RND_VTXATTRIBUTEUSAGE_TEXCOORD, RND_VTXATTRIBUTESIZE_FLOAT32_2);
+	TRndVtxFormat::AddVtxAttribute(RND_VTXATTRIBUTEUSAGE_NORMAL, RND_VTXATTRIBUTESIZE_BYTE_4);
+	pFmt->SetFormat(TRndVtxFormat::EndAndRegister(true, true));
+
+	pFmt = &s_vtxFormats[3];
+	TRndVtxFormat::Begin(4);
+	TRndVtxFormat::AddStreamDelimiter(0);
+	TRndVtxFormat::AddVtxAttribute(RND_VTXATTRIBUTEUSAGE_POSITION, RND_VTXATTRIBUTESIZE_FLOAT32_3);
+	TRndVtxFormat::AddVtxAttribute(RND_VTXATTRIBUTEUSAGE_NORMAL, RND_VTXATTRIBUTESIZE_BYTE_4);
+	TRndVtxFormat::AddVtxAttribute(RND_VTXATTRIBUTEUSAGE_TEXCOORD, RND_VTXATTRIBUTESIZE_FLOAT32_2);
+	pFmt->SetFormat(TRndVtxFormat::EndAndRegister(true, true));
+
+	pFmt = &s_vtxFormats[1];
+	TRndVtxFormat::Begin(4);
+	TRndVtxFormat::AddStreamDelimiter(0);
+	TRndVtxFormat::AddVtxAttribute(RND_VTXATTRIBUTEUSAGE_POSITION, RND_VTXATTRIBUTESIZE_FLOAT32_3);
+	TRndVtxFormat::AddVtxAttribute(RND_VTXATTRIBUTEUSAGE_COLOR, RND_VTXATTRIBUTESIZE_D3DCOLOR);
+	TRndVtxFormat::AddVtxAttribute(RND_VTXATTRIBUTEUSAGE_TEXCOORD, RND_VTXATTRIBUTESIZE_FLOAT32_2);
+	pFmt->SetFormat(TRndVtxFormat::EndAndRegister(true, true));
+
+	pFmt = &s_vtxFormats[2];
+	TRndVtxFormat::Begin(3);
+	TRndVtxFormat::AddStreamDelimiter(0);
+	TRndVtxFormat::AddVtxAttribute(RND_VTXATTRIBUTEUSAGE_POSITION, RND_VTXATTRIBUTESIZE_FLOAT32_3);
+	TRndVtxFormat::AddVtxAttribute(RND_VTXATTRIBUTEUSAGE_COLOR, RND_VTXATTRIBUTESIZE_D3DCOLOR);
+	pFmt->SetFormat(TRndVtxFormat::EndAndRegister(true, true));
+
+	pFmt = &s_vtxFormats[4];
+	TRndVtxFormat::Begin(3);
+	TRndVtxFormat::AddStreamDelimiter(0);
+	TRndVtxFormat::AddVtxAttribute(RND_VTXATTRIBUTEUSAGE_POSITION, RND_VTXATTRIBUTESIZE_FLOAT32_3);
+	TRndVtxFormat::AddVtxAttribute(RND_VTXATTRIBUTEUSAGE_TEXCOORD, RND_VTXATTRIBUTESIZE_FLOAT32_2);
+	pFmt->SetFormat(TRndVtxFormat::EndAndRegister(true, true));
+
+	MemSet(s_vtxFmtLookup, 0xff, 8);
+	s_vtxFmtLookup[1] = 2;
+	s_vtxFmtLookup[3] = 1;
+	s_vtxFmtLookup[7] = 0;
+	s_vtxFmtLookup[6] = 3;
+	s_vtxFmtLookup[2] = 4;
+
+	s_primTranslate[0].m_primitiveType = 4;
+	s_primTranslate[0].m_scale = 3.0f;
+	s_primTranslate[0].m_add = 0;
+	s_primTranslate[1].SetData(5, 1.0f, -2);
+	s_primTranslate[2].SetData(2, 2.0f, 0);
+	s_primTranslate[3].SetData(3, 1.0f, -1);
+	s_primTranslate[4].SetData(1, 1.0f, 0);
+	s_primTranslate[5].SetData(5, 1.0f, -2);
+
+	s_bankBufferIndex[0] = 0;
+	for (int i = 1; i < RND_IMM_NUM_BUFFER_SETS; ++i)
+	{
+		s_bankBufferIndex[i] = 0;
+	}
 
 
 
@@ -542,95 +542,95 @@ void TRndImmGeometry::ShutDown() // FUNCTION: SHH 0x11045bf0
 }
 
 
-void TRndImmGeometry::OnMapUnload() // STUB: SHH 0x11045d30 // Map-unload cleanup still needs the queued geometry and bank traversal.
+void TRndImmGeometry::OnMapUnload() // FUNCTION: SHH 0x11045d30
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_IMMEDIATEMODE_HANDLE));
+
+	for (int i = 0; i < RND_IMM_NUM_BUFFER_SETS; ++i)
+	{
+		TRndImmHandleCoordinator& coord = s_handleCoordinator[i];
+
+		for (unsigned int j = 0; j < RND_IMM_NUM_BUFFER_SETS; ++j)
+		{
+			TRndImmGeometry* pHandle = coord.m_pDeadHandle[j];
+			while (pHandle)
+			{
+				TRndImmGeometry* pNext = pHandle->m_pNextToDie;
+				delete pHandle;
+				pHandle = pNext;
+			}
+			coord.m_pDeadHandle[j] = 0;
+		}
+		s_bankBufferIndex[i] = 0;
+		coord.m_ppDeadHandle = &coord.m_pDeadHandle[0];
+
+		TRndImmGeometryBatch* pGeomHandleBatch;
+		TRndImmGeometry* pFreeHead = coord.m_pFreeHandle;
+		TRndImmGeometry** ppFreeGeom = &coord.m_pFreeHandle;
+		while (pFreeHead)
+		{
+			TRndImmGeometry* pNext = pFreeHead->m_pNextFree;
+			if (Mem_DataIsInGlobalHeap(pFreeHead))
+			{
+				*ppFreeGeom = pFreeHead;
+				ppFreeGeom = &pFreeHead->m_pNextFree;
+			}
+			pFreeHead = pNext;
+		}
+		*ppFreeGeom = 0;
+
+		pGeomHandleBatch = coord.m_pGeomHandleBatch;
+		coord.m_ppGeomHandleBatch = &coord.m_pGeomHandleBatch;
+		while (pGeomHandleBatch)
+		{
+			TRndImmGeometryBatch* pNext = pGeomHandleBatch->m_pNext;
+			if (Mem_DataIsInGlobalHeap(pGeomHandleBatch))
+			{
+				*coord.m_ppGeomHandleBatch = pGeomHandleBatch;
+				coord.m_ppGeomHandleBatch = &pGeomHandleBatch->m_pNext;
+			}
+			else
+			{
+				delete pGeomHandleBatch;
+			}
+			pGeomHandleBatch = pNext;
+		}
+		*coord.m_ppGeomHandleBatch = 0;
+
+		TRndImmMaterial* pFreeMat = coord.m_pFreeMaterial;
+		TRndImmMaterial** ppFreePtr = &coord.m_pFreeMaterial;
+		while (pFreeMat)
+		{
+			TRndImmMaterial* pNext = pFreeMat->m_pNext;
+			if (Mem_DataIsInGlobalHeap(pFreeMat))
+			{
+				*ppFreePtr = pFreeMat;
+				ppFreePtr = &pFreeMat->m_pNext;
+			}
+			pFreeMat = pNext;
+		}
+		*ppFreePtr = 0;
+
+		TRndImmMaterialBatch* pMatBatch = coord.m_pMaterialBatch;
+		coord.m_ppMaterialBatch = &coord.m_pMaterialBatch;
+		while (pMatBatch)
+		{
+			TRndImmMaterialBatch* pNext = pMatBatch->m_pNext;
+			if (Mem_DataIsInGlobalHeap(pMatBatch))
+			{
+				*coord.m_ppMaterialBatch = pMatBatch;
+				coord.m_ppMaterialBatch = &pMatBatch->m_pNext;
+			}
+			else
+			{
+				delete pMatBatch;
+			}
+			pMatBatch = pNext;
+		}
+		*coord.m_ppMaterialBatch = 0;
+	}
+
+	TRndImmStream::OnMapUnload();
 
 
 
@@ -960,47 +960,47 @@ TRndImmMaterial* TRndImmGeometry::CreateMaterial(TRndTexture* pTexture, const un
 }
 
 
-void TRndImmGeometry::InitialiseBatch(const unsigned int primType, const int maxVertices, const unsigned int buffType, const unsigned int vtxComponents, const eRndCoordSystem) // STUB: SHH 0x11046af0 // The geometry batch initializer still needs PC stream setup and buffer callbacks.
+void TRndImmGeometry::InitialiseBatch(const unsigned int primType, const int maxVertices, const unsigned int buffType, const unsigned int vtxComponents, const eRndCoordSystem coordSystem) // FUNCTION: SHH 0x11046af0
 {
+	const unsigned int multiStripMask = primType & 0x40;
+	const unsigned int basePrim = primType & 0x3f;
+	const bool bMulti = ((basePrim == 1) && (multiStripMask != 0)) ? 1 : 0;
+	TRndImmVtxFormat* pVtxFmt = GetVertexFormat(vtxComponents);
+	if (buffType == IMMBUFFER_ONESHOT || bMulti)
+		ASSERTMSG(maxVertices < 65536, "TRndImmGeometry::InitialiseBatch - maxVertices is greater than 64K");
 
+	ASSERTMSG(((buffType==IMMBUFFER_ONESHOT)||(buffType==IMMBUFFER_STATIC)||(buffType==(IMMBUFFER_STATIC|IMMBUFFER_EDITABLE))||(buffType==(IMMBUFFER_STATIC|IMMBUFFER_REUSABLE))), "Invalid buffer type!");
 
+	m_flags &= RND_IMM_CONSTRUCTED;
+	m_pImmMaterial = 0;
+	m_pMaterial = 0;
+	m_coordSystem = static_cast<unsigned short>(coordSystem);
+	m_primType = basePrim;
+	m_flags |= (primType & 0x80) ? 1 : 0;
+	m_flags |= (primType & 0x100) ? 2 : 0;
+	m_flags |= (buffType == IMMBUFFER_ONESHOT) ? 8 : 0;
 
+	if (primType & 0x80)
+		SetAsProp();
+	if (primType & 0x100)
+		SetAsStaticProp();
 
+	m_pVtxFmt = pVtxFmt->m_pVtxFormat;
+	TRndImmStream* pStreamArr = m_dataStream[m_renderBufferIndex];
+	pStreamArr[IMMSTREAM_VERTEX].Prepare(buffType, bMulti, maxVertices, &pVtxFmt->m_streamData);
+	pStreamArr[IMMSTREAM_CONTROL].Prepare(buffType, false, 0, 0);
 
+	if (coordSystem != RND3DCOORD)
+	{
+		m_worldTransform[m_renderBufferIndex] = s_coordSysMtx[m_coordSystem];
+		m_flags |= RND_IMM_HAS_WORLD_MATRIX;
+	}
+	else
+	{
+		m_worldTransform[m_renderBufferIndex].Identity();
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_stateFlags[m_renderBufferIndex] += 0x400008;
 
 
 
@@ -1268,49 +1268,49 @@ void TRndInstancedImmGeometry::SynchronizeForMultiThreading() // FUNCTION: SHH 0
 
 
 
-TRndImmMaterialBatch::TRndImmMaterialBatch(unsigned int numMaterials) // STUB: SHH 0x11047710 // Material-batch construction still needs the allocation and material ownership loop.
+TRndImmMaterialBatch::TRndImmMaterialBatch(unsigned int numMaterials) // FUNCTION: SHH 0x11047710
 {
+	TRndImmMaterial* pImmMat = new TRndImmMaterial[numMaterials];
+	TResource<TRndMaterial_IMM>* pMat = new TResource<TRndMaterial_IMM>[numMaterials];
 
+	m_numMaterials = (pImmMat && pMat) ? numMaterials : 0;
+	m_pNext = 0;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_numMaterials)
+	{
+		m_pImmMaterials = pImmMat;
+		m_pMaterials = pMat;
+		unsigned int numLinks = numMaterials - 1;
+		while (numLinks--)
+		{
+			TRndImmMaterial* pNext = pImmMat + 1;
+			pMat->Allocate(RESOURCETYPE_MATERIAL);
+			(*pMat)->SetNumTextures(1);
+			(*pMat)->m_pTextures[0].Allocate(0, RESOURCETYPE_TEXTURE);
+			(*pMat)->m_alphaTestThreshold = 0.0f;
+			(*pMat)->m_alphaTestMode = RND_ALPHATEST_GREATER;
+			(*pMat)->m_shadowmapCastEnable = false;
+			pImmMat->m_pMaterial = *reinterpret_cast<TResource<TRndMaterial>*>(pMat);
+			pImmMat->m_pNext = pNext;
+			pImmMat = pNext;
+			++pMat;
+		}
+		pMat->Allocate(RESOURCETYPE_MATERIAL);
+		(*pMat)->SetNumTextures(1);
+		(*pMat)->m_pTextures[0].Allocate(0, RESOURCETYPE_TEXTURE);
+		(*pMat)->m_alphaTestThreshold = 0.0f;
+		(*pMat)->m_alphaTestMode = RND_ALPHATEST_GREATER;
+		(*pMat)->m_shadowmapCastEnable = false;
+		pImmMat->m_pMaterial = *reinterpret_cast<TResource<TRndMaterial>*>(pMat);
+		pImmMat->m_pNext = 0;
+	}
+	else
+	{
+		delete[] pImmMat;
+		delete[] pMat;
+		m_pImmMaterials = 0;
+		m_pMaterials = 0;
+	}
 
 
 
@@ -1362,69 +1362,66 @@ TRndImmMaterialBatch::~TRndImmMaterialBatch() // FUNCTION: SHH 0x11047a00
 
 
 
-void TRndImm::AddSquare(const TVector& p0, const TVector& p1, const TVector& p2, const TVector& p3, const TColor& c0, const TColor& c1, const TColor& c2, const TColor& c3, const TVector2& uv0, const TVector2& uv1, const TVector2& uv2, const TVector2& uv3) // STUB: SHH 0x11047b60 // Immediate quad emission still needs the PC stream color and vertex writes.
+void TRndImm::AddSquare(const TVector& p0, const TVector& p1, const TVector& p2, const TVector& p3, const TColor& c0, const TColor& c1, const TColor& c2, const TColor& c3, const TVector2& uv0, const TVector2& uv1, const TVector2& uv2, const TVector2& uv3) // FUNCTION: SHH 0x11047b60
 {
+	TRndImmHelperData& helperData = s_helperData[0];
+	TRndImmStreamAPI* pStream = helperData.m_pIMMStream;
 
+	pStream->SetPosition(p0.x, p0.y, p0.z);
+	pStream->SetColor(c0.r, c0.g, c0.b, c0.a);
+	pStream->SetUV(uv0.x, uv0.y);
+	pStream->Next();
 
+	pStream->SetPosition(p1.x, p1.y, p1.z);
+	pStream->SetColor(c1.r, c1.g, c1.b, c1.a);
+	pStream->SetUV(uv1.x, uv1.y);
+	pStream->Next();
 
+	pStream->SetPosition(p3.x, p3.y, p3.z);
+	pStream->SetColor(c3.r, c3.g, c3.b, c3.a);
+	pStream->SetUV(uv3.x, uv3.y);
+	pStream->Next();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	pStream->SetPosition(p2.x, p2.y, p2.z);
+	pStream->SetColor(c2.r, c2.g, c2.b, c2.a);
+	pStream->SetUV(uv2.x, uv2.y);
+	pStream->Next();
 }
 
 
-void TRndImmGeometry::AddSquare(const TVector& p0, const TVector& p1, const TVector& p2, const TVector& p3, const TColor& c0, const TColor& c1, const TColor& c2, const TColor& c3, const TVector2& uv0, const TVector2& uv1, const TVector2& uv2, const TVector2& uv3) // STUB: SHH 0x11047d90 // Geometry quad emission still needs the PC stream locking and vertex writes.
+void TRndImmGeometry::AddSquare(const TVector& p0, const TVector& p1, const TVector& p2, const TVector& p3, const TColor& c0, const TColor& c1, const TColor& c2, const TColor& c3, const TVector2& uv0, const TVector2& uv1, const TVector2& uv2, const TVector2& uv3) // FUNCTION: SHH 0x11047d90
 {
+	TRndImmStreamAPI* pStream = &GetStream(IMMSTREAM_VERTEX);
 
+	pStream->SetPosition(p0.x, p0.y, p0.z);
+	pStream->SetColor(c0.r, c0.g, c0.b, c0.a);
+	pStream->SetUV(uv0.x, uv0.y);
+	pStream->Next();
 
+	pStream->SetPosition(p1.x, p1.y, p1.z);
+	pStream->SetColor(c1.r, c1.g, c1.b, c1.a);
+	pStream->SetUV(uv1.x, uv1.y);
+	pStream->Next();
 
+	pStream->SetPosition(p3.x, p3.y, p3.z);
+	pStream->SetColor(c3.r, c3.g, c3.b, c3.a);
+	pStream->SetUV(uv3.x, uv3.y);
+	pStream->Next();
 
+	pStream->SetPosition(p1.x, p1.y, p1.z);
+	pStream->SetColor(c1.r, c1.g, c1.b, c1.a);
+	pStream->SetUV(uv1.x, uv1.y);
+	pStream->Next();
 
+	pStream->SetPosition(p2.x, p2.y, p2.z);
+	pStream->SetColor(c2.r, c2.g, c2.b, c2.a);
+	pStream->SetUV(uv2.x, uv2.y);
+	pStream->Next();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	pStream->SetPosition(p3.x, p3.y, p3.z);
+	pStream->SetColor(c3.r, c3.g, c3.b, c3.a);
+	pStream->SetUV(uv3.x, uv3.y);
+	pStream->Next();
 }
 
 
@@ -1441,9 +1438,9 @@ TRndImm::TRndImmHelperData TRndImm::s_helperData[RND_IMM_NUM_BUFFER_SETS];
 
 
 // Out-of-line instances owned by this object.
-// STUB: SHH 0x11048e30 ?SetColor@TRndImmStreamAPI@@QAEXIIII@Z // The packed-color overload needs the TColor overload in the shared stream declaration.
+// FUNCTION: SHH 0x11048e30 ?SetColor@TRndImmStreamAPI@@QAEXIIII@Z
 // FUNCTION: SHH 0x11048e80 ??C?$TResource@UTRndMaterial_IMM@@@@QAEPAUTRndMaterial_IMM@@XZ
-// STUB: SHH 0x11048fe0 ?Allocate@?$TResource@UTRndMaterial_IMM@@@@QAE_NW4RESOURCETYPE@@@Z // This material handle instance is emitted by the unrecovered material pool paths.
+// FUNCTION: SHH 0x11048fe0 ?Allocate@?$TResource@UTRndMaterial_IMM@@@@QAE_NW4RESOURCETYPE@@@Z
 // FUNCTION: SHH 0x110491c0 ?Free@?$TResource@UTRndMaterial_IMM@@@@QAE_N_N@Z
 
 TRndImmHandleCoordinator::TRndImmHandleCoordinator() // FUNCTION: SHH 0x11049460

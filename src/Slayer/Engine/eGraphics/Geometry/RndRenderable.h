@@ -102,7 +102,7 @@ struct TRndRenderable
 	void DisableZPrePass();
 	void ClearGroupedRenderFlag();
 	bool IsGroupedRender() const;
-	void SetAsProp();
+	void SetAsProp() { AddAndRemoveStateFlag(0x8000, 0x14000, 0); }
 	bool IsProp() const;
 	void SetAsStatic();
 	bool IsStatic() const;
