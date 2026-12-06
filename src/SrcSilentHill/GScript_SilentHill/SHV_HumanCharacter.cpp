@@ -5724,3 +5724,8 @@ void char_script_Human::Interact_EquipPickupFromWorld() // FUNCTION: SHH 0x10af0
 	}
 	c.IV.ResetGrabData();
 }
+
+// FUNCTION: SHH 0x10afb360 ?ExecuteNavigation@?$TScriptState_navigation@Uchar_script_Human@@@@UAEXM@Z
+template void TScriptState_navigation<char_script_Human>::ExecuteNavigation(float);
+// STUB: SHH 0x10afc290 ?ExecuteNavigation@?$TScriptState_hurt_nav@Uchar_script_Human@@@@UAEXM@Z // exact except +20B frame from 9x declined IsCurSequence(short)
+template void TScriptState_hurt_nav<char_script_Human>::ExecuteNavigation(float);
