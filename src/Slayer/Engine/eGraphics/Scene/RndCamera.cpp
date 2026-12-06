@@ -820,7 +820,7 @@ static bool CompareVFXLinks(TRndVFXLink* pLink0, TRndVFXLink* pLink1) // FUNCTIO
 }
 
 
-void TRndCameraVFX::AddVisualFX(TRndVFX* pFX) // STUB: SHH 0x110e15d0 // Map extent 399B includes file-static CompareVFXLinks at 0x110e16e0 (258B body itself).
+void TRndCameraVFX::AddVisualFX(TRndVFX* pFX) // FUNCTION: SHH 0x110e15d0
 {
 	TRndVFXLink* pLink = m_pVFX;
 	while (pLink)
@@ -833,40 +833,40 @@ void TRndCameraVFX::AddVisualFX(TRndVFX* pFX) // STUB: SHH 0x110e15d0 // Map ext
 	if (!pLink)
 	{
 		TRndVFXLink* pNewLink = TRndVFXLink::Alloc(pFX);
-		TRndVFXLink* pCur = m_pVFX;
-		TRndVFXLink* pPrev = pNewLink;
-		bool bInserted = false;
+		TRndVFXLink* pCurrent = m_pVFX;
+		TRndVFXLink* pPrevious = pNewLink;
+		bool bWasAdded = false;
 
-		while (pCur)
+		while (pCurrent)
 		{
-			if (CompareVFXLinks(pCur, pNewLink))
+			if (CompareVFXLinks(pCurrent, pNewLink))
 			{
-				if (pPrev != pNewLink)
-					pPrev->m_pNext = pNewLink;
-				else if (pPrev == pNewLink)
+				if (pPrevious != pNewLink)
+					pPrevious->m_pNext = pNewLink;
+				else if (pPrevious == pNewLink)
 					m_pVFX = pNewLink;
-				pNewLink->m_pNext = pCur;
-				pPrev = pCur;
-				bInserted = true;
+				pNewLink->m_pNext = pCurrent;
+				pPrevious = pCurrent;
+				bWasAdded = true;
 				break;
 			}
-			pPrev = pCur;
-			pCur = pCur->m_pNext;
+			pPrevious = pCurrent;
+			pCurrent = pCurrent->m_pNext;
 		}
 
-		while (pCur)
+		while (pCurrent)
 		{
-			pPrev = pCur;
-			pCur = pCur->m_pNext;
+			pPrevious = pCurrent;
+			pCurrent = pCurrent->m_pNext;
 		}
 
-		if (!bInserted)
+		if (!bWasAdded)
 		{
-			pPrev = pNewLink;
-			*m_ppVFX = pPrev;
+			pPrevious = pNewLink;
+			*m_ppVFX = pPrevious;
 		}
 
-		m_ppVFX = &pPrev->m_pNext;
+		m_ppVFX = &pPrevious->m_pNext;
 	}
 
 

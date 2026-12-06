@@ -340,7 +340,7 @@ struct TRndBlendShapeData
 {
 	unsigned int m_numBlendShapes;
 	char** m_pBlendShapeNames;
-private:
+private: friend struct TRndModel;
 	float* m_pBlendShapeWeights[1]; // The PC renderer has one render thread.
 public: float* GetBlendShapeWeights() const { return m_pBlendShapeWeights[0]; } };
 struct TRndPSDData;
@@ -547,6 +547,14 @@ inline void TRndRenderable::CopyFlags(const TRndRenderable* pTemplate)
 {
 	m_stateFlags.m_flags[0] = pTemplate->m_stateFlags & ~0x3;
 	m_sortFlags.m_flags[0] = pTemplate->m_sortFlags & 0xffff;
+}
+inline void TRndRenderable::CopyAndMergeFlags(const TRndRenderable* pTemplate) // FUNCTION: SHH 0x11059530
+{
+	for (int i = 0; i < 1; ++i)
+	{
+		m_stateFlags.m_flags[i].m_sumFlags |= (pTemplate->m_stateFlags.m_flags[i].m_sumFlags & ~0x3);
+		m_sortFlags.m_flags[i].m_sumFlags |= pTemplate->m_sortFlags.m_flags[i].m_sumFlags;
+	}
 }
 inline void TRndRenderable::SetIsAWeatherBlocker() { AddStateFlag(0x800000, 0); }
 inline void TRndRenderable::EnableFrustumCulling() { AddStateFlag(0x80, 0); }
