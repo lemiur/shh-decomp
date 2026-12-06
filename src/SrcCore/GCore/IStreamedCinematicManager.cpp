@@ -25,7 +25,7 @@ TArray<TGMMesh*> IStreamedCinematicManager::s_dpMeshesToDelete; // GLOBAL: SHH 0
 #include "ICameraControl.h"
 #include "XMLSpecialFXManager.h"
 #include "StdTimer.h"
-
+#include "GObjects/GO.h"
 
 
 
@@ -284,21 +284,21 @@ int IStreamedCinematicManager::GetAnimSize() // FUNCTION: SHH 0x107691c0 // The 
 
 
 
+void IStreamedCinematicManager::PreCacheStreamedCinematic() // FUNCTION: SHH 0x107691f0
+{
+	if (!m_strCinematicStream.IsEmpty())
+	{
+		TTimerManager::PushTimer(__FILE__, __LINE__, "InitCinematic_LoadXML");
+		PreCacheEventManager(m_strCinematicStream);
+		if (StrICmp("m07_030_010", *m_strCinematicStream) == 0)
+		{
+			PreCacheEventManager(TString("m07_030_010_German"));
+		}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+		TTimerManager::PopTimer(__FILE__, __LINE__);
+	}
+}
 
 
 
@@ -403,11 +403,29 @@ void IStreamedCinematicManager::FreeAnims() // FUNCTION: SHH 0x10769750
 	}
 }
 
-
-
-
-
-
+void IStreamedCinematicManager::SetDependencyFlags(TResource_Base* resource, unsigned int flags) // FUNCTION: SHH 0x10769800
+{
+	if (!resource)
+		return;
+	TArray<TFileDependency> dependencies;
+	IStandard->base.pIF->pRes->GetDependencies(resource, dependencies);
+	for (int i = 0; i < dependencies.Length(); ++i)
+	{
+		TFileDependency& dep = dependencies.At(i);
+		if (dep.m_iFileType == RESOURCETYPE_SKELETON_ANIM)
+		{
+			TResource_Base* pDepRes = IStandard->base.pIF->pRes->GetResource(dep.m_strFileName, RESOURCETYPE_SKELETON_ANIM);
+			if (pDepRes)
+				pDepRes->m_flags |= flags;
+		}
+		else if (dep.m_iFileType == RESOURCETYPE_CINEMATIC)
+		{
+			TResource_Base* pDepRes = IStandard->base.pIF->pRes->GetResource(dep.m_strFileName, RESOURCETYPE_CINEMATIC);
+			if (pDepRes)
+				SetDependencyFlags(pDepRes, flags);
+		}
+	}
+}
 
 bool IStreamedCinematicManager::InitFinal() // FUNCTION: SHH 0x10769930
 {
@@ -415,12 +433,33 @@ bool IStreamedCinematicManager::InitFinal() // FUNCTION: SHH 0x10769930
 	InitializeObjects();
 	return true;
 }
+
+
+
+
+
+
+void IStreamedCinematicManager::InitCinematic() // FUNCTION: SHH 0x10769950
+{
+	Mem_PushCategory("StreamedCinematic", MEMORYGROUP_CINEMATIC);
+	if (m_strCinematicStream.Length())
+	{
+		TTimerManager::PushTimer(__FILE__, __LINE__, "InitStreamedCinematic");
+		InitStreamedCinematic();
+		TTimerManager::PopTimer(__FILE__, __LINE__);
+	}
+	if (!m_strCinematicAudioOverride.IsEmpty())
+		m_cineMusic.Init(this, *m_strCinematicAudioOverride, m_bAutoPlaySoundTrack);
+	else
+		m_cineMusic.Init(this, *m_strCinematicStream, m_bAutoPlaySoundTrack);
+	IObject::InitInLevel();
+	Mem_PopCategory("StreamedCinematic");
+}
+
 void IStreamedCinematicManager::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10769a60
 {
 	IEntity::SlayEd_QueryDrawInfo(dList);
 }
-
-
 
 TStreamedCinematicObject* IStreamedCinematicManager::FindObject(const TIDString& meshName) const // FUNCTION: SHH 0x10769a80
 {
@@ -433,9 +472,6 @@ TStreamedCinematicObject* IStreamedCinematicManager::FindObject(const TIDString&
 	return 0;
 }
 
-
-
-
 void IStreamedCinematicManager::HideObject(const TIDString& meshName, bool hide) // FUNCTION: SHH 0x10769af0 // Verify the PC ghost and unghost virtual slots.
 {
 	TStreamedCinematicObject* pObject = FindObject(meshName);
@@ -447,39 +483,6 @@ void IStreamedCinematicManager::HideObject(const TIDString& meshName, bool hide)
 			pObject->m_pObject->UnGhost();
 	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1298,21 +1301,20 @@ bool IStreamedCinematicManager::IsSubtitleActive() // FUNCTION: SHH 0x1076c260
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IStreamedCinematicManager::Pre_ElapseDirector() // FUNCTION: SHH 0x1076e510
+{
+	if (!IsPlaying())
+		return;
+	for (int i = 0; i < m_dObject.Length(); ++i)
+	{
+		TStreamedCinematicObject& obj = m_dObject.At(i);
+		if (obj.m_pObject)
+		{
+			TMatrix4 mat;
+			obj.m_pObject->Mtx_SetWorld(mat, true);
+		}
+	}
+}
 
 
 
@@ -1321,6 +1323,7 @@ void IStreamedCinematicManager::ClearStreamedCinematic() // FUNCTION: SHH 0x1076
 	if (s_dCurrentlyPlaying.Contains(this))
 		s_dCurrentlyPlaying.Remove(s_dCurrentlyPlaying.Idx(this));
 }
+
 
 
 
@@ -1750,19 +1753,18 @@ void IStreamedCinematicManager::SetCameraTransformOffset(const TMatrix4& offset)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IStreamedCinematicManager::Event_CineEnd() // FUNCTION: SHH 0x1076fd10
+{
+	if ((m_assetData.IsPtrValid() && m_assetData->ContainsCameraData()) || m_resetCameraOnEnd)
+	{
+		m_resetCameraOnEnd = false;
+		TGO::ResetCamera(0.0f);
+		static_cast<ILetterBox*>(ILetterBox::GetSingleton())->Activate(false, 0.25f, 0.217f);
+		TSoundAPI::GetSingleton()->StopDuck();
+		TGO::Interface_MasterCamera()->SetCameraLocked(false);
+	}
+	static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->SHVDOFHackFunction(0.0f, 0.0f, 0.0f, 0.0f, false, 0.0f, 6);
+}
 
 
 
@@ -1815,25 +1817,25 @@ int IStreamedCinematicManager::GetStreamedCinematicLength() // FUNCTION: SHH 0x1
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IStreamedCinematicManager::UpdateStreamCheck(float fElapsed) // FUNCTION: SHH 0x107701e0
+{
+	if (m_fileSeek)
+	{
+		m_fTimeWaitedForStreamedCinematicToLoad += fElapsed;
+		if (m_fTimeWaitedForStreamedCinematicToLoad < 1.0f)
+			return;
+		else
+		{
+			Log(TString("IDirector: Timout waiting for streamed cinematic to start, starting anyway."));
+			OnStreamsBegin();
+			return;
+		}
+	}
+	if (m_cineMusic.ReadyToStart(fElapsed))
+	{
+		OnStreamsBegin();
+	}
+}
 
 
 
@@ -2149,13 +2151,13 @@ template void opt::detail::MoveOpt<IStreamedCinematicManager::TUnfoundObject*, I
 
 // STUB: SHH 0x10768d40 ?Prop_Serialize@IStreamedCinematicManager@@UAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x10768f10 ?PreCache@IStreamedCinematicManager@@UAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
-// STUB: SHH 0x107691f0 ?PreCacheStreamedCinematic@IStreamedCinematicManager@@QAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
+
 // STUB: SHH 0x10769300 ?Init@IStreamedCinematicManager@@UAE_NXZ // Needs the streaming, asset, or audio state updates and their original calls.
 
 
 
-// STUB: SHH 0x10769800 ?SetDependencyFlags@IStreamedCinematicManager@@AAEXPAUTResource_Base@@I@Z // Needs the streaming, asset, or audio state updates and their original calls.
-// STUB: SHH 0x10769950 ?InitCinematic@IStreamedCinematicManager@@AAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
+
+
 // STUB: SHH 0x10769b60 ?InitializeObjects@IStreamedCinematicManager@@QAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x1076a030 ?ReserveMeshInstance@IStreamedCinematicManager@@QAE_NABUTIDString@@_NABUTString@@@Z // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x1076a360 ?SetMeshInstanceToFinalPosition@IStreamedCinematicManager@@QAE_NABUTIDString@@ABUTString@@@Z // Needs the streaming, asset, or audio state updates and their original calls.
@@ -2170,13 +2172,13 @@ template void opt::detail::MoveOpt<IStreamedCinematicManager::TUnfoundObject*, I
 // STUB: SHH 0x1076cc50 ?ElapseCamera@IStreamedCinematicManager@@QAEXHM@Z // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x1076d350 ?CinObjects_Elapse@IStreamedCinematicManager@@QAEXAAMMM@Z // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x1076d820 ?Tick@IStreamedCinematicManager@@UAEXABUTGTickParams@@@Z // Needs the streaming, asset, or audio state updates and their original calls.
-// STUB: SHH 0x1076e510 ?Pre_ElapseDirector@IStreamedCinematicManager@@QAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
+
 // STUB: SHH 0x1076e600 ?InitStreamedCinematic@IStreamedCinematicManager@@QAEXXZ // Needs the streaming, asset, or audio state updates and their original calls.
 
 
 // STUB: SHH 0x1076ed00 ?PlayStreamedCinematic@IStreamedCinematicManager@@QAE_NXZ // Needs the streaming, asset, or audio state updates and their original calls.
 // STUB: SHH 0x1076f7c0 ?StopStreamedCinematic@IStreamedCinematicManager@@UAEX_N00@Z // Needs the streaming, asset, or audio state updates and their original calls.
-// STUB: SHH 0x107701e0 ?UpdateStreamCheck@IStreamedCinematicManager@@MAEXM@Z // Needs the streaming, asset, or audio state updates and their original calls.
+
 
 // STUB: SHH 0x107706c0 ?AdjustElapsed@TCineMusic@@QAEXMAAM0@Z // Needs the streaming, asset, or audio state updates and their original calls.
 // FUNCTION: SHH 0x10772b40 ??_GIStreamedCinematicManager@@UAEPAXI@Z
