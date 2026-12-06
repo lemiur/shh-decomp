@@ -478,9 +478,9 @@ void TAnimationAPI::Shutdown() // FUNCTION: SHH 0x10fd0330
 #include "../../StdGlobal/EGInterface.h"
 #include "../../StdGlobal/StdGlobalParams.h"
 
-void* TAnimationAPI::Resource_LoadSkel(TArchive& archive, int bytes, const TFileName& filename, void*) // STUB: SHH 0x10fd0340 // The packed-mode TString accessor still emits a stack temporary before dispatch.
+void* TAnimationAPI::Resource_LoadSkel(TArchive& archive, int bytes, const TFileName& filename, void*) // FUNCTION: SHH 0x10fd0340
 {
-	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->createPakMode.GetBufPtr())
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->setPackMode)
 		return CreateNativeSkeletonData(archive, bytes, filename);
 	else
 		return CreateNonNativeSkeletonData(archive, bytes, filename);
