@@ -148,8 +148,8 @@ public:
 	bool BoundInited() { return m_pSetupData != 0; }
 	void GetSlayerTransform(TMatrix4& chararacterLocalTransform); // havokcharacterphysics.cpp:272
 	bool BoundValid() { return (m_operationFlags & BOUNDSHAPE_FLAG_VALID) > 0; }
-	bool BoundUpdating() { ASSERTMSG(((m_operationFlags != BOUNDSHAPE_FLAG_NONE)&&(m_operationFlags & BOUNDSHAPE_FLAG_VALID)), TString("USE OF PROTECTED FLAG IN BOUND SHAPE functionName")); return (m_operationFlags & BOUNDSHAPE_FLAG_UPDATING) != 0; } // STUB: SHH 0x10574a50
-	bool BoundInPhantom() { ASSERTMSG(((m_operationFlags != BOUNDSHAPE_FLAG_NONE)&&(m_operationFlags & BOUNDSHAPE_FLAG_VALID)), TString("USE OF PROTECTED FLAG IN BOUND SHAPE functionName")); return (m_operationFlags & BOUNDSHAPE_FLAG_IN_PHANTOM) != 0; } // STUB: SHH 0x10574cf0
+	bool BoundUpdating() { ASSERTMSG(((m_operationFlags != BOUNDSHAPE_FLAG_NONE)&&(m_operationFlags & BOUNDSHAPE_FLAG_VALID)), TString("USE OF PROTECTED FLAG IN BOUND SHAPE functionName")); return (m_operationFlags & BOUNDSHAPE_FLAG_UPDATING) > 0; } // FUNCTION: SHH 0x10574a50
+	bool BoundInPhantom() { ASSERTMSG(((m_operationFlags != BOUNDSHAPE_FLAG_NONE)&&(m_operationFlags & BOUNDSHAPE_FLAG_VALID)), TString("USE OF PROTECTED FLAG IN BOUND SHAPE functionName")); return (m_operationFlags & BOUNDSHAPE_FLAG_IN_PHANTOM) > 0; } // FUNCTION: SHH 0x10574cf0
 	PHYSICS_CLASS GetPhysicsClass() const { return m_pSetupData->GetPhysicsClass(); }
 	unsigned int GetGroupID() { ASSERTMSG(m_pSetupData, TString("Invalid access TBoundShape not yet inited in functionName")); return m_pSetupData->GetGroupID(); } // FUNCTION: SHH 0x10f75fd0
 	void UpdateBoundOffset(const TMatrix4& offset); // havokcharacterphysics.cpp:336
