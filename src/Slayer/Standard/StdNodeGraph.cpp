@@ -15,11 +15,10 @@ TNodeGraphTypeTreeItem* TNodeGraphTypeTreeItemArray::FindNodeGraphTypeTreeItem(c
 
 }
 
-TNodeGraphTypeTreeItem* TNodeGraphManager::AddNodeGraph(TNodeGraph_Base*(*fnGraphNodeConstruct)(), const char* pszCaption) // STUB: SHH 0x10cba190 // Node insertion still differs in its inline array growth and temporaries.
+TNodeGraphTypeTreeItem* TNodeGraphManager::AddNodeGraph(TNodeGraph_Base*(*fnGraphNodeConstruct)(), const char* pszCaption) // FUNCTION: SHH 0x10cba190
 {
 	TNodeGraphTypeTreeItemArray& items = m_aNodeGraphTreeStack.IsEmpty() ? m_aNodeGraphTreeArray : m_aNodeGraphTreeStack.Back()->m_aNodeGraphChildrenArray;
-	items.Add(TNodeGraphTypeTreeItem());
-	TNodeGraphTypeTreeItem* pItem = &items.Back();
+	TNodeGraphTypeTreeItem* pItem = &items.AddAndGet(TNodeGraphTypeTreeItem());
 	pItem->m_fnGraphNodeConstruct = fnGraphNodeConstruct;
 	pItem->m_pszCaption = pszCaption;
 	return pItem;
