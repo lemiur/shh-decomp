@@ -5479,76 +5479,76 @@ void IInteractiveMesh::SlayEd_Init() // FUNCTION: SHH 0x103a25f0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IInteractiveMesh::CreateSlayEdBounds() // FUNCTION: SHH 0x103a2650
+{
+	for (unsigned int i = 0, numi = m_dStateBounds.Length(); i < numi; ++i)
+		m_dStateBounds[i].m_dBound.Reset();
+	m_dStateBounds.Reset();
+
+	TMeshAttachmentInfo* pProxyInfo = 0;
+	TMeshAttachmentInfo* pMeshInfo = 0;
+	if (IEngine()->Res()->QueryResourceExists(mesh.m_file, RESOURCETYPE_GAT))
+		pMeshInfo = (TMeshAttachmentInfo*)IEngine()->Res()->Lock(mesh.m_file, RESOURCETYPE_GAT, RESOURCEFLAG_SILENT);
+
+	if (!m_pGroup->m_strProxyMeshName.IsEmpty())
+	{
+		TFileName proxyFile(m_pGroup->m_strProxyMeshName);
+		if (!StrICmp(mesh.m_file.GetFile(REMOVE_EXT), proxyFile.GetFile(REMOVE_EXT)))
+			pProxyInfo = pMeshInfo;
+		else if (IEngine()->Res()->QueryResourceExists(proxyFile, RESOURCETYPE_GAT))
+			pProxyInfo = (TMeshAttachmentInfo*)IEngine()->Res()->Lock(proxyFile, RESOURCETYPE_GAT, RESOURCEFLAG_SILENT);
+	}
+
+	for (unsigned int i = 0, numi = m_pType->m_dMeshState.Length(); i < numi; ++i)
+	{
+		TInteractiveMeshState& state = m_pType->m_dMeshState[i];
+		if (!IsProfile(state.m_dProfileName))
+			continue;
+
+		TInteractiveStateBounds& stateBounds = m_dStateBounds.AddAndGet(TInteractiveStateBounds());
+		stateBounds.m_idsStateName = state.m_idsStateName;
+		for (unsigned int j = 0, numj = state.m_dMeshAttachment.Length(); j < numj; ++j)
+		{
+			TInteractiveAttachment& att = state.m_dMeshAttachment[j];
+			if (!IsProfile(att.m_dProfileName))
+				continue;
+
+			for (unsigned int k = 0, numk = att.m_dAttachmentName.Length(); k < numk; ++k)
+			{
+				TIDString& attName = att.m_dAttachmentName[k];
+				TInteractiveMeshBound& bound = stateBounds.m_dBound.AddAndGet(TInteractiveMeshBound());
+				TMeshAttachmentInfo::TAttachment defaultAtt;
+				TMeshAttachmentInfo::TAttachment* pAtt = 0;
+				if (pMeshInfo)
+				{
+					pAtt = GetAtt(pMeshInfo, attName);
+					if (pAtt)
+						bound.SlayEdInit(&att, pAtt, this, state.m_idsStateName, attName);
+					else if (pProxyInfo)
+					{
+						pAtt = GetAtt(pMeshInfo, attName); // R36: original tests pProxyInfo but queries pMeshInfo
+						if (pAtt)
+							bound.SlayEdInit(&att, pAtt, this, state.m_idsStateName, attName);
+						else
+							bound.SlayEdInit(&att, &defaultAtt, this, state.m_idsStateName, attName);
+					}
+					else
+						bound.SlayEdInit(&att, &defaultAtt, this, state.m_idsStateName, attName);
+				}
+				else if (pProxyInfo)
+				{
+					pAtt = GetAtt(pProxyInfo, attName);
+					if (pAtt)
+						bound.SlayEdInit(&att, pAtt, this, state.m_idsStateName, attName);
+					else
+						bound.SlayEdInit(&att, &defaultAtt, this, state.m_idsStateName, attName);
+				}
+				else
+					bound.SlayEdInit(&att, &defaultAtt, this, state.m_idsStateName, attName);
+			}
+		}
+	}
+}
 
 
 
@@ -10146,63 +10146,64 @@ void IInteractiveMesh::StopChangeStateChunks() // FUNCTION: SHH 0x103bb9c0
 		}
 	}
 }
+#include "IWoundManager.h"
+void IInteractiveMesh::SetupChunk(TInteractivePlayState& ChunkState) // FUNCTION: SHH 0x103bba50
+{
+	TInteractiveChunk* pChunkTemplate = ChunkState.m_pChunkTemplate;
+	for (unsigned int i = 0, numi = pChunkTemplate->m_chunkDef.m_template.GetNumMeshes(); i < numi; ++i)
+	{
+		int meshIndex = pChunkTemplate->m_meshIndex;
+		if (pChunkTemplate->m_idsChunkType == TIDStringLiteral("RandomSubMeshIndex"))
+		{
+			if (meshIndex)
+				meshIndex = TGO::RandInt(meshIndex);
+			else
+				meshIndex = TGO::RandInt(numi);
+			i = numi;
+		}
+		else if (pChunkTemplate->m_idsChunkType == TIDStringLiteral("AllSubMeshs"))
+		{
+			meshIndex = i;
+		}
+		else if (pChunkTemplate->m_idsChunkType == TIDStringLiteral("SpecificSubMeshIndex"))
+		{
+			i = numi;
+		}
 
+		TMatrix4 mat;
+		GetMount(pChunkTemplate->m_idsMountName, mat);
+		mat.rl.Zero();
+		TVector LinearVelocity;
+		Matrix3TransformList(&LinearVelocity, mat.Get_Matrix3(), &pChunkTemplate->m_linearVelocity, 1, sizeof(TVector));
+		if (pChunkTemplate->m_randomVelocityHorizontal != 0.0 || pChunkTemplate->m_randomVelocityHorizontalDeviation != 0.0 || pChunkTemplate->m_randomVelocityVerticalBias != 0.0)
+		{
+			TVector randVel;
+			randVel.x = 1.0f - TGO::Rand(2.0f);
+			randVel.z = 1.0f - TGO::Rand(2.0f);
+			randVel.y = TGO::Rand(pChunkTemplate->m_randomVelocityVerticalBias);
+			randVel.Normalize();
+			float speed = pChunkTemplate->m_randomVelocityHorizontal + (pChunkTemplate->m_randomVelocityHorizontalDeviation - TGO::Rand(pChunkTemplate->m_randomVelocityHorizontalDeviation) * 2.0f);
+			randVel.x *= speed;
+			randVel.y *= speed;
+			randVel.z *= speed;
+			LinearVelocity.x += randVel.x;
+			LinearVelocity.y += randVel.y;
+			LinearVelocity.z += randVel.z;
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		ChunkSystem::TSpawningChunk chunk = ChunkSystem::IChunkSystemManager::Instance()->ChunkSpawnBegin();
+		ChunkSystem::TChunk* pChunk = chunk.Inst();
+		pChunkTemplate->m_chunkDef.m_template.SetupChunk(pChunk, meshIndex, 0);
+		pChunk->m_props = pChunkTemplate->m_chunkDef.m_physicsProps;
+		pChunk->m_commonProps = &pChunkTemplate->m_chunkDef.m_sharedPhysicsProps;
+		pChunk->m_owner = (IObject*)IWoundManager::GetSingleton();
+		pChunk->EnableTimer(true);
+		pChunk->m_position = mat.rl;
+		pChunk->m_orientation.Set(mat);
+		pChunk->m_velocity += LinearVelocity;
+		ChunkSystem::IChunkSystemManager::Instance()->ChunkSpawnEnd(chunk);
+	}
+}
 
 void IInteractiveMesh::CheckMeshStateChunks() // FUNCTION: SHH 0x103bc1c0
 {
@@ -14456,3 +14457,5 @@ template bool TXMLDataLoader::XML_DeserializeDelegate<TMeshAttachmentInfo>(const
 // FUNCTION: SHH 0x103fb660 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveRequirements@@@@UTInteractiveRequirements@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
 // FUNCTION: SHH 0x103fb6e0 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UTInteractiveAttachmentOverrideFeedback@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
 // FUNCTION: SHH 0x103fb720 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveTriggerList@@@@UTInteractiveTriggerList@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
+// FUNCTION: SHH 0x103d8e90 ??0TInteractiveStateBounds@@QAE@XZ
+// FUNCTION: SHH 0x103d8d80 ??0TAttachment@TMeshAttachmentInfo@@QAE@XZ
