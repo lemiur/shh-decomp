@@ -401,52 +401,52 @@ void physics::TRagdoll::SetRagdollPosition(TMatrix4& worldTM) // FUNCTION: SHH 0
 
 }
 
-void physics::TRagdoll::Tick(float elapsed, const TMatrix4& modelToWorld) // STUB: SHH 0x10f98b20
+void physics::TRagdoll::Tick(float elapsed, const TMatrix4& modelToWorld) // FUNCTION: SHH 0x10f98b20
 {
+	if (!m_RagdollInstance || !m_bActive)
+		return;
+
+	if (elapsed == 0.0)
+		return;
+
+	for (int b = 0; b < m_RagdollInstance->getNumBones(); ++b)
+	{
+		hkpRigidBody* rb = m_RagdollInstance->getRigidBodyOfBone(b);
+		hkDebugDisplay::getInstance().setGeometryColor(hkColor::rgbFromChars(0xff, 0x15, 0x15, 0xff), (unsigned long)rb->getCollidable());
+	}
 
 
+	hkLocalBuffer<hkQsTransform> ragdollModelSpace(GetNumRagdollBones());
+	hkLocalBuffer<hkQsTransform> ragdollLocalSpace(GetNumRagdollBones());
+	hkLocalBuffer<hkQsTransform> animPose_ModelSpace(GetNumAnimBones());
+	hkLocalBuffer<hkQsTransform> animPose_LocalSpace(GetNumAnimBones());
+
+	GetReferencePose(ragdollLocalSpace, ragdollModelSpace);
+	GetAnimationPose(animPose_LocalSpace, animPose_ModelSpace);
 
 
+	hkQsTransform worldFromModel;
+	worldFromModel.set4x4ColumnMajor(&modelToWorld.rx.x);
+	worldFromModel.m_translation(0) *= INCH_TO_METER;
+	worldFromModel.m_translation(1) *= INCH_TO_METER;
+	worldFromModel.m_translation(2) *= INCH_TO_METER;
+
+	m_RagdollInstance->getPoseModelSpace(ragdollModelSpace.begin(), worldFromModel);
+	m_RagdollMgr->GetMapper()->MapPoseRtoS(ragdollModelSpace.begin(), animPose_LocalSpace.begin(), animPose_ModelSpace.begin());
+	ConvertPoseToInches(animPose_ModelSpace, GetNumAnimBones());
+
+	hkArray<hkQsTransform> poseArray(animPose_ModelSpace.begin(), GetNumAnimBones(), GetNumAnimBones());
 
 
+	for (unsigned int i = 0; i < (unsigned int)poseArray.getSize(); ++i)
+	{
+		poseArray[i].fastRenormalize(1.0f);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	hkaPose* pSkelPose = m_hvkSkel->GetCurrentPose();
+	pSkelPose->setPoseModelSpace(poseArray);
+	pSkelPose->syncLocalSpace();
+	pSkelPose->syncModelSpace();
 }
 
 void physics::TRagdoll::StartRagdoll(float elapsed) // FUNCTION: SHH 0x10f990d0
