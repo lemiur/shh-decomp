@@ -32,7 +32,7 @@ struct TAIMovement : public TAIObjectBase
 	void CalculateDirectionAverage(TVector& vDir);
 	virtual void RenderDebug(TAI* pAI) const;
 	virtual void DebugText(TArray<TString>& text, TAI* pAI) const;
-	const TVector& GetActualFaceDir();
+	const TVector& GetActualFaceDir() { return m_vFaceDir; }
 	const TVector& GetMovementDest();
 	void SetMovementDest(const TVector& vDest, bool bAllowSplines);
 	const TBezierCurve& GetMovementSpline();
