@@ -65,10 +65,10 @@ void TFXStripWaveDeformer::DeformStripBackward(const TCircularArray<TFXStripSegm
 
 
 // TFXStripWaveDeformer::DeformSegment
-float TFXStripWaveDeformer::DeformSegment(TFXStripSegment& thisSeg, const TFXStripSegment& nextSeg, const TVector& up, float lenFromStart, float dirtyT, float totalTimeElapsed) // STUB: SHH 0x11027940 // The sine intrinsic and float temporary evaluation differ.
+float TFXStripWaveDeformer::DeformSegment(TFXStripSegment& thisSeg, const TFXStripSegment& nextSeg, const TVector& up, float lenFromStart, float dirtyT, float totalTimeElapsed) // FUNCTION: SHH 0x11027940
 {
 	float height = 0.0f;
-	for (int i = 0; i < m_waveList.Length(); ++i)
+	for (int i = 0, len = m_waveList.Length(); i < len; ++i)
 	{
 		const TStripFXSineWave& wave = m_waveList[i];
 		float phase = totalTimeElapsed * wave.m_phaseSpeed;
@@ -78,11 +78,11 @@ float TFXStripWaveDeformer::DeformSegment(TFXStripSegment& thisSeg, const TFXStr
 			amplitude *= dirtyT / wave.m_attackRatio;
 		else if (dirtyT > 1.0f - wave.m_decayRatio)
 			amplitude *= (1.0f - dirtyT) / wave.m_decayRatio;
-		const float TWO_PI = 6.2831855f;
-		height += amplitude * static_cast<float>(sin(cycles * TWO_PI + phase));
+		height += amplitude * static_cast<float>(sin(cycles * 6.2831855f + phase));
 	}
 	thisSeg.m_tip = thisSeg.m_base + up * height;
-	return (nextSeg.m_base - thisSeg.m_base).Length() + lenFromStart;
+	TVector delta = nextSeg.m_base - thisSeg.m_base;
+	return delta.Length() + lenFromStart;
 }
 // STUB: SHH 0x11027bc0 ??Fiterator@?$TCircularArray@UTFXStripSegment@@@@QAE?AU01@XZ // The expanded previous-index helper uses different stack slots.
 // FUNCTION: SHH 0x11027c30 ??0?$TArray@UTStripFXSineWave@@@@QAE@XZ
