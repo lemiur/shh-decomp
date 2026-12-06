@@ -140,7 +140,7 @@ void TAISquad::SetCharClass(EAICharClass eCharClass) // FUNCTION: SHH 0x106e2150
 
 
 
-void TAISquad::AddSquadMember(TAI* pAI, TBoundBox& bbox) // STUB: SHH 0x106e2170 // Retail reserves 24 more frame bytes, likely the locals of a declined TBoundBox inline as this unit saw it; the instructions match.
+void TAISquad::AddSquadMember(TAI* pAI, TBoundBox& bbox) // FUNCTION: SHH 0x106e2170
 {
 
 
@@ -233,7 +233,7 @@ void TAISquad::ClearMembers() // FUNCTION: SHH 0x106e2340
 
 
 
-void TAISquad::MergeSquad(TAISquad* pSquad) // STUB: SHH 0x106e2370 // Retail reserves 24 more frame bytes, likely the locals of a declined TBoundBox inline as this unit saw it; the instructions match.
+void TAISquad::MergeSquad(TAISquad* pSquad) // FUNCTION: SHH 0x106e2370
 {
 	if (!pSquad)
 		return;

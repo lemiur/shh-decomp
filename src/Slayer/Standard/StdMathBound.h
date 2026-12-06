@@ -153,12 +153,12 @@ inline TBoundBox::TBoundBox(const TVector& vMin, const TVector& vMax) // FUNCTIO
 
 inline TBoundBox& TBoundBox::operator+=(const TBoundBox& bb) // FUNCTION: SHH 0x10092ab0
 {
-	m_vMin.x = MMin(m_vMin.x, bb.m_vMin.x);
-	m_vMin.y = MMin(m_vMin.y, bb.m_vMin.y);
-	m_vMin.z = MMin(m_vMin.z, bb.m_vMin.z);
-	m_vMax.x = MMax(m_vMax.x, bb.m_vMax.x);
-	m_vMax.y = MMax(m_vMax.y, bb.m_vMax.y);
-	m_vMax.z = MMax(m_vMax.z, bb.m_vMax.z);
+	m_vMin.x = MathMin(m_vMin.x, bb.m_vMin.x);
+	m_vMin.y = MathMin(m_vMin.y, bb.m_vMin.y);
+	m_vMin.z = MathMin(m_vMin.z, bb.m_vMin.z);
+	m_vMax.x = MathMax(m_vMax.x, bb.m_vMax.x);
+	m_vMax.y = MathMax(m_vMax.y, bb.m_vMax.y);
+	m_vMax.z = MathMax(m_vMax.z, bb.m_vMax.z);
 	return *this;
 }
 
