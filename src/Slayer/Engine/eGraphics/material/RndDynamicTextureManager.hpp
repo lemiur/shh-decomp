@@ -15,7 +15,7 @@ struct TProcTextureNode
 		pProcTexture = new TRndDynamicTexture(pTexture, RND_PROCTEXTURETYPE_DISPOSABLE);
 		ASSERT(pProcTexture != 0);
 		pProcTexture->m_bInternalTextureShared = internalTextureShared;
-		pProcTexture->SetMaskChannel(textureChannel);
+		pProcTexture->m_TextureMaskChannel = textureChannel;
 		pProcTexture->__pProcTextureNode = this;
 		pNext = this;
 		pPrev = this;
@@ -101,8 +101,8 @@ inline void TRndDynamicTexturePool::Deallocate()
 		RemoveFromUsedList(node);
 		delete node;
 	}
-	m_HeadFreeListSentinal.pPrev = m_HeadFreeListSentinal.pNext = 0;
-	m_HeadUsedListSentinal.pPrev = m_HeadUsedListSentinal.pNext = 0;
+	m_HeadFreeListSentinal.pPrev = m_HeadFreeListSentinal.pNext = &m_HeadFreeListSentinal;
+	m_HeadUsedListSentinal.pPrev = m_HeadUsedListSentinal.pNext = &m_HeadUsedListSentinal;
 	for (int i = 0; i < MaximumTrackableInternalTextures; ++i)
 	{
 		if (m_AllocatedInternalTexturesList[i])
