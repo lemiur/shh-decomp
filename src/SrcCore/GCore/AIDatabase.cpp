@@ -2611,6 +2611,10 @@ template void TXMLPropertyFormatter::Deserialize<TAIXMLStimulusList>(char const*
 template void TXMLPropertyFormatter::Deserialize<TAIXMLSensorList>(char const*, TAIXMLSensorList&, TXMLPropNodeLink const*);
 // FUNCTION: SHH 0x1066d070 ??$Deserialize@UTAIDB_NavMeshFlagsRecord@@@TXMLPropertyFormatter@@AAEXPBDAAUTAIDB_NavMeshFlagsRecord@@PBUTXMLPropNodeLink@@@Z
 template void TXMLPropertyFormatter::Deserialize<TAIDB_NavMeshFlagsRecord>(char const*, TAIDB_NavMeshFlagsRecord&, TXMLPropNodeLink const*);
+// FUNCTION: SHH 0x106532b0 ??$SerializeValue@H@TXMLPropNodeLink@@QAEXABH@Z
+template void TXMLPropNodeLink::SerializeValue<int>(int const&);
+// FUNCTION: SHH 0x106660f0 ??$SerializeValue@E@TXMLPropNodeLink@@QAEXABE@Z
+template void TXMLPropNodeLink::SerializeValue<unsigned char>(unsigned char const&);
 
 inline void TAIXMLActivity::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x106520e0 // Retail frame 4 bytes smaller, every instruction equal: a declined XML_Attr/XML_ChildValue reserve (TXMLPropertyFormatter.hpp wall).
 {
