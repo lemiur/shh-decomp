@@ -598,8 +598,345 @@ void TRndTexture::SaveToTGA(const char* fileName) // FUNCTION: SHH 0x1116a550
 	SaveSurfaceToTGA(pSurface, Width(), Height(), fileName);
 }
 // STUB: SHH 0x1116a6a0 // Recover the texture format, usage, and allocation branches.
-// STUB: SHH 0x1116aef0 // Recover the PC device resource reallocation path.
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TRndTexture::ReAllocate(unsigned short width, unsigned short height) // STUB: SHH 0x1116aef0 // Bytes equal; the local slot order differs because the PC local names are not recorded.
+{
+	static bool bCreateTargetWarned = true;
+	static bool bCreateDepthWarned = true;
+	Mem_PushCategory("RenderTargets", MEMORYGROUP_RENDERER_SYSTEM);
+	IDirect3DSurface9** ppSurface = 0;
+	unsigned int usageFlags = m_flags;
+	bool bAllowDiscard = true;
+	D3DFORMAT depthFormat = D3DFMT_D24S8;
+	m_width = width;
+	m_height = height;
+	if (!(usageFlags & RND_TEXTUREUSAGE_DEPTHBUFFER))
+		ppSurface = &m_platformSpecific.m_pDX9ColorSurfaceHandle;
+	if (!(usageFlags & (RND_TEXTUREUSAGE_RENDERTARGET | RND_TEXTUREUSAGE_TEXTURE)))
+		ppSurface = &m_platformSpecific.m_pDX9DepthSurfaceHandle;
+	unsigned int bytesPerPixel = 0;
+	D3DFORMAT format;
+	switch (m_pixelFormat)
+	{
+	case RND_PIXELFORMAT_32BIT_INTEGER:
+	case RND_PIXELFORMAT_FRONTBUFFER_INTEGER:
+		format = D3DFMT_A8R8G8B8;
+		bytesPerPixel = 4;
+		break;
+	case RND_PIXELFORMAT_16BIT_INTEGER:
+		format = D3DFMT_R5G6B5;
+		bytesPerPixel = 2;
+		break;
+	case RND_PIXELFORMAT_16BIT_HALF:
+		format = D3DFMT_R16F;
+		bytesPerPixel = 2;
+		break;
+	case RND_PIXELFORMAT_32BIT_HALF:
+		format = D3DFMT_G16R16F;
+		bytesPerPixel = 4;
+		break;
+	case RND_PIXELFORMAT_64BIT_HALF:
+		format = D3DFMT_A16B16G16R16F;
+		bytesPerPixel = 8;
+		break;
+	case RND_PIXELFORMAT_32BIT_FLOAT:
+		format = D3DFMT_R32F;
+		bytesPerPixel = 4;
+		break;
+	case RND_PIXELFORMAT_64BIT_FLOAT:
+		format = D3DFMT_G32R32F;
+		bytesPerPixel = 8;
+		break;
+	case RND_PIXELFORMAT_128BIT_FLOAT:
+		format = D3DFMT_A32B32G32R32F;
+		bytesPerPixel = 16;
+		break;
+	case RND_PIXELFORMAT_32BIT_D24S8:
+		format = D3DFMT_D24S8;
+		bAllowDiscard = false;
+		bytesPerPixel = 4;
+		break;
+	default:
+		ASSERTMSG(NULL, TString("You cannot create a render target with this format"));
+		break;
+	}
+	TCriticalSectionLocker locker(TCriticalSection::StdCriticalSection(STD_CRITSEC_unk16));
+	if (usageFlags & (RND_TEXTUREUSAGE_RENDERTARGET | RND_TEXTUREUSAGE_TEXTURE))
+	{
+		unsigned int usage = 0;
+		D3DPOOL pool = D3DPOOL_DEFAULT;
+		if ((usageFlags & 0x4007) == RND_TEXTUREUSAGE_TEXTURE)
+		{
+			if (!(usageFlags & 0x400))
+				pool = D3DPOOL_MANAGED;
+			else
+				usage = D3DUSAGE_DYNAMIC;
+		}
+		if (usageFlags & RND_TEXTUREUSAGE_RENDERTARGET)
+		{
+			usage |= D3DUSAGE_RENDERTARGET;
+			ppSurface = &m_platformSpecific.m_pDX9ColorSurfaceHandle;
+		}
+		else if (usageFlags & RND_TEXTUREUSAGE_DEPTHBUFFER)
+		{
+			usage |= D3DUSAGE_DEPTHSTENCIL;
+			usageFlags &= ~RND_TEXTUREUSAGE_DEPTHBUFFER;
+			ppSurface = &m_platformSpecific.m_pDX9DepthSurfaceHandle;
+		}
+		IDirect3DBaseTexture9* pTexture = m_platformSpecific.m_pDX9Handle[0];
+		StdSystemMemTracker::UnRegister(pTexture);
+		pTexture->Release();
+		HRESULT result;
+		switch (m_dimensionType)
+		{
+		case ST_TEXTUREDIMENSION_1D:
+		case ST_TEXTUREDIMENSION_2D:
+			result = gpD3DDevice->CreateTexture(width, height, m_numMipmaps, usage, format, pool, reinterpret_cast<IDirect3DTexture9**>(m_platformSpecific.m_pDX9Handle), 0);
+			break;
+		case ST_TEXTUREDIMENSION_3D:
+			result = gpD3DDevice->CreateVolumeTexture(width, height, m_depth, m_numMipmaps, usage, format, pool, reinterpret_cast<IDirect3DVolumeTexture9**>(m_platformSpecific.m_pDX9Handle), 0);
+			break;
+		case ST_TEXTUREDIMENSION_CUBE:
+			result = gpD3DDevice->CreateCubeTexture(width, m_numMipmaps, usage, format, pool, reinterpret_cast<IDirect3DCubeTexture9**>(m_platformSpecific.m_pDX9Handle), 0);
+			break;
+		}
+		if (result != D3D_OK)
+		{
+			if (bCreateTargetWarned)
+			{
+				bCreateTargetWarned = false;
+				Warning(WARNING_MiscArt, "Could not create render target! Will re-attempt creation");
+			}
+		}
+		m_platformSpecific.SetActiveHandle(0);
+		StdSystemMemTracker::Register(m_platformSpecific.m_pDX9Handle[0], width * height * bytesPerPixel);
+		if (m_platformSpecific.m_pDX9Handle[0])
+			static_cast<IDirect3DTexture9*>(m_platformSpecific.m_pDX9Handle[0])->GetSurfaceLevel(0, ppSurface);
+	}
+	if (!m_bSharesDepth && (usageFlags & RND_TEXTUREUSAGE_DEPTHBUFFER))
+	{
+		StdSystemMemTracker::UnRegister(m_platformSpecific.m_pDX9DepthSurfaceHandle);
+		m_platformSpecific.m_pDX9DepthSurfaceHandle->Release();
+		if (gpD3DDevice->CreateDepthStencilSurface(width, height, depthFormat, D3DMULTISAMPLE_NONE, 0, bAllowDiscard,
+			&m_platformSpecific.m_pDX9DepthSurfaceHandle, 0) != D3D_OK)
+		{
+			if (bCreateDepthWarned)
+			{
+				bCreateDepthWarned = false;
+				Warning(WARNING_MiscArt, "Could not create depth render target! Will re-attempt creation");
+			}
+		}
+		else
+			StdSystemMemTracker::Register(m_platformSpecific.m_pDX9DepthSurfaceHandle, width * height * 4);
+	}
+}
 void TRndTexture::Deallocate() // FUNCTION: SHH 0x1116b4e0
 {
 	TCriticalSectionLocker locker(TCriticalSection::StdCriticalSection(STD_CRITSEC_unk16));
@@ -638,343 +975,6 @@ void TRndTexture::Deallocate() // FUNCTION: SHH 0x1116b4e0
 	}
 	m_platformSpecific.m_pDX9DepthSurfaceHandle = 0;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
