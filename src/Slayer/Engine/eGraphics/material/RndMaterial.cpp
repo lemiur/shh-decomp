@@ -2066,8 +2066,8 @@ const TArray<char const *>& TRndMaterial::GetSortingGroupTypeStrings() // FUNCTI
 // STUB: SHH 0x110671a0 ?FillMode_Set@TRndDriver@@SAXI@Z // The PC state-stack or texture binding helper still needs its owning inline body.
 // STUB: SHH 0x11067220 ?BlendEnable_Set@TRndDriver@@SAXI@Z // The PC state-stack or texture binding helper still needs its owning inline body.
 // FUNCTION: SHH 0x110672a0 ?AlphaTestEnable_Set@TRndDriver@@SAXI@Z
-// STUB: SHH 0x11067320 ?SetTexture@TRndDriver@@SAXIPAUTRndTexture@@@Z // The PC state-stack or texture binding helper still needs its owning inline body.
-// STUB: SHH 0x11067450 ?CalculateCurrentFrame@TRndTexture@@QAEXXZ // The texture animation accessor still needs its frame timing and stack shape.
+
+
 
 // FUNCTION: SHH 0x11067580 ?InternalPop@TRndDriver@@CA_NI@Z
 

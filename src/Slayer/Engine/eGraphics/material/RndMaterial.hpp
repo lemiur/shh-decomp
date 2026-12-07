@@ -181,6 +181,33 @@ inline void TRndMaterial::ApplyDebugLighting(const bool bDisableLighting, const 
 #include <d3d9.h>
 #include "RndTexture.hpp"
 #include "../system/RndDisplayManager.h"
+#include "../platform_specific/dx9/RndDriver_DX9.hpp"
+
+// The X360 PDB homes this in rnddriver_dx9.hpp. On PC only the material units see the body: the other callers
+// (RndTextureOperator_BlendBlit, RndVFXCommon_DX9) neither reserve its locals nor lose inline budget to it.
+inline void TRndDriver::SetTexture(unsigned int samplerStage, TRndTexture* pTexture) // FUNCTION: SHH 0x11067320
+{
+	enum { VERTEX_TEXTURE_STAGE = 0x80000000, NUM_PIXEL_TEXTURE_STAGES = 16 };
+	unsigned int samplerIndex = samplerStage;
+	if (samplerStage & VERTEX_TEXTURE_STAGE)
+	{
+		samplerIndex = samplerStage & ~VERTEX_TEXTURE_STAGE;
+		samplerIndex += NUM_PIXEL_TEXTURE_STAGES;
+	}
+	TRndPlatformDriver::m_samplers[samplerIndex].m_pTexture = pTexture;
+
+	if (pTexture)
+	{
+		pTexture->CalculateCurrentFrame();
+		if (pTexture->m_platformSpecific.m_pDX9Handle)
+			pTexture->m_platformSpecific.m_ActivepDX9Handle = pTexture->m_platformSpecific.m_pDX9Handle[pTexture->m_curFrame];
+		gpD3DDevice->SetTexture(GetD3DSampler(samplerStage), pTexture->m_platformSpecific.m_ActivepDX9Handle);
+	}
+	else
+	{
+		gpD3DDevice->SetTexture(GetD3DSampler(samplerStage), 0);
+	}
+}
 
 // The Direct3D address mode of each TRndUVAddressType; RND_UVADDRESS_NONE clamps. Defined in RndMaterial.cpp.
 extern unsigned int gpUVAddressConversionTable[RND_UVADDRESS_NUMTYPES];
