@@ -1885,8 +1885,9 @@ void TRndModel::SetVisibilityForReflectionCameras(bool bIsVisible) // FUNCTION: 
 
 }
 
-void TRndModel::SkinPoint(const TRndBoneData* pBoneData, const unsigned int* pBoneIndices, const float* pSkinningWeights, const unsigned int* pSkinningIndices, unsigned int numInfluences, const TVector* pSrcPos, TVector* pOutPos) // STUB: SHH 0x11055e80 // The vector copy between the transform and weighted accumulation still needs byte verification.
+void TRndModel::SkinPoint(const TRndBoneData* pBoneData, const unsigned int* pBoneIndices, const float* pSkinningWeights, const unsigned int* pSkinningIndices, unsigned int numInfluences, const TVector* pSrcPos, TVector* pOutPos) // STUB: SHH 0x11055e80 // Retail calls TVector::Set out of line for the matrix product copy; ours expands it (the same in CalcLODScale).
 {
+
 
 
 	ASSERT(pBoneData != NULL);
@@ -1894,7 +1895,6 @@ void TRndModel::SkinPoint(const TRndBoneData* pBoneData, const unsigned int* pBo
 	ASSERT(pSkinningIndices != NULL);
 	ASSERT(pSrcPos != NULL);
 	ASSERT(pOutPos != NULL);
-
 
 	*pOutPos = TVector(0.0f, 0.0f, 0.0f);
 	const TMatrix4* pBoneMatrices = pBoneData->m_pBoneMatrices[0];
@@ -2291,14 +2291,14 @@ unsigned int CalcLODBit(float inputScale, float& blendScale) // FUNCTION: SHH 0x
 
 }
 
-inline float CalcLODScale(TRndStaticRenderable* pRenderable, const TMatrix4& camMtx, const float yProj) // STUB: SHH 0x11059860 // The projected sphere calculation is present. The transformed-vector copy needs the original Set overload.
+inline float CalcLODScale(TRndStaticRenderable* pRenderable, const TMatrix4& camMtx, const float yProj) // STUB: SHH 0x11059860 // Frame equal; retail calls TVector::Set out of line for the operator* return copy, ours expands it.
 {
 	if (pRenderable->m_lodBitField != static_cast<unsigned int>(-1))
 	{
 		const TBoundSphere& sphere = pRenderable->m_boundSphere[0];
 		TVector center = sphere.GetCenter();
-		TVector transformedCenter;
-		Matrix4Transform(&transformedCenter, &camMtx, &center);
+		TVector transformedCenter = camMtx * center;
+
 		float distance = transformedCenter.z < 0.0f ? -transformedCenter.z : transformedCenter.z;
 		if (distance > 0.0f)
 			return distance / (sphere.GetRadius() * yProj);
@@ -2310,7 +2310,7 @@ inline float CalcLODScale(TRndStaticRenderable* pRenderable, const TMatrix4& cam
 }
 
 
-void TRndModel::CalculateLODAndBlendScale(const TMatrix4& camMtx, const float verticalScale) // STUB: SHH 0x11057210 // The LOD calculation is present. The mesh accessors and transform locals differ in retail.
+void TRndModel::CalculateLODAndBlendScale(const TMatrix4& camMtx, const float verticalScale) // STUB: SHH 0x11057210 // Instructions equal; retail frame 8 bytes larger (follows CalcLODScale, which reserves more in retail).
 {
 	if (!IsGhosted() && m_lodBitField != static_cast<unsigned int>(-1))
 	{
