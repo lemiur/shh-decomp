@@ -297,7 +297,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoderWAV::GetFmtPayload() // FUNCTION: SH
 
 
 StdAudio::SA_ERROR StdAudio::StdAudioDecoderWAV::GetDataPayload(const double& timeToWork) // STUB: SHH 0x10c35ea0
-{ // The converter's sample-loop and patch-buffer temporary layout still differs.
+{ // Frame 0xa4 vs retail 0x98: ours reserves the declined ReleaseInputBuffer locals (12 bytes), retail does not; making it non-inline gives retail frame.
 	if (!m_pfOutput || !m_pbInput)
 		return SA_ERROR_CANNOT_ATTACH;
 
@@ -333,8 +333,8 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoderWAV::GetDataPayload(const double& ti
 		nRequestedIncomingBytes -= nActualIncomingBytes;
 		m_nBytesProcessed += nActualIncomingBytes;
 		unsigned int nBits = wBitsPerSample / m_Fmt.wChannels;
-		float f32;
 		short i16;
+		float f32;
 		while (nActualIncomingBytes > 0)
 		{
 			switch (wBitsPerSample)

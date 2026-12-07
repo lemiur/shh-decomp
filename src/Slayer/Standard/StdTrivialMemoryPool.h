@@ -305,4 +305,19 @@ inline T* array_pool_new(unsigned int num)
 	return pArray;
 }
 
+inline bool TTrivialMemoryPool::IsAllocationManaged(unsigned int address, TTrivialMemoryPool** ppOwner)
+{
+	for (unsigned int i = 0; i < s_nBoundedMemory; i++)
+	{
+		if (address >= s_dBoundedMemory[i][0] && address < s_dBoundedMemory[i][1])
+		{
+			s_dInstances[i]->m_overview.m_frees++;
+			if (ppOwner)
+				*ppOwner = s_dInstances[i];
+			return true;
+		}
+	}
+	return false;
+}
+
 #endif

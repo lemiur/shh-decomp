@@ -303,7 +303,7 @@ bool StdSystemMemTracker::Register(void* address, unsigned int size) // FUNCTION
 
 }
 
-void StdSystemMemTracker::UnRegister(void* address) // STUB: SHH 0x100fbe30 // Open. The pool check and unregister call agree, but the retail wrapper reserves additional stack space.
+void StdSystemMemTracker::UnRegister(void* address) // FUNCTION: SHH 0x100fbe30
 {
 	if (TTrivialMemoryPool::IsAllocationManaged(reinterpret_cast<unsigned int>(address), 0))
 		return;
@@ -366,17 +366,17 @@ void StdSystemMemTracker::UnRegisterPoolMemory(void* address) // FUNCTION: SHH 0
 
 }
 
-bool TTrivialMemoryPool::IsAllocationManaged(unsigned int address, TTrivialMemoryPool** ppOwner) // FUNCTION: SHH 0x100fc990
-{
-	for (unsigned int i = 0; i < s_nBoundedMemory; i++)
-	{
-		if (address >= s_dBoundedMemory[i][0] && address < s_dBoundedMemory[i][1])
-		{
-			s_dInstances[i]->m_overview.m_frees++;
-			if (ppOwner)
-				*ppOwner = s_dInstances[i];
-			return true;
-		}
-	}
-	return false;
-}
+// FUNCTION: SHH 0x100fc990 ?IsAllocationManaged@TTrivialMemoryPool@@SA_NIPAPAU1@@Z
+
+
+
+
+
+
+
+
+
+
+
+
+
