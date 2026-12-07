@@ -26,7 +26,7 @@ inline void GetIntValue(T& data, const TString& input)
 
 inline void XML_DeserializationDelegate(bool& output, const TString& input)
 {
-	output = StrICmp(input.GetBufPtr(), "true") == 0 || StrICmp(input.GetBufPtr(), "1") == 0;
+	output = StrICmp(input.GetBufPtr(), "true") == 0 ? true : StrICmp(input.GetBufPtr(), "1") == 0;
 }
 
 inline void XML_DeserializationDelegate(unsigned char& output, const TString& input) { GetIntValue(output, input); }

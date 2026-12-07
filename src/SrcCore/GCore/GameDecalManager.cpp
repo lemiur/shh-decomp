@@ -1143,10 +1143,10 @@ template void* TXMLDataLoader::Res_DeserializeText<IGameDecalManager>(TArchive&,
 template void TXMLPropNodeLink::SerializeValue(const float&);
 // FUNCTION: SHH 0x101b9750 ??$UninitializedCopy@PAUTDecal@@PAU1@@opt@@YAXPAUTDecal@@00@Z
 // FUNCTION: SHH 0x101b9820 ??$Move@PAUTDecal@@PAU1@@opt@@YAXPAUTDecal@@00@Z
-// STUB: SHH 0x101b9900 ??$DeserializeAttribute@_N@TXMLPropNodeLink@@QBE_NPBDAA_N@Z // The bool deserialization delegate lowers the final comparison differently.
+// FUNCTION: SHH 0x101b9900 ??$DeserializeAttribute@_N@TXMLPropNodeLink@@QBE_NPBDAA_N@Z
 template bool TXMLPropNodeLink::DeserializeAttribute(const char*, bool&) const;
 // FUNCTION: SHH 0x101b99a0 ??$SerializeAttribute@_N@TXMLPropNodeLink@@QAEXPBDAB_N@Z
-// STUB: SHH 0x101b9b50 ??$DeserializeValue@_N@TXMLPropNodeLink@@QBE_NAA_N@Z // The bool deserialization delegate lowers the final comparison differently.
+// FUNCTION: SHH 0x101b9b50 ??$DeserializeValue@_N@TXMLPropNodeLink@@QBE_NAA_N@Z
 template bool TXMLPropNodeLink::DeserializeValue(bool&) const;
 // FUNCTION: SHH 0x101b9bf0 ??$SerializeValue@_N@TXMLPropNodeLink@@QAEXAB_N@Z
 template void TXMLPropNodeLink::SerializeValue(const bool&);
