@@ -24,8 +24,7 @@
 #include <string.h>
 #include <stdio.h>
 #include "xmlhash.h"
-#include "xmlcfg.h" /* for xmlMemdup */
-#define cHT_Ptr table->bucket
+#include "xmlcfg.h"
 
 static unsigned char rand8[] = {
      41, 35,190,132,225,108,214,174,
@@ -66,18 +65,16 @@ static unsigned char rand8[] = {
 ** sufficient for most purposes.
 */
 
-static unsigned hash(char *str, size_t n, size_t *keylen) 
+static unsigned hash(char *str, size_t n) 
 {
     if (n < 256) {
         unsigned char h = 0;
-		char *key = str;
         while (*str) { h = rand8[h ^ *str]; str++; }
-		if (keylen) *keylen = str - key;
         return h % n;
     } else {
         int h;
         unsigned char h1, h2;
-        
+
         if (*str == 0) return 0;
         h1 = *str; h2 = *str + 1;
         str++;
@@ -86,14 +83,13 @@ static unsigned hash(char *str, size_t n, size_t *keylen)
             h2 = rand8[h2 ^ *str];
             str++;
         }
-
+        
         /* h is in range 0..65535 */
 		h = ((int)h1 << 8)|(int)h2;
         /* use division method to scale */
         return h % n;
 	}
 }
-
 /* modified 072002 end */
 
 /* Initialize the XMLHTABLE to the size asked for.  Allocates space
@@ -102,23 +98,23 @@ static unsigned hash(char *str, size_t n, size_t *keylen)
 ** of the table to 0.
 */
 
-// STUB, open: the body differs from 0.9.0 (133 bytes against 112)
-LPXMLHTABLE XMLAPI XMLHTable_Create(LPXMLHTABLE table, size_t size) // STUB: SHH 0x10f6d340
+LPXMLHTABLE XMLAPI XMLHTable_Create(LPXMLHTABLE table, size_t size) // FUNCTION: SHH 0x10f6d340
 {
       size_t i;
-	  table = (LPXMLHTABLE)StdMalloc(sizeof(XMLHTABLE));	
-	  if (!table) return table;
+      XMLHTABLEBUCKET **temp;
 
       table -> size  = size;
       table -> table = (XMLHTABLEBUCKET * *)StdMalloc(sizeof(XMLHTABLEBUCKET *) * size);
+      temp = table -> table;
 
-      if (!table -> table) {
-         StdFree(table);
-         return (LPXMLHTABLE)NULL;
+      if ( temp == NULL )
+      {
+            table -> size = 0;
+            return table;
       }
 
       for (i=0;i<size;i++)
-            (table->table)[i] = NULL;
+            temp[i] = NULL;
       return table;
 }
 
@@ -128,11 +124,11 @@ LPXMLHTABLE XMLAPI XMLHTable_Create(LPXMLHTABLE table, size_t size) // STUB: SHH
 ** NULL if the key wasn't in the table previously.
 */
 
-// STUB, open: the body differs from 0.9.0 (452 bytes against 634)
-void XMLAPI *XMLHTable_Insert(LPXMLHTABLE table, char *key, void *data) // STUB: SHH 0x10f6d3b0
+void XMLAPI *XMLHTable_Insert(LPXMLHTABLE table, char *key, void *data) // FUNCTION: SHH 0x10f6d3b0
 {
-	  size_t keylen;
-      unsigned val = hash(key, table->size, &keylen);
+      unsigned val = hash(key, table->size);
+      XMLHTABLEBUCKET *ptr;
+
       /*
       ** NULL means this XMLHTABLEBUCKET hasn't been used yet.  We'll simply
       ** allocate space for our new XMLHTABLEBUCKET and put our data there, with
@@ -142,18 +138,13 @@ void XMLAPI *XMLHTable_Insert(LPXMLHTABLE table, char *key, void *data) // STUB:
       if (NULL == (table->table)[val])
       {
             (table->table)[val] = (XMLHTABLEBUCKET *)StdMalloc(sizeof(XMLHTABLEBUCKET));
-            cHT_Ptr = (table->table)[val];
-			if (NULL==cHT_Ptr)
+            if (NULL==(table->table)[val])
                   return NULL;
 
-            cHT_Ptr -> key = xmlMemdup(key, keylen+1);
-			if (!cHT_Ptr -> key) {
-				StdFree(cHT_Ptr);
-				return NULL;
-			}
-            cHT_Ptr -> next = NULL;
-            cHT_Ptr -> data = data;
-            return cHT_Ptr -> data;
+            (table->table)[val] -> key = StdStrDup(key);
+            (table->table)[val] -> next = NULL;
+            (table->table)[val] -> data = data;
+            return (table->table)[val] -> data;
       }
 
       /*
@@ -161,13 +152,13 @@ void XMLAPI *XMLHTable_Insert(LPXMLHTABLE table, char *key, void *data) // STUB:
       ** has already been inserted, and if so, increment its count.
       */
 
-      for (cHT_Ptr = (table->table)[val];NULL != cHT_Ptr; cHT_Ptr = cHT_Ptr -> next)
-            if (0 == strcmp(key, cHT_Ptr->key))
+      for (ptr = (table->table)[val];NULL != ptr; ptr = ptr -> next)
+            if (0 == strcmp(key, ptr->key))
             {
                   void *old_data;
 
-                  old_data = cHT_Ptr->data;
-                  cHT_Ptr -> data = data;
+                  old_data = ptr->data;
+                  ptr -> data = data;
                   return old_data;
             }
 
@@ -180,37 +171,33 @@ void XMLAPI *XMLHTable_Insert(LPXMLHTABLE table, char *key, void *data) // STUB:
       ** list was larger than this one.
       */
 
-      cHT_Ptr = (XMLHTABLEBUCKET *)StdMalloc(sizeof(XMLHTABLEBUCKET));
-      if (NULL==cHT_Ptr) return NULL;
-      cHT_Ptr -> key = xmlMemdup(key, keylen+1);
-	  if (!cHT_Ptr -> key) {
-			StdFree(cHT_Ptr);
-			return NULL;
-	  }
-      cHT_Ptr -> data = data;
-      cHT_Ptr -> next = (table->table)[val];
-      (table->table)[val] = cHT_Ptr;
+      ptr = (XMLHTABLEBUCKET *)StdMalloc(sizeof(XMLHTABLEBUCKET));
+      if (NULL==ptr)
+            return NULL;
+      ptr -> key = StdStrDup(key);
+      ptr -> data = data;
+      ptr -> next = (table->table)[val];
+      (table->table)[val] = ptr;
       return data;
 }
-
 
 /*
 ** Look up a key and return the associated data.  Returns NULL if
 ** the key is not in the table.
 */
 
-// STUB, open: the body differs from 0.9.0 (134 bytes against 192)
-void XMLAPI *XMLHTable_Lookup(LPXMLHTABLE table, char *key) // STUB: SHH 0x10f6d630
+void XMLAPI *XMLHTable_Lookup(LPXMLHTABLE table, char *key) // FUNCTION: SHH 0x10f6d630
 {
-      unsigned val = hash(key, table->size, (size_t)NULL);
+      unsigned val = hash(key, table->size);
+      XMLHTABLEBUCKET *ptr;
 
       if (NULL == (table->table)[val])
             return NULL;
 
-      for (cHT_Ptr = (table->table)[val];NULL != cHT_Ptr; cHT_Ptr = cHT_Ptr->next )
+      for ( ptr = (table->table)[val];NULL != ptr; ptr = ptr->next )
       {
-            if (0 == strcmp(key, cHT_Ptr -> key ) )
-                  return cHT_Ptr->data;
+            if (0 == strcmp(key, ptr -> key ) )
+                  return ptr->data;
       }
       return NULL;
 }
@@ -220,10 +207,9 @@ void XMLAPI *XMLHTable_Lookup(LPXMLHTABLE table, char *key) // STUB: SHH 0x10f6d
 ** data, or NULL if not present.
 */
 
-// STUB, open: the body differs from 0.9.0 (258 bytes against 329)
-void XMLAPI *XMLHTable_Remove(LPXMLHTABLE table, char *key) // STUB: SHH 0x10f6d6f0
+void XMLAPI *XMLHTable_Remove(LPXMLHTABLE table, char *key) // FUNCTION: SHH 0x10f6d6f0
 {
-      unsigned val = hash(key, table->size, (size_t)NULL);
+      unsigned val = hash(key, table->size);
       void *data;
       XMLHTABLEBUCKET *ptr, *last = NULL;
 
@@ -292,39 +278,27 @@ static int free_node(char *key, void *data, void *table)
 }
 
 /*
-** Frees a complete table by iterating over it and freeing each node.
-** the second parameter is the address of a function similar to
-** function param to _Enumerate (with exception of last param
-** being the table itself), when spesified, function is 
-** responsible for freeing the item in table. For example the
-** following function removes item from table and frees char data
-** associated with it:
-
-	void destroyTableProc(char *key, void *data, LPXMLHTABLE table)
-	{
-		XMLHTable_Remove(table, key);
-		if (data!=(char*)NULL) StdFree(data);
-	}
-
-**	if func param isn't spesified, _Destroy frees the table items
-**	which is suitable in situations where data isn't dynamically
-**	allocated and thus can't be freed.
+** Frees the nodes of a table by iterating over it. The second parameter
+** is the address of a function similar to function param to _Enumerate
+** (with exception of last param being the table itself); when specified,
+** the function is responsible for removing the item from the table.
+** When FreeTable is set, the bucket array is freed too; the table
+** structure itself belongs to the caller.
 */
 
-// STUB, open: the body differs from 0.9.0 (106 bytes against 151)
-int XMLAPI XMLHTable_Destroy(LPXMLHTABLE table, int (*func)(char *, void *, void *), int FreeTable) // STUB: SHH 0x10f6d840
+int XMLAPI XMLHTable_Destroy(LPXMLHTABLE table, int (*func)(char *, void *, void *), int FreeTable) // FUNCTION: SHH 0x10f6d840
 {	
 	int ret;
 	table->userdata = table; /* can use userdata, since it will be trashed anyway... */
-
 	if (!func) 
 		ret = XMLHTable_Enumerate(table, free_node);		
 	else 
 		ret = XMLHTable_Enumerate(table, func);
-	
-	if (!ret && FreeTable) {
+	table->userdata = NULL;
+	if (FreeTable) {
 		StdFree(table->table);
-		StdFree(table);
+		table->table = NULL;
+		table->size = 0;
 	}
 	return ret;
 }

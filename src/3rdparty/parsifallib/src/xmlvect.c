@@ -146,8 +146,7 @@ void XMLAPI *XMLVector_Replace(LPXMLVECTOR vector, int index, void *item) // FUN
 	Removes item at specified index.
 	returns 1 if succesful, 0 otherwise.
 */
-// STUB, open: the retail call sets up the index+1 argument before loading the vector (at +0x40); the 0.9.0 expression is unchanged, so the codegen order differs
-int XMLAPI XMLVector_Remove(LPXMLVECTOR vector, int index) // STUB: SHH 0x10cc8960
+int XMLAPI XMLVector_Remove(LPXMLVECTOR vector, int index) // FUNCTION: SHH 0x10cc8960
 {	
 	int newCapacity;
 	if (index < 0 || index > (vector->length - 1)) return 0;
@@ -155,7 +154,7 @@ int XMLAPI XMLVector_Remove(LPXMLVECTOR vector, int index) // STUB: SHH 0x10cc89
 	if (index != (--vector->length)) {
 		memmove(vector->array+index*vector->itemSize, 
 			vector->array+((index+1)*vector->itemSize), 
-				(vector->length - index) * vector->itemSize);
+				(vector->length - index + 1) * vector->itemSize);
 	}
 	
 	newCapacity = COUNTBUFSIZE(vector->length, vector->capacityIncrement);

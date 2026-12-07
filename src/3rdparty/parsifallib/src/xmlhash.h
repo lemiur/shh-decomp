@@ -35,8 +35,8 @@ typedef struct tagXMLHTABLE {
     size_t size;
     XMLHTABLEBUCKET **table;
 	void *userdata;
-	XMLHTABLEBUCKET *bucket; /* hack for retrieval of current key immediately 
-								after _Insert or _Lookup */
+	XMLHTABLEBUCKET *bucket; /* 0.9.0 only (retail's table is 0xc bytes): the unmatched 
+								parse code in parsifal.c still reads it */
 } XMLHTABLE, *LPXMLHTABLE;
 
 #ifdef __cplusplus

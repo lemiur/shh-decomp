@@ -87,17 +87,16 @@ typedef struct tagXMLPARSERRUNTIME
     LPXMLHTABLE nsScope;
     LPXMLHTABLE namedAtts;
     LPXMLHTABLE entitiesTable;
-    LPXMLHTABLE declAttTable;
-    LPXMLHTABLE cpNames;
     LPXMLVECTOR atts;
     LPXMLVECTOR tagstack;
     LPXMLVECTOR entities;
     LPBUFFEREDISTREAM refReader;
-    XMLCH *publicID, *systemID;
-    const XMLCH *nameStart;
+    XMLCH *doctypeName;
     XMLSTRINGBUF charsBuf;
-    LPXMLPOOL strPool;
-    LPXMLPOOL cpNodesPool;
+    /* retail's runtime ends here (0xb4 bytes); the 0.9.0 parse code still in
+       parsifal.c uses the members below until it is rewritten */
+    LPXMLHTABLE declAttTable, cpNames; XMLCH *publicID, *systemID;
+    const XMLCH *nameStart; LPXMLPOOL strPool; LPXMLPOOL cpNodesPool;
     struct tagDTD *dtd;
     int doctypeParsed;
     XMLENTITY userSubset;

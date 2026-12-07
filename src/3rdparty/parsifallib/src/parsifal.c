@@ -207,7 +207,7 @@ static void SetReaderFatal(LPXMLPARSER parser, int code)
 		case BIS_ERR_ENCODING:
 			Er_(parser, ERR_XMLP_ENCODING);
 		break;
-		case BIS_ERR_INPUT:
+		case BIS_ERR_USER:
 			Er_(parser, ERR_XMLP_IO);
 		break;
 		default: Er_(parser, ERR_XMLP_READER_FATAL, code);
@@ -1644,7 +1644,7 @@ static int SetEncoding(LPXMLPARSER parser, XMLCH *encodingName)
 	LPFNENCODE fnEncode = NULL;
 	
 	if (!stricmp(encodingName, "UTF-8"))
-		fnEncode = Utf8ToUtf8;
+		fnEncode = Utf8Validator;
 	else if (!stricmp(encodingName, "ISO-8859-1"))
 		fnEncode = Latin1ToUtf8;
 	else if (!stricmp(encodingName, "US-ASCII"))
@@ -1660,7 +1660,7 @@ static int SetEncoding(LPXMLPARSER parser, XMLCH *encodingName)
 	if (!PREADER->encode) {
 		if (!fnEncode)
 			return Er_(parser, ERR_XMLP_UNSUP_ENCODING, encodingName);
-		else if (fnEncode != Utf8ToUtf8) {
+		else if (fnEncode != Utf8Validator) {
 			int i;			
 			for (i=0; *encodingName && i<19;)
 				PREADERDATA->EncodingName[i++] = *encodingName++;
@@ -1670,7 +1670,7 @@ static int SetEncoding(LPXMLPARSER parser, XMLCH *encodingName)
 	}
 	else { /* encoding is already set, we must check that new
 		   one doesn't conflict with the previously set encoding: */
-		if (fnEncode == Utf8ToUtf8 && !*PREADERDATA->EncodingName) return 1;
+		if (fnEncode == Utf8Validator && !*PREADERDATA->EncodingName) return 1;
 		else if (!stricmp(encodingName, PREADERDATA->EncodingName)) return 1;
 #ifdef ICONV_SUPPORT
 		else {
@@ -1956,7 +1956,7 @@ static int DetectEncoding(LPXMLPARSER parser, int skip)
 		if (e && !PREADER->encode) {
 			/* bom specified encoding, set it and encode buffer: */
 			if (!SetEncoding(parser, e)) return 0;
-			if ((ret = BufferedIStream_EncodeBuffer(PREADER))) {
+			if ((ret = BufferedIStream_EncodeBuffer(PREADER, 0))) {
 				SetReaderFatal(parser, ret);
 				return 0;
 			}	
@@ -1967,11 +1967,11 @@ static int DetectEncoding(LPXMLPARSER parser, int skip)
 	}
 
 	/* set default encoding if there wasn't any specified: */
-	if (!PREADER->encode) PREADER->encode = Utf8ToUtf8;
+	if (!PREADER->encode) PREADER->encode = Utf8Validator;
 
 	/* encode buffer if it isn't already encoded: */
-	if (!PREADER->inbuf) {
-		if ((ret = BufferedIStream_EncodeBuffer(PREADER))) {
+	if (!PREADER->ubuf) {
+		if ((ret = BufferedIStream_EncodeBuffer(PREADER, 0))) {
 			SetReaderFatal(parser, ret);
 			return 0;
 		}
@@ -2073,22 +2073,22 @@ static int CopyUriTableProc(char *key, void *data, void *userdata)
   NOTES
     Doesn't NUL terminate buf to new length - returns the length only.
 ===========================================================================*/
-// STUB, open: the body differs from 0.9.0 (185 bytes against 324 in the retail gap)
-int XMLAPI XMLNormalizeBuf(XMLCH *buf, int len) // STUB: SHH 0x10cc1e40
-{	
-	XMLCH *s1, *s2;	
-	s1 = s2 = buf;
-
-	for(; len; len--, s1++) {
-		if (isspace(*s1)) {
-			if (s2 != buf && *(s2-1) != 0x20)
-				*s2++ = 0x20;
+int XMLAPI XMLNormalizeBuf(XMLCH *buf, int len) // FUNCTION: SHH 0x10cc1e40
+{
+	int i, j, n;
+	for (i=0; i<len; i++, buf++) {
+		switch(*buf) {
+			case 0xA: case 0xD: /* a line break run becomes one space */
+				if (i+1 < len && isspace(buf[1])) {
+					n = 2; j = i+2;
+					while (j < len && isspace(buf[n])) { n++; j++; }
+					len -= n-1;
+					if (len-i-1) memcpy(buf+1, buf+n, len-i-1);
+				}
+			case 0x9: case 0xC: *buf = 0x20;
 		}
-		else *s2++ = *s1;
 	}
-
-	len = s2 - buf;
-	return (len && *(s2-1) == 0x20) ? len-1 : len;
+	return len;
 }
 
 /*===========================================================================
@@ -2099,7 +2099,7 @@ int XMLAPI XMLNormalizeBuf(XMLCH *buf, int len) // STUB: SHH 0x10cc1e40
   RETURNS
     Pointer to parser of NULL if there was a memory allocation problems.
 ===========================================================================*/
-// STUB, open: the body differs from 0.9.0 (587 bytes against a retail gap of 573); the studio's parser runtime is older
+// STUB, open: retail is XMLParser_Create(LPXMLPARSER *parser), setting *parser to NULL on each failure; it allocates sizeof 0x1c reader data, 0xb4 runtime and a 0xc hash table, so the 0.9.0 members after those structs' retail ends must go (with the 0.9.0 parse code) first
 LPXMLPARSER XMLAPI XMLParser_Create(LPXMLPARSER *parser) // STUB: SHH 0x10cc1f90
 {	
 	LPXMLPARSER p = ((LPXMLPARSER)*parser) = (LPXMLPARSER)NULL;		
@@ -2118,7 +2118,7 @@ LPXMLPARSER XMLAPI XMLParser_Create(LPXMLPARSER *parser) // STUB: SHH 0x10cc1f90
 
 	p->reader = (LPBUFFEREDISTREAM)StdMalloc(sizeof(BUFFEREDISTREAM));
 	if (!p->reader) { StdFree(p); return (LPXMLPARSER)NULL; }
-	p->reader->buf = p->reader->inbuf = (XMLCH*)NULL;
+	p->reader->buf = p->reader->ubuf = (XMLCH*)NULL;
 
 	p->reader->userdata = (LPBISREADERDATA)StdMalloc(sizeof(BISREADERDATA));
 	if (!p->reader->userdata) { XMLParser_Free(p); return (LPXMLPARSER)NULL; }
@@ -2169,39 +2169,39 @@ return (((LPXMLPARSER)*parser) = p);
   DESC
     XML parser free routine
 ===========================================================================*/
-// STUB, open: the body differs from 0.9.0 (314 bytes against 190); the studio's parser runtime is older
-void XMLAPI XMLParser_Free(LPXMLPARSER parser) // STUB: SHH 0x10cc21d0
+void XMLAPI XMLParser_Free(LPXMLPARSER parser) // FUNCTION: SHH 0x10cc21d0
 {
-	if (parser) {
-		if (PREADER) {
-			if (PREADERDATA) StdFree(PREADERDATA);
-			StdFree(PREADER);
-		}
-		if (RT) {
-			if (RT->tagstack) XMLVector_Free(RT->tagstack);
-			if (RT->atts) XMLVector_Free(RT->atts);
-			if (RT->namedAtts) {
-				if (RT->namedAtts->table)
-					StdFree(RT->namedAtts->table); /* should be empty by now so
-						we don't need to call XMLHTable_Destroy... */
-				StdFree(RT->namedAtts);
-			}			
-#ifdef DTD_SUPPORT
-			if (RT->entities) XMLVector_Free(RT->entities);		
-			if (RT->entitiesTable) {
-				if (RT->entitiesTable->table)
-					StdFree(RT->entitiesTable->table);
-				StdFree(RT->entitiesTable);
-			}
-#endif
-			SAFE_FREESTR(parser->DocumentElement);
-			XMLStringbuf_Free(&RT->charsBuf);
-			if (RT->strPool) XMLPool_FreePool(RT->strPool);
-			StdFree(RT);
-		}
-		StdFree(parser);
-	}
+	StdFree(PREADERDATA);
+	StdFree(PREADER);
+	XMLVector_Free(RT->atts);
+	XMLVector_Free(RT->tagstack);
+	StdFree(RT->namedAtts->table); /* should be empty by now so
+		we don't need to call XMLHTable_Destroy... */
+	StdFree(RT->namedAtts);
+	SAFE_FREESTR(parser->DocumentElement);
+	XMLStringbuf_Free(&RT->charsBuf);
+	StdFree(RT);
+	StdFree(parser);
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /*===========================================================================
   FUNCTION
@@ -2216,8 +2216,8 @@ void XMLAPI XMLParser_Free(LPXMLPARSER parser) // STUB: SHH 0x10cc21d0
   NOTES
     this should be called only in startElement
 ===========================================================================*/
-// STUB, open: loads a runtime field at +0xc where 0.9.0 loads +0x14 (the studio's structs differ)
-LPXMLRUNTIMEATT XMLAPI XMLParser_GetNamedItem(LPXMLPARSER parser, // STUB: SHH 0x10cc2290
+
+LPXMLRUNTIMEATT XMLAPI XMLParser_GetNamedItem(LPXMLPARSER parser, // FUNCTION: SHH 0x10cc2290
 											  const XMLCH *name)
 {
 	int index = (int)XMLHTable_Lookup(RT->namedAtts, (XMLCH*)name);
@@ -2256,14 +2256,14 @@ XMLCH XMLAPI *XMLParser_GetPublicID(LPXMLPARSER parser) // FUNCTION: SHH 0x10cc2
 #endif
 }
 
-// STUB, open: loads the reader's userdata at +0x28 (0.9.0: +0x2c), then the reader data's line at +8 (0.9.0: +0xc)
-int XMLAPI XMLParser_GetCurrentLine(LPXMLPARSER parser) // STUB: SHH 0x10cc2350
+
+int XMLAPI XMLParser_GetCurrentLine(LPXMLPARSER parser) // FUNCTION: SHH 0x10cc2350
 {	
 	return ((!parser || !PREADER->bytesavail) ? -1 : PREADERDATA->line+1);
 }
 
-// STUB, open: loads the reader's userdata at +0x28 (0.9.0: +0x2c), then the reader data's column at +0xc (0.9.0: +0x10)
-int XMLAPI XMLParser_GetCurrentColumn(LPXMLPARSER parser) // STUB: SHH 0x10cc2390
+
+int XMLAPI XMLParser_GetCurrentColumn(LPXMLPARSER parser) // FUNCTION: SHH 0x10cc2390
 {	
 	return ((!parser || !PREADER->bytesavail) ? -1 : PREADERDATA->col+1);
 }

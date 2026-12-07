@@ -44,7 +44,7 @@ else o = 6;
 #endif
 #define isspace(c) (ISMAPCH(whitespace, (c)))
 
-#define SAFE_FREESTR(s) if (s) { free(s); s = (XMLCH*)NULL; }
+#define SAFE_FREESTR(s) if (s) { StdFree(s); s = (XMLCH*)NULL; }
 
 /* BUFTOSTR. similar to BufferedIStream_ToString, but modifies 
 (nul terminates) actual buffer. There's no bounds checking like in _ToString, 
@@ -60,7 +60,7 @@ avoid memory/time consuming _ToString call. */
 /* ISMAPCH macro for comparing ascii map char */
 #define ISMAPCH(map, byte) ((map)[(byte) >> 3] & (1 << ((byte) & 7)))
 #define ISILLBYTE(c) (c < 32 && ISMAPCH(illByte, (c)))
-
+extern const XMLCH illByte[32]; /* nametab.h */
 /*
 The code points U+D800 to U+DFFF will never be assigned to characters.
 Other invalid sequences are code points 0xFFFF and 0xFFFE 
@@ -102,14 +102,14 @@ typedef struct tagBISREADERDATA
 {
 	LPXMLPARSER parser;
 	LPXMLENTITY curEnt; /* current entity (NULL for doc entity and internal entities) */
-	int iCurPE;
 	int line;
 	int col;
+	int lEndian; /* flag to indicate that parser's using little-endian encoding */
+	int ubufsize; /* allocated size of reader->ubuf (encoding plug-ins) */
 	int stackLevel;
-	int lEndian; /* flag to indicate that parser's using little-endian encoding, might 
-				 not be correct when byte order mark isn't present */
-	int context; /* reader specific context flags */
-	XMLCH EncodingName[20];
+	/* retail's reader data ends here (0x1c bytes); the 0.9.0 parse code still in
+	   parsifal.c uses the members below until it is rewritten */
+	int iCurPE, context; XMLCH EncodingName[20];
 } BISREADERDATA, *LPBISREADERDATA;
 
 #define XMLREADERCTX_PE_SPACE 0x1
@@ -137,8 +137,8 @@ too. Note: Vector handles bounds checking in _Get and in _Remove */
 ( ((stack)->length) ? (memcpy((item), STACK_PEEK((stack)), (stack)->itemSize), \
 STACK_REMOVE((stack)), (item)) : NULL)
 
-extern size_t Latin1ToUtf8 (LPBUFFEREDISTREAM r, const BYTE **inbuf, size_t *inbytesleft, BYTE **outbuf, size_t *outbytesleft);
-extern size_t Utf8ToUtf8 (LPBUFFEREDISTREAM r, const BYTE **inbuf, size_t *inbytesleft, BYTE **outbuf, size_t *outbytesleft);
+extern int Latin1ToUtf8 (LPBUFFEREDISTREAM r, BYTE *bufp, int *cBytes);
+extern int Utf8Validator (LPBUFFEREDISTREAM r, BYTE *bufp, int *cBytes);
 #ifdef ICONV_SUPPORT
 extern size_t iconvWrapper (LPBUFFEREDISTREAM r, const BYTE **inbuf, size_t *inbytesleft, BYTE **outbuf, size_t *outbytesleft);
 #endif
