@@ -89,7 +89,7 @@ static const char* g_pCharacterTextureSuffix = 0;
 #include "../AIAttackMgr.h"
 #include "HitLocations.h"
 #include "../../../Slayer/StdAudio/Compat/TSoundAPI.h"
-
+#include "../../../Slayer/StdGlobal/StdGlobalIDStringTable.h"
 
 
 
@@ -2743,7 +2743,179 @@ bool ICharacter::InitRequest() // FUNCTION: SHH 0x1051dd20
 	bool bResult = IObject::InitRequest();
 	physics::ClearAllocationMark(); IStandard->base.pIF->pRes->SuspendStreamGroup(false); return bResult;
 }
+bool ICharacter::Init() // STUB: SHH 0x1051dd70 // every statement matches, but retail declines the two TText::operator= and TRndModel::SetVisible inlines (/Ob1 budget or cap, frame 0x208 vs ours 0x218) and calls 0x1053aae0/0x1053aa80
+{
+	SetManagerFlags(managerFlags);
+	if (TGO::GetPlayer() == this)
+	{
+		m_fadeTime = -1.0f;
+		if (initialized && m_pMesh)
+			m_pMesh->m_facialAnimation.EnableHeadTracking();
+	}
+	if (initialized)
+		return true;
+	TMatrix4 myMatrix(Mtx_GetWorld());
+	MatrixNormalize(myMatrix);
+	Mtx_SetWorld(myMatrix, true);
+	if (TGO::GetPlayer() != this && !m_sleepData.neverSleep)
+		Sleep_Set(true);
+	m_pInventory = SpawnInventory();
+	if (inputId >= 4)
+		inputId = 4;
+	if (inputId < 4)
+		static_cast<TCommandManager*>(TCommandManager::GetSingleton())->BindToStream(this, inputId);
+	if (!TGO::Object_IsPersistent(this) && IStandard->base.pIF->pStaticParams->disableNPC)
+	{
+		Warning((TWarningCategory)10, TString("ICharacter(%s)::Init : NPCs are disabled, object will not load.", m_instanceName.ToCharPtr()));
+		return false;
+	}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	Mem_PushCategory("Misc Char Assets", (TMemoryGroup)1);
+
+
+
+	if (!m_pLoadInfo)
+	{
+		bool bFound = false;
+		const char* scriptName = pBaseInformation->m_ScriptName;
+		TString infoFilePath("Meshes\\Chars\\Common\\%s.xml", scriptName);
+		if (!g_CharacterLoadInfoCache.Find(*infoFilePath, m_pLoadInfo))
+		{
+			TFileName characterInfoXMLFile(infoFilePath, LOWERCASE);
+			if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
+				IStandard->base.pIF->pRes->QueryResourceExists(characterInfoXMLFile, RESOURCETYPE_BINARY_XML))
+			{
+				bFound = true;
+			}
+			else if (IStandard->base.pIF->pRes->QueryResourceExists(characterInfoXMLFile, RESOURCETYPE_XML))
+			{
+				bFound = true;
+			}
+			if (bFound)
+			{
+				TCharacterLoadInfo* pLoadInfo = CreateLoadInfo();
+				if (!TXMLDataLoader::XML_Deserialize("CharacterLoadInfo", *pLoadInfo, characterInfoXMLFile, true))
+				{
+					Warning((TWarningCategory)7, TString("CharacterLoadInfo: Parse failed for %s file", characterInfoXMLFile));
+					DestroyLoadInfo(pLoadInfo);
+				}
+				else
+				{
+					g_CharacterLoadInfoCache.Add(*infoFilePath, pLoadInfo);
+					m_pLoadInfo = pLoadInfo;
+				}
+			}
+		}
+	}
+	if (m_pLoadInfo)
+	{
+		if (!m_pLoadInfo->m_capsuleFiles.IsEmpty())
+			m_pMesh->m_capsuleInfoFiles.Add(m_pLoadInfo->m_capsuleFiles);
+		if (!m_pBoneInfo && !m_pLoadInfo->m_customBoneInfoFile.IsEmpty())
+		{
+			if (!g_CharacterBoneInfoCache.Find(*m_pLoadInfo->m_customBoneInfoFile, m_pBoneInfo))
+			{
+				bool bFound = false;
+				TFileName characterBoneGroupXMLFile(m_pLoadInfo->m_customBoneInfoFile, LOWERCASE);
+				if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
+					IStandard->base.pIF->pRes->QueryResourceExists(characterBoneGroupXMLFile, RESOURCETYPE_BINARY_XML))
+				{
+					bFound = true;
+				}
+				else if (IStandard->base.pIF->pRes->QueryResourceExists(characterBoneGroupXMLFile, RESOURCETYPE_XML))
+				{
+					bFound = true;
+				}
+				if (bFound)
+				{
+					TCharacterBoneInfo* pBoneInfo = CreateBoneInfo();
+					if (!TXMLDataLoader::XML_Deserialize("CharacterBoneInfo", *pBoneInfo, characterBoneGroupXMLFile, true))
+					{
+						DestroyBoneInfo(pBoneInfo);
+					}
+					else
+					{
+						g_CharacterBoneInfoCache.Add(*m_pLoadInfo->m_customBoneInfoFile, pBoneInfo);
+						m_pBoneInfo = pBoneInfo;
+						pBoneInfo->PreCache();
+					}
+				}
+			}
+		}
+	}
+	IObject::Init();
+	Mem_PopCategory("Misc Char Assets");
+	if (!InitMinimal())
+		return false;
+	RegisterStreamingCharacter();
+	m_profile->Init();
+	m_dFadeSequence.Clear();
+	InitPhysics();
+	if (!InitScript())
+		return false;
+	FX_Init();
+	m_cineSaveInfo.bInitialized = false;
+	if (TGO::GetPlayer() == this)
+		SetupAIControllers();
+	if (TGO::Interface_DialogueEngine())
+		TGO::Interface_DialogueEngine()->InitializeSpeakerTag(this);
+	if (pBaseInformation)
+	{
+		if (pBaseInformation->m_dMeshData[m_MeshIdentifier].m_pDialogueTag)
+		{
+			m_speakerID = TIDString(*TString("IDS_SPEAKER_%s", pBaseInformation->m_dMeshData[m_MeshIdentifier].m_pDialogueTag));
+			m_pSpeakerName = IStandard->base.pIF->pStringTable->GetLocalText(m_speakerID, 0);
+		}
+		if (m_pSpeakerName.Length() == 0)
+		{
+			m_speakerID = TIDString(*TString("IDS_SPEAKER_%s", pBaseInformation->m_ScriptName));
+			m_pSpeakerName = IStandard->base.pIF->pStringTable->GetLocalText(m_speakerID, 0);
+		}
+	}
+	if (m_pMesh->m_pModel.IsPtrValid() && (!m_pMesh->m_pModel.CanBeStreamed() || m_pMesh->m_pModel.IsLoaded()))
+	{
+		m_pMesh->m_pModel->SetAsCharacter();
+		m_pMesh->m_pModel->AddToRenderList(TRndScene::GetDefaultWorldListID(), 0);
 
+		m_pMesh->m_pModel->AddStateFlag(0x2000000, 0);
+		if (Ghosted())
+			m_pMesh->m_pModel->SetVisible(false);
+		SpawnCapsules();
+		if (m_idsVariationName.IsEmpty())
+			m_idsVariationName = g_idsDefault;
+		static_cast<ICharacterVariationManager*>(ICharacterVariationManager::GetSingleton())->InitCharacterVariation(this);
+		static_cast<IWoundManager*>(IWoundManager::GetSingleton())->ResetCharacterWounds(this, false);
+	}
+	static_cast<IWoundManager*>(IWoundManager::GetSingleton())->InitCharacterWounds(this);
+	GetAI()->PostInitValidate(this);
+	if (!Ghosted())
+	{
+		Ghost();
+		UnGhost();
+	}
+	AI_Init();
+	if (!Mem_IsInLevelHeap() && m_pMesh)
+		m_pMesh->Update_Base(Mtx_GetWorld(), 0.01f, Render_GetScale(), m_vRndBoundOffset);
+	if (m_health.isDead || m_health.current <= 0.0 || m_isDeathInitiated)
+	{
+		Ghost();
+		SetDisabled(2);
+		InstantKill(NULL);
+	}
+	return true;
 
 
 
@@ -2825,179 +2997,7 @@ bool ICharacter::InitRequest() // FUNCTION: SHH 0x1051dd20
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 bool ICharacter::InitScriptMinimal() // FUNCTION: SHH 0x1051ee50
