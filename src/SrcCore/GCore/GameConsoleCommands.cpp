@@ -45,11 +45,11 @@ static inline TEInterface* IEngine()
 #include "CharScriptImplement.h"
 #include <stdio.h>
 #include "StdMem_util.h"
-
-
-
-
-
+#include "IInstancePtr.hpp"
+#include "IPickup.h"
+#include "IStatic.h"
+#include "IDynamicMesh.h"
+#include "IAnimatedMesh.h"
 
 
 
@@ -795,161 +795,161 @@ bool TConsoleCommandDelete::Execute(const TArray<TString>& dArgs) // FUNCTION: S
 
 
 
+bool TConsoleCommandSpawn::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014bc90
+{
+	if (dArgs.Length() < 2)
+	{
+		return true;
+	}
+
+	if (EqualsI(*dArgs[1], "-h"))
+	{
+		if (dArgs.Length() == 2)
+		{
+			return false;
+		}
+
+		IStandard->base.pIF->lpConsole->printf(TString("Valid child types of %s:", *dArgs[2]));
+
+		TString message;
+		TArray<TString> dList;
+
+		TTypeInfoPrim id = TGO::TypeIdFromString(*dArgs[2]);
+		if (id == TTypeInfoPrim())
+			id = TGO::TypeIdFromString(*TString("I%s", *dArgs[2]));
+
+		TGO::List_GetTypeNames(dList, id, false);
+		for (int i = 0; i < dList.Length() - 1; i++)
+		{
+			for (int j = i + 1; j < dList.Length(); j++)
+			{
+				if (dList[i] > dList[j])
+				{
+					TString temp = dList[i];
+					dList[i] = dList[j];
+					dList[j] = temp;
+				}
+			}
+		}
+
+
+		int base = 0;
+		TString line;
+
+
+		for (;;)
+		{
+			int column;
+			for (column = 0; column < 4 && base + column < dList.Length(); column++)
+			{
+				if (column == 0)
+					line = TString("  %-18s", *dList[column + base]);
+				else
+					line.Append(TString(" %-18s", *dList[column + base]));
+			}
+			IStandard->base.pIF->lpConsole->printf(line.GetBufPtr());
+
+			if (base + column == dList.Length())
+				break;
+
+			base += column;
+		}
+		IStandard->base.pIF->lpConsole->printf("");
+		return false;
+	}
+
+	TString instanceName("i%s", *dArgs[1]);
+
+	TScriptDef* pScriptDef = TInstanceManager::FindScriptDef(*instanceName);
+	if (!pScriptDef)
+	{
+		TArray<TTypeInfoPrim> dTypes;
+		dTypes.Add(GETID(IMesh));
+		dTypes.Add(GETID(ICharacter));
+
+		pScriptDef = TInstanceManager::FindEstimatedScriptDef(*instanceName, dTypes);
+	}
+
+	IInstance* pInstance = NULL;
+	if (pScriptDef)
+		pInstance = TInstanceManager::CreateInstance(pScriptDef->GetTypeInfo());
+
+	TString returnMsg;
+	bool bSuccess = false;
+
+	IObject* pObject = rtti_cast<IObject>(pInstance);
+
+	if (pObject)
+	{
+		ICharacter* pCharacter = rtti_cast<ICharacter>(pObject);
+		if (pCharacter && dArgs.Length() > 2)
+		{
+			pCharacter->m_MeshIdentifier = dArgs[2].ToInt();
+
+			if (dArgs.Length() > 3)
+				pCharacter->DynamicSpawnSetIndex(dArgs[3].ToInt());
+		}
+		if (dArgs.Length() > 2)
+		{
+			IPickup* pPickup = rtti_cast<IPickup>(pObject);
+			// The original never reads pPickup; /Od keeps the dead store.
+			IMesh* pMesh = rtti_cast<IStatic>(pObject);
+			if (!pMesh)
+				pMesh = rtti_cast<IDynamicMesh>(pObject);
+			if (!pMesh)
+				pMesh = rtti_cast<IAnimatedMesh>(pObject);
 
+			if (pMesh)
+			{
+				TGMMeshSpec* pSpec = NULL;
+				TGMMesh* pGMesh = NULL;
+				pMesh->Mesh_Get(pSpec, pGMesh);
+				pSpec->m_file = TFileName(*dArgs[2], LOWERCASE);
+			}
+		}
 
+		ICharacter* pPlayer = gGame->GetPrimaryCharacter();
+		TMatrix4 m = pPlayer ? pPlayer->Mtx_GetWorld() : TGO::GetCamera()->Mtx_GetWorld();
 
 
+		m.rl += m.rz * 36.0f;
+		m.rx = -m.rx;
+		m.rz = -m.rz;
 
+		if (rtti_cast<IPickup>(pObject))
+			m.rl.y += 48.0f;
 
+		pObject->Mtx_SetWorld(m, true);
 
+		IEngine()->pRes->BeginDebugLock();
+		bool bAdded = gGame->m_pManagerObject->Add_Dynamic(pObject, false, true);
+		IEngine()->pRes->EndDebugLock();
+		if (bAdded)
+		{
+			pObject->UnGhost();
+			returnMsg.Set("Spawned an instance of type '%s'.", pObject->GetScriptName());
+			bSuccess = true;
+		}
+		else
+		{
+			returnMsg.Set("Attempted and failed to spawn instance of type '%s'.", pObject->GetScriptName());
+		}
+	}
+	else
+	{
+		returnMsg.Set("Attempted and failed to spawn instance of type '%s'.", pScriptDef->m_szScript);
+	}
 
+	IStandard->base.pIF->lpConsole->printf(returnMsg);
 
+	TGO::UIMessage(returnMsg, false, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
 
 
+	return bSuccess;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 bool TConsoleCommandTestCondition::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014cbd0
