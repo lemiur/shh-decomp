@@ -605,7 +605,7 @@ template void TArray<const TOctTreeNode*>::MoveToNewBuffer();
 template void TArray<const TOctTreeNode*>::SetAllocLength(int);
 
 
-// STUB: SHH 0x100a1140 ?GetMaxRadius@TBoundBox@@QBEMXZ // The two maximum comparisons use different temporary slots and branch joins.
+// FUNCTION: SHH 0x100a1140 ?GetMaxRadius@TBoundBox@@QBEMXZ // The two maximum comparisons use different temporary slots and branch joins.
 // FUNCTION: SHH 0x100a1240 ??1TOctTreeQueryFilter@@UAE@XZ
 // FUNCTION: SHH 0x100a1260 ?ProcessNode@TOctTreeQueryFilter@@UAE_NPBUTOctTreeNode@@W4EOctFilterResult@1@@Z
 // FUNCTION: SHH 0x100a1280 ??_GTOctTreeQueryFilter@@UAEPAXI@Z

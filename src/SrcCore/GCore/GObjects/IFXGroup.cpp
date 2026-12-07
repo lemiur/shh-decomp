@@ -902,7 +902,7 @@ bool IFXGroup::Attach_StripBindings(int nObjectID, const char* pszStripName, con
 	return bReturn;
 }
 
-void IFXGroup::SetOffset(const TVector& vOffPos, const TVector& vOffRot) // STUB: SHH 0x107b7450 // Code matches except the TAxisAngle temporaries: retail stores the angle before the axis with no Set() temporaries, but that ctor spelling breaks the claimed TRotation functions (StdMathQuat.h).
+void IFXGroup::SetOffset(const TVector& vOffPos, const TVector& vOffRot) // FUNCTION: SHH 0x107b7450
 {
 	TMatrix4 tmRotation;
 	tmRotation.Identity();

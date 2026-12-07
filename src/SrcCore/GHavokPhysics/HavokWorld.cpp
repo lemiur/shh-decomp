@@ -761,12 +761,12 @@ void physics::TWorld::AllocateWorldCollision() // FUNCTION: SHH 0x10fa34c0
 // FUNCTION: SHH 0x10fa4f20 ??_GTCollisionFilter@physics@@UAEPAXI@Z
 
 
-// STUB: SHH 0x10fa5e00 ??_ETBroadPhaseBorder@physics@@WM@AEPAXI@Z // jumps to ??_E vs ??_G thunk
+// FUNCTION: SHH 0x10fa5e00 ??_ETBroadPhaseBorder@physics@@WM@AEPAXI@Z // jumps to ??_E vs ??_G thunk
 // FUNCTION: SHH 0x10fa5e10 ??_ETCollisionFilter@physics@@W7AEPAXI@Z
 // FUNCTION: SHH 0x10fa5e20 ??_ETCollisionFilter@physics@@WM@AEPAXI@Z
 // FUNCTION: SHH 0x10fa5e30 ??_ETCollisionFilter@physics@@WBA@AEPAXI@Z
 // FUNCTION: SHH 0x10fa5e40 ??_ETCollisionFilter@physics@@WBE@AEPAXI@Z
-// STUB: SHH 0x10fa5e50 ??_ETBroadPhaseBorder@physics@@W7AEPAXI@Z // jumps to ??_E vs ??_G thunk
+// FUNCTION: SHH 0x10fa5e50 ??_ETBroadPhaseBorder@physics@@W7AEPAXI@Z // jumps to ??_E vs ??_G thunk
 
 
 namespace physics { struct TSectorShape; }

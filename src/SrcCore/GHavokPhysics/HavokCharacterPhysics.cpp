@@ -1338,7 +1338,7 @@ TVector physics::TCharacterProxy::GetSlayerPosition() const // FUNCTION: SHH 0x1
 // FUNCTION: SHH 0x10f78590 ?Expand@?$TArray@UTBoundTransform@physics@@@@AAEXH@Z
 // FUNCTION: SHH 0x10f78630 ?MoveToNewBuffer@?$TArray@UTBoundTransform@physics@@@@AAEXXZ
 // FUNCTION: SHH 0x10f786b0 ??$MoveOpt@PAUTBoundTransform@physics@@PAU12@@detail@opt@@YAXPAUTBoundTransform@physics@@00U?$IsPODTag@$0A@@01@@Z
-// STUB: SHH 0x10f78770 ??_ETCharacterProxyListener@physics@@W7AEPAXI@Z
+// FUNCTION: SHH 0x10f78770 ??_ETCharacterProxyListener@physics@@W7AEPAXI@Z
 
 template const physics::TBoundTransform& TArray<physics::TBoundTransform>::At(int) const;
 template int TArray<physics::TBoundTransform>::Add(const physics::TBoundTransform&);

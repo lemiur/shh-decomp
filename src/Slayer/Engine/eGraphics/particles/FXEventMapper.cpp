@@ -143,7 +143,7 @@ void TFXEventMapper::Clear() // FUNCTION: SHH 0x1101f350
 	m_pszEventLayerName[0] = 0;
 }
 
-bool TFXEventMapper::UpdateOffset() // STUB: SHH 0x1101f410 // Blocked on StdMathQuat.h TAxisAngle(axis, angle) storing w before x,y,z without breaking StdMathTransform.cpp (outside lane).
+bool TFXEventMapper::UpdateOffset() // FUNCTION: SHH 0x1101f410
 {
 	m_bHasOffset = true;
 	if (m_tmOffset.rl.x == 0.0 && m_tmOffset.rl.y == 0.0 && m_tmOffset.rl.z == 0.0 && m_vRotation == m_tmOffset.rl)

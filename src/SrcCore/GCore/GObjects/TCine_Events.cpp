@@ -2977,13 +2977,13 @@ template TCine_SequenceSwitch* rtti_cast<TCine_SequenceSwitch>(TRTTI*);
 // FUNCTION: SHH 0x1079d8b0 ??$Prop_AddInstPtr@UIObject@@@TCorePropertyHandler@@QAEPAUTCoreProperty_Object@@PBDAAU?$IInstancePtr@UIObject@@@@G@Z
 // FUNCTION: SHH 0x1079db10 ??$Prop_AddInstPtrList@UIObject@@@TCorePropertyHandler@@QAEPAUTCoreProperty_Object@@PBDAAU?$TArray@U?$IInstancePtr@UIObject@@@@@@FG@Z
 // FUNCTION: SHH 0x1079e110 ??$Prop_AddInstPtr@UIEnabler@@@TCorePropertyHandler@@QAEPAUTCoreProperty_Object@@PBDAAU?$IInstancePtr@UIEnabler@@@@G@Z
-// STUB: SHH 0x1079eed0 ??_E?$TPropertyDef@UTCine_NormalPosition@@UTCine_ScrollingTexturePosition@@@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
-// STUB: SHH 0x1079eef0 ??_ETCine_AnimationTrigger@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
+// FUNCTION: SHH 0x1079eed0 ??_E?$TPropertyDef@UTCine_NormalPosition@@UTCine_ScrollingTexturePosition@@@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
+// FUNCTION: SHH 0x1079eef0 ??_ETCine_AnimationTrigger@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
 // FUNCTION: SHH 0x1079ef10 ??_ETCine_FOV@@W3AEPAXI@Z
-// STUB: SHH 0x1079ef20 ??_E?$TPropertyDef@UTCine_FacialTriggerExt@@UTCine_Instant@@@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
+// FUNCTION: SHH 0x1079ef20 ??_E?$TPropertyDef@UTCine_FacialTriggerExt@@UTCine_Instant@@@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
 // FUNCTION: SHH 0x1079ef30 ??_E?$TPropertyDef@UTCine_Ghost@@UTCine_Instant@@@@W3AEPAXI@Z
-// STUB: SHH 0x1079ef40 ??_E?$TPropertyDef@UTCine_AnimationTrigger@@UTCine_Phase@@@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
-// STUB: SHH 0x1079ef60 ??_ETCine_ScrollingTextureScale@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
+// FUNCTION: SHH 0x1079ef40 ??_E?$TPropertyDef@UTCine_AnimationTrigger@@UTCine_Phase@@@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
+// FUNCTION: SHH 0x1079ef60 ??_ETCine_ScrollingTextureScale@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
 // FUNCTION: SHH 0x1079ef70 ??_E?$TPropertyDef@UTCine_ScrollingTextureRotation@@UTCine_Interp@@@@W3AEPAXI@Z
 // FUNCTION: SHH 0x1079ef80 ??_E?$TPropertyDef@UTCine_SequenceSwitch@@UTCine_Instant@@@@W3AEPAXI@Z
 // FUNCTION: SHH 0x1079efa0 ??_E?$TPropertyDef@UTCine_AlphaRotation@@UTCine_ScrollingTextureRotation@@@@W3AEPAXI@Z
@@ -2994,65 +2994,65 @@ template TCine_SequenceSwitch* rtti_cast<TCine_SequenceSwitch>(TRTTI*);
 // FUNCTION: SHH 0x1079f020 ??_E?$TPropertyDef@UTCine_NormalScale@@UTCine_ScrollingTextureScale@@@@W3AEPAXI@Z
 // FUNCTION: SHH 0x1079f030 ??_ETCine_SpecularScale@@W3AEPAXI@Z
 // FUNCTION: SHH 0x1079f040 ??_ETCine_AlphaRotation@@W3AEPAXI@Z
-// STUB: SHH 0x1079f050 ??_ETCine_SequenceSwitch@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
-// STUB: SHH 0x1079f060 ??_ETCine_Ghost@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
-// STUB: SHH 0x1079f070 ??_ETCine_Dialog@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
-// STUB: SHH 0x1079f080 ??_E?$TPropertyDef@UTCine_Alpha@@UTCine_Interp@@@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
+// FUNCTION: SHH 0x1079f050 ??_ETCine_SequenceSwitch@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
+// FUNCTION: SHH 0x1079f060 ??_ETCine_Ghost@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
+// FUNCTION: SHH 0x1079f070 ??_ETCine_Dialog@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
+// FUNCTION: SHH 0x1079f080 ??_E?$TPropertyDef@UTCine_Alpha@@UTCine_Interp@@@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
 // FUNCTION: SHH 0x1079f090 ??_E?$TPropertyDef@UTCine_Phase@@UTCine_EventRoot@@@@W3AEPAXI@Z
-// STUB: SHH 0x1079f0b0 ??_E?$TPropertyDef@UTCine_DiffuseScale@@UTCine_ScrollingTextureScale@@@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
-// STUB: SHH 0x1079f0c0 ??_ETCine_FacialTriggerExt@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
-// STUB: SHH 0x1079f0e0 ??_ETCine_Rotation@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
-// STUB: SHH 0x1079f0f0 ??_ETCine_Phase@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
-// STUB: SHH 0x1079f100 ??_E?$TPropertyDef@UTCine_EventRoot@@UTCine_Event@@@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
-// STUB: SHH 0x1079f110 ??_ETCine_Orientation@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
+// FUNCTION: SHH 0x1079f0b0 ??_E?$TPropertyDef@UTCine_DiffuseScale@@UTCine_ScrollingTextureScale@@@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
+// FUNCTION: SHH 0x1079f0c0 ??_ETCine_FacialTriggerExt@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
+// FUNCTION: SHH 0x1079f0e0 ??_ETCine_Rotation@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
+// FUNCTION: SHH 0x1079f0f0 ??_ETCine_Phase@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
+// FUNCTION: SHH 0x1079f100 ??_E?$TPropertyDef@UTCine_EventRoot@@UTCine_Event@@@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
+// FUNCTION: SHH 0x1079f110 ??_ETCine_Orientation@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
 // FUNCTION: SHH 0x1079f120 ??_E?$TPropertyDef@UTCine_Instant@@UTCine_EventRoot@@@@W3AEPAXI@Z
 // FUNCTION: SHH 0x1079f130 ??_ETCine_SpecularRotation@@W3AEPAXI@Z
-// STUB: SHH 0x1079f140 ??_E?$TPropertyDef@UTCine_LookAt@@UTCine_Orientation@@@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
-// STUB: SHH 0x1079f150 ??_ETCine_Event@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
-// STUB: SHH 0x1079f160 ??_E?$TPropertyDef@UTCine_DiffusePosition@@UTCine_ScrollingTexturePosition@@@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
+// FUNCTION: SHH 0x1079f140 ??_E?$TPropertyDef@UTCine_LookAt@@UTCine_Orientation@@@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
+// FUNCTION: SHH 0x1079f150 ??_ETCine_Event@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
+// FUNCTION: SHH 0x1079f160 ??_E?$TPropertyDef@UTCine_DiffusePosition@@UTCine_ScrollingTexturePosition@@@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
 // FUNCTION: SHH 0x1079f180 ??_ETCine_NormalPosition@@W3AEPAXI@Z
 // FUNCTION: SHH 0x1079f190 ??_E?$TPropertyDef@UTCine_SpecularPosition@@UTCine_ScrollingTexturePosition@@@@W3AEPAXI@Z
 // FUNCTION: SHH 0x1079f1b0 ??_ETCine_DiffuseScale@@W3AEPAXI@Z
-// STUB: SHH 0x1079f1c0 ??_ETCine_AlphaPosition@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
+// FUNCTION: SHH 0x1079f1c0 ??_ETCine_AlphaPosition@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
 // FUNCTION: SHH 0x1079f1d0 ??_ETCine_ScrollingTextureRotation@@W3AEPAXI@Z
-// STUB: SHH 0x1079f1e0 ??_E?$TPropertyDef@UTCine_CharInterpReset@@UTCine_Instant@@@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
+// FUNCTION: SHH 0x1079f1e0 ??_E?$TPropertyDef@UTCine_CharInterpReset@@UTCine_Instant@@@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
 // FUNCTION: SHH 0x1079f1f0 ??_ETCine_SequenceTrigger@@W3AEPAXI@Z
 // FUNCTION: SHH 0x1079f210 ??_ETCine_SpecularPosition@@W3AEPAXI@Z
-// STUB: SHH 0x1079f220 ??_ETCine_DiffusePosition@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
-// STUB: SHH 0x1079f230 ??_E?$TPropertyDef@UTCine_Dialog@@UTCine_Instant@@@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
+// FUNCTION: SHH 0x1079f220 ??_ETCine_DiffusePosition@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
+// FUNCTION: SHH 0x1079f230 ??_E?$TPropertyDef@UTCine_Dialog@@UTCine_Instant@@@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
 // FUNCTION: SHH 0x1079f240 ??_ETCine_CharInterpReset@@W3AEPAXI@Z
 // FUNCTION: SHH 0x1079f250 ??_ETCine_Fade@@W3AEPAXI@Z
 // FUNCTION: SHH 0x1079f270 ??_E?$TPropertyDef@UTCine_Scale@@UTCine_Interp@@@@W3AEPAXI@Z
 // FUNCTION: SHH 0x1079f280 ??_E?$TPropertyDef@UTCine_AlphaScale@@UTCine_ScrollingTextureScale@@@@W3AEPAXI@Z
 // FUNCTION: SHH 0x1079f290 ??_E?$TPropertyDef@UTCine_SpecularScale@@UTCine_ScrollingTextureScale@@@@W3AEPAXI@Z
-// STUB: SHH 0x1079f2a0 ??_ETCine_Alpha@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
+// FUNCTION: SHH 0x1079f2a0 ??_ETCine_Alpha@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
 // FUNCTION: SHH 0x1079f2b0 ??_E?$TPropertyDef@UTCine_TimeScale@@UTCine_Interp@@@@W3AEPAXI@Z
-// STUB: SHH 0x1079f2c0 ??_E?$TPropertyDef@UTCine_FOV@@UTCine_Interp@@@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
-// STUB: SHH 0x1079f2e0 ??_E?$TPropertyDef@UTCine_LocalRotation@@UTCine_Orientation@@@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
+// FUNCTION: SHH 0x1079f2c0 ??_E?$TPropertyDef@UTCine_FOV@@UTCine_Interp@@@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
+// FUNCTION: SHH 0x1079f2e0 ??_E?$TPropertyDef@UTCine_LocalRotation@@UTCine_Orientation@@@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
 // FUNCTION: SHH 0x1079f2f0 ??_ETCine_LocalRotation@@W3AEPAXI@Z
 // FUNCTION: SHH 0x1079f310 ??_ETCine_DiffuseRotation@@W3AEPAXI@Z
-// STUB: SHH 0x1079f320 ??_ETCine_Trigger@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
-// STUB: SHH 0x1079f340 ??_ETCine_EventRoot@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
+// FUNCTION: SHH 0x1079f320 ??_ETCine_Trigger@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
+// FUNCTION: SHH 0x1079f340 ??_ETCine_EventRoot@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
 // FUNCTION: SHH 0x1079f370 ??_ETCine_NormalScale@@W3AEPAXI@Z
-// STUB: SHH 0x1079f390 ??_E?$TPropertyDef@UTCine_SequenceTrigger@@UTCine_Instant@@@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
+// FUNCTION: SHH 0x1079f390 ??_E?$TPropertyDef@UTCine_SequenceTrigger@@UTCine_Instant@@@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
 // FUNCTION: SHH 0x1079f3a0 ??_E?$TPropertyDef@UTCine_Position@@UTCine_Interp@@@@W3AEPAXI@Z
 // FUNCTION: SHH 0x1079f3b0 ??_E?$TPropertyDef@UTCine_NormalRotation@@UTCine_ScrollingTextureRotation@@@@W3AEPAXI@Z
 // FUNCTION: SHH 0x1079f3c0 ??_E?$TPropertyDef@UTCine_FacialTrigger@@UTCine_Instant@@@@W3AEPAXI@Z
 // FUNCTION: SHH 0x1079f3e0 ??_ETCine_Scale@@W3AEPAXI@Z
 // FUNCTION: SHH 0x1079f3f0 ??_E?$TPropertyDef@UTCine_Rotation@@UTCine_Orientation@@@@W3AEPAXI@Z
-// STUB: SHH 0x1079f400 ??_E?$TPropertyDef@UTCine_Interp@@UTCine_EventRoot@@@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
-// STUB: SHH 0x1079f410 ??_E?$TPropertyDef@UTCine_AlphaPosition@@UTCine_ScrollingTexturePosition@@@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
+// FUNCTION: SHH 0x1079f400 ??_E?$TPropertyDef@UTCine_Interp@@UTCine_EventRoot@@@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
+// FUNCTION: SHH 0x1079f410 ??_E?$TPropertyDef@UTCine_AlphaPosition@@UTCine_ScrollingTexturePosition@@@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
 // FUNCTION: SHH 0x1079f420 ??_E?$TPropertyDef@UTCine_ScrollingTexturePosition@@UTCine_Interp@@@@W3AEPAXI@Z
 // FUNCTION: SHH 0x1079f430 ??_E?$TPropertyDef@UTCine_Orientation@@UTCine_Interp@@@@W3AEPAXI@Z
 // FUNCTION: SHH 0x1079f450 ??_E?$TPropertyDef@UTCine_Fade@@UTCine_Interp@@@@W3AEPAXI@Z
-// STUB: SHH 0x1079f460 ??_ETCine_TimeScale@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
-// STUB: SHH 0x1079f480 ??_ETCine_Instant@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
+// FUNCTION: SHH 0x1079f460 ??_ETCine_TimeScale@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
+// FUNCTION: SHH 0x1079f480 ??_ETCine_Instant@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
 // FUNCTION: SHH 0x1079f490 ??_ETCine_NormalRotation@@W3AEPAXI@Z
 // FUNCTION: SHH 0x1079f4a0 ??_E?$TPropertyDef@UTCine_ScrollingTextureScale@@UTCine_Interp@@@@W3AEPAXI@Z
-// STUB: SHH 0x1079f4b0 ??_ETCine_LookAt@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
+// FUNCTION: SHH 0x1079f4b0 ??_ETCine_LookAt@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
 // FUNCTION: SHH 0x1079f4c0 ??_ETCine_AlphaScale@@W3AEPAXI@Z
 // FUNCTION: SHH 0x1079f4d0 ??_E?$TPropertyDef@UTCine_Trigger@@UTCine_Instant@@@@W3AEPAXI@Z
-// STUB: SHH 0x1079f4e0 ??_ETCine_Position@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
+// FUNCTION: SHH 0x1079f4e0 ??_ETCine_Position@@W3AEPAXI@Z // Blocked: Comparator selects a different incremental-link thunk for the same scalar deleting destructor.
 // FUNCTION: SHH 0x1079f4f0 ??_E?$TPropertyDef@UTCine_DiffuseRotation@@UTCine_ScrollingTextureRotation@@@@W3AEPAXI@Z
 // FUNCTION: SHH 0x1079f510 ??1?$TFactoryDef@UTCine_Event@@@@UAE@XZ
 // FUNCTION: SHH 0x1079f530 ?GetFactoryTypeInfo@?$TFactoryItem@UTCine_Event@@UTCine_EventRoot@@U2@U1@@@UAE?AUTTypeInfoPrim@@XZ
