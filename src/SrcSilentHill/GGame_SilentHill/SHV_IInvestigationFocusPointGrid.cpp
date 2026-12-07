@@ -200,25 +200,25 @@ void TXMLFocusPointGrid::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x
 	f.XML_ElementList("puzzles:FocusPointBlock", m_dFocusPointBlocks, INT_MAX);
 }
 
-bool TXMLFocusPointGrid::ValidateXMLData() // STUB: SHH 0x10e632a0 // Open. The nested duplicate-check loops still differ in the inline helper expansion and loop control flow.
+bool TXMLFocusPointGrid::ValidateXMLData() // FUNCTION: SHH 0x10e632a0
 {
 	for (int i = m_dFocusPointBlocks.Length() - 1; i >= 0; --i)
 	{
-		if (!m_dFocusPointBlocks.At(i).ValidateData(m_gridSizeX, m_gridSizeY))
+		if (!m_dFocusPointBlocks[i].ValidateData(m_gridSizeX, m_gridSizeY))
 			return false;
 	}
 
 	for (int i = m_dFocusPoints.Length() - 1; i >= 0; --i)
 	{
-		if (!m_dFocusPoints.At(i).ValidateData(m_gridSizeX, m_gridSizeY))
+		if (!m_dFocusPoints[i].ValidateData(m_gridSizeX, m_gridSizeY))
 			return false;
 
 		for (int j = m_dFocusPoints.Length() - 1; j >= 0 && m_bRequiresUniqueFocusPointName; --j)
 		{
 			if (i != j)
 			{
-				if ((m_dFocusPoints.At(i).CheckName(m_dFocusPoints.At(j)) && m_bRequiresUniqueFocusPointName)
-					|| m_dFocusPoints.At(i).CheckLocation(m_dFocusPoints.At(j)))
+				if ((!m_dFocusPoints[i].CheckName(m_dFocusPoints[j]) && m_bRequiresUniqueFocusPointName)
+					|| !m_dFocusPoints[i].CheckLocation(m_dFocusPoints[j]))
 					return false;
 			}
 		}
@@ -333,11 +333,11 @@ void TXMLFocusPointGrid::Clear() // FUNCTION: SHH 0x10e63b80
 	m_dFocusPointBlocks.Clear();
 }
 
-void TXMLFocusPointGrid::SetInvitation(TIDString invitation) // STUB: SHH 0x10e63bb0 // File-static ValidateName (0x10e63c50) sits inside retail map extent.
+void TXMLFocusPointGrid::SetInvitation(TIDString invitation) // FUNCTION: SHH 0x10e63bb0
 {
 	for (int i = m_dFocusPoints.Length() - 1; i >= 0; --i)
 	{
-		m_dFocusPoints.At(i).SetInvitation(invitation);
+		m_dFocusPoints[i].SetInvitation(invitation);
 	}
 }
 
