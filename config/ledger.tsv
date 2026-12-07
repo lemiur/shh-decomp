@@ -19960,7 +19960,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x1059d8f0	src/SrcCore/GCore/GObjects/ScriptFunc_AI.cpp	?AI_NotifyActionComplete@TScriptCharacter@scripting@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	67c948a32c43b75e
 0x1059d990	src/SrcCore/GCore/GObjects/ScriptFunc_AI.cpp	?AI_GetBrain@TScriptCharacter@scripting@@QAEAAUTAIBrain@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	17ec36044096c53e431fbbef4ffddeaa95b19cb3	55068004c8cb58c9
 0x1059dad0	src/SrcCore/GCore/GObjects/ScriptFunc_AI.cpp	?AI_GetAttributes@TScriptCharacter@scripting@@QAEAAUTAIAttributes@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	17ec36044096c53e431fbbef4ffddeaa95b19cb3	3241f0569eaa3340
-0x1059dc10	src/SrcCore/GCore/GObjects/ScriptFunc_AI.cpp	?AI_GetEvents@TScriptCharacter@scripting@@QAEAAUTAIEvents@@XZ	STUB	MISSING	0.00	0.00	0.00	-	36fef3b729fd4c60
+0x1059dc10	src/SrcCore/GCore/GObjects/ScriptFunc_AI.cpp	?AI_GetEvents@TScriptCharacter@scripting@@QAEAAUTAIEvents@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	6cc41719d0686ccde890e2ea675c6fb41ca2504c	91dcfe683d802763
 0x1059dd80	src/SrcCore/GCore/GObjects/ScriptFunc_AI.cpp	?AI_DirWorldToCharRel@TScriptCharacter@scripting@@QAEXAAUTVector@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	17ec36044096c53e431fbbef4ffddeaa95b19cb3	4e89a9c206ae8369
 0x1059dea0	src/SrcCore/GCore/GObjects/ScriptFunc_AI.cpp	?AI_DirCharRelToWorld@TScriptCharacter@scripting@@QAEXAAUTVector@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	cc4b66dd3478acbb1cf96b0ed7fa279891f87039	870e4604e5924699
 0x1059df80	src/SrcCore/GCore/GObjects/ScriptFunc_AI.cpp	?AI_PressMovementWorld@TScriptCharacter@scripting@@QAEXABUTVector@@M_N@Z	FUNCTION	MATCH	100.00	100.00	100.00	17ec36044096c53e431fbbef4ffddeaa95b19cb3	ee533371b64482f7
@@ -20095,7 +20095,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x105a61b0	src/SrcCore/GCore/GObjects/ScriptFunc_Animation.cpp	?Target_GetLastReactionPowerLevel@TScriptCharacter@scripting@@QAEHH@Z	STUB	DIFF	97.67	97.67	97.67	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	011623b888b2d4ba
 0x105a6210	src/SrcCore/GCore/GObjects/ScriptFunc_Animation.cpp	?CurState@TScriptCharacter@scripting@@QAE_NPBD@Z	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	fceadbbaf39ce380
 0x105a6230	src/SrcCore/GCore/GObjects/ScriptFunc_Animation.cpp	?Target_CurState@TScriptCharacter@scripting@@QAE_NPBD@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	ab29dacb9c6ae537
-0x105a6280	src/SrcCore/GCore/GObjects/ScriptFunc_Animation.cpp	?Rotate_TowardsFacing@TScriptCharacter@scripting@@QAEXABUTVector@@M_N1@Z	STUB	DIFF	95.30	95.30	95.30	39d53b8d0545350813f33ba648cc265eeb192c25	9b36a8301f570738
+0x105a6280	src/SrcCore/GCore/GObjects/ScriptFunc_Animation.cpp	?Rotate_TowardsFacing@TScriptCharacter@scripting@@QAEXABUTVector@@M_N1@Z	FUNCTION	MATCH	100.00	100.00	100.00	6cc41719d0686ccde890e2ea675c6fb41ca2504c	8771b0caa8a4eba6
 0x105a6360	src/SrcCore/GCore/GObjects/ScriptFunc_Animation.cpp	?Rotate_FaceTarget@TScriptCharacter@scripting@@QAE_NHMHM@Z	FUNCTION	MATCH	100.00	100.00	100.00	fb66ccf388bc51264030fcb3256a047c4ed1ce7e	16a0dcdca19f50b1
 0x105a6960	src/SrcCore/GCore/GObjects/ScriptFunc_Animation.cpp	?Rotate_FaceTargetNowWithMaxRotation_tm@TScriptCharacter@scripting@@QAE_NHMMHM@Z	FUNCTION	MATCH	100.00	100.00	100.00	fb66ccf388bc51264030fcb3256a047c4ed1ce7e	36154b4e0264dbdc
 0x105a7030	src/SrcCore/GCore/GObjects/ScriptFunc_Animation.cpp	?Rotate@TScriptCharacter@scripting@@QAE_NM@Z	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	6d83a3f9cbb2132f
@@ -20443,8 +20443,8 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x105bf460	src/SrcCore/GCore/GObjects/ScriptFunc_Input.cpp	?grCtrl_Z@TScriptCharacter@scripting@@QAEMH@Z	FUNCTION	MATCH	100.00	100.00	100.00	17ec36044096c53e431fbbef4ffddeaa95b19cb3	df97521872a54a40
 0x105bf6b0	src/SrcCore/GCore/GObjects/ScriptFunc_Input.cpp	?grCtrl_CameraX@TScriptCharacter@scripting@@QAEMH@Z	FUNCTION	MATCH	100.00	100.00	100.00	17ec36044096c53e431fbbef4ffddeaa95b19cb3	11ed3548ad3a3934
 0x105bf710	src/SrcCore/GCore/GObjects/ScriptFunc_Input.cpp	?grCtrl_CameraZ@TScriptCharacter@scripting@@QAEMH@Z	FUNCTION	MATCH	100.00	100.00	100.00	17ec36044096c53e431fbbef4ffddeaa95b19cb3	a5cb8cd003cdaf39
-0x105bf770	src/SrcCore/GCore/GObjects/ScriptFunc_Input.cpp	?grCtrl_Speed@TScriptCharacter@scripting@@QAEMH@Z	STUB	MISSING	0.00	0.00	0.00	-	06f297259fcb829a
-0x105bf930	src/SrcCore/GCore/GObjects/ScriptFunc_Input.cpp	?grCtrl_CameraSpeed@TScriptCharacter@scripting@@QAEMH@Z	STUB	MISSING	0.00	0.00	0.00	-	fe789bbf7eeec706
+0x105bf770	src/SrcCore/GCore/GObjects/ScriptFunc_Input.cpp	?grCtrl_Speed@TScriptCharacter@scripting@@QAEMH@Z	FUNCTION	MATCH	100.00	100.00	100.00	6cc41719d0686ccde890e2ea675c6fb41ca2504c	36e78e52a4861467
+0x105bf930	src/SrcCore/GCore/GObjects/ScriptFunc_Input.cpp	?grCtrl_CameraSpeed@TScriptCharacter@scripting@@QAEMH@Z	FUNCTION	MATCH	100.00	100.00	100.00	6cc41719d0686ccde890e2ea675c6fb41ca2504c	e61bc08b3388d783
 0x105bfb50	src/SrcCore/GCore/GObjects/ScriptFunc_Input.cpp	?PlayRumble@TScriptCharacter@scripting@@QAEXPBDMMM_NM@Z	FUNCTION	MATCH	100.00	100.00	100.00	90059a16f85b444d7a480f8286e64494815e2f22	5e174b0e3622676f
 0x105bfbe0	src/SrcCore/GCore/GObjects/ScriptFunc_Input.cpp	?StopRumble@TScriptCharacter@scripting@@QAEXPBD@Z	FUNCTION	MATCH	100.00	100.00	100.00	90059a16f85b444d7a480f8286e64494815e2f22	83289f8210d8ad43
 0x105bfc30	src/SrcCore/GCore/GObjects/ScriptFunc_Input.cpp	?RumbleConstant@TScriptCharacter@scripting@@QAEXMIMIMI@Z	FUNCTION	MATCH	100.00	100.00	100.00	81b11cf8c705b5328442bf753cf7bbe035c02f7b	146cc78258fceb20
@@ -73383,7 +73383,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x11067a40	src/Slayer/Engine/eGraphics/material/RndMaterial.cpp	?DepthTest_Set@TRndDriver@@SAXII@Z	FUNCTION	MATCH	100.00	100.00	100.00	622aaf845d55e8bad39a0b6b0e4b53c063c5c970	152a25561007c72f
 0x11067bf0	src/Slayer/Engine/eGraphics/material/RndMaterial.cpp	?BlendFunc_Set@TRndDriver@@SAXIIIIII@Z	STUB	MISSING	0.00	0.00	0.00	-	a00df1f95efb9b9c
 0x11067e90	src/Slayer/Engine/eGraphics/material/RndMaterial.cpp	?AlphaFunc_Set@TRndDriver@@SAXIM@Z	STUB	MISSING	0.00	0.00	0.00	-	10fcbce7a9cd0ba3
-0x11067fa0	src/Slayer/Engine/eGraphics/material/RndMaterial.cpp	?CullMode_Set@TRndDriver@@SAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	3b8da91f9ef89a5d6823536458fc8835c987b5e9	097431d70531ac98
+0x11067fa0	src/Slayer/Engine/eGraphics/material/RndMaterial.cpp	?CullMode_Set@TRndDriver@@SAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	3b8da91f9ef89a5d6823536458fc8835c987b5e9	b4dd0261d8dc5bab
 0x11068050	src/Slayer/Engine/eGraphics/material/RndMaterial.cpp	?ZBias_Set@TRndDriver@@SAXMM@Z	STUB	MISSING	0.00	0.00	0.00	-	9c770a84dd265df6
 0x11068190	src/Slayer/Engine/eGraphics/material/RndMaterial.cpp	?SetTexture2D@TRndMaterial@@SAXIPAUTRndTexture@@W4TRndUVAddressType@@1@Z	STUB	DIFF	99.69	99.69	99.69	622aaf845d55e8bad39a0b6b0e4b53c063c5c970	4d6ebc123d8e273e
 0x11068330	src/Slayer/Engine/eGraphics/material/RndMaterial.cpp	?SetSamplerState@TRndDriver@@SAXIW4TRndSamplerState@@H@Z	FUNCTION	MATCH	100.00	100.00	100.00	622aaf845d55e8bad39a0b6b0e4b53c063c5c970	4ee1fee9d950f3dd
@@ -73606,7 +73606,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x11074f10	src/Slayer/Engine/eGraphics/material/RndTextureOperator_BlendBlit.cpp	?PopCurrent@TRndCameraState@@SAXXZ	FUNCTION	MATCH	100.00	100.00	100.00	2dcf333e2d58d062869f9cdd72ff68b9f8b02eed	6471eb54000a729a
 0x11074f80	src/Slayer/Engine/eGraphics/material/RndTextureOperator_BlendBlit.cpp	?SetRenderTarget@TRndCameraState@@SAXABUTRndFrameBuffer@@_N@Z	FUNCTION	MATCH	100.00	100.00	100.00	2dcf333e2d58d062869f9cdd72ff68b9f8b02eed	fb05e61462e8c406
 0x11075120	src/Slayer/Engine/eGraphics/material/RndTextureOperator_BlendBlit.cpp	?SetViewport@TRndCameraState@@SAXABUTRectangle@@_NMM@Z	FUNCTION	MATCH	100.00	100.00	100.00	2dcf333e2d58d062869f9cdd72ff68b9f8b02eed	afa5aff82ab374d4
-0x11075230	src/Slayer/Engine/eGraphics/material/RndTextureOperator_BlendBlit.cpp	?ColorWrite_Set@TRndDriver@@SAXII@Z	FUNCTION	MATCH	100.00	100.00	100.00	07c701780dc6ac2b9674a7d41ab7e21f45b824ee	fdefd3925df57143
+0x11075230	src/Slayer/Engine/eGraphics/material/RndTextureOperator_BlendBlit.cpp	?ColorWrite_Set@TRndDriver@@SAXII@Z	FUNCTION	MATCH	100.00	100.00	100.00	07c701780dc6ac2b9674a7d41ab7e21f45b824ee	86e7dba9e87d5439
 0x11075420	src/Slayer/Engine/eGraphics/material/RndTextureOperator_BlendBlit.cpp	?SetRenderTarget@TRndFrameBuffer@@QAEXIPAUTRndTexture@@IW4eRndCubeFaceID@@_N@Z	FUNCTION	MATCH	100.00	100.00	100.00	2dcf333e2d58d062869f9cdd72ff68b9f8b02eed	a71944258352baa7
 0x11075540	src/Slayer/Engine/eGraphics/material/RndTextureOperator_BlendBlit.cpp	?SetPixelShaderConstant@TRndDriver@@SAXIPBMHHH@Z	FUNCTION	MATCH	100.00	100.00	100.00	2dcf333e2d58d062869f9cdd72ff68b9f8b02eed	4c5b47a61de86ff0
 0x110755a0	src/Slayer/Engine/eGraphics/material/RndTextureOperator_BlendBlit.cpp	?GetFrameBufferDimension@TRndDriver@@SA_NAAI0@Z	FUNCTION	MATCH	100.00	100.00	100.00	2dcf333e2d58d062869f9cdd72ff68b9f8b02eed	aec79fe73400c8ef
