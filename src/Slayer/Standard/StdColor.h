@@ -143,7 +143,7 @@ inline TRGB::TRGB(const TColor& tcColor)
 	Set(tcColor);
 }
 
-inline TRGB::TRGB(const TRGBA& source) // FUNCTION: SHH 0x10eba7e0
+inline TRGB::TRGB(const TRGBA& source)
 {
 	r = source.r;
 	g = source.g;
