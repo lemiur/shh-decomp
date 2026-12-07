@@ -1276,7 +1276,7 @@ void TConsole::SetExtent(int w, int h) // FUNCTION: SHH 0x10f4ff30
 
 
 
-void TConsole::GetMeasures() // STUB: SHH 0x10f50020
+void TConsole::GetMeasures() // FUNCTION: SHH 0x10f50020
 {
 	TRectangle rc;
 	GetClientRect(&rc);

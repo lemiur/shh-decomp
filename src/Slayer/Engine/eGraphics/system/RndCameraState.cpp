@@ -732,7 +732,7 @@ unsigned int TRndCameraState::GetViewportProjectionFudgeMatrix(TMatrix4x4& fudge
 }
 
 
-void TRndCameraState::UpdateInternal() // STUB: SHH 0x11144f40
+void TRndCameraState::UpdateInternal() // FUNCTION: SHH 0x11144f40
 {
 	if (s_hwDirty & 0x23)
 	{

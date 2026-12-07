@@ -454,7 +454,7 @@ void _UI::TUIControllerInterpolationTimer::GetOptions(TOptionsList& aOptionsList
 
 
 
-void _UI::TUIControllerInterpolationTimer::Tick(float elapsed) // STUB: SHH 0x107ea840
+void _UI::TUIControllerInterpolationTimer::Tick(float elapsed) // FUNCTION: SHH 0x107ea840
 {
 	TUIControllerTimer::Tick(elapsed);
 	if (!IsTriggered())

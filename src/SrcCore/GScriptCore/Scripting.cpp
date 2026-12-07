@@ -938,7 +938,7 @@ void TSequence::RunCharEventManagers(TScriptCharacter* c, int startFrame, int en
 }
 
 
-void TSequence::Tick(TScriptCharacter* c, int sequenceSlot, TAnimFrameManager& frameManager, float& elapsed) // STUB: SHH 0x111a6dc0
+void TSequence::Tick(TScriptCharacter* c, int sequenceSlot, TAnimFrameManager& frameManager, float& elapsed) // FUNCTION: SHH 0x111a6dc0
 {
 	if (GetSequenceDuration() <= 0.0)
 		elapsed = 0.0f;
@@ -1048,7 +1048,7 @@ void TSequence::Tick(TScriptCharacter* c, int sequenceSlot, TAnimFrameManager& f
 }
 
 
-void TSequence::SequenceEditorTick(TScriptCharacter* c, int sequenceSlot, TAnimFrameManager& frameManager, float& elapsed) // STUB: SHH 0x111a7340
+void TSequence::SequenceEditorTick(TScriptCharacter* c, int sequenceSlot, TAnimFrameManager& frameManager, float& elapsed) // FUNCTION: SHH 0x111a7340
 {
 	if (GetSequenceDuration() <= 0.0)
 		elapsed = 0.0f;
