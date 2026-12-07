@@ -1381,12 +1381,12 @@ TCinematic::TCinematic(const TCinematic& aCinematic) // FUNCTION: SHH 0x107a64a0
 
 
 
-TCinematic::~TCinematic() // STUB: SHH 0x107a6f10
+TCinematic::~TCinematic() // FUNCTION: SHH 0x107a6f10
 {
 	int i = m_aCineListList.Length();
 	while (i--)
 	{
-		TCineList* pList = m_aCineListList.At(i);
+		TCineList* pList = m_aCineListList[i];
 		TCineList::TEventIterator iEvent = pList->Begin();
 		while (iEvent != pList->End())
 		{
@@ -1900,14 +1900,14 @@ void TCinematic::ApplyPosition(TCine_Position& aCinePosition) // FUNCTION: SHH 0
 	}
 }
 
-TCine_Event* TCinematic::GetSimilarEvent(TCine_Event* pEvent, TCinematic::EEventOrder eOrder) // STUB: SHH 0x107a88d0
+TCine_Event* TCinematic::GetSimilarEvent(TCine_Event* pEvent, TCinematic::EEventOrder eOrder) // FUNCTION: SHH 0x107a88d0
 {
 	TCine_Event* pReturn = 0;
 	if (!pEvent->IsInstantEvent())
 	{
 		for (int i = 0, nCount = m_aCineListList.Length(); i < nCount; ++i)
 		{
-			TCineList* pList = m_aCineListList.At(i);
+			TCineList* pList = m_aCineListList[i];
 			if (!pList->IsEmpty() && pList->IsValidType(pEvent->GetEventType()))
 			{
 				TCineList::TEventIterator iEvent = pList->GetFirstEvent(pEvent->m_fTime);
@@ -3113,4 +3113,4 @@ CINE_UPDATEMODE TCinematic::GetOrientationUpdateMode() // FUNCTION: SHH 0x107ab3
 // FUNCTION: SHH 0x107b0840 ?At@?$TArray@PAUTCineList@@@@QAEAAPAUTCineList@@H@Z
 // FUNCTION: SHH 0x107b0930 ?At@?$TArray@PAUTCineList@@@@QBEABQAUTCineList@@H@Z
 // FUNCTION: SHH 0x107b0a20 ?Erase@?$TArray@PAUTCineList@@@@QAEXPAPAUTCineList@@0@Z
-// FUNCTION: SHH 0x107b0b00 ?Expand@?$TArray@PAUTCineList@@@@AAEXH@Z
+// FUNCTION: SHH 0x107b0b00 ?Expand@?$TArray@PAUTCineList@@@@AAEXH@Z
