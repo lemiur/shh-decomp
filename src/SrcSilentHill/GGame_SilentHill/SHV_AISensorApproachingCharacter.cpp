@@ -38,7 +38,7 @@
 
 
 
-bool TAISensorApproachingCharacter::UpdateSensor() // STUB: SHH 0x10df8f50 // VC8 inlines TVector::Normal() at both sites while retail calls ?Normal@TVector@@QBE?AU1@XZ; rest of body matches
+bool TAISensorApproachingCharacter::UpdateSensor() // FUNCTION: SHH 0x10df8f50
 {
 
 
@@ -77,7 +77,7 @@ bool TAISensorApproachingCharacter::UpdateSensor() // STUB: SHH 0x10df8f50 // VC
 			TVector vEnemyToUs = m_pAI->GetPosition() - pEnemy->Mtx_GetPosition();
 			TVector vEnemyTravelDir = bMoving ? vCharVelocity.Normal() : pEnemy->Mtx_GetWorld().rz;
 			TVector vEnemyToUsDir = vEnemyToUs.Normal();
-			bool bFacingUs = (vEnemyToUsDir ^ vEnemyTravelDir) > 0.4f;
+			bool bFacingUs = (vEnemyTravelDir ^ vEnemyToUsDir) > 0.4f;
 
 			bool bTargetingUs = pEnemy->GetAI()->GetBrain()->Get_TargetType() == TARGET_Character &&
 				pEnemy->GetAI()->GetBrain()->Get_TargetObject() == m_pAI->GetHOBJECT();
