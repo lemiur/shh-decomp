@@ -437,6 +437,8 @@ inline void hkThreadMemory::operator delete(void* p)
 	hkSystemFree(p);
 }
 inline float hkVector4::lengthInverse3() const { float len = m_quad.m128_f32[0] * m_quad.m128_f32[0] + m_quad.m128_f32[1] * m_quad.m128_f32[1] + m_quad.m128_f32[2] * m_quad.m128_f32[2]; return len ? float(1.0f / sqrtf(len)) : 0.0f; }
+inline float hkVector4::lengthInverse4() const { float len = m_quad.m128_f32[0] * m_quad.m128_f32[0] + m_quad.m128_f32[1] * m_quad.m128_f32[1] + m_quad.m128_f32[2] * m_quad.m128_f32[2] + m_quad.m128_f32[3] * m_quad.m128_f32[3]; return len ? float(1.0f / sqrtf(len)) : 0.0f; } // FUNCTION: SHH 0x10f9a300 ?lengthInverse4@hkVector4@@QBEMXZ
+inline float hkVector4::length3() const { return sqrtf(m_quad.m128_f32[0] * m_quad.m128_f32[0] + m_quad.m128_f32[1] * m_quad.m128_f32[1] + m_quad.m128_f32[2] * m_quad.m128_f32[2]); } // FUNCTION: SHH 0x10f86810 ?length3@hkVector4@@QBEMXZ
 template <class T>
 class hkThreadLocalData
 {

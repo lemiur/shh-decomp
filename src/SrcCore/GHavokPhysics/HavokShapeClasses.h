@@ -31,7 +31,18 @@ public:
 class hkpTriangleShape : public hkpConvexShape
 {
 public:
-	hkpTriangleShape(const hkVector4& v0, const hkVector4& v1, const hkVector4& v2, float radius = hkConvexShapeDefaultRadius);
+	hkpTriangleShape(const hkVector4& v0, const hkVector4& v1, const hkVector4& v2, float radius = hkConvexShapeDefaultRadius) // FUNCTION: SHH 0x10fa0200 ??0hkpTriangleShape@@QAE@ABVhkVector4@@00M@Z
+		: hkpConvexShape(HK_SHAPE_TRIANGLE, radius)
+	{
+		m_vertexA = v0;
+		m_vertexB = v1;
+		m_vertexC = v2;
+		m_weldingInfo = 0;
+		m_weldingType = 6; // HK_WELDING_TYPE_ANTIPARALLEL
+		m_extrusion.setZero4();
+		m_isExtruded = 0; // retail stores this after the extrusion
+	}
+	virtual int calcSizeForSpu(const CalcSizeForSpuInput&, int) const { return 0x60; } // FUNCTION: SHH 0x10fa0520 ?calcSizeForSpu@hkpTriangleShape@@UBEHABUCalcSizeForSpuInput@hkpShape@@H@Z
 
 	unsigned short m_weldingInfo; /* +0x014 */
 	unsigned char m_weldingType; /* +0x016 */
@@ -180,7 +191,7 @@ public:
 	virtual float getMaximumProjection(const hkVector4&) const;
 	virtual void castRayWithCollector(const struct hkpShapeRayCastInput&, const hkpCdBody&, class hkpRayHitCollector&) const;
 	virtual const hkpShapeContainer* getContainer() const;
-	virtual int calcSizeForSpu(const void*, int) const;
+	virtual int calcSizeForSpu(const CalcSizeForSpuInput&, int) const;
 	virtual void getAabbImpl(const hkTransform&, float, hkAabb&) const;
 	virtual hkBool castRayImpl(const struct hkpShapeRayCastInput&, struct hkpShapeRayCastOutput&) const;
 	virtual void addSubpart(const Subpart& part);

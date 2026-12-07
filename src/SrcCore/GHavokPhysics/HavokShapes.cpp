@@ -274,8 +274,12 @@ template void hkArray<hkVector4>::pushBack(const hkVector4&);
 // FUNCTION: SHH 0x10fa08f0 ??$InstantiateHavokClass@VhkpConvexTransformShape@@PAVhkpConvexShape@@VhkTransform@@@factory@physics@@YAPAVhkpConvexTransformShape@@AAPAVhkpConvexShape@@AAVhkTransform@@@Z
 // FUNCTION: SHH 0x10fa09b0 ??3hkpConvexTransformShape@@SAXPAX@Z
 // FUNCTION: SHH 0x10f9f4d0 ??1hkGeometry@@QAE@XZ
-// STUB: SHH 0x10fa0130 ??$InstantiateHavokClass@VhkpTriangleShape@@VhkVector4@@V2@V2@@factory@physics@@YAPAVhkpTriangleShape@@AAVhkVector4@@00@Z // Frame 0x14 vs 0x24 (hkpTriangleShape inline ctor)
+// FUNCTION: SHH 0x10fa0130 ??$InstantiateHavokClass@VhkpTriangleShape@@VhkVector4@@V2@V2@@factory@physics@@YAPAVhkpTriangleShape@@AAVhkVector4@@00@Z
 // FUNCTION: SHH 0x10fa0590 ??$InstantiateHavokClass@VhkpConvexVerticesShape@@UhkStridedVertices@@V?$hkArray@VhkVector4@@@@@factory@physics@@YAPAVhkpConvexVerticesShape@@AAUhkStridedVertices@@AAV?$hkArray@VhkVector4@@@@@Z
 // FUNCTION: SHH 0x10fa0650 ??$InstantiateHavokClass@VhkpMeshShape@@@factory@physics@@YAPAVhkpMeshShape@@XZ
 // FUNCTION: SHH 0x10fa0710 ??$InstantiateHavokClass@UhkGeometry@@@factory@physics@@YAPAUhkGeometry@@XZ
 // FUNCTION: SHH 0x10fa0a40 ?releaseMemory@?$hkArray@UTriangle@hkGeometry@@@@IAEXXZ
+// FUNCTION: SHH 0x10fa0430 ??_GhkpShape@@UAEPAXI@Z
+// FUNCTION: SHH 0x10fa0480 ??_EhkpSphereRepShape@@UAEPAXI@Z
+// FUNCTION: SHH 0x10fa04d0 ??_EhkpConvexShape@@UAEPAXI@Z
+// FUNCTION: SHH 0x10fa0540 ??_EhkpTriangleShape@@UAEPAXI@Z
