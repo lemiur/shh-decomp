@@ -135,6 +135,152 @@ const char* IPointSpline::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10ea87b0
 	return "pointspline";
 }
 
+void IPointSpline::SlayEd_DrawSpline(TArray<TInstRenderData*>& dList) // STUB: SHH 0x10ea87c0 // Every instruction equal except /Ob1 budget: retail calls TRGB(const TRGBA&) at the last three links, ours at two.
+{
+	if (!m_pNextPoint)
+		return;
+	bool First = true;
+	TArray<TStrippedIPointSpline> dControlPoints;
+	TArray<IObject*> dVisited;
+	TStrippedIPointSpline startPoint;
+	TMatrix4 matWorld = Mtx_GetWorld();
+	startPoint.m_position = matWorld.rl + (matWorld.rl - m_pNextPoint->Mtx_GetPosition());
+	startPoint.m_up = matWorld.ry;
+	startPoint.m_deviationRight = m_deviationRight;
+	startPoint.m_deviationLeft = m_deviationLeft;
+	startPoint.m_deviationUp = m_deviationUp;
+	startPoint.m_deviationDown = m_deviationDown;
+	startPoint.m_bLinear = m_bLinear;
+	dControlPoints.Add(startPoint);
+	startPoint.m_position = Mtx_GetPosition();
+	dControlPoints.Add(startPoint);
+	dVisited.Add(this);
+	IPointSpline* pPoint = m_pNextPoint;
+	while (pPoint && pPoint->m_pNextPoint)
+	{
+		if (dVisited.Contains(pPoint))
+			break;
+		if (pPoint->m_bNextPointIsNewSpline)
+		{
+			pPoint->m_pNextPoint->SlayEd_DrawSpline(dList);
+			pPoint->m_pNextPoint->m_bForceDraw = false;
+			break;
+		}
+		else
+		{
+			dVisited.Add(pPoint);
+			TStrippedIPointSpline controlPoint;
+			controlPoint.m_position = pPoint->Mtx_GetPosition();
+			controlPoint.m_up = pPoint->Mtx_GetWorld().ry;
+			controlPoint.m_bLinear = pPoint->m_bLinear;
+			controlPoint.m_deviationRight = pPoint->m_deviationRight;
+			controlPoint.m_deviationLeft = pPoint->m_deviationLeft;
+			controlPoint.m_deviationUp = pPoint->m_deviationUp;
+			controlPoint.m_deviationDown = pPoint->m_deviationDown;
+			dControlPoints.Add(controlPoint);
+			pPoint = pPoint->m_pNextPoint;
+		}
+	}
+	TStrippedIPointSpline lastPoint;
+	lastPoint.m_position = pPoint->Mtx_GetPosition();
+	lastPoint.m_up = pPoint->Mtx_GetWorld().ry;
+	lastPoint.m_bLinear = pPoint->m_bLinear;
+	lastPoint.m_deviationRight = pPoint->m_deviationRight;
+	lastPoint.m_deviationLeft = pPoint->m_deviationLeft;
+	lastPoint.m_deviationDown = pPoint->m_deviationDown;
+	lastPoint.m_deviationUp = pPoint->m_deviationUp;
+	dControlPoints.Add(lastPoint);
+	int num = dControlPoints.Length();
+	TStrippedIPointSpline endPoint;
+	endPoint.m_position = dControlPoints[num - 1].m_position + (dControlPoints[num - 1].m_position - dControlPoints[num - 2].m_position);
+	endPoint.m_up = dControlPoints[num - 1].m_up;
+	endPoint.m_bLinear = false;
+	endPoint.m_deviationRight = dControlPoints.At(num - 1).m_deviationRight;
+	endPoint.m_deviationLeft = dControlPoints.At(num - 1).m_deviationLeft;
+	endPoint.m_deviationDown = dControlPoints.At(num - 1).m_deviationDown;
+	endPoint.m_deviationUp = dControlPoints.At(num - 1).m_deviationUp;
+	dControlPoints.Add(endPoint);
+
+	num = dControlPoints.Length() - 3;
+	float increment = m_renderIncrement;
+	TRGBA SplineColor(1.0f, 1.0f, 0.0f, 1.0f);
+	TRGBA VolumeColor(1.0f, 0.0f, 1.0f, 0.0f);
+	TRGBA UpColor(1.0f, 1.0f, 0.0f, 1.0f);
+	TVector lastSplinePos, lastUpperRightPos, lastUpperLeftPos, lastLowerRightPos, lastLowerLeftPos;
+	float velocity;
+	float t = 0.0f;
+	while (t <= num)
+	{
+		if (t == num)
+			t -= 0.01f;
+		unsigned int seg = (unsigned int)t;
+		float segtime = t - seg;
+		TMatrix4 mat;
+		if (dControlPoints[seg + 1].m_bLinear)
+		{
+			mat.Set(
+				SplineCRMatrix3(segtime,
+					dControlPoints[seg].m_position, dControlPoints[seg + 1].m_position,
+					dControlPoints[seg + 2].m_position, dControlPoints[seg + 3].m_position,
+					velocity, g_vY),
+				dControlPoints[seg + 1].m_position + (dControlPoints[seg + 2].m_position - dControlPoints[seg + 1].m_position) * segtime);
+		}
+		else
+		{
+			mat = SplineCRMatrix4(segtime,
+				dControlPoints[seg].m_position, dControlPoints[seg + 1].m_position,
+				dControlPoints[seg + 2].m_position, dControlPoints[seg + 3].m_position,
+				dControlPoints[seg].m_up, dControlPoints[seg + 1].m_up,
+				dControlPoints[seg + 2].m_up, dControlPoints[seg + 3].m_up,
+				velocity);
+		}
+		float DeviationUp = SplineCRInterp(segtime, dControlPoints[seg].m_deviationUp, dControlPoints[seg + 1].m_deviationUp,
+			dControlPoints[seg + 2].m_deviationUp, dControlPoints[seg + 3].m_deviationUp);
+		float DeviationRight = SplineCRInterp(segtime, dControlPoints[seg].m_deviationRight, dControlPoints[seg + 1].m_deviationRight,
+			dControlPoints[seg + 2].m_deviationRight, dControlPoints[seg + 3].m_deviationRight);
+		float DeviationLeft = SplineCRInterp(segtime, dControlPoints[seg].m_deviationLeft, dControlPoints[seg + 1].m_deviationLeft,
+			dControlPoints[seg + 2].m_deviationLeft, dControlPoints[seg + 3].m_deviationLeft);
+		float DeviationDown = SplineCRInterp(segtime, dControlPoints[seg].m_deviationDown, dControlPoints[seg + 1].m_deviationDown,
+			dControlPoints[seg + 2].m_deviationDown, dControlPoints[seg + 3].m_deviationDown);
+
+		TVector NewUpperRightPos = mat.rl + mat.rx * DeviationRight + mat.ry * DeviationUp;
+		TVector NewUpperLeftPos = mat.rl - mat.rx * DeviationLeft + mat.ry * DeviationUp;
+		TVector NewLowerRightPos = mat.rl + mat.rx * DeviationRight - mat.ry * DeviationDown;
+		TVector NewLowerLeftPos = mat.rl - mat.rx * DeviationLeft - mat.ry * DeviationDown;
+		if (First)
+		{
+			First = false;
+			dList.Add(new TInstRenderDataLink(mat.rl, mat.rl + mat.ry * 10.0, UpColor, false, 1.0f, false));
+			dList.Add(new TInstRenderDataLink(NewUpperRightPos, NewUpperLeftPos, VolumeColor, false, 1.0f, false));
+			dList.Add(new TInstRenderDataLink(NewUpperLeftPos, NewLowerLeftPos, VolumeColor, false, 1.0f, false));
+			dList.Add(new TInstRenderDataLink(NewLowerLeftPos, NewLowerRightPos, VolumeColor, false, 1.0f, false));
+			dList.Add(new TInstRenderDataLink(NewLowerRightPos, NewUpperRightPos, VolumeColor, false, 1.0f, false));
+		}
+		else
+		{
+			dList.Add(new TInstRenderDataLink(mat.rl, mat.rl + mat.ry * 10.0, UpColor, false, 1.0f, false));
+			dList.Add(new TInstRenderDataLink(lastUpperRightPos, NewUpperRightPos, VolumeColor, false, 1.0f, false));
+			dList.Add(new TInstRenderDataLink(lastUpperLeftPos, NewUpperLeftPos, VolumeColor, false, 1.0f, false));
+			dList.Add(new TInstRenderDataLink(lastLowerRightPos, NewLowerRightPos, VolumeColor, false, 1.0f, false));
+			dList.Add(new TInstRenderDataLink(lastLowerLeftPos, NewLowerLeftPos, VolumeColor, false, 1.0f, false));
+			dList.Add(new TInstRenderDataLink(NewUpperRightPos, NewUpperLeftPos, VolumeColor, false, 1.0f, false));
+			dList.Add(new TInstRenderDataLink(NewUpperLeftPos, NewLowerLeftPos, VolumeColor, false, 1.0f, false));
+			dList.Add(new TInstRenderDataLink(NewLowerLeftPos, NewLowerRightPos, VolumeColor, false, 1.0f, false));
+			dList.Add(new TInstRenderDataLink(NewLowerRightPos, NewUpperRightPos, VolumeColor, false, 1.0f, false));
+			dList.Add(new TInstRenderDataLink(lastSplinePos, mat.rl, SplineColor, false, 1.0f, false));
+			SplineColor.g += increment;
+			if (SplineColor.g > 1.0)
+				SplineColor.g = 0.0f;
+		}
+		lastSplinePos = mat.rl;
+		lastUpperRightPos = NewUpperRightPos;
+		lastUpperLeftPos = NewUpperLeftPos;
+		lastLowerRightPos = NewLowerRightPos;
+		lastLowerLeftPos = NewLowerLeftPos;
+		t += increment;
+	}
+}
+
 void IPointSpline::Prop_Serialize() // FUNCTION: SHH 0x10eab620
 {
 	IPoint::Prop_Serialize();
@@ -209,149 +355,6 @@ ISplineManager::~ISplineManager() // FUNCTION: SHH 0x10eabb10
 
 // Padding lines so ISplineManager::Prop_Serialize sits on its PDB line (387 = 0x183) for __LINE__.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 bool ISplineManager::SlayEd_BorrowData(IObject* pObj) // FUNCTION: SHH 0x10eabc30
 {
 	s_pSplineManager = this;
@@ -383,7 +386,6 @@ void ISplineManager::Prop_Serialize() // STUB: SHH 0x10eabe10 // Property group 
 	IObject::Prop_Serialize();
 	GetClassScriptDef()->Prop_AddGrpList_("MGR_StrippedIPointSplines", m_dSlayEdControlPoints, 1000, 6, __FILE__, __LINE__);
 }
-
 
 void ISplineManager::Event_Delete() // FUNCTION: SHH 0x10eac6e0
 {
@@ -942,8 +944,6 @@ TVector TSplineCR::SecondDerivative(float time) // FUNCTION: SHH 0x10eb0620
 
 	return SplineCRSecondDerivative(time, m_dpControlPoints);
 }
-
-
 
 
 void TSplineCR::GetNearestPointOnSpline(TVector& inputLocation, TSplineCRQueryParams& outputParams) // FUNCTION: SHH 0x10eae9a0

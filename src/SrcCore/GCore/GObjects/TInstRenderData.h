@@ -91,7 +91,21 @@ struct TInstRenderDataLink : public TInstRenderData /* +0x0 */ {
 		offsetTo.Zero();
 		bindToBonename[0] = 0;
 	}
-	TInstRenderDataLink(const TVector&, const TVector&, const TRGB&, bool, float, bool);
+	TInstRenderDataLink(const TVector& _vFrom, const TVector& _vTo, const TRGB& _rgbColor, bool _bDirectional, float _fArrowDist, bool alwaysDraw) // FUNCTION: SHH 0x10eba820
+		: TInstRenderData(RENDER_DEFAULT), rgbColor(1.0f, 1.0f, 1.0f), m_alwaysDraw(alwaysDraw)
+	{
+		m_nFilter = RENDER_LINK;
+		pInstanceFrom = NULL;
+		pInstanceTo = NULL;
+		vFrom = _vFrom;
+		vTo = _vTo;
+		rgbColor = _rgbColor;
+		bDirectional = _bDirectional;
+		bOrigPoints = true;
+		fArrowDist = _fArrowDist;
+		offsetTo.Zero();
+		bindToBonename[0] = 0;
+	}
 	virtual ~TInstRenderDataLink() {} // override, tinstrenderdata.h:556
 }; // sizeof 0xC0
 

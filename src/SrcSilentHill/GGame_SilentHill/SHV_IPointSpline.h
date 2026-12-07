@@ -382,7 +382,7 @@ inline TMatrix3 SplineCRMatrix3(const float t, const TVector& ControlPoint0, con
 	return m;
 }
 
-inline TMatrix3 SplineCRMatrix3(const float t, const TVector& ControlPoint0, const TVector& ControlPoint1, const TVector& ControlPoint2, const TVector& ControlPoint3, const TVector& Up0, const TVector& Up1, const TVector& Up2, const TVector& Up3, float& velocity)
+inline TMatrix3 SplineCRMatrix3(const float t, const TVector& ControlPoint0, const TVector& ControlPoint1, const TVector& ControlPoint2, const TVector& ControlPoint3, const TVector& Up0, const TVector& Up1, const TVector& Up2, const TVector& Up3, float& velocity) // FUNCTION: SHH 0x10ebaec0
 {
 	TVector up = SplineCRInterp(t, Up0, Up1, Up2, Up3);
 	return SplineCRMatrix3(t, ControlPoint0, ControlPoint1, ControlPoint2, ControlPoint3, velocity, up);
