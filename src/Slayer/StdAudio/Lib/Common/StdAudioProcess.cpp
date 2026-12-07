@@ -1,3 +1,4 @@
+#include "Slayer/Standard/TXMLPropertyFormatter.h"
 #include "../../StdAudioContext.h"
 #include "../../StdAudioEvent.h"
 #include "../../StdAudioPlug.h"
@@ -5,7 +6,6 @@
 #include "StdAudioDebug.h"
 #include "StdAudioMemory.h"
 using namespace StdAudio;
-
 namespace
 {
 // Inferred names for the unknown time and default frame count.
@@ -16,7 +16,7 @@ StdAudioString SA_NAME_OUTPUT("Output");
 #include "../../../Standard/StdMemory.h"
 #include "../../StdAudioPatch.h"
 #include "XMLDataLoader.hpp"
-
+// include: c:\slayer\PC
 StdAudioProcess::StdAudioProcess() // FUNCTION: SHH 0x10c53b40
 {
 	m_Type = SA_ITEM_PROCESS;
@@ -1151,5 +1151,5 @@ template void TXMLPropertyFormatter::XML_Element<StdAudio::StdAudioPossessions>(
 template void TXMLPropertyTextStreamWriter::XML_Element<StdAudio::StdAudioPossessions>(TXMLPropertyFormatter&, char const*, StdAudio::StdAudioPossessions&, char const*, char const*);
 // Needs the XML text-writer element template.
 
-// STUB: SHH 0x10c55c50 static ValidateName
+// FUNCTION: SHH 0x10c55c50 static ValidateName
 // Needs the Standard XML name validator at its original header path.

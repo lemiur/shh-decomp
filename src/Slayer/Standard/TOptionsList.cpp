@@ -43,7 +43,7 @@ void TOptionsList::CleanUp() // FUNCTION: SHH 0x100bf240
 }
 
 
-void TOptionsList::Serialize(CXMLTree* pTree, bool bLoad) // STUB: SHH 0x100bf2c0 // Resolve XML pair construction, nested group branches, and cleanup.
+void TOptionsList::Serialize(CXMLTree* pTree, bool bLoad) // FUNCTION: SHH 0x100bf2c0
 {
 	CRASH_TRACE();
 	if (pTree)
@@ -59,7 +59,7 @@ void TOptionsList::Serialize(CXMLTree* pTree, bool bLoad) // STUB: SHH 0x100bf2c
 		aXMLTreeNamePairList.Add(TXMLTreeNamePair(pTree, ""));
 		for (int i = 0, count = Length(); i < count; ++i)
 		{
-			TOption* pOption = (*this)[i];
+			TOption* pOption = At(i);
 			int nBranchLevel = pOption->BranchLevel();
 			if (nBranchLevel >= 0)
 			{

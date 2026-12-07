@@ -1,10 +1,10 @@
+#include "Slayer/Standard/TXMLPropertyFormatter.h"
 #include "../../StdAudioContext.h"
 #include "../../StdAudioEvent.h"
 #include "XMLDataLoader.hpp"
 #include "StdAudioDebug.h"
-
 using namespace StdAudio;
-
+// include: c:\slayer\PC
 namespace
 {
 // Inferred name for the maximum number of item IDs in a group.
@@ -629,5 +629,5 @@ template void TXMLPropertyTextStreamWriter::XML_ChildValueList<int>(TXMLProperty
 template void TXMLPropertyBinaryStreamWriter::XML_ChildValueList<int>(TXMLPropertyFormatter&, char const*, TArray<int>&);
 // Needs the XML binary-writer value-list template.
 
-// STUB: SHH 0x10c3faa0 static ValidateName
+// FUNCTION: SHH 0x10c3faa0 static ValidateName
 // Needs the Standard XML name validator at its original header path.

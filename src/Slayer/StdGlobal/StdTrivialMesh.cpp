@@ -5,7 +5,7 @@
 #include "../Standard/PC/StdMathMatrix_pc.hpp"
 #include "../Standard/StdMem_Track.h"
 #include "../Standard/StdMemory.h"
-
+#include <new>
 
 
 
@@ -178,7 +178,7 @@ TTrivialMeshRenderManagedList::TTrivialMeshRenderManagedList(int numToAllocate, 
 
 
 
-TTrivialMeshRenderManagedList::~TTrivialMeshRenderManagedList() // STUB: SHH 0x10f43500 // Body matches retail; blocked by StdMem_Track.h operator delete[] lacking throw() (causes EH frame).
+TTrivialMeshRenderManagedList::~TTrivialMeshRenderManagedList() // FUNCTION: SHH 0x10f43500
 {
 	if (m_dAmbient)
 	{

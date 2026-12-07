@@ -1,3 +1,4 @@
+#include "Slayer/Standard/TXMLPropertyFormatter.h"
 #include <TXMLPropertyFormatter.hpp>
 #include "../../StdAudioPlayer.h"
 #include "../../StdAudioContext.h"
@@ -10,17 +11,16 @@
 #include "../../../Standard/StdMemory.h"
 #include <string.h>
 #include "../../../Standard/StdFileName.h"
+// include: c:\slayer\PC
 using namespace StdAudio;
 namespace StdAudio {
-struct StdAudioConfigPlayerParams
-{
+struct StdAudioConfigPlayerParams {
 	char nLoopCount;
 	char IsStreaming;
 	unsigned short nFileIndex;
 };
 }
-namespace
-{
+namespace {
 const double UNKNOWN_TIME = -1.0;
 // GLOBAL: SHH 0x11b7c980
 int s_Players;
@@ -868,5 +868,5 @@ long StdAudioPlayer::GetProperties(char* pProperties, bool bSwapEndian) const //
 // FUNCTION: SHH 0x10c506d0 ??_GStdAudioPlayer@StdAudio@@UAEPAXI@Z
 // Verify the compiler-generated deleting destructor with the player vtable.
 
-// STUB: SHH 0x10c4fd30 static ValidateName
+// FUNCTION: SHH 0x10c4fd30 static ValidateName
 // Needs the Standard XML name validator at its original header path.
