@@ -194,11 +194,11 @@ typedef struct tagXMLPARSER
     XML_ENTITY_EVENT_HANDLER endEntityHandler;
     XML_RESOLVE_ENTITY_HANDLER resolveEntityHandler;
     XML_RESOLVE_ENTITY_HANDLER externalEntityParsedHandler;
+    /*XML_ERROR_HANDLER */ void (*errorHandler)(struct tagXMLPARSER *parser); /* retail ends here (0xf0 bytes) */
     XML_ATTRIBUTEDECL_HANDLER attributeDeclHandler;
     XML_ELEMENTDECL_HANDLER elementDeclHandler;
     XML_ENTITY_EVENT_HANDLER entityDeclHandler;
     XML_NOTATIONDECL_HANDLER notationDeclHandler;
-    /*XML_ERROR_HANDLER */ void (*errorHandler)(struct tagXMLPARSER *parser);
 } XMLPARSER, *LPXMLPARSER;
 
 typedef void (*XML_ERROR_HANDLER)(LPXMLPARSER parser);

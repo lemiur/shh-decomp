@@ -43,7 +43,7 @@ TParsifalSaxParser::~TParsifalSaxParser() // FUNCTION: SHH 0x10f6bcf0
 
 
 
-bool TParsifalSaxParser::Init() // STUB: SHH 0x10f6bd50 // The vendored Parsifal errorHandler is at +0xFC, while the PC parser writes it at +0xEC.
+bool TParsifalSaxParser::Init() // FUNCTION: SHH 0x10f6bd50
 {
 	if (!m_pParsifalParser)
 	{
