@@ -33,7 +33,7 @@ struct TInstanceManager {
 	static TScriptDef* FindScriptDef(TTypeInfoPrim); // instancemanager.cpp:272
 	static TScriptDef* FindScriptDef(const char* pszScript); // instancemanager.cpp:216
 	static TScriptDef* FindEstimatedScriptDef(const char* pszScript, const TArray<TTypeInfoPrim>& dTypes); // instancemanager.cpp:233
-	static TIDString BuildName(const char* pszScript, int nID); // instancemanager.h:67
+	static TIDString BuildName(const char* pszScript, int nID) { return TIDString(TString("%s_%u", pszScript, nID)); } // instancemanager.h:67 // FUNCTION: SHH 0x10117b20
 	static void ReassembleScriptDefTree(); // instancemanager.cpp:293
 	static void UpdateScriptDefProperties(bool dynamicsOnly); // instancemanager.cpp:359
 	static void ClearScriptDefProperties(); // instancemanager.cpp:374
@@ -100,7 +100,7 @@ struct TScriptDef : public TInstanceManager /* +0x10 */, public TPropertySystem 
 	virtual void ClearDefaultInstances(bool forceDelete); // vtbl slot 113, instancemanager.cpp:1049
 	virtual void OnMapUnload(bool bRecursive); // vtbl slot 114, instancemanager.cpp:1007
 	virtual IInstance* GetDefaultInstance(); // vtbl slot 115, instancemanager.cpp:1069
-	virtual TIDString BuildDefaultName(int nID); // vtbl slot 116, instancemanager.h:143
+	virtual TIDString BuildDefaultName(int nID) { return TInstanceManager::BuildName(m_szScript, nID); } // vtbl slot 116, instancemanager.h:143 // FUNCTION: SHH 0x10117ad0
 	virtual bool IsMultiplayerInstance() const { return m_isMultiplayerInstance != 0; } // vtbl slot 117, instancemanager.h:144 // FUNCTION: SHH 0x10117bc0
 	virtual bool IsStaticMultiplayerInstance() const { return m_isMultiplayerInstance == 1; } // vtbl slot 118, instancemanager.h:146 // FUNCTION: SHH 0x10117be0
 	virtual bool IsDynamicMultiplayerInstance() const { return m_isMultiplayerInstance == 2; } // vtbl slot 119, instancemanager.h:148 // FUNCTION: SHH 0x10117c00

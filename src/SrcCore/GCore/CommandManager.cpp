@@ -3732,8 +3732,8 @@ template void TArray<TCommandConfigRecord>::Erase(TCommandConfigRecord*, TComman
 // FUNCTION: SHH 0x101145c0 ?IsTypeOf@TInstRenderData@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x10116c20 ??$UninitializedCopy@PAUTTypeInfoPrim@@PAU1@@opt@@YAXPAUTTypeInfoPrim@@00@Z
 // FUNCTION: SHH 0x10117710 ??$Move@PAUTTypeInfoPrim@@PAU1@@opt@@YAXPAUTTypeInfoPrim@@00@Z
-// STUB: SHH 0x10117ad0 ?BuildDefaultName@TScriptDef@@UAE?AUTIDString@@H@Z
-// STUB: SHH 0x10117b20 ?BuildName@TInstanceManager@@SA?AUTIDString@@PBDH@Z
+
+
 // FUNCTION: SHH 0x101146b0 ??_GTInstRenderDataLink@@UAEPAXI@Z
 
 
