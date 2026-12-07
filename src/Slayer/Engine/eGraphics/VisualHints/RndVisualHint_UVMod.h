@@ -31,7 +31,14 @@ struct TRndVisualHint_UVMod : public TRndVisualHint
 		m_uvMod[channel * 2 + 1] = TVector4(mtx.rx.y, mtx.ry.y, mtx.rz.y, 0.0f);
 		m_bUsed[channel] = true;
 	}
-	TRndVisualHint_UVMod(const TVector2& translation, const unsigned int channel);
+	TRndVisualHint_UVMod(const TVector2& translation, const unsigned int channel) // FUNCTION: SHH 0x103d9000
+	{
+		m_type = RND_VISUALHINT_UVMOD;
+		m_lifespan = RND_VISUALHINTLIFE_TEMPORARY;
+		m_uvMod[channel * 2] = TVector4(1.0f, 0.0f, translation.x, 0.0f);
+		m_uvMod[channel * 2 + 1] = TVector4(0.0f, 1.0f, translation.y, 0.0f);
+		m_bUsed[channel] = true;
+	}
 	TRndVisualHint_UVMod(const TMatrix3*);
 	TRndVisualHint_UVMod(const TVector2*);
 	TRndVisualHint_UVMod();
