@@ -21,7 +21,7 @@ __declspec(align(16)) struct TPlane
 	void ProjectPoint(TVector& vPoint) const;
 	void PointOnPlane(TVector& pResult, const TVector& pPoint) const;
 	bool IntersectLineSegment(TVector* pIntersect, const TVector& pA, const TVector& pB);
-	void ProjectVector(TVector& Projected, const TVector& Vector) const
+	void ProjectVector(TVector& Projected, const TVector& Vector) const // FUNCTION: SHH 0x103d8920
 	{
 		Projected = Vector - TVector(n * (Vector ^ TVector(n)));
 	}

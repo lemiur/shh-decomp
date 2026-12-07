@@ -534,7 +534,7 @@ struct TProperty_Data : public TProperty_DataInterface {
 	virtual unsigned int GetPropType() const { return eptData; }
 	virtual const char* GetPropTypeName() const { return "Data"; }
 
-	virtual void SetString(const TString& strValue, void* const aPropertyDataPtr, short nArrayIndex) { Warning(WARNING_LevelDesign, TErrorString(TString("Unable to set property %s because it is a Generic Data", pszDesc))); }
+	virtual void SetString(const TString& strValue, void* const aPropertyDataPtr, short nArrayIndex) { Warning(WARNING_LevelDesign, TString("Unable to set property %s because it is a Generic Data", pszDesc)); } // FUNCTION: SHH 0x107670a0
 	virtual TString GetString(void* const aPropertyDataPtr, short nArrayIndex) const { return "{ Data! }"; }
 
 

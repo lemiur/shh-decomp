@@ -176,7 +176,7 @@ bool IExplosion::Init() // FUNCTION: SHH 0x10358760
 }
 
 
-void IExplosion::Tick(const TGTickParams& params) // STUB: SHH 0x10358980 // 98.6%: xmm0/xmm1 swap on lerp expression
+void IExplosion::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10358980
 {
 
 
@@ -195,7 +195,7 @@ void IExplosion::Tick(const TGTickParams& params) // STUB: SHH 0x10358980 // 98.
 
 
 
-		m_radius = ratio * m_props.m_endRadius + (1.0f - ratio) * m_props.m_startRadius;
+		m_radius = TGO::Interpolate(m_props.m_startRadius, m_props.m_endRadius, ratio);
 
 
 

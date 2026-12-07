@@ -242,7 +242,7 @@ bool TDirectorItem::IsRef(unsigned char* nRef, int nRefType) // FUNCTION: SHH 0x
 	return bReturn;
 }
 
-bool TDirectorItem::UpdateRef(unsigned char* nRefOld, unsigned char* nRefNew, int nRefType) // STUB: SHH 0x10762520 // Retail stores 0 to an unnamed slot at entry and reserves 12 more frame bytes; no source local explains it yet.
+bool TDirectorItem::UpdateRef(unsigned char* nRefOld, unsigned char* nRefNew, int nRefType) // FUNCTION: SHH 0x10762520
 {
 
 
@@ -260,7 +260,7 @@ bool TDirectorItem::UpdateRef(unsigned char* nRefOld, unsigned char* nRefNew, in
 
 		IInstance* pInstanceNew = reinterpret_cast<IInstance*>(nRefNew);
 
-		if (m_pObject && m_pObject == pObjectOld)
+		if (m_pObject && GetObject() == pObjectOld)
 		{
 
 
