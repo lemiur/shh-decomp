@@ -2073,22 +2073,22 @@ static int CopyUriTableProc(char *key, void *data, void *userdata)
   NOTES
     Doesn't NUL terminate buf to new length - returns the length only.
 ===========================================================================*/
-// STUB, open: the body differs from 0.9.0 (185 bytes against 324 in the retail gap)
-int XMLAPI XMLNormalizeBuf(XMLCH *buf, int len) // STUB: SHH 0x10cc1e40
-{	
-	XMLCH *s1, *s2;	
-	s1 = s2 = buf;
-
-	for(; len; len--, s1++) {
-		if (isspace(*s1)) {
-			if (s2 != buf && *(s2-1) != 0x20)
-				*s2++ = 0x20;
+int XMLAPI XMLNormalizeBuf(XMLCH *buf, int len) // FUNCTION: SHH 0x10cc1e40
+{
+	int i, j, n;
+	for (i=0; i<len; i++, buf++) {
+		switch(*buf) {
+			case 0xA: case 0xD: /* a line break run becomes one space */
+				if (i+1 < len && isspace(buf[1])) {
+					n = 2; j = i+2;
+					while (j < len && isspace(buf[n])) { n++; j++; }
+					len -= n-1;
+					if (len-i-1) memcpy(buf+1, buf+n, len-i-1);
+				}
+			case 0x9: case 0xC: *buf = 0x20;
 		}
-		else *s2++ = *s1;
 	}
-
-	len = s2 - buf;
-	return (len && *(s2-1) == 0x20) ? len-1 : len;
+	return len;
 }
 
 /*===========================================================================
@@ -2099,7 +2099,7 @@ int XMLAPI XMLNormalizeBuf(XMLCH *buf, int len) // STUB: SHH 0x10cc1e40
   RETURNS
     Pointer to parser of NULL if there was a memory allocation problems.
 ===========================================================================*/
-// STUB, open: the body differs from 0.9.0 (587 bytes against a retail gap of 573); the studio's parser runtime is older
+// STUB, open: retail is XMLParser_Create(LPXMLPARSER *parser), setting *parser to NULL on each failure; it allocates sizeof 0x1c reader data, 0xb4 runtime and a 0xc hash table, so the 0.9.0 members after those structs' retail ends must go (with the 0.9.0 parse code) first
 LPXMLPARSER XMLAPI XMLParser_Create(LPXMLPARSER *parser) // STUB: SHH 0x10cc1f90
 {	
 	LPXMLPARSER p = ((LPXMLPARSER)*parser) = (LPXMLPARSER)NULL;		
