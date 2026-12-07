@@ -370,4 +370,21 @@ inline void TRndDriver::StencilTestEnable_Set(unsigned int isEnabled)
 	}
 }
 
+// With inverted culling (a mirrored view), clockwise and counter-clockwise swap.
+inline void TRndDriver::CullMode_Set(unsigned int mode)
+{
+	unsigned int cullMode = mode;
+	if (TRndPlatformDriver::m_invertCulling)
+	{
+		if (cullMode == D3DCULL_CCW)
+			cullMode = D3DCULL_CW;
+		else if (cullMode == D3DCULL_CW)
+			cullMode = D3DCULL_CCW;
+	}
+	if (InternalSet(RND_STID_CULLMODE, cullMode))
+	{
+		gpD3DDevice->SetRenderState(D3DRS_CULLMODE, cullMode);
+	}
+}
+
 #endif
