@@ -428,11 +428,11 @@ void hkMatrix3::setIdentity() // STUB: SHH 0x10224510 // The diagonal writes agr
 	(*this)(2, 2) = one;
 }
 
-inline void hkMatrix3::setZero() // FUNCTION: SHH 0x102245a0
-{
-	hkVector4 zero;
-	zero.setZero4();
-	getColumn(0) = zero;
-	getColumn(1) = zero;
-	getColumn(2) = zero;
-}
+// FUNCTION: SHH 0x102245a0
+
+
+
+
+
+
+

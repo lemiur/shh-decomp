@@ -386,7 +386,7 @@ inline const float& hkVector4::operator()(int i) const { return m_quad.m128_f32[
 class hkMatrix3
 {
 public:
-	void getCols(hkVector4& r0, hkVector4& r1, hkVector4& r2) const; void setZero(); void setIdentity(); void operator=(const hkMatrix3& other); hkVector4& getColumn(int i) { return (&m_col0)[i]; } float& operator()(int row, int col) { return getColumn(col)(row); }
+	void getCols(hkVector4& r0, hkVector4& r1, hkVector4& r2) const; void setZero() { hkVector4 zero; zero.setZero4(); getColumn(0) = zero; getColumn(1) = zero; getColumn(2) = zero; } void setIdentity(); void operator=(const hkMatrix3& other); hkVector4& getColumn(int i) { return (&m_col0)[i]; } float& operator()(int row, int col) { return getColumn(col)(row); }
 	const hkVector4& getColumn(int i) const { return (&m_col0)[i]; }
 protected:
 	hkVector4 m_col0;
