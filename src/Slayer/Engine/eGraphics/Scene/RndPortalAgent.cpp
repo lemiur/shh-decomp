@@ -1338,31 +1338,31 @@ void TRndPortalAgent::PreCacheDynamic() // FUNCTION: SHH 0x11111230
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
 
-void TRndPortalAgent::ProcessSkyBox() // STUB: SHH 0x11111370 // The portal hull, sector visibility, or traversal path is incomplete.
+void TRndPortalAgent::ProcessSkyBox() // FUNCTION: SHH 0x11111370
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (unsigned int i = 0; i < s_numSkyboxSectors; i++)
+	{
+		TRndSector* pSector = s_pSkyBoxSectors[i];
+		TRndCamera* pCamera = TRndCameraState::GetCurrent();
+		float farClip = pCamera->GetFarClip();
+		unsigned int numModels = pSector->m_numModels;
+		TResource<TRndModel>* pModelArray = pSector->m_pModels;
+		TVector camPos = pCamera->GetMatrix().GetTranslation();
+		while (numModels--)
+		{
+			TResource<TRndModel>& pModel = *pModelArray;
+			const TBoundSphere& sphere = pModel->GetTemplateBoundSphere();
+			float radius = sphere.GetRadius();
+			float scale = (farClip - 10.0) / radius;
+			TVector offset = camPos - sphere.GetCenter() * scale;
+			TMatrix4 worldMtx(TVector(scale, 0.0f, 0.0f), TVector(0.0f, scale, 0.0f), TVector(0.0f, 0.0f, scale), offset);
+			pModel->SetWorldTransform(worldMtx, TVector::ZERO);
+			++pModelArray;
+		}
+		pSector->m_smFlags &= ~0x1420;
+	}
+	for (unsigned int i = 0; i < s_sectorCnt; i++)
+		s_pSector[i]->m_smFlags &= ~0x1420;
 
 
 
