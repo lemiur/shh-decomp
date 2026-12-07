@@ -106,7 +106,7 @@ public:
 	TRndSceneLink* GetHead() { return m_pHead; } // rndscene.h:185
 	TRndSceneLink** GetTailRef() { return m_ppTail; }
 	void RestoreTail(TRndSceneLink**);
-	void AppendList(TRndSceneLinkManager& other); // rndscene.h:188
+	void AppendList(TRndSceneLinkManager& other) { if (other.m_pHead) { *m_ppTail = other.m_pHead; m_ppTail = other.m_ppTail; } } // rndscene.h:188
 	TRndSceneLink* BeginIterator()
 	{
 		s_pLink = m_pHead;
