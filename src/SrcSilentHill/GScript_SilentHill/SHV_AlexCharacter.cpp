@@ -2242,3 +2242,98 @@ void scripting::TScriptCharacter::InitLocals() // FUNCTION: SHH 0x108d2410
 	wallSplat = 0;
 	imsReturnSeq = -1;
 }
+
+// X360 home shv_humanrecordplayerims.h:53. char_script_Human::InitLocals calls it out of line; the PC map gives its copy to this object.
+void RecordPlayerVariables::Init(char_script_BaseCharacter* pChar) // FUNCTION: SHH 0x108d3840
+{
+	pMe = pChar;
+	Input_CurrAngle = 1.0e38f;
+	Input_LastAngle = 1.0e38f;
+	Input_AngleDiff = 0.0f;
+	Input_RotateDir = 0;
+	Input_PollTimer = 0;
+	Input_Speed = 33.0f;
+	Playback_Speed = 33.0f;
+	AtStart = false;
+	AtEnd = false;
+}
+
+// X360 home shv_humaninventory.h:143. char_script_Human::InitLocals calls it out of line; the PC map gives its copy to this object.
+void HumanInventoryVariables::Init(char_script_BaseCharacter* pChar) // FUNCTION: SHH 0x108d3900
+{
+	pMe = pChar;
+	State = STATE_Ready;
+	TicksUntilNextPoll = 0;
+	FrameRate = 0.0f;
+	AutomaticFireRate = 1;
+	LStick_Accuracy = 1.0f;
+	RStick_Accuracy = 1.0f;
+	Recoil_Accuracy = 1.0f;
+	InMeleeSqCat = false;
+	IsEquipped = false;
+	InEquipSwitch = false;
+	ReEquip_InPrecision = false;
+	ReEquip_InStalk = false;
+	TryingToFire = false;
+	TryingToReload = false;
+	AimTimer = 0;
+	FireTimer = 0;
+	RecoilTimer = 0;
+	AutoFireCounter = 0;
+	IncrementRecoil = false;
+	ReticuleEnabled = false;
+	ReticuleState = 1;
+	TargetState = -1;
+	Aiming = false;
+	Firing = false;
+	Reloading = false;
+	Equipping = false;
+	Packing = false;
+	PackTweenOut = false;
+	PackPtr = 0;
+	WeaponToRestore_ID = 0;
+	BareHands_ID = 0;
+	LargeKnife_ID = 0;
+	Dagger_ID = 0;
+	Pipe_ID = 0;
+	Branch_ID = 0;
+	Axe_ID = 0;
+	Saw_ID = 0;
+	Scalpel_ID = 0;
+	BarbedPipe_ID = 0;
+	Sword_ID = 0;
+	Pistol_ID = 0;
+	Shotgun_ID = 0;
+	Rifle_ID = 0;
+	Laser_ID = 0;
+	BareHands_Owned = false;
+	LargeKnife_Owned = false;
+	Dagger_Owned = false;
+	Pipe_Owned = false;
+	Branch_Owned = false;
+	Axe_Owned = false;
+	Saw_Owned = false;
+	Scalpel_Owned = false;
+	BarbedPipe_Owned = false;
+	Sword_Owned = false;
+	Pistol_Owned = false;
+	Shotgun_Owned = false;
+	Rifle_Owned = false;
+	Laser_Owned = false;
+	WalkieTalkie_MeshHidden = false;
+	LargeKnife_MeshHidden = false;
+	Inventory_MeleeTotal = 1;
+	Inventory_RangedTotal = 11;
+	InventoryTimer = 23;
+	Inventory_Ranged = 11;
+	Inventory_Melee = 1;
+	Inventory_RangedID = -1;
+	Inventory_MeleeID = -1;
+	GUI_View_ObjectID = 0;
+	GUI_Equip_PickupID = -1;
+	GUI_Use_PickupID = -1;
+	Pickup_TipTriggered = false;
+	ResetEquipData();
+	ResetGrabData();
+	SetLoadout(-1, -1, -1, 1, false);
+}
