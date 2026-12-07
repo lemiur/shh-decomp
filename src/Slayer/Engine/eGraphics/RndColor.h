@@ -1,6 +1,6 @@
 #ifndef RNDCOLOR_H
 #define RNDCOLOR_H
-
+#include "../../Standard/StdColor.h"
 struct TRGBA;
 struct TRGB;
 struct TColor;
@@ -38,6 +38,14 @@ inline TRndColorConvert::TRndColorConvert(const float cr, const float cg, const 
 	g = cg;
 	b = cb;
 	a = ca;
+}
+
+inline TRndColorConvert::TRndColorConvert(const TRGBA& col)
+{
+	r = col.r;
+	g = col.g;
+	b = col.b;
+	a = col.a;
 }
 
 #endif
