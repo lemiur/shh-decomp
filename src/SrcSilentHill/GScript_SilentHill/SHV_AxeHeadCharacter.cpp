@@ -519,7 +519,7 @@ bool char_script_AxeHead::Nav_SelectWalkSequence(short& sequence) // FUNCTION: S
 // FUNCTION: SHH 0x10991f10 ?Exit@?$TScriptState_axehead_navigation@Uchar_script_AxeHead@@@@UAEXXZ
 // FUNCTION: SHH 0x10991f80 ?SetAnim@?$TScriptState_axehead_navigation@Uchar_script_AxeHead@@@@UAEXXZ
 // FUNCTION: SHH 0x10992010 ?ScoreControl@?$TScriptState_axehead_navigation@Uchar_script_AxeHead@@@@UAE_NXZ
-// STUB: SHH 0x109923e0 ?ExecuteNavigation@?$TScriptState_axehead_navigation@Uchar_script_AxeHead@@@@UAEXM@Z
+// FUNCTION: SHH 0x109923e0 ?ExecuteNavigation@?$TScriptState_axehead_navigation@Uchar_script_AxeHead@@@@UAEXM@Z
 // FUNCTION: SHH 0x109927f0 ?ExecuteMoves@?$TScriptState_axehead_navigation@Uchar_script_AxeHead@@@@UAEXM@Z
 // FUNCTION: SHH 0x10992810 ?DuringCommitted@?$TScriptState_axehead_navigation@Uchar_script_AxeHead@@@@UAEXM@Z
 // FUNCTION: SHH 0x10992830 ?Init@?$TScriptState_axehead_stalk@Uchar_script_AxeHead@@@@UAEXXZ
