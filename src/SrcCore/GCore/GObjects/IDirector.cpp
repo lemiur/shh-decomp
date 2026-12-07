@@ -1199,7 +1199,7 @@ template TProperty* TPropertySystem::Prop_AddData<TDirectorItemListImpl>(const c
 // FUNCTION: SHH 0x10766fb0 ?NewProperty@?$TProperty_Data@UTDirectorItemListImpl@@@@UBEPAUTProperty@@XZ
 // FUNCTION: SHH 0x10767060 ?GetPropType@?$TProperty_Data@UTDirectorItemListImpl@@@@UBEIXZ
 // FUNCTION: SHH 0x10767080 ?GetPropTypeName@?$TProperty_Data@UTDirectorItemListImpl@@@@UBEPBDXZ
-// STUB: SHH 0x107670a0 ?SetString@?$TProperty_Data@UTDirectorItemListImpl@@@@UAEXABUTString@@QAXF@Z
+
 // FUNCTION: SHH 0x107671a0 ?GetString@?$TProperty_Data@UTDirectorItemListImpl@@@@UBE?AUTString@@QAXF@Z
 // FUNCTION: SHH 0x107671e0 ?GetListLength@?$TProperty_Data@UTDirectorItemListImpl@@@@UBEHQAX@Z
 // FUNCTION: SHH 0x107672f0 ?GetValue@?$TProperty_Data@UTDirectorItemListImpl@@@@MBEAAUTDirectorItemListImpl@@QAXF@Z
