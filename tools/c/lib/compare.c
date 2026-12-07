@@ -292,9 +292,11 @@ static TargetKind resolve_target(RelocCheck *check, const CodeRange *code, uint3
         if (ms) {
             uint32_t thunk = pe_thunk_for(pe, ms->va);
             *target = (thunk ? thunk : ms->va) + addend;
-            // A nested code pointer may name the same function by its entry or by any of its thunks.
-            if (depth && (retail_target - addend == ms->va ||
-                          pe_thunk_target(pe, retail_target - addend) == ms->va))
+            // A nested code pointer may name the same function by its entry or by any of its thunks. A direct
+            // reference may also use any of its thunks: aliased names on one body (??_E and ??_G) each get their
+            // own incremental-linking thunk, and pe_thunk_for returns only one of them.
+            if ((depth && retail_target - addend == ms->va) ||
+                pe_thunk_target(pe, retail_target - addend) == ms->va)
                 *target = retail_target;
             return TARGET_NAME;
         }
