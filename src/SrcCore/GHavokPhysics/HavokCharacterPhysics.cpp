@@ -660,7 +660,7 @@ bool physics::TBoundShapeManager::GroupIDExists(unsigned int groupID) // FUNCTIO
 
 }
 
-void physics::TBoundShapeManager::CalculateGroupBound(unsigned int groupID, TBoundBox& bbox) const // STUB: SHH 0x10f704c0 // Retail calls hkVector4::operator= out of line where HavokSystemApi.h inlines it
+void physics::TBoundShapeManager::CalculateGroupBound(unsigned int groupID, TBoundBox& bbox) const // STUB: SHH 0x10f704c0 // Retail expands ToSlayerVector but calls hkVector4::operator= and CastVector(hkVector4) inside it; ours declines ToSlayerVector because those two expand (HavokSystemApi.h, HavokRigidBodyApi.h)
 {
 	ASSERT(m_pListShape);
 	bbox.Reset();
@@ -670,8 +670,8 @@ void physics::TBoundShapeManager::CalculateGroupBound(unsigned int groupID, TBou
 		{
 			hkAabb aabb;
 			m_dBoundTransforms[i].GetBoundShape()->getAabb(hkTransform::getIdentity(), 0.0f, aabb);
-			hkVector4 vMin; vMin = aabb.m_min; vMin.mul4(INCHES_PER_METER); bbox.AddPoint(CastVector(vMin));
-			hkVector4 vMax; vMax = aabb.m_max; vMax.mul4(INCHES_PER_METER); bbox.AddPoint(CastVector(vMax));
+			bbox.AddPoint(ToSlayerVector(aabb.m_min));
+			bbox.AddPoint(ToSlayerVector(aabb.m_max));
 		}
 	}
 
@@ -1367,3 +1367,4 @@ template void hkArray<hkpRootCdPoint>::releaseMemory();
 // FUNCTION: SHH 0x10f77c30 ??$InstantiateHavokClass@VhkpCharacterProxy@@VhkpCharacterProxyCinfo@@@factory@physics@@YAPAVhkpCharacterProxy@@AAVhkpCharacterProxyCinfo@@@Z
 // FUNCTION: SHH 0x10f77cf0 ??3hkpCharacterProxy@@SAXPAX@Z
 // FUNCTION: SHH 0x10f77d40 ??$InstantiateHavokClass@UTCharacterProxyListener@physics@@QAUTCharacterProxy@2@@factory@physics@@YAPAUTCharacterProxyListener@1@ABQAUTCharacterProxy@1@@Z
+// FUNCTION: SHH 0x10f77160 ??1TEventParams_PostPhysics@@QAE@XZ
