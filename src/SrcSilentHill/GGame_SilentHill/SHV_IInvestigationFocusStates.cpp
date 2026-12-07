@@ -65,14 +65,14 @@ void IInvestigationFocusState::SendActivateFPTriggers() // FUNCTION: SHH 0x10e74
 		m_dSuccessActivateFPList.At(i)->Activate();
 }
 
-void IInvestigationFocusState::SendDeactivateFPTriggers() // STUB: SHH 0x10e74780 // retail evaluates At(i) before m_pFP but keeps the IInstancePtr operand in the first parameter slot; neither operator== overload gives both
+void IInvestigationFocusState::SendDeactivateFPTriggers() // FUNCTION: SHH 0x10e74780
 {
 
 	bool bDeactivateSelf = false;
 
 	for (int i = 0; i < m_dSuccessDeactivateFPList.Length(); ++i)
 	{
-		if (m_pFP == m_dSuccessDeactivateFPList.At(i))
+		if (m_dSuccessDeactivateFPList[i] == m_pFP)
 			bDeactivateSelf = true;
 		m_dSuccessDeactivateFPList.At(i)->Deactivate();
 	}
@@ -161,16 +161,16 @@ void IInvestigationFocusState::Remove_AllMessageTIDs() // FUNCTION: SHH 0x10e74c
 {
 }
 
-void IInvestigationFocusState::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // STUB: SHH 0x10e74c30
+void IInvestigationFocusState::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10e74c30
 {
 	for (int i = 0; i < m_dSuccessActivateFPList.Length(); ++i)
-		dList.Add(new TInstRenderDataLink(m_pFP, m_dSuccessActivateFPList.At(i).GetPtr(), TRGB(0.0f, 1.0f, 0.0f), true, 1.0f, false));
+		dList.Add(new TInstRenderDataLink(m_pFP, m_dSuccessActivateFPList[i].GetPtr(), TRGB(0.0f, 1.0f, 0.0f), true, 1.0f, false));
 
 	for (int i = 0; i < m_dSuccessDeactivateFPList.Length(); ++i)
-		dList.Add(new TInstRenderDataLink(m_pFP, m_dSuccessDeactivateFPList.At(i).GetPtr(), TRGB(1.0f, 0.0f, 0.0f), true, 1.0f, false));
+		dList.Add(new TInstRenderDataLink(m_pFP, m_dSuccessDeactivateFPList[i].GetPtr(), TRGB(1.0f, 0.0f, 0.0f), true, 1.0f, false));
 
 	for (int i = 0; i < m_dSuccessTriggerList.Length(); ++i)
-		dList.Add(new TInstRenderDataLink(m_pFP, m_dSuccessTriggerList.At(i).GetPtr(), TRGB(0.0f, 0.0f, 1.0f), true, 1.0f, false));
+		dList.Add(new TInstRenderDataLink(m_pFP, m_dSuccessTriggerList[i].GetPtr(), TRGB(0.0f, 0.0f, 1.0f), true, 1.0f, false));
 
 	dList.Add(new TInstRenderDataLink(m_pFP, m_pObject.GetPtr(), TRGB(1.0f, 1.0f, 0.0f), true, 1.0f, false));
 
