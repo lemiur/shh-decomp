@@ -421,7 +421,7 @@ bool TLookAtTargetTracker::TargetInFOV(ICharacter* pChar, TObjectTrackingInfo* t
 	return false;
 }
 
-bool TLookAtTargetTracker::TargetInTrackingRange(ICharacter* pChar, TObjectTrackingInfo* target) // STUB: SHH 0x10df27c0 (98.1%, xmm1/xmm2 register swap in x*x + z*z)
+bool TLookAtTargetTracker::TargetInTrackingRange(ICharacter* pChar, TObjectTrackingInfo* target) // FUNCTION: SHH 0x10df27c0
 {
 
 	if (target->m_fTrackingDistSq == 0.0f)
@@ -430,7 +430,7 @@ bool TLookAtTargetTracker::TargetInTrackingRange(ICharacter* pChar, TObjectTrack
 	TMatrix4 charMtx = pChar->Mtx_GetWorld();
 	TVector targetPos = target->m_pTarget->Mtx_GetPosition() + target->m_offset;
 	TVector vDirToTarget = targetPos - charMtx.rl;
-	float fDistSqToTarget = vDirToTarget.z * vDirToTarget.z + vDirToTarget.x * vDirToTarget.x;
+	float fDistSqToTarget = vDirToTarget.LengthHorizSquared();
 
 	target->RangeToChar(fDistSqToTarget);
 
