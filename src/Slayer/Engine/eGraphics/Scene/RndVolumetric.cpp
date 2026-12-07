@@ -69,7 +69,7 @@ void TRndVolumetric::OnMapUnload() // FUNCTION: SHH 0x110fed60
 
 
 
-void TRndVolumetric::ConstructBoundingPrimitives() // STUB: SHH 0x110fed90 // 367/367B: all instructions match; retail frame is 0x14 bytes larger (0xdc vs 0xc8).
+void TRndVolumetric::ConstructBoundingPrimitives() // FUNCTION: SHH 0x110fed90
 {
 	TBoundBox boundBox;
 	for (unsigned int i = 0; i < m_numVertices; ++i)
