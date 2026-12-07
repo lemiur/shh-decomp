@@ -1,4 +1,6 @@
 // include: c:\slayer\pc\slayer\stdglobal
+// include: c:\slayer\PC
+#include "slayer\standard\StdHashString.h"
 #include <StdGlobalResource.h>
 #include <EGInterface.h>
 #include "GMMesh.h"
@@ -17,8 +19,6 @@
 #include "../GCore/GObjects/GO.h"
 #include "../GCore/GObjects/IObject.h"
 namespace physics { namespace import { const TResource<TMeshCollisionData> ImportHavokCollision(const TString&); } }
-
-
 
 
 
@@ -994,7 +994,7 @@ template TResource<TMeshCapsuleInfo> TResourceCache<TMeshCapsuleInfo, RESOURCETY
 // Compiler-emitted functions.
 // FUNCTION: SHH 0x10c0a900 ?Find@?$THashString@U?$TResource@UTMeshCapsuleInfo@@@@$0CF@@@QBE_NAAU?$TResource@UTMeshCapsuleInfo@@@@PBD@Z
 
-// STUB: SHH 0x10c0adb0 ?Allocate@?$THashAllocator@U?$TResource@UTMeshCapsuleInfo@@@@@@QAEPAU?$THashNode@U?$TResource@UTMeshCapsuleInfo@@@@@@XZ
+// FUNCTION: SHH 0x10c0adb0 ?Allocate@?$THashAllocator@U?$TResource@UTMeshCapsuleInfo@@@@@@QAEPAU?$THashNode@U?$TResource@UTMeshCapsuleInfo@@@@@@XZ
 template THashNode<TResource<TMeshCapsuleInfo> >* THashAllocator<TResource<TMeshCapsuleInfo> >::Allocate();
 // FUNCTION: SHH 0x10c09f70 ??1TResource_Base@@QAE@XZ
 // FUNCTION: SHH 0x10c0a9c0 ?Insert@?$THashString@U?$TResource@UTMeshCapsuleInfo@@@@$0CF@@@QAEXPBDU?$TResource@UTMeshCapsuleInfo@@@@@Z

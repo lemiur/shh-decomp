@@ -319,7 +319,7 @@ public:
 	void Set_AttackZoneTarget(EAIAttackQuadrant quadrant, int target) { m_AttackZones[quadrant] = target; }
 	bool Get_TargetVisibleFromEye() const { return m_bTargetVisibleFromEye; }
 	EAIStalkMode Get_StalkMode() const { return m_eStalkMode; }
-	void Set_DestPos(const TVector& vDest);
+
 	void Set_ScriptedTargetObject(unsigned int hObject) { m_hScriptedTargetObject = hObject; }
 	void Set_ScriptedHint(int nHint) { m_nScriptedHint = nHint; }
 	IAIHint* Get_DestinationHint() const { return m_pDestHint.GetPtr(); }
@@ -381,7 +381,7 @@ public:
 	bool Get_SelectAction() const { return m_bSelectAction; }
 	bool Get_InvalidatePlan() const { return m_bInvalidatePlan; }
 	void Set_LastGoalRelevanceCalcTime(float fTime) { m_fLastGoalRelevanceCalcTime = fTime; }
-	void Set_LastEvaluationTime(float fTime) { m_fLastEvaluationTime = fTime; }
+	void Set_LastEvaluationTime(float fTime) { m_fLastEvaluationTime = fTime; } void Set_DestPos(const TVector& vDest) { ASSERTMSG(vDest.ValidNumbers(), "Destination is invalid!"); m_vDest = vDest; } // FUNCTION: SHH 0x106d6dd0
 	void Set_GoalSetID(unsigned int nGoalSetID) { m_nGoalSetID = nGoalSetID; }
 	void Set_ActionSetID(unsigned int nActionSetID) { m_nActionSetID = nActionSetID; }
 	void Set_TargetSelectionActionSetID(unsigned int nActionSetID) { m_nTargetSelectionActionSetID = nActionSetID; }
@@ -402,5 +402,5 @@ public:
 
 
 
-inline void TAIBrain::Set_DestPos(const TVector& vDest) { ASSERTMSG(vDest.ValidNumbers(), "Destination is invalid!"); m_vDest = vDest; } // STUB: SHH 0x106d6dd0 // The native assertion and assignment are recovered. The original frame reserves another 0x28 bytes.
+
 #endif

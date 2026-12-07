@@ -199,14 +199,14 @@ void IAudio::UnGhost() // FUNCTION: SHH 0x104b3730
 
 
 
-void IAudio::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // STUB: SHH 0x104b3750 // 663/663 bytes; retail frame is 0x70 vs ours 0x74 (4-byte gap before first At(i)).
+void IAudio::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x104b3750
 {
 	dList.Add(new TInstRenderDataSprite(m_soundCategory, 32.0f));
 	if (m_triggerType == ATT_BOUND_TRIGGERED)
 	{
 		for (unsigned int i = 0; i < mBoundList.Length(); ++i)
 		{
-			if (mBoundList.At(i) != NULL)
+			if (mBoundList[i] != NULL)
 			{
 				dList.Add(new TInstRenderDataLink(this, mBoundList.At(i), TRGB(1.0f, 0.0f, 1.0f), true, 1.0f, false));
 			}

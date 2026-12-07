@@ -276,13 +276,13 @@ void physics::TBoundShape::RemoveBound() // FUNCTION: SHH 0x10f6e570
 }
 
 
-void physics::TBoundShape::GetSlayerTransform(TMatrix4& chararacterLocalTransform) // STUB: SHH 0x10f6e6b0 // StdMathMatrix.h TMatrix4::operator*(TVector) inline budget/Set vs copy-ctor differs
+void physics::TBoundShape::GetSlayerTransform(TMatrix4& chararacterLocalTransform) // FUNCTION: SHH 0x10f6e6b0
 {
 	TVector boundLocation;
 
-
 	ASSERTMSG(((m_operationFlags != BOUNDSHAPE_FLAG_NONE)&&(m_operationFlags & BOUNDSHAPE_FLAG_VALID)), TString("USE OF PROTECTED FLAG IN BOUND SHAPE functionName"));
 	ASSERTMSG(!((m_operationFlags & BOUNDSHAPE_FLAG_BOUND_TO_ATTACHMENT) && (m_operationFlags & BOUNDSHAPE_FLAG_BOUND_TO_BONE)), TString("MUTUALLY EXCLUSIVE FLAGS IN BOUND SHAPE"));
+
 	if (m_operationFlags & BOUNDSHAPE_FLAG_HAS_OFFSET)
 	{
 		chararacterLocalTransform = GetOffset();
@@ -294,6 +294,7 @@ void physics::TBoundShape::GetSlayerTransform(TMatrix4& chararacterLocalTransfor
 		}
 		else if (m_operationFlags & BOUNDSHAPE_FLAG_BOUND_TO_BONE)
 		{
+
 			TGMMesh* pMesh = GetOwner()->Mesh();
 			ASSERT(pMesh);
 			TMatrix4 temp;
@@ -332,7 +333,6 @@ void physics::TBoundShape::GetSlayerTransform(TMatrix4& chararacterLocalTransfor
 		chararacterLocalTransform.rl = TVector::ZERO;
 	}
 }
-
 
 void physics::TBoundShape::SetUpBound(physics::TBoundShapeSetupData* pInitInfo) // FUNCTION: SHH 0x10f6efa0
 {
