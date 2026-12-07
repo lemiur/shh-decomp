@@ -233,10 +233,11 @@ const char* TProperty::GetHelpText() // FUNCTION: SHH 0x100c7ee0
 
 
 
-bool TProperty::Equals(const TProperty* pProperty, bool bCompareDesc) const // STUB: SHH 0x100c7f00 // Boolean short-circuit structure and crash-trace cleanup differ.
+bool TProperty::Equals(const TProperty* pProperty, bool bCompareDesc) const // FUNCTION: SHH 0x100c7f00
 {
 	CRASH_TRACE();
 
+	bool bEqual = false;
 	if (pPropertySystemOwner == pProperty->pPropertySystemOwner &&
 		GetPropType() == pProperty->GetPropType() &&
 		offset == pProperty->offset &&
@@ -244,10 +245,11 @@ bool TProperty::Equals(const TProperty* pProperty, bool bCompareDesc) const // S
 		maxItem == pProperty->maxItem)
 	{
 		if (bCompareDesc)
-			return StrCmp(pszDesc, pProperty->pszDesc) == 0;
-		return true;
+			bEqual = StrCmp(pszDesc, pProperty->pszDesc) == 0;
+		else
+			bEqual = true;
 	}
-	return false;
+	return bEqual;
 
 }
 
@@ -279,8 +281,6 @@ void TProperty::SetToDefault(void* aPropertyDataPtr, void* aPropertyDataPtrDefau
 		delete writeFile;
 	}
 }
-
-
 
 
 
@@ -482,10 +482,11 @@ bool TProperty_GroupInterface::IsEqualItem(void* aPropertyDataPtr, TProperty* pP
 
 
 
-void TProperty_GroupInterface::UpdateRefLinks(void* const aPropertyDataPtr, THash<unsigned char*>& aRefLinkHash, int nRefType) // STUB: SHH 0x100c9300 // Child iteration and virtual dispatch scheduling differ.
+void TProperty_GroupInterface::UpdateRefLinks(void* const aPropertyDataPtr, THash<unsigned char*>& aRefLinkHash, int nRefType) // FUNCTION: SHH 0x100c9300
 {
+	int nItem = 0;
 	int nItems = maxItem ? GetListLength(aPropertyDataPtr) : 1;
-	for (int nItem = 0; nItem < nItems; ++nItem)
+	for (; nItem < nItems; ++nItem)
 	{
 		int nChildren = dChild.Length();
 		for (int nChild = 0; nChild < nChildren; ++nChild)
@@ -495,33 +496,33 @@ void TProperty_GroupInterface::UpdateRefLinks(void* const aPropertyDataPtr, THas
 		}
 	}
 }
-
-bool TProperty_GroupInterface::IsRef(void* const aPropertyDataPtr, unsigned char* nRef, int nRefType) // STUB: SHH 0x100c9400 // Child iteration and the early-success branch differ.
+bool TProperty_GroupInterface::IsRef(void* const aPropertyDataPtr, unsigned char* nRef, int nRefType) // FUNCTION: SHH 0x100c9400
 {
+	bool bRef = false;
+	int nItem = 0;
 	int nItems = maxItem ? GetListLength(aPropertyDataPtr) : 1;
-	for (int nItem = 0; nItem < nItems; ++nItem)
+	for (; nItem < nItems; ++nItem)
 	{
 		int nChildren = dChild.Length();
 		for (int nChild = 0; nChild < nChildren; ++nChild)
 		{
 			if (IsChildValid(nChild, aPropertyDataPtr, nItem))
 				if (dChild[nChild]->IsRef(GetPropertyDataPtrForItem(aPropertyDataPtr, nItem), nRef, nRefType))
-					return true;
+				{
+					bRef = true;
+					break;
+				}
 		}
 	}
-	return false;
+	return bRef;
 }
 
 
-
-
-
-
-
-void TProperty_GroupInterface::UpdateRef(void* const aPropertyDataPtr, unsigned char* nRefOld, unsigned char* nRefNew, int nRefType) // STUB: SHH 0x100c9540 // Child iteration argument setup and virtual dispatch scheduling differ.
+void TProperty_GroupInterface::UpdateRef(void* const aPropertyDataPtr, unsigned char* nRefOld, unsigned char* nRefNew, int nRefType) // FUNCTION: SHH 0x100c9540
 {
+	int nItem = 0;
 	int nItems = maxItem ? GetListLength(aPropertyDataPtr) : 1;
-	for (int nItem = 0; nItem < nItems; ++nItem)
+	for (; nItem < nItems; ++nItem)
 	{
 		int nChildren = dChild.Length();
 		for (int nChild = 0; nChild < nChildren; ++nChild)
@@ -531,11 +532,11 @@ void TProperty_GroupInterface::UpdateRef(void* const aPropertyDataPtr, unsigned 
 		}
 	}
 }
-
-void TProperty_GroupInterface::AccumulateRef(void* const aPropertyDataPtr, TArray<unsigned char*>& aRefArray, int nRefType) // STUB: SHH 0x100c9640 // Child iteration and reference-array dispatch differ.
+void TProperty_GroupInterface::AccumulateRef(void* const aPropertyDataPtr, TArray<unsigned char*>& aRefArray, int nRefType) // FUNCTION: SHH 0x100c9640
 {
+	int nItem = 0;
 	int nItems = maxItem ? GetListLength(aPropertyDataPtr) : 1;
-	for (int nItem = 0; nItem < nItems; ++nItem)
+	for (; nItem < nItems; ++nItem)
 	{
 		int nChildren = dChild.Length();
 		for (int nChild = 0; nChild < nChildren; ++nChild)
@@ -545,7 +546,6 @@ void TProperty_GroupInterface::AccumulateRef(void* const aPropertyDataPtr, TArra
 		}
 	}
 }
-
 void TProperty_GroupInterface::SerializeItem(TArchive& aArchive, void* aPropertyDataPtr, void* aPropertyDataPtrDefault) // STUB: SHH 0x100c9d00
 {
 	if (!aPropertyDataPtr)
