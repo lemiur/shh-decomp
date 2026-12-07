@@ -621,7 +621,7 @@ void IAlex::XML_Serialize(InstanceTemplates::TXMLPropertyTemplate& t) // FUNCTIO
 #include "../../SrcCore/GCore/GObjects/TargetFinder.h"
 #include "../../SrcCore/GCore/ScriptSequenceEditor.h"
 #include "SHV_TSilentHillLoadSaveInterface.h"
-void IAlex::Singleton_OnMapEvent(const char* szMapName, IObject::EMapEvent eEvent, unsigned int flags) // STUB: SHH 0x10ccb830
+void IAlex::Singleton_OnMapEvent(const char* szMapName, IObject::EMapEvent eEvent, unsigned int flags) // FUNCTION: SHH 0x10ccb830
 {
 	if (eEvent == MAPEVENT_Unload)
 	{
@@ -641,7 +641,7 @@ void IAlex::Singleton_OnMapEvent(const char* szMapName, IObject::EMapEvent eEven
 		{
 			for (int i = m_pInventory->Items().Length() - 1; i >= 0; --i)
 			{
-				IPickup* pPickup = m_pInventory->Items().At(i);
+				IPickup* pPickup = m_pInventory->Items()[i];
 				if (!Mem_DataIsInGlobalHeap(pPickup))
 				{
 					pPickup->SetAttachment(0);

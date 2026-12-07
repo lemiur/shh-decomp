@@ -1088,9 +1088,11 @@ void TXMLKeypadButton::CreateXMLAssets() // FUNCTION: SHH 0x10e87d10
 	m_pMesh->m_pModel->AddToRenderList(TRndScene::GetDefaultWorldListID(), 0);
 }
 
-bool TXMLKeypadButton::ValidateData() // STUB: SHH 0x10e87de0
+bool TXMLKeypadButton::ValidateData() // FUNCTION: SHH 0x10e87de0
 {
-	return m_location.ValidateData(3, 4);
+	if (!m_location.ValidateData(3, 4))
+		return false;
+	return true;
 }
 // FUNCTION: SHH 0x10e87e30 static ValidateName
 

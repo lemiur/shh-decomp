@@ -862,16 +862,16 @@ void TXMLWirePuzzleMeshData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION
 	f.XML_Attr("XDifference", m_xDifference);
 }
 
-void TXMLWirePuzzleMeshData::PreCacheDataFromXML() // STUB: SHH 0x10e902d0 // The filename slot and its unwind funclet differ from retail.
+void TXMLWirePuzzleMeshData::PreCacheDataFromXML() // FUNCTION: SHH 0x10e902d0
 {
-	TFileName file(m_meshName, LOWERCASE);
-	IStandard->base.pIF->pRes->PreCache(file, RESOURCETYPE_MODEL, 0);
+	IStandard->base.pIF->pRes->PreCache(m_meshName, RESOURCETYPE_MODEL, 0);
+
 }
-void TXMLWirePuzzleMeshData::CreateXMLAssets() // STUB: SHH 0x10e90340 // The filename slot and its unwind funclet differ from retail.
+void TXMLWirePuzzleMeshData::CreateXMLAssets() // FUNCTION: SHH 0x10e90340
 {
 	m_meshSpec.m_file.Set(m_meshName);
-	TFileName file(m_meshSpec.m_file.GetFile(REMOVE_EXT), LOWERCASE);
-	IStandard->base.pIF->pRes->Lock(file, RESOURCETYPE_MODEL, 0);
+	IStandard->base.pIF->pRes->Lock(m_meshSpec.m_file.GetFile(REMOVE_EXT), RESOURCETYPE_MODEL, 0);
+
 }
 
 void TXMLWirePuzzleMeshData::Init() // FUNCTION: SHH 0x10e903c0

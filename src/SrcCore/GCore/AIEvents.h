@@ -56,7 +56,7 @@ struct TAIEventDef {
 struct TAIEvents {
 	// vfptr /* +0x000 */, 6-slot vtable
 	TAIEvents(); // aievents.cpp:59
-	~TAIEvents(); // aievents.h:80
+	~TAIEvents() {} // aievents.h:80 // FUNCTION: SHH 0x10cd6960
 	virtual bool Initialize(TAI* pAI); // vtbl slot 0, aievents.cpp:78
 	virtual void UpdateProperties(); // vtbl slot 1, aievents.cpp:359
 	virtual void Prop_Serialize(TScriptDef* pScriptDef); // vtbl slot 2, aievents.cpp:97

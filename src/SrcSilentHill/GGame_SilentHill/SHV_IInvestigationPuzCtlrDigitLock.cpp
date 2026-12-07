@@ -52,7 +52,7 @@ bool IInvestigationPuzzle_DigitLock::ProcessState(TInvestigationInputEnum input,
 
 
 
-bool IInvestigationPuzzle_DigitLock::TestForSolution() // STUB: SHH 0x10e81280 // Frame 0x4c against retail 0x48: one unused slot ahead of the loop At() temps that no spelling tried removes
+bool IInvestigationPuzzle_DigitLock::TestForSolution() // FUNCTION: SHH 0x10e81280
 {
 	if (m_dDigitPuzzles.Length() == 0 && !m_bIsMasterPuzzle)
 		m_bIsMasterPuzzle = true;
@@ -61,7 +61,7 @@ bool IInvestigationPuzzle_DigitLock::TestForSolution() // STUB: SHH 0x10e81280 /
 	{
 		for (int i = m_dDigitPuzzles.Length() - 1; i >= 0; --i)
 		{
-			if (m_dDigitPuzzles.At(i) && !m_dDigitPuzzles.At(i)->TestForSolution())
+			if (m_dDigitPuzzles[i] && !m_dDigitPuzzles.At(i)->TestForSolution())
 			{
 				return false;
 			}

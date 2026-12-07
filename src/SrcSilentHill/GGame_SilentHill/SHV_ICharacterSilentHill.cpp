@@ -176,7 +176,7 @@ TVector ICharacterSilentHill::GetAimAtPosition() // FUNCTION: SHH 0x10cd2e40
 
 
 
-bool ICharacterSilentHill::CalcIndirectTargetPos(IObject* relative, short bone1, short bone2) // STUB: SHH 0x10cd2f00
+bool ICharacterSilentHill::CalcIndirectTargetPos(IObject* relative, short bone1, short bone2) // FUNCTION: SHH 0x10cd2f00
 {
 	TMatrix4 m1;
 	TMatrix4 m2;
@@ -184,14 +184,14 @@ bool ICharacterSilentHill::CalcIndirectTargetPos(IObject* relative, short bone1,
 	{
 		TVector v1 = relative->Mtx_GetPosition() - m1.rl;
 		TVector v2 = (m2.rl - m1.rl).Normal();
-		m_indirectTargetPos = m1.rl + v2 * (v1 % v2);
+		m_indirectTargetPos = m1.rl + v2 * (v1 ^ v2);
 		return true;
 	}
 	else
 	{
 		m_indirectTargetPos = TVector::ZERO;
-		return false;
 	}
+	return false;
 }
 
 
@@ -1278,7 +1278,7 @@ void ICharacterSilentHill::InitInLevel() // FUNCTION: SHH 0x10cd2bf0
 // Header-owned and compiler-generated in this object:
 // FUNCTION: SHH 0x10cd6870 ??_GTCharacterBoneInfoSilentHill@@UAEPAXI@Z
 // FUNCTION: SHH 0x10cd68b0 ??1TAISilentHill@@QAE@XZ
-// STUB: SHH 0x10cd6960 ??1TAIEvents@@QAE@XZ
+
 // FUNCTION: SHH 0x10cd69f0 ??1TAIBrainSHV@@UAE@XZ
 // FUNCTION: SHH 0x10cd6a10 ??1TAIAttributesSHV@@UAE@XZ
 // FUNCTION: SHH 0x10cd6a30 ?GetTypeInfo@ICharacterSilentHill@@UBE?AUTTypeInfoPrim@@XZ

@@ -72,8 +72,8 @@ public:
 	TXMLFocusPointref(int x, int y, const TString& name)
 		: m_location(x, y), m_pFP(0), m_name(name), unk10(0) {}
 	bool ValidateData(int maxX, int maxY);
-	bool CheckName(const TXMLFocusPointref& other) const { return m_name == other.m_name; }
-	bool CheckLocation(const TXMLFocusPointref& other) const { return m_location == other.m_location; }
+	bool CheckName(const TXMLFocusPointref& other) const { return m_name != other.m_name; }
+	bool CheckLocation(const TXMLFocusPointref& other) const { return !(m_location == other.m_location); }
 	bool operator==(const TXMLFocusPointref&) const;
 	void XML_Serialize(TXMLPropertyFormatter& f);
 	bool CreateFocusPoints(EFocusPointTypes eFocusPointType, IInvestigation* pInvestigationObject, const TMatrix4& worldMat);
