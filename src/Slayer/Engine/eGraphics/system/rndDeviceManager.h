@@ -76,7 +76,7 @@ struct TRndDeviceManager {
 private:
 	friend struct TRndShaderLib;
 	friend struct TRndParticleGeom;
-	friend struct TRndParticleGroup; friend struct TRndTexture;
+	friend struct TRndParticleGroup; friend struct TRndTexture; friend struct TRndMaterial;
 	static char s_shaderPath[272];
 	static float s_absToVirtualWidthScale;
 	static float s_absToVirtualHeightScale;

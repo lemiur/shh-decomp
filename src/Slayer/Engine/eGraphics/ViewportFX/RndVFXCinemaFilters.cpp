@@ -9,7 +9,7 @@
 #include "../../../Standard/StdMem_Track.h"
 #include "../../../Standard/StdAssert.h"
 #include <stdlib.h>
-
+#include <new>
 enum { RND_BLOOM_MAXTEXTUREBANDS = 16 };
 struct TRndBloomBand
 {
@@ -309,7 +309,7 @@ void TRndVFXCinemaFilters::Init() // FUNCTION: SHH 0x1115bc60
 
 }
 
-void TRndVFXCinemaFilters::LoadShaders() // STUB: SHH 0x1115bdc0 // The relocation checker rejects the inferred extent of the shader-name table.
+void TRndVFXCinemaFilters::LoadShaders() // FUNCTION: SHH 0x1115bdc0
 {
 	for (unsigned short i = 0; i < 1; ++i)
 		s_pVShaders[i] = TRndShaderLib::GetVShaderByName("M_Common", s_vShaderNames[i]);

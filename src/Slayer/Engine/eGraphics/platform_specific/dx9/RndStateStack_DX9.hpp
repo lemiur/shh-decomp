@@ -248,7 +248,7 @@ inline void TRndDriver::BlendColor_Set(const TRndColor& color) // FUNCTION: SHH 
 	}
 }
 
-inline void TRndDriver::BlendEnable_Set(unsigned int isEnabled)
+inline void TRndDriver::BlendEnable_Set(unsigned int isEnabled) // FUNCTION: SHH 0x11067220
 {
 	if (InternalSet(RND_STID_ALPHABLENDENABLE, isEnabled))
 	{
@@ -384,6 +384,65 @@ inline void TRndDriver::CullMode_Set(unsigned int mode) // FUNCTION: SHH 0x11067
 	if (InternalSet(RND_STID_CULLMODE, cullMode))
 	{
 		gpD3DDevice->SetRenderState(D3DRS_CULLMODE, cullMode);
+	}
+}
+
+inline void TRndDriver::FillMode_Set(unsigned int mode) // STUB: SHH 0x110671a0
+{
+	if (InternalSet(RND_STID_FILLMODE, mode))
+	{
+		gpD3DDevice->SetRenderState(D3DRS_FILLMODE, mode);
+	}
+}
+
+inline void TRndDriver::BlendFunc_Set(unsigned int srcColEquation, unsigned int colOp, unsigned int destColEquation, unsigned int srcAlphaEquation, unsigned int alphaOp, unsigned int destAlphaEquation) // FUNCTION: SHH 0x11067bf0
+{
+	if (InternalSet(RND_STID_BLENDOP, colOp))
+	{
+		gpD3DDevice->SetRenderState(D3DRS_BLENDOP, colOp);
+	}
+	if (InternalSet(RND_STID_ALPHABLENDOP, alphaOp))
+	{
+		gpD3DDevice->SetRenderState(D3DRS_BLENDOPALPHA, alphaOp);
+	}
+	if (InternalSet(RND_STID_SRCBLEND, srcColEquation) | InternalSet(RND_STID_DESTBLEND, destColEquation))
+	{
+		gpD3DDevice->SetRenderState(D3DRS_SRCBLEND, srcColEquation);
+		gpD3DDevice->SetRenderState(D3DRS_DESTBLEND, destColEquation);
+	}
+	if (InternalSet(RND_STID_ALPHASRCBLEND, srcAlphaEquation) | InternalSet(RND_STID_ALPHADESTBLEND, destAlphaEquation))
+	{
+		gpD3DDevice->SetRenderState(D3DRS_SRCBLENDALPHA, srcAlphaEquation);
+		gpD3DDevice->SetRenderState(D3DRS_DESTBLENDALPHA, destAlphaEquation);
+	}
+}
+
+// The reference arrives as 0..1 and Direct3D wants 0..255.
+inline void TRndDriver::AlphaFunc_Set(unsigned int compareMode, float ref) // FUNCTION: SHH 0x11067e90
+{
+	unsigned int hwRef = (unsigned int)(ref * 255.0);
+	if (InternalSet(RND_STID_ALPHAFUNC, compareMode) | InternalSet(RND_STID_ALPHAREF, hwRef))
+	{
+		gpD3DDevice->SetRenderState(D3DRS_ALPHAFUNC, compareMode);
+		gpD3DDevice->SetRenderState(D3DRS_ALPHAREF, hwRef);
+	}
+}
+
+// Direct3D takes both biases as float bits in a DWORD render state.
+inline void TRndDriver::ZBias_Set(float offset, float slope) // FUNCTION: SHH 0x11068050
+{
+	float offsetScale = 0.00001f;
+	float adjustedSlope = slope;
+	float depthBias = offset * offsetScale;
+	unsigned int hwBias = *reinterpret_cast<unsigned int*>(&depthBias);
+	if (InternalSet(RND_STID_ZBIAS, hwBias))
+	{
+		gpD3DDevice->SetRenderState(D3DRS_DEPTHBIAS, hwBias);
+	}
+	unsigned int hwSlope = *reinterpret_cast<unsigned int*>(&adjustedSlope);
+	if (InternalSet(RND_STID_ZSLOPE, hwSlope))
+	{
+		gpD3DDevice->SetRenderState(D3DRS_SLOPESCALEDEPTHBIAS, hwSlope);
 	}
 }
 
