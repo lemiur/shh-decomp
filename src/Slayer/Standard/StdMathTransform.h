@@ -116,7 +116,7 @@ struct TRotation {
 	}
 	void Set(const TVector& _axis, float _angle) { axis = _axis; angle = _angle; } // stdmathtransform.h:231
 	void Set(const TRotation&);
-	void Set(const TQuat& quat) { TAxisAngle aa = MAxisAngFromQuat(quat); Set(aa); }
+	void Set(const TQuat& quat) { TAxisAngle aa = MAxisAngFromQuat(quat); axis.Set(aa.x, aa.y, aa.z); angle = aa.w * (float)(180.0 / 3.14159265358979323846); } // FUNCTION: SHH 0x10583b60
 	void Set(const TMatrix3& matrix); // stdmathtransform.h:234
 }; // sizeof 0x20
 

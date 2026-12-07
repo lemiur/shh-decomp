@@ -458,7 +458,7 @@ float ICharacter::GetGrowingBoundRadius() // FUNCTION: SHH 0x10580030
 	return 0.0f;
 }
 
-bool ICharacter::GetAnimTickMovement(float dt, TVector& translation, TRotation& rotation) // STUB: SHH 0x1057ef30 // StdMathTransform.h inlines TRotation::Set(const TQuat&) instead of calling 0x10583b60.
+bool ICharacter::GetAnimTickMovement(float dt, TVector& translation, TRotation& rotation) // FUNCTION: SHH 0x1057ef30
 {
 	TQuat Q(false);
 	TVector T;
@@ -472,8 +472,8 @@ bool ICharacter::GetAnimTickMovement(float dt, TVector& translation, TRotation& 
 		T.y = 0.0f;
 	if (pScriptData->flags & 0x40000)
 		T.z = 0.0f;
-
-	Matrix3Transform(&translation, charmat.Get_Matrix3(), &T);
+	const TMatrix3* pMat = charmat.Get_Matrix3();
+	Matrix3Transform(&translation, pMat, &T);
 
 	if (IsQuatNotIdentity(Q))
 	{
