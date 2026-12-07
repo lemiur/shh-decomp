@@ -35,10 +35,10 @@ typedef struct tagXMLHTABLE {
     size_t size;
     XMLHTABLEBUCKET **table;
 	void *userdata;
-	XMLHTABLEBUCKET *bucket; /* 0.9.0 only (retail's table is 0xc bytes): the unmatched 
-								parse code in parsifal.c still reads it */
+#ifdef DTD_SUPPORT /* 0.9.0 only, compiled out: retail's table is 0xc bytes */
+	XMLHTABLEBUCKET *bucket; /* the 0.9.0 DTD code in parsifal.c reads it */
+#endif
 } XMLHTABLE, *LPXMLHTABLE;
-
 #ifdef __cplusplus
    extern "C" {
 #endif
