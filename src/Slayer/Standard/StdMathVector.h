@@ -475,4 +475,6 @@ inline TVector TVector::operator&(const TVector& v) const // FUNCTION: SHH 0x105
 	return *this - n * (*this ^ n);
 }
 
+#include "PC/StdMathVector_pc.hpp"
+
 #endif
