@@ -3593,128 +3593,128 @@ void TConsoleDebugDisplayTimer::DrawDebugInfo(const TRectangle& rcArea, const TV
 
 
 
+void TConsoleDebugDisplayTimer::Tick(float elapsed) // FUNCTION: SHH 0x1016c8e0
+{
+	TCriticalSectionLocker __aStdCriticalSectionLocker__(TCriticalSection::StdCriticalSection(STD_CRITSEC_STDTIMER_THREAD_START));
+
+	TTimerManagerContext* pTimer = TTimerManager::GetOtherTimerContext(s_pGlobal->m_timerContextIndex);
+	bool bScan;
+	if (L_HoldingControl() && !L_HoldingAlt() && !L_HoldingShift())
+	{
+
+
+
+
+		bScan = true;
+
+
+		TTimerManagerContext* pNewTimer = 0;
+
+		if (IEngine()->Input()->DebugKeyState(DIK_LEFT) == 1 ||
+			IEngine()->Input()->DebugKeyState(DIK_NUMPAD4) == 1)
+		{
+
+			while (bScan)
+			{
+				s_pGlobal->m_timerContextIndex--;
+				if (s_pGlobal->m_timerContextIndex < 0) s_pGlobal->m_timerContextIndex = 9;
+
+				pNewTimer = TTimerManager::GetOtherTimerContext(s_pGlobal->m_timerContextIndex);
+
+
+				if (pNewTimer->dGroup[16].results.time != 0.0f) bScan = false;
+			}
+		}
+		if (IEngine()->Input()->DebugKeyState(DIK_RIGHT) == 1 ||
+			IEngine()->Input()->DebugKeyState(DIK_NUMPAD6) == 1)
+		{
+			while (bScan)
+			{
+				s_pGlobal->m_timerContextIndex++;
+				if (s_pGlobal->m_timerContextIndex >= 10) s_pGlobal->m_timerContextIndex = 0;
+
+				pNewTimer = TTimerManager::GetOtherTimerContext(s_pGlobal->m_timerContextIndex);
+
+
+				if (pNewTimer->dGroup[16].results.time != 0.0f) bScan = false;
+			}
+		}
+	}
+	else
+	{
+		if (IEngine()->Input()->DebugKeyState(DIK_LEFT) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPAD4) == 1 ||
+			IEngine()->Input()->DebugKeyState(DIK_RIGHT) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPAD6) == 1)
+		{
+			s_pGlobal->m_showSub = !s_pGlobal->m_showSub;
+			s_pGlobal->m_hasShown = true;
+		}
+	}
+	if (IEngine()->Input()->DebugKeyState(DIK_UP) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPAD8) == 1)
+	{
+		s_pGlobal->m_expandIndex--;
+		float fTime = 0.0f;
+		if (s_pGlobal->m_expandIndex > -1)
+		{
+			TTimer& timer = pTimer->dGroup[s_pGlobal->m_expandIndex];
+			fTime = IStandard->base.pIF->pDynamicParams->timerAveraging ? timer.results.aveTime : timer.results.time;
+		}
+		while (s_pGlobal->m_expandIndex < 0 || !pTimer->dGroup[s_pGlobal->m_expandIndex].enabled || fTime == 0.0f)
+		{
+			if (s_pGlobal->m_expandIndex < 0)
+				s_pGlobal->m_expandIndex = 15;
+			else
+				s_pGlobal->m_expandIndex--;
+
+			if (s_pGlobal->m_expandIndex > -1)
+			{
+				TTimer& timer = pTimer->dGroup[s_pGlobal->m_expandIndex];
+				fTime = IStandard->base.pIF->pDynamicParams->timerAveraging ? timer.results.aveTime : timer.results.time;
+			}
+		}
+		s_pGlobal->m_hasShown = true;
+	}
+	if (IEngine()->Input()->DebugKeyState(DIK_DOWN) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPAD2) == 1)
+	{
+		s_pGlobal->m_expandIndex++;
+		float fTime = 0.0f;
+		if (s_pGlobal->m_expandIndex < 16)
+		{
+			TTimer& timer = pTimer->dGroup[s_pGlobal->m_expandIndex];
+			fTime = IStandard->base.pIF->pDynamicParams->timerAveraging ? timer.results.aveTime : timer.results.time;
+		}
+		while (s_pGlobal->m_expandIndex >= 16 || !pTimer->dGroup[s_pGlobal->m_expandIndex].enabled || fTime == 0.0f)
+		{
+			if (s_pGlobal->m_expandIndex >= 16)
+				s_pGlobal->m_expandIndex = 0;
+			else
+				s_pGlobal->m_expandIndex++;
+
+			if (s_pGlobal->m_expandIndex < 16)
+			{
+				TTimer& timer = pTimer->dGroup[s_pGlobal->m_expandIndex];
+				fTime = IStandard->base.pIF->pDynamicParams->timerAveraging ? timer.results.aveTime : timer.results.time;
+			}
+		}
+		s_pGlobal->m_hasShown = true;
+	}
 
 
 
 
 
 
+	if (IEngine()->Input()->DebugKeyState(DIK_F3) == 1)
+	{
+		if (L_HoldingControl() && !L_HoldingAlt() && !L_HoldingShift())
+		{
+			if (elapsed == 0.0f)
+				IStandard->base.pIF->pDynamicParams->timerUpdateWhileFrozen = !IStandard->base.pIF->pDynamicParams->timerUpdateWhileFrozen;
+			else
+				IStandard->base.pIF->pDynamicParams->timerAveraging = !IStandard->base.pIF->pDynamicParams->timerAveraging;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -11280,7 +11280,7 @@ template TArray<TConsoleDebugDisplayDamage::TDamageInfo>::~TArray();
 // STUB: SHH 0x1016aa30 ?DrawTimer@TConsoleDebugDisplayTimer@@QAEXABUTRectangle@@AAUTVector2@@HPAUTTimer@@ABU3@MH2@Z // Needs the retail display formatting, renderer calls, or branch structure.
 
 
-// STUB: SHH 0x1016c8e0 ?Tick@TConsoleDebugDisplayTimer@@SAXM@Z // Needs the retail frame update and state changes.
+
 
 
 
