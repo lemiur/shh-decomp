@@ -2611,3 +2611,14 @@ template void TXMLPropertyFormatter::Deserialize<TAIXMLStimulusList>(char const*
 template void TXMLPropertyFormatter::Deserialize<TAIXMLSensorList>(char const*, TAIXMLSensorList&, TXMLPropNodeLink const*);
 // FUNCTION: SHH 0x1066d070 ??$Deserialize@UTAIDB_NavMeshFlagsRecord@@@TXMLPropertyFormatter@@AAEXPBDAAUTAIDB_NavMeshFlagsRecord@@PBUTXMLPropNodeLink@@@Z
 template void TXMLPropertyFormatter::Deserialize<TAIDB_NavMeshFlagsRecord>(char const*, TAIDB_NavMeshFlagsRecord&, TXMLPropNodeLink const*);
+
+inline void TAIXMLActivity::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x106520e0 // Retail frame 4 bytes smaller, every instruction equal: a declined XML_Attr/XML_ChildValue reserve (TXMLPropertyFormatter.hpp wall).
+{
+	TXMLCustomFieldContainer::XML_Serialize(f);
+	f.XML_Attr("Type", activityTypeName);
+	if (f.XML_IsReading())
+		eActivity = TAITools::ActivityNameToEnum(*activityTypeName);
+	f.XML_ChildValue("Priority", nPriority);
+	f.XML_ChildValue("UpdateRate", fUpdateRate);
+	f.XML_ChildValue("Timeout", fTimeout);
+}
