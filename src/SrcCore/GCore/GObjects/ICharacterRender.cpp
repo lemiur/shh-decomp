@@ -842,9 +842,9 @@ void ICharacter::MarkUnloadedStreamingModel() // STUB: SHH 0x1057c5a0
 
 
 
-// void ICharacter::RenderSetup(const TGTickParams& params) // STUB: SHH 0x1057c8b0 // Body matches 100% (1645/1645) when TActiveProfilerGuard ctor is inline, but calling TRndRenderable::VisualHint_Tint(TRGB) emits TRndVisualHint/TRndVisualHint_Tint vtables whose Duplicate/~TRndVisualHint are public instead of protected in RndVisualHint.h (R13).
-/*
-void ICharacter::RenderSetup(const TGTickParams& params)
+
+
+void ICharacter::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x1057c8b0
 {
 	if (!m_pMesh->m_pModel.IsPtrValid())
 		return;
@@ -871,24 +871,24 @@ void ICharacter::RenderSetup(const TGTickParams& params)
 	{
 		TMatrix4 charTM(Mtx_GetWorld());
 		m_pPhysicsControl->DoRenderFixup(charTM);
-		m_pMesh->Update_Base(charTM, 0.0f, Mtx_GetScale(), m_vRndBoundOffset);
+		m_pMesh->Update_Base(charTM, 0.0f, Render_GetScale(), m_vRndBoundOffset);
 	}
 	else
 	{
 		TVector offset = Render_GetOffset();
 		if (offset.IsZero())
 		{
-			m_pMesh->Update_Base(Mtx_GetWorld(), params.elapsed, Mtx_GetScale(), m_vRndBoundOffset);
+			m_pMesh->Update_Base(Mtx_GetWorld(), params.elapsed, Render_GetScale(), m_vRndBoundOffset);
 		}
 		else
 		{
 			TMatrix4 charTM(Mtx_GetWorld());
 			charTM.rl += offset;
-			m_pMesh->Update_Base(charTM, params.elapsed, Mtx_GetScale(), m_vRndBoundOffset);
+			m_pMesh->Update_Base(charTM, params.elapsed, Render_GetScale(), m_vRndBoundOffset);
 		}
 	}
 }
-*/
+
 
 
 
@@ -926,4 +926,4 @@ void ICharacter::RenderSetup(const TGTickParams& params)
 
 // FUNCTION: SHH 0x1057ee80 ?Allocate@?$TArray@UTFadeSequence@ICharacter@@@@CAPAUTFadeSequence@ICharacter@@H@Z // Needs a retail caller with access to the protected TFadeSequence type.
 
-TActiveProfilerGuard::~TActiveProfilerGuard() { m_pCharacter->m_profile->End(m_type); } // FUNCTION: SHH 0x1057e730
+inline TActiveProfilerGuard::~TActiveProfilerGuard() { m_pCharacter->m_profile->End(m_type); } // FUNCTION: SHH 0x1057e730
