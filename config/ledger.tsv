@@ -1488,7 +1488,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x100bf080	src/Slayer/Standard/TOptionsList.cpp	??0TOptionsList@@QAE@ABU0@@Z	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	6e1cfa3e09ea1c25
 0x100bf1a0	src/Slayer/Standard/TOptionsList.cpp	??1TOptionsList@@UAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	34931109960250b2
 0x100bf240	src/Slayer/Standard/TOptionsList.cpp	?CleanUp@TOptionsList@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	b57ec727afa42cb4
-0x100bf2c0	src/Slayer/Standard/TOptionsList.cpp	?Serialize@TOptionsList@@UAEXPAVCXMLTree@@_N@Z	STUB	DIFF	43.27	43.27	43.27	622aaf845d55e8bad39a0b6b0e4b53c063c5c970	0d0f6c8e1e185733
+0x100bf2c0	src/Slayer/Standard/TOptionsList.cpp	?Serialize@TOptionsList@@UAEXPAVCXMLTree@@_N@Z	FUNCTION	MATCH	100.00	100.00	100.00	1b86baaf03c1774d270f7f8bc1580990f498f8ff	7d77dd4335159ace
 0x100bf650	src/Slayer/Standard/TOptionsList.cpp	?LoadFromString@TOptionsList@@UAEXABUTString@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	d913f3cff8c4b6766c8661f6fa308cee2902baa6	6a31f93d2e986ede
 0x100bf7b0	src/Slayer/Standard/TOptionsList.cpp	?StoreToString@TOptionsList@@UAEXAAUTString@@AAU1@_N@Z	FUNCTION	MATCH	100.00	100.00	100.00	622aaf845d55e8bad39a0b6b0e4b53c063c5c970	ddb51ab832947e66
 0x100bfa00	src/Slayer/Standard/TOptionsList.cpp	?LoadFromHexDump@TOptionsList@@UAEXABUTString@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	81b11cf8c705b5328442bf753cf7bbe035c02f7b	cc6b707fa2146c6b
@@ -16680,7 +16680,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x104b3680	src/SrcCore/GCore/GObjects/IAudio.cpp	?UnTrigger@IAudio@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	b45ab9413e27a21f88c6ad6207dc39e33c2aa12a	4b214948be718d2f
 0x104b3710	src/SrcCore/GCore/GObjects/IAudio.cpp	?Ghost@IAudio@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	fee6cad1c865fa1f4a302a5a50ec566042df3750	cfe3b0e2b6b9ffc9
 0x104b3730	src/SrcCore/GCore/GObjects/IAudio.cpp	?UnGhost@IAudio@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	fee6cad1c865fa1f4a302a5a50ec566042df3750	0ea28d9b5f6996a7
-0x104b3750	src/SrcCore/GCore/GObjects/IAudio.cpp	?SlayEd_QueryDrawInfo@IAudio@@UAEXAAU?$TArray@PAUTInstRenderData@@@@@Z	STUB	DIFF	95.77	95.77	95.77	aad4d2e4c59ee9076771742261eee911c97c6ea6	aa7367bfc9cd1cc8
+0x104b3750	src/SrcCore/GCore/GObjects/IAudio.cpp	?SlayEd_QueryDrawInfo@IAudio@@UAEXAAU?$TArray@PAUTInstRenderData@@@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	1b86baaf03c1774d270f7f8bc1580990f498f8ff	60fd81ad43b07e31
 0x104b39f0	src/SrcCore/GCore/GObjects/IAudio.cpp	?UpdateTriggers@IAudio@@UAEXM@Z	FUNCTION	MATCH	100.00	100.00	100.00	aad4d2e4c59ee9076771742261eee911c97c6ea6	c673b92eb846685a
 0x104b3b40	src/SrcCore/GCore/GObjects/IAudio.cpp	?DisplayDebugInfo@IAudio@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	aad4d2e4c59ee9076771742261eee911c97c6ea6	668c432ac651a53f
 0x104b3c20	src/SrcCore/GCore/GObjects/IAudio.cpp	?SlayEd_Link@IAudio@@UAEXPAUIInstance@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	aad4d2e4c59ee9076771742261eee911c97c6ea6	b7dd6ecc98a8c6ec
@@ -17324,7 +17324,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x104dad80	src/SrcCore/GCore/GObjects/ISequencer.cpp	?InitInLevel@ISequencer_x@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	f75b6fc009a4f7192febf3f4d2343d141d4b2e0e	9c9ce8aec7bd4e33
 0x104db0d0	src/SrcCore/GCore/GObjects/ISequencer.cpp	?Prop_Serialize@ISequencer_x@@UAEXXZ	STUB	DIFF	84.61	84.61	84.61	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	eb8883631216aca1
 0x104db1c0	src/SrcCore/GCore/GObjects/ISequencer.cpp	?Tick@ISequencer_x@@UAEXABUTGTickParams@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	f75b6fc009a4f7192febf3f4d2343d141d4b2e0e	b2ae9f7309f87315
-0x104db410	src/SrcCore/GCore/GObjects/ISequencer.cpp	?TriggerSet@ISequencer_x@@MAEXH@Z	STUB	DIFF	92.12	92.12	92.12	f75b6fc009a4f7192febf3f4d2343d141d4b2e0e	676932658ca4c711
+0x104db410	src/SrcCore/GCore/GObjects/ISequencer.cpp	?TriggerSet@ISequencer_x@@MAEXH@Z	FUNCTION	MATCH	100.00	100.00	100.00	1b86baaf03c1774d270f7f8bc1580990f498f8ff	f94b70a34d7dcdb4
 0x104db560	src/SrcCore/GCore/GObjects/ISequencer.cpp	?Trigger@ISequencer_x@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	bb41f5711ef1f02f
 0x104db5f0	src/SrcCore/GCore/GObjects/ISequencer.cpp	?UnTrigger@ISequencer_x@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	89e205a7fc0b9648
 0x104db620	src/SrcCore/GCore/GObjects/ISequencer.cpp	?SlayEd_QueryDrawInfo@ISequencer_x@@UAEXAAU?$TArray@PAUTInstRenderData@@@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	938302ae018cb23c
@@ -24213,7 +24213,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x106af560	src/SrcCore/GCore/IAIHint.cpp	?VariableConditionsMet@IAIHint@@QAE_NPAUTAI@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	607e5571e3fb2ef5cce834dabdaee0aef9d1010c	791e8b34bf270eab
 0x106af5f0	src/SrcCore/GCore/IAIHint.cpp	?SatisfiesVariables@IAIHint@@QAE_NPAUTAI@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	05d21deae9aa084825f9a2a20d266578e6dac686	defbb2f837416c06
 0x106af610	src/SrcCore/GCore/IAIHint.cpp	?DisatisfiesVariables@IAIHint@@QAE_NPAUTAI@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	05d21deae9aa084825f9a2a20d266578e6dac686	5f379f08547dd77a
-0x106af630	src/SrcCore/GCore/IAIHint.cpp	?ValidForCharacter@IAIHint@@UAE_NPAUICharacter@@@Z	STUB	DIFF	37.96	37.96	37.96	0ef6ca397f16795a6e33d050cb660d047e67fbd8	8c818bab4858cf73
+0x106af630	src/SrcCore/GCore/IAIHint.cpp	?ValidForCharacter@IAIHint@@UAE_NPAUICharacter@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	1b86baaf03c1774d270f7f8bc1580990f498f8ff	045dc1827a7d1a97
 0x106afb20	src/SrcCore/GCore/IAIHint.cpp	?ValidForClass@IAIHint@@IAE_NW4EAICharClass@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	05d21deae9aa084825f9a2a20d266578e6dac686	3fb1a6886fcb7227
 0x106afb50	src/SrcCore/GCore/IAIHint.cpp	?SerializeProperties@IAIHint@@UAEXAAUTArchive@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	05d21deae9aa084825f9a2a20d266578e6dac686	2db688015e761042
 0x106afb70	src/SrcCore/GCore/IAIHint.cpp	?Prop_Serialize@IAIHint@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	0ef6ca397f16795a6e33d050cb660d047e67fbd8	7706c373b8732ff4
@@ -24985,7 +24985,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x106d6840	src/SrcCore/GCore/AIStateGoto.cpp	?NotifyActionComplete@TAIStateGoto@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	d93c8fe181db2917c0314589332f4ee93a6777e9	f0e8d947bbe0ae5a
 0x106d6850	src/SrcCore/GCore/AIStateGoto.cpp	?AllowAttackMovement@TAIStateGoto@@IBE_NPAUIAIHint@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	0ef6ca397f16795a6e33d050cb660d047e67fbd8	f289d12f65f7d478
 0x106d6d90	src/SrcCore/GCore/AIStateGoto.cpp	??_GTAIStateGoto@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	d93c8fe181db2917c0314589332f4ee93a6777e9	341a3ba2a539bdfc
-0x106d6dd0	src/SrcCore/GCore/AIStateGoto.cpp	?Set_DestPos@TAIBrain@@QAEXABUTVector@@@Z	STUB	DIFF	99.49	99.49	99.49	39d53b8d0545350813f33ba648cc265eeb192c25	72ab75520b5676f1
+0x106d6dd0	src/SrcCore/GCore/AIStateGoto.cpp	?Set_DestPos@TAIBrain@@QAEXABUTVector@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	1b86baaf03c1774d270f7f8bc1580990f498f8ff	a4e1f95f6af84e23
 0x106d6ed0	src/SrcCore/GCore/AIStateSequence.cpp	??0TAIStateSequence@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	0f0805571be43f96
 0x106d6f40	src/SrcCore/GCore/AIStateSequence.cpp	??1TAIStateSequence@@UAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	b38e3e0e2810d632
 0x106d6fc0	src/SrcCore/GCore/AIStateSequence.cpp	?Initialize@TAIStateSequence@@UAE_NPAUTAI@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	4f038bf3bb3896df
@@ -25089,7 +25089,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x106ddfa0	src/SrcCore/GCore/AIActivityBrawl.cpp	?IgnoreMember@TAIActivityBrawl@@UAEXPAUTAI@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	fee6cad1c865fa1f4a302a5a50ec566042df3750	efb0ac0cf680d813
 0x106de020	src/SrcCore/GCore/AIActivityBrawl.cpp	?SetAllMembersAlert@TAIActivityBrawl@@IAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	d93c8fe181db2917c0314589332f4ee93a6777e9	5162b2f773b2f1e3
 0x106de080	src/SrcCore/GCore/AIActivityBrawl.cpp	?VerifyFightOwners@TAIActivityBrawl@@IAE_NXZ	FUNCTION	MATCH	100.00	100.00	100.00	c72d511eb3af76eaeec0b1408ebe10a9bc2e532b	86ddec2022b16eea
-0x106de170	src/SrcCore/GCore/AIActivityBrawl.cpp	?NotifyFightOwners@TAIActivityBrawl@@IAEXXZ	STUB	DIFF	94.35	94.35	94.35	c72d511eb3af76eaeec0b1408ebe10a9bc2e532b	85db61753cfd5227
+0x106de170	src/SrcCore/GCore/AIActivityBrawl.cpp	?NotifyFightOwners@TAIActivityBrawl@@IAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	1b86baaf03c1774d270f7f8bc1580990f498f8ff	902395a54c6b5034
 0x106de2b0	src/SrcCore/GCore/AIActivityBrawl.cpp	?ValidateOwnership@TAIActivityBrawl@@IAE_NPAUTAI@@PAUIObject@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	2dcf333e2d58d062869f9cdd72ff68b9f8b02eed	795f8a01717f3a87
 0x106de4a0	src/SrcCore/GCore/AIActivityBrawl.cpp	?FindNewFightOwner@TAIActivityBrawl@@IAE_NI@Z	FUNCTION	MATCH	100.00	100.00	100.00	c72d511eb3af76eaeec0b1408ebe10a9bc2e532b	74429bb0e6f477b6
 0x106de6f0	src/SrcCore/GCore/AIActivityBrawl.cpp	?IsBrawlTarget@TAIActivityBrawl@@IAE_NI@Z	FUNCTION	MATCH	100.00	100.00	100.00	d93c8fe181db2917c0314589332f4ee93a6777e9	602e6ff34088d963
@@ -29026,7 +29026,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x107a5880	src/SrcCore/GCore/GObjects/TCinematic.cpp	?GetFade@TCineFadeList@@UAE?AUTRGBA@@M@Z	FUNCTION	MATCH	100.00	100.00	100.00	f051ff4b79d072d67475365278c58855a3a6d8f5	78a280f9758de4f3
 0x107a5a00	src/SrcCore/GCore/GObjects/TCinematic.cpp	??0TCinematic@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	ab0824e7f8ea4c477535adaa44736d1c29356ecf	90913805a29153b4
 0x107a64a0	src/SrcCore/GCore/GObjects/TCinematic.cpp	??0TCinematic@@QAE@ABU0@@Z	FUNCTION	MATCH	100.00	100.00	100.00	ab0824e7f8ea4c477535adaa44736d1c29356ecf	0ea7db892a260cf3
-0x107a6f10	src/SrcCore/GCore/GObjects/TCinematic.cpp	??1TCinematic@@UAE@XZ	STUB	DIFF	50.40	50.40	50.40	f051ff4b79d072d67475365278c58855a3a6d8f5	05c31f096de45491
+0x107a6f10	src/SrcCore/GCore/GObjects/TCinematic.cpp	??1TCinematic@@UAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	1b86baaf03c1774d270f7f8bc1580990f498f8ff	c4637d1589b93a0a
 0x107a73e0	src/SrcCore/GCore/GObjects/TCinematic.cpp	??4TCinematic@@UAEAAU0@ABU0@@Z	FUNCTION	MATCH	100.00	100.00	100.00	2dcf333e2d58d062869f9cdd72ff68b9f8b02eed	ece02891aa48edaa
 0x107a7930	src/SrcCore/GCore/GObjects/TCinematic.cpp	?Copy@TCinematic@@UAEXABU1@@Z	FUNCTION	MATCH	100.00	100.00	100.00	f051ff4b79d072d67475365278c58855a3a6d8f5	9790908dce503986
 0x107a7ae0	src/SrcCore/GCore/GObjects/TCinematic.cpp	?IsStatic@TCinematic@@IAE_NPAUTCineList@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	4540f38ea354cae610e40a25ede21bd1143692a9	a9ace5343fa5fb3f
@@ -29042,7 +29042,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x107a85f0	src/SrcCore/GCore/GObjects/TCinematic.cpp	?ApplyEvent@TCinematic@@UAEXPAUTCine_Event@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	9e432da76639c217006de66d8c53117bb7b11afe	8c0a93cda755bd92
 0x107a86c0	src/SrcCore/GCore/GObjects/TCinematic.cpp	?RemoveEvent@TCinematic@@UAEXPAUTCine_Event@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	9e432da76639c217006de66d8c53117bb7b11afe	68e7818f07783ae5
 0x107a8770	src/SrcCore/GCore/GObjects/TCinematic.cpp	?ApplyPosition@TCinematic@@UAEXAAUTCine_Position@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	f051ff4b79d072d67475365278c58855a3a6d8f5	ee7e5bf2c71dfe27
-0x107a88d0	src/SrcCore/GCore/GObjects/TCinematic.cpp	?GetSimilarEvent@TCinematic@@UAEPAUTCine_Event@@PAU2@W4EEventOrder@1@@Z	STUB	DIFF	85.09	85.09	85.09	f051ff4b79d072d67475365278c58855a3a6d8f5	8a87bfd5fc7968ad
+0x107a88d0	src/SrcCore/GCore/GObjects/TCinematic.cpp	?GetSimilarEvent@TCinematic@@UAEPAUTCine_Event@@PAU2@W4EEventOrder@1@@Z	FUNCTION	MATCH	100.00	100.00	100.00	1b86baaf03c1774d270f7f8bc1580990f498f8ff	fdb8796f53319a0a
 0x107a8b60	src/SrcCore/GCore/GObjects/TCinematic.cpp	?EnableLooping@TCinematic@@UAEX_N@Z	FUNCTION	MATCH	100.00	100.00	100.00	fdbff25c773ed44f9158394dec7798110ed54b1c	f1494beeb7525466
 0x107a8bd0	src/SrcCore/GCore/GObjects/TCinematic.cpp	?UpdateLargestSingleEventCount@TCinematic@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	2dcf333e2d58d062869f9cdd72ff68b9f8b02eed	eff927345890d6de
 0x107a9470	src/SrcCore/GCore/GObjects/TCinematic.cpp	?GetSingleEventCount@TCinematic@@UAEHXZ	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	0279a263ad574325
@@ -43721,7 +43721,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x109ff970	src/SrcSilentHill/GScript_SilentHill/SHV_Needler_SeqAttk.cpp	?func@functor@?6??InitEvents@seq_GA_NDL_Grab_Win@seq_GA_NDL_Grab_Win_namespace@@UAEXXZ@SAXPAUTSequence@scripting@@PAUTScriptCharacter@6@@Z	FUNCTION	MATCH	100.00	100.00	100.00	3d96b9349995466e370d69563a818398587e3d32	0067dca93b278c09
 0x109ff9a0	src/SrcSilentHill/GScript_SilentHill/SHV_Needler_SeqAttk.cpp	?func@functor@?8??InitEvents@seq_GA_NDL_Grab_Win@seq_GA_NDL_Grab_Win_namespace@@UAEXXZ@SAXPAUTSequence@scripting@@PAUTScriptCharacter@6@@Z	FUNCTION	MATCH	100.00	100.00	100.00	3d96b9349995466e370d69563a818398587e3d32	09e8a92733a34ab7
 0x109ff9c0	src/SrcSilentHill/GScript_SilentHill/SHV_Needler_SeqAttk.cpp	?InternalTick@seq_GA_NDL_Grab_Win@seq_GA_NDL_Grab_Win_namespace@@UAEXPAUTScriptCharacter@scripting@@M@Z	FUNCTION	MATCH	100.00	100.00	100.00	3d96b9349995466e370d69563a818398587e3d32	a4aef6c391c9aec0
-0x10a01240	src/SrcSilentHill/GScript_SilentHill/SHV_Needler_SeqAttk.cpp	?Set_Confidence@TAIBrain@@QAEXM@Z	FUNCTION	MATCH	100.00	100.00	100.00	0a26d23e4f1d2e517aa5bcf8da225a1316823b3f	6fe41e5c1e426b75
+0x10a01240	src/SrcSilentHill/GScript_SilentHill/SHV_Needler_SeqAttk.cpp	?Set_Confidence@TAIBrain@@QAEXM@Z	FUNCTION	MATCH	100.00	100.00	100.00	0a26d23e4f1d2e517aa5bcf8da225a1316823b3f	58d4d498d944de65
 0x10a01300	src/SrcSilentHill/GScript_SilentHill/SHV_Needler_SeqElevator.cpp	??0seq_NDL_IMS_Elev_JumpSide@seq_NDL_IMS_Elev_JumpSide_namespace@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	3d96b9349995466e370d69563a818398587e3d32	26b68f0953b536b6
 0x10a01350	src/SrcSilentHill/GScript_SilentHill/SHV_Needler_SeqElevator.cpp	?Init@seq_NDL_IMS_Elev_JumpSide@seq_NDL_IMS_Elev_JumpSide_namespace@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	3d96b9349995466e370d69563a818398587e3d32	58516d134ad0b6da
 0x10a01390	src/SrcSilentHill/GScript_SilentHill/SHV_Needler_SeqElevator.cpp	?InitEvents@seq_NDL_IMS_Elev_JumpSide@seq_NDL_IMS_Elev_JumpSide_namespace@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	3d96b9349995466e370d69563a818398587e3d32	7ec8f47ec4e3d6c5
@@ -57138,7 +57138,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10bed750	src/SrcCore/GMesh/GMAnimMesh.cpp	?FindMostInfluentialIndex@TAnimFadeOutBuffer@@QAEHXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	b2f29c5392e62a9c
 0x10bed7e0	src/SrcCore/GMesh/GMAnimMesh.cpp	?Reset@TAnimSlot@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	bb1584908dc8a4a0
 0x10bed920	src/SrcCore/GMesh/GMAnimMesh.cpp	?OnMapUnload@TAnimSlot@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	1ece8797a026c71e
-0x10beda00	src/SrcCore/GMesh/GMAnimMesh.cpp	?SetFullBoneGroup@TAnimSlot@@QAEXPAUTGMAnimMesh@@AAU?$TArray@UTAnimSlot@@@@@Z	STUB	DIFF	95.81	95.81	95.81	5ade39abe0a4d9672e42c1bda386a9fe952043bb	db50b6b11290481f
+0x10beda00	src/SrcCore/GMesh/GMAnimMesh.cpp	?SetFullBoneGroup@TAnimSlot@@QAEXPAUTGMAnimMesh@@AAU?$TArray@UTAnimSlot@@@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	1b86baaf03c1774d270f7f8bc1580990f498f8ff	b6133765e7bfa7d4
 0x10bee630	src/SrcCore/GMesh/GMAnimMesh.cpp	?SetPartialBoneGroup@TAnimSlot@@QAEXHPAUTGMAnimMesh@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	5ade39abe0a4d9672e42c1bda386a9fe952043bb	5172413556275a64
 0x10bee840	src/SrcCore/GMesh/GMAnimMesh.cpp	?FadeOutPlayingAnims@TAnimSlot@@QAEXMM@Z	FUNCTION	MATCH	100.00	100.00	100.00	17ec36044096c53e431fbbef4ffddeaa95b19cb3	96d596481a655694
 0x10beea90	src/SrcCore/GMesh/GMAnimMesh.cpp	?CreateFullBoneGroupHND@TAnimSlot@@QAEPAXHPBUTGMAnimMesh@@@Z	STUB	DIFF	71.12	98.76	98.76	17ec36044096c53e431fbbef4ffddeaa95b19cb3	7cbc22c586ea5465
@@ -57432,7 +57432,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10c0a9c0	src/SrcCore/GMesh/GMMesh.cpp	?Insert@?$THashString@U?$TResource@UTMeshCapsuleInfo@@@@$0CF@@@QAEXPBDU?$TResource@UTMeshCapsuleInfo@@@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	3d9a430cc3bd7cdb6dd93243c99b8e0d4f4d3c77	65df8644334ebcdf
 0x10c0ab90	src/SrcCore/GMesh/GMMesh.cpp	?Clear@?$THashString@U?$TResource@UTMeshCapsuleInfo@@@@$0CF@@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	aee269982a1fd6a22b4ab115ca07c8b0e70292a6	20367e54b7f7bb65
 0x10c0ace0	src/SrcCore/GMesh/GMMesh.cpp	?HashKey@?$THashString@U?$TResource@UTMeshCapsuleInfo@@@@$0CF@@@QBEIPBD@Z	FUNCTION	MATCH	100.00	100.00	100.00	aee269982a1fd6a22b4ab115ca07c8b0e70292a6	8189e055ee69fe46
-0x10c0adb0	src/SrcCore/GMesh/GMMesh.cpp	?Allocate@?$THashAllocator@U?$TResource@UTMeshCapsuleInfo@@@@@@QAEPAU?$THashNode@U?$TResource@UTMeshCapsuleInfo@@@@@@XZ	STUB	DIFF	98.00	98.00	98.00	88bc2895849ccca5b71a75a6ef3214abe845c8e9	bafce40b2b311e05
+0x10c0adb0	src/SrcCore/GMesh/GMMesh.cpp	?Allocate@?$THashAllocator@U?$TResource@UTMeshCapsuleInfo@@@@@@QAEPAU?$THashNode@U?$TResource@UTMeshCapsuleInfo@@@@@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	1b86baaf03c1774d270f7f8bc1580990f498f8ff	bafce40b2b311e05
 0x10c0ae70	src/SrcCore/GMesh/GMMesh.cpp	?Free@?$THashAllocator@U?$TResource@UTMeshCapsuleInfo@@@@@@QAEPAU?$THashNode@U?$TResource@UTMeshCapsuleInfo@@@@@@PAU2@@Z	FUNCTION	MATCH	100.00	100.00	100.00	aee269982a1fd6a22b4ab115ca07c8b0e70292a6	966976f764d7aae7
 0x10c0aef0	src/SrcCore/GMesh/GMMesh.cpp	??0?$TArray@PAUTGMAttachment@@@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	aee269982a1fd6a22b4ab115ca07c8b0e70292a6	885051de060c4cfd
 0x10c0af70	src/SrcCore/GMesh/GMMesh.cpp	??1?$TArray@PAUTGMAttachment@@@@UAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	aee269982a1fd6a22b4ab115ca07c8b0e70292a6	3fc3b15b1c9add0b
@@ -58345,7 +58345,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10c3f7d0	src/Slayer/StdAudio/Lib/Common/StdAudioGroup.cpp	?Detach@StdAudioGroup@StdAudio@@UAE?AW4SA_ERROR@2@XZ	FUNCTION	MATCH	100.00	100.00	100.00	f7e37233e1fb848fffdb2bbcccd1b0efe4b51182	bbb6c94066f8ea0d
 0x10c3f8b0	src/Slayer/StdAudio/Lib/Common/StdAudioGroup.cpp	?DeleteDependents@StdAudioGroup@StdAudio@@UAE?AW4SA_ERROR@2@XZ	FUNCTION	MATCH	100.00	100.00	100.00	f7e37233e1fb848fffdb2bbcccd1b0efe4b51182	17cb9b8c38e25bb4
 0x10c3f9e0	src/Slayer/StdAudio/Lib/Common/StdAudioGroup.cpp	?XML_Serialize@StdAudioGroup@StdAudio@@UAEXAAUTXMLPropertyFormatter@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	aad4d2e4c59ee9076771742261eee911c97c6ea6	94570652d384b69b
-0x10c3faa0	src/Slayer/StdAudio/Lib/Common/StdAudioGroup.cpp	?ValidateName@@YAXPBD@Z	STUB	DIFF	98.96	98.96	98.96	aad4d2e4c59ee9076771742261eee911c97c6ea6	18f15b7e5fdecce4
+0x10c3faa0	src/Slayer/StdAudio/Lib/Common/StdAudioGroup.cpp	?ValidateName@@YAXPBD@Z	FUNCTION	MATCH	100.00	100.00	100.00	1b86baaf03c1774d270f7f8bc1580990f498f8ff	18f15b7e5fdecce4
 0x10c40010	src/Slayer/StdAudio/Lib/Common/StdAudioGroup.cpp	??_GStdAudioGroup@StdAudio@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	f7e37233e1fb848fffdb2bbcccd1b0efe4b51182	288f75750dd715b1
 0x10c40050	src/Slayer/StdAudio/Lib/Common/StdAudioGroup.cpp	??$XML_ChildValueList@H@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@H@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	81b11cf8c705b5328442bf753cf7bbe035c02f7b	dc14078e94c9621b
 0x10c401a0	src/Slayer/StdAudio/Lib/Common/StdAudioGroup.cpp	??$XML_ChildValueList@H@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@H@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	81b11cf8c705b5328442bf753cf7bbe035c02f7b	3dfa9a5acc6d9a10
@@ -58565,7 +58565,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10c4fb60	src/Slayer/StdAudio/Lib/Common/StdAudioPlayer.cpp	?SerializeProperties@StdAudioPlayer@StdAudio@@UAEXAAUTXMLPropertyFormatter@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	aad4d2e4c59ee9076771742261eee911c97c6ea6	5fd89e159ab39e6a
 0x10c4fcb0	src/Slayer/StdAudio/Lib/Common/StdAudioPlayer.cpp	?SetProperties@StdAudioPlayer@StdAudio@@UAEJPBD@Z	FUNCTION	MATCH	100.00	100.00	100.00	f7e37233e1fb848fffdb2bbcccd1b0efe4b51182	3723ef8528dcd043
 0x10c4fcf0	src/Slayer/StdAudio/Lib/Common/StdAudioPlayer.cpp	?GetProperties@StdAudioPlayer@StdAudio@@UBEJPAD_N@Z	FUNCTION	MATCH	100.00	100.00	100.00	f7e37233e1fb848fffdb2bbcccd1b0efe4b51182	1096e2a74a1a4c4a
-0x10c4fd30	src/Slayer/StdAudio/Lib/Common/StdAudioPlayer.cpp	?ValidateName@@YAXPBD@Z	STUB	DIFF	98.96	98.96	98.96	aad4d2e4c59ee9076771742261eee911c97c6ea6	18f15b7e5fdecce4
+0x10c4fd30	src/Slayer/StdAudio/Lib/Common/StdAudioPlayer.cpp	?ValidateName@@YAXPBD@Z	FUNCTION	MATCH	100.00	100.00	100.00	1b86baaf03c1774d270f7f8bc1580990f498f8ff	18f15b7e5fdecce4
 0x10c50690	src/Slayer/StdAudio/Lib/Common/StdAudioPlayer.cpp	?XML_GetInstName@StdAudioPlayer@StdAudio@@UBEPBDXZ	FUNCTION	MATCH	100.00	100.00	100.00	f7e37233e1fb848fffdb2bbcccd1b0efe4b51182	e8eaa2d908e3e2e9
 0x10c506b0	src/Slayer/StdAudio/Lib/Common/StdAudioPlayer.cpp	?GetLoopCount@StdAudioPlayer@StdAudio@@UAEHXZ	FUNCTION	MATCH	100.00	100.00	100.00	f7e37233e1fb848fffdb2bbcccd1b0efe4b51182	60d1e59360da4932
 0x10c506d0	src/Slayer/StdAudio/Lib/Common/StdAudioPlayer.cpp	??_GStdAudioPlayer@StdAudio@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	f7e37233e1fb848fffdb2bbcccd1b0efe4b51182	30eee63965d5d1f0
@@ -58681,7 +58681,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10c55a30	src/Slayer/StdAudio/Lib/Common/StdAudioProcess.cpp	?XML_Serialize@StdAudioProcess@StdAudio@@UAEXAAUTXMLPropertyFormatter@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	aad4d2e4c59ee9076771742261eee911c97c6ea6	0a92c3342cf16cc4
 0x10c55c10	src/Slayer/StdAudio/Lib/Common/StdAudioProcess.cpp	?GetOffset@StdAudioProcess@StdAudio@@UAENXZ	FUNCTION	MATCH	100.00	100.00	100.00	f7e37233e1fb848fffdb2bbcccd1b0efe4b51182	a252cad5fb52099c
 0x10c55c30	src/Slayer/StdAudio/Lib/Common/StdAudioProcess.cpp	?GetLength@StdAudioProcess@StdAudio@@UAENXZ	FUNCTION	MATCH	100.00	100.00	100.00	f7e37233e1fb848fffdb2bbcccd1b0efe4b51182	23db4745ac35d6bd
-0x10c55c50	src/Slayer/StdAudio/Lib/Common/StdAudioProcess.cpp	?ValidateName@@YAXPBD@Z	STUB	DIFF	98.96	98.96	98.96	aad4d2e4c59ee9076771742261eee911c97c6ea6	18f15b7e5fdecce4
+0x10c55c50	src/Slayer/StdAudio/Lib/Common/StdAudioProcess.cpp	?ValidateName@@YAXPBD@Z	FUNCTION	MATCH	100.00	100.00	100.00	1b86baaf03c1774d270f7f8bc1580990f498f8ff	18f15b7e5fdecce4
 0x10c56600	src/Slayer/StdAudio/Lib/Common/StdAudioProcess.cpp	??_GStdAudioProcess@StdAudio@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	f7e37233e1fb848fffdb2bbcccd1b0efe4b51182	9eadd7f9b9e7e030
 0x10c56640	src/Slayer/StdAudio/Lib/Common/StdAudioProcess.cpp	??$XML_Element@UStdAudioPossessions@StdAudio@@@TXMLPropertyFormatter@@QAEXPBDAAUStdAudioPossessions@StdAudio@@00@Z	FUNCTION	MATCH	100.00	100.00	100.00	81b11cf8c705b5328442bf753cf7bbe035c02f7b	8bc68df4c7e93e28
 0x10c567a0	src/Slayer/StdAudio/Lib/Common/StdAudioProcess.cpp	??$GetInputPatch@UStdAudioPatchFloat@StdAudio@@@StdAudioProcess@StdAudio@@QAEPAUStdAudioPatchFloat@1@XZ	FUNCTION	MATCH	100.00	100.00	100.00	f7e37233e1fb848fffdb2bbcccd1b0efe4b51182	ba2ec8b9d2caf6ed
@@ -62028,7 +62028,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10d2a100	src/SrcSilentHill/GGame_SilentHill/SHV_CamComInvestigation.cpp	?GetAimFocus@TCamComInvestigation@@UAE?BUTVector@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	0a26d23e4f1d2e517aa5bcf8da225a1316823b3f	7aa2e7fee6aee534
 0x10d2a190	src/SrcSilentHill/GGame_SilentHill/SHV_CamComInvestigation.cpp	?SetFOV@TCamComInvestigation@@UAEXMM@Z	FUNCTION	MATCH	100.00	100.00	100.00	4df32c91c34de45db9d34b6bc93b8e5a9d259599	dedc67cf5ce1a676
 0x10d2a1b0	src/SrcSilentHill/GGame_SilentHill/SHV_CamComInvestigation.cpp	?RestoreFlashlight@TCamComInvestigation@@AAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	44f4966eef05ecda4a903b2a68533da7ae2bc3fd	2f0e643ea822aab4
-0x10d2a1e0	src/SrcSilentHill/GGame_SilentHill/SHV_CamComInvestigation.cpp	?ValidateName@@YAXPBD@Z	STUB	DIFF	99.31	99.31	99.31	0a26d23e4f1d2e517aa5bcf8da225a1316823b3f	a973910d8893638f
+0x10d2a1e0	src/SrcSilentHill/GGame_SilentHill/SHV_CamComInvestigation.cpp	?ValidateName@@YAXPBD@Z	FUNCTION	MATCH	100.00	100.00	100.00	1b86baaf03c1774d270f7f8bc1580990f498f8ff	e3b0c44298fc1c14
 0x10d2a690	src/SrcSilentHill/GGame_SilentHill/SHV_CamComInvestigation.cpp	?GetTypeInfo@TCamComInvestigation@@UBE?AUTTypeInfoPrim@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	08df8243af00fbb5
 0x10d2a6c0	src/SrcSilentHill/GGame_SilentHill/SHV_CamComInvestigation.cpp	?IsTypeOf@TCamComInvestigation@@UBE_NUTTypeInfoPrim@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	08df8243af00fbb5
 0x10d2a740	src/SrcSilentHill/GGame_SilentHill/SHV_CamComInvestigation.cpp	?GetParentTypeInfo@TCamComInvestigation@@UBE?AUTTypeInfoPrim@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	08df8243af00fbb5
@@ -64453,7 +64453,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10db78d0	src/SrcSilentHill/GGame_SilentHill/SHV_SHELL_PopupMessage.cpp	??1TUIControllerPopupMessageTrigger@_UI@@UAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	9d5d1808820736ba
 0x10db7950	src/SrcSilentHill/GGame_SilentHill/SHV_SHELL_PopupMessage.cpp	?XML_Serialize@TUIControllerPopupMessageTrigger@_UI@@UAEXAAUTXMLPropertyFormatter@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	17ec36044096c53e431fbbef4ffddeaa95b19cb3	807d3c8034c1490b
 0x10db7a00	src/SrcSilentHill/GGame_SilentHill/SHV_SHELL_PopupMessage.cpp	?Trigger@TUIControllerPopupMessageTrigger@_UI@@UAEXPAUTUIElement@2@@Z	FUNCTION	MATCH	100.00	100.00	100.00	17ec36044096c53e431fbbef4ffddeaa95b19cb3	8fe25c769893170f
-0x10db7b00	src/SrcSilentHill/GGame_SilentHill/SHV_SHELL_PopupMessage.cpp	?ValidateName@@YAXPBD@Z	STUB	DIFF	99.31	99.31	99.31	17ec36044096c53e431fbbef4ffddeaa95b19cb3	26f4702a594d10cb
+0x10db7b00	src/SrcSilentHill/GGame_SilentHill/SHV_SHELL_PopupMessage.cpp	?ValidateName@@YAXPBD@Z	FUNCTION	MATCH	100.00	100.00	100.00	1b86baaf03c1774d270f7f8bc1580990f498f8ff	26f4702a594d10cb
 0x10db8510	src/SrcSilentHill/GGame_SilentHill/SHV_SHELL_PopupMessage.cpp	?GetScriptName@TUIPopupMessageScript@_UI@@UAE?AUTIDString@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	fdbff25c773ed44f9158394dec7798110ed54b1c	443d8c1b0959c406
 0x10db8550	src/SrcSilentHill/GGame_SilentHill/SHV_SHELL_PopupMessage.cpp	?GetTypeInfo@TUIPopupMessageScript@_UI@@UBE?AUTTypeInfoPrim@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	d33aa86edd08e99a
 0x10db8580	src/SrcSilentHill/GGame_SilentHill/SHV_SHELL_PopupMessage.cpp	?IsTypeOf@TUIPopupMessageScript@_UI@@UBE_NUTTypeInfoPrim@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	d33aa86edd08e99a
@@ -65433,7 +65433,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10dfa760	src/SrcSilentHill/GGame_SilentHill/SHV_AISensorLights.cpp	??1TAISensorLights@@UAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	d93c8fe181db2917c0314589332f4ee93a6777e9	39e0923b8f111eaa
 0x10dfa780	src/SrcSilentHill/GGame_SilentHill/SHV_AISensorLights.cpp	?InitSensor@TAISensorLights@@UAEXW4EAISensorType@@PAUTAI@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	d4352ae96bc0ce84d3515395c32b94538905d23c	00fd50849a1542c8
 0x10dfa930	src/SrcSilentHill/GGame_SilentHill/SHV_AISensorLights.cpp	?UpdateSensor@TAISensorLights@@UAE_NXZ	FUNCTION	MATCH	100.00	100.00	100.00	d4352ae96bc0ce84d3515395c32b94538905d23c	35c0d33d9c2b7d7a
-0x10dfaf70	src/SrcSilentHill/GGame_SilentHill/SHV_AISensorLights.cpp	?FilterLights@TAISensorLights@@IAEXAAU?$TArray@PAUIObject@@@@@Z	STUB	DIFF	38.43	38.43	38.43	d4352ae96bc0ce84d3515395c32b94538905d23c	deb33ac5e53f0d02
+0x10dfaf70	src/SrcSilentHill/GGame_SilentHill/SHV_AISensorLights.cpp	?FilterLights@TAISensorLights@@IAEXAAU?$TArray@PAUIObject@@@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	1b86baaf03c1774d270f7f8bc1580990f498f8ff	b76e08896615d4a6
 0x10dfb090	src/SrcSilentHill/GGame_SilentHill/SHV_AISensorLights.cpp	?CreateLightMemoryFacts@TAISensorLights@@IAEXABU?$TArray@PAUIObject@@@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	d4352ae96bc0ce84d3515395c32b94538905d23c	79967494866c4e24
 0x10dfb770	src/SrcSilentHill/GGame_SilentHill/SHV_AISensorLights.cpp	??_GTAISensorLights@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	d93c8fe181db2917c0314589332f4ee93a6777e9	3aa65cc0b24742ee
 0x10dfb7b0	src/SrcSilentHill/GGame_SilentHill/SHV_AISensorNeedlerFleshSack.cpp	??0TAISensorNeedlerFleshSack@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	d93c8fe181db2917c0314589332f4ee93a6777e9	45790f10ae5f1561
@@ -69957,7 +69957,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10f42ce0	src/Slayer/StdGlobal/StdTrivialMesh.cpp	?SetLighting_StaticLightingHandles@TTrivialMeshRenderList@@UAEXPAH@Z	FUNCTION	MATCH	100.00	100.00	100.00	1afbb2781e73d389e4d9ad4142162384e11c6f0d	68f63fb5f40aac30
 0x10f42d10	src/Slayer/StdGlobal/StdTrivialMesh.cpp	?BuildSubList@TTrivialMeshRenderList@@QAEXABU1@HH@Z	FUNCTION	MATCH	100.00	100.00	100.00	1afbb2781e73d389e4d9ad4142162384e11c6f0d	b88accc0ff1f79b8
 0x10f42e50	src/Slayer/StdGlobal/StdTrivialMesh.cpp	??0TTrivialMeshRenderManagedList@@QAE@HI_N0@Z	STUB	DIFF	9.13	9.13	9.13	ab0824e7f8ea4c477535adaa44736d1c29356ecf	914e635a25aa0b38
-0x10f43500	src/Slayer/StdGlobal/StdTrivialMesh.cpp	??1TTrivialMeshRenderManagedList@@UAE@XZ	STUB	DIFF	6.32	6.32	6.32	1afbb2781e73d389e4d9ad4142162384e11c6f0d	076941484f403e40
+0x10f43500	src/Slayer/StdGlobal/StdTrivialMesh.cpp	??1TTrivialMeshRenderManagedList@@UAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	1b86baaf03c1774d270f7f8bc1580990f498f8ff	9e63cb05166bf311
 0x10f43610	src/Slayer/StdGlobal/StdTrivialMesh.cpp	?SetLighting_SingleAmbient@TTrivialMeshRenderManagedList@@UAEXPAUTRGBA@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	1afbb2781e73d389e4d9ad4142162384e11c6f0d	97af2bd9d61b14d3
 0x10f43650	src/Slayer/StdGlobal/StdTrivialMesh.cpp	?SetLighting_PerMatrixAmbient@TTrivialMeshRenderManagedList@@UAEXPAUTRGBA@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	1afbb2781e73d389e4d9ad4142162384e11c6f0d	1cb5f3729d42b85d
 0x10f43720	src/Slayer/StdGlobal/StdTrivialMesh.cpp	?SetLighting_StaticLightingHandles@TTrivialMeshRenderManagedList@@UAEXPAH@Z	FUNCTION	MATCH	100.00	100.00	100.00	1afbb2781e73d389e4d9ad4142162384e11c6f0d	9463683750cc53e9
@@ -70573,7 +70573,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10f6e2e0	src/SrcCore/GHavokPhysics/HavokCharacterPhysics.cpp	?RemoveShapeReference@TBoundShapeSetupData@physics@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	17ec36044096c53e431fbbef4ffddeaa95b19cb3	05db9f18ea6c2fb1
 0x10f6e3e0	src/SrcCore/GHavokPhysics/HavokCharacterPhysics.cpp	?GetBoundType@TBoundShapeSetupData@physics@@QAE?AW4EBoundType@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	e7ea9db0ead9d542
 0x10f6e570	src/SrcCore/GHavokPhysics/HavokCharacterPhysics.cpp	?RemoveBound@TBoundShape@physics@@IAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	4f7282af26a62da7
-0x10f6e6b0	src/SrcCore/GHavokPhysics/HavokCharacterPhysics.cpp	?GetSlayerTransform@TBoundShape@physics@@QAEXAAUTMatrix4@@@Z	STUB	DIFF	99.82	99.82	99.82	39d53b8d0545350813f33ba648cc265eeb192c25	d30213ff4a170673
+0x10f6e6b0	src/SrcCore/GHavokPhysics/HavokCharacterPhysics.cpp	?GetSlayerTransform@TBoundShape@physics@@QAEXAAUTMatrix4@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	1b86baaf03c1774d270f7f8bc1580990f498f8ff	77c5e0c655964bde
 0x10f6efa0	src/SrcCore/GHavokPhysics/HavokCharacterPhysics.cpp	?SetUpBound@TBoundShape@physics@@IAEXPAUTBoundShapeSetupData@2@@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	82673d4b680cecfe
 0x10f6efd0	src/SrcCore/GHavokPhysics/HavokCharacterPhysics.cpp	?UpdateBoundOffset@TBoundShape@physics@@QAEXABUTMatrix4@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	fee6cad1c865fa1f4a302a5a50ec566042df3750	93dc064b7ee9f3d1
 0x10f6f100	src/SrcCore/GHavokPhysics/HavokCharacterPhysics.cpp	?SetUpBoundTransfom@TBoundTransform@physics@@IAEXPAUTBoundShape@2@@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	ed14dd17e6548ff7
@@ -71335,7 +71335,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10fa5f30	src/Slayer/Engine/EAnimation/BoneGroup.cpp	??0TXMLStrRef@@QAE@ABU0@@Z	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	eba6c185360dfa1f
 0x10fa5f90	src/Slayer/Engine/EAnimation/BoneGroup.cpp	?XML_Serialize@TXMLStrRef@@QAEXAAUTXMLPropertyFormatter@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	6921f70ae18e3491
 0x10fa5fc0	src/Slayer/Engine/EAnimation/BoneGroup.cpp	??0TXMLBoneGroup@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	a19f74494580c2c5
-0x10fa60d0	src/Slayer/Engine/EAnimation/BoneGroup.cpp	??0TXMLBoneGroup@@QAE@ABU0@@Z	STUB	DIFF	96.83	96.83	96.83	725264cdfb75b7478e240a2ccdeb5d82449c25dc	dfff329f8f07a8fd
+0x10fa60d0	src/Slayer/Engine/EAnimation/BoneGroup.cpp	??0TXMLBoneGroup@@QAE@ABU0@@Z	FUNCTION	MATCH	100.00	100.00	100.00	1b86baaf03c1774d270f7f8bc1580990f498f8ff	da9874838399c97c
 0x10fa6450	src/Slayer/Engine/EAnimation/BoneGroup.cpp	?XML_Serialize@TXMLBoneGroup@@UAEXAAUTXMLPropertyFormatter@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	cc4b66dd3478acbb1cf96b0ed7fa279891f87039	5ee02b07095ef105
 0x10fa6510	src/Slayer/Engine/EAnimation/BoneGroup.cpp	?GetName@TXMLBoneGroup@@QBEXAAUTString@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	beabc87c8113c419
 0x10fa6540	src/Slayer/Engine/EAnimation/BoneGroup.cpp	?GetBoneNames@TXMLBoneGroup@@QBEXAAU?$TArray@UTString@@@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	42f30cfea375755e
@@ -71343,12 +71343,12 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10fa6680	src/Slayer/Engine/EAnimation/BoneGroup.cpp	?GetHierarchicalBoneNames@TXMLBoneGroup@@QBEXAAU?$TArray@UTString@@@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	e038699f3ad89ace
 0x10fa6720	src/Slayer/Engine/EAnimation/BoneGroup.cpp	?GetExcludedHierarchicalBoneNames@TXMLBoneGroup@@QBEXAAU?$TArray@UTString@@@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	98f90c8011dbf96c
 0x10fa67c0	src/Slayer/Engine/EAnimation/BoneGroup.cpp	?GetBoneGroupRefNames@TXMLBoneGroup@@QBEXAAU?$TArray@UTString@@@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	5bf66f79fa4b1c06
-0x10fa6870	src/Slayer/Engine/EAnimation/BoneGroup.cpp	??4TXMLBoneGroup@@QAEAAU0@ABU0@@Z	STUB	DIFF	95.60	95.60	95.60	725264cdfb75b7478e240a2ccdeb5d82449c25dc	adcf321fbbfba9d7
+0x10fa6870	src/Slayer/Engine/EAnimation/BoneGroup.cpp	??4TXMLBoneGroup@@QAEAAU0@ABU0@@Z	FUNCTION	MATCH	100.00	100.00	100.00	1b86baaf03c1774d270f7f8bc1580990f498f8ff	4da83666b37c19e8
 0x10fa6a70	src/Slayer/Engine/EAnimation/BoneGroup.cpp	??0TXMLBoneGroupSkeletonData@@QAE@PBD@Z	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	112e7083a555421b
 0x10fa6b30	src/Slayer/Engine/EAnimation/BoneGroup.cpp	??0TXMLBoneGroupSkeletonData@@QAE@ABUTString@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	0d9be9267ce83fe1
 0x10fa6c20	src/Slayer/Engine/EAnimation/BoneGroup.cpp	??0TXMLBoneGroupSkeletonData@@QAE@ABU0@@Z	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	8cc19c525afd3c47
 0x10fa6d30	src/Slayer/Engine/EAnimation/BoneGroup.cpp	??4TXMLBoneGroupSkeletonData@@QAEAAU0@ABU0@@Z	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	3d26fb06a9d523bd
-0x10fa6df0	src/Slayer/Engine/EAnimation/BoneGroup.cpp	??8TXMLBoneGroupSkeletonData@@QAE_NABU0@@Z	STUB	DIFF	95.16	95.16	95.16	0ef6ca397f16795a6e33d050cb660d047e67fbd8	197c95926483f7b7
+0x10fa6df0	src/Slayer/Engine/EAnimation/BoneGroup.cpp	??8TXMLBoneGroupSkeletonData@@QAE_NABU0@@Z	FUNCTION	MATCH	100.00	100.00	100.00	1b86baaf03c1774d270f7f8bc1580990f498f8ff	331ba7a9856f57d6
 0x10fa6f70	src/Slayer/Engine/EAnimation/BoneGroup.cpp	??9TXMLBoneGroupSkeletonData@@QAE_NABU0@@Z	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	b2ce007515acaaab
 0x10fa6fa0	src/Slayer/Engine/EAnimation/BoneGroup.cpp	?AddBoneGroup@TXMLBoneGroupSkeletonData@@QAEXABUTXMLBoneGroup@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	0ef6ca397f16795a6e33d050cb660d047e67fbd8	a56dbb79ba684092
 0x10fa70c0	src/Slayer/Engine/EAnimation/BoneGroup.cpp	?AddFileName@TXMLBoneGroupSkeletonData@@QAEXPBD@Z	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	4678f15b2fd80fb7
@@ -71366,9 +71366,9 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10fa7810	src/Slayer/Engine/EAnimation/BoneGroup.cpp	??9THierarchicalBoneInstance@@QBE_NABU0@@Z	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	3d445eb132fb9538
 0x10fa7840	src/Slayer/Engine/EAnimation/BoneGroup.cpp	?Init@THierarchicalBoneInstance@@UAE_NPAUTHavokSkeletonData@HavokAnimationAPI@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	aad4d2e4c59ee9076771742261eee911c97c6ea6	42d051d5159311ed
 0x10fa7b10	src/Slayer/Engine/EAnimation/BoneGroup.cpp	??0TBoneGroupInstance@@QAE@HPAUTHavokSkeletonData@HavokAnimationAPI@@H@Z	FUNCTION	MATCH	100.00	100.00	100.00	0ef6ca397f16795a6e33d050cb660d047e67fbd8	648fe115a589b990
-0x10fa7d20	src/Slayer/Engine/EAnimation/BoneGroup.cpp	??0TBoneGroupInstance@@QAE@ABU0@@Z	STUB	DIFF	96.42	96.42	96.42	0ef6ca397f16795a6e33d050cb660d047e67fbd8	c4358f997b25ca0a
+0x10fa7d20	src/Slayer/Engine/EAnimation/BoneGroup.cpp	??0TBoneGroupInstance@@QAE@ABU0@@Z	FUNCTION	MATCH	100.00	100.00	100.00	1b86baaf03c1774d270f7f8bc1580990f498f8ff	4ed4a47c5b652015
 0x10fa8130	src/Slayer/Engine/EAnimation/BoneGroup.cpp	??1TBoneGroupInstance@@UAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	232d6ce000e61d07
-0x10fa81e0	src/Slayer/Engine/EAnimation/BoneGroup.cpp	??4TBoneGroupInstance@@QAEAAU0@ABU0@@Z	STUB	DIFF	73.57	73.57	73.57	0ef6ca397f16795a6e33d050cb660d047e67fbd8	c99e45146ab142bd
+0x10fa81e0	src/Slayer/Engine/EAnimation/BoneGroup.cpp	??4TBoneGroupInstance@@QAEAAU0@ABU0@@Z	FUNCTION	MATCH	100.00	100.00	100.00	1b86baaf03c1774d270f7f8bc1580990f498f8ff	f0867cfeab8654f8
 0x10fa8470	src/Slayer/Engine/EAnimation/BoneGroup.cpp	?CreateTCBoneAnimTarget@TBoneGroupInstance@@IAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	0ef6ca397f16795a6e33d050cb660d047e67fbd8	2195648ca9452f85
 0x10fa86e0	src/Slayer/Engine/EAnimation/BoneGroup.cpp	?GetBoneIndex@TBoneGroupInstance@@QBEHABUTIDString@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	0ef6ca397f16795a6e33d050cb660d047e67fbd8	8b624fca7f2aff2e
 0x10fa8940	src/Slayer/Engine/EAnimation/BoneGroup.cpp	?GetBoneIndices@TBoneGroupInstance@@QBEXAAU?$TArray@H@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	0ef6ca397f16795a6e33d050cb660d047e67fbd8	ebf69a125a75d096
@@ -71376,7 +71376,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10fa8d70	src/Slayer/Engine/EAnimation/BoneGroup.cpp	?GetBonesFromSkeleton@TBoneGroupInstance@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	3a82977b83026ea5
 0x10fa8db0	src/Slayer/Engine/EAnimation/BoneGroup.cpp	?RemoveReferences@TBoneGroupInstance@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	a21bc7195bd61d3d
 0x10fa8e70	src/Slayer/Engine/EAnimation/BoneGroup.cpp	?GetBonesFromSkeleton@TBoneGroupInstance@@MAEXH@Z	FUNCTION	MATCH	100.00	100.00	100.00	aad4d2e4c59ee9076771742261eee911c97c6ea6	85ed09aa9e9ef814
-0x10fa9b40	src/Slayer/Engine/EAnimation/BoneGroup.cpp	?Init@TBoneGroupInstance@@UAE_NXZ	STUB	DIFF	46.74	46.74	46.74	0ef6ca397f16795a6e33d050cb660d047e67fbd8	141116f94936374d
+0x10fa9b40	src/Slayer/Engine/EAnimation/BoneGroup.cpp	?Init@TBoneGroupInstance@@UAE_NXZ	FUNCTION	MATCH	100.00	100.00	100.00	1b86baaf03c1774d270f7f8bc1580990f498f8ff	71082a7a176c02d3
 0x10fa9ee0	src/Slayer/Engine/EAnimation/BoneGroup.cpp	?FinishInit@TBoneGroupInstance@@UAE_NXZ	FUNCTION	MATCH	100.00	100.00	100.00	0ef6ca397f16795a6e33d050cb660d047e67fbd8	f40c5135fa9d840c
 0x10faa100	src/Slayer/Engine/EAnimation/BoneGroup.cpp	?CleanupLevelData@TBoneGroupInstance@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	1f9efaf1a5e34c97
 0x10faa170	src/Slayer/Engine/EAnimation/BoneGroup.cpp	?ResolveReference@TBoneGroupInstance@@MAEXPBU1@@Z	STUB	DIFF	97.15	97.15	97.15	aad4d2e4c59ee9076771742261eee911c97c6ea6	83e8b60309f8bc31
@@ -74762,7 +74762,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x1111eab0	src/Slayer/Engine/eGraphics/Scene/RndPortalAgent.cpp	??_GTRndPortalAgent@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	16b3a02e10ac97ceb83a3ca32ef7d7b7491fa5d4	dc2ad7434b77a5fa
 0x1111eaf0	src/Slayer/Engine/eGraphics/Scene/RndPortalAgent.cpp	??_ETRndPortalHull@@QAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	d93c8fe181db2917c0314589332f4ee93a6777e9	5f260c7642a907b7
 0x1111eb80	src/Slayer/Engine/eGraphics/Scene/RndPortalAgent.cpp	?CleanHullStack@TRndPortalAgent@@AAEX_N@Z	FUNCTION	MATCH	100.00	100.00	100.00	4df32c91c34de45db9d34b6bc93b8e5a9d259599	5699a5c1832345ac
-0x1111ed90	src/Slayer/Engine/eGraphics/Scene/RndPortalAgent.cpp	?AddLink@TRndLinkManager@@QAEXPAUTRndLink@@@Z	STUB	DIFF	99.46	99.46	99.46	ed23f845fdc2c82c273b4d18ae0e04c0e263b231	e7d8f6c9be72d8fb
+0x1111ed90	src/Slayer/Engine/eGraphics/Scene/RndPortalAgent.cpp	?AddLink@TRndLinkManager@@QAEXPAUTRndLink@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	1b86baaf03c1774d270f7f8bc1580990f498f8ff	e7d8f6c9be72d8fb
 0x1111ee80	src/Slayer/Engine/eGraphics/Scene/RndPortalAgent.cpp	?Init@TRndPortalHull@@QAEXPAPAUTRndSector@@IAAUTRndConvexHull@@I@Z	FUNCTION	MATCH	100.00	100.00	100.00	fee6cad1c865fa1f4a302a5a50ec566042df3750	6942da7134bc7435
 0x1111efd0	src/Slayer/Engine/eGraphics/Scene/RndPortalAgent.cpp	?Init@TRndPortalHull@@QAEXPAPAUTRndSector@@IIII@Z	FUNCTION	MATCH	100.00	100.00	100.00	fee6cad1c865fa1f4a302a5a50ec566042df3750	b40719bfb10b730c
 0x1111f0a0	src/Slayer/Engine/eGraphics/Scene/RndPortalAgent.cpp	?KnockOutImpostoredSectors@TRndPortalHull@@QAEXPAUTRndSector@@I@Z	FUNCTION	MATCH	100.00	100.00	100.00	fee6cad1c865fa1f4a302a5a50ec566042df3750	f4a406e661ce7cd9
