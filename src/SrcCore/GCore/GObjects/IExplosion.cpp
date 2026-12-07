@@ -13,10 +13,10 @@
 #include "StdFileName.h"
 #include "GAttackCollision.h"
 #include "StdMathInclude.h"
-
-
-
-
+#include "GPhysicsInterface.h"
+#include "../../GHavokPhysics/HavokShapes.h"
+#include "../../../Slayer/StdGlobal/StdGlobalParticleEvents.h"
+#include "../../GHavokPhysics/HavokPhantom.h"
 
 
 
@@ -242,52 +242,52 @@ void IExplosion::Trigger() // FUNCTION: SHH 0x10358bb0 // Verify the matrix copy
 }
 
 
-// STUB: SHH 0x10358c20 // void IExplosion::Explode(). Body reconstruction is open.
+void IExplosion::Explode() // STUB: SHH 0x10358c20 // frame and code equal; retail expands the TMatrix3 copy ctor in the second rotation (inline budget)
+{
+	SetManagerFlags(managerFlags | MANAGERFLAG_UNK8);
+	m_active = true;
+	m_elapsed = 0.0f;
+	m_radius = m_props.m_endRadius;
+	physics::InitPhysics(this);
+	physics::TPhantomProps props;
+
+	props.m_myClass = PHYSICS_CLASS_PROJECTILE;
+
+	m_explosionHandle = physics::collision::CreatePhantom(this, props, physics::CreateShape(physics::TSphereProps(m_radius), physics::TShapeProps()));
+
+	m_explosionHandle->Disable();
 
 
 
+	if (!m_props.m_fxID.IsEmpty())
+	{
+		if (TFXHandle* pHandle = IFXHandleManager::SpawnTransientEffect(m_props.m_fxID))
+		{
+			TMatrix4 transform(Mtx_GetWorld());
+			if (m_props.m_fxRotationOffset.IsNonZero())
+			{
+				TMatrix3 orientation;
+				orientation.Identity();
+				if (m_props.m_fxRotationOffset.y != 0.0f)
+					orientation = TRotation(TVector::UNITY, m_props.m_fxRotationOffset.y).ToMatrix() * orientation;
+				if (m_props.m_fxRotationOffset.x != 0.0f)
+					orientation = TRotation(TVector::UNITX, m_props.m_fxRotationOffset.x).ToMatrix() * orientation;
+				if (m_props.m_fxRotationOffset.z != 0.0f)
+					orientation = TRotation(TVector::UNITZ, m_props.m_fxRotationOffset.z).ToMatrix() * orientation;
+				transform.Set(orientation, Mtx_GetWorld().GetTranslation());
+			}
+			pHandle->SetPosition(transform);
+			pHandle->ProcEvent(TFXEvent(PEM_TRIGGER));
+		}
+	}
 
+	if (m_props.mSound.IsValid())
+		m_props.mSound.Play();
 
+	m_pReaction->m_attackerWorldPoint = Mtx_GetWorld().GetTranslation();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	UnGhost();
+}
 
 void IExplosion::RemoveFromVictimList(IObject* pObjToRemove) // FUNCTION: SHH 0x103593d0 // Verify the length reload in the loop condition.
 {
