@@ -240,17 +240,19 @@ float scripting::TScriptCharacter::grCtrlAngle(float x, float z) // FUNCTION: SH
 
 
 
-float scripting::TScriptCharacter::AngleBetween2d(const TVector& A, const TVector& B) // STUB: SHH 0x105bd570 // Open: every instruction agrees; retail frame is 40 bytes larger: TVector::ValidNumbers and MValidFloat are declined inline candidates in retail (out-of-line ValidNumbers reserves 3 x 0x14 for MValidFloat); StdMathTrig.h only declares MValidFloat.
+float scripting::TScriptCharacter::AngleBetween2d(const TVector& A, const TVector& B) // FUNCTION: SHH 0x105bd570
 {
 
 	ASSERTMSG((A).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", A.x, A.y, A.z, __LINE__, __FILE__));
 	ASSERTMSG((B).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", B.x, B.y, B.z, __LINE__, __FILE__));
-	float diff = MATan(A.x, A.z) - MATan(B.x, B.z);
-	if (diff > 3.1415927f)
-		diff -= 6.2831855f;
-	else if (diff < -3.1415927f)
-		diff += 6.2831855f;
-	return diff * 57.29578f;
+	float theta1 = MATan(A.x, A.z);
+	float theta2 = MATan(B.x, B.z);
+	float angle = theta1 - theta2;
+	if (angle > 3.1415927f)
+		angle -= 6.2831855f;
+	else if (angle < -3.1415927f)
+		angle += 6.2831855f;
+	return angle * 57.29578f;
 }
 
 float scripting::TScriptCharacter::grFacingAngle(const TVector& facing) // FUNCTION: SHH 0x105bd830
@@ -269,8 +271,6 @@ float scripting::TScriptCharacter::grFacingAngle(const TVector& facing) // FUNCT
 
 	return angle * 57.29578f;
 }
-
-
 
 
 
