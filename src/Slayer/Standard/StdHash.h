@@ -283,149 +283,6 @@ inline void THash<T>::SetDivisor(unsigned int _divisor)
 
 
 
-template <class T, class Key>
-struct THashCustom
-{
-protected:
-	void* (*m_pfnAllocate)(int);
-	void (*m_pfnDeallocate)(void*, int);
-
-	struct THashNode
-	{
-		THashNode* pNext;
-		Key key;
-		T object;
-	};
-
-	struct iterator
-	{
-		const THashCustom* pHash;
-		THashNode* pNode;
-		Key nIndex;
-
-		iterator(const THashCustom* hash = 0) : pHash(hash), pNode(0), nIndex(static_cast<Key>(-1)) { operator++(0); }
-		iterator(const THashCustom* hash, THashNode* node, Key index) : pHash(hash), pNode(node), nIndex(index) {}
-		iterator(const iterator& other) : pHash(other.pHash), pNode(other.pNode), nIndex(other.nIndex) {}
-
-		T& second() const { return pNode->object; }
-		Key first() const { return pNode->key; }
-		bool operator==(iterator other) const { return pHash == other.pHash && pNode == other.pNode; }
-		bool operator!=(iterator other) const { return pHash != other.pHash || pNode != other.pNode; }
-		iterator& operator++()
-		{
-			if (pHash)
-			{
-				if (pNode)
-					pNode = pNode->pNext;
-				if (!pNode)
-				{
-					for (++nIndex; nIndex < pHash->divisor; ++nIndex)
-					{
-						pNode = pHash->ppNode[nIndex];
-						if (pNode)
-							break;
-					}
-				}
-				if (!pNode)
-					pHash = 0;
-			}
-			return *this;
-		}
-
-		iterator operator++(int)
-		{
-			iterator i(*this);
-			++*this;
-			return i;
-		}
-	};
-
-public:
-	THashCustom(Key _divisor)
-	{
-		divisor = 0;
-		nCount = 0;
-		ppNode = 0;
-		m_pFreeNodes = 0;
-		m_bPoolPersistentNodes = true;
-		m_pfnAllocate = 0;
-		m_pfnDeallocate = 0;
-		SetDivisor(_divisor);
-	}
-
-	~THashCustom()
-	{
-		Clear();
-		delete[] ppNode;
-		ppNode = 0;
-		divisor = 0;
-	}
-
-	void SetMemoryCallbacks(void* (*pAllocCallback)(int), void (*pDeallocCallback)(void*, int))
-	{
-		m_pfnAllocate = pAllocCallback;
-		m_pfnDeallocate = pDeallocCallback;
-	}
-
-	Key Length() const { return nCount; }
-	Key GetDivisor() const { return divisor; }
-	iterator begin() const { return iterator(this); }
-	iterator end() const { return iterator(0); }
-
-	iterator FindItem(Key key) const
-	{
-		iterator iItem = end();
-		Key nIndex = key % divisor;
-		for (THashNode* pNode = ppNode[nIndex]; pNode; pNode = pNode->pNext)
-			if (pNode->key == key)
-				iItem = iterator(this, pNode, nIndex);
-		return iItem;
-	}
-	void SetDivisor(Key _divisor)
-	{
-		ASSERTMSG(!ppNode, "Divisor already initialized!");
-		divisor = _divisor;
-		ASSERTMSG(divisor >= 1 && divisor < MAX_HASH_LEN, "Too many nodes!");
-		ppNode = new THashNode*[static_cast<unsigned int>(divisor)];
-		MemSet(ppNode, 0, static_cast<unsigned int>(divisor * sizeof(*ppNode)));
-	}
-	void Clear()
-	{
-		for (Key i = 0; i < divisor; ++i) {
-			THashNode* pNode = ppNode[i];
-			if (pNode) {
-				while (pNode) {
-					THashNode* pDel = pNode;
-					pNode = pNode->pNext;
-					FreeNode(pDel);
-				}
-				ppNode[i] = 0;
-			}
-		}
-		nCount = 0;
-	}
-
-
-protected:
-	void FreeNode(THashNode* pNode)
-	{
-		if (m_bPoolPersistentNodes && Mem_DataIsInGlobalHeap(pNode))
-		{
-			pNode->pNext = m_pFreeNodes;
-			m_pFreeNodes = pNode;
-		}
-		else if (m_pfnDeallocate)
-			m_pfnDeallocate(pNode, sizeof(THashNode));
-		else
-			delete pNode;
-	}
-
-	THashNode** ppNode;
-	Key divisor;
-	Key nCount;
-	bool m_bPoolPersistentNodes;
-	THashNode* m_pFreeNodes;
-};
 
 template <class T>
 inline bool THash<T>::Contains(unsigned int key)
@@ -546,5 +403,395 @@ inline bool THash<T>::Contains(T object)
 	}
 	return false;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <class T, class Key>
+struct THashCustom
+{
+protected:
+	void* (*m_pfnAllocate)(int);
+	void (*m_pfnDeallocate)(void*, int);
+
+	struct THashNode
+	{
+		THashNode* pNext;
+		Key key;
+		T object;
+	};
+
+	struct iterator
+	{
+		const THashCustom* pHash;
+		THashNode* pNode;
+		Key nIndex;
+
+		iterator(const THashCustom* hash = 0) : pHash(hash), pNode(0), nIndex(static_cast<Key>(-1)) { operator++(0); }
+		iterator(const THashCustom* hash, THashNode* node, Key index) : pHash(hash), pNode(node), nIndex(index) {}
+		iterator(const iterator& other) : pHash(other.pHash), pNode(other.pNode), nIndex(other.nIndex) {}
+
+		T& second() const { return pNode->object; }
+		Key first() const { return pNode->key; }
+		bool operator==(iterator other) const { return pHash == other.pHash && pNode == other.pNode; }
+		bool operator!=(iterator other) const { return pHash != other.pHash || pNode != other.pNode; }
+		iterator& operator++()
+		{
+			if (pHash)
+			{
+				if (pNode)
+					pNode = pNode->pNext;
+				if (!pNode)
+				{
+					for (++nIndex; nIndex < pHash->divisor; ++nIndex)
+					{
+						pNode = pHash->ppNode[nIndex];
+						if (pNode)
+							break;
+					}
+				}
+				if (!pNode)
+					pHash = 0;
+			}
+			return *this;
+		}
+
+		iterator operator++(int)
+		{
+			iterator i(*this);
+			++*this;
+			return i;
+		}
+	};
+
+public:
+	THashCustom(Key _divisor)
+	{
+		divisor = 0;
+		nCount = 0;
+		ppNode = 0;
+		m_pFreeNodes = 0;
+		m_bPoolPersistentNodes = true;
+		m_pfnAllocate = 0;
+		m_pfnDeallocate = 0;
+		SetDivisor(_divisor);
+	}
+
+	~THashCustom()
+	{
+		Clear();
+		delete[] ppNode;
+		ppNode = 0;
+		divisor = 0;
+	}
+
+	void SetMemoryCallbacks(void* (*pAllocCallback)(int), void (*pDeallocCallback)(void*, int))
+	{
+		m_pfnAllocate = pAllocCallback;
+		m_pfnDeallocate = pDeallocCallback;
+	}
+
+	Key Length() const { return nCount; }
+	Key GetDivisor() const { return divisor; }
+	iterator begin() const { return iterator(this); }
+	iterator end() const { return iterator(0); }
+
+	iterator FindItem(Key key) const
+	{
+		iterator iItem = end();
+		Key nIndex = key % divisor;
+		for (THashNode* pNode = ppNode[nIndex]; pNode; pNode = pNode->pNext)
+			if (pNode->key == key)
+				iItem = iterator(this, pNode, nIndex);
+		return iItem;
+	}
+	void SetDivisor(Key _divisor)
+	{
+		ASSERTMSG(!ppNode, "Divisor already initialized!");
+		divisor = _divisor;
+		ASSERTMSG(divisor >= 1 && divisor < MAX_HASH_LEN, "Too many nodes!");
+		ppNode = new THashNode*[static_cast<unsigned int>(divisor)];
+		MemSet(ppNode, 0, static_cast<unsigned int>(divisor * sizeof(*ppNode)));
+		nCount = 0;
+	}
+	void Clear()
+	{
+		for (Key i = 0; i < divisor; ++i) {
+			THashNode* pNode = ppNode[i];
+			if (pNode) {
+				while (pNode) {
+					THashNode* pDel = pNode;
+					pNode = pNode->pNext;
+					FreeNode(pDel);
+				}
+				ppNode[i] = 0;
+			}
+		}
+		nCount = 0;
+	}
+
+
+protected:
+	void FreeNode(THashNode* pNode)
+	{
+		if (m_bPoolPersistentNodes && Mem_DataIsInGlobalHeap(pNode))
+		{
+			pNode->pNext = m_pFreeNodes;
+			m_pFreeNodes = pNode;
+		}
+		else if (m_pfnDeallocate)
+			m_pfnDeallocate(pNode, sizeof(THashNode));
+		else
+			delete pNode;
+	}
+
+	THashNode** ppNode;
+	Key divisor;
+	Key nCount;
+	bool m_bPoolPersistentNodes;
+	THashNode* m_pFreeNodes;
+};
 
 #endif

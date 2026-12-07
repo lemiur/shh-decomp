@@ -605,7 +605,7 @@ TArchive& operator<<(TArchive& a, TIDString& id) // FUNCTION: SHH 0x10c951c0
 
 // FUNCTION: SHH 0x10c96420 (no PDB evidence: ?FreeNode@?$THashCustom@UTStr@?A0xc90f0fe3@@_K@@IAEXPAUTHashNode@1@@Z)
 
-// STUB: SHH 0x10c964b0 (no PDB evidence: ?SetDivisor@?$THashCustom@UTStr@?A0xc90f0fe3@@_K@@QAEX_K@Z) // VC8 emits a different anonymous-namespace symbol hash, so match cannot compare this body.
+// FUNCTION: SHH 0x10c964b0 (no PDB evidence: ?SetDivisor@?$THashCustom@UTStr@?A0xc90f0fe3@@_K@@QAEX_K@Z)
 
 // FUNCTION: SHH 0x10c966e0 (no PDB evidence: ?Clear@?$THashCustom@UTStr@?A0xc90f0fe3@@_K@@QAEXXZ)
 
