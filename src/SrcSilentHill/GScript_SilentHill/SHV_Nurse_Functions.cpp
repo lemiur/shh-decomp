@@ -487,5 +487,96 @@ void char_script_Nurse::Stalk_UpdateState() // FUNCTION: SHH 0x10a1bf30
 
 
 
-// STUB: SHH 0x10a1c130 ?Nurse_Idle_SelectTurnSequence@char_script_Nurse@@QAE_NAAF@Z
-// Nurse_Idle_SelectTurnSequence - The turn-angle thresholds and pose-specific sequence selection remain open.
+#include "../../SrcCore/GCore/AIBrain.h"
+
+// STUB body: only the Anim_Translate condition's bool temporary differs, at [ebp-0x171] where retail keeps it
+// at [ebp-0xbd] (frame 0x174 against 0x170); every other instruction matches.
+bool char_script_Nurse::Nurse_Idle_SelectTurnSequence(short& sequence) // STUB: SHH 0x10a1c130
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Nurse);
+
+	// A pose can only be left when the AI has a destination hint to turn towards.
+	if ((c.IsCurSequence(sq_idx_Nurse_Pose1) || c.IsCurSequence(sq_idx_Nurse_Pose2)
+			|| c.IsCurSequence(sq_idx_Nurse_Pose3) || c.IsCurSequence(sq_idx_Nurse_Pose4)
+			|| c.IsCurSequence(sq_idx_Nurse_Pose5)) && !c.AI_GetDestinationHint())
+		return false;
+
+	float rTurnAngle = 0.0f;
+	// rThrowScale is computed and never read here: the turn code only needs the angle. The dead stores are
+	// the original's (R36 quirk); removing them changes the frame.
+	float rThrowScale = 1.0f;
+	bool bStayInTurn = false;
+	bool bAllowTurnAnim = true;
+	bool bTurnLeft180 = false;
+	bool bTurnRight180 = false;
+	bool bTurnLeft = false;
+	bool bTurnRight = false;
+	const bool bCameraLocked = c.IsCameraLocked() || c.IsLDCamera();
+
+	if (c.stalkTarget != 0 && (c.nav_State == STALKING || c.nav_State == IDLING
+			|| (!c.Player_Controlled() && c.nav_State == PRECISION)))
+	{
+		if (c.AI_GetBrain().Get_MoveDir().IsZero())
+			rTurnAngle = c.Target_Angle(c.stalkTarget);
+		else
+			rTurnAngle = c.AI_GetAngleToFacing(c.AI_GetBrain().Get_MoveDir());
+		rThrowScale = 1.0f;
+		bTurnLeft = rTurnAngle < -45.0f;
+		bTurnRight = rTurnAngle > 45.0f;
+		rTurnAngle = MAbs(rTurnAngle);
+	}
+	else if (c.Player_Controlled() && !bCameraLocked)
+	{
+		rTurnAngle = MAbs(c.replicatedControls.ctrlCameraAngle);
+		rThrowScale = c.replicatedControls.ctrlCameraSpeed / c.Run_Stick_Max;
+		bAllowTurnAnim = c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min
+				&& rTurnAngle > 20.0f && rTurnAngle <= 160.0f;
+		bTurnLeft = STICK_IS_ACTIVE(c, false) && c.Control_DetermineStickInput(false, -90.0f, 180.0f);
+		bTurnRight = STICK_IS_ACTIVE(c, false) && c.Control_DetermineStickInput(false, 90.0f, 180.0f);
+	}
+	else
+	{
+		rTurnAngle = MAbs(c.replicatedControls.ctrlAngle);
+		rThrowScale = c.replicatedControls.ctrlSpeed / c.Run_Stick_Max;
+		bAllowTurnAnim = !(STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 0.0f, 90.0f));
+		bTurnLeft = STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, -90.0f, 180.0f);
+		bTurnRight = STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 90.0f, 180.0f);
+		bTurnLeft180 = STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, -90.0f, 180.0f)
+				&& STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 180.0f, 180.0f);
+		bTurnRight180 = STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 90.0f, 180.0f)
+				&& STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 180.0f, 180.0f);
+	}
+
+	bool bSelectedTurnSequence = false;
+	if (bAllowTurnAnim)
+	{
+		if (bTurnLeft || bTurnRight || bTurnLeft180 || bTurnRight180)
+		{
+			bStayInTurn = c.IsCurSequence(sq_idx_Nurse_TurnR) || c.IsCurSequence(sq_idx_Nurse_TurnL)
+					|| c.IsCurSequence(sq_idx_Nurse_TurnR_180) || c.IsCurSequence(sq_idx_Nurse_TurnL_180);
+			if (!bStayInTurn)
+			{
+				if (bTurnLeft180)
+					sequence = sq_idx_Nurse_TurnL_180;
+				else if (bTurnRight180)
+					sequence = sq_idx_Nurse_TurnR_180;
+				else if (bTurnLeft)
+					sequence = sq_idx_Nurse_TurnL;
+				else
+					sequence = sq_idx_Nurse_TurnR;
+			}
+			else
+			{
+				sequence = c.CurSequence_GetIndex();
+			}
+			bSelectedTurnSequence = true;
+		}
+	}
+
+	c.Anim_Translate(c.IsCurSequence(sq_idx_Nurse_TurnR) || c.IsCurSequence(sq_idx_Nurse_TurnL)
+			|| c.IsCurSequence(sq_idx_Nurse_TurnR_180) || c.IsCurSequence(sq_idx_Nurse_TurnL_180)
+			|| c.IsSqCat(TBitField<96>(_sqcat_attack, _sqcat_reaction, _sqcat_grab, _sqcat_grabreact,
+					_sqcat_block, _sqcat_counter), 0), false, true);
+
+	return bSelectedTurnSequence;
+}
