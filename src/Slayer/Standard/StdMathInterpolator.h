@@ -84,7 +84,7 @@ inline bool TInterpolator::IsActive()
 inline void TInterpolator::SetInterpTime(float tickTime)
 {
 	m_tEnd = tickTime;
-	m_tEndRcp = 1.0 / tickTime;
+	m_tEndRcp = 1.0 / m_tEnd;
 }
 
 #endif

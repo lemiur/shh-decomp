@@ -59,7 +59,7 @@ bool TConsoleCommandEmo::Execute(const TArray<TString>& args) // FUNCTION: SHH 0
 
 }
 
-bool TConsoleCommandResetDialogueTrees::Execute(const TArray<TString>& dArgs) // STUB: SHH 0x10df6650 // FRAME +4: topics.At(topicNdx) reserves 4 bytes at [ebp-0xb4] where retail reserves 0; all instructions match
+bool TConsoleCommandResetDialogueTrees::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10df6650
 {
 	TArray<IObject*> dList;
 	TGO::List_GetAllObjects(dList);
@@ -76,7 +76,7 @@ bool TConsoleCommandResetDialogueTrees::Execute(const TArray<TString>& dArgs) //
 			pThisDiaTree->GetTreeData()->GetTopicList(topics);
 			for (int topicNdx = 0; topicNdx < topics.Length(); ++topicNdx)
 			{
-				TDialogueTreeTopic* pThisTopic = topics.At(topicNdx);
+				TDialogueTreeTopic* pThisTopic = topics[topicNdx];
 				TArray<TDialogueTreeResponse*> responses;
 				pThisTopic->GetResponseList(responses);
 

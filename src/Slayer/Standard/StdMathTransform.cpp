@@ -621,8 +621,8 @@ void TRotation::Post(TMatrix4& matrix) const // FUNCTION: SHH 0x10c8f710
 
 TQuat TRotation::ToQuat() const // FUNCTION: SHH 0x10c8d920
 {
-	TAxisAngle axisAngle(axis, angle * DEGREES_TO_RADIANS);
-	return MQuatFromAxisAng(axisAngle);
+	TAxisAngle aa; aa.SetAxis(axis); aa.SetAngle(angle * DEGREES_TO_RADIANS);
+	return MQuatFromAxisAng(aa);
 }
 
 

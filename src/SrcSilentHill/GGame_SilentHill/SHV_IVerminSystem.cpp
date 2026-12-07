@@ -8,6 +8,7 @@
 #include "TProperty.h"
 #include "StdRTTI.h"
 #include "StdDynArray.hpp"
+#include "PC/StdMathMatrix_pc.hpp"
 #include "SHV_IPointSpline.h"
 struct IPointSpline;
 #include "SHV_IBound.h"
@@ -37,12 +38,11 @@ static inline TResourceManager* IResource()
 #include "../../SrcCore/GMesh/GMAnimMesh.h"
 static TMatrix4 s_playerMat;
 static TMatrix4 s_cameraMat;
-
-
-
-
-
-
+#include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
+#include "StdMathTrig.h"
+#include "StdTime.h"
+#include "../../Slayer/Engine/eGraphics/Geometry/RndModel.h"
+#include "StdMathQuat.h"
 
 
 
@@ -519,20 +519,20 @@ IVerminSystem::TVermin::TVermin() : m_pVerminSystem(0), m_pXMLVermin(0), m_pXMLS
 {
 }
 
-IVerminSystem::TVermin::~TVermin() // STUB: SHH 0x10ec3640
+IVerminSystem::TVermin::~TVermin() // STUB: SHH 0x10ec3640 // Every instruction agrees; ours reserves 8 more bytes around the second loop's Length and operator[] temporaries
 {
-	for (unsigned int i = 0; i < static_cast<unsigned int>(m_dpMesh.Length()); ++i)
+	for (unsigned int i = 0, numi = m_dpMesh.Length(); i < numi; ++i)
 	{
 		delete m_dpMesh.At(i);
 		m_dpMesh.At(i) = 0;
 	}
 
-	for (unsigned int iSpline = 0; iSpline < static_cast<unsigned int>(m_dAllocatedSplines.Length()); ++iSpline)
+	for (unsigned int i = 0; i < static_cast<unsigned int>(m_dAllocatedSplines.Length()); ++i)
 	{
-		if (ISplineManager::GetSplineManager())
-			ISplineManager::GetSplineManager()->ReleaseSpline(m_dAllocatedSplines.At(iSpline));
+		if (ISplineManager::s_pSplineManager)
+			ISplineManager::s_pSplineManager->ReleaseSpline(m_dAllocatedSplines[i]);
 		else
-			delete m_dAllocatedSplines.At(iSpline);
+			delete m_dAllocatedSplines.At(i);
 	}
 	m_dAllocatedSplines.Reset();
 }
@@ -690,17 +690,299 @@ bool IVerminSystem::TVermin::SetState(TIDString stateName) // FUNCTION: SHH 0x10
 	return true;
 }
 
+void IVerminSystem::TVermin::Tick(float elapsed) // FUNCTION: SHH 0x10ec4da0 // MATCH-PENDING: R17, retail jumps over three empty then-branches (splineBehavior 2, m_bReact twice); their original bodies are unknown
+{
+	static bool bUpdateBase = true;
+	static bool bUpdateSlotAnimTime = true;
+	static bool bInterpRot = true;
+	static bool bInterpPos = true;
+
+	if (m_bSkip)
+		return;
+
+	m_pVerminSystem->m_bDone = false;
+
+	if (m_rand > 0.0)
+	{
+		m_rand -= elapsed;
+		return;
+	}
+
+	m_timer += elapsed;
+
+	if (m_pPathSpline)
+	{
+		m_pathTimer += elapsed * m_speed * m_pXMLState->m_speed;
+
+		float numSeg = static_cast<float>(m_pPathSpline->NumCombinedSegments());
+		bool bEndPath = false;
+		while (numSeg != 0.0 && m_pathTimer > numSeg)
+		{
+			bEndPath = true;
+			m_pathTimer -= numSeg;
+		}
+
+		if (bEndPath)
+		{
+			if (m_pTemplate->m_splineBehavior == 2)
+			{
+			}
+			else if (m_pTemplate->m_splineBehavior == 3)
+			{
+				m_pPathSpline = m_pPathSpline->Reverse();
+			}
+			else if (m_pTemplate->m_splineBehavior == 0)
+			{
+				m_bSkip = true;
+				return;
+			}
+			else if (m_pTemplate->m_splineBehavior == 1)
+			{
+				m_pPathSpline = m_pPathSpline->Reverse();
+				m_bSkip = true;
+				return;
+			}
+		}
+
+		if (bInterpPos)
+			m_matWorld.rl = m_pPathSpline->InterpVector(m_pathTimer);
+
+		if (TGO::InViewFrustum(m_matWorld.rl, m_boundRadius))
+		{
+			float velocity = 0.0f;
+			if (bInterpRot)
+				m_matWorld.Set(m_pPathSpline->InterpMatrix3(m_pathTimer, velocity), m_matWorld.rl);
+
+			m_pMesh->AddToDefaultWorldRenderList(1);
+
+			TVector sub = m_matWorld.rl - s_cameraMat.rl;
+			float distSq = sub.LengthSquared();
+
+			if (distSq < m_pXMLState->m_animationDistanceSq * m_realScale)
+			{
+				if (!m_pXMLState->m_idsAnimationName.IsEmpty())
+				{
+					m_animTimer += elapsed * velocity * m_speed * m_pXMLState->m_animationMultiplier * m_realInverseScale;
+					while (m_pXMLState->m_animationLength > 0.0 && m_animTimer > m_pXMLState->m_animationLength)
+						m_animTimer -= m_pXMLState->m_animationLength;
+
+					if (m_pXMLState->m_animationLength > 0.0 && bUpdateSlotAnimTime)
+						m_pMesh->UpdateSlotAnimTime(0, m_animTimer * TTickTime::m_tps, false, 1.0f, elapsed);
+				}
+
+				if (m_pXMLState->m_animationLength > 0.0 && bUpdateBase)
+					m_pMesh->Update_Base(m_matWorld, elapsed, m_scale, TVector::ZERO);
+			}
+			else if (bUpdateBase)
+			{
+				if (bInterpRot)
+				{
+					m_matWorld.rx *= m_realScale;
+					m_matWorld.ry *= m_realScale;
+					m_matWorld.rz *= m_realScale;
+				}
+				if (m_pAnimMesh)
+					TAnimationAPI::Skel_UpdateMatrixArray(m_pAnimMesh->GetSkelState()->GetInstanceData(), m_matWorld, m_pAnimMesh->m_pModel->GetBoneMatrices());
+				m_pMesh->m_pModel->SetWorldTransform(m_matWorld, TVector::ZERO);
+				m_pMesh->m_pModel->Update();
+			}
+		}
+	}
+	else if (m_pBound)
+	{
+		if (m_pXMLVermin->m_AIClass == 0)
+		{
+			IBound* pBound = m_pTemplate->InBound(m_matWorld.rl);
+			if (m_bReact)
+			{
+			}
+			else if (!pBound && m_pathTimer > 0.2f)
+			{
+				m_path[0] = m_path[1];
+				m_path[1] = m_matWorld.rl;
+
+				TMatrix4 BoundMatrix = m_pBound->Mtx_GetWorld();
+				TVector offset = BoundMatrix.ry * 0.001f;
+				TPlane groundPlane(BoundMatrix.ry, BoundMatrix.rl + offset);
+
+				if (m_pNextBound)
+				{
+					m_pBound = m_pNextBound;
+					m_pNextBound = 0;
+				}
+
+				TVector n = m_pBound->GetRandomPointInBound() - m_matWorld.rl;
+				n.Normalize();
+				n *= m_speed * m_pXMLState->m_pathMultiplier;
+				m_path[2] = m_path[1] + n;
+				m_path[3] = m_path[2] + n;
+				groundPlane.ProjectPoint(m_path[2]);
+				groundPlane.ProjectPoint(m_path[3]);
+				m_pathTimer = elapsed;
+			}
+			else
+			{
+				if ((m_state != m_pXMLVermin->m_reactState || m_pathTimer > 0.5) && (s_playerMat.rl - m_matWorld.rl).LengthSquared() < m_pXMLVermin->m_reactRadiusSq)
+				{
+					m_bReact = true;
+				}
+				else
+				{
+					TArray<IInstancePtr<IObject> >& dpReactTo = m_pTemplate->m_dpReactTo;
+					for (unsigned int i = 0, num = dpReactTo.Length(); i < num; ++i)
+					{
+						IObject* pObject = dpReactTo[i];
+						if (pObject && (pObject->WaitingForDeletion() || pObject->m_health.current <= 0.0))
+						{
+							dpReactTo[i] = 0;
+						}
+						else if (pObject)
+						{
+							if ((pObject->Mtx_GetPosition() - m_matWorld.rl).LengthSquared() < m_pXMLVermin->m_reactRadiusSq)
+							{
+								m_bReact = true;
+							}
+						}
+					}
+				}
+
+
+
+			}
+
+			if (m_bReact && m_pathTimer > 0.2f)
+				GroundReact();
+
+			m_pathTimer += elapsed * m_speed * m_pXMLState->m_speed;
+
+			bool bEndPath = false;
+			while (m_pathTimer > 1.0)
+			{
+				bEndPath = true;
+				m_pathTimer -= 1.0;
+			}
+
+			if (bEndPath)
+			{
+				m_path[0] = m_path[1];
+				m_up[0] = m_up[1];
+				m_path[1] = m_path[2];
+				m_up[1] = m_up[2];
+				m_path[2] = m_path[3];
+				m_up[2] = m_up[3];
+
+				TVector dir = m_path[3] - m_path[2];
+				if (dir.LengthSquared() < 0.001f)
+					dir = m_matWorld.rz * m_speed * m_pXMLState->m_pathMultiplier;
+
+				TVector n;
+				TQuat rot;
+				TMatrix4 BoundMatrix = m_pBound->Mtx_GetWorld();
+				bool bFound = false;
+				for (unsigned int i = 0; !bFound && i < 5; ++i)
+				{
+					rot.Set(TAxisAngle(BoundMatrix.ry, TGO::Rand(3.1415927f) - 1.57079637f));
+					n = MQuatRotate(rot, dir);
+					m_path[3] = m_path[2] + n;
+					m_up[3] = BoundMatrix.ry;
+
+					TArray<IInstancePtr<IBound> > dpBounds;
+					m_pTemplate->InBound(m_path[3], dpBounds);
+					if (dpBounds.Length())
+					{
+						m_pNextBound = dpBounds[TGO::RandInt(dpBounds.Length())];
+						if (m_pBound != m_pNextBound)
+							m_up[3] = m_pNextBound->Mtx_GetWorld().ry;
+						else
+							m_pNextBound = 0;
+						bFound = true;
+					}
+				}
+
+				if (!bFound)
+				{
+					dir = m_pBound->GetRandomPointInBound() - m_path[2];
+					dir.Normalize();
+					dir *= m_speed * m_pXMLState->m_pathMultiplier;
+					m_path[3] = m_path[2] + dir;
+					m_up[3] = BoundMatrix.ry;
+				}
+
+				TVector offset = BoundMatrix.ry * 0.001f;
+				TPlane groundPlane(BoundMatrix.ry, BoundMatrix.rl + offset);
+				groundPlane.ProjectPoint(m_path[3]);
+
+				m_pathTimer = MClamp(m_pathTimer, 0.0f, 1.0f);
+			}
 
+			if (bInterpPos)
+				m_matWorld.rl = SplineCRInterp(m_pathTimer, m_path[0], m_path[1], m_path[2], m_path[3]);
 
-// STUB: SHH 0x10ec4da0 // Needs the PC animation, movement, path and trigger state branches.
+			if (TGO::InViewFrustum(m_matWorld.rl, m_boundRadius))
+			{
+				float velocity = 0.0f;
+				TMatrix4 BoundMatrix = m_pBound->Mtx_GetWorld();
+				if (bInterpRot)
+					m_matWorld.Set(SplineCRMatrix3(m_pathTimer, m_path[0], m_path[1], m_path[2], m_path[3], m_up[0], m_up[1], m_up[2], m_up[3], velocity), m_matWorld.rl);
 
+				m_pMesh->AddToDefaultWorldRenderList(1);
 
+				TVector sub = m_matWorld.rl - s_cameraMat.rl;
+				float distSq = sub.LengthSquared();
 
+				if (distSq < m_pXMLState->m_animationDistanceSq * m_realScale)
+				{
+					if (!m_pXMLState->m_idsAnimationName.IsEmpty())
+					{
+						m_animTimer += elapsed * velocity * m_speed * m_pXMLState->m_animationMultiplier * m_realInverseScale;
+						while (m_pXMLState->m_animationLength > 0.0 && m_animTimer > m_pXMLState->m_animationLength)
+							m_animTimer -= m_pXMLState->m_animationLength;
 
+						if (m_pXMLState->m_animationLength > 0.0 && bUpdateSlotAnimTime)
+							m_pMesh->UpdateSlotAnimTime(0, m_animTimer * TTickTime::m_tps, false, 1.0f, elapsed);
+					}
 
+					if (m_pXMLState->m_animationLength > 0.0 && bUpdateBase)
+						m_pMesh->Update_Base(m_matWorld, elapsed, m_scale, TVector::ZERO);
+				}
+				else if (bUpdateBase)
+				{
+					if (bInterpRot)
+					{
+						m_matWorld.rx *= m_realScale;
+						m_matWorld.ry *= m_realScale;
+						m_matWorld.rz *= m_realScale;
+					}
+					if (m_pAnimMesh)
+						TAnimationAPI::Skel_UpdateMatrixArray(m_pAnimMesh->GetSkelState()->GetInstanceData(), m_matWorld, m_pAnimMesh->m_pModel->GetBoneMatrices());
+					m_pMesh->m_pModel->SetWorldTransform(m_matWorld, TVector::ZERO);
+					m_pMesh->m_pModel->Update();
+				}
+			}
+		}
+		else if (m_pXMLVermin->m_AIClass == 1)
+		{
+			if (m_bReact)
+			{
+			}
+			else if ((s_playerMat.rl - m_matWorld.rl).LengthSquared() < m_pXMLVermin->m_reactRadiusSq)
+				m_bReact = true;
+			if (m_bReact)
+				FlyingReact();
+		}
+	}
 
+	m_pMesh->ClearAccumulatedMatrixDelta();
 
+	if (m_timer >= m_pXMLState->m_time && !m_bStayInStateUntilReact)
+		SetState(m_pXMLState->m_dNextState[TGO::RandInt(m_pXMLState->m_dNextState.Length())]);
 
+	if (TGSilentHillInterface::GetInterface()->GetOptions().m_bVerminDebug)
+	{
+		TRnd3DPrim::Matrix(m_matWorld, m_boundRadius, 0.1f);
+		if (m_pBound)
+			SplineCRRender(TGSilentHillInterface::GetInterface()->GetOptions().m_SplineIncrement, m_path[0], m_path[1], m_path[2], m_path[3], m_up[0], m_up[1], m_up[2], m_up[3], true);
+	}
 
 
 
@@ -732,289 +1014,7 @@ bool IVerminSystem::TVermin::SetState(TIDString stateName) // FUNCTION: SHH 0x10
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 void IVerminSystem::TVermin::GroundReact() // STUB: SHH 0x10ec7a20 // Complete body; TVectorP(const TVector&) inline expansion differs at TPlane ctor vs Set (2228/2226).
 {
 	m_bReact = false;
@@ -1120,7 +1120,7 @@ void IVerminSystem::TVermin::FlyingReact() // FUNCTION: SHH 0x10ec82e0
 }
 
 
-void IVerminSystem::TVermin::StreamingCallbackLoad() // STUB: SHH 0x10ec82f0 // The bounding-box calls and scale agree; retail reserves four more bytes in the frame.
+void IVerminSystem::TVermin::StreamingCallbackLoad() // FUNCTION: SHH 0x10ec82f0
 {
 	TBoundBox box;
 	m_pMesh->GetLocalBounds(0, box);
@@ -1500,11 +1500,11 @@ void IVerminSystem::SlayEd_Init() // FUNCTION: SHH 0x10ec8500
 {
 }
 
-void IVerminSystem::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // STUB: SHH 0x10ec8510
+void IVerminSystem::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10ec8510
 {
 	IEntity::SlayEd_QueryDrawInfo(dList);
 	for (unsigned int i = 0, numi = m_dVerminTemplate.Length(); i < numi; ++i)
-		m_dVerminTemplate.At(i).SlayEd_QueryDrawInfo(this, dList);
+		m_dVerminTemplate[i].SlayEd_QueryDrawInfo(this, dList);
 	for (unsigned int i = 0, numi = m_dpReactTo.Length(); i < numi; ++i)
 		dList.Add(new TInstRenderDataLink(this, m_dpReactTo.At(i), TRGB(1.0f, 0.0f, 0.0f), true, 1.0f, false));
 }

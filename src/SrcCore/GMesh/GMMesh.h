@@ -79,7 +79,7 @@ struct TGMMesh : public TRTTI /* +0x0 */ {
 	const char* GetName() const; // gmmesh.cpp:573
 	bool AddToDefaultWorldRenderList(unsigned int addPerFrame); // gmmesh.cpp:578
 	bool RemoveFromDefaultWorldRenderList(); // gmmesh.cpp:583
-	void ClearAccumulatedMatrixDelta(); // gmmesh.h:132
+	void ClearAccumulatedMatrixDelta() { m_dAccumulatedMatrixDelta.Clear(); } // gmmesh.h:132
 protected:
 	virtual bool Unload(); // vtbl slot 20, gmmesh.cpp:436
 	bool LoadProperties(const char* fileName); // gmmesh.cpp:353

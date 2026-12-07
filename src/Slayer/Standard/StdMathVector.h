@@ -298,6 +298,11 @@ inline TVector4 TVector4::operator+(const TVector4& pSrc) const
 	return TVector4(x + pSrc.x, y + pSrc.y, z + pSrc.z, w + pSrc.w);
 }
 
+inline float TVector4::operator^(const TVector4& pSrc) const // FUNCTION: SHH 0x108cc0c0
+{
+	return pSrc.x * x + pSrc.y * y + pSrc.z * z + pSrc.w * w;
+}
+
 inline TVector::TVector(const TVectorP& pSrc)
 {
 	Set(pSrc.x, pSrc.y, pSrc.z);

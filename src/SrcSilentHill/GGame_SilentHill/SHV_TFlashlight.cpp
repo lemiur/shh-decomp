@@ -926,7 +926,7 @@ void TFlashlight::TickOmniFlicker() // FUNCTION: SHH 0x10e4f320
 	m_pSpotLight->SetColor(color);
 }
 
-void TFlashlight::SetInterpTargetMode(bool val) // STUB: SHH 0x10e4f4e0 // Retail computes the reciprocal from the stored end time in the inline TInterpolator helper.
+void TFlashlight::SetInterpTargetMode(bool val) // FUNCTION: SHH 0x10e4f4e0
 {
 	m_bInterpTarget = val;
 	m_IterpMtx.SetInterpTime(m_interpTime);
