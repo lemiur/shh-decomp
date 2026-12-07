@@ -77,7 +77,7 @@ inline void TWeatherRainFX::Release(TRndVFX* pFX) // FUNCTION: SHH 0x1036aa50
 }
 
 template <class T>
-void TWeatherRainFX::SerializeCommon(T& f)
+inline void TWeatherRainFX::SerializeCommon(T& f)
 {
 	f.XML_Attr("EnableFog", m_enableFog);
 	f.XML_Attr("Intensity", m_intensity);
@@ -115,7 +115,7 @@ void TWeatherRainFX::SerializeCommon(T& f)
 		m_weatherFogIntensity = 1.0f;
 }
 
-inline void TWeatherRainFX::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1036a400 // The inherited formatter call reserves a different frame.
+inline void TWeatherRainFX::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1036a400
 {
 	TXMLSpecialFX::XML_Serialize(f);
 	SerializeCommon(f);

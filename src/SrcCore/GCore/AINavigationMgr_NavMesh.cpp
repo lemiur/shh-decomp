@@ -704,7 +704,7 @@ bool TAINavigationMgr_NavMesh::StringPull_IntersectSegments(TLineSegment& E, TLi
 
 
 
-bool TAINavigationMgr_NavMesh::OptimizeCurrentPath() // STUB: SHH 0x106a2270 // TVector::Normal is expanded in ours, called in retail
+bool TAINavigationMgr_NavMesh::OptimizeCurrentPath() // FUNCTION: SHH 0x106a2270
 {
 
 
@@ -834,7 +834,7 @@ bool TAINavigationMgr_NavMesh::OptimizeCurrentPath() // STUB: SHH 0x106a2270 // 
 
 
 
-			TNMEdge* pEdge = pNavMesh->GetEdge(TNMEdgeLocater(pM->pPathNode->m_data.GetAreaIndex(), pM->pPathNode->m_data.GetEdgeIndex()));
+			TNMEdge* pEdge = pNavMesh->GetEdge(TNMEdgeLocater(pM->pPathNode->m_data.m_area, pM->pPathNode->m_data.m_edge));
 			TNMArea* pArea = pNavMesh->GetArea(pM->pPathNode->m_data);
 			unsigned int vert1Index = pEdge->m_nV[0];
 			unsigned int vert2Index = pEdge->m_nV[1];

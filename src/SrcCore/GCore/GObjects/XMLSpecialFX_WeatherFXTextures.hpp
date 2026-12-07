@@ -78,7 +78,7 @@ inline TXMLSpecialFX* TWeatherFXTextures::CreateCopy() // FUNCTION: SHH 0x103687
 }
 
 template <class T>
-void TWeatherFXTextures::CommonSerialize(T& f)
+inline void TWeatherFXTextures::CommonSerialize(T& f)
 {
 	f.XML_Attr("SnowTexture", m_SnowName);
 	f.XML_Attr("RainTexture", m_RainName);
@@ -93,7 +93,7 @@ void TWeatherFXTextures::CommonSerialize(T& f)
 	m_FogName.Path_StripExt();
 }
 
-inline void TWeatherFXTextures::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10368570 // The inherited formatter call reserves a different frame.
+inline void TWeatherFXTextures::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10368570
 {
 	TXMLSpecialFX::XML_Serialize(f);
 	CommonSerialize(f);

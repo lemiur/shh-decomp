@@ -61,7 +61,7 @@ inline void TFogFX::Release(TRndVFX* pFX) // FUNCTION: SHH 0x10366f30
 }
 
 template <class T>
-void TFogFX::XML_SerializeCommon(T& f)
+inline void TFogFX::XML_SerializeCommon(T& f)
 {
 	f.XML_Attr("Near", m_nearDistance);
 	f.XML_Attr("Far", m_farDistance);
@@ -69,7 +69,7 @@ void TFogFX::XML_SerializeCommon(T& f)
 	f.XML_Element("TintColor", m_tint);
 }
 
-inline void TFogFX::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10366d50 // The inherited formatter call reserves a different frame.
+inline void TFogFX::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10366d50
 {
 	TXMLSpecialFX::XML_Serialize(f);
 	XML_SerializeCommon(f);
