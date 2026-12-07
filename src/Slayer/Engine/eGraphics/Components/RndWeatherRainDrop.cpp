@@ -525,12 +525,12 @@ void TRndWeatherRain::OnMapUnload() // FUNCTION: SHH 0x11183d90
 }
 
 
-void TRndWeatherRain::OnMapLoad() // STUB: SHH 0x11183e00 // 352/352B (99.4%): TRndImmGeometry base is 4 bytes shorter (m_fadeMult at +0x334 vs retail +0x338).
+void TRndWeatherRain::OnMapLoad() // FUNCTION: SHH 0x11183e00
 {
 	TRndParticleGeom* pRenderable = TRndParticleGeom::Create(m_pMaterial, false, false);
 	pRenderable->GetStream(IMMSTREAM_CONTROL).SetElementCount(704);
-	pRenderable->SetFadeMult(1.2f);
-	pRenderable->SetBrightness(4.0f);
+	pRenderable->SetBrightness(1.2f);
+	pRenderable->SetRefractionScale(4.0f);
 	pRenderable->SetTexture(m_rainDropDiffuseTexture);
 	pRenderable->SetNormalMap(m_rainDropNormalTexture);
 
