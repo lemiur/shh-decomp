@@ -3113,4 +3113,4 @@ CINE_UPDATEMODE TCinematic::GetOrientationUpdateMode() // FUNCTION: SHH 0x107ab3
 // FUNCTION: SHH 0x107b0840 ?At@?$TArray@PAUTCineList@@@@QAEAAPAUTCineList@@H@Z
 // FUNCTION: SHH 0x107b0930 ?At@?$TArray@PAUTCineList@@@@QBEABQAUTCineList@@H@Z
 // FUNCTION: SHH 0x107b0a20 ?Erase@?$TArray@PAUTCineList@@@@QAEXPAPAUTCineList@@0@Z
-// FUNCTION: SHH 0x107b0b00 ?Expand@?$TArray@PAUTCineList@@@@AAEXH@Z
+// FUNCTION: SHH 0x107b0b00 ?Expand@?$TArray@PAUTCineList@@@@AAEXH@Z
