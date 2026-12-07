@@ -14,8 +14,8 @@
 #include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
 #include "../../GHavokPhysics/HavokCollisionTests.h"
 #include "PC/StdMathMatrix_pc.hpp"
-
-
+#include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
+#include "../../../Slayer/StdGlobal/EGInterface.h"
 
 
 
@@ -391,41 +391,41 @@ void ICharacterCapsules::UpdateOffensive(const TGTickParams& params) // FUNCTION
 
 
 
-void ICharacterCapsules::Render_Debug(const TDebugDrawOptions& options) // STUB: SHH 0x105608f0
+void ICharacterCapsules::Render_Debug(const TDebugDrawOptions& options) // STUB: SHH 0x105608f0 // Retail declines the inline TVector::Normal here (caller budget) yet expands all four TRGBA constructors; ours expands Normal (frame +32), and with Normal called the fourth TRGBA starves instead.
 {
+	TMatrix4 mWorld(true);
+	if (IStandard->base.pIF->pDynamicParams->drawPhysics)
+	{
+		for (int i = 0; i < m_offensiveCapsules.Length(); i++)
+		{
+			TOffensiveCapsuleState& state = m_offensiveCapsules.At(i);
+			if (state.m_enabled)
+			{
+				physics::TRigidBody*& body = m_defensiveCapsules.At(i);
+				if (!body)
+					continue;
+
+				TCapsuleDef& def = m_offensiveCapsuleDefs.At(i);
+				TVector vEp1World = def.m_transform * def.m_endPoint1;
+				TVector vEp2World = def.m_transform * def.m_endPoint2;
+
+				TMatrix4 mCapsuleWorld;
+				mCapsuleWorld.ry = (vEp2World - vEp1World).Normal();
+				mCapsuleWorld.rx = mCapsuleWorld.ry % TVector::UNITZ;
+				mCapsuleWorld.rz = mCapsuleWorld.rx % mCapsuleWorld.ry;
+
+				mCapsuleWorld.rl = state.m_lastPosition;
+				TRnd3DPrim::Cylinder(mCapsuleWorld, state.m_radius, state.m_length, TRGBA(0.1f, 1.0f, 1.0f, 0.0f), 8, 8, false, true, -1);
+
+				mCapsuleWorld.rl = state.m_position;
+				TRnd3DPrim::Cylinder(mCapsuleWorld, state.m_radius, state.m_length, TRGBA(0.5f, 1.0f, 0.0f, 0.0f), 8, 8, false, true, -1);
+
+				TRnd3DPrim::Sphere(vEp1World, state.m_radius, TRGBA(0.2f, 1.0f, 1.0f, 0.0f), 8, 8, false, true, -1);
+				TRnd3DPrim::Sphere(vEp2World, state.m_radius, TRGBA(0.5f, 1.0f, 0.0f, 0.0f), 8, 8, false, true, -1);
+			}
+		}
+	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
