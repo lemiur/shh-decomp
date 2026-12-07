@@ -60742,7 +60742,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10cd8a40	src/SrcSilentHill/GGame_SilentHill/SHV_ISepulcher.cpp	??_GISepulcher@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	3f6244be3a637041e1ffa9905c31bbac5ba5eb15	03642667480ad5ec
 0x10cd8a80	src/SrcSilentHill/GGame_SilentHill/SHV_ISepulcher.cpp	??1ISepulcher@@UAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	3f6244be3a637041e1ffa9905c31bbac5ba5eb15	0131351c55e90266
 0x10cd8b20	src/SrcSilentHill/GGame_SilentHill/SHV_ISepulcher.cpp	??1TBossGlass@@UAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	3f6244be3a637041e1ffa9905c31bbac5ba5eb15	a4f65d3ccd3eb745
-0x10cd8b40	src/SrcSilentHill/GGame_SilentHill/SHV_ISepulcher.cpp	??HTVector@@QBE?AU0@M@Z	FUNCTION	MATCH	100.00	100.00	100.00	3f6244be3a637041e1ffa9905c31bbac5ba5eb15	2f5879bf428de3be
+0x10cd8b40	src/SrcSilentHill/GGame_SilentHill/SHV_ISepulcher.cpp	??HTVector@@QBE?AU0@M@Z	FUNCTION	MATCH	100.00	100.00	100.00	3f6244be3a637041e1ffa9905c31bbac5ba5eb15	d91bec8f8491d98e
 0x10cd8bf0	src/SrcSilentHill/GGame_SilentHill/SHV_ISepulcher.cpp	?GetTypeInfo@IMeatsack@@UBE?AUTTypeInfoPrim@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	3f6244be3a637041e1ffa9905c31bbac5ba5eb15	bcd8a228547adc6f
 0x10cd8c20	src/SrcSilentHill/GGame_SilentHill/SHV_ISepulcher.cpp	?IsTypeOf@IMeatsack@@UBE_NUTTypeInfoPrim@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	3f6244be3a637041e1ffa9905c31bbac5ba5eb15	bcd8a228547adc6f
 0x10cd8cc0	src/SrcSilentHill/GGame_SilentHill/SHV_ISepulcher.cpp	?GetParentTypeInfo@IMeatsack@@UBE?AUTTypeInfoPrim@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	3f6244be3a637041e1ffa9905c31bbac5ba5eb15	bcd8a228547adc6f
@@ -74663,7 +74663,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x110fcd50	src/Slayer/Engine/eGraphics/Scene/RndSector.cpp	??1TRndReflectionPlane@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	4540f38ea354cae610e40a25ede21bd1143692a9	e21e36c976da8400
 0x110fcd90	src/Slayer/Engine/eGraphics/Scene/RndSector.cpp	??0TRndReflectionPlane@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	425988fc259137ce85a7afb5f923b712740b100e	4a8e4daf80a759bd
 0x110fce40	src/Slayer/Engine/eGraphics/Scene/RndSector.cpp	?CommonInitialize@TRndReflectionPlane@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	425988fc259137ce85a7afb5f923b712740b100e	b22c51e941306e70
-0x110fcfc0	src/Slayer/Engine/eGraphics/Scene/RndSector.cpp	?LoadFromArchive@TRndReflectionPlane@@QAEXAAUTArchive@@@Z	STUB	DIFF	95.23	95.23	95.23	425988fc259137ce85a7afb5f923b712740b100e	7c5a39eb7a19350c
+0x110fcfc0	src/Slayer/Engine/eGraphics/Scene/RndSector.cpp	?LoadFromArchive@TRndReflectionPlane@@QAEXAAUTArchive@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	772e0142d982bfa6a6e8d1f561031154a707effc	6a148cc2547a5bf9
 0x110fd120	src/Slayer/Engine/eGraphics/Scene/RndSector.cpp	??6@YAAAUTArchive@@AAU0@AAUTPlane@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	425988fc259137ce85a7afb5f923b712740b100e	2299ccf3960a1c9b
 0x110fd190	src/Slayer/Engine/eGraphics/Scene/RndSector.cpp	??6@YAAAUTArchive@@AAU0@AAUTVectorP@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	425988fc259137ce85a7afb5f923b712740b100e	ceb80e0f4fefba56
 0x110fd1f0	src/Slayer/Engine/eGraphics/Scene/RndSector.cpp	?RecalculateBounds@TRndReflectionPlane@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	425988fc259137ce85a7afb5f923b712740b100e	74aa309dfe8db358
