@@ -58,7 +58,7 @@ struct TStrippedIPointSpline;
 // FUNCTION: SHH 0x10ec0bd0 ?SetAllocLength@?$TArray@PAUTStrippedIPointSpline@@@@QAEXH@Z
 // FUNCTION: SHH 0x10ec0d80 ?Allocate@?$TArray@PAUTStrippedIPointSpline@@@@CAPAPAUTStrippedIPointSpline@@H@Z
 // FUNCTION: SHH 0x10ec1010 ?Erase@?$TArray@PAUTStrippedIPointSpline@@@@QAEXPAPAUTStrippedIPointSpline@@0@Z
-
+#include "TInstRenderData.hpp"
 template TArray<TControlPoint*>::TArray(TArray<TControlPoint*> const&);
 template TArray<TControlPoint*>::TArray();
 template TArray<TControlPoint*>::~TArray();
