@@ -1,3 +1,5 @@
+#include "Slayer\standard\TXMLPropertyFormatter.h"
+// include: c:\slayer\PC
 #include "SHV_CamComNavigationSHV.h"
 #include "StdDynArray.hpp"
 #include "TXMLPropertyFormatter.hpp"
@@ -10,8 +12,6 @@ static const double RADIANS_TO_DEGREES = (float)(180.0 / 3.14159265358979323846)
 #include "CamComAnimatedCamera.h"
 #include "../GScript_SilentHill/SHV_ScriptMessage.h"
 #include "../../Slayer/Standard/PC/StdMathMatrix_pc.hpp"
-
-
 
 
 
@@ -744,4 +744,4 @@ template void TXMLPropertyTextStreamWriter::XML_ElementList<TCamComNavigationSHV
 // FUNCTION: SHH 0x10d31390 ??$UninitializedCopy@PAUTCameraMode@TCamComNavigationSHV@@PAU12@@opt@@YAXPAUTCameraMode@TCamComNavigationSHV@@00@Z // Awaiting the owning inline or template body.
 // FUNCTION: SHH 0x10d31450 ??$MoveOpt@PAUTCameraMode@TCamComNavigationSHV@@PAU12@@detail@opt@@YAXPAUTCameraMode@TCamComNavigationSHV@@00U?$IsPODTag@$0A@@01@@Z // Awaiting the owning inline or template body.
 
-// STUB: SHH 0x10d2eb00 static ValidateName // Assertion file-path spelling differs from retail.
+// FUNCTION: SHH 0x10d2eb00 static ValidateName
