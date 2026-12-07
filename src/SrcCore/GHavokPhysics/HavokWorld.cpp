@@ -62,7 +62,7 @@ struct TBroadPhaseBorder : public hkpBroadPhaseBorder
 };
 }
 
-physics::TCollisionFilter::TCollisionFilter() // FUNCTION: SHH 0x10fa4da0
+inline physics::TCollisionFilter::TCollisionFilter() // FUNCTION: SHH 0x10fa4da0
 {
 	int i = 1;
 }
@@ -839,7 +839,7 @@ template TArray<physics::TRigidBody*>::TArray(int);
 // FUNCTION: SHH 0x10fa3d60 ??3hkpBroadPhaseBorder@@SAXPAX@Z
 // FUNCTION: SHH 0x10fa4b90 ??$InstantiateHavokClass@VhkpWorld@@VhkpWorldCinfo@@@factory@physics@@YAPAVhkpWorld@@AAVhkpWorldCinfo@@@Z
 // FUNCTION: SHH 0x10fa4c50 ??3hkpWorld@@SAXPAX@Z
-// STUB: SHH 0x10fa4ca0 ??$InstantiateHavokClass@UTCollisionFilter@physics@@@factory@physics@@YAPAUTCollisionFilter@1@XZ // 138/138: frame size 0x14 vs 0x18
+// FUNCTION: SHH 0x10fa4ca0 ??$InstantiateHavokClass@UTCollisionFilter@physics@@@factory@physics@@YAPAUTCollisionFilter@1@XZ
 // FUNCTION: SHH 0x10fa4d50 ??3hkpCollisionFilter@@SAXPAX@Z
 // FUNCTION: SHH 0x10fa4e10 ?numShapeKeyHitsLimitBreached@hkpCollisionFilter@@UBEHABUhkpCollisionInput@@ABVhkpCdBody@@1PBVhkpBvTreeShape@@AAVhkAabb@@PAIH@Z
 // FUNCTION: SHH 0x10fa4e30 ?dummyUnused@hkpGroupFilter@@UAEHXZ
