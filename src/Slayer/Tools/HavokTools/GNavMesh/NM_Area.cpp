@@ -251,7 +251,7 @@ void TNMArea::DistToFace(const TVector& point, unsigned short faceidx, float& di
 
 
 
-bool TNMArea::PointInFace(const TVector& point, unsigned short faceidx, float& dist) // STUB: SHH 0x1089de40 // The cross product, dot product and plane temporary use different helper boundaries.
+bool TNMArea::PointInFace(const TVector& point, unsigned short faceidx, float& dist) // STUB: SHH 0x1089de40 // Retail spills the (vEnd - vStart) reference before the cross product and declines DistanceToPlane at the end: an inline helper not yet identified.
 {
 
 	TBoundBox facebound;
@@ -271,18 +271,18 @@ bool TNMArea::PointInFace(const TVector& point, unsigned short faceidx, float& d
 		faceplane.Compute(verts[0], verts[1], verts[2], 0.0f);
 		for (unsigned char i = 0; i < TNMFace::EDGE_COUNT; ++i)
 		{
-			TVector vStart;
-			TVector vEnd;
-			vStart.Set(verts[i]);
-			vEnd.Set(verts[i + 1 == TNMFace::EDGE_COUNT ? 0 : i + 1]);
+			TVector vStart = verts[i];
+			TVector vEnd = verts[i + 1 == TNMFace::EDGE_COUNT ? 0 : i + 1];
+
+
 
 			TPlane edgePlane;
 			edgePlane.n = TVectorP(TVector(faceplane.n) % (vEnd - vStart));
 			edgePlane.n.Normalize();
 			edgePlane.d = vStart ^ TVector(edgePlane.n);
-			float fEdgeDist = (TVector(edgePlane.n) ^ point) - edgePlane.d;
 
-			if (fEdgeDist > 0.1f)
+
+			if ((TVector(edgePlane.n) ^ point) - edgePlane.d > 0.1f)
 			{
 				dist = (m_FaceList[faceidx].GetCenter() - point).LengthSquared();
 				return false;
@@ -352,18 +352,18 @@ void TNMArea::GetNearestFaces(const TVector& location, TArray<unsigned short>& d
 
 
 
-unsigned short TNMArea::FindNeighboringSector(unsigned short nThisSector, const TVector& vDir) // STUB: SHH 0x1089e5a0 // The neighboring-sector search emits different vector helper calls.
+unsigned short TNMArea::FindNeighboringSector(unsigned short nThisSector, const TVector& vDir) // FUNCTION: SHH 0x1089e5a0
 {
 	if (nThisSector == TNMEdge::INVALID_INDEX)
 		return TNMEdge::INVALID_INDEX;
-
-	TVector vCenter = m_AreaSectors.At(nThisSector).GetCenter();
+	const TBoundBox& thisBounds = m_AreaSectors.At(nThisSector);
+	TVector vCenter = thisBounds.GetCenter();
 	unsigned short nNearestSector = TNMEdge::INVALID_INDEX;
 	float fNearestDist = FLT_MAX;
 	for (unsigned short i = 0; i < m_AreaSectors.Length(); ++i)
 	{
 		const TBoundBox& bounds = m_AreaSectors.At(i);
-		TVector vOffset = TVector((bounds.m_vMax + bounds.m_vMin) * 0.5f) - vCenter;
+		TVector vOffset = bounds.GetCenter() - vCenter;
 		if ((vOffset.Normal() ^ vDir) > 0.95f)
 		{
 			float fDist = vOffset.LengthSquared();
