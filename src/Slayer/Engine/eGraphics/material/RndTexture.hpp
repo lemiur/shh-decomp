@@ -15,7 +15,7 @@
 
 
 
-inline void TRndTexture::CalculateCurrentFrame()
+inline void TRndTexture::CalculateCurrentFrame() // FUNCTION: SHH 0x11067450
 {
 	if (NumFrames() > 1 && m_bAutoplayAnimation)
 	{

@@ -11,13 +11,13 @@
 
 
 
-inline void TRndDriver::FillMode_Set(unsigned int mode)
-{
-	if (InternalSet(RND_STID_FILLMODE, mode))
-	{
-		gpD3DDevice->SetRenderState(D3DRS_FILLMODE, mode);
-	}
-}
+
+
+
+
+
+
+
 
 inline void TRndDriver::StencilWriteMask_Set(unsigned int writeMask)
 {

@@ -126,7 +126,7 @@ struct TArchive;
 struct TRndColor;
 struct TVector4;
 struct TRndTexture;
-struct TRndMaterialBlendParams;
+struct TRndMaterialBlendParams { unsigned int srcColBlend, destColBlend, colBlendOp, srcAlphaBlend, destAlphaBlend, alphaBlendOp; TRndMaterialBlendParams(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int); TRndMaterialBlendParams(unsigned int, unsigned int, unsigned int); };
 struct TRectangle;
 struct TVector;
 struct TRndBoneData;
@@ -232,8 +232,8 @@ public:
 	void SetCommonDepthCoefficients(const unsigned int commonDepthCoefficientsReg); // rndmaterial.hpp:116
 
 	void PrepareForLightmapping(const TRndRenderable* pRenderable, TRndRenderableType renderableType, bool& bUseLightmaps); // rndmaterial.cpp:1902
-private:
 	void ProcessUVModMapper(); // rndmaterial.hpp:24
+private:
 	static void InitializeShaderList(const char*, TRndVShader**, const char**, TRndPShader**, const char**);
 
 
