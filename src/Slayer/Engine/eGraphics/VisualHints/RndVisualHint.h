@@ -83,6 +83,20 @@ inline void TRndVisualHintQueue::Clean() // FUNCTION: SHH 0x10fe8e40
 	m_pNext = const_cast<TRndVisualHint*>(m_pParent);
 }
 
+
+
+
+
+
+inline void TRndVisualHintQueue::Add(TRndVisualHint* pHint) // FUNCTION: SHH 0x1115b0c0
+{
+	ASSERT(pHint);
+	ASSERTMSG(m_type == RND_VISUALHINT_NONE, "Deleted!");
+
+	pHint->m_pNext = m_pNext;
+	m_pNext = pHint;
+}
+
 struct TRndVisualHintManager
 {
 	enum { RND_VISUALHINT_THREAD_BUFFER_COUNT = 1 };

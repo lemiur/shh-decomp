@@ -60,7 +60,7 @@ TRndVisualHint* TRndVisualHintManager::GetFirstHintOfType(eRndVisualHintType vis
 }
 
 
-void TRndVisualHintManager::Add(TRndVisualHint* pHint) // STUB: SHH 0x1115a110 // Hint insertion reserves a different frame for the expanded queue operation.
+void TRndVisualHintManager::Add(TRndVisualHint* pHint) // FUNCTION: SHH 0x1115a110
 {
 	eRndVisualHintLife lifeSpan = pHint->GetLifespan();
 	TRndVisualHintQueue& hintQueue = GetQueue(lifeSpan);
@@ -464,6 +464,6 @@ TRndVisualHint* TRndVisualHintT_WeatherData::Duplicate()
 	return pHint;
 }
 
-// STUB: SHH 0x1115b0c0 ?Add@TRndVisualHintQueue@@AAEXPAUTRndVisualHint@@@Z // Retail queue assertions use the original header include-path spelling, which the current compile contract does not reproduce.
+
 // STUB: SHH 0x1115b240 ??1TRndVisualHintP_AddLight@@UAE@XZ // The add-light destruction path is incomplete and the unit does not emit this symbol.
 // FUNCTION: SHH 0x1115b500 ?Duplicate@TRndVisualHintT_WeatherData@@UAEPAUTRndVisualHint@@XZ
