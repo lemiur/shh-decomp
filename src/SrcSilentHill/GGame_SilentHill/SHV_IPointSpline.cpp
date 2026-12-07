@@ -1058,7 +1058,7 @@ bool TSplineCR::Init() // FUNCTION: SHH 0x10ead9b0
 	return true;
 }
 
-void TSplineCR::ComputeArcLengths() // STUB: SHH 0x10eae110
+void TSplineCR::ComputeArcLengths() // FUNCTION: SHH 0x10eae110
 {
 	if (m_bArcLengthsCalculated)
 		return;

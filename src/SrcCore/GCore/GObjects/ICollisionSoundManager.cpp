@@ -286,7 +286,7 @@ void ICollisionSoundManager::DetermineSoundPosition(const TEventParams_Bump& par
 	matrix.rl = params.m_contactPoint;
 }
 
-void ICollisionSoundManager::DetermineSoundVolume(const TEventParams_Bump& params, float& volume) // STUB: SHH 0x1083c330 // The shared TVector::Length body inlines where retail calls it out of line.
+void ICollisionSoundManager::DetermineSoundVolume(const TEventParams_Bump& params, float& volume) // FUNCTION: SHH 0x1083c330
 {
 	volume = params.m_incomingVelocity.Length() / 200.0;
 }

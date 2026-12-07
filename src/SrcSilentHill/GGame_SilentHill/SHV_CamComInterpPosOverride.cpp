@@ -51,7 +51,7 @@ void TCamComInterpPosOverride::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTI
 
 
 
-void TCamComInterpPosOverride::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // STUB: SHH 0x10d28f10 // Retail calls TVector::Length out of line here.
+void TCamComInterpPosOverride::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x10d28f10
 {
 	if (TGO::GetCameraManager()->m_blender.IsActive() && m_pOwner == TGO::GetCameraManager()->m_blender.m_to)
 	{

@@ -243,7 +243,7 @@ void IShellCasingManager::CreateShellCasing(TResource<TRndModel>& pModelTemplate
 // FUNCTION: SHH 0x1023c930 ??_E?$TScriptDefTemplate@UIShellCasingManager@@@@UAEPAXI@Z
 
 
-void TMatrix3::RetrieveScale(TVector* pDst) const { pDst->x = rx.Length(); pDst->y = ry.Length(); pDst->z = rz.Length(); } // STUB: SHH 0x1023c100 // TVector::Length is inline in StdMathVector.h:95; retail calls it out of line.
+void TMatrix3::RetrieveScale(TVector* pDst) const { pDst->x = rx.Length(); pDst->y = ry.Length(); pDst->z = rz.Length(); } // FUNCTION: SHH 0x1023c100
 // FUNCTION: SHH 0x1023c340 ?Free@?$TResource@UTRndModel@@@@QAE_N_N@Z
 template bool TResource<TRndModel>::Free(bool);
 // FUNCTION: SHH 0x1023c5e0 ?CreateInstance@?$TScriptDefTemplate@UIShellCasingManager@@@@UAEPAUIInstance@@XZ

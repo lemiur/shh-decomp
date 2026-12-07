@@ -2047,7 +2047,7 @@ bool THelperBound::ContainsPoint(const TVector& v) const // STUB: SHH 0x1047a1c0
 }
 
 
-void THelperBound::ConstrainPoint(TVector& pos, TVector* foc) // STUB: SHH 0x1047a3a0 // Blocked by Standard header StdMathVector.h: TVector copy ctor calls Set() in retail
+void THelperBound::ConstrainPoint(TVector& pos, TVector* foc) // FUNCTION: SHH 0x1047a3a0
 {	const TMatrix4& mat = m_pOwner->Mtx_GetWorld();
 	TVector newPos;
 	switch (m_type)
