@@ -60,7 +60,7 @@ static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 IWoundManager::TWoundXML::TBase::TBase() : m_bInited(false), m_bDontUpdateRelative(false), m_startVelocity(0.0f), m_acceleration(0.0f), m_overrideDistanceFromCapsuleCenter(-1.0f), m_overrideDirection(0.0f, 0.0f, 0.0f), m_offset(true), m_bConstantOverrideDirection(false), m_relativeTo(TIDStringLiteral("Character")) // FUNCTION: SHH 0x102be4b0
 {}
 
-void IWoundManager::TWoundXML::TBase::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x102be5e0 // Verify the formatter templates and recover the vector zero helper.
+void IWoundManager::TWoundXML::TBase::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102be5e0
 {
 	f.XML_Attr("Name", m_idsName);
 	f.XML_Attr("RelativeTo", m_relativeTo);
@@ -68,7 +68,7 @@ void IWoundManager::TWoundXML::TBase::XML_Serialize(TXMLPropertyFormatter& f) //
 	f.XML_Attr("OverrideDistanceFromCapsuleCenter", m_overrideDistanceFromCapsuleCenter);
 	f.XML_Element("OverrideDirection", m_overrideDirection, 0, "id");
 	if (f.XML_IsReading() &&
-		!(m_overrideDirection.x == 0.0 && m_overrideDirection.y == 0.0 && m_overrideDirection.z == 0.0))
+		!m_overrideDirection.IsZero())
 		m_overrideDirection.Normalize();
 
 	f.XML_Element("Offset", m_offset, 0, "id");

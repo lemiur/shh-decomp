@@ -2225,7 +2225,7 @@ inline TInstRenderDataTriggerBoundHandler::TInstRenderDataTriggerBoundHandler(IT
 		m_aInstRenderDataArray.Add(new TInstRenderDataDirection(TInstRenderDataDirection::showDir_zPos));
 }
 
-inline bool TInstRenderDataTriggerBoundHandler::OnHandleUpdate(TInstHandleData* pInstHandleData) // STUB: SHH 0x104e8fe0 // exact instructions; frame 0xd0 vs 0xd8 blocked on inline TVector::Length() (triage #1)
+inline bool TInstRenderDataTriggerBoundHandler::OnHandleUpdate(TInstHandleData* pInstHandleData) // FUNCTION: SHH 0x104e8fe0
 {
 	switch (m_piTriggerBound->m_boundproperties.m_boundShape)
 	{
@@ -2254,8 +2254,8 @@ inline bool TInstRenderDataTriggerBoundHandler::OnHandleUpdate(TInstHandleData* 
 	case 1:
 		{
 			TInstRenderDataSphere* pSphere = rtti_cast<TInstRenderDataSphere>(m_aInstRenderDataArray[0]);
-			TInstHandleDataPosition* pPos = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
-			m_piTriggerBound->m_boundproperties.m_radius = MathRange(1.0f, pPos->m_vPosition.Length(), 1.0e38f);
+			TInstHandleDataPosition* pPosition = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
+			m_piTriggerBound->m_boundproperties.m_radius = MathRange(1.0f, pPosition->m_vPosition.Length(), 1.0e38f);
 			pSphere->radius = m_piTriggerBound->m_boundproperties.m_radius;
 		}
 		break;
