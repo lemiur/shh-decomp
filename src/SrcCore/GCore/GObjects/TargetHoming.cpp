@@ -117,7 +117,7 @@ void TTargetHomer::LockOnTarget(const THoming& homing) // FUNCTION: SHH 0x106ec8
 
 }
 
-void TTargetHomer::Initialize(float rotationOffset) // STUB: SHH 0x106ecbc0 // Blocked on TVector::Normal() inlining (lever #25).
+void TTargetHomer::Initialize(float rotationOffset) // FUNCTION: SHH 0x106ecbc0
 {
 	IObject* pObj = TGO::GetObject(m_idTarget, false);
 	if (pObj)
@@ -126,41 +126,41 @@ void TTargetHomer::Initialize(float rotationOffset) // STUB: SHH 0x106ecbc0 // B
 		if (pChar && pChar->m_antiHoming >= 1.0)
 		{
 			UnlockTarget();
-			return;
-		}
-
-		TVector targetPos = GetTargetMatrix(pObj).rl;
-		TVector vDiff = targetPos - m_pMe->Mtx_GetWorld().rl;
-		vDiff.y = 0.0f;
-		m_moveDist = vDiff.Length() - m_distance;
-		m_prevMoveDist = m_moveDist;
-		m_moveDir = vDiff.Normal();
-		m_lastTargetPos = targetPos;
-
-		TVector curFacing = m_pMe->Mtx_GetWorld().rz;
-		TVector destFacing = m_moveDir;
-		m_startAngle = NormalizeAngle(MATan(curFacing.z, curFacing.x));
-		m_rotationOffset = NormalizeAngle(rotationOffset);
-		m_endAngle = NormalizeAngle(MATan(destFacing.z, destFacing.x) + rotationOffset);
-
-		if (m_rotateDuration == 0.0)
-		{
-			m_rotateDuration = m_moveDuration;
-			m_rotationRemaining = (curFacing ^ destFacing) != 0.0f;
 		}
 		else
 		{
-			float angle = MACos(curFacing ^ destFacing);
-			float duration = angle / m_rotateDuration;
-			m_rotateDuration = duration;
-			m_rotationRemaining = angle != 0.0;
+			TVector targetPos = GetTargetMatrix(pObj).rl;
+			TVector vDiff = targetPos - m_pMe->Mtx_GetWorld().rl;
+			vDiff.y = 0.0f;
+			m_moveDist = vDiff.Length() - m_distance;
+			m_prevMoveDist = m_moveDist;
+			m_moveDir = vDiff.Normal();
+			m_lastTargetPos = targetPos;
+
+			TVector curFacing = m_pMe->Mtx_GetWorld().rz;
+			TVector destFacing = m_moveDir;
+			m_startAngle = NormalizeAngle(MATan(curFacing.x, curFacing.z));
+			m_rotationOffset = NormalizeAngle(rotationOffset);
+			m_endAngle = NormalizeAngle(MATan(destFacing.x, destFacing.z) + rotationOffset);
+
+			if (m_rotateDuration == 0.0)
+			{
+				m_rotateDuration = m_moveDuration;
+				m_rotationRemaining = (curFacing ^ destFacing) != 0.0f;
+			}
+			else
+			{
+				float angle = MACos(curFacing ^ destFacing);
+				float duration = angle / m_rotateDuration;
+				m_rotateDuration = duration;
+				m_rotationRemaining = angle != 0.0;
+			}
 		}
 	}
 	else
 	{
 		UnlockTarget();
 	}
-
 
 
 
@@ -206,11 +206,11 @@ void TTargetHomer::ApplyMovement(const TVector& movement, const TVector& facing,
 
 inline float TTargetHomer::SmoothScale(float scale)
 {
-	float sq = MSqr(scale);
+	float sq = scale * scale;
 	return sq * 3.0 - sq * 2.0 * scale;
 }
 
-void TTargetHomer::Tick(float elapsed) // STUB: SHH 0x106ed350 // Blocked on StdMathQuat.h TAxisAngle(const TVector&, float) storing w before x,y,z (conflicts with StdMathTransform.cpp).
+void TTargetHomer::Tick(float elapsed) // FUNCTION: SHH 0x106ed350
 {
 	if (m_pMe->pScriptData->m_grappleManager->IsGrappling())
 		UnlockTarget();
@@ -256,7 +256,7 @@ void TTargetHomer::Tick(float elapsed) // STUB: SHH 0x106ed350 // Blocked on Std
 				float prevScale = SmoothScale(m_rotatePrevElapsed * (1.0 / m_rotateDuration));
 
 				TVector deltaVector = targetMatrix.rl - matrix.rl;
-				float endDelta = MATan(deltaVector.z, deltaVector.x) + m_rotationOffset - m_endAngle;
+				float endDelta = MATan(deltaVector.x, deltaVector.z) + m_rotationOffset - m_endAngle;
 
 				float angleDelta = NormalizeAngle((m_endAngle - m_startAngle) + endDelta);
 				float finalAngle = m_startAngle + angleDelta * scale;
@@ -291,4 +291,4 @@ void TTargetHomer::Tick(float elapsed) // STUB: SHH 0x106ed350 // Blocked on Std
 		}
 	}
 }
-// STUB: SHH 0x106ee2c0 ?Set@TRotation@@QAEXABUTAxisAngle@@@Z // Blocked on TRotation::Set(const TAxisAngle&) in StdMathTransform.h.
+
