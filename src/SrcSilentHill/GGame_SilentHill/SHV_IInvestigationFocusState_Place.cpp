@@ -20,7 +20,7 @@ const char* s_takeModes[] = {
 	"Take always",
 	"Take until expected"
 };
-
+static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 
 
 
@@ -294,7 +294,7 @@ bool IInvestigationFocusState_Place::SerializePersistentData(TArchive& aArchive)
 	return !aArchive.errorMessage;
 }
 
-void IInvestigationFocusState_Place::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // STUB: SHH 0x10e6c8b0
+void IInvestigationFocusState_Place::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10e6c8b0
 {
 	if (m_pAttachTo.GetPtr())
 	{
@@ -305,24 +305,24 @@ void IInvestigationFocusState_Place::SlayEd_QueryDrawInfo(TArray<TInstRenderData
 		TMeshAttachmentInfo* pInfo = 0;
 		IObject* pObj = m_pAttachTo.GetPtr();
 		TGMMesh* pMesh = 0;
-		TGMMeshSpec* pSpec = 0;
-		pObj->Mesh_Get(pSpec, pMesh);
-		if (pSpec)
+		TGMMeshSpec* pMeshSpec = 0;
+		pObj->Mesh_Get(pMeshSpec, pMesh);
+		if (pMeshSpec)
 		{
-			if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryResourceExists(pSpec->m_file, RESOURCETYPE_BINARY_XML))
-				pInfo = (TMeshAttachmentInfo*)IStandard->base.pIF->Res()->Lock(pSpec->m_file, RESOURCETYPE_BINARY_XML, 0x1000);
-			else if (IStandard->base.pIF->pRes->QueryResourceExists(pSpec->m_file, RESOURCETYPE_XML))
-				pInfo = (TMeshAttachmentInfo*)IStandard->base.pIF->Res()->Lock(pSpec->m_file, RESOURCETYPE_XML, 0x1000);
+			if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryResourceExists(pMeshSpec->m_file, RESOURCETYPE_BINARY_GAT))
+				pInfo = (TMeshAttachmentInfo*)IEngine()->Res()->Lock(pMeshSpec->m_file, RESOURCETYPE_BINARY_GAT, 0x1000);
+			else if (IStandard->base.pIF->pRes->QueryResourceExists(pMeshSpec->m_file, RESOURCETYPE_GAT))
+				pInfo = (TMeshAttachmentInfo*)IEngine()->Res()->Lock(pMeshSpec->m_file, RESOURCETYPE_GAT, 0x1000);
 
 			if (pInfo)
 			{
-				unsigned int count = pInfo->m_attachmentPoints.Length();
-				for (unsigned int i = 0; i < count; ++i)
+
+				for (unsigned int i = 0, numAttachments = pInfo->m_attachmentPoints.Length(); i < numAttachments; ++i)
 				{
 					TMeshAttachmentInfo::TAttachment& att = pInfo->m_attachmentPoints.At(i);
 					unk2C.Add(att.m_name);
 				}
-				IStandard->base.pIF->Res()->Unlock(pInfo);
+				IEngine()->Res()->Unlock(pInfo);
 			}
 		}
 	}
