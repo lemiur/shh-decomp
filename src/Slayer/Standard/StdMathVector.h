@@ -69,6 +69,15 @@ inline TVector TVector::operator*(float pMul) const
 	return TVector(x * pMul, y * pMul, z * pMul);
 }
 
+inline TVector& TVector::operator/=(float pDiv) // stdmathvector_x360.hpp:97
+{
+	float inverse = 1.0 / pDiv;
+	x *= inverse;
+	y *= inverse;
+	z *= inverse;
+	return *this;
+}
+
 inline TVector TVector::operator*(const TVector& pSrc) const
 {
 	return TVector(x * pSrc.x, y * pSrc.y, z * pSrc.z);

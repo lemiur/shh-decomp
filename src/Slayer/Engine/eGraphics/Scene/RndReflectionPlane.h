@@ -104,7 +104,7 @@ inline TRndReflectionPlane::TRndReflectionPlane() // FUNCTION: SHH 0x110fcd90
 	CommonInitialize();
 }
 
-inline void TRndReflectionPlane::LoadFromArchive(TArchive& archive) // STUB: SHH 0x110fcfc0 // frame 0x64 against retail 0x68: one declined-inline dword still missing
+inline void TRndReflectionPlane::LoadFromArchive(TArchive& archive) // FUNCTION: SHH 0x110fcfc0
 {
 	unsigned int nameLen;
 	archive << nameLen;
