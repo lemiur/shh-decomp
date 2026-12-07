@@ -502,7 +502,7 @@ void TSilentHillPersistentDataManager::SerializeLevelData(TArchive& archive) // 
 	ASSERTMSG(archive.Pos() < levelArchivePosition + PERSISTENT_DATA_LEVEL_SIZE, "archive.Pos() %d levelArchivePosition %d");
 }
 
-void TSilentHillPersistentDataManager::UpdatePlayerInventoryString() // STUB: SHH 0x10e30e50 // FRAME +4 (0xc0 vs 0xbc) between dComponentList.Length() and dItems[i]
+void TSilentHillPersistentDataManager::UpdatePlayerInventoryString() // FUNCTION: SHH 0x10e30e50
 {
 	TString fullLevelName;
 	TGO::Map_QueryName(fullLevelName);
@@ -531,7 +531,7 @@ void TSilentHillPersistentDataManager::UpdatePlayerInventoryString() // STUB: SH
 					pWeapon->GetComponents("Ammo", dComponentList);
 					if (dComponentList.Length() > 0)
 					{
-						TWeaponComponentAmmo* pAmmo = (TWeaponComponentAmmo*)dComponentList.At(0);
+						TWeaponComponentAmmo* pAmmo = (TWeaponComponentAmmo*)dComponentList[0];
 						ammoInClip = pAmmo->GetCurrentAmmoInClip();
 						unloadedAmmo = pAmmo->GetUnloadedAmmo();
 						maxClipAmmo = pAmmo->GetAmmoPerClip();
