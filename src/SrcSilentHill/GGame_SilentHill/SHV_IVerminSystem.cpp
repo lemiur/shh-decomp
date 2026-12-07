@@ -1500,11 +1500,11 @@ void IVerminSystem::SlayEd_Init() // FUNCTION: SHH 0x10ec8500
 {
 }
 
-void IVerminSystem::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // STUB: SHH 0x10ec8510
+void IVerminSystem::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10ec8510
 {
 	IEntity::SlayEd_QueryDrawInfo(dList);
 	for (unsigned int i = 0, numi = m_dVerminTemplate.Length(); i < numi; ++i)
-		m_dVerminTemplate.At(i).SlayEd_QueryDrawInfo(this, dList);
+		m_dVerminTemplate[i].SlayEd_QueryDrawInfo(this, dList);
 	for (unsigned int i = 0, numi = m_dpReactTo.Length(); i < numi; ++i)
 		dList.Add(new TInstRenderDataLink(this, m_dpReactTo.At(i), TRGB(1.0f, 0.0f, 0.0f), true, 1.0f, false));
 }

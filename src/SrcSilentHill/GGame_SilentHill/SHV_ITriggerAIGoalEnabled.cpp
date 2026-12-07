@@ -48,13 +48,13 @@ void ITriggerAIGoalEnabled::Prop_Serialize() // FUNCTION: SHH 0x10e35740
 
 }
 
-void ITriggerAIGoalEnabled::Trigger() // STUB: SHH 0x10e357f0 // FRAME +4: m_dGoalSwitches.At(iSwitch) reserves 4 bytes from inline TArray::At in StdDynArray.hpp; all 309 bytes match
+void ITriggerAIGoalEnabled::Trigger() // FUNCTION: SHH 0x10e357f0
 {
 	Parent::Trigger();
 
 	for (unsigned int iSwitch = 0, nSwitches = m_dGoalSwitches.Length(); iSwitch < nSwitches; ++iSwitch)
 	{
-		TGoalSwitch& goalSwitch = m_dGoalSwitches.At(iSwitch);
+		TGoalSwitch& goalSwitch = m_dGoalSwitches[iSwitch];
 		for (unsigned int iChar = 0, nChars = m_dCharacters.Length(); iChar < nChars; ++iChar)
 		{
 			ICharacter* pChar = m_dCharacters.At(iChar);
