@@ -469,3 +469,4 @@ template void* TControllerItemInterface<ChunkSystem::TMultiStageBreakChunkTrait>
 
 // FUNCTION: SHH 0x104fea00 ??0TGDamage@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x10500740 ??$UninitializedCopy@PAUTChunkMeshTemplate@ChunkSystem@@PAU12@@opt@@YAXPAUTChunkMeshTemplate@ChunkSystem@@00@Z
+// STUB: SHH 0x10500b80 ??$MoveOpt@PAUTChunkMeshTemplate@ChunkSystem@@PAU12@@detail@opt@@YAXPAUTChunkMeshTemplate@ChunkSystem@@00U?$IsPODTag@$0A@@01@@Z // frame 0x3c vs retail 0x34: a declined TChunkMeshTemplate copy ctor or dtor reserves 8 bytes more here
