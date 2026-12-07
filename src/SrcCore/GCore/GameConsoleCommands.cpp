@@ -45,12 +45,12 @@ static inline TEInterface* IEngine()
 #include "CharScriptImplement.h"
 #include <stdio.h>
 #include "StdMem_util.h"
-
-
-
-
-
-
+#include "IInstancePtr.hpp"
+#include "IPickup.h"
+#include "IStatic.h"
+#include "IDynamicMesh.h"
+#include "IAnimatedMesh.h"
+#include "HitLocations.h"
 
 
 
@@ -795,161 +795,161 @@ bool TConsoleCommandDelete::Execute(const TArray<TString>& dArgs) // FUNCTION: S
 
 
 
+bool TConsoleCommandSpawn::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014bc90
+{
+	if (dArgs.Length() < 2)
+	{
+		return true;
+	}
+
+	if (EqualsI(*dArgs[1], "-h"))
+	{
+		if (dArgs.Length() == 2)
+		{
+			return false;
+		}
+
+		IStandard->base.pIF->lpConsole->printf(TString("Valid child types of %s:", *dArgs[2]));
+
+		TString message;
+		TArray<TString> dList;
+
+		TTypeInfoPrim id = TGO::TypeIdFromString(*dArgs[2]);
+		if (id == TTypeInfoPrim())
+			id = TGO::TypeIdFromString(*TString("I%s", *dArgs[2]));
+
+		TGO::List_GetTypeNames(dList, id, false);
+		for (int i = 0; i < dList.Length() - 1; i++)
+		{
+			for (int j = i + 1; j < dList.Length(); j++)
+			{
+				if (dList[i] > dList[j])
+				{
+					TString temp = dList[i];
+					dList[i] = dList[j];
+					dList[j] = temp;
+				}
+			}
+		}
+
+
+		int base = 0;
+		TString line;
+
+
+		for (;;)
+		{
+			int column;
+			for (column = 0; column < 4 && base + column < dList.Length(); column++)
+			{
+				if (column == 0)
+					line = TString("  %-18s", *dList[column + base]);
+				else
+					line.Append(TString(" %-18s", *dList[column + base]));
+			}
+			IStandard->base.pIF->lpConsole->printf(line.GetBufPtr());
+
+			if (base + column == dList.Length())
+				break;
+
+			base += column;
+		}
+		IStandard->base.pIF->lpConsole->printf("");
+		return false;
+	}
+
+	TString instanceName("i%s", *dArgs[1]);
+
+	TScriptDef* pScriptDef = TInstanceManager::FindScriptDef(*instanceName);
+	if (!pScriptDef)
+	{
+		TArray<TTypeInfoPrim> dTypes;
+		dTypes.Add(GETID(IMesh));
+		dTypes.Add(GETID(ICharacter));
+
+		pScriptDef = TInstanceManager::FindEstimatedScriptDef(*instanceName, dTypes);
+	}
+
+	IInstance* pInstance = NULL;
+	if (pScriptDef)
+		pInstance = TInstanceManager::CreateInstance(pScriptDef->GetTypeInfo());
+
+	TString returnMsg;
+	bool bSuccess = false;
+
+	IObject* pObject = rtti_cast<IObject>(pInstance);
+
+	if (pObject)
+	{
+		ICharacter* pCharacter = rtti_cast<ICharacter>(pObject);
+		if (pCharacter && dArgs.Length() > 2)
+		{
+			pCharacter->m_MeshIdentifier = dArgs[2].ToInt();
+
+			if (dArgs.Length() > 3)
+				pCharacter->DynamicSpawnSetIndex(dArgs[3].ToInt());
+		}
+		if (dArgs.Length() > 2)
+		{
+			IPickup* pPickup = rtti_cast<IPickup>(pObject);
+			// The original never reads pPickup; /Od keeps the dead store.
+			IMesh* pMesh = rtti_cast<IStatic>(pObject);
+			if (!pMesh)
+				pMesh = rtti_cast<IDynamicMesh>(pObject);
+			if (!pMesh)
+				pMesh = rtti_cast<IAnimatedMesh>(pObject);
 
+			if (pMesh)
+			{
+				TGMMeshSpec* pSpec = NULL;
+				TGMMesh* pGMesh = NULL;
+				pMesh->Mesh_Get(pSpec, pGMesh);
+				pSpec->m_file = TFileName(*dArgs[2], LOWERCASE);
+			}
+		}
 
+		ICharacter* pPlayer = gGame->GetPrimaryCharacter();
+		TMatrix4 m = pPlayer ? pPlayer->Mtx_GetWorld() : TGO::GetCamera()->Mtx_GetWorld();
 
 
+		m.rl += m.rz * 36.0f;
+		m.rx = -m.rx;
+		m.rz = -m.rz;
 
+		if (rtti_cast<IPickup>(pObject))
+			m.rl.y += 48.0f;
 
+		pObject->Mtx_SetWorld(m, true);
 
+		IEngine()->pRes->BeginDebugLock();
+		bool bAdded = gGame->m_pManagerObject->Add_Dynamic(pObject, false, true);
+		IEngine()->pRes->EndDebugLock();
+		if (bAdded)
+		{
+			pObject->UnGhost();
+			returnMsg.Set("Spawned an instance of type '%s'.", pObject->GetScriptName());
+			bSuccess = true;
+		}
+		else
+		{
+			returnMsg.Set("Attempted and failed to spawn instance of type '%s'.", pObject->GetScriptName());
+		}
+	}
+	else
+	{
+		returnMsg.Set("Attempted and failed to spawn instance of type '%s'.", pScriptDef->m_szScript);
+	}
 
+	IStandard->base.pIF->lpConsole->printf(returnMsg);
 
+	TGO::UIMessage(returnMsg, false, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
 
 
+	return bSuccess;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 bool TConsoleCommandTestCondition::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014cbd0
@@ -1157,24 +1157,24 @@ bool TConsoleCommandSay::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+static inline const char* GetBudgetMemoryGroupName(TMemoryGroup group)
+{
+	switch (group)
+	{
+	case MEMORYGROUP_ENVIRONMENT_ART: return "<EnvironmentArt>";
+	case MEMORYGROUP_CHARACTER_ART: return "<CharacterArt>";
+	case MEMORYGROUP_SCRIPT_ANIMATION: return "<Script/Animation>";
+	case MEMORYGROUP_LEVEL_DESIGN: return "<LevelDesign>";
+	case MEMORYGROUP_CINEMATIC: return "<Cinematic>";
+	case MEMORYGROUP_FX_UI: return "<FX/UI>";
+	case MEMORYGROUP_AUDIO: return "<Audio>";
+	case MEMORYGROUP_PROGRAMMING: return "<Code>";
+	case MEMORYGROUP_RENDERER_SYSTEM: return "<RendererSystem>";
+	case MEMORYGROUP_FIXED_OVERHEAD: return "<FixedOverhead>";
+	case MEMORYGROUP_UNCATEGORIZED: return "<Uncategorized>";
+	default: return "?";
+	}
+}
 
 
 
@@ -1400,49 +1400,49 @@ bool TConsoleCommandLogInstances::Execute(const TArray<TString>& dArgs) // FUNCT
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-static inline const char* GetBudgetMemoryGroupName(TMemoryGroup group)
+bool TConsoleCommandLogCharMem::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014e960
 {
-	switch (group)
+	TArray<IObject*> dChar;
+	TArray<IObject*> dUnloaded;
+	TArray<IObject*> dLoaded;
+	TArray<IObject*> dGhostedLoaded;
+
+	TProximity proximity;
+	TGO::List_GetNearObject(dChar, proximity, ICharacter::GetClassScriptDef(), true, (unsigned int)-1, true);
+	for (int i = 0; i < dChar.Length(); i++)
 	{
-	case MEMORYGROUP_ENVIRONMENT_ART: return "<EnvironmentArt>";
-	case MEMORYGROUP_CHARACTER_ART: return "<CharacterArt>";
-	case MEMORYGROUP_SCRIPT_ANIMATION: return "<Script/Animation>";
-	case MEMORYGROUP_LEVEL_DESIGN: return "<LevelDesign>";
-	case MEMORYGROUP_CINEMATIC: return "<Cinematic>";
-	case MEMORYGROUP_FX_UI: return "<FX/UI>";
-	case MEMORYGROUP_AUDIO: return "<Audio>";
-	case MEMORYGROUP_PROGRAMMING: return "<Code>";
-	case MEMORYGROUP_RENDERER_SYSTEM: return "<RendererSystem>";
-	case MEMORYGROUP_FIXED_OVERHEAD: return "<FixedOverhead>";
-	case MEMORYGROUP_UNCATEGORIZED: return "<Uncategorized>";
-	default: return "?";
+		if (static_cast<ICharacter*>(dChar[i])->pCapsules)
+		{
+			if (dChar[i]->Ghosted())
+				dGhostedLoaded.Add(dChar[i]);
+			else
+				dLoaded.Add(dChar[i]);
+		}
+		else
+			dUnloaded.Add(dChar[i]);
 	}
+
+	Log(TString("---------------------------------"));
+	Log(TString("   Logging Characters In Memory  "));
+	Log(TString("---------------------------------"));
+	Log(TString(""));
+	Log(TString("These characters are ghosted and loaded - possibly we can optimize them:"));
+	for (int i = 0; i < dGhostedLoaded.Length(); i++)
+		Log(TString("    %s", dGhostedLoaded[i]->GetScriptName()));
+	Log(TString(""));
+	Log(TString("These characters are active and loaded:"));
+	for (int i = 0; i < dLoaded.Length(); i++)
+		Log(TString("    %s", dLoaded[i]->GetScriptName()));
+	Log(TString(""));
+	Log(TString("These characters are not loaded:"));
+	for (int i = 0; i < dUnloaded.Length(); i++)
+		Log(TString("    %s", dUnloaded[i]->GetScriptName()));
+	Log(TString(""));
+	Log(TString("---------------------------------"));
+
+	return true;
+
 }
-
-
-
 
 
 bool TConsoleCommandLogObjectMem::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014f780
@@ -2382,128 +2382,128 @@ bool TConsoleCommandSetCameraFrame::Execute(const TArray<TString>& dParams) // F
 	return true;
 }
 
+bool TConsoleCommandWound::Execute(const TArray<TString>& dParams) // FUNCTION: SHH 0x10153980
+{
+	if (dParams.Length() < 2)
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("Ex: wound reload"));
+		IStandard->base.pIF->lpConsole->printf(TString("Ex: wound reset"));
+		IStandard->base.pIF->lpConsole->printf(TString("Ex: wound test damage"));
+		IStandard->base.pIF->lpConsole->printf(TString("Ex: wound killall"));
+		IStandard->base.pIF->lpConsole->printf(TString("Ex: wound player reset"));
+		IStandard->base.pIF->lpConsole->printf(TString("Ex: wound target reset"));
+		IStandard->base.pIF->lpConsole->printf(TString("Ex: wound player head damage bind_head"));
+		IStandard->base.pIF->lpConsole->printf(TString("Ex: wound target head damage bind_head"));
+		return false;
+	}
+
+	if (StrICmp(*dParams[1], "test") == 0)
+	{
+		if (dParams.Length() > 2)
+			GetWoundManager()->Test(dParams[2]);
+		else
+		{
+			TString empty;
+			GetWoundManager()->Test(empty);
+		}
+		IStandard->base.pIF->lpConsole->printf(TString("WoundManager: test Successful"));
+		return true;
+	}
+
+	if (StrICmp(*dParams[1], "killall") == 0)
+	{
+		GetWoundManager()->KillAll(-1);
+		IStandard->base.pIF->lpConsole->printf(TString("WoundManager: killall Successful"));
+		return true;
+	}
+
+	if (StrICmp(*dParams[1], "reload") == 0)
+	{
+		IStandard->base.pIF->lpConsole->printf(TString("WoundManager: reload Successful"));
+		GetWoundManager()->Reload();
+	}
+
+	if (StrICmp(*dParams[1], "reset") == 0 || StrICmp(*dParams[1], "reload") == 0)
+	{
+		TArray<ICharacter*> dChar;
+		TProximity proximity;
+		TGO::List_GetNearObject((TArray<IObject*>&)dChar, proximity, ICharacter::GetClassScriptDef(), true, (unsigned int)-1, false);
+		for (unsigned int i = 0, count = dChar.Length(); i < count; i++)
+		{
+			static_cast<ICharacterVariationManager*>(ICharacterVariationManager::GetSingleton())->InitCharacterVariation(dChar[i]);
+			GetWoundManager()->InitCharacterWounds(dChar[i]);
+			GetWoundManager()->ResetCharacterWounds(dChar[i], false);
+			IStandard->base.pIF->lpConsole->printf(TString("WoundManager: %s reset Successful", dChar[i]->GetName()));
+		}
+		return true;
+	}
+
+	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+	if (!pPlayer)
+		return false;
+
+	if (dParams.Length() > 2)
+	{
+		if (StrICmp(*dParams[1], "player") == 0)
+		{
+			if (StrICmp(*dParams[2], "reset") == 0)
+			{
+				static_cast<ICharacterVariationManager*>(ICharacterVariationManager::GetSingleton())->InitCharacterVariation(pPlayer);
+				GetWoundManager()->InitCharacterWounds(pPlayer);
+				GetWoundManager()->ResetCharacterWounds(pPlayer, false);
+				IStandard->base.pIF->lpConsole->printf(TString("WoundManager: wound player reset Successful"));
+				return true;
+			}
+			if (dParams.Length() >= 5)
+			{
+				GetWoundManager()->WoundCharacter(pPlayer, THitLocations::NameToFlag(*dParams[2]), TIDString(*dParams[3]), TIDString(*dParams[4]));
+				IStandard->base.pIF->lpConsole->printf(TString("WoundManager: wound player Successful"));
+				return true;
+			}
+		}
+
+		if (StrICmp(*dParams[1], "target") == 0)
+		{
+			ICharacter* pTarget = rtti_cast<ICharacter>(TGO::GetObject(pPlayer->m_script->GetStalkTarget(false), false));
+			if (!pTarget)
+			{
+				IStandard->base.pIF->lpConsole->printf(TString("Can't find a target."));
+				return false;
+			}
+
+			if (StrICmp(*dParams[2], "reset") == 0)
+			{
+				static_cast<ICharacterVariationManager*>(ICharacterVariationManager::GetSingleton())->InitCharacterVariation(pTarget);
+				GetWoundManager()->InitCharacterWounds(pTarget);
+				GetWoundManager()->ResetCharacterWounds(pTarget, false);
+				IStandard->base.pIF->lpConsole->printf(TString("WoundManager: wound target reset Successful"));
+				return true;
+			}
+			if (dParams.Length() >= 5)
+			{
+				GetWoundManager()->WoundCharacter(pTarget, THitLocations::NameToFlag(*dParams[2]), TIDString(*dParams[3]), TIDString(*dParams[4]));
+				IStandard->base.pIF->lpConsole->printf(TString("WoundManager: wound target Successful"));
+				return true;
+			}
+		}
+	}
 
+	IStandard->base.pIF->lpConsole->printf(TString("WoundManager: wound FAILED. Check your command for errors."));
+	IStandard->base.pIF->lpConsole->printf(TString("Ex: wound reload"));
+	IStandard->base.pIF->lpConsole->printf(TString("Ex: wound reset"));
+	IStandard->base.pIF->lpConsole->printf(TString("Ex: wound test damage"));
+	IStandard->base.pIF->lpConsole->printf(TString("Ex: wound killall"));
+	IStandard->base.pIF->lpConsole->printf(TString("Ex: wound player reset"));
+	IStandard->base.pIF->lpConsole->printf(TString("Ex: wound target reset"));
+	IStandard->base.pIF->lpConsole->printf(TString("Ex: wound player head damage bind_head"));
+	IStandard->base.pIF->lpConsole->printf(TString("Ex: wound target head damage bind_head"));
+	return false;
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 bool TConsoleCommandIMSInterrupt::Execute(const TArray<TString>& dParams) // FUNCTION: SHH 0x10154e50
 {
