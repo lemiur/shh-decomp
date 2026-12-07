@@ -496,5 +496,7 @@ inline float SplineCRArcLength(const float t1, const float t2, const TVector& Co
 	return length;
 }
 
+void SplineCRRender(const float Increment, const TVector& ControlPoint0, const TVector& ControlPoint1, const TVector& ControlPoint2, const TVector& ControlPoint3, const TVector& Up0, const TVector& Up1, const TVector& Up2, const TVector& Up3, const bool bRenderUp);
+
 #endif
 

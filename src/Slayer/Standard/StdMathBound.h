@@ -190,13 +190,14 @@ inline TVector TBoundBox::GetCenter() const // FUNCTION: SHH 0x10093680
 inline float TBoundBox::GetRadius() const { return (m_vMax - m_vMin).Length() * 0.5; }
 inline float TBoundBox::GetMaxRadius() const
 {
-	float x, y, z;
-	z = m_vMax.z - m_vMin.z;
-	y = m_vMax.y - m_vMin.y;
-	x = m_vMax.x - m_vMin.x;
-	float maxXY = MMax(x, y);
-	return MMax(maxXY, z) * 0.5;
+	float fWidth, fHeight, fDepth;
+	fDepth = m_vMax.z - m_vMin.z;
+	fHeight = m_vMax.y - m_vMin.y;
+	fWidth = m_vMax.x - m_vMin.x;
+	return MathMax(MathMax(fWidth, fHeight), fDepth) * 0.5;
 }
+
+
 
 inline void TBoundBox::ToSphere(TBoundSphere& sphere) const // FUNCTION: SHH 0x10093730
 {
