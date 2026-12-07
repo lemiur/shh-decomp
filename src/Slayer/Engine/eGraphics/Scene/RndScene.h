@@ -56,7 +56,7 @@ public:
 	bool IsEmpty();
 	void Clear() { m_pHead = 0; m_ppTail = &m_pHead; }
 	TRndLinkManager() { m_pHead = 0; m_ppTail = &m_pHead; }
-	void AddLink(TRndLink* link) { ASSERTMSG(link, "There is no link!"); link->m_pNext = *m_ppTail; *m_ppTail = link; m_ppTail = &link->m_pNext; } // rndscene.h:87
+	void AddLink(TRndLink* link);
 	void CreateAndAddLink(const void*);
 	TRndLink* RemoveLink(TRndLink*);
 	TRndLink* RemoveLink(void*);
@@ -82,6 +82,16 @@ struct TRndSceneLink
 
 	TRndSceneLink() { m_pNext = 0; }
 };
+
+inline void TRndLinkManager::AddLink(TRndLink* link)
+{
+	ASSERTMSG(link, "There is no link!");
+
+	link->m_pNext = *m_ppTail;
+
+	*m_ppTail = link;
+	m_ppTail = &link->m_pNext;
+}
 
 struct TRndSceneLinkManager {
 private: friend struct TRndScene;
@@ -329,16 +339,6 @@ inline void TRndSceneLinkPairManager::RemoveLink(TRndSceneLinkPair* link)
 		m_ppTail = ppLink;
 	}
 }
-
-
-
-
-
-
-
-
-
-
 
 
 
