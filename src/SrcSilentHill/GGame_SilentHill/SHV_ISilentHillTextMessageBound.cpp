@@ -2078,6 +2078,7 @@ template IInstance* TScriptDefTemplate<ISHTextMessageBoundManager>::CreateDefaul
 // FUNCTION: SHH 0x10d69b20 ??$Move@PAUTTextMessageBoundData@@PAU1@@opt@@YAXPAUTTextMessageBoundData@@00@Z
 // FUNCTION: SHH 0x10d69de0 ??$UninitializedCopy@PAUTTextMessageBoundHull@@PAU1@@opt@@YAXPAUTTextMessageBoundHull@@00@Z
 // FUNCTION: SHH 0x10d69f70 ??$UninitializedCopy@PAUTTextMessageBoundSector@@PAU1@@opt@@YAXPAUTTextMessageBoundSector@@00@Z
+// FUNCTION: SHH 0x10d6a300 ??$UninitializedCopy@PAUTTextMessageBound@@PAU1@@opt@@YAXPAUTTextMessageBound@@00@Z
 // FUNCTION: SHH 0x10d6a4c0 ??$Move@PAUTUIHelpButtonData@@PAU1@@opt@@YAXPAUTUIHelpButtonData@@00@Z
 // FUNCTION: SHH 0x10d6a5c0 ??$MoveOpt@PAUTTextMessageBoundHull@@PAU1@@detail@opt@@YAXPAUTTextMessageBoundHull@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x10d6a690 ??$MoveOpt@PAUTTextMessageBoundSector@@PAU1@@detail@opt@@YAXPAUTTextMessageBoundSector@@00U?$IsPODTag@$0A@@01@@Z
