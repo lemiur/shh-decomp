@@ -1927,6 +1927,7 @@ TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int t
 
 
 
+
 					ASSERT(rule.minRange == 0xFFFF);
 				}
 				else
@@ -2036,6 +2037,7 @@ TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int t
 								if (pTable->dMove[j]->stringIndex == pRule->dMove[i])
 									break;
 							}
+
 
 
 
@@ -2303,7 +2305,6 @@ TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int t
 
 
 
-
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 	return pDst;
 }
@@ -2320,7 +2321,6 @@ int TReactionTable::Constrain(int value, int min, int max, const char* desc) // 
 		return min;
 	return max;
 }
-
 
 
 
