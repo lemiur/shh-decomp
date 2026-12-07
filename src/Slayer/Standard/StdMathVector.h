@@ -267,17 +267,17 @@ __declspec(align(16)) struct TVector4
 	TVector4() {} TVector4(float pX, float pY, float pZ, float pW) { Set(pX, pY, pZ, pW); } TVector4(const TVector4& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; w = pSrc.w; } void Set(const TVector4& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; w = pSrc.w; }
 	TVector4 operator-() const
 	{
-		TVector4 result;
-		result.Set(-x, -y, -z, -w);
-		return result;
+		return TVector4(-x, -y, -z, -w);
 	}
 	TVector4 Abs() const
 	{
-		TVector4 result;
-		result.Set(x < 0.0f ? -x : x, y < 0.0f ? -y : y,
+		return TVector4(x < 0.0f ? -x : x, y < 0.0f ? -y : y,
 			z < 0.0f ? -z : z, w < 0.0f ? -w : w);
-		return result;
 	}
+
+
+
+
 
 	void Set(float pX, float pY, float pZ, float pW)
 	{
