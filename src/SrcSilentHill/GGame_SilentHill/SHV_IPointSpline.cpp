@@ -599,7 +599,7 @@ TControlPoint::TControlPoint(const TVector& position, const TVector& up, bool bL
 	m_deviationRight = DeviationRight;
 	m_deviationLeft = DeviationLeft;
 }
-
+static inline int MinInt(int a, int b) { return a <= b ? a : b; }
 TSplineCR::TSplineCR() : m_id(-1) // FUNCTION: SHH 0x10ead470
 {
 	m_bInited = false;
@@ -628,7 +628,7 @@ TSplineCR::TSplineCR(TArray<TVector>& dPosition, const TVector& Up, bool bLinear
 	}
 }
 
-TSplineCR::TSplineCR(TArray<TVector>& dPosition, TArray<TVector>& dUp, bool bLinear, float DeviationUp, float DeviationDown, float DeviationRight, float DeviationLeft) : m_id(-1) // STUB: SHH 0x10ead640 // Needs unknown inline min helper emitting <= ternary (jg + 1 jmp) instead of MathMin's <.
+TSplineCR::TSplineCR(TArray<TVector>& dPosition, TArray<TVector>& dUp, bool bLinear, float DeviationUp, float DeviationDown, float DeviationRight, float DeviationLeft) : m_id(-1) // FUNCTION: SHH 0x10ead640
 {
 	m_bInited = false;
 	m_bArcLengthsCalculated = false;
@@ -638,13 +638,13 @@ TSplineCR::TSplineCR(TArray<TVector>& dPosition, TArray<TVector>& dUp, bool bLin
 	m_nextSplineID = -2;
 	m_pNextSpline = 0;
 	m_numCombinedSegments = 0;
-	for (unsigned int i = 0, len = MathMin(dPosition.Length(), dUp.Length()); i < len; ++i)
+	for (unsigned int i = 0, len = MinInt(dPosition.Length(), dUp.Length()); i < len; ++i)
 	{
 		m_dpControlPoints.Add(new TControlPoint(dPosition[i], dUp[i], bLinear, DeviationUp, DeviationDown, DeviationRight, DeviationLeft));
 	}
 }
 
-TSplineCR::TSplineCR(TArray<TVector>& dPosition, TArray<TVector>& dUp, TArray<bool>& dbLinear, TArray<float>& dDeviationUp, TArray<float>& dDeviationDown, TArray<float>& dDeviationRight, TArray<float>& dDeviationLeft) : m_id(-1) // STUB: SHH 0x10ead7d0 // Needs unknown inline min helper emitting <= ternary (jg + 1 jmp) instead of MathMin's <.
+TSplineCR::TSplineCR(TArray<TVector>& dPosition, TArray<TVector>& dUp, TArray<bool>& dbLinear, TArray<float>& dDeviationUp, TArray<float>& dDeviationDown, TArray<float>& dDeviationRight, TArray<float>& dDeviationLeft) : m_id(-1) // FUNCTION: SHH 0x10ead7d0
 {
 	m_bInited = false;
 	m_bArcLengthsCalculated = false;
@@ -654,7 +654,7 @@ TSplineCR::TSplineCR(TArray<TVector>& dPosition, TArray<TVector>& dUp, TArray<bo
 	m_nextSplineID = -2;
 	m_pNextSpline = 0;
 	m_numCombinedSegments = 0;
-	for (unsigned int i = 0, len = MathMin(dPosition.Length(), dUp.Length()); i < len; ++i)
+	for (unsigned int i = 0, len = MinInt(dPosition.Length(), dUp.Length()); i < len; ++i)
 	{
 		m_dpControlPoints.Add(new TControlPoint(dPosition[i], dUp[i], dbLinear[i], dDeviationUp[i], dDeviationDown[i], dDeviationRight[i], dDeviationLeft[i]));
 	}

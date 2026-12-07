@@ -471,7 +471,7 @@ TInstRenderDataBoundHandler::TInstRenderDataBoundHandler(IBound* pBound) // STUB
 	}
 }
 
-bool TInstRenderDataBoundHandler::OnHandleUpdate(TInstHandleData* pInstHandleData) // STUB: SHH 0x10e11410 // frame 0x104 vs 0x10c (-8): two TVector::Length() calls need inline body
+bool TInstRenderDataBoundHandler::OnHandleUpdate(TInstHandleData* pInstHandleData) // FUNCTION: SHH 0x10e11410
 {
 	switch (m_pBound->GetBoundType())
 	{
@@ -500,8 +500,8 @@ bool TInstRenderDataBoundHandler::OnHandleUpdate(TInstHandleData* pInstHandleDat
 	case 0:
 	{
 		TInstRenderDataSphere* pSphere = rtti_cast<TInstRenderDataSphere>(m_aInstRenderDataArray[0]);
-		TInstHandleDataPosition* pPos = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
-		m_pBound->SetRadius(MathRange(1.0f, pPos->m_vPosition.Length(), 1e19f));
+		TInstHandleDataPosition* pPosition = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
+		m_pBound->SetRadius(MathRange(1.0f, pPosition->m_vPosition.Length(), 1e19f));
 		pSphere->radius = m_pBound->GetRadius();
 	}
 	break;
@@ -725,7 +725,7 @@ TInstRenderDataBoundHandlerSpecial::TInstRenderDataBoundHandlerSpecial(ISpecialT
 	}
 }
 
-bool TInstRenderDataBoundHandlerSpecial::OnHandleUpdate(TInstHandleData* pInstHandleData) // STUB: SHH 0x10e13e30 // frame 0x104 vs 0x10c (-8): two TVector::Length() calls need inline body
+bool TInstRenderDataBoundHandlerSpecial::OnHandleUpdate(TInstHandleData* pInstHandleData) // FUNCTION: SHH 0x10e13e30
 {
 	switch (m_pBound->GetBoundType())
 	{
@@ -754,8 +754,8 @@ bool TInstRenderDataBoundHandlerSpecial::OnHandleUpdate(TInstHandleData* pInstHa
 	case 0:
 	{
 		TInstRenderDataSphere* pSphere = rtti_cast<TInstRenderDataSphere>(m_aInstRenderDataArray[0]);
-		TInstHandleDataPosition* pPos = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
-		m_pBound->SetRadius(MathRange(1.0f, pPos->m_vPosition.Length(), 1e19f));
+		TInstHandleDataPosition* pPosition = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
+		m_pBound->SetRadius(MathRange(1.0f, pPosition->m_vPosition.Length(), 1e19f));
 		pSphere->radius = m_pBound->GetRadius();
 	}
 	break;
