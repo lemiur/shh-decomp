@@ -46,7 +46,7 @@ TXMLBoneGroup::TXMLBoneGroup() // FUNCTION: SHH 0x10fa5fc0
 	m_boneGroupRefs.Clear();
 }
 
-TXMLBoneGroup::TXMLBoneGroup(const TXMLBoneGroup& other) : m_name(other.m_name) // STUB: SHH 0x10fa60d0 // Open. The five reverse copies agree. The exception-unwind funclet uses different stack slots.
+TXMLBoneGroup::TXMLBoneGroup(const TXMLBoneGroup& other) : m_name(other.m_name) // FUNCTION: SHH 0x10fa60d0
 {
 	m_bones.Clear();
 	m_excludedBones.Clear();
@@ -55,15 +55,15 @@ TXMLBoneGroup::TXMLBoneGroup(const TXMLBoneGroup& other) : m_name(other.m_name) 
 	m_boneGroupRefs.Clear();
 	for (int i = other.m_bones.Length() - 1; i >= 0; --i)
 	{
-		m_bones.Add(other.m_bones.At(i));
+		m_bones.Add(other.m_bones[i]);
 	}
 	for (int i = other.m_excludedBones.Length() - 1; i >= 0; --i)
 	{
-		m_excludedBones.Add(other.m_excludedBones.At(i));
+		m_excludedBones.Add(other.m_excludedBones[i]);
 	}
 	for (int i = other.m_hierarchicalBones.Length() - 1; i >= 0; --i)
 	{
-		m_hierarchicalBones.Add(other.m_hierarchicalBones.At(i));
+		m_hierarchicalBones.Add(other.m_hierarchicalBones[i]);
 	}
 	for (int i = other.m_excludedHierarchicalBones.Length() - 1; i >= 0; --i)
 	{
@@ -130,7 +130,7 @@ void TXMLBoneGroup::GetBoneGroupRefNames(TArray<TString>& names) const // FUNCTI
 	}
 }
 
-TXMLBoneGroup& TXMLBoneGroup::operator=(const TXMLBoneGroup& other) // STUB: SHH 0x10fa6870 // Open. The five reverse copies agree. Retail uses eight fewer bytes of stack space.
+TXMLBoneGroup& TXMLBoneGroup::operator=(const TXMLBoneGroup& other) // FUNCTION: SHH 0x10fa6870
 {
 	m_name = other.m_name;
 	m_bones.Clear();
@@ -140,11 +140,11 @@ TXMLBoneGroup& TXMLBoneGroup::operator=(const TXMLBoneGroup& other) // STUB: SHH
 	m_boneGroupRefs.Clear();
 	for (int i = other.m_bones.Length() - 1; i >= 0; --i)
 	{
-		m_bones.Add(other.m_bones.At(i));
+		m_bones.Add(other.m_bones[i]);
 	}
 	for (int i = other.m_excludedBones.Length() - 1; i >= 0; --i)
 	{
-		m_excludedBones.Add(other.m_excludedBones.At(i));
+		m_excludedBones.Add(other.m_excludedBones[i]);
 	}
 	for (int i = other.m_hierarchicalBones.Length() - 1; i >= 0; --i)
 	{
@@ -479,7 +479,7 @@ TBoneGroupInstance::TBoneGroupInstance(int boneGroup, HavokAnimationAPI::THavokS
 
 
 TBoneGroupInstance::TBoneGroupInstance(const TBoneGroupInstance& other)
-	: m_iBoneGroup(other.m_iBoneGroup), m_pSkeleton(other.m_pSkeleton), m_bBonesFound(other.m_bBonesFound) // STUB: SHH 0x10fa7d20 // Open. Body and calls agree; ours reserves one more temporary slot in the second copy loop (frame 0xdc against 0xd8).
+	: m_iBoneGroup(other.m_iBoneGroup), m_pSkeleton(other.m_pSkeleton), m_bBonesFound(other.m_bBonesFound) // FUNCTION: SHH 0x10fa7d20
 {
 	ASSERTMSG(m_pSkeleton, TString("THavokSkeletonData pointer is NULL in bone group instance this is not allowed"));
 	m_dBones.Clear();
@@ -491,7 +491,7 @@ TBoneGroupInstance::TBoneGroupInstance(const TBoneGroupInstance& other)
 	}
 	for (int i = other.m_dUnfinishedGroups.Length() - 1; i >= 0; --i)
 	{
-		m_dUnfinishedGroups.Add(other.m_dUnfinishedGroups.At(i));
+		m_dUnfinishedGroups.Add(other.m_dUnfinishedGroups[i]);
 	}
 	for (int i = other.m_dExcludedBones.Length() - 1; i >= 0; --i)
 	{
@@ -522,7 +522,7 @@ TBoneGroupInstance::~TBoneGroupInstance() // FUNCTION: SHH 0x10fa8130
 	}
 }
 
-TBoneGroupInstance& TBoneGroupInstance::operator=(const TBoneGroupInstance& other) // STUB: SHH 0x10fa81e0 // Open. Body and calls agree; ours reserves an extra temporary slot after the first copy loop (frame 0x94 against 0x90).
+TBoneGroupInstance& TBoneGroupInstance::operator=(const TBoneGroupInstance& other) // FUNCTION: SHH 0x10fa81e0
 {
 	m_iSkeletonData = other.m_iSkeletonData;
 	m_pSkeleton = other.m_pSkeleton;
@@ -545,7 +545,7 @@ TBoneGroupInstance& TBoneGroupInstance::operator=(const TBoneGroupInstance& othe
 	m_pAnimTarget = other.m_pAnimTarget;
 	for (int i = other.m_dBones.Length() - 1; i >= 0; --i)
 	{
-		m_dBones.Add(other.m_dBones.At(i));
+		m_dBones.Add(other.m_dBones[i]);
 	}
 	for (int i = other.m_dUnfinishedGroups.Length() - 1; i >= 0; --i)
 	{
@@ -790,13 +790,13 @@ void TBoneGroupInstance::GetBonesFromSkeleton(int group) // FUNCTION: SHH 0x10fa
 
 
 
-bool TBoneGroupInstance::Init() // STUB: SHH 0x10fa9b40 // Open. Calls and control flow agree; the declined inline reservations of GetBoneGroupInstance and GetBoneInstances leave the frame 8 bytes larger than retail.
+bool TBoneGroupInstance::Init() // FUNCTION: SHH 0x10fa9b40
 {
 	ASSERTMSG(m_bBonesFound, TString("Trying to initialize a bone group without calling GetBonesFromSkeleton this is not allowed"));
 	m_dUnfinishedGroups.Clear();
 	for (int i = TBoneGroupManager::Instance()->GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroup(m_iBoneGroup).GetBoneGroupRefs().Length() - 1; i >= 0; --i)
 	{
-		int handle = TBoneGroupManager::Instance()->GetBoneGroupInstanceHandle(TBoneGroupManager::Instance()->GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroup(m_iBoneGroup).GetBoneGroupRefs().At(i).GetName(), m_pSkeleton);
+		int handle = TBoneGroupManager::Instance()->GetBoneGroupInstanceHandle(TBoneGroupManager::Instance()->GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroup(m_iBoneGroup).GetBoneGroupRefs()[i].GetName(), m_pSkeleton);
 		if (handle != -1 && !TBoneGroupManager::Instance()->GetBoneGroupInstance(handle)->InitComplete())
 		{
 			m_dUnfinishedGroups.Add(TBoneGroupManager::Instance()->GetBoneGroupInstance(handle));
