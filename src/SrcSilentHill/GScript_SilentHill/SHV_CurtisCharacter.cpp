@@ -28,7 +28,7 @@ template TScriptState_stalk<char_script_Curtis>::TScriptState_stalk(char_script_
 template void TScriptState_stalk<char_script_Curtis>::Enter();
 // FUNCTION: SHH 0x108fdb90 ?Exit@?$TScriptState_stalk@Uchar_script_Curtis@@@@UAEXXZ
 template void TScriptState_stalk<char_script_Curtis>::Exit();
-// STUB: SHH 0x108fdc30 ?SetAnim@?$TScriptState_stalk@Uchar_script_Curtis@@@@UAEXXZ
+// FUNCTION: SHH 0x108fdc30 ?SetAnim@?$TScriptState_stalk@Uchar_script_Curtis@@@@UAEXXZ
 template void TScriptState_stalk<char_script_Curtis>::SetAnim();
 // FUNCTION: SHH 0x108fe190 ?ExecuteNavigation@?$TScriptState_stalk@Uchar_script_Curtis@@@@UAEXM@Z
 template void TScriptState_stalk<char_script_Curtis>::ExecuteNavigation(float);

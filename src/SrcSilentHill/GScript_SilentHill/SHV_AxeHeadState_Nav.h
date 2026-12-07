@@ -84,14 +84,7 @@ struct TScriptState_axehead_navigation : public scripting::TScriptStateImpl<T>
 			else if (bNeedToBeRunning)
 				c.nav_State = RUNNING;
 
-			TBitField<96> bf;
-			bf.Set(_sqcat_attack);
-			bf.Set(_sqcat_reaction);
-			bf.Set(_sqcat_grab);
-			bf.Set(_sqcat_grabreact);
-			bf.Set(_sqcat_block);
-			bf.Set(_sqcat_counter);
-			if (c.IsSqCat(bf, 0))
+			if (c.IsSqCat(TBitField<96>(_sqcat_attack, _sqcat_reaction, _sqcat_grab, _sqcat_grabreact, _sqcat_block, _sqcat_counter), 0))
 				return;
 
 			const bool bWalking = (c.replicatedControls.ctrlSpeed >= c.Walk_Stick_Min && c.replicatedControls.ctrlSpeed < c.Walk_Stick_Max)

@@ -567,7 +567,7 @@ template void TScriptState_stalk<char_script_Order>::Init();
 template void TScriptState_stalk<char_script_Order>::Enter();
 // FUNCTION: SHH 0x108fa900 ?Exit@?$TScriptState_stalk@Uchar_script_Order@@@@UAEXXZ
 template void TScriptState_stalk<char_script_Order>::Exit();
-// STUB: SHH 0x108fa9a0 ?SetAnim@?$TScriptState_stalk@Uchar_script_Order@@@@UAEXXZ
+// FUNCTION: SHH 0x108fa9a0 ?SetAnim@?$TScriptState_stalk@Uchar_script_Order@@@@UAEXXZ
 template void TScriptState_stalk<char_script_Order>::SetAnim();
 // FUNCTION: SHH 0x108fab30 ?ScoreControl@?$TScriptState_stalk@Uchar_script_Order@@@@UAE_NXZ
 template bool TScriptState_stalk<char_script_Order>::ScoreControl();

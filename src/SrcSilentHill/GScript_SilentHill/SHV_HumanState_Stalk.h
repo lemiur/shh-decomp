@@ -60,9 +60,11 @@ struct TScriptState_stalk : public scripting::TScriptStateImpl<T>
 	virtual void SetAnim()
 	{
 		T& c = *this->m_character;
-		const short sIdle_ToStalk = c.Nav_HurtStateNeeded() ? c.sIdle_ToStalk_Hurt : c.sIdle_ToStalk;
-		c.Blend((c.IsCurSequence(c.sIdle) || c.IsCurSequence(c.sIdle_Look) || c.IsCurSequence(c.sIdle_Hurt) || c.IsCurSequence(c.sIdle_Look_Hurt)
-			|| (c.IsCurSequence(c.sOmni_Wade) && c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min)) ? sIdle_ToStalk : c.sOmni_Stalk, 0, 10, false);
+		{
+			const short sTargetSequence = c.Nav_HurtStateNeeded() ? c.sIdle_ToStalk_Hurt : c.sIdle_ToStalk;
+			c.Blend((c.IsCurSequence(c.sIdle) || c.IsCurSequence(c.sIdle_Look) || c.IsCurSequence(c.sIdle_Hurt) || c.IsCurSequence(c.sIdle_Look_Hurt)
+				|| (c.IsCurSequence(c.sOmni_Wade) && c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min)) ? sTargetSequence : c.sOmni_Stalk, 0, 10, false);
+		}
 		c.nav_State = STALKING;
 		c.Stalk_UpdateState();
 	}

@@ -8,7 +8,7 @@
 bool char_script_Lurker::CheckActionPreconditions(EAIActionType action, TAIBrain& Brain) // FUNCTION: SHH 0x109a9fb0
 { SCRIPT_CHARACTER_CONTEXT(char_script_Lurker); switch (action) { default: return parent::CheckActionPreconditions(action, Brain); } }
 
-void char_script_Lurker::HandleAction(EAIActionType action, EAIScriptEvent event, float timeInAction, float elapsedFrame, TAIBrain& Brain, bool interrupted) // STUB: SHH 0x109a9fe0 // Exact except TVector::Normal() inlines twice (+176B, +0x40 frame)
+void char_script_Lurker::HandleAction(EAIActionType action, EAIScriptEvent event, float timeInAction, float elapsedFrame, TAIBrain& Brain, bool interrupted) // FUNCTION: SHH 0x109a9fe0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Lurker);
 	int iWaitingTicks = 0;
@@ -62,13 +62,13 @@ void char_script_Lurker::HandleAction(EAIActionType action, EAIScriptEvent event
 						float fAngle = MACos(fDot) * 57.29578f;
 						if (fAngle < 45.0)
 						{
-							rUrgencySpeed = UrgencyToMagnitude(Brain.Get_MoveUrgency());
+							rUrgencySpeed = c.UrgencyToMagnitude(Brain.Get_MoveUrgency());
 							c.AI_PressMovementWorld(Brain.Get_MovementDir(), 0.4f, false);
 						}
 					}
 					else if (c.iTicksSpentTargetStopped >= 270)
 					{
-						rUrgencySpeed = UrgencyToMagnitude(Brain.Get_MoveUrgency());
+						rUrgencySpeed = c.UrgencyToMagnitude(Brain.Get_MoveUrgency());
 						c.AI_PressMovementWorld(Brain.Get_MovementDir(), rUrgencySpeed, false);
 					}
 				}
@@ -84,7 +84,7 @@ void char_script_Lurker::HandleAction(EAIActionType action, EAIScriptEvent event
 
 			if (!c.bLurkerStealthing)
 			{
-				rUrgencySpeed = UrgencyToMagnitude(Brain.Get_MoveUrgency());
+				rUrgencySpeed = c.UrgencyToMagnitude(Brain.Get_MoveUrgency());
 				c.AI_PressMovementWorld(Brain.Get_MovementDir(), 0.4f, false);
 			}
 			this->vEnemyLastPosition = c.AI_GetBrain().Get_TargetPosition();
