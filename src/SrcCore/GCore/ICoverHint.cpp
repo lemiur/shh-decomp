@@ -760,12 +760,12 @@ void ICoverHint::GetRenderBox(TBoundBox& box) // FUNCTION: SHH 0x106c3320 // The
 
 
 
-void ICoverHint::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // STUB: SHH 0x106c3420
+void ICoverHint::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x106c3420
 {
 	dList.Add(new TInstRenderDataFOV(m_fFOV, 36.0f, 0.0f));
 	TBoundBox box;
 	GetRenderBox(box);
-	dList.Add(new TInstRenderDataBox(TVector(box.m_vMax.x - box.m_vMin.x, box.m_vMax.y - box.m_vMin.y, box.m_vMax.z - box.m_vMin.z), true, TVector(0.0f, -12.0f, box.m_vMin.z)));
+	dList.Add(new TInstRenderDataBox(TVector(box.GetXLength(), box.GetYLength(), box.GetZLength()), true, TVector(0.0f, -12.0f, box.m_vMin.z)));
 	if (m_bAllowStanding)
 		m_coverFlags |= COVERFLAG_Standing;
 	IAIHint::SlayEd_QueryDrawInfo(dList);
