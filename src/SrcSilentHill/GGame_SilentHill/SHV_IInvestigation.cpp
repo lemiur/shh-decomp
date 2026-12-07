@@ -1396,11 +1396,11 @@ void IInvestigation::Character_EndTween() // FUNCTION: SHH 0x10e556e0
 	m_bPlayerPositioned = false;
 }
 
-bool IInvestigation::UseItemOnAllFP(IWeapon* pItem) // STUB: SHH 0x10e523e0 // 197/197 insts, frame 0x90 vs 0x8c (+4 unused slot at ebp-0x38)
+bool IInvestigation::UseItemOnAllFP(IWeapon* pItem) // FUNCTION: SHH 0x10e523e0
 {
 	for (int i = 0; i < m_dPointsOfFocus.Length(); ++i)
 	{
-		if (m_dPointsOfFocus.At(i)->GetAction() == IInvestigationFocusPoint::TYPE_PLACE)
+		if (m_dPointsOfFocus[i]->GetAction() == IInvestigationFocusPoint::TYPE_PLACE)
 		{
 			TString mapName;
 			TGO::Map_QueryName(mapName);
@@ -3093,7 +3093,7 @@ void IInvestigation::PlayerInput_LStick(E_DIRECTION dir) // FUNCTION: SHH 0x10e5
 #include "../../SrcCore/GMesh/GMAttachment.h"
 #include "SHV_CamComInvestigation.h"
 
-IInvestigationFocusPoint* IInvestigation::GetNearestToCameraAim(TArray<IInvestigationFocusPoint *>& active) // STUB: SHH 0x10e58890 // retail keeps the At(i) reference in the temp and dereferences it after the operator- pushes; the inline Mtx_GetPosition binds the pointer first
+IInvestigationFocusPoint* IInvestigation::GetNearestToCameraAim(TArray<IInvestigationFocusPoint *>& active) // FUNCTION: SHH 0x10e58890
 {
 	enum { INVESTIGATION_COMPONENT_ID = 0x24 };
 	ICameraControl* pDefaultCamera = TGO::GetCameraManager()->FindDefaultCamera("Investigation");
@@ -3107,7 +3107,7 @@ IInvestigationFocusPoint* IInvestigation::GetNearestToCameraAim(TArray<IInvestig
 	float fBestDot = FLT_MIN;
 	for (int i = 0; i < active.Length(); ++i)
 	{
-		TVector vToFocus = active.At(i)->Mtx_GetPosition() - vCameraSource;
+		TVector vToFocus = active[i]->Mtx_GetPosition() - vCameraSource;
 		vToFocus.Normalize();
 		float fDot = vToFocus ^ vCameraDir;
 		if (fDot > fBestDot)
