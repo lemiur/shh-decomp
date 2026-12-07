@@ -14459,6 +14459,8 @@ template bool TXMLDataLoader::XML_DeserializeDelegate<TMeshAttachmentInfo>(const
 // FUNCTION: SHH 0x103fb660 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveRequirements@@@@UTInteractiveRequirements@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
 // FUNCTION: SHH 0x103fb6e0 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UTInteractiveAttachmentOverrideFeedback@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
 // FUNCTION: SHH 0x103fb720 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveTriggerList@@@@UTInteractiveTriggerList@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
+// FUNCTION: SHH 0x103d91e0 ??0TAIPath@@QAE@XZ
+// FUNCTION: SHH 0x103d9280 ??1TAIPath@@QAE@XZ
 // FUNCTION: SHH 0x103d8e90 ??0TInteractiveStateBounds@@QAE@XZ
 // FUNCTION: SHH 0x103d8d80 ??0TAttachment@TMeshAttachmentInfo@@QAE@XZ
 // FUNCTION: SHH 0x103d8900 ??1TInteractiveMeshXML@@QAE@XZ
