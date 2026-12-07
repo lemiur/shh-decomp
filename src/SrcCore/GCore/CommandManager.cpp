@@ -3685,7 +3685,6 @@ template void TArray<TCommandConfigRecord>::Erase(TCommandConfigRecord*, TComman
 
 
 
-// STUB: SHH 0x101131d0 ?Render_QueryDebugColor@IObject@@UBE?AUTRGBA@@XZ
 
 
 
@@ -3696,7 +3695,8 @@ template void TArray<TCommandConfigRecord>::Erase(TCommandConfigRecord*, TComman
 
 
 
-// STUB: SHH 0x10113330 ?GetName@IObject@@UBEPBDXZ
+
+
 
 
 

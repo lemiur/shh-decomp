@@ -239,7 +239,7 @@ public: friend struct TGO;
 	virtual float Render_ComputeAlphaFadeDistance(const TMatrix4& cameraMatrix); // vtbl slot 70, iobject.cpp:2028
 	float Render_GetScale() const { return m_objectScale; } // iobject.h:395
 	void Render_SetScale(float value) { m_objectScale = value; } // iobject.h:396
-	virtual TRGBA Render_QueryDebugColor() const; // vtbl slot 71, iobject.h:397
+	virtual TRGBA Render_QueryDebugColor() const { return TRGBA(0.2f, 0.25f, 0.75f, 1.0f); } // vtbl slot 71, iobject.h:397 // FUNCTION: SHH 0x101131d0
 	virtual bool Mesh_Get(TGMMeshSpec*& spec, TGMMesh*& mesh) { return false; } // vtbl slot 72, iobject.h:398 // FUNCTION: SHH 0x10113240
 	virtual TGMMesh* Mesh(); // vtbl slot 73, iobject.cpp:361
 	virtual bool UpdateCamera(TMatrix4& matrix) { return false; } // vtbl slot 74, iobject.h:401 // FUNCTION: SHH 0x10113260
@@ -254,7 +254,7 @@ public: friend struct TGO;
 	virtual bool SlayEd_BorrowData(IObject* pObject) { return false; } // iobject.h:412 // FUNCTION: SHH 0x101132f0
 	virtual void SlayEd_ManagerFinishStripping() {} // FUNCTION: SHH 0x10113310
 	virtual bool SlayEd_CanBeStreamed() { return false; } // vtbl slot 75, iobject.h:414 // FUNCTION: SHH 0x10113320
-	virtual const char* GetName() const; // vtbl slot 76, iobject.h:416
+	virtual const char* GetName() const { return GetScriptName() + 1; } // vtbl slot 76, iobject.h:416 // FUNCTION: SHH 0x10113330
 	virtual bool GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin); // vtbl slot 77, iobject.cpp:558
 	virtual void GetAsTarget(TGTargetProspect& aProspect, const IObject* pTriggerer, const TGTargeterTransform& aTransform) const; // vtbl slot 78, iobject.cpp:2539
 	virtual ICharacter* GetAttackOwningCharacter() const { return 0; } // vtbl slot 79, iobject.h:421 // FUNCTION: SHH 0x10113360
