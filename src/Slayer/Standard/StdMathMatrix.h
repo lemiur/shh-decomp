@@ -130,9 +130,11 @@ inline void TMatrix3::Identity() // FUNCTION: SHH 0x1021bed0
 inline void TMatrix4::Normalize()
 {
 	rx.Normalize();
-	rz = rx % ry;
+	TVector zAxis = rx % ry;
+	rz = zAxis;
 	rz.Normalize();
-	ry = rz % rx;
+	TVector yAxis = rz % rx;
+	ry = yAxis;
 }
 
 inline TArchive& operator<<(TArchive& archive, TMatrix3& matrix) // FUNCTION: SHH 0x110201f0

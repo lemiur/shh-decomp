@@ -1102,7 +1102,7 @@ template TTypeInfoPrim TScriptDefTemplate<IGameDecalManager>::GetTypeInfo();
 template IInstance* TScriptDefTemplate<IGameDecalManager>::CreateDefaultInstance();
 
 // Emitted template and inline instances in GameDecalManager.obj:
-// STUB: SHH 0x101b11c0 ?Normalize@TMatrix4@@QAEXXZ
+// FUNCTION: SHH 0x101b11c0 ?Normalize@TMatrix4@@QAEXXZ
 // FUNCTION: SHH 0x101b1920 ??1TScopeTimer@@QAE@XZ
 // FUNCTION: SHH 0x101b2ae0 ??$XML_Attr@_N@TXMLPropertyFormatter@@QAE_NPBDAA_N@Z
 // FUNCTION: SHH 0x101b2cc0 ??$XML_ChildValue@M@TXMLPropertyFormatter@@QAEXPBDAAM@Z
