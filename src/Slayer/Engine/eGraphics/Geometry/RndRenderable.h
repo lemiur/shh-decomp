@@ -111,7 +111,7 @@ struct TRndRenderable
 	bool IsStaticProp() const;
 	void SetIsAWeatherBlocker();
 	bool IsAWeatherBlocker() const;
-	bool IsSectorable() const;
+	bool IsSectorable() const { return (m_stateFlags & 0x1000000) != 0; }
 	void SetAsParticle();
 	bool IsParticle() const;
 	bool IsProceduralGeometry() const;
@@ -324,7 +324,7 @@ struct TRndSectorList
 	void operator+=(unsigned int secId);
 	void Clear() { m_mask[0] = 0xffffffff; m_mask[1] = 0xffffffff; }
 	unsigned int GetIndex(const unsigned int secIdx);
-	bool IsValid();
+	bool IsValid() { return m_mask[0] != 0xffffffff; }
 };
 
 inline unsigned int TRndSectorList::GetIndex(const unsigned int secIdx)

@@ -71,7 +71,7 @@ struct TRndPortalCachedEyeData
 };
 
 static unsigned int s_impostorableIndex; // GLOBAL: SHH 0x11e55bb4
-
+#include "../../../Standard/StdDynArray.hpp"
 
 
 
@@ -1013,84 +1013,84 @@ void TRndPortalAgent::GatherLights(const TVector& worldCentre, const float world
 }
 
 
-void TRndPortalAgent::PutObjectsInSectors() // STUB: SHH 0x11110470 // The portal hull, sector visibility, or traversal path is incomplete.
+void TRndPortalAgent::PutObjectsInSectors() // FUNCTION: SHH 0x11110470
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TRndLinkManager& dynamicsList = s_pDummyDynamicsSector->m_smRenderableList;
+	TRndSceneLink* pSceneLink = m_pInputLists[0]->m_renderableList.GetHead();
+	while (pSceneLink)
+	{
+		TRndStaticRenderable* pRenderable = static_cast<TRndStaticRenderable*>(pSceneLink->m_pData);
+		TRndDynamicRenderable* pObject = const_cast<TRndDynamicRenderable*>(pRenderable->GetTransformParent());
+		pRenderable->m_renderListFlags &= pRenderable->m_persistentListFlags;
+		if (pObject)
+		{
+			pObject->ClearSceneManagementFlags();
+			if (!pObject->IsInvisible())
+			{
+				bool bTemporarilyHidden = (pObject->m_stateFlags & 8) != 0;
+				pObject->RemoveStateFlag(8, 0);
+				if (pObject->IsSectorable())
+				{
+					TRndSectorList& sectors = pObject->m_currentSectors;
+					if (bTemporarilyHidden)
+					{
+						pObject->RemoveStateFlag(0x20000, 0);
+						sectors.Clear();
+					}
+					else
+					{
+						pObject->AddStateFlag(0x20000, 0);
+					}
+					if (!sectors.IsValid() || !s_sectorCacheValid)
+						GetObjectSectors(pRenderable, sectors);
+					for (int i = 0; i < 8; i++)
+					{
+						unsigned int sectorIndex = sectors.GetIndex(i);
+						if (sectorIndex == 0xff)
+							break;
+						TRndSector* pSector = s_pSector[sectorIndex];
+						TRndLink* pLink = static_cast<TRndLink*>(TRndStackPool::Alloc(sizeof(TRndLink), RND_MEM_ALIGN_16));
+						if (pLink)
+						{
+							pLink->m_pData = pRenderable;
+							pSector->m_smRenderableList.AddLink(pLink);
+							if (pSector->m_bApplyAmbientTint)
+								pRenderable->VisualHint_Tint(1.0f, pSector->m_ambientTint, pSector->m_ambientAdd, true);
+						}
+					}
+				}
+				else
+				{
+					TRndLink* pLink = static_cast<TRndLink*>(TRndStackPool::Alloc(sizeof(TRndLink), RND_MEM_ALIGN_16));
+					if (pLink)
+					{
+						pLink->m_pData = pRenderable;
+						dynamicsList.AddLink(pLink);
+					}
+				}
+				if (pObject->m_type == RND_RENDERABLE_MODEL)
+				{
+					TRndModel* pModel = static_cast<TRndModel*>(pObject);
+					TArray<TRndLight*>& exclusionLights = pModel->m_dExclusionLights;
+					unsigned int numLights = exclusionLights.Length();
+					TRndSMData modelLightExclusionFlags(0);
+					for (unsigned int i = 0; i < numLights; i++)
+					{
+						TRndLight* pLight = exclusionLights.At(i);
+						modelLightExclusionFlags.SetBit(pLight->GetLightID());
+					}
+					pModel->m_lightReceiverExclusionFlags = modelLightExclusionFlags;
+					pModel->m_shadowCasterExclusionFlags = modelLightExclusionFlags;
+					pModel->m_sunSweep.m_pVertices = 0;
+				}
+			}
+			else
+			{
+				pObject->m_currentSectors.Clear();
+			}
+		}
+		pSceneLink = pSceneLink->m_pNext;
+	}
 
 
 
@@ -4002,7 +4002,7 @@ void TRndPortalAgent::Execute() // STUB: SHH 0x1111af30 // The portal hull, sect
 // FUNCTION: SHH 0x1111eaf0 ??_ETRndPortalHull@@QAEPAXI@Z
 
 // Additional functions owned by this object.
-// STUB: SHH 0x1111ed90 ?AddLink@TRndLinkManager@@QAEXPAUTRndLink@@@Z // The PC helper body and its original caller have not both been recovered.
+// STUB: SHH 0x1111ed90 ?AddLink@TRndLinkManager@@QAEXPAUTRndLink@@@Z // inline body on RndScene.h:59; retail asserts on rndscene.h line 88 (lowercase __FILE__), which our header layout does not reach
 // STUB: SHH 0x1111f270 ?ComputePlane@TRndConvexHull@@QAE_NHABUTVector@@00@Z // The sector data, bounds, or renderer ownership path is incomplete.
 // STUB: SHH 0x1111f3c0 ??0TRndIntFloat@@QAE@XZ // The PC helper body and its original caller have not both been recovered.
 // STUB: SHH 0x1111f3e0 ?Invert@TPlane@@QAEXXZ // The PC helper body and its original caller have not both been recovered.

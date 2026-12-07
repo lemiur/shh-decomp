@@ -56,7 +56,7 @@ public:
 	bool IsEmpty();
 	void Clear() { m_pHead = 0; m_ppTail = &m_pHead; }
 	TRndLinkManager() { m_pHead = 0; m_ppTail = &m_pHead; }
-	void AddLink(TRndLink* link);
+	void AddLink(TRndLink* link) { ASSERTMSG(link, "There is no link!"); link->m_pNext = *m_ppTail; *m_ppTail = link; m_ppTail = &link->m_pNext; } // rndscene.h:87
 	void CreateAndAddLink(const void*);
 	TRndLink* RemoveLink(TRndLink*);
 	TRndLink* RemoveLink(void*);
