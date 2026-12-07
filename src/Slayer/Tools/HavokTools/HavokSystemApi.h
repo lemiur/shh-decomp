@@ -439,6 +439,42 @@ inline void hkThreadMemory::operator delete(void* p)
 inline float hkVector4::lengthInverse3() const { float len = m_quad.m128_f32[0] * m_quad.m128_f32[0] + m_quad.m128_f32[1] * m_quad.m128_f32[1] + m_quad.m128_f32[2] * m_quad.m128_f32[2]; return len ? float(1.0f / sqrtf(len)) : 0.0f; }
 inline float hkVector4::lengthInverse4() const { float len = m_quad.m128_f32[0] * m_quad.m128_f32[0] + m_quad.m128_f32[1] * m_quad.m128_f32[1] + m_quad.m128_f32[2] * m_quad.m128_f32[2] + m_quad.m128_f32[3] * m_quad.m128_f32[3]; return len ? float(1.0f / sqrtf(len)) : 0.0f; } // FUNCTION: SHH 0x10f9a300 ?lengthInverse4@hkVector4@@QBEMXZ
 inline float hkVector4::length3() const { return sqrtf(m_quad.m128_f32[0] * m_quad.m128_f32[0] + m_quad.m128_f32[1] * m_quad.m128_f32[1] + m_quad.m128_f32[2] * m_quad.m128_f32[2]); } // FUNCTION: SHH 0x10f86810 ?length3@hkVector4@@QBEMXZ
+
+inline void hkVector4::setCross(const hkVector4& a, const hkVector4& b)
+{
+	float x = a(1) * b(2) - a(2) * b(1);
+	float y = a(2) * b(0) - a(0) * b(2);
+	float z = a(0) * b(1) - a(1) * b(0);
+	set(x, y, z, 0.0f);
+}
+
+inline void hkVector4::addMul4(float r, const hkVector4& a)
+{
+	const float s = r;
+	m_quad.m128_f32[0] += s * a.m_quad.m128_f32[0];
+	m_quad.m128_f32[1] += s * a.m_quad.m128_f32[1];
+	m_quad.m128_f32[2] += s * a.m_quad.m128_f32[2];
+	m_quad.m128_f32[3] += s * a.m_quad.m128_f32[3];
+}
+
+inline void hkVector4::subMul4(float r, const hkVector4& a)
+{
+	const float s = r;
+	m_quad.m128_f32[0] -= s * a.m_quad.m128_f32[0];
+	m_quad.m128_f32[1] -= s * a.m_quad.m128_f32[1];
+	m_quad.m128_f32[2] -= s * a.m_quad.m128_f32[2];
+	m_quad.m128_f32[3] -= s * a.m_quad.m128_f32[3];
+}
+
+inline void hkMatrix3::setIdentity()
+{
+	setZero();
+	const float one = 1.0f;
+	(*this)(0, 0) = one;
+	(*this)(1, 1) = one;
+	(*this)(2, 2) = one;
+}
+
 template <class T>
 class hkThreadLocalData
 {
