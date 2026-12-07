@@ -6,6 +6,7 @@
 
 struct TMatrix3;
 struct TMatrix4x4;
+struct TPlane;
 
 // Partial: the data members only (X360: standard\xbox360\stdmathmatrix_x360.hpp, stdmathmatrix.h).
 struct TMatrix4 {
@@ -51,6 +52,7 @@ struct TMatrix4 {
 	TArchive& Serialize(TArchive& archive);
 	static const TMatrix4 IDENTITY;
 	void InsertScale(const TVector& vSrc);
+	void GenerateReflectionMatrix(const TPlane& plane);
 }; // sizeof 0x40
 void Matrix4Transform(TVector* pDst, const TMatrix4* pMtx, const TVector* pSrc);
 void Matrix4Mul(TMatrix4* pResult, const TMatrix4* pLeft, const TMatrix4* pRight);
