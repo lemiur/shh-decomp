@@ -590,7 +590,7 @@ extern short sq_idx_AxeHead_Death_FallBackward;
 extern short sq_idx_Nurse_Omni_Walk;
 extern short sq_idx_Nurse_Omni_Run;
 extern short sq_idx_Nurse_TurnL;
-extern short sq_idx_Nurse_TurnR;
+extern short sq_idx_Nurse_TurnR; extern short sq_idx_Nurse_TurnL_180; extern short sq_idx_Nurse_TurnR_180;
 extern short sq_idx_Nurse_Omni_Stalk;
 extern short sq_idx_Nurse_Death;
 extern short sq_idx_Feral_StalkL;
