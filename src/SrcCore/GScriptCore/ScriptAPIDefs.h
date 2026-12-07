@@ -48,7 +48,7 @@ struct TAttachmentInfo
 		m_vOffset.Set(ox, oy, oz);
 		m_eType = AT_Root;
 	}
-	void Reset();
+	void Reset() { m_eType = AT_None; m_szBoneName = TIDString(); m_nObjectID = 0; m_vOffset.Zero(); } // FUNCTION: SHH 0x104be290
 	void SetBoneName(const TIDString& boneName);
 	EAttachType GetType() const { return m_eType; }
 	TVector GetOffset() const { return m_vOffset; }
