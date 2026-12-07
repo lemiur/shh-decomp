@@ -952,26 +952,6 @@ float scripting::TScriptCharacter::grCtrl_CameraZ(int backtick) // FUNCTION: SHH
 
 
 
-// STUB: SHH 0x105bf770 ?grCtrl_Speed@TScriptCharacter@scripting@@QAEMH@Z // Blocked: retail asserts MValidFloat(rX)/(rZ) at lines 985-986, past this skeleton slot, and reserves 0x14 per declined MValidFloat inline (StdMathTrig.h only declares it).
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x105bf930 ?grCtrl_CameraSpeed@TScriptCharacter@scripting@@QAEMH@Z // Blocked: retail asserts MValidFloat(rX)/(rZ) at lines 1010-1011, inside PlayRumble's slot, and reserves 0x14 per declined MValidFloat inline (StdMathTrig.h only declares it).
 
 
 
@@ -991,6 +971,47 @@ float scripting::TScriptCharacter::grCtrl_CameraZ(int backtick) // FUNCTION: SHH
 
 
 
+
+
+float scripting::TScriptCharacter::grCtrl_Speed(int backtick) // FUNCTION: SHH 0x105bf770
+{
+
+
+
+
+	float rX = grCtrl_X(backtick);
+	float rZ = grCtrl_Z(backtick);
+
+	ASSERTMSG(MValidFloat(rX), TErrorString("Ctrl speed compute x: %.2f", rX));
+	ASSERTMSG(MValidFloat(rZ), TErrorString("Ctrl speed compute z: %.2f", rZ));
+
+	return MathMin(1.0f, sqrtf(rX * rX + rZ * rZ));
+
+
+
+
+}
+
+float scripting::TScriptCharacter::grCtrl_CameraSpeed(int backtick) // FUNCTION: SHH 0x105bf930
+{
+
+	float rLength = 0.0f;
+	float rX = 0.0f;
+	float rZ = 0.0f;
+
+
+
+	const TCommandState& CommandCamX = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetCommandState(m_owner->inputId, 0x13, true, backtick);
+	const TCommandState& CommandCamZ = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetCommandState(m_owner->inputId, 0x14, true, backtick);
+	rX = CommandCamX.m_Info.m_value;
+	rZ = CommandCamZ.m_Info.m_value;
+
+
+	ASSERTMSG(MValidFloat(rX), TErrorString("Ctrl speed compute x: %.2f", rX));
+	ASSERTMSG(MValidFloat(rZ), TErrorString("Ctrl speed compute z: %.2f", rZ));
+	return MathMin(1.0f, sqrtf(rX * rX + rZ * rZ));
+
+}
 
 void scripting::TScriptCharacter::PlayRumble(const char* name, float time, float fadeUpTime, float fadeDownTime, bool bLoop, float range) // FUNCTION: SHH 0x105bfb50
 {
@@ -1014,27 +1035,6 @@ void scripting::TScriptCharacter::StopRumble(const char* name) // FUNCTION: SHH 
 		pPlayer = m_owner;
 	static_cast<IRumbleRecorder*>(IRumbleRecorder::GetSingleton())->StopRumble(pPlayer->inputId, name);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void scripting::TScriptCharacter::RumbleConstant(float rMagnitude, unsigned int ulDuration, float rAttackLevel, unsigned int ulAttackTime, float rFadeLevel, unsigned int ulFadeTime) // FUNCTION: SHH 0x105bfc30
 {

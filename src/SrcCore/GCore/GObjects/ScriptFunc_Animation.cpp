@@ -25,7 +25,7 @@
 #include "../TGameFacialAnimation.h"
 #include "../../GMesh/GMAnimMeshAHO.h"
 #include "../AIAttributes.h"
-static const double DEGREES_TO_RADIANS = 0.017453292f;
+
 #include "CharacterInventory.h"
 #include "IPickup.h"
 #undef GetObject
@@ -1256,16 +1256,16 @@ bool scripting::TScriptCharacter::Target_CurState(const char* name) // FUNCTION:
 }
 
 
-void scripting::TScriptCharacter::Rotate_TowardsFacing(const TVector& facing, float speed, bool forceLeftTurn, bool forceRightTurn) // STUB: SHH 0x105a6280 // Open: every instruction agrees; retail reserves 20 more frame bytes for MValidFloat as a declined inline (StdMathTrig.h only declares it; an inline probe gives 12 of the 20).
+void scripting::TScriptCharacter::Rotate_TowardsFacing(const TVector& facing, float speed, bool forceLeftTurn, bool forceRightTurn) // FUNCTION: SHH 0x105a6280
 {
 
 
 
 
-	ASSERT(MValidFloat(speed));
+	ASSERT( MValidFloat( speed ) );
 	m_scriptData->nav.vScriptDir = facing;
 	m_scriptData->nav.fScriptOffset = 0.0f;
-	m_scriptData->nav.fScriptSpeed = speed * DEGREES_TO_RADIANS;
+	m_scriptData->nav.fScriptSpeed = speed * 0.017453292f;
 	m_scriptData->nav.iScriptDir = forceLeftTurn ? -1 : (forceRightTurn ? 1 : 0);
 }
 

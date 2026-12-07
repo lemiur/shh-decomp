@@ -744,13 +744,13 @@ TAIAttributes& scripting::TScriptCharacter::AI_GetAttributes() // FUNCTION: SHH 
 	return *pChar->GetAI()->GetAttributes();
 }
 
-// STUB: SHH 0x1059dc10 ?AI_GetEvents@TScriptCharacter@scripting@@QAEAAUTAIEvents@@XZ // Blocked: retail's TAI::GetEvents inline asserts m_pEvents at ai.h line 162 (lowercase include path); AI.h line 69 has the body without the assert, and shared bodies are not changed from a lane.
-
-
-
-
-
-
+TAIEvents& scripting::TScriptCharacter::AI_GetEvents() // FUNCTION: SHH 0x1059dc10
+{
+	ICharacter* pChar = m_scriptData->pCharacter;
+	ASSERTMSG(pChar, "TScriptCharacter::AI_GetEvents(): FATAL - unable to find ICharacter.  See BillM");
+	ASSERTMSG(pChar->GetAI(), "TScriptCharacter::AI_GetEvents(): FATAL - unable to find ICharacter's AI.  See BillM");
+	return *pChar->GetAI()->GetEvents();
+}
 
 void scripting::TScriptCharacter::AI_DirWorldToCharRel(TVector& dir) // FUNCTION: SHH 0x1059dd80
 {
