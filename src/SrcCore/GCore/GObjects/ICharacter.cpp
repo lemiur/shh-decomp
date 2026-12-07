@@ -9147,3 +9147,50 @@ template void TXMLDataLoader::XML_SerializeBinaryOnlyIfNeeded<TCharacterBoneInfo
 // FUNCTION: SHH 0x1053a950 ??1TApplyData@TReaction@@QAE@XZ
 // FUNCTION: SHH 0x1053b040 ??4TApplyData@TReaction@@QAEAAU01@ABU01@@Z
 // FUNCTION: SHH 0x1053c130 ??4TReaction@@QAEAAU0@ABU0@@Z
+
+TReaction::TReaction(const TReaction& source) // FUNCTION: SHH 0x1053bfb0
+{
+	cueName = source.cueName;
+	soundVolume = source.soundVolume;
+	pitchVariation = source.pitchVariation;
+	pitch = source.pitch;
+	attacker = source.attacker;
+	defender = source.defender;
+	effect = source.effect;
+	woundDamageType = source.woundDamageType;
+}
+
+inline void TReaction::TApplyData::Clear() // FUNCTION: SHH 0x1053ae40
+{
+	reaction = "";
+	damage = -1;
+	skip = -1;
+	tween = -1;
+	blendWeight = 0.0f;
+	timingLengthMod = -1;
+	timingLengthMod2 = -1;
+	MemSet(&momentumData, 0, sizeof(momentumData));
+	homing.Clear();
+	homing.nTicks = 0xff;
+	stunDamage = -1;
+}
+
+void TReaction::Clear() // FUNCTION: SHH 0x1053ad50
+{
+	cueName.Empty();
+	effect = TIDString();
+	woundDamageType = TIDString();
+	attacker.Clear();
+	defender.Clear();
+}
+
+void TReaction::SwapDefenderAttacker() // FUNCTION: SHH 0x1053af20
+{
+	TApplyData temp(attacker);
+	attacker = defender;
+	defender = temp;
+	cueName.Empty();
+	effect = TIDString();
+	woundDamageType = TIDString();
+}
+// FUNCTION: SHH 0x1053b140 ??0TApplyData@TReaction@@QAE@ABU01@@Z

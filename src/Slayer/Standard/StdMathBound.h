@@ -24,7 +24,7 @@ struct TBoundBox
 	bool Contains(const TVector& vPoint, float fExtend) const;
 	bool Contains(const TBoundBox& bb, float fExtend) const;
 	TVector GetCenter() const;
-	float GetRadius() const; float GetMaxRadius() const;
+	float GetRadius() const; float GetMaxRadius() const; float GetXLength() const { return m_vMax.x - m_vMin.x; } float GetYLength() const { return m_vMax.y - m_vMin.y; } float GetZLength() const { return m_vMax.z - m_vMin.z; }
 	void ToSphere(TBoundSphere& sphere) const;
 	void FromBoxes(TBoundBox* boxes, unsigned int numBoxes);
 	void SplitQuad(TBoundBox* box) const;

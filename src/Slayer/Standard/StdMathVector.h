@@ -169,6 +169,11 @@ inline TVectorP TVectorP::operator-(const TVectorP& pSrc) const
 	return TVectorP(x - pSrc.x, y - pSrc.y, z - pSrc.z);
 }
 
+inline TVectorP TVectorP::operator%(const TVectorP& pSrc) const // FUNCTION: SHH 0x10508840
+{
+	return TVectorP(y * pSrc.z - z * pSrc.y, z * pSrc.x - x * pSrc.z, x * pSrc.y - y * pSrc.x);
+}
+
 inline TVectorP& TVectorP::operator+=(const TVectorP& pSrc) // FUNCTION: SHH 0x10331700
 {
 	x += pSrc.x;
