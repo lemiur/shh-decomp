@@ -15418,6 +15418,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10460950	src/SrcCore/GCore/GObjects/WpnComMelee.cpp	??1TWeaponComponentMelee@@UAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	fdbff25c773ed44f9158394dec7798110ed54b1c	800c070c5c0ce428
 0x104609b0	src/SrcCore/GCore/GObjects/WpnComMelee.cpp	?BeginAction@TWeaponComponentMelee@@UAE_NHPAX@Z	FUNCTION	MATCH	100.00	100.00	100.00	c72d511eb3af76eaeec0b1408ebe10a9bc2e532b	7f2976c9fe2d709a
 0x10460af0	src/SrcCore/GCore/GObjects/WpnComMelee.cpp	?EndAction@TWeaponComponentMelee@@UAE_NH@Z	FUNCTION	MATCH	100.00	100.00	100.00	d93c8fe181db2917c0314589332f4ee93a6777e9	f9a5f45567c148bc
+0x10460b50	src/SrcCore/GCore/GObjects/WpnComMelee.cpp	?Event_Bump@TWeaponComponentMelee@@UAEXABUTEventParams_Bump@@AAUTEventOutput_Bump@@@Z	STUB	DIFF	49.39	49.39	49.39	d5501a76b4285ed2be5d43002b0696f76e038c89	65afda4d83f99f7c
 0x10461d20	src/SrcCore/GCore/GObjects/WpnComMelee.cpp	?HasActionAvailable@TWeaponComponentMelee@@UAE_NHPAX@Z	FUNCTION	MATCH	100.00	100.00	100.00	fdbff25c773ed44f9158394dec7798110ed54b1c	b92742b7f3116a57
 0x10461d40	src/SrcCore/GCore/GObjects/WpnComMelee.cpp	?Ignores@TWeaponComponentMelee@@QAE_NPBUIObject@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	c72d511eb3af76eaeec0b1408ebe10a9bc2e532b	b4520015bd754e57
 0x10461de0	src/SrcCore/GCore/GObjects/WpnComMelee.cpp	?Init@TWeaponComponentMelee@@UAE_NPAUIWeapon@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	fdbff25c773ed44f9158394dec7798110ed54b1c	75f4a1e5294ee740
@@ -15432,6 +15433,9 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x104639d0	src/SrcCore/GCore/GObjects/WpnComMelee.cpp	??0TWeaponAttackCapsule@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	c72d511eb3af76eaeec0b1408ebe10a9bc2e532b	1342d3ffe713ac02
 0x10463a80	src/SrcCore/GCore/GObjects/WpnComMelee.cpp	?Init@TWeaponAttackCapsule@@QAEXPAUIWeapon@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	fb66ccf388bc51264030fcb3256a047c4ed1ce7e	9a917fc6efa231fd
 0x10463fa0	src/SrcCore/GCore/GObjects/WpnComMelee.cpp	?XML_Serialize@TWeaponAttackCapsule@@QAEXAAUTXMLPropertyFormatter@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	c72d511eb3af76eaeec0b1408ebe10a9bc2e532b	e9e4d5ed48d242bb
+0x10465010	src/SrcCore/GCore/GObjects/WpnComMelee.cpp	??0TAttackInfo@@QAE@XZ	FUNCTION	PENDING	100.00	100.00	100.00	d5501a76b4285ed2be5d43002b0696f76e038c89	396302faf9682cc3
+0x10465130	src/SrcCore/GCore/GObjects/WpnComMelee.cpp	?Clear@TAttackRep_AITrans@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	d5501a76b4285ed2be5d43002b0696f76e038c89	c8b72fe78fd39243
+0x10465220	src/SrcCore/GCore/GObjects/WpnComMelee.cpp	??1TAttackInfo@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	d5501a76b4285ed2be5d43002b0696f76e038c89	4173bb597155dadd
 0x10465410	src/SrcCore/GCore/GObjects/WpnComMelee.cpp	??$rtti_cast@UTRigidBody@physics@@@@YAPAUTRigidBody@physics@@PAUTRTTI@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	fdbff25c773ed44f9158394dec7798110ed54b1c	9ab29e70c8f336de
 0x10465480	src/SrcCore/GCore/GObjects/WpnComMelee.cpp	??$XML_EnumAttr@H@TXMLPropertyFormatter@@QAE_NPBDAAHPBQBD@Z	FUNCTION	MATCH	100.00	100.00	100.00	81b11cf8c705b5328442bf753cf7bbe035c02f7b	58a2823cdc89cd3f
 0x104655c0	src/SrcCore/GCore/GObjects/WpnComMelee.cpp	??$XML_Element@UTWeaponAttackCapsule@@@TXMLPropertyFormatter@@QAEXPBDAAUTWeaponAttackCapsule@@00@Z	FUNCTION	MATCH	100.00	100.00	100.00	81b11cf8c705b5328442bf753cf7bbe035c02f7b	c540e3617b9d6d80
@@ -68163,6 +68167,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10ea8400	src/SrcSilentHill/GGame_SilentHill/SHV_IPointSpline.cpp	??0IPointSpline@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	9e432da76639c217006de66d8c53117bb7b11afe	01499695830c1fd4
 0x10ea84d0	src/SrcSilentHill/GGame_SilentHill/SHV_IPointSpline.cpp	?SlayEd_QueryDrawInfo@IPointSpline@@UAEXAAU?$TArray@PAUTInstRenderData@@@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	82c76acd3ef08f623ae9fcc373d68d68bd416cd3	6362610ddc9eaac1
 0x10ea87b0	src/SrcSilentHill/GGame_SilentHill/SHV_IPointSpline.cpp	?SlayEd_QueryDrawSpriteID@IPointSpline@@UAEPBDXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	8c958ab3a01beb22
+0x10ea87c0	src/SrcSilentHill/GGame_SilentHill/SHV_IPointSpline.cpp	?SlayEd_DrawSpline@IPointSpline@@QAEXAAU?$TArray@PAUTInstRenderData@@@@@Z	STUB	DIFF	93.37	93.37	93.37	d5501a76b4285ed2be5d43002b0696f76e038c89	f55639a2be33625c
 0x10eab620	src/SrcSilentHill/GGame_SilentHill/SHV_IPointSpline.cpp	?Prop_Serialize@IPointSpline@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	2aaf645051e29685
 0x10eab880	src/SrcSilentHill/GGame_SilentHill/SHV_IPointSpline.cpp	?Init@IPointSpline@@UAE_NXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	067b704917477dba
 0x10eab8e0	src/SrcSilentHill/GGame_SilentHill/SHV_IPointSpline.cpp	?SlayEd_Tick@IPointSpline@@UAEHM@Z	FUNCTION	MATCH	100.00	100.00	100.00	17ec36044096c53e431fbbef4ffddeaa95b19cb3	141b89581592442b
@@ -68174,7 +68179,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10eaba60	src/SrcSilentHill/GGame_SilentHill/SHV_IPointSpline.cpp	??0ISplineManager@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	d3b8a64f8885593b
 0x10eabb10	src/SrcSilentHill/GGame_SilentHill/SHV_IPointSpline.cpp	??1ISplineManager@@UAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	b45ab9413e27a21f88c6ad6207dc39e33c2aa12a	8720487003c4c93a
 0x10eabc30	src/SrcSilentHill/GGame_SilentHill/SHV_IPointSpline.cpp	?SlayEd_BorrowData@ISplineManager@@UAE_NPAUIObject@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	82c76acd3ef08f623ae9fcc373d68d68bd416cd3	8ef04f845f883cf5
-0x10eabe10	src/SrcSilentHill/GGame_SilentHill/SHV_IPointSpline.cpp	?Prop_Serialize@ISplineManager@@UAEXXZ	STUB	DIFF	84.88	86.04	86.04	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	1f985f55f8912771
+0x10eabe10	src/SrcSilentHill/GGame_SilentHill/SHV_IPointSpline.cpp	?Prop_Serialize@ISplineManager@@UAEXXZ	STUB	DIFF	86.04	86.04	86.04	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	1f985f55f8912771
 0x10eabe70	src/SrcSilentHill/GGame_SilentHill/SHV_IPointSpline.cpp	?Init@ISplineManager@@UAE_NXZ	STUB	DIFF	39.65	39.65	39.65	5ade39abe0a4d9672e42c1bda386a9fe952043bb	e7e539fc297bc5b7
 0x10eac6e0	src/SrcSilentHill/GGame_SilentHill/SHV_IPointSpline.cpp	?Event_Delete@ISplineManager@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	b45ab9413e27a21f88c6ad6207dc39e33c2aa12a	c2f72feb3b8889a3
 0x10eac790	src/SrcSilentHill/GGame_SilentHill/SHV_IPointSpline.cpp	?Tick@ISplineManager@@UAEXABUTGTickParams@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	82c76acd3ef08f623ae9fcc373d68d68bd416cd3	371cf314144e9ad4
@@ -68245,6 +68250,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10ebaaa0	src/SrcSilentHill/GGame_SilentHill/SHV_IPointSpline.cpp	?SplineCRInterp@@YAMMMMMM@Z	FUNCTION	MATCH	100.00	100.00	100.00	4540f38ea354cae610e40a25ede21bd1143692a9	443b4f39e61eac77
 0x10ebab80	src/SrcSilentHill/GGame_SilentHill/SHV_IPointSpline.cpp	?SplineCRInterp@@YA?AUTVector@@MABU1@000@Z	FUNCTION	MATCH	100.00	100.00	100.00	4540f38ea354cae610e40a25ede21bd1143692a9	ab222e75051cbf89
 0x10ebad40	src/SrcSilentHill/GGame_SilentHill/SHV_IPointSpline.cpp	?SplineCRFirstDerivative@@YA?AUTVector@@MABU1@000@Z	FUNCTION	MATCH	100.00	100.00	100.00	4540f38ea354cae610e40a25ede21bd1143692a9	252b13bd4e9cb56b
+0x10ebaec0	src/SrcSilentHill/GGame_SilentHill/SHV_IPointSpline.cpp	?SplineCRMatrix3@@YA?AUTMatrix3@@MABUTVector@@0000000AAM@Z	FUNCTION	MATCH	100.00	100.00	100.00	d5501a76b4285ed2be5d43002b0696f76e038c89	1a93310bf6e17e81
 0x10ebb060	src/SrcSilentHill/GGame_SilentHill/SHV_IPointSpline.cpp	?GetTypeInfo@ISplineManager@@UBE?AUTTypeInfoPrim@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	206951692d6a66f1
 0x10ebb090	src/SrcSilentHill/GGame_SilentHill/SHV_IPointSpline.cpp	?IsTypeOf@ISplineManager@@UBE_NUTTypeInfoPrim@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	aa7f93aa5d3a40aa
 0x10ebb110	src/SrcSilentHill/GGame_SilentHill/SHV_IPointSpline.cpp	?GetParentTypeInfo@ISplineManager@@UBE?AUTTypeInfoPrim@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	a71c83ad80207ef5
@@ -68255,7 +68261,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10ebb270	src/SrcSilentHill/GGame_SilentHill/SHV_IPointSpline.cpp	?SplineCRArcLength@@YAMMMABUTVector@@000M@Z	FUNCTION	MATCH	100.00	100.00	100.00	90059a16f85b444d7a480f8286e64494815e2f22	894f7bce7019a3b4
 0x10ebb3b0	src/SrcSilentHill/GGame_SilentHill/SHV_IPointSpline.cpp	?SplineCRInterp@@YA?AUTVector@@MIABU?$TArray@PAUTControlPoint@@@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	4540f38ea354cae610e40a25ede21bd1143692a9	c1d0ab2d1ed6fa72
 0x10ebb520	src/SrcSilentHill/GGame_SilentHill/SHV_IPointSpline.cpp	?SplineCRMatrix3@@YA?AUTMatrix3@@MIABU?$TArray@PAUTControlPoint@@@@AAM@Z	FUNCTION	MATCH	100.00	100.00	100.00	82c76acd3ef08f623ae9fcc373d68d68bd416cd3	0f627f75531208f8
-0x10ebb6d0	src/SrcSilentHill/GGame_SilentHill/SHV_IPointSpline.cpp	?SplineCRMatrix3@@YA?AUTMatrix3@@MABUTVector@@000AAM0@Z	FUNCTION	MATCH	100.00	100.00	100.00	82c76acd3ef08f623ae9fcc373d68d68bd416cd3	ebb1e4d77e6d34b1
+0x10ebb6d0	src/SrcSilentHill/GGame_SilentHill/SHV_IPointSpline.cpp	?SplineCRMatrix3@@YA?AUTMatrix3@@MABUTVector@@000AAM0@Z	FUNCTION	MATCH	100.00	100.00	100.00	82c76acd3ef08f623ae9fcc373d68d68bd416cd3	e45787068eeaa879
 0x10ebb840	src/SrcSilentHill/GGame_SilentHill/SHV_IPointSpline.cpp	?SplineCRMatrix4@@YA?AUTMatrix4@@MIABU?$TArray@PAUTControlPoint@@@@AAM@Z	FUNCTION	MATCH	100.00	100.00	100.00	82c76acd3ef08f623ae9fcc373d68d68bd416cd3	8fab9423b54763d3
 0x10ebbb90	src/SrcSilentHill/GGame_SilentHill/SHV_IPointSpline.cpp	?SplineCRFirstDerivative@@YA?AUTVector@@MIABU?$TArray@PAUTControlPoint@@@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	4540f38ea354cae610e40a25ede21bd1143692a9	8ad5b7ae050e0f30
 0x10ebbcb0	src/SrcSilentHill/GGame_SilentHill/SHV_IPointSpline.cpp	?SplineCRSecondDerivative@@YA?AUTVector@@MIABU?$TArray@PAUTControlPoint@@@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	4540f38ea354cae610e40a25ede21bd1143692a9	575692e69761a4f8
