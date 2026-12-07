@@ -108,11 +108,10 @@ struct TRotation {
 	void Post(TMatrix4& matrix) const;
 	TQuat ToQuat() const;
 	TMatrix3 ToMatrix() const;
-	void Set(const TAxisAngle& other)
+	void Set(const TAxisAngle& other) // FUNCTION: SHH 0x106ee2c0
 	{
-		const float RADIANS_TO_DEGREES = (float)(180.0 / 3.14159265358979323846);
 		axis.Set(other.x, other.y, other.z);
-		angle = other.w * RADIANS_TO_DEGREES;
+		angle = other.w * (float)(180.0 / 3.14159265358979323846);
 	}
 	void Set(const TVector& _axis, float _angle) { axis = _axis; angle = _angle; } // stdmathtransform.h:231
 	void Set(const TRotation&);
