@@ -40,13 +40,40 @@ inline void TPlane::Set(const TVector& pNormal, const TVector& pPoint)
 
 inline void TPlane::Set(const TVector& pN, float pD) // FUNCTION: SHH 0x10c8b260
 {
-	n = TVectorP(pN);
+	n = pN;
 	d = pD;
 }
 
-inline float TPlane::operator*(const TVector& pVec) const
+inline void TPlane::Compute(const TVector& v1, const TVector& v2, const TVector& v3, float epsilon) // FUNCTION: SHH 0x10509440
 {
-	return n.x * pVec.x + n.y * pVec.y + n.z * pVec.z;
+	TVector side1 = v2 - v1;
+	TVector side2 = v2 - v3;
+	TVector normal = side1 % side2;
+	n = normal;
+	if (epsilon != 0.0)
+	{
+		if (n.LengthSquared() < epsilon * epsilon)
+		{
+			n.Set(0.0f, 0.0f, 0.0f);
+			d = 0.0f;
+		}
+		else
+		{
+			n.Normalize();
+			d = TVector(n) ^ v1;
+		}
+	}
+	else
+	{
+		n.Normalize();
+		d = TVector(n) ^ v1;
+	}
+}
+
+inline float TPlane::operator*(const TVector& pVec) const // FUNCTION: SHH 0x10509390
+{
+	float dot = TVector(n) ^ pVec;
+	return dot - d;
 }
 
 inline bool TPlane::IsPointInside(const TVector& v, float fEpsilon) const // FUNCTION: SHH 0x10c8b2c0
@@ -56,10 +83,9 @@ inline bool TPlane::IsPointInside(const TVector& v, float fEpsilon) const // FUN
 	return dot < d + fEpsilon;
 }
 
-inline void TPlane::ProjectPoint(TVector& vPoint) const
+inline void TPlane::ProjectPoint(TVector& vPoint) const // FUNCTION: SHH 0x105092d0
 {
-	float distance = *this * vPoint - d;
-	vPoint -= TVector(n.x * distance, n.y * distance, n.z * distance);
+	vPoint -= TVector(n * (*this * vPoint));
 }
 
 inline void TPlane::PointOnPlane(TVector& pResult, const TVector& pPoint) const // FUNCTION: SHH 0x103324b0
@@ -87,6 +113,68 @@ inline void TPlane::IntersectLine(TVector& pResult, const TVector& pDir, const T
 {
 	float t = -((-d + (pOrigin ^ TVector(n))) / (pDir ^ TVector(n)));
 	pResult = pOrigin + pDir * t;
+}
+
+struct TMatrix4;
+void Matrix4Transform(TVector* pDst, const TMatrix4* pMtx, const TVector* pSrc);
+
+inline void Matrix4Transform(TPlane* pDst, const TMatrix4* pMatrix, const TPlane* pSrc) // STUB: SHH 0x10508950 // retail calls the nested TVector::Set of the tempV copy (budget), ours expands it
+{
+	TVectorP absNormal(pSrc->n);
+	if (absNormal.x < 0.0)
+		absNormal.x = -absNormal.x;
+	if (absNormal.y < 0.0)
+		absNormal.y = -absNormal.y;
+	if (absNormal.z < 0.0)
+		absNormal.z = -absNormal.z;
+
+	TVector v1(pSrc->n * pSrc->d);
+	TVector v2(pSrc->n * pSrc->d);
+	TVector v3(pSrc->n * pSrc->d);
+	if (absNormal.x > absNormal.y && absNormal.x > absNormal.z)
+	{
+		v1 += TVector(0.0f, 1.0f, 0.0f);
+		if (pSrc->n.x > 0.0)
+			v3 += TVector(0.0f, 0.0f, 1.0f);
+		else
+			v3 -= TVector(0.0f, 0.0f, 1.0f);
+	}
+	else if (absNormal.y > absNormal.z)
+	{
+		v1 += TVector(1.0f, 0.0f, 0.0f);
+		if (pSrc->n.y > 0.0)
+			v3 += TVector(0.0f, 0.0f, 1.0f);
+		else
+			v3 -= TVector(0.0f, 0.0f, 1.0f);
+	}
+	else
+	{
+		v1 += TVector(1.0f, 0.0f, 0.0f);
+		if (pSrc->n.z > 0.0)
+			v3 += TVector(0.0f, 1.0f, 0.0f);
+		else
+			v3 -= TVector(0.0f, 1.0f, 0.0f);
+	}
+
+	TPlane temp(v1, v2, v3);
+	if ((TVector(temp.n) ^ TVector(pSrc->n)) < 0.0f)
+	{
+		TVector tempV(v1);
+		v1 = v3;
+		v3 = tempV;
+	}
+
+	pSrc->ProjectPoint(v1);
+	pSrc->ProjectPoint(v2);
+	pSrc->ProjectPoint(v3);
+
+	TVector w1;
+	TVector w2;
+	TVector w3;
+	Matrix4Transform(&w1, pMatrix, &v1);
+	Matrix4Transform(&w2, pMatrix, &v2);
+	Matrix4Transform(&w3, pMatrix, &v3);
+	pDst->Compute(w1, w2, w3, 0.0f);
 }
 
 #endif
