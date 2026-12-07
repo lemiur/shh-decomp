@@ -6,7 +6,7 @@
 #include "../../SrcCore/GCore/AIWorkingMemory.h"
 #include "../../SrcCore/GCore/AIAttributes.h"
 #include "../../SrcCore/GCore/GObjects/ICharacter.h"
-
+#include "../../SrcCore/GCore/AIDatabase.h"
 
 
 
@@ -44,30 +44,30 @@ void TAIGoalFollow::InitGoal(TAI* pAI, EAIGoalType eGoalType, TAIDB_GoalRecord* 
 	NotifyDatabaseRefreshed();
 }
 
-void TAIGoalFollow::NotifyDatabaseRefreshed() // STUB: SHH 0x10e04b00
+void TAIGoalFollow::NotifyDatabaseRefreshed() // FUNCTION: SHH 0x10e04b00
 {
 	Parent::NotifyDatabaseRefreshed();
 
-	// Custom distance fields require TXMLCustomFieldContainer and TMap.
 
+	const TXMLCustomField* pField = m_pGoalRecord->GetCustomField(TIDStringLiteral("FollowDistanceInner"));
+	if (pField)
+		m_fFollowDistInner = pField->GetAsFloat();
 
+	pField = m_pGoalRecord->GetCustomField(TIDStringLiteral("FollowDistanceOuter"));
+	if (pField)
+		m_fFollowDistOuter = pField->GetAsFloat();
 
+	pField = m_pGoalRecord->GetCustomField(TIDStringLiteral("FollowDistanceInner_NoSight"));
+	if (pField)
+		m_fFollowDistInner_NoSight = pField->GetAsFloat();
 
+	pField = m_pGoalRecord->GetCustomField(TIDStringLiteral("FollowDistanceOuter_NoSight"));
+	if (pField)
+		m_fFollowDistOuter_NoSight = pField->GetAsFloat();
 
-
-
-
-
-
-
-
-
-
-
-
-
+	ASSERTMSG(m_fFollowDistInner < m_fFollowDistOuter, "Invalid values for FollowDistInner and FollowDistOuter.");
+	ASSERTMSG(m_fFollowDistInner_NoSight < m_fFollowDistOuter_NoSight, "Invalid values for FollowDistanceInner_NoSight and FollowDistanceOuter_NoSight.");
 }
-
 
 
 
