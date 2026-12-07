@@ -732,7 +732,7 @@ unsigned int TRndCameraState::GetViewportProjectionFudgeMatrix(TMatrix4x4& fudge
 }
 
 
-void TRndCameraState::UpdateInternal() // STUB: SHH 0x11144f40 // 99.6% (1019/1019): 4B xmm0/xmm1 operand order in addsd for s_vpMtxConstants.z/w.
+void TRndCameraState::UpdateInternal() // STUB: SHH 0x11144f40
 {
 	if (s_hwDirty & 0x23)
 	{
@@ -757,8 +757,8 @@ void TRndCameraState::UpdateInternal() // STUB: SHH 0x11144f40 // 99.6% (1019/10
 						(int)correctedViewport.width, (int)correctedViewport.height);
 					s_vpMtxConstants.x = (float)(correctedViewport.width / 2.0);
 					s_vpMtxConstants.y = (float)(correctedViewport.height / -2.0);
-					s_vpMtxConstants.z = (float)(correctedViewport.width / 2.0 + correctedViewport.x);
-					s_vpMtxConstants.w = (float)(correctedViewport.height / 2.0 + correctedViewport.y);
+					s_vpMtxConstants.z = correctedViewport.x + correctedViewport.width / 2.0f;
+					s_vpMtxConstants.w = correctedViewport.y + correctedViewport.height / 2.0f;
 				}
 			}
 		}

@@ -1287,7 +1287,7 @@ void TConsole::GetMeasures() // STUB: SHH 0x10f50020
 	{
 		m_iTotalLines += m_dWraps[i].m_dInfo.Length();
 	}
-	m_iLinesPerPage = int((rc.height - m_vTextExtent.y * 3.0) / m_vTextExtent.y);
+	m_iLinesPerPage = int((rc.height - m_vTextExtent.y * 3.0f) / m_vTextExtent.y);
 }
 
 

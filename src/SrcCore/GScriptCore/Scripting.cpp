@@ -938,7 +938,7 @@ void TSequence::RunCharEventManagers(TScriptCharacter* c, int startFrame, int en
 }
 
 
-void TSequence::Tick(TScriptCharacter* c, int sequenceSlot, TAnimFrameManager& frameManager, float& elapsed) // STUB: SHH 0x111a6dc0 // Retail evaluates frameManager.GetSpeed() before TTickTime::m_tickTime in divsd (1408/1408, 99.1%).
+void TSequence::Tick(TScriptCharacter* c, int sequenceSlot, TAnimFrameManager& frameManager, float& elapsed) // STUB: SHH 0x111a6dc0
 {
 	if (GetSequenceDuration() <= 0.0)
 		elapsed = 0.0f;
@@ -992,7 +992,7 @@ void TSequence::Tick(TScriptCharacter* c, int sequenceSlot, TAnimFrameManager& f
 		bool eventExecuted = frameManager.Tick(elapsed, looped, speed, nextFrameEvent);
 
 
-		ScriptTimer::elapsed = TTickTime::m_tickTime / frameManager.GetSpeed();
+		ScriptTimer::UpdateElapsed(TTickTime::m_tickTime / frameManager.GetSpeed());
 
 		if (looped)
 		{
@@ -1048,7 +1048,7 @@ void TSequence::Tick(TScriptCharacter* c, int sequenceSlot, TAnimFrameManager& f
 }
 
 
-void TSequence::SequenceEditorTick(TScriptCharacter* c, int sequenceSlot, TAnimFrameManager& frameManager, float& elapsed) // STUB: SHH 0x111a7340 // Retail evaluates frameManager.GetSpeed() before TTickTime::m_tickTime in divsd (973/973, 98.7%).
+void TSequence::SequenceEditorTick(TScriptCharacter* c, int sequenceSlot, TAnimFrameManager& frameManager, float& elapsed) // STUB: SHH 0x111a7340
 {
 	if (GetSequenceDuration() <= 0.0)
 		elapsed = 0.0f;
@@ -1080,7 +1080,7 @@ void TSequence::SequenceEditorTick(TScriptCharacter* c, int sequenceSlot, TAnimF
 		bool eventExecuted = frameManager.Tick(elapsed, looped, speed, nextFrameEvent);
 
 
-		ScriptTimer::elapsed = TTickTime::m_tickTime / frameManager.GetSpeed();
+		ScriptTimer::UpdateElapsed(TTickTime::m_tickTime / frameManager.GetSpeed());
 
 		if (looped)
 		{

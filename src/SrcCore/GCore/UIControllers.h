@@ -227,7 +227,7 @@ struct TUIControllerTimer : public TUIControllerComponent
 	float GetTimeRemaining() const { return m_timeRemaining; }
 	float GetOriginalTime() const { return m_originalTime; }
 	void SetOriginalTime(float time) { m_originalTime = time; }
-	float GetElapsedPercent() const { return (m_originalTime - m_timeRemaining) / m_originalTime; }
+	float GetElapsedPercent() const { return 1.0f - GetTimeRemaining() / GetOriginalTime(); }
 
 	virtual bool IsTriggered() const { return m_bTriggered; } // FUNCTION: SHH 0x107f4600
 	void SetTriggerWhenFinished(TIDString);

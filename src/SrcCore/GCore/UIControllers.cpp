@@ -459,7 +459,7 @@ void _UI::TUIControllerInterpolationTimer::Tick(float elapsed) // STUB: SHH 0x10
 	TUIControllerTimer::Tick(elapsed);
 	if (!IsTriggered())
 		return;
-	float timePercentage = 1.0f - GetTimeRemaining() / GetOriginalTime();
+	float timePercentage = GetElapsedPercent();
 	switch (m_eInterpolationType)
 	{
 	case UIInterpolation_Linear:
