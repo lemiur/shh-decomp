@@ -10,10 +10,10 @@
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "ICharacter.h"
 #include "GameCharState.h"
-
-
-
-
+#include "../../GMesh/GMAnimMeshAHO.h"
+#include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "../../GHavokPhysics/HavokCollisionTests.h"
+#include "PC/StdMathMatrix_pc.hpp"
 
 
 
@@ -292,98 +292,98 @@ void ICharacterCapsules::Tick(const TGTickParams& params) // FUNCTION: SHH 0x105
 
 
 
-void ICharacterCapsules::UpdateCapsules(const TGTickParams& params, bool bUpdateOffensive) // STUB: SHH 0x10560190
+void ICharacterCapsules::UpdateCapsules(const TGTickParams& params, bool bUpdateOffensive) // FUNCTION: SHH 0x10560190
 {
+	if (m_pOwner->Disabled())
+		return;
+
+	TMatrix4 world;
+	m_pOwner->Mtx_GetCapsuleMatrix(world);
+	TMatrix4 ownerInverse;
+	Matrix4Inverse(&ownerInverse, &world);
+
+	float scale = m_pOwner->Render_GetScale();
+
+	int boneCount = TAnimationAPI::Skel_GetBoneCount(m_pOwner->m_pMesh->GetSkelInst());
+
+	for (int i = 0; i < m_dList.Length(); i++)
+	{
+		TRegisterCapsule& capsule = m_dList.At(i);
+		TCapsuleDef& defensiveDef = m_defensiveCapsuleDefs.At(i);
+		TOffensiveCapsuleState& offensive = m_offensiveCapsules.At(i);
+
+		TCapsuleDef& offensiveDef = m_offensiveCapsuleDefs.At(i);
+		physics::TRigidBody* body = m_defensiveCapsules.At(i);
+		if (body)
+		{
+			TMatrix4 transform;
+			TAnimationAPI::Skel_GetBoneTransformInWorldSpace(m_pOwner->m_pMesh->GetSkelInst(), capsule.boneIndex, transform);
+			defensiveDef.m_transform = transform;
+			offensiveDef.m_transform = transform;
+			body->SetWorldTarget(transform);
+
+			offensive.m_lastPosition = offensive.m_position;
+			offensive.m_position = transform.rl;
+			offensive.m_dirty = true;
+
+			if (offensive.m_enabled)
+				offensive.m_radius = MathMax(defensiveDef.m_radius * capsule.radiusScale, offensive.m_length * capsule.lengthScale * 0.5f);
+		}
+	}
+
+	if (bUpdateOffensive)
+		UpdateOffensive(params);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void ICharacterCapsules::UpdateOffensive(const TGTickParams& params) // STUB: SHH 0x105604c0
+void ICharacterCapsules::UpdateOffensive(const TGTickParams& params) // FUNCTION: SHH 0x105604c0
 {
+	for (int i = 0; i < m_offensiveCapsules.Length(); i++)
+	{
+		TOffensiveCapsuleState& state = m_offensiveCapsules.At(i);
+		TCapsuleDef& def = m_offensiveCapsuleDefs.At(i);
+
+		if (state.m_enabled && state.m_dirty)
+		{
+			state.m_dirty = false;
+
+			physics::tests::TWorldTraceOutput output;
+			static TArray<IObject*> ignoreList;
+			ignoreList.Clear();
+			ignoreList.Add(this);
+
+			TVector vEp1 = *def.m_transform.Get_Matrix3() * def.m_endPoint1;
+			TVector vEp2 = *def.m_transform.Get_Matrix3() * def.m_endPoint2;
+
+			int hits = 0;
+			unsigned int testAgainstClass = (1 << PHYSICS_CLASS_SCENE) | (1 << PHYSICS_CLASS_KEYFRAMED) | (1 << PHYSICS_CLASS_DYNAMIC) | (1 << PHYSICS_CLASS_DEFENSIVECAPSULE) | (1 << PHYSICS_CLASS_ALL_CHARACTERS_SOLID) | (1 << PHYSICS_CLASS_ALL_CHARACTERS_INVISIBLE);
+			while (hits < 3)
+			{
+				if (physics::tests::CapsuleTrace(output, state.m_lastPosition, state.m_position, vEp1, vEp2, state.m_radius, testAgainstClass, &ignoreList))
+				{
+					TEventParams_Bump params;
+					params.m_contactPoint = output.m_details.contactPoint;
+					params.m_normal = output.m_details.normal;
+					params.m_incomingVelocity = TVector(0.0f, 0.0f, 0.0f);
+					params.m_rep = 0;
+					params.m_otherRep = output.m_rep;
+					params.m_time = output.m_details.t;
+					params.m_pTouched = output.m_hitObject;
+					params.m_surfaceMaterialId = output.m_details.m_surfaceMaterialId;
+					TRegisterCapsule& capsule = m_dList.At(i);
+					Event_HitDefensiveCapsule(&capsule, params);
+					if (output.m_hitObject)
+						ignoreList.Add(output.m_hitObject);
+					else
+						testAgainstClass &= ~(1 << PHYSICS_CLASS_SCENE);
+					hits++;
+				}
+				else
+				{
+					break;
+				}
+			}
+		}
+	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
