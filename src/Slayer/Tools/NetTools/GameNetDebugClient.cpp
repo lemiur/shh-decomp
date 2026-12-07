@@ -1,4 +1,4 @@
-// flags: /GS /Ob0 /GR /arch:SSE /Oy-
+// flags: /GS /Ob0 /GR -/arch:SSE2 /Oy-
 #include <winsock2.h>
 #include <windows.h>
 #include "GameNetDebugClient.h"
@@ -25,7 +25,7 @@ namespace
 	TCriticalSection s_csConnection;
 }
 
-TGameNetDebugClient::TGameNetDebugClient() // STUB: SHH 0x111b5af0 // Equal with no /arch (x87, lock-free kit); the driver cannot drop the contract /arch:SSE2.
+TGameNetDebugClient::TGameNetDebugClient() // FUNCTION: SHH 0x111b5af0
 	: unk0(0), m_nConsoleAddr(0), m_bConnected(false), m_pClient(0), m_pBinaryClient(0), m_nBufferPos(0),
 	  m_fElapsed(0.0f), m_fLastConnectionAttempt(0.0f), m_fTimeSinceHeartbeat(0.0f), m_pConnectionThread(0),
 	  unk430(false), m_bCanSendData(false), m_pConnectionEvent(0), m_bExitConnectionThread(false),
@@ -54,7 +54,7 @@ void TGameNetDebugClient::SetConsoleAddr(int nAddr) // FUNCTION: SHH 0x111b5d40
 	m_nConsoleAddr = nAddr;
 }
 
-void TGameNetDebugClient::CloseConnection() // STUB: SHH 0x111b5d60 // Equal with no /arch (x87, lock-free kit); the driver cannot drop the contract /arch:SSE2.
+void TGameNetDebugClient::CloseConnection() // FUNCTION: SHH 0x111b5d60
 {
 	TCriticalSectionLocker lock(s_csConnection);
 	if (IsStreamValid())
@@ -76,7 +76,7 @@ void TGameNetDebugClient::CloseConnection() // STUB: SHH 0x111b5d60 // Equal wit
 		m_pConnectionCallback(false, m_pConnectionCallbackData);
 }
 
-void TGameNetDebugClient::Update(float fElapsed) // STUB: SHH 0x111b5fa0 // Equal with no /arch (x87, lock-free kit); the driver cannot drop the contract /arch:SSE2.
+void TGameNetDebugClient::Update(float fElapsed) // FUNCTION: SHH 0x111b5fa0
 {
 	if (unk430)
 		return;
@@ -141,7 +141,7 @@ unsigned long TGameNetDebugClient::ConnectionThreadProc(void* pData) // FUNCTION
 	return 0;
 }
 
-void TGameNetDebugClient::CheckConnection() // STUB: SHH 0x111b6250 // Equal with no /arch (x87, lock-free kit); the driver cannot drop the contract /arch:SSE2.
+void TGameNetDebugClient::CheckConnection() // FUNCTION: SHH 0x111b6250
 {
 	if (IsStreamValid())
 	{
@@ -529,7 +529,7 @@ void TGameNetDebugClient::CheckForIncomingData() // FUNCTION: SHH 0x111b6790
 	}
 }
 
-bool TGameNetDebugClient::HandleCommand(const char* pCommand) // STUB: SHH 0x111b69a0 // Equal with no /arch (x87, lock-free kit); the driver cannot drop the contract /arch:SSE2.
+bool TGameNetDebugClient::HandleCommand(const char* pCommand) // FUNCTION: SHH 0x111b69a0
 {
 	m_fTimeSinceHeartbeat = 0.0f;
 	static TArray<TString> dTokens;

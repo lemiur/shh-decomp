@@ -333,6 +333,37 @@ void project_headers(const Project *p, StrVec *out)
     }
 }
 
+// The contract flags followed by the unit's "// flags:". A unit flag "-/<option>" drops that token from the contract
+// instead (a unit the original built without /arch:SSE2, which no later cl option switches off). The contract's
+// spelling is kept untouched when the unit drops nothing.
+static char *combine_flags(const char *cflags, const char *uf)
+{
+    if (!uf || !strstr(uf, "-/")) return xsprintf("%s %s", cflags, uf ? uf : "");
+    char *out = xstrdup("");
+    char *list = xstrdup(cflags), *next = NULL;
+    for (char *t = strtok_s(list, " \t", &next); t; t = strtok_s(NULL, " \t", &next)) {
+        bool drop = false;
+        char *u = xstrdup(uf), *unext = NULL;
+        for (char *r = strtok_s(u, " \t", &unext); r && !drop; r = strtok_s(NULL, " \t", &unext))
+            drop = r[0] == '-' && r[1] == '/' && !strcmp(r + 1, t);
+        free(u);
+        if (drop) continue;
+        char *s = xsprintf("%s%s%s", out, *out ? " " : "", t);
+        free(out);
+        out = s;
+    }
+    free(list);
+    char *u = xstrdup(uf), *unext = NULL;
+    for (char *r = strtok_s(u, " \t", &unext); r; r = strtok_s(NULL, " \t", &unext)) {
+        if (r[0] == '-' && r[1] == '/') continue;
+        char *s = xsprintf("%s %s", out, r);
+        free(out);
+        out = s;
+    }
+    free(u);
+    return out;
+}
+
 // The unit's directives in its first 40 lines: "// flags:", "// path:" and any number of "// include:" (an original
 // include directory of the unit's own project, spelled as that project spelled it; searched before include_dirs).
 static void unit_options(const char *src_path, bool use_flags, char **flags, char **path, char **includes)
@@ -668,7 +699,9 @@ int compile_unit(const Project *p, const char *src_path, const char *obj_path, c
     }
     // The original directories come before the unit's own folder: an angle include of a header that sits in one
     // of them (<TProperty.h> from Slayer\Standard) was found through it, and its spelling reaches __FILE__.
-    char *flags = xsprintf("%s %s %s", p->cflags, uf ? uf : "", extra_flags ? extra_flags : "");
+    char *base = combine_flags(p->cflags, uf);
+    char *flags = xsprintf("%s %s", base, extra_flags ? extra_flags : "");
+    free(base);
     char *args = xsprintf("%s /I\"%s\"%s /I\"%s\"", flags, inc, incdirs, srcdir);
     DeleteFileA(obj_path);
     int code;

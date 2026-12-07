@@ -83,6 +83,10 @@ The compiler receives `<orig_root>\<path below src>` with that spelling. Use an 
 preserve the source line numbers. This keeps the compile setting with its unit and applies it in every tool
 that compiles the unit, including flag sweeps that replace the unit's flags.
 
+A unit's `// flags:` follow the contract `cflags`. A token written `-/<option>` removes that option from the contract
+for the unit instead, for an option no later `cl` flag switches off: `GameNetDebugClient.cpp` uses `-/arch:SSE2`,
+because retail built it with x87 floating point.
+
 The include search order is `include\`, then the original directories of `include_dirs` (`config/target.tsv`, in
 their original spelling), then the unit's own folder. An angle include of a header that sits in one of the
 original directories is therefore found through it, as in the original build, and its `__FILE__` carries that
