@@ -220,7 +220,7 @@ struct TRndLight
 private:
 	bool _AddToRenderList(unsigned int groupBitVector, bool bPersistent);
 protected:
-	friend struct TRndShadowMapAgent; friend struct TRndPortalAgent; friend struct TRndKDTreeAgent; friend struct TRndDebug; friend struct TRndRainSplashAgent; friend struct TRndSortingAgent; friend struct TRndWeatherParticleFog; friend void OutputLightStatistics(TRndLight*, TRndSceneLinkType, TRndSceneLinkManager&);
+	friend struct TRndShadowMapAgent; friend struct TRndPortalAgent; friend struct TRndKDTreeAgent; friend struct TRndDebug; friend struct TRndSector; friend struct TRndRainSplashAgent; friend struct TRndSortingAgent; friend struct TRndWeatherParticleFog; friend void OutputLightStatistics(TRndLight*, TRndSceneLinkType, TRndSceneLinkManager&);
 	__declspec(align(16)) TIDString m_name;
 	char m_pName[32];
 	TRndLightType m_type;

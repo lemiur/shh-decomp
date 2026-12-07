@@ -188,8 +188,8 @@ TRndSector::~TRndSector() // FUNCTION: SHH 0x110f5c80
 
 
 }
-
-
+#include "../Geometry/RndGeometry.h"
+#include "../system/RndDirectory.h"
 
 bool TRndSector::AddToRenderList(unsigned int groupBitVector, unsigned int addPerFrame) // FUNCTION: SHH 0x110f64a0
 {
@@ -205,14 +205,231 @@ bool TRndSector::AddToRenderList(unsigned int groupBitVector, unsigned int addPe
 
 
 }
-
-
+#include "../../../StdGlobal/StdGlobalParams.h"
+#include <string.h>
 
 #include "../../../Standard/StdMemory.h"
 #include "../../../Standard/StdTrivialMemoryPool.h"
-bool TRndSector::LoadFromArchive(TArchive& archive, TResource<TRndModel>* pModelList) // STUB: SHH 0x110f64e0 // Sector archive reads still need the typed light, portal, model, and hull allocation paths.
+bool TRndSector::LoadFromArchive(TArchive& archive, TResource<TRndModel>* pModelList) // STUB: SHH 0x110f64e0 // Every instruction agrees; only the TFileName in the resource-manager branch sits at esp+0x4f8 where retail has it flush against name[] at 0x4fa (the original spelling of that block is not found yet).
 {
-	// Partial body: only the reflection-plane block is written so far.
+	archive.BeginEIFFMode();
+	archive.ChunkBegin("SCTR", 0xffffffff, 0xff, false);
+
+
+	if (archive.version > 0xb0001)
+	{
+		static char s_name[256];
+		unsigned int nameLen;
+		archive << nameLen;
+
+
+
+
+		archive.Serialize(s_name, nameLen);
+
+		m_name = TIDString(s_name);
+
+
+		const char* pArchiveName = archive.GetName();
+		int i = 0;
+		int nameStart = 0;
+		int nameEnd = 0;
+		while (1)
+		{
+			char c = pArchiveName[i];
+			if (c)
+			{
+				if (c == '\\')
+					nameStart = i + 1;
+				else if (c == '.')
+					nameEnd = i;
+			}
+			else
+				break;
+			++i;
+		}
+		char archiveName[255];
+		int j;
+		for (j = nameStart; j < nameEnd; ++j)
+			archiveName[j - nameStart] = pArchiveName[j];
+		archiveName[j - nameStart] = 0;
+		m_fileName = archiveName;
+	}
+	if (archive.version > 0xb0016)
+	{
+		unsigned int filenameLen;
+		archive << filenameLen;
+
+		char filename[1024];
+		archive.Serialize(filename, filenameLen);
+
+		m_fileName = filename;
+	}
+
+
+	const char* pFileName = m_fileName.GetBufPtr();
+	int prefixLen = 0;
+	while (pFileName[prefixLen] != '_' && pFileName[prefixLen] != 0)
+		++prefixLen;
+	char prefix[512];
+	for (unsigned int i = 0; i < prefixLen + 1; ++i)
+		prefix[i] = m_fileName.GetBufPtr()[i];
+	prefix[prefixLen + 1] = 0;
+	m_prefix = prefix;
+
+
+
+
+
+
+
+
+
+
+
+	if (archive.version > 0xb0000)
+	{
+		unsigned int sectorType;
+		archive << sectorType;
+		m_type = (TRndSectorType)sectorType;
+	}
+	else
+	{
+		bool isOutdoors;
+		archive << isOutdoors;
+		if (isOutdoors)
+			m_type = RND_SECTOR_OUTDOOR;
+		bool isSkyBox;
+		archive << isSkyBox;
+		if (isSkyBox)
+			m_type = RND_SECTOR_SKYBOX;
+	}
+
+
+	if (archive.version > 0xb0001 && (m_type == RND_SECTOR_INDOORIMPOSTOR || m_type == RND_SECTOR_OUTDOORIMPOSTOR))
+	{
+		if (archive.version > 0xb000a)
+			archive << m_numSectorsToImpostor;
+		if (m_numSectorsToImpostor)
+		{
+			m_pSectorsToImpostor = new char*[m_numSectorsToImpostor];
+			m_pImpostoredSectors = new TResource<TRndSector>[m_numSectorsToImpostor];
+
+
+
+
+			for (unsigned int i = 0; i < m_numSectorsToImpostor; ++i)
+			{
+				unsigned int nameLen;
+				archive << nameLen;
+				char tempName[512];
+				archive.Serialize(tempName, nameLen);
+
+				TString tempFilename = m_prefix + TString(tempName);
+
+				char firstFewChars[1024];
+				memcpy(firstFewChars, tempName, m_prefix.Length());
+
+				firstFewChars[m_prefix.Length()] = 0;
+
+
+
+				if (StrCmp(firstFewChars, m_prefix.GetBufPtr()) == 0)
+				{
+
+
+					m_pSectorsToImpostor[i] = new char[StrLen(tempName) + 1];
+
+
+					StrCpy(m_pSectorsToImpostor[i], tempName);
+				}
+				else
+				{
+					m_pSectorsToImpostor[i] = new char[StrLen(tempFilename.GetBufPtr()) + 1];
+					StrCpy(m_pSectorsToImpostor[i], *tempFilename);
+				}
+			}
+		}
+	}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	archive << m_numPortals;
+	if (m_numPortals)
+	{
+		m_pPortals = array_pool_new<TRndPortal>(m_numPortals);
+		for (unsigned int i = 0; i < m_numPortals; ++i)
+			m_pPortals[i].LoadFromArchive(archive);
+	}
+	if (archive.version > 0xb0001)
+	{
+		archive << m_numAntiPortals;
+		m_pAntiPortals = array_pool_new<TRndPortal>(m_numAntiPortals);
+		for (unsigned int i = 0; i < m_numAntiPortals; ++i)
+			m_pAntiPortals[i].LoadFromArchive(archive);
+	}
+	archive << m_numSectorHulls;
+	if (m_numSectorHulls)
+	{
+		m_pSectorHulls = array_pool_new<TRndConvexHull>(m_numSectorHulls);
+		for (unsigned int i = 0; i < m_numSectorHulls; ++i)
+			m_pSectorHulls[i].LoadFromArchive(archive);
+	}
+	if (archive.version > 0xb0001)
+	{
+		archive << m_numGeneralHulls;
+		if (m_numGeneralHulls)
+		{
+			m_pGeneralHulls = new TRndConvexHull[m_numGeneralHulls];
+			for (unsigned int i = 0; i < m_numGeneralHulls; ++i)
+				m_pGeneralHulls[i].LoadFromArchive(archive);
+		}
+	}
+	if (archive.version > 0xb001a)
+	{
+		archive << m_numVolumetrics;
+		if (m_numVolumetrics)
+		{
+			m_pVolumetrics = new TRndVolumetric[m_numVolumetrics];
+			for (unsigned int i = 0; i < m_numVolumetrics; ++i)
+				m_pVolumetrics[i].LoadFromArchive(archive);
+		}
+	}
 	if (archive.version > 0xb0025)
 	{
 		archive << m_numReflectionPlanes;
@@ -226,58 +443,163 @@ bool TRndSector::LoadFromArchive(TArchive& archive, TResource<TRndModel>* pModel
 			}
 		}
 	}
-	return false;
+	m_numNonInstanceModels = 0;
+	m_numInstanceModels = 0;
+	if (archive.version > 0xb0032)
+	{
+		archive << m_numNonInstanceModels;
+		archive << m_numInstanceModels;
+	}
+	else
+	{
+		unsigned int numModelsOldVersion;
+		archive << numModelsOldVersion;
+		bool containsNonInstanceModel;
+		archive << containsNonInstanceModel;
+		if (containsNonInstanceModel)
+			m_numNonInstanceModels = 1;
+		m_numInstanceModels = numModelsOldVersion - m_numNonInstanceModels;
+	}
+	m_numModels = m_numNonInstanceModels + m_numInstanceModels;
+	ASSERTMSG(m_numModels < 1024, "Too many Models existed in the sector!!!\n");
+	m_pModels = array_pool_new<TResource<TRndModel> >(m_numModels);
 
 
 
+	unsigned int numUniqueNames;
 
+	archive << numUniqueNames;
+	char* uniqueNames = array_pool_new<char>(numUniqueNames * 64);
 
 
+	archive.Serialize(uniqueNames, numUniqueNames * 64);
+	unsigned int* modelIndices = array_pool_new<unsigned int>(m_numModels);
 
 
+	archive.Serialize(modelIndices, m_numModels * sizeof(unsigned int));
 
+	TResource<TRndModel>* model = 0;
 
+	if (pModelList)
+		model = pModelList;
+	else
+		model = array_pool_new<TResource<TRndModel> >(numUniqueNames);
 
+	for (unsigned int i = 0; i < numUniqueNames; ++i)
+	{
+		char name[65];
+		StrNCpy(name, &uniqueNames[i * 64], 64);
+		name[64] = 0;
+		if (!pModelList)
+		{
+			if (TResourceManager::s_bUseResourceManager)
+			{
+				{
+					TFileName filename(name, LOWERCASE); TResourceManager* pResourceManager = IStandard->base.pIF->Res();
+					model[i].m_pResBase = pResourceManager->PreCache(TIDString(filename.GetFile(REMOVE_EXT)), RESOURCETYPE_MODEL, 0);
+				}
+				IStandard->base.pIF->Res()->Lock(model[i].m_pResBase, 0);
+				if (!model[i].IsPtrValid())
+					IStandard->base.pAbort(TErrorString("Sector file %s couldn't open sub-model file %s, thus the map can't be loaded", archive.GetName(), name).GetBuffer());
+			}
+			else
+			{
+				TString path, fullFilename;
+				TString correctedName(name);
+				bool found = TRndDirectory::GetPathOfFilename(path, TString(name));
+				ASSERTMSG(found, TString("Could not find MDL"));
+				fullFilename = path + TString(name);
 
+				TFileName filename(fullFilename, LOWERCASE);
+				TString newFilename(filename.GetFullFilePath());
 
 
 
 
+				if (!IStandard->base.pIF->pStaticParams || (IStandard->base.pIF->pStaticParams && !IStandard->base.pIF->pStaticParams->disableMemoryImages))
+					newFilename.Path_ReplaceExtension("pc_mdl");
 
 
 
 
+				model[i].Allocate(RESOURCETYPE_MODEL);
+				TRndModel::LoadFromFileIntoResource(*newFilename, model[i]);
+			}
+		}
 
 
+		if (model[i]->m_flags & 0x20)
 
+			m_flags |= 4;
 
 
 
+		model[i].GetPtr()->DisableSectorable();
 
 
+		if (m_type == RND_SECTOR_SKYBOX)
+		{
 
 
+			TResource<TRndModel> pModel = model[i];
+			pModel->m_flags |= 4;
+			pModel->DisableFrustumCulling();
+			for (unsigned short j = 0; j < pModel->m_numMeshes; ++j)
+			{
+				TRndMeshStatic* pMesh = &pModel->m_pMeshes[j];
 
+				pMesh->SetTransformParent(&*pModel);
 
+				pMesh->m_flags |= 0x400;
+				pMesh->m_flags &= ~0x18;
 
+				pMesh->m_lodBitField = 0xffffffff;
 
+				for (unsigned short k = 0; k < pMesh->m_numGeometries; ++k)
+				{
+					TRndMaterial& material = *pMesh->m_pMaterials[k];
 
+					pMesh->m_pGeometries[k].SetTransformParent(&*pModel);
 
 
+					if (material.m_sortingGroup != 1 && (material.m_sortingGroup < 0x12 || material.m_sortingGroup > 0x19))
+						material.m_sortingGroup = 0x19;
 
 
+					pMesh->m_pGeometries[k].m_stateFlags += 0x20000000;
+				}
+			}
+		}
+	}
 
+	for (unsigned int i = 0; i < m_numModels; ++i)
+	{
 
 
+		if (i < m_numNonInstanceModels)
 
+			m_pModels[i] = model[i];
 
+		else
+		{
 
+			m_pModels[i].Allocate(RESOURCETYPE_MODEL);
+			m_pModels[i]->CreateFromTemplate(model[modelIndices[i]], 0);
+		}
 
 
 
+		TMatrix4 worldMatrix;
+		worldMatrix.Serialize(archive);
+		m_pModels[i]->SetWorldTransform(worldMatrix, TVector::ZERO);
 
 
 
+		unsigned int numStreamOverrides;
+		archive << numStreamOverrides;
+		for (unsigned int j = 0; j < numStreamOverrides; ++j)
+		{
+		}
 
 
 
@@ -293,40 +615,102 @@ bool TRndSector::LoadFromArchive(TArchive& archive, TResource<TRndModel>* pModel
 
 
 
+		unsigned int numMeshes = m_pModels[i]->m_numMeshes;
+		TRndMeshStatic* pMeshes = m_pModels[i]->m_pMeshes;
 
+		for (unsigned int k = 0; k < numMeshes; ++k)
 
+			pMeshes[k].m_pRootSector = this;
+	}
 
 
 
+	if (archive.version > 0xb0025)
+	{
+		unsigned int numReflectionPlaneAssociations;
+		archive << numReflectionPlaneAssociations;
 
+		for (unsigned int i = 0; i < numReflectionPlaneAssociations; ++i)
+		{
+			unsigned int modelID;
 
+			if (archive.version > 0xb0032)
+				archive << modelID;
+			else
+				modelID = 0;
+			unsigned int meshID;
+			archive << meshID;
+			unsigned int reflectionPlaneID;
+			archive << reflectionPlaneID;
+			ASSERTMSG(modelID < m_numModels, TErrorString("Sector '%s' reflection plane referencing a model that doesn't exist!", m_fileName));
+			ASSERTMSG(meshID < m_pModels[modelID]->m_numMeshes, TErrorString("Sector '%s' reflection plane data out of step with the model '%s'!", m_fileName, m_pModels[modelID]->m_pFilename));
 
+			TRndMeshStatic* pMesh = &m_pModels[modelID]->m_pMeshes[meshID];
+			pMesh->m_pReflectionPlane = &m_pReflectionPlanes[reflectionPlaneID];
+			for (unsigned int j = 0; j < pMesh->m_numGeometries; ++j)
+				pMesh->m_pGeometries[j].m_pReflectionPlane = &m_pReflectionPlanes[reflectionPlaneID];
+		}
+	}
 
 
+	archive << m_octree.m_numNodes;
+	m_pRadianceData = pool_new<TRndRadiance>();
+	m_pRadianceData->LoadFromArchive(archive);
+	if (m_type == RND_SECTOR_SKYBOX || m_type == RND_SECTOR_OUTDOORIMPOSTOR || m_type == RND_SECTOR_INDOORIMPOSTOR)
+	{
+		delete m_pRadianceData;
+		m_pRadianceData = 0;
+	}
 
+	bool isLevelStreaming = false;
+	TTrivialMemoryPool::Enable();
+	TTrivialMemoryPool* pPool = TTrivialMemoryPool::GetActiveMemoryPool();
+	if (pPool && pPool->m_overview.m_poolUseType == PoolUse_LevelStreaming)
+		isLevelStreaming = true;
+	TTrivialMemoryPool::Disable();
 
 
+	archive << m_numProjectorLights;
 
+	if (m_numProjectorLights)
+	{
 
+		m_pProjectorLights = array_pool_new<TRndProjectorLight>(m_numProjectorLights);
 
 
+		TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_PROJECTORREGISTRY));
+		for (unsigned int i = 0; i < m_numProjectorLights; ++i)
 
+		{
 
 
+			m_pProjectorLights[i].LoadFromArchive(archive, false);
 
+			if (m_type == RND_SECTOR_SKYBOX)
 
+			{
 
 
+				if (TRndDeviceManager::s_clientParams.m_enableSunlight)
 
+				{
 
+					m_pProjectorLights[i].m_transformability = RND_LIGHT_TRANFORMABILITY_STATIC;
+					m_pProjectorLights[i].m_technique = RND_LIGHT_TECHNIQUE_PROJECTOR;
+					m_pProjectorLights[i].m_flags |= 0xb2;
 
 
 
+					TRndShadowMapAgent::UnregisterProjector(&m_pProjectorLights[i]);
+				}
 
+			}
 
+			else
 
 
 
+				m_pProjectorLights[i].SetParentSector(this);
 
 
 
@@ -334,641 +718,257 @@ bool TRndSector::LoadFromArchive(TArchive& archive, TResource<TRndModel>* pModel
 
 
 
+			if (isLevelStreaming)
 
+				TRndShadowMapAgent::UnregisterProjector(&m_pProjectorLights[i]);
 
 
 
+		}
+	}
 
 
 
+	archive << m_numVertexLights;
 
+	if (m_numVertexLights)
+	{
+		m_pVertexLights = array_pool_new<TRndVertexLight>(m_numVertexLights);
+		for (unsigned int i = 0; i < m_numVertexLights; ++i)
+		{
+			m_pVertexLights[i].LoadFromArchive(archive);
+			m_pVertexLights[i].SetParentSector(this);
+		}
+	}
+	if (archive.version > 0xb000b)
+	{
+		archive << m_numPixelLights;
 
+		if (m_numPixelLights)
+		{
+			m_pPixelLights = array_pool_new<TRndPixelLight>(m_numPixelLights);
+			for (unsigned int i = 0; i < m_numPixelLights; ++i)
+			{
+				m_pPixelLights[i].LoadFromArchive(archive);
+				m_pPixelLights[i].SetParentSector(this);
+			}
+		}
+	}
+	if (archive.version > 0xb0011)
+		archive << m_mysProcessStamp;
+	if (archive.version > 0xb0013)
+	{
+		unsigned int meshSplitPolycountThreshold;
+		archive << meshSplitPolycountThreshold;
+	}
+	if (archive.version > 0xb0008)
+	{
+		for (unsigned int i = 0; i < m_numProjectorLights; ++i)
+		{
 
+			unsigned int numEntries;
+			archive << numEntries;
+			if (numEntries)
+			{
+				m_pProjectorLights[i].m_objectCache.m_mysProcessStamp = m_mysProcessStamp;
+				m_pProjectorLights[i].m_objectCache.m_numStaticObjects = numEntries;
+				m_pProjectorLights[i].m_objectCache.m_pStaticObjects = array_pool_new<TRndLightObjectCacheElement>(numEntries);
+			}
 
+			for (unsigned int j = 0; j < numEntries; ++j)
+			{
+				unsigned int sectorNameLength;
+				archive << sectorNameLength;
+				char SectorName[128];
+				archive.Serialize(SectorName, sectorNameLength);
 
+				m_pProjectorLights[i].m_objectCache.m_pStaticObjects[j].m_sectorName = TIDString(SectorName);
+				unsigned int modelID;
+				archive << modelID;
+				m_pProjectorLights[i].m_objectCache.m_pStaticObjects[j].m_modelIndex = modelID;
+				unsigned int meshID;
+				archive << meshID;
+				m_pProjectorLights[i].m_objectCache.m_pStaticObjects[j].m_meshIndex = meshID;
+			}
+		}
+	}
 
 
+	if (archive.version > 0xb000d)
+	{
+		for (unsigned int i = 0; i < m_numPixelLights; ++i)
+		{
 
+			unsigned int numEntries;
+			archive << numEntries;
+			if (numEntries)
+			{
+				m_pPixelLights[i].m_objectCache.m_mysProcessStamp = m_mysProcessStamp;
+				m_pPixelLights[i].m_objectCache.m_numStaticObjects = numEntries;
+				m_pPixelLights[i].m_objectCache.m_pStaticObjects = array_pool_new<TRndLightObjectCacheElement>(numEntries);
+			}
 
+			for (unsigned int j = 0; j < numEntries; ++j)
+			{
 
 
+				unsigned int sectorNameLength;
+				archive << sectorNameLength;
+				char SectorName[128];
+				archive.Serialize(SectorName, sectorNameLength);
 
 
 
+				m_pPixelLights[i].m_objectCache.m_pStaticObjects[j].m_sectorName = TIDString(SectorName);
+				unsigned int modelID;
+				archive << modelID;
+				m_pPixelLights[i].m_objectCache.m_pStaticObjects[j].m_modelIndex = modelID;
+				unsigned int meshID;
+				archive << meshID;
+				m_pPixelLights[i].m_objectCache.m_pStaticObjects[j].m_meshIndex = meshID;
+			}
+		}
+	}
 
+	if (archive.version >= 0xb0011)
+	{
+		unsigned int flags;
 
+		archive << flags;
 
+		m_flags |= flags;
+	}
+	else
+		m_flags |= 1;
 
 
 
+	if (archive.version >= 0xb0024)
+	{
 
+		archive << m_numCubemapProbes;
 
 
+		if (m_numCubemapProbes > 0)
 
+			m_pCubemapProbes = new TRndSectorCubemapProbe[m_numCubemapProbes];
 
 
 
+		for (unsigned int i = 0; i < m_numCubemapProbes; ++i)
+		{
 
 
+			unsigned int cubemapNameLength;
 
+			archive << cubemapNameLength;
+			char pCubemapName[128];
 
 
+			archive.Serialize(pCubemapName, cubemapNameLength);
 
 
+			TString cubemapFilename = pCubemapName;
+			archive << m_pCubemapProbes[i].m_position;
 
 
 
+			m_pCubemapProbes[i].m_pCubemapTexture = TRndTexture::CreateFromAsset(cubemapFilename.GetBufPtr());
+		}
 
+	}
+	if (uniqueNames)
 
+		delete[] uniqueNames;
 
+	if (modelIndices)
 
 
 
+		delete[] modelIndices;
+	if (model)
 
 
 
 
+	{
+		delete model;
 
+		model = 0;
 
 
+	}
+	archive.ChunkEnd("SCTR");
 
 
+	archive.EndEIFFMode();
+	TVector vMin(0.0f, 0.0f, 0.0f);
+	TVector vMax(0.0f, 0.0f, 0.0f);
 
+	unsigned int numModels = m_numModels;
+	TResource<TRndModel>* pModels = m_pModels;
+	while (numModels--)
 
 
+	{
+		TResource<TRndModel> pModel = *pModels;
+		TVector vModelMin = pModel->m_boundBox[0].m_vMin;
 
+		TVector vModelMax = pModel->m_boundBox[0].m_vMax;
+		if (vModelMin.x < vMin.x) vMin.x = vModelMin.x;
+		if (vModelMin.y < vMin.y) vMin.y = vModelMin.y;
+		if (vModelMin.z < vMin.z) vMin.z = vModelMin.z;
+		if (vModelMax.x < vMin.x) vMin.x = vModelMax.x;
+		if (vModelMax.y < vMin.y) vMin.y = vModelMax.y;
+		if (vModelMax.z < vMin.z) vMin.z = vModelMax.z;
+		if (vModelMin.x > vMax.x) vMax.x = vModelMin.x;
+		if (vModelMin.y > vMax.y) vMax.y = vModelMin.y;
+		if (vModelMin.z > vMax.z) vMax.z = vModelMin.z;
+		if (vModelMax.x > vMax.x) vMax.x = vModelMax.x;
+		if (vModelMax.y > vMax.y) vMax.y = vModelMax.y;
+		if (vModelMax.z > vMax.z) vMax.z = vModelMax.z;
+		++pModels;
+	}
 
 
 
 
 
+	for (int i = 0; i < 1; ++i)
+	{
+		m_boundBox[i].m_vMin = vMin;
+		m_boundBox[i].m_vMax = vMax;
+	}
 
 
+	TVector center = (vMin + vMax) * 0.5f;
+	TVector extent = vMax - center;
+	float radius = MSqrt(extent.LengthSquared());
+	for (int i = 0; i < 1; ++i)
+	{
+		m_boundSphere[i].m_center = center;
+		m_boundSphere[i].m_radius = radius;
+	}
 
+	if ((m_type == RND_SECTOR_OUTDOORIMPOSTOR || m_type == RND_SECTOR_INDOORIMPOSTOR) && m_numSectorsToImpostor == 0)
+	{
+		for (unsigned int i = 0; i < m_numModels; ++i)
+		{
+			TResource<TRndModel> pModel = m_pModels[i];
+			for (int j = 0; j < pModel->m_numMeshes; ++j)
+			{
+				TRndMeshStatic* pMesh = &pModel->m_pMeshes[j];
+				pMesh->m_flags &= ~0x78;
+			}
+		}
+		m_flags |= 2;
+	}
+	if (m_flags & 2)
+		m_flags &= ~4;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
 }
 enum { STDFILE_SUCCESS = 0 };
 bool TRndSector::LoadFromFile(const char* filename, TResource<TRndModel>* pModelList) // FUNCTION: SHH 0x110f9a90
@@ -1582,7 +1582,7 @@ void TRndSector::PrepareRender() // FUNCTION: SHH 0x110fca80
 // FUNCTION: SHH 0x110fcad0 ??_ETRndPortal@@QAEPAXI@Z
 // FUNCTION: SHH 0x110fcc10 ??_ETRndConvexHull@@QAEPAXI@Z
 // FUNCTION: SHH 0x110fcca0 ??_ETRndReflectionPlane@@QAEPAXI@Z
-// STUB: SHH 0x110fd870 ??_ETRndVolumetric@@UAEPAXI@Z // The compiler-generated function needs its original owning class lifetime path.
+// FUNCTION: SHH 0x110fd870 ??_ETRndVolumetric@@UAEPAXI@Z
 // FUNCTION: SHH 0x110fe8d0 ??_ETRndProjectorLight@@UAEPAXI@Z
 // FUNCTION: SHH 0x110fe980 ??_ETRndVertexLight@@UAEPAXI@Z
 // FUNCTION: SHH 0x110fea10 ??_ETRndPixelLight@@UAEPAXI@Z
@@ -1597,13 +1597,13 @@ void TRndSector::PrepareRender() // FUNCTION: SHH 0x110fca80
 
 
 
-// STUB: SHH 0x110fd430 ?LoadFromArchive@TRndPortal@@QAEXAAUTArchive@@@Z // The typed resource lookup, archive read, or streaming ownership path is incomplete.
-// STUB: SHH 0x110fd9d0 ??D?$TResource@UTRndMaterial@@@@QAEAAUTRndMaterial@@XZ // The typed resource lookup, archive read, or streaming ownership path is incomplete.
+
+// FUNCTION: SHH 0x110fd9d0 ??D?$TResource@UTRndMaterial@@@@QAEAAUTRndMaterial@@XZ
 // FUNCTION: SHH 0x110fda80 ?Allocate@?$TResource@UTRndSector@@@@QAE_NPAUTRndSector@@W4RESOURCETYPE@@@Z // The typed resource lookup, archive read, or streaming ownership path is incomplete.
 // FUNCTION: SHH 0x110fdbc0 ?Free@?$TResource@UTRndSector@@@@QAE_N_N@Z
 template bool TResource<TRndSector>::Free(bool);
 // FUNCTION: SHH 0x110fde60 ??$array_pool_new@UTRndPortal@@@@YAPAUTRndPortal@@I@Z
-// STUB: SHH 0x110fdf70 ??0TRndPortal@@QAE@XZ // The portal hull, sector visibility, or traversal path is incomplete.
+
 // FUNCTION: SHH 0x110fe190 ??$array_pool_new@UTRndConvexHull@@@@YAPAUTRndConvexHull@@I@Z
 // FUNCTION: SHH 0x110fe290 ??$array_pool_new@U?$TResource@UTRndModel@@@@@@YAPAU?$TResource@UTRndModel@@@@I@Z
 // FUNCTION: SHH 0x110fe350 ??$pool_new@UTRndRadiance@@@@YAPAUTRndRadiance@@XZ

@@ -6,10 +6,10 @@
 #include "../../../Standard/StdMathPlane.h"
 #include "../../../StdGlobal/StdGlobalResource.h"
 #include "RndConvexHull.h"
-
+#include "../../../Standard/StdTrivialMemoryPool.h"
 struct TRndSector;
 struct TRndConvexHull;
-
+#include "../../../Standard/StdArchive.h"
 struct TRndPortal
 {
 	TResource<TRndSector> m_pAdjacentSector;
@@ -49,6 +49,63 @@ inline TRndPortal::~TRndPortal()
 	}
 	delete m_pVolumeHull;
 	m_pVolumeHull = 0;
+}
+
+inline TRndPortal::TRndPortal() // FUNCTION: SHH 0x110fdf70
+{
+	m_pName = 0;
+	m_pAdjacentSectorName[0] = 0;
+	m_pAdjacentSector = 0;
+	m_numVertices = 0;
+	m_flags = 0;
+	m_pAdjacentSector = 0;
+	m_clipCoherency = 0xf;
+	m_pVolumeHull = 0;
+	m_bound.m_center = TVector(0.0f, 0.0f, 0.0f);
+	m_bound.m_radius = 0.0f;
+	for (int i = 0; i < 1; ++i)
+		m_bIsEnabled[i] = true;
+}
+
+inline void TRndPortal::LoadFromArchive(TArchive& archive) // FUNCTION: SHH 0x110fd430
+{
+	if (archive.version > 0xb0001)
+	{
+		unsigned int nameLen;
+		archive << nameLen;
+		m_pName = array_pool_new<char>(nameLen);
+		archive.Serialize(m_pName, nameLen);
+	}
+	if (archive.version > 0xb0001)
+	{
+		bool isAntiportal;
+		archive << isAntiportal;
+		if (isAntiportal)
+			m_flags |= 1;
+	}
+	archive.Serialize(m_pAdjacentSectorName, 64);
+	archive << m_plane;
+	archive << m_numVertices;
+	for (unsigned int i = 0; i < m_numVertices; ++i)
+	{
+		archive << m_pVertices[i].x;
+		archive << m_pVertices[i].y;
+		archive << m_pVertices[i].z;
+	}
+	TVector center = m_pVertices[0];
+	TVector minCorner = m_pVertices[0];
+	for (int i = 1; i < m_numVertices; ++i)
+	{
+		TVector vertex = m_pVertices[i];
+		center += vertex;
+		if (vertex.x < minCorner.x) minCorner.x = vertex.x;
+		if (vertex.y < minCorner.y) minCorner.y = vertex.y;
+		if (vertex.z < minCorner.z) minCorner.z = vertex.z;
+	}
+	center /= (float)m_numVertices;
+	minCorner -= center;
+	m_bound.m_center = center;
+	m_bound.m_radius = minCorner.Length();
 }
 
 #endif
