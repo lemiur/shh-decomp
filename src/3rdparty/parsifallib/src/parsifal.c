@@ -2169,39 +2169,39 @@ return (((LPXMLPARSER)*parser) = p);
   DESC
     XML parser free routine
 ===========================================================================*/
-// STUB, open: the body differs from 0.9.0 (314 bytes against 190); the studio's parser runtime is older
-void XMLAPI XMLParser_Free(LPXMLPARSER parser) // STUB: SHH 0x10cc21d0
+void XMLAPI XMLParser_Free(LPXMLPARSER parser) // FUNCTION: SHH 0x10cc21d0
 {
-	if (parser) {
-		if (PREADER) {
-			if (PREADERDATA) StdFree(PREADERDATA);
-			StdFree(PREADER);
-		}
-		if (RT) {
-			if (RT->tagstack) XMLVector_Free(RT->tagstack);
-			if (RT->atts) XMLVector_Free(RT->atts);
-			if (RT->namedAtts) {
-				if (RT->namedAtts->table)
-					StdFree(RT->namedAtts->table); /* should be empty by now so
-						we don't need to call XMLHTable_Destroy... */
-				StdFree(RT->namedAtts);
-			}			
-#ifdef DTD_SUPPORT
-			if (RT->entities) XMLVector_Free(RT->entities);		
-			if (RT->entitiesTable) {
-				if (RT->entitiesTable->table)
-					StdFree(RT->entitiesTable->table);
-				StdFree(RT->entitiesTable);
-			}
-#endif
-			SAFE_FREESTR(parser->DocumentElement);
-			XMLStringbuf_Free(&RT->charsBuf);
-			if (RT->strPool) XMLPool_FreePool(RT->strPool);
-			StdFree(RT);
-		}
-		StdFree(parser);
-	}
+	StdFree(PREADERDATA);
+	StdFree(PREADER);
+	XMLVector_Free(RT->atts);
+	XMLVector_Free(RT->tagstack);
+	StdFree(RT->namedAtts->table); /* should be empty by now so
+		we don't need to call XMLHTable_Destroy... */
+	StdFree(RT->namedAtts);
+	SAFE_FREESTR(parser->DocumentElement);
+	XMLStringbuf_Free(&RT->charsBuf);
+	StdFree(RT);
+	StdFree(parser);
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /*===========================================================================
   FUNCTION

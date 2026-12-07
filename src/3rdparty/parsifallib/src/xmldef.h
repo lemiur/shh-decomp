@@ -44,7 +44,7 @@ else o = 6;
 #endif
 #define isspace(c) (ISMAPCH(whitespace, (c)))
 
-#define SAFE_FREESTR(s) if (s) { free(s); s = (XMLCH*)NULL; }
+#define SAFE_FREESTR(s) if (s) { StdFree(s); s = (XMLCH*)NULL; }
 
 /* BUFTOSTR. similar to BufferedIStream_ToString, but modifies 
 (nul terminates) actual buffer. There's no bounds checking like in _ToString, 
