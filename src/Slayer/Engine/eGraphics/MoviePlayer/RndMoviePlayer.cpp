@@ -1565,7 +1565,7 @@ void TRndMoviePlayer::FreeGlobals() // FUNCTION: SHH 0x111788d0
 // Out-of-line instances owned by this object.
 // FUNCTION: SHH 0x11179c60 ?Clear@?$TSList@PAUTRndMoviePlayerPlatformSpecificData@@@@QAEXXZ
 // FUNCTION: SHH 0x11179cd0 ?Remove@?$TSList@PAUTRndMoviePlayerPlatformSpecificData@@@@QAE?AUiterator@1@ABQAUTRndMoviePlayerPlatformSpecificData@@@Z
-// STUB: SHH 0x11179d50 ?PushBack@?$TSList@PAUTRndMoviePlayerPlatformSpecificData@@@@QAEXABQAUTRndMoviePlayerPlatformSpecificData@@@Z // The platform-list push is owned by the unrecovered movie update path.
+// FUNCTION: SHH 0x11179d50 ?PushBack@?$TSList@PAUTRndMoviePlayerPlatformSpecificData@@@@QAEXABQAUTRndMoviePlayerPlatformSpecificData@@@Z
 // FUNCTION: SHH 0x11179de0 ?Clear@?$TSList@PAUTRndMoviePlayer@@@@QAEXXZ
 // FUNCTION: SHH 0x11179e50 ?Remove@?$TSList@PAUTRndMoviePlayer@@@@QAE?AUiterator@1@ABQAUTRndMoviePlayer@@@Z
 // FUNCTION: SHH 0x11179ed0 ?PushBack@?$TSList@PAUTRndMoviePlayer@@@@QAEXABQAUTRndMoviePlayer@@@Z
@@ -1573,3 +1573,5 @@ void TRndMoviePlayer::FreeGlobals() // FUNCTION: SHH 0x111788d0
 // FUNCTION: SHH 0x11179fd0 ?PushBack@?$TSList@PAUTRndTexture@@@@QAEXABQAUTRndTexture@@@Z
 // FUNCTION: SHH 0x1117a060 ?Remove@?$TSList@PAUTRndMoviePlayerPlatformSpecificData@@@@QAE?AUiterator@1@U21@@Z
 // FUNCTION: SHH 0x1117a170 ?Remove@?$TSList@PAUTRndMoviePlayer@@@@QAE?AUiterator@1@U21@@Z
+
+template void TSList<TRndMoviePlayerPlatformSpecificData*>::PushBack(TRndMoviePlayerPlatformSpecificData* const&);
