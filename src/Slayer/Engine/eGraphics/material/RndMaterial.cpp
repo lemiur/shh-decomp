@@ -1649,7 +1649,7 @@ void TRndMaterial::SetupFogConstants(const unsigned int fogCoeffReg, const unsig
 
 
 
-void TRndMaterial::EnableCommon(const unsigned int renderMode, const unsigned int eyePosReg, const unsigned int eyeDirReg, const unsigned int fogCoeffReg, const unsigned int fogColReg) // STUB: SHH 0x11063c30
+void TRndMaterial::EnableCommon(const unsigned int renderMode, const unsigned int eyePosReg, const unsigned int eyeDirReg, const unsigned int fogCoeffReg, const unsigned int fogColReg) // FUNCTION: SHH 0x11063c30
 {
 	switch (renderMode)
 	{
@@ -2063,8 +2063,8 @@ const TArray<char const *>& TRndMaterial::GetSortingGroupTypeStrings() // FUNCTI
 // STUB: SHH 0x11066f50 ?InternalSet@TRndDriver@@CA_NII@Z // The PC state-stack or texture binding helper still needs its owning inline body.
 // STUB: SHH 0x11066fa0 ?InternalPush@TRndDriver@@CAXI@Z // The PC state-stack or texture binding helper still needs its owning inline body.
 // STUB: SHH 0x110670b0 ?GetCurrent@TRndCameraState@@SAPAUTRndCamera@@XZ // The PC camera-state accessor still needs its canonical inline body.
-// STUB: SHH 0x110671a0 ?FillMode_Set@TRndDriver@@SAXI@Z // The PC state-stack or texture binding helper still needs its owning inline body.
-// STUB: SHH 0x11067220 ?BlendEnable_Set@TRndDriver@@SAXI@Z // The PC state-stack or texture binding helper still needs its owning inline body.
+
+
 // FUNCTION: SHH 0x110672a0 ?AlphaTestEnable_Set@TRndDriver@@SAXI@Z
 
 
@@ -2072,13 +2072,13 @@ const TArray<char const *>& TRndMaterial::GetSortingGroupTypeStrings() // FUNCTI
 // FUNCTION: SHH 0x11067580 ?InternalPop@TRndDriver@@CA_NI@Z
 
 
-// STUB: SHH 0x11067770 ?SetBlendMode@TRndMaterial@@SAXW4TRndFinalBlendType@@@Z // The blend wrapper still needs the PC blend-parameter table and renderer state implementation.
-// STUB: SHH 0x110677d0 ?ProcessUVModMapper@TRndMaterial@@QAEXXZ // UV modulation still needs its texture-stage matrix update.
 
-// STUB: SHH 0x11067bf0 ?BlendFunc_Set@TRndDriver@@SAXIIIIII@Z // The PC state-stack or texture binding helper still needs its owning inline body.
-// STUB: SHH 0x11067e90 ?AlphaFunc_Set@TRndDriver@@SAXIM@Z // The PC state-stack or texture binding helper still needs its owning inline body.
 
-// STUB: SHH 0x11068050 ?ZBias_Set@TRndDriver@@SAXMM@Z // The PC state-stack or texture binding helper still needs its owning inline body.
+
+
+
+
+
 // STUB: SHH 0x11068190 ?SetTexture2D@TRndMaterial@@SAXIPAUTRndTexture@@W4TRndUVAddressType@@1@Z // The texture setter needs the PC address-mode table and sampler-state calls.
 
 // STUB: SHH 0x11068410 ?SetShadowmap@TRndMaterial@@SAXIPAUTRndTexture@@@Z // Shadow-map binding still needs the PC sampler state wrapper.

@@ -1,6 +1,6 @@
 #ifndef RNDMATERIAL_HPP
 #define RNDMATERIAL_HPP
-
+#include <d3d9.h>
 #include "RndMaterial.h"
 #include "../RndColor.h"
 #include "../platform_specific/dx9/RndDriver_DX9.h"
@@ -10,6 +10,20 @@ inline bool TRndMaterial::PreProcessVisualHints(TRndRenderable* pRenderable) // 
 {
 	return !pRenderable->IsInvisible();
 }
+#include "../system/rndDeviceManager.h"
+inline void TRndMaterial::SetBlendMode(const TRndFinalBlendType blendMode) // FUNCTION: SHH 0x11067770
+{
+	const TRndMaterialBlendParams& blendParams = s_blendParams[blendMode];
+	TRndDriver::BlendEnable_Set(blendMode != RND_FINALBLEND_REPLACE);
+	TRndDriver::BlendFunc_Set(blendParams.srcColBlend, blendParams.colBlendOp, blendParams.destColBlend, D3DBLEND_ONE, D3DBLENDOP_ADD, D3DBLEND_ZERO);
+}
+
+#include <math.h>
+
+
+inline void TRndMaterial::ProcessUVModMapper() // FUNCTION: SHH 0x110677d0
+{
+	float time = TRndDeviceManager::s_currentTimeMs * 0.001f;
 
 
 
@@ -18,34 +32,20 @@ inline bool TRndMaterial::PreProcessVisualHints(TRndRenderable* pRenderable) // 
 
 
 
+	for (unsigned int i = 0; i < 4; ++i)
+	{
+		float u = time * m_uvVelocity[i * 2] - floor(time * m_uvVelocity[i * 2]);
+		float v = time * m_uvVelocity[i * 2 + 1] - floor(time * m_uvVelocity[i * 2 + 1]);
+		s_uvMtx[i * 2] = TVector4(1.0f, 0.0f, u, 0.0f);
+		s_uvMtx[i * 2 + 1] = TVector4(0.0f, 1.0f, v, 0.0f);
+	}
 
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
