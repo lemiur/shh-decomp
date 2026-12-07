@@ -208,7 +208,7 @@ struct TAIAttributes
 	void Set_HitCountBeforeBlowbackMin(int);
 	float Get_HitCountBeforeBlowbackMax() { return (float)m_Data.m_nHitCountBeforeBlowbackMax; } // aiattributes.h:339
 	void Set_HitCountBeforeBlowbackMax(int);
-	TIDString& Get_BlowbackSequence(); // aiattributes.h:342
+	TIDString& Get_BlowbackSequence() { return m_Data.m_blowbackSequence; } // aiattributes.h:342
 	void Set_BlowbackSequence(const TIDString&);
 	float Get_BlockRange() { return m_Data.m_fBlockRange; } // aiattributes.h:345
 	void Set_BlockRange(float);
