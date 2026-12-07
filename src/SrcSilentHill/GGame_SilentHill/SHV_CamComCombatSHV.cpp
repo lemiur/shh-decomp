@@ -662,13 +662,13 @@ void TCamComCombatSHV::ReceiveMessage(int MessageId, TScriptMessage* pScriptMess
 			break;
 	}
 }
-void TCamComCombatSHV::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d10290 // Verify the XML list wrappers, clamp expansion, and reverse validation loops.
+
+void TCamComCombatSHV::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d10290
 {
 	f.XML_ElementList("Waypoint", m_dWaypoints, INT_MAX);
 	f.XML_ElementList("Path", m_dPaths, INT_MAX);
 	f.XML_ElementList("PathSet", m_dPathSets, INT_MAX);
 	f.XML_ElementList("Targets", m_dTargets, INT_MAX);
-
 	f.XML_Attr("OffsetSmoothing", m_offsetSmoothingTime);
 	f.XML_Attr("TargetOffsetSmoothing", m_targetOffsetSmoothingTime);
 	f.XML_Attr("DefaultPath", m_defualtPath);
@@ -680,27 +680,27 @@ void TCamComCombatSHV::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10
 	f.XML_Attr("InterpolateOverTime", m_bInterpolateOverTime);
 	f.XML_Attr("FollowBone", m_bDoFollowBone);
 	f.XML_Attr("PathInterpolationTme", m_pathInterpolationTime);
-
 	if (f.XML_IsReading())
 	{
 		m_collisionCoolDownTime = MathMax(0.0f, m_collisionCoolDownTime);
 		for (int i = m_dWaypoints.Length() - 1; i >= 0; --i)
 		{
-			m_dWaypoints.At(i).SetTargetOffsetDistance();
+			m_dWaypoints[i].SetTargetOffsetDistance();
 		}
 		for (int i = m_dPaths.Length() - 1; i >= 0; --i)
 		{
-			m_dPaths.At(i).CheckPath(m_dWaypoints);
+			m_dPaths[i].CheckPath(m_dWaypoints);
 		}
 		for (int i = m_dPathSets.Length() - 1; i >= 0; --i)
 		{
-			m_dPathSets.At(i).CheckPathSet(m_dWaypoints, m_dPaths);
+			m_dPathSets[i].CheckPathSet(m_dWaypoints, m_dPaths);
 		}
 		for (int i = m_dTargets.Length() - 1; i >= 0; --i)
-			m_dTargets.At(i).CheckCombatTarget(m_dPathSets);
+		{
+			m_dTargets[i].CheckCombatTarget(m_dPathSets);
+		}
 	}
 }
-
 void TCamComCombatSHV::ModifyCameraData(TCamData& modified, TControlInput& input, bool firstTime) // STUB: SHH 0x10d10590 // Complete body; TMatrix4::operator* TVector copy/Set inline-budget cutoff differs from retail.
 {
 	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
