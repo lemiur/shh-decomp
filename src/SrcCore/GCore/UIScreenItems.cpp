@@ -1202,7 +1202,7 @@ void _UI::TUITextureScreenItem::ClearTexture(bool bClearTextureName) // STUB: SH
 	if (GetTexture() != 0)
 		IStandard->base.pIF->Res()->Unlock(m_pTexture.m_pResBase, false, false);
 
-	m_pTexture = 0;
+	m_pTexture = TResource<TRndTexture>();
 
 	if (bClearTextureName)
 		m_textureFileName = "";
@@ -1597,22 +1597,22 @@ int _UI::TUIHeavyTextureScreenItem::GetRotation() const // FUNCTION: SHH 0x10800
 
 
 
-int _UI::TUIHeavyTextureScreenItem::GetRenderWidth() const // STUB: SHH 0x10800170
+int _UI::TUIHeavyTextureScreenItem::GetRenderWidth() const // FUNCTION: SHH 0x10800170
 {
 	if (m_pTextureOverride)
 		return m_pTextureOverride->Width();
 
-	int baseWidth = GetBaseWidth();
-	return static_cast<int>((double)baseWidth * GetWidthScale());
+
+	return static_cast<int>(TUITextureScreenItem::GetRenderWidth() * GetWidthScale());
 }
 
-int _UI::TUIHeavyTextureScreenItem::GetRenderHeight() const // STUB: SHH 0x108001d0
+int _UI::TUIHeavyTextureScreenItem::GetRenderHeight() const // FUNCTION: SHH 0x108001d0
 {
 	if (m_pTextureOverride)
 		return m_pTextureOverride->Height();
 
-	int baseHeight = GetBaseHeight();
-	return static_cast<int>((double)baseHeight * GetHeightScale());
+
+	return static_cast<int>(TUITextureScreenItem::GetRenderHeight() * GetHeightScale());
 }
 
 void _UI::TUIHeavyTextureScreenItem::SetUV(float minU, float maxU, float minV, float maxV) // FUNCTION: SHH 0x10800230

@@ -1901,13 +1901,13 @@ void _UI::TUIControllerMapLaunchTrigger::GetOptions(TOptionsList& aOptionsList) 
 	aOptionsList.Opt_AddBool("ClearCheckPoint", m_bClearCheckPoint, 0);
 }
 
-void _UI::TUIControllerMapLaunchTrigger::Trigger(_UI::TUIElement* pCaller) // STUB: SHH 0x107eefa0
+void _UI::TUIControllerMapLaunchTrigger::Trigger(_UI::TUIElement* pCaller) // FUNCTION: SHH 0x107eefa0
 {
 	TUIController::Trigger(pCaller);
 	TParamsMapSet params;
 	TString mapName(m_mapToLaunch);
 	if (m_bClearCheckPoint)
-		IStandard->base.pIF->pStaticParams->checkpoint = -1;
+		IStandard->base.pIF->pStaticParams->spawnIndex = -1;
 	if (m_bRelaunchCurrentMap == true)
 		TGO::Map_QueryName(mapName);
 	params.pNewName = *mapName;
