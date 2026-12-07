@@ -212,21 +212,21 @@ bool TRndSector::AddToRenderList(unsigned int groupBitVector, unsigned int addPe
 #include "../../../Standard/StdTrivialMemoryPool.h"
 bool TRndSector::LoadFromArchive(TArchive& archive, TResource<TRndModel>* pModelList) // STUB: SHH 0x110f64e0 // Sector archive reads still need the typed light, portal, model, and hull allocation paths.
 {
+	// Partial body: only the reflection-plane block is written so far.
+	if (archive.version > 0xb0025)
+	{
+		archive << m_numReflectionPlanes;
+		if (m_numReflectionPlanes)
+		{
+			m_pReflectionPlanes = new TRndReflectionPlane[m_numReflectionPlanes];
+			for (unsigned int i = 0; i < m_numReflectionPlanes; ++i)
+			{
+				m_pReflectionPlanes[i].LoadFromArchive(archive);
+				m_pReflectionPlanes[i].m_pParentSector = this;
+			}
+		}
+	}
 	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1591,12 +1591,12 @@ void TRndSector::PrepareRender() // FUNCTION: SHH 0x110fca80
 // Additional functions owned by this object.
 // FUNCTION: SHH 0x110fcb60 ??1TRndPortal@@QAE@XZ
 
-// STUB: SHH 0x110fcd90 ??0TRndReflectionPlane@@QAE@XZ // The sector data, bounds, or renderer ownership path is incomplete.
-// STUB: SHH 0x110fce40 ?CommonInitialize@TRndReflectionPlane@@QAEXXZ // The sector data, bounds, or renderer ownership path is incomplete.
-// STUB: SHH 0x110fcfc0 ?LoadFromArchive@TRndReflectionPlane@@QAEXAAUTArchive@@@Z // The typed resource lookup, archive read, or streaming ownership path is incomplete.
-// STUB: SHH 0x110fd120 ??6@YAAAUTArchive@@AAU0@AAUTPlane@@@Z // The PC helper body and its original caller have not both been recovered.
-// STUB: SHH 0x110fd190 ??6@YAAAUTArchive@@AAU0@AAUTVectorP@@@Z // The PC helper body and its original caller have not both been recovered.
-// STUB: SHH 0x110fd1f0 ?RecalculateBounds@TRndReflectionPlane@@QAEXXZ // The sector data, bounds, or renderer ownership path is incomplete.
+
+
+
+
+
+
 // STUB: SHH 0x110fd430 ?LoadFromArchive@TRndPortal@@QAEXAAUTArchive@@@Z // The typed resource lookup, archive read, or streaming ownership path is incomplete.
 // STUB: SHH 0x110fd9d0 ??D?$TResource@UTRndMaterial@@@@QAEAAUTRndMaterial@@XZ // The typed resource lookup, archive read, or streaming ownership path is incomplete.
 // FUNCTION: SHH 0x110fda80 ?Allocate@?$TResource@UTRndSector@@@@QAE_NPAUTRndSector@@W4RESOURCETYPE@@@Z // The typed resource lookup, archive read, or streaming ownership path is incomplete.

@@ -93,14 +93,14 @@ typedef struct tagXMLPARSERRUNTIME
     LPBUFFEREDISTREAM refReader;
     XMLCH *doctypeName;
     XMLSTRINGBUF charsBuf;
-    /* retail's runtime ends here (0xb4 bytes); the 0.9.0 parse code still in
-       parsifal.c uses the members below until it is rewritten */
+} XMLPARSERRUNTIME, *LPXMLPARSERRUNTIME;
+/* 0.9.0 parse state retail's runtime and reader data lack: the 0.9.0 parse
+   code still in parsifal.c keeps it in one static (RT090) until it is rewritten */
+typedef struct tagXMLPARSERRUNTIME090 {
     LPXMLHTABLE declAttTable, cpNames; XMLCH *publicID, *systemID;
     const XMLCH *nameStart; LPXMLPOOL strPool; LPXMLPOOL cpNodesPool;
-    struct tagDTD *dtd;
-    int doctypeParsed;
-    XMLENTITY userSubset;
-} XMLPARSERRUNTIME, *LPXMLPARSERRUNTIME;
+    struct tagDTD *dtd; int doctypeParsed; XMLENTITY userSubset;
+    int iCurPE, context; XMLCH EncodingName[20]; } XMLPARSERRUNTIME090;
 
 enum tagXMLERRCODE {
     ERR_XMLP_MEMORY_ALLOC = 1,
@@ -194,11 +194,11 @@ typedef struct tagXMLPARSER
     XML_ENTITY_EVENT_HANDLER endEntityHandler;
     XML_RESOLVE_ENTITY_HANDLER resolveEntityHandler;
     XML_RESOLVE_ENTITY_HANDLER externalEntityParsedHandler;
-    XML_ATTRIBUTEDECL_HANDLER attributeDeclHandler;
-    XML_ELEMENTDECL_HANDLER elementDeclHandler;
-    XML_ENTITY_EVENT_HANDLER entityDeclHandler;
-    XML_NOTATIONDECL_HANDLER notationDeclHandler;
     /*XML_ERROR_HANDLER */ void (*errorHandler)(struct tagXMLPARSER *parser);
+#ifdef DTD_SUPPORT /* 0.9.0 DTD handlers, compiled out: retail's parser ends at 0xf0 */
+    XML_ATTRIBUTEDECL_HANDLER attributeDeclHandler; XML_ELEMENTDECL_HANDLER elementDeclHandler;
+    XML_ENTITY_EVENT_HANDLER entityDeclHandler; XML_NOTATIONDECL_HANDLER notationDeclHandler;
+#endif
 } XMLPARSER, *LPXMLPARSER;
 
 typedef void (*XML_ERROR_HANDLER)(LPXMLPARSER parser);

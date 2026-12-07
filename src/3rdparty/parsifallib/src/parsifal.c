@@ -15,9 +15,9 @@
 #include "isrcmem.h" /* DTD_SUPPORT - defs only */
 #include "xmlcfg.h"
 #include "../../../Slayer/Standard/StdMalloc.h"
-
 #define PARSIFAL_VERSION "0.9.0"
-
+static XMLPARSERRUNTIME090 rt090; /* see parsifal.h */
+#define RT090 (&rt090)
 #define CLEANUP_ATTS \
 pEnd = (LPXMLRUNTIMEATT)_XMLVector_GetIterP(RT->atts, pAtt); \
 for (; pAtt!=pEnd; pAtt++) { \
@@ -626,13 +626,13 @@ static XMLCH *ParseString(LPXMLPARSER parser, LPXMLSTRINGBUF sbuf,
 
 	if (ISQUOTE(quote)) {
 		IPOS(1);
-		if (RT->dtd) {
-			if (RT->dtd->inLiteral)
+		if (RT090->dtd) {
+			if (RT090->dtd->inLiteral)
 				/* inLiteral is already set, it means
 				that PE expansion must be turned off */
-				RT->dtd->expandPEs = 0;
+				RT090->dtd->expandPEs = 0;
 			else
-				RT->dtd->inLiteral = 1;
+				RT090->dtd->inLiteral = 1;
 			rTok = PREADER;
 		}
 
@@ -669,10 +669,10 @@ static XMLCH *ParseString(LPXMLPARSER parser, LPXMLSTRINGBUF sbuf,
 					}
 				}
 
-				if (*c == quote && (!RT->dtd || PREADER == rTok)) {			
-					if (RT->dtd) {
-						RT->dtd->inLiteral = 0;
-						if (!RT->dtd->expandPEs) RT->dtd->expandPEs = 1;			
+				if (*c == quote && (!RT090->dtd || PREADER == rTok)) {			
+					if (RT090->dtd) {
+						RT090->dtd->inLiteral = 0;
+						if (!RT090->dtd->expandPEs) RT090->dtd->expandPEs = 1;			
 					}
 					if (Normalize == 2 && sbuf->len && sbuf->str[sbuf->len-1] == ' ')
 						sbuf->len--; /* trim end */
@@ -718,21 +718,21 @@ static LPBISREADERDATA InitEntityReader(LPXMLPARSER parser, LPBUFFEREDISTREAM r,
 		e->open = 1; /* set open flag for recursion tracking */
 		if (e->systemID) { 
 			/* see GetSystemID etc. */
-			RT->publicID = e->publicID;
-			RT->systemID = e->systemID;
+			RT090->publicID = e->publicID;
+			RT090->systemID = e->systemID;
 		}
 	}
 	else {
-		RT->publicID = RT->systemID = (XMLCH*)NULL;
+		RT090->publicID = RT090->systemID = (XMLCH*)NULL;
 	}
 
 	rd->line = rd->col = rd->lEndian = 0;
-	rd->EncodingName[0] = '\0';
+	RT090->EncodingName[0] = '\0';
 	rd->parser = parser;
 	rd->stackLevel = stackLevel;
-	rd->context = 0; 
+	RT090->context = 0; 
 	r->userdata = rd;
-	rd->iCurPE = iEnt; /* PEs need index to RT->entities vector, this also flags
+	RT090->iCurPE = iEnt; /* PEs need index to RT->entities vector, this also flags
 		that this entity can be relocated while parsing DTD and thus must be
 		retrieved via XMLVector_Get (see GetCurrentEntity()) */
 	rd->curEnt = e;
@@ -766,9 +766,9 @@ static XMLCH *ReadCh(LPXMLPARSER parser, int *chSize)
 		ret = PEEKINPUT((const BYTE*)NULL, 1);
 		if (EINPUT(ret) || ret) {
 			#ifdef DTD_SUPPORT
-			if (RT->dtd && !parser->ErrorCode && 
-				RT->dtd->peStack->length &&
-				((*((LPBUFFEREDISTREAM*)STACK_PEEK(RT->dtd->peStack)))) == PREADER)
+			if (RT090->dtd && !parser->ErrorCode && 
+				RT090->dtd->peStack->length &&
+				((*((LPBUFFEREDISTREAM*)STACK_PEEK(RT090->dtd->peStack)))) == PREADER)
 				return ReadPERefEnd(parser, chSize);
 			else {
 			#endif
@@ -810,7 +810,7 @@ static XMLCH *ReadCh(LPXMLPARSER parser, int *chSize)
 			PREADERDATA->col=0;
 		}
 		#ifdef DTD_SUPPORT
-		else if (*c == '%' && RT->dtd && RT->dtd->expandPEs) {
+		else if (*c == '%' && RT090->dtd && RT090->dtd->expandPEs) {
 			PREADERDATA->col++;		
 			c = ReadPERefStart(parser, chSize);
 		}
@@ -964,7 +964,7 @@ static int ParseNameTok(LPXMLPARSER parser, int *len,
 	while ((c = ReadCh_Opt(parser, &chSize))) {
 		if (!*len || (prefix == *len)) {
 			if (chSize == 1) {			
-				if (!ISMAPCH(RT->nameStart, *c)) break;
+				if (!ISMAPCH(RT090->nameStart, *c)) break;
 			}
 			else if (chSize == 2) {
 				if (!utf8_isNmstrt2(c)) break;
@@ -1024,10 +1024,10 @@ static int ParseNameTok(LPXMLPARSER parser, int *len,
 	return spos;
 }
 
-/* note: short circuit with RT->declAttTable!=NULL before calling */
+/* note: short circuit with RT090->declAttTable!=NULL before calling */
 static LPXMLVECTOR GetDefAtts(LPXMLPARSER parser, XMLCH *e)
 {
-	LPXMLVECTOR *d = XMLHTable_Lookup(RT->declAttTable, e);
+	LPXMLVECTOR *d = XMLHTable_Lookup(RT090->declAttTable, e);
 	return (d && (*d)->length) ? *d : NULL;
 }
 
@@ -1062,7 +1062,7 @@ static int ParseStartTag(LPXMLPARSER parser)
 	if (!(pTag = STACK_PUSH(RT->tagstack, NULL)))
 		return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
 
-	if (!(XMLStringbuf_Init(&pTag->nameBuf, RT->strPool->itemSize, 0)))
+	if (!(XMLStringbuf_Init(&pTag->nameBuf, RT090->strPool->itemSize, 0)))
 		return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
 
 	pTag->localName = pTag->prefix = EmptyStr;
@@ -1077,7 +1077,7 @@ static int ParseStartTag(LPXMLPARSER parser)
 		if (!((parser->DocumentElement = xmlMemdup(pTag->qname, namelen+1))))
 			return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
 #ifdef DTD_SUPPORT
-		if (RT->userSubset.systemID && !RT->doctypeParsed && 
+		if (RT090->userSubset.systemID && !RT090->doctypeParsed && 
 			!ParseUserSubset(parser)) return 0;
 #endif
 	}
@@ -1089,7 +1089,7 @@ static int ParseStartTag(LPXMLPARSER parser)
 	if (!endChars) { 
 		if (!ParseAttributes(parser, pTag, &isEmpty, NULL)) return 0;
 	}
-	else if (RT->declAttTable) {
+	else if (RT090->declAttTable) {
 		LPXMLVECTOR d = GetDefAtts(parser, pTag->qname);
 		if (d && !ParseAttributes(parser, pTag, &isEmpty, d)) return 0;
 	}
@@ -1204,7 +1204,7 @@ static int ParseAttributes(LPXMLPARSER parser, LPXMLRUNTIMETAG pTag,
 			if (CURCHAR == '>') {
 				IPOS(1);
 				*isEmpty = 0;
-				if (!DeclAtts && RT->declAttTable) 
+				if (!DeclAtts && RT090->declAttTable) 
 					DeclAtts = GetDefAtts(parser, pTag->qname);
 				if (DeclAtts) continue;
 				break;
@@ -1213,7 +1213,7 @@ static int ParseAttributes(LPXMLPARSER parser, LPXMLRUNTIMETAG pTag,
 				IPOS(1);
 				*isEmpty = 1;
 				if (!(RequireCh(parser, '>', 0))) return 0;
-				if (!DeclAtts && RT->declAttTable) 
+				if (!DeclAtts && RT090->declAttTable) 
 					DeclAtts = GetDefAtts(parser, pTag->qname);
 				if (DeclAtts) continue;
 				break;
@@ -1234,7 +1234,7 @@ static int ParseAttributes(LPXMLPARSER parser, LPXMLRUNTIMETAG pTag,
 			pAtt->localName = pAtt->prefix = pAtt->uri = EmptyStr;
 			pAtt->valBuf.str = NULL; /* for CLEANUPATTS */
 
-			if (!XMLStringbuf_Init(&pAtt->nameBuf, RT->strPool->itemSize, 
+			if (!XMLStringbuf_Init(&pAtt->nameBuf, RT090->strPool->itemSize, 
 				0))
 					return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
 			pAtt->qname = XMLStringbuf_Append_Opt(&pAtt->nameBuf, 
@@ -1247,7 +1247,7 @@ static int ParseAttributes(LPXMLPARSER parser, LPXMLRUNTIMETAG pTag,
 				if (!(RequireCh(parser, '=', 1))) return 0;
 			}
 			
-			if (!XMLStringbuf_Init(&pAtt->valBuf, RT->strPool->itemSize, 0))
+			if (!XMLStringbuf_Init(&pAtt->valBuf, RT090->strPool->itemSize, 0))
 				return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
 			pAtt->value = ParseString(parser, &pAtt->valBuf, pAtt,
 				(!(PFLAG(XMLFLAG_PRESERVE_WS_ATTRIBUTES))), 2);
@@ -1663,19 +1663,19 @@ static int SetEncoding(LPXMLPARSER parser, XMLCH *encodingName)
 		else if (fnEncode != Utf8Validator) {
 			int i;			
 			for (i=0; *encodingName && i<19;)
-				PREADERDATA->EncodingName[i++] = *encodingName++;
-			PREADERDATA->EncodingName[i] = '\0';
+				RT090->EncodingName[i++] = *encodingName++;
+			RT090->EncodingName[i] = '\0';
 		}
 		PREADER->encode = fnEncode;
 	}
 	else { /* encoding is already set, we must check that new
 		   one doesn't conflict with the previously set encoding: */
-		if (fnEncode == Utf8Validator && !*PREADERDATA->EncodingName) return 1;
-		else if (!stricmp(encodingName, PREADERDATA->EncodingName)) return 1;
+		if (fnEncode == Utf8Validator && !*RT090->EncodingName) return 1;
+		else if (!stricmp(encodingName, RT090->EncodingName)) return 1;
 #ifdef ICONV_SUPPORT
 		else {
 			int l1 = strlen(encodingName);
-			int l2 = strlen(PREADERDATA->EncodingName);
+			int l2 = strlen(RT090->EncodingName);
 			XMLCH *s;
 
 			if (l1 > l2)
@@ -1684,18 +1684,18 @@ static int SetEncoding(LPXMLPARSER parser, XMLCH *encodingName)
 				int i = l1;
 				l1 = l2;
 				l2 = i;
-				s = PREADERDATA->EncodingName;
+				s = RT090->EncodingName;
 			}
 
 			if (l1 - l2 == 2) {
 				XMLCH c = s[l1-2];
 
 				s[l1-2] = '\0';		
-				l2 = stricmp(encodingName, PREADERDATA->EncodingName);
+				l2 = stricmp(encodingName, RT090->EncodingName);
 				s[l1-2] = c;
 
 				if (!l2) {
-					if (s == PREADERDATA->EncodingName) return 1;
+					if (s == RT090->EncodingName) return 1;
 					s += (l1-2);
 					if (PREADERDATA->lEndian) {
 						if (toupper(s[0]) == 'L' && toupper(s[1]) == 'E')
@@ -1710,8 +1710,8 @@ static int SetEncoding(LPXMLPARSER parser, XMLCH *encodingName)
 		}
 #endif
 		return Er_(parser, ERR_XMLP_SWITCH_ENCODING,
-			((PREADERDATA->EncodingName[0]) ?
-			PREADERDATA->EncodingName : (XMLCH*)"UTF-8"), encodingName);
+			((RT090->EncodingName[0]) ?
+			RT090->EncodingName : (XMLCH*)"UTF-8"), encodingName);
 	}
 	return 1;
 }
@@ -1878,7 +1878,7 @@ static int TryXmlDecl(LPXMLPARSER parser, int charBytes, int skip)
 		declBytes = in - PREADER->buf;
 	}
 	
-	if (!XMLStringbuf_Init(&sbuf, RT->strPool->itemSize, 0))
+	if (!XMLStringbuf_Init(&sbuf, RT090->strPool->itemSize, 0))
 		return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
 	
 	ret = ParseXmlDecl(parser, skip, &sbuf);
@@ -2099,69 +2099,69 @@ int XMLAPI XMLNormalizeBuf(XMLCH *buf, int len) // FUNCTION: SHH 0x10cc1e40
   RETURNS
     Pointer to parser of NULL if there was a memory allocation problems.
 ===========================================================================*/
-// STUB, open: retail is XMLParser_Create(LPXMLPARSER *parser), setting *parser to NULL on each failure; it allocates sizeof 0x1c reader data, 0xb4 runtime and a 0xc hash table, so the 0.9.0 members after those structs' retail ends must go (with the 0.9.0 parse code) first
-LPXMLPARSER XMLAPI XMLParser_Create(LPXMLPARSER *parser) // STUB: SHH 0x10cc1f90
+/* retail's older Create: no locals, every failure clears *parser (and leaks what it already allocated) */
+LPXMLPARSER XMLAPI XMLParser_Create(LPXMLPARSER *parser) // FUNCTION: SHH 0x10cc1f90
 {	
-	LPXMLPARSER p = ((LPXMLPARSER)*parser) = (LPXMLPARSER)NULL;		
-	#ifdef _MSC_VER
-		#ifdef _DEBUG
-			int tmpFlag = _CrtSetDbgFlag( _CRTDBG_REPORT_FLAG );
-			/* Turn on leak-checking bit for dumping leaks to output: */
-			tmpFlag |= _CRTDBG_LEAK_CHECK_DF;
-			_CrtSetDbgFlag( tmpFlag );
-		#endif
-	#endif
-	
-	p = (LPXMLPARSER)StdMalloc(sizeof(XMLPARSER));
-	if (!p) return (LPXMLPARSER)NULL;
-	memset(p, 0, sizeof(XMLPARSER));
+	*parser = (LPXMLPARSER)StdMalloc(sizeof(XMLPARSER));
+	if (!*parser) { *parser = (LPXMLPARSER)NULL; return (LPXMLPARSER)NULL; }
+	memset(*parser, 0, sizeof(XMLPARSER));
 
-	p->reader = (LPBUFFEREDISTREAM)StdMalloc(sizeof(BUFFEREDISTREAM));
-	if (!p->reader) { StdFree(p); return (LPXMLPARSER)NULL; }
-	p->reader->buf = p->reader->ubuf = (XMLCH*)NULL;
+	(*parser)->reader = (LPBUFFEREDISTREAM)StdMalloc(sizeof(BUFFEREDISTREAM));
+	if (!(*parser)->reader) { *parser = (LPXMLPARSER)NULL; return (LPXMLPARSER)NULL; }
+	(*parser)->reader->buf = (*parser)->reader->ubuf = (BYTE*)NULL;
 
-	p->reader->userdata = (LPBISREADERDATA)StdMalloc(sizeof(BISREADERDATA));
-	if (!p->reader->userdata) { XMLParser_Free(p); return (LPXMLPARSER)NULL; }
+	(*parser)->reader->userdata = (LPBISREADERDATA)StdMalloc(sizeof(BISREADERDATA));
+	if (!(*parser)->reader->userdata) { *parser = (LPXMLPARSER)NULL; return (LPXMLPARSER)NULL; }
 
-	p->prt = (LPXMLPARSERRUNTIME)StdMalloc(sizeof(XMLPARSERRUNTIME));
-	if (!p->prt) { XMLParser_Free(p); return (LPXMLPARSER)NULL; }
-	memset(p->prt, 0, sizeof(XMLPARSERRUNTIME));
-		
-	p->prt->atts = XMLVector_Create(&p->prt->atts, 16, sizeof(XMLRUNTIMEATT));
-	p->prt->tagstack = XMLVector_Create(&p->prt->tagstack, 16, sizeof(XMLRUNTIMETAG));	
-	if (!p->prt->atts || !p->prt->tagstack) {
-		XMLParser_Free(p);
-		return (LPXMLPARSER)NULL;
-	}
-	p->prt->atts->capacityIncrement = 16;
-	p->prt->tagstack->capacityIncrement = 16;
+	(*parser)->prt = (LPXMLPARSERRUNTIME)StdMalloc(sizeof(XMLPARSERRUNTIME));
+	if (!(*parser)->prt) { *parser = (LPXMLPARSER)NULL; return (LPXMLPARSER)NULL; }
 
-	p->prt->namedAtts = XMLHTable_Create(p->prt->namedAtts, 255);
-	if (!p->prt->namedAtts) { XMLParser_Free(p); return (LPXMLPARSER)NULL; }
+	(*parser)->XMLFlags = XMLFLAG_NAMESPACES | XMLFLAG_EXTERNAL_GENERAL_ENTITIES | XMLFLAG_REPORT_DTD_EXT;
 
-#ifdef DTD_SUPPORT
-	p->prt->entities = XMLVector_Create(&p->prt->entities, 16,
-		sizeof(XMLENTITY));
-	if (!p->prt->entities) { XMLParser_Free(p); return (LPXMLPARSER)NULL; }
-	p->prt->entities->capacityIncrement = 16;
-	
-	p->prt->entitiesTable = XMLHTable_Create(p->prt->entitiesTable, 64);
-	if (!p->prt->entitiesTable) { XMLParser_Free(p); return (LPXMLPARSER)NULL; }
-#endif
-	
-	XMLStringbuf_Init(&p->prt->charsBuf, 4096, 4096);
-	p->prt->strPool = XMLPool_Create(128, 8);
+	(*parser)->prt->atts = XMLVector_Create(&(*parser)->prt->atts, 16, sizeof(XMLRUNTIMEATT));
+	if (!(*parser)->prt->atts) { *parser = (LPXMLPARSER)NULL; return (LPXMLPARSER)NULL; }
+	(*parser)->prt->atts->capacityIncrement = 16;
 
-	if (!p->prt->charsBuf.str || !p->prt->strPool) {
-		XMLParser_Free(p);
-		return (LPXMLPARSER)NULL;
-	}
-	
-	p->DocumentElement = (XMLCH*)NULL;
-	p->XMLFlags = XMLFLAG_NAMESPACES | XMLFLAG_EXTERNAL_GENERAL_ENTITIES;
-	p->prt->nameStart = nameStartAscii;
-return (((LPXMLPARSER)*parser) = p);
+	(*parser)->prt->tagstack = XMLVector_Create(&(*parser)->prt->tagstack, 16, sizeof(XMLRUNTIMETAG));
+	if (!(*parser)->prt->tagstack) { *parser = (LPXMLPARSER)NULL; return (LPXMLPARSER)NULL; }
+	(*parser)->prt->tagstack->capacityIncrement = 16;
+
+	(*parser)->prt->namedAtts = (LPXMLHTABLE)StdMalloc(sizeof(XMLHTABLE));
+	if (!(*parser)->prt->namedAtts) { *parser = (LPXMLPARSER)NULL; return (LPXMLPARSER)NULL; }
+	XMLHTable_Create((*parser)->prt->namedAtts, 255);
+	if (!(*parser)->prt->namedAtts->size) { *parser = (LPXMLPARSER)NULL; return (LPXMLPARSER)NULL; }
+
+	if (!XMLStringbuf_Init(&(*parser)->prt->charsBuf, 256, 0)) { *parser = (LPXMLPARSER)NULL; return (LPXMLPARSER)NULL; }
+
+	return *parser;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /*===========================================================================
   FUNCTION
@@ -2234,14 +2234,14 @@ XMLCH XMLAPI *XMLParser_GetPrefixMapping(LPXMLPARSER parser, const XMLCH *prefix
 LPXMLENTITY XMLAPI XMLParser_GetCurrentEntity(LPXMLPARSER parser) 
 {
 	if (!parser || !PREADERDATA || !PREADERDATA->curEnt) return NULL;
-	return (!PREADERDATA->iCurPE) ? PREADERDATA->curEnt :
-		XMLVector_Get(RT->entities, PREADERDATA->iCurPE-1);
+	return (!RT090->iCurPE) ? PREADERDATA->curEnt :
+		XMLVector_Get(RT->entities, RT090->iCurPE-1);
 }
 
 XMLCH XMLAPI *XMLParser_GetSystemID(LPXMLPARSER parser) // FUNCTION: SHH 0x10cc2330
 {
 #ifdef DTD_SUPPORT
-	return (PREADER == RT->refReader) ? (XMLCH*)NULL : RT->systemID;
+	return (PREADER == RT->refReader) ? (XMLCH*)NULL : RT090->systemID;
 #else
 	return (XMLCH*)NULL;
 #endif
@@ -2250,7 +2250,7 @@ XMLCH XMLAPI *XMLParser_GetSystemID(LPXMLPARSER parser) // FUNCTION: SHH 0x10cc2
 XMLCH XMLAPI *XMLParser_GetPublicID(LPXMLPARSER parser) // FUNCTION: SHH 0x10cc2340
 {
 #ifdef DTD_SUPPORT
-	return (PREADER == RT->refReader) ? (XMLCH*)NULL : RT->publicID;
+	return (PREADER == RT->refReader) ? (XMLCH*)NULL : RT090->publicID;
 #else
 	return (XMLCH*)NULL;
 #endif
@@ -2271,10 +2271,10 @@ int XMLAPI XMLParser_GetCurrentColumn(LPXMLPARSER parser) // FUNCTION: SHH 0x10c
 LPXMLENTITY XMLAPI XMLParser_SetExternalSubset(LPXMLPARSER parser, 
 					const XMLCH *publicID, const XMLCH *systemID)
 {		
-	RT->userSubset.type = XML_ENTITY_DOCTYPE;
-	RT->userSubset.publicID = (XMLCH*)publicID;
-	RT->userSubset.systemID = (XMLCH*)systemID;
-	return &RT->userSubset;
+	RT090->userSubset.type = XML_ENTITY_DOCTYPE;
+	RT090->userSubset.publicID = (XMLCH*)publicID;
+	RT090->userSubset.systemID = (XMLCH*)systemID;
+	return &RT090->userSubset;
 }
 
 XMLCH XMLAPI *XMLParser_GetVersionString()
@@ -2306,9 +2306,9 @@ int XMLAPI XMLParser_Parse(LPXMLPARSER parser, LPFNINPUTSRC inputSrc, // STUB: S
 	PREADER->inputData = inputData;
 	RT->refReader = PREADER; /* save ref to main reader */
 	RT->nsScope = (LPXMLHTABLE)NULL;
-	RT->cpNames = NULL;
-	RT->cpNodesPool = NULL;
-	RT->doctypeParsed = 0;
+	RT090->cpNames = NULL;
+	RT090->cpNodesPool = NULL;
+	RT090->doctypeParsed = 0; RT090->nameStart = nameStartAscii; if (!RT090->strPool) RT090->strPool = XMLPool_Create(128, 8);
 
 	SAFE_FREESTR(parser->DocumentElement);
 	if (*parser->ErrorString) *parser->ErrorString = '\0';
@@ -2340,7 +2340,7 @@ int XMLAPI XMLParser_Parse(LPXMLPARSER parser, LPFNINPUTSRC inputSrc, // STUB: S
 		LPXMLRUNTIMEATT pEnd, pAtt;
 		CLEANUP_ATTS;
 		XMLStringbuf_SetLength(&RT->charsBuf, 0);
-		if (RT->nameStart != nameStartAscii) RT->nameStart = nameStartAscii;
+		if (RT090->nameStart != nameStartAscii) RT090->nameStart = nameStartAscii;
 	}
 	else if (!parser->DocumentElement)
 		Er_(parser, ERR_XMLP_EXPECTED_TOKEN, "document element");
@@ -2359,9 +2359,9 @@ int XMLAPI XMLParser_Parse(LPXMLPARSER parser, LPFNINPUTSRC inputSrc, // STUB: S
 		_XMLVector_RemoveAll(RT->entities);
 	}
 
-	if (RT->declAttTable) {
-		XMLHTable_Destroy(RT->declAttTable, DestroyDeclAttTableProc, 1);
-		RT->declAttTable = (LPXMLHTABLE)NULL;
+	if (RT090->declAttTable) {
+		XMLHTable_Destroy(RT090->declAttTable, DestroyDeclAttTableProc, 1);
+		RT090->declAttTable = (LPXMLHTABLE)NULL;
 	}
 #endif	 
 	BufferedIStream_Free(PREADER); /* doesn't free the parser->reader itself,
@@ -2425,10 +2425,10 @@ static int ParseDoctypeDecl(LPXMLPARSER parser)
 	iSubset = ent.type = 0;
 	iPublicID = iSystemID = -1;
 	
-	if (parser->DocumentElement || RT->doctypeParsed)
+	if (parser->DocumentElement || RT090->doctypeParsed)
 		return ErP_(parser, ERR_XMLP_INVALID_TOKEN, 9);
 	
-	RT->doctypeParsed = 1;
+	RT090->doctypeParsed = 1;
 	if (!REQUIRE_WS(l)) return 0;
 	endChars = 2;
 	l = ParseNameTok(parser, &namelen, &prefixlen, ">[", &endChars);
@@ -2485,8 +2485,8 @@ static int ParseDoctypeDecl(LPXMLPARSER parser)
 	}
 
 #ifdef DTD_SUPPORT
-	if (RT->userSubset.systemID && 
-		!ResolveExternalDTD(parser, &RT->userSubset)) goto ExitErr;
+	if (RT090->userSubset.systemID && 
+		!ResolveExternalDTD(parser, &RT090->userSubset)) goto ExitErr;
 	if (iSubset && !ParseDTD(parser, 0)) goto ExitErr;
 	if (ent.systemID && !ResolveExternalDTD(parser, &ent)) goto ExitErr;
 #else
@@ -2512,7 +2512,7 @@ static int ParseExternalID(LPXMLPARSER parser, LPXMLSTRINGBUF sbuf,
 						   int *iPublicID, int *iSystemID, int allowPubidLit)
 {
 #ifdef DTD_SUPPORT
-	int i = (RT->dtd) ? TrieTok(parser, TRexternalID, 0) :
+	int i = (RT090->dtd) ? TrieTok(parser, TRexternalID, 0) :
 		TrieRaw(parser, TRexternalID);
 #else
 	int i = TrieRaw(parser, TRexternalID);
@@ -2524,7 +2524,7 @@ static int ParseExternalID(LPXMLPARSER parser, LPXMLSTRINGBUF sbuf,
 		case 1:
 			if (!REQUIRE_WS(i)) return 0;
 			*iPublicID = sbuf->len;
-			if (RT->dtd) RT->dtd->inLiteral = 1;
+			if (RT090->dtd) RT090->dtd->inLiteral = 1;
 			if (!ParseString(parser, sbuf, NULL, 2, 0)) return 0;
 			if (allowPubidLit) {
 				if ((i = SkipWS(parser)) == -1) return 0;
@@ -2542,7 +2542,7 @@ static int ParseExternalID(LPXMLPARSER parser, LPXMLSTRINGBUF sbuf,
 		default: return 0;
 	}
 	*iSystemID = sbuf->len;
-	if (RT->dtd) RT->dtd->inLiteral = 1;
+	if (RT090->dtd) RT090->dtd->inLiteral = 1;
 	if (!ParseString(parser, sbuf, NULL, 2, 0)) return 0;
 	return 1;
 }
@@ -2609,10 +2609,10 @@ static int ParseUserSubset(LPXMLPARSER parser)
 {	
 	if (HANDLER(startDTD)) {
 		if (HANDLER(startDTD)(parser->UserData, parser->DocumentElement,
-			RT->userSubset.publicID, RT->userSubset.systemID, 0) == XML_ABORT)
+			RT090->userSubset.publicID, RT090->userSubset.systemID, 0) == XML_ABORT)
 				return Er_(parser, ERR_XMLP_ABORT);			
 	}
-	if (!ResolveExternalDTD(parser, &RT->userSubset)) return 0;
+	if (!ResolveExternalDTD(parser, &RT090->userSubset)) return 0;
 	if (HANDLER(endDTD)) {
 		if (HANDLER(endDTD)(parser->UserData) == XML_ABORT)
 			return Er_(parser, ERR_XMLP_ABORT);	
@@ -2721,7 +2721,7 @@ static int ParseCondSect(LPXMLPARSER parser)
 	else {
 		if (!Require(parser, "INCLUDE", 0)) return 0;
 		if (!RequireCh(parser, '[', 1)) return 0;
-		RT->dtd->inclSect++;
+		RT090->dtd->inclSect++;
 		return 1;
 	}
 }
@@ -2739,10 +2739,10 @@ static int ParseContentDTD(LPXMLPARSER parser, int isExternal)
 				if (!isExternal) {
 					if (!RequireCh(parser, '>', 1)) return 0;				
 				}
-				else if (RT->dtd->inclSect) {
+				else if (RT090->dtd->inclSect) {
 					DPOS(1);
 					if (!Require(parser, "]]>", 0)) return 0;
-					RT->dtd->inclSect--;
+					RT090->dtd->inclSect--;
 					continue;
 				}
 				else ErP_(parser, ERR_XMLP_INVALID_TOKEN, 1);
@@ -2788,7 +2788,7 @@ static int ParseDTD(LPXMLPARSER parser, int isExternal)
 	dtd.refReader = PREADER;
 	dtd.expandPEs = 1;
 	dtd.inclSect = dtd.inLiteral = 0;
-	RT->dtd = &dtd;
+	RT090->dtd = &dtd;
 
 	while (ParseContentDTD(parser, isExternal)) {
 		int t = TrieTok(parser, TRdtdTok, 4);
@@ -2832,7 +2832,7 @@ static int ParseDTD(LPXMLPARSER parser, int isExternal)
 	if (parser->ErrorCode) {	
 		while (dtd.peStack->length) {
 			/* enumerate and free peStack: */
-			PREADER = (*((LPBUFFEREDISTREAM*)STACK_PEEK(RT->dtd->peStack)));
+			PREADER = (*((LPBUFFEREDISTREAM*)STACK_PEEK(RT090->dtd->peStack)));
 			if (PREADER->inputsrc == MemInputsrc) 
 				StdFree(PREADER->inputData);
 			else {
@@ -2857,11 +2857,11 @@ static int ParseDTD(LPXMLPARSER parser, int isExternal)
 	XMLPool_FreePool(dtd.pePool);
 	XMLVector_Free(dtd.peStack);
 	if (!PFLAG(XMLFLAG_REPORT_DTD_EXT)) {
-		if (RT->cpNames) XMLHTable_Destroy(RT->cpNames, NULL, 1);
-		if (RT->cpNodesPool) XMLPool_FreePool(RT->cpNodesPool);
+		if (RT090->cpNames) XMLHTable_Destroy(RT090->cpNames, NULL, 1);
+		if (RT090->cpNodesPool) XMLPool_FreePool(RT090->cpNodesPool);
 	}
-	RT->dtd = NULL;
-	RT->systemID = RT->publicID = NULL;
+	RT090->dtd = NULL;
+	RT090->systemID = RT090->publicID = NULL;
 	return (parser->ErrorCode == 0);
 }
 
@@ -2902,7 +2902,7 @@ static int ParseNameDTD(LPXMLPARSER parser, int *len, int *prefixLen,
 static int ParseEnumeration(LPXMLPARSER parser)
 {
 	int len;
-	RT->nameStart = nameAscii;
+	RT090->nameStart = nameAscii;
 	if (!XMLStringbuf_AppendCh(&RT->charsBuf, '('))
 		return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
 	if (SkipWS(parser) == -1) return 0;
@@ -2926,7 +2926,7 @@ static int ParseEnumeration(LPXMLPARSER parser)
 	if (!XMLStringbuf_ToString(&RT->charsBuf))
 		return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
 	IPOS(1);
-	RT->nameStart = nameStartAscii;
+	RT090->nameStart = nameStartAscii;
 	return 1;
 }
 
@@ -2950,7 +2950,7 @@ static int ParseNotationDecl(LPXMLPARSER parser)
 }
 
 static XMLCP *CpNew(LPXMLPARSER parser) {
-	XMLCP *nn = XMLPool_Alloc(RT->cpNodesPool);
+	XMLCP *nn = XMLPool_Alloc(RT090->cpNodesPool);
 	if (nn) {
 		nn->children = nn->next = NULL;
 		nn->name = NULL;
@@ -3048,16 +3048,16 @@ static int ParseElementDecl(LPXMLPARSER parser)
 {	
 	int i;
 	XMLCP *m;
-	if (ParseNameDTD(parser, &i, NULL, &RT->dtd->sbuf, NULL, 0) == -1) 
+	if (ParseNameDTD(parser, &i, NULL, &RT090->dtd->sbuf, NULL, 0) == -1) 
 		return 0;			
 	if (SkipWS(parser) == -1) return 0;
 	if (HANDLER(elementDecl)) {		
-		if (!RT->cpNodesPool) {
-			RT->cpNodesPool = XMLPool_Create(sizeof(XMLCP), 8);
-			if (!RT->cpNodesPool) return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-			if (!RT->cpNames) {
-				RT->cpNames = XMLHTable_Create(RT->cpNames, 255);
-				if (!RT->cpNames) return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
+		if (!RT090->cpNodesPool) {
+			RT090->cpNodesPool = XMLPool_Create(sizeof(XMLCP), 8);
+			if (!RT090->cpNodesPool) return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
+			if (!RT090->cpNames) {
+				RT090->cpNames = XMLHTable_Create(RT090->cpNames, 255);
+				if (!RT090->cpNames) return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
 			}
 		}
 		if (!(m = CpNew(parser))) return 0;	
@@ -3086,10 +3086,10 @@ static int ParseElementDecl(LPXMLPARSER parser)
 	if (!RequireCh(parser, '>', 1)) return 0;
 	if (m) {
 		if (PFLAG(XMLFLAG_REPORT_DTD_EXT)) {
-			XMLCH *n = XMLHTable_Insert(RT->cpNames, RT->dtd->sbuf.str, parser->ErrorString);
+			XMLCH *n = XMLHTable_Insert(RT090->cpNames, RT090->dtd->sbuf.str, parser->ErrorString);
 			if (n != parser->ErrorString) return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-			m->name = RT->cpNames->bucket;
-			n = RT->cpNames->bucket->key;
+			m->name = RT090->cpNames->bucket;
+			n = RT090->cpNames->bucket->key;
 			if (HANDLER(elementDecl)(parser->UserData, n, m)==XML_ABORT)
 				return Er_(parser, ERR_XMLP_ABORT);
 		}
@@ -3098,19 +3098,19 @@ static int ParseElementDecl(LPXMLPARSER parser)
 			if (!ContentModelToString(parser, m)) return 0;
 			if (!XMLStringbuf_ToString(&RT->charsBuf))
 				return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-			if (RT->cpNodesPool->blocksAllocated > 23) {
+			if (RT090->cpNodesPool->blocksAllocated > 23) {
 				/* better destroy the pool before it grows too big. 
 				   (block size is about 168 bytes) */			   
-				XMLPool_FreePool(RT->cpNodesPool);
-				RT->cpNodesPool = NULL;
+				XMLPool_FreePool(RT090->cpNodesPool);
+				RT090->cpNodesPool = NULL;
 			}
 			if (HANDLER(elementDecl)(parser->UserData, 
-				RT->dtd->sbuf.str, RT->charsBuf.str)==XML_ABORT)
+				RT090->dtd->sbuf.str, RT->charsBuf.str)==XML_ABORT)
 					return Er_(parser, ERR_XMLP_ABORT);
 		}
 		
 	}
-	XMLStringbuf_SetLength(&RT->dtd->sbuf, 0);
+	XMLStringbuf_SetLength(&RT090->dtd->sbuf, 0);
 	XMLStringbuf_SetLength(&RT->charsBuf, 0);
 	return 1;
 }
@@ -3188,11 +3188,11 @@ static int ParseCp(LPXMLPARSER parser, XMLCP *cp)
 		if (ParseNameDTD(parser, &l, NULL, (cp)?&RT->charsBuf:NULL, ")|,?*+", 6) == -1) 
 			return 0;
 		if (cp) {
-			cp->name = XMLHTable_Insert(RT->cpNames, RT->charsBuf.str, parser->ErrorString);
+			cp->name = XMLHTable_Insert(RT090->cpNames, RT->charsBuf.str, parser->ErrorString);
 			if (cp->name != parser->ErrorString) return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
 			cp = CpNewChild(parser, cp);
 			if (!cp) return 0;
-			cp->name = RT->cpNames->bucket->key;
+			cp->name = RT090->cpNames->bucket->key;
 			cp->type = XMLCTYPE_NAME;
 		}
 		if (CURCHAR=='?'||CURCHAR=='*'||CURCHAR=='+') {
@@ -3220,9 +3220,9 @@ static int ParseMixed(LPXMLPARSER parser, XMLCP *cp)
 		if (cp) {
 			XMLCP *c = CpNewChild(parser, cp);
 			if (!c) return 0;
-			c->name = XMLHTable_Insert(RT->cpNames, RT->charsBuf.str, parser->ErrorString);
+			c->name = XMLHTable_Insert(RT090->cpNames, RT->charsBuf.str, parser->ErrorString);
 			if (c->name != parser->ErrorString) return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-			c->name = RT->cpNames->bucket->key;
+			c->name = RT090->cpNames->bucket->key;
 			c->type = XMLCTYPE_NAME;			
 		}
 		if (SkipWS(parser) == -1) return 0;
@@ -3245,16 +3245,16 @@ static int ParseMixed(LPXMLPARSER parser, XMLCP *cp)
 
 static XMLCH *ReadPERefEnd(LPXMLPARSER parser, int *chSize)
 {	
-	if (PREADERDATA->context & XMLREADERCTX_PE_SPACE) {
+	if (RT090->context & XMLREADERCTX_PE_SPACE) {
 		/* return space: */
-		PREADERDATA->context &= ~XMLREADERCTX_PE_SPACE;
+		RT090->context &= ~XMLREADERCTX_PE_SPACE;
 		if (EINPUT(BufferedIStream_AppendBytes(PREADER, " ", 1))) 
 			return (XMLCH*)NULL;
 		*chSize = 1;
 		IPOS(1);
 		return PREADER->buf+PREADER->pos-1; 
 	}
-	else { /* this is inside literal i.e. RT->dtd->inLiteral
+	else { /* this is inside literal i.e. RT090->dtd->inLiteral
 		   or after the XMLREADERCTX_PE_SPACE: */
 		PREADERDATA->curEnt = XMLParser_GetCurrentEntity(parser);
 		if (PREADERDATA->curEnt) PREADERDATA->curEnt->open = 0;
@@ -3276,14 +3276,14 @@ static XMLCH *RestoreReaderPeRef(LPXMLPARSER parser, int *chSize)
 {
 	StdFree(PREADERDATA);
 	BufferedIStream_Free(PREADER);
-	XMLPool_Free(RT->dtd->pePool, PREADER);
-	STACK_REMOVE(RT->dtd->peStack);		
-	PREADER = (RT->dtd->peStack->length) ?
-		(*((LPBUFFEREDISTREAM*)STACK_PEEK(RT->dtd->peStack))) : RT->dtd->refReader; 
+	XMLPool_Free(RT090->dtd->pePool, PREADER);
+	STACK_REMOVE(RT090->dtd->peStack);		
+	PREADER = (RT090->dtd->peStack->length) ?
+		(*((LPBUFFEREDISTREAM*)STACK_PEEK(RT090->dtd->peStack))) : RT090->dtd->refReader; 
 	PREADERDATA->curEnt = XMLParser_GetCurrentEntity(parser);
 	if (PREADERDATA->curEnt && PREADERDATA->curEnt->systemID) {
-		RT->systemID = PREADERDATA->curEnt->systemID;
-		RT->publicID = PREADERDATA->curEnt->publicID;
+		RT090->systemID = PREADERDATA->curEnt->systemID;
+		RT090->publicID = PREADERDATA->curEnt->publicID;
 	}
 	return (parser->ErrorCode) ? (XMLCH*)NULL : ReadCh(parser, chSize);
 }
@@ -3320,12 +3320,12 @@ static XMLCH *ReadPERefStart(LPXMLPARSER parser, int *chSize)
 			return (XMLCH*)NULL;
 		}
 
-		peReader = STACK_PUSH(RT->dtd->peStack, NULL);
+		peReader = STACK_PUSH(RT090->dtd->peStack, NULL);
 		if (!peReader) {
 			Er_(parser, ERR_XMLP_MEMORY_ALLOC);
 			return (XMLCH*)NULL;
 		}
-		if (!(*peReader = XMLPool_Alloc(RT->dtd->pePool))) {
+		if (!(*peReader = XMLPool_Alloc(RT090->dtd->pePool))) {
 			Er_(parser, ERR_XMLP_MEMORY_ALLOC);
 			return (XMLCH*)NULL;
 		}
@@ -3365,12 +3365,12 @@ static XMLCH *ReadPERefStart(LPXMLPARSER parser, int *chSize)
 		}
 		
 		if (!parser->ErrorCode) {
-			if (RT->dtd->inLiteral) /* inside string literal */
+			if (RT090->dtd->inLiteral) /* inside string literal */
 				return ReadCh(parser, chSize); 
 				
 			if (EINPUT(BufferedIStream_AppendBytes(PREADER, " ", 1))) 
 				return (XMLCH*)NULL;
-			readerdata->context |= XMLREADERCTX_PE_SPACE;
+			RT090->context |= XMLREADERCTX_PE_SPACE;
 			IPOS(1);
 			return PREADER->buf;
 		}
@@ -3381,7 +3381,7 @@ static XMLCH *ReadPERefStart(LPXMLPARSER parser, int *chSize)
 		Er_(parser, ERR_XMLP_UNDEF_ENTITY, s);
 		return (XMLCH*)NULL;
 	}
-	if (!RT->dtd->inLiteral && HANDLER(skippedEntity)) {
+	if (!RT090->dtd->inLiteral && HANDLER(skippedEntity)) {
 		if (HANDLER(skippedEntity)(parser->UserData, s)==XML_ABORT) {
 			Er_(parser, ERR_XMLP_ABORT);
 			return (XMLCH*)NULL;
@@ -3395,16 +3395,16 @@ static int GetAttlistDecl(LPXMLPARSER parser, LPXMLVECTOR **newAtts)
 	int i, unv;
 	XMLATTDECL dAtt; 
 	LPXMLVECTOR *oldAtts;
-	LPXMLRUNTIMEATT pAtt = &RT->dtd->att; /* is used as temporary attribute 
+	LPXMLRUNTIMEATT pAtt = &RT090->dtd->att; /* is used as temporary attribute 
 		object for ParseString and ParseIntEntityAtt */
 	*newAtts = NULL; /* if there will be newAtts hanging around
 	 on error return (0) it indicates that newAtts has been
 	 allocated but not yet inserted into hashtable; must
 	 call DestroyDeclAttTableProc(NULL, newAtts, NULL); at higher level */
 	if (ParseNameDTD(parser, &dAtt.nameLen, NULL, 
-		&RT->dtd->sbuf, ">", 1) == -1) return 0;	
-	oldAtts = (RT->declAttTable) ? 
-		XMLHTable_Lookup(RT->declAttTable, RT->dtd->sbuf.str) : NULL;	
+		&RT090->dtd->sbuf, ">", 1) == -1) return 0;	
+	oldAtts = (RT090->declAttTable) ? 
+		XMLHTable_Lookup(RT090->declAttTable, RT090->dtd->sbuf.str) : NULL;	
 	if (SkipWS(parser) == -1) return 0;
 
 	while (CURCHAR!='>') {
@@ -3439,7 +3439,7 @@ static int GetAttlistDecl(LPXMLPARSER parser, LPXMLVECTOR **newAtts)
 
 		if (dAtt.defaultDecl < XMLATTDECL_DEF_REQUIRED) {
 			pAtt->qname = pAtt->nameBuf.str; /* for ParseIntEntityAtt err handling */
-			RT->dtd->inLiteral = 1;
+			RT090->dtd->inLiteral = 1;
 			if (!(dAtt.value = ParseString(parser, &pAtt->valBuf, pAtt,
 				(dAtt.type == XMLATTDECL_TYPE_CDATA) ? 1 : 2, 2))) return 0;		 
 		}
@@ -3448,10 +3448,10 @@ static int GetAttlistDecl(LPXMLPARSER parser, LPXMLVECTOR **newAtts)
 			for non-validating mode? */
 
 		if (unv || PFLAG(XMLFLAG_REPORT_DTD_EXT)) {
-			/* dAtt is stored into RT->declAttTable if it attribute
+			/* dAtt is stored into RT090->declAttTable if it attribute
 			  declaration contains default value OR its type is other
 			  than CDATA (in this case it's stored for normalization rules) 
-			  Changed for 0.9.0: RT->declAttTable contains pointers to
+			  Changed for 0.9.0: RT090->declAttTable contains pointers to
 			  2 item array of LPXMLVECTOR, 1st one is for default attribute
 			  processing and normalization, 2nd is greated when
 			  XMLFLAG_REPORT_DTD_EXT is true - otherwise n[1] is NULL.
@@ -3496,7 +3496,7 @@ static int GetAttlistDecl(LPXMLPARSER parser, LPXMLVECTOR **newAtts)
 		if (SkipWS(parser) == -1) return 0;
 		
 		if (HANDLER(attributeDecl)) {
-			if (HANDLER(attributeDecl)(parser->UserData, RT->dtd->sbuf.str, pAtt->nameBuf.str, dAtt.type, 
+			if (HANDLER(attributeDecl)(parser->UserData, RT090->dtd->sbuf.str, pAtt->nameBuf.str, dAtt.type, 
 				((dAtt.type == XMLATTDECL_TYPE_ENUMERATED || 
 					dAtt.type == XMLATTDECL_TYPE_NOTATION) ? RT->charsBuf.str : NULL),
 					dAtt.defaultDecl, dAtt.value)==XML_ABORT)
@@ -3512,15 +3512,15 @@ static int GetAttlistDecl(LPXMLPARSER parser, LPXMLVECTOR **newAtts)
 
 	IPOS(1);
 	if (*newAtts) {
-		if (!RT->declAttTable) {
-			RT->declAttTable = XMLHTable_Create(RT->declAttTable, 64);
-			if (!RT->declAttTable) return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
+		if (!RT090->declAttTable) {
+			RT090->declAttTable = XMLHTable_Create(RT090->declAttTable, 64);
+			if (!RT090->declAttTable) return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
 		}
-		if (!XMLHTable_Insert(RT->declAttTable, RT->dtd->sbuf.str, *newAtts))
+		if (!XMLHTable_Insert(RT090->declAttTable, RT090->dtd->sbuf.str, *newAtts))
 			return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
 	}
 	
-	XMLStringbuf_SetLength(&RT->dtd->sbuf, 0);
+	XMLStringbuf_SetLength(&RT090->dtd->sbuf, 0);
 	XMLStringbuf_SetLength(&pAtt->nameBuf, 0);
 	XMLStringbuf_SetLength(&pAtt->valBuf, 0);
 	XMLStringbuf_SetLength(&RT->charsBuf, 0);
@@ -3713,8 +3713,8 @@ static void ParseEntityContent(LPXMLPARSER parser, LPXMLENTITY e)
 			}
 		}
 		if (tmpReader != RT->refReader) {
-			RT->systemID = ((LPBISREADERDATA)tmpReader->userdata)->curEnt->systemID;
-			RT->publicID = ((LPBISREADERDATA)tmpReader->userdata)->curEnt->publicID;
+			RT090->systemID = ((LPBISREADERDATA)tmpReader->userdata)->curEnt->systemID;
+			RT090->publicID = ((LPBISREADERDATA)tmpReader->userdata)->curEnt->publicID;
 		}
 	}
 

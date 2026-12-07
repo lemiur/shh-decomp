@@ -84,4 +84,62 @@ inline void TRndReflectionPlane::Setup(const TMatrix4& matrix, float width, floa
 	RecalculateBounds();
 }
 
+inline void TRndReflectionPlane::CommonInitialize() // FUNCTION: SHH 0x110fce40
+{
+	m_pName = 0;
+	m_pParentSector = 0;
+	m_height = 0.0f;
+	m_width = 0.0f;
+	m_matrix.Identity();
+	m_pTexture = 0;
+	m_flags = 0;
+	m_smFlags = 0;
+	m_clipCoherency = 0xf;
+	m_bound.m_center = TVector(0.0f, 0.0f, 0.0f);
+	m_bound.m_radius = 0.0f;
+}
+
+inline TRndReflectionPlane::TRndReflectionPlane() // FUNCTION: SHH 0x110fcd90
+{
+	CommonInitialize();
+}
+
+inline void TRndReflectionPlane::LoadFromArchive(TArchive& archive) // STUB: SHH 0x110fcfc0 // frame 0x64 against retail 0x68: one declined-inline dword still missing
+{
+	unsigned int nameLen;
+	archive << nameLen;
+	m_pName = array_pool_new<char>(nameLen);
+	archive.Serialize(m_pName, nameLen);
+	archive << m_width;
+	archive << m_height;
+	m_matrix.Serialize(archive);
+	archive << m_pVertices[0];
+	archive << m_pVertices[1];
+	archive << m_pVertices[2];
+	archive << m_pVertices[3];
+	archive << m_plane;
+	RecalculateBounds();
+}
+
+inline void TRndReflectionPlane::RecalculateBounds() // FUNCTION: SHH 0x110fd1f0
+{
+	TVector center = m_pVertices[0];
+	TVector minimum = m_pVertices[0];
+	for (int i = 1; i < 4; ++i)
+	{
+		TVector vertex = m_pVertices[i];
+		center += vertex;
+		if (vertex.x < minimum.x)
+			minimum.x = vertex.x;
+		if (vertex.y < minimum.y)
+			minimum.y = vertex.y;
+		if (vertex.z < minimum.z)
+			minimum.z = vertex.z;
+	}
+	center /= 4.0f;
+	minimum -= center;
+	m_bound.m_center = center;
+	m_bound.m_radius = minimum.Length();
+}
+
 #endif

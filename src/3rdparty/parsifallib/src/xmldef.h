@@ -108,8 +108,8 @@ typedef struct tagBISREADERDATA
 	int ubufsize; /* allocated size of reader->ubuf (encoding plug-ins) */
 	int stackLevel;
 	/* retail's reader data ends here (0x1c bytes); the 0.9.0 parse code still in
-	   parsifal.c uses the members below until it is rewritten */
-	int iCurPE, context; XMLCH EncodingName[20];
+	   parsifal.c keeps iCurPE, context and EncodingName in its static RT090
+	   (XMLPARSERRUNTIME090 in parsifal.h) until it is rewritten */
 } BISREADERDATA, *LPBISREADERDATA;
 
 #define XMLREADERCTX_PE_SPACE 0x1
