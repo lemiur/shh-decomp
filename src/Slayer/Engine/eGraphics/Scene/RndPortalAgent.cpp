@@ -72,8 +72,8 @@ struct TRndPortalCachedEyeData
 
 static unsigned int s_impostorableIndex; // GLOBAL: SHH 0x11e55bb4
 #include "../../../Standard/StdDynArray.hpp"
-
-
+static bool s_bSunLightIsStatic; // GLOBAL: SHH 0x11e55ba5
+static const unsigned int MAX_MANAGEABLE_LIGHTS = 512;
 
 
 
@@ -399,153 +399,153 @@ inline void TRndPortalAgent::CleanHullStack(bool bClearStack) // FUNCTION: SHH 0
 }
 
 
-void TRndPortalAgent::FreeCachedSectorLight(TRndSector* pLightSector, bool bRemoveFromSectorList) // STUB: SHH 0x1110e4a0 // The light cache and batch association path is incomplete.
+void TRndPortalAgent::FreeCachedSectorLight(TRndSector* pLightSector, bool bRemoveFromSectorList) // FUNCTION: SHH 0x1110e4a0
 {
 
+	if (bRemoveFromSectorList)
+	{
+		s_sectorCacheValid = false;
+	}
 
 
+	TRndLight** ppDeletedLights = static_cast<TRndLight**>(TRndStackPool::Push(MAX_MANAGEABLE_LIGHTS * sizeof(TRndLight*), RND_MEM_ALIGN_16));
+	unsigned int numDeletedLights = 0;
 
+	for (unsigned int i = 0; i < s_sectorCnt; i++)
+	{
+		TRndSceneLink* pLightLink = s_pSector[i]->m_smStaticLightList.GetHead();
 
+		while (pLightLink)
+		{
+			TRndLight* pLight = static_cast<TRndLight*>(pLightLink->m_pData);
 
+			if (!(pLight->m_flags & RND_LIGHT_FLAG_ONDELETELIST))
+			{
+				ASSERTMSG(numDeletedLights < MAX_MANAGEABLE_LIGHTS, "Cannot delete this light cache!");
 
+				pLight->m_flags |= RND_LIGHT_FLAG_ONDELETELIST;
 
+				ppDeletedLights[numDeletedLights++] = pLight;
+			}
 
+			pLightLink = pLightLink->m_pNext;
+		}
+	}
 
 
+	for (unsigned int i = 0; i < numDeletedLights; i++)
+	{
+		CleanLightCache(ppDeletedLights[i]);
 
+		ppDeletedLights[i]->m_flags &= ~RND_LIGHT_FLAG_ONDELETELIST;
+	}
 
 
 
 
+	TRndStackPool::Pop();
 
+	for (unsigned int i = 0; i < s_sectorCnt; i++)
+	{
+		s_pSector[i]->m_smFlags &= ~4;
 
 
+		s_pSector[i]->m_smStaticLightList.Clear();
+	}
+	for (unsigned int i = 0; i < s_numSkyboxSectors; i++)
+	{
+		s_pSkyBoxSectors[i]->m_smFlags &= ~4;
+		s_pSkyBoxSectors[i]->m_smStaticLightList.Clear();
+		s_pSunLight = 0;
+		s_bSunLightIsStatic = false;
+	}
 
+	if (bRemoveFromSectorList)
+	{
+		for (unsigned int i = 0; i < s_sectorCnt; i++)
+		{
+			if (s_pSector[i] == pLightSector)
+			{
+				for (unsigned int j = i; j < s_sectorCnt - 1; j++)
+					s_pSector[j] = s_pSector[j + 1];
 
 
+				s_sectorCnt--;
 
 
 
 
+				break;
+			}
+		}
 
+		for (unsigned int i = 0; i < s_numSkyboxSectors; i++)
+		{
+			if (s_pSkyBoxSectors[i] == pLightSector)
+			{
+				for (unsigned int j = i; j < s_numSkyboxSectors - 1; j++)
+					s_pSkyBoxSectors[j] = s_pSkyBoxSectors[j + 1];
+				s_numSkyboxSectors--;
+				break;
+			}
+		}
+	}
 
 
+	for (unsigned int i = 0; i < s_sectorCnt; i++)
+	{
+		TRndSector* pSector = s_pSector[i];
+		unsigned int numProjectorLights = pSector->m_numProjectorLights;
+		TRndProjectorLight* pProjectorLight = pSector->m_pProjectorLights;
+		while (numProjectorLights--)
+		{
+			unsigned int numSubLights = 1;
+			TRndProjectorLight** ppSubLight = pProjectorLight->m_pSubLight;
+			if (pProjectorLight->m_type == RND_LIGHT_OMNI)
+				numSubLights = 6;
 
+			for (unsigned int j = 0; j < numSubLights; j++)
+			{
+				TRndProjectorLight* pSubLight = *ppSubLight;
+				TRndSceneLinkManager* pObjLinkMngr = pSubLight->m_pStaticCache;
 
+				if (pSubLight && pObjLinkMngr)
+				{
 
 
+					ASSERTMSG(pObjLinkMngr->GetHead() == NULL, "This should be null!");
 
 
+					s_linkMgrPool.Free(pObjLinkMngr);
 
+					pSubLight->m_pStaticCache = 0;
+				}
+			}
 
+			++pProjectorLight;
+		}
 
+		unsigned int numPixelLights = pSector->m_numPixelLights;
+		TRndPixelLight* pPixelLights = pSector->m_pPixelLights;
+		while (numPixelLights--)
+		{
+			TRndSceneLinkManager* pObjLinkMngr = pPixelLights->m_pStaticCache;
 
+			if (pObjLinkMngr)
+			{
 
 
+				ASSERTMSG(pObjLinkMngr->GetHead() == NULL, "This should be null!");
 
 
+				s_linkMgrPool.Free(pObjLinkMngr);
 
+				pPixelLights->m_pStaticCache = 0;
+			}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			++pPixelLights;
+		}
+	}
 }
 
 
