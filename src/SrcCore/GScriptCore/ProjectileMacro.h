@@ -97,4 +97,12 @@ inline TProjectileInfo::TProjectileInfo(TVector& _vDirection, bool bLocal) // FU
 	bUseDirection = true;
 }
 
+inline TProjectileInfo::TProjectileInfo(float x, float y, float z, unsigned int specialFlags) // FUNCTION: SHH 0x104223a0
+	: offset(0.0f, 0.0f, 0.0f), pan(0.0f), tilt(0.0f), bAngledShot(false), vDirection(0.0f, 0.0f, 1.0f), m_pAttach(0), bUseDirection(false), m_bWorldDirection(false), m_specialFlags(0)
+{
+	boneName = TIDString();
+	offset.x = x; offset.y = y; offset.z = z;
+	m_specialFlags = specialFlags;
+}
+
 #endif
