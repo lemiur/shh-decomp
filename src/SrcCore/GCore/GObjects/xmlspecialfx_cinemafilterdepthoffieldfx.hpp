@@ -70,13 +70,13 @@ inline bool TCinemaFilterDepthOfFieldFX::Interpolate(TXMLSpecialFX* pTargetFXSta
 }
 
 template <class T>
-void TCinemaFilterDepthOfFieldFX::XML_SerializeCommon(T& f)
+inline void TCinemaFilterDepthOfFieldFX::XML_SerializeCommon(T& f)
 {
 	f.XML_Attr("Near", m_near);
 	f.XML_Attr("Far", m_far);
 }
 
-inline void TCinemaFilterDepthOfFieldFX::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x103644a0 // Retail expands the near and far attributes within the formatter wrapper.
+inline void TCinemaFilterDepthOfFieldFX::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x103644a0
 {
 	TXMLSpecialFX::XML_Serialize(f);
 	XML_SerializeCommon(f);

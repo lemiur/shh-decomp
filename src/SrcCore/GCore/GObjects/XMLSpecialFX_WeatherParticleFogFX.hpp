@@ -68,7 +68,7 @@ inline void TWeatherParticleFogFX::UnlockResources() // FUNCTION: SHH 0x10369c80
 }
 
 template <class T>
-void TWeatherParticleFogFX::CommonSerialize(T& f)
+inline void TWeatherParticleFogFX::CommonSerialize(T& f)
 {
 	f.XML_Element("Color", m_farFogParams.m_color);
 
@@ -118,7 +118,7 @@ void TWeatherParticleFogFX::CommonSerialize(T& f)
 	f.XML_Attr("TextureFilename", m_textureFilename);
 }
 
-inline void TWeatherParticleFogFX::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10368fa0 // The formatter expansion reserves 0x48 bytes of stack, retail reserves 0x10.
+inline void TWeatherParticleFogFX::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10368fa0
 {
 	TXMLSpecialFX::XML_Serialize(f);
 	CommonSerialize(f);

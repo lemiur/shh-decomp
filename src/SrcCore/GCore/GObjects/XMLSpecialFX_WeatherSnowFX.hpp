@@ -72,7 +72,7 @@ inline TXMLSpecialFX* TWeatherSnowFX::CreateCopy() // FUNCTION: SHH 0x1036b7c0
 }
 
 template <class T>
-void TWeatherSnowFX::CommonSerialize(T& f)
+inline void TWeatherSnowFX::CommonSerialize(T& f)
 {
 	f.XML_Attr("EnableFog", m_enableFog);
 	f.XML_Attr("Intensity", m_intensity);
@@ -110,7 +110,7 @@ void TWeatherSnowFX::CommonSerialize(T& f)
 		m_weatherFogIntensity = 1.0f;
 }
 
-inline void TWeatherSnowFX::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1036b120 // The inherited formatter call reserves a different frame.
+inline void TWeatherSnowFX::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1036b120
 {
 	TXMLSpecialFX::XML_Serialize(f);
 	CommonSerialize(f);

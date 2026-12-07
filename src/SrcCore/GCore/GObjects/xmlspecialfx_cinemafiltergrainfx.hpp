@@ -84,7 +84,7 @@ inline TXMLSpecialFX* TCinemaFilterGrainFX::CreateCopy() // FUNCTION: SHH 0x1036
 }
 
 template <class T>
-void TCinemaFilterGrainFX::XML_SerializeCommon(T& f)
+inline void TCinemaFilterGrainFX::XML_SerializeCommon(T& f)
 {
 	f.XML_Attr("GrainTextureName", m_noiseTextureName);
 	f.XML_Attr("GrainIntensity", m_noiseIntensity);
@@ -93,7 +93,7 @@ void TCinemaFilterGrainFX::XML_SerializeCommon(T& f)
 	f.XML_Attr("FramesPerSecond", m_framesPerSecond);
 }
 
-inline void TCinemaFilterGrainFX::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10364b00 // The inherited formatter call reserves a different frame.
+inline void TCinemaFilterGrainFX::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10364b00
 {
 	TXMLSpecialFX::XML_Serialize(f);
 	XML_SerializeCommon(f);

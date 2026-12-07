@@ -27,7 +27,7 @@ struct TCinemaFilterBrightnessFX : public TXMLSpecialFX /* +0x0 */ {
 }; // sizeof 0x1C
 
 template <class T>
-void TCinemaFilterBrightnessFX::XML_SerializeCommon(T& f)
+inline void TCinemaFilterBrightnessFX::XML_SerializeCommon(T& f)
 {
 	f.XML_Attr("Brightness", m_brightness);
 	f.XML_Attr("Contrast", m_contrast);
@@ -41,7 +41,7 @@ void TCinemaFilterBrightnessFX::XML_SerializeCommon(T& f)
 		m_contrast = 10.0f;
 }
 
-inline void TCinemaFilterBrightnessFX::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10363e70 // The base formatter call leaves a smaller frame than retail.
+inline void TCinemaFilterBrightnessFX::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10363e70
 {
 	TXMLSpecialFX::XML_Serialize(f);
 	XML_SerializeCommon(f);

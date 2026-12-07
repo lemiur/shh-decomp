@@ -57,7 +57,7 @@ inline TXMLSpecialFX* TCinemaFilterTintFX::CreateCopy() // FUNCTION: SHH 0x10365
 }
 
 template <class T>
-void TCinemaFilterTintFX::XML_SerializeCommon(T& f)
+inline void TCinemaFilterTintFX::XML_SerializeCommon(T& f)
 {
 	enum { MAX_TINT_COMPONENT = 32768 };
 
@@ -85,7 +85,7 @@ void TCinemaFilterTintFX::XML_SerializeCommon(T& f)
 		m_tintColor.b = MAX_TINT_COMPONENT;
 }
 
-inline void TCinemaFilterTintFX::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x103655e0 // Retail initializes an extra formatter temporary before the two calls.
+inline void TCinemaFilterTintFX::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x103655e0
 {
 	TXMLSpecialFX::XML_Serialize(f);
 	XML_SerializeCommon(f);

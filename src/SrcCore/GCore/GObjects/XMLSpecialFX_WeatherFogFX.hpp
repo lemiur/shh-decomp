@@ -36,7 +36,7 @@ inline TXMLSpecialFX* TWeatherFogFX::CreateCopy() // FUNCTION: SHH 0x103680c0
 }
 
 template <class T>
-void TWeatherFogFX::Serialize(T& f)
+inline void TWeatherFogFX::Serialize(T& f)
 {
 	f.XML_Attr("TurbulenceSpeed3", m_Settings.m_TurbulanceSpeed[3]);
 	f.XML_Attr("TurbulenceSpeed2", m_Settings.m_TurbulanceSpeed[2]);
@@ -91,7 +91,7 @@ void TWeatherFogFX::Serialize(T& f)
 	f.XML_Attr("ColorR", m_Settings.m_Color.r);
 }
 
-inline void TWeatherFogFX::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x103674c0 // The formatter expansion reserves 0x48 bytes of stack, retail reserves 0x14.
+inline void TWeatherFogFX::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x103674c0
 {
 	TXMLSpecialFX::XML_Serialize(f);
 	Serialize(f);

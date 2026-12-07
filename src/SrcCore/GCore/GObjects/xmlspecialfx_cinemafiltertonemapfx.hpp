@@ -62,7 +62,7 @@ inline TXMLSpecialFX* TCinemaFilterToneMapFX::CreateCopy() // FUNCTION: SHH 0x10
 }
 
 template <class T>
-void TCinemaFilterToneMapFX::XML_SerializeCommon(T& f)
+inline void TCinemaFilterToneMapFX::XML_SerializeCommon(T& f)
 {
 	f.XML_Attr("ToneMappingDarkThreshold", m_toneMappingDarkThreshold);
 	f.XML_Attr("ToneMappingDarkClamp", m_toneMappingDarkClamp);
@@ -92,7 +92,7 @@ void TCinemaFilterToneMapFX::XML_SerializeCommon(T& f)
 		m_toneMappingDampening = 1.0f;
 }
 
-inline void TCinemaFilterToneMapFX::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10365de0 // The formatter expansion reserves 0x48 bytes of stack, retail reserves 0x2C.
+inline void TCinemaFilterToneMapFX::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10365de0
 {
 	TXMLSpecialFX::XML_Serialize(f);
 	XML_SerializeCommon(f);
