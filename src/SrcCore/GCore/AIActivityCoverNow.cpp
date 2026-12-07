@@ -355,17 +355,17 @@ bool TAIActivityCoverNow::Update() // FUNCTION: SHH 0x106df420
 
 
 
-unsigned int TAIActivityCoverNow::SendCoverOrders() // STUB: SHH 0x106df560 // SLOTS: retail puts it, hNode, pFact, bOrdered at -0x10, -0x14, -0x18, -0x19; no natural names give that order
+unsigned int TAIActivityCoverNow::SendCoverOrders() // FUNCTION: SHH 0x106df560
 {
 
 
 
-
+	TArray<TAI*>::iterator it;
 
 	unsigned int hNode = 0;
-	bool bOrdered = false;
-	TAIWMFact* pFact = 0;
-	for (TArray<TAI*>::iterator it = m_dCoveringAI.Begin(); it != m_dCoveringAI.End(); ++it)
+	bool bOrderGiven = false;
+	TAIWMFact* pWMFact = 0;
+	for (it = m_dCoveringAI.Begin(); it != m_dCoveringAI.End(); ++it)
 	{
 		TAI* pAI = *it;
 
@@ -373,13 +373,13 @@ unsigned int TAIActivityCoverNow::SendCoverOrders() // STUB: SHH 0x106df560 // S
 
 		if (pAI)
 		{
-			bOrdered = false;
+			bOrderGiven = false;
 			hNode = EnRouteToCover(pAI);
 			if (hNode)
 			{
 				if (IsCoverValid(pAI, hNode, m_hKillTarget))
 				{
-					bOrdered = true;
+					bOrderGiven = true;
 					TAITools::ClaimHint(hNode, pAI);
 				}
 				else
@@ -393,14 +393,14 @@ unsigned int TAIActivityCoverNow::SendCoverOrders() // STUB: SHH 0x106df560 // S
 
 
 
-			if (!bOrdered)
+			if (!bOrderGiven)
 			{
-				pFact = FindValidCoverFact(pAI, m_hKillTarget);
-				if (pFact)
+				pWMFact = FindValidCoverFact(pAI, m_hKillTarget);
+				if (pWMFact)
 				{
-					TAITools::ClaimHint(pFact->GetTargetObject(), pAI);
-					IAIHint* pHint = static_cast<IAIHint*>(TAITools::GetObject(pFact->GetTargetObject()));
-					pAI->ProcOrder_UseHint(pHint->GetHintType(), TASK_UseHint, false, (EAIMemoryFactFlag)0, pFact->GetTargetObject());
+					TAITools::ClaimHint(pWMFact->GetTargetObject(), pAI);
+					IAIHint* pHint = static_cast<IAIHint*>(TAITools::GetObject(pWMFact->GetTargetObject()));
+					pAI->ProcOrder_UseHint(pHint->GetHintType(), TASK_UseHint, false, (EAIMemoryFactFlag)0, pWMFact->GetTargetObject());
 
 
 
@@ -408,12 +408,12 @@ unsigned int TAIActivityCoverNow::SendCoverOrders() // STUB: SHH 0x106df560 // S
 
 					AI_DEBUG_MSG(~0u, pAI, "\"ActivityCoverNow\"", TString("Ordered to cover at %d", pHint->GetID()));
 
-					bOrdered = true;
+					bOrderGiven = true;
 				}
 			}
 
 
-			if (!bOrdered)
+			if (!bOrderGiven)
 			{
 				m_dCoveringAI.Erase(it--);
 
