@@ -1018,10 +1018,40 @@ void Mem_LogSequenceGroup(int seqNumber) // FUNCTION: SHH 0x100fe570
 
 }
 
+struct MemReport
+{
+	struct MemGroupStats
+	{
+		int TotalAllocs;
+		int TotalBytes;
+	};
+	const TMemoryCategory* pCategory[256];
+	MemGroupStats GroupStats[MEMORYGROUP_MAX];
+	int NumCategories;
+	int TotalAllocations;
+	int DebugBytesPerAlloc;
+	unsigned int TotalHeapInUse;
+	unsigned int TotalMem;
+	unsigned int TotalMemStolen;
+	unsigned int LargestBlockFree;
+	unsigned int DynamicHeapSize;
+	unsigned int DynamicHeapFree;
+	unsigned int DynamicHeapInUse;
+	unsigned int PersistentHeapSize;
+	unsigned int PersistentHeapFree;
+	unsigned int PersistentHeapInUse;
+};
 
+const unsigned int MaxMemCategoryNum = 256;
 
+static int CompareCategories(const TMemoryCategory* pA, const TMemoryCategory* pB)
+{
+	if (pA->group < pB->group) return -1;
+	if (pA->group > pB->group) return 1;
+	if (pA->current == pB->current) return 0;
+	return (pA->current > pB->current) ? -1 : 1;
+}
 
-// STUB: SHH 0x100fe580 ?Mem_GetAllocationStats@@YAXAAUMemReport@@@Z // Still resolving allocation report aggregation and ordering.
 
 
 
@@ -1053,93 +1083,63 @@ void Mem_LogSequenceGroup(int seqNumber) // FUNCTION: SHH 0x100fe570
 
 
 
+void Mem_GetAllocationStats(MemReport& ReportInfo) // FUNCTION: SHH 0x100fe580
+{
+	ReportInfo.DebugBytesPerAlloc = sizeof(TMemCategoryNode);
+	const TMemoryCategory* pCategory = s_MemCategoryStats.dMemCategory_Buffer;
+	ReportInfo.TotalAllocations = 0;
+	ReportInfo.TotalHeapInUse = 0;
+	ReportInfo.NumCategories = 0;
 
+	for (; pCategory; pCategory = pCategory->pNext)
+	{
+		ReportInfo.TotalHeapInUse += pCategory->current + pCategory->countAllocs * ReportInfo.DebugBytesPerAlloc;
+		ReportInfo.TotalAllocations += pCategory->countAllocs;
+	}
 
+	ReportInfo.DebugBytesPerAlloc = sizeof(TMemCategoryNode); // R36: the original stores the per-allocation overhead a second time
+	for (pCategory = s_MemCategoryStats.dMemCategory_Buffer; pCategory; pCategory = pCategory->pNext)
+	{
 
 
+		ASSERT(ReportInfo.NumCategories < MaxMemCategoryNum);
+		ReportInfo.pCategory[ReportInfo.NumCategories++] = pCategory;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int i = 0; i < ReportInfo.NumCategories - 1; ++i)
+	{
+		for (int j = i + 1; j < ReportInfo.NumCategories; ++j)
+		{
+			const TMemoryCategory* pA = ReportInfo.pCategory[i];
+			const TMemoryCategory* pB = ReportInfo.pCategory[j];
+			if (CompareCategories(pA, pB) > 0)
+			{
+				ReportInfo.pCategory[i] = pB;
+				ReportInfo.pCategory[j] = pA;
+			}
+		}
+	}
+
+
+
+	int group = MEMORYGROUP_MAX;
+	while (group--)
+	{
+		ReportInfo.GroupStats[group].TotalAllocs = 0;
+		ReportInfo.GroupStats[group].TotalBytes = 0;
+		for (int i = 0; i < ReportInfo.NumCategories; ++i)
+		{
+			const TMemoryCategory* pCat = ReportInfo.pCategory[i];
+			if (pCat->current && pCat->group == group)
+			{
+				ReportInfo.GroupStats[group].TotalAllocs += pCat->countAllocs;
+				ReportInfo.GroupStats[group].TotalBytes += pCat->current;
+			}
+		}
+	}
+
+
+}
 
 
 
