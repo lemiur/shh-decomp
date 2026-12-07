@@ -199,4 +199,149 @@ inline void TCylinderBound::XML_Serialize(TXMLPropertyFormatter& f)
 	f.XML_Attr("Radius", m_radius);
 }
 
+#include "StdMathMatrix.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <>
+inline void XML_SerializationDelegate<TMatrix4>(TMatrix4& matrix, TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102e7540
+{
+	f.XML_Element("math:Vector3", matrix.rx, "rx");
+	f.XML_Element("math:Vector3", matrix.ry, "ry");
+	f.XML_Element("math:Vector3", matrix.rz, "rz");
+	f.XML_Element("math:Vector3", matrix.rl, "rl");
+
+	f.XML_Element("math:XVector", matrix.rx);
+	f.XML_Element("math:YVector", matrix.ry);
+	f.XML_Element("math:ZVector", matrix.rz);
+	f.XML_Element("math:LVector", matrix.rl);
+
+	f.XML_Element("math:Right", matrix.rx);
+	f.XML_Element("math:Up", matrix.ry);
+	f.XML_Element("math:Look", matrix.rz);
+	f.XML_Element("math:At", matrix.rl);
+
+	TVector pos;
+	pos.Set(0.0f, 0.0f, 0.0f);
+	f.XML_Element("math:Position", pos);
+	if (pos.IsNonZero()) matrix.rl = pos;
+	TVector rot;
+	rot.Set(0.0f, 0.0f, 0.0f);
+	f.XML_Element("math:Vector3", rot, "xyz");
+	f.XML_Element("math:XYZRotation", rot);
+	if (rot.IsNonZero())
+	{
+		rot *= 0.017453292f;
+		Matrix4Construct(matrix, rot.x, rot.y, rot.z, pos);
+		return;
+	}
+	f.XML_Element("math:Vector3", rot, "xzy");
+	f.XML_Element("math:XZYRotation", rot);
+	if (rot.IsNonZero())
+	{
+		rot *= 0.017453292f;
+		TMatrix3 mXRot, mYRot, mZRot, mRes;
+		Matrix3Construct(mXRot, rot.x, 0.0f, 0.0f);
+		Matrix3Construct(mYRot, 0.0f, rot.y, 0.0f);
+		Matrix3Construct(mZRot, 0.0f, 0.0f, rot.z);
+		mRes = mXRot * mZRot * mYRot;
+		matrix = TMatrix4(mRes, pos);
+		return;
+	}
+	f.XML_Element("math:Vector3", rot, "yxz");
+	f.XML_Element("math:YXZRotation", rot);
+	if (rot.IsNonZero())
+	{
+		rot *= 0.017453292f;
+		TMatrix3 mXRot, mYRot, mZRot, mRes;
+		Matrix3Construct(mXRot, rot.x, 0.0f, 0.0f);
+		Matrix3Construct(mYRot, 0.0f, rot.y, 0.0f);
+		Matrix3Construct(mZRot, 0.0f, 0.0f, rot.z);
+		mRes = mYRot * mXRot * mZRot;
+		matrix = TMatrix4(mRes, pos);
+		return;
+	}
+	f.XML_Element("math:Vector3", rot, "yzx");
+	f.XML_Element("math:YZXRotation", rot);
+	if (rot.IsNonZero())
+	{
+		rot *= 0.017453292f;
+		TMatrix3 mXRot, mYRot, mZRot, mRes;
+		Matrix3Construct(mXRot, rot.x, 0.0f, 0.0f);
+		Matrix3Construct(mYRot, 0.0f, rot.y, 0.0f);
+		Matrix3Construct(mZRot, 0.0f, 0.0f, rot.z);
+		mRes = mYRot * mZRot * mXRot;
+		matrix = TMatrix4(mRes, pos);
+		return;
+	}
+	f.XML_Element("math:Vector3", rot, "zxy");
+	f.XML_Element("math:ZXYRotation", rot);
+	if (rot.IsNonZero())
+	{
+		rot *= 0.017453292f;
+		TMatrix3 mXRot, mYRot, mZRot, mRes;
+		Matrix3Construct(mXRot, rot.x, 0.0f, 0.0f);
+		Matrix3Construct(mYRot, 0.0f, rot.y, 0.0f);
+		Matrix3Construct(mZRot, 0.0f, 0.0f, rot.z);
+		mRes = mZRot * mXRot * mYRot;
+		matrix = TMatrix4(mRes, pos);
+		return;
+	}
+	f.XML_Element("math:Vector3", rot, "zyx");
+	f.XML_Element("math:ZYXRotation", rot);
+	if (rot.IsNonZero())
+	{
+		rot *= 0.017453292f;
+		TMatrix3 mXRot, mYRot, mZRot, mRes;
+		Matrix3Construct(mXRot, rot.x, 0.0f, 0.0f);
+		Matrix3Construct(mYRot, 0.0f, rot.y, 0.0f);
+		Matrix3Construct(mZRot, 0.0f, 0.0f, rot.z);
+		mRes = mZRot * mYRot * mXRot;
+		matrix = TMatrix4(mRes, pos);
+		return;
+	}
+
+
+	TQuat quat;
+	quat.Identity();
+	f.XML_Element("math:Quat", quat);
+
+
+	if (!quat.IsIdentity())
+	{
+		TMatrix3 mRes;
+		mRes = MMatrix3FromQuat(quat);
+		matrix = TMatrix4(mRes, pos);
+		return;
+	}
+	TAxisAngle axisAngle;
+	axisAngle.Set(0.0f, 0.0f, 0.0f, 0.0f);
+	f.XML_Element("math:AxisAngle", axisAngle);
+	if (!axisAngle.IsZero())
+	{
+		// The original reads the element a second time, into a shadowing local.
+		TAxisAngle axisAngle;
+		f.XML_Element("math:AxisAngle", axisAngle);
+		TMatrix3 mRes;
+		mRes = MMatrix3FromQuat(MQuatFromAxisAng(axisAngle));
+		matrix = TMatrix4(mRes, pos);
+	}
+}
+
 #endif

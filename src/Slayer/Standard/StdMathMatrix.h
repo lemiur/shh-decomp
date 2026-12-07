@@ -89,13 +89,13 @@ struct TMatrix3
 	TMatrix3(const TMatrix3& pMat) { rx = pMat.rx; ry = pMat.ry; rz = pMat.rz; }
 	void Multiply(const TMatrix3& pMat1, const TMatrix3& pMat2);
 	TMatrix3& operator*=(const TMatrix3& p);
-	TMatrix3 operator*(const TMatrix3& p) const { TMatrix3 result; Matrix3Mul(&result, this, &p); return result; }
+	TMatrix3 operator*(const TMatrix3& p) const { TMatrix3 result; Matrix3Mul(&result, this, &p); return result; } // FUNCTION: SHH 0x102e8890
 	TVector operator*(const TVector& p) const;
 	void ExtractScale(TVector* pDst);
 	void InsertScale(const TVector& vSrc);
 	static const TMatrix3 IDENTITY;
 };
-inline TMatrix4::TMatrix4(const TMatrix3& pMat, const TVector& pLoc)
+inline TMatrix4::TMatrix4(const TMatrix3& pMat, const TVector& pLoc) // FUNCTION: SHH 0x102e8940
 {
 	rx = pMat.rx;
 	ry = pMat.ry;

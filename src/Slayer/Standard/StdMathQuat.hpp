@@ -1,9 +1,9 @@
 #ifndef STDMATHQUAT_HPP
 #define STDMATHQUAT_HPP
 
-inline bool TQuat::IsIdentity() const
+inline bool TQuat::IsIdentity() const // FUNCTION: SHH 0x102e8a00
 {
-	return x == 0.0f && y == 0.0f && z == 0.0f && w == 1.0f;
+	return MAbs(x) < 0.0001f && MAbs(y) < 0.0001f && MAbs(z) < 0.0001f;
 }
 
 inline TQuat TQuat::operator*(float s) const

@@ -276,7 +276,7 @@ __declspec(align(16)) struct TVector4
 	bool Compare(const TVector4& v, float fEpsilon) const;
 	TVector4& operator*=(float pMul);
 	TVector4 operator*(float pMul) const;
-	TVector4 operator+(const TVector4& pSrc) const; void SetZeroed(const TVector& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; w = 0.0f; } float operator^(const TVector4& pSrc) const;
+	TVector4 operator+(const TVector4& pSrc) const; void SetZeroed(const TVector& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; w = 0.0f; } float operator^(const TVector4& pSrc) const; bool IsZero() const;
 };
 
 inline TVector4& TVector4::operator*=(float pMul) // FUNCTION: SHH 0x1007b700
@@ -296,6 +296,11 @@ inline TVector4 TVector4::operator*(float pMul) const
 inline TVector4 TVector4::operator+(const TVector4& pSrc) const
 {
 	return TVector4(x + pSrc.x, y + pSrc.y, z + pSrc.z, w + pSrc.w);
+}
+
+inline bool TVector4::IsZero() const // FUNCTION: SHH 0x102e87f0
+{
+	return x == 0.0 && y == 0.0 && z == 0.0 && w == 0.0;
 }
 
 inline float TVector4::operator^(const TVector4& pSrc) const // FUNCTION: SHH 0x108cc0c0
