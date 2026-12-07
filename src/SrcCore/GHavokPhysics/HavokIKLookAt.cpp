@@ -90,14 +90,14 @@ void hkVector4::setMul4(const hkVector4& a, const hkVector4& b) // FUNCTION: SHH
 	m_quad.m128_f32[3] = a.m_quad.m128_f32[3] * b.m_quad.m128_f32[3];
 }
 
-void hkVector4::addMul4(float r, const hkVector4& a) // FUNCTION: SHH 0x10f90880
-{
-	const float s = r;
-	m_quad.m128_f32[0] += s * a.m_quad.m128_f32[0];
-	m_quad.m128_f32[1] += s * a.m_quad.m128_f32[1];
-	m_quad.m128_f32[2] += s * a.m_quad.m128_f32[2];
-	m_quad.m128_f32[3] += s * a.m_quad.m128_f32[3];
-}
+// FUNCTION: SHH 0x10f90880 ?addMul4@hkVector4@@QAEXMABV1@@Z
+
+
+
+
+
+
+
 
 void hkVector4::addMul4(const hkVector4& a, const hkVector4& b) // FUNCTION: SHH 0x10f90970
 {
@@ -141,12 +141,12 @@ void hkVector4::setAddMul4(const hkVector4& a, const hkVector4& b, const hkVecto
 	m_quad.m128_f32[3] = a.m_quad.m128_f32[3] + b.m_quad.m128_f32[3] * c.m_quad.m128_f32[3];
 }
 
-void hkVector4::setCross(const hkVector4& a, const hkVector4& b) // FUNCTION: SHH 0x10f90b50
-{
-	float x = a(1) * b(2) - a(2) * b(1);
-	float y = a(2) * b(0) - a(0) * b(2);
-	float z = a(0) * b(1) - a(1) * b(0);
-	set(x, y, z, 0.0f);
-}
+// FUNCTION: SHH 0x10f90b50 ?setCross@hkVector4@@QAEXABV1@0@Z
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x10f90d30 ?GetBoneParentIndex@THavokSkeletonInst@HavokAnimationAPI@@QAEHH@Z

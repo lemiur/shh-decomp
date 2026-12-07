@@ -419,14 +419,14 @@ template physics::TRigidBody* const& TArray<physics::TRigidBody*>::At(int)const 
 
 
 
-void hkMatrix3::setIdentity() // STUB: SHH 0x10224510 // The diagonal writes agree. The retail frame includes the zeroing temporaries.
-{
-	setZero();
-	const float one = 1.0f;
-	(*this)(0, 0) = one;
-	(*this)(1, 1) = one;
-	(*this)(2, 2) = one;
-}
+// STUB: SHH 0x10224510 ?setIdentity@hkMatrix3@@QAEXXZ // The diagonal writes agree. Retail reserves 4 more bytes of the zeroing temporaries than our setZero body does.
+
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x102245a0
 
