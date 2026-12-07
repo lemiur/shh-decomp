@@ -595,7 +595,7 @@ bool IAIHint::DisatisfiesVariables(TAI* pAI) // FUNCTION: SHH 0x106af610
 
 
 
-bool IAIHint::ValidForCharacter(ICharacter* pCharacter) // STUB: SHH 0x106af630 // Retail copies the inline TArray::Erase(T*) argument into a slot (18 bytes); everything else matches.
+bool IAIHint::ValidForCharacter(ICharacter* pCharacter) // FUNCTION: SHH 0x106af630
 {
 
 
@@ -631,8 +631,8 @@ bool IAIHint::ValidForCharacter(ICharacter* pCharacter) // STUB: SHH 0x106af630 
 		IObject* pObject = TGO::GetObject(*it, false);
 		if (!pObject || TAITools::ObjectIsDead(*it))
 		{
-			m_dCharactersUsingNode.Erase(it);
-			it--;
+			m_dCharactersUsingNode.Erase(it--);
+
 		}
 	}
 
@@ -666,7 +666,7 @@ bool IAIHint::ValidForCharacter(ICharacter* pCharacter) // STUB: SHH 0x106af630 
 		factAvoidQuery.SetKnowledgeType(KNOWLEDGE_AvoidNode, 1.0f);
 		factAvoidQuery.SetTargetObject(GetID(), 1.0f);
 		TAIWMFact* pFact = pCharacter->GetAI()->GetWorkingMemory()->FindWMFact(factAvoidQuery);
-		if (pFact && pFact->IsSet(TAIWMFact::FACTMASK_Time) && pFact->GetTime() != 0.0 && pFact->GetTime() > TAITools::GetElapsedTime())
+		if (pFact && pFact->IsSet(TAIWMFact::FACTMASK_Time) && (pFact->GetTime() == 0.0 || pFact->GetTime() > TAITools::GetElapsedTime()))
 
 			return false;
 	}

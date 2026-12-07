@@ -1,3 +1,5 @@
+// include: c:\slayer\PC
+#include "Slayer\standard\TXMLPropertyFormatter.h"
 #include "SHV_SHELL_PopupMessage.h"
 #include "StdDynArray.hpp"
 #include "../../SrcCore/GCore/UIScreenItems.h"
@@ -7,10 +9,8 @@
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "GO.h"
-
 // GLOBAL: SHH 0x118f9344
 const char* UI_POPUP_MESSAGE_STATES[] = { "Confirmed", "Denied", NULL };
-
 // GLOBAL: SHH 0x118f93bc
 const char* UI_POPUP_MESSAGE_TYPES[] = { "Automatic", "Confirmation", "Decision", NULL };
 
@@ -548,7 +548,7 @@ void _UI::TUIControllerPopupMessageTrigger::Trigger(_UI::TUIElement* pCaller) //
 // FUNCTION: SHH 0x10db94f0 ?MoveToNewBuffer@?$TArray@PAUTPopupMessageData@@@@AAEXXZ
 // FUNCTION: SHH 0x10db95a0 ?SetAllocLength@?$TArray@PAUTPopupMessageData@@@@QAEXH@Z
 // FUNCTION: SHH 0x10db9750 ?Allocate@?$TArray@PAUTPopupMessageData@@@@CAPAPAUTPopupMessageData@@H@Z
-// STUB: SHH 0x10db7b00 static ValidateName
+// FUNCTION: SHH 0x10db7b00 static ValidateName
 
 template TArray<TPopupMessageData*>::TArray();
 template TArray<TPopupMessageData*>::~TArray();

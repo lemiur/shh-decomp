@@ -488,12 +488,12 @@ bool TAIActivityBrawl::VerifyFightOwners() // FUNCTION: SHH 0x106de080
 
 
 
-void TAIActivityBrawl::NotifyFightOwners() // STUB: SHH 0x106de170 // Frame 0x3c vs retail 0x38 (unused [ebp-0x1c] between dMembers.Length() and GetBrain()).
+void TAIActivityBrawl::NotifyFightOwners() // FUNCTION: SHH 0x106de170
 {
 	const TArray<TAI*>& dMembers = m_pSquad->GetSquadMembers();
 	for (unsigned int i = 0; i < (unsigned int)dMembers.Length(); ++i)
 	{
-		TAI* pAI = dMembers.At(i);
+		TAI* pAI = dMembers[i];
 		if (pAI)
 		{
 			if (IStandard->base.pIF->pDynamicParams->armageddon)

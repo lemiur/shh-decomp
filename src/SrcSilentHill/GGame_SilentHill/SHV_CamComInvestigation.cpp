@@ -1,3 +1,5 @@
+// include: c:\slayer\PC
+#include "Slayer\standard\TXMLPropertyFormatter.h"
 #include "SHV_CamComInvestigation.h"
 #include "StdDynArray.hpp"
 #include "TXMLPropertyFormatter.hpp"
@@ -14,8 +16,6 @@
 #include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
 #include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
 #include "../../Slayer/Standard/StdMathMatrix.h"
-
-
 
 
 
@@ -271,4 +271,4 @@ void TCamComInvestigation::RestoreFlashlight() // FUNCTION: SHH 0x10d2a1b0
 
 // FUNCTION: SHH 0x10d2a7d0 ??_GTCamComInvestigation@@UAEPAXI@Z // Body requires reconstruction. 
 
-// STUB: SHH 0x10d2a1e0 static ValidateName // Assertion file-path spelling differs from retail.
+// FUNCTION: SHH 0x10d2a1e0 static ValidateName

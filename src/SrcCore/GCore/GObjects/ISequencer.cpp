@@ -140,9 +140,9 @@ void ISequencer_x::Tick(const TGTickParams& params) // FUNCTION: SHH 0x104db1c0
 	}
 }
 
-void ISequencer_x::TriggerSet(int iScan) // STUB: SHH 0x104db410
+void ISequencer_x::TriggerSet(int iScan) // FUNCTION: SHH 0x104db410
 {
-	TArray<IInstancePtr<IObject> >& dObjects = dReference.At(iScan).dObjects;
+	TArray<IInstancePtr<IObject> >& dObjects = dReference[iScan].dObjects;
 	TArray<int>& dObjects_safe = dReference.At(iScan).dObjects_safe;
 	for (int i = 0; i < dObjects_safe.Length(); i++)
 	{

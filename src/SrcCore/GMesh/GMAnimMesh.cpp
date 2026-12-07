@@ -190,7 +190,7 @@ void TAnimSlot::OnMapUnload() // FUNCTION: SHH 0x10bed920 // Awaiting byte verif
 
 
 #define MAX_BONE_COUNT 512
-void TAnimSlot::SetFullBoneGroup(TGMAnimMesh* pMesh, TArray<TAnimSlot>& dSlots) // STUB: SHH 0x10beda00 // 931/931 B (95.8%): 4-byte temp slot shift after TArray<float>(boneCount, 1.0f).
+void TAnimSlot::SetFullBoneGroup(TGMAnimMesh* pMesh, TArray<TAnimSlot>& dSlots) // FUNCTION: SHH 0x10beda00
 {
 	if (m_boneGroupId == -2)
 	{
@@ -201,7 +201,7 @@ void TAnimSlot::SetFullBoneGroup(TGMAnimMesh* pMesh, TArray<TAnimSlot>& dSlots) 
 		TArray<int> boneIndices(boneCount);
 		for (int bi = 0; bi < boneCount; ++bi)
 		{
-			boneIndices.At(bi) = bi;
+			boneIndices[bi] = bi;
 		}
 
 		TArray<float> boneWeights(boneCount, 1.0f);

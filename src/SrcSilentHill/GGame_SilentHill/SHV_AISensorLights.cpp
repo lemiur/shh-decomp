@@ -215,7 +215,7 @@ bool TAISensorLights::UpdateSensor() // FUNCTION: SHH 0x10dfa930
 
 
 
-void TAISensorLights::FilterLights(TArray<IObject *>& dList) // STUB: SHH 0x10dfaf70 // Known TArray::Erase(T*) parameter-spill wall (LESSONS.md #8)
+void TAISensorLights::FilterLights(TArray<IObject *>& dList) // FUNCTION: SHH 0x10dfaf70
 {
 	TVector vMyEyePos = TGO::GetEyeLocation(m_pAI->GetCharacter());
 
@@ -227,8 +227,8 @@ void TAISensorLights::FilterLights(TArray<IObject *>& dList) // STUB: SHH 0x10df
 		{
 			if ((pLight->managerFlags & MANAGERFLAG_UNK8) == 0)
 			{
-				dList.Erase(it);
-				--it;
+				dList.Erase(it--);
+
 			}
 			else
 			{
@@ -237,8 +237,8 @@ void TAISensorLights::FilterLights(TArray<IObject *>& dList) // STUB: SHH 0x10df
 				const TVector& vLightPos = pLight->Mtx_GetPosition();
 				if (!TAITools::TargetVisibleFrom(m_pAI, &vMyEyePos, &vLightPos, 0, 0))
 				{
-					dList.Erase(it);
-					--it;
+					dList.Erase(it--);
+
 				}
 			}
 		}
