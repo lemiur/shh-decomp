@@ -2217,3 +2217,28 @@ template void TArray<TScrWatch>::Erase(TScrWatch*, TScrWatch*);
 template void TScriptState_precision<char_script_Alex>::ExecuteNavigation(float);
 // FUNCTION: SHH 0x108ccf30 ?ExecuteMoves@?$TScriptState_stalk@Uchar_script_Alex@@@@UAEXM@Z
 template void TScriptState_stalk<char_script_Alex>::ExecuteMoves(float);
+
+// X360 home scripttimer.h:19. Retail calls it out of line from ScriptTimer.cpp and AlexFlashlightVariables, so no includer sees a body; the PC map gives its copy to this object.
+ScriptTimer::ScriptTimer(int i) // FUNCTION: SHH 0x108d41c0
+{
+	time = TTickTime::TicksToTime(i);
+	ticks = TTickTime::TimeToTicks(time);
+}
+
+// X360 home scriptcharacter.h:515. char_script_BaseCharacter::InitLocals calls it out of line; the PC map gives its copy to this object.
+void scripting::TScriptCharacter::InitLocals() // FUNCTION: SHH 0x108d2410
+{
+	damageScale = 1.0f;
+	stalkTarget = 0;
+	animControlSpeed = 0.0f;
+	turnPercent = 0.0f;
+	impactSpeed = -1.0f;
+	bOnSolidGround = false;
+	bOnSlopingGround = false;
+	isStunned = false;
+	isDead = false;
+	fallingMode = 1;
+	iSkipTicks = 0;
+	wallSplat = 0;
+	imsReturnSeq = -1;
+}
