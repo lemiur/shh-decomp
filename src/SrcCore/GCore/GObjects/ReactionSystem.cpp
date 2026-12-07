@@ -9,7 +9,7 @@
 #include <stdio.h>
 typedef short Sshort;
 typedef unsigned char Byte;
-
+// include: c:\slayer\PC
 // GLOBAL: SHH 0x11a9fe68
 static char g_szBuffer[1024];
 // GLOBAL: SHH 0x11aa0268
@@ -21,7 +21,7 @@ static inline bool EqualsI(const TString& str1, const char* str2) { return StrIC
 #include "IFXHandleManager.h"
 #include "HitLocations.h"
 unsigned int MoveCondition_Get(const char* pName);
-
+#include "Slayer/standard/StdBitField.h"
 enum { LONG_UNSET = 0x600df00d, SHORT_UNSET = 0xf00d };
 enum { TABLEENTRY_NOT_USED = -1, TABLEENTRY_IS_MANDATORY = -2, TABLEENTRY_IS_OPTIONAL = -3 };
 
@@ -2537,3 +2537,5 @@ void TReactionTable::Term() // FUNCTION: SHH 0x1070cc40
 
 // FUNCTION: SHH 0x10713410 ??$UninitializedCopy@PAUTReactionRule@@PAU1@@opt@@YAXPAUTReactionRule@@00@Z
 // FUNCTION: SHH 0x10713dc0 ??$Move@PAUTReactionRule@@PAU1@@opt@@YAXPAUTReactionRule@@00@Z
+// FUNCTION: SHH 0x1070ffb0 ?Unset@?$TBitField@$0GA@@@QAEXI@Z
+template void TBitField<96>::Unset(unsigned int);
