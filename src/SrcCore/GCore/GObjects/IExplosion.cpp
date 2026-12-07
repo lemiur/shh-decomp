@@ -242,7 +242,7 @@ void IExplosion::Trigger() // FUNCTION: SHH 0x10358bb0 // Verify the matrix copy
 }
 
 
-void IExplosion::Explode() // STUB: SHH 0x10358c20 // frame and code equal; retail expands the TMatrix3 copy ctor in the second rotation (inline budget)
+void IExplosion::Explode() // FUNCTION: SHH 0x10358c20
 {
 	SetManagerFlags(managerFlags | MANAGERFLAG_UNK8);
 	m_active = true;
@@ -274,7 +274,7 @@ void IExplosion::Explode() // STUB: SHH 0x10358c20 // frame and code equal; reta
 					orientation = TRotation(TVector::UNITX, m_props.m_fxRotationOffset.x).ToMatrix() * orientation;
 				if (m_props.m_fxRotationOffset.z != 0.0f)
 					orientation = TRotation(TVector::UNITZ, m_props.m_fxRotationOffset.z).ToMatrix() * orientation;
-				transform.Set(orientation, Mtx_GetWorld().GetTranslation());
+				transform.Set(orientation, Mtx_GetWorld().rl);
 			}
 			pHandle->SetPosition(transform);
 			pHandle->ProcEvent(TFXEvent(PEM_TRIGGER));
@@ -284,7 +284,7 @@ void IExplosion::Explode() // STUB: SHH 0x10358c20 // frame and code equal; reta
 	if (m_props.mSound.IsValid())
 		m_props.mSound.Play();
 
-	m_pReaction->m_attackerWorldPoint = Mtx_GetWorld().GetTranslation();
+	m_pReaction->m_attackerWorldPoint = Mtx_GetWorld().rl;
 
 	UnGhost();
 }
