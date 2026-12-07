@@ -276,9 +276,9 @@ public:
 	virtual ~ILensFlare(); // ilensflare.cpp:1138
 	void Cleanup(); // ilensflare.cpp:1143
 	TMatrix4 GetInterpolatedMatrix(int ii); // ilensflare.cpp:1253
-	int GetLensFlareCount(); // ilensflare.h:286
+	int GetLensFlareCount() { return m_nQuantity; } // ilensflare.h:286
 	void SetLensFlare(TLensFlare* pLensFlare); // ilensflare.cpp:1153
-	TLensFlare* GetLensFlare(); // ilensflare.h:290
+	TLensFlare* GetLensFlare() { return m_pLensFlare; } // ilensflare.h:290
 	virtual bool Init(); // ilensflare.cpp:1271
 	virtual void SlayEd_Init(); // ilensflare.cpp:1207
 	virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList); // ilensflare.cpp:1217
@@ -289,7 +289,7 @@ public:
 	virtual void Prop_Serialize(); // ilensflare.cpp:1356
 	static bool Init_Pool(TFXParticleBasic*& pPool, int nCount); // ilensflare.cpp:1164
 	bool IsLockedToWorld();
-	TRGBA GetWashoutColor(); // ilensflare.h:315
+	TRGBA GetWashoutColor() { return m_washOutColor; } // ilensflare.h:315
 	bool m_bSerializeOut;
 };
 

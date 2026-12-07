@@ -1373,56 +1373,56 @@ void ILightEffectsManager::FadeOut(const float& time) // FUNCTION: SHH 0x107bf6f
 
 
 
+bool ILightEffectsManager::SlayEd_BorrowData(IObject* pObject) // STUB: SHH 0x107bf750 // Retail calls TVector::operator- out of line (caller budget) and expands the TRGBA copy in GetWashoutColor; ours expands operator- and then calls the TRGBA copy.
+{
+	ILightEffect* pEffect = rtti_cast<ILightEffect>(pObject);
+	if (pEffect)
+	{
+		if (pEffect->Hier_GetParent() || !pEffect->m_bSerializeOutLightFX)
+			return false;
 
+		for (int i = pEffect->m_dLightEffects.Length() - 1; i >= 0; i--)
+		{
+			bool bFound = false;
+			for (int j = m_dLightEffectTemplates.Length() - 1; j >= 0; j--)
+			{
+				if (m_dLightEffectTemplates.At(j).m_strTemplateName == pEffect->m_dLightEffects.At(i).m_templateName)
+				{
+					bFound = true;
+					break;
+				}
+			}
 
+			if (!bFound)
+				return false;
 
+			pEffect->m_dLightEffects.At(i).m_offset = pEffect->m_dLightEffects.At(i).m_offset + (pEffect->Mtx_GetWorld().rl - Mtx_GetWorld().rl);
+			pEffect->m_dLightEffects.At(i).m_bUseOffset = true;
+			m_dLightEffects.Add(pEffect->m_dLightEffects.At(i));
+		}
+		return true;
+	}
 
+	ILensFlare* pLensFlare = rtti_cast<ILensFlare>(pObject);
+	if (pLensFlare)
+	{
+		if (pLensFlare->Hier_GetParent() || !pLensFlare->m_bSerializeOut)
+			return false;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		for (int i = pLensFlare->GetLensFlareCount() - 1; i >= 0; i--)
+		{
+			TLensFlareStripped newFlare;
+			newFlare.m_color = pLensFlare->GetWashoutColor();
+			newFlare.m_flare = *pLensFlare->GetLensFlare();
+			TArray<TLensFlareStripped>& dFlares = m_dLensFlares;
+			dFlares.Add(newFlare);
+			TLensFlareStripped& flare = dFlares.At(dFlares.Length() - 1);
+			flare.m_flare.UpdatePosition(pLensFlare->Mtx_GetWorld());
+		}
+		return true;
+	}
+	return false;
+}
 
 
 
@@ -1727,7 +1727,7 @@ template IInstance* TScriptDefTemplate<ILightEffect>::CreateDefaultInstance();
 
 
 
-// STUB: SHH 0x107bf750 ?SlayEd_BorrowData@ILightEffectsManager@@UAE_NPAUIObject@@@Z // The native light-effect lifecycle or renderer body has not been reconstructed.
+
 // FUNCTION: SHH 0x107c1870 ??_ETInstRenderDataLightFan@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x107c2350 ??$Prop_AddInstPtr@UILightEffectsManager@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$IInstancePtr@UILightEffectsManager@@@@G@Z
