@@ -1,6 +1,6 @@
 #ifndef RNDREFLECTIONAGENT_H
 #define RNDREFLECTIONAGENT_H
-
+#include <new>
 #include "RndAgent.h"
 #include "RndConvexHull.h"
 #include "../../../Standard/StdMem_Track.h"
@@ -15,7 +15,7 @@ struct TRndReflectionPlaneSectorInfo
 	TRndReflectionPlane* m_pReflectionPlane;
 	TPlane* m_pPlanes;
 	TRndConvexHull m_convexHull;
-	~TRndReflectionPlaneSectorInfo() // STUB: SHH 0x111273a0 // VC8 emits an exception-unwind frame around the plane array free.
+	~TRndReflectionPlaneSectorInfo() // FUNCTION: SHH 0x111273a0
 	{
 		if (m_pPlanes)
 		{

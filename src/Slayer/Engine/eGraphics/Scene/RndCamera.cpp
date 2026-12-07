@@ -3,7 +3,7 @@
 #include "../../../Standard/StdDynArray.hpp"
 #include "../system/RndDisplayManager.h"
 #include "../system/RndMemory.h"
-
+// path: Slayer\Engine\eGraphics\scene\RndCamera.cpp
 TRndCamera* TRndCamera::s_pCurrentCamera; // GLOBAL: SHH 0x11e06b94
 int TRndCamID::s_id; // GLOBAL: SHH 0x11e06b98
 static TArray<TRndCamera*> s_deferredCameraDeleteList; // GLOBAL: SHH 0x11e06b9c
