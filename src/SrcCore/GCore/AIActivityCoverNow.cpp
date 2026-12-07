@@ -355,7 +355,7 @@ bool TAIActivityCoverNow::Update() // FUNCTION: SHH 0x106df420
 
 
 
-unsigned int TAIActivityCoverNow::SendCoverOrders() // STUB: SHH 0x106df560
+unsigned int TAIActivityCoverNow::SendCoverOrders() // STUB: SHH 0x106df560 // SLOTS: retail puts it, hNode, pFact, bOrdered at -0x10, -0x14, -0x18, -0x19; no natural names give that order
 {
 
 
@@ -368,57 +368,58 @@ unsigned int TAIActivityCoverNow::SendCoverOrders() // STUB: SHH 0x106df560
 	for (TArray<TAI*>::iterator it = m_dCoveringAI.Begin(); it != m_dCoveringAI.End(); ++it)
 	{
 		TAI* pAI = *it;
-		if (!pAI)
+
+
+
+		if (pAI)
 		{
-			continue;
-		}
-		bOrdered = false;
-
-
-
-
-		hNode = EnRouteToCover(pAI);
-		if (hNode)
-		{
-			if (IsCoverValid(pAI, hNode, m_hKillTarget))
+			bOrdered = false;
+			hNode = EnRouteToCover(pAI);
+			if (hNode)
 			{
-				bOrdered = true;
-				TAITools::ClaimHint(hNode, pAI);
+				if (IsCoverValid(pAI, hNode, m_hKillTarget))
+				{
+					bOrdered = true;
+					TAITools::ClaimHint(hNode, pAI);
+				}
+				else
+				{
+					ClearCoverTasks(pAI);
+				}
 			}
-			else
+
+
+
+
+
+
+			if (!bOrdered)
 			{
-				ClearCoverTasks(pAI);
+				pFact = FindValidCoverFact(pAI, m_hKillTarget);
+				if (pFact)
+				{
+					TAITools::ClaimHint(pFact->GetTargetObject(), pAI);
+					IAIHint* pHint = static_cast<IAIHint*>(TAITools::GetObject(pFact->GetTargetObject()));
+					pAI->ProcOrder_UseHint(pHint->GetHintType(), TASK_UseHint, false, (EAIMemoryFactFlag)0, pFact->GetTargetObject());
+
+
+
+
+
+					AI_DEBUG_MSG(~0u, pAI, "\"ActivityCoverNow\"", TString("Ordered to cover at %d", pHint->GetID()));
+
+					bOrdered = true;
+				}
 			}
-		}
 
 
-
-
-		if (!bOrdered)
-		{
-			pFact = FindValidCoverFact(pAI, m_hKillTarget);
-			if (pFact)
+			if (!bOrdered)
 			{
-				TAITools::ClaimHint(pFact->GetTargetObject(), pAI);
-				IAIHint* pHint = static_cast<IAIHint*>(TAITools::GetObject(pFact->GetTargetObject()));
-				pAI->ProcOrder_UseHint(pHint->GetHintType(), TASK_UseHint, false, (EAIMemoryFactFlag)0, pFact->GetTargetObject());
+				m_dCoveringAI.Erase(it--);
 
-				AI_DEBUG_MSG(~0u, pAI, "\"ActivityCoverNow\"", TString("Ordered to cover at %d", pHint->GetID()));
-
-				bOrdered = true;
 			}
-		}
-
-
-
-		if (!bOrdered)
-		{
-			m_dCoveringAI.Erase(it);
-			--it;
 		}
 	}
-
-
 
 
 
@@ -437,7 +438,7 @@ unsigned int TAIActivityCoverNow::SendCoverOrders() // STUB: SHH 0x106df560
 
 
 
-unsigned int TAIActivityCoverNow::ClearCompleted() // STUB: SHH 0x106df780
+unsigned int TAIActivityCoverNow::ClearCompleted() // FUNCTION: SHH 0x106df780
 {
 
 
@@ -445,39 +446,38 @@ unsigned int TAIActivityCoverNow::ClearCompleted() // STUB: SHH 0x106df780
 	for (TArray<TAI*>::iterator it = m_dCoveringAI.Begin(); it != m_dCoveringAI.End(); ++it)
 	{
 		TAI* pAI = *it;
-		if (!pAI)
-			continue;
-
-		unsigned int hCover = GetCurrentCoverNode(pAI, true);
-		if (hCover && IsCoverValid(pAI, hCover, m_hKillTarget))
+		if (pAI)
 		{
-			AI_DEBUG_MSG(4, pAI, "Activity", TString("CoverNow: AI %d reached cover", TAITools::GetAIObjectID(pAI)));
-
-			m_dCoveringAI.Erase(it);
-			--it;
-		}
-		else
-		{
-			TAIWMFact factQuery;
-			factQuery.SetFactType(FACT_Task, 1.0f);
-			factQuery.SetTaskType(TASK_UseHint, 1.0f);
-			factQuery.SetHintType(HINTTYPE_CoverPoint, 1.0f);
-			TAIWMFact* pFact = pAI->GetWorkingMemory()->FindWMFact(factQuery);
-			if (!pFact)
+			unsigned int hCover = GetCurrentCoverNode(pAI, true);
+			if (hCover && IsCoverValid(pAI, hCover, m_hKillTarget))
 			{
 
-				AI_DEBUG_MSG(4, pAI, "Activity", TString("CoverNow: AI apparently cancelled cover.", TAITools::GetAIObjectID(pAI)));
+				AI_DEBUG_MSG(4, pAI, "Activity", TString("CoverNow: AI %d reached cover", TAITools::GetAIObjectID(pAI)));
 
-				m_dCoveringAI.Erase(it);
-				--it;
+				m_dCoveringAI.Erase(it--);
+			}
+			else
+			{
+
+
+				TAIWMFact factQuery;
+				factQuery.SetFactType(FACT_Task, 1.0f);
+				factQuery.SetTaskType(TASK_UseHint, 1.0f);
+				factQuery.SetHintType(HINTTYPE_CoverPoint, 1.0f);
+				TAIWMFact* pFact = pAI->GetWorkingMemory()->FindWMFact(factQuery);
+				if (!pFact)
+				{
+
+					AI_DEBUG_MSG(4, pAI, "Activity", TString("CoverNow: AI apparently cancelled cover.", TAITools::GetAIObjectID(pAI)));
+
+					m_dCoveringAI.Erase(it--);
+				}
 			}
 		}
 	}
 
-
 	return m_dCoveringAI.Length();
 }
-
 
 
 
@@ -598,7 +598,7 @@ bool TAIActivityCoverNow::ValidParticipantsRemain() // FUNCTION: SHH 0x106dfe40
 
 
 
-void TAIActivityCoverNow::ClearDeadMembers() // STUB: SHH 0x106dfe60
+void TAIActivityCoverNow::ClearDeadMembers() // FUNCTION: SHH 0x106dfe60
 {
 	if (m_hKillTarget && TAITools::ObjectIsDead(m_hKillTarget))
 	{
@@ -610,13 +610,13 @@ void TAIActivityCoverNow::ClearDeadMembers() // STUB: SHH 0x106dfe60
 		TAI* pAI = *it;
 		if (TAITools::CharacterIsDead(pAI->m_pCharacter))
 		{
-			m_dCoveringAI.Erase(it);
-			--it;
+			m_dCoveringAI.Erase(it--);
+
 		}
-		else if (pAI->m_pCharacter->IsHordeManaged())
+		else if (pAI->m_pCharacter->Ghosted())
 		{
-			m_dCoveringAI.Erase(it);
-			--it;
+			m_dCoveringAI.Erase(it--);
+
 		}
 	}
 }
