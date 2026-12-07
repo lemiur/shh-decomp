@@ -1,4 +1,4 @@
-#include "RndModel.h"
+#include "RndModel.hpp"
 #include "RndGeometry.h"
 #include "../system/RndCameraState.hpp"
 #include "../system/rndDeviceManager.h"
@@ -2312,7 +2312,7 @@ inline float CalcLODScale(TRndStaticRenderable* pRenderable, const TMatrix4& cam
 
 void TRndModel::CalculateLODAndBlendScale(const TMatrix4& camMtx, const float verticalScale) // STUB: SHH 0x11057210 // The LOD calculation is present. The mesh accessors and transform locals differ in retail.
 {
-	if (!(m_stateFlags & 4) && m_lodBitField != static_cast<unsigned int>(-1))
+	if (!IsGhosted() && m_lodBitField != static_cast<unsigned int>(-1))
 	{
 		float modelScale = CalcLODScale(this, camMtx, verticalScale);
 		unsigned int numMeshes = GetNumMeshes();
@@ -2536,7 +2536,7 @@ void TRndModel::AddAndRemoveStateFlag(unsigned int addFlag, unsigned int removeF
 
 }
 
-void TRndModel::VisualHint_Light(const TRndLight* pLight, TRndProjectorLightShaderConstants* pProjectorConstants) // STUB: SHH 0x110576c0 // Body is 324/324 bytes identical except retail frame is 0x2c bytes larger (0x60 vs 0x34).
+void TRndModel::VisualHint_Light(const TRndLight* pLight, TRndProjectorLightShaderConstants* pProjectorConstants) // FUNCTION: SHH 0x110576c0
 {
 	TRndSMData eyeMask(0);
 	eyeMask.SetBit(127);
