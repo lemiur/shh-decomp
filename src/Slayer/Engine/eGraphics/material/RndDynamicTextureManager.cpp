@@ -303,15 +303,15 @@ void TRndDynamicTextureManager::OnMapUnload() // FUNCTION: SHH 0x1106b7e0
 // FUNCTION: SHH 0x1106baa0 ??1TRndDynamicTexture@@AAE@XZ
 // FUNCTION: SHH 0x1106bb70 ??0TRndDynamicTexturePool@@QAE@W4TRndDynamicTextureFormat@@_NI@Z
 // FUNCTION: SHH 0x1106bd20 ??1TProcTextureNode@@QAE@XZ
-// STUB: SHH 0x1106bea0 ?Deallocate@TRndDynamicTexturePool@@QAEXXZ // Recover pool-node teardown and framebuffer ownership.
+// FUNCTION: SHH 0x1106bea0 ?Deallocate@TRndDynamicTexturePool@@QAEXXZ
 // FUNCTION: SHH 0x1106c0a0 ?RemoveFromFreeList@TRndDynamicTexturePool@@AAEXPAUTProcTextureNode@@@Z
 // FUNCTION: SHH 0x1106c120 ?RemoveFromList@TRndDynamicTexturePool@@AAEXPAUTProcTextureNode@@@Z
 // FUNCTION: SHH 0x1106c250 ?RemoveFromUsedList@TRndDynamicTexturePool@@AAEXPAUTProcTextureNode@@@Z
 // FUNCTION: SHH 0x1106c2d0 ??0TRndDynamicTexture@@AAE@PAUTRndTexture@@W4TRndDynamicTextureType@@@Z // Recover the constructor's resource ownership initialization frame.
 // STUB: SHH 0x1106c3d0 ?AcquireTexture@TRndDynamicTexturePool@@QAEPAUTRndDynamicTexture@@PAU2@@Z // Recover the pool lookup's inline frame and node selection.
 // STUB: SHH 0x1106c590 ?CreateInternalTexture@TRndDynamicTexturePool@@AAEPAUTRndTexture@@W4TRndDynamicTextureFormat@@@Z // Recover internal texture descriptor initialization and creation flags.
-// STUB: SHH 0x1106c760 ?CreateNewNode@TRndDynamicTexturePool@@AAEPAUTProcTextureNode@@PAUTRndTexture@@_NW4TRndDynamicTextureMaskChannel@@@Z // Recover the node construction temporary and allocation frame.
-// STUB: SHH 0x1106c840 ??0TProcTextureNode@@QAE@PAUTRndTexture@@_NW4TRndDynamicTextureMaskChannel@@@Z // Recover mask-channel initialization and node resource lifetime.
+// FUNCTION: SHH 0x1106c760 ?CreateNewNode@TRndDynamicTexturePool@@AAEPAUTProcTextureNode@@PAUTRndTexture@@_NW4TRndDynamicTextureMaskChannel@@@Z
+// FUNCTION: SHH 0x1106c840 ??0TProcTextureNode@@QAE@PAUTRndTexture@@_NW4TRndDynamicTextureMaskChannel@@@Z
 // FUNCTION: SHH 0x1106c970 ?AddToList@TRndDynamicTexturePool@@AAEXPAUTProcTextureNode@@0@Z
 // FUNCTION: SHH 0x1106ca40 ?ReleaseTexture@TRndDynamicTexturePool@@QAEXPAUTRndDynamicTexture@@@Z
 // FUNCTION: SHH 0x1106cb30 ?OnMapUnload@TRndDynamicTexturePool@@QAEXXZ

@@ -913,11 +913,11 @@ TConstantContainer::~TConstantContainer() // FUNCTION: SHH 0x10f65120
 	m_Constants.ClearAndDelete();
 }
 
-void TConstantContainer::Add(const char* const name, const char* const value) // STUB: SHH 0x10f65190 // Delayed insertion and the existing value lookup take different inline paths in the PC object.
+void TConstantContainer::Add(const char* const name, const char* const value) // FUNCTION: SHH 0x10f65190
 {
 	cvar* constant = m_Constants.Find(name);
 	if (constant)
-		constant->setstring(value);
+		constant->setstring(TString(value));
 	else
 		m_Unprocessed.Insert(name, value);
 
@@ -1092,11 +1092,11 @@ bool TConstantContainer::Exists(const char* const name) // FUNCTION: SHH 0x10f65
 	return m_Unprocessed.Find(name) != static_cast<const char*>(0);
 }
 
-void TConstantContainer::SetValue(const char* const name, const char* const value) // STUB: SHH 0x10f659d0 // The retail callback lookup and dispatch use a different inline staging path.
+void TConstantContainer::SetValue(const char* const name, const char* const value) // FUNCTION: SHH 0x10f659d0
 {
 	cvar* constant = m_Constants.Find(name);
 	if (constant)
-		constant->setstring(value);
+		constant->setstring(TString(value));
 
 }
 
