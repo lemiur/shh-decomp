@@ -371,7 +371,7 @@ inline void TRndDriver::StencilTestEnable_Set(unsigned int isEnabled)
 }
 
 // With inverted culling (a mirrored view), clockwise and counter-clockwise swap.
-inline void TRndDriver::CullMode_Set(unsigned int mode)
+inline void TRndDriver::CullMode_Set(unsigned int mode) // FUNCTION: SHH 0x11067fa0
 {
 	unsigned int cullMode = mode;
 	if (TRndPlatformDriver::m_invertCulling)

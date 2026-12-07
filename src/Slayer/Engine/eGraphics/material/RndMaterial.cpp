@@ -2077,7 +2077,7 @@ const TArray<char const *>& TRndMaterial::GetSortingGroupTypeStrings() // FUNCTI
 
 // STUB: SHH 0x11067bf0 ?BlendFunc_Set@TRndDriver@@SAXIIIIII@Z // The PC state-stack or texture binding helper still needs its owning inline body.
 // STUB: SHH 0x11067e90 ?AlphaFunc_Set@TRndDriver@@SAXIM@Z // The PC state-stack or texture binding helper still needs its owning inline body.
-// FUNCTION: SHH 0x11067fa0 ?CullMode_Set@TRndDriver@@SAXI@Z // The PC state-stack or texture binding helper still needs its owning inline body.
+
 // STUB: SHH 0x11068050 ?ZBias_Set@TRndDriver@@SAXMM@Z // The PC state-stack or texture binding helper still needs its owning inline body.
 // STUB: SHH 0x11068190 ?SetTexture2D@TRndMaterial@@SAXIPAUTRndTexture@@W4TRndUVAddressType@@1@Z // The texture setter needs the PC address-mode table and sampler-state calls.
 
