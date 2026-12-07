@@ -177,4 +177,12 @@ inline void Matrix4Transform(TPlane* pDst, const TMatrix4* pMatrix, const TPlane
 	pDst->Compute(w1, w2, w3, 0.0f);
 }
 
+inline TArchive& operator<<(TArchive& archive, TPlane& plane) // FUNCTION: SHH 0x110fd120
+{
+	archive.LabelBegin("TPlane");
+	archive << plane.n << plane.d;
+	archive.LabelEnd();
+	return archive;
+}
+
 #endif

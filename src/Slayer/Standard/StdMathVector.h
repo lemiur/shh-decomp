@@ -248,6 +248,14 @@ inline TArchive& operator<<(TArchive& aArchive, TVector& aVector) // FUNCTION: S
 	return aArchive;
 }
 
+inline TArchive& operator<<(TArchive& archive, TVectorP& vector) // FUNCTION: SHH 0x110fd190
+{
+	archive << vector.x;
+	archive << vector.y;
+	archive << vector.z;
+	return archive;
+}
+
 // Four-component vector used for script camera facing.
 __declspec(align(16)) struct TVector4
 {
