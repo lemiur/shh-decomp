@@ -275,7 +275,7 @@ void TAI::Enable(bool bEnabled) // FUNCTION: SHH 0x105d1310
 
 
 
-bool TAI::IsWalkable(const TVector& target, const TVector* pOptionalSource, bool bWalkTo, float clampMax) // STUB: SHH 0x105d1340 // 97.3%, 896/896; x*x+y*y+z*z evaluates x,y,z left-to-right where retail evaluates z,y,x then adds (x+y)+z.
+bool TAI::IsWalkable(const TVector& target, const TVector* pOptionalSource, bool bWalkTo, float clampMax) // STUB: SHH 0x105d1340
 {
 	ASSERTMSG((target).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", (target).x, (target).y, (target).z, __LINE__, __FILE__));
 	TAIDebugMgr::IncrementWalkableCounter(this);
@@ -287,7 +287,7 @@ bool TAI::IsWalkable(const TVector& target, const TVector* pOptionalSource, bool
 	m_orientationPlane.ProjectVector(vDelta, vDelta);
 	source += vDelta.Normal() * radius;
 	radius *= 0.9f;
-	float fDistSq = (vDelta.x * vDelta.x) + (vDelta.y * vDelta.y) + (vDelta.z * vDelta.z);
+	float fDistSq = vDelta.LengthSquared();
 	if (clampMax > 0.0f && fDistSq > clampMax * clampMax)
 		return false;
 	return TAIMgr::GetPathFinder()->StraightPathExists(this, target, 0, 0);

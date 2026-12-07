@@ -2,7 +2,7 @@
 #include "Windows/i_dinput.h"
 #include "../../../Standard/StdMem_Track.h"
 #include <math.h>
-
+#include "../../../Standard/StdMathTrig.h"
 
 
 
@@ -128,7 +128,7 @@ bool TInputDeviceXboxController::CanUnblock(TInputData& data) // FUNCTION: SHH 0
 
 
 
-inline void TInputDeviceConvertThumbstickValue(short sThumbstickValueX, short sThumbstickValueY, float& thumbstickValueXOut, float& thumbstickValueYOut) // STUB: SHH 0x10f47e20 // Slots match retail; retail evaluates the x*x term before magnitude*magnitude in the ySquared subtraction.
+inline void TInputDeviceConvertThumbstickValue(short sThumbstickValueX, short sThumbstickValueY, float& thumbstickValueXOut, float& thumbstickValueYOut) // STUB: SHH 0x10f47e20
 {
 
 	float axisX = static_cast<float>(sThumbstickValueX) * kThumbstickScale;
@@ -153,8 +153,8 @@ inline void TInputDeviceConvertThumbstickValue(short sThumbstickValueX, short sT
 
 	float tangent = y / axisX;
 	thumbstickValueXOut = sqrtf(magnitude * magnitude / (tangent * tangent + 1.0f));
-	float ySquared = magnitude * magnitude - thumbstickValueXOut * thumbstickValueXOut;
-	thumbstickValueYOut = sqrtf(ySquared < 0.0f ? -ySquared : ySquared);
+	thumbstickValueYOut = sqrtf(MAbs(magnitude * magnitude - thumbstickValueXOut * thumbstickValueXOut));
+
 
 	if (axisX < 0.0f)
 		thumbstickValueXOut = -thumbstickValueXOut;

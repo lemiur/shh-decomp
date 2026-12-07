@@ -14,7 +14,7 @@ template void TArray<IInstancePtr<ICharacter> >::Clear();
 #include "ILevelProperties.h"
 #include "CameraTools.h"
 #include "../../GScriptCore/ScriptCharacter.h"
-
+#include "PC/StdMathMatrix_pc.hpp"
 
 
 
@@ -563,7 +563,7 @@ float TCamComOmniNavigation::GetCameraDistance() // STUB: SHH 0x10829be0 -- bloc
 
 
 
-TVector TCamComOmniNavigation::CalcNewLocation(const TVector& newFocus, const TVector& oldLocation) // STUB: SHH 0x1082a180 -- 99.1% (2172/2172B): xmm0/xmm1 swap in LengthHoriz()/LengthHoriz()
+TVector TCamComOmniNavigation::CalcNewLocation(const TVector& newFocus, const TVector& oldLocation) // STUB: SHH 0x1082a180
 {	ASSERTMSG((newFocus).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", newFocus.x, newFocus.y, newFocus.z, __LINE__, __FILE__));
 	ASSERTMSG((oldLocation).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", oldLocation.x, oldLocation.y, oldLocation.z, __LINE__, __FILE__));
 
@@ -579,7 +579,7 @@ TVector TCamComOmniNavigation::CalcNewLocation(const TVector& newFocus, const TV
 		currentOrient = playerMat.rz;
 	ASSERTMSG((currentOrient).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", currentOrient.x, currentOrient.y, currentOrient.z, __LINE__, __FILE__));
 	ASSERT(currentOrient.LengthHoriz() > 0);
-	float scale = pitchOrient.LengthHoriz() / currentOrient.LengthHoriz(); currentOrient.x *= scale; currentOrient.y *= scale; currentOrient.z *= scale;
+	currentOrient *= pitchOrient.LengthHoriz() / currentOrient.LengthHoriz();
 	currentOrient.y = pitchOrient.y;
 
 	ASSERTMSG(MValidFloat(camDistance), TString("camDistance invalid : %6.2f", camDistance));
