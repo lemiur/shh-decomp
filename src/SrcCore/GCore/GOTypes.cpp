@@ -561,7 +561,7 @@ TInstRenderDataCollisionBoundHandler::TInstRenderDataCollisionBoundHandler(TColl
 	}
 }
 
-bool TInstRenderDataCollisionBoundHandler::OnHandleUpdate(TInstHandleData* pInstHandleData) // STUB: SHH 0x102217f0
+bool TInstRenderDataCollisionBoundHandler::OnHandleUpdate(TInstHandleData* pInstHandleData) // FUNCTION: SHH 0x102217f0
 {
 	switch (m_pCollisionBound->m_type)
 	{
@@ -590,8 +590,8 @@ bool TInstRenderDataCollisionBoundHandler::OnHandleUpdate(TInstHandleData* pInst
 	case TCollisionBound::CB_SPHERE:
 		{
 			TInstRenderDataSphere* pData = rtti_cast<TInstRenderDataSphere>(m_aInstRenderDataArray[0]);
-			TInstHandleDataPosition* pHandle = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
-			m_pCollisionBound->m_radius = MathRange(1.0f, pHandle->m_vPosition.Length(), 1.0e38f);
+			TInstHandleDataPosition* pPosition = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
+			m_pCollisionBound->m_radius = MathRange(1.0f, pPosition->m_vPosition.Length(), 1.0e38f);
 			pData->radius = m_pCollisionBound->m_radius;
 		}
 		break;
