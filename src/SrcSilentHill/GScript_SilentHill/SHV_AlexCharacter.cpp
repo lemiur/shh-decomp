@@ -2798,3 +2798,10 @@ void char_script_Human::InitLocals() // FUNCTION: SHH 0x108d2830
 	humanGrowingBoundSet = -1;
 	bIdleOnly = false;
 }
+
+// FUNCTION: SHH 0x108cca40 ?ScoreControl@?$TScriptState_stalk@Uchar_script_Alex@@@@UAE_NXZ
+template bool TScriptState_stalk<char_script_Alex>::ScoreControl();
+// FUNCTION: SHH 0x108cd770 ?ScoreControl@?$TScriptState_precision@Uchar_script_Alex@@@@UAE_NXZ
+template bool TScriptState_precision<char_script_Alex>::ScoreControl();
+// FUNCTION: SHH 0x108cc8b0 ?SetAnim@?$TScriptState_stalk@Uchar_script_Alex@@@@UAEXXZ
+template void TScriptState_stalk<char_script_Alex>::SetAnim();
