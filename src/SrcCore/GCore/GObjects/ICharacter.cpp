@@ -86,9 +86,9 @@ static const char* g_pCharacterTextureSuffix = 0;
 #include "IInteractiveMesh.h"
 #include "PC/StdMathMatrix_pc.hpp"
 #include "../../GScriptCore/ScriptAPIDefs.h"
-
-
-
+#include "../AIAttackMgr.h"
+#include "HitLocations.h"
+#include "../../../Slayer/StdAudio/Compat/TSoundAPI.h"
 
 
 
@@ -5174,13 +5174,23 @@ bool ICharacter::QueryAttackerClassify(TArray<TString>& dList) const // FUNCTION
 
 
 
+bool ICharacter::Reaction_Call(const TEventParams_Bump* params, TAttackCollision& data, scripting::TSequence** ppSequence) // FUNCTION: SHH 0x10527a70
+{
 
+	if (m_bInvincible)
+		return true;
 
 
+	if (pState->IsCurCategory(26))
+		return true;
 
 
+	if (IStandard->base.pIF->pDynamicParams->noReactions)
+		return true;
 
 
+	if (!m_bReactionsInCinematics && TGO::Cine_IsCutsceneRunning())
+		return true;
 
 
 
@@ -5218,35 +5228,68 @@ bool ICharacter::QueryAttackerClassify(TArray<TString>& dList) const // FUNCTION
 
 
 
+	ASSERT(data.m_pDefender == this);
 
+	if (TGO::GetPrimaryCharacter() == this && TGO::GodMode())
+		return true;
 
 
 
+	ICharacter* pAttacker = rtti_cast<ICharacter>(data.m_pAttacker);
 
 
 
 
+	if (pAttacker && pAttacker != this && !pAttacker->pState->IsCurCategory(30) && IsAIControlled())
+	{
 
+		TAIBrain* pBrain = GetAI()->GetBrain();
 
+		if (TAITools::CheckGuardLogic(GetAI()))
+		{
 
+			if (pState->IsCurCategory(18))
+				return false;
 
 
+			pBrain->Increment_BlockCount();
+			if (pBrain->Get_BlockCount() < pBrain->Get_HitCountBeforeBlowback())
+			{
+				scripting::TSequence* guardSequence = m_script->FindSequence(GetAI()->GetAttributes()->Get_GuardSequence());
+				ASSERTMSG(guardSequence != NULL, TErrorString("Guard Sequence %s can't be found.", GetAI()->GetAttributes()->Get_GuardSequence().ToCharPtr()));
 
 
+				if (guardSequence)
+					m_script->ExecuteTransition(guardSequence, 4, 4, 0, 6, 1.0f, false, true);
 
 
 
 
 
+				pBrain->Increment_GuardErosionTimer(GetAI()->GetAttributes()->Get_GuardResetIncrementTime());
 
 
+				if (pBrain->Get_GuardErosionTimer() > GetAI()->GetAttributes()->Get_GuardErosionTimeCap())
+					pBrain->Set_GuardErosionTimer(GetAI()->GetAttributes()->Get_GuardErosionTimeCap());
 
 
 
 
 
+				return false;
+			}
+		}
 
 
+		if (TAITools::CheckBlowbackLogic(GetAI()))
+		{
+			if (pState->IsCurCategory(18))
+				return false;
+			GetAI()->GetAttackMgr()->ResetAutoBlockVars();
+			scripting::TSequence* blowbackSequence = m_script->FindSequence(GetAI()->GetAttributes()->Get_BlowbackSequence());
+			ASSERTMSG(blowbackSequence != NULL, TErrorString("Blowback Sequence %s can't be found.", GetAI()->GetAttributes()->Get_BlowbackSequence().ToCharPtr()));
+			if (blowbackSequence)
+				m_script->ExecuteTransition(blowbackSequence, 4, 4, 0, 6, 1.0f, false, true);
 
 
 
@@ -5254,6 +5297,9 @@ bool ICharacter::QueryAttackerClassify(TArray<TString>& dList) const // FUNCTION
 
 
 
+			return false;
+		}
+	}
 
 
 
@@ -5261,6 +5307,9 @@ bool ICharacter::QueryAttackerClassify(TArray<TString>& dList) const // FUNCTION
 
 
 
+	ICharacter* pAttackerCharacter = data.m_pAttacker ? data.m_pAttacker->GetAttackOwningCharacter() : NULL;
+	if (!data.m_pAttackerCharacter)
+		data.m_pAttackerCharacter = pAttackerCharacter;
 
 
 
@@ -5269,22 +5318,45 @@ bool ICharacter::QueryAttackerClassify(TArray<TString>& dList) const // FUNCTION
 
 
 
+	if (pAttackerCharacter && pAttackerCharacter->Cine_IsPlaying())
+		pAttackerCharacter->pScriptData->m_pTargetFinder->SetTarget(GetID());
 
 
 
+	m_hitsThisSequence++;
+	if (m_hitsThisSequence > 1 && pState->IsCurCategory(20, 15))
+		return false;
 
 
 
+	TMatrix4 transform;
+	Matrix4Inverse(&transform, &data.m_pDefender->Mtx_GetWorld());
+	TVector defenderLocalHitPos;
+	Matrix4Transform(&defenderLocalHitPos, &transform, &data.m_attackerWorldPoint);
+	TVector defenderLocalHitVelocity;
+	Matrix3Transform(&defenderLocalHitVelocity, transform.Get_Matrix3(), &data.m_attackerWorldVelocity);
+	const TRegisterCapsule* pDefenderCapsule = data.m_boneData.m_pDefenderCapsule;
+	SetDialogHitZone(defenderLocalHitPos, pDefenderCapsule);
+	unsigned int reactionPosition = data.m_pDefender->Reaction_QueryHitLocation(pAttackerCharacter, defenderLocalHitPos, defenderLocalHitVelocity, pDefenderCapsule);
+	ASSERTMSG(reactionPosition, TErrorString("Internal Error - Tell Michel Bad reactionPosition."));
 
+	data.m_reactionPosition = reactionPosition;
 
 
 
 
+	TReactionExt reaction;
+	reaction.Clear();
 
 
+	TReactionDescDetailed saveState(TGO::GetDetailedReaction());
+	TGO::GetDetailedReaction().Clear();
 
 
 
+	bool bFound = false;
+	TArray<TReactionGenericTable*> dTables;
+	TArray<TString> dClassAttacker;
 
 
 
@@ -5293,13 +5365,22 @@ bool ICharacter::QueryAttackerClassify(TArray<TString>& dList) const // FUNCTION
 
 
 
+	if (data.m_pUseWeaponTable)
+		dTables.Add(data.m_pUseWeaponTable);
 
 
+	if (pAttackerCharacter)
+	{
+		for (int i = pAttackerCharacter->m_script->m_reactTable.Length() - 1; i >= 0; --i)
+			dTables.Add(pAttackerCharacter->m_script->m_reactTable[i]);
+	}
 
 
 
 
 
+	if (data.m_pUseGrappleTable)
+		dTables.Add(data.m_pUseGrappleTable);
 
 
 
@@ -5307,20 +5388,32 @@ bool ICharacter::QueryAttackerClassify(TArray<TString>& dList) const // FUNCTION
 
 
 
+	if (data.m_pSpecialReactionTable)
+		dTables.Add(data.m_pSpecialReactionTable);
+	if (pScriptData->interact.pBodyTable)
+		dTables.Add(pScriptData->interact.pBodyTable);
 
 
 
 
 
+	if (data.m_pAttacker)
+		data.m_pAttacker->QueryReactionClassify(data.m_dReactionEntryNames);
 
 
 
+	if (data.m_pAttacker)
+		data.m_pAttacker->QueryAttackerClassify(dClassAttacker);
 
 
+	if (data.m_pAttacker != pAttackerCharacter && pAttackerCharacter)
+		pAttackerCharacter->QueryAttackerClassify(dClassAttacker);
 
 
 
 
+	if (data.m_forceReactionName.Length())
+		dClassAttacker.Add(data.m_forceReactionName);
 
 
 
@@ -5337,24 +5430,48 @@ bool ICharacter::QueryAttackerClassify(TArray<TString>& dList) const // FUNCTION
 
 
 
+	TGCharConditionChecker aChecker;
+	aChecker.pChar = this;
 
 
+	TAttackInfo attackInfo;
+	TAttackTable* pAttackTable = NULL;
 
+	if (pAttackerCharacter && data.m_pAttackSequence)
+	{
+		const scripting::TScriptCharacter* pAttackerScript = pAttackerCharacter->m_script;
 
 
 
 
 
 
+		int attackIndex = data.m_pAttackSequence ? data.m_pAttackerCharacter->pState->pInterpreter->GetSequenceData(data.m_pAttackSequence->GetSeqIndex())->attackTableEntry : -1;
+		int tableIndex = data.m_pAttackSequence ? data.m_pAttackerCharacter->pState->pInterpreter->GetSequenceData(data.m_pAttackSequence->GetSeqIndex())->tableIndex : 0;
 
 
 
 
+		int labelTable = 0;
+		if (!data.m_attackerLabel.IsEmpty())
+		{
+			data.m_forceReactionName = data.m_attackerLabel;
 
 
 
+			for (int i = pAttackerScript->m_attackTable.Length() - 1; i >= 0; --i)
+			{
+				attackIndex = pAttackerScript->m_attackTable[i]->GetIndexOf(TIDStringLiteral(data.m_attackerLabel.GetBufPtr()));
+				if (attackIndex != -1)
+				{
+					labelTable = i; // never read: the attack table below comes from the sequence data (retail bytes)
+					break;
+				}
+			}
+		}
 
 
+		{ TString sequenceName(data.m_pAttackSequence->GetName()); data.m_dReactionEntryNames.Add(sequenceName); }
 
 
 
@@ -5368,27 +5485,69 @@ bool ICharacter::QueryAttackerClassify(TArray<TString>& dList) const // FUNCTION
 
 
 
+		if (attackIndex != -1)
+		{
+			pAttackTable = pAttackerScript->m_attackTable.At(tableIndex);
+			pAttackTable->Get(attackInfo, attackIndex);
+		}
+		else
+		{
+			attackInfo.damage = (short)data.m_damageOverride;
+			data.m_damageOverride = 0.0f;
+		}
 
+		if (pAttackerCharacter && pAttackerCharacter->Inventory() && pAttackerCharacter->Inventory()->HeldItem() && pAttackerCharacter->Inventory()->HeldItem()->m_bIsUpgraded)
+			attackInfo.damage += attackInfo.damage * 0.25f;
 
 
+		attackInfo.rankFlags |= pAttackerCharacter->m_setAttackRankFlags;
+		pAttackerCharacter->m_openLevel = attackInfo.aiTrans.open;
 
 
 
 
 
 
+		for (int i = 0; i < dTables.Length(); ++i)
+		{
+			if (dTables[i]->Detect(data, reaction, reactionPosition, pScriptData->pState->CurCategoryWithOverrides(), &pAttackerCharacter->pScriptData->pState->CurCategoryWithOverrides(), dClassAttacker, m_script->GetClassificationList(), &attackInfo, aChecker))
+				bFound = true;
+		}
 
 
 
+		if (dTables.Length() == 0)
+			TGO::UIMessage(*TString("Object %s attacks character %s: no reaction table for attacker or body table for defender!", data.m_pAttacker->GetScriptName(), *m_script->GetClassificationList()[1]), true, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
+	}
+	else
+	{
+		for (int i = 0; i < dTables.Length(); ++i)
+		{
+			if (dTables[i]->Detect(data, reaction, reactionPosition, pScriptData->pState->CurCategoryWithOverrides(), NULL, dClassAttacker, m_script->GetClassificationList(), NULL, aChecker))
+				bFound = true;
+		}
+	}
 
 
 
 
 
+	pScriptData->Activation_Pop();
 
 
+	ICharacter* pDefender = data.m_pDefender;
 
 
+	if (!reaction.defender.reaction.IsEmpty())
+	{
+		const char* reactionName = *reaction.defender.reaction;
+		scripting::TSequence* pSequence = FindSequence(reactionName);
+		if (pSequence && pDefender->m_script->m_scriptData->pState->IsCategory(pSequence, 16) && pAttackerCharacter && pAttackerCharacter->GetAI() && !pAttackerCharacter->GetAI()->Targets(this, true))
+		{
+			TGO::GetDetailedReaction() = saveState;
+			return false;
+		}
+	}
 
 
 
@@ -5397,47 +5556,104 @@ bool ICharacter::QueryAttackerClassify(TArray<TString>& dList) const // FUNCTION
 
 
 
+	if (reaction.defender.homing.nTicks == 0xFF)
+		reaction.defender.homing.nTicks = 0;
 
 
 
+	data.m_attackPowerLevel = attackInfo.powerLevel;
+	int modifiedPowerLevel = attackInfo.powerLevel;
+	bool bModifiedPowerLevel = ModifyAttackerPowerLevel(pAttackerCharacter, modifiedPowerLevel);
 
+	if (!pAttackTable)
+		modifiedPowerLevel = 2;
 
 
 
+	pDefender->m_storedAttackPowerLevel = modifiedPowerLevel;
 
 
 
 
 
+	int rankFlags = attackInfo.rankFlags;
+	if (pAttackerCharacter)
+		rankFlags |= pAttackerCharacter->m_setAttackRankFlags;
 
 
 
 
+	TImmunityEntry* pImmunity = Immunity_Check(modifiedPowerLevel, rankFlags, pAttackerCharacter);
 
+	if (pAttackerCharacter)
+	{
+		if (pAttackerCharacter->pState->IsCurCategory(3))
+		{
 
+			if (data.m_pAttacker->IsTypeOf(ICharacter::GetRTTI()) || data.m_pAttacker->IsTypeOf(ICharacterCapsules::GetRTTI()))
+			{
+				if (!TProjectileManager::GetInstance() || !TProjectileManager::GetInstance()->GetCollidingProjectileTemplate() || TProjectileManager::GetInstance()->GetCollidingObject() != pDefender)
+				{
 
 
+					if (pAttackerCharacter->m_lastHitBy == GetID() && !pAttackerCharacter->pState->IsCurCategory(39))
+					{
+						TGO::GetDetailedReaction() = saveState;
+						return true;
+					}
+				}
+			}
+		}
 
 
 
 
 
+		if (!pImmunity || pImmunity->m_bPlayReactions)
+		{
+			m_lastHitBy = pAttackerCharacter->GetID();
+			pAttackerCharacter->m_lastGuyIHit = GetID();
+		}
 
 
 
 
 
+		if (pAttackerCharacter->m_bHitByFallingBody)
+		{
+			TGO::GetDetailedReaction() = saveState;
+			return true;
+		}
 
 
 
 
+		if (pAttackerCharacter->pState->IsCurCategory(2) && pAttackerCharacter->pState->IsCurCategory(7))
+			m_bHitByFallingBody = true;
+	}
 
 
 
 
 
+	if (pState->IsCurCategory(4))
+		TGO::GetDetailedReaction().bHitBlockingCharacter = true;
 
 
+	if (reaction.defender.damage == -1)
+	{
+		reaction.defender.damage = attackInfo.damage;
+		reaction.defender.damageTicks = attackInfo.damageTicks;
+		TGO::GetDetailedReaction().damage = attackInfo.damage;
+		TGO::GetDetailedReaction().damageTicks = attackInfo.damageTicks;
+		TGO::GetDetailedReaction().damage_table = pAttackTable;
+	}
+	else if (reaction.defender.damage < -1)
+	{
+		reaction.defender.damage = attackInfo.damage * -(reaction.defender.damage + 1) / 100;
+		TGO::GetDetailedReaction().damage = reaction.defender.damage;
+		TGO::GetDetailedReaction().damage_table = pAttackTable;
+	}
 
 
 
@@ -5448,19 +5664,72 @@ bool ICharacter::QueryAttackerClassify(TArray<TString>& dList) const // FUNCTION
 
 
 
+	if (reaction.defender.stunDamage == -1)
+	{
+		reaction.defender.stunDamage = attackInfo.stunDamage;
+		TGO::GetDetailedReaction().stunDamage = reaction.defender.stunDamage;
+	}
 
 
 
 
+	if (!reaction.defender.momentumData.bSpecified)
+	{
+		reaction.defender.momentumData = attackInfo.momentumData;
+		TGO::GetDetailedReaction().momentumVector.Set(attackInfo.momentumData.x, attackInfo.momentumData.y, attackInfo.momentumData.z);
+		TGO::GetDetailedReaction().momentumBlockValue = attackInfo.momentumData.block;
+		TGO::GetDetailedReaction().momentum_table = pAttackTable;
+	}
 
 
 
+	if (reaction.defender.timingLengthMod < 0)
+	{
+		reaction.defender.timingLengthMod = attackInfo.timingLengthMod;
+		TGO::GetDetailedReaction().lengthMod = attackInfo.timingLengthMod;
+		TGO::GetDetailedReaction().lengthMod_table = pAttackTable;
+	}
+	if (reaction.defender.timingLengthMod2 < 0)
+	{
+		reaction.defender.timingLengthMod2 = attackInfo.timingLengthMod2;
+		TGO::GetDetailedReaction().lengthModBlock = attackInfo.timingLengthMod2;
+		TGO::GetDetailedReaction().lengthModBlock_table = pAttackTable;
+	}
 
+	if (reaction.effect.IsEmpty())
+	{
+		reaction.effect = attackInfo.fx;
+		TGO::GetDetailedReaction().effect = reaction.effect;
+		TGO::GetDetailedReaction().effect_table = pAttackTable;
+	}
+	if (reaction.woundDamageType.IsEmpty())
+	{
+		reaction.woundDamageType = attackInfo.woundDamageType;
+		TGO::GetDetailedReaction().woundDamageType = reaction.woundDamageType;
+		TGO::GetDetailedReaction().effect_woundDamageType = pAttackTable;
+	}
 
 
 
 
 
+	TGO::GetDetailedReaction().powerLevel = attackInfo.powerLevel;
+	TGO::GetDetailedReaction().rankFlags = attackInfo.rankFlags;
+	if (pAttackerCharacter)
+		TGO::GetDetailedReaction().rankFlags |= pAttackerCharacter->m_setAttackRankFlags;
+	TGO::GetDetailedReaction().powerLevel_table = pAttackTable;
+	if (data.m_attackPowerLevel)
+		TGO::GetDetailedReaction().powerLevel = data.m_attackPowerLevel;
+	if (data.m_attackRankFlags)
+		TGO::GetDetailedReaction().rankFlags |= data.m_attackRankFlags;
+	if (bModifiedPowerLevel)
+		TGO::GetDetailedReaction().modifiedPowerLevel = modifiedPowerLevel;
+	if (data.m_forceReactionName.Length())
+		TGO::GetDetailedReaction().moveTypes.Add(data.m_forceReactionName);
+	else
+		TGO::GetDetailedReaction().moveTypes = data.m_dReactionEntryNames;
+	TGO::GetDetailedReaction().attackerClassTypes = dClassAttacker;
+	TGO::GetDetailedReaction().defenderClassTypes = m_script->GetClassificationList();
 
 
 
@@ -5471,10 +5740,121 @@ bool ICharacter::QueryAttackerClassify(TArray<TString>& dList) const // FUNCTION
 
 
 
+	if (reaction.attacker.homing.nTicks == 0xFF)
+		reaction.attacker.homing.nTicks = 0;
+	if (reaction.attacker.tween < 0)
+		reaction.attacker.tween = 0;
+	if (reaction.attacker.skip < 0)
+		reaction.attacker.skip = 0;
+	if (reaction.attacker.damage < 0)
+		reaction.attacker.damage = 0;
+	if (reaction.attacker.timingLengthMod < 0)
+		reaction.attacker.timingLengthMod = 0;
+	if (reaction.attacker.timingLengthMod2 < 0)
+		reaction.attacker.timingLengthMod2 = 0;
+	if (reaction.defender.tween < 0)
+		reaction.defender.tween = 0;
+	if (reaction.defender.skip < 0)
+		reaction.defender.skip = 0;
+	if (reaction.defender.damage < 0)
+		reaction.defender.damage = 0;
+	if (reaction.defender.timingLengthMod < 0)
+		reaction.defender.timingLengthMod = 0;
+	if (reaction.defender.timingLengthMod2 < 0)
+		reaction.defender.timingLengthMod2 = 0;
+	if (reaction.defender.stunDamage < 0)
+		reaction.defender.stunDamage = 0;
+	if (!reaction.defender.momentumData.x && !reaction.defender.momentumData.y && !reaction.defender.momentumData.z)
+		reaction.defender.momentumData.z = 1;
 
 
 
 
+	if (!bFound)
+	{
+		TString errorMessage("Failed to find reaction in rule. Searches these tables: ");
+		for (int i = 0; i < dTables.Length(); ++i)
+		{
+			TReactionGenericTable* pTable = dTables.At(i);
+			errorMessage.Append(*pTable->pLockInfo->lockName);
+			if (i < dTables.Length() - 1)
+				errorMessage.Append(", ");
+		}
+		TGO::UIMessage(errorMessage, false, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
+		TGO::GetDetailedReaction() = saveState;
+		return false;
+	}
+	if (ppSequence)
+		*ppSequence = m_script->FindSequence(*reaction.defender.reaction);
+	reaction.pAttacker = data.m_pAttacker;
+	reaction.pDefender = data.m_pDefender;
+	TReactionDesc desc;
+	const char* pHitLocation = THitLocations::FlagToName(reactionPosition);
+	if (pHitLocation)
+		desc.hitLocation = pHitLocation;
+	else
+		desc.hitLocation = THitLocations::FlagToNames(reactionPosition);
+	if (data.m_forceReactionName.Length())
+		desc.dReactionEntryNames.Add(data.m_forceReactionName);
+	else
+		desc.dReactionEntryNames = data.m_dReactionEntryNames;
+	desc.attacker = dClassAttacker.Length() ? dClassAttacker[dClassAttacker.Length() - 1] : TString("None");
+	desc.defender = m_script->GetClassificationList().Length() ? m_script->GetClassificationList()[m_script->GetClassificationList().Length() - 1] : TString("None");
+	desc.reaction = reaction.defender.reaction;
+	desc.reactionAttacker = reaction.attacker.reaction;
+	desc.momentumX = reaction.defender.momentumData.x;
+	desc.momentumY = reaction.defender.momentumData.y;
+	desc.momentumZ = reaction.defender.momentumData.z;
+	desc.momentumBlock = reaction.defender.momentumData.block;
+	desc.damage = reaction.defender.damage;
+	desc.damageTicks = reaction.defender.damageTicks;
+	desc.stunDamage = reaction.defender.stunDamage;
+	if (pAttackerCharacter)
+	{
+		TTableRep_MomentumAttack momentum = reaction.defender.momentumData; // the momentum and side vector below are computed and dropped (retail bytes)
+		TVector dir = Mtx_GetPosition() - pAttackerCharacter->Mtx_GetPosition();
+		dir.y = 0.0f;
+		dir.Normalize();
+		TVector up(0.0f, 1.0f, 0.0f);
+		TVector side = up % dir;
+		if (!momentum.x && !momentum.y && !momentum.z)
+		{
+			momentum.x = (short)dir.x;
+			momentum.z = (short)dir.z;
+		}
+	}
+	if (pImmunity && !pImmunity->m_bPlayReactions)
+	{
+		TGO::GetDetailedReaction().reaction = "--IMMUNE--";
+		desc.reaction = "--IMMUNE--";
+	}
+	Reaction_Handle(params, reaction, reactionPosition, &data, pImmunity, data.m_damageType);
+	if (!pImmunity || pImmunity->m_bPlayReactions)
+	{
+		if (!reaction.cueName.IsEmpty())
+		{
+			TString bank_name;
+			TSoundAPI::GetSingleton()->PlayAndForget(bank_name, reaction.cueName, 0, &Mtx_GetWorld(), NULL);
+		}
+	}
+	desc.modifiedDamage = TGO::GetDetailedReaction().modifiedDamage;
+	TGO::UIAddReaction(desc);
+	if (reaction.attacker.reaction.Length() && !pImmunity)
+	{
+		TReactionExt ext(reaction);
+		ext.SwapDefenderAttacker();
+		if (pAttackerCharacter)
+			pAttackerCharacter->Reaction_Handle(params, ext, 0, NULL, NULL, 0);
+	}
+	if (pAttackerCharacter && !pAttackerCharacter->m_hitScriptExecute.IsEmpty())
+	{
+		if (!pAttackerCharacter->m_hitScriptTarget || (reaction.pDefender == TGO::GetObject(pAttackerCharacter->m_hitScriptTarget, false) && (!pImmunity || pImmunity->m_bPlayReactions)))
+		{
+			if (TAITools::ShouldAttack(pAttackerCharacter->GetAI(), reaction.pDefender->GetID(), true))
+				pAttackerCharacter->ExecuteScript(pAttackerCharacter->m_hitScriptExecute, 0.0f, NULL);
+		}
+	}
+	return true;
 
 
 
@@ -5493,387 +5873,7 @@ bool ICharacter::QueryAttackerClassify(TArray<TString>& dList) const // FUNCTION
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 void ICharacter::QueryAdditionalSimpleDebugInfo(TArray<TString>& dInfo) // FUNCTION: SHH 0x1052a760
 {
@@ -8925,12 +8925,12 @@ template void opt::Destroy<TCharScript_Navigation::TRule_WallSplat*>(TCharScript
 // FUNCTION: SHH 0x10548730 ?At@?$TArray@UTRule_CarryRule@TCharScript_Navigation@@@@QAEAAUTRule_CarryRule@TCharScript_Navigation@@H@Z
 template TCharScript_Navigation::TRule_CarryRule& TArray<TCharScript_Navigation::TRule_CarryRule>::At(int);
 
-TGCharConditionChecker::~TGCharConditionChecker()
+inline TGCharConditionChecker::~TGCharConditionChecker()
 {
 }
 // FUNCTION: SHH 0x1053ac40 ??_GTGReactionConditionChecker@@UAEPAXI@Z
 // FUNCTION: SHH 0x1053b3d0 ??1TGCharConditionChecker@@UAE@XZ
-// STUB: SHH 0x1053b400 ??_ETGCharConditionChecker@@UAEPAXI@Z // Retail emits a vector deleting destructor with a different allocation path.
+// FUNCTION: SHH 0x1053b400 ??_GTGCharConditionChecker@@UAEPAXI@Z
 
 
 void ICharacter::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1051a710
@@ -9147,8 +9147,12 @@ template void TXMLDataLoader::XML_SerializeBinaryOnlyIfNeeded<TCharacterBoneInfo
 // FUNCTION: SHH 0x1053a950 ??1TApplyData@TReaction@@QAE@XZ
 // FUNCTION: SHH 0x1053b040 ??4TApplyData@TReaction@@QAEAAU01@ABU01@@Z
 // FUNCTION: SHH 0x1053c130 ??4TReaction@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x1053b250 ??1TReactionExt@@QAE@XZ
+// FUNCTION: SHH 0x1053b450 ??0TReactionDescDetailed@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x1053ba10 ??4TReactionDescDetailed@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x1053bf30 ??0TReactionExt@@QAE@ABU0@@Z
 
-TReaction::TReaction(const TReaction& source) // FUNCTION: SHH 0x1053bfb0
+inline TReaction::TReaction(const TReaction& source) // FUNCTION: SHH 0x1053bfb0
 {
 	cueName = source.cueName;
 	soundVolume = source.soundVolume;
@@ -9175,7 +9179,7 @@ inline void TReaction::TApplyData::Clear() // FUNCTION: SHH 0x1053ae40
 	stunDamage = -1;
 }
 
-void TReaction::Clear() // FUNCTION: SHH 0x1053ad50
+inline void TReaction::Clear() // FUNCTION: SHH 0x1053ad50
 {
 	cueName.Empty();
 	effect = TIDString();
@@ -9184,7 +9188,7 @@ void TReaction::Clear() // FUNCTION: SHH 0x1053ad50
 	defender.Clear();
 }
 
-void TReaction::SwapDefenderAttacker() // FUNCTION: SHH 0x1053af20
+inline void TReaction::SwapDefenderAttacker() // FUNCTION: SHH 0x1053af20
 {
 	TApplyData temp(attacker);
 	attacker = defender;
