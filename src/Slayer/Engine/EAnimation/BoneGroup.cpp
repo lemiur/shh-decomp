@@ -209,7 +209,7 @@ TXMLBoneGroupSkeletonData& TXMLBoneGroupSkeletonData::operator=(const TXMLBoneGr
 	return *this;
 }
 
-bool TXMLBoneGroupSkeletonData::operator==(const TXMLBoneGroupSkeletonData& other) // STUB: SHH 0x10fa6df0 // Open. The calls and compares agree; retail allocates the two loop comparisons' temporaries in another order.
+bool TXMLBoneGroupSkeletonData::operator==(const TXMLBoneGroupSkeletonData& other) // FUNCTION: SHH 0x10fa6df0
 {
 	if (m_name != other.m_name || m_dBoneGroups.Length() != other.m_dBoneGroups.Length() || m_dFileNames.Length() != other.m_dFileNames.Length())
 	{
@@ -217,14 +217,14 @@ bool TXMLBoneGroupSkeletonData::operator==(const TXMLBoneGroupSkeletonData& othe
 	}
 	for (int i = other.m_dBoneGroups.Length() - 1; i >= 0; --i)
 	{
-		if (m_dBoneGroups.At(i) != other.m_dBoneGroups.At(i))
+		if (m_dBoneGroups[i] != other.m_dBoneGroups[i])
 		{
 			return false;
 		}
 	}
 	for (int i = m_dFileNames.Length() - 1; i >= 0; --i)
 	{
-		if (m_dFileNames.At(i) != other.m_dFileNames.At(i))
+		if (m_dFileNames[i] != other.m_dFileNames[i])
 		{
 			return false;
 		}
