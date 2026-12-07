@@ -379,13 +379,13 @@ void _UI::TUIControllerButtonIconChanger::XML_Serialize(TXMLPropertyFormatter& f
 	f.XML_Attr("TargetScreenItem", m_targetScreenItem);
 }
 
-void _UI::TUIControllerButtonIconChanger::Trigger(_UI::TUIElement* pCaller) // STUB: SHH 0x10d6c780 // 265/265 bytes exact; map extent 563 includes unmapped static ValidateName at 0x10d6c890
+void _UI::TUIControllerButtonIconChanger::Trigger(_UI::TUIElement* pCaller) // FUNCTION: SHH 0x10d6c780
 {
 	Parent::Trigger(pCaller);
 
 	int command = static_cast<ISilentHillControllerRemapManager*>(ISilentHillControllerRemapManager::GetSingleton())->GetCommandFromString(m_commandString);
 	const char* iconFileName = static_cast<ISilentHillControllerRemapManager*>(ISilentHillControllerRemapManager::GetSingleton())->GetIconFileNameFromCommand((unsigned char)command, false);
-	if (IStandard->base.pIF->pDynamicParams->inputstream && static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
+	if (!IStandard->base.pIF->pDynamicParams->inputstream || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
 		iconFileName = "shv_buttonactionpc";
 	if (!iconFileName)
 		return;

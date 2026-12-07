@@ -519,20 +519,20 @@ IVerminSystem::TVermin::TVermin() : m_pVerminSystem(0), m_pXMLVermin(0), m_pXMLS
 {
 }
 
-IVerminSystem::TVermin::~TVermin() // STUB: SHH 0x10ec3640
+IVerminSystem::TVermin::~TVermin() // STUB: SHH 0x10ec3640 // Every instruction agrees; ours reserves 8 more bytes around the second loop's Length and operator[] temporaries
 {
-	for (unsigned int i = 0; i < static_cast<unsigned int>(m_dpMesh.Length()); ++i)
+	for (unsigned int i = 0, numi = m_dpMesh.Length(); i < numi; ++i)
 	{
 		delete m_dpMesh.At(i);
 		m_dpMesh.At(i) = 0;
 	}
 
-	for (unsigned int iSpline = 0; iSpline < static_cast<unsigned int>(m_dAllocatedSplines.Length()); ++iSpline)
+	for (unsigned int i = 0; i < static_cast<unsigned int>(m_dAllocatedSplines.Length()); ++i)
 	{
-		if (ISplineManager::GetSplineManager())
-			ISplineManager::GetSplineManager()->ReleaseSpline(m_dAllocatedSplines.At(iSpline));
+		if (ISplineManager::s_pSplineManager)
+			ISplineManager::s_pSplineManager->ReleaseSpline(m_dAllocatedSplines[i]);
 		else
-			delete m_dAllocatedSplines.At(iSpline);
+			delete m_dAllocatedSplines.At(i);
 	}
 	m_dAllocatedSplines.Reset();
 }
