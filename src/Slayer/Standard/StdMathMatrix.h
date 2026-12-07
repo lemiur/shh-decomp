@@ -16,7 +16,7 @@ struct TMatrix4 {
 	TMatrix4() {}
 	TMatrix4(bool bIdentity) { if (bIdentity) Identity(); }
 	TMatrix4(const TMatrix4& src) : rx(src.rx), ry(src.ry), rz(src.rz), rl(src.rl) {}
-	TMatrix4(const TMatrix4x4& src);
+	TMatrix4(const TMatrix4x4& src); TMatrix4& operator=(const TMatrix4x4& src);
 	TMatrix4(const TVector& pX, const TVector& pY, const TVector& pZ, const TVector& pL)
 	{
 		rx = pX;

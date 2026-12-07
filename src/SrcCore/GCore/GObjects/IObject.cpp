@@ -2387,7 +2387,7 @@ TMatrix4 IObject::Mtx_GetKeyframeHierarchyRelative(TCinematic* pCinematic) const
 	}
 
 	return matrix;
-}TMatrix4 IObject::Mtx_GetKeyframeHierarchyRelative(float fTime, TCinematic* pCinematic) const // STUB: SHH 0x10340dc0
+}TMatrix4 IObject::Mtx_GetKeyframeHierarchyRelative(float fTime, TCinematic* pCinematic) const // STUB: SHH 0x10340dc0 // frame equal; retail calls TMatrix4x4::Set for the product's return copy (inline budget), ours expands it.
 {
 	TMatrix4 matrix;
 
@@ -2408,17 +2408,17 @@ TMatrix4 IObject::Mtx_GetKeyframeHierarchyRelative(TCinematic* pCinematic) const
 		}
 		else
 		{
-			TMatrix4x4 tm;
-			tm.Set(Mtx_GetWorld());
+			TMatrix4x4 tm(Mtx_GetWorld());
 			TMatrix4x4 inv;
 			TMatrix4x4Methods::BuildInverse(tm, inv);
-			TMatrix4x4 world;
-			world.Set(Mtx_GetWorld());
-			TMatrix4x4 res;
-			Matrix4x4Mul(&res, &inv, &world);
-			TMatrix4x4 out;
-			out.Set(res);
-			matrix = out;
+			matrix = inv * TMatrix4x4(Mtx_GetWorld());
+
+
+
+
+
+
+
 		}
 	}
 
@@ -2988,20 +2988,20 @@ bool IObject::Phys_GetAABB(TBoundBox& bound) // FUNCTION: SHH 0x10342bb0
 
 
 	return false;
-} // TODO: SHH 0x10342db0 IObject::Phys_GetOBB blocked on TRndMesh (+0x28 vs +0x2c) and TRndGeometry (+0xc4 vs +0xf8) PC offsets
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
+bool IObject::Phys_GetOBB(TBoundBox& bound) // STUB: SHH 0x10342db0 // 676/678: retail calls TVector::Set for the second product's return copy (inline budget); ours expands it.
+{
+	TGMMesh* pMesh = Mesh();
+	if (pMesh && pMesh->m_pModel != NULL)
+	{
+		pMesh->m_pModel->GetLocalBoundBox(0, bound);
+		bound.m_vMin = m_matrix * bound.m_vMin;
+		bound.m_vMax = m_matrix * bound.m_vMax;
+		return true;
+	}
+	return physics::helpers::GetObjectAABB(bound, this);
+}
 
 
 

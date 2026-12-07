@@ -83,5 +83,6 @@ inline void Matrix4x4Transpose(TMatrix4x4* dst, const TMatrix4x4* src) // FUNCTI
 	dst->rx.w = src->rl.x; dst->ry.w = src->rl.y; dst->rz.w = src->rl.z; dst->rl.w = src->rl.w;
 }
 TArchive& operator<<(TArchive& archive, TMatrix4x4& matrix);
+#include "./PC/StdMathHomogeneousMatrix_pc.hpp"
 
 #endif
