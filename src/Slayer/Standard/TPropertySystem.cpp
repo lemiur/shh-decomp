@@ -2181,10 +2181,10 @@ struct TProperty_Group;
 // FUNCTION: SHH 0x100dc320 ?GetTypeName@TProperty_Integer@@UAEPBDXZ
 // FUNCTION: SHH 0x100dc330 ?GetPropType@TProperty_Integer@@UBEIXZ
 // FUNCTION: SHH 0x100dc340 ?GetPropTypeName@TProperty_Integer@@UBEPBDXZ
-// STUB: SHH 0x100dc350 ??$MathMax@HH@@YAHHH@Z // The existing MathMax template chooses the second argument on a tie. Retail uses the first.
-// STUB: SHH 0x100dc370 ??$MathMin@HH@@YAHHH@Z // The existing MathMin template chooses the second argument on a tie. Retail uses the first.
-// STUB: SHH 0x100dc390 ??$MathRange@HHH@@YAHHHH@Z // MathRange depends on the tie branches in MathMin and MathMax.
-// STUB: SHH 0x100dc3b0 ?GetUninitValue@TProperty_Integer@@UBEHXZ // The optimized clamp differs in the selection of the minimum and maximum bounds.
+// STUB: SHH 0x100dc350 ??$MathMax@HH@@YAHHH@Z // Byte-exact when StdMathInclude.h MathMin is `return (t1 <= u2) ? t1 : u2;` and MathMax `return (t1 >= u2) ? t1 : u2;` (with an if/else float specialization), but game units (TKeyframe, Style, NavMesh: 37 claimed) need the if/else form: two header versions.
+// STUB: SHH 0x100dc370 ??$MathMin@HH@@YAHHH@Z // Byte-exact when StdMathInclude.h MathMin is `return (t1 <= u2) ? t1 : u2;` and MathMax `return (t1 >= u2) ? t1 : u2;` (with an if/else float specialization), but game units (TKeyframe, Style, NavMesh: 37 claimed) need the if/else form: two header versions.
+// STUB: SHH 0x100dc390 ??$MathRange@HHH@@YAHHHH@Z // Byte-exact when StdMathInclude.h MathMin is `return (t1 <= u2) ? t1 : u2;` and MathMax `return (t1 >= u2) ? t1 : u2;` (with an if/else float specialization), but game units (TKeyframe, Style, NavMesh: 37 claimed) need the if/else form: two header versions.
+// STUB: SHH 0x100dc3b0 ?GetUninitValue@TProperty_Integer@@UBEHXZ // Byte-exact when StdMathInclude.h MathMin is `return (t1 <= u2) ? t1 : u2;` and MathMax `return (t1 >= u2) ? t1 : u2;` (with an if/else float specialization), but game units (TKeyframe, Style, NavMesh: 37 claimed) need the if/else form: two header versions.
 // FUNCTION: SHH 0x100dc3d0 ??1TProperty_Integer@@UAE@XZ
 // FUNCTION: SHH 0x100dc3e0 ??_ETProperty_Integer@@UAEPAXI@Z
 // FUNCTION: SHH 0x100dc410 ??0TProperty_ShortInteger@@QAE@XZ
@@ -2194,10 +2194,10 @@ struct TProperty_Group;
 // FUNCTION: SHH 0x100dc500 ?GetTypeName@TProperty_ShortInteger@@UAEPBDXZ
 // FUNCTION: SHH 0x100dc510 ?GetPropType@TProperty_ShortInteger@@UBEIXZ
 // FUNCTION: SHH 0x100dc520 ?GetPropTypeName@TProperty_ShortInteger@@UBEPBDXZ
-// STUB: SHH 0x100dc530 ??$MathMax@FH@@YAFFH@Z // The current mixed-width MathMax template emits a different short return sequence.
-// STUB: SHH 0x100dc550 ??$MathMin@FF@@YAFFF@Z // Retail zero-extends each selected short before returning it.
-// STUB: SHH 0x100dc570 ??$MathRange@FHF@@YAFFHF@Z // The mixed-width MathMax and MathMin expansions still differ.
-// STUB: SHH 0x100dc5a0 ?GetUninitValue@TProperty_ShortInteger@@UBEFXZ // The inlined short clamp still differs in the branch conditions.
+// STUB: SHH 0x100dc530 ??$MathMax@FH@@YAFFH@Z // Byte-exact when StdMathInclude.h MathMin is `return (t1 <= u2) ? t1 : u2;` and MathMax `return (t1 >= u2) ? t1 : u2;` (with an if/else float specialization), but game units (TKeyframe, Style, NavMesh: 37 claimed) need the if/else form: two header versions.
+// STUB: SHH 0x100dc550 ??$MathMin@FF@@YAFFF@Z // Byte-exact when StdMathInclude.h MathMin is `return (t1 <= u2) ? t1 : u2;` and MathMax `return (t1 >= u2) ? t1 : u2;` (with an if/else float specialization), but game units (TKeyframe, Style, NavMesh: 37 claimed) need the if/else form: two header versions.
+// STUB: SHH 0x100dc570 ??$MathRange@FHF@@YAFFHF@Z // Byte-exact when StdMathInclude.h MathMin is `return (t1 <= u2) ? t1 : u2;` and MathMax `return (t1 >= u2) ? t1 : u2;` (with an if/else float specialization), but game units (TKeyframe, Style, NavMesh: 37 claimed) need the if/else form: two header versions.
+// STUB: SHH 0x100dc5a0 ?GetUninitValue@TProperty_ShortInteger@@UBEFXZ // Byte-exact when StdMathInclude.h MathMin is `return (t1 <= u2) ? t1 : u2;` and MathMax `return (t1 >= u2) ? t1 : u2;` (with an if/else float specialization), but game units (TKeyframe, Style, NavMesh: 37 claimed) need the if/else form: two header versions.
 // FUNCTION: SHH 0x100dc5d0 ??1TProperty_ShortInteger@@UAE@XZ
 // FUNCTION: SHH 0x100dc5e0 ??_GTProperty_ShortInteger@@UAEPAXI@Z
 // FUNCTION: SHH 0x100dc610 ??0TProperty_Float@@QAE@XZ
