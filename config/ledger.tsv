@@ -12333,7 +12333,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10358b00	src/SrcCore/GCore/GObjects/IExplosion.cpp	?Render_Debug@IExplosion@@UAEXABUTDebugDrawOptions@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	ce7c4b2cdb69dfbb
 0x10358b90	src/SrcCore/GCore/GObjects/IExplosion.cpp	?OnlyCauseDamageTo@IExplosion@@UAEXPAUIObject@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	5b8bb4ce3b4819d3
 0x10358bb0	src/SrcCore/GCore/GObjects/IExplosion.cpp	?Trigger@IExplosion@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	1a682f6c02f9c1b6
-0x10358c20	src/SrcCore/GCore/GObjects/IExplosion.cpp	?Explode@IExplosion@@AAEXXZ	STUB	DIFF	60.21	60.21	60.21	ac850eb7444f8d6de9bc4b5ff782493aca289b87	f88b1e194cc87c90
+0x10358c20	src/SrcCore/GCore/GObjects/IExplosion.cpp	?Explode@IExplosion@@AAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	53be4f13c9d2056088a8948c1df66bca8e930d68	f20b4111cea2d21a
 0x103593d0	src/SrcCore/GCore/GObjects/IExplosion.cpp	?RemoveFromVictimList@IExplosion@@QAEXPAUIObject@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	fdbff25c773ed44f9158394dec7798110ed54b1c	c3a44ebffe4005e7
 0x10359460	src/SrcCore/GCore/GObjects/IExplosion.cpp	?Extinguish@IExplosion@@AAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	9bd2c122f7a849aa
 0x103594c0	src/SrcCore/GCore/GObjects/IExplosion.cpp	?Event_Bump@IExplosion@@UAEXABUTEventParams_Bump@@AAUTEventOutput_Bump@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	f0fb4be5b289c516
