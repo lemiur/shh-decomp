@@ -284,7 +284,7 @@ bool TAIMovement::IsAtDest(const TVector& vDest, float fUnitsThreshold) // FUNCT
 
 
 
-void TAIMovement::CalculateMovement() // STUB: SHH 0x10696d60
+void TAIMovement::CalculateMovement() // FUNCTION: SHH 0x10696d60
 {
 	if (TAITools::GetLastDelta() > m_pAI->GetAttributes()->Get_Nav_AllowSplineElapsedMax())
 		++m_nFramesAboveSplineMax;
@@ -295,11 +295,11 @@ void TAIMovement::CalculateMovement() // STUB: SHH 0x10696d60
 	bool bBypassControllers = false;
 	int nBypassWeight = 0;
 	bool bOverriden = false;
-	bool bDestBypassed = false;
-
-	for (TAIMovementControllerBase** ppController = m_dBypassControllers.Begin(); ppController != m_dBypassControllers.End(); ++ppController)
+	bool bBypassDestination = false;
+	TAIMovementControllerBase** it;
+	for (it = m_dBypassControllers.Begin(); it != m_dBypassControllers.End(); ++it)
 	{
-		TAIMovementControllerBase* pController = *ppController;
+		TAIMovementControllerBase* pController = *it;
 		if (pController)
 		{
 			if (bBypassControllers && pController->GetXmlData().m_nBypassWeight <= nBypassWeight)
@@ -313,7 +313,7 @@ void TAIMovement::CalculateMovement() // STUB: SHH 0x10696d60
 				bBypassControllers |= (dwResult & (CONTROLLERFLAG_BypassAll | CONTROLLERFLAG_BypassControllers)) > 0;
 				bBypassStandard = (dwResult & (CONTROLLERFLAG_BypassAll | CONTROLLERFLAG_BypassStandard)) > 0;
 				bOverriden = bBypassStandard || bBypassControllers;
-				bDestBypassed |= bBypassStandard || ((dwResult & CONTROLLERFLAG_DestinationOverriden) > 0);
+				bBypassDestination |= bBypassStandard || ((dwResult & CONTROLLERFLAG_DestinationOverriden) > 0);
 				if (bBypassControllers)
 					nBypassWeight = pController->GetXmlData().m_nBypassWeight;
 			}
@@ -341,7 +341,7 @@ void TAIMovement::CalculateMovement() // STUB: SHH 0x10696d60
 				{
 					bBypassControllers |= (dwResult & (CONTROLLERFLAG_BypassAll | CONTROLLERFLAG_BypassControllers)) > 0;
 					bOverriden = bBypassStandard || bBypassControllers;
-					bDestBypassed |= (dwResult & CONTROLLERFLAG_DestinationOverriden) > 0;
+					bBypassDestination |= (dwResult & CONTROLLERFLAG_DestinationOverriden) > 0;
 					if (bBypassControllers)
 						nBypassWeight = pController->GetXmlData().m_nBypassWeight;
 				}
@@ -395,13 +395,13 @@ void TAIMovement::CalculateMovement() // STUB: SHH 0x10696d60
 
 
 	m_bIsOverriden = bOverriden;
-	if (m_bIsDestBypassed && !bDestBypassed)
+	if (m_bIsDestBypassed && !bBypassDestination)
 		m_pAI->GetBrain()->Set_InvalidatePath(true);
-	m_bIsDestBypassed = bDestBypassed;
+	m_bIsDestBypassed = bBypassDestination;
 
 	ConductFacing();
 
-	if (!m_pAI->GetBrain()->Get_MovementDir().IsZero())
+	if (m_pAI->GetBrain()->Get_MovementDir().IsNonZero())
 	{
 		for (unsigned int iFrame = 0; iFrame < 4; ++iFrame)
 		{

@@ -685,7 +685,7 @@ TVector TGO::RandInUnitSphere() // FUNCTION: SHH 0x10212450
 TVector TGO::InterpolateNormal(const TVector& normal1, const TVector& normal2, float t) // STUB: SHH 0x10212470
 {
 	TVector axis = normal1 % normal2;
-	if (axis.x == 0.0f && axis.y == 0.0f && axis.z == 0.0f)
+	if (axis.IsZero())
 		return normal2;
 	TVector n1 = normal1.Normal();
 	float dot = n1 ^ normal2.Normal();
