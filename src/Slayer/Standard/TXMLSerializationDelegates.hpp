@@ -220,7 +220,7 @@ inline void TCylinderBound::XML_Serialize(TXMLPropertyFormatter& f)
 
 
 template <>
-inline void XML_SerializationDelegate<TMatrix4>(TMatrix4& matrix, TXMLPropertyFormatter& f) // STUB: SHH 0x102e7540
+inline void XML_SerializationDelegate<TMatrix4>(TMatrix4& matrix, TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102e7540
 {
 	f.XML_Element("math:Vector3", matrix.rx, "rx");
 	f.XML_Element("math:Vector3", matrix.ry, "ry");
@@ -237,12 +237,12 @@ inline void XML_SerializationDelegate<TMatrix4>(TMatrix4& matrix, TXMLPropertyFo
 	f.XML_Element("math:Look", matrix.rz);
 	f.XML_Element("math:At", matrix.rl);
 
-
-	TVector pos(0.0f, 0.0f, 0.0f);
+	TVector pos;
+	pos.Set(0.0f, 0.0f, 0.0f);
 	f.XML_Element("math:Position", pos);
 	if (pos.IsNonZero()) matrix.rl = pos;
-
-	TVector rot(0.0f, 0.0f, 0.0f);
+	TVector rot;
+	rot.Set(0.0f, 0.0f, 0.0f);
 	f.XML_Element("math:Vector3", rot, "xyz");
 	f.XML_Element("math:XYZRotation", rot);
 	if (rot.IsNonZero())
@@ -319,7 +319,7 @@ inline void XML_SerializationDelegate<TMatrix4>(TMatrix4& matrix, TXMLPropertyFo
 
 
 	TQuat quat;
-	quat.x = quat.y = quat.z = 0.0f; quat.w = 1.0f;
+	quat.Identity();
 	f.XML_Element("math:Quat", quat);
 
 
