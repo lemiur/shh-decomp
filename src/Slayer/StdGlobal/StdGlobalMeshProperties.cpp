@@ -253,7 +253,7 @@ void TMeshBoundInfo::TSphere::Transform(TSphere& dst, const TSphere& src, const 
 
 
 
-void TMeshBoundInfo::TCylinder::Transform(TCylinder& dst, const TCylinder& src, const TMatrix4& transform) // STUB: SHH 0x10efd790 // Blocked by shared StdMathVector.h: TVector(const TVector&) inlines Set(pSrc) in retail (out-of-line on 2nd transform).
+void TMeshBoundInfo::TCylinder::Transform(TCylinder& dst, const TCylinder& src, const TMatrix4& transform) // FUNCTION: SHH 0x10efd790
 {
 	TVector src_p1(src.m_offset);
 	TVector src_p2 = src_p1 + TVector(0.0f, src.m_height, 0.0f);
@@ -270,7 +270,7 @@ void TMeshBoundInfo::TCylinder::Transform(TCylinder& dst, const TCylinder& src, 
 	TVector test_out;
 	Matrix3Transform(&test_out, transform.Get_Matrix3(), &test_in);
 	dst.m_radius = horizDelta.Length() * 0.5 + test_out.Length() * src.m_radius;
-	if (dst.m_radius > dst.m_height)
+	if (dst.m_height < dst.m_radius)
 	{
 		dst.m_offset -= TVector(0.0f, (dst.m_radius - dst.m_height) * 0.5, 0.0f);
 		dst.m_height += dst.m_radius - dst.m_height;
