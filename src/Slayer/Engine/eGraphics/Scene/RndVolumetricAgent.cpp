@@ -210,7 +210,7 @@ void TRndVolumetricAgent::PrepareForVolumetricRendering(TRndTexture* pPenetratio
 
 
 
-void TRndVolumetricAgent::RenderIntoPenetrationBuffer(TRndRenderable* pRenderable, const TVector& origin, const TVector& shineDir, unsigned int volOriginReg, unsigned int writeoutMaskReg, unsigned int volumetricZReg) // STUB: SHH 0x111404a0 // 649/649 (99.2%): needs inline CullMode_Set body in RndStateStack_DX9.hpp for two 12B frame slots.
+void TRndVolumetricAgent::RenderIntoPenetrationBuffer(TRndRenderable* pRenderable, const TVector& origin, const TVector& shineDir, unsigned int volOriginReg, unsigned int writeoutMaskReg, unsigned int volumetricZReg) // FUNCTION: SHH 0x111404a0
 {
 	TRndDriver::SetPixelShaderConstant(volOriginReg, (const float*)&origin, 0, 1, 1);
 

@@ -360,7 +360,7 @@ protected:
 	static unsigned int m_queryIndex;
 	static unsigned int m_clipPlaneFlags;
 	static TRndGammaRamp m_lastGammaRamp;
-	static bool m_gammaRampChanged;
+	static bool m_gammaRampChanged; static bool m_invertCulling;
 	static TRndSampler m_samplers[20];
 	static TRndXBoxCopyStates m_copyStates;
 	static _D3DVIEWPORT9 m_currentViewport;

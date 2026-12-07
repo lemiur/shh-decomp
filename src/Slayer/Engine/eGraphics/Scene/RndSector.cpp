@@ -1431,11 +1431,11 @@ void TRndSector::AdjustAmbientLight(const TRGB& ambTint, const TRGB& ambAdd) // 
 }
 
 
-void TRndSector::CalculateLODAndBlendScale(const TMatrix4& camMtx, const float verticalScale) // STUB: SHH 0x110fb130 // Retail inlines a predicate for state bit 0x4. The shared IsInvisible helper tests mask 0x6.
+void TRndSector::CalculateLODAndBlendScale(const TMatrix4& camMtx, const float verticalScale) // FUNCTION: SHH 0x110fb130
 {
-	// Flag names inferred from the sector LOD traversal.
-	enum { HIDDEN_SECTOR = 0x4, SECTOR_LOD_VISIBLE = 0x81 };
-	if (!static_cast<bool>(m_stateFlags & HIDDEN_SECTOR) && (m_smFlags & SECTOR_LOD_VISIBLE))
+	// Flag name inferred from the sector LOD traversal.
+	enum { SECTOR_LOD_VISIBLE = 0x81 };
+	if (!IsGhosted() && (m_smFlags & SECTOR_LOD_VISIBLE))
 	{
 		unsigned int numModels = m_numModels;
 		TResource<TRndModel>* ppModel = m_pModels;
