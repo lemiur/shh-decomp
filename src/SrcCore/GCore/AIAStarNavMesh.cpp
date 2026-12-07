@@ -404,7 +404,7 @@ void TAIAStarStorageNavMesh::ClearVisitedNodeFlags() // FUNCTION: SHH 0x105d9890
 
 
 
-unsigned int TAIAStarMapNavMeshPathFind::GetAStarNeighbor(TAI* pAI, TAIAStarNodeNavMesh* pNode, int iNeighbor, TAIAStarStorageNavMesh* pStorage) // STUB: SHH 0x105d98f0
+unsigned int TAIAStarMapNavMeshPathFind::GetAStarNeighbor(TAI* pAI, TAIAStarNodeNavMesh* pNode, int iNeighbor, TAIAStarStorageNavMesh* pStorage) // FUNCTION: SHH 0x105d98f0
 {
 
 
@@ -448,7 +448,7 @@ unsigned int TAIAStarMapNavMeshPathFind::GetAStarNeighbor(TAI* pAI, TAIAStarNode
 	if (pNeighborPathNode->m_flags & 2)
 		return (unsigned int)-1;
 
-	bool bNeighborFlag1 = (pNeighborPathNode->m_flags & 1) != 0;
+	bool bNeighborFlag1 = (pNeighborPathNode->m_flags & 1) > 0;
 
 	if (pAStar->GetAStarMap()->GetPathType() == PATHTYPE_DenyUnsafe)
 	{
@@ -485,16 +485,16 @@ unsigned int TAIAStarMapNavMeshPathFind::GetAStarNeighbor(TAI* pAI, TAIAStarNode
 		TVector vDir = (pNeighborPathNode->m_vLocation - pCurPathNode->m_vLocation).Normal();
 
 
-		if (pEdgeAtrB->m_Flags.IsSet(0))
-		{
-			if ((vDir ^ TVector(pAI->GetOrientationPlane().n)) > 0.7f)
-				return (unsigned int)-1;
-		}
-		else if (pEdgeAtrB->m_Flags.IsSet(1))
-		{
-			if ((vDir ^ TVector(pAI->GetOrientationPlane().n)) < -0.7f)
-				return (unsigned int)-1;
-		}
+		if (pEdgeAtrB->m_Flags.IsSet(0) && (vDir ^ TVector(pAI->GetOrientationPlane().n)) > 0.7f)
+			return (unsigned int)-1;
+		else if (pEdgeAtrB->m_Flags.IsSet(1) && (vDir ^ TVector(pAI->GetOrientationPlane().n)) < -0.7f)
+			return (unsigned int)-1;
+
+
+
+
+
+
 	}
 
 
@@ -538,13 +538,13 @@ unsigned int TAIAStarMapNavMeshPathFind::GetAStarNeighbor(TAI* pAI, TAIAStarNode
 		{
 			TVector vFrom = pCurPathNode->m_vLocation;
 			TVector vTo = pNeighborPathNode->m_vLocation;
-			if (!TAIFaceValidator_NotBlocked::ValidateWithCollision(pAI, vFrom, vTo, SharedFace, 12.0f, pAI->GetAttributes()->Get_MinBlockerWeight(), true))
+			bool bValidFace = TAIFaceValidator_NotBlocked::ValidateWithCollision(pAI, vFrom, vTo, SharedFace, 12.0f, pAI->GetAttributes()->Get_MinBlockerWeight(), true);
+			if (!bValidFace)
 			{
 				bBlocked = true;
 			}
 		}
 	}
-
 
 
 
