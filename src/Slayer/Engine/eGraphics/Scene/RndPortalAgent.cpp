@@ -19,13 +19,13 @@ bool TRndPortalAgent::s_sectorCacheValid; // GLOBAL: SHH 0x11e55ba4
 #include "../../../Standard/StdTimer.h"
 #include "../Geometry/rndModel.h"
 static const unsigned int NUM_PORTAL_PLANES = 12288, NUM_PORTAL_POSITIONS = 8192;
-static const unsigned int NUM_PORTAL_HULLS = 256, RND_PORTAL_STACK_DEPTH = 8;
+static const unsigned int NUM_PORTAL_HULLS = 256, RND_PORTAL_STACK_DEPTH = 8, RND_SKYBOXSECTORS_MAX = 8;
 // path: Slayer\Engine\eGraphics\scene\RndPortalAgent.cpp
 static bool s_bCacheSunlightSectors = true; // GLOBAL: SHH 0x11900fd5
 static unsigned int s_refCounter; // GLOBAL: SHH 0x11e55ba8
 static TRndSector* s_pDummyDynamicsSector; // GLOBAL: SHH 0x11e55bac
 static TRndProjectorLight* s_pSunLight; // GLOBAL: SHH 0x11e55bb0
-static unsigned int s_impostorableIndex; // GLOBAL: SHH 0x11e55b60
+static struct TRndWorld* s_pWorld; // GLOBAL: SHH 0x11e55b60
 static TMatrix3 s_orientationMtx[6]; // GLOBAL: SHH 0x11e55bc0
 static TRndStructPool<TRndSceneLinkPair> s_linkPairPool; // GLOBAL: SHH 0x11e55ce0
 static TRndStructPool<TRndSceneLinkManager> s_linkMgrPool; // GLOBAL: SHH 0x11e55d00
@@ -70,10 +70,10 @@ struct TRndPortalCachedEyeData
 	bool m_bCameraIsLight;
 };
 
-
-
-
-
+static unsigned int s_impostorableIndex; // GLOBAL: SHH 0x11e55bb4
+#include "../../../Standard/StdDynArray.hpp"
+static bool s_bSunLightIsStatic; // GLOBAL: SHH 0x11e55ba5
+static const unsigned int MAX_MANAGEABLE_LIGHTS = 512;
 
 
 
@@ -129,7 +129,7 @@ void TRndPortalAgent::InitStatics() // FUNCTION: SHH 0x1110dc40
 		s_pDummyDynamicsSector = new TRndSector;
 		s_pSector = new TRndSector*[MAX_PORTAL_SECTORS];
 		s_sectorCnt = 0;
-		s_impostorableIndex = 0;
+		s_pWorld = 0;
 		s_pSunLight = 0;
 		s_numSkyboxSectors = 0;
 
@@ -399,153 +399,153 @@ inline void TRndPortalAgent::CleanHullStack(bool bClearStack) // FUNCTION: SHH 0
 }
 
 
-void TRndPortalAgent::FreeCachedSectorLight(TRndSector* pLightSector, bool bRemoveFromSectorList) // STUB: SHH 0x1110e4a0 // The light cache and batch association path is incomplete.
+void TRndPortalAgent::FreeCachedSectorLight(TRndSector* pLightSector, bool bRemoveFromSectorList) // FUNCTION: SHH 0x1110e4a0
 {
 
+	if (bRemoveFromSectorList)
+	{
+		s_sectorCacheValid = false;
+	}
 
 
+	TRndLight** ppDeletedLights = static_cast<TRndLight**>(TRndStackPool::Push(MAX_MANAGEABLE_LIGHTS * sizeof(TRndLight*), RND_MEM_ALIGN_16));
+	unsigned int numDeletedLights = 0;
 
+	for (unsigned int i = 0; i < s_sectorCnt; i++)
+	{
+		TRndSceneLink* pLightLink = s_pSector[i]->m_smStaticLightList.GetHead();
 
+		while (pLightLink)
+		{
+			TRndLight* pLight = static_cast<TRndLight*>(pLightLink->m_pData);
 
+			if (!(pLight->m_flags & RND_LIGHT_FLAG_ONDELETELIST))
+			{
+				ASSERTMSG(numDeletedLights < MAX_MANAGEABLE_LIGHTS, "Cannot delete this light cache!");
 
+				pLight->m_flags |= RND_LIGHT_FLAG_ONDELETELIST;
 
+				ppDeletedLights[numDeletedLights++] = pLight;
+			}
 
+			pLightLink = pLightLink->m_pNext;
+		}
+	}
 
 
+	for (unsigned int i = 0; i < numDeletedLights; i++)
+	{
+		CleanLightCache(ppDeletedLights[i]);
 
+		ppDeletedLights[i]->m_flags &= ~RND_LIGHT_FLAG_ONDELETELIST;
+	}
 
 
 
 
+	TRndStackPool::Pop();
 
+	for (unsigned int i = 0; i < s_sectorCnt; i++)
+	{
+		s_pSector[i]->m_smFlags &= ~4;
 
 
+		s_pSector[i]->m_smStaticLightList.Clear();
+	}
+	for (unsigned int i = 0; i < s_numSkyboxSectors; i++)
+	{
+		s_pSkyBoxSectors[i]->m_smFlags &= ~4;
+		s_pSkyBoxSectors[i]->m_smStaticLightList.Clear();
+		s_pSunLight = 0;
+		s_bSunLightIsStatic = false;
+	}
 
+	if (bRemoveFromSectorList)
+	{
+		for (unsigned int i = 0; i < s_sectorCnt; i++)
+		{
+			if (s_pSector[i] == pLightSector)
+			{
+				for (unsigned int j = i; j < s_sectorCnt - 1; j++)
+					s_pSector[j] = s_pSector[j + 1];
 
 
+				s_sectorCnt--;
 
 
 
 
+				break;
+			}
+		}
 
+		for (unsigned int i = 0; i < s_numSkyboxSectors; i++)
+		{
+			if (s_pSkyBoxSectors[i] == pLightSector)
+			{
+				for (unsigned int j = i; j < s_numSkyboxSectors - 1; j++)
+					s_pSkyBoxSectors[j] = s_pSkyBoxSectors[j + 1];
+				s_numSkyboxSectors--;
+				break;
+			}
+		}
+	}
 
 
+	for (unsigned int i = 0; i < s_sectorCnt; i++)
+	{
+		TRndSector* pSector = s_pSector[i];
+		unsigned int numProjectorLights = pSector->m_numProjectorLights;
+		TRndProjectorLight* pProjectorLight = pSector->m_pProjectorLights;
+		while (numProjectorLights--)
+		{
+			unsigned int numSubLights = 1;
+			TRndProjectorLight** ppSubLight = pProjectorLight->m_pSubLight;
+			if (pProjectorLight->m_type == RND_LIGHT_OMNI)
+				numSubLights = 6;
 
+			for (unsigned int j = 0; j < numSubLights; j++)
+			{
+				TRndProjectorLight* pSubLight = *ppSubLight;
+				TRndSceneLinkManager* pObjLinkMngr = pSubLight->m_pStaticCache;
 
+				if (pSubLight && pObjLinkMngr)
+				{
 
 
+					ASSERTMSG(pObjLinkMngr->GetHead() == NULL, "This should be null!");
 
 
+					s_linkMgrPool.Free(pObjLinkMngr);
 
+					pSubLight->m_pStaticCache = 0;
+				}
+			}
 
+			++pProjectorLight;
+		}
 
+		unsigned int numPixelLights = pSector->m_numPixelLights;
+		TRndPixelLight* pPixelLights = pSector->m_pPixelLights;
+		while (numPixelLights--)
+		{
+			TRndSceneLinkManager* pObjLinkMngr = pPixelLights->m_pStaticCache;
 
+			if (pObjLinkMngr)
+			{
 
 
+				ASSERTMSG(pObjLinkMngr->GetHead() == NULL, "This should be null!");
 
 
+				s_linkMgrPool.Free(pObjLinkMngr);
 
+				pPixelLights->m_pStaticCache = 0;
+			}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			++pPixelLights;
+		}
+	}
 }
 
 
@@ -1013,84 +1013,84 @@ void TRndPortalAgent::GatherLights(const TVector& worldCentre, const float world
 }
 
 
-void TRndPortalAgent::PutObjectsInSectors() // STUB: SHH 0x11110470 // The portal hull, sector visibility, or traversal path is incomplete.
+void TRndPortalAgent::PutObjectsInSectors() // FUNCTION: SHH 0x11110470
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TRndLinkManager& dynamicsList = s_pDummyDynamicsSector->m_smRenderableList;
+	TRndSceneLink* pSceneLink = m_pInputLists[0]->m_renderableList.GetHead();
+	while (pSceneLink)
+	{
+		TRndStaticRenderable* pRenderable = static_cast<TRndStaticRenderable*>(pSceneLink->m_pData);
+		TRndDynamicRenderable* pObject = const_cast<TRndDynamicRenderable*>(pRenderable->GetTransformParent());
+		pRenderable->m_renderListFlags &= pRenderable->m_persistentListFlags;
+		if (pObject)
+		{
+			pObject->ClearSceneManagementFlags();
+			if (!pObject->IsInvisible())
+			{
+				bool bTemporarilyHidden = (pObject->m_stateFlags & 8) != 0;
+				pObject->RemoveStateFlag(8, 0);
+				if (pObject->IsSectorable())
+				{
+					TRndSectorList& sectors = pObject->m_currentSectors;
+					if (bTemporarilyHidden)
+					{
+						pObject->RemoveStateFlag(0x20000, 0);
+						sectors.Clear();
+					}
+					else
+					{
+						pObject->AddStateFlag(0x20000, 0);
+					}
+					if (!sectors.IsValid() || !s_sectorCacheValid)
+						GetObjectSectors(pRenderable, sectors);
+					for (int i = 0; i < 8; i++)
+					{
+						unsigned int sectorIndex = sectors.GetIndex(i);
+						if (sectorIndex == 0xff)
+							break;
+						TRndSector* pSector = s_pSector[sectorIndex];
+						TRndLink* pLink = static_cast<TRndLink*>(TRndStackPool::Alloc(sizeof(TRndLink), RND_MEM_ALIGN_16));
+						if (pLink)
+						{
+							pLink->m_pData = pRenderable;
+							pSector->m_smRenderableList.AddLink(pLink);
+							if (pSector->m_bApplyAmbientTint)
+								pRenderable->VisualHint_Tint(1.0f, pSector->m_ambientTint, pSector->m_ambientAdd, true);
+						}
+					}
+				}
+				else
+				{
+					TRndLink* pLink = static_cast<TRndLink*>(TRndStackPool::Alloc(sizeof(TRndLink), RND_MEM_ALIGN_16));
+					if (pLink)
+					{
+						pLink->m_pData = pRenderable;
+						dynamicsList.AddLink(pLink);
+					}
+				}
+				if (pObject->m_type == RND_RENDERABLE_MODEL)
+				{
+					TRndModel* pModel = static_cast<TRndModel*>(pObject);
+					TArray<TRndLight*>& exclusionLights = pModel->m_dExclusionLights;
+					unsigned int numLights = exclusionLights.Length();
+					TRndSMData modelLightExclusionFlags(0);
+					for (unsigned int i = 0; i < numLights; i++)
+					{
+						TRndLight* pLight = exclusionLights.At(i);
+						modelLightExclusionFlags.SetBit(pLight->GetLightID());
+					}
+					pModel->m_lightReceiverExclusionFlags = modelLightExclusionFlags;
+					pModel->m_shadowCasterExclusionFlags = modelLightExclusionFlags;
+					pModel->m_sunSweep.m_pVertices = 0;
+				}
+			}
+			else
+			{
+				pObject->m_currentSectors.Clear();
+			}
+		}
+		pSceneLink = pSceneLink->m_pNext;
+	}
 
 
 
@@ -1139,67 +1139,67 @@ void TRndPortalAgent::PutObjectsInSectors() // STUB: SHH 0x11110470 // The porta
 
 
 }
+#include "../debugandprofile/RndDebug.h"
 
-
-void TRndPortalAgent::CacheSector(TRndSector* pSector, TBoundBox& worldBound) // STUB: SHH 0x11110820 // The portal hull, sector visibility, or traversal path is incomplete.
+void TRndPortalAgent::CacheSector(TRndSector* pSector, TBoundBox& worldBound) // FUNCTION: SHH 0x11110820
 {
+	pSector->ClearSceneManagementFlags();
+
+	if (pSector->m_type != RND_SECTOR_SKYBOX)
+	{
+		if (TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_SECTORBOUNDS))
+		{
+
+			TRndDebug::DrawSectorBoxes(pSector);
+		}
+
+
+		if (pSector->m_bApplyAmbientTint)
+		{
+			const TRGB& ambientTint = pSector->m_ambientTint;
+			const TRGB& ambientOffset = pSector->m_ambientAdd;
+			unsigned int numModels = pSector->m_numModels;
+			TResource<TRndModel>* pModelArray = pSector->m_pModels;
 
 
 
+			while (numModels--)
+			{
+				TResource<TRndModel> pModel = *pModelArray;
+				pModel->VisualHint_Tint(1.0f, ambientTint, ambientOffset, true);
+				++pModelArray;
+			}
+		}
 
 
 
+		if (!pSector->IsInvisible())
+		{
+			if (pSector->m_smFlags & 0x10)
+			{
+				s_pSector[--s_impostorableIndex] = pSector;
+			}
+			else
+			{
+				pSector->m_smSectorId = s_sectorCnt;
+				s_pSector[s_sectorCnt++] = pSector;
+			}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			++s_validSectorCnt;
+		}
+		if (pSector->m_type != RND_SECTOR_OUTDOORIMPOSTOR && pSector->m_type != RND_SECTOR_INDOORIMPOSTOR)
+		{
+			worldBound += pSector->m_boundBox[0];
+		}
+	}
+	else
+	{
+		ASSERTMSG(s_numSkyboxSectors < RND_SKYBOXSECTORS_MAX, "Too many skybox sectors!");
+		s_pSkyBoxSectors[s_numSkyboxSectors++] = pSector;
+	}
 }
-
-
 void TRndPortalAgent::PreCacheStatic() // STUB: SHH 0x11110a40 // The portal hull, sector visibility, or traversal path is incomplete.
 {
-
 
 
 
@@ -1338,31 +1338,31 @@ void TRndPortalAgent::PreCacheDynamic() // FUNCTION: SHH 0x11111230
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
 
-void TRndPortalAgent::ProcessSkyBox() // STUB: SHH 0x11111370 // The portal hull, sector visibility, or traversal path is incomplete.
+void TRndPortalAgent::ProcessSkyBox() // FUNCTION: SHH 0x11111370
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (unsigned int i = 0; i < s_numSkyboxSectors; i++)
+	{
+		TRndSector* pSector = s_pSkyBoxSectors[i];
+		TRndCamera* pCamera = TRndCameraState::GetCurrent();
+		float farClip = pCamera->GetFarClip();
+		unsigned int numModels = pSector->m_numModels;
+		TResource<TRndModel>* pModelArray = pSector->m_pModels;
+		TVector camPos = pCamera->GetMatrix().GetTranslation();
+		while (numModels--)
+		{
+			TResource<TRndModel>& pModel = *pModelArray;
+			const TBoundSphere& sphere = pModel->GetTemplateBoundSphere();
+			float radius = sphere.GetRadius();
+			float scale = (farClip - 10.0) / radius;
+			TVector offset = camPos - sphere.GetCenter() * scale;
+			TMatrix4 worldMtx(TVector(scale, 0.0f, 0.0f), TVector(0.0f, scale, 0.0f), TVector(0.0f, 0.0f, scale), offset);
+			pModel->SetWorldTransform(worldMtx, TVector::ZERO);
+			++pModelArray;
+		}
+		pSector->m_smFlags &= ~0x1420;
+	}
+	for (unsigned int i = 0; i < s_sectorCnt; i++)
+		s_pSector[i]->m_smFlags &= ~0x1420;
 
 
 
@@ -3022,78 +3022,78 @@ void TRndPortalAgent::FilterLightList(TRndSceneLink* pLink, TRndConvexHull& came
 }
 
 
-void TRndPortalAgent::FilterLights() // STUB: SHH 0x11118b60 // The portal hull, sector visibility, or traversal path is incomplete.
+void TRndPortalAgent::FilterLights() // FUNCTION: SHH 0x11118b60
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	int count;
+	TRndPortalHull* pHull = GetHullBase(count);
+	TRndSceneLinkManager sunLights;
+	TRndSceneLinkManager regularLights;
+	while (count--)
+	{
+		TRndSector** ppSector = pHull->m_ppSector;
+		unsigned int numSectors = pHull->m_numSectors;
+		TRndConvexHull& cameraHull = pHull->m_hull;
+		while (numSectors--)
+		{
+			TRndSector* pSector = *ppSector;
+			if (!pSector->m_bDisableLights && !(pSector->m_smFlags & SECTOR_VISIBILITY_IMPOSTOR_HIDDEN))
+			{
+				TRndSceneLink* pLightLink = pSector->m_smStaticLightList.GetHead();
+				FilterLightList(pSector->m_smStaticLightList.GetHead(), cameraHull, sunLights, regularLights, RND_SCENELINK_STATIC_LIGHT);
+			}
+			FilterLightList(pSector->m_smDynamicLightList.GetHead(), cameraHull, sunLights, regularLights, RND_SCENELINK_DYNAMIC_LIGHT);
+			++ppSector;
+		}
+		++pHull;
+	}
+
+	TRndSceneList& outputList = *GetOutputList(RND_PORTALLIST_DYNAMIC, 0);
+	outputList.m_lightList.AppendList(regularLights);
+	outputList.m_lightList.AppendList(sunLights);
+
+	int antiHullCnt;
+	TRndPortalHull* pAntiHull = GetAntiHullBase(antiHullCnt);
+	while (antiHullCnt--)
+	{
+		TRndSceneLinkManager& sceneLink = outputList.m_lightList;
+		TRndSceneLink* runner = sceneLink.BeginIterator();
+		TRndConvexHull& hull = pAntiHull->m_hull;
+		while (runner)
+		{
+			TRndLight* pLight = static_cast<TRndLight*>(runner->m_pData);
+			ePlaneClipTest clipResult = VISIBILITY_INVISIBLE;
+			if (pLight->m_technique == RND_LIGHT_TECHNIQUE_PROJECTOR)
+			{
+				TRndProjectorLight* pProjectorLight = static_cast<TRndProjectorLight*>(pLight);
+				clipResult = hull.TestBox(pProjectorLight->GetFrustumBox(), pProjectorLight->m_clipTest);
+			}
+			else if (pLight->m_technique == RND_LIGHT_TECHNIQUE_PERPIXEL)
+			{
+				TRndPixelLight* pPixelLight = static_cast<TRndPixelLight*>(pLight);
+				clipResult = hull.TestSphere(pPixelLight->GetFrustumHull(false).m_bound, pPixelLight->m_clipTest);
+			}
+			if (clipResult == VISIBILITY_FULL)
+			{
+				pLight->m_flags &= ~RND_LIGHT_FLAG_SM_VISIBLE;
+				sceneLink.DeleteElement();
+			}
+			runner = sceneLink.NextElement();
+		}
+		sceneLink.EndIterator();
+		++pAntiHull;
+	}
+
+	TRndSceneLink* runner = m_pInputLists[0]->m_lightList.GetHead();
+	while (runner)
+	{
+		TRndLight* pLight = static_cast<TRndLight*>(runner->m_pData);
+		if (pLight->m_flags & RND_LIGHT_FLAG_EXCLUSIVE)
+		{
+			pLight->m_flags |= RND_LIGHT_FLAG_SM_VISIBLE;
+			outputList.m_lightList.CreateAndAddLink(pLight, RND_SCENELINK_DYNAMIC_LIGHT);
+		}
+		runner = runner->m_pNext;
+	}
 
 
 
@@ -4002,7 +4002,7 @@ void TRndPortalAgent::Execute() // STUB: SHH 0x1111af30 // The portal hull, sect
 // FUNCTION: SHH 0x1111eaf0 ??_ETRndPortalHull@@QAEPAXI@Z
 
 // Additional functions owned by this object.
-// STUB: SHH 0x1111ed90 ?AddLink@TRndLinkManager@@QAEXPAUTRndLink@@@Z // The PC helper body and its original caller have not both been recovered.
+// STUB: SHH 0x1111ed90 ?AddLink@TRndLinkManager@@QAEXPAUTRndLink@@@Z // inline body on RndScene.h:59; retail asserts on rndscene.h line 88 (lowercase __FILE__), which our header layout does not reach
 // STUB: SHH 0x1111f270 ?ComputePlane@TRndConvexHull@@QAE_NHABUTVector@@00@Z // The sector data, bounds, or renderer ownership path is incomplete.
 // STUB: SHH 0x1111f3c0 ??0TRndIntFloat@@QAE@XZ // The PC helper body and its original caller have not both been recovered.
 // STUB: SHH 0x1111f3e0 ?Invert@TPlane@@QAEXXZ // The PC helper body and its original caller have not both been recovered.

@@ -328,7 +328,7 @@ bool TAIActivityOrderlySearch::Update() // FUNCTION: SHH 0x106e0e40
 
 
 
-unsigned int TAIActivityOrderlySearch::ClearCompleted() // STUB: SHH 0x106e1030
+unsigned int TAIActivityOrderlySearch::ClearCompleted() // FUNCTION: SHH 0x106e1030
 {
 	for (TArray<TAI*>::iterator it = m_dSearchingAI.Begin(); it != m_dSearchingAI.End(); ++it)
 	{
@@ -336,8 +336,8 @@ unsigned int TAIActivityOrderlySearch::ClearCompleted() // STUB: SHH 0x106e1030
 		if (pAI->GetBrain()->Get_TargetVisibleFromWeapon() || !pAI->GetBrain()->Get_TargetObject())
 		{
 			ClearSearchTasks(pAI);
-			m_dSearchingAI.Erase(it);
-			--it;
+			m_dSearchingAI.Erase(it--);
+
 		}
 	}
 	return m_dSearchingAI.Length();

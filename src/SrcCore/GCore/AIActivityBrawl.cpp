@@ -342,7 +342,7 @@ bool TAIActivityBrawl::ValidParticipantsRemain() // FUNCTION: SHH 0x106dddf0
 
 
 
-void TAIActivityBrawl::ClearDeadMembers() // STUB: SHH 0x106dde10 // Needs the PC ICharacter bool at +0x213 (unmodelled IObject/IEntity tail); retail also copies the iterator into the Erase(T*) parameter slot.
+void TAIActivityBrawl::ClearDeadMembers() // FUNCTION: SHH 0x106dde10
 {
 
 	for (TArray<TAI*>::iterator it = m_dBrawlingAIs.Begin(); it != m_dBrawlingAIs.End(); ++it)
@@ -354,13 +354,13 @@ void TAIActivityBrawl::ClearDeadMembers() // STUB: SHH 0x106dde10 // Needs the P
 		if (TAITools::CharacterIsDead(pAI->m_pCharacter))
 		{
 			ClearOwner(pAI);
-			m_dBrawlingAIs.Erase(it);
-			--it;
+			m_dBrawlingAIs.Erase(it--);
+
 		}
 		else if (pAI->m_pCharacter->Ghosted())
 		{
-			m_dBrawlingAIs.Erase(it);
-			--it;
+			m_dBrawlingAIs.Erase(it--);
+
 		}
 	}
 }
@@ -372,7 +372,7 @@ void TAIActivityBrawl::ClearDeadMembers() // STUB: SHH 0x106dde10 // Needs the P
 
 
 
-unsigned int TAIActivityBrawl::ClearInvalidMembers() // STUB: SHH 0x106ddef0
+unsigned int TAIActivityBrawl::ClearInvalidMembers() // FUNCTION: SHH 0x106ddef0
 {
 	for (TArray<TAI*>::iterator it = m_dBrawlingAIs.Begin(); it != m_dBrawlingAIs.End(); ++it)
 	{
@@ -380,8 +380,8 @@ unsigned int TAIActivityBrawl::ClearInvalidMembers() // STUB: SHH 0x106ddef0
 		if (!m_pSquad->GetSquadMembers().Contains(pAI))
 		{
 			ClearOwner(pAI);
-			m_dBrawlingAIs.Erase(it);
-			--it;
+			m_dBrawlingAIs.Erase(it--);
+
 		}
 	}
 	return m_dBrawlingAIs.Length();

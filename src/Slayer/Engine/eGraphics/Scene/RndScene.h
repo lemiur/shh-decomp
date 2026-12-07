@@ -56,7 +56,7 @@ public:
 	bool IsEmpty();
 	void Clear() { m_pHead = 0; m_ppTail = &m_pHead; }
 	TRndLinkManager() { m_pHead = 0; m_ppTail = &m_pHead; }
-	void AddLink(TRndLink* link);
+	void AddLink(TRndLink* link) { ASSERTMSG(link, "There is no link!"); link->m_pNext = *m_ppTail; *m_ppTail = link; m_ppTail = &link->m_pNext; } // rndscene.h:87
 	void CreateAndAddLink(const void*);
 	TRndLink* RemoveLink(TRndLink*);
 	TRndLink* RemoveLink(void*);
@@ -106,7 +106,7 @@ public:
 	TRndSceneLink* GetHead() { return m_pHead; } // rndscene.h:185
 	TRndSceneLink** GetTailRef() { return m_ppTail; }
 	void RestoreTail(TRndSceneLink**);
-	void AppendList(TRndSceneLinkManager& other); // rndscene.h:188
+	void AppendList(TRndSceneLinkManager& other) { if (other.m_pHead) { *m_ppTail = other.m_pHead; m_ppTail = other.m_ppTail; } } // rndscene.h:188
 	TRndSceneLink* BeginIterator()
 	{
 		s_pLink = m_pHead;

@@ -260,15 +260,15 @@ bool TAIActivity::Update() // FUNCTION: SHH 0x106dd210
 
 
 
-void TAIActivity::ClearDeadMembers() // STUB: SHH 0x106dd270 // The iterator erase expansion reserves one fewer temporary than retail.
+void TAIActivity::ClearDeadMembers() // FUNCTION: SHH 0x106dd270
 {
 	for (TArray<TAI*>::iterator it = m_dPotentialParticipants.Begin(); it != m_dPotentialParticipants.End(); ++it)
 	{
 		TAI* pAI = *it;
 		if (!pAI->m_pCharacter || TAITools::CharacterIsDead(pAI->m_pCharacter))
 		{
-			m_dPotentialParticipants.Erase(it);
-			--it;
+			m_dPotentialParticipants.Erase(it--);
+
 		}
 	}
 }
