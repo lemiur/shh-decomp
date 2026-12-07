@@ -198,7 +198,7 @@ TInstRenderDataAttachmentHandler::TInstRenderDataAttachmentHandler(TInteractiveM
 	{
 		TInstRenderDataBox* pBox = new TInstRenderDataBox(TVector(m_pBound->m_bound.m_box.m_length, m_pBound->m_bound.m_box.m_height, m_pBound->m_bound.m_box.m_width), true, TVector(0.0f, 0.0f, 0.0f));
 		pBox->m_offset = offset;
-		pBox->originaAtBase = true; // the original sets originaAtBase true twice
+		pBox->originaAtBase = true; // R36: the original sets originaAtBase true twice
 		pBox->m_nFilter = RENDER_BOUND;
 		m_aInstRenderDataArray.Add(pBox);
 	}
