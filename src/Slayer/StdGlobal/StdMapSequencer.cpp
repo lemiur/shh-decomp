@@ -136,16 +136,16 @@ int TMapSequencer::GetIndexOfFirstMap() // FUNCTION: SHH 0x10f409a0
 			return i;
 	return -1;
 }
-bool TMapSequencer::InShellMode() // STUB: SHH 0x10f409e0 // The optimizer emits a different final hasMapName test.
+bool TMapSequencer::InShellMode() // FUNCTION: SHH 0x10f409e0
 {
 	if (!dEntry.Length())
 		return true;
 	if (curMapIdx != -1 && dEntry[curMapIdx].shell)
 		return true;
-	return !hasMapName;
+	if (!hasMapName)
+		return true;
+	return false;
 }
-
-
 int TMapSequencer::IndexNext(bool debugNextmap) // FUNCTION: SHH 0x10f40a20
 {
 	for (int i = curMapIdx + 1; i < dEntry.Length(); ++i)

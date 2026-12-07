@@ -82,7 +82,7 @@ TString TProperty_Integer::GetConstraintsString() const // FUNCTION: SHH 0x100ea
 	return TString("min: %d, max: %d %s", nMin, nMax, TProperty::GetConstraintsString().GetBufPtr());
 }
 
-void TProperty_Integer::ConstrainItemData(void* aPropertyDataPtr, int& nData) // STUB: SHH 0x100eafd0 // MathMin/MathMax tie branch in StdMathInclude.h differs from other units.
+void TProperty_Integer::ConstrainItemData(void* aPropertyDataPtr, int& nData) // STUB: SHH 0x100eafd0 // Byte-exact when StdMathInclude.h MathMin is `return (t1 <= u2) ? t1 : u2;` and MathMax `return (t1 >= u2) ? t1 : u2;` (with an if/else float specialization), but game units (TKeyframe, Style, NavMesh: 37 claimed) need the if/else form: two header versions.
 {
 	if (nData < nMin || nData > nMax)
 	{
@@ -132,7 +132,7 @@ TString TProperty_ShortInteger::GetConstraintsString() const // FUNCTION: SHH 0x
 	return TString("min: %d, max: %d %s", nMin, nMax, TProperty::GetConstraintsString().GetBufPtr());
 }
 
-void TProperty_ShortInteger::ConstrainItemData(void* aPropertyDataPtr, short& nData) // STUB: SHH 0x100eb360 // MathMin/MathMax tie branch in StdMathInclude.h differs from other units.
+void TProperty_ShortInteger::ConstrainItemData(void* aPropertyDataPtr, short& nData) // STUB: SHH 0x100eb360 // Byte-exact when StdMathInclude.h MathMin is `return (t1 <= u2) ? t1 : u2;` and MathMax `return (t1 >= u2) ? t1 : u2;` (with an if/else float specialization), but game units (TKeyframe, Style, NavMesh: 37 claimed) need the if/else form: two header versions.
 {
 	if (nData < nMin || nData > nMax)
 	{
@@ -623,7 +623,7 @@ void TProperty_DropList::SerializeItem(TArchive& aArchive, int& nData) // FUNCTI
 	}
 }
 
-void TProperty_DropList::ConstrainItemData(void* aPropertyDataPtr, int& nData) // STUB: SHH 0x100ed710 // MathMin/MathMax tie branch in StdMathInclude.h differs from other units.
+void TProperty_DropList::ConstrainItemData(void* aPropertyDataPtr, int& nData) // STUB: SHH 0x100ed710 // Byte-exact when StdMathInclude.h MathMin is `return (t1 <= u2) ? t1 : u2;` and MathMax `return (t1 >= u2) ? t1 : u2;` (with an if/else float specialization), but game units (TKeyframe, Style, NavMesh: 37 claimed) need the if/else form: two header versions.
 {
 	if (nData < 0 || nData > dChoose.Length() - 1)
 	{
@@ -841,7 +841,7 @@ void TProperty_DropIDList::SerializeItem(TArchive& aArchive, int& nData) // FUNC
 
 
 
-void TProperty_DropIDList::ConstrainItemData(void* aPropertyDataPtr, int& nData) // STUB: SHH 0x100ee4e0 // MathMin/MathMax tie branch in StdMathInclude.h differs from other units.
+void TProperty_DropIDList::ConstrainItemData(void* aPropertyDataPtr, int& nData) // STUB: SHH 0x100ee4e0 // Byte-exact when StdMathInclude.h MathMin is `return (t1 <= u2) ? t1 : u2;` and MathMax `return (t1 >= u2) ? t1 : u2;` (with an if/else float specialization), but game units (TKeyframe, Style, NavMesh: 37 claimed) need the if/else form: two header versions.
 {
 	if (nData < 0 || nData > dChoose.Length() - 1)
 	{
@@ -1359,7 +1359,7 @@ bool TProperty_FilterGroupInterface::IsEqualItem(void* aPropertyDataPtr, TProper
 	return bIsEqual;
 }
 
-void TProperty_FilterGroupInterface::Constrain(void* aPropertyDataPtr, short nArrayIndex) // STUB: SHH 0x100eff40 // MathMin/MathMax tie branch in StdMathInclude.h differs from other units.
+void TProperty_FilterGroupInterface::Constrain(void* aPropertyDataPtr, short nArrayIndex) // STUB: SHH 0x100eff40 // Byte-exact when StdMathInclude.h MathMin is `return (t1 <= u2) ? t1 : u2;` and MathMax `return (t1 >= u2) ? t1 : u2;` (with an if/else float specialization), but game units (TKeyframe, Style, NavMesh: 37 claimed) need the if/else form: two header versions.
 {
 	int nData = GetFilterIndex(aPropertyDataPtr, nArrayIndex);
 	if (nData < 0 || nData > m_aDropStringArray.Length() - 1)
