@@ -7202,7 +7202,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10224430	src/SrcCore/GCore/GPhysicsInterface.cpp	?SetPostVelocityDelta@TObjectInterface@physics@@QAEXABUTVector@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	39d53b8d0545350813f33ba648cc265eeb192c25	f6e500fd1f065e59
 0x102244a0	src/SrcCore/GCore/GPhysicsInterface.cpp	??0hkMatrix3@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	4b8e62d1d423f0a0f594d46e02a010058ebb4816	8912064a28195ef9
 0x102244c0	src/SrcCore/GCore/GPhysicsInterface.cpp	??4hkVector4@@QAEXABV0@@Z	STUB	MISSING	0.00	0.00	0.00	-	c268d450f8cf688d
-0x10224510	src/SrcCore/GCore/GPhysicsInterface.cpp	?setIdentity@hkMatrix3@@QAEXXZ	STUB	DIFF	94.78	94.78	94.78	4540f38ea354cae610e40a25ede21bd1143692a9	790e50a5fdece26a
+0x10224510	src/SrcCore/GCore/GPhysicsInterface.cpp	?setIdentity@hkMatrix3@@QAEXXZ	STUB	DIFF	94.78	94.78	94.78	4540f38ea354cae610e40a25ede21bd1143692a9	8e47b875bb2828ff
 0x102245a0	src/SrcCore/GCore/GPhysicsInterface.cpp	?setZero@hkMatrix3@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	4540f38ea354cae610e40a25ede21bd1143692a9	e3b0c44298fc1c14
 0x10224710	src/SrcCore/GCore/GPhysicsInterface.cpp	??0hkTransform@@QAE@ABV0@@Z	STUB	DIFF	0.93	0.93	0.93	4b8e62d1d423f0a0f594d46e02a010058ebb4816	324cff74c4d50aa9
 0x10224a40	src/SrcCore/GCore/GPhysicsInterface.cpp	?At@?$TArray@PAUTRigidBody@physics@@@@QAEAAPAUTRigidBody@physics@@H@Z	FUNCTION	MATCH	100.00	100.00	100.00	aee269982a1fd6a22b4ab115ca07c8b0e70292a6	a1ef8f91aed0815f
@@ -13271,7 +13271,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x103b2c80	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	?ChangeState@IInteractiveMesh@@QAEXM@Z	FUNCTION	MATCH	100.00	100.00	100.00	2dcf333e2d58d062869f9cdd72ff68b9f8b02eed	5135101c3ba85538
 0x103b30f0	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	?FinishChangeState@IInteractiveMesh@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	2dcf333e2d58d062869f9cdd72ff68b9f8b02eed	b8b8f0a431fcb3bd
 0x103b33a0	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	?Active@IInteractiveMesh@@QAEXM@Z	FUNCTION	MATCH	100.00	100.00	100.00	2dcf333e2d58d062869f9cdd72ff68b9f8b02eed	8859a0289cdd7093
-0x103b3630	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	?Tick@IInteractiveMesh@@UAEXABUTGTickParams@@@Z	STUB	DIFF	5.18	5.18	5.18	2dcf333e2d58d062869f9cdd72ff68b9f8b02eed	bd9d1a9fe0ec5505
+0x103b3630	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	?Tick@IInteractiveMesh@@UAEXABUTGTickParams@@@Z	STUB	DIFF	71.01	71.01	71.01	0eeea80b704959c1ce937d5f75c9bd523db036c7	bd9d1a9fe0ec5505
 0x103b8f70	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	?TickState@IInteractiveMesh@@QAEXM@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	12837c0accaac1f7
 0x103b9140	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	?Interrupt@IInteractiveMesh@@QAEXH@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	132ae92ab9f29bcd
 0x103b9170	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	?Interrupt@IInteractiveMesh@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	9f0a40cd628b0495aab09e78ab77fac1773ae51b	f9218ec06b7c23ae
@@ -13359,6 +13359,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x103d8e90	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	??0TInteractiveStateBounds@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	5ade39abe0a4d9672e42c1bda386a9fe952043bb	f5f93cc7d6313f5b
 0x103d8f00	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	??1TInteractiveStateBounds@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	f3ada7eaf2c09c92
 0x103d8f60	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	??1TAttachment@TMeshAttachmentInfo@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	ec72548886a51850
+0x103d9000	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	??0TRndVisualHint_UVMod@@QAE@ABUTVector2@@I@Z	FUNCTION	MATCH	100.00	100.00	100.00	0eeea80b704959c1ce937d5f75c9bd523db036c7	a396b7c1fd047bba
 0x103d91e0	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	??0TAIPath@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	b17ecf56938cda571ef6d0592d825584b11902c0	e6185b5991d3a3ae
 0x103d9280	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	??1TAIPath@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	b17ecf56938cda571ef6d0592d825584b11902c0	5c264830d3f32d86
 0x103d92a0	src/SrcCore/GCore/GObjects/IInteractiveMesh.cpp	?GetTypeInfo@IInteractiveMeshTrigger@@UBE?AUTTypeInfoPrim@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	cc4957605362deb8
@@ -44701,8 +44702,8 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10a1bc40	src/SrcSilentHill/GScript_SilentHill/SHV_Nurse_Functions.cpp	?Idle_SelectStartupPose@char_script_Nurse@@UAE_NAAF@Z	FUNCTION	MATCH	100.00	100.00	100.00	df1ef378b041cc1f183beef1cc957a87015cd87d	b9f3a49f15a47a40
 0x10a1bd70	src/SrcSilentHill/GScript_SilentHill/SHV_Nurse_Functions.cpp	?Idle_SelectTwitch@char_script_Nurse@@UAE_NXZ	FUNCTION	MATCH	100.00	100.00	100.00	df1ef378b041cc1f183beef1cc957a87015cd87d	f266036b8c25d4d7
 0x10a1be50	src/SrcSilentHill/GScript_SilentHill/SHV_Nurse_Functions.cpp	?Idle_SelectAlert@char_script_Nurse@@UAE_NXZ	FUNCTION	MATCH	100.00	100.00	100.00	df1ef378b041cc1f183beef1cc957a87015cd87d	4fb5451d9cbc09a1
-0x10a1bf30	src/SrcSilentHill/GScript_SilentHill/SHV_Nurse_Functions.cpp	?Stalk_UpdateState@char_script_Nurse@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	82c76acd3ef08f623ae9fcc373d68d68bd416cd3	b479f75c5bb55654
-0x10a1c130	src/SrcSilentHill/GScript_SilentHill/SHV_Nurse_Functions.cpp	?Nurse_Idle_SelectTurnSequence@char_script_Nurse@@QAE_NAAF@Z	STUB	MISSING	0.00	0.00	0.00	-	55b941f09014cf48
+0x10a1bf30	src/SrcSilentHill/GScript_SilentHill/SHV_Nurse_Functions.cpp	?Stalk_UpdateState@char_script_Nurse@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	82c76acd3ef08f623ae9fcc373d68d68bd416cd3	27e7a3ef62a1d628
+0x10a1c130	src/SrcSilentHill/GScript_SilentHill/SHV_Nurse_Functions.cpp	?Nurse_Idle_SelectTurnSequence@char_script_Nurse@@QAE_NAAF@Z	STUB	DIFF	99.79	99.79	99.79	0eeea80b704959c1ce937d5f75c9bd523db036c7	d7acc898b9dd591f
 0x10a1d450	src/SrcSilentHill/GScript_SilentHill/SHV_NurseCharacter.cpp	?SetupClassInfo@char_script_Nurse@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	a308ef1e73eee23b
 0x10a1d4d0	src/SrcSilentHill/GScript_SilentHill/SHV_NurseCharacter.cpp	?InitClassInfo@char_script_Nurse@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	a308ef1e73eee23b
 0x10a1d580	src/SrcSilentHill/GScript_SilentHill/SHV_NurseCharacter.cpp	?AddStates@char_script_Nurse@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	f33fda1328a6c530
@@ -70883,7 +70884,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10f85ad0	src/SrcCore/GHavokPhysics/HavokConstraints.cpp	?Disable@TConstraint@physics@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	4df32c91c34de45db9d34b6bc93b8e5a9d259599	614b9e83a6664890
 0x10f86700	src/SrcCore/GHavokPhysics/HavokConstraints.cpp	??0hkVector4@@QAE@MMMM@Z	FUNCTION	MATCH	100.00	100.00	100.00	5ade39abe0a4d9672e42c1bda386a9fe952043bb	cbf49e3145065712
 0x10f86760	src/SrcCore/GHavokPhysics/HavokConstraints.cpp	?setSub4@hkVector4@@QAEXABV1@0@Z	FUNCTION	MATCH	100.00	100.00	100.00	4540f38ea354cae610e40a25ede21bd1143692a9	07212fa487784dfc
-0x10f86810	src/SrcCore/GHavokPhysics/HavokConstraints.cpp	?length3@hkVector4@@QBEMXZ	FUNCTION	MATCH	100.00	100.00	100.00	115090c5c3b4fa7b6699eb0b4a0b5ebcf05a0949	c65aa5606f0149fb
+0x10f86810	src/SrcCore/GHavokPhysics/HavokConstraints.cpp	?length3@hkVector4@@QBEMXZ	FUNCTION	MATCH	100.00	100.00	100.00	115090c5c3b4fa7b6699eb0b4a0b5ebcf05a0949	9b1b046927adb0cf
 0x10f86890	src/SrcCore/GHavokPhysics/HavokConstraints.cpp	??$InstantiateHavokClass@VhkpBallAndSocketConstraintData@@@factory@physics@@YAPAVhkpBallAndSocketConstraintData@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	9f0a40cd628b0495aab09e78ab77fac1773ae51b	52ea150fb00b4b73
 0x10f86940	src/SrcCore/GHavokPhysics/HavokConstraints.cpp	??3hkpConstraintData@@SAXPAX@Z	FUNCTION	MATCH	100.00	100.00	100.00	9f0a40cd628b0495aab09e78ab77fac1773ae51b	a8a64efac1b9a1fe
 0x10f86990	src/SrcCore/GHavokPhysics/HavokConstraints.cpp	??$InstantiateHavokClass@VhkpHingeConstraintData@@@factory@physics@@YAPAVhkpHingeConstraintData@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	9f0a40cd628b0495aab09e78ab77fac1773ae51b	3c506453c1c2143f
@@ -70997,10 +70998,10 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10f905d0	src/SrcCore/GHavokPhysics/HavokIKLookAt.cpp	?setRotatedDir@hkVector4@@QAEXABVhkQuaternion@@ABV1@@Z	FUNCTION	MATCH	100.00	100.00	100.00	2dcf333e2d58d062869f9cdd72ff68b9f8b02eed	97c63096c64e4e82
 0x10f90720	src/SrcCore/GHavokPhysics/HavokIKLookAt.cpp	?setAdd4@hkVector4@@QAEXABV1@0@Z	FUNCTION	MATCH	100.00	100.00	100.00	4540f38ea354cae610e40a25ede21bd1143692a9	a7cc84b4ca1c65b6
 0x10f907d0	src/SrcCore/GHavokPhysics/HavokIKLookAt.cpp	?setMul4@hkVector4@@QAEXABV1@0@Z	FUNCTION	MATCH	100.00	100.00	100.00	4540f38ea354cae610e40a25ede21bd1143692a9	380f1311f579b3d4
-0x10f90880	src/SrcCore/GHavokPhysics/HavokIKLookAt.cpp	?addMul4@hkVector4@@QAEXMABV1@@Z	FUNCTION	MATCH	100.00	100.00	100.00	4540f38ea354cae610e40a25ede21bd1143692a9	5c27503b7a46aeca
+0x10f90880	src/SrcCore/GHavokPhysics/HavokIKLookAt.cpp	?addMul4@hkVector4@@QAEXMABV1@@Z	FUNCTION	MATCH	100.00	100.00	100.00	4540f38ea354cae610e40a25ede21bd1143692a9	7e0d10a7336863c6
 0x10f90970	src/SrcCore/GHavokPhysics/HavokIKLookAt.cpp	?addMul4@hkVector4@@QAEXABV1@0@Z	FUNCTION	MATCH	100.00	100.00	100.00	4540f38ea354cae610e40a25ede21bd1143692a9	4300ad507e9def45
 0x10f90a60	src/SrcCore/GHavokPhysics/HavokIKLookAt.cpp	?setAddMul4@hkVector4@@QAEXABV1@00@Z	FUNCTION	MATCH	100.00	100.00	100.00	2dcf333e2d58d062869f9cdd72ff68b9f8b02eed	9664bacd548c2020
-0x10f90b50	src/SrcCore/GHavokPhysics/HavokIKLookAt.cpp	?setCross@hkVector4@@QAEXABV1@0@Z	FUNCTION	MATCH	100.00	100.00	100.00	2dcf333e2d58d062869f9cdd72ff68b9f8b02eed	fe603ce92bf098e5
+0x10f90b50	src/SrcCore/GHavokPhysics/HavokIKLookAt.cpp	?setCross@hkVector4@@QAEXABV1@0@Z	FUNCTION	MATCH	100.00	100.00	100.00	2dcf333e2d58d062869f9cdd72ff68b9f8b02eed	bbe3dfee1b581821
 0x10f90ce0	src/SrcCore/GHavokPhysics/HavokIKLookAt.cpp	?dot3@hkVector4@@QBEMABV1@@Z	FUNCTION	MATCH	100.00	100.00	100.00	4540f38ea354cae610e40a25ede21bd1143692a9	dec5ccab46d373d9
 0x10f90d30	src/SrcCore/GHavokPhysics/HavokIKLookAt.cpp	?GetBoneParentIndex@THavokSkeletonInst@HavokAnimationAPI@@QAEHH@Z	FUNCTION	MATCH	100.00	100.00	100.00	717f574d8debb960907606e5c7f4ee888d83ec19	d5ec34814e445fbd
 0x10f90db0	src/SrcCore/GHavokPhysics/HavokIKTwoJoint.cpp	??0THavokIKTwoJoint@HavokAnimationAPI@@QAE@PAX@Z	FUNCTION	MATCH	100.00	100.00	100.00	c97007b9fe61d82393c0400b0b82ce6844741161	8908abb6aea88c8a
@@ -71854,7 +71855,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10fc9c90	src/Slayer/Engine/EAnimation/HavokAnimationAPI.cpp	?setMul4@hkVector4@@QAEXMABV1@@Z	FUNCTION	MATCH	100.00	100.00	100.00	4540f38ea354cae610e40a25ede21bd1143692a9	7867e076c4136bc8
 0x10fc9d40	src/Slayer/Engine/EAnimation/HavokAnimationAPI.cpp	?setInterpolate4@hkVector4@@QAEXABV1@0M@Z	FUNCTION	MATCH	100.00	100.00	100.00	81b11cf8c705b5328442bf753cf7bbe035c02f7b	8ecd0233b368b848
 0x10fc9ef0	src/Slayer/Engine/EAnimation/HavokAnimationAPI.cpp	?dot4@hkVector4@@QBEMABV1@@Z	FUNCTION	MATCH	100.00	100.00	100.00	4540f38ea354cae610e40a25ede21bd1143692a9	4752d7c65602210b
-0x10fc9f50	src/Slayer/Engine/EAnimation/HavokAnimationAPI.cpp	?blendAddMul@hkQsTransform@@QAEXABV1@M@Z	STUB	DIFF	94.00	94.00	94.00	4b8e62d1d423f0a0f594d46e02a010058ebb4816	c6cea3a579443edb
+0x10fc9f50	src/Slayer/Engine/EAnimation/HavokAnimationAPI.cpp	?blendAddMul@hkQsTransform@@QAEXABV1@M@Z	FUNCTION	MATCH	100.00	100.00	100.00	0eeea80b704959c1ce937d5f75c9bd523db036c7	c6cea3a579443edb
 0x10fca010	src/Slayer/Engine/EAnimation/HavokAnimationAPI.cpp	?getBoneLocalSpace@hkaPose@@QBEABVhkQsTransform@@H@Z	FUNCTION	MATCH	100.00	100.00	100.00	d4352ae96bc0ce84d3515395c32b94538905d23c	b11e4f7789c0afd9
 0x10fca1a0	src/Slayer/Engine/EAnimation/HavokAnimationAPI.cpp	?makeAllChildrenLocalSpace@hkaPose@@ABEXH@Z	FUNCTION	MATCH	100.00	100.00	100.00	d4352ae96bc0ce84d3515395c32b94538905d23c	becc21755455f392
 0x10fca320	src/Slayer/Engine/EAnimation/HavokAnimationAPI.cpp	??1hkaPose@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	44f4966eef05ecda4a903b2a68533da7ae2bc3fd	62427a4eae0bc624
@@ -71865,8 +71866,8 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10fca5c0	src/Slayer/Engine/EAnimation/HavokAnimationAPI.cpp	??1hkaDefaultChunkCacheCinfo@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	44f4966eef05ecda4a903b2a68533da7ae2bc3fd	262e0910f6bdade3
 0x10fca5e0	src/Slayer/Engine/EAnimation/HavokAnimationAPI.cpp	??1TAnimCameraInfo@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	1890f27c98e1190d
 0x10fca600	src/Slayer/Engine/EAnimation/HavokAnimationAPI.cpp	?GetTCBoneAnimTarget@TBoneGroupInstance@@QBEABUTCBoneAnimTarget@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	c72d511eb3af76eaeec0b1408ebe10a9bc2e532b	d2c0e62b92e8a1c7
-0x10fca790	src/Slayer/Engine/EAnimation/HavokAnimationAPI.cpp	?setInverseMul@hkQuaternion@@QAEXABV1@0@Z	STUB	DIFF	92.70	92.70	92.70	c72d511eb3af76eaeec0b1408ebe10a9bc2e532b	9521e83ac8d98f52
-0x10fca840	src/Slayer/Engine/EAnimation/HavokAnimationAPI.cpp	?subMul4@hkVector4@@QAEXMABV1@@Z	FUNCTION	MATCH	100.00	100.00	100.00	4540f38ea354cae610e40a25ede21bd1143692a9	d5bc72a9137fb50b
+0x10fca790	src/Slayer/Engine/EAnimation/HavokAnimationAPI.cpp	?setInverseMul@hkQuaternion@@QAEXABV1@0@Z	FUNCTION	MATCH	100.00	100.00	100.00	0eeea80b704959c1ce937d5f75c9bd523db036c7	9521e83ac8d98f52
+0x10fca840	src/Slayer/Engine/EAnimation/HavokAnimationAPI.cpp	?subMul4@hkVector4@@QAEXMABV1@@Z	FUNCTION	MATCH	100.00	100.00	100.00	4540f38ea354cae610e40a25ede21bd1143692a9	9e6aeb1760a5a0d3
 0x10fca930	src/Slayer/Engine/EAnimation/HavokAnimationAPI.cpp	??C?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@QAEPAUTHavokAnimData@HavokAnimationAPI@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	fdbff25c773ed44f9158394dec7798110ed54b1c	20c1928cfe5eb053
 0x10fcaa90	src/Slayer/Engine/EAnimation/HavokAnimationAPI.cpp	??0?$hkLocalArray@VhkQsTransform@@@@QAE@H@Z	FUNCTION	MATCH	100.00	100.00	100.00	717f574d8debb960907606e5c7f4ee888d83ec19	eb52373db1b910b6
 0x10fcab60	src/Slayer/Engine/EAnimation/HavokAnimationAPI.cpp	??1?$hkLocalArray@VhkQsTransform@@@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	44f4966eef05ecda4a903b2a68533da7ae2bc3fd	7028037b669110a7
