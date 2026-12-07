@@ -17,7 +17,7 @@ struct TRndMesh {
 	// vfptr /* +0x000 */, 1-slot vtable
 	friend struct TRndModel; friend struct TRndGeometry;
 	friend struct TRndProcGeometryAgent;
-	friend struct TRndMeshRef; friend struct TRndKDTreeAgent;
+	friend struct TRndMeshRef; friend struct TRndKDTreeAgent; friend struct TRndSector;
 protected:
 	char* m_pName; /* +0x004 */
 	TIDString m_name; /* +0x008 */
@@ -163,7 +163,7 @@ private:
 	TRndSector* m_pRootSector;
 	TRndConvexHull m_sunSweep;
 	friend struct TRndModel; friend struct TRndGeometry;
-	friend struct TRndProcGeometryAgent;
+	friend struct TRndProcGeometryAgent; friend struct TRndSector;
 
 public:
 	TRndMeshStatic();
