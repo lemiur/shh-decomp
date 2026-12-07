@@ -22,7 +22,7 @@ void TCSVTable::GetReaderParams(TTextReaderParams& output) // FUNCTION: SHH 0x10
 	output.bReturnBlankEntries = true;
 }
 
-bool TCSVTable::LoadTable(const TString& filename) // STUB: SHH 0x10700460 // Retail converts the TString to TFileName implicitly (no reference temp), which the TIDString(const TString&) overload makes ambiguous here.
+bool TCSVTable::LoadTable(const TString& filename) // STUB: SHH 0x10700460 // Retail stores the GetResource result into m_pResBase before the TIDString temporary of the inline TFileName overload is destroyed; ours keeps it in a temporary first.
 {
 	TTextReaderParams params(",", "'\"", " \t", "#");
 	GetReaderParams(params);
@@ -30,7 +30,7 @@ bool TCSVTable::LoadTable(const TString& filename) // STUB: SHH 0x10700460 // Re
 	ASSERTMSG(!pTableFile.IsPtrValid(), "You should not be reloading a CSV table.");
 
 
-	pTableFile.m_pResBase = IEngine()->Res()->GetResource(TFileName(filename, LOWERCASE), RESOURCETYPE_CSVFILE);
+	pTableFile.m_pResBase = IEngine()->Res()->GetResource(filename, RESOURCETYPE_CSVFILE);
 
 
 	IEngine()->Res()->Lock(pTableFile.m_pResBase, &params);
