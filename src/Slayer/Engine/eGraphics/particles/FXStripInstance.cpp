@@ -2,7 +2,7 @@
 #include "FXStripTemplate.h"
 #include "../material/RndTexture.h"
 #include "StdDynArray.hpp"
-
+#include "../Helpers/Rnd3DPrim.h"
 
 
 
@@ -510,7 +510,23 @@ inline float L_CalcAlphaFade(const TFXStripSegment& firstSeg, const TFXStripSegm
 
 
 
-// STUB: SHH 0x1100c240 // Recover the debug drawing sequence for segment endpoints.
+void TFXStripInstance::RenderStripDebug() // FUNCTION: SHH 0x1100c240
+{
+	TString lifetime;
+	TMatrix4 pos(true);
+	TFXStripSegment endSeg;
+
+	for (TCircularArray<TFXStripSegment>::iterator it = m_segList.Begin(); it != m_segList.End(); ++it)
+	{
+
+		pos.rl = it->m_base;
+
+		TRnd3DPrim::Sphere(pos, 2.0f, TRGBA(1.0f, 0.0f, 1.0f, 0.0f), 8, 8, true, false, -1);
+		pos.rl = it->m_tip;
+
+		TRnd3DPrim::Sphere(pos, 2.0f, TRGBA(1.0f, 0.0f, 0.0f, 1.0f), 8, 8, true, false, -1);
+		lifetime.Set("%0.2f", it->m_lifetime); // R36: the original formats this string and never displays it.
+	}
 
 
 
@@ -519,32 +535,16 @@ inline float L_CalcAlphaFade(const TFXStripSegment& firstSeg, const TFXStripSegm
 
 
 
+	if (GetEndFrameSegment(endSeg))
+	{
+		pos.rl = endSeg.m_base;
+		TRnd3DPrim::Sphere(pos, 2.0f, TRGBA(1.0f, 0.5f, 1.0f, 0.5f), 8, 8, true, false, -1);
 
+		pos.rl = endSeg.m_tip;
+		TRnd3DPrim::Sphere(pos, 2.0f, TRGBA(1.0f, 0.5f, 0.5f, 1.0f), 8, 8, true, false, -1);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 // Compiler-generated in this object:
