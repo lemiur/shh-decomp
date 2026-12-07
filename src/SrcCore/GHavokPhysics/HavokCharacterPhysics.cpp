@@ -1367,3 +1367,4 @@ template void hkArray<hkpRootCdPoint>::releaseMemory();
 // FUNCTION: SHH 0x10f77c30 ??$InstantiateHavokClass@VhkpCharacterProxy@@VhkpCharacterProxyCinfo@@@factory@physics@@YAPAVhkpCharacterProxy@@AAVhkpCharacterProxyCinfo@@@Z
 // FUNCTION: SHH 0x10f77cf0 ??3hkpCharacterProxy@@SAXPAX@Z
 // FUNCTION: SHH 0x10f77d40 ??$InstantiateHavokClass@UTCharacterProxyListener@physics@@QAUTCharacterProxy@2@@factory@physics@@YAPAUTCharacterProxyListener@1@ABQAUTCharacterProxy@1@@Z
+// FUNCTION: SHH 0x10f77160 ??1TEventParams_PostPhysics@@QAE@XZ
