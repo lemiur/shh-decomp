@@ -145,7 +145,7 @@ void TGO::Init() // STUB: SHH 0x10211190 // The caller reserves 24 bytes more st
 	Mem_PushCategory("Particle pool", MEMORYGROUP_PROGRAMMING);
 	TFXParticleBasic::s_nFixedParticleCount = 1000;
 	s_MasterParticleList.Init(1000);
-	TFXParticleBasic::s_pFixedParticlePool = s_MasterParticleList.m_pMasterList;
+	TFXParticleBasic::s_pFixedParticlePool = s_MasterParticleList.GetMasterList();
 	InitializeParticles(4096);
 	TFXModulatorManager::Init();
 	TFXTemplate::Setup();
@@ -157,7 +157,7 @@ void TGO::Init() // STUB: SHH 0x10211190 // The caller reserves 24 bytes more st
 	TMatrix4List::s_nFixedMatrix4Count = 64;
 	TMatrix4List::s_FixedMatrix4PoolMgr.Init(64);
 	TMatrix4List::s_nPeakUsed = 0;
-	TMatrix4List::s_pFixedMatrix4Pool = TMatrix4List::s_FixedMatrix4PoolMgr.m_pMasterList;
+	TMatrix4List::s_pFixedMatrix4Pool = TMatrix4List::s_FixedMatrix4PoolMgr.GetMasterList();
 	TFXEffectsInstanceManager::Init();
 	TFXEffectsInstanceManager::InitParticleInstancePool(400);
 	TFXEffectsInstanceManager::InitMeshInstancePool(100);

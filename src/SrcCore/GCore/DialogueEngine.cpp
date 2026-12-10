@@ -42,9 +42,9 @@ TFeedbackEngine g_feedbackEngine;
 #define DIALOGUE_DATABASE_FILEVERSION_1 0xabcd0004
 static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 #include "IDialogCondition.h"
-
-
-
+#include "CameraTools.h"
+#include "gameexec.h"
+#include "../../Slayer/Standard/PC/StdMathMatrix_pc.hpp"
 
 
 
@@ -158,7 +158,7 @@ void TFeedbackEngine::Add(TFeedbackEngine::E_FEEDBACK_LEVEL level, const char* p
 
 
 
-void TFeedbackEngine::GetColorStrings(TArray<TColorString>& dStrings, const int max, const float maxElapsed) // STUB: SHH 0x10121850
+void TFeedbackEngine::GetColorStrings(TArray<TColorString>& dStrings, const int max, const float maxElapsed) // STUB: SHH 0x10121850 // The first-entry clamp branches and result slots differ from retail.
 {
 	float currentTime = TGO::GetTotalElapsedGameTime();
 	int count = m_dEntries.Length();
@@ -260,145 +260,145 @@ void TDialogueCameraFuncAdaptor_Default::UpdateAdaptor() // FUNCTION: SHH 0x1012
 
 
 
-// bool TDialogueCameraFuncAdaptor_Default::GetCameraData(TMatrix4& m, float& FOV, bool bUsedCachedFocus) // STUB: SHH 0x10121c50 // The retail body remains to reconstruct.
+bool TDialogueCameraFuncAdaptor_Default::GetCameraData(TMatrix4& m, float& FOV, bool bUsedCachedFocus) // STUB: SHH 0x10121c50 // The dolly distance clamp still lacks retail's temporary copy.
+{
+	enum { CAMERA_ABSOLUTE = 1, CAMERA_RELATIVE = 2, CAMERA_RELATIVE_DISTANCE = 4, CAMERA_TRACK_FOCUS = 8, CAMERA_LOOK_AT = 0x100 };
+	IObject* pFocus = Dialogue()->GetActorFromTag(Dialogue()->CurrentCameraFocusTag);
+	if (!pFocus)
+		pFocus = TGO::GetPlayer();
+	else if (Dialogue()->CurrentCameraFocusTag.IsEmpty())
+		Dialogue()->CurrentCameraFocusTag = pFocus->m_SpeakerTag;
 
 
+	ICharacter* pCharacter = rtti_cast<ICharacter>(pFocus);
 
 
+	TCameraDirection* pDirection = Dialogue()->CurrentCameraDirection;
 
 
+	int playingIndex = Dialogue()->FindPlayingIndex(Dialogue()->CurrentLineIndex);
 
+	float time = 0.0f;
 
+	if (!Dialogue()->CurrentCameraEvent)
 
+		time = GetDialogueTime(IsHudType(Dialogue()->Playing[playingIndex].Thread)) - Dialogue()->Playing[playingIndex].StartTime;
+	else
+	{
 
 
 
+		time = GetDialogueTime(IsHudType(Dialogue()->Playing[playingIndex].Thread)) - Dialogue()->CurrentCameraEvent->m_lastTimeTriggered;
 
+		if (Dialogue()->CurrentCameraEvent->m_duration != 0.0 && time > Dialogue()->CurrentCameraEvent->m_duration)
 
+			time = Dialogue()->CurrentCameraEvent->m_duration;
+	}
 
 
+	FOV = pDirection->FOV;
 
+	if (pDirection->Zoom != 0.0)
 
+		FOV = MathMin(MathMax(FOV + pDirection->Zoom * time, 5.0f), 170.0f);
+	if (!bUsedCachedFocus)
+	{
 
+		if (pCharacter)
+		{
 
+			Dialogue()->height = pCharacter->GetDefaultHeight();
 
 
+			pCharacter->GetHeadBoneWorldMatrix(m);
 
+			if (g_bHackStickyHeadTracking)
+			{
 
+				static TIDString bindHead("bind_head");
+				pCharacter->GetBoneWorldMatrixByName(bindHead, m);
+			}
+		}
 
 
+		else
+		{
+			Dialogue()->height = 0.0f;
+			m = pFocus->Mtx_GetWorld();
+		}
 
 
 
 
 
 
+		Dialogue()->HeadPosY = m.rl.y;
+		Dialogue()->TalkerPos = pFocus->Mtx_GetWorld().rl;
+		Dialogue()->TalkerPos.y = Dialogue()->HeadPosY;
+	}
 
+	if (pDirection->Flags & CAMERA_LOOK_AT)
+	{
 
 
 
+		TVector focus(Dialogue()->TalkerPos);
 
 
+		focus.y += pDirection->Height;
+		TMatrix4 tm(TGO::Interface_MasterCamera()->Mtx_GetWorld());
 
+		tm.rl += tm.rz * 2500.0f;
 
+		TVector offset = (tm.rl - focus).Normal();
+		TVector pos = focus + offset * pDirection->Distance;
+		pos.y += pDirection->Pos.y;
+		m = ConstructLookatMatrix(pos, focus, m, false);
+		return true;
+	}
+	if (pDirection->Flags & (CAMERA_ABSOLUTE | CAMERA_RELATIVE))
+	{
 
+		m = MMatrixFromQuat(pDirection->Rot);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		m.rl = pDirection->Pos;
+		if (pDirection->Flags & CAMERA_RELATIVE)
+		{
+
+
+			TMatrix4 tm(pFocus->Mtx_GetWorld());
+			tm.rl.Set(0.0f, 0.0f, 0.0f);
+			m = m * tm;
+
+			if (pDirection->Flags & CAMERA_RELATIVE_DISTANCE)
+				m.rl *= pDirection->Distance / m.rl.Length();
+			Dialogue()->TalkerPos.y = Dialogue()->HeadPosY;
+
+			m.rl += Dialogue()->TalkerPos;
+		}
+	}
+	else
+	{
+		m = TGO::GetCamera()->Mtx_GetWorld();
+		m.rl = Dialogue()->TalkerPos - m.rz * (pDirection->Distance != 0.0 ? pDirection->Distance : 50.0f);
+	}
+	if (pDirection->Flags & CAMERA_TRACK_FOCUS)
+	{
+		TVector Rel = m.rl - Dialogue()->TalkerPos;
+		if (Rel.LengthSquared() < 0.01f)
+			Rel = -m.rz;
+		if (pDirection->Dolly != 0.0)
+		{
+			float distance = Rel.Length();
+			float newDistance = MathMax(10.0f, distance - pDirection->Dolly * time);
+			Rel = (Rel / distance) * newDistance;
+			Dialogue()->TalkerPos.y = Dialogue()->HeadPosY;
+		}
+		m.rl = Dialogue()->TalkerPos + Rel;
+	}
+
+	return (pDirection->Flags & (CAMERA_ABSOLUTE | CAMERA_RELATIVE | CAMERA_TRACK_FOCUS)) != 0;
+}
 
 
 
@@ -700,7 +700,7 @@ TDialogueEngine::TDialogueEngine() // FUNCTION: SHH 0x10123ad0
 }
 
 
-TDialogueEngine::~TDialogueEngine() // STUB: SHH 0x10124130 // 95.5% (876/876b): identical instructions, sub esp 0x134 vs 0x118
+TDialogueEngine::~TDialogueEngine() // STUB: SHH 0x10124130 // Member cleanup uses a larger frame and different unwind funclets.
 {
 	for (int i = 0; i < Playing.Length(); ++i)
 		StopLine(i, true);
@@ -1103,26 +1103,58 @@ bool TDialogueEngine::HasCinematicElapsed(float time) // FUNCTION: SHH 0x101252c
 	return true;
 }
 
+inline bool TDialogueEngine::IsPauseTimeAbsolute(float pause) { return pause >= 1000.0f; }
 
+void TDialogueEngine::TickDialog(float DeltaTime) // FUNCTION: SHH 0x10125350
+{
+	if (!m_bEnabled)
+		return;
 
-// void TDialogueEngine::TickDialog(float DeltaTime) // STUB: SHH 0x10125350 // The retail body remains to reconstruct.
 
+	int previousPlayingCount;
+	bool isLinePlaying;
+	float tickTimeError = 0.0f;
+	bool isLineQueued;
 
 
+	if (m_forceTickTime >= 0.0)
+	{
 
+		tickTimeError = DeltaTime - m_forceTickTime;
+		m_forceTickTime = -1.0f;
+	}
 
 
 
 
+	if (!Lines.Length() || DeltaTime == 0.0)
+		return;
+	for (int i = m_dAudioPendingDelete.Length() - 1; i >= 0; --i)
+	{
+		TAudioDeleteMonitor& monitor = m_dAudioPendingDelete[i];
+		if (!monitor.m_pSound->IsPlaying())
+		{
 
+			monitor.m_timer -= DeltaTime;
+			if (monitor.m_timer < 0.0)
+			{
+				delete monitor.m_pSound;
+				m_dAudioPendingDelete.Remove(i);
+				if (!IsDialoguePlaying())
+					TSoundAPI::GetSingleton()->StopDuck();
+			}
+		}
+	}
 
 
 
 
 
 
+	isLineQueued = false;
 
 
+	isLinePlaying = false;
 
 
 
@@ -1137,6 +1169,8 @@ bool TDialogueEngine::HasCinematicElapsed(float time) // FUNCTION: SHH 0x101252c
 
 
 
+	for (int i = 0; i < Playing.Length(); ++i)
+	{
 
 
 
@@ -1150,193 +1184,159 @@ bool TDialogueEngine::HasCinematicElapsed(float time) // FUNCTION: SHH 0x101252c
 
 
 
+		Playing[i].Elapsed += DeltaTime;
 
 
 
 
 
+		Playing[i].ErrorTime += tickTimeError;
 
 
 
 
+		bool frozen = gGame->m_bDialogFrozen;
+		GSound* pSound = Playing[i].m_pSound;
 
 
+		if (((!pSound || (!pSound->IsPlaying() && !pSound->IsPreparing())) && Playing[i].StopTime < GetDialogueTime(IsHudType(Playing[i].Thread))) || frozen)
+		{
+			previousPlayingCount = Playing.Length();
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			QueueStoppedLine(i, DeltaTime);
+			StopLine(i, false);
+
+
+
+			if (frozen)
+				Playing[i].Actor = 0;
+
+			if (Lines[Playing[i].Index].Event.Length() > 0)
+
+				ProcessEvent(*Lines[Playing[i].Index].Event);
+
+
+
+			int result = 0;
+
+			if (Playing[i].Actor)
+			{
+				// BUG: The original clears the speaker before passing it to the follow-up line.
+				Playing[i].Actor = 0;
+				if (Lines[Playing[i].Index].NextLineIndex != -1)
+				{
+
+					bool loops = false;
+					if (m_bSkipping)
+					{
+						short index = Playing[i].Index;
+						short next = Lines[index].NextLineIndex;
+						while (next != index && next != -1)
+							next = Lines[next].NextLineIndex;
+
+						if (next != -1)
+
+							loops = true;
+					}
+
+
+					if (!loops)
+						result = StartLine(Playing[i].Actor, Lines[Playing[i].Index].NextLineIndex, i, 0, false);
+				}
+				else if (Lines[Playing[i].Index].NextLine.Length() > 0)
+				{
+					result = PlayDialogLine(Playing[i].Actor, Lines[Playing[i].Index].NextLine, TString(""), 1, i);
+				}
+				else if (Playing[i].Return != -1)
+				{
+					int returnIndex = Playing[i].Return;
+					Playing[i].Return = -1;
+					const char* returnLineName = 0;
+					if (Lines[returnIndex].ReturnLineIndex != -1)
+						returnLineName = *Lines[Lines[returnIndex].ReturnLineIndex].Name;
+					else if (Lines[returnIndex].ReturnLine.Length() > 0)
+						returnLineName = *Lines[returnIndex].ReturnLine;
+					if ((returnLineName && StrNCmp(returnLineName, "HCL", 3) != 0) || StrNCmp(*Lines[Playing[i].Index].Name, "HCL", 3) != 0)
+					{
+						if (Lines[returnIndex].ReturnLineIndex != -1)
+							result = StartLine(Playing[i].Actor, Lines[returnIndex].ReturnLineIndex, i, 0, false);
+						else if (Lines[returnIndex].ReturnLine.Length() > 0)
+							result = PlayDialogLine(Playing[i].Actor, Lines[returnIndex].ReturnLine, TString(""), 1, i);
+					}
+				}
+			}
+			if (previousPlayingCount != Playing.Length() && lastStoppedIndex < i)
+				--i;
+			if (!result || !Playing[i].Actor)
+			{
+				StopThread(i);
+				Playing.Remove(i);
+				--i;
+			}
+			if (result)
+				isLinePlaying = true;
+		}
+		else
+		{
+			Lines[Playing[i].Index].TickDialogueLine(Playing[i].Index, Playing[i].StartTime, GetDialogueTime(IsHudType(Playing[i].Thread)), DeltaTime, *this);
+			isLinePlaying = true;
+		}
+	}
+	for (int i = 0; i < Queued.Length() && m_playedThisTick < 1; ++i)
+	{
+		isLineQueued = true;
+		int j;
+
+		for (j = 0; j < Playing.Length(); ++j)
+		{
+
+			if (Queued[i].Actor == Playing[j].Actor && Playing[j].Actor != TGO::Interface_MasterCamera())
+				break;
+		}
+		if (j == Playing.Length() && (!IsPauseTimeAbsolute(Lines[Queued[i].Index].Pause) || HasCinematicElapsed(Lines[Queued[i].Index].Pause - 1000.0)))
+		{
+			int queuedCount = Queued.Length();
+			int result = StartLine(Queued[i].Actor, Queued[i].Index, -1, Queued[i].Thread, false);
+			if (queuedCount == Queued.Length() && result)
+			{
+				CheckThreadFlags(Queued[i].Thread, 1);
+				Queued.Remove(i);
+				--i;
+			}
+		}
+	}
+
+	for (int i = 0; i < Stopped.Length(); ++i)
+	{
+		Lines[Stopped[i].m_index].TickDialogueLine(Stopped[i].m_index, Stopped[i].m_startTime, GetDialogueTime(IsHudType(Stopped[i].m_thread)), DeltaTime, *this);
+
+		if (Stopped[i].m_destroyTime < GetDialogueTime(IsHudType(Stopped[i].m_thread)))
+		{
+			Stopped.Remove(i);
+			--i;
+		}
+	}
+
+	DialogueInputTick(DeltaTime);
+
+
+
+
+
+
+	m_cameraAdaptor->UpdateAdaptor();
+
+	if (!isLinePlaying && !isLineQueued && m_linePlayingLastTick)
+		m_cameraAdaptor->OnEndDialogue();
+
+
+	m_playedThisTick = 0;
+
+	m_linePlayingLastTick = isLinePlaying;
+}
 
 int TDialogueEngine::CreateLineSpec(TString& LineSpec, IObject* Actor, const TString& Type, const TString& ListenerTag, const TString& m_SpeakerTag, const TString& LineID) // FUNCTION: SHH 0x101264d0
 {
@@ -1371,19 +1371,39 @@ int TDialogueEngine::CreateLineSpec(TString& LineSpec, IObject* Actor, const TSt
 
 
 
-// int TDialogueEngine::FindBestDialogLine(int& Index, IObject* Actor, const TString& LineSpec, const TString& Tag, short ExcludeFlags, bool* pbTimersBlocked, bool* pbCannotFindListener) // STUB: SHH 0x10126750 // The retail body remains to reconstruct.
+int TDialogueEngine::FindBestDialogLine(int& Index, IObject* Actor, const TString& LineSpec, const TString& Tag, short ExcludeFlags, bool* pbTimersBlocked, bool* pbCannotFindListener) // FUNCTION: SHH 0x10126750
+{
+	TArray<TDialogueLine*> Matches;
+	Index = FindMatchingLines(LineSpec, Matches, ExcludeFlags);
 
+	if (Matches.Length() > 0)
+	{
+		enum { SCORE_FLOOR = -9999999, TAG_BONUS = 100000, CONDITION_BONUS = 1500, GENERIC_PENALTY = 1000, PLAY_COUNT_PENALTY = 1000 };
 
 
+		int BestScore = SCORE_FLOOR;
+		int BestLineIndex = -1;
 
 
+		if (pbTimersBlocked)
+			*pbTimersBlocked = false;
+		const TString& type = LineSpec.Left(3);
+		int typeIndex = GetTypeIndex(type, -1);
+		TDialogueType& t = Types[typeIndex];
 
 
 
+		bool bRandom = t.m_bRandomize;
 
 
 
+		float time = GetDialogueTime(false);
+		const char* pTag = *Tag;
 
+		bool bIsRecID = Tag.Length() == 6 && IsDigit(pTag[4]) && IsDigit(pTag[5]);
+		IObject* pOrigin = Actor ? Actor : TGO::GetPlayer();
+		TArray<IObject*> dList;
+		TGO::List_GetNearObject(dList, TProximity(pOrigin->Mtx_GetPosition(), 800.0f), 0x800000);
 
 
 
@@ -1392,126 +1412,106 @@ int TDialogueEngine::CreateLineSpec(TString& LineSpec, IObject* Actor, const TSt
 
 
 
+		for (int i = 0; i < Matches.Length(); ++i)
+		{
+			TDialogueLine* pLine = Matches[i];
+			int Score = 0;
 
 
+			if (!Tag.IsEmpty())
+			{
 
+				if (bIsRecID)
+				{
 
+					if (pLine->SoundName != Tag)
 
+						continue;
+				}
+				else
+				{
+					if (pLine->Tag != Tag)
 
+						continue;
+				}
+			}
+			else if (!pLine->Tag.IsEmpty())
+			{
 
 
 
+				if (Actor && Actor->m_DialogueTag == pLine->Tag)
 
+					Score += TAG_BONUS;
+				else
 
+					continue;
+			}
+			if (StrNCmp(pLine->Name.GetSubStr(6), "___", 3) != 0)
+			{
 
 
+				bool foundListener = false;
 
 
 
+				for (int j = 0; j < dList.Length(); ++j)
+				{
 
 
+					if (StrNCmp(pLine->Name.GetSubStr(6), *dList[j]->m_SpeakerTag, 3) == 0)
+					{
 
+						foundListener = true;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+						break;
+					}
+				}
+				if (!foundListener)
+				{
+					if (pbCannotFindListener)
+						*pbCannotFindListener = true;
+					continue;
+				}
+			}
+			if (CheckMissionType(pLine->Remap, false) < 0)
+				continue;
+
+
+
+
+			if (pLine->Conditional.Length() > 0)
+			{
+				if (Conditional(Actor, *pLine->Conditional, &t) <= 0)
+					continue;
+				else
+				{
+					Score += CONDITION_BONUS;
+					if (StrStr(*pLine->Conditional, "SpecialCondition"))
+						Score += CONDITION_BONUS;
+				}
+			}
+			if (t.m_minTimeSame > 0.0 && pLine->LastTimePlayed > 0.0 && static_cast<double>(time) - pLine->LastTimePlayed < t.m_minTimeSame)
+			{
+				if (pbTimersBlocked)
+					*pbTimersBlocked = true;
+				continue;
+			}
+			if (StrNCmp(pLine->Name.GetSubStr(12), "GEN", 3) == 0)
+				Score -= GENERIC_PENALTY;
+			Score -= AToI(*pLine->Name.Mid(9, 3));
+			Score -= pLine->PlayedCount * PLAY_COUNT_PENALTY;
+			if (bRandom)
+				Score += static_cast<int>(TGO::Rand(3000.0f));
+			if (Score < BestScore)
+				continue;
+			BestScore = Score;
+			BestLineIndex = pLine->Remap;
+		}
+		Index = BestLineIndex;
+	}
+	return Matches.Length();
+}
 bool TDialogueEngine::IsThreadPlaying(int _Thread) // FUNCTION: SHH 0x10126fa0
 {
 	enum { THREAD_ID_MASK = 0x00ffffff }; // Name inferred from the thread lookup.
@@ -1887,7 +1887,7 @@ int TDialogueEngine::GetNextThread(int idx) // FUNCTION: SHH 0x101284c0
 	return thread;
 }
 
-// int TDialogueEngine::StartLine(IObject* Actor, int Index, int ExistingSlot, int ExistingThread, bool bForceOverride) // STUB: SHH 0x10128550 // The retail body remains to reconstruct.
+// int TDialogueEngine::StartLine(IObject* Actor, int Index, int ExistingSlot, int ExistingThread, bool bForceOverride) // STUB: SHH 0x10128550 // Slot and thread reuse, localization, and audio startup still need reconstruction.
 
 
 
@@ -2686,7 +2686,7 @@ bool TDialogueEngine::VerifyCharacterTypeTableExists(ICharacter* pCharacter) // 
 }
 
 
-bool TDialogueEngine::CanCharacterPlayTypeIndex(ICharacter* pCharacter, int index, bool bReportErrors) // STUB: SHH 0x1012bab0 // 99.1% (695/695b): MathMax temp slot swap (-0x30/-0x34)
+bool TDialogueEngine::CanCharacterPlayTypeIndex(ICharacter* pCharacter, int index, bool bReportErrors) // STUB: SHH 0x1012bab0 // The MathMax argument and result occupy the opposite stack slots.
 {
 	if (index >= 0)
 	{
@@ -3379,7 +3379,7 @@ int TDialogueEngine::IsObjectTypeOf(unsigned int id, char* pName) // FUNCTION: S
 
 
 
-// int TDialogueEngine::TestCondition(IObject* pObject, TArray<char const *>& dCondition, TDialogueType* pType) // STUB: SHH 0x1012e1f0 // The retail body remains to reconstruct.
+// int TDialogueEngine::TestCondition(IObject* pObject, TArray<char const *>& dCondition, TDialogueType* pType) // STUB: SHH 0x1012e1f0 // The condition dispatch still needs typed AI memory and inventory predicates.
 
 
 

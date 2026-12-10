@@ -1697,7 +1697,7 @@ void _UI::IUIManager::Singleton_OnMapEvent(const char* szMapName, IObject::EMapE
 
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd2DPrim.h"
 #include "../../Slayer/Engine/eGraphics/Geometry/RndIMM.h"
-void _UI::IUIManager::RenderTexture(_UI::TUISimpleRenderParameters& params) // STUB: SHH 0x107d2350 (98.9%, 4b frame diff from RndImm.hpp inline)
+void _UI::IUIManager::RenderTexture(_UI::TUISimpleRenderParameters& params) // STUB: SHH 0x107d2350 // Retail reserves one additional stack slot around the renderer calls.
 {
 	if (params.TextureOverride)
 	{
@@ -1739,7 +1739,7 @@ void _UI::IUIManager::RenderTexture(_UI::TUISimpleRenderParameters& params) // S
 	}
 }
 
-void _UI::IUIManager::RenderTexture(_UI::TUIAdvancedRenderParameters& params) // STUB: SHH 0x107d25c0 (99.2%, 4b frame diff from RndImm.hpp inline)
+void _UI::IUIManager::RenderTexture(_UI::TUIAdvancedRenderParameters& params) // STUB: SHH 0x107d25c0 // Retail reserves one additional stack slot around the renderer calls.
 {
 	if (!params.Texture)
 		return;

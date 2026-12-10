@@ -354,7 +354,7 @@ bool TFont::ParseSpecialFormatting(TFontRenderParams& params, const unsigned sho
 	return true;
 }
 
-void TFont::RenderString(TFontRenderParams& params) const // STUB: SHH 0x107e3520 // the getter temporaries of the four SetUV calls sit 0x20/0xc/4 bytes deeper in retail (slots -0x7c..-0xa0)
+void TFont::RenderString(TFontRenderParams& params) const // STUB: SHH 0x107e3520 // The four UV getter expressions use different temporary slots in retail.
 {
 	TScopeTimer st_TFontRenderString(__FILE__, __LINE__, "TFontRenderString");
 	enum { TEXTURED_TRIANGLE_STRIP = 0x41, POSITION_COLOR_UV = 3 };
