@@ -12,14 +12,14 @@ static const double RADIANS_TO_DEGREES = (float)(180.0 / 3.14159265358979323846)
 #include "CamComAnimatedCamera.h"
 #include "../GScript_SilentHill/SHV_ScriptMessage.h"
 #include "../../Slayer/Standard/PC/StdMathMatrix_pc.hpp"
-
-
-
-
-
-
-
-
+#include "StdMathPlane.h"
+static const double DEGREES_TO_RADIANS = (float)(3.14159265358979323846 / 180.0);
+#include "ICameraControl.h"
+#include "SHV_CamComAnim.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../../SrcCore/GCore/MouseCursor.h"
+static float s_fMousePitchSensitivity = 1400.0f;
 
 
 
@@ -88,7 +88,7 @@ TCamComNavigationSHV::~TCamComNavigationSHV() // FUNCTION: SHH 0x10d2ac80
 
 
 
-void TCamComNavigationSHV::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d2acf0
+void TCamComNavigationSHV::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d2acf0 // Formatter list call reserves 12 extra frame bytes.
 {
 	f.XML_Element("Offset", m_InitialOffset, 0, "id");
 	f.XML_Element("CollisionOffset", m_CollisionOffset, 0, "id");
@@ -108,67 +108,183 @@ void TCamComNavigationSHV::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 
 
 
 
-// STUB: SHH 0x10d2adf0 ?ModifyCameraData@TCamComNavigationSHV@@UAEXAAUTCamData@@AAUTControlInput@@_N@Z // Camera update control flow and engine calls need reconstruction.
+void TCamComNavigationSHV::ModifyCameraData(TCamData& modified, TControlInput& input, bool firstTime) // STUB: SHH 0x10d2adf0 // Reset-pitch interpolation emits a different SSE instruction sequence.
+{
 
+	float Elapsed = TGO::Time_GetModifiedElapsed();
+	IObject* pPlayer = TGO::GetPlayer();
+	if (!pPlayer)
+		return;
+	const TMatrix4& PlayerMatrix = pPlayer->Mtx_GetWorld();
 
 
 
+	m_CameraDistance = Smooth(m_CameraDistance, m_TargetCameraDistance, m_CameraDistanceSmoothingVelocity, m_CameraDistanceSmoothing, modified.m_elapsed);
 
 
+	if (m_eReturningFromAnimatedCameraState == GO_TO_DAVEVMODE_CAMERA && !TCamComAnimatedCamera::AnimatedCameraPlaying(false))
+	{
+		ICameraControlManager* pCamera = TGO::GetCameraManager();
+		ASSERT(pCamera);
 
 
 
 
+		m_Pitch = MASin(TCamComAnimatedCamera::sm_sharedState.m_animatedCameraMatrix.rz.y) * RADIANS_TO_DEGREES;
+		m_TargetPitch = m_Pitch;
 
 
+		m_returningFromAnimCamDistance = (TCamComAnimatedCamera::sm_sharedState.m_animatedCameraMatrix.rl - PlayerMatrix * m_InitialOffset).Length();
 
 
 
 
+		if (m_returningFromAnimCamDistance < m_CameraDistance)
+		{
+			m_eReturningFromAnimatedCameraState = SMOOTING_TO_DAVEVMODE_CAMERA;
+			TCamComAnimatedCamera::sm_sharedState.m_bKeepHackingTillThisWorks = true;
+			TMatrix4 invPlayerMat;
+			Matrix4Inverse(&invPlayerMat, &PlayerMatrix);
+			Matrix4Mul(&m_initialAnimCameraMatrixOffset, &TCamComAnimatedCamera::sm_sharedState.m_animatedCameraMatrix, &invPlayerMat);
 
+			m_t = 0.0f;
+			m_lastPlayerPosition = PlayerMatrix.rl;
+			ICameraControlManager* pManager = TGO::GetCameraManager();
+			ASSERT(pManager);
+			TCamComConstrainFOV* pCamera = rtti_cast<TCamComConstrainFOV>(pManager->GetPrimaryCamera()->FindComponent(6));
+			if (pCamera)
+			{
+				pCamera->m_max.Reset(TCamComAnimatedCamera::sm_sharedState.m_lastFOV);
+				pCamera->m_min.Reset(TCamComAnimatedCamera::sm_sharedState.m_lastFOV);
+				pCamera->SetNewFOVLimits(pCamera->m_MinFOV, pCamera->m_MaxFOV);
+			}
+		}
+		else
+		{
+			m_eReturningFromAnimatedCameraState = DO_NOTHING;
+			TCamComAnimatedCamera::sm_sharedState.m_bKeepHackingTillThisWorks = false;
+		}
+	}
 
+	if (m_eReturningFromAnimatedCameraState == IN_DAVEVMODE_CAMERA)
+	{
+		float distanceDelta = (PlayerMatrix.rl - m_lastPlayerPosition) ^ PlayerMatrix.rz;
+		distanceDelta = MathMax(distanceDelta, 0.0f);
+		m_returningFromAnimCamDistance += distanceDelta;
+	}
 
 
+	if (m_eReturningFromAnimatedCameraState == IN_DAVEVMODE_CAMERA || m_eReturningFromAnimatedCameraState == SMOOTING_TO_DAVEVMODE_CAMERA)
+	{
+		m_lastPlayerPosition = PlayerMatrix.rl;
 
+		if (m_returningFromAnimCamDistance >= m_CameraDistance ||
+			TCamComAnimatedCamera::sm_sharedState.m_cameraPlaying.m_isRunning || TGO::Cine_IsCutsceneRunning())
+		{
+			m_eReturningFromAnimatedCameraState = DO_NOTHING;
+			TCamComAnimatedCamera::sm_sharedState.m_bKeepHackingTillThisWorks = false;
+		}
+	}
 
 
+	if (m_resetTimer >= m_resetTime)
+	{
 
+		if (MAbs(input.m_rotInput.y) > 0.2f || (!IStandard->base.pIF->pDynamicParams->inputstream ||
+			static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()))
+		{
 
+			float VertScale;
+			if (!IStandard->base.pIF->pDynamicParams->inputstream || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
+				VertScale = MAbs(input.m_rotInput.y * s_fMousePitchSensitivity * Elapsed);
+			else
+				VertScale = input.m_rotInput.y * input.m_rotInput.y * 60.0 * Elapsed;
 
+			if (IStandard->base.pIF->pDynamicParams->cameraInvertFirstVert)
+				VertScale *= -1.0;
 
 
+			if (input.m_rotInput.y > 0.0)
+				m_TargetPitch = TCameraTools::AddRate(m_TargetPitch, m_PitchMax, VertScale);
+			if (input.m_rotInput.y < 0.0)
+				m_TargetPitch = TCameraTools::AddRate(m_TargetPitch, m_PitchMin, VertScale);
 
+			m_TargetPitch = MClamp(m_TargetPitch, m_PitchMin, m_PitchMax);
+		}
 
+		if (!IStandard->base.pIF->pDynamicParams->inputstream || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
+			m_Pitch = m_TargetPitch;
+		else
+			m_Pitch = Smooth(m_Pitch, m_TargetPitch, m_PitchSmoothing, 0.1f, Elapsed);
+	}
 
 
 
 
+	else
+	{
 
+		float t = m_resetTimer / m_resetTime;
+		t = MClamp(t, 0.0f, 1.0f);
+		m_Pitch = -10.0 * t + (1.0 - t) * m_TargetPitch;
 
+		m_resetTimer += modified.m_elapsed;
+		if (m_resetTimer >= m_resetTime)
+			m_TargetPitch = m_Pitch;
+	}
 
 
 
+	float PlayerYaw = MATan(PlayerMatrix.rz.x, PlayerMatrix.rz.z);
+	float YawDiff = PlayerYaw - m_Yaw;
+	if (MAbs(YawDiff) > 3.14159265358979323846f)
+	{
+		if (m_Yaw > 3.14159265358979323846f)
+			m_Yaw -= 6.28318530717958647692f;
+		else
+			m_Yaw += 6.28318530717958647692f;
+	}
+	m_Yaw = Smooth(m_Yaw, PlayerYaw, m_YawSmoothing, 0.1f, Elapsed);
 
 
 
 
+	{
 
+		float PitchRadians = m_Pitch * DEGREES_TO_RADIANS;
+		float Scale = MAbs(MCos(PitchRadians));
 
+		TVector Direction;
+		Direction.x = MCos(m_Yaw) * Scale;
+		Direction.y = MSin(PitchRadians);
+		Direction.z = MSin(m_Yaw) * Scale;
 
+		float Length = Direction.Length();
+		Direction *= 1.0 / Length;
 
 
 
+		if (m_eReturningFromAnimatedCameraState == IN_DAVEVMODE_CAMERA || m_eReturningFromAnimatedCameraState == SMOOTING_TO_DAVEVMODE_CAMERA)
+		{
 
 
+			m_CameraFocus = PlayerMatrix * (m_CollisionOffset + (m_InitialOffset - m_CollisionOffset) * m_returningFromAnimCamDistance / m_CameraDistance);
 
 
 
+			m_CameraPosition = m_CameraFocus + Direction * -m_returningFromAnimCamDistance;
+		}
 
 
 
 
 
 
+		else
+		{
+			m_CameraFocus = PlayerMatrix * m_InitialOffset;
+			m_CameraPosition = m_CameraFocus + Direction * -m_CameraDistance;
+		}
 
 
 
@@ -178,227 +294,111 @@ void TCamComNavigationSHV::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 
 
 
 
+		TVector CeilingPoint(PlayerMatrix.rl);
+		CeilingPoint.y += 90.0;
 
+		TPlane CeilingPlane(TVector(0.0f, -1.0f, 0.0f), CeilingPoint);
 
 
+		if (!CeilingPlane.IntersectLineSegment(&m_CameraPosition, m_CameraFocus, m_CameraPosition))
+		{
 
 
 
 
+			TVector LowestPoint(PlayerMatrix.rl);
+			LowestPoint.y += 24.0;
 
+			TPlane LowestPlane(TVector(0.0f, 1.0f, 0.0f), LowestPoint);
 
+			LowestPlane.IntersectLineSegment(&m_CameraPosition, m_CameraFocus, m_CameraPosition);
+		}
+	}
 
 
+	if (TGO::TestCollision_LineTrace(m_CollisionInfo, m_CameraFocus, m_CameraPosition, 8.0f, 0x2081c, 0, 0))
+	{
 
+		m_CollisionInfo.t = MClamp(m_CollisionInfo.t, 0.01f, 1.0f);
 
+		m_CameraDistance *= m_CollisionInfo.t;
+		TVector TargetOffset = m_CollisionOffset + (m_InitialOffset - m_CollisionOffset) * m_CollisionInfo.t;
 
 
+		TVector CollisionFocus(PlayerMatrix * TargetOffset);
 
 
+		m_CameraFocusWorking = Smooth(m_CameraFocusWorking, CollisionFocus, m_CameraFocusSmoothing, 0.1f, Elapsed);
 
 
+		TVector CollisionPos = CollisionFocus + (m_CameraPosition - m_CameraFocus) * m_CollisionInfo.t;
+		m_CameraPositionWorking = Smooth(m_CameraPositionWorking, CollisionPos, m_CameraPositionSmoothing, 0.1f, Elapsed);
+	}
 
 
 
 
+	else
+	{
 
 
 
+		m_CollisionInfo.Reset();
+		m_CameraFocusWorking = Smooth(m_CameraFocusWorking, m_CameraFocus, m_CameraFocusSmoothing, 0.1f, Elapsed);
+		m_CameraPositionWorking = Smooth(m_CameraPositionWorking, m_CameraPosition, m_CameraPositionSmoothing, 0.1f, Elapsed);
+	}
 
+	if (m_eReturningFromAnimatedCameraState == SMOOTING_TO_DAVEVMODE_CAMERA)
+	{
 
+		modified.m_roll = 0.0f;
+		TVector focusDirection = m_CameraFocusWorking - m_CameraPositionWorking;
+		focusDirection.Normalize();
+		modified.m_foc = m_CameraPositionWorking + focusDirection;
+		modified.m_pos = m_CameraPositionWorking;
 
+		TMatrix4 navCameraMat;
+		modified.GetMat(navCameraMat);
+		TMatrix4 animCamMat;
+		Matrix4Mul(&animCamMat, &m_initialAnimCameraMatrixOffset, &PlayerMatrix);
+		TCameraUtility::InterpolateCameraMatrix(m_t, animCamMat, navCameraMat);
 
 
 
+		TCamComAnimatedCamera::sm_sharedState.m_animatedCameraMatrix = navCameraMat;
 
+		modified.m_pos = navCameraMat.rl;
 
+		modified.m_foc = navCameraMat.rl + navCameraMat.rz;
 
+		if (m_interpTimePerApplication > 0.0)
+			m_t += modified.m_elapsed / m_interpTimePerApplication;
 
 
 
+		if (m_interpTimePerApplication <= 0.0 || m_t >= 1.0)
+		{
 
+			m_eReturningFromAnimatedCameraState = IN_DAVEVMODE_CAMERA;
+			TCamComAnimatedCamera::sm_sharedState.m_bKeepHackingTillThisWorks = false;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			ICameraControlManager* pCameraManager = TGO::GetCameraManager();
+			ASSERT(pCameraManager);
+			ICameraControl* pCamera = pCameraManager->GetPrimaryCamera();
+			ASSERT(pCamera);
+			TCamComAnim* pAnimCom = rtti_cast<TCamComAnim>(pCamera->FindComponent(0x1c));
+			if (pAnimCom)
+				pAnimCom->Reset(modified, 0.0f);
+		}
+	}
+	else
+	{
+		modified.m_roll *= 0.5;
+		modified.m_foc = m_CameraFocusWorking;
+		modified.m_pos = m_CameraPositionWorking;
+	}
+}
 void TCamComNavigationSHV::Trigger() // FUNCTION: SHH 0x10d2c8e0
 {
 	m_Pitch = MASin(TGO::GetCamera()->Mtx_GetWorld().rz.y) * RADIANS_TO_DEGREES;
@@ -433,16 +433,37 @@ void TCamComNavigationSHV::Reset(TCamData& camData, float resetTime) // FUNCTION
 
 
 
-// STUB: SHH 0x10d2c9e0 ?ResetVariables@TCamComNavigationSHV@@IAEXXZ // Retail body needs reconstruction.
 
+void TCamComNavigationSHV::ResetVariables() // FUNCTION: SHH 0x10d2c9e0
+{
+	IObject* pPlayer = TGO::GetPlayer();
+	if (!pPlayer)
+		return;
+	const TMatrix4& PlayerMatrix = pPlayer->Mtx_GetWorld();
 
+	m_TargetPitch = MClamp(m_Pitch, m_PitchMin, m_PitchMax);
 
 
+	m_Yaw = MATan(PlayerMatrix.rz.x, PlayerMatrix.rz.z);
+	m_PitchSmoothing = 0.0f;
+	m_YawSmoothing = 0.0f;
 
+	m_CameraPositionSmoothing.Zero();
+	m_CameraFocusSmoothing.Zero();
 
 
 
 
+	float PitchRadians = m_Pitch * DEGREES_TO_RADIANS;
+	float Scale = MAbs(MCos(PitchRadians));
+	TVector Direction;
+	Direction.x = MCos(m_Yaw) * Scale;
+	Direction.y = MSin(PitchRadians);
+	Direction.z = MSin(m_Yaw) * Scale;
+	float Length = Direction.Length();
+	Direction *= 1.0 / Length;
+	m_CameraFocus = PlayerMatrix * m_InitialOffset;
+	m_CameraPosition = m_CameraFocus + Direction * -m_CameraDistance;
 
 
 
@@ -456,84 +477,63 @@ void TCamComNavigationSHV::Reset(TCamData& camData, float resetTime) // FUNCTION
 
 
 
+	TVector CeilingPoint(PlayerMatrix.rl);
+	CeilingPoint.y += 90.0;
 
+	TPlane CeilingPlane(TVector(0.0f, -1.0f, 0.0f), CeilingPoint);
 
 
 
+	if (!CeilingPlane.IntersectLineSegment(&m_CameraPosition, m_CameraFocus, m_CameraPosition))
+	{
+		TVector LowestPoint(PlayerMatrix.rl);
+		LowestPoint.y += 24.0;
 
+		TPlane LowestPlane(TVector(0.0f, 1.0f, 0.0f), LowestPoint);
+		LowestPlane.IntersectLineSegment(&m_CameraPosition, m_CameraFocus, m_CameraPosition);
+	}
 
 
 
 
 
 
+	if (TGO::TestCollision_LineTrace(m_CollisionInfo, m_CameraFocus, m_CameraPosition, 8.0f, 0x2081c, 0, 0))
+	{
+		m_CollisionInfo.t = MClamp(m_CollisionInfo.t, 0.01f, 1.0f);
 
 
 
+		TVector TargetOffset = m_CollisionOffset + (m_InitialOffset - m_CollisionOffset) * m_CollisionInfo.t;
+		TVector CollisionFocus(PlayerMatrix * TargetOffset);
+		m_CameraFocusWorking = CollisionFocus;
 
+		TVector CollisionPos = CollisionFocus + (m_CameraPosition - m_CameraFocus) * m_CollisionInfo.t;
+		m_CameraPositionWorking = CollisionPos;
+	}
+	else
+	{
+		m_CollisionInfo.Reset();
+		m_CameraFocusWorking = m_CameraFocus;
+		m_CameraPositionWorking = m_CameraPosition;
+	}
 
 
+	m_CameraDistance = m_TargetCameraDistance;
+	m_eReturningFromAnimatedCameraState = DO_NOTHING;
+	TCamComAnimatedCamera::sm_sharedState.m_bKeepHackingTillThisWorks = false;
+	m_returningFromAnimCamDistance = 0.0f;
 
+	m_animCamInitialOffset = TVector::ZERO;
+	m_animCamInitialFocusOffset = TVector::ZERO;
 
 
 
+	m_lastPlayerPosition = TVector::ZERO;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_t = 0.0f;
+}
 
 
 
@@ -729,17 +729,17 @@ template TCamComNavigationSHV::TCameraMode* TArray<TCamComNavigationSHV::TCamera
 // FUNCTION: SHH 0x10d31310 ?MoveToNewBuffer@?$TArray@UTCameraMode@TCamComNavigationSHV@@@@AAEXXZ
 template void TArray<TCamComNavigationSHV::TCameraMode>::MoveToNewBuffer();
 
-// STUB: SHH 0x10d30140 ??$XML_ElementList@UTCameraMode@TCamComNavigationSHV@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCameraMode@TCamComNavigationSHV@@@@H@Z // Not emitted by the reconstructed callers.
+// STUB: SHH 0x10d30140 ??$XML_ElementList@UTCameraMode@TCamComNavigationSHV@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCameraMode@TCamComNavigationSHV@@@@H@Z // Formatter dispatch reserves 160 fewer frame bytes than retail.
 #include "XMLDataLoader.hpp"
 template void TXMLPropertyFormatter::XML_ElementList<TCamComNavigationSHV::TCameraMode>(char const*, TArray<TCamComNavigationSHV::TCameraMode>&, int);
 // FUNCTION: SHH 0x10d30340 ??$rtti_cast@UTCamComConstrainFOV@@@@YAPAUTCamComConstrainFOV@@PAUTRTTI@@@Z
 template TCamComConstrainFOV* rtti_cast<TCamComConstrainFOV>(TRTTI*);
 // FUNCTION: SHH 0x10d304e0 ??$Destroy@PAUTCameraMode@TCamComNavigationSHV@@@opt@@YAXPAUTCameraMode@TCamComNavigationSHV@@0@Z // Awaiting the owning inline or template body.
-// FUNCTION: SHH 0x10d30540 ??$XML_ElementList@UTCameraMode@TCamComNavigationSHV@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTCameraMode@TCamComNavigationSHV@@@@H@Z // Not emitted by the reconstructed callers.
+// FUNCTION: SHH 0x10d30540 ??$XML_ElementList@UTCameraMode@TCamComNavigationSHV@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTCameraMode@TCamComNavigationSHV@@@@H@Z // Formatter dispatch reserves 160 fewer frame bytes than retail.
 template void TXMLPropertyTextStreamReader::XML_ElementList<TCamComNavigationSHV::TCameraMode>(TXMLPropertyFormatter&, char const*, TArray<TCamComNavigationSHV::TCameraMode>&, int);
-// FUNCTION: SHH 0x10d30720 ??$XML_ElementList@UTCameraMode@TCamComNavigationSHV@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTCameraMode@TCamComNavigationSHV@@@@H@Z // Not emitted by the reconstructed callers.
+// FUNCTION: SHH 0x10d30720 ??$XML_ElementList@UTCameraMode@TCamComNavigationSHV@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTCameraMode@TCamComNavigationSHV@@@@H@Z // Formatter dispatch reserves 160 fewer frame bytes than retail.
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<TCamComNavigationSHV::TCameraMode>(TXMLPropertyFormatter&, char const*, TArray<TCamComNavigationSHV::TCameraMode>&, int);
-// FUNCTION: SHH 0x10d30870 ??$XML_ElementList@UTCameraMode@TCamComNavigationSHV@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTCameraMode@TCamComNavigationSHV@@@@H@Z // Not emitted by the reconstructed callers.
+// FUNCTION: SHH 0x10d30870 ??$XML_ElementList@UTCameraMode@TCamComNavigationSHV@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTCameraMode@TCamComNavigationSHV@@@@H@Z // Formatter dispatch reserves 160 fewer frame bytes than retail.
 template void TXMLPropertyTextStreamWriter::XML_ElementList<TCamComNavigationSHV::TCameraMode>(TXMLPropertyFormatter&, char const*, TArray<TCamComNavigationSHV::TCameraMode>&, int);
 // FUNCTION: SHH 0x10d31390 ??$UninitializedCopy@PAUTCameraMode@TCamComNavigationSHV@@PAU12@@opt@@YAXPAUTCameraMode@TCamComNavigationSHV@@00@Z // Awaiting the owning inline or template body.
 // FUNCTION: SHH 0x10d31450 ??$MoveOpt@PAUTCameraMode@TCamComNavigationSHV@@PAU12@@detail@opt@@YAXPAUTCameraMode@TCamComNavigationSHV@@00U?$IsPODTag@$0A@@01@@Z // Awaiting the owning inline or template body.

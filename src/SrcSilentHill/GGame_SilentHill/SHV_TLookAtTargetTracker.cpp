@@ -154,7 +154,7 @@ void TLookAtTargetTracker::RemoveTrackable(TObjectTrackingInfo& NewTarget) // FU
 
 
 
-void TLookAtTargetTracker::TickHeadTracker(float elapsed) // STUB: SHH 0x10df1bc0 (exact instruction match, +8 unused stack slots at ebp-0x24..0x28)
+void TLookAtTargetTracker::TickHeadTracker(float elapsed) // STUB: SHH 0x10df1bc0 // The inline target validation path reserves eight extra frame bytes.
 {
 	ICharacterSilentHill* pCharSHV = rtti_cast<ICharacterSilentHill>(m_MasterTrackingInfo.m_pTarget.GetPtr());
 

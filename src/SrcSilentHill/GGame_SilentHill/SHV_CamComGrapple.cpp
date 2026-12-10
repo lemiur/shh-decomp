@@ -146,7 +146,7 @@ void TCamComGrapple::AddTranslateToFocusToBehavior(int posObjectId, const TIDStr
 	AddBehavior(tweenTime, interpolation, priority, slotFlags, TBehaviorData(BEHAVIOR_TranslateTo, posObjectId, posBoneName, posBoneOffset),
 		TBehaviorData(BEHAVIOR_FocusTo, focObjectId, focBoneName, focBoneOffset, roll));
 }
-bool TCamComGrapple::ExecuteBestBehavior(bool sortByDistance) // STUB: SHH 0x10d25790 // 4-byte extra frame temp before allowedBehaviors loop plus static guard referent
+bool TCamComGrapple::ExecuteBestBehavior(bool sortByDistance) // FUNCTION: SHH 0x10d25790
 {
 	static TArray<TBehavior*> allowedBehaviors;
 	allowedBehaviors.Clear();
@@ -164,8 +164,8 @@ bool TCamComGrapple::ExecuteBestBehavior(bool sortByDistance) // STUB: SHH 0x10d
 			{
 				if ((behaviors[i].m_slotFlags & 0xFFFF) == 0 || ((m_activeBehavior.m_slotFlags & 0xFFFF) & (behaviors[i].m_slotFlags & 0xFFFF)) != 0)
 				{
-					allowedBehaviors.Add(&behaviors.At(i));
-					behaviors.At(i).allowed = true;
+					allowedBehaviors.Add(&behaviors[i]);
+					behaviors[i].allowed = true;
 				}
 			}
 

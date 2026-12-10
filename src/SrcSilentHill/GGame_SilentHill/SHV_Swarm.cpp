@@ -37,7 +37,7 @@ TSwarmAttachmentManager::~TSwarmAttachmentManager() // FUNCTION: SHH 0x10ce90a0
 	}
 }
 
-void TSwarmAttachmentManager::RegisterAttachment(const char* pBoneName, float priLowerIsHigherPri, short attachSeq, const char* detachSeq) // STUB: SHH 0x10ce9140
+void TSwarmAttachmentManager::RegisterAttachment(const char* pBoneName, float priLowerIsHigherPri, short attachSeq, const char* detachSeq) // STUB: SHH 0x10ce9140 // GetPriority spills before promotion where retail promotes the loaded value directly.
 {
 	if (sm_bonesSetup)
 		return;
@@ -188,7 +188,7 @@ static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 
 
 
-int TSwarmAttachmentManager::GetNextAttachment(bool available, int startingSwarmAttachPtID) const // STUB: SHH 0x10ce9520
+int TSwarmAttachmentManager::GetNextAttachment(bool available, int startingSwarmAttachPtID) const // STUB: SHH 0x10ce9520 // GetPriority spills before promotion in the candidate comparisons.
 {
 	int maxIters = sm_bones.Length();
 	int SwarmAttachPtID = startingSwarmAttachPtID;
@@ -708,7 +708,7 @@ TCommit_FlyToTarget::~TCommit_FlyToTarget() // FUNCTION: SHH 0x10ceb760
 	pCharacter->Phys_SetStickToGround(false);
 }
 
-bool TCommit_FlyToTarget::Tick(float elapsed) // STUB: SHH 0x10ceb890
+bool TCommit_FlyToTarget::Tick(float elapsed) // STUB: SHH 0x10ceb890 // Bezier array construction and the unary TVector call differ.
 {
 	bool shouldGetDeleted = false;
 	if (m_useSpeed)
@@ -884,7 +884,7 @@ void TCommit_FlyToTarget::SetOffset(bool start, const TVector& value, float blen
 // FUNCTION: SHH 0x10ced740 ??_GTCommit_FlyToTarget@@UAEPAXI@Z
 // FUNCTION: SHH 0x10cedb50 ??$rtti_cast@UTCommit_FlyToTarget@@@@YAPAUTCommit_FlyToTarget@@PAUTRTTI@@@Z
 // FUNCTION: SHH 0x10ced560 ??1TSwarmBone@TSwarmAttachmentManager@@QAE@XZ
-// STUB: SHH 0x10ced780 ??GTVector@@QBE?AU0@XZ // The unary operator is unreferenced by the reconstructed bodies.
+// STUB: SHH 0x10ced780 ??GTVector@@QBE?AU0@XZ // The reconstructed Tick expands both unary-minus sites and never emits the out-of-line body.
 // FUNCTION: SHH 0x10ced900 ??1?$TSmoother@UTVector@@@@QAE@XZ
 // FUNCTION: SHH 0x10ced910 ?Update@?$TSmoother@UTVector@@@@QAEXM@Z
 // FUNCTION: SHH 0x10ced9e0 ?InsertAtIndex@?$TArray@UTSwarmBone@TSwarmAttachmentManager@@@@QAEXHABUTSwarmBone@TSwarmAttachmentManager@@@Z

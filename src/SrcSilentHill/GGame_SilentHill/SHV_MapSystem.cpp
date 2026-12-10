@@ -82,7 +82,7 @@ TMapNotationMesh::TMapNotationMesh(const TString& meshFileName) : m_pMesh(0) // 
 	m_meshFileName = meshFileName;
 }
 
-TMapNotationMesh::~TMapNotationMesh() // STUB: SHH 0x10d75840 // The model hint removal and deleting destructor await byte verification.
+TMapNotationMesh::~TMapNotationMesh() // STUB: SHH 0x10d75840 // The compiler reverses the this pointer and the model arrow result in the frame.
 {
 	if (m_pMesh)
 	{

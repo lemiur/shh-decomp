@@ -176,7 +176,7 @@ TCamComAim::~TCamComAim() // FUNCTION: SHH 0x10cef180
 
 
 
-void TCamComAim::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10cef200 // XML helper locals, stack layout or inline boundaries differ from retail.
+void TCamComAim::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10cef200 // The waypoint list call reserves 44 extra frame bytes.
 {
 	f.XML_ElementList("Path", m_dPaths, INT_MAX);
 	f.XML_ElementList("Waypoint", m_dWaypoints, INT_MAX);
@@ -204,7 +204,7 @@ void TCamComAim::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10cef200
 
 
 
-// STUB: SHH 0x10cef270 ?ModifyCameraData@TCamComAim@@UAEXAAUTCamData@@AAUTControlInput@@_N@Z
+// STUB: SHH 0x10cef270 ?ModifyCameraData@TCamComAim@@UAEXAAUTCamData@@AAUTControlInput@@_N@Z // The first world-matrix transform chooses a different register order.
 void TCamComAim::ModifyCameraData(TCamData& modified, TControlInput& input, bool firstTime)
 {
 
@@ -1279,7 +1279,7 @@ template void TArray<TCamComAim::TSHVCamComAimPath>::MoveToNewBuffer();
 
 
 // FUNCTION: SHH 0x10cf4740 ??$XML_ElementList@UTSHVCamComAimPath@TCamComAim@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSHVCamComAimPath@TCamComAim@@@@H@Z
-// STUB: SHH 0x10cf4940 ??$XML_ElementList@UTSHVCamComAimWaypoint@TCamComAim@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSHVCamComAimWaypoint@TCamComAim@@@@H@Z // XML helper locals, stack layout or inline boundaries differ from retail.
+// STUB: SHH 0x10cf4940 ??$XML_ElementList@UTSHVCamComAimWaypoint@TCamComAim@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSHVCamComAimWaypoint@TCamComAim@@@@H@Z // Waypoint list formatter dispatch reserves 96 fewer frame bytes than retail.
 // FUNCTION: SHH 0x10cf4b40 ??$XML_ElementList@UTSHVCamComAimPathPoint@TCamComAim@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSHVCamComAimPathPoint@TCamComAim@@@@H@Z
 #include "XMLDataLoader.hpp"
 template void TXMLPropertyFormatter::XML_ElementList<TCamComAim::TSHVCamComAimPathPoint>(char const*, TArray<TCamComAim::TSHVCamComAimPathPoint>&, int);

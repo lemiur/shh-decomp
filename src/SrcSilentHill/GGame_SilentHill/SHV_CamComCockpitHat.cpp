@@ -12,7 +12,7 @@
 #include "ICharacter.h"
 #include "CameraTools.h"
 #include "StdMathInclude.h"
-
+#include "PC/StdMathMatrix_pc.hpp"
 
 
 
@@ -114,7 +114,7 @@ void TCamComCockpitHat::UnTrigger() // FUNCTION: SHH 0x10d04230
 {
 }
 
-void TCamComCockpitHat::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // STUB: SHH 0x10d04240 // Blocked by Standard header StdMathVector.h: TVector copy ctor calls Set() in retail
+void TCamComCockpitHat::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // STUB: SHH 0x10d04240 // Dip adjustment still differs in six SSE register operands.
 {
 	m_targetLookDeg.x = (input.m_rotInput.x > 0.0) ? input.m_rotInput.x * m_lookRight : -input.m_rotInput.x * m_lookLeft;
 	m_targetLookDeg.y = (input.m_rotInput.y > 0.0) ? input.m_rotInput.y * m_lookDown : -input.m_rotInput.y * m_lookUp;
