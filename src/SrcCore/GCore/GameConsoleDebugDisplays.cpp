@@ -147,7 +147,7 @@ static int L_CompareScriptTimer(const TScriptTimer* t1, const TScriptTimer* t2) 
 
 
 
-static void L_WriteProfilers(TArray<TProfiler*>& dAllProfiler, TArray<TProfiler*>& dPlayerProfiler, void* m_hDbgWnd, int objectCount, const TVector2& vTextExtent, float accumTime, float averageAccumCount) // STUB: SHH 0x101775f0 static L_WriteProfilers
+static void L_WriteProfilers(TArray<TProfiler*>& dAllProfiler, TArray<TProfiler*>& dPlayerProfiler, void* m_hDbgWnd, int objectCount, const TVector2& vTextExtent, float accumTime, float averageAccumCount) // FUNCTION: SHH 0x101775f0 static L_WriteProfilers
 {
 	TArray<TScriptTimer> dTimer;
 	for (int listIdx = 0; listIdx < 2; listIdx++)
@@ -155,7 +155,7 @@ static void L_WriteProfilers(TArray<TProfiler*>& dAllProfiler, TArray<TProfiler*
 		TArray<TProfiler*>& dProf = (listIdx == 0) ? dAllProfiler : dPlayerProfiler;
 		for (int i = 0; i < dProf.Length(); i++)
 		{
-			TProfiler* pProf = dProf.At(i);
+			TProfiler* pProf = dProf[i];
 			ASSERT(pProf->pDesc);
 			float time = pProf->GetMicroseconds();
 			bool found = false;
@@ -199,12 +199,12 @@ static void L_WriteProfilers(TArray<TProfiler*>& dAllProfiler, TArray<TProfiler*
 	TVector2 vOffset(0.0f, 0.0f);
 	if (accumTime != 0.0)
 	{
-		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *TString("Total microseconds: %8.2f   Total miliseconds: %8.4f  (%.2f)", accumTime, accumTime / 1000.0, averageAccumCount), vOffset, useColor, DBGALIGN_LEFT);
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("Total microseconds: %8.2f   Total miliseconds: %8.4f  (%.2f)", accumTime, accumTime / 1000.0, averageAccumCount).GetBufPtr(), vOffset, useColor, DBGALIGN_LEFT);
 		vOffset.y += vTextExtent.y;
 	}
-	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *TString("%-23s  Cnt(%2d)  Player  Num\t   High", "Script (microseconds)", objectCount), vOffset, useColor, DBGALIGN_LEFT);
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-23s  Cnt(%2d)  Player  Num\t   High", "Script (microseconds)", objectCount).GetBufPtr(), vOffset, useColor, DBGALIGN_LEFT);
 	vOffset.y += vTextExtent.y;
-	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *TString("%-23s  -------  ------  ----  ------", "---------------------"), vOffset, useColor, DBGALIGN_LEFT);
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-23s  -------  ------  ----  ------", "---------------------").GetBufPtr(), vOffset, useColor, DBGALIGN_LEFT);
 	vOffset.y += vTextExtent.y;
 	TString str;
 	TString name;
@@ -9276,7 +9276,7 @@ void TExampleConsoleDisplay::CreateElements() // FUNCTION: SHH 0x10184890
 
 
 
-void TConsoleDebugDisplayGamma::DrawDebugInfo(const TRectangle& rect, const TVector2& textExtent) // STUB: SHH 0x10185820
+void TConsoleDebugDisplayGamma::DrawDebugInfo(const TRectangle& rect, const TVector2& textExtent) // STUB: SHH 0x10185820 // The gamma preview's static-data referents and texture drawing temporaries still differ.
 {
 	TVector2 offset(0.0f, 0.0f);
 
@@ -10300,7 +10300,7 @@ TConsoleDebugDisplaySound::TSoundDebugVUMeterElement::TSoundDebugVUMeterElement(
 
 
 
-void TConsoleDebugDisplaySound::TSoundDebugVUMeterElement::DrawVU(float x, float y, const TRGBA& backgroundColor, const TRGBA& lineColor, float volume, const TString& label) // STUB: SHH 0x101890b0 // Blocked by TRGBA::White() missing inline body in StdColor.h.
+void TConsoleDebugDisplaySound::TSoundDebugVUMeterElement::DrawVU(float x, float y, const TRGBA& backgroundColor, const TRGBA& lineColor, float volume, const TString& label) // STUB: SHH 0x101890b0 // The white label conversion still needs the retail TColor temporary and inlining shape.
 {
 	TArray<TVector2> points;
 	points.SetLength(6, TVector2());

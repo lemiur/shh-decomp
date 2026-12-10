@@ -137,7 +137,7 @@ static void PopSpawnStack() // FUNCTION: SHH 0x10212e10 static PopSpawnStack
 
 
 
-void TGO::Init() // STUB: SHH 0x10211190
+void TGO::Init() // STUB: SHH 0x10211190 // The caller reserves 24 bytes more stack than retail while calling the same helpers.
 {
 	s_pEditor = 0;
 	s_bGOInitialized = true;
@@ -682,23 +682,23 @@ TVector TGO::RandInUnitSphere() // FUNCTION: SHH 0x10212450
 
 
 
-TVector TGO::InterpolateNormal(const TVector& normal1, const TVector& normal2, float t) // STUB: SHH 0x10212470
+TVector TGO::InterpolateNormal(const TVector& normal1, const TVector& normal2, float t) // FUNCTION: SHH 0x10212470
 {
 	TVector axis = normal1 % normal2;
 	if (axis.IsZero())
 		return normal2;
 	TVector n1 = normal1.Normal();
-	float dot = n1 ^ normal2.Normal();
+	TVector n2 = normal2.Normal();
+	float dot = n1 ^ n2;
 	float ang = MACos(dot);
-	TAxisAngle axisAng(axis.Normal(), -ang * t);
+	TVector normalizedAxis = axis.Normal();
+	TAxisAngle axisAng(normalizedAxis, -ang * t);
 	TQuat quat = MQuatFromAxisAng(axisAng);
 	TMatrix3 matrix = MMatrix3FromQuat(quat);
 	TVector res;
 	Matrix3Transform(&res, &matrix, &n1);
 	return res;
 }
-
-
 
 
 void TGO::Transform_GetDelta(const TMatrix4& matrixFrom, const TMatrix4& matrixTo, TVector& output_delta, TRotation& output_rotation) // FUNCTION: SHH 0x10212640

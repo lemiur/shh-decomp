@@ -16,11 +16,11 @@ TVariableSystem* TVariableSystem::s_pVariableSystem;
 #include "GObjects/ICharacter.h"
 #include "AITools.h"
 
-struct TScriptData_VarChange
-{
-	const TVariableDefinition* pOldVar;
-	const TVariableDefinition* pNewVar;
-};
+#include "../GScriptCore/ScriptAPIDefs.h"
+
+
+
+
 
 
 
@@ -656,13 +656,13 @@ void AToI(const char* pInputBuffer, T& result) // FUNCTION: SHH 0x1025ce20
 
 
 
-void TVariableSystem::SaveVariablesForRelaunch(TString& SaveData) // STUB: SHH 0x10258c40
+void TVariableSystem::SaveVariablesForRelaunch(TString& SaveData) // FUNCTION: SHH 0x10258c40
 {
 	char szId[256];
 	const TArray<TVariableDefinition>& dVariables = GetInstance()->GetDefinitionList();
 	for (int i = 0, Count = dVariables.Length(); i < Count; ++i)
 	{
-		const TVariableDefinition& varDef = dVariables.At(i);
+		const TVariableDefinition& varDef = dVariables[i];
 		if (varDef.m_bGlobal)
 		{
 			IToA(varDef.m_name.ToUlong(), szId);

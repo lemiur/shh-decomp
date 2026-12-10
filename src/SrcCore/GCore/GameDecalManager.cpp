@@ -27,7 +27,7 @@
 #include "GO.h"
 #include "StdMathTransform.h"
 // include: c:\slayer\pc\slayer\stdglobal
-
+#include "../../Slayer/Standard/PC/StdMathMatrix_pc.hpp"
 
 
 
@@ -287,9 +287,8 @@ void TDecal::Render() // FUNCTION: SHH 0x101ace70
 
 
 
-bool TDecalTemplate::SetupDecal(TDecal& theDecal, int sequenceNumber, const TVector& worldPos, const TVector& normal, unsigned int surfaceMaterialId, const TVector& ownerFacing) // STUB: SHH 0x101acee0
+bool TDecalTemplate::SetupDecal(TDecal& theDecal, int sequenceNumber, const TVector& worldPos, const TVector& normal, unsigned int surfaceMaterialId, const TVector& ownerFacing) // FUNCTION: SHH 0x101acee0
 {
-
 
 
 
@@ -300,7 +299,8 @@ bool TDecalTemplate::SetupDecal(TDecal& theDecal, int sequenceNumber, const TVec
 
 	if (pParams->m_materials.Length())
 	{
-		theDecal.m_material = pParams->m_materials.At(TGO::RandInt(pParams->m_materials.Length()));
+		int materialIndex = TGO::RandInt(pParams->m_materials.Length());
+		theDecal.m_material = pParams->m_materials[materialIndex];
 	}
 	else
 	{
@@ -353,17 +353,14 @@ bool TDecalTemplate::SetupDecal(TDecal& theDecal, int sequenceNumber, const TVec
 
 
 
-
-
-
 		float depth = 36.0f; float lifetimeMS = 60000.0f; float fadeTimeMS = 1000.0f; bool allowMerge = true;
 
 		if (MAbs(theDecal.m_normal ^ up) > 0.99f)
 		{
-			if (MAbs(ownerFacing ^ up) > 0.99f)
+			if (MAbs((ownerFacing ^ up) > 0.99f)) // R36: retail applies the integer absolute value to the comparison result.
 				up.Set(1.0f, 0.0f, 0.0f);
 			else
-				up.Set(ownerFacing.x, ownerFacing.y, ownerFacing.z);
+				up.Set(ownerFacing);
 		}
 
 		TRndDecalInterface::AddDecal(theDecal.m_worldPos + theDecal.m_normal * (depth / (double)1.2f), theDecal.m_normal * -1.0f, up, depth * 2.0, theDecal.m_Width, theDecal.m_Height, surfaceNormalACosTolerance, includeNegativeTolerance, theDecal.m_material, lifetimeMS, fadeTimeMS, allowMerge);
@@ -386,24 +383,27 @@ bool TDecalTemplate::SetupDecal(TDecal& theDecal, int sequenceNumber, const TVec
 
 
 
+
 	TFXHandle* pFX = IFXHandleManager::SpawnTransientEffect(pParams->m_impactParticleFXId);
 	if (pFX)
 	{
 
 
-		TVector v(normal.x, normal.y, normal.z);
+		TVector v(normal);
 		if (v.x == 0.0f && v.y == 0.0f)
 			v.Set(1.0f, 0.0f, 0.0f);
 		else
 			v.Set(0.0f, 0.0f, 1.0f);
 
-		TVector X = v % normal;
+		const TVector perpendicular = v % normal;
+		TVector X;
+		X = perpendicular;
 		X.Normalize();
 
-		TVector Y = normal % X;
+		const TVector tangent = normal % X;
+		TVector Y;
+		Y = tangent;
 		TMatrix4 impactMat(true);
-
-
 		impactMat.rx = X;
 		impactMat.ry = Y;
 		impactMat.rz = normal;
@@ -442,7 +442,7 @@ void TDecal::Kill() // FUNCTION: SHH 0x101ad7a0
 	m_bIsAlive = false;
 }
 
-void TDecal::CreateDecalGeom(const TDecalSurfaceParams* pParams, int sequenceNumber) // STUB: SHH 0x101ad7c0
+void TDecal::CreateDecalGeom(const TDecalSurfaceParams* pParams, int sequenceNumber) // STUB: SHH 0x101ad7c0 // The retail geometry construction body remains to reconstruct.
 {
 
 
@@ -607,7 +607,7 @@ IGameDecalManager::~IGameDecalManager() // FUNCTION: SHH 0x101af180
 {
 }
 
-void IGameDecalManager::PreCache() // STUB: SHH 0x101af1f0 // The shared TStaticParams layout places enableBinaryXML at a different offset than retail.
+void IGameDecalManager::PreCache() // FUNCTION: SHH 0x101af1f0
 {
 
 
@@ -617,13 +617,13 @@ void IGameDecalManager::PreCache() // STUB: SHH 0x101af1f0 // The shared TStatic
 
 
 	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
-		IStandard->base.pIF->Res()->QueryResourceExists(XMLFile, RESOURCETYPE_BINARY_XML))
+		IStandard->base.pIF->pRes->QueryResourceExists(XMLFile, RESOURCETYPE_BINARY_XML))
 	{
-		IStandard->base.pIF->Res()->PreCache(XMLFile, RESOURCETYPE_BINARY_XML, 0);
+		IStandard->base.pIF->pRes->PreCache(XMLFile, RESOURCETYPE_BINARY_XML, 0);
 	}
 	else
 	{
-		IStandard->base.pIF->Res()->PreCache(XMLFile, RESOURCETYPE_XML, 0);
+		IStandard->base.pIF->pRes->PreCache(XMLFile, RESOURCETYPE_XML, 0);
 	}
 
 
@@ -666,15 +666,11 @@ bool IGameDecalManager::Init() // FUNCTION: SHH 0x101af460
 	}
 
 
-
-
 	for (unsigned int i = 0, nTemplates = m_Templates.Length(); i < nTemplates; ++i)
 	{
 		if (m_Templates[i])
 			m_Templates[i]->Init();
 	}
-
-
 
 	m_Decals.Reserve(150);
 	m_Decals.SetLength(150, TDecal());
@@ -689,10 +685,8 @@ bool IGameDecalManager::LoadXML() // FUNCTION: SHH 0x101af630
 	ClearAndDelete(m_Templates);
 	m_Decals.Clear();
 
-
 	TString path("%s/%s", "GameInfo", "GameDecals.xml");
 	TFileName XMLFile(path, LOWERCASE);
-
 	if (!TXMLDataLoader::XML_Deserialize("GameDecalDefinitions", *this, XMLFile, true))
 	{
 		Warning(WARNING_Scripting, TString("Parse failed for decal XML file %s", *path));
@@ -700,10 +694,7 @@ bool IGameDecalManager::LoadXML() // FUNCTION: SHH 0x101af630
 	}
 
 	return true;
-
 }
-
-
 
 inline TDecalController::TDecalController(IGameDecalManager* pManager) : m_pManager(pManager) {}
 inline TDecalTemplate* TDecalController::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x101b70f0
@@ -718,7 +709,6 @@ inline TDecalTemplate* TDecalController::operator()(TXMLPropertyFormatter& f, co
 	return 0;
 }
 
-
 void IGameDecalManager::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x101af7c0
 {
 	f.XML_ElementInstanceList(TDecalController(this), m_Templates, INT_MAX);
@@ -730,9 +720,7 @@ void IGameDecalManager::RemoveDecalsFromObject(IObject* pObject) // FUNCTION: SH
 	{
 		if (pObject == m_Decals[i].pOwner)
 			DestroyDecal((unsigned int)&m_Decals[i]);
-
 	}
-
 }
 
 void IGameDecalManager::RepositionDecalsOnObject(IObject* pObject) // FUNCTION: SHH 0x101af890
@@ -742,7 +730,7 @@ void IGameDecalManager::RepositionDecalsOnObject(IObject* pObject) // FUNCTION: 
 }
 
 
-unsigned int IGameDecalManager::CreateDecal(TIDString templateName, const TVector& worldPos, const TVector& normal, unsigned int surfaceMaterialId, IObject* owner, const TVector& bulletTrajectory) // STUB: SHH 0x101af8a0
+unsigned int IGameDecalManager::CreateDecal(TIDString templateName, const TVector& worldPos, const TVector& normal, unsigned int surfaceMaterialId, IObject* owner, const TVector& bulletTrajectory) // FUNCTION: SHH 0x101af8a0
 {
 	TScopeTimer scopeTimer(__FILE__, __LINE__, "CreateDecal");
 
@@ -768,19 +756,19 @@ unsigned int IGameDecalManager::CreateDecal(TIDString templateName, const TVecto
 
 
 				TVector decalNormal;
-				if (bulletTrajectory.x == 0.0f && bulletTrajectory.y == 0.0f && bulletTrajectory.z == 0.0f)
+				if (bulletTrajectory.IsZero())
 					decalNormal = normal;
 				else
 					decalNormal = -bulletTrajectory;
 
-				const TVector& ownerFacing = owner ? owner->Mtx_GetWorld().rz : TVector(0.0f, 0.0f, 1.0f);
-				if (!(*pTemplate)->SetupDecal(theDecal, m_ndxCurrentDecal, worldPos, decalNormal, surfaceMaterialId, ownerFacing))
+				if (!(*pTemplate)->SetupDecal(theDecal, m_ndxCurrentDecal, worldPos, decalNormal, surfaceMaterialId,
+					owner ? owner->Mtx_GetWorld().rz : static_cast<const TVector&>(TVector(0.0f, 0.0f, 1.0f))))
 					return 0;
 
 				theDecal.Init();
 				m_ndxCurrentDecal++;
 
-				if (m_ndxCurrentDecal >= 150.0)
+				if (static_cast<float>(m_ndxCurrentDecal) >= 150.0)
 					m_ndxCurrentDecal = 0;
 
 
@@ -798,10 +786,22 @@ unsigned int IGameDecalManager::CreateDecal(TIDString templateName, const TVecto
 			return 0;
 		}
 	}
-	Warning(WARNING_Programming, TString("Couldn't create a decal of type \"%s\" because that type is not in the XML...", *templateName.ToString()));
+	Warning(WARNING_Programming, *TString("Couldn't create a decal of type \"%s\" because that type is not in the XML...", *templateName.ToString()));
 
 	return 0;
 }
+
+
+
+
+
+
+
+
+
+
+
+
 
 void IGameDecalManager::DestroyDecal(const unsigned int decal) // FUNCTION: SHH 0x101aff00
 {
