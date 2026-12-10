@@ -144,7 +144,7 @@ void IAttackOpportunity::InitInLevel() // FUNCTION: SHH 0x106bd7e0
 
 
 
-bool IAttackOpportunity::IsTacticallyValid(TAI* pAI, const THintUsageRequest* pRequest, THintUsageResponse* pResponse, EAITacticsStrictnessLevel eStrictness) // STUB: SHH 0x106bd8c0 // TVector::Normal() is inlined in StdMathVector.h whereas retail calls it out of line for vToTarget and calls TVector::Set for vToAttacker.
+bool IAttackOpportunity::IsTacticallyValid(TAI* pAI, const THintUsageRequest* pRequest, THintUsageResponse* pResponse, EAITacticsStrictnessLevel eStrictness) // STUB: SHH 0x106bd8c0 // Retail expands Normal() for the attacker direction only. The cone and region checks still differ in temporary layout.
 {
 	unsigned int hTarget = 0;
 	unsigned int flags = m_usageFlags;
@@ -165,22 +165,22 @@ bool IAttackOpportunity::IsTacticallyValid(TAI* pAI, const THintUsageRequest* pR
 	if (!hTarget || !(eType & TARGET_Character))
 		return false;
 
-	ICharacter* pTarget = TAITools::FastCharacterCast(hTarget);
-	if (!pTarget)
+	ICharacter* pTargetCharacter = TAITools::FastCharacterCast(hTarget);
+	if (!pTargetCharacter)
 		return false;
 
 	if (pAI->GetBrain()->Get_DestinationHint() != this)
 	{
 		IObject* pTarget = TGO::GetObject(hTarget, false);
 		TVector vTargetChestPos = TGO::GetChestLocation(pTarget);
-		TVector vAttackerChestPos = TGO::GetChestLocation(pAI->GetCharacter());
+		TVector vAttackerChestPos = TGO::GetChestLocation(pAI->m_pCharacter);
 
 		if (pAI->GetBrain()->Get_DistanceToEnemy() > m_fAttackerRangeToEnemy)
 			return false;
 
 		if (m_pAttackObj && pTarget)
 		{
-			TVector vObjToTarget = pTarget->Mtx_GetPosition() - m_pAttackObj->Mtx_GetPosition();
+			TVector vObjToTarget = pTargetCharacter->Mtx_GetPosition() - m_pAttackObj->Mtx_GetPosition();
 			if (vObjToTarget.LengthSquared() > m_fAttackObjRangeToEnemy * m_fAttackObjRangeToEnemy)
 				return false;
 		}
@@ -212,15 +212,15 @@ bool IAttackOpportunity::IsTacticallyValid(TAI* pAI, const THintUsageRequest* pR
 		if ((flags & USAGE_RequiresLOSToEnemy) && !TAITools::TargetVisibleFrom(pAI, &m_vVisibilityPos, &vTargetChestPos, NULL, 0))
 			return false;
 
-		if ((flags & USAGE_RequiresLOSToAttacker) && !TAITools::TargetVisibleFrom(pAI, &m_vVisibilityPos, &vAttackerChestPos, NULL, TAITools::GetAIObjectID(pAI)))
-			return false;
+		if (flags & USAGE_RequiresLOSToAttacker)
+		{
+			unsigned int hAttacker = TAITools::GetAIObjectID(pAI);
+			if (!TAITools::TargetVisibleFrom(pAI, &m_vVisibilityPos, &vAttackerChestPos, NULL, hAttacker))
+				return false;
+		}
 	}
-
 	return true;
 }
-
-
-
 
 
 

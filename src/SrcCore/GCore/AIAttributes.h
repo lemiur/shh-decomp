@@ -143,13 +143,13 @@ struct TAIAttributes
 	void Set_HearingRadius(float fRadius) { m_Data.m_fHearingRadius = fRadius; } // aiattributes.h:237
 	float Get_SenseUpdateRate() { return m_Data.m_fUpdateRate; } // aiattributes.h:239
 	void Set_SenseUpdateRate(float);
-	float Get_TargetRecentlyVisibleTime(); // aiattributes.h:242
+	float Get_TargetRecentlyVisibleTime() { return m_Data.m_fTargetRecentlyVisibleTime; } // aiattributes.h:242
 	void Set_TargetRecentlyVisibleTime(float);
 	float Get_CarefulFriendlyShootAngle() { return m_Data.m_fCarefulFriendlyShootAngle; } // aiattributes.h:245
 	void Set_CarefulFriendlyShootAngle(float);
 	bool Get_CarefulWithRangedAttacks() { return m_Data.m_bCarefulWithRangedAttacks; } // aiattributes.h:248
 	void Set_CarefulWithRangedAttacks(bool);
-	float Get_SightFOV() const; // aiattributes.h:251
+	float Get_SightFOV() const { return m_Data.m_fSightFOV; } // aiattributes.h:251
 	void Set_SightFOV(float);
 	float Get_SightFOVVertical() const; // aiattributes.h:253
 	void Set_SightFOVVertical(float);
@@ -157,7 +157,7 @@ struct TAIAttributes
 	void Set_HintSenseDistance_Other(float);
 	float Get_HintSenseDistance_Cover() { return m_Data.m_fHintSenseDist_Cover; } // aiattributes.h:258
 	void Set_HintSenseDistance_Cover(float);
-	float Get_HintSenseDistance_InterestPoints(); // aiattributes.h:260
+	float Get_HintSenseDistance_InterestPoints() { return m_Data.m_fHintSenseDist_InterestPoints; } // aiattributes.h:260
 	void Set_HintSenseDistance_InterestPoints(float);
 	bool Get_AutoDecayAwareness() { return m_Data.m_bAutoDecayAwareness; } // aiattributes.h:263
 	float Get_AwarenessDecayTimeWhenAlert() { return m_Data.m_fAwarenessDecayTimeAlert; } // aiattributes.h:264

@@ -1,17 +1,17 @@
+// include: c:\slayer\PC
 #include "AIActionRushEnemy.h"
-#include "GObjects/AI.h"
+#include "SrcCore/GCore/GObjects/AI.h"
 #include "AIStateBase.h"
 #include "AIStateGoto.h"
 #include "AIBrain.h"
 #include "AIAttributes.h"
 #include "AITools.h"
 #include "GObjects/ICharacter.h"
-
-
-
-
-
-
+#include "AIMgr.h"
+#include "AITriggers.h"
+#include "AIEvents.h"
+#include "AIPathFinder.h"
+#include "../../SrcSilentHill/GGame_SilentHill/SHV_AIEnumValues.h"
 
 
 
@@ -147,104 +147,104 @@ void TAIActionRushEnemy::ActivateAction(TAI* pAI, TAIWorldState& worldState) // 
 
 
 
-bool TAIActionRushEnemy::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // STUB: SHH 0x1067e880
+bool TAIActionRushEnemy::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x1067e880
 {
 
 
-	// Recover the condition checks and early returns.
+	if (!Parent::ValidateContextPreconditions(pAI, worldStateGoal, bIsPlanning))
+	{
+		return false;
+	}
 
-	return false;
 
 
+	if (!TAITools::CanAttackMelee(pAI))
+	{
+		return false;
+	}
 
 
 
+	if (!pAI->GetBrain()->Get_TargetObject())
+	{
+		return false;
+	}
 
 
 
+	if (pAI->GetBrain()->Get_TargetType() == TARGET_None)
+	{
+		return false;
+	}
 
 
 
+	if (!pAI->GetBrain()->Get_TargetVisibleFromEye())
+	{
+		return false;
+	}
 
 
 
+	if (!TAITools::CanMoveToTarget(pAI))
+	{
+		return false;
+	}
 
 
 
 
+	m_eApproachType = APPROACH_Target;
+	m_vPositionToUse = pAI->GetBrain()->Get_TargetPosition();
+	if (!TAIMgr::GetPathFinder()->HasPath(pAI, m_vPositionToUse, PATHTYPE_INVALID))
+	{
 
 
 
 
+		if (pAI->GetAttributes()->Get_CharClass() != CHARCLASS_Lurker)
+		{
 
 
 
+			TVector vDirToEnemy = (pAI->GetBrain()->Get_TargetPosition() - pAI->GetPosition()).Normal();
+			float fInnerRadius = pAI->GetAttributes()->Get_InnerAttackZoneRadius();
+			float fOuterRadius = pAI->GetAttributes()->Get_OuterAttackZoneRadius();
+			float fMaxRadius = pAI->GetBrain()->Get_DistanceToEnemy() - pAI->GetCharacter()->GetPrimaryBoundRadius() * 4.0;
 
 
+			m_eApproachType = APPROACH_InnerRadius;
+			m_vPositionToUse -= vDirToEnemy * fInnerRadius;
+			if (fMaxRadius < fInnerRadius || !TAIMgr::GetPathFinder()->HasPath(pAI, m_vPositionToUse, PATHTYPE_INVALID))
+			{
 
 
+				m_eApproachType = APPROACH_OuterRadius;
+				m_vPositionToUse -= vDirToEnemy * (fOuterRadius - fInnerRadius);
+				if (fMaxRadius < fOuterRadius || !TAIMgr::GetPathFinder()->HasPath(pAI, m_vPositionToUse, PATHTYPE_INVALID))
+				{
 
 
+					pAI->GetEvents()->HandleEvent(AIEVENT_CantPathToEnemy, 0);
+					m_vPositionToUse = TVector::ZERO;
 
+					return false;
+				}
 
+			}
 
+		}
+	}
 
 
 
+	else if (TargetInMeleeRange(pAI))
+	{
+		return false;
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
 }
 
 

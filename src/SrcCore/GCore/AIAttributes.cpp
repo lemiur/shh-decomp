@@ -409,7 +409,7 @@ template void TArray<TMovementControllerEntry>::Expand(int);
 template void TArray<TMovementControllerEntry>::MoveToNewBuffer();
 // FUNCTION: SHH 0x105f3610 ??$Add@PBUTMovementControllerEntry@@@?$TArray@UTMovementControllerEntry@@@@QAEXPBUTMovementControllerEntry@@0@Z
 template void TArray<TMovementControllerEntry>::Add<TMovementControllerEntry const*>(TMovementControllerEntry const*, TMovementControllerEntry const*);
-// STUB: SHH 0x105f4440 ?SetAllocLength@?$TArray@UTMovementControllerEntry@@@@QAEXH@Z
+// STUB: SHH 0x105f4440 ?SetAllocLength@?$TArray@UTMovementControllerEntry@@@@QAEXH@Z // The array-growth body still reserves 28 additional stack bytes.
 template void TArray<TMovementControllerEntry>::SetAllocLength(int);
 // FUNCTION: SHH 0x105f45b0 ?Allocate@?$TArray@UTMovementControllerEntry@@@@CAPAUTMovementControllerEntry@@H@Z
 template TMovementControllerEntry* TArray<TMovementControllerEntry>::Allocate(int);

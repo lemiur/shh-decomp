@@ -430,7 +430,7 @@ void TAIAStarStorageNavMeshFace::ClearVisitedNodeFlags() // FUNCTION: SHH 0x105d
 
 
 
-unsigned int TAIAStarMapNavMeshFaceStraightPath::GetAStarNeighbor(TAI* pAI, TAIAStarNodeNavMeshFace* pNode, int iNeighbor, TAIAStarStorageNavMeshFace* pStorage) // STUB: SHH 0x105dc230
+unsigned int TAIAStarMapNavMeshFaceStraightPath::GetAStarNeighbor(TAI* pAI, TAIAStarNodeNavMeshFace* pNode, int iNeighbor, TAIAStarStorageNavMeshFace* pStorage) // STUB: SHH 0x105dc230 // Retail calls the static edge array constructor out of line and uses a smaller frame.
 {
 	TNavMesh* pNavMesh = TNavMesh::GetInstance();
 	TNMFace* pFace = pNavMesh->GetFace(pNode->m_FaceNode);

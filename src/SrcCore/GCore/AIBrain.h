@@ -127,7 +127,7 @@ struct TAIBrain
 	void Set_TargetObject(unsigned int hObject) { m_hTargetObject = hObject; }
 	unsigned int Get_PreviousTargetObject() const { return m_hPreviousTargetObject; }
 	const TVector& Get_TargetPosition() const { return m_vTargetPos; }
-	float Get_DistanceToEnemy() const { return m_fDistanceToEnemy; } float Get_LastAttackTimeMelee() const { return m_fLastAttackTimeMelee; } float Get_LastTimeAttacked() const { return m_fLastTimeAttacked; } float Get_TargetFirstThreatSeenTime() const { return m_fTargetFirstThreatSeenTime; }
+	float Get_DistanceToEnemy() const { return m_fDistanceToEnemy; } float Get_LastAttackTimeMelee() const { return m_fLastAttackTimeMelee; } float Get_LastTimeAttacked() const { return m_fLastTimeAttacked; } float Get_TargetFirstThreatSeenTime() const { return m_fTargetFirstThreatSeenTime; } void Set_TargetFirstThreatSeenTime(float fTime) { m_fTargetFirstThreatSeenTime = fTime; }
 	bool Get_IsBlocking() const { return m_bIsBlocking; } unsigned int Get_MeleeTargetStatusFlags() const { return m_meleeTargetFlags; }
 	void Set_IsBlocking(bool bBlocking) { m_bIsBlocking = bBlocking; } void Set_LastAttackTimeMelee(float fTime) { m_fLastAttackTimeMelee = fTime; }
 	unsigned int Get_FaceObject() const { return m_hFaceObject; }
@@ -140,8 +140,8 @@ struct TAIBrain
 	void Set_LastActionChangeTime(float fTime) { m_fLastActionChangeTime = fTime; }
 	float Get_OptimizationDelayFactor() const { return m_fOptimizationDelayFactor; }
 	void Set_OptimizationDelayFactor(float fFactor) { m_fOptimizationDelayFactor = fFactor; }
-	float Get_TargetLastVisibleTime() const { return m_fTargetLastVisibleTime; }
-	const TVector& Get_TargetLastVisiblePosition() const { return m_vTargetLastVisiblePosition; }
+	float Get_TargetLastVisibleTime() const { return m_fTargetLastVisibleTime; } void Set_TargetLastVisibleTime(float fTime) { m_fTargetLastVisibleTime = fTime; }
+	const TVector& Get_TargetLastVisiblePosition() const { return m_vTargetLastVisiblePosition; } void Set_TargetLastVisiblePosition(TVector& vPos) { m_vTargetLastVisiblePosition = vPos; }
 	bool Get_OverrideAnims() const { return m_bOverrideAnims; } void Set_OverrideAnims(bool bOverride) { m_bOverrideAnims = bOverride; }
 	EAIMemoryFactTaskStatus Get_TaskStatus() const { return m_eTaskStatus; }
 	void Set_TaskStatus(EAIMemoryFactTaskStatus eTaskStatus) { m_eTaskStatus = eTaskStatus; }
@@ -174,7 +174,7 @@ struct TAIBrain
 	void Set_PrimaryPartner(unsigned int hPartner) { m_hPrimaryPartner = hPartner; }
 	void Set_CanAttackMelee(bool bCanAttack) { m_bCanAttackMelee = bCanAttack; } bool Get_IsHostile() const { return m_bIsHostile; } void Set_MeleeTargetStatusFlags(unsigned int flags) { m_meleeTargetFlags = flags; } bool Get_SensesOn() const { return m_bSensesOn; } unsigned int Get_ActivitySetID() const { return m_nActivitySetID; }
 	static void Script_Setup();
-	bool Get_TargetVisibleRecently() const { return m_bTargetVisibleRecently; }
+	bool Get_TargetVisibleRecently() const { return m_bTargetVisibleRecently; } void Set_TargetVisibleRecently(bool bVisible) { m_bTargetVisibleRecently = bVisible; }
 	bool Get_TargetVisibleFromWeapon() const { return m_bTargetVisibleFromWeapon; }
 	struct TDebugLine
 	{
@@ -365,7 +365,7 @@ public:
 	void Set_ShotsFiredAtTarget(unsigned int nFired) { m_nShotsFiredAtTarget = nFired; } float Get_LastFireTime() const { return m_fLastFireTime; } void Set_LastFireTime(float fTime) { m_fLastFireTime = fTime; }
 	void Set_MovementDir(const TVector& vDir) { m_vMoveDir = vDir; }
 	float Get_TargetVisibilityConfidence() const { return m_fTargetVisibilityConfidence; }
-	float Get_TargetAudibilityConfidence() const { return m_fTargetAudibilityConfidence; }
+	float Get_TargetAudibilityConfidence() const { return m_fTargetAudibilityConfidence; } void Set_TargetAudibilityConfidence(float fConfidence) { m_fTargetAudibilityConfidence = fConfidence; }
 	void Set_TargetTrackFlags(unsigned int dwTargetTrackFlags) { m_dwTargetTrackFlags = dwTargetTrackFlags; }
 	void Set_TargetLostPosition(const TVector& vLostPos) { m_vTargetLostPos = vLostPos; }
 	void Set_TargetLostTime(float fLostTime) { m_fTargetLostTime = fLostTime; }
