@@ -414,178 +414,98 @@ void TKBPosSpline::InterpolateByArcLength(float t, TVector& interpolation) // FU
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+inline float Dot(const TVector& pV1, const TVector& pV2) // FUNCTION: SHH 0x1008b9a0
+{
+	return pV1 ^ pV2;
+}
 #include "StdMathPlane.h"
 
-float TKBPosSpline::GetTimeFromClosestPosition(const TVector& inputLocation, int SearchPasses) // STUB: SHH 0x1008d920
+float TKBPosSpline::GetTimeFromClosestPosition(const TVector& pos) // STUB: SHH 0x1008ce20 // VC8 still schedules the two chord normalizations differently.
 {
-	if (SearchPasses <= 0)
-		SearchPasses = 1;
+	TKBPosKeyframe* key;
+	// The original assumes a squared distance will fall below the initial bound.
+	unsigned int closest;
+	float closestDist = 1e38f;
+	unsigned int numFrames = userFrames.Length();
+	unsigned int maxFrame = numFrames - 1;
 
-	float closestDistSq = 1e38f;
-	TKBPosKeyframe* closestControlPoint = 0;
-	int closestIndex = 0;
-	int lastIndex = userFrames.Length() - 1;
+	if (numFrames <= 1)
+		return 0.0f;
 
-	for (int i = 0; i <= lastIndex; ++i)
+	for (unsigned int i = 0; i < numFrames; ++i)
 	{
-		TKBPosKeyframe* currentControlPoint = GetKeyframe(i);
-		ASSERT(currentControlPoint);
-		TVectorP diff = TVectorP(inputLocation) - currentControlPoint->position;
-		float distSq = diff.LengthSquared();
-		if (distSq < closestDistSq)
+		key = GetKeyframe(i);
+		float dist = (key->position - TVectorP(pos)).LengthSquared();
+
+		if (dist < closestDist)
 		{
-			closestDistSq = distSq;
-			closestIndex = i;
-			closestControlPoint = currentControlPoint;
+			closestDist = dist;
+			closest = i;
 		}
 	}
 
-	if (closestIndex == 0)
+	float t[5];
+	TVector v[5];
+	for (unsigned int i = 0; i < 5; ++i)
 	{
-		GetKeyframe(1);
-	}
-	else if (closestIndex == lastIndex)
-	{
-		closestControlPoint = GetKeyframe(lastIndex - 1);
-	}
-	else
-	{
-		TKBPosKeyframe* nextControlPoint = GetKeyframe(closestIndex + 1);
-		TPlane plane(TVector(nextControlPoint->position - closestControlPoint->position), TVector(closestControlPoint->position));
-		if (plane.DistanceToPlane(inputLocation) < 0.0f)
-			closestControlPoint = GetKeyframe(closestIndex - 1);
-	}
-
-	TPosSegment* segment = posSplineInfo->segments;
-	for (int i = 0; i < posSplineInfo->numSegments; ++i, ++segment)
-	{
-		if (closestControlPoint->time < segment->segmentInfo.max)
-			break;
-	}
-
-	float low = 0.0f;
-	float mid = 0.5f;
-	float high = 1.0f;
-	for (int i = 0; i < SearchPasses; ++i)
-	{
-		TVector lowPos;
-		Interpolation(low, segment, lowPos);
-		float lowDistSq = (inputLocation - lowPos).LengthSquared();
-		TVector highPos;
-		Interpolation(high, segment, highPos);
-		float highDistSq = (inputLocation - highPos).LengthSquared();
-		if (highDistSq <= lowDistSq)
-			low = mid;
-		if (highDistSq > lowDistSq)
-			high = mid;
-		mid = (high + low) * 0.5;
+		unsigned int index = closest - 2 + i;
+		if (index < 0) // RULE-EXCEPTION: R17, The original unsigned index makes this extrapolation unreachable.
+		{
+			TVector v0 = GetKeyframe(0)->position;
+			TVector v1 = GetKeyframe(1)->position;
+			v[i] = v0 + (v1 - v0) * index;
+			t[i] = GetKeyframe(0)->time;
+		}
+		else if (index > maxFrame)
+		{
+			TVector v0 = GetKeyframe(maxFrame)->position;
+			TVector v1 = GetKeyframe(maxFrame - 1)->position;
+			v[i] = v0 + (v0 - v1) * (index - maxFrame);
+			t[i] = GetKeyframe(maxFrame)->time;
+		}
+		else
+		{
+			v[i] = TVector(GetKeyframe(index)->position);
+			t[i] = GetKeyframe(index)->time;
+		}
 	}
 
-	return segment->segmentInfo.min + segment->segmentInfo.range * mid;
+
+	TPlane pl[3];
+	for (unsigned int i = 0; i < 3; ++i)
+	{
+		TVector v1 = v[i + 1] - v[i];
+		v1.Normalize();
+		TVector v2 = v[i + 2] - v[i + 1];
+		v2.Normalize();
+		TVector n = (v1 + v2) * 0.5f;
+		if (!n.Normalize())
+			n = v2;
+		pl[i] = TPlane(n, v[i + 1]);
+	}
+
+
+	float d1 = Dot(TVector(pl[0].n), pos) - pl[0].d;
+	if (d1 < 0.0f)
+		return t[1];
+
+	float d2 = Dot(TVector(pl[1].n), pos) - pl[1].d;
+	if (d2 < 0.0f)
+	{
+		float f = d1 - d2;
+		f = d1 / f;
+		return t[1] + (t[2] - t[1]) * f;
+	}
+
+	float d3 = Dot(TVector(pl[2].n), pos) - pl[2].d;
+	if (d3 < 0.0f)
+	{
+		float f = d2 - d3;
+		f = d2 / f;
+		return t[2] + (t[3] - t[2]) * f;
+	}
+
+	return t[3];
 }
 
 
@@ -598,186 +518,266 @@ float TKBPosSpline::GetTimeFromClosestPosition(const TVector& inputLocation, int
 
 
 
+float TKBPosSpline::GetTimeFromClosestPosition(const TVector& inputLocation, int SearchPasses) // FUNCTION: SHH 0x1008d920
+{
+	if (SearchPasses <= 0)
+		SearchPasses = 1;
+
+
+	float bestControlPointDistSq = 1e38f;
+	int bestControlPointIdx = 0;
+	TKBPosKeyframe* bestControlPoint = 0;
+	TKBPosKeyframe* nextControlPoint = 0;
+	int firstControlPt = 0;
+	int lastControlPt = userFrames.Length() - 1;
+	for (int ii = firstControlPt; ii <= lastControlPt; ++ii)
+	{
+		TKBPosKeyframe* currentControlPoint = GetKeyframe(ii);
+		ASSERT(currentControlPoint);
+		float currentControlPointDistSq = (inputLocation - currentControlPoint->position).LengthSquared();
+		if (currentControlPointDistSq < bestControlPointDistSq)
+		{
+			bestControlPointDistSq = currentControlPointDistSq;
+			bestControlPointIdx = ii;
+			bestControlPoint = currentControlPoint;
+		}
+	}
 
 
+	if (bestControlPointIdx == firstControlPt)
+	{
+		nextControlPoint = GetKeyframe(firstControlPt + 1);
+	}
+	else if (bestControlPointIdx == lastControlPt)
+	{
+		nextControlPoint = bestControlPoint;
+		bestControlPoint = GetKeyframe(lastControlPt - 1);
+	}
+	else
+	{
+		nextControlPoint = GetKeyframe(bestControlPointIdx + 1);
+		TVector Line = nextControlPoint->position - bestControlPoint->position;
+		TPlane LinePlane(Line, bestControlPoint->position);
+		if (LinePlane.DistanceToPlane(inputLocation) < 0.0f)
+		{
+			nextControlPoint = bestControlPoint;
+			bestControlPoint = GetKeyframe(bestControlPointIdx - 1);
+		}
+	}
 
+	float StartTime = bestControlPoint->time;
 
 
 
+	TPosSegment* interpolationSegment = posSplineInfo->segments;
+	for (int i = 0; i < posSplineInfo->numSegments; ++i, ++interpolationSegment)
+	{
+		if (StartTime < interpolationSegment->segmentInfo.max)
+			break;
+	}
 
 
+	float intervalExtent_i = 0.0f;
+	float intervalExtent_mid = 0.5f;
+	float intervalExtent_j = 1.0f;
+	TVector interval_i;
+	TVector interval_j;
+	float distanceSq_i;
+	float distanceSq_j;
 
 
 
+	for (int ii = 0; ii < SearchPasses; ++ii)
+	{
+		Interpolation(intervalExtent_i, interpolationSegment, interval_i);
+		distanceSq_i = (inputLocation - interval_i).LengthSquared();
 
+		Interpolation(intervalExtent_j, interpolationSegment, interval_j);
+		distanceSq_j = (inputLocation - interval_j).LengthSquared();
 
+		intervalExtent_i = (distanceSq_i < distanceSq_j) ? intervalExtent_i : intervalExtent_mid;
+		intervalExtent_j = (distanceSq_i < distanceSq_j) ? intervalExtent_mid : intervalExtent_j;
+		intervalExtent_mid = (intervalExtent_i + intervalExtent_j) * 0.5;
+	}
 
+	return interpolationSegment->segmentInfo.min + intervalExtent_mid * interpolationSegment->segmentInfo.range;
+}
 
 
 
 
+void TKBPosSpline::Initialize() // FUNCTION: SHH 0x1008f4e0
+{
+	if (userFrames.Length() < 2)
+	{
+		return;
+	}
 
+	int numFrames = userFrames.Length();
 
+	TKBPosKeyframe* lastPosKeyframe = GetKeyframe(UserFrameId(numFrames - 1));
+	TKBPosKeyframe* firstPosKeyframe = GetKeyframe(UserFrameId(0));
 
+	ASSERT(lastPosKeyframe);
+	ASSERT(firstPosKeyframe);
 
 
 
+	ClearAndDelete(enterFrames);
 
+	if (IsLooped())
+	{
+		TKBPosKeyframe* posKeyframe1 = GetKeyframe(UserFrameId(numFrames - 1));
+		TKBPosKeyframe* posKeyframe2 = GetKeyframe(UserFrameId(numFrames - 2));
 
+		float time1 = firstPosKeyframe->time - (lastPosKeyframe->time - posKeyframe1->time);
+		float time2 = time1 - (posKeyframe1->time - posKeyframe2->time);
 
+		InsertKeyframe(time2, posKeyframe2->position, &posKeyframe2->parameters, true, &enterFrames);
+	}
 
+	else
+	{
+		InsertKeyframe(firstPosKeyframe->time, firstPosKeyframe->position, &firstPosKeyframe->parameters, true, &enterFrames);
+	}
 
 
 
+	ClearAndDelete(exitFrames);
 
+	if (IsLooped())
+	{
+		TKBPosKeyframe* posKeyframe1 = GetKeyframe(UserFrameId(1));
+		TKBPosKeyframe* posKeyframe2 = GetKeyframe(UserFrameId(2));
 
+		float time1 = lastPosKeyframe->time + (posKeyframe1->time - firstPosKeyframe->time);
+		float time2 = time1 + (posKeyframe2->time - posKeyframe1->time);
+		// The original calculates the second wrapped time but inserts only the first.
+		InsertKeyframe(time1, posKeyframe1->position, &posKeyframe1->parameters, true, &exitFrames);
+	}
+	else
+	{
+		InsertKeyframe(lastPosKeyframe->time, lastPosKeyframe->position, &lastPosKeyframe->parameters, true, &exitFrames);
+	}
 
 
 
+	keyframes.Clear();
 
 
 
+	for (int i = 0; i < enterFrames.Length(); ++i)
+		keyframes.Add(enterFrames[i]);
 
+	for (int i = 0; i < userFrames.Length(); ++i)
+		keyframes.Add(userFrames[i]);
 
+	for (int i = 0; i < exitFrames.Length(); ++i)
+		keyframes.Add(exitFrames[i]);
 
 
 
+	if (posSplineInfo)
+	{
+		Terminate();
+	}
 
+	posSplineInfo = new TPosSplineInfo;
 
 
 
+	posSplineInfo->numSegments = keyframes.Length() - 3;
+	posSplineInfo->segments = new TPosSegment[posSplineInfo->numSegments];
 
 
 
 
 
+	TKBPosKeyframe* keys[4];
+	int keyIndices[4] = { 0, 1, 2, 3 };
+	for (; keyIndices[0] < posSplineInfo->numSegments;
+		++keyIndices[0], ++keyIndices[1], ++keyIndices[2], ++keyIndices[3])
+	{
+		keys[0] = rtti_cast<TKBPosKeyframe>(keyframes[keyIndices[0]]);
+		ASSERT(keys[0]);
 
+		keys[1] = rtti_cast<TKBPosKeyframe>(keyframes[keyIndices[1]]);
+		ASSERT(keys[1]);
 
+		keys[2] = rtti_cast<TKBPosKeyframe>(keyframes[keyIndices[2]]);
+		ASSERT(keys[2]);
 
+		keys[3] = rtti_cast<TKBPosKeyframe>(keyframes[keyIndices[3]]);
+		ASSERT(keys[3]);
 
 
 
+		TVector dPosition1 = keys[1]->position - keys[0]->position;
+		TVector dPosition2 = keys[2]->position - keys[1]->position;
+		TVector dPosition3 = keys[3]->position - keys[2]->position;
 
 
 
+		float oppNegTension1 = 1.0 - keys[1]->parameters.tension;
+		float oppNegContinuity1 = 1.0 - keys[1]->parameters.continuity;
+		float oppPosContinuity1 = 1.0 + keys[1]->parameters.continuity;
+		float oppNegBias1 = 1.0 - keys[1]->parameters.bias;
+		float oppPosBias1 = 1.0 + keys[1]->parameters.bias;
 
+		ASSERT(keys[2]->time > keys[0]->time);
+		float adjoin1 = (2.0 * (keys[2]->time - keys[1]->time)) / (keys[2]->time - keys[0]->time);
 
+		float outMultiplier1 = 0.5 * adjoin1 * oppNegTension1 * oppPosContinuity1 * oppPosBias1;
+		float outMultiplier2 = 0.5 * adjoin1 * oppNegTension1 * oppNegContinuity1 * oppNegBias1;
 
+		TVector outTangent = dPosition1 * outMultiplier1 + dPosition2 * outMultiplier2;
 
 
 
+		float oppNegTension2 = 1.0 - keys[2]->parameters.tension;
+		float oppNegContinuity2 = 1.0 - keys[2]->parameters.continuity;
+		float oppPosContinuity2 = 1.0 + keys[2]->parameters.continuity;
+		float oppNegBias2 = 1.0 - keys[2]->parameters.bias;
+		float oppPosBias2 = 1.0 + keys[2]->parameters.bias;
 
+		ASSERT(keys[3]->time > keys[1]->time);
+		float adjoin2 = (2.0 * (keys[2]->time - keys[1]->time)) / (keys[3]->time - keys[1]->time);
 
+		float inMultiplier1 = 0.5 * adjoin2 * oppNegTension2 * oppNegContinuity2 * oppPosBias2;
+		float inMultiplier2 = 0.5 * adjoin2 * oppNegTension2 * oppPosContinuity2 * oppNegBias2;
 
+		TVector inTangent = dPosition2 * inMultiplier1 + dPosition3 * inMultiplier2;
 
 
 
+		TPosSegment* segment = &posSplineInfo->segments[keyIndices[0]];
 
+		segment->cvs[0] = keys[1]->position;
+		segment->cvs[1] = outTangent;
+		segment->cvs[2] = dPosition2 * 3.0f - outTangent * 2.0f - inTangent;
+		segment->cvs[3] = inTangent + outTangent - dPosition2 * 2.0f;
 
+		segment->segmentInfo.min = keys[1]->time;
+		segment->segmentInfo.max = keys[2]->time;
+		segment->segmentInfo.range = segment->segmentInfo.max - segment->segmentInfo.min;
+	}
 
 
 
+	posSplineInfo->partialArcLengths = new float[posSplineInfo->numSegments + 1];
+	posSplineInfo->partialArcLengths[0] = 0.0f;
 
 
 
+	for (int i = 0; i < posSplineInfo->numSegments; ++i)
+	{
+		TPosSegment* segment = &posSplineInfo->segments[i];
+		float length = Length(1.0f, segment);
+		posSplineInfo->partialArcLengths[i + 1] = posSplineInfo->partialArcLengths[i] + length;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	posSplineInfo->arcLength = posSplineInfo->partialArcLengths[posSplineInfo->numSegments];
+}
 void TKBPosSpline::Terminate() // FUNCTION: SHH 0x1008b1a0
 {
 	delete posSplineInfo;
@@ -1035,188 +1035,188 @@ void TKBRotSpline::Interpolate(float t, TQuat& interpolation) // FUNCTION: SHH 0
 
 
 
+static inline TQuat QuatDifference(const TQuat& a, const TQuat& b)
+{
+	return TQuat(a.x - b.x, a.y - b.y, a.z - b.z, a.w - b.w);
+}
+void TKBRotSpline::Initialize() // FUNCTION: SHH 0x100909a0
+{
+	if (userFrames.Length() < 2)
+	{
+		return;
+	}
 
+	int numFrames = userFrames.Length();
 
+	TKBRotKeyframe* lastRotKeyframe = GetKeyframe(UserFrameId(numFrames - 1));
+	TKBRotKeyframe* firstRotKeyframe = GetKeyframe(UserFrameId(0));
 
+	ASSERT(lastRotKeyframe);
+	ASSERT(firstRotKeyframe);
 
 
 
+	ClearAndDelete(enterFrames);
 
+	if (IsLooped())
+	{
+		TKBRotKeyframe* rotKeyframe1 = GetKeyframe(UserFrameId(numFrames - 1));
+		TKBRotKeyframe* rotKeyframe2 = GetKeyframe(UserFrameId(numFrames - 2));
 
+		float time1 = firstRotKeyframe->time - (lastRotKeyframe->time - rotKeyframe1->time);
+		float time2 = time1 - (rotKeyframe1->time - rotKeyframe2->time);
 
+		InsertKeyframe(time2, rotKeyframe2->orientation, &rotKeyframe2->parameters, true, &enterFrames);
+	}
 
+	else
+	{
+		InsertKeyframe(firstRotKeyframe->time, firstRotKeyframe->orientation, &firstRotKeyframe->parameters, true, &enterFrames);
+	}
 
 
 
+	ClearAndDelete(exitFrames);
 
+	if (IsLooped())
+	{
+		TKBRotKeyframe* rotKeyframe1 = GetKeyframe(UserFrameId(1));
+		TKBRotKeyframe* rotKeyframe2 = GetKeyframe(UserFrameId(2));
 
+		float time1 = lastRotKeyframe->time + (rotKeyframe1->time - firstRotKeyframe->time);
+		float time2 = time1 + (rotKeyframe2->time - rotKeyframe1->time);
+		// The original calculates the second wrapped time but inserts only the first.
+		InsertKeyframe(time1, rotKeyframe1->orientation, &rotKeyframe1->parameters, true, &exitFrames);
+	}
+	else
+	{
+		InsertKeyframe(lastRotKeyframe->time, lastRotKeyframe->orientation, &lastRotKeyframe->parameters, true, &exitFrames);
+	}
 
 
+	keyframes.Clear();
 
 
 
 
 
+	for (int i = 0; i < enterFrames.Length(); ++i)
+		keyframes.Add(enterFrames[i]);
 
+	for (int i = 0; i < userFrames.Length(); ++i)
+		keyframes.Add(userFrames[i]);
 
+	for (int i = 0; i < exitFrames.Length(); ++i)
+		keyframes.Add(exitFrames[i]);
 
 
 
+	if (rotSplineInfo)
+	{
+		Terminate();
+	}
 
+	rotSplineInfo = new TRotSplineInfo;
 
 
 
+	rotSplineInfo->numSegments = keyframes.Length() - 3;
+	rotSplineInfo->segments = new TRotSegment[rotSplineInfo->numSegments];
 
 
 
 
 
+	TKBRotKeyframe* keys[4];
+	int keyIndices[4] = { 0, 1, 2, 3 };
+	for (; keyIndices[0] < rotSplineInfo->numSegments;
+		++keyIndices[0], ++keyIndices[1], ++keyIndices[2], ++keyIndices[3])
+	{
+		keys[0] = rtti_cast<TKBRotKeyframe>(keyframes[keyIndices[0]]);
+		ASSERT(keys[0]);
 
+		keys[1] = rtti_cast<TKBRotKeyframe>(keyframes[keyIndices[1]]);
+		ASSERT(keys[1]);
 
+		keys[2] = rtti_cast<TKBRotKeyframe>(keyframes[keyIndices[2]]);
+		ASSERT(keys[2]);
 
+		keys[3] = rtti_cast<TKBRotKeyframe>(keyframes[keyIndices[3]]);
+		ASSERT(keys[3]);
 
 
 
+		TQuat q1 = keys[0]->orientation;
+		TQuat q2 = keys[1]->orientation;
+		TQuat q3 = keys[2]->orientation;
+		TQuat q4 = keys[3]->orientation;
 
+		float dot1 = q2.x * q3.x + q2.y * q3.y + q2.z * q3.z + q2.w * q3.w;
 
+		if (dot1 < 0.0f)
+		{
+			q3.Set(-q3.x, -q3.y, -q3.z, -q3.w);
+			keys[2]->orientation = q3;
+			keys[2]->rotation = MAxisAngFromQuat(q3);
+		}
 
 
 
+		TQuat log1 = MQuatLogN(MQuatInverse(q1) * q2);
+		TQuat log2 = MQuatLogN(MQuatInverse(q2) * q3);
+		TQuat log3 = MQuatLogN(MQuatInverse(q3) * q4);
 
 
 
+		float oppNegTension1 = 1.0 - keys[1]->parameters.tension;
+		float oppNegContinuity1 = 1.0 - keys[1]->parameters.continuity;
+		float oppPosContinuity1 = 1.0 + keys[1]->parameters.continuity;
+		float oppNegBias1 = 1.0 - keys[1]->parameters.bias;
+		float oppPosBias1 = 1.0 + keys[1]->parameters.bias;
 
+		ASSERT(keys[2]->time > keys[0]->time);
+		float adjoin1 = (2.0 * (keys[2]->time - keys[1]->time)) / (keys[2]->time - keys[0]->time);
 
+		float outMultiplier1 = 0.5 * adjoin1 * oppNegTension1 * oppPosContinuity1 * oppPosBias1;
+		float outMultiplier2 = 0.5 * adjoin1 * oppNegTension1 * oppNegContinuity1 * oppNegBias1;
 
+		TQuat outTangent = log1 * outMultiplier1 + log2 * outMultiplier2;
 
 
 
+		float oppNegTension2 = 1.0 - keys[2]->parameters.tension;
+		float oppNegContinuity2 = 1.0 - keys[2]->parameters.continuity;
+		float oppPosContinuity2 = 1.0 + keys[2]->parameters.continuity;
+		float oppNegBias2 = 1.0 - keys[2]->parameters.bias;
+		float oppPosBias2 = 1.0 + keys[2]->parameters.bias;
 
+		ASSERT(keys[3]->time > keys[1]->time);
+		float adjoin2 = (2.0 * (keys[2]->time - keys[1]->time)) / (keys[3]->time - keys[1]->time);
 
+		float inMultiplier1 = 0.5 * adjoin2 * oppNegTension2 * oppNegContinuity2 * oppPosBias2;
+		float inMultiplier2 = 0.5 * adjoin2 * oppNegTension2 * oppPosContinuity2 * oppNegBias2;
 
+		TQuat inTangent = log2 * inMultiplier1 + log3 * inMultiplier2;
 
 
 
+		TRotSegment* segment = &rotSplineInfo->segments[keyIndices[0]];
 
+		TQuat exp1 = QuatDifference(outTangent, log2);
+		TQuat exp2 = QuatDifference(log2, inTangent);
 
+		segment->cvs[0] = q2;
 
+		segment->cvs[1] = q2 * MQuatExp(exp1 * 0.5f);
+		segment->cvs[2] = q3 * MQuatExp(exp2 * 0.5f);
 
+		segment->cvs[3] = q3;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		segment->segmentInfo.min = keys[1]->time;
+		segment->segmentInfo.max = keys[2]->time;
+		segment->segmentInfo.range = segment->segmentInfo.max - segment->segmentInfo.min;
+	}
+}
 
 
 
@@ -1272,10 +1272,9 @@ template void opt::detail::MoveOpt(T_Keyframe**, T_Keyframe**, T_Keyframe**, opt
 // FUNCTION: SHH 0x1008a560 ?LengthSquared@TVectorP@@QBEMXZ
 // FUNCTION: SHH 0x1008a590 ?IsZero@TVectorP@@QBE_NXZ
 // FUNCTION: SHH 0x1008a5e0 ??0TQuat@@QAE@ABUTAxisAngle@@@Z
-// STUB: SHH 0x1008a600 ?Set@TQuat@@QAEXMMMM@Z // The inline copy still needs its original emitting caller.
-// STUB: SHH 0x1008a640 ??HTQuat@@QBE?AU0@ABU0@@Z // The inline copy still needs its original emitting caller.
-// STUB: SHH 0x1008a6e0 ??0TAxisAngle@@QAE@ABUTQuat@@@Z // The constructor or compiler-generated cleanup still needs its original emitting caller.
-// STUB: SHH 0x1008a8b0 ??0TPlane@@QAE@XZ // The constructor or compiler-generated cleanup still needs its original emitting caller.
+// FUNCTION: SHH 0x1008a600 ?Set@TQuat@@QAEXMMMM@Z
+// FUNCTION: SHH 0x1008a640 ??HTQuat@@QBE?AU0@ABU0@@Z
+// FUNCTION: SHH 0x1008a8b0 ??0TPlane@@QAE@XZ
 // FUNCTION: SHH 0x1008a8c0 ??0TRTTI@@QAE@XZ
 // FUNCTION: SHH 0x1008a8d0 ?GetRTTI@TRTTI@@SA?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x1008a8f0 ?GetTypeInfo@TRTTI@@UBE?AUTTypeInfoPrim@@XZ
@@ -1284,18 +1283,18 @@ template void opt::detail::MoveOpt(T_Keyframe**, T_Keyframe**, T_Keyframe**, opt
 // FUNCTION: SHH 0x1008a980 ?GetTypeName@TRTTI@@UAEPBDXZ
 // FUNCTION: SHH 0x1008a990 ??1TRTTI@@UAE@XZ
 // FUNCTION: SHH 0x1008a9a0 ??_GTRTTI@@UAEPAXI@Z
-// STUB: SHH 0x1008a9d0 ??0TSegmentInfo@@QAE@XZ // The constructor or compiler-generated cleanup still needs its original emitting caller.
-// STUB: SHH 0x1008aa00 ??1TSegmentInfo@@UAE@XZ // The inline copy still needs its original emitting caller.
-// STUB: SHH 0x1008aa10 ??_GTSegmentInfo@@UAEPAXI@Z // The constructor or compiler-generated cleanup still needs its original emitting caller.
-// STUB: SHH 0x1008aa40 ??0TPosSegment@@QAE@XZ // The constructor or compiler-generated cleanup still needs its original emitting caller.
-// STUB: SHH 0x1008aa70 ??1TPosSegment@@UAE@XZ // The inline copy still needs its original emitting caller.
-// STUB: SHH 0x1008aa90 ??0TPosSplineInfo@@QAE@XZ // The constructor or compiler-generated cleanup still needs its original emitting caller.
-// STUB: SHH 0x1008aab0 ??1TPosSplineInfo@@UAE@XZ // The inline copy still needs its original emitting caller.
-// STUB: SHH 0x1008ab10 ??_ETPosSplineInfo@@UAEPAXI@Z // The constructor or compiler-generated cleanup still needs its original emitting caller.
-// STUB: SHH 0x1008ab80 ??1TRotSegment@@UAE@XZ // The inline copy still needs its original emitting caller.
-// STUB: SHH 0x1008aba0 ??0TRotSplineInfo@@QAE@XZ // The constructor or compiler-generated cleanup still needs its original emitting caller.
-// STUB: SHH 0x1008abc0 ??1TRotSplineInfo@@UAE@XZ // The inline copy still needs its original emitting caller.
-// STUB: SHH 0x1008abf0 ??_ETRotSplineInfo@@UAEPAXI@Z // The constructor or compiler-generated cleanup still needs its original emitting caller.
+// FUNCTION: SHH 0x1008a9d0 ??0TSegmentInfo@@QAE@XZ
+// FUNCTION: SHH 0x1008aa00 ??1TSegmentInfo@@UAE@XZ
+// FUNCTION: SHH 0x1008aa10 ??_GTSegmentInfo@@UAEPAXI@Z
+// FUNCTION: SHH 0x1008aa40 ??0TPosSegment@@QAE@XZ
+// FUNCTION: SHH 0x1008aa70 ??1TPosSegment@@UAE@XZ
+// FUNCTION: SHH 0x1008aa90 ??0TPosSplineInfo@@QAE@XZ
+// FUNCTION: SHH 0x1008aab0 ??1TPosSplineInfo@@UAE@XZ
+// FUNCTION: SHH 0x1008ab10 ??_ETPosSplineInfo@@UAEPAXI@Z
+// FUNCTION: SHH 0x1008ab80 ??1TRotSegment@@UAE@XZ
+// FUNCTION: SHH 0x1008aba0 ??0TRotSplineInfo@@QAE@XZ
+// FUNCTION: SHH 0x1008abc0 ??1TRotSplineInfo@@UAE@XZ
+// FUNCTION: SHH 0x1008abf0 ??_ETRotSplineInfo@@UAEPAXI@Z
 // FUNCTION: SHH 0x1008ac50 ??0T_Keyframe@@QAE@XZ
 // FUNCTION: SHH 0x1008ac60 ?GetRTTI@T_Keyframe@@SA?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x1008ac80 ?GetTypeInfo@T_Keyframe@@UBE?AUTTypeInfoPrim@@XZ
@@ -1325,8 +1324,8 @@ template void opt::detail::MoveOpt(T_Keyframe**, T_Keyframe**, T_Keyframe**, opt
 // FUNCTION: SHH 0x1008b0c0 ??1TKBPosKeyframe@@UAE@XZ
 // FUNCTION: SHH 0x1008b0e0 ??_ETKBPosKeyframe@@UAEPAXI@Z
 // FUNCTION: SHH 0x1008b110 ?GetRTTI@TKBRotKeyframe@@SA?AUTTypeInfoPrim@@XZ
-// STUB: SHH 0x1008b130 ??_ETPosSegment@@UAEPAXI@Z // The constructor or compiler-generated cleanup still needs its original emitting caller.
-// STUB: SHH 0x1008b510 ??_ETRotSegment@@UAEPAXI@Z // The constructor or compiler-generated cleanup still needs its original emitting caller.
+// FUNCTION: SHH 0x1008b130 ??_ETPosSegment@@UAEPAXI@Z
+// FUNCTION: SHH 0x1008b510 ??_ETRotSegment@@UAEPAXI@Z
 // FUNCTION: SHH 0x1008b670 ?Length@?$TArray@PAUT_Keyframe@@@@QBEHXZ
 // FUNCTION: SHH 0x1008b680 ??$rtti_cast@UTKBPosKeyframe@@@@YAPAUTKBPosKeyframe@@PAUTRTTI@@@Z
 // FUNCTION: SHH 0x1008b6c0 ??$rtti_cast@UTKBRotKeyframe@@@@YAPAUTKBRotKeyframe@@PAUTRTTI@@@Z
@@ -1342,11 +1341,10 @@ template void opt::detail::MoveOpt(T_Keyframe**, T_Keyframe**, T_Keyframe**, opt
 // FUNCTION: SHH 0x1008b910 ??$MoveBackwardsOpt@PAUT_Keyframe@@@detail@opt@@YAXPAPAUT_Keyframe@@00U?$IsPODTag@$00@01@@Z
 // FUNCTION: SHH 0x1008b940 ??$UninitializedCopyOpt@PAPAUT_Keyframe@@PAPAU1@@detail@opt@@YAXPAPAUT_Keyframe@@00U?$IsPODTag@$00@01@@Z
 // FUNCTION: SHH 0x1008b970 ??$MoveOpt@PAUT_Keyframe@@@detail@opt@@YAXPAPAUT_Keyframe@@00U?$IsPODTag@$00@01@@Z
-// STUB: SHH 0x1008b9a0 ?Dot@@YAMABUTVector@@0@Z // The inline copy still needs its original emitting caller.
 // FUNCTION: SHH 0x1008b9d0 ??0TVector@@QAE@ABUTVectorP@@@Z
 // FUNCTION: SHH 0x1008ba00 ??0TPlane@@QAE@ABUTVector@@0@Z
 // FUNCTION: SHH 0x1008bab0 ?DistanceToPlane@TPlane@@QBEMABUTVector@@@Z
-// STUB: SHH 0x1008bb20 ??_FTQuat@@QAEXXZ // The constructor or compiler-generated cleanup still needs its original emitting caller.
+// FUNCTION: SHH 0x1008bb20 ??_FTQuat@@QAEXXZ
 // FUNCTION: SHH 0x1008bb30 ??0TRotKeyframe@@QAE@XZ
 // FUNCTION: SHH 0x1008bb40 ?GetRTTI@TRotKeyframe@@SA?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x1008bb60 ?GetTypeInfo@TRotKeyframe@@UBE?AUTTypeInfoPrim@@XZ
@@ -1367,8 +1365,7 @@ template void opt::detail::MoveOpt(T_Keyframe**, T_Keyframe**, T_Keyframe**, opt
 // FUNCTION: SHH 0x1008c0c0 ??$MoveBackwards@PAPAUT_Keyframe@@PAPAU1@@opt@@YAXPAPAUT_Keyframe@@00@Z
 // FUNCTION: SHH 0x1008c0f0 ??$UninitializedCopy@PAPAUT_Keyframe@@PAPAU1@@opt@@YAXPAPAUT_Keyframe@@00@Z
 // FUNCTION: SHH 0x1008c120 ??$Move@PAPAUT_Keyframe@@PAPAU1@@opt@@YAXPAPAUT_Keyframe@@00@Z
-// STUB: SHH 0x1008c150 ??0TRotSegment@@QAE@XZ // The constructor or compiler-generated cleanup still needs its original emitting caller.
-// STUB: SHH 0x1008ce20 ?GetTimeFromClosestPosition@TKBPosSpline@@QAEMABUTVector@@@Z // The closest-position search still needs its interval and termination logic.
+// FUNCTION: SHH 0x1008c150 ??0TRotSegment@@QAE@XZ
 
 // FUNCTION: SHH 0x1008e6b0 ?Clear@?$TArray@PAUT_Keyframe@@@@QAEXXZ
 // FUNCTION: SHH 0x1008e6e0 ??$ClearAndDelete@U?$TArray@PAUT_Keyframe@@@@@@YAXAAU?$TArray@PAUT_Keyframe@@@@@Z
@@ -1381,7 +1378,26 @@ template void opt::detail::MoveOpt(T_Keyframe**, T_Keyframe**, T_Keyframe**, opt
 // FUNCTION: SHH 0x1008f0b0 ?Insert@?$TArray@PAUT_Keyframe@@@@QAEPAPAUT_Keyframe@@PAPAU2@ABQAU2@@Z
 template T_Keyframe** TArray<T_Keyframe*>::Insert(T_Keyframe**, T_Keyframe* const&);
 // FUNCTION: SHH 0x1008f290 ?InsertAtIndex@?$TArray@PAUT_Keyframe@@@@QAEXHABQAUT_Keyframe@@@Z
-// STUB: SHH 0x1008f4e0 ?Initialize@TKBPosSpline@@IAEXXZ // Endpoint frame ownership and the TCB coefficient construction remain open.
-// STUB: SHH 0x100909a0 ?Initialize@TKBRotSpline@@IAEXXZ // Endpoint frame ownership and quaternion tangent construction remain open.
 template void opt::MoveBackwards(T_Keyframe**, T_Keyframe**, T_Keyframe**);
 template void opt::detail::MoveBackwardsOpt(T_Keyframe**, T_Keyframe**, T_Keyframe**, opt::detail::IsPODTag<true>);
+
+TAxisAngle::TAxisAngle(const TQuat& q) // FUNCTION: SHH 0x1008a6e0
+{
+	TQuat qn;
+	qn.Set(q.x, q.y, q.z, q.w);
+	qn.Normalize();
+
+	float omega = MACos(qn.w);
+	float s = MSin(omega);
+	w = 2.0 * omega;
+
+	if (MAbs(s) > 0.000001f)
+	{
+		float invs = 1.0 / s;
+		Set(qn.x * invs, qn.y * invs, qn.z * invs, w);
+	}
+	else
+	{
+		Set(0.0f, 0.0f, 0.0f, w);
+	}
+}

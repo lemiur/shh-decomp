@@ -132,7 +132,7 @@ protected:
 
 struct TSegmentInfo
 {
-	TSegmentInfo() { range = max = min = 0.0f; }
+	TSegmentInfo() { min = max = range = 0.0f; }
 	virtual ~TSegmentInfo() {}
 
 	float min;
