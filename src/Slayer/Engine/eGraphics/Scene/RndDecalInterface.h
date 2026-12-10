@@ -184,15 +184,15 @@ struct TRndDecalInterface
 
 #include "../../../Standard/StdSimple.h"
 
-inline TRndDecalInterface::DecalDataSet* TRndDecalInterface::TDecal::GetNewDecalDataSet() // STUB: SHH 0x1110b600 // The compiled decal dataset lookup still differs in its traversal and insertion path.
+inline TRndDecalInterface::DecalDataSet* TRndDecalInterface::TDecal::GetNewDecalDataSet() // FUNCTION: SHH 0x1110b600
 {
 	if (m_UsedDecalCount >= s_MaxDecalSets)
 	{
-		Log(TErrorString("Decal Agent ran out of Decal Sets"));
+		Log("Decal Agent ran out of Decal Sets");
 		return 0;
 	}
 	++m_UsedDecalCount;
-	return &m_decalDataSets[m_UsedDecalCount - 1];
+	return m_decalDataSets + (m_UsedDecalCount - 1);
 }
 
 #endif

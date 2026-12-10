@@ -156,23 +156,23 @@ inline void TRndImm::EndAndRenderNow() // FUNCTION: SHH 0x1107cf10
 }
 
 
+struct TRndImmPByte
+{
+	union
+	{
+		unsigned char m_data[4];
+		unsigned int m_dataUlong;
+	};
 
+	TRndImmPByte(const TVector& nrm) // FUNCTION: SHH 0x1110bad0
+	{
+		m_dataUlong = (static_cast<unsigned char>(nrm.z * 127.5 + 127.5) << 16) | 0xff000000
+			| (static_cast<unsigned char>(nrm.y * 127.5 + 127.5) << 8)
+			| static_cast<unsigned char>(nrm.x * 127.5 + 127.5);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TRndImmPByte(const TVector4& nrm);
+};
 
 
 

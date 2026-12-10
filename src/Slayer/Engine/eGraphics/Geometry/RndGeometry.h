@@ -42,6 +42,7 @@ struct TRndVtxStream
 	~TRndVtxStream();
 };
 struct TArchive;
+struct DecalWorkData;
 struct TRndGeometry : public TRndRenderable
 {
 	friend struct TRndModel;
@@ -49,6 +50,7 @@ struct TRndGeometry : public TRndRenderable
 	friend struct TRndSortingAgent;
 	friend struct TRndConcatBatch;
 	friend struct TRndConcatenatedGeometry;
+	friend bool ReadVertexComponentOffsets(DecalWorkData& workData, const TRndGeometry* geometry);
 protected:
 	unsigned int m_flags;
 	TRndVtxFormat* m_pVtxFormat;
@@ -83,7 +85,7 @@ public:
 	void SetFlags(unsigned int flags) { m_flags |= flags; }
 	unsigned int GetFlags(unsigned int) const;
 	unsigned int GetNumVtx() const;
-	unsigned int GetNumVtxStreams() const;
+	unsigned int GetNumVtxStreams() const { return m_numVtxStreams; }
 	const TRndVtxFormat* GetVtxFormat() const { return m_pVtxFormat; }
 	void SetColorStream(unsigned short, void*);
 	virtual void Render();
