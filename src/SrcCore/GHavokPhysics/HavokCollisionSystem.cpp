@@ -185,7 +185,7 @@ static physics::TRigidBody* FindRigidBodyByName(const char* name, const TArray<p
 	return 0;
 }
 
-bool physics::TObjectInterface::LoadPhysicsData(const physics::TRigidBodyProps& props, const physics::TMeshCollisionData* data, TArray<physics::TCollisionRep*>* entityList) // STUB: SHH 0x10f79a80 // Retail declines TPhysicsManager::Instance() inline here (+55b)
+bool physics::TObjectInterface::LoadPhysicsData(const physics::TRigidBodyProps& props, const physics::TMeshCollisionData* data, TArray<physics::TCollisionRep*>* entityList) // STUB: SHH 0x10f79a80 // Retail calls TPhysicsManager::Instance and the constraint loop shape still differs.
 {
 	memory::TScopeMemTracker __scope_mem_tracker("Havok_Physics", MEMORYGROUP_PROGRAMMING);
 	TArray<TRigidBody*> loadedRBs;
@@ -328,7 +328,7 @@ void physics::TObjectInterface::SetCharacterProxy(TCharacterProxy* proxy) // FUN
 	m_characterProxy = proxy;
 }
 
-void physics::TObjectInterface::CreateRagdollSystem(const TRagdoll* ragdoll, const TRigidBodyProps& props) // STUB: SHH 0x10f7a540
+void physics::TObjectInterface::CreateRagdollSystem(const TRagdoll* ragdoll, const TRigidBodyProps& props) // STUB: SHH 0x10f7a540 // Retail declines both TPhysicsManager::Instance expansions in the ragdoll setup.
 {
 	memory::TScopeMemTracker __scope_mem_tracker("Havok_Physics", MEMORYGROUP_PROGRAMMING);
 	for (int i = 0; i < ragdoll->m_RagdollInstance->m_rigidBodies.getSize(); ++i)
@@ -414,7 +414,7 @@ unsigned int physics::TObjectInterface::AddPhantom(TPhantom* phantom) // FUNCTIO
 	TPhysicsManager::Instance()->NotifyEntityAdded(this);
 	return index;
 }
-void physics::TObjectInterface::PreStepSimulation(float invElapsed) // STUB: SHH 0x10f7ac60 // The owner velocity lookup creates an extra receiver temporary before the delta is scaled.
+void physics::TObjectInterface::PreStepSimulation(float invElapsed) // STUB: SHH 0x10f7ac60 // The character proxy transform temporaries differ.
 {
 	m_desiredVelocity = m_parent->GetVelocity() + m_linearDelta * invElapsed;
 }

@@ -323,15 +323,15 @@ void Resource_UnloadAnim(void* pData) // FUNCTION: SHH 0x10fd0620
 
 
 
-void LoadAnimations(const TArray<const char*>& packages, const TArray<const char*>& animNames, const TArray<bool>* pAnimNamesInUse, TArray<TResource<HavokAnimationAPI::THavokAnimData> >& handles, TArray<const char*>& noMatchesOut, bool) // STUB: SHH 0x10fd0640 // Open. Body and calls agree; retail orders the TIDString reference temporary and the second resource-manager temporary the other way round.
+void LoadAnimations(const TArray<const char*>& packages, const TArray<const char*>& animNames, const TArray<bool>* pAnimNamesInUse, TArray<TResource<HavokAnimationAPI::THavokAnimData> >& handles, TArray<const char*>& noMatchesOut, bool) // FUNCTION: SHH 0x10fd0640
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "GetAnims");
 	Mem_PushCategory("BoneAnims", MEMORYGROUP_SCRIPT_ANIMATION);
 	for (int i = 0; i < animNames.Length(); ++i)
 	{
 		TResource<HavokAnimationAPI::THavokAnimData> handle;
-		handle.m_pResBase = IStandard->base.pIF->Res()->GetResource(TIDString(animNames[i]), RESOURCETYPE_SKELETON_ANIM);
-		IStandard->base.pIF->Res()->Lock(handle.m_pResBase, 0);
+		IStandard->base.pIF->Res()->GetResource(handle, TIDString(animNames[i]), RESOURCETYPE_SKELETON_ANIM);
+		IStandard->base.pIF->Res()->Lock(handle);
 		handles.Add(handle);
 		if (!handle.IsPtrValid())
 			noMatchesOut.Add(animNames.At(i));

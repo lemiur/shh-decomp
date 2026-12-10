@@ -155,7 +155,7 @@ namespace physics
 
 
 namespace physics {
-hkpMeshShape* CreateMeshShape(const TArray<float>& vertexBuffer, const TArray<unsigned short>& dIndexBuffer, const TMeshBoundInfo::TMesh* pCollisionData, TFaceContainer* pFaceContainer) // STUB: SHH 0x108b03a0
+hkpMeshShape* CreateMeshShape(const TArray<float>& vertexBuffer, const TArray<unsigned short>& dIndexBuffer, const TMeshBoundInfo::TMesh* pCollisionData, TFaceContainer* pFaceContainer) // STUB: SHH 0x108b03a0 // The material and face lookup scopes leave an eight-byte frame difference.
 {	ASSERT(pCollisionData || pFaceContainer);
 
 
@@ -399,7 +399,7 @@ bool physics::exporter::ExportSceneSector(const TString& outputFilename, const T
 
 
 
-TSectorCollisionData* physics::import::ImportSceneSector(TArchive& a) // STUB: SHH 0x108b1430
+TSectorCollisionData* physics::import::ImportSceneSector(TArchive& a) // STUB: SHH 0x108b1430 // The vertex and material reader temporaries leave an eight-byte frame difference.
 {	memory::TScopeMemTracker catScope("Havok Scene Collision", MEMORYGROUP_LEVEL_DESIGN);
 
 

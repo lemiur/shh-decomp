@@ -18,7 +18,7 @@ TGlobalCollisionListener::TGlobalCollisionListener(TWorld* world) // FUNCTION: S
 	m_world = world;
 	m_world->GetHavokWorld()->addCollisionListener(this);
 }
-void TGlobalCollisionListener::contactPointAddedCallback(hkpContactPointAddedEvent& event) // STUB: SHH 0x10f78870
+void TGlobalCollisionListener::contactPointAddedCallback(hkpContactPointAddedEvent& event) // STUB: SHH 0x10f78870 // The contact-point callback body still needs reconstruction.
 {
 	// The PC contact event layout and dispatch targets are unresolved.
 }

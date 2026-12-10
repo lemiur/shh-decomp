@@ -106,7 +106,7 @@ void physics::TBroadPhaseBorder::maxPositionExceededCallback(hkpEntity* body) //
 	hkpBroadPhaseBorder::maxPositionExceededCallback(body);
 }
 
-physics::TSectorShape::TSectorShape(const TMeshProps& props) // STUB: SHH 0x10fa3ea0 // 645/647: TResource<const T> assignment register rotation (eax/edx)
+physics::TSectorShape::TSectorShape(const TMeshProps& props) // STUB: SHH 0x10fa3ea0 // The sector shape constructor and property load order differ.
 	: m_moppShape(0), m_sector(0)
 {
 	m_sector.m_pResBase = import::ImportSceneSector(props.GetMeshPath()).m_pResBase;
@@ -439,7 +439,7 @@ bool physics::debug::DrawWorldCollision() // FUNCTION: SHH 0x10fa23e0
 
 static const float INCH_TO_METER = 0.0254f;
 
-physics::TWorld::TWorld() // STUB: SHH 0x10fa2440 // INCH_TO_METER constant & hkReferencedObject dtor inlining differ
+physics::TWorld::TWorld() // STUB: SHH 0x10fa2440 // Retail expands the two TArray constructors to calls to TArrayManaged.
 	: m_initializedDebugData(false), m_bsp(0), m_pMultithreadingUtil(0), m_pCollisionCallbackUtil(0), m_pSpuUtil(0), m_pWorldFilter(0), m_collisionListener(0)
 {
 	Mem_PushCategory("Havok_System", MEMORYGROUP_PROGRAMMING);

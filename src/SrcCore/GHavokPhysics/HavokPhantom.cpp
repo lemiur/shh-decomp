@@ -81,7 +81,7 @@ void physics::TPhantomOverlapListener::collidableRemovedCallback(const hkpCollid
 
 
 
-physics::TPhantom::TPhantom(IObject* owner, const TPhantomProps& props, hkpShape* shape) // STUB: SHH 0x10f92450 // TPhysicsManager::Instance() inlined here vs called in retail
+physics::TPhantom::TPhantom(IObject* owner, const TPhantomProps& props, hkpShape* shape) // STUB: SHH 0x10f92450 // The singleton call and Havok transform helper boundaries differ.
 	: TCollisionRep(owner), m_props(props), m_phantom(0), m_shape(shape), m_bActiveListCount(0)
 {
 	SetEntityNodeData(this);

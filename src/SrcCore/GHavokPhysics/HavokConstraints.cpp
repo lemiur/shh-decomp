@@ -82,7 +82,7 @@ TConstraint* physics::constraints::CreateHinge(TRigidBody* ra, TRigidBody* rb, c
 	return 0;
 }
 
-TConstraint* physics::constraints::CreateLimitedHinge(TRigidBody* ra, TRigidBody* rb, const TMatrix4& transformA, const TMatrix4& transformB, const TMatrix4& hingeTransform, float minAngularLimit, float maxAngularLimit, float torqueFriction, float breakThreshold) // STUB: SHH 0x10f83420 (1317/1358: line 95 ToHavokVector inlined as CastVector+mul4+operator= here but called in CreateHinge)
+TConstraint* physics::constraints::CreateLimitedHinge(TRigidBody* ra, TRigidBody* rb, const TMatrix4& transformA, const TMatrix4& transformB, const TMatrix4& hingeTransform, float minAngularLimit, float maxAngularLimit, float torqueFriction, float breakThreshold) // STUB: SHH 0x10f83420 // Retail expands the hinge position conversion through CastVector, mul4 and assignment.
 {
 	ASSERTMSG(ra && rb, TString("Could not create limited hinge constraint: Rigid bodies not found."));
 	if (ra && rb)

@@ -544,7 +544,7 @@ void TVisualDebugger::EndFrame(float elapsed) // FUNCTION: SHH 0x10f872b0
 
 
 
-void TVisualDebugger::RenderCtrlF1Style() // STUB: SHH 0x10f88720
+void TVisualDebugger::RenderCtrlF1Style() // STUB: SHH 0x10f88720 // Retail calls TPhysicsManager::Instance out of line.
 {
 	const TMatrix4& cameraMatrix = TGO::GetCamera()->Mtx_GetWorld();
 
@@ -702,7 +702,7 @@ void TConsoleDebugDisplayHavokPerf::Hide() // FUNCTION: SHH 0x10f8a0a0
 
 void PrintMonitors(hkMonitorStreamAnalyzer::Node* node, int depth, hkMonitorStreamAnalyzer::Node* activeNode, TVector2& offset, const TRectangle& rect, const TVector2& textExtent, void* hDbgWnd);
 
-void TConsoleDebugDisplayHavokPerf::DrawDebugInfo(const TRectangle& rect, const TVector2& textExtent) // STUB: SHH 0x10f8a0b0 // ~hkString() inlining and getStart/getEnd temp slots differ
+void TConsoleDebugDisplayHavokPerf::DrawDebugInfo(const TRectangle& rect, const TVector2& textExtent) // STUB: SHH 0x10f8a0b0 // The monitor string and statistics-tree helper lifetimes differ.
 {
 	hkMonitorStreamFrameInfo frameInfo;
 	frameInfo.m_indexOfTimer0 = 0;

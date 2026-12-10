@@ -744,12 +744,12 @@ void* TAnimationAPI::CreateNonNativeSkeletonData(TArchive& archive, int archiveL
 }
 
 
-void* TAnimationAPI::CreateSkeletonInstance(const TFileName& filename, TAnimationAPI::TSkeletonState* pState) // STUB: SHH 0x10fbc8a0 // The TFileName copy inlines in retail (its body is in StdRPE.cpp, not StdFileName.h); retail also stores the resource straight into skelData with Res() evaluated before the TIDString; no spelling found yet.
+void* TAnimationAPI::CreateSkeletonInstance(const TFileName& filename, TAnimationAPI::TSkeletonState* pState) // FUNCTION: SHH 0x10fbc8a0
 {
 	TFileName fileName(filename, LOWERCASE);
 	TResource<HavokAnimationAPI::THavokSkeletonData> skelData;
-	skelData.m_pResBase = IStandard->base.pIF->Res()->GetResource(TIDString(fileName.GetFile(REMOVE_EXT)), RESOURCETYPE_SKELETON_MODEL);
-	IStandard->base.pIF->Res()->Lock(skelData.m_pResBase, 0);
+	IStandard->base.pIF->Res()->GetResource(skelData, fileName, RESOURCETYPE_SKELETON_MODEL);
+	IStandard->base.pIF->Res()->Lock(skelData);
 
 
 	if (!skelData.IsPtrValid())
@@ -1279,7 +1279,7 @@ void TAnimationAPI::Skel_SetBoneTransformInModelSpace(void* inst, int index, con
 	hInst->GetCurrentPose()->setBoneModelSpace(index, transform, propagate ? hkaPose::PROPAGATE : hkaPose::DONT_PROPAGATE);
 }
 
-void TAnimationAPI::Skel_CopyBoneLocalSpaceTransform(void* hAnimSrc, int boneIndexSrc, void* hAnimDst, int boneIndexDst) // STUB: SHH 0x10fbe510
+void TAnimationAPI::Skel_CopyBoneLocalSpaceTransform(void* hAnimSrc, int boneIndexSrc, void* hAnimDst, int boneIndexDst) // STUB: SHH 0x10fbe510 // The HK pose copy path is missing 16 bytes of inline frame reservation.
 {
 	THavokSkeletonInst* srcInst = static_cast<THavokSkeletonInst*>(hAnimSrc);
 	THavokSkeletonInst* dstInst = static_cast<THavokSkeletonInst*>(hAnimDst);
@@ -2547,12 +2547,12 @@ void HavokAnimationAPI::THavokSkeletonInst::GetOriginDeltaTMInModelSpace(float d
 	HavokMatrixToSlayer(matrix, deltaTM);
 }
 
-const hkQsTransform& HavokAnimationAPI::THavokSkeletonInst::GetBonePoseLocalSpace(int boneIndex) const // STUB: SHH 0x10fc6870
+const hkQsTransform& HavokAnimationAPI::THavokSkeletonInst::GetBonePoseLocalSpace(int boneIndex) const // STUB: SHH 0x10fc6870 // The declined getBoneLocalSpace call reserves 24 fewer bytes.
 {
 	return m_pHKPose->getBoneLocalSpace(boneIndex);
 }
 
-void HavokAnimationAPI::THavokSkeletonInst::SetBonePoseLocalSpace(int boneIndex, const hkQsTransform& transform) // STUB: SHH 0x10fc6930
+void HavokAnimationAPI::THavokSkeletonInst::SetBonePoseLocalSpace(int boneIndex, const hkQsTransform& transform) // STUB: SHH 0x10fc6930 // The inlined local-pose setter reserves eight fewer bytes.
 {
 	m_pHKPose->setBoneLocalSpace(boneIndex, transform);
 }
@@ -3015,7 +3015,7 @@ void HavokAnimationAPI::THavokSkeletonInst::UpdateWorldMatrices() // FUNCTION: S
 
 
 
-void HavokAnimationAPI::THavokSkeletonInst::UpdateRenderMatrices(TMatrix4* renderTMs) // STUB: SHH 0x10fc4460
+void HavokAnimationAPI::THavokSkeletonInst::UpdateRenderMatrices(TMatrix4* renderTMs) // STUB: SHH 0x10fc4460 // Retail expands matrix multiplication and calls the result copy constructor.
 {
 	hkQsTransform worldTM;
 	worldTM.set4x4ColumnMajor(&m_modelToWorldTM.rx.x);
@@ -3501,7 +3501,7 @@ void HavokAnimationAPI::THavokSkeletonInst::UpdateTrackMask(void* hTrackMask, in
 
 
 
-void HavokAnimationAPI::THavokSkeletonInst::SetBonePoseModelSpace(int boneIndex, const hkQsTransform& transform, int propagateOrNot) // STUB: SHH 0x10fc6990 // The SDK call agrees. The retail inline frame is larger.
+void HavokAnimationAPI::THavokSkeletonInst::SetBonePoseModelSpace(int boneIndex, const hkQsTransform& transform, int propagateOrNot) // STUB: SHH 0x10fc6990 // The declined model-pose setter reserves 24 fewer bytes.
 {
 	m_pHKPose->setBoneModelSpace(boneIndex, transform, static_cast<hkaPose::PropagateOrNot>(propagateOrNot));
 }
@@ -3601,7 +3601,7 @@ int TAnimationAPI::Anim_GetCameraDataIndex(TResource<HavokAnimationAPI::THavokAn
 }
 
 // FUNCTION: SHH 0x10fca320 ??1hkaPose@@QAE@XZ
-inline void hkaPose::setBoneModelSpace(int boneIdx, const hkQsTransform& transform, PropagateOrNot propagateOrNot) { if (propagateOrNot == DONT_PROPAGATE) makeFirstChildrenModelSpace(boneIdx); else makeAllChildrenLocalSpace(boneIdx); m_modelPose[boneIdx] = transform; m_boneFlags[boneIdx] = F_BONE_LOCAL_DIRTY; m_localInSync = false; } // STUB: SHH 0x10fca430
+inline void hkaPose::setBoneModelSpace(int boneIdx, const hkQsTransform& transform, PropagateOrNot propagateOrNot) { if (propagateOrNot == DONT_PROPAGATE) makeFirstChildrenModelSpace(boneIdx); else makeAllChildrenLocalSpace(boneIdx); m_modelPose[boneIdx] = transform; m_boneFlags[boneIdx] = F_BONE_LOCAL_DIRTY; m_localInSync = false; } // STUB: SHH 0x10fca430 // The child propagation and transform assignment helpers reserve 24 fewer bytes.
 // FUNCTION: SHH 0x10fc99e0 ?setZero@hkQsTransform@@QAEXXZ // FUNCTION: SHH 0x10fc9b00 ?setInterpolate4@hkQsTransform@@QAEXABV1@0M@Z // FUNCTION: SHH 0x10fc9f50 ?blendAddMul@hkQsTransform@@QAEXABV1@M@Z // FUNCTION: SHH 0x10fcafb0 ??4?$hkArray@VhkQsTransform@@@@QAEAAV0@ABV0@@Z // FUNCTION: SHH 0x10fccbf0 ??_GhkaPose@@QAEPAXI@Z
 
 // FUNCTION: SHH 0x10fca5c0 ??1hkaDefaultChunkCacheCinfo@@QAE@XZ
@@ -3719,7 +3719,7 @@ HavokAnimationAPI::THavokSkeletonData::THavokSkeletonData() // FUNCTION: SHH 0x1
 	m_ContainerBufferSize = 0;
 }
 
-void HavokAnimationAPI::THavokSkeletonInst::UpdateTrackMask(hkaDefaultAnimationControl* pControl, void* hTrackMask) // STUB: SHH 0x10fc4030
+void HavokAnimationAPI::THavokSkeletonInst::UpdateTrackMask(hkaDefaultAnimationControl* pControl, void* hTrackMask) // STUB: SHH 0x10fc4030 // The track-mask traversal and helper expansion differ.
 {
 	THavokTrackMask* pTrackMask = static_cast<THavokTrackMask*>(hTrackMask);
 	if (!pTrackMask)
@@ -3781,7 +3781,7 @@ HavokAnimationAPI::THavokSkeletonInst::THavokSkeletonInst(TResource<HavokAnimati
 // FUNCTION: SHH 0x10fcc590 ??$Instantiate@VhkaPose@@PBVhkaSkeleton@@@operator_new@@YAPAVhkaPose@@AAPBVhkaSkeleton@@@Z
 // FUNCTION: SHH 0x10fcc630 ??3hkaPose@@SAXPAX@Z
 
-void TAnimationAPI::Skel_GetOriginTransformForAnimInModelSpace(TResource<HavokAnimationAPI::THavokAnimData> animHandle, float time, TMatrix4& transform, bool bIncludeOriginBone) // STUB: SHH 0x10fbef10
+void TAnimationAPI::Skel_GetOriginTransformForAnimInModelSpace(TResource<HavokAnimationAPI::THavokAnimData> animHandle, float time, TMatrix4& transform, bool bIncludeOriginBone) // STUB: SHH 0x10fbef10 // The origin transform temporaries and their lifetimes differ.
 {
 	const hkaSkeletalAnimation* pAnim = animHandle->GetHKAnimation(0);
 	if (pAnim->hasExtractedMotion())
@@ -3811,11 +3811,11 @@ void TAnimationAPI::Skel_GetOriginTransformForAnimInModelSpace(TResource<HavokAn
 	}
 }
 
-HavokAnimationAPI::THavokAnimData::~THavokAnimData() // STUB: SHH 0x10fc0890
+HavokAnimationAPI::THavokAnimData::~THavokAnimData() // FUNCTION: SHH 0x10fc0890
 {
 	CleanupBindings();
 	m_pHKAnimContainer = NULL;
-	TResource_Base* pRes = IStandard->base.pIF->pRes->GetResource(TFileName(m_AnimationName.GetBufPtr()), RESOURCETYPE_SKELETON_ANIM);
+	TResource_Base* pRes = IStandard->base.pIF->pRes->GetResource(*m_AnimationName, RESOURCETYPE_SKELETON_ANIM);
 	if (pRes && pRes->m_pData)
 	{
 		pRes->m_pData = NULL;
@@ -3910,7 +3910,7 @@ inline T* hkAllocateChunk(int n, HK_MEMORY_CLASS cl)
 	hkThreadMemory& memory = hkThreadMemory::getInstance();
 	return static_cast<T*>(memory.allocateChunk(n * static_cast<int>(sizeof(T)), cl));
 }
-void TAnimationAPI::Skel_GetOriginTRForAnimInModelSpace(TResource<HavokAnimationAPI::THavokAnimData> animHandle, float time, TVector& trans, TQuat& rot) // STUB: SHH 0x10fbecf0
+void TAnimationAPI::Skel_GetOriginTRForAnimInModelSpace(TResource<HavokAnimationAPI::THavokAnimData> animHandle, float time, TVector& trans, TQuat& rot) // STUB: SHH 0x10fbecf0 // The origin translation and rotation conversion temporaries differ.
 {
 	const hkaSkeletalAnimation* pAnim = animHandle->GetHKAnimation(0);
 	if (pAnim->hasExtractedMotion())
@@ -3932,7 +3932,7 @@ static void HavokQsTransformToSlayerTR(TQuat& rot, TVector& trans, const hkQsTra
 	trans.Set(t(0), t(1), t(2));
 }
 
-void HavokAnimationAPI::THavokSkeletonInst::GetOriginDeltaTRInModelSpace(float deltaTime, TVector& trans, TQuat& rot) // STUB: SHH 0x10fc4720
+void HavokAnimationAPI::THavokSkeletonInst::GetOriginDeltaTRInModelSpace(float deltaTime, TVector& trans, TQuat& rot) // STUB: SHH 0x10fc4720 // The origin delta calculation has different transform temporaries.
 {
 	TAnimationAPI::TAnimationRep& rep = (*m_pSkeletonState)[0];
 	TResource<THavokAnimData> anim = rep.GetAnimation();
@@ -3944,7 +3944,7 @@ void HavokAnimationAPI::THavokSkeletonInst::GetOriginDeltaTRInModelSpace(float d
 }
 
 #include "StdFile.h"
-void TAnimationAPI::Resource_GetDependencies(TArchiveReadFile& file, TArray<TFileDependency>& deps) // STUB: SHH 0x10fbfdb0
+void TAnimationAPI::Resource_GetDependencies(TArchiveReadFile& file, TArray<TFileDependency>& deps) // FUNCTION: SHH 0x10fbfdb0
 {
 	TArray<TString> fileNames;
 	TBoneGroupManager::Instance()->GetAllBoneGroupFileNames(file.GetName(), fileNames);
@@ -3954,7 +3954,7 @@ void TAnimationAPI::Resource_GetDependencies(TArchiveReadFile& file, TArray<TFil
 		dep.m_iStreamGroup = static_cast<short>(IStandard->base.pIF->pRes->QueryStreamingGroup());
 		dep.m_strFileName = TIDString(fileNames[i]);
 		if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
-			IStandard->base.pIF->pRes->QueryResourceExists(TFileName(fileNames[i]), RESOURCETYPE_BINARY_XML))
+			IStandard->base.pIF->pRes->QueryResourceExists(fileNames[i], RESOURCETYPE_BINARY_XML))
 		{
 			dep.m_iFileType = RESOURCETYPE_BINARY_XML;
 		}

@@ -310,7 +310,7 @@ struct TFrameRangeCondition
 	bool m_linker;
 };
 
-inline void TFrameRangeCondition::SetupBounds() // STUB: SHH 0x111a99d0 // Retail expands the integer absolute value with a sign mask.
+inline void TFrameRangeCondition::SetupBounds() // STUB: SHH 0x111a99d0 // The frame-range bounds setup has a different branch and helper sequence.
 {
 	m_animStart = TTickTime::TicksToTime(m_animStartFrame);
 	m_animEnd = TTickTime::TicksToTime(m_animEndFrame);

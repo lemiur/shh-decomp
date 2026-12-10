@@ -434,24 +434,24 @@ bool scripting::TScriptCharacter::LoadScriptBoundAnimations() // FUNCTION: SHH 0
 
 
 
-void scripting::TScriptCharacter::FindDefaultSequence() // STUB: SHH 0x1119a5c0
+void scripting::TScriptCharacter::FindDefaultSequence() // STUB: SHH 0x1119a5c0 // The same sequence lookups and assertion leave a four-byte frame difference.
 {
 	m_defaultSequence = FindSequence("idle");
 	if (!m_defaultSequence)
 	{
-		for (int i = 0, len = m_mySequences.Length(); i < len; ++i)
+		for (int i = 0, Count = m_mySequences.Length(); i < Count; ++i)
 		{
-			m_defaultSequence = m_mySequences.At(i).GetSequence();
-			if (m_defaultSequence && m_defaultSequence->GetDefaultSequenceCategory().IsSet(12) && !m_defaultSequence->GetDefaultSequenceCategory().IsSet(1))
+			m_defaultSequence = m_mySequences[i].GetSequence();
+			if (m_defaultSequence && m_defaultSequence->GetDefaultSequenceCategory().IsSet(_sqcat_idle) && !m_defaultSequence->GetDefaultSequenceCategory().IsSet(_sqcat_fullycommitted))
 				break;
 		}
 	}
 
 	if (!m_defaultSequence)
 	{
-		for (int i = 0, len = m_mySequences.Length(); i < len; ++i)
+		for (int i = 0, Count = m_mySequences.Length(); i < Count; ++i)
 		{
-			m_defaultSequence = m_mySequences.At(i).GetSequence();
+			m_defaultSequence = m_mySequences[i].GetSequence();
 			if (m_defaultSequence)
 				break;
 		}
@@ -1272,7 +1272,7 @@ void scripting::TScriptCharacter::GetHierarchyNames(TArray<const char*>& names) 
 	names.Add("base");
 }
 
-// STUB: SHH 0x1119d780 ??1TSequenceMapping@scripting@@QAE@XZ // Needs the sequence-mapping caller that emits the implicit destructor.
+// STUB: SHH 0x1119d780 ??1TSequenceMapping@scripting@@QAE@XZ // The original caller that emits the implicit sequence-mapping destructor is missing.
 // FUNCTION: SHH 0x1119d7a0 ??1TCollisionDef@scripting@@QAE@XZ
 
 // FUNCTION: SHH 0x1119d7c0 ??1TStickyCapsule@scripting@@QAE@XZ

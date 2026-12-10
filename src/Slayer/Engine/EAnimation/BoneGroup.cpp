@@ -356,30 +356,30 @@ THierarchicalBoneInstance::THierarchicalBoneInstance(const TIDString& name) : m_
 }
 
 THierarchicalBoneInstance::THierarchicalBoneInstance(const THierarchicalBoneInstance& other)
-	: m_root(other.m_root), m_bBonesFound(other.m_bBonesFound) // STUB: SHH 0x10fa7520 // Open. The child copy loop and unwind funclets still differ in their temporary lifetimes.
+	: m_root(other.m_root), m_bBonesFound(other.m_bBonesFound) // FUNCTION: SHH 0x10fa7520
 {
 	m_bones.Clear();
 	for (int i = other.m_bones.Length() - 1; i >= 0; --i)
 	{
-		TBoneInstance bone(other.m_bones.At(i));
-		m_bones.Add(bone);
+		m_bones.Add(TBoneInstance(other.m_bones[i]));
+
 	}
 }
 
-THierarchicalBoneInstance& THierarchicalBoneInstance::operator=(const THierarchicalBoneInstance& other) // STUB: SHH 0x10fa7610 // Open. The root and child assignments still differ in their temporary lifetimes.
+THierarchicalBoneInstance& THierarchicalBoneInstance::operator=(const THierarchicalBoneInstance& other) // FUNCTION: SHH 0x10fa7610
 {
-	m_bBonesFound = other.m_bBonesFound;
+	// Assignment preserves the destination's m_bBonesFound flag.
 	m_root = other.m_root;
 	m_bones.Clear();
 	for (int i = other.m_bones.Length() - 1; i >= 0; --i)
 	{
-		TBoneInstance bone(other.m_bones.At(i));
-		m_bones.Add(bone);
+		m_bones.Add(TBoneInstance(other.m_bones[i]));
+
 	}
 	return *this;
 }
 
-bool THierarchicalBoneInstance::operator==(const THierarchicalBoneInstance& other) const // STUB: SHH 0x10fa76f0 // Open. The equality tests need the original ordering of the nested bone comparisons.
+bool THierarchicalBoneInstance::operator==(const THierarchicalBoneInstance& other) const // FUNCTION: SHH 0x10fa76f0
 {
 	if (m_bones.Length() != other.m_bones.Length() || m_root != other.m_root)
 	{
@@ -387,7 +387,7 @@ bool THierarchicalBoneInstance::operator==(const THierarchicalBoneInstance& othe
 	}
 	for (int i = m_bones.Length() - 1; i >= 0; --i)
 	{
-		if (m_bones.At(i) != other.m_bones.At(i))
+		if (!(m_bones[i] == other.m_bones[i]))
 		{
 			return false;
 		}
@@ -879,7 +879,7 @@ void TBoneGroupInstance::CleanupLevelData() // FUNCTION: SHH 0x10faa100
 
 
 
-void TBoneGroupInstance::ResolveReference(const TBoneGroupInstance* boneGroup) // STUB: SHH 0x10faa170 // 2216/2216 (97.2%): retail reserves 8 more bytes after declined inline IsExcluded/GetBoneInstances.
+void TBoneGroupInstance::ResolveReference(const TBoneGroupInstance* boneGroup) // STUB: SHH 0x10faa170 // The declined bone lookup helpers are missing eight bytes of frame reservation.
 {
 	ASSERTMSG(boneGroup, TString("NULL pointer passes into ResolveReference tell Neal this should never happen"));
 	Warning(WARNING_Scripting, TString("Bone group instance could not finish init constains a circular reference", boneGroup->GetName().ToCharPtr()));
@@ -1152,7 +1152,7 @@ const int TBoneGroupManager::RegisterBoneGroupInstance(const TIDString& name, Ha
 	return handle;
 }
 
-void TBoneGroupManager::GetBoneGroupDebugInfo(TArray<TSkeletonBoneGroupsDebugInfo>& debugInfo) // STUB: SHH 0x10fab9b0 // 1149/1149 (97.7%): retail frame is 0x28 bytes larger around the second declined GetBoneGroupSkeletonData.
+void TBoneGroupManager::GetBoneGroupDebugInfo(TArray<TSkeletonBoneGroupsDebugInfo>& debugInfo) // STUB: SHH 0x10fab9b0 // The declined GetBoneGroupSkeletonData path is missing 40 bytes of frame reservation.
 {
 	debugInfo.Clear();
 	for (int i = m_dBoneGroupInstances.Length() - 1; i >= 0; --i)
@@ -1297,7 +1297,7 @@ const int TBoneGroupManager::CreateBoneGroupInstance(int group, HavokAnimationAP
 
 
 
-void TBoneGroupManager::GetAllBoneGroupFileNames(const char* name, TArray<TString>& files) // STUB: SHH 0x10fac650 // Local TArray<TString> ctors call out-of-line instead of inlining, and map extent includes unmapped ValidateName.
+void TBoneGroupManager::GetAllBoneGroupFileNames(const char* name, TArray<TString>& files) // STUB: SHH 0x10fac650 // Retail expands the string-array constructors and the mapped extent includes ValidateName.
 {
 	files.Clear();
 	TString baseName(name);

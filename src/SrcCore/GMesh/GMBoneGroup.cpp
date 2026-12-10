@@ -148,7 +148,7 @@ void TGMBoneGroupFactory::InitializeTree() // FUNCTION: SHH 0x10bff4e0
 	Mem_PopCategory("Bone Group Trees");
 }
 #include "StdTextReader.h"
-bool TGMBoneGroupFactory::GetBoneGroup(const char* boneGroupTextFile, void* skelInst, TCBoneAnimTarget& group) // STUB: SHH 0x10bff700 // Retail binds the TFileName temporary without a reference temp and stores the resource before ~TIDString.
+bool TGMBoneGroupFactory::GetBoneGroup(const char* boneGroupTextFile, void* skelInst, TCBoneAnimTarget& group) // FUNCTION: SHH 0x10bff700
 {
 
 	TTextReaderParams params("", "'\"", " \t", "#");
@@ -156,8 +156,8 @@ bool TGMBoneGroupFactory::GetBoneGroup(const char* boneGroupTextFile, void* skel
 
 	TResource<TTextReader> pReader;
 
-	pReader.m_pResBase = IStandard->base.pIF->Res()->GetResource(TFileName(boneGroupTextFile), RESOURCETYPE_STANDARDTEXT);
-	IStandard->base.pIF->Res()->Lock(pReader.m_pResBase, &params);
+	IStandard->base.pIF->pRes->GetResource(pReader, boneGroupTextFile, RESOURCETYPE_STANDARDTEXT);
+	IStandard->base.pIF->Res()->Lock(pReader, &params);
 
 
 
