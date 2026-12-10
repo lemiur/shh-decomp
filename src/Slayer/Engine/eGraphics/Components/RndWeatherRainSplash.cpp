@@ -8,13 +8,13 @@
 #include "../material/RndMaterial_Particle.h"
 #include "../../../StdGlobal/EGInterface.h"
 #include "../Scene/RndScene.h"
-
+#include "../Geometry/rndModel.h"
+#include "../../../Standard/StdRandom.h"
 enum { MAX_SPLASH_PARTICLES = 1700 };
-
 static TSplashParticle* s_pSplashParticles[MAX_SPLASH_PARTICLES];
 static TSplashParticleSystem* s_pSplashParticleSystem;
 
-
+#include <math.h>
 
 
 
@@ -374,38 +374,38 @@ void TRndRainSplash::RemoveRainSplashBiasModel(TRndModel* pModel) // FUNCTION: S
 }
 
 
-bool TRndRainSplash::GetModelBiasedSpawnPoint(float& dx, float& dz) // STUB: SHH 0x11185d60 // Spawn sampling still needs the model geometry intersection and world-space bias calculation.
+bool TRndRainSplash::GetModelBiasedSpawnPoint(float& dx, float& dz) // STUB: SHH 0x11185d60 // Bound-sphere accessor expansion and sampling temporaries still differ.
 {
-	return false;
+	if (!m_rainSplashBiasModels.Length())
+		return false;
 
+	int indexOfModel = TRandom::RandInt(m_rainSplashBiasModels.Length() - 1);
+	THash<TRndModel*>::iterator iter(&m_rainSplashBiasModels);
+	for (int i = 0; i < indexOfModel; ++i)
+		++iter;
 
+	const TBoundSphere* pBoundSphere = iter.second()->GetBoundSphere();
+	float characterMinX = pBoundSphere->GetCenter().x - pBoundSphere->GetRadius();
+	float characterMaxX = pBoundSphere->GetCenter().x + pBoundSphere->GetRadius();
+	float characterMinZ = pBoundSphere->GetCenter().z - pBoundSphere->GetRadius();
+	float characterMaxZ = pBoundSphere->GetCenter().z + pBoundSphere->GetRadius();
+	dx = TRandom::RandInRange(characterMinX, characterMaxX);
+	dz = TRandom::RandInRange(characterMinZ, characterMaxZ);
 
+	static unsigned int steps = 1;
+	for (unsigned int i = 0; i < steps; ++i)
+	{
+		float xDist = fabs(dx - pBoundSphere->GetCenter().x);
+		float minX = pBoundSphere->GetCenter().x - xDist;
+		float maxX = pBoundSphere->GetCenter().x + xDist;
+		float zDist = fabs(dz - pBoundSphere->GetCenter().z);
+		float minZ = pBoundSphere->GetCenter().z - zDist;
+		float maxZ = pBoundSphere->GetCenter().z + zDist;
+		dx = TRandom::RandInRange(minX, maxX);
+		dz = TRandom::RandInRange(minZ, maxZ);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
 
 
 

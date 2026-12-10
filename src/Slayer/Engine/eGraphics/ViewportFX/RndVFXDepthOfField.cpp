@@ -5,12 +5,15 @@
 #include "../../../Standard/StdAssert.h"
 #include "../system/RndRenderTargetGroup.h"
 #include "../system/RndDisplayManager.h"
+#include "../Scene/RndCamera.hpp"
+#include "../system/RndCameraState.hpp"
+#include "../platform_specific/dx9/RndStateStack_DX9.hpp"
+#include "../platform_specific/dx9/RndProfile_DX9.hpp"
+#include "../../../Standard/StdMathTrig.h"
 
 static TRndRenderTargetGroup* s_pRenderTargetGroup;
 static TRndTexture* s_pBlurQuarter;
-static TRndTexture* s_pBlurSixteenth1;
-static TRndTexture* s_pBlurSixteenth2;
-
+static TRndTexture* s_pBlurSixteenth[2];
 static unsigned int gs_shadersReferenceCounter;
 static TRndVShader* gs_pVShaders[1];
 static TRndPShader* gs_pPShaders[4];
@@ -79,9 +82,6 @@ static const char* gs_pPShaderNames[] =
 
 
 
-
-
-
 void TRndVFXDepthOfField::PreAllocateTextures() // FUNCTION: SHH 0x1115ddc0
 {
 	ASSERTMSG(!s_pRenderTargetGroup, "We already have a texture group!");
@@ -93,9 +93,9 @@ void TRndVFXDepthOfField::PreAllocateTextures() // FUNCTION: SHH 0x1115ddc0
 		enum { RENDER_TARGET_USAGE = 3 };
 		s_pBlurQuarter = s_pRenderTargetGroup->PreAllocate("Blur Quarter", (unsigned short)(float(backBufferWidth) / 2.0f),
 			(unsigned short)(float(backBufferHeight) / 2.0f), 0, ST_TEXTUREDIMENSION_2D, RND_PIXELFORMAT_32BIT_INTEGER, RENDER_TARGET_USAGE, 1);
-		s_pBlurSixteenth1 = s_pRenderTargetGroup->PreAllocate("Blur Sixteenth 1", (unsigned short)(float(backBufferWidth) / 4.0f),
+		s_pBlurSixteenth[0] = s_pRenderTargetGroup->PreAllocate("Blur Sixteenth 1", (unsigned short)(float(backBufferWidth) / 4.0f),
 			(unsigned short)(float(backBufferHeight) / 4.0f), 0, ST_TEXTUREDIMENSION_2D, RND_PIXELFORMAT_32BIT_INTEGER, RENDER_TARGET_USAGE, 1);
-		s_pBlurSixteenth2 = s_pRenderTargetGroup->PreAllocate("Blur Sixteenth 2", (unsigned short)(float(backBufferWidth) / 4.0f),
+		s_pBlurSixteenth[1] = s_pRenderTargetGroup->PreAllocate("Blur Sixteenth 2", (unsigned short)(float(backBufferWidth) / 4.0f),
 			(unsigned short)(float(backBufferHeight) / 4.0f), 0, ST_TEXTUREDIMENSION_2D, RND_PIXELFORMAT_32BIT_INTEGER, RENDER_TARGET_USAGE, 1);
 		s_pRenderTargetGroup->Close();
 	}
@@ -217,113 +217,113 @@ TRndVFXDepthOfField::TRndVFXDepthOfField() // FUNCTION: SHH 0x1115e120
 
 
 
-void TRndVFXDepthOfField::Render() // STUB: SHH 0x1115e190 // The PC camera state and multipass depth-of-field composition remain incomplete.
+void TRndVFXDepthOfField::Render() // STUB: SHH 0x1115e190 // The camera, framebuffer and shader-constant inline boundaries still differ.
 {
-	// The PC camera state and multi-pass depth-of-field composition need recovery.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_DOFPower <= 0.0)
+		return;
+
+	TRndProfile::BeginGPUSample("DepthOfField");
+	if (!m_bRenderedThisFrame)
+	{
+		const TMatrix4x4& projectionMatrix = TRndCameraState::GetCurrent()->GetProjMatrix(); // R36: Updates the dirty camera before switching contexts.
+
+		s_pRenderTargetGroup->Enable();
+		TRndCameraState::PushCurrent(NULL);
+		TRndCameraState::BeginContext(0, false);
+
+		TRndCameraState::SetWorldMtx(NULL);
+		TRndCameraState::SetCameraMtx(TMatrix4::IDENTITY);
+		TRndCameraState::SetProjectionMtx(TMatrix4x4::IDENTITY);
+
+		TRndDriver::AlphaTestEnable_Set(false);
+		TRndDriver::BlendEnable_Set(false);
+		TRndDriver::DepthFunc_Set(D3DCMP_NEVER);
+		TRndDriver::CullMode_Set(D3DCULL_NONE);
+		TRndDriver::DepthTest_Set(false, false);
+
+		TRndDriver::SetSamplerState(0, RND_SMP_ADDRESSU, D3DTADDRESS_CLAMP);
+		TRndDriver::SetSamplerState(0, RND_SMP_ADDRESSV, D3DTADDRESS_CLAMP);
+		TRndDriver::SetSamplerState(0, RND_SMP_MAGFILTER, D3DTEXF_LINEAR);
+		TRndDriver::SetSamplerState(0, RND_SMP_MINFILTER, D3DTEXF_LINEAR);
+		TRndDriver::SetSamplerState(0, RND_SMP_MIPFILTER, D3DTEXF_NONE);
+
+		TRndDriver::SetSamplerState(1, RND_SMP_ADDRESSU, D3DTADDRESS_CLAMP);
+		TRndDriver::SetSamplerState(1, RND_SMP_ADDRESSV, D3DTADDRESS_CLAMP);
+		TRndDriver::SetSamplerState(1, RND_SMP_MAGFILTER, D3DTEXF_POINT);
+		TRndDriver::SetSamplerState(1, RND_SMP_MINFILTER, D3DTEXF_POINT);
+		TRndDriver::SetSamplerState(1, RND_SMP_MIPFILTER, D3DTEXF_NONE);
+
+		enum { PS_DEPTH_COEFFS = 0, PS_INV_WIDTH_HEIGHT = 1, PS_PLANE_DISTANCES = 2 };
+		// The shader reads three plane values and two texel-size values from these registers.
+		float planeDistances[4];
+		planeDistances[0] = m_focusPlane > m_nearPlane ? 1.0 / (m_focusPlane - m_nearPlane) : 0.0f;
+		planeDistances[1] = m_focusPlane;
+		planeDistances[2] = m_farPlane > m_focusPlane ? 1.0 / (m_farPlane - m_focusPlane) : 0.0f;
+		TRndDriver::SetPixelShaderConstant(PS_PLANE_DISTANCES, planeDistances, 0, 1, 1);
+		TRndDriver::SetPixelShaderConstant(PS_DEPTH_COEFFS, s_currentDepthCoeffs, 0, 1, 1);
+		TRndDriver::SetDepthTexture(2, TRndDisplayManager::GetDefaultDepthBuffer(), false);
+
+		float invWidthHeight[4];
+		invWidthHeight[0] = 1.0 / float(TRndDisplayManager::GetBackBufferRenderTarget()->Width());
+		invWidthHeight[1] = 1.0 / float(TRndDisplayManager::GetBackBufferRenderTarget()->Height());
+		TRndDriver::SetPixelShader(gs_pPShaders[1]);
+		TRndDriver::SetPixelShaderConstant(PS_INV_WIDTH_HEIGHT, invWidthHeight, 0, 1, 1);
+		TRndDriver::SetTexture(0, TRndDisplayManager::GetBackBufferRenderTarget());
+
+		s_pBlurQuarter->SetDiscardFlag();
+		const TRndFrameBuffer quarterBuffer(s_pBlurQuarter);
+		TRndCameraState::SetRenderTarget(quarterBuffer, true);
+		DrawQuad(0.0f, 0.0f, 1.0f, 1.0f);
+
+		invWidthHeight[0] = 2.0 / float(TRndDisplayManager::GetBackBufferRenderTarget()->Width());
+		invWidthHeight[1] = 2.0 / float(TRndDisplayManager::GetBackBufferRenderTarget()->Height());
+		TRndDriver::SetPixelShader(gs_pPShaders[0]);
+		TRndDriver::SetPixelShaderConstant(PS_INV_WIDTH_HEIGHT, invWidthHeight, 0, 1, 1);
+		TRndDriver::SetSamplerState(1, RND_SMP_MIPFILTER, D3DTEXF_NONE);
+		TRndDriver::SetTexture(1, s_pBlurQuarter);
+
+		s_pBlurSixteenth[0]->SetDiscardFlag();
+		const TRndFrameBuffer sixteenthBuffer(s_pBlurSixteenth[0]);
+		TRndCameraState::SetRenderTarget(sixteenthBuffer, true);
+		DrawQuad(0.0f, 0.0f, 1.0f, 1.0f);
+
+		const float blurStep = 0.70710677f;
+		const int passesRequired = Ceil(m_DOFPower * m_DOFPower / blurStep);
+		int blurCount = 0;
+		int destinationBlurIndex = 1;
+		TRndDriver::SetPixelShader(gs_pPShaders[2]);
+		invWidthHeight[0] = 4.0 / float(TRndDisplayManager::GetBackBufferRenderTarget()->Width());
+		invWidthHeight[1] = 4.0 / float(TRndDisplayManager::GetBackBufferRenderTarget()->Height());
+		TRndDriver::SetPixelShaderConstant(PS_INV_WIDTH_HEIGHT, invWidthHeight, 0, 1, 1);
+		while (blurCount < passesRequired)
+		{
+			TRndDriver::SetTexture(1, s_pBlurSixteenth[!destinationBlurIndex]);
+			s_pBlurSixteenth[destinationBlurIndex]->SetDiscardFlag();
+			const TRndFrameBuffer blurBuffer(s_pBlurSixteenth[destinationBlurIndex]);
+			TRndCameraState::SetRenderTarget(blurBuffer, true);
+			DrawQuad(0.0f, 0.0f, 1.0f, 1.0f);
+			++blurCount;
+			destinationBlurIndex = !destinationBlurIndex;
+		}
+
+		TRndDriver::SetSamplerState(1, RND_SMP_ADDRESSU, D3DTADDRESS_CLAMP);
+		TRndDriver::SetSamplerState(1, RND_SMP_ADDRESSV, D3DTADDRESS_CLAMP);
+		TRndDriver::SetSamplerState(1, RND_SMP_MAGFILTER, D3DTEXF_LINEAR);
+		TRndDriver::SetSamplerState(1, RND_SMP_MINFILTER, D3DTEXF_LINEAR);
+		TRndDriver::SetSamplerState(1, RND_SMP_MIPFILTER, D3DTEXF_NONE);
+		TRndDriver::SetTexture(1, s_pBlurSixteenth[!destinationBlurIndex]);
+		TRndDriver::SetPixelShader(gs_pPShaders[3]);
+		TRndDisplayManager::GetBackBufferRenderTarget()->SetDiscardFlag();
+		const TRndFrameBuffer backBuffer(TRndDisplayManager::GetBackBufferRenderTarget());
+		TRndCameraState::SetRenderTarget(backBuffer, true);
+		DrawQuad(0.0f, 0.0f, 1.0f, 1.0f);
+
+		TRndCameraState::EndContext();
+		TRndCameraState::PopCurrent();
+		s_pRenderTargetGroup->Disable();
+		m_bRenderedThisFrame = true;
+	}
+	TRndProfile::EndGPUSample();
 
 
 
@@ -391,17 +391,17 @@ void TRndVFXDepthOfField::Release() // FUNCTION: SHH 0x1115eae0
 			delete s_pBlurQuarter;
 			s_pBlurQuarter = 0;
 		}
-		if (s_pBlurSixteenth1 && !Mem_DataIsInGlobalHeap(s_pBlurSixteenth1))
+		if (s_pBlurSixteenth[0] && !Mem_DataIsInGlobalHeap(s_pBlurSixteenth[0]))
 		{
-			s_pBlurSixteenth1->Deallocate();
-			delete s_pBlurSixteenth1;
-			s_pBlurSixteenth1 = 0;
+			s_pBlurSixteenth[0]->Deallocate();
+			delete s_pBlurSixteenth[0];
+			s_pBlurSixteenth[0] = 0;
 		}
-		if (s_pBlurSixteenth2 && !Mem_DataIsInGlobalHeap(s_pBlurSixteenth2))
+		if (s_pBlurSixteenth[1] && !Mem_DataIsInGlobalHeap(s_pBlurSixteenth[1]))
 		{
-			s_pBlurSixteenth2->Deallocate();
-			delete s_pBlurSixteenth2;
-			s_pBlurSixteenth2 = 0;
+			s_pBlurSixteenth[1]->Deallocate();
+			delete s_pBlurSixteenth[1];
+			s_pBlurSixteenth[1] = 0;
 		}
 	}
 
