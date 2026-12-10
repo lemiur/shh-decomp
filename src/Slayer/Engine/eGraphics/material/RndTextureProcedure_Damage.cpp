@@ -54,41 +54,41 @@ TRndTextureProcedure_Damage::~TRndTextureProcedure_Damage() // FUNCTION: SHH 0x1
 
 
 
-TRndTextureProcedure* TRndTextureProcedure_Damage::CreateInstance() const // STUB: SHH 0x11077ea0 // The palette and output texture copy paths need reconstruction.
+TRndTextureProcedure* TRndTextureProcedure_Damage::CreateInstance() const // FUNCTION: SHH 0x11077ea0
 {
+	TRndTextureProcedure_Damage* pNewProcedure = new TRndTextureProcedure_Damage;
 
 
+	CopyBase(this, pNewProcedure);
 
 
+	pNewProcedure->m_BlitMethod = m_BlitMethod;
+	pNewProcedure->m_pOriginalDestinationTexture = m_pOriginalDestinationTexture;
+	pNewProcedure->m_OriginalDestinationTextureChannel = m_OriginalDestinationTextureChannel;
+	pNewProcedure->m_pResultRenderTarget = m_pResultRenderTarget;
+	pNewProcedure->m_NumOfSplatsRendered = m_NumOfSplatsRendered;
+	pNewProcedure->m_NumOfSplatTextures = m_NumOfSplatTextures;
 
+	for (TSList<SplatState>::iterator iter = m_SplatData.begin(); iter != m_SplatData.end(); ++iter)
+	{
+		const SplatState* pSplatState = &*iter; // R36: The original takes the address of VC8's iterator temporary for the immediate copy.
+		pNewProcedure->AddSplat(*pSplatState);
+	}
 
+	pNewProcedure->m_ppSplatTexturePalette = new TRndDynamicTexture*[m_NumOfSplatTextures];
+	for (unsigned int i = 0; i < m_NumOfSplatTextures; ++i)
+		pNewProcedure->m_ppSplatTexturePalette[i] = m_ppSplatTexturePalette[i];
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return 0;
+	return pNewProcedure;
 }
+
+
+
+
+
+
+
+
 
 
 
@@ -113,7 +113,7 @@ TRndTextureProcedure_Damage::BlitMethod TRndTextureProcedure_Damage::GetBlitType
 }
 
 
-void TRndTextureProcedure_Damage::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x110781b0 // The palette and destination texture XML paths are recovered. The retail inline stack frame still differs.
+void TRndTextureProcedure_Damage::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x110781b0 // The XML formatting calls agree, but three inline serializer instances lack their bodies here.
 {
 
 
@@ -196,7 +196,7 @@ unsigned int TRndTextureProcedure_Damage::GetSplatTextureIndex(unsigned int inde
 
 
 
-void TRndTextureProcedure_Damage::AddSplat(const TRndTextureProcedure_Damage::SplatState& splat) // STUB: SHH 0x110784a0 // The splat list insertion leaves a different caller frame.
+void TRndTextureProcedure_Damage::AddSplat(const TRndTextureProcedure_Damage::SplatState& splat) // FUNCTION: SHH 0x110784a0
 {
 	ASSERTMSG(GetSplatTextureIndex( splat.SplatTextureIndex )< m_NumOfSplatTextures, "Invalid splat texture index!");
 
@@ -353,11 +353,11 @@ void TRndTextureProcedure_Damage::ExecuteUpdate() // STUB: SHH 0x11078590 // The
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x11078f60 ??_GTRndTextureProcedureData@@UAEPAXI@Z
 // FUNCTION: SHH 0x11079020 ??_GTRndTextureProcedure_Damage@@UAEPAXI@Z
-// STUB: SHH 0x11079060 ??0SplatState@TRndTextureProcedure_Damage@@QAE@ABU01@@Z
+// FUNCTION: SHH 0x11079060 ??0SplatState@TRndTextureProcedure_Damage@@QAE@ABU01@@Z
 
 // FUNCTION: SHH 0x11079180 ??1?$TSList@USplatState@TRndTextureProcedure_Damage@@@@QAE@XZ
 // FUNCTION: SHH 0x110791a0 ?Clear@?$TSList@USplatState@TRndTextureProcedure_Damage@@@@QAEXXZ
-// STUB: SHH 0x11079210 ?PushBack@?$TSList@USplatState@TRndTextureProcedure_Damage@@@@QAEXABUSplatState@TRndTextureProcedure_Damage@@@Z // The SplatState copy and its list instantiations need byte verification.
+// FUNCTION: SHH 0x11079210 ?PushBack@?$TSList@USplatState@TRndTextureProcedure_Damage@@@@QAEXABUSplatState@TRndTextureProcedure_Damage@@@Z
 
 template TSList<TRndTextureProcedure_Damage::SplatState>::~TSList();
 template void TSList<TRndTextureProcedure_Damage::SplatState>::Clear();

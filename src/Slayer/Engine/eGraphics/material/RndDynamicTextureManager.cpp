@@ -156,7 +156,7 @@ TRndDynamicTexture* TRndDynamicTextureManager::LoadExternalTexture(const char* p
 
 
 
-void TRndDynamicTextureManager::DeleteExternalTexture(TRndDynamicTexture* pExternalTexture) // STUB: SHH 0x1106b410 // Recover hash removal order and texture ownership handoff.
+void TRndDynamicTextureManager::DeleteExternalTexture(TRndDynamicTexture* pExternalTexture) // FUNCTION: SHH 0x1106b410
 {
 
 	ASSERT(pExternalTexture != NULL);
@@ -167,7 +167,7 @@ void TRndDynamicTextureManager::DeleteExternalTexture(TRndDynamicTexture* pExter
 	{
 
 		ASSERTMSG(FALSE, "You tried to release an external texture that is not in the hash!");
-		return;
+
 	}
 	m_pExternalTextureHash->Remove(key);
 	delete pExternalTexture;
@@ -308,8 +308,8 @@ void TRndDynamicTextureManager::OnMapUnload() // FUNCTION: SHH 0x1106b7e0
 // FUNCTION: SHH 0x1106c120 ?RemoveFromList@TRndDynamicTexturePool@@AAEXPAUTProcTextureNode@@@Z
 // FUNCTION: SHH 0x1106c250 ?RemoveFromUsedList@TRndDynamicTexturePool@@AAEXPAUTProcTextureNode@@@Z
 // FUNCTION: SHH 0x1106c2d0 ??0TRndDynamicTexture@@AAE@PAUTRndTexture@@W4TRndDynamicTextureType@@@Z // Recover the constructor's resource ownership initialization frame.
-// STUB: SHH 0x1106c3d0 ?AcquireTexture@TRndDynamicTexturePool@@QAEPAUTRndDynamicTexture@@PAU2@@Z // Recover the pool lookup's inline frame and node selection.
-// STUB: SHH 0x1106c590 ?CreateInternalTexture@TRndDynamicTexturePool@@AAEPAUTRndTexture@@W4TRndDynamicTextureFormat@@@Z // Recover internal texture descriptor initialization and creation flags.
+// FUNCTION: SHH 0x1106c3d0 ?AcquireTexture@TRndDynamicTexturePool@@QAEPAUTRndDynamicTexture@@PAU2@@Z
+// FUNCTION: SHH 0x1106c590 ?CreateInternalTexture@TRndDynamicTexturePool@@AAEPAUTRndTexture@@W4TRndDynamicTextureFormat@@@Z
 // FUNCTION: SHH 0x1106c760 ?CreateNewNode@TRndDynamicTexturePool@@AAEPAUTProcTextureNode@@PAUTRndTexture@@_NW4TRndDynamicTextureMaskChannel@@@Z
 // FUNCTION: SHH 0x1106c840 ??0TProcTextureNode@@QAE@PAUTRndTexture@@_NW4TRndDynamicTextureMaskChannel@@@Z
 // FUNCTION: SHH 0x1106c970 ?AddToList@TRndDynamicTexturePool@@AAEXPAUTProcTextureNode@@0@Z

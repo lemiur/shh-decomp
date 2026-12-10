@@ -305,9 +305,9 @@ void TRndMaterial_GroundFog::Render(TRndRenderable* pRenderable) // FUNCTION: SH
 	ResetDebugHints(pRenderable);
 }
 
-// STUB: SHH 0x1109b430 ?Enable@TRndMaterial_GroundFog@@UAEXXZ // EnableCommon and the inline state setters need their retail public declarations.
+// STUB: SHH 0x1109b430 ?Enable@TRndMaterial_GroundFog@@UAEXXZ // The fog-hole projection constants and depth sampler setup still need reconstruction.
 // FUNCTION: SHH 0x1109cc40 ??_ETRndMaterial_GroundFog@@UAEPAXI@Z
-// STUB: SHH 0x1109cc80 ?SetDepthTexture@TRndDriver@@SAXIPAUTRndTexture@@_N@Z // The DX9 depth sampler needs the original texture and sampler-state inline definitions.
+
 // FUNCTION: SHH 0x1109a500 static LoadMaterialShaders
 // FUNCTION: SHH 0x1109b0a0 static UnloadMaterialShaders
 // FUNCTION: SHH 0x1109c330 static SetMaterialShaders

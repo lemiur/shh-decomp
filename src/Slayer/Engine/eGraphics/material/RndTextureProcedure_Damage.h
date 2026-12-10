@@ -18,7 +18,7 @@ struct TRndTextureProcedure_Damage : public TRndTextureProcedure
 
 	struct SplatState
 	{
-		SplatState();
+		SplatState() : SplatTextureIndex(0), BlendAmount(0.0f), DoGeometricSplat(false), PtrCamera(0), PtrImmGeometry(0) {}
 		TRectangle Source;
 		TRectangle Destination;
 		unsigned int SplatTextureIndex;

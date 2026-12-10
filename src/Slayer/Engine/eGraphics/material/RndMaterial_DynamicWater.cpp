@@ -3,10 +3,10 @@
 #include "RndMaterialShaders_DX9.hpp"
 #include "../Geometry/RndRenderable.h"
 #include "RndTexture.h"
-
-
-
-
+#include "RndMaterial.hpp"
+#include "../Scene/RndCamera.hpp"
+#include "../Scene/RndReflectionPlane.h"
+#include "../system/RndDriver.hpp"
 
 
 
@@ -420,50 +420,50 @@ void TRndMaterial_DynamicWater::UnloadShaders() // FUNCTION: SHH 0x11096cd0
 
 
 
+void TRndMaterial_DynamicWater::Render(TRndRenderable* pRenderable) // STUB: SHH 0x11098050 // The reflection bindings agree, but declined inlines leave 20 extra frame bytes.
+{
+	if (TRndCameraState::GetCurrent()->IsReflection())
+		return;
 
+	const TRndRenderableType renderableType = pRenderable->GetRenderableType();
+	const TRndMode mode = TRndDriver::GetRenderMode();
 
+	bool bUseSunlight = false;
+	unsigned int numProjectors = 0;
+	unsigned int numPerPixels = 0;
+	bool bUseLightmaps = false;
+	bool bLightAsStatic = false;
 
+	if (mode == RND_MODE_NORMAL)
+	{
+		ProcessVisualHints(pRenderable, bUseSunlight, numProjectors, numPerPixels, bUseLightmaps, bLightAsStatic);
+		PrepareForLightmapping(pRenderable, renderableType, bUseLightmaps);
+	}
 
+	if (m_UsePlanarReflection)
+	{
+		enum { PLANAR_REFLECTION_SAMPLER = 8 };
+		if (pRenderable->m_pReflectionPlane && pRenderable->m_pReflectionPlane->m_pTexture != TRndDriver::GetRenderTarget(0))
+		{
+			TRndTexture* pTexture = pRenderable->m_pReflectionPlane->m_pTexture;
+			SetTexture2D(PLANAR_REFLECTION_SAMPLER, pTexture, RND_UVADDRESS_CLAMP, RND_UVADDRESS_CLAMP);
+		}
+		else
+			SetTexture2D(PLANAR_REFLECTION_SAMPLER, m_DefaultReflectionTexture.GetPtr(), RND_UVADDRESS_CLAMP, RND_UVADDRESS_CLAMP);
+	}
 
+	bool bDisableLighting = false;
+	if (ApplyDebugHints(pRenderable, bDisableLighting))
+	{
+		ApplyDebugLighting(bDisableLighting, MATERIAL_PS_AMBIENT_TINT_AND_LERP, MATERIAL_PS_AMBIENT_ADD, bUseSunlight, numProjectors, numPerPixels);
+		const TRndMaterialGeomHint objectMode = ObjectMode(pRenderable);
+		SetMaterialShaders(mode, objectMode, bUseSunlight, numProjectors, numPerPixels, bUseLightmaps, bLightAsStatic);
+		CommonRender(pRenderable, MATERIAL_VS_WORLD_VIEW_PROJ, MATERIAL_VS_WORLD, MATERIAL_VS_SKINNING, MATERIAL_VS_FOG);
+		pRenderable->Render();
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ResetDebugHints(pRenderable);
+}
 
 
 
@@ -520,10 +520,10 @@ void TRndMaterial_DynamicWater::DetachFromRenderable(TRndRenderable* pRenderable
 {
 }
 
-// STUB: SHH 0x110973a0 ?Enable@TRndMaterial_DynamicWater@@UAEXXZ // EnableCommon and the inline state setters need their retail public declarations.
-// STUB: SHH 0x11098050 ?Render@TRndMaterial_DynamicWater@@UAEXPAUTRndRenderable@@@Z // The planar-reflection bindings need typed camera and reflection-plane accessors.
+// STUB: SHH 0x110973a0 ?Enable@TRndMaterial_DynamicWater@@UAEXXZ // The water shader constants and per-sampler override setup still need reconstruction.
+
 // FUNCTION: SHH 0x11098d00 ??_GTRndMaterial_DynamicWater@@UAEPAXI@Z
-// STUB: SHH 0x11098d40 ?ProcessVisualHints@TRndMaterial_DynamicWater@@AAEXPAUTRndRenderable@@AA_NAAI211@Z // The shared DX9 dispatch needs typed light, tint, and texture hint payloads and state setters.
+// STUB: SHH 0x11098d40 ?ProcessVisualHints@TRndMaterial_DynamicWater@@AAEXPAUTRndRenderable@@AA_NAAI211@Z // The simulation-size upload needs the canonical TRndDriver::GetTexture sampler accessor.
 // FUNCTION: SHH 0x11096140 static LoadMaterialShaders
 // FUNCTION: SHH 0x11096ce0 static UnloadMaterialShaders
-// STUB: SHH 0x11098270 static SetMaterialShaders // The planar-reflection bindings need typed camera and reflection-plane accessors.
+// FUNCTION: SHH 0x11098270 static SetMaterialShaders

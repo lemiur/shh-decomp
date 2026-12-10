@@ -126,18 +126,18 @@ extern D3DPRESENT_PARAMETERS gD3DPresentParams;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+inline void TRndDriver::SetDepthTexture(unsigned int samplerStage, TRndTexture* pTexture, bool bPS3UseRawTexture) // STUB: SHH 0x1109cc80 // The sampler calls agree, but their declined inlines reserve four extra bytes.
+{
+	SetTexture(samplerStage, pTexture);
+	if (pTexture)
+	{
+		SetSamplerState(samplerStage, RND_SMP_ADDRESSU, D3DTADDRESS_CLAMP);
+		SetSamplerState(samplerStage, RND_SMP_ADDRESSV, D3DTADDRESS_CLAMP);
+		SetSamplerState(samplerStage, RND_SMP_MAGFILTER, D3DTEXF_POINT);
+		SetSamplerState(samplerStage, RND_SMP_MINFILTER, D3DTEXF_POINT);
+		SetSamplerState(samplerStage, RND_SMP_MIPFILTER, D3DTEXF_NONE);
+	}
+}
 
 // The Direct3D sampler of each vertex texture stage.
 static unsigned int s_vertexTextureSamplers[4] = { D3DVERTEXTEXTURESAMPLER0, D3DVERTEXTEXTURESAMPLER1, D3DVERTEXTEXTURESAMPLER2, D3DVERTEXTEXTURESAMPLER3 };

@@ -129,39 +129,39 @@ void TRndMaterial_IMM::LoadFromArchive(TArchive& archive, bool ignoreTextures) /
 
 	delete[] static_cast<char*>(pParameterBlock);
 }
+void TRndMaterial_IMM::Enable() // STUB: SHH 0x1109e440 // The instructions agree, but declined inlines leave 12 extra frame bytes.
+{
+	const TRndMode mode = TRndDriver::GetRenderMode();
 
 
+	EnableCommon(mode, 0, 1, 211, 94);
 
+	if (mode == RND_MODE_NORMAL)
+	{
+		TRndDriver::SetPixelShaderConstant(104, &m_diffuseMultiplier.r, 0, 1, 1);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (m_pTextures)
+		{
+			s_pLastTexture = m_pTextures[0].GetPtr();
+			if (s_pLastTexture)
+				SetTexture2D(0, m_pTextures[0].GetPtr(), m_pUAddressModes[0], m_pVAddressModes[0]);
+			else
+				SetTexture2D(0, TRndDisplayManager::m_pWhiteTexture.GetPtr(), m_pUAddressModes[0], m_pVAddressModes[0]);
+		}
+		else if (!m_pTextures)
+		{
+			s_pLastTexture = 0;
+			SetTexture2D(0, TRndDisplayManager::m_pWhiteTexture.GetPtr(), RND_UVADDRESS_WRAP, RND_UVADDRESS_WRAP);
+		}
+	}
+	else
+	{
+		s_pLastTexture = 0;
+		TRndDriver::DisableTexture(0);
+		PrepareForShadowMappingRender(mode, 91, 92, 95, 195);
+		SetCommonDepthCoefficients(98);
+	}
+}
 
 
 
@@ -186,9 +186,21 @@ void TRndMaterial_IMM::DetachFromRenderable(TRndRenderable* pRenderable) // FUNC
 {
 }
 
-// STUB: SHH 0x1109e440 ?Enable@TRndMaterial_IMM@@UAEXXZ // Needs RndDriver_DX9.hpp's inlines, which grow Render's frame by 16 (declined ApplyDebugLighting); a draft body was 0x58 vs 0x7c.
+
 // FUNCTION: SHH 0x1109ea10 ??_GTRndMaterial_IMM@@UAEPAXI@Z
-// STUB: SHH 0x1109ea50 ?ProcessVisualHints@TRndMaterial_IMM@@AAEXPAUTRndRenderable@@AA_NAAI211@Z // The shared DX9 dispatch needs typed light, tint, and texture hint payloads and state setters.
+
+
+#include "../VisualHints/RndVisualHint_AddLight.h"
+#include "../VisualHints/RndVisualHint_Texture.h"
+#include "../VisualHints/RndVisualHint_Tint.h"
+#include "../VisualHints/RndVisualHint_UVMod.h"
+#include "../Scene/RndCamera.hpp"
+#include "../system/RndDisplayManager.h"
+
+inline void TRndMaterial_IMM::ProcessVisualHints(TRndRenderable* pRenderable, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels, bool& bUseLightmaps, bool& bLightAsStatic) // FUNCTION: SHH 0x1109ea50
+{
+#include "RndVisualHintProcess.hpp"
+}
 
 void TRndMaterial_IMM::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x1109e6c0
 {
