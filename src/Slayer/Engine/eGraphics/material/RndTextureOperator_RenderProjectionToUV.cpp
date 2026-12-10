@@ -12,10 +12,10 @@ TRndPShader* TRndTextureOperator_OverrideModelRenderToTexture::m_PixelShader; //
 #include "../Scene/RndLight.hpp"
 #include "../platform_specific/dx9/RndDriver_DX9.h"
 #include <d3d9.h>
-
-
-
-
+#include "../platform_specific/dx9/RndDriver_DX9.hpp"
+#include "../Geometry/RndGeometry.h"
+#include "../Geometry/RndMesh.h"
+#include "../Geometry/RndModel.h"
 
 
 
@@ -91,7 +91,7 @@ void TRndTextureOperator_OverrideModelRenderToTexture::Execute(const TArray<int>
 	EndBatch();
 }
 
-void TRndTextureOperator_OverrideModelRenderToTexture::BeginBatch() // STUB: SHH 0x11076ae0 // The render-target and mask helpers leave a different caller frame.
+void TRndTextureOperator_OverrideModelRenderToTexture::BeginBatch() // FUNCTION: SHH 0x11076ae0
 {
 	ASSERTMSG(m_RenderTarget != NULL, "Invalid call to BeginBatch without having setup a renderTarget");
 	if (m_RenderTarget == NULL)
@@ -102,8 +102,8 @@ void TRndTextureOperator_OverrideModelRenderToTexture::BeginBatch() // STUB: SHH
 
 
 	localCamera.SetRenderTarget(m_RenderTarget->GetTexture());
-	TRectangle viewport(0.0f, 0.0f, m_RenderTarget->GetTexture()->Width(), m_RenderTarget->GetTexture()->Height());
-	localCamera.SetViewport(viewport);
+
+	localCamera.SetViewport(0, 0, m_RenderTarget->GetTexture()->Width(), m_RenderTarget->GetTexture()->Height());
 	TRndCameraState::PushCurrent(&localCamera);
 	TRndCameraState::BeginContext(0, false);
 
@@ -127,111 +127,111 @@ void TRndTextureOperator_OverrideModelRenderToTexture::ExecuteBatch() // FUNCTIO
 	ExecuteBatch(empty, empty);
 }
 
-void TRndTextureOperator_OverrideModelRenderToTexture::ExecuteBatch(const TArray<int>& meshIndices, const TArray<int>& materialIndices) // STUB: SHH 0x11076d40 // The material and geometry projection pass needs reconstruction.
+void TRndTextureOperator_OverrideModelRenderToTexture::ExecuteBatch(const TArray<int>& meshIndices, const TArray<int>& materialIndices) // FUNCTION: SHH 0x11076d40
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ASSERTMSG(m_Model != NULL, "Invalid call to ExecuteBatch without having setup a model");
+	ASSERTMSG(m_Texture != NULL, "Invalid call to ExecuteBatch without having setup a texture");
+	if (!m_Model || !m_Texture)
+		return;
+
+	if (m_MappingChannel < 0)
+		m_MappingChannel = 0;
+	if (m_MappingChannel >= NumberOfPossibleMappingChannels)
+		m_MappingChannel = NumberOfPossibleMappingChannels - 1;
+
+	if (m_Model->IsSkinned())
+		TRndDriver::SetVertexShader(m_VertexShaderSkinned[m_MappingChannel]);
+	else
+		TRndDriver::SetVertexShader(m_VertexShaderUnskinned[m_MappingChannel]);
+
+	TRndDriver::SetTexture(0, m_Texture);
+	TRndDriver::SetSamplerState(0, RND_SMP_ADDRESSU, D3DTADDRESS_BORDER);
+	TRndDriver::SetSamplerState(0, RND_SMP_ADDRESSV, D3DTADDRESS_BORDER);
+	TRndDriver::SetSamplerState(0, RND_SMP_BORDERCOLOR, 0);
+	TRndDriver::DepthTest_Set(false, false);
+
+	enum
+	{
+		VS_WORLD_VIEW_PROJ = 0,
+		VS_WORLD = 4,
+		VS_SKINNING = 14,
+		VS_FOG = 93,
+		VS_TARGET_SIZE = 218,
+		PS_PROJECTION_MATRIX = 104,
+		PS_PROJECTION_DIRECTION = 108,
+		PS_TINT_COLOR = 109
+	};
+	float targetSize[2] = { m_Texture->Width(), m_Texture->Height() };
+	TRndDriver::SetVertexShaderConstant(VS_TARGET_SIZE, targetSize, 0, 1, 1);
+	TRndDriver::SetPixelShaderConstant(PS_PROJECTION_MATRIX, &m_ProjectionMatrix.rx.x, 0, 1, 4);
+
+	TVector projectionDirection(m_ProjectionMatrix.rz.x, m_ProjectionMatrix.rz.y, m_ProjectionMatrix.rz.z);
+	projectionDirection = projectionDirection.Normal();
+	TRndDriver::SetPixelShaderConstant(PS_PROJECTION_DIRECTION, &projectionDirection.x, 0, 1, 1);
+	TRndDriver::SetPixelShaderConstant(PS_TINT_COLOR, &m_TintColor.r, 0, 1, 1);
+
+	TRndMaterial::SetBlendMode(m_BlendType);
+	if (meshIndices.Length() == 0)
+	{
+		for (int i = 0; i < m_Model->GetNumMeshes(); ++i)
+		{
+			TRndMesh* mesh = m_Model->GetMesh(i);
+			for (int j = 0; j < mesh->GetNumGeometries(); ++j)
+			{
+				TRndGeometry* geo = mesh->GetGeometry(j);
+				geo->PrepareRender();
+				TRndMaterial::CommonRender(geo, VS_WORLD_VIEW_PROJ, VS_WORLD, VS_SKINNING, VS_FOG);
+				TRndDriver::ColorWrite_Set(0, m_BatchModeColorMask);
+				geo->Render();
+			}
+		}
+	}
+	else
+	{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+		for (int id = 0; id < meshIndices.Length(); ++id)
+		{
+			int i = meshIndices.At(id);
+			ASSERT(i < m_Model->GetNumMeshes());
+
+			TRndMesh* mesh = m_Model->GetMesh(i);
+			if (materialIndices.Length() == 0)
+			{
+				for (int j = 0; j < mesh->GetNumGeometries(); ++j)
+				{
+					TRndGeometry* geo = mesh->GetGeometry(j);
+					geo->PrepareRender();
+					TRndMaterial::CommonRender(geo, VS_WORLD_VIEW_PROJ, VS_WORLD, VS_SKINNING, VS_FOG);
+					TRndDriver::ColorWrite_Set(0, m_BatchModeColorMask);
+					geo->Render();
+				}
+			}
+			for (int mid = 0; mid < materialIndices.Length(); ++mid)
+			{
+				int j = materialIndices.At(mid);
+				TRndGeometry* geo = mesh->GetGeometry(j);
+				geo->PrepareRender();
+				TRndMaterial::CommonRender(geo, VS_WORLD_VIEW_PROJ, VS_WORLD, VS_SKINNING, VS_FOG);
+				TRndDriver::ColorWrite_Set(0, m_BatchModeColorMask);
+				geo->Render();
+			}
+		}
+	}
 
 
 

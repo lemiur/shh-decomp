@@ -1898,7 +1898,7 @@ void TRndMaterial::CommonRender(TRndRenderable* pRenderable, const unsigned int 
 
 
 
-void TRndMaterial::PrepareForLightmapping(const TRndRenderable* pRenderable, TRndRenderableType renderableType, bool& bUseLightmaps) // STUB: SHH 0x11064760
+void TRndMaterial::PrepareForLightmapping(const TRndRenderable* pRenderable, TRndRenderableType renderableType, bool& bUseLightmaps) // STUB: SHH 0x11064760 // The lightmap handle and texture setter reserve different stack slots.
 {
 	if (pRenderable->GetLightmappedSortFlag() && TRndDisplayManager::s_useLightmaps)
 	{
@@ -1929,7 +1929,7 @@ void TRndMaterial::PrepareForLightmapping(const TRndRenderable* pRenderable, TRn
 
 
 
-void TRndMaterial::SetLights(TRndLightBatch* pLightBatch) // STUB: SHH 0x11064850 // Light setup still needs the per-pixel and projector data and the retail public declaration.
+void TRndMaterial::SetLights(TRndLightBatch* pLightBatch) // STUB: SHH 0x11064850 // The projector atlas and shadow-map cache still need typed accessors.
 {
 
 
@@ -2079,9 +2079,21 @@ const TArray<char const *>& TRndMaterial::GetSortingGroupTypeStrings() // FUNCTI
 
 
 
-// STUB: SHH 0x11068190 ?SetTexture2D@TRndMaterial@@SAXIPAUTRndTexture@@W4TRndUVAddressType@@1@Z // The texture setter needs the PC address-mode table and sampler-state calls.
+// STUB: SHH 0x11068190 ?SetTexture2D@TRndMaterial@@SAXIPAUTRndTexture@@W4TRndUVAddressType@@1@Z // The sampler and texture call sequence agrees, but retail reserves 20 more stack bytes.
 
-// STUB: SHH 0x11068410 ?SetShadowmap@TRndMaterial@@SAXIPAUTRndTexture@@@Z // Shadow-map binding still needs the PC sampler state wrapper.
-// STUB: SHH 0x110684c0 ?DisableTexture@TRndDriver@@SAXI@Z // The PC state-stack or texture binding helper still needs its owning inline body.
+void TRndMaterial::SetShadowmap(unsigned int textureID, TRndTexture* pTexture) // STUB: SHH 0x11068410 // The declined texture and sampler calls reserve four extra stack bytes.
+{
+	if (TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_NULLSHADOWMAPS))
+		TRndDriver::DisableTexture(textureID);
+	else
+		TRndDriver::SetTexture(textureID, pTexture);
+
+	TRndDriver::SetSamplerState(textureID, RND_SMP_ADDRESSU, D3DTADDRESS_CLAMP);
+	TRndDriver::SetSamplerState(textureID, RND_SMP_ADDRESSV, D3DTADDRESS_CLAMP);
+	TRndDriver::SetSamplerState(textureID, RND_SMP_MAGFILTER, D3DTEXF_POINT);
+	TRndDriver::SetSamplerState(textureID, RND_SMP_MINFILTER, D3DTEXF_POINT);
+	TRndDriver::SetSamplerState(textureID, RND_SMP_MIPFILTER, D3DTEXF_NONE);
+}
+
 // FUNCTION: SHH 0x11068560 ?IsResourceValid@?$TResource@UTRndTexture@@@@QBE_NXZ
-// STUB: SHH 0x11068610 ?IsLoaded@?$TResource@UTRndTexture@@@@QBE_NXZ // The texture-handle instance still needs the owning load or binding path.
+// STUB: SHH 0x11068610 ?IsLoaded@?$TResource@UTRndTexture@@@@QBE_NXZ // The shared resource template emits early returns where retail materializes the combined predicate.

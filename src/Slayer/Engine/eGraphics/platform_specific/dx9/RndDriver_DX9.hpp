@@ -153,16 +153,16 @@ inline unsigned int GetD3DSampler(unsigned int stage)
 	return d3dSampler;
 }
 
-inline void TRndDriver::DisableTexture(unsigned int stage)
+inline void TRndDriver::DisableTexture(unsigned int stage) // FUNCTION: SHH 0x110684c0
 {
 	enum { VERTEX_TEXTURE_STAGE = 0x80000000, NUM_PIXEL_TEXTURE_STAGES = 16 };
-	unsigned int samplerIndex = stage;
+	unsigned int cacheIndex = stage;
 	if (stage & VERTEX_TEXTURE_STAGE)
 	{
-		samplerIndex = stage & ~VERTEX_TEXTURE_STAGE;
-		samplerIndex += NUM_PIXEL_TEXTURE_STAGES;
+		cacheIndex = stage & ~VERTEX_TEXTURE_STAGE;
+		cacheIndex += NUM_PIXEL_TEXTURE_STAGES;
 	}
-	TRndPlatformDriver::m_samplers[samplerIndex].m_pTexture = 0;
+	TRndPlatformDriver::m_samplers[cacheIndex].m_pTexture = 0;
 
 	unsigned int d3dSampler = stage;
 	if (stage & VERTEX_TEXTURE_STAGE)
