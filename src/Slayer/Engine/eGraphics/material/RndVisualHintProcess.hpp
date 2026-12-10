@@ -86,6 +86,11 @@
 			break;
 		}
 #endif
+#ifdef RND_VISUALHINT_PROCESS_DISPLACEMENT
+		case RND_VISUALHINT_LERP:
+			ProcessLerpVisualHint(pHint, frameNumber, percentile);
+			break;
+#endif
 #ifdef RND_VISUALHINT_PROCESS_GROUNDFOG
 		case RND_VISUALHINT_GROUND_FOG_HOLE:
 		{

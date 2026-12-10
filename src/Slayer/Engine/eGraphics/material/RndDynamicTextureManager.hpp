@@ -33,7 +33,7 @@ struct TProcTextureNode
 
 	TProcTextureNode* pPrev;
 	TProcTextureNode* pNext;
-	TRndTexture* GetTRndTexture() { return pProcTexture ? pProcTexture->GetTexture() : 0; }
+	TRndTexture* GetTRndTexture() { if (pProcTexture) return pProcTexture->GetTexture(); return 0; }
 	TRndDynamicTexture* GetDynamicTexture() { return pProcTexture; }
 private:
 	TRndDynamicTexture* pProcTexture;
@@ -124,28 +124,28 @@ inline void TRndDynamicTexturePool::Deallocate()
 
 inline TRndDynamicTexture* TRndDynamicTexturePool::AcquireTexture(TRndDynamicTexture* pTextureToExclude)
 {
-	bool createTexture = false;
+	bool bCreateNewNode = false;
 	TProcTextureNode* pNode = 0;
 	if (pTextureToExclude)
 	{
-		createTexture = true;
-		TProcTextureNode* pScan = GetTopOfFreeList();
-		while (pScan != &m_HeadFreeListSentinal)
+		bCreateNewNode = true;
+		TProcTextureNode* pSearchNode = GetTopOfFreeList();
+		while (pSearchNode != &m_HeadFreeListSentinal)
 		{
-			if (pScan->GetTRndTexture() != pTextureToExclude->GetTexture())
+			if (pSearchNode->GetTRndTexture() != pTextureToExclude->GetTexture())
 			{
-				pNode = pScan;
-				createTexture = false;
+				pNode = pSearchNode;
+				bCreateNewNode = false;
 				break;
 			}
-			pScan = pScan->pNext;
+			pSearchNode = pSearchNode->pNext;
 		}
 	}
-	if (m_NumOfFree > 0 && !createTexture)
+	if (m_NumOfFree > 0 && !bCreateNewNode)
 		pNode = GetTopOfFreeList();
 	else
-		createTexture = true;
-	if (createTexture)
+		bCreateNewNode = true;
+	if (bCreateNewNode)
 	{
 		TRndTexture* pTexture = CreateInternalTexture(m_TextureFormat);
 		if (m_bInternalTexturesSharedAmongstProcTextures)
@@ -265,17 +265,17 @@ inline void TRndDynamicTexturePool::OnMapUnload()
 
 inline TRndTexture* TRndDynamicTexturePool::CreateInternalTexture(TRndDynamicTextureFormat format)
 {
-	TRndTexture* pTexture = new TRndTexture;
+	TRndTexture* pTRndTexture = new TRndTexture;
 	// TEXTURE, COLORBUFFER, NORELEASEONDEACTIVATE and DISABLETILING.
-	const unsigned int usage = (1u << 0) | (1u << 1) | (1u << 3) | (1u << 24);
-	pTexture->Allocate("_PRC_RT_", TRndDynamicTexture::GetWidthOfFormat(format), TRndDynamicTexture::GetHeightOfFormat(format),
-		0, ST_TEXTUREDIMENSION_2D, TRndDynamicTexture::GetInternalPixelFormat(format), usage, 1);
+	enum { NORELEASEONDEACTIVATE = 1u << 3, DISABLETILING = 1u << 24 };
+	pTRndTexture->Allocate("_PRC_RT_", TRndDynamicTexture::GetWidthOfFormat(format), TRndDynamicTexture::GetHeightOfFormat(format),
+		0, ST_TEXTUREDIMENSION_2D, TRndDynamicTexture::GetInternalPixelFormat(format), RND_TEXTUREUSAGE_TEXTURE | RND_TEXTUREUSAGE_COLORBUFFER | NORELEASEONDEACTIVATE | DISABLETILING, 1);
 	bool stored = false;
 	for (int i = 0; i < MaximumTrackableInternalTextures; ++i)
 	{
 		if (!m_AllocatedInternalTexturesList[i])
 		{
-			m_AllocatedInternalTexturesList[i] = pTexture;
+			m_AllocatedInternalTexturesList[i] = pTRndTexture;
 			stored = true;
 			break;
 		}
@@ -283,7 +283,7 @@ inline TRndTexture* TRndDynamicTexturePool::CreateInternalTexture(TRndDynamicTex
 
 
 	ASSERTMSG(stored, "Dynamic Texture Manager ran out of slots to keep track of textures in");
-	return pTexture;
+	return pTRndTexture;
 }
 
 

@@ -64,13 +64,14 @@ TRndParticleMaterial::TRndParticleMaterial() // FUNCTION: SHH 0x110c6a70
 }
 
 
-inline void TRndParticleMaterial::Destroy() // STUB: SHH 0x110c4df0 // The PC resource-release expression and inline frame still differ.
+inline void TRndParticleMaterial::Destroy() // FUNCTION: SHH 0x110c4df0
 {
 	if (m_pMaterial.IsPtrValid())
 	{
 		for (int i = 0; i < m_pMaterial->m_numTextures; ++i)
 		{
-			m_pMaterial->m_pTextures[i] = TResource<TRndTexture>();
+			TResource<TRndTexture> emptyTexture;
+			m_pMaterial->m_pTextures[i] = emptyTexture;
 		}
 	}
 	if (m_pMaterial.IsPtrValid())
@@ -78,7 +79,6 @@ inline void TRndParticleMaterial::Destroy() // STUB: SHH 0x110c4df0 // The PC re
 		m_pMaterial.Free(false);
 	}
 }
-
 
 
 
@@ -398,7 +398,7 @@ void TRndMaterial_Particle::LoadFromArchive(TArchive& archive, bool ignoreTextur
 
 
 
-void TRndMaterial_Particle::Enable() // STUB: SHH 0x110c3830 // Frame 0x24 vs 0x28: retail reserves 4 bytes for the declined SetDepthTexture inline; every instruction matches.
+void TRndMaterial_Particle::Enable() // STUB: SHH 0x110c3830 // The instructions agree, but the SetDepthTexture inline leaves eight extra frame bytes.
 {
 
 	s_bAffectedBySunlight = false;
