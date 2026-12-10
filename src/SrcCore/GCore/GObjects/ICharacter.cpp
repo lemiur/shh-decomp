@@ -2376,7 +2376,7 @@ TCharacterInventory* ICharacter::SpawnInventory() // FUNCTION: SHH 0x1051c1e0
 
 
 
-void ICharacter::PreCache() // STUB: SHH 0x1051c260
+void ICharacter::PreCache() // STUB: SHH 0x1051c260 // Retail reserves a larger stack frame for the precache paths.
 {
 	if (!pBaseInformation)
 		return;
@@ -3424,7 +3424,7 @@ void ICharacter::OfferCounterToTarget(const char* key, bool activate, float chan
 
 
 
-void ICharacter::OfferCounterToGroup(const char* key, bool activate, float Radius, bool checkHalfCircle, int coolDownTicks, float chanceToCounterOverride, bool failBlockOnCounterRollFail) // STUB: SHH 0x105205c0
+void ICharacter::OfferCounterToGroup(const char* key, bool activate, float Radius, bool checkHalfCircle, int coolDownTicks, float chanceToCounterOverride, bool failBlockOnCounterRollFail) // STUB: SHH 0x105205c0 // The second OfferCounter call uses different argument registers.
 {
 	if (!IStandard->base.pIF->pDynamicParams->counters)
 		return;
@@ -3515,7 +3515,7 @@ void ICharacter::InformEnteredSequence(const scripting::TSequence* pSequence) //
 
 
 
-void ICharacter::UpdateLayerRule() // STUB: SHH 0x10520a00
+void ICharacter::UpdateLayerRule() // STUB: SHH 0x10520a00 // The final layer-status check uses a different register order.
 {
 	for (int n = 0; n < pScriptData->nav.dRule_LayerRule.Length(); ++n)
 	{

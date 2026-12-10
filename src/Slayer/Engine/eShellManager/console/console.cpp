@@ -2175,14 +2175,26 @@ void TConsole::RenderPrompt(TRectangle rcArea) // FUNCTION: SHH 0x10f53cf0
 
 
 
-// STUB: SHH 0x10f53f10 ?RenderCommand@TConsole@@AAEXUTRectangle@@@Z // Recover the command-line text, selection and cursor rendering.
+void TConsole::RenderCommand(TRectangle rcArea) // FUNCTION: SHH 0x10f53f10
+{
 
+	// R36: The original enlarges a copy of the client rectangle and leaves it unused.
 
 
+	TRectangle bg = rcArea;
+	bg.x -= 20.0;
+	bg.y -= 20.0;
+	bg.width += 20.0;
+	bg.height += 20.0;
 
+	RenderPrompt(rcArea);
+	int iPromptWidth = int(TRndFont::GetASCIIStringWidth(0, m_szPrompt, m_vScale.x));
 
+	rcArea.x += iPromptWidth;
+	rcArea.width -= iPromptWidth;
 
 
+	rcArea.y += int(rcArea.height - m_vTextExtent.y);
 
 
 
@@ -2191,7 +2203,9 @@ void TConsole::RenderPrompt(TRectangle rcArea) // FUNCTION: SHH 0x10f53cf0
 
 
 
+	int iNumChars = MathMin(int(strlen(m_lpszDraw)), int(rcArea.width / m_vTextExtent.x));
 
+	TRndFont::DrawASCIIString(rcArea.x, rcArea.y, m_lpszDraw, TColor(TRGBA(1.0f, 1.0f, 1.0f, 0.0f)), m_vScale.x, m_vScale.y, iNumChars, -1);
 
 
 
@@ -2199,63 +2213,49 @@ void TConsole::RenderPrompt(TRectangle rcArea) // FUNCTION: SHH 0x10f53cf0
 
 
 
+	if (m_iHiEnd)
+	{
 
+		int iDrawStart = int(m_lpszDraw - m_szCmd);
 
+		int iHiStart;
+		int iDrawEnd = iDrawStart + iNumChars; // R36: The original computes the last visible character index without using it.
 
+		iHiStart = MathMax(0, m_iHiStart - iDrawStart);
+		int iHiEnd = MathMin(iNumChars, m_iHiEnd - m_iHiStart + iHiStart);
 
 
 
 
+		TRectangle rect;
+		rect.x = float(int(rcArea.x + iHiStart * m_vTextExtent.x));
+		rect.y = float(int(rcArea.y));
+		rect.width = float(int((iHiEnd - iHiStart) * m_vTextExtent.x));
+		rect.height = float(int(m_vTextExtent.y));
 
 
 
 
+		TRnd2DPrim::Rectangle(rect, true, TColor(TRGBA(1.0f, 1.0f, 1.0f, 1.0f)), false, 0.0f, false, -1);
 
 
+		TRndFont::DrawASCIIString(rcArea.x + iHiStart * m_vTextExtent.x, rect.y, m_lpszDraw + iHiStart, TColor(TRGBA(1.0f, 0.0f, 0.0f, 0.0f)), m_vScale.x, m_vScale.y, iHiEnd - iHiStart, -1);
 
+	}
+	rcArea.x += int((m_lpszPos - m_lpszDraw) * m_vTextExtent.x);
 
+	unsigned __int64 ulTime = TTimerManager::GetClocks();
 
 
+	float deltaTime = TTimerManager::ConvertDeltaClocksToMs(ulTime, m_ulLastBlinkTime);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (deltaTime > 500.0)
+	{
+		m_ulLastBlinkTime = ulTime;
+		m_fDrawCursor = !m_fDrawCursor;
+	}
+	if (m_fDrawCursor) RenderCursor(rcArea);
+}
 
 void TConsole::RenderCursor(TRectangle rcArea) // FUNCTION: SHH 0x10f54530
 {

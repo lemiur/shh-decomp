@@ -239,7 +239,7 @@ void IProjectorLight::PreCache() // FUNCTION: SHH 0x102964f0
 	}
 }
 
-bool IProjectorLight::Init() // STUB: SHH 0x102965b0
+bool IProjectorLight::Init() // STUB: SHH 0x102965b0 // The texture lookup places the TIDString temporary and resource-manager pointer in different stack slots.
 {
 	if (!IDynamicLight::Init())
 		return false;

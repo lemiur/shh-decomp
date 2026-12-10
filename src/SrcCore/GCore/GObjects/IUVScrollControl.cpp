@@ -106,7 +106,7 @@ bool IUVScrollControl::Init() // FUNCTION: SHH 0x102b8da0
 	return true;
 }
 
-static void InitScrollMesh(TUVScrollMesh* mesh) // STUB: SHH 0x102b8e00 static InitScrollMesh
+static void InitScrollMesh(TUVScrollMesh* mesh) // STUB: SHH 0x102b8e00 static InitScrollMesh // The model and sector lookup temporaries differ in the stack frame.
 {
 	TUVScrollMesh& UVScrollMesh = *mesh;
 	if (UVScrollMesh.m_pObject.GetPtr() && UVScrollMesh.m_pObject->Mesh())
