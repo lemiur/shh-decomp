@@ -508,7 +508,6 @@ struct TUIMouseCursorScreenItem : public TUIHeavyTextureScreenItem
 	virtual void Init();
 };
 
-extern const char* UI_HORIZONTAL_TEXT_JUSTIFICATION[];
 extern const char* UI_VERTICAL_TEXT_JUSTIFICATION[];
 extern const char* FINALBLEND_TYPES[];
 } // namespace _UI

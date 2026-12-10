@@ -179,19 +179,19 @@ void TAIActionSearchFromCover::ActivateAction(TAI* pAI, TAIWorldState& worldStat
 
 
 
-void TAIActionSearchFromCover::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x10680020 // MATCH-PENDING: R17, empty then-branch: the retail code branches around an empty block; its source is not recorded
+void TAIActionSearchFromCover::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x10680020
 {
 	Parent::DeactivateAction(pAI);
 
 	if (!pAI)
 	{
+		return;
 	}
-	else
-	{
-		pAI->GetBrain()->Set_HeadTrackTarget(false);
-		SetSearchTarget(pAI, 0);
-	}
+
+	pAI->GetBrain()->Set_HeadTrackTarget(false);
+	SetSearchTarget(pAI, 0);
 }
+
 
 
 

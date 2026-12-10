@@ -10300,7 +10300,7 @@ TConsoleDebugDisplaySound::TSoundDebugVUMeterElement::TSoundDebugVUMeterElement(
 
 
 
-void TConsoleDebugDisplaySound::TSoundDebugVUMeterElement::DrawVU(float x, float y, const TRGBA& backgroundColor, const TRGBA& lineColor, float volume, const TString& label) // STUB: SHH 0x101890b0 // The white label conversion still needs the retail TColor temporary and inlining shape.
+void TConsoleDebugDisplaySound::TSoundDebugVUMeterElement::DrawVU(float x, float y, const TRGBA& backgroundColor, const TRGBA& lineColor, float volume, const TString& label) // FUNCTION: SHH 0x101890b0
 {
 	TArray<TVector2> points;
 	points.SetLength(6, TVector2());
@@ -10320,7 +10320,7 @@ void TConsoleDebugDisplaySound::TSoundDebugVUMeterElement::DrawVU(float x, float
 	TRnd2DPrim::LineList(points, CONTEXTPRIM_LINELOOP, TColor(lineColor), 0.0f, 1.0f, false, -1, RND2DCOORD_ABSOLUTE);
 	MSinCos(volume * (3.14159265f * 0.5f) + (3.14159265f * 1.25f), &dSin, &dCos);
 	TRnd2DPrim::Line(TVector2(x, y), TVector2(x + dCos * 45.0f, y + dSin * 45.0f), 2.0f, TColor(lineColor), 0.0f, false, -1, RND2DCOORD_ABSOLUTE);
-	TRndFont::DrawASCIIStringAbsolute(x, y + 10.0, *label, TRGBA::White(), 0.5f, 0.5f, -1, -1);
+	TRndFont::DebugText(x, y + 10.0, *label, g_colorWhite, 0.5f);
 }
 
 
