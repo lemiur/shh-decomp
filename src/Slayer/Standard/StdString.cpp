@@ -1879,18 +1879,18 @@ float TOpCharArray::ToFloat(const char* buffer) // FUNCTION: SHH 0x1009db30
 
 
 
-unsigned int TOpCharArray::SimpleHash(const char* buffer) // STUB: SHH 0x1009ae50 // same size; VC8 folds the two compares when both test c. Byte-exact when both test the character read as unsigned char, ((unsigned char)*buffer >= 'A' && (unsigned char)*buffer <= 'Z'); the original spelling is open
+unsigned int TOpCharArray::SimpleHash(const char* buffer) // FUNCTION: SHH 0x1009ae50
 {
 	unsigned char c;
-
-
-
 	unsigned int hash = 0;
 
 	for (; *buffer; buffer++)
-	{ c = *buffer; if (c >= 'A' && c <= 'Z') c += 'a' - 'A'; hash = ((hash << 5) + c) % 17837; }
-
-
+	{
+		c = *buffer;
+		if (static_cast<unsigned char>(*buffer) >= 'A' && static_cast<unsigned char>(*buffer) <= 'Z')
+			c += 'a' - 'A';
+		hash = ((hash << 5) + c) % 17837;
+	}
 	return hash + 1;
 }
 
