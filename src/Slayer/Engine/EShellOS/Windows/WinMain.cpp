@@ -512,7 +512,7 @@ void ErrorToUser(TErrorToUser errorCode, bool checkStandardFileCodes, const TStr
 
 namespace
 {
-	void ChangeToModuleDirectory() // STUB: SHH 0x1118d6a0 // Retail places the TFileName local two bytes higher in the frame; no spelling found.
+	void ChangeToModuleDirectory() // FUNCTION: SHH 0x1118d6a0
 	{
 		char szDrive[_MAX_DRIVE];
 		char szPath[MAX_PATH];
@@ -523,8 +523,8 @@ namespace
 		_makepath(szPath, szDrive, szDir, 0, 0);
 		char szDirectory[MAX_PATH];
 		StrCpy(szDirectory, szPath);
-		TFileName directory(szDirectory);
-		Dir_Change(directory);
+		Dir_Change(szDirectory);
+
 	}
 
 	void RegisterWindowClass(HINSTANCE hInst) // FUNCTION: SHH 0x1118d770

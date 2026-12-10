@@ -2,7 +2,7 @@
 #define STDAUDIOSPEAKERPCWIN32_H
 
 #define _WIN32_DCOM
-#include <xaudio2.h>
+#include "StdAudioXAudio21.h"
 #include "../Common/StdAudioSpeaker.h"
 #include "../Common/StdAudioMemory.h"
 #include "../../../Standard/StdMalloc.h"
@@ -92,10 +92,7 @@ protected:
 	StdAudioXAudioBufferManager m_BufferManager;
 	StdAudioSpeakerPCWin32VoiceCallback m_VoiceCallback;
 	XAUDIO2_DEVICE_DETAILS m_DeviceDetails;
-	// June 2008 XAudio2 XAUDIO2_PERFORMANCE_DATA (0x3c bytes; newer SDK header is 0x40).
-	unsigned int unk1EFC[8];
-	unsigned int m_nGlitchesSinceEngineStarted;
-	unsigned int unk1F20[6];
+	XAUDIO2_PERFORMANCE_DATA m_PerformanceData;
 	unsigned int m_nActualChannels;
 	unsigned int m_nOutstandingBuffers;
 	unsigned int m_nLastGlitchCount;

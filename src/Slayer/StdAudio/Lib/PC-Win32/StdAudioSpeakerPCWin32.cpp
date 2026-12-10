@@ -34,7 +34,7 @@ unsigned int StdAudioSpeakerPCWin32::GetPreferredChannels() const // FUNCTION: S
 	return 6;
 }
 
-SA_ERROR StdAudioSpeakerPCWin32::SetupXAudio() // STUB: SHH 0x10c7e200 // Needs June 2008 DX SDK xaudio2.h (IXAudio2SourceVoice::Start vtable +0x44 vs installed +0x4c).
+SA_ERROR StdAudioSpeakerPCWin32::SetupXAudio() // FUNCTION: SHH 0x10c7e200
 {
 	m_pXAudio2 = 0;
 	m_pMasteringVoice = 0;
@@ -288,7 +288,7 @@ bool StdAudioSpeakerPCWin32::HandleXAudioSkip() // FUNCTION: SHH 0x10c7e760
 		}
 	}
 
-	m_nLastGlitchCount = m_nGlitchesSinceEngineStarted;
+	m_nLastGlitchCount = m_PerformanceData.GlitchesSinceEngineStarted;
 	return true;
 }
 
@@ -326,7 +326,7 @@ SA_ERROR StdAudioSpeakerPCWin32::Heartbeat(const double& timeToWork) // FUNCTION
 	return eLastError;
 }
 
-SA_ERROR StdAudioSpeakerPCWin32::HeartbeatPatch(const double& timeToWork, StdAudioPatchFloat* pPatch, unsigned int nChannels) // STUB: SHH 0x10c7ea40 // 679/679 (99.9%); needs June 2008 DX SDK xaudio2.h (SubmitSourceBuffer vtable +0x4c vs installed +0x54).
+SA_ERROR StdAudioSpeakerPCWin32::HeartbeatPatch(const double& timeToWork, StdAudioPatchFloat* pPatch, unsigned int nChannels) // FUNCTION: SHH 0x10c7ea40
 {
 	if (!pPatch)
 		return SA_ERROR_CANNOT_ATTACH;
@@ -425,11 +425,10 @@ SA_ERROR StdAudioSpeakerPCWin32::HeartbeatPatch(const double& timeToWork, StdAud
 	}
 
 	if (GetPreferredChannels() == nChannels)
-		m_nLastGlitchCount = m_nGlitchesSinceEngineStarted;
+		m_nLastGlitchCount = m_PerformanceData.GlitchesSinceEngineStarted;
 
 	pPatch->ReleaseOutputBuffer();
 	return SA_ERROR_OK;
 }
 
 // FUNCTION: SHH 0x10c7f230 ??_GStdAudioSpeakerPCWin32@StdAudio@@UAEPAXI@Z
-// STUB: SHH 0x10c7f270 ?XAudio2Create@@YAJPAPAUIXAudio2@@IW4XAUDIO2_WINDOWS_PROCESSOR_SPECIFIER@@@Z // 130/130 (100%); needs June 2008 DX SDK xaudio2.h CLSIDs.
