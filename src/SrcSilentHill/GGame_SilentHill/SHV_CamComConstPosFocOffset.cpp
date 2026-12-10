@@ -20,7 +20,7 @@ TCamComConstPosFocOffset::~TCamComConstPosFocOffset() // FUNCTION: SHH 0x10d2290
 {
 }
 
-void TCamComConstPosFocOffset::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d22920 // XML helper locals, stack layout or inline boundaries differ from retail.
+void TCamComConstPosFocOffset::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d22920 // TXMLPropertyFormatter expansion reserves 0x10 extra bytes.
 {
 	f.XML_Element("CamRelOffsetGun", m_camRelOffsetGun, 0, "id");
 	f.XML_Element("CamRelOffsetNoGun", m_camRelOffsetNoGun, 0, "id");

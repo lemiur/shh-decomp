@@ -16,7 +16,7 @@ TCamComUnroller::~TCamComUnroller() // FUNCTION: SHH 0x10d32590
 {
 }
 
-void TCamComUnroller::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d325b0 // XML helper locals, stack layout or inline boundaries differ from retail.
+void TCamComUnroller::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d325b0 // The declined TXMLPropertyFormatter::XML_Element expansion leaves a dead store.
 {
 	f.XML_Attr("Divisor", m_divisor);
 }

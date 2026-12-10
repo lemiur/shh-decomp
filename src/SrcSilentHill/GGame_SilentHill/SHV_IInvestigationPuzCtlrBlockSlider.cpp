@@ -915,7 +915,7 @@ IInvestigationPuzzle_BlockSlider::IInvestigationPuzzle_BlockSlider() : pMovingPi
 	m_pDebugInfo = new TBlockSliderDebugInfo(this);
 }
 
-void TXMLBlockSliderPuzzleControllerData::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10e7a3e0 // The declined Piece XML_ElementList inline reserves 336 fewer bytes than retail.
+void TXMLBlockSliderPuzzleControllerData::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10e7a3e0 // The declined TXMLPropertyFormatter::XML_ElementList expansion reserves 0x150 fewer bytes than retail.
 {
 	TXMLPuzzleControllerData::XML_Serialize(f);
 	f.XML_Attr("MovementTime", m_movementTime);
