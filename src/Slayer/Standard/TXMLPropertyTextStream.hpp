@@ -26,7 +26,7 @@ inline void TXMLPropertyTextStreamReader::Deserialize(TXMLPropertyFormatter& f, 
 	if (m_pCurrent)
 	{
 		if (StrICmp(*m_pCurrent->GetName(), rootName) == 0)
-			XML_SerializationDelegate(data, f);
+			data.XML_Serialize(f);
 	}
 }
 template <class T>
