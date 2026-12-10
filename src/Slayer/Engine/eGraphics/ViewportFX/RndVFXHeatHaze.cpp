@@ -210,7 +210,7 @@ void TRndVFXHeatHaze::PreRenderUpdateState() // FUNCTION: SHH 0x1115fb70
 
 
 
-void TRndVFXHeatHaze::Render() // STUB: SHH 0x1115fba0 // Frame-buffer sampling and camera render-context setup remain incomplete.
+void TRndVFXHeatHaze::Render() // STUB: SHH 0x1115fba0 // The blurred back-buffer accessor needs its declaration on TRndDisplayManager.
 {
 	// The PC frame-buffer and camera context setup need recovery.
 

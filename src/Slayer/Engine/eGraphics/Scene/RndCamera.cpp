@@ -378,7 +378,7 @@ bool TRndCamera::GetGPUClipPlane(unsigned char clipPlaneID, TPlane& plane) // FU
 		return false;
 	}
 }
-void TRndCamera::Update() // STUB: SHH 0x110df380 // 1888/1888 (99.8% when TMatrix4x4::operator* is inline): 1 /Ob1 inline slot on projectedTextureMatrix (Set vs copy ctor).
+void TRndCamera::Update() // FUNCTION: SHH 0x110df380
 {
 	ASSERTMSG(m_projection.m_near < m_projection.m_far, TErrorString("Invalid camera data! Near %f, Far %f\n", m_projection.m_near, m_projection.m_far));
 
@@ -414,8 +414,8 @@ void TRndCamera::Update() // STUB: SHH 0x110df380 // 1888/1888 (99.8% when TMatr
 
 
 
-	TMatrix4x4 viewMtx4x4;
-	viewMtx4x4.Set(m_viewMatrix);
+
+	TMatrix4x4 viewMtx4x4(m_viewMatrix);
 	m_viewProjMatrix = viewMtx4x4 * m_projMatrix;
 	Matrix4x4Transpose(&m_transViewProjMatrix, &m_viewProjMatrix);
 

@@ -10,7 +10,7 @@
 #include "RndLight.hpp"
 #include "rndWorld.h"
 #include "../../../Standard/StdCriticalSection.h"
-TRndSector::TRndSector() // STUB: SHH 0x110f5830 // Instructions agree; the frame is 0x48 against 0x54: retail reserves three more dwords for the declined TRndStaticRenderable constructor (TRndDynamicRenderable 0x10fe9180 is short by the same 12 bytes).
+TRndSector::TRndSector() // STUB: SHH 0x110f5830 // The constructor frame is four bytes short and the base-class unwind funclet differs.
 {
 	m_type = RND_SECTOR_INDOOR;
 	m_numPortals = 0;
@@ -210,7 +210,7 @@ bool TRndSector::AddToRenderList(unsigned int groupBitVector, unsigned int addPe
 
 #include "../../../Standard/StdMemory.h"
 #include "../../../Standard/StdTrivialMemoryPool.h"
-bool TRndSector::LoadFromArchive(TArchive& archive, TResource<TRndModel>* pModelList) // STUB: SHH 0x110f64e0 // Every instruction agrees; only the TFileName in the resource-manager branch sits at esp+0x4f8 where retail has it flush against name[] at 0x4fa (the original spelling of that block is not found yet).
+bool TRndSector::LoadFromArchive(TArchive& archive, TResource<TRndModel>* pModelList) // STUB: SHH 0x110f64e0 // The resource-manager filename sits two bytes early, including in its unwind funclet.
 {
 	archive.BeginEIFFMode();
 	archive.ChunkBegin("SCTR", 0xffffffff, 0xff, false);

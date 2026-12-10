@@ -126,8 +126,8 @@ private:
 	int m_UsedVertexCount;
 };
 
-
-
+// GLOBAL: SHH 0x11e0dad0
+static DecalVertexPool s_VertexScratchPool;
 
 
 
@@ -1107,7 +1107,7 @@ bool SphereCullTriangle(const DecalWorkData& workData, const WorkFace& face) // 
 
 
 
-void ReadFaceVertexComponents(const DecalWorkData& workData, WorkFace& face) // STUB: SHH 0x11105270 // VC8 rounds the color channel before evaluating the destination vertex address.
+void ReadFaceVertexComponents(const DecalWorkData& workData, WorkFace& face) // FUNCTION: SHH 0x11105270
 {
 
 
@@ -1124,7 +1124,7 @@ void ReadFaceVertexComponents(const DecalWorkData& workData, WorkFace& face) // 
 			float t;
 
 			for (int i = 0; i < 4; ++i)
-				face.m_vertices[vertexIndex].m_ambientColor[i] = static_cast<float>(bytes[i]) / 255.0f;
+				(&face.m_vertices[vertexIndex].m_ambientColor.x)[i] = static_cast<float>(bytes[i]) / 255.0f;
 
 
 
@@ -1917,11 +1917,11 @@ TRndImmGeometry* TRndDecalAgent::CreateImmGeometry(TRndDecalInterface::DecalData
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x1110b560 ??_GTRndDecalAgent@@UAEPAXI@Z
-// STUB: SHH 0x1110be00 ??0Vertex@WorkFace@@QAE@XZ // The decal work-data, clipping, or vertex emission path is incomplete.
-// STUB: SHH 0x1110bee0 ??0DecalVertexPool@@QAE@XZ // The vertex pool is emitted by the parked decal execution path.
+// STUB: SHH 0x1110be00 ??0Vertex@WorkFace@@QAE@XZ // The clipped vertex array in CalculateDecalVertexData must emit this constructor.
+// FUNCTION: SHH 0x1110bee0 ??0DecalVertexPool@@QAE@XZ
 
 // Additional functions owned by this object.
-// STUB: SHH 0x1110b5a0 ?SetHasBeenProcessed@TDecal@TRndDecalInterface@@QAEXXZ // Its retail caller is the parked decal execution path.
+// STUB: SHH 0x1110b5a0 ?SetHasBeenProcessed@TDecal@TRndDecalInterface@@QAEXXZ // Requires the assertion at line 193 of the shared decal-interface header.
 
 
-// STUB: SHH 0x1110be20 ?SetAttribute@TRndImmStreamAPI@@QAEXW4TRndVtxAttributeUsage@@ABUTRndColor@@I@Z // The PC helper body and its original caller have not both been recovered.
+// STUB: SHH 0x1110be20 ?SetAttribute@TRndImmStreamAPI@@QAEXW4TRndVtxAttributeUsage@@ABUTRndColor@@I@Z // Requires the shared immediate-stream color overload and the decal geometry writer.
