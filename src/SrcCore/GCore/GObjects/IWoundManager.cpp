@@ -1305,177 +1305,177 @@ IWoundManager::TInstance::~TInstance() // FUNCTION: SHH 0x102c4760
 	Kill();
 }
 
-// STUB: SHH 0x102c47c0 ?Init@TInstance@IWoundManager@@UAE_NPAUICharacter@@PAUTBase@TWoundXML@2@ABUTMatrix4@@F@Z // The retail body remains to reconstruct.
+bool IWoundManager::TInstance::Init(ICharacter* pChar, TWoundXML::TBase* pBase, const TMatrix4& matWorldImpact, short boneIndex) // STUB: SHH 0x102c47c0 // Needs TVector::NEG_UNITY and retail matrix and vector inline boundaries.
+{
+	if (!pChar || !pBase)
+		return false;
+	m_charID = pChar->GetID();
 
+	m_pBase = pBase;
 
+	m_velocity = m_pBase->m_startVelocity;
 
+	m_boneIndex = boneIndex;
 
+	m_matWorldImpact = matWorldImpact;
 
 
+	TMatrix4 matBone;
+	TAnimationAPI::Skel_GetBoneTransformInWorldSpace(pChar->m_pMesh->GetSkelInst(), boneIndex, matBone);
 
 
+	if (!pBase->m_initalOrientation.IsEmpty())
+	{
+		TVector pos = m_matWorldImpact.rl;
 
+		if (pBase->m_initalOrientation == TIDStringLiteral("Bone"))
+			m_matWorldImpact = matBone;
+		else if (pBase->m_initalOrientation == TIDStringLiteral("World"))
+			m_matWorldImpact = TMatrix4::IDENTITY;
+		else if (pBase->m_initalOrientation == TIDStringLiteral("Character"))
+			m_matWorldImpact = pChar->Mtx_GetWorld();
+		else
+		{
+			if (pBase->m_initalOrientation == TIDStringLiteral("TowardCharacterBase"))
 
+				m_matWorldImpact.rz = pChar->Mtx_GetPosition() - m_matWorldImpact.rl;
 
+			else if (pBase->m_initalOrientation == TIDStringLiteral("AwayFromCharacterBase"))
 
+				m_matWorldImpact.rz = m_matWorldImpact.rl - pChar->Mtx_GetWorld().rl;
 
+			else if (pBase->m_initalOrientation == TIDStringLiteral("TowardHitBone"))
 
+				m_matWorldImpact.rz = matBone.rl - m_matWorldImpact.rl;
 
+			else if (pBase->m_initalOrientation == TIDStringLiteral("AwayFromHitBone"))
 
+				m_matWorldImpact.rz = m_matWorldImpact.rl - matBone.rl;
 
+			else if (pBase->m_initalOrientation == TIDStringLiteral("TowardCharacter"))
+			{
+				m_matWorldImpact.rz = pChar->Mtx_GetPosition() - m_matWorldImpact.rl;
+				m_matWorldImpact.rz.y = 0.0f;
+			}
+			else if (pBase->m_initalOrientation == TIDStringLiteral("AwayFromCharacter"))
+			{
+				m_matWorldImpact.rz = m_matWorldImpact.rl - pChar->Mtx_GetPosition();
+				m_matWorldImpact.rz.y = 0.0f;
+			}
+			else if (pBase->m_initalOrientation == TIDStringLiteral("TowardPlayerBase"))
 
+				m_matWorldImpact.rz = TGO::GetPlayer()->Mtx_GetPosition() - m_matWorldImpact.rl;
 
+			else if (pBase->m_initalOrientation == TIDStringLiteral("AwayFromPlayerBase"))
 
+				m_matWorldImpact.rz = m_matWorldImpact.rl - TGO::GetPlayer()->Mtx_GetWorld().rl;
 
+			else if (pBase->m_initalOrientation == TIDStringLiteral("TowardPlayer"))
+			{
+				m_matWorldImpact.rz = TGO::GetPlayer()->Mtx_GetWorld().rl - m_matWorldImpact.rl;
+				m_matWorldImpact.rz.y = 0.0f;
+			}
+			else if (pBase->m_initalOrientation == TIDStringLiteral("AwayFromPlayer"))
+			{
+				m_matWorldImpact.rz = m_matWorldImpact.rl - TGO::GetPlayer()->Mtx_GetPosition();
+				m_matWorldImpact.rz.y = 0.0f;
+			}
+			else if (pBase->m_initalOrientation == TIDStringLiteral("Up"))
 
+				m_matWorldImpact.rz = TVector::UNITY;
 
+			else if (pBase->m_initalOrientation == TIDStringLiteral("Down"))
 
+				m_matWorldImpact.rz = -TVector::UNITY;
 
 
+			if (m_matWorldImpact.rz.IsZero())
+				m_matWorldImpact.rz = TVector::UNITZ;
+			else
+				m_matWorldImpact.rz.Normalize();
 
+			m_matWorldImpact.rx = TVector::UNITY % m_matWorldImpact.rz;
 
+			if (m_matWorldImpact.rx.IsZero())
+				m_matWorldImpact.rx = TVector::UNITX;
+			else
+				m_matWorldImpact.rx.Normalize();
 
+			m_matWorldImpact.ry = m_matWorldImpact.rz % m_matWorldImpact.rx;
+			if (m_matWorldImpact.ry.IsZero())
+				m_matWorldImpact.ry = TVector::UNITY;
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		m_matWorldImpact.rl = pos;
+	}
+
+
+	if (!pBase->m_overrideDirection.IsZero())
+	{
+		if (pBase->m_relativeTo == TIDStringLiteral("Bone"))
+
+
+		{
+			TVector BoneRelDir;
+			Matrix3TransformList(&BoneRelDir, matBone.Get_Matrix3(), &pBase->m_overrideDirection, 1, sizeof(TVector));
+			m_matWorldImpact.rz = BoneRelDir;
+		}
+		else if (pBase->m_relativeTo == TIDStringLiteral("World"))
+
+			m_matWorldImpact.rz = pBase->m_overrideDirection;
+
+		else if (pBase->m_relativeTo == TIDStringLiteral("Character"))
+		{
+			TMatrix4 CharMat(pChar->Mtx_GetWorld());
+			TVector CharRelDir;
+			Matrix3TransformList(&CharRelDir, CharMat.Get_Matrix3(), &pBase->m_overrideDirection, 1, sizeof(TVector));
+
+			m_matWorldImpact.rz = CharRelDir;
+		}
+		m_matWorldImpact.rx = TVector::UNITY % m_matWorldImpact.rz;
+		if (m_matWorldImpact.rx.IsZero())
+			m_matWorldImpact.rx = TVector::UNITX;
+		else
+			m_matWorldImpact.rx.Normalize();
+		m_matWorldImpact.ry = m_matWorldImpact.rz % m_matWorldImpact.rx;
+
+		if (m_matWorldImpact.ry.IsZero())
+			m_matWorldImpact.ry = TVector::UNITY;
+
+	}
+
+	if (m_pBase->m_offset != TMatrix4::IDENTITY)
+		m_matWorldImpact = m_pBase->m_offset * m_matWorldImpact;
+
+
+	if (pBase->m_overrideDistanceFromCapsuleCenter >= 0.0)
+	{
+		TVector start = matBone.rl + matBone.ry * 20.0f;
+		TVector end = matBone.rl - matBone.ry * 20.0f;
+		TVector pos = ClosestPointOnLineToPosition(start, end, matWorldImpact.rl);
+		TVector dir = matWorldImpact.rl - pos;
+		dir.Normalize();
+		m_matWorldImpact.rl = pos + dir * pBase->m_overrideDistanceFromCapsuleCenter;
+		TVector toBone = matBone.rl - m_matWorldImpact.rl;
+		for (unsigned int i = 0; i < 4; ++i)
+		{
+			if (!(toBone.LengthSquared() > 100.0))
+				break;
+			float len = toBone.Normalize();
+			toBone = toBone * (len * 0.5);
+			m_matWorldImpact.rl += toBone;
+			toBone = matBone.rl - m_matWorldImpact.rl;
+
+		}
+
+	}
+
+
+	TMatrix4 matInvBone;
+	Matrix4Inverse(&matInvBone, &matBone);
+	Matrix4Mul(&m_matBoneLocal, &m_matWorldImpact, &matInvBone);
+	return true;
+}
 
 
 void IWoundManager::TInstance::Kill() // FUNCTION: SHH 0x102c7350
@@ -3264,7 +3264,7 @@ TRndTextureProcedure_TextureHint* CreateTextureHintProcedure(TRndMeshStatic* pRn
 
 
 
-bool IWoundManager::TCharacterDecalInstance::Init(ICharacter* pChar, TIDString idsCharacterDecal, const TMatrix4& matWorldImpact, short boneIndex) // STUB: SHH 0x102d2820 // 5229/5277: exact frame 0x528/CFG; 12x movsd xmm1, [-1.0]; mulsd xmm0, xmm1 vs mulsd xmm0, [-1.0]
+bool IWoundManager::TCharacterDecalInstance::Init(ICharacter* pChar, TIDString idsCharacterDecal, const TMatrix4& matWorldImpact, short boneIndex) // STUB: SHH 0x102d2820 // Retail loads the double-precision axis flip into a separate SSE register.
 {
 	m_pCharacterDecal = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->FindCharacterDecal(idsCharacterDecal);
 	if (!m_pCharacterDecal)
@@ -3330,7 +3330,7 @@ bool IWoundManager::TCharacterDecalInstance::Init(ICharacter* pChar, TIDString i
 					matCamera.rx.x *= -1.0; matCamera.rx.y *= -1.0; matCamera.rx.z *= -1.0;
 					s_pTmpCam->SetMatrix(matCamera);
 					s_pTmpCam->SetFOV(m_pCharacterDecal->m_scale);
-					m_matProjection = s_pTmpCam->GetViewProjMatrix();
+					m_matProjection = s_pTmpCam->GetShaderTextureMatrix();
 				}
 				TRndTextureProcedure_ProjectedDamage::Instruction decal(m_pCharacterDecal->m_RndTexture, m_matProjection, 0.0f, 20.0f, RND_FINALBLEND_ADD);
 				pProc->PushInstruction(decal);
@@ -3407,7 +3407,7 @@ bool IWoundManager::TCharacterDecalInstance::Init(ICharacter* pChar, TIDString i
 				matCamera.rx.x *= -1.0; matCamera.rx.y *= -1.0; matCamera.rx.z *= -1.0;
 				s_pTmpCam->SetMatrix(matCamera);
 				s_pTmpCam->SetFOV(m_pCharacterDecal->m_scale);
-				m_matProjection = s_pTmpCam->GetViewProjMatrix();
+				m_matProjection = s_pTmpCam->GetShaderTextureMatrix();
 			}
 			TRndTextureProcedure_ProjectedDamage::Instruction decal(m_pCharacterDecal->m_RndTexture, m_matProjection, 0.0f, 20.0f, RND_FINALBLEND_ADD);
 			pProc->PushInstruction(decal);

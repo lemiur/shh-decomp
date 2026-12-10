@@ -335,13 +335,13 @@ TGDamage TBreakController::CreateBreakDamage(IObject* parent, IObject* instigato
 	return damage;
 }
 
-void TBreakController::SetTrait(TBreakTrait::TType trait) // STUB: SHH 0x104fde00 // TControllerItemInterface::Destructor inline local slot order (287/287, 94.4%).
+void TBreakController::SetTrait(TBreakTrait::TType trait) // FUNCTION: SHH 0x104fde00
 {
 	switch (m_nTrait)
 	{
 	case TBreakTrait::TYPE_None: m_pData = 0; break;
-	case TBreakTrait::TYPE_Chunk: TBreakChunkTrait::Destructor(GetData()); m_pData = 0; break;
-	case TBreakTrait::TYPE_MultiStageChunk: TMultiStageBreakChunkTrait::Destructor(GetData()); m_pData = 0; break;
+	case TBreakTrait::TYPE_Chunk: TBreakChunkTrait::Destructor(m_pData); m_pData = 0; break;
+	case TBreakTrait::TYPE_MultiStageChunk: TMultiStageBreakChunkTrait::Destructor(m_pData); m_pData = 0; break;
 	default: m_pData = 0; break;
 	}
 	m_nTrait = trait;
