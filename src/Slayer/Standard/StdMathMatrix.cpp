@@ -201,7 +201,7 @@ TVector TMatrix3Methods::SolveLinearEquation(const TVector& v1, const TMatrix3& 
 }
 
 
-void Matrix3InverseAffineScale(TMatrix3* pDst, const TMatrix3* pSrc) // STUB: SHH 0x100812c0 // Retail normalizes a temporary matrix and calls Matrix3Inverse. The normalization sequence still differs.
+void Matrix3InverseAffineScale(TMatrix3* pDst, const TMatrix3* pSrc) // STUB: SHH 0x100812c0 // The column-based inverse still schedules differently and changes emission of TMatrix3::ExtractScale.
 {
 	TMatrix3 mat(*pSrc);
 	TVector scale;
@@ -228,41 +228,41 @@ void Matrix3InverseAffineScale(TMatrix3* pDst, const TMatrix3* pSrc) // STUB: SH
 }
 
 
-void Matrix4InverseAffineScale(TMatrix4* pDst, const TMatrix4* pSrc) // STUB: SHH 0x10081600 // The inlined scaled inverse has a different normalization and SSE instruction sequence.
+void Matrix4InverseAffineScale(TMatrix4* pDst, const TMatrix4* pSrc) // STUB: SHH 0x10081600 // The normalized basis and translation terms agree. Their SSE loads and multiplies still schedule differently.
 {
-	TMatrix4 mat(*pSrc);
-	TVector scale;
-	mat.ExtractScale(&scale);
-	Matrix4Inverse(pDst, &mat);
-	pDst->rx.Set(pDst->rx.x / scale.x, pDst->rx.y / scale.y, pDst->rx.z / scale.z);
-	pDst->ry.Set(pDst->ry.x / scale.x, pDst->ry.y / scale.y, pDst->ry.z / scale.z);
-	pDst->rz.Set(pDst->rz.x / scale.x, pDst->rz.y / scale.y, pDst->rz.z / scale.z);
-	pDst->rl.Set(pDst->rl.x / scale.x, pDst->rl.y / scale.y, pDst->rl.z / scale.z);
+	TVector r1(pSrc->rx.x, pSrc->ry.x, pSrc->rz.x);
+	TVector r2(pSrc->rx.y, pSrc->ry.y, pSrc->rz.y);
+	TVector r3(pSrc->rx.z, pSrc->ry.z, pSrc->rz.z);
+	TVector scaleRcp(1.0f / r1.Length(), 1.0f / r2.Length(), 1.0f / r3.Length());
 
+	TMatrix4 tmp;
+	// The basis vectors occupy consecutive rows in the PC matrix layout.
+	float* pVScl = &scaleRcp.x;
+	for (int i = 0; i < 3; ++i)
+	{
+		const float* pVSrc = &(&pSrc->rx)[i].x;
+		float* pVDst = &(&tmp.rx)[i].x;
+		for (int j = 0; j < 3; ++j)
+			pVDst[j] = pVSrc[j] * pVScl[j];
+	}
 
+	pDst->rx.x = tmp.rx.x;
+	pDst->rx.y = tmp.ry.x;
+	pDst->rx.z = tmp.rz.x;
+	pDst->ry.x = tmp.rx.y;
+	pDst->ry.y = tmp.ry.y;
+	pDst->ry.z = tmp.rz.y;
+	pDst->rz.x = tmp.rx.z;
+	pDst->rz.y = tmp.ry.z;
+	pDst->rz.z = tmp.rz.z;
 
+	pDst->rx *= scaleRcp.x;
+	pDst->ry *= scaleRcp.y;
+	pDst->rz *= scaleRcp.z;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	pDst->rl.x = -(pDst->rx.x * pSrc->rl.x + pDst->ry.x * pSrc->rl.y + pDst->rz.x * pSrc->rl.z);
+	pDst->rl.y = -(pDst->rx.y * pSrc->rl.x + pDst->ry.y * pSrc->rl.y + pDst->rz.y * pSrc->rl.z);
+	pDst->rl.z = -(pDst->rx.z * pSrc->rl.x + pDst->ry.z * pSrc->rl.y + pDst->rz.z * pSrc->rl.z);
 
 
 
@@ -322,21 +322,13 @@ bool Matrix4InterpolateScaled(TMatrix4& dst, const TMatrix4& _from, const TMatri
 void Matrix4LookAt(TMatrix4& mOut, const TVector& vEyeLoc, const TVector& vAtLoc, const TVector& vUp) // STUB: SHH 0x10082b70 // The degenerate direction and basis normalization branches still differ.
 {
 	TVector dir = vAtLoc - vEyeLoc;
-
-
-
 	if (dir.Normalize() == 0.0f)
 	{
 		mOut.Identity();
 
 		mOut.rl = vEyeLoc;
-
-
 		return;
 	}
-
-
-
 	TVector right = vUp % dir;
 
 	right.Normalize();
@@ -349,58 +341,66 @@ void Matrix4LookAt(TMatrix4& mOut, const TVector& vEyeLoc, const TVector& vAtLoc
 }
 
 
-void Matrix3Construct(TMatrix3& dst, const float xRot, const float yRot, const float zRot) // STUB: SHH 0x100807b0 // The trigonometric and Euler-product instructions have a different SSE schedule.
+void Matrix3Construct(TMatrix3& dst, const float xRot, const float yRot, const float zRot) // FUNCTION: SHH 0x100807b0
 {
 	float sx, cx, sy, cy, sz, cz;
+
 	MSinCos(xRot, &sx, &cx);
 	MSinCos(yRot, &sy, &cy);
 	MSinCos(zRot, &sz, &cz);
 
-	float sxsy = sx * sy;
-	float cxsy = cx * sy;
-	dst.rx.Set(cy * cz, cy * sz, -sy);
-	dst.ry.Set(sxsy * cz - cx * sz, sxsy * sz + cx * cz, sx * cy);
-	dst.rz.Set(cxsy * cz + sx * sz, cxsy * sz - sx * cz, cx * cy);
+	const float sx_sy = sx * sy;
+	const float cx_sy = cx * sy;
 
+	dst.rx.x = cy * cz;
+	dst.rx.y = cy * sz;
+	dst.rx.z = -sy;
 
+	dst.ry.x = sx_sy * cz - cx * sz;
+	dst.ry.y = sx_sy * sz + cx * cz;
+	dst.ry.z = sx * cy;
 
-
-
-
-
-
-
-
-
+	dst.rz.x = cx_sy * cz + sx * sz;
+	dst.rz.y = cx_sy * sz - sx * cz;
+	dst.rz.z = cx * cy;
 }
 
 
-void Matrix4Construct(TMatrix4& dst, const float xRot, const float yRot, const float zRot, const TVector& translation) // STUB: SHH 0x100809b0 // The trigonometric and Euler-product instructions have a different SSE schedule.
+
+void Matrix4Construct(TMatrix4& dst, const float xRot, const float yRot, const float zRot, const TVector& translation) // FUNCTION: SHH 0x100809b0
 {
 	float sx, cx, sy, cy, sz, cz;
+
 	MSinCos(xRot, &sx, &cx);
 	MSinCos(yRot, &sy, &cy);
 	MSinCos(zRot, &sz, &cz);
 
-	float sxsy = sx * sy;
-	float cxsy = cx * sy;
-	dst.rx.Set(cy * cz, cy * sz, -sy);
-	dst.ry.Set(sxsy * cz - cx * sz, sxsy * sz + cx * cz, sx * cy);
-	dst.rz.Set(cxsy * cz + sx * sz, cxsy * sz - sx * cz, cx * cy);
+	const float sx_sy = sx * sy;
+	const float cx_sy = cx * sy;
+
+	dst.rx.x = cy * cz;
+	dst.rx.y = cy * sz;
+	dst.rx.z = -sy;
+
+	dst.ry.x = sx_sy * cz - cx * sz;
+	dst.ry.y = sx_sy * sz + cx * cz;
+	dst.ry.z = sx * cy;
+
+	dst.rz.x = cx_sy * cz + sx * sz;
+	dst.rz.y = cx_sy * sz - sx * cz;
+	dst.rz.z = cx * cy;
+
 	dst.rl = translation;
-
-
-
-
-
-
-
-
-
-
-
-
 }
+
+
+
+
+
+
+
+
+
 
 
 
@@ -455,7 +455,7 @@ bool TMatrix4::IsEqualTo(const TMatrix4& other, float threshold) // FUNCTION: SH
 // FUNCTION: SHH 0x1007ef10 ?MSinCos@@YAXMPAM0@Z
 // FUNCTION: SHH 0x1007ef50 ?Compare@TVector@@QBE_NABU1@M@Z
 // FUNCTION: SHH 0x1007f040 ??XTVector@@QAEAAU0@M@Z
-// STUB: SHH 0x1007f0b0 ?Length@TVector@@QBEMXZ // The current optimized callers do not emit the retail TVector::Length COMDAT.
+// FUNCTION: SHH 0x1007f0b0 ?Length@TVector@@QBEMXZ
 // FUNCTION: SHH 0x1007f0f0 ??0TMatrix3@@QAE@XZ
 // STUB: SHH 0x1007f100 ??0TMatrix3@@QAE@ABUTVector@@00@Z // The current optimized callers do not emit the retail three-vector constructor.
 // FUNCTION: SHH 0x1007f160 ??0TMatrix3@@QAE@ABU0@@Z
