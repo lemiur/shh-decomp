@@ -40,6 +40,7 @@ __declspec(align(16)) struct TVector {
 	TVector& operator/=(float pDiv); TVector operator/(float pDiv) const;
 	TVector& operator+=(const TVector& pSrc);
 	TVector& operator-=(const TVector& pSrc); // stdmathvector_x360.hpp:142
+	TVector& operator-=(float pSub);
 	TVector operator%(const TVector& p2) const; // stdmathvector_x360.hpp:178
 	TVector Abs() const;
 	TVector Normal() const; // stdmathvector_x360.hpp:220
@@ -89,6 +90,14 @@ inline TVector& TVector::operator-=(const TVector& pSrc)
 	x -= pSrc.x;
 	y -= pSrc.y;
 	z -= pSrc.z;
+	return *this;
+}
+
+inline TVector& TVector::operator-=(float pSub) // FUNCTION: SHH 0x1110b6e0
+{
+	x -= pSub;
+	y -= pSub;
+	z -= pSub;
 	return *this;
 }
 
@@ -284,7 +293,7 @@ __declspec(align(16)) struct TVector4
 			z < 0.0f ? -z : z, w < 0.0f ? -w : w);
 	}
 
-
+	float& operator[](int index) { return (&x)[index]; }
 
 
 

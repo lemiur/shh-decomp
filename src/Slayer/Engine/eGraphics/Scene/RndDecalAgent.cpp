@@ -36,11 +36,11 @@ struct DecalWorkData
 	int numberOfTrianglesGenerated;
 	int numberOfTrianglesFullyClipped;
 	int numberOfTrianglesGeometrySphereCulled;
+	static const int sizeOfClipedVertexBuffer = 36;
 	int numberOfTrianglesAngleCulled;
 };
 
 #include "../Geometry/rndModel.h"
-
 
 
 
@@ -487,7 +487,7 @@ TRndDecalAgent::~TRndDecalAgent() // FUNCTION: SHH 0x11102bd0
 
 
 
-void TRndDecalAgent::Execute() // STUB: SHH 0x11102c30 // The decal traversal and geometry emission are unresolved.
+void TRndDecalAgent::Execute() // STUB: SHH 0x11102c30 // The exact body emits incompatible TRndVisualHint and TRndVisualHint_Tint vtables.
 {
 
 
@@ -1107,118 +1107,122 @@ bool SphereCullTriangle(const DecalWorkData& workData, const WorkFace& face) // 
 
 
 
-
-
-
-
-
-void ReadFaceVertexComponents(const DecalWorkData& workData, WorkFace& face) // STUB: SHH 0x11105270 // Needs the vertex-format conversion paths for normals and ambient data.
+void ReadFaceVertexComponents(const DecalWorkData& workData, WorkFace& face) // STUB: SHH 0x11105270 // VC8 rounds the color channel before evaluating the destination vertex address.
 {
 
 
 
+	if (workData.vAmbientColor.offset != DecalWorkData::VertexDataSource::invalidOffset)
+	{
+		for (unsigned int vertexIndex = 0; vertexIndex != 3; ++vertexIndex)
+		{
+			unsigned char* bytes = face.m_vertexBases[workData.vAmbientColor.streamIndex][vertexIndex] + workData.vAmbientColor.offset;
 
 
 
 
+			float t;
 
+			for (int i = 0; i < 4; ++i)
+				face.m_vertices[vertexIndex].m_ambientColor[i] = static_cast<float>(bytes[i]) / 255.0f;
 
 
 
+			t = face.m_vertices[vertexIndex].m_ambientColor.x;
+			face.m_vertices[vertexIndex].m_ambientColor.x = face.m_vertices[vertexIndex].m_ambientColor.z;
+			face.m_vertices[vertexIndex].m_ambientColor.z = t;
 
+		}
+	}
+	else
+	{
+		for (int vert = 0; vert < 3; ++vert)
+		{
 
 
+			face.m_vertices[vert].m_ambientColor.x = face.m_vertices[vert].m_ambientColor.y =
+				face.m_vertices[vert].m_ambientColor.z = face.m_vertices[vert].m_ambientColor.w = 1.0f;
+		}
+	}
 
 
 
 
 
+	if (workData.vNormal.offset != DecalWorkData::VertexDataSource::invalidOffset)
+	{
+		for (unsigned int vertexIndex = 0; vertexIndex != 3; ++vertexIndex)
+		{
 
+			unsigned int fourBytes = *reinterpret_cast<const unsigned int*>(face.m_vertexBases[workData.vNormal.streamIndex][vertexIndex] + workData.vNormal.offset);
+			unsigned char* bytes = reinterpret_cast<unsigned char*>(&fourBytes);
 
 
 
 
 
 
+			face.m_vertices[vertexIndex].m_normal.x = static_cast<float>(bytes[0]);
+			face.m_vertices[vertexIndex].m_normal.y = static_cast<float>(bytes[1]);
+			face.m_vertices[vertexIndex].m_normal.z = static_cast<float>(bytes[2]);
+			face.m_vertices[vertexIndex].m_normal *= 1.0f / 127.0f;
+			face.m_vertices[vertexIndex].m_normal -= 1.0f;
+		}
+	}
 
+	if (workData.vAmbientVector.offset != DecalWorkData::VertexDataSource::invalidOffset)
+	{
+		for (unsigned int vertexIndex = 0; vertexIndex != 3; ++vertexIndex)
+		{
 
+			unsigned int fourBytes = *reinterpret_cast<const unsigned int*>(face.m_vertexBases[workData.vAmbientVector.streamIndex][vertexIndex] + workData.vAmbientVector.offset);
+			unsigned char* bytes = reinterpret_cast<unsigned char*>(&fourBytes);
 
 
 
 
 
 
+			face.m_vertices[vertexIndex].m_ambientVector.x = static_cast<float>(bytes[0]);
+			face.m_vertices[vertexIndex].m_ambientVector.y = static_cast<float>(bytes[1]);
+			face.m_vertices[vertexIndex].m_ambientVector.z = static_cast<float>(bytes[2]);
+			face.m_vertices[vertexIndex].m_ambientVector *= 1.0f / 127.0f;
+			face.m_vertices[vertexIndex].m_ambientVector -= 1.0f;
+		}
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (workData.vLightmapUV.offset != DecalWorkData::VertexDataSource::invalidOffset)
+	{
+		for (int i = 0; i < 3; ++i)
+		{
+			float* pLightmapUV = reinterpret_cast<float*>(face.m_vertexBases[workData.vLightmapUV.streamIndex][i] + workData.vLightmapUV.offset);
+			face.m_vertices[i].m_luv.x = pLightmapUV[0];
+			face.m_vertices[i].m_luv.y = pLightmapUV[1];
+		}
+	}
 }
 
 
 
-void ClipTriangles(const DecalWorkData& workData, const WorkFace& face, WorkFace::Vertex* targetBuffer, unsigned int& finalNumberOfVertices) // STUB: SHH 0x11105620 // The projection or clipping math and its inline vector operations are incomplete.
+void ClipTriangles(const DecalWorkData& workData, const WorkFace& face, WorkFace::Vertex* targetBuffer, unsigned int& finalNumberOfVertices) // FUNCTION: SHH 0x11105620
 {
+	WorkFace::Vertex aBuffer[DecalWorkData::sizeOfClipedVertexBuffer * 3];
+	unsigned int aBufferUsed = 0;
 
 
 
 
+	WorkFace::Vertex* inputBuffer = targetBuffer;
+	WorkFace::Vertex* outputBuffer = aBuffer;
+	unsigned int* inputCount = &finalNumberOfVertices;
+	unsigned int* outputCount = &aBufferUsed;
 
 
+	*inputCount = 3;
+	for (int vertexIndex = 0; vertexIndex != 3; ++vertexIndex)
+		inputBuffer[vertexIndex].m_position = face.m_vertices[vertexIndex].m_position;
 
 
 
@@ -1226,90 +1230,86 @@ void ClipTriangles(const DecalWorkData& workData, const WorkFace& face, WorkFace
 
 
 
+	bool bufferOrder = true;
+	for (unsigned int clippingPlaneIndex = 0; clippingPlaneIndex != 6; ++clippingPlaneIndex)
+	{
 
+		if (bufferOrder)
+		{
+			inputBuffer = targetBuffer;
+			inputCount = &finalNumberOfVertices;
+			outputBuffer = aBuffer;
+			outputCount = &aBufferUsed;
 
+		}
+		else
+		{
+			inputBuffer = aBuffer;
+			inputCount = &aBufferUsed;
+			outputBuffer = targetBuffer;
+			outputCount = &finalNumberOfVertices;
+		}
+		bufferOrder = !bufferOrder;
 
+		if (*inputCount == 0)
+		{
+			finalNumberOfVertices = 0;
+			return;
+		}
 
+		float planeDistances[DecalWorkData::sizeOfClipedVertexBuffer];
+		for (unsigned int vertexIndex = 0; vertexIndex < *inputCount; ++vertexIndex)
+			planeDistances[vertexIndex] = workData.clippingPlanes[clippingPlaneIndex].DistanceToPlane(inputBuffer[vertexIndex].m_position);
 
 
+		unsigned int inputCountProper = *inputCount;
+		*outputCount = 0;
 
+		for (unsigned int vertexIndex = 0; vertexIndex < inputCountProper; ++vertexIndex)
+		{
+			int indexCur = vertexIndex;
 
 
+			int indexNext = (vertexIndex + 1) % inputCountProper;
 
 
 
+			if (planeDistances[indexCur] >= 0.0f)
+			{
+				outputBuffer[*outputCount].m_position = inputBuffer[indexCur].m_position;
+				++*outputCount;
+			}
 
 
 
+			if (planeDistances[indexCur] * planeDistances[indexNext] < 0.0f)
+			{
+				ASSERT(*outputCount < workData.sizeOfClipedVertexBuffer);
+				if (*outputCount >= workData.sizeOfClipedVertexBuffer)
+					continue;
 
 
 
 
+				float clipScaleFactor = planeDistances[indexCur] - planeDistances[indexNext];
+				if (clipScaleFactor != 0.0f)
+					clipScaleFactor = planeDistances[indexCur] / clipScaleFactor;
+				ASSERTMSG(( clipScaleFactor >= 0.0f ) && ( clipScaleFactor <= 1.0f ), TErrorString("clipScaleFactor is invalid: %f", clipScaleFactor));
 
 
+				outputBuffer[*outputCount].m_position = inputBuffer[indexCur].m_position +
+					(inputBuffer[indexNext].m_position - inputBuffer[indexCur].m_position) * clipScaleFactor;
+				++*outputCount;
+			}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		}
+	}
 }
+
+
+
+
+
 
 
 bool TRndDecalAgent::CalculateDecalVertexData(TRndDecalInterface::TDecal& decal) // STUB: SHH 0x11105cb0 // The clipping and per-geometry visibility traversal are unresolved.
@@ -1918,10 +1918,10 @@ TRndImmGeometry* TRndDecalAgent::CreateImmGeometry(TRndDecalInterface::DecalData
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x1110b560 ??_GTRndDecalAgent@@UAEPAXI@Z
 // STUB: SHH 0x1110be00 ??0Vertex@WorkFace@@QAE@XZ // The decal work-data, clipping, or vertex emission path is incomplete.
-// STUB: SHH 0x1110bee0 ??0DecalVertexPool@@QAE@XZ // The decal work-data, clipping, or vertex emission path is incomplete.
+// STUB: SHH 0x1110bee0 ??0DecalVertexPool@@QAE@XZ // The vertex pool is emitted by the parked decal execution path.
 
 // Additional functions owned by this object.
-// STUB: SHH 0x1110b5a0 ?SetHasBeenProcessed@TDecal@TRndDecalInterface@@QAEXXZ // The decal work-data, clipping, or vertex emission path is incomplete.
-// STUB: SHH 0x1110b6e0 ??ZTVector@@QAEAAU0@M@Z // The PC helper body and its original caller have not both been recovered.
+// STUB: SHH 0x1110b5a0 ?SetHasBeenProcessed@TDecal@TRndDecalInterface@@QAEXXZ // Its retail caller is the parked decal execution path.
+
 
 // STUB: SHH 0x1110be20 ?SetAttribute@TRndImmStreamAPI@@QAEXW4TRndVtxAttributeUsage@@ABUTRndColor@@I@Z // The PC helper body and its original caller have not both been recovered.

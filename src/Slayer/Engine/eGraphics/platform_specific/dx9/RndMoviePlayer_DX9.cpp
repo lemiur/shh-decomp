@@ -140,25 +140,25 @@ void TRndMoviePlayerPlatformSpecificData::UnlockTexturesForBink() // FUNCTION: S
 	}
 }
 
-void TRndMoviePlayerPlatformSpecificData::CopyDecompressedFrameToRenderableFrame() // STUB: SHH 0x11175280 // 574/574 bytes; 9 local slots in if-block need original names
+void TRndMoviePlayerPlatformSpecificData::CopyDecompressedFrameToRenderableFrame() // FUNCTION: SHH 0x11175280
 {
 	int numRects = BinkGetRects(m_BinkHandle, 0);
 	if (numRects > 0)
 	{
-		unsigned int frameID = GetFinishedFrameID();
-		IDirect3DTexture9* pSrcY = static_cast<IDirect3DTexture9*>(m_PtrMovieFrame[frameID][0]->m_platformSpecific.m_pDX9Handle[0]);
-		IDirect3DTexture9* pSrcCr = static_cast<IDirect3DTexture9*>(m_PtrMovieFrame[frameID][1]->m_platformSpecific.m_pDX9Handle[0]);
-		IDirect3DTexture9* pSrcCb = static_cast<IDirect3DTexture9*>(m_PtrMovieFrame[frameID][2]->m_platformSpecific.m_pDX9Handle[0]);
-		IDirect3DTexture9* pSrcA = 0;
+		unsigned int nFrameIndex = GetFinishedFrameID();
+		IDirect3DTexture9* pYFrame = static_cast<IDirect3DTexture9*>(m_PtrMovieFrame[nFrameIndex][0]->m_platformSpecific.m_pDX9Handle[0]);
+		IDirect3DTexture9* pDecodedCr = static_cast<IDirect3DTexture9*>(m_PtrMovieFrame[nFrameIndex][1]->m_platformSpecific.m_pDX9Handle[0]);
+		IDirect3DTexture9* pCbSource = static_cast<IDirect3DTexture9*>(m_PtrMovieFrame[nFrameIndex][2]->m_platformSpecific.m_pDX9Handle[0]);
+		IDirect3DTexture9* pASrc = 0;
 		IDirect3DTexture9* pDstY = static_cast<IDirect3DTexture9*>(m_pDecodeTextures[0]->m_platformSpecific.m_pDX9Handle[0]);
 		IDirect3DTexture9* pDstCr = static_cast<IDirect3DTexture9*>(m_pDecodeTextures[1]->m_platformSpecific.m_pDX9Handle[0]);
 		IDirect3DTexture9* pDstCb = static_cast<IDirect3DTexture9*>(m_pDecodeTextures[2]->m_platformSpecific.m_pDX9Handle[0]);
-		IDirect3DTexture9* pDstA = 0;
+		IDirect3DTexture9* pATexDst = 0;
 
 		if (m_bHasAlpha)
 		{
-			pSrcA = static_cast<IDirect3DTexture9*>(m_PtrMovieFrame[frameID][3]->m_platformSpecific.m_pDX9Handle[0]);
-			pDstA = static_cast<IDirect3DTexture9*>(m_pDecodeTextures[3]->m_platformSpecific.m_pDX9Handle[0]);
+			pASrc = static_cast<IDirect3DTexture9*>(m_PtrMovieFrame[nFrameIndex][3]->m_platformSpecific.m_pDX9Handle[0]);
+			pATexDst = static_cast<IDirect3DTexture9*>(m_pDecodeTextures[3]->m_platformSpecific.m_pDX9Handle[0]);
 		}
 
 		for (unsigned int i = 0; i < static_cast<unsigned int>(numRects); ++i)
@@ -170,23 +170,23 @@ void TRndMoviePlayerPlatformSpecificData::CopyDecompressedFrameToRenderableFrame
 			rect.right = rect.left + pBinkRect->Width;
 			rect.bottom = rect.top + pBinkRect->Height;
 
-			pSrcY->AddDirtyRect(&rect);
+			pYFrame->AddDirtyRect(&rect);
 			if (m_bHasAlpha)
-				pSrcA->AddDirtyRect(&rect);
+				pASrc->AddDirtyRect(&rect);
 
 			rect.left >>= 1;
 			rect.top >>= 1;
 			rect.right >>= 1;
 			rect.bottom >>= 1;
 
-			pSrcCr->AddDirtyRect(&rect);
-			pSrcCb->AddDirtyRect(&rect);
+			pDecodedCr->AddDirtyRect(&rect);
+			pCbSource->AddDirtyRect(&rect);
 		}
 
-		gpD3DDevice->UpdateTexture(pSrcY, pDstY);
-		gpD3DDevice->UpdateTexture(pSrcCr, pDstCr);
-		gpD3DDevice->UpdateTexture(pSrcCb, pDstCb);
+		gpD3DDevice->UpdateTexture(pYFrame, pDstY);
+		gpD3DDevice->UpdateTexture(pDecodedCr, pDstCr);
+		gpD3DDevice->UpdateTexture(pCbSource, pDstCb);
 		if (m_bHasAlpha)
-			gpD3DDevice->UpdateTexture(pSrcA, pDstA);
+			gpD3DDevice->UpdateTexture(pASrc, pATexDst);
 	}
 }

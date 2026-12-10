@@ -354,30 +354,30 @@ void TFXParticleInstance::FreeParticles() // FUNCTION: SHH 0x10ffead0
 
 }
 
-TRGB TFXParticleInstance::CalcColor(float fColorPosition) // STUB: SHH 0x110098a0 // 607/607 bytes; local variable names need VC8 /Od stack-slot order.
+TRGB TFXParticleInstance::CalcColor(float fColorPosition) // STUB: SHH 0x110098a0 // The reduced frame gap still places two color-table intermediates four bytes too high.
 {
-	TRGB finalColor;
-	TResource<TFXParticleTemplate>& pParticleTemplate = reinterpret_cast<TResource<TFXParticleTemplate>&>(GetTemplate());
-	TFXParticleCreationParams* pCreateParams = &pParticleTemplate->m_CreationParams;
+	TRGB resultColor;
+	TResource<TFXParticleTemplate>& pTemplateResource = reinterpret_cast<TResource<TFXParticleTemplate>&>(GetTemplate());
+	TFXParticleCreationParams* pCreateParams = &pTemplateResource->m_CreationParams;
 	int nColorTableCount = pCreateParams->m_ColorTableCount;
-	float fPos = fColorPosition * static_cast<float>(nColorTableCount - 1);
-	int tColorIndex = static_cast<int>(fPos);
-	float fBlend = fPos - static_cast<float>(tColorIndex);
-	int nNextIndex = tColorIndex + 1;
+	float fTablePosition = fColorPosition * static_cast<float>(nColorTableCount - 1);
+	int nColorIndex = static_cast<int>(fTablePosition);
+	float tColorPortion = fTablePosition - static_cast<float>(nColorIndex);
+	int tColorIndexNext = nColorIndex + 1;
 
-	if (nNextIndex >= pCreateParams->m_ColorTableCount || fBlend < 0.01f)
+	if (tColorIndexNext >= pCreateParams->m_ColorTableCount || tColorPortion < 0.01f)
 	{
 		return TRGB(
-			static_cast<float>(pCreateParams->m_ColorTable[tColorIndex].r),
-			static_cast<float>(pCreateParams->m_ColorTable[tColorIndex].g),
-			static_cast<float>(pCreateParams->m_ColorTable[tColorIndex].b));
+			static_cast<float>(pCreateParams->m_ColorTable[nColorIndex].r),
+			static_cast<float>(pCreateParams->m_ColorTable[nColorIndex].g),
+			static_cast<float>(pCreateParams->m_ColorTable[nColorIndex].b));
 	}
 
-	float fInvBlend = 1.0f - fBlend;
-	finalColor.r = pCreateParams->m_ColorTable[tColorIndex].r * fInvBlend + pCreateParams->m_ColorTable[nNextIndex].r * fBlend;
-	finalColor.g = pCreateParams->m_ColorTable[tColorIndex].g * fInvBlend + pCreateParams->m_ColorTable[nNextIndex].g * fBlend;
-	finalColor.b = pCreateParams->m_ColorTable[tColorIndex].b * fInvBlend + pCreateParams->m_ColorTable[nNextIndex].b * fBlend;
-	return finalColor;
+	float tInvColorPortion = 1.0f - tColorPortion;
+	resultColor.r = pCreateParams->m_ColorTable[nColorIndex].r * tInvColorPortion + pCreateParams->m_ColorTable[tColorIndexNext].r * tColorPortion;
+	resultColor.g = pCreateParams->m_ColorTable[nColorIndex].g * tInvColorPortion + pCreateParams->m_ColorTable[tColorIndexNext].g * tColorPortion;
+	resultColor.b = pCreateParams->m_ColorTable[nColorIndex].b * tInvColorPortion + pCreateParams->m_ColorTable[tColorIndexNext].b * tColorPortion;
+	return resultColor;
 
 
 
@@ -1039,7 +1039,7 @@ int TFXParticleInstance::CreateParticles(float aElapsedTime, const TMatrix4& tmP
 
 }
 
-int TFXParticleInstance::Process_ModBehavior_None(TParticlePage* pParticleList, float* ageList) // FUNCTION: SHH 0x11009d90
+inline int TFXParticleInstance::Process_ModBehavior_None(TParticlePage* pParticleList, float* ageList) // FUNCTION: SHH 0x11009d90
 {
 	TParticle* pParticle = pParticleList->m_particles;
 	int particleCount = pParticleList->m_numActive;
@@ -1060,7 +1060,7 @@ int TFXParticleInstance::Process_ModBehavior_None(TParticlePage* pParticleList, 
 
 }
 
-int TFXParticleInstance::Process_ModBehavior_Continue(TParticlePage* pParticleList, float recipPeriod, float* ageList) // FUNCTION: SHH 0x11009e60
+inline int TFXParticleInstance::Process_ModBehavior_Continue(TParticlePage* pParticleList, float recipPeriod, float* ageList) // FUNCTION: SHH 0x11009e60
 {
 	TParticle* pParticle = pParticleList->m_particles;
 	int particleCount = pParticleList->m_numActive;
@@ -1085,7 +1085,7 @@ int TFXParticleInstance::Process_ModBehavior_Continue(TParticlePage* pParticleLi
 
 }
 
-int TFXParticleInstance::Process_ModBehavior_Loop(TParticlePage* pParticleList, float recipPeriod, float* ageList) // FUNCTION: SHH 0x11009f50
+inline int TFXParticleInstance::Process_ModBehavior_Loop(TParticlePage* pParticleList, float recipPeriod, float* ageList) // FUNCTION: SHH 0x11009f50
 {
 	TParticle* pParticle = pParticleList->m_particles;
 	int particleCount = pParticleList->m_numActive;
@@ -1106,7 +1106,7 @@ int TFXParticleInstance::Process_ModBehavior_Loop(TParticlePage* pParticleList, 
 
 }
 
-int TFXParticleInstance::Process_ModBehavior_PingPong(TParticlePage* pParticleList, float recipPeriod, float* ageList) // FUNCTION: SHH 0x1100a040
+inline int TFXParticleInstance::Process_ModBehavior_PingPong(TParticlePage* pParticleList, float recipPeriod, float* ageList) // FUNCTION: SHH 0x1100a040
 {
 	TParticle* pParticle = pParticleList->m_particles;
 	int particleCount = pParticleList->m_numActive;
@@ -1133,7 +1133,7 @@ int TFXParticleInstance::Process_ModBehavior_PingPong(TParticlePage* pParticleLi
 
 }
 
-void Process_ModMode_Add(TParticlePage* pParticleList, float* valueList, float* resultList, bool first) // FUNCTION: SHH 0x1100a160
+inline void Process_ModMode_Add(TParticlePage* pParticleList, float* valueList, float* resultList, bool first) // FUNCTION: SHH 0x1100a160
 {
 	TParticle* pParticle = pParticleList->m_particles;
 	int particleCount = pParticleList->m_numActive;
@@ -1154,7 +1154,7 @@ void Process_ModMode_Add(TParticlePage* pParticleList, float* valueList, float* 
 
 }
 
-void Process_ModMode_Mult(TParticlePage* pParticleList, float* valueList, float* resultList, bool first) // FUNCTION: SHH 0x1100a250
+inline void Process_ModMode_Mult(TParticlePage* pParticleList, float* valueList, float* resultList, bool first) // FUNCTION: SHH 0x1100a250
 {
 	TParticle* pParticle = pParticleList->m_particles;
 	int particleCount = pParticleList->m_numActive;
@@ -1175,7 +1175,7 @@ void Process_ModMode_Mult(TParticlePage* pParticleList, float* valueList, float*
 
 }
 
-void Process_ModMode_Sub(TParticlePage* pParticleList, float* valueList, float* resultList, bool first) // FUNCTION: SHH 0x1100a330
+inline void Process_ModMode_Sub(TParticlePage* pParticleList, float* valueList, float* resultList, bool first) // FUNCTION: SHH 0x1100a330
 {
 	TParticle* pParticle = pParticleList->m_particles;
 	int particleCount = pParticleList->m_numActive;
@@ -1198,92 +1198,92 @@ void Process_ModMode_Sub(TParticlePage* pParticleList, float* valueList, float* 
 
 
 
-void TFXParticleInstance::ProcessAttribute(TParticlePage* pParticleList, TFXModAttribute* pModAttr, float* resultList, float* tempList) // STUB: SHH 0x11001a20 // 927/927 bytes; retail frame is 0x10c vs 0xa8 (0x64 bytes unrecovered local space).
+void TFXParticleInstance::ProcessAttribute(TParticlePage* pParticleList, TFXModAttribute* pModAttr, float* resultList, float* tempList) // FUNCTION: SHH 0x11001a20
 {
-	int modMapCount = pModAttr->ModMapCount();
-	int activeCount = 0;
-	float fMin = pModAttr->GetMinimum();
-	float fMax = pModAttr->GetMaximum();
-	float fRange = fMax - fMin;
-	if ((fRange < 0.0f ? -fRange : fRange) < 0.01f)
-		modMapCount = 0;
+	int modulatorCount = pModAttr->ModMapCount();
+	int usedMods = 0;
+	float min = pModAttr->GetMinimum();
+	float max = pModAttr->GetMaximum();
+	float delta = max - min;
+	if ((delta < 0.0f ? -delta : delta) < 0.01f)
+		modulatorCount = 0;
 
 	int behavior[3];
 	TModulator* pMod[3];
 	const TFXModMapper* pMap[3];
-	float modRecipPeriod[3];
+	float recipPeriod[3];
 	int blendMode[3];
 
-	for (int i = 0; i < modMapCount; ++i)
+	for (int i = 0; i < modulatorCount; ++i)
 	{
-		pMap[activeCount] = pModAttr->GetModMapper(i);
-		pMod[activeCount] = TFXModulatorManager::GetModulatorByIndex(pMap[activeCount]->m_bModIndex);
-		blendMode[activeCount] = pMap[activeCount]->m_bBlendMode & 7;
-		if (blendMode[activeCount] != 0)
+		pMap[usedMods] = pModAttr->GetModMapper(i);
+		pMod[usedMods] = TFXModulatorManager::GetModulatorByIndex(pMap[usedMods]->m_bModIndex);
+		blendMode[usedMods] = pMap[usedMods]->m_bBlendMode & 7;
+		if (blendMode[usedMods] != 0)
 		{
-			int nTimeMS = pMap[activeCount]->m_aBehavior.GetTimeMS();
-			if (nTimeMS > 0)
+			int modPeriod = pMap[usedMods]->m_aBehavior.GetTimeMS();
+			if (modPeriod > 0)
 			{
-				modRecipPeriod[activeCount] = 100.0f / static_cast<float>(nTimeMS);
-				behavior[activeCount] = pMap[activeCount]->m_aBehavior.GetEnabled();
+				recipPeriod[usedMods] = 100.0f / static_cast<float>(modPeriod);
+				behavior[usedMods] = pMap[usedMods]->m_aBehavior.GetEnabled();
 			}
 			else
 			{
-				behavior[activeCount] = -1;
+				behavior[usedMods] = -1;
 			}
-			++activeCount;
+			++usedMods;
 		}
 	}
 
-	if (activeCount == 0)
+	if (usedMods == 0)
 	{
-		TParticle* pParticle = pParticleList->m_particles;
-		int particleCount = pParticleList->m_numActive;
-		for (int i = 0; i < particleCount; ++pParticle, ++i)
-			resultList[i] = fMax;
-		return;
+		TParticle* pCurr = pParticleList->m_particles;
+		int partCount = pParticleList->m_numActive;
+		int n;
+		for (n = 0; n < partCount; ++pCurr, ++n)
+			resultList[n] = max;
 	}
-
-	int numParticles;
-	for (int i = 0; i < activeCount; ++i)
+	else
 	{
-		switch (behavior[i])
+		int numParticles;
+		for (int i = 0; i < usedMods; ++i)
 		{
-		case 0:
-			numParticles = Process_ModBehavior_Continue(pParticleList, modRecipPeriod[i], tempList);
-			break;
-		case 0x2000:
-			numParticles = Process_ModBehavior_Loop(pParticleList, modRecipPeriod[i], tempList);
-			break;
-		case 0x4000:
-			numParticles = Process_ModBehavior_PingPong(pParticleList, modRecipPeriod[i], tempList);
-			break;
-		default:
-			numParticles = Process_ModBehavior_None(pParticleList, tempList);
-			break;
+			switch (behavior[i])
+			{
+			case 0:
+				numParticles = Process_ModBehavior_Continue(pParticleList, recipPeriod[i], tempList);
+				break;
+			case 0x2000:
+				numParticles = Process_ModBehavior_Loop(pParticleList, recipPeriod[i], tempList);
+				break;
+			case 0x4000:
+				numParticles = Process_ModBehavior_PingPong(pParticleList, recipPeriod[i], tempList);
+				break;
+			default:
+				numParticles = Process_ModBehavior_None(pParticleList, tempList);
+				break;
+			}
+
+			pMod[i]->GetValueList(numParticles, tempList);
+
+			switch (blendMode[i])
+			{
+			case 1:
+				Process_ModMode_Add(pParticleList, tempList, resultList, i == 0);
+				break;
+			case 2:
+				Process_ModMode_Mult(pParticleList, tempList, resultList, i == 0);
+				break;
+			case 4:
+				Process_ModMode_Sub(pParticleList, tempList, resultList, i == 0);
+				break;
+			}
 		}
 
-		pMod[i]->GetValueList(numParticles, tempList);
+		for (int n = 0; n < numParticles; ++n)
+			resultList[n] = delta * resultList[n] + min;
 
-		switch (blendMode[i])
-		{
-		case 1:
-			Process_ModMode_Add(pParticleList, tempList, resultList, i == 0);
-			break;
-		case 2:
-			Process_ModMode_Mult(pParticleList, tempList, resultList, i == 0);
-			break;
-		case 4:
-			Process_ModMode_Sub(pParticleList, tempList, resultList, i == 0);
-			break;
-		}
 	}
-
-	for (int i = 0; i < numParticles; ++i)
-		resultList[i] = fRange * resultList[i] + fMin;
-
-
-
 
 
 
@@ -2335,11 +2335,16 @@ int TFXParticleInstance::Tick(float fElapsedTime, const TMatrix4& tmParent, cons
 
 }
 
-int TFXParticleInstance::Render(const TMatrix4& tmCamera, const TMatrix4& tmObject, float fFade, unsigned int groupFlags) // STUB: SHH 0x110068f0 // The particle-group render path and fade handling remain open.
+int TFXParticleInstance::Render(const TMatrix4& tmCamera, const TMatrix4& tmObject, float fFade, unsigned int groupFlags) // FUNCTION: SHH 0x110068f0
 {
+	ASSERT(GetTemplate().IsPtrValid());
+	TResource<TFXParticleTemplate>& pTemplate = reinterpret_cast<TResource<TFXParticleTemplate>&>(GetTemplate());
 
+	if (m_nRenderedParticleCount < 1 || m_bHidden)
+		return 0;
 
 
+	pTemplate->m_profile.BeginRender();
 
 
 
@@ -2349,68 +2354,63 @@ int TFXParticleInstance::Render(const TMatrix4& tmCamera, const TMatrix4& tmObje
 
 
 
+	int nParticle = 0;
 
 
+	TParticleRenderAttributes aRenderAttributes;
 
+	aRenderAttributes.m_BlendMode = pTemplate->m_ParticleParams.m_BlendMode;
+	aRenderAttributes.m_TextureHandle = pTemplate->GetTexture();
+	aRenderAttributes.m_pNormalMap = pTemplate->GetNormalMap();
+	aRenderAttributes.m_pHeightMap = pTemplate->GetHeightMap();
 
+	aRenderAttributes.m_SpinCenter = pTemplate->m_ParticleParams.m_SpinOffset * -1.0f;
 
+	aRenderAttributes.m_nTexFrameCount = static_cast<int>(pTemplate->m_ParticleParams.m_TextureFrame.GetMaximum());
+	aRenderAttributes.m_nTexFrameCountAcross = static_cast<unsigned char>(pTemplate->m_TextureFrameWidth);
+	aRenderAttributes.m_nTexFrameCountDown = static_cast<unsigned char>(pTemplate->m_TextureFrameHeight);
 
 
+	aRenderAttributes.m_diffuseTint = pTemplate->m_ParticleParams.m_diffuseTint;
+	aRenderAttributes.m_specularTint = pTemplate->m_ParticleParams.m_specularTint;
+	aRenderAttributes.m_specularPower = pTemplate->m_ParticleParams.m_specularPower;
 
+	aRenderAttributes.m_refractionScale = pTemplate->m_ParticleParams.m_refractionScale;
 
 
+	aRenderAttributes.m_renderFlags = 0;
 
+	if (pTemplate->m_ParticleParams.m_Flags & 0x10) aRenderAttributes.m_renderFlags |= 0x2;
+	if (pTemplate->m_ParticleParams.m_Flags & 0x4) aRenderAttributes.m_renderFlags |= 0x1;
+	if (pTemplate->m_ParticleParams.m_Flags & 0x2000) aRenderAttributes.m_renderFlags |= 0x20;
+	if (pTemplate->m_ParticleParams.m_Flags & 0x4000) aRenderAttributes.m_renderFlags |= 0x40;
+	if (pTemplate->m_ParticleParams.m_Flags & 0x8000) aRenderAttributes.m_renderFlags |= 0x80;
 
+	aRenderAttributes.m_renderFlags |= groupFlags;
+	aRenderAttributes.m_fFadeMult = fFade;
 
+	aRenderAttributes.m_pParticleGeom = GetParticleGeom();
 
+	if (m_pPageList)
+	{
+		aRenderAttributes.m_ParticleCount = m_nRenderedParticleCount;
+		aRenderAttributes.m_AlignMode = pTemplate->m_CommonParams.m_OrientMode;
 
+		if (groupFlags & 0x10)
+		{
+			nParticle += TParticleSynthInterface::GetInterface()->Render(m_systemCenter, m_systemRadius,
+				aRenderAttributes, 0, tmCamera, tmObject, TRndScene::GetDefaultWorldListID());
+		}
+		else
+		{
+			nParticle += TParticleSynthInterface::GetInterface()->Render(m_systemCenter, m_systemRadius,
+				aRenderAttributes, 0, tmCamera, m_tmActive, TRndScene::GetDefaultWorldListID());
+		}
+	}
+	pTemplate->m_profile.EndRender(nParticle);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return 0;
-
+	return nParticle;
 }
 
 void TFXParticleInstance::ShowParticleLog() // FUNCTION: SHH 0x11006e00
