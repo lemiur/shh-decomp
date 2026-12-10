@@ -167,41 +167,41 @@ private:
 
 
 
+#include "../Geometry/RndImm.h"
 
-bool DecalVertexPool::AddVertex(WorkFace::Vertex& vertex) // STUB: SHH 0x1110b760 // The decal work-data, clipping, or vertex emission path is incomplete.
+bool DecalVertexPool::AddVertex(WorkFace::Vertex& vertex) // FUNCTION: SHH 0x1110b760
 {
-	return false;
+	if (m_UsedVertexCount >= s_MaxVertices)
+		return false;
+	Vertex& newVertex = m_Vertices[m_UsedVertexCount];
+	++m_UsedVertexCount;
+	newVertex.m_position.x = vertex.m_position.x;
+	newVertex.m_position.y = vertex.m_position.y;
+	newVertex.m_position.z = vertex.m_position.z;
 
+	newVertex.m_normal = vertex.m_normal;
+	newVertex.m_binormal = vertex.m_binormal;
+	newVertex.m_tangent = vertex.m_tangent;
 
+	if (vertex.m_textureLightmapped)
+	{
+		newVertex.textureLightmap.m_lu = vertex.m_luv.x;
+		newVertex.textureLightmap.m_lv = vertex.m_luv.y;
+	}
+	else
+	{
+		newVertex.vertexLightmap.m_ambientVector = TRndImmPByte(vertex.m_ambientVector).m_dataUlong;
+		TVector4 color = vertex.m_ambientColor * 255.0f;
+		newVertex.vertexLightmap.m_ambientColor = TColor(static_cast<unsigned char>(color.w), static_cast<unsigned char>(color.x), static_cast<unsigned char>(color.y), static_cast<unsigned char>(color.z)).Data();
+	}
 
+	newVertex.m_u = static_cast<unsigned char>(MathMin(MathMax(vertex.m_uv.x, 0.0), 1.0) * 255.0);
+	newVertex.m_v = static_cast<unsigned char>(MathMin(MathMax(vertex.m_uv.y, 0.0), 1.0) * 255.0);
 
+	newVertex.m_ownerDecalSet = vertex.m_decalSetIndex;
+	newVertex.m_alpha = static_cast<unsigned char>(vertex.m_alpha);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
 }
 
 
@@ -291,7 +291,7 @@ bool VisibilityArray::Get(unsigned int index) // FUNCTION: SHH 0x1110bbd0
 
 }
 
-void VisibilityArray::UnitTest() // STUB: SHH 0x1110ac80 // The PC helper body and its original caller have not both been recovered.
+void VisibilityArray::UnitTest() // STUB: SHH 0x1110ac80 // Needs the retail Get and Clear expansions and their out-of-line callers.
 {
 
 
@@ -457,7 +457,7 @@ DecalWorkData::DecalWorkData() : numberOfStreams(-1) // FUNCTION: SHH 0x1110bc30
 
 
 
-TRndDecalAgent::TRndDecalAgent() // STUB: SHH 0x11102b00 // Needs TRndPortalAgent member at +0x3c in RndDecalAgent.h.
+TRndDecalAgent::TRndDecalAgent() // STUB: SHH 0x11102b00 // Needs the inline visibility self-test to supply the construction frame.
 {
 	InitLists(1, 0, 1);
 	Log(TErrorString("Sizeof DecalAgent data is %d kb", sizeof(DecalWorkData) / 1024));
@@ -487,7 +487,7 @@ TRndDecalAgent::~TRndDecalAgent() // FUNCTION: SHH 0x11102bd0
 
 
 
-void TRndDecalAgent::Execute() // STUB: SHH 0x11102c30 // The decal work-data, clipping, or vertex emission path is incomplete.
+void TRndDecalAgent::Execute() // STUB: SHH 0x11102c30 // The decal traversal and geometry emission are unresolved.
 {
 
 
@@ -844,7 +844,7 @@ void ExpandClippedVertices(const TRndDecalInterface::TDecal& decal, const WorkFa
 
 
 
-bool CheckGeometryMiniBoundingBoxes(TTRndMiniBBox** miniBBoxes, unsigned int& numMiniBBoxes, TRndGeometry* geometry, TRndDecalInterface::TDecal& decal, TBoundBox& decalBoundingBox, VisibilityArray& visibilityCache) // STUB: SHH 0x11104480 // The decal work-data, clipping, or vertex emission path is incomplete.
+bool CheckGeometryMiniBoundingBoxes(TTRndMiniBBox** miniBBoxes, unsigned int& numMiniBBoxes, TRndGeometry* geometry, TRndDecalInterface::TDecal& decal, TBoundBox& decalBoundingBox, VisibilityArray& visibilityCache) // STUB: SHH 0x11104480 // Needs the shared mini-box type definition and bounds access.
 {
 	return false;
 
@@ -879,57 +879,57 @@ bool CheckGeometryMiniBoundingBoxes(TTRndMiniBBox** miniBBoxes, unsigned int& nu
 
 
 
-
-
-
 }
 
-
-void CalculateTangentAndBinormal(const TRndDecalInterface::TDecal& decal, WorkFace& face) // STUB: SHH 0x111046b0 // The decal work-data, clipping, or vertex emission path is incomplete.
+void CalculateTangentAndBinormal(const TRndDecalInterface::TDecal& decal, WorkFace& face) // FUNCTION: SHH 0x111046b0
 {
 
+	float reciprocalWidth = 1.0 / decal.m_width;
+	float reciprocalHeight = 1.0 / decal.m_height;
+	for (unsigned int vertexIndex = 0; vertexIndex != 3; ++vertexIndex)
+	{
+		face.m_vertices[vertexIndex].m_uv.x = (decal.m_decalMatrix.rx ^ ((face.m_vertices[vertexIndex].m_position - decal.m_decalMatrix.rl) * reciprocalWidth)) + 0.5f;
+		face.m_vertices[vertexIndex].m_uv.y = (decal.m_decalMatrix.ry ^ ((face.m_vertices[vertexIndex].m_position - decal.m_decalMatrix.rl) * reciprocalHeight)) + 0.5f;
+	}
+
+	const TVector& p0 = face.m_vertices[0].m_position;
+	const TVector& p1 = face.m_vertices[1].m_position;
+	const TVector& p2 = face.m_vertices[2].m_position;
+
+
+	TVector delta1 = p1 - p0;
+	TVector delta2 = p2 - p0;
 
 
 
 
 
 
+	float s1 = face.m_vertices[1].m_uv.x - face.m_vertices[0].m_uv.x;
+	float t1 = face.m_vertices[1].m_uv.y - face.m_vertices[0].m_uv.y;
+	float s2 = face.m_vertices[2].m_uv.x - face.m_vertices[0].m_uv.x;
+	float t2 = face.m_vertices[2].m_uv.y - face.m_vertices[0].m_uv.y;
 
 
+	float scale = 1.0 / (s1 * t2 - s2 * t1);
 
 
+	face.m_binormal = (delta1 * t2 - delta2 * t1) * scale;
 
+	face.m_tangent = (delta2 * s1 - delta1 * s2) * scale;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	face.m_tangent.Normalize();
+	face.m_binormal.Normalize();
 }
 
 
 
-TRndDecalInterface::DecalDataSet* DetermineDecalSet(TRndGeometry* geometry, TRndDecalInterface::TDecal& decal) // STUB: SHH 0x11104a40 // The map extent includes the file-static GetGeometryLightmap body at 0x11104ad0.
+
+
+
+
+
+TRndDecalInterface::DecalDataSet* DetermineDecalSet(TRndGeometry* geometry, TRndDecalInterface::TDecal& decal) // STUB: SHH 0x11104a40 // The map range includes GetGeometryLightmap and the inline frame still differs.
 {
 	TResource<TRndTexture> lightmap = GetGeometryLightmap(geometry);
 	TRndDecalInterface::DecalDataSet* pDecalSet = 0;
@@ -956,110 +956,110 @@ TRndDecalInterface::DecalDataSet* DetermineDecalSet(TRndGeometry* geometry, TRnd
 
 
 
-
-
 }
 
-
-
-bool ReadVertexComponentOffsets(DecalWorkData& workData, const TRndGeometry* geometry) // STUB: SHH 0x11104b50 // The decal work-data, clipping, or vertex emission path is incomplete.
+bool ReadVertexComponentOffsets(DecalWorkData& workData, const TRndGeometry* geometry) // FUNCTION: SHH 0x11104b50
 {
-	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	workData.numberOfStreams = geometry->GetNumVtxStreams();
+	if (workData.numberOfStreams > static_cast<int>(sizeof(workData.vertexSizes) / sizeof(workData.vertexSizes[0])))
+		return false;
+
+	for (int i = 0; i < workData.numberOfStreams; ++i)
+	{
+		workData.vertexSizes[i] = geometry->m_pVtxStreams[i].m_vtxSize;
+	}
+
+	for (int i = 0; i < workData.numberOfStreams; ++i)
+	{
+		workData.vPosition.offset = DecalWorkData::VertexDataSource::invalidOffset;
+		workData.vNormal.offset = DecalWorkData::VertexDataSource::invalidOffset;
+		workData.vAmbientColor.offset = DecalWorkData::VertexDataSource::invalidOffset;
+		workData.vAmbientVector.offset = DecalWorkData::VertexDataSource::invalidOffset;
+		workData.vLightmapUV.offset = DecalWorkData::VertexDataSource::invalidOffset;
+	}
+
+	const TRndVtxFormat* vertexFormat = geometry->GetVtxFormat();
+	int highestUVOrdinal = -1; // The original records the ordinal here without using it.
+
+	for (int i = 0; i < workData.numberOfStreams; ++i)
+	{
+		if (workData.vPosition.offset == DecalWorkData::VertexDataSource::invalidOffset)
+		{
+			workData.vPosition.streamIndex = i;
+			workData.vPosition.offset = vertexFormat->GetByteOffsetForUsage(RND_VTXATTRIBUTEUSAGE_POSITION, i, 0);
+		}
+
+		if (workData.vNormal.offset == DecalWorkData::VertexDataSource::invalidOffset)
+		{
+			workData.vNormal.streamIndex = i;
+			workData.vNormal.offset = vertexFormat->GetByteOffsetForUsage(RND_VTXATTRIBUTEUSAGE_NORMAL, i, 0);
+		}
+
+		if (workData.vAmbientColor.offset == DecalWorkData::VertexDataSource::invalidOffset)
+		{
+			workData.vAmbientColor.streamIndex = i;
+			workData.vAmbientColor.offset = vertexFormat->GetByteOffsetForUsage(RND_VTXATTRIBUTEUSAGE_COLOR, i, 1);
+		}
+
+		if (workData.vAmbientVector.offset == DecalWorkData::VertexDataSource::invalidOffset)
+		{
+			workData.vAmbientVector.streamIndex = i;
+			workData.vAmbientVector.offset = vertexFormat->GetByteOffsetForUsage(RND_VTXATTRIBUTEUSAGE_NORMAL, i, 1);
+		}
+
+		unsigned int uvOrdinal = 0;
+		unsigned int uvOffset = vertexFormat->GetByteOffsetForUsageLastOrdinal(RND_VTXATTRIBUTEUSAGE_TEXCOORD, uvOrdinal, i);
+		if (uvOffset != DecalWorkData::VertexDataSource::invalidOffset)
+		{
+			highestUVOrdinal = uvOrdinal;
+			workData.vLightmapUV.offset = uvOffset;
+			workData.vLightmapUV.streamIndex = i;
+		}
+	}
+
+	if (workData.vPosition.offset == DecalWorkData::VertexDataSource::invalidOffset)
+		return false;
+	if (workData.vNormal.offset == DecalWorkData::VertexDataSource::invalidOffset)
+		return false;
+	return true;
 }
 
 
 
-void ReadFaceVertexPositionsAndBases(const DecalWorkData& workData, WorkFace& face, unsigned char** vertexBuffers) // STUB: SHH 0x11104d80 // The decal work-data, clipping, or vertex emission path is incomplete.
+
+
+
+
+
+
+void ReadFaceVertexPositionsAndBases(const DecalWorkData& workData, WorkFace& face, unsigned char** vertexBuffers) // FUNCTION: SHH 0x11104d80
 {
+	for (int i = 0; i < workData.numberOfStreams; ++i)
+	{
+		face.m_vertexBases[i][0] = vertexBuffers[i] + face.m_indices[0] * workData.vertexSizes[i];
+		face.m_vertexBases[i][1] = vertexBuffers[i] + face.m_indices[1] * workData.vertexSizes[i];
+		face.m_vertexBases[i][2] = vertexBuffers[i] + face.m_indices[2] * workData.vertexSizes[i];
+	}
 
 
+	for (int i = 0; i < 3; ++i)
+	{
+		float* pOffset = reinterpret_cast<float*>(face.m_vertexBases[workData.vPosition.streamIndex][i] + workData.vPosition.offset);
+
+		face.m_vertices[i].m_position.x = pOffset[0];
+		face.m_vertices[i].m_position.y = pOffset[1];
+		face.m_vertices[i].m_position.z = pOffset[2];
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	face.m_faceNormal = (face.m_vertices[2].m_position - face.m_vertices[1].m_position) % (face.m_vertices[1].m_position - face.m_vertices[0].m_position);
+	face.m_faceNormal.Normalize();
 }
+
+
+
+
+
 
 
 bool AngleCullTriangle(const TRndDecalInterface::TDecal& decal, const WorkFace& face) // FUNCTION: SHH 0x11104f50
@@ -1070,49 +1070,49 @@ bool AngleCullTriangle(const TRndDecalInterface::TDecal& decal, const WorkFace& 
 		faceDotNormal = MAbs(faceDotNormal);
 	}
 	return faceDotNormal <= decal.m_surfaceNormalACosTolerance;
-
-
 }
-
-
-bool SphereCullTriangle(const DecalWorkData& workData, const WorkFace& face) // STUB: SHH 0x11105060 // The decal work-data, clipping, or vertex emission path is incomplete.
+bool SphereCullTriangle(const DecalWorkData& workData, const WorkFace& face) // FUNCTION: SHH 0x11105060
 {
-	return false;
+	TVector min;
+	TVector max;
 
 
 
 
+	min.x = Min3(face.m_vertices[0].m_position.x, face.m_vertices[1].m_position.x, face.m_vertices[2].m_position.x);
+	min.y = Min3(face.m_vertices[0].m_position.y, face.m_vertices[1].m_position.y, face.m_vertices[2].m_position.y);
+	min.z = Min3(face.m_vertices[0].m_position.z, face.m_vertices[1].m_position.z, face.m_vertices[2].m_position.z);
 
+	max.x = Max3(face.m_vertices[0].m_position.x, face.m_vertices[1].m_position.x, face.m_vertices[2].m_position.x);
+	max.y = Max3(face.m_vertices[0].m_position.y, face.m_vertices[1].m_position.y, face.m_vertices[2].m_position.y);
+	max.z = Max3(face.m_vertices[0].m_position.z, face.m_vertices[1].m_position.z, face.m_vertices[2].m_position.z);
 
+	TVector center = min;
+	center += max;
+	center /= 2.0f;
 
+	max -= min;
+	max /= 2.0f;
+	float radius = max.Length();
 
+	center -= workData.boundCenter;
+	float distanceSquared = center.LengthSquared();
 
+	radius += workData.boundRadius;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return distanceSquared > radius * radius;
 }
 
 
 
 
 
-void ReadFaceVertexComponents(const DecalWorkData& workData, WorkFace& face) // STUB: SHH 0x11105270 // The decal work-data, clipping, or vertex emission path is incomplete.
+
+
+
+
+
+void ReadFaceVertexComponents(const DecalWorkData& workData, WorkFace& face) // STUB: SHH 0x11105270 // Needs the vertex-format conversion paths for normals and ambient data.
 {
 
 
@@ -1312,7 +1312,7 @@ void ClipTriangles(const DecalWorkData& workData, const WorkFace& face, WorkFace
 }
 
 
-bool TRndDecalAgent::CalculateDecalVertexData(TRndDecalInterface::TDecal& decal) // STUB: SHH 0x11105cb0 // The decal work-data, clipping, or vertex emission path is incomplete.
+bool TRndDecalAgent::CalculateDecalVertexData(TRndDecalInterface::TDecal& decal) // STUB: SHH 0x11105cb0 // The clipping and per-geometry visibility traversal are unresolved.
 {
 	return false;
 
@@ -1775,7 +1775,7 @@ bool TRndDecalAgent::CalculateDecalVertexData(TRndDecalInterface::TDecal& decal)
 
 
 
-TRndImmGeometry* TRndDecalAgent::CreateImmGeometry(TRndDecalInterface::DecalDataSet& decalDataSet, TResource<TRndMaterial>) // STUB: SHH 0x11108b20 // The typed resource lookup, archive read, or streaming ownership path is incomplete.
+TRndImmGeometry* TRndDecalAgent::CreateImmGeometry(TRndDecalInterface::DecalDataSet& decalDataSet, TResource<TRndMaterial>) // STUB: SHH 0x11108b20 // Needs the immediate stream attribute writers and the material path.
 {
 	return 0;
 
@@ -1923,5 +1923,5 @@ TRndImmGeometry* TRndDecalAgent::CreateImmGeometry(TRndDecalInterface::DecalData
 // Additional functions owned by this object.
 // STUB: SHH 0x1110b5a0 ?SetHasBeenProcessed@TDecal@TRndDecalInterface@@QAEXXZ // The decal work-data, clipping, or vertex emission path is incomplete.
 // STUB: SHH 0x1110b6e0 ??ZTVector@@QAEAAU0@M@Z // The PC helper body and its original caller have not both been recovered.
-// STUB: SHH 0x1110bad0 ??0TRndImmPByte@@QAE@ABUTVector@@@Z // The PC helper body and its original caller have not both been recovered.
+
 // STUB: SHH 0x1110be20 ?SetAttribute@TRndImmStreamAPI@@QAEXW4TRndVtxAttributeUsage@@ABUTRndColor@@I@Z // The PC helper body and its original caller have not both been recovered.

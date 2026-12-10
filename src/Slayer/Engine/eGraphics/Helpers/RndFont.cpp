@@ -164,33 +164,33 @@ inline void TRndFont::TUnicodeMap::RemapLowerToUpperCase() // STUB: SHH 0x10fdf2
 
 
 
-
-
-
-
-
-
-inline const TRndFont::TUnicodeMap* TUnicodeMapFactory::CreateUnicodeMap(int numChars) // STUB: SHH 0x10fdef60 // Instructions agree; retail allocates the map[i] reference temp before the new-expression and Length temps.
+inline const TRndFont::TUnicodeMap* TUnicodeMapFactory::CreateUnicodeMap(int numChars) // FUNCTION: SHH 0x10fdef60
 {
-	for (int i = 0, numMaps = m_maps.Length(); i != numMaps; ++i)
+	for (int i = 0, end = m_maps.Length(); i != end; ++i)
 	{
-		TRndFont::TUnicodeMap* pMap = m_maps.At(i);
-		const TArray<TUnicodeMapRec>& mapEntries = pMap->m_map;
-		if (mapEntries.Length() != numChars)
+		TRndFont::TUnicodeMap& map = *m_maps.At(i);
+		const TArray<TUnicodeMapRec>& m = map.m_map;
+		if (m.Length() != numChars)
 			continue;
+
 		int j;
 		for (j = 0; j < numChars; ++j)
-			if (mapEntries[i].unicode != j + ' ') // the original compares entry i, not j
+		{
+			const TUnicodeMapRec& r = m[i]; // The original tests the map index in each iteration.
+			if (r.unicode != j + ' ')
 				break;
+		}
 		if (j != numChars)
 			continue;
-		++pMap->m_refCounter;
-		return pMap;
+		++map.m_refCounter;
+		return &map;
 	}
 	TRndFont::TUnicodeMap* newMap = new TRndFont::TUnicodeMap(numChars);
 	m_maps.Add(newMap);
 	return newMap;
 }
+
+
 
 
 inline void TUnicodeMapFactory::DestroyUnicodeMap(const TRndFont::TUnicodeMap* map) // FUNCTION: SHH 0x10fdf600
@@ -513,7 +513,7 @@ void TRndFont::LoadSelectDefault() // FUNCTION: SHH 0x10fddae0
 
 
 #include "../../../StdGlobal/EGInterface.h"
-bool TRndFont::SetFont(void* fontHandle) // STUB: SHH 0x10fddaf0
+bool TRndFont::SetFont(void* fontHandle) // STUB: SHH 0x10fddaf0 // The material setup temporary and assert line still differ.
 {
 	if (fontHandle)
 	{
@@ -940,7 +940,7 @@ template void TArray<TCharCoords>::OnHeapSwitch();
 template void TArray<TCharCoords>::OnHeapReset();
 // FUNCTION: SHH 0x10fe11a0 ?Add@?$TArray@UTCharCoords@@@@QAEHABUTCharCoords@@@Z
 template int TArray<TCharCoords>::Add(const TCharCoords&);
-// STUB: SHH 0x10fe1880 // The immediate texture override helper and font render call path are incomplete. ?SetTextureOverride@TRndImm@@SAXAAU?$TResource@UTRndTexture@@@@@Z
+// STUB: SHH 0x10fe1880 // The font wrappers need the retail frame reservation when this inline body is present. ?SetTextureOverride@TRndImm@@SAXAAU?$TResource@UTRndTexture@@@@@Z
 // STUB: SHH 0x10fe19a0 // The font material initialization site that emits this texture-hint virtual is incomplete. ?Duplicate@TRndVisualHint@@UAEPAU1@XZ
 // STUB: SHH 0x10fe1a00 // The font material initialization site that emits this texture-hint virtual is incomplete. ?Duplicate@TRndVisualHintP_Texture@@UAEPAUTRndVisualHint@@XZ
 // STUB: SHH 0x10fe1ab0 // The font material initialization site that emits this texture-hint virtual is incomplete. ?Duplicate@TRndVisualHintT_Texture@@UAEPAUTRndVisualHint@@XZ

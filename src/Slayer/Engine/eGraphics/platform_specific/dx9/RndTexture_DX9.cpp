@@ -806,7 +806,7 @@ void TRndTexture::SaveToTGA(const char* fileName) // FUNCTION: SHH 0x1116a550
 
 
 
-void TRndTexture::ReAllocate(unsigned short width, unsigned short height) // STUB: SHH 0x1116aef0 // Bytes equal; the local slot order differs because the PC local names are not recorded.
+void TRndTexture::ReAllocate(unsigned short width, unsigned short height) // FUNCTION: SHH 0x1116aef0
 {
 	static bool bCreateTargetWarned = true;
 	static bool bCreateDepthWarned = true;
@@ -870,23 +870,23 @@ void TRndTexture::ReAllocate(unsigned short width, unsigned short height) // STU
 	TCriticalSectionLocker locker(TCriticalSection::StdCriticalSection(STD_CRITSEC_unk16));
 	if (usageFlags & (RND_TEXTUREUSAGE_RENDERTARGET | RND_TEXTUREUSAGE_TEXTURE))
 	{
-		unsigned int usage = 0;
+		unsigned int d3dUsage = 0;
 		D3DPOOL pool = D3DPOOL_DEFAULT;
 		if ((usageFlags & 0x4007) == RND_TEXTUREUSAGE_TEXTURE)
 		{
 			if (!(usageFlags & 0x400))
 				pool = D3DPOOL_MANAGED;
 			else
-				usage = D3DUSAGE_DYNAMIC;
+				d3dUsage = D3DUSAGE_DYNAMIC;
 		}
 		if (usageFlags & RND_TEXTUREUSAGE_RENDERTARGET)
 		{
-			usage |= D3DUSAGE_RENDERTARGET;
+			d3dUsage |= D3DUSAGE_RENDERTARGET;
 			ppSurface = &m_platformSpecific.m_pDX9ColorSurfaceHandle;
 		}
 		else if (usageFlags & RND_TEXTUREUSAGE_DEPTHBUFFER)
 		{
-			usage |= D3DUSAGE_DEPTHSTENCIL;
+			d3dUsage |= D3DUSAGE_DEPTHSTENCIL;
 			usageFlags &= ~RND_TEXTUREUSAGE_DEPTHBUFFER;
 			ppSurface = &m_platformSpecific.m_pDX9DepthSurfaceHandle;
 		}
@@ -898,13 +898,13 @@ void TRndTexture::ReAllocate(unsigned short width, unsigned short height) // STU
 		{
 		case ST_TEXTUREDIMENSION_1D:
 		case ST_TEXTUREDIMENSION_2D:
-			result = gpD3DDevice->CreateTexture(width, height, m_numMipmaps, usage, format, pool, reinterpret_cast<IDirect3DTexture9**>(m_platformSpecific.m_pDX9Handle), 0);
+			result = gpD3DDevice->CreateTexture(width, height, m_numMipmaps, d3dUsage, format, pool, reinterpret_cast<IDirect3DTexture9**>(m_platformSpecific.m_pDX9Handle), 0);
 			break;
 		case ST_TEXTUREDIMENSION_3D:
-			result = gpD3DDevice->CreateVolumeTexture(width, height, m_depth, m_numMipmaps, usage, format, pool, reinterpret_cast<IDirect3DVolumeTexture9**>(m_platformSpecific.m_pDX9Handle), 0);
+			result = gpD3DDevice->CreateVolumeTexture(width, height, m_depth, m_numMipmaps, d3dUsage, format, pool, reinterpret_cast<IDirect3DVolumeTexture9**>(m_platformSpecific.m_pDX9Handle), 0);
 			break;
 		case ST_TEXTUREDIMENSION_CUBE:
-			result = gpD3DDevice->CreateCubeTexture(width, m_numMipmaps, usage, format, pool, reinterpret_cast<IDirect3DCubeTexture9**>(m_platformSpecific.m_pDX9Handle), 0);
+			result = gpD3DDevice->CreateCubeTexture(width, m_numMipmaps, d3dUsage, format, pool, reinterpret_cast<IDirect3DCubeTexture9**>(m_platformSpecific.m_pDX9Handle), 0);
 			break;
 		}
 		if (result != D3D_OK)
