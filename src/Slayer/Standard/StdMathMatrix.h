@@ -65,7 +65,7 @@ inline TMatrix4 TMatrix4::operator*(const TMatrix4& mat) const
 	return result;
 }
 
-inline TMatrix4& TMatrix4::operator*=(const TMatrix4& p)
+__forceinline TMatrix4& TMatrix4::operator*=(const TMatrix4& p)
 {
 	TMatrix4 tmp(*this);
 	Matrix4Mul(this, &tmp, &p);
