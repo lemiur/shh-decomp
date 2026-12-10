@@ -95,7 +95,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioSample::LoadAsStdFile() // FUNCTION: SHH 0x
 }
 
 
-StdAudio::SA_ERROR StdAudio::StdAudioSample::LoadAsResource() // STUB: SHH 0x10c5b560 // Retail stores GetResource(TFileName, type)'s result before ~TIDString (same blocker as IAlex::LoadSecondaryModel).
+StdAudio::SA_ERROR StdAudio::StdAudioSample::LoadAsResource() // FUNCTION: SHH 0x10c5b560
 {
 	if (m_pContext->GetFileAccessMethod() == SA_USING_RESOURCE_MANAGER)
 	{
@@ -123,7 +123,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioSample::LoadAsResource() // STUB: SHH 0x10c
 		if (IStandard->base.pIF->pRes && IStandard->base.pIF->pRes->IsPreCaching())
 			IStandard->base.pIF->pRes->PreCache(tfnSampleFileIn, RESOURCETYPE_OGG_VORBIS, 0);
 
-		m_rSampleMemory.m_pResBase = IStandard->base.pIF->pRes->GetResource(tfnSampleFileIn, RESOURCETYPE_OGG_VORBIS);
+		IStandard->base.pIF->pRes->GetResource(m_rSampleMemory, tfnSampleFileIn, RESOURCETYPE_OGG_VORBIS);
 		IStandard->base.pIF->pRes->Lock(tfnSampleFileIn, RESOURCETYPE_OGG_VORBIS, 0);
 		Mem_PopCategory("StdAudioSample resource");
 

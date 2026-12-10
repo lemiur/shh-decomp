@@ -423,7 +423,25 @@ bool TGameManager::CloseThreads() // FUNCTION: SHH 0x10f6a120
 	StdFile::ShutdownAsyncDiscAccessThread();
 	return true;
 }
-// STUB: SHH 0x10f6a570 ??0TDynamicParams@@IAE@XZ // PC parameter layout and initialization remain open.
-// STUB: SHH 0x10f6a620 ??0TStaticParams@@QAE@XZ // PC parameter layout and initialization remain open.
-// STUB: SHH 0x10f6ab50 ??1TStaticParams@@QAE@XZ // PC member lifetimes depend on the parameter layout.
+TDynamicParams::TDynamicParams() // FUNCTION: SHH 0x10f6a570
+{
+	Defaults();
+}
+TStaticParams::TStaticParams() // FUNCTION: SHH 0x10f6a620
+	: pMathLib(0), pDataShare(0)
+{
+	pVersion_Name = 0;
+	pVersion_SubString = 0;
+	version_major = 1;
+	version_minor = 0;
+	movie_firstTime = false;
+	bEnterButtonIsX = true;
+	for (int i = 0; i < WARNING_Count; ++i)
+		warnCategories[i] = true;
+	strRenderDriver.Set("D3D");
+	streamingMemoryScale = 2.4f;
+}
+TStaticParams::~TStaticParams() // FUNCTION: SHH 0x10f6ab50
+{
+}
 // FUNCTION: SHH 0x10f6aed0 ??_GTDynamicParams@@IAEPAXI@Z

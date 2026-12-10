@@ -38,7 +38,7 @@ namespace
 	// GLOBAL: SHH 0x11df4c30
 	unsigned char s_debugKeys[MAX_INPUT_FRAMES];
 }
-void L_RemapControllers(TIF_Input_Implement* lpInput) // STUB: SHH 0x10f48cf0
+void L_RemapControllers(TIF_Input_Implement* lpInput) // STUB: SHH 0x10f48cf0 // Controller remapping still differs in enumeration and fallback control flow.
 {
 	HKEY hKey = 0;
 	if (RegOpenKeyExA(HKEY_CURRENT_USER, "SOFTWARE\\Konami\\Silent Hill Homecoming\\1.0", 0, KEY_READ, &hKey) == ERROR_SUCCESS)
@@ -278,7 +278,7 @@ TIF_Input_Implement::~TIF_Input_Implement() // FUNCTION: SHH 0x10f49220 // Verif
 
 
 
-bool TIF_Input_Implement::CreateController(const DIDEVICEINSTANCEA* lpddi) // STUB: SHH 0x10f492d0 // Verify the allocator and DirectInput referents for the enumeration callback.
+bool TIF_Input_Implement::CreateController(const DIDEVICEINSTANCEA* lpddi) // STUB: SHH 0x10f492d0 // Controller creation still differs in device setup and failure handling.
 {
 	if (m_nControllers < XUSER_MAX_COUNT)
 	{
@@ -583,11 +583,11 @@ TInputDeviceKeyboard::TInputDeviceKeyboard(unsigned char bDevID, TIF_Input_Imple
 	m_dStates.SetLength(MAX_NUM_KEYS, TObjectState());
 }
 
-void TInputDeviceKeyboard::UpdateState(TInputFrame* lpFrame) // STUB: SHH 0x10f4a400 // Verify the inline array access and key update.
+void TInputDeviceKeyboard::UpdateState(TInputFrame* lpFrame) // FUNCTION: SHH 0x10f4a400
 {
 	for (int i = 0; i < m_dStates.Length(); ++i)
 	{
-		m_dStates[i].Update(lpFrame->m_rgdEvents[m_device][m_bDevID].IsKeyDown(static_cast<unsigned char>(i)));
+		m_dStates[i].Update(lpFrame->m_rgdEvents[m_device][m_bDevID].IsKeyDown(static_cast<unsigned char>(i)) != 0);
 	}
 }
 
@@ -610,7 +610,7 @@ bool TInputDeviceKeyboard::CanUnblock(TInputData& data) // FUNCTION: SHH 0x10f4a
 	return true;
 }
 
-bool TInputDeviceKeyboard::Poll() // STUB: SHH 0x10f4a5e0 // Verify the event and debug-key queue referents.
+bool TInputDeviceKeyboard::Poll() // STUB: SHH 0x10f4a5e0 // The debug-key storage referents and event-frame slots still differ.
 {
 	if (!TInputDevice_DI::Poll())
 		return false;
@@ -670,17 +670,17 @@ TInputDeviceMouse::TInputDeviceMouse(unsigned char bDevID, TIF_Input_Implement* 
 	m_dStates.SetLength(MOUSE_AXES + MOUSE_BUTTONS, TObjectState());
 }
 
-void TInputDeviceMouse::UpdateState(TInputFrame* lpFrame) // STUB: SHH 0x10f4a900 // Verify the inlined axis and button state updates.
+void TInputDeviceMouse::UpdateState(TInputFrame* lpFrame) // STUB: SHH 0x10f4a900 // The inlined state updates still reserve an extra four-byte slot.
 {
-	const TInputData& data = lpFrame->m_rgdEvents[m_device][m_bDevID];
+	TInputData& data = lpFrame->m_rgdEvents[m_device][m_bDevID];
 	m_dStates[0].Update(static_cast<float>(data.MOUSE.lAxisX));
 	m_dStates[1].Update(static_cast<float>(data.MOUSE.lAxisY));
 	m_dStates[2].Update(static_cast<float>(data.MOUSE.lAxisZ));
 
 	for (int i = MOUSE_AXES; i < m_dStates.Length(); ++i)
 	{
-		const bool bDown = (data.MOUSE.ulButtons & (1 << (i - MOUSE_AXES))) != 0;
-		m_dStates[i].Update(bDown);
+		m_dStates.At(i).Update((data.MOUSE.ulButtons & (1 << (i - MOUSE_AXES))) != 0);
+
 	}
 }
 
@@ -762,7 +762,19 @@ bool TInputDeviceController::EnumAxes(const DIDEVICEOBJECTINSTANCEA* lpddoi) // 
 	return true;
 }
 
-// STUB: SHH 0x10f4ae60 ?UpdateState@TInputDeviceController@@UAEXPAUTInputFrame@@@Z // Recover axis-to-event mapping and button state updates.
+void TInputDeviceController::UpdateState(TInputFrame* lpFrame) // STUB: SHH 0x10f4ae60 // Recover the Joy accessors and final inlined state update.
+{
+	const TInputData& data = lpFrame->m_rgdEvents[m_device][m_bDevID];
+	m_dStates.At(0).Update(TInputData::MapChar(data.CONTROLLER.m_rJoyLX));
+	m_dStates.At(1).Update(TInputData::MapChar(data.CONTROLLER.m_rJoyLY));
+	m_dStates.At(2).Update(TInputData::MapChar(data.CONTROLLER.m_rJoyLZ));
+	m_dStates.At(3).Update(TInputData::MapChar(data.CONTROLLER.m_rJoyRX));
+	m_dStates.At(4).Update(TInputData::MapChar(data.CONTROLLER.m_rJoyRY));
+	m_dStates.At(5).Update(TInputData::MapChar(data.CONTROLLER.m_rJoyRZ));
+
+	for (int i = CONTROLLER_AXES; i < m_dStates.Length(); ++i)
+		m_dStates.At(i).Update(data.GetControllerButtonValue(i - CONTROLLER_AXES));
+}
 
 TObjectState* TInputDeviceController::GetObjectState(INPUT_OBJECT object, unsigned int ulIdentifier) // FUNCTION: SHH 0x10f4b2d0 // Verify the array accessor expansion.
 {
@@ -789,7 +801,7 @@ bool TInputDeviceController::CanUnblock(TInputData& data) // FUNCTION: SHH 0x10f
 	return true;
 }
 
-bool TInputDeviceController::Poll() // STUB: SHH 0x10f4b390
+bool TInputDeviceController::Poll() // STUB: SHH 0x10f4b390 // The axis normalization frame and local slots still differ.
 {
 	DIJOYSTATE diJoyState;
 	MemSet(&diJoyState, 0, sizeof(diJoyState));

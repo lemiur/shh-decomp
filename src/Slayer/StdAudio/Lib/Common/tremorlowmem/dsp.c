@@ -178,8 +178,8 @@ static int ilog(ogg_uint32_t v){
   return(ret);
 }
 
-// open, parked: retail reads a field at +0x1c where this revision reads +0x20 and returns OV_EBADPACKET on a null pointer; the lowmem revisions do not have that path
-int vorbis_dsp_synthesis(vorbis_dsp_state *vd,ogg_packet *op,int decodep){ // STUB: SHH 0x10c67a10
+/* Require a work buffer for each channel before shifting the previous block. */
+int vorbis_dsp_synthesis(vorbis_dsp_state *vd,ogg_packet *op,int decodep){ // FUNCTION: SHH 0x10c67a10
   vorbis_info          *vi=vd->vi;
   codec_setup_info     *ci=(codec_setup_info *)vi->codec_setup;
   int                   mode,i;
@@ -199,8 +199,10 @@ int vorbis_dsp_synthesis(vorbis_dsp_state *vd,ogg_packet *op,int decodep){ // ST
   /* shift information we still need from last window */
   vd->lW=vd->W;
   vd->W=ci->mode_param[mode].blockflag;
-  for(i=0;i<vi->channels;i++)
+  for(i=0;i<vi->channels;i++){
+    if(!vd->work[i]) return OV_EBADPACKET;
     mdct_shift_right(ci->blocksizes[vd->lW],vd->work[i],vd->mdctright[i]);
+  }
   
   if(vd->W){
     int temp;

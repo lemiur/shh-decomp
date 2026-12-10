@@ -1,7 +1,7 @@
 #include "StdHashMulti.h"
 #include "StdAudioContext.h"
-#include <TXMLPropertyFormatter.hpp>
-#include <StdDynArray.h>
+#include <slayer/standard/TXMLPropertyFormatter.hpp>
+#include <StdDynArray.hpp>
 #include "StdAudioEvent.h"
 #include "StdAudioEventPool.h"
 #include "StdAudioFactory.h"
@@ -19,7 +19,7 @@ using namespace StdAudio;
 // include: c:\slayer\pc\slayer\stdaudio
 // GLOBAL: SHH 0x11b7bfc0
 StdAudioContext* StdAudio::g_pDefaultStdAudioContext;
-
+// include: c:\slayer\pc
 namespace {
 const int CONTEXT_ID = 0xFF00;
 const int FIRST_DYNAMIC_ID = 0x11F00;
@@ -467,7 +467,7 @@ SA_ERROR StdAudioContext::ScheduleIDForRemoval(int id) // FUNCTION: SHH 0x10c2a3
 
 
 
-SA_ERROR StdAudioContext::ExecutePendingRemovals() // STUB: SHH 0x10c2a720 // 1359/1359 (97.9%): 1-step register rotation (edx vs eax) at 0x042b after loop.
+SA_ERROR StdAudioContext::ExecutePendingRemovals() // STUB: SHH 0x10c2a720 // Register allocation diverges in the removal-count diagnostic after compaction.
 {
 	if (!m_pgPendingRemovals)
 	{
@@ -1116,49 +1116,49 @@ void StdAudioContext::FillPtrArray(StdAudioArray<StdAudioItem*>& itemList) // FU
 }
 
 
-void StdAudioContext::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10c2bc80 // Recover formatter instance-list calls and the group pointer-array temporaries.
+void StdAudioContext::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c2bc80
 {
 	Halt();
-	unsigned int nOldLength = LengthLockless();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	// R36: The retail build retains the pre-serialization bookkeeping as dead stores.
+	int nOriginalGroupLength = LengthLockless();
+	int nItems = nOriginalGroupLength;
 	StdAudioItem::XML_Serialize(f);
+
 	f.XML_Attr("NextAvailableID", reinterpret_cast<unsigned int&>(m_NextAvailableId));
+
+	StdAudioItem* pCurrentItem = 0;
 	TArray<StdAudioItem*> arrayOfOne;
 	TArray<StdAudioItem*> itemList;
+
 	StdAudioArray<StdAudioItem*> itemArray;
 	if (!f.XML_IsReading())
 	{
 		FillPtrArray(itemArray);
 		itemArray.ToTArray(itemList);
 	}
+
+
+
 	f.XML_ElementInstanceList(StdAudioController(), itemList, 0x100000);
+
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1270,7 +1270,7 @@ SA_ERROR StdAudioContext::Save(StdAudioString name) // FUNCTION: SHH 0x10c2be90
 // FUNCTION: SHH 0x10c2d870 ?Find@?$THashMulti@H@@QBEPAU?$THashNodeMulti@H@@I@Z
 // FUNCTION: SHH 0x10c2d910 ?Insert@?$THashMulti@H@@QAEXIH@Z
 // FUNCTION: SHH 0x10c2d9d0 ?GetNextWithKey@?$THashNodeMulti@H@@QAEPAU1@I@Z
-// STUB: SHH 0x10c2da20 ??$XML_ElementInstanceList@UStdAudioItem@StdAudio@@UStdAudioController@2@@TXMLPropertyFormatter@@QAEXABUStdAudioController@StdAudio@@AAU?$TArray@PAUStdAudioItem@StdAudio@@@@H@Z // Recover the formatter's text and binary instance-list delegation.
+// FUNCTION: SHH 0x10c2da20 ??$XML_ElementInstanceList@UStdAudioItem@StdAudio@@UStdAudioController@2@@TXMLPropertyFormatter@@QAEXABUStdAudioController@StdAudio@@AAU?$TArray@PAUStdAudioItem@StdAudio@@@@H@Z
 // FUNCTION: SHH 0x10c2db80 ?GetNewNode@?$THashMulti@PAUStdAudioItem@StdAudio@@@@AAEPAU?$THashNodeMulti@PAUStdAudioItem@StdAudio@@@@XZ
 // FUNCTION: SHH 0x10c2dc30 ?Find@?$THashMulti@PAUStdAudioItem@StdAudio@@@@QBEPAU?$THashNodeMulti@PAUStdAudioItem@StdAudio@@@@IPAUStdAudioItem@StdAudio@@@Z
 // FUNCTION: SHH 0x10c2dce0 ?Remove@?$THashMulti@PAUStdAudioItem@StdAudio@@@@QAEXPAU?$THashNodeMulti@PAUStdAudioItem@StdAudio@@@@@Z
@@ -1279,8 +1279,8 @@ SA_ERROR StdAudioContext::Save(StdAudioString name) // FUNCTION: SHH 0x10c2be90
 // FUNCTION: SHH 0x10c2e060 ?Remove@?$THashMulti@H@@QAEXPAU?$THashNodeMulti@H@@@Z
 // FUNCTION: SHH 0x10c2e280 ??$XML_ElementInstanceList@UStdAudioItem@StdAudio@@UStdAudioController@2@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUStdAudioController@StdAudio@@AAU?$TArray@PAUStdAudioItem@StdAudio@@@@H@Z // Recover text-reader instance-list element traversal.
 // FUNCTION: SHH 0x10c2e370 ??$XML_ElementInstanceList@UStdAudioItem@StdAudio@@UStdAudioController@2@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUStdAudioController@StdAudio@@AAU?$TArray@PAUStdAudioItem@StdAudio@@@@H@Z // Recover binary-reader instance-list count and object construction.
-// STUB: SHH 0x10c2e490 ??$XML_ElementInstanceList@UStdAudioItem@StdAudio@@UStdAudioController@2@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUStdAudioController@StdAudio@@AAU?$TArray@PAUStdAudioItem@StdAudio@@@@H@Z // Recover text-writer instance-list node and name serialization.
-// STUB: SHH 0x10c2e690 ??$XML_ElementInstanceList@UStdAudioItem@StdAudio@@UStdAudioController@2@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUStdAudioController@StdAudio@@AAU?$TArray@PAUStdAudioItem@StdAudio@@@@H@Z // Recover binary-writer instance-list count and object serialization.
+// FUNCTION: SHH 0x10c2e490 ??$XML_ElementInstanceList@UStdAudioItem@StdAudio@@UStdAudioController@2@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUStdAudioController@StdAudio@@AAU?$TArray@PAUStdAudioItem@StdAudio@@@@H@Z
+// FUNCTION: SHH 0x10c2e690 ??$XML_ElementInstanceList@UStdAudioItem@StdAudio@@UStdAudioController@2@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUStdAudioController@StdAudio@@AAU?$TArray@PAUStdAudioItem@StdAudio@@@@H@Z
 // FUNCTION: SHH 0x10c2e7c0 ?FreeNode@?$THashMulti@PAUStdAudioItem@StdAudio@@@@AAEXPAU?$THashNodeMulti@PAUStdAudioItem@StdAudio@@@@@Z
 // FUNCTION: SHH 0x10c2e860 ?Clear@?$THashMulti@PAUStdAudioItem@StdAudio@@@@QAEXXZ
 // FUNCTION: SHH 0x10c2e910 ?FreeNode@?$THashMulti@H@@AAEXPAU?$THashNodeMulti@H@@@Z

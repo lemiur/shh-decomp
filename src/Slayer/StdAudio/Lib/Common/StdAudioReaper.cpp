@@ -86,11 +86,11 @@ StdAudio::SA_ERROR StdAudio::StdAudioReaper::ProcessEvents() // FUNCTION: SHH 0x
 
 
 
-StdAudio::SA_ERROR StdAudio::StdAudioReaper::ProcessEvent(StdAudio::StdAudioEvent* pCurrentEvent) // STUB: SHH 0x10c57630 // retail frame 0x68 against 0x5c: 12 more bytes (an 8-byte slot at [ebp-0x1c] and one near [ebp-0x34]) that no visible statement uses
+StdAudio::SA_ERROR StdAudio::StdAudioReaper::ProcessEvent(StdAudio::StdAudioEvent* pCurrentEvent) // STUB: SHH 0x10c57630 // The inline lock retry and optional timing state still leave a 12-byte frame difference.
 {
 
-
-
+	StdAudioItem* pItemToDestroy;
+	int idItemToDestroy;
 	switch (pCurrentEvent->m_EventType)
 	{
 
@@ -99,12 +99,12 @@ StdAudio::SA_ERROR StdAudio::StdAudioReaper::ProcessEvent(StdAudio::StdAudioEven
 		{
 			StdAudioClock clock;
 
-			float fStart = clock.Get();
-			int idToDestroy = pCurrentEvent->m_idParameter;
+			float fStartTime = clock.Get(); // The original retains the timing read with capture disabled.
+			idItemToDestroy = pCurrentEvent->m_idParameter;
 
-			StdAudioItem* pItem = m_pContext->LockTurn<StdAudioItem>(idToDestroy);
-			if (IsError(pItem)) {
-				STDAUDIO_DEBUG(TString("Could not lock item %d for destruction", idToDestroy).GetBufPtr());
+			pItemToDestroy = m_pContext->LockTurn<StdAudioItem>(idItemToDestroy);
+			if (IsError(pItemToDestroy)) {
+				STDAUDIO_DEBUG(TString("Could not lock item %d for destruction", idItemToDestroy).GetBufPtr());
 				return StdAudioProcess::ProcessEvent(pCurrentEvent);
 			}
 
@@ -123,7 +123,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioReaper::ProcessEvent(StdAudio::StdAudioEven
 
 
 
-			bool bDestroyed = false;
+			bool bCapturing = false;
 
 
 
@@ -145,7 +145,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioReaper::ProcessEvent(StdAudio::StdAudioEven
 
 
 
-			delete pItem;
+			delete pItemToDestroy;
 		}
 		break;
 	}
