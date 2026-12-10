@@ -866,7 +866,7 @@ inline void TRndConcatBatch::AddMaterialAndGeometry(TRndMaterial* pMaterial, TRn
 }
 
 
-void TRndSortingAgent::AddConcatenatedGeometry(TRndMaterial* pMaterial, TRndRenderable* pRenderable, TRndGeometry* pGeometry) // FUNCTION: SHH 0x1113f2d0
+inline void TRndSortingAgent::AddConcatenatedGeometry(TRndMaterial* pMaterial, TRndRenderable* pRenderable, TRndGeometry* pGeometry) // FUNCTION: SHH 0x1113f2d0
 {
 	const TRndDynamicRenderable* pTransformParent = pRenderable->m_pTransformParent;
 	if (pTransformParent != m_concatenationData.m_pTransformParent || m_concatenationData.m_currentVertexBuffer != pGeometry->m_pVtxStreams[0].m_pVertexBuffer)
@@ -883,7 +883,7 @@ void TRndSortingAgent::AddConcatenatedGeometry(TRndMaterial* pMaterial, TRndRend
 }
 
 
-void TRndSortingAgent::ProcessConcatenatedGeometry(TRndMaterial* pMaterial, TRndRenderable* pRenderable, TRndGeometry* pGeometry, TRndSceneList* pRenderListTranslucent) // STUB: SHH 0x1113f1a0 // Body matches retail instructions; retail frame is 0x30 bytes larger (0x34 vs 0x04).
+void TRndSortingAgent::ProcessConcatenatedGeometry(TRndMaterial* pMaterial, TRndRenderable* pRenderable, TRndGeometry* pGeometry, TRndSceneList* pRenderListTranslucent) // FUNCTION: SHH 0x1113f1a0
 {
 	if ((m_executionHintFlags & 0x8000) && !pMaterial->PreProcessVisualHints(pRenderable))
 	{

@@ -119,6 +119,7 @@ public:
 	void Remove(eRndVisualHintType hintType);
 	void Remove(TRndVisualHint*);
 	TRndVisualHintQueue& GetQueue(eRndVisualHintLife lifeSpan);
+	TRndVisualHint* GetTemporaryHintHead() const { return m_hintQueue[RND_VISUALHINTLIFE_TEMPORARY].m_pNext; }
 	void OnMapUnload();
 	static void BeginFrame();
 	static void EndFrame();

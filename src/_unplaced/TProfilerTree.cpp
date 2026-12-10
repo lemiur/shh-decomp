@@ -69,11 +69,16 @@ void TProfilerTreeDescription::CleanUp() // FUNCTION: SHH 0x10cbfde0
 		pDescription->m_dInstances.Purge();
 }
 
-void TProfilerTreeDescription::UpdateProfilerInstanceCache() // STUB: SHH 0x10cbfe40 // retail keeps the parent description pointer at [ebp-0x24], after the new-expression temps; every local, block and inline form puts it ahead of them
+static inline TProfilerInstance* GetParentProfilerInstance()
+{
+	TProfilerDescription* pParentDescription = IStandard->base.unk68();
+	return pParentDescription ? pParentDescription->m_pCurrentInstance : 0;
+}
+
+void TProfilerTreeDescription::UpdateProfilerInstanceCache() // FUNCTION: SHH 0x10cbfe40
 {
 	TProfilerInstance* pInstance = 0;
-	TProfilerDescription* pParentDescription = IStandard->base.unk68();
-	TProfilerInstance* pParent = pParentDescription ? pParentDescription->m_pCurrentInstance : 0;
+	TProfilerInstance* pParent = GetParentProfilerInstance();
 	THash<TProfilerInstance*>::iterator it = m_dInstances.FindItem((unsigned int)pParent);
 	if (it == m_dInstances.end())
 	{

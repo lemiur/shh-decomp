@@ -296,7 +296,17 @@ void TRndVtxFormat::DeletePlatformSpecific() // FUNCTION: SHH 0x11167bc0
 
 
 
-unsigned int TRndVtxFormat::SwapVertexStreamEndian(void* streamVx) // STUB: SHH 0x11167bf0 // The declaration-type branches require the original typed byte-swap helpers.
+static inline void SwapVertexDwordEndian(unsigned char* p)
+{
+	unsigned char byte = p[0];
+	p[0] = p[3];
+	p[3] = byte;
+	byte = p[1];
+	p[1] = p[2];
+	p[2] = byte;
+}
+
+unsigned int TRndVtxFormat::SwapVertexStreamEndian(void* streamVx) // FUNCTION: SHH 0x11167bf0
 {
 	unsigned char* pData = static_cast<unsigned char*>(streamVx);
 	for (unsigned short i = 0; i < m_numVtxAttributes; ++i)
@@ -329,41 +339,44 @@ unsigned int TRndVtxFormat::SwapVertexStreamEndian(void* streamVx) // STUB: SHH 
 		}
 		case D3DDECLTYPE_FLOAT1:
 		{
-			unsigned int* p = reinterpret_cast<unsigned int*>(pData);
-			SwapEndian(*p);
+			unsigned char* p = pData;
+			SwapVertexDwordEndian(p);
 			pData += 4;
 			break;
 		}
 		case D3DDECLTYPE_FLOAT2:
 		{
-			unsigned int* p = reinterpret_cast<unsigned int*>(pData);
-			SwapEndian(*p++);
-			SwapEndian(*p);
+			unsigned char* p = pData;
+			SwapVertexDwordEndian(p); p += 4;
+			SwapVertexDwordEndian(p);
 			pData += 8;
 			break;
 		}
 		case D3DDECLTYPE_FLOAT3:
 		{
-			unsigned int* p = reinterpret_cast<unsigned int*>(pData);
-			SwapEndian(*p++);
-			SwapEndian(*p++);
-			SwapEndian(*p);
+			unsigned char* p = pData;
+			SwapVertexDwordEndian(p); p += 4;
+			SwapVertexDwordEndian(p); p += 4;
+			SwapVertexDwordEndian(p);
 			pData += 12;
 			break;
 		}
 		case D3DDECLTYPE_FLOAT4:
 		{
-			unsigned int* p = reinterpret_cast<unsigned int*>(pData);
-			SwapEndian(*p++);
-			SwapEndian(*p++);
-			SwapEndian(*p++);
-			SwapEndian(*p);
+			unsigned char* p = pData;
+			SwapVertexDwordEndian(p); p += 4;
+			SwapVertexDwordEndian(p); p += 4;
+			SwapVertexDwordEndian(p); p += 4;
+			SwapVertexDwordEndian(p);
 			pData += 16;
 			break;
 		}
 		case D3DDECLTYPE_UBYTE4:
-			if (usage == D3DDECLUSAGE_COLOR)
-				SwapEndian(*reinterpret_cast<unsigned int*>(pData));
+			if (usage == D3DDECLUSAGE_COLOR || usage == D3DDECLUSAGE_NORMAL || usage == D3DDECLUSAGE_TANGENT || usage == D3DDECLUSAGE_BINORMAL)
+			{
+				unsigned char* p = pData;
+				SwapVertexDwordEndian(p);
+			}
 			pData += 4;
 			break;
 		case D3DDECLTYPE_SHORT2:
@@ -385,9 +398,12 @@ unsigned int TRndVtxFormat::SwapVertexStreamEndian(void* streamVx) // STUB: SHH 
 			break;
 		}
 		case D3DDECLTYPE_D3DCOLOR:
-			SwapEndian(*reinterpret_cast<unsigned int*>(pData));
+		{
+			unsigned char* p = pData;
+			SwapVertexDwordEndian(p);
 			pData += 4;
 			break;
+		}
 		default:
 			continue;
 		}

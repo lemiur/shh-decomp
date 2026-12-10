@@ -139,13 +139,13 @@ void TSplashParticleSystem::Update(const float elapsedTime) // FUNCTION: SHH 0x1
 
 
 
-void TSplashParticle::RenderParticles(TSimpleParticleMaterial* pMaterial, TRndCamera* camera) // STUB: SHH 0x11185270 // Particle render submission has a different inline material enabling and hint frame.
+void TSplashParticle::RenderParticles(TSimpleParticleMaterial* pMaterial, TRndCamera* camera) // FUNCTION: SHH 0x11185270
 {
-	TRndImmGeometry* pRenderable = pMaterial->m_pRenderable;
-	TRndVisualHintT_Texture* pHint = new TRndVisualHintT_Texture(pMaterial->m_pTexture, 0, false);
-	pRenderable->AddVisualHintToMaterial(TResource<TRndMaterial>::Null, pHint);
+	pMaterial->m_pRenderable->VisualHint_Texture(pMaterial->m_pTexture, TResource<TRndMaterial>::Null, 0, false);
 	pMaterial->m_pRenderable->AddToRenderList(pMaterial->m_renderList, -1);
 }
+
+
 
 
 

@@ -1,6 +1,6 @@
 #ifndef RNDVISUALHINT_ADDLIGHT_H
 #define RNDVISUALHINT_ADDLIGHT_H
-
+#include <new>
 #include "RndVisualHint.h"
 #include "../RndColor.h"
 #include "../system/RndMemory.h"
@@ -23,7 +23,16 @@ struct TRndLightBatch
 	unsigned short m_numPerPixelsUncapped;
 	TRndProjectorLightShaderConstants* m_pProjectorLights[5];
 	TRndPixelLight* m_pPerPixelLights[5];
-	void ClearBatch();
+	void ClearBatch()
+	{
+		m_projectorKey = 0;
+		m_perPixelKey = 0;
+		m_refCounter = 0;
+		m_numProjectors = 0;
+		m_numPerPixels = 0;
+		m_numProjectorsUncapped = 0;
+		m_numPerPixelsUncapped = 0;
+	}
 };
 
 struct TRndVisualHintP_AddLight : public TRndVisualHint
@@ -38,7 +47,7 @@ protected:
 	void SetLight(const TRndLight* pLight, TRndColor* pAmbient, TRndTexture* pRadianceTexture, float beautyStrength, float sunStrength);
 
 public:
-	TRndVisualHintP_AddLight();
+	TRndVisualHintP_AddLight() { m_lifespan = RND_VISUALHINTLIFE_PERSISTENT; }
 	TRndVisualHintP_AddLight(const TRndLight* pLight, TRndTexture* pRadianceTexture, float beautyStrength, unsigned int numAmbient);
 	virtual ~TRndVisualHintP_AddLight();
 	const TRndLight* GetLight() { return m_pLight; }
@@ -58,7 +67,7 @@ struct TRndVisualHintT_AddLight : public TRndVisualHintP_AddLight
 
 	virtual ~TRndVisualHintT_AddLight() {}
 	static void* operator new(size_t size) { return TRndStackPool::Alloc(size, RND_MEM_ALIGN_16); }
-	static void operator delete(void*) {} // STUB: SHH 0x1115b2a0 // The add-light destruction path is incomplete and the unit does not emit this symbol.
+	static void operator delete(void*) {} // FUNCTION: SHH 0x1115b2a0
 };
 
 struct TRndVisualHintT_LightBatch : public TRndVisualHint
@@ -91,7 +100,7 @@ inline TRndVisualHintP_AddLight::TRndVisualHintP_AddLight(const TRndLight* pLigh
 	m_lifespan = RND_VISUALHINTLIFE_PERSISTENT;
 }
 
-inline TRndVisualHintP_AddLight::~TRndVisualHintP_AddLight()
+inline TRndVisualHintP_AddLight::~TRndVisualHintP_AddLight() // FUNCTION: SHH 0x1115b240
 {
 	delete[] m_pAmbient;
 	m_pAmbient = 0;

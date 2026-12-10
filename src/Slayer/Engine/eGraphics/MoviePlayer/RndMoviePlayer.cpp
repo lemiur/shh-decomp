@@ -554,12 +554,12 @@ void TRndMoviePlayerPlatformSpecificData::DecodeNextFrame() // FUNCTION: SHH 0x1
 }
 
 
-void TRndMoviePlayerPlatformSpecificData::PrintUsageInformation() // STUB: SHH 0x11176140 // All observed Bink metrics are logged. The ErrorString temporaries still differ.
+void TRndMoviePlayerPlatformSpecificData::PrintUsageInformation() // FUNCTION: SHH 0x11176140
 {
 	BINKSUMMARY summary;
 	BinkGetSummary(m_BinkHandle, &summary);
 
-	Log(TErrorString("Bink playback summary:"));
+	Log("Bink playback summary:");
 	Log(TErrorString("Width:\t%u", summary.Width));
 	Log(TErrorString("Height:\t%u", summary.Height));
 	Log(TErrorString("TotalTime:\t%u", summary.TotalTime));
@@ -589,7 +589,7 @@ void TRndMoviePlayerPlatformSpecificData::PrintUsageInformation() // STUB: SHH 0
 	Log(TErrorString("HighestIOUsed:\t%u", summary.HighestIOUsed));
 	Log(TErrorString("Highest1SecRate:\t%u", summary.Highest1SecRate));
 	Log(TErrorString("Highest1SecFrame:\t%u", summary.Highest1SecFrame));
-	Log(TErrorString(""));
+	Log("");
 
 
 }
