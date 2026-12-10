@@ -41,15 +41,15 @@ THashString<short, 101> TParticleGroupAssetTrack::s_hLookupTemplate;
 TArray<TString*> TParticleGroupAssetTrack::s_dTemplateName;
 #include "TOptionsList.h"
 #include "TOption.h"
+#include "rndParticleSynthImplement.h"
+#include "../Helpers/Rnd3DPrim.h"
 
-
-
-
-
-
-
-
-
+// FXParticleInstance.h in the X360 PDB. RenderSetup is the only known caller.
+inline void TFXParticleInstance::GetDimensions(TVector& center, float& radius)
+{
+	center = m_systemCenter;
+	radius = m_systemRadius;
+}
 
 
 
@@ -291,9 +291,21 @@ bool TFXGroupInstance::SetupMatrixSeries() // FUNCTION: SHH 0x10fef0e0
 
 }
 
-// STUB: SHH 0x10fef140 // The per-instance render path, camera transforms and render-list state are unrecovered.
 
+void TFXGroupInstance::RenderSetup(bool bDrawBoundSphere, const TMatrix4& tmCamera, const TMatrix4& tmObject, bool bRenderParticleAxis, float fParticleAxisSize) // STUB: SHH 0x10fef140 // The inlined vector, matrix and render-list helpers still produce different code.
+{
+	if (IEngine()->pDynamicParams && !IEngine()->pDynamicParams->conRenderOptions.particleSynth)
+		return;
+
+	if (!m_paGroup.IsPtrValid())
+		return;
 
+	if (bDrawBoundSphere && m_boundSphere.m_radius != 0.0f)
+	{
+		TMatrix4 tmPosition(true);
+		tmPosition.rl = TVector(m_boundSphere.m_center);
+		TRnd3DPrim::Sphere(tmPosition, m_boundSphere.m_radius, TRGBA(1.0f, 0.0f, 1.0f, 0.0f), 5, 5, true, false, -1);
+	}
 
 
 
@@ -304,7 +316,52 @@ bool TFXGroupInstance::SetupMatrixSeries() // FUNCTION: SHH 0x10fef0e0
 
 
 
+	TParticleRenderAttributes aRenderAttributes; // The original constructs the attributes without using them.
+	float fCameraDistanceFade = 1.0f;
+	float fCameraAngleFade = 1.0f;
+	float fFadeInDistance = 1.0f;
+	float fFadeOutDistance = 1.0f;
+	bool bFadeByDistance = false;
 
+	for (int i = 0; i < m_dInstanceArray.Length(); ++i)
+	{
+		if (m_dInstanceArray[i])
+		{
+			TFXParticleInstance* pParticle = rtti_cast<TFXParticleInstance>(m_dInstanceArray[i]);
+			if (pParticle)
+			{
+				float fRadius = 0.0f;
+				TVector vCenter;
+				pParticle->GetDimensions(vCenter, fRadius);
+				if (fRadius > m_boundSphere.m_radius)
+					m_boundSphere.m_radius = fRadius;
+			}
+		}
+	}
+
+
+	switch (m_paGroup->GetFadeDistance())
+	{
+	case EPF_Near:
+		fFadeInDistance = m_boundSphere.m_radius * 0.1f;
+		fFadeOutDistance = m_boundSphere.m_radius * 0.5f;
+		bFadeByDistance = true;
+		break;
+	case EPF_Med:
+		fFadeInDistance = m_boundSphere.m_radius * 0.5f;
+		fFadeOutDistance = m_boundSphere.m_radius * 1.5f;
+		bFadeByDistance = true;
+		break;
+	case EPF_Far:
+		fFadeInDistance = m_boundSphere.m_radius * 1.5f;
+		fFadeOutDistance = m_boundSphere.m_radius * 3.0f;
+		bFadeByDistance = true;
+		break;
+	default:
+		fCameraDistanceFade = 1.0f;
+		bFadeByDistance = false;
+		break;
+	}
 
 
 
@@ -314,18 +371,85 @@ bool TFXGroupInstance::SetupMatrixSeries() // FUNCTION: SHH 0x10fef0e0
 
 
 
+	TVector vCamObjVector = tmCamera.rl - tmObject.rl;
 
+	if (bFadeByDistance)
+	{
+		float fDistance = vCamObjVector.Length();
+		float fFadeRange = fFadeOutDistance - fFadeInDistance;
+		float fDistanceFromFadeIn = fDistance - fFadeInDistance;
+		fCameraDistanceFade = fDistanceFromFadeIn / fFadeRange;
+		if (fCameraDistanceFade > 1.0f)
+			fCameraDistanceFade = 1.0f;
+		if (fCameraDistanceFade < 0.0f)
+			fCameraDistanceFade = 0.0f;
+	}
+	enum { CAMERA_ANGLE_FADE = 8, CAMERA_PULL = 16 };
+	if (m_paGroup->IsFlagged(CAMERA_ANGLE_FADE))
+	{
+		const float fRadiansPerDegree = 0.0174532925199433f;
+		float fAngle = MACos(tmObject.ry ^ vCamObjVector.Normal());
+		float fFadeAngle = fAngle - 65.0f * fRadiansPerDegree;
+		fCameraAngleFade = 1.0f - fFadeAngle / (25.0f * fRadiansPerDegree);
+		if (fCameraAngleFade > 1.0f)
+			fCameraAngleFade = 1.0f;
+		if (fCameraAngleFade < 0.0f)
+			fCameraAngleFade = 0.0f;
+	}
+	fCameraDistanceFade *= fCameraAngleFade;
+	fCameraDistanceFade = fCameraDistanceFade * m_fGroupAlphaMultiplier + m_fGroupAlphaAdd;
 
 
 
 
+	ASSERTMSG((fCameraDistanceFade >= 0.0f) && (fCameraDistanceFade <= 1.0f), TString("0.0f < fFade < 1.0f"));
 
+	if (fCameraDistanceFade <= 0.0f)
+		return;
 
+	bool bDrawAxis = m_bAxisRender;
+	if (bRenderParticleAxis)
+	{
+		bDrawAxis = true;
+		m_fAxisSize = fParticleAxisSize;
+	}
 
+	if (bDrawAxis)
+	{
+		TMatrix4 tmAxis(tmObject);
+		tmAxis.rx *= -1.0f;
+		tmAxis.ry *= -1.0f;
+		tmAxis.rz *= -1.0f;
+		tmAxis.rl = tmObject.rl;
+		TRnd3DPrim::Matrix(tmObject, m_fAxisSize, 1.0f);
+		TRnd3DPrim::Matrix(tmAxis, m_fAxisSize, 0.25f);
+	}
 
+	TMatrix4 tmObjectCopy(tmObject);
+	if (m_paGroup->IsFlagged(CAMERA_PULL))
+	{
+		vCamObjVector *= m_paGroup->GetPullDistance();
+		tmObjectCopy.rl += vCamObjVector;
+	}
 
+	m_pFxGroup->Clear();
+	TParticleSynthSlayerInterface::SetParticleGroup(m_pFxGroup);
 
+	for (int i = 0; i < m_dInstanceArray.Length(); ++i)
+	{
+		if (m_dInstanceArray[i])
+			m_dInstanceArray[i]->Render(tmCamera, tmObjectCopy, fCameraDistanceFade);
+	}
 
+	if (!m_pFxGroup->m_renderListFlags.Flags())
+	{
+		if (m_pFxGroup->m_particle[0].Length() && !m_paGroup->UseUIList())
+			m_pFxGroup->AddToRenderList(TRndScene::GetDefaultWorldListID());
+		else if (m_pFxGroup->m_particle[0].Length() && m_paGroup->UseUIList())
+			m_pFxGroup->AddToRenderList(TRndScene::GetDefaultScreenFXListID());
+	}
+	TParticleSynthSlayerInterface::SetParticleGroup(0);
+	TParticleSynthInterface::GetInterface()->SetMatrixSeries(0, 0);
 
 
 
@@ -351,131 +475,7 @@ bool TFXGroupInstance::SetupMatrixSeries() // FUNCTION: SHH 0x10fef0e0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 void TFXGroupInstance::SetBoundSpherePosition(const TVector& vPos) // FUNCTION: SHH 0x10ff00d0
 {
 	m_boundSphere.m_center = TVectorP(vPos);
@@ -1404,7 +1404,7 @@ void TParticleGroupAssetTrack::AddTemplate(const char* pName) // FUNCTION: SHH 0
 }
 
 
-void TParticleGroupAssetTrack::End() // STUB: SHH 0x10ff42e0 // The ID conversion, asset record initialization and hash insertion still differ.
+void TParticleGroupAssetTrack::End() // STUB: SHH 0x10ff42e0 // The assertion and subsequent temporaries occupy slots eight bytes deeper than retail.
 {
 	if (s_done)
 		return;

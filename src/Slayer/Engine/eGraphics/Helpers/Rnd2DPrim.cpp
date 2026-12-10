@@ -104,7 +104,7 @@ void TRnd2DPrim::FullScreenRectangle(TColor color, bool fAlphaBlend, float depth
 }
 
 
-void TRnd2DPrim::Rectangle(const TRectangle& rect, bool bFill, TColor color, bool fAlphaBlend, float depth, bool ignoreDepthRead, int renderList) // STUB: SHH 0x10fd3910
+void TRnd2DPrim::Rectangle(const TRectangle& rect, bool bFill, TColor color, bool fAlphaBlend, float depth, bool ignoreDepthRead, int renderList) // STUB: SHH 0x10fd3910 // The emitted draw sequence agrees, with four fewer stack bytes.
 {
 	if (!fAlphaBlend)
 		color.a = 255;
@@ -261,7 +261,7 @@ void TRnd2DPrim::Line(const TVector2& p0, const TVector2& p1, float Width, TColo
 
 
 
-void TRnd2DPrim::LineList(TArray<TVector2>& dPoint, eHelperPrimType type, const TColor& color, float depth, float Width, bool ignoreDepthRead, int renderList, eRndCoordSystem CoordSys) // STUB: SHH 0x10fd4420
+void TRnd2DPrim::LineList(TArray<TVector2>& dPoint, eHelperPrimType type, const TColor& color, float depth, float Width, bool ignoreDepthRead, int renderList, eRndCoordSystem CoordSys) // STUB: SHH 0x10fd4420 // The vertex and draw sequence agrees, but the locals and call temporaries have different slots.
 {
 	if (dPoint.Length() < 2)
 		return;
@@ -291,13 +291,13 @@ void TRnd2DPrim::LineList(TArray<TVector2>& dPoint, eHelperPrimType type, const 
 	{
 		for (unsigned int i = 0; i < numLines; i += inc)
 		{
-			TVector2& pStart = dPoint.At(i);
-			TVector2& pEnd = dPoint.At(i + 1);
-			SetLine(pStart, pEnd, Width, color, depth);
+			TVector2& p0 = dPoint[i];
+			TVector2& p1 = dPoint[i + 1];
+			SetLine(p0, p1, Width, color, depth);
 		}
 		if (bLoop)
 		{
-			SetLine(dPoint.At(dPoint.Length() - 1), dPoint.At(0), Width, color, depth);
+			SetLine(dPoint[dPoint.Length() - 1], dPoint[0], Width, color, depth);
 		}
 		TRndImm::End();
 	}

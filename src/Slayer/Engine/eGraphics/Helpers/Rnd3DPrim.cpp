@@ -884,7 +884,7 @@ void TRnd3DPrim::CoordinateSystem(const TMatrix4& csToRender, const TVector& len
 
 }
 
-void TRnd3DPrim::Polygon(const TMatrix4& matrix, TArray<TVector>& dPoint, const TRGBA& color, bool ignoreZbuffer, int renderList, bool backfaceCull) // STUB: SHH 0x10fd9d00 // 490/490 (99.2%): 4B stack frame size diff (0x68 vs 0x6c) on ternary temp.
+void TRnd3DPrim::Polygon(const TMatrix4& matrix, TArray<TVector>& dPoint, const TRGBA& color, bool ignoreZbuffer, int renderList, bool backfaceCull) // STUB: SHH 0x10fd9d00 // The blend-selection temporary is four bytes below its retail slot.
 {
 	if (dPoint.Length() < 3)
 		return;
