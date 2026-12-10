@@ -210,7 +210,7 @@ bool TRndSector::AddToRenderList(unsigned int groupBitVector, unsigned int addPe
 
 #include "../../../Standard/StdMemory.h"
 #include "../../../Standard/StdTrivialMemoryPool.h"
-bool TRndSector::LoadFromArchive(TArchive& archive, TResource<TRndModel>* pModelList) // STUB: SHH 0x110f64e0 // The resource-manager filename sits two bytes early, including in its unwind funclet.
+bool TRndSector::LoadFromArchive(TArchive& archive, TResource<TRndModel>* pModelList) // FUNCTION: SHH 0x110f64e0
 {
 	archive.BeginEIFFMode();
 	archive.ChunkBegin("SCTR", 0xffffffff, 0xff, false);
@@ -494,10 +494,10 @@ bool TRndSector::LoadFromArchive(TArchive& archive, TResource<TRndModel>* pModel
 		{
 			if (TResourceManager::s_bUseResourceManager)
 			{
-				{
-					TFileName filename(name, LOWERCASE); TResourceManager* pResourceManager = IStandard->base.pIF->Res();
-					model[i].m_pResBase = pResourceManager->PreCache(TIDString(filename.GetFile(REMOVE_EXT)), RESOURCETYPE_MODEL, 0);
-				}
+				IStandard->base.pIF->Res()->PreCache(model[i], name, RESOURCETYPE_MODEL, 0);
+
+
+
 				IStandard->base.pIF->Res()->Lock(model[i].m_pResBase, 0);
 				if (!model[i].IsPtrValid())
 					IStandard->base.pAbort(TErrorString("Sector file %s couldn't open sub-model file %s, thus the map can't be loaded", archive.GetName(), name).GetBuffer());
