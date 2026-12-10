@@ -1294,10 +1294,10 @@ TRndLight* TRndProjectorLight::CloneAndSynchronize() // FUNCTION: SHH 0x110eb230
 
 
 
-void TRndProjectorLight::SetShaderConstants(TRndProjectorLightShaderConstants* pShaderConstants, unsigned int bIsStatic, bool bRefresh) // STUB: SHH 0x110eb240 // Needs ternary TRndShadowMapCache::GetBuffer (breaks RndShadowMapAgent.cpp outside lane)
+void TRndProjectorLight::SetShaderConstants(TRndProjectorLightShaderConstants* pShaderConstants, unsigned int bIsStatic, bool bRefresh) // FUNCTION: SHH 0x110eb240
 {
 	TRndTexture* pShadowMap;
-	pShadowMap = m_shadowMap.GetBuffer(RND_SHADOWMAP_STATIC);
+	pShadowMap = m_shadowMap.GetRenderTarget(RND_SHADOWMAP_STATIC);
 	const float rprojWidth = 1.0f / pShadowMap->Width();
 	const float rprojHeight = 1.0f / pShadowMap->Height();
 	unsigned int isSubtractive = (m_flags & 0x8000000);
