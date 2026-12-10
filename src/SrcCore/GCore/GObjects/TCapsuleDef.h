@@ -11,7 +11,7 @@ struct TCapsuleDef {
 	float m_length; /* +0x060 */
 	float m_radius; /* +0x064 */
 	bool m_enabled; /* +0x068 */
-	TCapsuleDef() // STUB: SHH 0x10562c00
+	TCapsuleDef() // FUNCTION: SHH 0x10562c00
 		: m_transform(true),
 		  m_endPoint1(0.0f, 0.0f, 0.0f),
 		  m_endPoint2(0.0f, 1.0f, 0.0f),

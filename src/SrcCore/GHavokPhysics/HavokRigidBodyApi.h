@@ -152,7 +152,7 @@ public:
 	int getNewSystemGroup() { return ++m_nextFreeSystemGroup; }
 	static inline unsigned int calcFilterInfo(int layer, int systemGroup = 0, int subSystemId = 0, int subSystemDontCollideWith = 0)
 	{
-		return (systemGroup << 16) | (subSystemDontCollideWith << 10) | (subSystemId << 5) | layer;
+		return (subSystemId << 5) | (subSystemDontCollideWith << 10) | (systemGroup << 16) | layer;
 	}
 	virtual hkBool isCollisionEnabled(const hkpCollidable& a, const hkpCollidable& b) const;
 	virtual hkBool isCollisionEnabled(const hkpCollisionInput& input, const hkpCdBody& a, const hkpCdBody& b, const hkpShapeContainer& bContainer, unsigned int bKey) const;

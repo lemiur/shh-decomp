@@ -218,7 +218,7 @@ public:
 	void OverrideSequence(short original, short override, short& overrideVar); void RestoreOverriddenSequence(short seqIndex);
 	short GetSeqIndex(scripting::TSequence* seqPtr) const; bool IsTweening(int slot) const { return m_frameManagers[slot].IsTweening(); }
 	scripting::TSequence* FindSequence(const char* seqName) const; scripting::TSequence* FindSequence(const TIDString& seqName) const; scripting::TSequence* GetDefaultSequence() const { return m_defaultSequence; } void SetEditorTick(bool bEditorTick) { m_bEditorTick = bEditorTick; }
-	int FindSequenceIndex(const char* seqName) const; const TCollisionDef* FindCollisionDef(const TIDString& name) const; const TStickyCapsule* FindStickyCapDef(const TIDString& name) const;
+	int FindSequenceIndex(const char* seqName) const; const TCollisionDef* FindCollisionDef(const TIDString& name) const; const TStickyCapsule* FindStickyCapDef(const TIDString& name) const; const TArray<TCollisionDef>& GetCapsuleCollisionList() const { return m_collision; }
 private:
 	bool LoadAnimations();
 	bool LoadScriptBoundAnimations();

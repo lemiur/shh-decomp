@@ -3679,50 +3679,50 @@ void char_script_BaseCharacter::Idle_UpdateAIInput(TAIBrain& Brain, float rClose
 
 
 
-void char_script_BaseCharacter::Stalk_UpdateState() // STUB: SHH 0x10ad2880
+void char_script_BaseCharacter::Stalk_UpdateState() // FUNCTION: SHH 0x10ad2880
 {
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	if ((c.IsSqCat(TBitField<96>(_sqcat_grab, _sqcat_grabreact), 0) || c.IsSqCat(_sqcat_groundAttack, -1))
+		&& c.IsLayeredSequencePlaying(7, true, -1))
+		c.StopLayeredSequence(7, 4);
 
+	const bool bIdleToStalkSeq = c.IsCurSequence(c.sIdle_ToStalk) || c.IsCurSequence(c.sIdle_ToStalk_Hurt);
+	const bool bPlayingFromStalk = c.IsCurSequence(c.sIdle_FromStalk) || c.IsCurSequence(c.sIdle_FromStalk_Hurt);
+	const bool bInTransition = bIdleToStalkSeq || bPlayingFromStalk;
 
-	// statement
-	// statement
+	if (c.IsSqCat(TBitField<96>(_sqcat_attack, _sqcat_reaction, _sqcat_grab, _sqcat_grabreact, _sqcat_block, _sqcat_counter), 0)
+		|| c.IsSqCat(TBitField<96>(_sqcat_knockdown, _sqcat_knockedfacedown), 0)
+		|| (!bInTransition && c.IsSqCat(_sqcat_fullycommitted, -1)))
+	{
+		c.Nav_ClearDecel();
+		return;
+	}
 
-	// statement
-	// statement
-	// statement
+	short sTargetSequence = c.sOmni_Stalk;
+	const bool bHurtState = c.Nav_HurtStateNeeded();
+	const short sIdleToStalkSeq = bHurtState ? c.sIdle_ToStalk_Hurt : c.sIdle_ToStalk;
+	const short sStalkToIdle = bHurtState ? c.sIdle_FromStalk_Hurt : c.sIdle_FromStalk;
+	if (bIdleToStalkSeq)
+		sTargetSequence = sIdleToStalkSeq;
+	else if (bPlayingFromStalk)
+		sTargetSequence = sStalkToIdle;
 
-	// statement
+	if (IStandard->base.pIF->pDynamicParams->inputstream && !static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
+		c.Idle_SelectTurnSequence(sTargetSequence);
 
-	// statement
+	int iBlendFrames = 10;
+	if (c.bNeedStateEquipTrans)
+	{
+		c.bNeedStateEquipTrans = false;
+		iBlendFrames = 10; // Retail clears the equip flag and keeps the default blend length.
+	}
 
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-	// statement
-
-
-
-	// statement
-	// statement
-
-	// statement
+	if (!c.IsCurSequence(sTargetSequence))
+		c.Blend(sTargetSequence, 0, iBlendFrames, false);
+	c.Nav_UpdateStickControl();
 }
+
+
 
 
 

@@ -16,12 +16,12 @@
 #include "PC/StdMathMatrix_pc.hpp"
 #include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
-
-
-
-
-
-
+#include "ILevelProperties.h"
+#include "SrcCore\GHavokPhysics\HavokPhysicsManager.h"
+#include "../../GHavokPhysics/HavokWorld.h"
+#include "../../GHavokPhysics/HavokShapes.h"
+#include "../../GHavokPhysics/HavokRigidBodyApi.h"
+// include: c:\slayer\PC
 
 
 
@@ -80,161 +80,161 @@ ICharacterCapsules::~ICharacterCapsules() // FUNCTION: SHH 0x1055ee90
 
 
 
-bool ICharacterCapsules::Init() // STUB: SHH 0x1055ef70
+bool ICharacterCapsules::Init() // FUNCTION: SHH 0x1055ef70
 {
-	return false;
+	if (!IObject::Init())
+		return false;
+
+
+	if (m_defensiveCapsules.Length() && Mem_DataIsInGlobalHeap(this))
+		return true;
+
+	if (ILevelProperties::GetGlobalInstance() && ILevelProperties::GetGlobalInstance()->m_noActionLevel)
+		return false;
+
+	const TArray<const TMeshCapsuleInfo::TCapsule*>& meshCapsules = m_pOwner->m_pMesh->GetMeshCapsules();
+	TArray<const TMeshCapsuleInfo::TCapsule*> loadedCapsules;
+	loadedCapsules.Clear();
+	loadedCapsules.Reserve(meshCapsules.Length());
+	const TArray<scripting::TCollisionDef>& collisionList = m_pOwner->m_script->GetCapsuleCollisionList();
+	for (int i = 0; i < collisionList.Length(); i++)
+	{
+		for (int j = 0; j < meshCapsules.Length(); j++)
+		{
+			if (meshCapsules[j]->m_name == collisionList[i].m_name)
+			{
+				loadedCapsules.Add(meshCapsules.At(j));
+				break;
+			}
+		}
+	}
+
+
+
+	int count = loadedCapsules.Length();
+	if (count)
+	{
+		float scale = m_pOwner->Render_GetScale();
+
+
+
+
+		Mem_PushCategory("Character capsules", MEMORYGROUP_PROGRAMMING);
+		m_dList.SetLength(count, TRegisterCapsule());
+		m_offensiveCapsuleDefs.SetLength(count, TCapsuleDef());
+		m_defensiveCapsuleDefs.SetLength(count, TCapsuleDef());
+		Mem_PopCategory("Character capsules");
+
+		for (int i = 0; i < count; i++)
+		{
+			const TMeshCapsuleInfo::TCapsule* capsule = loadedCapsules.At(i);
+
+			TRegisterCapsule& capReg = m_dList[i];
+			TCapsuleDef& offensiveDef = m_offensiveCapsuleDefs[i];
+			TCapsuleDef& defensiveDef = m_defensiveCapsuleDefs[i];
+
+			capReg.pCreatedFrom = capsule;
+			capReg.radiusScale = 1.0f;
+			capReg.lengthScale = 1.0f;
+			capReg.boneIndex = -1;
+			capReg.m_bhomingTarget = false;
+			capReg.m_scriptDef = m_pOwner->m_script->FindCollisionDef(capsule->m_name);
+			capReg.m_stickyDef = m_pOwner->m_script->FindStickyCapDef(capsule->m_name);
+			offensiveDef.m_endPoint1 = capsule->m_endPoint1;
+			offensiveDef.m_endPoint2 = capsule->m_endPoint2;
+			defensiveDef.m_endPoint1 = capsule->m_endPoint1;
+			defensiveDef.m_endPoint2 = capsule->m_endPoint2;
+
+
+			ASSERTMSG(capReg.m_scriptDef, "Unknown capsule loading error! Tell Dave.");
+
+			capReg.enabledOffensive = false;
+			capReg.enabledDefensive = false;
+			capReg.index = i;
+
+			capReg.boneIndex = TAnimationAPI::Skel_GetBoneIndex(m_pOwner->m_pMesh->GetSkelInst(), capsule->m_boneName);
+			capReg.valid = capReg.boneIndex != -1;
+
+			offensiveDef.m_radius = defensiveDef.m_radius = capsule->m_radius * scale;
+			offensiveDef.m_enabled = false;
+			defensiveDef.m_enabled = false;
+		}
+	}
+	else
+	{
+		Warning(WARNING_Scripting, TErrorString("Character '%s' has not loaded any capsules.", m_pOwner->GetScriptName()));
+	}
+
+
+	physics::TObjectParams params;
+	params.m_updateOwnerPosition = false;
+	physics::InitPhysics(this, params);
+
+	physics::TRigidBodyProps capsuleProps;
+	capsuleProps.m_motionType = physics::TRigidBodyProps::Keyframed;
+	capsuleProps.m_data.m_options = physics::TRigidBodyData::CalculateMass;
+
+	m_offensiveCapsules.Reserve(m_offensiveCapsuleDefs.Length());
+	for (int i = 0; i < m_offensiveCapsuleDefs.Length(); i++)
+	{
+		const TCapsuleDef& def = m_offensiveCapsuleDefs[i];
+		TOffensiveCapsuleState capState;
+
+
+		capState.m_radius = def.m_radius;
+		capState.m_length = (def.m_endPoint1 - def.m_endPoint2).Length() + def.m_radius * 2.0f;
+		m_offensiveCapsules.Add(capState);
+	}
+
+	capsuleProps.m_myClass = PHYSICS_CLASS_DEFENSIVECAPSULE; // The group filter replaces this initial class value.
+	const int systemGroup = physics::TPhysicsManager::Instance()->GetWorld()->GetWorldCollisionFilter()->getNewSystemGroup();
+	capsuleProps.m_myClass = static_cast<PHYSICS_CLASS>(hkpGroupFilter::calcFilterInfo(PHYSICS_CLASS_DEFENSIVECAPSULE, systemGroup));
+	capsuleProps.m_debugColor.r = 1.0f;
+	capsuleProps.m_debugColor.g = 1.0f;
+	capsuleProps.m_debugColor.b = 2.0f;
+	capsuleProps.m_debugColor.a = 0.5f;
+
+	m_defensiveCapsules.Reserve(m_defensiveCapsuleDefs.Length());
+	for (int i = 0; i < m_defensiveCapsuleDefs.Length(); i++)
+	{
+		const TCapsuleDef& def = m_defensiveCapsuleDefs[i];
+		const TRegisterCapsule& capReg = m_dList[i];
+		if (capReg.valid)
+		{
+			physics::TCapsuleProps cap(def.m_endPoint1, def.m_endPoint2, def.m_radius);
+			capsuleProps.m_userData = &m_dList[i];
+			physics::TRigidBody* rep = physics::collision::CreateRigidBody(this, capsuleProps, physics::CreateShape(cap));
+			m_defensiveCapsules.Add(rep);
+		}
+		else
+		{
+			m_defensiveCapsules.Add(0);
+		}
+	}
+
+
+	for (int i = 0; i < m_dList.Length(); i++)
+	{
+		const TRegisterCapsule& capReg = m_dList[i];
+		TCapsuleDef& defensiveDef = m_defensiveCapsuleDefs[i];
+		TCapsuleDef& offensiveDef = m_offensiveCapsuleDefs[i];
+		// Retail retrieves the offensive state before placing the defensive body.
+		const TOffensiveCapsuleState& capState = m_offensiveCapsules[i];
+		physics::TRigidBody* rep = m_defensiveCapsules.At(i);
+		if (rep)
+		{
+			TMatrix4 transform;
+			TAnimationAPI::Skel_GetBoneTransformInWorldSpace(m_pOwner->m_pMesh->GetSkelInst(), capReg.boneIndex, transform);
+			defensiveDef.m_transform = transform;
+			offensiveDef.m_transform = transform;
+			rep->SetWorldTarget(transform);
+		}
+	}
+
+	Cap_DefenseStatusAll(true);
+
+	return true;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
