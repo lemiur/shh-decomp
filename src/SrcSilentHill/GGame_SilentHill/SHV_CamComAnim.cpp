@@ -64,7 +64,7 @@ TCamComAnim::~TCamComAnim() // FUNCTION: SHH 0x10cfbcb0
 
 
 
-void TCamComAnim::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10cfbd10 // XML helper locals, stack layout or inline boundaries differ from retail.
+void TCamComAnim::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10cfbd10 // The declined CameraAnimation XML_ElementList inline emits a dead store absent from retail.
 {
 	f.XML_ElementList("CameraAnimation", m_dAnimations, INT_MAX);
 }
@@ -76,13 +76,13 @@ void TCamComAnim::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10cfbd1
 
 
 
-void TCamComAnim::Init(ICameraControl* pOwner) // STUB: SHH 0x10cfbd40 // File-name construction and the warning path use different temporary lifetimes.
+void TCamComAnim::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x10cfbd40
 {
 	TCameraControlComponentBase::Init(pOwner);
 
 	for (int i = 0, Count = m_dAnimations.Length(); i < Count; ++i)
 	{
-		TCameraAnim& CamAnim = m_dAnimations.At(i);
+		TCameraAnim& CamAnim = m_dAnimations[i];
 
 
 		if (IStandard->base.pIF->Res()->QueryResourceExists(CamAnim.m_AnimationName, RESOURCETYPE_SKELETON_ANIM))
@@ -90,7 +90,7 @@ void TCamComAnim::Init(ICameraControl* pOwner) // STUB: SHH 0x10cfbd40 // File-n
 			TResource<HavokAnimationAPI::THavokAnimData> animHandle;
 			animHandle = IStandard->base.pIF->Res()->GetResource(CamAnim.m_AnimationName, RESOURCETYPE_SKELETON_ANIM);
 
-			IStandard->base.pIF->Res()->Lock(animHandle.GetResourceBase(), 0);
+			IStandard->base.pIF->Res()->Lock(animHandle.m_pResBase, 0);
 
 			if (animHandle.IsPtrValid())
 			{
@@ -110,7 +110,7 @@ void TCamComAnim::Init(ICameraControl* pOwner) // STUB: SHH 0x10cfbd40 // File-n
 }
 
 
-void TCamComAnim::PreCache(ICameraControl* pOwner) // STUB: SHH 0x10cfc0c0 // The file-name overload and query temporary still expand differently.
+void TCamComAnim::PreCache(ICameraControl* pOwner) // FUNCTION: SHH 0x10cfc0c0
 {
 
 
@@ -122,8 +122,8 @@ void TCamComAnim::PreCache(ICameraControl* pOwner) // STUB: SHH 0x10cfc0c0 // Th
 		if (IStandard->base.pIF->Res()->QueryResourceExists(CamAnim.m_AnimationName, RESOURCETYPE_SKELETON_ANIM))
 		{
 			TResource<HavokAnimationAPI::THavokAnimData> animHandle;
-			animHandle = IStandard->base.pIF->Res()->PreCache( // The original discards the precached handle.
-				TFileName(CamAnim.m_AnimationName, LOWERCASE).GetFile(REMOVE_EXT), RESOURCETYPE_SKELETON_ANIM, 0);
+			IStandard->base.pIF->Res()->PreCache(animHandle, CamAnim.m_AnimationName, RESOURCETYPE_SKELETON_ANIM);
+
 		}
 	}
 }

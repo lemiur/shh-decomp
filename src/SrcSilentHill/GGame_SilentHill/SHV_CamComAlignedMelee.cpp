@@ -127,7 +127,7 @@ void TCamComAlignedMelee::InterpRelOffsets() // FUNCTION: SHH 0x10cf89c0
 }
 
 
-void TCamComAlignedMelee::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // STUB: SHH 0x10cf8e00
+void TCamComAlignedMelee::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // STUB: SHH 0x10cf8e00 // Register allocation diverges at the locked-target check.
 {
 	if (m_pOwner && !m_pOwner->m_bTriggered)
 		return;
@@ -235,10 +235,10 @@ void TCamComAlignedMelee::UnlockTarget() // FUNCTION: SHH 0x10cf93f0
 
 
 
-void TCamComAlignedMelee::GetDebugStrings(TArray<TColorString>& dStrings) // STUB: SHH 0x10cf9410 // 4-byte frame diff (0x35c vs 0x360, unused slot at ebp-0x218).
+void TCamComAlignedMelee::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10cf9410
 {
 	dStrings.Add(TColorString(g_colorCyan, "    << ALIGNED MELEE >>"));
-	dStrings.Add(TColorString(g_colorWhite, *TString("      horz: %.3f vert: %.3f", m_horzOffsetDeg, m_vertOffsetDeg)));
+	dStrings.Add(TColorString(g_colorWhite, TString("      horz: %.3f vert: %.3f", m_horzOffsetDeg, m_vertOffsetDeg).GetBufPtr()));
 	dStrings.Add(TColorString(g_colorWhite, TString("      near/far/cur dist: %.3f/%.3f/%.3f", m_nearDist, m_farDist, m_curDist)));
 	dStrings.Add(TColorString(g_colorWhite, TString("      dist from Harry to enemy: <%.3f>", m_playerToEnemy.Length())));
 	dStrings.Add(TColorString(g_colorWhite, TString("      dist prcnt near/far: %.3f", m_curDistAlpha * 100.0f)));
