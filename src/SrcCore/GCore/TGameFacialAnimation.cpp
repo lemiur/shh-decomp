@@ -1653,7 +1653,7 @@ template void TArray<TEmotionSystem_FacialMood>::Reset();
 template void opt::Destroy<TEmotionSystem_FacialMood*>(TEmotionSystem_FacialMood*, TEmotionSystem_FacialMood*);
 // FUNCTION: SHH 0x1087dbf0 ?Erase@?$TArray@UTEmotionSystem_FacialMood@@@@QAEXPAUTEmotionSystem_FacialMood@@0@Z
 template void TArray<TEmotionSystem_FacialMood>::Erase(TEmotionSystem_FacialMood*, TEmotionSystem_FacialMood*);
-// STUB: SHH 0x1087e3b0 ??$XML_ElementList@UTEmotionSystem_FacialSequence@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_FacialSequence@@@@H@Z // Open. The sequence text reader still differs in its inline element serialization and lifetime handling.
+// STUB: SHH 0x1087e3b0 ??$XML_ElementList@UTEmotionSystem_FacialSequence@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_FacialSequence@@@@H@Z // The reader reserves eight more stack bytes than retail around the declined FindChild call.
 template void TXMLPropertyTextStreamReader::XML_ElementList<TEmotionSystem_FacialSequence>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_FacialSequence>&, int);
 // FUNCTION: SHH 0x1087e980 ??$XML_ElementList@UTEmotionSystem_Pose@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_Pose@@@@H@Z // Open. The pose text reader still differs around the temporary pose and loop setup.
 template void TXMLPropertyTextStreamReader::XML_ElementList<TEmotionSystem_Pose>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_Pose>&, int);
@@ -1661,13 +1661,13 @@ template void TXMLPropertyTextStreamReader::XML_ElementList<TEmotionSystem_Pose>
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<TEmotionSystem_Pose>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_Pose>&, int);
 // FUNCTION: SHH 0x1087ebd0 ??$XML_ElementList@UTEmotionSystem_Pose@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_Pose@@@@H@Z
 template void TXMLPropertyTextStreamWriter::XML_ElementList<TEmotionSystem_Pose>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_Pose>&, int);
-// STUB: SHH 0x1087ee90 ??$XML_ElementList@UTEmotionSystem_FacialSequence@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_FacialSequence@@@@H@Z // Open. The binary sequence reader still differs in the inline sequence serialization.
+// STUB: SHH 0x1087ee90 ??$XML_ElementList@UTEmotionSystem_FacialSequence@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_FacialSequence@@@@H@Z // The binary reader emits the same instructions with sixteen extra stack bytes.
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<TEmotionSystem_FacialSequence>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_FacialSequence>&, int);
-// STUB: SHH 0x1087f010 ??$XML_ElementList@UTEmotionSystem_FacialSequence@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_FacialSequence@@@@H@Z // Open. The sequence text writer still differs in the inline sequence serialization.
+// STUB: SHH 0x1087f010 ??$XML_ElementList@UTEmotionSystem_FacialSequence@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_FacialSequence@@@@H@Z // The text writer emits the same instructions with eight extra stack bytes.
 template void TXMLPropertyTextStreamWriter::XML_ElementList<TEmotionSystem_FacialSequence>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_FacialSequence>&, int);
 // FUNCTION: SHH 0x1087f230 ??$XML_ElementList@UTEmotionSystem_FacialSequence@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_FacialSequence@@@@H@Z
 template void TXMLPropertyBinaryStreamWriter::XML_ElementList<TEmotionSystem_FacialSequence>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_FacialSequence>&, int);
-// STUB: SHH 0x1087f300 ??$XML_ElementList@UTEmotionSystem_FacialMood@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_FacialMood@@@@H@Z // Open. The mood text reader still differs in the inline mood serialization.
+// STUB: SHH 0x1087f300 ??$XML_ElementList@UTEmotionSystem_FacialMood@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_FacialMood@@@@H@Z // The reader reserves eight more stack bytes than retail around the declined FindChild call.
 template void TXMLPropertyTextStreamReader::XML_ElementList<TEmotionSystem_FacialMood>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_FacialMood>&, int);
 // FUNCTION: SHH 0x1087f7a0 ??$XML_ElementList@UTEmotionSystem_Expression@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_Expression@@@@H@Z // Open. The expression text reader has the retail call set. The traversal still uses different temporary slots.
 template void TXMLPropertyTextStreamReader::XML_ElementList<TEmotionSystem_Expression>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_Expression>&, int);
@@ -1675,9 +1675,9 @@ template void TXMLPropertyTextStreamReader::XML_ElementList<TEmotionSystem_Expre
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<TEmotionSystem_Expression>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_Expression>&, int);
 // FUNCTION: SHH 0x1087faa0 ??$XML_ElementList@UTEmotionSystem_Expression@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_Expression@@@@H@Z
 template void TXMLPropertyTextStreamWriter::XML_ElementList<TEmotionSystem_Expression>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_Expression>&, int);
-// STUB: SHH 0x1087fc70 ??$XML_ElementList@UTEmotionSystem_FacialMood@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_FacialMood@@@@H@Z // Open. The binary mood reader still differs in the inline mood serialization.
+// STUB: SHH 0x1087fc70 ??$XML_ElementList@UTEmotionSystem_FacialMood@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_FacialMood@@@@H@Z // The binary reader emits the same instructions with sixteen extra stack bytes.
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<TEmotionSystem_FacialMood>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_FacialMood>&, int);
-// STUB: SHH 0x1087fdf0 ??$XML_ElementList@UTEmotionSystem_FacialMood@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_FacialMood@@@@H@Z // Open. The mood text writer still differs in the inline mood serialization.
+// STUB: SHH 0x1087fdf0 ??$XML_ElementList@UTEmotionSystem_FacialMood@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_FacialMood@@@@H@Z // The text writer emits the same instructions with eight extra stack bytes.
 template void TXMLPropertyTextStreamWriter::XML_ElementList<TEmotionSystem_FacialMood>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_FacialMood>&, int);
 // FUNCTION: SHH 0x10880010 ??$XML_ElementList@UTEmotionSystem_FacialMood@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_FacialMood@@@@H@Z
 template void TXMLPropertyBinaryStreamWriter::XML_ElementList<TEmotionSystem_FacialMood>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_FacialMood>&, int);
@@ -1707,7 +1707,7 @@ template TMap<TIDString, unsigned short>::~TMap();
 
 // FUNCTION: SHH 0x1087c7c0 ??4?$TMap@UTIDString@@G@@QAEAAU0@ABU0@@Z
 template TMap<TIDString, unsigned short>& TMap<TIDString, unsigned short>::operator=(TMap<TIDString, unsigned short> const&);
-// STUB: SHH 0x10881590 ??$Serialize@UTEmotionSystem@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTEmotionSystem@@AAUTArchive@@@Z // Compare the XML writer stack frame.
+// STUB: SHH 0x10881590 ??$Serialize@UTEmotionSystem@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTEmotionSystem@@AAUTArchive@@@Z // The inline root serializer reserves sixty-eight more stack bytes than retail.
 template void TXMLPropertyTextStreamWriter::Serialize<TEmotionSystem>(TXMLPropertyFormatter&, char const*, TEmotionSystem&, TArchive&);
 
 void TGameFacialAnimation::GetExpressionList(TArray<const char*>& names) // FUNCTION: SHH 0x10876340
@@ -1740,7 +1740,7 @@ template void TXMLPropertyFormatter::Serialize<TEmotionSystem>(char const*, TEmo
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TEmotionSystem>(char const*, TEmotionSystem&, TTextReader&, TSaxParserInterface*);
 // FUNCTION: SHH 0x10881740 ??$Deserialize@UTEmotionSystem@@@TXMLPropertyFormatter@@AAEXPBDAAUTEmotionSystem@@PBUTXMLPropNodeLink@@@Z
 template void TXMLPropertyFormatter::Deserialize<TEmotionSystem>(char const*, TEmotionSystem&, TXMLPropNodeLink const*);
-// STUB: SHH 0x10881ed0 ??$Deserialize@UTEmotionSystem@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTEmotionSystem@@PBUTXMLPropNodeLink@@@Z // The inline emotion list readers reserve 68 more bytes than retail.
+// STUB: SHH 0x10881ed0 ??$Deserialize@UTEmotionSystem@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTEmotionSystem@@PBUTXMLPropNodeLink@@@Z // The inline root serializer reserves sixty-eight more stack bytes than retail.
 template void TXMLPropertyTextStreamReader::Deserialize<TEmotionSystem>(TXMLPropertyFormatter&, char const*, TEmotionSystem&, TXMLPropNodeLink const*);
 // FUNCTION: SHH 0x1087a1a0 ??$XML_Deserialize@UTEmotionSystem@@@TXMLDataLoader@@SA_NPBDAAUTEmotionSystem@@ABUTFileName@@_N@Z
 // FUNCTION: SHH 0x1087b6a0 ??$XML_DeserializeDelegate@UTEmotionSystem@@@TXMLDataLoader@@SA_NPBDAAUTEmotionSystem@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
