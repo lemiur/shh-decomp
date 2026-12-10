@@ -41,7 +41,7 @@ struct TXMLPropertyFormatter;
 struct TArchive;
 struct TProperty;
 #include "../../../Slayer/Engine/eGraphics/VisualHints/RndVisualHint_UVMod.h"
-#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.h"
+#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
 struct TInteractiveMeshAnimation;
 struct TInteractiveMeshMount;
 #include "IFXHandleManager.h"
@@ -80,40 +80,40 @@ void GetCharacterClasses(TArray<EAICharClass>& dCharacterClass, TArray<TString>&
 	}
 }
 
-void ModfiyMeshParts(IInteractiveMesh* pIMesh, TArray<TInteractiveMeshModify>& dMeshModify, float LowFrame, float HighFrame) // STUB: SHH 0x10383c70 // Loop skeleton only: each part toggle looks the part up with TRndModel::GetMesh (by name, then by index; the index overload is a declined inline) and sets or clears flag 4 of the TRndMeshStatic word at +0x6c through a reference helper.
+void ModfiyMeshParts(IInteractiveMesh* pIMesh, TArray<TInteractiveMeshModify>& dMeshModify, float LowFrame, float HighFrame) // FUNCTION: SHH 0x10383c70
 {
 	for (unsigned int i = 0, numi = dMeshModify.Length(); i < numi; ++i)
 	{
 		if (dMeshModify[i].m_frame >= LowFrame && dMeshModify[i].m_frame <= HighFrame)
 		{
+
 			for (unsigned int j = 0, numj = dMeshModify[i].m_dTurnPartOff.Length(); j < numj; ++j)
 			{
-
-
-
-
-
+				unsigned short index;
+				if (pIMesh->m_pMesh->m_pModel->GetMesh(dMeshModify[i].m_dTurnPartOff[j], index))
+				{
+					TRndMeshStatic* pRndMesh = 0;
+					pRndMesh = pIMesh->m_pMesh->m_pModel->GetMesh(index);
+					if (pRndMesh)
+						pRndMesh->SetGhostingStateFlag();
+				}
 			}
+
+
 			for (unsigned int j = 0, numj = dMeshModify[i].m_dTurnPartOn.Length(); j < numj; ++j)
 			{
-
-
-
-
-
+				unsigned short index;
+				if (pIMesh->m_pMesh->m_pModel->GetMesh(dMeshModify[i].m_dTurnPartOn[j], index))
+				{
+					TRndMeshStatic* pRndMesh = 0;
+					pRndMesh = pIMesh->m_pMesh->m_pModel->GetMesh(index);
+					if (pRndMesh)
+						pRndMesh->ClearGhostingStateFlag();
+				}
 			}
 		}
 	}
 }
-
-
-
-
-
-
-
-
-
 
 
 

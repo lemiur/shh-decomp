@@ -251,7 +251,7 @@ void TXMLSpecialFXManager::BeginPreCache() // FUNCTION: SHH 0x10818b50
 }
 
 
-void TXMLSpecialFXManager::PreCacheDataFromXML(const char* pFilename) // STUB: SHH 0x10818b60
+void TXMLSpecialFXManager::PreCacheDataFromXML(const char* pFilename) // FUNCTION: SHH 0x10818b60
 {
 	TFileName xmlFile(pFilename, LOWERCASE);
 
