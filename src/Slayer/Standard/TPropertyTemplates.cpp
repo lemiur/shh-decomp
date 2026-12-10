@@ -225,9 +225,9 @@ TString TProperty_Color::GetString(void* const pCurrent, short nArrayIndex) cons
 	return TString("r: %0.3f, g: %0.3f, b: %0.3f", rgb.r, rgb.g, rgb.b);
 }
 
-void TProperty_Color::ConstrainItemData(void* aPropertyDataPtr, TRGB& rgbData) // STUB: SHH 0x100ebb60 // The warning call and extent agree. The RGB checks and argument setup still differ.
+void TProperty_Color::ConstrainItemData(void* aPropertyDataPtr, TRGB& rgbData) // FUNCTION: SHH 0x100ebb60
 {
-	if (rgbData.r < 0.0 || rgbData.r > 1.0 || rgbData.g < 0.0 || rgbData.g > 1.0 || rgbData.b < 0.0 || rgbData.b > 1.0)
+	if (rgbData.r > 1.0 || rgbData.r < 0.0 || rgbData.g > 1.0 || rgbData.g < 0.0 || rgbData.b > 1.0 || rgbData.b < 0.0)
 	{
 		TRGB rgbOld = rgbData;
 		rgbData.Clamp();
@@ -1715,14 +1715,14 @@ void* TProperty_Controller::GetPropertyDataPtrForChildGroup(void* const aPropert
 }
 
 
-int TProperty_Controller::GetValue(void* const aPropertyDataPtr, short nArrayIndex) const // STUB: SHH 0x100f1490
+int TProperty_Controller::GetValue(void* const aPropertyDataPtr, short nArrayIndex) const // FUNCTION: SHH 0x100f1490
 {
 	bool bUninitialized = true;
 	if (aPropertyDataPtr && (!maxItem || (nArrayIndex >= 0 && nArrayIndex < GetListLength(aPropertyDataPtr))))
 	{
 		bUninitialized = false;
 	}
-	return bUninitialized ? -1 : GetController(aPropertyDataPtr, nArrayIndex).GetTrait();
+	return bUninitialized ? -1 : GetController(aPropertyDataPtr, nArrayIndex).m_nTrait;
 }
 
 

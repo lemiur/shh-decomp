@@ -204,17 +204,17 @@ CXMLTree* CXMLTree::FindKey(const char* pszKey, bool bDepthFirst) // FUNCTION: S
 	return IsKey(pszKey) ? this : FindDescendentKey(pszKey, bDepthFirst);
 }
 
-CXMLTree* CXMLTree::FindKeyPath(const char* pszKeyPath) // STUB: SHH 0x10cb76d0 // Path splitting and the recursive branch layout differ.
+CXMLTree* CXMLTree::FindKeyPath(const char* pszKeyPath) // FUNCTION: SHH 0x10cb76d0
 {
-	TString strPath(pszKeyPath);
-	TArray<TString> dKeys;
-	strPath.GetDelimited(dKeys, '/', true);
-
 	CXMLTree* pParent = this;
 	CXMLTree* pNode = 0;
-	for (int i = 0, nCount = dKeys.Length(); i < nCount; ++i)
+	TString strKeyPath(pszKeyPath);
+	TArray<TString> aPathArray;
+	strKeyPath.GetDelimited(aPathArray, '/', true);
+
+	for (int i = 0, nCount = aPathArray.Length(); i < nCount; ++i)
 	{
-		pNode = pParent->FindChildKey(*dKeys.At(i));
+		pNode = pParent->FindChildKey(*aPathArray.At(i));
 		if (!pNode)
 			break;
 		pParent = pNode;
@@ -310,7 +310,7 @@ bool CXMLTree::IsParentKey(const char* pszParentKey) // FUNCTION: SHH 0x10cb5f50
 
 
 
-int CXMLTree::HasChildKey(const char* pszChildKey) // STUB: SHH 0x10cb61f0 // The child scan uses a different saved register.
+int CXMLTree::HasChildKey(const char* pszChildKey) // STUB: SHH 0x10cb61f0 // Separating the child lookup matches this function but changes ReadNodes instruction order.
 {
 	int result = -1;
 	int nCount = m_node.Length();

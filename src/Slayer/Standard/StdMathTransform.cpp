@@ -6,7 +6,7 @@
 
 static const float MIN_TRANSFORM_SCALE = 0.001f;
 static const float DEGREES_TO_RADIANS = 3.1415927f / 180.0f;
-
+static const float RADIANS_TO_DEGREES = static_cast<float>(180.0 / 3.14159265358979323846);
 void ApplyRotationToMatrix(TMatrix4x4& applyTo, const TVector& vAxis, float fAlpha);
 void ApplyRotationAnglesToMatrix(TMatrix4x4& applyTo, const TVector& vAngle);
 
@@ -369,7 +369,7 @@ void TTransform::GetFullMatrix(TMatrix4x4& out) // FUNCTION: SHH 0x10c8e8b0
 	out = GetFullPrim();
 }
 
-void TTransform::Transform(TVector* pvDst, const TVector* pvSrc, int nCount) // STUB: SHH 0x10c8e8d0 // The batch loop schedules the packed vector copy differently from retail.
+void TTransform::Transform(TVector* pvDst, const TVector* pvSrc, int nCount) // FUNCTION: SHH 0x10c8e8d0
 {
 	const TMatrix4& temp = GetFullPrim();
 	Matrix4TransformList(pvDst, &temp, pvSrc, nCount, sizeof(TVector));
@@ -531,7 +531,7 @@ TPlane TTransform::InverseTransform(const TPlane& tp) // FUNCTION: SHH 0x10c9165
 
 
 
-TArchive& operator<<(TArchive& aArchive, TTransform& tt) // STUB: SHH 0x10c8d840 // The archive load branch and matrix reset sequence differ from retail.
+TArchive& operator<<(TArchive& aArchive, TTransform& tt) // FUNCTION: SHH 0x10c8d840
 {
 	aArchive << tt.m_tm;
 
@@ -542,16 +542,16 @@ TArchive& operator<<(TArchive& aArchive, TTransform& tt) // STUB: SHH 0x10c8d840
 
 	if (aArchive.version >= 0x4100f)
 	{
-		aArchive << tt.m_vRotation.x;
-		aArchive << tt.m_vRotation.y;
-		aArchive << tt.m_vRotation.z;
+		aArchive << tt.m_vRotation;
+
+
 	}
 
 	if (aArchive.version >= 3)
 	{
-		aArchive << tt.m_vScale.x;
-		aArchive << tt.m_vScale.y;
-		aArchive << tt.m_vScale.z;
+		aArchive << tt.m_vScale;
+
+
 	}
 
 	if (aArchive.IsReading())
@@ -572,7 +572,7 @@ TRotation& TRotation::operator*=(const TRotation& other) // FUNCTION: SHH 0x10c8
 }
 
 
-TRotation& TRotation::operator+=(const TRotation& other) // STUB: SHH 0x10c8f120 // Vector normalization and scalar expression code generation differ.
+TRotation& TRotation::operator+=(const TRotation& other) // STUB: SHH 0x10c8f120 // Normalization and vector scaling use different SSE2 schedules.
 {
 	TVector vThis = axis.Normal();
 	vThis = vThis * (angle * DEGREES_TO_RADIANS);
@@ -582,7 +582,7 @@ TRotation& TRotation::operator+=(const TRotation& other) // STUB: SHH 0x10c8f120
 
 	TVector vResult = vOther + vThis;
 	axis = vResult.Normal();
-	angle = vResult.Length() * (180.0f / 3.1415927f);
+	angle = vResult.Length() * RADIANS_TO_DEGREES;
 
 	return *this;
 }
@@ -677,12 +677,12 @@ void TMatrix4x4::InsertScale(const TVector& vSrc) // FUNCTION: SHH 0x10c8cff0
 	rz *= vSrc.z;
 }
 
-TMatrix4::TMatrix4(const TMatrix4x4& src) // STUB: SHH 0x10c8d170 // The 4x4-to-affine copy uses SSE where retail uses ordered x87 loads and stores.
+TMatrix4::TMatrix4(const TMatrix4x4& src) // FUNCTION: SHH 0x10c8d170
 {
-	rx.Set(src.rx.x, src.rx.y, src.rx.z);
-	ry.Set(src.ry.x, src.ry.y, src.ry.z);
-	rz.Set(src.rz.x, src.rz.y, src.rz.z);
-	rl.Set(src.rl.x, src.rl.y, src.rl.z);
+	rx.x = src.rx.x; rx.y = src.rx.y; rx.z = src.rx.z;
+	ry.x = src.ry.x; ry.y = src.ry.y; ry.z = src.ry.z;
+	rz.x = src.rz.x; rz.y = src.rz.y; rz.z = src.rz.z;
+	rl.x = src.rl.x; rl.y = src.rl.y; rl.z = src.rl.z;
 }
 
 
@@ -823,15 +823,17 @@ TArchive& TMatrix4x4::Serialize(TArchive& archive) // FUNCTION: SHH 0x10c8cd60
 
 
 
-bool TTransform::IsInverseValid() // STUB: SHH 0x10c8ec20 // The inverse check still differs in cache branching and temporary matrix storage.
+bool TTransform::IsInverseValid() // FUNCTION: SHH 0x10c8ec20
 {
+	bool bValid = false;
+	TMatrix4x4 tmIdentity = m_tm * GetInversePrim();
 	const float tolerance = 0.03f;
-	const TMatrix4x4 product = m_tm * GetInversePrim();
-	const TMatrix4x4 identity(true);
-	return product.rx.Compare(identity.rx, tolerance) &&
-		product.ry.Compare(identity.ry, tolerance) &&
-		product.rz.Compare(identity.rz, tolerance) &&
-		product.rl.Compare(identity.rl, tolerance);
+	if (tmIdentity.rx.Compare(TVector4(1.0f, 0.0f, 0.0f, 0.0f), tolerance) &&
+		tmIdentity.ry.Compare(TVector4(0.0f, 1.0f, 0.0f, 0.0f), tolerance) &&
+		tmIdentity.rz.Compare(TVector4(0.0f, 0.0f, 1.0f, 0.0f), tolerance) &&
+		tmIdentity.rl.Compare(TVector4(0.0f, 0.0f, 0.0f, 1.0f), tolerance))
+		bValid = true;
+	return bValid;
 }
 
 TRotator::TRotator(const TMatrix3& matrix) // FUNCTION: SHH 0x10c907e0
