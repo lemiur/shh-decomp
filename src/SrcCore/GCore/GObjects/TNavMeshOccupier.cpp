@@ -424,7 +424,7 @@ void TNavMeshOccupier::BlockNavMesh(IObject* pObj) // FUNCTION: SHH 0x1032d250
 
 
 
-void TNavMeshOccupier::ProcessBlockedNodes(IObject* pObj) // STUB: SHH 0x1032ddc0 // Blocked on TVector::Normal() being inline in StdMathVector.h (calls Normalize + copy ctor instead of Normal).
+void TNavMeshOccupier::ProcessBlockedNodes(IObject* pObj) // FUNCTION: SHH 0x1032ddc0
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "ProcessBlockedNodes");
 	TNavMesh* pNavMesh = TNavMesh::GetInstance();
@@ -462,8 +462,7 @@ void TNavMeshOccupier::ProcessBlockedNodes(IObject* pObj) // STUB: SHH 0x1032ddc
 			TNM_PathNode* pNode = 0;
 			for (unsigned int iNode = 0; iNode < 3; ++iNode)
 			{
-				unsigned int nNodeIdx = dFacePathNodes[iNode];
-				TNM_PathNode& node = dPathNodes[nNodeIdx];
+				TNM_PathNode& node = dPathNodes[dFacePathNodes[iNode]];
 				if (node.m_data.m_area == faceLoc.m_area && node.m_data.m_edge == nEdgeIdx)
 				{
 					pNode = &node;
@@ -476,6 +475,7 @@ void TNavMeshOccupier::ProcessBlockedNodes(IObject* pObj) // STUB: SHH 0x1032ddc
 			unsigned int nV2 = edge.m_nV[1];
 			TVector& v2 = pArea->m_VertList.At(nV2);
 			TVector vMidPoint;
+			TVector vEdgeDir;
 			vMidPoint = v1 + (v2 - v1) * 0.5f;
 			bool bOpenDoor = false;
 			IInteractiveMesh* pIMS = 0;
@@ -498,9 +498,9 @@ void TNavMeshOccupier::ProcessBlockedNodes(IObject* pObj) // STUB: SHH 0x1032ddc
 			if (bOpenDoor || TGO::TestCollision_LineTrace(coll, vMidPoint, vMidPoint + TVector(0.0f, 36.0f, 0.0f), m_fNodeShiftEdgeBuffer, collFlags, &pHitObj, 0))
 			{
 				bFoundValid = false;
-				TVector vDir = (v2 - v1).Normal();
-				TVector vPoint1 = v1 + vDir * m_fNodeShiftEdgeBuffer;
-				TVector vPoint2 = v2 + (-vDir) * m_fNodeShiftEdgeBuffer;
+				vEdgeDir = (v2 - v1).Normal();
+				TVector vPoint1 = v1 + vEdgeDir * m_fNodeShiftEdgeBuffer;
+				TVector vPoint2 = v2 + (-vEdgeDir) * m_fNodeShiftEdgeBuffer;
 				TVector vPointAux = TVector::ZERO;
 				if (bOpenDoor)
 				{
@@ -522,7 +522,7 @@ void TNavMeshOccupier::ProcessBlockedNodes(IObject* pObj) // STUB: SHH 0x1032ddc
 					}
 				}
 				TVector vValidPos;
-				if (vPointAux != TVector::ZERO && !TGO::TestCollision_LineTrace(coll, vPointAux, vPointAux + TVector(0.0f, 36.0f, 0.0f), m_fNodeShiftEdgeBuffer * 0.5f, collFlags, &pHitObj, 0))
+				if (vPointAux.IsNonZero() && !TGO::TestCollision_LineTrace(coll, vPointAux, vPointAux + TVector(0.0f, 36.0f, 0.0f), m_fNodeShiftEdgeBuffer * 0.5f, collFlags, &pHitObj, 0))
 				{
 					bFoundValid = true;
 					vValidPos = vPointAux;
@@ -551,8 +551,7 @@ void TNavMeshOccupier::ProcessBlockedNodes(IObject* pObj) // STUB: SHH 0x1032ddc
 		unsigned int nBlockedCount = 0;
 		for (unsigned int iNode = 0; iNode < 3; ++iNode)
 		{
-			unsigned int nNodeIdx = dFacePathNodes[iNode];
-			TNM_PathNode& node = dPathNodes[nNodeIdx];
+			TNM_PathNode& node = dPathNodes[dFacePathNodes[iNode]];
 			if (node.m_flags & 1)
 				++nBlockedCount;
 		}
@@ -565,6 +564,7 @@ void TNavMeshOccupier::ProcessBlockedNodes(IObject* pObj) // STUB: SHH 0x1032ddc
 		}
 		}
 	}
+
 
 
 
