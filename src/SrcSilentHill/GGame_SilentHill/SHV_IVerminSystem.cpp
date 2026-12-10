@@ -519,7 +519,7 @@ IVerminSystem::TVermin::TVermin() : m_pVerminSystem(0), m_pXMLVermin(0), m_pXMLS
 {
 }
 
-IVerminSystem::TVermin::~TVermin() // STUB: SHH 0x10ec3640 // Every instruction agrees; ours reserves 8 more bytes around the second loop's Length and operator[] temporaries
+IVerminSystem::TVermin::~TVermin() // STUB: SHH 0x10ec3640 // The spline-release loop reserves eight extra bytes, shifting the deleting destructor temporaries.
 {
 	for (unsigned int i = 0, numi = m_dpMesh.Length(); i < numi; ++i)
 	{
@@ -1015,7 +1015,7 @@ void IVerminSystem::TVermin::Tick(float elapsed) // FUNCTION: SHH 0x10ec4da0 // 
 
 
 }
-void IVerminSystem::TVermin::GroundReact() // STUB: SHH 0x10ec7a20 // Complete body; TVectorP(const TVector&) inline expansion differs at TPlane ctor vs Set (2228/2226).
+void IVerminSystem::TVermin::GroundReact() // STUB: SHH 0x10ec7a20 // Retail inlines TVectorP construction in the second ground-plane update.
 {
 	m_bReact = false;
 	m_bStayInStateUntilReact = false;
@@ -1444,7 +1444,7 @@ IBound* IVerminSystem::TVerminTemplate::InBound(const TVector& position) // FUNC
 	}
 	return 0;
 }
-void IVerminSystem::RegisterStreamingCallbacks() // STUB: SHH 0x10eca170
+void IVerminSystem::RegisterStreamingCallbacks() // FUNCTION: SHH 0x10eca170
 {
 	for (unsigned int i = 0, numi = m_dVerminTemplate.Length(); i < numi; ++i)
 	{
@@ -1458,7 +1458,7 @@ void IVerminSystem::RegisterStreamingCallbacks() // STUB: SHH 0x10eca170
 				pVermin->m_dMesh.At(iMesh).m_meshSpec.GetResourceLockName(fileName);
 				IStandard->base.pIF->pRes->GetResource(pTemplate, fileName.GetFile(REMOVE_EXT), RESOURCETYPE_MODEL);
 				if (pTemplate.CanBeStreamed())
-					IStandard->base.pIF->pStreamMgr->RegisterInstanceCallback(pTemplate.m_pResBase, this, 0, StreamingCallbackLoad, 0, 0, 0);
+					IStandard->base.pIF->pStreamMgr->RegisterInstanceCallback(pTemplate.GetResourceBase(), this, 0, StreamingCallbackLoad, 0, 0, 0);
 			}
 		}
 	}
@@ -1765,11 +1765,11 @@ template void TArray<IVerminSystem::TVermin>::MoveToNewBuffer();
 template TProperty_GroupList<IVerminSystem::TVerminTemplate>* rtti_cast<TProperty_GroupList<IVerminSystem::TVerminTemplate> >(TRTTI*);
 // FUNCTION: SHH 0x10ed5960 ??0?$TArray@UTMesh@TVermin@IVerminManager@@@@QAE@ABU0@@Z
 template TArray<IVerminManager::TVermin::TMesh>::TArray(TArray<IVerminManager::TVermin::TMesh> const&);
-// STUB: SHH 0x10ed5a30 ?Add@?$TArray@UTMesh@TVermin@IVerminManager@@@@QAEHABUTMesh@TVermin@IVerminManager@@@Z
+// STUB: SHH 0x10ed5a30 ?Add@?$TArray@UTMesh@TVermin@IVerminManager@@@@QAEHABUTMesh@TVermin@IVerminManager@@@Z // Retail reserves eight more bytes around mesh copy and expansion.
 template int TArray<IVerminManager::TVermin::TMesh>::Add(IVerminManager::TVermin::TMesh const&);
 // FUNCTION: SHH 0x10ed5c80 ?Erase@?$TArray@UTMesh@TVermin@IVerminManager@@@@QAEXPAUTMesh@TVermin@IVerminManager@@0@Z
 template void TArray<IVerminManager::TVermin::TMesh>::Erase(IVerminManager::TVermin::TMesh*, IVerminManager::TVermin::TMesh*);
-// STUB: SHH 0x10ed5d70 ?SetAllocLength@?$TArray@UTMesh@TVermin@IVerminManager@@@@QAEXH@Z
+// STUB: SHH 0x10ed5d70 ?SetAllocLength@?$TArray@UTMesh@TVermin@IVerminManager@@@@QAEXH@Z // Retail reserves four more bytes around the allocation helpers.
 template void TArray<IVerminManager::TVermin::TMesh>::SetAllocLength(int);
 // FUNCTION: SHH 0x10ed5ee0 ?Expand@?$TArray@UTMesh@TVermin@IVerminManager@@@@AAEXH@Z
 template void TArray<IVerminManager::TVermin::TMesh>::Expand(int);

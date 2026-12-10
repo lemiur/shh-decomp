@@ -759,7 +759,7 @@ bool TXMLBlockSliderPiece::ThisPieceOccupiesThisPosition(const TXML2DGridLocatio
 
 
 
-void TXMLBlockSliderPiece::GetMyGridLocations(const TXML2DGridLocation& location, TArray<TXML2DGridLocation>& dMyLocations) // STUB: SHH 0x10e79d40 // Frame 0x94 vs retail 0x90: the DEG270 case temporaries leave one more gap than retail
+void TXMLBlockSliderPiece::GetMyGridLocations(const TXML2DGridLocation& location, TArray<TXML2DGridLocation>& dMyLocations) // FUNCTION: SHH 0x10e79d40
 {
 	dMyLocations.Clear();
 	for (int i = m_shape.GetFocusPointRefs().Length() - 1; i >= 0; --i)
@@ -768,20 +768,20 @@ void TXMLBlockSliderPiece::GetMyGridLocations(const TXML2DGridLocation& location
 		switch (m_eOrientation)
 		{
 		case DEG0:
-			newLocation.x = location.GetXCoord() + m_shape.GetFocusPointRefs()[i].GetLocation().GetXCoord();
-			newLocation.y = location.GetYCoord() + m_shape.GetFocusPointRefs()[i].GetLocation().GetYCoord();
+			newLocation.SetXCoord(location.GetXCoord() + m_shape.GetFocusPointRefs()[i].GetLocation().GetXCoord());
+			newLocation.SetYCoord(location.GetYCoord() + m_shape.GetFocusPointRefs()[i].GetLocation().GetYCoord());
 			break;
 		case DEG90:
-			newLocation.x = location.GetXCoord() - m_shape.GetFocusPointRefs()[i].GetLocation().GetYCoord();
-			newLocation.y = location.GetYCoord() + m_shape.GetFocusPointRefs()[i].GetLocation().GetXCoord();
+			newLocation.SetXCoord(location.GetXCoord() - m_shape.GetFocusPointRefs()[i].GetLocation().GetYCoord());
+			newLocation.SetYCoord(location.GetYCoord() + m_shape.GetFocusPointRefs()[i].GetLocation().GetXCoord());
 			break;
 		case DEG180:
-			newLocation.x = location.GetXCoord() - m_shape.GetFocusPointRefs()[i].GetLocation().GetXCoord();
-			newLocation.y = location.GetYCoord() - m_shape.GetFocusPointRefs()[i].GetLocation().GetYCoord();
+			newLocation.SetXCoord(location.GetXCoord() - m_shape.GetFocusPointRefs()[i].GetLocation().GetXCoord());
+			newLocation.SetYCoord(location.GetYCoord() - m_shape.GetFocusPointRefs()[i].GetLocation().GetYCoord());
 			break;
 		case DEG270:
-			newLocation.x = location.GetXCoord() + m_shape.GetFocusPointRefs()[i].GetLocation().GetYCoord();
-			newLocation.y = location.GetYCoord() - m_shape.GetFocusPointRefs()[i].GetLocation().GetXCoord();
+			newLocation.SetXCoord(location.GetXCoord() + m_shape.GetFocusPointRefs()[i].GetLocation().GetYCoord());
+			newLocation.SetYCoord(location.GetYCoord() - m_shape.GetFocusPointRefs()[i].GetLocation().GetXCoord());
 			break;
 		default:
 			ASSERT(FALSE);
@@ -907,15 +907,15 @@ void IInvestigationPuzzle_BlockSlider::SlayEd_QueryDrawInfo(TArray<TInstRenderDa
 	TGO::RunningEngine();
 }
 
-IInvestigationPuzzle_BlockSlider::IInvestigationPuzzle_BlockSlider() : pMovingPiece(0), m_nDisplayState(0) // STUB: SHH 0x10e78ec0 // The inline frame and puzzle-data temporaries still differ from retail.
+IInvestigationPuzzle_BlockSlider::IInvestigationPuzzle_BlockSlider() : pMovingPiece(0), m_nDisplayState(0) // FUNCTION: SHH 0x10e78ec0
 {
 	m_pXMLData = new TXMLBlockSliderPuzzleControllerData();
 	m_puzzleXMLFile.Set("CoffinPuzzle");
-	GetPuzzleControllerData()->SetFocusPointType(TYPE_PUZZLE_BLOCK_SLIDER);
+	m_pXMLData->SetFocusPointType(TYPE_PUZZLE_BLOCK_SLIDER);
 	m_pDebugInfo = new TBlockSliderDebugInfo(this);
 }
 
-void TXMLBlockSliderPuzzleControllerData::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10e7a3e0 // The XML formatter expansion still differs from retail.
+void TXMLBlockSliderPuzzleControllerData::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10e7a3e0 // The declined Piece XML_ElementList inline reserves 336 fewer bytes than retail.
 {
 	TXMLPuzzleControllerData::XML_Serialize(f);
 	f.XML_Attr("MovementTime", m_movementTime);
@@ -1463,7 +1463,7 @@ template TArray<TXMLFocusPointref>::TArray(TArray<TXMLFocusPointref> const&);
 template TArray<TMXLFocusPointBlock>::TArray(TArray<TMXLFocusPointBlock> const&);
 // FUNCTION: SHH 0x10e80580 ?Allocate@?$TArray@UTXMLBlockSliderPiece@@@@CAPAUTXMLBlockSliderPiece@@H@Z
 template TXMLBlockSliderPiece* TArray<TXMLBlockSliderPiece>::Allocate(int);
-// STUB: SHH 0x10e805d0 ?MoveToNewBuffer@?$TArray@UTXMLBlockSliderPiece@@@@AAEXXZ // Open. The retail template expansion differs in record copy, allocation or cleanup.
+// STUB: SHH 0x10e805d0 ?MoveToNewBuffer@?$TArray@UTXMLBlockSliderPiece@@@@AAEXXZ // The buffer move reserves four extra bytes around UninitializedCopy.
 template void TArray<TXMLBlockSliderPiece>::MoveToNewBuffer();
 // FUNCTION: SHH 0x10e80720 ??4?$TArray@UTXMLFocusPointref@@@@QAEAAU0@ABU0@@Z
 template TArray<TXMLFocusPointref>& TArray<TXMLFocusPointref>::operator=(TArray<TXMLFocusPointref> const&);
@@ -1522,9 +1522,9 @@ template void TArray<IInvestigationPuzzleController::TMeshFadeData>::OnHeapReset
 // FUNCTION: SHH 0x10e7e710 ??_G?$TArray@UTMeshFadeData@IInvestigationPuzzleController@@@@UAEPAXI@Z
 
 
-// STUB: SHH 0x10e7e290 ??$XML_ElementList@UTXMLBlockSliderPiece@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLBlockSliderPiece@@@@H@Z // Open. The block-slider controller XML serializer must emit this formatter instantiation.
-// STUB: SHH 0x10e80650 ??$UninitializedCopy@PAUTXMLBlockSliderPiece@@PAU1@@opt@@YAXPAUTXMLBlockSliderPiece@@00@Z // Open. The retail template expansion differs in record copy, allocation or cleanup.
-// STUB: SHH 0x10e80a00 ??$MoveOpt@PAUTXMLBlockSliderPiece@@PAU1@@detail@opt@@YAXPAUTXMLBlockSliderPiece@@00U?$IsPODTag@$0A@@01@@Z // Open. The retail template expansion differs in record copy, allocation or cleanup.
+// STUB: SHH 0x10e7e290 ??$XML_ElementList@UTXMLBlockSliderPiece@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLBlockSliderPiece@@@@H@Z // Stream and array helper reservations leave the formatter frame 672 bytes short.
+// STUB: SHH 0x10e80650 ??$UninitializedCopy@PAUTXMLBlockSliderPiece@@PAU1@@opt@@YAXPAUTXMLBlockSliderPiece@@00@Z // The placement-copy frame reserves four extra bytes and moves the unwind slots.
+// STUB: SHH 0x10e80a00 ??$MoveOpt@PAUTXMLBlockSliderPiece@@PAU1@@detail@opt@@YAXPAUTXMLBlockSliderPiece@@00U?$IsPODTag@$0A@@01@@Z // The move template reserves twelve extra bytes around record construction.
 // FUNCTION: SHH 0x10e7c6f0 ?GetTypeInfo@TBlockSliderMessageDoneMoving@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10e7c720 ?IsTypeOf@TBlockSliderMessageDoneMoving@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x10e7c7a0 ?GetParentTypeInfo@TBlockSliderMessageDoneMoving@@UBE?AUTTypeInfoPrim@@XZ
