@@ -98,7 +98,7 @@ void ITextureSwap::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNC
 
 
 
-void ITextureSwap::Trigger() // STUB: SHH 0x10382700
+void ITextureSwap::Trigger() // STUB: SHH 0x10382700 // The material and instance lookup path still reserves 12 extra bytes in the stack frame.
 {
 	if (!m_TextureHandle.IsPtrValid() || m_pObject.GetPtr() == 0)
 		return;

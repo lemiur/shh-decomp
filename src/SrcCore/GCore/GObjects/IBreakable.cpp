@@ -119,7 +119,7 @@ bool IBreakable::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x
 
 
 
-bool IBreakable::Init() // STUB: SHH 0x103533e0
+bool IBreakable::Init() // STUB: SHH 0x103533e0 // The mesh-transfer tail has different register allocation and is two bytes shorter.
 {
 	Mem_PushCategory("Breakable", MEMORYGROUP_LEVEL_DESIGN);
 	if (!IDynamicMesh::Init())
@@ -215,7 +215,7 @@ void IBreakable::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10353a20
 
 
 
-void IBreakable::Prop_Serialize() // STUB: SHH 0x10353bc0
+void IBreakable::Prop_Serialize() // STUB: SHH 0x10353bc0 // The property registration frame reserves four extra bytes.
 {
 	IDynamicMesh::Prop_Serialize();
 	GetClassScriptDef()->Prop_AddFlt("Damage Threshold", m_damageThreshold, 0, 0.0f, 1e38f);
