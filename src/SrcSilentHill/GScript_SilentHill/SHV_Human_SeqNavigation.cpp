@@ -43,7 +43,7 @@ SCRIPT_SEQUENCE_INIT(seq_Idle_Look) // FUNCTION: SHH 0x10b405f0
 	m_animName = "ALX_Knife_Look";
 
 SCRIPT_SEQUENCE_EVENTS(seq_Idle_Look) // FUNCTION: SHH 0x10b40620
-	SCRIPT_SEQUENCE_EVENT(seq_Idle_Look, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Idle_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bIdle_ForceLook = true; c.Anim_SetSpeed((float)c.giRandom(0, 3) * 0.1f + 0.5f, 0);) SCRIPT_SEQUENCE_EVENT(seq_Idle_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bIdle_ForceLook = false;) SCRIPT_SEQUENCE_EVENT(seq_Idle_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(c.sIdle, 0, 10, false);) // FUNCTION: SHH 0x10b40700 // FUNCTION: SHH 0x10b40720 // FUNCTION: SHH 0x10b407a0
+	SCRIPT_SEQUENCE_EVENT(seq_Idle_Look, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Idle_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bIdle_ForceLook = true; c.Anim_SetSpeed((float)c.giRandom(0, 3) * 0.1f + 0.5f, 0);) SCRIPT_SEQUENCE_EVENT(seq_Idle_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bIdle_ForceLook = false;) SCRIPT_SEQUENCE_EVENT(seq_Idle_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(c.sIdle, 0, 10, false);) // FUNCTION: SHH 0x10b40700 // FUNCTION: SHH 0x10b40720 // FUNCTION: SHH 0x10b40780 // FUNCTION: SHH 0x10b407a0
 	SCRIPT_SEQUENCE_EVENT(seq_Idle_Look, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b407d0
 SCRIPT_SEQUENCE_TICK(seq_Idle_Look, char_script_Human) // FUNCTION: SHH 0x10b407f0
 
@@ -215,7 +215,7 @@ SCRIPT_SEQUENCE_INIT(seq_Hurt_Idle_Look) // FUNCTION: SHH 0x10b41610
 	m_animName = "ALX_Knife_Look";
 
 SCRIPT_SEQUENCE_EVENTS(seq_Hurt_Idle_Look) // FUNCTION: SHH 0x10b41640
-	SCRIPT_SEQUENCE_EVENT(seq_Hurt_Idle_Look, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Hurt_Idle_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bIdle_ForceLook = true; c.Anim_SetSpeed((float)c.giRandom(0, 3) * 0.1f + 0.5f, 0);) SCRIPT_SEQUENCE_EVENT(seq_Hurt_Idle_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bIdle_ForceLook = false;) SCRIPT_SEQUENCE_EVENT(seq_Hurt_Idle_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(c.sIdle, 0, 10, false);) // FUNCTION: SHH 0x10b41720 // FUNCTION: SHH 0x10b41740 // FUNCTION: SHH 0x10b417c0
+	SCRIPT_SEQUENCE_EVENT(seq_Hurt_Idle_Look, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Hurt_Idle_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bIdle_ForceLook = true; c.Anim_SetSpeed((float)c.giRandom(0, 3) * 0.1f + 0.5f, 0);) SCRIPT_SEQUENCE_EVENT(seq_Hurt_Idle_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bIdle_ForceLook = false;) SCRIPT_SEQUENCE_EVENT(seq_Hurt_Idle_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(c.sIdle, 0, 10, false);) // FUNCTION: SHH 0x10b41720 // FUNCTION: SHH 0x10b41740 // FUNCTION: SHH 0x10b417a0 // FUNCTION: SHH 0x10b417c0
 	SCRIPT_SEQUENCE_EVENT(seq_Hurt_Idle_Look, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b417f0
 SCRIPT_SEQUENCE_TICK(seq_Hurt_Idle_Look, char_script_Human) // FUNCTION: SHH 0x10b41810
 

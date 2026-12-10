@@ -176,7 +176,7 @@ TCamComAim::~TCamComAim() // FUNCTION: SHH 0x10cef180
 
 
 
-void TCamComAim::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10cef200 // The waypoint list call reserves 44 extra frame bytes.
+void TCamComAim::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10cef200 // TXMLPropertyFormatter waypoint-list expansion reserves 0x2c extra bytes.
 {
 	f.XML_ElementList("Path", m_dPaths, INT_MAX);
 	f.XML_ElementList("Waypoint", m_dWaypoints, INT_MAX);

@@ -54,7 +54,7 @@ inline TCamComBulletCamMode::TDeathCamPos* TDeathCamPositionController::operator
 
 
 
-void TCamComBulletCamMode::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d01130 // Retail retains more temporary storage around the XML formatter calls.
+void TCamComBulletCamMode::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d01130 // The TXMLPropertyFormatter element expansions leave dead stores and enlarge the frame.
 {
 	f.XML_Attr("TravelTime", m_interpTime);
 	f.XML_Attr("MinDistForBulletCam", m_minDistForBulletCamSq);

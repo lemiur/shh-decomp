@@ -16,7 +16,7 @@ TCamComAnchor::~TCamComAnchor() // FUNCTION: SHH 0x10cfb1e0
 {
 }
 
-void TCamComAnchor::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10cfb200 // TXMLPropertyFormatter.hpp XML_Element has int Test = 0 causing +10B frame diff.
+void TCamComAnchor::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10cfb200 // The declined TXMLPropertyFormatter::XML_Element expansion leaves a dead store.
 {
 	f.XML_Element("Offset", m_Offset, 0, "id");
 	f.XML_Attr("RotateWithCharacter", m_bRotateWithCharacter);

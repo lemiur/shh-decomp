@@ -59,7 +59,7 @@ TCamComCombatFixed::~TCamComCombatFixed() // FUNCTION: SHH 0x10d06670
 
 
 
-void TCamComCombatFixed::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d066e0 // XML helper locals, stack layout or inline boundaries differ from retail.
+void TCamComCombatFixed::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d066e0 // The declined TXMLPropertyFormatter::XML_ElementList expansion leaves a dead store and enlarges the frame.
 {
 	f.XML_ElementList("CombatSequenceCategory", m_dTargetSequenceCategory, INT_MAX);
 	f.XML_ElementList("CombatTarget", m_dTargetOffsets, INT_MAX);
@@ -454,7 +454,7 @@ TCamComCombatFixed::TCombatTarget::TCombatTarget() // FUNCTION: SHH 0x10d08200
 
 
 
-void TCamComCombatFixed::TCombatTarget::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d08250
+void TCamComCombatFixed::TCombatTarget::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d08250 // TXMLPropertyFormatter target element expansion still differs from retail.
 {
 	f.XML_Attr("Name", m_Name);
 	f.XML_ElementList("CombatTargetOffset", m_dTargetOffsets, INT_MAX);

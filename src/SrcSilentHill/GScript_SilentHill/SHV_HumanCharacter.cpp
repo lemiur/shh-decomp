@@ -77,9 +77,9 @@ template void TScriptState_navigation<char_script_Human>::Exit();
 template void TScriptState_navigation<char_script_Human>::ExecuteMoves(float);
 // FUNCTION: SHH 0x10afbd40 ?DuringCommitted@?$TScriptState_navigation@Uchar_script_Human@@@@UAEXM@Z
 template void TScriptState_navigation<char_script_Human>::DuringCommitted(float);
-// FUNCTION: SHH 0x10afb0c0 ?ScoreControl@?$TScriptState_navigation@Uchar_script_Human@@@@UAE_NXZ // MATCH-PENDING: R17, a bare block reproduces retail's slot order (c above the block's bools); no natural spelling found
+// FUNCTION: SHH 0x10afb0c0 ?ScoreControl@?$TScriptState_navigation@Uchar_script_Human@@@@UAE_NXZ
 template bool TScriptState_navigation<char_script_Human>::ScoreControl();
-// FUNCTION: SHH 0x10afacf0 ?SetAnim@?$TScriptState_navigation@Uchar_script_Human@@@@UAEXXZ // MATCH-PENDING: R17, a bare block reproduces retail's slot order (c above the block's bools); no natural spelling found
+// FUNCTION: SHH 0x10afacf0 ?SetAnim@?$TScriptState_navigation@Uchar_script_Human@@@@UAEXXZ
 template void TScriptState_navigation<char_script_Human>::SetAnim();
 // FUNCTION: SHH 0x10afd040 ??_G?$TScriptState_navigation@Uchar_script_Human@@@@UAEPAXI@Z
 template TScriptState_navigation<char_script_Human>::TScriptState_navigation(char_script_Human*);

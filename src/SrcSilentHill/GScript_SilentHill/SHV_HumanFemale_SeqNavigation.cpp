@@ -38,7 +38,7 @@ SCRIPT_SEQUENCE_INIT(seq_Female_Look) // FUNCTION: SHH 0x10b880f0
 	m_animName = "ELL_Idle";
 
 SCRIPT_SEQUENCE_EVENTS(seq_Female_Look) // FUNCTION: SHH 0x10b88120
-	SCRIPT_SEQUENCE_EVENT(seq_Female_Look, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Female_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bIdle_ForceLook = true; c.Anim_SetSpeed((float)c.giRandom(0, 3) * 0.1f + 0.5, 0);) SCRIPT_SEQUENCE_EVENT(seq_Female_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bIdle_ForceLook = false;) SCRIPT_SEQUENCE_EVENT(seq_Female_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(c.sIdle, 0, 10, false);) // FUNCTION: SHH 0x10b88200 // FUNCTION: SHH 0x10b88220 // FUNCTION: SHH 0x10b882a0
+	SCRIPT_SEQUENCE_EVENT(seq_Female_Look, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Female_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bIdle_ForceLook = true; c.Anim_SetSpeed((float)c.giRandom(0, 3) * 0.1f + 0.5, 0);) SCRIPT_SEQUENCE_EVENT(seq_Female_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bIdle_ForceLook = false;) SCRIPT_SEQUENCE_EVENT(seq_Female_Look, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(c.sIdle, 0, 10, false);) // FUNCTION: SHH 0x10b88200 // FUNCTION: SHH 0x10b88220 // FUNCTION: SHH 0x10b88280 // FUNCTION: SHH 0x10b882a0
 	SCRIPT_SEQUENCE_EVENT(seq_Female_Look, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) // FUNCTION: SHH 0x10b882d0
 SCRIPT_SEQUENCE_TICK(seq_Female_Look, char_script_Human) // FUNCTION: SHH 0x10b882f0
 

@@ -690,7 +690,7 @@ bool IVerminSystem::TVermin::SetState(TIDString stateName) // FUNCTION: SHH 0x10
 	return true;
 }
 
-void IVerminSystem::TVermin::Tick(float elapsed) // FUNCTION: SHH 0x10ec4da0 // MATCH-PENDING: R17, retail jumps over three empty then-branches (splineBehavior 2, m_bReact twice); their original bodies are unknown
+void IVerminSystem::TVermin::Tick(float elapsed) // FUNCTION: SHH 0x10ec4da0
 {
 	static bool bUpdateBase = true;
 	static bool bUpdateSlotAnimTime = true;
@@ -725,7 +725,7 @@ void IVerminSystem::TVermin::Tick(float elapsed) // FUNCTION: SHH 0x10ec4da0 // 
 		if (bEndPath)
 		{
 			if (m_pTemplate->m_splineBehavior == 2)
-			{
+			{ // RULE-EXCEPTION: R17, Restart until Untrigger already wrapped m_pathTimer above.
 			}
 			else if (m_pTemplate->m_splineBehavior == 3)
 			{
@@ -794,7 +794,7 @@ void IVerminSystem::TVermin::Tick(float elapsed) // FUNCTION: SHH 0x10ec4da0 // 
 		{
 			IBound* pBound = m_pTemplate->InBound(m_matWorld.rl);
 			if (m_bReact)
-			{
+			{ // RULE-EXCEPTION: R17, skip selecting a roaming path while a ground reaction is pending.
 			}
 			else if (!pBound && m_pathTimer > 0.2f)
 			{
@@ -963,7 +963,7 @@ void IVerminSystem::TVermin::Tick(float elapsed) // FUNCTION: SHH 0x10ec4da0 // 
 		else if (m_pXMLVermin->m_AIClass == 1)
 		{
 			if (m_bReact)
-			{
+			{ // RULE-EXCEPTION: R17, a pending flying reaction needs no new proximity check.
 			}
 			else if ((s_playerMat.rl - m_matWorld.rl).LengthSquared() < m_pXMLVermin->m_reactRadiusSq)
 				m_bReact = true;
