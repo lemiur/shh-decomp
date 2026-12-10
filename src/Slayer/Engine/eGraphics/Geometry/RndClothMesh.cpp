@@ -239,7 +239,7 @@ void TRndClothMesh::FreeMemoryAlignedForCloth(void* pMemoryBlock) // FUNCTION: S
 
 
 
-TRndClothMesh::TRndClothMesh() // STUB: SHH 0x11031250 // The aligned vector temporaries and initialization layout differ.
+TRndClothMesh::TRndClothMesh() // FUNCTION: SHH 0x11031250
 {
 	m_pParentMesh = 0;
 	m_pGeometry = 0;
@@ -264,7 +264,7 @@ TRndClothMesh::TRndClothMesh() // STUB: SHH 0x11031250 // The aligned vector tem
 	m_bUseWind = false;
 	m_windVelocity = 0.0f;
 	m_windTurbulence = 0.0f;
-	m_windDirection = TVector(0.0f, 0.0f, 0.0f);
+	m_windDirection = TRndClothMeshVector(0.0f, 0.0f, 0.0f, 0.0f);
 
 	m_numOfVertices = 0;
 	m_numOfAttachmentBindings = 0;
@@ -1195,7 +1195,7 @@ void TRndClothMesh::UpdateGlobalForces(float deltaTime) // FUNCTION: SHH 0x11035
 
 
 
-void TRndClothMesh::GetCurrentIterationsAndTimestep(unsigned int& newNumIterations, float& newTimeStep) // STUB: SHH 0x11035540 // 481/485 bytes; Ceil() in StdMathTrig.h initializes numOfFrames directly instead of via a temp.
+void TRndClothMesh::GetCurrentIterationsAndTimestep(unsigned int& newNumIterations, float& newTimeStep) // STUB: SHH 0x11035540 // The iteration clamp needs the original inline max temporary.
 {
 	newNumIterations = m_numOfIterations;
 	newTimeStep = m_timeStep;
@@ -1603,7 +1603,7 @@ void TRndClothMesh::UpdateInternalCollisionPrimitives(const TRndDynamicRenderabl
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
 
-void TRndClothMesh::UpdateAttachmentPoints(const TRndDynamicRenderable* pParentRenderable, unsigned int boneGroupID) // STUB: SHH 0x11036a80
+void TRndClothMesh::UpdateAttachmentPoints(const TRndDynamicRenderable* pParentRenderable, unsigned int boneGroupID) // STUB: SHH 0x11036a80 // The transformed attachment points still miss the retail TVector::Set call.
 {	TTimerManager::PushTimer(__FILE__, __LINE__, "Cloth_UpdateAttachmentPoints");
 	if (pParentRenderable)
 	{
@@ -1676,7 +1676,7 @@ float TRndClothMesh::LerpFloat(float a, float b, float amount) // FUNCTION: SHH 
 
 
 
-bool TRndClothMesh::HasChangedSuddenly() // STUB: SHH 0x11036cf0
+bool TRndClothMesh::HasChangedSuddenly() // STUB: SHH 0x11036cf0 // The maximum-distance helper still materializes its result differently.
 {
 	float maxDelta = -999999.0f;
 	TVector deltaVec;
@@ -1727,7 +1727,7 @@ bool TRndClothMesh::HasChangedSuddenly() // STUB: SHH 0x11036cf0
 
 
 
-unsigned int TRndClothMesh::ComputeNumOfAdditionalIterationsRequiredForSuddenChanges() const // STUB: SHH 0x110370a0
+unsigned int TRndClothMesh::ComputeNumOfAdditionalIterationsRequiredForSuddenChanges() const // STUB: SHH 0x110370a0 // Four x87 divisions still use a different operand order.
 {
 	unsigned int numSphereIterations = 0;
 	unsigned int numCapsuleIterations = 0;
@@ -1970,7 +1970,7 @@ void TRndClothMesh::UpdateMinMaxPositions() // FUNCTION: SHH 0x11038170
 
 
 
-void TRndClothMesh::UpdateParentGeometryBoundingBoxes(TRndClothDeferredJob* pRootJob) // STUB: SHH 0x11038310
+void TRndClothMesh::UpdateParentGeometryBoundingBoxes(TRndClothDeferredJob* pRootJob) // STUB: SHH 0x11038310 // The parent bounds writes differ in their inline accessors and assignment calls.
 {
 	TRndClothDeferredJob* pJob = pRootJob;
 	while (pJob != NULL)

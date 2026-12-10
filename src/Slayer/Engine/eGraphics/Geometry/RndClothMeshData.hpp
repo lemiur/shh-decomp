@@ -29,41 +29,6 @@ TRndClothMeshData::~TRndClothMeshData() // FUNCTION: SHH 0x1102f2e0
 	ClearDataArrays();
 }
 
-void TRndClothMeshData::ClearDataArrays() // STUB: SHH 0x1102f400 // The array cleanup and typed delete expansions differ.
-{
-	Vertices.Clear();
-	Triangles.Clear();
-	CollisionTriangles.Clear();
-	EdgeConstraints.Clear();
-	StiffConstraints.Clear();
-	BoundConstraints.Clear();
-	Spheres.Clear();
-	Capsules.Clear();
-	TaperedCapsules.Clear();
-	TriangleTaperedCapsules.Clear();
-
-	delete[] PtrVerticesBlock;
-	PtrVerticesBlock = 0;
-	delete[] PtrTrianglesBlock;
-	PtrTrianglesBlock = 0;
-	delete[] PtrCollisionTrianglesBlock;
-	PtrCollisionTrianglesBlock = 0;
-	delete[] PtrEdgeConstraintsBlock;
-	PtrEdgeConstraintsBlock = 0;
-	delete[] PtrStiffConstraintsBlock;
-	PtrStiffConstraintsBlock = 0;
-	delete[] PtrBoundConstraintsBlock;
-	PtrBoundConstraintsBlock = 0;
-	delete[] PtrSpheresBlock;
-	PtrSpheresBlock = 0;
-	delete[] PtrCapsulesBlock;
-	PtrCapsulesBlock = 0;
-	delete[] PtrTaperedCapsulesBlock;
-	PtrTaperedCapsulesBlock = 0;
-	delete[] PtrTriangleTaperedCapsulesBlock;
-	PtrTriangleTaperedCapsulesBlock = 0;
-}
-
 #include "../../../Standard/StdArchive.h"
 
 #include "../../../Standard/StdTrivialMemoryPool.h"
@@ -99,43 +64,78 @@ void TRndClothMeshData::ClearDataArrays() // STUB: SHH 0x1102f400 // The array c
 
 
 
+void TRndClothMeshData::ClearDataArrays() // FUNCTION: SHH 0x1102f400
+{
+	Vertices.Clear();
+	Triangles.Clear();
+	CollisionTriangles.Clear();
+	EdgeConstraints.Clear();
+	StiffConstraints.Clear();
+	BoundConstraints.Clear();
+	Spheres.Clear();
+	Capsules.Clear();
+	TaperedCapsules.Clear();
+	TriangleTaperedCapsules.Clear();
 
+	if (PtrVerticesBlock)
+	{
+		delete[] PtrVerticesBlock;
+		PtrVerticesBlock = 0;
+	}
 
+	if (PtrTrianglesBlock)
+	{
+		delete[] PtrTrianglesBlock;
+		PtrTrianglesBlock = 0;
+	}
 
+	if (PtrCollisionTrianglesBlock)
+	{
+		delete[] PtrCollisionTrianglesBlock;
+		PtrCollisionTrianglesBlock = 0;
+	}
 
+	if (PtrEdgeConstraintsBlock)
+	{
+		delete[] PtrEdgeConstraintsBlock;
+		PtrEdgeConstraintsBlock = 0;
+	}
 
+	if (PtrStiffConstraintsBlock)
+	{
+		delete[] PtrStiffConstraintsBlock;
+		PtrStiffConstraintsBlock = 0;
+	}
 
+	if (PtrBoundConstraintsBlock)
+	{
+		delete[] PtrBoundConstraintsBlock;
+		PtrBoundConstraintsBlock = 0;
+	}
 
+	if (PtrSpheresBlock)
+	{
+		delete[] PtrSpheresBlock;
+		PtrSpheresBlock = 0;
+	}
+	if (PtrCapsulesBlock)
+	{
+		delete[] PtrCapsulesBlock;
+		PtrCapsulesBlock = 0;
+	}
 
+	if (PtrTaperedCapsulesBlock)
+	{
+		delete[] PtrTaperedCapsulesBlock;
+		PtrTaperedCapsulesBlock = 0;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (PtrTriangleTaperedCapsulesBlock)
+	{
+		delete[] PtrTriangleTaperedCapsulesBlock;
+		PtrTriangleTaperedCapsulesBlock = 0;
+	}
+}
 
 
 

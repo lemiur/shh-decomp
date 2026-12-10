@@ -164,7 +164,7 @@ int TFXStripInstance::Tick(float elapsed, const TMatrix4& tmParent) // FUNCTION:
 
 
 
-void TFXStripInstance::TickTextureFrame(float elapsed) // STUB: SHH 0x1100b180 // Recover texture frame indexing and wraparound.
+void TFXStripInstance::TickTextureFrame(float elapsed) // STUB: SHH 0x1100b180 // The texture-count helper still places its result in a different stack slot.
 {
 	m_texFrameElapsed += elapsed;
 	if (m_texFrameElapsed >= m_StripTemplate->m_texFrameTime.Result())
@@ -273,7 +273,7 @@ void TFXStripInstance::UnTrigger() // FUNCTION: SHH 0x1100b4e0
 
 
 
-void TFXStripInstance::PushNewSegment(const TFXStripSegment& seg) // STUB: SHH 0x1100b950 // Recover the circular push helper's inline frame.
+void TFXStripInstance::PushNewSegment(const TFXStripSegment& seg) // STUB: SHH 0x1100b950 // The inlined circular-buffer push reserves 24 extra bytes.
 {
 	m_segList.Push(seg);
 	++m_totalSegsCreated;
@@ -293,10 +293,10 @@ bool TFXStripInstance::CheckDeletion() // FUNCTION: SHH 0x1100b990
 
 
 
-void TFXStripInstance::InsertDegenerate(const TVector& start, const TVector& end) // STUB: SHH 0x1100b9e0 // Recover the degenerate segment constructor and vector assignments.
+void TFXStripInstance::InsertDegenerate(const TVector& start, const TVector& end) // FUNCTION: SHH 0x1100b9e0
 {
 	TFXStripSegment degSeg;
-	degSeg.m_color = TRGBA(0.0f, 0.0f, 0.0f, 0.0f);
+	degSeg.m_color.Set(0.0f, 0.0f, 0.0f, 0.0f);
 	degSeg.m_width = 0.0f;
 	degSeg.m_lifetime = m_StripTemplate->m_segLifetime;
 	degSeg.m_tip = degSeg.m_base = start;
@@ -561,7 +561,7 @@ void TFXStripInstance::RenderStripDebug() // FUNCTION: SHH 0x1100c240
 // STUB: SHH 0x1100e100 ?GetNext@iterator@?$TCircularArray@UTFXStripSegment@@@@QBE?AU12@XZ // The iterator method is not emitted until a geometry caller is recovered.
 // FUNCTION: SHH 0x1100e170 ?GetInterpolant@?$TFXStripInterpolator@UTRGBA@@@@QBEMXZ
 // FUNCTION: SHH 0x1100e220 ??0?$TCircularArray@UTFXStripSegment@@@@QAE@I@Z
-// STUB: SHH 0x1100e330 ?Push@?$TCircularArray@UTFXStripSegment@@@@QAE_NABUTFXStripSegment@@@Z // Recover the circular buffer's inline space check and element copy.
+// STUB: SHH 0x1100e330 ?Push@?$TCircularArray@UTFXStripSegment@@@@QAE_NABUTFXStripSegment@@@Z // The nested expansion and segment copy reserve 24 extra bytes.
 // FUNCTION: SHH 0x1100e420 ?At@?$TArray@U?$TResource@UTRndTexture@@@@@@QBEABU?$TResource@UTRndTexture@@@@H@Z
 // FUNCTION: SHH 0x1100e510 ?Expand@?$TCircularArray@UTFXStripSegment@@@@QAEXH@Z // Recover circular array capacity rounding and wrapped data migration.
 // FUNCTION: SHH 0x1100e6a0 ??1?$TCircularArray@UTFXStripSegment@@@@QAE@XZ

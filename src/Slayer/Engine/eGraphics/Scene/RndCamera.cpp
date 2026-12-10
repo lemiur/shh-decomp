@@ -78,36 +78,36 @@ TRndCameraBase::TRndCameraBase() // FUNCTION: SHH 0x110de420
 }
 
 
-TRndCamera::TRndCamera(unsigned short camUsageFlags) // STUB: SHH 0x110de590 // Initial camera flags, frustum initialization, and clear-state construction still differ.
+TRndCamera::TRndCamera(unsigned short camUsageFlags) // FUNCTION: SHH 0x110de590
 {
 	SetCamUsage(camUsageFlags);
+
 	m_vfx[RND_CAMFXPASS_PRE].Reset();
 	m_vfx[RND_CAMFXPASS_POST].Reset();
+
 	m_pRenderBuffer = 0;
 	m_depthBias = 0.0f;
 	m_slopeBias = 0.0f;
-	m_textureViewport.Set(0.0f, 0.0f, 1.0f, 1.0f);
-	m_viewport.Set(0.0f, 0.0f, 0.0f, 0.0f);
+	m_clearFrame = static_cast<unsigned short>(-1);
+	m_textureViewport.x = 0.0f;
+	m_textureViewport.y = 0.0f;
+	m_textureViewport.width = 1.0f;
+	m_textureViewport.height = 1.0f;
+	m_viewport.x = 0.0f;
+	m_viewport.y = 0.0f;
+	m_viewport.width = 0.0f;
+	m_viewport.height = 0.0f;
 	m_vpDepthScale = 1.0f;
 	m_vpDepthOffset = 0.0f;
+
 	m_frustumHull.InitPlanesAndVertices(6, m_clipPlanes, 0, 0);
 	m_frustumHull.m_pVertices = m_frustumPoints;
 	m_frustumHull.m_numVertices = 8;
+
 	m_gpuClipPlaneMask = 0;
+
 	SetClearFunction(0, TColor(0U), 1.0f, 0);
 	SetDepthRange(m_projection.m_minz, m_projection.m_maxz);
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 
