@@ -128,7 +128,7 @@ struct TPhantomProps : public TEntityProps
 };
 
 struct TCharacterProxyProps : public TEntityProps /* +0x0 */ {
-	TCharacterProxyProps(PHYSICS_CLASS myClass = PHYSICS_CLASS_ALL); // gphysicsdata.h:103
+	TCharacterProxyProps(PHYSICS_CLASS myClass = PHYSICS_CLASS_ALL) : TEntityProps(myClass) {} // gphysicsdata.h:103
 }; // sizeof 0x40
 
 struct TRigidBodyProps : public TEntityProps /* +0x0 */ {

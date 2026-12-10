@@ -2026,12 +2026,12 @@ void THelperBound::Init(IObject* pOwner) // FUNCTION: SHH 0x10479a50
 
 
 
-bool THelperBound::ContainsPoint(const TVector& v) const // STUB: SHH 0x1047a1c0 // Open: retail rounds both sides of the cylinder radius test to float before comparing; ours compares in double.
+bool THelperBound::ContainsPoint(const TVector& v) const // FUNCTION: SHH 0x1047a1c0
 {
 	switch (m_type)
 	{
 	case HB_CYLINDER:
-		return v.y >= 0.0f && v.y <= m_height && m_radius * m_radius >= v.z * v.z + v.x * v.x;
+		return v.y >= 0.0f && v.y <= m_height && v.LengthHorizSquared() <= static_cast<float>(m_radius * m_radius);
 	case HB_SPHERE:
 		return v.LengthSquared() <= m_radius * m_radius;
 	case HB_BOX:
