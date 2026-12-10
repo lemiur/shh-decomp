@@ -1309,7 +1309,7 @@ void TConsole::SetPreferences(const TArray<TString>& dPrefs) // STUB: SHH 0x10f5
 	TVector2 vExtent;
 	vExtent.x = static_cast<float>(dPrefs[3].ToInt());
 	vExtent.y = static_cast<float>(dPrefs[4].ToInt());
-	bool fVisible = dPrefs[5].ToInt() != 0;
+	bool fVisible = dPrefs[5].ToInt();
 	unsigned int ulDocking = dPrefs[6].ToInt();
 	if (EqualsI(*dPrefs[0], "console"))
 	{

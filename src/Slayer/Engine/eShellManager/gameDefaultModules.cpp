@@ -33,17 +33,17 @@
 #include "../eGraphics/Helpers/Rnd3DPrim.h"
 #include "../../Standard/StdMemory.h"
 #include <windows.h>
+#include "../eGraphics/Geometry/RndIMM.h"
+#include "../eGraphics/VisualHints/RndVisualHint.h"
+#include "../../../SrcCore/GCore/GObjects/GO.h"
+#include "../../../SrcCore/GCore/IUIManager.h"
+#include "../../../SrcCore/GCore/GameLoadLog.h"
 
 
 
 
 // GLOBAL: SHH 0x11df4d9c
 bool g_ShuttingDown;
-
-
-
-
-
 
 
 
@@ -105,100 +105,100 @@ void GAMEMODULES::GameUnInitNetwork(float& elapse, unsigned int& flags) // FUNCT
 
 
 
-// STUB: SHH 0x10f66e30 // The loading-screen branches need the resource, font and immediate renderer call chains. (void GAMEMODULES::GameInitLoadingScreen(float& elapse, unsigned int& flags))
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void GAMEMODULES::GameInitLoadingScreen(float& elapse, unsigned int& flags) // STUB: SHH 0x10f66e30 // The preload and quad drawing paths compile, with different local slots and unwind states.
+{
+	TRndVisualHintManager::BeginFrame();
+	TGO::CreateFontManager();
+
+	Mem_PushCategory("Loading Screen", MEMORYGROUP_FX_UI);
+	bool bSkip = IStandard->base.pIF->pStaticParams->strLoadingParams.IsEmpty()
+		|| !IStandard->base.pIF->pStaticParams->createPakMode.IsEmpty();
+
+	if (IStandard->base.pIF->pStaticParams->strLoadingScreenXmlName.Length())
+	{
+		TGameLoadLog::SetEnabled(false);
+		_UI::ILoadingScreenManager::LoadingScreen_Start();
+	}
+	else
+	{
+		TGameLoadLog::SetEnabled(IStandard->base.pIF->pStaticParams->strLoadingParams.Length() == 0);
+		TGameLoadLog::Clear();
+	}
+
+	if (bSkip)
+	{
+		Mem_PopCategory("Loading Screen");
+		return;
+	}
+
+	const char* pSuffix[] = { "_topleft", "_topcenter", "_topright", "_bottomleft", "_bottomcenter", "_bottomright", 0 };
+	TResource<TRndTexture> pTexture[6];
+	for (int i = 0; i < 6; ++i)
+	{
+		TString str("%s%s", *IStandard->base.pIF->pStaticParams->strLoadingParams, pSuffix[i]);
+		TFileName filename(str, LOWERCASE);
+		IStandard->base.pIF->pRes->PreCache(pTexture[i], TIDString(filename.GetFile(REMOVE_EXT)), RESOURCETYPE_TEXTURE);
+		if (!IStandard->base.pIF->pRes->Lock(pTexture[i].m_pResBase, 0))
+		{
+			Warning(WARNING_Programming, TString("Couldn't load loadingscreen texture '%s'", *str));
+			IStandard->base.pIF->pStaticParams->strLoadingParams = "";
+			return;
+		}
+	}
+
+	int width = 0;
+	int height = 0;
+	for (int i = 0; i < 3; ++i)
+		width += pTexture[i]->CreationWidth();
+	height = pTexture[0]->CreationHeight() + pTexture[3]->CreationHeight();
+	if (height == 768)
+		height = 720;
+
+	int screenWidth = IStandard->base.pIF->pDynamicParams->ScreenResWidth;
+	int screenHeight = IStandard->base.pIF->pDynamicParams->ScreenResWidth * 9 / 16;
+	int xStart = (screenWidth - width) / 2;
+	int yStart = (screenHeight - height) / 2;
+
+	TColor color(255, 255, 255, 255);
+	for (int i = 0; i < 6; ++i)
+	{
+		TRndImm::SetMaterial(pTexture[i], 0xf, RND_FINALBLEND_ALPHA, RND_ALPHATEST_GREATER, 2.0f);
+		TRndImmStreamAPI* pVtx = TRndImm::Begin(TRndScene::Get2DDebugList(), 1, 4, RND2DCOORD_VIRTUAL, 3);
+		const int column = i % 3;
+		const int row = i / 3;
+		int x = xStart;
+		int y = yStart;
+		for (int j = 0; j < i % 3; ++j)
+			x += pTexture[j]->CreationWidth();
+		if (i >= 3)
+			y += pTexture[i - 3]->CreationHeight();
+
+		pVtx->SetColor(color);
+		pVtx->SetPosition(x, y, 0.0f);
+		pVtx->SetUV(0.0f, 0.0f);
+		pVtx->Next();
+
+		pVtx->SetColor(color);
+		pVtx->SetPosition(x, y + pTexture[i]->CreationHeight(), 0.0f);
+		pVtx->SetUV(0.0f, 1.0f);
+		pVtx->Next();
+
+		pVtx->SetColor(color);
+		pVtx->SetPosition(x + pTexture[i]->CreationWidth(), y, 0.0f);
+		pVtx->SetUV(1.0f, 0.0f);
+		pVtx->Next();
+
+		pVtx->SetColor(color);
+		pVtx->SetPosition(x + pTexture[i]->CreationWidth(), y + pTexture[i]->CreationHeight(), 0.0f);
+		pVtx->SetUV(1.0f, 1.0f);
+		pVtx->Next();
+		TRndImm::End();
+	}
+
+	TRndDisplayManager::Present();
+	TRndVisualHintManager::EndFrame();
+	Mem_PopCategory("Loading Screen");
+}
 
 
 
