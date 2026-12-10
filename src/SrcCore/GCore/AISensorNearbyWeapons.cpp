@@ -125,51 +125,48 @@ void TAISensorNearbyWeapons::CreateWeaponMemoryFacts(const TArray<IObject *>& dL
 
 
 
-void TAISensorNearbyWeapons::FilterWeapons(TArray<IObject *>& dList) // STUB: SHH 0x106924a0
+void TAISensorNearbyWeapons::FilterWeapons(TArray<IObject *>& dList) // FUNCTION: SHH 0x106924a0
 {
+	IWeapon* pWeapon = 0;
+
+	for (IObject** it = dList.Begin(); it != dList.End(); ++it)
+	{
 
 
-	// Recover the retail control flow and call sites.
+		pWeapon = static_cast<IWeapon*>(*it);
+
+		float fSenseDistSq = m_pAI->GetAttributes()->Get_HintSenseDistance_Other();
+		fSenseDistSq *= fSenseDistSq;
+
+		if ((pWeapon->Mtx_GetPosition() - m_pAI->GetPosition()).LengthSquared() > fSenseDistSq)
+		{
+			dList.Erase(it--);
+			continue;
+		}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		// Retail checks for a null weapon after the distance test.
+		if (!pWeapon || pWeapon->GetOwnerID() != 0)
+		{
+			dList.Erase(it--);
+			continue;
+		}
+		TVector vToGunActual = pWeapon->Mtx_GetPosition() - m_pAI->GetPosition();
+		TVector vToGunProjected;
+		m_pAI->GetOrientationPlane().ProjectVector(vToGunProjected, vToGunActual);
+		if ((vToGunActual.Normal() ^ vToGunProjected.Normal()) < 0.8f)
+			continue;
 
 
 
 
 
-
-
-
-
-
-
+		if (!TAITools::CanMoveTo(m_pAI, pWeapon->Mtx_GetPosition(), 6.0f))
+		{
+			dList.Erase(it--);
+			continue;
+		}
+	}
 }
 
 

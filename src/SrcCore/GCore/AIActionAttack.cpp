@@ -276,46 +276,45 @@ bool TAIActionAttack::SafeToAttack(TAI* pAI, const TVector* pvAltFromPos) // FUN
 
 }
 
-bool TAIActionAttack::PartnerInWay(TAI* pAI, TAI* pSquadPartner, const TVector& vMyPos, const TVector& vToTarget, float fDistToTargetSq) // STUB: SHH 0x10676d10 // Blocked on TVector::Normal() inline vs out-of-line (triage #25).
+bool TAIActionAttack::PartnerInWay(TAI* pAI, TAI* pSquadPartner, const TVector& vMyPos, const TVector& vToTarget, float fDistToTargetSq) // FUNCTION: SHH 0x10676d10
 {
-	if (!pSquadPartner)
-		return false;
-
-	if (pSquadPartner == pAI)
-		return false;
-
-	const TVector& vPartnerPos = pSquadPartner->m_pCharacter->Mtx_GetPosition();
-	TVector vToPartner = vPartnerPos - vMyPos;
-	float fDistToPartnerSq = vToPartner.LengthSquared();
-	if (fDistToPartnerSq > fDistToTargetSq)
-		return false;
-
-	float fDot = vToTarget.Normal() ^ vToPartner.Normal();
-	float fAngle = MACos(fDot) * (180.0f / 3.14159265f);
-
-	IObject* pTarget = TGO::GetObject(pAI->GetBrain()->Get_TargetObject(), false);
-	if (pTarget && fAngle < pAI->GetAttributes()->Get_CarefulFriendlyShootAngle())
+	if (pSquadPartner)
 	{
-		if (pAI->GetAttributes()->Get_CarefulWithRangedAttacks())
-		{
-			CreateDesireToMove(pAI);
-			return true;
-		}
+		if (pSquadPartner == pAI)
+			return false;
 
-		TCollision col;
-		TVector vStart = TGO::GetChestLocation(pAI->m_pCharacter) + pAI->m_pCharacter->Mtx_GetWorld().rz * 12.0f;
-		TVector vEnd = TGO::GetChestLocation(pTarget);
-		IObject* pHitObj = 0;
-		if (TGO::TestCollision_LineTrace(col, vStart, vEnd, 1.0f, 0x60, &pHitObj, 0))
+		const TVector& vPartnerPos = pSquadPartner->m_pCharacter->Mtx_GetPosition();
+		TVector vToPartner = vPartnerPos - vMyPos;
+		float fDistToPartnerSq = vToPartner.LengthSquared();
+		if (fDistToPartnerSq > fDistToTargetSq)
+			return false;
+
+		float dot = vToTarget.Normal() ^ vToPartner.Normal();
+		float angleError = MACos(dot) * 57.29578f;
+
+		IObject* pTarget = TGO::GetObject(pAI->GetBrain()->Get_TargetObject(), false);
+		if (pTarget && angleError < pAI->GetAttributes()->Get_CarefulFriendlyShootAngle())
 		{
-			if (pHitObj == pSquadPartner->m_pCharacter)
+			if (pAI->GetAttributes()->Get_CarefulWithRangedAttacks())
 			{
 				CreateDesireToMove(pAI);
 				return true;
 			}
+
+			TCollision coll;
+			TVector vStart = TGO::GetChestLocation(pAI->m_pCharacter) + pAI->m_pCharacter->Mtx_GetWorld().rz * 12.0f;
+			TVector vEnd = TGO::GetChestLocation(pTarget);
+			IObject* pHitObject = 0;
+			if (TGO::TestCollision_LineTrace(coll, vStart, vEnd, 1.0f, 0x60, &pHitObject, 0))
+			{
+				if (pHitObject == pSquadPartner->m_pCharacter)
+				{
+					CreateDesireToMove(pAI);
+					return true;
+				}
+			}
 		}
 	}
-
 	return false;
 
 

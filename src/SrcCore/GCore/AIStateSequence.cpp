@@ -118,171 +118,171 @@ void TAIStateSequence::Uninitialize() // FUNCTION: SHH 0x106d6ff0
 
 
 
-void TAIStateSequence::Update() // STUB: SHH 0x106d7020
+void TAIStateSequence::Update() // FUNCTION: SHH 0x106d7020
 {
-	bool bDetectComplete = false; // original unused local
-	short seqIndex = -1; // original unused local
-	float fTweenTime = 0.0f; // original unused local
-	unsigned int nSkip = 0; // original unused local
+
+	TStateSequenceTask currentTask;
 
 
 
 
-
-
+	// Retail initializes these sequence parameters even though this update path leaves them unused.
+	short seqIndex = -1;
+	float fTweenTime = 0.0f;
+	int nSkipTicks = 0;
 
 	if (m_eStateStatus != STATESTATUS_Complete)
 	{
-	if (m_eStateStatus != STATESTATUS_Ready)
-	{
-		return;
-	}
 
-	switch (m_pAI->GetBrain()->Get_SequenceStatus())
-	{
-	case SEQSTATUS_Set:
-		if (!m_bModeLegacy)
+
+		if (m_eStateStatus != STATESTATUS_Ready)
 		{
-			m_eStateStatus = STATESTATUS_Complete;
 			return;
 		}
-		else
+
+		switch (m_pAI->GetBrain()->Get_SequenceStatus())
 		{
-			if (m_dTasks.Length() == 0)
+
+
+		case SEQSTATUS_Set:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+			if (!m_bModeLegacy)
 			{
+				m_eStateStatus = STATESTATUS_Complete;
 				return;
 			}
-
-			TStateSequenceTask currentTask = m_dTasks[m_iCurrentTask];
-			if (currentTask.m_bAutoDetect)
+			else
 			{
-				scripting::TSequence* pCurSeq = m_pAI->GetCharacter()->pState->GetCurrentSequence();
-				if (pCurSeq && pCurSeq->GetSeqIndex() != currentTask.m_seqIndex)
+
+
+
+
+
+				if (m_dTasks.Length() == 0)
 				{
-					if (!StartSequenceTask(m_iCurrentTask + 1))
+					return;
+				}
+
+
+
+				currentTask = m_dTasks[m_iCurrentTask];
+
+
+
+
+
+				if (currentTask.m_bAutoDetect)
+				{
+					scripting::TSequence* pSeq = m_pAI->m_pCharacter->pState->GetCurrentSequence();
+					if (pSeq && pSeq->GetSeqIndex() != currentTask.m_seqIndex)
 					{
-						m_eStateStatus = STATESTATUS_Complete;
-						return;
+						if (!StartSequenceTask(m_iCurrentTask + 1))
+						{
+
+
+
+							m_eStateStatus = STATESTATUS_Complete;
+
+							return;
+						}
 					}
+
+
+					return;
+				}
+				else
+				{
+
+
+					return;
 				}
 			}
-		}
-		break;
 
-	case SEQSTATUS_Unset:
-		if (!m_bModeLegacy)
-		{
-			m_pAI->GetBrain()->Set_SequenceStatus(SEQSTATUS_Set);
+			break;
+
+
+
+
+
+		case SEQSTATUS_Unset:
+			if (!m_bModeLegacy)
+			{
+				m_pAI->GetBrain()->Set_SequenceStatus(SEQSTATUS_Set);
+
+			}
+
+
+
+
+
+
+			else if (m_dTasks.Length() == 0)
+			{
+				m_pAI->GetBrain()->Set_SequenceStatus(SEQSTATUS_Set);
+			}
+
+
+
+			// Retail repeats the empty-list test after the branch above.
+			else if (m_dTasks.Length() == 0)
+			{
+				m_eStateStatus = STATESTATUS_Complete;
+			}
+
+
+			else
+			{
+				StartSequenceTask(0);
+			}
+			break;
 		}
-		else if (m_dTasks.Length() == 0)
-		{
-			m_pAI->GetBrain()->Set_SequenceStatus(SEQSTATUS_Set);
-		}
-		else if (m_dTasks.Length() == 0)
-		{
-			m_eStateStatus = STATESTATUS_Complete;
-		}
-		else
-		{
-			StartSequenceTask(0);
-		}
-		break;
 	}
-	}
+
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

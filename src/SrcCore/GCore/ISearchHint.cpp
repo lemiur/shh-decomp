@@ -3,9 +3,9 @@
 #include <math.h>
 #include "TInstRenderData.h"
 #include "StdMem_Track.h"
-
-
-
+#include "AIBrain.h"
+#include "AITools.h"
+#include "GObjects/AI.h"
 
 
 
@@ -105,82 +105,82 @@ void ISearchHint::HandleUseComplete(TAI* pAI) // FUNCTION: SHH 0x106d2cd0
 
 
 
-bool ISearchHint::IsTacticallyValid(TAI* pAI, const THintUsageRequest* pRequest, THintUsageResponse* pResponse, EAITacticsStrictnessLevel eStrictness) // STUB: SHH 0x106d2cf0 // Needs the original hint-position and range expressions, including the repeated use-position dispatch.
+bool ISearchHint::IsTacticallyValid(TAI* pAI, const THintUsageRequest* pRequest, THintUsageResponse* pResponse, EAITacticsStrictnessLevel eStrictness) // FUNCTION: SHH 0x106d2cf0
 {
 
 
 
-	// Needs the distance, visibility and lost-target checks.
+	if (!Parent::IsTacticallyValid(pAI, pRequest, pResponse, TACTICS_Standard))
+	{
+		return false;
+	}
 
+	const TVector& vHintPos = GetHintUsePosition(pAI);
 
 
 
 
+	if (!pAI->GetBrain()->Get_TargetObject() && pAI->GetBrain()->Get_TargetLastVisibleTime() > 0.0)
+	{
+		return false;
+	}
 
 
 
+	if (m_fLostTargetFOV > 0.0)
+	{
+		TVector vDirToLostPos = (pAI->GetBrain()->Get_TargetLastVisiblePosition() - GetHintUsePosition(pAI)).Normal();
+		if ((vDirToLostPos ^ Facing()) < m_fLostTargetFOVDot)
+		{
+			return false;
+		}
+	}
 
+	float fTargetInvisibleTime = TAITools::GetElapsedTime() - pAI->GetBrain()->Get_TargetLastVisibleTime();
+	IAIHint* pCurrentHint = pAI->GetCurrentHint(true);
 
 
 
 
+	float fRequiredLostTime = pCurrentHint && pCurrentHint->IsCombatHint() ? m_fTargetLostTimeCovered : m_fTargetLostTimeExposed;
 
+	if (fRequiredLostTime > 0.0 && fTargetInvisibleTime < fRequiredLostTime)
+	{
+		return false;
 
+	}
 
 
 
 
 
+	TVector vMeToHint = vHintPos - pAI->GetPosition();
+	TVector vToTarget = pAI->GetBrain()->Get_TargetPosition() - pAI->GetPosition();
 
+	if ((vMeToHint ^ vToTarget) < 0.4)
+	{
+		return false;
+	}
 
 
 
+	float fDistFromSearchHintSq = vMeToHint.LengthSquared();
+	if (fDistFromSearchHintSq < m_fMinTravelDistance * m_fMinTravelDistance)
+	{
+		return false;
+	}
 
 
 
+	TVector vHintToTarget = vHintPos - pAI->GetBrain()->Get_TargetPosition();
+	float fHintToTargetSq = vHintToTarget.LengthSquared();
+	// Retail uses the travel minimum for the target distance as well.
+	if (fHintToTargetSq < m_fMinTravelDistance * m_fMinTravelDistance || fHintToTargetSq > m_fMaxDistanceFromTarget * m_fMaxDistanceFromTarget)
+	{
+		return false;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return false;
+	return true;
 }
 
 
