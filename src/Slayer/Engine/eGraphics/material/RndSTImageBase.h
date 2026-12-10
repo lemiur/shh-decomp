@@ -239,15 +239,15 @@ inline void TSYTImageHeader::ComputeMipmapDim(unsigned int mip, unsigned int* wi
 
 
 
-inline bool TSYTImageHeader::ValidateHeader() const // STUB: SHH 0x1106a270 // The image-header validation control flow still differs.
+inline bool TSYTImageHeader::ValidateHeader() const // STUB: SHH 0x1106a270 // The error-call frame and the last validation condition still differ.
 {
 	if (!IsPowerOf2Texture())
 	{
 
-
-
-
 		ASSERTMSG(( GetPlatform() == ST_PLATFORM_PC || GetPlatform() == ST_PLATFORM_PS3 || GetPlatform() == ST_PLATFORM_XBOX2 ), "Platform unsupported");
+
+
+
 		if (m_DataType != ST_TEXTURECOMPRESSION_NONE && (!IsDivisibleBy4(m_Width) || !IsDivisibleBy4(m_Height)))
 		{
 			Error("Texture dimensions need to be in blocks of 4 (i.e. width and height need to be divisible by 4).");
@@ -260,7 +260,9 @@ inline bool TSYTImageHeader::ValidateHeader() const // STUB: SHH 0x1106a270 // T
 			return false;
 		}
 	}
-	return m_VersionMajor == 1 && m_VersionMinor == 0 && m_Dim < ST_TEXTURECOLOR_NUMTYPES && m_DataType <= ST_TEXTURECOMPRESSION_NUMTYPES;
+	if (m_VersionMajor == 1 && m_VersionMinor == 0 && m_Dim < ST_TEXTURECOLOR_NUMTYPES && m_DataType <= ST_TEXTURECOMPRESSION_NUMTYPES)
+		return true;
+	return false;
 }
 
 inline bool TSYTImageHeader::IsPowerOf2Texture() const
