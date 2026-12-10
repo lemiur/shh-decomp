@@ -32,7 +32,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioTriangle::Detach() // FUNCTION: SHH 0x10c48
 }
 
 StdAudio::SA_ERROR StdAudio::StdAudioTriangle::Heartbeat(const double& timeToWork) // STUB: SHH 0x10c488a0
-{ // The sample-rate path and floating-point promotions still differ.
+{ // The frequency acceleration and saved sample count use opposite stack slots.
 	unsigned int nRequestedSamples = 1024;
 	if (!m_ppOutput)
 		return SA_ERROR_CANNOT_ATTACH;
@@ -42,7 +42,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioTriangle::Heartbeat(const double& timeToWor
 	float* pfTriangle;
 	unsigned int nActualSamples;
 	m_ppOutput->AcquireInputBuffer(nRequestedSamples, &pfTriangle, nActualSamples);
-	unsigned int nSampleRate = m_MinorType.m_SampleRate;
+	unsigned int nSampleRate = static_cast<float>(m_MinorType.m_SampleRate); // The original converts the stored rate through floating point.
 
 	float fFreqStart = 440.0f;
 	float fFreqEnd = 440.0f;
@@ -52,14 +52,15 @@ StdAudio::SA_ERROR StdAudio::StdAudioTriangle::Heartbeat(const double& timeToWor
 		fFreqEnd = m_pkFrequency->GetNext();
 	}
 
+	float fFreqStepStart, fFreqStepEnd;
 	float fVolStart = 1.0f;
 	float fVolEnd = 1.0f;
-	float fFreqStepStart = static_cast<float>(fVolStart / (nSampleRate / fFreqStart / 4.0));
+	fFreqStepStart = fVolStart / (nSampleRate / fFreqStart / 4.0f);
 	if (m_fStep < 0)
 		m_fStep = -fFreqStepStart;
 	else
 		m_fStep = fFreqStepStart;
-	float fFreqStepEnd = static_cast<float>(fVolEnd / (nSampleRate / fFreqEnd / 4.0));
+	fFreqStepEnd = fVolEnd / (nSampleRate / fFreqEnd / 4.0f);
 	if (m_fStep < 0)
 		fFreqStepEnd = -fFreqStepEnd;
 
@@ -92,7 +93,6 @@ StdAudio::SA_ERROR StdAudio::StdAudioTriangle::Heartbeat(const double& timeToWor
 	m_ppOutput->Unlock();
 	return StdAudioProcess::Heartbeat(timeToWork);
 }
-
 
 
 
