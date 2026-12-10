@@ -3840,7 +3840,7 @@ bool TResourceManager::_Legacy_QueryResourceLocations(const TFileName& filenameO
 }
 
 
-void* TResourceManager::LoadAssetTree(void* pData, unsigned int platform) // STUB: SHH 0x10f1b530
+void* TResourceManager::LoadAssetTree(void* pData, unsigned int platform) // STUB: SHH 0x10f1b530 // The binary-file path still differs in buffer temporaries and cleanup.
 {
 	PackageSystem::TAssetTree* pAssetTree = static_cast<PackageSystem::TAssetTree*>(pData);
 	if (pAssetTree)
@@ -5388,7 +5388,7 @@ void TResourceManager::LogStreamGroups(TString LevelName) // FUNCTION: SHH 0x10f
 
 
 
-int AdjustTextureSizeForDownresing(int nSize, TSYTImageHeader& header) // STUB: SHH 0x10f11d20
+int AdjustTextureSizeForDownresing(int nSize, TSYTImageHeader& header) // STUB: SHH 0x10f11d20 // The second pow result still needs the retail x87 temporary and lifetime.
 {
 	bool bAutoDownRes = IStandard->base.pIF->pDynamicParams->AutoDownResTextures > 0;
 	bool bSkipMip = IStandard->base.pIF->pStaticParams->skipFirstTextureMIP < 4096;

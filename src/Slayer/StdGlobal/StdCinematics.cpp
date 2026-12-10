@@ -67,7 +67,7 @@ static const char* S_GetNext_String(const TFileName& filename, TTextReader& read
 
 
 
-bool TAnimatedCinematicData::TCinematicObject::LoadAnims() // STUB: SHH 0x10eeb040 // 757/763: Res() temp sits at [ebp-0x7c] before TIDString instead of [ebp-0x8c] after it.
+bool TAnimatedCinematicData::TCinematicObject::LoadAnims() // FUNCTION: SHH 0x10eeb040
 {
 	ASSERT(m_dAnimationFilename.Length());
 	ASSERT(!m_dAnimationData.Length());
@@ -77,7 +77,7 @@ bool TAnimatedCinematicData::TCinematicObject::LoadAnims() // STUB: SHH 0x10eeb0
 		if (m_dAnimationFilename[i].Length())
 		{
 			TResource<HavokAnimationAPI::THavokAnimData> handle;
-			IStandard->base.pIF->Res()->GetResource(handle, m_dAnimationFilename[i], RESOURCETYPE_SKELETON_ANIM);
+			IStandard->base.pIF->pRes->GetResource(handle, m_dAnimationFilename[i], RESOURCETYPE_SKELETON_ANIM);
 			IStandard->base.pIF->Res()->Lock(handle.m_pResBase, 0);
 			m_dAnimationData.Add(handle);
 			if (!handle.IsPtrValid())

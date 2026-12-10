@@ -33,7 +33,7 @@ namespace PackageSystem
 
 namespace
 {
-	enum { FILE_COMPARISON_BUFFER_SIZE = 1024 * 1024 };
+	enum { FILE_COMPARISON_BUFFER_SIZE = 1024 * 1024, DIRECTORY_HASH_DIVISOR = 64 };
 	const unsigned int ASSET_TREE_HEADER_MAGICNUM = 0xa55e14ee;
 	const unsigned int ASSET_TREE_FOOTER_MAGICNUM = 0xa55e1f00;
 	const unsigned int ASSET_TREE_FILENAMES_HEADER = 0xa55e1f14;
@@ -107,59 +107,59 @@ bool TAssetTree::QueryAssetPath(const char* pName, unsigned int type, TFileName&
 	return false;
 }
 
-void TAssetTree::QueryWildcards(const char* pName, unsigned int type, TArray<TFileName>& dName) const // STUB: SHH 0x10bcf1e0 // The wildcard prefix selection and file ordering still differ from retail.
+void TAssetTree::QueryWildcards(const char* pName, unsigned int type, TArray<TFileName>& dName) const // FUNCTION: SHH 0x10bcf1e0
 {
 	dName.Clear();
-	unsigned int length = StrLen(pName);
-	if (length == 0 || pName[length - 1] != '*')
+	int len = StrLen(pName);
+	if (len == 0)
+		return;
+
+	if (pName[len - 1] == '*')
 	{
-		if (QueryAssetExists(pName, type))
+		char compare[256];
+		StrCpy(compare, pName);
+		compare[len - 1] = 0;
+		--len;
+		TArray<const char*> dCharName;
+		m_dGroup[type].m_pHash->AccumulateNames(dCharName);
+		TFileName filename; // Retail constructs this wildcard filename before the loop shadows it.
+		for (int i = 0; i < dCharName.Length(); ++i)
 		{
 			TFileName filename;
-			QueryAssetPath(pName, type, filename);
-			dName.Add(filename);
-		}
-		return;
-	}
-
-	char compare[256];
-	StrCpy(compare, pName);
-	compare[--length] = 0;
-
-	TArray<const char*> dCharName;
-	m_dGroup[type].m_pHash->AccumulateNames(dCharName);
-	TFileName temp;
-	for (int i = 0; i < dCharName.Length(); ++i)
-	{
-		QueryAssetPath(dCharName[i], type, temp);
-		if (StrNICmp(temp.GetFilePath(REMOVE_EXT), compare, length) == 0)
-		{
-			ASSERTMSG(QueryAssetExists(dCharName[i], type), TString("The file-list XML file claims that file '%s%s' exists, but it was not found!", dCharName[i], QueryAssetExt(type)));
-			dName.Add(temp);
-		}
-	}
-
-	for (int i = 0; i < dName.Length(); ++i)
-	{
-		for (int j = i + 1; j < dName.Length(); ++j)
-		{
-			char compare2[256];
-			StrCpy(compare, dName[i].GetFilePath(KEEP_EXT));
-			StrCpy(compare2, dName[j].GetFilePath(KEEP_EXT));
-			if (StrICmp(compare, compare2) > 0)
+			QueryAssetPath(dCharName[i], type, filename);
+			if (StrNICmp(filename.GetFilePath(KEEP_EXT), compare, len) == 0)
 			{
-				TFileName filename = dName[i];
-				dName[i] = dName[j];
-				dName[j] = filename;
+				ASSERTMSG(QueryAssetExists(dCharName[i], type), TString("The file-list XML file claims that file '%s%s' exists, but it was not found!", dCharName[i], QueryAssetExt(type)));
+				dName.Add(filename);
+			}
+		}
+
+
+		char compare2[256];
+		TFileName temp;
+		for (int i = 0; i < dName.Length() - 1; ++i)
+		{
+			for (int j = i + 1; j < dName.Length(); ++j)
+			{
+				StrCpy(compare, dName[i].GetFilePath(KEEP_EXT));
+				StrCpy(compare2, dName[j].GetFilePath(KEEP_EXT));
+				if (StrICmp(compare, compare2) > 0)
+				{
+					temp = dName[i];
+					dName[i] = dName[j];
+					dName[j] = temp;
+				}
 			}
 		}
 	}
+	else if (QueryAssetExists(pName, type))
+	{
+
+		TFileName filename;
+		if (QueryAssetPath(pName, type, filename))
+			dName.Add(filename);
+	}
 }
-
-
-
-
-
 
 void TAssetTree::QueryAll(TArray<const char*>& dOutput, unsigned int type) const // FUNCTION: SHH 0x10bcf760
 {
@@ -390,79 +390,79 @@ void TAssetTree::SerializeBinary(TArchive& archive) // FUNCTION: SHH 0x10bcfeb0
 }
 
 
-int TAssetTree::TAssetGroup::SerializeBinary(TArchive& archive, TAssetTree* pParentTree, THashAllocator<unsigned short>* pAllocator) // STUB: SHH 0x10bd0510 // Group serialization still differs in filename, timestamp and hash population.
+int TAssetTree::TAssetGroup::SerializeBinary(TArchive& archive, TAssetTree* pParentTree, THashAllocator<unsigned short>* pAllocator) // FUNCTION: SHH 0x10bd0510
 {
+	int numFiles = 0;
 	unsigned int magicNum = ASSET_TREE_GROUP_MAGICNUM;
+
 	archive << magicNum;
+
 	if (archive.IsReading())
 		ASSERTMSG(magicNum == ASSET_TREE_GROUP_MAGICNUM, "Invalid header for asset tree group!");
 
-	archive.Serialize(m_typeDescription, sizeof(m_typeDescription));
+
 	archive.Serialize(m_typeExtension, sizeof(m_typeExtension));
+	archive.Serialize(m_typeDescription, sizeof(m_typeDescription));
 	archive << m_nBaseFileIdx;
-	TFileDirPairList fileList;
-	if (!archive.IsReading())
+
+	if (m_typeExtension[0])
 	{
-		int nStringCount = m_stringTable.StringCount();
-		archive << nStringCount;
-		for (int i = 0; i < nStringCount; ++i)
+		TFileDirPairList fileList;
+		if (!archive.IsReading())
 		{
-			TFileDirPair item;
-			item.m_szFilename = m_stringTable[i];
-			item.m_Timestamp = m_timeStamps[i];
-			item.m_Index = m_pHash->Find(item.m_szFilename);
-			fileList.Add(item);
+			int nStringCount = m_stringTable.StringCount();
+			archive << nStringCount;
+
+			for (int i = 0; i < nStringCount; ++i)
+			{
+				TFileDirPair item;
+				item.m_szFilename = m_stringTable[i];
+				item.m_Timestamp = m_timeStamps[i];
+				item.m_Index = m_pHash->Find(m_stringTable[i]);
+
+				++numFiles;
+				fileList.Add(item);
+			}
+
+			for (unsigned int i = 0; i < fileList.Length(); ++i)
+
+				fileList[i].SerializeBinary(archive, pParentTree, m_nBaseFileIdx + i);
+
+
 		}
-		for (int i = 0; i < fileList.Length(); ++i)
-			fileList[i].SerializeBinary(archive, pParentTree, m_nBaseFileIdx + i);
-		return fileList.Length();
+
+
+
+
+		else
+		{
+
+			m_pDirectoryHash = new THashMulti<const char*>;
+			m_pDirectoryHash->SetDivisor(DIRECTORY_HASH_DIVISOR);
+			int nFileDirPairs = 0;
+			archive << nFileDirPairs;
+
+			numFiles = nFileDirPairs;
+			m_pHash->m_pAllocator = pAllocator;
+			m_pHash->m_copyStrings = false;
+			m_timeStamps.Reserve(nFileDirPairs);
+
+			unsigned short iFileIdx = m_nBaseFileIdx;
+			for (int i = 0; i < nFileDirPairs; ++i)
+			{
+				TFileDirPair item;
+				item.SerializeBinary(archive, pParentTree, iFileIdx + i);
+				m_timeStamps.Add(item.m_Timestamp);
+				m_pHash->Insert(item.m_szFilename, static_cast<unsigned short>(item.m_Index));
+				m_pDirectoryHash->Insert(item.m_Index, item.m_szFilename);
+			}
+
+		}
+
 	}
 
-	m_pHash->m_pAllocator = pAllocator;
-	m_pDirectoryHash = new THashMulti<const char*>;
-	m_pDirectoryHash->SetDivisor(pParentTree->m_nSubdirectory);
-	int nFileDirPairs = 0;
-	archive << nFileDirPairs;
-	m_timeStamps.SetAllocLength(nFileDirPairs);
-	for (int i = 0; i < nFileDirPairs; ++i)
-	{
-		TFileDirPair item;
-		item.SerializeBinary(archive, pParentTree, 0);
-		m_timeStamps.Add(item.m_Timestamp);
-		m_pHash->Insert(item.m_szFilename, static_cast<unsigned short>(item.m_Index));
-		m_pDirectoryHash->Insert(item.m_Index, item.m_szFilename);
-	}
-	return nFileDirPairs;
+	return numFiles;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void TAssetTree::TFileDirPair::SerializeBinary(TArchive& archive, TAssetTree* pParentTree, unsigned short iFileIdx) // FUNCTION: SHH 0x10bd09f0
 {
@@ -530,72 +530,72 @@ void TAssetTree::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SH
 
 
 
-void TAssetTree::TAssetGroup::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x10bd0ee0 // The XML group reader and writer still differ in file-index and directory-hash setup.
+void TAssetTree::TAssetGroup::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x10bd0ee0 // The reader and writer instructions agree, but retail reserves eight more bytes.
 {
+
+
+
+
+
+
+
 	TString extension(static_cast<const char*>(m_typeExtension));
 	TString description(static_cast<const char*>(m_typeDescription));
+
 	formatter.XML_Attr("Extension", extension);
 	formatter.XML_Attr("Description", description);
-	StrCpy(m_typeExtension, *extension);
-	StrCpy(m_typeDescription, *description);
 
-	TFileDirPairList fileList;
-	if (!formatter.XML_IsReading())
-	{
-		for (int i = 0; i < m_stringTable.StringCount(); ++i)
-		{
-			TFileDirPair item;
-			item.m_Filename = m_stringTable[i];
-			item.m_Timestamp = m_timeStamps[i];
-			item.m_Index = m_pHash->Find(*item.m_Filename);
-			fileList.Add(item);
-		}
-	}
-	formatter.XML_ElementList("FileIndex", fileList, INT_MAX);
 	if (formatter.XML_IsReading())
 	{
-		for (int i = 0; i < fileList.Length(); ++i)
+		StrCpy(m_typeExtension, *extension);
+		StrCpy(m_typeDescription, *description);
+	}
+
+	if (m_typeExtension[0])
+	{
+		TFileDirPairList fileList;
+		if (!formatter.XML_IsReading())
 		{
-			m_stringTable.Insert(*fileList[i].m_Filename, false);
-			m_timeStamps.Add(fileList[i].m_Timestamp);
+			for (int i = 0; i < m_stringTable.StringCount(); ++i)
+			{
+				TFileDirPair item;
+				item.m_Filename = m_stringTable[i];
+				item.m_szFilename = m_stringTable[i];
+				item.m_Timestamp = m_timeStamps[i];
+				item.m_Index = m_pHash->Find(m_stringTable[i]);
+				fileList.Add(item);
+			}
 		}
-		if (!m_pHash)
-			m_pHash = new THashString<unsigned short, 317>(false);
-		m_pDirectoryHash = new THashMulti<const char*>;
-		m_pDirectoryHash->SetDivisor(fileList.Length());
-		for (int i = 0; i < fileList.Length(); ++i)
+
+		formatter.XML_ElementList("FileIndex", fileList, INT_MAX);
+
+		if (formatter.XML_IsReading())
 		{
-			TFileDirPair& item = fileList[i];
-			m_pHash->Insert(m_stringTable[i], static_cast<unsigned short>(item.m_Index));
-			m_pDirectoryHash->Insert(item.m_Index, reinterpret_cast<const char*>(i));
+
+			for (const TFileDirPair* it = fileList.Begin(); it != fileList.End(); ++it)
+			{
+				m_stringTable.Insert(*it->m_Filename, false);
+				m_timeStamps.Add(it->m_Timestamp);
+			}
+
+
+			m_pHash = new THashString<unsigned short, 317>;
+
+
+			m_pDirectoryHash = new THashMulti<const char*>;
+			m_pDirectoryHash->SetDivisor(DIRECTORY_HASH_DIVISOR);
+
+
+			for (int i = 0; i < fileList.Length(); ++i)
+			{
+				m_pHash->Insert(m_stringTable[i], static_cast<unsigned short>(fileList[i].m_Index));
+				// The XML directory hash stores string-table indices as pointer values.
+				m_pDirectoryHash->Insert(fileList[i].m_Index, reinterpret_cast<const char*>(i));
+			}
 		}
+
 	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void TAssetTree::TSubdirectory::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10bd1490 // The XML branches agree in length but still differ in this and condition temporary offsets.
 {
@@ -1150,43 +1150,6 @@ TAssetTree::TAssetGroup::~TAssetGroup() // FUNCTION: SHH 0x10bd4c90
 
 
 
-
-inline void TScanContext::LogDuplicate(const TString& duplicate) // STUB: SHH 0x10bd4e60 // Duplicate logging still differs in newline conversion and warning dispatch.
-{
-	if (m_DuplicateFile.Length())
-	{
-		if (!m_pDuplicateFile)
-		{
-			m_pDuplicateFile = StdFile::Open(CreateAccess, *m_DuplicateFile, false);
-			if (StdFile::GetError(m_pDuplicateFile))
-			{
-				OutputWarning("Failed to open duplicate file!", 0);
-				m_DuplicateFile.Empty();
-			}
-		}
-		if (m_pDuplicateFile)
-		{
-			char convertedString[4096];
-			int output = 0;
-			for (int i = 0; i < duplicate.Length(); ++i)
-			{
-				char ch = duplicate[i];
-				if (ch == '\n' && (i == 0 || duplicate[i - 1] != '\r'))
-					convertedString[output++] = '\r';
-				if (ch == '\t')
-				{
-					convertedString[output++] = ' ';
-					convertedString[output++] = ' ';
-				}
-				else
-					convertedString[output++] = ch;
-			}
-			convertedString[output] = 0;
-			StdFile::Serialize(m_pDuplicateFile, StrLen(convertedString), convertedString);
-		}
-	}
-	OutputWarning(duplicate, 2);
-}
 
 inline TStrTable& TAssetTree::GetFileStringTable()
 {

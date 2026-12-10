@@ -31,7 +31,7 @@ void TMovieSubtitleManager::PreCache() // FUNCTION: SHH 0x10f09270
 }
 
 
-TMovieSubtitleManager* TMovieSubtitleManager::Create() // STUB: SHH 0x10f092d0 // 99.6% (1544/1544): Res() temp sits at [ebp-0xdc] before TIDString instead of [ebp-0xec] after it.
+TMovieSubtitleManager* TMovieSubtitleManager::Create() // FUNCTION: SHH 0x10f092d0
 {
 	TTextReaderParams textParams(",", "'\"", " 	", "#");
 	textParams.strSeparators = ",";
@@ -40,7 +40,7 @@ TMovieSubtitleManager* TMovieSubtitleManager::Create() // STUB: SHH 0x10f092d0 /
 	textParams.bReturnBlankEntries = true;
 
 	TResource<TTextReader> pReader;
-	IStandard->base.pIF->Res()->GetResource(pReader, TString("%s\\%s", "GameInfo", "cinematic_dialog.csv"), RESOURCETYPE_CSVFILE);
+	IStandard->base.pIF->pRes->GetResource(pReader, TString("%s\\%s", "GameInfo", "cinematic_dialog.csv"), RESOURCETYPE_CSVFILE);
 	IStandard->base.pIF->Res()->Lock(pReader.m_pResBase, &textParams);
 
 	if (!pReader.IsPtrValid())

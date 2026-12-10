@@ -42,7 +42,7 @@ namespace Helpers
 
 		void OutputWarning(const TString& output, unsigned int level) const
 		{
-			if (m_pWarning && level <= m_WarningLevel)
+			if (m_WarningLevel > level && m_pWarning)
 				m_pWarning(output);
 		}
 
@@ -61,6 +61,79 @@ namespace Helpers
 		OutputCall m_pError;
 		const TStdFileHandle* m_pDuplicateFile;
 	};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	inline void TScanContext::LogDuplicate(const TString& duplicate) // FUNCTION: SHH 0x10bd4e60
+	{
+		if (m_DuplicateFile.IsEmpty())
+			return;
+		if (!m_pDuplicateFile)
+		{
+			m_pDuplicateFile = StdFile::Open(CreateAccess, *m_DuplicateFile, false);
+			if (StdFile::GetError(m_pDuplicateFile))
+			{
+				OutputWarning("Failed to open duplicate file!", 0);
+				m_DuplicateFile.Empty();
+			}
+		}
+		if (m_pDuplicateFile)
+		{
+			char convertedString[4096];
+			int lenString, len, offset, convertedOffset;
+			len = duplicate.Length();
+			offset = 0;
+			convertedOffset = 0;
+
+			while (len--)
+			{
+				char c = duplicate[offset];
+
+				if (c == '\n' && (offset == 0 || duplicate[offset - 1] != '\r'))
+				{
+
+					convertedString[convertedOffset++] = '\r';
+					convertedString[convertedOffset++] = '\n';
+				}
+				else if (c == '\t')
+				{
+					int spaces = 3;
+					while (spaces--)
+
+						convertedString[convertedOffset++] = ' ';
+				}
+
+				else
+
+					convertedString[convertedOffset++] = c;
+
+				++offset;
+			}
+
+
+			convertedString[convertedOffset++] = '\r';
+			convertedString[convertedOffset++] = '\n';
+			convertedString[convertedOffset] = 0;
+			lenString = StrLen(convertedString);
+
+
+			StdFile::Serialize(m_pDuplicateFile, lenString, convertedString);
+		}
+
+		OutputWarning(duplicate, 2);
+	}
 }
 }
 

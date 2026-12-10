@@ -23,13 +23,8 @@ static bool IsNewItem(const char* pBuffer) // FUNCTION: SHH 0x10f40230 static Is
 	return StrICmp(pBuffer, "Exec") == 0 || StrICmp(pBuffer, "Special") == 0 || StrICmp(pBuffer, "Shell") == 0;
 }
 
-TMapSequencer::TMapSequencer(TTextReader* pData) // STUB: SHH 0x10f41280 // Entry parsing and optional-field temporary lifetimes still differ from the PC constructor.
+TMapSequencer::TMapSequencer(TTextReader* pData) // FUNCTION: SHH 0x10f41280
 {
-
-
-
-
-
 
 
 	curMapIdx = -1;
@@ -37,8 +32,8 @@ TMapSequencer::TMapSequencer(TTextReader* pData) // STUB: SHH 0x10f41280 // Entr
 	done = false;
 	pReader = pData;
 	hasMapName = false;
-	TArray<TEntry> entries;
-	entries.Reserve(100);
+	TArray<TEntry> reserveList;
+	reserveList.Reserve(100);
 	int idx = 0;
 	do
 	{
@@ -46,9 +41,12 @@ TMapSequencer::TMapSequencer(TTextReader* pData) // STUB: SHH 0x10f41280 // Entr
 		if (IsNewItem(pBuffer))
 		{
 			ASSERT(idx < 100);
+
 			TEntry entry;
 
-			entry.standard = entry.special = entry.shell = false;
+			entry.standard = false;
+			entry.shell = false;
+			entry.special = false;
 			if (StrICmp(pBuffer, "Special") == 0)
 				entry.special = true;
 			else if (StrICmp(pBuffer, "Shell") == 0)
@@ -58,14 +56,14 @@ TMapSequencer::TMapSequencer(TTextReader* pData) // STUB: SHH 0x10f41280 // Entr
 
 			entry.spawnIndex = TString(Next()).ToInt();
 			entry.meshIndex = TString(Next()).ToInt();
-			if (!done)
-				entry.description = TIDString(Next());
+			if (done)
+				break;
+			entry.description = TIDString(Next());
 
-			if (!done)
-				entry.mapName = TString(const_cast<char*>("%s"), Next());
+			entry.objective = TString(const_cast<char*>("%s"), Next());
 
-			if (!done)
-				entry.mapParams = TString(const_cast<char*>("%s"), Next());
+			entry.mapName = TString(const_cast<char*>("%s"), Next());
+
 
 			if (!done)
 			{
@@ -76,18 +74,20 @@ TMapSequencer::TMapSequencer(TTextReader* pData) // STUB: SHH 0x10f41280 // Entr
 				}
 				else
 				{
-					entry.objective = TString(const_cast<char*>("%s"), pBuffer);
+					entry.mapParams = TString(const_cast<char*>("%s"), pBuffer);
 				}
 			}
 
-			entries.Add(entry);
+			reserveList.Add(entry);
 			++idx;
 		}
 	} while (!done);
 
-	dEntry.Reserve(entries.Length());
-	dEntry.Add(entries);
-	entries.Reset();
+
+
+	dEntry.Reserve(reserveList.Length());
+	dEntry.Add(reserveList);
+	reserveList.Reset();
 }
 
 TMapSequencer::~TMapSequencer() // FUNCTION: SHH 0x10f41060

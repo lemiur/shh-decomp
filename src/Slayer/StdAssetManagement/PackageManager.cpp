@@ -37,14 +37,14 @@ void PackageSystem::TPackage::SetEngineMode() // FUNCTION: SHH 0x10be4320
 
 
 
-bool TPackage::XML_Serialize(const char* filename, TPackage& package, const TAssetTree* tree, bool serializeChildren) // STUB: SHH 0x10be43c0 // Recursive path handling and argument setup differ.
+bool TPackage::XML_Serialize(const char* filename, TPackage& package, const TAssetTree* tree, bool serializeChildren) // FUNCTION: SHH 0x10be43c0
 {
 	ASSERTMSG(serializeChildren ? tree!=NULL : TRUE, "Can't serialize children without a valid AssetTree!");
 	if (serializeChildren)
 	{
 		for (int i = 0; i < package.m_dChildren.Length(); ++i)
 		{
-			TString name(package.m_dChildren.At(i)->Name());
+			TString name(package.m_dChildren[i]->Name());
 			TFileName path;
 			if (tree->QueryAssetPath(*name, RESOURCETYPE_PACKAGE, path))
 			{
@@ -52,7 +52,7 @@ bool TPackage::XML_Serialize(const char* filename, TPackage& package, const TAss
 				TString fullPathName(path.GetAllComponents());
 				fullPathName += name;
 				// Retail passes the asset name even after constructing the full path.
-				if (!XML_Serialize(*name, *package.m_dChildren.At(i), tree, serializeChildren))
+				if (!XML_Serialize(*name, *package.m_dChildren[i], tree, serializeChildren))
 					return false;
 			}
 		}
@@ -60,7 +60,7 @@ bool TPackage::XML_Serialize(const char* filename, TPackage& package, const TAss
 	return Serialize(filename, "AssetPackage", package, false);
 }
 
-bool TPackage::XML_Deserialize(const char* filename, TPackage*& pPackage, const TAssetTree* tree, bool serializeChildren) // STUB: SHH 0x10be4610 // The recursive child branch and path temporary lifetime differ.
+bool TPackage::XML_Deserialize(const char* filename, TPackage*& pPackage, const TAssetTree* tree, bool serializeChildren) // FUNCTION: SHH 0x10be4610
 {
 	ASSERTMSG(serializeChildren ? tree!=NULL : TRUE, "Can't serialize children without a valid AssetTree!");
 
@@ -71,7 +71,7 @@ bool TPackage::XML_Deserialize(const char* filename, TPackage*& pPackage, const 
 		{
 			for (int i = 0; i < pPackage->m_dChildrenNames.Length(); ++i)
 			{
-				TString name(pPackage->m_dChildrenNames.At(i));
+				TString name(pPackage->m_dChildrenNames[i]);
 				TFileName path;
 				if (tree->QueryAssetPath(*name, RESOURCETYPE_PACKAGE, path))
 				{
@@ -100,17 +100,17 @@ bool TPackage::XML_Deserialize(const char* filename, TPackage*& pPackage, const 
 }
 
 
-void TPackage::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x10be49b0 // Serializer temporaries and exception cleanup differ.
+void TPackage::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10be49b0
 {
-	if (!formatter.XML_IsReading())
-		OptimizeStrings();
+	if (formatter.XML_IsReading())
+		OptimizeStrings(); // Retail optimizes the existing string table when reading.
 
 	formatter.XML_Attr("NameIndex", m_packageName);
 	TArray<TString> strings;
 	if (!formatter.XML_IsReading())
 	{
 		for (int i = 0; i < m_stringTable.StringCount(); ++i)
-			strings.Add(TString(m_stringTable[i]));
+			strings.Add(m_stringTable[i]);
 	}
 
 	formatter.XML_ChildValueList("Strings", strings);
@@ -146,7 +146,7 @@ void TPackage::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x10
 	else
 	{
 		for (int i = 0; i < m_dChildren.Length(); ++i)
-			m_dChildrenNames.Add(TString(m_dChildren[i]->Name()));
+			m_dChildrenNames.Add(m_dChildren[i]->Name());
 		formatter.XML_ChildValueList("Children", m_dChildrenNames);
 		m_dChildrenNames.Reset();
 	}
