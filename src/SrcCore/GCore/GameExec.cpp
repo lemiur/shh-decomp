@@ -781,7 +781,7 @@ const char* TSpecialFXXMLPreCacher::TWeatherTextures::XML_GetInstName() const //
 {
 	return XML_GetName();
 }
-void TSpecialFXXMLPreCacher::TWeatherTextures::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x101eaa30
+inline void TSpecialFXXMLPreCacher::TWeatherTextures::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x101eaa30
 {
 	TIDString SnowTexture;
 	TIDString RainTexture;
@@ -804,7 +804,7 @@ void TSpecialFXXMLPreCacher::TWeatherTextures::XML_Serialize(TXMLPropertyFormatt
 
 
 
-inline TSpecialFXXMLPreCacher::TWeatherTextures* TSpecialFXXMLPreCacher::TController::operator()(TXMLPropertyFormatter& f, const char* name) const // STUB: SHH 0x101ea950 // Verify the weather record and nested list lifetimes.
+inline TSpecialFXXMLPreCacher::TWeatherTextures* TSpecialFXXMLPreCacher::TController::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x101ea950
 {
 	if (StrICmp(name, TWeatherTextures::XML_GetName()) == 0)
 	{
@@ -6295,11 +6295,11 @@ template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TMeshCapsuleInfo>(
 template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TMeshCapsuleInfo>(TMeshCapsuleInfo&, TArchive&);
 // FUNCTION: SHH 0x101ea250 ??$Serialize@UTSpecialFXXMLPreCacher@@@TXMLPropertyFormatter@@AAEXPBDAAUTSpecialFXXMLPreCacher@@AAUTArchive@@@Z
 template void TXMLPropertyFormatter::Serialize<TSpecialFXXMLPreCacher>(const char*, TSpecialFXXMLPreCacher&, TArchive&);
-// STUB: SHH 0x101ea690 ??$XML_ElementInstanceList@UTWeatherTextures@TSpecialFXXMLPreCacher@@UTController@2@@TXMLPropertyFormatter@@QAEXABUTController@TSpecialFXXMLPreCacher@@AAU?$TArray@PAUTWeatherTextures@TSpecialFXXMLPreCacher@@@@H@Z
-// STUB: SHH 0x101ea840 ??$XML_ElementInstanceList@UTWeatherTextures@TSpecialFXXMLPreCacher@@UTController@2@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTController@TSpecialFXXMLPreCacher@@AAU?$TArray@PAUTWeatherTextures@TSpecialFXXMLPreCacher@@@@H@Z
-// STUB: SHH 0x101eac10 ??$XML_ElementInstanceList@UTWeatherTextures@TSpecialFXXMLPreCacher@@UTController@2@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTController@TSpecialFXXMLPreCacher@@AAU?$TArray@PAUTWeatherTextures@TSpecialFXXMLPreCacher@@@@H@Z
-// STUB: SHH 0x101ead40 ??$XML_ElementInstanceList@UTWeatherTextures@TSpecialFXXMLPreCacher@@UTController@2@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTController@TSpecialFXXMLPreCacher@@AAU?$TArray@PAUTWeatherTextures@TSpecialFXXMLPreCacher@@@@H@Z
-// STUB: SHH 0x101eaf50 ??$XML_ElementInstanceList@UTWeatherTextures@TSpecialFXXMLPreCacher@@UTController@2@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTController@TSpecialFXXMLPreCacher@@AAU?$TArray@PAUTWeatherTextures@TSpecialFXXMLPreCacher@@@@H@Z
+// FUNCTION: SHH 0x101ea690 ??$XML_ElementInstanceList@UTWeatherTextures@TSpecialFXXMLPreCacher@@UTController@2@@TXMLPropertyFormatter@@QAEXABUTController@TSpecialFXXMLPreCacher@@AAU?$TArray@PAUTWeatherTextures@TSpecialFXXMLPreCacher@@@@H@Z
+// FUNCTION: SHH 0x101ea840 ??$XML_ElementInstanceList@UTWeatherTextures@TSpecialFXXMLPreCacher@@UTController@2@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTController@TSpecialFXXMLPreCacher@@AAU?$TArray@PAUTWeatherTextures@TSpecialFXXMLPreCacher@@@@H@Z
+// FUNCTION: SHH 0x101eac10 ??$XML_ElementInstanceList@UTWeatherTextures@TSpecialFXXMLPreCacher@@UTController@2@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTController@TSpecialFXXMLPreCacher@@AAU?$TArray@PAUTWeatherTextures@TSpecialFXXMLPreCacher@@@@H@Z
+// FUNCTION: SHH 0x101ead40 ??$XML_ElementInstanceList@UTWeatherTextures@TSpecialFXXMLPreCacher@@UTController@2@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTController@TSpecialFXXMLPreCacher@@AAU?$TArray@PAUTWeatherTextures@TSpecialFXXMLPreCacher@@@@H@Z
+// FUNCTION: SHH 0x101eaf50 ??$XML_ElementInstanceList@UTWeatherTextures@TSpecialFXXMLPreCacher@@UTController@2@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTController@TSpecialFXXMLPreCacher@@AAU?$TArray@PAUTWeatherTextures@TSpecialFXXMLPreCacher@@@@H@Z
 // FUNCTION: SHH 0x101eb410 ??$XML_DeserializeText@UTSpecialFXXMLPreCacher@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTSpecialFXXMLPreCacher@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TSpecialFXXMLPreCacher>(const char*, TSpecialFXXMLPreCacher&, TTextReader&, TSaxParserInterface*);
 // FUNCTION: SHH 0x101eb500 ??$Serialize@UTMeshAttachmentInfo@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTMeshAttachmentInfo@@AAUTArchive@@@Z

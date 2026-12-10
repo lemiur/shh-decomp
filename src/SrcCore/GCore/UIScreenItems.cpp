@@ -29,7 +29,7 @@ namespace _UI { struct TUILightScreenItem; }
 #include <algorithm>
 #include "../GMesh/GMMeshSpec.h"
 #include "../GMesh/GMAnimMesh.h"
-
+#include "../../Slayer/Engine/eGraphics/VisualHints/RndVisualHint_Lerp.h"
 
 
 
@@ -2127,7 +2127,7 @@ float _UI::TUIMeshScreenItem::GetLerpPercent() const // FUNCTION: SHH 0x10801ec0
 	return lerpPercent;
 }
 
-void _UI::TUIMeshScreenItem::Render() // STUB: SHH 0x10801f30
+void _UI::TUIMeshScreenItem::Render() // FUNCTION: SHH 0x10801f30
 {
 	if (!IsVisible())
 		return;
