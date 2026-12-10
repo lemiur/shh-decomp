@@ -239,7 +239,7 @@ void IProjectorLight::PreCache() // FUNCTION: SHH 0x102964f0
 	}
 }
 
-bool IProjectorLight::Init() // STUB: SHH 0x102965b0 // The texture lookup places the TIDString temporary and resource-manager pointer in different stack slots.
+bool IProjectorLight::Init() // FUNCTION: SHH 0x102965b0
 {
 	if (!IDynamicLight::Init())
 		return false;
@@ -247,7 +247,7 @@ bool IProjectorLight::Init() // STUB: SHH 0x102965b0 // The texture lookup place
 	if (!m_texturePath.IsEmpty())
 	{
 		m_texturePath.Path_StripExt();
-		IEngine()->Res()->GetResource(m_resTexture, m_texturePath, RESOURCETYPE_TEXTURE);
+		IEngine()->pRes->GetResource(m_resTexture, m_texturePath, RESOURCETYPE_TEXTURE);
 		IEngine()->Res()->Lock(m_resTexture.m_pResBase, 0);
 		if (!m_resTexture.IsPtrValid())
 		{
