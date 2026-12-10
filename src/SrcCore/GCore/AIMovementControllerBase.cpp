@@ -70,7 +70,7 @@ void TMovementControllerEntryList::XML_Serialize(TXMLPropertyFormatter& f) // FU
 	// Resolve the serializer frame around the XML_ElementList instantiation.
 	f.XML_ElementList("Controller", m_dEntries, INT_MAX);
 }
-void TMovementControllerEntry::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1069e950 // 239/239B instructions match; sub esp 0x34 vs retail 0x30 (-4B from XML_Attr inline reserve).
+void TMovementControllerEntry::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x1069e950 // The formatter calls and branches agree, but the serialization frame reserves four additional bytes.
 {
 	TXMLCustomFieldContainer::XML_Serialize(f);
 

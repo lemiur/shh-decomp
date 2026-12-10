@@ -1,6 +1,6 @@
 #include "AITarget.h"
 #include "AIWorldState.h"
-#include "GObjects/AI.h"
+#include "SrcCore/GCore/GObjects/AI.h"
 #include "StdMemory.h"
 #include "AIBrain.h"
 #include "AIAttributes.h"
@@ -14,14 +14,14 @@
 #include <float.h>
 #include "StdAssert.h"
 #include "GObjects/ICharacter.h"
-
-
-
-
-
-
-
-
+#include "AIEvents.h"
+#include "AITriggers.h"
+#include "AIWeaponTools.h"
+#include "AIDatabase.h"
+#include "StdCollision.h"
+#include "StdMathTrig.h"
+#include "GObjects/GO.h"
+// include: c:\slayer\PC
 
 
 
@@ -542,37 +542,113 @@ void TAITarget::TrackTargetPosition() // FUNCTION: SHH 0x1060f900
 
 
 
-void TAITarget::UpdateVisibility(bool bNoOptimize) // STUB: SHH 0x1060fc30
+void TAITarget::UpdateVisibility(bool bNoOptimize) // FUNCTION: SHH 0x1060fc30
 {
-	// Recover the visibility traces, cache timing and visibility flags.
 
+	unsigned int hTarget = m_pAI->GetBrain()->Get_TargetObject();
 
 
 
+	if (!hTarget)
+	{
+		m_pAI->GetBrain()->Set_TargetVisibleFromEye(false);
+		m_pAI->GetBrain()->Set_TargetVisibleFromWeapon(false);
+		m_pAI->GetBrain()->Set_TargetVisibilityConfidence(0.0f);
+		m_pAI->GetBrain()->Set_TargetAudibilityConfidence(0.0f);
+		m_pAI->GetBrain()->Set_TargetVisibleRecently(false);
+		m_pAI->GetBrain()->Set_TargetLastVisibleTime(0.0f);
+	}
 
 
 
 
+	if ((!hTarget || !m_pAI->GetBrain()->Get_TargetVisibleFromEye()) && m_pAI->GetBrain()->Get_TargetLastVisibleTime() != 0.0f)
+	{
+		HandleTargetNotVisible();
+	}
 
 
 
 
+	if (!hTarget || (!bNoOptimize && TAITools::GetElapsedTime() < m_fNextVisUpdateTime))
+	{
+		return;
+	}
 
 
 
+	EAITargetType eTargetType = m_pAI->GetBrain()->Get_TargetType();
+	unsigned int nTargetFlags = TARGET_Character | TARGET_Disturbance;
+	if (eTargetType & nTargetFlags)
+	{
+		IObject* pCharacter = TGO::GetObject(hTarget, false);
+		if (pCharacter && TAITools::ObjectIsDead(pCharacter->id))
+		{
+			ClearTarget();
+			return;
+		}
+	}
 
 
 
+	TVector vTargetPos;
+	TAITools::GetObjectPosition(hTarget, vTargetPos);
+	TAITools::ApplyVerticalDisregardToPoint(m_pAI, vTargetPos);
+	TVector vVisiblePos(0.0f, 0.0f, 0.0f);
 
 
 
+	m_fTargetDistSq = (vTargetPos - m_pAI->GetPosition()).LengthSquared();
 
+	bool bTargetWasVisibleFromWeapon = m_pAI->GetBrain()->Get_TargetVisibleFromWeapon();
+	bool bTargetWasVisibleFromEye = m_pAI->GetBrain()->Get_TargetVisibleFromEye();
 
+	float fSightDist = m_pAI->GetSightRange();
+	float fSightDistSq = fSightDist * fSightDist; // Original quirk: the ray loop computes the squared range again.
+	bool bTargetVisibleFromEye = false;
+	bool bTargetVisibleFromWeapon = false;
+	float fVisibilityConfidence = 0.0f;
+	float fAudibleConfidence = 0.0f;
+	float fCurrentTime = TAITools::GetElapsedTime();
 
 
 
+	if (eTargetType == TARGET_Character)
+	{
+		TAIWMFact charFactQuery;
+		charFactQuery.SetFactType(FACT_Character, 1.0f);
+		charFactQuery.SetTargetObject(hTarget, 1.0f);
+		TAIWMFact* pCharFact = m_pAI->GetWorkingMemory()->FindWMFact(charFactQuery);
 
+		if (pCharFact)
+		{
+			fVisibilityConfidence = 0.0f;
+			if (pCharFact->IsSet(TAIWMFact::FACTMASK_Stimulus))
+			{
+				fVisibilityConfidence = pCharFact->GetConfidence(TAIWMFact::FACTMASK_Stimulus);
+				if (fVisibilityConfidence >= 0.9f)
+				{
+					bTargetVisibleFromEye = true;
+				}
+			}
+			vVisiblePos = pCharFact->GetPos();
+		}
+		else
+		{
+			ClearTarget();
+			return;
+		}
 
+		TAIWMFact charDisturbQuery;
+		charDisturbQuery.SetFactType(FACT_Disturbance, 1.0f);
+		charDisturbQuery.SetTargetObject(hTarget, 1.0f);
+		TAIWMFact* pCharSoundFact = m_pAI->GetWorkingMemory()->FindWMFact(charDisturbQuery);
+		fAudibleConfidence = 0.0f;
+		if (pCharSoundFact && pCharSoundFact->IsSet(TAIWMFact::FACTMASK_Stimulus))
+		{
+			fAudibleConfidence = pCharSoundFact->GetConfidence(TAIWMFact::FACTMASK_Stimulus);
+		}
+	}
 
 
 
@@ -584,15 +660,54 @@ void TAITarget::UpdateVisibility(bool bNoOptimize) // STUB: SHH 0x1060fc30
 
 
 
+	else if (eTargetType == TARGET_Disturbance)
+	{
+		TAIWMFact factDisturbanceQuery;
+		factDisturbanceQuery.SetFactType(FACT_Disturbance, 1.0f);
+		factDisturbanceQuery.SetTargetObject(hTarget, 1.0f);
+		TAIWMFact* pDisturbanceFact = m_pAI->GetWorkingMemory()->FindWMFact(factDisturbanceQuery);
+		if (pDisturbanceFact && pDisturbanceFact->IsSet(TAIWMFact::FACTMASK_Stimulus))
+		{
+			fVisibilityConfidence = pDisturbanceFact->GetConfidence(TAIWMFact::FACTMASK_Stimulus);
+			fAudibleConfidence = fVisibilityConfidence;
+			if (fVisibilityConfidence >= 0.9f)
+			{
+				bTargetVisibleFromEye = true;
+			}
+		}
+	}
 
 
 
 
+	if (eTargetType == TARGET_Object)
+	{
+		if (TAITools::GetObjectPosition(m_pAI->GetBrain()->Get_TargetObject(), vTargetPos))
+		{
+			bTargetVisibleFromEye = true;
+			fVisibilityConfidence = 1.0f;
+			fAudibleConfidence = 1.0f;
+			vVisiblePos = vTargetPos;
+		}
+	}
 
 
 
+	if (bTargetVisibleFromEye)
+	{
+		TCollision coll; // Original quirk: the sight rays no longer use this collision result.
+		IObject* pHitObject = NULL; // Original quirk: the hit object is also unused.
+		float fRayDistance = fSightDist;
+		TArray<TVector> dObjectExtents;
+		TVector vFromHead, vFromWeapon;
+		m_pAI->m_debugLines.Clear();
+		bTargetVisibleFromWeapon = false;
 
+		vFromHead = TGO::GetEyeLocation(m_pAI->m_pCharacter);
+		vFromWeapon = TAIWeaponTools::GetWeaponVisiblityPosition(m_pAI);
 
+		if (TAITools::GetObjectExtents(hTarget, dObjectExtents, vFromHead))
+		{
 
 
 
@@ -602,9 +717,35 @@ void TAITarget::UpdateVisibility(bool bNoOptimize) // STUB: SHH 0x1060fc30
 
 
 
+			ASSERT(dObjectExtents.Length() < 100);
 
+			for (unsigned int iTestPoint = 0; iTestPoint < dObjectExtents.Length(); ++iTestPoint)
+			{
+				TVector& vTestPoint = dObjectExtents.At(iTestPoint);
+				TVector vBetween;
+				vBetween = vTestPoint - vFromHead;
+				if (vBetween.LengthSquared() < fSightDist * fSightDist)
+				{
+					fRayDistance = vBetween.Length();
+				}
+				else
+				{
+					continue;
+				}
 
+				TVector vTo;
+				vTo = vFromHead + vBetween.Normal() * fRayDistance;
 
+				if (TAITools::TargetVisibleFrom(m_pAI, &vFromHead, &vTo, NULL, hTarget) ||
+				    TAITools::TargetVisibleFrom(m_pAI, &vFromWeapon, &vTo, NULL, hTarget))
+				{
+					vVisiblePos = vTestPoint;
+					bTargetVisibleFromWeapon = true;
+					break;
+				}
+			}
+		}
+	}
 
 
 
@@ -621,222 +762,81 @@ void TAITarget::UpdateVisibility(bool bNoOptimize) // STUB: SHH 0x1060fc30
 
 
 
+	if ((bTargetWasVisibleFromWeapon && !bTargetVisibleFromWeapon) || (bTargetWasVisibleFromEye && !bTargetVisibleFromEye))
+	{
+		m_pAI->GetBrain()->Set_SelectAction(true);
+	}
 
 
 
 
+	m_pAI->GetBrain()->Set_TargetVisibleFromEye(bTargetVisibleFromEye);
+	m_pAI->GetBrain()->Set_TargetVisibleFromWeapon(bTargetVisibleFromWeapon);
+	m_pAI->GetBrain()->Set_TargetVisibilityConfidence(fVisibilityConfidence);
+	m_pAI->GetBrain()->Set_TargetAudibilityConfidence(fAudibleConfidence);
 
 
 
+	if (bTargetVisibleFromWeapon || bTargetVisibleFromEye)
+	{
+		m_vVisiblePosition = vVisiblePos;
 
+		if (!m_pAI->GetBrain()->Get_TargetVisibleFromEye())
+		{
+			m_pAI->GetBrain()->Set_SelectAction(true);
+		}
 
+		m_pAI->GetBrain()->Set_TargetLastVisiblePosition(vTargetPos);
+		if (m_pAI->GetBrain()->Get_TargetFirstThreatSeenTime() == 0.0f)
+		{
+			m_pAI->GetBrain()->Set_TargetFirstThreatSeenTime(fCurrentTime);
+			m_pAI->GetEvents()->HandleEvent(AIEVENT_FirstThreatSpotted, (void*)hTarget);
+		}
 
 
 
 
 
 
+		m_pAI->GetBrain()->Set_TargetLastVisibleTime(fCurrentTime);
+		m_pAI->GetBrain()->Set_TargetVisibleRecently(true);
 
+		m_fNextVisUpdateTime = TAITools::GetElapsedTime() + 1.0f * m_pAI->GetBrain()->Get_OptimizationDelayFactor();
+	}
+	else
+	{
+		m_fNextVisUpdateTime = TAITools::GetElapsedTime() + m_pAI->GetBrain()->Get_OptimizationDelayFactor() * 0.5;
+	}
 
 
 
 
 
+	if (TAITools::GetElapsedTime() > m_fNextWalkableCheckTime)
+	{
+		bool bWalkable = m_pAI->IsWalkable(vTargetPos, NULL, true, 0.0f);
+		if (bWalkable && !m_bPrevWalkableResult)
+		{
+			m_pAI->GetBrain()->Set_SelectAction(true);
+		}
+		m_bPrevWalkableResult = bWalkable;
+		m_pAI->GetBrain()->Set_TargetIsWalkable(bWalkable);
+		m_fNextWalkableCheckTime = TAITools::GetElapsedTime() + TAIDatabaseMgr::GetInstance()->GetConstantsRecord()->fTargetWalkableOptimizeTime;
+	}
 
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_pAI->GetBrain()->Get_TargetLastVisibleTime() < TAITools::GetElapsedTime() - m_pAI->GetAttributes()->Get_TargetRecentlyVisibleTime())
+	{
+		if (m_pAI->GetBrain()->Get_TargetVisibleRecently())
+		{
+			m_pAI->GetBrain()->Set_SelectAction(true);
+		}
+		m_pAI->GetBrain()->Set_TargetVisibleRecently(false);
+	}
 
 
 

@@ -12,10 +12,10 @@
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 #include <float.h>
 #include "../../Slayer/Standard/PC/StdMathMatrix_pc.hpp"
-
-
-
-
+#include "AIWorkingMemory.h"
+#include "AITools.h"
+#include "AITarget.h"
+#include "StdTimer.h"
 
 
 
@@ -194,78 +194,147 @@ void ICoverHint::XML_Serialize(InstanceTemplates::TXMLPropertyTemplate& t) // FU
 
 
 
+bool ICoverHint::IsTacticallyValid(TAI* pAI, const THintUsageRequest* pRequest, THintUsageResponse* pResponse, EAITacticsStrictnessLevel eStrictness) // FUNCTION: SHH 0x106c1c30
+{
+	if (!pAI)
+		return false;
 
 
 
+	if (!m_coverFlags)
 
+		return false;
 
 
 
 
+	if (!Parent::IsTacticallyValid(pAI, pRequest, pResponse, eStrictness))
 
+		return false;
 
 
 
 
+	if (!IsEnabled())
 
+		return false;
 
 
 
 
+	TAIWMFact* pFact = pAI->GetWorkingMemory()->FindFactHintTask(pAI, id);
 
 
 
 
+	if (pFact && (pFact->GetFactFlags() & 1))
+	{
+		if (pResponse)
+		{
+			pResponse->m_coverFlags = m_coverFlags;
+			pResponse->m_coverSlot = 0;
+			pResponse->m_vPosition = GetHintUsePosition(pAI);
+			pResponse->m_fOffset = GetOffset();
+		}
 
+		return true;
+	}
 
 
 
 
 
+	if (pAI->GetCurrentHint(false) && pAI->GetCurrentHint(false)->GetHintType() == HINTTYPE_AmbushPoint)
+	{
+		TAIWMFact factAmbushQuery;
+		factAmbushQuery.SetFactType(FACT_Task, 1.0f);
+		factAmbushQuery.SetTaskType(TASK_Ambush, 1.0f);
+		pFact = pAI->GetWorkingMemory()->FindWMFact(factAmbushQuery);
 
+		if (pFact && pFact->GetTargetObject() == pAI->GetCurrentHint(false)->GetID())
 
+			return true;
 
+	}
 
 
 
+	if (!TAITools::AllowCover(pAI))
 
+		return false;
 
 
+	const TVector& vTestPos = GetHintUsePosition(pAI);
 
 
 
 
 
+	if (pRequest && (pRequest->m_coverFlags & m_coverFlags) < pRequest->m_coverFlags)
 
+		return false;
 
 
 
 
 
+	bool bFavorLeft = false;
+	bool bFavorRight = false;
+	bool bFavorCenter = false;
 
+	GetFavoredDirection(pAI, pRequest, pResponse, bFavorLeft, bFavorRight, bFavorCenter);
 
 
 
+	if (!IsPointTacticallyValid(this, m_fSafetyRadius, m_fFOV, pAI, vTestPos, eStrictness))
 
+		return false;
 
+	// Retail records the selected flags even though this path leaves them unused.
+	unsigned int nUseFlags = m_coverFlags;
+	if (pResponse)
+	{
+		pResponse->m_coverFlags = m_coverFlags;
+		pResponse->m_coverSlot = 0;
+		pResponse->m_vPosition = vTestPos;
+		pResponse->m_fOffset = GetOffset();
 
 
+		if (bFavorCenter && (pResponse->m_coverFlags & COVERFLAG_Over) > 0)
+		{
+			if (pRequest && (pRequest->m_coverFlags & COVERFLAG_Over) > 0)
 
+				pResponse->m_coverFlags = COVERFLAG_Over;
 
 
+		}
+		else if (bFavorLeft && (pResponse->m_coverFlags & COVERFLAG_Left) > 0)
+		{
+			if (pRequest && (pRequest->m_coverFlags & COVERFLAG_Left) > 0)
 
+				pResponse->m_coverFlags = COVERFLAG_Left;
 
 
+		}
+		else if (bFavorRight && (pResponse->m_coverFlags & COVERFLAG_Right) > 0)
+		{
+			if (pRequest && (pRequest->m_coverFlags & COVERFLAG_Right) > 0)
 
+				pResponse->m_coverFlags = COVERFLAG_Right;
+		}
 
 
 
 
 
 
+		if (pRequest && pRequest->m_coverFlags && !(pResponse->m_coverFlags & pRequest->m_coverFlags))
 
+			return false;
 
 
+		nUseFlags = pResponse->m_coverFlags;
+	}
 
 
 
@@ -274,131 +343,62 @@ void ICoverHint::XML_Serialize(InstanceTemplates::TXMLPropertyTemplate& t) // FU
 
 
 
+	if (pAI->GetBrain()->Get_TargetType() == TARGET_Character && eStrictness == TACTICS_Strict)
 
 
+	{
+		bool bCheckVis = true;
+		TVector vVisibleFromPos;
+		TVector vHintRight = Mtx_GetWorld().rx;
+		float fHalfWidth = m_fWidth * 0.5;
 
+		if (bFavorCenter || (!bFavorCenter && !bFavorLeft && !bFavorRight))
+		{
+			vVisibleFromPos = vTestPos;
 
+			vVisibleFromPos.y += pAI->m_pCharacter->GetPrimaryBoundHeight() * 0.8f;
+		}
+		else if (bFavorLeft)
+		{
+			vVisibleFromPos = vTestPos - vHintRight * (fHalfWidth + 18.0);
+		}
+		else if (bFavorRight)
+		{
+			vVisibleFromPos = vTestPos + vHintRight * (fHalfWidth + 18.0);
+		}
 
 
+		if (bCheckVis)
+		{
 
+			if (m_hLastVisTestCharacter != pAI->m_pCharacter->GetID() || TAITools::GetElapsedTime() - m_fLastVisTestTime > 2.0)
+			{
+				m_hLastVisTestCharacter = pAI->m_pCharacter->GetID();
+				m_fLastVisTestTime = TAITools::GetElapsedTime();
 
+				TCollision coll;
+				TTimerManager::PushTimer(__FILE__, __LINE__, "_HintVisTest");
 
+				if (TGO::TestCollision_LineTrace(coll, vVisibleFromPos, pAI->GetTarget()->GetVisiblePosition(), 0.0f, 0x20000c, 0, 0))
+				{
+					TTimerManager::PopTimer(__FILE__, __LINE__);
+					m_bLastVisTestResult = false;
+					return false;
+				}
 
+				m_bLastVisTestResult = true;
+				TTimerManager::PopTimer(__FILE__, __LINE__);
+			}
 
+			else
+			{
+				return m_bLastVisTestResult;
+			}
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	}
+	return true;
+}
 
 
 
@@ -779,7 +779,7 @@ const char* ICoverHint::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x106c3730 /
 
 
 
-// STUB: SHH 0x106c1c30 ?IsTacticallyValid@ICoverHint@@UAE_NPAUTAI@@PBUTHintUsageRequest@@PAUTHintUsageResponse@@W4EAITacticsStrictnessLevel@@@Z // The hint behavior, property bindings or generated body needs retail verification.
+
 
 // FUNCTION: SHH 0x106c4030 ??_EICoverHint@@UAEPAXI@Z // The hint behavior, property bindings or generated body needs retail verification.
 // FUNCTION: SHH 0x106c4070 ?GetTypeInfo@TInstRenderDataFOV@@UBE?AUTTypeInfoPrim@@XZ

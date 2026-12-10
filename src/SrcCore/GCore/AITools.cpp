@@ -20,20 +20,20 @@
 #include <float.h>
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "PC/StdMathMatrix_pc.hpp"
+#include "AISensorHintBase.h"
+#include "ICoverHint.h"
+#include "IInterestPoint.h"
+#include "ISearchHint.h"
+#include "IAIHintRegion.h"
+#include "IFleeToRegion.h"
+#include "../GHavokPhysics/HavokCollisionSystem.h"
+#include "../GHavokPhysics/HavokRigidBody.h"
+#include "../GHavokPhysics/HavokWorldApi.h"
+#include "../GHavokPhysics/HavokCharacterProxyApi.h"
+#include "../GMesh/GMMesh.h"
+#include "StdMathBound.h"
+#undef GetObject
 
 
 
@@ -940,23 +940,72 @@ EAIAttackQuadrant TAITools::GetOccupiedQuadrant(unsigned int source, unsigned in
 
 }
 
-TVector TAITools::GetQuadrantFacing(unsigned int target, EAIAttackQuadrant quadrant) // STUB: SHH 0x10613440
+TVector TAITools::GetQuadrantFacing(unsigned int target, EAIAttackQuadrant quadrant) // FUNCTION: SHH 0x10613440
 {
+	IObject* object = TGO::GetObject(target, false);
 
+	if (object)
+	{
+		TVector vUp(0.0f, 1.0f, 0.0f);
+		TVector vZDir = object->Mtx_GetWorld().rz;
+		TVector vXDir = object->Mtx_GetWorld().rx;
+		// Retail computes an elevated position before selecting the direction.
+		TVector vPos = object->Mtx_GetWorld().rl + vUp * 5.0f;
 
+		switch (quadrant)
+		{
+		case QUADRANT_Front:
+			return vZDir;
 
+		case QUADRANT_Back:
+			return -vZDir;
 
+		case QUADRANT_Left:
+			return -vXDir;
 
+		case QUADRANT_Right:
+			return vXDir;
 
+		case QUADRANT_Front_Left:
+			vZDir.RotateAroundVector(vUp, -0.5236f);
+			return vZDir;
 
+		case QUADRANT_Front_Right:
+			vZDir.RotateAroundVector(vUp, 0.5236f);
+			return vZDir;
 
+		case QUADRANT_Back_Left:
+			vZDir = -vZDir;
+			vZDir.RotateAroundVector(vUp, 0.5236f);
+			return vZDir;
 
+		case QUADRANT_Back_Right:
+			vZDir = -vZDir;
+			vZDir.RotateAroundVector(vUp, -0.5236f);
+			return vZDir;
 
+		case QUADRANT_Left_Forward:
+			vXDir = -vXDir;
+			vXDir.RotateAroundVector(vUp, 0.5236f);
+			return vXDir;
 
+		case QUADRANT_Left_Backward:
+			vXDir = -vXDir;
+			vXDir.RotateAroundVector(vUp, -0.5236f);
+			return vXDir;
 
+		case QUADRANT_Right_Forward:
+			vXDir.RotateAroundVector(vUp, -0.5236f);
+			return vXDir;
 
+		case QUADRANT_Right_Backward:
+			vXDir.RotateAroundVector(vUp, 0.5236f);
+			return vXDir;
 
+		}
+	}
 
+	return TVector(0.0f, 0.0f, 1.0f);
 
 
 
@@ -965,55 +1014,6 @@ TVector TAITools::GetQuadrantFacing(unsigned int target, EAIAttackQuadrant quadr
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return TVector(); // STUB: body not yet reconstructed
 }
 
 
@@ -1337,7 +1337,7 @@ bool TAITools::ShouldAttack(TAI* pAI, unsigned int hObject, bool bCheckCinematic
 
 
 
-void TAITools::FindHints(TAI* pAI, EAIHintType eHintType, TArray<IInstancePtr<IAIHint> >& dHints, TAIHintValidatorStruct* pValidator, float fMaxDist) // STUB: SHH 0x106143b0
+void TAITools::FindHints(TAI* pAI, EAIHintType eHintType, TArray<IInstancePtr<IAIHint> >& dHints, TAIHintValidatorStruct* pValidator, float fMaxDist) // FUNCTION: SHH 0x106143b0
 {
 
 
@@ -1368,58 +1368,58 @@ void TAITools::FindHints(TAI* pAI, EAIHintType eHintType, TArray<IInstancePtr<IA
 
 
 
+	ASSERTMSG(pAI, "Invalid AI ptr passed to TAITools::FindHints().");
 
+	if (eHintType == HINTTYPE_INVALID)
+	{
+		if (fMaxDist == 0.0)
+			fMaxDist = pAI->GetAttributes()->Get_HintSenseDistance_Other();
+		TGO::List_GetNearObject((TArray<IInstancePtr<IObject> >&)dHints, TProximity(pAI->GetPosition(), fMaxDist), IAIHint::GetClassScriptDef(), true, (unsigned int)-1, false);
+	}
+	else
+	{
+		if ((eHintType & HINTTYPE_CoverPoint) > 0)
+		{
+			if (fMaxDist == 0.0)
+				fMaxDist = pAI->GetAttributes()->Get_HintSenseDistance_Cover();
+			TGO::List_GetNearObject((TArray<IInstancePtr<IObject> >&)dHints, TProximity(pAI->GetPosition(), fMaxDist), ICoverHint::GetClassScriptDef(), true, (unsigned int)-1, false);
+		}
+		if ((eHintType & HINTTYPE_InterestPoint) > 0)
+		{
+			if (fMaxDist == 0.0)
+				fMaxDist = pAI->GetAttributes()->Get_HintSenseDistance_InterestPoints();
+			TGO::List_GetNearObject((TArray<IInstancePtr<IObject> >&)dHints, TProximity(pAI->GetPosition(), fMaxDist), IInterestPoint::GetClassScriptDef(), true, (unsigned int)-1, false);
+		}
+		if ((eHintType & HINTTYPE_Search) > 0 && pAI->GetBrain()->Get_TargetPosition().IsNonZero())
+		{
+			if (fMaxDist == 0.0)
+				fMaxDist = pAI->GetAttributes()->Get_HintSenseDistance_Other();
+			TGO::List_GetNearObject((TArray<IInstancePtr<IObject> >&)dHints, TProximity(pAI->GetBrain()->Get_TargetPosition(), fMaxDist), ISearchHint::GetClassScriptDef(), true, (unsigned int)-1, false);
+		}
+		if ((eHintType & HINTTYPE_GenericRegion) > 0)
+		{
+			if (fMaxDist == 0.0)
+				fMaxDist = pAI->GetAttributes()->Get_HintSenseDistance_Other();
+			TGO::List_GetNearObject((TArray<IInstancePtr<IObject> >&)dHints, TProximity(pAI->GetPosition(), fMaxDist), IAIHintRegion::GetClassScriptDef(), true, (unsigned int)-1, false);
+		}
+		else if ((eHintType & HINTTYPE_FleeToRegion) > 0)
+		{
+			if (fMaxDist == 0.0)
+				fMaxDist = pAI->GetAttributes()->Get_HintSenseDistance_Other();
+			TGO::List_GetNearObject((TArray<IInstancePtr<IObject> >&)dHints, TProximity(), IFleeToRegion::GetClassScriptDef(), true, (unsigned int)-1, false);
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (pValidator && pValidator->pSensor && pValidator->validatorCallback)
+	{
+		IAIHint* pTestHint = 0;
+		for (IInstancePtr<IAIHint>* it = dHints.Begin(); it != dHints.End(); ++it)
+		{
+			pTestHint = *it;
+			if (pTestHint && !pTestHint->Ghosted() && !pValidator->validatorCallback(pValidator->pAI, pValidator->pSensor, pTestHint))
+				dHints.Erase(it--);
+		}
+	}
 
 
 }
@@ -1699,11 +1699,74 @@ TVector TAITools::ClosestPointOnLineToPosition(const TVector& vStart, const TVec
 
 
 
-bool TAITools::GetObjectExtents(unsigned int hObject, TArray<TVector>& dExtents, const TVector& vFromPos) // STUB: SHH 0x106152f0
+bool TAITools::GetObjectExtents(unsigned int hObject, TArray<TVector>& dExtents, const TVector& vFromPos) // FUNCTION: SHH 0x106152f0
 {
+	IObject* pObject = TGO::GetObject(hObject, false);
+	ICharacter* pChar = FastCharacterCast(pObject);
 
+	if (pObject && pObject->m_physicsRep)
+	{
+		if (pChar)
+		{
+			TVector vEyePosition = TGO::GetEyeLocation(pChar);
+			TVector vChestPosition = TGO::GetChestLocation(pChar);
+			TVector vFootPosition(pChar->Mtx_GetPosition());
+			vFootPosition += TVector(pChar->GetAI()->GetOrientationPlane().n * 4.0f);
+			dExtents.Add(vEyePosition);
+			dExtents.Add(vChestPosition);
+			dExtents.Add(vFootPosition);
+		}
+		else
+		{
+			TArray<physics::TRigidBody*>& dRigidBodies = pObject->m_physicsRep->GetRigidBodies();
+			for (unsigned int iBody = 0; iBody < dRigidBodies.Length(); ++iBody)
+			{
+				physics::TRigidBody* pBody = dRigidBodies.At(iBody);
+				TMatrix4 mWorld = pBody->GetWorldTransform();
+				hkTransform hkWorldMtx = physics::ToHavokTransform(mWorld);
+				hkAabb AABB;
+				pBody->GetShape()->getAabb(hkWorldMtx, 0.0f, AABB);
+				TVector vMin = physics::ToSlayerVector(AABB.m_min);
+				TVector vMax = physics::ToSlayerVector(AABB.m_max);
+				TVector vAABBCenter = vMin + (vMax - vMin) * 0.5f;
+				TVector vForward = (vAABBCenter - vFromPos).Normal();
+				TVector vRight = vForward % TVector::UNITY;
+				dExtents.Add(vAABBCenter);
 
+				unsigned int nNumIterations = (unsigned int)(Ceil((vMax - vMin).Length() * 0.5) / 60.0);
+				TVector vDirection = vRight * 5.0f;
+				for (int iIter = 1; iIter <= nNumIterations; ++iIter)
+				{
+					TVector vCenter(vAABBCenter);
+					dExtents.Add(vCenter + vDirection * iIter);
+					dExtents.Add(vCenter + vDirection * -iIter);
+				}
+			}
+		}
+		return true;
+	}
+	else if (pObject && pObject->Mesh())
+	{
+		TBoundBox bbox;
+		pObject->Mesh()->GetLocalBounds(pObject->Mesh()->m_baseMesh, bbox);
+		TVector vMin(bbox.m_vMin);
+		TVector vMax(bbox.m_vMax);
+		vMin = pObject->Mtx_GetWorld() * vMin;
+		vMax = pObject->Mtx_GetWorld() * vMax;
+		TVector vAverage = vMin + (vMax - vMin) * 0.5f;
+		dExtents.Add(vAverage);
+		dExtents.Add(TVector(vMin.x, vMin.y, vMin.z));
+		dExtents.Add(TVector(vMin.x, vMin.y, vMax.z));
+		dExtents.Add(TVector(vMax.x, vMin.y, vMax.z));
+		dExtents.Add(TVector(vMax.x, vMin.y, vMin.z));
+		dExtents.Add(TVector(vMin.x, vMax.y, vMin.z));
+		dExtents.Add(TVector(vMin.x, vMax.y, vMax.z));
+		dExtents.Add(TVector(vMax.x, vMax.y, vMax.z));
+		dExtents.Add(TVector(vMax.x, vMax.y, vMin.z));
+		return true;
+	}
 
+	return false;
 
 
 
@@ -1744,69 +1807,6 @@ bool TAITools::GetObjectExtents(unsigned int hObject, TArray<TVector>& dExtents,
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return false; // STUB: body not yet reconstructed
 }
 
 bool TAITools::CanMySquadSeeTarget(TAI* pAI, EAITargetType eType) // FUNCTION: SHH 0x10615ed0
@@ -1824,71 +1824,71 @@ bool TAITools::CanMySquadSeeTarget(TAI* pAI, EAITargetType eType) // FUNCTION: S
 	return false;
 }
 
-ICharacter* TAITools::GetClosestSquadMember(TAI* pAI, const TVector& direction, float angle, float range) // STUB: SHH 0x10615f30
+ICharacter* TAITools::GetClosestSquadMember(TAI* pAI, const TVector& direction, float angle, float range) // FUNCTION: SHH 0x10615f30
 {
+	unsigned int squadID = TAIMgr::GetSquadMgr()->GetSquadID(pAI);
+
+	if (squadID != -1)
+	{
+		TAISquad* pSquad = TAIMgr::GetSquadMgr()->FindSquad(squadID);
+
+		if (pSquad)
+		{
+			ICharacter* pMe = pAI->m_pCharacter;
+			ICharacter* pSquadChar = 0;
+
+			for (int i = 0; i < pSquad->GetNumSquadMembers(); ++i)
+			{
+				float rangeSq = range * range;
+				TAI* pSquadAI = pSquad->GetSquadMembers()[i];
+
+				if (pSquadAI == pAI)
+					continue;
 
 
 
+				if (pSquadChar)
 
+				{
+					ICharacter* newChar = pSquadAI->m_pCharacter;
+					TVector newDist = newChar->Mtx_GetPosition() - pMe->Mtx_GetPosition();
+					TVector oldDist = pSquadChar->Mtx_GetPosition() - pMe->Mtx_GetPosition();
 
+					if (newDist.LengthSquared() < rangeSq && newDist.LengthSquared() < oldDist.LengthSquared())
+					{
+						float cos = direction ^ newDist.Normal();
+						TRotation rotation(pMe->Mtx_GetWorld().ry, (float)(angle * 0.5));
+						TVector angleVector = rotation.ToMatrix() * direction;
 
+						if (cos >= (direction ^ angleVector))
 
+							pSquadChar = newChar;
+					}
 
+				}
+				else
+				{
+					TVector dist = pSquadAI->m_pCharacter->Mtx_GetPosition() - pMe->Mtx_GetPosition();
 
+					if (dist.LengthSquared() < rangeSq)
+					{
+						float cos = direction ^ dist.Normal();
+						TRotation rotation(pMe->Mtx_GetWorld().ry, (float)(angle * 0.5));
+						TVector angleVector = rotation.ToMatrix() * direction;
 
+						if (cos >= (direction ^ angleVector))
 
+							pSquadChar = pSquadAI->m_pCharacter;
+					}
+				}
 
+			}
 
+			return pSquadChar;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return 0; // STUB: body not yet reconstructed
+	return 0;
 }
 
 void TAITools::OfferDialog(TAI* pAI, char* dialogType) // FUNCTION: SHH 0x10616380
@@ -1991,7 +1991,7 @@ bool TAITools::CanMoveToTarget(TAI* pAI) // FUNCTION: SHH 0x106166a0
 
 }
 
-bool TAITools::AllowCover(TAI* pAI) // STUB: SHH 0x10616710
+bool TAITools::AllowCover(TAI* pAI) // STUB: SHH 0x10616710 // Retail loads the confidence into an SSE register before converting it for the comparison.
 {
 	static const TIDString s_idAggressive = TIDStringLiteral("Aggressive");
 	if (pAI->GetBrain()->Get_AggressionLevelName() == s_idAggressive && pAI->GetBrain()->Get_Confidence() > 180.0)

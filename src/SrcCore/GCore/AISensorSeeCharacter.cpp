@@ -1,9 +1,9 @@
 #include "StdDynArray.hpp"
-
+#include "AIAttributes.h"
 // FUNCTION: SHH 0x10694000 ?At@?$TArray@_N@@QBEAB_NH@Z
-
+#include "AIStimulusMgr.h"
 template bool const& TArray<bool>::At(int)const ;
-
+#include "AIGoalBase.h"
 // FUNCTION: SHH 0x10693c60 ??1?$TMap@I_N@@QAE@XZ
 // include: c:\slayer\PC\SrcCore\GCore\GObjects
 #include "AISensorSeeCharacter.h"
@@ -15,8 +15,8 @@ template bool const& TArray<bool>::At(int)const ;
 #include "AITriggers.h"
 #include "AITools.h"
 #include "AIEvents.h"
-
-
+#include "AITarget.h"
+#include "StdTimer.h"
 
 
 
@@ -200,182 +200,182 @@ void TAISensorSeeCharacter::FindUnstimulatedWorkingMemoryFacts(TArray<TAIWMFact 
 
 
 
-bool TAISensorSeeCharacter::DoComplexCheck(TAIStimulusRecord* pRecord, float& fRateModifier) // STUB: SHH 0x10692cf0
+bool TAISensorSeeCharacter::DoComplexCheck(TAIStimulusRecord* pRecord, float& fRateModifier) // FUNCTION: SHH 0x10692cf0
 {
-	// Recover the retail control flow and call sites.
-	return false;
 
 
+	if (pRecord->m_hStimulusSource == TAITools::GetAIObjectID(m_pAI))
+	{
+		return false;
+	}
 
 
 
+	if (TAITools::ObjectIsDead(pRecord->m_hStimulusSource))
+	{
+		return false;
+	}
 
 
 
+	float fSenseDistSq = GetSenseDistSq(pRecord->m_fDistance);
+	const TVector& vMyPos = m_pAI->GetPosition();
+	TVector vEnemyPos;
+	if (!TAITools::GetObjectPosition(pRecord->m_hStimulusSource, vEnemyPos))
+	{
+		return false;
+	}
 
 
 
+	if (m_bUseFOV)
+	{
+		TVector vMeToTarget = (vEnemyPos - vMyPos).Normal();
+		TVector vMeLook = TGO::GetEyeDirection(m_pAI->m_pCharacter);
 
 
+		m_pAI->GetOrientationPlane().ProjectVector(vMeLook, vMeLook);
+		m_pAI->GetOrientationPlane().ProjectVector(vMeToTarget, vMeToTarget);
+		vMeLook.Normalize();
+		vMeToTarget.Normalize();
+		float fCosA = vMeToTarget ^ vMeLook;
+		float fSightFOV = m_pAI->GetAttributes()->Get_SightFOV();
+		float fAngle = MACos(fCosA);
+		fAngle *= 57.29578f;
+		if (fSightFOV * 0.5 < fAngle)
+			return false;
+	}
 
 
 
 
 
 
+	bool bVisible = false;
+	float fDelayUntil = 0.0f;
 
+	unsigned int hTarget = pRecord->m_hStimulusSource;
 
 
 
+	bool bUseCache = hTarget != m_hForceNoCacheObject;
 
+	if (bUseCache)
+	{
+		bUseCache = m_dVisibilityCacheDelay.Get(hTarget, fDelayUntil);
+	}
 
+	bool bHostile = TAITools::ShouldAttack(m_pAI, hTarget, false);
 
 
 
 
+	if (!bUseCache || TAITools::GetElapsedTime() > fDelayUntil)
 
+	{
+		TTimerManager::PushTimer(__FILE__, __LINE__, "_SeeCharVis");
+		bVisible = CheckVisibility(vMyPos, fSenseDistSq, hTarget, bHostile);
+		TTimerManager::PopTimer(__FILE__, __LINE__);
 
+		m_dVisibilityCache.Set(hTarget, bVisible);
 
 
+		float fBaseWait = 0.0f;
+		if (m_pAI->GetCharacter() && m_pAI->GetCharacter()->IsAIControlled())
+		{
 
+			if (!bHostile && hTarget != m_pAI->GetBrain()->Get_TargetObject())
+			{
+				fBaseWait = m_pAI->GetBrain()->Get_OptimizationDelayFactor() * 3.0;
 
+			}
 
+			else if (bVisible)
+			{
 
 
+				fBaseWait = m_pAI->GetBrain()->Get_OptimizationDelayFactor() * 3.0;
+			}
+			else if (bHostile && hTarget == m_pAI->GetBrain()->Get_TargetObject())
+			{
 
 
+				fBaseWait = m_pAI->GetBrain()->Get_OptimizationDelayFactor() * 0.2f;
 
+			}
 
+			else
+			{
+				fBaseWait = m_pAI->GetBrain()->Get_OptimizationDelayFactor() * 1.0;
+			}
 
 
+			fBaseWait = TGO::RandInRange(fBaseWait * 0.75, fBaseWait * 1.25);
+			fDelayUntil = TAITools::GetElapsedTime() + fBaseWait;
 
+		}
+		else
+		{
+			fDelayUntil = TAITools::GetElapsedTime();
+		}
+		m_dVisibilityCacheDelay.Set(hTarget, fDelayUntil);
 
 
+	}
+	else
+	{
 
+		m_dVisibilityCache.Get(hTarget, bVisible);
+	}
 
 
 
 
 
+	if (bVisible && m_pAI->GetCharacter()->IsAIControlled())
+	{
 
 
 
+		float fDistSq = (vEnemyPos - vMyPos).LengthSquared();
+		if (fDistSq < 600.0f * 600.0f)
+		{
+			fRateModifier = 9999999.0f;
+		}
 
 
 
 
+		if (bHostile && bVisible && m_pAI->GetBrain()->Get_CurrentGoal() && m_pAI->GetBrain()->Get_CurrentGoal()->GetGoalType() == GOALTYPE_Idle)
+		{
+			m_pAI->GetBrain()->Set_SelectAction(true);
+		}
 
 
 
 
+		if (!m_pAI->GetBrain()->Get_TargetObject() || m_pAI->GetBrain()->Get_TargetType() != TARGET_Character)
+		{
+			m_pAI->GetBrain()->Set_InvalidateTarget(true);
+		}
+		else if (hTarget != m_pAI->GetBrain()->Get_TargetObject())
+		{
+			float fDistToTargetSq = (m_pAI->GetBrain()->Get_TargetPosition() - m_pAI->GetPosition()).LengthSquared();
 
+			if ((fDistToTargetSq > fDistSq * 1.2f || !m_pAI->GetBrain()->Get_TargetVisibleFromEye()) && bHostile)
+				m_pAI->GetBrain()->Set_InvalidateTarget(true);
 
 
 
+		}
 
+		else if (hTarget == m_pAI->GetBrain()->Get_TargetObject() && (m_pAI->GetBrain()->Get_TargetType() & TARGET_Character) && !m_pAI->GetBrain()->Get_TargetVisibleFromWeapon())
+		{
+			m_pAI->GetTarget()->UpdateVisibility(true);
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return bVisible;
 
 }
 

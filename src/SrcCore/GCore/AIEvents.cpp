@@ -384,7 +384,7 @@ TAIEventHandler::TAIEventHandler() : m_bExecuteOnce(false), m_bExecuted(false) /
 
 }
 
-void TAIEventHandler::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x105f7500 // Frame 4 bytes larger with the same instructions; the TAIConditionProps default constructor (aiconditions.h:129) is empty here, retail also stores 0 to the trait (see Prop_AddGrpList__<TAIConditionProps> at 0x105f8da0).
+void TAIEventHandler::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x105f7500 // The property-group registration expands with four additional stack bytes.
 {
 	pScriptDef->Prop_AddGrpList_("Conditions", m_dConditionProps, 0x100, 0, __FILE__, __LINE__)->SetHelpText("Conditions that must be TRUE for this trigger to fire.");
 	pScriptDef->Prop_AddGrpList_("Triggers", m_dTriggers, 0x100, 0, __FILE__, __LINE__)->SetHelpText("Triggers to fire when all conditions are met.");
