@@ -166,15 +166,16 @@ int TFXStripInstance::Tick(float elapsed, const TMatrix4& tmParent) // FUNCTION:
 
 
 
-void TFXStripInstance::TickTextureFrame(float elapsed) // STUB: SHH 0x1100b180 // The unused texture count and the inlined attribute result occupy different stack slots.
+void TFXStripInstance::TickTextureFrame(float elapsed) // FUNCTION: SHH 0x1100b180
 {
 	m_texFrameElapsed += elapsed;
 	if (m_texFrameElapsed >= m_StripTemplate->m_texFrameTime.Result())
 	{
 		m_texFrameElapsed = 0.0f;
-		// The PC build reads the texture count without advancing the frame.
-		// RULE-EXCEPTION: R17, retail stores the texture count and leaves it unused.
-		const int nTextures = m_StripTemplate->m_textures.Length();
+		// R36: The original checks the texture count with an empty body.
+		if (m_StripTemplate->m_textures.Length() > 1)
+		{
+		}
 	}
 }
 
