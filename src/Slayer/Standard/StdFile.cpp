@@ -382,52 +382,52 @@ void TArchiveReadFile::Serialize(void* pBuffer, int len) // FUNCTION: SHH 0x100a
 
 
 
-bool TArchiveReadFile::Tag(const char* value) // STUB: SHH 0x100a8610 // The legacy string branch and early exits still produce a different exception frame.
+bool TArchiveReadFile::Tag(const char* value) // FUNCTION: SHH 0x100a8610
 {
+	bool bResult = false;
 	unsigned int previous = Pos();
-	if (Eof())
-		return false;
-
-	if (version != static_cast<unsigned int>(-1) && version > 0x0002004a)
+	if (!Eof())
 	{
-		int length = StrLen(value);
-		if (length > 128)
-			length = 128;
-		char szTag[128];
-		Serialize(szTag, length);
-		if (StrNCmp(value, szTag, length) == 0)
-			return true;
-		SeekPosition(previous);
-		return false;
+		if (version != static_cast<unsigned int>(-1) && version > 0x0002004a)
+		{
+			int length = StrLen(value);
+			if (length > 128)
+				length = 128;
+			char szTag[128];
+			Serialize(szTag, length);
+			if (StrNCmp(value, szTag, length) == 0)
+				return true;
+			SeekPosition(previous);
+		}
+		else
+		{
+			TString str;
+			*this << str;
+			if (StrCmp(value, *str) == 0)
+				bResult = true;
+			else
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+				ASSERTMSG(0, TErrorString("File formats that jump around and seek on the disk are no longer supported (version # = 0x%08X)!  Please update file '%s' with the latest build tools", version, GetName()));
+		}
 	}
-
-	TString str;
-	*this << str;
-	if (StrCmp(value, *str) == 0)
-		return true;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	ASSERTMSG(0, TErrorString("File formats that jump around and seek on the disk are no longer supported (version # = 0x%08X)!  Please update file '%s' with the latest build tools", version, GetName()));
-	return false;
+	return bResult;
 }
-
-
 
 
 void TArchiveReadFile::LabelBegin(const char* value) // FUNCTION: SHH 0x100a87e0

@@ -285,13 +285,13 @@ bool TTextReader::Init(const char* pszBuffer, unsigned int nBytes) // FUNCTION: 
 
 
 
-bool TTextReader::MainSearch(const char*& pszCurrentPos) // STUB: SHH 0x100bd640 // The pure-separator path has a second delimiter lookup, and the saved register and return layout differ.
+bool TTextReader::MainSearch(const char*& pszCurrentPos) // FUNCTION: SHH 0x100bd640
 {
+	bool bContinue = true;
 	char cCurrent = *pszCurrentPos;
 	if (!cCurrent)
-		return false;
-
-	if (cCurrent == '\n' || cCurrent == '\r')
+		bContinue = false;
+	else if (cCurrent == '\n' || cCurrent == '\r')
 	{
 		NewLine();
 		++pszCurrentPos;
@@ -318,6 +318,7 @@ bool TTextReader::MainSearch(const char*& pszCurrentPos) // STUB: SHH 0x100bd640
 		}
 		else
 		{
+			m_pParams->IsDelimiter(cCurrent); // R36: Retail repeats the lookup and discards the result.
 			if (m_bLastCharacterAPureSeparator && m_pParams->bReturnBlankEntries)
 				AddString("", 0);
 			if (m_pParams->bReturnSeparators)
@@ -339,9 +340,8 @@ bool TTextReader::MainSearch(const char*& pszCurrentPos) // STUB: SHH 0x100bd640
 		pszCurrentPos = pszEnd;
 		m_bLastCharacterAPureSeparator = false;
 	}
-	return true;
+	return bContinue;
 }
-
 
 
 

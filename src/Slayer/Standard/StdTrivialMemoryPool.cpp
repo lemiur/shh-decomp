@@ -211,10 +211,10 @@ void TTrivialMemoryPool::MeasureMemory(TTrivialMemoryPool* pPool, int iSegment) 
 }
 
 
-static int S_Get3DigitFloat(float f) // STUB: SHH 0x10100450 static S_Get3DigitFloat // The SSE2 comparison converts the truncated integer to double earlier than retail.
+static int S_Get3DigitFloat(float f) // FUNCTION: SHH 0x10100450 static S_Get3DigitFloat
 {
-	int ver_int = static_cast<int>(f * 1000.0);
-	if (static_cast<float>(ver_int) < f * 1000.0)
+	int ver_int = static_cast<int>(f * 1000);
+	if (static_cast<float>(ver_int) < f * 1000)
 		++ver_int;
 	return ver_int % 1000;
 }

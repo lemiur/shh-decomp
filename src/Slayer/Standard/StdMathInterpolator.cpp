@@ -56,13 +56,14 @@ void TInterpolator::SetTarget(const TMatrix4& to) // FUNCTION: SHH 0x1007bc70
 }
 
 
-void TInterpolator::SetTarget(const TQuat& to_orient, const TVector& to_pos) // STUB: SHH 0x1007bdc0 // The PC copies a full matrix through the rotation return buffer. The provenance of its translation is unresolved.
+void TInterpolator::SetTarget(const TQuat& to_orient, const TVector& to_pos) // FUNCTION: SHH 0x1007bdc0
 {
 	m_anyDelta = true;
 	m_quatTo = to_orient;
 	m_posFrom = m_matrix.GetTranslation();
 	m_posTo = to_pos;
-	m_matrix = TMatrix4(MMatrix3FromQuat(m_quatFrom), m_posFrom);
+	*m_matrix.Get_Matrix3() = MMatrix3FromQuat(m_quatFrom);
+	m_matrix.GetTranslation() = m_posFrom;
 	m_quatTo.MakeClosest(m_quatFrom);
 }
 
@@ -79,7 +80,7 @@ void TInterpolator::GetFullTarget(TMatrix4& target) const // FUNCTION: SHH 0x100
 	*target.Get_Matrix3() = MMatrix3FromQuat(m_quatTo);
 	target.GetTranslation() = m_posTo; }
 
-const TMatrix4& TInterpolator::Elapse(float time) // STUB: SHH 0x1007c760 // The matrix return copy and vector interpolation use a different load and store order.
+const TMatrix4& TInterpolator::Elapse(float time) // FUNCTION: SHH 0x1007c760
 {
 	if (!m_anyDelta)
 		return m_matrix;
@@ -90,10 +91,10 @@ const TMatrix4& TInterpolator::Elapse(float time) // STUB: SHH 0x1007c760 // The
 	m_tNow += time;
 	float t = m_tNow * m_tEndRcp;
 	TQuat q = MQuatSlerp(m_quatFrom, m_quatTo, t, true);
-	TMatrix3 rotation = MMatrix3FromQuat(q);
-	m_matrix.rx = rotation.rx;
-	m_matrix.ry = rotation.ry;
-	m_matrix.rz = rotation.rz;
+	*m_matrix.Get_Matrix3() = MMatrix3FromQuat(q);
+
+
+
 	m_matrix.GetTranslation() = m_posFrom + (m_posTo - m_posFrom) * t;
 	if (m_tNow >= m_tEnd)
 		m_anyDelta = false;
@@ -108,17 +109,17 @@ const TMatrix4& TInterpolator::Elapse(float time) // STUB: SHH 0x1007c760 // The
 
 
 
-void TInterpolator::ElapseToTarget() // STUB: SHH 0x1007c9e0 // The matrix return copy groups its loads differently.
+void TInterpolator::ElapseToTarget() // FUNCTION: SHH 0x1007c9e0
 {
 	if (!m_anyDelta)
 		return;
 	m_tNow = m_tEnd;
 	float t = m_tNow * m_tEndRcp;
 	TQuat q = MQuatSlerp(m_quatFrom, m_quatTo, t, true);
-	TMatrix3 rotation = MMatrix3FromQuat(q);
-	m_matrix.rx = rotation.rx;
-	m_matrix.ry = rotation.ry;
-	m_matrix.rz = rotation.rz;
+	*m_matrix.Get_Matrix3() = MMatrix3FromQuat(q);
+
+
+
 	m_matrix.GetTranslation() = m_posFrom + (m_posTo - m_posFrom) * t;
 	if (m_tNow >= m_tEnd)
 		m_anyDelta = false;

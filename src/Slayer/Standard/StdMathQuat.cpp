@@ -135,7 +135,7 @@ void TQuat::Set(const TAxisAngle& aa) // STUB: SHH 0x100870a0 // Angle wrapping 
 
 
 
-void TQuat::MakeMatrix(TMatrix4& mat) const // STUB: SHH 0x10085e30 // The quaternion normalization and matrix component calculations round at different points.
+void TQuat::MakeMatrix(TMatrix4& mat) const // FUNCTION: SHH 0x10085e30
 {
 	if (w == 1.0f)
 	{
@@ -144,15 +144,17 @@ void TQuat::MakeMatrix(TMatrix4& mat) const // STUB: SHH 0x10085e30 // The quate
 	}
 
 	float length = x * x + y * y + z * z + w * w;
-	float s = length == 0.0f ? 0.0f : 2.0 / length;
+	float s = 1.0f;
+	if (length != 0.0f)
+		s = 2.0 / length;
 	float xs = x * s, ys = y * s, zs = z * s;
 	float wx = w * xs, wy = w * ys, wz = w * zs;
 	float xx = x * xs, xy = x * ys, xz = x * zs;
 	float yy = y * ys, yz = y * zs, zz = z * zs;
 
 	mat.rx.Set(1.0 - (yy + zz), xy - wz, xz + wy);
-	mat.ry.Set(xy + wz, 1.0 - (xx + zz), yz - wx);
-	mat.rz.Set(xz - wy, yz + wx, 1.0 - (xx + yy));
+	mat.ry.Set(xy + wz, 1.0 - (zz + xx), yz - wx);
+	mat.rz.Set(xz - wy, yz + wx, 1.0 - (yy + xx));
 	mat.rl.Zero();
 }
 
@@ -171,12 +173,13 @@ void TQuat::MakeMatrix(TMatrix4& mat) const // STUB: SHH 0x10085e30 // The quate
 
 
 
-void TQuat::MakeAxisAngle(TAxisAngle& axisAng) const // STUB: SHH 0x10087300 // The axis normalization and inverse-cosine clamp use different inline expansions.
+void TQuat::MakeAxisAngle(TAxisAngle& axisAng) const // STUB: SHH 0x10087300 // The inlined axis normalization schedules the component multiplications differently.
 {
 	TVector axis(x, y, z);
 	axis.Normalize();
+	float angle = 2.0f * MACos(w);
 	axisAng.SetAxis(axis);
-	axisAng.SetAngle(2.0f * MACos(w));
+	axisAng.SetAngle(angle);
 }
 
 
@@ -1293,57 +1296,61 @@ TMatrix3 MMatrix3FromQuat(const TQuat& q) // FUNCTION: SHH 0x10086780
 
 
 
+
+
+
+
 TMatrix4 MMatrixFromAxisAng(float ang, const TVector& axis) // FUNCTION: SHH 0x10089e40
 {
 	TQuat q = MQuatFromAxisAng(ang, axis);
 	return MMatrixFromQuat(q);
 }
 
-
-void MMatrixFromRotTrans(TMatrix4& mat, const TQuat& q, const TVector& r) // STUB: SHH 0x10086800 // The retail routine expands the rotation calculation. The reconstruction calls MakeMatrix.
+void MMatrixFromRotTrans(TMatrix4& mat, const TQuat& q, const TVector& r) // FUNCTION: SHH 0x10086800
 {
-	if (q.IsIdentity())
+
+	if (q.w == 1.0f && q.x == 0.0f && q.y == 0.0f && q.z == 0.0f)
+	{
 		mat.Identity();
+	}
 	else
-		q.MakeMatrix(mat);
+	{
+
+		float length = q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w;
+		float s = 1.0f;
+		if (length != 0.0f)
+			s = 2.0 / length;
+		float xs = q.x * s;
+		float ys = q.y * s;
+		float zs = q.z * s;
+		float wx = q.w * xs;
+		float wy = q.w * ys;
+		float wz = q.w * zs;
+		float xx = q.x * xs;
+		float xy = q.x * ys;
+		float xz = q.x * zs;
+		float yy = q.y * ys;
+		float yz = q.y * zs;
+		float zz = q.z * zs;
+
+
+		mat.rx.Set(1.0 - (yy + zz), xy - wz, xz + wy);
+		mat.ry.Set(xy + wz, 1.0 - (zz + xx), yz - wx);
+		mat.rz.Set(xz - wy, yz + wx, 1.0 - (yy + xx));
+	}
+
 	mat.rl.Set(r);
 }
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void MMatrixFromRotTransMultiply(TMatrix4& out, const TQuat& q, const TVector& r) // STUB: SHH 0x10089e90 // The PC stages a copy of the original transform and a separate aligned result.
+void MMatrixFromRotTransMultiply(TMatrix4& out, const TQuat& q, const TVector& r) // FUNCTION: SHH 0x10089e90
 {
-	TMatrix4 mat;
-	MMatrixFromRotTrans(mat, q, r);
-	out = mat * out;
+	TMatrix4 in(out), tmp;
+	MMatrixFromRotTrans(tmp, q, r);
+	Matrix4Mul(&out, &tmp, &in);
 }
+
 
 void MQuatScale(TQuat& out, const TQuat& q, float scale) // FUNCTION: SHH 0x10086b90
 {
@@ -1403,10 +1410,10 @@ bool MQuatValid(TQuat& q) // FUNCTION: SHH 0x10086d70
 
 
 
-float MQuatError(TQuat& q1, TQuat& q2) // STUB: SHH 0x10089f80 // The component absolute values and maximum accumulation use different floating-point schedules.
+float MQuatError(TQuat& q1, TQuat& q2) // FUNCTION: SHH 0x10089f80
 {
-	TVector4 error = (q1 - q2).Abs();
 	float maxError = 0.0f;
+	TVector4 error = (q1 - q2).Abs();
 	if (error.x > maxError)
 		maxError = error.x;
 	if (error.y > maxError)
