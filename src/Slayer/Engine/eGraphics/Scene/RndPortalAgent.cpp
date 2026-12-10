@@ -19,7 +19,7 @@ bool TRndPortalAgent::s_sectorCacheValid; // GLOBAL: SHH 0x11e55ba4
 #include "../../../Standard/StdTimer.h"
 #include "../Geometry/rndModel.h"
 static const unsigned int NUM_PORTAL_PLANES = 12288, NUM_PORTAL_POSITIONS = 8192;
-static const unsigned int NUM_PORTAL_HULLS = 256, RND_PORTAL_STACK_DEPTH = 8, RND_SKYBOXSECTORS_MAX = 8;
+static const int MAX_PORTAL_HULLS = 256; static const unsigned int RND_PORTAL_STACK_DEPTH = 8, RND_SKYBOXSECTORS_MAX = 8;
 // path: Slayer\Engine\eGraphics\scene\RndPortalAgent.cpp
 static bool s_bCacheSunlightSectors = true; // GLOBAL: SHH 0x11900fd5
 static unsigned int s_refCounter; // GLOBAL: SHH 0x11e55ba8
@@ -77,51 +77,51 @@ static const unsigned int MAX_MANAGEABLE_LIGHTS = 512;
 #include "rndWorld.h"
 #include <float.h>
 bool TRndPortalAgent::s_bCachePortalGeometry; // GLOBAL: SHH 0x11e55ba6
+#include "../Helpers/Rnd3DPrim.h"
+#include "../../../Standard/StdStatistics.h"
+static const unsigned int SECTOR_VISIBILITY_BEHIND_NEAR_PLANE = 0x2000;
+static const unsigned int PORTAL_RENDERABLE_MOTION_BLUR = 0x2000000, PORTAL_RENDERABLE_PROC_GEOMETRY = 0x200;
+inline bool TRndRenderable::IsMotionBlurred() const { return (m_stateFlags & PORTAL_RENDERABLE_MOTION_BLUR) != 0; }
+static const unsigned int SECTOR_VISIBILITY_OBJECT_CANDIDATE = 0x100;
+static const unsigned int RND_SECTORLIST_MAXOVERLAP = 8;
 
 
 
 
 
+inline void TRndSectorList::operator+=(unsigned int secId)
+{
+	const unsigned int firstWordFull = 0xff000000;
+	if ((m_mask[0] & firstWordFull) == firstWordFull)
+	{
+		m_mask[0] <<= 8;
+		m_mask[0] |= secId;
+	}
+	else
+	{
+		m_mask[1] <<= 8;
+		m_mask[1] |= secId;
+	}
+}
+inline bool TRndConvexHull::ComputePlane(const int index, const TVector& v1, const TVector& v2, const TVector& v3) // FUNCTION: SHH 0x1111f270
+{
+	TPlane& plane = m_pPlanes[index];
 
+	plane.Compute(v1, v2, v3, 0.0f);
 
+	return plane.n.LengthSquared() != 0.0f;
+}
 
+inline void TRndPortalHull::SetName(const char* pName) { m_pName = pName; }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+enum { PORTAL_HULL_HAS_PLANES = 1, PORTAL_HULL_PARALLEL = 8 };
+union TRndIntFloat
+{
+	float m_fVal;
+	unsigned int m_iVal;
+	TRndIntFloat() {} // STUB: SHH 0x1111f3c0 // The projector LOD path must emit the height-scale array constructor.
+	TRndIntFloat(float fVal) : m_fVal(fVal) {}
+};
 void TRndPortalAgent::InitStatics() // FUNCTION: SHH 0x1110dc40
 {
 	if (s_refCounter == 0)
@@ -300,9 +300,9 @@ TRndPortalAgent::TRndPortalAgent() // FUNCTION: SHH 0x1110e0a0
 {
 	InitLists(1, RND_PORTALLIST_MAX, 1);
 	m_hullStackDepth = 0;
-	m_pHullStack = new TRndPortalHull[NUM_PORTAL_HULLS];
+	m_pHullStack = new TRndPortalHull[MAX_PORTAL_HULLS];
 	m_hullIndex = -1;
-	m_pAntiHullStack = new TRndPortalHull[NUM_PORTAL_HULLS];
+	m_pAntiHullStack = new TRndPortalHull[MAX_PORTAL_HULLS];
 	m_antiHullIndex = -1;
 	InitStatics();
 	m_kdTreeAgent.SetPortalAgent(this);
@@ -1567,13 +1567,18 @@ TRndPortalHull* TRndPortalAgent::GetAntiHullBase(int& hullCount) // FUNCTION: SH
 
 TRndPortalHull* TRndPortalAgent::ConstructPortalHull(TRndPortal* pParentPortal, TVector* pInPoints, const int numInPoints, const TRndPortalHull& ourEyeHull, const TRndPortalCachedEyeData& eyeData) // STUB: SHH 0x11111d80 // The portal hull, sector visibility, or traversal path is incomplete.
 {
-	return 0;
 
+	if (m_hullIndex >= MAX_PORTAL_HULLS - 1)
+		return 0;
 
+	++m_hullIndex;
 
 
 
 
+	TRndPortalHull& hullElement = m_pHullStack[m_hullIndex];
+	int planeIndex = 0;
+	TRndConvexHull& hull = hullElement.m_hull;
 
 
 
@@ -1581,14 +1586,58 @@ TRndPortalHull* TRndPortalAgent::ConstructPortalHull(TRndPortal* pParentPortal, 
 
 
 
+	TVector p1 = pInPoints[0];
+	TVector firstPoint = p1;
+	TVector secondPoint = pInPoints[1];
+	int numPoints = numInPoints - 1;
+	const TRndConvexHull& eyeHull = ourEyeHull.m_hull;
+	unsigned int numEyePlanes = eyeHull.NumPlanes();
+	const TPlane& farPlane = eyeHull.GetPlane(numEyePlanes - 2);
+	TVector eye = eyeData.m_camPos;
+	TVector* pPoint = pInPoints + 1;
 
 
+	hullElement.Init(reinterpret_cast<TRndSector**>(&pParentPortal->m_pAdjacentSector.m_pResBase->m_pData),
+		1, numPoints + 3, numInPoints * 2, eyeData.m_bSectorVisibilityFlags);
+	hullElement.SetName(pParentPortal->m_pName);
+	hull.m_planeFlags = PORTAL_HULL_HAS_PLANES;
 
+	if (!(eyeHull.m_planeFlags & PORTAL_HULL_PARALLEL))
+	{
+		while (numPoints--)
+		{
+			TVector p2 = *pPoint++;
+			if (!hull.ComputePlane(planeIndex, p1, eye, p2))
+			{
+				--m_hullIndex;
+				return 0;
+			}
+			++planeIndex;
+			p1 = p2;
+		}
 
 
+		if (!hull.ComputePlane(planeIndex, p1, eye, firstPoint))
+		{
+			--m_hullIndex;
+			return 0;
+		}
+		++planeIndex;
 
 
 
+		if (!eyeData.m_bCameraIsLight)
+		{
+			TVector* pVertices = hull.m_pVertices;
+			for (unsigned int i = 0; i < static_cast<unsigned int>(numInPoints); ++i)
+			{
+				TVector point = pInPoints[i];
+				TVector direction = (point - eye).Normal();
+				pVertices[i] = point;
+				pVertices[i + numInPoints] = eye + direction * eyeData.m_farClip;
+			}
+		}
+	}
 
 
 
@@ -1598,11 +1647,33 @@ TRndPortalHull* TRndPortalAgent::ConstructPortalHull(TRndPortal* pParentPortal, 
 
 
 
+	else
+	{
+		TVector direction = TVector(farPlane.n);
 
+		hull.m_planeFlags |= PORTAL_HULL_PARALLEL;
+		while (numPoints--)
+		{
+			TVector p2 = *pPoint++;
 
+			if (!hull.ComputePlane(planeIndex, p1, p1 + direction, p2))
+			{
+				--m_hullIndex;
+				return 0;
+			}
+			++planeIndex;
+			p1 = p2;
+		}
 
 
 
+		if (!hull.ComputePlane(planeIndex, p1, p1 + direction, firstPoint))
+		{
+			--m_hullIndex;
+			return 0;
+		}
+		++planeIndex;
+	}
 
 
 
@@ -1620,12 +1691,74 @@ TRndPortalHull* TRndPortalAgent::ConstructPortalHull(TRndPortal* pParentPortal, 
 
 
 
+	hull.Plane(planeIndex++) = farPlane;
+	hull.ComputePlane(planeIndex, secondPoint, firstPoint, p1);
 
 
 
 
 
+	if (!eyeData.m_bCameraIsLight)
+	{
+		TRndSector* pPreviousSector = *ourEyeHull.m_ppSector;
 
+		if ((pPreviousSector->m_smFlags & (SECTOR_VISIBILITY_ALLOW_IMPOSTORS | 2)) && pPreviousSector->m_type == RND_SECTOR_INDOOR)
+		{
+			TRndSector* pAdjacentSector = pParentPortal->m_pAdjacentSector.GetPtr();
+			TRndSectorType adjacentType = pAdjacentSector->m_type;
+			if (adjacentType == RND_SECTOR_OUTDOOR || adjacentType == RND_SECTOR_OUTDOORIMPOSTOR)
+			{
+				unsigned int numSectors = s_sectorCnt;
+				TRndSector** ppSector = s_pSector;
+				unsigned char coherency = RND_PLANECACHE_UNKNOWN_PLANE;
+				TRndSector** ppVisibleSectors = static_cast<TRndSector**>(TRndStackPool::Alloc((s_sectorCnt + 1) * sizeof(TRndSector*), RND_MEM_ALIGN_16));
+				unsigned int numVisibleSectors = 0;
+				while (numSectors--)
+				{
+					TRndSector* pSector = *ppSector++;
+					if (pSector != pAdjacentSector && pSector->m_type == RND_SECTOR_OUTDOOR && !(pSector->m_smFlags & (SECTOR_VISIBILITY_IMPOSTOR_HIDDEN | 3)))
+					{
+						if (hull.TestBox(pSector->m_boundBox[0], coherency) != VISIBILITY_INVISIBLE)
+						{
+							if (numVisibleSectors < s_sectorCnt + 1)
+							{
+								ppVisibleSectors[numVisibleSectors] = pSector;
+								++numVisibleSectors;
+							}
+							else
+							{
+								static bool bWarnedOnce = false;
+								if (!bWarnedOnce)
+								{
+									bWarnedOnce = true;
+									TErrorString message("Too many outdoor sectors visible!");
+									++g_numEngineWarnings;
+									IStandard->base.pWarning(WARNING_MiscArt, message.GetBuffer());
+								}
+							}
+						}
+					}
+				}
+				if (numVisibleSectors)
+				{
+					unsigned int totalSectors = numVisibleSectors + 1;
+					TRndSector** ppNewSectors = static_cast<TRndSector**>(TRndStackPool::Alloc(totalSectors * sizeof(TRndSector*), RND_MEM_ALIGN_16));
+					if (ppNewSectors)
+					{
+						ppNewSectors[0] = hullElement.m_ppSector[0];
+						for (unsigned int i = 0; i < numVisibleSectors; ++i)
+						{
+							TRndSector* pSector = ppVisibleSectors[i];
+							ppNewSectors[i + 1] = pSector;
+							hullElement.KnockOutImpostoredSectors(pSector, eyeData.m_bSectorVisibilityFlags & ~0x1000);
+						}
+						hullElement.m_numSectors = totalSectors;
+						hullElement.m_ppSector = ppNewSectors;
+					}
+				}
+			}
+		}
+	}
 
 
 
@@ -1633,237 +1766,104 @@ TRndPortalHull* TRndPortalAgent::ConstructPortalHull(TRndPortal* pParentPortal, 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return &hullElement;
 }
 
 
-TRndPortalHull* TRndPortalAgent::ConstructAntiPortalHull(const TVector& eye, const float cosTheta, TVector* pInPoints, const int numInPoints, const TRndConvexHull& eyeHull, const bool isEnabled, const char* pName) // STUB: SHH 0x11112a80 // The portal hull, sector visibility, or traversal path is incomplete.
+TRndPortalHull* TRndPortalAgent::ConstructAntiPortalHull(const TVector& eye, const float cosTheta, TVector* pInPoints, const int numInPoints, const TRndConvexHull& eyeHull, const bool isEnabled, const char* pName) // FUNCTION: SHH 0x11112a80
 {
-	return 0;
 
+	if (m_antiHullIndex >= MAX_PORTAL_HULLS - 1)
+		return 0;
 
+	++m_antiHullIndex;
+	TRndPortalHull* pHull = &m_pAntiHullStack[m_antiHullIndex];
 
 
 
 
+	TVector p1 = *pInPoints++;
+	TVector firstPoint = p1;
+	TVector secondPoint = *pInPoints;
+	int numPoints = numInPoints - 1;
+	int planeIndex = 0;
+	TRndConvexHull& hull = pHull->m_hull;
+	unsigned int numEyePlanes = eyeHull.NumPlanes();
+	const TPlane& nearPlane = eyeHull.GetPlane(numEyePlanes - 2);
+	ASSERT(numInPoints >= 3);
 
 
 
 
 
 
+	pHull->Init(0, 1, numPoints + 3, 0, 0);
+	pHull->m_bEnabled = isEnabled;
+	pHull->SetName(pName);
 
 
+	if (cosTheta < 0.0)
+	{
+		while (numPoints--)
+		{
+			TVector p2 = *pInPoints++;
 
 
+			if (!hull.ComputePlane(planeIndex, p2, eye, p1))
+			{
+				--m_antiHullIndex;
+				return 0;
+			}
+			++planeIndex;
+			p1 = p2;
+		}
+		if (!hull.ComputePlane(planeIndex, firstPoint, eye, p1))
+		{
+			--m_antiHullIndex;
+			return 0;
+		}
+		++planeIndex;
 
 
 
+		hull.Plane(planeIndex++) = nearPlane;
 
+		hull.ComputePlane(planeIndex, p1, firstPoint, secondPoint);
+	}
 
+	else
+	{
+		while (numPoints--)
+		{
+			TVector p2 = *pInPoints++;
+			if (!hull.ComputePlane(planeIndex, p1, eye, p2))
+			{
+				--m_antiHullIndex;
+				return 0;
+			}
+			++planeIndex;
+			p1 = p2;
+		}
 
 
 
+		if (!hull.ComputePlane(planeIndex, p1, eye, firstPoint))
+		{
+			--m_antiHullIndex;
+			return 0;
+		}
+		++planeIndex;
 
 
 
 
+		hull.Plane(planeIndex++) = nearPlane;
 
+		hull.ComputePlane(planeIndex, secondPoint, firstPoint, p1);
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return pHull;
 }
 
 
@@ -1924,10 +1924,23 @@ int TRndPortalAgent::ClipPortals(TRndPortalHull& hullElement, const TVector& cam
 
 void TRndPortalAgent::GatherVisiblePortalHulls(TRndPortalClone* pPortal, TRndPortalHull& ourEyeHull, const TRndPortalCachedEyeData& eyeData) // STUB: SHH 0x11113210 // The portal hull, sector visibility, or traversal path is incomplete.
 {
+	while (pPortal)
+	{
+		TRndPortal* pParentPortal = pPortal->m_pPortal;
 
+		float cosTheta = (pPortal->m_pVertices[0] - eyeData.m_camPos) ^ TVector(pParentPortal->m_plane.n);
 
 
 
+		if (pParentPortal->m_bIsEnabled[0] && !(pParentPortal->m_flags & (ANTIPORTAL_TEMPORARY_FLAG | PORTAL_HIDDEN_BY_IMPOSTOR)) && cosTheta > 0.0)
+		{
+			TRndSector* pAdjacentSector = pParentPortal->m_pAdjacentSector.GetPtr();
+			if (pAdjacentSector && !(pAdjacentSector->m_smFlags & (SECTOR_VISIBILITY_IMPOSTOR_HIDDEN | 2))
+				&& (!eyeData.m_bCameraIsSun || (pAdjacentSector->m_flags & 4)))
+			{
+				if (((eyeData.m_ignorePortals & 2) && (pAdjacentSector->m_type == RND_SECTOR_INDOORIMPOSTOR || pAdjacentSector->m_type == RND_SECTOR_OUTDOORIMPOSTOR))
+					|| ((eyeData.m_ignorePortals & 8) && (pAdjacentSector->m_type == RND_SECTOR_OUTDOOR || pAdjacentSector->m_type == RND_SECTOR_OUTDOORIMPOSTOR || pAdjacentSector->m_type == RND_SECTOR_SKYBOX)))
+					goto SkipThisSector;
 
 
 
@@ -1936,10 +1949,34 @@ void TRndPortalAgent::GatherVisiblePortalHulls(TRndPortalClone* pPortal, TRndPor
 
 
 
+				TVector* pClippedPoints = static_cast<TVector*>(TRndStackPool::Push(pPortal->m_numVertices * 3 * sizeof(TVector), RND_MEM_ALIGN_16));
+				unsigned int numPlanes = ourEyeHull.m_hull.NumPlanes();
+				int numPoints = ourEyeHull.m_hull.TestCoplanarPolygonAndClip(pPortal->m_pVertices, pPortal->m_numVertices, pClippedPoints, pParentPortal, numPlanes - 1);
 
+				TArray<TVector> dPoint;
+				if (numPoints > 2)
+				{
+					if (TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_PORTALS) && s_bCachePortalGeometry)
+					{
+						for (int i = 0; i < numPoints - 1; ++i)
+						{
+							dPoint.Add(pClippedPoints[i]);
+							dPoint.Add(pClippedPoints[i + 1]);
+						}
+					}
 
+					TVector* pNearPoints = static_cast<TVector*>(TRndStackPool::Push(numPlanes * 3 * sizeof(TVector), RND_MEM_ALIGN_16));
+					unsigned int numNearPlanes = ourEyeHull.m_hull.NumPlanes();
+					int numNearPoints;
+					// The original stores the clip result but uses the point count to test visibility.
+					bool bClipped = ourEyeHull.m_hull.TestCoplanarPolygonWithPlaneAndClip(numNearPlanes - 1, pClippedPoints, numPoints, pNearPoints, numNearPoints);
 
+					if (!numNearPoints)
+						pAdjacentSector->m_smFlags |= SECTOR_VISIBILITY_BEHIND_NEAR_PLANE;
 
+					TRndStackPool::Pop();
+					if (!TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_PORTALS) || !s_bCachePortalGeometry)
+						TRndStackPool::Pop();
 
 
 
@@ -1952,8 +1989,35 @@ void TRndPortalAgent::GatherVisiblePortalHulls(TRndPortalClone* pPortal, TRndPor
 
 
 
+					TRndPortalHull* pHull;
+					if ((eyeData.m_ignorePortals & 0x10) && (pAdjacentSector->m_smFlags & 1))
+						pHull = &ourEyeHull;
+					else
+						pHull = ConstructPortalHull(pParentPortal, pClippedPoints, numPoints, ourEyeHull, eyeData);
 
 
+					if (pHull)
+					{
+						if (TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_PORTALS) && dPoint.Length())
+						{
+							TRGBA debugColour(1.0f, 1.0f, 1.0f, 0.0f);
+							switch (pAdjacentSector->m_type)
+							{
+							case RND_SECTOR_SKYBOX:
+								debugColour = TRGBA(1.0f, 0.0f, 0.0f, 1.0f);
+								break;
+							case RND_SECTOR_OUTDOOR:
+								debugColour = TRGBA(1.0f, 0.0f, 1.0f, 1.0f);
+								break;
+							case RND_SECTOR_INDOORIMPOSTOR:
+								debugColour = TRGBA(1.0f, 0.5f, 0.5f, 0.0f);
+								break;
+							case RND_SECTOR_OUTDOORIMPOSTOR:
+								debugColour = TRGBA(1.0f, 0.0f, 0.5f, 0.5f);
+								break;
+							}
+							TRnd3DPrim::List(dPoint, CONTEXTPRIM_LINELOOP, debugColour, 1.0f, true, -1);
+						}
 
 
 
@@ -1995,7 +2059,19 @@ void TRndPortalAgent::GatherVisiblePortalHulls(TRndPortalClone* pPortal, TRndPor
 
 
 
+						static TIDString __s_statName("Portals visible");
+						static TStatisticsManager::TStatisticsNode* __s_pStatNode = 0;
+						__s_pStatNode = TStatisticsManager::Increment(__s_pStatNode, __s_statName, ESTATCATEGORY_RENDER_SCENE_MANAGEMENT, 1);
 
+						pParentPortal->m_flags |= ANTIPORTAL_TEMPORARY_FLAG;
+						FilterPortalsWithAntiPortals(*pHull, eyeData);
+						pParentPortal->m_flags &= ~ANTIPORTAL_TEMPORARY_FLAG;
+					}
+				}
+				else
+					TRndStackPool::Pop();
+			}
+		}
 
 
 
@@ -2005,90 +2081,42 @@ void TRndPortalAgent::GatherVisiblePortalHulls(TRndPortalClone* pPortal, TRndPor
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	SkipThisSector:
+		pPortal = pPortal->m_pNext;
+	}
 }
 
 
 void TRndPortalAgent::FilterPortalsWithAntiPortals(TRndPortalHull& ourEyeHull, const TRndPortalCachedEyeData& eyeData) // STUB: SHH 0x111139c0 // The portal hull, sector visibility, or traversal path is incomplete.
 {
+	if (!eyeData.m_bCameraIsPointLight)
+	{
+		TRndSector** ppSector = ourEyeHull.m_ppSector;
+		unsigned int numSectors = ourEyeHull.m_numSectors;
+		while (numSectors--)
+		{
+			TRndSector* pSector = *ppSector;
+			TRndPortal* pAntiPortal = pSector->m_pAntiPortals;
+			unsigned int numAntiPortals = pSector->m_numAntiPortals;
+			while (numAntiPortals--)
+			{
+				if (!(pAntiPortal->m_flags & ANTIPORTAL_TEMPORARY_FLAG))
+				{
+					float cosTheta = TVectorP(pAntiPortal->m_pVertices[0] - eyeData.m_camPos) ^ pAntiPortal->m_plane.n;
+					if (cosTheta != 0.0)
+					{
+						unsigned short numVertices = pAntiPortal->m_numVertices;
+						TVector* pVertices = pAntiPortal->m_pVertices;
+						TRndConvexHull& hull = ourEyeHull.m_hull;
+						ePlaneClipTest visible = hull.TestPoints(pVertices, numVertices, pAntiPortal->m_clipCoherency);
+						if (visible != VISIBILITY_INVISIBLE)
+						{
+							const TBoundSphere& bound = pAntiPortal->m_bound;
+							TVector centre = eyeData.m_viewMtx * TVector(bound.m_center);
+							float radius = bound.m_radius;
+							TRndIntFloat scale(centre.z * 4.0 / (radius * eyeData.m_yScale));
+							unsigned int exponent = (scale.m_iVal >> 23) & 0xff;
+							int lod = exponent - 127;
 
 
 
@@ -2108,6 +2136,21 @@ void TRndPortalAgent::FilterPortalsWithAntiPortals(TRndPortalHull& ourEyeHull, c
 
 
 
+							ASSERTMSG(m_antiHullIndex < MAX_PORTAL_HULLS, "Out of anti-portal stack... make it bigger\n");
+							pAntiPortal->m_flags |= ANTIPORTAL_TEMPORARY_FLAG;
+							if (ConstructAntiPortalHull(eyeData.m_camPos, cosTheta, pVertices, numVertices, hull, lod < 3, pAntiPortal->m_pName)
+								&& s_bCachePortalGeometry && TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_PORTALS))
+							{
+								TRndDebug::DrawPortal(pAntiPortal, TRGBA(1.0f, 1.0f, 0.0f, 0.0f));
+							}
+						}
+					}
+				}
+				++pAntiPortal;
+			}
+			++ppSector;
+		}
+	}
 
 
 
@@ -2120,117 +2163,74 @@ void TRndPortalAgent::FilterPortalsWithAntiPortals(TRndPortalHull& ourEyeHull, c
 
 
 
+	TRndSector** ppSector = ourEyeHull.m_ppSector;
+	unsigned int numSectors = ourEyeHull.m_numSectors;
 
+	TRndPortalClone* pPortalHead = 0;
+	TRndPortalClone** ppPortalTail = &pPortalHead;
+	int numClones = 0;
 
+	if (!(eyeData.m_ignorePortals & 1))
+	{
+		while (numSectors--)
+		{
+			TRndSector* pSector = *ppSector;
+			unsigned int numPortals = pSector->m_numPortals;
+			TRndPortal* pPortals = pSector->m_pPortals;
+			TRndPortalClone* pClones = static_cast<TRndPortalClone*>(TRndStackPool::Alloc(numPortals * sizeof(TRndPortalClone), RND_MEM_ALIGN_16));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			for (unsigned int i = 0; i < numPortals; ++i)
+			{
+				TRndPortalClone* pClone = &pClones[i];
+				TRndPortal* pPortal = &pPortals[i];
+				TRndSector* pAdjacentSector = pPortal->m_pAdjacentSector.GetPtr();
+				if (pAdjacentSector)
+				{
+					pClone->m_pPortal = pPortal;
+					pClone->m_pVertices = pPortal->m_pVertices;
+					pClone->m_numVertices = pPortal->m_numVertices;
+					pClone->m_pNext = 0;
+					if (pAdjacentSector->m_type == RND_SECTOR_OUTDOORIMPOSTOR || pAdjacentSector->m_type == RND_SECTOR_INDOORIMPOSTOR)
+					{
+						if (!(eyeData.m_ignorePortals & 2))
+						{
+							if (!pPortalHead)
+								ppPortalTail = &pClone->m_pNext;
+							else
+								pClone->m_pNext = pPortalHead;
+							pPortalHead = pClone;
+							++numClones;
+						}
+					}
+					else
+					{
+						*ppPortalTail = pClone;
+						ppPortalTail = &pClone->m_pNext;
+						++numClones;
+					}
+				}
+			}
+			++ppSector;
+		}
+	}
+
+
+
+
+
+
+
+
+	int antiHullCount;
+	TRndPortalHull* pAntiHull = GetAntiHullBase(antiHullCount);
+	while (antiHullCount--)
+	{
+		numClones = ClipPortals(*pAntiHull, eyeData.m_camPos, pPortalHead, numClones, ppPortalTail);
+		++pAntiHull;
+	}
+
+
+	GatherVisiblePortalHulls(pPortalHead, ourEyeHull, eyeData);
 }
 
 
@@ -2252,9 +2252,10 @@ void TRndPortalAgent::GatherAntiPortalsAndPortalHulls(TRndCameraBase* pCamera, c
 }
 
 
-void TRndPortalAgent::CreateMeshVolume(TRndCameraBase* pCamera, const TBoundBox& box, TRndConvexHull& hull) // STUB: SHH 0x11114240 // The projection or clipping math and its inline vector operations are incomplete.
+void TRndPortalAgent::CreateMeshVolume(TRndCameraBase* pCamera, const TBoundBox& box, TRndConvexHull& hull) // FUNCTION: SHH 0x11114240
 {
 
+	const TMatrix4& viewMatrix = pCamera->GetViewMatrix();
 
 
 
@@ -2264,91 +2265,90 @@ void TRndPortalAgent::CreateMeshVolume(TRndCameraBase* pCamera, const TBoundBox&
 
 
 
+	TVector testBox[8];
+
+	float minX = box.m_vMin.x, minY = box.m_vMin.y, minZ = box.m_vMin.z;
+	float maxX = box.m_vMax.x, maxY = box.m_vMax.y, maxZ = box.m_vMax.z;
+
+	testBox[0] = viewMatrix * TVector(minX, minY, minZ);
+	testBox[1] = viewMatrix * TVector(minX, minY, maxZ);
+	testBox[2] = viewMatrix * TVector(minX, maxY, minZ);
+	testBox[3] = viewMatrix * TVector(minX, maxY, maxZ);
+	testBox[4] = viewMatrix * TVector(maxX, minY, minZ);
+	testBox[5] = viewMatrix * TVector(maxX, minY, maxZ);
+	testBox[6] = viewMatrix * TVector(maxX, maxY, minZ);
+	testBox[7] = viewMatrix * TVector(maxX, maxY, maxZ);
+	static const float positiveBoundsLimit = 10000000.0f;
+	static const float negativeBoundsLimit = -10000000.0f;
+	float left = positiveBoundsLimit, minViewY = positiveBoundsLimit, nearClip = positiveBoundsLimit;
+	float right = negativeBoundsLimit, maxViewY = negativeBoundsLimit;
+	for (int i = 0; i < 8; ++i)
+	{
+		if (testBox[i].x < left)
+			left = testBox[i].x;
+		if (testBox[i].x > right)
+			right = testBox[i].x;
+		if (testBox[i].y < minViewY)
+			minViewY = testBox[i].y;
+		if (testBox[i].y > maxViewY)
+			maxViewY = testBox[i].y;
+		if (testBox[i].z < nearClip)
+			nearClip = testBox[i].z;
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	const TMatrix4& matrix = pCamera->GetMatrix();
+	float farClip = pCamera->GetFarClip();
+	TVector* pVertices = hull.m_pVertices;
+	pVertices[0] = matrix * TVector(left, maxViewY, nearClip);
+	pVertices[1] = matrix * TVector(right, maxViewY, nearClip);
+	pVertices[2] = matrix * TVector(right, minViewY, nearClip);
+	pVertices[3] = matrix * TVector(left, minViewY, nearClip);
+	pVertices[4] = matrix * TVector(left, maxViewY, farClip);
+	pVertices[5] = matrix * TVector(right, maxViewY, farClip);
+	pVertices[6] = matrix * TVector(right, minViewY, farClip);
+	pVertices[7] = matrix * TVector(left, minViewY, farClip);
+	hull.m_planeFlags = PORTAL_HULL_HAS_PLANES;
+	hull.Plane(0).Compute(pVertices[7], pVertices[3], pVertices[0], 0.0f);
+	hull.Plane(1).Compute(pVertices[6], pVertices[5], pVertices[1], 0.0f);
+	hull.Plane(2).Compute(pVertices[0], pVertices[1], pVertices[5], 0.0f);
+	hull.Plane(3).Compute(pVertices[3], pVertices[7], pVertices[6], 0.0f);
+	hull.Plane(5).Compute(pVertices[2], pVertices[1], pVertices[0], 0.0f);
+	hull.Plane(4).Compute(pVertices[6], pVertices[7], pVertices[4], 0.0f);
 }
 
 
-void TRndPortalAgent::CreateMeshVolume(TRndCameraBase* pCamera, const TBoundSphere& sphere, TRndConvexHull& hull) // STUB: SHH 0x111150e0 // The projection or clipping math and its inline vector operations are incomplete.
+void TRndPortalAgent::CreateMeshVolume(TRndCameraBase* pCamera, const TBoundSphere& sphere, TRndConvexHull& hull) // FUNCTION: SHH 0x111150e0
 {
 
 
+	const TMatrix4& matrix = pCamera->GetMatrix();
+	TVector centre = pCamera->GetViewMatrix() * sphere.GetCenter();
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	float radius = sphere.GetRadius();
+	float farClip = pCamera->GetFarClip();
+	float halfSide = sqrtf(radius * radius * 0.5);
+	TVector* pVertices = hull.m_pVertices;
+	pVertices[0] = matrix * (centre + TVector(-halfSide, halfSide, -halfSide));
+	pVertices[1] = matrix * (centre + TVector(halfSide, halfSide, -halfSide));
+	pVertices[2] = matrix * (centre + TVector(halfSide, -halfSide, -halfSide));
+	pVertices[3] = matrix * (centre + TVector(-halfSide, -halfSide, -halfSide));
+	pVertices[4] = matrix * (centre + TVector(-halfSide, halfSide, farClip));
+	pVertices[5] = matrix * (centre + TVector(halfSide, halfSide, farClip));
+	pVertices[6] = matrix * (centre + TVector(halfSide, -halfSide, farClip));
+	pVertices[7] = matrix * (centre + TVector(-halfSide, -halfSide, farClip));
+	hull.m_planeFlags = PORTAL_HULL_HAS_PLANES;
+	hull.Plane(0).Compute(pVertices[7], pVertices[3], pVertices[0], 0.0f);
+	hull.Plane(1).Compute(pVertices[6], pVertices[5], pVertices[1], 0.0f);
+	hull.Plane(2).Compute(pVertices[0], pVertices[1], pVertices[5], 0.0f);
+	hull.Plane(3).Compute(pVertices[3], pVertices[7], pVertices[6], 0.0f);
+	hull.Plane(5).Compute(pVertices[2], pVertices[1], pVertices[0], 0.0f);
+	hull.Plane(4).Compute(pVertices[6], pVertices[7], pVertices[4], 0.0f);
 }
 
 
@@ -2710,111 +2710,111 @@ void TRndPortalAgent::FilterObjects() // STUB: SHH 0x11115a00 // The portal hull
 }
 
 
-void TRndPortalAgent::SplitModelsIntoMeshesAndAddToOutputRenderLists(TRndSceneLink* pLink, TRndSceneList& outputListMotionBlur, TRndSceneList& outputListProcGeometry) // STUB: SHH 0x11116ac0 // The portal hull, sector visibility, or traversal path is incomplete.
+void TRndPortalAgent::SplitModelsIntoMeshesAndAddToOutputRenderLists(TRndSceneLink* pLink, TRndSceneList& outputListMotionBlur, TRndSceneList& outputListProcGeometry) // FUNCTION: SHH 0x11116ac0
 {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TRndSMData camIDMask(0);
+
+
+
+
+	TRndCameraBase* pCamera = TRndCameraState::GetCurrentBase();
+	TRndSMData camLODInclusionIDMaskFirstThrowout(0);
+	unsigned int lodActive = m_lodLevel;
+	TRndSMData eyeMask(0);
+
+	bool bIsLight = pCamera->IsLight();
+	unsigned char camID = pCamera->GetID();
+	camIDMask.SetBit(camID);
+	camIDMask |= m_eyeMask;
+
+	GetTransformParentLODSMFlags(pCamera, eyeMask);
+
+
+
+	TMatrix4 camMtx;
+	float yProj;
+	bool bSkipParentMask;
+	if (!(m_executionHintFlags & RND_EXEC_PORTAL_INPUT_ONLY))
+	{
+		bSkipParentMask = !bIsLight;
+		camLODInclusionIDMaskFirstThrowout.SetBit(MAX_PORTAL_SECTORS - 1);
+		if ((m_eyeMask & camLODInclusionIDMaskFirstThrowout) && m_lodLevel != 0xffffffff)
+		{
+			TRndCamera* pEyeCamera = static_cast<TRndCamera*>(pCamera);
+			camMtx = pEyeCamera->GetViewMatrix();
+			yProj = pEyeCamera->GetProjMatrix().ry.y;
+		}
+		else
+			lodActive = 0xffffffff;
+	}
+	else
+	{
+		bSkipParentMask = true;
+		lodActive = 1;
+	}
+
+
+
+
+	while (pLink)
+	{
+		TRndStaticRenderable* pRenderable = static_cast<TRndStaticRenderable*>(pLink->m_pData);
+		if (m_eyeMask & camLODInclusionIDMaskFirstThrowout)
+		{
+			static TIDString __s_statName("Dynamic meshes visible");
+			static TStatisticsManager::TStatisticsNode* __s_pStatNode = 0;
+			__s_pStatNode = TStatisticsManager::Increment(__s_pStatNode, __s_statName, ESTATCATEGORY_RENDER_SCENE_MANAGEMENT, 1);
+
+			if (m_lodLevel != 0xffffffff)
+				pRenderable->CalculateLODAndBlendScale(camMtx, yProj);
+		}
+		pRenderable->m_renderListFlags &= pRenderable->m_persistentListFlags;
+		if (bSkipParentMask || (pRenderable->m_smFlags & eyeMask))
+		{
+			TRndRenderableType renderableType = pRenderable->m_type;
+			if (renderableType == RND_RENDERABLE_MODEL)
+			{
+				TRndModel* pModel = static_cast<TRndModel*>(pRenderable);
+				unsigned int numMeshes = pModel->m_numMeshes;
+				TRndSceneLinkManager* pOutput = m_renderableOutput[0][pRenderable->m_type];
+				bool bMotionBlur = !bIsLight && pRenderable->IsMotionBlurred();
+				TRndSMData camLODInclusionIDMaskSecondThrowout;
+				GetMeshLODSMFlags(pCamera, pRenderable, eyeMask, camLODInclusionIDMaskSecondThrowout, lodActive);
+
+				for (unsigned int i = 0; i < numMeshes; ++i)
+				{
+					TRndMeshStatic* pMesh = &pModel->m_pMeshes[i];
+					if ((pMesh->m_lodBitField & lodActive) && pMesh->IsValidForCurrentCamera(pCamera))
+					{
+						pMesh->m_smFlags |= camIDMask;
+						if (bIsLight && !(pMesh->m_smFlags & camLODInclusionIDMaskSecondThrowout))
+						{
+							// The retail build retains the flags reference on this rejected-mesh path.
+							const TRndSMData& rejectedMeshFlags = pMesh->m_smFlags;
+							continue;
+						}
+
+						TRndStaticRenderable* pMeshRenderable = pMesh;
+						pOutput->CreateAndAddLink(pMeshRenderable, RND_SCENELINK_RENDERABLE);
+						if (bMotionBlur)
+							outputListMotionBlur.m_renderableList.CreateAndAddLink(pMeshRenderable, RND_SCENELINK_RENDERABLE);
+						if (pMesh->m_stateFlags & PORTAL_RENDERABLE_PROC_GEOMETRY)
+							outputListProcGeometry.m_renderableList.CreateAndAddLink(pMeshRenderable, RND_SCENELINK_RENDERABLE);
+					}
+				}
+			}
+			else
+			{
+				m_renderableOutput[0][pRenderable->m_type]->CreateAndAddLink(pRenderable, RND_SCENELINK_RENDERABLE);
+				if (!bIsLight && pRenderable->IsMotionBlurred())
+					outputListMotionBlur.m_renderableList.CreateAndAddLink(pRenderable, RND_SCENELINK_RENDERABLE);
+				if (pRenderable->m_stateFlags & PORTAL_RENDERABLE_PROC_GEOMETRY)
+					outputListProcGeometry.m_renderableList.CreateAndAddLink(pRenderable, RND_SCENELINK_RENDERABLE);
+			}
+		}
+		pLink = pLink->m_pNext;
+	}
 
 
 
@@ -3550,41 +3550,56 @@ unsigned int TRndPortalAgent::GetCameraSectors(TRndCameraBase* pCamera, TRndSect
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
+inline TRndConvexHull* TRndPortal::GetVolumeHull() // STUB: SHH 0x1111f430 // The original calls TPlane::Invert, whose declaration is in a shared header.
+{
+	if (!m_pVolumeHull)
+	{
+		m_pVolumeHull = new TRndConvexHull;
+		m_pVolumeHull->InitPlanesAndVertices(m_numVertices, 0, 0, 0);
+		TPlane portalPlane = m_plane;
+		TVector* pVertices = m_pVertices;
+		int planeIndex = 0;
+		portalPlane.n *= -1.0f;
+		portalPlane.d *= -1.0f;
+		TVector offset(portalPlane.n);
+		int i;
+		for (i = 0; i < m_numVertices - 1; ++i)
+		{
+			m_pVolumeHull->Plane(planeIndex).Compute(pVertices[i], pVertices[i] + offset, pVertices[i + 1], 0.0f);
+			++planeIndex;
+		}
+		m_pVolumeHull->Plane(planeIndex).Compute(pVertices[i], pVertices[i] + offset, pVertices[0], 0.0f);
+	}
+	return m_pVolumeHull;
+}
 
 unsigned int TRndPortalAgent::GetObjectSectors(TRndStaticRenderable* pRenderable, TRndSectorList& curSectors) // STUB: SHH 0x1111a0b0 // The portal hull, sector visibility, or traversal path is incomplete.
 {
-	return 0;
 
+	unsigned int numSectors = 0;
+	TRndSectorList newSectorList;
 
 
 
+	if (s_pSector[0] == s_pDummyDynamicsSector)
+	{
+		newSectorList += 0;
+		curSectors = newSectorList;
+		return 1;
+	}
 
 
 
+	const TBoundSphere& bound = *pRenderable->GetBoundSphere();
+	unsigned int numIndoorCandidates = 0;
+	unsigned int numOutdoorCandidates = 0;
+	unsigned char coherency = RND_PLANECACHE_UNKNOWN_PLANE;
+	TVector centre(bound.m_center);
+	float radius = bound.m_radius;
+	unsigned int indoorCandidateList[RND_SECTORLIST_MAXOVERLAP];
+	unsigned int outdoorCandidateList[RND_SECTORLIST_MAXOVERLAP];
 
 
 
@@ -3597,24 +3612,94 @@ unsigned int TRndPortalAgent::GetObjectSectors(TRndStaticRenderable* pRenderable
 
 
 
+	for (unsigned int i = 0; i < s_sectorCnt; ++i)
+	{
+		TRndSector* pSector = s_pSector[i];
+		unsigned int numHulls = pSector->m_numSectorHulls;
+		TRndConvexHull* pHulls = pSector->m_pSectorHulls;
 
+		pSector->m_smFlags &= ~SECTOR_VISIBILITY_OBJECT_CANDIDATE;
 
 
 
+		for (unsigned int j = 0; j < numHulls; ++j)
+		{
+			if (pHulls[j].TestPoint(centre) == VISIBILITY_INVISIBLE)
+			{
+				if (!j)
+					break;
+				continue;
+			}
 
+			if (numHulls == 1 || j > 0)
+			{
 
 
 
 
+				ASSERTMSG((numOutdoorCandidates+numIndoorCandidates) < RND_SECTORLIST_MAXOVERLAP, "Object in too many sectors!");
+				pSector->m_smFlags |= SECTOR_VISIBILITY_OBJECT_CANDIDATE;
+				if (pSector->m_type == RND_SECTOR_OUTDOOR)
+				{
+					outdoorCandidateList[numOutdoorCandidates] = i;
+					++numOutdoorCandidates;
+				}
+				else if (pSector->m_type == RND_SECTOR_INDOOR)
+				{
+					indoorCandidateList[numIndoorCandidates] = i;
+					++numIndoorCandidates;
+				}
+			}
+		}
+	}
+	if (numIndoorCandidates && numOutdoorCandidates)
+		numOutdoorCandidates = 0;
 
 
 
 
+	if (numIndoorCandidates || numOutdoorCandidates)
+	{
+		unsigned int candidateList[RND_SECTORLIST_MAXOVERLAP];
+		unsigned int numCandidates = 0;
 
+		for (unsigned int i = 0; i < numIndoorCandidates; ++i)
+		{
+			candidateList[numCandidates] = indoorCandidateList[i];
+			++numCandidates;
+		}
+		for (unsigned int i = 0; i < numOutdoorCandidates; ++i)
+		{
+			candidateList[numCandidates] = outdoorCandidateList[i];
+			++numCandidates;
+		}
 
+		for (unsigned int i = 0; i < numCandidates; ++i)
+		{
+			unsigned int sectorIndex = candidateList[i];
+			TRndSector* pSector = s_pSector[sectorIndex];
+			TRndPortal* pPortal = pSector->m_pPortals;
+			unsigned int numPortals = pSector->m_numPortals;
+			bool bOutdoor = pSector->m_type == RND_SECTOR_OUTDOOR;
 
 
 
+			while (numPortals--)
+			{
+				TRndSector* pAdjacentSector = pPortal->m_pAdjacentSector.GetPtr();
+				if (pAdjacentSector && !(pAdjacentSector->m_smFlags & SECTOR_VISIBILITY_OBJECT_CANDIDATE))
+				{
+					if ((bOutdoor && pAdjacentSector->m_type == RND_SECTOR_INDOOR) || !bOutdoor)
+					{
+						TPlane portalPlane = pPortal->m_plane;
+						portalPlane.n *= -1.0f;
+						portalPlane.d *= -1.0f;
+						float distance = portalPlane.DistanceToPlane(centre);
+						if (distance < radius && distance >= -radius)
+						{
+							TRndConvexHull* pPortalHull = pPortal->GetVolumeHull();
+							if (pPortalHull->TestSphere(bound, coherency) != VISIBILITY_INVISIBLE)
+							{
 
 
 
@@ -3627,7 +3712,37 @@ unsigned int TRndPortalAgent::GetObjectSectors(TRndStaticRenderable* pRenderable
 
 
 
+								ASSERTMSG(numSectors < RND_SECTORLIST_MAXOVERLAP, "Object in too many sectors!");
+								pAdjacentSector->m_smFlags |= SECTOR_VISIBILITY_OBJECT_CANDIDATE;
+								newSectorList += pAdjacentSector->m_smSectorId;
+								++numSectors;
+							}
+						}
+					}
+				}
+				++pPortal;
+			}
+		}
 
+		if (numOutdoorCandidates)
+		{
+			for (unsigned int i = 0; i < s_sectorCnt; ++i)
+			{
+				TRndSector* pSector = s_pSector[i];
+				if (pSector->m_type == RND_SECTOR_OUTDOOR && !(pSector->m_smFlags & SECTOR_VISIBILITY_OBJECT_CANDIDATE))
+				{
+					unsigned int numHulls = pSector->m_numSectorHulls;
+					TRndConvexHull* pHulls = pSector->m_pSectorHulls;
+					for (unsigned int j = 0; j < numHulls; ++j)
+					{
+						if (pHulls[j].TestSphere(bound, coherency) == VISIBILITY_INVISIBLE)
+						{
+							if (!j)
+								break;
+							continue;
+						}
+						if (numHulls == 1 || j > 0)
+						{
 
 
 
@@ -3637,6 +3752,21 @@ unsigned int TRndPortalAgent::GetObjectSectors(TRndStaticRenderable* pRenderable
 
 
 
+							ASSERTMSG(numSectors < RND_SECTORLIST_MAXOVERLAP, "Object in too many sectors!");
+							newSectorList += i;
+							++numSectors;
+							break;
+						}
+					}
+				}
+			}
+		}
+		for (unsigned int i = 0; i < numCandidates; ++i)
+		{
+			newSectorList += candidateList[i];
+			++numSectors;
+		}
+	}
 
 
 
@@ -3644,172 +3774,42 @@ unsigned int TRndPortalAgent::GetObjectSectors(TRndStaticRenderable* pRenderable
 
 
 
+	else
+	{
+		unsigned char coherency = RND_PLANECACHE_UNKNOWN_PLANE;
+		for (unsigned int i = 0; i < s_sectorCnt; ++i)
+		{
+			TRndSector* pSector = s_pSector[i];
+			unsigned int numHulls = pSector->m_numSectorHulls;
+			TRndConvexHull* pHulls = pSector->m_pSectorHulls;
+			for (unsigned int j = 0; j < numHulls; ++j)
+			{
+				if (pHulls[j].TestSphere(bound, coherency) == VISIBILITY_INVISIBLE)
+				{
+					if (!j)
+						break;
+					continue;
+				}
+				if (numHulls == 1 || j > 0)
+				{
+					if (numSectors < RND_SECTORLIST_MAXOVERLAP)
+					{
+						newSectorList += i;
+						++numSectors;
+					}
+					break;
+				}
+			}
+		}
+	}
 
 
 
 
+	curSectors = newSectorList;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return numSectors;
 }
-
-
 void TRndPortalAgent::SetExclusionCameras(signed char* pCamID, unsigned int numCameras) // FUNCTION: SHH 0x1111acd0
 {
 	TRndSMData mask(0);
@@ -3915,7 +3915,7 @@ void TRndPortalAgent::Execute() // STUB: SHH 0x1111af30 // VC8 emits SUB instead
 			ProcessSkyBox();
 		}
 
-		m_lodLevel = 0x80000000u + ((m_executionHintFlags & 0x80u) != 0);
+		m_lodLevel = ((m_executionHintFlags & 0x80u) != 0) + 0x80000000u;
 		if (m_executionHintFlags & 0x100)
 			m_lodLevel = 0xffffffff;
 
@@ -4003,10 +4003,10 @@ void TRndPortalAgent::Execute() // STUB: SHH 0x1111af30 // VC8 emits SUB instead
 
 // Additional functions owned by this object.
 // FUNCTION: SHH 0x1111ed90 ?AddLink@TRndLinkManager@@QAEXPAUTRndLink@@@Z // inline body on RndScene.h:59; retail asserts on rndscene.h line 88 (lowercase __FILE__), which our header layout does not reach
-// STUB: SHH 0x1111f270 ?ComputePlane@TRndConvexHull@@QAE_NHABUTVector@@00@Z // Requires the convex-hull header body and its ConstructPortalHull caller.
-// STUB: SHH 0x1111f3c0 ??0TRndIntFloat@@QAE@XZ // CalcProjectorLOD must emit the height-scale array constructor.
+
+
 // STUB: SHH 0x1111f3e0 ?Invert@TPlane@@QAEXXZ // Requires the shared TPlane::Invert declaration and body.
-// STUB: SHH 0x1111f430 ?GetVolumeHull@TRndPortal@@QAEPAUTRndConvexHull@@XZ // Requires the lazy volume-hull body and its GetObjectSectors caller.
+
 // FUNCTION: SHH 0x1111f870 ?New@?$TRndStructPool@UTRndSceneLink@@@@QAEPAUTRndSceneLink@@XZ
 // FUNCTION: SHH 0x1111f940 ?Free@?$TRndStructPool@UTRndSceneLink@@@@QAEXPAUTRndSceneLink@@@Z
 // FUNCTION: SHH 0x1111fb10 ?Init@?$TRndStructPool@UTRndSceneLink@@@@QAEXII@Z
