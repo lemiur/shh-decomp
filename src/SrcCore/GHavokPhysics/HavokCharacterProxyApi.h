@@ -8,6 +8,41 @@
 #include "../../Slayer/Engine/EAnimation/HavokAnimationAPI.h"
 
 template <class T> class hkArray;
+class hkpGskCache;
+class hkpContactPointProperties;
+class hkpDynamicsContactMgr;
+struct hkpProcessCollisionInput;
+struct hkpProcessCollisionOutput;
+
+enum hkpContactPointAccept
+{
+	HK_CONTACT_POINT_ACCEPT,
+	HK_CONTACT_POINT_REJECT
+};
+
+struct hkpContactPointAddedEvent
+{
+	enum Type
+	{
+		TYPE_TOI,
+		TYPE_MANIFOLD
+	};
+
+	const hkpCdBody* m_bodyA;
+	const hkpCdBody* m_bodyB;
+	const hkEnum<Type, int> m_type;
+	hkpEntity* m_callbackFiredFrom;
+	const hkContactPoint* m_contactPoint;
+	const hkpGskCache* m_gskCache;
+	hkpContactPointProperties* m_contactPointProperties;
+	float m_projectedVelocity;
+	hkpContactPointAccept m_status;
+	hkpDynamicsContactMgr* m_internalContactMgr;
+	const hkpProcessCollisionInput* m_collisionInput;
+	hkpProcessCollisionOutput* m_collisionOutput;
+};
+
+
 struct hkpCdPoint;
 struct hkpRootCdPoint;
 struct hkpSurfaceConstraintInfo
@@ -143,6 +178,15 @@ public:
 	int m_maxCastIterations;
 	bool m_refreshManifoldInCheckSupport;
 };
+class hkStepInfo
+{
+public:
+	hkPadSpu<float> m_startTime;
+	hkPadSpu<float> m_endTime;
+	hkPadSpu<float> m_deltaTime;
+	hkPadSpu<float> m_invDeltaTime;
+};
+
 class hkpCharacterProxy : public hkReferencedObject
 {
 public:
@@ -153,6 +197,7 @@ public:
 	const hkVector4& getLinearVelocity() const;
 	hkpShapePhantom* getShapePhantom(); void setLinearVelocity(const hkVector4& vel); void checkSupport(const hkVector4& direction, struct hkpSurfaceInfo& ground);
 	void addCharacterProxyListener(class hkpCharacterProxyListener* listener);
+	void integrateWithCollectors(const hkStepInfo& stepInfo, const hkVector4& worldGravity, hkpAllCdPointCollector& castCollector, hkpAllCdPointCollector& startPointCollector);
 	unsigned char m_padCharacterProxy[0xB8];
 };
 struct hkpSurfaceInfo

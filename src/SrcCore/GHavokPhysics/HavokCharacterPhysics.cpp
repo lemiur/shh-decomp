@@ -34,8 +34,8 @@ struct TCharacterProxyPointCollector : public hkpAllCdPointCollector { virtual v
 #include "../GCore/GObjects/GO.h"
 #include "../GCore/GObjects/CameraTools.h"
 #include "../../Slayer/Standard/StdTimer.h"
-
-
+#include "../GCore/GObjects/CharScriptImplement.h"
+#include "../GCore/GObjects/GCharGrappling.h"
 
 
 
@@ -931,72 +931,72 @@ void physics::TCharacterProxy::UpdateProps(const physics::TCharacterProxyProps& 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void physics::TCharacterProxy::PreStep(float elapsed) // STUB: SHH 0x10f71a40 // The pre-step character proxy body still needs reconstruction.
+void physics::TCharacterProxy::PreStep(float elapsed) // STUB: SHH 0x10f71a40 // The pre-step vector conversions, singleton and collector call boundaries differ.
 {
+	if (!IsEnabled())
+	{
+		m_proxy->setPosition(ToHavokVector(m_owner->Mtx_GetPosition()));
+		return;
+	}
+
+	ICharacter* pCharacterOwner = rtti_cast<ICharacter>(m_owner);
+	hkVector4 down(0.0f, -1.0f, 0.0f, 0.0f);
+	const float OneOverElapsed = 1.0 / elapsed;
+	TVector additionalVelocity(0.0f, 0.0f, 0.0f);
+	TVector additionalLinearDelta(0.0f, 0.0f, 0.0f);
+	TVector desiredVelocity(0.0f, 0.0f, 0.0f);
+
+	const hkpShapePhantom* pPhantom = m_boundShapeManager.GetPhantom();
+	if (!pPhantom || !pPhantom->getWorld())
+		return;
+
+	m_bSupported = false;
+	hkpSurfaceInfo groundInfo;
+	m_proxy->checkSupport(down, groundInfo);
+	pCharacterOwner->m_DistanceToGround = groundInfo.m_surfaceDistance;
+	m_bSupported = groundInfo.m_supportedState == hkpSurfaceInfo::SUPPORTED;
+
+	if (m_props.m_myClass != PHYSICS_CLASS_PLAYER && m_props.m_myClass != PHYSICS_CLASS_AI)
+		m_bSupported = true;
+
+	if (!m_bSupported)
+		pCharacterOwner->m_DistanceToGround = 1.0e38f;
+
+	m_owner->Event_PreProxyPhysics(elapsed, additionalVelocity, additionalLinearDelta);
+	const TVector& PostVelocityDelta = m_physics->GetPostVelocityDelta();
+	desiredVelocity += (PostVelocityDelta + additionalLinearDelta) * OneOverElapsed;
+
+	float gravityScale = m_owner->m_scaleGravity;
+	hkpWorld* pHavokWorld = TPhysicsManager::Instance()->GetWorld()->GetHavokWorld();
+	hkVector4 gravity;
+	gravity = pHavokWorld->getGravity();
+
+	if ((m_owner->m_enableGravity || (pCharacterOwner && pCharacterOwner->pScriptData->m_grappleManager->IsDriver())) && !m_bSupported)
+	{
+		gravity.mul4(gravityScale);
+		TVector g = ToSlayerVector(gravity);
+
+		// R36: The original computes the vertical velocity twice.
+		float DotResult = (m_owner->GetVelocity() + additionalVelocity) ^ TVector::UNITY;
+		desiredVelocity += TVector::UNITY * (TVector::UNITY ^ (m_owner->GetVelocity() + additionalVelocity));
+		desiredVelocity += g * elapsed;
+	}
+
+	hkVector4 vel(0.0f, 0.0f, 0.0f, 0.0f);
+	if (m_bTranslationEnabled)
+		vel = ToHavokVector(desiredVelocity);
+
+	hkStepInfo si;
+	si.m_deltaTime = elapsed;
+	si.m_invDeltaTime = OneOverElapsed;
+
+	TCharacterProxyPointCollector startCollector;
+	TCharacterProxyPointCollector castCollector;
+	m_proxy->setLinearVelocity(vel);
+	m_proxy->integrateWithCollectors(si, gravity, castCollector, startCollector);
 }
 
-void physics::TCharacterProxy::PostStep(float elapsed) // STUB: SHH 0x10f726c0 // The post-physics event array constructor and source line operands differ.
+void physics::TCharacterProxy::PostStep(float elapsed) // STUB: SHH 0x10f726c0 // Retail calls the post-physics event array constructor out of line.
 {
 	if (!IsEnabled())
 		return;
@@ -1011,8 +1011,6 @@ void physics::TCharacterProxy::PostStep(float elapsed) // STUB: SHH 0x10f726c0 /
 
 	TMatrix4 world = m_owner->Mtx_GetWorld();
 	world.rl = proxyPosition;
-
-
 
 
 
@@ -1101,6 +1099,8 @@ void physics::TCharacterProxy::PostStep(float elapsed) // STUB: SHH 0x10f726c0 /
 
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
+
+
 void physics::TCharacterProxy::Init() // FUNCTION: SHH 0x10f72d80
 {
 }

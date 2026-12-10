@@ -395,7 +395,7 @@ template physics::TRigidBody* const& TArray<physics::TRigidBody*>::At(int)const 
 
 
 
-// STUB: SHH 0x10224710 ??0hkTransform@@QAE@ABV0@@Z // Retail stages all four columns before writing the copied transform.
+// FUNCTION: SHH 0x10224710 ??0hkTransform@@QAE@ABV0@@Z
 
 // FUNCTION: SHH 0x10224260 ?ToSlayerVector@physics@@YA?AUTVector@@ABVhkVector4@@@Z
 

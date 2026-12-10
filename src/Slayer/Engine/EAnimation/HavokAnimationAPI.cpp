@@ -1262,7 +1262,7 @@ void TAnimationAPI::Skel_SetBoneTransformInLocalSpace(void* inst, int index, con
 	hkQsTransform transform = hInst->GetCurrentPose()->getBoneLocalSpace(index);
 	transform.m_translation.set(tm.rl.x, tm.rl.y, tm.rl.z);
 	TQuat rot(tm);
-	transform.m_rotation.set(rot.x, rot.y, rot.z, -rot.w);
+	transform.m_rotation.m_vec.set(rot.x, rot.y, rot.z, -rot.w);
 	transform.m_scale.set(1.0f, 1.0f, 1.0f);
 	hInst->GetCurrentPose()->setBoneLocalSpace(index, transform);
 }
@@ -1274,12 +1274,12 @@ void TAnimationAPI::Skel_SetBoneTransformInModelSpace(void* inst, int index, con
 	hkQsTransform transform = hInst->GetCurrentPose()->getBoneModelSpace(index);
 	transform.m_translation.set(tm.rl.x, tm.rl.y, tm.rl.z);
 	TQuat rot(tm);
-	transform.m_rotation.set(rot.x, rot.y, rot.z, -rot.w);
+	transform.m_rotation.m_vec.set(rot.x, rot.y, rot.z, -rot.w);
 	transform.m_scale.set(1.0f, 1.0f, 1.0f);
 	hInst->GetCurrentPose()->setBoneModelSpace(index, transform, propagate ? hkaPose::PROPAGATE : hkaPose::DONT_PROPAGATE);
 }
 
-void TAnimationAPI::Skel_CopyBoneLocalSpaceTransform(void* hAnimSrc, int boneIndexSrc, void* hAnimDst, int boneIndexDst) // STUB: SHH 0x10fbe510 // The HK pose copy path is missing 16 bytes of inline frame reservation.
+void TAnimationAPI::Skel_CopyBoneLocalSpaceTransform(void* hAnimSrc, int boneIndexSrc, void* hAnimDst, int boneIndexDst) // STUB: SHH 0x10fbe510 // The inlined local-pose setter caches its pose pointer in a different slot.
 {
 	THavokSkeletonInst* srcInst = static_cast<THavokSkeletonInst*>(hAnimSrc);
 	THavokSkeletonInst* dstInst = static_cast<THavokSkeletonInst*>(hAnimDst);
@@ -1715,7 +1715,7 @@ void HavokAnimationAPI::THavokSkeletonData::GetBoneRefPoseS(int boneIndex, TVect
 
 void HavokAnimationAPI::THavokSkeletonData::GetBoneRefPoseR(int boneIndex, TQuat& rotation) // FUNCTION: SHH 0x10fc30b0
 {
-	hkVector4& boneRotation = m_pHKSkeleton->m_referencePose[boneIndex].m_rotation;
+	hkVector4& boneRotation = m_pHKSkeleton->m_referencePose[boneIndex].m_rotation.m_vec;
 	rotation.Set(boneRotation(0), boneRotation(1), boneRotation(2), -boneRotation(3));
 }
 
@@ -2547,7 +2547,7 @@ void HavokAnimationAPI::THavokSkeletonInst::GetOriginDeltaTMInModelSpace(float d
 	HavokMatrixToSlayer(matrix, deltaTM);
 }
 
-const hkQsTransform& HavokAnimationAPI::THavokSkeletonInst::GetBonePoseLocalSpace(int boneIndex) const // STUB: SHH 0x10fc6870 // The declined getBoneLocalSpace call reserves 24 fewer bytes.
+const hkQsTransform& HavokAnimationAPI::THavokSkeletonInst::GetBonePoseLocalSpace(int boneIndex) const // STUB: SHH 0x10fc6870 // The declined getBoneLocalSpace call reserves eight fewer bytes.
 {
 	return m_pHKPose->getBoneLocalSpace(boneIndex);
 }
@@ -3015,7 +3015,7 @@ void HavokAnimationAPI::THavokSkeletonInst::UpdateWorldMatrices() // FUNCTION: S
 
 
 
-void HavokAnimationAPI::THavokSkeletonInst::UpdateRenderMatrices(TMatrix4* renderTMs) // STUB: SHH 0x10fc4460 // Retail expands matrix multiplication and calls the result copy constructor.
+void HavokAnimationAPI::THavokSkeletonInst::UpdateRenderMatrices(TMatrix4* renderTMs) // STUB: SHH 0x10fc4460 // Retail calls Matrix4Mul and the TMatrix4 copy constructor.
 {
 	hkQsTransform worldTM;
 	worldTM.set4x4ColumnMajor(&m_modelToWorldTM.rx.x);
@@ -3096,15 +3096,15 @@ void HavokAnimationAPI::THavokSkeletonInst::GetBoneLocalTranslation(int boneID, 
 	const hkVector4& boneVector = hkTransform.m_translation;
 	translation.Set(boneVector(0), boneVector(1), boneVector(2));
 }
-void HavokAnimationAPI::THavokSkeletonInst::GetBoneLocalRotation(int boneID, TQuat& rotation) // FUNCTION: SHH 0x10fc4b90 // MATCH-PENDING: R1, hkQsTransform models the rotation member as hkVector4 instead of hkQuaternion.
+void HavokAnimationAPI::THavokSkeletonInst::GetBoneLocalRotation(int boneID, TQuat& rotation) // FUNCTION: SHH 0x10fc4b90
 {
 	const hkArray<hkQsTransform>& poses = m_pHKPose->getPoseLocalSpace();
 	int poseCount = poses.getSize();
 
 	ASSERT(boneID < poseCount);
-	const hkQsTransform& hkTransform = poses[boneID];
-	const hkVector4& boneVector = hkTransform.m_rotation;
-	rotation.Set(boneVector(0), boneVector(1), boneVector(2), -boneVector(3));
+	const hkQuaternion& Q = poses[boneID].getRotation();
+	rotation.Set(Q(0), Q(1), Q(2), -Q(3));
+
 }
 void HavokAnimationAPI::THavokSkeletonInst::GetBoneLocalScale(int boneID, TVector& scale) // FUNCTION: SHH 0x10fc4c90
 {
@@ -3126,15 +3126,15 @@ void HavokAnimationAPI::THavokSkeletonInst::GetBoneModelSpaceTranslation(int bon
 	const hkVector4& boneVector = hkTransform.m_translation;
 	translation.Set(boneVector(0), boneVector(1), boneVector(2));
 }
-void HavokAnimationAPI::THavokSkeletonInst::GetBoneModelSpaceRotation(int boneID, TQuat& rotation) // FUNCTION: SHH 0x10fc4e30 // MATCH-PENDING: R1, hkQsTransform models the rotation member as hkVector4 instead of hkQuaternion.
+void HavokAnimationAPI::THavokSkeletonInst::GetBoneModelSpaceRotation(int boneID, TQuat& rotation) // FUNCTION: SHH 0x10fc4e30
 {
 	const hkArray<hkQsTransform>& poses = m_pHKPose->getPoseModelSpace();
 	int poseCount = poses.getSize();
 
 	ASSERT(boneID < poseCount);
-	const hkQsTransform& hkTransform = poses[boneID];
-	const hkVector4& boneVector = hkTransform.m_rotation;
-	rotation.Set(boneVector(0), boneVector(1), boneVector(2), -boneVector(3));
+	const hkQuaternion& Q = poses[boneID].getRotation();
+	rotation.Set(Q(0), Q(1), Q(2), -Q(3));
+
 }
 void HavokAnimationAPI::THavokSkeletonInst::GetBoneModelSpaceScale(int boneID, TVector& scale) // FUNCTION: SHH 0x10fc4f30
 {
@@ -3799,9 +3799,9 @@ void TAnimationAPI::Skel_GetOriginTransformForAnimInModelSpace(TResource<HavokAn
 		animHandle->GetHKAnimation(0)->sampleTracks(time, poseOut.begin(), NULL);
 
 		hkVector4 rot;
-		rot = poseOut[0].m_rotation;
+		rot = poseOut[0].m_rotation.m_vec;
 		rot.mul4(rot.lengthInverse4());
-		poseOut[0].m_rotation = rot;
+		poseOut[0].m_rotation.m_vec = rot;
 
 		TMatrix4 originTM;
 		float matrix[16];
@@ -3918,7 +3918,7 @@ void TAnimationAPI::Skel_GetOriginTRForAnimInModelSpace(TResource<HavokAnimation
 		hkQsTransform motionOut;
 		pAnim->getExtractedMotionReferenceFrame(time, motionOut);
 		hkVector4 t(motionOut.m_translation);
-		hkVector4 q(motionOut.m_rotation);
+		hkVector4 q(motionOut.m_rotation.m_vec);
 		trans.Set(t(0), t(1), t(2));
 		rot.Set(q(0), q(1), q(2), -q(3));
 	}
@@ -3927,7 +3927,7 @@ void TAnimationAPI::Skel_GetOriginTRForAnimInModelSpace(TResource<HavokAnimation
 static void HavokQsTransformToSlayerTR(TQuat& rot, TVector& trans, const hkQsTransform& qst) // FUNCTION: SHH 0x10fc47e0 static HavokQsTransformToSlayerTR
 {
 	hkVector4 t(qst.m_translation);
-	hkVector4 q(qst.m_rotation);
+	hkVector4 q(qst.m_rotation.m_vec);
 	rot.Set(q(0), q(1), q(2), -q(3));
 	trans.Set(t(0), t(1), t(2));
 }

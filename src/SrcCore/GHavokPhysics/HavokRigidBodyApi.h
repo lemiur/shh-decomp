@@ -10,7 +10,7 @@ struct TVector;
 struct TRotation;
 class hkpWorld;
 
-__declspec(align(16)) class hkQuaternion { public: hkQuaternion() {} hkQuaternion(const class hkRotation& r) { set(r); } float getReal() const { return m_vec(3); } void set(const class hkRotation& r); inline void setInverseMul(const hkQuaternion& q0, const hkQuaternion& q1); hkBool isOk() const; void normalize() { m_vec.normalize4(); } hkVector4 m_vec; }; inline void hkQuaternion::setInverseMul(const hkQuaternion& q0, const hkQuaternion& q1) { m_vec.setCross(q1.m_vec, q0.m_vec); m_vec.addMul4(q0.getReal(), q1.m_vec); m_vec.subMul4(q1.getReal(), q0.m_vec); m_vec(3) = q0.m_vec.dot4(q1.m_vec); }
+__declspec(align(16)) class hkQuaternion { public: hkQuaternion() {} hkQuaternion(const class hkRotation& r) { set(r); } float getReal() const { return m_vec(3); } const float& operator()(int i) const { return m_vec(i); } void set(const class hkRotation& r); inline void setInverseMul(const hkQuaternion& q0, const hkQuaternion& q1); hkBool isOk() const; void normalize() { m_vec.normalize4(); } void setMul(const hkQuaternion& a, const hkQuaternion& b); hkVector4 m_vec; }; inline void hkQuaternion::setInverseMul(const hkQuaternion& q0, const hkQuaternion& q1) { m_vec.setCross(q1.m_vec, q0.m_vec); m_vec.addMul4(q0.getReal(), q1.m_vec); m_vec.subMul4(q1.getReal(), q0.m_vec); m_vec(3) = q0.m_vec.dot4(q1.m_vec); }
 
 class hkRotation : public hkMatrix3
 {
@@ -25,13 +25,27 @@ extern float hkTransformIdentity[];
 __declspec(align(16)) class hkTransform
 {
 public:
-	hkTransform() {} hkTransform(const hkQuaternion& q, const hkVector4& t) { m_translation = t; m_rotation.set(q); } void get4x4ColumnMajor(float* p) const; static const hkTransform& getIdentity() { return reinterpret_cast<const hkTransform&>(hkTransformIdentity); } // FUNCTION: SHH 0x10f9a750 ??0hkTransform@@QAE@ABVhkQuaternion@@ABVhkVector4@@@Z
-	hkVector4& getTranslation() { return m_translation; } const hkVector4& getTranslation() const { return m_translation; } const hkRotation& getRotation() const { return m_rotation; } const hkVector4& getColumn(int i) const { return m_rotation.getColumn(i); } void setIdentity() { m_rotation.setIdentity(); m_translation.setZero4(); } void setRotation(const hkRotation& r) { m_rotation = r; } void setTranslation(const hkVector4& t) { m_translation.m_quad.m128_f32[0] = t.m_quad.m128_f32[0]; m_translation.m_quad.m128_f32[1] = t.m_quad.m128_f32[1]; m_translation.m_quad.m128_f32[2] = t.m_quad.m128_f32[2]; m_translation.m_quad.m128_f32[3] = t.m_quad.m128_f32[3]; }
+	hkTransform() {} hkTransform(const hkTransform& t); hkTransform(const hkQuaternion& q, const hkVector4& t) { m_translation = t; m_rotation.set(q); } void get4x4ColumnMajor(float* p) const; static const hkTransform& getIdentity() { return reinterpret_cast<const hkTransform&>(hkTransformIdentity); } // FUNCTION: SHH 0x10f9a750 ??0hkTransform@@QAE@ABVhkQuaternion@@ABVhkVector4@@@Z
+	hkVector4& getTranslation() { return m_translation; } const hkVector4& getTranslation() const { return m_translation; } const hkRotation& getRotation() const { return m_rotation; } const hkVector4& getColumn(int i) const { return reinterpret_cast<const hkVector4*>(this)[i]; }
+	hkVector4& getColumn(int i) { return reinterpret_cast<hkVector4*>(this)[i]; }
+	void setIdentity() { m_rotation.setIdentity(); m_translation.setZero4(); } void setRotation(const hkRotation& r) { m_rotation = r; } void setTranslation(const hkVector4& t) { m_translation.m_quad.m128_f32[0] = t.m_quad.m128_f32[0]; m_translation.m_quad.m128_f32[1] = t.m_quad.m128_f32[1]; m_translation.m_quad.m128_f32[2] = t.m_quad.m128_f32[2]; m_translation.m_quad.m128_f32[3] = t.m_quad.m128_f32[3]; }
 
 private:
 	hkRotation m_rotation;
 	hkVector4 m_translation;
 };
+
+inline hkTransform::hkTransform(const hkTransform& t)
+{
+	const hkVector4 col0(t.getColumn(0));
+	const hkVector4 col1(t.getColumn(1));
+	const hkVector4 col2(t.getColumn(2));
+	const hkVector4 col3(t.getColumn(3));
+	getColumn(0) = col0;
+	getColumn(1) = col1;
+	getColumn(2) = col2;
+	getColumn(3) = col3;
+}
 
 class hkColor
 {
@@ -404,20 +418,40 @@ public:
 
 __declspec(align(16)) class hkQsTransform {
 public: // Transform export
-	hkQsTransform() {} hkQsTransform(const hkVector4& translation, const hkQuaternion& rotation) { m_translation = translation; m_rotation = rotation.m_vec; m_scale.set(1.0f, 1.0f, 1.0f, 1.0f); } // FUNCTION: SHH 0x10f9a5e0 ??0hkQsTransform@@QAE@ABVhkVector4@@ABVhkQuaternion@@@Z
-	inline hkQsTransform(const hkQsTransform& other) { m_translation = other.m_translation; m_rotation = other.m_rotation; m_scale = other.m_scale; } // FUNCTION: SHH 0x10f8fdd0
-	inline void setIdentity() { m_translation.setZero4(); m_rotation.set(0.0f, 0.0f, 0.0f, 1.0f); m_scale.set(1.0f, 1.0f, 1.0f, 1.0f); } // FUNCTION: SHH 0x10f8fcb0
-	inline void setZero() { m_translation.setZero4(); m_rotation.setZero4(); m_scale.setZero4(); }
-	inline void setInterpolate4(const hkQsTransform& a, const hkQsTransform& b, float t) { m_scale.setInterpolate4(a.m_scale, b.m_scale, t); m_translation.setInterpolate4(a.m_translation, b.m_translation, t); const float oneMinusT = 1.0f - t; const float signedT = (a.m_rotation.dot4(b.m_rotation) < 0.0f) ? -t : t; hkVector4 v; v.setMul4(signedT, b.m_rotation); v.addMul4(oneMinusT, a.m_rotation); v.mul4(v.lengthInverse4()); m_rotation = v; }
-	inline void blendAddMul(const hkQsTransform& other, float weight) { m_translation.addMul4(weight, other.m_translation); m_scale.addMul4(weight, other.m_scale); const float signedWeight = (m_rotation.dot4(other.m_rotation) < 0.0f) ? -weight : weight; m_rotation.addMul4(signedWeight, other.m_rotation); }
-	inline void fastRenormalize(float weight) { float invWeight = 1.0 / weight; m_translation.mul4(invWeight); m_scale.mul4(invWeight); m_rotation.normalize4(); } // FUNCTION: SHH 0x10f9a6d0 ?fastRenormalize@hkQsTransform@@QAEXM@Z
+	hkQsTransform() {} hkQsTransform(const hkVector4& translation, const hkQuaternion& rotation) { m_translation = translation; m_rotation.m_vec = rotation.m_vec; m_scale.set(1.0f, 1.0f, 1.0f, 1.0f); } // FUNCTION: SHH 0x10f9a5e0 ??0hkQsTransform@@QAE@ABVhkVector4@@ABVhkQuaternion@@@Z
+	inline hkQsTransform(const hkQsTransform& other) { m_translation = other.m_translation; m_rotation.m_vec = other.m_rotation.m_vec; m_scale = other.m_scale; } // FUNCTION: SHH 0x10f8fdd0
+	inline void setIdentity() { m_translation.setZero4(); m_rotation.m_vec.set(0.0f, 0.0f, 0.0f, 1.0f); m_scale.set(1.0f, 1.0f, 1.0f, 1.0f); } // FUNCTION: SHH 0x10f8fcb0
+	inline void setZero() { m_translation.setZero4(); m_rotation.m_vec.setZero4(); m_scale.setZero4(); }
+	inline void setInterpolate4(const hkQsTransform& a, const hkQsTransform& b, float t) { m_scale.setInterpolate4(a.m_scale, b.m_scale, t); m_translation.setInterpolate4(a.m_translation, b.m_translation, t); const float oneMinusT = 1.0f - t; const float signedT = (a.m_rotation.m_vec.dot4(b.m_rotation.m_vec) < 0.0f) ? -t : t; hkVector4 v; v.setMul4(signedT, b.m_rotation.m_vec); v.addMul4(oneMinusT, a.m_rotation.m_vec); v.mul4(v.lengthInverse4()); m_rotation.m_vec = v; }
+	inline void blendAddMul(const hkQsTransform& other, float weight) { m_translation.addMul4(weight, other.m_translation); m_scale.addMul4(weight, other.m_scale); const float signedWeight = (m_rotation.m_vec.dot4(other.m_rotation.m_vec) < 0.0f) ? -weight : weight; m_rotation.m_vec.addMul4(signedWeight, other.m_rotation.m_vec); }
+	inline void fastRenormalize(float weight) { float invWeight = 1.0 / weight; m_translation.mul4(invWeight); m_scale.mul4(invWeight); m_rotation.m_vec.normalize4(); } // FUNCTION: SHH 0x10f9a6d0 ?fastRenormalize@hkQsTransform@@QAEXM@Z
 	void setInverse(const hkQsTransform& a); void setMul(const hkQsTransform& a, const hkQsTransform& b); void get4x4ColumnMajor(float* matrix) const; hkBool set4x4ColumnMajor(const float* p);
-	inline hkQsTransform& operator=(const hkQsTransform& transform) { m_translation = transform.m_translation; m_rotation = transform.m_rotation; m_scale = transform.m_scale; return *this; } // FUNCTION: SHH 0x10f8fec0
-	void setTranslation(const hkVector4& t) { m_translation = t; } void setRotation(const hkVector4& r) { m_rotation = r; } void setScale(const hkVector4& s) { m_scale = s; } const hkVector4& getTranslation() const { return m_translation; } const hkQuaternion& getRotation() const { return *reinterpret_cast<const hkQuaternion*>(&m_rotation); } const hkVector4& getScale() const { return m_scale; }
+	inline hkQsTransform& operator=(const hkQsTransform& transform) { m_translation = transform.m_translation; m_rotation.m_vec = transform.m_rotation.m_vec; m_scale = transform.m_scale; return *this; } // FUNCTION: SHH 0x10f8fec0
+	void setTranslation(const hkVector4& t) { m_translation = t; } void setRotation(const hkVector4& r) { m_rotation.m_vec = r; } void setScale(const hkVector4& s) { m_scale = s; } const hkVector4& getTranslation() const { return m_translation; } const hkQuaternion& getRotation() const { return m_rotation; } const hkVector4& getScale() const { return m_scale; }
 	hkVector4 m_translation; /* +0x000 */
-	hkVector4 m_rotation; /* +0x010 */
+	hkQuaternion m_rotation; /* +0x010 */
 	hkVector4 m_scale; /* +0x020 */
 };
+
+inline void hkQuaternion::setMul(const hkQuaternion& a, const hkQuaternion& b) // FUNCTION: SHH 0x10f9a480
+{
+	hkVector4 result;
+	result.setCross(a.m_vec, b.m_vec);
+	result.addMul4(a.getReal(), b.m_vec);
+	result.addMul4(b.getReal(), a.m_vec);
+	const float real = a.getReal() * b.getReal() - a.m_vec.dot3(b.m_vec);
+	m_vec = result;
+	m_vec(3) = real;
+}
+
+inline void hkQsTransform::setMul(const hkQsTransform& a, const hkQsTransform& b) // FUNCTION: SHH 0x10f9a3f0
+{
+	hkVector4 rotatedTranslation;
+	rotatedTranslation.setRotatedDir(a.m_rotation, b.m_translation);
+	m_translation.setAdd4(a.m_translation, rotatedTranslation);
+	m_rotation.setMul(a.m_rotation, b.m_rotation);
+	m_scale.setMul4(a.m_scale, b.m_scale);
+}
 
 template <class T>
 class hkPadSpu

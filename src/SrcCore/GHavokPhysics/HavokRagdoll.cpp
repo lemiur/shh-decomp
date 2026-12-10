@@ -190,7 +190,7 @@ void physics::TRagdoll::SetKeyframedBonesFromAnim(float elapsed, const TMatrix4&
 			hkpRigidBody* rbody = m_RagdollInstance->m_rigidBodies[i];
 			hkQsTransform rbTransform;
 			rbTransform.setMul(worldFromModel, ragdollModelSpace[i]);
-			rbTransform.m_rotation.normalize4();
+			rbTransform.m_rotation.normalize();
 			rbody->setPositionAndRotation(rbTransform.getTranslation(), rbTransform.getRotation());
 			rbody->setLinearVelocity(hkVector4::getZero());
 			rbody->setAngularVelocity(hkVector4::getZero());

@@ -28,7 +28,7 @@ struct TObjectInterface : public TEntityNode<TObjectInterface>
 		ASSERT(linearDelta.ValidNumbers());
 		m_linearDelta += linearDelta;
 	}
-	const TVector& GetPostVelocityDelta(); // havokcollisionsystem.h:31
+	const TVector& GetPostVelocityDelta() { return m_linearDelta; } // havokcollisionsystem.h:31
 	void SetPostAngularDelta(const TRotation& angularDelta); // havokcollisionsystem.cpp:119
 	void AllowInterEntityCollision(bool allow) { m_allowInterEntityCollision = allow; }
 	void NotifyUpdate(); // havokcollisionsystem.cpp:447
