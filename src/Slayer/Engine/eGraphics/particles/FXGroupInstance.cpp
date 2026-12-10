@@ -486,7 +486,7 @@ void TFXGroupInstance::SetBoundSphereRadius(float fRad) // FUNCTION: SHH 0x10ff0
 	m_boundSphere.m_radius = fRad;
 }
 
-int TFXGroupInstance::DoTick(float fElapsed, const TMatrix4& ptmParent, const TVector& vMovementDiff, const TVector& vMovementNorm, bool bPositionDirty) // STUB: SHH 0x10ff0140 // The instance-array helpers and per-effect tick locals still differ.
+int TFXGroupInstance::DoTick(float fElapsed, const TMatrix4& ptmParent, const TVector& vMovementDiff, const TVector& vMovementNorm, bool bPositionDirty) // FUNCTION: SHH 0x10ff0140
 {
 	if (fElapsed == 0.0f)
 		return 0;
@@ -495,21 +495,25 @@ int TFXGroupInstance::DoTick(float fElapsed, const TMatrix4& ptmParent, const TV
 	m_Age += fElapsed;
 	for (int i = 0; i < MOD_PROGRAM_COUNT; ++i)
 		TFXModulatorManager::SetProgrammableModulator(i, m_fProgramMod[i]);
-	for (int j = 0, n = GetInstanceCount(); j < n; ++j)
 	{
-		if (m_dInstanceArray[j])
+		int iEffect = 0;
+		const int nEffects = m_dInstanceArray.Length();
+		for (; iEffect < nEffects; ++iEffect)
 		{
-			switch (m_dInstanceArray[j]->GetType())
+			if (m_dInstanceArray[iEffect])
 			{
-			case FXPARTICLE:
-				nParticles += static_cast<TFXParticleInstance*>(m_dInstanceArray[j])->Tick(fElapsed, ptmParent, vMovementDiff, vMovementNorm, bPositionDirty);
-				break;
-			case FXMESH:
-				nParticles += m_dInstanceArray[j]->Tick(fElapsed, ptmParent);
-				break;
-			case FXSTRIP:
-				nParticles += m_dInstanceArray[j]->Tick(fElapsed, ptmParent);
-				break;
+				switch (m_dInstanceArray[iEffect]->GetType())
+				{
+				case FXPARTICLE:
+					nParticles += static_cast<TFXParticleInstance*>(m_dInstanceArray[iEffect])->Tick(fElapsed, ptmParent, vMovementDiff, vMovementNorm, bPositionDirty);
+					break;
+				case FXMESH:
+					nParticles += m_dInstanceArray[iEffect]->Tick(fElapsed, ptmParent);
+					break;
+				case FXSTRIP:
+					nParticles += m_dInstanceArray[iEffect]->Tick(fElapsed, ptmParent);
+					break;
+				}
 			}
 		}
 	}
@@ -519,10 +523,6 @@ int TFXGroupInstance::DoTick(float fElapsed, const TMatrix4& ptmParent, const TV
 		m_bHasLivingParticles = false;
 	return result;
 }
-
-
-
-
 
 
 
@@ -1446,53 +1446,53 @@ void TParticleGroupAssetTrack::End() // STUB: SHH 0x10ff42e0 // The ID conversio
 }
 
 
-static int L_CompareEntry(TParticleGroupAssetTrack::TEntryGroup* const* p1, TParticleGroupAssetTrack::TEntryGroup* const* p2) // STUB: SHH 0x10ff5230 static L_CompareEntry // The original asset tracking sort that emits this comparator is unrecovered.
+static int L_CompareEntry(TParticleGroupAssetTrack::TEntryGroup* const* p1, TParticleGroupAssetTrack::TEntryGroup* const* p2) // FUNCTION: SHH 0x10ff5230 static L_CompareEntry
 {
 	if ((*p1)->m_id.Length())
-		return StrCmp(*(*p1)->m_id, *(*p2)->m_id);
+		return StrCmp((*p1)->m_id.GetBufPtr(), (*p2)->m_id.GetBufPtr());
 	return StrCmp(*(*p1)->m_group, *(*p2)->m_group);
 }
 
 
-// STUB: SHH 0x10ff4730 // Asset tracking aggregation and log output are unrecovered.
+void TParticleGroupAssetTrack::OutputAll() // FUNCTION: SHH 0x10ff4730
+{
+	s_done = true;
+	TArray<TEntryGroup*> dGroup;
+	s_hId.AccumulateData(dGroup);
+	if (dGroup.Length())
+	{
+		dGroup.Sort(L_CompareEntry);
+		Log(TString("==================================="));
+		Log(TString("ID-BASED PARTICLE GROUPS: %d", dGroup.Length()));
+		Log(TString("==================================="));
+		for (int i = 0; i < dGroup.Length(); ++i)
+		{
+			Log(TString("(%4d) %s -> %s", dGroup[i]->m_instanceCount, dGroup[i]->m_id.GetBufPtr(), *dGroup[i]->m_group));
+			for (int j = 0; j < dGroup[i]->m_nTemplate; ++j)
+				Log(TString("\t%s", s_dTemplateName[dGroup[i]->m_dTemplate[j]]->GetBufPtr()));
+		}
+		Log(TString("===================================\n"));
+		ClearAndDelete(dGroup);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	s_hGroup.AccumulateData(dGroup);
+	if (dGroup.Length())
+	{
+		dGroup.Sort(L_CompareEntry);
+		Log(TString("==================================="));
+		Log(TString("GENERIC PARTICLE GROUPS: %d", dGroup.Length()));
+		Log(TString("==================================="));
+		for (int i = 0; i < dGroup.Length(); ++i)
+		{
+			Log(TString("%s", *dGroup[i]->m_group));
+			for (int j = 0; j < dGroup[i]->m_nTemplate; ++j)
+				Log(TString("\t%s", s_dTemplateName[dGroup[i]->m_dTemplate[j]]->GetBufPtr()));
+		}
+		Log(TString("===================================\n"));
+		ClearAndDelete(dGroup);
+	}
+	ClearAndDelete(s_dTemplateName);
+}
 
 
 

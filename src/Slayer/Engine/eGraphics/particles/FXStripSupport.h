@@ -100,4 +100,29 @@ inline TFXStripSegment::TFXStripSegment()
 {
 }
 
+struct TFXStripBuildData
+{
+	TFXStripBuildData() : m_firstSeg(0) {}
+	void Reset(TFXStripSegment* firstSeg)
+	{
+		m_firstSeg = firstSeg;
+		m_lastU = 0.0f;
+		m_lastDir.Set(0.0f, 0.0f, 0.0f);
+		m_lastPerp.Set(0.0f, 0.0f, 0.0f);
+	}
+
+	TFXStripSegment* m_firstSeg;
+	TVector m_dirtyDir;
+	TVector m_lastDir;
+	TVector m_lastPerp;
+	TVector m_camPos;
+	TVector2 m_uvOffset;
+	int m_numSegs;
+	float m_dirtyLen;
+	float m_lastU;
+	float m_fadeInRatio;
+	float m_fadeOutRatio;
+	float m_texLength;
+};
+
 #endif
