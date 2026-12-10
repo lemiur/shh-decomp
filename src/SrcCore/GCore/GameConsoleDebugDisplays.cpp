@@ -6549,7 +6549,7 @@ void TConsoleDebugDisplayLightTime::DrawDebugInfo(const TRectangle& __formal, co
 }
 
 
-void TConsoleDebugDisplayParticleProfile::DrawDebugInfo(const TRectangle&, const TVector2& vTextExtent) // STUB: SHH 0x1017b6b0 // Needs the original inline MFloor wrapper in StdMathTrig.h.
+void TConsoleDebugDisplayParticleProfile::DrawDebugInfo(const TRectangle&, const TVector2& vTextExtent) // FUNCTION: SHH 0x1017b6b0
 {
 
 	TArray<TFXParticleTemplate*> dParams;
@@ -6668,9 +6668,9 @@ void TConsoleDebugDisplayParticleProfile::DrawDebugInfo(const TRectangle&, const
 
 
 			str.Set("%-23s  %2d  %4.2f %3d %2d %5d   %2d  %4.2f %3d  %4.2f", resource.GetFile(REMOVE_EXT),
-				Floor(pProf->m_avgTickCall + 0.5), pProf->m_avgMillisecondTick + pProf->m_avgMillisecondEmit,
-				Floor(pProf->m_avgTickParticle + 0.5), Floor(pProf->m_avgEmitParticle + 0.5), clocksPer,
-				Floor(pProf->m_avgRenderCall + 0.5), pProf->m_avgMillisecondRender, Floor(pProf->m_avgRenderParticle + 0.5),
+				MFloor(pProf->m_avgTickCall + 0.5), pProf->m_avgMillisecondTick + pProf->m_avgMillisecondEmit,
+				MFloor(pProf->m_avgTickParticle + 0.5), MFloor(pProf->m_avgEmitParticle + 0.5), clocksPer,
+				MFloor(pProf->m_avgRenderCall + 0.5), pProf->m_avgMillisecondRender, MFloor(pProf->m_avgRenderParticle + 0.5),
 				pProf->m_avgMillisecondTick + pProf->m_avgMillisecondRender);
 			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *str, vOffset, useColor, DBGALIGN_LEFT);
 			vOffset.y += vTextExtent.y;
@@ -6697,9 +6697,9 @@ void TConsoleDebugDisplayParticleProfile::DrawDebugInfo(const TRectangle&, const
 
 
 
-	str.Set("%-23s  %2d  %4.2f %3d %2d %5d   %2d  %4.2f %3d  %4.2f", "TOTAL", Floor(total.m_avgTickCall + 0.5),
-		total.m_avgMillisecondTick + total.m_avgMillisecondEmit, Floor(total.m_avgTickParticle + 0.5), Floor(total.m_avgEmitParticle + 0.5), clocksPer,
-		Floor(total.m_avgRenderCall + 0.5), total.m_avgMillisecondRender, Floor(total.m_avgRenderParticle + 0.5), total.m_avgMillisecondTick + total.m_avgMillisecondRender);
+	str.Set("%-23s  %2d  %4.2f %3d %2d %5d   %2d  %4.2f %3d  %4.2f", "TOTAL", MFloor(total.m_avgTickCall + 0.5),
+		total.m_avgMillisecondTick + total.m_avgMillisecondEmit, MFloor(total.m_avgTickParticle + 0.5), MFloor(total.m_avgEmitParticle + 0.5), clocksPer,
+		MFloor(total.m_avgRenderCall + 0.5), total.m_avgMillisecondRender, MFloor(total.m_avgRenderParticle + 0.5), total.m_avgMillisecondTick + total.m_avgMillisecondRender);
 	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *str, vOffset, useColor, DBGALIGN_LEFT);
 
 }

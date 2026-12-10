@@ -240,4 +240,9 @@ inline bool MValidFloat(const float value) // FUNCTION: SHH 0x100858f0
 	return false;
 }
 
+inline int MFloor(float f)
+{
+	return Floor(f);
+}
+
 #endif
