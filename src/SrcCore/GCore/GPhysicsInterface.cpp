@@ -311,7 +311,7 @@ bool physics::sim::GetCharacterProxyVelocity(IObject* pObject, TVector& vVelocit
 }
 
 
-bool physics::helpers::GetObjectAABB(TBoundBox& bound, const IObject* pObj) // STUB: SHH 0x10223a40 // Retail inlines the conversion through hkVector4 assignment, mul4 and CastVector calls.
+bool physics::helpers::GetObjectAABB(TBoundBox& bound, const IObject* pObj) // STUB: SHH 0x10223a40 // Retail expands only the minimum-corner conversion, with calls to hkVector4 assignment, mul4, and CastVector.
 {
 	ASSERT(pObj);
 	ASSERT(pObj->m_physicsRep);
@@ -380,7 +380,7 @@ bool physics::debug::SnapshotWorld() // FUNCTION: SHH 0x10223eb0
 
 // FUNCTION: SHH 0x102244a0 (no PDB evidence: ??0hkMatrix3@@QAE@XZ)
 
-// STUB: SHH 0x102244c0 // An out-of-line reference in GPhysicsInterface is needed to emit the inline assignment.
+// STUB: SHH 0x102244c0 // The minimum-corner conversion must emit the real out-of-line assignment call.
 
 namespace physics { struct TRigidBody; }
 

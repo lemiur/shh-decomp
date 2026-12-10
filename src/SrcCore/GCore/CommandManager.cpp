@@ -934,8 +934,8 @@ bool TCommandManager::IsAnyControllerButtonDown() // FUNCTION: SHH 0x1010b140
 
 	return false;
 }
-
-unsigned char TCommandManager::GetControllerButtonDown(unsigned char& bDevID) // STUB: SHH 0x1010b250 // Retail materializes the threshold result as a bool and gives the sampled value a separate stack slot.
+static inline bool IsControllerButtonPressed(float value) { return MAbs(value) > 0.0001f; }
+unsigned char TCommandManager::GetControllerButtonDown(unsigned char& bDevID) // STUB: SHH 0x1010b250 // The inlined threshold test keeps the sampled value at a different stack offset.
 {
 	unsigned char numDevices = IEngine()->Input()->GetPortCount(INPUT_DEVICE_CONTROLLER);
 	if (!numDevices)
@@ -954,7 +954,7 @@ unsigned char TCommandManager::GetControllerButtonDown(unsigned char& bDevID) //
 		const TInputData& data = m_rgFrames->m_rgdEvents[INPUT_DEVICE_CONTROLLER][bDevID];
 		for (unsigned char button = 0; button < CONTROLLER_BUTTONS; button++)
 		{
-			if (MAbs(data.GetControllerButtonValue(button)) > 0.0001f)
+			if (IsControllerButtonPressed(data.GetControllerButtonValue(button)))
 				return button;
 		}
 	} while (bDevID++ < numDevices);
@@ -2086,16 +2086,16 @@ void TCommandManager::OffsetPosition(int BackTicks, int FrameOffset, int& Number
 	ASSERT(NumberOfFrames < MAX_BUFFERED_EVENTS);
 }
 
+// The PC command assertions use the past-the-end values for both indices.
+#define INPUT_STREAM_INVALID INPUT_STREAM_COUNT
+#define COMMAND_INVALID COMMAND_COUNT
 
 
 
 
-
-
-
-const TCommandState& TCommandManager::GetCommandStateDirect(unsigned char stream, unsigned char command, bool fBuffered, unsigned int ulBackTicks) // STUB: SHH 0x1010e0b0 // Retail asserts against an INPUT_STREAM_INVALID bound of 4. Other callers use the shared -1 sentinel.
+const TCommandState& TCommandManager::GetCommandStateDirect(unsigned char stream, unsigned char command, bool fBuffered, unsigned int ulBackTicks) // FUNCTION: SHH 0x1010e0b0
 {
-	ASSERT(stream < INPUT_STREAM_COUNT && command < COMMAND_COUNT && m_InputStream[stream] && ulBackTicks < MAX_INPUT_FRAMES);
+	ASSERT(( stream < INPUT_STREAM_INVALID ) && ( command < COMMAND_INVALID ) && m_InputStream[stream] && ( ulBackTicks < MAX_BUFFERED_EVENTS ));
 
 	TInputStream& inputStream = *m_InputStream[stream];
 	TCommandStateContainer& commandState = inputStream.m_CommandBindsIndex[command];
@@ -2115,9 +2115,9 @@ const TCommandState& TCommandManager::GetCommandStateDirect(unsigned char stream
 
 
 
-const TCommandState& TCommandManager::GetCommandState(unsigned char stream, unsigned char command, bool fBuffered, unsigned int ulBackTicks) // STUB: SHH 0x1010e190 // Retail asserts against an INPUT_STREAM_INVALID bound of 4. Other callers use the shared -1 sentinel.
+const TCommandState& TCommandManager::GetCommandState(unsigned char stream, unsigned char command, bool fBuffered, unsigned int ulBackTicks) // FUNCTION: SHH 0x1010e190
 {
-	ASSERT(stream < INPUT_STREAM_COUNT && command < COMMAND_COUNT && m_InputStream[stream] && ulBackTicks < MAX_INPUT_FRAMES);
+	ASSERT(( stream < INPUT_STREAM_INVALID ) && ( command < COMMAND_INVALID ) && m_InputStream[stream] && ( ulBackTicks < MAX_BUFFERED_EVENTS ));
 
 	TInputStream& inputStream = *m_InputStream[stream];
 	TCommandStateContainer& commandState = inputStream.m_CommandBindsIndex[command];
@@ -2136,8 +2136,8 @@ const TCommandState& TCommandManager::GetCommandState(unsigned char stream, unsi
 	return commandState.m_CommandState;
 }
 
-
-
+#undef COMMAND_INVALID
+#undef INPUT_STREAM_INVALID
 
 
 
