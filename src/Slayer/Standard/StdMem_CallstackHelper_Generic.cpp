@@ -360,9 +360,9 @@ void TStdMem_CallstackHelper::WriteNodeStackTrace(void* hFile, TMemCategoryNode*
 
 	for (unsigned int i = 0; i < 15; ++i)
 	{
-		if (!pNode->callstackData.callstackAddresses[i])
+		if (!pNode->GetCallstackData().callstackAddresses[i])
 			break;
-		DWORD64 addr = reinterpret_cast<int>(pNode->callstackData.callstackAddresses[i]);
+		DWORD64 addr = reinterpret_cast<int>(pNode->GetCallstackData().callstackAddresses[i]);
 		nLine = 0;
 		szFile = 0;
 		funcName = 0;

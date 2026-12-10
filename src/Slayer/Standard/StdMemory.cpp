@@ -2,6 +2,7 @@
 #include "StdMemory.h"
 #include "StdAssert.h"
 #include "StdCrcPathList.h"
+#include "StdMem_CallstackHelper.h"
 #include "StdMem_Track.h"
 #include "StdMem_util.h"
 #include "StdSimple.h"
@@ -19,7 +20,6 @@ static bool bAssertOnFreeingMemoryFromOtherHeap;
 static unsigned int s_lowHeapBound;
 static unsigned int s_highHeapBound;
 static unsigned int s_baseMemorySize;
-
 int g_memAllocForTimers;
 int g_memFreeForTimers;
 int g_memBytesLoaded;
@@ -105,17 +105,17 @@ void TThreadMemCategoryStat::Init(TMemoryCategory* pCategory) // FUNCTION: SHH 0
 TMemCategoryStats s_MemCategoryStats; // GLOBAL: SHH 0x11a651c8
 
 
-struct TMemCategoryNode
-{
-	unsigned int size;
-	TMemCategoryNode* pNext;
-	TMemCategoryNode* pPrev;
-	unsigned short misaligned;
-	unsigned short padding;
-	short refinementCategory;
-	unsigned char memoryCategory;
-	unsigned char bIsFromLevelHeap;
-};
+
+
+
+
+
+
+
+
+
+
+
 
 TMemCategoryNode* pMemList; // GLOBAL: SHH 0x11a651b8
 
@@ -503,24 +503,15 @@ void Mem_LogCategoryStack() // STUB: SHH 0x100fd920 // Logging lock scopes and f
 
 
 
+void Mem_SetArtificialCategory(const char* pBuffer, const char* pDisplayMessage, TMemoryGroup group, unsigned int currentByteTotal, int allocCount) // FUNCTION: SHH 0x100fdbe0
+{
+	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_MEMORYMANAGER));
 
-
-
-
-
-
-
-
-// STUB: SHH 0x100fdbe0 ?Mem_SetArtificialCategory@@YAXPBD0W4TMemoryGroup@@IH@Z // Still resolving the artificial category accounting and replacement paths.
-
-
-
-
-
-
-
-
-
+	TMemoryCategory* pCategory;
+	for (pCategory = s_MemCategoryStats.dMemCategory_Buffer; pCategory; pCategory = pCategory->pNext)
+	{
+		if (group == pCategory->group && pCategory->pDisplayName[0] && StrCmp(pCategory->pName, pBuffer) == 0)
+		{
 
 
 
@@ -531,15 +522,28 @@ void Mem_LogCategoryStack() // STUB: SHH 0x100fd920 // Logging lock scopes and f
 
 
 
-
-
-
-
-
-
-
-
-
+			// R36: Updating an existing artificial category leaves its allocation count intact.
+			pCategory->current = currentByteTotal;
+			ASSERT(StrLen(pDisplayMessage) < 64);
+			StrCpy(pCategory->pDisplayName, pDisplayMessage);
+			return;
+		}
+	}
+	pCategory = &s_MemCategoryStats.dMemCategory_Buffer[s_MemCategoryStats.nMemCategory_Buffer];
+	pCategory->group = group;
+	pCategory->current = currentByteTotal;
+	pCategory->countAllocs = allocCount;
+	pCategory->index = s_MemCategoryStats.nMemCategory_Buffer;
+	pCategory->systemAlloc_bytes = pCategory->systemAlloc_count = 0;
+	ASSERT(StrLen(pBuffer) < 64);
+	ASSERT(StrLen(pDisplayMessage) < 64);
+	StrCpy(pCategory->pName, pBuffer);
+	StrCpy(pCategory->pDisplayName, pDisplayMessage);
+	pCategory->pNext = 0;
+	++s_MemCategoryStats.nMemCategory_Buffer;
+	s_MemCategoryStats.pMemCategoryTail->pNext = pCategory;
+	s_MemCategoryStats.pMemCategoryTail = pCategory;
+}
 static TMemoryCategory* Mem_FindAMemoryCategory(const char* pBuffer, TMemoryGroup group) // STUB: SHH 0x100fde10 static Mem_FindAMemoryCategory // Category-limit assertion and optimized static argument passing differ.
 {
 	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_MEMORYMANAGER));
@@ -550,10 +554,6 @@ static TMemoryCategory* Mem_FindAMemoryCategory(const char* pBuffer, TMemoryGrou
 			return pCategory;
 		pCategory = pCategory->pNext;
 	} while (pCategory);
-
-
-
-
 
 
 

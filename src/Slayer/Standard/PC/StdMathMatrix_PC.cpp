@@ -14,7 +14,7 @@
 
 
 
-void TMatrix4::GenerateReflectionMatrix(const TPlane& plane) // STUB: SHH 0x10c8bca0 // Retail loads the destination row before the final cvtsd2ss of each product; ours converts first.
+void TMatrix4::GenerateReflectionMatrix(const TPlane& plane) // FUNCTION: SHH 0x10c8bca0
 {
 	typedef float* TVecArray[4];
 	TVecArray vd = { &rx.x, &ry.x, &rz.x, &rl.x };
@@ -26,10 +26,10 @@ void TMatrix4::GenerateReflectionMatrix(const TPlane& plane) // STUB: SHH 0x10c8
 		int k = i + 2;
 		if (j >= 3) j -= 3;
 		if (k >= 3) k -= 3;
-		vd[i][i] = 1.0 - 2.0 * pPlane[i] * pPlane[i];
-		vd[j][i] = -2.0 * pPlane[i] * pPlane[j];
-		vd[k][i] = -2.0 * pPlane[i] * pPlane[k];
-		vd[3][i] = 2.0 * pPlane[i] * pPlane[3];
+		vd[i][i] = 1.0f - 2.0f * pPlane[i] * pPlane[i];
+		vd[j][i] = -2.0f * pPlane[i] * pPlane[j];
+		vd[k][i] = -2.0f * pPlane[i] * pPlane[k];
+		vd[3][i] = 2.0f * pPlane[i] * plane.d;
 	}
 }
 

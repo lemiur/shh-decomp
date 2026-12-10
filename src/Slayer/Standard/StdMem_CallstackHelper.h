@@ -47,7 +47,8 @@ struct TMemCategoryNode
 	short refinementCategory;
 	unsigned char memoryCategory;
 	unsigned char bIsFromLevelHeap;
-	TCallstackData callstackData;
+	// The call stack writer reads the optional trace directly after the allocation header.
+	TCallstackData& GetCallstackData() { return *reinterpret_cast<TCallstackData*>(this + 1); }
 };
 
 struct TStdMem_CallstackHelper

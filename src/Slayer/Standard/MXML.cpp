@@ -310,13 +310,13 @@ bool CXMLTree::IsParentKey(const char* pszParentKey) // FUNCTION: SHH 0x10cb5f50
 
 
 
-int CXMLTree::HasChildKey(const char* pszChildKey) // STUB: SHH 0x10cb61f0 // Separating the child lookup matches this function but changes ReadNodes instruction order.
+int CXMLTree::HasChildKey(const char* pszChildKey) // FUNCTION: SHH 0x10cb61f0
 {
 	int result = -1;
 	int nCount = m_node.Length();
 	for (int i = 0; i < nCount; ++i)
 	{
-		if (m_node.At(i).IsKey(pszChildKey))
+		if (m_node[i].IsKey(pszChildKey))
 		{
 			result = i;
 			break;

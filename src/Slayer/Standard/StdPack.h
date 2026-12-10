@@ -38,10 +38,10 @@ inline TPackFile::TPackHeader* TPackFile::GetHeader() // FUNCTION: SHH 0x10c9ec5
 	return reinterpret_cast<TPackHeader*>(this);
 }
 
-inline void* TPackFile::GetData(unsigned int index) // FUNCTION: SHH 0x10c9ec60 // MATCH-PENDING: R4, stored byte offsets are relative to the pack file base
+inline void* TPackFile::GetData(unsigned int index) // FUNCTION: SHH 0x10c9ec60
 {
 	// File offsets are relative to the beginning of this serialized pack.
-	return reinterpret_cast<unsigned char*>(this) + GetFileHeader(index)->m_offset;
+	return reinterpret_cast<unsigned char*>(GetHeader()) + GetFileHeader(index)->m_offset;
 }
 
 inline const char* TPackFile::GetName(unsigned int index) // FUNCTION: SHH 0x10c9ec80

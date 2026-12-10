@@ -214,64 +214,64 @@ void TTransform::ApplyRotateParallelToPlane(const TPlane& tpOrig, const TPlane& 
 	ApplyRotateParallelToPlane(TVector(tpOrig.n), TVector(tpNew.n));
 }
 
+void TTransform::ApplyRotateParallelToPlane(const TVector& vOrig, const TVector& vNew) // FUNCTION: SHH 0x10c908e0
+{
+	if (!vOrig.Compare(vNew, 0.00005f))
+	{
+		if (!MathIsEqual(vOrig.z, 1.0f, 0.00005f))
+		{
+			if (MathIsEqual(MAbs(vOrig.y), 1.0f, 0.00005f))
+			{
+				ApplyRotateNormal(vOrig, TVector(0.0f, 0.0f, 1.0f));
+			}
+			else
+			{
+				TVector vN(vOrig);
+				vN.y = 0.0f;
+				vN.Normalize();
+				ApplyRotateNormal(vOrig, vN);
+				ApplyRotateNormal(vN, TVector(0.0f, 0.0f, 1.0f));
+			}
+		}
+
+		if (!MathIsEqual(vNew.z, 1.0f, 0.00005f))
+		{
+			if (MathIsEqual(MAbs(vNew.y), 1.0f, 0.00005f))
+			{
+				ApplyRotateNormal(TVector(0.0f, 0.0f, 1.0f), vNew);
+			}
+			else
+			{
+				TVector vN(vNew);
+				vN.y = 0.0f;
+				vN.Normalize();
+				ApplyRotateNormal(TVector(0.0f, 0.0f, 1.0f), vN);
+				ApplyRotateNormal(vN, vNew);
+			}
+		}
+	}
+}
 
 
 
 
+void TTransform::ApplyRotateNormal(const TVector& vOrig, const TVector& vNew) // STUB: SHH 0x10c90000 // The squared-length operands and final normalization multiply use a different SSE schedule.
+{
+	if (!vOrig.Compare(vNew, 0.00005f))
+	{
+		TVector vAxis = vNew % vOrig;
+		if (vAxis.LengthSquared() < 0.00005f)
+		{
+			vAxis = vNew % TVector(-vOrig.z, vOrig.x, vOrig.y);
+		}
 
+		vAxis.Normalize();
+		ApplyRotationToMatrix(m_tm, vAxis, MACos(vOrig ^ vNew));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		m_eAppliedFlags |= appliedRotation;
+		m_eDirtyFlags = dirtyAll;
+	}
+}
 
 
 
@@ -412,58 +412,58 @@ TPlane TTransform::Transform(const TPlane& tp) // FUNCTION: SHH 0x10c916f0
 	return TransformPrim(tp, false);
 }
 
+TPlane TTransform::TransformPrim(const TPlane& tp, bool bInverse) // STUB: SHH 0x10c90da0 // The final point projection uses a different SSE schedule across the second and third points.
+{
+	TVector v1(tp.n);
+	TVector v2(tp.n);
+	TVector v3(tp.n);
 
+	switch (Mapping_GetMajorAxis(TVector(tp.n)))
+	{
+	case 0:
+		v1 += TVector(0.0f, 1.0f, 0.0f);
+		if (tp.n.x > 0.0f)
+			v3 += TVector(0.0f, 0.0f, 1.0f);
+		else
+			v3 -= TVector(0.0f, 0.0f, 1.0f);
+		break;
 
+	case 1:
+		v1 += TVector(1.0f, 0.0f, 0.0f);
+		if (tp.n.y < 0.0f)
+			v3 += TVector(0.0f, 0.0f, 1.0f);
+		else
+			v3 -= TVector(0.0f, 0.0f, 1.0f);
+		break;
 
+	case 2:
+		v1 += TVector(1.0f, 0.0f, 0.0f);
+		if (tp.n.z > 0.0f)
+			v3 += TVector(0.0f, 1.0f, 0.0f);
+		else
+			v3 -= TVector(0.0f, 1.0f, 0.0f);
+		break;
+	}
 
+	tp.ProjectPoint(v1);
+	tp.ProjectPoint(v2);
+	tp.ProjectPoint(v3);
 
+	if (bInverse)
+	{
+		v1 = InverseTransform(v1);
+		v2 = InverseTransform(v2);
+		v3 = InverseTransform(v3);
+	}
+	else
+	{
+		v1 = Transform(v1);
+		v2 = Transform(v2);
+		v3 = Transform(v3);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return TPlane(v1, v2, v3);
+}
 
 
 
@@ -817,9 +817,9 @@ TArchive& TMatrix4x4::Serialize(TArchive& archive) // FUNCTION: SHH 0x10c8cd60
 
 
 
-// STUB: SHH 0x10c90000 ?ApplyRotateNormal@TTransform@@QAEXABUTVector@@0@Z // The normal-to-normal rotation and antiparallel case still need recovery.
-// STUB: SHH 0x10c908e0 ?ApplyRotateParallelToPlane@TTransform@@QAEXABUTVector@@0@Z // The projected normal rotation and fallback axis still need recovery.
-// STUB: SHH 0x10c90da0 ?TransformPrim@TTransform@@IAE?AUTPlane@@ABU2@_N@Z // The plane transformation and inverse path still need recovery.
+
+
+
 
 
 
