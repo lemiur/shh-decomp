@@ -4345,43 +4345,43 @@ void TResourceManager::ApproximateAggregateAssetTotals(TResourceManager::TApprox
 
 
 
-// STUB: SHH 0x10f1e6e0 void TResourceManager::LogMemoryStats() // Open. The per-type memory accounting, budget lookup, and formatted report remain open.
+static float QueryMemoryBudget(TMemoryGroup GroupIndex);
 
+void TResourceManager::LogMemoryStats() // STUB: SHH 0x10f1e6e0 // The CSV resource census, allocation breakdowns, and stream bucket rows remain open.
+{
+	char platform[] = "PC";
+	char build[] = "Release";
+	char pWriteBuffer[1024] = "";
+	const char* pFilename = 0;
+	TString str_filename("memory_%s_%s_%s%s.csv", *IStandard->base.pIF->pStaticParams->strLevelName,
+		platform, build, Mem_IsInLevelHeap() ? "" : "_p");
+	TFileName fn_filename(str_filename, LOWERCASE);
+	pFilename = fn_filename.GetFullFilePath();
+	Log(TString("Generating memory report: %s", pFilename));
 
+	HANDLE fp = INVALID_HANDLE_VALUE;
+	fp = CreateFileA(pFilename, GENERIC_WRITE, 0, 0, CREATE_ALWAYS, 0, 0);
+	if (fp == INVALID_HANDLE_VALUE)
+	{
+		Abort(TErrorString("Couldn't open file '%s' for stats logging", pFilename));
+		return;
+	}
 
+	int TotalBudget = 0;
+	for (int i = 0; i < MEMORYGROUP_MAX; ++i)
+		TotalBudget += QueryMemoryBudget(static_cast<TMemoryGroup>(i));
 
+	DWORD bytesWritten;
+	sprintf(pWriteBuffer, "BUDGET,,,,%.2f,,,", static_cast<float>(TotalBudget));
+	WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &bytesWritten, 0);
+	for (int i = 0; i < MEMORYGROUP_MAX; ++i)
+	{
+		sprintf(pWriteBuffer, ",%.2f", QueryMemoryBudget(static_cast<TMemoryGroup>(i)));
+		WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &bytesWritten, 0);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	CloseHandle(fp);
+}
 
 
 
@@ -4804,7 +4804,7 @@ void* TResourceManager::_RawData_Load(TArchive& archive, int archiveLength, cons
 
 
 
-static float QueryMemoryBudget(TMemoryGroup GroupIndex) // STUB: SHH 0x10f22320 static QueryMemoryBudget // Open. VC8 omits this file-static budget lookup until its caller, LogMemoryStats, is reconstructed.
+static float QueryMemoryBudget(TMemoryGroup GroupIndex) // FUNCTION: SHH 0x10f22320 static QueryMemoryBudget
 {
 	ASSERT(GroupIndex < MEMORYGROUP_MAX);
 	return s_gameTitleMemoryBudget[GroupIndex];
@@ -5633,39 +5633,54 @@ void TResourceManager::WritePakFiles(const TFileName& mapName) // FUNCTION: SHH 
 	Log(TString("\n\nFinished writing pak files\n\n"));
 }
 
-// STUB: SHH 0x10f17c90 (no PDB evidence: ?WritePakFile@TResourceManager@@QAEXAAU?$TArray@PAUTResource_Base@@@@PBDW4EPakFileType@@H@Z) // Open. The pak writer still needs the PC header and compression records, padding, and per-entry lifecycle.
+bool ShouldApplyDownRes(TResource_Base& resource);
 
+void TResourceManager::WritePakFile(TArray<TResource_Base*>& resources, const char* filename, EPakFileType pakFileType, int streamGroup) // STUB: SHH 0x10f17c90 // The pak header, entry selection, compression, and output remain open.
+{
+	bool bGlobal = false;
+	bool bLevel = false;
+	bool bStreaming = false;
+	switch (pakFileType)
+	{
+	case PakFileType_Global:
+		bGlobal = true;
+		break;
+	case PakFileType_Level:
+		bLevel = true;
+		break;
+	case PakFileType_Streaming:
+		bStreaming = true;
+		break;
+	}
+	if (bGlobal || bLevel || bStreaming)
+		Trace(TString("Writing assets to %s pak file: \"%s\"\n", bGlobal ? "global" : bLevel ? "level" : "streaming", filename));
 
+	bool bSwapEndian = EqualsI(*IStandard->base.pIF->pStaticParams->createPakMode, "ps3");
+	for (int i = 0; i < resources.Length(); ++i)
+	{
+		TResource_Base* pResource = resources[i];
+		int fileSize = StdFile::Length(pResource->m_resourceManagerFilename.GetFullFilePath());
+		pResource->m_origSize = static_cast<float>(fileSize);
+		pResource->m_fileSize = fileSize;
+		pResource->m_unCompressedSize = fileSize;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if ((IStandard->base.pIF->pDynamicParams->AutoDownResTextures || IStandard->base.pIF->pStaticParams->skipFirstTextureMIP < 4096) && ShouldApplyDownRes(*pResource))
+		{
+			TSYTImageHeader header;
+			if (Report_LoadTextureHeader(*pResource, header))
+			{
+				if (bSwapEndian)
+					header.SwapEndian();
+				if (header.m_Dim == ST_TEXTUREDIMENSION_2D)
+				{
+					int downresSize = AdjustTextureSizeForDownresing(fileSize, header);
+					if (downresSize > 0)
+						pResource->m_fileSize = downresSize;
+				}
+			}
+		}
+	}
+}
 
 // FUNCTION: SHH 0x10f28520 ?Remove@?$TArray@PAUTResource_Base@@@@QAE_NH@Z
 

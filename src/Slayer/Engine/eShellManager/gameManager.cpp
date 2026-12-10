@@ -9,14 +9,14 @@
 #include "gameconstants.h"
 #include "../../StdGlobal/StdGlobalParams.h"
 #include "../../StdGlobal/EGlobalConsoleInterface.h"
-
-
-
-
-
-
-
-
+#include "../../Standard/StdTimer.h"
+#include "../../StdGlobal/StdGlobalShell.h"
+#include "../../../SrcCore/GCore/GObjects/GO.h"
+#include "../../Standard/StdAssert.h"
+#include <stdlib.h>
+#include "../../Standard/StdFileName.h"
+#include "../../StdOS/PC/pcStdFile.h"
+#include <string.h>
 
 
 
@@ -31,9 +31,9 @@ TGameLinkManager TGameManager::m_unLoaders;
 TGameLinkManager TGameManager::m_tickers;
 void* TGameManager::m_ScriptExportInterface;
 TConstantContainer TGameManager::m_constants;
-
-
-
+int TGameManager::m_argc;
+char** TGameManager::m_argv;
+TArray<TString> TGameManager::m_parameters;
 
 
 
@@ -99,13 +99,25 @@ void TGameManager::InitDefaultModules() // FUNCTION: SHH 0x10f691b0
 }
 
 
-// STUB: SHH 0x10f69500 // The PC platform initialization sequence and static parameters remain open. (void TGameManager::Init(int argc, const char** argv))
+void TGameManager::Init(int argc, const char** argv) // STUB: SHH 0x10f69500 // Retail frame layout and the direct-launch wait still need checking.
+{
+	typedef bool Bool;
 
 
 
+	ASSERTMSG(sizeof( Bool ) == 1, "sizeof( Bool ) is not eqaul 1.  TArchive assumes that sizeof( Bool ) == 1.  Please fix immediately!");
 
+	IStandard->base.pIF->pHavokUtilInterface = new THavokUtilInterfaceGame;
+	IStandard->base.pIF->bEngineMode = true;
 
+	m_argc = argc;
+	m_argv = const_cast<char**>(argv);
+	m_flags = GAME_MANAGEMENT_FIRSTFRAME;
+	m_parameters.Clear();
 
+	TTimerManager::Init();
+	unsigned int seed = static_cast<unsigned int>(TTimerManager::GetClocks());
+	TGO::RandSeed(seed);
 
 
 
@@ -115,102 +127,89 @@ void TGameManager::InitDefaultModules() // FUNCTION: SHH 0x10f691b0
 
 
 
+	TTimerManager::PushGroup(__FILE__, __LINE__, TIMERCAT_INIT);
+	TTimerManager::LockGroup(true);
 
+	Mem_PushCategory("Console", MEMORYGROUP_PROGRAMMING);
+	IStandard->base.pIF->lpConsole = CreateConsole();
 
+	IStandard->base.pIF->pStaticParams = new TStaticParams;
+	IStandard->base.pIF->pDynamicParams = new TDynamicParams;
 
+	IStandard->base.pIF->pStaticParams->version_major = 6;
+	IStandard->base.pIF->pStaticParams->version_minor = 28;
+	IStandard->base.pIF->pStaticParams->pVersion_Name = "Silent Hill";
+	IStandard->base.pIF->pStaticParams->pVersion_SubString = "Changelist: #633214";
+	AddConstants();
 
+	for (int i = 0; i < argc; ++i)
+		m_parameters.Add(TString(argv[i]));
 
+	IStandard->base.pIF->lpConsole->ParseCommandLine(m_parameters);
+	Mem_PopCategory("Console");
+	IStandard->base.pIF->pStaticParams->sessionName.ReplaceCharacter('_', ' ');
 
+	char executablePath[260];
+	strcpy(executablePath, __argv[0]);
+	TString path(executablePath);
+	path.Path_GetPath();
+	Dir_Change(TFileName(*path, LOWERCASE));
+	if (IStandard->base.pIF->pStaticParams->rootDir.Length())
+	{
+		char root[256];
+		_fullpath(root, *IStandard->base.pIF->pStaticParams->rootDir, sizeof(root));
+		StrCat(root, "\\");
+		TFileName::InitRoot(TString(root), true);
+		StdFile::SetRoot(root);
+		Dir_SetRoot(root);
+	}
+	else
+	{
+		Dir_SetRoot(*(path + TString("..\\Engine\\")));
+	}
 
+	IStandard->base.pIF->pDynamicParams->InitConsole();
+	LoadConstants();
+	IStandard->base.pIF->lpConsole->ParseCommandLine(m_parameters);
+	IStandard->base.pIF->lpConsole->LoadVariables();
 
+	if (IStandard->base.pIF->pDynamicParams->AutoDownResTextures == 0
+		&& IStandard->base.pIF->pDynamicParams->LowQualityShaders)
+		IStandard->base.pIF->pDynamicParams->AutoDownResTextures = 512;
+	if (IStandard->base.pIF->pDynamicParams->AutoDownResTextures == 512
+		&& !IStandard->base.pIF->pDynamicParams->LowQualityShaders)
+		IStandard->base.pIF->pDynamicParams->AutoDownResTextures = 0;
 
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->setPackMode)
+	{
+		IStandard->base.pIF->pStaticParams->genBinaryXML = false;
+		IStandard->base.pIF->pStaticParams->forceGenBinaryXML = false;
+	}
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->forceGenBinaryXML)
+		IStandard->base.pIF->pStaticParams->enableBinaryXML = false;
 
+	IStandard->base.pIF->pStaticParams->levelName = IStandard->base.pIF->pStaticParams->strLevelName;
+	IStandard->base.pIF->pStaticParams->inToolMode = false;
 
+	// This launch option waits indefinitely for a debugger.
+	if (IStandard->base.pIF->pStaticParams->detectDirectLaunch)
+	{
+		while (true)
+		{
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TShellInterface::GetInterface()->SetLogName(TString("%s", "Message.log"),
+		!IStandard->base.pIF->pStaticParams->preserveLogFile, IStandard->base.pIF->pStaticParams->noLog);
+	InitDefaultModules();
+	SetupGameSpecificModules();
+
+	if (IStandard->base.pIF->pDynamicParams->ScreenResWidth < 640)
+		IStandard->base.pIF->pDynamicParams->ScreenResWidth = 640;
+	int screenWidth = IStandard->base.pIF->pDynamicParams->ScreenResWidth;
+	int screenHeight = IStandard->base.pIF->pDynamicParams->ScreenResWidth * 9 / 16;
+	IStandard->base.pIF->pShellInterface->SetWindowSize(screenWidth, screenHeight);
+}
 
 
 
@@ -344,9 +343,6 @@ void TGameManager::Destroy() // FUNCTION: SHH 0x10f69d80
 
 
 
-
-
-
 bool TGameManager::Load(bool firstTime, const bool firstTimeLoad) // FUNCTION: SHH 0x10f69f00
 {
 	IStandard->base.pIF->pSaxParser = TSaxParser::CreateParser(SAX_PARSIFAL);
@@ -408,7 +404,6 @@ bool TGameManager::Frame() // FUNCTION: SHH 0x10f6a060
 		return false;
 	return true;
 }
-
 
 
 
