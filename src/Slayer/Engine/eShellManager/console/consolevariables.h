@@ -184,65 +184,65 @@ struct cvcolor : public cvar_type<TColor>
 	virtual void getstring(TString* lpstrValue) const;
 	virtual const char* GetType() const { return "color"; } // FUNCTION: SHH 0x10f59550
 };
+inline void cvcolor::setstring(const TString& strValue) { // FUNCTION: SHH 0x10f58f70
+	ASSERT(m_lpLink);
+
+	char pszBuffer[4];
+
+	int nCurrentPos = 0;
 
 
+	while (strValue[nCurrentPos] == ' ')
+		nCurrentPos++;
+	if (nCurrentPos < strValue.Length())
+	{
+		TString strSub = strValue.Mid(nCurrentPos, strValue.Length() - nCurrentPos);
+
+		int nDelimiter = strSub.InStr(",");
+		if (nDelimiter > 0)
+		{
+			// R36: The original assumes that each component fits the four-byte buffer.
+			MemSet(pszBuffer, 0, sizeof(pszBuffer));
+			MemCpy(pszBuffer, *strSub, nDelimiter);
+
+			m_lpLink->r = MathMin(static_cast<unsigned char>(UCHAR_MAX), static_cast<unsigned char>(AToI(pszBuffer)));
 
 
+			nCurrentPos += nDelimiter + 1;
+
+			strSub = strValue.Right(strValue.Length() - nCurrentPos);
+			nDelimiter = strSub.InStr(",");
+			if (nDelimiter > 0)
+			{
+				MemSet(pszBuffer, 0, sizeof(pszBuffer));
+				MemCpy(pszBuffer, *strSub, nDelimiter);
+
+				m_lpLink->g = MathMin(static_cast<unsigned char>(UCHAR_MAX), static_cast<unsigned char>(AToI(pszBuffer)));
 
 
+				nCurrentPos += nDelimiter + 1;
 
+				strSub = strValue.Right(strValue.Length() - nCurrentPos);
+				nDelimiter = strSub.InStr(",");
+				if (nDelimiter > 0)
+				{
+					MemSet(pszBuffer, 0, sizeof(pszBuffer));
+					MemCpy(pszBuffer, *strSub, nDelimiter);
+					// The original parses strSub directly after copying the blue component.
+					m_lpLink->b = MathMin(static_cast<unsigned char>(UCHAR_MAX), static_cast<unsigned char>(AToI(*strSub)));
 
+					nCurrentPos += nDelimiter + 1;
+					strSub = strValue.Right(strValue.Length() - nCurrentPos);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+					m_lpLink->a = MathMin(static_cast<unsigned char>(UCHAR_MAX), static_cast<unsigned char>(AToI(*strSub)));
+				}
+				else					// The original parses strSub directly after copying the blue component.
+					m_lpLink->b = MathMin(static_cast<unsigned char>(UCHAR_MAX), static_cast<unsigned char>(AToI(*strSub)));
+			}
+		}
+	}
+	cvar_type<TColor>::setstring(strValue);
+}
 
 
 

@@ -32,8 +32,13 @@ struct TConsole : public TConsoleWindow, public TConsoleBase
 				WrapText();
 			}
 		}
-		void SetScale(float rScale);
-		TConsole::TTextWrap& operator=(const TConsole::TTextWrap& other);
+		void SetScale(float rScale) { m_rScale = rScale; }
+		TTextWrap& operator=(const TTextWrap& other)
+		{
+			// R36: The original in-place erasure copies the wrap and its buffer pointers.
+			MemCpy(this, &other, sizeof(TTextWrap));
+			return *this;
+		}
 		void SetText(char* lpszBuf);
 		void WrapText();
 	};

@@ -1298,7 +1298,7 @@ void TConsole::GetMeasures() // FUNCTION: SHH 0x10f50020
 
 
 
-void TConsole::SetPreferences(const TArray<TString>& dPrefs) // STUB: SHH 0x10f50130
+void TConsole::SetPreferences(const TArray<TString>& dPrefs) // STUB: SHH 0x10f50130 // The preference-value conversions leave one missing four-byte temporary.
 {
 	TConsoleWindow* lpWindow = 0;
 	if (dPrefs.Length() < 7)
@@ -1455,7 +1455,7 @@ void TConsole::DoPaste() // FUNCTION: SHH 0x10f50660
 	}
 }
 
-// STUB: SHH 0x10f50920 ?ProcessInput@TConsole@@UAEXXZ
+// STUB: SHH 0x10f50920 ?ProcessInput@TConsole@@UAEXXZ // Recover the console input and command-editing state machine.
 
 
 
@@ -2175,7 +2175,7 @@ void TConsole::RenderPrompt(TRectangle rcArea) // FUNCTION: SHH 0x10f53cf0
 
 
 
-// STUB: SHH 0x10f53f10 ?RenderCommand@TConsole@@AAEXUTRectangle@@@Z
+// STUB: SHH 0x10f53f10 ?RenderCommand@TConsole@@AAEXUTRectangle@@@Z // Recover the command-line text, selection and cursor rendering.
 
 
 
@@ -2482,35 +2482,35 @@ void TConsole::Render() // FUNCTION: SHH 0x10f54ff0
 
 
 
-void TConsole::printf(const char* buffer) // STUB: SHH 0x10f553a0
+void TConsole::printf(const char* buffer) // FUNCTION: SHH 0x10f553a0
 {
-	int len = StrLen(buffer);
-	if (len >= m_iPrintBufLen)
+
+
+
+
+	int iLen = StrLen(buffer);
+	if (iLen >= m_iPrintBufLen)
 	{
 		m_iPrintBufLen = StrLen(buffer) + 1;
-		delete m_lpszPrintBuf;
+		delete m_lpszPrintBuf; // The original uses scalar delete for its character buffer.
 		m_lpszPrintBuf = new char[m_iPrintBufLen];
 	}
 	StrCpy(m_lpszPrintBuf, buffer);
+
 	TRectangle rect;
 	GetClientRect(&rect);
-	TTextWrap* lpWrap = &m_dWraps[m_dWraps.Add(TTextWrap(0, 0.0f))];
-	lpWrap->m_rScale = m_vScale.x;
-	lpWrap->SetWidth(static_cast<int>(rect.width));
-	lpWrap->SetText(m_lpszPrintBuf);
-	m_iTotalLines += lpWrap->m_dInfo.Length();
+
+	TTextWrap& tw = m_dWraps[m_dWraps.Add(TTextWrap(0, 0.0f))];
+	tw.SetScale(m_vScale.x);
+	tw.SetWidth(static_cast<int>(rect.width));
+	tw.SetText(m_lpszPrintBuf);
+
+	m_iTotalLines += tw.m_dInfo.Length();
+
 	m_printfCount++;
 	m_printfTimer = TTimerManager::GetClocks();
+
 }
-
-
-
-
-
-
-
-
-
 void TConsole::printf(const TString& str) // FUNCTION: SHH 0x10f555f0
 {
 	printf(*str);
@@ -2838,7 +2838,7 @@ void TConsoleBase::VariableFinalImpl::GetSortedList(TArray<TString>* lpdVariable
 	}
 	lpdVariables->Sort(AlphaAscendingSortProc);
 }
-// STUB: SHH 0x10f58f70 ?setstring@cvcolor@@UAEXABUTString@@@Z
+// cvcolor::setstring is defined in consolevariables.h.
 // FUNCTION: SHH 0x10f5a4e0 ?GetClientRect@TConsoleWindow@@UAEXPAUTRectangle@@@Z
 // FUNCTION: SHH 0x10f5a5c0 ?SetOffset@TConsoleWindow@@UAEXHH@Z
 // FUNCTION: SHH 0x10f5a5f0 ?SetStyle@TConsoleWindow@@UAEXI@Z
@@ -2933,7 +2933,7 @@ void TConsoleBase::VariableFinalImpl::GetSortedList(TArray<TString>* lpdVariable
 // FUNCTION: SHH 0x10f5f630 ?Allocate@?$TArray@UTDebugString@TConsole@@@@CAPAUTDebugString@TConsole@@H@Z
 // FUNCTION: SHH 0x10f5f680 ?Erase@?$TArray@UTWrapInfo@TTextWrap@TConsole@@@@QAEXPAUTWrapInfo@TTextWrap@TConsole@@0@Z
 // FUNCTION: SHH 0x10f5f780 ??$Add@PBUTWrapInfo@TTextWrap@TConsole@@@?$TArray@UTWrapInfo@TTextWrap@TConsole@@@@QAEXPBUTWrapInfo@TTextWrap@TConsole@@0@Z
-// STUB: SHH 0x10f5f7c0 ?Erase@?$TArray@UTTextWrap@TConsole@@@@QAEXPAUTTextWrap@TConsole@@0@Z
+// FUNCTION: SHH 0x10f5f7c0 ?Erase@?$TArray@UTTextWrap@TConsole@@@@QAEXPAUTTextWrap@TConsole@@0@Z
 // FUNCTION: SHH 0x10f5f8e0 ??$Move@PAUTTextWrap@TConsole@@PAU12@@opt@@YAXPAUTTextWrap@TConsole@@00@Z
 // FUNCTION: SHH 0x10f5f9b0 ?Erase@?$TArray@UTDebugString@TConsole@@@@QAEXPAUTDebugString@TConsole@@0@Z
 // FUNCTION: SHH 0x10f5fad0 ??$placement_new@UTDebugString@TConsole@@U12@@@YAPAUTDebugString@TConsole@@PAXABU01@@Z

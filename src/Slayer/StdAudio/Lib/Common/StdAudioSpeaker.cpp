@@ -134,12 +134,12 @@ StdAudio::StdAudioSpeaker::~StdAudioSpeaker() // FUNCTION: SHH 0x10c5d7b0
 		StdAudioMemory::Free(m_pMatListener);
 }
 
-StdAudio::SA_ERROR StdAudio::StdAudioSpeaker::SetListenerMatrix(const TMatrix4& matrix) // STUB: SHH 0x10c5d840
-{ // The retail matrix-copy expansion still needs recovery without changing existing callers.
+StdAudio::SA_ERROR StdAudio::StdAudioSpeaker::SetListenerMatrix(const TMatrix4& matrix) // FUNCTION: SHH 0x10c5d840
+{
 	TMatrix4 matInvertListener;
 	Matrix4Inverse(&matInvertListener, &matrix);
 	if (m_pMatListener)
-		*m_pMatListener = matInvertListener;
+		m_pMatListener->Set(matInvertListener);
 	return SA_ERROR_OK;
 }
 
@@ -184,30 +184,17 @@ StdAudio::SA_ERROR StdAudio::StdAudioSpeaker::CalculateEarCoefficientsFromAngle(
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-StdAudio::SA_ERROR StdAudio::StdAudioSpeaker::CreatePatchAndPlug(StdAudioString sBaseName, unsigned int nChannels, StdAudioPatchFloat** hpfNewPatch, StdAudioPlug** hpgNewPlug, StdAudioGroup* pInputPlugs) // STUB: SHH 0x10c5dac0
-{ // Switch layout and output patch and plug name-table relocations are unresolved.
+StdAudio::SA_ERROR StdAudio::StdAudioSpeaker::CreatePatchAndPlug(StdAudioString sBaseName, unsigned int nChannels, StdAudioPatchFloat** hpfNewPatch, StdAudioPlug** hpgNewPlug, StdAudioGroup* pInputPlugs) // FUNCTION: SHH 0x10c5dac0
+{
 	*hpfNewPatch = new StdAudioPatchFloat;
+
 	(*hpfNewPatch)->Lock();
 	(*hpfNewPatch)->m_bSerializeInContext = false;
 	(*hpfNewPatch)->SetName(SA_NAME_DEFAULT_OUTPUT_PATCHES[nChannels]);
 	(*hpfNewPatch)->Resize(nChannels * 1024);
 	(*hpfNewPatch)->m_MinorType.m_Intrinsic = SA_INTRINSIC_FLOAT;
 	(*hpfNewPatch)->m_MinorType.m_NumChannels = static_cast<unsigned char>(nChannels);
+
 	if (nChannels > 2)
 	{
 		(*hpfNewPatch)->SetInputAlignment(nChannels);
@@ -218,10 +205,9 @@ StdAudio::SA_ERROR StdAudio::StdAudioSpeaker::CreatePatchAndPlug(StdAudioString 
 	(*hpfNewPatch)->m_MinorType.m_BitsPerSample = 32;
 	(*hpfNewPatch)->m_MinorType.m_SampleRate = 44100;
 	(*hpfNewPatch)->Unlock();
+
 	switch (nChannels)
 	{
-	default:
-		STDAUDIO_DEBUG("Don't know that patch type during creation");
 	case 1:
 		(*hpfNewPatch)->SetID(0x10700);
 		break;
@@ -234,9 +220,12 @@ StdAudio::SA_ERROR StdAudio::StdAudioSpeaker::CreatePatchAndPlug(StdAudioString 
 	case 8:
 		(*hpfNewPatch)->SetID(0x10703);
 		break;
+	default:
+		STDAUDIO_DEBUG("Don't know that patch type during creation");
+		break;
 	}
-	InsertToPossessions((*hpfNewPatch)->m_Id);
 
+	InsertToPossessions((*hpfNewPatch)->m_Id);
 	*hpgNewPlug = new StdAudioPlug;
 	(*hpgNewPlug)->SetName(SA_NAME_DEFAULT_OUTPUT_PLUGS[nChannels]);
 	InsertToPossessions((*hpgNewPlug)->m_Id);
@@ -249,6 +238,17 @@ StdAudio::SA_ERROR StdAudio::StdAudioSpeaker::CreatePatchAndPlug(StdAudioString 
 	m_pInputPlugs->InsertLockless((*hpgNewPlug)->m_Id);
 	return SA_ERROR_OK;
 }
+
+
+
+
+
+
+
+
+
+
+
 
 
 
