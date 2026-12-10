@@ -1921,7 +1921,7 @@ struct TProperty_Group;
 // FUNCTION: SHH 0x100d6350 ?IsTypeOf@TProperty_GroupInterface@@UBE_NUTTypeInfoPrim@@@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100d63c0 ?GetParentTypeInfo@TProperty_GroupInterface@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x100d63f0 ?GetTypeName@TProperty_GroupInterface@@UAEPBDXZ // Property template or concrete property definition is pending.
-// STUB: SHH 0x100d6400 ?GetListLength@TProperty_GroupInterface@@UBEHQAX@Z // Property template or concrete property definition is pending.
+
 // FUNCTION: SHH 0x100d64e0 ?GetPropType@TProperty_GroupInterface@@UBEIXZ
 // FUNCTION: SHH 0x100d64f0 ?GetPropTypeName@TProperty_GroupInterface@@UBEPBDXZ
 // FUNCTION: SHH 0x100d6500 ?SetString@TProperty_GroupInterface@@UAEXABUTString@@QAXF@Z

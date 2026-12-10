@@ -400,6 +400,28 @@ inline bool TPropertyTemplateBase<TClass, TData, TBase, TValue>::IsEqualItem(voi
 	return GetValue(aPropertyDataPtr, nArrayIndex) == rtti_cast<TClass>(pProperty2)->GetValue(aPropertyDataPtr2, nArrayIndex);
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline int TProperty_GroupInterface::GetListLength(void* const aPropertyDataPtr) const // FUNCTION: SHH 0x100d6400
+{
+	ASSERTMSG(false, TString("TPropertyGroup - not a list!"));
+	return 0;
+}
+
 // A list of records, each edited as a group of child properties (tproperty.h:452).
 template <class T>
 struct TProperty_GroupList : public TPropertyTemplateBase<TProperty_GroupList<T>, T, TProperty_GroupInterface, T*>
@@ -465,28 +487,6 @@ struct TControllerItemInterface
 	static T* Constructor() { return new T; }
 	static void Destructor(void* pItem) { delete static_cast<T*>(pItem); }
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
