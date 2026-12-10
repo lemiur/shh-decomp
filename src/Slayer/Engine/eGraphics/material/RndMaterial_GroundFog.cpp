@@ -104,86 +104,86 @@ void TRndMaterial_GroundFog::LoadFromArchive(TArchive& archive, bool ignoreTextu
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TRndMaterial_GroundFog::Enable() // STUB: SHH 0x1109b430 // The hole projection matrix temporaries and shader uploads still differ.
+{
+	const TRndMode mode = TRndDriver::GetRenderMode();
+	EnableCommon(mode, 0, 1, 211, 94);
+
+	if (mode == RND_MODE_NORMAL && m_pTextures)
+	{
+		s_pLastTexture = m_pTextures[0].GetPtr();
+		SetTexture2D(0, m_pTextures[0].GetPtr(), m_pUAddressModes[0], m_pVAddressModes[0]);
+		SetTexture2D(1, m_pTextures[1].GetPtr(), m_pUAddressModes[1], m_pVAddressModes[1]);
+		SetTexture2D(2, m_pTextures[2].GetPtr(), m_pUAddressModes[2], m_pVAddressModes[2]);
+		SetTexture2D(3, m_pTextures[3].GetPtr(), RND_UVADDRESS_CLAMP, RND_UVADDRESS_CLAMP);
+
+		TRndTexture* pDepthMap = TRndDisplayManager::GetDefaultDepthBuffer();
+		TRndDriver::SetDepthTexture(4, pDepthMap, false);
+
+		TRndDriver::SetPixelShaderConstant(104, &m_diffuseMultiplier.r, 0, 1, 1);
+		float depthCoefficients[4];
+		TRndCameraState::GetDepthCoefficients(depthCoefficients[0], depthCoefficients[1], depthCoefficients[2], depthCoefficients[3]);
+		float invViewDistMaxAlpha[4];
+		invViewDistMaxAlpha[0] = 1.0 / m_maxViewDistance;
+		invViewDistMaxAlpha[1] = m_maxFogAlpha;
+		TRndDriver::SetPixelShaderConstant(105, invViewDistMaxAlpha, 0, 1, 1);
+		TRndDriver::SetPixelShaderConstant(106, depthCoefficients, 0, 1, 1);
+
+		float normalParallaxScreenScale[4];
+		normalParallaxScreenScale[0] = m_normalMapScale;
+		normalParallaxScreenScale[1] = m_parallaxScale;
+		normalParallaxScreenScale[2] = 1.0 / (static_cast<float>(pDepthMap->Width()) - 1.0);
+		normalParallaxScreenScale[3] = 1.0 / (static_cast<float>(pDepthMap->Height()) - 1.0);
+		TRndDriver::SetPixelShaderConstant(107, normalParallaxScreenScale, 0, 1, 1);
+
+		TMatrix4x4 transInvHole;
+		if (m_size > 0.0)
+		{
+			TMatrix4 holeMatrix;
+			Matrix4Construct(holeMatrix, 0.0f, m_rotation, 0.0f, TVector(0.0f, 0.0f, 0.0f));
+
+			TMatrix4x4 parallaxRotationHole;
+			parallaxRotationHole.rx = TVector4(holeMatrix.rx.x, holeMatrix.ry.x, holeMatrix.rz.x, holeMatrix.rl.x);
+			parallaxRotationHole.ry = TVector4(holeMatrix.rx.y, holeMatrix.ry.y, holeMatrix.rz.y, holeMatrix.rl.y);
+			parallaxRotationHole.rz = TVector4(holeMatrix.rx.z, holeMatrix.ry.z, holeMatrix.rz.z, holeMatrix.rl.z);
+			TRndDriver::SetPixelShaderConstant(112, &parallaxRotationHole.rx.x, 0, 1, 3);
+
+			holeMatrix.rl = TVector(m_x, 0.0f, m_y);
+			TMatrix4 holeInvMatrix;
+			Matrix4Inverse(&holeInvMatrix, &holeMatrix);
+
+			TMatrix4 textureProjectionMtx(true);
+			textureProjectionMtx.rx.x = 1.0 / m_size;
+			textureProjectionMtx.rz.z = -1.0 / m_size;
+			textureProjectionMtx.rl = TVector(0.5f, 0.0f, 0.5f);
+			holeInvMatrix = holeInvMatrix * textureProjectionMtx;
+
+			transInvHole.rx = TVector4(holeInvMatrix.rx.x, holeInvMatrix.ry.x, holeInvMatrix.rz.x, holeInvMatrix.rl.x);
+			transInvHole.ry = TVector4(holeInvMatrix.rx.y, holeInvMatrix.ry.y, holeInvMatrix.rz.y, holeInvMatrix.rl.y);
+			transInvHole.rz = TVector4(holeInvMatrix.rx.z, holeInvMatrix.ry.z, holeInvMatrix.rz.z, holeInvMatrix.rl.z);
+			transInvHole.rl.x = transInvHole.rl.y = transInvHole.rl.z = 0.0f;
+		}
+		else
+		{
+			transInvHole.Identity();
+		}
+		TRndDriver::SetPixelShaderConstant(108, &transInvHole.rx.x, 0, 1, 3);
+
+		float holeDepthEdge[4];
+		holeDepthEdge[0] = m_size > 0.0 ? m_heightFieldDepthScale : 0.0f;
+		holeDepthEdge[1] = m_edgeSofteningThreshold;
+		TRndDriver::SetPixelShaderConstant(116, holeDepthEdge, 0, 1, 1);
+	}
+	else
+	{
+		s_pLastTexture = 0;
+		TRndDriver::DisableTexture(0);
+		TRndDriver::DisableTexture(1);
+		TRndDriver::DisableTexture(2);
+		PrepareForShadowMappingRender(mode, 91, 92, 95, 195);
+		SetCommonDepthCoefficients(98);
+	}
+}
 
 
 
@@ -305,7 +305,7 @@ void TRndMaterial_GroundFog::Render(TRndRenderable* pRenderable) // FUNCTION: SH
 	ResetDebugHints(pRenderable);
 }
 
-// STUB: SHH 0x1109b430 ?Enable@TRndMaterial_GroundFog@@UAEXXZ // The fog-hole projection constants and depth sampler setup still need reconstruction.
+
 // FUNCTION: SHH 0x1109cc40 ??_ETRndMaterial_GroundFog@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x1109a500 static LoadMaterialShaders

@@ -1898,7 +1898,7 @@ void TRndMaterial::CommonRender(TRndRenderable* pRenderable, const unsigned int 
 
 
 
-void TRndMaterial::PrepareForLightmapping(const TRndRenderable* pRenderable, TRndRenderableType renderableType, bool& bUseLightmaps) // STUB: SHH 0x11064760 // The lightmap handle and texture setter reserve different stack slots.
+void TRndMaterial::PrepareForLightmapping(const TRndRenderable* pRenderable, TRndRenderableType renderableType, bool& bUseLightmaps) // STUB: SHH 0x11064760 // The lightmap texture path reserves eight fewer frame bytes.
 {
 	if (pRenderable->GetLightmappedSortFlag() && TRndDisplayManager::s_useLightmaps)
 	{
@@ -1910,9 +1910,9 @@ void TRndMaterial::PrepareForLightmapping(const TRndRenderable* pRenderable, TRn
 		}
 		else
 		{
-			const TRndStaticRenderable* pParent = pRenderable->m_pParent;
-			const TRndModel* pModel = static_cast<const TRndModel*>(pParent->m_pParent);
-			pLightmap = pModel->GetLightmap();
+			const TRndStaticRenderable* pParentRenderable = pRenderable->m_pParent;
+			const TRndModel* pParentModel = static_cast<const TRndModel*>(pParentRenderable->m_pParent);
+			pLightmap = pParentModel->GetLightmap();
 		}
 
 		if (pLightmap.IsResourceValid())
