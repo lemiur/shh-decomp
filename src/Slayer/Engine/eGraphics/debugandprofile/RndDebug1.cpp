@@ -12,74 +12,74 @@
 #include "../Helpers/Rnd2DPrim.h"
 #include "../Scene/RndScene.h"
 #include "../../../Standard/StdMathTrig.h"
-void TRndDebug::DrawLightFrustum(TRndLight* pLight, const TRGBA& debugCol) // STUB: SHH 0x11027da0 // The light frustum helpers and renderer state are incomplete.
+#include "../Helpers/RndFont.h"
+#include <stdio.h>
+void TRndDebug::DrawLightFrustum(TRndLight* pLight, const TRGBA& debugCol) // FUNCTION: SHH 0x11027da0
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (pLight->m_technique == RND_LIGHT_TECHNIQUE_PROJECTOR)
+	{
+		TRndProjectorLight* pProjector = static_cast<TRndProjectorLight*>(pLight);
+		TVector* frustumBox = pProjector->GetFrustumBox();
+		TArray<TVector> dPoint;
+		dPoint.Add(frustumBox[0]);
+		dPoint.Add(frustumBox[1]);
+		dPoint.Add(frustumBox[1]);
+		dPoint.Add(frustumBox[2]);
+		dPoint.Add(frustumBox[2]);
+		dPoint.Add(frustumBox[3]);
+		dPoint.Add(frustumBox[3]);
+		dPoint.Add(frustumBox[0]);
+		dPoint.Add(frustumBox[4]);
+		dPoint.Add(frustumBox[5]);
+		dPoint.Add(frustumBox[5]);
+		dPoint.Add(frustumBox[6]);
+		dPoint.Add(frustumBox[6]);
+		dPoint.Add(frustumBox[7]);
+		dPoint.Add(frustumBox[7]);
+		dPoint.Add(frustumBox[4]);
+		dPoint.Add(frustumBox[0]);
+		dPoint.Add(frustumBox[4]);
+		dPoint.Add(frustumBox[1]);
+		dPoint.Add(frustumBox[5]);
+		dPoint.Add(frustumBox[2]);
+		dPoint.Add(frustumBox[6]);
+		dPoint.Add(frustumBox[3]);
+		dPoint.Add(frustumBox[7]);
+
+		if (pLight->m_flags & (RND_LIGHT_FLAG_SUNLIGHT | RND_LIGHT_FLAG_SUNLIGHT_ATLASTECH))
+			TRnd3DPrim::List(dPoint, CONTEXTPRIM_LINELIST, TRGBA(1.0f, 1.0f, 0.5f, 0.1f), 0.5f, false, -1);
+		else if (pLight->m_flags & (RND_LIGHT_FLAG_SHADOWMAP_CONTAINS_STATIC | RND_LIGHT_FLAG_SHADOWMAP_CONTAINS_DYNAMIC))
+			TRnd3DPrim::List(dPoint, CONTEXTPRIM_LINELIST, debugCol, 0.5f, false, -1);
+		else
+			TRnd3DPrim::List(dPoint, CONTEXTPRIM_LINELIST, TRGBA(1.0f, 0.0f, 0.5f, 0.0f), 0.5f, false, -1);
+	}
+	else
+	{
+		TRndPixelLight* pPixelLight = static_cast<TRndPixelLight*>(pLight);
+		const TRndColor& lightCol = pPixelLight->GetColor();
+		bool bIsCharacterOnly = ((pPixelLight->m_flags & RND_LIGHT_FLAG_AFFECTSCHARACTERS) == RND_LIGHT_FLAG_AFFECTSCHARACTERS) ? 1 : 0;
+		TRGBA colSpot;
+		TRGBA colOmni;
+		if (bIsCharacterOnly)
+		{
+			colOmni = TRGBA(1.0f, 0.0f, 0.0f, 1.0f);
+			colSpot = TRGBA(1.0f, 0.0f, 0.5f, 1.0f);
+		}
+		else
+		{
+			colOmni = TRGBA(1.0f, 1.0f, 0.0f, 1.0f);
+			colSpot = TRGBA(1.0f, lightCol.r, lightCol.g, lightCol.b);
+		}
+		if (pPixelLight->m_type == RND_LIGHT_OMNI)
+			DrawBoundSphere(pPixelLight->GetFrustumHull(false).m_bound, colOmni);
+		if (pPixelLight->m_type == RND_LIGHT_SPOT)
+		{
+			TRGBA rgbaInner(1.0f, colSpot.r, colSpot.g, colSpot.b);
+			TRGBA rgbaOuter(1.0f, colSpot.r * 0.5, colSpot.g * 0.5, colSpot.b * 0.5);
+			DrawSpotVertexLight(reinterpret_cast<const TRndVertexLight*>(pPixelLight), pPixelLight->m_innerAngle * double(float(180.0 / 3.14159265358979323846)), rgbaInner);
+			DrawSpotVertexLight(reinterpret_cast<const TRndVertexLight*>(pPixelLight), pPixelLight->GetFOV() * double(float(180.0 / 3.14159265358979323846)), rgbaOuter);
+		}
+	}
 
 
 
@@ -99,51 +99,52 @@ void TRndDebug::DrawLightFrustum(TRndLight* pLight, const TRGBA& debugCol) // ST
 }
 
 
-void TRndDebug::DrawLightName(TRndCamera* pCamera, TRndLight* pLight, const TRGBA& debugCol) // STUB: SHH 0x11028450 // The camera projection and light-name display calls are incomplete.
+void TRndDebug::DrawLightName(TRndCamera* pCamera, TRndLight* pLight, const TRGBA& debugCol) // FUNCTION: SHH 0x11028450
 {
+	const TRndColor& lightCol = pLight->GetColor();
+	TVector position;
+	TRGBA col;
 
+	if (pLight->m_technique == RND_LIGHT_TECHNIQUE_PROJECTOR)
+	{
+		TRndProjectorLight* pProjector = static_cast<TRndProjectorLight*>(pLight);
+		if (pLight->m_flags & (RND_LIGHT_FLAG_SUNLIGHT | RND_LIGHT_FLAG_SUNLIGHT_ATLASTECH))
+			col = TRGBA(0.7f, 1.0f, 0.5f, 0.1f);
+		else if (pLight->m_flags & (RND_LIGHT_FLAG_SHADOWMAP_CONTAINS_STATIC | RND_LIGHT_FLAG_SHADOWMAP_CONTAINS_DYNAMIC))
+			col = TRGBA(0.7f, debugCol.r, debugCol.g, debugCol.b);
+		else
+			col = TRGBA(0.7f, 0.0f, 0.5f, 0.0f);
 
+		position = pProjector->GetMatrix().rl + pProjector->GetMatrix().rz * pProjector->GetNearClip();
+	}
+	else
+	{
+		TRndPixelLight* pPixelLight = static_cast<TRndPixelLight*>(pLight);
+		TRGBA colOmni;
+		TRGBA colSpot;
+		const bool bIsCharacterOnly = ((pPixelLight->m_flags & RND_LIGHT_FLAG_AFFECTSCHARACTERS) == RND_LIGHT_FLAG_AFFECTSCHARACTERS) ? 1 : 0;
+		if (bIsCharacterOnly)
+		{
+			colOmni = TRGBA(0.7f, 0.0f, 0.0f, 1.0f);
+			colSpot = TRGBA(0.7f, 0.0f, 0.5f, 1.0f);
+		}
+		else
+		{
+			colOmni = TRGBA(0.7f, 1.0f, 0.0f, 1.0f);
+			colSpot = TRGBA(0.7f, 0.5f, 0.5f, 0.5f);
+		}
+		if (pPixelLight->m_type == RND_LIGHT_OMNI)
+			col = colOmni;
+		else
+			col = colSpot;
 
+		position = pPixelLight->GetPosition();
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	char lightColorDetails[32];
+	const char* pLightDetails[2] = { pLight->m_pName, lightColorDetails };
+	sprintf(lightColorDetails, "( %2.2f, %2.2f, %2.2f )", lightCol.r, lightCol.g, lightCol.b);
+	TRndFont::DebugText3D(pCamera, 2, pLightDetails, position, col);
 
 
 
@@ -253,11 +254,12 @@ void TRndDebug::DrawVertexLight(const TRndVertexLight* pRndVertexLight) // FUNCT
 	}
 }
 
+static inline TVector CrossLookAtAxes(const TVector& lhs, const TVector& rhs)
+{
+	return lhs % rhs;
+}
 
-
-
-
-void TRndDebug::GetLookAtMatrix(const TVector& vPos, const TVector& vDir, TMatrix4& tmDst) // STUB: SHH 0x11028d30 // 492/502B: operator% return copy reads [eax] instead of [esp+0x70].
+void TRndDebug::GetLookAtMatrix(const TVector& vPos, const TVector& vDir, TMatrix4& tmDst) // FUNCTION: SHH 0x11028d30
 {
 	TVector vY;
 	if (MAbs(vDir.y) >= 0.99999f)
@@ -269,9 +271,9 @@ void TRndDebug::GetLookAtMatrix(const TVector& vPos, const TVector& vDir, TMatri
 		vY.Set(0.0f, 1.0f, 0.0f);
 	}
 	TVector vX;
-	vX = vY % vDir;
+	vX = CrossLookAtAxes(vY, vDir);
 	vX.Normalize();
-	vY = vDir % vX;
+	vY = CrossLookAtAxes(vDir, vX);
 	tmDst = TMatrix4(vX, vY, vDir, vPos);
 }
 

@@ -80,7 +80,12 @@ bool TDialogueEvent::IsEventMoreRecent(const TDialogueEvent* newEvent, const TDi
 }
 
 
-void TDialogueEvent::QueryEvent(int index, float startTime, float currentTime, float delta, TDialogueEngine& engine) // STUB: SHH 0x1011e300 // Blocked by MathMin<T,U> in StdMathInclude.h using if(t1<u2) instead of (t1<=u2)?t1:u2.
+static inline int ClampStartWord(unsigned short startAfterWord, int lastWord)
+{
+	return startAfterWord <= lastWord ? startAfterWord : lastWord;
+}
+
+void TDialogueEvent::QueryEvent(int index, float startTime, float currentTime, float delta, TDialogueEngine& engine) // FUNCTION: SHH 0x1011e300
 {
 	float elapsed = currentTime - startTime;
 
@@ -98,7 +103,7 @@ void TDialogueEvent::QueryEvent(int index, float startTime, float currentTime, f
 
 			if (pPhonemeData && pPhonemeData->GetWordCount() > 0)
 			{
-				unsigned short startAfterWord = MathMin(static_cast<unsigned short>(m_startAfterWord), pPhonemeData->GetWordCount() - 1);
+				unsigned short startAfterWord = ClampStartWord(static_cast<unsigned short>(m_startAfterWord), pPhonemeData->GetWordCount() - 1);
 				TPhonemeWord* word = pPhonemeData->GetWord(startAfterWord);
 				m_startTime = MathMin(static_cast<float>(word->GetStartTime() + 1.0), word->GetFinishTime());
 			}
@@ -118,7 +123,7 @@ void TDialogueEvent::QueryEvent(int index, float startTime, float currentTime, f
 
 				if (!engine.m_bSkipping)
 				{
-					const char* szRef = *engine.Lines[index].GetLocalizedText().ASCIIString();
+					const char* szRef = engine.Lines[index].GetLocalizedText().ASCIIString().GetBufPtr();
 					g_feedbackEngine.Add(TFeedbackEngine::E_FB_ERROR, "  ", TString((char*)"Unable to find word index '%d' in phoneme data (text reference '%s'), estimating event start time at %.2f seconds.", m_startAfterWord, szRef ? szRef : "Unknown", m_startTime));
 				}
 			}
@@ -148,9 +153,6 @@ void TDialogueEvent::QueryEvent(int index, float startTime, float currentTime, f
 
 
 
-
-
-
 				ASSERTMSG(m_index >= 0 && m_index < engine.DialogueDirections.m_cameraDirections.Length(), TErrorString("Camera direction index %d out of bounds!", m_index));
 				const TCameraDirection& CD = engine.DialogueDirections.m_cameraDirections[m_index];
 				if (&CD != engine.CurrentCameraDirection)
@@ -160,6 +162,7 @@ void TDialogueEvent::QueryEvent(int index, float startTime, float currentTime, f
 					CD.Activate(m_tag, engine);
 				}
 				engine.CurrentCameraFocusTag = m_tag;
+				break;
 			}
 			break;
 
@@ -211,9 +214,6 @@ void TDialogueEvent::QueryEvent(int index, float startTime, float currentTime, f
 		}
 	}
 }
-
-
-
 
 
 

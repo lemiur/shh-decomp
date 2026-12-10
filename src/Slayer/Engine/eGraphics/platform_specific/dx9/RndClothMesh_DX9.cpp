@@ -1,7 +1,7 @@
 #include "../../Geometry/RndClothMesh.h"
 #include "../../Geometry/RndVtxFormat.h"
 #include <math.h>
-
+#include "../../../../Standard/StdMem_Helper.h"
 
 
 
@@ -2107,191 +2107,191 @@ void TRndClothMesh::ApplyStiffConstraints() // FUNCTION: SHH 0x11162680
 
 
 
-void TRndClothMesh::UpdateRenderData(bool bNormalizeNormals) // STUB: SHH 0x11162c20
+static unsigned int PackNormal(const TRndClothMeshVector* pVec);
+
+void TRndClothMesh::UpdateRenderData(bool bNormalizeNormals) // FUNCTION: SHH 0x11162c20
 {
-	// Pending the PC SIMD implementation of this cloth operation.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	MemSet(m_pNormals, 0, m_numOfVertices * sizeof(TRndClothMeshVector));
+	MemSet(m_pTangents, 0, m_numOfVertices * sizeof(TRndClothMeshVector));
+	MemSet(m_pBitangents, 0, m_numOfVertices * sizeof(TRndClothMeshVector));
+
+	for (unsigned int i = 0; i < m_numOfRenderTriangles; ++i)
+	{
+		const TRndClothMeshRenderTriangle* pTriangle = &m_pRenderTriangles[i];
+		TRndClothMeshVector vNormal;
+		TRndClothMeshVector vTangent;
+		TRndClothMeshVector vBitangent;
+		unsigned int i0 = pTriangle->m_indices[0];
+		unsigned int i1 = pTriangle->m_indices[1];
+		unsigned int i2 = pTriangle->m_indices[2];
+
+		const TRndClothMeshVector* pSimVert0 = &m_pNewPositions[i0];
+		const TRndClothMeshVector* pSimVert1 = &m_pNewPositions[i1];
+		const TRndClothMeshVector* pSimVert2 = &m_pNewPositions[i2];
+		const TRndClothMeshRenderVertexUV* pUV0 = &m_pRenderVertexUVs[i0];
+		const TRndClothMeshRenderVertexUV* pUV1 = &m_pRenderVertexUVs[i1];
+		const TRndClothMeshRenderVertexUV* pUV2 = &m_pRenderVertexUVs[i2];
+
+		TRndClothMeshVector vDelta1 = *pSimVert1 - *pSimVert0;
+		TRndClothMeshVector vDelta2 = *pSimVert2 - *pSimVert0;
+		vNormal = TRndClothMeshVector(vDelta2 % vDelta1);
+
+		float s1 = double(pUV0->m_s) - pUV1->m_s;
+		float t1 = double(pUV0->m_t) - pUV1->m_t;
+		float s2 = double(pUV0->m_s) - pUV2->m_s;
+		float t2 = double(pUV0->m_t) - pUV2->m_t;
+		float scale = 1.0 / (double(s1) * t2 - double(s2) * t1);
+
+		vTangent.x = (double(t2) * vDelta1.x + double(-t1) * vDelta2.x) * scale;
+		vTangent.y = (double(t2) * vDelta1.y + double(-t1) * vDelta2.y) * scale;
+		vTangent.z = -(double(t2) * vDelta1.z + double(-t1) * vDelta2.z) * scale;
+		vBitangent.x = (double(-s2) * vDelta1.x + double(s1) * vDelta2.x) * scale;
+		vBitangent.y = (double(-s2) * vDelta1.y + double(s1) * vDelta2.y) * scale;
+		vBitangent.z = -(double(-s2) * vDelta1.z + double(s1) * vDelta2.z) * scale;
+
+		m_pNormals[i0] += vNormal;
+		m_pNormals[i1] += vNormal;
+		m_pNormals[i2] += vNormal;
+		m_pTangents[i0] += vTangent;
+		m_pTangents[i1] += vTangent;
+		m_pTangents[i2] += vTangent;
+		m_pBitangents[i0] += vBitangent;
+		m_pBitangents[i1] += vBitangent;
+		m_pBitangents[i2] += vBitangent;
+	}
+
+	// The PC renderer always normalizes the tangent frame, irrespective of bNormalizeNormals.
+	TRndClothMeshVector* pSimVertBuffer = m_pNewPositions;
+	for (unsigned int i = 0; i < m_numOfVertices; ++i)
+	{
+		m_pNormals[i].Normalize();
+		m_pTangents[i].Normalize();
+		m_pBitangents[i].Normalize();
+		pSimVertBuffer->pad = static_cast<float>(PackNormal(&m_pNormals[i]));
+		++pSimVertBuffer;
+	}
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

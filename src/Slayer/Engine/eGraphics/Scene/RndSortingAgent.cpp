@@ -3,6 +3,7 @@
 #include "../Geometry/RndMesh.h"
 #include "../material/RndMaterial.h"
 #include <d3d9.h>
+#include "../../../Standard/StdMem_Track.h"
 #include <new>
 
 struct TRndSortNode
@@ -36,10 +37,56 @@ static unsigned int s_refCounter;
 static TRndSortBand** s_ppNode;
 // GLOBAL: SHH 0x11e57ca4
 static TRndSortBand* s_sortingBands;
+static TRndSortBand* s_pCurrentSortBand; // GLOBAL: SHH 0x11e57ca8
+static TRndDepthNode* s_pCurrentDepthNode; // GLOBAL: SHH 0x11e57cac
 #include "../VisualHints/RndVisualHint_AddLight.h"
 #include "RndLight.h"
+#include "../system/RndCameraState.h"
+#include "../../../Standard/StdSimple.h"
+
+static unsigned char s_sortingGroupBias[RND_MATERIAL_SORTGROUP_NUMTYPES]; // GLOBAL: SHH 0x11e57864
+static TRndSortBand* s_sortingGroupBand[RND_MATERIAL_SORTGROUP_MAXNUMTYPES + 1]; // GLOBAL: SHH 0x11e57888
+struct TRndSortingGroupMask
+{
+	unsigned int m_mask[8];
+	void Clear()
+	{
+		for (unsigned int j = 0; j < sizeof(m_mask) / sizeof(m_mask[0]); ++j)
+			m_mask[j] = 0;
+	}
+	unsigned int TestBit(unsigned char bit) const
+	{
+		int index = bit >> 5;
+		int shift = bit - index * 32;
+		return m_mask[index] & (1u << shift);
+	}
+	void SetBit(unsigned char bit)
+	{
+		int index = bit >> 5;
+		int shift = bit - index * 32;
+		m_mask[index] |= 1u << shift;
+	}
+};
+static TRndSortingGroupMask s_usedSortingGroups; // GLOBAL: SHH 0x11e57de8
+
+inline void TRndSortBand::Init(unsigned int bias)
+{
+	m_bias = bias;
+	m_pNodes = 0;
+	m_ppNodes = &m_pNodes;
+}
+inline TRndSortNodeBias::TRndSortNodeBias(float val)
+{
+	value = val * 8.0;
+	value += 8388608.0;
+	data -= 0x4a800000;
+}
+inline void TRndSortNodeBias::operator+=(unsigned char group)
+{
+	data += static_cast<unsigned int>(group) << 24;
+}
 static unsigned int s_lightReceiverFlag;
-static unsigned int s_activeLightReceiverFlag;
+static unsigned int s_activeLightReceiverFlag; // GLOBAL: SHH 0x11e57c88
 
 struct TRndConcatenatedGeometry : public TRndGeometry
 {
@@ -104,177 +151,177 @@ void TRndSortNodeCategorized::Init(TRndMaterial* pMaterial) // FUNCTION: SHH 0x1
 	m_pMaterial = pLink;
 	m_pNext = 0;
 
-
-
-
-
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-TRndSortingAgent::TRndSortingAgent() // STUB: SHH 0x111393f0 // The original geometry batch, material ordering, or render-list dispatch path is incomplete.
+struct TRndSortNodeShader
 {
+	TRndSortNodeCategorized* m_pNode;
+	TRndSortNodeCategorized** m_ppNode;
+	void Clear() { m_pNode = 0; m_ppNode = &m_pNode; }
+};
+static TRndSortNodeShader s_shaderGroups[RND_MATERIAL_NUMTYPES]; // GLOBAL: SHH 0x11e57cc0
+static unsigned int s_numFadeNodes; // GLOBAL: SHH 0x11e57c98
+static unsigned int s_defaultLightingFlags; // GLOBAL: SHH 0x11e57860
+unsigned int TRndSortingAgent::s_maxSortingNodes; // GLOBAL: SHH 0x11e57c8c
+TRndSortingAgent::TRndSortingAgent() // FUNCTION: SHH 0x111393f0
+{
+	InitLists(RND_SORTINPUTLIST_MAX, RND_SORTLIST_MAX, RND_NUM_RENDERPASSES);
+	m_exclusionFlags = 0;
+	m_lightCameraFlags = 0;
+	m_pCurrentLight = 0;
+	if (!s_refCounter)
+	{
+		ASSERTMSG(s_maxSortingNodes > 0, "Number of sorting nodes not set!");
+		s_ppNode = new TRndSortBand*[s_maxSortingNodes];
+		s_sortingBands = new TRndSortBand[s_maxSortingNodes];
+		s_pNode = new TRndDepthNode[s_maxSortingNodes];
+		s_pFadeNode = new TRndSortNode[s_maxSortingNodes];
+		s_numFadeNodes = 0;
+		s_activeLightReceiverFlag = 0;
+		s_defaultLightingFlags = 0;
+		for (unsigned int i = 0; i < RND_MATERIAL_NUMTYPES; ++i)
+			s_shaderGroups[i].Clear();
 
+		s_sortingGroupBias[RND_MATERIAL_SORTGROUP_SKYBOX_TRANSPARENT0] = 255;
+		s_sortingGroupBias[RND_MATERIAL_SORTGROUP_SKYBOX_TRANSPARENT1] = 254;
+		s_sortingGroupBias[RND_MATERIAL_SORTGROUP_SKYBOX_TRANSPARENT2] = 253;
+		s_sortingGroupBias[RND_MATERIAL_SORTGROUP_SKYBOX_TRANSPARENT3] = 252;
+		s_sortingGroupBias[RND_MATERIAL_SORTGROUP_SKYBOX_TRANSPARENT4] = 251;
+		s_sortingGroupBias[RND_MATERIAL_SORTGROUP_SKYBOX_TRANSPARENT5] = 250;
+		s_sortingGroupBias[RND_MATERIAL_SORTGROUP_SKYBOX_TRANSPARENT6] = 249;
+		s_sortingGroupBias[RND_MATERIAL_SORTGROUP_SKYBOX_TRANSPARENT7] = 248;
 
+		s_sortingGroupBias[RND_MATERIAL_SORTGROUP_SKYBOX_TRANSPARENT] = 248;
 
+		s_sortingGroupBias[RND_MATERIAL_SORTGROUP_DECAL0] = 200;
+		s_sortingGroupBias[RND_MATERIAL_SORTGROUP_DECAL1] = 199;
+		s_sortingGroupBias[RND_MATERIAL_SORTGROUP_DECAL2] = 198;
+		s_sortingGroupBias[RND_MATERIAL_SORTGROUP_DECAL3] = 197;
+		s_sortingGroupBias[RND_MATERIAL_SORTGROUP_DECAL4] = 196;
+		s_sortingGroupBias[RND_MATERIAL_SORTGROUP_DECAL5] = 195;
+		s_sortingGroupBias[RND_MATERIAL_SORTGROUP_DECAL6] = 194;
+		s_sortingGroupBias[RND_MATERIAL_SORTGROUP_DECAL7] = 193;
 
+		s_sortingGroupBias[RND_MATERIAL_SORTGROUP_DEFAULT] = 128;
+		s_sortingGroupBias[RND_MATERIAL_SORTGROUP_HAIR0] = 128;
+		s_sortingGroupBias[RND_MATERIAL_SORTGROUP_HAIR1] = 128;
+		s_sortingGroupBias[RND_MATERIAL_SORTGROUP_HAIR2] = 128;
+		s_sortingGroupBias[RND_MATERIAL_SORTGROUP_HAIR3] = 128;
+		s_sortingGroupBias[RND_MATERIAL_SORTGROUP_HAIR4] = 128;
+		s_sortingGroupBias[RND_MATERIAL_SORTGROUP_HAIR5] = 128;
+		s_sortingGroupBias[RND_MATERIAL_SORTGROUP_HAIR6] = 128;
+		s_sortingGroupBias[RND_MATERIAL_SORTGROUP_HAIR7] = 128;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		s_sortingGroupBias[RND_MATERIAL_SORTGROUP_OVERLAY0] = 127;
+		s_sortingGroupBias[RND_MATERIAL_SORTGROUP_OVERLAY1] = 126;
+		s_sortingGroupBias[RND_MATERIAL_SORTGROUP_OVERLAY2] = 125;
+		s_sortingGroupBias[RND_MATERIAL_SORTGROUP_OVERLAY3] = 124;
+		s_sortingGroupBias[RND_MATERIAL_SORTGROUP_OVERLAY4] = 123;
+		s_sortingGroupBias[RND_MATERIAL_SORTGROUP_OVERLAY5] = 122;
+		s_sortingGroupBias[RND_MATERIAL_SORTGROUP_OVERLAY6] = 121;
+		s_sortingGroupBias[RND_MATERIAL_SORTGROUP_OVERLAY7] = 120;
+	}
+	++s_refCounter;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 TRndSortingAgent::~TRndSortingAgent() // FUNCTION: SHH 0x111397b0
@@ -290,151 +337,152 @@ TRndSortingAgent::~TRndSortingAgent() // FUNCTION: SHH 0x111397b0
 }
 
 
-void TRndSortingAgent::SortTransparencies() // STUB: SHH 0x11139840 // The original geometry batch, material ordering, or render-list dispatch path is incomplete.
+void TRndSortingAgent::SortTransparencies() // FUNCTION: SHH 0x11139840
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (!m_pCurrentLight)
+	{
+		if (m_executionHintFlags & RND_EXEC_COLOR)
+		{
+			TRndSortBand* pNode = s_sortingBands;
+			unsigned int numLinks = s_pCurrentSortBand - s_sortingBands;
+			unsigned int numAdded = 0;
+			while (numLinks--)
+			{
+				if (numAdded)
+				{
+					unsigned int value = pNode->m_bias;
+					int insertIndex = -1;
+					int lowerIndex = 0;
+					int upperIndex = numAdded - 1;
+					unsigned int lowerVal = s_ppNode[0]->m_bias;
+					unsigned int upperVal = s_ppNode[upperIndex]->m_bias;
+					if (lowerVal == value)
+						insertIndex = 0;
+					else if (upperVal == value)
+						insertIndex = upperIndex;
+
+					if (insertIndex == -1 && upperVal < value && value < lowerVal)
+					{
+						while (upperIndex > lowerIndex + 1)
+						{
+							int middleIndex = (upperIndex + lowerIndex) >> 1;
+							unsigned int middleVal = s_ppNode[middleIndex]->m_bias;
+							if (middleVal == value)
+							{
+								insertIndex = middleIndex;
+								break;
+							}
+							else if (middleVal < value)
+								upperIndex = middleIndex;
+							else
+								lowerIndex = middleIndex;
+						}
+
+						if (insertIndex == -1)
+						{
+							lowerVal = s_ppNode[lowerIndex]->m_bias;
+							upperVal = s_ppNode[upperIndex]->m_bias;
+							if (lowerVal == value)
+								insertIndex = lowerIndex;
+							else if (upperVal == value)
+								insertIndex = upperIndex;
+						}
+					}
+
+					if (insertIndex == -1)
+					{
+						if (value > lowerVal)
+							insertIndex = lowerIndex;
+						else if (value > upperVal)
+							insertIndex = upperIndex;
+						else
+							insertIndex = upperIndex + 1;
+					}
+
+					TRndSortBand** ppNode = &s_ppNode[numAdded];
+					TRndSortBand** ppInsertNode = &s_ppNode[insertIndex];
+					while (ppNode > ppInsertNode)
+					{
+						TRndSortBand** ppNodeNext = ppNode - 1;
+						*ppNode = *ppNodeNext;
+						ppNode = ppNodeNext;
+					}
+					*ppInsertNode = pNode;
+				}
+				else
+					s_ppNode[0] = pNode;
+
+				++pNode;
+				++numAdded;
+			}
+
+			TRndSortBand** ppNode = s_ppNode;
+			TRndLightBatch* pLastLightBatch = 0;
+			TRndMaterial* pLastMaterial = 0;
+			TRndSceneList* pLastRenderList = 0;
+			while (numAdded--)
+			{
+				TRndSortBand* pNode = *ppNode;
+				TRndDepthNode* pRenderable = pNode->m_pNodes;
+				while (pRenderable)
+				{
+					TRndSceneList* pRenderList = pRenderable->m_pRenderList;
+					TRndLightBatch* pLightBatch = pRenderable->m_pCurrentLightBatch;
+					TRndMaterial* pMaterial = pRenderable->m_pMaterial;
+					if (pRenderList != pLastRenderList)
+					{
+						pLastRenderList = pRenderList;
+						pLastLightBatch = 0;
+						pLastMaterial = 0;
+					}
+					if (pLightBatch && pLightBatch != pLastLightBatch)
+					{
+						pLastLightBatch = pLightBatch;
+						pRenderList->m_renderableList.CreateAndAddLink(pLightBatch, RND_SCENELINK_LIGHT_BATCH);
+					}
+					if (pMaterial != pLastMaterial)
+					{
+						pLastMaterial = pMaterial;
+						pRenderList->m_renderableList.CreateAndAddLink(pMaterial, RND_SCENELINK_MATERIAL);
+					}
+					pRenderList->AddRenderable(pRenderable->m_pRenderable, 1);
+					pRenderable = pRenderable->m_pNext;
+				}
+				++ppNode;
+			}
+		}
+		else
+		{
+			TRndDepthNode* pTransNode = s_pNode;
+			TRndLightBatch* pLastLightBatch = 0;
+			TRndMaterial* pLastMaterial = 0;
+			TRndSceneList* pLastRenderList = 0;
+			while (pTransNode < s_pCurrentDepthNode)
+			{
+				TRndSceneList* pRenderList = pTransNode->m_pRenderList;
+				TRndLightBatch* pLightBatch = pTransNode->m_pCurrentLightBatch;
+				TRndMaterial* pMaterial = pTransNode->m_pMaterial;
+				if (pRenderList != pLastRenderList)
+				{
+					pLastRenderList = pRenderList;
+					pLastLightBatch = 0;
+					pLastMaterial = 0;
+				}
+				if (pLightBatch && pLightBatch != pLastLightBatch)
+				{
+					pLastLightBatch = pLightBatch;
+					pRenderList->m_renderableList.CreateAndAddLink(pLightBatch, RND_SCENELINK_LIGHT_BATCH);
+				}
+				if (pMaterial != pLastMaterial)
+				{
+					pLastMaterial = pMaterial;
+					pRenderList->m_renderableList.CreateAndAddLink(pMaterial, RND_SCENELINK_MATERIAL);
+				}
+				pRenderList->AddRenderable(pTransNode->m_pRenderable, 1);
+				++pTransNode;
+			}
+		}
+	}
 
 
 
@@ -926,121 +974,116 @@ void TRndSortingAgent::ProcessConcatenatedGeometry(TRndMaterial* pMaterial, TRnd
 
 
 
-void TRndSortingAgent::ProcessGeometry(TRndMaterial* pMaterial, TRndRenderable* pRenderable, TRndSortNodeBias, TRndSceneList*, TRndSceneList*, unsigned int) // STUB: SHH 0x1113eb20 // The original geometry batch, material ordering, or render-list dispatch path is incomplete.
+void TRndSortingAgent::ProcessGeometry(TRndMaterial* pMaterial, TRndRenderable* pRenderable, TRndSortNodeBias depth, TRndSceneList* pRenderListOpaque, TRndSceneList* pRenderListTranslucent, unsigned int sortingHint) // FUNCTION: SHH 0x1113eb20
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (!pMaterial->PreProcessVisualHints(pRenderable))
+		return;
+
+	if (sortingHint & 4)
+	{
+		if (pMaterial->m_shadowmapCastEnable)
+		{
+			if (!pMaterial->m_shadowmapAlphaTestMode)
+			{
+				if (m_pCurrentLightBatch)
+					m_pCurrentLightBatch->AddRenderable(pRenderListOpaque, pMaterial, pRenderable);
+				else
+				{
+					pRenderListOpaque->m_renderableList.CreateAndAddLink(pMaterial, RND_SCENELINK_MATERIAL);
+					pRenderListOpaque->AddRenderable(pRenderable, 1);
+				}
+			}
+			else
+			{
+				pRenderListTranslucent->m_renderableList.CreateAndAddLink(pMaterial, RND_SCENELINK_MATERIAL);
+				pRenderListTranslucent->AddRenderable(pRenderable, 1);
+			}
+		}
+		return;
+	}
+
+	if (pRenderable->IsOpaque())
+	{
+		if (!(sortingHint & 0x80))
+		{
+			if (m_pCurrentLightBatch)
+				m_pCurrentLightBatch->AddRenderable(pRenderListOpaque, pMaterial, pRenderable);
+			else
+			{
+				pRenderListOpaque->m_renderableList.CreateAndAddLink(pMaterial, RND_SCENELINK_MATERIAL);
+				pRenderListOpaque->AddRenderable(pRenderable, 1);
+			}
+		}
+		return;
+	}
+
+	if (!(sortingHint & 0x100))
+	{
+		if (sortingHint & 2)
+		{
+			unsigned char currentSortingGroup = s_sortingGroupBias[pMaterial->m_sortingGroup];
+			bool bNeedsNode = true;
+			TRndSortBand* pBand;
+			if (!s_usedSortingGroups.TestBit(currentSortingGroup))
+			{
+				s_usedSortingGroups.SetBit(currentSortingGroup);
+				if (static_cast<unsigned int>(s_pCurrentSortBand - s_sortingBands) < s_maxSortingNodes)
+				{
+					depth += currentSortingGroup;
+					pBand = s_pCurrentSortBand;
+					pBand->Init(depth.data);
+					++s_pCurrentSortBand;
+					s_sortingGroupBand[currentSortingGroup] = pBand;
+				}
+				else
+				{
+					bNeedsNode = false;
+					static bool bWarnedOnce = false;
+					if (!bWarnedOnce)
+					{
+						bWarnedOnce = true;
+						TErrorString message("Too many transparency bands!");
+						++g_numEngineWarnings;
+						IStandard->base.pWarning(WARNING_MiscArt, message.GetBuffer());
+					}
+				}
+			}
+			else
+				pBand = s_sortingGroupBand[currentSortingGroup];
+
+			if (bNeedsNode && static_cast<unsigned int>(s_pCurrentDepthNode - s_pNode) < s_maxSortingNodes)
+			{
+				*pBand->m_ppNodes = s_pCurrentDepthNode;
+				pBand->m_ppNodes = &s_pCurrentDepthNode->m_pNext;
+				s_pCurrentDepthNode->m_pCurrentLightBatch = m_pCurrentLightBatch;
+				s_pCurrentDepthNode->m_pMaterial = pMaterial;
+				s_pCurrentDepthNode->m_pRenderable = pRenderable;
+				s_pCurrentDepthNode->m_pRenderList = pRenderListTranslucent;
+				s_pCurrentDepthNode->m_pNext = 0;
+				++s_pCurrentDepthNode;
+			}
+			else
+			{
+				static bool bWarnedOnce = false;
+				if (!bWarnedOnce)
+				{
+					bWarnedOnce = true;
+					TErrorString message("Too many transparencies. We've run out of sorting nodes!");
+					++g_numEngineWarnings;
+					IStandard->base.pWarning(WARNING_MiscArt, message.GetBuffer());
+				}
+			}
+		}
+		else if (static_cast<unsigned int>(s_pCurrentDepthNode - s_pNode) < s_maxSortingNodes)
+		{
+			s_pCurrentDepthNode->m_pCurrentLightBatch = m_pCurrentLightBatch;
+			s_pCurrentDepthNode->m_pMaterial = pMaterial;
+			s_pCurrentDepthNode->m_pRenderable = pRenderable;
+			s_pCurrentDepthNode->m_pRenderList = pRenderListTranslucent;
+			s_pCurrentDepthNode->m_pNext = 0;
+			++s_pCurrentDepthNode;
+		}
+	}
 }
 
 
@@ -1216,37 +1259,38 @@ bool TRndSortingAgent::ProcessMeshLightAndLOD(TRndStaticRenderable* pRenderable,
 
 
 
-void TRndSortingAgent::ProcessMeshRef(TRndStaticRenderable* pRenderable, TRndSceneList* pRenderListOpaque, TRndSceneList* pRenderListTranslucent, TRndLight* pCurrentLight, const TMatrix4& camMtx, unsigned int sortingHint) // STUB: SHH 0x1113adb0 // The original geometry batch, material ordering, or render-list dispatch path is incomplete.
+void TRndSortingAgent::ProcessMeshRef(TRndStaticRenderable* pRenderable, TRndSceneList* pRenderListOpaque, TRndSceneList* pRenderListTranslucent, TRndLight* pCurrentLight, const TMatrix4& camMtx, unsigned int sortingHint) // FUNCTION: SHH 0x1113adb0
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TRndMeshRef* pRefMesh = static_cast<TRndMeshRef*>(pRenderable);
+	const TRndMesh* pMesh = pRefMesh->m_pTemplate;
+	if (pMesh && pMesh->IsMeshValidForCamera(TRndCameraState::GetCurrentBase()) &&
+		ProcessMeshLightAndLOD(pRenderable, pMesh->m_flags, -1, pCurrentLight, 0, 1.0f))
+	{
+		TBoundSphere meshBound;
+		pRenderable->GetBoundSphere(meshBound);
+		s_usedSortingGroups.Clear();
+		const TVectorP& centre = meshBound.m_center;
+		const float bias = meshBound.m_radius - pMesh->m_sortBias;
+		TVector centrePos = camMtx * TVector(centre);
+		TRndSortNodeBias depth(centrePos.z - bias);
+		const unsigned int numGeometries = pMesh->GetNumGeometries();
+		if (!(sortingHint & 0x8004))
+		{
+			for (unsigned int j = 0; j < numGeometries; ++j)
+			{
+				TRndGeometryRef* pGeometryRef = &pRefMesh->m_pGeometries[static_cast<unsigned short>(j)];
+				ProcessGeometry(&*pMesh->GetMaterial(static_cast<unsigned short>(j)), pGeometryRef, depth, pRenderListOpaque, pRenderListTranslucent, sortingHint);
+			}
+		}
+		if (sortingHint & 0x100004)
+		{
+			for (unsigned int j = 0; j < numGeometries; ++j)
+			{
+				TRndGeometryRef* pGeometryRef = &pRefMesh->m_pGeometries[static_cast<unsigned short>(j)];
+				ProcessConcatenatedGeometry(&*pMesh->GetMaterial(static_cast<unsigned short>(j)), pGeometryRef, pGeometryRef->m_pTemplate, pRenderListTranslucent);
+			}
+		}
+	}
 
 
 
@@ -1261,34 +1305,35 @@ void TRndSortingAgent::ProcessMeshRef(TRndStaticRenderable* pRenderable, TRndSce
 }
 
 
-void TRndSortingAgent::ProcessMesh(TRndMeshStatic* pMesh, TRndSceneList* pRenderListOpaque, TRndSceneList* pRenderListTranslucent, TRndLight* pCurrentLight, const TMatrix4& camMtx, unsigned int sortingHint, const unsigned int shadowExclusion) // STUB: SHH 0x1113b120 // The original geometry batch, material ordering, or render-list dispatch path is incomplete.
+void TRndSortingAgent::ProcessMesh(TRndMeshStatic* pMesh, TRndSceneList* pRenderListOpaque, TRndSceneList* pRenderListTranslucent, TRndLight* pCurrentLight, const TMatrix4& camMtx, unsigned int sortingHint, const unsigned int shadowExclusion) // FUNCTION: SHH 0x1113b120
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	bool bVisible = pMesh->IsStatic() ? pMesh->IsValidForCurrentCamera(TRndCameraState::GetCurrentBase()) : 1;
+	if (bVisible && ProcessMeshLightAndLOD(pMesh, pMesh->m_flags, pMesh->m_lodBitField, pCurrentLight, shadowExclusion, 1.0f))
+	{
+		s_usedSortingGroups.Clear();
+		const unsigned int numGeometries = pMesh->GetNumGeometries();
+		if (!(sortingHint & 0x8004))
+		{
+			TBoundSphere meshBound;
+			pMesh->GetBoundSphere(meshBound);
+			const TVectorP& centre = meshBound.m_center;
+			const float bias = meshBound.m_radius - pMesh->m_sortBias;
+			TVector centrePos = camMtx * TVector(centre);
+			TRndSortNodeBias depth(centrePos.z - bias);
+			for (unsigned int j = 0; j < numGeometries; ++j)
+			{
+				ProcessGeometry(&*pMesh->GetMaterial(static_cast<unsigned short>(j)), pMesh->GetGeometry(static_cast<unsigned short>(j)), depth, pRenderListOpaque, pRenderListTranslucent, sortingHint);
+			}
+		}
+		if (sortingHint & 0x100004)
+		{
+			for (unsigned int j = 0; j < numGeometries; ++j)
+			{
+				TRndGeometry* pGeometry = pMesh->GetGeometry(static_cast<unsigned short>(j));
+				ProcessConcatenatedGeometry(&*pMesh->GetMaterial(static_cast<unsigned short>(j)), pGeometry, pGeometry, pRenderListTranslucent);
+			}
+		}
+	}
 
 
 
