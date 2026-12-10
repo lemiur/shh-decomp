@@ -700,13 +700,13 @@ const char* TParticleSynthSlayerInterface::QueryMeshName(TResource<TRndModel>& p
 
 
 
-int TParticleSynthSlayerInterface::QueryBlendShapeCount(TResource<TRndModel>& pRndModel) const // STUB: SHH 0x10fe7c50 // Blend-shape pointer lookup and the accessor temporary still differ.
+int TParticleSynthSlayerInterface::QueryBlendShapeCount(TResource<TRndModel>& pRndModel) const // FUNCTION: SHH 0x10fe7c50
 {
 
 
 	ASSERTMSG(pRndModel.IsPtrValid(), TString("Invalid pRndModel."));
 
-	const TRndBlendShapeData* pBlendShapeData = pRndModel->m_pBlendShapeData;
+	const TRndBlendShapeData* pBlendShapeData = pRndModel->GetBlendShapeData();
 	if (pBlendShapeData)
 		return pBlendShapeData->m_numBlendShapes;
 	return 0;
@@ -717,13 +717,13 @@ int TParticleSynthSlayerInterface::QueryBlendShapeCount(TResource<TRndModel>& pR
 
 
 
-const char* TParticleSynthSlayerInterface::QueryBlendShapeName(TResource<TRndModel>& pRndModel, int idx) const // STUB: SHH 0x10fe7d70 // The blend-shape accessor and diagnostic frame still differ.
+const char* TParticleSynthSlayerInterface::QueryBlendShapeName(TResource<TRndModel>& pRndModel, int idx) const // FUNCTION: SHH 0x10fe7d70
 {
 
 
 	ASSERTMSG(pRndModel.IsPtrValid(), TString("Invalid pRndModel."));
 
-	const TRndBlendShapeData* pBlendShapeData = pRndModel->m_pBlendShapeData;
+	const TRndBlendShapeData* pBlendShapeData = pRndModel->GetBlendShapeData();
 	if (pBlendShapeData)
 	{
 		ASSERTMSG(idx < pBlendShapeData->m_numBlendShapes, TString("Blend shape name query out of bounds."));

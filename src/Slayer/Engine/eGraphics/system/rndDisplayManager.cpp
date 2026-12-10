@@ -3,10 +3,10 @@
 #include "../platform_specific/dx9/RndShaderLib_DX9.h"
 #include "../material/RndTexture.h"
 #include "../material/RndDynamicTexture.h"
-#include "../../../Standard/StdColor.h"
+#include "RndCameraState.h"
 #include "../../../Standard/StdAssert.h"
 #include "../../../Standard/StdMem_Track.h"
-#include "../../../Standard/StdSimple.h"
+#include "../Scene/RndShadowMapAgent.h"
 #include <stdio.h>
 #include "rndDeviceManager.h"
 #include "../Scene/RndCamera.hpp"
@@ -484,10 +484,26 @@ void TRndDisplayManager::GenerateDepthContrastMask() // FUNCTION: SHH 0x1114d020
 
 
 }
-
-
-bool TRndDisplayManager::BeginRendering() // STUB: SHH 0x1114d030 // The PC frame initialization and render-target setup are incomplete.
+bool TRndDisplayManager::BeginRendering() // STUB: SHH 0x1114d030 // The render target and clear calls need the original framebuffer temporary lifetimes and inline boundaries.
 {
+	ASSERTMSG(TRndDeviceManager::IsReadyForRendering()==TRUE, "Cannot begin rendering outside of BeginFrame!");
+	s_bIsRendering = true;
+
+	if (TRndDeviceManager::RenderTargetsWereReset())
+		TRndShadowMapAgent::ResetResources(false);
+
+	TRndCameraState::Clean();
+	s_bBlurredBandsDirty = true;
+
+	TRndFrameBuffer depthBuffer(m_pDefaultDepthBuffer);
+	TRndCameraState::SetRenderTarget(depthBuffer, true);
+	TRndDriver::ClearFrameBuffer(1, TColor::White(), 1.0f, 0);
+
+	TRndCameraState::SetRenderTarget(TRndFrameBuffer(m_pBackBufferRenderTarget), true);
+	TRndCameraState::SetViewport(TRectangle(0.0f, 0.0f, m_pBackBufferRenderTarget->Width(), m_pBackBufferRenderTarget->Height()), false, 0.0f, 1.0f);
+
+	TRndDriver::ClearFrameBuffer(0x31, TColor(255, m_ClearColor.r, m_ClearColor.g, m_ClearColor.b), 1.0f, 0);
+	return true;
 
 
 
@@ -519,22 +535,6 @@ bool TRndDisplayManager::BeginRendering() // STUB: SHH 0x1114d030 // The PC fram
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return false;
 
 }
 

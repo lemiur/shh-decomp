@@ -1654,12 +1654,12 @@ void TRndClothMesh::ApplyTriangleTaperedCapsuleConstraints() // FUNCTION: SHH 0x
 
 
 
-void TRndClothMesh::ApplyExternalTaperedCapsuleConstraints() // STUB: SHH 0x111623a0 // 189/217B: TRndClothMeshTaperedCapsule needs 16-byte alignment (and esp, -16).
+void TRndClothMesh::ApplyExternalTaperedCapsuleConstraints() // FUNCTION: SHH 0x111623a0
 {
 	for (unsigned int i = 0; i < m_numOfExternalTaperedCapsules; ++i)
 	{
 		TRndClothMeshExternalTaperedCapsule* pExt = &m_externalTaperedCapsules[i];
-		TRndClothMeshTaperedCapsule capsule;
+		__declspec(align(16)) TRndClothMeshTaperedCapsule capsule;
 		capsule.m_center0X = pExt->m_currentPosition0.x;
 		capsule.m_center0Y = pExt->m_currentPosition0.y;
 		capsule.m_center0Z = pExt->m_currentPosition0.z;

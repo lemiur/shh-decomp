@@ -20,11 +20,11 @@ public:
 	static void ShutDown();
 	static TResource<TRndTexture>& GetDebugTexture();
 	void SetWireFrame(bool w);
-	bool IsWireFrame();
+	bool IsWireFrame() { return m_WireFrame; }
 	void SetNoTexture(bool t);
-	bool IsNoTexture();
+	bool IsNoTexture() { return m_NoTexture; }
 	void SetNoLight(bool l);
-	bool IsNoLight();
+	bool IsNoLight() { return m_NoLight; }
 };
 
 inline void TRndVisualHintP_Debug::SetWireFrame(bool w) { m_WireFrame = w; }

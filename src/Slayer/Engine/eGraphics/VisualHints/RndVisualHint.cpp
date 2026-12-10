@@ -1,8 +1,8 @@
+// include: c:\slayer\pc\slayer\engine\egraphics
 #include "RndVisualHint_Debug.h"
 #include "../Geometry/RndRenderable.h"
-#include "../system/RndMemory.h"
-#include "../../../Standard/StdMem_Track.h"
-#include "../../../Standard/StdAssert.h"
+#include "RndVisualHint_Texture.h"
+#include "Scene/rndLight.h"
 #include "RndVisualHint_AddLight.h"
 #include "RndVisualHint_RainSplash.h"
 #define RndThreadBufferIndex() 0
@@ -95,48 +95,48 @@ void TRndVisualHintManager::CopyTemporaryHints(TRndVisualHint* pSrcHint, const T
 }
 
 
-void TRndVisualHintManager::CopyPersistentHints(TRndVisualHint* pSrcHint, const TRndVisualHint* pParent) // STUB: SHH 0x1115a1e0 // Persistent copies handle weather data. Light and light-batch payload copies are still missing.
+void TRndVisualHintManager::CopyPersistentHints(TRndVisualHint* pSrcHint, const TRndVisualHint* pParent) // FUNCTION: SHH 0x1115a1e0
 {
 	TRndVisualHint* pNext = pSrcHint->m_pNext;
+
 	if (pNext != pParent)
-	{
 		CopyPersistentHints(pNext, pParent);
-	}
 
-	if (pSrcHint->GetType() == RND_VISUALHINT_WEATHER_DATA)
+	switch (pSrcHint->GetType())
 	{
-		TRndVisualHintP_WeatherData* pWeather = static_cast<TRndVisualHintP_WeatherData*>(pSrcHint);
-		TRndVisualHintT_WeatherData* pCopy = new TRndVisualHintT_WeatherData(pWeather->GetGridCenter(), pWeather->GetOffset());
-		pCopy->SetBlockableFlags(pWeather->GetBlockableFlags());
-		Add(pCopy);
+	case RND_VISUALHINT_ADDLIGHT:
+	{
+		TRndVisualHintP_AddLight* pSrcLightHint = static_cast<TRndVisualHintP_AddLight*>(pSrcHint);
+		TRndLight* pLight = const_cast<TRndLight*>(pSrcLightHint->GetLight());
+		TRndLight* pLightClone = pLight->CloneAndSynchronize();
+		Add(new TRndVisualHintT_AddLight(pLightClone, pSrcLightHint->GetRadianceTexture(), pSrcLightHint->GetBeautyStrength(), pSrcLightHint->GetAmbient(), 1.0f));
+		break;
 	}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	case RND_VISUALHINT_TEXTURE:
+	{
+		TRndVisualHintP_Texture* pHint = static_cast<TRndVisualHintP_Texture*>(pSrcHint);
+		Add(new TRndVisualHintT_Texture(pHint->m_pTexture, 0, false));
+		break;
+	}
+	case RND_VISUALHINT_DEBUG:
+	{
+		TRndVisualHintP_Debug* pDebugHint = static_cast<TRndVisualHintP_Debug*>(pSrcHint);
+		TRndVisualHintT_Debug* pNewDebugHint = new TRndVisualHintT_Debug;
+		pNewDebugHint->SetWireFrame(pDebugHint->IsWireFrame());
+		pNewDebugHint->SetNoTexture(pDebugHint->IsNoTexture());
+		pNewDebugHint->SetNoLight(pDebugHint->IsNoLight());
+		Add(pNewDebugHint);
+		break;
+	}
+	case RND_VISUALHINT_WEATHER_DATA:
+	{
+		TRndVisualHintP_WeatherData* pWeatherHint = static_cast<TRndVisualHintP_WeatherData*>(pSrcHint);
+		TRndVisualHintT_WeatherData* pNewWeatherHint = new TRndVisualHintT_WeatherData(pWeatherHint->GetGridCenter(), pWeatherHint->GetOffset());
+		pNewWeatherHint->SetBlockableFlags(pWeatherHint->GetBlockableFlags());
+		Add(pNewWeatherHint);
+		break;
+	}
+	}
 
 
 
@@ -323,84 +323,84 @@ void TRndRenderable::VisualHint_SetDebugNoLight(bool l) // FUNCTION: SHH 0x1115a
 
 
 
-void TRndRenderable::VisualHint_Light(const TRndLight* pLight, TRndProjectorLightShaderConstants* pProjectorConstants) // STUB: SHH 0x1115a950 // Light attachment still needs projector constants and persistent hint allocation.
-{
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TRndRenderable::VisualHint_Light(const TRndLight* pLight, TRndProjectorLightShaderConstants* pProjectorConstants) // FUNCTION: SHH 0x1115a950
+{	TRndVisualHintManager& hintManager = m_visualHints[RndThreadBufferIndex()];
+	TRndVisualHint* pHint = hintManager.GetTemporaryHintHead();
+	while (pHint)
+	{
+		if (pHint->GetType() == RND_VISUALHINT_LIGHTBATCH)
+			break;
+		pHint = pHint->m_pNext;
+	}
+
+	TRndLightBatch* pBatch;
+	if (pHint)
+	{
+		TRndVisualHintT_LightBatch* pBatchHint = static_cast<TRndVisualHintT_LightBatch*>(pHint);
+		pBatch = pBatchHint->m_pBatchData;
+	}
+	else
+	{
+		pBatch = static_cast<TRndLightBatch*>(TRndStackPool::Alloc(sizeof(TRndLightBatch), RND_MEM_ALIGN_8));
+		TRndVisualHintT_LightBatch* pNewHint = new TRndVisualHintT_LightBatch(pBatch);
+		pBatch->ClearBatch();
+		hintManager.Add(pNewHint);
+	}
+
+	switch (pLight->m_technique)
+	{
+	case RND_LIGHT_TECHNIQUE_PROJECTOR:
+	{
+
+
+
+		ASSERTMSG(pProjectorConstants, "Cannot assign a projector light with no constants!");
+		const unsigned char numProjectors = pBatch->m_numProjectors;
+		if (numProjectors < 5)
+		{
+			const unsigned short projectorKey = static_cast<unsigned short>(pProjectorConstants->m_key);
+			TRndProjectorLightShaderConstants** ppProjectorLights = pBatch->m_pProjectorLights;
+			unsigned int index;
+			for (index = 0; index < numProjectors; ++index)
+			{
+				if (projectorKey < ppProjectorLights[index]->m_key)
+				{
+					for (unsigned int i = numProjectors; i > index; --i)
+						ppProjectorLights[i] = ppProjectorLights[i - 1];
+					break;
+				}
+			}
+			ppProjectorLights[index] = pProjectorConstants;
+			++pBatch->m_numProjectors;
+		}
+		++pBatch->m_numProjectorsUncapped;
+		break;
+	}
+	case RND_LIGHT_TECHNIQUE_PERPIXEL:
+	{
+		const unsigned char numPerPixels = pBatch->m_numPerPixels;
+		if (numPerPixels < 5)
+		{
+			TRndPixelLight* pPixelLight = static_cast<TRndPixelLight*>(const_cast<TRndLight*>(pLight));
+			TRndPixelLight** ppPixelLights = pBatch->m_pPerPixelLights;
+			const unsigned short pixelKey = static_cast<unsigned short>(pPixelLight->GetShaderLightKey());
+			unsigned int perPixelIndex;
+			for (perPixelIndex = 0; perPixelIndex < numPerPixels; ++perPixelIndex)
+			{
+				if (pixelKey < ppPixelLights[perPixelIndex]->GetShaderLightKey())
+				{
+					for (unsigned int i = numPerPixels; i > perPixelIndex; --i)
+						ppPixelLights[i] = ppPixelLights[i - 1];
+					break;
+				}
+			}
+			ppPixelLights[perPixelIndex] = pPixelLight;
+			++pBatch->m_numPerPixels;
+		}
+		++pBatch->m_numPerPixelsUncapped;
+		break;
+	}
+	}
 
 
 
@@ -435,11 +435,11 @@ void TRndRenderable::VisualHint_Light(const TRndLight* pLight, TRndProjectorLigh
 
 
 // Compiler-generated in this object:
-// STUB: SHH 0x1115b2b0 ??_GTRndVisualHintT_AddLight@@UAEPAXI@Z // The add-light destruction path is incomplete and the unit does not emit this symbol.
+// FUNCTION: SHH 0x1115b2b0 ??_GTRndVisualHintT_AddLight@@UAEPAXI@Z
 // FUNCTION: SHH 0x1115b370 ??_GTRndVisualHintT_Debug@@UAEPAXI@Z
 // FUNCTION: SHH 0x1115b4a0 ??_GTRndVisualHintP_WeatherData@@UAEPAXI@Z
 // FUNCTION: SHH 0x1115b5a0 ??_ETRndVisualHintT_WeatherData@@UAEPAXI@Z
-// STUB: SHH 0x1115b5e0 ??_ETRndVisualHintT_LightBatch@@UAEPAXI@Z // The transient light-batch creation path does not yet emit this deleting destructor.
+// FUNCTION: SHH 0x1115b5e0 ??_ETRndVisualHintT_LightBatch@@UAEPAXI@Z
 
 // The PC renderer has one visual-hint thread buffer.
 void TRndVisualHintP_AddLight::SetLight(const TRndLight* pLight, TRndColor* pAmbient, TRndTexture* pRadianceTexture, float beautyStrength, float sunStrength) // FUNCTION: SHH 0x1115b1e0
@@ -465,5 +465,5 @@ TRndVisualHint* TRndVisualHintT_WeatherData::Duplicate()
 }
 
 
-// STUB: SHH 0x1115b240 ??1TRndVisualHintP_AddLight@@UAE@XZ // The add-light destruction path is incomplete and the unit does not emit this symbol.
+
 // FUNCTION: SHH 0x1115b500 ?Duplicate@TRndVisualHintT_WeatherData@@UAEPAUTRndVisualHint@@XZ

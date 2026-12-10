@@ -220,7 +220,7 @@ struct TRndLight
 private:
 	bool _AddToRenderList(unsigned int groupBitVector, bool bPersistent);
 protected:
-	friend struct TRndShadowMapAgent; friend struct TRndPortalAgent; friend struct TRndKDTreeAgent; friend struct TRndDebug; friend struct TRndSector; friend struct TRndRainSplashAgent; friend struct TRndSortingAgent; friend struct TRndWeatherParticleFog; friend void OutputLightStatistics(TRndLight*, TRndSceneLinkType, TRndSceneLinkManager&);
+	friend struct TRndRenderable; friend struct TRndShadowMapAgent; friend struct TRndPortalAgent; friend struct TRndKDTreeAgent; friend struct TRndDebug; friend struct TRndSector; friend struct TRndRainSplashAgent; friend struct TRndSortingAgent; friend struct TRndWeatherParticleFog; friend void OutputLightStatistics(TRndLight*, TRndSceneLinkType, TRndSceneLinkManager&);
 	__declspec(align(16)) TIDString m_name;
 	char m_pName[32];
 	TRndLightType m_type;
@@ -278,8 +278,6 @@ inline void TRndLight::SetActive(bool active)
 	m_bEnabled[0] = active;
 }
 
-struct TArchive;
-struct TVector;
 struct TRndVertexLight : public TRndLight, public TRndCameraBase
 {
 protected:
@@ -300,21 +298,14 @@ public:
 	void SetLightType(TRndLightType);
 	void SetPosition(const TVector& p);
 	void SetDirection(const TVector& p);
-	void SetRange(float r);
-	void SetOuter(float r);
-	void SetInner(float r);
-	const TVector& GetPosition() { return m_matrix.rl; }
-	const TVector& GetDirection() { return m_matrix.rz; }
-	float GetRange() { return GetFarClip(); }
-	float GetOuter() { return GetFOV(); }
-	float GetInner() { return m_innerAngle; }
+	void SetRange(float r); void SetOuter(float r); void SetInner(float r);
+	const TVector& GetPosition() { return m_matrix.rl; } const TVector& GetDirection() { return m_matrix.rz; }
+	float GetRange() { return GetFarClip(); } float GetOuter() { return GetFOV(); } float GetInner() { return m_innerAngle; }
 	virtual TRndLightTechnique GetTechnique() { return RND_LIGHT_TECHNIQUE_PERVERTEX; } // FUNCTION: SHH 0x110ed290
 };
-
-struct TArchive;
-struct TVector;
 struct TRndPixelLight : public TRndLight, public TRndCameraBase
 {
+	unsigned int GetShaderLightKey() { ASSERT(m_shaderLightKey != 0xFFFFFFFF); return m_shaderLightKey; }
 protected:
 	TPlane m_clipPlanes[6];
 	virtual void Update();
@@ -334,7 +325,6 @@ public:
 	TVector4 m_shaderLightInfo2Constants;
 public:
 	void InitializeShaderConstants();
-	unsigned int GetShaderLightKey();
 public:
 	TRndPixelLight();
 	TRndPixelLight(TRndLightType ltype);
@@ -354,6 +344,16 @@ public:
 	virtual void MarkForDeletion();
 	virtual TRndLightTechnique GetTechnique() { return RND_LIGHT_TECHNIQUE_PERPIXEL; } // FUNCTION: SHH 0x110ed500
 };
+
+
+
+
+
+
+
+
+
+
 
 
 

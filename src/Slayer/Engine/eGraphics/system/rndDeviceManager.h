@@ -239,7 +239,7 @@ public:
 
 
 	static void SetRenderThreadID(unsigned int id); // rnddevicemanager.h:182
-	static bool IsReadyForRendering(); // rnddevicemanager.h:183
+	static bool IsReadyForRendering() { return s_bReadyForRendering; } // rnddevicemanager.h:183
 	static void LoadShaders(); // rnddevicemanager.cpp:1657
 	static void UnloadShaders(); // rnddevicemanager.cpp:1706
 public:
