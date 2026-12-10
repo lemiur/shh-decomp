@@ -3232,7 +3232,7 @@ void TConsoleDebugDisplayTimer::PostRender() // FUNCTION: SHH 0x1016a980 // Veri
 	m_dBarRect.Clear();
 	m_dBarColor.Clear();
 }
-void TConsoleDebugDisplayTimer::DrawTimer(const TRectangle& rcArea, TVector2& vOffset, int depth, TTimer* pMgr, const TVector2& vTextExtent, float minTime, int maxDepth, TTimer* pHighlight) // STUB: SHH 0x1016aa30 // Needs the PC timer bar and timer sorting code generation verified.
+void TConsoleDebugDisplayTimer::DrawTimer(const TRectangle& rcArea, TVector2& vOffset, int depth, TTimer* pMgr, const TVector2& vTextExtent, float minTime, int maxDepth, TTimer* pHighlight) // FUNCTION: SHH 0x1016aa30
 {
 	if (!pMgr->enabled)
 		return;
@@ -3250,15 +3250,15 @@ void TConsoleDebugDisplayTimer::DrawTimer(const TRectangle& rcArea, TVector2& vO
 
 	if (pMgr->results.displayTime > minTime)
 	{
-		float time = IStandard->base.pIF->pDynamicParams->timerAveraging ? pMgr->results.aveTime : pMgr->results.time;
-		if (time > 0.0)
+		float frameTime = IStandard->base.pIF->pDynamicParams->timerAveraging ? pMgr->results.aveTime : pMgr->results.time;
+		if (frameTime > 0.0)
 		{
-			int nHitCount = (int)(float)pMgr->results.count;
+			int averageCount = (int)(float)pMgr->results.count;
 
 			MemSet(szBuf, ' ', depth);
 			int height = (int)vTextExtent.y - 1;
-			FastTimerString(szBuf + depth, time, nHitCount, pMgr->desc, pMgr->depth > 1);
-			float fps = time > 0.01f ? 1000.0 / time : 0.0;
+			FastTimerString(szBuf + depth, frameTime, averageCount, pMgr->desc, pMgr->depth > 1);
+			float fps = frameTime > 0.01f ? 1000.0 / frameTime : 0.0;
 			if (depth == 0 && StrIStr(pMgr->desc, "root") && fps > 0.0 && fps < 120.0)
 				StrCat(szBuf, TString(" (%6.2f fps)", fps).GetBufPtr());
 
@@ -3332,7 +3332,7 @@ void TConsoleDebugDisplayTimer::DrawTimer(const TRectangle& rcArea, TVector2& vO
 			if (s_bLogNextFrame)
 			{
 				MemSet(szBuf, ' ', depth);
-				sprintf(szBuf + depth, "%8.2f %8d %s %8.2f %8.2f", time, nHitCount, pMgr->desc, pMgr->results.time, pMgr->results.peakTime);
+				sprintf(szBuf + depth, "%8.2f %8d %s %8.2f %8.2f", frameTime, averageCount, pMgr->desc, pMgr->results.time, pMgr->results.peakTime);
 				Log(TString(szBuf));
 			}
 
@@ -3340,12 +3340,12 @@ void TConsoleDebugDisplayTimer::DrawTimer(const TRectangle& rcArea, TVector2& vO
 
 			int x = (int)((int)vOffset.x + m_vLastExtent.x + rcArea.x);
 			int y = (int)((int)vOffset.y + rcArea.y);
-			float fBarTime = time * 0.01f;
-			float fPeakTime = pMgr->results.peakTime * 0.01f;
+			float vl = frameTime * 0.01f;
+			float vh = pMgr->results.peakTime * 0.01f;
 			TRGBA barColor(0.5f, 1.0f, 1.0f, 0.0f);
-			DrawBar(x, y, height, 0.0f, fBarTime, barColor, true, true);
-			DrawBar(x, y, height, fBarTime, fPeakTime, TRGBA(0.5f, 1.0f, 0.0f, 0.0f), true, true);
-			DrawBar(x, y, height, fPeakTime, fPeakTime, TRGBA(0.5f, 1.0f, 1.0f, 1.0f), true, false);
+			DrawBar(x, y, height, 0.0f, vl, barColor, true, true);
+			DrawBar(x, y, height, vl, vh, TRGBA(0.5f, 1.0f, 0.0f, 0.0f), true, true);
+			DrawBar(x, y, height, vh, vh, TRGBA(0.5f, 1.0f, 1.0f, 1.0f), true, false);
 			if (depth == 0)
 			{
 				DrawBar(x, y - 1, height + 2, 0.16666666f, 0.16666666f, TRGBA(0.5f, 1.0f, 1.0f, 1.0f), true, false);

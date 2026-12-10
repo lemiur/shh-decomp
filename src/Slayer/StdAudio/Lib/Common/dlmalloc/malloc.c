@@ -165,7 +165,7 @@ void* s_pAudioMemoryPool; // GLOBAL: SHH 0x11b7d23c
 #define disable_contiguous(m) ((m)->mflags |= USE_NONCONTIGUOUS_BIT)
 #define use_mmap(m) ((m)->mflags & USE_MMAP_BIT)
 #define is_global(m) ((m) == &_gm_)
-#define page_align(s) (((s) + (mparams.page_size - 1)) & ~(mparams.page_size - 1))
+#define page_align(s) (((s) + mparams.page_size) & ~(mparams.page_size - 1))
 #define is_page_aligned(s) (((size_t)(s) & (mparams.page_size - 1)) == 0)
 
 #define compute_bit2idx(bits, index) \
@@ -180,7 +180,7 @@ void* s_pAudioMemoryPool; // GLOBAL: SHH 0x11b7d23c
 		Y >>= K; \
 		N += K = (Y >> 1) & 2; \
 		Y >>= K; \
-		N += K = Y & 1; \
+		N += K = (Y >> 1) & 1; \
 		Y >>= K; \
 		(index) = N + Y; \
 	}
@@ -283,7 +283,7 @@ void* s_pAudioMemoryPool; // GLOBAL: SHH 0x11b7d23c
 #define HAVE_MMAP 1
 #define HAVE_MORECORE 0
 #define CALL_MORECORE(size) MFAIL
-#define HALF_MAX_SIZE_T ((MAX_SIZE_T / 2) + 1)
+#define HALF_MAX_SIZE_T (MAX_SIZE_T / 2U)
 #define is_extern_segment(sp) ((sp)->sflags & EXTERN_BIT)
 #define is_mmapped_segment(sp) ((sp)->sflags & IS_MMAPPED_BIT)
 
@@ -3581,12 +3581,12 @@ static void internal_malloc_stats(malloc_state* m) // FUNCTION: SHH 0x10c7c060 s
 
 
 // The audio build routes direct mappings through the same backing pool.
-static void* audio_direct_mmap(size_t size)
+static void* audio_direct_mmap(size_t size) // FUNCTION: SHH 0x10c78570 static audio_direct_mmap
 {
 	return audio_mmap(size);
 }
 
-static void* mmap_alloc(malloc_state* m, size_t nb)
+static void* mmap_alloc(malloc_state* m, size_t nb) // FUNCTION: SHH 0x10c78440 static mmap_alloc
 {
 	size_t mmsize = granularity_align(nb + (6 * SIZE_T_SIZE) + CHUNK_ALIGN_MASK);
 	if (mmsize > nb)
@@ -4274,7 +4274,7 @@ static void init_bins(malloc_state* m) // FUNCTION: SHH 0x10c774b0 static init_b
 
 
 
-static void* prepend_alloc(malloc_state* m, char* newbase, char* oldbase,
+static void* prepend_alloc(malloc_state* m, char* newbase, char* oldbase, // FUNCTION: SHH 0x10c78590 static prepend_alloc
 	size_t nb)
 {
 	mchunkptr p = align_as_chunk(newbase);
@@ -4314,7 +4314,7 @@ static void* prepend_alloc(malloc_state* m, char* newbase, char* oldbase,
 	return chunk2mem(p);
 }
 
-static void add_segment(malloc_state* m, char* tbase, size_t tsize, unsigned int mmapped)
+static void add_segment(malloc_state* m, char* tbase, size_t tsize, unsigned int mmapped) // FUNCTION: SHH 0x10c78cc0 static add_segment
 {
 
 	char* old_top = (char*)m->top;
@@ -4362,7 +4362,7 @@ static void add_segment(malloc_state* m, char* tbase, size_t tsize, unsigned int
 
 }
 
-static void* sys_alloc(malloc_state* m, size_t nb)
+static void* sys_alloc(malloc_state* m, size_t nb) // FUNCTION: SHH 0x10c77ca0 static sys_alloc
 {
 	char* tbase = MFAIL;
 	size_t tsize = 0;
@@ -4561,7 +4561,7 @@ static void* sys_alloc(malloc_state* m, size_t nb)
 	return 0;
 }
 
-static size_t release_unused_segments(malloc_state* m)
+static size_t release_unused_segments(malloc_state* m) // FUNCTION: SHH 0x10c7ae40 static release_unused_segments
 {
 	size_t released = 0;
 	malloc_segment* pred = &m->seg;
@@ -4606,7 +4606,7 @@ static size_t release_unused_segments(malloc_state* m)
 	return released;
 }
 
-static int sys_trim(malloc_state* m, size_t pad)
+static int sys_trim(malloc_state* m, size_t pad) // FUNCTION: SHH 0x10c7ac00 static sys_trim
 {
 	size_t released = 0;
 	if (pad < MAX_REQUEST && is_initialized(m))
@@ -4631,8 +4631,8 @@ static int sys_trim(malloc_state* m, size_t pad)
 				}
 				else if (HAVE_MORECORE)
 				{
-					if (extra >= HALF_MAX_SIZE_T - 1)
-						extra = HALF_MAX_SIZE_T - unit;
+					if (extra >= HALF_MAX_SIZE_T)
+						extra = HALF_MAX_SIZE_T + 1 - unit;
 					{
 						char* old_br = CALL_MORECORE(0);
 						if (old_br == sp->base + sp->size)
@@ -4660,7 +4660,7 @@ static int sys_trim(malloc_state* m, size_t pad)
 	return released != 0;
 }
 
-static void* tmalloc_large(malloc_state* m, size_t nb)
+static void* tmalloc_large(malloc_state* m, size_t nb) // FUNCTION: SHH 0x10c791c0 static tmalloc_large
 {
 	malloc_tree_chunk* v = 0;
 	size_t rsize = -nb;
@@ -4746,7 +4746,7 @@ static void* tmalloc_large(malloc_state* m, size_t nb)
 	return 0;
 }
 
-static void* tmalloc_small(malloc_state* m, size_t nb)
+static void* tmalloc_small(malloc_state* m, size_t nb) // FUNCTION: SHH 0x10c79b40 static tmalloc_small
 {
 	malloc_tree_chunk* t, *v;
 	size_t rsize;
@@ -5662,7 +5662,7 @@ size_t destroy_mspace(void* msp) // FUNCTION: SHH 0x10c775f0
 	return freed;
 }
 
-void* dl_mspace_malloc(void* msp, size_t bytes) // STUB: SHH 0x10c776b0
+void* dl_mspace_malloc(void* msp, size_t bytes) // FUNCTION: SHH 0x10c776b0
 {
 	malloc_state* ms = (malloc_state*)msp;
 	if (!ok_magic(ms))
