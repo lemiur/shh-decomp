@@ -1,14 +1,15 @@
 // include: c:\slayer\pc\srccore\gcore
 #include "SHV_AISensorNeedlerRetreatPosition.h"
 #include "AIDatabase.h"
-
-
-
-
-
-
-
-
+#include "AIMgr.h"
+#include "AIPathFinder.h"
+#include "SHV_AIBrainSHV.h"
+#include "GObjects/AI.h"
+#include "GObjects/GO.h"
+#include "GObjects/ICharacter.h"
+#include "../../SrcCore/GScriptCore/ScriptAPIDefs.h"
+#include "../../SrcCore/GScriptCore/ScriptCharacter.h"
+#include "StdCollision.h"
 
 
 
@@ -50,46 +51,81 @@ void TAISensorNeedlerRetreatPosition::InitSensor(EAISensorType eSensorType, TAI*
 
 
 
-bool TAISensorNeedlerRetreatPosition::UpdateSensor() // STUB: SHH 0x10dfc760
+bool TAISensorNeedlerRetreatPosition::UpdateSensor() // STUB: SHH 0x10dfc760 // The vector and script inlines still differ.
 {
-	// Pending the retreat position search and navigation checks.
-	return false;
 
 
+	static_cast<TAIBrainSHV*>(m_pAI->GetBrain())->Set_RetreatPosition(TVector::ZERO);
 
 
 
 
+	if (m_pAI->GetBrain()->Get_TargetType() != TARGET_Character || !m_pAI->GetBrain()->Get_TargetObject())
+	{
+		return false;
+	}
 
 
 
+	if (m_pAI->GetBrain()->Get_DistanceToEnemy() > 96.0)
+	{
+		return false;
+	}
 
+	// The original also reads the target handle here.
+	unsigned int hTarget = m_pAI->GetBrain()->Get_TargetObject();
+	const TVector& vTargetPos = m_pAI->GetBrain()->Get_TargetPosition();
 
 
 
 
+	TVector vRetreatDir = (vTargetPos - m_pAI->GetPosition()).Normal();
 
 
+	TScriptData_ValidCeilingInfo ceilingInfo;
+	if (!m_pAI->GetCharacter()->m_script->Script_ExecuteScript(TIDStringLiteral("GetCeilingRequirements"), &ceilingInfo))
+		return false;
 
 
 
 
 
+	static const float aAnglesFromTarget[] = { 240.0f, 210.0f, 180.0f, 150.0f, 120.0f };
+	unsigned short nAngles = sizeof(aAnglesFromTarget) / sizeof(aAnglesFromTarget[0]);
 
+	unsigned short iFirstAngle = static_cast<unsigned short>(TGO::RandInt(nAngles));
+	unsigned short iAngle = iFirstAngle;
+	bool bTryPosition = true;
 
 
 
+	while (bTryPosition)
+	{
 
 
+		TVector vTryDir = vRetreatDir;
+		vTryDir.RotateAroundVector(TVector(m_pAI->GetOrientationPlane().n), aAnglesFromTarget[iAngle] * (3.14159265f / 180.0f));
+		iAngle = (iAngle + 1) % nAngles;
+		if (iAngle == iFirstAngle)
+			bTryPosition = false;
 
+		TVector vRetreatPos = vTargetPos + vTryDir * m_fDesiredRetreatDistance;
 
 
 
+		if (!TAIMgr::GetPathFinder()->HasSafePath(m_pAI, vRetreatPos))
+			continue;
 
 
 
 
+		TVector vCastFrom = vRetreatPos;
+		vCastFrom += m_pAI->GetOrientationPlane().n * m_pAI->GetCharacter()->GetPrimaryBoundRadius();
+		TVector vCastTo = vCastFrom + m_pAI->GetOrientationPlane().n * (ceilingInfo.fMaxCeilingHeight - m_pAI->GetCharacter()->GetPrimaryBoundRadius());
 
+		IObject* pHitObject = 0;
+		TCollision coll;
+		if (!TGO::TestCollision_LineTrace(coll, vCastFrom, vCastTo, m_pAI->GetCharacter()->GetPrimaryBoundRadius() * 0.9f, 0xc, &pHitObject, 0))
 
 
 
@@ -97,60 +133,26 @@ bool TAISensorNeedlerRetreatPosition::UpdateSensor() // STUB: SHH 0x10dfc760
 
 
 
+			continue;
 
 
+		if (pHitObject)
+			continue;
 
 
+		if ((coll.contactPoint - vRetreatPos).LengthSquared() < ceilingInfo.fMinCeilingHeight * ceilingInfo.fMinCeilingHeight)
+			continue;
 
 
 
 
 
 
+		static_cast<TAIBrainSHV*>(m_pAI->GetBrain())->Set_RetreatPosition(vRetreatPos);
+		break;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
 }
 
 

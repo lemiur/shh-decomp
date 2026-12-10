@@ -20,8 +20,8 @@
 #include "GCharGrappling.h"
 #include "ICharacterParameters.h"
 #include "../../GScriptCore/ScriptCharacter.h"
-
-
+#include "ICharacterProfile.h"
+#include "TMeshInfo.h"
 
 
 
@@ -1769,110 +1769,110 @@ const TVector ICharacter::GetPrimaryBoundEndPoint2() const // FUNCTION: SHH 0x10
 
 }
 
-void ICharacter::InitCharacterAndCombatBounds() // STUB: SHH 0x1056d570
+void ICharacter::InitCharacterAndCombatBounds() // FUNCTION: SHH 0x1056d570
 {
+	physics::InitPhysics(this);
 
 
+	if (pBaseInformation)
+	{
+		if (static_cast<float>(pBaseInformation->m_combatBoundDefualtHeight) > 0.0 && static_cast<float>(pBaseInformation->m_combatBoundDefualtRadius) > 0.0
+			&& m_combatBoundType != BOUND_TYPE_CAPSULE && m_combatBoundType != BOUND_TYPE_CYLINDER)
+			m_combatBoundType = BOUND_TYPE_CYLINDER;
 
+		m_characterPhantomRadius = static_cast<float>(pBaseInformation->m_characterPhantomRadius);
 
+	}
+	else
+		m_characterPhantomRadius = 20.0f;
 
 
 
+	if ((m_combatBoundType == BOUND_TYPE_CYLINDER || m_combatBoundType == BOUND_TYPE_CAPSULE) && pBaseInformation)
 
+		if (static_cast<float>(pBaseInformation->m_combatBoundDefualtHeight) <= 0.0 || static_cast<float>(pBaseInformation->m_combatBoundDefualtRadius) <= 0.0)
+			m_combatBoundType = BOUND_TYPE_INVALID;
 
 
 
 
 
+	if (!IsAIControlled())
+		m_characterBoundsFilter = PHYSICS_CLASS_PLAYER;
 
+	if (Ghosted())
+		m_combatBoundFilter = PHYSICS_CLASS_NONE;
 
 
 
+	physics::TCharacterProxyProps proxyProps(m_characterBoundsFilter);
+	m_worldCollisionRep = physics::collision::CreateCharacterProxy(this, proxyProps);
 
 
+	if (pBaseInformation)
+	{
 
 
+		if (m_characterBoundType == BOUND_TYPE_CAPSULE)
+		{
+			TVector ep1(0.0f, pBaseInformation->m_characterBoundDefaultRadius + m_worldCollisionRep->GetVerticalOffset(), 0.0f);
+			TVector ep2(0.0f, pBaseInformation->m_characterBoundDefaultHeight - pBaseInformation->m_characterBoundDefaultRadius + m_worldCollisionRep->GetVerticalOffset(), 0.0f);
+			m_characterBoundHandle = CreateBoundToOffsetCharacterProxyBoundCapsule(true, static_cast<float>(pBaseInformation->m_characterBoundDefaultRadius), ep1, ep2, g_initialCharacterBoundOffset);
+		}
 
 
+		else
+		{
+			TVector ep1(0.0f, 0.0f, 0.0f);
+			TVector ep2(0.0f, static_cast<float>(pBaseInformation->m_characterBoundDefaultHeight), 0.0f);
 
+			m_characterBoundHandle = CreateBoundToOffsetCharacterProxyBoundCylinder(true, static_cast<float>(pBaseInformation->m_characterBoundDefaultRadius), ep1, ep2, g_initialCharacterBoundOffset);
+		}
+	}
 
+	else if (m_characterBoundType == BOUND_TYPE_CAPSULE)
+	{
+		TVector ep1(0.0f, 10.0f, 0.0f);
+		TVector ep2(0.0f, 59.0f, 0.0f);
+		m_characterBoundHandle = CreateBoundToOffsetCharacterProxyBoundCapsule(true, 10.0f, ep1, ep2, g_initialCharacterBoundOffset);
+	}
+	else
+	{
+		TVector ep1(0.0f, 0.0f, 0.0f);
+		TVector ep2(0.0f, 69.0f, 0.0f);
+		m_characterBoundHandle = CreateBoundToOffsetCharacterProxyBoundCapsule(true, 10.0f, ep1, ep2, g_initialCharacterBoundOffset);
+	}
+	AddBoundToWorld(m_characterBoundHandle);
+	physics::TBoundCylinderSetupData* pSetupData = new physics::TBoundCylinderSetupData(2, 17.0f, TMatrix4(true), TVector(0.0f, -5.0f, 0.0f), TVector(0.0f, 69.0f, 0.0f), this, m_objectBoundsFilter, true);
+	pSetupData->Init();
+	m_objectBoundsHandle = m_worldCollisionRep->AddBoundShape(pSetupData);
+	AddBoundToWorld(m_objectBoundsHandle);
 
+	if ((m_combatBoundType == BOUND_TYPE_CAPSULE || m_combatBoundType == BOUND_TYPE_CYLINDER) && pBaseInformation)
+	{
 
 
 
+		if (m_combatBoundType == BOUND_TYPE_CAPSULE)
+		{
+			TVector ep1(0.0f, static_cast<float>(pBaseInformation->m_combatBoundDefualtRadius), 0.0f);
+			TVector ep2(0.0f, static_cast<float>(pBaseInformation->m_combatBoundDefualtHeight - pBaseInformation->m_combatBoundDefualtRadius), 0.0f);
+			m_combatBoundHandle = CreateBoundToOffsetCharacterProxyBoundCapsule(false, static_cast<float>(pBaseInformation->m_combatBoundDefualtRadius), ep1, ep2, TVector::ZERO);
+		}
+		else
+		{
+			TVector ep1(0.0f, 0.0f, 0.0f);
+			TVector ep2(0.0f, static_cast<float>(pBaseInformation->m_combatBoundDefualtHeight), 0.0f);
+			m_combatBoundHandle = CreateBoundToOffsetCharacterProxyBoundCylinder(false, static_cast<float>(pBaseInformation->m_combatBoundDefualtRadius), ep1, ep2, TVector::ZERO);
+		}
+		if (m_bCombatBoundEnabled)
+			AddBoundToWorld(m_combatBoundHandle);
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (Ghosted())
+		m_worldCollisionRep->Disable();
+	else m_worldCollisionRep->Enable();
 }
 
 
@@ -2296,92 +2296,92 @@ void ICharacter::ResetPhysics(const TGTickParams& params) // FUNCTION: SHH 0x105
 }
 
 
-void ICharacter::TickPhysics(const TGTickParams& params) // STUB: SHH 0x1056fca0
+void ICharacter::TickPhysics(const TGTickParams& params) // FUNCTION: SHH 0x1056fca0
 {
 
 
+	ASSERTMSG((GetVelocity()).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", (GetVelocity()).x, (GetVelocity()).y, (GetVelocity()).z, __LINE__, __FILE__));
 
+	const bool bInputDebugMode = IsInputDebugMode();
+	// The original snapshots both flags before resetting them.
+	bool bWasOnGround = (pScriptData->flags & 0x1) != 0;
+	bool bWasScriptFlag80Set = (pScriptData->flags & 0x80) != 0;
 
+	ResetScriptFlags(pScriptData->flags);
 
 
+	if (pScriptData->m_grappleManager->IsFollower())
+		pScriptData->flags |= 0x100;
+	else
+		pScriptData->flags &= ~0x100;
 
+	if (pScriptData->m_grappleManager->IsDriver())
+		pScriptData->flags |= 0x200;
+	else
+		pScriptData->flags &= ~0x200;
 
 
 
 
+	m_enableGravity = !bInputDebugMode && !(pScriptData->flags & 0x100);
+	if (pState->IsCurCategory(_sqcat_suspended))
+		m_enableGravity = false;
 
 
 
+	if (pScriptData->physical.dQueuedMomentum.Length())
+	{
+		const TVector momentum = pScriptData->physical.dQueuedMomentum.Pop();
+		pScriptData->physical.queuedMotion += momentum;
+		ASSERT(pScriptData->physical.queuedMotion.ValidNumbers());
+	}
 
+	ASSERTMSG((GetVelocity()).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", (GetVelocity()).x, (GetVelocity()).y, (GetVelocity()).z, __LINE__, __FILE__));
 
 
 
 
 
 
+	m_applyGravity = m_enableGravity && m_scaleGravity != 0.0;
 
 
+	TTimerManager::PushTimer(__FILE__, __LINE__, "Movement");
+	TVector totalDelta = pScriptData->physical.queuedMotion + pScriptData->physical.queuedDeltas;
+	pScriptData->physical.queuedMotion.Zero();
+	pScriptData->physical.queuedDeltas.Zero();
 
 
 
 
 
+	if (!GetVelocity().IsZero() || !totalDelta.IsZero())
+	{
+		pScriptData->flags &= ~0x1;
+		pScriptData->flags &= ~0x400;
+	}
 
 
 
+	physics::sim::SetPostVelocityDelta(this, GameAdjustQueuedMotion(totalDelta, params.elapsed));
 
+	if (m_pPhysicsControl)
+		m_pPhysicsControl->PostAnimTranslation();
 
 
 
 
 
+	TTimerManager::PopTimer(__FILE__, __LINE__);
 
 
 
+	m_enableGravity = m_applyGravity;
+	pScriptData->physical.onGroundLastFrame = (pScriptData->flags & 0x1) != 0;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	m_profile->Begin(PROFILER_BUMPING);
+	if (Phys_GetEnvironCollisions())
+		m_profile->End(PROFILER_BUMPING);
 
 
 
