@@ -77,7 +77,7 @@ static void NavObjectOnFaceCallback(TAIAStarNodeNavMeshFace* pFaceNode, void* pD
 	}
 }
 
-static void NavFaceObjOverlapCallback(TAIAStarNodeNavMeshFace* pFaceNode, void* pData) // STUB: SHH 0x1032d460 static NavFaceObjOverlapCallback // TVector::Normal() inlined in StdMathVector.h vs out-of-line call in retail
+static void NavFaceObjOverlapCallback(TAIAStarNodeNavMeshFace* pFaceNode, void* pData) // FUNCTION: SHH 0x1032d460 static NavFaceObjOverlapCallback
 {
 	TObjectOverlapCallbackData* pCallbackdata = static_cast<TObjectOverlapCallbackData*>(pData);
 	IObject* pObj = pCallbackdata->pObj;
@@ -95,7 +95,7 @@ static void NavFaceObjOverlapCallback(TAIAStarNodeNavMeshFace* pFaceNode, void* 
 		return;
 
 	TVector vFaceCenter = FaceBound.GetCenter();
-	float fObjectHeight = ObjBound.m_vMax.y - ObjBound.m_vMin.y;
+	float fObjectHeight = ObjBound.GetYLength();
 
 	bool bIntersected = false;
 	if (ObjBound.Contains2D_XZ(FaceBound, 0.0f))
@@ -114,8 +114,8 @@ static void NavFaceObjOverlapCallback(TAIAStarNodeNavMeshFace* pFaceNode, void* 
 		const TVector& vert1 = faceverts[0];
 		const TVector& vert2 = faceverts[1];
 		const TVector& vert3 = faceverts[2];
-		TVector triedge1 = vert1 - vert2;
-		TVector triedge2 = vert3 - vert2;
+		TVector triedge1 = vert3 - vert2;
+		TVector triedge2 = vert1 - vert2;
 		TVector vSaveDir = triedge2 % triedge1;
 		TPlane FacePlane;
 		FacePlane.Set(vSaveDir.Normal(), vert1);
@@ -169,6 +169,7 @@ static void NavFaceObjOverlapCallback(TAIAStarNodeNavMeshFace* pFaceNode, void* 
 							break;
 						}
 					}
+					else continue;
 				}
 				if (bIntersected)
 					break;
@@ -190,7 +191,6 @@ static void NavFaceObjOverlapCallback(TAIAStarNodeNavMeshFace* pFaceNode, void* 
 		pCallbackdata->pOccupier->m_BlockedFaces.Add(pFaceNode->m_FaceNode);
 	}
 }
-
 
 
 
