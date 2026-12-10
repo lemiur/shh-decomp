@@ -4003,10 +4003,10 @@ void TRndPortalAgent::Execute() // STUB: SHH 0x1111af30 // VC8 emits SUB instead
 
 // Additional functions owned by this object.
 // FUNCTION: SHH 0x1111ed90 ?AddLink@TRndLinkManager@@QAEXPAUTRndLink@@@Z // inline body on RndScene.h:59; retail asserts on rndscene.h line 88 (lowercase __FILE__), which our header layout does not reach
-// STUB: SHH 0x1111f270 ?ComputePlane@TRndConvexHull@@QAE_NHABUTVector@@00@Z // The sector data, bounds, or renderer ownership path is incomplete.
-// STUB: SHH 0x1111f3c0 ??0TRndIntFloat@@QAE@XZ // The PC helper body and its original caller have not both been recovered.
-// STUB: SHH 0x1111f3e0 ?Invert@TPlane@@QAEXXZ // The PC helper body and its original caller have not both been recovered.
-// STUB: SHH 0x1111f430 ?GetVolumeHull@TRndPortal@@QAEPAUTRndConvexHull@@XZ // The portal hull, sector visibility, or traversal path is incomplete.
+// STUB: SHH 0x1111f270 ?ComputePlane@TRndConvexHull@@QAE_NHABUTVector@@00@Z // Requires the convex-hull header body and its ConstructPortalHull caller.
+// STUB: SHH 0x1111f3c0 ??0TRndIntFloat@@QAE@XZ // CalcProjectorLOD must emit the height-scale array constructor.
+// STUB: SHH 0x1111f3e0 ?Invert@TPlane@@QAEXXZ // Requires the shared TPlane::Invert declaration and body.
+// STUB: SHH 0x1111f430 ?GetVolumeHull@TRndPortal@@QAEPAUTRndConvexHull@@XZ // Requires the lazy volume-hull body and its GetObjectSectors caller.
 // FUNCTION: SHH 0x1111f870 ?New@?$TRndStructPool@UTRndSceneLink@@@@QAEPAUTRndSceneLink@@XZ
 // FUNCTION: SHH 0x1111f940 ?Free@?$TRndStructPool@UTRndSceneLink@@@@QAEXPAUTRndSceneLink@@@Z
 // FUNCTION: SHH 0x1111fb10 ?Init@?$TRndStructPool@UTRndSceneLink@@@@QAEXII@Z

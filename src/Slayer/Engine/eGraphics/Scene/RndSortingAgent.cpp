@@ -1349,127 +1349,127 @@ void TRndSortingAgent::ProcessMesh(TRndMeshStatic* pMesh, TRndSceneList* pRender
 
 
 }
-
-
-void TRndSortingAgent::ProcessSkinnedModel(TRndModel* pModel, TRndSceneList* pRenderListOpaque, TRndSceneList* pRenderListTranslucent, TRndLight* pCurrentLight, const TMatrix4& camMtx, const unsigned int shadowExclusion, const float sunStrength, unsigned int sortingHint) // STUB: SHH 0x1113b4c0 // The original geometry batch, material ordering, or render-list dispatch path is incomplete.
+#include "../Geometry/rndModel.h"
+#include "../system/RndMemory.h"
+void TRndSortingAgent::ProcessSkinnedModel(TRndModel* pModel, TRndSceneList* pRenderListOpaque, TRndSceneList* pRenderListTranslucent, TRndLight* pCurrentLight, const TMatrix4& camMtx, const unsigned int shadowExclusion, const float sunStrength, unsigned int sortingHint) // STUB: SHH 0x1113b4c0 // The mesh-visibility branches and depth temporaries still differ.
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	struct TBoneSortGroup
+	{
+		struct TMeshGeomIdx
+		{
+			unsigned short m_meshIndex;
+			unsigned short m_geomIndex;
+			TRndSortNodeBias m_depth;
+			TMeshGeomIdx* m_pNext;
+		};
+
+		TMeshGeomIdx* m_pNodes;
+		TMeshGeomIdx** m_ppNodes;
+
+		void Init() // FUNCTION: SHH 0x1113bda0
+		{
+			m_pNodes = 0;
+			m_ppNodes = &m_pNodes;
+		}
+	};
+
+	const unsigned int numBoneGroups = pModel->GetBoneData()->m_numBoneGroups;
+	const unsigned int numSortGroups = numBoneGroups + 1;
+	// RULE-EXCEPTION: R36, the original initializes one more group than it requests from the stack pool.
+	TBoneSortGroup* pSortGroup = static_cast<TBoneSortGroup*>(TRndStackPool::Alloc(numBoneGroups * sizeof(TBoneSortGroup), RND_MEM_ALIGN_16));
+	for (unsigned int i = 0; i < numSortGroups; ++i)
+		pSortGroup[i].Init();
+
+	TRndSMData camIDMask(0);
+	TRndCameraBase* pCamera = TRndCameraState::GetCurrentBase();
+	camIDMask.SetBit(pCamera->GetID());
+	const unsigned int numMeshes = pModel->GetNumMeshes();
+	for (unsigned int i = 0; i < numMeshes; ++i)
+	{
+		TRndMeshStatic* pMesh = pModel->GetMesh(static_cast<unsigned short>(i));
+		if (!(pMesh->GetSceneManagementFlags() & camIDMask) || !pMesh->IsValidForCurrentCamera(pCamera))
+			continue;
+		if (!ProcessMeshLightAndLOD(pMesh, pMesh->m_flags, pMesh->m_lodBitField, pCurrentLight, shadowExclusion, sunStrength))
+			continue;
+
+		TBoundSphere meshBound;
+		pMesh->GetBoundSphere(meshBound);
+		s_usedSortingGroups.Clear();
+
+		const TVectorP& centre = meshBound.m_center;
+		const float bias = meshBound.m_radius - pMesh->m_sortBias;
+		TVector centrePos = camMtx * TVector(centre);
+		TRndSortNodeBias depth(centrePos.z - bias);
+
+		const unsigned int numGeometries = pMesh->GetNumGeometries();
+		for (unsigned int j = 0; j < numGeometries; ++j)
+		{
+			TRndGeometry* pGeometry = pMesh->GetGeometry(static_cast<unsigned short>(j));
+			TBoneSortGroup::TMeshGeomIdx* pNode = static_cast<TBoneSortGroup::TMeshGeomIdx*>(TRndStackPool::Alloc(sizeof(TBoneSortGroup::TMeshGeomIdx), RND_MEM_ALIGN_16));
+			pNode->m_meshIndex = static_cast<unsigned short>(i);
+			pNode->m_geomIndex = static_cast<unsigned short>(j);
+			pNode->m_depth = depth;
+			pNode->m_pNext = 0;
+
+			unsigned int boneGroupID = pGeometry->GetBoneGroupID();
+			TBoneSortGroup* pGroup = &pSortGroup[boneGroupID != static_cast<unsigned int>(-1) ? boneGroupID : numBoneGroups];
+			*pGroup->m_ppNodes = pNode;
+			pGroup->m_ppNodes = &pNode->m_pNext;
+		}
+	}
+
+	if (!(m_executionHintFlags & 0x8004))
+	{
+		const unsigned int materialSortHint = sortingHint & 8;
+		sortingHint &= ~8u;
+		unsigned int i;
+		for (i = 0; i < numBoneGroups; ++i)
+		{
+			TBoneSortGroup::TMeshGeomIdx* pNode = pSortGroup[i].m_pNodes;
+			while (pNode)
+			{
+				const unsigned short geomIndex = pNode->m_geomIndex;
+				TRndMeshStatic* pMesh = pModel->GetMesh(pNode->m_meshIndex);
+				ProcessGeometry(&*pMesh->GetMaterial(geomIndex), pMesh->GetGeometry(geomIndex), pNode->m_depth, pRenderListOpaque, pRenderListTranslucent, sortingHint);
+				pNode = pNode->m_pNext;
+			}
+		}
+		sortingHint |= materialSortHint;
+
+		TBoneSortGroup::TMeshGeomIdx* pNode = pSortGroup[i].m_pNodes;
+		while (pNode)
+		{
+			const unsigned short geomIndex = pNode->m_geomIndex;
+			TRndMeshStatic* pMesh = pModel->GetMesh(pNode->m_meshIndex);
+			ProcessGeometry(&*pMesh->GetMaterial(geomIndex), pMesh->GetGeometry(geomIndex), pNode->m_depth, pRenderListOpaque, pRenderListTranslucent, sortingHint);
+			pNode = pNode->m_pNext;
+		}
+	}
+
+	if (m_executionHintFlags & 0x100004)
+	{
+		unsigned int i;
+		for (i = 0; i < numBoneGroups; ++i)
+		{
+			TBoneSortGroup::TMeshGeomIdx* pNode = pSortGroup[i].m_pNodes;
+			while (pNode)
+			{
+				const unsigned short geomIndex = pNode->m_geomIndex;
+				TRndMeshStatic* pMesh = pModel->GetMesh(pNode->m_meshIndex);
+				ProcessConcatenatedGeometry(&*pMesh->GetMaterial(geomIndex), pMesh->GetGeometry(geomIndex), pMesh->GetGeometry(geomIndex), pRenderListTranslucent);
+				pNode = pNode->m_pNext;
+			}
+		}
+
+		TBoneSortGroup::TMeshGeomIdx* pNode = pSortGroup[i].m_pNodes;
+		while (pNode)
+		{
+			const unsigned short geomIndex = pNode->m_geomIndex;
+			TRndMeshStatic* pMesh = pModel->GetMesh(pNode->m_meshIndex);
+			ProcessConcatenatedGeometry(&*pMesh->GetMaterial(geomIndex), pMesh->GetGeometry(geomIndex), pMesh->GetGeometry(geomIndex), pRenderListTranslucent);
+			pNode = pNode->m_pNext;
+		}
+	}
 
 
 
@@ -2220,7 +2220,7 @@ void TRndSortingAgent::Execute() // STUB: SHH 0x1113c220 // The original geometr
 
 
 
-// STUB: SHH 0x1113bda0 (no PDB evidence: ?Init@TBoneSortGroup@?1??ProcessSkinnedModel@TRndSortingAgent@@AAEXPAUTRndModel@@PAUTRndSceneList@@1PAUTRndLight@@ABUTMatrix4@@IMI@Z@QAEXXZ) // The original geometry batch, material ordering, or render-list dispatch path is incomplete.
+
 
 
 void TRndLightBatchMeshAssociation::AddRenderable(TRndSceneList* pRenderList, TRndMaterial* pMaterial, TRndRenderable* pRenderable) // FUNCTION: SHH 0x1113f080
@@ -2257,4 +2257,4 @@ void TRndLightBatchMeshAssociation::AddRenderable(TRndSceneList* pRenderList, TR
 // FUNCTION: SHH 0x1113e740 ??_ETRndSortingAgent@@UAEPAXI@Z
 
 // Additional functions owned by this object.
-// STUB: SHH 0x1113f4f0 ?GetNewQueryIndex@TRndDriver@@SAIXZ // The PC query allocator and its driver state have not been recovered.
+// STUB: SHH 0x1113f4f0 ?GetNewQueryIndex@TRndDriver@@SAIXZ // Requires the shared DX9 driver declaration and header assertion.

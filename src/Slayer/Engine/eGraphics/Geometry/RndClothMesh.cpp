@@ -1190,12 +1190,12 @@ void TRndClothMesh::UpdateGlobalForces(float deltaTime) // FUNCTION: SHH 0x11035
 
 
 
+static inline unsigned int MaxClothIterations(unsigned int a, unsigned int b)
+{
+	return a >= b ? a : b;
+}
 
-
-
-
-
-void TRndClothMesh::GetCurrentIterationsAndTimestep(unsigned int& newNumIterations, float& newTimeStep) // STUB: SHH 0x11035540 // The iteration clamp needs the original inline max temporary.
+void TRndClothMesh::GetCurrentIterationsAndTimestep(unsigned int& newNumIterations, float& newTimeStep) // STUB: SHH 0x11035540 // The inlined Ceil still exchanges its argument and return-value slots.
 {
 	newNumIterations = m_numOfIterations;
 	newTimeStep = m_timeStep;
@@ -1210,7 +1210,7 @@ void TRndClothMesh::GetCurrentIterationsAndTimestep(unsigned int& newNumIteratio
 		newNumIterations = numOfFrames * m_numOfIterations;
 
 		unsigned int numCollisionIterations = ComputeNumOfAdditionalIterationsRequiredForSuddenChanges();
-		newNumIterations = (newNumIterations >= numCollisionIterations) ? newNumIterations : numCollisionIterations;
+		newNumIterations = MaxClothIterations(newNumIterations, numCollisionIterations);
 		newTimeStep *= static_cast<float>(m_numOfIterations) / newNumIterations;
 
 		enum { MaxIterations = 32 };
