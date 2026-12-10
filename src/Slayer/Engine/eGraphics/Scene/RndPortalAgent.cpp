@@ -3880,7 +3880,7 @@ void TRndPortalAgent::ClearVisibilityFlags() // FUNCTION: SHH 0x1111add0
 	}
 }
 
-void TRndPortalAgent::Execute() // STUB: SHH 0x1111af30 // VC8 emits SUB instead of ADD for the LOD flag bias.
+void TRndPortalAgent::Execute() // FUNCTION: SHH 0x1111af30
 {
 	ClearOutputLists();
 	m_visibleDynamicRenderables.Clear();
@@ -3915,7 +3915,7 @@ void TRndPortalAgent::Execute() // STUB: SHH 0x1111af30 // VC8 emits SUB instead
 			ProcessSkyBox();
 		}
 
-		m_lodLevel = ((m_executionHintFlags & 0x80u) != 0) + 0x80000000u;
+		m_lodLevel = (m_executionHintFlags & 0x80) ? 0x80000001 : 0x80000000;
 		if (m_executionHintFlags & 0x100)
 			m_lodLevel = 0xffffffff;
 

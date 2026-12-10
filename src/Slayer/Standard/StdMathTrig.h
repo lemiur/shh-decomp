@@ -245,4 +245,9 @@ inline int MFloor(float f)
 	return Floor(f);
 }
 
+inline int MCeiling(float f)
+{
+	return Ceil(f);
+}
+
 #endif

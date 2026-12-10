@@ -1195,7 +1195,7 @@ static inline unsigned int MaxClothIterations(unsigned int a, unsigned int b)
 	return a >= b ? a : b;
 }
 
-void TRndClothMesh::GetCurrentIterationsAndTimestep(unsigned int& newNumIterations, float& newTimeStep) // STUB: SHH 0x11035540 // The inlined Ceil still exchanges its argument and return-value slots.
+void TRndClothMesh::GetCurrentIterationsAndTimestep(unsigned int& newNumIterations, float& newTimeStep) // FUNCTION: SHH 0x11035540
 {
 	newNumIterations = m_numOfIterations;
 	newTimeStep = m_timeStep;
@@ -1205,7 +1205,7 @@ void TRndClothMesh::GetCurrentIterationsAndTimestep(unsigned int& newNumIteratio
 	m_previousTimeStamp = currentTimeStamp;
 	if (delta > 16.0f)
 	{
-		unsigned int numOfFrames = Ceil(delta / 16.0f);
+		int numOfFrames = MCeiling(delta / 16.0f);
 
 		newNumIterations = numOfFrames * m_numOfIterations;
 

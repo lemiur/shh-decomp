@@ -236,7 +236,7 @@ inline void TRndPortalAgent::SetVisibilityThreshold(ePlaneClipTest visibilityThr
 inline bool TRndRenderable::IsRequiringShadowMapUpdate() const
 {
 	// Retail's bitwise OR makes the radiance bit unconditional.
-	return (m_stateFlags & 0xc00) | 0x10;
+	return ((m_stateFlags & 0xc00) | 0x10) != 0;
 }
 
 
@@ -1411,7 +1411,7 @@ void TRndShadowMapAgent::UpdateGlobalProjector() // FUNCTION: SHH 0x1112a940
 }
 
 
-void TRndShadowMapAgent::ClearSharedShadowMap() // STUB: SHH 0x1112a950 // The second and third GetBuffer expansions swap the receiver and result slots.
+void TRndShadowMapAgent::ClearSharedShadowMap() // FUNCTION: SHH 0x1112a950
 {
 
 
@@ -1424,9 +1424,9 @@ void TRndShadowMapAgent::ClearSharedShadowMap() // STUB: SHH 0x1112a950 // The s
 		TRndCameraState::PushCurrent(0);
 		TRndCameraState::BeginContext(0, false);
 		TRndTexture* frameBuffers[3];
-		frameBuffers[0] = s_gridProjCache[0].GetBuffer(RND_SHADOWMAP_STATIC);
-		frameBuffers[1] = s_gridProjCache[1].GetBuffer(RND_SHADOWMAP_STATIC);
-		frameBuffers[2] = s_gridProjCache[2].GetBuffer(RND_SHADOWMAP_STATIC);
+		frameBuffers[0] = s_gridProjCache[0].GetRenderTarget(RND_SHADOWMAP_STATIC);
+		frameBuffers[1] = s_gridProjCache[1].GetRenderTarget(RND_SHADOWMAP_STATIC);
+		frameBuffers[2] = s_gridProjCache[2].GetRenderTarget(RND_SHADOWMAP_STATIC);
 
 
 
@@ -1495,7 +1495,7 @@ TRndTexture* TRndShadowMapAgent::GetShadowmapTexture() // FUNCTION: SHH 0x1112ab
 }
 
 
-void TRndShadowMapAgent::SetReservedSunAtlasData(TRndProjectorLight* pSunProjector) // STUB: SHH 0x1112ab60 // Cache lookup and texture-size conversions still expand differently.
+void TRndShadowMapAgent::SetReservedSunAtlasData(TRndProjectorLight* pSunProjector) // FUNCTION: SHH 0x1112ab60
 {
 
 
@@ -1528,7 +1528,7 @@ void TRndShadowMapAgent::SetReservedSunAtlasData(TRndProjectorLight* pSunProject
 
 
 
-	TRndTexture* pRenderTarget = s_gridProjCache[2].GetBuffer(RND_SHADOWMAP_STATIC);
+	TRndTexture* pRenderTarget = s_gridProjCache[2].GetRenderTarget(RND_SHADOWMAP_STATIC);
 	TRectangle shadowTexelViewport(xpos, ypos, width, height);
 	shadowTexelViewport.x += 0.5;
 	shadowTexelViewport.y += 0.5;
@@ -1536,10 +1536,10 @@ void TRndShadowMapAgent::SetReservedSunAtlasData(TRndProjectorLight* pSunProject
 	shadowTexelViewport.height -= 1.0;
 	pSunProjector->m_atlas.m_shadowViewportTexelCorrected = shadowTexelViewport;
 	TRectangle textureViewport;
-	textureViewport.x = static_cast<double>(shadowTexelViewport.x) / static_cast<float>(pRenderTarget->Width());
-	textureViewport.y = static_cast<double>(shadowTexelViewport.y) / static_cast<float>(pRenderTarget->Height());
-	textureViewport.width = static_cast<double>(shadowTexelViewport.width) / static_cast<float>(pRenderTarget->Width());
-	textureViewport.height = static_cast<double>(shadowTexelViewport.height) / static_cast<float>(pRenderTarget->Height());
+	textureViewport.x = shadowTexelViewport.x / static_cast<float>(pRenderTarget->Width());
+	textureViewport.y = shadowTexelViewport.y / static_cast<float>(pRenderTarget->Height());
+	textureViewport.width = shadowTexelViewport.width / static_cast<float>(pRenderTarget->Width());
+	textureViewport.height = shadowTexelViewport.height / static_cast<float>(pRenderTarget->Height());
 	pSunProjector->TRndCamera::SetTextureViewport(textureViewport);
 	pSunProjector->TRndCamera::SetRenderTarget(pRenderTarget);
 	pSunProjector->m_shadowMap.BorrowBuffer(RND_SHADOWMAP_STATIC, s_gridProjCache[2], RND_SHADOWMAP_STATIC);
@@ -2904,7 +2904,7 @@ void TRndShadowMapAgent::PackShadowMaps() // STUB: SHH 0x11130940 // Verify atla
 }
 
 
-inline void TRndShadowMapAgent::BodgeNonShadowCasterAtlas(TRndProjectorLight* pLight) // STUB: SHH 0x11137da0 // Viewport normalization and shared cache borrowing still expand with a different stack frame.
+inline void TRndShadowMapAgent::BodgeNonShadowCasterAtlas(TRndProjectorLight* pLight) // FUNCTION: SHH 0x11137da0
 {
 	float xpos = 0.0f;
 	float ypos = 0.0f;
@@ -2914,7 +2914,7 @@ inline void TRndShadowMapAgent::BodgeNonShadowCasterAtlas(TRndProjectorLight* pL
 	pLight->m_atlas.m_shadowViewport.y = ypos;
 	pLight->m_atlas.m_shadowViewport.width = width;
 	pLight->m_atlas.m_shadowViewport.height = height;
-	TRndTexture* pRenderTarget = s_gridProjCache[2].GetBuffer(RND_SHADOWMAP_STATIC);
+	TRndTexture* pRenderTarget = s_gridProjCache[2].GetRenderTarget(RND_SHADOWMAP_STATIC);
 
 	float rcpMaxTexelX = 1.0 / static_cast<float>(pRenderTarget->Width());
 	float rcpMaxTexelY = 1.0 / static_cast<float>(pRenderTarget->Height());
@@ -2934,7 +2934,7 @@ inline void TRndShadowMapAgent::BodgeNonShadowCasterAtlas(TRndProjectorLight* pL
 	pLight->TRndCamera::SetTextureViewport(textureViewport);
 
 	pLight->TRndCamera::SetRenderTarget(pRenderTarget);
-	if (!pLight->m_shadowMap.GetBuffer(RND_SHADOWMAP_STATIC))
+	if (!pLight->m_shadowMap.GetRenderTarget(RND_SHADOWMAP_STATIC))
 	{
 		pLight->m_shadowMap.BorrowBuffer(RND_SHADOWMAP_STATIC, s_gridProjCache[2], RND_SHADOWMAP_STATIC);
 		pLight->m_shadowMap.BorrowBuffer(RND_SHADOWMAP_DYNAMIC, s_gridProjCache[2], RND_SHADOWMAP_STATIC);
@@ -2955,7 +2955,7 @@ inline void TRndShadowMapAgent::BodgeNonShadowCasterAtlas(TRndProjectorLight* pL
 }
 
 
-void TRndShadowMapAgent::AssignShadowBuffer(TRndProjectorLight* pLight) // STUB: SHH 0x11131410 // The emitted assignment and bias writes agree, but the atlas fallback reserves a different inline frame.
+void TRndShadowMapAgent::AssignShadowBuffer(TRndProjectorLight* pLight) // FUNCTION: SHH 0x11131410
 {
 	if (!(pLight->m_flags & RND_LIGHT_FLAG_SUNLIGHT))
 	{
@@ -3044,7 +3044,7 @@ TVector4 GetShadowToColorAtlasScales(const TRectangle& shadowViewportTexelSpace,
 }
 
 
-inline void TRndShadowMapAgent::GenerateAtlasScales(TRndProjectorLight* pProjectorLight) // STUB: SHH 0x111380e0 // The color-atlas branches are recovered, but scalar and vector copies reserve different temporaries.
+inline void TRndShadowMapAgent::GenerateAtlasScales(TRndProjectorLight* pProjectorLight) // FUNCTION: SHH 0x111380e0
 {
 	TRndAtlas& atlasData = pProjectorLight->m_atlas;
 	if (pProjectorLight->m_flags & (RND_LIGHT_FLAG_SUNLIGHT | RND_LIGHT_FLAG_FADE_TO_FAKE_SUNLIGHT))
@@ -3055,13 +3055,13 @@ inline void TRndShadowMapAgent::GenerateAtlasScales(TRndProjectorLight* pProject
 	}
 
 	const TRndTexture* pColorMap = atlasData.m_pColorTexture;
-	const TRndTexture* pShadowMap = pProjectorLight->m_shadowMap.GetBuffer(RND_SHADOWMAP_STATIC);
+	const TRndTexture* pShadowMap = pProjectorLight->m_shadowMap.GetRenderTarget(RND_SHADOWMAP_STATIC);
 	if (pShadowMap && pColorMap)
 	{
 		atlasData.m_shadowMapToColorMapFactors = GetShadowToColorAtlasScales(atlasData.m_shadowViewportTexelCorrected,
-			pShadowMap, atlasData.m_colViewport, atlasData.m_pColorTexture, (pProjectorLight->m_flags & RND_LIGHT_FLAG_PERSONALIZED) != 0);
+			pShadowMap, atlasData.m_colViewport, atlasData.m_pColorTexture, (pProjectorLight->m_flags & RND_LIGHT_FLAG_PERSONALIZED) ? 1 : 0);
 		atlasData.m_shadowMapToWhiteColorMapFactors = GetShadowToColorAtlasScales(atlasData.m_shadowViewportTexelCorrected,
-			pShadowMap, atlasData.m_whiteViewport, atlasData.m_pColorTexture, (pProjectorLight->m_flags & RND_LIGHT_FLAG_PERSONALIZED) != 0);
+			pShadowMap, atlasData.m_whiteViewport, atlasData.m_pColorTexture, (pProjectorLight->m_flags & RND_LIGHT_FLAG_PERSONALIZED) ? 1 : 0);
 	}
 
 }
@@ -3718,7 +3718,7 @@ void TRndShadowMapAgent::PrepPersistentObjectListForThisProjector(TRndProjectorL
 }
 
 
-void TRndShadowMapAgent::GatherVisibleObjects(TRndLight* pLight, const TRndSceneLinkType lightType) // STUB: SHH 0x11132680 // Verify the portal helpers, camera restoration, and personalized model traversal.
+void TRndShadowMapAgent::GatherVisibleObjects(TRndLight* pLight, const TRndSceneLinkType lightType) // FUNCTION: SHH 0x11132680
 {
 	if (lightType == RND_SCENELINK_STATIC_LIGHT)
 	{
@@ -3809,7 +3809,7 @@ void TRndShadowMapAgent::GatherVisibleObjects(TRndLight* pLight, const TRndScene
 
 				if (pLight->m_pStaticObjectsVisible->m_renderableList.GetHead() || pLight->m_pDynamicObjectsVisible->m_renderableList.GetHead())
 				{
-					unsigned int widthPixels = s_gridResResolution >> pProjectorLight->m_atlas.m_resolution;
+					unsigned int widthPixels = s_gridResResolution >> pProjectorLight->m_shadowMap.m_lodBit;
 					s_totalRes += widthPixels * widthPixels;
 				}
 
@@ -3924,7 +3924,6 @@ void TRndShadowMapAgent::GatherVisibleObjects(TRndLight* pLight, const TRndScene
 					pProjectorLight->SetMatrix(oldMatrix);
 					pProjectorLight->m_flags &= ~0x400000;
 				}
-
 				ASSERTMSG(pProjectorLight->m_atlas.m_pColorTexture, TErrorString("Projector '%s' has not been synchronized correctly!", pProjectorLight->m_pName));
 			}
 			else
