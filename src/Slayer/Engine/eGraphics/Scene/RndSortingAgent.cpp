@@ -43,7 +43,7 @@ static TRndDepthNode* s_pCurrentDepthNode; // GLOBAL: SHH 0x11e57cac
 #include "RndLight.h"
 #include "../system/RndCameraState.h"
 #include "../../../Standard/StdSimple.h"
-
+#include "../../../Standard/StdTimer.h"
 static unsigned char s_sortingGroupBias[RND_MATERIAL_SORTGROUP_NUMTYPES]; // GLOBAL: SHH 0x11e57864
 static TRndSortBand* s_sortingGroupBand[RND_MATERIAL_SORTGROUP_MAXNUMTYPES + 1]; // GLOBAL: SHH 0x11e57888
 struct TRndSortingGroupMask
@@ -525,7 +525,7 @@ void TRndSortingAgent::SortTransparencies() // FUNCTION: SHH 0x11139840
 }
 
 
-void TRndSortingAgent::SortOpaques() // STUB: SHH 0x11139c20 // The original geometry batch, material ordering, or render-list dispatch path is incomplete.
+void TRndSortingAgent::SortOpaques() // STUB: SHH 0x11139c20 // Shader grouping requires access to the shared TRndMaterial sort-node cache.
 {
 
 
@@ -1087,7 +1087,7 @@ void TRndSortingAgent::ProcessGeometry(TRndMaterial* pMaterial, TRndRenderable* 
 }
 
 
-void TRndSortingAgent::ProcessIMMMesh(TRndStaticRenderable* pRenderable, TRndSceneList* pRenderListOpaque, TRndSceneList* pRenderListTranslucent, TRndLight* pCurrentLight, const TMatrix4& camMtx, unsigned int sortingHint) // STUB: SHH 0x1113a2b0 // The original geometry batch, material ordering, or render-list dispatch path is incomplete.
+void TRndSortingAgent::ProcessIMMMesh(TRndStaticRenderable* pRenderable, TRndSceneList* pRenderListOpaque, TRndSceneList* pRenderListTranslucent, TRndLight* pCurrentLight, const TMatrix4& camMtx, unsigned int sortingHint) // STUB: SHH 0x1113a2b0 // Requires the shared TRndImmGeometry::IsLightReceiver and GetWorldMtx accessors.
 {
 
 
@@ -1118,20 +1118,8 @@ void TRndSortingAgent::ProcessIMMMesh(TRndStaticRenderable* pRenderable, TRndSce
 }
 
 
-void TRndSortingAgent::ProcessIMMInstanceMesh(TRndStaticRenderable* pRenderable, TRndSceneList* pRenderListOpaque, TRndSceneList* pRenderListTranslucent, TRndLight* pCurrentLight, const TMatrix4& camMtx, unsigned int sortingHint) // STUB: SHH 0x1113a660 // The original geometry batch, material ordering, or render-list dispatch path is incomplete.
+void TRndSortingAgent::ProcessIMMInstanceMesh(TRndStaticRenderable* pRenderable, TRndSceneList* pRenderListOpaque, TRndSceneList* pRenderListTranslucent, TRndLight* pCurrentLight, const TMatrix4& camMtx, unsigned int sortingHint) // STUB: SHH 0x1113a660 // Requires the shared TRndImmGeometry::IsLightReceiver accessor.
 {
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1143,80 +1131,8 @@ void TRndSortingAgent::ProcessIMMInstanceMesh(TRndStaticRenderable* pRenderable,
 }
 
 
-void TRndSortingAgent::ProcessParticleGroup(TRndStaticRenderable* pRenderable, TRndSceneList* pRenderListOpaque, TRndSceneList* pRenderListTranslucent, TRndLight* pCurrentLight, const TMatrix4& camMtx, TRndSMData& camIDMask, TRndSMData& eyeMask, unsigned int sortingHint) // STUB: SHH 0x1113a890 // The original geometry batch, material ordering, or render-list dispatch path is incomplete.
+void TRndSortingAgent::ProcessParticleGroup(TRndStaticRenderable* pRenderable, TRndSceneList* pRenderListOpaque, TRndSceneList* pRenderListTranslucent, TRndLight* pCurrentLight, const TMatrix4& camMtx, TRndSMData& camIDMask, TRndSMData& eyeMask, unsigned int sortingHint) // STUB: SHH 0x1113a890 // Requires the shared TRndImmGeometry::IsLightReceiver accessor for particle geometry.
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 }
@@ -1247,16 +1163,6 @@ bool TRndSortingAgent::ProcessMeshLightAndLOD(TRndStaticRenderable* pRenderable,
 	}
 	return true;
 }
-
-
-
-
-
-
-
-
-
-
 
 
 void TRndSortingAgent::ProcessMeshRef(TRndStaticRenderable* pRenderable, TRndSceneList* pRenderListOpaque, TRndSceneList* pRenderListTranslucent, TRndLight* pCurrentLight, const TMatrix4& camMtx, unsigned int sortingHint) // FUNCTION: SHH 0x1113adb0
@@ -1293,15 +1199,6 @@ void TRndSortingAgent::ProcessMeshRef(TRndStaticRenderable* pRenderable, TRndSce
 	}
 
 
-
-
-
-
-
-
-
-
-
 }
 
 
@@ -1336,22 +1233,10 @@ void TRndSortingAgent::ProcessMesh(TRndMeshStatic* pMesh, TRndSceneList* pRender
 	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
 }
 #include "../Geometry/rndModel.h"
 #include "../system/RndMemory.h"
-void TRndSortingAgent::ProcessSkinnedModel(TRndModel* pModel, TRndSceneList* pRenderListOpaque, TRndSceneList* pRenderListTranslucent, TRndLight* pCurrentLight, const TMatrix4& camMtx, const unsigned int shadowExclusion, const float sunStrength, unsigned int sortingHint) // STUB: SHH 0x1113b4c0 // The mesh-visibility branches and depth temporaries still differ.
+void TRndSortingAgent::ProcessSkinnedModel(TRndModel* pModel, TRndSceneList* pRenderListOpaque, TRndSceneList* pRenderListTranslucent, TRndLight* pCurrentLight, const TMatrix4& camMtx, const unsigned int shadowExclusion, const float sunStrength, unsigned int sortingHint) // FUNCTION: SHH 0x1113b4c0
 {
 	struct TBoneSortGroup
 	{
@@ -1375,8 +1260,7 @@ void TRndSortingAgent::ProcessSkinnedModel(TRndModel* pModel, TRndSceneList* pRe
 
 	const unsigned int numBoneGroups = pModel->GetBoneData()->m_numBoneGroups;
 	const unsigned int numSortGroups = numBoneGroups + 1;
-	// RULE-EXCEPTION: R36, the original initializes one more group than it requests from the stack pool.
-	TBoneSortGroup* pSortGroup = static_cast<TBoneSortGroup*>(TRndStackPool::Alloc(numBoneGroups * sizeof(TBoneSortGroup), RND_MEM_ALIGN_16));
+	TBoneSortGroup* pSortGroup = static_cast<TBoneSortGroup*>(TRndStackPool::Alloc(numSortGroups * sizeof(TBoneSortGroup), RND_MEM_ALIGN_16));
 	for (unsigned int i = 0; i < numSortGroups; ++i)
 		pSortGroup[i].Init();
 
@@ -1387,35 +1271,39 @@ void TRndSortingAgent::ProcessSkinnedModel(TRndModel* pModel, TRndSceneList* pRe
 	for (unsigned int i = 0; i < numMeshes; ++i)
 	{
 		TRndMeshStatic* pMesh = pModel->GetMesh(static_cast<unsigned short>(i));
-		if (!(pMesh->GetSceneManagementFlags() & camIDMask) || !pMesh->IsValidForCurrentCamera(pCamera))
-			continue;
-		if (!ProcessMeshLightAndLOD(pMesh, pMesh->m_flags, pMesh->m_lodBitField, pCurrentLight, shadowExclusion, sunStrength))
-			continue;
-
-		TBoundSphere meshBound;
-		pMesh->GetBoundSphere(meshBound);
-		s_usedSortingGroups.Clear();
-
-		const TVectorP& centre = meshBound.m_center;
-		const float bias = meshBound.m_radius - pMesh->m_sortBias;
-		TVector centrePos = camMtx * TVector(centre);
-		TRndSortNodeBias depth(centrePos.z - bias);
-
-		const unsigned int numGeometries = pMesh->GetNumGeometries();
-		for (unsigned int j = 0; j < numGeometries; ++j)
+		if ((pMesh->GetSceneManagementFlags() & camIDMask) && pMesh->IsValidForCurrentCamera(pCamera) &&
+			ProcessMeshLightAndLOD(pMesh, pMesh->m_flags, pMesh->m_lodBitField, pCurrentLight, shadowExclusion, sunStrength))
 		{
-			TRndGeometry* pGeometry = pMesh->GetGeometry(static_cast<unsigned short>(j));
-			TBoneSortGroup::TMeshGeomIdx* pNode = static_cast<TBoneSortGroup::TMeshGeomIdx*>(TRndStackPool::Alloc(sizeof(TBoneSortGroup::TMeshGeomIdx), RND_MEM_ALIGN_16));
-			pNode->m_meshIndex = static_cast<unsigned short>(i);
-			pNode->m_geomIndex = static_cast<unsigned short>(j);
-			pNode->m_depth = depth;
-			pNode->m_pNext = 0;
+			TBoundSphere meshBound;
+			pMesh->GetBoundSphere(meshBound);
+			s_usedSortingGroups.Clear();
 
-			unsigned int boneGroupID = pGeometry->GetBoneGroupID();
-			TBoneSortGroup* pGroup = &pSortGroup[boneGroupID != static_cast<unsigned int>(-1) ? boneGroupID : numBoneGroups];
-			*pGroup->m_ppNodes = pNode;
-			pGroup->m_ppNodes = &pNode->m_pNext;
+			const TVectorP& centre = meshBound.m_center;
+			const float bias = meshBound.m_radius - pMesh->m_sortBias;
+			TVector centrePos = camMtx * TVector(centre);
+			TRndSortNodeBias depth(centrePos.z - bias);
+
+			const unsigned int numGeometries = pMesh->GetNumGeometries();
+			for (unsigned int j = 0; j < numGeometries; ++j)
+			{
+				TRndGeometry* pGeometry = pMesh->GetGeometry(static_cast<unsigned short>(j));
+				TBoneSortGroup::TMeshGeomIdx* pNode = static_cast<TBoneSortGroup::TMeshGeomIdx*>(TRndStackPool::Alloc(sizeof(TBoneSortGroup::TMeshGeomIdx), RND_MEM_ALIGN_16));
+				pNode->m_meshIndex = static_cast<unsigned short>(i);
+				pNode->m_geomIndex = static_cast<unsigned short>(j);
+				pNode->m_depth = depth;
+				pNode->m_pNext = 0;
+
+				unsigned int boneGroupID = pGeometry->GetBoneGroupID();
+				TBoneSortGroup* pGroup;
+				if (boneGroupID != static_cast<unsigned int>(-1))
+					pGroup = &pSortGroup[boneGroupID];
+				else
+					pGroup = &pSortGroup[numBoneGroups];
+				*pGroup->m_ppNodes = pNode;
+				pGroup->m_ppNodes = &pNode->m_pNext;
+			}
 		}
+
 	}
 
 	if (!(m_executionHintFlags & 0x8004))
@@ -1472,60 +1360,7 @@ void TRndSortingAgent::ProcessSkinnedModel(TRndModel* pModel, TRndSceneList* pRe
 	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
-
-
-
-
-
-
-
-
-
-
-
 
 
 TRndLightBatchMeshAssociation* TRndSortingAgent::GetLightBatch(unsigned __int64 projectorKey, unsigned __int64 perPixelKey) // FUNCTION: SHH 0x1113bdc0
@@ -1543,15 +1378,10 @@ TRndLightBatchMeshAssociation* TRndSortingAgent::GetLightBatch(unsigned __int64 
 	TRndLightBatchMeshAssociation* pNewBatch = static_cast<TRndLightBatchMeshAssociation*>(TRndStackPool::Alloc(sizeof(TRndLightBatchMeshAssociation), RND_MEM_ALIGN_8));
 	pNewBatch->m_projectorKey = projectorKey;
 	pNewBatch->m_perPixelKey = perPixelKey;
-	pNewBatch->m_refCounter = 1;
-	pNewBatch->Init();
+
+
 	AddLightBatch(pNewBatch);
 	return pNewBatch;
-
-
-
-
-
 
 
 }
@@ -1570,83 +1400,84 @@ void TRndSortingAgent::InvalidateLightBatches() // FUNCTION: SHH 0x1113beb0
 }
 
 
-void TRndSortingAgent::AssignLightBatch(TRndStaticRenderable* pRenderable) // STUB: SHH 0x1113bef0 // The light cache and batch association path is incomplete.
+void TRndSortingAgent::AssignLightBatch(TRndStaticRenderable* pRenderable) // FUNCTION: SHH 0x1113bef0
 {
+	TTimerManager::PushTimer(__FILE__, __LINE__, "\"AssignLightBatch\"");
+	TRndVisualHintT_LightBatch* pHint = static_cast<TRndVisualHintT_LightBatch*>(pRenderable->m_visualHints[0].GetFirstHintOfType(RND_VISUALHINT_LIGHTBATCH, RND_VISUALHINTLIFE_TEMPORARY));
+	if (pHint)
+	{
 
 
+		TRndLightBatch* pBatch = pHint->m_pBatchData;
 
+		if (!pBatch->m_perPixelKey && !pBatch->m_projectorKey)
 
+		{
 
 
+			enum { LightKeyBits = 12 };
 
 
 
 
+			unsigned __int64 projectorKey = -1;
+			TRndProjectorLightShaderConstants** ppProjectorLights = pBatch->m_pProjectorLights;
+			const unsigned char numProjectors = pBatch->m_numProjectors;
 
 
+			for (unsigned int i = 0; i < numProjectors; ++i)
+			{
+				projectorKey <<= LightKeyBits;
+				projectorKey |= ppProjectorLights[i]->m_key;
+			}
+			unsigned __int64 perPixelKey = -1;
+			TRndPixelLight** ppPixelLights = pBatch->m_pPerPixelLights;
+			const unsigned char numPerPixels = pBatch->m_numPerPixels;
 
 
+			for (unsigned int i = 0; i < numPerPixels; ++i)
+			{
+				perPixelKey <<= LightKeyBits;
+				perPixelKey |= ppPixelLights[i]->GetShaderLightKey();
+			}
 
+			m_pCurrentLightBatch = GetLightBatch(projectorKey, perPixelKey);
 
 
+			if (m_pCurrentLightBatch->m_refCounter == 1)
+			{
 
 
 
+				m_pCurrentLightBatch->m_numProjectorsUncapped = pBatch->m_numProjectorsUncapped;
+				m_pCurrentLightBatch->m_numPerPixelsUncapped = pBatch->m_numPerPixelsUncapped;
+				m_pCurrentLightBatch->m_numProjectors = numProjectors;
+				for (unsigned int i = 0; i < numProjectors; ++i)
+					m_pCurrentLightBatch->m_pProjectorLights[i] = ppProjectorLights[i];
+				m_pCurrentLightBatch->m_numPerPixels = numPerPixels;
+				for (unsigned int i = 0; i < numPerPixels; ++i)
+					m_pCurrentLightBatch->m_pPerPixelLights[i] = ppPixelLights[i];
+			}
 
+			pHint->m_pBatchData = m_pCurrentLightBatch;
+		}
+		else
+		{
 
 
+			m_pCurrentLightBatch = static_cast<TRndLightBatchMeshAssociation*>(pBatch);
+			if (!m_pCurrentLightBatch->m_refCounter)
+				AddLightBatch(m_pCurrentLightBatch);
+		}
+		TTimerManager::PopTimer(__FILE__, __LINE__);
+	}
+	else
+	{
+		TTimerManager::PopTimer(__FILE__, __LINE__);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		m_pCurrentLightBatch = m_pLightBatchNoLights;
+	}
 }
 
 
@@ -1712,7 +1543,7 @@ TRndLight* TRndSortingAgent::CalculateModelLightValidity(TRndDynamicRenderable* 
 
 
 
-void TRndSortingAgent::Execute() // STUB: SHH 0x1113c220 // The original geometry batch, material ordering, or render-list dispatch path is incomplete.
+void TRndSortingAgent::Execute() // STUB: SHH 0x1113c220 // Conditional render dispatch requires the shared DX9 query allocator.
 {
 
 

@@ -291,7 +291,7 @@ bool VisibilityArray::Get(unsigned int index) // FUNCTION: SHH 0x1110bbd0
 
 }
 
-void VisibilityArray::UnitTest() // STUB: SHH 0x1110ac80 // The decal traversal must emit Get and Clear before this self-test can inline them.
+inline void VisibilityArray::UnitTest() // STUB: SHH 0x1110ac80 // The decal traversal must emit Get and Clear before this self-test can inline them.
 {
 	VisibilityArray a;
 	a.Push(true);
@@ -460,7 +460,7 @@ DecalWorkData::DecalWorkData() : numberOfStreams(-1) // FUNCTION: SHH 0x1110bc30
 TRndDecalAgent::TRndDecalAgent() // STUB: SHH 0x11102b00 // Needs the inline visibility self-test to supply the construction frame.
 {
 	InitLists(1, 0, 1);
-	Log(TErrorString("Sizeof DecalAgent data is %d kb", sizeof(DecalWorkData) / 1024));
+	Log(TErrorString("Sizeof DecalAgent data is %d kb", (sizeof(m_Decals) + sizeof(s_VertexScratchPool)) / 1024));
 	VisibilityArray::UnitTest();
 
 
@@ -487,7 +487,7 @@ TRndDecalAgent::~TRndDecalAgent() // FUNCTION: SHH 0x11102bd0
 
 
 
-void TRndDecalAgent::Execute() // STUB: SHH 0x11102c30 // The exact body emits incompatible TRndVisualHint and TRndVisualHint_Tint vtables.
+void TRndDecalAgent::Execute() // STUB: SHH 0x11102c30 // The tint call requires compatible shared TRndVisualHint and TRndVisualHint_Tint vtables.
 {
 
 
@@ -681,7 +681,7 @@ void TRndDecalAgent::OnMapUnload() // FUNCTION: SHH 0x11103370
 	ClearDecals();
 }
 
-void ExpandClippedVertices(const TRndDecalInterface::TDecal& decal, const WorkFace& face, WorkFace::Vertex* vertices, const int vertexCount) // STUB: SHH 0x11103380 // The projection or clipping math and its inline vector operations are incomplete.
+void ExpandClippedVertices(const TRndDecalInterface::TDecal& decal, const WorkFace& face, WorkFace::Vertex* vertices, const int vertexCount) // FUNCTION: SHH 0x11103380
 {
 
 
@@ -691,12 +691,102 @@ void ExpandClippedVertices(const TRndDecalInterface::TDecal& decal, const WorkFa
 
 
 
+	const float dx = MathMax(MathAbs(face.m_vertices[1].m_position.x - face.m_vertices[0].m_position.x), MathAbs(face.m_vertices[2].m_position.x - face.m_vertices[0].m_position.x));
+	const float dy = MathMax(MathAbs(face.m_vertices[1].m_position.y - face.m_vertices[0].m_position.y), MathAbs(face.m_vertices[2].m_position.y - face.m_vertices[0].m_position.y));
+	const float dz = MathMax(MathAbs(face.m_vertices[1].m_position.z - face.m_vertices[0].m_position.z), MathAbs(face.m_vertices[2].m_position.z - face.m_vertices[0].m_position.z));
+
+	float x1, x2, x3;
+	float y1, y2, y3;
+
+
+
+
+
+	enum { XY, XZ, YZ } barycentricPlane = XY;
+
+	if (dx > dy)
+	{
+
+
+
+		if (dz > dy)
+		{
 
+			x1 = face.m_vertices[0].m_position.x;
+			x2 = face.m_vertices[1].m_position.x;
+			x3 = face.m_vertices[2].m_position.x;
+			y1 = face.m_vertices[0].m_position.z;
+			y2 = face.m_vertices[1].m_position.z;
+			y3 = face.m_vertices[2].m_position.z;
+			barycentricPlane = XZ;
+		}
+		else
+		{
+			x1 = face.m_vertices[0].m_position.x;
+			x2 = face.m_vertices[1].m_position.x;
+			x3 = face.m_vertices[2].m_position.x;
+			y1 = face.m_vertices[0].m_position.y;
+			y2 = face.m_vertices[1].m_position.y;
+			y3 = face.m_vertices[2].m_position.y;
+			barycentricPlane = XY;
+		}
+	}
+	else
+	{
+		if (dz > dx)
+		{
+			x1 = face.m_vertices[0].m_position.y;
+			x2 = face.m_vertices[1].m_position.y;
+			x3 = face.m_vertices[2].m_position.y;
+			y1 = face.m_vertices[0].m_position.z;
+			y2 = face.m_vertices[1].m_position.z;
+			y3 = face.m_vertices[2].m_position.z;
+			barycentricPlane = YZ;
+		}
+		else
+		{
+			x1 = face.m_vertices[0].m_position.x;
+			x2 = face.m_vertices[1].m_position.x;
+			x3 = face.m_vertices[2].m_position.x;
+			y1 = face.m_vertices[0].m_position.y;
+			y2 = face.m_vertices[1].m_position.y;
+			y3 = face.m_vertices[2].m_position.y;
+			barycentricPlane = XY;
+		}
+	}
+	const float determinant = (x2 - x1) * (y3 - y1) - (x3 - x1) * (y2 - y1);
+	if (determinant == 0.0)
+		return;
 
+	const float reciprocalWidth = 1.0 / decal.m_width;
+	const float reciprocalHeight = 1.0 / decal.m_height;
 
+	const float reciprocalDeterminant = 1.0 / determinant;
 
+	for (int i = 0; i < vertexCount; ++i)
+	{
+		WorkFace::Vertex& vertex = vertices[i];
 
+		float x0, y0;
+		switch (barycentricPlane)
+		{
 
+		case XY:
+			x0 = vertex.m_position.x;
+			y0 = vertex.m_position.y;
+			break;
+		case YZ:
+			x0 = vertex.m_position.y;
+			y0 = vertex.m_position.z;
+			break;
+		case XZ:
+			x0 = vertex.m_position.x;
+			y0 = vertex.m_position.z;
+			break;
+		default:
+			ASSERT(false);
+			break;
+		}
 
 
 
@@ -704,133 +794,43 @@ void ExpandClippedVertices(const TRndDecalInterface::TDecal& decal, const WorkFa
 
 
 
+		TVector weights;
+		weights.x = ((x2 - x0) * (y3 - y0) - (x3 - x0) * (y2 - y0)) * reciprocalDeterminant;
+		weights.y = ((x3 - x0) * (y1 - y0) - (x1 - x0) * (y3 - y0)) * reciprocalDeterminant;
 
+		weights.z = 1.0 - weights.x - weights.y;
 
+		vertex.m_position = face.m_vertices[0].m_position * weights.x + face.m_vertices[1].m_position * weights.y + face.m_vertices[2].m_position * weights.z;
+		vertex.m_normal = face.m_vertices[0].m_normal * weights.x + face.m_vertices[1].m_normal * weights.y + face.m_vertices[2].m_normal * weights.z;
+		vertex.m_normal.Normalize();
+		vertex.m_ambientVector = face.m_vertices[0].m_ambientVector * weights.x + face.m_vertices[1].m_ambientVector * weights.y + face.m_vertices[2].m_ambientVector * weights.z;
+		vertex.m_ambientVector.Normalize();
+		vertex.m_ambientColor = face.m_vertices[0].m_ambientColor * weights.x + face.m_vertices[1].m_ambientColor * weights.y + face.m_vertices[2].m_ambientColor * weights.z;
 
 
 
 
 
+		vertex.m_luv = face.m_vertices[0].m_luv * weights.x + face.m_vertices[1].m_luv * weights.y + face.m_vertices[2].m_luv * weights.z;
+		TVector direction = decal.m_decalMatrix.rl - vertex.m_position;
+		direction.Normalize();
+		const float normalDot = vertex.m_normal ^ direction;
+		float alpha = MathAbs(normalDot - decal.m_surfaceNormalACosTolerance) / (1.0f - decal.m_surfaceNormalACosTolerance);
 
+		alpha = MathRange(alpha, 0.0, 1.0);
+		alpha = 1.0f - powf(1.0f - alpha, 3.0f);
+		vertex.m_alpha = static_cast<unsigned char>(MathMin(MathMax(alpha, 0.0), 1.0) * 255.0);
 
+		vertex.m_uv.x = (decal.m_decalMatrix.rx ^ ((vertex.m_position - decal.m_decalMatrix.rl) * reciprocalWidth)) + 0.5;
+		vertex.m_uv.y = (decal.m_decalMatrix.ry ^ ((vertex.m_position - decal.m_decalMatrix.rl) * reciprocalHeight)) + 0.5;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		vertex.m_binormal = face.m_binormal;
+		vertex.m_tangent = face.m_tangent;
+		vertex.m_decalSetIndex = face.m_decalSetIndex;
+		vertex.m_textureLightmapped = face.m_IsTextureLightmapped;
+	}
 
 
 }
@@ -929,7 +929,7 @@ void CalculateTangentAndBinormal(const TRndDecalInterface::TDecal& decal, WorkFa
 
 
 
-TRndDecalInterface::DecalDataSet* DetermineDecalSet(TRndGeometry* geometry, TRndDecalInterface::TDecal& decal) // STUB: SHH 0x11104a40 // The map range includes GetGeometryLightmap and the inline frame still differs.
+TRndDecalInterface::DecalDataSet* DetermineDecalSet(TRndGeometry* geometry, TRndDecalInterface::TDecal& decal) // STUB: SHH 0x11104a40 // The map extent includes the separate file-static GetGeometryLightmap.
 {
 	TResource<TRndTexture> lightmap = GetGeometryLightmap(geometry);
 	TRndDecalInterface::DecalDataSet* pDecalSet = 0;
@@ -1312,7 +1312,7 @@ void ClipTriangles(const DecalWorkData& workData, const WorkFace& face, WorkFace
 
 
 
-bool TRndDecalAgent::CalculateDecalVertexData(TRndDecalInterface::TDecal& decal) // STUB: SHH 0x11105cb0 // The clipping and per-geometry visibility traversal are unresolved.
+bool TRndDecalAgent::CalculateDecalVertexData(TRndDecalInterface::TDecal& decal) // STUB: SHH 0x11105cb0 // The traversal requires the complete shared TTRndMiniBBox type.
 {
 	return false;
 
@@ -1775,7 +1775,7 @@ bool TRndDecalAgent::CalculateDecalVertexData(TRndDecalInterface::TDecal& decal)
 
 
 
-TRndImmGeometry* TRndDecalAgent::CreateImmGeometry(TRndDecalInterface::DecalDataSet& decalDataSet, TResource<TRndMaterial>) // STUB: SHH 0x11108b20 // Needs the immediate stream attribute writers and the material path.
+TRndImmGeometry* TRndDecalAgent::CreateImmGeometry(TRndDecalInterface::DecalDataSet& decalDataSet, TResource<TRndMaterial>) // STUB: SHH 0x11108b20 // Requires the missing shared SetAttribute overloads for packed colors, UVs, and normals.
 {
 	return 0;
 
