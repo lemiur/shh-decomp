@@ -255,32 +255,32 @@ inline TWeatherGridTreeNodes::TWeatherGridTreeNodes() // FUNCTION: SHH 0x10f3ef2
 		m_Nodes[i] = 0;
 }
 
-inline void TWeatherGridTreeNodes::Construct(TVector2& min, TVector2& max) // STUB: SHH 0x10f3f010 // 766/766: same addsd xmm0,xmm1 vs xmm1,xmm0 on (max-min)/2.0+min.
+inline void TWeatherGridTreeNodes::Construct(TVector2& min, TVector2& max) // FUNCTION: SHH 0x10f3f010
 {
 	m_bounds.Construct(min, max);
 	unsigned int maxSize = static_cast<unsigned int>((m_bounds.m_radiusw > m_bounds.m_radiush) ? m_bounds.m_radiusw : m_bounds.m_radiush);
 	if (maxSize > 128)
 	{
-		TVector2 topLeft, topMid, center, botMid, midRight;
-		topLeft.x = min.x;
-		topLeft.y = static_cast<float>((max.y - min.y) / 2.0 + min.y);
-		topMid.x = static_cast<float>((max.x - min.x) / 2.0 + min.x);
-		topMid.y = max.y;
-		center.x = topMid.x;
-		center.y = topLeft.y;
-		botMid.x = topMid.x;
-		botMid.y = min.y;
-		midRight.x = max.x;
-		midRight.y = topLeft.y;
+		TVector2 t1, t2, t3, t4, t5;
+		t1.x = min.x;
+		t1.y = min.y + (max.y - min.y) / 2;
+		t2.x = min.x + (max.x - min.x) / 2;
+		t2.y = max.y;
+		t3.x = t2.x;
+		t3.y = t1.y;
+		t4.x = t2.x;
+		t4.y = min.y;
+		t5.x = max.x;
+		t5.y = t1.y;
 
 		m_Nodes[0] = new TWeatherGridTreeNodes;
-		m_Nodes[0]->Construct(topLeft, topMid);
+		m_Nodes[0]->Construct(t1, t2);
 		m_Nodes[1] = new TWeatherGridTreeNodes;
-		m_Nodes[1]->Construct(min, center);
+		m_Nodes[1]->Construct(min, t3);
 		m_Nodes[2] = new TWeatherGridTreeNodes;
-		m_Nodes[2]->Construct(center, max);
+		m_Nodes[2]->Construct(t3, max);
 		m_Nodes[3] = new TWeatherGridTreeNodes;
-		m_Nodes[3]->Construct(botMid, midRight);
+		m_Nodes[3]->Construct(t4, t5);
 	}
 }
 

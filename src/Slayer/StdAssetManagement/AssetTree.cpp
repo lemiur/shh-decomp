@@ -904,63 +904,63 @@ bool PackageSystem::AreFilesDifferent(TDuplicateTracker* pEntry) // FUNCTION: SH
 
 
 
-bool TAssetTree::FindDuplicates(TScanContext& context, int typeIndex, TArray<TPathFilePair>& allFilesOfType) const // STUB: SHH 0x10bd2610 // Duplicate tracker traversal and formatted report construction differ.
+
+bool TAssetTree::FindDuplicates(TScanContext& context, int typeIndex, TArray<TPathFilePair>& allFilesOfType) const // STUB: SHH 0x10bd2610 // The generated frame still reserves two more stack words than retail.
 {
-	THashString<TDuplicateTracker*, 317> hFile(false);
+	THashString<TDuplicateTracker*, 317> hFile;
 	for (int i = 0; i < allFilesOfType.Length(); ++i)
 	{
-		TPathFilePair& path = allFilesOfType[i];
-		for (int j = 0; j < path.m_FileList.Length(); ++j)
+		TArray<TFileTimePair>& fileArray = allFilesOfType[i].m_FileList;
+		for (int j = 0; j < fileArray.Length(); ++j)
 		{
-			const char* pName = *path.m_FileList[j].m_Filename;
 			TDuplicateTracker* pData;
-			if (!hFile.Find(pData, pName))
+			if (!hFile.Find(pData, *fileArray[j].m_Filename))
 			{
 				pData = new TDuplicateTracker;
-				pData->pName = pName;
-				hFile.Insert(pName, pData);
+				pData->pName = *fileArray[j].m_Filename;
+				hFile.Insert(*fileArray[j].m_Filename, pData);
 			}
-			const char* pPath = *allFilesOfType[i].m_Path;
-			if (!StrNCmp(pPath, "./", 2))
-				pPath += 2;
-			pData->dLocation.Add(pPath);
+			const char* pName = *allFilesOfType[i].m_Path;
+			if (!StrNCmp(pName, "./", 2))
+				pName += 2;
+			pData->dLocation.Add(pName);
 		}
 	}
 
 	TArray<TDuplicateTracker*> dList;
-	for (int i = 0; i < hFile.m_iSize; ++i)
-	{
-		for (THashString<TDuplicateTracker*, 317>::TNode* pNode = hFile.m_rglpNodes[i]; pNode; pNode = pNode->m_lpNext)
-			dList.Add(pNode->m_lpData);
-	}
+	hFile.AccumulateData(dList);
+	int nDuplicateNames = 0; // R36: The original counts duplicates without reading this tally.
 
 	TArray<TString> dDisplay;
-	const char* extension = context.m_dGroup[typeIndex].m_typeExtension;
 	for (int i = 0; i < dList.Length(); ++i)
 	{
 		if (dList[i]->dLocation.Length() > 1)
 		{
-			TString outputString("\t%s %s\r\n", dList[i]->pName, AreFilesDifferent(dList[i]) ? "different" : "identical");
+			++nDuplicateNames;
+			TString outputString("\t%s %s\r\n", dList[i]->pName, AreFilesDifferent(dList[i]) ? "<*** FILES ARE DIFFERENT ***>" : "(same data)");
 			for (int j = 0; j < dList[i]->dLocation.Length(); ++j)
+
 				outputString.Append(TString("\t\tat %s\r\n", dList[i]->dLocation[j]));
+
 			dDisplay.Add(outputString);
 		}
 	}
 	ClearAndDelete(dList);
-	if (dDisplay.IsEmpty())
-		return false;
-	dDisplay.Sort(TArray<TString>::Sort_CmpProc_LessThan);
-	context.LogDuplicate("\n");
-	context.LogDuplicate(TString("***** Duplicates for resource type %d, extension %s (%d duplicates) *****\n", typeIndex, extension, dDisplay.Length()));
-	for (int i = 0; i < dDisplay.Length(); ++i)
-		context.LogDuplicate(*dDisplay[i]);
-	return true;
+
+	if (dDisplay.Length())
+	{
+		dDisplay.Sort(TArray<TString>::Sort_CmpProc_LessThan);
+
+		context.LogDuplicate("\n");
+		context.LogDuplicate(TString("***** Duplicates for resource type %d, extension %s (%d duplicates) *****\n", typeIndex, context.m_dGroup[typeIndex].m_typeExtension, dDisplay.Length()));
+
+		for (int i = 0; i < dDisplay.Length(); ++i)
+			context.LogDuplicate(*dDisplay[i]);
+
+		return true;
+	}
+	return false;
 }
-
-
-
-
-
 
 bool TAssetTree::ConvertContext(TScanContext& context) // STUB: SHH 0x10bd2d70 // Context conversion still differs in directory ordering and filename deduplication.
 {

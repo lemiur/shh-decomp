@@ -187,7 +187,7 @@ static bool gFirst = true;
 
 
 
-bool TWeatherGridExclusionSurface::Construct(TVector* pList, unsigned int nPoints) // STUB: SHH 0x10f3ae00 // 1023/1023 (99.4%): only addsd xmm0,xmm1 vs xmm1,xmm0 on (max-min)/2.0+min.
+bool TWeatherGridExclusionSurface::Construct(TVector* pList, unsigned int nPoints) // FUNCTION: SHH 0x10f3ae00
 {
 	if (!nPoints)
 		return false;
@@ -228,9 +228,9 @@ bool TWeatherGridExclusionSurface::Construct(TVector* pList, unsigned int nPoint
 	max2.y = max.z;
 	m_bounds.Construct(min2, max2);
 
-	m_center.x = static_cast<float>((max.x - min.x) / 2.0 + min.x);
-	m_center.y = static_cast<float>((max.y - min.y) / 2.0 + min.y);
-	m_center.z = static_cast<float>((max.z - min.z) / 2.0 + min.z);
+	m_center.x = min.x + (max.x - min.x) / 2;
+	m_center.y = min.y + (max.y - min.y) / 2;
+	m_center.z = min.z + (max.z - min.z) / 2;
 
 	m_radius = (max - m_center).Length();
 	return true;

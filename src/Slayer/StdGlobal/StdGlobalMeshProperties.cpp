@@ -304,37 +304,81 @@ int GetIndex(const TVector& v, TArray<float>& verts) // FUNCTION: SHH 0x10efec80
 
 
 
-void TMeshBoundInfo::TMesh::BuildMeshBound(TMesh& output, const TArray<TVector>& input, TArray<TSurfaceOptions>& surfaceIn) // STUB: SHH 0x10efdbc0 // The triangle filter and surface-copy paths differ in inlined vector and cleanup code.
+
+
+
+
+void TMeshBoundInfo::TMesh::BuildMeshBound(TMesh& output, const TArray<TVector>& input, TArray<TSurfaceOptions>& surfaceIn) // STUB: SHH 0x10efdbc0 // VC8 expands the implicit TFaceInformation destructor in the scope cleanup.
 {
-	TArray<float>& vertices = output.m_vertices;
-	TArray<unsigned short>& indices = output.m_indices;
-	vertices.Clear();
-	indices.Clear();
+	TArray<float>& outputVerts = output.m_vertices;
+	TArray<unsigned short>& outputIndices = output.m_indices;
+	outputVerts.Clear();
+	outputIndices.Clear();
 	for (int i = 0; i < surfaceIn.Length(); ++i)
 	{
-		if (!surfaceIn[i].IsCollisionMesh())
-			continue;
 
-		TVector normal1 = (input[3 * i] - input[3 * i + 1]) % (input[3 * i] - input[3 * i + 2]);
-		TVector normal2 = (input[3 * i + 1] - input[3 * i]) % (input[3 * i + 1] - input[3 * i + 2]);
-		if (normal1.LengthSquared() < 1.0e-7f || normal2.LengthSquared() < 1.0e-7f)
+		if (surfaceIn[i].IsCollisionMesh())
 		{
-			Log(TString("Removing Degenerate Triangle"));
-			continue;
+
+			{
+
+
+
+				TVector side1 = input[3 * i] - input[3 * i + 1];
+
+				TVector side2 = input[3 * i] - input[3 * i + 2];
+
+				TVector cross = side1 % side2;
+
+
+				TVector side1b = input[3 * i + 1] - input[3 * i];
+
+				TVector side2b = input[3 * i + 1] - input[3 * i + 2];
+
+				TVector crossb = side1b % side2b;
+
+				float area = cross.LengthSquared();
+				float areab = crossb.LengthSquared();
+				if (area < 1.0e-7f || areab < 1.0e-7f)
+				{
+
+					Log(TString("Removing Degenerate Triangle"));
+					continue;
+				}
+			}
+
+
+			{
+
+				TVector Q = input[3 * i] - input[3 * i + 1];
+
+				TVector R = input[3 * i + 2] - input[3 * i + 1];
+
+				const float QQ = Q ^ Q;
+				const float RR = R ^ R;
+				const float QR = Q ^ R;
+
+				float QQRR = QQ * RR;
+				float QRQR = QR * QR;
+				float Det = QQRR - QRQR;
+
+				if (Det == 0.0f)
+				{
+
+					Log(TString("Removing Degenerate Triangle"));
+					continue;
+				}
+			}
+
+
+			outputIndices.Add(static_cast<unsigned short>(GetIndex(input[3 * i], outputVerts)));
+			outputIndices.Add(static_cast<unsigned short>(GetIndex(input[3 * i + 1], outputVerts)));
+			outputIndices.Add(static_cast<unsigned short>(GetIndex(input[3 * i + 2], outputVerts)));
+
+			TFaceInformation face;
+			face.m_faceHvkMaterial = surfaceIn.At(i).m_surfSelection;
+			output.m_faces.Add(face);
 		}
-		TVector edge1 = input[3 * i] - input[3 * i + 1];
-		TVector edge2 = input[3 * i] - input[3 * i + 2];
-		if (edge1.LengthSquared() * edge2.LengthSquared() - (edge1 ^ edge2) * (edge1 ^ edge2) == 0.0f)
-		{
-			Log(TString("Removing Degenerate Triangle"));
-			continue;
-		}
-		indices.Add(static_cast<unsigned short>(GetIndex(input[3 * i], vertices)));
-		indices.Add(static_cast<unsigned short>(GetIndex(input[3 * i + 1], vertices)));
-		indices.Add(static_cast<unsigned short>(GetIndex(input[3 * i + 2], vertices)));
-		TFaceInformation face;
-		face.m_faceHvkMaterial = surfaceIn[i].m_surfSelection;
-		output.m_faces.Add(face);
 	}
 }
 
