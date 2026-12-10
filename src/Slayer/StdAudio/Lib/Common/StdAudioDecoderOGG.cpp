@@ -201,17 +201,17 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoderOGG::Reset() // FUNCTION: SHH 0x10c3
 	m_bZombie.Set(false);
 	return StdAudioProcess::Reset();
 }
-StdAudio::SA_ERROR StdAudio::StdAudioDecoderOGG::CheckType() // STUB: SHH 0x10c32c80
-{ // The sample-rate diagnostic still emits different temporaries and return control flow.
+StdAudio::SA_ERROR StdAudio::StdAudioDecoderOGG::CheckType() // FUNCTION: SHH 0x10c32c80
+{
 	vorbis_info* pvi = ov_info(m_pVorbisFile, -1);
 	if (!pvi)
 		return SA_ERROR_CANNOT_ATTACH;
 	if (pvi->rate != 44100)
 	{
-		STDAUDIO_DEBUG(TString("Sample rate of %s is not default of %d Hz; please resample", *m_pParentPlayer->GetFileName(), 44100).GetBufPtr());
-		return SA_ERROR_CANNOT_ATTACH;
+		STDAUDIO_DEBUG(*TString("Sample rate of %s is not default of %d Hz; please resample", *m_pParentPlayer->GetFileName(), 44100));
+		if (true) // R36: The original tests a constant before returning from the sample-rate diagnostic.
+			return SA_ERROR_CANNOT_ATTACH;
 	}
-
 	SA_PATCH_MAJOR_TYPE* pMajor;
 	StdAudioPatchMinorType* pMinor;
 	if (IsError(GetOutputType(&pMajor, &pMinor)))
