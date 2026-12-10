@@ -284,21 +284,21 @@ bool TAIActionSearch::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x1067f830
 
 
 
-void TAIActionSearch::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x1067f870 // MATCH-PENDING: R17, empty then-branch: the retail code branches around an empty block; its source is not recorded
+void TAIActionSearch::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x1067f870
 {
 	Parent::DeactivateAction(pAI);
 
 	if (!pAI)
 	{
+		return;
 	}
-	else
-	{
-		pAI->GetBrain()->Set_HeadTrackTarget(false);
-		pAI->ClearState(STATE_Goto);
 
-		SetSearchTarget(pAI, 0);
-	}
+	pAI->GetBrain()->Set_HeadTrackTarget(false);
+	pAI->ClearState(STATE_Goto);
+
+	SetSearchTarget(pAI, 0);
 }
+
 
 
 

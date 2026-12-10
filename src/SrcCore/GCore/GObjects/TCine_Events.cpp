@@ -84,7 +84,7 @@ static inline bool StrEquals(const char* a, const char* b) { return StrCmp(a, b)
 
 
 
-TCine_EventPersistent::TCine_EventPersistent() : m_aEventIDMap(111) // STUB: SHH 0x10796e80 // Retail calls the hash constructor without reserving its inline frame.
+TCine_EventPersistent::TCine_EventPersistent() : m_aEventIDMap(111) // STUB: SHH 0x10796e80 // The caller must omit THash<TCine_Event*>::THash(unsigned int) inline stack storage.
 {
 	m_nNextID = 1;
 	m_fMul = 1.0f;
@@ -124,7 +124,7 @@ bool TCine_Event::IsValidEvent(int nEventType) // FUNCTION: SHH 0x10776e30
 		(nEventType > InstantBegin && nEventType < InstantEnd) ||
 		(nEventType > ScrollingTextureBegin && nEventType < ScrollingTextureEnd);
 }
-TCine_Event* TCine_Event::NewEvent(int nEventType) // STUB: SHH 0x10776ea0 // The switch and assert agree, but retail has a larger frame around the allocation calls.
+TCine_Event* TCine_Event::NewEvent(int nEventType) // STUB: SHH 0x10776ea0 // Stack storage depends on the inline frames of its TCineEventPool::Alloc specializations.
 {
 	TCine_Event* pEvent = 0;
 	switch (nEventType)
@@ -332,7 +332,7 @@ void TCine_Event::OnMapUnload() // FUNCTION: SHH 0x107772d0
 
 
 
-void TCine_Event::Init() // STUB: SHH 0x10777310 // The persistent-data initialization inlines differently and changes the frame.
+void TCine_Event::Init() // STUB: SHH 0x10777310 // The inlined persistent-data initialization needs the retail constructor reservation.
 {
 	TPersistentDataPrim::DebugLog("TPersistentData init", __FILE__, __LINE__);
 	if (TPersistentData<TCine_EventPersistent>::Init())
@@ -2289,7 +2289,7 @@ template void THash<TCine_Event*>::FreeNode(THash<TCine_Event*>::THashNode*);
 // FUNCTION: SHH 0x1079eb70 ?AllocNode@?$THash@PAUTCine_Event@@@@IAEPAUTHashNode@1@XZ
 template THash<TCine_Event*>::THashNode* THash<TCine_Event*>::AllocNode();
 
-// STUB: SHH 0x10796da0 ?Init@?$TPersistentData@UTCine_EventPersistent@@@@SA_NXZ // The shared persistent-data initializer uses a smaller frame and a different allocation temporary.
+// STUB: SHH 0x10796da0 ?Init@?$TPersistentData@UTCine_EventPersistent@@@@SA_NXZ // The allocation needs the retail constructor reservation and result slot.
 template bool TPersistentData<TCine_EventPersistent>::Init();
 // FUNCTION: SHH 0x10796f60 ?Deinit@?$TPersistentData@UTCine_EventPersistent@@@@SA_NXZ
 template bool TPersistentData<TCine_EventPersistent>::Deinit();

@@ -1197,7 +1197,7 @@ void _UI::TUITextureScreenItem::SetTexture(const TString& textureName) // FUNCTI
 
 
 
-void _UI::TUITextureScreenItem::ClearTexture(bool bClearTextureName) // STUB: SHH 0x107fec50
+void _UI::TUITextureScreenItem::ClearTexture(bool bClearTextureName) // STUB: SHH 0x107fec50 // The GetTexture result, null comparison and reset use different temporary slots.
 {
 	if (GetTexture() != 0)
 		IStandard->base.pIF->Res()->Unlock(m_pTexture.m_pResBase, false, false);

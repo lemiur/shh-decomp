@@ -3102,7 +3102,7 @@ bool TInGameSequenceEditorCommand::HasInputBeenUsed() const // FUNCTION: SHH 0x1
 // FUNCTION: SHH 0x1086ba10 ?GetTypeName@TInGameSequenceEditor@@UAEPBDXZ // Verify the emitted inline body and its retail vtable.
 // FUNCTION: SHH 0x1086ba30 ??_GTInGameSequenceEditor@@MAEPAXI@Z // Verify the emitted inline body and its retail vtable.
 // FUNCTION: SHH 0x1086ba70 ??1TInGameSequenceEditorCommand@@UAE@XZ
-// STUB: SHH 0x1086ba90 ??_GTInGameSequenceEditorCommand@@UAEPAXI@Z // Verify the compiler-generated deleting destructor.
+// STUB: SHH 0x1086ba90 ??_GTInGameSequenceEditorCommand@@UAEPAXI@Z // The unreconstructed editor constructor emits this deleting destructor through its command members.
 // FUNCTION: SHH 0x1086bb50 ?GetCreateLoadEventGroup@TInGameSequenceEditor@@IAEPAUTInGameCreateLoadEventGroup@@XZ
 // FUNCTION: SHH 0x1086bbb0 ??1TInGameSequenceEditorBaseGroup@@UAE@XZ // Verify the emitted inline body and its retail vtable.
 // FUNCTION: SHH 0x1086bc20 ?GetTypeInfo@TInGameSequenceEditorBaseGroup@@UBE?AUTTypeInfoPrim@@XZ // Verify the emitted inline body and its retail vtable.

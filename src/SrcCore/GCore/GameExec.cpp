@@ -6346,5 +6346,5 @@ template bool TResource<TRndModel>::IsResourceValid() const;
 // FUNCTION: SHH 0x101de540 ??_GTRndVisualHint_Tint@@UAEPAXI@Z
 // FUNCTION: SHH 0x101de720 ?SetMatrix@TRndCameraBase@@QAEXABUTMatrix4@@@Z
 // FUNCTION: SHH 0x101de810 ??1TVariableDefinition@@QAE@XZ
-// STUB: SHH 0x101de640 ?SetFOV@TRndCameraBase@@QAEXM@Z
+// STUB: SHH 0x101de640 ?SetFOV@TRndCameraBase@@QAEXM@Z // Emitted by the unreconstructed TGame::Render call.
 // FUNCTION: SHH 0x101de3c0 ?Init@TRndVisualHint_Tint@@AAEXMABUTRGBA@@0_N@Z

@@ -1374,7 +1374,7 @@ void TAIAttackMgr::ClearAttack() // FUNCTION: SHH 0x105e9fa0
 	}
 }
 
-bool TAIAttackMgr::DoGrabs(bool bLog) // FUNCTION: SHH 0x105e9fd0 // MATCH-PENDING: R17, retail tests a constant-false condition after GetCurrentEnemy and the original condition is not recoverable
+bool TAIAttackMgr::DoGrabs(bool bLog) // FUNCTION: SHH 0x105e9fd0
 {
 
 
@@ -1391,8 +1391,8 @@ bool TAIAttackMgr::DoGrabs(bool bLog) // FUNCTION: SHH 0x105e9fd0 // MATCH-PENDI
 
 
 
-	ICharacter* pEnemy = GetCurrentEnemy();
-	if (false)
+	ICharacter* pEnemy = GetCurrentEnemy(); // R36: The original keeps the enemy lookup even though the check below is disabled.
+	if (false) // RULE-EXCEPTION: R17, retail tests a constant false condition here.
 	{
 		return false;
 	}
