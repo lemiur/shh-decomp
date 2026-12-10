@@ -252,14 +252,14 @@ void VisibilityArray::Clear() // FUNCTION: SHH 0x1110bb80
 }
 
 
-
-
-
-
-
-
-
-
+inline bool VisibilityArray::Push(bool value)
+{
+	if (m_Used >= Capacity)
+		return false;
+	Set(m_Used, value);
+	++m_Used;
+	return true;
+}
 
 void VisibilityArray::Set(unsigned int index, bool value) // FUNCTION: SHH 0x1110b4c0
 {
@@ -291,32 +291,32 @@ bool VisibilityArray::Get(unsigned int index) // FUNCTION: SHH 0x1110bbd0
 
 }
 
-void VisibilityArray::UnitTest() // STUB: SHH 0x1110ac80 // Needs the retail Get and Clear expansions and their out-of-line callers.
+void VisibilityArray::UnitTest() // STUB: SHH 0x1110ac80 // The decal traversal must emit Get and Clear before this self-test can inline them.
 {
+	VisibilityArray a;
+	a.Push(true);
+	a.Push(false);
+	a.Push(false);
+	a.Push(true);
+	ASSERT(a.Get( 0 ));
+	ASSERT(!a.Get( 1 ));
+	ASSERT(!a.Get( 2 ));
+	ASSERT(a.Get( 3 ));
+	a.Clear();
+	ASSERT(!a.Get( 1 ));
+	int largeIndex = 256;
+	a.Set(largeIndex, false);
+	ASSERT(!a.Get( largeIndex ));
+	a.Set(largeIndex, true);
+	ASSERT(a.Get( largeIndex ));
+	a.Clear();
+	ASSERT(!a.Get( largeIndex ));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	int outOfBoundsIndex = 522;
+	a.Set(outOfBoundsIndex, false);
+	ASSERT(a.Get( outOfBoundsIndex ));
+	a.Set(outOfBoundsIndex, true);
+	ASSERT(a.Get( outOfBoundsIndex ));
 }
 
 

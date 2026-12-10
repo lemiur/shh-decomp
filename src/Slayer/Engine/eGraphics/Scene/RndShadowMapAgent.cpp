@@ -1411,7 +1411,7 @@ void TRndShadowMapAgent::UpdateGlobalProjector() // FUNCTION: SHH 0x1112a940
 }
 
 
-void TRndShadowMapAgent::ClearSharedShadowMap() // STUB: SHH 0x1112a950 // The named framebuffer is recovered. The PC inline setup still reserves a larger frame.
+void TRndShadowMapAgent::ClearSharedShadowMap() // STUB: SHH 0x1112a950 // The second and third GetBuffer expansions swap the receiver and result slots.
 {
 
 
@@ -1435,8 +1435,8 @@ void TRndShadowMapAgent::ClearSharedShadowMap() // STUB: SHH 0x1112a950 // The n
 			TRndTexture* pFrameBuffer = frameBuffers[i];
 			pFrameBuffer->SetAutoFlush(false);
 			pFrameBuffer->SetDiscardFlag();
-			TRndFrameBuffer frameBuffer(pFrameBuffer, true);
-			TRndCameraState::SetRenderTarget(frameBuffer, true);
+			TRndCameraState::SetRenderTarget(pFrameBuffer, true);
+
 			TRndDriver::ColorWrite_Set(0, 0xf);
 			TRndDriver::DepthTest_Set(true, 1);
 			TRndDriver::ClearFrameBuffer(0x31, TColor(255, 255, 255, 255), 1.0f, 0);
@@ -3003,7 +3003,7 @@ void TRndShadowMapAgent::AssignShadowBuffer(TRndProjectorLight* pLight) // STUB:
 
 
 
-TVector4 GetShadowToColorAtlasScales(const TRectangle& shadowViewportTexelSpace, const TRndTexture* pShadowMap, const TRectangle& colvp, const TRndTexture* pColorMap, bool bIsPersonalized) // STUB: SHH 0x11131540 // Matches only with TVector4's constructors, which change TArray frames in other units.
+TVector4 GetShadowToColorAtlasScales(const TRectangle& shadowViewportTexelSpace, const TRndTexture* pShadowMap, const TRectangle& colvp, const TRndTexture* pColorMap, bool bIsPersonalized) // FUNCTION: SHH 0x11131540
 {
 	float cxpos = colvp.x;
 	float cypos = colvp.y;
@@ -3021,16 +3021,12 @@ TVector4 GetShadowToColorAtlasScales(const TRectangle& shadowViewportTexelSpace,
 	const float rprojHeight = 1.0 / static_cast<float>(pShadowMap->Height());
 	const float rcojWidth = 1.0 / static_cast<float>(pColorMap->Width());
 	const float rcojHeight = 1.0 / static_cast<float>(pColorMap->Height());
-	float scalex = (cwidth * static_cast<double>(rcojWidth)) / (shadowViewportTexelSpace.width * static_cast<double>(rprojWidth));
-	float scaley = (cheight * static_cast<double>(rcojHeight)) / (shadowViewportTexelSpace.height * static_cast<double>(rprojHeight));
-	float offsetTo0x = shadowViewportTexelSpace.x * static_cast<double>(rprojWidth);
-	float offsetTo0y = shadowViewportTexelSpace.y * static_cast<double>(rprojHeight);
-	float offsetx = cxpos * static_cast<double>(rcojWidth);
-	float offsety = cypos * static_cast<double>(rcojHeight);
-
-	TVector4 result;
-	result.Set(offsetx - static_cast<double>(scalex) * offsetTo0x, offsety - static_cast<double>(scaley) * offsetTo0y, scalex, scaley);
-	return result;
+	float scalex = (cwidth * rcojWidth) / (shadowViewportTexelSpace.width * rprojWidth);
+	float scaley = (cheight * rcojHeight) / (shadowViewportTexelSpace.height * rprojHeight);
+	float offsetTo0x = shadowViewportTexelSpace.x * rprojWidth;
+	float offsetTo0y = shadowViewportTexelSpace.y * rprojHeight;
+	float offsetx = cxpos * rcojWidth;
+	float offsety = cypos * rcojHeight;
 
 
 
@@ -3041,6 +3037,10 @@ TVector4 GetShadowToColorAtlasScales(const TRectangle& shadowViewportTexelSpace,
 
 
 
+
+
+
+	return TVector4(offsetx - scalex * offsetTo0x, offsety - scaley * offsetTo0y, scalex, scaley);
 }
 
 
