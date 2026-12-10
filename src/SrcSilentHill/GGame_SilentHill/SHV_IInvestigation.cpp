@@ -2940,7 +2940,7 @@ void IInvestigation::HasBeenTriggered() // FUNCTION: SHH 0x10e53810
 	ActivateTick();
 }
 
-void IInvestigation::SelectNewFocusBasedOnLocation() // STUB: SHH 0x10e560f0 // blocked: StdMathVector.h TVector::Set(const TVector&) is inline (retail calls out-of-line)
+void IInvestigation::SelectNewFocusBasedOnLocation() // STUB: SHH 0x10e560f0 // TVector::Set expands at both basis-vector assignments where retail calls it.
 {
 	IInvestigationFocusPoint* pFP = GetActiveFocusPoint();
 	IObject* pObj = pFP->GetState()->m_pObject.GetPtr();

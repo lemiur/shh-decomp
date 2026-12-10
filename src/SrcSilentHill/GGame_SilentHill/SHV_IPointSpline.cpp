@@ -135,7 +135,7 @@ const char* IPointSpline::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10ea87b0
 	return "pointspline";
 }
 
-void IPointSpline::SlayEd_DrawSpline(TArray<TInstRenderData*>& dList) // STUB: SHH 0x10ea87c0 // Every instruction equal except /Ob1 budget: retail calls TRGB(const TRGBA&) at the last three links, ours at two.
+void IPointSpline::SlayEd_DrawSpline(TArray<TInstRenderData*>& dList) // STUB: SHH 0x10ea87c0 // Retail calls TRGB(const TRGBA&) for the last three links and the reconstruction calls it for two.
 {
 	if (!m_pNextPoint)
 		return;
@@ -381,7 +381,7 @@ bool ISplineManager::SlayEd_BorrowData(IObject* pObj) // FUNCTION: SHH 0x10eabc3
 	return false;
 }
 
-void ISplineManager::Prop_Serialize() // STUB: SHH 0x10eabe10 // Property group expansion reserves a smaller frame than retail.
+void ISplineManager::Prop_Serialize() // STUB: SHH 0x10eabe10 // Property group expansion reserves 80 fewer frame bytes than retail.
 {
 	IObject::Prop_Serialize();
 	GetClassScriptDef()->Prop_AddGrpList_("MGR_StrippedIPointSplines", m_dSlayEdControlPoints, 1000, 6, __FILE__, __LINE__);
@@ -1081,7 +1081,7 @@ void TSplineCR::ComputeArcLengths() // FUNCTION: SHH 0x10eae110
 	}
 }
 
-bool ISplineManager::Init() // STUB: SHH 0x10eabe70
+bool ISplineManager::Init() // FUNCTION: SHH 0x10eabe70
 {
 	if (!IObject::Init())
 		return false;
@@ -1092,16 +1092,16 @@ bool ISplineManager::Init() // STUB: SHH 0x10eabe70
 	unsigned int num = m_dSlayEdControlPoints.Length();
 	for (unsigned int i = 0; i < num; ++i)
 	{
-		int nid = m_dSlayEdControlPoints.At(i).m_nextPointID;
+		int nid = m_dSlayEdControlPoints[i].m_nextPointID;
 		if (nid > 0 && !m_dSlayEdControlPoints[i].m_bNextPointIsNewSpline)
 		{
 			idList.Add(nid);
 			for (unsigned int j = 0; j < num; ++j)
 			{
-				int id = m_dSlayEdControlPoints.At(j).m_id;
+				int id = m_dSlayEdControlPoints[j].m_id;
 				if (nid == id)
 				{
-					m_dSlayEdControlPoints.At(i).m_pNext = &m_dSlayEdControlPoints[j];
+					m_dSlayEdControlPoints[i].m_pNext = &m_dSlayEdControlPoints[j];
 					break;
 				}
 			}
@@ -1110,10 +1110,10 @@ bool ISplineManager::Init() // STUB: SHH 0x10eabe70
 		{
 			for (unsigned int j = 0; j < num; ++j)
 			{
-				int id = m_dSlayEdControlPoints.At(j).m_id;
+				int id = m_dSlayEdControlPoints[j].m_id;
 				if (nid == id)
 				{
-					m_dSlayEdControlPoints.At(i).m_pNext = &m_dSlayEdControlPoints[j];
+					m_dSlayEdControlPoints[i].m_pNext = &m_dSlayEdControlPoints[j];
 					break;
 				}
 			}
@@ -1122,11 +1122,11 @@ bool ISplineManager::Init() // STUB: SHH 0x10eabe70
 
 	for (unsigned int i = 0; i < num; ++i)
 	{
-		int id = m_dSlayEdControlPoints.At(i).m_id;
+		int id = m_dSlayEdControlPoints[i].m_id;
 		if (!idList.Contains(id))
 		{
 			TSplineCR* pSpline = new TSplineCR();
-			TStrippedIPointSpline* pCur = &m_dSlayEdControlPoints.At(i);
+			TStrippedIPointSpline* pCur = &m_dSlayEdControlPoints[i];
 			pSpline->m_id = pCur->m_id;
 			bool LoopFound = false;
 			TArray<TStrippedIPointSpline*> dLoopDetection;
@@ -1533,7 +1533,7 @@ TControlPoint TSplineCR::GenerateRandomControlPoint(float time) // FUNCTION: SHH
 
 // FUNCTION: SHH 0x10ebc1f0 ??0TControlPoint@@QAE@ABU0@@Z
 
-TSplineCR::~TSplineCR() // STUB: SHH 0x10eb3ab0 // The control-point cleanup still emits different instructions.
+TSplineCR::~TSplineCR() // STUB: SHH 0x10eb3ab0 // Clearing m_pNextSpline uses a different register after the cleanup loop.
 {
 	for (unsigned int i = 0, num = m_dpControlPoints.Length(); i < num; ++i)
 	{
@@ -1577,7 +1577,7 @@ TSplineCR* TSplineCR::Reverse(TSplineCR* pPrevSpline) // FUNCTION: SHH 0x10eb3b9
 	return pReturnSpline;
 }
 
-float SplineCRArcLength(const float t1, const float t2, TControlPoint& ControlPoint0, TControlPoint& ControlPoint1, TControlPoint& ControlPoint2, TControlPoint& ControlPoint3, const float Increment) // STUB: SHH 0x10eb3c90 // Cached eighths and partial integration branch layout differ.
+float SplineCRArcLength(const float t1, const float t2, TControlPoint& ControlPoint0, TControlPoint& ControlPoint1, TControlPoint& ControlPoint2, TControlPoint& ControlPoint3, const float Increment) // STUB: SHH 0x10eb3c90 // The partial-interval fallback calls the vector overload where retail integrates in place.
 {
 	if (t1 == 0.0)
 	{

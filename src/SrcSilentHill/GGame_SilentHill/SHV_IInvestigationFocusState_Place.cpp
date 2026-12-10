@@ -599,7 +599,7 @@ bool IInvestigationFocusState_Place::PlaceItem(IInstancePtr<IWeapon> pItem) // F
 	return bPlaced;
 }
 
-bool IInvestigationFocusState_Place::PlaceItemImmediate(IInstancePtr<IWeapon> pItem) // STUB: SHH 0x10e6ce90
+bool IInvestigationFocusState_Place::PlaceItemImmediate(IInstancePtr<IWeapon> pItem) // STUB: SHH 0x10e6ce90 // The by-value ExpectedItem path starts eight bytes deeper in the frame.
 {
 	IPickup* pPickup = rtti_cast<IPickup>(pItem.GetPtr());
 	bool bExpected = ExpectedItem(pItem);

@@ -192,7 +192,7 @@ bool TMXLFocusPointBlock::IsProtectedLocation(const TXML2DGridLocation& location
 
 
 
-void TXMLFocusPointGrid::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10e63220 // Open. Retail and the reconstruction take different XML formatter inline paths or reserve different frame space.
+void TXMLFocusPointGrid::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10e63220 // XML formatter expansion reserves twenty extra frame bytes.
 {
 	f.XML_Attr("NumberOfXGridPoints", m_gridSizeX);
 	f.XML_Attr("NumberOfYGridPoints", m_gridSizeY);
@@ -418,7 +418,7 @@ template void TArray<TXMLFocusPointref>::Erase(TXMLFocusPointref*, TXMLFocusPoin
 template int TArray<TMXLFocusPointBlock>::Add(TMXLFocusPointBlock const&);
 // FUNCTION: SHH 0x10e67bc0 ?Erase@?$TArray@UTMXLFocusPointBlock@@@@QAEXPAUTMXLFocusPointBlock@@0@Z
 template void TArray<TMXLFocusPointBlock>::Erase(TMXLFocusPointBlock*, TMXLFocusPointBlock*);
-// STUB: SHH 0x10e67cb0 ?SetAllocLength@?$TArray@UTMXLFocusPointBlock@@@@QAEXH@Z // Open. The retail template expansion differs in record copy, allocation or cleanup.
+// STUB: SHH 0x10e67cb0 ?SetAllocLength@?$TArray@UTMXLFocusPointBlock@@@@QAEXH@Z // The Allocate helper reserves eight extra bytes in this template instance.
 template void TArray<TMXLFocusPointBlock>::SetAllocLength(int);
 // FUNCTION: SHH 0x10e67e20 ?Expand@?$TArray@UTMXLFocusPointBlock@@@@AAEXH@Z
 template void TArray<TMXLFocusPointBlock>::Expand(int);
