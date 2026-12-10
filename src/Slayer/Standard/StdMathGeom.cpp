@@ -418,8 +418,8 @@ float Geom_PolyArea(const TArray<TVector>& dVector, const TArray<int>& dIndex) /
 TPlane Geom_GetBestPlane(const TArray<TVector>& dVector, const TArray<int>& dIndex) // STUB: SHH 0x10c929d0 // Indexed vertex selection and plane normalization still differ.
 {
 	TPlane plane;
-	int nCount = dIndex.Length();
-	if (nCount < 3)
+
+	if (dIndex.Length() < 3)
 	{
 		return TPlane(TVector(0.0f, 0.0f, 0.0f), 0.0f);
 	}
@@ -427,19 +427,19 @@ TPlane Geom_GetBestPlane(const TArray<TVector>& dVector, const TArray<int>& dInd
 	do
 	{
 		int i1 = n - 1;
-		if (i1 >= nCount)
-			i1 -= nCount;
+		if (i1 >= dIndex.Length())
+			i1 -= dIndex.Length();
 		int i2 = n;
-		if (i2 >= nCount)
-			i2 -= nCount;
+		if (i2 >= dIndex.Length())
+			i2 -= dIndex.Length();
 		const TVector& v2 = dVector[dIndex[i2]];
 		const TVector& v1 = dVector[dIndex[i1]];
 		const TVector& v0 = dVector[dIndex[n - 2]];
-		plane.n = TVectorP((v2 - v1) % (v0 - v1));
-		plane.n.Normalize();
-		plane.d = plane * v0;
+		plane.Compute(v0, v1, v2, 0.0f);
+
+
 		++n;
-	} while (n - 2 < nCount && plane.n.LengthSquared() == 0.0f);
+	} while (n - 2 < dIndex.Length() && plane.n.LengthSquared() == 0.0f);
 	return plane;
 
 
@@ -462,8 +462,8 @@ TPlane Geom_GetBestPlane(const TArray<TVector>& dVector, const TArray<int>& dInd
 TPlane Geom_GetBestPlane(const TArray<TVector>& dVector) // STUB: SHH 0x10c92d20 // Contiguous vertex selection and plane normalization still differ.
 {
 	TPlane plane;
-	int nCount = dVector.Length();
-	if (nCount < 3)
+
+	if (dVector.Length() < 3)
 	{
 		return TPlane(TVector(0.0f, 0.0f, 0.0f), 0.0f);
 	}
@@ -471,19 +471,19 @@ TPlane Geom_GetBestPlane(const TArray<TVector>& dVector) // STUB: SHH 0x10c92d20
 	do
 	{
 		int i1 = n - 1;
-		if (i1 >= nCount)
-			i1 -= nCount;
+		if (i1 >= dVector.Length())
+			i1 -= dVector.Length();
 		int i2 = n;
-		if (i2 >= nCount)
-			i2 -= nCount;
+		if (i2 >= dVector.Length())
+			i2 -= dVector.Length();
 		const TVector& v2 = dVector[i2];
 		const TVector& v1 = dVector[i1];
 		const TVector& v0 = dVector[n - 2];
-		plane.n = TVectorP((v2 - v1) % (v0 - v1));
-		plane.n.Normalize();
-		plane.d = plane * v0;
+		plane.Compute(v0, v1, v2, 0.0f);
+
+
 		++n;
-	} while (n - 2 < nCount && plane.n.LengthSquared() == 0.0f);
+	} while (n - 2 < dVector.Length() && plane.n.LengthSquared() == 0.0f);
 	return plane;
 
 

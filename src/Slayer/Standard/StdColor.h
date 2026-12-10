@@ -208,11 +208,11 @@ inline TRGB TRGB::operator*(float fMul) const // FUNCTION: SHH 0x10297710
 	return TRGB(r * fMul, g * fMul, b * fMul);
 }
 
-inline unsigned short TRGB::ConvertToShort() const // STUB: SHH 0x10c945f0 // Optimised RGB565 scaling uses different floating-point scheduling and integer conversions.
+inline unsigned short TRGB::ConvertToShort() const // FUNCTION: SHH 0x10c945f0
 {
-	int nRed = static_cast<int>(r * 31.0f);
-	int nGreen = static_cast<int>(g * 63.0f);
-	int nBlue = static_cast<int>(b * 31.0f);
+	unsigned short nRed = static_cast<unsigned short>(r * 31.0f);
+	unsigned short nGreen = static_cast<unsigned short>(g * 63.0f);
+	unsigned short nBlue = static_cast<unsigned short>(b * 31.0f);
 	return ((nRed * 64 + nGreen) * 32) + nBlue;
 }
 

@@ -132,7 +132,7 @@ bool Matrix4Compare(const TMatrix4& mat1, const TMatrix4& mat2, float fEpsilon) 
 
 
 
-bool TMatrix3Methods::BuildInverse(const TMatrix3& in, TMatrix3& tmInverse) // STUB: SHH 0x10081250 // Retail tail-jumps to the local inverse helper. VC8 inlines the current helper.
+bool TMatrix3Methods::BuildInverse(const TMatrix3& in, TMatrix3& tmInverse) // FUNCTION: SHH 0x10081250
 {
 	struct TInline
 	{
@@ -153,20 +153,23 @@ bool TMatrix3Methods::BuildInverse(const TMatrix3& in, TMatrix3& tmInverse) // S
 
 		static bool BuildInverse(const TMatrix3& in, TMatrix3& tmInverse)
 		{
-			double det = Determinant33(in.rx.x, in.rx.y, in.rx.z, in.ry.x, in.ry.y, in.ry.z, in.rz.x, in.rz.y, in.rz.z);
-			if (!det)
-				return false;
-
-			tmInverse.rx.x = static_cast<float>(Determinant22(in.ry.y, in.ry.z, in.rz.y, in.rz.z) / det);
-			tmInverse.rx.y = static_cast<float>(-Determinant22(in.rx.y, in.rx.z, in.rz.y, in.rz.z) / det);
-			tmInverse.rx.z = static_cast<float>(Determinant22(in.rx.y, in.rx.z, in.ry.y, in.ry.z) / det);
-			tmInverse.ry.x = static_cast<float>(-Determinant22(in.ry.x, in.ry.z, in.rz.x, in.rz.z) / det);
-			tmInverse.ry.y = static_cast<float>(Determinant22(in.rx.x, in.rx.z, in.rz.x, in.rz.z) / det);
-			tmInverse.ry.z = static_cast<float>(-Determinant22(in.rx.x, in.rx.z, in.ry.x, in.ry.z) / det);
-			tmInverse.rz.x = static_cast<float>(Determinant22(in.ry.x, in.ry.y, in.rz.x, in.rz.y) / det);
-			tmInverse.rz.y = static_cast<float>(-Determinant22(in.rx.x, in.rx.y, in.rz.x, in.rz.y) / det);
-			tmInverse.rz.z = static_cast<float>(Determinant22(in.rx.x, in.rx.y, in.ry.x, in.ry.y) / det);
-			return true;
+			bool bInvertible = false;
+			double det = Determinant33(in.rx.x, in.ry.x, in.rz.x, in.rx.y, in.ry.y, in.rz.y, in.rx.z, in.ry.z, in.rz.z);
+			if (MAbs(det) > 1.0e-7f)
+			{
+				const double reciprocal = 1.0 / det;
+				tmInverse.rx.x = static_cast<float>(Determinant22(in.ry.y, in.rz.y, in.ry.z, in.rz.z) * reciprocal);
+				tmInverse.ry.x = static_cast<float>(-(Determinant22(in.ry.x, in.rz.x, in.ry.z, in.rz.z) * reciprocal));
+				tmInverse.rz.x = static_cast<float>(Determinant22(in.ry.x, in.rz.x, in.ry.y, in.rz.y) * reciprocal);
+				tmInverse.rx.y = static_cast<float>(-(Determinant22(in.rx.y, in.rz.y, in.rx.z, in.rz.z) * reciprocal));
+				tmInverse.ry.y = static_cast<float>(Determinant22(in.rx.x, in.rz.x, in.rx.z, in.rz.z) * reciprocal);
+				tmInverse.rz.y = static_cast<float>(-(Determinant22(in.rx.x, in.rz.x, in.rx.y, in.rz.y) * reciprocal));
+				tmInverse.rx.z = static_cast<float>(Determinant22(in.rx.y, in.ry.y, in.rx.z, in.ry.z) * reciprocal);
+				tmInverse.ry.z = static_cast<float>(-(Determinant22(in.rx.x, in.ry.x, in.rx.z, in.ry.z) * reciprocal));
+				tmInverse.rz.z = static_cast<float>(Determinant22(in.rx.x, in.ry.x, in.rx.y, in.ry.y) * reciprocal);
+				bInvertible = true;
+			}
+			return bInvertible;
 		}
 	};
 	return TInline::BuildInverse(in, tmInverse);
@@ -187,10 +190,7 @@ bool TMatrix3Methods::BuildInverse(const TMatrix3& in, TMatrix3& tmInverse) // S
 
 
 
-
-
-
-TVector TMatrix3Methods::SolveLinearEquation(const TVector& v1, const TMatrix3& tm1, const TMatrix3& tm2) // STUB: SHH 0x10081260 // Retail uses the out-of-line inverse helper and a shorter solve wrapper.
+TVector TMatrix3Methods::SolveLinearEquation(const TVector& v1, const TMatrix3& tm1, const TMatrix3& tm2) // FUNCTION: SHH 0x10081260
 {
 	TMatrix3 inverse;
 	BuildInverse(tm1, inverse);
@@ -469,7 +469,7 @@ bool TMatrix4::IsEqualTo(const TMatrix4& other, float threshold) // FUNCTION: SH
 // FUNCTION: SHH 0x1007fc60 ??$MathAbs@M@@YAMM@Z
 // FUNCTION: SHH 0x100802d0 ?Determinant22@TInline@?1??BuildInverse@TMatrix3Methods@@SA_NABUTMatrix3@@AAU4@@Z@SANNNNN@Z
 // FUNCTION: SHH 0x100802f0 ?Determinant33@TInline@?1??BuildInverse@TMatrix3Methods@@SA_NABUTMatrix3@@AAU4@@Z@SANNNNNNNNNN@Z
-// STUB: SHH 0x100803d0 ?BuildInverse@TInline@?1??0TMatrix3Methods@@SA_NABUTMatrix3@@AAU3@@Z@SA_N01@Z // The determinant temporaries and inverse cofactor construction differ.
+// FUNCTION: SHH 0x100803d0 ?BuildInverse@TInline@?1??0TMatrix3Methods@@SA_NABUTMatrix3@@AAU3@@Z@SA_N01@Z
 // FUNCTION: SHH 0x10080f30 ??LTVector@@QBE?AU0@ABU0@@Z
 // FUNCTION: SHH 0x10080fe0 ??DTMatrix3@@QBE?AUTVector@@ABU1@@Z
 // STUB: SHH 0x10081010 ??0TMatrix4@@QAE@_N@Z // The current optimized callers do not emit the retail bool constructor.

@@ -2,7 +2,7 @@
 // flags: /O2 /Ob2
 #include "StdMathBound.h"
 #include "StdMathPlane.h"
-
+#include "./PC/StdMathMatrix_pc.hpp"
 
 
 
@@ -16,7 +16,7 @@ void TBoundBox::GeneratePlanes(TPlane* pDst) const // FUNCTION: SHH 0x10c8b370
 	pDst[5].Set(TVector(0.0f, 0.0f, 1.0f), m_vMax.z);
 }
 
-float TBoundBox::ClosestDistanceToPoint(const TVector& vPoint) const // STUB: SHH 0x10c8b510 // Plane projection differs in inline and floating-point evaluation order.
+float TBoundBox::ClosestDistanceToPoint(const TVector& vPoint) const // FUNCTION: SHH 0x10c8b510
 {
 	float fDistance = 1.0e38f;
 	TVector vClosest(vPoint);
@@ -31,11 +31,11 @@ float TBoundBox::ClosestDistanceToPoint(const TVector& vPoint) const // STUB: SH
 		}
 	}
 
-	const float epsilon = 0.0001f;
-	TVector vDelta = vClosest - vPoint;
-	if (fabsf(vDelta.x) > epsilon || fabsf(vDelta.y) > epsilon || fabsf(vDelta.z) > epsilon)
+	if (!vClosest.Compare(vPoint, 0.0001f))
 	{
-		fDistance = sqrtf(vDelta.LengthSquared());
+		fDistance = (vClosest - vPoint).Length();
 	}
+
+
 	return fDistance;
 }
