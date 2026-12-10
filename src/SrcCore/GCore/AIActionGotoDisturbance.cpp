@@ -97,11 +97,11 @@ void TAIActionGotoDisturbance::SetDynPlanWSPreconditions(TAI* pAI, TAIWorldState
 
 
 
-float GetDisturbanceDistanceThreshold(TAI* pAI) // STUB: SHH 0x1067b500 // MathMax<float>(radius * 4.0, 48.0) as an argument reproduces the dispatch order and double jmp, but retail also copies a return temp at -0xc into the local
+float GetDisturbanceDistanceThreshold(TAI* pAI) // STUB: SHH 0x1067b500 // Retail copies the threshold through a separate temporary before returning.
 {
-	float fRange = pAI->m_pCharacter->GetPrimaryBoundRadius() * 4.0;
-	float fDistThreshold = (fRange > 48.0) ? fRange : 48.0f;
-	return fDistThreshold;
+	float fThreshold = MathMax((float)(pAI->m_pCharacter->GetPrimaryBoundRadius() * 4.0), 48.0f);
+	return fThreshold;
+
 }
 
 void TAIActionGotoDisturbance::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x1067b570

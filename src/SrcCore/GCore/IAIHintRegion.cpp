@@ -178,7 +178,7 @@ const char* IAIHintRegion::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x106b904
 
 
 
-TInstRenderDataAIRegionHandler::TInstRenderDataAIRegionHandler(IAIHintRegion* pRegion) // STUB: SHH 0x106b9050 // 2864/2863: third TInstHandleDataPosition new-expression uses Set + EH state 5/6 in retail.
+TInstRenderDataAIRegionHandler::TInstRenderDataAIRegionHandler(IAIHintRegion* pRegion) // STUB: SHH 0x106b9050 // Retail calls TVector::Set and records two additional unwind states when constructing the depth handle.
 	: m_pRegion(pRegion)
 {
 	switch (m_pRegion->GetBoundType())
@@ -221,7 +221,7 @@ TInstRenderDataAIRegionHandler::TInstRenderDataAIRegionHandler(IAIHintRegion* pR
 	}
 }
 
-bool TInstRenderDataAIRegionHandler::OnHandleUpdate(TInstHandleData* pInstHandleData) // STUB: SHH 0x106b9b80 // 1341/1350: frame 0xd4 vs 0xd8 shifts HINTBOUND_Box temps by 4 bytes across -0x80 boundary.
+bool TInstRenderDataAIRegionHandler::OnHandleUpdate(TInstHandleData* pInstHandleData) // FUNCTION: SHH 0x106b9b80
 {
 	switch (m_pRegion->GetBoundType())
 	{
@@ -233,14 +233,14 @@ bool TInstRenderDataAIRegionHandler::OnHandleUpdate(TInstHandleData* pInstHandle
 			case 1:
 				{
 					TInstHandleDataPosition* pHandle = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
-					m_pRegion->SetRadius(MathMin(MathMax(1.0f, pHandle->m_vPosition.Length()), 1.0e38f));
+					m_pRegion->SetRadius(MathRange(1.0f, pHandle->m_vPosition.Length(), 1.0e38f));
 					pCyl->radius = m_pRegion->GetRadius();
 				}
 				break;
 			case 2:
 				{
 					TInstHandleDataPosition* pHandle = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
-					m_pRegion->SetHeight(MathMin(MathMax(1.0f, pHandle->m_vPosition.y), 1.0e38f));
+					m_pRegion->SetHeight(MathRange(1.0f, pHandle->m_vPosition.y, 1.0e38f));
 					pCyl->v2.y = m_pRegion->GetHeight();
 				}
 				break;
@@ -255,21 +255,21 @@ bool TInstRenderDataAIRegionHandler::OnHandleUpdate(TInstHandleData* pInstHandle
 			case 1:
 				{
 					TInstHandleDataPosition* pHandle = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
-					m_pRegion->SetDepth(MathMin(MathMax(1.0f, (float)(pHandle->m_vPosition.x * 2.0)), 1.0e38f));
+					m_pRegion->SetDepth(MathRange(1.0f, (float)(pHandle->m_vPosition.x * 2.0), 1.0e38f));
 					pBox->vSize.x = m_pRegion->GetDepth();
 				}
 				break;
 			case 2:
 				{
 					TInstHandleDataPosition* pHandle = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
-					m_pRegion->SetHeight(MathMin(MathMax(1.0f, pHandle->m_vPosition.y), 1.0e38f));
+					m_pRegion->SetHeight(MathRange(1.0f, pHandle->m_vPosition.y, 1.0e38f));
 					pBox->vSize.y = m_pRegion->GetHeight();
 				}
 				break;
 			case 4:
 				{
 					TInstHandleDataPosition* pHandle = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
-					m_pRegion->SetWidth(MathMin(MathMax(1.0f, (float)(pHandle->m_vPosition.z * 2.0)), 1.0e38f));
+					m_pRegion->SetWidth(MathRange(1.0f, (float)(pHandle->m_vPosition.z * 2.0), 1.0e38f));
 					pBox->vSize.z = m_pRegion->GetWidth();
 				}
 				break;

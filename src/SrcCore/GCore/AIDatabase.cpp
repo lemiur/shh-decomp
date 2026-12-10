@@ -172,7 +172,7 @@ TAIDatabaseMgr::TAIDatabaseMgr() // FUNCTION: SHH 0x1062adb0
 
 }
 
-TAIDatabaseMgr::~TAIDatabaseMgr() // STUB: SHH 0x1062b0a0 // Shared THash destructor inlining diverges across the nine specializations.
+TAIDatabaseMgr::~TAIDatabaseMgr() // STUB: SHH 0x1062b0a0 // Retail places the inlined THash destructor temporaries in different slots.
 {
 
 
@@ -482,7 +482,7 @@ bool TAIDatabaseMgr::DeleteAllAttributeSetData() // FUNCTION: SHH 0x1062c1b0
 }
 
 
-bool TAIDatabaseMgr::LoadActivitySetData(const char* filename) // STUB: SHH 0x1062c2a0 // Verify the loader frame, assertions and hash calls.
+bool TAIDatabaseMgr::LoadActivitySetData(const char* filename) // FUNCTION: SHH 0x1062c2a0
 {
 	TAIXMLActivitySetList activitySetList;
 	bool bSuccess = DeserializeRecords(filename, "ai\\activitysets", "ActivitySetList", activitySetList);
@@ -490,10 +490,10 @@ bool TAIDatabaseMgr::LoadActivitySetData(const char* filename) // STUB: SHH 0x10
 	Mem_PushCategory("AI_AI_MEMCAT_DATABASE", MEMORYGROUP_PROGRAMMING);
 	if (bSuccess)
 	{
-		for (int i = 0; i < activitySetList.dActivitySets.Length(); i++)
+		for (int iActivitySet = 0; iActivitySet < activitySetList.dActivitySets.Length(); iActivitySet++)
 		{
-			TAIXMLActivitySet& xmlData = activitySetList.dActivitySets.At(i);
-			TAIDB_ActivitySetRecord* pExisting = GetActivitySetRecord(xmlData.setName.GetBufPtr());
+			TAIXMLActivitySet& activitySet = activitySetList.dActivitySets[iActivitySet];
+			TAIDB_ActivitySetRecord* pExisting = GetActivitySetRecord(*activitySet.setName);
 
 
 
@@ -502,14 +502,14 @@ bool TAIDatabaseMgr::LoadActivitySetData(const char* filename) // STUB: SHH 0x10
 
 
 
-			ASSERTMSG(!pExisting, TString("TAIDatabaseMgr::LoadActivitySetData(): The activity set \"%s\" already exists.", xmlData.setName.GetBufPtr()));
+			ASSERTMSG(!pExisting, TString("TAIDatabaseMgr::LoadActivitySetData(): The activity set \"%s\" already exists.", *activitySet.setName));
 
-			TAIDB_ActivitySetRecord* pNewRec = new TAIDB_ActivitySetRecord(xmlData);
+			TAIDB_ActivitySetRecord* pNewRec = new TAIDB_ActivitySetRecord(activitySet);
 			ASSERTMSG(pNewRec, "AI: The activity set record could not be allocated.");
 
-			pNewRec->activitySetID = TAITools::GetStringHash(pNewRec->activitySetName.GetBufPtr());
-			TAIDB_ActivitySetRecord* pOldRec;
-			if (!m_dActivitySetRecords.Find(pOldRec, pNewRec->activitySetID))
+			pNewRec->activitySetID = TAITools::GetStringHash(*pNewRec->activitySetName);
+			TAIDB_ActivitySetRecord* pTmp;
+			if (!m_dActivitySetRecords.Find(pTmp, pNewRec->activitySetID))
 				m_dActivitySetRecords.Insert(pNewRec->activitySetID, pNewRec);
 			else
 				delete pNewRec;
@@ -533,7 +533,7 @@ bool TAIDatabaseMgr::LoadActivitySetData(const char* filename) // STUB: SHH 0x10
 }
 
 
-bool TAIDatabaseMgr::LoadActionSetData(const char* filename) // STUB: SHH 0x1062c5c0 // Verify the loader frame, assertions and hash calls.
+bool TAIDatabaseMgr::LoadActionSetData(const char* filename) // FUNCTION: SHH 0x1062c5c0
 {
 	TAIXMLActionSetList actionSetList;
 	bool bSuccess = DeserializeRecords(filename, "ai\\actionsets", "ActionSetList", actionSetList);
@@ -541,11 +541,11 @@ bool TAIDatabaseMgr::LoadActionSetData(const char* filename) // STUB: SHH 0x1062
 	Mem_PushCategory("AI_AI_MEMCAT_DATABASE", MEMORYGROUP_PROGRAMMING);
 	if (bSuccess)
 	{
-		for (int i = 0; i < actionSetList.dActionSets.Length(); i++)
+		for (int iActionSet = 0; iActionSet < actionSetList.dActionSets.Length(); iActionSet++)
 		{
-			TAIXMLActionSet& xmlData = actionSetList.dActionSets.At(i);
-			unsigned int actionSetID = TAITools::GetStringHash(xmlData.setName.GetBufPtr());
-			TAIDB_ActionSetRecord* pExisting = GetActionSetRecord(actionSetID);
+			TAIXMLActionSet& actionSet = actionSetList.dActionSets[iActionSet];
+			unsigned int nHash = TAITools::GetStringHash(*actionSet.setName);
+			TAIDB_ActionSetRecord* pExisting = GetActionSetRecord(nHash);
 
 
 
@@ -556,14 +556,14 @@ bool TAIDatabaseMgr::LoadActionSetData(const char* filename) // STUB: SHH 0x1062
 
 
 
-			ASSERTMSG(!pExisting, TString("TAIDatabaseMgr::LoadActionSetData(): The action set \"%s\" already exists.", xmlData.setName.GetBufPtr()));
+			ASSERTMSG(!pExisting, TString("TAIDatabaseMgr::LoadActionSetData(): The action set \"%s\" already exists.", *actionSet.setName));
 
-			TAIDB_ActionSetRecord* pNewRec = new TAIDB_ActionSetRecord(xmlData);
+			TAIDB_ActionSetRecord* pNewRec = new TAIDB_ActionSetRecord(actionSet);
 			ASSERTMSG(pNewRec, "AI: The action set record could not be allocated.");
 
-			pNewRec->actionSetID = actionSetID;
-			TAIDB_ActionSetRecord* pOldRec;
-			if (!m_dActionSetRecords.Find(pOldRec, pNewRec->actionSetID))
+			pNewRec->actionSetID = nHash;
+			TAIDB_ActionSetRecord* pTmp;
+			if (!m_dActionSetRecords.Find(pTmp, pNewRec->actionSetID))
 				m_dActionSetRecords.Insert(pNewRec->actionSetID, pNewRec);
 			else
 				delete pNewRec;
@@ -586,7 +586,7 @@ bool TAIDatabaseMgr::LoadActionSetData(const char* filename) // STUB: SHH 0x1062
 
 }
 
-bool TAIDatabaseMgr::LoadGoalSetData(const char* filename) // STUB: SHH 0x1062c8f0 // Verify the loader frame, assertions and hash calls.
+bool TAIDatabaseMgr::LoadGoalSetData(const char* filename) // FUNCTION: SHH 0x1062c8f0
 {
 	TAIXMLGoalSetList goalSetList;
 	bool bSuccess = DeserializeRecords(filename, "ai\\goalsets", "GoalSetList", goalSetList);
@@ -594,21 +594,21 @@ bool TAIDatabaseMgr::LoadGoalSetData(const char* filename) // STUB: SHH 0x1062c8
 	Mem_PushCategory("AI_AI_MEMCAT_DATABASE", MEMORYGROUP_PROGRAMMING);
 	if (bSuccess)
 	{
-		for (int i = 0; i < goalSetList.dGoalSets.Length(); i++)
+		for (int iGoalSet = 0; iGoalSet < goalSetList.dGoalSets.Length(); iGoalSet++)
 		{
-			TAIXMLGoalSet& xmlData = goalSetList.dGoalSets.At(i);
+			TAIXMLGoalSet& goalSet = goalSetList.dGoalSets[iGoalSet];
 
 
 
 
 
 
-			TAIDB_GoalSetRecord* pNewRec = new TAIDB_GoalSetRecord(xmlData);
+			TAIDB_GoalSetRecord* pNewRec = new TAIDB_GoalSetRecord(goalSet);
 			ASSERTMSG(pNewRec, "AI: The goal set record could not be allocated.");
 
-			pNewRec->goalSetID = TAITools::GetStringHash(pNewRec->goalSetName.GetBufPtr());
-			TAIDB_GoalSetRecord* pOldRec;
-			if (!m_dGoalSetRecords.Find(pOldRec, pNewRec->goalSetID))
+			pNewRec->goalSetID = TAITools::GetStringHash(*pNewRec->goalSetName);
+			TAIDB_GoalSetRecord* pTmp;
+			if (!m_dGoalSetRecords.Find(pTmp, pNewRec->goalSetID))
 				m_dGoalSetRecords.Insert(pNewRec->goalSetID, pNewRec);
 			else
 				delete pNewRec;
@@ -942,7 +942,7 @@ bool TAIDatabaseMgr::LoadNavMeshFlagData(const char* filename) // FUNCTION: SHH 
 	return bSuccess;
 }
 
-bool TAIDB_NavMeshFlagsRecord::LoadFromGroupList(const TSurfaceEdgePropertyManager::TPropertyGroupList& groupList) // STUB: SHH 0x1062dcc0
+bool TAIDB_NavMeshFlagsRecord::LoadFromGroupList(const TSurfaceEdgePropertyManager::TPropertyGroupList& groupList) // STUB: SHH 0x1062dcc0 // Retail reserves four fewer stack bytes for the flag and property lookups.
 {
 	TXMLNavmeshFacePropGroup propGroupFaces;
 	TXMLNavmeshFacePropGroup propGroupChars;
@@ -954,7 +954,7 @@ bool TAIDB_NavMeshFlagsRecord::LoadFromGroupList(const TSurfaceEdgePropertyManag
 		if (!groupList.m_dGroups[iGrp])
 			continue;
 
-		const TBasePropertyGroup& group = *groupList.m_dGroups.At(iGrp);
+		const TBasePropertyGroup& group = *groupList.m_dGroups[iGrp];
 
 		if (group.m_name == TIDStringLiteral("Nav Face Properties"))
 		{
@@ -2200,23 +2200,23 @@ template void TArray<TAIXMLActivity>::Add<TAIXMLActivity const*>(TAIXMLActivity 
 // FUNCTION: SHH 0x1065c670 ??$UninitializedCopy@PAUTDBAggressionLevel@TAIDB_ConstantsRecord@@PAU12@@opt@@YAXPAUTDBAggressionLevel@TAIDB_ConstantsRecord@@00@Z // Verify the aggression-level record copy.
 // FUNCTION: SHH 0x1065c710 ??$Move@PAUTDBAggressionLevel@TAIDB_ConstantsRecord@@PAU12@@opt@@YAXPAUTDBAggressionLevel@TAIDB_ConstantsRecord@@00@Z // Verify the aggression-level record move.
 // FUNCTION: SHH 0x1065cd80 ??$XML_Element@UTAIXMLActivitySetActivityList@@@TXMLPropertyFormatter@@QAEXPBDAAUTAIXMLActivitySetActivityList@@00@Z
-// STUB: SHH 0x1065cf20 ??$XML_ElementList@UTAIXMLActivitySetEntry@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLActivitySetEntry@@@@H@Z // The generic XML template or its record serializer expands differently.
+// STUB: SHH 0x1065cf20 ??$XML_ElementList@UTAIXMLActivitySetEntry@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLActivitySetEntry@@@@H@Z // The formatter dispatch reserves eight more stack bytes than retail.
 // FUNCTION: SHH 0x1065d600 ??$XML_Element@UTAIXMLActivitySetActivityList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLActivitySetActivityList@@11@Z
 // FUNCTION: SHH 0x1065e6c0 ??$XML_Element@UTAIXMLActionSetActionList@@@TXMLPropertyFormatter@@QAEXPBDAAUTAIXMLActionSetActionList@@00@Z
-// STUB: SHH 0x1065e860 ??$XML_ElementList@UTAIXMLActionSetEntry@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLActionSetEntry@@@@H@Z // The generic XML template or its record serializer expands differently.
+// STUB: SHH 0x1065e860 ??$XML_ElementList@UTAIXMLActionSetEntry@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLActionSetEntry@@@@H@Z // The formatter dispatch reserves eight more stack bytes than retail.
 // FUNCTION: SHH 0x1065ef40 ??$XML_Element@UTAIXMLActionSetActionList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLActionSetActionList@@11@Z
 // FUNCTION: SHH 0x10660000 ??$XML_Element@UTAIXMLGoalSetGoalList@@@TXMLPropertyFormatter@@QAEXPBDAAUTAIXMLGoalSetGoalList@@00@Z
-// STUB: SHH 0x106601a0 ??$XML_ElementList@UTAIXMLGoalSetEntry@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLGoalSetEntry@@@@H@Z // The generic XML template or its record serializer expands differently.
+// STUB: SHH 0x106601a0 ??$XML_ElementList@UTAIXMLGoalSetEntry@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLGoalSetEntry@@@@H@Z // The formatter dispatch reserves eight more stack bytes than retail.
 // FUNCTION: SHH 0x10660880 ??$XML_Element@UTAIXMLGoalSetGoalList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLGoalSetGoalList@@11@Z
 // FUNCTION: SHH 0x10662470 ??$XML_Element@UTAIXMLUseSensorsList@@@TXMLPropertyFormatter@@QAEXPBDAAUTAIXMLUseSensorsList@@00@Z
-// STUB: SHH 0x10662610 ??$XML_ElementList@UTAIXMLUseSensor@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLUseSensor@@@@H@Z // The generic XML template or its record serializer expands differently.
+// STUB: SHH 0x10662610 ??$XML_ElementList@UTAIXMLUseSensor@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLUseSensor@@@@H@Z // The formatter dispatch reserves eight more stack bytes than retail.
 // FUNCTION: SHH 0x10662cb0 ??$XML_Element@UTAIXMLUseSensorsList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLUseSensorsList@@11@Z
 // FUNCTION: SHH 0x10665340 ??$GetIntValue@E@@YAXAAEABUTString@@@Z
 template void GetIntValue<unsigned char>(unsigned char&, const TString&);
 // FUNCTION: SHH 0x106653c0 ??$XML_Element@UTAIXMLVector2@@@TXMLPropertyFormatter@@QAEXPBDAAUTAIXMLVector2@@00@Z
 // FUNCTION: SHH 0x10665700 ??$XML_Element@UTAIXMLVector2@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLVector2@@11@Z
 // FUNCTION: SHH 0x10666870 ??$XML_Element@UTAIXMLSensorStimulusTypeList@@@TXMLPropertyFormatter@@QAEXPBDAAUTAIXMLSensorStimulusTypeList@@00@Z
-// STUB: SHH 0x10666a10 ??$XML_ElementList@UTAIXMLSensorStimulusType@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLSensorStimulusType@@@@H@Z // The generic XML template or its record serializer expands differently.
+// STUB: SHH 0x10666a10 ??$XML_ElementList@UTAIXMLSensorStimulusType@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLSensorStimulusType@@@@H@Z // The formatter dispatch reserves eight more stack bytes than retail.
 // FUNCTION: SHH 0x106670b0 ??$XML_Element@UTAIXMLSensorStimulusTypeList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLSensorStimulusTypeList@@11@Z
 // FUNCTION: SHH 0x10669be0 ??$MoveOpt@PAUTAIXMLStimulusType@@PAU1@@detail@opt@@YAXPAUTAIXMLStimulusType@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x10669db0 ??$MoveOpt@PAUTAIXMLActionSetEntry@@PAU1@@detail@opt@@YAXPAUTAIXMLActionSetEntry@@00U?$IsPODTag@$0A@@01@@Z
@@ -2350,27 +2350,27 @@ template bool TAIDatabaseMgr::DeserializeRecords<TAIXMLSensorList>(const char*, 
 template bool TAIDatabaseMgr::DeserializeRecords<TAIDB_NavMeshFlagsRecord>(const char*, const char*, const char*, TAIDB_NavMeshFlagsRecord&);
 
 
-// STUB: SHH 0x1066ad80 ??$Serialize@UTAIXMLActivitySetList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLActivitySetList@@AAUTArchive@@@Z // The generic text-writer serializer expands differently for this record.
+// STUB: SHH 0x1066ad80 ??$Serialize@UTAIXMLActivitySetList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLActivitySetList@@AAUTArchive@@@Z // The declined list serializer leaves four extra bytes in the text-writer frame.
 template void TXMLPropertyTextStreamWriter::Serialize<TAIXMLActivitySetList>(TXMLPropertyFormatter&, char const*, TAIXMLActivitySetList&, TArchive&);
-// STUB: SHH 0x1066b0e0 ??$Serialize@UTAIXMLActionSetList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLActionSetList@@AAUTArchive@@@Z // The generic text-writer serializer expands differently for this record.
+// STUB: SHH 0x1066b0e0 ??$Serialize@UTAIXMLActionSetList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLActionSetList@@AAUTArchive@@@Z // The declined list serializer leaves four extra bytes in the text-writer frame.
 template void TXMLPropertyTextStreamWriter::Serialize<TAIXMLActionSetList>(TXMLPropertyFormatter&, char const*, TAIXMLActionSetList&, TArchive&);
-// STUB: SHH 0x1066b440 ??$Serialize@UTAIXMLGoalSetList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLGoalSetList@@AAUTArchive@@@Z // The generic text-writer serializer expands differently for this record.
+// STUB: SHH 0x1066b440 ??$Serialize@UTAIXMLGoalSetList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLGoalSetList@@AAUTArchive@@@Z // The declined list serializer leaves four extra bytes in the text-writer frame.
 template void TXMLPropertyTextStreamWriter::Serialize<TAIXMLGoalSetList>(TXMLPropertyFormatter&, char const*, TAIXMLGoalSetList&, TArchive&);
-// STUB: SHH 0x1066b7a0 ??$Serialize@UTAIXMLActivityList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLActivityList@@AAUTArchive@@@Z // The generic text-writer serializer expands differently for this record.
+// STUB: SHH 0x1066b7a0 ??$Serialize@UTAIXMLActivityList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLActivityList@@AAUTArchive@@@Z // The declined list serializer leaves four extra bytes in the text-writer frame.
 template void TXMLPropertyTextStreamWriter::Serialize<TAIXMLActivityList>(TXMLPropertyFormatter&, char const*, TAIXMLActivityList&, TArchive&);
-// STUB: SHH 0x1066bb00 ??$Serialize@UTAIXMLGoalList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLGoalList@@AAUTArchive@@@Z // The generic text-writer serializer expands differently for this record.
+// STUB: SHH 0x1066bb00 ??$Serialize@UTAIXMLGoalList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLGoalList@@AAUTArchive@@@Z // The declined list serializer leaves four extra bytes in the text-writer frame.
 template void TXMLPropertyTextStreamWriter::Serialize<TAIXMLGoalList>(TXMLPropertyFormatter&, char const*, TAIXMLGoalList&, TArchive&);
 // FUNCTION: SHH 0x1066be60 ??$Serialize@UTAIDB_ConstantsRecord@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIDB_ConstantsRecord@@AAUTArchive@@@Z
 template void TXMLPropertyTextStreamWriter::Serialize<TAIDB_ConstantsRecord>(TXMLPropertyFormatter&, char const*, TAIDB_ConstantsRecord&, TArchive&);
-// STUB: SHH 0x1066c1a0 ??$Serialize@UTAIXMLActionList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLActionList@@AAUTArchive@@@Z // The generic text-writer serializer expands differently for this record.
+// STUB: SHH 0x1066c1a0 ??$Serialize@UTAIXMLActionList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLActionList@@AAUTArchive@@@Z // The declined list serializer leaves four extra bytes in the text-writer frame.
 template void TXMLPropertyTextStreamWriter::Serialize<TAIXMLActionList>(TXMLPropertyFormatter&, char const*, TAIXMLActionList&, TArchive&);
 // FUNCTION: SHH 0x1066c500 ??$Serialize@UTAIXMLAttributeSetList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLAttributeSetList@@AAUTArchive@@@Z
 template void TXMLPropertyTextStreamWriter::Serialize<TAIXMLAttributeSetList>(TXMLPropertyFormatter&, char const*, TAIXMLAttributeSetList&, TArchive&);
-// STUB: SHH 0x1066c840 ??$Serialize@UTAIXMLStimulusList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLStimulusList@@AAUTArchive@@@Z // The generic text-writer serializer expands differently for this record.
+// STUB: SHH 0x1066c840 ??$Serialize@UTAIXMLStimulusList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLStimulusList@@AAUTArchive@@@Z // The declined list serializer leaves four extra bytes in the text-writer frame.
 template void TXMLPropertyTextStreamWriter::Serialize<TAIXMLStimulusList>(TXMLPropertyFormatter&, char const*, TAIXMLStimulusList&, TArchive&);
-// STUB: SHH 0x1066cba0 ??$Serialize@UTAIXMLSensorList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLSensorList@@AAUTArchive@@@Z // The generic text-writer serializer expands differently for this record.
+// STUB: SHH 0x1066cba0 ??$Serialize@UTAIXMLSensorList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLSensorList@@AAUTArchive@@@Z // The declined list serializer leaves four extra bytes in the text-writer frame.
 template void TXMLPropertyTextStreamWriter::Serialize<TAIXMLSensorList>(TXMLPropertyFormatter&, char const*, TAIXMLSensorList&, TArchive&);
-// STUB: SHH 0x1066cf00 ??$Serialize@UTAIDB_NavMeshFlagsRecord@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIDB_NavMeshFlagsRecord@@AAUTArchive@@@Z // The generic text-writer serializer expands differently for this record.
+// STUB: SHH 0x1066cf00 ??$Serialize@UTAIDB_NavMeshFlagsRecord@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIDB_NavMeshFlagsRecord@@AAUTArchive@@@Z // The declined navmesh serializer leaves four extra bytes in the text-writer frame.
 template void TXMLPropertyTextStreamWriter::Serialize<TAIDB_NavMeshFlagsRecord>(TXMLPropertyFormatter&, char const*, TAIDB_NavMeshFlagsRecord&, TArchive&);
 
 // FUNCTION: SHH 0x1065c940 ??$XML_ElementList@UTAIXMLActivitySet@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLActivitySet@@@@H@Z
@@ -2379,7 +2379,7 @@ template void TXMLPropertyTextStreamWriter::Serialize<TAIDB_NavMeshFlagsRecord>(
 // FUNCTION: SHH 0x10661500 ??$XML_ElementList@UTAIXMLActivity@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLActivity@@@@H@Z
 // FUNCTION: SHH 0x10662090 ??$XML_ElementList@UTAIXMLGoal@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLGoal@@@@H@Z
 // FUNCTION: SHH 0x10663dd0 ??$XML_ElementList@UTAIXMLAction@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLAction@@@@H@Z
-// STUB: SHH 0x10664db0 ??$XML_ElementList@UTAIXMLStimulusType@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLStimulusType@@@@H@Z // Not yet matched: frame and call sequence differ from retail.
+// STUB: SHH 0x10664db0 ??$XML_ElementList@UTAIXMLStimulusType@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLStimulusType@@@@H@Z // The formatter dispatch reserves 20 more stack bytes than retail.
 // FUNCTION: SHH 0x106665b0 ??$XML_ElementList@UTAIXMLSensor@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLSensor@@@@H@Z
 // FUNCTION: SHH 0x106466e0 ??$Res_DeserializeBinary@UTAIXMLActivitySetList@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
 #include "XMLDataLoader.hpp"
@@ -2523,11 +2523,11 @@ template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TAIXMLSensorList
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TAIXMLSensorList>(char const*, TAIXMLSensorList&, TArchive&, int, TSaxParserInterface*);
 // FUNCTION: SHH 0x10657200 ??$XML_SerializeBinary@UTAIXMLSensorList@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAIXMLSensorList@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TAIXMLSensorList>(TAIXMLSensorList&, TArchive&);
-// STUB: SHH 0x10657310 ??$XML_DeserializeBinary@UTAIDB_NavMeshFlagsRecord@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAIDB_NavMeshFlagsRecord@@AAUTArchive@@@Z
+// STUB: SHH 0x10657310 ??$XML_DeserializeBinary@UTAIDB_NavMeshFlagsRecord@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAIDB_NavMeshFlagsRecord@@AAUTArchive@@@Z // The binary-read path reserves four more stack bytes than retail.
 template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TAIDB_NavMeshFlagsRecord>(TAIDB_NavMeshFlagsRecord&, TArchive&);
 // FUNCTION: SHH 0x10657570 ??$XML_DeserializeText@UTAIDB_NavMeshFlagsRecord@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTAIDB_NavMeshFlagsRecord@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TAIDB_NavMeshFlagsRecord>(char const*, TAIDB_NavMeshFlagsRecord&, TArchive&, int, TSaxParserInterface*);
-// STUB: SHH 0x106576a0 ??$XML_SerializeBinary@UTAIDB_NavMeshFlagsRecord@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAIDB_NavMeshFlagsRecord@@AAUTArchive@@@Z
+// STUB: SHH 0x106576a0 ??$XML_SerializeBinary@UTAIDB_NavMeshFlagsRecord@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAIDB_NavMeshFlagsRecord@@AAUTArchive@@@Z // The binary-write path reserves eight more stack bytes than retail.
 template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TAIDB_NavMeshFlagsRecord>(TAIDB_NavMeshFlagsRecord&, TArchive&);
 // FUNCTION: SHH 0x1065c7e0 ??$Serialize@UTAIXMLActivitySetList@@@TXMLPropertyFormatter@@AAEXPBDAAUTAIXMLActivitySetList@@AAUTArchive@@@Z
 template void TXMLPropertyFormatter::Serialize<TAIXMLActivitySetList>(char const*, TAIXMLActivitySetList&, TArchive&);
@@ -2573,15 +2573,15 @@ template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TAIXMLStimulusList
 template void TXMLPropertyFormatter::Serialize<TAIXMLSensorList>(char const*, TAIXMLSensorList&, TArchive&);
 // FUNCTION: SHH 0x10667ca0 ??$XML_DeserializeText@UTAIXMLSensorList@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTAIXMLSensorList@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TAIXMLSensorList>(char const*, TAIXMLSensorList&, TTextReader&, TSaxParserInterface*);
-// STUB: SHH 0x10667d90 ??$Serialize@UTAIDB_NavMeshFlagsRecord@@@TXMLPropertyFormatter@@AAEXPBDAAUTAIDB_NavMeshFlagsRecord@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x10667d90 ??$Serialize@UTAIDB_NavMeshFlagsRecord@@@TXMLPropertyFormatter@@AAEXPBDAAUTAIDB_NavMeshFlagsRecord@@AAUTArchive@@@Z
 template void TXMLPropertyFormatter::Serialize<TAIDB_NavMeshFlagsRecord>(char const*, TAIDB_NavMeshFlagsRecord&, TArchive&);
 // FUNCTION: SHH 0x106681d0 ??$XML_Element@UTXMLNavmeshFacePropGroup@@@TXMLPropertyFormatter@@QAEXPBDAAUTXMLNavmeshFacePropGroup@@00@Z
 template void TXMLPropertyFormatter::XML_Element<TXMLNavmeshFacePropGroup>(char const*, TXMLNavmeshFacePropGroup&, char const*, char const*);
-// STUB: SHH 0x10668390 ??$XML_ElementList@UTXMLNavmeshFacePropFlag@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLNavmeshFacePropFlag@@@@H@Z
+// STUB: SHH 0x10668390 ??$XML_ElementList@UTXMLNavmeshFacePropFlag@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLNavmeshFacePropFlag@@@@H@Z // The formatter dispatch reserves eight more stack bytes than retail.
 template void TXMLPropertyFormatter::XML_ElementList<TXMLNavmeshFacePropFlag>(char const*, TArray<TXMLNavmeshFacePropFlag>&, int);
 // FUNCTION: SHH 0x106684f0 ??$XML_Element@UTXMLNavmeshEdgePropGroup@@@TXMLPropertyFormatter@@QAEXPBDAAUTXMLNavmeshEdgePropGroup@@00@Z
 template void TXMLPropertyFormatter::XML_Element<TXMLNavmeshEdgePropGroup>(char const*, TXMLNavmeshEdgePropGroup&, char const*, char const*);
-// STUB: SHH 0x10668690 ??$XML_ElementList@UTXMLNavmeshEdgePropFlag@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLNavmeshEdgePropFlag@@@@H@Z
+// STUB: SHH 0x10668690 ??$XML_ElementList@UTXMLNavmeshEdgePropFlag@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLNavmeshEdgePropFlag@@@@H@Z // The formatter dispatch reserves eight more stack bytes than retail.
 template void TXMLPropertyFormatter::XML_ElementList<TXMLNavmeshEdgePropFlag>(char const*, TArray<TXMLNavmeshEdgePropFlag>&, int);
 // FUNCTION: SHH 0x10669250 ??$XML_Element@UTXMLNavmeshFacePropGroup@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTXMLNavmeshFacePropGroup@@11@Z
 template void TXMLPropertyTextStreamWriter::XML_Element<TXMLNavmeshFacePropGroup>(TXMLPropertyFormatter&, char const*, TXMLNavmeshFacePropGroup&, char const*, char const*);
@@ -2616,7 +2616,7 @@ template void TXMLPropNodeLink::SerializeValue<int>(int const&);
 // FUNCTION: SHH 0x106660f0 ??$SerializeValue@E@TXMLPropNodeLink@@QAEXABE@Z
 template void TXMLPropNodeLink::SerializeValue<unsigned char>(unsigned char const&);
 
-inline void TAIXMLActivity::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x106520e0 // Retail frame 4 bytes smaller, every instruction equal: a declined XML_Attr/XML_ChildValue reserve (TXMLPropertyFormatter.hpp wall).
+inline void TAIXMLActivity::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x106520e0 // Retail declines a formatter expansion that VC8 expands here.
 {
 	TXMLCustomFieldContainer::XML_Serialize(f);
 	f.XML_Attr("Type", activityTypeName);

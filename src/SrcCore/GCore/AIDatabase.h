@@ -671,44 +671,44 @@ inline int TAIDatabaseMgr::GetNumActivities() { return m_nNumActivities; }
 
 
 
+inline void TAIDB_NavMeshFlagsRecord::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10667ea0
+{
+	TXMLCustomFieldContainer::XML_Serialize(f);
 
 
 
 
 
+	f.XML_Element("NavFacePropGroup", propGroupFaces);
+	f.XML_Element("NavFacePropGroupDisallowChars", propGroupChars);
+	f.XML_Element("NavEdgePropGroup", propGroupEdges);
 
+	if (f.XML_IsReading())
+	{
+		for (unsigned int iFlag = 0; iFlag < (unsigned int)propGroupFaces.dFaceFlags.Length(); ++iFlag)
+		{
+			m_dFaceFlagNames.Add(propGroupFaces.dFaceFlags[iFlag].flagName);
+		}
 
+		for (unsigned int iFlag = 0; iFlag < (unsigned int)propGroupChars.dFaceFlags.Length(); ++iFlag)
+		{
+			for (unsigned int iTestClass = 0; iTestClass < (unsigned int)TAITools::GetNumCharacterClasses(); ++iTestClass)
+			{
+				TIDString idCharClass(TAITools::CharClassNameFromEnum((EAICharClass)iTestClass));
+				if (idCharClass == propGroupChars.dFaceFlags[iFlag].flagName)
+				{
+					m_dDisallowCharacterBits.Set(iTestClass, 0);
+					break;
+				}
+			}
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		for (unsigned int iFlag = 0; iFlag < (unsigned int)propGroupEdges.dEdgeFlags.Length(); ++iFlag)
+		{
+			m_dEdgeFlagNames.Add(propGroupEdges.dEdgeFlags.At(iFlag).flagName);
+		}
+	}
+}
 
 
 
