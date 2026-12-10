@@ -4,9 +4,9 @@
 #include "../Geometry/RndIMM.h"
 #include "../platform_specific/dx9/RndDriver_DX9.hpp"
 #include "RndMaterial.hpp"
-
-
-
+#include "../Scene/RndLight.h"
+#include "../VisualHints/RndVisualHint_RainSplash.h"
+#include "../VisualHints/RndVisualHint_Texture.h"
 
 
 
@@ -34,7 +34,7 @@ TRndMaterial_Particle_PointSprite::TRndMaterial_Particle_PointSprite() // FUNCTI
 
 
 }
-// STUB: SHH 0x110c77e0 ?ProcessVisualHints@TRndMaterial_Particle_PointSprite@@AAEXPAUTRndRenderable@@AAI1@Z // DX9 visual-hint payloads and their state setters need typed reconstruction.
+
 
 
 TRndMaterial_Particle_PointSprite::~TRndMaterial_Particle_PointSprite() // FUNCTION: SHH 0x110c6f30
@@ -241,5 +241,57 @@ void TRndMaterial_PSprt_SetConstant() // FUNCTION: SHH 0x110c71b0
 
 
 // FUNCTION: SHH 0x110c7720 ??_GTRndMaterial_Particle_PointSprite@@UAEPAXI@Z
+
+void TRndMaterial_Particle_PointSprite::ProcessVisualHints(TRndRenderable* pRenderable, unsigned int& pixLightingMode, unsigned int& vtxLightingMode) // STUB: SHH 0x110c77e0 // The weather sampler helper and shader-constant inline frames still differ.
+{
+	enum { VS_WEATHER_OFFSETS = 243, VS_WEATHER_PROJECTION = 244, VS_WEATHER_DEPTH_TO_WORLD = 248, WEATHER_TEXTURE_STAGE = 0 };
+	TResource<TRndTexture> pTexture = m_pTextures ? m_pTextures[0] : TResource<TRndTexture>::Null;
+	TRndVisualHint* pHint = pRenderable->m_visualHints[0].GetTemporaryHintHead();
+	while (pHint)
+	{
+		switch (pHint->GetType())
+		{
+		case RND_VISUALHINT_TEXTURE:
+		{
+			TRndVisualHintP_Texture* pTextureHint = static_cast<TRndVisualHintP_Texture*>(pHint);
+			if (pTextureHint->m_bSetVertexSampler)
+				TRndDriver::SetVertexTexture(pTextureHint->m_samplerIndex, pTextureHint->m_pTexture.GetPtr());
+			else
+			{
+				TRndDriver::SetTexture(pTextureHint->m_samplerIndex, pTextureHint->m_pTexture.GetPtr());
+				// Retail records the override even though point sprites never read it back.
+				if (pTextureHint->m_samplerIndex == 0)
+					pTexture = pTextureHint->m_pTexture;
+			}
+			break;
+		}
+		case RND_VISUALHINT_WEATHER_DATA:
+		{
+			TRndVisualHintT_WeatherData* pRainSplash = static_cast<TRndVisualHintT_WeatherData*>(pHint);
+			const float* pDepthToWorldCoeffs = pRainSplash->m_depthToWorldCoefficients;
+			const float* pProjToDepthCoeffs = pRainSplash->m_projToDepthCoefficients;
+			float offsets[4];
+			offsets[0] = pProjToDepthCoeffs[0];
+			offsets[1] = pProjToDepthCoeffs[1];
+			offsets[2] = pRainSplash->m_cameraHeight;
+			offsets[3] = 0.0f;
+			TRndDriver::SetVertexShaderConstant(VS_WEATHER_PROJECTION, reinterpret_cast<const float*>(&pRainSplash->m_pProjectorLight->GetShaderTextureMatrix()), 0, 1, 4);
+			TRndDriver::SetVertexTexture(WEATHER_TEXTURE_STAGE, pRainSplash->m_pDepthTexture);
+
+			enum { VERTEX_TEXTURE_STAGE = 0x80000000 };
+			TRndDriver::SetSamplerState(WEATHER_TEXTURE_STAGE | VERTEX_TEXTURE_STAGE, RND_SMP_BORDERCOLOR, 0);
+			TRndDriver::SetSamplerState(WEATHER_TEXTURE_STAGE | VERTEX_TEXTURE_STAGE, RND_SMP_ADDRESSU, D3DTADDRESS_BORDER);
+			TRndDriver::SetSamplerState(WEATHER_TEXTURE_STAGE | VERTEX_TEXTURE_STAGE, RND_SMP_ADDRESSV, D3DTADDRESS_BORDER);
+			TRndDriver::SetSamplerState(WEATHER_TEXTURE_STAGE | VERTEX_TEXTURE_STAGE, RND_SMP_MAGFILTER, D3DTEXF_POINT);
+			TRndDriver::SetSamplerState(WEATHER_TEXTURE_STAGE | VERTEX_TEXTURE_STAGE, RND_SMP_MINFILTER, D3DTEXF_POINT);
+			TRndDriver::SetSamplerState(WEATHER_TEXTURE_STAGE | VERTEX_TEXTURE_STAGE, RND_SMP_MIPFILTER, D3DTEXF_NONE);
+			TRndDriver::SetVertexShaderConstant(VS_WEATHER_OFFSETS, offsets, 0, 1, 1);
+			TRndDriver::SetVertexShaderConstant(VS_WEATHER_DEPTH_TO_WORLD, pDepthToWorldCoeffs, 0, 1, 1);
+			break;
+		}
+		}
+		pHint = pHint->m_pNext;
+	}
+}
 
 // STUB: SHH 0x110c7760 ?PointSpriteEnable_Set@TRndDriver@@SAXI@Z // Needs the DX9 state stack and IDirect3DDevice9 render-state setter.

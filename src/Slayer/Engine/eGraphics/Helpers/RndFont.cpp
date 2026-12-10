@@ -31,6 +31,9 @@ namespace
 		DEFAULT_FONT_CHAR_HEIGHT = 24, DEFAULT_FONT_CHARS_PER_LINE = 16 };
 	enum { FONT_PRIMITIVE = 0x41, FONT_VERTICES_PER_GLYPH = 4, FONT_VERTEX_COMPONENTS = 3 };
 }
+#include "StdTextReader.h"
+#include "../VisualHints/RndVisualHint.h"
+#include "../../../StdGlobal/EGInterface.h"
 #include "../Scene/RndCamera.hpp"
 struct TRndFont::TUnicodeMap
 {
@@ -43,8 +46,6 @@ struct TRndFont::TUnicodeMap
 private:
 	void RemapLowerToUpperCase();
 };
-
-
 // GLOBAL: SHH 0x11dfc7d0
 TRndFont* TRndFont::s_defaultFont;
 // GLOBAL: SHH 0x11dfc7d4
@@ -55,7 +56,6 @@ TArray<TRndFont*> TRndFont::s_fonts;
 TResource<TRndMaterial> TRndFont::s_pMaterial;
 // GLOBAL: SHH 0x11900774
 int TRndFont::s_currentRenderList = -1;
-
 
 bool TRndFont::TUnicodeMap::InitASCIIMap(unsigned char (&asciiMap)[128]) const // FUNCTION: SHH 0x10fdee00
 {
@@ -262,7 +262,7 @@ int TRndFont::UnicodeCharLookup(unsigned short c) const // FUNCTION: SHH 0x10fdc
 
 
 
-void TRndFont::Set(TResource<TRndTexture>& pTexture, float kerning, float masterScale, unsigned int id, int numChars, int charWidth, int charHeight, int numCharsPerLine) // STUB: SHH 0x10fdc6e0 // The fixed-grid UV builder and resource accessor locals still differ.
+void TRndFont::Set(TResource<TRndTexture>& pTexture, float kerning, float masterScale, unsigned int id, int numChars, int charWidth, int charHeight, int numCharsPerLine) // STUB: SHH 0x10fdc6e0 // The fixed-grid UV temporaries and declined inline frame still differ.
 {
 	if (!pTexture.IsPtrValid())
 		return;
@@ -275,15 +275,16 @@ void TRndFont::Set(TResource<TRndTexture>& pTexture, float kerning, float master
 	m_unicodeMap = gpUnicodeMapFactory->CreateUnicodeMap(numChars);
 	m_naturalCharWidths.Reserve(numChars);
 	m_normalizedCharCoords.Reserve(numChars);
-	int imageWidth = m_pTexture->Width();
-	int imageHeight = m_pTexture->Height();
 	int i = 0;
-	for (int y = 0; y + charHeight < imageHeight; y += charHeight)
+	unsigned short c = ' '; // Retail increments the character code while indexing the atlas by i.
+	int height = pTexture->Height();
+	int width = pTexture->Width();
+	for (int h = 0; h < height; h += charHeight)
 	{
-		for (int x = 0, column = 0; i != numChars && column != numCharsPerLine; x += charWidth, ++column, ++i)
+		for (int w = 0, nc = 0; i != numChars && nc != numCharsPerLine; w += charWidth, ++nc, ++i, ++c)
 		{
-			TCharCoords coords(x, y, x + charWidth - 1, y + charHeight - 1);
-			m_normalizedCharCoords.Add(TNormalizedCharCoords(coords, imageWidth, imageHeight));
+			m_normalizedCharCoords.Add(TNormalizedCharCoords(TCharCoords(w, h, w + charWidth - 1, h + charHeight - 1), width, height));
+
 			m_naturalCharWidths.Add(static_cast<char>(charWidth));
 		}
 	}
@@ -297,10 +298,9 @@ void TRndFont::Set(TResource<TRndTexture>& pTexture, float kerning, float master
 
 
 
-
-void TRndFont::Set(TResource<TRndTexture>& pTexture, float kerning, float masterScale, unsigned int id, int numChars, int charWidth, int charHeight, TCharCoords* characterUV, const unsigned short* characterMap) // STUB: SHH 0x10fdc970 // The imported UV builder and resource accessor locals still differ.
+void TRndFont::Set(TResource<TRndTexture>& pTexture, float kerning, float masterScale, unsigned int id, int numChars, int charWidth, int charHeight, TCharCoords* characterUV, const unsigned short* characterMap) // STUB: SHH 0x10fdc970 // The declined inline frame still differs.
 {
-	if (!pTexture.IsPtrValid())
+	if (!m_pTexture.IsPtrValid()) // Retail tests the current texture before assigning the supplied one.
 		return;
 	m_pTexture = pTexture;
 	m_Kerning = kerning;
@@ -311,12 +311,15 @@ void TRndFont::Set(TResource<TRndTexture>& pTexture, float kerning, float master
 	m_unicodeMap = gpUnicodeMapFactory->CreateUnicodeMap(numChars);
 	m_naturalCharWidths.Reserve(numChars);
 	m_normalizedCharCoords.Reserve(numChars);
-	int imageWidth = m_pTexture->Width();
-	int imageHeight = m_pTexture->Height();
-	for (int i = 0; i < numChars; ++i)
+	int i = 0;
+	int c = ' '; // Retail increments the character code while indexing the imported coordinates by i.
+	int width = pTexture->Width();
+	int height = pTexture->Height();
+	for (; i != numChars; ++i, ++c)
 	{
-		m_normalizedCharCoords.Add(TNormalizedCharCoords(characterUV[i], imageWidth, imageHeight));
-		m_naturalCharWidths.Add(static_cast<char>(characterUV[i][2] - characterUV[i][0] + 1));
+		const TCharCoords& uv = characterUV[i];
+		m_normalizedCharCoords.Add(TNormalizedCharCoords(uv, width, height));
+		m_naturalCharWidths.Add(static_cast<char>(uv[2] - uv[0] + 1));
 	}
 	if (m_unicodeMap->InitASCIIMap(m_asciiMap))
 	{
@@ -325,9 +328,6 @@ void TRndFont::Set(TResource<TRndTexture>& pTexture, float kerning, float master
 	}
 	s_fonts.Add(this);
 }
-
-
-
 
 TRndFont::~TRndFont() // STUB: SHH 0x10fdcbb0 // Every instruction agrees; the declined DestroyUnicodeMap reserves 48 bytes here against retail's 24.
 {
@@ -399,79 +399,79 @@ TRndFont::TRndFont(TResource<TRndTexture>& pTexture, float kerning, float master
 }
 
 
-// STUB: SHH 0x10fdcf40 // Font file parsing, validation and UV array construction are unrecovered.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TRndFont::TRndFont(TResource<TRndTexture>& pTexture, const char* pFilename, float masterScale) // STUB: SHH 0x10fdcf40 // The text parser's inlined resource accesses and locals still differ.
+{
+
+	TTextReaderParams textparams(" ", "", " ", "");
+	textparams.bReturnDelimiters = textparams.bReturnSeparators = false;
+
+	TResource<TTextReader> pReader;
+	IStandard->base.pIF->Res()->PreCache(pReader, pFilename, RESOURCETYPE_STANDARDTEXT, 0);
+	IStandard->base.pIF->Res()->Lock(pReader, &textparams);
+
+
+
+	ASSERTMSG(pReader.IsPtrValid(), TString("Couldn't open font helper text file '%s'", pFilename));
+	if (!pReader.IsPtrValid())
+		return;
+
+	unsigned int iString = 0;
+	int imageWidth = AToI(pReader->GetString(iString++));
+	int imageHeight = AToI(pReader->GetString(iString++));
+	int charWidth = AToI(pReader->GetString(iString++));
+	int charHeight = AToI(pReader->GetString(iString++));
+	int spaceWidth = AToI(pReader->GetString(iString++)); // Retail consumes the atlas dimensions and space width without using them here.
+	int kerning = AToI(pReader->GetString(iString++));
+
+	TArray<unsigned short> characterMap;
+	characterMap.Reserve(pReader->nLines);
+
+	TArray<TCharCoords> characterUVs;
+	characterUVs.Reserve(pReader->nLines);
+
+	{
+		const char* tok = pReader->GetString(iString);
+		if (tok[0] != '0' || tok[1] != 'x')
+		{
+			characterMap.Add(' ');
+			int uv0 = AToI(pReader->GetString(iString++));
+			int uv1 = AToI(pReader->GetString(iString++));
+			int uv2 = AToI(pReader->GetString(iString++));
+			int uv3 = AToI(pReader->GetString(iString++));
+			characterUVs.Add(TCharCoords(uv0, uv1, uv2, uv3));
+		}
+	}
+
+
+	int iLine;
+	for (iLine = 0; iLine < pReader->nLines; ++iLine)
+		if (pReader->dLine[iLine].indexFirstString == iString)
+			break;
+
+	for (; iLine < pReader->nLines; ++iLine)
+	{
+		if (pReader->dLine[iLine].indexStringCount >= 4)
+		{
+			int iString = pReader->dLine[iLine].indexFirstString;
+			int charIndex = characterMap.Length(); // Retail records the index before appending the character.
+			const char* tok = pReader->GetString(iString++);
+			if (tok[0] == '0' && tok[1] == 'x')
+				characterMap.Add(static_cast<unsigned short>(strtol(tok, 0, 0)));
+			else
+				characterMap.Add(static_cast<unsigned char>(*tok));
+			int uv0 = AToI(pReader->GetString(iString++));
+			int uv1 = AToI(pReader->GetString(iString++));
+			int uv2 = AToI(pReader->GetString(iString++));
+			int uv3 = AToI(pReader->GetString(iString++));
+			characterUVs.Add(TCharCoords(uv0, uv1, uv2, uv3));
+		}
+	}
+	CreateFontMaterial();
+
+	Set(pTexture, static_cast<float>(kerning), masterScale, s_fonts.Length(), characterUVs.Length(), charWidth, charHeight, &characterUVs[0], &characterMap[0]);
+
+	IStandard->base.pIF->Res()->Unlock(pReader, false, false);
+}
 
 void TRndFont::DestroyDefault() // FUNCTION: SHH 0x10fdd9e0
 {
@@ -512,8 +512,8 @@ void TRndFont::LoadSelectDefault() // FUNCTION: SHH 0x10fddae0
 
 
 
-#include "../../../StdGlobal/EGInterface.h"
-bool TRndFont::SetFont(void* fontHandle) // STUB: SHH 0x10fddaf0 // The material setup temporary and assert line still differ.
+
+bool TRndFont::SetFont(void* fontHandle) // FUNCTION: SHH 0x10fddaf0
 {
 	if (fontHandle)
 	{
@@ -524,15 +524,14 @@ bool TRndFont::SetFont(void* fontHandle) // STUB: SHH 0x10fddaf0 // The material
 		if (!s_defaultFont && TResourceManager::s_bUseResourceManager)
 		{
 			Mem_PushCategory("System font", MEMORYGROUP_FIXED_OVERHEAD);
-			TString strPath("%s\\stdfont", "Interface");
+			TString str("%s\\stdfont", "Interface");
 			TResource<TRndTexture> resTexture;
-			{
-				TFileName fn(strPath, LOWERCASE);
-				TResourceManager* pResMgr = IStandard->base.pIF->Res();
-				resTexture.m_pResBase = pResMgr->PreCache(TIDString(fn.GetFile(REMOVE_EXT)), RESOURCETYPE_TEXTURE, 0);
-			}
-			IStandard->base.pIF->Res()->Lock(resTexture.m_pResBase, 0);
-			ASSERTMSG(resTexture.IsPtrValid(), TErrorString(TString("Failed to load font file '%s'", *strPath)));
+
+
+			IStandard->base.pIF->Res()->PreCache(resTexture, str, RESOURCETYPE_TEXTURE, 0);
+
+			IStandard->base.pIF->Res()->Lock(resTexture, 0);
+			ASSERTMSG(resTexture.IsPtrValid(), TString("Failed to load font file '%s'", *str));
 			SetDefault(CreateDefault(resTexture));
 			Mem_PopCategory("System font");
 		}
@@ -908,7 +907,7 @@ void TRndFont::DebugText3D(TRndCamera* pCamera, int nMessages, const char** mess
 
 
 // Compiler-generated in this object:
-// STUB: SHH 0x10fe19c0 // The relevant class lifetime path has yet to emit this deleting destructor. ??_ETRndVisualHint@@UAEPAXI@Z
+// STUB: SHH 0x10fe19c0 // The base visual-hint vtable has conflicting retail access symbols. ??_ETRndVisualHint@@UAEPAXI@Z
 // FUNCTION: SHH 0x10fe2100 ??_G?$TArray@UTNormalizedCharCoords@TRndFont@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10fe2140 ??_G?$TArray@UTUnicodeMapRec@?A0x504ec43a@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10fe2180 ??_E?$TArray@PAUTUnicodeMap@TRndFont@@@@UAEPAXI@Z
@@ -940,10 +939,13 @@ template void TArray<TCharCoords>::OnHeapSwitch();
 template void TArray<TCharCoords>::OnHeapReset();
 // FUNCTION: SHH 0x10fe11a0 ?Add@?$TArray@UTCharCoords@@@@QAEHABUTCharCoords@@@Z
 template int TArray<TCharCoords>::Add(const TCharCoords&);
-// STUB: SHH 0x10fe1880 // The font wrappers need the retail frame reservation when this inline body is present. ?SetTextureOverride@TRndImm@@SAXAAU?$TResource@UTRndTexture@@@@@Z
-// STUB: SHH 0x10fe19a0 // The font material initialization site that emits this texture-hint virtual is incomplete. ?Duplicate@TRndVisualHint@@UAEPAU1@XZ
-// STUB: SHH 0x10fe1a00 // The font material initialization site that emits this texture-hint virtual is incomplete. ?Duplicate@TRndVisualHintP_Texture@@UAEPAUTRndVisualHint@@XZ
-// STUB: SHH 0x10fe1ab0 // The font material initialization site that emits this texture-hint virtual is incomplete. ?Duplicate@TRndVisualHintT_Texture@@UAEPAUTRndVisualHint@@XZ
+// STUB: SHH 0x10fe1880 ?SetTextureOverride@TRndImm@@SAXAAU?$TResource@UTRndTexture@@@@@Z // The assertion needs its canonical RndImm.hpp definition.
+TRndVisualHint* TRndVisualHint::Duplicate() // FUNCTION: SHH 0x10fe19a0
+{
+	return this;
+}
+// STUB: SHH 0x10fe1a00 // The canonical immediate-mode texture override and visual-hint virtual declarations are required. ?Duplicate@TRndVisualHintP_Texture@@UAEPAUTRndVisualHint@@XZ
+// STUB: SHH 0x10fe1ab0 // The canonical immediate-mode texture override and visual-hint virtual declarations are required. ?Duplicate@TRndVisualHintT_Texture@@UAEPAUTRndVisualHint@@XZ
 // FUNCTION: SHH 0x10fe2200 ?At@?$TArray@UTNormalizedCharCoords@TRndFont@@@@QBEABUTNormalizedCharCoords@TRndFont@@H@Z
 // FUNCTION: SHH 0x10fe22f0 ?SetAllocLength@?$TArray@UTNormalizedCharCoords@TRndFont@@@@QAEXH@Z
 // FUNCTION: SHH 0x10fe2540 ?Expand@?$TArray@UTNormalizedCharCoords@TRndFont@@@@AAEXH@Z

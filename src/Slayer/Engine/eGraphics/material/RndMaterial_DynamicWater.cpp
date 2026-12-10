@@ -420,7 +420,7 @@ void TRndMaterial_DynamicWater::UnloadShaders() // FUNCTION: SHH 0x11096cd0
 
 
 
-void TRndMaterial_DynamicWater::Render(TRndRenderable* pRenderable) // STUB: SHH 0x11098050 // The reflection bindings agree, but declined inlines leave 20 extra frame bytes.
+void TRndMaterial_DynamicWater::Render(TRndRenderable* pRenderable) // STUB: SHH 0x11098050 // The reflection and camera accessor temporaries still differ.
 {
 	if (TRndCameraState::GetCurrent()->IsReflection())
 		return;
@@ -520,7 +520,7 @@ void TRndMaterial_DynamicWater::DetachFromRenderable(TRndRenderable* pRenderable
 {
 }
 
-// STUB: SHH 0x110973a0 ?Enable@TRndMaterial_DynamicWater@@UAEXXZ // The water shader constants and per-sampler override setup still need reconstruction.
+// STUB: SHH 0x110973a0 ?Enable@TRndMaterial_DynamicWater@@UAEXXZ // The shader setup needs typed access to the texture's color-only flag and device-time inline.
 
 // FUNCTION: SHH 0x11098d00 ??_GTRndMaterial_DynamicWater@@UAEPAXI@Z
 // STUB: SHH 0x11098d40 ?ProcessVisualHints@TRndMaterial_DynamicWater@@AAEXPAUTRndRenderable@@AA_NAAI211@Z // The simulation-size upload needs the canonical TRndDriver::GetTexture sampler accessor.
