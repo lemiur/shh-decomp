@@ -69,7 +69,7 @@ private:
 	void UpdateOffensive(const TGTickParams& params); // icharactercapsules.cpp:335
 public:
 	struct TOffensiveCapsuleState {
-		TOffensiveCapsuleState() : m_enabled(false), m_dirty(false), m_radius(0.0f), m_length(0.0f) {} // icharactercapsules.h:103
+		TOffensiveCapsuleState() : m_enabled(false), m_dirty(false), m_lastPosition(0.0f, 0.0f, 0.0f), m_position(0.0f, 0.0f, 0.0f) {} // icharactercapsules.h:103
 		bool m_enabled; /* +0x000 */
 		bool m_dirty; /* +0x001 */
 		float m_radius; /* +0x004 */

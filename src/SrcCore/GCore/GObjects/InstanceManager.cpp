@@ -1,3 +1,5 @@
+// include: c:\slayer\PC
+#include "Slayer/standard/StdRTTI.h"
 #include "InstanceManager.h"
 #include "TInstancePropertyTemplate.h"
 #include "StdHash.h"
@@ -6,7 +8,6 @@
 #include "StdContainerManager.h"
 #include "StdDynArray.hpp"
 #include "InstanceProperties.h"
-#include "StdRTTI.h"
 #include "../../GMesh/GMMeshSpec.h"
 #include "../IInstancePtr.hpp"
 #include "IInstance.h"
@@ -23,7 +24,6 @@ struct IInstance;
 #include "StdFile.h"
 #include "IObject.h"
 // include: c:\slayer\PC\Slayer\standard
-
 
 
 
@@ -1543,12 +1543,12 @@ TProperty* TScriptDef::Prop_AddPNGList(const char* pFieldName, TArray<int>& fiel
 }
 
 
-TProperty* TScriptDef::Prop_AddFlgBit(const char* pFieldName, unsigned int& field, unsigned short flags, unsigned int nMask) // STUB: SHH 0x10315e10
+TProperty* TScriptDef::Prop_AddFlgBit(const char* pFieldName, unsigned int& field, unsigned short flags, unsigned int nMask) // FUNCTION: SHH 0x10315e10
 {
 	if (m_ignoreFlagAdds)
 	{
 		ASSERT(m_flagsQuickProp);
-		return verify_cast<TProperty_Flags>(m_flagsQuickProp)->dBitList.At(m_flagsQuickIdx++);
+		return verify_cast<TProperty_Flags>(m_flagsQuickProp)->dBitList[m_flagsQuickIdx++];
 	}
 	return TPropertySystem::Prop_AddFlgBit(pFieldName, field, flags, nMask);
 }
