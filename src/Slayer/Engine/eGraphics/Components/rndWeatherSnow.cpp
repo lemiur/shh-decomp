@@ -14,15 +14,12 @@
 signed char TSnowParticleSystem::s_perlinTable[64][64][2];
 // GLOBAL: SHH 0x11ea2e2c
 TSnowParticleSystem* g_pSnowParticleSystem;
+// GLOBAL: SHH 0x11ea2e28
+TMatrix4* TSnowParticle::s_particleGrid;
+// GLOBAL: SHH 0x11ea2e30
+TVectorP TSnowParticle::s_lastGridPos;
 
-
-
-
-
-
-
-
-
+#pragma intrinsic(sin, cos)
 
 
 
@@ -98,14 +95,6 @@ void TSnowParticleSystem::Reset() // FUNCTION: SHH 0x11187dd0
 	}
 	pParticle->m_vNext = 0;
 }
-
-
-
-
-
-
-
-
 void TSnowParticleSystem::CreateFilterKernel(float* kernel, const int kernelSize, const float sigma) // FUNCTION: SHH 0x11187e70
 {
 	const double alphaSqrdx2 = sigma * sigma * 2.0;
@@ -135,148 +124,159 @@ void TSnowParticleSystem::CreateFilterKernel(float* kernel, const int kernelSize
 			++pKernel;
 		}
 	}
-
 }
-
-TSnowParticleSystem::TSnowParticleSystem(const unsigned short availableParticles) // STUB: SHH 0x11188010 // Particle-pool initialization and the filtered Perlin force table remain incomplete.
+TSnowParticleSystem::TSnowParticleSystem(const unsigned short availableParticles) // FUNCTION: SHH 0x11188010
 {
-	// Snow particle storage and the filtered Perlin force table need recovery.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	enum { GRID_SIZE = 43, PERLIN_SIZE = 64, PERLIN_OCTAVES = 5 };
+	m_numParticlesAllocated = availableParticles;
+	const int partSize = availableParticles * sizeof(TSnowParticle);
+	char* pParticleMem = static_cast<char*>(__Mem_Allocate(partSize, 128, __FILE__, __LINE__));
+	m_pParticlesBase = pParticleMem;
+	TSnowParticle* particle = reinterpret_cast<TSnowParticle*>(pParticleMem);
+	m_pParticles = particle;
+	for (int i = 0; i < availableParticles; ++i)
+	{
+		particle->m_vRotation = 0;
+		particle->m_vAspect = 64;
+		particle->m_vFrame = 0;
+		particle->m_vLifeLeft = -1.0f;
+		particle->m_vNext = particle + 1;
+		++particle;
+	}
+	(--particle)->m_vNext = 0;
+	m_vFreeHead = m_pParticles;
+	m_pMaterials = 0;
+	m_pNext = s_pSystems;
+	s_pSystems = this;
+	SystemRenderFunc = TPointSpriteParticle::RenderParticles;
+	SystemRenderFunc = TSnowParticle::RenderParticles;
+
+	{
+		{
+			if (!TSnowParticle::s_particleGrid)
+				TSnowParticle::s_particleGrid = new TMatrix4[GRID_SIZE];
+			for (int i = 0; i < GRID_SIZE; ++i)
+				TSnowParticle::s_particleGrid[i].Identity();
+			TSnowParticle::s_lastGridPos = TVectorP(-9999.0f, -9999.0f, -9999.0f);
+
+			static float srcTable[PERLIN_SIZE][PERLIN_SIZE];
+			static float workTable[PERLIN_SIZE][PERLIN_SIZE];
+			static float destTable[PERLIN_SIZE][PERLIN_SIZE];
+			float sigma;
+			for (int y = 0; y < PERLIN_SIZE; ++y)
+			{
+				for (int x = 0; x < PERLIN_SIZE; ++x)
+				{
+					srcTable[x][y] = float(rand() & RAND_MAX) * (1.0f / RAND_MAX);
+					destTable[x][y] = 0.0f;
+				}
+			}
+
+			const float persistence = 1.0f;
+			sigma = 0.5f;
+
+			for (int octave = 0; octave < PERLIN_OCTAVES; ++octave)
+			{
+				const int windowSize = (1 << octave) - 1;
+				int ampScalar = 1 << (PERLIN_OCTAVES - octave);
+				float amplitudeScale = 1.0 / float(ampScalar);
+				float amplitude = persistence * amplitudeScale;
+				const int kernelSize = windowSize * 2 + 1;
+				float* weights = new float[kernelSize * kernelSize];
+				float minAmp = 10000.0f;
+				float maxAmp = -10000.0f;
+				if (windowSize > 0)
+					CreateFilterKernel(weights, windowSize, sigma);
+
+				for (int x = 0; x < PERLIN_SIZE; ++x)
+				{
+					for (int y = 0; y < PERLIN_SIZE; ++y)
+					{
+						float value = 0.0f;
+						if (windowSize > 0)
+						{
+							float* pWeights = weights;
+							float tabCount = 0.0f; // R36: The original initializes a weight accumulator and leaves it unused.
+							for (int dy = -windowSize; dy <= windowSize; ++dy)
+							{
+								for (int dx = -windowSize; dx <= windowSize; ++dx)
+								{
+									int wrappedx = (y + dx) & (PERLIN_SIZE - 1);
+									int wrappedy = (x + dy) & (PERLIN_SIZE - 1);
+									value += srcTable[wrappedx][wrappedy] * *pWeights;
+									++pWeights;
+								}
+							}
+						}
+						else
+						{
+							value = srcTable[y][x];
+						}
+						workTable[y][x] = value;
+						if (value < minAmp)
+							minAmp = value;
+						if (value > maxAmp)
+							maxAmp = value;
+					}
+				}
+				for (int x = 0; x < PERLIN_SIZE; ++x)
+				{
+					for (int y = 0; y < PERLIN_SIZE; ++y)
+					{
+						float value = workTable[y][x] - minAmp;
+						value *= 1.0 / (maxAmp - minAmp);
+						destTable[y][x] += value * amplitude;
+					}
+				}
+				sigma *= 2.0;
+				delete[] weights;
+			}
+
+			for (int y = 0; y < PERLIN_SIZE; ++y)
+			{
+				for (int x = 0; x < PERLIN_SIZE; ++x)
+				{
+					float val = destTable[x][y];
+					float theta = val * double(2 * 3.1415927f);
+					float sinang = float(sin(theta)) * 128.0;
+					float cosang = float(cos(theta)) * 128.0;
+					if (sinang > 127.0)
+						sinang = 127.0f;
+					else if (sinang < -128.0)
+						sinang = -128.0f;
+					if (cosang > 127.0)
+						cosang = 127.0f;
+					else if (cosang < -128.0)
+						cosang = -128.0f;
+					s_perlinTable[x][y][0] = static_cast<signed char>(sinang);
+					s_perlinTable[x][y][1] = static_cast<signed char>(cosang);
+				}
+			}
+		}
+	}
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

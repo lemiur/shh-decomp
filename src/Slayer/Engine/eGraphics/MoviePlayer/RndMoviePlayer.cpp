@@ -10,13 +10,13 @@
 #include "StdSimple.h"
 #include "../../../StdGlobal/EGInterface.h"
 #include "../../../StdGlobal/StdGlobalResource.h"
-TRndPShader* TRndMoviePlayer::m_pPxlShader_RenderCompositeMovieFrame;
-TRndPShader* TRndMoviePlayer::m_pPxlShader_RenderCompositeMovieFrameNoAlpha;
-TSList<TRndMoviePlayer*>* TRndMoviePlayer::m_pMoviePlayerList;
-TSList<TRndMoviePlayerPlatformSpecificData*>* TRndMoviePlayer::m_pPlatformSpecficDataList;
-TSList<TRndTexture*>* TRndMoviePlayer::m_pTexturesToBeDeletedList;
-bool TRndMoviePlayer::m_bAllIOIsSuspended;
-// Flag names without surviving symbols are inferred from the command or state they control.
+#include "../platform_specific/dx9/RndDriver_DX9.h"
+#include "../platform_specific/dx9/RndStateStack_DX9.hpp"
+#include "../system/RndCameraState.h"
+#include "../system/RndDisplayManager.h"
+#include "../ViewportFX/RndVFXManager.h"
+
+enum { PS_MOVIE_ADJUSTMENTS = 104, PS_MOVIE_TINT = 105 };
 enum
 {
 	RND_MOVIEPLAYER_COMMAND_OPEN = 0x1,
@@ -907,56 +907,56 @@ void TRndMoviePlayer::SynchronizeAndUpdateMovies() // STUB: SHH 0x11176cb0 // Th
 
 void TRndMoviePlayer::RenderFinalCompositeFrame(TRndMoviePlayerTextureFrame& componentFrames, TRndTexture* pOutputCompositeFrame, bool bHasAlpha) // STUB: SHH 0x11177710 // The Direct3D sampler and movie-composite draw setup remain open.
 {
+	float tintColor[4];
+	float tintBrightnessContrastAlphaAmounts[4];
+	TRndCameraState::PushCurrent(NULL);
+	TRndCameraState::BeginContext(0, false);
+	for (unsigned int i = 0; i < 4; ++i)
+	{
+		TRndDriver::SetTexture(i, componentFrames.RenderedFrame[i]);
+		TRndDriver::SetSamplerState(i, RND_SMP_ADDRESSU, D3DTADDRESS_CLAMP);
+		TRndDriver::SetSamplerState(i, RND_SMP_ADDRESSV, D3DTADDRESS_CLAMP);
+		TRndDriver::SetSamplerState(i, RND_SMP_MIPFILTER, D3DTEXF_NONE);
+		TRndDriver::SetSamplerState(i, RND_SMP_MAGFILTER, D3DTEXF_POINT);
+		TRndDriver::SetSamplerState(i, RND_SMP_MINFILTER, D3DTEXF_POINT);
+	}
+	pOutputCompositeFrame->SetDiscardFlag();
+	TRndFrameBuffer frameBuffer(pOutputCompositeFrame);
+	TRndCameraState::SetRenderTarget(frameBuffer, true);
 
 
+	TRndDriver::BlendEnable_Set(false);
+	TRndDriver::AlphaTestEnable_Set(false);
+	TRndDriver::CullMode_Set(D3DCULL_NONE);
+	TRndDriver::DepthFunc_Set(D3DCMP_ALWAYS);
+
+	if (!bHasAlpha)
+		TRndDriver::SetPixelShader(m_pPxlShader_RenderCompositeMovieFrameNoAlpha);
+	else
+		TRndDriver::SetPixelShader(m_pPxlShader_RenderCompositeMovieFrame);
 
 
+	tintBrightnessContrastAlphaAmounts[0] = m_tintAmount;
+	tintBrightnessContrastAlphaAmounts[1] = m_brightness;
+	tintBrightnessContrastAlphaAmounts[2] = m_contrast;
+	tintBrightnessContrastAlphaAmounts[3] = m_alpha;
+	TRndDriver::SetPixelShaderConstant(PS_MOVIE_ADJUSTMENTS, tintBrightnessContrastAlphaAmounts, 0, 1, 1);
 
 
+	tintColor[0] = m_tintColor.r;
+	tintColor[1] = m_tintColor.g;
+	tintColor[2] = m_tintColor.b;
+	tintColor[3] = 1.0f;
+	TRndDriver::SetPixelShaderConstant(PS_MOVIE_TINT, tintColor, 0, 1, 1);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TRndDriver::DepthTest_Set(false, false);
+	TRndDriver::ColorWrite_Set(0, D3DCOLORWRITEENABLE_RED | D3DCOLORWRITEENABLE_GREEN |
+		D3DCOLORWRITEENABLE_BLUE | D3DCOLORWRITEENABLE_ALPHA);
+	TRndVFX::DrawQuad(0.0f, 0.0f, 1.0f, 1.0f);
+	TRndCameraState::EndContext();
+	TRndFrameBuffer restoredFrameBuffer(NULL);
+	TRndCameraState::SetRenderTarget(restoredFrameBuffer, true);
+	TRndCameraState::PopCurrent();
 
 
 
@@ -992,36 +992,78 @@ void TRndMoviePlayer::RenderAllCompositeFrames() // FUNCTION: SHH 0x111779b0
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 
 
-
-
-
-
-
-
-
-
-
 }
 
 
-
-void TRndMoviePlayer::RenderIntoBackBuffer() // STUB: SHH 0x11177a90 // The full-screen frame draw and renderer state restoration remain open.
+void TRndMoviePlayer::RenderIntoBackBuffer() // STUB: SHH 0x11177a90 // The render-state helper expansions and frame layout still need verification.
 {
+	ASSERT(m_bIsFullScreen == TRUE);
 
+	TTimerManager::PushTimer(__FILE__, __LINE__, "RenderIntoBackBuffer");
 
+	float tintColor[4];
+	float tintBrightnessContrastAlphaAmounts[4];
 
 
 
 
+	TRndTexture* pBackBufferRenderTarget = TRndDisplayManager::GetBackBufferRenderTarget();
+	TRndCameraState::PushCurrent(NULL);
+	TRndCameraState::BeginContext(0, false);
+	TRndFrameBuffer frameBuffer(pBackBufferRenderTarget);
+	TRndCameraState::SetRenderTarget(frameBuffer, true);
 
 
+	for (unsigned int i = 0; i < 4; ++i)
+	{
+		TRndDriver::SetTexture(i, m_currentFrame.RenderedFrame[i]);
+		TRndDriver::SetSamplerState(i, RND_SMP_ADDRESSU, D3DTADDRESS_CLAMP);
+		TRndDriver::SetSamplerState(i, RND_SMP_ADDRESSV, D3DTADDRESS_CLAMP);
+		TRndDriver::SetSamplerState(i, RND_SMP_MIPFILTER, D3DTEXF_NONE);
+		TRndDriver::SetSamplerState(i, RND_SMP_MAGFILTER, D3DTEXF_POINT);
+		TRndDriver::SetSamplerState(i, RND_SMP_MINFILTER, D3DTEXF_POINT);
+	}
 
+	if (m_enableAlphaBlend)
+	{
+		TRndDriver::BlendEnable_Set(true);
+		TRndDriver::BlendFunc_Set(D3DBLEND_SRCALPHA, D3DBLENDOP_ADD, D3DBLEND_INVSRCALPHA,
+			D3DBLEND_ONE, D3DBLENDOP_ADD, D3DBLEND_ZERO);
+	}
+	else
+	{
+		TRndDriver::BlendEnable_Set(false);
+		TRndDriver::AlphaTestEnable_Set(false);
+	}
+	TRndDriver::CullMode_Set(D3DCULL_NONE);
+	TRndDriver::DepthFunc_Set(D3DCMP_ALWAYS);
 
+	if (!m_pPlatformSpecficData->m_bHasAlpha)
+		TRndDriver::SetPixelShader(m_pPxlShader_RenderCompositeMovieFrameNoAlpha);
+	else
+		TRndDriver::SetPixelShader(m_pPxlShader_RenderCompositeMovieFrame);
 
 
+	tintBrightnessContrastAlphaAmounts[0] = m_tintAmount;
+	tintBrightnessContrastAlphaAmounts[1] = m_brightness;
+	tintBrightnessContrastAlphaAmounts[2] = m_contrast;
+	tintBrightnessContrastAlphaAmounts[3] = m_alpha;
+	TRndDriver::SetPixelShaderConstant(PS_MOVIE_ADJUSTMENTS, tintBrightnessContrastAlphaAmounts, 0, 1, 1);
 
 
+	tintColor[0] = m_tintColor.r;
+	tintColor[1] = m_tintColor.g;
+	tintColor[2] = m_tintColor.b;
+	tintColor[3] = 1.0f;
+	TRndDriver::SetPixelShaderConstant(PS_MOVIE_TINT, tintColor, 0, 1, 1);
 
+	TRndDriver::DepthTest_Set(false, false);
+	TRndDriver::ColorWrite_Set(0, D3DCOLORWRITEENABLE_RED | D3DCOLORWRITEENABLE_GREEN |
+		D3DCOLORWRITEENABLE_BLUE | D3DCOLORWRITEENABLE_ALPHA);
+	TRndVFX::DrawQuad(0.0f, 0.0f, 1.0f, 1.0f);
+	TRndCameraState::EndContext();
+	TRndCameraState::PopCurrent();
+	m_playerCommand &= ~RND_MOVIEPLAYER_COMMAND_COMPOSITE;
 
 
 
@@ -1044,49 +1086,7 @@ void TRndMoviePlayer::RenderIntoBackBuffer() // STUB: SHH 0x11177a90 // The full
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TTimerManager::PopTimer(__FILE__, __LINE__);
 
 
 
