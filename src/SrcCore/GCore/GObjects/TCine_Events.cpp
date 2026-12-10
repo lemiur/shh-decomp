@@ -84,7 +84,7 @@ static inline bool StrEquals(const char* a, const char* b) { return StrCmp(a, b)
 
 
 
-TCine_EventPersistent::TCine_EventPersistent() : m_aEventIDMap(111) // STUB: SHH 0x10796e80
+TCine_EventPersistent::TCine_EventPersistent() : m_aEventIDMap(111) // STUB: SHH 0x10796e80 // Retail calls the hash constructor without reserving its inline frame.
 {
 	m_nNextID = 1;
 	m_fMul = 1.0f;

@@ -2255,7 +2255,7 @@ inline void TDList<T>::PushBack(const T& item)
 }
 
 template <class T>
-inline void TDList<T>::Serialize(TArchive& aArchive)
+void TDList<T>::Serialize(TArchive& aArchive)
 {
 	TNode* pNode;
 	aArchive.LabelBegin("TDList");

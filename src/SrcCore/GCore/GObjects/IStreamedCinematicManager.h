@@ -22,7 +22,7 @@ struct TCinMeshRenderLink
 {
 	TCinMeshRenderLink() {}
 	void XML_Serialize(TXMLPropertyFormatter& formatter);
-	TIDString GetSubMeshName() const { return TIDString(m_subMeshName); }
+	TIDString GetSubMeshName() const { return TIDString(m_subMeshName); } // FUNCTION: SHH 0x10772b80
 
 private:
 	TString m_subMeshName;
@@ -96,7 +96,7 @@ struct TStreamCinematicStatus;
 struct TAnimatedCinematicData;
 struct IDirector;
 struct TCinEventManager;
-namespace HavokAnimationAPI { struct THavokAnimData; }
+namespace HavokAnimationAPI { struct THavokAnimData; extern bool g_bHackMakeAllTrackWeights1; }
 
 struct IStreamedCinematicManager : public IEntity
 {
