@@ -16,7 +16,7 @@ namespace PackageSystem
 	const char* const GetPlatformString(TTargetPlatform platform);
 
 	template <class T>
-	bool Deserialize(const char* filename, const char* root, T& outObject, bool bAllowBinarySerialzation)
+	inline bool Deserialize(const char* filename, const char* root, T& outObject, bool bAllowBinarySerialzation)
 	{
 		TString path(filename);
 		TFileName file(path);
@@ -101,7 +101,7 @@ namespace PackageSystem
 	}
 
 	template <class T>
-	bool Serialize(const char* filename, const char* root, T& object, bool bAllowBinarySerialzation)
+	inline bool Serialize(const char* filename, const char* root, T& object, bool bAllowBinarySerialzation)
 	{
 		TXMLPropertyArchiveHandler xmlWriter;
 		TSaxParserInterface* pSaxParser = xml::CreateSaxParser();

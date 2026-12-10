@@ -131,7 +131,7 @@ void TTrivialMeshRenderList::BuildSubList(const TTrivialMeshRenderList& srcList,
 
 
 
-TTrivialMeshRenderManagedList::TTrivialMeshRenderManagedList(int numToAllocate, unsigned int lightingFlags, bool bAddMode, bool bUsesBias) // STUB: SHH 0x10f42e50 // Complete body; blocked by TMatrix4::operator= (retail copies 4 TVector rows instead of rep movsd).
+TTrivialMeshRenderManagedList::TTrivialMeshRenderManagedList(int numToAllocate, unsigned int lightingFlags, bool bAddMode, bool bUsesBias) // FUNCTION: SHH 0x10f42e50
 {
 	m_nMatrix = numToAllocate;
 	m_numAllocated = numToAllocate;
@@ -144,7 +144,7 @@ TTrivialMeshRenderManagedList::TTrivialMeshRenderManagedList(int numToAllocate, 
 
 	for (int i = 0; i < m_nMatrix; ++i)
 	{
-		m_dMatrix[i] = TMatrix4(true);
+		m_dMatrix[i].Set(TMatrix4(true));
 		m_dClip[i] = true;
 		m_projector[i] = 0;
 	}
