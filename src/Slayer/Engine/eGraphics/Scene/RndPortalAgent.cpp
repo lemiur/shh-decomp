@@ -74,9 +74,9 @@ static unsigned int s_impostorableIndex; // GLOBAL: SHH 0x11e55bb4
 #include "../../../Standard/StdDynArray.hpp"
 static bool s_bSunLightIsStatic; // GLOBAL: SHH 0x11e55ba5
 static const unsigned int MAX_MANAGEABLE_LIGHTS = 512;
-
-
-
+#include "rndWorld.h"
+#include <float.h>
+bool TRndPortalAgent::s_bCachePortalGeometry; // GLOBAL: SHH 0x11e55ba6
 
 
 
@@ -1198,104 +1198,104 @@ void TRndPortalAgent::CacheSector(TRndSector* pSector, TBoundBox& worldBound) //
 		s_pSkyBoxSectors[s_numSkyboxSectors++] = pSector;
 	}
 }
-void TRndPortalAgent::PreCacheStatic() // STUB: SHH 0x11110a40 // The portal hull, sector visibility, or traversal path is incomplete.
+void TRndPortalAgent::PreCacheStatic() // FUNCTION: SHH 0x11110a40
 {
 
 
 
+	TTimerManager::PushTimer(__FILE__, __LINE__, "Portal_PreCache");
 
 
 
+	if (!s_sectorCacheValid)
+		ResetLightAssociations();
 
 
+	s_pDummyDynamicsSector->ClearSceneManagementFlags();
 
+	s_numSkyboxSectors = 0;
+	s_sectorCnt = 0;
+	s_validSectorCnt = 0;
+	s_impostorableIndex = MAX_PORTAL_SECTORS;
+	if (!s_bSunLightIsStatic)
+		s_pSunLight = 0;
 
 
 
+	TRndSceneLink* runner = m_pInputLists[0]->m_renderableList.GetHead();
+	TBoundBox worldBound;
 
+	worldBound.m_vMin = TVectorP(FLT_MAX, FLT_MAX, FLT_MAX);
+	worldBound.m_vMax = TVectorP(-FLT_MAX, -FLT_MAX, -FLT_MAX);
 
+	while (runner)
 
+	{
+		TRndRenderable* pRenderable = static_cast<TRndRenderable*>(runner->m_pData);
 
+		TRndRenderableType renderableType = pRenderable->GetRenderableType();
 
 
 
+		ASSERTMSG(renderableType!=RND_RENDERABLE_MESH, "No Mesh should be added apart from Model this stage!!!\n");
+		ASSERTMSG(renderableType!=RND_RENDERABLE_GEOMETRY, "No Geometry should be added apart from Model this stage!!!\n");
 
+		if (renderableType == RND_RENDERABLE_WORLD)
+		{
+			TRndWorld* pWorld = static_cast<TRndWorld*>(pRenderable);
+			unsigned int numSectors = pWorld->GetNumOfSectors();
 
+			for (unsigned int i = 0; i < numSectors; ++i)
+			{
+				TRndSector* pSector = pWorld->GetSector(i).GetPtr();
+				if (pSector)
+					CacheSector(pSector, worldBound);
+			}
+		}
 
+		else if (renderableType == RND_RENDERABLE_SECTOR)
+			CacheSector(static_cast<TRndSector*>(pRenderable), worldBound);
 
 
+		runner = runner->m_pNext;
+	}
 
 
+	if (s_sectorCnt == 0)
+	{
+		s_pDummyDynamicsSector->m_smSectorId = 0;
+		s_pSector[s_sectorCnt++] = s_pDummyDynamicsSector;
+	}
 
 
+	for (unsigned int i = s_impostorableIndex; i < MAX_PORTAL_SECTORS; ++i)
 
+	{
+		s_pSector[i]->m_smSectorId = s_sectorCnt;
+		s_pSector[s_sectorCnt++] = s_pSector[i];
+	}
 
 
 
 
+	s_allSectorsBottom = TVector(worldBound.m_vMin);
+	s_allSectorsTop = TVector(worldBound.m_vMax);
+	TVector centre = (s_allSectorsBottom + s_allSectorsTop) * 0.5f;
+	TVector delta = s_allSectorsTop - centre;
+	float radius = sqrtf(delta.LengthSquared());
 
 
+	GatherLights(centre, radius);
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
-
 
 void TRndPortalAgent::PreCacheDynamic() // FUNCTION: SHH 0x11111230
 {
-
-
-
 
 	TTimerManager::PushTimer(__FILE__, __LINE__, "Portal_PreCache");
 	for (unsigned int i = 0; i < s_sectorCnt; ++i)
@@ -3880,78 +3880,78 @@ void TRndPortalAgent::ClearVisibilityFlags() // FUNCTION: SHH 0x1111add0
 	}
 }
 
-void TRndPortalAgent::Execute() // STUB: SHH 0x1111af30 // The portal hull, sector visibility, or traversal path is incomplete.
+void TRndPortalAgent::Execute() // STUB: SHH 0x1111af30 // VC8 emits SUB instead of ADD for the LOD flag bias.
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ClearOutputLists();
+	m_visibleDynamicRenderables.Clear();
+	m_lodLevel = 0xffffffff;
+
+	if (!(m_executionHintFlags & RND_EXEC_PORTAL_INPUT_ONLY))
+	{
+		TRndCameraBase* pCamera = TRndCameraState::GetCurrentBase();
+		bool bIsLight = pCamera->IsLight();
+		float projMtxY = pCamera->IsPointLight() ? 1.0f : TRndCameraState::GetCurrent()->GetProjMatrix().ry.y;
+		TRndSector** pCameraSector = static_cast<TRndSector**>(TRndStackPool::Alloc((s_sectorCnt + 1) * sizeof(TRndSector*), RND_MEM_ALIGN_16));
+		bool bCameraIsSun = pCamera->IsProjector() && (static_cast<TRndProjectorLight*>(pCamera)->m_flags & (RND_LIGHT_FLAG_SUNLIGHT | RND_LIGHT_FLAG_SUNLIGHT_ATLASTECH));
+		unsigned int numSectors = GetCameraSectors(pCamera, pCameraSector, bCameraIsSun);
+		unsigned int sectorVisiblityFlags = 1;
+		unsigned int portallingFlags = 0;
+		bool bIgnoreAllPortals = bCameraIsSun || (m_executionHintFlags & 0x10);
+		bool bLookThroughPortals = true;
+		bool bCameraIsEye = false; // The original leaves this eye-camera flag unused.
+
+		if (pCamera->IsPointLight() && static_cast<TRndPixelLight*>(pCamera)->m_affectsSector != RND_LIGHT_AFFECTSSECTOR_AUTOMATIC)
+			bLookThroughPortals = false;
+		if (pCamera->IsProjector() && static_cast<TRndProjectorLight*>(pCamera)->m_affectsSector != RND_LIGHT_AFFECTSSECTOR_AUTOMATIC)
+			bLookThroughPortals = false;
+
+		m_eyeMask.SetBits(0);
+		if (m_executionHintFlags & 4)
+			portallingFlags = 2;
+		if (!bIsLight && !(m_executionHintFlags & RND_EXEC_FADING))
+		{
+			m_eyeMask.SetBit(MAX_PORTAL_SECTORS - 1);
+			sectorVisiblityFlags |= 0x1600;
+			ProcessSkyBox();
+		}
+
+		m_lodLevel = 0x80000000u + ((m_executionHintFlags & 0x80u) != 0);
+		if (m_executionHintFlags & 0x100)
+			m_lodLevel = 0xffffffff;
+
+		pCameraSector[numSectors] = s_pDummyDynamicsSector;
+		++numSectors;
+		PushHullStack(pCameraSector, numSectors, m_pCameraConvexHullOverride ? *m_pCameraConvexHullOverride : pCamera->GetFrustumHull(false), (sectorVisiblityFlags | 2) & ~0x1000);
+
+		if (bLookThroughPortals)
+		{
+			s_bCachePortalGeometry = !bIsLight;
+			GatherAntiPortalsAndPortalHulls(pCamera, projMtxY, bCameraIsSun, sectorVisiblityFlags, bIgnoreAllPortals ? 1 : portallingFlags);
+		}
+
+		if (sectorVisiblityFlags & SECTOR_VISIBILITY_ALLOW_IMPOSTORS)
+			GatherDynamicObjectsAndCalcLOD();
+		FilterObjects();
+		if (sectorVisiblityFlags & SECTOR_VISIBILITY_ALLOW_IMPOSTORS)
+		{
+			CreateSunLight();
+			FilterLights();
+		}
+		PopHullStack();
+		CleanHullStack(true);
+		if (m_executionHintFlags & 0x40)
+			ClearVisibilityFlags();
+	}
+	else
+	{
+		SplitModelsIntoMeshesAndAddToOutputRenderLists(m_pInputLists[0]->m_renderableList.GetHead(), *GetOutputList(RND_PORTALLIST_MOTIONBLUR, 0), *GetOutputList(RND_PORTALLIST_PROCGEOMETRY, 0));
+	}
+
+	m_ppStaticCache = 0;
+	m_visibilityThreshold = VISIBILITY_NOT_INVISIBLE;
+	m_exclusionCameras.SetBits(0);
+	m_executionHintFlags = 0;
+	SetCameraOverride(0, 0, 0);
 
 
 

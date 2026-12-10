@@ -145,10 +145,6 @@ void TCameraPRF::GetMat(TMatrix4& out) const // FUNCTION: SHH 0x10871300
 }
 
 
-
-
-
-
 void TCameraPFF::Interp(const TCameraPFF& to, float t, TCameraPFF& out) const // FUNCTION: SHH 0x10871340
 {
 	out.m_pos = m_pos + (to.m_pos - m_pos) * t;
@@ -158,7 +154,12 @@ void TCameraPFF::Interp(const TCameraPFF& to, float t, TCameraPFF& out) const //
 
 
 
-void TCameraPFF::GetMat(TMatrix4& out) const // STUB: SHH 0x10871430 // Needs inline Cross(TVector, TVector) in StdMathVector.h:250 (currently non-inline in StdMathTransform.cpp:489).
+static inline TVector CrossCameraAxes(const TVector& lhs, const TVector& rhs)
+{
+	return lhs % rhs;
+}
+
+void TCameraPFF::GetMat(TMatrix4& out) const // FUNCTION: SHH 0x10871430
 {
 
 	out.rz = m_foc - m_pos;
@@ -167,9 +168,9 @@ void TCameraPFF::GetMat(TMatrix4& out) const // STUB: SHH 0x10871430 // Needs in
 		out.ry.Set(0.0f, 0.0f, 1.0f);
 	else
 		out.ry.Set(0.0f, 1.0f, 0.0f);
-	out.rx = out.ry % out.rz;
+	out.rx = CrossCameraAxes(out.ry, out.rz);
 	out.rx.Normalize();
-	out.ry = out.rz % out.rx;
+	out.ry = CrossCameraAxes(out.rz, out.rx);
 	out.rl = m_pos;
 }
 

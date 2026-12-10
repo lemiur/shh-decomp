@@ -6,6 +6,9 @@
 #include "../platform_specific/dx9/RndShaderLib_DX9.h"
 #include "../Scene/RndLight.hpp"
 #include "../../../Standard/StdMemory.h"
+#include "../Geometry/RndImm.hpp"
+#include "../Helpers/Rnd2DPrim.h"
+#include "../../../Standard/StdMathTrig.h"
 bool TRndWeatherParticleFog::m_enable;
 TRndWeatherParticleFog::TSubEffect TRndWeatherParticleFog::m_theEffect;
 int TRndWeatherParticleFog::sm_cameraCut;
@@ -33,9 +36,6 @@ TMatrix4 TRndWeatherParticleFog::sm_flashlight_matrix;
 bool TRndWeatherParticleFog::sm_flashlight_on;
 bool TRndWeatherParticleFog::sm_flashlight_delayThisFrame;
 float TRndWeatherParticleFog::sm_flashlight_intensity0to1;
-
-
-
 
 
 
@@ -766,69 +766,72 @@ void TRndWeatherParticleFog::UnloadShaders() // FUNCTION: SHH 0x11180b80
 }
 
 
-void TRndWeatherParticleFog::GenerateConeIntoVertexStream(float radius, float height, const TRGBA& color, int numSections) // STUB: SHH 0x11180c10 // Cone generation still needs the ring tessellation and stream writes.
+void TRndWeatherParticleFog::GenerateConeIntoVertexStream(float radius, float height, const TRGBA& color, int numSections) // FUNCTION: SHH 0x11180c10
 {
+	unsigned int NumVerts = numSections * 6;
+	m_pConeGeom = TRndImmGeometry::Create(0, NumVerts, 2, 3, RND3DCOORD);
+	if (m_pConeGeom)
+	{
+		TRndImmStream& coneStream = m_pConeGeom->GetStream(IMMSTREAM_VERTEX);
+		bool bSucceeded = coneStream.Lock(0, -1);
+		if (bSucceeded)
+		{
+			TRndImmStreamAPI* pVtx = &coneStream;
+			float psi = MATan(radius, height);
+			// The original computes the cone slope and resets its index while emitting through the stream cursor.
+			float cp = MCos(psi);
+			float sp = MSin(psi);
 
+			int index = 0;
 
+			for (int ix = 0; ix < numSections; ++ix)
+			{
+				float theta = float(ix) * double(3.1415927f) * 2.0 / float(numSections);
+				float ct = MCos(theta);
+				float st = MSin(theta);
+				float theta2 = float(ix + 1) * double(3.1415927f) * 2.0 / float(numSections);
+				float ct2 = MCos(theta2);
+				float st2 = MSin(theta2);
 
+				pVtx->SetPosition(TVector(0.0f, 0.0f, height));
+				pVtx->SetColor(color);
+				pVtx->Next();
+				pVtx->SetPosition(TVector(radius * double(st), radius * double(ct), height));
+				pVtx->SetColor(color);
+				pVtx->Next();
+				pVtx->SetPosition(TVector(radius * double(st2), radius * double(ct2), height));
+				pVtx->SetColor(color);
+				pVtx->Next();
+			}
 
+			index = 0;
+			for (int ix = 0; ix < numSections; ++ix)
+			{
+				float theta = float(ix) * double(3.1415927f) * 2.0 / float(numSections);
+				float ct = MCos(theta);
+				float st = MSin(theta);
+				float theta2 = float(ix + 1) * double(3.1415927f) * 2.0 / float(numSections);
+				float ct2 = MCos(theta2);
+				float st2 = MSin(theta2);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+				pVtx->SetPosition(TVector(radius * double(st), radius * double(ct), height));
+				pVtx->SetColor(color);
+				pVtx->Next();
+				pVtx->SetPosition(TVector(0.0f, 0.0f, 0.0f));
+				pVtx->SetColor(color);
+				pVtx->Next();
+				pVtx->SetPosition(TVector(radius * double(st2), radius * double(ct2), height));
+				pVtx->SetColor(color);
+				pVtx->Next();
+			}
+			coneStream.Unlock();
+		}
+		else
+		{
+			m_pConeGeom->MarkForDeletion();
+			m_pConeGeom = 0;
+		}
+	}
 
 }
 

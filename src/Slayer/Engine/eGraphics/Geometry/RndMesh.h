@@ -16,7 +16,7 @@ struct TRndClothMeshInterface;
 struct TRndMesh {
 	// vfptr /* +0x000 */, 1-slot vtable
 	friend struct TRndModel; friend struct TRndGeometry;
-	friend struct TRndProcGeometryAgent;
+	friend struct TRndProcGeometryAgent; friend struct TRndSortingAgent;
 	friend struct TRndMeshRef; friend struct TRndKDTreeAgent; friend struct TRndSector;
 protected:
 	char* m_pName; /* +0x004 */
@@ -163,7 +163,7 @@ private:
 	TRndSector* m_pRootSector;
 	TRndConvexHull m_sunSweep;
 	friend struct TRndModel; friend struct TRndGeometry;
-	friend struct TRndProcGeometryAgent; friend struct TRndSector;
+	friend struct TRndProcGeometryAgent; friend struct TRndSortingAgent; friend struct TRndSector;
 
 public:
 	TRndMeshStatic();
@@ -171,7 +171,7 @@ public:
 	void MemoryImagePostLoad();
 	void SetupFlagsAndPatchClothMeshes();
 	void CreateFromTemplate(const TRndMeshStatic* pTemplate, const TResource<TRndModel>& pParentModel);
-	bool IsValidForCurrentCamera(TRndCameraBase* pCamera) const;
+	bool IsValidForCurrentCamera(TRndCameraBase* pCamera) const { return IsInvisible() ? false : IsMeshValidForCamera(pCamera); }
 	virtual ~TRndMeshStatic();
 	virtual void Render();
 	virtual void PrepareRender();
@@ -207,7 +207,7 @@ struct TRndMeshDynamic : public TRndMesh, public TRndDynamicRenderable
 struct TRndGeometryRef;
 struct TRndMeshRef : public TRndDynamicRenderable
 {
-	friend struct TRndModel; friend struct TRndGeometry;
+	friend struct TRndModel; friend struct TRndGeometry; friend struct TRndSortingAgent;
 private:
 	const TRndMesh* m_pTemplate;
 	TRndGeometryRef* m_pGeometries;
