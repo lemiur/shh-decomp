@@ -83,7 +83,7 @@ bool TNMArea::CompressSectorAboveThisOne(unsigned short sectoridx) // FUNCTION: 
 }
 
 
-void TNMArea::CacheFaceBounds() // STUB: SHH 0x1089ced0
+void TNMArea::CacheFaceBounds() // STUB: SHH 0x1089ced0 // The bounds construction and vector comparison expression shapes differ.
 {
 	m_AreaBound.Reset();
 	m_fSmallestFaceArea = FLT_MAX;
@@ -251,7 +251,7 @@ void TNMArea::DistToFace(const TVector& point, unsigned short faceidx, float& di
 
 
 
-bool TNMArea::PointInFace(const TVector& point, unsigned short faceidx, float& dist) // STUB: SHH 0x1089de40 // Retail spills the (vEnd - vStart) reference before the cross product and declines DistanceToPlane at the end: an inline helper not yet identified.
+bool TNMArea::PointInFace(const TVector& point, unsigned short faceidx, float& dist) // STUB: SHH 0x1089de40 // The vertex conversion and projection helper boundaries differ.
 {
 
 	TBoundBox facebound;
@@ -443,7 +443,7 @@ void TNMArea::GetFaceEdges(unsigned short faceidx, TLineSegment* pEdges, unsigne
 
 
 
-void TNMArea::GetNearestEdge(const TVector& location, unsigned short& nearestedge, float& fNearestDist) const // STUB: SHH 0x1089ea00 // The edge distance calculation expands vector helpers differently.
+void TNMArea::GetNearestEdge(const TVector& location, unsigned short& nearestedge, float& fNearestDist) const // STUB: SHH 0x1089ea00 // The nearest-edge vertex and line-segment helper boundaries differ.
 {
 
 	fNearestDist = FLT_MAX;
@@ -488,7 +488,7 @@ void TNMArea::GetConnectedEdgesAtVert(unsigned int vertidx, TArray<unsigned shor
 
 
 
-TNMEdgeAtr* TNMArea::CreateEdgeAttribute(unsigned short edgeidx) // STUB: SHH 0x1089ec50
+TNMEdgeAtr* TNMArea::CreateEdgeAttribute(unsigned short edgeidx) // STUB: SHH 0x1089ec50 // The edge-attribute setter and lookup chain reserves four extra bytes.
 {
 	TNMEdgeAtr* pOldEdgeAtr = GetEdgeAttribute(edgeidx);
 	TNMEdge* pEdge = GetEdge(edgeidx);
@@ -521,14 +521,14 @@ unsigned short TNMArea::FindOrAddFaceAttribute(TSurfaceOptions& faceopt) // FUNC
 
 
 
-unsigned short TNMArea::FindOrAddEdgeAttribute(TEdgeOptions& edgeopt) // STUB: SHH 0x1089ed80 // The edge option temporary uses a different exception frame offset.
+unsigned short TNMArea::FindOrAddEdgeAttribute(TEdgeOptions& edgeopt) // STUB: SHH 0x1089ed80 // The declined TArray<TNMEdgeAtr>::At call needs the retail frame reservation.
 {
 	TNMEdgeAtr attrib(edgeopt);
 
-	for (unsigned short atridx = 0; atridx < m_EdgeAtrList.Length(); ++atridx)
+	for (unsigned short nEdgeAtrIdx = 0; nEdgeAtrIdx < m_EdgeAtrList.Length(); ++nEdgeAtrIdx)
 	{
-		if (attrib == m_EdgeAtrList[atridx])
-			return atridx;
+		if (attrib == m_EdgeAtrList[nEdgeAtrIdx])
+			return nEdgeAtrIdx;
 	}
 
 	return m_EdgeAtrList.Add(attrib);

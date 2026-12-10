@@ -513,7 +513,7 @@ bool physics::TBoundShapeManager::AddBoundShapeToPhantom(int boundHandle) // FUN
 
 }
 
-void physics::TBoundShapeManager::SetupListShape(hkpListShape** ppListShape) // STUB: SHH 0x10f6fc00 // Frame 0xbc vs retail 0xa8 (declined inline pushBack/GetTransformShape reserve differs by 20 bytes)
+void physics::TBoundShapeManager::SetupListShape(hkpListShape** ppListShape) // STUB: SHH 0x10f6fc00 // The list-shape factory path reserves 20 extra bytes and the filter argument slots differ.
 {
 	SetAllocationMark(12);
 	hkArray<hkpShape*> ShapeArray;
@@ -660,7 +660,7 @@ bool physics::TBoundShapeManager::GroupIDExists(unsigned int groupID) // FUNCTIO
 
 }
 
-void physics::TBoundShapeManager::CalculateGroupBound(unsigned int groupID, TBoundBox& bbox) const // STUB: SHH 0x10f704c0 // Retail expands ToSlayerVector but calls hkVector4::operator= and CastVector(hkVector4) inside it; ours declines ToSlayerVector because those two expand (HavokSystemApi.h, HavokRigidBodyApi.h)
+void physics::TBoundShapeManager::CalculateGroupBound(unsigned int groupID, TBoundBox& bbox) const // STUB: SHH 0x10f704c0 // Retail inlines ToSlayerVector through assignment, mul4 and CastVector calls.
 {
 	ASSERT(m_pListShape);
 	bbox.Reset();
@@ -992,11 +992,11 @@ void physics::TCharacterProxy::UpdateProps(const physics::TCharacterProxyProps& 
 
 
 
-void physics::TCharacterProxy::PreStep(float elapsed) // STUB: SHH 0x10f71a40
+void physics::TCharacterProxy::PreStep(float elapsed) // STUB: SHH 0x10f71a40 // The pre-step character proxy body still needs reconstruction.
 {
 }
 
-void physics::TCharacterProxy::PostStep(float elapsed) // STUB: SHH 0x10f726c0
+void physics::TCharacterProxy::PostStep(float elapsed) // STUB: SHH 0x10f726c0 // The post-physics event array constructor and source line operands differ.
 {
 	if (!IsEnabled())
 		return;
@@ -1356,8 +1356,8 @@ template void hkArray<hkpShape*>::pushBack(hkpShape* const&);
 template void hkArray<hkpShape*>::releaseMemory();
 // FUNCTION: SHH 0x10f77fa0 ?releaseMemory@?$hkArray@UhkpRootCdPoint@@@@IAEXXZ
 template void hkArray<hkpRootCdPoint>::releaseMemory();
-// STUB: SHH 0x10f75bf0 ??3hkpPhantom@@SAXPAX@Z
-// STUB: SHH 0x10f76fd0 ?Instance@TPhysicsManager@physics@@SAPAU12@XZ
+
+// STUB: SHH 0x10f76fd0 ?Instance@TPhysicsManager@physics@@SAPAU12@XZ // The character physics unit needs the PreStep call that emits the inline singleton.
 // FUNCTION: SHH 0x10f77780 ??$InstantiateHavokClass@VhkpTransformShape@@PAVhkpShape@@VhkTransform@@@factory@physics@@YAPAVhkpTransformShape@@AAPAVhkpShape@@AAVhkTransform@@@Z
 // FUNCTION: SHH 0x10f77840 ??3hkpTransformShape@@SAXPAX@Z
 // FUNCTION: SHH 0x10f77920 ??$InstantiateHavokClass@VhkpListShape@@PAPAVhkpShape@@H@factory@physics@@YAPAVhkpListShape@@AAPAPAVhkpShape@@AAH@Z

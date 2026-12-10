@@ -1428,7 +1428,7 @@ void TSequence::AddEvent(int& curSeqFrame, TLengthModCondition condition, void (
 	}
 }
 
-void TSequence::AddEvent(int& curSeqFrame, TFrameRangeCondition condition, void (*code)(TSequence*, TScriptCharacter*)) // STUB: SHH 0x111a85b0 // The compiled bounds and linker-event helpers still have different expansions.
+void TSequence::AddEvent(int& curSeqFrame, TFrameRangeCondition condition, void (*code)(TSequence*, TScriptCharacter*)) // STUB: SHH 0x111a85b0 // The sequence event member offsets and append path still differ.
 {
 
 

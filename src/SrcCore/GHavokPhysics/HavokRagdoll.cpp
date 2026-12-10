@@ -240,7 +240,7 @@ void physics::TRagdoll::SetKeyframedBonesFromRagdoll(const TMatrix4& modelToWorl
 
 }
 
-void physics::TRagdoll::SetupRagdoll() // STUB: SHH 0x10f97c50
+void physics::TRagdoll::SetupRagdoll() // STUB: SHH 0x10f97c50 // The singleton call and Havok rotation helper boundaries differ.
 {
 	if (m_RagdollSetup)
 		return;

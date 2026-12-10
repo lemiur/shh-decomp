@@ -130,7 +130,7 @@ void TFacialAnimationGroup::SetAEtoAEFInterp(float interp, float time) // FUNCTI
 	}
 }
 
-void TFacialAnimationGroup::Tick(float elapsed) // STUB: SHH 0x10fd28d0 // The body matches except that the two MathMin temporaries take swapped stack slots.
+void TFacialAnimationGroup::Tick(float elapsed) // STUB: SHH 0x10fd28d0 // Both MathMin argument and result slots are swapped relative to retail.
 {
 	const float oldAEtoFAEInterp = m_AEtoFAEInterp;
 	const float oldInterp = m_interp;
@@ -139,15 +139,15 @@ void TFacialAnimationGroup::Tick(float elapsed) // STUB: SHH 0x10fd28d0 // The b
 	m_currentAEtoFAEInterp = m_oldAEtoFAEInterp + (m_desiredAEtoFAEInterp - m_oldAEtoFAEInterp) * m_AEtoFAEInterp;
 
 	m_fPreInterp = MathMin<float>(m_fPreInterp + (m_interpTime != 0.0 ? elapsed / m_interpTime : 1.0), 1.0f);
-	const float blend = MSin(m_fPreInterp * HALF_PI);
+	const float fCurrentInterp = MSin(m_fPreInterp * HALF_PI);
 	if (m_bDecreaseOldInterp)
 	{
-		m_interp = blend * m_fDiff;
-		m_oldInterp = (1.0f - blend) * m_fOldMaxWeight;
+		m_interp = fCurrentInterp * m_fDiff;
+		m_oldInterp = (1.0f - fCurrentInterp) * m_fOldMaxWeight;
 	}
 	else
 	{
-		m_interp = m_fOldMaxWeight + blend * m_fDiff;
+		m_interp = m_fOldMaxWeight + fCurrentInterp * m_fDiff;
 	}
 	if (m_oldInterp < 0.0)
 		m_oldInterp = 0.0f;

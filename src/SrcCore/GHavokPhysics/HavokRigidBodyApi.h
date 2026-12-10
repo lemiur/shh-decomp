@@ -293,6 +293,7 @@ template <class T>
 class hkSmallArray
 {
 public:
+	hkSmallArray() : m_data(0), m_size(0), m_capacityAndFlags(DONT_DEALLOCATE_FLAG) {}
 	int indexOf(const T& t) const
 	{
 		for (int i = 0; i < m_size; ++i)
@@ -305,6 +306,8 @@ public:
 	T* m_data;
 	unsigned short m_size;
 	unsigned short m_capacityAndFlags;
+private:
+	enum { DONT_DEALLOCATE_FLAG = 0x8000 };
 };
 
 class hkpEntity : public hkpWorldObject
@@ -312,7 +315,20 @@ class hkpEntity : public hkpWorldObject
 public:
 	HK_DECLARE_CLASS_ALLOCATOR(HK_MEMORY_CLASS_ENTITY);
 	struct hkpMaterial { unsigned char m_responseType; float m_friction; float m_restitution; void setFriction(float f) { m_friction = f; } void setRestitution(float r) { m_restitution = r; } } m_material; /* +0x080..+0x08B */
-	unsigned char m_padEntity[0x44]; /* +0x08C..+0x0CF */
+
+	struct ExtendedListeners
+	{
+		static void* operator new(unsigned int nbytes)
+		{
+			return hkThreadMemory::getInstance().allocateChunkConstSize(nbytes, HK_MEMORY_CLASS_DYNAMICS);
+		}
+		HK_DECLARE_NONVIRTUAL_CLASS_ALLOCATOR(HK_MEMORY_CLASS_DYNAMICS, ExtendedListeners);
+		hkSmallArray<hkpEntityActivationListener*> m_activationListeners;
+		hkSmallArray<class hkpEntityListener*> m_entityListeners;
+	};
+
+	unsigned char m_padEntity[0x40]; /* +0x08C..+0x0CB */
+	ExtendedListeners* m_extendedListeners; /* +0x0CC */
 	hkpMotion m_motion; /* +0x0D0 */
 	unsigned char m_padEntity2[0x10]; /* +0x1F0..+0x1FF */
 
@@ -326,7 +342,12 @@ public:
 	void activate();
 	void deactivate();
 	void addCollisionListener(class hkpCollisionListener* cl);
-	const hkSmallArray<hkpEntityActivationListener*>& getEntityActivationListeners() const;
+	const hkSmallArray<hkpEntityActivationListener*>& getEntityActivationListeners() const // FUNCTION: SHH 0x10f9de30
+	{
+		if (!m_extendedListeners)
+			const_cast<hkpEntity*>(this)->m_extendedListeners = new ExtendedListeners;
+		return m_extendedListeners->m_activationListeners;
+	}
 	void addEntityActivationListener(hkpEntityActivationListener* el);
 	void removeEntityActivationListener(hkpEntityActivationListener* el);
 };

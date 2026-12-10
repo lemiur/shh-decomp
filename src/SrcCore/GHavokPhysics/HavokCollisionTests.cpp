@@ -87,7 +87,7 @@ void physics::tests::ActivateSphereCaster(float radius, unsigned int testAgainst
 	sphereShape->setRadius(ToHavokUnits(radius));
 }
 
-void physics::tests::ActivateCapsuleCaster(const TVector& endPoint1, const TVector& endPoint2, float radius, unsigned int testAgainstClass) // STUB: SHH 0x10f7d570
+void physics::tests::ActivateCapsuleCaster(const TVector& endPoint1, const TVector& endPoint2, float radius, unsigned int testAgainstClass) // STUB: SHH 0x10f7d570 // Retail expands TPhantomProps and calls its TEntityProps base constructor.
 {
 	TPhysicsManager::Instance()->GetWorld()->SetWorldCollisionFilter(PHYSICS_CLASS_TEST, testAgainstClass);
 
@@ -160,7 +160,7 @@ void FillInfo(TWorldTraceOutput& info, const hkpWorldRayCastOutput& result, cons
 	}
 	info.m_details.m_surfaceMaterialId = reinterpret_cast<unsigned int>(pMat);
 }
-void FillInfo(TWorldTraceOutput& info, const hkpRootCdPoint& result, const TVector& from, const TVector& to) // STUB: SHH 0x10f7df40
+void FillInfo(TWorldTraceOutput& info, const hkpRootCdPoint& result, const TVector& from, const TVector& to) // STUB: SHH 0x10f7df40 // Retail inlines the conversion through hkVector4 assignment, mul4 and CastVector calls.
 {
 	info.m_details.t = result.m_contact.getDistance();
 	info.m_details.normal = CastVector(result.m_contact.getNormal());
@@ -273,7 +273,7 @@ bool ClampToBroadPhase(hkpWorld* world, TVector& from, TVector& to) // FUNCTION:
 
 
 
-bool physics::tests::LineTrace(TWorldTraceOutput& output, const TVector& from, const TVector& to, unsigned int testAgainstClass, TArray<IObject*>* ignoreList) // STUB: SHH 0x10f7eac0
+bool physics::tests::LineTrace(TWorldTraceOutput& output, const TVector& from, const TVector& to, unsigned int testAgainstClass, TArray<IObject*>* ignoreList) // STUB: SHH 0x10f7eac0 // The singleton and CastVector conversion call boundaries differ.
 {	TScopeTimer timer(__FILE__, __LINE__, "LineTrace");
 	hkpWorld* world = TPhysicsManager::Instance()->GetWorld()->GetHavokWorld();
 	TVector clampedFrom(from);
@@ -333,7 +333,7 @@ bool physics::tests::LineTrace(TWorldTraceOutput& output, const TVector& from, c
 
 
 
-bool physics::tests::LineTrace(TArray<TWorldTraceOutput>& output, const TVector& from, const TVector& to, unsigned int testAgainstClass, TArray<IObject*>* ignoreList) // STUB: SHH 0x10f7f130
+bool physics::tests::LineTrace(TArray<TWorldTraceOutput>& output, const TVector& from, const TVector& to, unsigned int testAgainstClass, TArray<IObject*>* ignoreList) // STUB: SHH 0x10f7f130 // The singleton call and vector conversion frames still differ.
 {	TScopeTimer timer(__FILE__, __LINE__, "LineTrace");
 	hkpWorld* world = TPhysicsManager::Instance()->GetWorld()->GetHavokWorld();
 	TVector clampedFrom(from);
@@ -377,7 +377,7 @@ bool physics::tests::LineTrace(TArray<TWorldTraceOutput>& output, const TVector&
 
 
 
-bool physics::tests::LineTrace(TWorldTraceOutput& output, IObject* testAgainst, const TVector& from, const TVector& to, unsigned int testAgainstClass, bool collideIfGhosted) // STUB: SHH 0x10f7f5c0
+bool physics::tests::LineTrace(TWorldTraceOutput& output, IObject* testAgainst, const TVector& from, const TVector& to, unsigned int testAgainstClass, bool collideIfGhosted) // STUB: SHH 0x10f7f5c0 // The singleton call and vector conversion frames still differ.
 {	TScopeTimer timer(__FILE__, __LINE__, "LineTrace_Against");
 	hkpWorld* world = TPhysicsManager::Instance()->GetWorld()->GetHavokWorld();
 
@@ -417,7 +417,7 @@ bool physics::tests::LineTrace(TWorldTraceOutput& output, IObject* testAgainst, 
 
 
 
-bool physics::tests::ShapeTrace(TWorldTraceOutput& output, hkpShapePhantom* phantom, const TVector& from, const TVector& to, TArray<IObject*>* ignoreList) // STUB: SHH 0x10f7fac0
+bool physics::tests::ShapeTrace(TWorldTraceOutput& output, hkpShapePhantom* phantom, const TVector& from, const TVector& to, TArray<IObject*>* ignoreList) // STUB: SHH 0x10f7fac0 // The singleton and CastVector conversion call boundaries differ.
 {
 	hkpWorld* world = TPhysicsManager::Instance()->GetWorld()->GetHavokWorld();
 	hkpLinearCastInput input;
@@ -548,7 +548,7 @@ bool physics::tests::SphereTrace(TArray<TWorldTraceOutput>& output, const TVecto
 
 
 
-bool physics::tests::SphereTrace(TWorldTraceOutput& output, IObject* testAgainst, const TVector& from, const TVector& to, float radius, unsigned int testAgainstClass, bool collideIfGhosted) // STUB: SHH 0x10f80760
+bool physics::tests::SphereTrace(TWorldTraceOutput& output, IObject* testAgainst, const TVector& from, const TVector& to, float radius, unsigned int testAgainstClass, bool collideIfGhosted) // STUB: SHH 0x10f80760 // Retail calls TPhysicsManager::Instance out of line.
 {	TScopeTimer timer(__FILE__, __LINE__, "SphereTrace_Against");
 	if (!testAgainst->m_physicsRep)
 	{

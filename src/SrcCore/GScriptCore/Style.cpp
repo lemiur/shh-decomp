@@ -62,7 +62,7 @@ void scripting::TStyle::AddMissingAnim(const char* missing) // FUNCTION: SHH 0x1
 	AddMissingAnims(arrayOfOne);
 }
 
-void scripting::TStyle::AddMissingAnims(TArray<char const *>& dMissing) // STUB: SHH 0x111ad810 // Retail evaluates dMissing.At(i) before the tokenized string and reserves 8 bytes more.
+void scripting::TStyle::AddMissingAnims(TArray<char const *>& dMissing) // FUNCTION: SHH 0x111ad810
 {
 	if (dMissing.Length() == 0)
 		return;
@@ -81,12 +81,12 @@ void scripting::TStyle::AddMissingAnims(TArray<char const *>& dMissing) // STUB:
 
 		bool unique = true;
 		for (int j = 0; unique && j < tokenizedMissingAnims.Length(); ++j)
-			if (StrCmp(*tokenizedMissingAnims.At(j), dMissing.At(i)) == 0)
+			if (StrCmp(*tokenizedMissingAnims[j], dMissing[i]) == 0)
 				unique = false;
 
 		if (unique)
 		{
-			StrCat(s_missingAnims, TString("\n%s", dMissing.At(i)).GetBufPtr());
+			StrCat(s_missingAnims, TString("\n%s", dMissing[i]).GetBufPtr());
 			++s_numMissingAnims;
 		}
 	}
@@ -379,7 +379,7 @@ void scripting::TStyle::InitializeStyle() // FUNCTION: SHH 0x111ae3b0
 }
 
 
-void scripting::TStyle::InitializeStyle1AnimAnd1Additive() // STUB: SHH 0x111ae590 // Retail expands the first TStyle() inline and calls the second out of line; ours expands both.
+void scripting::TStyle::InitializeStyle1AnimAnd1Additive() // STUB: SHH 0x111ae590 // Retail calls the second TStyle constructor out of line.
 {
 	ASSERT(m_animRef.Length() == 2);
 	m_children.Reserve(2);
@@ -471,7 +471,7 @@ void scripting::TStyle::InitializeStyle4AnimAndCenterAdditive() // FUNCTION: SHH
 }
 
 
-void scripting::TStyle::InitializeStyle5Anim() // STUB: SHH 0x111af0b0
+void scripting::TStyle::InitializeStyle5Anim() // STUB: SHH 0x111af0b0 // Retail calls the second TStyle constructor out of line.
 {
 	ASSERT(m_animRef.Length() == 2);
 	m_children.Reserve(2);

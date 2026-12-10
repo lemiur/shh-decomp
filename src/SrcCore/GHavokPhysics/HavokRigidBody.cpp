@@ -70,7 +70,7 @@
 
 
 
-void _CreateHavokNativeFile(int type, TString, TString, bool, bool) // STUB: SHH 0x10f9ab60
+void _CreateHavokNativeFile(int type, TString, TString, bool, bool) // STUB: SHH 0x10f9ab60 // The native packfile reader, conversion and writer path still needs reconstruction.
 {
 
 
@@ -195,7 +195,7 @@ int g_numBodies;
 
 
 
-physics::TRigidBody::TRigidBody(IObject* owner, const physics::TRigidBodyProps& props, hkpRigidBody* rb) // STUB: SHH 0x10f9aec0
+physics::TRigidBody::TRigidBody(IObject* owner, const physics::TRigidBodyProps& props, hkpRigidBody* rb) // STUB: SHH 0x10f9aec0 // The singleton and transform-conversion call boundaries differ.
 	: TCollisionRep(owner), m_keyframeTarget(true), m_keyframeDirty(false), m_linkedObject(0), m_meshRefIndex(0), m_props(props), m_identityTransform(false), m_ToSlayerTransform(true), m_InitialOffset(true), m_rigidBody(0), m_shape(0)
 {
 	m_PreStepNode.SetEntityNodeData(this);
@@ -266,7 +266,7 @@ physics::TRigidBody::TRigidBody(IObject* owner, const physics::TRigidBodyProps& 
 	ClearAllocationMark();
 }
 
-physics::TRigidBody::~TRigidBody() // STUB: SHH 0x10f9b7a0
+physics::TRigidBody::~TRigidBody() // FUNCTION: SHH 0x10f9b7a0
 {
 	--g_numBodies;
 	if (this == reinterpret_cast<TRigidBody*>(0xf1c8f260))

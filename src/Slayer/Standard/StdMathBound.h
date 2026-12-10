@@ -14,6 +14,7 @@ struct TBoundBox
 	bool IsValid() const;
 	TBoundBox();
 	bool operator==(const TBoundBox& other);
+	bool operator!=(const TBoundBox& other) { return !(*this == other); }
 	TBoundBox(const TBoundBox& bb);
 	TBoundBox(const TVector& vMin, const TVector& vMax);
 	TBoundBox& operator+=(const TBoundBox& bb);
@@ -42,7 +43,6 @@ struct TBoundBox
 	void GenerateCornerVectors(TVector* pDst) const;
 	float ClosestDistanceToPoint(const TVector& vPoint) const;
 };
-
 namespace opt
 {
 	template <> struct IsPOD<TBoundBox> : public detail::IsPODTrue {};

@@ -396,16 +396,16 @@ void TAnimSlot::FadeOutPlayingAnims(float fadeLength, float speedmod) // FUNCTIO
 	m_playstate.Reset();
 }
 
-void* TAnimSlot::CreateFullBoneGroupHND(int boneGroupId, const TGMAnimMesh* pMesh) // STUB: SHH 0x10beea90 // The first GetInstanceData temps sit one slot lower than retail ([ebp-104] stays unused).
+void* TAnimSlot::CreateFullBoneGroupHND(int boneGroupId, const TGMAnimMesh* pMesh) // STUB: SHH 0x10beea90 // The bone-index array constructor and GetInstanceData temporaries reserve four extra bytes.
 {
 	if (boneGroupId >= pMesh->m_pBoneGroups.Length())
 		return 0;
-	const TCBoneAnimTarget& target = pMesh->m_pBoneGroups.At(boneGroupId);
-	int numSkelBones = TAnimationAPI::Skel_GetBoneCount(pMesh->m_pSkeletonState->GetInstanceData());
-	TArray<int> boneIndices(numSkelBones);
-	for (int i = 0; i < numSkelBones; ++i)
-		boneIndices.At(i) = i;
-	TArray<float> boneWeights(numSkelBones, 1.0f);
+	const TCBoneAnimTarget& boneGroup = pMesh->m_pBoneGroups[boneGroupId];
+	int boneCount = TAnimationAPI::Skel_GetBoneCount(pMesh->m_pSkeletonState->GetInstanceData());
+	TArray<int> boneIndices(boneCount);
+	for (int bi = 0; bi < boneCount; ++bi)
+		boneIndices[bi] = bi;
+	TArray<float> boneWeights(boneCount, 1.0f);
 	return TAnimationAPI::Skel_DefineBoneGroup(pMesh->m_pSkeletonState->GetInstanceData(), boneIndices.Data(), boneWeights.Data());
 }
 
@@ -585,7 +585,7 @@ void TGMAnimMesh::HandleStreamingUnload() // FUNCTION: SHH 0x10bef470
 #include "GMMeshSpec.h"
 #include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
 void Error(const TErrorString&);
-bool TGMAnimMesh::LoadSkeletonModel(const TGMMeshSpec& spec) // STUB: SHH 0x10bef490
+bool TGMAnimMesh::LoadSkeletonModel(const TGMMeshSpec& spec) // STUB: SHH 0x10bef490 // The inline Error helper is missing from this unit and the resource temporaries still differ.
 {
 	if (!m_pModel.IsPtrValid())
 	{
@@ -629,10 +629,10 @@ void TGMAnimMesh::AllocateSlots(int slot) // FUNCTION: SHH 0x10bef7d0
 }
 #include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
 
-void TGMAnimMesh::RegisterBoneGroup(int slot, const char* boneGroupName) // STUB: SHH 0x10bef880 // Matches once TIDString(const char*) is explicit: retail converts boneGroupName to TString implicitly.
+void TGMAnimMesh::RegisterBoneGroup(int slot, const char* boneGroupName) // FUNCTION: SHH 0x10bef880
 {
 	AllocateSlots(slot);
-	TAnimationAPI::AttachBoneGroup(TString(boneGroupName), GetSkelInst(), TString(m_pModel->GetName()));
+	TAnimationAPI::AttachBoneGroup(boneGroupName, GetSkelInst(), TString(m_pModel->GetName()));
 	TCBoneAnimTarget group;
 	if (TAnimationAPI::GetBoneGroupTCBoneAnimTarget(boneGroupName, GetSkelInst(), group))
 	{
@@ -1062,7 +1062,7 @@ void TGMAnimMesh::Render_Debug() // FUNCTION: SHH 0x10bf1a90
 
 
 
-bool TGMAnimMesh::QueryDebugState(int slotIndex, float& weight, TString& animName, float& elapsed, float& duration, TString& slotdetails, TString& fadedetails) // STUB: SHH 0x10bf2440 // 1231/1231 B (96.9%): 4-byte unused slot at [ebp-0x38] shifts stack frame 0x74 vs 0x70.
+bool TGMAnimMesh::QueryDebugState(int slotIndex, float& weight, TString& animName, float& elapsed, float& duration, TString& slotdetails, TString& fadedetails) // STUB: SHH 0x10bf2440 // The formatting calls agree, with four extra bytes reserved in the frame.
 {
 	TAnimSlot* slot = &m_slots.At(slotIndex);
 
@@ -1667,8 +1667,8 @@ void TGMAnimMesh::UpdateHead(float time, float weight, float timeOld, float weig
 // FUNCTION: SHH 0x10bf9540 ??0TAnimSlot@@QAE@XZ
 // FUNCTION: SHH 0x10bf9610 ??0TAnimPlayState@@QAE@XZ
 // FUNCTION: SHH 0x10bf9680 ??0TAnimFadeOutBuffer@@QAE@XZ
-// STUB: SHH 0x10bf9720 ?AddRep@TSkeletonState@TAnimationAPI@@QAEXABUTAnimationRep@2@@Z
-// STUB: SHH 0x10bf9820 ??ATSkeletonState@TAnimationAPI@@QAEAAUTAnimationRep@1@I@Z // Line 270 vs 170 in SceneBoneAnimAPI.h
+// STUB: SHH 0x10bf9720 ?AddRep@TSkeletonState@TAnimationAPI@@QAEXABUTAnimationRep@2@@Z // The retail animation-rep callers that emit the inline body are absent.
+
 // FUNCTION: SHH 0x10bf9b90 ?Clear@?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@QAEXXZ
 template void TArray<TGMMesh::TAccumulatedMatrixData>::Clear();
 // FUNCTION: SHH 0x10bf9c30 ?Add@?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@QAEHABUTAccumulatedMatrixData@TGMMesh@@@Z
@@ -1778,7 +1778,7 @@ template TArray<float>::TArray(int, const float&);
 template TArray<int>::TArray(int);
 // FUNCTION: SHH 0x10bf9890 ?IsResourceValid@?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@QBE_NXZ
 template bool TResource<HavokAnimationAPI::THavokAnimData>::IsResourceValid() const;
-// STUB: SHH 0x10bf9940 ?IsLoaded@?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@QBE_NXZ
+// STUB: SHH 0x10bf9940 ?IsLoaded@?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@QBE_NXZ // Retail combines pointer validity and the memory flag into a single conditional result.
 template bool TResource<HavokAnimationAPI::THavokAnimData>::IsLoaded() const;
 
 TGMAnimMesh::TGMAnimMesh() // FUNCTION: SHH 0x10beed60

@@ -89,6 +89,110 @@ struct TSkeletonBoneGroupsDebugInfo
 	TArray<TBoneGroupDebugInfo> m_dBoneGroups; /* +0x004 */
 
 }; // sizeof 0x24
+namespace TAnimationAPI
+{
+struct TAnimationRep
+{
+	TAnimationRep();
+	TAnimationRep(TResource<HavokAnimationAPI::THavokAnimData> animation, void* pGroup, float time, float weight)
+	{
+		m_animation = animation;
+		m_group = pGroup;
+		m_time = time;
+		m_weight = weight;
+		m_dirty = true;
+		m_updateTrackMask = false;
+		m_isFacial = false;
+	}
+	~TAnimationRep();
+	void SetAnimation(TResource<HavokAnimationAPI::THavokAnimData>);
+	void SetBoneGroup(void*);
+	void SetUpdateTrackMaskFlag(bool flag) { m_updateTrackMask = flag; }
+	void SetDirtyFlag(bool);
+	void SetIsFacialFlag(bool flag) { m_isFacial = flag; }
+	void SetTime(float t) { m_time = t; }
+	void SetWeight(float w) { m_weight = w; }
+	TResource<HavokAnimationAPI::THavokAnimData> GetAnimation() const { return m_animation; }
+	void* GetBoneGroup() const { return m_group; }
+	bool GetUpdateTrackMaskFlag() const { return m_updateTrackMask; }
+	bool GetDirtyFlag() const;
+	bool GetIsFacialFlag() const { return m_isFacial; }
+	float GetTime() const { return m_time; }
+	float GetWeight() const { return m_weight; }
+	TAnimationAPI::TAnimationRep& operator=(const TAnimationAPI::TAnimationRep&);
+	bool operator==(const TAnimationAPI::TAnimationRep&);
+private:
+	TResource<HavokAnimationAPI::THavokAnimData> m_animation;
+	void* m_group;
+	bool m_dirty;
+	bool m_updateTrackMask;
+	bool m_isFacial;
+	float m_time;
+	float m_weight;
+};
+
+struct TSkeletonState
+{
+	TSkeletonState()
+	{
+		m_dirty = true;
+		m_numFacialAnimReps = 0;
+	}
+	TSkeletonState(void*, TResource<HavokAnimationAPI::THavokAnimData>, void*);
+	~TSkeletonState();
+	void SetDirty();
+	void SetClean() { m_dirty = false; }
+	void SetInstanceData(void* instanceData) { m_instanceData = instanceData; m_dirty = true; }
+	void AddRep(const TAnimationRep& rep)
+	{
+		m_dAnimation.Add(rep);
+		m_dirty = true;
+		if (rep.GetIsFacialFlag())
+		{
+			++m_numFacialAnimReps;
+		}
+	}
+	void RemoveRep(int);
+	void RemoveAllReps() { m_dAnimation.Clear(); m_dirty = true; m_numFacialAnimReps = 0; }
+	void* GetInstanceData() { return m_instanceData; }
+	bool GetDirtyFlag() const;
+	int GetNumAnimation() const { return m_dAnimation.Length(); }
+	int GetNumFacialAnimReps() const;
+
+
+	int FindRep(TResource<HavokAnimationAPI::THavokAnimData>);
+
+
+
+
+	TAnimationRep& operator[](unsigned int id) // FUNCTION: SHH 0x10bf9820
+	{
+		ASSERT(id < m_dAnimation.Length());
+		return m_dAnimation[id];
+	}
+	const TAnimationRep& operator[](unsigned int id) const
+	{
+		ASSERT(id < m_dAnimation.Length());
+		return m_dAnimation[id];
+	}
+
+private:
+	void* m_instanceData;
+	bool m_dirty;
+	int m_numFacialAnimReps;
+	TArray<TAnimationRep> m_dAnimation;
+};
+
+struct TAnimationCallback;
+void Skel_RegisterCallback(void* pSkelInst, TAnimationCallback* pCallback);
+}
+
+namespace TAnimationAPI { void LoadAnimations(const TArray<const char*>& packages, const TArray<const char*>& animNames, const TArray<bool>* pAnimNamesInUse, TArray<TResource<HavokAnimationAPI::THavokAnimData> >& handles, TArray<const char*>& noMatchesOut, bool); }
+namespace TAnimationAPI { void Anim_GetAHOTransformTM(TResource<HavokAnimationAPI::THavokAnimData> animHandle, TMatrix4& transform); }
+namespace TAnimationAPI { void* Skel_DefineBoneGroup(void* hAnim, const TArray<int>& boneIndices, const TArray<float>& boneWeights); }
+
+inline bool TAnimationAPI::TSkeletonState::GetDirtyFlag() const { return m_dirty; }
+
 
 namespace TAnimationAPI
 {
@@ -168,109 +272,6 @@ namespace TAnimationAPI { int Anim_GetCameraDataIndex(TResource<HavokAnimationAP
 struct TRndModel; namespace TAnimationAPI { void Skel_GetOriginTransformForAnimInModelSpace(TResource<HavokAnimationAPI::THavokAnimData> animHandle, float time, TMatrix4& transform, bool bIncludeOriginBone); void Skel_GetOriginTRForAnimInModelSpace(TResource<HavokAnimationAPI::THavokAnimData> animHandle, float time, TVector& trans, TQuat& rot); void Skel_SetBoneTransformInLocalSpace(void* hAnim, int boneIndex, const TMatrix4& transform); void Skel_SetBoneTransformInModelSpace(void* hAnim, int boneIndex, const TMatrix4& transform, bool propagate); void Skel_VerifyAnimSet(void* instance, TResource<HavokAnimationAPI::THavokAnimData>* dAnimation, int nAnimation); void Skel_MapBones(void* instance, TResource<TRndModel>& meshModel, bool bOverrideShortcutExit); void Resource_GetDependencies(TArchiveReadFile& file, TArray<TFileDependency>& deps); }
 namespace TAnimationAPI
 {
-struct TAnimationRep
-{
-	TAnimationRep();
-	TAnimationRep(TResource<HavokAnimationAPI::THavokAnimData> animation, void* pGroup, float time, float weight)
-	{
-		m_animation = animation;
-		m_group = pGroup;
-		m_time = time;
-		m_weight = weight;
-		m_dirty = true;
-		m_updateTrackMask = false;
-		m_isFacial = false;
-	}
-	~TAnimationRep();
-	void SetAnimation(TResource<HavokAnimationAPI::THavokAnimData>);
-	void SetBoneGroup(void*);
-	void SetUpdateTrackMaskFlag(bool flag) { m_updateTrackMask = flag; }
-	void SetDirtyFlag(bool);
-	void SetIsFacialFlag(bool flag) { m_isFacial = flag; }
-	void SetTime(float t) { m_time = t; }
-	void SetWeight(float w) { m_weight = w; }
-	TResource<HavokAnimationAPI::THavokAnimData> GetAnimation() const { return m_animation; }
-	void* GetBoneGroup() const { return m_group; }
-	bool GetUpdateTrackMaskFlag() const { return m_updateTrackMask; }
-	bool GetDirtyFlag() const;
-	bool GetIsFacialFlag() const { return m_isFacial; }
-	float GetTime() const { return m_time; }
-	float GetWeight() const { return m_weight; }
-	TAnimationAPI::TAnimationRep& operator=(const TAnimationAPI::TAnimationRep&);
-	bool operator==(const TAnimationAPI::TAnimationRep&);
-private:
-	TResource<HavokAnimationAPI::THavokAnimData> m_animation;
-	void* m_group;
-	bool m_dirty;
-	bool m_updateTrackMask;
-	bool m_isFacial;
-	float m_time;
-	float m_weight;
-};
-
-struct TSkeletonState
-{
-	TSkeletonState()
-	{
-		m_dirty = true;
-		m_numFacialAnimReps = 0;
-	}
-	TSkeletonState(void*, TResource<HavokAnimationAPI::THavokAnimData>, void*);
-	~TSkeletonState();
-	void SetDirty();
-	void SetClean() { m_dirty = false; }
-	void SetInstanceData(void* instanceData) { m_instanceData = instanceData; m_dirty = true; }
-	void AddRep(const TAnimationRep& rep)
-	{
-		m_dAnimation.Add(rep);
-		m_dirty = true;
-		if (rep.GetIsFacialFlag())
-		{
-			++m_numFacialAnimReps;
-		}
-	}
-	void RemoveRep(int);
-	void RemoveAllReps() { m_dAnimation.Clear(); m_dirty = true; m_numFacialAnimReps = 0; }
-	void* GetInstanceData() { return m_instanceData; }
-	bool GetDirtyFlag() const;
-	int GetNumAnimation() const { return m_dAnimation.Length(); }
-	int GetNumFacialAnimReps() const;
-	TAnimationRep& operator[](unsigned int id);
-	const TAnimationRep& operator[](unsigned int id) const;
-	int FindRep(TResource<HavokAnimationAPI::THavokAnimData>);
-
-private:
-	void* m_instanceData;
-	bool m_dirty;
-	int m_numFacialAnimReps;
-	TArray<TAnimationRep> m_dAnimation;
-};
-
-void Skel_RegisterCallback(void* pSkelInst, TAnimationCallback* pCallback);
-}
-
-namespace TAnimationAPI { void LoadAnimations(const TArray<const char*>& packages, const TArray<const char*>& animNames, const TArray<bool>* pAnimNamesInUse, TArray<TResource<HavokAnimationAPI::THavokAnimData> >& handles, TArray<const char*>& noMatchesOut, bool); }
-namespace TAnimationAPI { void Anim_GetAHOTransformTM(TResource<HavokAnimationAPI::THavokAnimData> animHandle, TMatrix4& transform); }
-namespace TAnimationAPI { void* Skel_DefineBoneGroup(void* hAnim, const TArray<int>& boneIndices, const TArray<float>& boneWeights); }
-
-inline bool TAnimationAPI::TSkeletonState::GetDirtyFlag() const { return m_dirty; }
-
-
-
-
-
-
-
-
-
-namespace TAnimationAPI
-{
-inline TAnimationRep& TSkeletonState::operator[](unsigned int id)
-{
-	ASSERT(id < m_dAnimation.Length());
-	return m_dAnimation[id];
-}
-inline const TAnimationRep& TSkeletonState::operator[](unsigned int id) const { ASSERT(id < m_dAnimation.Length()); return m_dAnimation[id]; }
 
 void AttachBoneGroup(const char* name, void* skeleton, const char* skeletonName);
 void AttachBoneGroup(const TString& name, void* skeleton, const TString& skeletonName);

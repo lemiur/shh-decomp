@@ -14,6 +14,7 @@ enum hkResult
 enum HK_MEMORY_CLASS
 {
 	HK_MEMORY_CLASS_BASE = 1,
+	HK_MEMORY_CLASS_DYNAMICS = 4,
 	HK_MEMORY_CLASS_OBJECT = 20,
 	HK_MEMORY_CLASS_ARRAY = 22,
 	HK_MEMORY_CLASS_SINGLETON = 23, HK_MEMORY_CLASS_STREAM = 25, HK_MEMORY_CLASS_CDINFO = 30,
@@ -24,7 +25,6 @@ enum HK_MEMORY_CLASS
 	HK_MEMORY_CLASS_PHANTOM = 48,
 	HK_MEMORY_CLASS_UTILITIES = 14, HK_MEMORY_CLASS_VDB = 52, HK_MEMORY_CLASS_ANIM_RUNTIME = 56, HK_MEMORY_CLASS_ANIM_RIG = 60
 };
-
 class hkLimitedMemoryListener;
 class hkOstream : public hkReferencedObject { public: hkOstream(const char* filename); hkOstream(class hkStreamWriter* sw); ~hkOstream(); hkOstream& operator<<(const char* s); hkOstream& operator<<(char c); hkOstream& operator<<(int i); class hkStreamWriter* getStreamWriter() { return m_writer; } class hkStreamWriter* m_writer; };
 

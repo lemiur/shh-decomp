@@ -4,23 +4,22 @@
 
 
 
-void TNMFace::CalcBoundBox(unsigned char& areaidx) // STUB: SHH 0x10072050 // The PC caller uses out-of-line bounds helpers and a different vertex accessor sequence.
+void TNMFace::CalcBoundBox(unsigned char& areaidx) // FUNCTION: SHH 0x10072050
 {
-	TBoundBox emptyBound;
-	if (!(m_bound == emptyBound))
+	if (m_bound != TBoundBox())
 		return;
 
-	TNavMesh* navMesh = TNavMesh::GetSingleton();
-	TNMArea* area = navMesh->GetArea(areaidx);
-	for (unsigned char i = 0; i < EDGE_COUNT; i++)
+	TNavMesh* pNavMesh = TNavMesh::GetSingleton();
+	TNMArea* pArea = pNavMesh->GetArea(areaidx);
+
+	for (unsigned char faceedge = 0; faceedge < EDGE_COUNT; ++faceedge)
 	{
-		TNMEdge* edge = area->GetEdge(GetEdgeIdx(i));
-		m_bound.AddPoint(area->m_VertList.At(edge->m_nV[0]));
-		m_bound.AddPoint(area->m_VertList.At(edge->m_nV[1]));
+		unsigned short edgeidx = GetEdgeIdx(faceedge);
+		const TNMEdge* edge = pArea->GetEdge(edgeidx);
+
+		m_bound.AddPoint(pArea->m_VertList[edge->m_nV[0]]);
+		m_bound.AddPoint(pArea->m_VertList[edge->m_nV[1]]);
 	}
-
-
-
 }
 
 // FUNCTION: SHH 0x10072000 (no PDB evidence: ??2@YAPAXI@Z)

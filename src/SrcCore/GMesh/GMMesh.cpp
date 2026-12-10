@@ -11,7 +11,7 @@
 #include "StdMemory.h"
 #include "StdTime.h"
 #include "StdTimer.h"
-#include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
+#include "../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
 #include "../../Slayer/Engine/eGraphics/Scene/RndScene.h"
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 #include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
@@ -39,11 +39,11 @@ inline TResource<T> TResourceCache<T, ResourceType, Flags>::Lock(const char* fil
 
 	TString file(fileName);
 	resource res;
-	{
-		TFileName name(file, LOWERCASE);
-		res.m_pResBase = IStandard->base.pIF->Res()->GetResource(name, ResourceType);
-	}
-	IStandard->base.pIF->Res()->Lock(res.m_pResBase, 0);
+	IStandard->base.pIF->pRes->GetResource(res, file, ResourceType);
+
+
+
+	IStandard->base.pIF->Res()->Lock(res);
 	m_cache.Insert(*file, res);
 	return res;
 }
@@ -183,7 +183,7 @@ TGMMesh::~TGMMesh() // FUNCTION: SHH 0x10c069b0
 
 
 
-bool TGMMesh::Load(const TGMMeshSpec& spec) // STUB: SHH 0x10c06a90 // 1936/1926 B: alreadyLoaded/lowresMesh bool slot swap and second TempResource ~TResource_Base inlined vs called.
+bool TGMMesh::Load(const TGMMeshSpec& spec) // STUB: SHH 0x10c06a90 // The streaming-resource boolean slots and second resource destructor differ.
 {
 	bool lowresMesh;
 	bool alreadyLoaded = false;
@@ -357,18 +357,18 @@ bool TGMMesh::LoadPhysics(const TGMMeshSpec& spec) // FUNCTION: SHH 0x10c07250
 	return false;
 }
 
-bool TGMMesh::LoadProperties(const char* fileName) // STUB: SHH 0x10c073b0
+bool TGMMesh::LoadProperties(const char* fileName) // FUNCTION: SHH 0x10c073b0
 {
 	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
 		IStandard->base.pIF->pRes->QueryResourceExists(fileName, RESOURCETYPE_BINARY_GAT))
 	{
-		m_pAttachmentInfo.m_pResBase = IStandard->base.pIF->Res()->GetResource(fileName, RESOURCETYPE_BINARY_GAT);
-		IStandard->base.pIF->Res()->Lock(m_pAttachmentInfo.m_pResBase, 0);
+		IStandard->base.pIF->pRes->GetResource(m_pAttachmentInfo, fileName, RESOURCETYPE_BINARY_GAT);
+		IStandard->base.pIF->Res()->Lock(m_pAttachmentInfo);
 	}
 	else if (IStandard->base.pIF->pRes->QueryResourceExists(fileName, RESOURCETYPE_GAT))
 	{
-		m_pAttachmentInfo.m_pResBase = IStandard->base.pIF->Res()->GetResource(fileName, RESOURCETYPE_GAT);
-		IStandard->base.pIF->Res()->Lock(m_pAttachmentInfo.m_pResBase, 0);
+		IStandard->base.pIF->pRes->GetResource(m_pAttachmentInfo, fileName, RESOURCETYPE_GAT);
+		IStandard->base.pIF->Res()->Lock(m_pAttachmentInfo);
 	}
 
 	for (int i = 0, len = m_capsuleInfoFiles.Length(); i < len; ++i)
@@ -494,7 +494,7 @@ bool TGMMesh::Unload() // FUNCTION: SHH 0x10c07c90
 	return true;
 }
 
-void TGMMesh::Update_Base(const TMatrix4& modelToWorld, float elapsed, float scale, const TVector& vRndBoundOffset) // STUB: SHH 0x10c07f90 // Retail expands GetBoneMatrices inline; ours declines it (the InsertScale chain uses up the /Ob1 budget).
+void TGMMesh::Update_Base(const TMatrix4& modelToWorld, float elapsed, float scale, const TVector& vRndBoundOffset) // STUB: SHH 0x10c07f90 // Retail expands GetBoneMatrices inside the transform update.
 {
 	if (!m_pModel.IsResourceValid())
 		return;
@@ -563,10 +563,10 @@ void TGMMesh::ComputeAccumulatedMatrixDelta(TQuat& dstRot, TVector& dstTrans, co
 	m_dAccumulatedMatrixDelta.Clear();
 }
 
-void TGMMesh::GetLocalBounds(unsigned short mesh, TBoundBox& bbLocal) // STUB: SHH 0x10c08500
+void TGMMesh::GetLocalBounds(unsigned short mesh, TBoundBox& bbLocal) // FUNCTION: SHH 0x10c08500
 {
 	if (m_pModel->GetNumMeshes() > 0)
-		m_pModel->GetMesh(mesh)->GetTemplate()->GetBoundBox(bbLocal);
+		m_pModel->GetLocalBoundBox(mesh, bbLocal);
 }
 
 const TIDString& TGMMesh::GetNameID() const // FUNCTION: SHH 0x10c08580 // The retail TResource dereference still needs recovery.
@@ -983,9 +983,9 @@ template TGMMesh::TAccumulatedMatrixData& TArray<TGMMesh::TAccumulatedMatrixData
 template TMeshAttachmentInfo* TResource<TMeshAttachmentInfo>::operator->();
 template TMeshCapsuleInfo* TResource<TMeshCapsuleInfo>::operator->();
 
-// STUB: SHH 0x10c0a330 ?Lock@?$TResourceCache@UTMeshCapsuleInfo@@$0BH@$0A@@@QAE?AU?$TResource@UTMeshCapsuleInfo@@@@PBD@Z // The TFileName and TIDString temporaries have different lifetimes and unwind state.
+// FUNCTION: SHH 0x10c0a330 ?Lock@?$TResourceCache@UTMeshCapsuleInfo@@$0BH@$0A@@@QAE?AU?$TResource@UTMeshCapsuleInfo@@@@PBD@Z
 template TResource<TMeshCapsuleInfo> TResourceCache<TMeshCapsuleInfo, RESOURCETYPE_CAP, 0>::Lock(const char*);
-// STUB: SHH 0x10c0a4c0 ?Lock@?$TResourceCache@UTMeshCapsuleInfo@@$0CL@$0A@@@QAE?AU?$TResource@UTMeshCapsuleInfo@@@@PBD@Z // The TFileName and TIDString temporaries have different lifetimes and unwind state.
+// FUNCTION: SHH 0x10c0a4c0 ?Lock@?$TResourceCache@UTMeshCapsuleInfo@@$0CL@$0A@@@QAE?AU?$TResource@UTMeshCapsuleInfo@@@@PBD@Z
 template TResource<TMeshCapsuleInfo> TResourceCache<TMeshCapsuleInfo, RESOURCETYPE_BINARY_CAP, 0>::Lock(const char*);
 // FUNCTION: SHH 0x10c0a7b0 ?OnMapUnload@?$THashString@U?$TResource@UTMeshCapsuleInfo@@@@$0CF@@@QAEXXZ
 // FUNCTION: SHH 0x10c0c5c0 ??0?$TResourceCache@UTMeshCapsuleInfo@@$0BH@$0A@@@QAE@XZ

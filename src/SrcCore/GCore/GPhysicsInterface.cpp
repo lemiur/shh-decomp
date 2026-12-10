@@ -311,7 +311,7 @@ bool physics::sim::GetCharacterProxyVelocity(IObject* pObject, TVector& vVelocit
 }
 
 
-bool physics::helpers::GetObjectAABB(TBoundBox& bound, const IObject* pObj) // STUB: SHH 0x10223a40
+bool physics::helpers::GetObjectAABB(TBoundBox& bound, const IObject* pObj) // STUB: SHH 0x10223a40 // Retail inlines the conversion through hkVector4 assignment, mul4 and CastVector calls.
 {
 	ASSERT(pObj);
 	ASSERT(pObj->m_physicsRep);
@@ -380,7 +380,7 @@ bool physics::debug::SnapshotWorld() // FUNCTION: SHH 0x10223eb0
 
 // FUNCTION: SHH 0x102244a0 (no PDB evidence: ??0hkMatrix3@@QAE@XZ)
 
-// STUB: SHH 0x102244c0 (no PDB evidence: ??4hkVector4@@QAEXABV0@@Z)
+// STUB: SHH 0x102244c0 // An out-of-line reference in GPhysicsInterface is needed to emit the inline assignment.
 
 namespace physics { struct TRigidBody; }
 
@@ -395,7 +395,7 @@ template physics::TRigidBody* const& TArray<physics::TRigidBody*>::At(int)const 
 
 
 
-// STUB: SHH 0x10224710 ??0hkTransform@@QAE@ABV0@@Z // Requires the original PC Havok vector and matrix helper bodies.
+// STUB: SHH 0x10224710 ??0hkTransform@@QAE@ABV0@@Z // Retail stages all four columns before writing the copied transform.
 
 // FUNCTION: SHH 0x10224260 ?ToSlayerVector@physics@@YA?AUTVector@@ABVhkVector4@@@Z
 
@@ -419,7 +419,7 @@ template physics::TRigidBody* const& TArray<physics::TRigidBody*>::At(int)const 
 
 
 
-// STUB: SHH 0x10224510 ?setIdentity@hkMatrix3@@QAEXXZ // The diagonal writes agree. Retail reserves 4 more bytes of the zeroing temporaries than our setZero body does.
+// STUB: SHH 0x10224510 ?setIdentity@hkMatrix3@@QAEXXZ // Declined setZero expansion leaves a four-byte frame difference.
 
 
 
