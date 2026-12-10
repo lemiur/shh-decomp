@@ -418,11 +418,11 @@ TManager_Object::TManager_Object(TGameStatus* pStatus) // FUNCTION: SHH 0x1023e4
 
 
 
-TManager_Object::~TManager_Object() // STUB: SHH 0x1023ee80
+TManager_Object::~TManager_Object() // FUNCTION: SHH 0x1023ee80
 {
 	ASSERT(m_dInitting.Length()== 0);
 	if (m_pListBySector)
-		Mem_Free(m_pListBySector - 1);
+		delete[] (m_pListBySector - 1);
 	for (int i = dObject.dObject.Length() - 1; i >= 0; i--)
 	{
 		IObject* pObject = dObject.dObject[i];
@@ -431,7 +431,7 @@ TManager_Object::~TManager_Object() // STUB: SHH 0x1023ee80
 	}
 	for (int i = dObject.dObject.Length() - 1; i >= 0; i--)
 	{
-		if (dObject.dObject[i]->managerFlags & 0x8000)
+		if (dObject.dObject[i]->managerFlags & MANAGERFLAG_SINGLETON)
 		{
 			dObject.dObject[i]->CleanupSingleton();
 			dObject.dObject.Remove(i);
@@ -447,7 +447,7 @@ TManager_Object::~TManager_Object() // STUB: SHH 0x1023ee80
 	}
 	delete m_pDefaultDebugRender;
 	m_pDefaultDebugRender = 0;
-	Mem_Free(m_dSleepInfoPerSector);
+	delete[] m_dSleepInfoPerSector;
 	m_dSleepInfoPerSector = 0;
 	delete[] m_dObjectRenderBoundToSectorSecondary;
 	m_dObjectRenderBoundToSectorSecondary = 0;
@@ -2800,4 +2800,5 @@ template IObject** TArray<IObject*>::Insert(IObject**, IObject* const&);
 // FUNCTION: SHH 0x10249960 ??0?$T_TriSortList@UIObject@@@@QAE@XZ
 // FUNCTION: SHH 0x102499f0 ??1?$T_TriSortList@UIObject@@@@UAE@XZ
 // FUNCTION: SHH 0x10249db0 ??_E?$T_TriSortList@UIObject@@@@UAEPAXI@Z
-// STUB: SHH 0x1024c260 ?Purge@?$THash@PAUIObject@@@@QAEXXZ
+// FUNCTION: SHH 0x1024c260 ?Purge@?$THash@PAUIObject@@@@QAEXXZ
+template void THash<IObject*>::Purge();

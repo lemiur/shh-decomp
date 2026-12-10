@@ -111,7 +111,7 @@ struct TScriptDef : public TInstanceManager /* +0x10 */, public TPropertySystem 
 	virtual void Object_QueryList(TArray<IObject *>& aObjectList, bool bIncludeChildren); // vtbl slot 124, instancemanager.cpp:1135
 	virtual TPropertySystem* GetParentPropertySystem(); // override, instancemanager.cpp:1268
 	virtual void RemoveNonPersistentData(); // vtbl slot 125, instancemanager.cpp:780
-	virtual void SetPersistent(bool bPersistent); // vtbl slot 126, instancemanager.h:160
+	virtual void SetPersistent(bool bPersistent) { m_bIsPersistent = bPersistent; } // vtbl slot 126, instancemanager.h:160 // FUNCTION: SHH 0x10117c20
 	virtual bool IgnoreDropListAsserts(); // override, instancemanager.cpp:1293
 	virtual TScriptDef* GetWorkingScriptDef(); // vtbl slot 127, instancemanager.cpp:1258
 	InstanceTemplates::TXMLPropertyTemplateContainer& GetPropertyTemplateContainer() { return m_templateContainer; } // instancemanager.h:165

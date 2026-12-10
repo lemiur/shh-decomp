@@ -935,7 +935,7 @@ bool TCommandManager::IsAnyControllerButtonDown() // FUNCTION: SHH 0x1010b140
 	return false;
 }
 
-unsigned char TCommandManager::GetControllerButtonDown(unsigned char& bDevID) // STUB: SHH 0x1010b250 // Retail tests the threshold through a bool temporary and keeps the button value in another slot, as if through an inline helper taking the float; the rest matches.
+unsigned char TCommandManager::GetControllerButtonDown(unsigned char& bDevID) // STUB: SHH 0x1010b250 // Retail materializes the threshold result as a bool and gives the sampled value a separate stack slot.
 {
 	unsigned char numDevices = IEngine()->Input()->GetPortCount(INPUT_DEVICE_CONTROLLER);
 	if (!numDevices)
@@ -1223,7 +1223,7 @@ void TCommandManager::LockCommand(unsigned char stream, unsigned char command, b
 
 
 
-int SortEffectsByForce(TRumble* const* pOne, TRumble* const* pTwo) // STUB: SHH 0x1010d2b0 // Verify the two descending-force comparisons.
+int SortEffectsByForce(TRumble* const* pOne, TRumble* const* pTwo) // STUB: SHH 0x1010d2b0 // Retail compares the right-hand force directly from the getter load in both branches.
 {
 	if ((*pOne)->GetForce() > (*pTwo)->GetForce())
 		return -1;
@@ -2093,7 +2093,7 @@ void TCommandManager::OffsetPosition(int BackTicks, int FrameOffset, int& Number
 
 
 
-const TCommandState& TCommandManager::GetCommandStateDirect(unsigned char stream, unsigned char command, bool fBuffered, unsigned int ulBackTicks) // STUB: SHH 0x1010e0b0 // The PC assertion names INPUT_STREAM_INVALID with value 4; the shared enum records -1.
+const TCommandState& TCommandManager::GetCommandStateDirect(unsigned char stream, unsigned char command, bool fBuffered, unsigned int ulBackTicks) // STUB: SHH 0x1010e0b0 // Retail asserts against an INPUT_STREAM_INVALID bound of 4. Other callers use the shared -1 sentinel.
 {
 	ASSERT(stream < INPUT_STREAM_COUNT && command < COMMAND_COUNT && m_InputStream[stream] && ulBackTicks < MAX_INPUT_FRAMES);
 
@@ -2115,7 +2115,7 @@ const TCommandState& TCommandManager::GetCommandStateDirect(unsigned char stream
 
 
 
-const TCommandState& TCommandManager::GetCommandState(unsigned char stream, unsigned char command, bool fBuffered, unsigned int ulBackTicks) // STUB: SHH 0x1010e190 // The PC assertion names INPUT_STREAM_INVALID with value 4; the shared enum records -1.
+const TCommandState& TCommandManager::GetCommandState(unsigned char stream, unsigned char command, bool fBuffered, unsigned int ulBackTicks) // STUB: SHH 0x1010e190 // Retail asserts against an INPUT_STREAM_INVALID bound of 4. Other callers use the shared -1 sentinel.
 {
 	ASSERT(stream < INPUT_STREAM_COUNT && command < COMMAND_COUNT && m_InputStream[stream] && ulBackTicks < MAX_INPUT_FRAMES);
 
@@ -3735,8 +3735,3 @@ template void TArray<TCommandConfigRecord>::Erase(TCommandConfigRecord*, TComman
 
 
 // FUNCTION: SHH 0x101146b0 ??_GTInstRenderDataLink@@UAEPAXI@Z
-
-
-// STUB: SHH 0x10117c20 ?SetPersistent@TScriptDef@@UAEX_N@Z // Retail stores the flag at PC +0x134; the header follows the X360 layout, which puts it at +0x130.
-
-
