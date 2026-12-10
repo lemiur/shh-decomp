@@ -3,9 +3,11 @@
 #include "../material/RndTexture.h"
 #include "StdDynArray.hpp"
 #include "../Helpers/Rnd3DPrim.h"
+#include "../Geometry/RndIMM.h"
+#include "../Scene/RndScene.h"
 
-
-
+// GLOBAL: SHH 0x11dfd2f0
+static TMatrix4 s_heatHazeView;
 
 
 
@@ -164,14 +166,15 @@ int TFXStripInstance::Tick(float elapsed, const TMatrix4& tmParent) // FUNCTION:
 
 
 
-void TFXStripInstance::TickTextureFrame(float elapsed) // STUB: SHH 0x1100b180 // The texture-count helper still places its result in a different stack slot.
+void TFXStripInstance::TickTextureFrame(float elapsed) // STUB: SHH 0x1100b180 // The unused texture count and the inlined attribute result occupy different stack slots.
 {
 	m_texFrameElapsed += elapsed;
 	if (m_texFrameElapsed >= m_StripTemplate->m_texFrameTime.Result())
 	{
 		m_texFrameElapsed = 0.0f;
-		// The PC build resets the elapsed time and queries the texture count.
-		m_StripTemplate->m_textures.Length();
+		// The PC build reads the texture count without advancing the frame.
+		// RULE-EXCEPTION: R17, retail stores the texture count and leaves it unused.
+		const int nTextures = m_StripTemplate->m_textures.Length();
 	}
 }
 
@@ -245,27 +248,27 @@ void TFXStripInstance::UnTrigger() // FUNCTION: SHH 0x1100b4e0
 
 
 
-// STUB: SHH 0x1100b630 // Recover segment expiration and deforming the active strip.
+void TFXStripInstance::UpdateStrip(float elapsed) // STUB: SHH 0x1100b630 // Retail reserves eight more stack bytes around the inlined iterator and fade operations.
+{
+	float tipAlpha = m_StripTemplate->m_tipAlpha.Result();
+	float baseAlpha = m_StripTemplate->m_baseAlpha.Result();
 
+	for (TCircularArray<TFXStripSegment>::iterator it = m_segList.Begin(); it != m_segList.End(); ++it)
+	{
+		TFXStripSegment& seg = *it;
+		seg.m_lifetime -= elapsed;
+		seg.m_color = m_stripColor;
+		seg.m_baseColor = seg.m_color;
+		if (m_StripTemplate->m_lifetimeFade)
+		{
+			seg.m_color.a = m_stripColor.a * tipAlpha * MClamp(seg.m_lifetime / m_StripTemplate->m_segLifetime, 0.0f, 1.0f);
+			seg.m_baseColor.a = seg.m_color.a * baseAlpha;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	while (!m_segList.IsEmpty() && m_segList.Begin()->m_lifetime <= 0.0f)
+		m_segList.Pop();
+}
 
 
 
@@ -339,13 +342,13 @@ TResource<TRndTexture> TFXStripInstance::GetCurrentTexture() const // FUNCTION: 
 
 
 
-inline float L_CalcAlphaFade(const TFXStripSegment& firstSeg, const TFXStripSegment& thisSeg, const TVector& dir, float len, float fadeInRatio, float fadeOutRatio) // STUB: SHH 0x1100d9a0 // The inline alpha helper is not emitted until its geometry caller is recovered.
+inline float L_CalcAlphaFade(const TFXStripSegment& firstSeg, const TFXStripSegment& thisSeg, const TVector& dir, float len, float fadeInRatio, float fadeOutRatio) // FUNCTION: SHH 0x1100d9a0
 {
 	float alpha = 1.0f;
-	float ratio = MMin(MMax((dir ^ (thisSeg.m_tip - firstSeg.m_tip)) / len, 0.0f), 1.0f);
+	float ratio = MClamp((dir ^ (thisSeg.m_tip - firstSeg.m_tip)) / len, 0.0f, 1.0f);
 	if (ratio < fadeInRatio)
-		alpha = MMin(MMax(ratio / fadeInRatio, 0.0f), 1.0f);
-	else if (ratio > 1.0 - fadeOutRatio)
+		alpha = MClamp(ratio / fadeInRatio, 0.0f, 1.0f);
+	else if (1.0 - fadeOutRatio < ratio)
 		alpha = (1.0 - ratio) / fadeOutRatio;
 	return alpha;
 }
@@ -358,7 +361,54 @@ inline float L_CalcAlphaFade(const TFXStripSegment& firstSeg, const TFXStripSegm
 
 
 
-// STUB: SHH 0x1100cef0 // Recover vertex stream writes and joint projection.
+void TFXStripInstance::RecordSegmentJoint(const TFXStripSegment& seg, const TFXStripBuildData& buildData) // STUB: SHH 0x1100cef0 // The heat-haze projection matrix and inlined vector operations still need byte verification.
+{
+	float alpha = L_CalcAlphaFade(*buildData.m_firstSeg, seg, buildData.m_dirtyDir, buildData.m_dirtyLen, buildData.m_fadeInRatio, buildData.m_fadeOutRatio) * m_alphaMul;
+
+	float halfWidth = seg.m_width * 0.5f;
+	TVector v1, v2;
+	TRGBA color(seg.m_color);
+	TRGBA baseColor;
+	color.a *= alpha;
+	if (m_cameraFacing)
+	{
+		v1 = seg.m_tip + buildData.m_lastPerp * halfWidth;
+		v2 = seg.m_tip - buildData.m_lastPerp * halfWidth;
+		baseColor = color;
+	}
+	else
+	{
+		v1 = seg.m_tip;
+		v2 = seg.m_base;
+		baseColor = seg.m_baseColor;
+		baseColor.a *= alpha;
+	}
+	static TVector2 uv1;
+	static TVector2 uv2;
+	if (m_StripTemplate->m_UseHeatHaze)
+	{
+		const float frequency = 0.19634955f;
+		TVector projectedV1, projectedV2;
+		Matrix4Transform(&projectedV1, &s_heatHazeView, &v1);
+		Matrix4Transform(&projectedV2, &s_heatHazeView, &v2);
+		const float u1 = MSin(projectedV1.y * frequency);
+		const float u2 = MSin(projectedV2.y * frequency);
+		const float v1Offset = MSin(projectedV1.x * frequency);
+		const float v2Offset = MSin(projectedV2.x * frequency);
+		uv1.x = u1 * 2000.0;
+		uv1.y = v1Offset * 1500.0;
+		uv2.x = u2 * 2000.0;
+		uv2.y = v2Offset * 1500.0;
+	}
+	else
+	{
+		uv1.Set(buildData.m_lastU, 0.0f);
+		uv2.Set(buildData.m_lastU, 1.0f);
+		uv1.x += buildData.m_uvOffset.x;
+		uv1.y += buildData.m_uvOffset.y;
+		uv2.x += buildData.m_uvOffset.x;
+		uv2.y += buildData.m_uvOffset.y;
+	}
 
 
 
@@ -369,143 +419,96 @@ inline float L_CalcAlphaFade(const TFXStripSegment& firstSeg, const TFXStripSegm
 
 
 
+	TRndImmStreamAPI* pStream = TRndImm::GetCurrentStream();
+	pStream->SetPosition(v1.x, v1.y, v1.z);
+	pStream->SetUV(uv1.x, uv1.y);
+	pStream->SetColor(color);
+	pStream->Next();
+	pStream->SetPosition(v2.x, v2.y, v2.z);
+	pStream->SetUV(uv2.x, uv2.y);
+	pStream->SetColor(baseColor);
+	pStream->Next();
+}
 
 
 
 
+void TFXStripInstance::RecordSegment(const TFXStripSegment& curSeg, const TFXStripSegment& nextSeg, TFXStripBuildData& buildData, int i) // FUNCTION: SHH 0x1100dba0
+{
 
 
 
+	float segLength = (nextSeg.m_tip - curSeg.m_tip).Length();
 
+	if (buildData.m_texLength == 0.0f)
+	{
+		buildData.m_lastU = static_cast<float>(i) / static_cast<float>(buildData.m_numSegs);
+	}
+	else
+		buildData.m_lastU += segLength / buildData.m_texLength;
+	if (m_cameraFacing)
+	{
 
+		buildData.m_lastDir = nextSeg.m_tip - curSeg.m_tip;
+		buildData.m_lastPerp = (curSeg.m_tip - buildData.m_camPos) % buildData.m_lastDir;
+		buildData.m_lastPerp.Normalize();
+	}
+	RecordSegmentJoint(curSeg, buildData);
+}
 
 
 
 
+void TFXStripInstance::RenderStrip(const TVector& cameraPos) // STUB: SHH 0x1100bb60 // The normalized direction copy and iterator temporaries still differ.
+{
+	if (m_segList.GetSize() < 2)
+		return;
 
+	TVector2 uvOffset;
+	m_StripTemplate->m_uvScrollSpeed.Result(uvOffset);
+	uvOffset *= m_timeElapsed;
 
 
 
+	static TFXStripBuildData buildData;
+	buildData.Reset(&*m_segList.Begin());
+	buildData.m_numSegs = m_segList.GetSize() - 1;
+	buildData.m_fadeInRatio = m_StripTemplate->m_fadeInRatio.Result();
+	buildData.m_fadeOutRatio = m_StripTemplate->m_fadeOutRatio.Result();
 
 
 
+	TVector dirtyDir = m_segList.End().GetPrev()->m_tip - m_segList.Begin()->m_tip;
+	buildData.m_dirtyLen = dirtyDir.Length();
+	dirtyDir.Normalize();
+	buildData.m_dirtyDir = dirtyDir;
+	buildData.m_texLength = m_StripTemplate->m_texLength.Result();
+	buildData.m_camPos = cameraPos;
+	buildData.m_uvOffset = uvOffset;
 
 
 
+	TResource<TRndTexture> currentTexture = GetCurrentTexture();
+	const unsigned int materialType = 6;
+	TCircularArray<TFXStripSegment>::iterator curSeg = m_segList.Begin();
+	TCircularArray<TFXStripSegment>::iterator nextSeg = curSeg.GetNext();
+	TRndImm::SetMaterial(currentTexture, materialType, m_StripTemplate->m_addMode ? RND_FINALBLEND_ADD_ALPHA : RND_FINALBLEND_ALPHA, RND_ALPHATEST_GREATER, 2.0f);
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x1100dba0 // Recover segment build-data ownership and vertex emission.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// STUB: SHH 0x1100bb60 // Recover strip geometry submission and material state.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	unsigned short renderList = TRndScene::GetDefaultWorldListID();
+	if (TRndImm::Begin(renderList, 1, buildData.m_numSegs * 2 + 2, RND3DCOORD, 3))
+	{
+		for (int i = 0; nextSeg != m_segList.End(); ++nextSeg, ++curSeg, ++i)
+		{
+			RecordSegment(*curSeg, *nextSeg, buildData, i);
+		}
+		if (buildData.m_texLength == 0.0f)
+			buildData.m_lastU = 1.0f;
+		RecordSegmentJoint(*curSeg, buildData);
+		TRndImm::End();
+	}
+}
 
 
 
@@ -558,7 +561,7 @@ void TFXStripInstance::RenderStripDebug() // FUNCTION: SHH 0x1100c240
 // FUNCTION: SHH 0x1100df00 ??0?$TFXStripInterpolator@UTRGBA@@@@QAE@ABUTRGBA@@0M@Z
 // FUNCTION: SHH 0x1100dff0 ?Tick@?$TFXStripInterpolator@UTRGBA@@@@QAEXM@Z
 // FUNCTION: SHH 0x1100e070 ?GetCurrent@?$TFXStripInterpolator@UTRGBA@@@@QBE?AUTRGBA@@XZ
-// STUB: SHH 0x1100e100 ?GetNext@iterator@?$TCircularArray@UTFXStripSegment@@@@QBE?AU12@XZ // The iterator method is not emitted until a geometry caller is recovered.
+// FUNCTION: SHH 0x1100e100 ?GetNext@iterator@?$TCircularArray@UTFXStripSegment@@@@QBE?AU12@XZ
 // FUNCTION: SHH 0x1100e170 ?GetInterpolant@?$TFXStripInterpolator@UTRGBA@@@@QBEMXZ
 // FUNCTION: SHH 0x1100e220 ??0?$TCircularArray@UTFXStripSegment@@@@QAE@I@Z
 // STUB: SHH 0x1100e330 ?Push@?$TCircularArray@UTFXStripSegment@@@@QAE_NABUTFXStripSegment@@@Z // The nested expansion and segment copy reserve 24 extra bytes.

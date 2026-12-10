@@ -2,7 +2,7 @@
 #include "RndDynamicTextureManager.h"
 #include "../../../Standard/StdDynArray.hpp"
 #include "../../../Standard/StdMem_Track.h"
-#include "../../../Standard/TXMLPropertyFormatter.h"
+#include "../../../Standard/TXMLPropertyFormatter.hpp"
 
 
 
@@ -113,7 +113,7 @@ TRndTextureProcedure_Damage::BlitMethod TRndTextureProcedure_Damage::GetBlitType
 }
 
 
-void TRndTextureProcedure_Damage::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x110781b0 // The XML formatting calls agree, but three inline serializer instances lack their bodies here.
+void TRndTextureProcedure_Damage::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x110781b0
 {
 
 
