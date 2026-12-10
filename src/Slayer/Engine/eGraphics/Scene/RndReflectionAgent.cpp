@@ -221,7 +221,7 @@ TRndTexture* GetReflectionTexture(TRndCamera* pCamera) // FUNCTION: SHH 0x111252
 	}
 }
 
-TRndCameraCache* TRndReflectionAgent::InsertReflectionCameras(TRndCameraCache* pCameraCache, TRndReflectionPlaneSectorInfo** ppReflectionPlaneSectorInfo) // STUB: SHH 0x111253a0 // 4320/4280B: InitPlanes inlined instead of out-of-line call + TVectorP copy ctor in StdMathVector.h.
+TRndCameraCache* TRndReflectionAgent::InsertReflectionCameras(TRndCameraCache* pCameraCache, TRndReflectionPlaneSectorInfo** ppReflectionPlaneSectorInfo) // STUB: SHH 0x111253a0 // The plane copy uses scalar float moves, and InitPlanes still inlines.
 {
 	TRndCameraCache* pCameraCacheRunner = pCameraCache;
 	TRndCameraCache* pCameraCacheHead = pCameraCache;
@@ -295,8 +295,8 @@ TRndCameraCache* TRndReflectionAgent::InsertReflectionCameras(TRndCameraCache* p
 
 			{
 				TMatrix4 cameraMatrix(pCurrentCamera->GetMatrix());
-				TPlane plane;
-				plane = pReflectionPlane->m_plane;
+
+				TPlane plane(pReflectionPlane->m_plane);
 
 				TMatrix4 planeMatrix;
 				planeMatrix.rz.x = plane.n.x;
@@ -684,7 +684,7 @@ void TRndReflectionAgent::CleanupData(TRndCameraCache* pCameraCache, TRndReflect
 
 
 
-void TRndReflectionAgent::Execute() // STUB: SHH 0x11126520 // 1289/1289 (98.3%): cvtsd2ss vs shl ecx,4 scheduling order in poissonScaled[k].x/y.
+void TRndReflectionAgent::Execute() // FUNCTION: SHH 0x11126520
 {
 	for (unsigned int i = 0; i < MAX_REFLECTION_TEXTURES; ++i)
 	{
@@ -717,8 +717,8 @@ void TRndReflectionAgent::Execute() // STUB: SHH 0x11126520 // 1289/1289 (98.3%)
 				TVector4 poissonScaled[8];
 				for (unsigned int k = 0; k < 8; ++k)
 				{
-					poissonScaled[k].x = (2.0 / (float)gReflectionMipTargets[j]->m_width) * s_poissonTaps[k].x;
-					poissonScaled[k].y = (2.0 / (float)gReflectionMipTargets[j]->m_height) * s_poissonTaps[k].y;
+					poissonScaled[k].x = (2.0f / (float)gReflectionMipTargets[j]->m_width) * s_poissonTaps[k].x;
+					poissonScaled[k].y = (2.0f / (float)gReflectionMipTargets[j]->m_height) * s_poissonTaps[k].y;
 				}
 				TRndDriver::SetPixelShaderConstant(6, (const float*)poissonScaled, 0, 8, 1);
 
