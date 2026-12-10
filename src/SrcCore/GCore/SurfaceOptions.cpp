@@ -5,21 +5,21 @@
 #include "../../Slayer/Tools/HavokTools/SurfaceOptions.h"
 #include "../../Slayer/Tools/HavokTools/SurfaceMaterial.h"
 
-TSurfaceOptions::TSurfaceOptions() // STUB: SHH 0x10076260 // frame 0xdc vs 0xd4 (two 4-byte slots after At(i)/At(j))
+TSurfaceOptions::TSurfaceOptions() // FUNCTION: SHH 0x10076260
 	: m_bScene(false), m_bCollisionMesh(true), m_bNavMesh(false)
 {
 	TArray<TString> propList;
 	TSurfaceEdgePropertyManager* pMgr = TSurfaceEdgePropertyManager::GetToolInstance();
 	for (int i = 0; i < pMgr->m_SurfaceMaterials.m_dGroups.Length(); ++i)
 	{
-		TBasePropertyGroup* pGroup = pMgr->m_SurfaceMaterials.m_dGroups.At(i);
+		TBasePropertyGroup* pGroup = pMgr->m_SurfaceMaterials.m_dGroups[i];
 		switch (pGroup->GetType())
 		{
 		case GROUP_BASE:
 			{
 				for (int j = 0; j < pGroup->m_properties.Length(); ++j)
 				{
-					TBaseProperty* pProp = pGroup->m_properties.At(j);
+					TBaseProperty* pProp = pGroup->m_properties[j];
 					switch (pProp->GetType())
 					{
 					case PROPERTY_FACE_BASE:

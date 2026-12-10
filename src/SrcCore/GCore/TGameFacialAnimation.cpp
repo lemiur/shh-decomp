@@ -394,7 +394,7 @@ void TGameFacialAnimation::InitHeadTracking(void* hndSkelInstance, int nSightJoi
 
 
 
-void TGameFacialAnimation::Tick(float elapsed) // STUB: SHH 0x10874070 // Retail declines 2nd TVector::operator+ inline on mtx.rl expression.
+void TGameFacialAnimation::Tick(float elapsed) // FUNCTION: SHH 0x10874070
 {
 	if (m_bInCinematic && !m_bHandOnlyMode && m_pFacialAnimation)
 	{
@@ -429,9 +429,9 @@ void TGameFacialAnimation::Tick(float elapsed) // STUB: SHH 0x10874070 // Retail
 		{
 			TMatrix4 mtx;
 			TAnimationAPI::Skel_GetBoneTransformInWorldSpace(m_hndSkelInstance, m_iSightIndex, mtx);
-			mtx.rl = mtx.rl + mtx.rx * 2.0f + mtx.ry * 20.0f;
+			TVector TweenRepPos = mtx.rl + mtx.rx * 2.0f + mtx.ry * 20.0f;
+			mtx.rl = TweenRepPos;
 			m_dbgLoc_Mouth.UpdateMatrix(mtx);
-
 			float MouthInterp = m_pFacialAnimation->GetAEToFAEInterp(3);
 			float EyeInterp = m_pFacialAnimation->GetAEToFAEInterp(2);
 			float HeadInterp = m_pFacialAnimation->GetAEToFAEInterp(4);
@@ -1728,19 +1728,19 @@ void TGameFacialAnimation::GetExpressionList(TArray<const char*>& names) // FUNC
 template void* TXMLDataLoader::Res_DeserializeBinary<TEmotionSystem>(TArchive&, int, TFileName const&, void*);
 // FUNCTION: SHH 0x1087ba10 ??$Res_DeserializeText@UTEmotionSystem@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
 template void* TXMLDataLoader::Res_DeserializeText<TEmotionSystem>(TArchive&, int, TFileName const&, void*);
-// STUB: SHH 0x1087c340 ??$XML_DeserializeBinary@UTEmotionSystem@@@TXMLPropertyArchiveHandler@@QAE_NAAUTEmotionSystem@@AAUTArchive@@@Z
+// STUB: SHH 0x1087c340 ??$XML_DeserializeBinary@UTEmotionSystem@@@TXMLPropertyArchiveHandler@@QAE_NAAUTEmotionSystem@@AAUTArchive@@@Z // The inline formatter still differs in its stack reservation and instruction layout.
 template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TEmotionSystem>(TEmotionSystem&, TArchive&);
 // FUNCTION: SHH 0x1087c590 ??$XML_DeserializeText@UTEmotionSystem@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTEmotionSystem@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TEmotionSystem>(char const*, TEmotionSystem&, TArchive&, int, TSaxParserInterface*);
-// STUB: SHH 0x1087c6c0 ??$XML_SerializeBinary@UTEmotionSystem@@@TXMLPropertyArchiveHandler@@QAE_NAAUTEmotionSystem@@AAUTArchive@@@Z
+// STUB: SHH 0x1087c6c0 ??$XML_SerializeBinary@UTEmotionSystem@@@TXMLPropertyArchiveHandler@@QAE_NAAUTEmotionSystem@@AAUTArchive@@@Z // The inline formatter reserves 16 more bytes than retail.
 template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TEmotionSystem>(TEmotionSystem&, TArchive&);
-// STUB: SHH 0x1087df10 ??$Serialize@UTEmotionSystem@@@TXMLPropertyFormatter@@AAEXPBDAAUTEmotionSystem@@AAUTArchive@@@Z
+// STUB: SHH 0x1087df10 ??$Serialize@UTEmotionSystem@@@TXMLPropertyFormatter@@AAEXPBDAAUTEmotionSystem@@AAUTArchive@@@Z // The text writer's inline reservation leaves the formatter frame 16 bytes too large.
 template void TXMLPropertyFormatter::Serialize<TEmotionSystem>(char const*, TEmotionSystem&, TArchive&);
 // FUNCTION: SHH 0x10880d20 ??$XML_DeserializeText@UTEmotionSystem@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTEmotionSystem@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TEmotionSystem>(char const*, TEmotionSystem&, TTextReader&, TSaxParserInterface*);
 // FUNCTION: SHH 0x10881740 ??$Deserialize@UTEmotionSystem@@@TXMLPropertyFormatter@@AAEXPBDAAUTEmotionSystem@@PBUTXMLPropNodeLink@@@Z
 template void TXMLPropertyFormatter::Deserialize<TEmotionSystem>(char const*, TEmotionSystem&, TXMLPropNodeLink const*);
-// STUB: SHH 0x10881ed0 ??$Deserialize@UTEmotionSystem@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTEmotionSystem@@PBUTXMLPropNodeLink@@@Z
+// STUB: SHH 0x10881ed0 ??$Deserialize@UTEmotionSystem@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTEmotionSystem@@PBUTXMLPropNodeLink@@@Z // The inline emotion list readers reserve 68 more bytes than retail.
 template void TXMLPropertyTextStreamReader::Deserialize<TEmotionSystem>(TXMLPropertyFormatter&, char const*, TEmotionSystem&, TXMLPropNodeLink const*);
 // FUNCTION: SHH 0x1087a1a0 ??$XML_Deserialize@UTEmotionSystem@@@TXMLDataLoader@@SA_NPBDAAUTEmotionSystem@@ABUTFileName@@_N@Z
 // FUNCTION: SHH 0x1087b6a0 ??$XML_DeserializeDelegate@UTEmotionSystem@@@TXMLDataLoader@@SA_NPBDAAUTEmotionSystem@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
