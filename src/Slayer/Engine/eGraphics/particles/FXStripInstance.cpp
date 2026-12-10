@@ -276,7 +276,7 @@ void TFXStripInstance::UpdateStrip(float elapsed) // STUB: SHH 0x1100b630 // Ret
 
 
 
-void TFXStripInstance::PushNewSegment(const TFXStripSegment& seg) // STUB: SHH 0x1100b950 // The inlined circular-buffer push reserves 24 extra bytes.
+void TFXStripInstance::PushNewSegment(const TFXStripSegment& seg) // STUB: SHH 0x1100b950 // Retail calls Push after reserving its inline frame, while this caller expands it.
 {
 	m_segList.Push(seg);
 	++m_totalSegsCreated;

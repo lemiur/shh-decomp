@@ -107,40 +107,40 @@ bool TParticleSynthSlayerInterface::Group_IsLocked(const char* pszGroupName) // 
 
 
 
-// STUB: SHH 0x10fe5360 // The PC resource manager's global precache flag still needs its owning layout.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TResource_Base* TParticleSynthSlayerInterface::ReadThroughTemplateCache(const char* filename, unsigned int type, bool bUseDefault) // STUB: SHH 0x10fe5360 // The TFileName slots and evaluation order of GetResource's key still differ.
+{
+	TResource_Base* pResource = 0;
+	Mem_PushCategory("Particles", MEMORYGROUP_FX_UI);
+	if (!pResource)
+	{
+		if (type == RESOURCETYPE_TEXTURE)
+		{
+			if (IStandard->base.pIF->Res()->IsPreCaching())
+			{
+				TFileName resourceName(filename);
+				pResource = IStandard->base.pIF->Res()->PreCache(resourceName, type, 0);
+			}
+			// Retail creates the texture in both the precache and runtime paths.
+			pResource = TRndTexture::CreateFromAsset(filename).m_pResBase;
+		}
+		else
+		{
+			if (IStandard->base.pIF->Res()->IsPreCaching())
+			{
+				TFileName resourceName(filename);
+				pResource = IStandard->base.pIF->Res()->PreCache(resourceName, type, 0);
+			}
+			else
+			{
+				TFileName resourceName(filename);
+				pResource = IStandard->base.pIF->Res()->GetResource(TIDString(resourceName.GetFile(REMOVE_EXT)), type);
+			}
+			IStandard->base.pIF->Res()->Lock(pResource, 0);
+		}
+	}
+	Mem_PopCategory("Particles");
+	return pResource;
+}
 
 // STUB: SHH 0x10fe55a0 // The particle material, instance geometry and stream submission path is unrecovered.
 
@@ -616,8 +616,8 @@ TResource<TRndModel> TParticleSynthSlayerInterface::AllocMeshModelInst(const TSt
 
 	unsigned int flags = 0;
 	TResource<TRndModel> pTemplate;
-	pTemplate.m_pResBase = IStandard->base.pIF->Res()->PreCache(TIDString(resName.GetFile(REMOVE_EXT)), RESOURCETYPE_MODEL, flags);
-	IStandard->base.pIF->Res()->Lock(pTemplate.m_pResBase, 0);
+	IStandard->base.pIF->Res()->PreCache(pTemplate, resName, RESOURCETYPE_MODEL, flags);
+	IStandard->base.pIF->Res()->Lock(pTemplate);
 
 	if (pTemplate.IsPtrValid())
 	{
@@ -778,5 +778,5 @@ const char* TParticleSynthSlayerInterface::QueryBlendShapeName(TResource<TRndMod
 
 
 // STUB: SHH 0x10fe9e50 // The immediate stream data assertion and copy helper still need their owning implementation. ?SetData@TRndImmStreamAPI@@QAEXPAX@Z
-// STUB: SHH 0x10fe9ed0 // The particle stream packing helper and its emitting render call are unrecovered. ?Set@TParticleStream@@QAEXABUTParticle@@@Z
+// STUB: SHH 0x10fe9ed0 // The packing setter needs the canonical stream type, currently declared in the rain renderer. ?Set@TParticleStream@@QAEXABUTParticle@@@Z
 // STUB: SHH 0x10fea090 // Retail calls it from Render's scene-mask reset, which ours expands. ?SetBits@TRndSMData@@AAEXI@Z
