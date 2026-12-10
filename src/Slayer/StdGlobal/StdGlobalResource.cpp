@@ -5388,7 +5388,7 @@ void TResourceManager::LogStreamGroups(TString LevelName) // FUNCTION: SHH 0x10f
 
 
 
-int AdjustTextureSizeForDownresing(int nSize, TSYTImageHeader& header) // STUB: SHH 0x10f11d20 // The second pow result still needs the retail x87 temporary and lifetime.
+int AdjustTextureSizeForDownresing(int nSize, TSYTImageHeader& header) // STUB: SHH 0x10f11d20 // The height scale and pitch still occupy different stack slots from retail.
 {
 	bool bAutoDownRes = IStandard->base.pIF->pDynamicParams->AutoDownResTextures > 0;
 	bool bSkipMip = IStandard->base.pIF->pStaticParams->skipFirstTextureMIP < 4096;
@@ -5465,13 +5465,13 @@ int AdjustTextureSizeForDownresing(int nSize, TSYTImageHeader& header) // STUB: 
 				break;
 			}
 			pitch = static_cast<unsigned int>(pitch * pow(2.0, static_cast<double>(nLevelsSkipped - i)));
-			h = static_cast<unsigned int>(h * pow(2.0, static_cast<double>(nLevelsSkipped - i)));
+			const double heightMultiplier = pow(2.0, static_cast<double>(nLevelsSkipped - i));
+			h = static_cast<unsigned int>(h * heightMultiplier);
 			nSize -= pitch * h;
 		}
 	}
 	return nSize;
 }
-
 
 
 #include "../Standard/StdMalloc.h"

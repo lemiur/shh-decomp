@@ -32,8 +32,8 @@ struct TDuplicateResource
 
 static const char* g_groupStateNames[7] = { "In Memory", "Loading", "Triggered", "Unloaded", "Unload", "Nothing" };
 static const char s_lineEnd[] = "\r\n"; // One unpooled copy at 0x1174840c serves StreamingLog and EnableStreaming.
+enum { BYTES_PER_MEGABYTE = 1024 * 1024 };
 static const float s_emulatedMegabytesPerSecond = 5.5f; // Emulated streaming rate; unpooled at 0x11748410.
-
 
 #include <windows.h>
 
@@ -3676,7 +3676,7 @@ void TStreamManager::LoadStreamGroup(int GroupIndex) // FUNCTION: SHH 0x10f31370
 
 
 
-void TStreamManager::ProcessPendingGroupList(bool bCheckCancellationOnly) // STUB: SHH 0x10f314c0 // Instructions equal lock-free except the fakeLoadTime product: retail computes the 1.0/rate factor before loading the group size.
+void TStreamManager::ProcessPendingGroupList(bool bCheckCancellationOnly) // FUNCTION: SHH 0x10f314c0
 {
 	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_STREAMGROUPTRIGGERLIST_PC));
 	int GroupIndex = -1;
@@ -3767,7 +3767,7 @@ void TStreamManager::ProcessPendingGroupList(bool bCheckCancellationOnly) // STU
 	if (Group.status != STREAM_INMEMORY && Group.status != STREAM_LOADING)
 	{
 		if (m_bEmulateStreaming)
-			m_performance.fakeLoadTime = (1.0 / (s_emulatedMegabytesPerSecond * 1048576.0)) * m_Groups[GroupIndex].totalAssetSize;
+			m_performance.fakeLoadTime = m_Groups[GroupIndex].totalAssetSize * (1 / (s_emulatedMegabytesPerSecond * BYTES_PER_MEGABYTE));
 
 		m_performance.loadTime = 0.0f;
 		Group.bandwidth = 0.0f;
