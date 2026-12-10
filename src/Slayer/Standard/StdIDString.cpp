@@ -113,7 +113,7 @@ TIDStringsRegistry::THashNode* TIDStringsRegistry::CreateNode(const char* value,
 
 
 
-inline const char* TIDStringsRegistry::Insert(const char* value) // STUB: SHH 0x10c954f0
+inline const char* TIDStringsRegistry::Insert(const char* value) // STUB: SHH 0x10c954f0 // Collision locals, assertion placement, and the last lookup cleanup differ.
 {
 	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_TSTRING_REGISTERY));
 	ASSERT(value);
@@ -387,21 +387,21 @@ TIDString::TIDString() // FUNCTION: SHH 0x10c94d80
 
 
 
+// The helper name is inferred from the CRC split in both constructors.
+static inline void SplitIDStringCRC(unsigned __int64 crc, unsigned int& high, unsigned int& low)
+{
+	high = static_cast<unsigned int>(crc >> 32);
+	low = static_cast<unsigned int>(crc);
+}
 
-
-
-
-
-
-
-TIDString::TIDString(const char* s) // STUB: SHH 0x10c94db0 // The registry lookup and constructor frame still differ from the PC build.
+TIDString::TIDString(const char* s) // FUNCTION: SHH 0x10c94db0
 	: m_CRC_1(0), m_CRC_2(0), m_Str(TheRegistry().Insert(s))
 {
 	ASSERT(s);
 
-	unsigned __int64 crc = stricrc64(s);
-	m_CRC_1 = static_cast<unsigned int>(crc >> 32);
-	m_CRC_2 = static_cast<unsigned int>(crc);
+	SplitIDStringCRC(stricrc64(s), m_CRC_1, m_CRC_2);
+
+
 	if (m_CRC_2)
 		m_CRC_2 |= REGISTRY_STRING;
 
@@ -431,12 +431,12 @@ TIDString::TIDString(const char* s) // STUB: SHH 0x10c94db0 // The registry look
 
 
 
-TIDString::TIDString(const TString& s) // STUB: SHH 0x10c94ea0 // The registry lookup and TString constructor frame still differ from the PC build.
+TIDString::TIDString(const TString& s) // FUNCTION: SHH 0x10c94ea0
 	: m_CRC_1(0), m_CRC_2(0), m_Str(TheRegistry().Insert(s.GetBufPtr()))
 {
-	unsigned __int64 crc = stricrc64(s.GetBufPtr());
-	m_CRC_1 = static_cast<unsigned int>(crc >> 32);
-	m_CRC_2 = static_cast<unsigned int>(crc);
+	SplitIDStringCRC(stricrc64(s.GetBufPtr()), m_CRC_1, m_CRC_2);
+
+
 	if (m_CRC_2)
 		m_CRC_2 |= REGISTRY_STRING;
 }
@@ -534,7 +534,7 @@ TArchive& TIDString::Serialize(TArchive& a) // FUNCTION: SHH 0x10c95090
 	return a;
 }
 
-TIDString& TIDString::operator=(const TIDString& otherString) // STUB: SHH 0x10c95100 // Copy assignment expands different registry release and insertion paths.
+TIDString& TIDString::operator=(const TIDString& otherString) // STUB: SHH 0x10c95100 // The registry calls agree, but their inline frame reservations differ.
 {
 
 

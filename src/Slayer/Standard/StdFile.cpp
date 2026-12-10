@@ -219,7 +219,7 @@ void TArchiveReadFile::SetSerializeBufferConstraint(void* pBuffer, unsigned int 
 }
 
 
-void TArchiveReadFile::ConstrainSerializeToBuffer(void* pOutputBuffer, int bytesToRead, TConstraintBuffer& Stream) // STUB: SHH 0x100a9c70 // The optimized refill and copy select different registers and branches at the buffer limits.
+void TArchiveReadFile::ConstrainSerializeToBuffer(void* pOutputBuffer, int bytesToRead, TConstraintBuffer& Stream) // STUB: SHH 0x100a9c70 // The loop condition uses a different register after an exact refill and copy.
 {
 	if (bytesToRead <= 0)
 		return;
@@ -250,21 +250,21 @@ void TArchiveReadFile::ConstrainSerializeToBuffer(void* pOutputBuffer, int bytes
 			outputPos += available;
 		}
 
-		unsigned int refill = Stream.fileSize - Stream.bytesRead;
-		if (refill > Stream.bufferSize)
-			refill = Stream.bufferSize;
-		StdFile::Serialize(m_fileHandle, refill, Stream.pBuffer);
+		int bytesAvailable = Stream.fileSize - Stream.bytesRead;
+		int bytesToStream = bytesAvailable <= Stream.bufferSize ? bytesAvailable : Stream.bufferSize;
+
+		StdFile::Serialize(m_fileHandle, bytesToStream, Stream.pBuffer);
 		Stream.offset = Stream.bytesRead;
-		Stream.bytesRead += refill;
+		Stream.bytesRead += bytesToStream;
 		Stream.pos = 0;
 
-		unsigned int count = bytesToRead;
-		if (count > Stream.bufferSize)
-			count = Stream.bufferSize;
-		memcpy(out + outputPos, Stream.pBuffer, count);
-		Stream.pos += count;
-		bytesToRead -= count;
-		outputPos += count;
+		int bytesToOutput = bytesToRead <= Stream.bufferSize ? bytesToRead : Stream.bufferSize;
+
+
+		memcpy(out + outputPos, Stream.pBuffer, bytesToOutput);
+		Stream.pos += bytesToOutput;
+		bytesToRead -= bytesToOutput;
+		outputPos += bytesToOutput;
 	} while (Stream.pos + bytesToRead >= Stream.bufferSize);
 }
 

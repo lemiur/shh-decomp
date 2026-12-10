@@ -1121,12 +1121,12 @@ TQuat MQuatSlerp(const TQuat& quat_p, const TQuat& quat_q, float t, bool bMakeCl
 
 
 
-TQuat MQuatLnDif(const TQuat& p, const TQuat& q) // STUB: SHH 0x10088730 // The expanded relative product and quaternion logarithm still differ.
+TQuat MQuatLnDif(const TQuat& p, const TQuat& q) // STUB: SHH 0x10088730 // The relative quaternion product still schedules its X and Y terms differently.
 {
-	return MQuatLogN(MQuatInverse(p) * q);
+	TQuat r = MQuatInverse(p);
+	r = r * q;
+	return MQuatLogN(r);
 }
-
-
 
 
 
@@ -1266,15 +1266,15 @@ TMatrix4 MMatrixFromQuat(const TQuat& q) // FUNCTION: SHH 0x10089c80
 	return mat;
 }
 
-TQuat MQuatFromMatrix3(const TMatrix3& mat) // STUB: SHH 0x10089ca0 // The PC conversion stages two aligned matrix copies before calling Set.
+TQuat MQuatFromMatrix3(const TMatrix3& mat) // FUNCTION: SHH 0x10089ca0
 {
-	return TQuat(TMatrix4(mat.rx, mat.ry, mat.rz, TVector(0.0f, 0.0f, 0.0f)));
+	TMatrix4 mat4;
+	mat4.rx = mat.rx;
+	mat4.ry = mat.ry;
+	mat4.rz = mat.rz;
+	// RULE-EXCEPTION: R36, retail leaves translation unset because quaternion conversion reads the basis only.
+	return TQuat(TMatrix4(mat4));
 }
-
-
-
-
-
 
 TMatrix4 MMatrixFromQuatConjugate(const TQuat& q) // FUNCTION: SHH 0x10089dd0
 {
@@ -1445,8 +1445,8 @@ void MQuatMAXToSlayer(TQuat& Quat) // STUB: SHH 0x1008a1e0 // The basis matrices
 
 // FUNCTION: SHH 0x100857f0 _acosf
 // FUNCTION: SHH 0x10085810 _atan2f
-// STUB: SHH 0x10085830 ?MMin@@YAMMM@Z // The existing shared float MMin emits a different out-of-line body under the quaternion unit's flags.
-// STUB: SHH 0x10085860 ?MMax@@YAMMM@Z // The existing shared float MMax emits a different out-of-line body under the quaternion unit's flags.
+// STUB: SHH 0x10085830 ?MMin@@YAMMM@Z // No reconstructed caller emits this float overload as an out-of-line COMDAT.
+// STUB: SHH 0x10085860 ?MMax@@YAMMM@Z // No reconstructed caller emits this float overload as an out-of-line COMDAT.
 // FUNCTION: SHH 0x10085890 ?MClamp@@YAMMMM@Z
 // FUNCTION: SHH 0x10085960 ?MACos@@YAMM@Z
 // FUNCTION: SHH 0x100859f0 ?MATan@@YAMMM@Z
