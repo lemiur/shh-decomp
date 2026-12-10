@@ -11,6 +11,7 @@
 #include "../StdOS/StdThreading.h"
 #include <stdio.h>
 #include <string.h>
+#include "StdTrivialMemoryPool.h"
 unsigned int g_DefaultAlignment;
 bool g_bAllocatingLevelHeap;
 static bool s_bUseDualHeapScheme;
@@ -29,7 +30,6 @@ int g_memAtomsLoaded_2;
 int g_memAllocs;
 int g_memFrees;
 float g_timeDiskSerialize;
-
 void TPersistentDataPrim::DebugLog(const char* pszDebug, const char* pszFile, int nLine) // FUNCTION: SHH 0x100fcd20
 {
 	Trace(TErrorString("%s - file: %s, line: %d", pszDebug, pszFile, nLine));
@@ -118,7 +118,7 @@ TMemCategoryStats s_MemCategoryStats; // GLOBAL: SHH 0x11a651c8
 
 
 TMemCategoryNode* pMemList; // GLOBAL: SHH 0x11a651b8
-
+unsigned int g_memoryPeakAllocation; // GLOBAL: SHH 0x11a65188
 
 TMemCategoryStats::TMemCategoryStats() // FUNCTION: SHH 0x100fced0
 {
@@ -214,28 +214,25 @@ static TThreadMemCategoryStat* GetThreadMemCategoryStatsPtr() // STUB: SHH 0x100
 	int threadId = Threading_GetCurrentThreadId();
 	TThreadMemCategoryStat* pThread = s_MemCategoryStats.pThreadMemStatList;
 
+	TThreadMemCategoryStat* pPrevious;
 	if (pThread && pThread->ThreadId == threadId)
-		return pThread;
+		goto done;
 
-	TThreadMemCategoryStat* pPrevious = 0;
-	for (; pThread; pThread = pThread->pNext)
+	pPrevious = 0;
+	while (pThread)
 	{
 		if (pThread->ThreadId == threadId)
-		{
-			if (pPrevious)
-			{
-				pPrevious->pNext = pThread->pNext;
-				pThread->pNext = s_MemCategoryStats.pThreadMemStatList;
-			}
-			s_MemCategoryStats.pThreadMemStatList = pThread;
-			return pThread;
-		}
+			goto found;
 		pPrevious = pThread;
+		pThread = pThread->pNext;
 		++nDepth;
 	}
 
 	if ((unsigned int)s_MemCategoryStats.nThreads >= sizeof(s_MemCategoryStats.ThreadMemStats) / sizeof(s_MemCategoryStats.ThreadMemStats[0]))
-		return 0;
+	{
+		pThread = 0;
+		goto done;
+	}
 
 	pThread = &s_MemCategoryStats.ThreadMemStats[s_MemCategoryStats.nThreads];
 	pThread->Init(s_MemCategoryStats.dMemCategory_Buffer);
@@ -245,18 +242,21 @@ static TThreadMemCategoryStat* GetThreadMemCategoryStatsPtr() // STUB: SHH 0x100
 		pThread->pNext = s_MemCategoryStats.pThreadMemStatList;
 	++s_MemCategoryStats.nThreads;
 	s_MemCategoryStats.pThreadMemStatList = pThread;
-
 	if (!nDepth)
 		TThreadManager::RegisterNotifyCallback(ThreadNotifyCallback);
+	goto done;
+
+found:
+	if (pPrevious)
+	{
+		pPrevious->pNext = pThread->pNext;
+		pThread->pNext = s_MemCategoryStats.pThreadMemStatList;
+	}
+	s_MemCategoryStats.pThreadMemStatList = pThread;
+done:
 	return pThread;
 
 }
-
-
-
-
-
-
 
 
 
@@ -482,28 +482,28 @@ void Mem_ForceMemoryCleanup(bool disableMemoryRelease) // FUNCTION: SHH 0x100fd9
 
 
 
-void Mem_LogCategoryStack() // STUB: SHH 0x100fd920 // Logging lock scopes and formatted string cleanup differ from retail.
+void Mem_LogCategoryStack() // FUNCTION: SHH 0x100fd920
 {
 	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_MEMORYMANAGER));
 	char buffer[512];
-	for (TThreadMemCategoryStat* pThread = s_MemCategoryStats.pThreadMemStatList; pThread; pThread = pThread->pNext)
+	TThreadMemCategoryStat* pThread = s_MemCategoryStats.pThreadMemStatList;
+	while (pThread)
 	{
-		sprintf(buffer, "BEGIN CATEGORY STACK, Thread #%d (Id:0x%x)", pThread->ThreadIndex, pThread->ThreadId);
-		Log(TErrorString(buffer));
+		{
+			sprintf(buffer, "BEGIN CATEGORY STACK, Thread #%d (Id:0x%x)", pThread->ThreadIndex, pThread->ThreadId);
+			TErrorString message(buffer);
+			Log(message);
+		}
 		for (int i = pThread->nMemCategoryStack; i != 0; )
 			Log(TErrorString("  %s", pThread->MemCategoryStack[--i]->pName));
-		sprintf(buffer, "END CATEGORY STACK, Thread #%d (Id:0x%x)", pThread->ThreadIndex, pThread->ThreadId);
-		Log(TErrorString(buffer));
+		{
+			sprintf(buffer, "END CATEGORY STACK, Thread #%d (Id:0x%x)", pThread->ThreadIndex, pThread->ThreadId);
+			TErrorString message(buffer);
+			Log(message);
+		}
+		pThread = pThread->pNext;
 	}
-}
-
-
-
-
-
-
-
-void Mem_SetArtificialCategory(const char* pBuffer, const char* pDisplayMessage, TMemoryGroup group, unsigned int currentByteTotal, int allocCount) // FUNCTION: SHH 0x100fdbe0
+}void Mem_SetArtificialCategory(const char* pBuffer, const char* pDisplayMessage, TMemoryGroup group, unsigned int currentByteTotal, int allocCount) // FUNCTION: SHH 0x100fdbe0
 {
 	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_MEMORYMANAGER));
 
@@ -550,11 +550,10 @@ static TMemoryCategory* Mem_FindAMemoryCategory(const char* pBuffer, TMemoryGrou
 	TMemoryCategory* pCategory = s_MemCategoryStats.dMemCategory_Buffer;
 	do
 	{
-		if (pCategory->group == group && StrCmp(pCategory->pName, pBuffer) == 0)
+		if (group == pCategory->group && StrCmp(pCategory->pName, pBuffer) == 0)
 			return pCategory;
 		pCategory = pCategory->pNext;
 	} while (pCategory);
-
 
 
 	const unsigned int categoryLimit = sizeof(s_MemCategoryStats.dMemCategory_Buffer) / sizeof(TMemoryCategory);
@@ -578,6 +577,7 @@ static TMemoryCategory* Mem_FindAMemoryCategory(const char* pBuffer, TMemoryGrou
 	pCategory->systemAlloc_count = 0;
 	pCategory->systemAlloc_bytes = 0;
 	ASSERT(StrLen(pBuffer) < 64);
+
 	StrCpy(pCategory->pName, pBuffer);
 	pCategory->pNext = 0;
 	s_MemCategoryStats.pMemCategoryTail->pNext = pCategory;
@@ -1031,16 +1031,16 @@ struct MemReport
 	int TotalAllocations;
 	int DebugBytesPerAlloc;
 	unsigned int TotalHeapInUse;
-	unsigned int TotalMem;
-	unsigned int TotalMemStolen;
-	unsigned int LargestBlockFree;
-	unsigned int DynamicHeapSize;
-	unsigned int DynamicHeapFree;
-	unsigned int DynamicHeapInUse;
-	unsigned int PersistentHeapSize;
-	unsigned int PersistentHeapFree;
-	unsigned int PersistentHeapInUse;
 };
+
+
+
+
+
+
+
+
+
 
 const unsigned int MaxMemCategoryNum = 256;
 
@@ -1414,12 +1414,12 @@ void operator delete(void* pMem) // FUNCTION: SHH 0x100fedb0
 	Mem_Free(pMem);
 }
 // FUNCTION: SHH 0x100fcc90 ?Trace@@YAXABVTErrorString@@@Z
-// STUB: SHH 0x100fd390 ?Mem_Free@@YAXPAX@Z // Still resolving allocation ownership, level-heap checks and freeing.
 
 
 
 
-// STUB: SHH 0x100ff3b0 ?__Mem_Allocate@@YAPAXIIPBDH@Z // Still resolving heap routing, tracking metadata and allocation failure handling.
+
+
 
 // This PC build disables the optional tracking reports.
 
@@ -1721,4 +1721,154 @@ void MemHeapTracker::AddAllocation(unsigned int start, unsigned int size) // FUN
 			return;
 		}
 	}
+}
+
+
+void Mem_Free(void* pData) // FUNCTION: SHH 0x100fd390
+{
+	if (!pData)
+		return;
+
+	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_MEMORYMANAGER));
+	TTrivialMemoryPool* pOwningPool = 0;
+	if (TTrivialMemoryPool::IsAllocationManaged(reinterpret_cast<unsigned int>(pData), &pOwningPool))
+	{
+		if (pOwningPool)
+			pOwningPool->FreeFromPool(pData);
+		return;
+	}
+
+	TMemCategoryNode* pNode = static_cast<TMemCategoryNode*>(pData) - 1;
+	if (!pNode)
+		return;
+
+	TThreadMemCategoryStat* pThreadStats = GetThreadMemCategoryStatsPtr();
+	++*IStandard->base.m_memFrees;
+	++*IStandard->base.m_memFreeForTimers;
+	s_MemCategoryStats.dMemCategory_Buffer[pNode->memoryCategory].current -=
+		pNode->size + pNode->padding + g_DefaultAlignment;
+	--s_MemCategoryStats.dMemCategory_Buffer[pNode->memoryCategory].countAllocs;
+	if (pThreadStats && pThreadStats->pMemHidden)
+		pThreadStats->bytesDuringHidden -= pNode->size + pNode->padding + g_DefaultAlignment;
+
+	--s_MemCategoryStats.curMemoryCount;
+	s_MemCategoryStats.curMemory -= pNode->size + pNode->padding + g_DefaultAlignment;
+	++s_MemCategoryStats.nDeletes;
+
+	if (pNode->pPrev)
+		pNode->pPrev->pNext = pNode->pNext;
+	else
+	{
+		if (pNode != pMemList)
+			Abort(TErrorString("Memory tracking node list corrupted! (Freeing a memory tracking node (size=%d, category=%s) without prev pointer, but it is not head of list!)",
+				pNode->size, s_MemCategoryStats.dMemCategory_Buffer[pNode->memoryCategory].pName));
+		pMemList = pNode->pNext;
+	}
+	if (pNode->pNext)
+		pNode->pNext->pPrev = pNode->pPrev;
+
+	void* pAllocation = reinterpret_cast<char*>(pNode) - pNode->misaligned;
+	// This PC wrapper declares the read size as a pointer and forwards it as an integer.
+	if (!TStdOSMemory::IsBadReadPtr(pAllocation, reinterpret_cast<unsigned char*>(16)))
+		free(pAllocation);
+}
+
+void* __Mem_Allocate(unsigned int size, unsigned int alignment, const char* pFileSource, int lineSource) // STUB: SHH 0x100ff3b0
+{
+	if (size == 0)
+		return 0;
+
+	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_MEMORYMANAGER));
+	if (TTrivialMemoryPool::GetActiveMemoryPool())
+	{
+		void* pPoolAllocation = TTrivialMemoryPool::Allocate(size, alignment);
+		if (pPoolAllocation)
+			return pPoolAllocation;
+	}
+
+	unsigned int allocSize = size + alignment + sizeof(TMemCategoryNode) - 1;
+	void* pAllocation = malloc(allocSize);
+	if (!pAllocation)
+	{
+		if (bIgnoreOutOfMemory)
+			return 0;
+
+		MemReport report;
+		char buffer[512];
+		Mem_GetAllocationStats(report);
+		sprintf(buffer, "-----------------------------------------\n");
+		IStandard->base.pLog(buffer);
+		sprintf(buffer, "*** OUT OF MEMORY: Mem Stats to follow ***\n");
+		IStandard->base.pLog(buffer);
+		sprintf(buffer, "-----------------------------------------\n");
+		IStandard->base.pLog(buffer);
+		for (int i = 0; i < MEMORYGROUP_MAX; ++i)
+		{
+			sprintf(buffer, "Category %d - %20s : Total Allocs [%8lu] - Totaling [%10lu] bytes.\n",
+				i, G_GetMemoryGroupName(static_cast<TMemoryGroup>(i)),
+				report.GroupStats[i].TotalAllocs, report.GroupStats[i].TotalBytes);
+			IStandard->base.pLog(buffer);
+		}
+		sprintf(buffer, "Failed to allocate memory! Size=%d MB (%d bytes), MemSoFar=%d MB (File %s, line %d)",
+			size >> 20, size, s_MemCategoryStats.curMemory >> 20, pFileSource, lineSource);
+		IStandard->base.pAbort(buffer);
+	}
+
+	unsigned int alignedAddress = (reinterpret_cast<unsigned int>(pAllocation) +
+		sizeof(TMemCategoryNode) + alignment - 1) & ~(alignment - 1);
+	void* pData = reinterpret_cast<void*>(alignedAddress);
+	TMemCategoryNode* pNode = static_cast<TMemCategoryNode*>(pData) - 1;
+	pNode->misaligned = reinterpret_cast<char*>(pNode) - static_cast<char*>(pAllocation);
+	pNode->padding = alignment - 1;
+	pNode->size = size;
+
+	TThreadMemCategoryStat* pThreadStats = GetThreadMemCategoryStatsPtr();
+	if (pThreadStats)
+	{
+		pNode->memoryCategory = pThreadStats->pMemCategoryCur->index;
+		pNode->refinementCategory = pThreadStats->refinement;
+	}
+	else
+	{
+		pNode->memoryCategory = 0;
+		pNode->refinementCategory = 0;
+	}
+
+	pNode->pPrev = 0;
+	pNode->pNext = pMemList;
+	pNode->bIsFromLevelHeap = s_bAllocatingFromLevelHeap != 0;
+	if (pMemList)
+		pMemList->pPrev = pNode;
+	else
+		Mem_DebugInit();
+	pMemList = pNode;
+	g_MemHeapTracker.AddAllocation(reinterpret_cast<unsigned int>(pAllocation), allocSize);
+
+	if (!g_bAllocatingLevelHeap)
+	{
+		if (pThreadStats)
+		{
+			++pThreadStats->pMemCategoryCur->countAllocs;
+			pThreadStats->pMemCategoryCur->current += pNode->size + (pNode->padding + g_DefaultAlignment);
+			if (pThreadStats->pMemHidden)
+				pThreadStats->bytesDuringHidden += pNode->size + (pNode->padding + g_DefaultAlignment);
+		}
+		++s_MemCategoryStats.nSequence;
+		++s_MemCategoryStats.curMemoryCount;
+		s_MemCategoryStats.curMemory += pNode->size + (pNode->padding + g_DefaultAlignment);
+		if (s_MemCategoryStats.curMemoryCount > s_MemCategoryStats.peakMemoryCount)
+			s_MemCategoryStats.peakMemoryCount = s_MemCategoryStats.curMemoryCount;
+		if (s_MemCategoryStats.curMemory > s_MemCategoryStats.peakMemory)
+			s_MemCategoryStats.peakMemory = s_MemCategoryStats.curMemory;
+
+		const unsigned int totalMemory = s_MemCategoryStats.curMemory + g_memoryPeakAllocation_Physical;
+		// R36: The original checks the peak again after updating it.
+		g_memoryPeakAllocation = totalMemory > g_memoryPeakAllocation ? totalMemory : g_memoryPeakAllocation;
+		if (totalMemory > g_memoryPeakAllocation)
+			g_memoryPeakAllocation = totalMemory;
+
+		++*IStandard->base.m_memAllocs;
+		++*IStandard->base.m_memAllocForTimers;
+	}
+	return pData;
 }

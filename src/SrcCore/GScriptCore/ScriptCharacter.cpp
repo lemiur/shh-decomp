@@ -441,7 +441,7 @@ void scripting::TScriptCharacter::FindDefaultSequence() // STUB: SHH 0x1119a5c0 
 	{
 		for (int i = 0, Count = m_mySequences.Length(); i < Count; ++i)
 		{
-			m_defaultSequence = m_mySequences[i].GetSequence();
+			m_defaultSequence = m_mySequences.At(i).GetSequence();
 			if (m_defaultSequence && m_defaultSequence->GetDefaultSequenceCategory().IsSet(_sqcat_idle) && !m_defaultSequence->GetDefaultSequenceCategory().IsSet(_sqcat_fullycommitted))
 				break;
 		}

@@ -150,6 +150,309 @@ void* s_pAudioMemoryPool; // GLOBAL: SHH 0x11b7d23c
 #define USAGE_ERROR_ACTION(m, p) abort()
 #define calloc_must_clear(p) 1
 
+#define TREEBIN_SHIFT 8
+
+#define SIZE_T_ONE ((size_t)1)
+#define SIZE_T_BITSIZE (sizeof(size_t) * 8)
+#define MAX_SMALL_REQUEST ((NSMALLBINS << SMALLBIN_SHIFT) - MALLOC_ALIGNMENT - CHUNK_OVERHEAD)
+#define small_index2size(i) ((i) << SMALLBIN_SHIFT)
+#define least_bit(bits) ((bits) & -(bits))
+#define left_bits(bits) (((bits) << 1) | -((bits) << 1))
+#define leftmost_child(t) ((t)->child[0] != 0 ? (t)->child[0] : (t)->child[1])
+#define ok_next(p, next) ((char*)(p) < (char*)(next))
+#define MORECORE_CONTIGUOUS 0
+#define use_noncontiguous(m) ((m)->mflags & USE_NONCONTIGUOUS_BIT)
+#define disable_contiguous(m) ((m)->mflags |= USE_NONCONTIGUOUS_BIT)
+#define use_mmap(m) ((m)->mflags & USE_MMAP_BIT)
+#define is_global(m) ((m) == &_gm_)
+#define page_align(s) (((s) + (mparams.page_size - 1)) & ~(mparams.page_size - 1))
+#define is_page_aligned(s) (((size_t)(s) & (mparams.page_size - 1)) == 0)
+
+#define compute_bit2idx(bits, index) \
+	{ \
+		unsigned int Y = (bits) - 1; \
+		unsigned int K = (Y >> 12) & 16; \
+		unsigned int N = K; \
+		Y >>= K; \
+		N += K = (Y >> 5) & 8; \
+		Y >>= K; \
+		N += K = (Y >> 2) & 4; \
+		Y >>= K; \
+		N += K = (Y >> 1) & 2; \
+		Y >>= K; \
+		N += K = Y & 1; \
+		Y >>= K; \
+		(index) = N + Y; \
+	}
+
+#define set_inuse_and_pinuse(m, p, size) \
+	{ \
+		(p)->head = (size) | PINUSE_BIT | CINUSE_BIT; \
+		chunk_plus_offset(p, size)->head |= PINUSE_BIT; \
+		chunk_plus_offset(p, size)->prev_foot = (size_t)(m) ^ mparams.magic; \
+	}
+
+#define unlink_first_small_chunk(m, b, p, i) \
+	{ \
+		malloc_chunk* F = (p)->fd; \
+		if ((b) == F) \
+			(m)->smallmap &= ~idx2bit(i); \
+		else if (ok_address(m, F)) \
+		{ \
+			(b)->fd = F; \
+			F->bk = (b); \
+		} \
+		else \
+			CORRUPTION_ERROR_ACTION(m); \
+	}
+
+#define replace_dv(m, p, size) \
+	{ \
+		size_t DVS = (m)->dvsize; \
+		if (DVS != 0) \
+		{ \
+			malloc_chunk* DV = (m)->dv; \
+			insert_small_chunk(m, DV, DVS); \
+		} \
+		(m)->dvsize = (size); \
+		(m)->dv = (p); \
+	}
+
+#define insert_chunk(m, p, size) \
+	if (is_small(size)) \
+		insert_small_chunk(m, p, size) \
+	else \
+	{ \
+		malloc_tree_chunk* TP = (malloc_tree_chunk*)(p); \
+		insert_large_chunk(m, TP, size); \
+	}
+
+#define small_index(size) ((unsigned int)((size) >> SMALLBIN_SHIFT))
+#define set_foot(p, size) (chunk_plus_offset(p, size)->prev_foot = (size))
+#define set_size_and_pinuse_of_free_chunk(p, size) \
+	{ (p)->head = (size) | PINUSE_BIT; set_foot(p, size); }
+#define set_free_with_pinuse(p, size, next) \
+	{ (next)->head &= ~PINUSE_BIT; set_size_and_pinuse_of_free_chunk(p, size); }
+
+#define insert_small_chunk(m, p, size) \
+	{ \
+		unsigned int I = small_index(size); \
+		malloc_chunk* B = smallbin_at(m, I); \
+		malloc_chunk* F = B; \
+		if (!((m)->smallmap & idx2bit(I))) \
+			(m)->smallmap |= idx2bit(I); \
+		else if (ok_address(m, B->fd)) \
+			F = B->fd; \
+		else \
+			CORRUPTION_ERROR_ACTION(m); \
+		B->fd = (p); \
+		F->bk = (p); \
+		(p)->fd = F; \
+		(p)->bk = B; \
+	}
+
+#define unlink_small_chunk(m, p, size) \
+	{ \
+		malloc_chunk* F = (p)->fd; \
+		malloc_chunk* B = (p)->bk; \
+		unsigned int I = small_index(size); \
+		if (F == B) \
+			(m)->smallmap &= ~idx2bit(I); \
+		else if ((F == smallbin_at(m, I) || ok_address(m, F)) && \
+				 (B == smallbin_at(m, I) || ok_address(m, B))) \
+		{ \
+			F->bk = B; \
+			B->fd = F; \
+		} \
+		else \
+			CORRUPTION_ERROR_ACTION(m); \
+	}
+
+#define unlink_chunk(m, p, size) \
+	if (is_small(size)) \
+		unlink_small_chunk(m, p, size) \
+	else \
+	{ \
+		malloc_tree_chunk* TP = (malloc_tree_chunk*)(p); \
+		unlink_large_chunk(m, TP); \
+	}
+#define treebin_at(m, i) (&(m)->treebins[i])
+#define idx2bit(i) ((unsigned int)1 << (i))
+#define ok_address(m, p) ((char*)(p) >= (m)->least_addr)
+#define CORRUPTION_ERROR_ACTION(m) abort()
+#define HAVE_MMAP 1
+#define HAVE_MORECORE 0
+#define CALL_MORECORE(size) MFAIL
+#define HALF_MAX_SIZE_T ((MAX_SIZE_T / 2) + 1)
+#define is_extern_segment(sp) ((sp)->sflags & EXTERN_BIT)
+#define is_mmapped_segment(sp) ((sp)->sflags & IS_MMAPPED_BIT)
+
+#define compute_tree_index(size, index) \
+	{ \
+		unsigned int X = (unsigned int)((size) >> TREEBIN_SHIFT); \
+		if (!X) \
+			(index) = 0; \
+		else if (X > 0xffff) \
+			(index) = NTREEBINS - 1; \
+		else \
+		{ \
+			unsigned int Y = X; \
+			unsigned int N = ((Y - 0x100) >> 16) & 8; \
+			unsigned int K = ((Y <<= N) - 0x1000) >> 16 & 4; \
+			N += K; \
+			K = ((Y <<= K) - 0x4000) >> 16 & 2; \
+			N += K; \
+			K = 14 - N + ((Y <<= K) >> 15); \
+			(index) = (K << 1) + (((size) >> (K + TREEBIN_SHIFT - 1)) & 1); \
+		} \
+	}
+
+#define leftshift_for_tree_index(i) \
+	((i) == NTREEBINS - 1 ? 0 : (sizeof(size_t) * 8 - 1) - (((i) >> 1) + TREEBIN_SHIFT - 2))
+
+#define insert_large_chunk(m, chunk, size) \
+	{ \
+		unsigned int I; \
+		malloc_tree_chunk** H; \
+		compute_tree_index(size, I); \
+		H = treebin_at(m, I); \
+		(chunk)->index = I; \
+		(chunk)->child[0] = (chunk)->child[1] = 0; \
+		if (!((m)->treemap & idx2bit(I))) \
+		{ \
+			(m)->treemap |= idx2bit(I); \
+			*H = (chunk); \
+			(chunk)->parent = (malloc_tree_chunk*)H; \
+			(chunk)->fd = (chunk)->bk = (chunk); \
+		} \
+		else \
+		{ \
+			malloc_tree_chunk* T = *H; \
+			size_t K = (size) << leftshift_for_tree_index(I); \
+			for (;;) \
+			{ \
+				if (chunksize(T) != (size)) \
+				{ \
+					malloc_tree_chunk** C = &T->child[(K >> (sizeof(size_t) * 8 - 1)) & 1]; \
+					K <<= 1; \
+					if (*C != 0) \
+						T = *C; \
+					else if (ok_address(m, C)) \
+					{ \
+						*C = (chunk); \
+						(chunk)->parent = T; \
+						(chunk)->fd = (chunk)->bk = (chunk); \
+						break; \
+					} \
+					else \
+					{ \
+						CORRUPTION_ERROR_ACTION(m); \
+						break; \
+					} \
+				} \
+				else \
+				{ \
+					malloc_tree_chunk* F = T->fd; \
+					if (ok_address(m, T) && ok_address(m, F)) \
+					{ \
+						F->bk = (chunk); \
+						T->fd = (chunk); \
+						(chunk)->fd = F; \
+						(chunk)->bk = T; \
+						(chunk)->parent = 0; \
+						break; \
+					} \
+					else \
+					{ \
+						CORRUPTION_ERROR_ACTION(m); \
+						break; \
+					} \
+				} \
+			} \
+		} \
+	}
+
+#define unlink_large_chunk(m, chunk) \
+	{ \
+		malloc_tree_chunk* XP = (chunk)->parent; \
+		malloc_tree_chunk* R; \
+		if ((chunk)->bk != (chunk)) \
+		{ \
+			malloc_tree_chunk* F = (chunk)->fd; \
+			R = (chunk)->bk; \
+			if (ok_address(m, F)) \
+			{ \
+				F->bk = R; \
+				R->fd = F; \
+			} \
+			else \
+				CORRUPTION_ERROR_ACTION(m); \
+		} \
+		else \
+		{ \
+			malloc_tree_chunk** RP; \
+			if ((R = *(RP = &(chunk)->child[1])) != 0 || (R = *(RP = &(chunk)->child[0])) != 0) \
+			{ \
+				malloc_tree_chunk** CP; \
+				while (*(CP = &R->child[1]) != 0 || *(CP = &R->child[0]) != 0) \
+					R = *(RP = CP); \
+				if (ok_address(m, RP)) \
+					*RP = 0; \
+				else \
+					CORRUPTION_ERROR_ACTION(m); \
+			} \
+		} \
+		if (XP != 0) \
+		{ \
+			malloc_tree_chunk** H = treebin_at(m, (chunk)->index); \
+			if ((chunk) == *H) \
+			{ \
+				if ((*H = R) == 0) \
+					(m)->treemap &= ~idx2bit((chunk)->index); \
+			} \
+			else if (ok_address(m, XP)) \
+			{ \
+				if (XP->child[0] == (chunk)) \
+					XP->child[0] = R; \
+				else \
+					XP->child[1] = R; \
+			} \
+			else \
+				CORRUPTION_ERROR_ACTION(m); \
+			if (R != 0) \
+			{ \
+				if (ok_address(m, R)) \
+				{ \
+					malloc_tree_chunk* C0; \
+					malloc_tree_chunk* C1; \
+					R->parent = XP; \
+					if ((C0 = (chunk)->child[0]) != 0) \
+					{ \
+						if (ok_address(m, C0)) \
+						{ \
+							R->child[0] = C0; \
+							C0->parent = R; \
+						} \
+						else \
+							CORRUPTION_ERROR_ACTION(m); \
+					} \
+					if ((C1 = (chunk)->child[1]) != 0) \
+					{ \
+						if (ok_address(m, C1)) \
+						{ \
+							R->child[1] = C1; \
+							C1->parent = R; \
+						} \
+						else \
+							CORRUPTION_ERROR_ACTION(m); \
+					} \
+				} \
+				else \
+					CORRUPTION_ERROR_ACTION(m); \
+			} \
+		} \
+	}
+
 void* StdAudioGetMemoryBase(void) // FUNCTION: SHH 0x10c76fb0
 {
 	return s_pAudioMemoryPool;
@@ -2119,30 +2422,30 @@ static int audio_munmap(void* base, size_t size) // FUNCTION: SHH 0x10c77690 sta
 
 
 
-static malloc_segment* segment_holding(malloc_state* m, char* addr) // STUB: SHH 0x10c783f0 static segment_holding
-{ // The allocator does not emit this helper until its segment lookup caller is compiled.
+static malloc_segment* segment_holding(malloc_state* m, char* addr) // FUNCTION: SHH 0x10c783f0 static segment_holding
+{
 	malloc_segment* sp = &m->seg;
-	while (sp != 0)
+	for (;;)
 	{
-		if (segment_holds(sp, addr))
+		if (addr >= sp->base && addr < sp->base + sp->size)
 			return sp;
-		sp = sp->next;
+		if ((sp = sp->next) == 0)
+			return 0;
 	}
-	return 0;
 }
 
 
 
-static int has_segment_link(malloc_state* m, malloc_segment* ss) // STUB: SHH 0x10c7adf0 static has_segment_link
-{ // The allocator does not emit this helper until its segment trim caller is compiled.
+static int has_segment_link(malloc_state* m, malloc_segment* ss) // FUNCTION: SHH 0x10c7adf0 static has_segment_link
+{
 	malloc_segment* sp = &m->seg;
-	while (sp != 0)
+	for (;;)
 	{
-		if (segment_holds(ss, sp))
+		if ((char*)sp >= ss->base && (char*)sp < ss->base + ss->size)
 			return 1;
-		sp = sp->next;
+		if ((sp = sp->next) == 0)
+			return 0;
 	}
-	return 0;
 }
 
 
@@ -3277,6 +3580,40 @@ static void internal_malloc_stats(malloc_state* m) // FUNCTION: SHH 0x10c7c060 s
 
 
 
+// The audio build routes direct mappings through the same backing pool.
+static void* audio_direct_mmap(size_t size)
+{
+	return audio_mmap(size);
+}
+
+static void* mmap_alloc(malloc_state* m, size_t nb)
+{
+	size_t mmsize = granularity_align(nb + (6 * SIZE_T_SIZE) + CHUNK_ALIGN_MASK);
+	if (mmsize > nb)
+	{
+		char* mm = (char*)(audio_direct_mmap(mmsize));
+		if (mm != MFAIL)
+		{
+			size_t offset = align_offset(chunk2mem(mm));
+			size_t psize = mmsize - offset - MMAP_FOOT_PAD;
+			mchunkptr p = (mchunkptr)(mm + offset);
+			p->prev_foot = offset | IS_MMAPPED_BIT;
+			(p)->head = (psize|CINUSE_BIT);
+			chunk_plus_offset(p, psize)->prev_foot = (size_t)m ^ mparams.magic;
+			chunk_plus_offset(p, psize)->head = FENCEPOST_HEAD;
+			chunk_plus_offset(p, psize+SIZE_T_SIZE)->head = 0;
+
+			if (mm < m->least_addr)
+				m->least_addr = mm;
+			if ((m->footprint += mmsize) > m->max_footprint)
+				m->max_footprint = m->footprint;
+
+			return chunk2mem(p);
+		}
+	}
+	return 0;
+}
+
 static malloc_chunk* mmap_resize(malloc_state* m, malloc_chunk* oldp, size_t nb) // FUNCTION: SHH 0x10c7b800 static mmap_resize
 {
 	size_t oldsize = chunksize(oldp);
@@ -3936,6 +4273,524 @@ static void init_bins(malloc_state* m) // FUNCTION: SHH 0x10c774b0 static init_b
 
 
 
+
+static void* prepend_alloc(malloc_state* m, char* newbase, char* oldbase,
+	size_t nb)
+{
+	mchunkptr p = align_as_chunk(newbase);
+	mchunkptr oldfirst = align_as_chunk(oldbase);
+	size_t psize = (char*)oldfirst - (char*)p;
+	mchunkptr q = chunk_plus_offset(p, nb);
+	size_t qsize = psize - nb;
+	set_inuse(m, p, nb);
+
+	if (oldfirst == m->top)
+	{
+		size_t tsize = m->topsize += qsize;
+		m->top = q;
+		q->head = tsize | PINUSE_BIT;
+
+	}
+	else if (oldfirst == m->dv)
+	{
+		size_t dsize = m->dvsize += qsize;
+		m->dv = q;
+		set_size_and_pinuse_of_free_chunk(q, dsize);
+	}
+	else
+	{
+		if (!cinuse(oldfirst))
+		{
+			size_t nsize = chunksize(oldfirst);
+			unlink_chunk(m, oldfirst, nsize);
+			oldfirst = chunk_plus_offset(oldfirst, nsize);
+			qsize += nsize;
+		}
+		set_free_with_pinuse(q, qsize, oldfirst);
+		insert_chunk(m, q, qsize);
+
+	}
+
+	return chunk2mem(p);
+}
+
+static void add_segment(malloc_state* m, char* tbase, size_t tsize, unsigned int mmapped)
+{
+
+	char* old_top = (char*)m->top;
+	malloc_segment* oldsp = segment_holding(m, old_top);
+	char* old_end = oldsp->base + oldsp->size;
+	size_t ssize = pad_request(sizeof(struct malloc_segment));
+	char* rawsp = old_end - (ssize + (4 * SIZE_T_SIZE) + CHUNK_ALIGN_MASK);
+	size_t offset = align_offset(chunk2mem(rawsp));
+	char* asp = rawsp + offset;
+	char* csp = (asp < (old_top + MIN_CHUNK_SIZE))? old_top : asp;
+	mchunkptr sp = (mchunkptr)csp;
+	malloc_segment* ss = (malloc_segment*)(chunk2mem(sp));
+	mchunkptr tnext = chunk_plus_offset(sp, ssize);
+	mchunkptr p = tnext;
+	int nfences = 0;
+
+	init_top(m, (mchunkptr)tbase, tsize - TOP_FOOT_SIZE);
+
+	set_inuse(m, sp, ssize);
+	*ss = m->seg;
+	m->seg.base = tbase;
+	m->seg.size = tsize;
+	m->seg.sflags = mmapped;
+	m->seg.next = ss;
+
+	for (;;)
+	{
+		mchunkptr nextp = chunk_plus_offset(p, SIZE_T_SIZE);
+		p->head = FENCEPOST_HEAD;
+		++nfences;
+		if ((char*)(&(nextp->head)) < old_end)
+			p = nextp;
+		else
+			break;
+	}
+
+	if (csp != old_top)
+	{
+		mchunkptr q = (mchunkptr)old_top;
+		size_t psize = csp - old_top;
+		mchunkptr tn = chunk_plus_offset(q, psize);
+		set_free_with_pinuse(q, psize, tn);
+		insert_chunk(m, q, psize);
+	}
+
+}
+
+static void* sys_alloc(malloc_state* m, size_t nb)
+{
+	char* tbase = MFAIL;
+	size_t tsize = 0;
+	unsigned int mmap_flag = 0;
+
+	init_mparams();
+
+	if (use_mmap(m) && nb >= mparams.mmap_threshold)
+	{
+		void* mem = mmap_alloc(m, nb);
+		if (mem != 0)
+			return mem;
+	}
+
+	if (MORECORE_CONTIGUOUS && !use_noncontiguous(m))
+	{
+		char* br = MFAIL;
+		malloc_segment* ss = (m->top == 0)? 0 : segment_holding(m, (char*)m->top);
+		size_t asize = 0;
+
+		if (ss == 0)
+		{
+			char* base = (char*)CALL_MORECORE(0);
+			if (base != MFAIL)
+			{
+				asize = granularity_align(nb + TOP_FOOT_SIZE + SIZE_T_ONE);
+
+				if (!is_page_aligned(base))
+				{
+					asize += (page_align((size_t)base) - (size_t)base);
+				}
+
+				if (asize < HALF_MAX_SIZE_T &&
+					(br = (char*)(CALL_MORECORE(asize))) == base)
+				{
+					tbase = base;
+					tsize = asize;
+				}
+			}
+		}
+		else
+		{
+
+			asize = granularity_align(nb - m->topsize + TOP_FOOT_SIZE + SIZE_T_ONE);
+
+			if (asize < HALF_MAX_SIZE_T &&
+				(br = (char*)(CALL_MORECORE(asize))) == ss->base+ss->size)
+			{
+				tbase = br;
+				tsize = asize;
+			}
+		}
+
+		if (tbase == MFAIL)
+		{
+			if (br != MFAIL)
+			{
+				if (asize < HALF_MAX_SIZE_T &&
+					asize < nb + TOP_FOOT_SIZE + SIZE_T_ONE)
+				{
+					size_t esize = granularity_align(nb + TOP_FOOT_SIZE + SIZE_T_ONE - asize);
+					if (esize < HALF_MAX_SIZE_T)
+					{
+						char* end = (char*)CALL_MORECORE(esize);
+						if (end != MFAIL)
+							asize += esize;
+						else
+						{
+							CALL_MORECORE(-asize);
+							br = MFAIL;
+						}
+					}
+				}
+			}
+			if (br != MFAIL)
+			{
+				tbase = br;
+				tsize = asize;
+			}
+			else
+				disable_contiguous(m);
+		}
+
+	}
+
+	if (HAVE_MMAP && tbase == MFAIL)
+	{
+		size_t req = nb + TOP_FOOT_SIZE + SIZE_T_ONE;
+		size_t rsize = granularity_align(req);
+		if (rsize > nb)
+		{
+			char* mp = (char*)(audio_mmap(rsize));
+			if (mp != MFAIL)
+			{
+				tbase = mp;
+				tsize = rsize;
+				mmap_flag = IS_MMAPPED_BIT;
+			}
+		}
+	}
+
+	if (HAVE_MORECORE && tbase == MFAIL)
+	{
+		size_t asize = granularity_align(nb + TOP_FOOT_SIZE + SIZE_T_ONE);
+		if (asize < HALF_MAX_SIZE_T)
+		{
+			char* br = MFAIL;
+			char* end = MFAIL;
+
+			br = (char*)(CALL_MORECORE(asize));
+			end = (char*)(CALL_MORECORE(0));
+
+			if (br != MFAIL && end != MFAIL && br < end)
+			{
+				size_t ssize = end - br;
+				if (ssize > nb + TOP_FOOT_SIZE)
+				{
+					tbase = br;
+					tsize = ssize;
+				}
+			}
+		}
+	}
+
+	if (tbase != MFAIL)
+	{
+
+		if ((m->footprint += tsize) > m->max_footprint)
+			m->max_footprint = m->footprint;
+
+		if (!is_initialized(m))
+		{
+			m->seg.base = m->least_addr = tbase;
+			m->seg.size = tsize;
+			m->seg.sflags = mmap_flag;
+			m->magic = mparams.magic;
+			init_bins(m);
+			if (is_global(m))
+				init_top(m, (mchunkptr)tbase, tsize - TOP_FOOT_SIZE);
+			else
+			{
+
+				mchunkptr mn = next_chunk(mem2chunk(m));
+				init_top(m, mn, (size_t)((tbase + tsize) - (char*)mn) -TOP_FOOT_SIZE);
+			}
+		}
+
+		else
+		{
+
+			malloc_segment* sp = &m->seg;
+			while (sp != 0 && tbase != sp->base + sp->size)
+				sp = sp->next;
+			if (sp != 0 &&
+				!is_extern_segment(sp) &&
+				(sp->sflags & IS_MMAPPED_BIT) == mmap_flag &&
+				segment_holds(sp, m->top))
+			{
+				sp->size += tsize;
+				init_top(m, m->top, m->topsize + tsize);
+			}
+			else
+			{
+				if (tbase < m->least_addr)
+					m->least_addr = tbase;
+				sp = &m->seg;
+				while (sp != 0 && sp->base != tbase + tsize)
+					sp = sp->next;
+				if (sp != 0 &&
+					!is_extern_segment(sp) &&
+					(sp->sflags & IS_MMAPPED_BIT) == mmap_flag)
+				{
+					char* oldbase = sp->base;
+					sp->base = tbase;
+					sp->size += tsize;
+					return prepend_alloc(m, tbase, oldbase, nb);
+				}
+				else
+					add_segment(m, tbase, tsize, mmap_flag);
+			}
+		}
+
+		if (nb < m->topsize)
+		{
+			size_t rsize = m->topsize -= nb;
+			mchunkptr p = m->top;
+			mchunkptr r = m->top = chunk_plus_offset(p, nb);
+			r->head = rsize | PINUSE_BIT;
+			set_inuse(m, p, nb);
+
+			return chunk2mem(p);
+		}
+	}
+
+	MALLOC_FAILURE_ACTION;
+	return 0;
+}
+
+static size_t release_unused_segments(malloc_state* m)
+{
+	size_t released = 0;
+	malloc_segment* pred = &m->seg;
+	malloc_segment* sp = pred->next;
+	while (sp != 0)
+	{
+		char* base = sp->base;
+		size_t size = sp->size;
+		malloc_segment* next = sp->next;
+		if (is_mmapped_segment(sp) && !is_extern_segment(sp))
+		{
+			malloc_chunk* p = align_as_chunk(base);
+			size_t psize = chunksize(p);
+			if (!cinuse(p) && (char*)p + psize >= base + size - TOP_FOOT_SIZE)
+			{
+				malloc_tree_chunk* tp = (malloc_tree_chunk*)p;
+				if (p == m->dv)
+				{
+					m->dv = 0;
+					m->dvsize = 0;
+				}
+				else
+				{
+					unlink_large_chunk(m, tp);
+				}
+				if (audio_munmap(base, size) == 0)
+				{
+					released += size;
+					m->footprint -= size;
+					sp = pred;
+					sp->next = next;
+				}
+				else
+				{
+					insert_large_chunk(m, tp, psize);
+				}
+			}
+		}
+		pred = sp;
+		sp = next;
+	}
+	return released;
+}
+
+static int sys_trim(malloc_state* m, size_t pad)
+{
+	size_t released = 0;
+	if (pad < MAX_REQUEST && is_initialized(m))
+	{
+		pad += TOP_FOOT_SIZE;
+		if (m->topsize > pad)
+		{
+			size_t unit = mparams.granularity;
+			size_t extra = ((m->topsize - pad + unit - 1) / unit - 1) * unit;
+			malloc_segment* sp = segment_holding(m, (char*)m->top);
+			if (!is_extern_segment(sp))
+			{
+				if (is_mmapped_segment(sp))
+				{
+					if (HAVE_MMAP && sp->size >= extra && !has_segment_link(m, sp))
+					{
+						size_t newsize = sp->size - extra;
+						if (CALL_MREMAP(sp->base, sp->size, newsize, 0) != MFAIL ||
+							audio_munmap(sp->base + newsize, extra) == 0)
+							released = extra;
+					}
+				}
+				else if (HAVE_MORECORE)
+				{
+					if (extra >= HALF_MAX_SIZE_T - 1)
+						extra = HALF_MAX_SIZE_T - unit;
+					{
+						char* old_br = CALL_MORECORE(0);
+						if (old_br == sp->base + sp->size)
+						{
+							char* rel_br = CALL_MORECORE(-extra);
+							char* new_br = CALL_MORECORE(0);
+							if (rel_br != MFAIL && new_br < old_br)
+								released = old_br - new_br;
+						}
+					}
+				}
+			}
+			if (released != 0)
+			{
+				sp->size -= released;
+				m->footprint -= released;
+				init_top(m, m->top, m->topsize - released);
+			}
+		}
+		if (HAVE_MMAP)
+			released += release_unused_segments(m);
+		if (released == 0)
+			m->trim_check = MAX_SIZE_T;
+	}
+	return released != 0;
+}
+
+static void* tmalloc_large(malloc_state* m, size_t nb)
+{
+	malloc_tree_chunk* v = 0;
+	size_t rsize = -nb;
+	malloc_tree_chunk* t;
+	unsigned int idx;
+	compute_tree_index(nb, idx);
+
+	if ((t = *treebin_at(m, idx)) != 0)
+	{
+
+		size_t sizebits = nb << leftshift_for_tree_index(idx);
+		malloc_tree_chunk* rst = 0;
+		for (;;)
+		{
+			malloc_tree_chunk* rt;
+			size_t trem = chunksize(t) - nb;
+			if (trem < rsize)
+			{
+				v = t;
+				if ((rsize = trem) == 0)
+					break;
+			}
+			rt = t->child[1];
+			t = t->child[(sizebits >> (SIZE_T_BITSIZE-SIZE_T_ONE)) & 1];
+			if (rt != 0 && rt != t)
+				rst = rt;
+			if (t == 0)
+			{
+				t = rst;
+				break;
+			}
+			sizebits <<= 1;
+		}
+	}
+
+	if (t == 0 && v == 0)
+	{
+		unsigned int leftbits = left_bits(idx2bit(idx)) & m->treemap;
+		if (leftbits != 0)
+		{
+			unsigned int i;
+			unsigned int leastbit = least_bit(leftbits);
+			compute_bit2idx(leastbit, i);
+			t = *treebin_at(m, i);
+		}
+	}
+
+	while (t != 0)
+	{
+		size_t trem = chunksize(t) - nb;
+		if (trem < rsize)
+		{
+			rsize = trem;
+			v = t;
+		}
+		t = leftmost_child(t);
+	}
+
+	if (v != 0 && rsize < (size_t)(m->dvsize - nb))
+	{
+		if (ok_address(m, v))
+		{
+			mchunkptr r = chunk_plus_offset(v, nb);
+
+			if (ok_next(v, r))
+			{
+				unlink_large_chunk(m, v);
+				if (rsize < MIN_CHUNK_SIZE)
+				{
+					set_inuse_and_pinuse(m, v, (rsize + nb));
+				}
+				else
+				{
+					set_inuse(m, v, nb);
+					set_size_and_pinuse_of_free_chunk(r, rsize);
+					insert_chunk(m, r, rsize);
+				}
+				return chunk2mem(v);
+			}
+		}
+		CORRUPTION_ERROR_ACTION(m);
+	}
+	return 0;
+}
+
+static void* tmalloc_small(malloc_state* m, size_t nb)
+{
+	malloc_tree_chunk* t, *v;
+	size_t rsize;
+	unsigned int i;
+	unsigned int leastbit = least_bit(m->treemap);
+	compute_bit2idx(leastbit, i);
+
+	v = t = *treebin_at(m, i);
+	rsize = chunksize(t) - nb;
+
+	while ((t = leftmost_child(t)) != 0)
+	{
+		size_t trem = chunksize(t) - nb;
+		if (trem < rsize)
+		{
+			rsize = trem;
+			v = t;
+		}
+	}
+
+	if (ok_address(m, v))
+	{
+		mchunkptr r = chunk_plus_offset(v, nb);
+
+		if (ok_next(v, r))
+		{
+			unlink_large_chunk(m, v);
+			if (rsize < MIN_CHUNK_SIZE)
+			{
+				set_inuse_and_pinuse(m, v, (rsize + nb));
+			}
+			else
+			{
+				set_inuse(m, v, nb);
+				set_size_and_pinuse_of_free_chunk(r, rsize);
+				replace_dv(m, r, rsize);
+			}
+			return chunk2mem(v);
+		}
+	}
+
+	CORRUPTION_ERROR_ACTION(m);
+	return 0;
+}
 
 static void* internal_realloc(malloc_state* m, void* oldmem, size_t bytes) // FUNCTION: SHH 0x10c7b510 static internal_realloc
 {
@@ -4807,19 +5662,135 @@ size_t destroy_mspace(void* msp) // FUNCTION: SHH 0x10c775f0
 	return freed;
 }
 
-// void* dl_mspace_malloc(void* msp, size_t bytes) // STUB: SHH 0x10c776b0
-// Small-bin, tree-bin and system-allocation paths still need reconstruction.
+void* dl_mspace_malloc(void* msp, size_t bytes) // STUB: SHH 0x10c776b0
+{
+	malloc_state* ms = (malloc_state*)msp;
+	if (!ok_magic(ms))
+	{
+		USAGE_ERROR_ACTION(ms,ms);
+		return 0;
+	}
+	if (!PREACTION(ms))
+	{
+		void* mem;
+		size_t nb;
+		if (bytes <= MAX_SMALL_REQUEST)
+		{
+			unsigned int idx;
+			unsigned int smallbits;
+			nb = (bytes < MIN_REQUEST)? MIN_CHUNK_SIZE : pad_request(bytes);
+			idx = small_index(nb);
+			smallbits = ms->smallmap >> idx;
+
+			if ((smallbits & 0x3U) != 0)
+			{
+				mchunkptr b, p;
+				idx += ~smallbits & 1;
+				b = smallbin_at(ms, idx);
+				p = b->fd;
+
+				unlink_first_small_chunk(ms, b, p, idx);
+				set_inuse_and_pinuse(ms, p, small_index2size(idx));
+				mem = chunk2mem(p);
+
+				goto postaction;
+			}
+
+			else if (nb > ms->dvsize)
+			{
+				if (smallbits != 0)
+				{
+					mchunkptr b, p, r;
+					size_t rsize;
+					unsigned int i;
+					unsigned int leftbits = (smallbits << idx) & left_bits(idx2bit(idx));
+					unsigned int leastbit = least_bit(leftbits);
+					compute_bit2idx(leastbit, i);
+					b = smallbin_at(ms, i);
+					p = b->fd;
+
+					unlink_first_small_chunk(ms, b, p, i);
+					rsize = small_index2size(i) - nb;
+
+					if (SIZE_T_SIZE != 4 && rsize < MIN_CHUNK_SIZE)
+					{
+						set_inuse_and_pinuse(ms, p, small_index2size(i));
+					}
+					else
+					{
+						set_inuse(ms, p, nb);
+						r = chunk_plus_offset(p, nb);
+						set_size_and_pinuse_of_free_chunk(r, rsize);
+						replace_dv(ms, r, rsize);
+					}
+					mem = chunk2mem(p);
 
+					goto postaction;
+				}
 
+				else if (ms->treemap != 0 && (mem = tmalloc_small(ms, nb)) != 0)
+				{
 
+					goto postaction;
+				}
+			}
+		}
+		else if (bytes >= MAX_REQUEST)
+			nb = MAX_SIZE_T;
+		else
+		{
+			nb = pad_request(bytes);
+			if (ms->treemap != 0 && (mem = tmalloc_large(ms, nb)) != 0)
+			{
 
+				goto postaction;
+			}
+		}
 
+		if (nb <= ms->dvsize)
+		{
+			size_t rsize = ms->dvsize - nb;
+			mchunkptr p = ms->dv;
+			if (rsize >= MIN_CHUNK_SIZE)
+			{
+				mchunkptr r = ms->dv = chunk_plus_offset(p, nb);
+				ms->dvsize = rsize;
+				set_size_and_pinuse_of_free_chunk(r, rsize);
+				set_inuse(ms, p, nb);
+			}
+			else
+			{
+				size_t dvs = ms->dvsize;
+				ms->dvsize = 0;
+				ms->dv = 0;
+				set_inuse_and_pinuse(ms, p, dvs);
+			}
+			mem = chunk2mem(p);
 
+			goto postaction;
+		}
 
+		else if (nb < ms->topsize)
+		{
+			size_t rsize = ms->topsize -= nb;
+			mchunkptr p = ms->top;
+			mchunkptr r = ms->top = chunk_plus_offset(p, nb);
+			r->head = rsize | PINUSE_BIT;
+			set_inuse(ms, p, nb);
+			mem = chunk2mem(p);
 
+			goto postaction;
+		}
 
+		mem = sys_alloc(ms, nb);
 
+	postaction:
+		POSTACTION(ms);
+		return mem;
+	}
 
+	return 0;
+}
 
 
 
@@ -4953,8 +5924,128 @@ size_t destroy_mspace(void* msp) // FUNCTION: SHH 0x10c775f0
 
 
 
-// void dl_mspace_free(void* msp, void* mem) // STUB: SHH 0x10c79fd0
-// Chunk coalescing and bin unlinking still need reconstruction.
+
+
+
+
+
+
+
+
+
+
+
+void dl_mspace_free(void* msp, void* mem) // FUNCTION: SHH 0x10c79fd0
+{
+	if (mem != 0)
+	{
+		malloc_chunk* p = mem2chunk(mem);
+		malloc_state* fm = get_mstate_for(p);
+		if (!ok_magic(fm))
+		{
+			USAGE_ERROR_ACTION(fm, p);
+			return;
+		}
+		if (!PREACTION(fm))
+		{
+			if (ok_address(fm, p) && cinuse(p))
+			{
+				size_t psize = chunksize(p);
+				malloc_chunk* next = chunk_plus_offset(p, psize);
+				if (!pinuse(p))
+				{
+					size_t prevsize = p->prev_foot;
+					if (prevsize & IS_MMAPPED_BIT)
+					{
+						prevsize &= ~IS_MMAPPED_BIT;
+						psize += prevsize + MMAP_FOOT_PAD;
+						if (audio_munmap((char*)p - prevsize, psize) == 0)
+							fm->footprint -= psize;
+						return;
+					}
+					else
+					{
+						malloc_chunk* prev = (malloc_chunk*)((char*)p - prevsize);
+						psize += prevsize;
+						p = prev;
+						if (ok_address(fm, prev))
+						{
+							if (p != fm->dv)
+							{
+								unlink_chunk(fm, p, prevsize);
+							}
+							else if ((next->head & INUSE_BITS) == INUSE_BITS)
+							{
+								fm->dvsize = psize;
+								set_free_with_pinuse(p, psize, next);
+								return;
+							}
+						}
+						else
+							goto error;
+					}
+				}
+
+				if (p < next && pinuse(next))
+				{
+					if (!cinuse(next))
+					{
+						if (next == fm->top)
+						{
+							size_t tsize = fm->topsize += psize;
+							fm->top = p;
+							p->head = tsize | PINUSE_BIT;
+							if (p == fm->dv)
+							{
+								fm->dv = 0;
+								fm->dvsize = 0;
+							}
+							if (tsize > fm->trim_check)
+								sys_trim(fm, 0);
+							return;
+						}
+						else if (next == fm->dv)
+						{
+							size_t dsize = fm->dvsize += psize;
+							fm->dv = p;
+							set_size_and_pinuse_of_free_chunk(p, dsize);
+							return;
+						}
+						else
+						{
+							size_t nsize = chunksize(next);
+							psize += nsize;
+							unlink_chunk(fm, next, nsize);
+							set_size_and_pinuse_of_free_chunk(p, psize);
+							if (p == fm->dv)
+							{
+								fm->dvsize = psize;
+								return;
+							}
+						}
+					}
+					else
+					{
+						set_free_with_pinuse(p, psize, next);
+					}
+
+					if (is_small(psize))
+						insert_small_chunk(fm, p, psize)
+					else
+					{
+						malloc_tree_chunk* tp = (malloc_tree_chunk*)p;
+						insert_large_chunk(fm, tp, psize);
+					}
+					POSTACTION(fm);
+					return;
+				}
+			}
+
+error:
+			USAGE_ERROR_ACTION(fm, p);
+		}
+	}
+}
 
 
 
@@ -5195,8 +6286,22 @@ void** dl_mspace_independent_comalloc(void* msp, size_t n_elements, size_t* size
 
 
 
-// int dl_mspace_trim(void* msp, unsigned int pad) // STUB: SHH 0x10c7bfe0
-// The segment release and top trimming paths in sys_trim are unresolved.
+int dl_mspace_trim(void* msp, size_t pad) // FUNCTION: SHH 0x10c7bfe0
+{
+	int result = 0;
+	malloc_state* ms = (malloc_state*)msp;
+	if (ok_magic(ms))
+	{
+		if (!PREACTION(ms))
+		{
+			result = sys_trim(ms, pad);
+			POSTACTION(ms);
+		}
+	}
+	else
+		USAGE_ERROR_ACTION(ms, ms);
+	return result;
+}
 
 
 
