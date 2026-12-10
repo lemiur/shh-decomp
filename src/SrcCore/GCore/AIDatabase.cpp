@@ -172,7 +172,7 @@ TAIDatabaseMgr::TAIDatabaseMgr() // FUNCTION: SHH 0x1062adb0
 
 }
 
-TAIDatabaseMgr::~TAIDatabaseMgr() // STUB: SHH 0x1062b0a0 // Retail places the inlined THash destructor temporaries in different slots.
+TAIDatabaseMgr::~TAIDatabaseMgr() // FUNCTION: SHH 0x1062b0a0
 {
 
 
