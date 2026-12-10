@@ -11300,10 +11300,10 @@ void IInteractiveMesh::FinishFailed() // FUNCTION: SHH 0x103bff90
 
 
 
-void IInteractiveMesh::HandleFailedRequirements() // STUB: SHH 0x103c0840
+void IInteractiveMesh::HandleFailedRequirements() // STUB: SHH 0x103c0840 // The retail frame is four bytes smaller.
 {
-	ICharacter* pChar = (ICharacter*)TGO::GetObject(m_characterID, false);
-	if (!pChar)
+	ICharacter* pCharacter = (ICharacter*)TGO::GetObject(m_characterID, false);
+	if (!pCharacter)
 		return;
 
 	for (unsigned int i = 0, numi = m_dpRequirements.Length(); i < numi; ++i)
@@ -11312,35 +11312,35 @@ void IInteractiveMesh::HandleFailedRequirements() // STUB: SHH 0x103c0840
 		if ((req.m_idsStateName == TIDStringLiteral("Any") || req.m_idsStateName == m_idsState) &&
 			(req.m_idsAttachmentName == TIDStringLiteral("Any") || m_pInteractiveAttachment->m_dAttachmentName.Contains(req.m_idsAttachmentName)))
 		{
-			if ((req.m_bOnlyGiveToPlayer && pChar == TGO::GetPlayer()) || !req.m_bOnlyGiveToPlayer)
+			if ((req.m_bOnlyGiveToPlayer && pCharacter == TGO::GetPlayer()) || !req.m_bOnlyGiveToPlayer)
 			{
-				for (unsigned int j = 0, numj = req.m_dSucessItem.Length(); j < numj; ++j) // R36: original iterates m_dSucessItem in HandleFailedRequirements
+				for (unsigned int i = 0, numi = req.m_dFailedItem.Length(); i < numi; ++i) // R36: the original counts failed items but indexes the success list.
 				{
-					TInteractiveItem& item = req.m_dSucessItem[j];
-					for (unsigned int k = 0, numk = item.m_dpSpecificItem.Length(); k < numk; ++k)
+					TInteractiveItem& item = req.m_dSucessItem[i];
+					for (unsigned int j = 0, numj = item.m_dpSpecificItem.Length(); j < numj; ++j)
 					{
-						if (item.m_dpSpecificItem[k])
-							pChar->Inventory()->Pack(item.m_dpSpecificItem[k]);
+						if (item.m_dpSpecificItem[j])
+							pCharacter->Inventory()->Pack(item.m_dpSpecificItem[j]);
 					}
-					for (unsigned int k = 0, numk = item.m_dItemType.Length(); k < numk; ++k)
+					for (unsigned int j = 0, numj = item.m_dItemType.Length(); j < numj; ++j)
 					{
-						if (item.m_dItemType[k] != TTypeInfoPrim())
+						if (item.m_dItemType[j] != TTypeInfoPrim())
 						{
-							IPickup* pPickup = (IPickup*)TGO::Object_Spawn(item.m_dItemType[k], 0, m4Identity);
-							if (pPickup)
-								pChar->Inventory()->Pack(pPickup);
+							IPickup* pPickupNew = (IPickup*)TGO::Object_Spawn(item.m_dItemType[j], 0, m4Identity);
+							if (pPickupNew)
+								pCharacter->Inventory()->Pack(pPickupNew);
 						}
 					}
-					for (unsigned int k = 0, numk = item.m_dWeaponName.Length(); k < numk; ++k)
+					for (unsigned int j = 0, numj = item.m_dWeaponName.Length(); j < numj; ++j)
 					{
-						if (!item.m_dWeaponName[k].IsEmpty())
+						if (!item.m_dWeaponName[j].IsEmpty())
 						{
-							TWeaponManager* pWeapMan = TWeaponManager::GetInstance();
-							if (pWeapMan)
+							TWeaponManager* pWeaponManager = TWeaponManager::GetInstance();
+							if (pWeaponManager)
 							{
-								IWeapon* pWeap = pWeapMan->GetWeaponClone(pWeapMan->GetWeaponID(item.m_dWeaponName[k].GetBufPtr()));
-								if (pWeap)
-									pChar->Inventory()->Pack((IPickup*)pWeap);
+								IWeapon* pWeaponNew = pWeaponManager->GetWeaponClone(pWeaponManager->GetWeaponID(item.m_dWeaponName[j].GetBufPtr()));
+								if (pWeaponNew)
+									pCharacter->Inventory()->Pack((IPickup*)pWeaponNew);
 							}
 						}
 					}
@@ -11351,11 +11351,11 @@ void IInteractiveMesh::HandleFailedRequirements() // STUB: SHH 0x103c0840
 
 			if (req.m_heldItem.m_bDestroyAfterFailedAttempt)
 			{
-				IPickup* pHeld = pChar->Inventory()->HeldItem();
-				if (pHeld)
+				IPickup* pHeldItem = pCharacter->Inventory()->HeldItem();
+				if (pHeldItem)
 				{
-					pChar->Inventory()->QuickPack();
-					pChar->Inventory()->PickupDeleted(pHeld);
+					pCharacter->Inventory()->QuickPack();
+					pCharacter->Inventory()->PickupDeleted(pHeldItem);
 				}
 			}
 			if (req.m_heldItem.m_bRemoveRequirementAfterFailedAttempt)
@@ -11365,41 +11365,41 @@ void IInteractiveMesh::HandleFailedRequirements() // STUB: SHH 0x103c0840
 				req.m_heldItem.m_dWeaponName.Clear();
 			}
 
-			for (int j = req.m_requiredInventoryItems.Length() - 1; j > -1; --j)
+			for (int i = req.m_requiredInventoryItems.Length() - 1; i > -1; --i)
 			{
-				TInteractiveRequiredItem& item = req.m_requiredInventoryItems[j];
+				TInteractiveRequiredItem& item = req.m_requiredInventoryItems[i];
 				if (item.m_bDestroyAfterFailedAttempt)
 				{
-					for (unsigned int k = 0, numk = item.m_dpSpecificItem.Length(); k < numk; ++k)
+					for (unsigned int j = 0, numj = item.m_dpSpecificItem.Length(); j < numj; ++j)
 					{
-						if (item.m_dpSpecificItem[k])
-							pChar->Inventory()->PickupDeleted(item.m_dpSpecificItem[k]);
+						if (item.m_dpSpecificItem[j])
+							pCharacter->Inventory()->PickupDeleted(item.m_dpSpecificItem[j]);
 					}
-					for (unsigned int k = 0, numk = item.m_dItemType.Length(); k < numk; ++k)
+					for (unsigned int j = 0, numj = item.m_dItemType.Length(); j < numj; ++j)
 					{
-						if (item.m_dItemType[j] != TTypeInfoPrim()) // R36: original indexes by outer loop j instead of k
+						if (item.m_dItemType[i] != TTypeInfoPrim()) // R36: original indexes by outer loop i instead of j
 						{
-							const TArray<IPickup*>& dItems = pChar->Inventory()->Items();
-							for (unsigned int m = 0, numm = dItems.Length(); m < numm; ++m)
+							const TArray<IPickup*>& dInventory = pCharacter->Inventory()->Items();
+							for (unsigned int k = 0, numk = dInventory.Length(); k < numk; ++k)
 							{
-								if (dItems[m]->IsTypeOf(item.m_dItemType[k]))
+								if (dInventory[k]->IsTypeOf(item.m_dItemType[j]))
 								{
-									pChar->Inventory()->PickupDeleted(dItems[m]);
-									m = numm;
+									pCharacter->Inventory()->PickupDeleted(dInventory[k]);
+									k = numk;
 								}
 							}
 						}
 					}
 				}
 				if (item.m_bRemoveRequirementAfterFailedAttempt)
-					req.m_requiredInventoryItems.Remove(j);
+					req.m_requiredInventoryItems.Remove(i);
 			}
 		}
 
 		if (req.m_bEquipLastHeldItem && m_lastHeldItemID != -1)
 		{
 			m_heldItemID = m_lastHeldItemID;
-			pChar->Event_IMSEquip();
+			pCharacter->Event_IMSEquip();
 		}
 	}
 }

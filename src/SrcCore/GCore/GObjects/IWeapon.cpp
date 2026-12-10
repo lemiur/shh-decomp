@@ -896,7 +896,7 @@ int IWeapon::HasActionAvailable(const int actionToFulfill, void* actionData) // 
 }
 
 
-bool IWeapon::Init() // STUB: SHH 0x1043bdf0 // 3054/3054 (90.2%): retail reserves 0xc0 unused bytes at XML_Deserialize (-0xd0..-0x18c), frame 0x260 vs 0x1b8.
+bool IWeapon::Init() // STUB: SHH 0x1043bdf0 // Retail reserves more frame space for the declined XML_Deserialize call.
 {
 	Mem_PushCategory("Weapons", MEMORYGROUP_PROGRAMMING);
 	TString path("gameinfo\\weapons\\%s", *m_fileName);
@@ -932,7 +932,7 @@ bool IWeapon::Init() // STUB: SHH 0x1043bdf0 // 3054/3054 (90.2%): retail reserv
 			Mem_PopCategory("WeaponAnimation");
 
 			if (!m_animations[idx].m_animationHandle.IsPtrValid())
-				Warning(WARNING_Scripting, TString("Missing animation %s for Mesh Sequence %s", *m_animations[idx].m_animationName.ToString(), m_pMesh->m_pModel->GetName()));
+				Warning(WARNING_Scripting, TString("Missing animation %s for Mesh %s", *m_animations[idx].m_animationName.ToString(), m_pMesh->m_pModel->GetName()));
 		}
 	}
 

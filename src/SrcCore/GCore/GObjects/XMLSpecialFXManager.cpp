@@ -1,15 +1,15 @@
 #include <RndCamera.hpp>
+#include <Slayer\standard\TXMLPropertyFormatter.h>
 #include "XMLSpecialFXManager.h"
 #include <XMLSpecialFXStateManager.hpp>
 #include "InstanceManager.h"
-#include "XMLDataLoader.h"
+#include "XMLDataLoader.hpp"
 #include "StdMemory.h"
 #include "StdFileName.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../../Slayer/StdGlobal/StdGlobalResource.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
-static const char* s_effectNames[XML_SFX_COUNT] =
-{
+static const char* s_effectNames[XML_SFX_COUNT] = {
 	"SFX_DepthOfField", "SFX_Fog", "SFX_WeatherTextures", "SFX_WeatherRain", "SFX_WeatherSnow",
 	"SFX_WeatherFog", "SFX_WeatherParticleFog", "SFX_CinemaFilterTint", "SFX_CinemaFilterBrightness", "SFX_CinemaFilterToneMap",
 	"SFX_CinemaFilterBloom", "SFX_CinemaFilterGrain", "SFX_CinemaFilterDepthOfField", "SFX_MotionBlur", "SFX_HeatHaze"
@@ -25,7 +25,7 @@ XMLSpecialFXType GetEffectEnumeration(const char* pEffectTypeName) // FUNCTION: 
 
 	return XML_SFX_NONE;
 }
-
+// include: c:\slayer\PC
 int GetEffectsGroup(const char* pLabel, const TXMLEffectsGroupManager& groupManger) // FUNCTION: SHH 0x10818130
 {
 
@@ -620,7 +620,7 @@ template TTypeInfoPrim TScriptDefTemplate<TXMLSpecialFXManager>::GetTypeInfo();
 // FUNCTION: SHH 0x108269a0 ?CreateDefaultInstance@?$TScriptDefTemplate@UTXMLSpecialFXManager@@@@MAEPAUIInstance@@XZ
 template IInstance* TScriptDefTemplate<TXMLSpecialFXManager>::CreateDefaultInstance();
 // FUNCTION: SHH 0x10826b40
-// STUB: SHH 0x10819fb0 static ValidateName
+// FUNCTION: SHH 0x10819fb0 static ValidateName
 // FUNCTION: SHH 0x1081ab40 ??1TDepthOfFieldFX@@UAE@XZ
 // FUNCTION: SHH 0x1081ac80 ??_GTXMLSpecialFXManager@@UAEPAXI@Z
 // FUNCTION: SHH 0x1081ad20 ?Init@?$TPersistentData@UTXMLStateManager@@@@SA_NXZ
