@@ -1,4 +1,5 @@
 #include "StdDynArray.hpp"
+#include <Slayer\standard\TXMLPropertyFormatter.h>
 #include <Slayer\standard\TPropertySystem.h>
 #include "ICustomText.h"
 #include "InstanceManager.h"
@@ -16,7 +17,6 @@ TArray<const char*> g_FontNameMessages;
 #include "../../GMesh/GMAttachment.h"
 #include "StdTimer.h"
 #include "XMLDataLoader.hpp"
-
 INSTANCE_IMPLEMENT(ICustomTextManager, IEntity) // FUNCTION: SHH 0x10284970 // FUNCTION: SHH 0x10284980 // FUNCTION: SHH 0x10284990 // FUNCTION: SHH 0x102849a0 // FUNCTION: SHH 0x102849b0
 #include "../../../Slayer/Engine/eGraphics/Geometry/RndIMM.h"
 
@@ -845,7 +845,7 @@ void ICustomTextManager::CleanupSingleton() // FUNCTION: SHH 0x10287470
 	}
 	g_FontNameMessages.Clear();
 }
-void ICustomTextManager::LoadFontData() // STUB: SHH 0x10287540 // Body reconstructed, but retail map extent merges a trailing static XML-name assert helper at 0x102879a0 (290B) into LoadFontData's 1411B range.
+void ICustomTextManager::LoadFontData() // STUB: SHH 0x10287540 // The retail map extent includes the adjacent ValidateName static.
 {
 	if (!m_fonts.IsEmpty())
 		return;
@@ -1318,3 +1318,5 @@ template void opt::UninitializedCopy<TCustomText*, TCustomText*>(TCustomText*, T
 // FUNCTION: SHH 0x10293750 ??$MoveOpt@PAUTCustomText@@PAU1@@detail@opt@@YAXPAUTCustomText@@00U?$IsPODTag@$0A@@01@@Z // Frame is 0x10 smaller than retail (TCustomText copy ctor declined inline).
 template void opt::detail::MoveOpt<TCustomText*, TCustomText*>(TCustomText*, TCustomText*, TCustomText*, opt::detail::IsPODTag<false>);
 // FUNCTION: SHH 0x10288790 ?BreakStrip@TRndImmStreamAPI@@QAEXXZ
+
+// FUNCTION: SHH 0x102879a0 static ValidateName

@@ -85,10 +85,10 @@ struct TXMLEffectsGroupManager
 	{
 		m_effectsGroup.Clear();
 	}
-	~TXMLEffectsGroupManager() // STUB: SHH 0x1035e950
+	~TXMLEffectsGroupManager() // STUB: SHH 0x1035e950 // Retail reserves another 16 bytes for the declined Clear call.
 	{
 		for (int i = 0; i < m_effectsGroup.Length(); ++i)
-			delete m_effectsGroup.At(i);
+			delete m_effectsGroup[i];
 		m_effectsGroup.Clear();
 	}
 

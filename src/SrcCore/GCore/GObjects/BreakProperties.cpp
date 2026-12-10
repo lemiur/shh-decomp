@@ -188,9 +188,9 @@ void TMultiStageBreakChunkTrait::Break(const TGDamage& damage) // FUNCTION: SHH 
 
 
 
-
-
-void TMultiStageBreakChunkTrait::TakeDamage(const TGDamage& damage) // STUB: SHH 0x104fd480 // StdMathVector.h TVector::Normal() inlines here instead of retail out-of-line call.
+static const float s_outwardForceMin = 300.0f;
+static const float s_outwardForceMax = 600.0f;
+void TMultiStageBreakChunkTrait::TakeDamage(const TGDamage& damage) // FUNCTION: SHH 0x104fd480
 {	if (damage.m_physicsRep)
 	{
 		for (int i = 0; i < m_chunks.Length(); ++i)
@@ -204,9 +204,11 @@ void TMultiStageBreakChunkTrait::TakeDamage(const TGDamage& damage) // STUB: SHH
 					m_chunks[i]->GetPhysicsRep()->SetMotionType(physics::TRigidBodyProps::Dynamic);
 					if (m_applyOutwardVelocity)
 					{
-						TVector outward = damage.vImpactPoint - TVector(m_pParent->Mtx_GetWorld().rl);
+						TVector origin = m_pParent->Mtx_GetWorld().rl;
+						TVector outward = damage.vImpactPoint - origin;
 						outward.y = 0.0f;
-						outward = outward.Normal() * TGO::RandInRange(300.0f, 600.0f);
+						float force = TGO::RandInRange(s_outwardForceMin, s_outwardForceMax);
+						outward = outward.Normal() * force;
 						m_chunks[i]->GetPhysicsRep()->ApplyLinearImpulse(outward);
 					}
 					else
@@ -218,8 +220,6 @@ void TMultiStageBreakChunkTrait::TakeDamage(const TGDamage& damage) // STUB: SHH
 		}
 	}
 }
-
-
 void TMultiStageBreakChunkTrait::SlayEd_QueryDrawInfo(IMesh* mesh, TArray<TInstRenderData*>& renderList) // FUNCTION: SHH 0x104fd750
 {	for (int i = 0; i < m_meshTemplates.Length(); ++i)
 	{
