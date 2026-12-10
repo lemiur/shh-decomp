@@ -141,6 +141,8 @@ private:
 	static unsigned int s_maxSortingNodes;
 	void AddLightBatch(TRndLightBatchMeshAssociation* pNewBatch)
 	{
+		pNewBatch->m_refCounter = 1;
+		pNewBatch->Init();
 		*m_ppLightBatches = pNewBatch;
 		m_ppLightBatches = &pNewBatch->m_pNext;
 	}
