@@ -201,7 +201,7 @@ int TFileName::GetRootLength() // FUNCTION: SHH 0x100b6d00
 	return IStandard->base.GetRootLength();
 }
 
-bool TFileName::RootParent() // STUB: SHH 0x100b6d10 (97%: the EH states and slots of the two Log temporaries are swapped)
+bool TFileName::RootParent() // FUNCTION: SHH 0x100b6d10
 {
 	bool restore = false;
 	int len = GetRootLength();
@@ -219,19 +219,19 @@ bool TFileName::RootParent() // STUB: SHH 0x100b6d10 (97%: the EH states and slo
 	}
 
 	char* p = StrRChr(tmpRoot, '\\');
-	if (p)
+	if (p) p[1] = 0;
+	else
 	{
-
-		p[1] = 0;
-		IStandard->base.SetRoot(tmpRoot);
-		Log(TString("Root dir is now : %s", GetRoot()));
-		return true;
+		Log(TString("No Root Found in %s", tmpRoot));
+		if (restore == true) tmpRoot[len - 1] = '\\';
+		return false;
 	}
-	Log(TString("No Root Found in %s", tmpRoot));
 
-	if (restore == true)
-		tmpRoot[len - 1] = '\\';
-	return false;
+	IStandard->base.SetRoot(tmpRoot);
+
+	Log(TString("Root dir is now : %s", GetRoot()));
+
+	return true;
 }
 
 bool TFileName::RootChild(const TString& child) // FUNCTION: SHH 0x100b7020
