@@ -19,7 +19,7 @@
 #include "../../../Slayer/Engine/eGraphics/Geometry/RndMesh.h"
 #include "../../../Slayer/Engine/eGraphics/Geometry/RndGeometry.h"
 #include <math.h>
-
+#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
 static const char* s_actionFlagNames[] =
 {
 	"Reset Time",
@@ -384,10 +384,10 @@ void IMovingProp::Mtx_SetWorld(const TMatrix4& input, bool bUpdateRigidBodies) /
 	IMesh::Mtx_SetWorld(input, bUpdateRigidBodies);
 }
 
-void IMovingProp::GenerateBound(TMeshBoundInfo::TBox& bound, TGMMesh* mesh) // STUB: SHH 0x1042ace0 // Retail spills mesh->m_baseMesh and m_pModel-> around GetMesh (+0x10 frame).
+void IMovingProp::GenerateBound(TMeshBoundInfo::TBox& bound, TGMMesh* mesh) // FUNCTION: SHH 0x1042ace0
 {
 	TBoundBox boundBox;
-	mesh->m_pModel->GetMesh(mesh->m_baseMesh)->GetTemplate()->GetBoundBox(boundBox);
+	mesh->m_pModel->GetLocalBoundBox(mesh->m_baseMesh, boundBox);
 	bound.m_dims = boundBox.m_vMax - boundBox.m_vMin;
 	bound.m_offset.Set((boundBox.m_vMax.x + boundBox.m_vMin.x) * 0.5, (boundBox.m_vMax.y + boundBox.m_vMin.y) * 0.5, (boundBox.m_vMax.z + boundBox.m_vMin.z) * 0.5);
 	bound.m_transform.Identity();

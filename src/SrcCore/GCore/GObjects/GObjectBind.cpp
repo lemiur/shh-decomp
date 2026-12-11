@@ -7,7 +7,7 @@
 #include "StdSimple.h"
 #include "../../GMesh/GMAttachment.h"
 #include "../../GScriptCore/ScriptAPIDefs.h"
-
+#include "PC/StdMathMatrix_pc.hpp"
 
 
 
@@ -315,7 +315,7 @@ bool TGObjectBind::GetBindPosition(const TAttachmentInfo& scriptInfo, TMatrix4& 
 
 
 
-bool TGObjectBind::GetObjectPos(TMatrix4& output) const // STUB: SHH 0x103109a0 // The calls and operands agree, but retail reserves a larger stack frame.
+inline bool TGObjectBind::GetObjectPos(TMatrix4& output) const // FUNCTION: SHH 0x103109a0
 {
 	const IObject* pObject = TGO::GetObject(m_objectID, false);
 	if (pObject)
@@ -329,7 +329,7 @@ bool TGObjectBind::GetObjectPos(TMatrix4& output) const // STUB: SHH 0x103109a0 
 
 
 
-bool TGObjectBind::GetBonePos(TMatrix4& output) const // FUNCTION: SHH 0x10310a20
+inline bool TGObjectBind::GetBonePos(TMatrix4& output) const // FUNCTION: SHH 0x10310a20
 {
 	if (m_pMesh && m_pMesh->GetSkelInst())
 	{
