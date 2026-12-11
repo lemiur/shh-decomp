@@ -1331,51 +1331,51 @@ void ImagehlpStackWalk(CONTEXT* context) // FUNCTION: SHH 0x10c0ece0 // Follows 
 
 
 
-void LogCallStack(unsigned long CrashPtr, void* ESP_MAX, unsigned int ExceptionCode) // STUB: SHH 0x10c0e230 // The PC stack scan and fallback formatting are incomplete.
+void LogCallStack(unsigned long CrashPtr, void* ESP_MAX, unsigned int ExceptionCode) // FUNCTION: SHH 0x10c0e230 // MATCH-PENDING: R18, original inline __asm reading esp
 {
-
-
-
-	long foundCrashFunction = GetFuncIndex(CrashPtr);
-	if (foundCrashFunction == -1)
+	unsigned long* stack_ptr;
+	__asm mov stack_ptr, esp
+	unsigned long* stackTop = static_cast<unsigned long*>(ESP_MAX);
+	int linesToAdd = 2;
+	bool firstHit = true;
+	long crash_index = GetFuncIndex(CrashPtr);
+	if (crash_index == -1)
 	{
 		Log(TString("EXCEPTION AT UNDEFINED FUNCTION!!!"));
 	}
 
-	char callStack[1024] = "";
-	unsigned long* stack_ptr = static_cast<unsigned long*>(ESP_MAX);
-	for (int traceDepth = 0; traceDepth < 20 && stack_ptr; ++traceDepth)
+	int frames = 0;
+	long funcIdx;
+	while (stack_ptr < stackTop)
 	{
-		unsigned long address = *stack_ptr++;
-		long functionIndex = GetFuncIndex(address);
-		if (functionIndex == -1)
-			continue;
-
-		TFunctionInfo& function = MapFileFunctions[functionIndex];
-		TString name = LogFunctionName(TString(function.Name));
-		Log(TString("[%8x] %s (%s) [%s]", address, *name, function.Name, *MapFileModules[function.DllIndex].Name));
-		strncat(callStack, *name, sizeof(callStack) - 1);
-		strncat(callStack, "\n", sizeof(callStack) - 1);
-		if (_memicmp(function.Name, "_WinMain", 8) == 0)
-			break;
+		funcIdx = GetFuncIndex(*stack_ptr);
+		if (funcIdx != -1)
+		{
+			if (funcIdx == crash_index)
+			{
+				if (firstHit)
+					firstHit = false;
+				else
+					crash_index = -1;
+			}
+			if (crash_index == -1)
+			{
+				Log(TString("[%8x] %s {%s} [%s]", MapFileFunctions[funcIdx].Address, *LogFunctionName(MapFileFunctions[funcIdx].Name),
+					MapFileFunctions[funcIdx].Name, *MapFileModules[MapFileFunctions[funcIdx].DllIndex].Name));
+				if (--linesToAdd > 0)
+				{
+					strncat(s_callStack, *LogFunctionName(MapFileFunctions[funcIdx].Name), sizeof(s_callStack));
+					strncat(s_callStack, "\n", sizeof(s_callStack));
+				}
+				if (++frames == 5)
+					break;
+				if (_memicmp(MapFileFunctions[funcIdx].Name, "_WinMain", 8) == 0)
+					break;
+			}
+		}
+		stack_ptr++;
 	}
-
-
-
-
-
-
-
 }
-
-
-
-
-
-
-
-
-
 
 
 
