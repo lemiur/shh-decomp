@@ -232,44 +232,44 @@ void TQuat::Set(const TMatrix4& mat) // FUNCTION: SHH 0x100878c0
 
 
 
-void TQuat::Set(const TMatrix3& mat) // STUB: SHH 0x100861a0 // The trace branches and largest-diagonal conversion use different temporary lifetimes.
+void TQuat::Set(const TMatrix3& mat) // FUNCTION: SHH 0x100861a0
 {
+	float tr, s;
+	int i, j, k;
+	static const int next[3] = { 1, 2, 0 };
 	float e[3][3] = {
 		{ mat.rx.x, mat.rx.y, mat.rx.z },
 		{ mat.ry.x, mat.ry.y, mat.ry.z },
 		{ mat.rz.x, mat.rz.y, mat.rz.z }
 	};
-	float trace = e[0][0] + e[1][1] + e[2][2];
-	if (trace > 0.0f)
+
+	tr = mat.rx.x + mat.ry.y + mat.rz.z;
+
+	if (tr > 0.0f)
 	{
-		float s = sqrtf(trace + 1.0f);
+		s = sqrtf(tr + 1.0f);
 		w = s * 0.5f;
 		s = 0.5f / s;
-		x = (e[1][2] - e[2][1]) * s;
-		y = (e[2][0] - e[0][2]) * s;
-		z = (e[0][1] - e[1][0]) * s;
+		x = (mat.rz.y - mat.ry.z) * s;
+		y = (mat.rx.z - mat.rz.x) * s;
+		z = (mat.ry.x - mat.rx.y) * s;
 	}
 	else
 	{
-		static const int next[3] = { 1, 2, 0 };
-		int i = 0;
-		if (e[1][1] > e[0][0])
-			i = 1;
-		if (e[2][2] > e[i][i])
-			i = 2;
-		int j = next[i], k = next[j];
-		float s = sqrtf(e[i][i] - (e[j][j] + e[k][k]) + 1.0f);
+		i = 0;
+		if (mat.ry.y > mat.rx.x) i = 1;
+		if (mat.rz.z > e[i][i]) i = 2;
+		j = next[i];
+		k = next[j];
+
+		s = sqrtf((e[i][i] - (e[j][j] + e[k][k])) + 1.0f);
 		(*this)[i] = s * 0.5f;
-		if (s != 0.0f)
-			s = 0.5f / s;
-		(*this)[j] = (e[i][j] + e[j][i]) * s;
-		(*this)[k] = (e[i][k] + e[k][i]) * s;
-		w = (e[j][k] - e[k][j]) * s;
+		if (s != 0.0f) s = 0.5f / s;
+		w = (e[k][j] - e[j][k]) * s;
+		(*this)[j] = (e[j][i] + e[i][j]) * s;
+		(*this)[k] = (e[k][i] + e[i][k]) * s;
 	}
 }
-
-
-
 
 
 
