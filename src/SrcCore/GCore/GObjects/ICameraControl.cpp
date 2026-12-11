@@ -1727,7 +1727,7 @@ void ICameraControlManager::Singleton_OnMapEvent(const char* szMapName, IObject:
 
 
 
-void ICameraControlManager::AddDefaultCameras() // STUB: SHH 0x10494c90 -- 1176/1174, 1-register rotation starting at +0xbe after dSearchText ctor
+void ICameraControlManager::AddDefaultCameras() // FUNCTION: SHH 0x10494c90 // MATCH-PENDING: R17, the code-free `if (0) {}` stands where X360 _d lines 1741-1743 have no code; without it the registers from the dSearchText query on rotate one step off
 {
 	bool bDefaultCameraFound = false;
 
@@ -1742,7 +1742,7 @@ void ICameraControlManager::AddDefaultCameras() // STUB: SHH 0x10494c90 -- 1176/
 	{
 		IStandard->base.pIF->pRes->_Legacy_QueryResourceLocations(PathFilename, 0x29, dSearch);
 	}
-
+	if (0) {}
 	TArray<TFileName> dSearchText;
 	if (IStandard->base.pIF->pRes->_Legacy_QueryResourceLocations(PathFilename, 0x15, dSearchText))
 	{
