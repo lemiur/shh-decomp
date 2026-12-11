@@ -1,15 +1,15 @@
+#include "StdDynArray.hpp"
+#include "Slayer/Engine/eShellManager/input/input.h"
 #include "CommandManager.h"
 #include "InstanceManager.h"
 #include "GO.h"
-#include "StdDynArray.hpp"
-#include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "bindstrings.h"
 #include "StdSimple.h"
 #include "CharScriptImplement.h"
 #include "ICharacter.h"
 #include "TInstRenderData.h"
-
+#include "../../Slayer/StdGlobal/EGInterface.h"
 static inline TEInterface* IEngine()
 {
 	return IStandard->base.pIF;
@@ -26,7 +26,7 @@ float autoValue2 = 0.0f;
 #define INPUT_STREAM_INVALID INPUT_STREAM_COUNT
 #define INPUT_DEVICE_INVALID INPUT_DEVICE_COUNT
 #define COMMAND_INVALID COMMAND_COUNT
-
+// include: c:\slayer\PC
 
 
 
