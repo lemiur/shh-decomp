@@ -18,4 +18,9 @@ inline TVector& TVector::operator*=(float pMul)
 	return *this;
 }
 
+inline bool TVector::Compare(const TVector& v, float fEpsilon) const
+{
+	return MathIsEqual(x, v.x, fEpsilon) && MathIsEqual(y, v.y, fEpsilon) && MathIsEqual(z, v.z, fEpsilon);
+}
+
 #endif
