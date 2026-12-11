@@ -65,10 +65,10 @@ template <class T> inline void TXMLPropertyBinaryStreamReader::XML_ElementList(T
 	int start = list.Length();
 	list.SetLength(start + num); // the default argument: for a 16-byte-aligned T, callers that decline this reserve its temporary twice
 	for (int i = start; i < num; ++i)
+	{
 		XML_SerializationDelegate(list[i], f);
+	}
 }
-
-
 template <class T> inline void TXMLPropertyBinaryStreamReader::XML_ElementList(TXMLPropertyFormatter& f, const char* name, TArray<T>& list, const T& value, const int max)
 {
 	int num = 0;
