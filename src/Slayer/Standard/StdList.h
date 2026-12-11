@@ -2095,7 +2095,7 @@ inline bool TCircularArray<T>::Push(const T& value)
 }
 
 template <class T>
-void TCircularArray<T>::Pop()
+inline void TCircularArray<T>::Pop()
 {
 	if (!IsEmpty())
 	{
