@@ -315,7 +315,7 @@ public:
 	const TIDString& GetNameID() { return m_name; } // rndmaterial.h:302
 
 	TRndMaterialType GetType() { return m_type; } // rndmaterial.h:304
-	const TRndVtxFormat* GetVtxFormat(); // rndmaterial.h:305
+	const TRndVtxFormat* GetVtxFormat() { return m_pVtxFormat; } // rndmaterial.h:305
 	const TRndVtxFormat* GetVtxFormatStatic() { return m_pVtxFormatStatic; } // rndmaterial.h:306
 	const TRndVtxFormat* GetVtxFormatStaticLightmapped() { return m_pVtxFormatStaticLightmapped; } // rndmaterial.h:307
 	const TRndVtxFormat* GetVtxFormatSkinned();
