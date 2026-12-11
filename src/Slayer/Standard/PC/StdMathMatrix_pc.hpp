@@ -123,4 +123,9 @@ inline void Matrix4Transform(TVector* pDst, const TMatrix4* pMat, const TVector*
 	pDst->Set(result.x, result.y, result.z);
 }
 
+inline void Matrix3Transform(TVector* pDst, const TMatrix3* pMat, const TVector* pSrc, int pCount, int srcPitch)
+{
+	Matrix3TransformList(pDst, pMat, pSrc, pCount, srcPitch);
+}
+
 #endif

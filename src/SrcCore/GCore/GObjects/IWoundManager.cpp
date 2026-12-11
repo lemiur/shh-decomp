@@ -1305,7 +1305,7 @@ IWoundManager::TInstance::~TInstance() // FUNCTION: SHH 0x102c4760
 	Kill();
 }
 
-bool IWoundManager::TInstance::Init(ICharacter* pChar, TWoundXML::TBase* pBase, const TMatrix4& matWorldImpact, short boneIndex) // STUB: SHH 0x102c47c0 // Matches once TVector declares NEG_UNITX/NEG_UNITY/NEG_UNITZ (StdMathVector.h) and the "Down" orientation assigns TVector::NEG_UNITY.
+bool IWoundManager::TInstance::Init(ICharacter* pChar, TWoundXML::TBase* pBase, const TMatrix4& matWorldImpact, short boneIndex) // FUNCTION: SHH 0x102c47c0
 {
 	if (!pChar || !pBase)
 		return false;
@@ -1386,7 +1386,7 @@ bool IWoundManager::TInstance::Init(ICharacter* pChar, TWoundXML::TBase* pBase, 
 
 			else if (pBase->m_initalOrientation == TIDStringLiteral("Down"))
 
-				m_matWorldImpact.rz = -TVector::UNITY;
+				m_matWorldImpact.rz = TVector::NEG_UNITY;
 
 
 			if (m_matWorldImpact.rz.IsZero())
@@ -1602,7 +1602,7 @@ bool IWoundManager::TChunkInstance::Init(ICharacter* pChar, TIDString idsChunkNa
 	return true;
 }
 
-void IWoundManager::TChunkInstance::Tick(float elapsed) // STUB: SHH 0x102c82c0 // Matches once StdMathMatrix_pc.hpp has the inline five-argument Matrix3Transform (stdmathmatrix_x360.hpp:193) and the linear velocity uses it.
+void IWoundManager::TChunkInstance::Tick(float elapsed) // FUNCTION: SHH 0x102c82c0
 {
 	TInstance::Tick(elapsed);
 
@@ -1653,7 +1653,7 @@ void IWoundManager::TChunkInstance::Tick(float elapsed) // STUB: SHH 0x102c82c0 
 			TMatrix4 mat(pChar->Mtx_GetWorld());
 			mat.rl.Set(0.0f, 0.0f, 0.0f);
 			TVector LinearVelocity;
-			Matrix3TransformList(&LinearVelocity, mat.Get_Matrix3(), &m_pXMLChunk->m_linearVelocity, 1, sizeof(TVector));
+			Matrix3Transform(&LinearVelocity, mat.Get_Matrix3(), &m_pXMLChunk->m_linearVelocity, 1, sizeof(TVector));
 			LinearVelocity += BoneLinearVelocity;
 			LinearVelocity += (-m_matWorldImpact.rz) * m_pXMLChunk->m_impactForce;
 

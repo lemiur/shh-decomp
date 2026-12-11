@@ -31,7 +31,7 @@ __declspec(align(16)) struct TVector {
 	TVector operator+(const TVector& pSrc) const; // stdmathvector_x360.hpp:109
 	TVector operator+(float pAdd) const; // stdmathvector_x360.hpp
 	static const TVector UNITX; static const TVector UNITY; static const TVector UNITZ;
-	static const TVector ZERO;
+	static const TVector NEG_UNITX; static const TVector NEG_UNITY; static const TVector NEG_UNITZ; static const TVector ZERO;
 	TVector operator-() const;
 	TVector operator-(const TVector& pSrc) const; // stdmathvector_x360.hpp:115
 	TVector operator*(float pMul) const; // stdmathvector_x360.hpp:57
