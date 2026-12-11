@@ -83,7 +83,7 @@ bool TNMArea::CompressSectorAboveThisOne(unsigned short sectoridx) // FUNCTION: 
 }
 
 
-void TNMArea::CacheFaceBounds() // STUB: SHH 0x1089ced0 // /Ob1 budget: retail expands TBoundBox() at 123 and the copy at 124 (ours calls both); six tiny inline stores at 87 reproduce that, then only a one-register rotation from 161 on remains (code-free statement in the 157-160 gap)
+void TNMArea::CacheFaceBounds() // STUB: SHH 0x1089ced0 // /Ob1 budget: retail expands TBoundBox() at 123 and the copy at 124 (ours calls both); operator[] instead of .At() at any one of 92, 106 or 116 reproduces that, then only a one-register rotation from 161 on remains (code-free statement in the X360 153-160 gap after b1/b2)
 {
 	m_AreaBound.Reset();
 	m_fSmallestFaceArea = FLT_MAX;

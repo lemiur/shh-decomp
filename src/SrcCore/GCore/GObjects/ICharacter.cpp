@@ -761,7 +761,7 @@ void ICharacterVariationManager::TXML::TCharacter::XML_Serialize(TXMLPropertyFor
 
 
 
-void ICharacterVariationManager::TXML::TCharacter::CreateLodNames(ICharacter* pChar) // STUB: SHH 0x10513fa0 // 1533/1533 instructions equal; frame 0x164 vs retail 0x17c on the current tree: retail reserves 0x1c more between the second AddAndGet temps and this, and one 4-byte slot less above them (declined-inline reservations, TIDString == / TArray<TLod> family)
+void ICharacterVariationManager::TXML::TCharacter::CreateLodNames(ICharacter* pChar) // FUNCTION: SHH 0x10513fa0
 {
 	m_meshNames.Add(pChar->m_pMesh->GetNameID());
 	for (unsigned short i = 0, numi = pChar->m_pMesh->m_pModel->GetNumMeshes(); i < numi; ++i)
@@ -793,7 +793,7 @@ void ICharacterVariationManager::TXML::TCharacter::CreateLodNames(ICharacter* pC
 				TIDString idsName(name.GetBufPtr());
 				bool bFound = false;
 				for (unsigned int j = 0, numj = m_dCharacterParts.Length(); !bFound && j < numj; j++)
-					if (idsName == m_dCharacterParts[j].m_idsMeshPartName) { bFound = true; TIDString idsLodName(pName); m_dCharacterParts.At(j).m_dMeshPartLodNames.Add(idsLodName); }
+					if (idsName == m_dCharacterParts[j].m_idsMeshPartName) { bFound = true; TIDString idsLodName(pName); m_dCharacterParts[j].m_dMeshPartLodNames.Add(idsLodName); }
 				if (!bFound)
 				{
 					TLod& lod = m_dCharacterParts.AddAndGet(TLod());
