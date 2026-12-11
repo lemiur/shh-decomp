@@ -84,27 +84,27 @@ inline void TXMLFont::XML_Serialize(TXMLPropertyFormatter& f)
 
 
 
-// static void SlayEd_GetFontNames() // static: not in the PC map // Body reconstruction pending.
+static void SlayEd_GetFontNames() // FUNCTION: SHH 0x102860b0 static SlayEd_GetFontNames
+{
+	TXMLFont aXMLData;
+	TXMLDataLoader::XML_Deserialize("customtext", aXMLData, "GameInfo\\CustomText.xml", false);
 
 
+	for (int i = 0; i < aXMLData.m_fontList.Length(); ++i)
+	{
+		TXMLFontGroup* fontGroup = &aXMLData.m_fontList[i];
 
 
+		char* pString = new char[fontGroup->m_name.Length() + 1];
+		StrCpy(pString, fontGroup->m_name.GetBufPtr());
+		pString[fontGroup->m_name.Length()] = 0;
 
+		g_FontNameMessages.Add(pString);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (g_FontNameMessages.IsEmpty())
+		g_FontNameMessages.Add("none");
+}
 
 
 
@@ -502,7 +502,7 @@ bool ICustomTextPoint::ValidString() // FUNCTION: SHH 0x10285e80
 	return true;
 }
 
-static void LoadFontNameMessages();
+
 void ICustomTextPoint::Prop_Serialize() // FUNCTION: SHH 0x10285ef0
 {
 	Parent::Prop_Serialize();
@@ -510,7 +510,7 @@ void ICustomTextPoint::Prop_Serialize() // FUNCTION: SHH 0x10285ef0
 	if (TGO::RunningEditor())
 	{
 		if (g_FontNameMessages.IsEmpty())
-			LoadFontNameMessages();
+			SlayEd_GetFontNames();
 		pScriptDef->Prop_AddDrpStr("FontName", m_fontName, 0, g_FontNameMessages);
 	}
 	else
@@ -531,21 +531,21 @@ void ICustomTextPoint::Prop_Serialize() // FUNCTION: SHH 0x10285ef0
 	pProp->nSlayEdPropType = 2;
 }
 
-static void LoadFontNameMessages()
-{
-	TXMLFont xmlFont;
-	TXMLDataLoader::XML_Deserialize("customtext", xmlFont, TFileName("GameInfo\\CustomText.xml"), false);
-	for (int i = 0; i < xmlFont.m_fontList.Length(); ++i)
-	{
-		TString& name = xmlFont.m_fontList[i].m_name;
-		char* pName = new char[name.Length() + 1];
-		StrCpy(pName, name.GetBufPtr());
-		pName[name.Length()] = 0;
-		g_FontNameMessages.Add(pName);
-	}
-	if (g_FontNameMessages.IsEmpty())
-		g_FontNameMessages.Add("none");
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void ICustomTextPoint::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10286230
 {

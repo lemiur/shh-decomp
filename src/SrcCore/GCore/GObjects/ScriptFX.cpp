@@ -35,14 +35,14 @@ static const char* s_errorMessages[] = { "Couldn't find effect name" };
 
 
 
-void TScriptFX::GetReactionMatrix(TMatrix4& wmOut, const TScriptFX::TCollisionInfo& info) // STUB: SHH 0x105d00c0 // The zero-test branches and vector return temporaries differ from retail.
+void TScriptFX::GetReactionMatrix(TMatrix4& wmOut, const TScriptFX::TCollisionInfo& info) // FUNCTION: SHH 0x105d00c0
 {
-	if (!info.collisionNormal.IsZero())
+	if (info.collisionNormal.IsNonZero())
 	{
 		wmOut.ry = info.collisionNormal;
-		do { const TVector& randomNormal = TGO::RandNormal(); const TVector cross = wmOut.ry % randomNormal; wmOut.rz = cross; } while (wmOut.rz.IsZero());
+		while ((wmOut.rz = Cross(wmOut.ry, TGO::RandNormal())).IsZero());
 		wmOut.rz.Normalize();
-		const TVector right = wmOut.rz % wmOut.ry; wmOut.rx = right;
+		wmOut.rx = Cross(wmOut.rz, wmOut.ry);
 	}
 
 	wmOut.rl = info.contactPoint;

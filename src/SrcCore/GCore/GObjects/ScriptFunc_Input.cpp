@@ -504,7 +504,7 @@ float scripting::TScriptCharacter::grCharToCtrl_Z(float x, float z) // FUNCTION:
 	L_CharToCtrl(vChar, vCtrl);
 	return vCtrl.z;
 }
-float scripting::TScriptCharacter::grCharToCtrl_Angle(float x, float z) // STUB: SHH 0x105be0e0 // Open: retail copies the cross product from its return temporary at a fixed frame address; the assignment here copies through eax.
+float scripting::TScriptCharacter::grCharToCtrl_Angle(float x, float z) // FUNCTION: SHH 0x105be0e0
 {
 
 
@@ -527,7 +527,7 @@ float scripting::TScriptCharacter::grCharToCtrl_Angle(float x, float z) // STUB:
 		TVector cross;
 		float dot = facing ^ ctrl;
 		angle = MACos(dot);
-		cross = facing % ctrl;
+		cross = Cross(facing, ctrl);
 		if (cross.y > 0.0f)
 			angle = -angle;
 		angle *= 57.29578f;

@@ -153,10 +153,10 @@ struct TVectorP
 	float y;
 	float z;
 	void FastNormalize();
-	TVectorP operator+(const TVectorP& pSrc) const;
+	TVectorP operator+(const TVectorP& pSrc) const; TVectorP operator+(float pAdd) const;
 	TVectorP operator*(float pMul) const;
 	float Length() const;
-	TVectorP operator-(const TVectorP& pSrc) const;
+	TVectorP operator-(const TVectorP& pSrc) const; TVectorP operator-(float pSub) const;
 	TVectorP operator%(const TVectorP& pSrc) const;
 	TVectorP& operator+=(const TVectorP& pSrc);
 	TVectorP& operator-=(const TVectorP& pSrc);
@@ -176,7 +176,7 @@ inline TVectorP TVectorP::operator+(const TVectorP& pSrc) const // FUNCTION: SHH
 {
 	return TVectorP(x + pSrc.x, y + pSrc.y, z + pSrc.z);
 }
-
+inline TVectorP TVectorP::operator+(float pAdd) const { return TVectorP(x + pAdd, y + pAdd, z + pAdd); } inline TVectorP TVectorP::operator-(float pSub) const { return TVectorP(x - pSub, y - pSub, z - pSub); }
 inline TVectorP TVectorP::operator*(float pMul) const // FUNCTION: SHH 0x10092960
 {
 	return TVectorP(x * pMul, y * pMul, z * pMul);
@@ -282,7 +282,7 @@ __declspec(align(16)) struct TVector4
 	float z;
 	float w;
 	float Normalize();
-	TVector4() {} TVector4(float pX, float pY, float pZ, float pW) { Set(pX, pY, pZ, pW); } TVector4(const TVector4& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; w = pSrc.w; } void Set(const TVector4& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; w = pSrc.w; }
+	TVector4() {} TVector4(float pX, float pY, float pZ, float pW) { Set(pX, pY, pZ, pW); } TVector4(const TVector& pSrc, float pw) { Set(pSrc, pw); } TVector4(const TVector4& pSrc) { Set(pSrc); } void Set(const TVector4& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; w = pSrc.w; }
 	TVector4 operator-() const
 	{
 		return TVector4(-x, -y, -z, -w);

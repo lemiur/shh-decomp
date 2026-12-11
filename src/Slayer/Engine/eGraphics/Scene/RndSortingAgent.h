@@ -170,7 +170,7 @@ public:
 	virtual void Execute();
 	void SetLightHint(TRndLight* pLight);
 	void SetExclusionFlags(const TRndSMData& flags) { m_exclusionFlags = flags; }
-	static void Init(unsigned int nodes);
+	static void Init(unsigned int nodes) { s_maxSortingNodes = nodes; }
 };
 
 #endif

@@ -2384,7 +2384,7 @@ void TRndPortalAgent::GatherDynamicObjectsAndCalcLOD() // FUNCTION: SHH 0x111159
 }
 
 
-void TRndPortalAgent::FilterObjects() // FUNCTION: SHH 0x11115a00
+void TRndPortalAgent::FilterObjects() // FUNCTION: SHH 0x11115a00 // MATCH-PENDING: R17, constant-false debug condition (X360 tests TRndPortalAgent::s_debugEnabledConditionalCull; PC compiled it out); owner ruling pending
 {
 	TRndCameraBase* pCamera = TRndCameraState::GetCurrentBase();
 	const bool bIsLight = pCamera->IsLight();
@@ -2833,7 +2833,7 @@ void TRndPortalAgent::SplitModelsIntoMeshesAndAddToOutputRenderLists(TRndSceneLi
 }
 
 
-void CalcProjectorLOD(TRndProjectorLight* pProjectorLight) // STUB: SHH 0x11117300 // all 972 instructions equal except heightScale[0]/[1]: retail builds each TRndIntFloat in place (movss into the element; [1] through a float temp), ours copies a temporary object
+void CalcProjectorLOD(TRndProjectorLight* pProjectorLight) // STUB: SHH 0x11117300 // All 972 instructions equal except heightScale[0]/[1] on lines 2904 and 2906: retail stores [0] straight into the element and [1] through one float temporary, ours copies a TRndIntFloat temporary for both. X360 line 2906 is also 3 PPC instructions longer than 2904, so the two statements differ in source; writing [0].m_fVal removes the copy but frees /Ob1 budget, and an earlier TVector::operator^ then expands.
 {
 
 	TRndCamera* pCamera = TRndCameraState::GetCurrent();
@@ -4005,7 +4005,7 @@ void TRndPortalAgent::Execute() // FUNCTION: SHH 0x1111af30
 // FUNCTION: SHH 0x1111ed90 ?AddLink@TRndLinkManager@@QAEXPAUTRndLink@@@Z // inline body on RndScene.h:59; retail asserts on rndscene.h line 88 (lowercase __FILE__), which our header layout does not reach
 
 
-// STUB: SHH 0x1111f3e0 ?Invert@TPlane@@QAEXXZ // Requires the shared TPlane::Invert declaration and body.
+// FUNCTION: SHH 0x1111f3e0 ?Invert@TPlane@@QAEXXZ
 
 // FUNCTION: SHH 0x1111f870 ?New@?$TRndStructPool@UTRndSceneLink@@@@QAEPAUTRndSceneLink@@XZ
 // FUNCTION: SHH 0x1111f940 ?Free@?$TRndStructPool@UTRndSceneLink@@@@QAEXPAUTRndSceneLink@@@Z
@@ -4035,25 +4035,26 @@ template void TRndStructPool<TRndSceneLinkManager>::Free(TRndSceneLinkManager*);
 template void TRndStructPool<TRndSceneLinkManager>::Init(unsigned int, unsigned int);
 template void TRndStructPool<TRndSceneLinkManager>::Shutdown();
 
-inline TRndConvexHull* TRndPortal::GetVolumeHull() // STUB: SHH 0x1111f430 // The original calls TPlane::Invert, whose declaration is in a shared header.
+inline TRndConvexHull* TRndPortal::GetVolumeHull() // FUNCTION: SHH 0x1111f430
 {
 	if (!m_pVolumeHull)
 	{
 		m_pVolumeHull = new TRndConvexHull;
 		m_pVolumeHull->InitPlanesAndVertices(m_numVertices, 0, 0, 0);
 		TPlane portalPlane = m_plane;
+		unsigned int numVertices = m_numVertices;
 		TVector* pVertices = m_pVertices;
-		int planeIndex = 0;
-		portalPlane.n *= -1.0f;
-		portalPlane.d *= -1.0f;
-		TVector offset(portalPlane.n);
-		int i;
-		for (i = 0; i < m_numVertices - 1; ++i)
+		unsigned int planeId = 0;
+		TVector planeOffset;
+		portalPlane.Invert();
+		planeOffset = *portalPlane.Get_Vector3();
+		int vtxIdx;
+		for (vtxIdx = 0; vtxIdx < m_numVertices - 1; ++vtxIdx)
 		{
-			m_pVolumeHull->Plane(planeIndex).Compute(pVertices[i], pVertices[i] + offset, pVertices[i + 1], 0.0f);
-			++planeIndex;
+			m_pVolumeHull->Plane(planeId).Compute(pVertices[vtxIdx], pVertices[vtxIdx] + planeOffset, pVertices[vtxIdx + 1], 0.0f);
+			++planeId;
 		}
-		m_pVolumeHull->Plane(planeIndex).Compute(pVertices[i], pVertices[i] + offset, pVertices[0], 0.0f);
+		m_pVolumeHull->Plane(planeId).Compute(pVertices[vtxIdx], pVertices[vtxIdx] + planeOffset, pVertices[0], 0.0f);
 	}
 	return m_pVolumeHull;
 }

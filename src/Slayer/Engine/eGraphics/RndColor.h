@@ -17,7 +17,7 @@ struct TRndColorConvert : public TRndColor
 {
 	TRndColorConvert(const float cr, const float cg, const float cb, const float ca);
 	TRndColorConvert(const TRGBA& col);
-	TRndColorConvert(const TRGB& col);
+	TRndColorConvert(const TRGB& col) { r = col.r; g = col.g; b = col.b; a = 1.0f; } // rndcolor.h:24
 	TRndColorConvert(const TColor& col);
 	TRndColorConvert(const float* pColStream);
 	TRndColorConvert(const unsigned char* pColStream);
