@@ -201,7 +201,7 @@ int TFileName::GetRootLength() // FUNCTION: SHH 0x100b6d00
 	return IStandard->base.GetRootLength();
 }
 
-bool TFileName::RootParent() // STUB: SHH 0x100b6d10 (97%: the EH states and slots of the two Log temporaries are swapped)
+bool TFileName::RootParent() // FUNCTION: SHH 0x100b6d10
 {
 	bool restore = false;
 	int len = GetRootLength();
@@ -219,19 +219,19 @@ bool TFileName::RootParent() // STUB: SHH 0x100b6d10 (97%: the EH states and slo
 	}
 
 	char* p = StrRChr(tmpRoot, '\\');
-	if (p)
+	if (p) p[1] = 0;
+	else
 	{
-
-		p[1] = 0;
-		IStandard->base.SetRoot(tmpRoot);
-		Log(TString("Root dir is now : %s", GetRoot()));
-		return true;
+		Log(TString("No Root Found in %s", tmpRoot));
+		if (restore == true) tmpRoot[len - 1] = '\\';
+		return false;
 	}
-	Log(TString("No Root Found in %s", tmpRoot));
 
-	if (restore == true)
-		tmpRoot[len - 1] = '\\';
-	return false;
+	IStandard->base.SetRoot(tmpRoot);
+
+	Log(TString("Root dir is now : %s", GetRoot()));
+
+	return true;
 }
 
 bool TFileName::RootChild(const TString& child) // FUNCTION: SHH 0x100b7020
@@ -368,7 +368,7 @@ void TFileName::SetFileOnly(const char* file) // FUNCTION: SHH 0x100b72c0
 	LowerCase(fileComponent);
 }
 
-void TFileName::SetExt(const char* ext) // STUB: SHH 0x100b7310 (register allocation: retail keeps ext in ebp and this in esi)
+void TFileName::SetExt(const char* ext) // FUNCTION: SHH 0x100b7310
 {
 	ASSERTMSG((ext!=NULL) && (StrLen(ext)<MAX_EXT_LEN), TString("FILEERROR: extension name <%s> overflows buffer", ext));
 
@@ -382,18 +382,18 @@ void TFileName::SetExt(const char* ext) // STUB: SHH 0x100b7310 (register alloca
 	{
 
 		StrNCpy(extComponent, ext, MAX_EXT_LEN);
+		extComponent[MAX_EXT_LEN - 1] = 0;
 	}
 	else
 	{
+
 		extComponent[0] = '.';
-
-
 		StrNCpy(extComponent + 1, ext, MAX_EXT_LEN - 1);
+		extComponent[MAX_EXT_LEN - 1] = 0;
 	}
-	extComponent[MAX_EXT_LEN - 1] = 0;
+
 	LowerCase(extComponent);
 }
-
 
 
 

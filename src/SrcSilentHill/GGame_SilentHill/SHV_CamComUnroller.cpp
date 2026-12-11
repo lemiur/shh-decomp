@@ -16,9 +16,10 @@ TCamComUnroller::~TCamComUnroller() // FUNCTION: SHH 0x10d32590
 {
 }
 
-void TCamComUnroller::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d325b0 // The declined TXMLPropertyFormatter::XML_Element expansion leaves a dead store.
+void TCamComUnroller::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d325b0
 {
 	f.XML_Attr("Divisor", m_divisor);
+	TCameraControlComponentBase::XML_Serialize(f);
 }
 
 

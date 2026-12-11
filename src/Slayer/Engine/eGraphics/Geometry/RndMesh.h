@@ -38,7 +38,7 @@ public:
 	void CreatePlatformSpecificBlendShapeData(); // rndmesh.cpp:855
 	void DestroyPlatformSpecificBlendShapeData(); // rndmesh.cpp:876
 	virtual ~TRndMesh(); // vtbl slot 0, rndmesh.cpp:198
-
+	friend struct TRndDecalAgent;
 
 
 

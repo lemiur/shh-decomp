@@ -27,8 +27,8 @@ TConsoleInterface* g_lpConsole;
 #include "../../../Standard/StdFile.h"
 #include "../../../StdOS/PC/pcStdFile.h"
 #include "../input/input.h"
-
-
+#include "consoleascii.h"
+#include <dinput.h>
 
 
 
@@ -1298,7 +1298,7 @@ void TConsole::GetMeasures() // FUNCTION: SHH 0x10f50020
 
 
 
-void TConsole::SetPreferences(const TArray<TString>& dPrefs) // STUB: SHH 0x10f50130 // The preference-value conversions leave one missing four-byte temporary.
+void TConsole::SetPreferences(const TArray<TString>& dPrefs) // STUB: SHH 0x10f50130 // Instructions agree; from dPrefs[5] on retail keeps an unused slot before each operator[] temporary, ours after (frame 0x74 vs 0x78).
 {
 	TConsoleWindow* lpWindow = 0;
 	if (dPrefs.Length() < 7)
@@ -1309,7 +1309,7 @@ void TConsole::SetPreferences(const TArray<TString>& dPrefs) // STUB: SHH 0x10f5
 	TVector2 vExtent;
 	vExtent.x = static_cast<float>(dPrefs[3].ToInt());
 	vExtent.y = static_cast<float>(dPrefs[4].ToInt());
-	bool fVisible = dPrefs[5].ToInt();
+	bool fVisible = dPrefs[5].ToInt() != 0;
 	unsigned int ulDocking = dPrefs[6].ToInt();
 	if (EqualsI(*dPrefs[0], "console"))
 	{
@@ -1455,705 +1455,705 @@ void TConsole::DoPaste() // FUNCTION: SHH 0x10f50660
 	}
 }
 
-// STUB: SHH 0x10f50920 ?ProcessInput@TConsole@@UAEXXZ // Recover the console input and command-editing state machine.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TConsole::ProcessInput() // FUNCTION: SHH 0x10f50920
+{
+	unsigned char* lpcKeys;
+	TVector2 vOffset;
+	TVector2 vExtent;
+	TRectangle rect;
+	char c;
+	unsigned int ulKeys = IStandard->base.pIF->Input()->GetDebugKeys(&lpcKeys);
+
+	if (ulKeys)
+	{
+		m_fDrawCursor = true;
+		m_ulLastBlinkTime = TTimerManager::GetClocks();
+	}
+
+	bool bAltPressed = IStandard->base.pIF->Input()->DebugKeyState(DIK_LMENU) || IStandard->base.pIF->Input()->DebugKeyState(DIK_RMENU);
+	bool bCtrlPressed = IStandard->base.pIF->Input()->DebugKeyState(DIK_LCONTROL) || IStandard->base.pIF->Input()->DebugKeyState(DIK_RCONTROL); // R36: never read; the cases test the keys again.
+
+	for (; ulKeys > 0; ulKeys--, lpcKeys++)
+	{
+		// Modifier keys and the console toggle are never typed.
+		switch (*lpcKeys)
+		{
+		case DIK_LCONTROL:
+		case DIK_RCONTROL:
+		case DIK_LSHIFT:
+		case DIK_RSHIFT:
+		case DIK_GRAVE:
+
+			continue;
+		}
+
+		// A window being moved or sized takes the arrow keys.
+		if (m_lpMoving || m_lpSizing)
+		{
+			switch (*lpcKeys)
+			{
+			case DIK_ESCAPE:
+			case DIK_RETURN:
+				// R36: while the moving timer runs, the key falls through to DIK_UP.
+				if (!m_movingWindowTimer)
+				{
+					m_lpMoving = 0;
+					m_lpSizing = 0;
+					TConsoleBase::SavePreferences();
+					break;
+				}
+
+			case DIK_UP:
+
+				if (m_lpMoving)
+				{
+					vOffset = m_lpMoving->GetOffset();
+
+					if (IStandard->base.pIF->Input()->DebugKeyState(DIK_LCONTROL) || IStandard->base.pIF->Input()->DebugKeyState(DIK_RCONTROL))
+					{
+						m_lpMoving->SetDocking(DBGWFLAG_DOCK_TOP);
+						break;
+					}
+					else
+					{
+						m_lpMoving->SetDocking(0);
+						vOffset.y -= m_iStepping;
+						if (IStandard->base.pIF->Input()->DebugKeyState(DIK_LSHIFT) || IStandard->base.pIF->Input()->DebugKeyState(DIK_RSHIFT))
+						{
+							vOffset.y -= m_iStepping * 4;
+						}
+					}
+
+					m_lpMoving->SetOffset(int(vOffset.x), int(vOffset.y));
+					break;
+				}
+
+				if (m_lpSizing)
+				{
+					vExtent = m_lpSizing->GetExtent();
+					vExtent.y -= m_iStepping;
+
+					m_lpSizing->SetExtent(int(vExtent.x), int(vExtent.y));
+					break;
+				}
+				break;
+
+			case DIK_DOWN:
+
+				if (m_lpMoving)
+				{
+					vOffset = m_lpMoving->GetOffset();
+
+					if (IStandard->base.pIF->Input()->DebugKeyState(DIK_LCONTROL) || IStandard->base.pIF->Input()->DebugKeyState(DIK_RCONTROL))
+					{
+						m_lpMoving->SetDocking(DBGWFLAG_DOCK_BOTTOM);
+						break;
+					}
+					else
+					{
+						m_lpMoving->SetDocking(0);
+						vOffset.y += m_iStepping;
+						if (IStandard->base.pIF->Input()->DebugKeyState(DIK_LSHIFT) || IStandard->base.pIF->Input()->DebugKeyState(DIK_RSHIFT))
+						{
+							vOffset.y += m_iStepping * 4;
+						}
+					}
+
+
+					m_lpMoving->SetOffset(int(vOffset.x), int(vOffset.y));
+					break;
+				}
+
+				if (m_lpSizing)
+				{
+					vExtent = m_lpSizing->GetExtent();
+					vExtent.y += m_iStepping;
+
+					m_lpSizing->SetExtent(int(vExtent.x), int(vExtent.y));
+					break;
+				}
+				break;
+
+			case DIK_LEFT:
+
+				if (m_lpMoving)
+				{
+					vOffset = m_lpMoving->GetOffset();
+
+					if (IStandard->base.pIF->Input()->DebugKeyState(DIK_LCONTROL) || IStandard->base.pIF->Input()->DebugKeyState(DIK_RCONTROL))
+					{
+						m_lpMoving->SetDocking(DBGWFLAG_DOCK_LEFT);
+						break;
+					}
+					else
+					{
+						m_lpMoving->SetDocking(0);
+						vOffset.x -= m_iStepping;
+						if (IStandard->base.pIF->Input()->DebugKeyState(DIK_LSHIFT) || IStandard->base.pIF->Input()->DebugKeyState(DIK_RSHIFT))
+						{
+							vOffset.x -= m_iStepping * 4;
+						}
+					}
+
+
+					m_lpMoving->SetOffset(int(vOffset.x), int(vOffset.y));
+					break;
+				}
+
+				if (m_lpSizing)
+				{
+					vExtent = m_lpSizing->GetExtent();
+					vExtent.x -= m_iStepping;
+
+					m_lpSizing->SetExtent(int(vExtent.x), int(vExtent.y));
+					break;
+				}
+				break;
+
+			case DIK_RIGHT:
+
+				if (m_lpMoving)
+				{
+					vOffset = m_lpMoving->GetOffset();
+
+					if (IStandard->base.pIF->Input()->DebugKeyState(DIK_LCONTROL) || IStandard->base.pIF->Input()->DebugKeyState(DIK_RCONTROL))
+					{
+						m_lpMoving->SetDocking(DBGWFLAG_DOCK_RIGHT);
+						break;
+					}
+					else
+					{
+						m_lpMoving->SetDocking(0);
+						vOffset.x += m_iStepping;
+						if (IStandard->base.pIF->Input()->DebugKeyState(DIK_LSHIFT) || IStandard->base.pIF->Input()->DebugKeyState(DIK_RSHIFT))
+						{
+							vOffset.x += m_iStepping * 4;
+						}
+					}
+
+
+					m_lpMoving->SetOffset(int(vOffset.x), int(vOffset.y));
+					break;
+				}
+
+				if (m_lpSizing)
+				{
+					vExtent = m_lpSizing->GetExtent();
+					vExtent.x += m_iStepping;
+
+					m_lpSizing->SetExtent(int(vExtent.x), int(vExtent.y));
+					break;
+				}
+				break;
+			}
+
+			continue;
+		}
+
+		// Any key but TAB ends a completion cycle.
+		if (*lpcKeys != DIK_TAB)
+		{
+			m_fCompleting = false;
+		}
+
+
+		switch (*lpcKeys)
+		{
+		case DIK_ESCAPE:
+
+			m_iHiStart = 0;
+			m_iHiEnd = 0;
+
+			MemSet(m_szCmd, 0, sizeof(m_szCmd));
+			m_lpszPos = m_szCmd;
+			break;
+
+		case DIK_HOME:
+
+			if (IStandard->base.pIF->Input()->DebugKeyState(DIK_LCONTROL) || IStandard->base.pIF->Input()->DebugKeyState(DIK_RCONTROL))
+			{
+				m_iHistOffset = m_iTotalLines - m_iLinesPerPage + 1;
+				break;
+			}
+			if (IStandard->base.pIF->Input()->DebugKeyState(DIK_LSHIFT) || IStandard->base.pIF->Input()->DebugKeyState(DIK_RSHIFT))
+			{
+				if (!m_iHiEnd)
+					m_iHiEnd = m_lpszPos - m_szCmd;
+				m_iHiStart = 0;
+			}
+			else
+			{
+				m_iHiStart = 0;
+				m_iHiEnd = 0;
+			}
+
+			m_lpszPos = m_szCmd;
+			break;
+
+		case DIK_END:
+
+			if (IStandard->base.pIF->Input()->DebugKeyState(DIK_LCONTROL) || IStandard->base.pIF->Input()->DebugKeyState(DIK_RCONTROL))
+			{
+				m_iHistOffset = 0;
+				break;
+			}
+			if (IStandard->base.pIF->Input()->DebugKeyState(DIK_LSHIFT) || IStandard->base.pIF->Input()->DebugKeyState(DIK_RSHIFT))
+			{
+				if (!m_iHiStart)
+					m_iHiStart = m_lpszPos - m_szCmd;
+				m_iHiEnd = strlen(m_szCmd);
+			}
+			else
+			{
+				m_iHiStart = 0;
+				m_iHiEnd = 0;
+			}
+
+			m_lpszPos = m_szCmd + strlen(m_szCmd);
+			break;
+
+		case DIK_PRIOR:
+
+			m_iHistOffset += m_iLinesPerPage;
+
+			if (m_iHistOffset > m_iTotalLines - m_iLinesPerPage + 1)
+			{
+				m_iHistOffset = m_iTotalLines - m_iLinesPerPage + 1;
+			}
+			if (m_iLinesPerPage >= m_iTotalLines)
+			{
+				m_iHistOffset = 0;
+			}
+			break;
+
+		case DIK_NEXT:
+
+			m_iHistOffset -= m_iLinesPerPage;
+
+			if (m_iHistOffset < 0)
+				m_iHistOffset = 0;
+			break;
+
+		case DIK_UP:
+
+			m_iHiStart = 0;
+			m_iHiEnd = 0;
+
+			m_iCmdIndex--;
+
+			if (m_iCmdIndex < 0)
+			{
+				m_iCmdIndex = 0;
+			}
+			else
+			{
+				strcpy(m_szCmd, m_dHistory[m_iCmdIndex].GetBufPtr());
+				m_lpszPos = m_szCmd + strlen(m_szCmd);
+			}
+			break;
+
+		case DIK_DOWN:
+
+			m_iHiStart = 0;
+			m_iHiEnd = 0;
+
+			m_iCmdIndex++;
+
+			if (m_iCmdIndex >= m_dHistory.Length())
+			{
+				m_iCmdIndex = m_dHistory.Length();
+				MemSet(m_szCmd, 0, sizeof(m_szCmd));
+				m_lpszPos = m_szCmd;
+			}
+			else
+			{
+				strcpy(m_szCmd, m_dHistory[m_iCmdIndex].GetBufPtr());
+				m_lpszPos = m_szCmd + strlen(m_szCmd);
+			}
+			break;
+
+		case DIK_LEFT:
+
+			if (IStandard->base.pIF->Input()->DebugKeyState(DIK_LSHIFT) || IStandard->base.pIF->Input()->DebugKeyState(DIK_RSHIFT))
+			{
+				if (m_iHiEnd)
+				{
+					if (&m_szCmd[m_iHiEnd] == m_lpszPos)
+						m_iHiEnd--;
+					else
+						m_iHiStart--;
+
+					if (m_iHiEnd < 0)
+					{
+						m_iHiEnd = 0;
+					}
+					if (m_iHiStart < 0)
+					{
+						m_iHiStart = 0;
+					}
+					if (m_iHiStart == m_iHiEnd)
+					{
+						m_iHiStart = 0;
+						m_iHiEnd = 0;
+					}
+				}
+				else if (m_lpszPos > m_szCmd)
+				{
+					m_iHiEnd = m_lpszPos - m_szCmd;
+					m_iHiStart = m_iHiEnd - 1;
+				}
+			}
+			else
+			{
+				m_iHiEnd = 0;
+				m_iHiStart = 0;
+			}
+
+			if (m_lpszPos > m_szCmd)
+			{
+				m_lpszPos--;
+			}
+			break;
+
+		case DIK_RIGHT:
+
+			if (IStandard->base.pIF->Input()->DebugKeyState(DIK_LSHIFT) || IStandard->base.pIF->Input()->DebugKeyState(DIK_RSHIFT))
+			{
+				int iLen = strlen(m_szCmd);
+
+				if (m_iHiEnd)
+				{
+					if (&m_szCmd[m_iHiEnd] == m_lpszPos)
+						m_iHiEnd++;
+					else
+						m_iHiStart++;
+
+					if (m_iHiEnd > iLen)
+					{
+						m_iHiEnd = iLen;
+					}
+					if (m_iHiStart > iLen)
+					{
+						m_iHiStart = iLen;
+					}
+					if (m_iHiStart == m_iHiEnd)
+					{
+						m_iHiStart = 0;
+						m_iHiEnd = 0;
+					}
+				}
+
+				else if (*m_lpszPos)
+				{
+					m_iHiStart = m_lpszPos - m_szCmd;
+					m_iHiEnd = m_iHiStart + 1;
+				}
+			}
+			else
+			{
+				m_iHiEnd = 0;
+				m_iHiStart = 0;
+			}
+
+			if (*m_lpszPos)
+			{
+				m_lpszPos++;
+			}
+			break;
+
+		case DIK_BACK:
+
+			if (m_iHiEnd)
+			{
+
+
+				char* lpszDst = &m_szCmd[m_iHiStart];
+				char* lpszSrc = &m_szCmd[m_iHiEnd];
+
+				while (*lpszSrc)
+				{
+					*lpszDst++ = *lpszSrc++;
+				}
+
+				*lpszDst = '\0';
+
+
+				m_lpszPos = &m_szCmd[m_iHiStart];
+
+
+				m_iHiStart = 0;
+				m_iHiEnd = 0;
+			}
+			else if (m_lpszPos > m_szCmd)
+			{
+
+
+				char* lpszTmp = m_lpszPos;
+
+				do
+				{
+
+					lpszTmp[-1] = *lpszTmp;
+					lpszTmp++;
+				} while (*lpszTmp);
+
+
+				lpszTmp[-1] = '\0';
+
+
+				m_lpszPos--;
+
+				if (m_lpszDraw > m_szCmd)
+					m_lpszDraw--;
+			}
+			break;
+
+		case DIK_DELETE:
+
+			if (m_iHiEnd)
+			{
+
+
+				char* lpszDst = &m_szCmd[m_iHiStart];
+				char* lpszSrc = &m_szCmd[m_iHiEnd];
+
+				while (*lpszSrc)
+				{
+					*lpszDst++ = *lpszSrc++;
+				}
+
+				*lpszDst = '\0';
+
+
+				m_lpszPos = &m_szCmd[m_iHiStart];
+
+
+				m_iHiStart = 0;
+				m_iHiEnd = 0;
+			}
+			else if (m_lpszPos)
+			{
+
+
+				char* lpszTmp = m_lpszPos;
+
+				do
+				{
+
+					*lpszTmp = lpszTmp[1];
+					lpszTmp++;
+				} while (*lpszTmp);
+
+				if (m_lpszDraw > m_szCmd)
+					m_lpszDraw--;
+			}
+			break;
+
+		case DIK_RETURN:
+
+			m_iHiStart = 0;
+			m_iHiEnd = 0;
+
+
+			if (*m_szCmd)
+			{
+
+				m_dHistory.Add(m_szCmd);
+				m_iCmdIndex = m_dHistory.Length();
+
+				ExecLine(m_szCmd, true);
+				MemSet(m_szCmd, 0, sizeof(m_szCmd));
+				m_lpszPos = m_szCmd;
+			}
+			break;
+
+		case DIK_INSERT:
+
+			m_fOverwrite = !m_fOverwrite;
+			break;
+
+		case DIK_TAB:
+
+			if (bAltPressed)
+				break;
+
+
+			m_iHiStart = 0;
+			m_iHiEnd = 0;
+
+			if (!m_fCompleting)
+			{
+				m_iCurMatch = -1;
+				m_dMatches.Clear();
+
+
+				m_lpszStart = strchr(m_szCmd, ' ');
+
+				if (!m_lpszStart)
+				{
+					m_lpszStart = m_szCmd;
+					m_Commands.GetCompletions(m_dMatches);
+				}
+				else if (!strchr(m_lpszStart + 1, ' '))
+				{
+
+
+					*m_lpszStart = '\0';
+					TConsoleCommand* lpCommand = m_Commands.Get(m_szCmd);
+					*m_lpszStart = ' ';
+
+					if (lpCommand)
+					{
+						m_lpszStart++;
+						lpCommand->GetCompletions(m_lpszStart, &m_dMatches);
+					}
+				}
+				else
+				{
+					break;
+				}
+
+				m_fCompleting = true;
+			}
+
+
+			if (m_dMatches.Length())
+			{
+				if (IStandard->base.pIF->Input()->DebugKeyState(DIK_LSHIFT) || IStandard->base.pIF->Input()->DebugKeyState(DIK_RSHIFT))
+				{
+					m_iCurMatch--;
+
+					if (m_iCurMatch < 0)
+					{
+						m_iCurMatch = m_dMatches.Length() - 1;
+					}
+				}
+				else
+				{
+					m_iCurMatch = (m_iCurMatch + 1) % m_dMatches.Length();
+				}
+
+
+				strcpy(m_lpszStart, m_dMatches[m_iCurMatch].GetBufPtr());
+			}
+
+			m_lpszPos = m_szCmd + strlen(m_szCmd);
+			// R36: no break; TAB falls through to the default key handling.
+
+		default:
+
+
+
+			if (IStandard->base.pIF->Input()->DebugKeyState(DIK_LCONTROL) || IStandard->base.pIF->Input()->DebugKeyState(DIK_RCONTROL))
+			{
+				if (*lpcKeys == DIK_C)
+				{
+					DoCopy();
+					break;
+				}
+				if (*lpcKeys == DIK_V)
+				{
+					DoPaste();
+					break;
+				}
+				break;
+			}
+
+			if (IStandard->base.pIF->Input()->DebugKeyState(DIK_LSHIFT) || IStandard->base.pIF->Input()->DebugKeyState(DIK_RSHIFT) || IStandard->base.pIF->Input()->DebugKeyState(DIK_CAPITAL))
+			{
+				c = g_rgcASCII_Shifted[*lpcKeys];
+			}
+			else
+			{
+				c = g_rgcASCII[*lpcKeys];
+			}
+
+			if (c)
+			{
+				if (m_iHiEnd)
+				{
+
+
+					char* lpszDst = &m_szCmd[m_iHiStart];
+					char* lpszSrc = &m_szCmd[m_iHiEnd];
+					*lpszDst++ = c;
+
+					while (*lpszSrc)
+					{
+						*lpszDst++ = *lpszSrc++;
+					}
+
+					*lpszDst = '\0';
+
+
+					m_lpszPos = &m_szCmd[m_iHiStart + 1];
+
+
+					m_iHiStart = 0;
+					m_iHiEnd = 0;
+
+					break;
+				}
+
+				if (*m_lpszPos && m_fOverwrite)
+				{
+					*m_lpszPos++ = c;
+				}
+
+				else if (strlen(m_szCmd) < sizeof(m_szCmd))
+				{
+					char d;
+					char* lpszTmp;
+
+					lpszTmp = m_lpszPos;
+
+					do
+					{
+
+						d = *lpszTmp;
+						*lpszTmp = c;
+						c = d;
+						lpszTmp++;
+					} while (c);
+
+
+					*lpszTmp = '\0';
+
+
+					m_lpszPos++;
+				}
+			}
+
+
+
+			break;
+		}
+	}
+	GetClientRect(&rect);
+
+	// Scroll the command line so the cursor stays visible.
+	if (m_lpszPos < m_lpszDraw)
+	{
+		m_lpszDraw = m_lpszPos;
+	}
+	else if (m_lpszPos != m_lpszDraw)
+	{
+
+
+
+
+		int iDiff = m_lpszPos - m_lpszDraw;
+		float rWidth = rect.width;
+		rWidth -= TRndFont::GetASCIIStringWidth(0, m_szPrompt, m_vScale.x);
+		int iNumChars = int(rWidth / m_vTextExtent.x);
+
+		if (iDiff >= iNumChars)
+		{
+			m_lpszDraw += iDiff - iNumChars;
+		}
+	}
+}
 
 void TConsole::RenderPrompt(TRectangle rcArea) // FUNCTION: SHH 0x10f53cf0
 {
