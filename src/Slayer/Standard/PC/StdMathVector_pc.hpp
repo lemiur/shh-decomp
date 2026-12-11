@@ -10,4 +10,17 @@ inline float TVector::Length() const
 	return sqrtf(x * x + y * y + z * z);
 }
 
+inline TVector& TVector::operator*=(float pMul)
+{
+	x *= pMul;
+	y *= pMul;
+	z *= pMul;
+	return *this;
+}
+
+inline bool TVector::Compare(const TVector& v, float fEpsilon) const
+{
+	return MathIsEqual(x, v.x, fEpsilon) && MathIsEqual(y, v.y, fEpsilon) && MathIsEqual(z, v.z, fEpsilon);
+}
+
 #endif

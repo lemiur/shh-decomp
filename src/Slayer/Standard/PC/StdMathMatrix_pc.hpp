@@ -37,12 +37,12 @@ inline TMatrix3& TMatrix3::operator*=(const TMatrix3& p)
 	return *this;
 }
 
-inline TVector TMatrix3::operator*(const TVector& p) const
-{
-	TVector result;
-	Matrix3Transform(&result, this, &p);
-	return result;
-}
+
+
+
+
+
+
 
 inline void TMatrix4::Set(const TVector& p1, const TVector& p2, const TVector& p3, const TVector& p4)
 {
@@ -56,18 +56,18 @@ inline void TMatrix4::Set(const TVector& p1, const TVector& p2, const TVector& p
 
 
 
-inline TVector& TVector::operator*=(float pMul)
-{
-	x *= pMul;
-	y *= pMul;
-	z *= pMul;
-	return *this;
-}
 
-inline bool TVector::Compare(const TVector& v, float fEpsilon) const
-{
-	return MathIsEqual(x, v.x, fEpsilon) && MathIsEqual(y, v.y, fEpsilon) && MathIsEqual(z, v.z, fEpsilon);
-}
+
+
+
+
+
+
+
+
+
+
+
 
 inline void TMatrix3::ExtractScale(TVector* pDst)
 {

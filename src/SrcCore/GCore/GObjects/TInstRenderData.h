@@ -182,7 +182,7 @@ struct TInstRenderDataHandler : public TInstRenderData
 {
 	RTTI_DECLARE(TInstRenderDataHandler, TInstRenderData)
 
-	TInstRenderDataHandler();
+	TInstRenderDataHandler() : TInstRenderData(RENDER_DEFAULT) {} // FUNCTION: SHH 0x10221580
 	virtual ~TInstRenderDataHandler();
 	virtual bool OnHandleUpdate(TInstHandleData* pInstHandleData) { return false; }
 

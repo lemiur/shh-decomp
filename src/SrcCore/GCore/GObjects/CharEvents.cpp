@@ -20,7 +20,7 @@ enum { TICK_EVENT_ENTER = 1, TICK_EVENT_EXIT = 2, TICK_EVENT_ALWAYS = 4 };
 #include "CharScriptImplement.h"
 #include "GO.h"
 #include "../../../Slayer/Standard/PC/StdMathMatrix_pc.hpp"
-unsigned int MoveCondition_Get(const char* pName);
+#include "../../GScriptCore/ScriptMoveConditions.h"
 
 
 

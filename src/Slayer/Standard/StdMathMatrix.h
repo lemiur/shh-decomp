@@ -217,4 +217,11 @@ inline void TMatrix4::InsertScale(const TVector& vSrc)
 	Get_Matrix3()->InsertScale(vSrc);
 }
 inline bool TMatrix4::operator!=(const TMatrix4& src) const { if (rx != src.rx) return true; if (ry != src.ry) return true; if (rz != src.rz) return true; if (rl != src.rl) return true; return false; }
+inline TVector TMatrix3::operator*(const TVector& p) const
+{
+	TVector result;
+	Matrix3Transform(&result, this, &p);
+	return result;
+}
+
 #endif

@@ -16,7 +16,7 @@ public:
 	explicit TString(char* fmt, ...); // stdstring.cpp:467
 	TString(int len, const char* cs); // stdstring.cpp:420
 	TString(int len, const unsigned short* cs); // stdstring.cpp:383
-	TString(const unsigned short* cs); // stdstring.cpp:354
+	explicit TString(const unsigned short* cs); // stdstring.cpp:354; explicit, so THashString<TString,N>::Find can return 0
 	TString(const char* cs); // stdstring.cpp:345
 	TString(const TString& ws); // stdstring.cpp:444
 	TString(); // stdstring.cpp:298

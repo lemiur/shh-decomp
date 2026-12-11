@@ -4288,7 +4288,7 @@ void char_script_Human::Melee_SelectTargetBone(TVector& vSourcePos, TVector& vTa
 
 
 #include "SHV_SepulcherCharacter.h"
-inline TVector& TVector::operator*=(float pMul) { x *= pMul; y *= pMul; z *= pMul; return *this; }
+
 
 void char_script_Human::Melee_UpdateAimBlend() // FUNCTION: SHH 0x10aebb30
 {
