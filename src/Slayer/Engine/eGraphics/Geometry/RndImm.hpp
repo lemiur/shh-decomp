@@ -403,16 +403,38 @@ inline void TRndImmStreamAPI::SetData(void* pData)
 
 
 
+inline void TRndImmStreamAPI::SetAttribute(TRndVtxAttributeUsage usage, const TVector2& attribute, unsigned int ordinal)
+{
+	const TRndImmVtxElementData& element = m_format.m_element[usage][ordinal];
 
+	ASSERT(m_pBuffer);
+	ASSERT(element.m_offset != IMM_INVALID_OFFSET);
+	ASSERT(element.m_size == sizeof(attribute));
 
+	float* pDest = reinterpret_cast<float*>(m_pBuffer + element.m_offset);
 
+	pDest[0] = attribute.x;
+	pDest[1] = attribute.y;
 
+}
 
+typedef float Float; // the engine's basic type names (Float, Float32, Uint32, ...) are not reconstructed yet
 
+inline void TRndImmStreamAPI::SetAttribute(TRndVtxAttributeUsage usage, const TVector& attribute, unsigned int ordinal)
+{
+	const TRndImmVtxElementData& element = m_format.m_element[usage][ordinal];
 
+	ASSERT(m_pBuffer);
+	ASSERT(element.m_offset != IMM_INVALID_OFFSET);
+	ASSERT(element.m_size == (sizeof(Float)*3));
 
+	float* pDest = reinterpret_cast<float*>(m_pBuffer + element.m_offset);
 
+	pDest[0] = attribute.x;
+	pDest[1] = attribute.y;
+	pDest[2] = attribute.z;
 
+}
 
 
 
@@ -435,41 +457,19 @@ inline void TRndImmStreamAPI::SetData(void* pData)
 
 
 
+inline void TRndImmStreamAPI::SetAttribute(TRndVtxAttributeUsage usage, const TRndImmPByte& attribute, unsigned int ordinal)
+{
+	const TRndImmVtxElementData& element = m_format.m_element[usage][ordinal];
 
+	ASSERT(m_pBuffer);
+	ASSERT(element.m_offset != IMM_INVALID_OFFSET);
+	ASSERT(element.m_size == sizeof(attribute));
 
+	unsigned int* pDest = reinterpret_cast<unsigned int*>(m_pBuffer + element.m_offset);
 
+	*pDest = attribute.m_dataUlong;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 

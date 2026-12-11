@@ -47,6 +47,38 @@ struct TParticlePage
 	TParticlePage() { Clear(); }
 };
 
+// Packs a TColor into the particle vertex colour, alpha in the high byte, then blue, green and red. The macro name
+// is inferred; retail evaluates its argument once per channel (RenderPages builds four TColor temporaries).
+#define PARTICLE_STREAM_COLOR(c) (((c).a << 24) | ((c).b << 16) | ((c).g << 8) | (c).r)
+
+// One particle vertex in the control stream of a TRndParticleGeom (X360 rndparticle.h).
+struct TParticleStream
+{
+	TVectorP m_vPosition;
+	float m_size;
+	unsigned int m_vColor;
+	unsigned int m_normal_frame;
+	unsigned int m_velocity;
+	short m_vRotation;
+	short m_vAspect;
+
+	void Set(const TParticle& p); // rndparticle.h:173
+};
+
+inline void TParticleStream::Set(const TParticle& p)
+{
+	TVectorP v(p.wsVel);
+	v.Normalize();
+
+	m_vPosition = p.wsPt;
+	m_size = p.wsSize;
+	m_vColor = PARTICLE_STREAM_COLOR(p.wsColor);
+	m_normal_frame = (p.wsFrame << 24) | (p.normal.z << 16) | (p.normal.y << 8) | p.normal.x;
+	m_velocity = (static_cast<unsigned char>(v.z * 127.0 + 128.0) << 16) | (static_cast<unsigned char>(v.y * 127.0 + 128.0) << 8) | static_cast<unsigned char>(v.x * 127.0 + 128.0);
+	m_vRotation = p.wsRotation;
+	m_vAspect = static_cast<short>(p.wsAspect * 64.0);
+}
+
 #include "../../../StdGlobal/StdGlobalResource.h"
 
 struct TRndTexture;

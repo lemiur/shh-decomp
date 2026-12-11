@@ -4,7 +4,7 @@
 // The DX9 colour writers of TRndImmStreamAPI: a vertex colour is one packed D3DCOLOR (A8R8G8B8).
 
 #include "StdColor.h"
-
+#include "../../RndColor.h"
 
 inline void TRndImmStreamAPI::SetColor(const TColor& col) // FUNCTION: SHH 0x1019a2b0
 {
@@ -28,6 +28,30 @@ inline void TRndImmStreamAPI::SetColor(const TRGBA& col) // FUNCTION: SHH 0x1019
 inline void TRndImmStreamAPI::SetColor(const unsigned int r, const unsigned int g, const unsigned int b, const unsigned int a)
 {
 	SetColor(TColor((a << 24) | (r << 16) | (g << 8) | b));
+}
+
+
+
+
+
+inline void TRndImmStreamAPI::SetAttribute(TRndVtxAttributeUsage usage, const TColor& attribute, unsigned int ordinal)
+{
+	const TRndImmVtxElementData& element = m_format.m_element[usage][ordinal];
+
+	ASSERT(m_pBuffer);
+	ASSERT(element.m_offset != IMM_INVALID_OFFSET);
+	ASSERT(element.m_size == sizeof(TColor));
+
+	unsigned int* pDest = reinterpret_cast<unsigned int*>(m_pBuffer + element.m_offset);
+	const unsigned int color = attribute.Data();
+	*pDest = color;
+
+}
+
+
+
+inline void TRndImmStreamAPI::SetAttribute(TRndVtxAttributeUsage usage, const TRndColor& attribute, unsigned int ordinal) // FUNCTION: SHH 0x1110be20
+{	SetAttribute(usage, TColor(static_cast<unsigned char>(attribute.a * 255.0), static_cast<unsigned char>(attribute.r * 255.0), static_cast<unsigned char>(attribute.g * 255.0), static_cast<unsigned char>(attribute.b * 255.0)), ordinal);
 }
 
 #endif

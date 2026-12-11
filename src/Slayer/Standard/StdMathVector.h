@@ -29,7 +29,7 @@ __declspec(align(16)) struct TVector {
 	bool IsZero() const { return x == 0.0 && y == 0.0 && z == 0.0; } bool IsNonZero() const { return !(x == 0.0 && y == 0.0 && z == 0.0); }
 	void Set(float _x, float _y, float _z) { x = _x; y = _y; z = _z; } // emitted out of line at 0x1007b9a0
 	TVector operator+(const TVector& pSrc) const; // stdmathvector_x360.hpp:109
-	TVector operator+(float pAdd) const; // stdmathvector_x360.hpp
+	TVector operator+(float pAdd) const; TVector operator-(float pSub) const; // stdmathvector_x360.hpp:45, :51
 	static const TVector UNITX; static const TVector UNITY; static const TVector UNITZ;
 	static const TVector NEG_UNITX; static const TVector NEG_UNITY; static const TVector NEG_UNITZ; static const TVector ZERO;
 	TVector operator-() const;
@@ -119,7 +119,7 @@ inline float TVector::operator^(const TVector& pSrc) const // FUNCTION: SHH 0x10
 {
 	return pSrc.x * x + pSrc.y * y + pSrc.z * z;
 }
-
+inline TVector TVector::operator-(float pSub) const { return TVector(x - pSub, y - pSub, z - pSub); } // FUNCTION: SHH 0x1100a420
 
 inline TVector TVector::operator-(const TVector& pSrc) const
 {

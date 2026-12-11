@@ -30,9 +30,9 @@ float LENGTH_RECIPROCAL(const TVector& vec) // FUNCTION: SHH 0x10ffe4e0
 	return 1.0f / (static_cast<float>(sqrt(vec.x * vec.x + vec.y * vec.y + vec.z * vec.z)) + 0.0001f);
 }
 
-
-
-
+static inline TEInterface* IEngine() { return IStandard->base.pIF; }
+#include "../../../StdGlobal/StdGlobalParams.h"
+#include "../Scene/RndCamera.hpp"
 
 
 
@@ -1547,118 +1547,118 @@ void TFXParticleInstance::PostRenderPages() // FUNCTION: SHH 0x110031f0
 
 }
 
-void TFXParticleInstance::RenderPages(TRndCamera* pCamera, TParticlePage* pPages, int maxParticles) // STUB: SHH 0x11003200 // Page drawing still needs the packed particle vertex and camera-facing geometry paths.
+void TFXParticleInstance::RenderPages(TRndCamera* pCamera, TParticlePage* pPages, int maxParticles) // FUNCTION: SHH 0x11003200
 {
 
+	TRndParticleGeom* pGeom = m_pParticleGeom;
 
+	if (!pGeom)
+	{
+		TResource<TFXParticleTemplate>& pTemplate = reinterpret_cast<TResource<TFXParticleTemplate>&>(GetTemplate());
+		TResource<TRndMaterial> pMaterial = TRndMaterial_Particle::GetMaterial(RND_MATERIAL_PARTICLE_BILLBOARD, RND_PARTICLE_DEPTH_ENABLED, RND_PARTICLE_BLEND_AVERAGE, RND_PARTICLE_SHADER_NORMAL);
 
+		m_pParticleGeom = TRndParticleGeom::Create(pMaterial, (pTemplate->m_ParticleParams.m_Flags & 0x1000) ? 1 : 0, true);
+		m_pParticleGeom->SetParticleCount(maxParticles);
+	}
 
+	if (!pGeom) return;
 
+	TResource<TFXParticleTemplate>& pTemplate = reinterpret_cast<TResource<TFXParticleTemplate>&>(GetTemplate());
 
 
+	if (pTemplate->GetTexture().IsPtrValid() && pTemplate->GetTexture()->NumFrames() > 1)
+	{
+		TResource<TRndTexture>& pTexture = pTemplate->GetTexture();
+		float fps = pTexture->m_fps; // R36: fps and frames are never read (both are X360 _d locals).
+		unsigned int frames = pTexture->NumFrames();
+		pTexture->SetFrame(static_cast<unsigned int>(m_Age * pTexture->m_fps) % pTexture->NumFrames());
+	}
 
 
+	TRndImmStream& vtx2 = pGeom->GetStream(IMMSTREAM_CONTROL);
+	bool lockStatus = vtx2.Lock(0, -1);
+	TVector minPos(1e20f, 1e20f, 1e20f), maxPos(-1e20f, -1e20f, -1e20f);
 
 
+	if (!lockStatus)
+	{
+		return;
+	}
 
+	bool wireframe = false;
 
+	if (IEngine()->pDynamicParams)
+	{
+		wireframe = IEngine()->pDynamicParams->conRenderOptions.wire;
+	}
 
+	bool extentsValid = false;
 
 
+	for (TParticlePage* pCurrPage = pPages; pCurrPage; pCurrPage = pCurrPage->m_pNext)
+	{
+		TParticle* pFirstParticle = pCurrPage->m_particles;
+		TParticle* pParticle = pFirstParticle;
+		int n;
 
 
+		for (n = 0, pParticle = pFirstParticle; n < pCurrPage->m_numActive; n++, pParticle++)
+		{
 
+			if (pParticle->wsColor.a)
+			{
 
+				TParticleStream control;
 
+				control.Set(*pParticle);
 
 
+				if (wireframe)
+				{
+					control.m_vColor = PARTICLE_STREAM_COLOR(TColor(255, 0, 255, 0));
+				}
 
 
+				vtx2.SetData(&control);
+				vtx2.Next();
 
 
+				float size = pParticle->wsSize * 0.5;
+				TVector pos(pParticle->wsPt);
+				TVector posmin = pos - size;
+				TVector posmax = pos + size;
 
+				if (posmin.x < minPos.x) minPos.x = posmin.x;
+				else if (posmin.x > maxPos.x) maxPos.x = posmin.x;
+				if (posmin.y < minPos.y) minPos.y = posmin.y;
+				else if (posmin.y > maxPos.y) maxPos.y = posmin.y;
+				if (posmin.z < minPos.z) minPos.z = posmin.z;
+				else if (posmin.z > maxPos.z) maxPos.z = posmin.z;
 
+				if (posmax.x < minPos.x) minPos.x = posmax.x;
+				else if (posmax.x > maxPos.x) maxPos.x = posmax.x;
+				if (posmax.y < minPos.y) minPos.y = posmax.y;
+				else if (posmax.y > maxPos.y) maxPos.y = posmax.y;
+				if (posmax.z < minPos.z) minPos.z = posmax.z;
+				else if (posmax.z > maxPos.z) maxPos.z = posmax.z;
 
+				extentsValid = true;
+			}
+		}
+	}
 
+	vtx2.Unlock();
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (extentsValid)
+	{
+		TVector center = (maxPos + minPos) * 0.5f;
+		TVector corner = maxPos - center;
+		m_systemRadius = corner.Length();
+		m_systemCenter = center;
+	}
+
+	Render(pCamera->GetMatrix(), TMatrix4(true), 1.0f, 0);
 }
 
 
@@ -2480,7 +2480,7 @@ inline void TFXParticleInstance::CleanUpParticleGeom()
 // Out-of-line instances owned by this object.
 // STUB: SHH 0x11009610 ?Set@TRFNormal@@QAEXABUTVector@@@Z // The packed normal setter needs the original rounded float-to-integer helper.
 
-// STUB: SHH 0x1100a420 ??GTVector@@QBE?AU0@M@Z // RenderPages calls the scalar subtraction operator, whose declaration is missing from TVector.
+
 TFXParticleEmitterObject TFXParticleTemplate::GetEmitter() // FUNCTION: SHH 0x1100a4d0
 {
 	return m_Emitter;
