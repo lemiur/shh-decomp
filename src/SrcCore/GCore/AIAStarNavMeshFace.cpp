@@ -430,7 +430,7 @@ void TAIAStarStorageNavMeshFace::ClearVisitedNodeFlags() // FUNCTION: SHH 0x105d
 
 
 
-unsigned int TAIAStarMapNavMeshFaceStraightPath::GetAStarNeighbor(TAI* pAI, TAIAStarNodeNavMeshFace* pNode, int iNeighbor, TAIAStarStorageNavMeshFace* pStorage) // STUB: SHH 0x105dc230 // Code-exact with TVector::Normal as `TVector v(*this);` (dEdgesAtVert ctor then declined as in retail); stack slots still differ: retail reserves 4 bytes after GetEdgeIdx at each GetEdge(GetEdgeIdx()) site.
+unsigned int TAIAStarMapNavMeshFaceStraightPath::GetAStarNeighbor(TAI* pAI, TAIAStarNodeNavMeshFace* pNode, int iNeighbor, TAIAStarStorageNavMeshFace* pStorage) // FUNCTION: SHH 0x105dc230
 {
 	TNavMesh* pNavMesh = TNavMesh::GetInstance();
 	TNMFace* pFace = pNavMesh->GetFace(pNode->m_FaceNode);
@@ -480,7 +480,8 @@ unsigned int TAIAStarMapNavMeshFaceStraightPath::GetAStarNeighbor(TAI* pAI, TAIA
 
 		for (unsigned int i = 0; i < TNMFace::EDGE_COUNT; ++i)
 		{
-			TNMEdge* pEdge = pArea->GetEdge(pFace->GetEdgeIdx((unsigned char)i));
+			unsigned short nEdge = pFace->GetEdgeIdx((unsigned char)i);
+			TNMEdge* pEdge = pArea->GetEdge(nEdge);
 			if (pEdge && pEdge->GetAreaFace1().IsValid() && pEdge->GetAreaFace2().IsValid())
 			{
 				if (iFound == iNeighbor)
@@ -491,15 +492,14 @@ unsigned int TAIAStarMapNavMeshFaceStraightPath::GetAStarNeighbor(TAI* pAI, TAIA
 				++iFound;
 			}
 		}
-
 		ASSERT(iEdge < 3);
 
-		TNMEdge* pEdge = pArea->GetEdge(pFace->GetEdgeIdx((unsigned char)iEdge));
+		unsigned short nEdge = pFace->GetEdgeIdx((unsigned char)iEdge);
+		TNMEdge* pEdge = pArea->GetEdge(nEdge);
 		if (pEdge)
 		{
 			TNMFaceLocater prevFace;
 			TNMFaceLocater nextFace;
-
 
 
 			if (pEdge->GetAreaFace1() == pNode->m_FaceNode)
