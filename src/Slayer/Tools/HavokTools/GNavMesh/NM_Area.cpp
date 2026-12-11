@@ -83,7 +83,7 @@ bool TNMArea::CompressSectorAboveThisOne(unsigned short sectoridx) // FUNCTION: 
 }
 
 
-void TNMArea::CacheFaceBounds() // STUB: SHH 0x1089ced0 // Equal up to line 123: retail still expands TBoundBox() there and the TBoundBox copy at 124 (/Ob1 budget; ours calls both).
+void TNMArea::CacheFaceBounds() // STUB: SHH 0x1089ced0 // /Ob1 budget: retail expands TBoundBox() at 123 and the copy at 124 (ours calls both); operator[] instead of .At() at any one of 92, 106 or 116 reproduces that, then only a one-register rotation from 161 on remains (code-free statement in the X360 153-160 gap after b1/b2)
 {
 	m_AreaBound.Reset();
 	m_fSmallestFaceArea = FLT_MAX;
@@ -251,7 +251,7 @@ void TNMArea::DistToFace(const TVector& point, unsigned short faceidx, float& di
 
 
 
-bool TNMArea::PointInFace(const TVector& point, unsigned short faceidx, float& dist) // STUB: SHH 0x1089de40 // Line 286 is Cross(faceplane.n, v2 - v1) (inline, X360 stdmathvector.h:250); with it and TPlane::operator* as `TVector normal(n); float dot = normal ^ pVec;` all is equal but the last DistanceToPlane, which retail calls (budget).
+bool TNMArea::PointInFace(const TVector& point, unsigned short faceidx, float& dist) // FUNCTION: SHH 0x1089de40
 {
 
 	TBoundBox facebound;
@@ -283,21 +283,21 @@ bool TNMArea::PointInFace(const TVector& point, unsigned short faceidx, float& d
 			TVector v1(verts[i]);
 			TVector v2(verts[i + 1 == TNMFace::EDGE_COUNT ? 0 : i + 1]);
 			TPlane edgePlane;
-			edgePlane.n = TVectorP(TVector(faceplane.n) % (v2 - v1));
+			edgePlane.n = Cross(faceplane.n, v2 - v1);
 			edgePlane.n.Normalize();
 			edgePlane.d = v1 ^ TVector(edgePlane.n);
 
 			if (edgePlane * point > 0.1f)
 			{
 
-				dist = (m_FaceList[faceidx].GetCenter() - point).LengthSquared();
+				dist = (m_FaceList.At(faceidx).GetCenter() - point).LengthSquared();
 				return false;
 			}
 		}
 		dist = faceplane.DistanceToPlane(point);
 		return true;
 	}
-	dist = (m_FaceList[faceidx].GetCenter() - point).LengthSquared();
+	dist = (m_FaceList.At(faceidx).GetCenter() - point).LengthSquared();
 	return false;
 }
 

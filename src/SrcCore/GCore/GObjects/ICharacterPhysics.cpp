@@ -865,7 +865,7 @@ bool ICharacter::Phys_GetAABB(TBoundBox& bound) const // FUNCTION: SHH 0x1056980
 }
 
 
-void ICharacter::Event_WallSplat(const TEventParams_Bump& params, TEventOutput_Bump& output, float distanceToWall) // STUB: SHH 0x10569820 // X360 _d names and statics; retail declines PointOnPlane at 902 (/Ob1 budget: about ten probe units short), ours expands it
+void ICharacter::Event_WallSplat(const TEventParams_Bump& params, TEventOutput_Bump& output, float distanceToWall) // STUB: SHH 0x10569820 // X360 _d names and statics; code-free statement wall: retail declines PointOnPlane at 902, which six `if (0) {}` (code-free IL) in the X360 905-914 gap reproduce byte for byte; owner ruling pending
 {
 
 
