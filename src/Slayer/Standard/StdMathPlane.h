@@ -10,7 +10,7 @@ __declspec(align(16)) struct TPlane
 
 	TPlane() {} TPlane(const TVector& pA, const TVector& pB, const TVector& pC) { Compute(pA, pB, pC, 0.0f); }
 	TPlane(const TPlane& pSrc) { n = pSrc.n; d = pSrc.d; } // FUNCTION: SHH 0x10c8d230
-	TPlane(const TVector& pNormal, const TVector& pPoint) { n = pNormal; d = pNormal ^ pPoint; }
+	TPlane(const TVector& pNormal, const TVector& pPoint) { n = pNormal; d = pNormal ^ pPoint; } const TVector* Get_Vector3() const { return reinterpret_cast<const TVector*>(this); } TVector* Get_Vector3() { return reinterpret_cast<TVector*>(this); }
 	TPlane(const TVector& pN, float pD) { Set(pN, pD); } // FUNCTION: SHH 0x10c91950
 	void Set(const TVector& pNormal, const TVector& pPoint);
 	void Set(const TVector& pN, float pD);

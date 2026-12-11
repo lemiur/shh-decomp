@@ -13,38 +13,38 @@ extern IDirect3DDevice9* gpD3DDevice;
 extern D3DPRESENT_PARAMETERS gD3DPresentParams;
 
 
+inline void TRndDriver::BeginScene(bool bEnableAntiAliasing)
+{
+	if (TRndPlatformDriver::m_sceneDepth == 0)
+	{
+		m_bRenderingScene = true;
+		gpD3DDevice->BeginScene();
+	}
+	TRndPlatformDriver::m_sceneDepth++;
 
+	enum { FRAMEBUFFER_ANTIALIASING = 0x20 };
+	TRndPlatformDriver::m_frameBufferFlags |= FRAMEBUFFER_ANTIALIASING;
+	TRndPlatformDriver::m_bAllowAntiAliasing = bEnableAntiAliasing;
+	m_currentRenderMode = RND_MODE_NORMAL;
+}
 
+inline void TRndDriver::EnableClipPlane(unsigned int planeID, const TVector4& plane)
+{
+	TRndPlatformDriver::m_clipPlaneFlags |= 1 << planeID;
+	gpD3DDevice->SetRenderState(D3DRS_CLIPPLANEENABLE, TRndPlatformDriver::m_clipPlaneFlags);
+	gpD3DDevice->SetClipPlane(planeID, reinterpret_cast<const float*>(&plane));
+}
 
+inline void TRndDriver::DisableClipPlane(unsigned int planeID)
+{
+	TRndPlatformDriver::m_clipPlaneFlags &= ~(1 << planeID);
+	gpD3DDevice->SetRenderState(D3DRS_CLIPPLANEENABLE, TRndPlatformDriver::m_clipPlaneFlags);
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+inline void TRndDriver::SetInvertCulling(bool invert)
+{
+	TRndPlatformDriver::m_invertCulling = invert;
+}
 
 
 

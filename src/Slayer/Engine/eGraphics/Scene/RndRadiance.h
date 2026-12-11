@@ -110,7 +110,7 @@ inline void TRndRadianceColour::SetColor(float r, float g, float b) // FUNCTION:
 	m_b = static_cast<unsigned char>(b >= 1.0 ? 31.0 : b * 31.0);
 }
 
-inline TRndRadianceNode::TRndRadianceNode(const TRndColor& col) // STUB: SHH 0x110f3050 // The radiance sampling path needs to emit this inline instance.
+inline TRndRadianceNode::TRndRadianceNode(const TRndColor& col) // FUNCTION: SHH 0x110f3050
 {
 	for (unsigned int i = 0; i < 6; ++i)
 		m_light[i] = TRndRadianceColour(col.r, col.g, col.b);

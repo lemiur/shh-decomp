@@ -1428,7 +1428,7 @@ void TSequence::AddEvent(int& curSeqFrame, TLengthModCondition condition, void (
 	}
 }
 
-void TSequence::AddEvent(int& curSeqFrame, TFrameRangeCondition condition, void (*code)(TSequence*, TScriptCharacter*)) // STUB: SHH 0x111a85b0 // The sequence event member offsets and append path still differ.
+void TSequence::AddEvent(int& curSeqFrame, TFrameRangeCondition condition, void (*code)(TSequence*, TScriptCharacter*)) // FUNCTION: SHH 0x111a85b0
 {
 
 
@@ -1459,27 +1459,27 @@ void TSequence::AddEvent(int& curSeqFrame, TFrameRangeCondition condition, void 
 	{
 
 		TFrameRangeCondition tempCond(m_frameEvents[m_frameEvents.Length() - 1].m_condition.m_animEndFrame,
-			condition.m_animStartFrame, m_nextJumpDur);
+			condition.m_animStartFrame, GetNextJumpDur());
 
 
 		tempCond.m_seqStartFrame = curSeqFrame;
 
 
-		tempCond.m_seqEndFrame = curSeqFrame + m_nextJumpDur;
+		tempCond.m_seqEndFrame = curSeqFrame + GetNextJumpDur();
 		tempCond.m_seqStart = TTickTime::TicksToTime(tempCond.m_seqStartFrame);
 		tempCond.m_seqEnd = TTickTime::TicksToTime(tempCond.m_seqEndFrame);
 		tempCond.SetupBounds();
 
 
-		tempCond.m_miniTween = abs(tempCond.m_animStartFrame - tempCond.m_animEndFrame) > 1;
+		tempCond.m_miniTween = MAbs(tempCond.m_animStartFrame - tempCond.m_animEndFrame) > 1 ? true : false;
 		tempCond.m_linker = true;
 		m_frameEvents.Add(TSequenceEvent<TFrameRangeCondition>(tempCond, 0));
 
 
 
-		curSeqFrame += m_nextJumpDur;
-		if (m_lengthModBegin == -998)
-			m_lengthModBegin = tempCond.m_seqEndFrame;
+		curSeqFrame += GetNextJumpDur();
+		if (GetLengthModBegin() == -998)
+			SetLengthModBegin(tempCond.m_seqEndFrame);
 	}
 
 

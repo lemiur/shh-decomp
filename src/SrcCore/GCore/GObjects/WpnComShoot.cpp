@@ -280,7 +280,7 @@ bool TWeaponComponentShoot::HasActionAvailable(const int actionToFulfill, void* 
 
 
 
-bool TWeaponComponentShoot::Init(IWeapon* owner) // STUB: SHH 0x10467fb0 — IInstancePtr::operator=(T*) pInstance local conflict with ITriggerRumble
+bool TWeaponComponentShoot::Init(IWeapon* owner) // STUB: SHH 0x10467fb0 // retail expands IInstancePtr::operator=(T*) testing rhs with no pInstance copy; that body (m_data = rhs ? rhs->GetID() : -1) is SAME here but folds the ITriggerRumble ctor's `= 0` (0x104f5700), which retail keeps in a slot
 {
 	TWeaponComponentBase::Init(owner);
 
@@ -414,7 +414,7 @@ void TWeaponComponentShoot::InitInLevel() // FUNCTION: SHH 0x10468230
 
 
 
-bool TWeaponComponentShoot::Question(eWeaponQuestions questionAsked, void* questionData) // STUB: SHH 0x104683f0 — 910/910; unused 4-byte temp slot [ebp-0x34] between Length() and At(i)
+bool TWeaponComponentShoot::Question(eWeaponQuestions questionAsked, void* questionData) // STUB: SHH 0x104683f0 // 910/910: retail reserves 4 bytes between the Length() temp and the first m_ShootRangeInformation[i] temp (the size of At's ASSERTMSG reservation); At(i) at either site changes the code
 {
 	switch (questionAsked)
 	{

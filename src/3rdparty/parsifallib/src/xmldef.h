@@ -104,12 +104,9 @@ typedef struct tagBISREADERDATA
 	LPXMLENTITY curEnt; /* current entity (NULL for doc entity and internal entities) */
 	int line;
 	int col;
-	int lEndian; /* flag to indicate that parser's using little-endian encoding */
+	int noPos; /* set: ReadCh, IPOS and DPOS leave line and col alone (nothing in this build sets it) */
 	int ubufsize; /* allocated size of reader->ubuf (encoding plug-ins) */
 	int stackLevel;
-	/* retail's reader data ends here (0x1c bytes); the 0.9.0 parse code still in
-	   parsifal.c keeps iCurPE, context and EncodingName in its static RT090
-	   (XMLPARSERRUNTIME090 in parsifal.h) until it is rewritten */
 } BISREADERDATA, *LPBISREADERDATA;
 
 #define XMLREADERCTX_PE_SPACE 0x1
@@ -156,10 +153,10 @@ static XMLCH *uriXML = "http://www.w3.org/XML/1998/namespace";
 
 #define DPOS(bytes) \
   PREADER->pos-=(bytes); \
-  PREADERDATA->col-=(bytes);
+  if (!PREADERDATA->noPos) PREADERDATA->col-=(bytes);
 #define IPOS(bytes) \
   PREADER->pos+=(bytes); \
-  PREADERDATA->col+=(bytes);
+  if (!PREADERDATA->noPos) PREADERDATA->col+=(bytes);
 #define DPOS_LF(bytes) \
   if (PREADER->buf[PREADER->pos-1] == 0x0A) \
     PREADERDATA->line--; \

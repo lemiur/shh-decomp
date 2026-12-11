@@ -70,6 +70,7 @@ static const TVector2 g_Poisson[8] =
 };
 static TVector4 g_PoissonScaled[8];
 #include "../material/RndMaterial.hpp"
+#include "../../../Standard/StdMathHomogeneousMatrix.h"
 
 
 
@@ -160,27 +161,26 @@ static TVector4 g_PoissonScaled[8];
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+enum { RND_NUM_CINEMA_FILTER_PS = 16 };
+// Picks the PS_Main permutation for the enabled filters; s_mainShaderNames spell the bits in this order.
+static TRndPShader* GetFinalCombineShader(bool toneMap, bool colorTint, bool brightnessContrast, bool filmGrain)
+{
+	const unsigned int toneMapBit = 8;
+	const unsigned int colorTintBit = 4;
+	const unsigned int contrastBit = 2;
+	const unsigned int filmGrainBit = 1;
+	unsigned int index = 0;
+	if (toneMap)
+		index |= toneMapBit;
+	if (colorTint)
+		index |= colorTintBit;
+	if (brightnessContrast)
+		index |= contrastBit;
+	if (filmGrain)
+		index |= filmGrainBit;
+	ASSERT(index < RND_NUM_CINEMA_FILTER_PS);
+	return s_pMainShaders[index];
+}
 
 
 // The cinema-filter shader selection helper needs recovery.
@@ -731,137 +731,137 @@ void TRndVFXCinemaFilters::CalculateAverageLuminanceTexture() // STUB: SHH 0x111
 
 
 
-void TRndVFXCinemaFilters::Render() // STUB: SHH 0x1115cd80 // The filter selection, shader parameter setup, and final compositing pass remain incomplete.
+void TRndVFXCinemaFilters::Render() // STUB: SHH 0x1115cd80 // body complete; retail expands RndCameraState.hpp SetWorldMtx/SetCameraMtx/SetProjectionMtx, but including the .hpp moves the /Ob1 budgets of CalculateBloom/CalculateAverage, and Render then still expands the TRndFrameBuffer(TRndTexture*, bool) constructor retail calls (frame 0x14c vs 0x150)
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	float params[4];
+	if (s_bRefreshAll)
+		gFirstFrame = true;
+
+	if (TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_NOHDR) && TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_NOCOLORCONTROL))
+		return;
+
+	if (!m_bRenderedThisFrame)
+	{
+		s_pRenderTargetGroup->Enable();
+		TRndCameraState::PushCurrent(NULL);
+		TRndCameraState::BeginContext(0, false);
+		TRndCameraState::SetWorldMtx(NULL);
+		TRndCameraState::SetCameraMtx(TMatrix4::IDENTITY);
+		TRndCameraState::SetProjectionMtx(TMatrix4x4::IDENTITY);
+
+		TRndDriver::AlphaTestEnable_Set(false);
+		TRndDriver::BlendEnable_Set(false);
+		TRndDriver::DepthFunc_Set(D3DCMP_ALWAYS);
+		TRndDriver::CullMode_Set(D3DCULL_NONE);
+		TRndDriver::DepthTest_Set(false, false);
+		TRndDriver::ColorWrite_Set(0, D3DCOLORWRITEENABLE_RED | D3DCOLORWRITEENABLE_GREEN | D3DCOLORWRITEENABLE_BLUE | D3DCOLORWRITEENABLE_ALPHA);
+
+		TRndDriver::SetSamplerState(0, RND_SMP_ADDRESSU, D3DTADDRESS_CLAMP);
+		TRndDriver::SetSamplerState(0, RND_SMP_ADDRESSV, D3DTADDRESS_CLAMP);
+		TRndDriver::SetSamplerState(0, RND_SMP_MAGFILTER, D3DTEXF_LINEAR);
+		TRndDriver::SetSamplerState(0, RND_SMP_MINFILTER, D3DTEXF_LINEAR);
+		TRndDriver::SetSamplerState(0, RND_SMP_MIPFILTER, D3DTEXF_NONE);
+
+		TRndDriver::SetSamplerState(1, RND_SMP_ADDRESSU, D3DTADDRESS_CLAMP);
+		TRndDriver::SetSamplerState(1, RND_SMP_ADDRESSV, D3DTADDRESS_CLAMP);
+		TRndDriver::SetSamplerState(1, RND_SMP_MAGFILTER, D3DTEXF_LINEAR);
+		TRndDriver::SetSamplerState(1, RND_SMP_MINFILTER, D3DTEXF_LINEAR);
+		TRndDriver::SetSamplerState(1, RND_SMP_MIPFILTER, D3DTEXF_NONE);
+
+		TRndDriver::SetSamplerState(2, RND_SMP_ADDRESSU, D3DTADDRESS_CLAMP);
+		TRndDriver::SetSamplerState(2, RND_SMP_ADDRESSV, D3DTADDRESS_CLAMP);
+		TRndDriver::SetSamplerState(2, RND_SMP_MAGFILTER, D3DTEXF_LINEAR);
+		TRndDriver::SetSamplerState(2, RND_SMP_MINFILTER, D3DTEXF_LINEAR);
+		TRndDriver::SetSamplerState(2, RND_SMP_MIPFILTER, D3DTEXF_NONE);
+
+		if (m_enableBloom)
+			CalculateBloomTexturesAndCombine();
+
+		// Keep a copy of the scene; the final combine reads it while writing the back buffer.
+		s_bloomBands[0].pTexture->CopyBuffer(TRndDisplayManager::m_pBackBufferRenderTarget, NULL, NULL);
+
+		if (m_enableToneMap)
+			CalculateAverageLuminanceTexture();
+
+		TRndProfile::BeginGPUSample("Back buffer tonemap calibration");
+		TRndCameraState::SetRenderTarget(TRndFrameBuffer(TRndDisplayManager::GetBackBufferRenderTarget(), false), true);
+
+		TRndPShader* pFinalCombineShader = GetFinalCombineShader(m_enableToneMap, m_enableTint, m_enableBrightness, m_enableGrain);
+		TRndDriver::SetPixelShader(pFinalCombineShader);
+
+		if (!TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_NOCOLORCONTROL) && m_enableBrightness && !m_enableTint)
+		{
+			params[0] = 0.0f;
+			params[1] = m_brightness;
+			params[2] = m_contrast;
+		}
+		else
+		{
+			params[0] = 0.0f;
+			params[1] = 0.0f;
+			params[2] = 1.0f;
+		}
+		TRndDriver::SetPixelShaderConstant(0, params, 0, 1, 1);
+
+		if (!TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_NOCOLORCONTROL) && m_enableTint)
+		{
+			params[0] = m_tintAmount;
+			if (m_enableBrightness)
+			{
+				params[1] = m_brightness;
+				params[2] = m_contrast;
+			}
+			else
+			{
+				params[1] = 0.0f;
+				params[2] = 1.0f;
+			}
+			TRndDriver::SetPixelShaderConstant(0, params, 0, 1, 1);
+
+			params[0] = m_tintColor.r;
+			params[1] = m_tintColor.g;
+			params[2] = m_tintColor.b;
+			TRndDriver::SetPixelShaderConstant(1, params, 0, 1, 1);
+		}
+
+		TRndDriver::SetTexture(0, s_bloomBands[0].pTexture);
+		TRndDriver::SetTexture(1, s_pTonemappedLuminanceTexture);
+		{
+			TResource<TRndTexture> pUseGrainTexture;
+			float useGrainIntensity = m_grainIntensity;
+			if (m_grainIntensity != 0.0 && m_pFilmGrainNoiseTexture.IsPtrValid())
+				pUseGrainTexture = m_pFilmGrainNoiseTexture;
+			else
+			{
+				pUseGrainTexture = TRndDisplayManager::m_pBlackTexture;
+				useGrainIntensity = 0.0f;
+			}
+			TRndDriver::SetTexture(2, pUseGrainTexture.GetPtr());
+			TRndDriver::SetSamplerState(2, RND_SMP_ADDRESSU, D3DTADDRESS_WRAP);
+			TRndDriver::SetSamplerState(2, RND_SMP_ADDRESSV, D3DTADDRESS_WRAP);
+			TRndDriver::SetSamplerState(2, RND_SMP_MAGFILTER, D3DTEXF_LINEAR);
+			TRndDriver::SetSamplerState(2, RND_SMP_MINFILTER, D3DTEXF_LINEAR);
+			TRndDriver::SetSamplerState(2, RND_SMP_MIPFILTER, D3DTEXF_NONE);
+
+			params[0] = m_grainWidthScale / (float)pUseGrainTexture->Width();
+			params[1] = m_grainHeightScale / (float)pUseGrainTexture->Height();
+			params[2] = useGrainIntensity;
+			TRndDriver::SetPixelShaderConstant(14, params, 0, 1, 1);
+
+			params[0] = s_noiseOffsets[m_filmGrainPass].x;
+			params[1] = s_noiseOffsets[m_filmGrainPass].y;
+			params[2] = 1.0f / (float)(TRndDisplayManager::GetBackBufferRenderTarget()->Width() - 1);
+			params[3] = 1.0f / (float)(TRndDisplayManager::GetBackBufferRenderTarget()->Height() - 1);
+			TRndDriver::SetPixelShaderConstant(15, params, 0, 1, 1);
+		}
+
+		TRndVFX::DrawQuad(0.0f, 0.0f, 1.0f, 1.0f);
+		TRndProfile::EndGPUSample();
+		TRndCameraState::EndContext();
+		TRndCameraState::PopCurrent();
+		s_pRenderTargetGroup->Disable();
+	}
+	m_bRenderedThisFrame = true;
 
 
 

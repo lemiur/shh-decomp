@@ -91,8 +91,8 @@ static const unsigned int RND_SECTORLIST_MAXOVERLAP = 8;
 
 inline void TRndSectorList::operator+=(unsigned int secId)
 {
-	const unsigned int firstWordFull = 0xff000000;
-	if ((m_mask[0] & firstWordFull) == firstWordFull)
+
+	if ((m_mask[0] & 0xff000000) == 0xff000000)
 	{
 		m_mask[0] <<= 8;
 		m_mask[0] |= secId;
@@ -3581,7 +3581,7 @@ unsigned int TRndPortalAgent::GetCameraSectors(TRndCameraBase* pCamera, TRndSect
 }
 
 
-unsigned int TRndPortalAgent::GetObjectSectors(TRndStaticRenderable* pRenderable, TRndSectorList& curSectors) // STUB: SHH 0x1111a0b0 // The portal hull, sector visibility, or traversal path is incomplete.
+unsigned int TRndPortalAgent::GetObjectSectors(TRndStaticRenderable* pRenderable, TRndSectorList& curSectors) // FUNCTION: SHH 0x1111a0b0
 {
 
 	unsigned int numSectors = 0;
@@ -3628,10 +3628,10 @@ unsigned int TRndPortalAgent::GetObjectSectors(TRndStaticRenderable* pRenderable
 			{
 				if (!j)
 					break;
-				continue;
+
 			}
 
-			if (numHulls == 1 || j > 0)
+			else if (numHulls == 1 || j > 0)
 			{
 
 
@@ -3692,8 +3692,8 @@ unsigned int TRndPortalAgent::GetObjectSectors(TRndStaticRenderable* pRenderable
 					if ((bOutdoor && pAdjacentSector->m_type == RND_SECTOR_INDOOR) || !bOutdoor)
 					{
 						TPlane portalPlane = pPortal->m_plane;
-						portalPlane.n *= -1.0f;
-						portalPlane.d *= -1.0f;
+						portalPlane.Invert();
+
 						float distance = portalPlane.DistanceToPlane(centre);
 						if (distance < radius && distance >= -radius)
 						{
@@ -3710,12 +3710,13 @@ unsigned int TRndPortalAgent::GetObjectSectors(TRndStaticRenderable* pRenderable
 
 
 
-
+								pAdjacentSector->m_smFlags |= SECTOR_VISIBILITY_OBJECT_CANDIDATE;
 
 								ASSERTMSG(numSectors < RND_SECTORLIST_MAXOVERLAP, "Object in too many sectors!");
-								pAdjacentSector->m_smFlags |= SECTOR_VISIBILITY_OBJECT_CANDIDATE;
-								newSectorList += pAdjacentSector->m_smSectorId;
-								++numSectors;
+
+								pAdjacentSector->m_smFlags |= SECTOR_VISIBILITY_OBJECT_CANDIDATE; // set twice, as in retail and the X360 build
+
+								newSectorList += pAdjacentSector->m_smSectorId; ++numSectors;
 							}
 						}
 					}
@@ -3723,7 +3724,6 @@ unsigned int TRndPortalAgent::GetObjectSectors(TRndStaticRenderable* pRenderable
 				++pPortal;
 			}
 		}
-
 		if (numOutdoorCandidates)
 		{
 			for (unsigned int i = 0; i < s_sectorCnt; ++i)
@@ -3739,9 +3739,9 @@ unsigned int TRndPortalAgent::GetObjectSectors(TRndStaticRenderable* pRenderable
 						{
 							if (!j)
 								break;
-							continue;
+
 						}
-						if (numHulls == 1 || j > 0)
+						else if (numHulls == 1 || j > 0)
 						{
 
 
@@ -3788,9 +3788,9 @@ unsigned int TRndPortalAgent::GetObjectSectors(TRndStaticRenderable* pRenderable
 				{
 					if (!j)
 						break;
-					continue;
+
 				}
-				if (numHulls == 1 || j > 0)
+				else if (numHulls == 1 || j > 0)
 				{
 					if (numSectors < RND_SECTORLIST_MAXOVERLAP)
 					{
@@ -4035,7 +4035,7 @@ template void TRndStructPool<TRndSceneLinkManager>::Free(TRndSceneLinkManager*);
 template void TRndStructPool<TRndSceneLinkManager>::Init(unsigned int, unsigned int);
 template void TRndStructPool<TRndSceneLinkManager>::Shutdown();
 
-inline TRndConvexHull* TRndPortal::GetVolumeHull() // STUB: SHH 0x1111f430 // Code-exact once StdMathPlane.h has X360's inline TPlane::Get_Vector3 (the plane as a TVector*) and line 4050 reads planeOffset = *portalPlane.Get_Vector3(); (a 16-byte struct copy).
+inline TRndConvexHull* TRndPortal::GetVolumeHull() // FUNCTION: SHH 0x1111f430
 {
 	if (!m_pVolumeHull)
 	{
@@ -4047,7 +4047,7 @@ inline TRndConvexHull* TRndPortal::GetVolumeHull() // STUB: SHH 0x1111f430 // Co
 		unsigned int planeId = 0;
 		TVector planeOffset;
 		portalPlane.Invert();
-		planeOffset = portalPlane.n;
+		planeOffset = *portalPlane.Get_Vector3();
 		int vtxIdx;
 		for (vtxIdx = 0; vtxIdx < m_numVertices - 1; ++vtxIdx)
 		{

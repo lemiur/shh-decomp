@@ -7,7 +7,7 @@
 #include <stdlib.h>
 #include "../../Slayer/Standard/StdMem_Helper.h"
 #include "../../Slayer/StdGlobal/StdGlobalResource.h"
-
+#include "../../Slayer/Standard/StdMathTrig.h"
 namespace scripting
 {
 struct TAnimFrameManager
@@ -310,12 +310,12 @@ struct TFrameRangeCondition
 	bool m_linker;
 };
 
-inline void TFrameRangeCondition::SetupBounds() // STUB: SHH 0x111a99d0 // The frame-range bounds setup has a different branch and helper sequence.
+inline void TFrameRangeCondition::SetupBounds() // FUNCTION: SHH 0x111a99d0
 {
 	m_animStart = TTickTime::TicksToTime(m_animStartFrame);
 	m_animEnd = TTickTime::TicksToTime(m_animEndFrame);
 	if (m_durationFrame <= 0)
-		m_durationFrame = abs(m_animEndFrame - m_animStartFrame);
+		m_durationFrame = MAbs(m_animEndFrame - m_animStartFrame);
 
 	m_duration = TTickTime::TicksToTime(m_durationFrame);
 	if (m_duration > 0.0)
@@ -439,7 +439,7 @@ struct TSequence
 	float GetRemappedAnimationTime(float seqTime) const;
 	float GetRemappedAnimationFrame(float seqFrame) const;
 	float GetMiniTweenWeight(float seqFrame) const;
-	void SetLengthModBegin(int b);
+	void SetLengthModBegin(int b) { m_lengthModBegin = b; }
 	int GetLengthModBegin() { return m_lengthModBegin; }
 	void SetLengthModEnd(int e);
 	int GetLengthModEnd() { return m_lengthModEnd; }
@@ -486,7 +486,7 @@ protected:
 	TBitField<96> m_defaultCategory;
 	TArray<TString> m_ScriptBinds;
 	void SetNextJumpDur(int dur);
-	int GetNextJumpDur();
+	int GetNextJumpDur() { return m_nextJumpDur; }
 private:
 	void SortEvents();
 	float m_animDuration;

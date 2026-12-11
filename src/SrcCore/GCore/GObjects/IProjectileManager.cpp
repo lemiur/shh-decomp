@@ -337,51 +337,51 @@ void TProjectileManager::AddTemplate(unsigned int ulTemplate, TProjectileTemplat
 	m_dpTemplates[ulTemplate] = pData;
 	m_dpszTemplates[ulTemplate] = *pData->m_strName;
 }
-void TProjectileManager::Event_Impact(const TEventParams_ProjImpact& params) // STUB: SHH 0x104bc5f0 // Retail copies the dot product into a second temporary before MAbs (a (float) cast reproduces it); the original form is unknown.
+void TProjectileManager::Event_Impact(const TEventParams_ProjImpact& params) // FUNCTION: SHH 0x104bc5f0
 {
-	const TBaseProperty* pProperty = TSurfaceEdgePropertyManager::GetInstance()->GetBaseProperty(params.impactSurfaceMaterialId);
+	const TBaseProperty* pMaterial = TSurfaceEdgePropertyManager::GetInstance()->GetBaseProperty(params.impactSurfaceMaterialId);
 
-	if (pProperty && pProperty->GetType() == PROPERTY_FACE_HAVOK && !m_bPlayingSounds && !m_bPlayingFX)
+	if (pMaterial && pMaterial->GetType() == PROPERTY_FACE_HAVOK && !m_bPlayingSounds && !m_bPlayingFX)
 	{
-		TMatrix4 mImpact(true);
-		mImpact.rz = params.impactNormal;
-		mImpact.rz.Normalize();
-		if (MAbs(mImpact.rz ^ g_vY) > 0.95f)
-			mImpact.rx = mImpact.rz % g_vZ;
+		TMatrix4 pos(true);
+		pos.rz = params.impactNormal;
+		pos.rz.Normalize();
+		if (MAbs((pos.rz ^ g_vY)) > 0.95f) // the parenthesised product is copied into MAbs's argument, as in retail and the X360 _d build
+			pos.rx = pos.rz % g_vZ;
 		else
-			mImpact.rx = mImpact.rz % g_vY;
-		mImpact.ry = mImpact.rz % mImpact.rx;
-		mImpact.rl = params.impactLocation;
+			pos.rx = pos.rz % g_vY;
+		pos.ry = pos.rz % pos.rx;
+		pos.rl = params.impactLocation;
 
-		const THavokFaceProperty* pHavokProperty = static_cast<const THavokFaceProperty*>(pProperty);
-		const TProjectileTemplate* pTemplate = m_dpTemplates[params.typeId];
+		const THavokFaceProperty* pSurfaceMaterial = static_cast<const THavokFaceProperty*>(pMaterial);
+		const TProjectileTemplate& Template = *m_dpTemplates[params.typeId];
 		TFXHandle* pFX = 0;
 
-		if (pTemplate->m_idsName == TIDStringLiteral("PISTOL_BULLET"))
+		if (Template.m_idsName == TIDStringLiteral("PISTOL_BULLET"))
 		{
-			m_bPlayingSounds = TSoundAPI::GetSingleton()->PlayAndForget(BULLET_IMPACT_SOUND_BANK, pHavokProperty->m_bulletImpactSound, 0, &mImpact, 0);
-			pFX = IFXHandleManager::SpawnTransientEffect(pHavokProperty->m_idsBulletImpactVFX);
+			m_bPlayingSounds = TSoundAPI::GetSingleton()->PlayAndForget(BULLET_IMPACT_SOUND_BANK, pSurfaceMaterial->m_bulletImpactSound, 0, &pos, 0);
+			pFX = IFXHandleManager::SpawnTransientEffect(pSurfaceMaterial->m_idsBulletImpactVFX);
 		}
-		else if (pTemplate->m_idsName == TIDStringLiteral("SHOTGUN_SHELL"))
+		else if (Template.m_idsName == TIDStringLiteral("SHOTGUN_SHELL"))
 		{
-			m_bPlayingSounds = TSoundAPI::GetSingleton()->PlayAndForget(BULLET_IMPACT_SOUND_BANK, pHavokProperty->m_shotgunImpactSound, 0, &mImpact, 0);
-			pFX = IFXHandleManager::SpawnTransientEffect(pHavokProperty->m_idsShotgunImpactVFX);
+			m_bPlayingSounds = TSoundAPI::GetSingleton()->PlayAndForget(BULLET_IMPACT_SOUND_BANK, pSurfaceMaterial->m_shotgunImpactSound, 0, &pos, 0);
+			pFX = IFXHandleManager::SpawnTransientEffect(pSurfaceMaterial->m_idsShotgunImpactVFX);
 		}
-		else if (pTemplate->m_idsName == TIDStringLiteral("RIFLE_BULLET"))
+		else if (Template.m_idsName == TIDStringLiteral("RIFLE_BULLET"))
 		{
-			m_bPlayingSounds = TSoundAPI::GetSingleton()->PlayAndForget(BULLET_IMPACT_SOUND_BANK, pHavokProperty->m_rifleImpactSound, 0, &mImpact, 0);
-			pFX = IFXHandleManager::SpawnTransientEffect(pHavokProperty->m_idsRifleImpactVFX);
+			m_bPlayingSounds = TSoundAPI::GetSingleton()->PlayAndForget(BULLET_IMPACT_SOUND_BANK, pSurfaceMaterial->m_rifleImpactSound, 0, &pos, 0);
+			pFX = IFXHandleManager::SpawnTransientEffect(pSurfaceMaterial->m_idsRifleImpactVFX);
 		}
-		else if (pTemplate->m_idsName == TIDStringLiteral("LASER_BLAST"))
+		else if (Template.m_idsName == TIDStringLiteral("LASER_BLAST"))
 		{
-			m_bPlayingSounds = TSoundAPI::GetSingleton()->PlayAndForget(BULLET_IMPACT_SOUND_BANK, pHavokProperty->m_laserImpactSound, 0, &mImpact, 0);
-			pFX = IFXHandleManager::SpawnTransientEffect(pHavokProperty->m_idsLaserImpactVFX);
+			m_bPlayingSounds = TSoundAPI::GetSingleton()->PlayAndForget(BULLET_IMPACT_SOUND_BANK, pSurfaceMaterial->m_laserImpactSound, 0, &pos, 0);
+			pFX = IFXHandleManager::SpawnTransientEffect(pSurfaceMaterial->m_idsLaserImpactVFX);
 		}
 
 		if (pFX)
 		{
 			m_bPlayingFX = true;
-			pFX->UpdatePosition(mImpact);
+			pFX->UpdatePosition(pos);
 			pFX->ProcEvent(TFXEvent(PEM_TRIGGER));
 		}
 	}
