@@ -444,7 +444,7 @@ bool TMatrix4::IsEqualTo(const TMatrix4& other, float threshold) // FUNCTION: SH
 
 // FUNCTION: SHH 0x1007edc0 ?MAbs@@YAMM@Z
 
-// STUB: SHH 0x1007ee40 ?MSqrt@@YAMM@Z // The current optimized callers do not emit the retail MSqrt COMDAT.
+// FUNCTION: SHH 0x1007ee40 ?MSqrt@@YAMM@Z
 
 // FUNCTION: SHH 0x10081080 ??0TMatrix4@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x1007ec40 _cosf
