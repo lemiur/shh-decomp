@@ -114,7 +114,7 @@ void TCamComCockpitHat::UnTrigger() // FUNCTION: SHH 0x10d04230
 {
 }
 
-void TCamComCockpitHat::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // STUB: SHH 0x10d04240 // Dip adjustment still differs in six SSE register operands.
+void TCamComCockpitHat::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x10d04240
 {
 	m_targetLookDeg.x = (input.m_rotInput.x > 0.0) ? input.m_rotInput.x * m_lookRight : -input.m_rotInput.x * m_lookLeft;
 	m_targetLookDeg.y = (input.m_rotInput.y > 0.0) ? input.m_rotInput.y * m_lookDown : -input.m_rotInput.y * m_lookUp;
@@ -184,7 +184,7 @@ void TCamComCockpitHat::ModifyCameraData(TCamData& modified, TControlInput& inpu
 	}
 
 	float camToFloor = modified.m_pos.y - playerMtx.rl.y;
-	modified.m_pos.y += ((m_curLookDeg.y / 90.0) * camToFloor) * m_dip;
+	modified.m_pos.y += camToFloor * (m_curLookDeg.y / 90.0f) * m_dip;
 
 	TVector camToPlayer = playerMtx.rl - modified.m_pos;
 	camToPlayer.y = 0.0f;
