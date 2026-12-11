@@ -31,8 +31,8 @@ StdAudio::SA_ERROR StdAudio::StdAudioTriangle::Detach() // FUNCTION: SHH 0x10c48
 	return StdAudioPipe::Detach();
 }
 
-StdAudio::SA_ERROR StdAudio::StdAudioTriangle::Heartbeat(const double& timeToWork) // STUB: SHH 0x10c488a0
-{ // fFreqAccel and pfTriangleOriginal swap slots: the two share a hash bucket with fVolume, and retail's order needs pfTriangleOriginal declared before fVolume and fVolume before fFreqAccel (rankvars), unlike the X360 order kept here.
+StdAudio::SA_ERROR StdAudio::StdAudioTriangle::Heartbeat(const double& timeToWork) // FUNCTION: SHH 0x10c488a0
+{ // pfTriangleOriginal, fVolume and fFreqAccel are declared ahead of their first use: the X360 _d frame keeps that declaration order (one hash bucket).
 	unsigned int nRequestedSamples = 1024;
 	if (!m_ppOutput)
 		return SA_ERROR_CANNOT_ATTACH;
@@ -40,7 +40,10 @@ StdAudio::SA_ERROR StdAudio::StdAudioTriangle::Heartbeat(const double& timeToWor
 		return SA_ERROR_CANNOT_LOCK;
 
 	float* pfTriangle;
+	float* pfTriangleOriginal;
 	unsigned int nActualSamples;
+	float fVolume;
+	float fFreqAccel;
 	m_ppOutput->AcquireInputBuffer(nRequestedSamples, &pfTriangle, nActualSamples);
 	unsigned int nSampleRate = static_cast<float>(m_MinorType.m_SampleRate); // The original converts the stored rate through floating point.
 
@@ -64,12 +67,12 @@ StdAudio::SA_ERROR StdAudio::StdAudioTriangle::Heartbeat(const double& timeToWor
 	if (m_fStep < 0)
 		fFreqStepEnd = -fFreqStepEnd;
 
-	float fFreqAccel = (fFreqStepEnd - m_fStep) / nActualSamples;
+	fFreqAccel = (fFreqStepEnd - m_fStep) / nActualSamples;
 	float fVolAccel = (fVolEnd - fVolStart) / nActualSamples;
-	float fVolume = fVolStart;
+	fVolume = fVolStart;
 	// The PC code preserves the input range for the original diagnostics.
 	unsigned int nActualSamplesOriginal = nActualSamples;
-	float* pfTriangleOriginal = pfTriangle;
+	pfTriangleOriginal = pfTriangle;
 	while (nActualSamples--)
 	{
 		if (fabsf(m_fCurrent + m_fStep) > 1.0)
@@ -93,9 +96,6 @@ StdAudio::SA_ERROR StdAudio::StdAudioTriangle::Heartbeat(const double& timeToWor
 	m_ppOutput->Unlock();
 	return StdAudioProcess::Heartbeat(timeToWork);
 }
-
-
-
 
 
 
