@@ -728,54 +728,58 @@ bool TAssetTree::ReadConfiguration(TScanContext& context) const // FUNCTION: SHH
 
 
 
-bool TAssetTree::ScanTree(TScanContext& context) const // STUB: SHH 0x10bd1a40 // Scan progress, warning and duplicate-report branches still differ.
+bool TAssetTree::ScanTree(TScanContext& context) const // FUNCTION: SHH 0x10bd1a40 // MATCH-PENDING: R17, bare block scoping nFiles (PC-only code; the frame puts the first sort loop's j above nFiles)
 {
+	unsigned int dirCount = 0;
 	TArray<TPathFilePair> fileList;
+	m_foundDuplicates = false;
+	int fileCount = 0;
+
 	printf("\n");
-	TTimerManager::GetClocks();
+	unsigned __int64 startClocks = TTimerManager::GetClocks(); // R36: stored and never read
 	TDirectoryTree::CreateFileList(".");
-	int totalFiles = 0;
 	for (int i = 0; i < RESOURCETYPE_COUNT_SAFETYMARGIN; ++i)
 	{
-		TAssetGroupProcessor& group = context.m_dGroup[i];
-		if (!group.m_typeExtension[0])
-			continue;
-
-		printf("(%2d) %s ", i, group.m_typeExtension);
-		TDirectoryTree::GetFilesInTreeFast(".", group.m_typeExtension, group.m_PathFiles, i);
-		std::sort(group.m_PathFiles.Begin(), group.m_PathFiles.End());
-
-		int nFiles = 0;
-		for (int j = 0; j < group.m_PathFiles.Length(); ++j)
+		if (context.m_dGroup[i].m_typeExtension[0])
 		{
-			std::sort(group.m_PathFiles[j].m_FileList.Begin(), group.m_PathFiles[j].m_FileList.End());
-			nFiles += group.m_PathFiles[j].m_FileList.Length();
+			printf("(%2d) %s ", i, context.m_dGroup[i].m_typeExtension);
+			TDirectoryTree::GetFilesInTreeFast(TString("."), context.m_dGroup[i].m_typeExtension, context.m_dGroup[i].m_PathFiles, i);
+			std::sort(context.m_dGroup[i].m_PathFiles.Begin(), context.m_dGroup[i].m_PathFiles.End());
+			for (int j = 0; j < context.m_dGroup[j].m_PathFiles.Length(); ++j) // R36: the original indexes the group with j, not i
+				std::sort(context.m_dGroup[j].m_PathFiles[j].m_FileList.Begin(), context.m_dGroup[j].m_PathFiles[j].m_FileList.End());
+			{
+				int nFiles = 0;
+				for (int j = 0; j < context.m_dGroup[i].m_PathFiles.Length(); ++j)
+					nFiles += context.m_dGroup[i].m_PathFiles[j].m_FileList.Length();
+				context.OutputLog(TString("  Found %d assets in %d directories of type %s, %s.\n", nFiles, context.m_dGroup[i].m_PathFiles.Length(), context.m_dGroup[i].m_typeExtension, context.m_dGroup[i].m_typeDescription), 2);
+				printf("- %d files found\n", nFiles);
+				fileCount += nFiles;
+			}
+			if (FindDuplicates(context, i, context.m_dGroup[i].m_PathFiles))
+				m_foundDuplicates = true;
+			TDirectoryTree::GetTimestamps(context.m_dGroup[i].m_PathFiles);
+			dirCount += context.m_dGroup[i].m_PathFiles.Length();
 		}
-		context.OutputLog(TString("  Found %d assets in %d directories of type %s, %s.\n", nFiles, group.m_PathFiles.Length(), group.m_typeDescription, group.m_typeExtension), 1);
-		printf("\t %d files found\n", nFiles);
-		totalFiles += nFiles;
-		FindDuplicates(context, i, group.m_PathFiles);
-		TDirectoryTree::GetTimestamps(group.m_PathFiles);
 	}
 
 	if (s_dNameTooLong.Length())
 	{
 		printf("\n");
 		if (s_isScanningPCPlatform)
-			printf("You have %d assets whose filenames are invalid (contain spaces!)\nor are too long (%d-character limit on X360, which means possible %d limit on PC)\n", s_dNameTooLong.Length(), s_maxFilenameLength, s_maxFilenameLength);
+			printf("You have %d assets whose filenames are invalid (contain spaces!)\nor are too long (%d-character limit on X360, which means possible %d limit on PC)\n", s_dNameTooLong.Length(), s_maxFilenameLength, s_maxFilenameLength - 3);
 		else
 			printf("You have %d assets whose filenames are invalid (contain spaces!)\nor are too long (%d-character limit)\n", s_dNameTooLong.Length(), s_maxFilenameLength);
-		context.LogDuplicate("\n");
+		context.LogDuplicate(TString("\n"));
 		context.LogDuplicate(TString("You have %d assets whose filenames are invalid (contain spaces!) or are too long (%d-character limit)", s_dNameTooLong.Length(), s_maxFilenameLength));
 		for (int i = 0; i < s_dNameTooLong.Length(); ++i)
 		{
 			TString entry;
-			entry.SetToChar(' ', 2);
+			entry.SetToChar(' ', 5);
 			entry.Append(s_dNameTooLong[i]);
-			entry.Append(TString(" (%d chars)", s_dNameTooLong[i].Length()));
+			entry.Append(*TString(" (%d chars)", s_dNameTooLong[i].Length()));
 			context.LogDuplicate(entry);
 			entry.Append("\n");
-			printf("%s", *entry);
+			printf(entry.GetBufPtr());
 		}
 	}
 
@@ -783,73 +787,69 @@ bool TAssetTree::ScanTree(TScanContext& context) const // STUB: SHH 0x10bd1a40 /
 	{
 		printf("\n");
 		printf("You have %d assets that are 0-bytes in length, these will be IGNORED\n", s_dZeroByteFiles.Length());
-		context.LogDuplicate("\n");
+		context.LogDuplicate(TString("\n"));
 		context.LogDuplicate(TString("Ignoring %d assets that are 0-bytes in length", s_dZeroByteFiles.Length()));
 		for (int i = 0; i < s_dZeroByteFiles.Length(); ++i)
 		{
 			printf("  %s\n", *s_dZeroByteFiles[i]);
 			TString entry;
-			entry.SetToChar(' ', 2);
+			entry.SetToChar(' ', 5);
 			entry.Append(s_dZeroByteFiles[i]);
 			context.LogDuplicate(entry);
 		}
 	}
+
 	printf("\n");
-	printf("=> %d files found\n", totalFiles);
-	if (context.m_BasePath.Length() == 0)
-	{
+	printf("=> %d files found\n", fileCount);
+	if (m_foundDuplicates)
+		m_foundDuplicates = context.m_DuplicateFile.Length() != 0;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	if (!dirCount)
 		printf("Couldn't find any directories.\n");
-		return false;
-	}
-	return true;
+
+	return dirCount != 0;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -962,121 +962,121 @@ bool TAssetTree::FindDuplicates(TScanContext& context, int typeIndex, TArray<TPa
 	return false;
 }
 
-bool TAssetTree::ConvertContext(TScanContext& context) // STUB: SHH 0x10bd2d70 // Context conversion still differs in directory ordering and filename deduplication.
+bool TAssetTree::ConvertContext(TScanContext& context) // FUNCTION: SHH 0x10bd2d70
 {
+
 	TDirectoryTree directoryTree;
-	TArray<TString> pathList;
-	for (int i = 0; i < RESOURCETYPE_COUNT_SAFETYMARGIN; ++i)
-	{
-		TArray<TPathFilePair>& paths = context.m_dGroup[i].m_PathFiles;
-		for (TPathFilePair* pPath = paths.Begin(); pPath != paths.End(); ++pPath)
-			pathList.Add(pPath->m_Path);
-	}
-	std::sort(pathList.Begin(), pathList.End());
-	pathList.Erase(std::unique(pathList.Begin(), pathList.End()), pathList.End());
-	for (TString* pPath = pathList.Begin(); pPath != pathList.End(); ++pPath)
-		directoryTree.AddDirectory(*pPath);
-	if (!directoryTree.BuildSubdirectoryArray(m_dSubdirectory, m_nSubdirectory))
-	{
-		printf("Failed to build subdirectory array\n");
-		return false;
-	}
 
-	for (int i = 0; i < RESOURCETYPE_COUNT_SAFETYMARGIN; ++i)
 	{
-		TAssetGroupProcessor& source = context.m_dGroup[i];
-		TAssetGroup& group = m_dGroup[i];
-		ASSERT(StrLen(context.m_dGroup[i].m_typeDescription) < sizeof(group.m_typeDescription));
-		StrCpy(group.m_typeDescription, source.m_typeDescription);
-		StrCpy(group.m_typeExtension, source.m_typeExtension);
-		group.m_nBaseFileIdx = static_cast<unsigned short>(m_fileStringTable.StringCount());
-
-		for (TPathFilePair* pPath = source.m_PathFiles.Begin(); pPath != source.m_PathFiles.End(); ++pPath)
+		TArray<TString> pathList;
+		for (int i = 0; i < RESOURCETYPE_COUNT_SAFETYMARGIN; ++i)
 		{
-			for (TFileTimePair* pFile = pPath->m_FileList.Begin(); pFile != pPath->m_FileList.End(); ++pFile)
+			if (context.m_dGroup[i].m_typeExtension[0])
 			{
-				TString name(*pFile->m_Filename);
-				name.Path_StripExt();
-				if (name.Length())
+
+				for (const TPathFilePair* it = context.m_dGroup[i].m_PathFiles.Begin(); it != context.m_dGroup[i].m_PathFiles.End(); ++it)
 				{
-					m_fileStringTable.Insert(*name, false);
-					group.m_stringTable.Insert(*name, false);
-					group.m_timeStamps.Add(pFile->m_Timestamp);
+
+					pathList.Add(it->m_Path);
 				}
-				else
-					context.OutputWarning(TString("Ignoring file: %s.  \".\"'s can not be resource names.", *pFile->m_Filename), 1);
 			}
 		}
 
-		for (TPathFilePair* pPath = source.m_PathFiles.Begin(); pPath != source.m_PathFiles.End(); ++pPath)
+		std::sort(pathList.Begin(), pathList.End());
+
+
+		for (TString* it = pathList.Begin(); it != pathList.End(); ++it)
 		{
-			short directory = directoryTree.FindDirectoryIndex(pPath->m_Path);
-			for (TFileTimePair* pFile = pPath->m_FileList.Begin(); pFile != pPath->m_FileList.End(); ++pFile)
+			TString* nextIt = it;
+
+			++nextIt;
+
+			while (nextIt != pathList.End() && *it == *nextIt)
 			{
-				TString name(*pFile->m_Filename);
-				name.Path_StripExt();
-				if (!name.Length())
-					continue;
-				unsigned short fileIdx;
-				if (group.m_stringTable.Find(*name, fileIdx))
-					group.m_pHash->Insert(group.m_stringTable[fileIdx], directory);
+				pathList.Erase(nextIt, nextIt + 1);
+			}
+		}
+
+
+		for (TString* it = pathList.Begin(); it != pathList.End(); ++it)
+		{
+			directoryTree.AddDirectory(*it);
+		}
+
+
+		if (!directoryTree.BuildSubdirectoryArray(m_dSubdirectory, m_nSubdirectory))
+		{
+			printf("Failed to build subdirectory array!\n");
+			return false;
+		}
+	}
+
+
+
+	for (int i = 0; i < RESOURCETYPE_COUNT_SAFETYMARGIN; ++i)
+	{
+		if (context.m_dGroup[i].m_typeExtension[0])
+		{
+			ASSERT(StrLen(context.m_dGroup[i].m_typeExtension) < 12);
+			StrCpy(m_dGroup[i].m_typeExtension, context.m_dGroup[i].m_typeExtension);
+			StrCpy(m_dGroup[i].m_typeDescription, context.m_dGroup[i].m_typeDescription);
+
+			m_dGroup[i].m_nBaseFileIdx = 0xffff;
+
+
+
+			for (const TPathFilePair* it = context.m_dGroup[i].m_PathFiles.Begin(); it != context.m_dGroup[i].m_PathFiles.End(); ++it)
+			{
+				for (const TFileTimePair* fileIt = it->m_FileList.Begin(); fileIt != it->m_FileList.End(); ++fileIt)
+				{
+
+
+
+
+					TString name(*fileIt->m_Filename);
+					const unsigned int timestamp = fileIt->m_Timestamp;
+					name.Path_StripExt();
+					if (!name.Contains('#'))
+					{
+						unsigned short fileIdx = m_fileStringTable.Insert(*name, false);
+						if (m_dGroup[i].m_nBaseFileIdx == 0xffff)
+							m_dGroup[i].m_nBaseFileIdx = fileIdx;
+
+						m_dGroup[i].m_stringTable.Insert(name.GetBufPtr(), false);
+						m_dGroup[i].m_timeStamps.Add(timestamp);
+					}
+					else
+						context.OutputWarning(TString("Ignoring file: %s.  \"#\"'s can not be in filenames!\n", *name), 1);
+				}
+			}
+
+
+
+
+			for (const TPathFilePair* it = context.m_dGroup[i].m_PathFiles.Begin(); it != context.m_dGroup[i].m_PathFiles.End(); ++it)
+			{
+
+
+				const short dirIdx = directoryTree.FindDirectoryIndex(it->m_Path);
+				for (const TFileTimePair* fileIt = it->m_FileList.Begin(); fileIt != it->m_FileList.End(); ++fileIt)
+				{
+
+
+					TString name(*fileIt->m_Filename);
+					unsigned short fileIdx;
+					name.Path_StripExt();
+					if (!name.IsEmpty() && !name.Contains('#'))
+					{
+						m_dGroup[i].m_stringTable.Find(name.GetBufPtr(), fileIdx);
+						m_dGroup[i].m_pHash->Insert(m_dGroup[i].m_stringTable[fileIdx], dirIdx);
+					}
+				}
 			}
 		}
 	}
+
 	return true;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

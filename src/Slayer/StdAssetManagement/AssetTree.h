@@ -56,7 +56,7 @@ struct TAssetTree {
 	TStrTable& GetFileStringTable(); // assettree.h:100
 	char* GetStringData(); // assettree.h:101
 protected:
-	bool m_foundDuplicates; /* +0x000 */
+	mutable bool m_foundDuplicates; /* +0x000 */
 	struct TAssetGroup {
 		// vfptr /* +0x000 */, 1-slot vtable
 		virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x10bd4c70

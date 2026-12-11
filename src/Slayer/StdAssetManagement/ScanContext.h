@@ -36,7 +36,7 @@ namespace Helpers
 
 		void OutputLog(const TString& output, unsigned int level) const
 		{
-			if (m_pLog && level <= m_LogLevel)
+			if (m_LogLevel > level && m_pLog)
 				m_pLog(output);
 		}
 

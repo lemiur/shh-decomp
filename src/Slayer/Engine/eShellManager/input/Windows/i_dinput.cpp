@@ -38,36 +38,35 @@ namespace
 	// GLOBAL: SHH 0x11df4c30
 	unsigned char s_debugKeys[MAX_INPUT_FRAMES];
 }
-void L_RemapControllers(TIF_Input_Implement* lpInput) // STUB: SHH 0x10f48cf0 // Controller remapping still differs in enumeration and fallback control flow.
+void L_RemapControllers(TIF_Input_Implement* lpInput) // FUNCTION: SHH 0x10f48cf0
 {
 	HKEY hKey = 0;
 	if (RegOpenKeyExA(HKEY_CURRENT_USER, "SOFTWARE\\Konami\\Silent Hill Homecoming\\1.0", 0, KEY_READ, &hKey) == ERROR_SUCCESS)
 	{
 		char szGuid[MAX_PATH];
-		DWORD dwType;
-		DWORD dwSize = MAX_PATH;
-		if (RegQueryValueExA(hKey, "InstanceGUID", 0, &dwType, (LPBYTE)szGuid, &dwSize) == ERROR_SUCCESS)
+		DWORD dwValueType;
+		DWORD cbData = MAX_PATH;
+		if (RegQueryValueExA(hKey, "InstanceGUID", 0, &dwValueType, (LPBYTE)szGuid, &cbData) == ERROR_SUCCESS)
 		{
 			wchar_t* pWideGuid = 0;
-			pWideGuid = new wchar_t[dwSize + 1];
-			swprintf(pWideGuid, sizeof(pWideGuid), L"%S", szGuid);
+			pWideGuid = new wchar_t[cbData + 1];
+			swprintf(pWideGuid, sizeof(pWideGuid), L"%S", szGuid); // R36: the original passes the pointer's size (4) as the buffer count.
 			GUID guid;
 			if (CLSIDFromString(pWideGuid, &guid) == NOERROR)
 			{
 				for (unsigned int i = 0; i < lpInput->m_nControllers; ++i)
 				{
 					TInputDeviceController* lpController = static_cast<TInputDeviceController*>(lpInput->m_rgdlpDevices[INPUT_DEVICE_CONTROLLER][i]);
-					GUID devGuid = lpController->m_guidInstance;
-					if (IsEqualGUID(devGuid, guid))
+					if (IsEqualGUID(lpController->GetInstanceGUID(), guid))
 					{
 						if (i != 0)
 						{
 							TInputDeviceController* lpFirst = static_cast<TInputDeviceController*>(lpInput->m_rgdlpDevices[INPUT_DEVICE_CONTROLLER][0]);
 							lpInput->m_rgdlpDevices[INPUT_DEVICE_CONTROLLER][0] = lpController;
 							lpInput->m_rgdlpDevices[INPUT_DEVICE_CONTROLLER][i] = lpFirst;
-							unsigned char bOldId = lpFirst->m_bDevID;
-							lpFirst->m_bDevID = lpController->m_bDevID;
-							lpController->m_bDevID = bOldId;
+							unsigned char bOldId = lpFirst->GetID();
+							lpFirst->SetID(lpController->GetID());
+							lpController->SetID(bOldId);
 						}
 						break;
 					}
@@ -78,6 +77,7 @@ void L_RemapControllers(TIF_Input_Implement* lpInput) // STUB: SHH 0x10f48cf0 //
 		RegCloseKey(hKey);
 	}
 }
+
 
 
 
@@ -277,11 +277,11 @@ TIF_Input_Implement::~TIF_Input_Implement() // FUNCTION: SHH 0x10f49220 // Verif
 
 
 
-
-bool TIF_Input_Implement::CreateController(const DIDEVICEINSTANCEA* lpddi) // STUB: SHH 0x10f492d0 // retail copies guidInstance through a 16-byte temp at -0x34 before the member store (frame 0x30 vs 0x20): a by-value GUID setter or helper, name unknown
+bool TIF_Input_Implement::CreateController(const DIDEVICEINSTANCEA* lpddi) // FUNCTION: SHH 0x10f492d0
 {
 	if (m_nControllers < XUSER_MAX_COUNT)
 	{
+		TInputDeviceController* lpDevice;
 		IDirectInputDevice8A* lpdid;
 		HRESULT hr = s_lpdi->CreateDevice(lpddi->guidInstance, &lpdid, 0);
 		if (hr != DI_OK || !lpdid)
@@ -301,9 +301,9 @@ bool TIF_Input_Implement::CreateController(const DIDEVICEINSTANCEA* lpddi) // ST
 			return true;
 		}
 
-		TInputDeviceController* lpDevice = new TInputDeviceController(static_cast<unsigned char>(m_nControllers), this, lpdid);
+		lpDevice = new TInputDeviceController(static_cast<unsigned char>(m_nControllers), this, lpdid);
 		ASSERT(lpDevice);
-		lpDevice->m_guidInstance = lpddi->guidInstance;
+		lpDevice->SetInstanceGUID(lpddi->guidInstance);
 		++m_nControllers;
 		lpDevice->m_caps.dwSize = sizeof(lpDevice->m_caps);
 		lpDevice->m_lpdid->GetCapabilities(&lpDevice->m_caps);
@@ -762,15 +762,15 @@ bool TInputDeviceController::EnumAxes(const DIDEVICEOBJECTINSTANCEA* lpddoi) // 
 	return true;
 }
 
-void TInputDeviceController::UpdateState(TInputFrame* lpFrame) // STUB: SHH 0x10f4ae60 // Recover the Joy accessors and final inlined state update.
+void TInputDeviceController::UpdateState(TInputFrame* lpFrame) // STUB: SHH 0x10f4ae60 // Code-exact through the axes (Joy getters): retail /Ob1 still expands the loop's TObjectState::Update (ours budget-rejects it after six axis sites) and reserves no MapChar slot on axes 0..4.
 {
 	const TInputData& data = lpFrame->m_rgdEvents[m_device][m_bDevID];
-	m_dStates.At(0).Update(TInputData::MapChar(data.CONTROLLER.m_rJoyLX));
-	m_dStates.At(1).Update(TInputData::MapChar(data.CONTROLLER.m_rJoyLY));
-	m_dStates.At(2).Update(TInputData::MapChar(data.CONTROLLER.m_rJoyLZ));
-	m_dStates.At(3).Update(TInputData::MapChar(data.CONTROLLER.m_rJoyRX));
-	m_dStates.At(4).Update(TInputData::MapChar(data.CONTROLLER.m_rJoyRY));
-	m_dStates.At(5).Update(TInputData::MapChar(data.CONTROLLER.m_rJoyRZ));
+	m_dStates.At(0).Update(data.JoyLX());
+	m_dStates.At(1).Update(data.JoyLY());
+	m_dStates.At(2).Update(data.JoyLZ());
+	m_dStates.At(3).Update(data.JoyRX());
+	m_dStates.At(4).Update(data.JoyRY());
+	m_dStates.At(5).Update(data.JoyRZ());
 
 	for (int i = CONTROLLER_AXES; i < m_dStates.Length(); ++i)
 		m_dStates.At(i).Update(data.GetControllerButtonValue(i - CONTROLLER_AXES));
