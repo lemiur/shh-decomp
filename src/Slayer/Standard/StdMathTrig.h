@@ -90,7 +90,7 @@ inline float MATan(const float pX, const float pY)
 	else
 		return angle;
 }
-
+inline int MathWrap(int nValue, int nTotal) { return nValue % nTotal + (nValue < 0 ? nTotal : 0); }
 inline float MathWrapFloat(float fValue, float fTotal) { return fmodf(fValue, fTotal) + (fValue < 0.0f ? fTotal : 0.0f); } // FUNCTION: SHH 0x10261180
 
 inline float MathWrapRangeFloat(float fValue, float fBegin, float fEnd)
