@@ -8,22 +8,11 @@
 // ABI declarations for the Havok shape classes used by HavokShapes.cpp.
 extern const hkClass hkpConvexShapeClass;
 
-class hkpShapeContainer
-{
-public:
-	virtual ~hkpShapeContainer();
-};
-
-class hkpSingleShapeContainer : public hkpShapeContainer
-{
-public:
-	const hkpShape* m_childShape; /* +0x004 */ const hkpShape* getChild() const { return m_childShape; }
-};
-
 class hkpBoxShape : public hkpConvexShape
 {
 public:
 	hkpBoxShape(const hkVector4& halfExtents, float radius = hkConvexShapeDefaultRadius);
+	const hkVector4& getHalfExtents() const { return m_halfExtents; }
 
 	hkVector4 m_halfExtents; /* +0x020 */
 };
@@ -58,6 +47,8 @@ class hkpConvexTranslateShape : public hkpConvexShape
 public:
 	HK_DECLARE_CLASS_ALLOCATOR(HK_MEMORY_CLASS_COLLIDE);
 	hkpConvexTranslateShape(const hkpConvexShape* childShape, const hkVector4& translation);
+	const hkpConvexShape* getChildShape() const { return static_cast<const hkpConvexShape*>(m_childShape.getChild()); }
+	const hkVector4& getTranslation() const { return m_translation; }
 
 	hkpSingleShapeContainer m_childShape; /* +0x014 */
 	int m_childShapeSize; /* +0x01c */
@@ -69,6 +60,8 @@ class hkpConvexTransformShape : public hkpConvexShape
 public:
 	HK_DECLARE_CLASS_ALLOCATOR(HK_MEMORY_CLASS_COLLIDE);
 	hkpConvexTransformShape(const hkpConvexShape* childShape, const hkTransform& transform);
+	const hkpConvexShape* getChildShape() const { return static_cast<const hkpConvexShape*>(m_childShape.getChild()); }
+	const hkTransform& getTransform() const { return m_transform; }
 
 	hkpSingleShapeContainer m_childShape; /* +0x014 */
 	int m_childShapeSize; /* +0x01c */
@@ -78,10 +71,6 @@ public:
 extern const hkClass hkpMeshShapeClass;
 
 class hkpMoppCode : public hkReferencedObject
-{
-};
-
-class hkpShapeCollection : public hkpShape, public hkpShapeContainer
 {
 };
 
@@ -122,6 +111,7 @@ class hkpMoppBvTreeShape : public hkpShape
 public:
 	hkpMoppBvTreeShape(const hkpShapeCollection* shapeCollection, const hkpMoppCode* code);
 	const hkpShape* getChild() const { return m_child.getChild(); }
+	const hkpShapeCollection* getShapeCollection() const { return static_cast<const hkpShapeCollection*>(m_child.getChild()); }
 	unsigned char m_pad[0x20];
 	hkpSingleShapeContainer m_child;
 	unsigned char m_pad2[0x8];
@@ -195,12 +185,16 @@ public:
 	virtual void getAabbImpl(const hkTransform&, float, hkAabb&) const;
 	virtual hkBool castRayImpl(const struct hkpShapeRayCastInput&, struct hkpShapeRayCastOutput&) const;
 	virtual void addSubpart(const Subpart& part);
+	virtual hkpShapeKey getFirstKey() const;
+	virtual hkpShapeKey getNextKey(hkpShapeKey oldKey) const;
+	virtual const hkpShape* getChildShape(hkpShapeKey key, ShapeBuffer& buffer) const;
+	virtual unsigned int getCollisionFilterInfo(hkpShapeKey key) const;
 
 	inline int getMaterialIndex(unsigned int key) const;
 	inline const hkpMeshMaterial* getMeshMaterial(unsigned int key) const;
 	void setRadius(float r) { m_radius = r; }
 
-	unsigned char m_pad0[0x1c];
+	unsigned char m_pad0[0x18];
 	int m_numBitsForSubpartIndex;
 	hkArray<Subpart> m_subparts;
 	hkArray<unsigned short> m_weldingInfo;
@@ -253,6 +247,7 @@ class hkpConvexVerticesShape : public hkpConvexShape
 public:
 	HK_DECLARE_CLASS_ALLOCATOR(HK_MEMORY_CLASS_COLLIDE);
 	hkpConvexVerticesShape(const hkStridedVertices& vertsIn, const hkArray<hkVector4>& planeEquations, float radius = hkConvexShapeDefaultRadius);
+	void getOriginalVertices(hkArray<hkVector4>& vertices) const;
 
 	unsigned char m_pad[0x4c];
 };

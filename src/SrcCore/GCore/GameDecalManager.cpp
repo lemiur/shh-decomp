@@ -419,7 +419,6 @@ bool TDecalTemplate::SetupDecal(TDecal& theDecal, int sequenceNumber, const TVec
 bool TDecal::Init() // FUNCTION: SHH 0x101ad730
 {
 	m_bIsAlive = true;
-
 	return true;
 }
 
@@ -430,10 +429,6 @@ void TDecal::Reset() // FUNCTION: SHH 0x101ad750
 		m_pDecalGeom->MarkForDeletion();
 		m_pDecalGeom = 0;
 	}
-
-
-
-
 	m_bIsAlive = false; m_bReadyToBeRendered = false; m_material = TResource<TRndMaterial>::Null;
 }
 
@@ -442,147 +437,152 @@ void TDecal::Kill() // FUNCTION: SHH 0x101ad7a0
 	m_bIsAlive = false;
 }
 
-void TDecal::CreateDecalGeom(const TDecalSurfaceParams* pParams, int sequenceNumber) // STUB: SHH 0x101ad7c0 // The retail geometry construction body remains to reconstruct.
+void TDecal::CreateDecalGeom(const TDecalSurfaceParams* pParams, int sequenceNumber) // STUB: SHH 0x101ad7c0 // Code-exact once StdMathVector.h has the inline Cross (X360 stdmathvector.h:250) and lines 458 and 460 call Cross(T, m_normal) and Cross(m_normal, X).
 {
 
+	TQuat q;
+	TMatrix4 Mat;
+	TAxisAngle axisAngle;
+	TVector T, X, Z;
+	TVector V0, V1, V2, V3;
 
+	T.x = m_normal.x;
+	T.y = m_normal.y;
+	T.z = m_normal.z;
 
+	if (T.x == 0.0f && T.y == 0.0f)
+		T.Set(1.0f, 0.0f, 0.0f);
+	else
+		T.Set(0.0f, 0.0f, 1.0f);
 
+	X = T % m_normal;
+	X.Normalize();
+	Z = m_normal % X;
 
+	axisAngle.x = m_normal.x;
+	axisAngle.y = m_normal.y;
+	axisAngle.z = m_normal.z;
+	axisAngle.w = pParams->m_bRandomRotation ? TGO::Rand(6.28318530717958647692f) : 0.0f;
+	q = MQuatFromAxisAng(axisAngle);
+	Mat = MMatrixFromQuat(q);
 
+	float offset = 0.1f;
+	offset += sequenceNumber * (1.0f / 30.0f);
 
+	Mat.rl = m_worldPos + m_normal * offset;
 
+	V0 = X * (m_Width / 2.0) + Z * (m_Height / 2.0);
+	V1 = X * (m_Width / 2.0) - Z * (m_Height / 2.0);
+	V2 = -(X * (m_Width / 2.0)) - Z * (m_Height / 2.0);
+	V3 = -(X * (m_Width / 2.0)) + Z * (m_Height / 2.0);
 
 
 
-	// statement
-	// statement
-	// statement
-	// statement
 
-	// statement
-	// statement
 
 
 
 
 
-	// statement
-	// statement
-	// statement
 
 
 
 
 
 
-	// statement
 
 
-	// statement
 
 
 
 
+	const int totalpoints = 4;
+	TColor color(255, 100, 100, 100);
 
+	if (m_pDecalGeom)
+	{
+		m_pDecalGeom->MarkForDeletion();
+		m_pDecalGeom = 0;
+	}
 
+	m_pDecalGeom = TRndImmGeometry::Create(0x81, totalpoints, 0, 3, static_cast<eRndCoordSystem>(0));
+	ASSERT(m_pDecalGeom);
 
+	TRndImmStream& s = m_pDecalGeom->GetStream(IMMSTREAM_VERTEX);
 
+	m_pDecalGeom->SetMaterial(m_material);
+	m_pDecalGeom->SetVertexFormat(m_material->GetVtxFormat());
+	m_pDecalGeom->SetWorldMtx(&Mat);
+	m_pDecalGeom->SetBound(TBoundSphere(Mat.rl, MathMax(m_Width, m_Height)));
 
+	bool bSendBiNrm = m_material->GetVtxFormat()->GetByteOffsetForUsage(RND_VTXATTRIBUTEUSAGE_BINORMAL, 0, 0) != -1;
+	bool bSendNorms = m_material->GetVtxFormat()->GetByteOffsetForUsage(RND_VTXATTRIBUTEUSAGE_NORMAL, 0, 0) != -1;
+	bool bSendTangt = m_material->GetVtxFormat()->GetByteOffsetForUsage(RND_VTXATTRIBUTEUSAGE_TANGENT, 0, 0) != -1;
 
+	if (s.Lock(0, -1))
+	{
 
+		s.SetAttribute(RND_VTXATTRIBUTEUSAGE_POSITION, V0, 0);
+		if (bSendNorms) s.SetAttribute(RND_VTXATTRIBUTEUSAGE_NORMAL, TRndImmPByte(TVector4(0.0f, 1.0f, 0.0f, 1.0f)), 0);
+		if (bSendBiNrm) s.SetAttribute(RND_VTXATTRIBUTEUSAGE_BINORMAL, TRndImmPByte(TVector4(0.0f, 0.0f, -1.0f, 1.0f)), 0);
+		if (bSendTangt) s.SetAttribute(RND_VTXATTRIBUTEUSAGE_TANGENT, TRndImmPByte(TVector4(1.0f, 0.0f, 0.0f, 1.0f)), 0);
+		s.SetAttribute(RND_VTXATTRIBUTEUSAGE_COLOR, color, 0);
+		s.SetAttribute(RND_VTXATTRIBUTEUSAGE_TEXCOORD, TVector2(0.0f, 0.0f), 0);
 
 
 
 
+		s.Next();
 
+		s.SetAttribute(RND_VTXATTRIBUTEUSAGE_POSITION, V1, 0);
+		if (bSendNorms) s.SetAttribute(RND_VTXATTRIBUTEUSAGE_NORMAL, TRndImmPByte(TVector4(0.0f, 1.0f, 0.0f, 1.0f)), 0);
+		if (bSendBiNrm) s.SetAttribute(RND_VTXATTRIBUTEUSAGE_BINORMAL, TRndImmPByte(TVector4(0.0f, 0.0f, -1.0f, 1.0f)), 0);
+		if (bSendTangt) s.SetAttribute(RND_VTXATTRIBUTEUSAGE_TANGENT, TRndImmPByte(TVector4(1.0f, 0.0f, 0.0f, 1.0f)), 0);
+		s.SetAttribute(RND_VTXATTRIBUTEUSAGE_COLOR, color, 0);
+		s.SetAttribute(RND_VTXATTRIBUTEUSAGE_TEXCOORD, TVector2(1.0f, 0.0f), 0);
 
 
 
 
+		s.Next();
 
+		s.SetAttribute(RND_VTXATTRIBUTEUSAGE_POSITION, V3, 0);
+		if (bSendNorms) s.SetAttribute(RND_VTXATTRIBUTEUSAGE_NORMAL, TRndImmPByte(TVector4(0.0f, 1.0f, 0.0f, 1.0f)), 0);
+		if (bSendBiNrm) s.SetAttribute(RND_VTXATTRIBUTEUSAGE_BINORMAL, TRndImmPByte(TVector4(0.0f, 0.0f, -1.0f, 1.0f)), 0);
+		if (bSendTangt) s.SetAttribute(RND_VTXATTRIBUTEUSAGE_TANGENT, TRndImmPByte(TVector4(1.0f, 0.0f, 0.0f, 1.0f)), 0);
+		s.SetAttribute(RND_VTXATTRIBUTEUSAGE_COLOR, color, 0);
+		s.SetAttribute(RND_VTXATTRIBUTEUSAGE_TEXCOORD, TVector2(0.0f, 1.0f), 0);
 
 
 
-	// statement
 
-	// statement
-	// statement
+		s.Next();
 
+		s.SetAttribute(RND_VTXATTRIBUTEUSAGE_POSITION, V2, 0);
+		if (bSendNorms) s.SetAttribute(RND_VTXATTRIBUTEUSAGE_NORMAL, TRndImmPByte(TVector4(0.0f, 1.0f, 0.0f, 1.0f)), 0);
+		if (bSendBiNrm) s.SetAttribute(RND_VTXATTRIBUTEUSAGE_BINORMAL, TRndImmPByte(TVector4(0.0f, 0.0f, -1.0f, 1.0f)), 0);
+		if (bSendTangt) s.SetAttribute(RND_VTXATTRIBUTEUSAGE_TANGENT, TRndImmPByte(TVector4(1.0f, 0.0f, 0.0f, 1.0f)), 0);
+		s.SetAttribute(RND_VTXATTRIBUTEUSAGE_COLOR, color, 0);
+		s.SetAttribute(RND_VTXATTRIBUTEUSAGE_TEXCOORD, TVector2(1.0f, 1.0f), 0);
 
-	// statement
-	// statement
 
 
 
-	// statement
-	// statement
-	// statement
-	// statement
+		s.Next();
 
-	// statement
-	// statement
-	// statement
 
-	// statement
-
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-
-
-	// statement
-
-
-	// statement
-
-
-
-	// statement
-
+		s.Unlock();
+	}
+	else
+	{
+		ASSERTMSG(FALSE, "Failed to lock vertex buffer for decal.");
+	}
 }
+
+
+
+
+
 
 
 

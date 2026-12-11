@@ -4502,7 +4502,7 @@ struct TSceneResourceLoadData
 
 
 
-bool TGame::DoMapLoad(const char* szMapName, TString* pOutputMessage, bool bLog) // STUB: SHH 0x101cdf40 // all instructions equal but the inline TIDString::ToUlong at the JapaneseLanguage test (as InitGameInstance: retail saves edi and loads m_CRC_2 into esi:edi before __allshl) and the Render argument, which retail loads from the 0.017f constant rather than from fElapsed
+bool TGame::DoMapLoad(const char* szMapName, TString* pOutputMessage, bool bLog) // STUB: SHH 0x101cdf40 // all 10570 bytes equal but the frame, 0x6dc vs 0x6d8: our m_dSingleton[i] site (line 4764) reserves 4 bytes for the size-rejected TArray::At that retail budget-starves (X360 _d reserves them like ours, so a PC-only statement changes the /Ob1 budget)
 {
 	IStandard->base.pIF->lpConsole->SetActive(false, false);
 	m_pManager_Map->m_bReinitializing = true;
@@ -4956,8 +4956,10 @@ bool TGame::DoMapLoad(const char* szMapName, TString* pOutputMessage, bool bLog)
 	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->testLoadAllStreamGroups)
 	{
 		if (bDestroyLoadingScreenThread)
+		{
 			_UI::ILoadingScreenManager::LoadingScreen_Stop();
-		bDestroyLoadingScreenThread = false;
+			bDestroyLoadingScreenThread = false;
+		}
 		TGameLoadLog::Message("Testing Stream Groups...", true, true);
 		TestLoadAllStreamGroups();
 	}
@@ -4991,8 +4993,6 @@ bool TGame::DoMapLoad(const char* szMapName, TString* pOutputMessage, bool bLog)
 						doInitInLevel = true;
 					break;
 				default:
-
-
 
 
 
@@ -5114,8 +5114,8 @@ bool TGame::DoMapLoad(const char* szMapName, TString* pOutputMessage, bool bLog)
 		IStandard->base.pIF->pDynamicParams->LowQualityShaders = IStandard->base.pIF->pStaticParams->reloadLowQualityShaders;
 		IStandard->base.pIF->lpConsole->SaveVariables();
 	}
-	float fElapsed = 0.017f;
-	Render(false, false, fElapsed);
+	float fElapsed = 0.017f; // never read: the X360 _d build also stores it and passes the literal (R36)
+	Render(false, false, 0.017f);
 
 
 

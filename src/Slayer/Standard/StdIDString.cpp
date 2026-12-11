@@ -113,17 +113,21 @@ TIDStringsRegistry::THashNode* TIDStringsRegistry::CreateNode(const char* value,
 
 
 
-inline const char* TIDStringsRegistry::Insert(const char* value) // STUB: SHH 0x10c954f0 // Collision locals, assertion placement, and the last lookup cleanup differ.
+inline const char* TIDStringsRegistry::Insert(const char* value) // STUB: SHH 0x10c954f0 // X360 _d locals and blocks; every instruction equal, retail reserves 0x1c more ahead of this (the second end() declines the iterator ctor in both)
 {
 	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_TSTRING_REGISTERY));
 	ASSERT(value);
 
-	unsigned __int64 crc = stricrc64(value);
-	iterator i = FindItem(crc);
-	if (i != end())
+
+	unsigned __int64 key = stricrc64(value);
+
+
+
+
 	{
-		unsigned __int64 crc1 = stricrc64(StripLeadingSpaces(i.second().value));
-		unsigned __int64 crc2 = stricrc64(StripLeadingSpaces(value));
+		iterator i = FindItem(key);
+		if (i != end())
+		{
 
 
 
@@ -132,61 +136,57 @@ inline const char* TIDStringsRegistry::Insert(const char* value) // STUB: SHH 0x
 
 
 
+			unsigned __int64 key1 = stricrc64(StripLeadingSpaces(i.second().value));
+			unsigned __int64 key2 = stricrc64(StripLeadingSpaces(value));
 
 
 
 
 
-
-
-
-
-
-		ASSERTMSG(!StrICmp( StripLeadingSpaces( i.second().value ), StripLeadingSpaces( value ) ), TErrorString("This is very bad. We have a TIDString collision between \"%s\" and \"%s\". The number of entries in the string table is %d. If you have the option to rename one of these values please do so. Otherwise contact a programmer.", value, i.second().value, Length()));
-		++i.second().references;
-		return i.second().value;
+			ASSERTMSG(!StrICmp( StripLeadingSpaces( i.second().value ), StripLeadingSpaces( value ) ), TErrorString("This is very bad. We have a TIDString collision between \"%s\" and \"%s\". The number of entries in the string table is %d. If you have the option to rename one of these values please do so. Otherwise contact a programmer.", value, i.second().value, Length()));
+			++i.second().references;
+			return i.second().value;
+		}
 	}
 
 	TTrivialMemoryPool::PushMemoryPool(0);
 	Mem_Cat_SetIdStrings(true);
-	unsigned __int64 index = crc % divisor;
-	THashNode* pNode = CreateNode(value, StrLen(value));
-	if (pNode)
+
+
+
+
+
 	{
-		pNode->object.references = 1;
-		pNode->key = crc;
-		pNode->pNext = ppNode[index];
-		ppNode[index] = pNode;
-		++nCount;
+		unsigned __int64 pos = key % divisor;
+
+
+
+
+		THashNode* pNew = CreateNode(value, StrLen(value));
+		if (pNew)
+		{
+			pNew->object.references = 1;
+			pNew->key = key;
+			pNew->pNext = ppNode[pos];
+			ppNode[pos] = pNew;
+			++nCount;
+		}
 	}
+
 	Mem_Cat_SetIdStrings(false);
 	TTrivialMemoryPool::PopMemoryPool();
 
-	iterator found = FindItem(crc);
-	if (found == end())
 	{
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-		ASSERTMSG(FALSE, TErrorString("This is bad. TIDString attempted to add \"%s\" to the string hash table and retrieved a different value back. Table length is %d. This error is ignorable but please contact a programmer.", value, Length()));
-		return "";
+		iterator i = FindItem(key);
+		if (i == end())
+		{
+			ASSERTMSG(FALSE, TErrorString("This is bad. TIDString attempted to add \"%s\" to the string hash table and retrieved a different value back. Table length is %d. This error is ignorable but please contact a programmer.", value, Length()));
+			return "";
+		}
+		return i.second().value;
 	}
-	else
-	{
-		return found.second().value;
-	}
+
+
 }
 inline const char* TIDStringsRegistry::Remove(const char* value) // FUNCTION: SHH 0x10c95c10
 {

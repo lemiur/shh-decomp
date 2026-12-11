@@ -34,7 +34,7 @@ inline void TRndImmStreamAPI::SetColor(const unsigned int r, const unsigned int 
 
 
 
-inline void TRndImmStreamAPI::SetAttribute(TRndVtxAttributeUsage usage, const TColor& attribute, unsigned int ordinal)
+inline void TRndImmStreamAPI::SetAttribute(TRndVtxAttributeUsage usage, const TColor& attribute, unsigned int ordinal) // FUNCTION: SHH 0x101b16a0
 {
 	const TRndImmVtxElementData& element = m_format.m_element[usage][ordinal];
 

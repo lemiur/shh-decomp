@@ -1,4 +1,4 @@
-
+#include "../material/RndMaterial.hpp"
 #include "RndVFXHeatHaze.h"
 #include "../system/RndCameraState.hpp"
 #include "../platform_specific/dx9/RndShaderLib_DX9.h"
@@ -9,9 +9,9 @@
 #include "../../../Standard/StdFileName.h"
 #include "../system/rndDeviceManager.h"
 #include "../system/RndDisplayManager.h"
-
+#include "../Scene/RndCamera.hpp"
 #pragma intrinsic(cos)
-
+#include "../platform_specific/dx9/RndProfile_DX9.hpp"
 namespace
 {
 	unsigned int gs_shadersReferenceCounter;
@@ -210,76 +210,76 @@ void TRndVFXHeatHaze::PreRenderUpdateState() // FUNCTION: SHH 0x1115fb70
 
 
 
-void TRndVFXHeatHaze::Render() // STUB: SHH 0x1115fba0 // The blurred back-buffer accessor needs its declaration on TRndDisplayManager.
+void TRndVFXHeatHaze::Render() // STUB: SHH 0x1115fba0 // /Ob1 budget one unit short: retail expands SetPixelShaderConstant(104), ours calls it; with worldMatrix.rl = eyePos all match but the rl copy (retail copies through ecx, as GetTranslation() gives; X360 _d too)
 {
-	// The PC frame-buffer and camera context setup need recovery.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (!TRndCameraState::GetCurrent() || !gs_pPerlinTexture.IsPtrValid())
+		return;
+
+	TRndCameraState::PushCurrent(TRndCameraState::GetCurrent());
+	TRndCameraState::BeginContext(0, false);
+	TRndCameraState::SetRenderTarget(TRndFrameBuffer(TRndDisplayManager::GetBackBufferRenderTarget()), true);
+
+	TRndDriver::SetVertexShader(gs_pVFXHeatHaze_VSPassThru);
+	TRndDriver::SetPixelShader(gs_pVFXHeatHaze_PS);
+
+	TRndMaterial::SetTexture2D(0, gs_pPerlinTexture.GetPtr(), RND_UVADDRESS_WRAP, RND_UVADDRESS_WRAP);
+	TRndDriver::SetSamplerState(0, RND_SMP_MAGFILTER, D3DTEXF_POINT);
+	TRndDriver::SetSamplerState(0, RND_SMP_MINFILTER, D3DTEXF_POINT);
+	TRndDriver::SetSamplerState(0, RND_SMP_MIPFILTER, D3DTEXF_NONE);
+	TRndTexture* pDepthBuffer = TRndDisplayManager::GetDefaultDepthBuffer();
+	TRndDriver::SetDepthTexture(1, pDepthBuffer, false);
+	TRndMaterial::SetTexture2D(2, TRndDisplayManager::GetBlurredBackBuffer(0), RND_UVADDRESS_CLAMP, RND_UVADDRESS_CLAMP);
+
+	float depthCoefficients[4];
+	TRndCameraState::GetDepthCoefficients(depthCoefficients[0], depthCoefficients[1], depthCoefficients[2], depthCoefficients[3]);
+	TRndDriver::SetPixelShaderConstant(104, depthCoefficients, 0, 1, 1);
+
+	TRndDriver::SetPixelShaderVPOSToUVScaleConstant(105, TRndDisplayManager::GetBackBufferRenderTarget()->Height(),
+		TRndDisplayManager::GetBackBufferRenderTarget()->Width(), TRndDisplayManager::GetBackBufferRenderTarget()->Height());
+
+	float octaveOffsets0[4];
+	octaveOffsets0[0] = m_Turbulance[0][0];
+	octaveOffsets0[1] = m_Turbulance[1][0];
+	octaveOffsets0[2] = m_Turbulance[2][0];
+	octaveOffsets0[3] = m_Turbulance[3][0];
+	TRndDriver::SetPixelShaderConstant(106, octaveOffsets0, 0, 1, 1);
+
+	float octaveOffsets1[4];
+	octaveOffsets1[0] = m_Turbulance[0][1];
+	octaveOffsets1[1] = m_Turbulance[1][1];
+	octaveOffsets1[2] = m_Turbulance[2][1];
+	octaveOffsets1[3] = m_Turbulance[3][1];
+	TRndDriver::SetPixelShaderConstant(107, octaveOffsets1, 0, 1, 1);
+
+	TRndDriver::SetPixelShaderConstant(108, m_OctaveBlendWeights, 0, 1, 1);
+
+	float miscParameters[4];
+	miscParameters[0] = m_distanceFalloffExponent;
+	miscParameters[1] = m_pixelDistortionRange;
+	miscParameters[2] = m_skyboxBlendFactor;
+	miscParameters[3] = TRndCameraState::GetCurrent()->GetFarClip();
+	TRndDriver::SetPixelShaderConstant(109, miscParameters, 0, 1, 1);
+
+	TMatrix4 worldMatrix;
+	const TVector& eyePos = TRndCameraState::GetCurrent()->GetMatrix().rl;
+	worldMatrix.Identity();
+	worldMatrix.GetTranslation() = eyePos;
+	TRndCameraState::SetWorldMtx(&worldMatrix);
+	TRndDriver::SetVertexShaderConstant(0, (const float*)&TRndCameraState::GetShaderScreenMatrix(), 0, 1, 4);
+
+	TRndDriver::RenderStates_SetToDefault();
+	TRndDriver::CullMode_Set(D3DCULL_NONE);
+	TRndDriver::DepthFunc_Set(D3DCMP_ALWAYS);
+	TRndDriver::DepthTest_Set(false, false);
+	TRndDriver::BlendEnable_Set(true);
+	TRndDriver::BlendFunc_Set(D3DBLEND_SRCALPHA, D3DBLENDOP_ADD, D3DBLEND_INVSRCALPHA, D3DBLEND_ONE, D3DBLENDOP_ADD, D3DBLEND_ZERO);
+
+	TRndProfile::BeginGPUSample("TRndVFXHeatHaze");
+	DrawQuad(0.0f, 0.0f, m_PerlinUVScale, m_PerlinUVScale);
+	TRndProfile::EndGPUSample();
+
+	TRndCameraState::EndContext();
+	TRndCameraState::PopCurrent();
 
 
 

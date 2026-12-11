@@ -89,7 +89,7 @@ inline void TRndCameraState::SetRenderTarget(const TRndFrameBuffer& newFrameBuff
 	}
 }
 
-inline void TRndCameraState::SetWorldMtx(const TMatrix4* pMatrix) // STUB: SHH 0x11160380 // The owning unit does not yet emit the inline world-matrix setter.
+inline void TRndCameraState::SetWorldMtx(const TMatrix4* pMatrix) // FUNCTION: SHH 0x11160380
 {
 	if (pMatrix)
 	{

@@ -140,14 +140,14 @@ inline TImagePlatformType TSYTImageHeader::GetPlatform() const // FUNCTION: SHH 
 
 static inline void SwapSYTField4(void* p)
 {
-	char* bytes = static_cast<char*>(p);
-	char tmp = bytes[0];
-	bytes[0] = bytes[3];
-	bytes[3] = tmp;
-	tmp = bytes[1];
-	bytes[1] = bytes[2];
-	bytes[2] = tmp;
+	char tmp = *(char*)p;
+	*(char*)p = *((char*)p + 3);
+	*((char*)p + 3) = tmp;
+	tmp = *((char*)p + 1);
+	*((char*)p + 1) = *((char*)p + 2);
+	*((char*)p + 2) = tmp;
 }
+
 
 inline void TSYTImageHeader::SwapEndian()
 {

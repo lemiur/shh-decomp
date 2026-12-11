@@ -18,6 +18,8 @@
 #include "../../Slayer/Tools/HavokTools/HavokSystemApi.h"
 #include "StdMem_Track.h"
 #include "HavokCharacterProxyApi.h"
+#include "HavokShapeClasses.h"
+#include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 inline hkMonitorStream& hkMonitorStream::getInstance() { return *hkMonitorStream__m_instance.getData(); }
 namespace physics
 {
@@ -44,8 +46,6 @@ TVisualDebugger::TVisualDebugger(hkpWorld* world) : m_world(world) // FUNCTION: 
 }
 
 void RenderShape(const TMatrix4& tm, const hkpShape* shape, const TRGBA& color, bool wireframe, bool drawOrigin);
-
-
 
 
 
@@ -156,189 +156,189 @@ void TVisualDebugger::EndFrame(float elapsed) // FUNCTION: SHH 0x10f872b0
 	hkSingleton<hkDebugDisplay>::getInstance().updateCamera(from, to, up, 0.5f, 500.0f, 70.0f, "Slayer Camera");
 	m_debugger->step(elapsed);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+static const float RENDER_OFFSET = 0.125f;
+void RenderShape(const TMatrix4& transform, const hkpShape* shape, const TRGBA& color, bool wireframe, bool ignoreZ) // STUB: SHH 0x10f87410 // Code-exact but two spots: retail copies each expanded dot product into a second temporary before MAbs (a (float) cast reproduces it), and /Ob1 expands ToSlayerVector at the last site (TRIANGLE_COLLECTION dims) where ours calls it.
+{
+	hkpShapeType type = shape->getType();
+	switch (type)
+	{
+		case HK_SHAPE_LIST:
+		{
+			const hkpListShape* shapeList = static_cast<const hkpListShape*>(shape);
+			for (int i = 0; i < shapeList->getNumChildShapes(); i++)
+			{
+				TRGBA RealColor = color;
+
+				PHYSICS_CLASS PhysicsClass = static_cast<PHYSICS_CLASS>(hkpGroupFilter::getLayerFromFilterInfo(shapeList->m_childInfo[i].m_collisionFilterInfo));
+
+				if (PhysicsClass == PHYSICS_CLASS_NONE)
+					continue;
+				else if (PhysicsClass == PHYSICS_CLASS_COMBATBOUND)
+					RealColor.Set(1.0f, 0.5f, 0.2f, 0.5f);
+				else if (PhysicsClass == PHYSICS_CLASS_DYNAMICBOUND)
+					RealColor.Set(1.0f, 0.2f, 0.5f, 0.5f);
+
+				RenderShape(transform, shapeList->getChildShapeInl(i), RealColor, wireframe, ignoreZ);
+			}
+			break;
+		}
+		case HK_SHAPE_TRANSFORM:
+		{
+			const hkpTransformShape* tmShape = static_cast<const hkpTransformShape*>(shape);
+			TMatrix4 tm = ToSlayerTransform(tmShape->getTransform());
+			tm = tm * transform;
+			RenderShape(tm, tmShape->getChildShape(), color, wireframe, ignoreZ);
+			break;
+		}
+		case HK_SHAPE_CONVEX_TRANSFORM:
+		{
+			const hkpConvexTransformShape* tmShape = static_cast<const hkpConvexTransformShape*>(shape);
+			TMatrix4 tm = ToSlayerTransform(tmShape->getTransform());
+			tm = tm * transform;
+			RenderShape(tm, tmShape->getChildShape(), color, wireframe, ignoreZ);
+			break;
+		}
+		case HK_SHAPE_CONVEX_TRANSLATE:
+		{
+			const hkpConvexTranslateShape* tmShape = static_cast<const hkpConvexTranslateShape*>(shape);
+			TVector offset = ToSlayerVector(tmShape->getTranslation());
+			TMatrix4 tm = transform;
+			tm.rl = tm * offset;
+			RenderShape(tm, tmShape->getChildShape(), color, wireframe, ignoreZ);
+			break;
+		}
+
+		case HK_SHAPE_CYLINDER:
+		{
+			const hkpCylinderShape* cyl = static_cast<const hkpCylinderShape*>(shape);
+			TVector ep1 = ToSlayerVector(cyl->getVertex(0));
+			TVector ep2 = ToSlayerVector(cyl->getVertex(1));
+			TVector wp1 = transform * ep1;
+			TVector wp2 = transform * ep2;
+			TVector direction = wp2 - wp1;
+			TMatrix4 tm;
+			tm.ry = direction;
+
+			float height = tm.ry.Normalize();
+
+			if (MAbs(tm.ry ^ g_vY) > 0.98f)
+				tm.rx = g_vZ % tm.ry;
+			else
+				tm.rx = g_vY % tm.ry;
+
+			tm.rx.Normalize();
+			tm.rz = tm.rx % tm.ry;
+			tm.rl = wp1;
+			TRnd3DPrim::Cylinder(tm, ToSlayerScalar(cyl->getCylinderRadius()) + RENDER_OFFSET, height + RENDER_OFFSET, color, 2, 8, wireframe, ignoreZ, -1);
+			break;
+		}
+		case HK_SHAPE_SPHERE:
+		{
+			const hkpSphereShape* sphere = static_cast<const hkpSphereShape*>(shape);
+			TRnd3DPrim::Sphere(transform.rl, ToSlayerScalar(sphere->getRadius()), color, 6, 6, wireframe, ignoreZ, -1);
+			break;
+		}
+		case HK_SHAPE_BOX:
+		{
+			const hkpBoxShape* box = static_cast<const hkpBoxShape*>(shape);
+			TVector extents = ToSlayerVector(box->getHalfExtents()) * 2.0f;
+			TRnd3DPrim::Box(transform, extents.x, extents.y, extents.z, color, wireframe, ignoreZ, -1);
+			break;
+		}
+
+
+		case HK_SHAPE_CAPSULE:
+		{
+			const hkpCapsuleShape* cap = static_cast<const hkpCapsuleShape*>(shape);
+			TMatrix4 tm(true);
+			TVector ep1 = ToSlayerVector(cap->getVertex(0));
+			TVector ep2 = ToSlayerVector(cap->getVertex(1));
+			TVector wp1 = transform * ep1;
+			TVector wp2 = transform * ep2;
+			TRnd3DPrim::Sphere(wp1, ToSlayerScalar(cap->getRadius()), color, 6, 6, wireframe, ignoreZ, -1);
+			TRnd3DPrim::Sphere(wp2, ToSlayerScalar(cap->getRadius()), color, 6, 6, wireframe, ignoreZ, -1);
+
+			TVector direction = wp2 - wp1;
+			float height = direction.Normalize();
+			tm.ry = direction;
+
+			tm.ry.Normalize();
+
+			if (MAbs(tm.ry ^ g_vY) > 0.98f)
+				tm.rx = g_vZ % tm.ry;
+			else
+				tm.rx = g_vY % tm.ry;
+
+			tm.rx.Normalize();
+			tm.rz = tm.rx % tm.ry;
+			tm.rl = wp1;
+
+			TRnd3DPrim::Cylinder(tm, ToSlayerScalar(cap->getRadius()) + RENDER_OFFSET, height, color, 2, 8, wireframe, ignoreZ, -1);
+			break;
+		}
+		case HK_SHAPE_MOPP:
+		{
+			const hkpMoppBvTreeShape* hull = static_cast<const hkpMoppBvTreeShape*>(shape);
+			const hkpShapeCollection* pShapeCollection = hull->getShapeCollection();
+
+			hkpShapeContainer::ShapeBuffer TempBuffer;
+
+			hkpShapeKey ShapeKey = pShapeCollection->getFirstKey();
+			while (ShapeKey != HK_INVALID_SHAPE_KEY)
+			{
+				const hkpShape* pShape = pShapeCollection->getChildShape(ShapeKey, TempBuffer);
+				RenderShape(transform, pShape, color, wireframe, ignoreZ);
+				ShapeKey = pShapeCollection->getNextKey(ShapeKey);
+			}
+			break;
+		}
+		case HK_SHAPE_CONVEX_VERTICES:
+		{
+			const hkpConvexVerticesShape* hull = static_cast<const hkpConvexVerticesShape*>(shape);
+			hkArray<hkVector4> verts;
+			hull->getOriginalVertices(verts);
+			static TArray<TVector> lineList;
+			lineList.Clear();
+			for (int i = 1; i < verts.getSize(); i++)
+			{
+				lineList.Add(ToSlayerVector(verts[i - 1]));
+				lineList.Add(ToSlayerVector(verts[i]));
+			}
+			TRnd3DPrim::List(transform, lineList, CONTEXTPRIM_VERTLIST, color, 1.0f, ignoreZ, -1);
+			break;
+		}
+		case HK_SHAPE_TRIANGLE_COLLECTION:
+		{
+			hkTransform tm;
+			tm.setIdentity();
+			hkAabb aabb;
+			shape->getAabb(tm, 0.0f, aabb);
+			aabb.m_max.sub4(aabb.m_min); // the original subtracts m_min twice: hkDims below is max - 2 * min
+			hkVector4 hkDims;
+			hkDims.setSub4(aabb.m_max, aabb.m_min);
+			TVector dims = ToSlayerVector(hkDims);
+			TRnd3DPrim::Box(transform, dims.x, dims.y, dims.z, color, wireframe, ignoreZ, -1);
+			TRnd3DPrim::Matrix(transform, 12.0f, 0.5f);
+
+
+
+
+
+
+
+
+
+
+
+
+			break;
+		}
+		default:
+			TRnd3DPrim::Matrix(transform, 12.0f, 1.0f);
+			break;
+	}
+
+}
 
 
 void TVisualDebugger::RenderCtrlF1Style() // FUNCTION: SHH 0x10f88720
@@ -702,7 +702,7 @@ void TConsoleDebugDisplayHavokPerf::Hide() // FUNCTION: SHH 0x10f8a0a0
 
 void PrintMonitors(hkMonitorStreamAnalyzer::Node* node, int depth, hkMonitorStreamAnalyzer::Node* activeNode, TVector2& offset, const TRectangle& rect, const TVector2& textExtent, void* hDbgWnd);
 
-void TConsoleDebugDisplayHavokPerf::DrawDebugInfo(const TRectangle& rect, const TVector2& textExtent) // STUB: SHH 0x10f8a0b0 // The monitor string and statistics-tree helper lifetimes differ.
+void TConsoleDebugDisplayHavokPerf::DrawDebugInfo(const TRectangle& rect, const TVector2& textExtent) // FUNCTION: SHH 0x10f8a0b0
 {
 	hkMonitorStreamFrameInfo frameInfo;
 	frameInfo.m_indexOfTimer0 = 0;
@@ -879,7 +879,7 @@ void hkVector4::sub4(const hkVector4& a) // FUNCTION: SHH 0x10f8b500
 
 class hkProcessContext;
 
-hkString::hkString(const char* s) // FUNCTION: SHH 0x10f8b950
+inline hkString::hkString(const char* s) // FUNCTION: SHH 0x10f8b950
 {
 	if (s)
 	{
@@ -893,7 +893,7 @@ hkString::hkString(const char* s) // FUNCTION: SHH 0x10f8b950
 	}
 }
 
-hkString::~hkString() // FUNCTION: SHH 0x10f8ba40
+inline hkString::~hkString() // FUNCTION: SHH 0x10f8ba40
 {
 }
 
@@ -918,7 +918,7 @@ template void hkArray<hkVector4>::releaseMemory();
 // FUNCTION: SHH 0x10f8c870 ?releaseMemory@?$hkArray@PAVhkProcessContext@@@@IAEXXZ
 template void hkArray<hkProcessContext*>::releaseMemory();
 
-hkString::hkString(const hkString& other) // FUNCTION: SHH 0x10f8c630
+inline hkString::hkString(const hkString& other) // FUNCTION: SHH 0x10f8c630
 {
 	m_string.setSize(other.m_string.getSize());
 	memCpy(m_string.begin(), other.m_string.begin(), other.m_string.getSize());
@@ -930,3 +930,10 @@ template hkArray<hkString>::~hkArray();
 template void hkArray<hkString>::releaseMemory();
 // FUNCTION: SHH 0x10f8d1c0 ?swap@?$hkArray@VhkString@@@@QAEXAAV1@@Z
 template void hkArray<hkString>::swap(hkArray<hkString>&);
+// FUNCTION: SHH 0x10f8ba60 ??_GNode@hkMonitorStreamAnalyzer@@QAEPAXI@Z
+// FUNCTION: SHH 0x10f8c740 ??_GhkString@@QAEPAXI@Z
+// FUNCTION: SHH 0x10f8c620 ??3hkString@@SAXPAX0@Z
+// FUNCTION: SHH 0x10f8c460 ??1?$hkObjectArray@VhkString@@@@QAE@XZ
+// FUNCTION: SHH 0x10f8cb50 ?reserve@?$hkObjectArray@VhkString@@@@QAEXH@Z
+// FUNCTION: SHH 0x10f8d020 ?swap@?$hkObjectArray@VhkString@@@@QAEXAAV1@@Z
+// STUB: SHH 0x10f8c500 ?pushBack@?$hkObjectArray@VhkString@@@@QAEXABVhkString@@@Z // every instruction and the unwind funclet match; retail's frame is 4 bytes larger (0x88 vs 0x84), a local of a declined inline callee

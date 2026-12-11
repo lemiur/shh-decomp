@@ -3,7 +3,7 @@
 
 #include "RndRenderable.h"
 #include "../../../Standard/StdMathBound.h"
-
+struct TRndBlendVector { unsigned int m_vtxIDToAffect; unsigned int m_normalAndAODiff; unsigned int m_binormalDiff; unsigned int m_tangentDiff; TVector m_posDiff; };
 struct TRndBlendShape;
 struct TRndBlendShapeMapper
 {
@@ -16,7 +16,7 @@ struct TRndBlendShapeMapper
 	TRndBlendShapeMapper();
 };
 
-struct TTRndMiniBBox;
+struct TTRndMiniBBox { TVectorP m_vMin; unsigned int m_firstPrimitiveID; TVectorP m_vMax; unsigned int m_numPrimitives; };
 struct TRndGeometryBoundData
 {
 	TBoundSphere m_boundSphere;
@@ -50,7 +50,7 @@ struct TRndGeometry : public TRndRenderable
 	friend struct TRndSortingAgent;
 	friend struct TRndConcatBatch;
 	friend struct TRndConcatenatedGeometry;
-	friend bool ReadVertexComponentOffsets(DecalWorkData& workData, const TRndGeometry* geometry);
+	friend bool ReadVertexComponentOffsets(DecalWorkData& workData, const TRndGeometry* geometry); friend struct TRndDecalAgent;
 protected:
 	unsigned int m_flags;
 	TRndVtxFormat* m_pVtxFormat;
@@ -75,8 +75,8 @@ private: friend struct TRndMeshStatic; friend struct TRndMesh; friend struct TRn
 	unsigned int m_numPrimitives;
 	TRndIndexBufferResource* m_pIndexBuffer;
 	TRndBlendShapeMapper m_blendShapeData;
+public: // CheckGeometryMiniBoundingBoxes reads the bounds; the X360 eGraphics record of this class has no access labels.
 	TRndGeometryBoundData m_boundData;
-public:
 	bool BlendShapesActive();
 public:
 	void LoadFromArchive(TArchive& archive);

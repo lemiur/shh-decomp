@@ -6419,7 +6419,7 @@ void IInteractiveMesh::ResetState() // FUNCTION: SHH 0x103a75c0
 
 
 
-
+#include "PC/StdMathMatrix_pc.hpp"
 void IInteractiveMesh::Prop_Serialize() // FUNCTION: SHH 0x103a6cb0
 {
 	IMesh::Prop_Serialize();
@@ -6462,7 +6462,7 @@ void IInteractiveMesh::Prop_Serialize() // FUNCTION: SHH 0x103a6cb0
 	GetClassScriptDef()->Prop_AddInstPtr("Chain Next IMS", m_pNextIMS, 0)->SetHelpText("The character using the current IMS will be copied into the IInteractiveMeshTrigger this points to and then it is triggered")->nSlayEdPropType = 2;
 }
 #include "StdMathLineSeg.h"
-bool IInteractiveMesh::ReadyToUse(ICharacter* pChar, bool& bAutoStarting, bool& bAlign, float& HorizontalDist, float& Angle, scripting::TScriptCharacter::ReplicatedControls& Controls, bool& bHasReq, bool& bHasFailSequence, float FullSpeedDist, float FullSpeedAngle) // STUB: SHH 0x103a7620 // code-exact once the five-argument Matrix4Transform (X360 stdmathmatrix_x360.hpp:199) is an inline in PC/StdMathMatrix_pc.hpp and called at the m_autoNavOffset transform: retail keeps its pVector temp
+bool IInteractiveMesh::ReadyToUse(ICharacter* pChar, bool& bAutoStarting, bool& bAlign, float& HorizontalDist, float& Angle, scripting::TScriptCharacter::ReplicatedControls& Controls, bool& bHasReq, bool& bHasFailSequence, float FullSpeedDist, float FullSpeedAngle) // FUNCTION: SHH 0x103a7620
 {
 	bHasReq = true;
 	bHasFailSequence = false;
@@ -6601,7 +6601,7 @@ bool IInteractiveMesh::ReadyToUse(ICharacter* pChar, bool& bAutoStarting, bool& 
 								if (bound.m_pInteractiveAttachment->m_autoNavOffset.IsNonZero())
 								{
 									TVector transformed;
-									Matrix4TransformList(&transformed, &targetMatrix, &bound.m_pInteractiveAttachment->m_autoNavOffset, 1, sizeof(TVector));
+									Matrix4Transform(&transformed, &targetMatrix, &bound.m_pInteractiveAttachment->m_autoNavOffset, 1, sizeof(TVector));
 									targetMatrix.rl = transformed;
 								}
 
@@ -7753,7 +7753,7 @@ bool IInteractiveMesh::StartInteraction(int CharacterID, int boundRepId, int Sta
 
 
 
-#include "PC/StdMathMatrix_pc.hpp"
+
 #include "StdMathLineSeg.h"
 void IInteractiveMesh::CalculateAlignmentMatrix(TIDString& AlignmentMode) // FUNCTION: SHH 0x103ae3e0
 {
@@ -8799,7 +8799,7 @@ void IInteractiveMesh::Tick(const TGTickParams& params) // FUNCTION: SHH 0x103b3
 #include "../../../Slayer/Engine/eGraphics/Scene/RndCamera.hpp"
 #include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 #include "../../../Slayer/Engine/eGraphics/Helpers/RndFont.h"
-void IInteractiveMesh::RenderSetup(const TGTickParams& params) // STUB: SHH 0x103b3ae0 // code-exact once TRGBA::operator!= (stdcolor.h:232) is inline in StdColor.h and the five-argument Matrix4Transform (X360 stdmathmatrix_x360.hpp:199) is an inline in PC/StdMathMatrix_pc.hpp and called at the m_autoNavOffset transform
+void IInteractiveMesh::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x103b3ae0
 {
 	static bool firstframebug = true;
 	if (firstframebug)
@@ -8850,7 +8850,7 @@ void IInteractiveMesh::RenderSetup(const TGTickParams& params) // STUB: SHH 0x10
 					if (m_dStateBounds[stateIndex].m_dBound[j].m_pInteractiveAttachment && m_dStateBounds[stateIndex].m_dBound[j].m_pInteractiveAttachment->m_autoNavOffset.IsNonZero())
 					{
 						TVector transformed;
-						Matrix4TransformList(&transformed, &attTag, &m_dStateBounds[stateIndex].m_dBound[j].m_pInteractiveAttachment->m_autoNavOffset, 1, sizeof(TVector));
+						Matrix4Transform(&transformed, &attTag, &m_dStateBounds[stateIndex].m_dBound[j].m_pInteractiveAttachment->m_autoNavOffset, 1, sizeof(TVector));
 						attTag.rl = transformed;
 						TRnd3DPrim::Matrix(attTag, 20.0f, 0.2f);
 						attTag.rl.y += 13.0;

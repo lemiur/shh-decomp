@@ -88,7 +88,7 @@ TCamComNavigationSHV::~TCamComNavigationSHV() // FUNCTION: SHH 0x10d2ac80
 
 
 
-void TCamComNavigationSHV::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d2acf0 // TXMLPropertyFormatter camera-mode list expansion reserves 0x0c extra bytes.
+void TCamComNavigationSHV::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d2acf0
 {
 	f.XML_Element("Offset", m_InitialOffset, 0, "id");
 	f.XML_Element("CollisionOffset", m_CollisionOffset, 0, "id");
@@ -100,8 +100,8 @@ void TCamComNavigationSHV::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 
 	f.XML_Attr("ReturnFromAnimCamInterTime", m_interpToDaveVModeTime);
 	f.XML_Attr("CameraDistanceSmoothing", m_CameraDistanceSmoothing);
 	f.XML_ElementList("CameraMode", m_dCameraModes, INT_MAX);
+	TCameraControlComponentBase::XML_Serialize(f);
 }
-
 
 
 

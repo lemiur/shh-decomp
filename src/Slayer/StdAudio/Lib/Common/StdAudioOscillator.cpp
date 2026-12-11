@@ -32,7 +32,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioTriangle::Detach() // FUNCTION: SHH 0x10c48
 }
 
 StdAudio::SA_ERROR StdAudio::StdAudioTriangle::Heartbeat(const double& timeToWork) // STUB: SHH 0x10c488a0
-{ // The frequency acceleration and saved sample count use opposite stack slots.
+{ // fFreqAccel and pfTriangleOriginal swap slots: the two share a hash bucket with fVolume, and retail's order needs pfTriangleOriginal declared before fVolume and fVolume before fFreqAccel (rankvars), unlike the X360 order kept here.
 	unsigned int nRequestedSamples = 1024;
 	if (!m_ppOutput)
 		return SA_ERROR_CANNOT_ATTACH;

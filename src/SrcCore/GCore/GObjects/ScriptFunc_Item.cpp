@@ -1011,7 +1011,7 @@ bool scripting::TScriptCharacter::Condition(int type) // FUNCTION: SHH 0x105c3b9
 
 }
 
-bool scripting::TScriptCharacter::Fire(int style) // STUB: SHH 0x105c3bf0
+bool scripting::TScriptCharacter::Fire(int style) // FUNCTION: SHH 0x105c3bf0
 {
 	if (ScriptFunc_GetStreamMode())
 		return false;
@@ -1050,7 +1050,7 @@ bool scripting::TScriptCharacter::Fire(int style) // STUB: SHH 0x105c3bf0
 
 
 
-bool scripting::TScriptCharacter::Fire(int group, int mode, int style) // STUB: SHH 0x105c3ea0
+bool scripting::TScriptCharacter::Fire(int group, int mode, int style) // FUNCTION: SHH 0x105c3ea0
 {
 	if (ScriptFunc_GetStreamMode())
 		return false;

@@ -259,7 +259,7 @@ void TCustomText::ConstructTexture() // FUNCTION: SHH 0x10285060
 
 
 
-void TCustomText::Render(const TMatrix4& tmLocalToWorld, bool bWireframe) // STUB: SHH 0x10285680 // Body reconstructed (1018/1018B, 97.3%); frame is 0xa0 vs retail 0xa4 (4B in unreferenced temp region between -0x62 and -0x90).
+void TCustomText::Render(const TMatrix4& tmLocalToWorld, bool bWireframe) // FUNCTION: SHH 0x10285680
 {
 	if (!m_bManaged && m_pCustomTextPoint && m_pCustomTextPoint->Ghosted())
 		return;

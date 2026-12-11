@@ -40,7 +40,7 @@ double s_fDecoderToDACLatency;
 const double s_UnknownTime = -1.0;
 }
 unsigned int StdAudio::StdAudioDecoderOGGCallbackRead(void* ptr, unsigned int size, unsigned int count, void* stream) // STUB: SHH 0x10c32970
-{ // The last memcpy call still uses different argument registers.
+{ // the memcpy and return are two register-rotation steps behind retail: two `if (0) {}` after the m_nBytesProcessed update match, and the X360 build has no code on lines 90-99 there, so a disabled block likely stood there; its text is unknown
 	if (!ptr)
 	{
 		STDAUDIO_DEBUG("Invalid Ogg Vorbis callback read");
@@ -497,7 +497,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoderOGG::Heartbeat(const double& timeToW
 		if (m_bIsOpening)
 		{
 			if (m_pParentPlayer && !m_pParentPlayer->WillLoop() &&
-				m_pContext->GetDefaultOutput()->GetHunger() < s_fDelayNewDecodeHunger &&
+				m_pContext->m_pDefaultOutput->GetHunger() < s_fDelayNewDecodeHunger &&
 				m_nDelayedHeartbeats++ < 100)
 			{
 				ReleasePatches();

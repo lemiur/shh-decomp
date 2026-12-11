@@ -51,7 +51,7 @@ bool Editor_GetMapName(TString& name);
 #include "../../Slayer/Standard/StdTextReader.h"
 #include "../../SrcOptionalLibs/TSaxParser/TSaxParser.h"
 #include "../../Slayer/StdGlobal/StdGlobalResource.h"
-#include "../../Slayer/Standard/PC/StdMathMatrix_pc.hpp"
+
 #include "../../Slayer/Standard/StdMatrixList.h"
 #include "../../Slayer/Engine/eGraphics/particles/FXParticleTemplate.h"
 #include "../../Slayer/Engine/eGraphics/particles/FXParticleInstance.h"
