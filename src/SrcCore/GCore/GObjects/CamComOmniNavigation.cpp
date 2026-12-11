@@ -15,7 +15,7 @@ template void TArray<IInstancePtr<ICharacter> >::Clear();
 #include "CameraTools.h"
 #include "../../GScriptCore/ScriptCharacter.h"
 #include "PC/StdMathMatrix_pc.hpp"
-
+#include "ICameraControl.h"
 
 
 
@@ -1440,12 +1440,40 @@ void TCamComOmniNavigation::FindValidVantagePoint() // FUNCTION: SHH 0x1082ef90 
 
 
 
+void TCamComOmniNavigation::ControlCamera() // FUNCTION: SHH 0x1082f760
+{
+	TVector moveInput;
+	TVector2 rotInput;
+	TVector2 fovZoom;
+	float rotSpeed = 1.0f;
+	ICharacter* pPlayer = GetCharTarget();
 
+	if (!pPlayer)
+		return;
 
 
 
+	unsigned char eIS = pPlayer ? (unsigned char)pPlayer->QueryInputStreamId() : INPUT_STREAM_0; // unused: GetCameraInput reads INPUT_STREAM_COUNT
+	ICameraControlManager* pManager = TGO::GetCameraManager();
 
 
+	pManager->GetCameraInput(m_bUsingMouse, moveInput, rotInput, fovZoom, false, !TGO::InTimeFreezeMode(), INPUT_STREAM_COUNT);
+	if (!m_bUsingMouse)
+	{
+		if (rotInput.y > -0.4f && rotInput.y < 0.4f)
+			rotInput.y = 0.0f;
+		else if (rotInput.y < 0.0f)
+			rotInput.y += 0.4f;
+		else
+			rotInput.y -= 0.4f;
+		rotInput.x *= MAbs(rotInput.x);
+		rotInput.y *= MAbs(rotInput.y);
+	}
+	else
+	{
+		rotInput.x *= IStandard->base.pIF->pDynamicParams->rMouseSpeed * 0.8f + 0.2f;
+		rotInput.y *= IStandard->base.pIF->pDynamicParams->rMouseSpeed * 0.8f + 0.2f;
+	}
 
 
 
@@ -1457,22 +1485,48 @@ void TCamComOmniNavigation::FindValidVantagePoint() // FUNCTION: SHH 0x1082ef90 
 
 
 
+	rotSpeed = 0.7f;
 
+	bool bAiming = pPlayer->pScriptData->pState->GetCurrentStateId() == 64; // unused
+	bool bState128 = pPlayer->pScriptData->pState->GetCurrentStateId() == 128;
+	bool bMoving = pPlayer->IsMoving(false);
+	bool bState32 = pPlayer->pScriptData->pState->GetCurrentStateId() == 32; // unused
+	bool bFalling = pPlayer->pState->IsCurCategory(_sqcat_falling);
 
 
 
 
+	TVector view = -GetViewVector();
 
 
+	bPlayerRotating = rotInput.x != 0.0f || rotInput.y != 0.0f;
+	bool bForcePitch = false; // never set: the faster pitch tween below is dead code
 
 
 
+	desiredPitch = 0.13f;
+	if (bState128 || (desiredPitch == 1.0f && bFalling)) // desiredPitch was just set to 0.13f, so only bState128 decides
+		desiredPitch = 1.0f;
+	else if (bTrackingEnemies)
+		desiredPitch = 0.25f;
 
 
 
 
+	if (!IsResetting())
+	{
+		if (bState128)
+			SetReset(0.08f, NULL);
+		if (InDebugMode() || (bMoving && resetRate <= 0.02f) || bPlayerRotating)
+			ResetReset();
+		else
+			timeSinceInput += time;
+	}
+	float pitchScale = pitch - 0.13f < 0.0f ? 0.4f : 1.0f;
 
 
+	rotInput.x *= timeScalar * 0.04f * rotSpeed;
+	rotInput.y *= timeScalar * 0.04f * rotSpeed * pitchScale;
 
 
 
@@ -1549,19 +1603,66 @@ void TCamComOmniNavigation::FindValidVantagePoint() // FUNCTION: SHH 0x1082ef90 
 
 
 
+	rotRate += rotInput;
+	if (!m_bUsingMouse)
+	{
+		rotRate.x = MClamp(rotRate.x, -MathMin(0.5f, timeScalar * 0.1f) * rotSpeed, MathMin(0.5f, timeScalar * 0.1f) * rotSpeed);
+		rotRate.y = MClamp(rotRate.y, -MathMin(0.5f, timeScalar * 0.1f) * rotSpeed, MathMin(0.5f, timeScalar * 0.1f) * rotSpeed);
+	}
+	else
+	{
+		rotRate.x = MClamp(rotRate.x, -MathMin(0.5f, timeScalar * 0.4f) * rotSpeed, MathMin(0.5f, timeScalar * 0.4f) * rotSpeed);
+		rotRate.y = MClamp(rotRate.y, -MathMin(0.5f, timeScalar * 0.4f) * rotSpeed * 0.6f, MathMin(0.5f, timeScalar * 0.4f) * rotSpeed * 0.6f);
+	}
+	if (rotRate.x < -0.000001f || rotRate.x > 0.000001f)
+		rotRate.x -= rotRate.x * MathMin(0.5f, timeScalar * 0.25f);
+	else
+		rotRate.x = 0.0f;
+	if (rotRate.y < -0.000001f || rotRate.y > 0.000001f)
+		rotRate.y -= rotRate.y * MathMin(0.5f, timeScalar * 0.25f);
+	else
+		rotRate.y = 0.0f;
+	if (bPlayerRotating)
+		forceRotRate.x = 0.0f;
+	else if (forceRotRate.x > -0.001f && forceRotRate.x < 0.001f)
+		forceRotRate.x = 0.0f;
+	else if ((forceRotRate.x < -0.001f && rotRate.x > 0.001f) || (forceRotRate.x > 0.001f && rotRate.x < -0.001f))
+		rotRate.x = 0.0f;
+	float spin = rotRate.x + forceRotRate.x;
 
 
 
 
+	if (!m_bUsingMouse)
+		spin = MClamp(spin, -MathMin(0.5f, timeScalar * 0.1f), MathMin(0.5f, timeScalar * 0.1f));
+	else
+		spin = MClamp(spin, -MathMin(0.5f, timeScalar * 0.4f), MathMin(0.5f, timeScalar * 0.4f));
 
+	if (spin != 0.0f)
+		SpinViewAroundY(spin, view);
+	float minPitch, maxPitch;
+	GetMinMaxPitch(minPitch, maxPitch);
 
 
 
+	if (pPlayer->m_health.isDead || pPlayer->pState->IsCurCategory(_sqcat_knockdown, _sqcat_knockedfacedown))
+		minPitch = 0.0f;
+	float newPitch = MClamp(pitch - rotRate.y, minPitch * 0.017453292f, maxPitch * 0.017453292f);
 
+	if (pitch < minPitch) // compares radians with the degree limits
+		pitch = MathMax(pitch - rotRate.y, pitch + (newPitch - pitch) * MathMin(0.5f, timeScalar * 0.2f));
+	else
+		pitch = newPitch;
 
 
+	if (pitch > maxPitch)
+		pitch = MathMin(pitch - rotRate.y, pitch + (newPitch - pitch) * MathMin(0.5f, timeScalar * 0.2f));
+	else
+		pitch = newPitch;
 
 
+	if (!bPlayerRotating && (bState128 || bMoving || bForcePitch))
+		pitch -= (pitch - desiredPitch) * (bForcePitch ? MathMin(0.5f, timeScalar * 0.2f) : MathMin(0.5f, timeScalar * 0.04f));
 
 
 
@@ -1576,109 +1677,8 @@ void TCamComOmniNavigation::FindValidVantagePoint() // FUNCTION: SHH 0x1082ef90 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	location = CalcNewLocation(playerFocus, playerFocus + view);
+}
 
 
 
