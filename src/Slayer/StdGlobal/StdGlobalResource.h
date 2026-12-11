@@ -228,7 +228,7 @@ struct TResourceManager
 	void LoadAllResources(bool bGlobalOnly); // stdglobalresource.cpp:2071
 	void LoadGlobalResources(); // stdglobalresource.cpp:2061
 	bool IsGameReinitializing() { return m_bGameReinitializing; } // stdglobalresource.h:232
-	void SetGameReinitializing(bool bReInit); // stdglobalresource.h:233
+	void SetGameReinitializing(bool bReInit) { m_bGameReinitializing = bReInit; } // stdglobalresource.h:233
 protected:
 	static TSynchronizationEvent* s_pIOSyncEvent;
 public:
