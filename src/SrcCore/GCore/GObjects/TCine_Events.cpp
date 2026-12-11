@@ -124,7 +124,7 @@ bool TCine_Event::IsValidEvent(int nEventType) // FUNCTION: SHH 0x10776e30
 		(nEventType > InstantBegin && nEventType < InstantEnd) ||
 		(nEventType > ScrollingTextureBegin && nEventType < ScrollingTextureEnd);
 }
-TCine_Event* TCine_Event::NewEvent(int nEventType) // STUB: SHH 0x10776ea0 // Stack storage depends on the inline frames of its TCineEventPool::Alloc specializations.
+TCine_Event* TCine_Event::NewEvent(int nEventType) // FUNCTION: SHH 0x10776ea0 // MATCH-PENDING: R17, six code-free statements (lines 136-137) at X360 _d lines 136-137 (no code there; owner ruling 2026-12-11)
 {
 	TCine_Event* pEvent = 0;
 	switch (nEventType)
@@ -133,8 +133,8 @@ TCine_Event* TCine_Event::NewEvent(int nEventType) // STUB: SHH 0x10776ea0 // St
 	case 1001:
 		pEvent = TCine_Position::Alloc();
 		break;
-
-
+		if (0) {} if (0) {} if (0) {}
+		if (0) {} if (0) {} if (0) {}
 	case 2:
 	case 1002:
 		pEvent = TCine_Rotation::Alloc();
