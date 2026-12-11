@@ -9,7 +9,7 @@ __declspec(align(16)) struct TPlane
 	float d;
 
 	TPlane() {} TPlane(const TVector& pA, const TVector& pB, const TVector& pC) { Compute(pA, pB, pC, 0.0f); }
-	TPlane(const TPlane& pSrc) { n = pSrc.n; d = pSrc.d; } // STUB: SHH 0x10c8d230 // The inline definition is present, but VC8 does not emit it from this unit yet.
+	TPlane(const TPlane& pSrc) { n = pSrc.n; d = pSrc.d; } // FUNCTION: SHH 0x10c8d230
 	TPlane(const TVector& pNormal, const TVector& pPoint) { n = pNormal; d = pNormal ^ pPoint; } const TVector* Get_Vector3() const { return reinterpret_cast<const TVector*>(this); } TVector* Get_Vector3() { return reinterpret_cast<TVector*>(this); }
 	TPlane(const TVector& pN, float pD) { Set(pN, pD); } // FUNCTION: SHH 0x10c91950
 	void Set(const TVector& pNormal, const TVector& pPoint);
@@ -55,7 +55,7 @@ inline void TPlane::Compute(const TVector& v1, const TVector& v2, const TVector&
 	{
 		if (n.LengthSquared() < epsilon * epsilon)
 		{
-			n.Set(0.0f, 0.0f, 0.0f);
+			n.Zero();
 			d = 0.0f;
 		}
 		else

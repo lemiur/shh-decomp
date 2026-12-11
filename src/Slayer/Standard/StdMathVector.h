@@ -165,7 +165,7 @@ struct TVectorP
 	float LengthSquared() const { return x * x + y * y + z * z; }
 	bool IsZero() const { return x == 0.0f && y == 0.0f && z == 0.0f; }
 	void Set(float pX, float pY, float pZ) { x = pX; y = pY; z = pZ; }
-	void Zero() { Set(0.0f, 0.0f, 0.0f); } // STUB: SHH 0x10c8cb80 // The inline definition is present, but VC8 does not emit it from this unit yet.
+	void Zero() { Set(0.0f, 0.0f, 0.0f); } // FUNCTION: SHH 0x10c8cb80
 	TVectorP() {}
 	TVectorP(float pX, float pY, float pZ) { x = pX; y = pY; z = pZ; }
 	TVectorP(const TVector& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; }
