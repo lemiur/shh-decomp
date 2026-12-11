@@ -221,7 +221,7 @@ public:
 	bool m_bPaused;
 
 	TRumble();
-	float GetForce() { return m_rForce; }
+	float GetForce() { return (m_rForce); }
 	unsigned char GetStream() { return m_stream; }
 	virtual bool Tick();
 	virtual void Init();
