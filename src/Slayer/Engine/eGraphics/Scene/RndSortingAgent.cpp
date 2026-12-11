@@ -827,57 +827,6 @@ void TRndSortingAgent::AddPreviousBatchToRenderList() // FUNCTION: SHH 0x11139fa
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 
@@ -1131,10 +1080,61 @@ void TRndSortingAgent::ProcessIMMInstanceMesh(TRndStaticRenderable* pRenderable,
 	s_usedSortingGroups.Clear();
 	ProcessGeometry(pMaterial, pInstance, depth, pRenderListOpaque, pRenderListTranslucent, sortingHint);
 }
-void TRndSortingAgent::ProcessParticleGroup(TRndStaticRenderable* pRenderable, TRndSceneList* pRenderListOpaque, TRndSceneList* pRenderListTranslucent, TRndLight* pCurrentLight, const TMatrix4& camMtx, TRndSMData& camIDMask, TRndSMData& eyeMask, unsigned int sortingHint) // STUB: SHH 0x1113a890 // GetNumParticles needs TArray::Length inline (StdDynArray.hpp), which renumbers ProcessGeometry's bWarnedOnce static; the body does not fit the free lines before AssignLightBatch's __LINE__.
+#include "../Geometry/RndParticleGeom.h"
+#include "../../../Standard/StdDynArray.hpp"
+void TRndSortingAgent::ProcessParticleGroup(TRndStaticRenderable* pRenderable, TRndSceneList* pRenderListOpaque, TRndSceneList* pRenderListTranslucent, TRndLight* pCurrentLight, const TMatrix4& camMtx, TRndSMData& camIDMask, TRndSMData& eyeMask, unsigned int sortingHint) // FUNCTION: SHH 0x1113a890
 {
+	TRndParticleGroup* pParticleGroup = static_cast<TRndParticleGroup*>(pRenderable);
+	const unsigned int numParticleInstances = pParticleGroup->GetNumParticles();
+	if (!numParticleInstances)
+		return;
 
+	TRndLight* pImmLight;
+	if (pCurrentLight && (pCurrentLight->m_flags & RND_LIGHT_FLAG_AFFECTS_PARTICLES))
+	{
+		pImmLight = pCurrentLight;
+		if (pCurrentLight->m_technique == RND_LIGHT_TECHNIQUE_PROJECTOR)
+		{
+			float sunStrength = 0.0f;
+			m_pCurrentProjectorShaderConstants = static_cast<TRndProjectorLight*>(pCurrentLight)->GetShaderConstants(false, sunStrength);
+		}
+	}
+	else
+		pImmLight = 0;
 
+	TBoundSphere meshBound;
+	pRenderable->GetBoundSphere(meshBound);
+	TVector centrePos = camMtx * TVector(meshBound.m_center);
+	TArray<TRndParticleGeom*>& particleList = pParticleGroup->m_particle[0];
+	s_usedSortingGroups.Clear();
+	for (unsigned int i = 0; i < numParticleInstances; ++i)
+	{
+		TRndParticleGeom* pImmBatch = particleList.At(i);
+		TRndSMData visFlags = pImmBatch->GetSceneManagementFlags();
+		TRndSortNodeBias depth(centrePos.z - meshBound.m_radius - pImmBatch->m_sortBias);
+		visFlags |= s_globalVisibility;
+		if (visFlags & camIDMask)
+		{
+			TRndMaterial* pParticleMaterial = &*pImmBatch->GetMaterial();
+			if (pImmBatch->IsLightReceiver())
+			{
+				if (pImmLight)
+				{
+					if (visFlags & eyeMask)
+						pImmBatch->VisualHint_Light(pImmLight, m_pCurrentProjectorShaderConstants);
+				}
+				else if (sortingHint & 0x200000)
+					AssignLightBatch(pImmBatch);
+			}
+			else if (sortingHint & 0x200000)
+				m_pCurrentLightBatch = m_pLightBatchNoLights;
+
+			unsigned char currentSortingGroup = pParticleMaterial->m_sortingGroup;
+			pParticleMaterial->m_sortingGroup = pImmBatch->m_sortingGroup;
+			ProcessGeometry(&*pImmBatch->GetMaterial(), pImmBatch, depth, pRenderListOpaque, pRenderListTranslucent, sortingHint);
+			pParticleMaterial->m_sortingGroup = currentSortingGroup;
+		}
+	}
 }
 
 
