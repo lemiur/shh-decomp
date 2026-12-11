@@ -78,7 +78,7 @@ void ITriggerSequence::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 
 
 	Parent::SerializeProperties(aArchive);
 }
-void ITriggerSequence::ExecuteSequence(int index, bool bRepeat) // STUB: SHH 0x104f67e0 // TString("") temp vs operator== bool temp slot swap (+6 bytes).
+void ITriggerSequence::ExecuteSequence(int index, bool bRepeat) // STUB: SHH 0x104f67e0 // Retail's slots are those of sequenceName != TString("") with operator!= and its nested operator== both expanded; written with != ours declines the nested == (/Ob1 budget: dropping one later m_dAnimations[index] site expands it), so the != form is still open.
 {
 	TString sequenceName = m_dAnimations[index].m_controller.GetSequence();
 
@@ -557,7 +557,7 @@ void TSequenceController::Serialize() // FUNCTION: SHH 0x104f8950
 
 
 
-void TSequenceController::Update() // STUB: SHH 0x104f8970 // Exact size (555/555); 8-byte frame delta from two unused inline temp slots.
+void TSequenceController::Update() // FUNCTION: SHH 0x104f8970
 {
 	bool bLimit = m_LimitToSpecificCharacter.Length() > 0;
 	TSequenceControllerItem* item = rtti_cast<TSequenceControllerItem>(GetData());
@@ -578,9 +578,9 @@ void TSequenceController::Update() // STUB: SHH 0x104f8970 // Exact size (555/55
 
 	const char* pCharacterName;
 	if (bLimit)
-		pCharacterName = dCharacterNames.At(0);
+		pCharacterName = dCharacterNames[0];
 	else
-		pCharacterName = dCharacterNames.At(GetTrait() - 1);
+		pCharacterName = dCharacterNames[GetTrait() - 1];
 
 	TArray<const char*> dSequenceNames;
 	TArray<const char*> dAnimNames;

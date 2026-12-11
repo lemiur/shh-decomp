@@ -261,7 +261,7 @@ void TRnd2DPrim::Line(const TVector2& p0, const TVector2& p1, float Width, TColo
 
 
 
-void TRnd2DPrim::LineList(TArray<TVector2>& dPoint, eHelperPrimType type, const TColor& color, float depth, float Width, bool ignoreDepthRead, int renderList, eRndCoordSystem CoordSys) // STUB: SHH 0x10fd4420 // The vertex and draw sequence agrees, but the locals and call temporaries have different slots.
+void TRnd2DPrim::LineList(TArray<TVector2>& dPoint, eHelperPrimType type, const TColor& color, float depth, float Width, bool ignoreDepthRead, int renderList, eRndCoordSystem CoordSys) // FUNCTION: SHH 0x10fd4420
 {
 	if (dPoint.Length() < 2)
 		return;
@@ -282,14 +282,14 @@ void TRnd2DPrim::LineList(TArray<TVector2>& dPoint, eHelperPrimType type, const 
 
 	ASSERTMSG(bVerts || !(dPoint.Length() & 1), "Vert count for line lists need to be divisible by 2");
 
-	unsigned int numLines = bVerts ? (dPoint.Length() - 1) : dPoint.Length();
-	unsigned int inc = bVerts ? 1 : 2;
-	unsigned int loop = bLoop ? 2 : 0;
-	unsigned int numVerts = ((bVerts ? numLines * 2 : numLines) + loop) * 2;
+	unsigned int numPoints = bVerts ? (dPoint.Length() - 1) : dPoint.Length();
+	unsigned int nInc = bVerts ? 1 : 2;
+	unsigned int extraPoint = bLoop ? 2 : 0;
+	unsigned int totalPoints = ((bVerts ? numPoints * 2 : numPoints) + extraPoint) * 2;
 
-	if (TRndImm::Begin(renderList, 1, numVerts, CoordSys, 1))
+	if (TRndImm::Begin(renderList, 1, totalPoints, CoordSys, 1))
 	{
-		for (unsigned int i = 0; i < numLines; i += inc)
+		for (unsigned int i = 0; i < numPoints; i += nInc)
 		{
 			TVector2& p0 = dPoint[i];
 			TVector2& p1 = dPoint[i + 1];

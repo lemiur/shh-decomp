@@ -319,7 +319,7 @@ struct TUITextureScreenItem : public TUIStreamingScreenItem
 	virtual void GetRenderBounds(TRectangle& bounds) const;
 	virtual void Render();
 
-	bool IsValid() const;
+	bool IsValid() const { return GetTexture() != 0; }
 	void ClearTexture(bool bClearTextureName);
 	void SetTexture(const TString& textureName);
 	void SetTextureFrame(unsigned int frameNumber);

@@ -761,7 +761,7 @@ void ICharacterVariationManager::TXML::TCharacter::XML_Serialize(TXMLPropertyFor
 
 
 
-void ICharacterVariationManager::TXML::TCharacter::CreateLodNames(ICharacter* pChar) // STUB: SHH 0x10513fa0 // 1533/1533: X360 local names fix the slot order; ours still reserves one 4-byte slot more between the second loop's TIDString compare temp and the second AddAndGet (frame 0x180 vs 0x17c)
+void ICharacterVariationManager::TXML::TCharacter::CreateLodNames(ICharacter* pChar) // STUB: SHH 0x10513fa0 // 1533/1533 instructions equal; frame 0x164 vs retail 0x17c on the current tree: retail reserves 0x1c more between the second AddAndGet temps and this, and one 4-byte slot less above them (declined-inline reservations, TIDString == / TArray<TLod> family)
 {
 	m_meshNames.Add(pChar->m_pMesh->GetNameID());
 	for (unsigned short i = 0, numi = pChar->m_pMesh->m_pModel->GetNumMeshes(); i < numi; ++i)

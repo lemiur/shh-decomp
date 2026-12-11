@@ -434,7 +434,7 @@ bool scripting::TScriptCharacter::LoadAnimations() // STUB: SHH 0x11199970 // Co
 }
 
 
-void scripting::TScriptCharacter::FindDefaultSequence() // STUB: SHH 0x1119a5c0 // The same sequence lookups and assertion leave a four-byte frame difference.
+void scripting::TScriptCharacter::FindDefaultSequence() // STUB: SHH 0x1119a5c0 // all equal; ours reserves the declined At's 4 bytes ahead of both loops' temps, retail only ahead of the second loop's (At or [] at either site changes nothing)
 {
 	m_defaultSequence = FindSequence("idle");
 	if (!m_defaultSequence)

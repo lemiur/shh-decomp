@@ -217,7 +217,7 @@ void TXMLSpecialFXManager::EndSerialization() // FUNCTION: SHH 0x10818920
 	Mem_PopCategory("XML SFXManager Data");
 }
 
-void TXMLSpecialFXManager::CleanupSingleton() // STUB: SHH 0x108189e0
+void TXMLSpecialFXManager::CleanupSingleton() // STUB: SHH 0x108189e0 // all equal but the frame: retail reserves 16 more bytes of declined inline locals (0x98 vs 0x88)
 {	TXMLStateManager& stateMgr = TPersistentData<TXMLStateManager>::Get_(__FILE__, __LINE__);
 
 	stateMgr.Reset();

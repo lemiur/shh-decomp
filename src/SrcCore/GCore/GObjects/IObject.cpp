@@ -1259,14 +1259,14 @@ void IObject::UnGhost() // FUNCTION: SHH 0x1033d770
 	for (unsigned int i = 0, nEffects = m_dLightEffects.Length(); i < nEffects; i++)
 		m_dLightEffects[i].UnGhost();
 }
-bool IObject::GlobalSendTrigger(IObject* pObject, bool unTrigger, IObject* pFrom, bool _bCinematicsTrigger, const TString* pCinematicName, bool bRelative) // STUB: SHH 0x1033d860
+bool IObject::GlobalSendTrigger(IObject* pObject, bool unTrigger, IObject* pFrom, bool _bCinematicsTrigger, const TString* pCinematicName, bool bRelative) // FUNCTION: SHH 0x1033d860
 {
-	bool bResult = true;
-	int nErrorCode = 0;
+	bool bReturn = true;
+	int ErrorCode = 0;
 
 	TTriggerInfo aDummyData;
-	bool bUntriggered = false;
-	bool bPlayedCinematic = false;
+	bool bResultUntrigger = false;
+	bool bResultCinematics = false;
 	if (pFrom)
 		aDummyData.m_TriggerFilter = pFrom->m_DEBUG_TriggerFilter;
 	unsigned int nTriggerEventID = TGO::AddNewTriggerEvent(aDummyData);
@@ -1291,49 +1291,49 @@ bool IObject::GlobalSendTrigger(IObject* pObject, bool unTrigger, IObject* pFrom
 
 	if (!pObject->EnablerEnabled())
 	{
-		bResult = false;
-		nErrorCode = 1;
+		bReturn = false;
+		ErrorCode = 1;
 	}
 
-	if (bResult && (pObject->Disabled() || pObject->m_waitingForDeletion))
+	if (bReturn && (pObject->Disabled() || pObject->m_waitingForDeletion))
 	{
 		if (pObject->Disabled() == 1)
 		{
 			TGO::UIMessage(TString("You are triggering an object of type '%s' (id=0x%08X), which failed to properly init", pObject->GetScriptName(), pObject->id), true, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
 		}
-		nErrorCode = 4;
-		bResult = false;
+		ErrorCode = 4;
+		bReturn = false;
 	}
 
-	if (bResult && !bCinematicsTrigger && !unTrigger)
+	if (bReturn && !bCinematicsTrigger && !unTrigger)
 	{
 		if ((pObject->m_triggerFlags & (0x80000000 | TriggerOnlyOnce)) == (0x80000000 | TriggerOnlyOnce))
 		{
-			bResult = false;
-			nErrorCode = 2;
+			bReturn = false;
+			ErrorCode = 2;
 		}
 	}
 
-	int nDepth = 0;
-	if (bResult && pFrom && !(pFrom->m_triggerFlags & IgnoreTriggerLoops))
+	int nTriggerStackDepth = 0;
+	if (bReturn && pFrom && !(pFrom->m_triggerFlags & IgnoreTriggerLoops))
 	{
-		for (IObject* pLoop = pFrom->m_pPreviousTrigger; pLoop && pLoop != pFrom; pLoop = pLoop->m_pPreviousTrigger)
+		for (IObject* pScan = pFrom->m_pPreviousTrigger; pScan && pScan != pFrom; pScan = pScan->m_pPreviousTrigger)
 		{
-			if (pLoop == pObject)
+			if (pScan == pObject)
 			{
-				bResult = false;
-				nErrorCode = 3;
+				bReturn = false;
+				ErrorCode = 3;
 			}
-			nDepth++;
-			if (nDepth > 64)
+			nTriggerStackDepth++;
+			if (nTriggerStackDepth > 64)
 			{
 				TString message("You have an infinite trigger loop:\n");
-				nDepth = 0;
-				for (IObject* pLoop2 = pFrom; pLoop2 && pLoop2 != pFrom; pLoop2 = pLoop2->m_pPreviousTrigger)
+				nTriggerStackDepth = 0;
+				for (IObject* pScan = pFrom; pScan && pScan != pFrom; pScan = pScan->m_pPreviousTrigger)
 				{
-					message.Append(TString("  %s (id %d)\n", pLoop2->GetScriptName(), pLoop2->id));
-					nDepth++;
-					if (nDepth == 8)
+					message.Append(TString("  %s (id %d)\n", pScan->GetScriptName(), pScan->id));
+					nTriggerStackDepth++;
+					if (nTriggerStackDepth == 8)
 						break;
 				}
 				Abort(message);
@@ -1341,15 +1341,15 @@ bool IObject::GlobalSendTrigger(IObject* pObject, bool unTrigger, IObject* pFrom
 		}
 	}
 
-	bool bTriggered = false;
-	bool bPassUntrigger = false;
-	if (bResult)
+	bool passThrough = false;
+	bool passThroughUntrigger = false;
+	if (bReturn)
 	{
 		if (pFrom != pObject && pFrom)
 			pObject->m_pPreviousTrigger = pFrom;
 
-		bool bToggle = pFrom && (pFrom->m_triggerFlags & TriggerToggles);
-		bool bApplyUntrigger = pFrom && (pFrom->m_triggerFlags & ApplyUnTrigger);
+		bool doIToggle = pFrom && (pFrom->m_triggerFlags & TriggerToggles);
+		bool alwaysUnTrigger = pFrom && (pFrom->m_triggerFlags & ApplyUnTrigger);
 
 		if (bCinematicsTrigger && !unTrigger)
 		{
@@ -1358,8 +1358,8 @@ bool IObject::GlobalSendTrigger(IObject* pObject, bool unTrigger, IObject* pFrom
 				if (TGO::PlayCinematics())
 				{
 					pObject->CinematicsTrigger(*pCinematicName, bRelative, CINESTATE_PLAY);
-					bPlayedCinematic = true;
-					bTriggered = true;
+					bResultCinematics = true;
+					passThrough = true;
 				}
 				else
 				{
@@ -1367,31 +1367,31 @@ bool IObject::GlobalSendTrigger(IObject* pObject, bool unTrigger, IObject* pFrom
 					{
 						TGO::UIMessage(TString("IObject '%s' : Cinematic '%s' not being played.", pObject->m_instanceName.ToCharPtr(), **pCinematicName), false, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
 					}
-					nErrorCode = 5;
-					bResult = false;
+					ErrorCode = 5;
+					bReturn = false;
 				}
 			}
 			else
 			{
-				nErrorCode = 6;
-				bResult = false;
+				ErrorCode = 6;
+				bReturn = false;
 			}
 		}
 		else if (!unTrigger)
 		{
-			if ((bToggle && (pObject->m_triggerFlags & 0x80000000)) || bApplyUntrigger)
+			if ((doIToggle && (pObject->m_triggerFlags & 0x80000000)) || alwaysUnTrigger)
 			{
 				pObject->UnTrigger();
-				bUntriggered = true;
+				bResultUntrigger = true;
 				pObject->m_triggerFlags &= ~0x80000000;
-				bTriggered = true;
-				bPassUntrigger = true;
+				passThrough = true;
+				passThroughUntrigger = true;
 			}
 			else
 			{
 				pObject->Trigger();
 				pObject->m_triggerFlags |= 0x80000000;
-				bTriggered = true;
+				passThrough = true;
 				pObject->UnGhost();
 			}
 			TGO::WakeObject(pObject);
@@ -1401,28 +1401,28 @@ bool IObject::GlobalSendTrigger(IObject* pObject, bool unTrigger, IObject* pFrom
 			if (pObject->m_triggerFlags & IgnoreUnTriggers)
 			{
 				pObject->m_pPreviousTrigger = (IObject*)NULL;
-				bResult = false;
-				nErrorCode = 7;
+				bReturn = false;
+				ErrorCode = 7;
 			}
 			else
 			{
 				pObject->UnTrigger();
-				bUntriggered = true;
+				bResultUntrigger = true;
 				pObject->m_triggerFlags |= 0x80000000;
-				bTriggered = true;
-				bPassUntrigger = true;
+				passThrough = true;
+				passThroughUntrigger = true;
 				TGO::WakeObject(pObject);
 			}
 		}
 	}
 
-	if (bResult && bTriggered)
+	if (bReturn && passThrough)
 	{
-		for (int i = 0; i < pObject->m_dPassthroughTrigger.Length(); ++i)
+		for (int ii = 0; ii < pObject->m_dPassthroughTrigger.Length(); ++ii)
 		{
-			IObject* pPass = pObject->m_dPassthroughTrigger[i];
-			if (pPass && pPass != pObject)
-				pObject->SendTrigger(pPass, bPassUntrigger);
+			IObject* pPassThrough = pObject->m_dPassthroughTrigger[ii];
+			if (pPassThrough && pPassThrough != pObject)
+				pObject->SendTrigger(pPassThrough, passThroughUntrigger);
 		}
 	}
 
@@ -1431,13 +1431,13 @@ bool IObject::GlobalSendTrigger(IObject* pObject, bool unTrigger, IObject* pFrom
 	if (IStandard->base.pIF->pStaticParams)
 	{
 		char szStrDest[256];
+		char szStrFrom[256];
 		sprintf(szStrDest, "%s", pObject->m_instanceName.ToCharPtr());
-		unsigned int nLen = StrLen(szStrDest);
-		if (nLen == 0)
+		unsigned int nStrDest = StrLen(szStrDest);
+		if (nStrDest == 0)
 			sprintf(szStrDest, "%s", pObject->GetScriptName());
 		sprintf(szStrDest, "%s [%d]", szStrDest, pObject->GetID());
 
-		char szStrFrom[256];
 		StrCpy(szStrFrom, "[Unk. Source]");
 		if (pFrom)
 		{
@@ -1447,7 +1447,7 @@ bool IObject::GlobalSendTrigger(IObject* pObject, bool unTrigger, IObject* pFrom
 			sprintf(szStrFrom, "%s [%d]", szStrFrom, pFrom->GetID());
 		}
 
-		if (!bResult)
+		if (!bReturn)
 		{
 			static const char* s_szErrors[] = {
 				"None",
@@ -1459,15 +1459,15 @@ bool IObject::GlobalSendTrigger(IObject* pObject, bool unTrigger, IObject* pFrom
 				"Engine not initialized yet",
 				"Object is set to ignore untriggers"
 			};
-			sprintf(szStrDest, "%s Error: %s", szStrFrom, s_szErrors[nErrorCode]);
+			sprintf(szStrDest, "%s Error: %s", szStrFrom, s_szErrors[ErrorCode]);
 		}
 
-		TTriggerInfo aTriggerInfo((const char*)szStrDest, (const char*)szStrFrom, bResult, nDepth, bUntriggered, bPlayedCinematic, pCinematicName, bRelative, pFrom ? pFrom->m_DEBUG_TriggerFilter : 0);
+		TTriggerInfo aTriggerInfo((const char*)szStrDest, (const char*)szStrFrom, bReturn, nTriggerStackDepth, bResultUntrigger, bResultCinematics, pCinematicName, bRelative, pFrom ? pFrom->m_DEBUG_TriggerFilter : 0);
 		aTriggerInfo.nEventID = nTriggerEventID;
 		TGO::AddNewTriggerEvent(aTriggerInfo);
 	}
 
-	return bResult;
+	return bReturn;
 }
 
 
@@ -2990,14 +2990,14 @@ bool IObject::Phys_GetAABB(TBoundBox& bound) // FUNCTION: SHH 0x10342bb0
 	return false;
 }
 
-bool IObject::Phys_GetOBB(TBoundBox& bound) // STUB: SHH 0x10342db0 // 676/678: retail calls TVector::Set for the second product's return copy (inline budget); ours expands it.
+bool IObject::Phys_GetOBB(TBoundBox& bound) // STUB: SHH 0x10342db0 // The second product goes through an explicit TVector temporary (X360 _d line 3000 is 4 instructions longer than 2999); retail declines the copy constructor's nested TVector::Set there (/Ob1 budget), ours expands it.
 {
 	TGMMesh* pMesh = Mesh();
 	if (pMesh && pMesh->m_pModel != NULL)
 	{
 		pMesh->m_pModel->GetLocalBoundBox(0, bound);
 		bound.m_vMin = m_matrix * bound.m_vMin;
-		bound.m_vMax = m_matrix * bound.m_vMax;
+		bound.m_vMax = TVector(m_matrix * bound.m_vMax);
 		return true;
 	}
 	return physics::helpers::GetObjectAABB(bound, this);

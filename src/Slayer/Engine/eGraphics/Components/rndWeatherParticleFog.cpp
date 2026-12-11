@@ -42,11 +42,11 @@ static bool s_disableEffectBecauseNothingIsVisible;
 #include "../Scene/RndCamera.hpp"
 
 
-
-
-
-
-
+#include "../system/RndCameraState.hpp"
+#include "../system/RndDisplayManager.h"
+#include "../platform_specific/dx9/RndProfile_DX9.hpp"
+#include "../Scene/RndVolumetricAgent.h"
+#include "../Helpers/RndPrimitives.h"
 
 
 
@@ -288,144 +288,144 @@ void TRndWeatherParticleFog::TParams::InterpolateConeParams(float front0to1) // 
 	m_interpCone.m_coneDensityScale = m_frontCone.m_coneDensityScale * front0to1 + m_sideCone.m_coneDensityScale * side0to1;
 }
 
-void TRndWeatherParticleFog::ApplyToBackBuffer() // STUB: SHH 0x1117efb0 // Offscreen fog compositing still needs the framebuffer and immediate-stream setup.
+void TRndWeatherParticleFog::ApplyToBackBuffer() // FUNCTION: SHH 0x1117efb0
 {
+	static bool s_bDrawColorTexture = false;
+	if (!m_enable || s_disableEffectBecauseNothingIsVisible)
+		return;
 
+	TRndCameraState::PushCurrent(TRndCameraState::GetCurrent());
+	TRndCameraState::BeginContext(0, false);
 
 
+	TMatrix4 cameraMtx = TRndCameraState::GetCameraMatrix();
 
+	TRndProfile::BeginGPUSample("Particle fog final composite");
 
 
 
 
 
 
+	TRndCameraState::SetWorldMtx(0);
+	TRndCameraState::SetCameraMtx(TMatrix4::IDENTITY);
+	TRndCameraState::SetProjectionMtx(TMatrix4x4::IDENTITY);
 
+	TRndDriver::AlphaTestEnable_Set(0);
+	TRndDriver::BlendEnable_Set(1);
+	TRndDriver::BlendFunc_Set(D3DBLEND_SRCALPHA, D3DBLENDOP_ADD, D3DBLEND_INVSRCALPHA, D3DBLEND_ONE, D3DBLENDOP_ADD, D3DBLEND_ZERO);
 
+	TRndDriver::DepthFunc_Set(D3DCMP_ALWAYS);
+	TRndDriver::CullMode_Set(D3DCULL_NONE);
+	TRndDriver::DepthTest_Set(0, 0);
 
 
+	float divisor[4];
+	divisor[0] = m_theEffect.m_params.m_divisorMult;
+	if (divisor[0] < 0.25) divisor[0] = 0.25f;
+	divisor[1] = m_theEffect.m_params.m_divisorBase;
+	divisor[2] = m_theEffect.m_params.m_averageNumParts;
+	divisor[3] = m_theEffect.m_params.m_systemMaxAlpha;
+	TRndDriver::SetPixelShaderConstant(0x83, divisor, 0, 1, 1);
 
 
+	float partFogColor[3];
+	partFogColor[0] = m_theEffect.m_params.m_color.r / 255.0;
+	partFogColor[1] = m_theEffect.m_params.m_color.g / 255.0;
 
+	partFogColor[2] = m_theEffect.m_params.m_color.b / 255.0;
 
+	TRndDriver::SetPixelShaderConstant(0x84, partFogColor, 0, 1, 1);
 
 
+	float partFogDepthMult[3];
+	partFogDepthMult[0] = 1.0f;
+	partFogDepthMult[1] = 1.0f;
+	partFogDepthMult[2] = 1.0f;
 
 
+	TRndDriver::SetPixelShaderConstant(0x85, partFogDepthMult, 0, 1, 1);
 
+	unsigned int width = TRndDisplayManager::GetBackBufferRenderTarget()->Width();
+	unsigned int height = TRndDisplayManager::GetBackBufferRenderTarget()->Height();
 
 
 
+	TRndDriver::SetPixelShaderVPOSToUVScaleConstant(0x6f, height, width, height);
 
 
+	unsigned int peneWidth = m_pPenetrationBuffer->Width();
+	unsigned int peneHeight = m_pPenetrationBuffer->Height();
 
+	TRndDriver::SetPixelShaderVPOSToUVScaleConstant(0x86, peneHeight, peneWidth, peneHeight);
 
+	TRndDriver::SetPixelShaderConstant(0x82, TRndVFX::s_currentDepthCoeffs, 0, 1, 1);
 
 
 
+	m_theEffect.m_params.InterpolateConeParams(MAbs(cameraMtx.rz ^ sm_flashlight_matrix.rz));
 
+	TRndVolumetricAgent::SetRangeRescaleConstant(0.005f, 0.0f, 0x71);
 
+	float densityAttenuationParams[4] = { (float)(1.0 / m_theEffect.m_params.m_interpCone.m_coneDensityScale), m_theEffect.m_params.m_interpCone.m_coneDensityPower, m_theEffect.m_params.m_interpCone.m_coneDensityClamp, 0.0f };
+	TRndDriver::SetPixelShaderConstant(0x6c, densityAttenuationParams, 0, 1, 1);
 
+	TRndDriver::SetPixelShaderConstant(0, (const float*)&cameraMtx.rl, 0, 1, 1);
 
+	TRndDriver::SetPixelShader(g_pQuadPShader);
+	TRndDriver::SetVertexShader(g_pQuadVShader);
 
+	TRndDriver::SetTexture(0, m_pOffscreenBuffer);
+	TRndDriver::SetSamplerState(0, RND_SMP_ADDRESSU, D3DTADDRESS_CLAMP);
+	TRndDriver::SetSamplerState(0, RND_SMP_ADDRESSV, D3DTADDRESS_CLAMP);
+	TRndDriver::SetSamplerState(0, RND_SMP_MAGFILTER, D3DTEXF_LINEAR);
+	TRndDriver::SetSamplerState(0, RND_SMP_MINFILTER, D3DTEXF_LINEAR);
+	TRndDriver::SetSamplerState(0, RND_SMP_MIPFILTER, D3DTEXF_NONE);
 
+	TRndDriver::SetDepthTexture(1, TRndDisplayManager::GetDefaultDepthBuffer(), false);
 
+	TRndDriver::SetTexture(2, sm_flashlightRendered ? m_pPenetrationBuffer : TRndDisplayManager::m_pBlackTexture.GetPtr());
+	TRndDriver::SetSamplerState(2, RND_SMP_ADDRESSU, D3DTADDRESS_CLAMP);
+	TRndDriver::SetSamplerState(2, RND_SMP_ADDRESSV, D3DTADDRESS_CLAMP);
 
 
 
 
+	TRndDriver::SetSamplerState(2, RND_SMP_MAGFILTER, D3DTEXF_LINEAR);
+	TRndDriver::SetSamplerState(2, RND_SMP_MINFILTER, D3DTEXF_LINEAR);
 
+	TRndDriver::SetSamplerState(2, RND_SMP_MIPFILTER, D3DTEXF_NONE);
 
+	TRndDriver::DisableTexture(3);
 
 
+	TRndVFX::DrawQuad(0.0f, 0.0f, 1.0f, 1.0f);
+	TRndProfile::EndGPUSample();
 
+	TRndCameraState::EndContext();
+	TRndCameraState::PopCurrent();
 
 
 
 
 
+	if (s_bDrawColorTexture)
+	{
 
+		TRndRectanglePrim vtxInfo;
 
 
+		vtxInfo.m_dSSVertex[0] = TVector2(64.0f, 64.0f);
+		vtxInfo.m_dSSVertex[1] = TVector2(320.0f, 64.0f);
+		vtxInfo.m_dSSVertex[2] = TVector2(320.0f, 320.0f);
+		vtxInfo.m_dSSVertex[3] = TVector2(64.0f, 320.0f);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		TRndImm::SetMaterial(m_pOffscreenBuffer, 7, RND_FINALBLEND_REPLACE, RND_ALPHATEST_NONE, 2.0f);
+		TRnd2DPrim::RectangleTextured(vtxInfo, TColor(255, 255, 255, 255), -1, 1.0f);
+	}
 
 }
+
 
 
 
@@ -849,28 +849,60 @@ void TRndWeatherParticleFog::DoAllRendering(TRndCamera* pCamera) // FUNCTION: SH
 
 }
 
-void TRndWeatherParticleFog::RenderParticleFogToOffscreenBuffer(TRndCamera* pCamera) // STUB: SHH 0x111812d0 // Offscreen fog rendering still needs target ownership and the render submission pass.
+void TRndWeatherParticleFog::RenderParticleFogToOffscreenBuffer(TRndCamera* pCamera) // STUB: SHH 0x111812d0 // Code-exact; frame 0xec vs retail 0xf0: retail reserves one more dword for a declined inline (a late site such as EndGPUSample or the back-buffer TRndFrameBuffer ctor).
 {
+	if (!m_enable)
+		return;
 
+	if (!m_pImmGeom)
 
+		m_pImmGeom = TRndImmGeometry::Create(0, MAX_FOG_PARTICLES * 6, 2, 3, RND3DCOORD);
 
 
+	if (!m_pConeGeom)
 
+		GenerateConeIntoVertexStream(m_theEffect.m_params.m_coneRadius, m_theEffect.m_params.m_coneHeight, TRGBA(1.0f, 1.0f, 1.0f, 1.0f), sm_coneRadial);
 
 
+	TRndProfile::BeginGPUSample("RndPartFogToOffscreenBuf");
 
 
 
 
+	{
+		sm_cameraMatrix = pCamera->GetMatrix();
+		float elapsedTime = 1.0f / 30.0f;
 
+		if (sm_cameraCut > 0 && sm_cameraCutPos == sm_cameraMatrix.rl)
+		{
 
+			m_theEffect.TickSubEffect(1.0f, true);
+			sm_cameraCut = 0;
+		}
+		else
 
+			m_theEffect.TickSubEffect(elapsedTime, false);
 
+	}
 
 
+	if (s_disableEffectBecauseNothingIsVisible)
+		return;
 
+	TRndCameraState::PushCurrent(TRndCameraState::GetCurrent());
+	TRndCameraState::BeginContext(0, false);
+	{
+		float defaultminz, defaultmaxz;
+		TRndCameraState::GetDepthMinMax(defaultminz, defaultmaxz);
 
+		TRndImmStream& vtx = m_pImmGeom->GetStream(IMMSTREAM_VERTEX);
+		if (vtx.Lock(0, -1))
+		{
+			m_theEffect.RenderSubEffect(vtx);
+			vtx.Unlock();
+		}
 
+		TRndCameraState::SetWorldMtx(0);
 
 
 
@@ -880,25 +912,60 @@ void TRndWeatherParticleFog::RenderParticleFogToOffscreenBuffer(TRndCamera* pCam
 
 
 
+		m_pOffscreenBuffer->SetDiscardFlag();
 
+		TRndCameraState::SetRenderTarget(m_pOffscreenBuffer, true);
 
+		TRndDriver::ClearFrameBuffer(0xf, TColor(0, 0, 0, 0), 1.0f, 0);
 
+		TRndDriver::ColorWrite_Set(0, 0xf);
 
 
+		TRndDriver::AlphaTestEnable_Set(0);
+		TRndDriver::BlendEnable_Set(1);
+		TRndDriver::BlendFunc_Set(D3DBLEND_ONE, D3DBLENDOP_ADD, D3DBLEND_ONE, D3DBLEND_ONE, D3DBLENDOP_ADD, D3DBLEND_ZERO);
+		TRndDriver::DepthFunc_Set(D3DCMP_ALWAYS);
+		TRndDriver::CullMode_Set(D3DCULL_NONE);
+		TRndDriver::DepthTest_Set(0, 0);
 
+		TRndDriver::SetTexture(0, m_theEffect.m_pTexture.GetPtr());
+		TRndDriver::SetSamplerState(0, RND_SMP_ADDRESSU, D3DTADDRESS_CLAMP);
+		TRndDriver::SetSamplerState(0, RND_SMP_ADDRESSV, D3DTADDRESS_CLAMP);
+		TRndDriver::SetSamplerState(0, RND_SMP_MAGFILTER, D3DTEXF_LINEAR);
+		TRndDriver::SetSamplerState(0, RND_SMP_MINFILTER, D3DTEXF_LINEAR);
+		TRndDriver::SetSamplerState(0, RND_SMP_MIPFILTER, D3DTEXF_NONE);
+		TRndDriver::DisableTexture(1);
 
 
+		TRndDriver::SetPixelShader(g_pPartPShader);
+		TRndDriver::SetVertexShader(g_pPartVShader);
 
+		TRndMaterial::CommonRender(m_pImmGeom, 0, 4, 0xe, 0x5d);
+		TRndDriver::SetPixelShaderConstant(0x82, TRndVFX::s_currentDepthCoeffs, 0, 1, 1);
 
 
 
 
+		m_pImmGeom->Render();
 
 
+		if (m_pConeGeom)
+		{
+			bool shouldRender = sm_flashlight_on;
 
+			if (sm_flashlight_delayThisFrame)
+			{
+				sm_flashlight_delayThisFrame = false;
+				shouldRender = !shouldRender;
+			}
 
+			if (shouldRender)
+			{
+				TRndCameraState::SetWorldMtx(&sm_flashlight_matrix);
 
+				m_pConeGeom->SetWorldMtx(&sm_flashlight_matrix);
 
+				TRndDriver::SetPixelShaderConstant(0x82, TRndVFX::s_currentDepthCoeffs, 0, 1, 1);
 
 
 
@@ -912,8 +979,10 @@ void TRndWeatherParticleFog::RenderParticleFogToOffscreenBuffer(TRndCamera* pCam
 
 
 
+				TRndVolumetricAgent::PrepareForVolumetricRendering(m_pPenetrationBuffer, m_pPenetrationBuffer->Width(), m_pPenetrationBuffer->Height(), defaultminz, defaultmaxz, m_theEffect.m_params.m_interpCone.m_coneDensityScale, m_theEffect.m_params.m_interpCone.m_coneDensityPower, m_theEffect.m_params.m_interpCone.m_coneDensityClamp, m_theEffect.m_params.m_interpCone.m_coneAttenRange, m_theEffect.m_params.m_interpCone.m_coneAttenPower, 0.005f, 0.0f, 0x6c, 0x6b, 0x71);
 
 
+				TRndVolumetricAgent::SetupVolAttenParams(false, sm_flashlight_intensity0to1);
 
 
 
@@ -921,93 +990,24 @@ void TRndWeatherParticleFog::RenderParticleFogToOffscreenBuffer(TRndCamera* pCam
 
 
 
+				TRndVolumetricAgent::RenderIntoPenetrationBuffer(m_pConeGeom, sm_flashlight_matrix.rl, sm_flashlight_matrix.rz, 0x68, 0x6e, 0x69);
 
+				sm_flashlightRendered = true;
+			}
+			else
+				sm_flashlightRendered = false;
+		}
 
 
+		TRndCameraState::SetRenderTarget(TRndFrameBuffer(TRndDisplayManager::GetBackBufferRenderTarget(), false), true);
+	}
+	TRndCameraState::EndContext();
+	TRndCameraState::PopCurrent();
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TRndProfile::EndGPUSample();
 
 }
+
 
 // FUNCTION: SHH 0x111826d0 ?OnMapLoad@TRndWeatherParticleSys@@UAEXXZ

@@ -865,117 +865,117 @@ bool ICharacter::Phys_GetAABB(TBoundBox& bound) const // FUNCTION: SHH 0x1056980
 }
 
 
-void ICharacter::Event_WallSplat(const TEventParams_Bump& params, TEventOutput_Bump& output, float distanceToWall) // STUB: SHH 0x10569820
+void ICharacter::Event_WallSplat(const TEventParams_Bump& params, TEventOutput_Bump& output, float distanceToWall) // STUB: SHH 0x10569820 // X360 _d names and statics; retail declines PointOnPlane at 902 (/Ob1 budget: about ten probe units short), ours expands it
 {
+
+
+
+
+
+
 	if (pState->IsCurCategory(2) && !pState->IsCurCategory(18) && !pState->IsCurCategory(16))
 	{
-		TVector facing;
-		facing.Set(Mtx_GetWorld().rz);
-		int wallSplatType = 0;
-		float fDot = facing ^ params.m_normal;
-		if (fDot < 0.35 && fDot > -0.35)
+		TVector facing = Mtx_GetWorld().rz;
+		unsigned int whichWallSplat = 0; // Original quirk (R36): set and never read.
+		float impactAngle = facing ^ params.m_normal;
+
+
+
+		if (impactAngle < 0.35 && impactAngle > -0.35)
 			return;
-		TPlane wallPlane(params.m_normal, params.m_contactPoint);
-		TVector wallPoint;
-		wallPlane.PointOnPlane(wallPoint, Mtx_GetWorld().rl);
-		TVector up(0.0f, 1.0f, 0.0f);
-		TVector side = params.m_normal % up;
-		side.Normalize();
+
+
+
 		static const float railThickness = 18.0f;
 		static const float testLength = 10.0f;
 		static const float rayRadius = 3.0f;
+		static const float width = 12.0f;
 		static const float highHeight = 45.0f;
+		static const float lowHeight = 20.0f;
 		static const float startPadding = 5.0f;
-		TVector lowCenter = wallPoint + up * 20.0f + params.m_normal * startPadding;
-		TVector highCenter = wallPoint + up * highHeight + params.m_normal * startPadding;
-		TVector lowLeft = lowCenter - side * 12.0f + params.m_normal * startPadding;
-		TVector lowRight = lowCenter + side * 12.0f + params.m_normal * startPadding;
+
+
+
+		TPlane wallPlane(params.m_normal, params.m_contactPoint);
+
+		TVector charWallPoint;
+		wallPlane.PointOnPlane(charWallPoint, Mtx_GetWorld().rl);
+
+
+
+
+
+
+
+
+
+
+		TVector wallUp(0.0f, 1.0f, 0.0f);
+
+		TVector wallRight = params.m_normal % wallUp;
+		wallRight.Normalize();
+
+		TVector lowCenter = charWallPoint + wallUp * lowHeight + params.m_normal * startPadding;
+		TVector highCenter = charWallPoint + wallUp * highHeight + params.m_normal * startPadding;
+		TVector lowLeft = lowCenter - wallRight * width + params.m_normal * startPadding;
+		TVector lowRight = lowCenter + wallRight * width + params.m_normal * startPadding;
+
 		TCollision wallInfo;
-		bool bHit = TGO::TestCollision_LineTrace(wallInfo, lowCenter, lowCenter - params.m_normal * testLength, rayRadius, 0x6001c, 0, 0);
-		if (bHit)
+
+
+
+		bool hit = TGO::TestCollision_LineTrace(wallInfo, lowCenter, lowCenter - params.m_normal * testLength, rayRadius, 0x6001c, 0, 0);
+
+		if (hit)
 		{
-			bHit = TGO::TestCollision_LineTrace(wallInfo, highCenter, highCenter - params.m_normal * testLength, rayRadius, 0x6001c, 0, 0);
-			if (bHit)
+
+
+			hit = TGO::TestCollision_LineTrace(wallInfo, highCenter, highCenter - params.m_normal * testLength, rayRadius, 0x6001c, 0, 0);
+			if (hit)
 			{
 				m_script->wallSplat = 1;
-				if (fDot >= 0.0)
+
+				if (impactAngle >= 0.0)
+
 					m_script->wallSplat = 2;
+
 			}
 			else
 			{
-				bHit = TGO::TestCollision_LineTrace(wallInfo, highCenter - params.m_normal * railThickness, lowCenter - params.m_normal * railThickness, rayRadius, 0x6001c, 0, 0);
-				if (bHit)
+
+
+				hit = TGO::TestCollision_LineTrace(wallInfo, highCenter - params.m_normal * railThickness, lowCenter - params.m_normal * railThickness, rayRadius, 0x6001c, 0, 0);
+				if (hit)
 				{
 					m_script->wallSplat = 5;
-					if (fDot >= 0.0)
+
+					if (impactAngle >= 0.0)
+
 						m_script->wallSplat = 6;
 				}
 				else
 				{
+
 					m_script->wallSplat = 3;
-					if (fDot >= 0.0)
+
+					if (impactAngle >= 0.0)
+
 						m_script->wallSplat = 4;
 				}
 			}
+
+
+
+
+
 		}
 		else
 		{
 			m_script->wallSplat = 0;
 		}
 	}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
+
 
 
 void ICharacter::Event_PostPhysics(TEventParams_PostPhysics& physics) // FUNCTION: SHH 0x10569e00

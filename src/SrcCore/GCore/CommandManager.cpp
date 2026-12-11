@@ -1223,7 +1223,7 @@ void TCommandManager::LockCommand(unsigned char stream, unsigned char command, b
 
 
 
-int SortEffectsByForce(TRumble* const* pOne, TRumble* const* pTwo) // STUB: SHH 0x1010d2b0 // Retail converts the left force before loading the right one, and loads the right through a register (movss, cvtss2sd reg); no spelling tried reproduces it.
+int SortEffectsByForce(TRumble* const* pOne, TRumble* const* pTwo) // FUNCTION: SHH 0x1010d2b0
 {
 	if ((*pOne)->GetForce() > (*pTwo)->GetForce())
 		return -1;

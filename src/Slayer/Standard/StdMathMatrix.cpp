@@ -16,11 +16,11 @@ TInitializer::TInitializer() // FUNCTION: SHH 0x1007fca0
 
 	m4Identity.Identity();
 }
-
-
+// GLOBAL: SHH 0x119f35a0
+const TMatrix3 TMatrix3::IDENTITY(TVector(1.0f, 0.0f, 0.0f), TVector(0.0f, 1.0f, 0.0f), TVector(0.0f, 0.0f, 1.0f));
+// GLOBAL: SHH 0x118e2050
+const TMatrix4 TMatrix4::IDENTITY(true);
 static TInitializer hack;
-
-
 void TMatrix4::WriteToLog(const char* prefix) // FUNCTION: SHH 0x1007fd30
 {
 
@@ -319,23 +319,23 @@ bool Matrix4InterpolateScaled(TMatrix4& dst, const TMatrix4& _from, const TMatri
 		&& MAbs(q1.z - q2.z) < 0.01f && MAbs(q1.w - q2.w) < 0.01f;
 }
 
-void Matrix4LookAt(TMatrix4& mOut, const TVector& vEyeLoc, const TVector& vAtLoc, const TVector& vUp) // STUB: SHH 0x10082b70 // The degenerate direction and basis normalization branches still differ.
+void Matrix4LookAt(TMatrix4& mOut, const TVector& vEyeLoc, const TVector& vAtLoc, const TVector& vUp) // STUB: SHH 0x10082b70 // Retail keeps a fourth 16-byte temporary (frame 0x40 vs 0x30) and merges the rl store of both paths.
 {
-	TVector dir = vAtLoc - vEyeLoc;
-	if (dir.Normalize() == 0.0f)
+	TVector dir, right, up;
+	dir = vAtLoc - vEyeLoc;
+	dir.Normalize();
+	if (dir.LengthSquared() == 0.0f)
 	{
 		mOut.Identity();
-
 		mOut.rl = vEyeLoc;
 		return;
 	}
-	TVector right = vUp % dir;
+	right = vUp % dir;
 
 	right.Normalize();
 
-	TVector up = dir % right;
+	up = dir % right;
 	up.Normalize();
-
 
 	mOut.Set(right, up, dir, vEyeLoc);
 }
@@ -444,20 +444,20 @@ bool TMatrix4::IsEqualTo(const TMatrix4& other, float threshold) // FUNCTION: SH
 
 // FUNCTION: SHH 0x1007edc0 ?MAbs@@YAMM@Z
 
-// STUB: SHH 0x1007ee40 ?MSqrt@@YAMM@Z // The current optimized callers do not emit the retail MSqrt COMDAT.
+// FUNCTION: SHH 0x1007ee40 ?MSqrt@@YAMM@Z
 
 // FUNCTION: SHH 0x10081080 ??0TMatrix4@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x1007ec40 _cosf
 // FUNCTION: SHH 0x1007ee00 ?MAbs@@YANN@Z
 // FUNCTION: SHH 0x1007ee60 ?MathIsEqual@@YA_NMMM@Z
-// STUB: SHH 0x1007eed0 ?MSin@@YAMM@Z // The current optimized callers do not emit the retail MSin COMDAT.
-// STUB: SHH 0x1007eef0 ?MCos@@YAMM@Z // The current optimized callers do not emit the retail MCos COMDAT.
+// FUNCTION: SHH 0x1007eed0 ?MSin@@YAMM@Z
+// FUNCTION: SHH 0x1007eef0 ?MCos@@YAMM@Z
 // FUNCTION: SHH 0x1007ef10 ?MSinCos@@YAXMPAM0@Z
 // FUNCTION: SHH 0x1007ef50 ?Compare@TVector@@QBE_NABU1@M@Z
 // FUNCTION: SHH 0x1007f040 ??XTVector@@QAEAAU0@M@Z
 // FUNCTION: SHH 0x1007f0b0 ?Length@TVector@@QBEMXZ
 // FUNCTION: SHH 0x1007f0f0 ??0TMatrix3@@QAE@XZ
-// STUB: SHH 0x1007f100 ??0TMatrix3@@QAE@ABUTVector@@00@Z // The current optimized callers do not emit the retail three-vector constructor.
+// FUNCTION: SHH 0x1007f100 ??0TMatrix3@@QAE@ABUTVector@@00@Z
 // FUNCTION: SHH 0x1007f160 ??0TMatrix3@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x1007f1c0 ?Multiply@TMatrix3@@QAEXABU1@0@Z
 // FUNCTION: SHH 0x1007f1e0 ?Set@TMatrix4@@QAEXABUTVector@@000@Z
@@ -470,7 +470,7 @@ bool TMatrix4::IsEqualTo(const TMatrix4& other, float threshold) // FUNCTION: SH
 // FUNCTION: SHH 0x100803d0 ?BuildInverse@TInline@?1??0TMatrix3Methods@@SA_NABUTMatrix3@@AAU3@@Z@SA_N01@Z
 // FUNCTION: SHH 0x10080f30 ??LTVector@@QBE?AU0@ABU0@@Z
 // FUNCTION: SHH 0x10080fe0 ??DTMatrix3@@QBE?AUTVector@@ABU1@@Z
-// STUB: SHH 0x10081010 ??0TMatrix4@@QAE@_N@Z // The current optimized callers do not emit the retail bool constructor.
+// FUNCTION: SHH 0x10081010 ??0TMatrix4@@QAE@_N@Z
 
 
 

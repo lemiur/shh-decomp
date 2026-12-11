@@ -243,7 +243,7 @@ void TAnimSlot::SetFullBoneGroup(TGMAnimMesh* pMesh, TArray<TAnimSlot>& dSlots) 
 }
 
 
-void TAnimSlot::SetOrUpdateFullBoneGroup(TGMAnimMesh* pMesh, TArray<TAnimSlot>& dSlots) // STUB: SHH 0x10beddb0 // Code-exact but the playstate weight product: retail loads m_stateTweenWeight first and reserves 12 fewer temporary bytes in that loop.
+void TAnimSlot::SetOrUpdateFullBoneGroup(TGMAnimMesh* pMesh, TArray<TAnimSlot>& dSlots) // STUB: SHH 0x10beddb0 every instruction equal with the parenthesized m_stateTweenWeight; retail packs the operator[] result temps of the playstate loop at 4-byte steps where ours uses 8 (frame 0x934 vs 0x940)
 {
 	if (m_boneGroupId == -2)
 	{
@@ -307,7 +307,7 @@ void TAnimSlot::SetOrUpdateFullBoneGroup(TGMAnimMesh* pMesh, TArray<TAnimSlot>& 
 				for (int j = 0; j < dSlots[s].m_playstate.m_numAnimations; ++j)
 				{
 					if (!dSlots[s].m_playstate.m_entries[j].m_additive)
-						weight += dSlots[s].m_playstate.m_entries[j].m_weight * dSlots[s].m_stateTweenWeight * dSlots[s].m_tweenInOutWeight;
+						weight += dSlots[s].m_playstate.m_entries[j].m_weight * (dSlots[s].m_stateTweenWeight) * dSlots[s].m_tweenInOutWeight;
 				}
 				for (int i = 0; i < MAX_SLOT_ANIM; ++i)
 				{
@@ -1062,7 +1062,7 @@ void TGMAnimMesh::Render_Debug() // FUNCTION: SHH 0x10bf1a90
 
 
 
-bool TGMAnimMesh::QueryDebugState(int slotIndex, float& weight, TString& animName, float& elapsed, float& duration, TString& slotdetails, TString& fadedetails) // STUB: SHH 0x10bf2440 // The formatting calls agree, with four extra bytes reserved in the frame.
+bool TGMAnimMesh::QueryDebugState(int slotIndex, float& weight, TString& animName, float& elapsed, float& duration, TString& slotdetails, TString& fadedetails) // STUB: SHH 0x10bf2440 // all equal; ours reserves the declined m_slots.At site's 4 bytes (a probe local in At grows that gap; &GetSlotState(slotIndex) keeps it), retail reserves nothing there
 {
 	TAnimSlot* slot = &m_slots.At(slotIndex);
 
