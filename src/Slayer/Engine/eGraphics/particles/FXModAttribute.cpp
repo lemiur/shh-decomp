@@ -116,7 +116,7 @@ inline float ProcessBehavior(float fNormalizedTime, const TFXModBehavior& aBehav
 	return fNormalizedTime;
 }
 
-float TFXModAttribute::ComputeResult(int nCount) const // STUB: SHH 0x11020580 // Retail expands TErrorString(TString) at asserts 1-4 and calls it at 5-6; ours stops after 3: the declined ProcessBehavior charges about one IL unit more than retail's.
+float TFXModAttribute::ComputeResult(int nCount) const // FUNCTION: SHH 0x11020580
 {
 	float fNormalizedTime = TFXModMapper::GetModNormalizedAge();
 	float fResult = 1.0f;

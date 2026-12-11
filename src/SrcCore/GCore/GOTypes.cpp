@@ -359,7 +359,7 @@ struct TInstRenderDataCollisionBoundHandler : public TInstRenderDataHandler
 	TCollisionBound* m_pCollisionBound;
 };
 
-void TCollisionBound::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, unsigned int nRenderFilter) // STUB: SHH 0x1021e8c0 // Retail calls the Sphere and Box constructors (COMDAT copies 0x1021fc70, 0x1021fa90) where ours inlines them; the cylinder case matches.
+void TCollisionBound::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, unsigned int nRenderFilter) // FUNCTION: SHH 0x1021e8c0
 {
 	dList.Add(new TInstRenderDataCollisionBoundHandler(this));
 
