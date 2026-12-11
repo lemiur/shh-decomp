@@ -2204,7 +2204,7 @@ void ICameraControlManager::InitCombatEffectCamera() // FUNCTION: SHH 0x10497580
 
 
 
-void ICameraControlManager::SetCombatEffectCamera(bool bOn, float zoomLevel, float distVsFOV, float interpTime, bool bIncludePlayer, float playerYOff, ICharacter* pEnemy, float enemyYOff, float maxRelDegrees) // STUB: SHH 0x104975b0 // IInstancePtr::operator=(T*) copies pEnemy to pInstance local
+void ICameraControlManager::SetCombatEffectCamera(bool bOn, float zoomLevel, float distVsFOV, float interpTime, bool bIncludePlayer, float playerYOff, ICharacter* pEnemy, float enemyYOff, float maxRelDegrees) // STUB: SHH 0x104975b0 // Matches with a converting `template <class U> IInstancePtr<T>& operator=(U* rhs) { m_data = rhs ? rhs->GetID() : -1; return *this; }` (no IInstance* local) beside operator=(T*) in IInstancePtr.hpp; that template breaks TObjectPoint::InitObjects 0x10479110.
 {
 	ICameraControl* pCamera = FindDefaultCamera("combateffect");
 
@@ -2270,10 +2270,10 @@ void ICameraControlManager::SetCombatEffectCamera(bool bOn, float zoomLevel, flo
 		pFraming->m_frameSize = zoomLevel;
 		pComp = pCamera->FindComponent(13);
 		TCamComBlending* pBlending = static_cast<TCamComBlending*>(pComp);
-		pBlending->m_dBlenderList[0].m_interpTime.Set(ITP_FASTSLOW, interpTime);
+		TCameraControlBlenderData& blendData = pBlending->m_dBlenderList[0];
+		blendData.m_interpTime.Set(ITP_FASTSLOW, interpTime);
 	}
 	SendTrigger(pCamera, !bOn); } }
-
 
 
 
