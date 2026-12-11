@@ -238,7 +238,7 @@ inline THashInternal<T>::iterator::iterator(THashInternal<T>* _pHash)
 }
 
 template <class T>
-typename THashInternal<T>::iterator& THashInternal<T>::iterator::operator++()
+inline typename THashInternal<T>::iterator& THashInternal<T>::iterator::operator++()
 {
 	if (pHash)
 	{

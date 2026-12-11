@@ -77,7 +77,7 @@ TStdContainerManager::~TStdContainerManager() // FUNCTION: SHH 0x100a5be0
 	delete m_pCritSec;
 }
 
-void TStdContainerManager::OnHeapSwitch() // STUB: SHH 0x100a5ca0 // The iterator construction and loop inline expansions differ.
+void TStdContainerManager::OnHeapSwitch() // STUB: SHH 0x100a5ca0 // Retail declines the iterator(THashInternal*) constructor inside begin()/end() (inline budget) where this build expands it.
 {
 	m_bListDirty = false;
 	int nCount = 0;
@@ -87,7 +87,7 @@ void TStdContainerManager::OnHeapSwitch() // STUB: SHH 0x100a5ca0 // The iterato
 		if (it.pNode && it.second())
 		{
 			TStdContainerManaged* pContainer = it.second();
-			if (pContainer->GetManagedFlags() & TStdContainerManaged::MANAGED_ResetCallbackIssued)
+			if (pContainer->m_eManagedFlags & TStdContainerManaged::MANAGED_ResetCallbackIssued)
 			{
 				++it;
 				++nCount;
@@ -132,7 +132,7 @@ void TStdContainerManager::OnHeapSwitch() // STUB: SHH 0x100a5ca0 // The iterato
 
 }
 
-void TStdContainerManager::OnHeapReset() // STUB: SHH 0x100a5ea0 // The iterator construction and loop inline expansions differ.
+void TStdContainerManager::OnHeapReset() // STUB: SHH 0x100a5ea0 // Retail declines the iterator(THashInternal*) constructor inside begin()/end() (inline budget) where this build expands it.
 {
 	m_bListDirty = false;
 	int nCount = 0;
@@ -144,7 +144,7 @@ void TStdContainerManager::OnHeapReset() // STUB: SHH 0x100a5ea0 // The iterator
 		if (it.pNode && it.second())
 		{
 			TStdContainerManaged* pContainer = it.second();
-			if (pContainer->GetManagedFlags() & TStdContainerManaged::MANAGED_ResetCallbackIssued)
+			if (pContainer->m_eManagedFlags & TStdContainerManaged::MANAGED_ResetCallbackIssued)
 			{
 				++it;
 				++nCount;
@@ -189,7 +189,7 @@ void TStdContainerManager::OnHeapReset() // STUB: SHH 0x100a5ea0 // The iterator
 
 }
 
-void TStdContainerManager::OnHeapResetComplete() // STUB: SHH 0x100a60e0 // The iterator construction and loop inline expansions differ.
+void TStdContainerManager::OnHeapResetComplete() // STUB: SHH 0x100a60e0 // Retail declines the iterator(THashInternal*) constructor inside begin()/end() (inline budget) where this build expands it.
 {
 	m_bListDirty = false;
 	int nCount = 0;
@@ -200,7 +200,7 @@ void TStdContainerManager::OnHeapResetComplete() // STUB: SHH 0x100a60e0 // The 
 		if (it.pNode && it.second())
 		{
 			TStdContainerManaged* pContainer = it.second();
-			if (pContainer->GetManagedFlags() & TStdContainerManaged::MANAGED_ResetCallbackIssued)
+			if (pContainer->m_eManagedFlags & TStdContainerManaged::MANAGED_ResetCallbackIssued)
 			{
 				++it;
 				++nCount;
@@ -353,10 +353,10 @@ void TStdContainerManager::RemoveItem(TStdContainerManaged* pContainer) // FUNCT
 // FUNCTION: SHH 0x100a6aa0 ??1?$THashInternal@PAUTStdContainerManaged@@@@QAE@XZ
 // FUNCTION: SHH 0x100a6af0 ?SetDivisor@?$THashInternal@PAUTStdContainerManaged@@@@QAEXI@Z
 // FUNCTION: SHH 0x100a6d60 ?Insert@?$THashInternal@PAUTStdContainerManaged@@@@QAE_NIPAUTStdContainerManaged@@@Z
-// STUB: SHH 0x100a6df0 ?Contains@?$THashInternal@PAUTStdContainerManaged@@@@QAE_NI@Z // Retail calls the iterator constructor where this build expands it.
+// FUNCTION: SHH 0x100a6df0 ?Contains@?$THashInternal@PAUTStdContainerManaged@@@@QAE_NI@Z
 // FUNCTION: SHH 0x100a6e70 ?Remove@?$THashInternal@PAUTStdContainerManaged@@@@QAE_NI@Z
 // FUNCTION: SHH 0x100a6f50 ?PreAllocate@?$THashInternal@PAUTStdContainerManaged@@@@QAEXI@Z
 // FUNCTION: SHH 0x100a7030 ?OnMapUnload@?$THashInternal@PAUTStdContainerManaged@@@@QAEXXZ
-// STUB: SHH 0x100a7110 ?FindItem@?$THashInternal@PAUTStdContainerManaged@@@@QAE?AUiterator@1@I@Z // Retail calls the iterator constructor where this build expands it.
+// FUNCTION: SHH 0x100a7110 ?FindItem@?$THashInternal@PAUTStdContainerManaged@@@@QAE?AUiterator@1@I@Z
 // FUNCTION: SHH 0x100a71d0 ?AllocNode@?$THashInternal@PAUTStdContainerManaged@@@@IAEPAXXZ
 // FUNCTION: SHH 0x100a7240 ?Clear@?$THashInternal@PAUTStdContainerManaged@@@@QAEXXZ

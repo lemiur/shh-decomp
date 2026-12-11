@@ -130,7 +130,7 @@ public:
 	void SetBound(const TBoundSphere& bound); void SetDestroyIndexBufferCallback(void (*callBack)(void*, TRndPool*));
 	void AddSquare(const TVector&, const TVector&, const TVector&, const TVector&, const TColor&, const TColor&, const TColor&, const TColor&, const TVector2&, const TVector2&, const TVector2&, const TVector2&);
 	virtual void MarkForDeletion();
-	bool IsLightAsStatic();
+	bool IsLightAsStatic(); const TMatrix4* GetWorldMtx() { return (m_flags & 0x4) ? &m_worldTransform[m_renderBufferIndex] : 0; } bool IsLightReceiver() { return (m_flags & 0x1) != 0; } // rndimm.h:382-383
 	void SetVertexFormat(const TRndVtxFormat* pFormat);
 	unsigned int GetPrimType() { return m_primType; } TResource<TRndMaterial>& GetMaterial() { return m_pMaterial; } bool SetMaterial(TResource<TRndMaterial> material) { SetMaterial(material, 0); return true; } bool SetMaterial(TRndTexture* pTexture, const unsigned int materialType, TRndFinalBlendType blendMode, TRndAlphaTestType alphaTestType, float alphaTestThreshold); bool SetMaterial(TResource<TRndTexture> pTexture, const unsigned int materialType, TRndFinalBlendType blendMode, TRndAlphaTestType alphaTestType, float alphaTestThreshold) { bool bRet; TRndImmMaterial* pImmMaterial = CreateMaterial(pTexture.GetPtr(), materialType, blendMode, alphaTestType, alphaTestThreshold); if (pImmMaterial) { SetMaterial(TResource<TRndMaterial>::Null, pImmMaterial); bRet = true; } else bRet = false; return bRet; }
 	TRndImmStream& GetStream(eIMMStream streamID) { return m_dataStream[m_renderBufferIndex][streamID]; } // rndimm.h:372
