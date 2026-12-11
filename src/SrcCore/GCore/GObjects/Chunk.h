@@ -51,7 +51,7 @@ struct TChunk : public TPhysicsBody
 	void SetupMeshBounds(unsigned short meshIndex, TResource<TRndModel>& meshIF);
 	void SetLifetime(float time);
 	void MakeWorldMatrix(TMatrix4& world) const { TPhysicsSim::MakeWorldMatrix(world); } // chunk.h:61
-	void MakeRenderMatrix(TMatrix4& world) const;
+	void MakeRenderMatrix(TMatrix4& world) const { TPhysicsSim::MakeRenderMatrix(world); } // chunk.h:62
 	void SetForRender(float elapsed);
 	void Kill();
 	void Freeze(bool freeze);
