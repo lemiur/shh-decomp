@@ -13864,7 +13864,7 @@ template void TProperty_GroupList<TInteractiveTriggerList>::SerializeList(TArchi
 template int TPropertyTemplateBase<TProperty_GroupList<TInteractiveTriggerList>, TInteractiveTriggerList, TProperty_GroupInterface, TInteractiveTriggerList*>::AddItem(void* const, void* const);
 // FUNCTION: SHH 0x103fb920 ?SetAllocLength@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@QAEXH@Z
 template void TArray<TResource<HavokAnimationAPI::THavokAnimData> >::SetAllocLength(int);
-// STUB: SHH 0x103fcb00 ?SetLength@?$TArray@UTInteractiveChunk@@@@QAEXHABUTInteractiveChunk@@@Z // The generated array growth cleanup differs in its first unwind funclet.
+// FUNCTION: SHH 0x103fcb00 ?SetLength@?$TArray@UTInteractiveChunk@@@@QAEXHABUTInteractiveChunk@@@Z
 template void TArray<TInteractiveChunk>::SetLength(int, TInteractiveChunk const&);
 // FUNCTION: SHH 0x103fd310 ?SetLength@?$TArray@UTInteractiveAttachment@@@@QAEXHABUTInteractiveAttachment@@@Z // The generated attachment array growth cleanup differs in its first unwind funclet.
 template void TArray<TInteractiveAttachment>::SetLength(int, TInteractiveAttachment const&);
@@ -13924,7 +13924,7 @@ template void TArray<TInteractiveTriggerList>::MoveToNewBuffer();
 template TArray<TResource<HavokAnimationAPI::THavokAnimData> >& TArray<TResource<HavokAnimationAPI::THavokAnimData> >::operator=(TArray<TResource<HavokAnimationAPI::THavokAnimData> > const&);
 // FUNCTION: SHH 0x1040fdd0 ?Add@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@QAEXABU1@@Z
 template void TArray<TResource<HavokAnimationAPI::THavokAnimData> >::Add(TArray<TResource<HavokAnimationAPI::THavokAnimData> > const&);
-// STUB: SHH 0x10410dc0 ?MoveToNewBuffer@?$TArray@UTInteractiveChunk@@@@AAEXXZ // The generated copy and exception cleanup differ from the retail specialization.
+// FUNCTION: SHH 0x10410dc0 ?MoveToNewBuffer@?$TArray@UTInteractiveChunk@@@@AAEXXZ
 template void TArray<TInteractiveChunk>::MoveToNewBuffer();
 // FUNCTION: SHH 0x10411b50 ?MoveToNewBuffer@?$TArray@UTInteractiveAttachment@@@@AAEXXZ // The generated copy and exception cleanup differ from the retail specialization.
 template void TArray<TInteractiveAttachment>::MoveToNewBuffer();
@@ -14104,7 +14104,7 @@ template void TArray<EAICharClass>::Add<const EAICharClass*>(const EAICharClass*
 // FUNCTION: SHH 0x10401900 ??_GTInteractiveSound@@QAEPAXI@Z
 // FUNCTION: SHH 0x104019a0 ??0TInteractiveFX@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x10401a60 ??_GTInteractiveFX@@QAEPAXI@Z
-// STUB: SHH 0x10401b00 ??0TInteractiveChunk@@QAE@ABU0@@Z // The first copy constructor unwind funclet emits a different cleanup sequence.
+// FUNCTION: SHH 0x10401b00 ??0TInteractiveChunk@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x10401d20 ??_GTInteractiveMeshModify@@QAEPAXI@Z
 // FUNCTION: SHH 0x10401dc0 ??0TInteractiveLinkedMesh@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x10401f90 ??0TInteractiveScriptOverride@@QAE@ABU0@@Z
@@ -14167,7 +14167,7 @@ template void TArray<EAICharClass>::Add<const EAICharClass*>(const EAICharClass*
 // FUNCTION: SHH 0x10410750 ??$Move@PAUTInteractiveSound@@PAU1@@opt@@YAXPAUTInteractiveSound@@00@Z
 // FUNCTION: SHH 0x10410a60 ??$UninitializedCopy@PAUTInteractiveFX@@PAU1@@opt@@YAXPAUTInteractiveFX@@00@Z
 // FUNCTION: SHH 0x10410b20 ??$Move@PAUTInteractiveFX@@PAU1@@opt@@YAXPAUTInteractiveFX@@00@Z
-// STUB: SHH 0x10410e40 ??$UninitializedCopy@PAUTInteractiveChunk@@PAU1@@opt@@YAXPAUTInteractiveChunk@@00@Z // The generated chunk copy cleanup differs in the first unwind funclet.
+// FUNCTION: SHH 0x10410e40 ??$UninitializedCopy@PAUTInteractiveChunk@@PAU1@@opt@@YAXPAUTInteractiveChunk@@00@Z
 // FUNCTION: SHH 0x10410f10 ??$Move@PAUTInteractiveMeshModify@@PAU1@@opt@@YAXPAUTInteractiveMeshModify@@00@Z
 // FUNCTION: SHH 0x10411260 ??$UninitializedCopy@PAUTInteractiveLinkedMesh@@PAU1@@opt@@YAXPAUTInteractiveLinkedMesh@@00@Z
 // FUNCTION: SHH 0x10411580 ??$UninitializedCopy@PAUTInteractiveScriptOverride@@PAU1@@opt@@YAXPAUTInteractiveScriptOverride@@00@Z

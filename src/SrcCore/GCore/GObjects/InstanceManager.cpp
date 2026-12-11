@@ -2096,7 +2096,7 @@ template TInstanceProperty_Mesh* rtti_cast<TInstanceProperty_Mesh>(TRTTI*);
 template TInstanceProperty_PathNodeGroups* rtti_cast<TInstanceProperty_PathNodeGroups>(TRTTI*);
 // FUNCTION: SHH 0x1031efa0 ??$rtti_cast@UTInstanceProperty_Component@@@@YAPAUTInstanceProperty_Component@@PAUTRTTI@@@Z
 template TInstanceProperty_Component* rtti_cast<TInstanceProperty_Component>(TRTTI*);
-// STUB: SHH 0x10320580 ?SetAllocLength@?$TArray@UTGMMeshSpec@@@@QAEXH@Z
+// FUNCTION: SHH 0x10320580 ?SetAllocLength@?$TArray@UTGMMeshSpec@@@@QAEXH@Z
 template void TArray<TGMMeshSpec>::SetAllocLength(int);
 // FUNCTION: SHH 0x103179f0 ??_G?$THash@PAUTScriptDef@@@@QAEPAXI@Z
 

@@ -1979,9 +1979,9 @@ void TWeaponAnimationData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: 
 // FUNCTION: SHH 0x10441560 ??0TWeaponComponentMelee@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x104418b0 ??0TWeaponComponentPack@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x10441a70 ??0TWeaponComponentPickup@@QAE@ABU0@@Z
-// STUB: SHH 0x10441c80 ??0TWeaponComponentShoot@@QAE@ABU0@@Z // The generated copy constructor reserves a smaller frame than retail.
-// STUB: SHH 0x10442050 ??0TWeaponComponentShootAuto@@QAE@ABU0@@Z // The generated copy constructor reserves a smaller frame than retail.
-// STUB: SHH 0x104422f0 ??0TWeaponComponentShootBurst@@QAE@ABU0@@Z // The generated copy constructor reserves a smaller frame than retail.
+// FUNCTION: SHH 0x10441c80 ??0TWeaponComponentShoot@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x10442050 ??0TWeaponComponentShootAuto@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x104422f0 ??0TWeaponComponentShootBurst@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x10442510 ??0TWeaponComponentOmniLight@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x10442780 ??_GTWeaponComponentAmmo@@UAEPAXI@Z
 // FUNCTION: SHH 0x104427c0 ??0TWeaponComponentBase@@QAE@ABU0@@Z

@@ -1765,11 +1765,11 @@ template void TArray<IVerminSystem::TVermin>::MoveToNewBuffer();
 template TProperty_GroupList<IVerminSystem::TVerminTemplate>* rtti_cast<TProperty_GroupList<IVerminSystem::TVerminTemplate> >(TRTTI*);
 // FUNCTION: SHH 0x10ed5960 ??0?$TArray@UTMesh@TVermin@IVerminManager@@@@QAE@ABU0@@Z
 template TArray<IVerminManager::TVermin::TMesh>::TArray(TArray<IVerminManager::TVermin::TMesh> const&);
-// STUB: SHH 0x10ed5a30 ?Add@?$TArray@UTMesh@TVermin@IVerminManager@@@@QAEHABUTMesh@TVermin@IVerminManager@@@Z // Retail reserves eight more bytes around mesh copy and expansion.
+// FUNCTION: SHH 0x10ed5a30 ?Add@?$TArray@UTMesh@TVermin@IVerminManager@@@@QAEHABUTMesh@TVermin@IVerminManager@@@Z
 template int TArray<IVerminManager::TVermin::TMesh>::Add(IVerminManager::TVermin::TMesh const&);
 // FUNCTION: SHH 0x10ed5c80 ?Erase@?$TArray@UTMesh@TVermin@IVerminManager@@@@QAEXPAUTMesh@TVermin@IVerminManager@@0@Z
 template void TArray<IVerminManager::TVermin::TMesh>::Erase(IVerminManager::TVermin::TMesh*, IVerminManager::TVermin::TMesh*);
-// STUB: SHH 0x10ed5d70 ?SetAllocLength@?$TArray@UTMesh@TVermin@IVerminManager@@@@QAEXH@Z // Retail reserves four more bytes around the allocation helpers.
+// FUNCTION: SHH 0x10ed5d70 ?SetAllocLength@?$TArray@UTMesh@TVermin@IVerminManager@@@@QAEXH@Z
 template void TArray<IVerminManager::TVermin::TMesh>::SetAllocLength(int);
 // FUNCTION: SHH 0x10ed5ee0 ?Expand@?$TArray@UTMesh@TVermin@IVerminManager@@@@AAEXH@Z
 template void TArray<IVerminManager::TVermin::TMesh>::Expand(int);
