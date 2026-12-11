@@ -109,7 +109,7 @@ inline float ProcessBehavior(float fNormalizedTime, const TFXModBehavior& aBehav
 
 			ASSERTMSG((fNormalizedTime >= 0.0f) && (fNormalizedTime <= 1.0f), TString("ProcessBehavior[PingPong] - 0 <= %1.3f <= 1 is untrue!", fNormalizedTime));
 		}
-		break;
+
 	}
 
 
