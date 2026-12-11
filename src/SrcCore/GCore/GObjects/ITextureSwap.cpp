@@ -98,14 +98,14 @@ void ITextureSwap::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNC
 
 
 
-void ITextureSwap::Trigger() // STUB: SHH 0x10382700 // The material and instance lookup path still reserves 12 extra bytes in the stack frame.
+void ITextureSwap::Trigger() // FUNCTION: SHH 0x10382700
 {
 	if (!m_TextureHandle.IsPtrValid() || m_pObject.GetPtr() == 0)
 		return;
 
 	IObject* pObj = m_pObject;
-	TGMMesh* pGMesh = m_pObject->Mesh();
-	if (!pGMesh)
+	TGMMesh* pMesh = m_pObject->Mesh();
+	if (!pMesh)
 	{
 		Warning((TWarningCategory)2, TString("TCinEvent_TextureSwap: object \"%s\" has no mesh!", m_pObject->GetName()));
 		return;
@@ -115,9 +115,9 @@ void ITextureSwap::Trigger() // STUB: SHH 0x10382700 // The material and instanc
 	if (!m_meshName.IsEmpty())
 	{
 		unsigned short index;
-		if (pGMesh->m_pModel->GetMesh(m_meshName, index))
+		if (pMesh->m_pModel->GetMesh(m_meshName, index))
 		{
-			mesh = pGMesh->m_pModel->GetMesh(index);
+			mesh = pMesh->m_pModel->GetMesh(index);
 		}
 		else
 		{
@@ -127,7 +127,7 @@ void ITextureSwap::Trigger() // STUB: SHH 0x10382700 // The material and instanc
 	}
 	else
 	{
-		mesh = pGMesh->m_pModel->GetMesh(m_MeshNdx);
+		mesh = pMesh->m_pModel->GetMesh(m_MeshNdx);
 		if (!mesh)
 		{
 			Warning((TWarningCategory)2, TString("TCinEvent_TextureSwap: object \"%s\" has no mesh #%d!", m_pObject->GetName(), m_MeshNdx));

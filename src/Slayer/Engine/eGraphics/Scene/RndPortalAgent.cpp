@@ -2384,7 +2384,7 @@ void TRndPortalAgent::GatherDynamicObjectsAndCalcLOD() // FUNCTION: SHH 0x111159
 }
 
 
-void TRndPortalAgent::FilterObjects() // FUNCTION: SHH 0x11115a00
+void TRndPortalAgent::FilterObjects() // FUNCTION: SHH 0x11115a00 // MATCH-PENDING: R17, constant-false debug condition (X360 tests TRndPortalAgent::s_debugEnabledConditionalCull; PC compiled it out); owner ruling pending
 {
 	TRndCameraBase* pCamera = TRndCameraState::GetCurrentBase();
 	const bool bIsLight = pCamera->IsLight();
