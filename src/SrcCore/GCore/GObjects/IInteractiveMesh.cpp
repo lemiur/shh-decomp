@@ -8729,7 +8729,7 @@ void IInteractiveMesh::Active(float elapsed) // FUNCTION: SHH 0x103b33a0
 
 
 
-void IInteractiveMesh::Tick(const TGTickParams& params) // STUB: SHH 0x103b3630 // Retail adds the UV rate through TVector2::operator+=(const TVector2&) (stdmathvector.h:74, absent here); with it, the frame is still 4 bytes short.
+void IInteractiveMesh::Tick(const TGTickParams& params) // FUNCTION: SHH 0x103b3630
 {
 	if (!m_pMesh->m_pModel.IsResourceValid())
 		return;
@@ -8773,7 +8773,7 @@ void IInteractiveMesh::Tick(const TGTickParams& params) // STUB: SHH 0x103b3630 
 	{
 		for (unsigned int i = 0; i < MAX_UV_CHANNELS; ++i)
 		{
-			TVector2 delta = m_UVRates[i] * params.elapsed; m_UVS[i].x += delta.x; m_UVS[i].y += delta.y;
+			m_UVS[i] += m_UVRates[i] * params.elapsed;
 			if (m_UVS[i].x != 0.0f || m_UVS[i].y != 0.0f)
 				m_pMesh->m_pModel->VisualHint_UVMod(m_UVS[i], i, TResource<TRndMaterial>::Null);
 		}
@@ -8796,592 +8796,592 @@ void IInteractiveMesh::Tick(const TGTickParams& params) // STUB: SHH 0x103b3630 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "../../../Slayer/Engine/eGraphics/Scene/RndCamera.hpp"
+#include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
+#include "../../../Slayer/Engine/eGraphics/Helpers/RndFont.h"
+void IInteractiveMesh::RenderSetup(const TGTickParams& params) // STUB: SHH 0x103b3ae0 // code-exact once TRGBA::operator!= (stdcolor.h:232) is inline in StdColor.h and the five-argument Matrix4Transform (X360 stdmathmatrix_x360.hpp:199) is an inline in PC/StdMathMatrix_pc.hpp and called at the m_autoNavOffset transform
+{
+	static bool firstframebug = true;
+	if (firstframebug)
+	{
+		IStandard->base.pIF->pDynamicParams->interactiveMesh = false;
+		firstframebug = false;
+	}
+
+	if (IStandard->base.pIF->pDynamicParams->interactiveMesh)
+	{
+		TRGBA ErrorColor(1.0f, 1.0f, 0.0f, 0.0f);
+		TRGBA WaitingColor(1.0f, 1.0f, 1.0f, 0.0f);
+		TRGBA DoneColor(1.0f, 0.0f, 1.0f, 0.0f);
+
+		static float pulse = 0.0f;
+		pulse += params.elapsed * 2.0;
+		if (pulse > 3.0)
+			pulse = 0.0f;
+
+		TMatrix4 pos(Mtx_GetWorld());
+		TRnd3DPrim::Matrix(pos, 25.0f, 0.1f);
+		TRndFont::DebugText3D(TRndCamera::GetCurrent(), m_idsType.ToCharPtr(), pos.rl, TColor(TRGBA(1.0f, 1.0f, 1.0f, 1.0f)));
+		pos.rl.y -= 3.0;
+		TRndFont::DebugText3D(TRndCamera::GetCurrent(), m_idsState.ToCharPtr(), pos.rl, TColor(TRGBA(1.0f, 1.0f, 1.0f, 1.0f)));
+		for (unsigned int i = 0; i < m_pProfile->m_dProfileName.Length(); ++i)
+		{
+			pos.rl.y -= 3.0;
+			TRndFont::DebugText3D(TRndCamera::GetCurrent(), m_pProfile->m_dProfileName[i].ToCharPtr(), pos.rl, DoneColor);
+		}
+		for (unsigned int i = 0; i < m_dProfileName.Length(); ++i)
+		{
+			pos.rl.y -= 3.0;
+			TRndFont::DebugText3D(TRndCamera::GetCurrent(), m_dProfileName[i].ToCharPtr(), pos.rl, WaitingColor);
+		}
+
+		int stateIndex = GetStateBoundIndex(m_idsState);
+		if (stateIndex > -1)
+		{
+			for (unsigned int j = 0, numj = m_dStateBounds[stateIndex].m_dBound.Length(); j < numj; ++j)
+			{
+				if (m_dStateBounds[stateIndex].m_dBound[j].m_pMeshAttachment)
+				{
+					TMatrix4 attTag = m_dStateBounds[stateIndex].m_dBound[j].m_pMeshAttachment->GetWorld();
+					TRnd3DPrim::Matrix(attTag, 15.0f, 0.5f);
+					TMatrix4 mat(attTag);
+					mat.rl.y += 10.0;
+					TRndFont::DebugText3D(TRndCamera::GetCurrent(), m_dStateBounds[stateIndex].m_dBound[j].m_idsAttachmentName.ToCharPtr(), mat.rl, TColor(TRGBA(1.0f, 1.0f, 1.0f, 1.0f)));
+					if (m_dStateBounds[stateIndex].m_dBound[j].m_pInteractiveAttachment && m_dStateBounds[stateIndex].m_dBound[j].m_pInteractiveAttachment->m_autoNavOffset.IsNonZero())
+					{
+						TVector transformed;
+						Matrix4TransformList(&transformed, &attTag, &m_dStateBounds[stateIndex].m_dBound[j].m_pInteractiveAttachment->m_autoNavOffset, 1, sizeof(TVector));
+						attTag.rl = transformed;
+						TRnd3DPrim::Matrix(attTag, 20.0f, 0.2f);
+						attTag.rl.y += 13.0;
+						TRndFont::DebugText3D(TRndCamera::GetCurrent(), "AutoNav", attTag.rl, TColor(TRGBA(1.0f, 1.0f, 1.0f, 1.0f)));
+					}
+				}
+			}
+		}
+
+		ICharacter* pCharacter = (ICharacter*)TGO::GetObject(m_characterID, false);
+		if (pCharacter && pCharacter->m_pMesh->IsAHOActive())
+		{
+			TMatrix4 matAHOTarget;
+			TMatrix4 matAHO;
+			pCharacter->m_pMesh->GetAHOTargetWorldMtx(matAHOTarget);
+			pCharacter->m_pMesh->GetAHOWorldMtx(matAHO);
+			TRnd3DPrim::Matrix(matAHOTarget, 10.0f, 1.0f);
+			TRnd3DPrim::Matrix(matAHO, 6.0f, 3.0f);
+			matAHO.rl.y += 10.0;
+			matAHOTarget.rl.y += 6.0;
+			if (pCharacter->m_pMesh->IsAHOTweenAtFinalTM())
+				TRndFont::DebugText3D(TRndCamera::GetCurrent(), "AHOAligned", matAHO.rl, TRGBA(1.0f, 0.0f, 1.0f, 0.0f));
+			else
+			{
+				TRndFont::DebugText3D(TRndCamera::GetCurrent(), "AHO", matAHO.rl, TColor(TRGBA(1.0f, 1.0f, 1.0f, 1.0f)));
+				TRndFont::DebugText3D(TRndCamera::GetCurrent(), "AHOTarget", matAHOTarget.rl, TColor(TRGBA(1.0f, 1.0f, 1.0f, 1.0f)));
+			}
+		}
+
+		switch (m_imsState)
+		{
+		case IMS_STATE_ACTIVE:
+			for (unsigned int i = 0, numi = m_dMeshStateSoundState.Length(); i < numi; ++i)
+			{
+				TInteractivePlayState& playState = m_dMeshStateSoundState[i];
+				int index = playState.m_index;
+				if (index < 0)
+					continue;
+				TInteractiveSound& iSound = m_pState->m_dSound[index];
+				TMatrix4 mat;
+				TMatrix4 mRes;
+				TRGBA color;
+				float height;
+				float radius;
+				int radial;
+				TMatrix4 correction;
+				correction = MMatrixFromAxisAng(-1.5707964f, TVector::NEG_UNITX);
+				if (playState.m_state == IMS_PLAY_ERROR)
+				{
+					correction.rl.z = 8.0f;
+					color = ErrorColor;
+					height = 8.0f;
+					radius = 5.0f;
+					radial = 5;
+				}
+				else if (playState.m_state == IMS_PLAY_NOTPLAYED)
+				{
+					correction.rl.z = 10.0f;
+					color = WaitingColor;
+					height = 10.0f;
+					radius = 5.0f;
+					radial = 5;
+				}
+				else if (playState.m_state == IMS_PLAY_PLAYED)
+				{
+					correction.rl.z = pulse + 10.0;
+					color = DoneColor;
+					radius = pulse + 5.0;
+					height = pulse + 10.0;
+					radial = (int)pulse + 5;
+				}
+				if (!GetMount(iSound.m_idsMountName, mat) && !iSound.m_idsMountName.IsEmpty() && color != ErrorColor)
+					color.b += 0.8f;
+				Matrix4Mul(&mRes, &correction, &mat);
+				TRnd3DPrim::Cone(mRes, radius, height, color, 1, radial, true, false, -1);
+				mat.rl.y += i * 3.0 + 8.0;
+				TString output("Sound:%s Frame:%d Mount:%s Rand:%f Profile:", iSound.m_strSoundCueName.GetBufPtr(), iSound.m_frame, iSound.m_idsMountName.ToCharPtr(), iSound.m_randomness * 100.0);
+				for (unsigned int j = 0; j < m_dProfileName.Length(); ++j)
+					output += TString("%s ", m_dProfileName[j].ToCharPtr());
+				TRndFont::DebugText3D(TRndCamera::GetCurrent(), output.GetBufPtr(), mat.rl, color);
+			}
+			for (unsigned int i = 0, numi = m_dMeshStateFXState.Length(); i < numi; ++i)
+			{
+				TInteractivePlayState& playState = m_dMeshStateFXState[i];
+				int index = playState.m_index;
+				if (index < 0)
+					continue;
+				TInteractiveFX& iFX = m_pState->m_dFX[index];
+				TMatrix4 mat;
+				TRGBA color;
+				if (playState.m_state == IMS_PLAY_ERROR)
+					color = ErrorColor;
+				else if (playState.m_state == IMS_PLAY_NOTPLAYED)
+					color = WaitingColor;
+				else if (playState.m_state == IMS_PLAY_PLAYED)
+					color = DoneColor;
+				if (!GetMount(iFX.m_idsMountName, mat) && !iFX.m_idsMountName.IsEmpty() && color != ErrorColor)
+					color.b += 0.8f;
+				TRnd3DPrim::Arrow(mat, pulse + 3.0, 2.0f, color, false, -1, TVector::UNITY);
+				mat.rl.y += i * 3.0 + 3.0;
+				TString output("FX:%s Frame:%d Mount:%s Rand:%f Profile:", iFX.m_idsFXName.ToCharPtr(), iFX.m_frame, iFX.m_idsMountName.ToCharPtr(), iFX.m_randomness * 100.0);
+				for (unsigned int j = 0; j < m_dProfileName.Length(); ++j)
+					output += TString("%s ", m_dProfileName[j].ToCharPtr());
+				TRndFont::DebugText3D(TRndCamera::GetCurrent(), output.GetBufPtr(), mat.rl, color);
+			}
+			for (unsigned int i = 0, numi = m_dMeshStateChunkState.Length(); i < numi; ++i)
+			{
+				TInteractivePlayState& playState = m_dMeshStateChunkState[i];
+				int index = playState.m_index;
+				if (index < 0)
+					continue;
+				TInteractiveChunk& iChunk = m_pState->m_dChunk[index];
+				TMatrix4 mat;
+				TRGBA color;
+				float length;
+				if (playState.m_state == IMS_PLAY_ERROR)
+				{
+					length = 3.0f;
+					color = ErrorColor;
+				}
+				else if (playState.m_state == IMS_PLAY_NOTPLAYED)
+				{
+					length = 3.0f;
+					color = WaitingColor;
+				}
+				else if (playState.m_state == IMS_PLAY_PLAYED)
+				{
+					length = pulse + 3.0;
+					color = DoneColor;
+				}
+				if (!GetMount(iChunk.m_idsMountName, mat) && !iChunk.m_idsMountName.IsEmpty() && color != ErrorColor)
+					color.b += 0.8f;
+				TRnd3DPrim::Arrow(mat, length, 2.0f, color, false, -1, TVector::UNITY);
+				mat.rl.y += i * 3.0 + 6.0;
+				TString output("Chunk:%s Frame:%d Mount:%s Rand:%f Profile:", iChunk.m_chunkDef.m_template.m_meshSpec.m_file.GetFile(REMOVE_EXT), iChunk.m_frame, iChunk.m_idsMountName.ToCharPtr(), iChunk.m_randomness * 100.0);
+				for (unsigned int j = 0; j < m_dProfileName.Length(); ++j)
+					output += TString("%s ", m_dProfileName[j].ToCharPtr());
+				TRndFont::DebugText3D(TRndCamera::GetCurrent(), output.GetBufPtr(), mat.rl, color);
+			}
+			break;
+		case IMS_STATE_INTERACTING:
+			for (unsigned int i = 0, num = m_dAttachmentSoundState.Length(); i < num; ++i)
+			{
+				TInteractivePlayState& playState = m_dAttachmentSoundState[i];
+				int index = playState.m_index;
+				if (index < 0)
+					continue;
+				TInteractiveSound* pISound = NULL;
+				if (m_bHasRequirements)
+				{
+					if (m_pScriptOverride)
+						pISound = &m_pScriptOverride->m_dSound[index];
+					else if (m_pInteractiveAttachment)
+						pISound = &m_pInteractiveAttachment->m_dSound[index];
+				}
+				else
+				{
+					if (m_pScriptOverride)
+					{
+						if (m_pScriptOverride->m_pFailedSequence)
+							pISound = &m_pScriptOverride->m_pFailedSequence->m_dSound[index];
+					}
+					else if (m_pInteractiveAttachment && m_pInteractiveAttachment->m_pFailedSequence)
+						pISound = &m_pInteractiveAttachment->m_pFailedSequence->m_dSound[index];
+				}
+				TMatrix4 mat;
+				TMatrix4 mRes;
+				TRGBA color;
+				float height;
+				float radius;
+				int radial;
+				TMatrix4 correction;
+				correction = MMatrixFromAxisAng(-1.5707964f, TVector::NEG_UNITX);
+				if (playState.m_state == IMS_PLAY_ERROR)
+				{
+					correction.rl.z = 8.0f;
+					color = ErrorColor;
+					height = 8.0f;
+					radius = 5.0f;
+					radial = 5;
+				}
+				else if (playState.m_state == IMS_PLAY_NOTPLAYED)
+				{
+					correction.rl.z = 10.0f;
+					color = WaitingColor;
+					height = 10.0f;
+					radius = 5.0f;
+					radial = 5;
+				}
+				else if (playState.m_state == IMS_PLAY_PLAYED)
+				{
+					correction.rl.z = pulse + 10.0;
+					color = DoneColor;
+					radius = pulse + 5.0;
+					height = pulse + 10.0;
+					radial = (int)pulse + 5;
+				}
+				if (!GetMount(pISound->m_idsMountName, mat) && !pISound->m_idsMountName.IsEmpty() && color != ErrorColor)
+					color.b += 0.8f;
+				Matrix4Mul(&mRes, &correction, &mat);
+				TRnd3DPrim::Cone(mRes, radius, height, color, 1, radial, true, false, -1);
+				mat.rl.y += i * 3.0 + 10.0;
+				TString output("Sound:%s Frame:%d Mount:%s Rand:%f Profile:", pISound->m_strSoundCueName.GetBufPtr(), pISound->m_frame, pISound->m_idsMountName.ToCharPtr(), pISound->m_randomness * 100.0);
+				for (unsigned int j = 0; j < m_dProfileName.Length(); ++j)
+					output += TString("%s ", m_dProfileName[j].ToCharPtr());
+				TRndFont::DebugText3D(TRndCamera::GetCurrent(), output.GetBufPtr(), mat.rl, color);
+			}
+			for (unsigned int i = 0, num = m_dAttachmentFXState.Length(); i < num; ++i)
+			{
+				TInteractivePlayState& playState = m_dAttachmentFXState[i];
+				TInteractiveFX* piFX = NULL;
+				int index = playState.m_index;
+				if (index < 0)
+					continue;
+				if (m_bHasRequirements)
+				{
+					if (m_pScriptOverride)
+						piFX = &m_pScriptOverride->m_dFX[index];
+					else if (m_pInteractiveAttachment)
+						piFX = &m_pInteractiveAttachment->m_dFX[index];
+				}
+				else
+				{
+					if (m_pScriptOverride)
+					{
+						if (m_pScriptOverride->m_pFailedSequence)
+							piFX = &m_pScriptOverride->m_pFailedSequence->m_dFX[index];
+					}
+					else if (m_pInteractiveAttachment && m_pInteractiveAttachment->m_pFailedSequence)
+						piFX = &m_pInteractiveAttachment->m_pFailedSequence->m_dFX[index];
+				}
+				TMatrix4 mat;
+				TRGBA color;
+				if (playState.m_state == IMS_PLAY_ERROR)
+					color = ErrorColor;
+				else if (playState.m_state == IMS_PLAY_NOTPLAYED)
+					color = WaitingColor;
+				else if (playState.m_state == IMS_PLAY_PLAYED)
+					color = DoneColor;
+				if (!GetMount(piFX->m_idsMountName, mat) && !piFX->m_idsMountName.IsEmpty() && color != ErrorColor)
+					color.b += 0.8f;
+				TRnd3DPrim::Arrow(mat, pulse + 3.0, 2.0f, color, false, -1, TVector::UNITY);
+				mat.rl.y += i * 3.0 + 3.0;
+				TString output("FX:%s Frame:%d Mount:%s Rand:%f Profile:", piFX->m_idsFXName.ToCharPtr(), piFX->m_frame, piFX->m_idsMountName.ToCharPtr(), piFX->m_randomness * 100.0);
+				for (unsigned int j = 0; j < m_dProfileName.Length(); ++j)
+					output += TString("%s ", m_dProfileName[j].ToCharPtr());
+				TRndFont::DebugText3D(TRndCamera::GetCurrent(), output.GetBufPtr(), mat.rl, color);
+			}
+			for (unsigned int i = 0, num = m_dAttachmentChunkState.Length(); i < num; ++i)
+			{
+				TInteractivePlayState& playState = m_dAttachmentChunkState[i];
+				int index = playState.m_index;
+				if (index < 0)
+					continue;
+				TInteractiveChunk* piChunk = NULL;
+				if (m_bHasRequirements)
+				{
+					if (m_pScriptOverride)
+						piChunk = &m_pScriptOverride->m_dChunk[index];
+					else if (m_pInteractiveAttachment)
+						piChunk = &m_pInteractiveAttachment->m_dChunk[index];
+				}
+				else
+				{
+					if (m_pScriptOverride)
+					{
+						if (m_pScriptOverride->m_pFailedSequence)
+							piChunk = &m_pScriptOverride->m_pFailedSequence->m_dChunk[index];
+					}
+					else if (m_pInteractiveAttachment && m_pInteractiveAttachment->m_pFailedSequence)
+						piChunk = &m_pInteractiveAttachment->m_pFailedSequence->m_dChunk[index];
+				}
+				TMatrix4 mat;
+				TRGBA color;
+				float length;
+				if (playState.m_state == IMS_PLAY_ERROR)
+				{
+					length = 3.0f;
+					color = ErrorColor;
+				}
+				else if (playState.m_state == IMS_PLAY_NOTPLAYED)
+				{
+					length = 3.0f;
+					color = WaitingColor;
+				}
+				else if (playState.m_state == IMS_PLAY_PLAYED)
+				{
+					length = pulse + 3.0;
+					color = DoneColor;
+				}
+				if (!GetMount(piChunk->m_idsMountName, mat) && !piChunk->m_idsMountName.IsEmpty() && color != ErrorColor)
+					color.b += 0.8f;
+				TRnd3DPrim::Arrow(mat, length, 2.0f, color, false, -1, TVector::UNITY);
+				mat.rl.y += i * 3.0 + 6.0;
+				TString output("Chunk:%s Frame:%d Mount:%s Rand:%f Profile:", piChunk->m_chunkDef.m_template.m_meshSpec.m_file.GetFile(REMOVE_EXT), piChunk->m_frame, piChunk->m_idsMountName.ToCharPtr(), piChunk->m_randomness * 100.0);
+				for (unsigned int j = 0; j < m_dProfileName.Length(); ++j)
+					output += TString("%s ", m_dProfileName[j].ToCharPtr());
+				TRndFont::DebugText3D(TRndCamera::GetCurrent(), output.GetBufPtr(), mat.rl, color);
+			}
+			for (unsigned int i = 0, numi = m_ddLinkedMeshSoundState.Length(); i < numi; ++i)
+			{
+				TLinkedMeshMapEntry& lmm = m_dLinkedMeshMap[i];
+				TInternalLinkedMesh& ilm = m_dInternalLinkedMesh[i];
+				for (unsigned int j = 0, numj = m_ddLinkedMeshSoundState[i].Length(); j < numj; ++j)
+				{
+					TInteractivePlayState& playState = m_ddLinkedMeshSoundState[i][j];
+					int index = playState.m_index;
+					if (index < 0)
+						continue;
+					TInteractiveSound& iSound = ilm.m_pLinkedMesh->m_dSound[index];
+					TMatrix4 mat;
+					TMatrix4 mRes;
+					TRGBA color;
+					float height;
+					float radius;
+					int radial;
+					TMatrix4 correction;
+					correction = MMatrixFromAxisAng(-1.5707964f, TVector::NEG_UNITX);
+					if (playState.m_state == IMS_PLAY_ERROR)
+					{
+						correction.rl.z = 8.0f;
+						color = ErrorColor;
+						height = 8.0f;
+						radius = 5.0f;
+						radial = 5;
+					}
+					else if (playState.m_state == IMS_PLAY_NOTPLAYED)
+					{
+						correction.rl.z = 10.0f;
+						color = WaitingColor;
+						height = 10.0f;
+						radius = 5.0f;
+						radial = 5;
+					}
+					else if (playState.m_state == IMS_PLAY_PLAYED)
+					{
+						correction.rl.z = pulse + 10.0;
+						color = DoneColor;
+						radius = pulse + 5.0;
+						height = pulse + 10.0;
+						radial = (int)pulse + 5;
+					}
+					if (!GetMount(iSound.m_idsMountName, mat) && !iSound.m_idsMountName.IsEmpty() && color != ErrorColor)
+						color.b += 0.8f;
+					Matrix4Mul(&mRes, &correction, &mat);
+					TRnd3DPrim::Cone(mRes, radius, height, color, 1, radial, true, false, -1);
+					mat.rl.y += i * 3.0 + 6.0;
+					TString output("Sound:%s Frame:%d Mount:%s Rand:%f Profile:", iSound.m_strSoundCueName.GetBufPtr(), iSound.m_frame, iSound.m_idsMountName.ToCharPtr(), iSound.m_randomness * 100.0);
+					for (unsigned int j = 0; j < m_dProfileName.Length(); ++j)
+						output += TString("%s ", m_dProfileName[j].ToCharPtr());
+					TRndFont::DebugText3D(TRndCamera::GetCurrent(), output.GetBufPtr(), mat.rl, color);
+				}
+			}
+			for (unsigned int i = 0, numi = m_ddLinkedMeshFXState.Length(); i < numi; ++i)
+			{
+				TLinkedMeshMapEntry& ilm = m_dLinkedMeshMap[i];
+				for (unsigned int j = 0, numj = m_ddLinkedMeshFXState[i].Length(); j < numj; ++j)
+				{
+					TInteractivePlayState& playState = m_ddLinkedMeshFXState[i][j];
+					int index = playState.m_index;
+					if (index < 0)
+						continue;
+					TInteractiveFX& iFX = m_dInternalLinkedMesh[i].m_pLinkedMesh->m_dFX[index];
+					TMatrix4 mat;
+					TRGBA color;
+					if (playState.m_state == IMS_PLAY_ERROR)
+						color = ErrorColor;
+					else if (playState.m_state == IMS_PLAY_NOTPLAYED)
+						color = WaitingColor;
+					else if (playState.m_state == IMS_PLAY_PLAYED)
+						color = DoneColor;
+					if (!GetMount(iFX.m_idsMountName, mat) && !iFX.m_idsMountName.IsEmpty() && color != ErrorColor)
+						color.b += 0.8f;
+					TRnd3DPrim::Arrow(mat, pulse + 3.0, 2.0f, color, false, -1, TVector::UNITY);
+					mat.rl.y += i * 3.0 + 3.0;
+					TString output("FX:%s Frame:%d Mount:%s Rand:%f Profile:", iFX.m_idsFXName.ToCharPtr(), iFX.m_frame, iFX.m_idsMountName.ToCharPtr(), iFX.m_randomness * 100.0);
+					for (unsigned int j = 0; j < m_dProfileName.Length(); ++j)
+						output += TString("%s ", m_dProfileName[j].ToCharPtr());
+					TRndFont::DebugText3D(TRndCamera::GetCurrent(), output.GetBufPtr(), mat.rl, color);
+				}
+			}
+			for (unsigned int i = 0, numi = m_ddLinkedMeshChunkState.Length(); i < numi; ++i)
+			{
+				for (unsigned int j = 0, numj = m_ddLinkedMeshChunkState[i].Length(); j < numj; ++j)
+				{
+					TInteractivePlayState& playState = m_ddLinkedMeshChunkState[i][j];
+					int index = playState.m_index;
+					if (index < 0)
+						continue;
+					TInteractiveChunk& iChunk = m_dInternalLinkedMesh[i].m_pLinkedMesh->m_dChunk[index];
+					TMatrix4 mat;
+					TRGBA color;
+					float length;
+					if (playState.m_state == IMS_PLAY_ERROR)
+					{
+						length = 3.0f;
+						color = ErrorColor;
+					}
+					else if (playState.m_state == IMS_PLAY_NOTPLAYED)
+					{
+						length = 3.0f;
+						color = WaitingColor;
+					}
+					else if (playState.m_state == IMS_PLAY_PLAYED)
+					{
+						length = pulse + 3.0;
+						color = DoneColor;
+					}
+					if (!GetMount(iChunk.m_idsMountName, mat) && !iChunk.m_idsMountName.IsEmpty() && color != ErrorColor)
+						color.b += 0.8f;
+					TRnd3DPrim::Arrow(mat, length, 2.0f, color, false, -1, TVector::UNITY);
+					mat.rl.y += i * 3.0 + 6.0;
+					TString output("Chunk:%s Frame:%d Mount:%s Rand:%f Profile:", iChunk.m_chunkDef.m_template.m_meshSpec.m_file.GetFile(REMOVE_EXT), iChunk.m_frame, iChunk.m_idsMountName.ToCharPtr(), iChunk.m_randomness * 100.0);
+					for (unsigned int j = 0; j < m_dProfileName.Length(); ++j)
+						output += TString("%s ", m_dProfileName[j].ToCharPtr());
+					TRndFont::DebugText3D(TRndCamera::GetCurrent(), output.GetBufPtr(), mat.rl, color);
+				}
+			}
+			break;
+		case IMS_STATE_CHANGESTATE:
+			for (unsigned int i = 0, numi = m_dChangeStateSoundState.Length(); i < numi; ++i)
+			{
+				TInteractivePlayState& playState = m_dChangeStateSoundState[i];
+				int index = playState.m_index;
+				if (index < 0)
+					continue;
+				TInteractiveSound& iSound = m_pChangeState->m_dSound[index];
+				TMatrix4 mat;
+				TMatrix4 mRes;
+				TRGBA color;
+				float height;
+				float radius;
+				int radial;
+				TMatrix4 correction;
+				correction = MMatrixFromAxisAng(-1.5707964f, TVector::NEG_UNITX);
+				if (playState.m_state == IMS_PLAY_ERROR)
+				{
+					correction.rl.z = 8.0f;
+					color = ErrorColor;
+					height = 8.0f;
+					radius = 5.0f;
+					radial = 5;
+				}
+				else if (playState.m_state == IMS_PLAY_NOTPLAYED)
+				{
+					correction.rl.z = 10.0f;
+					color = WaitingColor;
+					height = 10.0f;
+					radius = 5.0f;
+					radial = 5;
+				}
+				else if (playState.m_state == IMS_PLAY_PLAYED)
+				{
+					correction.rl.z = pulse + 10.0;
+					color = DoneColor;
+					radius = pulse + 5.0;
+					height = pulse + 10.0;
+					radial = (int)pulse + 5;
+				}
+				if (!GetMount(iSound.m_idsMountName, mat) && !iSound.m_idsMountName.IsEmpty() && color != ErrorColor)
+					color.b += 0.8f;
+				Matrix4Mul(&mRes, &correction, &mat);
+				TRnd3DPrim::Cone(mRes, radius, height, color, 1, radial, true, false, -1);
+				mat.rl.y += i * 3.0 + 8.0;
+				TString output("Sound:%s Frame:%d Mount:%s Rand:%f Profile:", iSound.m_strSoundCueName.GetBufPtr(), iSound.m_frame, iSound.m_idsMountName.ToCharPtr(), iSound.m_randomness * 100.0);
+				for (unsigned int j = 0; j < m_dProfileName.Length(); ++j)
+					output += TString("%s ", m_dProfileName[j].ToCharPtr());
+				TRndFont::DebugText3D(TRndCamera::GetCurrent(), output.GetBufPtr(), mat.rl, color);
+			}
+			for (unsigned int i = 0, numi = m_dChangeStateFXState.Length(); i < numi; ++i)
+			{
+				TInteractivePlayState& playState = m_dChangeStateFXState[i];
+				int index = playState.m_index;
+				if (index < 0)
+					continue;
+				TInteractiveFX& iFX = m_pChangeState->m_dFX[index];
+				TMatrix4 mat;
+				TRGBA color;
+				if (playState.m_state == IMS_PLAY_ERROR)
+					color = ErrorColor;
+				else if (playState.m_state == IMS_PLAY_NOTPLAYED)
+					color = WaitingColor;
+				else if (playState.m_state == IMS_PLAY_PLAYED)
+					color = DoneColor;
+				if (!GetMount(iFX.m_idsMountName, mat) && !iFX.m_idsMountName.IsEmpty() && color != ErrorColor)
+					color.b += 0.8f;
+				TRnd3DPrim::Arrow(mat, pulse + 3.0, 2.0f, color, false, -1, TVector::UNITY);
+				mat.rl.y += i * 3.0 + 3.0;
+				TString output("FX:%s Frame:%d Mount:%s Rand:%f Profile:", iFX.m_idsFXName.ToCharPtr(), iFX.m_frame, iFX.m_idsMountName.ToCharPtr(), iFX.m_randomness * 100.0);
+				for (unsigned int j = 0; j < m_dProfileName.Length(); ++j)
+					output += TString("%s ", m_dProfileName[j].ToCharPtr());
+				TRndFont::DebugText3D(TRndCamera::GetCurrent(), output.GetBufPtr(), mat.rl, color);
+			}
+			for (unsigned int i = 0, numi = m_dChangeStateChunkState.Length(); i < numi; ++i)
+			{
+				TInteractivePlayState& playState = m_dChangeStateChunkState[i];
+				int index = playState.m_index;
+				if (index < 0)
+					continue;
+				TInteractiveChunk& iChunk = m_pChangeState->m_dChunk[index];
+				TMatrix4 mat;
+				TRGBA color;
+				float length;
+				if (playState.m_state == IMS_PLAY_ERROR)
+				{
+					length = 3.0f;
+					color = ErrorColor;
+				}
+				else if (playState.m_state == IMS_PLAY_NOTPLAYED)
+				{
+					length = 3.0f;
+					color = WaitingColor;
+				}
+				else if (playState.m_state == IMS_PLAY_PLAYED)
+				{
+					length = pulse + 3.0;
+					color = DoneColor;
+				}
+				if (!GetMount(iChunk.m_idsMountName, mat) && !iChunk.m_idsMountName.IsEmpty() && color != ErrorColor)
+					color.b += 0.8f;
+				TRnd3DPrim::Arrow(mat, length, 2.0f, color, false, -1, TVector::UNITY);
+				mat.rl.y += i * 3.0 + 6.0;
+				TString output("Chunk:%s Frame:%d Mount:%s Rand:%f Profile:", iChunk.m_chunkDef.m_template.m_meshSpec.m_file.GetFile(REMOVE_EXT), iChunk.m_frame, iChunk.m_idsMountName.ToCharPtr(), iChunk.m_randomness * 100.0);
+				for (unsigned int j = 0; j < m_dProfileName.Length(); ++j)
+					output += TString("%s ", m_dProfileName[j].ToCharPtr());
+				TRndFont::DebugText3D(TRndCamera::GetCurrent(), output.GetBufPtr(), mat.rl, color);
+			}
+			break;
+		}
+	}
+}
 
 
 
@@ -9595,7 +9595,7 @@ void IInteractiveMesh::StopChangeStateSounds() // FUNCTION: SHH 0x103b9360
 		pSoundAPI->StopSound(m_dChangeStateSoundState[i].m_hSound, 0);
 }
 
-void IInteractiveMesh::CheckMeshStateSounds() // STUB: SHH 0x103b93d0
+void IInteractiveMesh::CheckMeshStateSounds() // FUNCTION: SHH 0x103b93d0
 {
 	if (!m_pState->m_bContinueStateSoundsDuringInteraction && m_imsState != IMS_STATE_ACTIVE)
 		return;
@@ -9606,45 +9606,45 @@ void IInteractiveMesh::CheckMeshStateSounds() // STUB: SHH 0x103b93d0
 		int index = playState.m_index;
 		if (index < 0)
 			continue;
-		TInteractiveSound& soundData = m_pState->m_dSound[index];
+		TInteractiveSound& iSound = m_pState->m_dSound[index];
 		TMatrix4 pos;
-		GetMount(soundData.m_idsMountName, pos);
-		float distSq = (TGO::GetPlayer()->Mtx_GetPosition() - pos.rl).LengthSquared();
+		GetMount(iSound.m_idsMountName, pos);
+		TVector PlayerPos = TGO::GetPlayer()->Mtx_GetPosition();
+		TVector diff = PlayerPos - pos.rl;
+		float LenSq = diff.LengthSquared();
 		if (playState.m_state == IMS_PLAY_ERROR)
-			continue;
-		if (distSq > playState.m_soundAttenuationRange + playState.m_soundAttenuationRange * 0.1f)
+		{ // R36: empty branch in the original (X360 _d lines 9620-9621 hold no code): a sound that failed stays failed
+		}
+		else if (LenSq > playState.m_soundAttenuationRange + playState.m_soundAttenuationRange * 0.1f)
 		{
 			if (playState.m_state == IMS_PLAY_PLAYED)
 				pSoundAPI->StopSound(playState.m_hSound, 0);
 			playState.m_state = IMS_PLAY_NOTPLAYED;
 		}
-		else if (distSq < playState.m_soundAttenuationRange - playState.m_soundAttenuationRange * 0.1f)
+		else if (LenSq < playState.m_soundAttenuationRange - playState.m_soundAttenuationRange * 0.1f)
 		{
 			if (playState.m_state == IMS_PLAY_NOTPLAYED)
 			{
 				playState.m_state = IMS_PLAY_PLAYED;
-				if (TGO::Rand(1.0f) > soundData.m_randomness)
-					continue;
-				if (!soundData.m_idsMountName.IsEmpty())
+				if (TGO::Rand(1.0f) > iSound.m_randomness)
+				{ // R36: empty branch in the original (X360 _d lines 9633-9634 hold no code): the random roll skips this sound
+				}
+				else if (!iSound.m_idsMountName.IsEmpty())
 				{
 					TMatrix4 mat;
-					GetMount(soundData.m_idsMountName, mat);
-					if (!pSoundAPI->Play(playState.m_hSound, TString(), soundData.m_strSoundCueName, &mat))
+					GetMount(iSound.m_idsMountName, mat);
+					if (!pSoundAPI->Play(playState.m_hSound, TString(), iSound.m_strSoundCueName, &mat))
 						playState.m_state = IMS_PLAY_ERROR;
 				}
 				else
 				{
-					if (!pSoundAPI->Play(playState.m_hSound, TString(), soundData.m_strSoundCueName, 0, true))
+					if (!pSoundAPI->Play(playState.m_hSound, TString(), iSound.m_strSoundCueName, 0, true))
 						playState.m_state = IMS_PLAY_ERROR;
 				}
 			}
 		}
 	}
 }
-
-
-
-
 
 
 
@@ -9983,37 +9983,42 @@ void IInteractiveMesh::StopAllFX() // FUNCTION: SHH 0x103baf60
 	if (m_dMeshStateFXState.Length())
 		StopStateFX();
 }
-void IInteractiveMesh::CheckLinkedMeshFX(float BeginingFrame, float Endframe) // STUB: SHH 0x103bafe0 // When the mount name is empty, retail positions the effect at the world matrix of an IInstancePtr object (id at +0x2c of a frame local) instead of GetMount, on spawn and on the per-tick reposition; that local is not identified yet.
+void IInteractiveMesh::CheckLinkedMeshFX(float BeginingFrame, float Endframe) // FUNCTION: SHH 0x103bafe0
 {
 	float LowFrame = min(BeginingFrame, Endframe);
 	float HighFrame = max(BeginingFrame, Endframe);
-
 	for (unsigned int i = 0, numi = m_ddLinkedMeshFXState.Length(); i < numi; ++i)
 	{
+		TLinkedMeshMapEntry& ilm = m_dLinkedMeshMap[i];
 		for (unsigned int j = 0, numj = m_ddLinkedMeshFXState[i].Length(); j < numj; ++j)
 		{
-			TInteractivePlayState& playState = m_ddLinkedMeshFXState[i].At(j);
+			TInteractivePlayState& playState = m_ddLinkedMeshFXState[i][j];
 			int index = playState.m_index;
 			if (index < 0)
 				continue;
-			TInteractiveFX& fxInfo = m_dInternalLinkedMesh[i].m_pLinkedMesh->m_dFX[index];
-			if (fxInfo.m_frame >= LowFrame && fxInfo.m_frame <= HighFrame)
+			TInteractiveFX& iFX = m_dInternalLinkedMesh[i].m_pLinkedMesh->m_dFX[index];
+			if (iFX.m_frame >= LowFrame && iFX.m_frame <= HighFrame)
 			{
 				switch (playState.m_state)
 				{
 				case IMS_PLAY_NOTPLAYED:
 					playState.m_state = IMS_PLAY_PLAYED;
-					if (TGO::Rand(1.0f) > fxInfo.m_randomness)
+					if (TGO::Rand(1.0f) > iFX.m_randomness)
 						break;
 				case IMS_PLAY_INFINITE:
 					if (!playState.m_pFX)
 					{
-						playState.m_pFX = IFXHandleManager::SpawnTransientEffect(fxInfo.m_idsFXName);
+						playState.m_pFX = IFXHandleManager::SpawnTransientEffect(iFX.m_idsFXName);
 						if (playState.m_pFX)
 						{
-							TMatrix4 pos;
-							GetMount(fxInfo.m_idsMountName, pos);
-							playState.m_pFX->SetPosition(pos);
+							if (iFX.m_idsMountName.IsEmpty())
+								playState.m_pFX->SetPosition(ilm.m_pIMesh->Mtx_GetWorld());
+							else
+							{
+								TMatrix4 pos;
+								GetMount(iFX.m_idsMountName, pos);
+								playState.m_pFX->SetPosition(pos);
+							}
 							playState.m_pFX->ProcEvent(TFXEvent(PEM_TRIGGER));
 						}
 					}
@@ -10022,25 +10027,20 @@ void IInteractiveMesh::CheckLinkedMeshFX(float BeginingFrame, float Endframe) //
 					break;
 				}
 			}
-			if (playState.m_pFX && playState.m_pFX->IsActive())
+			if (playState.m_pFX)
 			{
-				TMatrix4 pos;
-				GetMount(fxInfo.m_idsMountName, pos);
-				playState.m_pFX->SetPosition(pos);
+				if (iFX.m_idsMountName.IsEmpty())
+					playState.m_pFX->SetPosition(ilm.m_pIMesh->Mtx_GetWorld());
+				else
+				{
+					TMatrix4 pos;
+					GetMount(iFX.m_idsMountName, pos);
+					playState.m_pFX->SetPosition(pos);
+				}
 			}
 		}
 	}
 }
-
-
-
-
-
-
-
-
-
-
 
 
 
