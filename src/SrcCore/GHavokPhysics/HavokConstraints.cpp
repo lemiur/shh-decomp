@@ -400,5 +400,7 @@ void hkVector4::setSub4(const hkVector4& a, const hkVector4& b) // FUNCTION: SHH
 // FUNCTION: SHH 0x10f86c50 ??$InstantiateHavokClass@VhkpStiffSpringConstraintData@@@factory@physics@@YAPAVhkpStiffSpringConstraintData@@XZ
 // FUNCTION: SHH 0x10f86d00 ??$InstantiateHavokClass@VhkpPrismaticConstraintData@@@factory@physics@@YAPAVhkpPrismaticConstraintData@@XZ
 // FUNCTION: SHH 0x10f86db0 ??$InstantiateHavokClass@VhkpBreakableConstraintData@@PAVhkpPrismaticConstraintData@@@factory@physics@@YAPAVhkpBreakableConstraintData@@AAPAVhkpPrismaticConstraintData@@@Z
+// FUNCTION: SHH 0x10f86e60 ??$InstantiateHavokClass@VhkpRagdollConstraintData@@@factory@physics@@YAPAVhkpRagdollConstraintData@@XZ
+template hkpRagdollConstraintData* physics::factory::InstantiateHavokClass<hkpRagdollConstraintData>();
 // FUNCTION: SHH 0x10f86f10 ??$InstantiateHavokClass@VhkpConstraintInstance@@PAVhkpRigidBody@@PAV2@PAVhkpConstraintData@@@factory@physics@@YAPAVhkpConstraintInstance@@AAPAVhkpRigidBody@@0AAPAVhkpConstraintData@@@Z
 // FUNCTION: SHH 0x10f86fe0 ??3hkpConstraintInstance@@SAXPAX@Z

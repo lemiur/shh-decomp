@@ -276,13 +276,58 @@ public:
 	float m_constantRecoveryVelocity; /* +0x020 */
 };
 
+struct hkpRagdollMotorConstraintAtom : public hkpConstraintAtom
+{
+	hkBool m_isEnabled; /* +0x002 */
+	short m_initializedOffset; /* +0x004 */
+	short m_previousTargetAnglesOffset; /* +0x006 */
+	hkMatrix3 m_targetFrameAinB; /* +0x010 */
+	hkpConstraintMotor* m_motors[3]; /* +0x040 */
+};
+
+struct hkpTwistLimitConstraintAtom : public hkpConstraintAtom
+{
+	unsigned char m_isEnabled; /* +0x002 */
+	unsigned char m_twistAxis; /* +0x003 */
+	unsigned char m_refAxis; /* +0x004 */
+	float m_minAngle; /* +0x008 */
+	float m_maxAngle; /* +0x00c */
+	float m_angularLimitsTauFactor; /* +0x010 */
+};
+
+struct hkpConeLimitConstraintAtom : public hkpConstraintAtom
+{
+	unsigned char m_isEnabled; /* +0x002 */
+	unsigned char m_twistAxisInA; /* +0x003 */
+	unsigned char m_refAxisInB; /* +0x004 */
+	unsigned char m_angleMeasurementMode; /* +0x005 */
+	unsigned char m_memOffsetToAngleOffset; /* +0x006 */
+	float m_minAngle; /* +0x008 */
+	float m_maxAngle; /* +0x00c */
+	float m_angularLimitsTauFactor; /* +0x010 */
+};
+
 class hkpRagdollConstraintData : public hkpConstraintData
 {
 public:
+	hkpRagdollConstraintData();
 	hkpConstraintMotor* getPlaneMotor() const;
 	hkpConstraintMotor* getConeMotor() const;
 	hkpConstraintMotor* getTwistMotor() const;
-};
+
+	struct Atoms
+	{
+		hkpSetLocalTransformsConstraintAtom m_transforms; /* +0x000 */
+		hkpRagdollMotorConstraintAtom m_ragdollMotors; /* +0x090 */
+		hkpAngFrictionConstraintAtom m_angFriction; /* +0x0e0 */
+		hkpTwistLimitConstraintAtom m_twistLimit; /* +0x0ec */
+		hkpConeLimitConstraintAtom m_coneLimit; /* +0x100 */
+		hkpConeLimitConstraintAtom m_planesLimit; /* +0x114 */
+		hkpBallSocketConstraintAtom m_ballSocket; /* +0x128 */
+	};
+
+	Atoms m_atoms; /* +0x010 */
+}; // sizeof 0x140
 
 class hkpBallAndSocketConstraintData : public hkpConstraintData
 {
