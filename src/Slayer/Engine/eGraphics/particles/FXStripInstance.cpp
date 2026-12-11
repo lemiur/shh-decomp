@@ -460,7 +460,7 @@ void TFXStripInstance::RecordSegment(const TFXStripSegment& curSeg, const TFXStr
 
 
 
-void TFXStripInstance::RenderStrip(const TVector& cameraPos) // STUB: SHH 0x1100bb60 // Retail reads the last segment through an inline TCircularArray::Last() (iterator(this, _PrevIndex(m_tail))) that StdList.h lacks, and calls iterator::GetNext out of line.
+void TFXStripInstance::RenderStrip(const TVector& cameraPos) // STUB: SHH 0x1100bb60 // Retail reads the last segment through an inline TCircularArray::Last() (iterator(this, _PrevIndex(m_tail))) that StdList.h lacks and copies the direction with Normal(); with both, only the out-of-line GetNext differs.
 {
 	if (m_segList.GetSize() < 2)
 		return;
@@ -481,8 +481,8 @@ void TFXStripInstance::RenderStrip(const TVector& cameraPos) // STUB: SHH 0x1100
 
 	TVector dirtyDir = m_segList.End().GetPrev()->m_tip - m_segList.Begin()->m_tip;
 	buildData.m_dirtyLen = dirtyDir.Length();
-	buildData.m_dirtyDir = dirtyDir.Normal();
-
+	dirtyDir.Normalize();
+	buildData.m_dirtyDir = dirtyDir;
 	buildData.m_texLength = m_StripTemplate->m_texLength.Result();
 	buildData.m_camPos = cameraPos;
 	buildData.m_uvOffset = uvOffset;
