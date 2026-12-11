@@ -353,57 +353,57 @@ void TFXParticleInstance::FreeParticles() // FUNCTION: SHH 0x10ffead0
 
 
 }
-
-TRGB TFXParticleInstance::CalcColor(float fColorPosition) // STUB: SHH 0x110098a0 // The reduced frame gap still places two color-table intermediates four bytes too high.
+static inline void SplitTablePosition(float position, int count, int& index, float& portion) { float scaled = position * (count - 1); index = static_cast<int>(scaled); portion = scaled - index; } // Inferred helper: its name and home are unknown, the retail and X360 builds both expand it.
+TRGB TFXParticleInstance::CalcColor(float fColorPosition) // FUNCTION: SHH 0x110098a0
 {
-	TRGB resultColor;
-	TResource<TFXParticleTemplate>& pTemplateResource = reinterpret_cast<TResource<TFXParticleTemplate>&>(GetTemplate());
-	TFXParticleCreationParams* pCreateParams = &pTemplateResource->m_CreationParams;
-	int nColorTableCount = pCreateParams->m_ColorTableCount;
-	float fTablePosition = fColorPosition * static_cast<float>(nColorTableCount - 1);
-	int nColorIndex = static_cast<int>(fTablePosition);
-	float tColorPortion = fTablePosition - static_cast<float>(nColorIndex);
-	int tColorIndexNext = nColorIndex + 1;
+	TRGB cReturn;
+	int tColorIndex;
+	float tColorPortion;
+	int tColorIndexNext;
 
-	if (tColorIndexNext >= pCreateParams->m_ColorTableCount || tColorPortion < 0.01f)
+	TResource<TFXParticleTemplate>& pTemplate = reinterpret_cast<TResource<TFXParticleTemplate>&>(GetTemplate());
+
+	TFXParticleCreationParams* pCreator = &pTemplate->m_CreationParams;
+
+	SplitTablePosition(fColorPosition, pCreator->m_ColorTableCount, tColorIndex, tColorPortion);
+
+	tColorIndexNext = tColorIndex + 1;
+
+	if (tColorIndexNext >= pCreator->m_ColorTableCount || tColorPortion < 0.01f)
 	{
-		return TRGB(
-			static_cast<float>(pCreateParams->m_ColorTable[nColorIndex].r),
-			static_cast<float>(pCreateParams->m_ColorTable[nColorIndex].g),
-			static_cast<float>(pCreateParams->m_ColorTable[nColorIndex].b));
+		return TRGB(static_cast<float>(pCreator->m_ColorTable[tColorIndex].r), static_cast<float>(pCreator->m_ColorTable[tColorIndex].g), static_cast<float>(pCreator->m_ColorTable[tColorIndex].b));
 	}
 
 	float tInvColorPortion = 1.0f - tColorPortion;
-	resultColor.r = pCreateParams->m_ColorTable[nColorIndex].r * tInvColorPortion + pCreateParams->m_ColorTable[tColorIndexNext].r * tColorPortion;
-	resultColor.g = pCreateParams->m_ColorTable[nColorIndex].g * tInvColorPortion + pCreateParams->m_ColorTable[tColorIndexNext].g * tColorPortion;
-	resultColor.b = pCreateParams->m_ColorTable[nColorIndex].b * tInvColorPortion + pCreateParams->m_ColorTable[tColorIndexNext].b * tColorPortion;
-	return resultColor;
 
+	cReturn.r = pCreator->m_ColorTable[tColorIndex].r * tInvColorPortion + pCreator->m_ColorTable[tColorIndexNext].r * tColorPortion;
+	cReturn.g = pCreator->m_ColorTable[tColorIndex].g * tInvColorPortion + pCreator->m_ColorTable[tColorIndexNext].g * tColorPortion;
+	cReturn.b = pCreator->m_ColorTable[tColorIndex].b * tInvColorPortion + pCreator->m_ColorTable[tColorIndexNext].b * tColorPortion;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return cReturn;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void TFXParticleInstance::ChangeState(unsigned char aState, float fTimeToChange) // FUNCTION: SHH 0x10ffebd0
 {
