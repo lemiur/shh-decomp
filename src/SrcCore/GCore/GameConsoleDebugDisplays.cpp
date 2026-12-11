@@ -4513,7 +4513,7 @@ void TConsoleDebugDisplayReaction::DrawDebugInfo(const TRectangle& rcArea, const
 		vOffset.y += vTextExtent.y;
 	}
 }
-void TConsoleDebugInput::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // STUB: SHH 0x10171f40 // GetInputFrame needs its original inline definition in CommandManager.h.
+void TConsoleDebugInput::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // STUB: SHH 0x10171f40 // Instructions exact; inner-loop local slots swap in pairs (row-loop column/frame, header-loop locals): rename to retail hash order.
 {
 
 
@@ -4623,7 +4623,7 @@ void TConsoleDebugInput::DrawDebugInfo(const TRectangle& rcArea, const TVector2&
 			sprintf(buff2, "%4d", i + firstFrame);
 			strcat(buff, buff2);
 		}
-		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, buff, vOffset, TColor(0, 0, 0, 0), DBGALIGN_LEFT);
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, buff, vOffset, TColor(255, 255, 255, 0), DBGALIGN_LEFT);
 
 		int frame = 0;
 		TInputStream::TStickState* pStick = NULL;
@@ -4650,7 +4650,7 @@ void TConsoleDebugInput::DrawDebugInfo(const TRectangle& rcArea, const TVector2&
 			else
 				sprintf(buff2, "%4.1f", 0.0);
 			int size = StrLen(buff2);
-			if (column + size > sizeof(buff) - 1)
+			if (column + size > 255)
 				break;
 			StrCat(buff + column, buff2);
 			column += size;
@@ -4689,7 +4689,7 @@ void TConsoleDebugInput::DrawDebugInfo(const TRectangle& rcArea, const TVector2&
 			else
 				sprintf(buff2, "%4.0f", 0.0);
 			int size = StrLen(buff2);
-			if (column + size > sizeof(buff) - 1)
+			if (column + size > 255)
 				break;
 			StrCat(buff + column, buff2);
 			column += size;
@@ -4748,43 +4748,43 @@ void TConsoleDebugInput::DrawDebugInfo(const TRectangle& rcArea, const TVector2&
 
 
 
+	{
+		unsigned int stickTaps = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->StickTaps(
+			IEngine()->pDynamicParams->inputstream, 0.0f, 45.0f, 1, 60, 10, 59, false, false, 0);
+		sprintf(buff, "stick taps: %d", stickTaps);
+		vOffset.y += vTextExtent.y;
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, buff, vOffset, TColor(255, 255, 255, 0), DBGALIGN_LEFT);
 
-	unsigned int stickTaps = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->StickTaps(
-		IEngine()->pDynamicParams->inputstream, 0.0f, 45.0f, 1, 60, 10, 59, false, false, 0);
-	sprintf(buff, "stick taps: %d", stickTaps);
+		unsigned int punchTaps = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->CommandTaps(
+			IEngine()->pDynamicParams->inputstream, 4, 1, 1, 59, false, 0);
+		sprintf(buff, "punch taps: %d", punchTaps);
+		vOffset.y += vTextExtent.y;
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, buff, vOffset, TColor(255, 255, 255, 0), DBGALIGN_LEFT);
+	}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 	vOffset.y += vTextExtent.y;
-	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, buff, vOffset, TColor(255, 255, 255, 0), DBGALIGN_LEFT);
-
-	unsigned int punchTaps = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->CommandTaps(
-		IEngine()->pDynamicParams->inputstream, 4, 1, 1, 59, false, 0);
-	sprintf(buff, "punch taps: %d", punchTaps);
-	vOffset.y += vTextExtent.y;
-	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, buff, vOffset, TColor(255, 255, 255, 0), DBGALIGN_LEFT);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 	for (int row = 0; row < 1; row++)
 	{
 		int firstFrame = row * 15;
@@ -4797,8 +4797,8 @@ void TConsoleDebugInput::DrawDebugInfo(const TRectangle& rcArea, const TVector2&
 			sprintf(buff2, "%4d", i + firstFrame);
 			strcat(buff, buff2);
 		}
-		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, buff, vOffset, TColor(0, 0, 0, 0), DBGALIGN_LEFT);
-		int frame;
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, buff, vOffset, TColor(255, 255, 255, 0), DBGALIGN_LEFT);
+		int frame = 0;
 		bool hasInput;
 
 		frame = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetInputFrame();
@@ -4820,7 +4820,7 @@ void TConsoleDebugInput::DrawDebugInfo(const TRectangle& rcArea, const TVector2&
 			else
 				sprintf(buff2, "%5.2f", 0.0);
 			int size = StrLen(buff2);
-			if (column + size > sizeof(buff) - 1)
+			if (column + size > 255)
 				break;
 			StrCat(buff + column, buff2);
 			column += size;
@@ -4853,7 +4853,7 @@ void TConsoleDebugInput::DrawDebugInfo(const TRectangle& rcArea, const TVector2&
 			else
 				sprintf(buff2, "%5.2f", 0.0);
 			int size = StrLen(buff2);
-			if (column + size > sizeof(buff) - 1)
+			if (column + size > 255)
 				break;
 			StrCat(buff + column, buff2);
 			column += size;
