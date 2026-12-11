@@ -352,7 +352,7 @@ struct TInGameSequenceEditorBaseGroup : public TInteractiveConsoleDebugDisplay
 	RTTI_DECLARE_NO_ID(TInGameSequenceEditorBaseGroup, TInteractiveConsoleDebugDisplay)
 	void CreateError(const TString& errorString, bool bFatalError); // scriptsequenceeditor.cpp:3059
 	virtual void SetFocus(bool bFocus); // override, scriptsequenceeditor.cpp:3085
-protected: friend struct TInGameSequenceEditorEventElement;
+protected: friend struct TInGameSequenceEditorEventElement; friend struct TInGameSequenceEditor;
 	TI_C_D_D_CommandList m_toggleCommand; /* +0x0AC */
 	void SetEditing(bool bEditing); // scriptsequenceeditor.cpp:3039
 	bool Toggled(); // scriptsequenceeditor.cpp:3034
@@ -424,7 +424,7 @@ struct TInGameSequenceEditorEventElement : public TI_C_D_D_ElementGroup
 	virtual void Tick(); // override, scriptsequenceeditor.cpp:2183
 	static bool FilterByTick(TI_C_D_D_Element* pElement, const TString& tickString); // scriptsequenceeditor.cpp:2215
 	static int SortElementsByTick(TI_C_D_D_Element* const* e1, TI_C_D_D_Element* const* e2); // scriptsequenceeditor.cpp:2222
-protected:
+protected: friend struct TInGameSequenceEditor;
 	TTimeScrubberSequenceEventBase* m_pEvent; /* +0x1F0 */
 }; // sizeof 0x1F4
 

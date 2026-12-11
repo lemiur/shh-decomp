@@ -275,7 +275,7 @@ public: TSequence* GetPrimarySequence() const { return m_sequences[0]; }
 
 	float GetSequenceTime(int slot) const { return m_frameManagers[slot].GetTime(); }
 	float GetSequenceLength(int slot) const { return m_frameManagers[slot].GetDuration(); } float GetTweenElapsed(int slot) const { return m_frameManagers[slot].GetTween(); } float GetTweenLength(int slot) const { return m_frameManagers[slot].GetTweenLength(); }
-	int GetSequenceTick(int slot) const { return (int)m_frameManagers[slot].GetFrame(); }
+	int GetSequenceTick(int slot) const { return (int)m_frameManagers[slot].GetFrame(); } float GetSequenceSpeed(int slot) const { return m_frameManagers[slot].GetSpeed(); }
 	int Anim_GetFirstFrame(int slot);
 	int Anim_GetLastFrame(int slot);
 	int GetAnimationLastFrame(int seqIndex);
