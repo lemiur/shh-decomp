@@ -91,16 +91,16 @@ TRndTextureOperator* TRndTextureOperator_RenderImmToTexture::CreateInstance() co
 
 
 
-void TRndTextureOperator_RenderImmToTexture::Execute() // STUB: SHH 0x11075ed0
+void TRndTextureOperator_RenderImmToTexture::Execute() // STUB: SHH 0x11075ed0 // Instructions agree; frame 0xfc against 0xdc: the declined SetTexture/SetSamplerState/state-setter inlines reserve 32 more bytes than in retail.
 {
-	TRndTexture* pResultRenderTarget = m_blitInfo.PtrResultTexture->GetTexture();
-	TRndTexture* pSourceReadTexture = m_blitInfo.PtrSourceTexture->GetTexture();
+	TRndTexture* pRenderTarget = m_blitInfo.PtrResultTexture->GetTexture();
+	TRndTexture* pDestTexture = m_blitInfo.PtrSourceTexture->GetTexture();
 	TRndTexture* pDiffuseTexture = m_blitInfo.PtrDiffuseTexture->GetTexture();
 
 	if (m_blitInfo.AlphaMaskBlit)
-		TRndTextureOperator_BlendBlit::CopyBufferAlphaMask(pSourceReadTexture, pResultRenderTarget, m_blitInfo.SourceReadMask, m_blitInfo.ResultRenderWriteMask);
+		TRndTextureOperator_BlendBlit::CopyBufferAlphaMask(pDestTexture, pRenderTarget, m_blitInfo.SourceReadMask, m_blitInfo.ResultRenderWriteMask);
 	else
-		TRndVFX::CopyBuffer(pSourceReadTexture, pResultRenderTarget, 0, 0, 0);
+		TRndVFX::CopyBuffer(pDestTexture, pRenderTarget, 0, 0, 0);
 
 	TRndCameraState::PushCurrent((TRndCameraBase*)m_blitInfo.PtrCamera);
 	TRndCameraState::BeginContext(0, false);
@@ -115,7 +115,7 @@ void TRndTextureOperator_RenderImmToTexture::Execute() // STUB: SHH 0x11075ed0
 		TRndDriver::SetSamplerState(1, RND_SMP_MIPFILTER, D3DTEXF_NONE);
 	}
 
-	TRndDriver::SetTexture(0, pSourceReadTexture);
+	TRndDriver::SetTexture(0, pDestTexture);
 	TRndDriver::SetSamplerState(0, RND_SMP_ADDRESSU, D3DTADDRESS_WRAP);
 	TRndDriver::SetSamplerState(0, RND_SMP_ADDRESSV, D3DTADDRESS_WRAP);
 	TRndDriver::SetSamplerState(0, RND_SMP_MAGFILTER, D3DTEXF_POINT);
@@ -134,9 +134,9 @@ void TRndTextureOperator_RenderImmToTexture::Execute() // STUB: SHH 0x11075ed0
 
 	TRndDriver::SetPixelShaderConstant(104, &m_blitInfo.BlendAmount, 0, 1, 1);
 	TRndDriver::SetPixelShaderConstant(109, &m_blitInfo.BlitColor.r, 0, 1, 1);
-	TRndDriver::SetPixelShaderVPOSToUVScaleConstant(110, pResultRenderTarget->Height(), pResultRenderTarget->Width(), pResultRenderTarget->Height());
+	TRndDriver::SetPixelShaderVPOSToUVScaleConstant(110, pRenderTarget->Height(), pRenderTarget->Width(), pRenderTarget->Height());
 
-	TRndCameraState::SetRenderTarget(TRndFrameBuffer(pResultRenderTarget, true), true);
+	TRndCameraState::SetRenderTarget(pRenderTarget, true);
 
 	TRndDriver::BlendEnable_Set(false);
 	TRndDriver::AlphaTestEnable_Set(false);
