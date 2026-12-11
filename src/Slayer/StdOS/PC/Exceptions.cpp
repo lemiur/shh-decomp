@@ -41,8 +41,8 @@ long GetFuncIndex(unsigned int section, unsigned int offset, unsigned int dllInd
 long GetFuncIndex(unsigned long address);
 void LoadMapFile(char* filename);
 void ImagehlpStackWalk(CONTEXT* context);
-
-
+extern "C" void* _ReturnAddress(); // <intrin.h>
+#pragma intrinsic(_ReturnAddress)
 char* GetExceptionName(unsigned int Code) // FUNCTION: SHH 0x10c0c820
 {
 	switch (Code)
@@ -1510,37 +1510,37 @@ long WINAPI SlayerExceptionHandler(EXCEPTION_POINTERS* ExceptionInfo) // FUNCTIO
 	return EXCEPTION_CONTINUE_SEARCH;
 }
 
-void TestExceptionHandler() // STUB: SHH 0x10c0fa10 // Retail reads the caller's x86 register state directly, while this body uses RtlCaptureContext.
+void TestExceptionHandler() // FUNCTION: SHH 0x10c0fa10 // MATCH-PENDING: R18, original inline __asm reading esp and ebp; retail writes through ctx without setting it
 {
 	EXCEPTION_RECORD* record = new EXCEPTION_RECORD;
-	CONTEXT context;
-	RtlCaptureContext(&context);
+	DWORD callSite = reinterpret_cast<DWORD>(_ReturnAddress());
+	DWORD faultAddress = callSite;
+	DWORD savedEsp;
+	DWORD savedEbp;
+	__asm mov savedEsp, esp
+	__asm mov savedEbp, ebp
+	CONTEXT* ctx;
+	record->ExceptionAddress = reinterpret_cast<void*>(callSite);
 	record->ExceptionCode = EXCEPTION_ACCESS_VIOLATION;
 	record->ExceptionFlags = 0;
-	record->ExceptionAddress = reinterpret_cast<void*>(context.Eip);
-	_except_handler(record, record->ExceptionAddress, &context, 0);
+	ctx->Ebp = savedEbp;
+	ctx->Eip = reinterpret_cast<DWORD>(record->ExceptionAddress);
+	ctx->Esp = savedEsp;
+	_except_handler(record, record->ExceptionAddress, ctx, 0);
 	delete record;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
