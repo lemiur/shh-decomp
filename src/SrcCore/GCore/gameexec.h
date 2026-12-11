@@ -224,7 +224,7 @@ struct TSpecialFXXMLPreCacher
 bool L_HoldingControl();
 bool L_HoldingShift();
 bool L_HoldingAlt();
-
+bool L_QueryInputDebugMode(ICharacter* pCharacter);
 struct TProfilePoly
 {
 	int nVertexBuffer;

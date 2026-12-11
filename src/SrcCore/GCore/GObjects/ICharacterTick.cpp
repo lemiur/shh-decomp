@@ -17,6 +17,15 @@
 enum { CHARRUNMODE_CINEMATIC = 3 }; // Named by the TickCinematic assert text; the other run modes are not named in the evidence.
 
 static inline TEInterface* IEngine() { return IStandard->base.pIF; }
+#include "ICharacterProfile.h"
+#include "StdTimer.h"
+#include "CharacterInventory.h"
+#include "TNavMeshOccupier.h"
+#include "../../GHavokPhysics/HavokCollisionSystem.h"
+#include "../../GHavokPhysics/HavokCharacterPhysics.h"
+inline TActiveProfilerGuard::TActiveProfilerGuard(ICharacter* pCharacter, EActiveCharacterProfiler type) { m_pCharacter = pCharacter; m_type = type; m_pCharacter->m_profile->Begin(m_type); }
+inline TActiveProfilerGuard::~TActiveProfilerGuard() { m_pCharacter->m_profile->End(m_type); }
+#include "../gameexec.h"
 
 
 
@@ -27,82 +36,73 @@ static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 
 
 
-bool ICharacter::CharRequiresFixedTick() // FUNCTION: SHH 0x1057f800
-{
-	if (m_pPhysicsControl && m_pPhysicsControl->RequiresFixedTick())
-		return true;
-	return false;
-}
 
-bool ICharacter::IsGrowingBoundActive() // FUNCTION: SHH 0x1057fff0
-{
-	return m_growingBound > -1 && m_growingBoundSet > -1;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 bool IsQuatNotIdentity(const TQuat& q) // FUNCTION: SHH 0x1057eed0
 {
 	return q.x != 0.0 || q.y != 0.0 || q.z != 0.0;
 }
 
-int ICharacter::CreateGrowingBoundSet(float extraRadius, float extraHeight, int numBounds, float YOffset) // FUNCTION: SHH 0x1057ff70
-{
-	return CreateGrowingBoundSet(GetPrimaryBoundRadius(), GetPrimaryBoundRadius() + extraRadius,
-		GetPrimaryBoundHeight(), GetPrimaryBoundHeight() + extraHeight, numBounds, YOffset);
-}
 
-void ICharacter::TickDeath(float deltaTime) // FUNCTION: SHH 0x10582970
-{
-	if (m_isDeathInitiated)
-	{
-		m_timeSinceDeathInitiated += deltaTime;
-		if (m_delayDestroy != -1.0 && m_timeSinceDeathInitiated > m_delayDestroy &&
-			m_timeSinceDeathInitiated - deltaTime <= m_delayDestroy)
-			Event_InitiateDeathFade();
-	}
-}
 
-void ICharacter::TickDelayedScripts(float deltaTime) // FUNCTION: SHH 0x10582a20
+
+
+
+
+bool ICharacter::GetAnimTickMovement(float dt, TVector& translation, TRotation& rotation) // FUNCTION: SHH 0x1057ef30
 {
-	for (int i = 0; i < m_dDelayedScripts.Length(); ++i)
+	TQuat Q(false);
+	TVector T;
+	TMatrix4 charmat;
+	charmat = Mtx_GetWorld();
+	m_pMesh->ComputeAccumulatedMatrixDelta(Q, T, charmat, dt, m_animTranslationOnlyScalingFactor);
+
+	if (pScriptData->flags & 0x10000)
+		T.x = 0.0f;
+	if (pScriptData->flags & 0x20000)
+		T.y = 0.0f;
+	if (pScriptData->flags & 0x40000)
+		T.z = 0.0f;
+	const TMatrix3* pMat = charmat.Get_Matrix3();
+	Matrix3Transform(&translation, pMat, &T);
+
+	if (IsQuatNotIdentity(Q))
 	{
-		m_dDelayedScripts[i].m_delayTime -= deltaTime;
-		if (m_dDelayedScripts[i].m_delayTime <= 0.0)
+		rotation.Set(Q);
+		if (Q.y < 0.0)
 		{
-			ExecuteScript(m_dDelayedScripts.At(i).m_ScriptName, 0.0f, 0);
-			m_dDelayedScripts.Remove(i--);
+			rotation.axis *= -1.0f;
+			rotation.angle *= -1.0;
 		}
 	}
-}
-
-void ICharacter::TickDialog() // FUNCTION: SHH 0x10582b00
-{
-	if (DLG.m_bufferTicks > 0 && !DLG.m_bufferDialog.IsEmpty())
+	else
 	{
-		DLG.m_bufferTicks--;
-		if (DLG.m_bufferTicks <= 0)
-		{
-			PlayDialogLine(*DLG.m_bufferDialog, 0, false, false, 0);
-			DLG.m_bufferDialog = "";
-			DLG.m_bufferTicks = 0;
-		}
+		rotation.axis.x = 0.0f;
+		rotation.axis.y = 1.0f;
+		rotation.axis.z = 0.0f;
+		rotation.angle = 0.0f;
 	}
-
-	if (DLG.m_lastHitClearTicks > 0)
-	{
-		DLG.m_lastHitClearTicks--;
-		if (DLG.m_lastHitClearTicks <= 0)
-		{
-			DLG.m_lastHitClearTicks = 0;
-			DLG.m_lastAttackItemHit = 0;
-		}
-	}
+	return true;
 }
-
-
-
-
-
-
 
 
 
@@ -292,12 +292,12 @@ void ICharacter::TickCinematic(const TGTickParams& params) // FUNCTION: SHH 0x10
 
 
 
-
-
-
-
-
-
+bool ICharacter::CharRequiresFixedTick() // FUNCTION: SHH 0x1057f800
+{
+	if (m_pPhysicsControl && m_pPhysicsControl->RequiresFixedTick())
+		return true;
+	return false;
+}
 
 
 
@@ -384,116 +384,6 @@ bool ICharacter::TickCheckForEarlyExit(const TGTickParams& params) // FUNCTION: 
 
 	return false;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-bool ICharacter::EnableGrowingBound(bool bEnable, int boundSet, float speed) // FUNCTION: SHH 0x10580110
-{
-	if (boundSet >= m_ddGrowingBound.Length() || boundSet < 0)
-		return false;
-
-	if (m_ddGrowingBound[boundSet].Length() == 0)
-		return false;
-
-	if (speed <= 0.0)
-		return false;
-
-	m_growingBoundTime = 0.0f;
-	m_growingBoundSet = -1;
-	m_growingBound = -1;
-
-	for (unsigned int i = 0, num = m_ddGrowingBound.Length(); i < num; ++i)
-	{
-		for (unsigned int j = 0, numBounds = m_ddGrowingBound[i].Length(); j < numBounds; ++j)
-		{
-			if (BoundInWorld(m_ddGrowingBound[i][j]))
-				RemoveBoundFromWorld(m_ddGrowingBound[i][j]);
-		}
-	}
-
-	if (!bEnable)
-		return true;
-
-	m_growingBoundSet = boundSet;
-	m_growingBound = 0;
-	m_growingBoundTimer = 0.0f;
-	m_growingBoundTime = speed / m_ddGrowingBound[m_growingBoundSet].Length();
-	return true;
-}
-
-
-
-
-
-
-float ICharacter::GetGrowingBoundRadius() // FUNCTION: SHH 0x10580030
-{
-	if (m_growingBound > -1 && m_growingBoundSet > -1 &&
-		m_growingBoundSet < m_ddGrowingBound.Length())
-	{
-		if (m_growingBound < m_ddGrowingBound[m_growingBoundSet].Length())
-			return GetBoundRadius(m_ddGrowingBound[m_growingBoundSet][m_growingBound]);
-	}
-	return 0.0f;
-}
-
-bool ICharacter::GetAnimTickMovement(float dt, TVector& translation, TRotation& rotation) // FUNCTION: SHH 0x1057ef30
-{
-	TQuat Q(false);
-	TVector T;
-	TMatrix4 charmat;
-	charmat = Mtx_GetWorld();
-	m_pMesh->ComputeAccumulatedMatrixDelta(Q, T, charmat, dt, m_animTranslationOnlyScalingFactor);
-
-	if (pScriptData->flags & 0x10000)
-		T.x = 0.0f;
-	if (pScriptData->flags & 0x20000)
-		T.y = 0.0f;
-	if (pScriptData->flags & 0x40000)
-		T.z = 0.0f;
-	const TMatrix3* pMat = charmat.Get_Matrix3();
-	Matrix3Transform(&translation, pMat, &T);
-
-	if (IsQuatNotIdentity(Q))
-	{
-		rotation.Set(Q);
-		if (Q.y < 0.0)
-		{
-			rotation.axis *= -1.0f;
-			rotation.angle *= -1.0;
-		}
-	}
-	else
-	{
-		rotation.axis.x = 0.0f;
-		rotation.axis.y = 1.0f;
-		rotation.axis.z = 0.0f;
-		rotation.angle = 0.0f;
-	}
-	return true;
-}
-
 int ICharacter::CreateGrowingBoundSet(float innerRadius, float outerRadius, float innerHeight, float outerHeight, int numBounds, float YOffset) // FUNCTION: SHH 0x1057fb20
 {
 	innerRadius = (innerRadius < 0.0) ? -innerRadius : innerRadius;
@@ -537,6 +427,68 @@ int ICharacter::CreateGrowingBoundSet(float innerRadius, float outerRadius, floa
 		dBounds.Add(CreateBoundToOffsetCharacterProxyBoundCapsule(true, rad, BottomEndPoint, UpperEndPoint, TVector::ZERO));
 	}
 	return m_ddGrowingBound.Length() - 1;
+}
+
+
+
+
+
+
+
+int ICharacter::CreateGrowingBoundSet(float extraRadius, float extraHeight, int numBounds, float YOffset) // FUNCTION: SHH 0x1057ff70
+{
+	return CreateGrowingBoundSet(GetPrimaryBoundRadius(), GetPrimaryBoundRadius() + extraRadius,
+		GetPrimaryBoundHeight(), GetPrimaryBoundHeight() + extraHeight, numBounds, YOffset);
+}
+bool ICharacter::IsGrowingBoundActive() // FUNCTION: SHH 0x1057fff0
+{
+	return m_growingBound > -1 && m_growingBoundSet > -1;
+}
+
+float ICharacter::GetGrowingBoundRadius() // FUNCTION: SHH 0x10580030
+{
+	if (m_growingBound > -1 && m_growingBoundSet > -1 &&
+		m_growingBoundSet < m_ddGrowingBound.Length())
+	{
+		if (m_growingBound < m_ddGrowingBound[m_growingBoundSet].Length())
+			return GetBoundRadius(m_ddGrowingBound[m_growingBoundSet][m_growingBound]);
+	}
+	return 0.0f;
+}
+
+
+bool ICharacter::EnableGrowingBound(bool bEnable, int boundSet, float speed) // FUNCTION: SHH 0x10580110
+{
+	if (boundSet >= m_ddGrowingBound.Length() || boundSet < 0)
+		return false;
+
+	if (m_ddGrowingBound[boundSet].Length() == 0)
+		return false;
+
+	if (speed <= 0.0)
+		return false;
+
+	m_growingBoundTime = 0.0f;
+	m_growingBoundSet = -1;
+	m_growingBound = -1;
+
+	for (unsigned int i = 0, num = m_ddGrowingBound.Length(); i < num; ++i)
+	{
+		for (unsigned int j = 0, numBounds = m_ddGrowingBound[i].Length(); j < numBounds; ++j)
+		{
+			if (BoundInWorld(m_ddGrowingBound[i][j]))
+				RemoveBoundFromWorld(m_ddGrowingBound[i][j]);
+		}
+	}
+
+	if (!bEnable)
+		return true;
+
+	m_growingBoundSet = boundSet;
+	m_growingBound = 0;
+	m_growingBoundTimer = 0.0f;
+	m_growingBoundTime = speed / m_ddGrowingBound[m_growingBoundSet].Length();
+	return true;
 }
 
 void ICharacter::TickGrowingBounds(float elapsed) // FUNCTION: SHH 0x10580320
@@ -588,41 +540,110 @@ void ICharacter::TickGrowingBounds(float elapsed) // FUNCTION: SHH 0x10580320
 
 
 
+void ICharacter::Tick(const TGTickParams& params) // STUB: SHH 0x105807f0 // Code-exact except one register rotation from line 659 to 670: retail has a code-free statement (a disabled block; `if (0) {}` on line 658 reproduces it) after TickScript.
+{
+	TScopeTimer st_ICharacterTick(__FILE__, __LINE__, "ICharacterTick");
 
+	if (TGO::InTimeFreezeMode() && 0.0f == params.elapsed)
+		return;
 
+	TickGrowingBounds(params.elapsed);
 
+	if (IsHordeManaged())
+	{
+		return;
+	}
 
 
 
+	EnablePhysicsDebugMode(L_QueryInputDebugMode(this) && !IStandard->base.pIF->lpConsole->GetActive());
 
 
+	if (m_bInvincible)
+		m_health.current = m_health.max;
 
+	TActiveProfilerGuard tmp_activeProfilerObj(this, ACTIVEPROF_TICK);
 
+	ASSERTMSG((GetVelocity()).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", GetVelocity().x, GetVelocity().y, GetVelocity().z, __LINE__, __FILE__));
 
+	m_parentMovement.Zero();
 
+	m_firstFixedTickPassTimeElapse = params.elapsed;
 
+	HackTickInitCalls(params);
 
 
 
 
+	if (m_deathCountdown > 0.0f && !m_pInteractiveMesh)
+	{
+		m_deathCountdown -= params.elapsed;
+		if (m_deathCountdown <= 0.0f)
+		{
+			m_delayDestroy = 0.0f;
+			m_health.current = 0.0f;
+			m_deathCountdown = 0.0f;
+		}
+	}
 
 
 
 
 
 
+	if (m_nIdleTransitionCountdown)
+	{
+		m_nIdleTransitionCountdown--;
+		if (m_nIdleTransitionCountdown <= 0)
+		{
+			m_nIdleTransitionCountdown = 0;
 
+			TriggerToSequence(m_script->GetDefaultSequence(), 0.0f, 0, false, 1.0f);
+		}
+	}
 
 
+	if (m_pInteractiveMesh && m_health.current <= 0.0f)
+	{
+		m_deathCountdown = 2.0f;
+		m_health.current = 1.0f;
 
+		if (m_physicsRep && m_physicsRep->GetCharacterProxy())
+			m_physicsRep->GetCharacterProxy()->SetEnabled(false);
+	}
 
+	if (!m_notifiedKillerOfDeath && m_health.current <= 0.0f && !m_pInteractiveMesh)
+	{
 
 
+		TGDamage dmg;
+		TEventParams_InitiateDeath death;
+		death.m_delayTime = 0.0f;
+		death.m_disallow = false;
+		death.m_pDamage = &dmg;
+		Event_InitiateDeath(death);
+		m_notifiedKillerOfDeath = true;
+	}
 
+	if (TickCheckForEarlyExit(params))
+	{
+		ASSERTMSG((GetVelocity()).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", GetVelocity().x, GetVelocity().y, GetVelocity().z, __LINE__, __FILE__));
+		return;
+	}
 
+	TickDelayedScripts(params.elapsed);
 
+	if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+	{
+		Log(TString(""));
+		Log(TString("*** ------------------- %s ( %s ) -------------------- ***", GetScriptName(), AI() ? "AI" : "Player"));
+		Log(TString(""));
+	}
 
+	if (m_pNavMeshBlocker)
+		m_pNavMeshBlocker->ManagedTick(this);
 
+	TickScript(params);
 
 
 
@@ -635,11 +656,19 @@ void ICharacter::TickGrowingBounds(float elapsed) // FUNCTION: SHH 0x10580320
 
 
 
+	if (Mtx_GetPosition().y < -25000.0f)
+	{
+		Warning(WARNING_Programming, TString("Character %s of type %s, mesh %s, id %d seems to have fallen outside the world!", m_instanceName.ToString().GetBufPtr(), GetScriptName(), m_meshSpec.m_file.GetFile(REMOVE_EXT), id));
+		TGO::Object_Delete(this);
+	}
 
 
 
 
+	ASSERT(!Disabled());
 
+	if (Inventory())
+		Inventory()->Tick(params.elapsed);
 
 
 
@@ -650,22 +679,48 @@ void ICharacter::TickGrowingBounds(float elapsed) // FUNCTION: SHH 0x10580320
 
 
 
+	IObject::Tick(params);
 
+	ResetPhysics(params);
 
 
 
 
+	TVector animTranslation = pScriptData->physical.lastMotion;
+	pScriptData->physical.queuedMotion += animTranslation;
 
+	ASSERTMSG((GetVelocity()).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", GetVelocity().x, GetVelocity().y, GetVelocity().z, __LINE__, __FILE__));
+	HandleCharacterBumping(params.elapsed);
 
+	TTimerManager::PushTimer(__FILE__, __LINE__, "TickPhysicsController");
+	if (m_pPhysicsControl)
+		TickPhysicsController(params.elapsed);
+	TTimerManager::PopTimer(__FILE__, __LINE__);
 
 
+	TTimerManager::PushTimer(__FILE__, __LINE__, "MiscPhysics");
+	TickPhysics(params);
+	TTimerManager::PopTimer(__FILE__, __LINE__);
 
+	TickDialog();
 
+	AnimateHead(params.elapsed);
 
+	TickDeath(params.elapsed);
 
 
 
+	if (m_health.current <= 0.0f)
+	{
+		if (m_pMesh)
+			m_pMesh->m_updateIK = false;
+	}
 
+	if (!pState)
+	{
+		ASSERTMSG((GetVelocity()).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", GetVelocity().x, GetVelocity().y, GetVelocity().z, __LINE__, __FILE__));
+		return;
+	}
 
 
 
@@ -677,158 +732,103 @@ void ICharacter::TickGrowingBounds(float elapsed) // FUNCTION: SHH 0x10580320
 
 
 
+	if (m_pTriggerWhenStunned && pState->pLocals->isStunned && pState->IsCurCategory(14, 17))
+	{
+		SendTrigger(m_pTriggerWhenStunned, false);
+		m_pTriggerWhenStunned = NULL;
+	}
 
 
 
+	if (m_timeToTargetScale != 0.0f)
+	{
+		float scale = Render_GetScale();
+		if (m_timeToTargetScale <= params.elapsed)
+		{
 
+			scale = m_targetScale;
+			m_timeToTargetScale = 0.0f;
+		}
+		else
+		{
+			float percent = params.elapsed / m_timeToTargetScale;
+			scale += percent * (m_targetScale - scale);
+			m_timeToTargetScale -= params.elapsed;
+		}
+		Render_SetScale(scale);
+	}
 
 
+	DoIK_Tick(params);
 
 
+	TVector diff1 = m_renderOffsetIntendedPosition - m_renderOffsetPosition;
+	TVector diff2 = m_idleOffsetPositionTarget - m_idleOffsetPositionCurrent;
 
+	if (diff1.LengthSquared() > 0.001f || diff2.LengthSquared() > 0.001f)
+	{
+		float standardExponent = params.elapsed / 0.01f;
 
+		float pow_standard = 1.0f;
+		float pow_exp = 1.0f;
 
+		if (standardExponent != 0.0f)
+			pow_standard = pow(0.5f, standardExponent);
+		if (pState->IsCurCategory(21))
+		{
+			float exponent = params.elapsed / 0.05f;
+			pow_exp = pow(0.5f, exponent);
+		}
+		else
+			pow_exp = pow_standard;
 
+		m_renderOffsetPosition.x += diff1.x * (1.0f - pow_standard);
+		m_renderOffsetPosition.y += diff1.y * (1.0f - pow_exp);
+		m_renderOffsetPosition.z += diff1.z * (1.0f - pow_standard);
 
+		m_idleOffsetPositionCurrent.x += diff2.x * (1.0f - pow_standard);
+		m_idleOffsetPositionCurrent.y += diff2.y * (1.0f - pow_exp);
+		m_idleOffsetPositionCurrent.z += diff2.z * (1.0f - pow_standard);
+	}
+	else
+	{
+		m_renderOffsetPosition = m_renderOffsetIntendedPosition;
+		m_idleOffsetPositionCurrent = m_idleOffsetPositionTarget;
+	}
 
+	for (int i = 0; i < 4; i++)
+	{
 
+		if (m_scriptInterpCurrent[i] < m_scriptInterpTarget[i])
+		{
+			m_scriptInterpCurrent[i] += m_scriptInterpDelta[i] * params.elapsed;
+			if (m_scriptInterpCurrent[i] > m_scriptInterpTarget[i])
+				m_scriptInterpCurrent[i] = m_scriptInterpTarget[i];
+		}
+		else if (m_scriptInterpCurrent[i] > m_scriptInterpTarget[i])
+		{
+			m_scriptInterpCurrent[i] -= m_scriptInterpDelta[i] * params.elapsed;
+			if (m_scriptInterpCurrent[i] < m_scriptInterpTarget[i])
+				m_scriptInterpCurrent[i] = m_scriptInterpTarget[i];
+		}
+	}
 
 
+	if (m_StunCurrentPoints >= 0.0f)
+	{
 
+		if (m_StunCurrentPoints < m_StunMaxPoints)
+		{
+			m_StunCurrentPoints += m_StunRegenRate * params.elapsed;
 
 
+			if (m_StunCurrentPoints > m_StunMaxPoints)
+				m_StunCurrentPoints = m_StunMaxPoints;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ASSERTMSG((GetVelocity()).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", GetVelocity().x, GetVelocity().y, GetVelocity().z, __LINE__, __FILE__));
+}
 
 
 void ICharacter::HandleCharacterBumping(float deltaTime) // FUNCTION: SHH 0x10582290
@@ -905,6 +905,54 @@ void ICharacter::HandleCharacterBumping(float deltaTime) // FUNCTION: SHH 0x1058
 
 	if (bumpCount == 0)
 		m_dBumpList.Clear();
+}
+
+void ICharacter::TickDeath(float deltaTime) // FUNCTION: SHH 0x10582970
+{
+	if (m_isDeathInitiated)
+	{
+		m_timeSinceDeathInitiated += deltaTime;
+		if (m_delayDestroy != -1.0 && m_timeSinceDeathInitiated > m_delayDestroy &&
+			m_timeSinceDeathInitiated - deltaTime <= m_delayDestroy)
+			Event_InitiateDeathFade();
+	}
+}
+
+void ICharacter::TickDelayedScripts(float deltaTime) // FUNCTION: SHH 0x10582a20
+{
+	for (int i = 0; i < m_dDelayedScripts.Length(); ++i)
+	{
+		m_dDelayedScripts[i].m_delayTime -= deltaTime;
+		if (m_dDelayedScripts[i].m_delayTime <= 0.0)
+		{
+			ExecuteScript(m_dDelayedScripts.At(i).m_ScriptName, 0.0f, 0);
+			m_dDelayedScripts.Remove(i--);
+		}
+	}
+}
+
+void ICharacter::TickDialog() // FUNCTION: SHH 0x10582b00
+{
+	if (DLG.m_bufferTicks > 0 && !DLG.m_bufferDialog.IsEmpty())
+	{
+		DLG.m_bufferTicks--;
+		if (DLG.m_bufferTicks <= 0)
+		{
+			PlayDialogLine(*DLG.m_bufferDialog, 0, false, false, 0);
+			DLG.m_bufferDialog = "";
+			DLG.m_bufferTicks = 0;
+		}
+	}
+
+	if (DLG.m_lastHitClearTicks > 0)
+	{
+		DLG.m_lastHitClearTicks--;
+		if (DLG.m_lastHitClearTicks <= 0)
+		{
+			DLG.m_lastHitClearTicks = 0;
+			DLG.m_lastAttackItemHit = 0;
+		}
+	}
 }
 
 // FUNCTION: SHH 0x10583d80 ?At@?$TArray@U?$TArray@H@@@@QAEAAU?$TArray@H@@H@Z
