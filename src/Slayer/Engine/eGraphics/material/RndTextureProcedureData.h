@@ -20,7 +20,7 @@ struct TRndTextureProcedureData
 	TRndProceduralTextureDataType GetType() const;
 	void SetType(TRndProceduralTextureDataType type);
 	TRndDynamicTexture* GetTexture();
-	void SetTexture(TRndDynamicTexture* pTexture);
+	void SetTexture(TRndDynamicTexture* pTexture) { m_pTexture = pTexture; }
 	unsigned int GetStreamIndex() const;
 	void SetStreamIndex(unsigned int index);
 
