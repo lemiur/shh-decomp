@@ -32,7 +32,7 @@ inline bool TRndImmGeometry::SetMaterial(TRndTexture* pTexture, const unsigned i
 
 
 
-inline TRndImmStreamAPI* TRndImm::Begin(const int renderPipeID, const unsigned int primType, const int maxVertices, const eRndCoordSystem coordSystem, const unsigned int vtxComponents) // STUB: SHH 0x10199a40
+inline TRndImmStreamAPI* TRndImm::Begin(const int renderPipeID, const unsigned int primType, const int maxVertices, const eRndCoordSystem coordSystem, const unsigned int vtxComponents) // FUNCTION: SHH 0x10199a40
 {
 	TRndImmHelperData& tmpData = s_helperData[0]; // the PC build has one buffer set
 	ASSERT(tmpData.m_pIMMGeom==NULL);
@@ -45,20 +45,20 @@ inline TRndImmStreamAPI* TRndImm::Begin(const int renderPipeID, const unsigned i
 
 
 
-
+	bool bRet;
 	if (tmpData.m_pIMMGeom)
 	{
-		if (tmpData.m_pIMMGeomMaterial.IsPtrValid() ? tmpData.m_pIMMGeom->SetMaterial(tmpData.m_pIMMGeomMaterial)
-			: tmpData.m_pIMMGeom->SetMaterial(tmpData.m_pIMMTexture, tmpData.m_IMMMaterialType, tmpData.m_FinalBlendType, tmpData.m_alphaTestType, tmpData.m_alphaTestThreshold))
+		if (tmpData.m_pIMMGeomMaterial.IsPtrValid())
+			bRet = tmpData.m_pIMMGeom->SetMaterial(tmpData.m_pIMMGeomMaterial);
+		else
+			bRet = tmpData.m_pIMMGeom->SetMaterial(tmpData.m_pIMMTexture, tmpData.m_IMMMaterialType, tmpData.m_FinalBlendType, tmpData.m_alphaTestType, tmpData.m_alphaTestThreshold);
+		if (bRet)
 		{
 			tmpData.m_pIMMStream = &tmpData.m_pIMMGeom->GetStream(IMMSTREAM_VERTEX);
 			if (tmpData.m_pIMMStream->Lock(0, -1))
-			{
 				return tmpData.m_pIMMStream;
-			}
 		}
 	}
-
 	// The batch could not be set up: forget it so that the next Begin starts clean.
 	tmpData.m_pIMMGeom = NULL;
 	tmpData.m_pIMMStream = NULL;
@@ -110,16 +110,16 @@ inline void TRndImm::SetMaterial(TResource<TRndTexture> pTexture, const unsigned
 
 
 
+inline void TRndImm::SetMaterial(TResource<TRndMaterial> pMaterial) // FUNCTION: SHH 0x102e2340
+{
+	TRndImmHelperData& tmpData = s_helperData[0]; // the PC build has one buffer set
+	ASSERT(tmpData.m_pIMMGeom==NULL);
+	ASSERT(pMaterial.IsPtrValid());
 
-
-
-
-
-
-
-
-
-
+	tmpData.m_pIMMGeomMaterial = pMaterial;
+	tmpData.m_pIMMTexture = NULL;
+	tmpData.m_IMMMaterialType = IMMMATERIAL_INVALID;
+}
 
 
 
@@ -228,14 +228,14 @@ inline void TRndImm::SetDebugVisualHintWireFrame(bool w)
 
 
 
+#include "../VisualHints/RndVisualHint_Texture.h"
+inline void TRndImm::SetTextureOverride(TResource<TRndTexture>& pTexture)
+{
+	TRndImmHelperData& tmpData = s_helperData[0]; // the PC build has one buffer set
+	ASSERT(tmpData.m_pIMMGeom);
 
-
-
-
-
-
-
-
+	tmpData.m_pIMMGeom->VisualHint_Texture(pTexture, TResource<TRndMaterial>::Null, 0, false);
+}
 
 
 
