@@ -1543,7 +1543,7 @@ struct TRndOcclusionGeometry
 
 
 
-void TRndSortingAgent::Execute() // STUB: SHH 0x1113c220 // all bytes equal but the IsGroupedRender mask: retail tests 0x100 (the flag SetGroupedRenderFlag sets), RndRenderable.h IsGroupedRender tests 0x4000000 for RndGeometry.cpp (X360 local bGeometryInWorldSpace)
+void TRndSortingAgent::Execute() // FUNCTION: SHH 0x1113c220
 {
 	ClearOutputLists();
 
