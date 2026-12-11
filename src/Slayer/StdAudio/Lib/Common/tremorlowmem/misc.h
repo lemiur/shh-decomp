@@ -67,7 +67,7 @@ union magic {
   ogg_int64_t whole;
 };
 #endif
-/* The studio's PC build keeps MULT32 and MULT31 out of line: retail calls both, and MULT31 calls MULT32 with no frame of its own. */
+/* The studio's PC build keeps MULT32, MULT31 and MULT31_SHIFT15 out of line: retail calls them, and MULT31 calls MULT32 with no frame of its own. */
 static ogg_int32_t MULT32(ogg_int32_t x, ogg_int32_t y) {
   union magic magic;
   magic.whole = (ogg_int64_t)x * y;
@@ -78,7 +78,7 @@ static ogg_int32_t MULT31(ogg_int32_t x, ogg_int32_t y) {
   return MULT32(x,y)<<1;
 }
 
-static inline ogg_int32_t MULT31_SHIFT15(ogg_int32_t x, ogg_int32_t y) {
+static ogg_int32_t MULT31_SHIFT15(ogg_int32_t x, ogg_int32_t y) {
   union magic magic;
   magic.whole  = (ogg_int64_t)x * y;
   return ((ogg_uint32_t)(magic.halves.lo)>>15) | ((magic.halves.hi)<<17);
