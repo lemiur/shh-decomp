@@ -1922,17 +1922,17 @@ int TRndPortalAgent::ClipPortals(TRndPortalHull& hullElement, const TVector& cam
 }
 
 
-void TRndPortalAgent::GatherVisiblePortalHulls(TRndPortalClone* pPortal, TRndPortalHull& ourEyeHull, const TRndPortalCachedEyeData& eyeData) // STUB: SHH 0x11113210 // The portal hull, sector visibility, or traversal path is incomplete.
+void TRndPortalAgent::GatherVisiblePortalHulls(TRndPortalClone* pPortal, TRndPortalHull& ourEyeHull, const TRndPortalCachedEyeData& eyeData) // FUNCTION: SHH 0x11113210
 {
 	while (pPortal)
 	{
 		TRndPortal* pParentPortal = pPortal->m_pPortal;
+		TVector planeNormal(pParentPortal->m_plane.n);
+		TVector eyeVector = pPortal->m_pVertices[0] - eyeData.m_camPos;
+		float dp3 = planeNormal ^ eyeVector;
 
-		float cosTheta = (pPortal->m_pVertices[0] - eyeData.m_camPos) ^ TVector(pParentPortal->m_plane.n);
 
-
-
-		if (pParentPortal->m_bIsEnabled[0] && !(pParentPortal->m_flags & (ANTIPORTAL_TEMPORARY_FLAG | PORTAL_HIDDEN_BY_IMPOSTOR)) && cosTheta > 0.0)
+		if (pParentPortal->m_bIsEnabled[0] && !(pParentPortal->m_flags & (ANTIPORTAL_TEMPORARY_FLAG | PORTAL_HIDDEN_BY_IMPOSTOR)) && dp3 > 0.0)
 		{
 			TRndSector* pAdjacentSector = pParentPortal->m_pAdjacentSector.GetPtr();
 			if (pAdjacentSector && !(pAdjacentSector->m_smFlags & (SECTOR_VISIBILITY_IMPOSTOR_HIDDEN | 2))
@@ -1965,7 +1965,7 @@ void TRndPortalAgent::GatherVisiblePortalHulls(TRndPortalClone* pPortal, TRndPor
 						}
 					}
 
-					TVector* pNearPoints = static_cast<TVector*>(TRndStackPool::Push(numPlanes * 3 * sizeof(TVector), RND_MEM_ALIGN_16));
+					TVector* pNearPoints = static_cast<TVector*>(TRndStackPool::Push(numPoints * 3 * sizeof(TVector), RND_MEM_ALIGN_16));
 					unsigned int numNearPlanes = ourEyeHull.m_hull.NumPlanes();
 					int numNearPoints;
 					// The original stores the clip result but uses the point count to test visibility.
@@ -2006,6 +2006,7 @@ void TRndPortalAgent::GatherVisiblePortalHulls(TRndPortalClone* pPortal, TRndPor
 							case RND_SECTOR_SKYBOX:
 								debugColour = TRGBA(1.0f, 0.0f, 0.0f, 1.0f);
 								break;
+								break; // unreachable; the original repeats this break
 							case RND_SECTOR_OUTDOOR:
 								debugColour = TRGBA(1.0f, 0.0f, 1.0f, 1.0f);
 								break;
@@ -2018,7 +2019,6 @@ void TRndPortalAgent::GatherVisiblePortalHulls(TRndPortalClone* pPortal, TRndPor
 							}
 							TRnd3DPrim::List(dPoint, CONTEXTPRIM_LINELOOP, debugColour, 1.0f, true, -1);
 						}
-
 
 
 
