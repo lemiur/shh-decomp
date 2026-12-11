@@ -209,6 +209,32 @@ public:
 	int m_large_size_to_row_lut[8];
 };
 
+inline int hkThreadMemory::constSizeToRow(int size)
+{
+	if (size <= 8) { return 1; }
+	else if (size <= 16) { return 2; }
+	else if (size <= 32) { return 3; }
+	else if (size <= 48) { return 4; }
+	else if (size <= 64) { return 5; }
+	else if (size <= 96) { return 6; }
+	else if (size <= 128) { return 7; }
+	else if (size <= 160) { return 8; }
+	else if (size <= 192) { return 9; }
+	else if (size <= 256) { return 10; }
+	else if (size <= 320) { return 11; }
+	else if (size <= 512) { return 12; }
+	else if (size <= 1024) { return 13; }
+	else if (size <= 2048) { return 14; }
+	else if (size <= 4096) { return 15; }
+	else if (size <= 8192) { return 16; }
+	else
+	{
+		// No row holds a block larger than MEMORY_MAX_SIZE_LARGE_BLOCK.
+		__debugbreak();
+		return -1;
+	}
+}
+
 inline void* hkThreadMemory::allocateChunkConstSize(int nbytes, HK_MEMORY_CLASS cl)
 {
 	int rowIndex = constSizeToRow(nbytes);

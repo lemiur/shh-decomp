@@ -110,6 +110,7 @@ protected:
 class hkpCdPointCollector
 {
 public:
+	HK_DECLARE_NONVIRTUAL_CLASS_ALLOCATOR(HK_MEMORY_CLASS_CDINFO, hkpCdPointCollector);
 	hkpCdPointCollector() { reset(); }
 	virtual ~hkpCdPointCollector() {}
 	virtual void addCdPoint(const hkpCdPoint& point) = 0;
@@ -137,6 +138,7 @@ protected:
 class hkpAllCdPointCollector : public hkpCdPointCollector
 {
 public:
+	HK_DECLARE_NONVIRTUAL_CLASS_ALLOCATOR(HK_MEMORY_CLASS_CDINFO, hkpAllCdPointCollector);
 	hkpAllCdPointCollector() { reset(); }
 	virtual ~hkpAllCdPointCollector() {}
 	void sortHits();

@@ -1318,7 +1318,15 @@ TVector physics::TCharacterProxy::GetSlayerPosition() const // FUNCTION: SHH 0x1
 // FUNCTION: SHH 0x10f76350 ??1TCollisionRep@physics@@MAE@XZ
 // FUNCTION: SHH 0x10f766a0 ??_ETCharacterProxy@physics@@UAEPAXI@Z
 // FUNCTION: SHH 0x10f766e0 ?lengthInverse3@hkVector4@@QBEMXZ
+// FUNCTION: SHH 0x10f769f0 ??_GhkpCdPointCollector@@UAEPAXI@Z
+// FUNCTION: SHH 0x10f76a50 ?deallocateChunkConstSize@hkThreadMemory@@QAEXPAXHW4HK_MEMORY_CLASS@@@Z
+// FUNCTION: SHH 0x10f76af0 ?constSizeToRow@hkThreadMemory@@SAHH@Z
+// FUNCTION: SHH 0x10f76c90 ??1hkpCdPointCollector@@UAE@XZ
+// FUNCTION: SHH 0x10f76cb0 ??0hkpAllCdPointCollector@@QAE@XZ
+// FUNCTION: SHH 0x10f76d80 ??_GhkpAllCdPointCollector@@UAEPAXI@Z
 // FUNCTION: SHH 0x10f76e40 ??0hkpSurfaceInfo@@QAE@XZ
+// FUNCTION: SHH 0x10f77020 ??1TCharacterProxyPointCollector@physics@@UAE@XZ
+// FUNCTION: SHH 0x10f770a0 ??_GTCharacterProxyPointCollector@physics@@UAEPAXI@Z
 // FUNCTION: SHH 0x10f772c0 ??0?$TArray@UTBoundTransform@physics@@@@QAE@XZ
 // FUNCTION: SHH 0x10f77340 ??1?$TArray@UTBoundTransform@physics@@@@UAE@XZ
 // FUNCTION: SHH 0x10f77440 ?Reset@?$TArray@UTBoundTransform@physics@@@@QAEXXZ
