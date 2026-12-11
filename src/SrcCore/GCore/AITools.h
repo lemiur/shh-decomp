@@ -119,7 +119,7 @@ struct TPlane;
 struct TBezierCurve
 {
 	TBezierCurve() {}
-	TBezierCurve(const TVector& vStart, const TVector& vEnd, const TVector& vTan1, const TVector& vTan2); // aitools.h:219
+	TBezierCurve(const TVector& vStart, const TVector& vEnd, const TVector& vTan1, const TVector& vTan2) { Initialize(vStart, vEnd, vTan1, vTan2); } // aitools.h:219
 	void Initialize(const TVector& vStart, const TVector& vEnd, const TVector& vTan1, const TVector& vTan2); // aitools.cpp:2169
 	void GetPointAtT(float t, TVector& vPoint) const; // aitools.cpp:2187
 	float GetClosestT(const TVector& vP, float* pfDistSq, const TPlane* pProjectionPlane, float fStartAtT, unsigned int nSamples) const; // aitools.cpp:2219

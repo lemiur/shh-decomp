@@ -14,8 +14,8 @@ struct TAINavigationMgr_NavMesh : public TAIObjectBase
 	virtual ~TAINavigationMgr_NavMesh();
 	void Initialize(TAI* pAI);
 	void UpdateNavigation();
-	const TAIPath& GetCurrentPath();
-	int GetPreviousNodeIndex();
+	const TAIPath& GetCurrentPath() { return m_currentPath; }
+	int GetPreviousNodeIndex() { return m_iPrevNode; }
 	TNM_PathNode* GetPathNodeByID(int pathNodeID);
 	virtual void NotifyDatabaseRefreshed();
 

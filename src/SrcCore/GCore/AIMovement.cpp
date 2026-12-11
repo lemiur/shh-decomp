@@ -10,7 +10,7 @@
 #include "../../Slayer/Tools/HavokTools/GNavMesh/nm_pathnode.h"
 #include "StdMathLineSeg.h"
 #include "GObjects/ICharacter.h"
-
+#include "AINavigationMgr_NavMesh.h"
 
 
 
@@ -572,6 +572,22 @@ void TAIMovement::CalculateStickInput_Standard() // FUNCTION: SHH 0x10697670
 
 
 
+void TAIMovement::CalculateStickInput_Spline() // FUNCTION: SHH 0x106977a0
+{
+
+
+
+	float fSplineLength = (m_movementSpline.GetEndPoint() - m_movementSpline.GetStartPoint()).Length();
+	float fSplineLengthSq = fSplineLength * fSplineLength; // never read (R36): the original computes it and keeps the dead store
+
+
+
+
+
+	float fDistFromStart = (m_movementSpline.GetStartPoint() - m_pAI->GetPosition()).Length();
+
+	float fDistToEndSq = (m_movementSpline.GetEndPoint() - m_pAI->GetPosition()).LengthSquared(); // never read (R36)
+	float fT = fDistFromStart / fSplineLength;
 
 
 
@@ -580,58 +596,61 @@ void TAIMovement::CalculateStickInput_Standard() // FUNCTION: SHH 0x10697670
 
 
 
+	if (fT > 1.0f && MAbs(1.0f - fT) < 0.1f)
+	{
+
+
+		SetMovementDone();
+
+		return;
+	}
+	TVector vProjStart = m_movementSpline.GetStartPoint();
+	TVector vProjEnd = m_movementSpline.GetEndPoint();
+	TVector vProjTan1 = m_movementSpline.GetFirstTangentPoint();
+	TVector vProjTan2 = m_movementSpline.GetSecondTangentPoint();
+	m_pAI->GetOrientationPlane().ProjectPoint(vProjStart);
+	m_pAI->GetOrientationPlane().ProjectPoint(vProjEnd);
+	m_pAI->GetOrientationPlane().ProjectPoint(vProjTan1);
+	m_pAI->GetOrientationPlane().ProjectPoint(vProjTan2);
+	TBezierCurve projectedCurve(vProjStart, vProjEnd, vProjTan1, vProjTan2);
+
+
+	float fClosestT = projectedCurve.GetClosestT(m_pAI->GetPosition(), 0, 0, fT, 50);
+	float fSplineLengthFeet = fSplineLength / 12.0f;
+	float fFrames = TAITools::GetLastDelta() / 0.01666667f; // never read (R36)
+	float fTStep = m_fSpline_SampleSizeInchesPerFoot / fSplineLengthFeet;
+	float fNextT = MathMin(fClosestT + fTStep, 1.0f);
+
+	TVector vMoveDir;
+	TVector vWorldPosDest;
+	if (fClosestT == 0.0f && fT > 1.0f)
+	{
+		vMoveDir = m_vDest - m_pAI->GetPosition();
+		m_pAI->GetOrientationPlane().ProjectVector(vMoveDir, vMoveDir);
+		vMoveDir.Normalize();
+	}
+	else
+	{
+		projectedCurve.GetPointAtT(fNextT, vWorldPosDest);
+		vMoveDir = vWorldPosDest - m_pAI->GetPosition();
+		m_pAI->GetOrientationPlane().ProjectVector(vMoveDir, vMoveDir);
+		vMoveDir.Normalize();
+
+		if ((m_pAI->m_pCharacter->Mtx_GetWorld().rz ^ vMoveDir) < m_fSpline_DotCompareForTBoost)
+		{
+			fNextT = MathMin(fNextT + fTStep * m_fSpline_TBoostBySampleFactor, 1.0f);
+			projectedCurve.GetPointAtT(fNextT, vWorldPosDest);
+			vMoveDir = vWorldPosDest - m_pAI->GetPosition();
+			m_pAI->GetOrientationPlane().ProjectVector(vMoveDir, vMoveDir);
+			vMoveDir.Normalize();
+		}
+	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ASSERTMSG(vMoveDir.ValidNumbers(), "Invalid stick input.");
+	m_pAI->GetBrain()->Set_MovementDir(vMoveDir);
+}
 
 
 
@@ -664,25 +683,6 @@ bool TAIMovement::ConductFacing() // FUNCTION: SHH 0x106982b0
 	}
 	return true;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -831,6 +831,8 @@ bool TAIMovement::IsMoving() // FUNCTION: SHH 0x106985d0
 
 
 
+void TAIMovement::GenerateSpline() // STUB: SHH 0x10698610
+{
 
 
 
@@ -843,17 +845,21 @@ bool TAIMovement::IsMoving() // FUNCTION: SHH 0x106985d0
 
 
 
+	TNavMesh* pNavMesh = TNavMesh::GetInstance();
+	TTimerManager::PushTimer(__FILE__, __LINE__, "_UpdateNavSpline");
 
 
 
 
 
+	const TVector& vStart = m_pAI->GetPosition();
 
 
 
 
 
 
+	const TVector& vEnd = m_vDest;
 
 
 
@@ -861,19 +867,65 @@ bool TAIMovement::IsMoving() // FUNCTION: SHH 0x106985d0
 
 
 
+	TNMFaceLocater currentFace;
+	TNMEdge* pCurrentEdge = 0;
 
+	TNMEdge* pEndEdge = 0;
+	const TAIPath& path = m_pAI->GetNavigation()->GetCurrentPath();
+	int iPrevStep = path.currentStepIndex - 1;
+	int iPrevNode = m_pAI->GetNavigation()->GetPreviousNodeIndex();
+	TVector vPathStart;
 
+	if (iPrevNode > 0 && iPrevNode < path.GetLength() - 1)
+	{
+		vPathStart = path.dPathNodes[iPrevNode + 1].vUsePos;
+		TNM_PathNode* pNode1 = path.dPathNodes.At(iPrevNode).pPathNode;
+		TNM_PathNode* pNode2 = path.dPathNodes.At(iPrevNode + 1).pPathNode;
+		currentFace = GetSharedFace(pNode1, pNode2);
+		pCurrentEdge = pNavMesh->GetEdge(pNode1->m_data);
+	}
+	else
+	{
+		vPathStart = m_pAI->GetPosition();
+		currentFace = m_pAI->GetBrain()->Get_NavMeshFace();
+	}
+	TVector vToDest = vEnd - vStart;
+	float fDist = vToDest.Length();
+	float fSpeed = m_pAI->GetCharacter()->GetAverageVelocity().Length();
 
+	float fTanLength = m_fSpline_TanOffsetPerFootPerSecond * fSpeed / 12.0f;
 
+	float fTan1Length = MathMin(fTanLength + fDist * m_fSpline_StartTangentLengthFraction, MathMin(m_fSpline_MaxTangentDistance, fDist));
+	float fTan2Length = MathMin(fTanLength + fDist * m_fSpline_EndTangentLengthFraction, MathMin(m_fSpline_MaxTangentDistance, fDist));
 
 
 
 
 
+	const TVector& vFacing = m_pAI->m_pCharacter->Mtx_GetWorld().rz;
+	TVector vIntersect;
+	TVector vMoveDirAvg;
+	m_pAI->GetMovement()->CalculateDirectionAverage(vMoveDirAvg);
+	m_pAI->GetOrientationPlane().ProjectVector(vMoveDirAvg, vMoveDirAvg);
 
 
 
+	ASSERTMSG(vMoveDirAvg.ValidNumbers(), "Invalid movement.");
+	TVector vTan1;
+	if (vMoveDirAvg.IsZero())
+	{
+		vTan1 = vStart;
+		ASSERTMSG(vTan1.ValidNumbers(), "Invalid tangent point (1b).");
+	}
+	else
+	{
+		vTan1 = vStart + vMoveDirAvg * fTan1Length;
 
+		if (currentFace.IsValid() && FaceUtils_IntersectFaceEdges(vTan1, vStart, currentFace, pCurrentEdge, vIntersect))
+		{
+			m_pAI->GetOrientationPlane().ProjectPoint(vIntersect);
+			vTan1 = vIntersect;
+		}
 
 
 
@@ -882,6 +934,8 @@ bool TAIMovement::IsMoving() // FUNCTION: SHH 0x106985d0
 
 
 
+		ASSERTMSG(vTan1.ValidNumbers(), "Invalid tangent point (1c).");
+	}
 
 
 
@@ -890,90 +944,55 @@ bool TAIMovement::IsMoving() // FUNCTION: SHH 0x106985d0
 
 
 
+	TVector vTan2;
 
+	if (m_pAI->GetBrain()->Get_NavMode() == NAVMODE_Direct)
+	{
+		vTan2 = vEnd;
+	}
+	else if (path.dPathNodes.Length() > 2 && iPrevStep < path.dPathNodes.Length() - 2)
+	{
 
 
 
 
 
 
+		vTan2 = vEnd + (vEnd - path.dPathNodes[iPrevStep + 2].vUsePos).Normal() * fTan2Length;
 
 
 
 
+		if (iPrevStep >= 0)
+		{
+			const TAIPathNode& node1 = path.dPathNodes.At(iPrevStep);
+			const TAIPathNode& node2 = path.dPathNodes.At(iPrevStep + 1);
 
 
 
+			TNMFaceLocater endFace = GetSharedFace(node1.pPathNode, node2.pPathNode);
 
 
 
+			TNMEdge* pEdge = pNavMesh->GetEdge(node2.pPathNode->m_data);
+			if (FaceUtils_IntersectFaceEdges(vTan2, vEnd, endFace, pEdge, vIntersect))
+			{
+				m_pAI->GetOrientationPlane().ProjectPoint(vIntersect);
+				vTan2 = vIntersect;
+			}
+		}
+	}
+	else
+	{
+		vTan2 = vEnd;
+	}
 
 
+	ASSERTMSG(vTan2.ValidNumbers(), "Invalid tangent point (2).");
+	m_movementSpline.Initialize(vStart, vEnd, vTan1, vTan2);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+}
 
 
 
@@ -1021,25 +1040,6 @@ bool TAIMovement::FaceUtils_IntersectFaceEdges(const TVector& vStart, const TVec
 
 	return false;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

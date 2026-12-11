@@ -23,7 +23,7 @@ struct TAIPath
 	TAIPath() : currentStepIndex(-1) {}
 	bool IsComplete() const { return dPathNodes.Length() == 0 || currentStepIndex >= dPathNodes.Length(); }
 	TAIPathNode* CurrentNode() { if (currentStepIndex >= dPathNodes.Length() || currentStepIndex < 0) return 0; return &dPathNodes[currentStepIndex]; }
-	unsigned int GetLength() const;
+	unsigned int GetLength() const { return dPathNodes.Length(); }
 	TAIPath& operator=(const TAIPath& otherPath)
 	{
 		if (this == &otherPath)
