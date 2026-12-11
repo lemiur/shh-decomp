@@ -57,7 +57,7 @@ template <class T> inline void TXMLPropertyBinaryStreamReader::XML_Element(TXMLP
 {
 	XML_SerializationDelegate(data, f);
 }
-template <class T> inline void TXMLPropertyBinaryStreamReader::XML_ElementList(TXMLPropertyFormatter& f, const char* name, TArray<T>& list, int max)
+template <class T> inline void TXMLPropertyBinaryStreamReader::XML_ElementList(TXMLPropertyFormatter& f, const char* name, TArray<T>& list, const int max)
 {
 	int num = 0;
 	*m_archive << num;

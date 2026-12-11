@@ -100,13 +100,13 @@ template <class T> inline void TXMLPropertyTextStreamReader::XML_Element(TXMLPro
 		m_pCurrent = pParent;
 	}
 }
-template <class T> inline void TXMLPropertyTextStreamReader::XML_ElementList(TXMLPropertyFormatter& f, const char* name, TArray<T>& list, int max)
+template <class T> inline void TXMLPropertyTextStreamReader::XML_ElementList(TXMLPropertyFormatter& f, const char* name, TArray<T>& list, const int max)
 {
 	int nElements = 0;
 	const TXMLPropNodeLink* pFirstChildNode = FindChild(name, 0, 0);
 
 
-	if (pFirstChildNode != 0)
+	if (pFirstChildNode)
 	{
 		const TXMLPropNodeLink* pNode = pFirstChildNode;
 
@@ -308,7 +308,7 @@ template <class T> inline void TXMLPropertyTextStreamWriter::XML_Element(TXMLPro
 	XML_SerializationDelegate(data, f);
 	m_pCurrent = pParent;
 }
-template <class T> inline void TXMLPropertyTextStreamWriter::XML_ElementList(TXMLPropertyFormatter& f, const char* name, TArray<T>& list, int max)
+template <class T> inline void TXMLPropertyTextStreamWriter::XML_ElementList(TXMLPropertyFormatter& f, const char* name, TArray<T>& list, const int max)
 {
 	const TXMLPropNodeLink* pParent = m_pCurrent;
 	for (int i = 0; i < list.Length() && i < max; ++i)
