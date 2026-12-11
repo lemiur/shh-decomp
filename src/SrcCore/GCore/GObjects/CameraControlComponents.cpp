@@ -192,7 +192,7 @@ void TCamComPrimaryFocusList::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x10
 	}
 }
 
-void TCamComPrimaryFocusList::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10472050 // The group-list call retains more stack storage in retail.
+void TCamComPrimaryFocusList::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10472050
 {
 	pScriptDef->Prop_AddGrpList_("Focus Object", m_dFocusList, 8, 0, __FILE__, __LINE__)->SetHelpText("A list of focal objects. If the player is one of the focal objects, it should be 'Focus Object 0'");
 	TCameraControlComponentBase::Prop_Serialize(pScriptDef);
@@ -209,7 +209,7 @@ void TCamComPrimaryFocusList::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dLi
 
 
 
-void TCamComPrimaryFocusList::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x104720d0 // The XML list template must reproduce the retained reader temporaries.
+void TCamComPrimaryFocusList::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x104720d0
 {
 	formatter.XML_ElementList("FocusList", m_dFocusList, m_dFocusList.Length());
 }
@@ -2766,7 +2766,7 @@ template TProperty* TScriptDef::Prop_AddInstPtr<ICameraControlHelper>(const char
 template TProperty* TScriptDef::Prop_AddInstPtr<ICameraControl>(const char*, IInstancePtr<ICameraControl>&, unsigned short);
 
 // Template instances and compiler-generated functions emitted by the recovered code.
-// STUB: SHH 0x10481eb0 ??$XML_ElementList@UTPrimaryFocus@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTPrimaryFocus@@@@H@Z // The emitted function needs a retail comparison.
+// FUNCTION: SHH 0x10481eb0 ??$XML_ElementList@UTPrimaryFocus@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTPrimaryFocus@@@@H@Z // The emitted function needs a retail comparison.
 // FUNCTION: SHH 0x104821e0 ??$XML_ElementList@UTCameraControlBlenderData@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCameraControlBlenderData@@@@H@Z
 // FUNCTION: SHH 0x104823e0 ??$XML_Element@UTPrimaryFocus@@@TXMLPropertyFormatter@@QAEXPBDAAUTPrimaryFocus@@00@Z
 // FUNCTION: SHH 0x10483130 ??$UninitializedCopy@PAUTCameraControlBlenderData@@PAU1@@opt@@YAXPAUTCameraControlBlenderData@@00@Z

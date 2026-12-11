@@ -381,7 +381,7 @@ bool ISplineManager::SlayEd_BorrowData(IObject* pObj) // FUNCTION: SHH 0x10eabc3
 	return false;
 }
 
-void ISplineManager::Prop_Serialize() // STUB: SHH 0x10eabe10 // Property group expansion reserves 80 fewer frame bytes than retail.
+void ISplineManager::Prop_Serialize() // FUNCTION: SHH 0x10eabe10
 {
 	IObject::Prop_Serialize();
 	GetClassScriptDef()->Prop_AddGrpList_("MGR_StrippedIPointSplines", m_dSlayEdControlPoints, 1000, 6, __FILE__, __LINE__);

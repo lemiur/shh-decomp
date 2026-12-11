@@ -454,7 +454,7 @@ TCamComCombatFixed::TCombatTarget::TCombatTarget() // FUNCTION: SHH 0x10d08200
 
 
 
-void TCamComCombatFixed::TCombatTarget::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d08250 // TXMLPropertyFormatter target element expansion still differs from retail.
+void TCamComCombatFixed::TCombatTarget::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d08250
 {
 	f.XML_Attr("Name", m_Name);
 	f.XML_ElementList("CombatTargetOffset", m_dTargetOffsets, INT_MAX);
@@ -554,7 +554,7 @@ template void TArray<TCamComCombatFixed::TCombatTarget>::MoveToNewBuffer();
 
 // FUNCTION: SHH 0x10d093c0 ??$XML_ElementList@UTCombatTargetSequenceCategory@TCamComCombatFixed@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCombatTargetSequenceCategory@TCamComCombatFixed@@@@H@Z
 // FUNCTION: SHH 0x10d095c0 ??$XML_ElementList@UTCombatTarget@TCamComCombatFixed@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCombatTarget@TCamComCombatFixed@@@@H@Z
-// STUB: SHH 0x10d097c0 ??$XML_ElementList@UTCombatTargetOffset@TCamComCombatFixed@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCombatTargetOffset@TCamComCombatFixed@@@@H@Z // Not emitted by the reconstructed callers.
+// FUNCTION: SHH 0x10d097c0 ??$XML_ElementList@UTCombatTargetOffset@TCamComCombatFixed@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCombatTargetOffset@TCamComCombatFixed@@@@H@Z // Not emitted by the reconstructed callers.
 #include "XMLDataLoader.hpp"
 template void TXMLPropertyFormatter::XML_ElementList<TCamComCombatFixed::TCombatTargetOffset>(char const*, TArray<TCamComCombatFixed::TCombatTargetOffset>&, int);
 // FUNCTION: SHH 0x10d09c70 ??$Destroy@PAUTCombatTargetOffset@TCamComCombatFixed@@@opt@@YAXPAUTCombatTargetOffset@TCamComCombatFixed@@0@Z // Awaiting the owning inline or template body.

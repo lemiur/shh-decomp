@@ -14277,7 +14277,7 @@ void TInteractionFailedSequence::Cleanup() // FUNCTION: SHH 0x10388390
 template void TXMLPropertyFormatter::XML_ElementList<TInteractiveSound>(char const*, TArray<TInteractiveSound>&, int);
 // FUNCTION: SHH 0x103dfe80 ??$XML_ElementList@UTInteractiveFX@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTInteractiveFX@@@@H@Z
 template void TXMLPropertyFormatter::XML_ElementList<TInteractiveFX>(char const*, TArray<TInteractiveFX>&, int);
-// STUB: SHH 0x103e0080 ??$XML_ElementList@UTInteractiveChunk@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTInteractiveChunk@@@@H@Z
+// FUNCTION: SHH 0x103e0080 ??$XML_ElementList@UTInteractiveChunk@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTInteractiveChunk@@@@H@Z
 template void TXMLPropertyFormatter::XML_ElementList<TInteractiveChunk>(char const*, TArray<TInteractiveChunk>&, int);
 // FUNCTION: SHH 0x103e0280 ??$XML_ElementList@UTInteractiveMeshModify@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTInteractiveMeshModify@@@@H@Z
 template void TXMLPropertyFormatter::XML_ElementList<TInteractiveMeshModify>(char const*, TArray<TInteractiveMeshModify>&, int);
@@ -14287,7 +14287,7 @@ template void TXMLPropertyFormatter::XML_ElementList<TInteractiveLinkedMesh>(cha
 template void TXMLPropertyFormatter::XML_ElementList<TInteractiveScriptOverride>(char const*, TArray<TInteractiveScriptOverride>&, int);
 // FUNCTION: SHH 0x103e1480 ??$XML_ElementList@UTInteractiveSnapLinkedMesh@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTInteractiveSnapLinkedMesh@@@@H@Z
 template void TXMLPropertyFormatter::XML_ElementList<TInteractiveSnapLinkedMesh>(char const*, TArray<TInteractiveSnapLinkedMesh>&, int);
-// STUB: SHH 0x103e1680 ??$XML_ElementList@UTInteractiveAttachment@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTInteractiveAttachment@@@@H@Z
+// FUNCTION: SHH 0x103e1680 ??$XML_ElementList@UTInteractiveAttachment@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTInteractiveAttachment@@@@H@Z
 template void TXMLPropertyFormatter::XML_ElementList<TInteractiveAttachment>(char const*, TArray<TInteractiveAttachment>&, int);
 // FUNCTION: SHH 0x103e1890 ??$XML_ElementList@UTInteractiveChangeState@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTInteractiveChangeState@@@@H@Z
 template void TXMLPropertyFormatter::XML_ElementList<TInteractiveChangeState>(char const*, TArray<TInteractiveChangeState>&, int);
@@ -14299,9 +14299,9 @@ template void TXMLPropertyFormatter::XML_ElementList<TInteractiveMeshAnimation>(
 template void TXMLPropertyFormatter::XML_ElementList<TInteractiveScriptBind>(char const*, TArray<TInteractiveScriptBind>&, int);
 // FUNCTION: SHH 0x103e2090 ??$XML_ElementList@UTInteractiveMeshProfile@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTInteractiveMeshProfile@@@@H@Z
 template void TXMLPropertyFormatter::XML_ElementList<TInteractiveMeshProfile>(char const*, TArray<TInteractiveMeshProfile>&, int);
-// STUB: SHH 0x103e2290 ??$XML_ElementList@UTInteractiveMeshMount@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTInteractiveMeshMount@@@@H@Z
+// FUNCTION: SHH 0x103e2290 ??$XML_ElementList@UTInteractiveMeshMount@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTInteractiveMeshMount@@@@H@Z
 template void TXMLPropertyFormatter::XML_ElementList<TInteractiveMeshMount>(char const*, TArray<TInteractiveMeshMount>&, int);
-// STUB: SHH 0x103e2490 ??$XML_ElementList@UTInteractiveMeshType@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTInteractiveMeshType@@@@H@Z
+// FUNCTION: SHH 0x103e2490 ??$XML_ElementList@UTInteractiveMeshType@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTInteractiveMeshType@@@@H@Z
 template void TXMLPropertyFormatter::XML_ElementList<TInteractiveMeshType>(char const*, TArray<TInteractiveMeshType>&, int);
 // FUNCTION: SHH 0x103e4320 ??$XML_ElementList@UTInteractiveRequiredItem@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTInteractiveRequiredItem@@@@H@Z
 template void TXMLPropertyFormatter::XML_ElementList<TInteractiveRequiredItem>(char const*, TArray<TInteractiveRequiredItem>&, int);

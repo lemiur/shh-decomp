@@ -27,7 +27,7 @@ void TMeshAttachmentInfo::TAttachment::XML_Serialize(TXMLPropertyFormatter& f) /
 
 
 
-void TMeshAttachmentInfo::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10efc610 // The declined attachment-list call reserves 128 fewer stack bytes than retail.
+void TMeshAttachmentInfo::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10efc610
 {
 	f.XML_ElementList("Attachment", m_attachmentPoints, INT_MAX);
 }
@@ -47,7 +47,7 @@ void TMeshCapsuleInfo::TCapsule::XML_Serialize(TXMLPropertyFormatter& f) // FUNC
 
 
 
-void TMeshCapsuleInfo::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10efc700 // The declined capsule-list call reserves 160 fewer stack bytes than retail.
+void TMeshCapsuleInfo::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10efc700
 {
 	f.XML_ElementList("Capsule", m_capsules, INT_MAX);
 }
@@ -187,7 +187,7 @@ void TMeshBoundInfo::THull::Binary_Serialize(TArchive& archive) // FUNCTION: SHH
 
 
 
-void TMeshBoundInfo::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10efcfd0 // The declined bounds-list calls leave the frame 400 bytes smaller than retail.
+void TMeshBoundInfo::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10efcfd0
 {
 	f.XML_ElementList("Sphere", m_boundingSpheres, INT_MAX);
 	f.XML_ElementList("Cylinder", m_boundingCylinders, INT_MAX);
@@ -413,13 +413,13 @@ template bool TArray<unsigned short>::Remove(int index);
 // FUNCTION: SHH 0x10efee30 ?Clear@?$TArray@M@@QAEXXZ
 // FUNCTION: SHH 0x10efeeb0 ?Remove@?$TArray@G@@QAE_NH@Z
 // FUNCTION: SHH 0x10efef20 ?Add@?$TArray@UTFaceInformation@TMeshBoundInfo@@@@QAEHABUTFaceInformation@TMeshBoundInfo@@@Z
-// STUB: SHH 0x10eff1b0 ??$XML_ElementList@UTAttachment@TMeshAttachmentInfo@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAttachment@TMeshAttachmentInfo@@@@H@Z // The list dispatch reserves 128 fewer stack bytes than retail for the reader branches.
-// STUB: SHH 0x10eff3b0 ??$XML_ElementList@UTCapsule@TMeshCapsuleInfo@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCapsule@TMeshCapsuleInfo@@@@H@Z // The list dispatch reserves 160 fewer stack bytes than retail for the reader branches.
+// FUNCTION: SHH 0x10eff1b0 ??$XML_ElementList@UTAttachment@TMeshAttachmentInfo@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAttachment@TMeshAttachmentInfo@@@@H@Z // The list dispatch reserves 128 fewer stack bytes than retail for the reader branches.
+// FUNCTION: SHH 0x10eff3b0 ??$XML_ElementList@UTCapsule@TMeshCapsuleInfo@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCapsule@TMeshCapsuleInfo@@@@H@Z // The list dispatch reserves 160 fewer stack bytes than retail for the reader branches.
 // FUNCTION: SHH 0x10eff5b0 ??$?6G@@YAAAUTArchive@@AAU0@AAU?$TArray@G@@@Z
-// STUB: SHH 0x10eff6f0 ??$XML_ElementList@UTSphere@TMeshBoundInfo@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSphere@TMeshBoundInfo@@@@H@Z // The list dispatch reserves 128 fewer stack bytes than retail for the reader branches.
-// STUB: SHH 0x10eff8f0 ??$XML_ElementList@UTCylinder@TMeshBoundInfo@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCylinder@TMeshBoundInfo@@@@H@Z // The list dispatch reserves 128 fewer stack bytes than retail for the reader branches.
-// STUB: SHH 0x10effaf0 ??$XML_ElementList@UTBox@TMeshBoundInfo@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTBox@TMeshBoundInfo@@@@H@Z // The list dispatch reserves 160 fewer stack bytes than retail for the reader branches.
-// STUB: SHH 0x10effcf0 ??$XML_ElementList@UTCapsule@TMeshBoundInfo@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCapsule@TMeshBoundInfo@@@@H@Z // The list dispatch reserves 192 fewer stack bytes than retail for the reader branches.
+// FUNCTION: SHH 0x10eff6f0 ??$XML_ElementList@UTSphere@TMeshBoundInfo@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSphere@TMeshBoundInfo@@@@H@Z // The list dispatch reserves 128 fewer stack bytes than retail for the reader branches.
+// FUNCTION: SHH 0x10eff8f0 ??$XML_ElementList@UTCylinder@TMeshBoundInfo@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCylinder@TMeshBoundInfo@@@@H@Z // The list dispatch reserves 128 fewer stack bytes than retail for the reader branches.
+// FUNCTION: SHH 0x10effaf0 ??$XML_ElementList@UTBox@TMeshBoundInfo@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTBox@TMeshBoundInfo@@@@H@Z // The list dispatch reserves 160 fewer stack bytes than retail for the reader branches.
+// FUNCTION: SHH 0x10effcf0 ??$XML_ElementList@UTCapsule@TMeshBoundInfo@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCapsule@TMeshBoundInfo@@@@H@Z // The list dispatch reserves 192 fewer stack bytes than retail for the reader branches.
 // FUNCTION: SHH 0x10effef0 ??$?6UTSphere@TMeshBoundInfo@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTSphere@TMeshBoundInfo@@@@@Z
 // FUNCTION: SHH 0x10f000b0 ??0TSphere@TMeshBoundInfo@@QAE@XZ
 // FUNCTION: SHH 0x10f001f0 ?GetType@TSphere@TMeshBoundInfo@@UBE?AW4TBoundType@2@XZ

@@ -819,7 +819,7 @@ void ICustomTextManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x102
 
 
 
-void ICustomTextManager::Prop_Serialize() // STUB: SHH 0x10287400 // The inlined group registration wrapper leaves a smaller caller frame than retail.
+void ICustomTextManager::Prop_Serialize() // FUNCTION: SHH 0x10287400
 {
 	Parent::Prop_Serialize();
 	GetClassScriptDef()->Prop_AddGrpList_("MGR_CustomTextPoints", m_customText, 10000, 6, __FILE__, __LINE__);

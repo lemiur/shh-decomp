@@ -1552,7 +1552,7 @@ template void TArray<TCamComCombatSHV::TCombatTarget>::MoveToNewBuffer();
 // FUNCTION: SHH 0x10d18c40 ??$XML_ElementList@UTSHVCamComCombatPathPoint@TCamComCombatSHV@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSHVCamComCombatPathPoint@TCamComCombatSHV@@@@H@Z
 // FUNCTION: SHH 0x10d18e40 ??$XML_ElementList@UTSHVCamComPathSetEntry@TCamComCombatSHV@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSHVCamComPathSetEntry@TCamComCombatSHV@@@@H@Z
 // FUNCTION: SHH 0x10d19040 ??$XML_ElementList@UTCombatTargetSequenceCategory@TCamComCombatSHV@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCombatTargetSequenceCategory@TCamComCombatSHV@@@@H@Z
-// STUB: SHH 0x10d19240 ??$XML_ElementList@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@@H@Z // Waypoint list formatter dispatch reserves 96 fewer frame bytes than retail.
+// FUNCTION: SHH 0x10d19240 ??$XML_ElementList@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@@H@Z // Waypoint list formatter dispatch reserves 96 fewer frame bytes than retail.
 // FUNCTION: SHH 0x10d19440 ??$XML_ElementList@UTSHVCamComCombatPath@TCamComCombatSHV@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSHVCamComCombatPath@TCamComCombatSHV@@@@H@Z
 // FUNCTION: SHH 0x10d19640 ??$XML_ElementList@UTSHVCamComCombatPathSet@TCamComCombatSHV@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSHVCamComCombatPathSet@TCamComCombatSHV@@@@H@Z
 // FUNCTION: SHH 0x10d19840 ??$XML_ElementList@UTCombatTarget@TCamComCombatSHV@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCombatTarget@TCamComCombatSHV@@@@H@Z
