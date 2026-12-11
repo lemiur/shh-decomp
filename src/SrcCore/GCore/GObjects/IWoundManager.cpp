@@ -3057,7 +3057,7 @@ void IWoundManager::TBillboardInstance::Tick(float elapsed) // STUB: SHH 0x102d0
 
 
 
-	TVector Up; Up.Set(camera->Mtx_GetWorld().ry);
+	TVector Up = camera->Mtx_GetWorld().ry;
 	TVector ToCamera = camera->Mtx_GetWorld().rl - charHit->Mtx_GetWorld().rl;
 	TVector Left = ToCamera % Up;
 	Left.Normalize();

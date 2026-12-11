@@ -2736,7 +2736,7 @@ void TRndShadowMapAgent::PackProjectorTextures() // FUNCTION: SHH 0x1112ef90
 
 
 
-void TRndShadowMapAgent::PackShadowMaps() // STUB: SHH 0x11130940 // Verify atlas cache inlining, render viewport conversions, and unwind data.
+void TRndShadowMapAgent::PackShadowMaps() // FUNCTION: SHH 0x11130940
 {
 	if (s_numProjectorsToAllocate)
 	{
@@ -2813,7 +2813,7 @@ void TRndShadowMapAgent::PackShadowMaps() // STUB: SHH 0x11130940 // Verify atla
 
 						unsigned int width = s_gridResResolution >> i;
 						unsigned int height = s_gridResResolution >> i;
-						TRndTexture* pRenderTarget = pProjector->m_shadowMap.GetBuffer(RND_SHADOWMAP_STATIC);
+						TRndTexture* pRenderTarget = pProjector->m_shadowMap.GetRenderTarget(RND_SHADOWMAP_STATIC);
 
 						if (s_shadowMapAtlas.Alloc(width, height, xpos, ypos, true))
 						{
@@ -2827,7 +2827,7 @@ void TRndShadowMapAgent::PackShadowMaps() // STUB: SHH 0x11130940 // Verify atla
 							{
 								pProjector->m_shadowMap.BorrowBuffer(RND_SHADOWMAP_STATIC, s_gridProjCache[2], RND_SHADOWMAP_STATIC);
 								pProjector->m_shadowMap.BorrowBuffer(RND_SHADOWMAP_DYNAMIC, s_gridProjCache[2], RND_SHADOWMAP_STATIC);
-								pRenderTarget = pProjector->m_shadowMap.GetBuffer(RND_SHADOWMAP_STATIC);
+								pRenderTarget = pProjector->m_shadowMap.GetRenderTarget(RND_SHADOWMAP_STATIC);
 								pProjector->TRndCamera::SetRenderTarget(pRenderTarget);
 							}
 
@@ -2839,10 +2839,10 @@ void TRndShadowMapAgent::PackShadowMaps() // STUB: SHH 0x11130940 // Verify atla
 							pProjector->m_atlas.m_shadowViewportTexelCorrected = shadowTexelViewport;
 
 							TRectangle textureViewport;
-							textureViewport.x = static_cast<double>(shadowTexelViewport.x) / static_cast<float>(pRenderTarget->Width());
-							textureViewport.y = static_cast<double>(shadowTexelViewport.y) / static_cast<float>(pRenderTarget->Height());
-							textureViewport.width = static_cast<double>(shadowTexelViewport.width) / static_cast<float>(pRenderTarget->Width());
-							textureViewport.height = static_cast<double>(shadowTexelViewport.height) / static_cast<float>(pRenderTarget->Height());
+							textureViewport.x = shadowTexelViewport.x / static_cast<float>(pRenderTarget->Width());
+							textureViewport.y = shadowTexelViewport.y / static_cast<float>(pRenderTarget->Height());
+							textureViewport.width = shadowTexelViewport.width / static_cast<float>(pRenderTarget->Width());
+							textureViewport.height = shadowTexelViewport.height / static_cast<float>(pRenderTarget->Height());
 							pProjector->TRndCamera::SetTextureViewport(textureViewport);
 
 							char statMsg[255];
@@ -2858,7 +2858,7 @@ void TRndShadowMapAgent::PackShadowMaps() // STUB: SHH 0x11130940 // Verify atla
 						}
 						else if (bWeHaveStaticProjectors)
 						{
-							Warning(WARNING_Programming, "Shadowmap couldn't be allocated, possible fragmentation\n");
+							Warning(WARNING_Programming, TErrorString("Shadowmap couldn't be allocated, possible fragmentation\n"));
 							bWeHaveStaticProjectors = false;
 							bBailAndReallocate = true;
 						}
@@ -3469,7 +3469,7 @@ void TRndShadowMapAgent::ProcessProjectorLight(TRndProjectorLight* pProjectorLig
 			bJustDynamic = false;
 		}
 
-		pProjectorLight->TRndCamera::SetClearFunction(static_cast<unsigned char>(clearFlags), TColor(255, 255, 255, 255), 1.0f, 0);
+		pProjectorLight->SetClearFunction(static_cast<unsigned char>(clearFlags), TColor(255, 255, 255, 255), 1.0f, 0);
 		pProjectorLight->TRndCamera::SetRenderTarget(shadowMap.GetBuffer(RND_SHADOWMAP_STATIC));
 
 		if (bJustDynamic)
@@ -3523,7 +3523,7 @@ void TRndShadowMapAgent::ProcessProjectorLight(TRndProjectorLight* pProjectorLig
 
 	if ((updateFlags & RND_LIGHT_FLAG_SM_UPDATEDYNAMIC) && shadowMap.GetBuffer(RND_SHADOWMAP_DYNAMIC))
 	{
-		pProjectorLight->TRndCamera::SetClearFunction(0x10, TColor(255, 255, 255, 255), 1.0f, 0);
+		pProjectorLight->SetClearFunction(0x10, TColor(255, 255, 255, 255), 1.0f, 0);
 		shadowMap.GetBuffer(RND_SHADOWMAP_STATIC)->SetDiscardFlag();
 		shadowMap.GetBuffer(RND_SHADOWMAP_DYNAMIC)->SetDiscardFlag();
 		shadowMap.CopyBuffer(RND_SHADOWMAP_DYNAMIC, RND_SURFACEUSAGE_RENDERTARGET, shadowMap, RND_SHADOWMAP_STATIC,
@@ -4236,7 +4236,7 @@ inline bool TRndAtlasOverlay::Alloc(const unsigned int width, const unsigned int
 	}
 	return false;
 }
-// STUB: SHH 0x11137b40 ?GetBuffer@TRndShadowMapCache@@QAEPAUTRndTexture@@W4eRndShadowMapID@@@Z // The shared cache accessor currently inlines at the reconstructed call sites.
+
 
 
 
