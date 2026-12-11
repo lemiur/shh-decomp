@@ -10,4 +10,12 @@ inline float TVector::Length() const
 	return sqrtf(x * x + y * y + z * z);
 }
 
+inline TVector& TVector::operator*=(float pMul)
+{
+	x *= pMul;
+	y *= pMul;
+	z *= pMul;
+	return *this;
+}
+
 #endif

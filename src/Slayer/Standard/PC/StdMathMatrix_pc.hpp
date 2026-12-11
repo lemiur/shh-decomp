@@ -56,13 +56,13 @@ inline void TMatrix4::Set(const TVector& p1, const TVector& p2, const TVector& p
 
 
 
-inline TVector& TVector::operator*=(float pMul)
-{
-	x *= pMul;
-	y *= pMul;
-	z *= pMul;
-	return *this;
-}
+
+
+
+
+
+
+
 
 inline bool TVector::Compare(const TVector& v, float fEpsilon) const
 {
