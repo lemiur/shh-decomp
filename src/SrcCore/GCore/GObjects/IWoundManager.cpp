@@ -4562,7 +4562,7 @@ bool IWoundManager::TWounds::AddWoundCharacterWounds(ICharacter* pICharacter, TA
 // FUNCTION: SHH 0x102fad80 ??0TWorldDecal@TWoundXML@IWoundManager@@QAE@ABU012@@Z
 // FUNCTION: SHH 0x102fae20 ??0TSound@TWoundXML@IWoundManager@@QAE@ABU012@@Z
 // FUNCTION: SHH 0x102faf10 ??0TSeverConstraint@TWoundXML@IWoundManager@@QAE@ABU012@@Z // The compiler-generated member copy sequence still differs.
-// STUB: SHH 0x102fb0f0 ??0TChunk@TWoundXML@IWoundManager@@QAE@ABU012@@Z // The compiler-generated member copy sequence still differs.
+// FUNCTION: SHH 0x102fb0f0 ??0TChunk@TWoundXML@IWoundManager@@QAE@ABU012@@Z
 // FUNCTION: SHH 0x102fb310 ??0TBillboard@TWoundXML@IWoundManager@@QAE@ABU012@@Z
 // FUNCTION: SHH 0x102fb550 ??0TCharacterDecal@TWoundXML@IWoundManager@@QAE@ABU012@@Z
 // FUNCTION: SHH 0x102fb6b0 ??0TSpawnGroup@TWoundXML@IWoundManager@@QAE@ABU012@@Z
@@ -5376,7 +5376,7 @@ template void TArray<IWoundManager::TWoundXML::TSound>::SetLength(int, IWoundMan
 template void TArray<IWoundManager::TWoundXML::TFX>::SetLength(int, IWoundManager::TWoundXML::TFX const&);
 // FUNCTION: SHH 0x102f87f0 ?SetLength@?$TArray@UTSeverConstraint@TWoundXML@IWoundManager@@@@QAEXHABUTSeverConstraint@TWoundXML@IWoundManager@@@Z // A retail referent still differs in the byte comparison.
 template void TArray<IWoundManager::TWoundXML::TSeverConstraint>::SetLength(int, IWoundManager::TWoundXML::TSeverConstraint const&);
-// STUB: SHH 0x102f8a20 ?SetLength@?$TArray@UTChunk@TWoundXML@IWoundManager@@@@QAEXHABUTChunk@TWoundXML@IWoundManager@@@Z // A retail referent still differs in the byte comparison.
+// FUNCTION: SHH 0x102f8a20 ?SetLength@?$TArray@UTChunk@TWoundXML@IWoundManager@@@@QAEXHABUTChunk@TWoundXML@IWoundManager@@@Z
 template void TArray<IWoundManager::TWoundXML::TChunk>::SetLength(int, IWoundManager::TWoundXML::TChunk const&);
 // FUNCTION: SHH 0x102f8c40 ?SetLength@?$TArray@UTBillboard@TWoundXML@IWoundManager@@@@QAEXHABUTBillboard@TWoundXML@IWoundManager@@@Z // A retail referent still differs in the byte comparison.
 template void TArray<IWoundManager::TWoundXML::TBillboard>::SetLength(int, IWoundManager::TWoundXML::TBillboard const&);

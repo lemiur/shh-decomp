@@ -949,9 +949,9 @@ template void TXMLPropertyTextStreamReader::XML_ElementList<TXMLKeypadButton>(TX
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<TXMLKeypadButton>(TXMLPropertyFormatter&, char const*, TArray<TXMLKeypadButton>&, int);
 // FUNCTION: SHH 0x10e8a860 ??$XML_ElementList@UTXMLKeypadButton@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLKeypadButton@@@@H@Z
 template void TXMLPropertyTextStreamWriter::XML_ElementList<TXMLKeypadButton>(TXMLPropertyFormatter&, char const*, TArray<TXMLKeypadButton>&, int);
-// STUB: SHH 0x10e8aa30 ?SetLength@?$TArray@UTXMLKeypadButton@@@@QAEXHABUTXMLKeypadButton@@@Z // Open. The keypad record cleanup or mesh-spec copy expansion differs from retail.
+// FUNCTION: SHH 0x10e8aa30 ?SetLength@?$TArray@UTXMLKeypadButton@@@@QAEXHABUTXMLKeypadButton@@@Z
 template void TArray<TXMLKeypadButton>::SetLength(int, TXMLKeypadButton const&);
-// STUB: SHH 0x10e8ac80 ?Add@?$TArray@UTXMLKeypadButton@@@@QAEHABUTXMLKeypadButton@@@Z // Open. The keypad record cleanup or mesh-spec copy expansion differs from retail.
+// FUNCTION: SHH 0x10e8ac80 ?Add@?$TArray@UTXMLKeypadButton@@@@QAEHABUTXMLKeypadButton@@@Z
 template int TArray<TXMLKeypadButton>::Add(TXMLKeypadButton const&);
 // FUNCTION: SHH 0x10e8aef0 ?Erase@?$TArray@UTXMLKeypadButton@@@@QAEXPAUTXMLKeypadButton@@0@Z // Open. The keypad record cleanup or mesh-spec copy expansion differs from retail.
 template void TArray<TXMLKeypadButton>::Erase(TXMLKeypadButton*, TXMLKeypadButton*);
@@ -961,13 +961,13 @@ template void TArray<TXMLKeypadButton>::SetAllocLength(int);
 template void TArray<TXMLKeypadButton>::Expand(int);
 // FUNCTION: SHH 0x10e8b2f0 ?Allocate@?$TArray@UTXMLKeypadButton@@@@CAPAUTXMLKeypadButton@@H@Z
 template TXMLKeypadButton* TArray<TXMLKeypadButton>::Allocate(int);
-// STUB: SHH 0x10e8b340 ?MoveToNewBuffer@?$TArray@UTXMLKeypadButton@@@@AAEXXZ // Open. The keypad record cleanup or mesh-spec copy expansion differs from retail.
+// FUNCTION: SHH 0x10e8b340 ?MoveToNewBuffer@?$TArray@UTXMLKeypadButton@@@@AAEXXZ
 template void TArray<TXMLKeypadButton>::MoveToNewBuffer();
 // FUNCTION: SHH 0x10e8a1d0 ??_G?$TArray@UTXMLKeypadButton@@@@UAEPAXI@Z // Open. The keypad record cleanup or mesh-spec copy expansion differs from retail.
 
 // FUNCTION: SHH 0x10e8a370 ??1TXMLKeypadButton@@QAE@XZ // Open. The owning mesh pointer requires the full TGMMesh declaration for virtual deletion.
 // FUNCTION: SHH 0x10e8a630 ??0TXMLKeypadButton@@QAE@XZ
-// STUB: SHH 0x10e8ab80 ??0TXMLKeypadButton@@QAE@ABU0@@Z // Open. The keypad record cleanup or mesh-spec copy expansion differs from retail.
+// FUNCTION: SHH 0x10e8ab80 ??0TXMLKeypadButton@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x10e8b210 ??4TXMLKeypadButton@@QAEAAU0@ABU0@@Z
 
 // FUNCTION: SHH 0x10e89370 ??0TXMLKeypadPuzzleControllerData@@QAE@XZ // Requires a construction site in the script object.
@@ -982,7 +982,7 @@ template void TArray<TXMLKeypadButton>::MoveToNewBuffer();
 
 
 // FUNCTION: SHH 0x10e89fd0 ??$XML_ElementList@UTXMLKeypadButton@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLKeypadButton@@@@H@Z
-// STUB: SHH 0x10e8b3c0 ??$UninitializedCopy@PAUTXMLKeypadButton@@PAU1@@opt@@YAXPAUTXMLKeypadButton@@00@Z // Open. The keypad record cleanup or mesh-spec copy expansion differs from retail.
+// FUNCTION: SHH 0x10e8b3c0 ??$UninitializedCopy@PAUTXMLKeypadButton@@PAU1@@opt@@YAXPAUTXMLKeypadButton@@00@Z
 // FUNCTION: SHH 0x10e8b490 ??$MoveOpt@PAUTXMLKeypadButton@@PAU1@@detail@opt@@YAXPAUTXMLKeypadButton@@00U?$IsPODTag@$0A@@01@@Z // Open. The keypad record cleanup or mesh-spec copy expansion differs from retail.
 
 // FUNCTION: SHH 0x10e89e80 ??$rtti_cast@UTPuzzleWireSwapActionMessage@@@@YAPAUTPuzzleWireSwapActionMessage@@PAUTRTTI@@@Z

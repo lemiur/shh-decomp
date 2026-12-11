@@ -14,7 +14,7 @@ struct TGMMeshSpec {
 	bool m_useMapDir; /* +0x050 */
 	unsigned short m_meshIndex; /* +0x052 */
 	const char* m_ragdollName; /* +0x054 */
-	TGMMeshSpec(const TGMMeshSpec& copy); // gmmeshspec.h:31
+	TGMMeshSpec(const TGMMeshSpec& copy) { Set(copy); } // gmmeshspec.h:31 // FUNCTION: SHH 0x102fc0c0
 	TGMMeshSpec() // FUNCTION: SHH 0x102b0950
 	{
 		m_useMapDir = false;

@@ -40,7 +40,7 @@ struct TXML2DGridLocation : public TVector2Int
 	bool operator==(const TXML2DGridLocation& other) const { return x == other.x && y == other.y; }
 	TXML2DGridLocation& operator=(const TXML2DGridLocation& other) { x = other.x; y = other.y; return *this; }
 	TXML2DGridLocation() : TVector2Int(-1, -1) {}
-	TXML2DGridLocation(const TXML2DGridLocation& other) : TVector2Int(other) {}
+	TXML2DGridLocation(const TXML2DGridLocation& other) { x = other.x; y = other.y; }
 	TXML2DGridLocation(int sx, int sy) : TVector2Int(sx, sy) {}
 	TXML2DGridLocation operator-(const TXML2DGridLocation& arg2);
 	TXML2DGridLocation operator+(const TXML2DGridLocation& arg2);

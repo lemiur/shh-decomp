@@ -1837,7 +1837,7 @@ template TArray<TXMLWirePuzzleOnOffData>::~TArray();
 template void TArray<TXMLWirePuzzleOnOffData>::OnHeapSwitch();
 // FUNCTION: SHH 0x10e97dc0 ?OnHeapReset@?$TArray@UTXMLWirePuzzleOnOffData@@@@UAEXXZ
 template void TArray<TXMLWirePuzzleOnOffData>::OnHeapReset();
-// STUB: SHH 0x10e98550 ?Add@?$TArray@UTXMLWirePuzzleMeshData@@@@QAEHABUTXMLWirePuzzleMeshData@@@Z // Open. The retail template expansion differs in record copy, allocation or cleanup.
+// FUNCTION: SHH 0x10e98550 ?Add@?$TArray@UTXMLWirePuzzleMeshData@@@@QAEHABUTXMLWirePuzzleMeshData@@@Z
 template int TArray<TXMLWirePuzzleMeshData>::Add(TXMLWirePuzzleMeshData const&);
 // FUNCTION: SHH 0x10e99d70 ?At@?$TArray@UTXMLWirePuzzleWireData@@@@QAEAAUTXMLWirePuzzleWireData@@H@Z
 template TXMLWirePuzzleWireData& TArray<TXMLWirePuzzleWireData>::At(int);
@@ -1873,7 +1873,7 @@ template void TXMLPropertyTextStreamReader::XML_ElementList<TXMLWirePuzzleOnOffD
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<TXMLWirePuzzleOnOffData>(TXMLPropertyFormatter&, char const*, TArray<TXMLWirePuzzleOnOffData>&, int);
 // FUNCTION: SHH 0x10e9b930 ??$XML_ElementList@UTXMLWirePuzzleOnOffData@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLWirePuzzleOnOffData@@@@H@Z
 template void TXMLPropertyTextStreamWriter::XML_ElementList<TXMLWirePuzzleOnOffData>(TXMLPropertyFormatter&, char const*, TArray<TXMLWirePuzzleOnOffData>&, int);
-// STUB: SHH 0x10e9c1f0 ?SetAllocLength@?$TArray@UTXMLWirePuzzleMeshData@@@@QAEXH@Z // Open. The retail template expansion differs in record copy, allocation or cleanup.
+// FUNCTION: SHH 0x10e9c1f0 ?SetAllocLength@?$TArray@UTXMLWirePuzzleMeshData@@@@QAEXH@Z
 template void TArray<TXMLWirePuzzleMeshData>::SetAllocLength(int);
 // FUNCTION: SHH 0x10e9c3f0 ?SetLength@?$TArray@UTXMLWirePuzzleWireData@@@@QAEXHABUTXMLWirePuzzleWireData@@@Z
 template void TArray<TXMLWirePuzzleWireData>::SetLength(int, TXMLWirePuzzleWireData const&);
@@ -1883,15 +1883,15 @@ template void TArray<TXMLWirePuzzleConnectorData>::SetLength(int, TXMLWirePuzzle
 template void TArray<TXMLWirePuzzleOnOffData>::SetLength(int, TXMLWirePuzzleOnOffData const&);
 // FUNCTION: SHH 0x10e9d050 ?Erase@?$TArray@UTXMLWirePuzzleMeshData@@@@QAEXPAUTXMLWirePuzzleMeshData@@0@Z
 template void TArray<TXMLWirePuzzleMeshData>::Erase(TXMLWirePuzzleMeshData*, TXMLWirePuzzleMeshData*);
-// STUB: SHH 0x10e9d180 ?Add@?$TArray@UTXMLWirePuzzleWireData@@@@QAEHABUTXMLWirePuzzleWireData@@@Z // Open. The retail template expansion differs in record copy, allocation or cleanup.
+// FUNCTION: SHH 0x10e9d180 ?Add@?$TArray@UTXMLWirePuzzleWireData@@@@QAEHABUTXMLWirePuzzleWireData@@@Z
 template int TArray<TXMLWirePuzzleWireData>::Add(TXMLWirePuzzleWireData const&);
 // FUNCTION: SHH 0x10e9d3a0 ?Erase@?$TArray@UTXMLWirePuzzleWireData@@@@QAEXPAUTXMLWirePuzzleWireData@@0@Z
 template void TArray<TXMLWirePuzzleWireData>::Erase(TXMLWirePuzzleWireData*, TXMLWirePuzzleWireData*);
-// STUB: SHH 0x10e9d490 ?SetAllocLength@?$TArray@UTXMLWirePuzzleWireData@@@@QAEXH@Z // Open. The retail template expansion differs in record copy, allocation or cleanup.
+// FUNCTION: SHH 0x10e9d490 ?SetAllocLength@?$TArray@UTXMLWirePuzzleWireData@@@@QAEXH@Z
 template void TArray<TXMLWirePuzzleWireData>::SetAllocLength(int);
 // FUNCTION: SHH 0x10e9d600 ?Expand@?$TArray@UTXMLWirePuzzleWireData@@@@AAEXH@Z
 template void TArray<TXMLWirePuzzleWireData>::Expand(int);
-// STUB: SHH 0x10e9d6a0 ?Add@?$TArray@UTXMLWirePuzzleConnectorData@@@@QAEHABUTXMLWirePuzzleConnectorData@@@Z // Open. The retail template expansion differs in record copy, allocation or cleanup.
+// FUNCTION: SHH 0x10e9d6a0 ?Add@?$TArray@UTXMLWirePuzzleConnectorData@@@@QAEHABUTXMLWirePuzzleConnectorData@@@Z
 template int TArray<TXMLWirePuzzleConnectorData>::Add(TXMLWirePuzzleConnectorData const&);
 // FUNCTION: SHH 0x10e9d8e0 ?Erase@?$TArray@UTXMLWirePuzzleConnectorData@@@@QAEXPAUTXMLWirePuzzleConnectorData@@0@Z
 template void TArray<TXMLWirePuzzleConnectorData>::Erase(TXMLWirePuzzleConnectorData*, TXMLWirePuzzleConnectorData*);
@@ -1899,7 +1899,7 @@ template void TArray<TXMLWirePuzzleConnectorData>::Erase(TXMLWirePuzzleConnector
 template void TArray<TXMLWirePuzzleConnectorData>::SetAllocLength(int);
 // FUNCTION: SHH 0x10e9db40 ?Expand@?$TArray@UTXMLWirePuzzleConnectorData@@@@AAEXH@Z
 template void TArray<TXMLWirePuzzleConnectorData>::Expand(int);
-// STUB: SHH 0x10e9dbe0 ?Add@?$TArray@UTXMLWirePuzzleOnOffData@@@@QAEHABUTXMLWirePuzzleOnOffData@@@Z // Open. The retail template expansion differs in record copy, allocation or cleanup.
+// FUNCTION: SHH 0x10e9dbe0 ?Add@?$TArray@UTXMLWirePuzzleOnOffData@@@@QAEHABUTXMLWirePuzzleOnOffData@@@Z
 template int TArray<TXMLWirePuzzleOnOffData>::Add(TXMLWirePuzzleOnOffData const&);
 // FUNCTION: SHH 0x10e9de50 ?Erase@?$TArray@UTXMLWirePuzzleOnOffData@@@@QAEXPAUTXMLWirePuzzleOnOffData@@0@Z
 template void TArray<TXMLWirePuzzleOnOffData>::Erase(TXMLWirePuzzleOnOffData*, TXMLWirePuzzleOnOffData*);
@@ -1925,7 +1925,7 @@ template void TArray<TXMLWirePuzzleOnOffData>::MoveToNewBuffer();
 
 // FUNCTION: SHH 0x10e96a00 ??0TXMLWirePuzzleOnOffData@@QAE@XZ
 // FUNCTION: SHH 0x10e98820 ??1TXMLWirePuzzleMeshData@@QAE@XZ
-// STUB: SHH 0x10e99630 ??0TXMLWirePuzzleMeshData@@QAE@ABU0@@Z // Open. The retail object emits the implicit copy constructor at a non-inlined record copy site.
+// FUNCTION: SHH 0x10e99630 ??0TXMLWirePuzzleMeshData@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x10e9acb0 ??0TXMLWirePuzzleWireData@@QAE@XZ
 // FUNCTION: SHH 0x10e9ad70 ??1TXMLWirePuzzleWireData@@QAE@XZ
 // FUNCTION: SHH 0x10e9b250 ??0TXMLWirePuzzleConnectorData@@QAE@XZ
@@ -2232,7 +2232,7 @@ TXML2DGridLocation TXMLWireSwapPuzzleControllerData::GetFirstOpenLocation(const 
 // FUNCTION: SHH 0x10e9ed00 ??$UninitializedCopy@PAUTXMLWirePuzzleOnOffData@@PAU1@@opt@@YAXPAUTXMLWirePuzzleOnOffData@@00@Z
 // FUNCTION: SHH 0x10e9edd0 ??$MoveOpt@PAUTXMLWirePuzzleWireData@@PAU1@@detail@opt@@YAXPAUTXMLWirePuzzleWireData@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x10e9ee90 ??$MoveOpt@PAUTXMLWirePuzzleConnectorData@@PAU1@@detail@opt@@YAXPAUTXMLWirePuzzleConnectorData@@00U?$IsPODTag@$0A@@01@@Z
-// STUB: SHH 0x10e9ef50 ??$MoveOpt@PAUTXMLWirePuzzleOnOffData@@PAU1@@detail@opt@@YAXPAUTXMLWirePuzzleOnOffData@@00U?$IsPODTag@$0A@@01@@Z // Retail emits different record copy and cleanup for TXMLWirePuzzleOnOffData.
+// FUNCTION: SHH 0x10e9ef50 ??$MoveOpt@PAUTXMLWirePuzzleOnOffData@@PAU1@@detail@opt@@YAXPAUTXMLWirePuzzleOnOffData@@00U?$IsPODTag@$0A@@01@@Z
 
 void TXMLWireSwapPuzzleControllerData::HighlightWire(const TXML2DGridLocation& location) // FUNCTION: SHH 0x10e93380
 {

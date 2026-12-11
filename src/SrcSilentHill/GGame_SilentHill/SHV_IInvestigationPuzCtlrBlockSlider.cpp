@@ -319,7 +319,7 @@ void IInvestigationPuzzle_BlockSlider::ActionStart() // FUNCTION: SHH 0x10e76da0
 						}
 					}
 				}
-				Scanlocation = dEmptyLocations[0];
+				Scanlocation = dEmptyLocations.At(0);
 				for (int x = dEmptyLocations[0].GetXCoord() + 1; x <= maxX; ++x)
 				{
 					Scanlocation.x = x;
@@ -1463,7 +1463,7 @@ template TArray<TXMLFocusPointref>::TArray(TArray<TXMLFocusPointref> const&);
 template TArray<TMXLFocusPointBlock>::TArray(TArray<TMXLFocusPointBlock> const&);
 // FUNCTION: SHH 0x10e80580 ?Allocate@?$TArray@UTXMLBlockSliderPiece@@@@CAPAUTXMLBlockSliderPiece@@H@Z
 template TXMLBlockSliderPiece* TArray<TXMLBlockSliderPiece>::Allocate(int);
-// STUB: SHH 0x10e805d0 ?MoveToNewBuffer@?$TArray@UTXMLBlockSliderPiece@@@@AAEXXZ // The buffer move reserves four extra bytes around UninitializedCopy.
+// FUNCTION: SHH 0x10e805d0 ?MoveToNewBuffer@?$TArray@UTXMLBlockSliderPiece@@@@AAEXXZ
 template void TArray<TXMLBlockSliderPiece>::MoveToNewBuffer();
 // FUNCTION: SHH 0x10e80720 ??4?$TArray@UTXMLFocusPointref@@@@QAEAAU0@ABU0@@Z
 template TArray<TXMLFocusPointref>& TArray<TXMLFocusPointref>::operator=(TArray<TXMLFocusPointref> const&);
@@ -1523,8 +1523,8 @@ template void TArray<IInvestigationPuzzleController::TMeshFadeData>::OnHeapReset
 
 
 // FUNCTION: SHH 0x10e7e290 ??$XML_ElementList@UTXMLBlockSliderPiece@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLBlockSliderPiece@@@@H@Z // Stream and array helper reservations leave the formatter frame 672 bytes short.
-// STUB: SHH 0x10e80650 ??$UninitializedCopy@PAUTXMLBlockSliderPiece@@PAU1@@opt@@YAXPAUTXMLBlockSliderPiece@@00@Z // The placement-copy frame reserves four extra bytes and moves the unwind slots.
-// STUB: SHH 0x10e80a00 ??$MoveOpt@PAUTXMLBlockSliderPiece@@PAU1@@detail@opt@@YAXPAUTXMLBlockSliderPiece@@00U?$IsPODTag@$0A@@01@@Z // The move template reserves twelve extra bytes around record construction.
+// FUNCTION: SHH 0x10e80650 ??$UninitializedCopy@PAUTXMLBlockSliderPiece@@PAU1@@opt@@YAXPAUTXMLBlockSliderPiece@@00@Z
+// FUNCTION: SHH 0x10e80a00 ??$MoveOpt@PAUTXMLBlockSliderPiece@@PAU1@@detail@opt@@YAXPAUTXMLBlockSliderPiece@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x10e7c6f0 ?GetTypeInfo@TBlockSliderMessageDoneMoving@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10e7c720 ?IsTypeOf@TBlockSliderMessageDoneMoving@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x10e7c7a0 ?GetParentTypeInfo@TBlockSliderMessageDoneMoving@@UBE?AUTTypeInfoPrim@@XZ

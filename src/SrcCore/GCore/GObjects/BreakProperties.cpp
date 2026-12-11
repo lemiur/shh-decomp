@@ -441,7 +441,7 @@ template void TArray<ChunkSystem::TChunkMeshTemplate>::SetLength(int, ChunkSyste
 
 // FUNCTION: SHH 0x104fecb0 ??1?$TControllerInterface@W4TType@TBreakTrait@ChunkSystem@@U23@@@QAE@XZ
 template TControllerInterface<ChunkSystem::TBreakTrait::TType, ChunkSystem::TBreakTrait>::~TControllerInterface();
-// STUB: SHH 0x104fef50 ?Add@?$TArray@UTChunkMeshTemplate@ChunkSystem@@@@QAEHABUTChunkMeshTemplate@ChunkSystem@@@Z // Verify the shared template with this element type.
+// FUNCTION: SHH 0x104fef50 ?Add@?$TArray@UTChunkMeshTemplate@ChunkSystem@@@@QAEHABUTChunkMeshTemplate@ChunkSystem@@@Z
 template int TArray<ChunkSystem::TChunkMeshTemplate>::Add(ChunkSystem::TChunkMeshTemplate const&);
 // FUNCTION: SHH 0x104ff4c0 ??$Prop_AddGrpList__@UTChunkMeshTemplate@ChunkSystem@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTChunkMeshTemplate@ChunkSystem@@@@FG0H@Z // Verify the chunk mesh group-list instantiation.
 // FUNCTION: SHH 0x10500190 ?GetList@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTChunkMeshTemplate@ChunkSystem@@@@UTChunkMeshTemplate@ChunkSystem@@UTProperty_GroupInterface@@PAU23@@@MBEAAU?$TArray@UTChunkMeshTemplate@ChunkSystem@@@@QAX@Z
@@ -469,4 +469,4 @@ template void* TControllerItemInterface<ChunkSystem::TMultiStageBreakChunkTrait>
 
 // FUNCTION: SHH 0x104fea00 ??0TGDamage@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x10500740 ??$UninitializedCopy@PAUTChunkMeshTemplate@ChunkSystem@@PAU12@@opt@@YAXPAUTChunkMeshTemplate@ChunkSystem@@00@Z
-// STUB: SHH 0x10500b80 ??$MoveOpt@PAUTChunkMeshTemplate@ChunkSystem@@PAU12@@detail@opt@@YAXPAUTChunkMeshTemplate@ChunkSystem@@00U?$IsPODTag@$0A@@01@@Z // frame 0x3c vs retail 0x34: a declined TChunkMeshTemplate copy ctor or dtor reserves 8 bytes more here
+// FUNCTION: SHH 0x10500b80 ??$MoveOpt@PAUTChunkMeshTemplate@ChunkSystem@@PAU12@@detail@opt@@YAXPAUTChunkMeshTemplate@ChunkSystem@@00U?$IsPODTag@$0A@@01@@Z

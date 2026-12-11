@@ -418,7 +418,7 @@ template void TArray<TXMLFocusPointref>::Erase(TXMLFocusPointref*, TXMLFocusPoin
 template int TArray<TMXLFocusPointBlock>::Add(TMXLFocusPointBlock const&);
 // FUNCTION: SHH 0x10e67bc0 ?Erase@?$TArray@UTMXLFocusPointBlock@@@@QAEXPAUTMXLFocusPointBlock@@0@Z
 template void TArray<TMXLFocusPointBlock>::Erase(TMXLFocusPointBlock*, TMXLFocusPointBlock*);
-// STUB: SHH 0x10e67cb0 ?SetAllocLength@?$TArray@UTMXLFocusPointBlock@@@@QAEXH@Z // The Allocate helper reserves eight extra bytes in this template instance.
+// FUNCTION: SHH 0x10e67cb0 ?SetAllocLength@?$TArray@UTMXLFocusPointBlock@@@@QAEXH@Z
 template void TArray<TMXLFocusPointBlock>::SetAllocLength(int);
 // FUNCTION: SHH 0x10e67e20 ?Expand@?$TArray@UTMXLFocusPointBlock@@@@AAEXH@Z
 template void TArray<TMXLFocusPointBlock>::Expand(int);
