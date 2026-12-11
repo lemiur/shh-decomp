@@ -867,93 +867,245 @@ void TRndClothMesh::ExtractRenderData(const TRndClothMeshData* pClothMeshData) /
 }
 
 
+void TRndClothMesh::LoadFromArchive(TArchive& archive) // FUNCTION: SHH 0x11033480
+{
 
+	TRndClothMeshData clothMeshData;
+	clothMeshData.LoadFromArchive(archive);
 
+	m_bIsActive = clothMeshData.IsClothMeshActive;
+	m_numOfIterations = clothMeshData.NumIterations;
+	m_gravityScalar = clothMeshData.Gravity;
+	m_dampingScalar = clothMeshData.Damping;
+	m_timeStep = clothMeshData.TimeStep;
+	m_stiffness = clothMeshData.Stiffness;
+	m_horzStretch = clothMeshData.HorzStretch;
+	m_vertStretch = clothMeshData.VertStretch;
+	m_bUseWind = clothMeshData.UseWind;
+	m_windDirection = clothMeshData.WindDirection;
+	m_windVelocity = clothMeshData.WindVelocity;
+	m_windTurbulence = clothMeshData.WindTurbulence;
+	m_collisionFlags = clothMeshData.CollisionFlags;
+	m_collisionGroup = clothMeshData.CollisionGroup;
 
 
 
 
+	m_numOfVertices = clothMeshData.Vertices.Length();
 
+	m_pBindPoseVertices = (TRndClothMeshVector*)AllocMemoryAlignedForCloth(sizeof(TRndClothMeshVector) * m_numOfVertices);
+	m_pOldPositions = (TRndClothMeshVector*)AllocMemoryAlignedForCloth(sizeof(TRndClothMeshVector) * m_numOfVertices);
+	m_pNewPositions = (TRndClothMeshVector*)AllocMemoryAlignedForCloth(sizeof(TRndClothMeshVector) * m_numOfVertices);
 
+	for (unsigned int i = 0; i < m_numOfVertices; ++i)
+	{
+		TRndClothMeshVector packedVertex(clothMeshData.Vertices[i]->VertexInModelSpace);
 
+		m_pBindPoseVertices[i] = packedVertex;
+		m_pOldPositions[i] = packedVertex;
+		m_pNewPositions[i] = packedVertex;
+	}
 
 
+	ExtractAttachmentBindings(&clothMeshData);
 
 
+	m_numOfEdgeConstraints = clothMeshData.EdgeConstraints.Length();
 
+	m_pEdgeConstraints = (TRndClothMeshConstraint*)AllocMemoryAlignedForCloth(sizeof(TRndClothMeshConstraint) * m_numOfEdgeConstraints);
 
+	for (unsigned int i = 0; i < (unsigned int)clothMeshData.EdgeConstraints.Length(); ++i)
+	{
+		m_pEdgeConstraints[i].m_distance = clothMeshData.EdgeConstraints[i]->Distance;
+		m_pEdgeConstraints[i].m_index0 = clothMeshData.EdgeConstraints[i]->VertexIndices[0];
+		m_pEdgeConstraints[i].m_index1 = clothMeshData.EdgeConstraints[i]->VertexIndices[1];
+		m_pEdgeConstraints[i].m_bias0 = clothMeshData.EdgeConstraints[i]->Bias[0];
+		m_pEdgeConstraints[i].m_bias1 = clothMeshData.EdgeConstraints[i]->Bias[1];
+	}
 
 
+	m_numOfStiffConstraints = clothMeshData.StiffConstraints.Length();
 
+	m_pStiffConstraints = (TRndClothMeshConstraint*)AllocMemoryAlignedForCloth(sizeof(TRndClothMeshConstraint) * m_numOfStiffConstraints);
 
+	for (unsigned int i = 0; i < (unsigned int)clothMeshData.StiffConstraints.Length(); ++i)
+	{
+		m_pStiffConstraints[i].m_distance = clothMeshData.StiffConstraints[i]->Distance;
+		m_pStiffConstraints[i].m_index0 = clothMeshData.StiffConstraints[i]->VertexIndices[0];
+		m_pStiffConstraints[i].m_index1 = clothMeshData.StiffConstraints[i]->VertexIndices[1];
+		m_pStiffConstraints[i].m_bias0 = clothMeshData.StiffConstraints[i]->Bias[0];
+		m_pStiffConstraints[i].m_bias1 = clothMeshData.StiffConstraints[i]->Bias[1];
+	}
 
 
+	m_numOfBoundConstraints = clothMeshData.BoundConstraints.Length();
+	if (m_numOfBoundConstraints > 0)
+	{
 
+		m_pBoundConstraints = (TRndClothMeshConstraint*)AllocMemoryAlignedForCloth(sizeof(TRndClothMeshConstraint) * m_numOfBoundConstraints);
 
+		for (unsigned int i = 0; i < (unsigned int)clothMeshData.BoundConstraints.Length(); ++i)
+		{
+			m_pBoundConstraints[i].m_distance = clothMeshData.BoundConstraints[i]->Distance;
+			m_pBoundConstraints[i].m_index0 = clothMeshData.BoundConstraints[i]->VertexIndices[0];
+			m_pBoundConstraints[i].m_index1 = clothMeshData.BoundConstraints[i]->VertexIndices[1];
+			m_pBoundConstraints[i].m_bias0 = clothMeshData.BoundConstraints[i]->Bias[0];
+			m_pBoundConstraints[i].m_bias1 = clothMeshData.BoundConstraints[i]->Bias[1];
+		}
+	}
 
 
+	m_numOfSphereConstraints = clothMeshData.Spheres.Length();
 
+	m_numOfSphereBindings = m_numOfSphereConstraints;
+	if (m_numOfSphereConstraints > 0)
+	{
+		m_pSphereConstraints = (TRndClothMeshSphere*)AllocMemoryAlignedForCloth(sizeof(TRndClothMeshSphere) * m_numOfSphereConstraints);
+		m_pSphereBindings = (TRndClothMeshSkinnedBinding*)AllocMemoryAlignedForCloth(sizeof(TRndClothMeshSkinnedBinding) * m_numOfSphereBindings);
 
+		for (unsigned int i = 0; i < (unsigned int)clothMeshData.Spheres.Length(); ++i)
+		{
 
+			m_pSphereConstraints[i].m_radius = clothMeshData.Spheres[i]->Radius;
 
 
+			m_pSphereBindings[i].m_bindPosePosition = TRndClothMeshVector(clothMeshData.Spheres[i]->CenterPosition);
+			m_pSphereBindings[i].m_finalPosition = m_pSphereBindings[i].m_bindPosePosition;
+			m_pSphereBindings[i].m_originalPositionIndex = i;
 
 
+			CopySkinningWeightsAndIndices(clothMeshData.Spheres[i]->SkinningWeights, clothMeshData.Spheres[i]->SkinningIndices,
+				m_pSphereBindings[i].m_skinningWeights, m_pSphereBindings[i].m_skinningIndices);
 
 
 
 
+		}
+	}
 
 
 
+	m_numOfCapsuleConstraints = clothMeshData.Capsules.Length();
+	m_numOfCapsuleBindings = m_numOfCapsuleConstraints * 2;
+	if (m_numOfCapsuleConstraints > 0)
+	{
+		m_pCapsuleConstraints = (TRndClothMeshCapsule*)AllocMemoryAlignedForCloth(sizeof(TRndClothMeshCapsule) * m_numOfCapsuleConstraints);
+		m_pCapsuleBindings = (TRndClothMeshSkinnedBinding*)AllocMemoryAlignedForCloth(sizeof(TRndClothMeshSkinnedBinding) * m_numOfCapsuleBindings);
 
+		for (unsigned int i = 0; i < (unsigned int)clothMeshData.Capsules.Length(); ++i)
+		{
 
+			m_pCapsuleConstraints[i].m_radius = clothMeshData.Capsules[i]->Radius;
 
+			unsigned int bindingIndex = i * 2;
 
 
 
 
+			m_pCapsuleBindings[bindingIndex].m_bindPosePosition = TRndClothMeshVector(clothMeshData.Capsules[i]->CenterPositions[0]);
+			m_pCapsuleBindings[bindingIndex].m_finalPosition = m_pCapsuleBindings[bindingIndex].m_bindPosePosition;
+			m_pCapsuleBindings[bindingIndex].m_originalPositionIndex = i;
+			CopySkinningWeightsAndIndices(clothMeshData.Capsules[i]->SkinningWeights[0], clothMeshData.Capsules[i]->SkinningIndices[0],
+				m_pCapsuleBindings[bindingIndex].m_skinningWeights, m_pCapsuleBindings[bindingIndex].m_skinningIndices);
 
 
 
+			m_pCapsuleBindings[bindingIndex + 1].m_bindPosePosition = TRndClothMeshVector(clothMeshData.Capsules[i]->CenterPositions[1]);
+			m_pCapsuleBindings[bindingIndex + 1].m_finalPosition = m_pCapsuleBindings[bindingIndex + 1].m_bindPosePosition;
+			m_pCapsuleBindings[bindingIndex + 1].m_originalPositionIndex = i;
+			CopySkinningWeightsAndIndices(clothMeshData.Capsules[i]->SkinningWeights[1], clothMeshData.Capsules[i]->SkinningIndices[1],
+				m_pCapsuleBindings[bindingIndex + 1].m_skinningWeights, m_pCapsuleBindings[bindingIndex + 1].m_skinningIndices);
 
+		}
+	}
 
 
 
+	m_numOfTaperedCapsuleConstraints = clothMeshData.TaperedCapsules.Length();
+	m_numOfTaperedCapsuleBindings = m_numOfTaperedCapsuleConstraints * 2;
+	if (m_numOfTaperedCapsuleConstraints > 0)
+	{
+		m_pTaperedCapsuleConstraints = (TRndClothMeshTaperedCapsule*)AllocMemoryAlignedForCloth(sizeof(TRndClothMeshTaperedCapsule) * m_numOfTaperedCapsuleConstraints);
+		m_pTaperedCapsuleBindings = (TRndClothMeshSkinnedBinding*)AllocMemoryAlignedForCloth(sizeof(TRndClothMeshSkinnedBinding) * m_numOfTaperedCapsuleBindings);
 
+		for (unsigned int i = 0; i < (unsigned int)clothMeshData.TaperedCapsules.Length(); ++i)
+		{
 
+			m_pTaperedCapsuleConstraints[i].m_radius0 = clothMeshData.TaperedCapsules[i]->Radius[0];
+			m_pTaperedCapsuleConstraints[i].m_radius1 = clothMeshData.TaperedCapsules[i]->Radius[1];
 
+			unsigned int bindingIndex = i * 2;
 
 
 
 
+			m_pTaperedCapsuleBindings[bindingIndex].m_bindPosePosition = TRndClothMeshVector(clothMeshData.TaperedCapsules[i]->CenterPositions[0]);
+			m_pTaperedCapsuleBindings[bindingIndex].m_finalPosition = m_pTaperedCapsuleBindings[bindingIndex].m_bindPosePosition;
+			m_pTaperedCapsuleBindings[bindingIndex].m_originalPositionIndex = i;
+			CopySkinningWeightsAndIndices(clothMeshData.TaperedCapsules[i]->SkinningWeights[0], clothMeshData.TaperedCapsules[i]->SkinningIndices[0],
+				m_pTaperedCapsuleBindings[bindingIndex].m_skinningWeights, m_pTaperedCapsuleBindings[bindingIndex].m_skinningIndices);
 
 
 
+			m_pTaperedCapsuleBindings[bindingIndex + 1].m_bindPosePosition = TRndClothMeshVector(clothMeshData.TaperedCapsules[i]->CenterPositions[1]);
+			m_pTaperedCapsuleBindings[bindingIndex + 1].m_finalPosition = m_pTaperedCapsuleBindings[bindingIndex + 1].m_bindPosePosition;
+			m_pTaperedCapsuleBindings[bindingIndex + 1].m_originalPositionIndex = i;
+			CopySkinningWeightsAndIndices(clothMeshData.TaperedCapsules[i]->SkinningWeights[1], clothMeshData.TaperedCapsules[i]->SkinningIndices[1],
+				m_pTaperedCapsuleBindings[bindingIndex + 1].m_skinningWeights, m_pTaperedCapsuleBindings[bindingIndex + 1].m_skinningIndices);
 
+		}
+	}
 
 
 
+	m_numOfTriangleTaperedCapsuleConstraints = clothMeshData.TriangleTaperedCapsules.Length();
+	m_numOfTriangleTaperedCapsuleBindings = m_numOfTriangleTaperedCapsuleConstraints * 2;
+	if (m_numOfTriangleTaperedCapsuleConstraints > 0)
+	{
+		m_pTriangleTaperedCapsuleConstraints = (TRndClothMeshTaperedCapsule*)AllocMemoryAlignedForCloth(sizeof(TRndClothMeshTaperedCapsule) * m_numOfTriangleTaperedCapsuleConstraints);
+		m_pTriangleTaperedCapsuleBindings = (TRndClothMeshSkinnedBinding*)AllocMemoryAlignedForCloth(sizeof(TRndClothMeshSkinnedBinding) * m_numOfTriangleTaperedCapsuleBindings);
 
+		for (unsigned int i = 0; i < (unsigned int)clothMeshData.TriangleTaperedCapsules.Length(); ++i)
+		{
 
+			m_pTriangleTaperedCapsuleConstraints[i].m_radius0 = clothMeshData.TriangleTaperedCapsules[i]->Radius[0];
+			m_pTriangleTaperedCapsuleConstraints[i].m_radius1 = clothMeshData.TriangleTaperedCapsules[i]->Radius[1];
 
+			unsigned int bindingIndex = i * 2;
 
 
 
 
+			m_pTriangleTaperedCapsuleBindings[bindingIndex].m_bindPosePosition = TRndClothMeshVector(clothMeshData.TriangleTaperedCapsules[i]->CenterPositions[0]);
+			m_pTriangleTaperedCapsuleBindings[bindingIndex].m_finalPosition = m_pTriangleTaperedCapsuleBindings[bindingIndex].m_bindPosePosition;
+			m_pTriangleTaperedCapsuleBindings[bindingIndex].m_originalPositionIndex = i;
+			CopySkinningWeightsAndIndices(clothMeshData.TriangleTaperedCapsules[i]->SkinningWeights[0], clothMeshData.TriangleTaperedCapsules[i]->SkinningIndices[0],
+				m_pTriangleTaperedCapsuleBindings[bindingIndex].m_skinningWeights, m_pTriangleTaperedCapsuleBindings[bindingIndex].m_skinningIndices);
 
 
 
+			m_pTriangleTaperedCapsuleBindings[bindingIndex + 1].m_bindPosePosition = TRndClothMeshVector(clothMeshData.TriangleTaperedCapsules[i]->CenterPositions[1]);
+			m_pTriangleTaperedCapsuleBindings[bindingIndex + 1].m_finalPosition = m_pTriangleTaperedCapsuleBindings[bindingIndex + 1].m_bindPosePosition;
+			m_pTriangleTaperedCapsuleBindings[bindingIndex + 1].m_originalPositionIndex = i;
+			CopySkinningWeightsAndIndices(clothMeshData.TriangleTaperedCapsules[i]->SkinningWeights[1], clothMeshData.TriangleTaperedCapsules[i]->SkinningIndices[1],
+				m_pTriangleTaperedCapsuleBindings[bindingIndex + 1].m_skinningWeights, m_pTriangleTaperedCapsuleBindings[bindingIndex + 1].m_skinningIndices);
+		}
+	}
 
+	ResetAllBindingsToBindPose();
 
 
+	ExtractRenderData(&clothMeshData);
 
 
+	UpdateMinMaxPositions();
 
 
 
+	SetEnabled(m_bIsActive);
 
 
+	AcquireSharedResources(this, false);
 
 
 
@@ -962,159 +1114,7 @@ void TRndClothMesh::ExtractRenderData(const TRndClothMeshData* pClothMeshData) /
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -1320,8 +1320,21 @@ void TRndClothMesh::UpdatePreviousPositionsForBindings(TRndClothMeshSkinnedBindi
 	}
 }
 
+static inline void InterpolateBindingsInlined(TRndClothMeshSkinnedBinding* __restrict pBindings, unsigned int numBindings, float lerpAmount);
+void TRndClothMesh::InterpolateBindings(TRndClothMeshSkinnedBinding* pBindings, unsigned int numBindings, float lerpAmount) // FUNCTION: SHH 0x11035d00
+{
+	InterpolateBindingsInlined(pBindings, numBindings, lerpAmount);
+}
 
-inline void TRndClothMesh::InterpolateBindings(TRndClothMeshSkinnedBinding* pBindings, unsigned int numBindings, float lerpAmount) // STUB: SHH 0x11035d00 // The helper matches through its inline consumer; the standalone COMDAT needs its original emitting caller.
+
+
+
+
+
+
+
+
+static inline void InterpolateBindingsInlined(TRndClothMeshSkinnedBinding* __restrict pBindings, unsigned int numBindings, float lerpAmount)
 {
 	for (unsigned int i = 0; i < numBindings; ++i)
 	{
@@ -1426,26 +1439,13 @@ inline void TRndClothMesh::InterpolateBindings(TRndClothMeshSkinnedBinding* pBin
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 void TRndClothMesh::InterpolateAllBindings(float lerpAmount) // FUNCTION: SHH 0x11035d60
 {
-	InterpolateBindings(m_pAttachmentBindings, m_numOfAttachmentBindings, lerpAmount);
-	InterpolateBindings(m_pSphereBindings, m_numOfSphereBindings, lerpAmount);
-	InterpolateBindings(m_pCapsuleBindings, m_numOfCapsuleBindings, lerpAmount);
-	InterpolateBindings(m_pTaperedCapsuleBindings, m_numOfTaperedCapsuleBindings, lerpAmount);
-	InterpolateBindings(m_pTriangleTaperedCapsuleBindings, m_numOfTriangleTaperedCapsuleBindings, lerpAmount);
+	InterpolateBindingsInlined(m_pAttachmentBindings, m_numOfAttachmentBindings, lerpAmount);
+	InterpolateBindingsInlined(m_pSphereBindings, m_numOfSphereBindings, lerpAmount);
+	InterpolateBindingsInlined(m_pCapsuleBindings, m_numOfCapsuleBindings, lerpAmount);
+	InterpolateBindingsInlined(m_pTaperedCapsuleBindings, m_numOfTaperedCapsuleBindings, lerpAmount);
+	InterpolateBindingsInlined(m_pTriangleTaperedCapsuleBindings, m_numOfTriangleTaperedCapsuleBindings, lerpAmount);
 	UpdateWithCurrentBindingPositions();
 }
 
@@ -2026,7 +2026,7 @@ template TRndClothMeshData_TaperedCapsule** TArray<TRndClothMeshData_TaperedCaps
 
 
 
-// STUB: SHH 0x11033480 ?LoadFromArchive@TRndClothMesh@@QAEXAAUTArchive@@@Z // The runtime archive loader still needs version and allocation-path reconstruction.
+
 
 
 
