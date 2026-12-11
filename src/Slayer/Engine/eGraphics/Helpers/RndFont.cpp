@@ -671,6 +671,7 @@ inline bool TRndFont::RenderString(const TVector2& position, const T* string, co
 	// Static font drawing can dispatch through a null current font.
 	if (!this)
 		return false;
+
 	ASSERT(string);
 	if (!*string)
 		return false;
@@ -745,7 +746,6 @@ inline bool TRndFont::RenderString(const TVector2& position, const T* string, co
 	}
 	return true;
 }
-
 
 
 
