@@ -157,7 +157,7 @@ void TLightFan::PreCache() // FUNCTION: SHH 0x107ca6f0
 }
 
 
-void TLightFan::Render(const TMatrix4& tmWorld) // STUB: SHH 0x107ca7a0 // Retail calls TVectorP(const TVector&) and TVector(const TVectorP&) out of line; StdMathVector.h inlines them.
+void TLightFan::Render(const TMatrix4& tmWorld) // FUNCTION: SHH 0x107ca7a0
 {
 	struct TInline
 	{
@@ -166,80 +166,80 @@ void TLightFan::Render(const TMatrix4& tmWorld) // STUB: SHH 0x107ca7a0 // Retai
 			return (b - a) * t + a;
 		}
 	};
-
-	const TMatrix4& tmCam = TGO::GetCamera()->Mtx_GetWorld();
-	TVector vSide = tmWorld.ry % tmCam.rz;
+	const TMatrix4& tmCameraMatrix = TGO::GetCamera()->Mtx_GetWorld();
+	TVector vSide = tmWorld.ry % tmCameraMatrix.rz;
 	vSide.Normalize();
 
 	TRndImm::SetMaterial(m_hndTexture, 10, RND_FINALBLEND_ADD_ALPHA, RND_ALPHATEST_GREATER, 2.0f);
 
-	TRndImmStreamAPI* pStream = TRndImm::Begin(TRndScene::GetDefaultWorldListID(), 0x41, m_nVerts, (eRndCoordSystem)0, 3);
-	if (pStream)
+	TRndImmStreamAPI* pVtx = TRndImm::Begin(TRndScene::GetDefaultWorldListID(), 0x41, m_nVerts, (eRndCoordSystem)0, 3);
+
+	if (pVtx)
 	{
-		float fDot = tmCam.ry ^ tmWorld.rz;
-		float fFade = 1.0f;
 
-		const TVector& vDir = tmWorld.ry;
-		TPlane plane;
-		plane.n = TVectorP(vDir);
-		plane.d = vDir ^ tmWorld.rl;
+		float fDot = tmCameraMatrix.ry ^ tmWorld.rz; // R36: never read (X360 local fDot)
 
-		float fDot2 = TVector(plane.n) ^ tmCam.rl;
-		float fDist = fDot2 - plane.d;
-		if (fDist > 0.0f)
+		float fAlphaScale = 1.0f;
+
+		TPlane plnSpotLightPlane(tmWorld.ry, tmWorld.rl);
+		float fDistanceToCamera = plnSpotLightPlane.DistanceToPlane(tmCameraMatrix.rl);
+		if (fDistanceToCamera > 0.0f)
 		{
-			TVector vProj = tmWorld.rl + tmWorld.ry * fDist;
-			float fLenSq = (vProj - tmCam.rl).LengthSquared();
-			if (fLenSq < 10000.0f)
+			TVector vPointCloseToSpotLight = tmWorld.rl + tmWorld.ry * fDistanceToCamera;
+			float fLengthSquared = (vPointCloseToSpotLight - tmCameraMatrix.rl).LengthSquared();
+
+			if (fLengthSquared < 10000.0f)
 			{
-				fFade = fLenSq / 10000.0f;
+				fAlphaScale = fLengthSquared / 10000.0f;
 			}
 		}
 
 		TColor rgbColor;
-		rgbColor.Set(TRGBA(m_fAlpha * fFade, m_rgbColor.r, m_rgbColor.g, m_rgbColor.b));
+		rgbColor.Set(TRGBA(m_fAlpha * fAlphaScale, m_rgbColor.r, m_rgbColor.g, m_rgbColor.b));
 
-		float fLen = 0.0f;
-		for (int i = 0; i < m_nWidthSegments; ++i)
+		float fConeLength = 0.0f;
+		TVector2 vTextureUV1, vTextureUV2;
+		TVector vPosition;
+		for (int ii = 0; ii < m_nWidthSegments; ++ii)
 		{
-			float fU0 = (float)i / (float)m_nWidthSegments;
-			float fU1 = (float)(i + 1) / (float)m_nWidthSegments;
+			float fSideScale1 = (float)ii / (float)m_nWidthSegments;
+			float fSideScale2 = (float)(ii + 1) / (float)m_nWidthSegments;
+			vTextureUV1.x = fSideScale1;
+			vTextureUV2.x = fSideScale2;
+			fSideScale1 = fSideScale1 * 2.0f - 1.0f;
+			fSideScale2 = fSideScale2 * 2.0f - 1.0f;
 
-			TVector2 uv0, uv1;
-			uv0.x = fU0;
-			uv1.x = fU1;
-
-			fU0 = fU0 * 2.0f - 1.0f;
-			fU1 = fU1 * 2.0f - 1.0f;
-
-			for (int j = 0; j < m_nLengthSegments + 1; ++j)
+			for (int jj = 0; jj < m_nLengthSegments + 1; ++jj)
 			{
-				float fT = (float)j / (float)m_nLengthSegments;
-				fLen = fT * m_fLength;
+				float fScale = (float)jj / (float)m_nLengthSegments;
+				fConeLength = fScale * m_fLength;
 
-				uv0.y = fT - 0.02f;
-				uv1.y = fT - 0.02f;
+				vTextureUV1.y = fScale - 0.02f;
+				vTextureUV2.y = fScale - 0.02f;
 
-				float fInvT = 1.0f - fT;
-				float fWidth = TInline::Lerp(fT, m_fStartWidth, m_fEndWidth);
+				float fAlpha = 1.0f - fScale; // R36: never read (X360 local fAlpha)
 
-				TVector vCenter = tmWorld.rl + tmWorld.ry * fLen;
-				TVector vPos = vCenter + vSide * (fWidth * fU0);
+				float fSideDistance = TInline::Lerp(fScale, m_fStartWidth, m_fEndWidth);
 
-				pStream->SetPosition(vPos.x, vPos.y, vPos.z);
-				pStream->SetColor(rgbColor);
-				pStream->SetUV(uv0.x, uv0.y);
-				pStream->Next();
+				TVector vForward = tmWorld.ry * fConeLength;
+				TVector vStart = tmWorld.rl + vForward;
 
-				vPos = vCenter + vSide * (fWidth * fU1);
+				vPosition = vStart + vSide * (fSideDistance * fSideScale1);
 
-				pStream->SetPosition(vPos.x, vPos.y, vPos.z);
-				pStream->SetUV(uv1.x, uv1.y);
-				pStream->SetColor(rgbColor);
-				pStream->Next();
+				pVtx->SetPosition(vPosition.x, vPosition.y, vPosition.z);
+				pVtx->SetColor(rgbColor);
+				pVtx->SetUV(vTextureUV1.x, vTextureUV1.y);
+				pVtx->Next();
+
+				vPosition = vStart + vSide * (fSideDistance * fSideScale2);
+
+				pVtx->SetPosition(vPosition.x, vPosition.y, vPosition.z);
+				pVtx->SetUV(vTextureUV2.x, vTextureUV2.y);
+				pVtx->SetColor(rgbColor);
+				pVtx->Next();
 			}
 
-			pStream->BreakStrip();
+			pVtx->BreakStrip();
 		}
 
 		TRndImm::End();

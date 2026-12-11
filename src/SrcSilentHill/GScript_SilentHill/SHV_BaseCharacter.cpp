@@ -3494,9 +3494,9 @@ void char_script_BaseCharacter::Melee_WallHitDebug_Update() // FUNCTION: SHH 0x1
 }
 
 
-// STUB body: only the Anim_Translate argument's bool temporary differs: retail keeps it at [ebp-0xe1], the last
-// frame slot above the spilled this, where ours takes a new temp slot (frame 0x180 against 0x17c), as in the Nurse copy.
-bool char_script_BaseCharacter::Idle_SelectTurnSequence(short& sequence) // STUB: SHH 0x10ad1500
+
+
+bool char_script_BaseCharacter::Idle_SelectTurnSequence(short& sequence) // FUNCTION: SHH 0x10ad1500
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
 	if (c.bDisableAllRotation)
@@ -3567,10 +3567,10 @@ bool char_script_BaseCharacter::Idle_SelectTurnSequence(short& sequence) // STUB
 		else
 			sequence = bTurnLeft ? c.sTurnL : c.sTurnR;
 	}
-	c.Anim_Translate(c.IsCurSequence(c.sTurnL_Precision) || c.IsCurSequence(c.sTurnR_Precision) || c.IsCurSequence(c.sTurnL_Stalk)
+	c.Anim_EnableRotation(c.IsCurSequence(c.sTurnL_Precision) || c.IsCurSequence(c.sTurnR_Precision) || c.IsCurSequence(c.sTurnL_Stalk)
 			|| c.IsCurSequence(c.sTurnR_Stalk) || c.IsCurSequence(c.sTurnL_Hurt) || c.IsCurSequence(c.sTurnR_Hurt)
 			|| c.IsCurSequence(c.sTurnL_Wade) || c.IsCurSequence(c.sTurnR_Wade) || c.IsCurSequence(c.sTurnL) || c.IsCurSequence(c.sTurnR)
-			|| c.IsSqCat(TBitField<96>(_sqcat_attack, _sqcat_reaction, _sqcat_grab, _sqcat_grabreact, _sqcat_block, _sqcat_counter), 0), false, true);
+			|| c.IsSqCat(TBitField<96>(_sqcat_attack, _sqcat_reaction, _sqcat_grab, _sqcat_grabreact, _sqcat_block, _sqcat_counter), 0));
 	return bSelectTurnSequence;
 }
 

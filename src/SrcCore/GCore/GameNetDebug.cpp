@@ -637,19 +637,90 @@ bool TGameNetDebugServer::IsKillCommand(TString& cmd) const // FUNCTION: SHH 0x1
 	return false;
 }
 
+#include "ICameraControl.h"
+#include "InstanceManager.h"
+#include "gameexec.h"
+#include "Manager_Object.h"
+#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "../../Slayer/StdAudio/Compat/TSoundAPI.h"
+#include "../../Slayer/StdAudio/Lib/Common/StdAudioReverbFree.h"
 
+bool TGameNetDebugServer::ProcessInternalCommand(TGameNetDebugAttachedClient* pClient, const TString& cmd) // STUB: SHH 0x10207230 // Register rotation after Object_SpawnEnd (line 848) is one step behind retail; exact with a code-free statement on the empty X360 lines 849-852, whose text is unknown.
+{
+	static TArray<TString> dTokens;
 
+	if (StrIStr(*cmd, "moveobject"))
+	{
+		dTokens.Clear();
+		cmd.GetDelimited(dTokens, ' ', false);
+
+		if (dTokens.Length() == 3)
+		{
+			int id = AToI(*dTokens[1]);
+
+			IObject* pObj = TGO::GetObject(id, false);
+			if (!pObj)
+				return false;
+
+			static TArray<TString> dFloatTokens;
+			dFloatTokens.Clear();
+			dTokens[2].GetDelimited(dFloatTokens, ',', false);
 
+			if (dFloatTokens.Length() == 6)
+			{
+				TMatrix4 mWorldNew;
+				UnpackMatrix(dFloatTokens[0], dFloatTokens[1], dFloatTokens[2], dFloatTokens[3], dFloatTokens[4], dFloatTokens[5], mWorldNew);
 
 
 
+				if (ICharacter* pChar = rtti_cast<ICharacter>(pObj))
+					pChar->Teleport(mWorldNew, true, false, true, false, true, true);
+				else if (IMesh* pMesh = rtti_cast<IMesh>(pObj))
+					pMesh->Teleport(mWorldNew);
+				else
+					pObj->Mtx_SetWorld(mWorldNew, true);
+
+				return true;
+			}
+		}
+	}
+	else if (StrIStr(*cmd, "movecamera"))
+	{
+		dTokens.Clear();
+		cmd.GetDelimited(dTokens, ' ', false);
+
+		if (dTokens.Length() >= 2)
+		{
+			static TArray<TString> dFloatTokens;
+			dFloatTokens.Clear();
+			dTokens[1].GetDelimited(dFloatTokens, ',', false);
 
+			if (dFloatTokens.Length() == 6)
+			{
+				TMatrix4 mWorldNew;
+				UnpackMatrix(dFloatTokens[0], dFloatTokens[1], dFloatTokens[2], dFloatTokens[3], dFloatTokens[4], dFloatTokens[5], mWorldNew);
 
 
+				ICameraControlManager* pCamera = rtti_cast<ICameraControlManager>(TGO::GetCamera());
+				if (pCamera->Debug_IsDebugMode())
+				{
+					pCamera->Mtx_SetWorld(mWorldNew, true);
+				}
 
+				return true;
+			}
+		}
+	}
+	else if (StrIStr(*cmd, "reloadasset"))
+	{
+		dTokens.Clear();
+		cmd.GetDelimited(dTokens, ' ', false);
 
+		if (dTokens.Length() > 1)
+		{
 
 
+			ReloadAsset(dTokens[1]);
 
 
 
@@ -659,42 +730,140 @@ bool TGameNetDebugServer::IsKillCommand(TString& cmd) const // FUNCTION: SHH 0x1
 
 
 
+			return true;
+		}
+	}
+	else if (StrIStr(*cmd, "deleteinstance"))
+	{
+		dTokens.Clear();
+		cmd.GetDelimited(dTokens, ' ', false);
 
+		if (dTokens.Length() > 1)
+		{
+			int id = AToI(*dTokens[1]);
+			IObject* pObjDelete = TGO::GetObject(id, false);
+			if (pObjDelete)
+			{
+				pObjDelete->m_canDeleteIfStatic = true;
+				TGO::Object_Delete(pObjDelete);
+				gGame->m_pManagerObject->ClearDeletableInstances();
+				return true;
+			}
+		}
+	}
+	else if (StrIStr(*cmd, "startinstance"))
+	{
+		pClient->m_instanceDesc.id = 0;
 
+		dTokens.Clear();
+		cmd.GetDelimited(dTokens, ' ', false);
 
+		if (dTokens.Length() > 2)
+		{
+			pClient->m_instanceDesc.id = AToI(*dTokens[1]);
+			pClient->m_instanceDesc.nSize = AToI(*dTokens[2]);
 
+			pClient->FlushBinaryBuffer();
 
 
+			pClient->SendCommand("continueinstance");
 
+			return true;
+		}
+	}
+	else if (StrIStr(*cmd, "endinstance"))
+	{
+		dTokens.Clear();
+		cmd.GetDelimited(dTokens, ' ', false);
 
+		if (dTokens.Length() > 1)
+		{
+			int id = AToI(*dTokens[1]);
 
+			if (pClient->m_instanceDesc.id != id)
+			{
 
+				ASSERT(0);
+			}
+			else
+			{
+				bool bOK = pClient->m_nDataBufferPos == pClient->m_instanceDesc.nSize;
 
 
 
 
+				unsigned int nTimeout = 0;
+				while (!bOK)
+				{
+					Sleep(10);
+					nTimeout += 10;
+					if (nTimeout > 2000)
+						break;
 
+					pClient->CheckForIncomingData_Binary();
+					bOK = pClient->m_nDataBufferPos == pClient->m_instanceDesc.nSize;
+				}
 
 
 
+				if (bOK)
+				{
 
 
+					void* pData = pClient->m_aDataBuffer;
 
+					IInstance* pInstance = TInstanceManager::CreateInstanceFromTransmissionData((unsigned char*)pData, pClient->m_nDataBufferPos);
+					if (pInstance)
+					{
 
 
+						IObject* pExistingObj = TGO::GetObject(pInstance->GetID(), true);
+						if (pExistingObj)
+						{
+							pExistingObj->m_canDeleteIfStatic = true;
+							TGO::Object_Delete(pExistingObj);
+							gGame->m_pManagerObject->ClearDeletableInstances();
 
+							if (TGO::GetObject(pInstance->GetID(), true))
+							{
 
+								delete pInstance;
+								bOK = false;
+							}
+						}
 
 
 
+						if (bOK)
+						{
+							TMatrix4 mWorld(true);
+							if (IObject* pObj = rtti_cast<IObject>(pInstance))
+							{
+								IStandard->base.pIF->pRes->SetGameReinitializing(true);
 
+								bool bDebugLock = IStandard->base.pIF->pRes->IsDebugLockEnabled();
+								if (!bDebugLock) IStandard->base.pIF->pRes->BeginDebugLock();
 
+								mWorld = pObj->Mtx_GetWorld();
+								TGO::Object_SpawnEnd(pObj, 0, mWorld, true);
 
 
 
 
+								if (!bDebugLock) IStandard->base.pIF->pRes->EndDebugLock();
 
+								IStandard->base.pIF->pRes->SetGameReinitializing(false);
+							}
+							else
+							{
 
+								delete pInstance;
+							}
+						}
+					}
+				}
+			}
+		}
 
 
 
@@ -703,266 +872,97 @@ bool TGameNetDebugServer::IsKillCommand(TString& cmd) const // FUNCTION: SHH 0x1
 
 
 
+		pClient->FlushBinaryBuffer();
+		pClient->m_instanceDesc.id = 0;
 
+		return true;
+	}
+	else if (StrIStr(*cmd, "sndcueproperty"))
+	{
+		dTokens.Clear();
+		cmd.GetDelimited(dTokens, ',', false);
 
+		if (dTokens.Length() == 4)
+		{
+			float fPropertyValue = AToF(*dTokens[3]);
+			TSoundAPI::GetSingleton()->UpdateCueProperty(dTokens[1], dTokens[2], fPropertyValue);
+		}
 
 
 
+		pClient->FlushBinaryBuffer();
+		pClient->m_instanceDesc.id = 0;
 
+		return true;
+	}
+	else if (StrIStr(*cmd, "sndglobalproperty"))
+	{
+		dTokens.Clear();
+		cmd.GetDelimited(dTokens, ',', false);
 
+		if (dTokens.Length() == 4)
+		{
+			float fPropertyValue = AToF(*dTokens[3]);
+			TSoundAPI::GetSingleton()->UpdateGlobalProperty(dTokens[1], dTokens[2], fPropertyValue);
+		}
 
 
 
+		pClient->FlushBinaryBuffer();
+		pClient->m_instanceDesc.id = 0;
 
+		return true;
+	}
+	else if (StrIStr(*cmd, "sndreverbpreset"))
+	{
+		dTokens.Clear();
+		cmd.GetDelimited(dTokens, ',', false);
 
+		if (dTokens.Length() == 8)
+		{
+			int nPreset = TSoundAPI::GetSingleton()->FindReverbPreset(TIDString(dTokens[1]));
+			if (nPreset > 0)
+			{
+				StdAudio::StdAudioReverbParams rp;
+				rp.m_fDry = AToF(*dTokens[2]);
+				rp.m_fWet = AToF(*dTokens[3]);
+				rp.m_fWidth = AToF(*dTokens[4]);
+				rp.m_fMode = AToF(*dTokens[5]);
+				rp.m_fRoomSize = AToF(*dTokens[6]);
+				rp.m_fDamp = AToF(*dTokens[7]);
 
+				TSoundAPI::GetSingleton()->ChangeReverbPreset(nPreset, rp);
 
+				if (nPreset == TSoundAPI::GetSingleton()->GetReverbPreset())
+					TSoundAPI::GetSingleton()->SetReverbPreset(nPreset);
+			}
+		}
 
 
 
+		pClient->FlushBinaryBuffer();
+		pClient->m_instanceDesc.id = 0;
 
+		return true;
+	}
+	else if (StrIStr(*cmd, "sndloadreverbpreset"))
+	{
+		dTokens.Clear();
+		cmd.GetDelimited(dTokens, ',', false);
 
+		if (dTokens.Length() == 3)
+			TSoundAPI::GetSingleton()->SetReverbPreset(TIDString(dTokens[1]), *dTokens[2]);
 
 
 
+		pClient->FlushBinaryBuffer();
+		pClient->m_instanceDesc.id = 0;
 
+		return true;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 
 

@@ -185,7 +185,7 @@ private:
 public:
 	bool IsEmpty();
 	void Clear() { m_pHead = 0; m_ppTail = &m_pHead; }
-	TRndSceneLinkPairManager();
+	TRndSceneLinkPairManager() { Clear(); }
 	void AddLink(TRndSceneLinkPair* link)
 	{
 		link->m_ppThis = m_ppTail;

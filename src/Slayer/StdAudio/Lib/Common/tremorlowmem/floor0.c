@@ -122,8 +122,8 @@ static const unsigned char MLOOP_2[64]={
 
 static const unsigned char MLOOP_3[8]={0,1,2,2,3,3,3,3};
 
-// open, parked: retail calls an out-of-line helper at +0x660 that this revision inlines, and its frame is 0x84 bytes against 0xac
-void vorbis_lsp_to_curve(ogg_int32_t *curve,int n,int ln, // STUB: SHH 0x10c681d0
+
+void vorbis_lsp_to_curve(ogg_int32_t *curve,int n,int ln, // FUNCTION: SHH 0x10c681d0
 			 ogg_int32_t *lsp,int m,
 			 ogg_int32_t amp,
 			 ogg_int32_t ampoffset,

@@ -21,8 +21,8 @@ TVectorP TSnowParticle::s_lastGridPos;
 
 #pragma intrinsic(sin, cos)
 
-
-
+#include "../Scene/RndCamera.hpp"
+#include "../VisualHints/RndVisualHint_Texture.h"
 
 
 
@@ -383,87 +383,87 @@ void TSnowParticleSystem::Update(const float elapsedTime) // FUNCTION: SHH 0x111
 }
 
 
-void TSnowParticle::RenderParticles(TSimpleParticleMaterial* pMaterial, TRndCamera* camera) // STUB: SHH 0x11188b80 // Camera-facing snow geometry and the dynamic vertex-write path remain incomplete.
+void TSnowParticle::RenderParticles(TSimpleParticleMaterial* pMaterial, TRndCamera* camera) // FUNCTION: SHH 0x11188b80
 {
-	// The particle draw stream and camera-facing geometry need recovery.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (!camera)
+		return;
+	TMatrix4 cameraMatrix = camera->GetMatrix();
+	float camX = cameraMatrix.rl.x;
+	float camY = cameraMatrix.rl.y;
+	float camZ = cameraMatrix.rl.z;
+	float xPos = (int)(camX / 256.0f);
+	float yPos = (int)(camY / 400.0f);
+	float zPos = (int)(camZ / 256.0f);
+	if (camX < 0.0f)
+		xPos -= 0.5f;
+	else
+		xPos += 0.5f;
+	if (camY < 0.0f)
+		yPos -= 1.0f;
+	if (camZ < 0.0f)
+		zPos -= 0.5f;
+	else
+		zPos += 0.5f;
+	if (s_lastGridPos.x != xPos ||
+		s_lastGridPos.y != yPos ||
+		s_lastGridPos.z != zPos)
+	{
+		s_lastGridPos.x = xPos;
+		s_lastGridPos.y = yPos;
+		s_lastGridPos.z = zPos;
+		int gridNum = 0;
+		for (int z = 0; z < 5; z++)
+		{
+			for (int x = 0; x < 5; x++)
+			{
+				float xOffset = x - 2;
+				float zOffset = z - 2;
+				s_particleGrid[gridNum].rl.x = (xPos + xOffset) * 256.0f;
+				s_particleGrid[gridNum].rl.y = yPos * 400.0f;
+				s_particleGrid[gridNum].rl.z = (zPos + zOffset) * 256.0f;
+				gridNum++;
+				if (x > 0 && x < 4 && z > 0 && z < 4)
+				{
+					s_particleGrid[gridNum].rl.x = (xPos + xOffset) * 256.0f;
+					s_particleGrid[gridNum].rl.y = (yPos + 1.0f) * 400.0f;
+					s_particleGrid[gridNum].rl.z = (zPos + zOffset) * 256.0f;
+					gridNum++;
+					s_particleGrid[gridNum].rl.x = (xPos + xOffset) * 256.0f;
+					s_particleGrid[gridNum].rl.y = (yPos - 1.0f) * 400.0f;
+					s_particleGrid[gridNum].rl.z = (zPos + zOffset) * 256.0f;
+					gridNum++;
+				}
+			}
+		}
+	}
+	TRndImmGeometry* pGeom = pMaterial->m_pRenderable;
+	pGeom->AddVisualHintToMaterial(TResource<TRndMaterial>::Null, new TRndVisualHintT_Texture(pMaterial->m_pTexture, 0, false));
+	TBoundSphere bound;
+	bound.m_radius = MSqrt(128.0f * 128.0f + 200.0f * 200.0f + 128.0f * 128.0f);
+	bound.m_radius *= 1.2f;
+	for (int i = 0; i < 43; i++)
+	{
+		TBoundBox tmpBox;
+		tmpBox.m_vMin.x = s_particleGrid[i].rl.x - 179.2f;
+		tmpBox.m_vMin.y = s_particleGrid[i].rl.y - 40000.0f;
+		tmpBox.m_vMin.z = s_particleGrid[i].rl.z - 179.2f;
+		tmpBox.m_vMax.x = s_particleGrid[i].rl.x + 179.2f;
+		tmpBox.m_vMax.y = s_particleGrid[i].rl.y + 4000.0f;
+		tmpBox.m_vMax.z = s_particleGrid[i].rl.z + 179.2f;
+		if (camera->GetBoxVisibility(tmpBox) != VISIBILITY_INVISIBLE)
+		{
+			TRndInstancedImmGeometry* pInstancedParticle = new TRndInstancedImmGeometry;
+			TMatrix4& refWorldMtx = pInstancedParticle->GetWorldTransform();
+			pInstancedParticle->m_pTemplateGeometry = pGeom;
+			refWorldMtx = s_particleGrid[i];
+			bound.m_center = refWorldMtx.rl;
+			pInstancedParticle->SetBoundSphere(bound);
+			pInstancedParticle->DisableFrustumCulling();
+			pInstancedParticle->AddToRenderList(pMaterial->m_renderList);
+			pInstancedParticle->SetRenderPassHint_Particles();
+			pInstancedParticle->SetAsParticle();
+		}
+	}
 
 
 
@@ -663,7 +663,7 @@ void TRndWeatherSnow::TurnOff() // FUNCTION: SHH 0x11189a60
 
 
 
-inline float TRndWeatherSnow::GetSnowSize() const // STUB: SHH 0x1118a8f0 // The PC float-to-integer argument conversions and stack frame still differ.
+inline float TRndWeatherSnow::GetSnowSize() const // STUB: SHH 0x1118a8f0 // Retail loads each member with movss and converts in xmm0 (an inline float result); ours converts from memory.
 {
 	return TRndWeatherManager::RandInRange(int(m_snowSizeMin * 32.0), int(m_snowSizeMax * 32.0));
 }

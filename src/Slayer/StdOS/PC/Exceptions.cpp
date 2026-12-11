@@ -12,11 +12,21 @@
 #include "../../StdGlobal/EGInterface.h"
 struct TDllInfo
 {
+	TDllInfo(char* name) : Name(name) {}
 	TString Name;
 };
 
 struct TFunctionInfo
 {
+	TFunctionInfo(const char* name, unsigned int address, unsigned int dllIndex, unsigned int section, unsigned int offset)
+	{
+		Address = address;
+		DllIndex = dllIndex;
+		Section = section;
+		Offset = offset;
+		StrNCpy(Name, name, sizeof(Name));
+		Name[sizeof(Name) - 1] = 0;
+	}
 	char Name[128];
 	unsigned int Address;
 	unsigned int DllIndex;
@@ -187,70 +197,144 @@ long GetFuncIndex(unsigned long address) // FUNCTION: SHH 0x10c0ccf0
 	return -1;
 }
 
-void LoadMapFile(char* filename) // STUB: SHH 0x10c0cdb0 // The PC map tokenizer and loaded-module address adjustment are incomplete.
+void LoadMapFile(char* filename) // FUNCTION: SHH 0x10c0cdb0
 {
-	FILE* mapFile = fopen(filename, "rb");
-	if (!mapFile)
+	unsigned int moduleBase = 0;
+	FILE* file = fopen(filename, "rb");
+	if (!file)
+		Abort(TErrorString("LoadMapFile, can't open %s", filename)); // the original goes on reading the unopened file
+
+	char buffer[1024];
+	HMODULE handle;
+	strncpy(buffer, filename, sizeof(buffer));
+	strcpy(buffer + strlen(buffer) - 4, ".dll");
+	handle = GetModuleHandleA(buffer);
+	if (handle)
 	{
-		IStandard->base.pLog(TErrorString("LoadMapFile, can't open %s", filename).GetBuffer());
-		return;
+		Log(TString("  DLL name is [%s]", buffer));
+		Log(TString("  DLL handle is %8x", handle));
+		moduleBase = reinterpret_cast<unsigned int>(handle);
+		MapFileModules.Add(TDllInfo(buffer));
+	}
+	else
+	{
+		strncpy(buffer, filename, sizeof(buffer));
+		strcpy(buffer + strlen(buffer) - 4, ".sgl");
+		handle = GetModuleHandleA(buffer);
+		if (handle)
+		{
+			Log(TString("  DLL name is [%s]", buffer));
+			Log(TString("  DLL handle is %8x", handle));
+			moduleBase = reinterpret_cast<unsigned int>(handle);
+			MapFileModules.Add(TDllInfo(buffer));
+		}
+		else
+		{
+			strncpy(buffer, filename, sizeof(buffer));
+			strcpy(buffer + strlen(buffer) - 4, ".mll");
+			handle = GetModuleHandleA(buffer);
+			if (handle)
+			{
+				Log(TString("  DLL name is [%s]", buffer));
+				Log(TString("  DLL handle is %8x", handle));
+				moduleBase = reinterpret_cast<unsigned int>(handle);
+				MapFileModules.Add(TDllInfo(buffer));
+			}
+			else
+			{
+				char szPath[MAX_PATH];
+				char szDrive[_MAX_DRIVE];
+				char szDir[_MAX_DIR];
+				char szFname[_MAX_FNAME];
+				GetModuleFileNameA(reinterpret_cast<HMODULE>(TExceptionHandlerBase::GetExceptionModule()), szPath, sizeof(szPath));
+				_splitpath(szPath, szDrive, szDir, szFname, 0);
+				_makepath(szPath, szDrive, szDir, szFname, "map");
+				Log(TString("  Module not in memory"));
+				Log(TString("  Compare %s with %s", filename, szPath));
+				if (_stricmp(szPath, filename))
+				{
+					Log(TString("  Not a DLL or current executable"));
+					fclose(file);
+					return;
+				}
+				moduleBase = 0;
+				MapFileModules.Add(TDllInfo(filename));
+			}
+		}
 	}
 
-	char drive[_MAX_DRIVE], directory[_MAX_DIR], moduleName[_MAX_FNAME], extension[_MAX_EXT];
-	_splitpath(filename, drive, directory, moduleName, extension);
-	HMODULE module = GetModuleHandleA(moduleName);
-	if (!module)
+	char tokens[64][256];
+	int numTokens;
+	int publics = 0;
+	int foundStart = 0;
+	unsigned int segment, offset, address;
+	char* src;
+	char* dst;
+	while (!feof(file))
 	{
-		char path[MAX_PATH];
-		char imageMap[MAX_PATH];
-		GetModuleFileNameA(reinterpret_cast<HMODULE>(TExceptionHandler::GetExceptionModule()), path, sizeof(path));
-		_splitpath(path, drive, directory, moduleName, extension);
-		_makepath(imageMap, drive, directory, moduleName, "map");
-		if (_stricmp(filename, imageMap) != 0)
+		if (fgets(buffer, sizeof(buffer), file))
 		{
-			Log(TString("  Not a DLL or current executable"));
-			fclose(mapFile);
-			return;
+			src = buffer;
+			numTokens = 0;
+			while (*src)
+			{
+				while (*src == ' ' || *src == '\t' || *src == '\r' || *src == '\n')
+					src++;
+				if (isalpha(*src) || *src == '_' || *src == '\\' || *src == '$' || *src == '?' || *src == '@')
+				{
+					dst = tokens[numTokens];
+					while (*src != ' ' && (isalnum(*src) || *src == '_' || *src == '@' || *src == '\\' || *src == '$' || *src == '?'))
+						*dst++ = *src++;
+					*dst++ = 0;
+					numTokens++;
+				}
+				else if (isdigit(*src))
+				{
+					dst = tokens[numTokens];
+					while (isalnum(*src))
+						*dst++ = *src++;
+					*dst++ = 0;
+					numTokens++;
+				}
+				else if (*src)
+				{
+					dst = tokens[numTokens++];
+					*dst++ = *src++;
+					*dst++ = 0;
+				}
+			}
+			if (publics)
+			{
+				if (numTokens == 0)
+					publics--;
+				else
+				{
+					sscanf(tokens[0], "%x", &segment);
+					sscanf(tokens[2], "%x", &offset);
+					sscanf(tokens[4], "%x", &address);
+					MapFileFunctions.Add(TFunctionInfo(tokens[3], address, MapFileModules.Length() - 1, segment, offset));
+				}
+			}
+			else if (numTokens > 2)
+			{
+				if (_stricmp(tokens[0], "Preferred") == 0 && _stricmp(tokens[1], "load") == 0)
+				{
+					if (moduleBase)
+					{
+						sscanf(tokens[4], "%x", &address);
+						Log(TString("  DLL prefered address %x", address));
+						moduleBase -= address; // computed, but the original never applies it to the addresses
+					}
+				}
+				else if (_stricmp(tokens[0], "Address") == 0 && _stricmp(tokens[1], "Publics") == 0)
+					publics = 2; // the blank line after the header, then the symbol lines
+				else if (_stricmp(tokens[0], "Start") == 0)
+					foundStart = 1; // the original never reads it
+			}
 		}
 	}
-
-	TDllInfo dll;
-	dll.Name = TString("%s", moduleName);
-	MapFileModules.Add(dll);
-
-	char line[4096];
-	unsigned int preferredAddress = 0;
-	bool inPublics = false;
-	while (fgets(line, sizeof(line), mapFile))
-	{
-		if (sscanf(line, " Preferred load address is %x", &preferredAddress) == 1)
-		{
-			Log(TString("  DLL prefered address %x", preferredAddress));
-		}
-		char column[128];
-		char symbol[128];
-		unsigned int section, offset, address;
-		if (sscanf(line, " %x:%x %127s %x", &section, &offset, symbol, &address) == 4 && inPublics)
-		{
-			TFunctionInfo function;
-			function.Address = address;
-			function.DllIndex = MapFileModules.Length() - 1;
-			function.Section = section;
-			function.Offset = offset;
-			StrNCpy(function.Name, symbol, sizeof(function.Name));
-			MapFileFunctions.Add(function);
-		}
-		else if (sscanf(line, " Address %127s", column) == 1 && _stricmp(column, "Publics") == 0)
-		{
-			inPublics = true;
-		}
-	}
-	TFunctionInfo end;
-	end.Address = end.Section = end.Offset = static_cast<unsigned int>(-1);
-	end.DllIndex = MapFileModules.Length() - 1;
-	StrNCpy(end.Name, "***", sizeof(end.Name));
-	MapFileFunctions.Add(end);
-	fclose(mapFile);
+	MapFileFunctions.Add(TFunctionInfo("***", -1, MapFileModules.Length() - 1, -1, -1));
+	fclose(file);
 }
 
 void LoadAllMapFiles() // FUNCTION: SHH 0x10c0de50

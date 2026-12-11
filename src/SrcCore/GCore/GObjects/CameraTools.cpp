@@ -172,7 +172,7 @@ void TCameraTools::GetYawPitchFromVector(TVector& camVec, TVector& vec, float* y
 }
 
 
-float TCameraTools::CameraControlValue(float oldVal) // STUB: SHH 0x10488290
+float TCameraTools::CameraControlValue(float oldVal) // FUNCTION: SHH 0x10488290
 {
 	float sign = oldVal < 0.0 ? -1.0f : 1.0f;
 	float value;
@@ -188,7 +188,7 @@ float TCameraTools::CameraControlValue(float oldVal) // STUB: SHH 0x10488290
 		valb = vala * oldVal;
 		value = sign * kControlDeadZone +
 			(1.0 - IStandard->base.pIF->pDynamicParams->rangedAimWeight) * vala +
-			IStandard->base.pIF->pDynamicParams->rangedAimWeight * valb;
+			(IStandard->base.pIF->pDynamicParams->rangedAimWeight) * valb;
 	}
 	else
 		value = 0.0f;

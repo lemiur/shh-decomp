@@ -206,14 +206,14 @@ inline void TRndPixelLight::SetInner(float r) // FUNCTION: SHH 0x10466860
 	}
 }
 
-// rndcolor.h:24; TRGB is complete here, through RndCamera.hpp.
-inline TRndColorConvert::TRndColorConvert(const TRGB& col)
-{
-	r = col.r;
-	g = col.g;
-	b = col.b;
-	a = 1.0f;
-}
+
+
+
+
+
+
+
+
 
 inline void TRndPixelLight::SetPosition(const TVector& p) // FUNCTION: SHH 0x10805750
 {
