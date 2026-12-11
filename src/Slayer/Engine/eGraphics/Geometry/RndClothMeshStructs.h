@@ -8,7 +8,7 @@ struct TRndClothMeshVector : public TVector
 	TRndClothMeshVector() { Set(0.0f, 0.0f, 0.0f, 1.0f); }
 	TRndClothMeshVector(float pX, float pY, float pZ, float pW) { Set(pX, pY, pZ, pW); }
 	TRndClothMeshVector(const TVector& pSrc) { Set(pSrc); }
-	void Set(const TVector& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; pad = pSrc.pad; }
+	void Set(const TVector& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; pad = pSrc.pad; } // FUNCTION: SHH 0x111643d0
 	void Set(float pX, float pY, float pZ, float pW) { x = pX; y = pY; z = pZ; pad = pW; }
 	void SetW(float w) { pad = w; }
 	float GetW() const { return pad; }

@@ -460,7 +460,7 @@ void TFXStripInstance::RecordSegment(const TFXStripSegment& curSeg, const TFXStr
 
 
 
-void TFXStripInstance::RenderStrip(const TVector& cameraPos) // STUB: SHH 0x1100bb60 // The normalized direction copy and iterator temporaries still differ.
+void TFXStripInstance::RenderStrip(const TVector& cameraPos) // STUB: SHH 0x1100bb60 // Retail reads the last segment through an inline TCircularArray::Last() (iterator(this, _PrevIndex(m_tail))) that StdList.h lacks and copies the direction with Normal(); with both, only the out-of-line GetNext differs.
 {
 	if (m_segList.GetSize() < 2)
 		return;
