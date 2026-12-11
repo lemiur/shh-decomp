@@ -13,11 +13,11 @@
 #include "../../../Standard/StdArchive.h"
 #include "../../../Standard/StdFile.h"
 #include "../../../StdGlobal/StdGlobalStream.h"
-
+#include "../../../Standard/StdDynArray.hpp"
 TResource<TRndWorld> TRndWorld::s_world; // GLOBAL: SHH 0x11e0da90
 
 
-TRndWorld::TRndWorld() // FUNCTION: SHH 0x110ff750
+TRndWorld::TRndWorld() // STUB: SHH 0x110ff750 // frame 40 vs 44 once StdDynArray.hpp is visible: the TArray<TString> member ctor becomes a declined site
 {
 	m_nSectors = 0;
 	m_sectors = 0;
@@ -31,7 +31,7 @@ TRndWorld::TRndWorld() // FUNCTION: SHH 0x110ff750
 
 
 
-TRndWorld::~TRndWorld() // STUB: SHH 0x110ff850 // Including StdDynArray.hpp matches ~TRndWorld and GetSectorFileName but shrinks TRndWorld::TRndWorld frame by 4 bytes.
+TRndWorld::~TRndWorld() // FUNCTION: SHH 0x110ff850
 {
 	for (unsigned int i = 0; i < m_nSectors; ++i)
 	{
@@ -203,7 +203,7 @@ void* TRndWorld::Resource_Load(TArchive& archive, int archiveLength, const TFile
 
 
 
-void TRndWorld::Resource_Init(void* pData) // STUB: SHH 0x110ffdd0 // Matches 100% with StdDynArray.hpp (blocked by TRndWorld::TRndWorld shrinking 4 bytes).
+void TRndWorld::Resource_Init(void* pData) // FUNCTION: SHH 0x110ffdd0
 {
 	TRndWorld* pWorld = static_cast<TRndWorld*>(pData);
 	pWorld->m_nSectors = pWorld->m_sectorNames.Length();
@@ -232,7 +232,7 @@ void TRndWorld::Resource_Init(void* pData) // STUB: SHH 0x110ffdd0 // Matches 10
 		sceneList->AddRenderable(pWorld, 0);
 	}
 }
-void TRndWorld::Resource_InitTool(void* pData) // STUB: SHH 0x111001e0 // Matches 100% with StdDynArray.hpp (blocked by TRndWorld::TRndWorld shrinking 4 bytes).
+void TRndWorld::Resource_InitTool(void* pData) // FUNCTION: SHH 0x111001e0
 {
 	TRndWorld* pWorld = static_cast<TRndWorld*>(pData);
 	pWorld->m_nSectors = pWorld->m_sectorNames.Length();
@@ -256,7 +256,7 @@ void TRndWorld::Resource_Unload(void* pData) // FUNCTION: SHH 0x11100510
 		TRndDeviceManager::AddDeadRenderable(pWorld);
 	s_world.m_pResBase = 0;
 }
-void TRndWorld::Resource_GetDependencies(TArchiveReadFile& archive, TArray<TFileDependency>& fileDependencies) // STUB: SHH 0x11100540 // Matches 100% with StdDynArray.hpp (blocked by TRndWorld::TRndWorld shrinking 4 bytes).
+void TRndWorld::Resource_GetDependencies(TArchiveReadFile& archive, TArray<TFileDependency>& fileDependencies) // FUNCTION: SHH 0x11100540
 {
 	if (archive.IsFileEIFF())
 	{
@@ -310,7 +310,7 @@ TResource<TRndSector> TRndWorld::GetSector(unsigned int nIndex, bool bIncludeUnl
 
 
 
-const TString& TRndWorld::GetSectorFileName(unsigned int nIndex) // STUB: SHH 0x11100840 // Needs StdDynArray.hpp for TArray::At inline-abort frame slot, which shifts TRndWorld::TRndWorld by 4 bytes.
+const TString& TRndWorld::GetSectorFileName(unsigned int nIndex) // FUNCTION: SHH 0x11100840
 {
 	ASSERT(nIndex < m_nSectors);
 	return m_sectorNames.At(nIndex);
@@ -784,7 +784,7 @@ void TRndWorld::CalculateLODAndBlendScale(const TMatrix4& camMtx, float vertical
 
 
 
-TRndWorld* TRndWorld::LoadFromFileForTool(const char* fileName, bool setGlobal) // STUB: SHH 0x11101070 // Matches 100% with StdDynArray.hpp (blocked by TRndWorld::TRndWorld shrinking 4 bytes).
+TRndWorld* TRndWorld::LoadFromFileForTool(const char* fileName, bool setGlobal) // FUNCTION: SHH 0x11101070
 {
 	if (setGlobal && s_world.IsPtrValid())
 	{

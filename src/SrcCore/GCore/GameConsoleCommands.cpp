@@ -378,8 +378,8 @@ bool TConsoleCommandGhost::Execute(const TArray<TString>& dArguments) // FUNCTIO
 
 
 
-// Tick stays a stub: retail reserves 4 unused bytes after the first Length() temporary (frame 0x74, ours 0x70).
-bool TConsoleCommandTick::Execute(const TArray<TString>& dArguments) // STUB: SHH 0x10149e80 // R17 limit (owner ruling 2026-12-11): matched only with three code-free statements (line 393) at X360 _d lines 392-393; parked, since R17 allows one code-free statement per X360 code-less line
+
+bool TConsoleCommandTick::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x10149e80
 {
 	if (dArguments.Length() < 2)
 	{
@@ -393,9 +393,9 @@ bool TConsoleCommandTick::Execute(const TArray<TString>& dArguments) // STUB: SH
 
 	IObject* pObject = NULL;
 	TString strObject = dArguments[1];
-	if ((*strObject)[0] == '"')
+	if (strObject.GetBufPtr()[0] == '"')
 	{
-		strObject = *strObject + 1;
+		strObject = strObject.GetBufPtr() + 1;
 		strObject.SetLength(strObject.Length() - 1);
 		pObject = TGO::GetObjectByName(TIDString(strObject));
 	}

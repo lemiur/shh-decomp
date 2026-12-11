@@ -26,7 +26,7 @@ static unsigned int gNumReflectionMipLevels = 4; // GLOBAL: SHH 0x11901004
 static TRndPShader* gpPShaderBlur; // GLOBAL: SHH 0x11e561c8
 static TRndPShader* gpPShaderCopy; // GLOBAL: SHH 0x11e561cc
 static TVector2 s_poissonTaps[8]; // GLOBAL: SHH 0x11e561d8
-
+#include "../../../Standard/PC/StdMathMatrix_pc.hpp"
 
 
 
@@ -221,7 +221,7 @@ TRndTexture* GetReflectionTexture(TRndCamera* pCamera) // FUNCTION: SHH 0x111252
 	}
 }
 
-TRndCameraCache* TRndReflectionAgent::InsertReflectionCameras(TRndCameraCache* pCameraCache, TRndReflectionPlaneSectorInfo** ppReflectionPlaneSectorInfo) // STUB: SHH 0x111253a0 // all equal but the InitPlanes call (line 394): ours expands it, retail calls it out of line (/Ob1: retail has less budget left at this late site)
+TRndCameraCache* TRndReflectionAgent::InsertReflectionCameras(TRndCameraCache* pCameraCache, TRndReflectionPlaneSectorInfo** ppReflectionPlaneSectorInfo) // FUNCTION: SHH 0x111253a0
 {
 	TRndCameraCache* pCameraCacheRunner = pCameraCache;
 	TRndCameraCache* pCameraCacheHead = pCameraCache;
@@ -230,7 +230,7 @@ TRndCameraCache* TRndReflectionAgent::InsertReflectionCameras(TRndCameraCache* p
 	TRndReflectionPlane* ppReflectionCameraPlanes[128];
 	unsigned int numReflectionCamerasAdded = 0;
 
-	while (pCameraCacheRunner)
+	while (pCameraCacheRunner != NULL)
 	{
 		TRndCamera* pCurrentCamera = pCameraCacheRunner->m_pCamera;
 		TRndSceneLink* pLink = pCameraCacheRunner->m_pStatic.m_reflectionPlaneList.BeginIterator();
@@ -238,7 +238,7 @@ TRndCameraCache* TRndReflectionAgent::InsertReflectionCameras(TRndCameraCache* p
 		float pReflectionPlaneDepths[128];
 		unsigned int numReflectionPlanesInArray = 0;
 
-		while (pLink)
+		while (pLink != NULL)
 		{
 			ASSERTMSG(pLink->m_type==RND_SCENELINK_REFLECTIONPLANE, "Was expecting reflection planes only on this list");
 			TRndReflectionPlane* pReflectionPlane = static_cast<TRndReflectionPlane*>(pLink->m_pData);
@@ -353,7 +353,7 @@ TRndCameraCache* TRndReflectionAgent::InsertReflectionCameras(TRndCameraCache* p
 			pNewCameraCache->m_complete = false;
 			pNewCameraCache->m_pCamera = pReflectionCamera;
 
-			if (pPreviousCameraCache)
+			if (pPreviousCameraCache != NULL)
 			{
 				pNewCameraCache->m_pNext = pPreviousCameraCache->m_pNext;
 				pPreviousCameraCache->m_pNext = pNewCameraCache;
@@ -377,7 +377,7 @@ TRndCameraCache* TRndReflectionAgent::InsertReflectionCameras(TRndCameraCache* p
 		unsigned int reflectionPlaneID = 0;
 
 		pCameraCacheRunner = pCameraCacheHead;
-		while (pCameraCacheRunner)
+		while (pCameraCacheRunner != NULL)
 		{
 			if (pCameraCacheRunner->m_pCamera->IsReflection())
 			{
@@ -882,7 +882,7 @@ void TRndRenderable::PatchReflectionPlanePointer() // FUNCTION: SHH 0x11126a30 /
 
 // FUNCTION: SHH 0x11127270
 
-// STUB: SHH 0x111272b0 // Inlined into InsertReflectionCameras instead of emitted out-of-line.
+// FUNCTION: SHH 0x111272b0
 
 // FUNCTION: SHH 0x11127320
 

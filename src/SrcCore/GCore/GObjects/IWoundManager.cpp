@@ -3024,7 +3024,7 @@ bool IWoundManager::TBillboardInstance::Init(ICharacter* charHit, TIDString idsB
 
 
 
-void IWoundManager::TBillboardInstance::Tick(float elapsed) // STUB: SHH 0x102d0830 // R17 limit (owner ruling 2026-12-11): matched only with seven code-free statements (lines 3033-3034, 3191) at X360 _d lines 3034-3035 and 3190; parked, since R17 allows one code-free statement per X360 code-less line
+void IWoundManager::TBillboardInstance::Tick(float elapsed) // FUNCTION: SHH 0x102d0830
 {
 	TInstance::Tick(elapsed);
 
@@ -3065,7 +3065,7 @@ void IWoundManager::TBillboardInstance::Tick(float elapsed) // STUB: SHH 0x102d0
 
 	TVector UL, UR, LL, LR;
 
-	if (m_bUseCenter)
+	if (m_bUseCenter != false)
 	{
 
 		int numtex = m_pInitData->m_dCenterMaterials[m_CenterMatIndex].GetPtr()->GetNumTextures();
@@ -3111,7 +3111,7 @@ void IWoundManager::TBillboardInstance::Tick(float elapsed) // STUB: SHH 0x102d0
 	}
 
 
-	if (!m_bUseCenter || (m_bUseCenter && m_pInitData->m_bUseCenterAndRectangles))
+	if (m_bUseCenter == false || (m_bUseCenter != false && m_pInitData->m_bUseCenterAndRectangles != false))
 	{
 		TVector rotationAxis = camera->Mtx_GetWorld().rl - m_impactMatrix.rl;
 		rotationAxis.Normalize();
@@ -3131,7 +3131,7 @@ void IWoundManager::TBillboardInstance::Tick(float elapsed) // STUB: SHH 0x102d0
 
 
 			rotatePoints = MQuatFromAxisAng(m_dRandomRotationAngles[i], rotationAxis);
-			if (!m_bInitialDirectionIsLeft)
+			if (m_bInitialDirectionIsLeft == false)
 			{
 
 
