@@ -5,7 +5,7 @@
 #include "AutoGenCharSeq.h"
 #include "IWoundManager.h"
 #include "../../Slayer/Standard/StdMathTrig.h"
-
+#include "../../Slayer/Standard/StdDynArray.hpp"
 
 
 
@@ -26,8 +26,8 @@ void char_script_Feral::TickStateManager(float elapsed) // FUNCTION: SHH 0x1095d
 }
 
 
-// The inlined sequence helper leaves a 16-byte stack-frame difference.
-void char_script_Feral::UpdateVariables(float elapsed) // STUB: SHH 0x1095da10 // retail reserves IsCurSequence(short)'s 16 bytes of trial locals (size-rejected); ours rejects it for budget and reserves none
+
+void char_script_Feral::UpdateVariables(float elapsed) // FUNCTION: SHH 0x1095da10
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Feral);
 	parent::UpdateVariables(elapsed);
