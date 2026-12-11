@@ -22,14 +22,14 @@
 #include "../../GScriptCore/ScriptCharacter.h"
 #include "ICharacterProfile.h"
 #include "TMeshInfo.h"
-
-
-
-
-
-
-
-
+#include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
+#include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "TargetFinder.h"
+#include "IInteractiveMesh.h"
+#include "ICharacterCapsules.h"
+#include "IStatic.h"
+#include "../../../Slayer/StdGlobal/EGInterface.h"
+#include "../../../Slayer/StdGlobal/StdGlobalParams.h"
 
 
 
@@ -430,18 +430,32 @@ void ICharacter::Event_PostProxyPhysics(float elapsed, TVector& pos) // FUNCTION
 }
 
 
-void ICharacter::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // STUB: SHH 0x105676f0
+void ICharacter::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // FUNCTION: SHH 0x105676f0
 {
 
 
 
 
+	if (m_pPhysicsControl)
+	{
 
 
 
 
+		if (m_pPhysicsControl->Event_Bump(params, output))
+		{
+			Phys_RemoveController();
+		}
+	}
 
+	if (IStandard->base.pIF->pStaticParams->dumpData)
+	{
+		if (!pScriptData)
+			return;
 
+		if (params.m_pTouched && params.m_pTouched->WaitingForDeletion())
+			return;
+	}
 
 
 
@@ -467,6 +481,15 @@ void ICharacter::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& 
 
 
 
+	if (pState->IsCurCategory(7) && params.m_pTouched == TGO::GetObject(pScriptData->m_pTargetFinder->GetTarget(), false))
+	{
+		ICharacter* pChar = rtti_cast<ICharacter>(params.m_pTouched);
+		if (pChar && pChar->pState->IsCurCategory(14, 17))
+		{
+			output.m_ignoreCollision = true;
+			return;
+		}
+	}
 
 
 
@@ -514,208 +537,185 @@ void ICharacter::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ICharacter* pCharacter = rtti_cast<ICharacter>(params.m_pTouched);
+	if (params.m_pTouched && !pCharacter)
+	{
+		Event_BumpObject(params, output);
+		if (output.m_ignoreCollision)
+			return;
+	}
+
+	bool bHitWall = false;
+	bool isGround = false;
+
+	if (!params.m_pTouched)
+	{
+		isGround = params.m_normal.y >= m_characterParams.fMinSlopeCosine;
+
+		if (MAbs(params.m_normal.y) < m_characterParams.fMinSlopeCosine)
+		{
+			bHitWall = true;
+			pScriptData->flags |= 2;
+
+			TTimerManager::PushTimer(__FILE__, __LINE__, "HitWorld");
+			HandleBumpWorld(params, output, bHitWall);
+			TTimerManager::PopTimer(__FILE__, __LINE__);
+		}
+		else if (isGround)
+		{
+
+
+
+			if (pState->IsCurCategory(5))
+			{
+				pScriptData->pState->pLocals->impactSpeed = (GetVelocity() | params.m_normal).Length();
+			}
+
+			if (m_bFallingDeath)
+			{
+				Health_Change(Health_Get() * -1.0f, false, NULL);
+				if (!TGO::GodMode() || TGO::GetPlayer() != this)
+					InstantKill(this);
+				pScriptData->pState->pLocals->impactSpeed = 100000.0f;
+			}
+
+		}
+	}
+	else if (pState->IsCurCategory(5) && params.m_pTouched->IsTypeOf(GETID(IStatic)) && MAbs(params.m_normal.y) >= m_characterParams.fMinSlopeCosine)
+	{
+
+
+
+
+		pScriptData->pState->pLocals->impactSpeed = (GetVelocity() | params.m_normal).Length();
+	}
+
+
+
+	if (pCharacter)
+	{
+		if ((pScriptData->flags & 0x300) || (pCharacter->pScriptData->flags & 0x300))
+		{
+			if (pScriptData->m_grappleManager->IsPartner(pCharacter->GetID()))
+			{
+				output.m_ignoreCollision = true;
+				return;
+			}
+		}
+
+
+
+
+		if (!GetInteractiveMesh() && pCharacter->GetInteractiveMesh() && pCharacter->GetInteractiveMesh()->m_pType && pCharacter->GetInteractiveMesh()->m_pType->m_bPushOthersOutOfTheWay)
+		{
+			const float push = 1.5f;
+			static TArray<IObject*> collIgnoreList;
+			collIgnoreList.Clear();
+			collIgnoreList.Add(this);
+			collIgnoreList.Add(pCapsules);
+			unsigned int TestPhysicsClass = 0x2e007c;
+			TMatrix4 charWorldMat;
+			TAnimationAPI::Skel_GetBoneTransformInWorldSpace(m_pMesh->GetSkelInst(), 0, charWorldMat);
+			TMatrix4 CharRootTM;
+			TAnimationAPI::Skel_GetBoneTransformInWorldSpace(pCharacter->m_pMesh->GetSkelInst(), 0, CharRootTM);
+			float charBoundHeight = GetPrimaryBoundHeight();
+			float charCylHeight = charBoundHeight * 0.4f;
+			float charCylRadius = GetPrimaryBoundRadius();
+			if (IsGrowingBoundActive())
+				charCylRadius = GetGrowingBoundRadius();
+			float charCylVertOffset = charBoundHeight * 0.5f;
+			TVector charStartPoint = charWorldMat.rl;
+			charStartPoint.y += charCylVertOffset;
+			// The original names this TCollision "output", shadowing the parameter, and never reads WallDetected/FloorDetected (R36).
+			TCollision output;
+			TCollision outputFloor;
+
+			TVector charDelta = charWorldMat.rl - CharRootTM.rl;
+			charDelta.y = 0.0f;
+			charDelta.Normalize();
+			charDelta *= push;
+			TVector charEndPoint = charStartPoint + charDelta;
+			TVector charEndFloorPoint = charEndPoint;
+			charEndFloorPoint.y -= charCylVertOffset + 5.0f;
+			output.detected = false;
+			outputFloor.detected = false;
+			bool WallDetected = TGO::TestCollision_CylinderTrace(output, charStartPoint, charEndPoint, charCylRadius, charCylHeight, TestPhysicsClass, NULL, &collIgnoreList);
+			bool FloorDetected = TGO::TestCollision_LineTrace(outputFloor, charEndPoint, charEndFloorPoint, 0.0f, TestPhysicsClass, NULL, &collIgnoreList);
+			if (charDelta.IsNonZero() && !output.detected && outputFloor.detected)
+			{
+				charWorldMat.rl += charDelta;
+				Mtx_SetWorldNoInterp(charWorldMat, true);
+			}
+			else
+			{
+				if (IStandard->base.pIF->pDynamicParams && IStandard->base.pIF->pDynamicParams->interactiveMesh)
+				{
+					TRnd3DPrim::Line(TMatrix4::IDENTITY, charStartPoint, charEndPoint, 3.0f, TColor(TRGBA(1.0f, 1.0f, 1.0f, 1.0f)), false, -1);
+					TRnd3DPrim::Sphere(output.contactPoint, 3.0f, TColor(TRGBA(1.0f, 1.0f, 1.0f, 1.0f)), 1, 1, true, false, -1);
+				}
+				charDelta = charWorldMat.rz;
+				charDelta *= -push;
+				charEndPoint = charStartPoint + charDelta;
+				charEndFloorPoint = charEndPoint;
+				charEndFloorPoint.y -= charCylVertOffset + 5.0f;
+				output.detected = false;
+				outputFloor.detected = false;
+				bool WallDetected = TGO::TestCollision_CylinderTrace(output, charStartPoint, charEndPoint, charCylRadius, charCylHeight, TestPhysicsClass, NULL, &collIgnoreList);
+				bool FloorDetected = TGO::TestCollision_LineTrace(outputFloor, charEndPoint, charEndFloorPoint, 0.0f, TestPhysicsClass, NULL, &collIgnoreList);
+				if (charDelta.IsNonZero() && !output.detected && outputFloor.detected)
+				{
+					charWorldMat.rl += charDelta;
+					Mtx_SetWorldNoInterp(charWorldMat, true);
+				}
+				else
+				{
+					if (IStandard->base.pIF->pDynamicParams && IStandard->base.pIF->pDynamicParams->interactiveMesh)
+					{
+						TRnd3DPrim::Line(TMatrix4::IDENTITY, charStartPoint, charEndPoint, 3.0f, TColor(TRGBA(1.0f, 1.0f, 1.0f, 1.0f)), false, -1);
+						TRnd3DPrim::Sphere(output.contactPoint, 3.0f, TColor(TRGBA(1.0f, 1.0f, 1.0f, 1.0f)), 1, 1, true, false, -1);
+					}
+					charDelta = charWorldMat.rx;
+					charDelta *= push;
+					charEndPoint = charStartPoint + charDelta;
+					charEndFloorPoint = charEndPoint;
+					charEndFloorPoint.y -= charCylVertOffset + 5.0f;
+					output.detected = false;
+					outputFloor.detected = false;
+					bool WallDetected = TGO::TestCollision_CylinderTrace(output, charStartPoint, charEndPoint, charCylRadius, charCylHeight, TestPhysicsClass, NULL, &collIgnoreList);
+					bool FloorDetected = TGO::TestCollision_LineTrace(outputFloor, charEndPoint, charEndFloorPoint, 0.0f, TestPhysicsClass, NULL, &collIgnoreList);
+					if (charDelta.IsNonZero() && !output.detected && outputFloor.detected)
+					{
+						charWorldMat.rl += charDelta;
+						Mtx_SetWorldNoInterp(charWorldMat, true);
+					}
+					else
+					{
+						if (IStandard->base.pIF->pDynamicParams && IStandard->base.pIF->pDynamicParams->interactiveMesh)
+						{
+							TRnd3DPrim::Line(TMatrix4::IDENTITY, charStartPoint, charEndPoint, 3.0f, TColor(TRGBA(1.0f, 1.0f, 1.0f, 1.0f)), false, -1);
+							TRnd3DPrim::Sphere(output.contactPoint, 3.0f, TColor(TRGBA(1.0f, 1.0f, 1.0f, 1.0f)), 1, 1, true, false, -1);
+						}
+						charDelta = charWorldMat.rx;
+						charDelta *= -push;
+						charEndPoint = charStartPoint + charDelta;
+						charEndFloorPoint = charEndPoint;
+						charEndFloorPoint.y -= charCylVertOffset + 5.0f;
+						output.detected = false;
+						outputFloor.detected = false;
+						bool WallDetected = TGO::TestCollision_CylinderTrace(output, charStartPoint, charEndPoint, charCylRadius, charCylHeight, TestPhysicsClass, NULL, &collIgnoreList);
+						bool FloorDetected = TGO::TestCollision_LineTrace(outputFloor, charEndPoint, charEndFloorPoint, 0.0f, TestPhysicsClass, NULL, &collIgnoreList);
+						if (charDelta.IsNonZero() && !output.detected && outputFloor.detected)
+						{
+							charWorldMat.rl += charDelta;
+							Mtx_SetWorldNoInterp(charWorldMat, true);
+						}
+						else
+							pCharacter->Phys_SetCharacterCollisions(false);
+					}
+				}
+			}
+		}
+	}
 
 
 

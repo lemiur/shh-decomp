@@ -392,7 +392,7 @@ void TCharacterBoneInfo::PreCache() // FUNCTION: SHH 0x10512950
 
 
 
-static inline bool CheckTeleportOK(ICharacter* pTarget, ICharacter* pTeleporter, const TVector& vTargetDestination) // FUNCTION: SHH 0x105251d0 static CheckTeleportOK // Written from the retail listing; not yet compared (emitted after Teleport_TargetRelative as a declined inline).
+static inline bool CheckTeleportOK(ICharacter* pTarget, ICharacter* pTeleporter, const TVector& vTargetDestination) // FUNCTION: SHH 0x105251d0 static CheckTeleportOK
 {
 
 
@@ -761,24 +761,24 @@ void ICharacterVariationManager::TXML::TCharacter::XML_Serialize(TXMLPropertyFor
 
 
 
-void ICharacterVariationManager::TXML::TCharacter::CreateLodNames(ICharacter* pChar) // STUB: SHH 0x10513fa0 // 1533/1533 (96.9%): 4B extra frame slot at [ebp-0x138] and pName/nPos/name slot order
+void ICharacterVariationManager::TXML::TCharacter::CreateLodNames(ICharacter* pChar) // STUB: SHH 0x10513fa0 // 1533/1533: X360 local names fix the slot order; ours still reserves one 4-byte slot more between the second loop's TIDString compare temp and the second AddAndGet (frame 0x180 vs 0x17c)
 {
 	m_meshNames.Add(pChar->m_pMesh->GetNameID());
-	for (unsigned short i = 0, num = pChar->m_pMesh->m_pModel->GetNumMeshes(); i < num; ++i)
+	for (unsigned short i = 0, numi = pChar->m_pMesh->m_pModel->GetNumMeshes(); i < numi; ++i)
 	{
-		TRndMeshStatic* pMesh = 0;
-		pMesh = pChar->m_pMesh->m_pModel->GetMesh(i);
-		if (pMesh)
+		TRndMeshStatic* pRndMesh = 0;
+		pRndMesh = pChar->m_pMesh->m_pModel->GetMesh(i);
+		if (pRndMesh)
 		{
-			const char* pName = pMesh->GetName();
+			const char* pName = pRndMesh->GetName();
 			TString name(pName);
-			int nPos = name.InStr("_LOD");
-			if (nPos == -1) nPos = name.InStr("LOD");
-			if (nPos == -1)
+			int place = name.InStr("_LOD");
+			if (place == -1) place = name.InStr("LOD");
+			if (place == -1)
 			{
 				TIDString idsName(pName);
 				bool bFound = false;
-				for (unsigned int j = 0, count = m_dCharacterParts.Length(); !bFound && j < count; j++)
+				for (unsigned int j = 0, numj = m_dCharacterParts.Length(); !bFound && j < numj; j++)
 					if (idsName == m_dCharacterParts[j].m_idsMeshPartName) bFound = true;
 				if (!bFound)
 				{
@@ -789,10 +789,10 @@ void ICharacterVariationManager::TXML::TCharacter::CreateLodNames(ICharacter* pC
 			}
 			else
 			{
-				name.SetLength(nPos);
+				name.SetLength(place);
 				TIDString idsName(name.GetBufPtr());
 				bool bFound = false;
-				for (unsigned int j = 0, count = m_dCharacterParts.Length(); !bFound && j < count; j++)
+				for (unsigned int j = 0, numj = m_dCharacterParts.Length(); !bFound && j < numj; j++)
 					if (idsName == m_dCharacterParts[j].m_idsMeshPartName) { bFound = true; TIDString idsLodName(pName); m_dCharacterParts.At(j).m_dMeshPartLodNames.Add(idsLodName); }
 				if (!bFound)
 				{
@@ -4969,57 +4969,90 @@ bool ICharacter::TriggerToSequence(scripting::TSequence* pSequence, float tweenT
 
 
 
+void ICharacter::Momentum_ConvertOldSystem(bool horiz, bool vert) // FUNCTION: SHH 0x105265d0
+{
+	IObject* pAttacker = TGO::GetObject(m_unconvertedMomentumAttacker, false);
+
+	if (!pAttacker)
+		return;
+
+	if (m_unconvertedMomentumVector.IsZero())
+		return;
+
+	if (pState->IsCurCategory(4))
+	{
+
+		m_unconvertedMomentumVector.Normalize();
+		m_unconvertedMomentumVector *= m_unconvertedMomentumBlockValue;
+	}
+
+	if (!(pScriptData->flags & 1) || (vert && m_unconvertedMomentumVector.y > 0.0f))
+	{
+		const TMatrix4& attackerMatrix = pAttacker->Mtx_GetWorld();
 
 
 
+		AddVelocity(attackerMatrix.rx * m_unconvertedMomentumVector.x + attackerMatrix.ry * m_unconvertedMomentumVector.y + attackerMatrix.rz * m_unconvertedMomentumVector.z);
+		ASSERTMSG((GetVelocity()).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", (GetVelocity()).x, (GetVelocity()).y, (GetVelocity()).z, __LINE__, __FILE__));
+	}
+	else
+	{
+		TVector momentum_z = Mtx_GetWorld().rl - pAttacker->Mtx_GetWorld().rl;
+		momentum_z.y = 0.0f;
+		momentum_z.Normalize();
+		TVector momentum_y(0.0f, 1.0f, 0.0f);
+		TVector momentum_x = momentum_y % momentum_z;
 
 
+		TVector momentum_sum = momentum_x * m_unconvertedMomentumVector.x + momentum_z * m_unconvertedMomentumVector.z;
+
+		float magnitude = momentum_sum.Normalize();
 
 
+		float tStrength = magnitude / m_characterParams.nMomentum_Strong_Veloc;
+		if (tStrength > 1.0f)
+			tStrength = 1.0f;
+
+		int iTickStart = (int)((m_characterParams.nMomentum_Delay_Max - m_characterParams.nMomentum_Delay_Min) * tStrength) + m_characterParams.nMomentum_Delay_Min;
+		int iTickDuration = (int)((m_characterParams.nMomentum_Time_Max - m_characterParams.nMomentum_Time_Min) * tStrength) + m_characterParams.nMomentum_Time_Min - iTickStart;
+
+		TArray<TVector> dMotion;
+		for (int i = 0; i < iTickStart; i++)
+			dMotion.Add(TVector(0.0f, 0.0f, 0.0f));
+
+		for (int i = 0; i < iTickDuration; i++)
+		{
+			float tRelative = (float)i / (float)iTickDuration;
+			float tUse;
+			if (tRelative >= m_characterParams.nMomentum_Peak_Veloc_Time)
+				tUse = (1.0f - tRelative) / (1.0f - m_characterParams.nMomentum_Peak_Veloc_Time);
+			else
+				tUse = tRelative / m_characterParams.nMomentum_Peak_Veloc_Time;
+
+			float velocity = magnitude * MSqrt(tUse);
+			dMotion.Add(momentum_sum * (velocity * TTickTime::m_tickTime));
+		}
 
 
+		int iDst = pScriptData->physical.dQueuedMomentum.Length() - 1;
+		int iSrc = 0;
+		while (iSrc < dMotion.Length())
+		{
+			if (iDst >= 0)
+			{
+				pScriptData->physical.dQueuedMomentum[iDst] += dMotion[iSrc];
+				iDst--;
+			}
+			else
+				pScriptData->physical.dQueuedMomentum.InsertAtIndex(0, dMotion[iSrc]);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			iSrc++;
+		}
+	}
+	m_unconvertedMomentumVector.Zero();
+	m_unconvertedMomentumBlockValue = 0.0f;
+	m_unconvertedMomentumAttacker = 0;
+}
 
 void ICharacter::Rumble(const char* pName, float time, float fadeUpTime, float fadeDownTime, bool bLoop, int rumbleSource, float range) // FUNCTION: SHH 0x105273b0
 {
@@ -5029,16 +5062,13 @@ void ICharacter::StopRumble(const char* pName) // FUNCTION: SHH 0x10527410
 {
 	static_cast<IRumbleRecorder*>(IRumbleRecorder::GetSingleton())->StopRumble(inputId, pName);
 }
-
 bool ICharacter::GetInfo(const scripting::TSequence* pSequence, TAttackInfo& info) // FUNCTION: SHH 0x10527450
 {
 	if (!pSequence)
 		return false;
-
 	scripting::TScrSequenceInstanceData* pData = m_script->GetSequenceData(pSequence->GetSeqIndex());
 	return GetInfoByTable(pSequence, info, m_script->m_attackTable[pData->tableIndex]);
 }
-
 void ICharacter::Stun_Change(float amount) // FUNCTION: SHH 0x105274e0
 {
 	if (amount < 0.0)
@@ -5051,19 +5081,15 @@ void ICharacter::Stun_Change(float amount) // FUNCTION: SHH 0x105274e0
 		m_StunCurrentPoints = m_StunMaxPoints;
 	}
 }
-
 bool ICharacter::GetInfoByTable(const scripting::TSequence* pSequence, TAttackInfo& info, TAttackTable* pTable) // FUNCTION: SHH 0x10527570
 {
 	if (!pTable)
 		return false;
-
 	scripting::TScrSequenceInstanceData* pData = m_script->GetSequenceData(pSequence->GetSeqIndex());
 	if (pData->attackTableEntry == -1)
 		return false;
 	return pTable->Get(info, pData->attackTableEntry);
 }
-
-
 bool ICharacter::ModifyAttackerPowerLevel(ICharacter* pAttacker, int& powerLevel) // FUNCTION: SHH 0x105275e0
 {
 	int newPower = powerLevel;
@@ -5090,13 +5116,7 @@ bool ICharacter::ModifyAttackerPowerLevel(ICharacter* pAttacker, int& powerLevel
 	}
 	return bModified;
 }
-
-
-
 enum { IMMUNITY_KEEP_ON_CLEAR = 0x10000000 };
-
-
-
 void ICharacter::Immunity_Clear(unsigned int options) // FUNCTION: SHH 0x105276e0
 {
 	for (int n = m_dImmunity.Length() - 1; n >= 0; --n)
@@ -5113,41 +5133,28 @@ void ICharacter::Immunity_Clear(unsigned int options) // FUNCTION: SHH 0x105276e
 		}
 	}
 }
-
-
-
-
-
 TImmunityEntry* ICharacter::Immunity_Check(int powerLevel, int rankFlags, ICharacter* pAttacker) // FUNCTION: SHH 0x10527790
 {
 	TImmunityEntry* pResult = NULL;
 	float minDamage = 1.0e38f;
-
 	for (int i = 0; i < m_dImmunity.Length(); ++i)
 	{
-
 		if (powerLevel <= m_dImmunity[i].m_immunityLevel &&
 			(!m_dImmunity[i].m_immunityRankFlags || (m_dImmunity[i].m_immunityRankFlags & rankFlags)) &&
 			(!pAttacker || !m_dImmunity[i].m_immuneToSpecificObject || m_dImmunity[i].m_immuneToSpecificObject == pAttacker->GetID()) &&
-
 			m_dImmunity[i].m_immunityDamagePercent <= minDamage)
 		{
 			pResult = &m_dImmunity[i];
 			minDamage = pResult->m_immunityDamagePercent;
 		}
 	}
-
-
 	return pResult;
 }
-
 void ICharacter::Immunity_Add(const TImmunityEntry& immunity) // FUNCTION: SHH 0x105278f0
 {
-
 	for (int i = 0; i < m_dImmunity.Length(); ++i)
 	{
 		TImmunityEntry& entry = m_dImmunity[i];
-
 		if (m_dImmunity[i].m_immunityLevel == immunity.m_immunityLevel &&
 			m_dImmunity[i].m_immunityRankFlags == immunity.m_immunityRankFlags &&
 			m_dImmunity[i].m_immunityOptions == immunity.m_immunityOptions)
@@ -5159,20 +5166,13 @@ void ICharacter::Immunity_Add(const TImmunityEntry& immunity) // FUNCTION: SHH 0
 			return;
 		}
 	}
-
 	m_dImmunity.Add(immunity);
 }
-
 bool ICharacter::QueryAttackerClassify(TArray<TString>& dList) const // FUNCTION: SHH 0x10527a40
 {
 	dList.Add(m_script->GetClassificationList());
 	return false;
 }
-
-
-
-
-
 
 bool ICharacter::Reaction_Call(const TEventParams_Bump* params, TAttackCollision& data, scripting::TSequence** ppSequence) // FUNCTION: SHH 0x10527a70
 {
