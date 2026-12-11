@@ -1379,7 +1379,7 @@ float ICharacter::GetDefaultRadius() // FUNCTION: SHH 0x10516720
 
 
 
-ICharacter::ICharacter() // STUB: SHH 0x10516760 // The rest of the body needs the mesh and character profile types.
+ICharacter::ICharacter() // FUNCTION: SHH 0x10516760
 	: m_pAttachedPhantom(0),
 	  m_pTextureSuffixOverride(0),
 	  m_animationTranslationLastApplied(0.0f, 0.0f, 0.0f),
@@ -1401,7 +1401,7 @@ ICharacter::ICharacter() // STUB: SHH 0x10516760 // The rest of the body needs t
 	  m_characterPhantomRadius(0.0f),
 	  m_combatBoundFilter(PHYSICS_CLASS_COMBATBOUND),
 	  m_characterBoundsFilter(PHYSICS_CLASS_AI),
-	  m_objectBoundsFilter(PHYSICS_CLASS_RAGDOLL),
+	  m_objectBoundsFilter(PHYSICS_CLASS_DYNAMICBOUND),
 	  m_characterBoundType(BOUND_TYPE_CAPSULE),
 	  m_combatBoundType(BOUND_TYPE_INVALID),
 	  m_characterBoundHandle(-1),
@@ -1446,157 +1446,157 @@ ICharacter::ICharacter() // STUB: SHH 0x10516760 // The rest of the body needs t
 {
 	m_bDrawDebugLines = false;
 	m_script = 0;
+
+	m_unconvertedMomentumVector.Zero();
+	m_unconvertedMomentumBlockValue = 0.0f;
+	m_unconvertedMomentumAttackerMatrix.Identity();
+	m_timerGroup = 3;
+
+	m_bInitialCapsuleDefensiveEnabled = false;
+	m_profile = new TCharacterProfile(this);
+
+	m_bCinematicApplySpeedScale = true;
+	m_deathCountdown = 0.0f;
+	m_delayDestroy = 0.0f;
+	m_fadeTime = 1.2f;
+	m_timeSinceDeathInitiated = 0.0f;
+
+	m_lastHitBy = 0;
+	m_lastGuyIHit = 0;
+	m_bHitByFallingBody = false;
+	m_bReactionsInCinematics = true;
+
+	m_lastDieDialogThread = 0;
+	m_lowHealthLevel = 0.0f;
+	m_fCriticalHealth = 100.0f;
+
+	m_bCinematicDeath = false;
+	m_bInvincible = false;
+	m_initialHealthPercent = 1.0f;
+
+	m_elapsedSinceTick = 0.0f;
+	m_minTween = 0;
+
+	m_bIgnoreCharacterCollisions = false;
+	m_openLevel = 1;
+
+	m_pTriggerSequence = 0;
+	m_PhysicsOffset.Zero();
+	m_idleOffsetPositionTarget.Zero();
+	m_idleOffsetPositionCurrent.Zero();
+	m_parentMovement.Zero();
+
+	for (int i = 0; i < 4; ++i)
+	{
+		m_scriptInterpCurrent[i] = 1.0f;
+		m_scriptInterpTarget[i] = 1.0f;
+		m_scriptInterpDelta[i] = 0.0f;
+	}
+	pBaseInformation = 0;
+
+	m_bSerializedData = false;
+	m_renderOffsetIntendedPosition.Zero();
+	m_renderOffsetPosition.Zero();
+
+	m_pMesh = new TGMAnimMeshAHO;
+	m_meshSpec.m_file.SetPath("Chars");
+
+	m_pInventory = 0;
+	m_nTickZeroTranslation = 0;
+
+	m_intendedFacingDir.Zero();
+	m_floorNormal.Set(0.0f, 1.0f, 0.0f);
+	m_lowresMesh = false;
+	m_MeshIdentifier = 0;
+	m_TextureIndexStart = 0;
+	m_TextureIndexTrigger = 0;
+
+	m_renderClassify = 2;
+	managerFlags |= MANAGERFLAG_UNK8 | 0x80000;
+	managerFlags |= MANAGERFLAG_UNK100;
+	managerFlags |= MANAGERFLAG_UNK40;
+	managerFlags |= MANAGERFLAG_UNK80;
+	managerFlags |= 0x40000;
+	managerFlags |= 0x800000;
+	managerFlags |= 0x1000000;
+
+	managerSortOrder = 1;
+	m_debugInputMode = false;
+
+	m_triggerFlags |= 0x2;
+	m_pTriggerWhenHit = 0;
+	m_pTriggerWhenDying = 0;
+	m_pTriggerWhenDyingFromPlayer = 0;
+	m_pTriggerWhenNoHealth = 0;
+	m_pTriggerWhenStunned = 0;
+	pScriptData = 0;
+	pState = 0;
+
+	pCapsules = 0;
+	m_pPhysicsControl = 0;
+	m_physicsControlDone = false;
+	m_enabledEnvironCollisions = true;
+	m_enabledCharacterCollisions = true;
+
+	initialized = false;
+	inputId = INPUT_STREAM_COUNT;
+	ai = 0;
+	m_bAIEnabledDuringCutscenes = false;
+
+	m_lastReaction = 0;
+	Ghost();
+
+	m_disallowNearFade = false;
+	m_unconvertedMomentumVector.Zero();
+	m_unconvertedMomentumBlockValue = 0.0f;
+	m_unconvertedMomentumAttacker = 0;
+
+	pCapsules = 0;
+	m_health.max = 0.0f;
+	m_health.current = 0.0f;
+
+	m_soundHandle = 0;
+	m_timeSinceLastUpdate = 0.0f;
+
+	m_friction = 1.0f;
+	m_linearDamping = 0.0f;
+	m_bFrictionSnap = true;
+	m_antiHoming = 0.0f;
+
+	m_bExternalCineControlled = false;
+	m_bExternalCineControlledOnSpline = false;
+	m_SpeakerTag = "NPC";
+
+	m_chestBoneIndex = -1;
+	m_setAttackPowerLevel = 0;
+	m_setAttackRankFlags = 0;
+	m_shiftAttackPowerLevel = 0;
+	m_shiftDefensePowerLevel = 0;
+	m_shiftDefenseBlockPowerLevel = 0;
+	m_shiftAttackBlockPowerLevel = 0;
+	m_storedAttackPowerLevel = 0;
+
+	m_bIsPlayer = false;
+	m_aTeleportTargetRelativeData.nTargetID = 0;
+	m_nTeleportBehavior = TELEPORT_SEQUENTIAL;
+	m_nLastTeleportIx = -1;
+
+	m_fTickDuringStreamedCinematic = true;
+	m_buddyCharacterID = 0;
+
+	m_pHordeManager = 0;
+	m_bHordeShutdown = false;
+	m_nIdleTransitionCountdown = 0;
+	m_vRndBoundOffset.Zero();
+
+	if (m_pNavMeshBlocker)
+	{
+		m_pNavMeshBlocker->UpdateOnce();
+		m_pNavMeshBlocker->UpdateOn();
+	}
+	m_dVariationNames.Add(g_idsDefault);
+	m_pCharacterVarition = 0;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 ICharacter::~ICharacter() // FUNCTION: SHH 0x10517bf0
 {
 	if (IStandard->base.pIF->pStreamMgr)
