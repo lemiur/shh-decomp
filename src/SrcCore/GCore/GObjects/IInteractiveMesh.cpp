@@ -6461,271 +6461,271 @@ void IInteractiveMesh::Prop_Serialize() // FUNCTION: SHH 0x103a6cb0
 	GetClassScriptDef()->Prop_AddGrpList_("Trigger On Character Anim Percentage", m_dTriggerOnCharacterPercentage, 0x20, 0, __FILE__, __LINE__)->SetHelpText("Sent on character animation percentage")->nSlayEdPropType = 2;
 	GetClassScriptDef()->Prop_AddInstPtr("Chain Next IMS", m_pNextIMS, 0)->SetHelpText("The character using the current IMS will be copied into the IInteractiveMeshTrigger this points to and then it is triggered")->nSlayEdPropType = 2;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "StdMathLineSeg.h"
+bool IInteractiveMesh::ReadyToUse(ICharacter* pChar, bool& bAutoStarting, bool& bAlign, float& HorizontalDist, float& Angle, scripting::TScriptCharacter::ReplicatedControls& Controls, bool& bHasReq, bool& bHasFailSequence, float FullSpeedDist, float FullSpeedAngle) // STUB: SHH 0x103a7620 // code-exact once the five-argument Matrix4Transform (X360 stdmathmatrix_x360.hpp:199) is an inline in PC/StdMathMatrix_pc.hpp and called at the m_autoNavOffset transform: retail keeps its pVector temp
+{
+	bHasReq = true;
+	bHasFailSequence = false;
+	bAutoStarting = false;
+	bAlign = false;
+	HorizontalDist = 0.0f;
+	Angle = 0.0f;
+	Controls.uc = false;
+	Controls.dc = false;
+	Controls.rc = false;
+	Controls.lc = false;
+	Controls.ctrlX = 0.0f;
+	Controls.ctrlZ = 0.0f;
+	Controls.ctrlSpeed = 0.0f;
+	Controls.ctrlAngle = 0.0f;
+	Controls.ctrlCameraX = 0.0f;
+	Controls.ctrlCameraY = 0.0f;
+	Controls.ctrlCameraSpeed = 0.0f;
+	Controls.ctrlCameraAngle = 0.0f;
+	Controls.ctrlAveSpeed = 0.0f;
+
+	ICharacter* pPlayer = (ICharacter*)TGO::GetPlayer();
+
+	if (m_imsState == IMS_STATE_INACTIVE)
+		return false;
+
+	if (m_imsState != IMS_STATE_ACTIVE)
+		return false;
+
+	if (pChar == pPlayer && !m_bCanPlayerUse)
+		return false;
+
+	if (pChar != pPlayer && !m_bCanNPCUse)
+		return false;
+
+	if (pChar->GetInteractiveMesh())
+		return false;
+
+	if (pChar->m_pMesh->IsAHOActive())
+		return false;
+
+	if (!pChar->m_dTouching.Length())
+		return false;
+
+	if (TInteractiveMeshManager::GetSingleton()->IsCharacterDisabled(pChar->GetID()))
+		return false;
+
+	TAI* pAI = pChar->GetAI();
+	if (pAI && !CanNPCCurrentlyUseIMS(pAI))
+		return false;
+
+	TVector CHarVz = pChar->Mtx_GetWorld().rz;
+	float Heading = MATan(CHarVz.x, CHarVz.z);
+
+	for (unsigned int i = 0, numi = pChar->m_dTouching.Length(); i < numi; ++i)
+	{
+		TOverlapData& Overlap = pChar->m_dTouching.At(i);
+		if (Overlap.objectId == id)
+		{
+			for (unsigned int j = 0, numj = m_dStateBounds.Length(); j < numj; ++j)
+			{
+				for (unsigned int k = 0, numk = m_dStateBounds[j].m_dBound.Length(); k < numk; ++k)
+				{
+					TInteractiveMeshBound& bound = m_dStateBounds[j].m_dBound.At(k);
+					if (bound.m_pPhantom && bound.m_pPhantom->IsEnabled() && bound.m_pPhantom->GetID() == Overlap.otherBoundIndex)
+					{
+						if (pAI)
+						{
+							if (bound.m_pInteractiveAttachment->m_dDisallowCharClasses.Contains(pAI->GetAttributes()->Get_CharClass()))
+								continue;
+
+							if (bound.m_pInteractiveAttachment->m_dAllowCharClasses.Length() && !bound.m_pInteractiveAttachment->m_dAllowCharClasses.Contains(pAI->GetAttributes()->Get_CharClass()))
+								continue;
+						}
+
+						if (pChar == pPlayer && !bound.m_bCanPlayerUse)
+							continue;
+
+						if (pChar != pPlayer && !bound.m_bCanNPCUse)
+							continue;
+
+						float facing = bound.m_pInteractiveAttachment->m_facingAngle;
+						if (bound.m_pMeshAttachment)
+						{
+							TVector vz = bound.m_pMeshAttachment->GetWorld().rz;
+							float TargetHeading = MATan(vz.x, vz.z);
+							float RotDiff = Heading - TargetHeading;
+							if (RotDiff > 3.14159265f)
+								RotDiff -= 6.28318531f;
+							else if (RotDiff < -3.14159265f)
+								RotDiff += 6.28318531f;
+							Angle = MAbs(RotDiff * 57.29578f);
+
+							if (pChar != pPlayer || Angle < facing)
+							{
+								TMatrix4 targetMatrix;
+								TVector vStart;
+								TVector vEnd;
+								if (bound.m_pInteractiveAttachment->m_idsAlignmentMode == TIDStringLiteral("None"))
+								{
+									bAlign = false;
+									targetMatrix = pChar->Mtx_GetWorld();
+								}
+								else
+								{
+									bAlign = true;
+									targetMatrix = bound.m_pMeshAttachment->GetWorld();
+								}
+
+								if (bound.m_pInteractiveAttachment->m_idsAlignmentMode == TIDStringLiteral("AlignToXLine"))
+								{
+									float dist;
+									if (bound.m_pInteractiveAttachment->m_bound.m_idsType == TIDStringLiteral("Box"))
+										dist = bound.m_pInteractiveAttachment->m_bound.m_box.m_width * 0.5;
+									else if (bound.m_pInteractiveAttachment->m_bound.m_idsType == TIDStringLiteral("Sphere"))
+										dist = bound.m_pInteractiveAttachment->m_bound.m_sphere.m_radius * 0.5;
+									else
+										dist = bound.m_pInteractiveAttachment->m_bound.m_cylinder.m_radius * 0.5;
+
+									vStart = targetMatrix.rl + targetMatrix.rx * dist;
+									vEnd = targetMatrix.rl + (-targetMatrix.rx) * dist;
+									targetMatrix.rl = ClosestPointOnLineToPosition(vStart, vEnd, pChar->Mtx_GetPosition());
+								}
+								else if (bound.m_pInteractiveAttachment->m_idsAlignmentMode == TIDStringLiteral("AlignFacingBoundCenter"))
+								{
+									TVector p(targetMatrix.rl); // R36: copied but never read
+									TVector v = pChar->Mtx_GetPosition() - targetMatrix.rl;
+									v.Normalize();
+									if (bound.m_pInteractiveAttachment->m_bound.m_idsType == TIDStringLiteral("Sphere"))
+										v *= bound.m_pInteractiveAttachment->m_bound.m_sphere.m_radius;
+									else
+										v *= bound.m_pInteractiveAttachment->m_bound.m_cylinder.m_radius;
+									targetMatrix.rl += v;
+								}
+
+								if (bound.m_pInteractiveAttachment->m_autoNavOffset.IsNonZero())
+								{
+									TVector transformed;
+									Matrix4TransformList(&transformed, &targetMatrix, &bound.m_pInteractiveAttachment->m_autoNavOffset, 1, sizeof(TVector));
+									targetMatrix.rl = transformed;
+								}
+
+								TVector dir = targetMatrix.rl - pChar->Mtx_GetPosition();
+								dir.y = 0.0f;
+								HorizontalDist = dir.Normalize();
+								float PosHeading = MATan(dir.x, dir.z);
+								float PosDiff = Heading - PosHeading;
+								if (PosDiff > 3.14159265f)
+									PosDiff -= 6.28318531f;
+								else if (PosDiff < -3.14159265f)
+									PosDiff += 6.28318531f;
+
+								Controls.ctrlAngle = PosDiff * 57.29578f;
+								if (HorizontalDist > FullSpeedDist)
+									Controls.ctrlSpeed = 1.0f;
+								else
+									Controls.ctrlSpeed = HorizontalDist / FullSpeedDist;
+								Controls.ctrlX = MSin(PosDiff) * Controls.ctrlSpeed;
+								Controls.ctrlZ = MCos(PosDiff) * Controls.ctrlSpeed;
+
+								Controls.ctrlCameraAngle = RotDiff * 57.29578f;
+								if (MAbs(Controls.ctrlCameraAngle) > FullSpeedAngle)
+									Controls.ctrlCameraSpeed = 1.0f;
+								else
+									Controls.ctrlCameraSpeed = MAbs(Controls.ctrlCameraAngle) / FullSpeedAngle;
+								Controls.ctrlCameraX = MSin(RotDiff) * Controls.ctrlCameraSpeed;
+
+								TInteractiveMeshManager* pMeshMan = TInteractiveMeshManager::GetSingleton();
+
+								if (pChar == TGO::GetPlayer())
+								{
+									TInteractiveScriptOverride* pScriptOverride = NULL;
+									for (unsigned int i = 0, numi = bound.m_pInteractiveAttachment->m_dScriptOverride.Length(); i < numi; ++i)
+									{
+										TInteractiveScriptOverride& Override = bound.m_pInteractiveAttachment->m_dScriptOverride[i];
+										pChar->ExecuteScript(Override.m_idsScriptName, 0.0f, NULL);
+										if (pChar->m_bScriptOverride)
+										{
+											pScriptOverride = &Override;
+											pChar->m_bScriptOverride = false;
+											i = numi;
+										}
+									}
+
+									m_dpRequirements.Clear();
+									for (unsigned int i = 0, numi = m_dRequirements.Length(); i < numi; ++i)
+										m_dpRequirements.Add(&m_dRequirements.At(i));
+
+									if (m_bCheckXMLRequirements)
+									{
+										if (m_pGroup->m_pRequirements)
+											m_dpRequirements.Add(m_pGroup->m_pRequirements);
+										if (m_pProfile->m_pRequirements)
+											m_dpRequirements.Add(m_pProfile->m_pRequirements);
+										if (m_pType->m_pRequirements)
+											m_dpRequirements.Add(m_pType->m_pRequirements);
+										if (m_pState->m_pRequirements)
+											m_dpRequirements.Add(m_pState->m_pRequirements);
+
+										if (pScriptOverride)
+										{
+											if (pScriptOverride->m_pRequirements)
+												m_dpRequirements.Add(pScriptOverride->m_pRequirements);
+										}
+										else if (bound.m_pInteractiveAttachment->m_pRequirements)
+											m_dpRequirements.Add(bound.m_pInteractiveAttachment->m_pRequirements);
+									}
+
+									if (m_pScriptOverride)
+									{
+										if (m_pScriptOverride->m_pFailedSequence)
+											bHasFailSequence = true;
+									}
+									else if (bound.m_pInteractiveAttachment->m_pFailedSequence)
+										bHasFailSequence = true;
+
+									int tempCharID = m_characterID;
+									m_characterID = pChar->GetID();
+									bHasReq = m_bHasRequirements = IsRequirementsSatisfied();
+									m_characterID = tempCharID;
+
+									if (!m_bHasRequiredItems && !bound.m_dOnTouchMissingRequirementText.IsEmpty())
+									{
+										if (bound.m_indexOnTouchMissingRequirementText < 0)
+											bound.m_indexOnTouchMissingRequirementText = TGO::RandInt(bound.m_dOnTouchMissingRequirementText.Length());
+										pMeshMan->TriggerText(bound.m_dOnTouchMissingRequirementText[bound.m_indexOnTouchMissingRequirementText], &bound.m_indexOnTouchMissingRequirementText, bound.m_delayOnTouchMissingRequirementText, 0.0f);
+									}
+									else if (!m_bHasHeldRequirement && !bound.m_dOnTouchNotEquipedText.IsEmpty())
+									{
+										if (bound.m_indexOnTouchNotEquipedText < 0)
+											bound.m_indexOnTouchNotEquipedText = TGO::RandInt(bound.m_dOnTouchNotEquipedText.Length());
+										pMeshMan->TriggerText(bound.m_dOnTouchNotEquipedText[bound.m_indexOnTouchNotEquipedText], &bound.m_indexOnTouchNotEquipedText, bound.m_delayOnTouchNotEquipedText, 0.0f);
+									}
+									else if (m_bHasHeldRequirement && m_bHasRequiredItems && !m_dpRequirements.IsEmpty() && !bound.m_dOnTouchHasRequirementText.IsEmpty())
+									{
+										if (bound.m_indexOnTouchHasRequirementText < 0)
+											bound.m_indexOnTouchHasRequirementText = TGO::RandInt(bound.m_dOnTouchHasRequirementText.Length());
+										pMeshMan->TriggerText(bound.m_dOnTouchHasRequirementText[bound.m_indexOnTouchHasRequirementText], &bound.m_indexOnTouchHasRequirementText, bound.m_delayOnTouchHasRequirementText, 0.0f);
+									}
+									else if (!bound.m_dOnTouchText.IsEmpty())
+									{
+										if (bound.m_indexOnTouchText < 0)
+											bound.m_indexOnTouchText = TGO::RandInt(bound.m_dOnTouchText.Length());
+										pMeshMan->TriggerText(bound.m_dOnTouchText[bound.m_indexOnTouchText], &bound.m_indexOnTouchText, bound.m_delayOnTouchText, 0.0f);
+									}
+
+									if (m_pGroup->m_bAutomaticInteraction || m_pType->m_bAutomaticInteraction || m_pState->m_bAutomaticInteraction || bound.m_bAutomaticInteraction)
+										bAutoStarting = true;
+
+									return true;
+								}
+								else
+									return true;
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	return false;
+}
 
 
 
