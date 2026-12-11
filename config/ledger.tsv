@@ -3584,7 +3584,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x100f6d60	src/Slayer/Standard/TModulator.cpp	??_GTModulator@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	7830f7099fcacbb2c8094a4f99a7cb6bcc623946	581c41e21842a085
 0x100f6d90	src/Slayer/Standard/TModulatorCubic.cpp	?MMin@@YAHHH@Z	FUNCTION	MATCH	100.00	100.00	100.00	e5831deac1338649a58db08d0a9d9f438e697966	d230d69bf9209600
 0x100f6db0	src/Slayer/Standard/TModulatorCubic.cpp	?MMax@@YAHHH@Z	FUNCTION	MATCH	100.00	100.00	100.00	e5831deac1338649a58db08d0a9d9f438e697966	c12412df12264042
-0x100f6dd0	src/Slayer/Standard/TModulatorCubic.cpp	?MClamp@@YAHHHH@Z	FUNCTION	MATCH	100.00	100.00	100.00	e5831deac1338649a58db08d0a9d9f438e697966	1cba5c8ca2079715
+0x100f6dd0	src/Slayer/Standard/TModulatorCubic.cpp	?MClamp@@YAHHHH@Z	FUNCTION	MATCH	100.00	100.00	100.00	e5831deac1338649a58db08d0a9d9f438e697966	69a279a7e435d3be
 0x100f6df0	src/Slayer/Standard/TModulatorCubic.cpp	?FindValuesWeight@@YAMMMM@Z	FUNCTION	MATCH	100.00	100.00	100.00	e5831deac1338649a58db08d0a9d9f438e697966	900f1e89d01d3fdd
 0x100f6e20	src/Slayer/Standard/TModulatorCubic.cpp	?InterpolationAxis@TSplineMaster@@QAEXE@Z	FUNCTION	MATCH	100.00	100.00	100.00	e5831deac1338649a58db08d0a9d9f438e697966	f7d245a9a7f14812
 0x100f6e30	src/Slayer/Standard/TModulatorCubic.cpp	??0TModulatorCubic@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	e5831deac1338649a58db08d0a9d9f438e697966	2f94af3c495b9122
@@ -73465,7 +73465,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x1105f190	src/Slayer/Engine/eGraphics/material/RndMaterial.cpp	?LoadFromArchiveBinary@TRndMaterial@@QAEXAAUTArchive@@_N@Z	FUNCTION	MATCH	100.00	100.00	100.00	622aaf845d55e8bad39a0b6b0e4b53c063c5c970	30e55698c9c02f5e
 0x1105f3f0	src/Slayer/Engine/eGraphics/material/RndMaterial.cpp	?AttachCommonToRenderable@TRndMaterial@@IAEXPAUTRndRenderable@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	fee6cad1c865fa1f4a302a5a50ec566042df3750	9317b7f67ab05b1a
 0x1105f4d0	src/Slayer/Engine/eGraphics/material/RndMaterial.cpp	?LoadFromArchiveTextInParsingBuffer@TRndMaterial@@SAXAAUTArchive@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	fee6cad1c865fa1f4a302a5a50ec566042df3750	551eace36ede88e6
-0x1105f540	src/Slayer/Engine/eGraphics/material/RndMaterial.cpp	?LoadFromArchiveText@TRndMaterial@@QAEXAAUTArchive@@_N@Z	STUB	DIFF	0.04	0.04	0.04	fee6cad1c865fa1f4a302a5a50ec566042df3750	976fce93ead1f0d3
+0x1105f540	src/Slayer/Engine/eGraphics/material/RndMaterial.cpp	?LoadFromArchiveText@TRndMaterial@@QAEXAAUTArchive@@_N@Z	FUNCTION	MATCH	100.00	100.00	100.00	98d3ae0e0ff692b06b8f1ef21e1665283314b6a3	855f76767ca6e804
 0x11061ae0	src/Slayer/Engine/eGraphics/material/RndMaterial.cpp	?FindMaterialTypeFromParsingBuffer@TRndMaterial@@SA?AW4TRndMaterialType@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	622aaf845d55e8bad39a0b6b0e4b53c063c5c970	4a051651428353b0
 0x11061c30	src/Slayer/Engine/eGraphics/material/RndMaterial.cpp	?FindMaterialSysAndClassVersionsFromParsingBuffer@TRndMaterial@@SAXAAI0@Z	FUNCTION	MATCH	100.00	100.00	100.00	622aaf845d55e8bad39a0b6b0e4b53c063c5c970	98a3c08617db2d51
 0x11061e30	src/Slayer/Engine/eGraphics/material/RndMaterial.cpp	?LoadFromArchive@TRndMaterial@@UAEXAAUTArchive@@_N@Z	FUNCTION	MATCH	100.00	100.00	100.00	4df32c91c34de45db9d34b6bc93b8e5a9d259599	8b3b3f72f835106c
