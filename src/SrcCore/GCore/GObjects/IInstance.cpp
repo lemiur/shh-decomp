@@ -114,7 +114,7 @@ bool IInstance::IsDefaultTemplateProperty(const TProperty* prop) // FUNCTION: SH
 
 
 
-void IInstance::Prop_Serialize() // FUNCTION: SHH 0x10334c40
+void IInstance::Prop_Serialize() // STUB: SHH 0x10334c40 // needs 13-16 more IL units in XML_Deserialize than the plain inline; see notes "Lane 9 p8g"
 {
 	GetClassScriptDef()->Prop_AddInt("ID", id, 0x18, -1, 2000000000);
 	GetClassScriptDef()->Prop_AddIDStr("Name", m_instanceName, 8);

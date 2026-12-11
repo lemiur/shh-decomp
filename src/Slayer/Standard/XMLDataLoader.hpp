@@ -15,7 +15,7 @@
 
 
 template <class T>
-bool TXMLDataLoader::XML_Deserialize(const char* rootName, T& data, const TFileName& filePath, bool allowBinarySerialization)
+inline bool TXMLDataLoader::XML_Deserialize(const char* rootName, T& data, const TFileName& filePath, bool allowBinarySerialization)
 {
 
 
