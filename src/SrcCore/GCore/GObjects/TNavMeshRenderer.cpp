@@ -195,7 +195,7 @@ void TNavMeshRenderer::RenderFaces() // FUNCTION: SHH 0x10672c00
 }
 
 
-void TNavMeshRenderer::RenderSectors() // STUB: SHH 0x10673980 // TBoundBox::GetCenter is inlined in /Od /Ob1 (retail calls it out of line)
+void TNavMeshRenderer::RenderSectors() // STUB: SHH 0x10673980 // retail calls TBoundBox::GetCenter at all three sites; ours expands the first and calls the other two (/Ob1 budget: retail has less)
 {
 	static TArray<TVector> dRedLineList;
 	dRedLineList.Reserve(500);

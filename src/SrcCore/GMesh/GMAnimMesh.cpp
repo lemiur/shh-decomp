@@ -1062,7 +1062,7 @@ void TGMAnimMesh::Render_Debug() // FUNCTION: SHH 0x10bf1a90
 
 
 
-bool TGMAnimMesh::QueryDebugState(int slotIndex, float& weight, TString& animName, float& elapsed, float& duration, TString& slotdetails, TString& fadedetails) // STUB: SHH 0x10bf2440 // The formatting calls agree, with four extra bytes reserved in the frame.
+bool TGMAnimMesh::QueryDebugState(int slotIndex, float& weight, TString& animName, float& elapsed, float& duration, TString& slotdetails, TString& fadedetails) // STUB: SHH 0x10bf2440 // all equal; ours reserves the declined m_slots.At site's 4 bytes (a probe local in At grows that gap; &GetSlotState(slotIndex) keeps it), retail reserves nothing there
 {
 	TAnimSlot* slot = &m_slots.At(slotIndex);
 
