@@ -809,7 +809,7 @@ void ICharacter::Mtx_SnapInterpolation() // FUNCTION: SHH 0x1057c550
 
 
 
-void ICharacter::MarkUnloadedStreamingModel() // STUB: SHH 0x1057c5a0 // only line 817 differs: retail passes Render_GetPosition() through an inline taking const TVector& (pointer temp at esp+0xec) that copies 16 bytes into CylMat.rl; the helper is unknown (any inline taking the matrix and const TVector& with `m.rl = v;` gives retail exactly; SetTranslation's x/y/z body is proven by its claimed callers)
+void ICharacter::MarkUnloadedStreamingModel() // STUB: SHH 0x1057c5a0 // only line 817 differs: retail binds Render_GetPosition() to an inline const TVector& parameter (pointer temp at esp+0xec) and struct-copies 16 bytes into CylMat.rl. X360 _d line 818 expands a TVector-level inline (this = &CylMat.rl) with a 16-byte copy, i.e. X360 TVector::Set(const TVector&); PC Set copies x/y/z and no X360 map or PDB name takes (TMatrix4&, const TVector&), so the PC helper is unknown
 {
 	TMatrix4 CylMat;
 	// Original quirk (R36): CharTop and CharBottom are computed and never used.

@@ -73,10 +73,10 @@ inline void TPlane::Compute(const TVector& v1, const TVector& v2, const TVector&
 
 inline float TPlane::operator*(const TVector& pVec) const // FUNCTION: SHH 0x10509390
 {
-	float dot = TVector(n) ^ pVec;
+	TVector normal(n);
+	float dot = normal ^ pVec;
 	return dot - d;
 }
-
 inline bool TPlane::IsPointInside(const TVector& v, float fEpsilon) const // FUNCTION: SHH 0x10c8b2c0
 {
 	TVector normal(n.x, n.y, n.z);

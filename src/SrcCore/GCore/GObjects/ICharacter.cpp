@@ -4603,7 +4603,7 @@ void ICharacter::Teleport(const TMatrix4& matrix, bool affectRotation, bool affe
 
 
 
-void ICharacter::Teleport_TargetRelative(unsigned int nTargetID, float distance, float targetAngle, float angleFOV, int nDelayTicks) // STUB: SHH 0x10524050 // Frame 0x448 vs retail 0x458: ours calls TMatrix3::operator* at the three retry sites (4654, 4670, 4687) where retail expands it.
+void ICharacter::Teleport_TargetRelative(unsigned int nTargetID, float distance, float targetAngle, float angleFOV, int nDelayTicks) // STUB: SHH 0x10524050 // Frame 0x448 vs retail 0x458 (TVector::Set late-budget cluster): ours calls Set in the TMatrix3::operator* result copies at 4654, 4670, 4687 and the TMatrix4(bool) ctor at 4703, which retail expands; tiny probes before 4624 flip only TMatrix4(bool).
 {
 	if (nDelayTicks)
 	{
