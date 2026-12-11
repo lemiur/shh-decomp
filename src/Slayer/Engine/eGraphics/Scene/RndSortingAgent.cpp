@@ -1085,27 +1085,27 @@ void TRndSortingAgent::ProcessGeometry(TRndMaterial* pMaterial, TRndRenderable* 
 		}
 	}
 }
+#include "../Geometry/RndIMM.h"
 
-
-void TRndSortingAgent::ProcessIMMMesh(TRndStaticRenderable* pRenderable, TRndSceneList* pRenderListOpaque, TRndSceneList* pRenderListTranslucent, TRndLight* pCurrentLight, const TMatrix4& camMtx, unsigned int sortingHint) // STUB: SHH 0x1113a2b0 // Requires the shared TRndImmGeometry::IsLightReceiver and GetWorldMtx accessors.
+void TRndSortingAgent::ProcessIMMMesh(TRndStaticRenderable* pRenderable, TRndSceneList* pRenderListOpaque, TRndSceneList* pRenderListTranslucent, TRndLight* pCurrentLight, const TMatrix4& camMtx, unsigned int sortingHint) // FUNCTION: SHH 0x1113a2b0
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TRndImmGeometry* pGeometry = static_cast<TRndImmGeometry*>(pRenderable);
+	TRndMaterial* pMaterial = &*pGeometry->GetMaterial();
+	TBoundSphere meshBound;
+	if ((pRenderable->m_stateFlags & s_activeLightReceiverFlag) && pGeometry->IsLightReceiver())
+	{
+		pRenderable->VisualHint_Light(pCurrentLight, m_pCurrentProjectorShaderConstants);
+	}
+	pGeometry->GetBoundSphere(meshBound);
+	const TMatrix4* pWorldMtx = pGeometry->GetWorldMtx();
+	if (pWorldMtx)
+	{
+		meshBound.m_center = *pWorldMtx * TVector(meshBound.m_center);
+	}
+	TVector centrePos = camMtx * TVector(meshBound.m_center);
+	TRndSortNodeBias depth(centrePos.z - meshBound.m_radius);
+	s_usedSortingGroups.Clear();
+	ProcessGeometry(pMaterial, pRenderable, depth, pRenderListOpaque, pRenderListTranslucent, sortingHint);
 
 
 
@@ -1118,19 +1118,19 @@ void TRndSortingAgent::ProcessIMMMesh(TRndStaticRenderable* pRenderable, TRndSce
 }
 
 
-void TRndSortingAgent::ProcessIMMInstanceMesh(TRndStaticRenderable* pRenderable, TRndSceneList* pRenderListOpaque, TRndSceneList* pRenderListTranslucent, TRndLight* pCurrentLight, const TMatrix4& camMtx, unsigned int sortingHint) // STUB: SHH 0x1113a660 // Requires the shared TRndImmGeometry::IsLightReceiver accessor.
+void TRndSortingAgent::ProcessIMMInstanceMesh(TRndStaticRenderable* pRenderable, TRndSceneList* pRenderListOpaque, TRndSceneList* pRenderListTranslucent, TRndLight* pCurrentLight, const TMatrix4& camMtx, unsigned int sortingHint) // FUNCTION: SHH 0x1113a660
 {
-
-
-
-
-
-
-
-
+	TRndInstancedImmGeometry* pInstance = static_cast<TRndInstancedImmGeometry*>(pRenderable);
+	TRndImmGeometry* pGeometry = pInstance->m_pTemplateGeometry;
+	TRndMaterial* pMaterial = &*pGeometry->GetMaterial();
+	TBoundSphere meshBound;
+	if ((pGeometry->m_stateFlags & s_activeLightReceiverFlag) && pGeometry->IsLightReceiver() && pCurrentLight && pCurrentLight->m_technique == RND_LIGHT_TECHNIQUE_PERPIXEL) pRenderable->VisualHint_Light(pCurrentLight, 0);
+	pInstance->GetBoundSphere(meshBound);
+	TVector centrePos = camMtx * TVector(meshBound.m_center);
+	TRndSortNodeBias depth(centrePos.z - meshBound.m_radius);
+	s_usedSortingGroups.Clear();
+	ProcessGeometry(pMaterial, pInstance, depth, pRenderListOpaque, pRenderListTranslucent, sortingHint);
 }
-
-
 void TRndSortingAgent::ProcessParticleGroup(TRndStaticRenderable* pRenderable, TRndSceneList* pRenderListOpaque, TRndSceneList* pRenderListTranslucent, TRndLight* pCurrentLight, const TMatrix4& camMtx, TRndSMData& camIDMask, TRndSMData& eyeMask, unsigned int sortingHint) // STUB: SHH 0x1113a890 // Requires the shared TRndImmGeometry::IsLightReceiver accessor for particle geometry.
 {
 
