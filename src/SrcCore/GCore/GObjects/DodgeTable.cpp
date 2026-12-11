@@ -6,7 +6,7 @@
 #include "StdFileName.h"
 #include "../../GScriptCore/ScriptCharacter.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
-unsigned int MoveCondition_Get(const char* pName);
+#include "../../GScriptCore/ScriptMoveConditions.h"
 static inline TEInterface* IEngine() { return IStandard->base.pIF; } static inline bool EqualsI(const TString& a, const char* b) { return StrICmp(*a, b) == 0; }
 // GLOBAL: SHH 0x11a9fc5c
 static TDodgeTable* g_pDodgeTableList;

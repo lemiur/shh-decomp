@@ -20,7 +20,7 @@ static inline bool EqualsI(const TString& str1, const char* str2) { return StrIC
 #include "../TGCoreInterface.h"
 #include "IFXHandleManager.h"
 #include "HitLocations.h"
-unsigned int MoveCondition_Get(const char* pName);
+#include "../../GScriptCore/ScriptMoveConditions.h"
 #include "Slayer/standard/StdBitField.h"
 enum { LONG_UNSET = 0x600df00d, SHORT_UNSET = 0xf00d };
 enum { TABLEENTRY_NOT_USED = -1, TABLEENTRY_IS_MANDATORY = -2, TABLEENTRY_IS_OPTIONAL = -3 };
