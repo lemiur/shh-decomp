@@ -100,8 +100,8 @@ void TCamComNavigationSHV::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 
 	f.XML_Attr("ReturnFromAnimCamInterTime", m_interpToDaveVModeTime);
 	f.XML_Attr("CameraDistanceSmoothing", m_CameraDistanceSmoothing);
 	f.XML_ElementList("CameraMode", m_dCameraModes, INT_MAX);
+	TCameraControlComponentBase::XML_Serialize(f);
 }
-
 
 
 

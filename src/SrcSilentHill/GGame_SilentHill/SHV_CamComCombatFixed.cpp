@@ -63,8 +63,8 @@ void TCamComCombatFixed::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x
 {
 	f.XML_ElementList("CombatSequenceCategory", m_dTargetSequenceCategory, INT_MAX);
 	f.XML_ElementList("CombatTarget", m_dTargetOffsets, INT_MAX);
+	TCameraControlComponentBase::XML_Serialize(f);
 }
-
 
 
 

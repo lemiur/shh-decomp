@@ -26,6 +26,7 @@ void TCamComConstPosFocOffset::XML_Serialize(TXMLPropertyFormatter& f) // STUB: 
 	f.XML_Element("CamRelOffsetNoGun", m_camRelOffsetNoGun, 0, "id");
 	f.XML_Attr("SmoothTimeGunOut", m_smoothTimeGunOut);
 	f.XML_Attr("SmoothTimeGunAway", m_smoothTimeGunAway);
+	TCameraControlComponentBase::XML_Serialize(f);
 }
 
 

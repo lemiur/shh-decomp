@@ -60,8 +60,8 @@ void TCamComBulletCamMode::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 
 	f.XML_Attr("MinDistForBulletCam", m_minDistForBulletCamSq);
 	m_minDistForBulletCamSq *= m_minDistForBulletCamSq;
 	f.XML_ElementInstanceList(TDeathCamPositionController(this), m_deathCamPositions, INT_MAX);
+	TCameraControlComponentBase::XML_Serialize(f);
 }
-
 
 
 void TCamComBulletCamMode::Trigger() // FUNCTION: SHH 0x10d011c0

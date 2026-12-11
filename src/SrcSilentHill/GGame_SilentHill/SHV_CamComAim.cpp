@@ -181,8 +181,8 @@ void TCamComAim::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10cef200
 	f.XML_ElementList("Path", m_dPaths, INT_MAX);
 	f.XML_ElementList("Waypoint", m_dWaypoints, INT_MAX);
 	f.XML_Attr("PlayerRotationTime", m_playerRotationTime);
+	TCameraControlComponentBase::XML_Serialize(f);
 }
-
 
 
 
