@@ -12,22 +12,24 @@
 #include "parsifal.h"
 #include "nametab.h"
 #include "xmldef.h"
-#include "isrcmem.h" /* DTD_SUPPORT - defs only */
+#define HAS_STRICMP /* the studio build calls the CRT's _stricmp */
+#define stricmp _stricmp
 #include "xmlcfg.h"
 #include "../../../Slayer/Standard/StdMalloc.h"
-#define PARSIFAL_VERSION "0.9.0"
-static XMLPARSERRUNTIME090 rt090; /* see parsifal.h */
-#define RT090 (&rt090)
+
+/* CLEANUP_ATTS is used in ParseStartTag and XMLParser_Parse. The caller
+   declares LPXMLRUNTIMEATT pAtt. */
 #define CLEANUP_ATTS \
-pEnd = (LPXMLRUNTIMEATT)_XMLVector_GetIterP(RT->atts, pAtt); \
-for (; pAtt!=pEnd; pAtt++) { \
-  XMLHTable_Remove(RT->namedAtts, pAtt->qname); \
-  if (!_XMLParser_AttIsDefaulted(pAtt)) { \
-    XMLStringbuf_Free(&pAtt->nameBuf); \
-    XMLStringbuf_Free(&pAtt->valBuf); \
+if (RT->atts->length) { \
+  int i; \
+  for (i=0; i<RT->atts->length; i++) { \
+    pAtt = XMLVector_Get(RT->atts, i); \
+    XMLHTable_Remove(RT->namedAtts, pAtt->qname); \
+    if (!pAtt->nameBuf.useStatic) XMLStringbuf_Free(&pAtt->nameBuf); \
+    if (!pAtt->valBuf.useStatic) XMLStringbuf_Free(&pAtt->valBuf); \
   } \
-} \
-_XMLVector_RemoveAll(RT->atts);
+  XMLVector_Resize(RT->atts, 0); \
+}
 
 /* INIT_NSSCOPE is used in ParseAttributes.
    initializes new scope for pTag->Scope, copies namespaces from pTag->prevScope
@@ -36,13 +38,16 @@ _XMLVector_RemoveAll(RT->atts);
    must be freed (at EndElement stage) */
 #define INIT_NSSCOPE \
 if (!pTag->Scope) { \
-  pTag->Scope = XMLHTable_Create(pTag->Scope, 64); \
+  pTag->Scope = (LPXMLHTABLE)StdMalloc(sizeof(XMLHTABLE)); \
   if (!pTag->Scope) \
-    return Er_(parser, ERR_XMLP_MEMORY_ALLOC); \
+    return Err(parser, ERR_XMLP_MEMORY_ALLOC); \
+  XMLHTable_Create(pTag->Scope, 64); \
+  if (!pTag->Scope->size) \
+    return Err(parser, ERR_XMLP_MEMORY_ALLOC); \
   if (pTag->prevScope != NULL) { \
     pTag->prevScope->userdata = pTag->Scope; \
     if ((XMLHTable_Enumerate(pTag->prevScope, CopyUriTableProc))) \
-      return Er_(parser, ERR_XMLP_MEMORY_ALLOC); \
+      return Err(parser, ERR_XMLP_MEMORY_ALLOC); \
   } \
   RT->nsScope = pTag->Scope; \
 }
@@ -53,62 +58,29 @@ static int ParsePI(LPXMLPARSER parser, int skip);
 static int ParseCData(LPXMLPARSER parser);
 static int ParseStartTag(LPXMLPARSER parser);
 static int ParseEndTag(LPXMLPARSER parser);
-static int ParseAttributes(LPXMLPARSER parser, LPXMLRUNTIMETAG pTag, 
-						   int *isEmpty, LPXMLVECTOR DeclAtts);
-static int ParseXmlDecl(LPXMLPARSER parser, int skip, LPXMLSTRINGBUF sbuf);
+static int ParseAttributes(LPXMLPARSER parser, LPXMLRUNTIMETAG pTag, int *isEmpty);
+static int ParseXmlDecl(LPXMLPARSER parser, int skip);
 static int ParseTagNS(LPXMLPARSER parser, LPXMLRUNTIMETAG ptag, int namelen, int pos);
-static int DetectEncoding(LPXMLPARSER parser, int skip);
-static int TryXmlDecl(LPXMLPARSER parser, int charBytes, int skip);
+static int DetectEncoding(LPXMLPARSER parser, int skip, LPFNENCODE defaultEncoding);
 static int SetEncoding(LPXMLPARSER parser, XMLCH *encodingName);
 static void SetReaderFatal(LPXMLPARSER parser, int errval);
-static const XMLCH * const GetErrorString(XMLERRCODE code);
-static int Er_(LPXMLPARSER parser, XMLERRCODE code, ...);
-static int ErP_(LPXMLPARSER parser, XMLERRCODE code, int posOffset);
+static int Err(LPXMLPARSER parser, XMLERRCODE code, ...);
+static int ErrP(LPXMLPARSER parser, XMLERRCODE code, int posOffset);
 static void ParseInput(LPXMLPARSER parser);
 static int DestroyUriTableProc(char *key, void *data, void *userdata);
 static int CopyUriTableProc(char *key, void *data, void *userdata);
 static XMLCH *prepUri(XMLCH *uri, int declHere);
-static int ParseNameTok(LPXMLPARSER parser, int *len, 
-						int *prefixLen, const XMLCH *endChars, int *cEndChars);
-static XMLCH *ParseString(LPXMLPARSER parser, LPXMLSTRINGBUF sbuf, 
+static XMLCH *memdup(XMLCH *buf, int len);
+static int ParseNameTok(LPXMLPARSER parser, int *len,
+						int *prefixLen, XMLCH *endChars, int *cEndChars);
+static XMLCH *ParseString(LPXMLPARSER parser, LPXMLSTRINGBUF sbuf,
 	LPXMLRUNTIMEATT pAtt, int Normalize, int entHandling);
 static XMLCH *ReadCh(LPXMLPARSER parser, int *chSize);
-static int SkipWS(LPXMLPARSER parser);
+static int SkipWS(LPXMLPARSER parser, XMLCH *expectedErr);
 static int RequireCh(LPXMLPARSER parser, XMLCH ch, int allowWS);
-static int TrieRaw(LPXMLPARSER parser, const struct trie *trie);
-static int ParseDoctypeDecl(LPXMLPARSER parser);
-static int ParseExternalID(LPXMLPARSER parser, LPXMLSTRINGBUF sbuf,
-						   int *iPublicID, int *iSystemID, int allowPubidLit);
-static LPXMLVECTOR GetDefAtts(LPXMLPARSER parser, XMLCH *e);
+static int Require(LPXMLPARSER parser, XMLCH *tok, XMLCH *endChars, int *cEndChars);
 
-#ifdef DTD_SUPPORT
-static int TryTok(LPXMLPARSER parser, XMLCH const *tok, int requireWS);
-static int TrieTok(LPXMLPARSER parser, const struct trie *trie, int requireWS);
-static int Require(LPXMLPARSER parser, XMLCH const *tok, int requireWS);
-static int ParseDTD(LPXMLPARSER parser, int isExternal);
-static int ParseContentDTD(LPXMLPARSER parser, int isExternal);
-static void ParseEntityContent(LPXMLPARSER parser, LPXMLENTITY e);
-static void ParseIntEntityAtt(LPXMLPARSER parser, LPXMLENTITY e, LPXMLRUNTIMEATT pAtt);
-static int ParseEntityDecl(LPXMLPARSER parser);
-static int GetEntityDecl(LPXMLPARSER parser, LPXMLENTITY e, LPXMLSTRINGBUF sbuf);
-static int ResolveExternalDTD(LPXMLPARSER parser, LPXMLENTITY e);
-static int ParseUserSubset(LPXMLPARSER parser);
-static int MemInputsrc(BYTE *buf, int cBytes, int *cBytesActual, void *inputData);
-static int GetAttlistDecl(LPXMLPARSER parser, LPXMLVECTOR **newAtts);
-static int DestroyDeclAttTableProc(char *key, void *data, void *userdata);
-static int ParseElementDecl(LPXMLPARSER parser);
-static int ParseChildren(LPXMLPARSER parser, XMLCP *cp);
-static int ParseCp(LPXMLPARSER parser, XMLCP *cp);
-static int ParseMixed(LPXMLPARSER parser, XMLCP *cp);
-static int ParseNotationDecl(LPXMLPARSER parser);
-static XMLCH *ReadPERefStart(LPXMLPARSER parser, int *chSize);
-static XMLCH *ReadPERefEnd(LPXMLPARSER parser, int *chSize);
-static XMLCH *RestoreReaderPeRef(LPXMLPARSER parser, int *chSize);
-#endif
-
-static const XMLCH * const GetErrorString(XMLERRCODE code)
-{
-	static const XMLCH * const ParserErrMsg[] = {
+static const XMLCH *ParserErrMsg[] = {
 	0,
 	"Out of memory",
 	"Fatal error (code: %d)",
@@ -130,15 +102,25 @@ static const XMLCH * const GetErrorString(XMLERRCODE code)
 	"Invalid %s declaration",
 	"Invalid value for attribute '%s'",
 	"Parsing aborted",
-	"Illegal character",
-	"Recursive reference in entity '%s'",
-	"I/O error",
-	"Switch from encoding '%s' to '%s' is not supported"
-	};
-	return (ParserErrMsg[code]);
-}
+	"Illegal character #x%04X",
+	"Recursive reference in entity '%s'"
+};
 
-#include "optcfg.h"
+/* predefined entities, see ParseEntityRef */
+struct tagPREDEFENTITY {
+	XMLCH *name;
+	XMLCH c;
+	int len;
+};
+
+static const struct tagPREDEFENTITY predefEntities[] = {
+	{"gt", '>', 2},
+	{"lt", '<', 2},
+	{"amp", '&', 3},
+	{"apos", '\'', 4},
+	{"quot", '\"', 4},
+	{NULL, 0, 0}
+};
 
 /*===========================================================================
   FUNCTION
@@ -150,26 +132,13 @@ static const XMLCH * const GetErrorString(XMLERRCODE code)
   RETURNS
     0
   NOTES
-    Sets ErrorLine, ErrorString etc. only if errorHandler is specified.
+    The studio's build reports one fixed message and leaves ErrorCode,
+    ErrorLine and ErrorColumn alone, so the parser itself never sets
+    ErrorCode.
 ===========================================================================*/
-static int Er_(LPXMLPARSER parser, XMLERRCODE code, ...)
-{	
-	if (parser->ErrorCode == ERR_XMLP_VALIDATION) {
-		if (HANDLER(error))	HANDLER(error)(parser);
-		return 0;
-	}
-	parser->ErrorCode = code;
-	if (HANDLER(error)) {		
-		va_list aptr;
-		va_start(aptr, code);
-		
-		if (vsnprintf((char*)parser->ErrorString, 128, GetErrorString(code), aptr) < 0)
-			parser->ErrorString[127] = '\0';
-		va_end(aptr);		
-		parser->ErrorColumn =  XMLParser_GetCurrentColumn(parser);	
-		parser->ErrorLine = XMLParser_GetCurrentLine(parser);		
-		HANDLER(error)(parser);	
-	}
+static int Err(LPXMLPARSER parser, XMLERRCODE code, ...) // FUNCTION: SHH 0x10cc2780 static Err
+{
+	strcpy(parser->ErrorString, "Parsifal error!\n");
 	return 0;
 }
 
@@ -185,11 +154,11 @@ static int Er_(LPXMLPARSER parser, XMLERRCODE code, ...)
     contains LF/CR, we cannot go to previous line cos PREADERDATA->col
     for prev line isn't known.
 ===========================================================================*/
-static int ErP_(LPXMLPARSER parser, XMLERRCODE code, int posOffset)
-{	
+static int ErrP(LPXMLPARSER parser, XMLERRCODE code, int posOffset) // FUNCTION: SHH 0x10cc3050 static ErrP
+{
 	DPOS(posOffset);
 	if(PREADERDATA->col < 0) PREADERDATA->col = 0;
-	return Er_(parser, code);
+	return Err(parser, code);
 }
 
 /*===========================================================================
@@ -198,19 +167,19 @@ static int ErP_(LPXMLPARSER parser, XMLERRCODE code, int posOffset)
   DESC
     for EINPUT macro
 ===========================================================================*/
-static void SetReaderFatal(LPXMLPARSER parser, int code)
-{	
+static void SetReaderFatal(LPXMLPARSER parser, int code) // FUNCTION: SHH 0x10cc2b10 static SetReaderFatal
+{
 	switch(code) {
 		case BIS_ERR_MEMALLOC:
-			Er_(parser, ERR_XMLP_MEMORY_ALLOC);
+			Err(parser, ERR_XMLP_MEMORY_ALLOC);
 		break;
 		case BIS_ERR_ENCODING:
-			Er_(parser, ERR_XMLP_ENCODING);
+			Err(parser, ERR_XMLP_ENCODING);
 		break;
 		case BIS_ERR_USER:
-			Er_(parser, ERR_XMLP_IO);
+			Err(parser, ERR_XMLP_ILLEGAL_CHAR, parser->ErrorCode);
 		break;
-		default: Er_(parser, ERR_XMLP_READER_FATAL, code);
+		default: Err(parser, ERR_XMLP_READER_FATAL, code);
 	}
 }
 
@@ -226,24 +195,24 @@ static void SetReaderFatal(LPXMLPARSER parser, int code)
     Success: 1
     Failure: 0 (Error is set)
 ===========================================================================*/
-static int ParseCharRef(LPXMLPARSER parser, XMLCH *ref)
+static int ParseCharRef(LPXMLPARSER parser, XMLCH *ref) // FUNCTION: SHH 0x10cc3770 static ParseCharRef
 {
 	int chSize, base, n, i = 0;
 	UINT32 code = 0;
 	XMLCH *c;
 
 	if (!(c = ReadCh(parser, &chSize))) goto ExitErr;
-	
+
 	if (*c == 'x')
 		base = 16;
 	else {
 		DPOS(chSize);
 		base = 10;
 	}
-	
+
 	while ((c = ReadCh(parser, &chSize))) {
 		if (chSize != 1) goto ExitErr;
-		
+
 		if (*c == ';') {
 			if (!i) goto ExitErr;
 			break;
@@ -252,13 +221,11 @@ static int ParseCharRef(LPXMLPARSER parser, XMLCH *ref)
 			(base == 16 && ((*c >= 'A' && *c <= 'F') ||
 				(*c >= 'a' && *c <= 'f'))))
 				i++;
-		else goto ExitErr;		
+		else goto ExitErr;
 	}
 
-	if (!c) {
-		if (!parser->ErrorCode) Er_(parser, ERR_XMLP_EXPECTED_TOKEN, ";");
-		return 0;
-	}
+	if (!c)
+		return Err(parser, ERR_XMLP_EXPECTED_TOKEN, ";");
 	c = PREADER->buf+PREADER->pos-(i + 1);
 
 	while(i--) {
@@ -270,14 +237,16 @@ static int ParseCharRef(LPXMLPARSER parser, XMLCH *ref)
 		else
 			code = code * base + 10 + (n - 'a');
 	}
-	
+
 	if (code < 0x80) { /* < UTF_BYTE1 max */
-		if (ISILLBYTE(code))
-			return ErP_(parser, ERR_XMLP_ILLEGAL_CHAR, 0);
+		if (ISMAPCH(illByte, code))
+			return Err(parser, ERR_XMLP_ILLEGAL_CHAR, code);
 		ref[0] = (char)code;
 		return 1;
 	}
 	else if (code < 0x800) { /* < UTF_BYTE2 max */
+		if ((code > 0xD7FF && code < 0xE000) || code == 0xFFFE || code == 0xFFFF)
+			return Err(parser, ERR_XMLP_ILLEGAL_CHAR, code);
 		ref[0] = (char)((code >> 6) | UTF8_2BYTES);
 		ref[1] = (char)((code & 0x3f) | 0x80);
 		return 2;
@@ -286,8 +255,6 @@ static int ParseCharRef(LPXMLPARSER parser, XMLCH *ref)
 		ref[0] = (char)((code >> 12) | UTF8_3BYTES);
 		ref[1] = (char)(((code >> 6) & 0x3f) | 0x80);
 		ref[2] = (char)((code & 0x3f) | 0x80);
-		if (UTF8_ISILL3(ref))
-			return ErP_(parser, ERR_XMLP_ILLEGAL_CHAR, 0);
 		return 3;
 	}
 	else if (code < 0x110000) { /* < UTF_BYTE4 max */
@@ -295,15 +262,13 @@ static int ParseCharRef(LPXMLPARSER parser, XMLCH *ref)
 		ref[1] = (char)(((code >> 12) & 0x3f) | 0x80);
 		ref[2] = (char)(((code >> 6) & 0x3f) | 0x80);
 		ref[3] = (char)((code & 0x3f) | 0x80);
-		if (UTF8_ISILL4(ref))
-			return ErP_(parser, ERR_XMLP_ILLEGAL_CHAR, 0);
 		return 4;
 	}
-	
-	return ErP_(parser, ERR_XMLP_ILLEGAL_CHAR, 0);
+
+	return Err(parser, ERR_XMLP_ILLEGAL_CHAR, code);
 ExitErr:
 if (!parser->ErrorCode)
-	ErP_(parser, ERR_XMLP_INVALID_TOKEN, (chSize) ? chSize : 1);
+	ErrP(parser, ERR_XMLP_INVALID_TOKEN, (chSize) ? chSize : 1);
 return 0;
 }
 
@@ -320,16 +285,19 @@ return 0;
   RETURNS
     Success: 1
     Failure: 0 (Error is set)
+  NOTES
+    Expands character references and the predefined entities; any other
+    entity reference is copied to sbuf as it is.
 ===========================================================================*/
-static int ParseEntityRef(LPXMLPARSER parser, LPXMLSTRINGBUF sbuf,
+static int ParseEntityRef(LPXMLPARSER parser, LPXMLSTRINGBUF sbuf, // FUNCTION: SHH 0x10cc3390 static ParseEntityRef
 						  LPXMLRUNTIMEATT pAtt, int Context)
-{	
+{
 	int chSize, namepos, i;
 	XMLCH *c;
 
 	if (!(c = ReadCh(parser, &chSize))) {
-		if (!parser->ErrorCode)	
-			ErP_(parser, ERR_XMLP_INVALID_TOKEN, 1);
+		if (!parser->ErrorCode)
+			ErrP(parser, ERR_XMLP_INVALID_TOKEN, 1);
 		return 0;
 	}
 
@@ -343,103 +311,46 @@ static int ParseEntityRef(LPXMLPARSER parser, LPXMLSTRINGBUF sbuf,
 			note that &#13; can be something like &#00013; */
 			if (!(XMLStringbuf_Append(sbuf, PREADER->buf+namepos,
 				PREADER->pos-namepos)))
-				return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
+				return Err(parser, ERR_XMLP_MEMORY_ALLOC);
 		}
 		else if (!(XMLStringbuf_Append(sbuf, ref, i)))
-			return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
+			return Err(parser, ERR_XMLP_MEMORY_ALLOC);
 	}
 	else {
-		int namelen, endChars;		
-		DPOS(chSize);
-		if (Context != 1 && ((i = TrieRaw(parser, TRstdEnt)) != -1)) { 
-			/* expand predefined entities: */
-			switch(i) {
-				case 1: c=XMLStringbuf_AppendCh(sbuf, '>'); break;
-				case 2: c=XMLStringbuf_AppendCh(sbuf, '<'); break;
-				case 3: c=XMLStringbuf_AppendCh(sbuf, '&'); break;
-				case 4: c=XMLStringbuf_AppendCh(sbuf, '\''); break;
-				case 5: c=XMLStringbuf_AppendCh(sbuf, '\"'); break;
-				default: return 0; /* error -2 */
-			}
-			return (c) ? 1 : Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-		}
-
+		int namelen, endChars;
+		const struct tagPREDEFENTITY *e;
 		endChars = 1;
+		DPOS(chSize);
 		namepos = ParseNameTok(parser, &namelen, (int*)NULL, ";", &endChars);
 		if (namepos == -1) return 0;
 		if (!endChars)
-			return ErP_(parser, ERR_XMLP_WS_NOT_ALLOWED, 1);
-		
+			return ErrP(parser, ERR_XMLP_WS_NOT_ALLOWED, 1);
+
 		if (Context == 1) {
 			if (!(XMLStringbuf_Append(sbuf, PREADER->buf+(namepos-1), namelen+2)))
-				return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
+				return Err(parser, ERR_XMLP_MEMORY_ALLOC);
 			return 1;
 		}
-		
+
 		/* we can use the actual buffer since name cannot end to CR or LF or
 			to char that is significant to position functions */
 		c = BUFTOSTR(PREADER->buf, namepos, namelen+namepos);
 
-#ifdef DTD_SUPPORT
-		if (PFLAG(XMLFLAG_PRESERVE_GENERAL_ENTITIES)) {
-#endif		
-			c = PREADER->buf+(namepos-1);
-			c[namelen+1] = ';';
-			if (!(XMLStringbuf_Append(sbuf, c, namelen+2)))
-				return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-			return 1;
-#ifdef DTD_SUPPORT
-		}
-		else if ((i = (int)XMLHTable_Lookup(RT->entitiesTable, c))) {
-
-			LPXMLENTITY e = XMLVector_Get(RT->entities, i-1);
-
-			if (e->open)
-				return Er_(parser, ERR_XMLP_RECURSIVE_ENTITY_REF, c);
-			
-			if (pAtt)
-				ParseIntEntityAtt(parser, e, pAtt);
-			else {	
-				if (sbuf->len) {
-					if (HANDLER(characters)) {
-						if (HANDLER(characters)(parser->UserData, sbuf->str, sbuf->len)
-							== XML_ABORT) return Er_(parser, ERR_XMLP_ABORT);
-					}
-					if (!XMLStringbuf_SetLength(sbuf, 0))
-						return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-				}
-				if (e->type == XML_ENTITY_EXT_GEN &&
-					(!PFLAG(XMLFLAG_EXTERNAL_GENERAL_ENTITIES))) {
-					if (HANDLER(skippedEntity)) { /* report skippedEntity: */
-						if (HANDLER(skippedEntity)(parser->UserData, c)==XML_ABORT)
-							return Er_(parser, ERR_XMLP_ABORT);
-					}
-				}
-				else {
-					ParseEntityContent(parser, e);
-				}
-			}						
-		}
-		else { /* XMLHTable_Lookup didn't find entity: */
-			if (PFLAG(XMLFLAG_UNDEF_GENERAL_ENTITIES))
-				return Er_(parser, ERR_XMLP_UNDEF_ENTITY, c);
-
-			if (!pAtt) {
-				if (sbuf->len) {
-					if (HANDLER(characters)) {
-						if (HANDLER(characters)(parser->UserData, sbuf->str, sbuf->len)
-							== XML_ABORT) return Er_(parser, ERR_XMLP_ABORT);
-					}
-					if (!XMLStringbuf_SetLength(sbuf, 0))
-						return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-				}
-				if (HANDLER(skippedEntity)) { /* report skippedEntity: */
-					if (HANDLER(skippedEntity)(parser->UserData, c)==XML_ABORT)
-						return Er_(parser, ERR_XMLP_ABORT);
+		if (namelen < 5) { /* expand predefined entities: */
+			for (e = predefEntities; e->name; e++) {
+				if (namelen == e->len && !memcmp(c, e->name, namelen)) {
+					if (!(XMLStringbuf_AppendCh(sbuf, e->c)))
+						return Err(parser, ERR_XMLP_MEMORY_ALLOC);
+					return 1;
 				}
 			}
 		}
-#endif /* DTD_SUPPORT */
+
+		c = PREADER->buf+(namepos-1);
+		c[namelen+1] = ';';
+		if (!(XMLStringbuf_Append(sbuf, c, namelen+2)))
+			return Err(parser, ERR_XMLP_MEMORY_ALLOC);
+		return 1;
 	}
 	return (parser->ErrorCode == 0);
 }
@@ -448,23 +359,19 @@ static int ParseEntityRef(LPXMLPARSER parser, LPXMLSTRINGBUF sbuf,
   FUNCTION
     ParseContent
   DESC
-    Parses reader buffer "outside tags"
+    Parses element content
   RETURNS
     0 failure
     1 success
-  NOTES
-    iLT is used as index of < char in PREADER->buf
-    iLF is used as index of last 0xA char in PREADER->buf
-    these are used as offsets in BufferedIStream_ResetBuf call.
 ===========================================================================*/
-static int ParseContent(LPXMLPARSER parser)
+static int ParseContent(LPXMLPARSER parser) // FUNCTION: SHH 0x10cc4790 static ParseContent
 {
 	int chSize, iLT, iLF, isWS=1;
 	XMLCH *c;
 	iLT = iLF = 0;
 
-	while((c = ReadCh_Opt(parser, &chSize))) {		
-		if (chSize == 1) {						
+	while((c = ReadCh(parser, &chSize))) {
+		if (chSize == 1) {
 			if (*c == (XMLCH)0xA) {
 				iLF = PREADER->pos;
 			}
@@ -477,13 +384,13 @@ static int ParseContent(LPXMLPARSER parser)
 					}
 					break;
 				}
-				
+
 				if (isWS && !isspace(*c)) {
-					if (!RT->tagstack->length) 					
-						return ErP_(parser,  ERR_XMLP_INVALID_AT_TOP, 1);
+					if (!RT->tagstack->length)
+						return ErrP(parser,  ERR_XMLP_INVALID_AT_TOP, 1);
 					isWS = 0;
 				}
-				
+
 				if (*c == '&') {
 					if (!ParseEntityRef(parser, &RT->charsBuf,
 						(LPXMLRUNTIMEATT)NULL,  2)) return 0;
@@ -491,19 +398,19 @@ static int ParseContent(LPXMLPARSER parser)
 				}
 				else if (*c == '>' && RT->charsBuf.len > 1) {
 					if (*(c-2) == ']' && *(c-1) == ']')
-						return ErP_(parser, ERR_XMLP_INVALID_TOKEN, 3);
+						return ErrP(parser, ERR_XMLP_INVALID_TOKEN, 3);
 				}
 			}
 		}
 		else if (isWS) {
-			if (!RT->tagstack->length)				
-				return ErP_(parser,  ERR_XMLP_INVALID_AT_TOP, chSize);
+			if (!RT->tagstack->length)
+				return ErrP(parser,  ERR_XMLP_INVALID_AT_TOP, chSize);
 			isWS = 0;
 		}
-		if (!(XMLStringbuf_Append_Opt(&RT->charsBuf, c, chSize)))		
-			return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
+		if (!(XMLStringbuf_Append(&RT->charsBuf, c, chSize)))
+			return Err(parser, ERR_XMLP_MEMORY_ALLOC);
 	}
-	
+
 	if (parser->ErrorCode) return 0;
 
 	if (RT->charsBuf.len) {
@@ -511,18 +418,18 @@ static int ParseContent(LPXMLPARSER parser)
 			if (HANDLER(ignorableWhitespace) && RT->tagstack->length) {
 				if (HANDLER(ignorableWhitespace)(parser->UserData, RT->charsBuf.str,
 					RT->charsBuf.len) == XML_ABORT)
-					return Er_(parser, ERR_XMLP_ABORT);
+					return Err(parser, ERR_XMLP_ABORT);
 			}
 		}
 		else {
 			if (HANDLER(characters)) {
 				if (HANDLER(characters)(parser->UserData, RT->charsBuf.str, RT->charsBuf.len)
 					== XML_ABORT)
-					return Er_(parser, ERR_XMLP_ABORT);
+					return Err(parser, ERR_XMLP_ABORT);
 			}
 		}
 		if (!XMLStringbuf_SetLength(&RT->charsBuf, 0))
-			return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
+			return Err(parser, ERR_XMLP_MEMORY_ALLOC);
 	}
 
 	if (iLT) {
@@ -543,53 +450,56 @@ static int ParseContent(LPXMLPARSER parser)
     0 failure
     1 success
 ===========================================================================*/
-static int ParseEndTag(LPXMLPARSER parser)
+static int ParseEndTag(LPXMLPARSER parser) // FUNCTION: SHH 0x10cc4af0 static ParseEndTag
 {
 	int namepos, namelen, endChars = 1;
 	LPXMLRUNTIMETAG pTag;
 	XMLCH *s;
-	
+
+	IPOS(1); /* skip / */
 	namepos = ParseNameTok(parser, &namelen, (int*)NULL, ">", &endChars);
 	if (namepos == -1) return 0;
-	
-	if (!endChars) {	
-		if (!namelen)			
-			return ErP_(parser, ERR_XMLP_WS_NOT_ALLOWED, 1);
+
+	if (!endChars) {
+		if (!namelen)
+			return ErrP(parser, ERR_XMLP_WS_NOT_ALLOWED, 1);
 		if (!(RequireCh(parser, '>', 1))) return 0;
 	}
-	
+
 	/* we get significant performance boost using BUFTOSTR instead of
-	  xmlMemdup (no mallocs or frees) but have to be careful with these:
+	  memdup (no mallocs or frees) but have to be careful with these:
 	  1) no bounds checking
 	  2) buffer must have room for \0
-	  3) no _Read operations when using BUFTOSTR buffer */	
+	  3) no _Read operations when using BUFTOSTR buffer */
 	s = BUFTOSTR(PREADER->buf, namepos, namelen+namepos);
 
 	if ((RT->tagstack->length-1) < PREADERDATA->stackLevel)
-		return Er_(parser, ERR_XMLP_INVALID_END_TAG, s);
+		return Err(parser, ERR_XMLP_INVALID_END_TAG, s);
 
 	if ((pTag = STACK_PEEK(RT->tagstack)))
 	{
-		if (!strcmp(pTag->qname, s)) {		
+		if (!strcmp(pTag->qname, s)) {
 			if (HANDLER(endElement)) {
 				if (HANDLER(endElement)(parser->UserData, pTag->uri,
 					pTag->localName, pTag->qname) == XML_ABORT) {
-						Er_(parser, ERR_XMLP_ABORT);
+						Err(parser, ERR_XMLP_ABORT);
 				}
 			}
 		}
 		else {
-			Er_(parser, ERR_XMLP_EXPECTED_FOUND, pTag->qname, s);
+			Err(parser, ERR_XMLP_EXPECTED_FOUND, pTag->qname, s);
 		}
 
 		XMLStringbuf_Free(&pTag->nameBuf); /* frees localName too */
-		if (pTag->Scope!=NULL)
+		if (pTag->Scope!=NULL) {
 			XMLHTable_Destroy(pTag->Scope, DestroyUriTableProc, 1);
+			StdFree(pTag->Scope);
+		}
 		RT->nsScope = pTag->prevScope;
 		STACK_REMOVE(RT->tagstack);
 	}
 	else {
-		return Er_(parser, ERR_XMLP_EXPECTED_TOKEN, s);
+		return Err(parser, ERR_XMLP_EXPECTED_TOKEN, s);
 	}
 
 	return (parser->ErrorCode == 0);
@@ -604,80 +514,55 @@ static int ParseEndTag(LPXMLPARSER parser)
     parser      this
     sbuf        output string buffer
     pAtt        indicates that current context is attribute value buffer
-    Normalize   0: none 1: normalize to CDATA 2: normalize all (trim start
-                and end and turn all other whitespae to single space)
+    Normalize   trim start and end and turn all other whitespace to single
+                space
     entHandling 0: expand none, 1: expand char refs 2: expand all
   RETURNS
     Success: String
     Failure: NULL string (Error is set)
 ===========================================================================*/
-static XMLCH *ParseString(LPXMLPARSER parser, LPXMLSTRINGBUF sbuf,
+static XMLCH *ParseString(LPXMLPARSER parser, LPXMLSTRINGBUF sbuf, // FUNCTION: SHH 0x10cc30c0 static ParseString
 						  LPXMLRUNTIMEATT pAtt, int Normalize, int entHandling)
 {
 	int chSize;
 	int startPos = sbuf->len;
 	XMLCH *c, quote;
-	LPBUFFEREDISTREAM rTok = NULL;
-	
-	if (SkipWS(parser) == -1)
+
+	if (SkipWS(parser, "String") == -1)
 		return (XMLCH*)NULL;
 
-	quote = CURCHAR;	
+	quote = CURCHAR;
 
 	if (ISQUOTE(quote)) {
 		IPOS(1);
-		if (RT090->dtd) {
-			if (RT090->dtd->inLiteral)
-				/* inLiteral is already set, it means
-				that PE expansion must be turned off */
-				RT090->dtd->expandPEs = 0;
-			else
-				RT090->dtd->inLiteral = 1;
-			rTok = PREADER;
-		}
-
-		while((c = ReadCh_Opt(parser, &chSize))) {
+		while((c = ReadCh(parser, &chSize))) {
 			if (chSize == 1) {
-				if (isspace(*c)) {
-					if (Normalize == 2) {
-						if (sbuf->len == startPos) 
-							continue; /* trim start */
-						if (!(XMLStringbuf_AppendCh(sbuf, ' '))) {
-							Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-							return (XMLCH*)NULL;
-						}
-						while((c = ReadCh(parser, &chSize))) { /* normalize */
-							if (chSize != 1) break;
-							if (!isspace(*c)) break;	
-						}
-						if (!c) break;
-						if (chSize != 1) {
-							if (!(XMLStringbuf_Append(sbuf, c, chSize))) {
-								Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-								return (XMLCH*)NULL;
-							}
-							continue;
-						}
+				if (Normalize && isspace(*c)) {
+					if (sbuf->len == startPos)
+						continue; /* trim start */
+					if (!(XMLStringbuf_AppendCh(sbuf, ' '))) {
+						Err(parser, ERR_XMLP_MEMORY_ALLOC);
+						return (XMLCH*)NULL;
 					}
-					else {
-						if (Normalize) c = XMLStringbuf_AppendCh(sbuf, ' ');
-						else c = XMLStringbuf_AppendCh(sbuf, *c);
-						if (!c) { Er_(parser, ERR_XMLP_MEMORY_ALLOC);
+					while((c = ReadCh(parser, &chSize))) { /* normalize */
+						if (chSize != 1) break;
+						if (!isspace(*c)) break;
+					}
+					if (!c) break;
+					if (chSize != 1) {
+						if (!(XMLStringbuf_Append(sbuf, c, chSize))) {
+							Err(parser, ERR_XMLP_MEMORY_ALLOC);
 							return (XMLCH*)NULL;
 						}
 						continue;
 					}
 				}
 
-				if (*c == quote && (!RT090->dtd || PREADER == rTok)) {			
-					if (RT090->dtd) {
-						RT090->dtd->inLiteral = 0;
-						if (!RT090->dtd->expandPEs) RT090->dtd->expandPEs = 1;			
-					}
-					if (Normalize == 2 && sbuf->len && sbuf->str[sbuf->len-1] == ' ')
+				if (*c == quote) {
+					if (Normalize && sbuf->len && sbuf->str[sbuf->len-1] == ' ')
 						sbuf->len--; /* trim end */
 					if (!(XMLStringbuf_ToString(sbuf))) {
-						Er_(parser, ERR_XMLP_MEMORY_ALLOC);
+						Err(parser, ERR_XMLP_MEMORY_ALLOC);
 						return (XMLCH*)NULL;
 					}
 					return sbuf->str;
@@ -687,57 +572,20 @@ static XMLCH *ParseString(LPXMLPARSER parser, LPXMLSTRINGBUF sbuf,
 						return (XMLCH*)NULL;
 					continue;
 				}
-				else if (*c == '<' && pAtt) {		
-					ErP_(parser, ERR_XMLP_INVALID_TOKEN, 1);
+				else if (*c == '<' && pAtt) {
+					ErrP(parser, ERR_XMLP_INVALID_TOKEN, 1);
 					return (XMLCH*)NULL;
 				}
 			}
-			if (!(XMLStringbuf_Append_Opt(sbuf, c, chSize))) {
-				Er_(parser, ERR_XMLP_MEMORY_ALLOC);
+			if (!(XMLStringbuf_Append(sbuf, c, chSize))) {
+				Err(parser, ERR_XMLP_MEMORY_ALLOC);
 				return (XMLCH*)NULL;
 			}
-		}		
-	}
-	if (!parser->ErrorCode)
-		Er_(parser, ERR_XMLP_EXPECTED_TOKEN, "String");
-	return (XMLCH*)NULL;
-}
-
-static LPBISREADERDATA InitEntityReader(LPXMLPARSER parser, LPBUFFEREDISTREAM r, 
-							int blockSize, LPBISREADERDATA rd, int stackLevel, 
-							LPXMLENTITY e, int iEnt)
-{	
-	if (!rd) {
-		if (!(rd = (LPBISREADERDATA)StdMalloc(sizeof(*rd)))) {
-			Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-			return NULL;
-		}	
-	}
-	BufferedIStream_Init(r, blockSize);
-	if (e) {
-		e->open = 1; /* set open flag for recursion tracking */
-		if (e->systemID) { 
-			/* see GetSystemID etc. */
-			RT090->publicID = e->publicID;
-			RT090->systemID = e->systemID;
 		}
 	}
-	else {
-		RT090->publicID = RT090->systemID = (XMLCH*)NULL;
-	}
-
-	rd->line = rd->col = rd->lEndian = 0;
-	RT090->EncodingName[0] = '\0';
-	rd->parser = parser;
-	rd->stackLevel = stackLevel;
-	RT090->context = 0; 
-	r->userdata = rd;
-	RT090->iCurPE = iEnt; /* PEs need index to RT->entities vector, this also flags
-		that this entity can be relocated while parsing DTD and thus must be
-		retrieved via XMLVector_Get (see GetCurrentEntity()) */
-	rd->curEnt = e;
-	PREADER = r;
-	return rd;
+	if (!parser->ErrorCode)
+		Err(parser, ERR_XMLP_EXPECTED_TOKEN, "String");
+	return (XMLCH*)NULL;
 }
 
 /*===========================================================================
@@ -753,46 +601,31 @@ static LPBISREADERDATA InitEntityReader(LPXMLPARSER parser, LPBUFFEREDISTREAM r,
     Failure: NULL string (NOTE: Error might be set but not necessarily)
   NOTES
     ReadCh handles CR normalization + line and col stuff
-    + checking of invalid UTF-8 sequences (see xmldef.h for more info)
     ReadCh is used as follows: if ReadCh returns NULL parser->errorCode
     is tested, if it's not set, set context specific error e.g. missing >
 ===========================================================================*/
-static XMLCH *ReadCh(LPXMLPARSER parser, int *chSize)
-{	
+static XMLCH *ReadCh(LPXMLPARSER parser, int *chSize) // FUNCTION: SHH 0x10cc3b00 static ReadCh
+{
 	XMLCH *c;
 	int ret;
 
 	if (!PREADER->buf || PREADER->pos >= PREADER->bytesavail) {
 		ret = PEEKINPUT((const BYTE*)NULL, 1);
 		if (EINPUT(ret) || ret) {
-			#ifdef DTD_SUPPORT
-			if (RT090->dtd && !parser->ErrorCode && 
-				RT090->dtd->peStack->length &&
-				((*((LPBUFFEREDISTREAM*)STACK_PEEK(RT090->dtd->peStack)))) == PREADER)
-				return ReadPERefEnd(parser, chSize);
-			else {
-			#endif
-				*chSize = 0;
-				return (XMLCH*)NULL;
-			#ifdef DTD_SUPPORT
-			}
-			#endif
+			*chSize = 0;
+			return (XMLCH*)NULL;
 		}
 	}
 	c = PREADER->buf+PREADER->pos;
 	UTF8LEN(c,*chSize);
 
 	if (*chSize == 1) {
-		if (ISILLBYTE(*c)) {
-			*chSize = 0;
-			ErP_(parser, ERR_XMLP_ILLEGAL_CHAR, 1);
-			return (XMLCH*)NULL;
-		}
-
 		PREADER->pos++;
-		if (*c == 0xD) {	
-			PREADERDATA->line++;
-			PREADERDATA->col=0;
+		if (*c == 0xD) {
+			if (!PREADERDATA->noPos) {
+				PREADERDATA->line++;
+				PREADERDATA->col=0;
+			}
 			PREADER->buf[PREADER->pos-1] = 0xA;
 			if (PREADER->pos >= PREADER->bytesavail) {
 				ret = PEEKINPUT((const BYTE*)NULL, 1);
@@ -805,79 +638,32 @@ static XMLCH *ReadCh(LPXMLPARSER parser, int *chSize)
 			}
 			if (CURCHAR == 0xA) PREADER->pos++;
 		}
-		else if (*c == 0xA) {
+		else if (*c == 0xA && !PREADERDATA->noPos) {
 			PREADERDATA->line++;
 			PREADERDATA->col=0;
 		}
-		#ifdef DTD_SUPPORT
-		else if (*c == '%' && RT090->dtd && RT090->dtd->expandPEs) {
-			PREADERDATA->col++;		
-			c = ReadPERefStart(parser, chSize);
-		}
-		#endif
-		else PREADERDATA->col++;
+		else if (!PREADERDATA->noPos) PREADERDATA->col++;
 	}
 	else {
-		if (*chSize == 3 && UTF8_ISILL3(c)) {
-			*chSize = 0;
-			ErP_(parser, ERR_XMLP_ILLEGAL_CHAR, 0);
-			return (XMLCH*)NULL;
-		}
-		else if (*chSize == 4 && UTF8_ISILL4(c)) {
-			*chSize = 0;
-			ErP_(parser, ERR_XMLP_ILLEGAL_CHAR, 0);
-			return (XMLCH*)NULL;
-		}
 		PREADER->pos += *chSize;
-		PREADERDATA->col += *chSize;
+		if (!PREADERDATA->noPos) PREADERDATA->col += *chSize;
 	}
-	return(c);		
-}
-
-static int TrieRaw(LPXMLPARSER parser, const struct trie *trie)
-{
-	int found = -1;
-	int pos = PREADER->pos;
-	
-	while(1) {
-		if (!PREADER->buf || pos >= PREADER->bytesavail) {
-			int o = pos-PREADER->pos;
-			if ((o = BufferedIStream_Peek(PREADER, (const BYTE*)NULL, 1, o))) {	
-				if (EINPUT(o)) return -2;
-				break;
-			}
-		}
-		if (PREADER->buf[pos] == trie->c) {		
-			trie = trie->n;
-			pos++;
-			if (!trie->c) {
-				found=pos-PREADER->pos;
-				IPOS(found);
-				found=(int)trie->n;			
-				if (!trie->sib) break;
-				trie = trie->sib;
-			}	
-		}
-		else {
-			if (!trie->sib) break;
-			trie = trie->sib;
-		}
-	}
-	return found;
+	return(c);
 }
 
 /*===========================================================================
   FUNCTION
     SkipWS
   DESC
-    skips whitespace and is used to determine whitespace too
+    Skips whitespace
   PARAMS
-    parser      this
+    parser          this
+    expectedErr     token reported as expected when the input ends, or NULL
   RETURNS
-    Success: number of whitespace bytes
-    Failure: -1 (sets ERR_XMLP_INVALID_TOKEN when EOF encountered)
+    Success: count of whitespace chars skipped
+    Failure: -1
 ===========================================================================*/
-static int SkipWS(LPXMLPARSER parser)
+static int SkipWS(LPXMLPARSER parser, XMLCH *expectedErr) // FUNCTION: SHH 0x10cc3df0 static SkipWS
 {
 	int l=0, chSize;
 	XMLCH *c;
@@ -888,8 +674,8 @@ static int SkipWS(LPXMLPARSER parser)
 		}
 		l++;
 	}
-	if (!parser->ErrorCode)
-		ErP_(parser, ERR_XMLP_INVALID_TOKEN, 0);
+	if (!parser->ErrorCode && expectedErr)
+		Err(parser, ERR_XMLP_EXPECTED_TOKEN, expectedErr);
 	return -1;
 }
 
@@ -906,17 +692,17 @@ static int SkipWS(LPXMLPARSER parser)
     Success: 1
     Failure: 0 (error is set)
 ===========================================================================*/
-static int RequireCh(LPXMLPARSER parser, XMLCH ch, int allowWS)
-{	
+static int RequireCh(LPXMLPARSER parser, XMLCH ch, int allowWS) // FUNCTION: SHH 0x10cc3ec0 static RequireCh
+{
 	XMLCH *c;
 	int chSize;
-	
+
 	while((c = ReadCh(parser, &chSize))) {
 		if (chSize == 1) {
 			if (*c == ch) return 1;
 			else if (isspace(*c)) {
 				if (!allowWS)
-					return ErP_(parser, ERR_XMLP_WS_NOT_ALLOWED, 1);
+					return ErrP(parser, ERR_XMLP_WS_NOT_ALLOWED, 1);
 				continue;
 			}
 		}
@@ -926,8 +712,8 @@ static int RequireCh(LPXMLPARSER parser, XMLCH ch, int allowWS)
 		XMLCH tok[2];
 		tok[0] = ch;
 		tok[1] = '\0';
-		if (chSize) { DPOS(chSize); }
-		Er_(parser, ERR_XMLP_EXPECTED_TOKEN, tok);
+		if (chSize) DPOS(chSize); /* only pos: DPOS is two statements */
+		Err(parser, ERR_XMLP_EXPECTED_TOKEN, tok);
 	}
 	return 0;
 }
@@ -949,22 +735,19 @@ static int RequireCh(LPXMLPARSER parser, XMLCH ch, int allowWS)
   RETURNS
     Success: start position of name in reader buffer
     Failure: -1 (Error is set)
-  NOTES
-    len might be 0 if skipWS isn't called before ParseNameTok call - this
-    is utilized by ReadPERefstart()
 ===========================================================================*/
-static int ParseNameTok(LPXMLPARSER parser, int *len, 
-						   int *prefixLen, const XMLCH *endChars, int *cEndChars)
-{	
+static int ParseNameTok(LPXMLPARSER parser, int *len, // FUNCTION: SHH 0x10cc3fb0 static ParseNameTok
+						   int *prefixLen, XMLCH *endChars, int *cEndChars)
+{
 	int chSize, spos = PREADER->pos;
 	int prefix = (prefixLen) ? 0 : -1;
 	XMLCH *c;
 	*len = 0;
-	
-	while ((c = ReadCh_Opt(parser, &chSize))) {
+
+	while ((c = ReadCh(parser, &chSize))) {
 		if (!*len || (prefix == *len)) {
-			if (chSize == 1) {			
-				if (!ISMAPCH(RT090->nameStart, *c)) break;
+			if (chSize == 1) {
+				if (!ISMAPCH(nameStartAscii, *c)) break;
 			}
 			else if (chSize == 2) {
 				if (!utf8_isNmstrt2(c)) break;
@@ -977,16 +760,16 @@ static int ParseNameTok(LPXMLPARSER parser, int *len,
 		else {
 			if (chSize == 1) {
 				if (!ISMAPCH(nameAscii, *c)) break;
-				if (!prefix && *c == ':') prefix = *len+1;			
+				if (!prefix && *c == ':') prefix = *len+1;
 			}
 			else if (chSize == 2) {
 				if (!utf8_isName2(c)) break;
 			}
 			else if (chSize == 3) {
-				if (!utf8_isName3(c)) break;		
+				if (!utf8_isName3(c)) break;
 			}
 			/* else if ((*c & 0xf8) == 0xf0) { 4-byte sequence */
-			else break;		
+			else break;
 		}
 		(*len)+=chSize;
 	}
@@ -998,16 +781,16 @@ static int ParseNameTok(LPXMLPARSER parser, int *len,
 				t[0] = endChars[(*cEndChars)-1];
 				t[1] = '\0';
 			}
-			Er_(parser, ERR_XMLP_EXPECTED_TOKEN, t);
+			Err(parser, ERR_XMLP_EXPECTED_TOKEN, t);
 		}
 		return -1;
 	}
-	
+
 	while (*cEndChars) {
 		if (*c == endChars[--(*cEndChars)]) {
 			(*cEndChars)++;
 			if (!*len) {
-				Er_(parser, ERR_XMLP_EXPECTED_TOKEN, "Name");
+				Err(parser, ERR_XMLP_EXPECTED_TOKEN, "Name");
 				return -1;
 			}
 			break;
@@ -1016,7 +799,7 @@ static int ParseNameTok(LPXMLPARSER parser, int *len,
 
 	if (!*cEndChars) {
 		if (!isspace(*c)) {
-			ErP_(parser, ERR_XMLP_INVALID_NAME, chSize);					
+			ErrP(parser, ERR_XMLP_INVALID_NAME, chSize);
 			return -1;
 		}
 	}
@@ -1024,77 +807,114 @@ static int ParseNameTok(LPXMLPARSER parser, int *len,
 	return spos;
 }
 
-/* note: short circuit with RT090->declAttTable!=NULL before calling */
-static LPXMLVECTOR GetDefAtts(LPXMLPARSER parser, XMLCH *e)
+/*===========================================================================
+  FUNCTION
+    Require
+  DESC
+    requires token in the input, followed by whitespace or one of endChars
+  PARAMS
+    parser      this
+    tok         token that's required
+    endChars    chars that are legal to end the token (besides space chars)
+    cEndChars   in/out pointer - in: count of endChars
+                out: position of endChar found or 0 if whitespace
+                was found instead
+  RETURNS
+    Success: 1
+    Failure: 0 (error is set)
+===========================================================================*/
+static int Require(LPXMLPARSER parser, XMLCH *tok, XMLCH *endChars, int *cEndChars) // FUNCTION: SHH 0x10cc4350 static Require
 {
-	LPXMLVECTOR *d = XMLHTable_Lookup(RT090->declAttTable, e);
-	return (d && (*d)->length) ? *d : NULL;
+	int chSize, bytesRead = 0;
+	XMLCH *c, *token = tok;
+
+	while (*tok) {
+		if (!(c = ReadCh(parser, &chSize))) goto ExitErr;
+		bytesRead += chSize;
+		if (chSize > 1) goto ExitErr;
+		if (*c != *tok) break;
+		tok++;
+	}
+	if (*tok) goto ExitErr;
+
+	if (!(c = ReadCh(parser, &chSize))) goto ExitErr;
+	bytesRead += chSize;
+	if (chSize > 1) goto ExitErr;
+	while (*cEndChars) {
+		if (*c == endChars[--(*cEndChars)]) {
+			(*cEndChars)++;
+			break;
+		}
+	}
+	if (!*cEndChars && !isspace(*c)) goto ExitErr;
+	return 1;
+ExitErr:
+	if (bytesRead) DPOS(bytesRead); /* only pos: DPOS is two statements */
+	if (!parser->ErrorCode) Err(parser, ERR_XMLP_EXPECTED_TOKEN, token);
+	return 0;
 }
 
 /*===========================================================================
   FUNCTION
     ParseStartTag
+  DESC
+    Parses start tag and its attributes
   RETURNS
     0 failure
     1 success
 ===========================================================================*/
-static int ParseStartTag(LPXMLPARSER parser)
+static int ParseStartTag(LPXMLPARSER parser) // FUNCTION: SHH 0x10cc4da0 static ParseStartTag
 {
-	int namepos, namelen, prefixlen, isEmpty = 0;
+	int namepos, namelen, prefixlen, isEmpty;
 	int endChars = 2;
 	XMLCH *s;
 	LPXMLRUNTIMETAG pTag;
-	LPXMLRUNTIMEATT pEnd, pAtt;
+	LPXMLRUNTIMEATT pAtt;
 
 	namepos = ParseNameTok(parser, &namelen, &prefixlen, "/>", &endChars);
 	if (namepos == -1) return 0;
-	
+
 	if (!endChars) {
-		if (!namelen) return ErP_(parser, ERR_XMLP_WS_NOT_ALLOWED, 1);
+		if (!namelen) return ErrP(parser, ERR_XMLP_WS_NOT_ALLOWED, 1);
 		/* empty check is handled by ParseAttributes */
 	}
 	else if (endChars == 1) {
 		if (!(RequireCh(parser, '>', 0))) return 0;
 		isEmpty = 1;
 	}
-	/* else tag is simple start tag */
-	
-	if (!(pTag = STACK_PUSH(RT->tagstack, NULL)))
-		return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
+	else isEmpty = 0; /* tag is simple start tag */
 
-	if (!(XMLStringbuf_Init(&pTag->nameBuf, RT090->strPool->itemSize, 0)))
-		return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
+	if (!(pTag = STACK_PUSH(RT->tagstack, NULL)))
+		return Err(parser, ERR_XMLP_MEMORY_ALLOC);
+
+	if (!(XMLStringbuf_Init(&pTag->nameBuf, 64, 0)))
+		return Err(parser, ERR_XMLP_MEMORY_ALLOC);
 
 	pTag->localName = pTag->prefix = EmptyStr;
 	pTag->prevScope = RT->nsScope;
 	pTag->Scope = (LPXMLHTABLE)NULL;
-	
-	pTag->qname = XMLStringbuf_Append_Opt(&pTag->nameBuf, PREADER->buf+namepos, namelen+1);
-	if (!(pTag->qname)) return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
+
+	pTag->qname = XMLStringbuf_Append(&pTag->nameBuf, PREADER->buf+namepos, namelen+1);
+	if (!(pTag->qname)) return Err(parser, ERR_XMLP_MEMORY_ALLOC);
 	pTag->qname[namelen] = '\0';
 
 	if (!parser->DocumentElement) {
-		if (!((parser->DocumentElement = xmlMemdup(pTag->qname, namelen+1))))
-			return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-#ifdef DTD_SUPPORT
-		if (RT090->userSubset.systemID && !RT090->doctypeParsed && 
-			!ParseUserSubset(parser)) return 0;
-#endif
+		if (RT->doctypeName) {
+			if (strcmp(pTag->qname, RT->doctypeName))
+				return Err(parser, ERR_XMLP_EXPECTED_FOUND, RT->doctypeName, pTag->qname);
+			parser->DocumentElement = RT->doctypeName;
+		}
+		else if (!((parser->DocumentElement = memdup(pTag->qname, namelen+1))))
+			return Err(parser, ERR_XMLP_MEMORY_ALLOC);
 	}
  	else if (RT->tagstack->length == 1)
-		return Er_(parser, ERR_XMLP_MULTIPLE_TOP);
-	
-	/* if either ws OR some declared attributes was found for this element,
-	  ParseAttributes is called: */
-	if (!endChars) { 
-		if (!ParseAttributes(parser, pTag, &isEmpty, NULL)) return 0;
-	}
-	else if (RT090->declAttTable) {
-		LPXMLVECTOR d = GetDefAtts(parser, pTag->qname);
-		if (d && !ParseAttributes(parser, pTag, &isEmpty, d)) return 0;
-	}
+		return Err(parser, ERR_XMLP_MULTIPLE_TOP);
 
 	if (PFLAG(XMLFLAG_NAMESPACES)) {
+		/* if ws was found for this element, ParseAttributes is called: */
+		if (!endChars) {
+			if (!ParseAttributes(parser, pTag, &isEmpty)) return 0;
+		}
 		if (prefixlen) {
 			if (!ParseTagNS(parser, pTag, namelen, prefixlen)) return 0;
 		}
@@ -1106,25 +926,31 @@ static int ParseStartTag(LPXMLPARSER parser)
 			pTag->uri = EmptyStr;
 		}
 	}
-	else 
+	else {
+		if (!endChars) {
+			if (!ParseAttributes(parser, (LPXMLRUNTIMETAG)NULL, &isEmpty)) return 0;
+		}
 		pTag->uri = EmptyStr;
+	}
 
 	if (HANDLER(startElement)) {
 		if (HANDLER(startElement)(parser->UserData, pTag->uri,
 			pTag->localName, pTag->qname, RT->atts) == XML_ABORT)
-				return Er_(parser, ERR_XMLP_ABORT);
+				return Err(parser, ERR_XMLP_ABORT);
 	}
 
 	if (isEmpty) {
 		if (HANDLER(endElement)) {
 			if (HANDLER(endElement)(parser->UserData, pTag->uri,
 				pTag->localName, pTag->qname) == XML_ABORT)
-				return Er_(parser, ERR_XMLP_ABORT);
-		}		
+				return Err(parser, ERR_XMLP_ABORT);
+		}
 		XMLStringbuf_Free(&pTag->nameBuf);
-		if (pTag->Scope!=NULL)
+		if (pTag->Scope!=NULL) {
 			XMLHTable_Destroy(pTag->Scope, DestroyUriTableProc, 1);
-			
+			StdFree(pTag->Scope);
+		}
+
 		RT->nsScope = pTag->prevScope;
 		STACK_REMOVE(RT->tagstack);
 	}
@@ -1146,15 +972,15 @@ static int ParseStartTag(LPXMLPARSER parser)
     0 failure
     1 success
 ===========================================================================*/
-static int ParseTagNS(LPXMLPARSER parser, LPXMLRUNTIMETAG pTag, int namelen, int pos)
-{	
-	pTag->qname = XMLStringbuf_Append_Opt(&pTag->nameBuf, pTag->qname, namelen+1);
-	if (!pTag->qname) return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
+static int ParseTagNS(LPXMLPARSER parser, LPXMLRUNTIMETAG pTag, int namelen, int pos) // FUNCTION: SHH 0x10cc52c0 static ParseTagNS
+{
+	pTag->qname = XMLStringbuf_Append(&pTag->nameBuf, pTag->qname, namelen+1);
+	if (!pTag->qname) return Err(parser, ERR_XMLP_MEMORY_ALLOC);
 	/* qname can be relocated! */
 
 	pTag->prefix=pTag->qname+namelen+1;
-	if (pos == 3 && ISXMLPREFIX(pTag->prefix))		
-		return ErP_(parser, ERR_XMLP_INVALID_NAME, 3);
+	if (pos == 3 && ISXMLPREFIX(pTag->prefix))
+		return ErrP(parser, ERR_XMLP_INVALID_NAME, 3);
 
 	pTag->prefix[pos] = '\0';
 	pTag->localName = pTag->prefix+pos+1;
@@ -1162,7 +988,7 @@ static int ParseTagNS(LPXMLPARSER parser, LPXMLRUNTIMETAG pTag, int namelen, int
 	if (RT->nsScope == NULL ||
 		((pTag->uri = XMLHTable_Lookup(RT->nsScope, pTag->prefix))==NULL)) {
 			pTag->uri = EmptyStr;
-			return Er_(parser, ERR_XMLP_UNDEF_NSPREFIX, pTag->prefix);
+			return Err(parser, ERR_XMLP_UNDEF_NSPREFIX, pTag->prefix);
 	}
 	return 1;
 }
@@ -1177,128 +1003,77 @@ static int ParseTagNS(LPXMLPARSER parser, LPXMLRUNTIMETAG pTag, int namelen, int
     pTag        tag from ParseStartTag or NULL if ns handling isn't needed.
     isEmpty     for ParseStartTag to indicate that element doesn't have any
                 content.
-    DeclAtts    Pointer to declared attributes for this element
-                (ParseStartTag has encountered > already)
   RETURNS
     0 failure
     1 success
   TODO
     split into smaller routines? separate ns decl handling?
 ===========================================================================*/
-static int ParseAttributes(LPXMLPARSER parser, LPXMLRUNTIMETAG pTag, 
-						   int *isEmpty, LPXMLVECTOR DeclAtts)
+static int ParseAttributes(LPXMLPARSER parser, LPXMLRUNTIMETAG pTag, int *isEmpty) // FUNCTION: SHH 0x10cc53d0 static ParseAttributes
 {
 	int attCount, i, nsDefdecl, namepos, namelen, prefixlen, endChars;
-	int attType, iDeclAtts;
-	int processNS = PFLAG(XMLFLAG_NAMESPACES);
-	int NSprefixes = PFLAG(XMLFLAG_NAMESPACE_PREFIXES);
-	XMLCH *uri, *s;
+	int attType;
+	int processNS = (pTag != NULL);
+	int NSprefixes = _XMLParser_GetFlag(parser, XMLFLAG_NAMESPACE_PREFIXES);
+	XMLCH *uri, *s, c;
 	LPXMLRUNTIMEATT pAtt;
-	attCount = nsDefdecl = iDeclAtts = 0;
-	
+	*isEmpty = 0;
+	attCount = nsDefdecl = 0;
+
 	while (1)
-	{	
-		if (!DeclAtts) {
-			if ((i = SkipWS(parser)) == -1) return 0;
+	{
+		if ((i = SkipWS(parser, ">")) == -1) return 0;
 
-			if (CURCHAR == '>') {
-				IPOS(1);
-				*isEmpty = 0;
-				if (!DeclAtts && RT090->declAttTable) 
-					DeclAtts = GetDefAtts(parser, pTag->qname);
-				if (DeclAtts) continue;
-				break;
-			}
-			else if (CURCHAR == '/') {
-				IPOS(1);
-				*isEmpty = 1;
-				if (!(RequireCh(parser, '>', 0))) return 0;
-				if (!DeclAtts && RT090->declAttTable) 
-					DeclAtts = GetDefAtts(parser, pTag->qname);
-				if (DeclAtts) continue;
-				break;
-			}
-		
-			if (attCount++ && !i)
-				return ErP_(parser, ERR_XMLP_WS_REQUIRED, 0);
-		
- 			endChars = 1;
-			namepos = ParseNameTok(parser, &namelen, &prefixlen, "=", &endChars);
-			if (namepos == -1) return 0; /* error is set */
-			
-			if (!endChars && !namelen)
-				return Er_(parser, ERR_XMLP_EXPECTED_TOKEN, ">");
-
-			if(!(pAtt = XMLVector_Append(RT->atts, NULL)))
-				return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-			pAtt->localName = pAtt->prefix = pAtt->uri = EmptyStr;
-			pAtt->valBuf.str = NULL; /* for CLEANUPATTS */
-
-			if (!XMLStringbuf_Init(&pAtt->nameBuf, RT090->strPool->itemSize, 
-				0))
-					return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-			pAtt->qname = XMLStringbuf_Append_Opt(&pAtt->nameBuf, 
-				PREADER->buf+namepos, namelen+1);
-			if (!pAtt->qname)
-				return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-			pAtt->qname[namelen] = '\0';
-			
-			if (!endChars) {
-				if (!(RequireCh(parser, '=', 1))) return 0;
-			}
-			
-			if (!XMLStringbuf_Init(&pAtt->valBuf, RT090->strPool->itemSize, 0))
-				return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-			pAtt->value = ParseString(parser, &pAtt->valBuf, pAtt,
-				(!(PFLAG(XMLFLAG_PRESERVE_WS_ATTRIBUTES))), 2);
- 			if (!pAtt->value) return 0;
-		
+		c = CURCHAR;
+		if (c == '>') {
+			IPOS(1);
+			break;
 		}
-#ifdef DTD_SUPPORT
-		else { /* DeclAtts - handle default attributes and normalization: */
-			for (pAtt=NULL; iDeclAtts < DeclAtts->length;) {
-				LPXMLATTDECL pDeclAtt = XMLVector_Get(DeclAtts, iDeclAtts++);
-				i = (int)XMLHTable_Lookup(RT->namedAtts, pDeclAtt->name);
-				if (!i) {
-					if (pDeclAtt->value) { /* has default value: */
-						if(!(pAtt = XMLVector_Append(RT->atts, NULL)))
-							return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-						pAtt->localName = pAtt->prefix = pAtt->uri = EmptyStr;
-						pAtt->qname = pDeclAtt->name;
-						pAtt->value = pDeclAtt->value;
-						/* we set stringbuf lengths to correct values: */
-						pAtt->nameBuf.len = pDeclAtt->nameLen;
-						pAtt->valBuf.len = pDeclAtt->valueLen;
-						/* BUT set stringbuf strs to isDefaulted "flags": */
-						pAtt->nameBuf.str = pAtt->valBuf.str = (XMLCH*)NULL;
-						namelen = pDeclAtt->nameLen;
-						prefixlen = pDeclAtt->prefixLen;
-						break;
-					}
-				}
-				else if (pDeclAtt->type != 1) { /* not CDATA, must be normalized: */
-					pAtt = XMLVector_Get(RT->atts, i-1);
-					if (!_XMLParser_AttIsDefaulted(pAtt)) { /* unless defaulted
-						(which actually mean duplicate declaration) */
-						i = XMLNormalizeBuf(pAtt->value, pAtt->valBuf.len);
-						if (i < pAtt->valBuf.len) {
-							pAtt->value[i] = '\0';
-							pAtt->valBuf.len = i;
-						}
-					}
-					pAtt = NULL;
-				}
-			}
-			if (!pAtt) break;
+		if (c == '/') {
+			IPOS(1);
+			if (!(RequireCh(parser, '>', 0))) return 0;
+			*isEmpty = 1;
+			break;
 		}
-#endif /* DTD_SUPPORT */
+
+		if (attCount++ && !i)
+			return ErrP(parser, ERR_XMLP_WS_REQUIRED, 0);
+
+ 		endChars = 1;
+		namepos = ParseNameTok(parser, &namelen, &prefixlen, "=", &endChars);
+		if (namepos == -1) return 0; /* error is set */
+
+		if (!endChars && !namelen)
+			return Err(parser, ERR_XMLP_EXPECTED_TOKEN, ">");
+
+		if(!(pAtt = XMLVector_Append(RT->atts, NULL)))
+			return Err(parser, ERR_XMLP_MEMORY_ALLOC);
+		pAtt->localName = pAtt->prefix = pAtt->uri = EmptyStr;
+
+		if (!XMLStringbuf_Init(&pAtt->nameBuf, 64, 0))
+				return Err(parser, ERR_XMLP_MEMORY_ALLOC);
+		pAtt->qname = XMLStringbuf_Append(&pAtt->nameBuf,
+			PREADER->buf+namepos, namelen+1);
+		if (!pAtt->qname)
+			return Err(parser, ERR_XMLP_MEMORY_ALLOC);
+		pAtt->qname[namelen] = '\0';
+
+		if (!endChars) {
+			if (!(RequireCh(parser, '=', 1))) return 0;
+		}
+
+		if (!XMLStringbuf_Init(&pAtt->valBuf, 64, 0))
+			return Err(parser, ERR_XMLP_MEMORY_ALLOC);
+		pAtt->value = ParseString(parser, &pAtt->valBuf, pAtt,
+			(!(_XMLParser_GetFlag(parser, XMLFLAG_PRESERVE_WS_ATTRIBUTES))), 2);
+ 		if (!pAtt->value) return 0;
 
 		/* determine the type of attribute: */
 		if (!processNS)
 			attType = XMLATT_NORMAL;
 		else {
 			if (prefixlen) {
-				if (prefixlen == 5 && ISXMLNSPREFIX(pAtt->qname)) 
+				if (prefixlen == 5 && ISXMLNSPREFIX(pAtt->qname))
 					attType = XMLATT_PREFIXDECL;
 				else if (prefixlen == 3 && ISXMLPREFIX(pAtt->qname))
 					attType = XMLATT_XMLPREFIXDECL;
@@ -1318,32 +1093,26 @@ static int ParseAttributes(LPXMLPARSER parser, LPXMLRUNTIMETAG pTag,
 		if (attType == XMLATT_PREFIXDECL) {
 			/* namespace declaration: */
 			if (!pAtt->valBuf.len)
-				return Er_(parser, ERR_XMLP_INVALID_ATT_VALUE, pAtt->qname);
-		
+				return Err(parser, ERR_XMLP_INVALID_ATT_VALUE, pAtt->qname);
+
 			INIT_NSSCOPE; /* initialize RT->nsScope */
-			
+
 			if (!(uri = prepUri(pAtt->value, 1)))
-				return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-		
+				return Err(parser, ERR_XMLP_MEMORY_ALLOC);
+
 			s = XMLHTable_Insert(RT->nsScope,
 				pAtt->qname+prefixlen+1, (void*)uri);
-			if (!s) return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-			else if (uri != s) {					
+			if (!s) return Err(parser, ERR_XMLP_MEMORY_ALLOC);
+			else if (uri != s) {
 				if (*(s-1)) { /* check if declared in this element. see prepURI */
 					StdFree((s-1));
-					if (_XMLParser_AttIsDefaulted(pAtt)) {
-						XMLVector_Remove(RT->atts, RT->atts->length-1);
-						continue;
-					}
-					return Er_(parser, ERR_XMLP_DUPL_ATTRIBUTE, pAtt->qname);
+					return Err(parser, ERR_XMLP_DUPL_ATTRIBUTE, pAtt->qname);
 				}
 				StdFree((s-1));
 			}
 			if (!NSprefixes) {
-				if (!_XMLParser_AttIsDefaulted(pAtt)) {
-					XMLStringbuf_Free(&pAtt->nameBuf);
-					XMLStringbuf_Free(&pAtt->valBuf);
-				}
+				XMLStringbuf_Free(&pAtt->nameBuf);
+				XMLStringbuf_Free(&pAtt->valBuf);
 				XMLVector_Remove(RT->atts, RT->atts->length-1);
 				continue;
 			}
@@ -1357,68 +1126,56 @@ static int ParseAttributes(LPXMLPARSER parser, LPXMLRUNTIMETAG pTag,
 			if (!strcmp(pAtt->localName, "space")) {
 				if (!(!strcmp(pAtt->value, "default") ||
 					!strcmp(pAtt->value, "preserve")))
-					return Er_(parser, ERR_XMLP_INVALID_ATT_VALUE, pAtt->qname);
+					return Err(parser, ERR_XMLP_INVALID_ATT_VALUE, pAtt->qname);
 			}
-		
+
 			INIT_NSSCOPE; /* initialize RT->nsScope */
-		
+
 			if (!(uri = prepUri(pAtt->value, 1)))
-				return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-			
+				return Err(parser, ERR_XMLP_MEMORY_ALLOC);
+
 			s = XMLHTable_Insert(RT->nsScope, pAtt->qname, (void*)uri);
-			if (!s) return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
+			if (!s) return Err(parser, ERR_XMLP_MEMORY_ALLOC);
 			else if (uri != s) StdFree((s-1)); /* note that pointer must be decremented */
-			
+
 			pAtt->uri = uriXML; /* static uri */
 		}
 		else if (attType == XMLATT_WITHNS) {
 				/* set prefix and localName (they will be examined later when
 				all atts are collected into vector) */
-				if (!_XMLParser_AttIsDefaulted(pAtt)) {
-					/* note that qname can be relocated */
-					pAtt->qname = XMLStringbuf_Append(&pAtt->nameBuf, 
-						pAtt->qname, namelen+1);
-					if (!pAtt->qname)
-						return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-					pAtt->prefix=pAtt->qname+namelen+1;
-					pAtt->prefix[prefixlen] = '\0';
-				}
-				else
-					pAtt->prefix=pAtt->qname+namelen+1;
-				
+				/* note that qname can be relocated */
+				pAtt->qname = XMLStringbuf_Append(&pAtt->nameBuf,
+					pAtt->qname, namelen+1);
+				if (!pAtt->qname)
+					return Err(parser, ERR_XMLP_MEMORY_ALLOC);
+				pAtt->prefix=pAtt->qname+namelen+1;
+				pAtt->prefix[prefixlen] = '\0';
 				pAtt->localName = pAtt->prefix+prefixlen+1;
 		}
 		/* test default declaration: */
 		else if (attType == XMLATT_DEFAULTDECL) {
 
-			if (nsDefdecl) {
-				if (_XMLParser_AttIsDefaulted(pAtt)) {
-					XMLVector_Remove(RT->atts, RT->atts->length-1);
-					continue;
-				}
-				return Er_(parser, ERR_XMLP_DUPL_ATTRIBUTE, pAtt->qname);
-			}
-		
+			if (nsDefdecl)
+				return Err(parser, ERR_XMLP_DUPL_ATTRIBUTE, pAtt->qname);
+
 			nsDefdecl = 1;
 			INIT_NSSCOPE;
 
-			if (!pAtt->valBuf.len) { /* undeclaration: */			
+			if (!pAtt->valBuf.len) { /* undeclaration: */
 				if ((uri = XMLHTable_Remove(RT->nsScope, TOK_XMLNS)) != NULL)
 					StdFree((uri-1)); /* note that pointer must be decremented */
 			}
 			else {
 				if (!(uri = prepUri(pAtt->value, 1)))
-					return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
+					return Err(parser, ERR_XMLP_MEMORY_ALLOC);
 
 				s = XMLHTable_Insert(RT->nsScope, TOK_XMLNS, (void*)uri);
-				if (!s) return Er_(parser, ERR_XMLP_MEMORY_ALLOC);	
+				if (!s) return Err(parser, ERR_XMLP_MEMORY_ALLOC);
 				else if (uri != s) StdFree((s-1));
 			}
 			if (!NSprefixes) {
-				if (!_XMLParser_AttIsDefaulted(pAtt)) {
-					XMLStringbuf_Free(&pAtt->nameBuf);
-					XMLStringbuf_Free(&pAtt->valBuf);
-				}
+				XMLStringbuf_Free(&pAtt->nameBuf);
+				XMLStringbuf_Free(&pAtt->valBuf);
 				XMLVector_Remove(RT->atts, RT->atts->length-1);
 				continue;
 			}
@@ -1433,8 +1190,8 @@ static int ParseAttributes(LPXMLPARSER parser, LPXMLRUNTIMETAG pTag,
 			when hashtable gets changed/optimized. */
 		i = (int)XMLHTable_Insert(RT->namedAtts, pAtt->qname, (void*)RT->atts->length);
 		if (RT->atts->length != i) {
-			if (!i) return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-			return Er_(parser, ERR_XMLP_DUPL_ATTRIBUTE, pAtt->qname);
+			if (!i) return Err(parser, ERR_XMLP_MEMORY_ALLOC);
+			return Err(parser, ERR_XMLP_DUPL_ATTRIBUTE, pAtt->qname);
 		}
 	}
 
@@ -1443,14 +1200,14 @@ static int ParseAttributes(LPXMLPARSER parser, LPXMLRUNTIMETAG pTag,
 			test attribute prefixes "on the fly" 'cos declaration can follow
 			the prefixed attribute i.e. x:att='val' xmlns:x='uri.org'
 			is legal. */
-		LPXMLRUNTIMEATT pEnd = (LPXMLRUNTIMEATT)_XMLVector_GetIterP(RT->atts, pAtt);
-		for (; pAtt!=pEnd; pAtt++) {
+		for (i=0; i<RT->atts->length; i++) {
+			pAtt = XMLVector_Get(RT->atts, i);
 			if (pAtt->prefix != EmptyStr) {
 				if (RT->nsScope == NULL ||
 					((uri = XMLHTable_Lookup(RT->nsScope, pAtt->prefix))==NULL))
 				{
 					pAtt->uri = EmptyStr;
-					return Er_(parser, ERR_XMLP_UNDEF_NSPREFIX, pAtt->prefix);
+					return Err(parser, ERR_XMLP_UNDEF_NSPREFIX, pAtt->prefix);
 				}
 				pAtt->uri = uri;
 			}
@@ -1475,25 +1232,26 @@ static int ParseAttributes(LPXMLPARSER parser, LPXMLRUNTIMETAG pTag,
 ===========================================================================*/
 /* NOTE: RT->charsBuf will be emptied in _parse in error condition
   thus we can return 0 at any time in ParseComment, ParseCData etc. */
-static int ParseComment(LPXMLPARSER parser, int skip)
+static int ParseComment(LPXMLPARSER parser, int skip) // FUNCTION: SHH 0x10cc6050 static ParseComment
 {
 	int chSize, startPos;
 	XMLCH *c;
 	int bReport = (!skip && HANDLER(comment));
 
+	IPOS(3); /* skip !-- */
 	startPos = PREADER->pos + 1;
-	
-	while((c = ReadCh(parser, &chSize))) {				
-		if (chSize == 1) {	
+
+	while((c = ReadCh(parser, &chSize))) {
+		if (chSize == 1) {
 			if (*c == '-' && PREADER->pos > startPos) {
 				if (*(c-1) == '-') {
 					if (!RequireCh(parser, '>', 0)) break;
 					if (bReport) {
 						if (HANDLER(comment)(parser->UserData, RT->charsBuf.str,
 							RT->charsBuf.len-1) == XML_ABORT)
-								return Er_(parser, ERR_XMLP_ABORT);
+								return Err(parser, ERR_XMLP_ABORT);
 						if (!XMLStringbuf_SetLength(&RT->charsBuf, 0))
-							return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
+							return Err(parser, ERR_XMLP_MEMORY_ALLOC);
 					}
 					return 1;
 				}
@@ -1501,12 +1259,12 @@ static int ParseComment(LPXMLPARSER parser, int skip)
 		}
 		if (bReport) {
 			if (!(XMLStringbuf_Append(&RT->charsBuf, c, chSize)))
-				return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
+				return Err(parser, ERR_XMLP_MEMORY_ALLOC);
 		}
 	}
-	
+
 	if (!parser->ErrorCode)
-		Er_(parser, ERR_XMLP_EXPECTED_TOKEN, "-->");
+		Err(parser, ERR_XMLP_EXPECTED_TOKEN, "-->");
 	return 0;
 }
 
@@ -1519,51 +1277,52 @@ static int ParseComment(LPXMLPARSER parser, int skip)
     0 failure
     1 success
 ===========================================================================*/
-static int ParseCData(LPXMLPARSER parser)
+static int ParseCData(LPXMLPARSER parser) // FUNCTION: SHH 0x10cc6210 static ParseCData
 {
 	int chSize, startPos;
 	XMLCH *c;
-	
-	if (!RT->tagstack->length)		
-		return ErP_(parser,  ERR_XMLP_INVALID_AT_TOP, 9);
+
+	if (!RT->tagstack->length)
+		return ErrP(parser,  ERR_XMLP_INVALID_AT_TOP, 1);
+	IPOS(8); /* skip ![CDATA[ */
 	startPos = PREADER->pos + 2; /* start testing ]] when > found */
-	
-	while((c = ReadCh(parser, &chSize))) {				
-		if (chSize == 1) {	
+
+	while((c = ReadCh(parser, &chSize))) {
+		if (chSize == 1) {
 			if (*c == '>' && PREADER->pos > startPos) {
-				if (*(c-1) == ']' && *(c-2) == ']') {			
+				if (*(c-1) == ']' && *(c-2) == ']') {
 					if (HANDLER(startCDATA)) {
 						if (HANDLER(startCDATA)(parser->UserData) == XML_ABORT)
-							return Er_(parser, ERR_XMLP_ABORT);				
-					}
-					
-					if (HANDLER(characters) && (RT->charsBuf.len - 2) > 0) {
-							if (HANDLER(characters)(parser->UserData,
-								RT->charsBuf.str, RT->charsBuf.len - 2) == XML_ABORT)
-									return Er_(parser, ERR_XMLP_ABORT);
+							return Err(parser, ERR_XMLP_ABORT);
+
+						if (HANDLER(characters) && (RT->charsBuf.len - 2) > 0) {
+								if (HANDLER(characters)(parser->UserData,
+									RT->charsBuf.str, RT->charsBuf.len - 2) == XML_ABORT)
+										return Err(parser, ERR_XMLP_ABORT);
+						}
 					}
 
 					if (HANDLER(endCDATA)) {
 						if (HANDLER(endCDATA)(parser->UserData) == XML_ABORT)
-								return Er_(parser, ERR_XMLP_ABORT);
+								return Err(parser, ERR_XMLP_ABORT);
 					}
 					if (!XMLStringbuf_SetLength(&RT->charsBuf, 0))
-						return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
+						return Err(parser, ERR_XMLP_MEMORY_ALLOC);
 					return 1;
 				}
 			}
 		}
 		if (!(XMLStringbuf_Append(&RT->charsBuf, c, chSize)))
-			return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
+			return Err(parser, ERR_XMLP_MEMORY_ALLOC);
 	}
-	
+
 	if (!parser->ErrorCode)
-		Er_(parser, ERR_XMLP_EXPECTED_TOKEN, "]]>");
+		Err(parser, ERR_XMLP_EXPECTED_TOKEN, "]]>");
 	return 0;
 }
 
 /*===========================================================================
-  FUNCTION 
+  FUNCTION
     ParsePI
   DESC
     Parses processing instruction tag
@@ -1571,19 +1330,21 @@ static int ParseCData(LPXMLPARSER parser)
     0 failure
     1 success
 ===========================================================================*/
-static int ParsePI(LPXMLPARSER parser, int skip)
+static int ParsePI(LPXMLPARSER parser, int skip) // FUNCTION: SHH 0x10cc6450 static ParsePI
 {
-	int namepos, namelen, endChars = 1;
+	int namepos, namelen, l, endChars = 1;
 	int bReport = (!skip && HANDLER(processingInstruction));
 	XMLCH *target, *data = EmptyStr;
-	
+
+	IPOS(1); /* skip ? */
+	if ((l = SkipWS(parser, "?>")) == -1) return 0;
+	if (l) return ErrP(parser, ERR_XMLP_WS_NOT_ALLOWED, 1);
 	namepos = ParseNameTok(parser, &namelen, (int*)NULL, "?", &endChars);
 	if (namepos == -1) return 0; /* error is set */
-	if (!namelen) return ErP_(parser, ERR_XMLP_WS_NOT_ALLOWED, 1);	
 	target = BUFTOSTR(PREADER->buf, namepos, namepos+namelen);
-	
+
 	if (namelen == 3 && !stricmp(target, TOK_XML))
-		return Er_(parser, ERR_XMLP_INVALID_DECL, TOK_XML);
+		return Err(parser, ERR_XMLP_INVALID_DECL, TOK_XML);
 
 	if (endChars) {
 		if (!RequireCh(parser, '>', 0)) return 0;
@@ -1592,37 +1353,37 @@ static int ParsePI(LPXMLPARSER parser, int skip)
 		int startPos, chSize;
 		XMLCH *c;
 
-		if (SkipWS(parser) == -1) return 0;
+		if (SkipWS(parser, "?>") == -1) return 0;
 		startPos = PREADER->pos + 1;
 
-		while((c = ReadCh(parser, &chSize))) {				
-			if (chSize == 1) {	
+		while((c = ReadCh(parser, &chSize))) {
+			if (chSize == 1) {
 				if (*c == '>' && PREADER->pos > startPos) {
 					if (*(c-1) == '?') {
 						if (bReport && (RT->charsBuf.len - 1) > 0) {
 							data = RT->charsBuf.str;
 							data[RT->charsBuf.len-1] = '\0';
 						}
-						break;	
+						break;
 					}
 				}
 			}
 			if (bReport) {
 				if (!(XMLStringbuf_Append(&RT->charsBuf, c, chSize)))
-					return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
+					return Err(parser, ERR_XMLP_MEMORY_ALLOC);
 			}
 		}
 		if (parser->ErrorCode) return 0;
-		if (!c) return Er_(parser, ERR_XMLP_EXPECTED_TOKEN, "?>");
+		if (!c) return Err(parser, ERR_XMLP_EXPECTED_TOKEN, "?>");
 	}
 
 	if (bReport) {
 		if (HANDLER(processingInstruction)(parser->UserData,
 			target, data) == XML_ABORT) {
-			return Er_(parser, ERR_XMLP_ABORT);
+			return Err(parser, ERR_XMLP_ABORT);
 		}
 		if (!XMLStringbuf_SetLength(&RT->charsBuf, 0))
-			return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
+			return Err(parser, ERR_XMLP_MEMORY_ALLOC);
 	}
 	return 1;
 }
@@ -1639,80 +1400,20 @@ static int ParsePI(LPXMLPARSER parser, int skip)
     0 failure
     1 success
 ===========================================================================*/
-static int SetEncoding(LPXMLPARSER parser, XMLCH *encodingName)
+static int SetEncoding(LPXMLPARSER parser, XMLCH *encodingName) // FUNCTION: SHH 0x10cc27c0 static SetEncoding
 {
-	LPFNENCODE fnEncode = NULL;
-	
+	LPFNENCODE fnEncode;
+
 	if (!stricmp(encodingName, "UTF-8"))
 		fnEncode = Utf8Validator;
 	else if (!stricmp(encodingName, "ISO-8859-1"))
 		fnEncode = Latin1ToUtf8;
 	else if (!stricmp(encodingName, "US-ASCII"))
 		fnEncode = Latin1ToUtf8;
-#ifdef ICONV_SUPPORT
-	else if (!PREADER->encode) {
-		PREADER->cd = iconv_open("UTF-8", encodingName);
-		if (PREADER->cd != (iconv_t)(-1)) fnEncode = iconvWrapper;
-		else PREADER->cd = (iconv_t)NULL; /* must be set to NULL */
-	}
-#endif
+	else
+		return Err(parser, ERR_XMLP_UNSUP_ENCODING, encodingName);
 
-	if (!PREADER->encode) {
-		if (!fnEncode)
-			return Er_(parser, ERR_XMLP_UNSUP_ENCODING, encodingName);
-		else if (fnEncode != Utf8Validator) {
-			int i;			
-			for (i=0; *encodingName && i<19;)
-				RT090->EncodingName[i++] = *encodingName++;
-			RT090->EncodingName[i] = '\0';
-		}
-		PREADER->encode = fnEncode;
-	}
-	else { /* encoding is already set, we must check that new
-		   one doesn't conflict with the previously set encoding: */
-		if (fnEncode == Utf8Validator && !*RT090->EncodingName) return 1;
-		else if (!stricmp(encodingName, RT090->EncodingName)) return 1;
-#ifdef ICONV_SUPPORT
-		else {
-			int l1 = strlen(encodingName);
-			int l2 = strlen(RT090->EncodingName);
-			XMLCH *s;
-
-			if (l1 > l2)
-				s = encodingName;
-			else {
-				int i = l1;
-				l1 = l2;
-				l2 = i;
-				s = RT090->EncodingName;
-			}
-
-			if (l1 - l2 == 2) {
-				XMLCH c = s[l1-2];
-
-				s[l1-2] = '\0';		
-				l2 = stricmp(encodingName, RT090->EncodingName);
-				s[l1-2] = c;
-
-				if (!l2) {
-					if (s == RT090->EncodingName) return 1;
-					s += (l1-2);
-					if (PREADERDATA->lEndian) {
-						if (toupper(s[0]) == 'L' && toupper(s[1]) == 'E')
-							return 1;
-					}
-					else {
-						if (toupper(s[0]) == 'B' && toupper(s[1]) == 'E')
-							return 1;
-					}
-				}
-			}
-		}
-#endif
-		return Er_(parser, ERR_XMLP_SWITCH_ENCODING,
-			((RT090->EncodingName[0]) ?
-			RT090->EncodingName : (XMLCH*)"UTF-8"), encodingName);
-	}
+	if (!PREADER->encode) PREADER->encode = fnEncode;
 	return 1;
 }
 
@@ -1724,63 +1425,66 @@ static int SetEncoding(LPXMLPARSER parser, XMLCH *encodingName)
   PARAMS
     parser      this
     skip        TRUE when parsing External entity or external DTD
-	sbuf        using its own sbuf here for entitydecls etc.
-                that use charsBuf
   RETURNS
     0 failure
     1 success
 ===========================================================================*/
-static int ParseXmlDecl(LPXMLPARSER parser, int skip, LPXMLSTRINGBUF sbuf)
+static int ParseXmlDecl(LPXMLPARSER parser, int skip) // FUNCTION: SHH 0x10cc2b80 static ParseXmlDecl
 {
 	int l, iver, ienc, ista, count=0;
-	XMLCH *enc, *sta, *ver;
+	XMLCH *enc, *sta, *ver, c;
 	iver = ienc = ista = -1;
 	IPOS(5); /* skip <?xml */
-	
-	while (1) {	
-		if ((l = SkipWS(parser)) == -1) return 0;
 
-		if (CURCHAR == '?') {
+	while (1) {
+		if ((l = SkipWS(parser, (XMLCH*)NULL)) == -1) return 0;
+
+		c = CURCHAR;
+		if (c == '?') {
 			IPOS(1);
 			if (!(RequireCh(parser, '>', 0))) return 0;
 			break;
 		}
-		
+
 		if (!l)
-			return ErP_(parser, ERR_XMLP_WS_REQUIRED, 0);
+			return ErrP(parser, ERR_XMLP_WS_REQUIRED, 0);
 
-		switch(TrieRaw(parser, TRxmlDecl)) {
-			case 1: 
-				if (iver != -1 || count) return 0; 
-				iver = sbuf->len;
-				break;
-			case 2: 
-				if (skip) {
-					if (ienc != -1) return 0;
-				}
-				else {
-					if (count != 1 || ienc != -1) return 0;
-				}
-				ienc = sbuf->len;
-				break;
-			case 3:
-				if (iver == -1 || ista != -1 || skip) return 0;
-				ista = sbuf->len;
-				break;
-			default: return 0;
+		l = 1; /* endChars count for Require */
+		if (c == 'v') {
+			if (iver != -1 || count) return 0;
+			if (!Require(parser, "version", "=", &l)) return 0;
+			iver = RT->charsBuf.len;
 		}
+		else if (c == 'e') {
+			if (skip) {
+				if (ienc != -1) return 0;
+			}
+			else {
+				if (count != 1 || ienc != -1) return 0;
+			}
+			if (!Require(parser, "encoding", "=", &l)) return 0;
+			ienc = RT->charsBuf.len;
+		}
+		else if (c == 's') {
+			if (iver == -1 || ista != -1 || skip) return 0;
+			if (!Require(parser, "standalone", "=", &l)) return 0;
+			ista = RT->charsBuf.len;
+		}
+		else return 0;
 
-		if (!RequireCh(parser, '=', 1)) return 0;	
-		if (!ParseString(parser, sbuf, NULL, 0, 0)) return 0;
-		sbuf->len++; /* skip NUL in XMLStringbuf buffer */
+		if (!l) {
+			if (!RequireCh(parser, '=', 1)) return 0;
+		}
+		if (!ParseString(parser, &RT->charsBuf, NULL, 0, 0)) return 0;
+		RT->charsBuf.len++; /* skip NUL in XMLStringbuf buffer */
 		count++;
 	}
-	
+
 	if (!count) return 0;
 
-	ver = (iver == -1) ? (XMLCH*)NULL : sbuf->str+iver;
-	enc = (ienc == -1) ? (XMLCH*)NULL : sbuf->str+ienc;
-	sta = (ista == -1) ? (XMLCH*)NULL : sbuf->str+ista;
+	ver = (iver == -1) ? (XMLCH*)NULL : RT->charsBuf.str+iver;
+	enc = (ienc == -1) ? (XMLCH*)NULL : RT->charsBuf.str+ienc;
+	sta = (ista == -1) ? (XMLCH*)NULL : RT->charsBuf.str+ista;
 
 	if (ver) {
 		if (strcmp(ver, "1.0")) return 0;
@@ -1798,106 +1502,8 @@ static int ParseXmlDecl(LPXMLPARSER parser, int skip, LPXMLSTRINGBUF sbuf)
 
 	if (!skip && HANDLER(xmlDecl)) {
 		if (HANDLER(xmlDecl)(parser->UserData, ver, enc, sta) == XML_ABORT)
-			return Er_(parser, ERR_XMLP_ABORT);
+			return Err(parser, ERR_XMLP_ABORT);
 	}
-	return 1;
-}
-
-/*===========================================================================
-  FUNCTION
-    TryXmlDecl
-  DESC
-    Checks the presence of XMLDecl
-  PARAMS
-    parser      this
-    charBytes   char size detected from bom (2 or 4). EncodingDecl is mandatory
-                when charBytes is specified.
-    skip        for ParseXmlDecl call
-  RETURNS
-    0 failure
-    1 success
-  NOTES
-    Called from DetectEncoding. If charBytes is specified, we have
-    to turn unicode xmldecl into ascii buffer before ParseXMLDecl.
-    This allows us to detect several encodings without boms as long as
-    there is LE of BE specified or course. See XML spec appendix F.
-    Assumes bytesavail contains whole XMLDecl.
-===========================================================================*/
-static int TryXmlDecl(LPXMLPARSER parser, int charBytes, int skip)
-{	
-	int ret, declBytes;
-	XMLSTRINGBUF sbuf;
-
-	if (!charBytes) {
-		ret = PEEKINPUT(NULL, 6);
-		if (EINPUT(ret)) return 0;
-		if (ret || 
-			PREADER->buf[0]!='<' || PREADER->buf[1]!='?' || 
-			PREADER->buf[2]!='x' || PREADER->buf[3]!='m' ||
-			PREADER->buf[4]!='l' || !isspace(PREADER->buf[5])) 
-			return 1;
-		declBytes = 0;
-	}
-	else {
-		XMLCH *in, *out;
-		UINT32 c;
-		
-		if (charBytes == 2) {
-			ret = (PREADERDATA->lEndian) ? /* UCS-2 or UTF-16 */
-				PEEKINPUT("<\0?\0x\0m\0l\0", 10) :
-				PEEKINPUT("\0<\0?\0x\0m\0l", 10);
-		}
-		else { /* charBytes == 4, UCS-4 or UTF-32 */
-			ret = (PREADERDATA->lEndian) ?
-				PEEKINPUT("<\0\0\0?\0\0\0x\0\0\0m\0\0\0l\0\0\0", 20) :
-				PEEKINPUT("\0\0\0<\0\0\0?\0\0\0x\0\0\0m\0\0\0l", 20);
-		}
-
-		if (EINPUT(ret)) return 0;
-		if (ret) return Er_(parser, ERR_XMLP_EXPECTED_TOKEN, "EncodingDecl");
-			
-		in = out = PREADER->buf;
-	
-		while (1) {
-			if (charBytes == 2) {
-				c = (PREADERDATA->lEndian ?
-					in[0] + (in[1] << 8) : (in[0] << 8) + in[1]);
-			}
-			else { /* charBytes == 4 */
-				c = (PREADERDATA->lEndian ?
-					in[0] + (in[1] << 8) + (in[2] << 16) + (in[3] << 24) :
-					(in[0] << 24) + (in[1] << 16) + (in[2] << 8) + in[3]);
-			}
-			*out++ = (char)c;	
-			in+=charBytes;
-			if (c == 62) break;
-			if ((in - PREADER->buf >= PREADER->bytesavail) || c > 127)
-				return Er_(parser, ERR_XMLP_INVALID_DECL, "XML");				
-		}						
-
-		declBytes = in - PREADER->buf;
-	}
-	
-	if (!XMLStringbuf_Init(&sbuf, RT090->strPool->itemSize, 0))
-		return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-	
-	ret = ParseXmlDecl(parser, skip, &sbuf);
-	XMLStringbuf_Free(&sbuf);
-	if (!ret) {		
-		if (!parser->ErrorCode)
-			Er_(parser, ERR_XMLP_INVALID_DECL, "XML");
-		return 0;
-	}
-				
-	if (declBytes) PREADER->pos = declBytes;
-	
-	if (PREADER->pos) { /* skip xml declaration */
-		if (EINPUT(BufferedIStream_ResetBuf(PREADER, PREADER->pos)))
-			return 0;
-	}
-	
-	if (charBytes && !PREADER->encode)
-		return Er_(parser, ERR_XMLP_EXPECTED_TOKEN, "EncodingDecl");
 	return 1;
 }
 
@@ -1905,105 +1511,59 @@ static int TryXmlDecl(LPXMLPARSER parser, int charBytes, int skip)
   FUNCTION
     DetectEncoding
   DESC
-    Detects document encoding and xmldecl/textdecl
+    Detects document encoding and parses xml declaration
   PARAMS
-    parser           this
-    skip             TRUE this is external entity/DTD
-                     FALSE this is main document entity (report xmldecl)
+    parser              this
+    skip                for ParseXmlDecl call
+    defaultEncoding     encode handler when neither a BOM nor the xml
+                        declaration sets one
   RETURNS
     0 failure
     1 success
 ===========================================================================*/
-static int DetectEncoding(LPXMLPARSER parser, int skip)
+static int DetectEncoding(LPXMLPARSER parser, int skip, LPFNENCODE defaultEncoding) // FUNCTION: SHH 0x10cc2860 static DetectEncoding
 {
-	int charBytes = 0; /* 2 or 4 means XMLDecl must be found */
-	int ret = PEEKINPUT((const XMLCH*)NULL, 4);
-	if (EINPUT(ret)) return 0;
-	
-	if (!ret) {
-		XMLCH *e = NULL;
-		XMLCH *b = PREADER->buf;
+	int ret = PEEKINPUT((const BYTE*)NULL, 4);
 
-		if (b[0]==0xEF && b[1]==0xBB && b[2]==0xBF) {	
-			/* UTF-8 bom must be skipped: */			
+	if (!ret) {
+		if (PREADER->buf[0]==0xEF && PREADER->buf[1]==0xBB && PREADER->buf[2]==0xBF) {
+			/* UTF-8 bom must be skipped: */
+			if (!PREADER->encode) PREADER->encode = Utf8Validator;
 			if (EINPUT(BufferedIStream_ResetBuf(PREADER, 3))) return 0;
 		}
-		else if (b[0]==0xFF && b[1]==0xFE && b[2]==0x00 && b[3]==0x00) {
-			PREADERDATA->lEndian = 1;		
-			e = "UCS-4";
-		}
-		else if (b[0]==0x00 && b[1]==0x00 && b[2]==0xFE && b[3]==0xFF)
-			e = "UCS-4";
-		else if (b[0]==0xFF && b[1]==0xFE) {
-			PREADERDATA->lEndian = 1;
-			e = "UTF-16";
-		}
-		else if (b[0]==0xFE && b[1]==0xFF)
-			e = "UTF-16";
-		else if (b[0]==0x3C && b[1]==0x00 && b[2]==0x00 && b[3]==0x00) {
-			PREADERDATA->lEndian = 1;
-			charBytes = 4;
-		}
-		else if (b[0]==0x00 && b[1]==0x00 && b[2]==0x00 && b[3]==0x3C)		
-			charBytes = 4;
-		else if (b[0]==0x3C && b[1]==0x00) {
-			PREADERDATA->lEndian = 1;
-			charBytes = 2;
-		}
-		else if (b[0]==0x00 && b[1]==0x3C)		
-			charBytes = 2;
-		
-		if (e && !PREADER->encode) {
-			/* bom specified encoding, set it and encode buffer: */
-			if (!SetEncoding(parser, e)) return 0;
-			if ((ret = BufferedIStream_EncodeBuffer(PREADER, 0))) {
-				SetReaderFatal(parser, ret);
-				return 0;
-			}	
-		}
-
-		ret = TryXmlDecl(parser, ((PREADER->encode) ? 0 : charBytes), skip);
-		if (!ret) return 0;
+		else if (!PREADER->buf[0] || PREADER->buf[0]==0xFE || PREADER->buf[0]==0xFF)
+			return Err(parser, ERR_XMLP_UNSUP_ENCODING, "UNKNOWN");
 	}
+	if (EINPUT(ret)) return 0;
 
-	/* set default encoding if there wasn't any specified: */
-	if (!PREADER->encode) PREADER->encode = Utf8Validator;
-
-	/* encode buffer if it isn't already encoded: */
-	if (!PREADER->ubuf) {
-		if ((ret = BufferedIStream_EncodeBuffer(PREADER, 0))) {
-			SetReaderFatal(parser, ret);
+	ret = PEEKINPUT("<?xml", 5);
+	if (!ret) {
+		if (!ParseXmlDecl(parser, skip)) {
+			if (!parser->ErrorCode) Err(parser, ERR_XMLP_INVALID_DECL, TOK_XML);
 			return 0;
 		}
+		if (!XMLStringbuf_SetLength(&RT->charsBuf, 0))
+			return Err(parser, ERR_XMLP_MEMORY_ALLOC);
+	}
+	if (EINPUT(ret)) return 0;
+
+	/* set default encoding if there wasn't any specified: */
+	if (!PREADER->encode) PREADER->encode = defaultEncoding;
+
+	/* drop the bytes parsed so far and encode the rest of the buffer: */
+	if (PREADER->pos) {
+		if (EINPUT(BufferedIStream_ResetBuf(PREADER, PREADER->pos))) return 0;
+	}
+	if ((ret = BufferedIStream_EncodeBuffer(PREADER, 0))) {
+		SetReaderFatal(parser, ret);
+		return 0;
 	}
 	return 1;
 }
 
-#ifndef HAS_STRICMP
-int stricmp(const char *s1, const char *s2)
+static XMLCH *memdup(XMLCH *buf, int len) // FUNCTION: SHH 0x10cc6750 static memdup
 {
-    char c1, c2;
-    while(1)
-    {
-		c1 = toupper(*s1++);
-		c2 = toupper(*s2++);
-		if(c1 == 0 && c2 == 0)
-			return 0;
-		if(c1 == 0)
-			return -1;
-		if(c2 == 0)
-			return 1;
-		if(c1 < c2)
-			return -1;
-		if(c1 > c2)
-			return 1;
-    }
-}
-#endif /* HAS_STRICMP */
-
-unsigned char* xmlMemdup(unsigned char* buf, int len)
-{
-	unsigned char *d = (unsigned char*)StdMalloc(len*sizeof(unsigned char));
+	XMLCH *d = (XMLCH*)StdMalloc(len*sizeof(XMLCH));
 	if (d) memcpy(d, buf, len);
 	return d;
 }
@@ -2016,8 +1576,8 @@ unsigned char* xmlMemdup(unsigned char* buf, int len)
   TODO
     endPrefixMapping handler must be implemented here...
 =================================c==========================================*/
-static int DestroyUriTableProc(char *key, void *data, void *userdata)
-{	
+static int DestroyUriTableProc(char *key, void *data, void *userdata) // FUNCTION: SHH 0x10cc44d0 static DestroyUriTableProc
+{
 	char *d = (char*)data;
 	XMLHTable_Remove((LPXMLHTABLE)userdata, key);
 	if (d) StdFree(--d);
@@ -2039,8 +1599,8 @@ static int DestroyUriTableProc(char *key, void *data, void *userdata)
     this uri is declared in this element or copied from previous scope.
     see CopyUriTableProc. Have to be careful with this hack...
 ===========================================================================*/
-static XMLCH* prepUri(XMLCH *uri, int declHere)
-{	
+static XMLCH* prepUri(XMLCH *uri, int declHere) // FUNCTION: SHH 0x10cc6790 static prepUri
+{
 	int len = strlen(uri);
 	XMLCH *dup = (XMLCH*)StdMalloc((len + 2) * sizeof(XMLCH));
 	if (!dup) return (XMLCH*)NULL;
@@ -2055,7 +1615,7 @@ static XMLCH* prepUri(XMLCH *uri, int declHere)
   DESC
     enumeration callback for copying nsScope hashtable.
 ===========================================================================*/
-static int CopyUriTableProc(char *key, void *data, void *userdata)
+static int CopyUriTableProc(char *key, void *data, void *userdata) // FUNCTION: SHH 0x10cc6820 static CopyUriTableProc
 {
 	XMLCH *dup = prepUri((XMLCH*)data, 0);
 	if (!dup) return 1;
@@ -2231,17 +1791,11 @@ XMLCH XMLAPI *XMLParser_GetPrefixMapping(LPXMLPARSER parser, const XMLCH *prefix
 		(XMLCH*)XMLHTable_Lookup(RT->nsScope, (XMLCH*)prefix);	
 }
 
-LPXMLENTITY XMLAPI XMLParser_GetCurrentEntity(LPXMLPARSER parser) 
-{
-	if (!parser || !PREADERDATA || !PREADERDATA->curEnt) return NULL;
-	return (!RT090->iCurPE) ? PREADERDATA->curEnt :
-		XMLVector_Get(RT->entities, RT090->iCurPE-1);
-}
 
 XMLCH XMLAPI *XMLParser_GetSystemID(LPXMLPARSER parser) // FUNCTION: SHH 0x10cc2330
 {
 #ifdef DTD_SUPPORT
-	return (PREADER == RT->refReader) ? (XMLCH*)NULL : RT090->systemID;
+	return (PREADER == RT->refReader) ? (XMLCH*)NULL : RT->systemID;
 #else
 	return (XMLCH*)NULL;
 #endif
@@ -2250,7 +1804,7 @@ XMLCH XMLAPI *XMLParser_GetSystemID(LPXMLPARSER parser) // FUNCTION: SHH 0x10cc2
 XMLCH XMLAPI *XMLParser_GetPublicID(LPXMLPARSER parser) // FUNCTION: SHH 0x10cc2340
 {
 #ifdef DTD_SUPPORT
-	return (PREADER == RT->refReader) ? (XMLCH*)NULL : RT090->publicID;
+	return (PREADER == RT->refReader) ? (XMLCH*)NULL : RT->publicID;
 #else
 	return (XMLCH*)NULL;
 #endif
@@ -2268,20 +1822,6 @@ int XMLAPI XMLParser_GetCurrentColumn(LPXMLPARSER parser) // FUNCTION: SHH 0x10c
 	return ((!parser || !PREADER->bytesavail) ? -1 : PREADERDATA->col+1);
 }
 
-LPXMLENTITY XMLAPI XMLParser_SetExternalSubset(LPXMLPARSER parser, 
-					const XMLCH *publicID, const XMLCH *systemID)
-{		
-	RT090->userSubset.type = XML_ENTITY_DOCTYPE;
-	RT090->userSubset.publicID = (XMLCH*)publicID;
-	RT090->userSubset.systemID = (XMLCH*)systemID;
-	return &RT090->userSubset;
-}
-
-XMLCH XMLAPI *XMLParser_GetVersionString()
-{	
-	return PARSIFAL_VERSION;
-}
-
 /*===========================================================================
   FUNCTION
     XMLParser_Parse
@@ -2294,76 +1834,60 @@ XMLCH XMLAPI *XMLParser_GetVersionString()
      0 failure (parser->ErrorCode was set)
      1 success
 ===========================================================================*/
-// STUB, open: the studio's parser body differs from 0.9.0 (873 bytes here against a retail gap of 17559; 0.5% score)
-int XMLAPI XMLParser_Parse(LPXMLPARSER parser, LPFNINPUTSRC inputSrc, // STUB: SHH 0x10cc23d0
+int XMLAPI XMLParser_Parse(LPXMLPARSER parser, LPFNINPUTSRC inputSrc, // FUNCTION: SHH 0x10cc23d0
 						   void *inputData, const XMLCH *encoding)
-{	
-	int started = 0;
-	
-	InitEntityReader(parser, PREADER, BIS_DEFAULT_BLOCKSIZE, 
-		PREADERDATA, 0, NULL, 0);
+{
+	LPXMLRUNTIMETAG pTag;
+	LPXMLRUNTIMEATT pAtt;
+
+	BufferedIStream_Init(PREADER, BIS_DEFAULT_BLOCKSIZE);
 	PREADER->inputsrc = inputSrc;
 	PREADER->inputData = inputData;
+	PREADERDATA->line = PREADERDATA->col = PREADERDATA->noPos = 0;
+	PREADERDATA->ubufsize = PREADERDATA->stackLevel = 0;
+	PREADERDATA->parser = parser;
+	PREADERDATA->curEnt = (LPXMLENTITY)NULL;
 	RT->refReader = PREADER; /* save ref to main reader */
 	RT->nsScope = (LPXMLHTABLE)NULL;
-	RT090->cpNames = NULL;
-	RT090->cpNodesPool = NULL;
-	RT090->doctypeParsed = 0; RT090->nameStart = nameStartAscii; if (!RT090->strPool) RT090->strPool = XMLPool_Create(128, 8);
+	RT->doctypeName = (XMLCH*)NULL;
 
 	SAFE_FREESTR(parser->DocumentElement);
 	if (*parser->ErrorString) *parser->ErrorString = '\0';
 	parser->ErrorCode = parser->ErrorLine = parser->ErrorColumn = 0;
-	
-	if (encoding && !SetEncoding(parser, (XMLCH*)encoding)) return 0;
 
-	if (DetectEncoding(parser, 0)) {
-		started = 1;
-		if (HANDLER(startDocument)) {
-			if (HANDLER(startDocument)(parser->UserData) == XML_ABORT) {
-				BufferedIStream_Free(PREADER);
-				return Er_(parser, ERR_XMLP_ABORT);
-			}
+	if (encoding && !SetEncoding(parser, (XMLCH*)encoding))
+		return (parser->ErrorCode == 0);
+
+	if (HANDLER(startDocument)) {
+		if (HANDLER(startDocument)(parser->UserData) == XML_ABORT) {
+			Err(parser, ERR_XMLP_ABORT);
+			return (parser->ErrorCode == 0);
 		}
-		ParseInput(parser);
 	}
 
+	if (DetectEncoding(parser, 0, Utf8Validator))
+		ParseInput(parser);
+
 	while(RT->tagstack->length) {
-		LPXMLRUNTIMETAG pTag = STACK_PEEK(RT->tagstack);
-		if (!parser->ErrorCode) Er_(parser, ERR_XMLP_UNCLOSED_TAG, pTag->qname);
+		pTag = STACK_PEEK(RT->tagstack);
+		if (!parser->ErrorCode) Err(parser, ERR_XMLP_UNCLOSED_TAG, pTag->qname);
 		XMLStringbuf_Free(&pTag->nameBuf); /* frees localName too */
-		if (pTag->Scope!=NULL)
+		if (pTag->Scope!=NULL) {
 			XMLHTable_Destroy(pTag->Scope, DestroyUriTableProc, 1);
+			StdFree(pTag->Scope);
+		}
 		STACK_REMOVE(RT->tagstack);
 	}
 
 	if (parser->ErrorCode) {
-		LPXMLRUNTIMEATT pEnd, pAtt;
 		CLEANUP_ATTS;
 		XMLStringbuf_SetLength(&RT->charsBuf, 0);
-		if (RT090->nameStart != nameStartAscii) RT090->nameStart = nameStartAscii;
 	}
 	else if (!parser->DocumentElement)
-		Er_(parser, ERR_XMLP_EXPECTED_TOKEN, "document element");
-	
-	if (started && HANDLER(endDocument)) /* fire endDoc even there's an error */
+		Err(parser, ERR_XMLP_EXPECTED_TOKEN, "document element");
+	else if (HANDLER(endDocument))
 		HANDLER(endDocument)(parser->UserData);
 
-#ifdef DTD_SUPPORT
-	if (RT->entities->length) {
-		LPXMLENTITY e, pEnd;
-		pEnd = (LPXMLENTITY)_XMLVector_GetIterP(RT->entities, e);
-		for (; e!=pEnd; e++) {
-			XMLHTable_Remove(RT->entitiesTable, e->name);
-			StdFree(e->name);
-		}
-		_XMLVector_RemoveAll(RT->entities);
-	}
-
-	if (RT090->declAttTable) {
-		XMLHTable_Destroy(RT090->declAttTable, DestroyDeclAttTableProc, 1);
-		RT090->declAttTable = (LPXMLHTABLE)NULL;
-	}
-#endif	 
 	BufferedIStream_Free(PREADER); /* doesn't free the parser->reader itself,
 		only buffers */
 	return (parser->ErrorCode == 0);
@@ -2377,1438 +1901,32 @@ int XMLAPI XMLParser_Parse(LPXMLPARSER parser, LPFNINPUTSRC inputSrc, // STUB: S
   PARAMS
     parser          this
 ===========================================================================*/
-static void ParseInput(LPXMLPARSER parser)
+static void ParseInput(LPXMLPARSER parser) // FUNCTION: SHH 0x10cc4510 static ParseInput
 {
-	while (ParseContent(parser)) {	
-		switch(TrieRaw(parser, TRxmlTok)) {
-			case -1: 
-				if (!ParseStartTag(parser)) return; 
-				break;
-			case 1:
-				if (!ParseCData(parser)) return; 
-				break;
-			case 2:
-				if (!ParsePI(parser, 0)) return; 
-				break;
-			case 3:
-				if (!ParseComment(parser, 0)) return; 
-				break;
-			case 4: 
-				if (!ParseEndTag(parser)) return; 
-				break;
-			case 5: 
-				if (!ParseDoctypeDecl(parser)) return; 
-				break;
-			default: return;
+	int ret;
+
+	while (ParseContent(parser)) {
+		if (!(ret = PEEKINPUT("![CDATA[", 8))) {
+			if (!ParseCData(parser)) return;
 		}
+		else if (EINPUT(ret)) return;
+		else if (!(ret = PEEKINPUT("?", 1))) {
+			if (!ParsePI(parser, 0)) return;
+		}
+		else if (EINPUT(ret)) return;
+		else if (!(ret = PEEKINPUT("!--", 3))) {
+			if (!ParseComment(parser, 0)) return;
+		}
+		else if (EINPUT(ret)) return;
+		else if (!(ret = PEEKINPUT("/", 1))) {
+			if (!ParseEndTag(parser)) return;
+		}
+		else if (EINPUT(ret)) return;
+		else if (!RT->doctypeName && !(ret = PEEKINPUT("!DOCTYPE", 8))) {
+			/* DTDs aren't supported */
+			if (!ErrP(parser, ERR_XMLP_INVALID_TOKEN, 1)) return;
+		}
+		else if (EINPUT(ret)) return;
+		else if (!(ret = ParseStartTag(parser))) return;
 	}
 }
-
-/*===========================================================================
-  FUNCTION
-    ParseDoctypeDecl
-  DESC
-    Parses doctype declaration tag
-  RETURNS
-    0 failure
-    1 success
-  NOTES
-    Calls resolveEntityHandler to get inputsrc for parsing external DTD
-    (entity type XML_ENTITY_DOCTYPE). Internal subset is always parsed first.
-===========================================================================*/
-static int ParseDoctypeDecl(LPXMLPARSER parser)
-{	
-	int iSubset, l, namelen, prefixlen, endChars;
-	int iPublicID, iSystemID;
-	XMLSTRINGBUF sbuf;
-	XMLENTITY ent;
-	iSubset = ent.type = 0;
-	iPublicID = iSystemID = -1;
-	
-	if (parser->DocumentElement || RT090->doctypeParsed)
-		return ErP_(parser, ERR_XMLP_INVALID_TOKEN, 9);
-	
-	RT090->doctypeParsed = 1;
-	if (!REQUIRE_WS(l)) return 0;
-	endChars = 2;
-	l = ParseNameTok(parser, &namelen, &prefixlen, ">[", &endChars);
-	if (l == -1) return 0; /* error is set */
-	
-	XMLStringbuf_Init(&sbuf, 128, 0);
-	ent.name = XMLStringbuf_Append(&sbuf, PREADER->buf+l, namelen+1);
-	if (!ent.name) {
-		Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-		goto ExitErr;
-	}
-	ent.name[namelen] = '\0';
-
-	if (endChars == 1) /* allow <!DOCTYPE name> */
-		iSubset = 0;
-	else if (endChars == 2) { /* name was ended by [ (w/o any whitespace - this
-		is legal) */
-		iSubset = 1;
-	}
-	else { /* found whitespace, parse the rest: */
-		while (1) {
-			if (SkipWS(parser) == -1) goto ExitErr;
-			/* we don't have to test whitespace cos things
-			   like docnameSYSTEM "blahblah" will be illegal */
-			
-			if (CURCHAR == '>') {
-				IPOS(1);
-				break;
-			}
-			
-			if (CURCHAR == '[') {
-				iSubset = 1;
-				if (!ent.type) ent.type = XML_ENTITY_DOCTYPE;
-				IPOS(1); /* skip [ */
-				break;
-			}
-			
-			if (ent.type) goto ExitErr;
-			if (!ParseExternalID(parser, &sbuf,  &iPublicID, &iSystemID, 0)) goto ExitErr;
- 			ent.type = XML_ENTITY_DOCTYPE;
-		}
-	}
-
-	ent.publicID = (iPublicID == -1) ? (XMLCH*)NULL : sbuf.str+iPublicID;
-	ent.systemID = (iSystemID == -1) ? (XMLCH*)NULL : sbuf.str+iSystemID;
-
-	if (HANDLER(startDTD)) {
-		if (HANDLER(startDTD)(parser->UserData, ent.name,
-			ent.publicID, ent.systemID, iSubset) == XML_ABORT)
-			{
-				Er_(parser, ERR_XMLP_ABORT);
-				goto ExitErr;
-		}
-	}
-
-#ifdef DTD_SUPPORT
-	if (RT090->userSubset.systemID && 
-		!ResolveExternalDTD(parser, &RT090->userSubset)) goto ExitErr;
-	if (iSubset && !ParseDTD(parser, 0)) goto ExitErr;
-	if (ent.systemID && !ResolveExternalDTD(parser, &ent)) goto ExitErr;
-#else
-	if (iSubset) goto ExitErr;
-#endif
-
-	if (HANDLER(endDTD)) {
-		if (HANDLER(endDTD)(parser->UserData) == XML_ABORT) {
-			Er_(parser, ERR_XMLP_ABORT);
-			goto ExitErr;
-		}
-	}
-	
-	XMLStringbuf_Free(&sbuf);
-	return 1;
-ExitErr:
-	if (!parser->ErrorCode) Er_(parser, ERR_XMLP_INVALID_DECL, "doctype");
-	XMLStringbuf_Free(&sbuf);
-	return 0;
-}
-
-static int ParseExternalID(LPXMLPARSER parser, LPXMLSTRINGBUF sbuf,
-						   int *iPublicID, int *iSystemID, int allowPubidLit)
-{
-#ifdef DTD_SUPPORT
-	int i = (RT090->dtd) ? TrieTok(parser, TRexternalID, 0) :
-		TrieRaw(parser, TRexternalID);
-#else
-	int i = TrieRaw(parser, TRexternalID);
-#endif
-	
-	switch(i) {
-		case -1: return Er_(parser, ERR_XMLP_EXPECTED_TOKEN, 
-					 "PUBLIC or SYSTEM");
-		case 1:
-			if (!REQUIRE_WS(i)) return 0;
-			*iPublicID = sbuf->len;
-			if (RT090->dtd) RT090->dtd->inLiteral = 1;
-			if (!ParseString(parser, sbuf, NULL, 2, 0)) return 0;
-			if (allowPubidLit) {
-				if ((i = SkipWS(parser)) == -1) return 0;
-				if (!ISQUOTE(CURCHAR)) return 1;
-				if (!i) return ErP_(parser, ERR_XMLP_WS_REQUIRED, 0);
-			}
-			else {
-				if (!REQUIRE_WS(i)) return 0;
-			}
-			sbuf->len++;
-			break;
-		case 2:
-			if (!REQUIRE_WS(i)) return 0;
-			break;		
-		default: return 0;
-	}
-	*iSystemID = sbuf->len;
-	if (RT090->dtd) RT090->dtd->inLiteral = 1;
-	if (!ParseString(parser, sbuf, NULL, 2, 0)) return 0;
-	return 1;
-}
-
-#ifdef DTD_SUPPORT
-
-/* Get inputsrc for external DTD: */
-static int ResolveExternalDTD(LPXMLPARSER parser, LPXMLENTITY e)
-{
-	BUFFEREDISTREAM dtdReader;
-
-	if (HANDLER(resolveEntity)) {	
-		BISREADERDATA readerdata;
-		XMLCH *dtdEntName = "[dtd]";
-
-		InitEntityReader(parser, &dtdReader, BIS_DEFAULT_BLOCKSIZE,
-			&readerdata, 0, e, 0);
-		e->name = dtdEntName;
-		
-		if (HANDLER(startEntity)) {
-			if (HANDLER(startEntity)(parser->UserData, e) == XML_ABORT) {
-				Er_(parser, ERR_XMLP_ABORT);
-				goto ExitErr;
-			}
-		}
-
-		if (HANDLER(resolveEntity)(parser->UserData, e, &dtdReader) == XML_ABORT) {
-			Er_(parser, ERR_XMLP_ABORT);
-			goto ExitErr;
-		}
-		
-		if (dtdReader.inputData) {
-			if (!dtdReader.inputsrc)
-				dtdReader.inputsrc = RT->refReader->inputsrc;
-			PREADER = &dtdReader;
-		
-			if (DetectEncoding(parser, 1))
-				ParseDTD(parser, 1);
-
-			if (HANDLER(externalEntityParsed)) {
-				if (HANDLER(externalEntityParsed)(parser->UserData, e,
-					&dtdReader) == XML_ABORT)
-						Er_(parser, ERR_XMLP_ABORT);
-			}
-			if (PREADER != RT->refReader) PREADER = RT->refReader;
-			if (parser->ErrorCode) goto ExitErr;
-		}
-		if (HANDLER(endEntity)) {
-			if (HANDLER(endEntity)(parser->UserData, e) == XML_ABORT) {
-				Er_(parser, ERR_XMLP_ABORT);
-				goto ExitErr;
-			}
-		}		
-		BufferedIStream_Free(&dtdReader);
-	}
-	return 1;
-ExitErr:
-	if (PREADER != RT->refReader) PREADER = RT->refReader;
-	BufferedIStream_Free(&dtdReader);
-	return 0;
-}
-
-static int ParseUserSubset(LPXMLPARSER parser)
-{	
-	if (HANDLER(startDTD)) {
-		if (HANDLER(startDTD)(parser->UserData, parser->DocumentElement,
-			RT090->userSubset.publicID, RT090->userSubset.systemID, 0) == XML_ABORT)
-				return Er_(parser, ERR_XMLP_ABORT);			
-	}
-	if (!ResolveExternalDTD(parser, &RT090->userSubset)) return 0;
-	if (HANDLER(endDTD)) {
-		if (HANDLER(endDTD)(parser->UserData) == XML_ABORT)
-			return Er_(parser, ERR_XMLP_ABORT);	
-	}
-	return 1;
-}
-
-static int TrieTok(LPXMLPARSER parser, const struct trie *trie, int requireWS)
-{
-	int chSize, read, found;
-	XMLCH *c;
-
-	DTDTOK_START(0);
-	c = ReadCh(parser, &chSize);
-	read = chSize;
-	found = -1;
-
-	if (c && chSize == 1) {	
-		while(1) {
-			if (*c == trie->c) {		
-				trie = trie->n;
-				if (!trie->c) {				
-					found = (int)trie->n;
-					read = 0;
-					if (!trie->sib) break;
-					trie = trie->sib;
-				}		
-				c = ReadCh(parser, &chSize);
-				read += chSize;
-				if (!c || chSize > 1) break;
-			}
-			else {
-				if (!trie->sib) break;
-				trie = trie->sib;
-			}
-		}
-	}
-	if (parser->ErrorCode) return -2;
-	DTDTOK_END;
-	if (read) { DPOS(read); }
-	if (requireWS && found >= requireWS && !(REQUIRE_WS(requireWS))) 
-		return -2;
-	return found;
-}
-
-static int TryTok(LPXMLPARSER parser, XMLCH const *tok, int requireWS)
-{
-	int chSize, read=PREADER->pos;
-	XMLCH *c;
-	DTDTOK_START(0);
-	for (; *tok; tok++) {
-		if (!(c = ReadCh(parser, &chSize))) break;
-		if (chSize > 1) break;
-		if (*c != *tok) break;
-	}
-	DTDTOK_END;
-	if (!*tok) {
-		if (requireWS) {
-			if (!(REQUIRE_WS(requireWS))) return -2;
-		}
-		return 0; /* found */
-	}
-	if (parser->ErrorCode) return -2;
-	if ((read = PREADER->pos - read)) {
-		DPOS_LF(read);
-	}
-	return -1;
-}
-
-static int Require(LPXMLPARSER parser, XMLCH const *tok, int requireWS)
-{
-	if ((TryTok(parser, tok, requireWS)) < 0) {
-		if (!parser->ErrorCode) Er_(parser, ERR_XMLP_EXPECTED_TOKEN, tok);
-		return 0;
-	}
-	return 1;
-}
-
-static int ParseCondSect(LPXMLPARSER parser)
-{
-	int r, chSize;
-	XMLCH *c;
-	if (SkipWS(parser) == -1) return 0;
-	r = TryTok(parser, "IGNORE", 0);
-	if (r < -1) return 0;
-	if (!r) {
-		int startPos;
-		if (!RequireCh(parser, '[', 1)) return 0;
-		if (SkipWS(parser) == -1) return 0;
-		DTDTOK_START(0);
-		startPos = PREADER->pos+2;
-		r = 0;
-		while ((c = ReadCh(parser, &chSize))) {
-			if (*c == '>' && PREADER->pos > startPos) {
-				if (*(c-2) == ']' && *(c-1) == ']') {
-					if (!r--) break;
-				}
-			}
-			else if (*c == '[' && PREADER->pos > startPos) {
-				if (*(c-2) == '<' && *(c-1) == '!') r++;
-			}
-		}
-		DTDTOK_END;
-		return (c) ? 1 : Er_(parser, ERR_XMLP_EXPECTED_TOKEN, "]]>");
-	}
-	else {
-		if (!Require(parser, "INCLUDE", 0)) return 0;
-		if (!RequireCh(parser, '[', 1)) return 0;
-		RT090->dtd->inclSect++;
-		return 1;
-	}
-}
-
-static int ParseContentDTD(LPXMLPARSER parser, int isExternal)
-{
-	int chSize;
-	XMLCH *c;
-	if (PREADER->pos > 64) {
-		if (EINPUT(BufferedIStream_ResetBuf(PREADER, PREADER->pos))) return 0;
-	}
-	while((c = ReadCh(parser, &chSize))) {		
-		if (!isspace(*c)) {
-			if (*c == ']') {
-				if (!isExternal) {
-					if (!RequireCh(parser, '>', 1)) return 0;				
-				}
-				else if (RT090->dtd->inclSect) {
-					DPOS(1);
-					if (!Require(parser, "]]>", 0)) return 0;
-					RT090->dtd->inclSect--;
-					continue;
-				}
-				else ErP_(parser, ERR_XMLP_INVALID_TOKEN, 1);
-
-				c = (XMLCH*)NULL;
-				break;
-			}
-			else {
-				DPOS(chSize);
-				break;
-			}
-		}
-	}
-	if (parser->ErrorCode) return 0;
-	return (c != (XMLCH*)NULL);
-}
-
-/*===========================================================================
-  FUNCTION
-    ParseDTD
-  DESC
-    Main parsing loop for DTD 
-  RETURNS
-    0 failure
-    1 success
-===========================================================================*/
-static int ParseDTD(LPXMLPARSER parser, int isExternal)
-{	
-	struct tagDTD dtd;
-	LPXMLVECTOR *newAtts;
-
-	dtd.pePool =  XMLPool_Create(sizeof(BUFFEREDISTREAM), 4);
-	if (!dtd.pePool) return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-	dtd.peStack = XMLVector_Create(&dtd.peStack, 4, sizeof(LPBUFFEREDISTREAM));
-	if (!dtd.peStack) {
-		XMLPool_FreePool(dtd.pePool);
-		return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-	}
-	
-	XMLStringbuf_Init(&dtd.sbuf, 64, 0);
-	XMLStringbuf_Init(&dtd.att.nameBuf, 64, 0);
-	XMLStringbuf_Init(&dtd.att.valBuf, 64, 0);
-	dtd.refReader = PREADER;
-	dtd.expandPEs = 1;
-	dtd.inclSect = dtd.inLiteral = 0;
-	RT090->dtd = &dtd;
-
-	while (ParseContentDTD(parser, isExternal)) {
-		int t = TrieTok(parser, TRdtdTok, 4);
-		if (t == 1) {
-			dtd.expandPEs = 0;
-			if (!ParseComment(parser, isExternal)) break;
-			dtd.expandPEs = 1;
-		}
-		else if (t == 2 && isExternal) {
-			if (!ParseCondSect(parser)) break;
-		}
-		else if (t == 3) {
-			dtd.expandPEs = 0;
-			if (!ParsePI(parser, isExternal)) break;
-			dtd.expandPEs = 1;
-		}
-		else if (t == 4) {
-			if (!ParseEntityDecl(parser)) break;
-		}
-		else if (t == 5) {		
-			if (!ParseElementDecl(parser)) break;
-		}
-		else if (t == 6) {
-			if (!GetAttlistDecl(parser, &newAtts)) {
-				if (newAtts) DestroyDeclAttTableProc(NULL, newAtts, NULL);
-				if (!parser->ErrorCode)
-					Er_(parser, ERR_XMLP_INVALID_DECL, "ATTLIST");
-				break;
-			}
-		}
-		else if (t == 7) {
-			if (!ParseNotationDecl(parser)) break;
-		}
-		else {
-			if (!parser->ErrorCode) 
-				ErP_(parser, ERR_XMLP_INVALID_TOKEN, 0);
-			break;
-		}	
-	}
-	
-	if (parser->ErrorCode) {	
-		while (dtd.peStack->length) {
-			/* enumerate and free peStack: */
-			PREADER = (*((LPBUFFEREDISTREAM*)STACK_PEEK(RT090->dtd->peStack)));
-			if (PREADER->inputsrc == MemInputsrc) 
-				StdFree(PREADER->inputData);
-			else {
-				if (HANDLER(externalEntityParsed) && PREADER->inputData) {
-					PREADERDATA->curEnt = XMLParser_GetCurrentEntity(parser);
-					HANDLER(externalEntityParsed)(parser->UserData, 
-						PREADERDATA->curEnt, PREADER);
-				}
-			}
-			if (PREADERDATA) StdFree(PREADERDATA);
-			BufferedIStream_Free(PREADER);
-			STACK_REMOVE(dtd.peStack);
-		}
-		XMLStringbuf_SetLength(&RT->charsBuf, 0);
-		/* make sure we have the base reader if error occurred, other
-			entity readers must be cleaned up by now: */
-		PREADER = RT->refReader;
-	}
-	XMLStringbuf_Free(&dtd.sbuf);
-	XMLStringbuf_Free(&dtd.att.nameBuf);
-	XMLStringbuf_Free(&dtd.att.valBuf);
-	XMLPool_FreePool(dtd.pePool);
-	XMLVector_Free(dtd.peStack);
-	if (!PFLAG(XMLFLAG_REPORT_DTD_EXT)) {
-		if (RT090->cpNames) XMLHTable_Destroy(RT090->cpNames, NULL, 1);
-		if (RT090->cpNodesPool) XMLPool_FreePool(RT090->cpNodesPool);
-	}
-	RT090->dtd = NULL;
-	RT090->systemID = RT090->publicID = NULL;
-	return (parser->ErrorCode == 0);
-}
-
-/* note that sbuf len will include trailing \0 unlike *len */
-static int ParseNameDTD(LPXMLPARSER parser, int *len, int *prefixLen,
-						LPXMLSTRINGBUF sbuf, XMLCH *endChars, int cEndChars)
-{	
-	int r;
-	LPBUFFEREDISTREAM rTok = PREADER;
-	DTDTOK_START(1);
-	r = ParseNameTok(parser, len, prefixLen, endChars, &cEndChars);
-	if (r > -1) {
-		if (sbuf) {
-			int spos = sbuf->len;
-			if (!XMLStringbuf_Append(sbuf, rTok->buf+r, (*len)+1)) {
-				Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-				return -1;
-			}
-			sbuf->str[spos+*len] = '\0';
-			if (prefixLen && *prefixLen) {
-				spos = sbuf->len;
-				if (!XMLStringbuf_Append(sbuf, sbuf->str, sbuf->len)) {
-					Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-					return -1;
-				}
-				sbuf->str[spos+*prefixLen] = '\0';
-			}
-		}
-		DPOS_LF(1); 
-	}
-	DTDTOK_END;
-	return r;
-}
-
-/*
-[59] Enumeration ::= '(' S? Nmtoken (S? '|' S? Nmtoken)* S? ')'
-*/
-static int ParseEnumeration(LPXMLPARSER parser)
-{
-	int len;
-	RT090->nameStart = nameAscii;
-	if (!XMLStringbuf_AppendCh(&RT->charsBuf, '('))
-		return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-	if (SkipWS(parser) == -1) return 0;
-	if (ParseNameDTD(parser, &len, NULL, &RT->charsBuf, ")|", 2) == -1) 
-		return 0;
-	RT->charsBuf.len--;
-	if (SkipWS(parser) == -1) return 0;
-
-	while (CURCHAR!=')') {
-		if (!RequireCh(parser, '|', 1)) return 0;
-		if (!XMLStringbuf_AppendCh(&RT->charsBuf, '|'))
-			return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-		if (SkipWS(parser) == -1) return 0;
-		if (ParseNameDTD(parser, &len, NULL, &RT->charsBuf, ")|", 2) == -1) 
-			return 0;
-		RT->charsBuf.len--;
-		if (SkipWS(parser) == -1) return 0;
-	}
-	if (!XMLStringbuf_AppendCh(&RT->charsBuf, ')'))
-		return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-	if (!XMLStringbuf_ToString(&RT->charsBuf))
-		return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-	IPOS(1);
-	RT090->nameStart = nameStartAscii;
-	return 1;
-}
-
-static int ParseNotationDecl(LPXMLPARSER parser)
-{
-	int i, iPublicID, iSystemID;	
-	if (ParseNameDTD(parser, &i, NULL, &RT->charsBuf, NULL, 0) == -1) 
-		return 0;
-	iPublicID = iSystemID = -1;
-	if (SkipWS(parser) == -1) return 0;
-	if (!ParseExternalID(parser, &RT->charsBuf, &iPublicID, &iSystemID, 1)) return 0;
-	if (!RequireCh(parser, '>', 1)) return 0;
-	if (HANDLER(notationDecl)) {
-		if (HANDLER(notationDecl)(parser->UserData, RT->charsBuf.str,
-			(iPublicID == -1) ? NULL : RT->charsBuf.str+iPublicID,
-			(iSystemID == -1) ? NULL : RT->charsBuf.str+iSystemID)==XML_ABORT)
-				return Er_(parser, ERR_XMLP_ABORT);
-	}
-	XMLStringbuf_SetLength(&RT->charsBuf, 0);
-	return 1;
-}
-
-static XMLCP *CpNew(LPXMLPARSER parser) {
-	XMLCP *nn = XMLPool_Alloc(RT090->cpNodesPool);
-	if (nn) {
-		nn->children = nn->next = NULL;
-		nn->name = NULL;
-		nn->type = XMLCTYPE_CHOICE; /* note! */
-		nn->rep = '\0';
-	}
-	else Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-	return nn;
-}
-
-static XMLCP *CpNewChild(LPXMLPARSER parser, XMLCP *cp)
-{
-	XMLCP *nn = CpNew(parser);
-	if (nn) {
-		if (!cp->children) cp->children = nn;
-		else cp->next->next = nn;
-		cp->next = nn;
-	}
-	return nn;
-}
-
-static int ContentModel2ToString(LPXMLPARSER parser, XMLCP *cp)
-{
-	XMLCP *n;	 
-	
-	if (!XMLStringbuf_AppendCh(&RT->charsBuf, '('))
-		return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-
-	for(n=cp->children; n; n=n->next) {	
-		if (n->children) {
-			if (!ContentModel2ToString(parser, n)) return 0;
-		}
-		else {
-			if (!XMLStringbuf_Append(&RT->charsBuf, n->name, strlen(n->name)))
-				return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-			if (n->rep) {
-				if (!XMLStringbuf_AppendCh(&RT->charsBuf, n->rep))
-					return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-			}
-		}
-		if (n->next) {
-			if (!XMLStringbuf_AppendCh(&RT->charsBuf, 
-				(XMLCH)((cp->type == XMLCTYPE_CHOICE) ? '|' : ',')))
-				return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-		}
-	}
-	if (!XMLStringbuf_AppendCh(&RT->charsBuf, ')'))
-		return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-	if (cp->rep) {
-		if (!XMLStringbuf_AppendCh(&RT->charsBuf, cp->rep))
-			return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-	}
-	return 1;
-}
-
-static int ContentModelToString(LPXMLPARSER parser, XMLCP *cp)
-{
-	XMLCP *n;
-
-	switch(cp->type) {
-	case XMLCTYPE_EMPTY:
-		if (!XMLStringbuf_Append(&RT->charsBuf, "EMPTY", 5))
-			return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-	break;
-	case XMLCTYPE_ANY:
-		if (!XMLStringbuf_Append(&RT->charsBuf, "ANY", 3))
-			return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-	break;
-	case XMLCTYPE_MIXED:		
-		if (!XMLStringbuf_Append(&RT->charsBuf, "(#PCDATA", 8))
-			return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-		for(n=cp->children; n; n=n->next) {
-			if (!XMLStringbuf_AppendCh(&RT->charsBuf, '|'))
-				return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-			if (!XMLStringbuf_Append(&RT->charsBuf, n->name, strlen(n->name)))
-				return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-		}
-		if (!XMLStringbuf_AppendCh(&RT->charsBuf, ')'))
-			return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-		if (cp->rep) {
-			if (!XMLStringbuf_AppendCh(&RT->charsBuf, cp->rep))
-				return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-		}
-	break;
-	default: return ContentModel2ToString(parser, cp);
-	}
-	return 1;
-}
-
-/*
-[45] elementdecl ::= '<!ELEMENT' S Name S contentspec S? '>'
-[46] contentspec ::= 'EMPTY' | 'ANY' | Mixed | children
-*/
-static int ParseElementDecl(LPXMLPARSER parser)
-{	
-	int i;
-	XMLCP *m;
-	if (ParseNameDTD(parser, &i, NULL, &RT090->dtd->sbuf, NULL, 0) == -1) 
-		return 0;			
-	if (SkipWS(parser) == -1) return 0;
-	if (HANDLER(elementDecl)) {		
-		if (!RT090->cpNodesPool) {
-			RT090->cpNodesPool = XMLPool_Create(sizeof(XMLCP), 8);
-			if (!RT090->cpNodesPool) return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-			if (!RT090->cpNames) {
-				RT090->cpNames = XMLHTable_Create(RT090->cpNames, 255);
-				if (!RT090->cpNames) return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-			}
-		}
-		if (!(m = CpNew(parser))) return 0;	
-	}
-	else m = NULL;
-	
-	switch(TrieTok(parser, TRelTypes, 0)) {
-		case 1:
-			if (m) m->type = XMLCTYPE_EMPTY;
-			break;
-		case 2:
-			if (m) m->type = XMLCTYPE_ANY;
-			break;
-		case 3:
-			if (SkipWS(parser) == -1) return 0;
-			if (CURCHAR=='#') {
-				if (!ParseMixed(parser, m)) return 0;
-			}
-			else {
-				if (!ParseChildren(parser, m)) return 0;
-			}
-			break;
-		default: return (parser->ErrorCode) ? 0 : 
-			Er_(parser, ERR_XMLP_INVALID_DECL, "ELEMENT");
-	}
-	if (!RequireCh(parser, '>', 1)) return 0;
-	if (m) {
-		if (PFLAG(XMLFLAG_REPORT_DTD_EXT)) {
-			XMLCH *n = XMLHTable_Insert(RT090->cpNames, RT090->dtd->sbuf.str, parser->ErrorString);
-			if (n != parser->ErrorString) return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-			m->name = RT090->cpNames->bucket;
-			n = RT090->cpNames->bucket->key;
-			if (HANDLER(elementDecl)(parser->UserData, n, m)==XML_ABORT)
-				return Er_(parser, ERR_XMLP_ABORT);
-		}
-		else {
-			XMLStringbuf_SetLength(&RT->charsBuf, 0);
-			if (!ContentModelToString(parser, m)) return 0;
-			if (!XMLStringbuf_ToString(&RT->charsBuf))
-				return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-			if (RT090->cpNodesPool->blocksAllocated > 23) {
-				/* better destroy the pool before it grows too big. 
-				   (block size is about 168 bytes) */			   
-				XMLPool_FreePool(RT090->cpNodesPool);
-				RT090->cpNodesPool = NULL;
-			}
-			if (HANDLER(elementDecl)(parser->UserData, 
-				RT090->dtd->sbuf.str, RT->charsBuf.str)==XML_ABORT)
-					return Er_(parser, ERR_XMLP_ABORT);
-		}
-		
-	}
-	XMLStringbuf_SetLength(&RT090->dtd->sbuf, 0);
-	XMLStringbuf_SetLength(&RT->charsBuf, 0);
-	return 1;
-}
-
-/*
-[47] children    ::= (choice | seq) ('?' | '*' | '+')? 
-[48] cp          ::= (Name | choice | seq) ('?' | '*' | '+')?       
-[49] choice      ::= '(' S? cp ( S? '|' S? cp )+ S? ')'
-[50] seq         ::= '(' S? cp ( S? ',' S? cp )* S? ')'
-*/
-static int ParseChildren(LPXMLPARSER parser, XMLCP *cp)
-{	
-	XMLCH sep[2] = {'\0','\0'};
-	if (parser->ErrorCode) return 0;
-	if (SkipWS(parser) == -1) return 0;
-	if (!ParseCp(parser, cp)) return 0;
-	if (SkipWS(parser) == -1) return 0;
-
-	if(CURCHAR==')') {
-		if (cp) cp->next = NULL;
-		IPOS(1);
-		if (SkipWS(parser)) return (parser->ErrorCode) ? 0 : 1;
-		if (CURCHAR=='?'||CURCHAR=='*'||CURCHAR=='+') {
-			if (cp) cp->rep = CURCHAR;
-			IPOS(1);
-		}
-		return 1;
-	}
-	else if (CURCHAR=='|'||CURCHAR==',') {
-		sep[0] = CURCHAR;
-		IPOS(1);
-	}
-	else return ErP_(parser, ERR_XMLP_INVALID_TOKEN, 0);
-	
-	while(1) {
-		if (SkipWS(parser) == -1) return 0;
-		
-		if (!ParseCp(parser, cp)) return 0;
-		if (SkipWS(parser) == -1) return 0;
-		if(CURCHAR==')') {
-			if (cp) cp->next = NULL;
-			IPOS(1);
-			break;
-		}
-		else if (CURCHAR!=sep[0])
-			return Er_(parser, ERR_XMLP_EXPECTED_TOKEN, sep);
-		else {	
-			IPOS(1);
-		}
-	}
-	
-	if (cp && sep[0]==',') 
-		cp->type = XMLCTYPE_SEQ;
-	if (SkipWS(parser)) return (parser->ErrorCode) ? 0 : 1;
-	if (CURCHAR=='?'||CURCHAR=='*'||CURCHAR=='+') { /* no ws here */
-		if (cp) cp->rep = CURCHAR;
-		IPOS(1);
-	}	
-	return 1;
-}
-
-static int ParseCp(LPXMLPARSER parser, XMLCP *cp)
-{		
-	if (CURCHAR=='(') {
-		IPOS(1);
-		if (cp) {
-			cp = CpNewChild(parser, cp); /* this can be "useless" parenthesis */
-			if (!cp) return 0; 
-		}
-		if (!ParseChildren(parser, cp)) return 0;
-	}
-	else {
-		int l;
-		XMLStringbuf_SetLength(&RT->charsBuf, 0);
-		if (ParseNameDTD(parser, &l, NULL, (cp)?&RT->charsBuf:NULL, ")|,?*+", 6) == -1) 
-			return 0;
-		if (cp) {
-			cp->name = XMLHTable_Insert(RT090->cpNames, RT->charsBuf.str, parser->ErrorString);
-			if (cp->name != parser->ErrorString) return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-			cp = CpNewChild(parser, cp);
-			if (!cp) return 0;
-			cp->name = RT090->cpNames->bucket->key;
-			cp->type = XMLCTYPE_NAME;
-		}
-		if (CURCHAR=='?'||CURCHAR=='*'||CURCHAR=='+') {
-			if (cp) cp->rep = CURCHAR;
-			IPOS(1);
-		}
-	}
-	return 1;
-}
-
-/*
-[51] Mixed ::= '(' S? '#PCDATA' (S? '|' S? Name)* S? ')*' | '(' S? '#PCDATA' S? ')'
-*/
-static int ParseMixed(LPXMLPARSER parser, XMLCP *cp)
-{	
-	int n=0, r;
-	if (!Require(parser, "#PCDATA", 0)) return 0;
-	if (SkipWS(parser) == -1) return 0;
-	while (CURCHAR!=')') {
-		if (!RequireCh(parser, '|', 1)) return 0;
-		if (SkipWS(parser) == -1) return 0;
-		XMLStringbuf_SetLength(&RT->charsBuf, 0);
-		if (ParseNameDTD(parser, &n, NULL, (cp)?&RT->charsBuf:NULL, ")|", 2) == -1) 
-			return 0;
-		if (cp) {
-			XMLCP *c = CpNewChild(parser, cp);
-			if (!c) return 0;
-			c->name = XMLHTable_Insert(RT090->cpNames, RT->charsBuf.str, parser->ErrorString);
-			if (c->name != parser->ErrorString) return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-			c->name = RT090->cpNames->bucket->key;
-			c->type = XMLCTYPE_NAME;			
-		}
-		if (SkipWS(parser) == -1) return 0;
-	}
-	IPOS(1);
-	if ((r = SkipWS(parser)) == -1) return 0;
-	if (!r) {
-		if (CURCHAR=='*') {
-			IPOS(1);
-		}
-		else if (n) return Er_(parser, ERR_XMLP_EXPECTED_TOKEN, "*");		
-	}
-	if (cp) {
-		cp->type = XMLCTYPE_MIXED;
-		cp->next = NULL;
-		if (n) cp->rep = '*';
-	}
-	return 1;
-}
-
-static XMLCH *ReadPERefEnd(LPXMLPARSER parser, int *chSize)
-{	
-	if (RT090->context & XMLREADERCTX_PE_SPACE) {
-		/* return space: */
-		RT090->context &= ~XMLREADERCTX_PE_SPACE;
-		if (EINPUT(BufferedIStream_AppendBytes(PREADER, " ", 1))) 
-			return (XMLCH*)NULL;
-		*chSize = 1;
-		IPOS(1);
-		return PREADER->buf+PREADER->pos-1; 
-	}
-	else { /* this is inside literal i.e. RT090->dtd->inLiteral
-		   or after the XMLREADERCTX_PE_SPACE: */
-		PREADERDATA->curEnt = XMLParser_GetCurrentEntity(parser);
-		if (PREADERDATA->curEnt) PREADERDATA->curEnt->open = 0;
-
-		if (PREADER->inputsrc == MemInputsrc) 
-			StdFree(PREADER->inputData);
-		else {
-			if (HANDLER(externalEntityParsed)) {
-				if (HANDLER(externalEntityParsed)(parser->UserData, 
-					PREADERDATA->curEnt, PREADER) == XML_ABORT)
-						Er_(parser, ERR_XMLP_ABORT);
-			}
-		}
-		return RestoreReaderPeRef(parser, chSize);	
-	}
-}
-
-static XMLCH *RestoreReaderPeRef(LPXMLPARSER parser, int *chSize)
-{
-	StdFree(PREADERDATA);
-	BufferedIStream_Free(PREADER);
-	XMLPool_Free(RT090->dtd->pePool, PREADER);
-	STACK_REMOVE(RT090->dtd->peStack);		
-	PREADER = (RT090->dtd->peStack->length) ?
-		(*((LPBUFFEREDISTREAM*)STACK_PEEK(RT090->dtd->peStack))) : RT090->dtd->refReader; 
-	PREADERDATA->curEnt = XMLParser_GetCurrentEntity(parser);
-	if (PREADERDATA->curEnt && PREADERDATA->curEnt->systemID) {
-		RT090->systemID = PREADERDATA->curEnt->systemID;
-		RT090->publicID = PREADERDATA->curEnt->publicID;
-	}
-	return (parser->ErrorCode) ? (XMLCH*)NULL : ReadCh(parser, chSize);
-}
-
-static XMLCH *ReadPERefStart(LPXMLPARSER parser, int *chSize)
-{
-	int n, l, i=1;
-	XMLCH *s;
-	DTDTOK_START(0);
-	n = ParseNameTok(parser, &l, NULL, ";", &i);
-	DTDTOK_END;
-	if (n == -1) return (XMLCH*)NULL;
-
-	if (!l) {
-		/* S after %, must read S again for row increment etc. */
-		DPOS_LF(1);
-		return PREADER->buf+PREADER->pos-1; /* return % */
-	}
-	if (!i) {
-		ErP_(parser, ERR_XMLP_WS_NOT_ALLOWED, 1);
-		return (XMLCH*)NULL;
-	}
-
-	s = BUFTOSTR(PREADER->buf, n-1, n+l);
-	
-	if ((l = (int)XMLHTable_Lookup(RT->entitiesTable, s))) {
-
-		LPXMLENTITY e = XMLVector_Get(RT->entities, l-1);
-		LPBUFFEREDISTREAM *peReader;
-		LPBISREADERDATA readerdata;
-
-		if (e->open) {
-			Er_(parser, ERR_XMLP_RECURSIVE_ENTITY_REF, s);
-			return (XMLCH*)NULL;
-		}
-
-		peReader = STACK_PUSH(RT090->dtd->peStack, NULL);
-		if (!peReader) {
-			Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-			return (XMLCH*)NULL;
-		}
-		if (!(*peReader = XMLPool_Alloc(RT090->dtd->pePool))) {
-			Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-			return (XMLCH*)NULL;
-		}
-
-		readerdata = InitEntityReader(parser, *peReader, BIS_DEFAULT_BLOCKSIZE,
-			NULL, 0, e, l);
-		if (!readerdata) return (XMLCH*)NULL;
-		
-		if (e->type == XML_ENTITY_INT_PARAM) {
-			XMLMEMINPUTSRC *mementityinput = StdMalloc(sizeof(XMLMEMINPUTSRC));
-			if (mementityinput) {
-				XMLMEMINPUTSRC_INIT(mementityinput, e->value, e->len);
-				(*peReader)->inputData = mementityinput;
-				(*peReader)->inputsrc = MemInputsrc;
-			}
-			else Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-		}
-		else {
-			if (HANDLER(resolveEntity)) {
-				if (HANDLER(resolveEntity)(parser->UserData, e,
-					*peReader) == XML_ABORT) 
-						Er_(parser, ERR_XMLP_ABORT);
-				else {
-					if ((*peReader)->inputData) { 
-						if (!(*peReader)->inputsrc)
-							(*peReader)->inputsrc = RT->refReader->inputsrc;
-						DetectEncoding(parser, 1);
-					}
-					else { /* skipped */
-						return RestoreReaderPeRef(parser, chSize);
-					}
-				}
-			}
-			else {
-				return RestoreReaderPeRef(parser, chSize);
-			}
-		}
-		
-		if (!parser->ErrorCode) {
-			if (RT090->dtd->inLiteral) /* inside string literal */
-				return ReadCh(parser, chSize); 
-				
-			if (EINPUT(BufferedIStream_AppendBytes(PREADER, " ", 1))) 
-				return (XMLCH*)NULL;
-			RT090->context |= XMLREADERCTX_PE_SPACE;
-			IPOS(1);
-			return PREADER->buf;
-		}
-		return (XMLCH*)NULL;
-	}
-	/* not found: */
-	if (PFLAG(XMLFLAG_UNDEF_GENERAL_ENTITIES)) {
-		Er_(parser, ERR_XMLP_UNDEF_ENTITY, s);
-		return (XMLCH*)NULL;
-	}
-	if (!RT090->dtd->inLiteral && HANDLER(skippedEntity)) {
-		if (HANDLER(skippedEntity)(parser->UserData, s)==XML_ABORT) {
-			Er_(parser, ERR_XMLP_ABORT);
-			return (XMLCH*)NULL;
-		}
-	}
-	return ReadCh(parser, chSize);
-}
-
-static int GetAttlistDecl(LPXMLPARSER parser, LPXMLVECTOR **newAtts)
-{	
-	int i, unv;
-	XMLATTDECL dAtt; 
-	LPXMLVECTOR *oldAtts;
-	LPXMLRUNTIMEATT pAtt = &RT090->dtd->att; /* is used as temporary attribute 
-		object for ParseString and ParseIntEntityAtt */
-	*newAtts = NULL; /* if there will be newAtts hanging around
-	 on error return (0) it indicates that newAtts has been
-	 allocated but not yet inserted into hashtable; must
-	 call DestroyDeclAttTableProc(NULL, newAtts, NULL); at higher level */
-	if (ParseNameDTD(parser, &dAtt.nameLen, NULL, 
-		&RT090->dtd->sbuf, ">", 1) == -1) return 0;	
-	oldAtts = (RT090->declAttTable) ? 
-		XMLHTable_Lookup(RT090->declAttTable, RT090->dtd->sbuf.str) : NULL;	
-	if (SkipWS(parser) == -1) return 0;
-
-	while (CURCHAR!='>') {
-		dAtt.name = dAtt.value = NULL;
-		if (ParseNameDTD(parser, &dAtt.nameLen, &dAtt.prefixLen,
-			&pAtt->nameBuf, NULL, 0) == -1) return 0;
-		
-		if (SkipWS(parser) == -1) return 0;
-		if (CURCHAR == '(') {
-			dAtt.type = XMLATTDECL_TYPE_ENUMERATED;
-			IPOS(1);
-			if (!ParseEnumeration(parser)) return 0;
-			if (!REQUIRE_WS(i)) return 0;
-		}
-		else {
-			dAtt.type = TrieTok(parser, TRattType, 1);		
-			if (dAtt.type < 1) return 0;
-			if (dAtt.type == XMLATTDECL_TYPE_NOTATION) {
-				if (!RequireCh(parser, '(', 1)) return 0;
-				if (!ParseEnumeration(parser)) return 0;
-				if (!REQUIRE_WS(i)) return 0;
-			}
-		}
-			
-		dAtt.defaultDecl = 0;
-		if (CURCHAR == '#') {
-			dAtt.defaultDecl = TrieTok(parser, TRdefDecls, 0);
-			if (dAtt.defaultDecl < 1) return 0;
-			if ((i = SkipWS(parser)) == -1) return 0;
-			if (!i && CURCHAR!='>') return ErP_(parser, ERR_XMLP_WS_REQUIRED, 0);
-		}
-
-		if (dAtt.defaultDecl < XMLATTDECL_DEF_REQUIRED) {
-			pAtt->qname = pAtt->nameBuf.str; /* for ParseIntEntityAtt err handling */
-			RT090->dtd->inLiteral = 1;
-			if (!(dAtt.value = ParseString(parser, &pAtt->valBuf, pAtt,
-				(dAtt.type == XMLATTDECL_TYPE_CDATA) ? 1 : 2, 2))) return 0;		 
-		}
-		
-		unv = (dAtt.value || dAtt.type != XMLATTDECL_TYPE_CDATA); /* useful
-			for non-validating mode? */
-
-		if (unv || PFLAG(XMLFLAG_REPORT_DTD_EXT)) {
-			/* dAtt is stored into RT090->declAttTable if it attribute
-			  declaration contains default value OR its type is other
-			  than CDATA (in this case it's stored for normalization rules) 
-			  Changed for 0.9.0: RT090->declAttTable contains pointers to
-			  2 item array of LPXMLVECTOR, 1st one is for default attribute
-			  processing and normalization, 2nd is greated when
-			  XMLFLAG_REPORT_DTD_EXT is true - otherwise n[1] is NULL.
-			  Note that 1st vector length can be 0 when XMLFLAG_REPORT_DTD_EXT
-			  is set. See GetDefAtts and DestroyDeclAttTable.
-			*/
-			if (!oldAtts && !*newAtts) {
-				LPXMLVECTOR *n = StdMalloc(2*sizeof(LPXMLVECTOR));
-				if (!n) return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-				if (!XMLVector_Create(n, 2, sizeof(XMLATTDECL))) {
-					StdFree(n);
-					return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-				}
-				n[1] = NULL;
-				*newAtts = oldAtts = n;
-				if (PFLAG(XMLFLAG_REPORT_DTD_EXT)) {
-					if (!XMLVector_Create(n+1, 2, sizeof(XMLATTDECL)))
-					return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-				}
-				 
-			}
-			dAtt.valueLen = pAtt->valBuf.len;
-
-			dAtt.name = xmlMemdup(pAtt->nameBuf.str, pAtt->nameBuf.len);
-			if (!dAtt.name) return Er_(parser, ERR_XMLP_MEMORY_ALLOC);					
-			if (dAtt.value) {
-				dAtt.value = xmlMemdup(pAtt->valBuf.str, dAtt.valueLen+1);
-				if (!dAtt.value) {
-					StdFree(dAtt.name);
-					return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-				}
-			}
-		
-			/* note that we store possible duplicate declarations here too,
-			they won't have much effect in ParseAttributes though*/
-			if (unv && !XMLVector_Append(*oldAtts, &dAtt))
-				return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-			if (PFLAG(XMLFLAG_REPORT_DTD_EXT) && !XMLVector_Append(*(oldAtts+1), &dAtt))
-				return Er_(parser, ERR_XMLP_MEMORY_ALLOC);		
-		}
-
-		if (SkipWS(parser) == -1) return 0;
-		
-		if (HANDLER(attributeDecl)) {
-			if (HANDLER(attributeDecl)(parser->UserData, RT090->dtd->sbuf.str, pAtt->nameBuf.str, dAtt.type, 
-				((dAtt.type == XMLATTDECL_TYPE_ENUMERATED || 
-					dAtt.type == XMLATTDECL_TYPE_NOTATION) ? RT->charsBuf.str : NULL),
-					dAtt.defaultDecl, dAtt.value)==XML_ABORT)
-						return Er_(parser, ERR_XMLP_ABORT);
-		}
-
-		XMLStringbuf_SetLength(&pAtt->nameBuf, 0);
-		XMLStringbuf_SetLength(&pAtt->valBuf, 0);
-		if (dAtt.type == XMLATTDECL_TYPE_ENUMERATED ||
-			dAtt.type == XMLATTDECL_TYPE_NOTATION)
-			XMLStringbuf_SetLength(&RT->charsBuf, 0);
-	}
-
-	IPOS(1);
-	if (*newAtts) {
-		if (!RT090->declAttTable) {
-			RT090->declAttTable = XMLHTable_Create(RT090->declAttTable, 64);
-			if (!RT090->declAttTable) return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-		}
-		if (!XMLHTable_Insert(RT090->declAttTable, RT090->dtd->sbuf.str, *newAtts))
-			return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-	}
-	
-	XMLStringbuf_SetLength(&RT090->dtd->sbuf, 0);
-	XMLStringbuf_SetLength(&pAtt->nameBuf, 0);
-	XMLStringbuf_SetLength(&pAtt->valBuf, 0);
-	XMLStringbuf_SetLength(&RT->charsBuf, 0);
-	return 1;
-}
-
-/*===========================================================================
-  FUNCTION
-    DestroyDeclAttTableProc
-  DESC
-    enumeration callback for destroying DTD declared attributes hashtable
-  NOTE
-    This is also used for deallocating vector only when key and
-	userdata (hashtable pointer) params are NULL
-=================================c==========================================*/
-static int DestroyDeclAttTableProc(char *key, void *data, void *userdata)
-{	
-    LPXMLVECTOR *atts = (LPXMLVECTOR*)data;
-	LPXMLVECTOR v = (*(atts+1)) ? *(atts+1) : *atts;
-	LPXMLATTDECL a, pEnd;
-	pEnd = (LPXMLATTDECL)_XMLVector_GetIterP(v, a);
-	for (; a!=pEnd; a++) {
-		StdFree(a->name);
-		if (a->value) StdFree(a->value);
-	}
-	XMLVector_Free(v);
-	if (v != *atts) XMLVector_Free(*atts);
-	if (userdata) XMLHTable_Remove((LPXMLHTABLE)userdata, key);
-	StdFree(atts);
-	return 0;
-}
-
-static int GetEntityDecl(LPXMLPARSER parser, LPXMLENTITY e, LPXMLSTRINGBUF sbuf)
-{
-	int i, isParam, iPublicID, iSystemID, iNotation;
-	if ((i = TryTok(parser, "%", 1)) < -1) return 0;
-	isParam = (i == -1) ? 0 : 1;
-	if (isParam && !XMLStringbuf_AppendCh(sbuf, '%'))
-		return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-	if (ParseNameDTD(parser, &i, NULL, sbuf, NULL, 0) == -1) 
-		return 0;
-	if (SkipWS(parser) == -1) return 0;
-
-	if (ISQUOTE(CURCHAR)) {
-		e->type = (isParam) ? XML_ENTITY_INT_PARAM : XML_ENTITY_INT_GEN;
-		i = sbuf->len;
-		if (!ParseString(parser, sbuf, NULL, 0, 1)) return 0;
-		if (!RequireCh(parser, '>', 1)) return 0;
-		if (!(e->name = xmlMemdup(sbuf->str, sbuf->len+1)))
-			return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-		e->value = e->name+i;
-		e->len = sbuf->len-i;
-		return 1;
-	}
-	
-	iPublicID = iSystemID = iNotation = -1;
-	if (!ParseExternalID(parser, sbuf, &iPublicID, &iSystemID, 0)) return 0;
-	if ((i = SkipWS(parser)) == -1) return 0;
-
-	if (CURCHAR != '>') {
-		e->type = XML_ENTITY_UNPARSED;
-		if (isParam)
-			return Er_(parser, ERR_XMLP_EXPECTED_TOKEN, ">");
-
-		if (!i) return ErP_(parser, ERR_XMLP_WS_REQUIRED, 0);
-		if (!Require(parser, "NDATA", 1)) return 0;	
-		iNotation = ++sbuf->len;
-		i = ParseNameDTD(parser, &i, NULL, sbuf, ">", 1);
-		if (i == -1) return 0;
-		if (CURCHAR != '>' && !RequireCh(parser, '>', 1)) return 0;
-	}
-	else {
-		e->type = (isParam) ? XML_ENTITY_EXT_PARAM : XML_ENTITY_EXT_GEN;	
-	}
-	
-	IPOS(1);
-	if (!(e->name = xmlMemdup(sbuf->str, sbuf->len+1)))
-		return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-	
-	if (iPublicID != -1) e->publicID = e->name + iPublicID;
-	if (iSystemID != -1) e->systemID = e->name + iSystemID;
-	if (iNotation != -1) e->notation = e->name + iNotation;
-	return 1;
-}
-
-static int ParseEntityDecl(LPXMLPARSER parser)
-{	
-	XMLENTITY e;
-	e.type = e.len = e.open = 0;
-	e.name = e.notation = e.publicID = e.systemID = e.value = (XMLCH*)NULL;
-
-	if (!GetEntityDecl(parser, &e, &RT->charsBuf)) return 0;
-	XMLStringbuf_SetLength(&RT->charsBuf, 0);
-	
-	if (HANDLER(entityDecl)) {
-		if (HANDLER(entityDecl)(parser->UserData, &e)==XML_ABORT) {
-			if (e.name) StdFree(e.name);
-			return Er_(parser, ERR_XMLP_ABORT);
-		}
-	}
-
-	if (XMLHTable_Lookup(RT->entitiesTable, e.name)) {
-		if (e.name) StdFree(e.name);
-	}	
-	else {
-		/* append entity into RT->entities vector and
-		into RT->entitiesTable hashtable: */
-		if (!(XMLVector_Append(RT->entities, &e)))
-			return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-		if (!(XMLHTable_Insert(RT->entitiesTable, e.name,
-			(void*)RT->entities->length)))
-			return Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-	}
-	return 1;
-}
-
-/*===========================================================================
-  FUNCTION
-    ParseEntityContent
-  DESC
-    Prepares new reader and parses entity in content
-  PARAMS
-    parser      this
-    e           entity to be parsed
-  NOTES
-    Every parsed entity needs its own entityReader 'cos calls might be
-    recursive. There must also be tmpReader that saves PREADER and restores it
-    after ParseInput call.
-  TODO
-    Using/initializing XMLMEMINPUTSRC for internal entities isn't the
-    most robust approach but I guess perfomance hit isn't that devastating
-    unless document contains huge number of internal entities... One
-    approach might be "polymorphism" for ReadCh that it would also read
-    straight from e->value memory buffer.
-===========================================================================*/
-static void ParseEntityContent(LPXMLPARSER parser, LPXMLENTITY e)
-{
-	BUFFEREDISTREAM entityReader; /* these are */
-	BISREADERDATA readerdata; /* kept in local */
-	LPBUFFEREDISTREAM tmpReader = PREADER; /* stack while parsing entity */
-
-	if (parser->ErrorCode) return;
-
-	if (HANDLER(startEntity)) {
-		if (HANDLER(startEntity)(parser->UserData, e) == XML_ABORT) {
-			Er_(parser, ERR_XMLP_ABORT);
-			return;
-		}
-	}
-
-	InitEntityReader(parser, &entityReader, BIS_DEFAULT_BLOCKSIZE,
-		&readerdata, RT->tagstack->length, e, 0);
-
-	if (e->type == XML_ENTITY_INT_GEN) {
-		/* parse internal general entities from XMLMEMINPUTSRC: */
-		XMLMEMINPUTSRC mementityinput;
-		XML_CHARACTERS_HANDLER savedWShandler = HANDLER(ignorableWhitespace);
-
-		XMLMEMINPUTSRC_INIT(&mementityinput, e->value, e->len);
-		entityReader.inputData = &mementityinput;
-		entityReader.inputsrc = MemInputsrc;
-		/* savedWShandler is used here to allow whitespace only internal entities
-			like &#xD;&#xA; (CRLF) to be reported as content */
-		HANDLER(ignorableWhitespace) = HANDLER(characters);
-		ParseInput(parser);
-		HANDLER(ignorableWhitespace) = savedWShandler;
-	}
-	else /* if (e->type == XML_ENTITY_EXT_GEN)*/ {
-		/* parse external general entities from user inputsrc: */
-		if (HANDLER(resolveEntity)) {
-			if (HANDLER(resolveEntity)(parser->UserData, e,
-				&entityReader) == XML_ABORT) {
-					Er_(parser, ERR_XMLP_ABORT);
-			}
-			else {
-				if (entityReader.inputData) { /* parse it: */
-					/* if inputsrc is NULL, using parser's main inputsrc */
-					if (!entityReader.inputsrc)
-						entityReader.inputsrc = RT->refReader->inputsrc;
-					if (DetectEncoding(parser, 1))
-						ParseInput(parser);
-			
-					if (HANDLER(externalEntityParsed)) {
-						/* give user chance to do the cleaning up: */
-						if (HANDLER(externalEntityParsed)(parser->UserData, e,
-							&entityReader) == XML_ABORT)
-								Er_(parser, ERR_XMLP_ABORT);
-					}
-				}
-			}
-		}
-		if (tmpReader != RT->refReader) {
-			RT090->systemID = ((LPBISREADERDATA)tmpReader->userdata)->curEnt->systemID;
-			RT090->publicID = ((LPBISREADERDATA)tmpReader->userdata)->curEnt->publicID;
-		}
-	}
-
-	if (!parser->ErrorCode) {
-		if (RT->tagstack->length > PREADERDATA->stackLevel) {
-			LPXMLRUNTIMETAG pTag = STACK_PEEK(RT->tagstack);
-			Er_(parser, ERR_XMLP_UNCLOSED_TAG, pTag->qname);
-		}
-		else {
-			if (HANDLER(endEntity)) {
-				if (HANDLER(endEntity)(parser->UserData, e) == XML_ABORT)
-					Er_(parser, ERR_XMLP_ABORT);
-			}
-		}
-	}
-
-	e->open = 0;
-	BufferedIStream_Free(&entityReader);
-	PREADER = tmpReader; /* restore parser's previous reader */
-}
-
-/* inputsrc for ParseEntityContent() internal entities: */
-static int MemInputsrc(BYTE *buf, int cBytes, int *cBytesActual, void *inputData)
-{
-	XMLMEMINPUTSRC_HANDLE
-}
-
-/*===========================================================================
-  FUNCTION
-    ParseIntEntityAtt
-  DESC
-    Parses entities in attribute buffer
-  PARAMS
-    parser      this
-    e           entity to be parsed
-    pAtt        attribute for buffer manipulation
-  NOTES
-    Possibly calls itself recursively (thru ParseEntityRef)
-    and appends data to pAtt's valBuf.
-===========================================================================*/
-static void ParseIntEntityAtt(LPXMLPARSER parser, LPXMLENTITY e,
-							  LPXMLRUNTIMEATT pAtt)
-{
-	int chSize;
-	XMLCH *c;
-	XMLMEMINPUTSRC mementityinput;	
-	BUFFEREDISTREAM entityReader;
-	BISREADERDATA readerdata;
-	LPBUFFEREDISTREAM tmpReader;
-
-	if (parser->ErrorCode) return;
-
-	if (e->type != XML_ENTITY_INT_GEN) {
-		Er_(parser, ERR_XMLP_INVALID_ATT_VALUE, pAtt->qname);
-		return;
-	}
-
-	XMLMEMINPUTSRC_INIT(&mementityinput, e->value, e->len);
-	tmpReader = PREADER;
-	InitEntityReader(parser, &entityReader, e->len, &readerdata, 0, e, 0);
-	entityReader.inputData = &mementityinput;
-	entityReader.inputsrc = MemInputsrc;
-
-	while((c = ReadCh(parser, &chSize))) {
-		if (chSize == 1) {
-			if (isspace(*c)) {
-				if (!(XMLStringbuf_AppendCh(&pAtt->valBuf, ' '))) {
-					Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-					break;
-				}
-			}
-			else if (*c == '&') {
-				if (!(ParseEntityRef(parser, &pAtt->valBuf, pAtt,  2))) break;
-			}
-			else if (*c == '<') {
-				ErP_(parser, ERR_XMLP_INVALID_TOKEN, 1);
-				break;
-			}
-			else {
-				if (!(XMLStringbuf_AppendCh(&pAtt->valBuf, *c))) {
-					Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-					break;
-				}
-			}
-		}
-		else if (!(XMLStringbuf_Append(&pAtt->valBuf, c, chSize))) {
-			Er_(parser, ERR_XMLP_MEMORY_ALLOC);
-			break;
-		}
-	}
-	e->open = 0;
-	BufferedIStream_Free(&entityReader);
-	PREADER = tmpReader;
-}
-
-#endif /* DTD_SUPPORT */
-
