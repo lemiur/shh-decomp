@@ -410,10 +410,10 @@ inline void TStringTable_Implementation::TNameTable::Append(TTextReader& r) // F
 		char tag[256];
 		if (!L_ReadString(r, contents, tag, len, i))
 			continue;
-
 		char* pUnderscore = StrRChr(tag, '_');
-		if (pUnderscore && StrCmp(pUnderscore, "_PC") == 0)
-			*pUnderscore = '\0';
+		if (pUnderscore)
+			if (StrCmp(pUnderscore, "_PC") == 0)
+				*pUnderscore = '\0';
 		TEntry entry(TIDString(tag), appendPosition);
 		m_Index.Add(entry);
 		StrCpy(&m_Data[appendPosition], contents);
@@ -688,7 +688,7 @@ localization::TText TStringTable_Implementation::GetLocalText(const TIDString& k
 
 
 
-int TStringTable_Implementation::LoadNameTable(const char* pszFile, int tableID) // STUB: SHH 0x10ef37e0 // The name-table construction path reserves four extra bytes.
+int TStringTable_Implementation::LoadNameTable(const char* pszFile, int tableID) // FUNCTION: SHH 0x10ef37e0
 {
 	TTimerManager::PushTimer(const_cast<char*>(__FILE__), __LINE__, "LoadStringTables");
 
