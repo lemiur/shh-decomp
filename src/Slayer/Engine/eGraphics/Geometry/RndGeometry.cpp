@@ -9,7 +9,7 @@
 #include <d3d9.h>
 enum TRndPrimitiveTypeCrossPlatform { RND_PTCP_TRIANGLELIST = 0, RND_PTCP_TRIANGLESTRIP = 1 };
 
-struct TRndBlendShape { unsigned int m_modelBlendShapeID; unsigned int m_numVectors; TRndBlendVector* m_pVectors; };
+
 #include "../../../Standard/StdStatistics.h"
 #include "../system/RndDriver.h"
 

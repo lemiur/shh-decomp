@@ -42,8 +42,8 @@ bool GetValidFullscreenMode(IDirect3D9* pD3D, unsigned int adapter, D3DDISPLAYMO
 #include "../../system/RndCameraState.hpp"
 #include "../../VisualHints/RndVisualHint.h"
 #include "../../../../StdOS/StdThreading.h"
-
-
+#include "../../../../StdGlobal/EGInterface.h"
+#include "../../../../StdGlobal/StdGlobalParams.h"
 
 
 
@@ -58,6 +58,9 @@ static unsigned int gNumCachedTextures;
 // The device's render target 0, the back buffer surface. The name is inferred.
 static IDirect3DSurface9* gpBackBufferSurface;
 void* gDisplayWindow;
+// The resource heap handed to TRndResourceManager::Init. The PC build never sets it; the names are inferred.
+static void* gpHeapBaseAddress;
+static unsigned int gHeapSize;
 
 
 
@@ -72,18 +75,67 @@ void* gDisplayWindow;
 
 
 
+void TRndDisplayManager::Init(unsigned short xResolution, unsigned short yResolution, TRndPixelFormat bufferFmt, bool windowed, void* hWnd) // FUNCTION: SHH 0x1116c6c0
+{ ASSERTMSG(gpD3D==NULL, TString("Error while trying to initialize Direct3D more than once!"));
+	ASSERTMSG(gpD3DDevice==NULL, TString("Error while trying to initialize Direct3D more than once!"));
 
 
+	gpD3D = Direct3DCreate9(D3D_SDK_VERSION);
+	ASSERTMSG(gpD3D, TString("Failed to create D3D9 object"));
+	if (!gpD3D)
+		Abort("D3D device could not be created. Please make sure the latest DirectX and display drivers are installed.");
 
-void TRndDisplayManager::Init(unsigned short xResolution, unsigned short yResolution, TRndPixelFormat bufferFmt, bool windowed, void* hWnd) // STUB: SHH 0x1116c6c0 // The swap-chain setup, device callbacks and failure paths need reconstruction.
-{
+	D3DFORMAT format = D3DFMT_A8R8G8B8;
+	unsigned int refreshRate = 60;
+	if (!windowed)
+	{
+		unsigned int adapter = D3DADAPTER_DEFAULT;
+		D3DDISPLAYMODE mode;
+		if (!GetValidFullscreenMode(xResolution, yResolution, gpD3D, adapter, &mode))
+		{
+			if (!GetValidFullscreenMode(gpD3D, adapter, &mode))
+			{
 
 
 
 
 
 
+				ASSERTMSG(false, TString("Couldn't get valid fullscreen mode."));
+			}
+		}
+		xResolution = (unsigned short)mode.Width;
+		yResolution = (unsigned short)mode.Height;
+		format = mode.Format;
+		refreshRate = mode.RefreshRate;
+	}
 
+	unsigned int createDeviceFlags = D3DCREATE_HARDWARE_VERTEXPROCESSING;
+	D3DPRESENT_PARAMETERS d3dpp;
+	memset(&d3dpp, 0, sizeof(d3dpp));
+	d3dpp.BackBufferWidth = xResolution;
+	d3dpp.BackBufferHeight = yResolution;
+	d3dpp.BackBufferFormat = format;
+	d3dpp.Windowed = windowed;
+	d3dpp.hDeviceWindow = (HWND)hWnd;
+	d3dpp.MultiSampleType = D3DMULTISAMPLE_NONE;
+	d3dpp.MultiSampleQuality = 0;
+	d3dpp.SwapEffect = D3DSWAPEFFECT_COPY;
+	d3dpp.BackBufferCount = 1;
+	d3dpp.EnableAutoDepthStencil = FALSE;
+	d3dpp.AutoDepthStencilFormat = D3DFMT_D24S8;
+	d3dpp.PresentationInterval = TRndDeviceManager::s_clientParams.m_disableVSync ? D3DPRESENT_INTERVAL_IMMEDIATE : D3DPRESENT_INTERVAL_DEFAULT;
+	if (windowed)
+		d3dpp.FullScreen_RefreshRateInHz = 0;
+	else
+		d3dpp.FullScreen_RefreshRateInHz = refreshRate;
+	gD3DPresentParams = d3dpp;
+	HRESULT result;
+	if (windowed)
+		result = gpD3D->CreateDevice(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, NULL, createDeviceFlags, &d3dpp, &gpD3DDevice);
+	else
+		result = gpD3D->CreateDevice(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, (HWND)hWnd, createDeviceFlags, &d3dpp, &gpD3DDevice);
+	SendMessage((HWND)hWnd, WM_SETFOCUS, 0, 0);
 
 
 
@@ -137,7 +189,15 @@ void TRndDisplayManager::Init(unsigned short xResolution, unsigned short yResolu
 
 
 
+	ASSERTMSG(result!=D3DERR_DEVICELOST, TString("Failed to create D3D9 device (Device lost)"));
+	ASSERTMSG(result!=D3DERR_INVALIDCALL, TString("Failed to create D3D9 device (Invalid call)"));
+	ASSERTMSG(result!=D3DERR_NOTAVAILABLE, TString("Failed to create D3D9 device (Not available)"));
+	ASSERTMSG(result!=D3DERR_OUTOFVIDEOMEMORY, TString("Failed to create D3D9 device (Out of video memory)"));
+	if (result != D3D_OK)
+		Abort("D3D device could not be created. Please make sure the latest DirectX and display drivers are installed.");
 
+	gpD3DDevice->SetRenderState(D3DRS_ZENABLE, TRUE);
+	gpD3DDevice->SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
 
 
 
@@ -148,6 +208,7 @@ void TRndDisplayManager::Init(unsigned short xResolution, unsigned short yResolu
 
 
 
+	TRndResourceManager::Init(gpHeapBaseAddress, gHeapSize, 0, 0);
 
 
 
@@ -172,9 +233,30 @@ void TRndDisplayManager::Init(unsigned short xResolution, unsigned short yResolu
 
 
 
+	gpD3DDevice->GetRenderTarget(0, &gpBackBufferSurface);
+	int backBufferHeight = xResolution * 9 / 16;
+	m_pDefaultDepthBuffer = new TRndTexture;
+	m_pDefaultDepthBuffer->Allocate("Depth Buffer", xResolution, backBufferHeight, 0, ST_TEXTUREDIMENSION_2D, RND_PIXELFORMAT_32BIT_D24S8, RND_TEXTUREUSAGE_TEXTURE | RND_TEXTUREUSAGE_DEPTHBUFFER, 1);
 
+	m_pDefaultBackBuffer = new TRndTexture;
+	StrCpy(m_pDefaultBackBuffer->m_pName, "Default Back Buffer");
+	m_pDefaultBackBuffer->m_flags = RND_TEXTUREUSAGE_COLORBUFFER | RND_TEXTUREUSAGE_NORELEASEONDEACTIVATE;
+	m_pDefaultBackBuffer->m_width = xResolution;
+	m_pDefaultBackBuffer->m_height = yResolution;
+	m_pDefaultBackBuffer->m_depth = 1;
+	m_pDefaultBackBuffer->m_pixelFormat = RND_PIXELFORMAT_32BIT_INTEGER;
+	m_pDefaultBackBuffer->m_platformSpecific.AllocHandles(1);
+	m_pDefaultBackBuffer->m_platformSpecific.m_pDX9ColorSurfaceHandle = gpBackBufferSurface;
 
+	m_pBackBufferRenderTarget = new TRndTexture;
+	m_pBackBufferRenderTarget->Allocate("HDR Backbuffer", xResolution, backBufferHeight, 0, ST_TEXTUREDIMENSION_2D, bufferFmt, RND_TEXTUREUSAGE_TEXTURE | RND_TEXTUREUSAGE_RENDERTARGET, 1);
+	m_pBackBufferRenderTarget->BindDepth(m_pDefaultDepthBuffer);
+	if (!m_pBackBufferRenderTarget)
+		m_pBackBufferRenderTarget = m_pDefaultBackBuffer;
 
+	TRndDeviceManager::s_clientParams.m_screenWidth = xResolution;
+	TRndDeviceManager::s_clientParams.m_screenHeight = backBufferHeight;
+	IStandard->base.pIF->pDynamicParams->ScreenResWidth = xResolution;
 
 
 
@@ -214,97 +296,15 @@ void TRndDisplayManager::Init(unsigned short xResolution, unsigned short yResolu
 
 
 
+	CreateBlurredBackBufferBands();
 
 
+	TRndShaderLib::Init();
 
+	TRndDriver::Init();
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	gDisplayWindow = hWnd;
 
 }
 
