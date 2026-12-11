@@ -77,7 +77,7 @@ void TAnimFadeOutBuffer::Reset() // FUNCTION: SHH 0x10bed5d0
 // The original defines this constructor in StdDynArray.hpp (X360 line 61). Its body there reorders the optimised
 // MXML::ReadNodes, so the instance this object owns is defined here.
 template <class T>
-TArray<T>::TArray(int length, const T& initialValueForAllElements) : maxItem(0), nItem(0), pData(0)
+inline TArray<T>::TArray(int length, const T& initialValueForAllElements) : maxItem(0), nItem(0), pData(0)
 {
 	SetLength(length, initialValueForAllElements);
 }
@@ -243,99 +243,99 @@ void TAnimSlot::SetFullBoneGroup(TGMAnimMesh* pMesh, TArray<TAnimSlot>& dSlots) 
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TAnimSlot::SetOrUpdateFullBoneGroup(TGMAnimMesh* pMesh, TArray<TAnimSlot>& dSlots) // STUB: SHH 0x10beddb0 // Code-exact but the playstate weight product: retail loads m_stateTweenWeight first and reserves 12 fewer temporary bytes in that loop.
+{
+	if (m_boneGroupId == -2)
+	{
+		m_boneGroupId = 0;
+
+		int boneCount = TAnimationAPI::Skel_GetBoneCount(pMesh->m_pSkeletonState->GetInstanceData());
+		TArray<int> boneIndices(boneCount);
+		for (int bi = 0; bi < boneCount; ++bi)
+		{
+			boneIndices[bi] = bi;
+		}
+
+		TArray<float> boneWeights(boneCount, 1.0f);
+		m_boneGroup = TAnimationAPI::Skel_DefineBoneGroup(pMesh->m_pSkeletonState->GetInstanceData(), boneIndices.Data(), boneWeights.Data());
+
+
+		m_boneGroupFacial[0] = CreatePartialBoneGroupHND(CBG_EYEBALLS, pMesh);
+		m_boneGroupFacial[1] = CreatePartialBoneGroupHND(CBG_EYEBROWS, pMesh);
+		m_boneGroupFacial[2] = CreatePartialBoneGroupHND(CBG_EYES, pMesh);
+		m_boneGroupFacial[3] = CreatePartialBoneGroupHND(CBG_MOUTH, pMesh);
+		m_boneGroupFacial[4] = CreatePartialBoneGroupHND(CBG_HEAD, pMesh);
+	}
+
+
+
+	bool containsSecondary = false;
+	for (int i = 1; i < dSlots.Length(); ++i)
+	{
+		if (dSlots[i].m_active)
+		{
+			containsSecondary = true;
+			break;
+		}
+	}
+	if (m_identityTrackMask && !containsSecondary)
+		return;
+
+	m_updateTrackMask = false;
+
+
+
+	int boneCount = TAnimationAPI::Skel_GetBoneCount(pMesh->m_pSkeletonState->GetInstanceData());
+	ASSERT(boneCount < MAX_BONE_COUNT);
+	float boneWeights[MAX_BONE_COUNT];
+	for (int i = 0; i < boneCount; ++i)
+		boneWeights[i] = 1.0f;
+	if (containsSecondary)
+	{
+		for (int s = 1; s < dSlots.Length(); ++s)
+		{
+			if (dSlots[s].m_active)
+			{
+				const TCBoneAnimTarget& secBoneGroup = pMesh->m_pBoneGroups.At(dSlots[s].GetBoneGroupId());
+				float weight = 0.0f;
+
+
+
+
+
+
+				for (int j = 0; j < dSlots[s].m_playstate.m_numAnimations; ++j)
+				{
+					if (!dSlots[s].m_playstate.m_entries[j].m_additive)
+						weight += dSlots[s].m_playstate.m_entries[j].m_weight * dSlots[s].m_stateTweenWeight * dSlots[s].m_tweenInOutWeight;
+				}
+				for (int i = 0; i < MAX_SLOT_ANIM; ++i)
+				{
+					if (dSlots[s].m_fadeOutBuffer.m_fadeEntries[i].IsActive() && !dSlots[s].m_fadeOutBuffer.m_entries[i].m_additive)
+						weight += dSlots[s].m_fadeOutBuffer.m_entries[i].m_weight * dSlots[s].m_fadeOutBuffer.m_fadeEntries[i].m_fadeWeight * dSlots[s].m_tweenInOutWeight;
+				}
+
+
+
+
+				for (int j = 0; j < secBoneGroup.m_nBones; ++j)
+				{
+
+
+					ASSERT((secBoneGroup.m_bones[j] >= 0) && (secBoneGroup.m_bones[j] < MAX_BONE_COUNT));
+					boneWeights[secBoneGroup.m_bones[j]] = MathMin(MathMax(boneWeights[secBoneGroup.m_bones[j]] - weight, 0.0), 1.0);
+				}
+			}
+		}
+		m_identityTrackMask = false;
+	}
+	else
+	{
+		m_identityTrackMask = true;
+	}
+	m_updateTrackMask = true;
+	TAnimationAPI::Skel_UpdateBoneGroup(pMesh->m_pSkeletonState->GetInstanceData(), m_boneGroup, boneWeights);
+}
 
 
 
@@ -396,7 +396,7 @@ void TAnimSlot::FadeOutPlayingAnims(float fadeLength, float speedmod) // FUNCTIO
 	m_playstate.Reset();
 }
 
-void* TAnimSlot::CreateFullBoneGroupHND(int boneGroupId, const TGMAnimMesh* pMesh) // STUB: SHH 0x10beea90 // The bone-index array constructor and GetInstanceData temporaries reserve four extra bytes.
+void* TAnimSlot::CreateFullBoneGroupHND(int boneGroupId, const TGMAnimMesh* pMesh) // FUNCTION: SHH 0x10beea90
 {
 	if (boneGroupId >= pMesh->m_pBoneGroups.Length())
 		return 0;

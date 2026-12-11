@@ -34,7 +34,7 @@ struct TAnimFrameManager
 	int GetPreviousFrame() const;
 	float GetDuration() const { return m_duration; }
 	int GetLastFrame() const { return m_endFrame; }
-	bool IsLooping() const;
+	bool IsLooping() const { return m_bLooping; }
 	float GetEffectiveSpeed() const { return (IsTweening() || IsTweeningOut()) ? 1.0f : m_speed; } // FUNCTION: SHH 0x1119d980
 	float GetSpeed() const { return m_speed; }
 	void SetSpeed(float speed) { m_speed = speed; }
