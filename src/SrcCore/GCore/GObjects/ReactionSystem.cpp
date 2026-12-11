@@ -170,7 +170,7 @@ void TReactionTable::InitAfterLoad() // FUNCTION: SHH 0x10704c80
 
 
 
-bool TReactionTable::Detect(const TAttackCollision& attackData, TReaction& dst, unsigned int& testHitLocation, const TBitField<96>& testCategory, const TBitField<96>* pAttackerCategory, TArray<TString>& dAttackerClass, const TArray<TString>& dDefenderClass, const TAttackInfo* attackInfo, const TGReactionConditionChecker& aCondChecker) // STUB: SHH 0x10704d80 // MATCH once StdBitField.h:79-88 gains the inline TBitField<N>::IsSetAll body (lane 8); without it the two IsSetAll calls stay out of line.
+bool TReactionTable::Detect(const TAttackCollision& attackData, TReaction& dst, unsigned int& testHitLocation, const TBitField<96>& testCategory, const TBitField<96>* pAttackerCategory, TArray<TString>& dAttackerClass, const TArray<TString>& dDefenderClass, const TAttackInfo* attackInfo, const TGReactionConditionChecker& aCondChecker) // FUNCTION: SHH 0x10704d80
 {
 	int i;
 	int j;
