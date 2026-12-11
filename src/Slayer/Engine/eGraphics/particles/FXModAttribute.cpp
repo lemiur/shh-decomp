@@ -69,209 +69,209 @@ void TFXModMapper::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x11020260
 
 
 
-
-float ProcessBehavior(float fNormalizedTime, const TFXModBehavior& aBehavior) // FUNCTION: SHH 0x11021ec0
+inline float ProcessBehavior(float fNormalizedTime, const TFXModBehavior& aBehavior) // FUNCTION: SHH 0x11021ec0
 {
-	int nTime = aBehavior.GetTimeMS();
-	if (nTime > 0)
+	int nModTime = aBehavior.GetTimeMS();
+
+	if (nModTime > 0)
 	{
-		float fTime = static_cast<float>(nTime) * 0.01f;
-		fNormalizedTime = TFXModMapper::GetModAge() / fTime;
+
+		float fModLifetime = static_cast<float>(nModTime) * 0.01f;
+		fNormalizedTime = TFXModMapper::GetModAge() / fModLifetime;
 	}
+
 	switch (aBehavior.GetEnabled())
 	{
 	case 0:
-		if (fNormalizedTime >= 1.0)
+		if (fNormalizedTime >= 1.0f)
 		{
 			fNormalizedTime = 1.0f;
 		}
 
-
-
 		ASSERTMSG((fNormalizedTime >= 0.0f) && (fNormalizedTime <= 1.0f), TString("ProcessBehavior[Continue] - 0 <= %1.3f <= 1 is untrue!", fNormalizedTime));
 		break;
+
 	case 0x2000:
 		fNormalizedTime -= static_cast<float>(static_cast<int>(fNormalizedTime));
 
-
 		ASSERTMSG((fNormalizedTime >= 0.0f) && (fNormalizedTime <= 1.0f), TString("ProcessBehavior[Loop] - 0 <= %1.3f <= 1 is untrue!", fNormalizedTime));
 		break;
+
 	case 0x4000:
 		{
-			int nCycle = static_cast<int>(fNormalizedTime);
-			fNormalizedTime -= static_cast<float>(nCycle);
-			if (nCycle & 1)
+			int nTrunced = static_cast<int>(fNormalizedTime);
+			fNormalizedTime -= static_cast<float>(nTrunced);
+
+			if (nTrunced & 1)
 			{
-				fNormalizedTime = 1.0 - fNormalizedTime;
+				fNormalizedTime = 1.0f - fNormalizedTime;
 			}
+
+			ASSERTMSG((fNormalizedTime >= 0.0f) && (fNormalizedTime <= 1.0f), TString("ProcessBehavior[PingPong] - 0 <= %1.3f <= 1 is untrue!", fNormalizedTime));
 		}
-
-
-		ASSERTMSG((fNormalizedTime >= 0.0f) && (fNormalizedTime <= 1.0f), TString("ProcessBehavior[PingPong] - 0 <= %1.3f <= 1 is untrue!", fNormalizedTime));
 		break;
 	}
+
+
 	return fNormalizedTime;
 }
 
-
-
-
-
-float TFXModAttribute::ComputeResult(int nCount) const // STUB: SHH 0x11020580 // Retail stops inlining TErrorString(TString) at asserts 5 and 6; ours inlines all 6.
+float TFXModAttribute::ComputeResult(int nCount) const // STUB: SHH 0x11020580 // Retail expands TErrorString(TString) at asserts 1-4 and calls it at 5-6; ours stops after 3: the declined ProcessBehavior charges about one IL unit more than retail's.
 {
-	float fNormAge = TFXModMapper::GetModNormalizedAge();
+	float fNormalizedTime = TFXModMapper::GetModNormalizedAge();
 	float fResult = 1.0f;
-	const TFXModMapper* pMapper;
+	const TFXModMapper* pMap;
 	TModulator* pMod;
-	float fModVal;
+	float fModResult;
+
+
+
 	switch (nCount)
 	{
 	case 1:
 		{
-			pMapper = &m_ModMapper[0];
-			pMod = TFXModulatorManager::GetModulatorByIndex(pMapper->m_bModIndex);
 
+			pMap = &m_ModMapper[0];
+			pMod = TFXModulatorManager::GetModulatorByIndex(pMap->m_bModIndex);
 
+			ASSERTMSG(pMod, TString("TModAttribute::Result Modulator %d does not exist!", pMap->m_bModIndex));
 
+			fModResult = pMod->GetValue(ProcessBehavior(fNormalizedTime, pMap->m_aBehavior));
 
-			ASSERTMSG(pMod, TString("TModAttribute::Result Modulator %d does not exist!", pMapper->m_bModIndex));
-			fModVal = pMod->GetValue(ProcessBehavior(fNormAge, pMapper->m_aBehavior));
-			switch (pMapper->m_bBlendMode & MOD_MAP_BLEND_MASK)
+			switch (pMap->m_bBlendMode & MOD_MAP_BLEND_MASK)
 			{
-			case 1: fResult += fModVal; break;
-			case 2: fResult *= fModVal; break;
-			case 4: fResult -= fModVal; break;
+			case 1:
+				fResult += fModResult;
+				break;
+			case 2:
+				fResult *= fModResult;
+				break;
+			case 4:
+				fResult -= fModResult;
+				break;
 			}
 		}
 		break;
 	case 2:
 		{
-			pMapper = &m_ModMapper[0];
-			pMod = TFXModulatorManager::GetModulatorByIndex(pMapper->m_bModIndex);
 
 
+			pMap = &m_ModMapper[0];
+			pMod = TFXModulatorManager::GetModulatorByIndex(pMap->m_bModIndex);
 
+			ASSERTMSG(pMod, TString("TModAttribute::Result Modulator %d does not exist!", pMap->m_bModIndex));
 
+			fModResult = pMod->GetValue(ProcessBehavior(fNormalizedTime, pMap->m_aBehavior));
 
-
-
-
-
-
-
-			ASSERTMSG(pMod, TString("TModAttribute::Result Modulator %d does not exist!", pMapper->m_bModIndex));
-			fModVal = pMod->GetValue(ProcessBehavior(fNormAge, pMapper->m_aBehavior));
-			switch (pMapper->m_bBlendMode & MOD_MAP_BLEND_MASK)
+			switch (pMap->m_bBlendMode & MOD_MAP_BLEND_MASK)
 			{
-			case 1: fResult += fModVal; break;
-			case 2: fResult *= fModVal; break;
-			case 4: fResult -= fModVal; break;
+			case 1:
+				fResult += fModResult;
+				break;
+			case 2:
+				fResult *= fModResult;
+				break;
+			case 4:
+				fResult -= fModResult;
+				break;
 			}
-			pMapper = &m_ModMapper[1];
-			pMod = TFXModulatorManager::GetModulatorByIndex(pMapper->m_bModIndex);
 
 
+			pMap = &m_ModMapper[1];
+			pMod = TFXModulatorManager::GetModulatorByIndex(pMap->m_bModIndex);
 
+			ASSERTMSG(pMod, TString("TModAttribute::Result Modulator %d does not exist!", pMap->m_bModIndex));
 
+			fModResult = pMod->GetValue(ProcessBehavior(fNormalizedTime, pMap->m_aBehavior));
 
-
-
-
-
-			ASSERTMSG(pMod, TString("TModAttribute::Result Modulator %d does not exist!", pMapper->m_bModIndex));
-			fModVal = pMod->GetValue(ProcessBehavior(fNormAge, pMapper->m_aBehavior));
-			switch (pMapper->m_bBlendMode & MOD_MAP_BLEND_MASK)
+			switch (pMap->m_bBlendMode & MOD_MAP_BLEND_MASK)
 			{
-			case 1: fResult += fModVal; break;
-			case 2: fResult *= fModVal; break;
-			case 4: fResult -= fModVal; break;
+			case 1:
+				fResult += fModResult;
+				break;
+			case 2:
+				fResult *= fModResult;
+				break;
+			case 4:
+				fResult -= fModResult;
+				break;
 			}
 		}
 		break;
 	case 3:
 		{
-			pMapper = &m_ModMapper[0];
-			pMod = TFXModulatorManager::GetModulatorByIndex(pMapper->m_bModIndex);
 
 
+			pMap = &m_ModMapper[0];
+			pMod = TFXModulatorManager::GetModulatorByIndex(pMap->m_bModIndex);
 
+			ASSERTMSG(pMod, TString("TModAttribute::Result Modulator %d does not exist!", pMap->m_bModIndex));
 
+			fModResult = pMod->GetValue(ProcessBehavior(fNormalizedTime, pMap->m_aBehavior));
 
-
-
-
-
-
-
-
-			ASSERTMSG(pMod, TString("TModAttribute::Result Modulator %d does not exist!", pMapper->m_bModIndex));
-			fModVal = pMod->GetValue(ProcessBehavior(fNormAge, pMapper->m_aBehavior));
-			switch (pMapper->m_bBlendMode & MOD_MAP_BLEND_MASK)
+			switch (pMap->m_bBlendMode & MOD_MAP_BLEND_MASK)
 			{
-			case 1: fResult += fModVal; break;
-			case 2: fResult *= fModVal; break;
-			case 4: fResult -= fModVal; break;
+			case 1:
+				fResult += fModResult;
+				break;
+			case 2:
+				fResult *= fModResult;
+				break;
+			case 4:
+				fResult -= fModResult;
+				break;
 			}
-			pMapper = &m_ModMapper[1];
-			pMod = TFXModulatorManager::GetModulatorByIndex(pMapper->m_bModIndex);
 
 
+			pMap = &m_ModMapper[1];
+			pMod = TFXModulatorManager::GetModulatorByIndex(pMap->m_bModIndex);
 
+			ASSERTMSG(pMod, TString("TModAttribute::Result Modulator %d does not exist!", pMap->m_bModIndex));
 
+			fModResult = pMod->GetValue(ProcessBehavior(fNormalizedTime, pMap->m_aBehavior));
 
-
-
-
-
-			ASSERTMSG(pMod, TString("TModAttribute::Result Modulator %d does not exist!", pMapper->m_bModIndex));
-			fModVal = pMod->GetValue(ProcessBehavior(fNormAge, pMapper->m_aBehavior));
-			switch (pMapper->m_bBlendMode & MOD_MAP_BLEND_MASK)
+			switch (pMap->m_bBlendMode & MOD_MAP_BLEND_MASK)
 			{
-			case 1: fResult += fModVal; break;
-			case 2: fResult *= fModVal; break;
-			case 4: fResult -= fModVal; break;
+			case 1:
+				fResult += fModResult;
+				break;
+			case 2:
+				fResult *= fModResult;
+				break;
+			case 4:
+				fResult -= fModResult;
+				break;
 			}
-			pMapper = &m_ModMapper[2];
-			pMod = TFXModulatorManager::GetModulatorByIndex(pMapper->m_bModIndex);
 
 
+			pMap = &m_ModMapper[2];
+			pMod = TFXModulatorManager::GetModulatorByIndex(pMap->m_bModIndex);
 
+			ASSERTMSG(pMod, TString("TModAttribute::Result Modulator %d does not exist!", pMap->m_bModIndex));
 
+			fModResult = pMod->GetValue(ProcessBehavior(fNormalizedTime, pMap->m_aBehavior));
 
-
-
-
-
-			ASSERTMSG(pMod, TString("TModAttribute::Result Modulator %d does not exist!", pMapper->m_bModIndex));
-			fModVal = pMod->GetValue(ProcessBehavior(fNormAge, pMapper->m_aBehavior));
-			switch (pMapper->m_bBlendMode & MOD_MAP_BLEND_MASK)
+			switch (pMap->m_bBlendMode & MOD_MAP_BLEND_MASK)
 			{
-			case 1: fResult += fModVal; break;
-			case 2: fResult *= fModVal; break;
-			case 4: fResult -= fModVal; break;
+			case 1:
+				fResult += fModResult;
+				break;
+			case 2:
+				fResult *= fModResult;
+				break;
+			case 4:
+				fResult -= fModResult;
+				break;
 			}
 		}
 		break;
 	}
+
+
 	fResult = m_fMinimum + (m_fMaximum - m_fMinimum) * fResult;
+
 	return fResult;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
