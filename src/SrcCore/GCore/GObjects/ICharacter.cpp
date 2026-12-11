@@ -7591,7 +7591,7 @@ void ICharacter::Cinematic_Stop() // FUNCTION: SHH 0x10530250
 }
 
 
-void ICharacter::ApplyMomentumDistance(bool horiz, bool vert, float time, float power, float scale) // STUB: SHH 0x105302d0 // Blocked on StdMathVector.h TVector::operator*=(float) not inline.
+void ICharacter::ApplyMomentumDistance(bool horiz, bool vert, float time, float power, float scale) // FUNCTION: SHH 0x105302d0
 {
 	if (m_unconvertedMomentumVector.IsZero())
 		return;
@@ -7623,7 +7623,7 @@ void ICharacter::ApplyMomentumDistance(bool horiz, bool vert, float time, float 
 		float vx = m_unconvertedMomentumVector.x * 0.5 / t;
 		float vz = m_unconvertedMomentumVector.z * 0.5 / t;
 		float vy = gravity * t;
-		SetVelocity(GetVelocity() + (momentum_x * vx + momentum_y * vy + momentum_z * vz));
+		AddVelocity(momentum_x * vx + momentum_y * vy + momentum_z * vz);
 
 
 
