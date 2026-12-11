@@ -249,7 +249,7 @@ void TFXStripInstance::UnTrigger() // FUNCTION: SHH 0x1100b4e0
 
 
 
-void TFXStripInstance::UpdateStrip(float elapsed) // STUB: SHH 0x1100b630 // Retail reserves eight more stack bytes around the inlined iterator and fade operations.
+void TFXStripInstance::UpdateStrip(float elapsed) // FUNCTION: SHH 0x1100b630
 {
 	float tipAlpha = m_StripTemplate->m_tipAlpha.Result();
 	float baseAlpha = m_StripTemplate->m_baseAlpha.Result();
