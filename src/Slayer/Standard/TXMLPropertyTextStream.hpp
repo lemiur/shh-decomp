@@ -202,7 +202,7 @@ template <class T> inline void TXMLPropertyTextStreamReader::XML_ElementList(TXM
 
 
 
-template <class T, class Factory> inline void TXMLPropertyTextStreamReader::XML_ElementInstanceList(TXMLPropertyFormatter& f, const Factory& controller, TArray<T*>& list, int max)
+template <class T, class Factory> inline void TXMLPropertyTextStreamReader::XML_ElementInstanceList(TXMLPropertyFormatter& f, const Factory& controller, TArray<T*>& list, const int max)
 {
 	int num = 0;
 	for (const TXMLPropNodeLink* pChild = GetCurrentNode()->GetChild(); pChild && num < max; pChild = pChild->GetSibling())
@@ -345,7 +345,7 @@ template <class T> inline void TXMLPropertyTextStreamWriter::XML_ElementList(TXM
 		m_pCurrent = pParent;
 	}
 }
-template <class T, class Factory> inline void TXMLPropertyTextStreamWriter::XML_ElementInstanceList(TXMLPropertyFormatter& f, const Factory& controller, TArray<T*>& list, int max)
+template <class T, class Factory> inline void TXMLPropertyTextStreamWriter::XML_ElementInstanceList(TXMLPropertyFormatter& f, const Factory& controller, TArray<T*>& list, const int max)
 {
 	const TXMLPropNodeLink* pParent = m_pCurrent;
 	for (int i = 0; i < list.Length() && i < max; ++i)
