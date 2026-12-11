@@ -52,7 +52,7 @@ TAIGoalPatrol::~TAIGoalPatrol() // FUNCTION: SHH 0x10688380
 
 
 
-void TAIGoalPatrol::CalculateGoalRelevance() // STUB: SHH 0x106883a0 // m_pTaskHint = <IPatrolNode*> goes through X360 IInstancePtr<IAIHint>::operator=<IPatrolNode>(U*) (iinstanceptr.hpp:95-124): a template operator=(U* rhs) with `m_data = rhs ? rhs->GetID() : -1;` in IInstancePtr.hpp matches this, but TObjectPoint::InitObjects 0x10479110 (also operator=<ICharacter> on X360) then loses retail's pointer copy
+void TAIGoalPatrol::CalculateGoalRelevance() // STUB: SHH 0x106883a0 // The patrol hint assignment still expands with an extra IInstancePtr pointer temporary.
 {
 	TAIWMFact factQuery;
 	factQuery.SetFactType(FACT_Task, 1.0f);
