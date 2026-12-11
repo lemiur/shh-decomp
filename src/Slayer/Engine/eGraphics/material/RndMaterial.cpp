@@ -1929,7 +1929,7 @@ void TRndMaterial::PrepareForLightmapping(const TRndRenderable* pRenderable, TRn
 
 
 
-void TRndMaterial::SetLights(TRndLightBatch* pLightBatch) // STUB: SHH 0x11064850 // Instructions agree; retail reserves 4 unused bytes after the named locals (ebp-0x3c, frame 0xb0 against 0xac) that no source local explains yet.
+void TRndMaterial::SetLights(TRndLightBatch* pLightBatch) // FUNCTION: SHH 0x11064850
 {
 
 	s_numProjectorsUncapped = pLightBatch->m_numProjectorsUncapped;
@@ -2081,7 +2081,7 @@ const TArray<char const *>& TRndMaterial::GetSortingGroupTypeStrings() // FUNCTI
 
 // FUNCTION: SHH 0x11068190 ?SetTexture2D@TRndMaterial@@SAXIPAUTRndTexture@@W4TRndUVAddressType@@1@Z
 
-void TRndMaterial::SetShadowmap(unsigned int textureID, TRndTexture* pTexture) // FUNCTION: SHH 0x11068410
+inline void TRndMaterial::SetShadowmap(unsigned int textureID, TRndTexture* pTexture) // FUNCTION: SHH 0x11068410
 {
 	if (TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_NULLSHADOWMAPS))
 		TRndDriver::DisableTexture(textureID);
