@@ -170,7 +170,7 @@ inline T THashString<T, N>::Find(const char* lpszKey) const
 			return pNode->m_lpData;
 		pNode = pNode->m_lpNext;
 	}
-	return T();
+	return 0;
 }
 
 template<class T, int N>
