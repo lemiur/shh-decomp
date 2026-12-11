@@ -7,15 +7,15 @@
 #include "../Scene/RndCamera.hpp"
 #include "../Scene/RndReflectionPlane.h"
 #include "../system/RndDriver.hpp"
-
-
-
-
-
-
-
-
-
+const int TRndMaterial_DynamicWater::DampeningTextureSlotIndex = 3; // GLOBAL: SHH 0x1175cd28
+const int TRndMaterial_DynamicWater::SimulationPixelTextureSlotIndex = 7; // GLOBAL: SHH 0x1175cd2c
+const int TRndMaterial_DynamicWater::SimulationVertexTextureSlotIndex = 0; // GLOBAL: SHH 0x1175cd30
+#include "../VisualHints/RndVisualHint_AddLight.h"
+#include "../VisualHints/RndVisualHint_Texture.h"
+#include "../VisualHints/RndVisualHint_Tint.h"
+#include "../VisualHints/RndVisualHint_UVMod.h"
+#include "../system/RndDisplayManager.h"
+#include "../system/RndCameraState.hpp"
 
 
 
@@ -390,6 +390,26 @@ void TRndMaterial_DynamicWater::UnloadShaders() // FUNCTION: SHH 0x11096cd0
 
 
 
+inline void TRndMaterial_DynamicWater::ProcessVisualHints(TRndRenderable* pRenderable, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels, bool& bUseLightmaps, bool& bLightAsStatic) // FUNCTION: SHH 0x11098d40
+{
+	SetTexture2D(SimulationPixelTextureSlotIndex, m_DefaultSimTexture.GetPtr(), RND_UVADDRESS_CLAMP, RND_UVADDRESS_CLAMP);
+#include "RndVisualHintProcess.hpp"
+
+	TRndTexture* pSimTexture = TRndDriver::GetTexture(SimulationPixelTextureSlotIndex);
+	float simTextureWidth = 512.0f;
+	float simTextureHeight = 512.0f;
+	if (pSimTexture)
+	{
+		simTextureWidth = pSimTexture->m_width;
+		simTextureHeight = pSimTexture->m_height;
+	}
+	float simTextureSizes[4];
+	simTextureSizes[0] = simTextureWidth;
+	simTextureSizes[1] = simTextureHeight;
+	simTextureSizes[2] = 1.0 / simTextureWidth;
+	simTextureSizes[3] = 1.0 / simTextureHeight;
+	TRndDriver::SetPixelShaderConstant(127, simTextureSizes, 0, 1, 1);
+}
 
 
 
@@ -400,27 +420,7 @@ void TRndMaterial_DynamicWater::UnloadShaders() // FUNCTION: SHH 0x11096cd0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void TRndMaterial_DynamicWater::Render(TRndRenderable* pRenderable) // STUB: SHH 0x11098050 // The reflection and camera accessor temporaries still differ.
+void TRndMaterial_DynamicWater::Render(TRndRenderable* pRenderable) // STUB: SHH 0x11098050 // Code-exact; frame 0xa8 vs 0x94: the declined SetTexture2D sites reserve 12 and 8 bytes more than retail (/Ob1 budget).
 {
 	if (TRndCameraState::GetCurrent()->IsReflection())
 		return;
@@ -523,7 +523,7 @@ void TRndMaterial_DynamicWater::DetachFromRenderable(TRndRenderable* pRenderable
 // STUB: SHH 0x110973a0 ?Enable@TRndMaterial_DynamicWater@@UAEXXZ // The shader setup needs typed access to the texture's color-only flag and device-time inline.
 
 // FUNCTION: SHH 0x11098d00 ??_GTRndMaterial_DynamicWater@@UAEPAXI@Z
-// STUB: SHH 0x11098d40 ?ProcessVisualHints@TRndMaterial_DynamicWater@@AAEXPAUTRndRenderable@@AA_NAAI211@Z // The simulation-size upload needs the canonical TRndDriver::GetTexture sampler accessor.
+
 // FUNCTION: SHH 0x11096140 static LoadMaterialShaders
 // FUNCTION: SHH 0x11096ce0 static UnloadMaterialShaders
 // FUNCTION: SHH 0x11098270 static SetMaterialShaders
