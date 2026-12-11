@@ -48,7 +48,7 @@ struct GSound {
 	TString& GetSoundBankName() { return mszSoundBankName; }
 	TString& GetCueName() { return mszCueName; } // gsound.h:140
 	TString& GetSoundName(); // gsound.h:144
-private:
+private: friend struct TDialogueEngine;
 	int mObjectId; /* +0x004 */
 	unsigned int mHandle; /* +0x008 */
 	TString mszCueAndSoundBankName; /* +0x00C */

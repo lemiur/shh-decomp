@@ -1887,7 +1887,7 @@ int TDialogueEngine::GetNextThread(int idx) // FUNCTION: SHH 0x101284c0
 	return thread;
 }
 
-int TDialogueEngine::StartLine(IObject* Actor, int Index, int ExistingSlot, int ExistingThread, bool bForceOverride) // STUB: SHH 0x10128550 -- frame 0x610 vs 0x620; TDialoguePlaying() (11 stores) needs an inline body retail expands (a plain inline is size-declined); retail branches "je; jmp" at IsStreamingCinePlaying and reads GSound::mHandle without the GetSoundHandle temp
+int TDialogueEngine::StartLine(IObject* Actor, int Index, int ExistingSlot, int ExistingThread, bool bForceOverride) // FUNCTION: SHH 0x10128550
 {
 	lastLocalizedText = Lines[Index].GetLocalizedText();
 
@@ -2133,8 +2133,8 @@ int TDialogueEngine::StartLine(IObject* Actor, int Index, int ExistingSlot, int 
 
 	Playing[slot].AudioLatency = 0.0f;
 	Playing[slot].Elapsed = 0.0f;
-	if (!IStreamedCinematicManager::IsStreamingCinePlaying())
-		Playing[slot].StopTime += 0.25f;
+	if (IStreamedCinematicManager::IsStreamingCinePlaying()) {} // R36: the original's then-branch is empty (retail tests, then jumps over nothing)
+	else Playing[slot].StopTime += 0.25f;
 	if (ExistingSlot == -1 || Playing[slot].Return == -1)
 		Playing[slot].Return = (Lines[Index].ReturnLineIndex == -1 && Lines[Index].ReturnLine.Length() <= 0) ? -1 : Index;
 
@@ -2169,7 +2169,7 @@ int TDialogueEngine::StartLine(IObject* Actor, int Index, int ExistingSlot, int 
 		if (bDuck)
 			TSoundAPI::GetSingleton()->StartDuck();
 		pSound->Play();
-		soundHandle = pSound->GetSoundHandle();
+		soundHandle = pSound->mHandle;
 		m_playedThisTick++;
 	}
 
@@ -2292,8 +2292,8 @@ int TDialogueEngine::StartLine(IObject* Actor, int Index, int ExistingSlot, int 
 
 
 
-
-				TTC_DialogDirectorControl* pDirector = rtti_cast<TTC_DialogDirectorControl>(pCharacter->m_headtrackmgr.GetTargetSelector().GetConditionWithName("TTC_DialogDirectorControl"));
+				TTargetConditionBase* pCondition = pCharacter->m_headtrackmgr.GetTargetSelector().GetConditionWithName("TTC_DialogDirectorControl");
+				TTC_DialogDirectorControl* pDirector = rtti_cast<TTC_DialogDirectorControl>(pCondition);
 				if (pDirector)
 				{
 					pDirector->TurnOn(pListener);
