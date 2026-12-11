@@ -216,7 +216,7 @@ void TConsoleWindow::Render() // FUNCTION: SHH 0x10f61990
 		rect.y -= 1.0;
 		rect.width = static_cast<int>(TRndFont::GetASCIIStringWidth(0, *m_strKeys, 0.5f));
 		rect.x -= rect.width;
-		rect.x = MathMax(rect.x, static_cast<float>(m_vOffset.x + 1.0 + 20.0 + 5.0 + TRndFont::GetASCIIStringWidth(0, *m_strName, 0.5f)));
+		rect.x = MMax(rect.x, static_cast<float>(m_vOffset.x + 1.0 + 20.0 + 5.0 + TRndFont::GetASCIIStringWidth(0, *m_strName, 0.5f)));
 		TRndFont::DrawASCIIString(rect.x, rect.y, *m_strKeys, TColor(TRGBA(1.0f, 1.0f, 1.0f, 1.0f)), 0.5f, 0.5f, -1, -1);
 	}
 
