@@ -843,14 +843,14 @@ void TRndCameraState::UpdateInternal() // FUNCTION: SHH 0x11144f40
 }
 
 
-void TRndCameraState::SetDepthMinMax(const float minz, const float maxz) // STUB: SHH 0x11145340
+void TRndCameraState::SetDepthMinMax(const float minz, const float maxz) // STUB: SHH 0x11145340 // every instruction matches; retail reserves 0x128 bytes of frame, ours 0x174 (the declined inline CalcDepthRangeCoeffs reserves 0x4c more here than in UpdateInternal)
 {
 	s_zMin = minz;
 	s_zMax = maxz;
-	TRndDriver::SetViewport((int)s_usedViewport.x, (int)s_usedViewport.y, (int)s_usedViewport.width, (int)s_usedViewport.height, minz, maxz);
+	float vpminz = minz;
+	float vpmaxz = maxz;
+	TRndDriver::SetViewport((int)s_usedViewport.x, (int)s_usedViewport.y, (int)s_usedViewport.width, (int)s_usedViewport.height, vpminz, vpmaxz);
 	CalcDepthRangeCoeffs();
-
-
 
 
 
