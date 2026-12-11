@@ -295,7 +295,7 @@ __declspec(align(16)) struct TVector4
 
 	float& operator[](int index) { return (&x)[index]; }
 
-
+	void Set(const TVector& pSrc, const float pW) { x = pSrc.x; y = pSrc.y; z = pSrc.z; w = pW; }
 
 	void Set(float pX, float pY, float pZ, float pW)
 	{

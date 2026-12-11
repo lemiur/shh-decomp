@@ -84,9 +84,9 @@ public:
 	static void SetVertexDeclaration(IDirect3DVertexDeclaration9* pVtxDecl);
 	static void DrawPrimitive(unsigned int primType, unsigned int startVertex, unsigned int primCount);
 	static void DrawIndexedPrimitive(unsigned int primType, int baseVertexIndex, unsigned int minVertexIndex, unsigned int numVertices, unsigned int startIndex, unsigned int primCount);
-	static void DisableTexture(unsigned int stage);
-	static void SetTexture(unsigned int stage, TRndTexture* pTexture); static void SetVertexTexture(unsigned int stage, TRndTexture* pTexture); static void SetDepthTexture(unsigned int samplerStage, TRndTexture* pTexture, bool bPS3UseRawTexture);
-	static void SetSamplerState(unsigned int stage, TRndSamplerState state, int value);
+	static void DisableTexture(unsigned int stage); static void DisableVertexTexture(unsigned int stage);
+	static void SetTexture(unsigned int stage, TRndTexture* pTexture); static void SetVertexTexture(unsigned int stage, TRndTexture* pTexture); static void SetDepthTexture(unsigned int samplerStage, TRndTexture* pTexture, bool bPS3UseRawTexture); static TRndTexture* GetTexture(unsigned int samplerStage);
+	static void SetSamplerState(unsigned int stage, TRndSamplerState state, int value); static void SetVertexSamplerState(unsigned int stage, TRndSamplerState state, int value);
 	static void DepthTest_Push();
 	static void DepthTest_Set(unsigned int enable, unsigned int compare);
 	static void DepthTest_Pop();

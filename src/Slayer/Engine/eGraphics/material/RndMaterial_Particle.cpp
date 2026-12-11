@@ -8,21 +8,21 @@
 #include "../system/RndCameraState.hpp"
 #include "RndMaterial.hpp"
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "../VisualHints/RndVisualHint_AddLight.h"
+#include "../VisualHints/RndVisualHint_Texture.h"
+#include "../VisualHints/RndVisualHint_Tint.h"
+#include "../VisualHints/RndVisualHint_UVMod.h"
+#include "../VisualHints/RndVisualHint_RainSplash.h"
+#include "../system/RndDisplayManager.h"
+#include "../Scene/RndCamera.hpp"
+#include "../Scene/RndLight.h"
+#include "../Geometry/RndParticleGeom.h"
+inline void TRndMaterial_Particle::ProcessVisualHints(TRndRenderable* pRenderable, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels, bool& bUseLightmaps, bool& bLightAsStatic) // FUNCTION: SHH 0x110c53d0
+{
+#define RND_VISUALHINT_PROCESS_PARTICLE
+#include "RndVisualHintProcess.hpp"
+#undef RND_VISUALHINT_PROCESS_PARTICLE
+}
 
 
 
@@ -465,115 +465,115 @@ void TRndMaterial_Particle_SetConstant() // FUNCTION: SHH 0x110c39a0
 
 
 
-void TRndMaterial_Particle::Render(TRndRenderable* pRenderable) // STUB: SHH 0x110c39b0 // The particle shader, vertex stream and visual-hint paths are incomplete.
+void TRndMaterial_Particle::Render(TRndRenderable* pRenderable) // STUB: SHH 0x110c39b0 // Code-exact but one /Ob1 budget window: retail calls SetVertexShaderConstant 234 and 222 and both TVector4::Set; ours expands them (frame 0x210 vs 0x1f0).
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (TRndDriver::GetRenderMode() == RND_MODE_NORMAL)
+	{
+		TRndParticleGeom* pGeom;
+		if (pRenderable->GetRenderableType() == RND_RENDERABLE_INSTANCEDIMMBATCH)
+			pGeom = static_cast<TRndParticleGeom*>(static_cast<TRndInstancedImmGeometry*>(pRenderable)->m_pTemplateGeometry);
+		else
+			pGeom = static_cast<TRndParticleGeom*>(pRenderable);
+
+		SetTexture2D(0, pGeom->GetTexture().GetPtr(), RND_UVADDRESS_WRAP, RND_UVADDRESS_WRAP);
+		SetTexture2D(2, pGeom->GetNormalMap().GetPtr(), RND_UVADDRESS_CLAMP, RND_UVADDRESS_CLAMP);
+		SetTexture2D(3, pGeom->GetDensityMap().GetPtr(), RND_UVADDRESS_CLAMP, RND_UVADDRESS_CLAMP);
+
+		bool bUseSunlight = false;
+		unsigned int numProjectors = 0;
+		unsigned int numPerPixels = 0;
+		bool bUseLightmaps = false;
+		bool bLightAsStatic = false;
+		m_pTextures[0] = pGeom->GetTexture();
+		ProcessVisualHints(pGeom, bUseSunlight, numProjectors, numPerPixels, bUseLightmaps, bLightAsStatic);
+
+		const TRndParticleInstanceAttributes& attributes = pGeom->m_instanceAttributes;
+		const bool bHasNormalMap = pGeom->GetNormalMap().IsPtrValid();
+		unsigned int bIsLit = bHasNormalMap ? 1 : 0;
+
+		bool dontCare;
+		if (ApplyDebugHints(pRenderable, dontCare))
+		{
+			if (bHasNormalMap && (bUseSunlight || numProjectors || numPerPixels) && pGeom->m_bAffectedByLights)
+				bIsLit = 2;
+			SetShaders(bIsLit);
+
+			if (bIsLit)
+			{
+				TRndDriver::SetPixelShaderConstant(104, &pGeom->m_diffuseMultiplier.r, 0, 1, 1);
+				TRndDriver::SetPixelShaderConstant(105, &pGeom->m_specularMultiplier.r, 0, 1, 1);
+				float normalAndParallaxScale[2];
+				normalAndParallaxScale[0] = pGeom->m_normalMapScale;
+				normalAndParallaxScale[1] = pGeom->m_parallaxScale;
+				TRndDriver::SetPixelShaderConstant(106, normalAndParallaxScale, 0, 1, 1);
+				TRndDriver::SetPixelShaderConstant(107, &pGeom->m_specularPower, 0, 1, 1);
+				TRndDriver::SetPixelShaderConstant(110, &attributes.m_floorAmbientColor.r, 0, 1, 1);
+				TRndDriver::SetPixelShaderConstant(111, &attributes.m_skyAmbientColor.r, 0, 1, 1);
+
+				TRGB localColor(1.0f, 1.0f, 1.0f);
+				TVector localDirection;
+				if (pGeom->m_bLocalLightIsSunlight && !attributes.m_bOverrideLocalSunlight)
+				{
+					if (s_bAffectedBySunlight)
+					{
+						localDirection = -s_sunLightDirection;
+						localColor = TRGB(s_sunLightColor.r, s_sunLightColor.g, s_sunLightColor.b);
+					}
+					else
+					{
+						localDirection.Set(0.0f, 0.0f, 0.0f);
+						localColor = TRGB(0.0f, 0.0f, 0.0f);
+					}
+				}
+				else
+				{
+					localDirection = -attributes.m_localLightDirection;
+					localColor = attributes.m_localLightColor;
+				}
+				TRndDriver::SetPixelShaderConstant(112, &localDirection.x, 0, 1, 1);
+				TRndDriver::SetPixelShaderConstant(113, &localColor.r, 0, 1, 1);
+				TRndDriver::SetVertexShaderConstant(234, &TRndCameraState::GetShaderCameraMatrix().rx.x, 0, 1, 3);
+			}
+
+			const unsigned int framesAcross = pGeom->GetFrameCountAcross();
+			const unsigned int framesDown = pGeom->GetFrameCountDown();
+			const float brightness = pGeom->GetBrightness();
+			TVector4 frameCount;
+			frameCount.Set(1.0f / pGeom->GetFrameCountAcross(), brightness, 1.0f / framesAcross, framesAcross);
+			TVector4 spinOffset;
+			spinOffset.Set(pGeom->GetSpinOffset(), 0.0f);
+
+			TRndDriver::SetVertexShaderConstant(222, &TRndCameraState::GetShaderProjMatrix().rx.x, 0, 1, 4);
+			TRndDriver::SetVertexShaderConstant(230, &TRndCameraState::GetShaderViewMatrix().rx.x, 0, 1, 4);
+			TRndDriver::SetVertexShaderConstant(240, &TRndCameraState::GetCameraMatrix().rz.x, 0, 1, 1);
+			TRndDriver::SetVertexShaderConstant(238, &frameCount.x, 0, 1, 1);
+			TRndDriver::SetVertexShaderConstant(241, &spinOffset.x, 0, 1, 1);
+			TRndDriver::SetVertexShaderConstant(218, &TRndCameraState::GetShaderWorldViewMatrix().rx.x, 0, 1, 3);
+			TRndDriver::SetVertexShaderConstant(226, &TRndCameraState::GetShaderInvWorldViewMatrix().rx.x, 0, 1, 4);
+
+			float ambGlobalWithFadeInAlpha[4];
+			ambGlobalWithFadeInAlpha[0] = attributes.m_overallAmbientColor.r;
+			ambGlobalWithFadeInAlpha[1] = attributes.m_overallAmbientColor.g;
+			ambGlobalWithFadeInAlpha[2] = attributes.m_overallAmbientColor.b;
+			ambGlobalWithFadeInAlpha[3] = pGeom->GetFadeMult();
+			TRndDriver::SetVertexShaderConstant(242, ambGlobalWithFadeInAlpha, 0, 1, 1);
+			TRndDriver::SetVertexShaderConstant(249, &TRndCameraState::GetShaderCameraMatrix().rx.x, 0, 1, 3);
+
+			s_softParticleConstants[2] = pGeom->GetRefractionScale();
+			TRndDriver::SetPixelShaderConstant(108, s_softParticleConstants, 0, 1, 1);
+
+			if (m_shaderMode == RND_PARTICLE_SHADER_REFRACTION || m_shaderMode == RND_PARTICLE_SHADER_REFRACTION_VOLUMETRIC)
+			{
+				TRndTexture* pBlurredBackBuffer = TRndDisplayManager::GetBlurredBackBuffer(0);
+				if (pBlurredBackBuffer)
+					SetTexture2D(1, pBlurredBackBuffer, RND_UVADDRESS_CLAMP, RND_UVADDRESS_CLAMP);
+			}
+
+			CommonRender(pRenderable, 0, 4, 14, 93);
+			pRenderable->Render();
+		}
+		ResetDebugHints(pRenderable);
+	}
 
 
 
@@ -624,6 +624,6 @@ void TRndMaterial_Particle::Render(TRndRenderable* pRenderable) // STUB: SHH 0x1
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x110c52b0 ??_GTRndMaterial_Particle@@UAEPAXI@Z
-// STUB: SHH 0x110c52f0 ?Set@TVector4@@QAEXABUTVector@@M@Z // The vector helper needs the original particle-render caller to emit it.
-// STUB: SHH 0x110c5340 ?GetBlurredBackBuffer@TRndDisplayManager@@SAPAUTRndTexture@@I@Z // The header assertion and its original emitting caller are unresolved.
-// STUB: SHH 0x110c53d0 ?ProcessVisualHints@TRndMaterial_Particle@@AAEXPAUTRndRenderable@@AA_NAAI211@Z // The PC projector, lightmap and particle renderable checks are incomplete.
+
+
+

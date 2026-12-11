@@ -155,7 +155,7 @@ public:
 	static void CreateBlurredBackBufferBands();
 	static void DeleteBlurredBackBufferBands();
 	static void RenderPoissonBands(TRndTexture* pInitialSamplingTexture, TRndTexture** ppBandRenderTargets, unsigned int numBands);
-	static void RenderBlurredBackBufferBands();
+	static void RenderBlurredBackBufferBands(); static TRndTexture* GetBlurredBackBuffer(unsigned int band);
 	static void GenerateDepthContrastMask();
 	static bool BeginRendering();
 	static void Present();
@@ -183,5 +183,60 @@ private:
 	static TRndCamera s_default2DCamera;
 	static TRndCamera s_defaultScreenFXCamera;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#include "../../../Standard/StdAssert.h"
+inline TRndTexture* TRndDisplayManager::GetBlurredBackBuffer(unsigned int band) { ASSERT(band < RND_MAX_BLURRED_BACKBUFFER_BANDS); ASSERT(s_bBlurredBandsInitialized); return m_pBlurredBackBufferBands[band]; } // FUNCTION: SHH 0x110c5340
 
 #endif

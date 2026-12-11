@@ -503,4 +503,28 @@ inline void TRndDriver::ApplyQueuedGammaChangeIfAny() // FUNCTION: SHH 0x1116e90
 	TRndPlatformDriver::m_gammaRampChanged = false;
 }
 
+inline TRndTexture* TRndDriver::GetTexture(unsigned int samplerStage)
+{
+	enum { VERTEX_TEXTURE_STAGE = 0x80000000, NUM_PIXEL_TEXTURE_STAGES = 16 };
+	unsigned int cacheIndex = samplerStage;
+	if (samplerStage & VERTEX_TEXTURE_STAGE)
+	{
+		cacheIndex = samplerStage & ~VERTEX_TEXTURE_STAGE;
+		cacheIndex += NUM_PIXEL_TEXTURE_STAGES;
+	}
+	return TRndPlatformDriver::m_samplers[cacheIndex].m_pTexture;
+}
+
+inline void TRndDriver::DisableVertexTexture(unsigned int stage)
+{
+	enum { VERTEX_TEXTURE_STAGE = 0x80000000 };
+	DisableTexture(stage | VERTEX_TEXTURE_STAGE);
+}
+
+inline void TRndDriver::SetVertexSamplerState(unsigned int samplerStage, TRndSamplerState samplerState, int stateVal)
+{
+	enum { VERTEX_TEXTURE_STAGE = 0x80000000 };
+	SetSamplerState(samplerStage | VERTEX_TEXTURE_STAGE, samplerState, stateVal);
+}
+
 #endif
