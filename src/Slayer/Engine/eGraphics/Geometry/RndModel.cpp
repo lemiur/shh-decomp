@@ -2057,7 +2057,7 @@ void TRndModel::ClearPSDs() // FUNCTION: SHH 0x110566f0
 }
 
 
-void TRndModel::ProcessPSDs() // STUB: SHH 0x110569a0 // PSD evaluation needs the authored pose and blend-shape helpers.
+void TRndModel::ProcessPSDs() // FUNCTION: SHH 0x110569a0
 {
 	if (!m_pPSDData)
 		return;
@@ -2071,7 +2071,7 @@ void TRndModel::ProcessPSDs() // STUB: SHH 0x110569a0 // PSD evaluation needs th
 
 	ASSERTMSG(m_pBlendShapeData, TString("PSD data found but no blend shape data!"));
 
-	if (!((m_stateFlags & 0x100000) == 0))
+	if (!ArePSDsEnabled())
 		return;
 
 	const unsigned int threadIdx = 0;
