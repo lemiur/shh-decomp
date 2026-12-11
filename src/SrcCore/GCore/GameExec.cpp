@@ -49,7 +49,7 @@
 #include "../../Slayer/Engine/eShellManager/gamemanager.h"
 #include "Scene/RndCamera.hpp"
 #include <limits.h>
-
+#include "../../Slayer/Engine/eGraphics/particles/FXParticleTemplate.h"
 
 #include "ILevelProperties.h"
 #include "XMLSpecialFXManager.h"
@@ -244,33 +244,33 @@ static inline TEInterface* IEngine()
 
 
 
+static inline void SetScreenCaptureName(TString& dst) // FUNCTION: SHH 0x101ca050 static SetScreenCaptureName
+{
+	TString baseName("Cap_%s_", IStandard->base.pIF->pStaticParams->strLevelName.GetBufPtr());
+
+	for (int i = 1; ; i++)
+	{
+		dst.Set("%s%03d.tga", baseName, i);
+		if (!StdFile::Exists(dst.GetBufPtr(), false))
+			return;
+	}
 
 
+}
+
+static inline void SetScreenCaptureNameHighRez(TString& dst) // FUNCTION: SHH 0x101ca110 static SetScreenCaptureNameHighRez
+{
+	TString baseName("Cap_%s_highrez_", IStandard->base.pIF->pStaticParams->strLevelName.GetBufPtr());
+
+	for (int i = 1; ; i++)
+	{
+		dst.Set("%s%03d.tga", baseName, i);
+		if (!StdFile::Exists(dst.GetBufPtr(), false))
+			return;
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -3022,45 +3022,92 @@ unsigned int TGame::ProcessRenderFlags() // FUNCTION: SHH 0x101c8390
 
 
 
+void TGame::Render(bool drawGame, bool bufferSwap, float elapsed) // STUB: SHH 0x101c8cb0 // exact once gameexec.h InMenuState drops its dead state local (X360 _d expands it at 3037 with no store); GameUI Render 0x1020bbe0 depends on that local
+{
+	TTimerManager::PushGroup(__FILE__, __LINE__, TIMERCAT_RENDERING);
 
+	TMatrix4 matrix; // R36: never used; retail still aligns the frame for it (and esp,-16)
 
 
 
+	GetCameraWorldTransform(elapsed);
 
+	const float newFOV = TGO::Interface_MasterCamera()->GetFOVForRenderer() * 0.017453292f;
 
+	TRndCamera::s_pCurrentCamera->SetFOV(newFOV);
 
+	UpdateRenderEnabledStatus();
 
+	if (L_HoldingControl() && L_HoldingShift() && IEngine()->Input()->DebugKeyState(DIK_F12) == 1)
+	{
+		TString name;
+		SetScreenCaptureNameHighRez(name);
+		TRndDisplayManager::CaptureScreenHighResolution(name.GetBufPtr(), IStandard->base.pIF->pStaticParams->highResolutionScreenshotScale);
+	}
 
 
 
+	bool queueMapChange = m_pManager_Map->m_queueMapChange;
+	if (drawGame && m_status.renderGame && !queueMapChange)
+	{
 
 
 
 
+		TRGBA bufferClearColor(1.0f, 0.0f, 0.0f, 0.0f); // R36: never used
 
+		if (IStandard->base.pIF->pDynamicParams->drawWatch)
+			gGame->m_pManagerObject->RenderWatches(IStandard->base.pIF->pDynamicParams->watchMode);
 
+		if (IStandard->base.pIF->pDynamicParams->drawPhysics)
+			physics::debug::RenderScene(0);
 
 
 
 
 
+		ICameraControlManager* camera = rtti_cast<ICameraControlManager>(TGO::GetCamera());
+		if (camera)
+		{
+			TRndCamera* rndCamera = camera->m_pRenderCamera;
+			TRndComponentManager::Tick(elapsed, rndCamera);
+			TRndComponentManager::Render(rndCamera);
+		}
 
 
 
 
 
+		TTimerManager::PushTimer(__FILE__, __LINE__, "R_PostRender");
+		TGO::PostRender();
+		TTimerManager::PopTimer(__FILE__, __LINE__);
 
+		TTimerManager::PushGroup(__FILE__, __LINE__, TIMERCAT_DEBUG);
+		TTimerManager::PushTimer(__FILE__, __LINE__, "Windows");
 
+		TFXParticleTemplateProfile::TrackAll(!TGO::InTimeFreezeMode());
 
 
+		m_pUI->Render(IStandard->base.pIF->pDynamicParams->drawHUD != 0.0);
 
 
 
 
 
 
+		m_pUI->DrawOverlayInfo();
 
+		if (IStandard->base.pIF->lpConsole)
+		{
+			bool bRenderConsole = IStandard->base.pIF->lpConsole->GetActive();
 
+			if (!IStandard->base.pIF->lpConsole->GetActive())
+			{
+				if (InMenuState())
+					bRenderConsole = false;
+				else
+					bRenderConsole = !m_pManager_Map->Query_IsValid();
+			}
 
 
 
@@ -3082,13 +3129,39 @@ unsigned int TGame::ProcessRenderFlags() // FUNCTION: SHH 0x101c8390
 
 
 
+			bool mustHide = false;
+			if (TConsoleDebugDisplayStreaming::s_forceRender && TConsoleDebugDisplayStreaming::s_pGlobalInst)
+			{
+				if (IStandard->base.pIF->lpConsole->VisibleDebugDisplay(TConsoleDebugDisplayStreaming::displayHandle))
+					mustHide = true;
+				TConsoleDebugDisplayStreaming::s_pGlobalInst->Frame(elapsed);
+				IStandard->base.pIF->lpConsole->ShowDebugDisplay(TConsoleDebugDisplayStreaming::displayHandle, true);
+			}
 
+			IStandard->base.pIF->lpConsole->RenderWindows();
 
+			if (mustHide)
+				IStandard->base.pIF->lpConsole->ShowDebugDisplay(TConsoleDebugDisplayStreaming::displayHandle, false);
 
+			if (bRenderConsole)
 
+				IStandard->base.pIF->lpConsole->Render();
+		}
 
+		TTimerManager::PopTimer(__FILE__, __LINE__);
+		TTimerManager::PopGroup(TIMERCAT_DEBUG);
+	}
 
+	TTimerManager::SetTimer("BufferEnd");
 
+	for (int i = 0; i < m_dManager.Length(); i++)
+		m_dManager[i]->Frame_Render();
+	if (!drawGame)
+	{
+		if (IStandard->base.pIF->lpConsole->GetActive())
+			IStandard->base.pIF->lpConsole->Render();
+		IStandard->base.pIF->lpConsole->RenderWindows();
+	}
 
 
 
@@ -3167,7 +3240,9 @@ unsigned int TGame::ProcessRenderFlags() // FUNCTION: SHH 0x101c8390
 
 
 
+	if (drawGame && m_status.renderGame && !TGO::IsGameFrozen())
 
+		RenderWatermark();
 
 
 
@@ -3179,8 +3254,21 @@ unsigned int TGame::ProcessRenderFlags() // FUNCTION: SHH 0x101c8390
 
 
 
+	if (drawGame && m_status.renderGame && !m_pManager_Map->m_queueMapChange && IStandard->base.pIF->pDynamicParams->conRenderOptions.version && !IStandard->base.pIF->pDynamicParams->showNoText)
 
+		RenderVersion();
 
+	if (drawGame && m_status.renderGame && !m_pManager_Map->m_queueMapChange && g_numEngineWarnings && IStandard->base.pIF->pDynamicParams->drawBugLog && !IStandard->base.pIF->pDynamicParams->showNoText)
+	{
+		char szWarnings[256];
+		sprintf(szWarnings, "Warnings: %d", g_numEngineWarnings);
+		int textWidth = (int)TRndFont::GetASCIIStringWidth(0, szWarnings, 0.5f);
+		int textHeight = (int)TRndFont::GetHeight(0, 0.5f);
+		float screenWidth, screenHeight;
+		TRndDeviceManager::GetDisplayResolution(screenWidth, screenHeight, 0);
+		TRnd2DPrim::Rectangle(TRectangle(screenWidth - textWidth - 10.0, (screenHeight - textHeight) / 2.0 - 5.0, textWidth + 10, textHeight + 10), true, TRGBA(1.0f, 0.0f, 0.0f, 0.0f), true, 0.0f, false, -1);
+		TRndFont::DrawASCIIString(screenWidth - textWidth - 5.0, (screenHeight - textHeight) / 2.0, szWarnings, TColor(255, 255, 255, 255), 0.5f, 0.5f, -1, -1);
+	}
 
 
 
@@ -3191,92 +3279,73 @@ unsigned int TGame::ProcessRenderFlags() // FUNCTION: SHH 0x101c8390
 
 
 
+	if (drawGame && m_status.renderGame && !m_pManager_Map->m_queueMapChange && IStandard->base.pIF->pDynamicParams->drawScreenReferences)
+	{
 
+		TRectangle rect;
+		TRnd2DPrim::GetSafeRect(rect, false);
+		TRnd2DPrim::Rectangle(rect, false, TRGBA(1.0f, 0.7f, 0.7f, 0.7f), true, 0.0f, false, -1);
+		TRnd2DPrim::Rectangle(TRectangle(rect.x, rect.y, rect.width / 2.0, rect.height / 2.0), false, TRGBA(1.0f, 0.7f, 0.7f, 0.7f), true, 0.0f, false, -1);
+		TRnd2DPrim::Rectangle(TRectangle(rect.x + rect.width / 2.0, rect.y + rect.height / 2.0, rect.width / 2.0, rect.height / 2.0), false, TRGBA(1.0f, 0.7f, 0.7f, 0.7f), true, 0.0f, false, -1);
 
+		TRnd2DPrim::GetSafeRect(rect, true);
+		TRnd2DPrim::Rectangle(rect, false, TRGBA(1.0f, 0.7f, 0.7f, 0.7f), true, 0.0f, false, -1);
+	}
+	if (m_frameCapture_name.Length())
+	{
+		Dir_Create(TString("capture"));
+		TRndDisplayManager::CaptureScreen(m_frameCapture_name.GetBufPtr());
+	}
 
 
+	if (IEngine()->Input()->DebugKeyState(DIK_F7) == 1)
+	{
+		if (IEngine()->Input()->DebugKeyState(DIK_LSHIFT) == 0 && !L_HoldingControl())
+		{
+			TString name;
+			SetScreenCaptureName(name);
+			TRndDisplayManager::CaptureScreen(name.GetBufPtr());
+		}
+	}
 
 
+	for (int i = 0; i < m_dManager.Length(); i++)
+		m_dManager[i]->Frame_PostRender();
+	TTimerManager::SetTimer("FrameLimiter");
 
 
 
+	TStatisticsManager::SetupCategory(ESTATCATEGORY_FRAMERATE, "Frames at frame rate", true);
+	if (elapsed < 1.0f / 59.0f)
+	{
+		static TIDString __s_statName("Over 60"); static TStatisticsManager::TStatisticsNode* __s_pStatNode = 0; __s_pStatNode = TStatisticsManager::Increment(__s_pStatNode, __s_statName, ESTATCATEGORY_FRAMERATE, 1);
+	}
+	else if (elapsed < 2.0f / 59.0f)
+	{
+		static TIDString __s_statName("Over 30"); static TStatisticsManager::TStatisticsNode* __s_pStatNode = 0; __s_pStatNode = TStatisticsManager::Increment(__s_pStatNode, __s_statName, ESTATCATEGORY_FRAMERATE, 1);
+	}
+	else if (elapsed < 2.0f / 39.0f)
+	{
+		static TIDString __s_statName("Over 20"); static TStatisticsManager::TStatisticsNode* __s_pStatNode = 0; __s_pStatNode = TStatisticsManager::Increment(__s_pStatNode, __s_statName, ESTATCATEGORY_FRAMERATE, 1);
+	}
+	else
+	{
+		static TIDString __s_statName("Below 20"); static TStatisticsManager::TStatisticsNode* __s_pStatNode = 0; __s_pStatNode = TStatisticsManager::Increment(__s_pStatNode, __s_statName, ESTATCATEGORY_FRAMERATE, 1);
+	}
 
 
 
 
+	if (drawGame && m_status.renderGame && !queueMapChange)
+		EndFrame(bufferSwap, IStandard->base.pIF->pDynamicParams->vsync);
 
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TTimerManager::PopGroup(TIMERCAT_RENDERING);
+}
 
 void TGame::RenderWatermark() // FUNCTION: SHH 0x101ca1d0
 {
@@ -3988,75 +4057,6 @@ void TGame::UpdateRenderEnabledStatus() // FUNCTION: SHH 0x101cc810
 
 
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -6346,5 +6346,5 @@ template bool TResource<TRndModel>::IsResourceValid() const;
 // FUNCTION: SHH 0x101de540 ??_GTRndVisualHint_Tint@@UAEPAXI@Z
 // FUNCTION: SHH 0x101de720 ?SetMatrix@TRndCameraBase@@QAEXABUTMatrix4@@@Z
 // FUNCTION: SHH 0x101de810 ??1TVariableDefinition@@QAE@XZ
-// STUB: SHH 0x101de640 ?SetFOV@TRndCameraBase@@QAEXM@Z // Emitted by the unreconstructed TGame::Render call.
+// FUNCTION: SHH 0x101de640 ?SetFOV@TRndCameraBase@@QAEXM@Z
 // FUNCTION: SHH 0x101de3c0 ?Init@TRndVisualHint_Tint@@AAEXMABUTRGBA@@0_N@Z
