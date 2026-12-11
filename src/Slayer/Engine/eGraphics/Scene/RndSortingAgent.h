@@ -97,7 +97,7 @@ struct TRndLightBatchMeshAssociation : public TRndLightBatch
 
 	void AddRenderable(TRndSceneList* pRenderList, TRndMaterial* pMaterial, TRndRenderable* pRenderable);
 	void ClearRenderablesList() { m_pRenderableList = 0; }
-	void Init() { ClearRenderablesList(); m_pNext = 0; }
+	void Init() { ClearBatch(); ClearRenderablesList(); m_pNext = 0; }
 };
 struct TRndStaticRenderable;
 struct TRndMaterial;
@@ -142,7 +142,7 @@ private:
 	void AddLightBatch(TRndLightBatchMeshAssociation* pNewBatch)
 	{
 		pNewBatch->m_refCounter = 1;
-		pNewBatch->Init();
+		pNewBatch->ClearRenderablesList(); pNewBatch->m_pNext = 0;
 		*m_ppLightBatches = pNewBatch;
 		m_ppLightBatches = &pNewBatch->m_pNext;
 	}
