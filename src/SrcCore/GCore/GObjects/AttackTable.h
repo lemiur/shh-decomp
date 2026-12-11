@@ -175,12 +175,12 @@ struct TTableField {
 }; // sizeof 0x28
 
 struct TTableFieldMomentum : public TTableField {
-	TTableFieldMomentum(const TString& _fieldName); // attacktable.cpp:803
+	TTableFieldMomentum(const TString& _fieldName) : TTableField(_fieldName) {} // attacktable.cpp:803
 	virtual void Process(TAttackEntry& entry, TArray<char const *>& dList); // override, attacktable.cpp:1260
 }; // sizeof 0x28
 
 struct TTableFieldDamage : public TTableField {
-	TTableFieldDamage(const TString& _fieldName); // attacktable.cpp:809
+	TTableFieldDamage(const TString& _fieldName) : TTableField(_fieldName) {} // attacktable.cpp:809
 	virtual void Process(TAttackEntry& entry, TArray<char const *>& dList); // override, attacktable.cpp:1285
 }; // sizeof 0x28
 
@@ -190,16 +190,16 @@ struct TTableFieldBlank : public TTableField {
 }; // sizeof 0x28
 
 struct TTableFieldMultiString : public TTableField {
-	TTableFieldMultiString(const TString& _fieldName); // attacktable.cpp:821
+	TTableFieldMultiString(const TString& _fieldName) : TTableField(_fieldName) {} // attacktable.cpp:821
 	virtual void Process(TAttackEntry& entry, TArray<char const *>& dList); // override, attacktable.cpp:1299
 }; // sizeof 0x28
 
 struct TItemBase {
 	bool optional; /* +0x004 */
 	int offset; /* +0x008 */
-	TItemBase(); // attacktable.cpp:40
+	TItemBase() : optional(false), offset(-1) {} // attacktable.cpp:40
 	virtual ~TItemBase() {} // vtbl slot 0, attacktable.cpp:41
-	TItemBase* Optional(); // attacktable.cpp:43
+	TItemBase* Optional() { optional = true; return this; } // attacktable.cpp:43
 	virtual void Process(void*, const char*) = 0; // vtbl slot 1
 }; // sizeof 0xC
 
@@ -207,13 +207,13 @@ struct TItemByte : public TItemBase {
 	int defaultValue; /* +0x00C */
 	int min; /* +0x010 */
 	int max; /* +0x014 */
-	TItemByte(int _offset, unsigned char _min, unsigned char _max); // attacktable.cpp:97
-	TItemByte* SetDefault(unsigned char _defaultValue); // attacktable.cpp:98
+	TItemByte(int _offset, unsigned char _min, unsigned char _max) { min = _min; max = _max; offset = _offset; } // attacktable.cpp:97
+	TItemByte* SetDefault(unsigned char _defaultValue) { optional = true; defaultValue = _defaultValue; return this; } // attacktable.cpp:98
 	virtual void Process(void* pAddress, const char* source); // override, attacktable.cpp:100
 }; // sizeof 0x18
 
 struct TItemPowerRank : public TItemBase {
-	TItemPowerRank(int _offset); // attacktable.cpp:117
+	TItemPowerRank(int _offset) { offset = _offset; } // attacktable.cpp:117
 	virtual void Process(void* pAddress, const char* source); // override, attacktable.cpp:119
 }; // sizeof 0xC
 
@@ -221,8 +221,8 @@ struct TItemUnit : public TItemBase {
 	float defaultValue; /* +0x00C */
 	float min; /* +0x010 */
 	float max; /* +0x014 */
-	TItemUnit(int _offset, float _min, float _max); // attacktable.cpp:147
-	TItemUnit* SetDefault(float _defaultValue); // attacktable.cpp:148
+	TItemUnit(int _offset, float _min, float _max) { min = _min; max = _max; offset = _offset; } // attacktable.cpp:147
+	TItemUnit* SetDefault(float _defaultValue) { optional = true; defaultValue = _defaultValue; return this; } // attacktable.cpp:148
 	virtual void Process(void* pAddress, const char* source); // override, attacktable.cpp:150
 }; // sizeof 0x18
 
@@ -230,8 +230,8 @@ struct TItemShort : public TItemBase {
 	int defaultValue; /* +0x00C */
 	int min; /* +0x010 */
 	int max; /* +0x014 */
-	TItemShort(int _offset, short _min, short _max); // attacktable.cpp:193
-	TItemShort* SetDefault(short _defaultValue); // attacktable.cpp:194
+	TItemShort(int _offset, short _min, short _max) { min = _min; max = _max; offset = _offset; } // attacktable.cpp:193
+	TItemShort* SetDefault(short _defaultValue) { optional = true; defaultValue = _defaultValue; return this; } // attacktable.cpp:194
 	virtual void Process(void* pAddress, const char* source); // override, attacktable.cpp:196
 }; // sizeof 0x18
 
@@ -241,14 +241,14 @@ struct TItemModifiedShort : public TItemBase {
 	int max; /* +0x014 */
 	int index; /* +0x018 */
 	int offset2; /* +0x01C */
-	TItemModifiedShort(int _offset, int _offset2, short _min, short _max); // attacktable.cpp:225
-	TItemModifiedShort* SetDefault(short _defaultValue); // attacktable.cpp:226
+	TItemModifiedShort(int _offset, int _offset2, short _min, short _max) { min = _min; max = _max; offset = _offset; offset2 = _offset2; } // attacktable.cpp:225
+	TItemModifiedShort* SetDefault(short _defaultValue) { optional = true; defaultValue = _defaultValue; return this; } // attacktable.cpp:226
 	virtual void Process(void* pAddress, const char* source); // override, attacktable.cpp:228
 }; // sizeof 0x20
 
 struct TItemString : public TItemBase {
 	bool mustContainData; /* +0x00C */
-	TItemString(int _offset, bool _mustContainData); // attacktable.cpp:264
+	TItemString(int _offset, bool _mustContainData) { offset = _offset; mustContainData = _mustContainData; } // attacktable.cpp:264
 	virtual void Process(void* pAddress, const char* source); // override, attacktable.cpp:266
 }; // sizeof 0x10
 
@@ -258,7 +258,7 @@ struct TItemStandardFlags : public TItemBase {
 		unsigned int value; /* +0x000 */
 		const char* pDesc; /* +0x004 */
 	}; // sizeof 0x8
-	TItemStandardFlags(int _offset, bool _mustContainData); // attacktable.cpp:283
+	TItemStandardFlags(int _offset, bool _mustContainData) { offset = _offset; optional = true; mustContainData = _mustContainData; } // attacktable.cpp:283
 	virtual void Process(void* pAddress, const char* source); // override, attacktable.cpp:285
 }; // sizeof 0x10
 
@@ -269,8 +269,8 @@ struct TItemRotationDir : public TItemBase {
 		char* pDesc; /* +0x000 */
 		unsigned char angle; /* +0x004 */
 	}; // sizeof 0x8
-	TItemRotationDir(int _offset); // attacktable.cpp:408
-	TItemRotationDir* SetDefault(unsigned char angle); // attacktable.cpp:409
+	TItemRotationDir(int _offset) { offset = _offset; defaultValid = false; } // attacktable.cpp:408
+	TItemRotationDir* SetDefault(unsigned char angle) { defaultValid = true; defaultValue = angle; return this; } // attacktable.cpp:409
 	virtual void Process(void* pAddress, const char* source); // override, attacktable.cpp:412
 }; // sizeof 0x14
 
@@ -281,27 +281,27 @@ struct TItemReverseRotationDir : public TItemBase {
 		char* pDesc; /* +0x000 */
 		unsigned char angle; /* +0x004 */
 	}; // sizeof 0x8
-	TItemReverseRotationDir(int _offset); // attacktable.cpp:474
-	TItemReverseRotationDir* SetDefault(unsigned char angle); // attacktable.cpp:475
+	TItemReverseRotationDir(int _offset) { offset = _offset; defaultValid = false; } // attacktable.cpp:474
+	TItemReverseRotationDir* SetDefault(unsigned char angle) { defaultValid = true; defaultValue = angle; return this; } // attacktable.cpp:475
 	virtual void Process(void* pAddress, const char* source); // override, attacktable.cpp:478
 }; // sizeof 0x14
 
 struct TItemRotationAngle : public TItemBase {
 	bool defaultValid; /* +0x00C */
 	int defaultValue; /* +0x010 */
-	TItemRotationAngle(int _offset); // attacktable.cpp:534
-	TItemRotationAngle* SetDefault(short angle); // attacktable.cpp:535
+	TItemRotationAngle(int _offset) { offset = _offset; defaultValid = false; } // attacktable.cpp:534
+	TItemRotationAngle* SetDefault(short angle) { defaultValid = true; defaultValue = angle; return this; } // attacktable.cpp:535
 	virtual void Process(void* pAddress, const char* source); // override, attacktable.cpp:537
 }; // sizeof 0x14
 
 struct TItemAggression : public TItemBase {
-	TItemAggression(int _offset); // attacktable.cpp:551
+	TItemAggression(int _offset) { offset = _offset; optional = true; } // attacktable.cpp:551
 	virtual void Process(void* pAddress, const char* source); // override, attacktable.cpp:554
 }; // sizeof 0xC
 
 struct TItemCharState : public TItemBase {
 	bool mustContainData; /* +0x00C */
-	TItemCharState(int _offset, bool _mustContainData); // attacktable.cpp:563
+	TItemCharState(int _offset, bool _mustContainData) { offset = _offset; mustContainData = _mustContainData; } // attacktable.cpp:563
 	virtual void Process(void* pAddress, const char* source); // override, attacktable.cpp:566
 }; // sizeof 0x10
 
@@ -309,43 +309,43 @@ struct TItemCharSeqCategory : public TItemBase {
 	bool mustContainData; /* +0x00C */
 	int offsetNotCategories; /* +0x010 */
 	int offsetClasses; /* +0x014 */
-	TItemCharSeqCategory(int _offset, int _offsetNotCategories, int _offsetClasses, bool _mustContainData); // attacktable.cpp:592
+	TItemCharSeqCategory(int _offset, int _offsetNotCategories, int _offsetClasses, bool _mustContainData) : offsetNotCategories(_offsetNotCategories), offsetClasses(_offsetClasses) { offset = _offset; mustContainData = _mustContainData; } // attacktable.cpp:592
 	virtual void Process(void* pAddress, const char* source); // override, attacktable.cpp:595
 }; // sizeof 0x18
 
 struct TItemCounterCategory : public TItemBase {
 	bool mustContainData; /* +0x00C */
-	TItemCounterCategory(int _offset, bool _mustContainData); // attacktable.cpp:640
+	TItemCounterCategory(int _offset, bool _mustContainData) { offset = _offset; mustContainData = _mustContainData; } // attacktable.cpp:640
 	virtual void Process(void* pAddress, const char* source); // override, attacktable.cpp:643
 }; // sizeof 0x10
 
 struct TItemMoveCondition : public TItemBase {
 	bool mustContainData; /* +0x00C */
-	TItemMoveCondition(int _offset, bool _mustContainData); // attacktable.cpp:667
+	TItemMoveCondition(int _offset, bool _mustContainData) { offset = _offset; mustContainData = _mustContainData; } // attacktable.cpp:667
 	virtual void Process(void* pAddress, const char* source); // override, attacktable.cpp:670
 }; // sizeof 0x10
 
 struct TItemMoveRequirement : public TItemBase {
 	bool mustContainData; /* +0x00C */
-	TItemMoveRequirement(int _offset, bool _mustContainData); // attacktable.cpp:694
+	TItemMoveRequirement(int _offset, bool _mustContainData) { offset = _offset; mustContainData = _mustContainData; } // attacktable.cpp:694
 	virtual void Process(void* pAddress, const char* source); // override, attacktable.cpp:697
 }; // sizeof 0x10
 
 struct TItemCharSubClass : public TItemBase {
 	bool mustContainData; /* +0x00C */
-	TItemCharSubClass(int _offset, bool _mustContainData); // attacktable.cpp:710
+	TItemCharSubClass(int _offset, bool _mustContainData) { offset = _offset; mustContainData = _mustContainData; } // attacktable.cpp:710
 	virtual void Process(void* pAddress, const char* source); // override, attacktable.cpp:713
 }; // sizeof 0x10
 
 struct TItemPickup : public TItemBase {
 	bool mustContainData; /* +0x00C */
-	TItemPickup(int _offset, bool _mustContainData); // attacktable.cpp:746
+	TItemPickup(int _offset, bool _mustContainData) { offset = _offset; mustContainData = _mustContainData; } // attacktable.cpp:746
 	virtual void Process(void* pAddress, const char* source); // override, attacktable.cpp:749
 }; // sizeof 0x10
 
 struct TItemStunDamage : public TItemBase {
 	bool mustContainData; /* +0x00C */
-	TItemStunDamage(int _offset, bool _mustContainData); // attacktable.cpp:778
+	TItemStunDamage(int _offset, bool _mustContainData) { offset = _offset; mustContainData = _mustContainData; } // attacktable.cpp:778
 	virtual void Process(void* pAddress, const char* source); // override, attacktable.cpp:781
 }; // sizeof 0x10
 

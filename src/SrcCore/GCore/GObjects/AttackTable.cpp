@@ -15,16 +15,16 @@ struct TTableField;
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "CharScriptImplement.h"
 #define SCRIPT_SUBCLASS_MAX 24
-// Attack-table statics at PC 0x11a9f890 (attack name) and 0x11a9fb98 (current field); LoadTable uses them too.
-// Provisional names until LoadTable is decoded.
+// Attack-table statics (file statics with no symbols, so the names are provisional). LoadTable sets the current attack
+// and field for InvalidTableEntry's message, and points g_pStringTable at its string table while it parses.
 static const char* s_szCurrentAttack;
 static TTableField* s_pCurrentField;
 static TAttackTable* s_pTableHead;
 int s_nSubClasses;
 char s_szSubClasses[SCRIPT_SUBCLASS_MAX][32];
 static TCSVStringTable* g_pStringTable;
-// FUNCTION: SHH 0x106fb8d0
-TTableField::TTableField(const TString& _fieldName)
+static TCSVStringTable* g_pSoundTable;
+inline TTableField::TTableField(const TString& _fieldName) // FUNCTION: SHH 0x106fb8d0
 {
 	fieldName = _fieldName;
 }
@@ -1315,67 +1315,266 @@ void TTableFieldMultiString::Process(TAttackEntry& entry, TArray<char const *>& 
 	}
 }
 
-// FUNCTION: SHH 0x106f4ea0
-TString TAttackTable::GetTableName()
+TString TAttackTable::GetTableName() // FUNCTION: SHH 0x106f4ea0
+{ return pLockInfo->lockName; }
+TAttackTable* TAttackTable::LoadTable(const TString& fullPath) // STUB: SHH 0x106f4ee0 // all 3735 instructions as retail but /Ob1 budget: SafeCheck's TTableField ctor called (retail expands), frame +8 (one reserve under TAttackEntry(0) via inline TAttackRep_AITrans::Clear, one budget reserve); +3 StrLen-sized IL anywhere in the body closes the budget
 {
-	return pLockInfo->lockName;
+	TCSVTable csv;
+	TCSVStringTable stringTable;
+	TCSVStringTable soundTable;
+
+	g_pStringTable = &stringTable;
+
+	if (!csv.LoadTable(fullPath))
+	{
+		TGO::UIMessage(*TString("Unable to load attack table %s", *fullPath), true, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
+		return 0;
+	}
+
+
+
+	TArray<TTableField*> dColumn;
+
+	{
+		TAttackEntry entry;
+		TTableField* pDst;
+
+// Offset of a TAttackEntry member, measured on the local entry.
+#define ENTRY_OFFSET(field) ((char*)&entry.field - (char*)&entry)
+		dColumn.Add(pDst = new TTableField("Attack"));
+		pDst->dData.Add(new TItemString(ENTRY_OFFSET(sAttack), false));
+
+
+		dColumn.Add(pDst = new TTableFieldMultiString("Attacker"));
+		pDst->dData.Add((new TItemCharSubClass(ENTRY_OFFSET(attackers), false))->Optional());
+
+
+		dColumn.Add(pDst = new TTableFieldMultiString("State"));
+		pDst->dData.Add((new TItemCharState(ENTRY_OFFSET(states), false))->Optional());
+
+
+		dColumn.Add(pDst = new TTableFieldMultiString("SeqCategory"));
+		pDst->dData.Add((new TItemCharSeqCategory(ENTRY_OFFSET(enemyCategories), ENTRY_OFFSET(notEnemyCategories), ENTRY_OFFSET(enemyClasses), false))->Optional());
+
+
+		dColumn.Add(pDst = new TTableFieldMultiString("Power Level"));
+		pDst->dData.Add(new TItemPowerRank(ENTRY_OFFSET(powerLevelRank)));
+
+
+		dColumn.Add(pDst = new TTableFieldDamage("Damage"));
+
+
+		dColumn.Add(pDst = new TTableField("LengthMod"));
+		pDst->dData.Add((new TItemShort(ENTRY_OFFSET(timingLengthMod), -30000, 32767))->SetDefault(0));
+		pDst->dData.Add((new TItemShort(ENTRY_OFFSET(timingLengthMod2), -30000, 32767))->SetDefault(0));
+
+
+		dColumn.Add(pDst = new TTableFieldMomentum("Momentum"));
+		pDst->dData.Add((new TItemShort(ENTRY_OFFSET(momentumData.x), -30000, 32767))->SetDefault(0));
+		pDst->dData.Add((new TItemShort(ENTRY_OFFSET(momentumData.y), -30000, 32767))->SetDefault(0));
+		pDst->dData.Add((new TItemShort(ENTRY_OFFSET(momentumData.z), -30000, 32767))->SetDefault(0));
+		pDst->dData.Add((new TItemShort(ENTRY_OFFSET(momentumData.block), -30000, 32767))->SetDefault(0));
+
+
+		dColumn.Add(pDst = new TTableFieldMultiString("Flags"));
+		pDst->dData.Add((new TItemStandardFlags(ENTRY_OFFSET(flags), false))->Optional());
+
+
+		dColumn.Add(pDst = new TTableField("Special FX"));
+		pDst->dData.Add((new TItemString(ENTRY_OFFSET(sFX), false))->Optional());
+
+
+
+
+		dColumn.Add(pDst = new TTableField("SpeedOpen"));
+		pDst->dData.Add((new TItemShort(ENTRY_OFFSET(aiTrans.speed), -30000, 32767))->SetDefault(0));
+		pDst->dData.Add((new TItemShort(ENTRY_OFFSET(aiTrans.open), -30000, 32767))->SetDefault(0));
+
+
+		dColumn.Add(pDst = new TTableField("Distance"));
+		pDst->dData.Add((new TItemModifiedShort(ENTRY_OFFSET(aiTrans.minRange), ENTRY_OFFSET(aiTrans.minPlayerRange), -30000, 32767))->SetDefault(0));
+		pDst->dData.Add((new TItemShort(ENTRY_OFFSET(aiTrans.maxRange), -30000, 32767))->SetDefault(32767));
+
+
+		pDst->dData.Add((new TItemShort(ENTRY_OFFSET(aiTrans.minVRange), -30000, 32767))->SetDefault(0));
+		pDst->dData.Add((new TItemShort(ENTRY_OFFSET(aiTrans.maxVRange), -30000, 32767))->SetDefault(0));
+
+
+		dColumn.Add(pDst = new TTableField("Facing"));
+		pDst->dData.Add((new TItemRotationDir(ENTRY_OFFSET(aiTrans.targetAngle)))->SetDefault(0)->Optional());
+		pDst->dData.Add((new TItemRotationAngle(ENTRY_OFFSET(aiTrans.arcLength)))->SetDefault(360)->Optional());
+
+
+		dColumn.Add(pDst = new TTableField("Homing"));
+		pDst->dData.Add((new TItemByte(ENTRY_OFFSET(aiTrans.homing.nTicks), 0, 255))->SetDefault(15));
+		pDst->dData.Add((new TItemShort(ENTRY_OFFSET(aiTrans.homing.degreesPerSecond), -30000, 32767))->SetDefault(0));
+		pDst->dData.Add((new TItemRotationDir(ENTRY_OFFSET(aiTrans.homing.offset)))->SetDefault(0)->Optional());
+		pDst->dData.Add((new TItemShort(ENTRY_OFFSET(aiTrans.homing.scootDistance), -30000, 32767))->SetDefault(-1));
+		pDst->dData.Add((new TItemShort(ENTRY_OFFSET(aiTrans.homing.maxScootMove), -30000, 32767))->SetDefault(-1));
+
+
+		dColumn.Add(pDst = new TTableFieldMultiString("Conditions"));
+		pDst->dData.Add((new TItemMoveCondition(ENTRY_OFFSET(conditions), false))->Optional());
+
+
+		dColumn.Add(pDst = new TTableFieldMultiString("Weapon"));
+		pDst->dData.Add((new TItemPickup(ENTRY_OFFSET(weaponName), false))->Optional());
+		pDst->dData.Add((new TItemPickup(ENTRY_OFFSET(ammoName), false))->Optional());
+
+		dColumn.Add(pDst = new TTableField("Bias"));
+		pDst->dData.Add((new TItemUnit(ENTRY_OFFSET(bias), 0.0f, 1000.0f))->SetDefault(1.0f));
+
+		dColumn.Add(pDst = new TTableFieldMultiString("Requirements"));
+		pDst->dData.Add((new TItemMoveRequirement(ENTRY_OFFSET(requirementFlags_OBSOLETE), false))->Optional());
+
+		dColumn.Add(pDst = new TTableFieldMultiString("Counter"));
+		pDst->dData.Add((new TItemCounterCategory(ENTRY_OFFSET(countersLocationOBSELETE), false))->Optional());
+
+		dColumn.Add(pDst = new TTableField("StunDamage"));
+		pDst->dData.Add((new TItemStunDamage(ENTRY_OFFSET(stunDamage), false))->Optional());
+
+
+		dColumn.Add(pDst = new TTableField("SlayerPower"));
+		pDst->dData.Add((new TItemShort(ENTRY_OFFSET(slayerPower), -30000, 32767))->SetDefault(0));
+
+		dColumn.Add(pDst = new TTableField("DelayMin"));
+		pDst->dData.Add((new TItemUnit(ENTRY_OFFSET(delaymin), 0.0f, 1000.0f))->SetDefault(0.0f));
+		dColumn.Add(pDst = new TTableField("DelayMax"));
+		pDst->dData.Add((new TItemUnit(ENTRY_OFFSET(delaymax), 0.0f, 1000.0f))->SetDefault(0.0f));
+
+		dColumn.Add(pDst = new TTableField("Probability"));
+		pDst->dData.Add((new TItemUnit(ENTRY_OFFSET(probability), 0.0f, 1000.0f))->SetDefault(1.0f));
+
+
+		dColumn.Add(pDst = new TTableField("SafeCheck"));
+		pDst->dData.Add((new TItemShort(ENTRY_OFFSET(aiTrans.safeCheckX), -30000, 32767))->SetDefault(0));
+		pDst->dData.Add((new TItemShort(ENTRY_OFFSET(aiTrans.safeCheckZ), -30000, 32767))->SetDefault(0));
+
+
+		dColumn.Add(pDst = new TTableField("EnemyFacing"));
+		pDst->dData.Add((new TItemReverseRotationDir(ENTRY_OFFSET(aiTrans.enemyFacingAngle)))->SetDefault(0)->Optional());
+		pDst->dData.Add((new TItemRotationAngle(ENTRY_OFFSET(aiTrans.facingArcLength)))->SetDefault(360)->Optional());
+
+
+		dColumn.Add(pDst = new TTableField("Aggression"));
+		pDst->dData.Add(new TItemAggression(ENTRY_OFFSET(aggression)));
+		pDst->dData.Add((new TItemShort(ENTRY_OFFSET(confidenceMin), -100, 100))->SetDefault(-128));
+		pDst->dData.Add((new TItemShort(ENTRY_OFFSET(confidenceMax), -100, 100))->SetDefault(-128));
+
+
+		dColumn.Add(pDst = new TTableField("WoundDamageType"));
+		pDst->dData.Add((new TItemString(ENTRY_OFFSET(sWoundDamageType), false))->Optional());
+#undef ENTRY_OFFSET
+	}
+
+	TArray<const char*> dFieldString;
+
+	csv.ReadRow(dFieldString);
+
+	TArray<TAttackEntry> dEntry;
+
+	TArray<const char*> dDelimitedString;
+
+	while (true)
+	{
+		dFieldString.Clear();
+
+		if (!csv.ReadRow(dFieldString))
+			break;
+
+		if (!dFieldString.Length())
+			continue;
+
+		if (!dFieldString[0][0])
+			continue;
+
+		const char* s = dFieldString[0];
+		if (s[0] == 'E' && s[1] == 'N' && s[2] == 'D')
+			break;
+
+		if (!StrNCmp(dFieldString[0], "//", 2))
+			continue;
+
+		TAttackEntry entry(0);
+		s_szCurrentAttack = 0;
+		for (int idx = 0; idx < dColumn.Length(); idx++)
+		{
+			TTableField* pField = dColumn[idx];
+
+			s_pCurrentField = pField;
+
+			char buffer[256] = "";
+			if (idx < dFieldString.Length())
+			{
+				ASSERT(StrLen(dFieldString[idx]) < 256);
+				StrCpy(buffer, dFieldString[idx]);
+
+
+				TOpCharArray::RemoveCharacter(buffer, ' ');
+			}
+
+			dDelimitedString.Clear();
+			TStrTable strTable(StrLen(buffer) + 1, 64);
+
+			int nString = TOpCharArray::GetDelimited_Count(buffer, ",[]");
+			const char* pDelimiterScan = buffer;
+			for (int i = 0; i < nString; i++)
+			{
+				char temp[256];
+				TOpCharArray::GetDelimited_Value(temp, pDelimiterScan, ",[]", 256);
+				unsigned short idx = strTable.Insert(temp, false);
+				dDelimitedString.Add(strTable[idx]);
+			}
+			pField->Process(entry, dDelimitedString);
+
+			if (idx == 0)
+			{
+				s_szCurrentAttack = stringTable.Get(entry.sAttack);
+			}
+		}
+		dEntry.Add(entry);
+	}
+
+	ClearAndDelete(dColumn);
+
+	int size = sizeof(TAttackTable);
+	size += dEntry.Length() * sizeof(TAttackEntry);
+	size += stringTable.GetCompactedLength();
+	size += soundTable.GetCompactedLength();
+
+	TAttackTable* pDst = (TAttackTable*)new unsigned char[size];
+
+
+
+	MemSet(pDst, 0, size);
+
+
+	pDst->count_attack = dEntry.Length();
+	pDst->count_string = stringTable.Count();
+
+
+	MemCpy(pDst->m_szSubClasses, s_szSubClasses, sizeof(s_szSubClasses));
+	pDst->m_nSubClasses = s_nSubClasses;
+
+	TAttackEntry* dDstEntry = (TAttackEntry*)(pDst + 1);
+	void* pDstString = dDstEntry + dEntry.Length();
+
+	pDst->offset_attack = (char*)dDstEntry - (char*)pDst;
+	pDst->offset_string = (char*)pDstString - (char*)pDst;
+
+	for (int i = 0; i < dEntry.Length(); i++)
+		placement_new<TAttackEntry>(&dDstEntry[i], dEntry[i]);
+
+	stringTable.Compact(pDstString);
+
+	g_pStringTable = 0;
+	g_pSoundTable = 0;
+
+	return pDst;
 }
 
-inline TItemBase::TItemBase() : optional(false), offset(0) {}
-inline TItemByte::TItemByte(int _offset, unsigned char _min, unsigned char _max) : defaultValue(0), min(_min), max(_max) { offset = _offset; }
-inline TItemPowerRank::TItemPowerRank(int _offset) { offset = _offset; }
-inline TItemUnit::TItemUnit(int _offset, float _min, float _max) : defaultValue(0.0f), min(_min), max(_max) { offset = _offset; }
-inline TItemShort::TItemShort(int _offset, short _min, short _max) : defaultValue(0), min(_min), max(_max) { offset = _offset; }
-inline TItemModifiedShort::TItemModifiedShort(int _offset, int _offset2, short _min, short _max) : defaultValue(0), min(_min), max(_max), index(0), offset2(_offset2) { offset = _offset; }
-inline TItemString::TItemString(int _offset, bool _mustContainData) : mustContainData(_mustContainData) { offset = _offset; }
-inline TItemStandardFlags::TItemStandardFlags(int _offset, bool _mustContainData) : mustContainData(_mustContainData) { offset = _offset; }
-inline TItemRotationDir::TItemRotationDir(int _offset) : defaultValid(false), defaultValue(0) { offset = _offset; }
-inline TItemReverseRotationDir::TItemReverseRotationDir(int _offset) : defaultValid(false), defaultValue(0) { offset = _offset; }
-inline TItemRotationAngle::TItemRotationAngle(int _offset) : defaultValid(false), defaultValue(0) { offset = _offset; }
-inline TItemAggression::TItemAggression(int _offset) { offset = _offset; }
-inline TItemCharState::TItemCharState(int _offset, bool _mustContainData) : mustContainData(_mustContainData) { offset = _offset; }
-inline TItemCharSeqCategory::TItemCharSeqCategory(int _offset, int _offsetNotCategories, int _offsetClasses, bool _mustContainData) : mustContainData(_mustContainData), offsetNotCategories(_offsetNotCategories), offsetClasses(_offsetClasses) { offset = _offset; }
-inline TItemCounterCategory::TItemCounterCategory(int _offset, bool _mustContainData) : mustContainData(_mustContainData) { offset = _offset; }
-inline TItemMoveCondition::TItemMoveCondition(int _offset, bool _mustContainData) : mustContainData(_mustContainData) { offset = _offset; }
-inline TItemMoveRequirement::TItemMoveRequirement(int _offset, bool _mustContainData) : mustContainData(_mustContainData) { offset = _offset; }
-inline TItemCharSubClass::TItemCharSubClass(int _offset, bool _mustContainData) : mustContainData(_mustContainData) { offset = _offset; }
-inline TItemPickup::TItemPickup(int _offset, bool _mustContainData) : mustContainData(_mustContainData) { offset = _offset; }
-inline TItemStunDamage::TItemStunDamage(int _offset, bool _mustContainData) : mustContainData(_mustContainData) { offset = _offset; }
-
-// STUB: SHH 0x106f4ee0 // 18652B CSV field-loader registration and row parsing not yet reconstructed.
-TAttackTable* TAttackTable::LoadTable(const TString& fullPath)
-{
-	TAttackEntry entryDefault;
-	TAttackEntry entryInit(0);
-	TArray<TTableField*> fields;
-	fields.Add(new TTableField(fullPath));
-	fields[0]->dData.Add(new TItemByte(0, 0, 255));
-	fields[0]->dData.Add(new TItemPowerRank(0));
-	fields[0]->dData.Add(new TItemUnit(0, 0.0f, 1.0f));
-	fields[0]->dData.Add(new TItemShort(0, 0, 100));
-	fields[0]->dData.Add(new TItemModifiedShort(0, 0, 0, 100));
-	fields[0]->dData.Add(new TItemString(0, false));
-	fields[0]->dData.Add(new TItemStandardFlags(0, false));
-	fields[0]->dData.Add(new TItemRotationDir(0));
-	fields[0]->dData.Add(new TItemReverseRotationDir(0));
-	fields[0]->dData.Add(new TItemRotationAngle(0));
-	fields[0]->dData.Add(new TItemAggression(0));
-	fields[0]->dData.Add(new TItemCharState(0, false));
-	fields[0]->dData.Add(new TItemCharSeqCategory(0, 0, 0, false));
-	fields[0]->dData.Add(new TItemCounterCategory(0, false));
-	fields[0]->dData.Add(new TItemMoveCondition(0, false));
-	fields[0]->dData.Add(new TItemMoveRequirement(0, false));
-	fields[0]->dData.Add(new TItemCharSubClass(0, false));
-	fields[0]->dData.Add(new TItemPickup(0, false));
-	fields[0]->dData.Add(new TItemStunDamage(0, false));
-	ClearAndDelete(fields);
-	return 0;
-}
-
-
-// FUNCTION: SHH 0x106f97c0
 // blocked: TAttackInfo::Clear 92.8% (488/488 bytes)
-void TAttackInfo::Clear()
+void TAttackInfo::Clear() // FUNCTION: SHH 0x106f97c0
 {
 	attack_OLDFORMAT = 0;
 	attackers[0] = 0;
