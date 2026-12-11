@@ -178,7 +178,7 @@ const char* IAIHintRegion::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x106b904
 
 
 
-TInstRenderDataAIRegionHandler::TInstRenderDataAIRegionHandler(IAIHintRegion* pRegion) // STUB: SHH 0x106b9050 // Retail calls TVector::Set and records two additional unwind states when constructing the depth handle.
+TInstRenderDataAIRegionHandler::TInstRenderDataAIRegionHandler(IAIHintRegion* pRegion) // FUNCTION: SHH 0x106b9050
 	: m_pRegion(pRegion)
 {
 	switch (m_pRegion->GetBoundType())
