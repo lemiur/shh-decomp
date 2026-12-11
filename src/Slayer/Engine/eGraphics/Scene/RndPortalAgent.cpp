@@ -802,214 +802,214 @@ void TRndPortalAgent::AssociateLightWithSectorsAndEnvironmentGeometry(TRndLight*
 }
 
 
-void TRndPortalAgent::GatherLights(const TVector& worldCentre, const float worldRadius) // STUB: SHH 0x1110f640 // The light cache and batch association path is incomplete.
+void TRndPortalAgent::GatherLights(const TVector& worldCentre, const float worldRadius) // FUNCTION: SHH 0x1110f640
 {
+	unsigned int sectorCnt = s_sectorCnt;
+	TRndSector** ppSector = s_pSector;
+	TRndSceneLink* runner;
+
+
+
+	if (s_numSkyboxSectors)
+	{
+		for (unsigned int i = 0; i < s_numSkyboxSectors; i++)
+		{
+			TRndSector* pSkyBoxSector = s_pSkyBoxSectors[i];
+
+			if (!(pSkyBoxSector->m_smFlags & 4))
+			{
+				unsigned int numProjectorLights = pSkyBoxSector->m_numProjectorLights;
+				TRndProjectorLight* pProjectorLight = pSkyBoxSector->m_pProjectorLights;
+
+
+				while (numProjectorLights--)
+				{
+					unsigned int numSubProjectors = 1;
+					TRndProjectorLight** ppLightFace = pProjectorLight->m_pSubLight;
+
+
+					if (pProjectorLight->m_flags & RND_LIGHT_FLAG_SUNLIGHT)
+					{
+						ASSERTMSG(pProjectorLight->IsOrthogonal(), "Sunlight MUST be orthogonal!!!");
+						ASSERTMSG(s_pSunLight==NULL, "We cannot have two large lights!!!");
+
+						s_pSunLight = pProjectorLight;
+						s_bSunLightIsStatic = true;
+
+
+						TMatrix4 projMatrix = pProjectorLight->GetMatrix();
+						float diameter = worldRadius * 2.0f;
+
+						projMatrix.rl = worldCentre + projMatrix.rz * -worldRadius;
+
+						pProjectorLight->UnlockForEdit();
+						pProjectorLight->SetMatrix(projMatrix);
+						pProjectorLight->SetNearClip(10.0f);
+						pProjectorLight->SetFarClip(diameter);
+						pProjectorLight->SetAspectRatio(1.0f);
+						pProjectorLight->SetFOV(diameter);
+						pProjectorLight->m_name = TIDString("SunLight");
+						pProjectorLight->LockForEdit();
+
+					}
+				}
+
+				pSkyBoxSector->m_smFlags |= 4;
+
+			}
+		}
+
+
+		if (s_pSunLight && s_bCacheSunlightSectors)
+		{
+			s_bCacheSunlightSectors = false;
+		}
+	}
+
+	while (sectorCnt--)
+	{
+		TRndSector* pSector = *ppSector;
+
+		unsigned int numProjectorLights = pSector->m_numProjectorLights;
+		TRndProjectorLight* pProjectorLight = pSector->m_pProjectorLights;
+		const bool bCacheLights = !(pSector->m_smFlags & 4);
+
+
+		while (numProjectorLights--)
+		{
+
+
+			if (!(pProjectorLight->m_flags & RND_LIGHT_FLAG_SUNLIGHT))
+			{
+				pProjectorLight->m_atlas.NewFrame();
+
+
+				if (bCacheLights)
+				{
+					unsigned int numSubProjectors = 1;
+					TRndProjectorLight** ppLightFace = pProjectorLight->m_pSubLight;
+
+					if (pProjectorLight->m_type == RND_LIGHT_OMNI)
+						numSubProjectors = 6;
+
+
+					for (unsigned int side = 0; side < numSubProjectors; side++)
+					{
+						TRndProjectorLight* pLightFace = *ppLightFace;
+
+						if (pLightFace)
+						{
+							if (side > 0)
+							{
+								TMatrix3 rotational, result;
+
+								rotational.rx = pProjectorLight->GetMatrix().rx;
+								rotational.ry = pProjectorLight->GetMatrix().ry;
+								rotational.rz = pProjectorLight->GetMatrix().rz;
+
+								Matrix3Mul(&result, &s_orientationMtx[side], &rotational);
+
+								pLightFace->GetEditableMatrix().rx = result.rx;
+								pLightFace->GetEditableMatrix().ry = result.ry;
+								pLightFace->GetEditableMatrix().rz = result.rz;
+								pLightFace->GetEditableMatrix().rl = pProjectorLight->GetMatrix().rl;
+							}
+
+
+							AssociateLightWithSectorsAndEnvironmentGeometry(pLightFace, pSector);
+							CleanHullStack(true);
+						}
+
+						ppLightFace++;
+					}
+				}
+			}
+
+
+			pProjectorLight++;
+		}
+
+		if (bCacheLights)
+		{
+			unsigned int numPixelLights = pSector->m_numPixelLights;
+			TRndPixelLight* pPixelLights = pSector->m_pPixelLights;
+
+			while (numPixelLights--)
+			{
+				AssociateLightWithSectorsAndEnvironmentGeometry(pPixelLights, pSector);
+				CleanHullStack(true);
+
+				pPixelLights++;
+			}
+
+
+			pSector->m_smFlags |= 4;
+		}
+
+		ppSector++;
+	}
+
+	runner = m_pInputLists[0]->m_lightList.GetHead();
+
+	while (runner)
+	{
+		TRndLight* pLight = (TRndLight*)runner->m_pData;
+
+
+
+		ASSERT(pLight);
+
+		if (!(pLight->m_flags & RND_LIGHT_FLAG_EXCLUSIVE))
+		{
+			if (pLight->m_technique == RND_LIGHT_TECHNIQUE_PROJECTOR)
+			{
+				unsigned int numSubProjectors = 1;
+				TRndProjectorLight* pProjectorLight = (TRndProjectorLight*)pLight;
+				TRndProjectorLight** ppLightFace = pProjectorLight->m_pSubLight;
+
+
+				pProjectorLight->m_atlas.NewFrame();
+
+				if (pProjectorLight->m_type == RND_LIGHT_OMNI)
+					numSubProjectors = 6;
+
+				for (unsigned int side = 0; side < numSubProjectors; side++)
+				{
+					TRndProjectorLight* pLightFace = *ppLightFace;
+
+					if (pLightFace)
+					{
+						if (side > 0)
+						{
+							TMatrix3 rotational, result;
+
+							rotational.rx = pProjectorLight->GetMatrix().rx;
+							rotational.ry = pProjectorLight->GetMatrix().ry;
+							rotational.rz = pProjectorLight->GetMatrix().rz;
+
+							Matrix3Mul(&result, &s_orientationMtx[side], &rotational);
+
+							pLightFace->GetEditableMatrix().rx = result.rx;
+							pLightFace->GetEditableMatrix().ry = result.ry;
+							pLightFace->GetEditableMatrix().rz = result.rz;
+							pLightFace->GetEditableMatrix().rl = pProjectorLight->GetMatrix().rl;
+						}
+
+						AssociateLightWithSectorsAndEnvironmentGeometry(pLightFace, 0);
+						CleanHullStack(true);
+					}
+					ppLightFace++;
+				}
+			}
+			else if (pLight->m_technique == RND_LIGHT_TECHNIQUE_PERPIXEL)
+			{
+				AssociateLightWithSectorsAndEnvironmentGeometry(pLight, 0);
+				CleanHullStack(true);
+			}
+		}
+		runner = runner->m_pNext;
+	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

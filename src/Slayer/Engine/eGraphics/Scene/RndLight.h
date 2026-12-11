@@ -173,7 +173,7 @@ public:
 	void ScaleAtlasToViewport(const TRectangle& viewport, const TRndAtlas& srcAtlas) { m_whiteViewport.x = srcAtlas.m_whiteViewport.x + viewport.x * srcAtlas.m_whiteViewport.width; m_whiteViewport.y = srcAtlas.m_whiteViewport.y + viewport.y * srcAtlas.m_whiteViewport.height; m_whiteViewport.width = viewport.width * srcAtlas.m_whiteViewport.width; m_whiteViewport.height = viewport.height * srcAtlas.m_whiteViewport.height; m_colViewport.x = srcAtlas.m_colViewport.x + viewport.x * srcAtlas.m_colViewport.width; m_colViewport.y = srcAtlas.m_colViewport.y + viewport.y * srcAtlas.m_colViewport.height; m_colViewport.width = viewport.width * srcAtlas.m_colViewport.width; m_colViewport.height = viewport.height * srcAtlas.m_colViewport.height; }
 	bool SetResolution(int res);
 	void InvalidateStaticCache() { m_previousResolution = 0xff; }
-	void NewFrame();
+	void NewFrame() { if (m_weight > -1) m_weight--; m_previousResolution = m_resolution; m_resolution = 0xff; }
 };
 
 struct TRndProjectorLight;
@@ -571,7 +571,7 @@ private:
 	void BuildFrustumBox(TVector*);
 public:
 	virtual unsigned int GetLightID() { return GetID(); }
-	void LockForEdit();
+	void LockForEdit() { if (m_flags & 0x2000000) { m_usageFlags |= RND_CAMUSAGE_LIMITED_ACCESS; m_flags |= RND_LIGHT_FLAG_LIMITED_ACCESS; } }
 	void UnlockForEdit() { if (m_flags & 0x2000000) { m_usageFlags &= ~RND_CAMUSAGE_LIMITED_ACCESS; m_flags &= ~RND_LIGHT_FLAG_LIMITED_ACCESS; } }
 	bool GenerateVisibleFrustumGeometry(TRndConvexHull& cameraHull, TRndCamera* pEyeCamera, TRndImmStreamAPI* pVtxStream);
 	virtual void SyncFromRenderer();

@@ -149,7 +149,7 @@ protected:
 	virtual ~TRndCameraBase();
 	void BuildClipPlanes(TPlane* pClipPlanes, const float xScale, const float yScale, const float nearScale, const float farScale);
 public:
-	TMatrix4& GetEditableMatrix();
+	TMatrix4& GetEditableMatrix() { m_bIsDirty = true; return m_matrix; }
 	TRndConvexHull& GetFrustumHull(const bool forceUpdate);
 	void ReleaseID();
 	virtual void SyncFromRenderer() = 0; // vtbl slot 2
@@ -188,7 +188,7 @@ public:
 	}
 	float GetAspectRatio() const { return m_projection.m_aspect; }
 	void GetDepthMinMax(float& zmin, float& zmax) const;
-	bool IsOrthogonal() const;
+	bool IsOrthogonal() const { return (m_usageFlags & RND_CAMERA_2D) != 0; }
 	bool IsProjector() const { return (m_usageFlags & RND_CAMERA_PROJECTOR) != 0; }
 	bool IsViewportScissored() const;
 	bool Is2D() const { return (m_usageFlags & RND_CAMERA_2D) != 0; }
