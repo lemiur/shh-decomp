@@ -58,7 +58,7 @@ static float s_zBiasSlope = -1.0f; // GLOBAL: SHH 0x11900b00
 #include "../VisualHints/RndVisualHint_Debug.h"
 #include "../Scene/RndCamera.hpp"
 #include "RndTextureProcedure.h"
-
+#include "../Scene/RndLight.h"
 
 
 
@@ -1929,92 +1929,92 @@ void TRndMaterial::PrepareForLightmapping(const TRndRenderable* pRenderable, TRn
 
 
 
-void TRndMaterial::SetLights(TRndLightBatch* pLightBatch) // STUB: SHH 0x11064850 // The projector atlas and shadow-map cache still need typed accessors.
+void TRndMaterial::SetLights(TRndLightBatch* pLightBatch) // STUB: SHH 0x11064850 // Instructions agree; retail reserves 4 unused bytes after the named locals (ebp-0x3c, frame 0xb0 against 0xac) that no source local explains yet.
 {
 
+	s_numProjectorsUncapped = pLightBatch->m_numProjectorsUncapped;
+	s_numPerPixelsUncapped = pLightBatch->m_numPerPixelsUncapped;
 
+	s_numProjectors = 0;
+	s_numPerPixels = pLightBatch->m_numPerPixels;
+	s_bUseSunlight = false;
 
 
 
 
+	if (pLightBatch->m_numProjectors)
+	{
+		TRndProjectorLight* pProjectorLight = pLightBatch->m_pProjectorLights[0]->m_pLight;
+		const TRndAtlas& atlasData = pProjectorLight->m_atlas;
+		TRndTexture* pShadowMap = pProjectorLight->GetRenderTarget();
 
+		SetShadowmap(12, pShadowMap);
+		SetTexture2D(15, atlasData.m_pColorTexture, RND_UVADDRESS_CLAMP, RND_UVADDRESS_CLAMP);
+	}
 
+	for (unsigned int i = 0; i < pLightBatch->m_numProjectors; ++i)
+	{
+		TRndProjectorLightShaderConstants* pConstants = pLightBatch->m_pProjectorLights[i];
+		TRndProjectorLight* pProjectorLight = pConstants->m_pLight;
+		unsigned int projectorIndex = s_numProjectors + 1;
 
 
 
 
+		if (pProjectorLight->m_flags & (RND_LIGHT_FLAG_FAKE_SUNLIGHT | RND_LIGHT_FLAG_FADE_TO_FAKE_SUNLIGHT))
+		{
+			projectorIndex = 0;
 
+			s_bUseSunlight = true;
+			s_sunLightDirection = pProjectorLight->GetMatrix().rz;
+			s_sunLightColor = pProjectorLight->GetColor();
+			s_bAffectedBySunlight = true;
+		}
+		else
+		{
 
+			if (projectorIndex == 5)
+				break;
 
+			++s_numProjectors;
+		}
 
+		TRndDriver::SetPixelShaderConstant(75, pConstants->m_pShaderAtlasMappingConstants, projectorIndex, 1, 1);
+		TRndDriver::SetPixelShaderConstant(80, &pConstants->m_shaderAttenuationConstants.x, projectorIndex, 1, 1);
+		TRndDriver::SetPixelShaderConstant(85, &pConstants->m_shaderShadowAtlasConstants.x, projectorIndex, 1, 1);
 
+		const TMatrix4x4& lightMatrix = pProjectorLight->GetShaderTextureMatrix();
 
+		TRndDriver::SetPixelShaderConstant(5, &pConstants->m_shaderColPlusBorderScaleConstants.x, projectorIndex, 1, 1);
+		TRndDriver::SetPixelShaderConstant(15, &pConstants->m_shaderPosPlusDPMinConstants.x, projectorIndex, 1, 1);
+		TRndDriver::SetPixelShaderConstant(25, &pConstants->m_shaderDirPlusIsSunlightConstants.x, projectorIndex, 1, 1);
+		TRndDriver::SetPixelShaderConstant(55, reinterpret_cast<const float*>(&lightMatrix), projectorIndex, 1, 4);
+		TRndDriver::SetPixelShaderConstant(35, &pConstants->m_shaderLightInfo1Constants.x, projectorIndex, 1, 1);
+		TRndDriver::SetPixelShaderConstant(45, &pConstants->m_shaderLightInfo2Constants.x, projectorIndex, 1, 1);
+		TRndDriver::SetPixelShaderConstant(90, &pConstants->m_shaderFilterConstants.x, 0, 1, 1);
 
 
+		s_lightShadowAttenuationFactors[projectorIndex] = pConstants->m_shaderLightShadowAttenuationFactors;
+	}
 
 
 
 
+	for (unsigned int i = 0; i < pLightBatch->m_numPerPixels; ++i)
+	{
+		TRndPixelLight* pPixelLight = pLightBatch->m_pPerPixelLights[i];
+		unsigned int perPixelIndex = i + 5;
 
 
+		TRndDriver::SetPixelShaderConstant(5, &pPixelLight->GetColor().r, perPixelIndex, 1, 1);
+		TRndDriver::SetPixelShaderConstant(15, &pPixelLight->GetPosition().x, perPixelIndex, 1, 1);
+		TRndDriver::SetPixelShaderConstant(25, &pPixelLight->GetDirection().x, perPixelIndex, 1, 1);
 
+		TRndDriver::SetPixelShaderConstant(35, &pPixelLight->m_shaderLightInfo1Constants.x, perPixelIndex, 1, 1);
+		TRndDriver::SetPixelShaderConstant(45, &pPixelLight->m_shaderLightInfo2Constants.x, perPixelIndex, 1, 1);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	{ static TIDString __s_statName("Light Combo Batches"); static TStatisticsManager::TStatisticsNode* __s_pStatNode = 0; __s_pStatNode = TStatisticsManager::Increment(__s_pStatNode, __s_statName, ESTATCATEGORY_RENDER_SCENE_MANAGEMENT, 1); }
 }
 
 
