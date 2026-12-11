@@ -57,7 +57,7 @@ static float s_zBiasSlope = -1.0f; // GLOBAL: SHH 0x11900b00
 #include "../system/RndCameraState.hpp"
 #include "../VisualHints/RndVisualHint_Debug.h"
 #include "../Scene/RndCamera.hpp"
-
+#include "RndTextureProcedure.h"
 
 
 
@@ -737,459 +737,459 @@ void TRndMaterial::LoadFromArchiveTextInParsingBuffer(TArchive& archive) // FUNC
 
 
 
-void TRndMaterial::LoadFromArchiveText(TArchive& archive, bool ignoreTextures) // STUB: SHH 0x1105f540 // The text material loader still needs its parsing grammar and its retail public access declaration.
+void TRndMaterial::LoadFromArchiveText(TArchive& archive, bool ignoreTextures) // FUNCTION: SHH 0x1105f540
 {
+	unsigned int numUVChannels = 0;
+	unsigned int currentUChannel = 0;
+	unsigned int currentVChannel = 0;
 
+	const char* buffer = TRndParser::GetCurrentBuffer();
+	if (!buffer)
+	{
 
 
+		LoadFromArchiveTextInParsingBuffer(archive);
+		buffer = TRndParser::GetCurrentBuffer();
+	}
 
+	TRndParser::Init();
+	bool bLegacyShadowMap = true;
 
+	TRndParserTokenType token = TRndParser::NextToken(buffer);
+	while (token != TOKEN_PARAMETERBLOCKBYTELENGTH) {
+		switch (token) {
+		case TOKEN_NAME: {
+			TRndParserTokenType token = TRndParser::NextToken(buffer);
+			ASSERTMSG(token==TOKEN_STRING_CONSTANT, TString("Was expecting string constant for the material name"));
 
+			char* pString = TRndParser::GetLastString();
+			m_name = TIDString(pString);
+		}
+			break;
 
 
+		case TOKEN_CLASS:
+		{	TRndParserTokenType token = TRndParser::NextToken(buffer);
 
+			ASSERTMSG(token==TOKEN_STRING_CONSTANT, TString("Was expecting string constant for the material class"));
+			char* pString = TRndParser::GetLastString();
+			TRndMaterialType type = StringToEnum(pString);
+			ASSERTMSG(type == m_type, TString("Material data loaded is for different material class!"));
+		}
+			break;
 
+		case TOKEN_CLASSVERSION:
+		{	TRndParserTokenType token = TRndParser::NextToken(buffer);
 
 
+			ASSERTMSG(token==TOKEN_INTEGER_CONSTANT, TString("Was expecting integer constant for the class version"));
+			m_classVersion = TRndParser::GetLastInteger();
+		}
+			break;
 
 
+		case TOKEN_SYSTEMVERSION:
+		{	TRndParserTokenType token = TRndParser::NextToken(buffer);
 
 
+			ASSERTMSG(token==TOKEN_INTEGER_CONSTANT, TString("Was expecting integer constant for the system version"));
+			m_systemVersion = TRndParser::GetLastInteger();
+		}
+			break;
 
 
+		case TOKEN_USINGPROCTEXTURES:
+		{	TRndParserTokenType token = TRndParser::NextToken(buffer);
 
+			ASSERTMSG(token==TOKEN_TRUE || token==TOKEN_FALSE, TString("Was expecting TRUE or FALSE for USING_PROCTEXTURES value"));
 
+			if (token == TOKEN_TRUE)
+				m_bUsingProceduralTextures = true;
+			else
+				m_bUsingProceduralTextures = false;
+		}
+			break;
 
 
+		case TOKEN_PROCTEXTURE:
+		{
 
+			ASSERT(m_bUsingProceduralTextures);
 
 
+			int sharingMode = 0;
+			TRndParserTokenType token = TRndParser::NextToken(buffer);
+			switch (token)
+			{
+			case TOKEN_PROCTEXTURE_GLOBAL:
+				sharingMode = 1;
+				break;
+			case TOKEN_PROCTEXTURE_MATERIAL:
+				sharingMode = 2;
+				break;
+			case TOKEN_PROCTEXTURE_MODEL:
+				sharingMode = 3;
+				break;
+			case TOKEN_PROCTEXTURE_MESH:
+				sharingMode = 4;
+				break;
 
 
 
+			default:
 
+				ASSERTMSG(NULL, TString("Was expecting sharing mode for procedural texture"));
+				break;
+			}
 
+			token = TRndParser::NextToken(buffer);
+			ASSERTMSG(token == TOKEN_STRING_CONSTANT, TString("Was expecting string constant for procedure type"));
+			TRndTextureProcedure::ProcedureType procedureType = TRndTextureProcedure::GetProcedureTypeFromString(TRndParser::GetLastString());
 
 
+			token = TRndParser::NextToken(buffer);
+			ASSERTMSG(token == TOKEN_STRING_CONSTANT, TString("Was expecting string constant for texture procedure path"));
 
 
+			const char* pPath = TRndParser::GetLastString();
+			TRndTextureProcedureManager::LoadTextureProcedureXMLTemplate(pPath, this);
+		}
+			break;
 
 
+		case TOKEN_NUMTEXTURES:
+		{	TRndParserTokenType token = TRndParser::NextToken(buffer);
 
+			ASSERTMSG(token==TOKEN_INTEGER_CONSTANT, TString("Was expecting integer constant for num textures"));
+			SetNumTextures(TRndParser::GetLastInteger());
+		}
+			break;
 
 
+		case TOKEN_TEXTURE:
+		{
 
+			token = TRndParser::NextToken(buffer);
+			ASSERTMSG(token==TOKEN_INTEGER_CONSTANT, TString("Was expecting integer constant for texture ID"));
+			unsigned short textureID = TRndParser::GetLastInteger();
+			ASSERTMSG(textureID < m_numTextures, TErrorString("Material references texture index outside of texture range!"));
 
+			TRndParserTokenType token = TRndParser::NextToken(buffer);
+			switch (token)
+			{
+			case TOKEN_WRAP:
+				m_pUAddressModes[textureID] = RND_UVADDRESS_WRAP;
+				break;
 
+			case TOKEN_CLAMP:
+				m_pUAddressModes[textureID] = RND_UVADDRESS_CLAMP;
+				break;
 
+			case TOKEN_MIRROR:
+				m_pUAddressModes[textureID] = RND_UVADDRESS_MIRROR;
+				break;
 
+			case TOKEN_BORDER:
+				m_pUAddressModes[textureID] = RND_UVADDRESS_BORDER;
+				break;
 
+			case TOKEN_NONE:
+				m_pUAddressModes[textureID] = RND_UVADDRESS_NONE;
+				break;
 
+			default:
+				ASSERTMSG(NULL, TString("Was expecting U address mode"));
+				break;
+			}
+			token = TRndParser::NextToken(buffer);
+			switch (token)
+			{
+			case TOKEN_WRAP:
+				m_pVAddressModes[textureID] = RND_UVADDRESS_WRAP;
+				break;
 
+			case TOKEN_CLAMP:
+				m_pVAddressModes[textureID] = RND_UVADDRESS_CLAMP;
+				break;
 
+			case TOKEN_MIRROR:
+				m_pVAddressModes[textureID] = RND_UVADDRESS_MIRROR;
+				break;
 
+			case TOKEN_BORDER:
+				m_pVAddressModes[textureID] = RND_UVADDRESS_BORDER;
+				break;
 
+			case TOKEN_NONE:
+				m_pVAddressModes[textureID] = RND_UVADDRESS_NONE;
+				break;
 
+			default:
+				ASSERTMSG(NULL, TString("Was expecting V address mode"));
+				break;
+			}
+			token = TRndParser::NextToken(buffer);
 
+			ASSERTMSG(token==TOKEN_STRING_CONSTANT, TString("Was expecting string constant for texture path"));
 
+			if (!ignoreTextures)
+				m_pTextures[textureID] = TRndTexture::CreateFromAsset(TRndParser::GetLastString());
+		}
+			break;
 
 
+		case TOKEN_SORTINGGROUP:
+		{	TRndParserTokenType token = TRndParser::NextToken(buffer);
 
+			ASSERTMSG(token==TOKEN_INTEGER_CONSTANT, TString("Was expecting integer constant for sorting group"));
+			m_sortingGroup = TRndParser::GetLastInteger();
+		}
+			break;
 
+		case TOKEN_NUMREQUIREDUVCHANNELS:
+		{	TRndParserTokenType token = TRndParser::NextToken(buffer);
 
+			ASSERTMSG(token==TOKEN_INTEGER_CONSTANT, TString("Was expecting integer constant for num UV channels"));
 
+			numUVChannels = TRndParser::GetLastInteger();
+		}
+			break;
 
+		case TOKEN_UVELOCITY:
+		{	TRndParserTokenType token = TRndParser::NextToken(buffer);
+			ASSERTMSG(token==TOKEN_FLOAT_CONSTANT, TString("Was expecting float constant for U velocity"));
+			m_uvVelocity[currentUChannel * 2] = TRndParser::GetLastFloat();
+			currentUChannel++;
+		}
+			break;
 
 
+		case TOKEN_VVELOCITY:
+		{	TRndParserTokenType token = TRndParser::NextToken(buffer);
+			ASSERTMSG(token==TOKEN_FLOAT_CONSTANT, TString("Was expecting float constant for V velocity"));
+			m_uvVelocity[currentVChannel * 2 + 1] = TRndParser::GetLastFloat();
+			currentVChannel++;
+		}
+			break;
 
 
+		case TOKEN_ZTEST:
+		{	TRndParserTokenType token = TRndParser::NextToken(buffer);
+			ASSERTMSG(token==TOKEN_TRUE || token==TOKEN_FALSE, TString("Was expecting TRUE or FALSE for ztest value"));
 
 
+			if (token == TOKEN_TRUE)
+				m_zTest = true;
+			else
+				m_zTest = false;
+		}
+			break;
 
 
+		case TOKEN_ZWRITE:
+		{	TRndParserTokenType token = TRndParser::NextToken(buffer);
+			ASSERTMSG(token==TOKEN_TRUE || token==TOKEN_FALSE, TString("Was expecting TRUE or FALSE for zwrite value"));
 
 
+			if (token == TOKEN_TRUE)
+				m_zWrite = true;
+			else
+				m_zWrite = false;
+		}
+			break;
 
 
+		case TOKEN_ZBIAS:
+		{	TRndParserTokenType token = TRndParser::NextToken(buffer);
+			ASSERTMSG(token==TOKEN_FLOAT_CONSTANT, TString("Was expecting float constant for zbias threshold"));
+			m_zBias = TRndParser::GetLastFloat();
 
+			m_zBias *= -1.0;
+		}
+			break;
 
 
 
+		case TOKEN_BACKFACECULL:
+		{	TRndParserTokenType token = TRndParser::NextToken(buffer);
+			ASSERTMSG(token==TOKEN_TRUE || token==TOKEN_FALSE, TString("Was expecting TRUE or FALSE for backfacecull value"));
 
 
+			if (token == TOKEN_TRUE)
+				m_backfaceCull = true;
+			else
+				m_backfaceCull = false;
+		}
+			break;
 
 
+		case TOKEN_ALPHATESTMODE:
+		{	TRndParserTokenType token = TRndParser::NextToken(buffer);
 
+			switch (token)
+			{
+			case TOKEN_GREATER:
+				m_alphaTestMode = RND_ALPHATEST_GREATER;
+				break;
 
+			case TOKEN_LESS:
+				m_alphaTestMode = RND_ALPHATEST_LESS;
+				break;
 
+			case TOKEN_NONE:
+				m_alphaTestMode = RND_ALPHATEST_NONE;
+				break;
 
+			default:
+				ASSERTMSG(NULL, TString("Unrecognized alpha test mode"));
+				break;
+			}
+		}
+			break;
 
+		case TOKEN_ALPHATESTTHRESHOLD:
+			token = TRndParser::NextToken(buffer);
+			ASSERTMSG(token==TOKEN_FLOAT_CONSTANT, TString("Was expecting float constant for alpha test threshold"));
+			m_alphaTestThreshold = TRndParser::GetLastFloat();
+			if (m_alphaTestThreshold > 1.0)
+				m_alphaTestThreshold = 1.0f;
+			break;
 
 
 
+		case TOKEN_SHADOWMAPCASTENABLE:
+		{	TRndParserTokenType token = TRndParser::NextToken(buffer);
+			ASSERTMSG(token==TOKEN_TRUE || token==TOKEN_FALSE, TString("Was expecting TRUE or FALSE for shadowmap cast enable value"));
 
 
+			if (token == TOKEN_TRUE)
+				m_shadowmapCastEnable = true;
+			else
+				m_shadowmapCastEnable = false;
+			bLegacyShadowMap = false;
+		}
+			break;
 
 
+		case TOKEN_SHADOWMAPALPHATESTMODE:
+		{	TRndParserTokenType token = TRndParser::NextToken(buffer);
 
+			switch (token)
+			{
+			case TOKEN_GREATER:
+				m_shadowmapAlphaTestMode = RND_ALPHATEST_GREATER;
+				break;
 
+			case TOKEN_LESS:
+				m_shadowmapAlphaTestMode = RND_ALPHATEST_LESS;
+				break;
 
+			case TOKEN_NONE:
+				m_shadowmapAlphaTestMode = RND_ALPHATEST_NONE;
+				break;
 
+			default:
+				ASSERTMSG(NULL, TString("Unrecognized shadowmap alpha test mode"));
+				break;
+			}
+		}
+			break;
 
+		case TOKEN_SHADOWMAPALPHATESTTHRESHOLD:
+			token = TRndParser::NextToken(buffer);
+			ASSERTMSG(token==TOKEN_FLOAT_CONSTANT, TString("Was expecting float constant for shadowmap alpha test threshold"));
+			m_shadowmapAlphaTestThreshold = TRndParser::GetLastFloat();
+			if (m_shadowmapAlphaTestThreshold > 1.0)
+				m_shadowmapAlphaTestThreshold = 1.0f;
+			break;
 
 
 
+		case TOKEN_FINALBLEND:
+		{	TRndParserTokenType token = TRndParser::NextToken(buffer);
 
+			switch (token)
+			{
+			case TOKEN_REPLACE:
+				m_finalBlendMode = RND_FINALBLEND_REPLACE;
+				break;
 
+			case TOKEN_MULTIPLY:
+				m_finalBlendMode = RND_FINALBLEND_MULTIPLY;
+				break;
 
+			case TOKEN_ADD:
+				m_finalBlendMode = RND_FINALBLEND_ADD;
+				break;
 
+			case TOKEN_SUBTRACT:
+				m_finalBlendMode = RND_FINALBLEND_SUBTRACT;
+				break;
 
+			case TOKEN_ALPHA:
+				m_finalBlendMode = RND_FINALBLEND_ALPHA;
+				break;
 
+			case TOKEN_MULTIPLYADD:
+				m_finalBlendMode = RND_FINALBLEND_MULTIPLY_ADD;
+				break;
 
+			case TOKEN_ADDALPHA:
+				m_finalBlendMode = RND_FINALBLEND_ADD_ALPHA;
+				break;
 
+			default:
+				ASSERTMSG(NULL, TString("Unrecognized final blend mode"));
+				break;
+			}
+		}
+			break;
 
+		case TOKEN_VTXFORMATBLOCKSIZE:
+		{	TRndParserTokenType token = TRndParser::NextToken(buffer);
+			ASSERTMSG(token==TOKEN_INTEGER_CONSTANT, TString("Was expecting integer constant for vtx format block size"));
 
 
 
+			unsigned int vtxFormatBlockSize = TRndParser::GetLastInteger();
 
+			const TStdFileHandle* fileHandle = StdFile::MemoryFileOpen(WriteAccess, 0, 0);
 
+			TArchiveWriteFile writeArchive(fileHandle, false);
+			for (unsigned int i = 0; i < vtxFormatBlockSize; i++)
+			{	token = TRndParser::NextToken(buffer);
+				ASSERTMSG(token==TOKEN_INTEGER_CONSTANT, TString("Was expecting integer constant while reading vtx format block"));
+				unsigned char byte = TRndParser::GetLastInteger();
+				writeArchive << byte;
+			}
+			const TStdFileHandle* fileHandle2 = StdFile::MemoryFileOpen(ReadAccess, StdFile::MemoryFileQueryData(fileHandle), StdFile::Length(fileHandle));
+			TArchiveReadFile readArchive(fileHandle2, false);
 
 
 
+			m_pVtxFormat = TRndVtxFormat::LoadFromArchive(readArchive, true);
+			m_pVtxFormatStatic = TRndVtxFormat::CreateStaticVtxFormat(m_pVtxFormat);
+			m_pVtxFormatStaticLightmapped = TRndVtxFormat::CreateStaticLightmappedVtxFormat(m_pVtxFormat);
+			m_pVtxFormatSkinned = TRndVtxFormat::CreateSkinnedVtxFormat(m_pVtxFormat);
+			StdFile::MemoryFileClose(fileHandle2);
+			StdFile::MemoryFileClose(fileHandle);
+		}
+			break;
+		}
+		token = TRndParser::NextToken(buffer);
+	}
 
 
+	if (bLegacyShadowMap && m_finalBlendMode != RND_FINALBLEND_REPLACE)
+		m_shadowmapCastEnable = false;
 
+	if (m_alphaTestThreshold == 0.0)
+		m_alphaTestThreshold = 0.004f;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_shadowmapAlphaTestThreshold == 0.0)
+		m_shadowmapAlphaTestThreshold = 0.004f;
 
 
 }
