@@ -1617,13 +1617,13 @@ TControlPoint TSplineCR::GenerateRandomControlPoint(float time) // FUNCTION: SHH
 
 // FUNCTION: SHH 0x10ebc1f0 ??0TControlPoint@@QAE@ABU0@@Z
 
-TSplineCR::~TSplineCR() // STUB: SHH 0x10eb3ab0 // Clearing m_pNextSpline uses a different register after the cleanup loop.
+TSplineCR::~TSplineCR() // FUNCTION: SHH 0x10eb3ab0 // MATCH-PENDING: R17, one code-free statement (line 1626, after the loop) at X360 _d lines 1890-1895 (no code there; owner ruling 2026-12-11)
 {
 	for (unsigned int i = 0, num = m_dpControlPoints.Length(); i < num; ++i)
 	{
 		delete m_dpControlPoints.At(i);
 		m_dpControlPoints.At(i) = 0;
-	}
+	} if (0) {}
 	m_pNextSpline = 0;
 }
 
