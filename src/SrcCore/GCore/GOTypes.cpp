@@ -507,7 +507,7 @@ int TIgnoreList::Length() const // FUNCTION: SHH 0x1021f440
 
 
 
-TInstRenderDataCollisionBoundHandler::TInstRenderDataCollisionBoundHandler(TCollisionBound* pCollisionBound) // STUB: SHH 0x1021ff90
+inline TInstRenderDataCollisionBoundHandler::TInstRenderDataCollisionBoundHandler(TCollisionBound* pCollisionBound) // STUB: SHH 0x1021ff90
 	: m_pCollisionBound(pCollisionBound)
 {
 	switch (m_pCollisionBound->m_type)
