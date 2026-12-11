@@ -222,7 +222,7 @@ void ChunkSystem::TChunk::Tick(float elapsed) // FUNCTION: SHH 0x10501350
 	if (m_pMeshRef)
 	{
 		TMatrix4 chunkWorld(true);
-		TPhysicsSim::MakeRenderMatrix(chunkWorld);
+		MakeRenderMatrix(chunkWorld);
 
 		if (chunkWorld.ValidNumbers())
 		{
@@ -243,7 +243,7 @@ void ChunkSystem::TChunk::SetForRender(float elapsed) // FUNCTION: SHH 0x105017f
 
 
 
-void ChunkSystem::TChunk::AssignMesh(int meshHandle) // STUB: SHH 0x10501830 // Retail inlines MakeRenderMatrix without inlining TMatrix4::operator*.
+void ChunkSystem::TChunk::AssignMesh(int meshHandle) // FUNCTION: SHH 0x10501830
 {
 	m_meshHandle = meshHandle;
 	TCachedChunkMesh* pMesh = IChunkSystemManager::Instance()->GetChunkMesh(m_meshHandle);
@@ -257,7 +257,7 @@ void ChunkSystem::TChunk::AssignMesh(int meshHandle) // STUB: SHH 0x10501830 // 
 	}
 	m_pMeshRef = new TRndMeshRef(pIF->GetName(), pIF->GetMesh(pMesh->GetMeshIndex())->GetName());
 	TMatrix4 chunkWorld(true);
-	TPhysicsSim::MakeRenderMatrix(chunkWorld);
+	MakeRenderMatrix(chunkWorld);
 	if (chunkWorld.ValidNumbers())
 	{
 		m_pMeshRef->SetWorldTransform(chunkWorld, TVector::ZERO);
