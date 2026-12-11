@@ -110,6 +110,12 @@ void TAnimFrameManager::Enter(int endFrame, float duration, float tweenLength, i
 }
 
 
+bool TAnimFrameManager::Tick(float& elapsed, bool& looped, float speed, int nextEventFrame) // FUNCTION: SHH 0x111a55c0
+{
+	float scaledElapsed = elapsed * speed;
+	float deltaTime = scaledElapsed;
+	// The original keeps scaledElapsed alongside deltaTime and never reads it again (R36).
+	ASSERT(m_currentTime >= 0.0f);
 
 
 
@@ -117,7 +123,26 @@ void TAnimFrameManager::Enter(int endFrame, float duration, float tweenLength, i
 
 
 
+	float deltaTween = 0.0f;
+	bool bEventReached = false;
+	if (IsTweeningOut())
+	{
+		if (m_tweenOut + elapsed < m_tweenOutLength)
+		{
+			deltaTween = elapsed;
+			deltaTime *= m_tweenAnimSpeed;
+		}
+		else
+		{
+			deltaTween = m_tweenOutLength - m_tweenOut;
+			deltaTime -= deltaTween;
+			deltaTime += m_tweenAnimSpeed * deltaTween;
+		}
 
+		ASSERT(deltaTween >= 0.0f);
+	}
+	else if (IsTweening())
+	{
 
 
 
@@ -140,8 +165,23 @@ void TAnimFrameManager::Enter(int endFrame, float duration, float tweenLength, i
 
 
 
+		if (m_tween + elapsed < m_tweenLength)
+		{
+			deltaTween = elapsed;
+			deltaTime *= m_tweenAnimSpeed;
+		}
+		else
+		{
+			deltaTween = m_tweenLength - m_tween;
+			deltaTime -= deltaTween;
+			deltaTime += m_tweenAnimSpeed * deltaTween;
+		}
 
+		ASSERT(deltaTween >= 0.0f);
+	}
 
+	float tweenLeft = (m_tweenLength - m_tween) * m_tweenAnimSpeed;
+	float tweenOutLeft = (m_tweenOutLength - m_tweenOut) * m_tweenAnimSpeed;
 
 
 
@@ -149,6 +189,20 @@ void TAnimFrameManager::Enter(int endFrame, float duration, float tweenLength, i
 
 
 
+	if (deltaTime <= 0.0f)
+	{
+		if (IsTweeningOut())
+			m_tweenOut += elapsed;
+		else if (IsTweening())
+		{
+			m_tween += elapsed;
+			if (m_tween > m_tweenLength)
+				m_tweenLength = 0.0f;
+		}
+		looped = false;
+		elapsed = 0.0f;
+		return false;
+	}
 
 
 
@@ -157,25 +211,61 @@ void TAnimFrameManager::Enter(int endFrame, float duration, float tweenLength, i
 
 
 
+	float nextTime = m_currentTime + deltaTime;
 
 
 
 
 
 
+	float frameEventTime = MClamp(TTickTime::TicksToTime(nextEventFrame), 0.00001f, m_endTime - 0.00001f);
 
+	float elapsedToEvent = -1.0f;
 
+	looped = nextTime >= m_endTime;
 
 
+	if (looped && !IsLooping())
+		nextTime = m_endTime;
 
 
 
 
+	while (nextTime > m_endTime)
+		nextTime -= m_duration;
 
 
+	if (!looped)
+	{
+		if (m_currentTime >= m_endTime)
+			looped = false;
 
+		if (frameEventTime > m_currentTime && frameEventTime <= nextTime)
+			elapsedToEvent = frameEventTime - m_currentTime;
+	}
+	else
+	{
+		if (m_currentTime >= m_endTime)
+			looped = false;
 
+		if (frameEventTime > m_currentTime)
+		{
+			looped = false;
+			elapsedToEvent = frameEventTime - m_currentTime;
+		}
+		else if (looped)
+		{
+			frameEventTime = m_endTime;
+			elapsedToEvent = frameEventTime - m_currentTime;
+		}
+		else if (IsLooping() && frameEventTime >= 0.0f && frameEventTime <= nextTime)
+		{
+			elapsedToEvent = m_endTime - m_currentTime + frameEventTime;
+		}
+	}
 
+	if (elapsedToEvent > 0.0f)
+	{
 
 
 
@@ -183,22 +273,79 @@ void TAnimFrameManager::Enter(int endFrame, float duration, float tweenLength, i
 
 
 
+		if (IsTweeningOut())
+		{
 
 
+			ASSERT(speed != 0.0f);
+			if (elapsedToEvent / speed > tweenOutLeft)
+			{
+				elapsedToEvent -= tweenOutLeft;
+				elapsedToEvent += deltaTween;
+				m_tweenOut = m_tweenOutLength + 1.0f;
+			}
+			else
+			{
 
 
 
+				ASSERT(speed != 0.0f);
+				ASSERT(m_tweenAnimSpeed != 0.0f);
+				elapsedToEvent /= m_tweenAnimSpeed;
+				m_tweenOut += elapsedToEvent / speed;
 
+				ASSERT(m_tweenOut <= m_tweenOutLength);
+			}
+		}
+		else if (IsTweening())
+		{
 
 
 
+			ASSERT(speed != 0.0f);
+			if (elapsedToEvent / speed > tweenLeft)
+			{
+				elapsedToEvent -= tweenLeft;
+				elapsedToEvent += deltaTween;
+				m_tweenLength = 0.0f;
+			}
+			else
+			{
 
 
 
+				ASSERT(speed != 0.0f);
+				ASSERT(m_tweenAnimSpeed != 0.0f);
+				elapsedToEvent /= m_tweenAnimSpeed;
+				m_tween += elapsedToEvent / speed;
 
+				ASSERT(m_tween <= m_tweenLength);
+			}
+		}
 
 
 
+		ASSERT(speed != 0.0f);
+		float usedElapsed = elapsedToEvent / speed;
+		m_totalElapsed += usedElapsed;
+		elapsed -= usedElapsed;
+		bEventReached = true;
+		m_currentTime = frameEventTime;
+	}
+	else
+	{
+		m_currentTime = nextTime;
+		if (IsTweeningOut())
+			m_tweenOut += elapsed;
+		else if (IsTweening())
+		{
+			m_tween += elapsed;
+			if (m_tween >= m_tweenLength)
+				m_tweenLength = 0.0f;
+		}
+		m_totalElapsed += elapsed;
+		elapsed = 0.0f;
+	}
 
 
 
@@ -208,7 +355,9 @@ void TAnimFrameManager::Enter(int endFrame, float duration, float tweenLength, i
 
 
 
+	ASSERT(m_currentTime <= m_endTime);
 
+	m_currentFrame = m_currentTime * static_cast<float>(TTickTime::m_tps);
 
 
 
@@ -302,161 +451,12 @@ void TAnimFrameManager::Enter(int endFrame, float duration, float tweenLength, i
 
 
 
+	ASSERT(m_currentTime >= 0.0f);
 
+	UpdatePrevFrame();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return bEventReached;
+}
 
 void TAnimFrameManager::UpdateTime(float time) // FUNCTION: SHH 0x111a6200
 {
