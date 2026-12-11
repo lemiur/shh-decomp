@@ -441,7 +441,7 @@ void TGameInterface::Render(bool drawHUD) // FUNCTION: SHH 0x1020bbe0
 	{
 		if (drawHUD && gGame->GetGameState() == TGAMESTATE_GAME)
 			Render_HUD();
-
+		if (gGame->GetGameState() == TGAMESTATE_GAME) {} // R36: the original tests the state again with a body that compiles to nothing (X360 _d: line 441 loads it, 442-444 emit no code); the state compared is not recorded
 		if (gGame->InMenuState())
 			return;
 

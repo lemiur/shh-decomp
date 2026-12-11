@@ -3022,7 +3022,7 @@ unsigned int TGame::ProcessRenderFlags() // FUNCTION: SHH 0x101c8390
 
 
 
-void TGame::Render(bool drawGame, bool bufferSwap, float elapsed) // STUB: SHH 0x101c8cb0 // exact once gameexec.h InMenuState drops its dead state local (X360 _d expands it at 3037 with no store); GameUI Render 0x1020bbe0 depends on that local
+void TGame::Render(bool drawGame, bool bufferSwap, float elapsed) // FUNCTION: SHH 0x101c8cb0
 {
 	TTimerManager::PushGroup(__FILE__, __LINE__, TIMERCAT_RENDERING);
 

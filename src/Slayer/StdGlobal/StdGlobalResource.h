@@ -228,7 +228,7 @@ struct TResourceManager
 	void LoadAllResources(bool bGlobalOnly); // stdglobalresource.cpp:2071
 	void LoadGlobalResources(); // stdglobalresource.cpp:2061
 	bool IsGameReinitializing() { return m_bGameReinitializing; } // stdglobalresource.h:232
-	void SetGameReinitializing(bool bReInit); // stdglobalresource.h:233
+	void SetGameReinitializing(bool bReInit) { m_bGameReinitializing = bReInit; } // stdglobalresource.h:233
 protected:
 	static TSynchronizationEvent* s_pIOSyncEvent;
 public:
@@ -566,7 +566,7 @@ struct TResource
 protected:
 
 
-	bool IsMemoryValid() const; // stdglobalresource.h:514
+	bool IsMemoryValid() const { unsigned short flag = (Threading_GetCurrentThreadId() == TResourceManager::s_streamingThread) ? 4 : 2; return (m_pResBase->m_flags & flag) != 0; } // stdglobalresource.h:514
 public:
 
 
@@ -575,7 +575,7 @@ public:
 
 
 	bool CanBeStreamed() const { return m_pResBase && (m_pResBase->m_flags & RESOURCEFLAG_STREAMING); } // stdglobalresource.h:522
-	bool IsLoaded() const { if (IsPtrValid()) { unsigned short flag = (Threading_GetCurrentThreadId() == TResourceManager::s_streamingThread) ? 4 : 2; return (m_pResBase->m_flags & flag) != 0; } return false; } // stdglobalresource.h:523
+	bool IsLoaded() const { return IsPtrValid() && IsMemoryValid(); } // stdglobalresource.h:523
 
 
 	bool IsResourceValid() const { return IsPtrValid() && (!CanBeStreamed() || IsLoaded()); } // stdglobalresource.h:526

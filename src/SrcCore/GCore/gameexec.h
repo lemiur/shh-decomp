@@ -168,7 +168,7 @@ protected: friend struct TConsoleCommandKill; friend struct TConsoleCommandKillA
 	void UpdateRenderEnabledStatus(); // gameexec.cpp:3975
 	bool ReloadMap(TString& outputMessage, bool log); // gameexec.cpp:1329
 	void EndFrame(bool swap, bool vsync); // gameexec.cpp:2853
-	bool InMenuState() { TGAMESTATE state = m_eGameState; return (m_eGameState == TGAMESTATE_INVENTORY || m_eGameState == TGAMESTATE_MENU); } // gameexec.h:345
+	bool InMenuState() { return (m_eGameState == TGAMESTATE_INVENTORY || m_eGameState == TGAMESTATE_MENU); } // gameexec.h:345
 	static bool AddSingletonsToInstanceContainer(TScriptDef* pScriptDef, int depth, void* pAppData); // gameexec.cpp:974
 	static bool IncludePreCacheStep(); // gameexec.cpp:873
 	void PreCacheGlobalSound(); // gameexec.cpp:897

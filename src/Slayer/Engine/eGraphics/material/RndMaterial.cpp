@@ -2096,4 +2096,4 @@ void TRndMaterial::SetShadowmap(unsigned int textureID, TRndTexture* pTexture) /
 }
 
 // FUNCTION: SHH 0x11068560 ?IsResourceValid@?$TResource@UTRndTexture@@@@QBE_NXZ
-// STUB: SHH 0x11068610 ?IsLoaded@?$TResource@UTRndTexture@@@@QBE_NXZ // The shared resource template emits early returns where retail materializes the combined predicate.
+// FUNCTION: SHH 0x11068610 ?IsLoaded@?$TResource@UTRndTexture@@@@QBE_NXZ
