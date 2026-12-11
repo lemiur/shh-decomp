@@ -135,7 +135,7 @@ const char* IPointSpline::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10ea87b0
 	return "pointspline";
 }
 
-void IPointSpline::SlayEd_DrawSpline(TArray<TInstRenderData*>& dList) // STUB: SHH 0x10ea87c0 // Retail calls TRGB(const TRGBA&) for the last three links and the reconstruction calls it for two.
+void IPointSpline::SlayEd_DrawSpline(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10ea87c0
 {
 	if (!m_pNextPoint)
 		return;
@@ -195,10 +195,10 @@ void IPointSpline::SlayEd_DrawSpline(TArray<TInstRenderData*>& dList) // STUB: S
 	endPoint.m_position = dControlPoints[num - 1].m_position + (dControlPoints[num - 1].m_position - dControlPoints[num - 2].m_position);
 	endPoint.m_up = dControlPoints[num - 1].m_up;
 	endPoint.m_bLinear = false;
-	endPoint.m_deviationRight = dControlPoints.At(num - 1).m_deviationRight;
-	endPoint.m_deviationLeft = dControlPoints.At(num - 1).m_deviationLeft;
-	endPoint.m_deviationDown = dControlPoints.At(num - 1).m_deviationDown;
-	endPoint.m_deviationUp = dControlPoints.At(num - 1).m_deviationUp;
+	endPoint.m_deviationRight = dControlPoints[num - 1].m_deviationRight;
+	endPoint.m_deviationLeft = dControlPoints[num - 1].m_deviationLeft;
+	endPoint.m_deviationDown = dControlPoints[num - 1].m_deviationDown;
+	endPoint.m_deviationUp = dControlPoints[num - 1].m_deviationUp;
 	dControlPoints.Add(endPoint);
 
 	num = dControlPoints.Length() - 3;
@@ -247,7 +247,7 @@ void IPointSpline::SlayEd_DrawSpline(TArray<TInstRenderData*>& dList) // STUB: S
 		TVector NewUpperLeftPos = mat.rl - mat.rx * DeviationLeft + mat.ry * DeviationUp;
 		TVector NewLowerRightPos = mat.rl + mat.rx * DeviationRight - mat.ry * DeviationDown;
 		TVector NewLowerLeftPos = mat.rl - mat.rx * DeviationLeft - mat.ry * DeviationDown;
-		if (First)
+		if (First != false)
 		{
 			First = false;
 			dList.Add(new TInstRenderDataLink(mat.rl, mat.rl + mat.ry * 10.0, UpColor, false, 1.0f, false));
@@ -1438,7 +1438,7 @@ void TSplineCR::RenderSpline(float Increment, bool bWholeSpline) // FUNCTION: SH
 				velocity);
 		}
 
-		if (First)
+		if (First != false)
 		{
 			First = false;
 			TRnd3DPrim::RealLine(mat.rl, mat.rl + mat.ry * 10.0f, UpColor, false, -1);
@@ -1461,7 +1461,7 @@ void TSplineCR::RenderSpline(float Increment, bool bWholeSpline) // FUNCTION: SH
 	}
 }
 
-void TSplineCR::RenderVolume(float Increment, bool bWholeSpline) // STUB: SHH 0x10eb1f40 // Only diff: the linear branch calls TMatrix3() out of line (inline budget starved); retail expands it.
+void TSplineCR::RenderVolume(float Increment, bool bWholeSpline) // FUNCTION: SHH 0x10eb1f40
 {
 	bool First = true;
 	unsigned int num = NumSegments();
@@ -1513,7 +1513,7 @@ void TSplineCR::RenderVolume(float Increment, bool bWholeSpline) // STUB: SHH 0x
 		TVector NewLowerRightPos = mat.rl + mat.rx * DeviationRight - mat.ry * DeviationDown;
 		TVector NewLowerLeftPos = mat.rl - mat.rx * DeviationLeft - mat.ry * DeviationDown;
 
-		if (First)
+		if (First != false)
 		{
 			First = false;
 			TRnd3DPrim::RealLine(NewUpperRightPos, NewUpperLeftPos, VolumeColor, false, -1);
@@ -1539,7 +1539,7 @@ void TSplineCR::RenderVolume(float Increment, bool bWholeSpline) // STUB: SHH 0x
 		t += Increment;
 	}
 
-	if (bWholeSpline && m_pNextSpline)
+	if (bWholeSpline && m_pNextSpline != NULL)
 	{
 		m_pNextSpline->RenderVolume(Increment, false);
 	}
