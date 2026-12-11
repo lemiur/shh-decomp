@@ -353,57 +353,57 @@ void TFXParticleInstance::FreeParticles() // FUNCTION: SHH 0x10ffead0
 
 
 }
-
-TRGB TFXParticleInstance::CalcColor(float fColorPosition) // STUB: SHH 0x110098a0 // The reduced frame gap still places two color-table intermediates four bytes too high.
+static inline void SplitTablePosition(float position, int count, int& index, float& portion) { float scaled = position * (count - 1); index = static_cast<int>(scaled); portion = scaled - index; } // Inferred helper: its name and home are unknown, the retail and X360 builds both expand it.
+TRGB TFXParticleInstance::CalcColor(float fColorPosition) // FUNCTION: SHH 0x110098a0
 {
-	TRGB resultColor;
-	TResource<TFXParticleTemplate>& pTemplateResource = reinterpret_cast<TResource<TFXParticleTemplate>&>(GetTemplate());
-	TFXParticleCreationParams* pCreateParams = &pTemplateResource->m_CreationParams;
-	int nColorTableCount = pCreateParams->m_ColorTableCount;
-	float fTablePosition = fColorPosition * static_cast<float>(nColorTableCount - 1);
-	int nColorIndex = static_cast<int>(fTablePosition);
-	float tColorPortion = fTablePosition - static_cast<float>(nColorIndex);
-	int tColorIndexNext = nColorIndex + 1;
+	TRGB cReturn;
+	int tColorIndex;
+	float tColorPortion;
+	int tColorIndexNext;
 
-	if (tColorIndexNext >= pCreateParams->m_ColorTableCount || tColorPortion < 0.01f)
+	TResource<TFXParticleTemplate>& pTemplate = reinterpret_cast<TResource<TFXParticleTemplate>&>(GetTemplate());
+
+	TFXParticleCreationParams* pCreator = &pTemplate->m_CreationParams;
+
+	SplitTablePosition(fColorPosition, pCreator->m_ColorTableCount, tColorIndex, tColorPortion);
+
+	tColorIndexNext = tColorIndex + 1;
+
+	if (tColorIndexNext >= pCreator->m_ColorTableCount || tColorPortion < 0.01f)
 	{
-		return TRGB(
-			static_cast<float>(pCreateParams->m_ColorTable[nColorIndex].r),
-			static_cast<float>(pCreateParams->m_ColorTable[nColorIndex].g),
-			static_cast<float>(pCreateParams->m_ColorTable[nColorIndex].b));
+		return TRGB(static_cast<float>(pCreator->m_ColorTable[tColorIndex].r), static_cast<float>(pCreator->m_ColorTable[tColorIndex].g), static_cast<float>(pCreator->m_ColorTable[tColorIndex].b));
 	}
 
 	float tInvColorPortion = 1.0f - tColorPortion;
-	resultColor.r = pCreateParams->m_ColorTable[nColorIndex].r * tInvColorPortion + pCreateParams->m_ColorTable[tColorIndexNext].r * tColorPortion;
-	resultColor.g = pCreateParams->m_ColorTable[nColorIndex].g * tInvColorPortion + pCreateParams->m_ColorTable[tColorIndexNext].g * tColorPortion;
-	resultColor.b = pCreateParams->m_ColorTable[nColorIndex].b * tInvColorPortion + pCreateParams->m_ColorTable[tColorIndexNext].b * tColorPortion;
-	return resultColor;
 
+	cReturn.r = pCreator->m_ColorTable[tColorIndex].r * tInvColorPortion + pCreator->m_ColorTable[tColorIndexNext].r * tColorPortion;
+	cReturn.g = pCreator->m_ColorTable[tColorIndex].g * tInvColorPortion + pCreator->m_ColorTable[tColorIndexNext].g * tColorPortion;
+	cReturn.b = pCreator->m_ColorTable[tColorIndex].b * tInvColorPortion + pCreator->m_ColorTable[tColorIndexNext].b * tColorPortion;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return cReturn;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void TFXParticleInstance::ChangeState(unsigned char aState, float fTimeToChange) // FUNCTION: SHH 0x10ffebd0
 {
@@ -694,372 +694,372 @@ bool TFXParticleInstance::SetTemplate(TResource<TFXTemplate>& pTemplate) // FUNC
 
 
 
-
 }
 
-int TFXParticleInstance::CreateParticles(float aElapsedTime, const TMatrix4& tmParent) // STUB: SHH 0x10fffbf0 // The spawn path still needs the particle template, emitter and simulation integration.
+int TFXParticleInstance::CreateParticles(float aElapsedTime, const TMatrix4& tmParent) // FUNCTION: SHH 0x10fffbf0
 {
+	TTimerManager::PushTimer(__FILE__, __LINE__, "TFXParticleInstance::CreateParticles");
 
+	TParticle* pParticle = NULL;
+	TResource<TFXParticleTemplate>& pTemplate = reinterpret_cast<TResource<TFXParticleTemplate>&>(GetTemplate());
 
 
+	TFXParticleCreationParams* pCreator = &pTemplate->m_CreationParams;
+	TFXParticleLivingParams* pLife = &pTemplate->m_ParticleParams;
 
 
 
+	if ((pLife->m_Flags & 0x100) && (m_miscFlags & 1))
+	{
+		m_EmissionRemainder = 1.0f;
+		m_miscFlags &= ~1;
+	}
 
 
+	TFXModMapper::SetModAge(m_Age);
+	TFXModMapper::SetModNormalizedAge(m_NormalizedAge);
 
+	float fFlowRate = m_pEmitter->GetEmissionRate().Result();
+	float fToCreate = fFlowRate * aElapsedTime + m_EmissionRemainder;
+	int nActuallyCreate = static_cast<int>(fToCreate);
 
+	m_EmissionRemainder = fToCreate - nActuallyCreate;
 
 
 
+	nActuallyCreate *= m_pEmitter->GetEmissionMultiplier();
 
+	if (m_nLivingParticleCount + nActuallyCreate > m_maxNumberOfParticlesAllowed)
+		nActuallyCreate = m_maxNumberOfParticlesAllowed - m_nLivingParticleCount;
 
+	if (m_livingAfterUntriggter)
+	{
+		nActuallyCreate = 0;
+	}
 
+	if (nActuallyCreate <= 0)
+	{
+		TTimerManager::PopTimer(__FILE__, __LINE__);
+		return 0;
+	}
 
+	m_fTimeSinceLastCreate = 0.0f;
 
+	TVector pPos, pVel;
+	float fTweenPos;
+	float fVelocity;
+	float tColorPortion;
 
 
+	TVector colorMod(m_colorMod.r / 255.0f, m_colorMod.g / 255.0f, m_colorMod.b / 255.0f);
 
 
+	const float finvSpinConv = 65535.0f / 360.0f;
 
 
 
 
+	bool matrixInterpolate = false;
+	bool positionInterpolate = false;
+	TMatrix4 tmTweened;
+	tmTweened = m_tmActive;
+	if ((m_miscFlags & 2) && !m_ptmFrozen)
+	{
+		matrixInterpolate = positionInterpolate = true;
 
+		TMatrix4 m1(tmParent);
+		TMatrix4 m2(m_tmActive);
 
+		if (m1.rx == m2.rx && m1.ry == m2.ry && m1.rz == m2.rz)
+		{
+			matrixInterpolate = false;
+		}
 
+		if (m1.rz == m2.rz) // compares the Z row again, not the translation
+		{
+			positionInterpolate = false;
+		}
+	}
 
 
+	unsigned int emitterType = m_pEmitter->GetClassType();
 
 
+	for (int i = 0; i < nActuallyCreate; i++)
+	{
+		pParticle = gParticlePageManager.AddParticle(&m_pPageList);
 
+		if (pParticle)
+		{
+			m_TotalParticlesCreated++;
+			m_nLivingParticleCount++;
+		}
 
+		TFXModMapper::SetModAge(0.0f);
+		TFXModMapper::SetModNormalizedAge(0.0f);
 
+		float aspect = pLife->m_AspectRatio.Result();
+
+
+
+
+		if (pLife->m_Flags & 0x20)
+		{
+			TFXModMapper::SetModAge(m_Age);
+			TFXModMapper::SetModNormalizedAge(m_NormalizedAge);
+		}
+		else
+		{
+			TFXModMapper::SetModAge(0.0f);
+			TFXModMapper::SetModNormalizedAge(0.0f);
+		}
+
+		float pSize = pLife->m_Size.Result() * m_fScale;
+
+		if (pLife->m_Flags & 0x40)
+		{
+			TFXModMapper::SetModAge(m_Age);
+			TFXModMapper::SetModNormalizedAge(m_NormalizedAge);
+		}
+		else
+		{
+			TFXModMapper::SetModAge(0.0f);
+			TFXModMapper::SetModNormalizedAge(0.0f);
+		}
+
+		unsigned char pFrame = static_cast<unsigned char>(pLife->m_TextureFrame.Result());
+
+
+		if (pFrame == static_cast<int>(pLife->m_TextureFrame.GetMaximum()))
+			pFrame--;
+
+		if (pFrame >= pLife->m_TextureFrame.GetMaximum())
+			pFrame = 0;
+
+		TColor pColor;
+		unsigned short pColorStart;
+
+
+		if (pCreator->m_ColorTableCount > 1)
+		{
+			TFXModMapper::SetModAge(m_NormalizedAge);
+			TFXModMapper::SetModNormalizedAge(m_NormalizedAge);
+			tColorPortion = pCreator->m_ColorStart.Result();
+
+			tColorPortion = MClamp(tColorPortion, 0.0f, 1.0f);
+			TRGB color = CalcColor(tColorPortion);
+			pColor.Set(static_cast<unsigned char>(color.r), static_cast<unsigned char>(color.g), static_cast<unsigned char>(color.b));
+			pColorStart = static_cast<unsigned short>(tColorPortion * 65535.0f);
+		}
+		else
+		{
+			pColor = pCreator->m_ColorTable[0];
+			pColorStart = 0;
+		}
+
+		TFXModMapper::SetModAge(0.0f);
+		TFXModMapper::SetModNormalizedAge(0.0f);
+		pColor.a = static_cast<unsigned char>(MClamp(pLife->m_Alpha.Result() * 255.0f, 0.0f, 255.0f));
+
+		pColor.r = static_cast<unsigned char>(colorMod.x * pColor.r);
+		pColor.g = static_cast<unsigned char>(colorMod.y * pColor.g);
+		pColor.b = static_cast<unsigned char>(colorMod.z * pColor.b);
+
+		float lifetime = pCreator->m_ParticleLifespan.Result();
+
+
+		bool isZero = pLife->m_SpinRate.AlwaysZero();
+		unsigned short preComputeRotation;
+		if (pLife->m_Flags & 0x400)
+		{
+			TVector v = m4Identity.ry % m_tmActive.rx;
+			TVector vCrossed = v % m4Identity.ry;
+			float fTheta = MACos(m4Identity.rx ^ vCrossed) * 57.29578f;
+
+			if (m_tmActive.rx.z < 0.0f)
+			{
+				fTheta = 360.0f - fTheta;
+			}
+
+			fTheta -= 90.0f;
+			preComputeRotation = static_cast<unsigned short>(fTheta * finvSpinConv);
+		}
+		else
+		{
+			preComputeRotation = static_cast<unsigned short>(pCreator->m_SpinIncPos.Result() * finvSpinConv);
+		}
+
+		if (pLife->m_Flags & 2)
+		{
+			TFXModMapper::SetModAge(0.0f);
+			TFXModMapper::SetModNormalizedAge(0.0f);
+			fVelocity = pLife->m_Velocity.Result();
+		}
+		else
+		{
+			TFXModMapper::SetModAge(m_Age);
+			TFXModMapper::SetModNormalizedAge(m_NormalizedAge);
+			fVelocity = pCreator->m_Velocity.Result();
+		}
+
+
+
+		TFXModMapper::SetModAge(m_Age);
+		TFXModMapper::SetModNormalizedAge(m_NormalizedAge);
+		m_pEmitter->UpdateEmitter();
+
+
+		if (pParticle)
+		{
+			pParticle->flags = 0;
 
+			pParticle->wsAge = 0.0f;
+			pParticle->wsLifetime = lifetime;
+			pParticle->wsLifetimeRcp = 1.0f / lifetime;
 
+			pParticle->wsRotation = preComputeRotation;
+			if (pLife->m_Flags & 0x400)
+			{
+				pParticle->flags |= 2;
+			}
+			else if ((pLife->m_Flags & 1) && (m_TotalParticlesCreated & 1))
+			{
+				pParticle->flags |= 4;
+			}
 
+			if (isZero)
+			{
+				pParticle->flags |= 2;
+			}
 
+			pParticle->wsAspect = aspect;
+			pParticle->wsSize = pSize;
+			pParticle->wsFrame = pFrame;
 
+			if (m_pEmitter)
+			{
+				TFXModMapper::SetModAge(m_Age);
+				TFXModMapper::SetModNormalizedAge(m_NormalizedAge);
 
+				switch (emitterType)
+				{
+				case tecGeometry:
+					{
+						m_pEmitter->GetVector(pPos, pVel);
 
+						pPos *= m_fScale;
 
+						if (m_ptmOffset)
 
+							pPos = *m_ptmOffset * pPos;
 
 
+						if (pLife->m_Flags & 8)
+						{
+							pVel.x = pCreator->m_Direction.x.Result();
+							pVel.y = pCreator->m_Direction.y.Result();
+							pVel.z = pCreator->m_Direction.z.Result();
+						}
 
+						pVel *= m_fScale;
 
+						if (m_ptmOffset)
+						{
+							TMatrix4 tm(*m_ptmOffset);
+							tm.rl.x = 0.0f; tm.rl.y = 0.0f; tm.rl.z = 0.0f;
+							pVel = tm * pVel;
+						}
 
 
+						if (nActuallyCreate > 1)
+						{
+							fTweenPos = static_cast<float>(i + 1) / nActuallyCreate;
 
+							if (matrixInterpolate)
+							{
+								Matrix4InterpolateScaled(tmTweened, tmParent, m_tmActive, fTweenPos);
+							}
+							else if (positionInterpolate)
+							{
+								tmTweened.rl = tmParent.rl * fTweenPos + m_tmActive.rl * (1.0f - fTweenPos);
+							}
+						}
 
+						TVector tmpPos(pPos);
+						TVector tmpVel(pVel);
 
+						Matrix4Transform(&pPos, &tmTweened, &tmpPos);
+						Matrix3Transform(&pVel, tmTweened.Get_Matrix3(), &tmpVel);
 
+						break;
+					}
+				case tecMesh:
 
+					m_pEmitter->GetVector(pPos, pVel);
 
+					if (pLife->m_Flags & 0x10)
+					{
+						Matrix4Inverse(&tmTweened, &m_tmActive);
+						pPos = tmTweened * pPos;
 
+						tmTweened.rl.x = 0.0f; tmTweened.rl.y = 0.0f; tmTweened.rl.z = 0.0f;
 
+						pVel = tmTweened * pVel;
+					}
 
+					break;
 
 
 
 
+				case tecChunks:
 
+					m_pEmitter->GetVector(pPos, pVel);
 
+					pPos *= m_fScale;
 
+					if (m_ptmOffset) pPos = *m_ptmOffset * pPos;
 
+					if (pLife->m_Flags & 8)
+					{
+						pVel.x = pCreator->m_Direction.x.Result();
+						pVel.y = pCreator->m_Direction.y.Result();
+						pVel.z = pCreator->m_Direction.z.Result();
+					}
 
+					pVel *= m_fScale;
+					break;
+				}
+			}
 
 
+			if (pLife->m_Flags & 0x80)
+			{
+				TVector vNorm(pVel);
+				vNorm.Normalize();
+				pParticle->normal.Set(vNorm);
+			}
 
+			pParticle->wsVel = pVel * fVelocity;
+			pParticle->wsColor = pColor;
+			pParticle->wsColorStart = pColorStart;
 
 
+			m_aSimVars.m_nCollisionCounter++;
 
+			if (m_aSimVars.m_nCollisionCounter >= m_aSimVars.m_nCollisionFrequency)
+			{
+				m_aSimVars.m_nCollisionCounter = 0;
+				pParticle->flags |= 0x10;
+			}
 
+			pParticle->wsPt = pPos;
+		}
+	}
+	TTimerManager::PopTimer(__FILE__, __LINE__);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return 0;
-
+	return nActuallyCreate;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 inline int TFXParticleInstance::Process_ModBehavior_None(TParticlePage* pParticleList, float* ageList) // FUNCTION: SHH 0x11009d90
 {
