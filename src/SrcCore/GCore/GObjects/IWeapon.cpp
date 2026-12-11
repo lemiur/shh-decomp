@@ -262,12 +262,12 @@ IWeapon::~IWeapon() // STUB: SHH 0x10439b10 // The animation resource release st
 	}
 }
 
-IWeapon& IWeapon::operator=(IWeapon& srcWeapon) // FUNCTION: SHH 0x10439da0 // MATCH-PENDING: R17, nine code-free statements (line 270) at X360 _d line 235 (no code there; owner ruling 2026-12-11)
+IWeapon& IWeapon::operator=(IWeapon& srcWeapon) // STUB: SHH 0x10439da0 // R17 limit (owner ruling 2026-12-11): matched only with nine code-free statements (line 270) at X360 _d line 235; parked, since R17 allows one code-free statement per X360 code-less line
 {
 	m_name = srcWeapon.m_name;
 	m_fileName = srcWeapon.m_fileName;
 	m_EquipType = srcWeapon.m_EquipType;
-	if (0) {} if (0) {} if (0) {} if (0) {} if (0) {} if (0) {} if (0) {} if (0) {} if (0) {}
+
 	for (int i = 0; i < srcWeapon.m_components.Length(); ++i)
 	{
 		TWeaponComponentBase* componentToCopy = srcWeapon.m_components[i];

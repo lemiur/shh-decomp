@@ -701,12 +701,12 @@ void TCamComCombatSHV::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 
 		}
 	}
 }
-void TCamComCombatSHV::ModifyCameraData(TCamData& modified, TControlInput& input, bool firstTime) // FUNCTION: SHH 0x10d10590 // MATCH-PENDING: R17, three code-free statements (line 709) at X360 _d lines 711-712 (no code there; owner ruling 2026-12-11)
+void TCamComCombatSHV::ModifyCameraData(TCamData& modified, TControlInput& input, bool firstTime) // STUB: SHH 0x10d10590 // R17 limit (owner ruling 2026-12-11): matched only with three code-free statements (line 709) at X360 _d lines 711-712; parked, since R17 allows one code-free statement per X360 code-less line
 {
 	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
 	if (!pPlayer)
 		return;
-	if (0) {} if (0) {} if (0) {}
+
 	TMatrix4 playerMat = pPlayer->Mtx_GetWorld();
 	if (m_bCalculatePlayerZ)
 	{

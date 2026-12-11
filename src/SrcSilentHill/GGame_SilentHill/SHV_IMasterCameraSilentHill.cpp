@@ -197,7 +197,7 @@ void ICameraControlManagerSilentHill::SetTrait(unsigned int nTrait, TCameraContr
 #undef DESTROY_CAMERA_TRAIT
 // The copy cases repeat the same assertion and typed assignment.
 #define COPY_CAMERA_TRAIT(Id, Component) case Id: ASSERT(CopyTraitDst.GetData()); *static_cast<Component*>(CopyTraitDst.GetData()) = static_cast<const Component&>(CopyTraitSrc); break;
-void ICameraControlManagerSilentHill::CopyTrait(const unsigned int Trait, const TCameraControlComponentBase& Src, TCameraControlComponentController& Dst) // FUNCTION: SHH 0x10d369d0 // MATCH-PENDING: R17, five code-free statements (lines 228-229) at X360 _d lines 228-229 (no code there; owner ruling 2026-12-11); the lone break before the first case is the one branch on X360 _d line 205
+void ICameraControlManagerSilentHill::CopyTrait(const unsigned int Trait, const TCameraControlComponentBase& Src, TCameraControlComponentController& Dst) // STUB: SHH 0x10d369d0 // R17 limit (owner ruling 2026-12-11): matched only with five code-free statements (lines 228-229) at X360 _d lines 228-229; the lone break before the first case is the one branch on X360 _d line 205; parked, since R17 allows one code-free statement per X360 code-less line
 {
 	if (Trait < 18) return ICameraControlManager::CopyTrait(Trait, Src, Dst);
 
@@ -225,8 +225,8 @@ void ICameraControlManagerSilentHill::CopyTrait(const unsigned int Trait, const 
 		COPY_CAMERA_TRAIT(0x25, TSHVCamComFirstPerson)
 		COPY_CAMERA_TRAIT(0x26, TSHVCamComSepulcherBossCam)
 		COPY_CAMERA_TRAIT(0x27, TSHVCamComFlashlight)
-		if (0) {} if (0) {} if (0) {}
-		if (0) {} if (0) {}
+
+
 	}
 }
 
