@@ -3024,14 +3024,14 @@ bool IWoundManager::TBillboardInstance::Init(ICharacter* charHit, TIDString idsB
 
 
 
-void IWoundManager::TBillboardInstance::Tick(float elapsed) // FUNCTION: SHH 0x102d0830 // MATCH-PENDING: R17, seven code-free statements (lines 3033-3034, 3191) at X360 _d lines 3034-3035 and 3190 (no code there; owner ruling 2026-12-11)
+void IWoundManager::TBillboardInstance::Tick(float elapsed) // FUNCTION: SHH 0x102d0830
 {
 	TInstance::Tick(elapsed);
 
 	if (!m_charID)
 		return;
-	if (0) {} if (0) {} if (0) {}
-	if (0) {} if (0) {} if (0) {}
+
+
 	IObject* camera = TGO::GetCamera();
 	ICharacter* charHit = rtti_cast<ICharacter>(TGO::GetObject(m_charID));
 	if (!camera || !charHit)
@@ -3065,7 +3065,7 @@ void IWoundManager::TBillboardInstance::Tick(float elapsed) // FUNCTION: SHH 0x1
 
 	TVector UL, UR, LL, LR;
 
-	if (m_bUseCenter)
+	if (m_bUseCenter != false)
 	{
 
 		int numtex = m_pInitData->m_dCenterMaterials[m_CenterMatIndex].GetPtr()->GetNumTextures();
@@ -3111,7 +3111,7 @@ void IWoundManager::TBillboardInstance::Tick(float elapsed) // FUNCTION: SHH 0x1
 	}
 
 
-	if (!m_bUseCenter || (m_bUseCenter && m_pInitData->m_bUseCenterAndRectangles))
+	if (m_bUseCenter == false || (m_bUseCenter != false && m_pInitData->m_bUseCenterAndRectangles != false))
 	{
 		TVector rotationAxis = camera->Mtx_GetWorld().rl - m_impactMatrix.rl;
 		rotationAxis.Normalize();
@@ -3131,7 +3131,7 @@ void IWoundManager::TBillboardInstance::Tick(float elapsed) // FUNCTION: SHH 0x1
 
 
 			rotatePoints = MQuatFromAxisAng(m_dRandomRotationAngles[i], rotationAxis);
-			if (!m_bInitialDirectionIsLeft)
+			if (m_bInitialDirectionIsLeft == false)
 			{
 
 
@@ -3188,7 +3188,7 @@ void IWoundManager::TBillboardInstance::Tick(float elapsed) // FUNCTION: SHH 0x1
 		}
 		TRndImm::End();
 		ASSERT(pVtx);
-		if (0) {} }
+	}
 }
 
 
