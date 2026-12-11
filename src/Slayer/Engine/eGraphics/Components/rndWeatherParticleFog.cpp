@@ -849,11 +849,11 @@ void TRndWeatherParticleFog::DoAllRendering(TRndCamera* pCamera) // FUNCTION: SH
 
 }
 
-void TRndWeatherParticleFog::RenderParticleFogToOffscreenBuffer(TRndCamera* pCamera) // STUB: SHH 0x111812d0 // Code-exact; frame 0xec vs retail 0xf0: retail reserves one more dword for a declined inline (a late site such as EndGPUSample or the back-buffer TRndFrameBuffer ctor).
+void TRndWeatherParticleFog::RenderParticleFogToOffscreenBuffer(TRndCamera* pCamera) // FUNCTION: SHH 0x111812d0 // MATCH-PENDING: R17, three code-free statements (line 856) at X360 _d line 800 (no code there; owner ruling 2026-12-11)
 {
 	if (!m_enable)
 		return;
-
+	if (0) {} if (0) {} if (0) {}
 	if (!m_pImmGeom)
 
 		m_pImmGeom = TRndImmGeometry::Create(0, MAX_FOG_PARTICLES * 6, 2, 3, RND3DCOORD);
