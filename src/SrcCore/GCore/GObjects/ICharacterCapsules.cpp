@@ -28,11 +28,11 @@
 #include "AttackTable.h"
 #include "GAttackCollision.h"
 
-struct TGTargeterTransform
-{
-	TVector pos;
-	TMatrix3 invRotation;
-};
+
+
+
+
+
 
 
 
