@@ -261,7 +261,7 @@ public:
 	void AddToRenderable(TRndRenderable* pRenderable);
 	void RemoveFromRenderable(TRndRenderable* pRenderable);
 	void SetActive(bool active);
-	bool IsActive() const { return m_bEnabled[0]; }
+	bool IsActive() const { return m_bEnabled[0]; } bool IsRealTime() const { unsigned int flags = m_flags; if (m_flags & RND_LIGHT_FLAG_LIGHTMAPPED) flags &= ~RND_LIGHT_FLAG_AFFECTSSTATIC; if (flags & (RND_LIGHT_FLAG_AFFECTSSTATIC | RND_LIGHT_FLAG_AFFECTSCHARACTERS | RND_LIGHT_FLAG_AFFECTSPROPS | RND_LIGHT_FLAG_SUNLIGHT | RND_LIGHT_FLAG_AFFECTS_PARTICLES)) return true; return false; }
 	void SetColor(const TRGB& col) { m_color[0] = TRndColorConvert(col); } // rndlight.h:213
 	const TRndColor& GetColor() const { return m_color[0]; }
 	TRndLightAttenuationType GetAttenuationType() const { return m_attenuationType; }

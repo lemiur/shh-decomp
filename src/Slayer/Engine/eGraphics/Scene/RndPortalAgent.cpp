@@ -84,7 +84,7 @@ static const unsigned int PORTAL_RENDERABLE_MOTION_BLUR = 0x2000000, PORTAL_REND
 inline bool TRndRenderable::IsMotionBlurred() const { return (m_stateFlags & PORTAL_RENDERABLE_MOTION_BLUR) != 0; }
 static const unsigned int SECTOR_VISIBILITY_OBJECT_CANDIDATE = 0x100;
 static const unsigned int RND_SECTORLIST_MAXOVERLAP = 8;
-
+#include "../Geometry/RndModel.hpp"
 
 
 
@@ -553,40 +553,134 @@ void TRndPortalAgent::FreeCachedSectorLight(TRndSector* pLightSector, bool bRemo
 
 
 
+void TRndPortalAgent::AssociateLightWithSectorsAndEnvironmentGeometry(TRndLight* pLight, TRndSector* pSector) // FUNCTION: SHH 0x1110ea50
+{
+	if (!pLight->IsRealTime())
+		return;
+	TRndCameraBase* pCameraBase;
+	TRndConvexHull* pFrustum;
+	float yProjection;
+	bool bCameraIsSun = false;
 
+	if (pLight->m_technique == RND_LIGHT_TECHNIQUE_PROJECTOR)
+	{
+		TRndProjectorLight* pProjector = (TRndProjectorLight*)pLight;
 
+		pFrustum = &pProjector->GetFrustumHull(false);
+		yProjection = pProjector->GetProjMatrix().ry.y;
 
+		pCameraBase = pProjector;
 
+		if (pProjector->m_flags & (RND_LIGHT_FLAG_SUNLIGHT | RND_LIGHT_FLAG_SUNLIGHT_ATLASTECH))
+			bCameraIsSun = true;
+	}
+	else
+	{
+		TRndPixelLight* pPixLight = (TRndPixelLight*)pLight;
 
+		pFrustum = &pPixLight->GetFrustumHull(false);
+		yProjection = 1.0f;
 
+		pCameraBase = pPixLight;
+	}
 
+	bool bUseSceneManagement = true;
 
+	if (pLight->m_transformability == RND_LIGHT_TRANFORMABILITY_STATIC && pLight->m_objectCache.m_pStaticObjects)
+	{
+		TRndLightObjectCacheElement* pCachedNames = pLight->m_objectCache.m_pStaticObjects;
+		unsigned __int64 lightProcessStamp = pLight->m_objectCache.m_mysProcessStamp;
+		int count = pLight->m_objectCache.m_numStaticObjects;
+		TRndSceneLinkManager* pStaticList = s_linkMgrPool.New();
 
+		ASSERTMSG(pStaticList, "Out of link memory!");
 
+		pLight->m_pStaticCache = pStaticList;
+		bUseSceneManagement = false;
 
+		while (count--)
+		{
+			TRndSector* pUseSector = 0;
+			unsigned int sectorIdx;
 
 
 
+			for (unsigned int i = 0; i < s_sectorCnt; i++)
+			{
 
+				if (pCachedNames->m_sectorName == s_pSector[i]->GetName() && s_pSector[i]->m_mysProcessStamp == lightProcessStamp)
+				{
 
 
+					if (pLight->m_affectsSector == RND_LIGHT_AFFECTSSECTOR_ONLY_PARENT && s_pSector[i] != pLight->m_pParentSector)
+						break;
 
+					pUseSector = s_pSector[i];
+					sectorIdx = i;
 
 
+					if (!(pUseSector->m_smFlags & 8))
+					{
+						TRndSceneLink* pLink = s_linkPool.New();
 
+						ASSERTMSG(pLink, "Out of link memory!");
 
 
+						pLink->m_pData = pLight;
+						pLink->m_type = RND_SCENELINK_STATIC_LIGHT;
 
 
+						pUseSector->m_smStaticLightList.AddLink(pLink);
 
+						pUseSector->m_smFlags |= 8;
+					}
 
+					break;
+				}
+			}
 
+			if (pUseSector)
+			{
+				TRndSceneLink* pStaticLink = s_linkPool.New();
 
+				if (pStaticLink)
+				{
+					TRndMeshStatic* pMesh = pUseSector->m_pModels[pCachedNames->m_modelIndex]->GetMesh(pCachedNames->m_meshIndex);
 
+					pStaticLink->m_pData = static_cast<TRndStaticRenderable*>(pMesh);
+					pStaticLink->m_type = RND_SCENELINK_RENDERABLE;
 
+					pStaticList->AddLink(pStaticLink);
+				}
+				else
+				{
+					TRndSceneLink* pElement = pStaticList->GetHead();
+					while (pElement) { s_linkPool.Free(pElement); pElement = pElement->m_pNext; }
 
+					TRndSceneLinkManager& linkMngr = pUseSector->m_smStaticLightList;
+					TRndSceneLink* pLink = linkMngr.BeginIterator();
+					while (pLink)
+					{
+						if (pLink->m_pData == pLight)
+						{
+							linkMngr.DeleteElement();
+							s_linkPool.Free(pLink);
+						}
+						pLink = linkMngr.NextElement();
+					}
+					linkMngr.EndIterator();
 
 
+					s_linkMgrPool.Free(pStaticList);
+					pLight->m_pStaticCache = 0;
+					pUseSector->m_smFlags &= ~8;
+					bUseSceneManagement = true;
+					break;
+				}
+			}
+			pCachedNames++;
+		}
+	}
 
 
 
@@ -608,409 +702,315 @@ void TRndPortalAgent::FreeCachedSectorLight(TRndSector* pLightSector, bool bRemo
 
 
 
+	if (bUseSceneManagement)
+	{
+		TRndSector** pCameraSector = (TRndSector**)TRndStackPool::Alloc((s_sectorCnt + 1) * sizeof(TRndSector*), RND_MEM_ALIGN_16);
+		unsigned int secCnt = GetCameraSectors(pCameraBase, pCameraSector, bCameraIsSun);
 
 
+		PushHullStack(pCameraSector, secCnt, *pFrustum, 3);
+		{
+			if (pLight->m_affectsSector == RND_LIGHT_AFFECTSSECTOR_AUTOMATIC)
+			{
 
+				s_bCachePortalGeometry = false;
+				GatherAntiPortalsAndPortalHulls(pCameraBase, yProjection, bCameraIsSun, 1, bCameraIsSun != false);
+			}
 
 
+			int hullCnt;
+			TRndPortalHull* pHull = GetHullBase(hullCnt);
 
+			while (hullCnt--)
+			{
+				TRndSector** ppSector = pHull->m_ppSector;
+				unsigned int numSectors = pHull->m_numSectors;
 
+				while (numSectors--)
+				{
+					TRndSector* pLightSector = *ppSector++;
 
 
+					if (pLightSector->m_type != RND_SECTOR_SKYBOX && !(pLightSector->m_smFlags & 8))
+					{
 
+						if (pLight->m_transformability == RND_LIGHT_TRANFORMABILITY_STATIC)
+						{
+							TRndSceneLinkPairManager* pSectorMgr = pLight->m_pSectorCache;
+							TRndSceneLink* pLink = s_linkPool.New();
 
 
+							if (pLight->m_pParentSector && !pLight->m_pStaticCache)
+							{
+								TRndSceneLinkManager* pStaticList = s_linkMgrPool.New();
 
+								ASSERTMSG(pStaticList, "Out of link memory!");
 
 
 
+								pLight->m_pStaticCache = pStaticList;
+							}
 
+							ASSERTMSG(pLink, "Out of link memory!");
 
 
+							if (pSectorMgr)
+							{
 
+								TRndSceneLinkPair* pSectorLink = s_linkPairPool.New();
 
+								ASSERTMSG(pSectorLink, "Out of link memory!");
 
+								pSectorLink->m_pData1 = &pLightSector->m_smStaticLightList;
+								pSectorLink->m_pData2 = pLink;
 
+								pSectorMgr->AddLink(pSectorLink);
+							}
 
 
+							pLink->m_pData = pLight;
+							pLink->m_type = RND_SCENELINK_STATIC_LIGHT;
 
+							pLightSector->m_smStaticLightList.AddLink(pLink);
 
+						}
+						else
+						{
+							TRndSceneLink* pLink = (TRndSceneLink*)TRndStackPool::Alloc(sizeof(TRndSceneLink), RND_MEM_ALIGN_16);
 
+							pLink->m_pData = pLight;
+							pLink->m_type = RND_SCENELINK_DYNAMIC_LIGHT;
 
+							pLightSector->m_smDynamicLightList.AddLink(pLink);
+						}
 
 
+						pLightSector->m_smFlags |= 8;
+					}
+				}
+				pHull++;
+			}
+		}
+		PopHullStack();
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (pLight->m_technique == RND_LIGHT_TECHNIQUE_PERPIXEL)
+			((TRndPixelLight*)pLight)->ReleaseID();
+		else
+			((TRndProjectorLight*)pLight)->ReleaseID();
+	}
+}
 
 
 void TRndPortalAgent::GatherLights(const TVector& worldCentre, const float worldRadius) // STUB: SHH 0x1110f640 // The light cache and batch association path is incomplete.
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 void TRndPortalAgent::PutObjectsInSectors() // FUNCTION: SHH 0x11110470
@@ -3994,7 +3994,7 @@ void TRndPortalAgent::Execute() // FUNCTION: SHH 0x1111af30
 
 }
 
-// STUB: SHH 0x1110ea50 (no PDB evidence: ?AssociateLightWithSectorsAndEnvironmentGeometry@TRndPortalAgent@@AAEXPAUTRndLight@@PAUTRndSector@@@Z) // The portal hull, sector visibility, or traversal path is incomplete.
+
 
 
 // Compiler-generated in this object:
