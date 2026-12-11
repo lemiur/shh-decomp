@@ -391,21 +391,21 @@ void ICharacterCapsules::UpdateOffensive(const TGTickParams& params) // FUNCTION
 
 
 
-void ICharacterCapsules::Render_Debug(const TDebugDrawOptions& options) // STUB: SHH 0x105608f0 // Retail declines the inline TVector::Normal here (caller budget) yet expands all four TRGBA constructors; ours expands Normal (frame +32), and with Normal called the fourth TRGBA starves instead.
+void ICharacterCapsules::Render_Debug(const TDebugDrawOptions& options) // FUNCTION: SHH 0x105608f0
 {
 	TMatrix4 mWorld(true);
 	if (IStandard->base.pIF->pDynamicParams->drawPhysics)
 	{
 		for (int i = 0; i < m_offensiveCapsules.Length(); i++)
 		{
-			TOffensiveCapsuleState& state = m_offensiveCapsules.At(i);
+			TOffensiveCapsuleState& state = m_offensiveCapsules[i];
 			if (state.m_enabled)
 			{
-				physics::TRigidBody*& body = m_defensiveCapsules.At(i);
+				physics::TRigidBody*& body = m_defensiveCapsules[i];
 				if (!body)
 					continue;
 
-				TCapsuleDef& def = m_offensiveCapsuleDefs.At(i);
+				TCapsuleDef& def = m_offensiveCapsuleDefs[i];
 				TVector vEp1World = def.m_transform * def.m_endPoint1;
 				TVector vEp2World = def.m_transform * def.m_endPoint2;
 

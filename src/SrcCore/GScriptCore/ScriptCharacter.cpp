@@ -333,7 +333,7 @@ bool scripting::TScriptCharacter::LoadScriptBoundAnimations() // FUNCTION: SHH 0
 
 
 
-bool scripting::TScriptCharacter::LoadAnimations() // STUB: SHH 0x11199970 // Code-exact; the frame is 4 bytes larger: the first At() in the sequence loop is explored and declined here, not in retail (as in FindDefaultSequence).
+bool scripting::TScriptCharacter::LoadAnimations() // FUNCTION: SHH 0x11199970
 {
 
 	TArray<const char*> noMatch;
@@ -347,7 +347,7 @@ bool scripting::TScriptCharacter::LoadAnimations() // STUB: SHH 0x11199970 // Co
 
 	for (int i = 0; i < mySequences.Length(); i++)
 	{
-		TSequence* pSequence = mySequences.At(i);
+		TSequence* pSequence = mySequences[i];
 		ASSERT(pSequence);
 
 		ASSERTMSG(pSequence->GetAnimName(), TString("Sequence '%s' has not been assigned an animation", pSequence->GetName()));
