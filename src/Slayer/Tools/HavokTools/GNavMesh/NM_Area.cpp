@@ -83,7 +83,7 @@ bool TNMArea::CompressSectorAboveThisOne(unsigned short sectoridx) // FUNCTION: 
 }
 
 
-void TNMArea::CacheFaceBounds() // STUB: SHH 0x1089ced0 // The bounds construction and vector comparison expression shapes differ.
+void TNMArea::CacheFaceBounds() // STUB: SHH 0x1089ced0 // Equal up to line 123: retail still expands TBoundBox() there and the TBoundBox copy at 124 (/Ob1 budget; ours calls both).
 {
 	m_AreaBound.Reset();
 	m_fSmallestFaceArea = FLT_MAX;
@@ -92,8 +92,8 @@ void TNMArea::CacheFaceBounds() // STUB: SHH 0x1089ced0 // The bounds constructi
 		m_FaceList.At(faceidx).CalcBoundBox(m_areaidx);
 		TBoundBox& Bound = m_FaceList[faceidx].GetBound();
 		m_AreaBound.Add(Bound);
-		float width = Bound.m_vMax.x - Bound.m_vMin.x;
-		float depth = Bound.m_vMax.z - Bound.m_vMin.z;
+		float width = Bound.GetXLength();
+		float depth = Bound.GetZLength();
 		float area = width * depth;
 		if (area < m_fSmallestFaceArea)
 			m_fSmallestFaceArea = area;
@@ -251,7 +251,7 @@ void TNMArea::DistToFace(const TVector& point, unsigned short faceidx, float& di
 
 
 
-bool TNMArea::PointInFace(const TVector& point, unsigned short faceidx, float& dist) // STUB: SHH 0x1089de40 // Equal through the edge normal: line 286 is Cross(faceplane.n, v2 - v1) (inline, X360 stdmathvector.h:250), then the expanded TPlane::operator* builds TVector(n) before it pushes point.
+bool TNMArea::PointInFace(const TVector& point, unsigned short faceidx, float& dist) // STUB: SHH 0x1089de40 // Line 286 is Cross(faceplane.n, v2 - v1) (inline, X360 stdmathvector.h:250); with it and TPlane::operator* as `TVector normal(n); float dot = normal ^ pVec;` all is equal but the last DistanceToPlane, which retail calls (budget).
 {
 
 	TBoundBox facebound;
