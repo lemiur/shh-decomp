@@ -334,7 +334,7 @@ void TRnd2DPrim::Circle(const TVector2& center, float radius, int lineSegsTimes4
 }
 
 
-void TRnd2DPrim::Polygon(TArray<TVector2>& dPoint, const TColor& color, float depth, bool ignoreDepthRead, int renderList, eRndCoordSystem CoordSys) // STUB: SHH 0x10fd4970 // every instruction agrees; frame 0x68 against 0x64: since TRndImm::Begin took its retail form (bool bRet), its declined closure reserves 4 bytes more here (20 against retail 16)
+void TRnd2DPrim::Polygon(TArray<TVector2>& dPoint, const TColor& color, float depth, bool ignoreDepthRead, int renderList, eRndCoordSystem CoordSys) // FUNCTION: SHH 0x10fd4970
 {
 	if (dPoint.Length() < 2)
 		return;
@@ -349,15 +349,15 @@ void TRnd2DPrim::Polygon(TArray<TVector2>& dPoint, const TColor& color, float de
 		renderList = s_defaultRenderList;
 
 	unsigned int NumVerts = (dPoint.Length() - 2) * 3;
-	TVector2& v0 = dPoint.At(0);
+	TVector2& v0 = dPoint[0];
 	TRndImmStreamAPI* pVtx = TRndImm::Begin(renderList, 0, NumVerts, CoordSys, 1);
 	if (pVtx)
 	{
 		unsigned int NumTris = dPoint.Length() - 2;
 		for (unsigned int c = 1; c <= NumTris; ++c)
 		{
-			TVector2& v1 = dPoint.At(c);
-			TVector2& v2 = dPoint.At(c + 1);
+			TVector2& v1 = dPoint[c];
+			TVector2& v2 = dPoint[c + 1];
 			pVtx->SetPosition(v0.x, v0.y, depth); pVtx->SetColor(color); pVtx->Next();
 			pVtx->SetPosition(v1.x, v1.y, depth); pVtx->SetColor(color); pVtx->Next();
 			pVtx->SetPosition(v2.x, v2.y, depth); pVtx->SetColor(color); pVtx->Next();
