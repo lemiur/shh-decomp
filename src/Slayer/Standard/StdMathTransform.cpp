@@ -372,7 +372,7 @@ void TTransform::GetFullMatrix(TMatrix4x4& out) // FUNCTION: SHH 0x10c8e8b0
 void TTransform::Transform(TVector* pvDst, const TVector* pvSrc, int nCount) // FUNCTION: SHH 0x10c8e8d0
 {
 	const TMatrix4& temp = GetFullPrim();
-	Matrix4TransformList(pvDst, &temp, pvSrc, nCount, sizeof(TVector));
+	Matrix4Transform(pvDst, &temp, pvSrc, nCount, sizeof(TVector));
 }
 
 void TTransform::Transform(TVector& vDst, const TVector& vSrc) // FUNCTION: SHH 0x10c8e9b0
@@ -493,7 +493,7 @@ TVector Cross(const TVector& v1, const TVector& v2) // FUNCTION: SHH 0x10c8fcb0
 void TTransform::InverseTransform(TVector* pvDst, const TVector* pvSrc, int nCount) // FUNCTION: SHH 0x10c90530
 {
 	const TMatrix4 matrix(GetFullInversePrim());
-	Matrix4TransformList(pvDst, &matrix, pvSrc, nCount, sizeof(TVector));
+	Matrix4Transform(pvDst, &matrix, pvSrc, nCount, sizeof(TVector));
 }
 
 void TTransform::InverseTransform(TVector& vDst, const TVector& vSrc) // FUNCTION: SHH 0x10c90670
@@ -660,10 +660,10 @@ TArchive& operator<<(TArchive& archive, TVector4& vector) // FUNCTION: SHH 0x10c
 	return archive;
 }
 
-void Matrix4Transform(TVector* pDst, const TMatrix4* pMat, const TVector* pVector, int pCount, int srcPitch) // FUNCTION: SHH 0x10c8cd40
-{
-	Matrix4TransformList(pDst, pMat, pVector, pCount, srcPitch);
-}
+// FUNCTION: SHH 0x10c8cd40 ?Matrix4Transform@@YAXPAUTVector@@PBUTMatrix4@@PBU1@HH@Z
+
+
+
 
 TArchive& operator<<(TArchive& archive, TMatrix4x4& matrix) // FUNCTION: SHH 0x10c8cfd0
 {

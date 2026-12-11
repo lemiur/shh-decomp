@@ -127,5 +127,5 @@ inline void Matrix3Transform(TVector* pDst, const TMatrix3* pMat, const TVector*
 {
 	Matrix3TransformList(pDst, pMat, pSrc, pCount, srcPitch);
 }
-
+inline void Matrix4Transform(TVector* pDst, const TMatrix4* pMat, const TVector* pVector, int pCount, int srcPitch) { Matrix4TransformList(pDst, pMat, pVector, pCount, srcPitch); }
 #endif

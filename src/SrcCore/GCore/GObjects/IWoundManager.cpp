@@ -4009,7 +4009,7 @@ void IWoundManager::WoundCharacter(ICharacter* pChar, unsigned int hitLocation, 
 
 
 
-void IWoundManager::WoundCharacter(ICharacter* pChar, unsigned int hitLocation, TIDString DamageType, const short boneIndex, const TVector& impactPos, const TVector& impactNormal) // STUB: SHH 0x102d5910
+void IWoundManager::WoundCharacter(ICharacter* pChar, unsigned int hitLocation, TIDString DamageType, const short boneIndex, const TVector& impactPos, const TVector& impactNormal) // FUNCTION: SHH 0x102d5910
 {
 	if (!m_woundXML.m_bLoaded && !m_woundXML.Load())
 		return;
@@ -4059,11 +4059,11 @@ void IWoundManager::WoundCharacter(ICharacter* pChar, unsigned int hitLocation, 
 
 			TVector pos;
 			if (!pChoice->m_pDamage->m_damageLocation.m_offset.IsZero())
-				Matrix4TransformList(&pos, &boneMat, &pChoice->m_pDamage->m_damageLocation.m_offset, 1, sizeof(TVector));
+				Matrix4Transform(&pos, &boneMat, &pChoice->m_pDamage->m_damageLocation.m_offset, 1, sizeof(TVector));
 			else
 				pos = boneMat.rl;
-
-			pChoice->m_distance = (impactPos - pos).LengthSquared() - (pChoice->m_pDamage->m_damageLocation.m_radius * pChoice->m_pDamage->m_damageLocation.m_radius);
+			TVector delta = impactPos - pos;
+			pChoice->m_distance = delta.LengthSquared() - (pChoice->m_pDamage->m_damageLocation.m_radius * pChoice->m_pDamage->m_damageLocation.m_radius);
 		}
 
 		float minDist = 1e38f;
@@ -4076,7 +4076,7 @@ void IWoundManager::WoundCharacter(ICharacter* pChar, unsigned int hitLocation, 
 		TArray<TDamageChoice> dFinalChoice;
 		for (unsigned int i = 0, num = dDamageChoice.Length(); i < num; ++i)
 		{
-			if (dDamageChoice[i].m_distance <= minDist + 25.0)
+			if (minDist + 25.0 >= dDamageChoice[i].m_distance)
 				dFinalChoice.Add(dDamageChoice[i]);
 		}
 
