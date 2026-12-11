@@ -26,7 +26,7 @@ static unsigned int gNumReflectionMipLevels = 4; // GLOBAL: SHH 0x11901004
 static TRndPShader* gpPShaderBlur; // GLOBAL: SHH 0x11e561c8
 static TRndPShader* gpPShaderCopy; // GLOBAL: SHH 0x11e561cc
 static TVector2 s_poissonTaps[8]; // GLOBAL: SHH 0x11e561d8
-
+#include "../../../Standard/PC/StdMathMatrix_pc.hpp"
 
 
 
@@ -882,7 +882,7 @@ void TRndRenderable::PatchReflectionPlanePointer() // FUNCTION: SHH 0x11126a30 /
 
 // FUNCTION: SHH 0x11127270
 
-// STUB: SHH 0x111272b0 // Inlined into InsertReflectionCameras instead of emitted out-of-line.
+// FUNCTION: SHH 0x111272b0
 
 // FUNCTION: SHH 0x11127320
 
