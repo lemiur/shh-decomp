@@ -392,7 +392,7 @@ void TCharacterBoneInfo::PreCache() // FUNCTION: SHH 0x10512950
 
 
 
-static inline bool CheckTeleportOK(ICharacter* pTarget, ICharacter* pTeleporter, const TVector& vTargetDestination) // STUB: SHH 0x105251d0 static CheckTeleportOK // Written from the retail listing; not yet compared (emitted after Teleport_TargetRelative as a declined inline).
+static inline bool CheckTeleportOK(ICharacter* pTarget, ICharacter* pTeleporter, const TVector& vTargetDestination) // FUNCTION: SHH 0x105251d0 static CheckTeleportOK // Written from the retail listing; not yet compared (emitted after Teleport_TargetRelative as a declined inline).
 {
 
 
