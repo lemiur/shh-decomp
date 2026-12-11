@@ -139,7 +139,7 @@ struct IStreamedCinematicManager : public IEntity
 	void HideObject(const TIDString& meshName, bool hide); bool LoadMesh(const TIDString& meshName, const char* targetName, const char* subMesh, const char* textureSuffix, bool isMesh, const TArray<TCinMeshRenderLink>& renderLinks, bool startGhosted, bool startAnimGhosted, bool endGhosted, bool disableStreaming, TString); bool AssignMeshInstance(const TIDString& meshName, IObject* pInstance, bool endGhosted); bool SetMeshInstanceToFinalPosition(const TIDString& meshName, const TString& instanceName); void LoadFX(const TIDString& meshName, TFXHandle* pFX, const char* refID, const TVector& offset, const TVector& rotationDegrees, const TIDString& attachmentName);
 	bool ContainsCameraData();
 	int GetCineSize();
-	int GetCurrentTick() const;
+	int GetCurrentTick() const { return m_iTick; }
 	float GetTickCount() const { return m_iTime; }
 protected:
 	virtual void UpdateStreamCheck(float fElapsed);
@@ -166,7 +166,7 @@ public:
 	float GetLastFOV();
 	int GetCinematicOrder() const { return m_cinematicOrder; }
 	bool IsAssetDataValid() const { return m_assetData.IsPtrValid(); }
-protected:
+protected: friend struct TConsoleDebugDisplayStreamCinematic;
 	float m_LastFOV;
 	bool m_bShouldControlCamera;
 	bool m_WasGodModeOn;
