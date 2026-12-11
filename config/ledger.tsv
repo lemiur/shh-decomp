@@ -4904,7 +4904,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x101496f0	src/SrcCore/GCore/GameConsoleCommands.cpp	?Execute@TConsoleCommandSetConfig@@UAE_NABU?$TArray@UTString@@@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	c9878978b430939d9729a6c93f6ffcc3e09b1a9a	9e18707b8c0cd89c
 0x10149ad0	src/SrcCore/GCore/GameConsoleCommands.cpp	?Execute@TConsoleCommandQuit@@UAE_NABU?$TArray@UTString@@@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	3f06fa44ccbb81a6
 0x10149ae0	src/SrcCore/GCore/GameConsoleCommands.cpp	?Execute@TConsoleCommandGhost@@UAE_NABU?$TArray@UTString@@@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	c9878978b430939d9729a6c93f6ffcc3e09b1a9a	e49f8eeb4dcc5f96
-0x10149e80	src/SrcCore/GCore/GameConsoleCommands.cpp	?Execute@TConsoleCommandTick@@UAE_NABU?$TArray@UTString@@@@@Z	STUB	DIFF	96.35	96.35	96.35	c9878978b430939d9729a6c93f6ffcc3e09b1a9a	38fcabf31bc4fce7
+0x10149e80	src/SrcCore/GCore/GameConsoleCommands.cpp	?Execute@TConsoleCommandTick@@UAE_NABU?$TArray@UTString@@@@@Z	FUNCTION	PENDING	100.00	100.00	100.00	51d3f14b3a2485195b4c8d3dba57781957b1369e	ecbf2db6a8f65307
 0x1014a210	src/SrcCore/GCore/GameConsoleCommands.cpp	?Execute@TConsoleCommandBugsave@@UAE_NABU?$TArray@UTString@@@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	c9878978b430939d9729a6c93f6ffcc3e09b1a9a	55be7cd7bc4edb29
 0x1014a550	src/SrcCore/GCore/GameConsoleCommands.cpp	?Execute@TConsoleCommandBugload@@UAE_NABU?$TArray@UTString@@@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	c9878978b430939d9729a6c93f6ffcc3e09b1a9a	084ae90e4b128409
 0x1014abc0	src/SrcCore/GCore/GameConsoleCommands.cpp	?Execute@TConsoleCommandEvent@@UAE_NABU?$TArray@UTString@@@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	d913f3cff8c4b6766c8661f6fa308cee2902baa6	27f02412d096dee9
@@ -11004,7 +11004,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x1030a1d0	src/SrcCore/GCore/GObjects/RigidBodyDynamics.cpp	?Prop_Serialize@IRigidBodyRadialImpulse@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	ba02988eb75e635b
 0x1030a4a0	src/SrcCore/GCore/GObjects/RigidBodyDynamics.cpp	?SlayEd_QueryDrawInfo@IRigidBodyRadialImpulse@@UAEXAAU?$TArray@PAUTInstRenderData@@@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	22488670932f2d5b
 0x1030a710	src/SrcCore/GCore/GObjects/RigidBodyDynamics.cpp	?Trigger@IRigidBodyRadialImpulse@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	fcdd18c5d7543617
-0x1030a830	src/SrcCore/GCore/GObjects/RigidBodyDynamics.cpp	?Event_Touch@IRigidBodyRadialImpulse@@UAEXABUTEventParams_Touch@@@Z	STUB	DIFF	28.69	28.69	28.69	39d53b8d0545350813f33ba648cc265eeb192c25	78db82c174c905a6
+0x1030a830	src/SrcCore/GCore/GObjects/RigidBodyDynamics.cpp	?Event_Touch@IRigidBodyRadialImpulse@@UAEXABUTEventParams_Touch@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	51d3f14b3a2485195b4c8d3dba57781957b1369e	c354add084fbc56b
 0x1030aad0	src/SrcCore/GCore/GObjects/RigidBodyDynamics.cpp	?Tick@IRigidBodyRadialImpulse@@UAEXABUTGTickParams@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	7e7fd102868063ee
 0x1030ab10	src/SrcCore/GCore/GObjects/RigidBodyDynamics.cpp	?GetClassScriptDef@IRigidBodyLineImpulse@@SAPAUTScriptDef@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	9c045b7b2e28d0fd
 0x1030ab20	src/SrcCore/GCore/GObjects/RigidBodyDynamics.cpp	?GetScriptDef@IRigidBodyLineImpulse@@UAEPAUTScriptDef@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	9c045b7b2e28d0fd
@@ -27588,7 +27588,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10776c40	src/SrcCore/GCore/IStreamedCinematicManager.cpp	?CreateDefaultInstance@?$TScriptDefTemplate@UIStreamedCinematicManager@@@@MAEPAUIInstance@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	9c6177a5daf55c13
 0x10776de0	src/SrcCore/GCore/IStreamedCinematicManager.cpp	??_G?$TScriptDefTemplate@UIStreamedCinematicManager@@@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	52d0892785707895
 0x10776e30	src/SrcCore/GCore/GObjects/TCine_Events.cpp	?IsValidEvent@TCine_Event@@SA_NH@Z	FUNCTION	MATCH	100.00	100.00	100.00	895cc9db70f53e1e24072832ce853c8b1da47776	b32a06b0344829aa
-0x10776ea0	src/SrcCore/GCore/GObjects/TCine_Events.cpp	?NewEvent@TCine_Event@@SAPAU1@H@Z	STUB	DIFF	97.50	97.50	97.50	44f4966eef05ecda4a903b2a68533da7ae2bc3fd	b58322fc4df70f38
+0x10776ea0	src/SrcCore/GCore/GObjects/TCine_Events.cpp	?NewEvent@TCine_Event@@SAPAU1@H@Z	FUNCTION	PENDING	100.00	100.00	100.00	51d3f14b3a2485195b4c8d3dba57781957b1369e	e42befe29da29868
 0x10777260	src/SrcCore/GCore/GObjects/TCine_Events.cpp	?GetFactoryBase@TCine_Event@@SAPAUTFactoryBase@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	d93c8fe181db2917c0314589332f4ee93a6777e9	f8e1e99c9572868c
 0x107772a0	src/SrcCore/GCore/GObjects/TCine_Events.cpp	?GetDefaultCineEventArray@TCine_Event@@SAAAU?$TArray@PAUTCine_Event@@@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	2939a8deae7d992b
 0x107772d0	src/SrcCore/GCore/GObjects/TCine_Events.cpp	?OnMapUnload@TCine_Event@@SAXXZ	FUNCTION	MATCH	100.00	100.00	100.00	d93c8fe181db2917c0314589332f4ee93a6777e9	5af20d43e048e5a8
