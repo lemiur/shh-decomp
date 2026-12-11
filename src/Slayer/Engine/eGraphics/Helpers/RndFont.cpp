@@ -666,7 +666,7 @@ float TRndFont::GetASCIIStringWidth(void* fontHandle, const char* string, float 
 
 
 template <class T>
-inline bool TRndFont::RenderString(const TVector2& position, const T* string, const TColor& color, float scaleX, float scaleY, int nChars, eRndCoordSystem coordSystem, int renderList) // STUB: SHH 0x10fe1300 // The Unicode immediate-mode glyph loop and inline stream accessors still differ. // STUB: SHH 0x10fe1b70 // The ASCII immediate-mode glyph loop and inline stream accessors still differ.
+inline bool TRndFont::RenderString(const TVector2& position, const T* string, const TColor& color, float scaleX, float scaleY, int nChars, eRndCoordSystem coordSystem, int renderList) // FUNCTION: SHH 0x10fe1300 // STUB: SHH 0x10fe1b70 // The ASCII immediate-mode glyph loop and inline stream accessors still differ.
 {
 	// Static font drawing can dispatch through a null current font.
 	if (!this)
@@ -907,7 +907,7 @@ void TRndFont::DebugText3D(TRndCamera* pCamera, int nMessages, const char** mess
 
 
 // Compiler-generated in this object:
-// STUB: SHH 0x10fe19c0 // The base visual-hint vtable has conflicting retail access symbols. ??_ETRndVisualHint@@UAEPAXI@Z
+// FUNCTION: SHH 0x10fe19c0 ??_ETRndVisualHint@@UAEPAXI@Z
 // FUNCTION: SHH 0x10fe2100 ??_G?$TArray@UTNormalizedCharCoords@TRndFont@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10fe2140 ??_G?$TArray@UTUnicodeMapRec@?A0x504ec43a@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10fe2180 ??_E?$TArray@PAUTUnicodeMap@TRndFont@@@@UAEPAXI@Z
@@ -939,7 +939,7 @@ template void TArray<TCharCoords>::OnHeapSwitch();
 template void TArray<TCharCoords>::OnHeapReset();
 // FUNCTION: SHH 0x10fe11a0 ?Add@?$TArray@UTCharCoords@@@@QAEHABUTCharCoords@@@Z
 template int TArray<TCharCoords>::Add(const TCharCoords&);
-// STUB: SHH 0x10fe1880 ?SetTextureOverride@TRndImm@@SAXAAU?$TResource@UTRndTexture@@@@@Z // The assertion needs its canonical RndImm.hpp definition.
+// FUNCTION: SHH 0x10fe1880 ?SetTextureOverride@TRndImm@@SAXAAU?$TResource@UTRndTexture@@@@@Z
 TRndVisualHint* TRndVisualHint::Duplicate() // FUNCTION: SHH 0x10fe19a0
 {
 	return this;
