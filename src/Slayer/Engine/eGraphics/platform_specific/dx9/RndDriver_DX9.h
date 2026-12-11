@@ -6,7 +6,7 @@
 struct TRndVShader;
 struct TRndPShader;
 struct TRndTexture;
-
+struct TVector4;
 struct TRndColor;
 struct TColor;
 struct TRndStateValue;
@@ -25,7 +25,7 @@ private:
 	static TRndMode m_currentRenderMode;
 	static void ResetPlatform();
 	static void InitPlatform(); static void EnqueueGammaRampChange(const struct TRndGammaRamp& ramp);
-	static void EndScene(); static void SetFrameBuffer(const struct TRndFrameBuffer& newFrameBuffer);
+	static void BeginScene(bool bEnableAntiAliasing); static void EndScene(); static void SetFrameBuffer(const struct TRndFrameBuffer& newFrameBuffer);
 	static void SetViewport(const int x, const int y, const int width, const int height, const float minz, const float maxz);
 	static void SetScissor(const int x, const int y, const int width, const int height);
 	static bool m_bRenderingScene;
@@ -67,7 +67,7 @@ public:
 	static void DepthFunc_Set(unsigned int val);
 	static void FillMode_Set(unsigned int mode);
 	static void StencilWriteMask_Set(unsigned int writeMask);
-	static void DisableClipPlane(unsigned int index);
+	static void EnableClipPlane(unsigned int planeID, const TVector4& plane); static void DisableClipPlane(unsigned int planeID); static void SetInvertCulling(bool invert);
 	static void BlendEnable_Push(); static void BlendEnable_Pop();
 	static void BlendEnable_Set(unsigned int isEnabled);
 	static void AlphaTestEnable_Push(); static void AlphaTestEnable_Pop();

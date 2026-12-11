@@ -599,7 +599,7 @@ float TRndFont::GetHeight(void* fontHandle, float scaleY) // FUNCTION: SHH 0x10f
 }
 
 
-float TRndFont::GetStringWidth(void* fontHandle, const unsigned short* string, float scaleX) // STUB: SHH 0x10fdde80 // The glyph width and kerning helper expansions still differ.
+float TRndFont::GetStringWidth(void* fontHandle, const unsigned short* string, float scaleX) // FUNCTION: SHH 0x10fdde80
 {
 	if (!fontHandle)
 	{
@@ -612,7 +612,7 @@ float TRndFont::GetStringWidth(void* fontHandle, const unsigned short* string, f
 	for (; *string; ++string)
 	{
 		int charIndex = font->CharIndexByUnicode(*string);
-		width += font->ExactCharWidthByIndex(charIndex) + font->Kerning();
+		width += (font->ExactCharWidthByIndex(charIndex)) + font->Kerning();
 	}
 	return width * scaleX;
 
@@ -625,7 +625,7 @@ float TRndFont::GetStringWidth(void* fontHandle, const unsigned short* string, f
 
 }
 
-float TRndFont::GetASCIIStringWidth(void* fontHandle, const char* string, float scaleX) // STUB: SHH 0x10fddfa0 // The ASCII glyph width and kerning helper expansions still differ.
+float TRndFont::GetASCIIStringWidth(void* fontHandle, const char* string, float scaleX) // FUNCTION: SHH 0x10fddfa0
 {
 	if (!fontHandle)
 	{
@@ -638,7 +638,7 @@ float TRndFont::GetASCIIStringWidth(void* fontHandle, const char* string, float 
 	for (; *string; ++string)
 	{
 		int charIndex = font->CharIndexByUnicode(*string);
-		width += font->ExactCharWidthByIndex(charIndex) + font->Kerning();
+		width += (font->ExactCharWidthByIndex(charIndex)) + font->Kerning();
 	}
 	return width * scaleX;
 

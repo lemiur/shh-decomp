@@ -483,7 +483,7 @@ TAIDB_StimulusRecord* TAISensorBaseStimulatable::GetStimulusDBRecord(TAIStimulus
 
 
 
-float TAISensorBaseStimulatable::IncreaseStimulation(float fCurrentStim, float fRateModifier, TAIStimulusRecord* pStimRecord, TAIDB_StimulusRecord* pStimulus) // STUB: SHH 0x1068d640 // Retail materializes the clamp result in a temporary before assigning it to fCurrentStim.
+float TAISensorBaseStimulatable::IncreaseStimulation(float fCurrentStim, float fRateModifier, TAIStimulusRecord* pStimRecord, TAIDB_StimulusRecord* pStimulus) // STUB: SHH 0x1068d640 // Code equal with the parenthesized MathMin (return temp + copy); only slots differ: retail allocates MathMin's return slot before its parameter slots (open MathMin pattern)
 {
 	if (!pStimulus)
 	{
@@ -512,7 +512,7 @@ float TAISensorBaseStimulatable::IncreaseStimulation(float fCurrentStim, float f
 
 
 	float fTimeDelta = TAITools::GetElapsedTime() - m_fLastSensorUpdate;
-	fCurrentStim = MathMin(m_fStimulationMax, fCurrentStim + MathMax(fTimeDelta, m_pAI->GetSenseUpdateRate()) * fRate * fRateModifier);
+	fCurrentStim = (MathMin(m_fStimulationMax, fCurrentStim + MathMax(fTimeDelta, m_pAI->GetSenseUpdateRate()) * fRate * fRateModifier));
 
 
 

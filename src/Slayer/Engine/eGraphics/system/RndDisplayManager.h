@@ -121,7 +121,7 @@ private:
 	static bool s_bRequestedBlurredBackBufferBands[1];
 	static TRndTexture* m_pBackBufferRenderTarget;
 	static TRndTexture* m_pDefaultBackBuffer;
-	static TRndTexture* m_pDefaultDepthBuffer; friend struct TRndMaterial_Particle; friend struct TRndMaterial_Particle_PointSprite; friend struct TRndVolumetricAgent;
+	static TRndTexture* m_pDefaultDepthBuffer; friend struct TRndMaterial_Particle; friend struct TRndMaterial_Particle_PointSprite; friend struct TRndVolumetricAgent; friend struct TRndVFXCinemaFilters;
 	static TRndTexture* m_pDefaultFrontBuffer;
 	static TRndPShader* s_pPShaderStencilMask;
 	static TRndPShader* s_pPSDepthConvert;

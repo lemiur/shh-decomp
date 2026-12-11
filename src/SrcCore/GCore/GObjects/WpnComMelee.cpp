@@ -481,7 +481,7 @@ bool TWeaponComponentMelee::SerializeSaveGame(TArchive& archive) // FUNCTION: SH
 {
 	return true;
 }
-void TWeaponComponentMelee::Tick(const TGTickParams& params) // STUB: SHH 0x10461ee0 1057/1063 instructions: retail loads m_scaleLengthOverride with movss+cvtss2sd in the ternary (spelling unknown) and declines the sixth TRGBA ctor (fi 0x104652d0)
+void TWeaponComponentMelee::Tick(const TGTickParams& params) // STUB: SHH 0x10461ee0 all equal but the sixth TRGBA temp (line 616): retail declines the ctor (fi 0x104652d0) for /Ob1 budget; ours keeps slack worth about four 6-store inline sites, source of retail's extra cost unknown
 {
 
 	if (m_bOnMoreTick || (GetInUse() && GetOwner()->m_currentState == WEAPONSTATE_USE))
@@ -529,7 +529,7 @@ void TWeaponComponentMelee::Tick(const TGTickParams& params) // STUB: SHH 0x1046
 			vEp1 = m_AttackCapsule.m_originOffset;
 
 
-			vEp2 = vEp1 + vForward * (vCapsule.Length() * (m_AttackCapsule.m_scaleLengthOverride != 0.0f ? m_AttackCapsule.m_scaleLengthOverride : 1.0f));
+			vEp2 = vEp1 + vForward * (vCapsule.Length() * ((m_AttackCapsule.m_scaleLengthOverride) != 0.0f ? m_AttackCapsule.m_scaleLengthOverride : 1.0f));
 		}
 
 		float radius = m_AttackCapsule.m_radius;

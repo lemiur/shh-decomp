@@ -501,7 +501,7 @@ bool TWeaponComponentAmmo::SerializeSaveGame(TArchive& archive) // FUNCTION: SHH
 
 }
 
-void TWeaponComponentAmmo::Tick(const TGTickParams& params) // STUB: SHH 0x10458620 // Needs inline TColor(uchar, uchar, uchar) in StdColor.h.
+void TWeaponComponentAmmo::Tick(const TGTickParams& params) // STUB: SHH 0x10458620 // retail expands TColor::White() through a this temp ([ebp-0x20] = &[ebp-0x2c], frame 0x34); ours stores straight into the temp (0x2c), also with TColor(255, 255, 255, 255) or an inline 3-argument ctor
 {
 	if (m_debugDrawAmmo && IStandard->base.pIF->pDynamicParams->bDrawDebugWeapon && GetOwner()->GetOwnerID() == TGO::GetPlayer()->GetID())
 	{

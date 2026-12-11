@@ -285,25 +285,25 @@ void TRndCamera::SetClearColor(const TColor colour) // FUNCTION: SHH 0x110dedd0
 }
 
 
-void TRndCameraBase::_SetLookAtMatrix(const TVector& orig, const TVector& target) // STUB: SHH 0x110dedf0 // 614/624B: operator% copies from [eax] instead of [esp+0x70]/[esp+0x50].
+void TRndCameraBase::_SetLookAtMatrix(const TVector& orig, const TVector& target) // FUNCTION: SHH 0x110dedf0
 {
 	m_bIsDirty = true;
-	TMatrix4& matrix = m_matrix;
+	TMatrix4& viewMtx = m_matrix;
 	TVector z;
 	z = target - orig;
 	z.Normalize();
-	TVector up;
+	TVector y;
 	if ((z.y < 0.0 ? -z.y : z.y) >= 0.99999f)
-		up.Set(0.0f, 0.0f, 1.0f);
+		y.Set(0.0f, 0.0f, 1.0f);
 	else
-		up.Set(0.0f, 1.0f, 0.0f);
+		y.Set(0.0f, 1.0f, 0.0f);
 	TVector x;
-	x = up % z;
+	x = Cross(y, z);
 	x.Normalize();
-	up = z % x;
-	matrix = TMatrix4(x, up, z, orig);
-}
+	y = Cross(z, x);
 
+	viewMtx = TMatrix4(x, y, z, orig);
+}
 
 
 void TRndCameraBase::_SetFarClip(const float infar) // FUNCTION: SHH 0x110df060
@@ -557,7 +557,7 @@ void TRndCamera::BuildProjectionMatrix(float& xScale, float& yScale) // FUNCTION
 
 
 
-void TRndCameraBase::BuildClipPlanes(TPlane* pClipPlanes, const float xScale, const float yScale, const float nearScale, const float farScale) // STUB: SHH 0x110dfd00 // Blocked by StdMathMatrix.h TMatrix4::operator*(TVector) inline depth (TVector copy ctor vs Set)
+void TRndCameraBase::BuildClipPlanes(TPlane* pClipPlanes, const float xScale, const float yScale, const float nearScale, const float farScale) // FUNCTION: SHH 0x110dfd00
 {
 	TMatrix4 tmpMtxNoTrans(m_matrix);
 	tmpMtxNoTrans.rl.x = 0.0f;
@@ -595,25 +595,25 @@ void TRndCameraBase::BuildClipPlanes(TPlane* pClipPlanes, const float xScale, co
 		TVector p3 = tmpMtxNoTrans * TVector(xScale, -yScale, 1.0f);
 		TVector p4 = tmpMtxNoTrans * TVector(-xScale, -yScale, 1.0f);
 
-		leftABC = p4 % p2;
+		leftABC = Cross(p4, p2);
 		leftABC.Normalize();
 		leftD = origin ^ leftABC;
 
-		rightABC = p1 % p3;
+		rightABC = Cross(p1, p3);
 		rightABC.Normalize();
 		rightD = origin ^ rightABC;
 
-		topABC = p2 % p1;
+		topABC = Cross(p2, p1);
 		topABC.Normalize();
 		topD = origin ^ topABC;
 
-		bottomABC = p3 % p4;
+		bottomABC = Cross(p3, p4);
 		bottomABC.Normalize();
 		bottomD = origin ^ bottomABC;
 	}
-
-	TVector nearABC = tmpMtxNoTrans * TVector(0.0f, 0.0f, -1.0f);
-	TVector farABC = tmpMtxNoTrans * TVector(0.0f, 0.0f, 1.0f);
+	TVector nearABC, farABC;
+	nearABC = tmpMtxNoTrans * TVector(0.0f, 0.0f, -1.0f);
+	farABC = tmpMtxNoTrans * TVector(0.0f, 0.0f, 1.0f);
 
 	TVector someNearPoint = origin + farABC * nearScale;
 	TVector someFarPoint = origin + farABC * farScale;

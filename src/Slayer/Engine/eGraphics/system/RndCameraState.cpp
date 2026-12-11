@@ -1,7 +1,7 @@
 #include "RndCameraState.hpp"
 #include "../platform_specific/dx9/RndDriver_DX9.hpp"
 #include "../../../Standard/PC/StdMathHomogeneousMatrix_pc.hpp"
-
+#include "RndDisplayManager.h"
 TRndCameraBase* TRndCameraState::s_ppCameraStack[8];
 TRndCameraBase** TRndCameraState::s_ppCurrentCamera = s_ppCameraStack;
 TRndCameraBase* TRndCameraState::s_pCurrentCamera;
@@ -42,10 +42,10 @@ float TRndCameraState::s_heightScale = 1.0f;
 unsigned int TRndCameraState::s_hwDirty;
 
 
-// STUB: SHH 0x11145b60 ??0TRectangle@@QAE@MMMM@Z // The owning unit does not yet emit the four-float rectangle constructor.
+// FUNCTION: SHH 0x11145b60 ??0TRectangle@@QAE@MMMM@Z
 static float s_zMinForDepthTextureRendering = 0.1f;
-
-
+#include "../material/RndMaterial.h"
+#include "../Scene/RndCamera.hpp"
 
 
 
@@ -251,11 +251,13 @@ void TRndCameraState::Update() // FUNCTION: SHH 0x11143d00
 }
 
 
-void TRndCameraState::BeginContext(unsigned int defaultClearFlags, bool bEnableAntiAliasing) // STUB: SHH 0x11143ff0 // The PC render-state stack and frame-buffer context setup remain incomplete.
+void TRndCameraState::BeginContext(unsigned int defaultClearFlags, bool bEnableAntiAliasing) // FUNCTION: SHH 0x11143ff0
 {
-	// The PC render-state and frame-buffer setup needs recovery.
+	if (TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_GPUPROFILER))
+		bEnableAntiAliasing = false;
 
 
+	TRndDriver::BeginScene(bEnableAntiAliasing);
 
 
 
@@ -275,157 +277,155 @@ void TRndCameraState::BeginContext(unsigned int defaultClearFlags, bool bEnableA
 
 
 
+	TRndDriver::RenderStates_PushAll();
 
 
+	TRndMaterial::s_pLastBoneData = 0;
+	TRndMaterial::s_lastBoneGroup = 0;
 
 
+	TRndCamera* pCamera = TRndCameraState::GetCurrent();
 
+	if (pCamera)
+	{
+		TRndTexture* pCameraBuffer = pCamera->GetRenderTarget();
+		TRndTexture* pRenderTarget = pCameraBuffer ? pCameraBuffer : TRndDisplayManager::GetBackBufferRenderTarget();
+		TRectangle viewport(0.0f, 0.0f, pRenderTarget->Width(), pRenderTarget->Height());
+		float minz, maxz;
+		bool bClearMe = false;
+		unsigned int clearFlags = defaultClearFlags;
 
 
+		if (pCamera->m_clearFlags || defaultClearFlags)
+		{
+			unsigned short currentFrame = TRndDisplayManager::s_currentFrameCount;
 
+			bClearMe = true;
 
+			if (!defaultClearFlags)
+			{
+				clearFlags = pCamera->m_clearFlags;
 
 
+				if ((pCamera->m_clearFlags & 0x40) && pCamera->m_clearFrame == currentFrame)
+				{
+					bClearMe = false;
+				}
+			}
 
+			pCamera->m_clearFrame = currentFrame;
+		}
 
 
+		if (!bClearMe)
+		{
+			clearFlags = 0;
+		}
 
+		TRndTexture* pDepthTexture = pRenderTarget->m_pSharedDepth;
 
+		if (pRenderTarget->m_flags & 0x40)
+		{
+			clearFlags |= 1;
+			bClearMe = true;
+		}
 
+		if (pDepthTexture && (pDepthTexture->m_flags & 0x40))
+		{
+			clearFlags |= 0x30;
+			bClearMe = true;
+		}
 
 
+		if (bClearMe)
+		{
+			TRndTexture* pDepthTexture = pRenderTarget->m_pSharedDepth;
 
+			if (clearFlags & 1)
+				pRenderTarget->SetDiscardFlag();
 
+			if ((clearFlags & 0x10) && pDepthTexture)
+				pDepthTexture->SetDiscardFlag();
+		}
 
 
+		SetWorldMtx(NULL);
+		SetCameraMtx(pCamera->GetMatrix(), pCamera->GetViewMatrix());
+		SetRenderTarget(pRenderTarget, false);
 
 
+		pCamera->GetDepthMinMax(minz, maxz);
 
+		if (!pCamera->GetViewport(viewport))
+		{
 
+			pCamera->SetViewport((int)viewport.x, (int)viewport.y, (int)viewport.width, (int)viewport.height);
+		}
 
+		SetViewport(viewport, pCamera->IsViewportScissored(), minz, maxz);
+		SetProjectionMtx(pCamera->GetProjMatrix());
 
 
+		TRndDriver::ZBias_Set(pCamera->IsProjector() ? 0.0f : pCamera->GetDepthBias(), pCamera->GetSlopeBias());
+		TRndDriver::DepthTest_Set(true, true);
+		TRndDriver::ColorWrite_Set(0, D3DCOLORWRITEENABLE_RED | D3DCOLORWRITEENABLE_GREEN | D3DCOLORWRITEENABLE_BLUE | D3DCOLORWRITEENABLE_ALPHA);
 
 
+		if (bClearMe)
+		{
+			TColor c = pCamera->GetClearColor();
+			c.a = 0;
+			TRndDriver::ClearFrameBuffer(clearFlags, c, pCamera->m_clearDepth, pCamera->m_clearStencil);
+		}
 
 
+		for (unsigned char clipPlaneID = 0; clipPlaneID < 6; clipPlaneID++)
+		{
+			TPlane clipPlane;
+			if (pCamera->GetGPUClipPlane(clipPlaneID, clipPlane))
+			{
+				TVector4 clipPlaneTVector4;
 
+				clipPlaneTVector4.x = clipPlane.n.x;
+				clipPlaneTVector4.y = clipPlane.n.y;
+				clipPlaneTVector4.z = clipPlane.n.z;
+				clipPlaneTVector4.w = -clipPlane.d;
 
 
+				if (pCamera->IsReflection())
+					clipPlaneTVector4 = TVector4(-clipPlaneTVector4.x, -clipPlaneTVector4.y, -clipPlaneTVector4.z, -clipPlaneTVector4.w);
 
 
+				TMatrix4x4 m = pCamera->GetViewProjMatrix();
+				TMatrix4x4 mi;
 
 
+				TMatrix4x4Methods::BuildInverse(m, mi);
 
+				TMatrix4x4 mit;
 
+				Matrix4x4Transpose(&mit, &mi);
 
 
+				clipPlaneTVector4 = mit * clipPlaneTVector4;
 
 
+				TRndDriver::EnableClipPlane(clipPlaneID, clipPlaneTVector4);
+			}
+			else
+				TRndDriver::DisableClipPlane(clipPlaneID);
+		}
 
 
+		TRndDriver::SetInvertCulling(pCamera->IsReflection());
+	}
+	else
+	{
+		TRndDriver::SetInvertCulling(false);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		for (unsigned int i = 0; i < 6; i++)
+			TRndDriver::DisableClipPlane(i);
+	}
 
 
 

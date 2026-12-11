@@ -44,87 +44,87 @@ void IRumbleRecorder::PreCache() // FUNCTION: SHH 0x1037a860
 }
 
 
-bool IRumbleRecorder::Init() // STUB: SHH 0x1037a900
+bool IRumbleRecorder::Init() // FUNCTION: SHH 0x1037a900
 {
 	m_state = RR_None;
 	m_recordResolution = 10.0f;
 	if (!IObject::Init())
 		return false;
+
+
 	if (m_dRecordedRumble.Length() > 0)
 		return true;
 
-
-
 	ASSERTMSG(Interface_GetGameInterface()->pRes, "Resource Manager not allocated.");
+
+
 	TTextReaderParams params("", "\x27\"", " \t", "#");
 	params.bIgnoreEmptyLines = true;
 	params.bReturnBlankEntries = false;
+
 	TResource<TTextReader> pReader;
 	Interface_GetGameInterface()->pRes->GetResource(pReader, TString("%s\\%s", "GameInfo", "RumbleRecordings.pin"), RESOURCETYPE_PINTEXT);
 	Interface_GetGameInterface()->Res()->Lock(pReader.m_pResBase, &params);
+
+
+
+
 	if (!pReader.IsPtrValid() || pReader->m_dErrors.Length() != 0)
 		return false;
+
+
+
+
+
+
 	unsigned int line = 0;
+
 	if (pReader->nLines == 0)
 		return true;
+
 	while (true)
 	{
 		TRecordedRumble rumble;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 		ASSERTMSG(pReader->GetLineStringCount( line ) == 2, TErrorString("Expected \x27nameOfRumble resolution\x27 but got: \x27%s\x27", pReader->GetString(line)));
 		rumble.m_name = pReader->GetLineString(line, 0);
+
+
 		float resolution = TString(pReader->GetLineString(line, 1)).ToFloat();
-
-
 		ASSERTMSG(resolution > 0, "Resolution must be greater than 0.");
 		rumble.m_sampleResolution = resolution;
 		if (rumble.m_sampleResolution > 20.0)
 			rumble.m_sampleResolution = 20.0f;
-		line++;
-		if (line >= pReader->nLines)
-			break;
-		for (int i = 0; i < pReader->GetLineStringCount(line); ++i)
+
+
+		if (++line >= pReader->nLines) break;
+		for (int n = 0; n < pReader->GetLineStringCount(line); ++n)
 		{
-			float val = TString(pReader->GetLineString(line, i)).ToFloat();
-			MClamp(val, 0.0f, 1.0f); // original bug: return value discarded
-			rumble.m_left.Add((unsigned char)(val * 255.0f));
+			float fValue = TString(pReader->GetLineString(line, n)).ToFloat();
+			MClamp(fValue, 0.0f, 1.0f); // original bug: return value discarded
+			rumble.m_left.Add((unsigned char)(fValue * 255.0f));
 		}
-		line++;
-		if (line >= pReader->nLines)
-			break;
-		for (int i = 0; i < pReader->GetLineStringCount(line); ++i)
+
+
+		if (++line >= pReader->nLines) break;
+		for (int n = 0; n < pReader->GetLineStringCount(line); ++n)
 		{
-			float val = TString(pReader->GetLineString(line, i)).ToFloat();
-			MClamp(val, 0.0f, 1.0f); // original bug: return value discarded
-			rumble.m_right.Add((unsigned char)(val * 255.0f));
+			float fValue = TString(pReader->GetLineString(line, n)).ToFloat();
+			MClamp(fValue, 0.0f, 1.0f); // original bug: return value discarded
+			rumble.m_right.Add((unsigned char)(fValue * 255.0f));
 		}
+
+
 		m_dRecordedRumble.Add(rumble);
-		line++;
-		if (line >= pReader->nLines)
-			break;
+
+		if (++line >= pReader->nLines) break;
 	}
+
 	Interface_GetGameInterface()->Res()->Unlock(pReader.m_pResBase, false, false);
+
 	return true;
 }
-
-
-
 
 void IRumbleRecorder::Quit() // FUNCTION: SHH 0x1037b180
 {

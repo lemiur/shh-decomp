@@ -649,51 +649,51 @@ void TAINavigationMgr_NavMesh::StringPullPath() // FUNCTION: SHH 0x106a1680
 
 
 
-bool TAINavigationMgr_NavMesh::StringPull_IntersectSegments(TLineSegment& E, TLineSegment& L, TVector& vIntersectPos) // STUB: SHH 0x106a2040 // TVector::Set and TLineSegment::TLineSegment are expanded in ours, called in retail
+
+
+bool TAINavigationMgr_NavMesh::StringPull_IntersectSegments(TLineSegment& E, TLineSegment& L, TVector& vIntersectPos) // FUNCTION: SHH 0x106a2040
 {
-	TVector vEStartProj; vEStartProj.Set(E.GetStart());
+
+	TVector vEStartProj = E.GetStart();
 	TVector vEEndProj = E.GetEnd();
 	TVector vLStartProj = L.GetStart();
 	TVector vLEndProj = L.GetEnd();
 
+
+
 	TPlane p(vEStartProj, vEEndProj, vLEndProj);
+
+
+
+
 	p.ProjectPoint(vEStartProj);
 	p.ProjectPoint(vEEndProj);
 	p.ProjectPoint(vLStartProj);
 	p.ProjectPoint(vLEndProj);
 
+
+
 	TLineSegment segEProj(vEStartProj, vEEndProj);
 	TLineSegment segLProj(vLStartProj, vLEndProj);
 
+
 	TVector vIntersectProj;
+
 	if (segEProj.Intersect(segLProj, vIntersectProj))
 	{
-		float fELen = segEProj.GetLength();
-		float fT = (vIntersectProj - vEStartProj).Length() / fELen;
-		vIntersectPos = E.GetStart() + ((E.GetDir().Normal() * fELen) * fT);
+
+
+		float fELength = sqrtf(segEProj.GetLengthSquared());
+		float fIntersectDist = (vIntersectProj - vEStartProj).Length();
+		float fPercent = fIntersectDist / fELength;
+
+		vIntersectPos = E.GetStart() + ((E.GetDir().Normal() * fELength) * fPercent);
+
 		return true;
 	}
+
 	return false;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

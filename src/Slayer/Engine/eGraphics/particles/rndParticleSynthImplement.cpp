@@ -144,7 +144,7 @@ TResource_Base* TParticleSynthSlayerInterface::ReadThroughTemplateCache(const ch
 
 
 
-int TParticleSynthSlayerInterface::Render(const TParticle* pList, TParticleRenderAttributes& attributes, IInstance* piInstance, const TMatrix4& tmWorldToCamera, const TMatrix4& tmObject, unsigned short renderList, bool bWireframe, bool linear) // STUB: SHH 0x10fe55a0 // Lines 250-251 are pParticle->wsPt - size and + size in retail, through TVectorP::operator-(float) and operator+(float), which StdMathVector.h lacks.
+int TParticleSynthSlayerInterface::Render(const TParticle* pList, TParticleRenderAttributes& attributes, IInstance* piInstance, const TMatrix4& tmWorldToCamera, const TMatrix4& tmObject, unsigned short renderList, bool bWireframe, bool linear) // FUNCTION: SHH 0x10fe55a0
 {
 	if (TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_NOPARTICLES)) return 0;
 	if (!pList) return 0;
@@ -247,8 +247,8 @@ int TParticleSynthSlayerInterface::Render(const TParticle* pList, TParticleRende
 			{
 				float size = pParticle->wsSize * 0.5;
 
-				minPos = TVector(pParticle->wsPt) - size;
-				maxPos = TVector(pParticle->wsPt) + size;
+				minPos = pParticle->wsPt - size;
+				maxPos = pParticle->wsPt + size;
 
 
 				TParticleStream control;

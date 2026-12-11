@@ -484,7 +484,7 @@ void TRndDisplayManager::GenerateDepthContrastMask() // FUNCTION: SHH 0x1114d020
 
 
 }
-bool TRndDisplayManager::BeginRendering() // STUB: SHH 0x1114d030 // 577/583: code exact; frame 0xec vs 0xf4, retail allocates the depth framebuffer below the assert TErrorString with 8 more bytes between
+bool TRndDisplayManager::BeginRendering() // FUNCTION: SHH 0x1114d030
 {
 	ASSERTMSG(TRndDeviceManager::IsReadyForRendering()==TRUE, "Cannot begin rendering outside of BeginFrame!");
 	s_bIsRendering = true;
@@ -495,11 +495,11 @@ bool TRndDisplayManager::BeginRendering() // STUB: SHH 0x1114d030 // 577/583: co
 	TRndCameraState::Clean();
 	s_bBlurredBandsDirty = true;
 
-	TRndFrameBuffer depthBuffer(m_pDefaultDepthBuffer);
-	TRndCameraState::SetRenderTarget(depthBuffer, true);
+	TRndCameraState::SetRenderTarget(m_pDefaultDepthBuffer, true);
+
 	TRndDriver::ClearFrameBuffer(1, TColor::White(), 1.0f, 0);
 
-	TRndCameraState::SetRenderTarget(TRndFrameBuffer(m_pBackBufferRenderTarget), true);
+	TRndCameraState::SetRenderTarget(m_pBackBufferRenderTarget, true);
 	TRndCameraState::SetViewport(TRectangle(0.0f, 0.0f, GetBackBufferRenderTarget()->Width(), GetBackBufferRenderTarget()->Height()), false, 0.0f, 1.0f);
 
 	TRndDriver::ClearFrameBuffer(0x31, TColor(255, m_ClearColor.r, m_ClearColor.g, m_ClearColor.b), 1.0f, 0);

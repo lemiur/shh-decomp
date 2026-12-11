@@ -92,7 +92,7 @@ void scripting::TScriptCharacter::GetOffsetLocalPos(TVector& vDestination, const
 
 	Matrix4Transform(&vDestination, &matRotatedOrigin, &vOffsetPos);
 }
-void scripting::TScriptCharacter::ConvertStickInputToCamRel(float& rNavX, float& rNavZ) // STUB: SHH 0x105ca050 // Open: retail frame is 32 bytes larger and reads the cross product from its temporary, not eax (as in grCtrlAngle).
+void scripting::TScriptCharacter::ConvertStickInputToCamRel(float& rNavX, float& rNavZ) // FUNCTION: SHH 0x105ca050
 {
 	TVector vCharVec = grCharFacingDir(NULL);
 
@@ -107,9 +107,9 @@ void scripting::TScriptCharacter::ConvertStickInputToCamRel(float& rNavX, float&
 	mCameraOmniMat.ry.Set(0.0f, 1.0f, 0.0f);
 	mCameraOmniMat.rz = vCamVec;
 	mCameraOmniMat.rz.y = 0.0f;
-	mCameraOmniMat.rx = mCameraOmniMat.ry % mCameraOmniMat.rz;
+	mCameraOmniMat.rx = Cross(mCameraOmniMat.ry, mCameraOmniMat.rz);
 
-	TVector vCamSpaceStick = mCameraOmniMat.rx * vStickVec.x + mCameraOmniMat.rz * vStickVec.z;
+	TVector vCamSpaceStick = TVector(mCameraOmniMat.rx * vStickVec.x + mCameraOmniMat.rz * vStickVec.z); // an explicit temporary: X360 _d also copies the sum into vCamSpaceStick
 
 	const TMatrix3* pmCharMat = GetCharacterMatrix(-1).Get_Matrix3();
 	TMatrix3 mInvCharMat;

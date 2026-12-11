@@ -147,4 +147,11 @@ inline void TRndCameraState::SetProjectionMtx(const TMatrix4x4& matrix)
 	}
 }
 
+inline void TRndCameraState::SetCameraMtx(const TMatrix4& camMatrix, const TMatrix4& viewMatrix)
+{
+	s_cameraMtx = camMatrix;
+	s_viewMtx = viewMatrix;
+	s_mtxDirty |= 2;
+}
+
 #endif
