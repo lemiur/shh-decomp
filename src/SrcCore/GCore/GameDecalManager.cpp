@@ -437,7 +437,7 @@ void TDecal::Kill() // FUNCTION: SHH 0x101ad7a0
 	m_bIsAlive = false;
 }
 
-void TDecal::CreateDecalGeom(const TDecalSurfaceParams* pParams, int sequenceNumber) // STUB: SHH 0x101ad7c0 // Code-exact once StdMathVector.h has the inline Cross (X360 stdmathvector.h:250) and lines 458 and 460 call Cross(T, m_normal) and Cross(m_normal, X).
+void TDecal::CreateDecalGeom(const TDecalSurfaceParams* pParams, int sequenceNumber) // FUNCTION: SHH 0x101ad7c0
 {
 
 	TQuat q;

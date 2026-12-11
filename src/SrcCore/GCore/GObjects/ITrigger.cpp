@@ -2160,7 +2160,7 @@ template TProperty* TPropertySystem::Prop_AddGrpList__<TCinematicTriggerData, TS
 // FUNCTION: SHH 0x104ebdf0 ??$MoveOpt@PAUTCinematicTriggerData@@PAU1@@detail@opt@@YAXPAUTCinematicTriggerData@@00U?$IsPODTag@$0A@@01@@Z
 
 // FUNCTION: SHH 0x104e96f0 ??_GTInstRenderDataTriggerBoundHandler@@UAEPAXI@Z
-inline TInstRenderDataTriggerBoundHandler::TInstRenderDataTriggerBoundHandler(ITriggerBound* pTriggerBound) // STUB: SHH 0x104e7b90 // blocked on TInstHandleDataPosition ctor (TInstRenderData.h:175)
+inline TInstRenderDataTriggerBoundHandler::TInstRenderDataTriggerBoundHandler(ITriggerBound* pTriggerBound) // FUNCTION: SHH 0x104e7b90
 {
 	m_piTriggerBound = pTriggerBound;
 	switch (m_piTriggerBound->m_boundproperties.m_boundShape)
