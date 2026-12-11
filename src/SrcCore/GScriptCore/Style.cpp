@@ -379,20 +379,20 @@ void scripting::TStyle::InitializeStyle() // FUNCTION: SHH 0x111ae3b0
 }
 
 
-void scripting::TStyle::InitializeStyle1AnimAnd1Additive() // STUB: SHH 0x111ae590 // Retail calls the second TStyle constructor out of line.
+void scripting::TStyle::InitializeStyle1AnimAnd1Additive() // FUNCTION: SHH 0x111ae590
 {
 	ASSERT(m_animRef.Length() == 2);
 	m_children.Reserve(2);
 
 	m_children.Add(TStyle());
-	m_children.At(m_children.Length() - 1).AddAnimRef(m_animRef[0]);
-	m_children.At(m_children.Length() - 1).SetType(SEQ_STYLE_1ADDITIVE);
-	m_children.At(m_children.Length() - 1).InitializeStyle();
+	m_children[m_children.Length() - 1].AddAnimRef(m_animRef[0]);
+	m_children[m_children.Length() - 1].SetType(SEQ_STYLE_1ADDITIVE);
+	m_children[m_children.Length() - 1].InitializeStyle();
 
 	m_children.Add(TStyle());
-	m_children.At(m_children.Length() - 1).AddAnimRef(m_animRef[1]);
-	m_children.At(m_children.Length() - 1).SetType(SEQ_STYLE_NONE);
-	m_children.At(m_children.Length() - 1).InitializeStyle();
+	m_children[m_children.Length() - 1].AddAnimRef(m_animRef[1]);
+	m_children[m_children.Length() - 1].SetType(SEQ_STYLE_NONE);
+	m_children[m_children.Length() - 1].InitializeStyle();
 
 }
 
@@ -471,21 +471,21 @@ void scripting::TStyle::InitializeStyle4AnimAndCenterAdditive() // FUNCTION: SHH
 }
 
 
-void scripting::TStyle::InitializeStyle5Anim() // STUB: SHH 0x111af0b0 // Retail calls the second TStyle constructor out of line.
+void scripting::TStyle::InitializeStyle5Anim() // FUNCTION: SHH 0x111af0b0
 {
 	ASSERT(m_animRef.Length() == 2);
 	m_children.Reserve(2);
 
 
 	m_children.Add(TStyle());
-	m_children.At(m_children.Length() - 1).AddAnimRef(m_animRef[0]);
-	m_children.At(m_children.Length() - 1).SetType(SEQ_STYLE_NONE);
-	m_children.At(m_children.Length() - 1).InitializeStyle();
+	m_children[m_children.Length() - 1].AddAnimRef(m_animRef[0]);
+	m_children[m_children.Length() - 1].SetType(SEQ_STYLE_NONE);
+	m_children[m_children.Length() - 1].InitializeStyle();
 
 	m_children.Add(TStyle());
-	m_children.At(m_children.Length() - 1).AddAnimRef(m_animRef[1]);
-	m_children.At(m_children.Length() - 1).SetType(SEQ_STYLE_1ADDITIVE);
-	m_children.At(m_children.Length() - 1).InitializeStyle();
+	m_children[m_children.Length() - 1].AddAnimRef(m_animRef[1]);
+	m_children[m_children.Length() - 1].SetType(SEQ_STYLE_1ADDITIVE);
+	m_children[m_children.Length() - 1].InitializeStyle();
 
 	ASSERT(m_children.Length() == 2);
 }
