@@ -124,56 +124,56 @@ void TRndMaterial_PSprt_SetConstant() // FUNCTION: SHH 0x110c71b0
 }
 
 
-// STUB: SHH 0x110c71c0 ?Render@TRndMaterial_Particle_PointSprite@@UAEXPAUTRndRenderable@@@Z // Needs typed particle lighting and camera matrix helpers.
 
+void TRndMaterial_Particle_PointSprite::Render(TRndRenderable* pRenderable) // STUB: SHH 0x110c71c0 // Retail calls the first SetVertexShaderConstant (world-view) where ours expands it, and copies the near clip before building const_v.
+{
+	if (TRndDriver::GetRenderMode() == RND_MODE_NORMAL)
+	{
+		// An instanced batch takes its visual hints from the template it instances.
+		TRndRenderable* pHintRenderable;
+		if (pRenderable->GetRenderableType() == RND_RENDERABLE_INSTANCEDIMMBATCH)
+			pHintRenderable = static_cast<TRndInstancedImmGeometry*>(pRenderable)->m_pTemplateGeometry;
+		else
+			pHintRenderable = pRenderable;
+		unsigned int pixLightingMode = 0;
+		unsigned int vtxLightingMode = 0;
+		ProcessVisualHints(pHintRenderable, pixLightingMode, vtxLightingMode);
+		bool dontCare;
+		if (ApplyDebugHints(pHintRenderable, dontCare))
+		{
+			SetShaders(pixLightingMode);
+			TRndDriver::SetVertexShaderConstant(218, reinterpret_cast<const float*>(&TRndCameraState::GetShaderWorldViewMatrix()), 0, 1, 3);
+			TRndDriver::SetVertexShaderConstant(222, reinterpret_cast<const float*>(&TRndCameraState::GetShaderProjMatrix()), 0, 1, 4);
 
+			TRndCamera* pCamera = TRndCameraState::GetCurrent();
+			float nearClip;
+			float farClip;
+			TRectangle view;
+			if (pCamera)
+			{
+				nearClip = pCamera->GetNearClip();
+				farClip = pCamera->GetFarClip();
+				pCamera->GetViewport(view);
+			}
+			else
+			{
+				nearClip = 1.0f;
+				view = TRectangle(0.0f, 0.0f, 0.0f, 0.0f);
+			}
 
+			TVector4 const_v(0.0f, 1.0f, 0.5f, nearClip);
+			TRndDriver::SetVertexShaderConstant(238, &const_v.x, 0, 1, 1);
+			const_v = TVector4(view.width, view.height, 0.0f, 0.0f);
+			TRndDriver::SetVertexShaderConstant(239, &const_v.x, 0, 1, 1);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			CommonRender(pRenderable, 0, 4, 14, 93);
+			TRndDriver::PointSpriteEnable_Set(TRUE);
+			pRenderable->Render();
+			TRndDriver::PointSpriteEnable_Set(FALSE);
+		}
+		ResetDebugHints(pRenderable);
+	}
+}
 
 
 
@@ -294,4 +294,4 @@ void TRndMaterial_Particle_PointSprite::ProcessVisualHints(TRndRenderable* pRend
 	}
 }
 
-// STUB: SHH 0x110c7760 ?PointSpriteEnable_Set@TRndDriver@@SAXI@Z // Needs the DX9 state stack and IDirect3DDevice9 render-state setter.
+

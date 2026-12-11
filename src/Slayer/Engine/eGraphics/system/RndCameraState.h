@@ -90,7 +90,7 @@ public:
 	static const TMatrix4x4& GetShaderWorldViewMatrix() { if (s_mtxDirty) Update(); return s_shaderWorldViewMtx; }
 	static const TMatrix4x4& GetShaderScreenMatrix() { if (s_mtxDirty) Update(); return s_shaderWorldViewProjMtx; }
 	static const TMatrix4x4& GetShaderScreenViewportMatrix() { if (s_mtxDirty) Update(); return s_shaderViewProjMatrixWithViewport; }
-	static const TMatrix4x4& GetShaderProjMatrix();
+	static const TMatrix4x4& GetShaderProjMatrix() { if (s_mtxDirty) Update(); return s_shaderProjMtx; }
 	static const TRndTexture* GetRenderTarget(const int);
 	static const TRndTexture* GetDepthTarget();
 	static void GetDepthCoefficients(float& zMul, float& zAdd, float& minz, float& maxz);

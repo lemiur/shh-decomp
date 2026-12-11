@@ -73,7 +73,7 @@ public:
 	static void AlphaTestEnable_Push(); static void AlphaTestEnable_Pop();
 	static void AlphaTestEnable_Set(unsigned int isEnabled);
 	static void StencilTestEnable_Pop();
-	static void StencilTestEnable_Set(unsigned int isEnabled);
+	static void StencilTestEnable_Set(unsigned int isEnabled); static void PointSpriteEnable_Set(const unsigned int isEnabled);
 	static void ShutDown();
 	static TRndMode GetRenderMode() { return m_currentRenderMode; } static void SetRenderMode(TRndMode mode) { m_currentRenderMode = mode; } static TRndTexture* GetRenderTarget(unsigned int rtIdx);
 	static void SetVertexShader(TRndVShader* pShader);
