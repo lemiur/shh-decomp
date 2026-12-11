@@ -809,36 +809,36 @@ void ICharacter::Mtx_SnapInterpolation() // FUNCTION: SHH 0x1057c550
 
 
 
-void ICharacter::MarkUnloadedStreamingModel() // STUB: SHH 0x1057c5a0
+void ICharacter::MarkUnloadedStreamingModel() // STUB: SHH 0x1057c5a0 // only line 817 differs: retail passes Render_GetPosition() through an inline taking const TVector& (pointer temp at esp+0xec) that copies 16 bytes into CylMat.rl; the helper is unknown
 {
 	TMatrix4 CylMat;
+	// Original quirk (R36): CharTop and CharBottom are computed and never used.
 	CylMat.Identity();
-	const TVector& pos = Render_GetPosition();
-	CylMat.rl = pos;
-	float height = (float)pBaseInformation->m_characterBoundDefaultHeight;
-	TVector vHalfHeight(0.0f, height, 0.0f);
-	// Original quirk (R36): top/bottom positions computed and unused (kept by /Od).
-	TVector vTop = Render_GetPosition() + vHalfHeight;
-	TVector vBot = Render_GetPosition() - vHalfHeight;
+	CylMat.rl = Render_GetPosition();
+	TVector CharHeight(0.0f, (float)pBaseInformation->m_characterBoundDefaultHeight, 0.0f);
+	TVector CharTop = Render_GetPosition() + CharHeight;
+	TVector CharBottom = Render_GetPosition() - CharHeight;
+
+
 	TRnd3DPrim::Cylinder(CylMat, (float)pBaseInformation->m_characterBoundDefaultRadius, (float)pBaseInformation->m_characterBoundDefaultHeight, TRGBA(1.0f, 0.0f, 1.0f, 0.0f), 4, 8, true, false, TRndScene::GetDefaultWorldListID());
+
+
+
 	if (TGO::GetCamera())
 	{
-		IObject* pCamObj = TGO::GetCamera();
+		IObject* camera = TGO::GetCamera();
 		ICameraControlManager* pCam = rtti_cast<ICameraControlManager>(TGO::GetCamera());
-		const char* pName = pBaseInformation->m_ScriptName;
+		const char* CharacterName = pBaseInformation->m_ScriptName;
+
+
 		if (pCam && pCam->GetRenderCamera() && (CylMat.rl - pCam->Mtx_GetPosition()).LengthSquared() < 15625.0)
 		{
-			TRndFont::DebugText3D(pCam->GetRenderCamera(), 1, &pName, Render_GetPosition() + vHalfHeight, TRGBA(1.0f, 1.0f, 1.0f, 1.0f));
+
+			TRndFont::DebugText3D(pCam->GetRenderCamera(), CharacterName, Render_GetPosition() + CharHeight, TRGBA(1.0f, 1.0f, 1.0f, 1.0f));
 		}
 	}
+
 }
-
-
-
-
-
-
-
 
 
 

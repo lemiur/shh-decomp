@@ -2376,31 +2376,31 @@ TCharacterInventory* ICharacter::SpawnInventory() // FUNCTION: SHH 0x1051c1e0
 
 
 
-void ICharacter::PreCache() // STUB: SHH 0x1051c260 // Retail reserves a larger stack frame for the precache paths.
+void ICharacter::PreCache() // STUB: SHH 0x1051c260 // exact once TXMLDataLoader::XML_Deserialize is inline (XMLDataLoader.hpp:18): retail reserves its locals at both declined sites
 {
 	if (!pBaseInformation)
 		return;
 
 	if (!m_pLoadInfo)
 	{
-		const char* scriptName = pBaseInformation->m_ScriptName;
-		TString infoFilePath("Meshes\\Chars\\Common\\%s.xml", scriptName);
+		const char* charName = pBaseInformation->m_ScriptName;
+		TString infoFilePath("Meshes\\Chars\\Common\\%s.xml", charName);
 		if (!g_CharacterLoadInfoCache.Find(*infoFilePath, m_pLoadInfo))
 		{
-			bool bFound = false;
+			bool LoadInfo = false;
 			TFileName characterInfoXMLFile(infoFilePath, LOWERCASE);
 			if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
 				IStandard->base.pIF->pRes->QueryResourceExists(characterInfoXMLFile, RESOURCETYPE_BINARY_XML))
 			{
 				IStandard->base.pIF->pRes->PreCache(characterInfoXMLFile, RESOURCETYPE_BINARY_XML, 0);
-				bFound = true;
+				LoadInfo = true;
 			}
 			else if (IStandard->base.pIF->pRes->QueryResourceExists(characterInfoXMLFile, RESOURCETYPE_XML))
 			{
 				IStandard->base.pIF->pRes->PreCache(characterInfoXMLFile, RESOURCETYPE_XML, 0);
-				bFound = true;
+				LoadInfo = true;
 			}
-			if (bFound)
+			if (LoadInfo)
 			{
 				TCharacterLoadInfo* pLoadInfo = CreateLoadInfo();
 				if (!TXMLDataLoader::XML_Deserialize("CharacterLoadInfo", *pLoadInfo, characterInfoXMLFile, true))
@@ -2421,18 +2421,18 @@ void ICharacter::PreCache() // STUB: SHH 0x1051c260 // Retail reserves a larger 
 	{
 		if (!g_CharacterBoneInfoCache.Find(*m_pLoadInfo->m_customBoneInfoFile, m_pBoneInfo))
 		{
-			bool bFound = false;
+			bool LoadInfo = false;
 			TFileName characterBoneXMLFile(m_pLoadInfo->m_customBoneInfoFile, LOWERCASE);
 			if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
 				IStandard->base.pIF->pRes->QueryResourceExists(characterBoneXMLFile, RESOURCETYPE_BINARY_XML))
 			{
-				bFound = true;
+				LoadInfo = true;
 			}
 			else if (IStandard->base.pIF->pRes->QueryResourceExists(characterBoneXMLFile, RESOURCETYPE_XML))
 			{
-				bFound = true;
+				LoadInfo = true;
 			}
-			if (bFound)
+			if (LoadInfo)
 			{
 				TCharacterBoneInfo* pBoneInfo = CreateBoneInfo();
 				if (!TXMLDataLoader::XML_Deserialize("CharacterBoneInfo", *pBoneInfo, characterBoneXMLFile, true))
@@ -2449,8 +2449,8 @@ void ICharacter::PreCache() // STUB: SHH 0x1051c260 // Retail reserves a larger 
 		}
 	}
 
-	const char* scriptName = pBaseInformation->m_ScriptName;
-	TString boneGroupFile("%s_bonegroup", scriptName);
+	const char* charName = pBaseInformation->m_ScriptName;
+	TString boneGroupFile("%s_bonegroup", charName);
 	TFileName characterBoneGroupXMLFile(boneGroupFile, LOWERCASE);
 	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
 		IStandard->base.pIF->pRes->QueryResourceExists(characterBoneGroupXMLFile, RESOURCETYPE_BINARY_XML))
@@ -2458,7 +2458,7 @@ void ICharacter::PreCache() // STUB: SHH 0x1051c260 // Retail reserves a larger 
 	else if (IStandard->base.pIF->pRes->QueryResourceExists(characterBoneGroupXMLFile, RESOURCETYPE_XML))
 		IStandard->base.pIF->pRes->PreCache(characterBoneGroupXMLFile, RESOURCETYPE_XML, 0);
 
-	int prevMesh = m_MeshIdentifier;
+	int initialMeshIdentifier = m_MeshIdentifier;
 	unsigned int numMeshes = 0;
 	for (int i = 0; i < MAX_MESHES; ++i)
 	{
@@ -2472,10 +2472,10 @@ void ICharacter::PreCache() // STUB: SHH 0x1051c260 // Retail reserves a larger 
 		if (!pBaseInformation->m_dMeshData[i].m_Description)
 			continue;
 		Set_Mesh(i);
-		unsigned int flags = 0;
+		unsigned int precacheFlags = 0;
 		if (numMeshes > 1 && i > 0)
-			flags |= 0x2000;
-		TResource_Base* pModel = IStandard->base.pIF->pRes->PreCache(m_meshSpec.m_file.GetFile(REMOVE_EXT), RESOURCETYPE_MODEL, flags);
+			precacheFlags |= 0x2000;
+		TResource_Base* pModel = IStandard->base.pIF->pRes->PreCache(m_meshSpec.m_file.GetFile(REMOVE_EXT), RESOURCETYPE_MODEL, precacheFlags);
 		IStandard->base.pIF->pRes->PreCache(m_meshSpec.m_file.GetFile(REMOVE_EXT), RESOURCETYPE_HAVOK_COLLISION, 0);
 		IStandard->base.pIF->pRes->PreCache(m_meshSpec.m_file.GetFile(REMOVE_EXT), RESOURCETYPE_HAVOK_DATA, 0);
 		if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
@@ -2489,65 +2489,65 @@ void ICharacter::PreCache() // STUB: SHH 0x1051c260 // Retail reserves a larger 
 		if (m_meshSpec.m_ragdollName)
 			IStandard->base.pIF->pRes->PreCache(m_meshSpec.m_ragdollName, RESOURCETYPE_HAVOK_DATA, 0);
 	}
-	m_MeshIdentifier = prevMesh;
-	Set_Mesh(prevMesh);
+	m_MeshIdentifier = initialMeshIdentifier;
+	Set_Mesh(initialMeshIdentifier);
 
-	{ scripting::TScriptCharacter* pScript = scripting::CreateScript(this);
-	if (!pScript)
+	{ scripting::TScriptCharacter* pTempScript = scripting::CreateScript(this);
+	if (!pTempScript)
 		Warning(WARNING_Programming, "Unable to create script for ICharacter");
 	else
 	{
-		pScript->SetupClassInfo();
-		if (!pScript->GetClassInfo()->m_initialized)
-			pScript->InitClassInfo();
+		pTempScript->SetupClassInfo();
+		if (!pTempScript->GetClassInfo()->m_initialized)
+			pTempScript->InitClassInfo();
 	}
 
-	scripting::TScriptCharacterDef* pDef = pScript->m_scriptDef;
-	if (!pDef->m_precached || !Mem_DataIsInGlobalHeap(this))
+	scripting::TScriptCharacterDef* scriptDef = pTempScript->m_scriptDef;
+	if (!scriptDef->m_precached || !Mem_DataIsInGlobalHeap(this))
 	{
-		pDef->m_precached = true;
-		pScript->PreCache();
+		scriptDef->m_precached = true;
+		pTempScript->PreCache();
 	}
 
-	for (int i = 0; i < pScript->GetClassInfo()->m_boneGroups.Length(); ++i)
+	for (int i = 0; i < pTempScript->GetClassInfo()->m_boneGroups.Length(); ++i)
 	{
-		TString boneGroupTextFile("%s_%s", m_meshSpec.m_file.GetFile(REMOVE_EXT), pScript->GetClassInfo()->m_boneGroups[i].boneGroupName);
+		TString boneGroupTextFile("%s_%s", m_meshSpec.m_file.GetFile(REMOVE_EXT), pTempScript->GetClassInfo()->m_boneGroups[i].boneGroupName);
 		IStandard->base.pIF->pRes->PreCache(boneGroupTextFile, RESOURCETYPE_STANDARDTEXT, 0);
 	}
 
 	for (int i = 0; i < 5; ++i)
 	{
-		if (pScript->GetClassInfo()->m_facialAnims[i])
-			IStandard->base.pIF->pRes->PreCache(pScript->GetClassInfo()->m_facialAnims[i], RESOURCETYPE_SKELETON_ANIM, 0);
+		if (pTempScript->GetClassInfo()->m_facialAnims[i])
+			IStandard->base.pIF->pRes->PreCache(pTempScript->GetClassInfo()->m_facialAnims[i], RESOURCETYPE_SKELETON_ANIM, 0);
 	}
 
-	IStandard->base.pIF->pRes->PreCache(pScript->GetClassInfo()->m_bodyTable, RESOURCETYPE_CSVFILE, 0);
-	TReactionTable* pTable = TReactionTable::Cache(pScript->GetClassInfo()->m_bodyTable, 1);
-	TReactionTable::Uncache(pTable, false);
+	IStandard->base.pIF->pRes->PreCache(pTempScript->GetClassInfo()->m_bodyTable, RESOURCETYPE_CSVFILE, 0);
+	TReactionTable* pTempReactionTbl = TReactionTable::Cache(pTempScript->GetClassInfo()->m_bodyTable, 1);
+	TReactionTable::Uncache(pTempReactionTbl, false);
 
-	for (int i = 0; i < pScript->GetClassInfo()->m_reactionTable.Length(); ++i)
+	for (int i = 0; i < pTempScript->GetClassInfo()->m_reactionTable.Length(); ++i)
 	{
-		IStandard->base.pIF->pRes->PreCache(pScript->GetClassInfo()->m_reactionTable[i], RESOURCETYPE_CSVFILE, 0);
-		pTable = TReactionTable::Cache(pScript->GetClassInfo()->m_reactionTable[i], 0);
-		TReactionTable::Uncache(pTable, false);
+		IStandard->base.pIF->pRes->PreCache(pTempScript->GetClassInfo()->m_reactionTable[i], RESOURCETYPE_CSVFILE, 0);
+		pTempReactionTbl = TReactionTable::Cache(pTempScript->GetClassInfo()->m_reactionTable[i], 0);
+		TReactionTable::Uncache(pTempReactionTbl, false);
 	}
 
-	for (int i = 0; i < pScript->GetClassInfo()->m_attackTable.Length(); ++i)
+	for (int i = 0; i < pTempScript->GetClassInfo()->m_attackTable.Length(); ++i)
 	{
-		IStandard->base.pIF->pRes->PreCache(pScript->GetClassInfo()->m_attackTable[i], RESOURCETYPE_CSVFILE, 0);
-		TAttackTable* pAttack = TAttackTable::Cache(pScript->GetClassInfo()->m_attackTable[i], pScript, i);
-		TAttackTable::Uncache(pAttack, false);
+		IStandard->base.pIF->pRes->PreCache(pTempScript->GetClassInfo()->m_attackTable[i], RESOURCETYPE_CSVFILE, 0);
+		TAttackTable* pTempAtkTbl = TAttackTable::Cache(pTempScript->GetClassInfo()->m_attackTable[i], pTempScript, i);
+		TAttackTable::Uncache(pTempAtkTbl, false);
 	}
 
-	for (int i = 0; i < pScript->GetClassInfo()->m_dodgeTable.Length(); ++i)
+	for (int i = 0; i < pTempScript->GetClassInfo()->m_dodgeTable.Length(); ++i)
 	{
-		IStandard->base.pIF->pRes->PreCache(pScript->GetClassInfo()->m_dodgeTable[i], RESOURCETYPE_CSVFILE, 0);
-		TDodgeTable* pDodge = TDodgeTable::Cache(pScript->GetClassInfo()->m_dodgeTable[i], pScript, i);
-		TDodgeTable::Uncache(pDodge, false);
+		IStandard->base.pIF->pRes->PreCache(pTempScript->GetClassInfo()->m_dodgeTable[i], RESOURCETYPE_CSVFILE, 0);
+		TDodgeTable* pTempDodgeTbl = TDodgeTable::Cache(pTempScript->GetClassInfo()->m_dodgeTable[i], pTempScript, i);
+		TDodgeTable::Uncache(pTempDodgeTbl, false);
 	}
 
-	static_cast<IWoundManager*>(IWoundManager::GetSingleton())->PreCacheCharacterWounds(pScript);
-	delete pScript; }
+	static_cast<IWoundManager*>(IWoundManager::GetSingleton())->PreCacheCharacterWounds(pTempScript);
+	delete pTempScript; }
 }
 
 
@@ -2729,21 +2729,21 @@ void ICharacter::StreamingCallbackUnload(TResource_Base* pMasterResource, void* 
 	static_cast<TRndModel*>(pBase->m_pData)->ReleaseStreamingInstance();
 	Mem_PopCategory("Stream_CharUnload");
 }
-void ICharacter::RegisterStreamingCharacter() // STUB: SHH 0x1051dbc0 // TFileName stack alignment [ebp-0x8e] vs [ebp-0x90] (StdFileName.h wall).
-{	TResource_Base* pRes = 0;
+void ICharacter::RegisterStreamingCharacter() // FUNCTION: SHH 0x1051dbc0
+{	TResource<TRndModel> pTemplate;
 	TFileName fileName;
 	m_meshSpec.GetResourceLockName(fileName);
-	TFileName fileName2(fileName.GetFile(REMOVE_EXT), LOWERCASE);
-	pRes = IStandard->base.pIF->Res()->GetResource(TIDString(fileName2.GetFile(REMOVE_EXT)), RESOURCETYPE_MODEL);
-	if (pRes && (pRes->m_flags & 0x20))
-		IStandard->base.pIF->pStreamMgr->RegisterInstanceCallback(pRes, this, 0, StreamingCallbackLoad, StreamingCallbackActivate, StreamingCallbackDeactivate, StreamingCallbackUnload);
+	IStandard->base.pIF->pRes->GetResource(pTemplate, fileName.GetFile(REMOVE_EXT), RESOURCETYPE_MODEL);
+
+	if (pTemplate.CanBeStreamed())
+		IStandard->base.pIF->pStreamMgr->RegisterInstanceCallback(pTemplate.m_pResBase, this, 0, StreamingCallbackLoad, StreamingCallbackActivate, StreamingCallbackDeactivate, StreamingCallbackUnload);
 }
 bool ICharacter::InitRequest() // FUNCTION: SHH 0x1051dd20
 {	IStandard->base.pIF->pRes->SuspendStreamGroup(true); physics::SetAllocationMark(5);
 	bool bResult = IObject::InitRequest();
 	physics::ClearAllocationMark(); IStandard->base.pIF->pRes->SuspendStreamGroup(false); return bResult;
 }
-bool ICharacter::Init() // STUB: SHH 0x1051dd70 // every statement matches, but retail declines the two TText::operator= and TRndModel::SetVisible inlines (/Ob1 budget or cap, frame 0x208 vs ours 0x218) and calls 0x1053aae0/0x1053aa80
+bool ICharacter::Init() // STUB: SHH 0x1051dd70 // exact once TXMLDataLoader::XML_Deserialize is inline (XMLDataLoader.hpp:18): its declined site's charge makes retail decline TText::operator= and TRndModel::SetVisible
 {
 	SetManagerFlags(managerFlags);
 	if (TGO::GetPlayer() == this)
