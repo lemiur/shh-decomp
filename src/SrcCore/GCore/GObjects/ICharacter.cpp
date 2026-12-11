@@ -3424,7 +3424,7 @@ void ICharacter::OfferCounterToTarget(const char* key, bool activate, float chan
 
 
 
-void ICharacter::OfferCounterToGroup(const char* key, bool activate, float Radius, bool checkHalfCircle, int coolDownTicks, float chanceToCounterOverride, bool failBlockOnCounterRollFail) // STUB: SHH 0x105205c0 // The second OfferCounter call uses different argument registers.
+void ICharacter::OfferCounterToGroup(const char* key, bool activate, float Radius, bool checkHalfCircle, int coolDownTicks, float chanceToCounterOverride, bool failBlockOnCounterRollFail) // STUB: SHH 0x105205c0 // code-exact except the registers of the second OfferCounter call (line 3460): retail is two register-rotation steps ahead, as if code-free statements stood in the else branch (two `if (0) {}` on line 3459 match; one, `if (0) {} else {}` or `(void)0;` do not; original unknown)
 {
 	if (!IStandard->base.pIF->pDynamicParams->counters)
 		return;
@@ -3564,7 +3564,7 @@ void ICharacter::UpdateLayerRule() // STUB: SHH 0x10520a00 // The final layer-st
 
 
 
-void ICharacter::InformEnteringSequence(const scripting::TSequence* pSequence, int tweenTicks, int skipTicks, int slot) // STUB: SHH 0x10520c20 // 2811/2812 (91.7%): 1-step GPR rotation (eax vs ecx) at +0x9ad after impactSpeed = 1.0f.
+void ICharacter::InformEnteringSequence(const scripting::TSequence* pSequence, int tweenTicks, int skipTicks, int slot) // STUB: SHH 0x10520c20 // 2811/2812 (91.7%): 1-step GPR rotation (eax vs ecx) at +0x9ad after impactSpeed = 1.0f; one `if (0) {}` on line 3626 matches, and the X360 build has a 12-line code-free gap there (3654-3665), so the original likely holds a disabled block whose text is unknown
 {
 	if (IStandard->base.pIF->pStaticParams->logTransitions)
 	{
