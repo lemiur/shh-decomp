@@ -584,8 +584,8 @@ void TGMAnimMesh::HandleStreamingUnload() // FUNCTION: SHH 0x10bef470
 
 #include "GMMeshSpec.h"
 #include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
-void Error(const TErrorString&);
-bool TGMAnimMesh::LoadSkeletonModel(const TGMMeshSpec& spec) // STUB: SHH 0x10bef490 // The inline Error helper is missing from this unit and the resource temporaries still differ.
+inline void Error(const TErrorString& msg) { TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_GLOBAL)); IStandard->base.pError(msg.GetBuffer()); }
+bool TGMAnimMesh::LoadSkeletonModel(const TGMMeshSpec& spec) // FUNCTION: SHH 0x10bef490
 {
 	if (!m_pModel.IsPtrValid())
 	{
@@ -595,18 +595,18 @@ bool TGMAnimMesh::LoadSkeletonModel(const TGMMeshSpec& spec) // STUB: SHH 0x10be
 	if (!m_pSkeletonState)
 	{
 		Mem_PushCategory("Havok_Skeleton", MEMORYGROUP_SCRIPT_ANIMATION);
-		void* pSkelInst = NULL;
+		unsigned int flags = 0; // NOTE: never read; the original keeps the dead store.
 		TFileName fileName;
 		spec.GetResourceLockName(fileName);
 		m_pSkeletonState = new TAnimationAPI::TSkeletonState();
-		pSkelInst = TAnimationAPI::CreateSkeletonInstance(fileName, m_pSkeletonState);
+		void* inst = TAnimationAPI::CreateSkeletonInstance(fileName, m_pSkeletonState);
 		Mem_PopCategory("Havok_Skeleton");
-		if (!pSkelInst)
+		if (!inst)
 		{
-			IStandard->base.pAbort(TErrorString("ERROR => TGMAnimMesh::LoadSkeletonModel: failed to load skeleton model file %s!", fileName.GetFilePath(REMOVE_EXT)).GetBuffer());
+			Abort(TErrorString("ERROR => TGMAnimMesh::LoadSkeletonModel: failed to load skeleton model file %s!", fileName.GetFilePath(REMOVE_EXT)));
 			return false;
 		}
-		m_pSkeletonState->SetInstanceData(pSkelInst);
+		m_pSkeletonState->SetInstanceData(inst);
 	}
 	if (m_pModel.IsResourceValid() && m_pModel->GetBoneData())
 	{
