@@ -123,7 +123,7 @@ template <class T> inline void TXMLPropertyTextStreamReader::XML_ElementList(TXM
 		{
 			const TXMLPropNodeLink* pParent = m_pCurrent;
 			m_pCurrent = pChild;
-			T& item = list.AddAndGet(T());
+			T& item = list.AddAndGet(); // the default argument, as SetLength in the binary reader
 			XML_SerializationDelegate(item, f);
 			m_pCurrent = pParent;
 			++i;
