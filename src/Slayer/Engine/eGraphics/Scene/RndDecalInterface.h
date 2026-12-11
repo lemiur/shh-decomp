@@ -50,8 +50,8 @@ struct TRndDecalInterface
 		{
 		}
 		DecalDataSet(TRndImmGeometry*, TResource<TRndTexture>);
-		void SetGeometry(TRndImmGeometry* geometry);
-		TRndImmGeometry* GetGeometry();
+		void SetGeometry(TRndImmGeometry* geometry) { if (m_pGeometry) m_pGeometry->MarkForDeletion(); m_pGeometry = geometry; }
+		TRndImmGeometry* GetGeometry() { return m_pGeometry; }
 
 
 
@@ -183,6 +183,17 @@ struct TRndDecalInterface
 };
 
 #include "../../../Standard/StdSimple.h"
+
+
+
+
+
+inline void TRndDecalInterface::TDecal::SetHasBeenProcessed() // FUNCTION: SHH 0x1110b5a0
+{
+	ASSERT(!m_Processed);
+	m_Processed = true;
+}
+
 
 inline TRndDecalInterface::DecalDataSet* TRndDecalInterface::TDecal::GetNewDecalDataSet() // FUNCTION: SHH 0x1110b600
 {
