@@ -4513,23 +4513,22 @@ void TConsoleDebugDisplayReaction::DrawDebugInfo(const TRectangle& rcArea, const
 		vOffset.y += vTextExtent.y;
 	}
 }
-void TConsoleDebugInput::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // STUB: SHH 0x10171f40 // Instructions exact; inner-loop local slots swap in pairs (row-loop column/frame, header-loop locals): rename to retail hash order.
+void TConsoleDebugInput::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x10171f40
 {
-
-
-
-
-
-	TVector2 vOffset(0.0f, 0.0f);
-	char buff[256];
-	char buff2[256];
-	unsigned char stream = static_cast<ICharacter*>(TGO::GetPlayer())->inputId;
-
 	static const char* buttonName[] =
 	{
 		"Forward", "Backward", "Left", "Rigt", "Punch", "Kick",
 		"Jump", "Stalk", "Block", "Use", "Reload", NULL,
 	};
+	TVector2 vOffset(0.0f, 0.0f);
+	char buff[256];
+	char buff2[256];
+
+
+
+
+
+	unsigned char stream = static_cast<ICharacter*>(TGO::GetPlayer())->inputId;
 
 
 
@@ -4550,192 +4549,192 @@ void TConsoleDebugInput::DrawDebugInfo(const TRectangle& rcArea, const TVector2&
 
 
 	sprintf(buff, "%-10s", "button");
-	for (int i = 0; i < 30; i++)
+	for (int Count = 0; Count < 30; Count++)
 	{
-		int digit = i % 10;
-		if (digit == 0)
-			digit = i;
-		sprintf(buff2, "%-2d", digit);
+		int Number = Count % 10;
+		if (Number == 0)
+			Number = Count;
+
+		sprintf(buff2, "%-2d", Number);
 		strcat(buff, buff2);
 	}
 	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, buff, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
 
 
-
-
-
-
-
-
-	for (int cmd = 0; buttonName[cmd]; cmd++)
+	for (int i = 0; buttonName[i]; i++)
 	{
 		vOffset.y += vTextExtent.y;
-		int column = 9;
-		bool hasInput = false;
-		sprintf(buff, "%-10s", buttonName[cmd]);
-		const TCommandState& state = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetCommandStateDirect(stream, cmd, true, 0);
-		for (int i = 0; i < MAX_INPUT_FRAMES && i < 30; i++)
+		int c = 9;
+		bool bTriggered = false;
+		sprintf(buff, "%-10s", buttonName[i]);
+
+
+		const TCommandState& CommandState = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetCommandStateDirect(stream, i, true, 0);
+
+		for (int j = 0; j < MAX_INPUT_FRAMES && j < 30; j++)
 		{
-			if (static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetCommandStateDirect(stream, cmd, true, i).m_Info.m_on > 0)
+			if (static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetCommandStateDirect(stream, i, true, j).m_Info.m_on > 0)
 			{
-				buff[++column] = '*';
-				hasInput = true;
+				buff[++c] = '*';
+				bTriggered = true;
 			}
 			else
-				buff[++column] = '.';
+			{
+				buff[++c] = '.';
+			}
 
-			if (i % 5)
-				buff[++column] = ' ';
+			if (j % 5)
+				buff[++c] = ' ';
 			else
-				buff[++column] = '|';
+				buff[++c] = '|';
 		}
-		sprintf(buff + ++column, " %5.2f", state.m_Info.m_value);
-		if (hasInput)
+
+		c++;
+
+		sprintf(buff + c, " %5.2f", CommandState.m_Info.m_value);
+
+
+		if (bTriggered)
 			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, buff, vOffset, TColor(255, 255, 255, 0), DBGALIGN_LEFT);
 		else
 			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, buff, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+
 	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 	vOffset.y += vTextExtent.y;
-	for (int row = 0; row < 4; row++)
+
+
+	for (int LoopIndex = 0; LoopIndex < 4; LoopIndex++)
 	{
-		int firstFrame = row * 15;
+		const int StartIndex = LoopIndex * 15;
+
 		vOffset.y += vTextExtent.y;
-		int column = 9;
+
+		int c = 9;
+
 		MemSet(buff, 0, sizeof(buff));
 		sprintf(buff, "%10s", " ");
-		for (int i = 0; i < 15; i++)
+
+		for (int j = 0; j < 15; j++)
 		{
-			sprintf(buff2, "%4d", i + firstFrame);
+			sprintf(buff2, "%4d", j + StartIndex);
 			strcat(buff, buff2);
 		}
+
 		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, buff, vOffset, TColor(255, 255, 255, 0), DBGALIGN_LEFT);
 
-		int frame = 0;
-		TInputStream::TStickState* pStick = NULL;
-		bool hasInput;
+		int InputTick = 0;
+		TInputStream::TStickState* pStickState = NULL;
+		bool bTriggered;
+		InputTick = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetInputFrame();
+		InputTick -= StartIndex;
+		if (InputTick < 0)
+			InputTick += MAX_INPUT_FRAMES;
 
-		frame = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetInputFrame();
-		frame -= firstFrame;
-		if (frame < 0)
-			frame += MAX_INPUT_FRAMES;
-		pStick = &static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetInputStream(stream)->m_StickStateArray[frame];
+		pStickState = &static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetInputStream(stream)->m_StickStateArray[InputTick];
+
 		vOffset.y += vTextExtent.y;
-		column = 9;
-		hasInput = false;
+
+		c = 9;
+
+		bTriggered = false;
+
+
+
 		sprintf(buff, "%10s", "Speed");
-		for (int i = 0; i < MAX_INPUT_FRAMES && i < 15; i++)
+
+		for (int j = 0; j < MAX_INPUT_FRAMES && j < 15; j++)
 		{
-			const float& angle = pStick->m_StickAngle;
-			const float& speed = pStick->m_StickSpeed;
-			if (speed >= 0.01f)
+			const float& StickAngle = pStickState->m_StickAngle;
+			const float& StickSpeed = pStickState->m_StickSpeed;
+
+			if (StickSpeed >= 0.01f)
 			{
-				hasInput = true;
-				sprintf(buff2, "%4.1f", speed);
+				bTriggered = true;
+				sprintf(buff2, "%4.1f", StickSpeed);
 			}
 			else
+			{
 				sprintf(buff2, "%4.1f", 0.0);
-			int size = StrLen(buff2);
-			if (column + size > 255)
+			}
+
+			int Length = StrLen(buff2);
+			if (c + Length > 255)
 				break;
-			StrCat(buff + column, buff2);
-			column += size;
-			frame--;
-			pStick--;
-			if (frame < 0)
+
+			StrCat(buff + c, buff2);
+			c += Length;
+
+			InputTick--;
+			pStickState--;
+
+			if (InputTick < 0)
 			{
-				frame = MAX_INPUT_FRAMES - 1;
-				pStick = &static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetInputStream(stream)->m_StickStateArray[frame];
+				InputTick = MAX_INPUT_FRAMES - 1;
+				pStickState = &static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetInputStream(stream)->m_StickStateArray[InputTick];
 			}
 		}
-		if (hasInput)
+
+		if (bTriggered)
 			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, buff, vOffset, TColor(255, 255, 255, 0), DBGALIGN_LEFT);
 		else
 			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, buff, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
 
 
-		frame = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetInputFrame();
-		frame -= firstFrame;
-		if (frame < 0)
-			frame += MAX_INPUT_FRAMES;
-		pStick = &static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetInputStream(stream)->m_StickStateArray[frame];
+		InputTick = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetInputFrame();
+		InputTick -= StartIndex;
+		if (InputTick < 0)
+			InputTick += MAX_INPUT_FRAMES;
+
+		pStickState = &static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetInputStream(stream)->m_StickStateArray[InputTick];
+
 		vOffset.y += vTextExtent.y;
-		column = 9;
-		hasInput = false;
+		c = 9;
+		bTriggered = false;
+
+
+
 		sprintf(buff, "%10s", "Angle");
-		for (int i = 0; i < MAX_INPUT_FRAMES && i < 15; i++)
+
+		for (int j = 0; j < MAX_INPUT_FRAMES && j < 15; j++)
 		{
-			const float& angle = pStick->m_StickAngle;
-			const float& speed = pStick->m_StickSpeed;
-			if (speed >= 0.01f)
+			const float& StickAngle = pStickState->m_StickAngle;
+			const float& StickSpeed = pStickState->m_StickSpeed;
+
+			if (StickSpeed >= 0.01f)
 			{
-				hasInput = true;
-				sprintf(buff2, "%4.0f", angle);
+				bTriggered = true;
+				sprintf(buff2, "%4.0f", StickAngle);
 			}
 			else
-				sprintf(buff2, "%4.0f", 0.0);
-			int size = StrLen(buff2);
-			if (column + size > 255)
-				break;
-			StrCat(buff + column, buff2);
-			column += size;
-			frame--;
-			pStick--;
-			if (frame < 0)
 			{
-				frame = MAX_INPUT_FRAMES - 1;
-				pStick = &static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetInputStream(stream)->m_StickStateArray[frame];
+				sprintf(buff2, "%4.0f", 0.0);
+			}
+
+			int Length = StrLen(buff2);
+			if (c + Length > 255)
+				break;
+
+			StrCat(buff + c, buff2);
+			c += Length;
+
+			InputTick--;
+			pStickState--;
+
+			if (InputTick < 0)
+			{
+				InputTick = MAX_INPUT_FRAMES - 1;
+				pStickState = &static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetInputStream(stream)->m_StickStateArray[InputTick];
 			}
 		}
-		if (hasInput)
+
+		if (bTriggered)
 			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, buff, vOffset, TColor(255, 255, 255, 0), DBGALIGN_LEFT);
 		else
 			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, buff, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+
 	}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -4749,15 +4748,10 @@ void TConsoleDebugInput::DrawDebugInfo(const TRectangle& rcArea, const TVector2&
 
 
 	{
-		unsigned int stickTaps = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->StickTaps(
-			IEngine()->pDynamicParams->inputstream, 0.0f, 45.0f, 1, 60, 10, 59, false, false, 0);
-		sprintf(buff, "stick taps: %d", stickTaps);
-		vOffset.y += vTextExtent.y;
-		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, buff, vOffset, TColor(255, 255, 255, 0), DBGALIGN_LEFT);
+		int NumberOfStickTaps = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->StickTaps(IEngine()->pDynamicParams->inputstream, 0.0f, 45.0f, 1, 60, 10, 59, false, false, 0);
 
-		unsigned int punchTaps = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->CommandTaps(
-			IEngine()->pDynamicParams->inputstream, 4, 1, 1, 59, false, 0);
-		sprintf(buff, "punch taps: %d", punchTaps);
+		sprintf(buff, "stick taps: %d", NumberOfStickTaps);
+
 		vOffset.y += vTextExtent.y;
 		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, buff, vOffset, TColor(255, 255, 255, 0), DBGALIGN_LEFT);
 	}
@@ -4770,129 +4764,135 @@ void TConsoleDebugInput::DrawDebugInfo(const TRectangle& rcArea, const TVector2&
 
 
 
+	{
+		int NumberOfPunchTaps = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->CommandTaps(IEngine()->pDynamicParams->inputstream, 4, 1, 1, 59, false, 0);
 
+		sprintf(buff, "punch taps: %d", NumberOfPunchTaps);
 
-
-
-
-
-
-
-
-
-
-
-
+		vOffset.y += vTextExtent.y;
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, buff, vOffset, TColor(255, 255, 255, 0), DBGALIGN_LEFT);
+	}
 
 	vOffset.y += vTextExtent.y;
-	for (int row = 0; row < 1; row++)
+
+
+	for (int LoopIndex = 0; LoopIndex < 1; LoopIndex++)
 	{
-		int firstFrame = row * 15;
+		const int StartIndex = LoopIndex * 15;
+
 		vOffset.y += vTextExtent.y;
-		int column = 9;
+
+		int c = 9;
+
 		MemSet(buff, 0, sizeof(buff));
 		sprintf(buff, "%10s", " ");
-		for (int i = 0; i < 15; i++)
+
+		for (int j = 0; j < 15; j++)
 		{
-			sprintf(buff2, "%4d", i + firstFrame);
+			sprintf(buff2, "%4d", j + StartIndex);
 			strcat(buff, buff2);
 		}
-		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, buff, vOffset, TColor(255, 255, 255, 0), DBGALIGN_LEFT);
-		int frame = 0;
-		bool hasInput;
 
-		frame = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetInputFrame();
-		frame -= firstFrame;
-		if (frame < 0)
-			frame += MAX_INPUT_FRAMES;
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, buff, vOffset, TColor(255, 255, 255, 0), DBGALIGN_LEFT);
+
+		int InputTick = 0;
+		bool bTriggered;
+		InputTick = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetInputFrame();
+		InputTick -= StartIndex;
+		if (InputTick < 0)
+			InputTick += MAX_INPUT_FRAMES;
+
 		vOffset.y += vTextExtent.y;
-		column = 9;
-		hasInput = false;
+
+		c = 9;
+
+		bTriggered = false;
+
+
+
 		sprintf(buff, "%10s", "Camera X");
-		for (int i = 0; i < MAX_INPUT_FRAMES && i < 15; i++)
+
+		for (int j = 0; j < MAX_INPUT_FRAMES && j < 15; j++)
 		{
-			const TCommandState& state = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetCommandState(stream, 19, true, frame);
-			if (MAbs(state.m_Info.m_value) >= 0.01f)
+			const TCommandState& CameraStickX = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetCommandState(stream, 19, true, InputTick);
+
+			if (MAbs(CameraStickX.m_Info.m_value) >= 0.01f)
 			{
-				hasInput = true;
-				sprintf(buff2, "%5.2f", state.m_Info.m_value);
+				bTriggered = true;
+				sprintf(buff2, "%5.2f", CameraStickX.m_Info.m_value);
 			}
 			else
+			{
 				sprintf(buff2, "%5.2f", 0.0);
-			int size = StrLen(buff2);
-			if (column + size > 255)
+			}
+
+			int Length = StrLen(buff2);
+			if (c + Length > 255)
 				break;
-			StrCat(buff + column, buff2);
-			column += size;
-			frame--;
-			if (frame < 0)
-				frame = MAX_INPUT_FRAMES - 1;
+
+			StrCat(buff + c, buff2);
+			c += Length;
+
+			InputTick--;
+
+			if (InputTick < 0)
+				InputTick = MAX_INPUT_FRAMES - 1;
 		}
-		if (hasInput)
+
+		if (bTriggered)
 			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, buff, vOffset, TColor(255, 255, 255, 0), DBGALIGN_LEFT);
 		else
 			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, buff, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
 
 
-		frame = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetInputFrame();
-		frame -= firstFrame;
-		if (frame < 0)
-			frame += MAX_INPUT_FRAMES;
+		InputTick = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetInputFrame();
+		InputTick -= StartIndex;
+		if (InputTick < 0)
+			InputTick += MAX_INPUT_FRAMES;
+
 		vOffset.y += vTextExtent.y;
-		column = 9;
-		hasInput = false;
+		c = 9;
+		bTriggered = false;
+
+
+
 		sprintf(buff, "%10s", "Camera Y");
-		for (int i = 0; i < MAX_INPUT_FRAMES && i < 15; i++)
+
+		for (int j = 0; j < MAX_INPUT_FRAMES && j < 15; j++)
 		{
-			const TCommandState& state = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetCommandState(stream, 20, true, frame);
-			if (MAbs(state.m_Info.m_value) >= 0.01f)
+			const TCommandState& CameraStickY = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetCommandState(stream, 20, true, InputTick);
+
+			if (MAbs(CameraStickY.m_Info.m_value) >= 0.01f)
 			{
-				hasInput = true;
-				sprintf(buff2, "%5.2f", state.m_Info.m_value);
+				bTriggered = true;
+				sprintf(buff2, "%5.2f", CameraStickY.m_Info.m_value);
 			}
 			else
+			{
 				sprintf(buff2, "%5.2f", 0.0);
-			int size = StrLen(buff2);
-			if (column + size > 255)
+			}
+
+			int Length = StrLen(buff2);
+			if (c + Length > 255)
 				break;
-			StrCat(buff + column, buff2);
-			column += size;
-			frame--;
-			if (frame < 0)
-				frame = MAX_INPUT_FRAMES - 1;
+
+			StrCat(buff + c, buff2);
+			c += Length;
+
+			InputTick--;
+
+			if (InputTick < 0)
+				InputTick = MAX_INPUT_FRAMES - 1;
 		}
-		if (hasInput)
+
+		if (bTriggered)
 			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, buff, vOffset, TColor(255, 255, 255, 0), DBGALIGN_LEFT);
 		else
 			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, buff, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
 	}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 }
+
 
 
 void TConsoleDebugDisplayMusic::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x10173580

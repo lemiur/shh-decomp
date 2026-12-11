@@ -10,13 +10,13 @@ enum TRndPixelFormat;
 struct TArchive;
 struct TArchiveReadFile;
 struct TFileName;
-struct TRectangle;
+struct TRectangle; struct TRndAtlas; struct TRndAtlasCache;
 enum
 {
 	RND_TEXTUREUSAGE_TEXTURE = 0x1,
 	RND_TEXTUREUSAGE_RENDERTARGET = 0x2, RND_TEXTUREUSAGE_COLORBUFFER = 0x2,
 	RND_TEXTUREUSAGE_DEPTHBUFFER = 0x4,
-	RND_TEXTUREUSAGE_DISCARD = 0x200,
+	RND_TEXTUREUSAGE_DISCARD = 0x200, RND_TEXTUREUSAGE_ASSIGNEDTOATLAS = 0x800,
 	RND_TEXTUREUSAGE_DATABLOCKEXTERNALLYALLOCATED = 0x04000000
 };
 
@@ -82,7 +82,7 @@ struct TRndTexture
 	static void RawCopyTextureToVolumeSlice(const TRndTexture* pSourceTexture, TRndTexture* pDestTexture, unsigned short slice); void SaveToFilename(const char* filename); void SaveToTGA(const char* filename); void SaveCubemapToDisk(const char* filename, const char* extension); unsigned short IsRenderTarget() const { return (unsigned short)(m_flags & 6); } const TRndTexture_PlatformSpecific& GetPlatformSpecific() const { return m_platformSpecific; } const char* GetName() const { return m_pName; }
 private:
 	friend struct TRndPlatformDriver; friend struct TRndDriver; friend struct TRndFrameBuffer; friend struct TRndMoviePlayerPlatformSpecificData; friend struct TRndReflectionAgent; friend struct TRndVFX; friend struct TRndVFXCinemaFilters; friend struct TRndDeviceManager; friend struct TRndDisplayManager; friend struct TFXMeshInstance;
-	friend struct TRndShadowMapAgent; friend struct TRndMaterial_BRDF; friend struct TRndMaterial; friend struct TRndMaterial_NormalMap; friend struct TRndMaterial_DualNormalMap; friend struct TRndMaterial_DualTexturedNormalMap; friend struct TRndMaterial_TripleTexturedNormalMap; friend struct TRndMaterial_DualTexturedNormalMapWithBlendTexture; friend struct TRndMaterial_UVsOpacityNormalMap; friend struct TRndMaterial_NormalMapWithBRDF; friend struct TRndMaterial_Skin; friend struct TRndMaterial_ReflCubeNormalMap; friend struct TRndMaterial_DualTexturedReflCubeNormalMap; friend struct TRndMaterial_ReflCubeNormalMapWithBRDF; friend struct TRndMaterial_NormalMapWithDualBRDF; friend struct TRndMaterial_Specular; friend struct TRndMaterial_LerpNormalMapWithBRDF; friend struct TRndMaterial_LerpNormalMap; friend struct TRndMaterial_LerpMaskNormalMap; friend struct TRndMaterial_LerpMaskBRDF; friend struct TRndMaterial_LerpMaskNormalMapWithBRDF; friend struct TRndMaterial_LerpMaskSkin; friend struct TRndMaterial_DualRibbonNormalMapWithBRDF; friend struct TRndMaterial_DisplacedNormalMap;
+	friend struct TRndShadowMapAgent; friend struct TRndMaterial_BRDF; friend struct TRndMaterial; friend struct TRndMaterial_NormalMap; friend struct TRndMaterial_DualNormalMap; friend struct TRndMaterial_DualTexturedNormalMap; friend struct TRndMaterial_TripleTexturedNormalMap; friend struct TRndMaterial_DualTexturedNormalMapWithBlendTexture; friend struct TRndMaterial_UVsOpacityNormalMap; friend struct TRndMaterial_NormalMapWithBRDF; friend struct TRndMaterial_Skin; friend struct TRndMaterial_ReflCubeNormalMap; friend struct TRndMaterial_DualTexturedReflCubeNormalMap; friend struct TRndMaterial_ReflCubeNormalMapWithBRDF; friend struct TRndMaterial_NormalMapWithDualBRDF; friend struct TRndMaterial_Specular; friend struct TRndMaterial_LerpNormalMapWithBRDF; friend struct TRndMaterial_LerpNormalMap; friend struct TRndMaterial_LerpMaskNormalMap; friend struct TRndMaterial_LerpMaskBRDF; friend struct TRndMaterial_LerpMaskNormalMapWithBRDF; friend struct TRndMaterial_LerpMaskSkin; friend struct TRndMaterial_DualRibbonNormalMapWithBRDF; friend struct TRndMaterial_DisplacedNormalMap; friend void RenderTextureToColorAtlas(bool bAllocateFromAtlas, TArray<TRndAtlasCache>& atlasCache, TRndAtlas& projAtlas, TResource<TRndTexture>& pProjTexture, bool bAllocateFromTop);
 	char m_pName[32];
 	unsigned int m_flags;
 	unsigned short m_width;
