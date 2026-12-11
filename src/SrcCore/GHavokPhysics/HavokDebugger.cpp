@@ -702,7 +702,7 @@ void TConsoleDebugDisplayHavokPerf::Hide() // FUNCTION: SHH 0x10f8a0a0
 
 void PrintMonitors(hkMonitorStreamAnalyzer::Node* node, int depth, hkMonitorStreamAnalyzer::Node* activeNode, TVector2& offset, const TRectangle& rect, const TVector2& textExtent, void* hDbgWnd);
 
-void TConsoleDebugDisplayHavokPerf::DrawDebugInfo(const TRectangle& rect, const TVector2& textExtent) // STUB: SHH 0x10f8a0b0 // The monitor string and statistics-tree helper lifetimes differ.
+void TConsoleDebugDisplayHavokPerf::DrawDebugInfo(const TRectangle& rect, const TVector2& textExtent) // FUNCTION: SHH 0x10f8a0b0
 {
 	hkMonitorStreamFrameInfo frameInfo;
 	frameInfo.m_indexOfTimer0 = 0;
@@ -879,7 +879,7 @@ void hkVector4::sub4(const hkVector4& a) // FUNCTION: SHH 0x10f8b500
 
 class hkProcessContext;
 
-hkString::hkString(const char* s) // FUNCTION: SHH 0x10f8b950
+inline hkString::hkString(const char* s) // FUNCTION: SHH 0x10f8b950
 {
 	if (s)
 	{
@@ -893,7 +893,7 @@ hkString::hkString(const char* s) // FUNCTION: SHH 0x10f8b950
 	}
 }
 
-hkString::~hkString() // FUNCTION: SHH 0x10f8ba40
+inline hkString::~hkString() // FUNCTION: SHH 0x10f8ba40
 {
 }
 
@@ -918,7 +918,7 @@ template void hkArray<hkVector4>::releaseMemory();
 // FUNCTION: SHH 0x10f8c870 ?releaseMemory@?$hkArray@PAVhkProcessContext@@@@IAEXXZ
 template void hkArray<hkProcessContext*>::releaseMemory();
 
-hkString::hkString(const hkString& other) // FUNCTION: SHH 0x10f8c630
+inline hkString::hkString(const hkString& other) // FUNCTION: SHH 0x10f8c630
 {
 	m_string.setSize(other.m_string.getSize());
 	memCpy(m_string.begin(), other.m_string.begin(), other.m_string.getSize());
@@ -930,3 +930,10 @@ template hkArray<hkString>::~hkArray();
 template void hkArray<hkString>::releaseMemory();
 // FUNCTION: SHH 0x10f8d1c0 ?swap@?$hkArray@VhkString@@@@QAEXAAV1@@Z
 template void hkArray<hkString>::swap(hkArray<hkString>&);
+// FUNCTION: SHH 0x10f8ba60 ??_GNode@hkMonitorStreamAnalyzer@@QAEPAXI@Z
+// FUNCTION: SHH 0x10f8c740 ??_GhkString@@QAEPAXI@Z
+// FUNCTION: SHH 0x10f8c620 ??3hkString@@SAXPAX0@Z
+// FUNCTION: SHH 0x10f8c460 ??1?$hkObjectArray@VhkString@@@@QAE@XZ
+// FUNCTION: SHH 0x10f8cb50 ?reserve@?$hkObjectArray@VhkString@@@@QAEXH@Z
+// FUNCTION: SHH 0x10f8d020 ?swap@?$hkObjectArray@VhkString@@@@QAEXAAV1@@Z
+// STUB: SHH 0x10f8c500 ?pushBack@?$hkObjectArray@VhkString@@@@QAEXABVhkString@@@Z // every instruction matches; retail's frame is 4 bytes larger (0x88 vs 0x84)
