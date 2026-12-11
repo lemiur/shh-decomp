@@ -507,7 +507,7 @@ int TIgnoreList::Length() const // FUNCTION: SHH 0x1021f440
 
 
 
-inline TInstRenderDataCollisionBoundHandler::TInstRenderDataCollisionBoundHandler(TCollisionBound* pCollisionBound) // STUB: SHH 0x1021ff90
+inline TInstRenderDataCollisionBoundHandler::TInstRenderDataCollisionBoundHandler(TCollisionBound* pCollisionBound) // FUNCTION: SHH 0x1021ff90
 	: m_pCollisionBound(pCollisionBound)
 {
 	switch (m_pCollisionBound->m_type)
@@ -540,12 +540,12 @@ inline TInstRenderDataCollisionBoundHandler::TInstRenderDataCollisionBoundHandle
 		break;
 	case TCollisionBound::CB_BOX:
 		{
-			TInstRenderDataBox* pBox = new TInstRenderDataBox(TVector(m_pCollisionBound->m_length, m_pCollisionBound->m_height, m_pCollisionBound->m_width), false, TVector(0.0f, 0.0f, 0.0f));
-			pBox->originaAtBase = true;
+			TInstRenderDataBox* pBox = new TInstRenderDataBox(TVector(m_pCollisionBound->m_length, m_pCollisionBound->m_height, m_pCollisionBound->m_width), true, TVector(0.0f, m_pCollisionBound->m_height * 0.5f, 0.0f));
+			pBox->originaAtBase = false; // R36: the constructor sets a base origin that the half-height offset replaces
 			pBox->m_nFilter = RENDER_BOUND;
 			m_aInstRenderDataArray.Add(pBox);
 
-			TInstHandleDataPosition* pHandleLength = new TInstHandleDataPosition(TVector((float)(m_pCollisionBound->m_length * 0.5), 0.0f, 0.0f));
+			TInstHandleDataPosition* pHandleLength = new TInstHandleDataPosition(TVector(m_pCollisionBound->m_length * 0.5f, 0.0f, 0.0f));
 			pHandleLength->m_nHandleAxis = 1;
 			m_aInstHandleDataArray.Add(pHandleLength);
 
@@ -553,7 +553,7 @@ inline TInstRenderDataCollisionBoundHandler::TInstRenderDataCollisionBoundHandle
 			pHandleHeight->m_nHandleAxis = 2;
 			m_aInstHandleDataArray.Add(pHandleHeight);
 
-			TInstHandleDataPosition* pHandleWidth = new TInstHandleDataPosition(TVector(0.0f, 0.0f, (float)(m_pCollisionBound->m_width * 0.5)));
+			TInstHandleDataPosition* pHandleWidth = new TInstHandleDataPosition(TVector(0.0f, 0.0f, m_pCollisionBound->m_width * 0.5f));
 			pHandleWidth->m_nHandleAxis = 4;
 			m_aInstHandleDataArray.Add(pHandleWidth);
 		}

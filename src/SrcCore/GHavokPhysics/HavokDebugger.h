@@ -75,7 +75,7 @@ class hkStructureLayout
 {
 public:
 	struct LayoutRules { unsigned char m_bytesInPointer; unsigned char m_littleEndian; unsigned char m_reusePaddingOptimization; unsigned char m_emptyBaseClassOptimization; }; static const LayoutRules Xbox360LayoutRules; static const LayoutRules GccPs3LayoutRules;
-	hkStructureLayout(); hkStructureLayout(const LayoutRules& rules); LayoutRules m_rules; };
+	static const LayoutRules MsvcWin32LayoutRules; hkStructureLayout(); hkStructureLayout(const LayoutRules& rules); LayoutRules m_rules; };
 
 class hkpHavokSnapshot
 {
@@ -83,9 +83,33 @@ public:
 	static hkBool __cdecl save(const hkpWorld* world, hkStreamWriter* stream, hkBool binary, const hkStructureLayout::LayoutRules* rules = 0, bool saveAsTagfile = false);
 };
 
+class hkClassEnum;
+struct hkVariant;
+
+class hkStringMapBase
+{
+public:
+	hkStringMapBase();
+	~hkStringMapBase();
+
+protected:
+	unsigned long* m_elem;
+	int m_numElems;
+	int m_hashMod;
+};
+
+template <class Value>
+class hkStringMap
+{
+protected:
+	hkStringMapBase m_map;
+};
+
 class hkPackfileWriter : public hkReferencedObject
 {
 public:
+	HK_DECLARE_CLASS_ALLOCATOR(HK_MEMORY_CLASS_SERIALIZE);
+
 	struct Options
 	{
 		Options() : m_userTag(0), m_writeMetaInfo(true), m_contentsVersion(0) {}
@@ -95,8 +119,36 @@ public:
 		const char* m_contentsVersion;
 	};
 	class AddObjectListener;
+
+	hkPackfileWriter();
+	virtual ~hkPackfileWriter();
+	virtual void setContentsWithRegistry(const void* pointerToTopLevelObject, const hkClass& theClass, const hkVtableClassRegistry* classRegistry, AddObjectListener* addListener = 0);
 	virtual void setContents(const void* pointerToTopLevelObject, const hkClass& theClass, AddObjectListener* addListener = 0);
-	unsigned char m_pad[0xa0];
+	virtual void addImport(const void* address, const char* name);
+	virtual void addExport(const void* address, const char* name);
+	virtual hkResult save(hkStreamWriter* stream, const Options& options) = 0;
+	virtual void addSection(const char* tag);
+	virtual void setSectionForPointer(const void* address, const char* tag);
+	virtual void setSectionForClass(const hkClass& klass, const char* tag);
+
+protected:
+	struct PendingWrite;
+	hkArray<PendingWrite> m_pendingWrites;
+	hkPointerMap<const void*, int> m_knownObjects;
+	hkPointerMap<const void*, const char*> m_imports;
+	hkPointerMap<const void*, const char*> m_exports;
+	hkStringMap<const hkClass*> m_knownClasses;
+	hkStringMap<const hkClassEnum*> m_knownEnums;
+	hkPointerMap<const void*, const void*> m_replacements;
+	hkArray<char*> m_knownSections;
+	hkStringMap<int> m_sectionTagToIndex;
+	hkArray<hkVariant> m_objectsWithUnregisteredClass;
+	int m_contentsPtrPWIndex;
+	int m_contentsClassPWIndex;
+	int m_numDataInstances;
+	int m_numClassInstances;
+	hkPointerMap<const void*, unsigned int> m_sectionOverrideByPointer;
+	hkStringMap<unsigned int> m_sectionOverrideByType;
 };
 
 class hkBinaryPackfileWriter : public hkPackfileWriter

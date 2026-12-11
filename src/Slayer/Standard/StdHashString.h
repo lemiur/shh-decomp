@@ -625,7 +625,7 @@ inline void THashString<T, N>::OnMapUnload()
 }
 
 template<class T, int N>
-THashString<T, N>::THashString(bool copyStrings, int preallocate)
+inline THashString<T, N>::THashString(bool copyStrings, int preallocate)
 {
 	m_iSize = N;
 	m_copyStrings = copyStrings;

@@ -35,14 +35,14 @@ static const char* s_errorMessages[] = { "Couldn't find effect name" };
 
 
 
-void TScriptFX::GetReactionMatrix(TMatrix4& wmOut, const TScriptFX::TCollisionInfo& info) // STUB: SHH 0x105d00c0 // The zero-test branches and vector return temporaries differ from retail.
+void TScriptFX::GetReactionMatrix(TMatrix4& wmOut, const TScriptFX::TCollisionInfo& info) // STUB: SHH 0x105d00c0 // Code-exact once StdMathVector.h has the inline Cross (X360 stdmathvector.h:250) and lines 43 and 45 call Cross(wmOut.ry, TGO::RandNormal()) and Cross(wmOut.rz, wmOut.ry).
 {
-	if (!info.collisionNormal.IsZero())
+	if (info.collisionNormal.IsNonZero())
 	{
 		wmOut.ry = info.collisionNormal;
-		do { const TVector& randomNormal = TGO::RandNormal(); const TVector cross = wmOut.ry % randomNormal; wmOut.rz = cross; } while (wmOut.rz.IsZero());
+		while ((wmOut.rz = wmOut.ry % TGO::RandNormal()).IsZero());
 		wmOut.rz.Normalize();
-		const TVector right = wmOut.rz % wmOut.ry; wmOut.rx = right;
+		wmOut.rx = wmOut.rz % wmOut.ry;
 	}
 
 	wmOut.rl = info.contactPoint;

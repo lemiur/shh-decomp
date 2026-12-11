@@ -114,7 +114,7 @@ void TAIWMFact::MarkForDeletion() // FUNCTION: SHH 0x10619e90
 
 
 
-bool TAIWMFact::MatchesQuery(const TAIWMFact& factQuery) // STUB: SHH 0x10619eb0
+bool TAIWMFact::MatchesQuery(const TAIWMFact& factQuery) // STUB: SHH 0x10619eb0 // Equal but for the Position and Direction tests: retail calls TVector::operator!= there (/Ob1 budget), ours expands it.
 {
 
 

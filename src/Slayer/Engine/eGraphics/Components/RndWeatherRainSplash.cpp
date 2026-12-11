@@ -11,9 +11,9 @@
 #include "../Geometry/rndModel.h"
 #include "../../../Standard/StdRandom.h"
 enum { MAX_SPLASH_PARTICLES = 1700 };
-static TSplashParticle* s_pSplashParticles[MAX_SPLASH_PARTICLES];
+static unsigned short s_FreeParticleIndices[MAX_SPLASH_PARTICLES];
+static TSplashParticle* s_SplashParticlePool[MAX_SPLASH_PARTICLES];
 static TSplashParticleSystem* s_pSplashParticleSystem;
-
 #include <math.h>
 
 
@@ -63,9 +63,9 @@ TSplashParticleSystem::TSplashParticleSystem(const unsigned short availableParti
 	SystemRenderFunc = TPointSpriteParticle::RenderParticles;
 	SystemRenderFunc = TSplashParticle::RenderParticles;
 }
-
-
-
+static TVectorP s_SplashPointsArray[MAX_SPLASH_PARTICLES];
+static TVector4 s_gridArea;
+static TVector4 s_prevGridArea;
 
 void TSplashParticleSystem::Reset() // FUNCTION: SHH 0x11184ef0
 {
@@ -145,12 +145,6 @@ void TSplashParticle::RenderParticles(TSimpleParticleMaterial* pMaterial, TRndCa
 	pMaterial->m_pRenderable->AddToRenderList(pMaterial->m_renderList, -1);
 }
 
-
-
-
-
-
-
 TRndRainSplash::TRndRainSplash() // FUNCTION: SHH 0x11185330
 {
 	m_texHandle.m_pResBase = TResource<TRndTexture>().GetResourceBase();
@@ -169,8 +163,6 @@ TRndRainSplash::TRndRainSplash() // FUNCTION: SHH 0x11185330
 
 }
 
-
-
 TRndRainSplash::~TRndRainSplash() // FUNCTION: SHH 0x11185490
 {
 	Release();
@@ -188,8 +180,6 @@ void TRndRainSplash::Release() // FUNCTION: SHH 0x11185530
 		m_texHandle.m_pResBase = TResource<TRndTexture>().GetResourceBase();
 	}
 	m_rainSplashBiasModels.Purge();
-
-
 
 }
 
@@ -221,7 +211,7 @@ void TRndRainSplash::OnMapLoad() // FUNCTION: SHH 0x11185690
 		if (pParticle)
 		{
 			float lifetime = GetRandomLifetime();
-			s_pSplashParticles[i] = pParticle;
+			s_SplashParticlePool[i] = pParticle;
 			pParticle->m_vRecipTotalLife = 1.0 / lifetime;
 			pParticle->m_vLifeLeft = lifetime;
 			pParticle->m_vPosition.x = -99999.0f;
@@ -250,37 +240,6 @@ bool TRndRainSplash::Init() // FUNCTION: SHH 0x11185900
 	m_rainSplashBiasModels.SetDivisor(SPLASH_BIAS_BUCKETS);
 	return true;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 
@@ -296,7 +255,7 @@ void TRndRainSplash::TurnOff() // FUNCTION: SHH 0x111859f0
 		if (pParticle)
 		{
 			float lifetime = GetRandomLifetime();
-			s_pSplashParticles[i] = pParticle;
+			s_SplashParticlePool[i] = pParticle;
 			pParticle->m_vRecipTotalLife = 1.0 / lifetime;
 			pParticle->m_vLifeLeft = lifetime;
 			pParticle->m_vPosition.x = -99999.0f;
@@ -312,15 +271,7 @@ void TRndRainSplash::TurnOff() // FUNCTION: SHH 0x111859f0
 	}
 	m_rainSplashBiasModels.Clear();
 
-
-
-
-
-
-
 }
-
-
 
 bool TRndRainSplash::ShouldWeSpawn() const // FUNCTION: SHH 0x11185b90
 {
@@ -343,8 +294,6 @@ float TRndRainSplash::GetRandomLifetime() const // FUNCTION: SHH 0x11185c90
 {
 	return TRndWeatherManager::RandInRange(m_rainSplashLifeSpanMin, m_rainSplashLifeSpanMax);
 }
-
-
 
 static inline unsigned int GetKeyFromPointer(const void* ptr)
 {
@@ -374,13 +323,13 @@ void TRndRainSplash::RemoveRainSplashBiasModel(TRndModel* pModel) // FUNCTION: S
 }
 
 
-bool TRndRainSplash::GetModelBiasedSpawnPoint(float& dx, float& dz) // STUB: SHH 0x11185d60 // Bound-sphere accessor expansion and sampling temporaries still differ.
+bool TRndRainSplash::GetModelBiasedSpawnPoint(float& dx, float& dz) // STUB: SHH 0x11185d60 // Code-exact except /Ob1 budget: retail expands the iterator constructor inside begin(); ours calls it (starved by the GetCenter expansions).
 {
 	if (!m_rainSplashBiasModels.Length())
 		return false;
 
 	int indexOfModel = TRandom::RandInt(m_rainSplashBiasModels.Length() - 1);
-	THash<TRndModel*>::iterator iter(&m_rainSplashBiasModels);
+	THash<TRndModel*>::iterator iter = m_rainSplashBiasModels.begin();
 	for (int i = 0; i < indexOfModel; ++i)
 		++iter;
 
@@ -407,156 +356,139 @@ bool TRndRainSplash::GetModelBiasedSpawnPoint(float& dx, float& dz) // STUB: SHH
 
 	return true;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
-
-
-bool TRndRainSplash::Tick(const TMatrix4& cameraMatrix, float elapsedTime) // STUB: SHH 0x11186530 // Weather tick still needs the driving state, spawn sampling, collision and particle scheduling.
+bool TRndRainSplash::Tick(const TMatrix4& cameraMatrix, float elapsedTime) // FUNCTION: SHH 0x11186530
 {
-	return false;
 
+	if (!m_texHandle.IsPtrValid() || !m_pParticleMaterial)
+		return false;
 
 
+	m_vCameraMatrix = &cameraMatrix;
 
 
+	m_pParticleMaterial->Enable(true);
 
+	float gridRadiusW = 500.0f;
+	float gridRadiusH = gridRadiusW;
+	TVector2 center(cameraMatrix.rl.x, cameraMatrix.rl.z);
 
 
 
+	float minX = center.x - gridRadiusW;
+	float minZ = center.y - gridRadiusH;
+	float maxX = center.x + gridRadiusW;
+	float maxZ = center.y + gridRadiusH;
 
 
+	s_prevGridArea = s_gridArea;
 
 
+	s_gridArea.x = minX;
+	s_gridArea.y = minZ;
+	s_gridArea.z = maxX;
+	s_gridArea.w = maxZ;
 
 
+	m_pOcclusionHint->SetGridCenter(cameraMatrix.rl);
+	m_pOcclusionHint->SetBlockableFlags(m_bBlockableByGeometry ? 0xd : 0);
 
 
+	unsigned int numFree = 0;
+	for (unsigned short i = 0; i < MAX_SPLASH_PARTICLES; ++i)
+	{
 
+		if (!s_SplashParticlePool[i] || s_SplashParticlePool[i]->m_vLifeLeft < 0.0f)
+		{
 
+			s_FreeParticleIndices[numFree++] = i;
+		}
+	}
 
 
 
 
 
+	for (unsigned int i = 0; i < numFree; ++i)
+	{
 
+		unsigned int freeParticleIndex = s_FreeParticleIndices[i];
 
 
+		TVectorP* pPoint = &s_SplashPointsArray[freeParticleIndex];
 
+		float spawnX = TRndWeatherManager::RandInRange(minX, maxX);
+		float spawnY = 0.0f;
+		float spawnZ = TRndWeatherManager::RandInRange(minZ, maxZ);
 
 
+		float randFloat = TRndWeatherManager::RandInRange(0.0f, 1.0f);
+		if (randFloat <= m_rainSplashSpawningCharacterBias)
+		{
+			GetModelBiasedSpawnPoint(spawnX, spawnZ);
+		}
 
 
+		pPoint->x = spawnX;
+		pPoint->y = spawnY;
+		pPoint->z = spawnZ;
+	}
 
 
 
+	for (unsigned int i = 0; i < numFree; ++i)
+	{
 
+		if (!ShouldWeSpawn())
+			continue;
 
 
+		TSplashParticle* simpleParticle = static_cast<TSplashParticle*>(m_pParticleMaterial->SpawnNewParticle());
+		if (!simpleParticle)
+		{
 
+			ASSERTMSG(FALSE, "We should have had some free particles here!");
+			break;
+		}
 
 
+		unsigned int freeParticleIndex = s_FreeParticleIndices[i];
 
 
+		s_SplashParticlePool[freeParticleIndex] = simpleParticle;
 
 
 
 
+		float totalLife = GetRandomLifetime();
 
 
+		simpleParticle->m_vRecipTotalLife = 1.0 / totalLife;
+		simpleParticle->m_vLifeLeft = totalLife;
+		simpleParticle->m_vPosition = s_SplashPointsArray[freeParticleIndex];
+		simpleParticle->m_vPosition.y += 1.0f;
 
 
+		float dist = sqrtf((simpleParticle->m_vPosition.x - m_vCameraMatrix->rl.x) * (simpleParticle->m_vPosition.x - m_vCameraMatrix->rl.x) + (simpleParticle->m_vPosition.z - m_vCameraMatrix->rl.z) * (simpleParticle->m_vPosition.z - m_vCameraMatrix->rl.z));
 
+		if (dist < 300.0f)
+			dist = 1.0f;
+		else
+		{
+			dist = 1.0f - (dist - 300.0f) / 200.0f;
 
+			if (dist < 0.0f)
+				dist = 0.0f;
+		}
 
 
+		simpleParticle->m_vColorStart.Set(static_cast<unsigned char>(dist * m_rainSplashOpacity), 160, 160, 160);
+		simpleParticle->m_vColorEnd.Set(0, 160, 160, 160);
+		simpleParticle->m_vSizeEnd = TRndWeatherManager::RandInRange(m_rainSplashSizeEndMin, m_rainSplashSizeEndMax);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
 }
 
 

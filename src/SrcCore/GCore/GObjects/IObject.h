@@ -157,7 +157,7 @@ public:
 protected:
 	int m_DEBUG_TriggerFilter; /* +0x16C */
 private:
-	friend struct TManager_Object;
+	friend struct TManager_Object; friend struct physics::TObjectInterface;
 	IInstancePtr<IObject> m_pParent; /* +0x170 */
 	TArray<IInstancePtr<IObject> > m_dChildren; /* +0x174 */
 	TMatrix4* m_pMatrixRelativeToParent; /* +0x194 */
