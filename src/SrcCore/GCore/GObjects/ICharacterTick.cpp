@@ -540,7 +540,7 @@ void ICharacter::TickGrowingBounds(float elapsed) // FUNCTION: SHH 0x10580320
 
 
 
-void ICharacter::Tick(const TGTickParams& params) // STUB: SHH 0x105807f0 // Code-exact except one register rotation from line 659 to 670: retail has a code-free statement (a disabled block; `if (0) {}` on line 658 reproduces it) after TickScript.
+void ICharacter::Tick(const TGTickParams& params) // FUNCTION: SHH 0x105807f0 // MATCH-PENDING: R17, one code-free statement (line 658) at X360 _d lines 647-658 (no code there; owner ruling 2026-12-11)
 {
 	TScopeTimer st_ICharacterTick(__FILE__, __LINE__, "ICharacterTick");
 
@@ -655,7 +655,7 @@ void ICharacter::Tick(const TGTickParams& params) // STUB: SHH 0x105807f0 // Cod
 
 
 
-
+	if (0) {}
 	if (Mtx_GetPosition().y < -25000.0f)
 	{
 		Warning(WARNING_Programming, TString("Character %s of type %s, mesh %s, id %d seems to have fallen outside the world!", m_instanceName.ToString().GetBufPtr(), GetScriptName(), m_meshSpec.m_file.GetFile(REMOVE_EXT), id));

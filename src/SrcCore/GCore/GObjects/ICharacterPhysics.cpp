@@ -865,7 +865,7 @@ bool ICharacter::Phys_GetAABB(TBoundBox& bound) const // FUNCTION: SHH 0x1056980
 }
 
 
-void ICharacter::Event_WallSplat(const TEventParams_Bump& params, TEventOutput_Bump& output, float distanceToWall) // STUB: SHH 0x10569820 // X360 _d names and statics; code-free statement wall: retail declines PointOnPlane at 902, which six `if (0) {}` (code-free IL) in the X360 905-914 gap reproduce byte for byte; owner ruling pending
+void ICharacter::Event_WallSplat(const TEventParams_Bump& params, TEventOutput_Bump& output, float distanceToWall) // FUNCTION: SHH 0x10569820 // MATCH-PENDING: R17, six code-free statements (lines 907-912) at X360 _d lines 905-914 (no code there; owner ruling 2026-12-11)
 {
 
 
@@ -904,12 +904,12 @@ void ICharacter::Event_WallSplat(const TEventParams_Bump& params, TEventOutput_B
 
 
 
-
-
-
-
-
-
+		if (0) {}
+		if (0) {}
+		if (0) {}
+		if (0) {}
+		if (0) {}
+		if (0) {}
 		TVector wallUp(0.0f, 1.0f, 0.0f);
 
 		TVector wallRight = params.m_normal % wallUp;
