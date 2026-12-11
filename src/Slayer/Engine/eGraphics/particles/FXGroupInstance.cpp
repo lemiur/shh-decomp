@@ -292,189 +292,189 @@ bool TFXGroupInstance::SetupMatrixSeries() // FUNCTION: SHH 0x10fef0e0
 }
 
 
-void TFXGroupInstance::RenderSetup(bool bDrawBoundSphere, const TMatrix4& tmCamera, const TMatrix4& tmObject, bool bRenderParticleAxis, float fParticleAxisSize) // STUB: SHH 0x10fef140 // The inlined vector, matrix and render-list helpers still produce different code.
+void TFXGroupInstance::RenderSetup(bool bDrawBoundSphere, const TMatrix4& tmCamera, const TMatrix4& tmObject, bool bRenderParticleAxis, float fParticleAxisSize) // FUNCTION: SHH 0x10fef140
 {
 	if (IEngine()->pDynamicParams && !IEngine()->pDynamicParams->conRenderOptions.particleSynth)
 		return;
 
-	if (!m_paGroup.IsPtrValid())
-		return;
-
-	if (bDrawBoundSphere && m_boundSphere.m_radius != 0.0f)
+	if (m_paGroup.IsPtrValid())
 	{
-		TMatrix4 tmPosition(true);
-		tmPosition.rl = TVector(m_boundSphere.m_center);
-		TRnd3DPrim::Sphere(tmPosition, m_boundSphere.m_radius, TRGBA(1.0f, 0.0f, 1.0f, 0.0f), 5, 5, true, false, -1);
-	}
 
-
-
-
-
-
-
-
-
-
-	TParticleRenderAttributes aRenderAttributes; // The original constructs the attributes without using them.
-	float fCameraDistanceFade = 1.0f;
-	float fCameraAngleFade = 1.0f;
-	float fFadeInDistance = 1.0f;
-	float fFadeOutDistance = 1.0f;
-	bool bFadeByDistance = false;
-
-	for (int i = 0; i < m_dInstanceArray.Length(); ++i)
-	{
-		if (m_dInstanceArray[i])
+		if (bDrawBoundSphere && m_boundSphere.m_radius != 0.0f)
 		{
-			TFXParticleInstance* pParticle = rtti_cast<TFXParticleInstance>(m_dInstanceArray[i]);
-			if (pParticle)
+			TMatrix4 tmPosition(true);
+			tmPosition.rl = TVector(m_boundSphere.m_center);
+			TRnd3DPrim::Sphere(tmPosition, m_boundSphere.m_radius, TRGBA(1.0f, 0.0f, 1.0f, 0.0f), 5, 5, true, false, -1);
+		}
+
+
+		TParticleRenderAttributes aRenderAttribs; // The original constructs the attributes without using them.
+
+
+
+
+		float fCameraDistanceFade = 1.0f;
+		float fCameraAngleFade = 1.0f;
+		float fFadeNear = 1.0f;
+		float fFadeFar = 1.0f;
+		bool bFade = false;
+
+
+		for (int i = 0, iTotal = m_dInstanceArray.Length(); i < iTotal; ++i)
+		{
+			if (m_dInstanceArray[i])
 			{
-				float fRadius = 0.0f;
-				TVector vCenter;
-				pParticle->GetDimensions(vCenter, fRadius);
-				if (fRadius > m_boundSphere.m_radius)
-					m_boundSphere.m_radius = fRadius;
+				TFXParticleInstance* pPartInst = rtti_cast<TFXParticleInstance>(m_dInstanceArray[i]);
+				if (pPartInst)
+				{
+					float r = 0.0f;
+					TVector center;
+					pPartInst->GetDimensions(center, r);
+					if (GetBoundSphereRadius() < r)
+					{
+						m_boundSphere.m_radius = r;
+					}
+				}
 			}
 		}
+
+		switch (m_paGroup->GetFadeDistance())
+		{
+		case EPF_Near:
+			{
+				fFadeNear = m_boundSphere.m_radius * 0.1f;
+				fFadeFar = m_boundSphere.m_radius * 0.5f;
+				bFade = true;
+				break;
+			}
+		case EPF_Med:
+			{
+				fFadeNear = m_boundSphere.m_radius * 0.5f;
+				fFadeFar = m_boundSphere.m_radius * 1.5f;
+				bFade = true;
+				break;
+			}
+		case EPF_Far:
+			{
+				fFadeNear = m_boundSphere.m_radius * 1.5f;
+				fFadeFar = m_boundSphere.m_radius * 3.0f;
+				bFade = true;
+				break;
+			}
+		default:
+			{
+				fCameraDistanceFade = 1.0f;
+				bFade = false;
+			}
+		}
+
+		TVector vCamObjVector;
+		vCamObjVector = tmCamera.rl - tmObject.rl;
+
+		if (bFade)
+		{
+			float fDist = vCamObjVector.Length();
+
+			float fRange = fFadeFar - fFadeNear;
+			float fPos = fDist - fFadeNear;
+
+			fCameraDistanceFade = fPos / fRange;
+			if (fCameraDistanceFade > 1.0f) fCameraDistanceFade = 1.0f;
+			if (fCameraDistanceFade < 0.0f) fCameraDistanceFade = 0.0f;
+		}
+
+		enum { CAMERA_ANGLE_FADE = 8, CAMERA_PULL = 16 };
+		if (m_paGroup->IsFlagged(CAMERA_ANGLE_FADE))
+		{
+			float fTheta = MACos(vCamObjVector.Normal() ^ tmObject.ry);
+
+			float fMappedAngle = fTheta - 65.0f * 0.017453292f;
+			// The original keeps the multiply by 1.0f; the X360 build has it too.
+			fCameraAngleFade = 1.0f - fMappedAngle * 1.0f / (90.0f * 0.017453292f - 65.0f * 0.017453292f);
+
+			if (fCameraAngleFade > 1.0f) fCameraAngleFade = 1.0f;
+			if (fCameraAngleFade < 0.0f) fCameraAngleFade = 0.0f;
+		}
+
+		fCameraDistanceFade *= fCameraAngleFade;
+		fCameraDistanceFade = fCameraDistanceFade * m_fGroupAlphaMultiplier + m_fGroupAlphaAdd;
+
+
+
+
+		ASSERTMSG((fCameraDistanceFade >= 0.0f) && (fCameraDistanceFade <= 1.0f), TString("0.0f < fFade < 1.0f"));
+
+		if (fCameraDistanceFade <= 0.0f)
+			return;
+
+		bool bRenderAxis = m_bAxisRender;
+
+		if (bRenderParticleAxis)
+		{
+			bRenderAxis = true;
+			m_fAxisSize = fParticleAxisSize;
+		}
+
+		if (bRenderAxis)
+		{
+			TMatrix4 tmAxis(tmObject);
+
+			tmAxis.rx *= -1.0f;
+			tmAxis.ry *= -1.0f;
+			tmAxis.rz *= -1.0f;
+			tmAxis.rl = tmObject.rl;
+
+			TRnd3DPrim::Matrix(tmObject, m_fAxisSize, 1.0f);
+			TRnd3DPrim::Matrix(tmAxis, m_fAxisSize, 0.25f);
+		}
+
+		int nGroupFlags = 0; // Unused here: the three-argument Render passes no group flags.
+
+		TMatrix4 tmObjectCopy(tmObject);
+
+		if (m_paGroup->IsFlagged(CAMERA_PULL))
+		{
+			vCamObjVector *= m_paGroup->GetPullDistance();
+			tmObjectCopy.rl += vCamObjVector;
+		}
+
+		m_pFxGroup->Clear();
+
+		int numTemplates = m_dInstanceArray.Length(); // Unused: the loop below reads the length again.
+
+		TParticleSynthSlayerInterface::SetParticleGroup(m_pFxGroup);
+
+		for (int i = 0, iTotal = m_dInstanceArray.Length(); i < iTotal; ++i)
+		{
+			if (m_dInstanceArray[i])
+				m_dInstanceArray[i]->Render(tmCamera, tmObjectCopy, fCameraDistanceFade);
+		}
+
+		if (!m_pFxGroup->m_renderListFlags.Flags())
+		{
+			if (m_pFxGroup->m_particle[0].Length() && !m_paGroup->UseUIList())
+				m_pFxGroup->AddToRenderList(TRndScene::GetDefaultWorldListID());
+			else if (m_pFxGroup->m_particle[0].Length() && m_paGroup->UseUIList())
+				m_pFxGroup->AddToRenderList(TRndScene::GetDefaultScreenFXListID());
+		}
+		TParticleSynthSlayerInterface::SetParticleGroup(0);
+		TParticleSynthInterface::GetInterface()->SetMatrixSeries(0, 0);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 	}
-
-
-	switch (m_paGroup->GetFadeDistance())
-	{
-	case EPF_Near:
-		fFadeInDistance = m_boundSphere.m_radius * 0.1f;
-		fFadeOutDistance = m_boundSphere.m_radius * 0.5f;
-		bFadeByDistance = true;
-		break;
-	case EPF_Med:
-		fFadeInDistance = m_boundSphere.m_radius * 0.5f;
-		fFadeOutDistance = m_boundSphere.m_radius * 1.5f;
-		bFadeByDistance = true;
-		break;
-	case EPF_Far:
-		fFadeInDistance = m_boundSphere.m_radius * 1.5f;
-		fFadeOutDistance = m_boundSphere.m_radius * 3.0f;
-		bFadeByDistance = true;
-		break;
-	default:
-		fCameraDistanceFade = 1.0f;
-		bFadeByDistance = false;
-		break;
-	}
-
-
-
-
-
-
-
-
-
-	TVector vCamObjVector = tmCamera.rl - tmObject.rl;
-
-	if (bFadeByDistance)
-	{
-		float fDistance = vCamObjVector.Length();
-		float fFadeRange = fFadeOutDistance - fFadeInDistance;
-		float fDistanceFromFadeIn = fDistance - fFadeInDistance;
-		fCameraDistanceFade = fDistanceFromFadeIn / fFadeRange;
-		if (fCameraDistanceFade > 1.0f)
-			fCameraDistanceFade = 1.0f;
-		if (fCameraDistanceFade < 0.0f)
-			fCameraDistanceFade = 0.0f;
-	}
-	enum { CAMERA_ANGLE_FADE = 8, CAMERA_PULL = 16 };
-	if (m_paGroup->IsFlagged(CAMERA_ANGLE_FADE))
-	{
-		const float fRadiansPerDegree = 0.0174532925199433f;
-		float fAngle = MACos(tmObject.ry ^ vCamObjVector.Normal());
-		float fFadeAngle = fAngle - 65.0f * fRadiansPerDegree;
-		fCameraAngleFade = 1.0f - fFadeAngle / (25.0f * fRadiansPerDegree);
-		if (fCameraAngleFade > 1.0f)
-			fCameraAngleFade = 1.0f;
-		if (fCameraAngleFade < 0.0f)
-			fCameraAngleFade = 0.0f;
-	}
-	fCameraDistanceFade *= fCameraAngleFade;
-	fCameraDistanceFade = fCameraDistanceFade * m_fGroupAlphaMultiplier + m_fGroupAlphaAdd;
-
-
-
-
-	ASSERTMSG((fCameraDistanceFade >= 0.0f) && (fCameraDistanceFade <= 1.0f), TString("0.0f < fFade < 1.0f"));
-
-	if (fCameraDistanceFade <= 0.0f)
-		return;
-
-	bool bDrawAxis = m_bAxisRender;
-	if (bRenderParticleAxis)
-	{
-		bDrawAxis = true;
-		m_fAxisSize = fParticleAxisSize;
-	}
-
-	if (bDrawAxis)
-	{
-		TMatrix4 tmAxis(tmObject);
-		tmAxis.rx *= -1.0f;
-		tmAxis.ry *= -1.0f;
-		tmAxis.rz *= -1.0f;
-		tmAxis.rl = tmObject.rl;
-		TRnd3DPrim::Matrix(tmObject, m_fAxisSize, 1.0f);
-		TRnd3DPrim::Matrix(tmAxis, m_fAxisSize, 0.25f);
-	}
-
-	TMatrix4 tmObjectCopy(tmObject);
-	if (m_paGroup->IsFlagged(CAMERA_PULL))
-	{
-		vCamObjVector *= m_paGroup->GetPullDistance();
-		tmObjectCopy.rl += vCamObjVector;
-	}
-
-	m_pFxGroup->Clear();
-	TParticleSynthSlayerInterface::SetParticleGroup(m_pFxGroup);
-
-	for (int i = 0; i < m_dInstanceArray.Length(); ++i)
-	{
-		if (m_dInstanceArray[i])
-			m_dInstanceArray[i]->Render(tmCamera, tmObjectCopy, fCameraDistanceFade);
-	}
-
-	if (!m_pFxGroup->m_renderListFlags.Flags())
-	{
-		if (m_pFxGroup->m_particle[0].Length() && !m_paGroup->UseUIList())
-			m_pFxGroup->AddToRenderList(TRndScene::GetDefaultWorldListID());
-		else if (m_pFxGroup->m_particle[0].Length() && m_paGroup->UseUIList())
-			m_pFxGroup->AddToRenderList(TRndScene::GetDefaultScreenFXListID());
-	}
-	TParticleSynthSlayerInterface::SetParticleGroup(0);
-	TParticleSynthInterface::GetInterface()->SetMatrixSeries(0, 0);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 void TFXGroupInstance::SetBoundSpherePosition(const TVector& vPos) // FUNCTION: SHH 0x10ff00d0
 {
