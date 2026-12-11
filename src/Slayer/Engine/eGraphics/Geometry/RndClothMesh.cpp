@@ -1605,7 +1605,7 @@ void TRndClothMesh::UpdateInternalCollisionPrimitives(const TRndDynamicRenderabl
 
 
 
-void TRndClothMesh::UpdateAttachmentPoints(const TRndDynamicRenderable* pParentRenderable, unsigned int boneGroupID) // STUB: SHH 0x11036a80 // Retail declines the nested TVector::Set of the returned TVector copy (budget); ours expands it.
+void TRndClothMesh::UpdateAttachmentPoints(const TRndDynamicRenderable* pParentRenderable, unsigned int boneGroupID) // STUB: SHH 0x11036a80 // X360 _d names and lines; retail declines the third-level TVector::Set inside operator*'s returned copy (budget); ours expands it.
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "Cloth_UpdateAttachmentPoints");
 
@@ -1618,32 +1618,32 @@ void TRndClothMesh::UpdateAttachmentPoints(const TRndDynamicRenderable* pParentR
 		UpdatePreviousPositionsForBindings(m_pAttachmentBindings, m_numOfAttachmentBindings);
 
 
-		for (unsigned int i = 0; i < m_numOfAttachmentBindings; ++i)
+		for (unsigned int vertIndex = 0; vertIndex < m_numOfAttachmentBindings; ++vertIndex)
 		{
 
-			TRndClothMeshSkinnedBinding& binding = m_pAttachmentBindings[i];
+			TRndClothMeshSkinnedBinding* pVertBinding = &m_pAttachmentBindings[vertIndex];
 
 
-			if (!binding.m_enabled)
+			if (!pVertBinding->m_enabled)
 				continue;
 
 
-			const TRndClothMeshVector& bindPosePos = m_pBindPoseVertices[binding.m_originalPositionIndex];
+			pVertBinding->m_finalPosition = worldTransform * m_pBindPoseVertices[pVertBinding->m_originalPositionIndex];
 
-
-			binding.m_finalPosition = worldTransform * bindPosePos;
 
 			if (boneGroupID != 0xffffffff)
 			{
-				const TVector* pSrcPos = &m_pBindPoseVertices[binding.m_originalPositionIndex];
-				TVector* pOutPos = &binding.m_finalPosition;
+
+				const TRndClothMeshVector& srcVert = m_pBindPoseVertices[pVertBinding->m_originalPositionIndex];
+				TRndClothMeshVector& newVert = pVertBinding->m_finalPosition;
 				const TRndBoneData* pBoneData = pParentRenderable->m_pBoneData;
 				const unsigned int* pBoneIndices = pBoneData->m_pBoneGroupIndices[boneGroupID];
-				TRndModel::SkinPoint(pBoneData, pBoneIndices, binding.m_skinningWeights, binding.m_skinningIndices, 4, pSrcPos, pOutPos);
+
+
+				TRndModel::SkinPoint(pBoneData, pBoneIndices, pVertBinding->m_skinningWeights, pVertBinding->m_skinningIndices, 4, &srcVert, &newVert);
 			}
 		}
 	}
-
 
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
@@ -1970,45 +1970,52 @@ void TRndClothMesh::UpdateMinMaxPositions() // FUNCTION: SHH 0x11038170
 
 
 
-void TRndClothMesh::UpdateParentGeometryBoundingBoxes(TRndClothDeferredJob* pRootJob) // STUB: SHH 0x11038310 // The parent bounds writes differ in their inline accessors and assignment calls.
+void TRndClothMesh::UpdateParentGeometryBoundingBoxes(TRndClothDeferredJob* pRootJob) // FUNCTION: SHH 0x11038310
 {
-	TRndClothDeferredJob* pJob = pRootJob;
-	while (pJob != NULL)
+	TRndClothDeferredJob* pCurrentJob = pRootJob;
+	while (pCurrentJob)
 	{
-		TRndClothMesh* pClothMesh = pJob->m_pMesh;
-		TRndGeometry* pGeometry = pJob->m_pGeometry;
-		const TRndDynamicRenderable* pParentRenderable = pJob->m_pParentRenderable;
+		TRndClothMesh* pClothMesh = pCurrentJob->m_pMesh;
+		TRndGeometry* pGeometry = pCurrentJob->m_pGeometry;
+		const TRndDynamicRenderable* pParentRenderable = pCurrentJob->m_pParentRenderable;
 
 
 		ASSERT(pParentRenderable != NULL);
-		const TVector& parentPos = pParentRenderable->GetWorldTransform().rl;
-		TVector minPosUntransformed = pClothMesh->m_vMinPosition - parentPos;
-		TVector maxPosUntransformed = pClothMesh->m_vMaxPosition - parentPos;
-		TBoundBox boundBoxUntransformed;
-		boundBoxUntransformed.AddPoint(minPosUntransformed);
-		boundBoxUntransformed.AddPoint(maxPosUntransformed);
+		const TVector& origin = pParentRenderable->GetWorldTransform().rl;
+		TVector vMin = pClothMesh->m_vMinPosition - origin;
+		TVector vMax = pClothMesh->m_vMaxPosition - origin;
+
+		TBoundBox boundBoxUntransformed(vMin, vMax);
 		TBoundSphere boundSphereTransformed;
-		TBoundBox boundBoxTransformed;
-		boundBoxTransformed.AddPoint(pClothMesh->m_vMinPosition);
-		boundBoxTransformed.AddPoint(pClothMesh->m_vMaxPosition);
-		boundBoxTransformed.ToSphere(boundSphereTransformed);
+		{
+			TBoundBox boundBoxTransformed(pClothMesh->m_vMinPosition, pClothMesh->m_vMaxPosition);
+			boundBoxTransformed.ToSphere(boundSphereTransformed);
+		}
+
+
 		pGeometry->m_boundData.m_boundBox = boundBoxUntransformed;
 		pGeometry->m_boundData.m_boundSphere = boundSphereTransformed;
-		if (pClothMesh->m_pParentMesh != NULL)
+
+		if (pClothMesh->m_pParentMesh)
 		{
+
 			pClothMesh->m_pParentMesh->SetBoundBox(boundBoxUntransformed);
 			pClothMesh->m_pParentMesh->SetBoundSphere(boundSphereTransformed);
-			if (pClothMesh->m_pParentMesh->m_pParent != NULL)
+
+
+			if (pClothMesh->m_pParentMesh->m_pParent)
 			{
-				TRndModel* pModel = (TRndModel*)pClothMesh->m_pParentMesh->m_pParent;
-				if (pModel->m_numMeshes == 1)
+				TRndModel* pParentModel = (TRndModel*)pClothMesh->m_pParentMesh->m_pParent;
+				if (pParentModel->m_numMeshes == 1)
 				{
-					pModel->SetBoundBox(boundBoxUntransformed);
-					pModel->SetBoundSphere(boundSphereTransformed);
+					pParentModel->SetBoundBox(boundBoxUntransformed);
+					pParentModel->SetBoundSphere(boundSphereTransformed);
 				}
 			}
 		}
-		pJob = pJob->m_pNext;
+
+
+		pCurrentJob = pCurrentJob->m_pNext;
 	}
 }
 
@@ -2019,13 +2026,6 @@ template int TArray<TRndClothMeshData_TaperedCapsule*>::Add(TRndClothMeshData_Ta
 template TRndClothMeshData_TaperedCapsule*& TArray<TRndClothMeshData_TaperedCapsule*>::At(int);
 template void TArray<TRndClothMeshData_TaperedCapsule*>::Erase(TRndClothMeshData_TaperedCapsule**, TRndClothMeshData_TaperedCapsule**);
 template TRndClothMeshData_TaperedCapsule** TArray<TRndClothMeshData_TaperedCapsule*>::Allocate(int);
-
-
-
-
-
-
-
 
 
 
