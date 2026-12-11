@@ -399,7 +399,7 @@ int TParticleSynthSlayerInterface::Render(const TParticlePage* pList, TParticleR
 
 
 
-int TParticleSynthSlayerInterface::Render(TVector& center, float radius, TParticleRenderAttributes& attributes, IInstance* piInstance, const TMatrix4& tmWorldToCamera, const TMatrix4& tmObject, unsigned short renderList) // STUB: SHH 0x10fe6be0 // Code-exact except one /Ob1 budget decision: retail calls TRndSMData::SetBits inside the m_smFlags assignment at line 423, ours expands it (registers then rotate).
+int TParticleSynthSlayerInterface::Render(TVector& center, float radius, TParticleRenderAttributes& attributes, IInstance* piInstance, const TMatrix4& tmWorldToCamera, const TMatrix4& tmObject, unsigned short renderList) // STUB: SHH 0x10fe6be0 // /Ob1 budget: retail calls TRndSMData::SetBits inside the m_smFlags assignment; three 1-store inline probes at the function end (two are not enough) make ours decline it and the function exact, so the original spends about three more inline-cost units than ours.
 {
 	if (TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_NOPARTICLES) || attributes.m_ParticleCount <= 0 || attributes.m_pParticleGeom <= 0)
 		return 0;
