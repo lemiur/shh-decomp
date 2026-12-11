@@ -19,7 +19,7 @@
 #include "StdAssert.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../../Slayer/Engine/eGraphics/VisualHints/RndVisualHint_Lerp.h"
-
+// flags: /D RND_EXTERNAL
 INSTANCE_IMPLEMENT(IMaterialBlendControl, IEntity) // FUNCTION: SHH 0x102aa430 // FUNCTION: SHH 0x102aa440 // FUNCTION: SHH 0x102aa450 // FUNCTION: SHH 0x102aa460 // FUNCTION: SHH 0x102aa470
 
 IMaterialBlendControl::IMaterialBlendControl() // FUNCTION: SHH 0x102aa4b0

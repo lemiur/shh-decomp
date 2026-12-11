@@ -30,7 +30,7 @@ namespace _UI { struct TUILightScreenItem; }
 #include "../GMesh/GMMeshSpec.h"
 #include "../GMesh/GMAnimMesh.h"
 #include "../../Slayer/Engine/eGraphics/VisualHints/RndVisualHint_Lerp.h"
-
+// flags: /D RND_EXTERNAL
 
 
 
@@ -1758,7 +1758,7 @@ void _UI::TUIMeshScreenItem::ReleaseMeshAndWeapon() // FUNCTION: SHH 0x108008e0
 					{
 						TRndMeshStatic* pGlow = m_pMesh->m_pModel->GetMesh(m_glowMeshIdx);
 						if (pGlow)
-							pGlow->m_stateFlags -= 4;
+							pGlow->ClearGhostingStateFlag();
 					}
 					m_glowMeshIdx = 0xffff;
 				}
@@ -1854,7 +1854,7 @@ void _UI::TUIMeshScreenItem::SetMesh(const TString& meshName) // FUNCTION: SHH 0
 	{
 		TRndRenderable* pRenderable = m_pMesh->m_pModel->GetMesh(meshIDX);
 		if (pRenderable)
-			pRenderable->m_stateFlags += 4;
+			pRenderable->SetGhostingStateFlag();
 	}
 	GetMeshCenter();
 	AddModelToLights();
@@ -1905,7 +1905,7 @@ void _UI::TUIMeshScreenItem::SetWeapon(const IWeapon* pWeapon, TIDString& glowNa
 	{
 		TRndMeshStatic* pGlowMesh = m_pMesh->m_pModel->GetMesh(m_glowMeshIdx);
 		if (pGlowMesh)
-			pGlowMesh->m_stateFlags += 4;
+			pGlowMesh->SetGhostingStateFlag();
 	}
 
 	m_pWeapon->BeginAction(WEAPON_ACTION_INSPECT, 0);

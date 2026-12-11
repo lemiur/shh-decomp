@@ -37,6 +37,7 @@ TArray<TGMMesh*> IStreamedCinematicManager::s_dpMeshesToDelete; // GLOBAL: SHH 0
 #include "TGCoreInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalIDStringTable.h"
 #include "../../Slayer/StdGlobal/StdGlobalLocalizedText.h"
+// flags: /D RND_EXTERNAL
 #include "../GMesh/GMAnimMeshAHO.h"
 #include "IFXGroup.h"
 #include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
@@ -44,7 +45,6 @@ TArray<TGMMesh*> IStreamedCinematicManager::s_dpMeshesToDelete; // GLOBAL: SHH 0
 #include "../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
 #include "../../Slayer/Engine/eGraphics/VisualHints/RndVisualHint_Texture.h"
 #include "../../Slayer/Standard/PC/StdMathMatrix_pc.hpp"
-
 
 
 

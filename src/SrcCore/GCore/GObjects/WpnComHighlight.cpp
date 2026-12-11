@@ -4,7 +4,7 @@
 #include "GO.h"
 #include "../../GMesh/GMMesh.h"
 #include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
-
+// flags: /D RND_EXTERNAL
 // GLOBAL: SHH 0x11a984cc
 TRGBA Visible;
 
@@ -373,4 +373,4 @@ void TWeaponComponentHighlight::TickFade(float elapsed) // FUNCTION: SHH 0x1045f
 // FUNCTION: SHH 0x10460450 ?GetTypeName@TWeaponComponentHighlight@@UAEPBDXZ // Needs the corresponding declaration, inline body or caller.
 // FUNCTION: SHH 0x104604b0 ?Clamp@TRGBA@@QAEXXZ
 // FUNCTION: SHH 0x10460630 ??XTRGBA@@QAEAAU0@M@Z
-// STUB: SHH 0x104606e0 ?VisualHint_Tint@TRndRenderable@@QAEXMABUTRGBA@@0_N@Z // 224/224: ~TRndVisualHint access (public vs protected) in unwind funclet.
+// FUNCTION: SHH 0x104606e0 ?VisualHint_Tint@TRndRenderable@@QAEXMABUTRGBA@@0_N@Z

@@ -6,7 +6,7 @@
 #include "../../SrcCore/GCore/GObjects/WpnComHighlight.h"
 #include "StdMathTrig.h"
 #include <math.h>
-
+// flags: /D RND_EXTERNAL
 
 
 

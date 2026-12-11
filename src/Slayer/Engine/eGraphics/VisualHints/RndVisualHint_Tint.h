@@ -12,10 +12,10 @@ struct TRGB;
 // A per-renderable colour tint: multiplied into the final colour, or into the ambient term.
 struct TRndVisualHint_Tint : public TRndVisualHint
 {
+RND_PRIVATE:
 	TRndColor m_colTint;
 	TRndColor m_colAdd;
 	bool m_bApplyAsAmbient;
-private:
 	void Init(const float opacity, const TRGBA& colTint, const TRGBA& colAdd, const bool bApplyAsAmbient)
 	{
 		m_type = RND_VISUALHINT_TINT;

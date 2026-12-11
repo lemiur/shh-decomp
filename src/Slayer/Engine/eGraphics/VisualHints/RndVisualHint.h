@@ -1,6 +1,7 @@
 #ifndef RNDVISUALHINT_H
 #define RNDVISUALHINT_H
 #include "../../../Standard/StdAssert.h"
+#include "../RndAccess.h"
 enum eRndVisualHintLife
 {
 	RND_VISUALHINTLIFE_PERSISTENT = 0,
@@ -8,7 +9,6 @@ enum eRndVisualHintLife
 	RND_VISUALHINTLIFE_INVALID = 2,
 	RND_VISUALHINTLIFE_MAX = 2,
 };
-
 enum eRndVisualHintType
 {
 	RND_VISUALHINT_NONE = 0,
@@ -42,14 +42,14 @@ protected:
 	TRndVisualHint() { m_type = RND_VISUALHINT_NONE; m_lifespan = RND_VISUALHINTLIFE_INVALID; m_pNext = 0; }
 	eRndVisualHintType m_type;
 	eRndVisualHintLife m_lifespan;
-public:
-	virtual TRndVisualHint* Duplicate();
+RND_PROTECTED:
+	virtual TRndVisualHint* Duplicate() { return this; }
 	virtual ~TRndVisualHint() {}
+public:
 	eRndVisualHintType GetType();
 	eRndVisualHintLife GetLifespan();
 	TRndVisualHint* m_pNext;
 };
-
 struct TRndVisualHintQueue : public TRndVisualHint
 {
 	const TRndVisualHint* m_pParent;

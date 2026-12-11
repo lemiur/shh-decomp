@@ -11,7 +11,7 @@
 // Name inferred; matches the inline linear-interpolation helper in ILensGlow.cpp.
 static inline float InterpValues(float a, float b, float t) { return a * (1.0f - t) + b * t; }
 #include "../../SrcCore/GCore/GObjects/TInstRenderData.h"
-
+// flags: /D RND_EXTERNAL
 
 
 

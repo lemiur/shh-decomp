@@ -8,7 +8,7 @@
 
 struct TRndVisualHint_MotionBlurNudge : public TRndVisualHint
 {
-private:
+RND_PRIVATE:
 	TVector m_nudge;
 	void Init(const TVector& nudge)
 	{
@@ -22,7 +22,7 @@ public:
 	virtual ~TRndVisualHint_MotionBlurNudge() {}
 	static void* operator new(unsigned int size) { return TRndStackPool::Alloc(size, RND_MEM_ALIGN_16); }
 	static void operator delete(void* ptr) {}
-protected:
+RND_PROTECTED:
 	virtual TRndVisualHint_MotionBlurNudge* Duplicate() // FUNCTION: SHH 0x10de3740
 	{
 		TRndVisualHint_MotionBlurNudge* pHint = new TRndVisualHint_MotionBlurNudge(this);

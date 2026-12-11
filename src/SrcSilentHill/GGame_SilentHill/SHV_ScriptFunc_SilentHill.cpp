@@ -12,6 +12,7 @@
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "ICharacter.h"
+// flags: /D RND_EXTERNAL
 struct TSortProspectsStalkStateSHV
 {
 	TSortProspectsStalkStateSHV(ICharacter* pMe) : pMe(pMe) {}
@@ -20,7 +21,6 @@ struct TSortProspectsStalkStateSHV
 	{
 		return target1.score < target2.score;
 	}
-
 	ICharacter* pMe;
 };
 #include "StdBitField.h"

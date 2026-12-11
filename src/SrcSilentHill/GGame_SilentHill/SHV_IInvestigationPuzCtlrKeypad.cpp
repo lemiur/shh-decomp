@@ -16,7 +16,7 @@
 #include "../../SrcCore/GCore/GObjects/TInstRenderData.h"
 #include "../../SrcCore/GCore/MouseCursor.h"
 INSTANCE_IMPLEMENT(IInvestigationPuzzle_Keypad, IInvestigationPuzzleController) // FUNCTION: SHH 0x10e82ef0 // FUNCTION: SHH 0x10e82f00 // FUNCTION: SHH 0x10e82f10 // FUNCTION: SHH 0x10e82f20 // FUNCTION: SHH 0x10e82f30
-
+// flags: /D RND_EXTERNAL
 // GLOBAL: SHH 0x11def83c
 TArray<TString> IInvestigationPuzzle_Keypad::s_dVariableArray;
 static inline TEInterface* IEngine() { return IStandard->base.pIF; }

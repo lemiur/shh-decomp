@@ -5,7 +5,7 @@
 #include "SHV_IInvestigationPuzzleController.h"
 #include "../../SrcCore/GMesh/GMMesh.h"
 #include "../../Slayer/Engine/eGraphics/Geometry/RndModel.h"
-
+// flags: /D RND_EXTERNAL
 
 
 

@@ -37,8 +37,8 @@ enum { SLAYED_UPDATE_DRAW_INFO = 2 };
 #include "../../GMesh/GMAnimMeshAHO.h"
 #include "../../GHavokPhysics/HavokPhantom.h"
 #include "../../../Slayer/StdGlobal/StdGlobalStream.h"
-struct TXMLPropertyFormatter;
-struct TArchive;
+// flags: /D RND_EXTERNAL
+struct TXMLPropertyFormatter; struct TArchive;
 struct TProperty;
 #include "../../../Slayer/Engine/eGraphics/VisualHints/RndVisualHint_UVMod.h"
 #include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"

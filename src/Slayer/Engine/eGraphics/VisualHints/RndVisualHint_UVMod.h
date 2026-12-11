@@ -5,12 +5,11 @@
 #include "../../../Standard/StdMathVector.h"
 #include "../../../Standard/StdMathMatrix.h"
 #include "../system/RndMemory.h"
-
 struct TVector2;
-
 // Texture-coordinate transforms for up to four UV channels, two rows each; m_bUsed marks the channels set.
 struct TRndVisualHint_UVMod : public TRndVisualHint
 {
+RND_PRIVATE:
 	TVector4 m_uvMod[8];
 	bool m_bUsed[4];
 	void Init(const TVector4* input)
@@ -23,6 +22,7 @@ struct TRndVisualHint_UVMod : public TRndVisualHint
 		for (i = 0; i < 4; ++i)
 			m_bUsed[i] = true;
 	}
+public:
 	TRndVisualHint_UVMod(const TMatrix3& mtx, const unsigned int channel)
 	{
 		m_type = RND_VISUALHINT_UVMOD;
@@ -51,7 +51,7 @@ struct TRndVisualHint_UVMod : public TRndVisualHint
 	virtual ~TRndVisualHint_UVMod() {}
 	static void* operator new(unsigned int size) { return TRndStackPool::Alloc(size, RND_MEM_ALIGN_16); }
 	static void operator delete(void* ptr) {}
-protected:
+RND_PROTECTED:
 	virtual TRndVisualHint* Duplicate()
 	{
 		TRndVisualHint_UVMod* pRet = new TRndVisualHint_UVMod(this);
