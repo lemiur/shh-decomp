@@ -91,21 +91,32 @@ TRndTextureOperator* TRndTextureOperator_RenderImmToTexture::CreateInstance() co
 
 
 
-void TRndTextureOperator_RenderImmToTexture::Execute() // STUB: SHH 0x11075ed0 // Instructions agree; frame 0xfc against 0xdc: the declined SetTexture/SetSamplerState/state-setter inlines reserve 32 more bytes than in retail.
+void TRndTextureOperator_RenderImmToTexture::Execute() // FUNCTION: SHH 0x11075ed0
 {
+
 	TRndTexture* pRenderTarget = m_blitInfo.PtrResultTexture->GetTexture();
 	TRndTexture* pDestTexture = m_blitInfo.PtrSourceTexture->GetTexture();
 	TRndTexture* pDiffuseTexture = m_blitInfo.PtrDiffuseTexture->GetTexture();
 
+
 	if (m_blitInfo.AlphaMaskBlit)
+	{
+
 		TRndTextureOperator_BlendBlit::CopyBufferAlphaMask(pDestTexture, pRenderTarget, m_blitInfo.SourceReadMask, m_blitInfo.ResultRenderWriteMask);
+	}
 	else
+	{
+
 		TRndVFX::CopyBuffer(pDestTexture, pRenderTarget, 0, 0, 0);
+	}
+
 
 	TRndCameraState::PushCurrent((TRndCameraBase*)m_blitInfo.PtrCamera);
 	TRndCameraState::BeginContext(0, false);
 
-	if (pDiffuseTexture)
+
+
+	if (pDiffuseTexture != NULL)
 	{
 		TRndDriver::SetTexture(1, pDiffuseTexture);
 		TRndDriver::SetSamplerState(1, RND_SMP_ADDRESSU, D3DTADDRESS_WRAP);
@@ -115,6 +126,7 @@ void TRndTextureOperator_RenderImmToTexture::Execute() // STUB: SHH 0x11075ed0 /
 		TRndDriver::SetSamplerState(1, RND_SMP_MIPFILTER, D3DTEXF_NONE);
 	}
 
+
 	TRndDriver::SetTexture(0, pDestTexture);
 	TRndDriver::SetSamplerState(0, RND_SMP_ADDRESSU, D3DTADDRESS_WRAP);
 	TRndDriver::SetSamplerState(0, RND_SMP_ADDRESSV, D3DTADDRESS_WRAP);
@@ -122,21 +134,38 @@ void TRndTextureOperator_RenderImmToTexture::Execute() // STUB: SHH 0x11075ed0 /
 	TRndDriver::SetSamplerState(0, RND_SMP_MINFILTER, D3DTEXF_POINT);
 	TRndDriver::SetSamplerState(0, RND_SMP_MIPFILTER, D3DTEXF_NONE);
 
+
 	TRndDriver::SetVertexShader(m_pVShader);
-	TRndDriver::SetVertexShaderConstant(0, (const float*)&TRndCameraState::GetShaderScreenMatrix(), 0, 1, 4);
+
+
+	TRndDriver::SetVertexShaderMatrix4x4(0, (const float*)&TRndCameraState::GetShaderScreenMatrix(), 0, 1);
+
+
+
 
 	if (m_blitInfo.AlphaMaskBlit)
+	{
 		TRndDriver::SetPixelShader(m_pPShaderMask);
-	else if (pDiffuseTexture)
+	}
+	else if (pDiffuseTexture != NULL)
+	{
 		TRndDriver::SetPixelShader(m_pPShaderDiffuse);
+	}
 	else
+	{
 		TRndDriver::SetPixelShader(m_pPShaderColor);
+	}
+
 
 	TRndDriver::SetPixelShaderConstant(104, &m_blitInfo.BlendAmount, 0, 1, 1);
 	TRndDriver::SetPixelShaderConstant(109, &m_blitInfo.BlitColor.r, 0, 1, 1);
+
+
 	TRndDriver::SetPixelShaderVPOSToUVScaleConstant(110, pRenderTarget->Height(), pRenderTarget->Width(), pRenderTarget->Height());
 
+
 	TRndCameraState::SetRenderTarget(pRenderTarget, true);
+
 
 	TRndDriver::BlendEnable_Set(false);
 	TRndDriver::AlphaTestEnable_Set(false);
@@ -144,20 +173,29 @@ void TRndTextureOperator_RenderImmToTexture::Execute() // STUB: SHH 0x11075ed0 /
 	TRndDriver::DepthFunc_Set(D3DCMP_ALWAYS);
 	TRndDriver::DepthTest_Set(false, false);
 
+
 	unsigned int driverResultRenderWriteMask = 0xf;
 	if (m_blitInfo.AlphaMaskBlit)
+	{
+
 		TRndDynamicTexture::GetDriverMask(m_blitInfo.ResultRenderWriteMask, driverResultRenderWriteMask);
+	}
 	TRndDriver::ColorWrite_Set(0, driverResultRenderWriteMask);
+
 
 	if (m_blitInfo.AlphaMaskBlit)
 	{
 		TRndDriver::SetPixelShaderConstant(107, m_blitInfo.DiffuseReadMask, 0, 1, 1);
+
 		float pixelShaderColorSourceReadMask[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
 		TRndDynamicTexture::GetPixelShaderMask(m_blitInfo.SourceReadMask, pixelShaderColorSourceReadMask);
 		TRndDriver::SetPixelShaderConstant(108, pixelShaderColorSourceReadMask, 0, 1, 1);
 	}
 
+
 	m_blitInfo.PtrImmGeometry->Render();
+
+
 	TRndCameraState::EndContext();
 	TRndCameraState::PopCurrent();
 }

@@ -194,7 +194,7 @@ inline void TRndDriver::SetVertexTexture(unsigned int stage, TRndTexture* pTextu
 	SetTexture(stage | VERTEX_TEXTURE_STAGE, pTexture);
 }
 inline void TRndDriver::SetVertexShaderConstant(const unsigned int registerID, const float* pConstantData,
-	const int offset, const int count, const int elementSize) // STUB: SHH 0x110765c0 // emitted only when RenderImmToTexture::Execute 0x11075ed0 calls it; retail Execute has one more cheap inline (see notes)
+	const int offset, const int count, const int elementSize) // FUNCTION: SHH 0x110765c0
 {
 	const int registerOffset = offset * elementSize;
 	const int registerCount = count * elementSize;
