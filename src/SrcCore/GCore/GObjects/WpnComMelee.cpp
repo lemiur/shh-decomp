@@ -32,13 +32,13 @@ static const float DEFAULT_CAPSULE_RADIUS_RATIO = 0.33f;
 #include "AI.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParticleEvents.h"
 #include "IFXHandleManager.h"
-
-
-
-
-
-
-
+#include "../../GHavokPhysics/HavokCollisionTests.h"
+#include "GPhysicsInterface.h"
+#include "../../GHavokPhysics/HavokRigidBodyApi.h"
+#include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
+#include "../../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../../../Slayer/StdGlobal/EGInterface.h"
+#include "PC/StdMathMatrix_pc.hpp"
 
 
 
@@ -481,146 +481,146 @@ bool TWeaponComponentMelee::SerializeSaveGame(TArchive& archive) // FUNCTION: SH
 {
 	return true;
 }
+void TWeaponComponentMelee::Tick(const TGTickParams& params) // STUB: SHH 0x10461ee0 1057/1063 instructions: retail loads m_scaleLengthOverride with movss+cvtss2sd in the ternary (spelling unknown) and declines the sixth TRGBA ctor (fi 0x104652d0)
+{
 
+	if (m_bOnMoreTick || (GetInUse() && GetOwner()->m_currentState == WEAPONSTATE_USE))
+	{
+		const TMatrix4& mOwnerWorld = GetOwner()->Mtx_GetWorld();
 
 
+		physics::tests::TWorldTraceOutput output;
+		static TArray<IObject*> ignoreList;
+		ICharacter* pOwnerCharacter = static_cast<ICharacter*>(TGO::GetObject(GetOwner()->GetOwnerID()));
+		ignoreList.Clear();
+		ignoreList.Add(GetOwner());
+		ignoreList.Add(pOwnerCharacter);
 
+		ignoreList.Add(pOwnerCharacter->pCapsules);
+		TVector vForward(pOwnerCharacter->Mtx_GetWorld().rz);
+		vForward.y = 0.0f;
+		vForward.Normalize();
 
 
 
+		TVector vCapsule = m_AttackCapsule.m_endPoint - m_AttackCapsule.m_originOffset;
 
+		TVector vEp1;
+		TVector vEp2;
 
+		if (s_bUseOldCollisionMethod)
+		{
 
+			vEp1 = *mOwnerWorld.Get_Matrix3() * m_AttackCapsule.m_originOffset;
 
 
+			vEp2 = *mOwnerWorld.Get_Matrix3() * m_AttackCapsule.m_endPoint;
 
 
+			if (m_AttackCapsule.m_scaleLengthOverride != 0.0f)
+			{
+				TVector vEpDelta = vEp2 - vEp1;
 
+				vEp2 = vEp1 + vEpDelta * m_AttackCapsule.m_scaleLengthOverride;
+			}
+		}
+		else
+		{
+			vEp1 = m_AttackCapsule.m_originOffset;
 
 
+			vEp2 = vEp1 + vForward * (vCapsule.Length() * (m_AttackCapsule.m_scaleLengthOverride != 0.0f ? m_AttackCapsule.m_scaleLengthOverride : 1.0f));
+		}
 
+		float radius = m_AttackCapsule.m_radius;
 
 
 
 
 
+		if (m_AttackCapsule.m_scaleRadiusOverride != 0.0f)
 
 
 
+			radius *= m_AttackCapsule.m_scaleRadiusOverride;
 
+		if (physics::tests::CapsuleTrace(output, m_lastPosition, mOwnerWorld.rl, vEp1, vEp2, radius, (1 << PHYSICS_CLASS_SCENE) | (1 << PHYSICS_CLASS_KEYFRAMED) | (1 << PHYSICS_CLASS_DYNAMIC) | (1 << PHYSICS_CLASS_DEFENSIVECAPSULE) | (1 << PHYSICS_CLASS_RAGDOLL) | (1 << PHYSICS_CLASS_ALL_CHARACTERS_SOLID), &ignoreList))
+		{
+			TEventParams_Bump bumpParams;
 
+			bumpParams.m_contactPoint = output.m_details.contactPoint;
 
+			bumpParams.m_normal = output.m_details.normal;
 
 
+			bumpParams.m_incomingVelocity = (m_lastPosition - mOwnerWorld.rl) / MathMax(params.elapsed, 0.01f);
 
 
+			bumpParams.m_rep = 0;
 
+			bumpParams.m_otherRep = output.m_rep;
 
+			bumpParams.m_time = output.m_details.t;
 
+			bumpParams.m_pTouched = output.m_hitObject;
 
+			bumpParams.m_surfaceMaterialId = output.m_details.m_surfaceMaterialId;
 
 
 
 
 
+			TEventOutput_Bump bumpOutput;
+			GetOwner()->Event_Bump(bumpParams, bumpOutput);
 
+			TAttackInfo info;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			float powerScale;
+			if (pOwnerCharacter->GetInfo(pOwnerCharacter->pState->GetCurrentSequence(), info))
+				powerScale = (float)info.powerLevel;
+			else
+				powerScale = 1.0f;
+			TBitField<96> category = pOwnerCharacter->pState->CurCategoryWithOverrides();
+			TVector impulse;
+			if (category.IsSet(_sqcat_leftAttack))
+				impulse = pOwnerCharacter->Mtx_GetWorld().rx * powerScale * m_PowerLevel * -1.0f;
+			else if (category.IsSet(_sqcat_rightAttack))
+				impulse = pOwnerCharacter->Mtx_GetWorld().rx * powerScale * m_PowerLevel;
+			else
+				impulse = pOwnerCharacter->Mtx_GetWorld().rz * powerScale * m_PowerLevel;
+
+			if (physics::TRigidBody* pRigidBody = rtti_cast<physics::TRigidBody>(output.m_rep))
+				pRigidBody->ApplyLinearImpulse(impulse);
+			else if (output.m_hitObject)
+				physics::sim::ApplyPointImpulse(output.m_hitObject, impulse, output.m_details.contactPoint);
+			else if (output.m_pRidigBody)
+				output.m_pRidigBody->applyLinearImpulse(physics::ToHavokVector(impulse));
+		}
+
+		if (IStandard->base.pIF->pDynamicParams->drawPhysics)
+		{
+			TVector vEp1World(vEp1);
+			TVector vEp2World(vEp2);
+			TMatrix4 mCapsuleWorld;
+			mCapsuleWorld.rl = m_lastPosition;
+			mCapsuleWorld.ry = (vEp2World - vEp1World).Normal();
+			mCapsuleWorld.rx = mCapsuleWorld.ry % TVector::UNITZ;
+			mCapsuleWorld.rz = mCapsuleWorld.rx % mCapsuleWorld.ry;
+			TRnd3DPrim::Cylinder(mCapsuleWorld, radius, (vEp2World - vEp1World).Length(), TRGBA(0.5f, 0.0f, 1.0f, 0.0f), 8, 8, false, true, -1);
+			TRnd3DPrim::Sphere(vEp1World, radius, TRGBA(0.2f, 0.0f, 1.0f, 1.0f), 8, 8, false, true, -1);
+			TRnd3DPrim::Sphere(vEp2World, radius, TRGBA(0.5f, 0.0f, 0.0f, 1.0f), 8, 8, false, true, -1);
+
+			mCapsuleWorld.rl = mOwnerWorld.rl;
+			TRnd3DPrim::Cylinder(mCapsuleWorld, radius, (vEp2World - vEp1World).Length(), TRGBA(0.5f, 0.0f, 0.5f, 0.0f), 8, 8, false, true, -1);
+			TRnd3DPrim::Sphere(vEp1World, radius, TRGBA(0.2f, 0.0f, 0.5f, 0.5f), 8, 8, false, true, -1);
+			TRnd3DPrim::Sphere(vEp2World, radius, TRGBA(0.5f, 0.0f, 0.0f, 0.5f), 8, 8, false, true, -1);
+		}
+
+		if (params.elapsed > 0.0f)
+			m_lastPosition = mOwnerWorld.rl;
+		m_bOnMoreTick = false;
+	}
+}
 
 
 

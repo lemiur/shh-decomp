@@ -41,10 +41,10 @@ static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 #include "../../Slayer/Engine/eGraphics/Helpers/RndFont.h"
 #include "../../Slayer/Engine/eGraphics/system/rndDeviceManager.h" 
 #include "GameMapManager.h"
-
-
-
-
+#include "../../Slayer/Engine/eGraphics/Geometry/RndIMM.h"
+#include "../../Slayer/Engine/eGraphics/material/RndTexture.h"
+#include "../../Slayer/Engine/eGraphics/Scene/RndScene.h"
+#include "../../Slayer/Engine/eGraphics/Helpers/Rnd2DPrim.h"
 
 
 
@@ -1996,94 +1996,94 @@ void TManager_Object::RenderEntities() // FUNCTION: SHH 0x102453d0
 
 
 
+void TManager_Object::RenderSingleEntity(IEntity* pEntity) // STUB: SHH 0x10245460 equal through the second corner; retail declines the third and fourth corners' operator* (budget), ours expands the third
+{
+	TResource<TRndTexture> texture;
+	TString textureName("");
 
+	if (const char* pSpriteID = pEntity->SlayEd_QueryDrawSpriteID())
+		textureName.Set(pSpriteID);
+	else
+	{
+		TArray<TInstRenderData*> dRenderData;
+		pEntity->SlayEd_QueryDrawInfo(dRenderData);
+		for (int i = 0; i < dRenderData.Length(); i++)
+		{
+			if (TInstRenderDataSprite* pSprite = rtti_cast<TInstRenderDataSprite>(dRenderData[i]))
+			{
+				textureName = pSprite->name;
+				break;
+			}
+		}
+	}
 
+	if (textureName == TString(""))
+		return;
 
 
+	IStandard->base.pIF->pRes->BeginDebugLock();
+	texture = TRndTexture::CreateFromAsset(textureName.GetBufPtr());
+	IStandard->base.pIF->pRes->EndDebugLock();
+	if (!texture.IsPtrValid())
+		return;
 
 
+	IObject* pCamera = TGO::GetCamera();
+	if (!pCamera)
+		return;
 
+	TMatrix4 mCamera = pCamera->Mtx_GetWorld();
+	TMatrix4 mEntity = pEntity->Mtx_GetWorld();
 
+	TVector vUp(mCamera.ry);
+	vUp.Normalize();
+	TVector vToCamera = mCamera.rl - mEntity.rl;
+	TVector vRight = vToCamera % vUp;
+	vRight.Normalize();
 
 
 
 
+	TColor color(255, 255, 255, 255);
+	TRndImm::SetMaterial(texture, 4, RND_FINALBLEND_ALPHA, RND_ALPHATEST_GREATER, 2.0f);
+	TRndImmStreamAPI* pVtx = TRndImm::Begin(TRndScene::GetDefaultWorldListID(), 1, 4, RND3DCOORD, 3);
+	if (pVtx)
+	{
 
 
 
+		TVector v0 = mEntity.rl + vUp * 10.0f + vRight * 10.0f;
+		TVector v1 = mEntity.rl - vUp * 10.0f + vRight * 10.0f;
+		TVector v2 = mEntity.rl + vUp * 10.0f - vRight * 10.0f;
+		TVector v3 = mEntity.rl - vUp * 10.0f - vRight * 10.0f;
 
+		pVtx->SetPosition(v0.x, v0.y, v0.z);
+		pVtx->SetColor(color);
+		pVtx->SetUV(0.0f, 0.0f);
+		pVtx->Next();
 
+		pVtx->SetPosition(v1.x, v1.y, v1.z);
+		pVtx->SetColor(color);
+		pVtx->SetUV(0.0f, 1.0f);
+		pVtx->Next();
 
+		pVtx->SetPosition(v2.x, v2.y, v2.z);
+		pVtx->SetColor(color);
+		pVtx->SetUV(1.0f, 0.0f);
+		pVtx->Next();
 
+		pVtx->SetPosition(v3.x, v3.y, v3.z);
+		pVtx->SetColor(color);
+		pVtx->SetUV(1.0f, 1.0f);
+		pVtx->Next();
 
+		TRndImm::End();
+	}
+	if (!pVtx)
+		ASSERT(FALSE);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 float TManager_Object::QueryTimeToTickSynch() const // FUNCTION: SHH 0x10245f10
 {
