@@ -17,10 +17,10 @@
 #include "../GCore/GObjects/IObject.h"
 #include "../../Slayer/Tools/HavokTools/HavokSystemApi.h"
 #include "StdMem_Track.h"
+#include "HavokCharacterProxyApi.h"
 inline hkMonitorStream& hkMonitorStream::getInstance() { return *hkMonitorStream__m_instance.getData(); }
 namespace physics
 {
-
 bool SaveWorldSnapshot(const char* filename, bool binary) // FUNCTION: SHH 0x10f87030
 {
 	hkOstream out(filename);
@@ -341,209 +341,6 @@ void TVisualDebugger::EndFrame(float elapsed) // FUNCTION: SHH 0x10f872b0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void TVisualDebugger::RenderCtrlF1Style() // FUNCTION: SHH 0x10f88720
 {
 	const TMatrix4& cameraMatrix = TGO::GetCamera()->Mtx_GetWorld();
@@ -617,6 +414,209 @@ void TVisualDebugger::RenderCtrlF1Style() // FUNCTION: SHH 0x10f88720
 		}
 	}
 }
+
+
+void TVisualDebugger::Render(int flags) // FUNCTION: SHH 0x10f88d00
+{
+	if (!flags)
+	{
+		RenderCtrlF1Style();
+		return;
+	}
+
+	static TArray<TRenderPrim> renderList;
+	renderList.Clear();
+	const TMatrix4& cameraMatrix = TGO::GetCamera()->Mtx_GetWorld();
+	THash<TCollisionRep*>& instanceTable = TPhysicsManager::Instance()->GetInstanceTable();
+	THash<TCollisionRep*>::iterator it;
+	for (it = instanceTable.begin(); it != instanceTable.end(); ++it)
+	{
+		TCollisionRep* rep = it.second();
+
+		if (!rep->IsEnabled())
+			continue;
+
+		TRigidBody* rb = rtti_cast<TRigidBody>(rep);
+
+		if (rb)
+		{
+			PHYSICS_CLASS physClass = static_cast<PHYSICS_CLASS>(hkpGroupFilter::getLayerFromFilterInfo(rb->GetPhysClass()));
+
+			bool bRender = false;
+
+			if (physClass == PHYSICS_CLASS_DEFENSIVECAPSULE)
+				continue;
+
+			if (physClass == PHYSICS_CLASS_RAGDOLL)
+				continue;
+
+			if ((flags & 8) > 0 && rb->GetShape()->getType() == HK_SHAPE_MOPP)
+				bRender = true;
+			else if ((flags & 4) > 0 && !rb->GetRigidBody()->isFixed())
+				bRender = true;
+			else if ((flags & 2) > 0 && rb->GetRigidBody()->isFixed())
+				bRender = true;
+
+			if (bRender)
+			{
+				TRenderPrim prim;
+				prim.m_rep = rep;
+
+				TMatrix4 transform = ToSlayerTransform(rb->GetRigidBody()->getTransform());
+
+				float DistanceSquared = (cameraMatrix.rl - transform.rl).LengthSquared();
+				if (DistanceSquared > IStandard->base.pIF->pDynamicParams->watchRange * IStandard->base.pIF->pDynamicParams->watchRange)
+					continue;
+
+				prim.m_distFromCamera = (transform.rl - cameraMatrix.rl) ^ cameraMatrix.rz;
+				renderList.Add(prim);
+			}
+		}
+		else
+		{
+			TPhantom* phantom = rtti_cast<TPhantom>(rep);
+
+			if (phantom)
+			{
+				bool bRender = false;
+
+				if ((flags & 1) > 0)
+					bRender = true;
+
+				if (bRender)
+				{
+					TRenderPrim prim;
+					prim.m_rep = rep;
+
+					TMatrix4 transform = ToSlayerTransform(phantom->GetPhantom()->getTransform());
+
+					float DistanceSquared = (cameraMatrix.rl - transform.rl).LengthSquared();
+					if (DistanceSquared > IStandard->base.pIF->pDynamicParams->watchRange * IStandard->base.pIF->pDynamicParams->watchRange)
+						continue;
+
+					prim.m_distFromCamera = (transform.rl - cameraMatrix.rl) ^ cameraMatrix.rz;
+					renderList.Add(prim);
+				}
+			}
+		}
+	}
+
+	for (int i = 0; i < renderList.Length() - 1; ++i)
+	{
+		for (int j = i + 1; j < renderList.Length(); ++j)
+		{
+			if (renderList[i].m_distFromCamera < renderList[j].m_distFromCamera)
+			{
+				TRenderPrim temp = renderList[i];
+				renderList[i] = renderList[j];
+				renderList[j] = temp;
+			}
+		}
+	}
+
+	for (int i = 0; i < renderList.Length(); ++i)
+	{
+		unsigned int hash = reinterpret_cast<unsigned int>(renderList[i].m_rep);
+		float r = (hash & 0x3c00) * 0.00000651f;
+		float g = (hash & 0x3ff) * 0.0009775f;
+		float b = (hash & 0xffc000) * 0.0000000597f;
+		TRGBA fillColor(0.15f, r, g, b);
+		TRGBA outlineColor(1.0f, r, g, b);
+
+		const TRigidBody* rb = rtti_cast<const TRigidBody>(renderList[i].m_rep);
+		if (rb)
+		{
+			if (!rb->IsEnabled())
+				continue;
+
+			if (!rb->IsActive())
+			{
+				fillColor = TRGBA(0.15f, 0.3f, 0.3f, 0.3f);
+				outlineColor = fillColor;
+				outlineColor.a = 0.5f;
+			}
+
+			RenderShape(rb->GetWorldTransform(), rb->GetShape(), fillColor, false, false);
+		}
+		else
+		{
+			const TPhantom* phantom = rtti_cast<const TPhantom>(renderList[i].m_rep);
+			if (phantom)
+			{
+				TMatrix4 tm = ToSlayerTransform(phantom->GetPhantom()->getTransform());
+				tm.rl += *tm.Get_Matrix3() * phantom->GetProps().m_offset;
+				fillColor.Set(0.3f, 1.0f, 0.5f, 0.25f);
+				outlineColor.Set(1.0f, 1.0f, 0.5f, 0.25f);
+				RenderShape(tm, phantom->GetShape(), fillColor, false, false);
+			}
+		}
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void PrintMonitors(hkMonitorStreamAnalyzer::Node* node, int depth, hkMonitorStreamAnalyzer::Node* activeNode, TVector2& offset, const TRectangle& rect, const TVector2& textExtent, void* hDbgWnd) // FUNCTION: SHH 0x10f89d20
 {
@@ -832,7 +832,7 @@ TConsoleDebugDisplay* CreateMemoryDebugDisplay() // FUNCTION: SHH 0x10f8a730
 }
 
 
-
+// FUNCTION: SHH 0x10f8b5b0 ?ToSlayerTransform@physics@@YA?AUTMatrix4@@ABVhkTransform@@@Z
 
 // FUNCTION: SHH 0x10f8bac0 ??0iterator@?$THash@PAUTCollisionRep@physics@@@@QAE@PBU1@@Z // Verify the iterator constructor and post-increment referent.
 template THash<physics::TCollisionRep*>::iterator::iterator(const THash<physics::TCollisionRep*>*);

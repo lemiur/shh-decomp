@@ -5,7 +5,7 @@
 #include "../GCore/GSound.h"
 #include "Style.h"
 namespace scripting { struct TStickyCapHierDef; }
-namespace scripting { struct TSequenceMapping; }
+#include "ScriptBind.h"
 namespace scripting { struct TStyle; }
 namespace scripting { struct TScriptState; }
 namespace scripting { struct TCollisionDef; }
@@ -23,7 +23,7 @@ scripting::TScriptCharacterDef* scripting::TScriptCharacterDef::m_scriptDefList;
 #include "../../Slayer/StdGlobal/StdGlobalResource.h"
 #include "../GCore/GObjects/AI.h"
 #include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
-
+#include "../GCore/GObjects/GO.h"
 void DeleteSequenceStyles(const char* pName) { // FUNCTION: SHH 0x111988c0
 	int numSequences = scripting::TSequenceTable::GetNumSequences();
 	scripting::TSequence** sequences = scripting::TSequenceTable::GetSequences();
@@ -333,105 +333,105 @@ bool scripting::TScriptCharacter::LoadScriptBoundAnimations() // FUNCTION: SHH 0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool scripting::TScriptCharacter::LoadAnimations() // STUB: SHH 0x11199970 // Code-exact; the frame is 4 bytes larger: the first At() in the sequence loop is explored and declined here, not in retail (as in FindDefaultSequence).
+{
+
+	TArray<const char*> noMatch;
+	TArray<scripting::TSequence*> mySequences;
+	GatherMySequences(mySequences);
+	int numSequences = TSequenceTable::GetNumSequences();
+
+
+	ASSERT(m_classInfo);
+	TStyle::ClearMissingAnims();
+
+	for (int i = 0; i < mySequences.Length(); i++)
+	{
+		TSequence* pSequence = mySequences.At(i);
+		ASSERT(pSequence);
+
+		ASSERTMSG(pSequence->GetAnimName(), TString("Sequence '%s' has not been assigned an animation", pSequence->GetName()));
+
+
+
+		bool bScriptBound = pSequence->GetScriptBinds().Length() > 0;
+		if (!bScriptBound)
+		{
+
+			TInteractiveMeshScriptBind* pBind = TScriptBindSystem::GetSingleton()->GetIMSScriptBind(pSequence->GetIdsName());
+			if (pBind && pBind->m_dBindName.Length())
+				bScriptBound = true;
+		}
+
+		if (!Mem_IsInLevelHeap() && bScriptBound)
+			continue;
+
+
+		if (pSequence->GetStyleData() && pSequence->GetStyleData()->GetMainAnimHandle().IsPtrValid())
+			continue;
+
+
+		pSequence->SetupStyle();
+		if (pSequence->GetStyleData()->GetMainAnimHandle().IsPtrValid())
+		{
+			pSequence->SetAnim(pSequence->GetStyleData()->GetMainAnimHandle());
+			pSequence->InitEvents();
+			pSequence->InitDefaultEvents();
+
+			pSequence->Validate();
+		}
+	}
+
+
+	TStyle::ReportMissingAnims();
+
+	if (m_owner != TGO::GetPlayer() || !Mem_IsInLevelHeap())
+	{
+		if (!m_classInfo->m_extraAnims.IsEmpty())
+		{
+
+			TArray<TResource<HavokAnimationAPI::THavokAnimData> > secondaryAnims;
+			secondaryAnims.Reserve(m_classInfo->m_extraAnims.Length());
+			TAnimationAPI::LoadAnimations(m_classInfo->m_animPackages, m_classInfo->m_extraAnims, NULL, secondaryAnims, noMatch, false);
+			for (int i = 0; i < m_classInfo->m_extraAnims.Length(); i++)
+			{
+				if (secondaryAnims[i].IsPtrValid())
+					m_secondaryAnims.Add(TSecondaryAnim(m_classInfo->m_extraAnims[i], secondaryAnims[i]));
+			}
+		}
+	}
+	if (!noMatch.IsEmpty())
+	{
+		TString warningMsg("You are missing required animations for character %s, which will fail to initialize:\n", GetScriptName());
+		TString logMsg(warningMsg);
+		const int maxLines = 16;
+		int i;
+		for (i = 0; i < noMatch.Length(); i++)
+		{
+			if (i < maxLines)
+				warningMsg.Append(TString("%s\n", noMatch[i]));
+			logMsg.Append(TString("%s\n", noMatch[i]));
+		}
+		if (warningMsg.Length() < logMsg.Length())
+			warningMsg.Append(TString("<%d more> (full list written to message.log)", noMatch.Length() - i));
+		Log(logMsg);
+		Abort(warningMsg);
+		return false;
+	}
+	if (m_owner != TGO::GetPlayer() || !Mem_IsInLevelHeap())
+	{
+		m_mySequences.SetLength(numSequences, TSequenceMapping());
+		m_remappedAnims.SetLength(numSequences, 0);
+		for (int i = 0; i < mySequences.Length(); i++)
+		{
+			short seqIndex = mySequences[i]->GetSeqIndex();
+			m_mySequences[seqIndex] = TSequenceMapping(mySequences[i]->GetName(), mySequences[i], -1);
+			m_remappedAnims.At(i) = 0;
+		}
+		m_seqData = new TScrSequenceInstanceData[numSequences];
+	}
+	return true;
+}
 
 
 void scripting::TScriptCharacter::FindDefaultSequence() // STUB: SHH 0x1119a5c0 // The same sequence lookups and assertion leave a four-byte frame difference.
@@ -1272,7 +1272,7 @@ void scripting::TScriptCharacter::GetHierarchyNames(TArray<const char*>& names) 
 	names.Add("base");
 }
 
-// STUB: SHH 0x1119d780 ??1TSequenceMapping@scripting@@QAE@XZ // The original caller that emits the implicit sequence-mapping destructor is missing.
+// FUNCTION: SHH 0x1119d780 ??1TSequenceMapping@scripting@@QAE@XZ
 // FUNCTION: SHH 0x1119d7a0 ??1TCollisionDef@scripting@@QAE@XZ
 
 // FUNCTION: SHH 0x1119d7c0 ??1TStickyCapsule@scripting@@QAE@XZ

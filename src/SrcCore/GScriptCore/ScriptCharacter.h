@@ -65,8 +65,8 @@ namespace scripting
 {
 struct TSequenceMapping
 {
-	TSequenceMapping();
-	TSequenceMapping(const char* name, scripting::TSequence* seq, int baseIndex);
+	TSequenceMapping() : m_sequence(0), m_baseIndex(-1) {}
+	TSequenceMapping(const char* name, scripting::TSequence* seq, int baseIndex) : m_name(TIDStringLiteral(name)), m_sequence(seq), m_baseIndex(baseIndex) {}
 	bool IsValid() const { return m_sequence != 0; }
 	TIDString GetName() const { return m_name; } // FUNCTION: SHH 0x105b1fc0 // Verify the copy and return of the mapped name in the animation unit.
 	scripting::TSequence* GetSequence() const { return m_sequence; }
@@ -122,7 +122,7 @@ struct TTypeInfoPrim;
 namespace scripting { struct TStyle; }
 struct TIDString;
 namespace scripting { struct TScriptState; }
-namespace scripting { struct TScrSequenceInstanceData { short attackTableEntry; /* +0x000 */ unsigned char tableIndex; /* +0x002 */ TScrSequenceInstanceData(); }; } // sizeof 0x4
+namespace scripting { struct TScrSequenceInstanceData { short attackTableEntry; /* +0x000 */ unsigned char tableIndex; /* +0x002 */ TScrSequenceInstanceData() : attackTableEntry(-1), tableIndex(0) {} }; } // sizeof 0x4
 namespace scripting { struct TScriptCharacterInfo; }
 struct TScrWatch;
 struct TString;
@@ -226,7 +226,7 @@ private:
 	void SetOrUnsetCatOverride(bool bAdd, int id, const TBitField<96>& categories, int slot);
 	struct TSecondaryAnim
 	{
-		TSecondaryAnim(const char* name, TResource<HavokAnimationAPI::THavokAnimData>);
+		TSecondaryAnim(const char* name, TResource<HavokAnimationAPI::THavokAnimData> anim) : m_name(name), m_anim(anim) {}
 		const char* m_name;
 		TResource<HavokAnimationAPI::THavokAnimData> m_anim;
 	};
