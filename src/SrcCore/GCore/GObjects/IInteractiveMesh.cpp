@@ -11667,186 +11667,186 @@ void IInteractiveMesh::HandleFailedRequirements() // STUB: SHH 0x103c0840 // The
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "GWatchState.h"
+
+bool IInteractiveMesh::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x103c2870
+{
+	IMesh::GetDebugWatchInfo(dList, mode, worldOrigin);
+
+	TWatchText text;
+	text.color = TColor(255, 255, 255, 255);
+	int line = 0; // R36: set here and never read.
+
+
+	if (Disabled())
+	{
+		text.string = TString("(Disabled/Deleted)");
+		dList.Add(text);
+	}
+	else
+	{
+		text.string = m_pType->m_idsTypeName.ToCharPtr();
+
+		dList.Add(text);
+
+
+		switch (m_imsState)
+		{
+		case IMS_STATE_INACTIVE:
+			text.string = "IMS_STATE: INACTIVE"; dList.Add(text);
+			break;
+		case IMS_STATE_ACTIVE:
+			text.string = "IMS_STATE: ACTIVE"; dList.Add(text);
+			if (!m_pState->m_idsMeshAnimation.IsEmpty())
+			{
+				text.string = TString("MESH ANIM: %s", m_pState->m_idsMeshAnimation.ToCharPtr()); dList.Add(text);
+			}
+			break;
+
+
+
+		case IMS_STATE_INTERACTING:
+			text.string = "IMS_STATE: INTERACTING"; dList.Add(text);
+			if (m_pScriptOverride)
+			{
+				if (m_bHasRequirements)
+				{
+					if (!m_pScriptOverride->m_idsMeshAnimation.IsEmpty())
+					{
+						text.string = TString("MESH ANIM: %s", m_pScriptOverride->m_idsMeshAnimation.ToCharPtr()); dList.Add(text);
+					}
+				}
+				else if (m_pScriptOverride->m_pFailedSequence)
+				{
+					if (!m_pScriptOverride->m_pFailedSequence->m_idsMeshAnimation.IsEmpty())
+					{
+						text.string = TString("MESH ANIM: %s", m_pScriptOverride->m_pFailedSequence->m_idsMeshAnimation.ToCharPtr()); dList.Add(text);
+					}
+				}
+			}
+			else if (m_pInteractiveAttachment)
+			{
+				if (m_bHasRequirements)
+				{
+					if (!m_pInteractiveAttachment->m_idsMeshAnimation.IsEmpty())
+					{
+						text.string = TString("MESH ANIM: %s", m_pInteractiveAttachment->m_idsMeshAnimation.ToCharPtr()); dList.Add(text);
+					}
+				}
+				else if (m_pInteractiveAttachment->m_pFailedSequence)
+				{
+					if (!m_pInteractiveAttachment->m_pFailedSequence->m_idsMeshAnimation.IsEmpty())
+					{
+						text.string = TString("MESH ANIM: %s", m_pInteractiveAttachment->m_pFailedSequence->m_idsMeshAnimation.ToCharPtr()); dList.Add(text);
+					}
+				}
+			}
+			break;
+		case IMS_STATE_INTERRUPTING:
+			text.string = "IMS_STATE: INTERUPTING"; dList.Add(text);
+			break;
+		case IMS_STATE_ATTEMPT_FAILED:
+			text.string = "IMS_STATE: ATTEMPT FAILED"; dList.Add(text);
+			break;
+		case IMS_STATE_ATTEMPT_SUCCESS:
+			text.string = "IMS_STATE: ATTEMPT SUCCESS"; dList.Add(text);
+			break;
+		case IMS_STATE_ATTEMPT_INTERRUPTED:
+			text.string = "IMS_STATE: ATTEMPT INTERRUPTED"; dList.Add(text);
+			break;
+		case IMS_STATE_CHANGESTATE:
+			text.string = "IMS_STATE: CHANGESTATE"; dList.Add(text);
+			if (!m_pChangeState->m_idsMeshAnimation.IsEmpty())
+			{
+				text.string = TString("MESH ANIM: %s", m_pChangeState->m_idsMeshAnimation.ToCharPtr()); dList.Add(text);
+			}
+			break;
+		case IMS_STATE_CHANGESTATE_SUCESSS:
+			text.string = "IMS_STATE: CHANGESTATE SUCESSS"; dList.Add(text);
+			break;
+		case IMS_STATE_INTERRUPTION_CHANGESTATE:
+			text.string = "IMS_STATE: INTERRUPTION CHANGE STATE"; dList.Add(text);
+			if (!m_pChangeState->m_idsMeshAnimation.IsEmpty())
+			{
+				text.string = TString("MESH ANIM: %s", m_pChangeState->m_idsMeshAnimation.ToCharPtr()); dList.Add(text);
+			}
+			break;
+		case IMS_STATE_AUTOMATIC_START:
+			text.string = "IMS_STATE: AUTOMATIC START"; dList.Add(text);
+			text.string = TString("AUTOMATIC START ATTACHMENT: %s", m_automaticStartAttachment.ToCharPtr()); dList.Add(text);
+			break;
+		default:
+			text.string = "IMS_STATE: SOMETHINGS WRONG!!!"; dList.Add(text);
+			break;
+		}
+		if (m_bHasAnim)
+		{
+			text.string = TString("OBJECT ANIM TIME: %f", m_objectAnimTime); dList.Add(text);
+			text.string = TString("OBJECT ANIM LENGTH: %f", m_objectAnimLength); dList.Add(text);
+		}
+		switch (m_interruptionMode)
+		{
+		case 0:
+			text.string = "INTERRUPTION MODE: REWIND"; dList.Add(text);
+			break;
+		case 1:
+			text.string = "INTERRUPTION MODE: FINISH"; dList.Add(text);
+			break;
+		case 2:
+			text.string = "INTERRUPTION MODE: STOP"; dList.Add(text);
+			break;
+		default:
+			text.string = "INTERRUPTION MODE: SOMETHINGS WRONG!!!"; dList.Add(text);
+			break;
+		}
+		if (m_pState)
+		{
+			text.string = TString("XML_STATE: %s", m_pState->m_idsStateName.ToCharPtr()); dList.Add(text);
+		}
+		else
+		{
+			text.string = "XML_STATE: Undefined"; dList.Add(text);
+		}
+		if (m_bCanPlayerUse)
+		{
+			text.string = "PLAYER CAN USE: True"; dList.Add(text);
+		}
+		else
+		{
+			text.string = "PLAYER CAN USE: False"; dList.Add(text);
+		}
+		if (m_bCanNPCUse)
+		{
+			text.string = "NPC CAN USE: True"; dList.Add(text);
+		}
+		else
+		{
+			text.string = "Player NPC Use: False"; dList.Add(text);
+		}
+
+		if (m_bHasRequirements)
+		{
+			text.string = "HAS REQUIREMENTS: True"; dList.Add(text);
+		}
+		else
+		{
+			text.string = "HAS REQUIREMENTS: False"; dList.Add(text);
+		}
+
+
+		if (m_dInternalLinkedMesh.Length())
+		{
+			text.string = "ANIMATING LINKED MESH:"; dList.Add(text);
+			for (unsigned int i = 0; i < m_dInternalLinkedMesh.Length(); i++)
+			{
+				text.string = TString("%d: ANIM TIME: %f ANIM LENGTH: %f PLAY FORWARD: %b PLAY AFTER DONE: %b", i, m_dInternalLinkedMesh[i].m_currentAnimTime, m_dInternalLinkedMesh[i].m_totalAnimTime, m_dInternalLinkedMesh[i].m_bPlayBackward, m_dInternalLinkedMesh[i].m_bPlayAfterFinished); dList.Add(text);
+			}
+		}
+	}
+
+
+	return true;
+}
 
 
 const TInteractiveMeshNPCSettings& IInteractiveMesh::GetNPCSettings() const // FUNCTION: SHH 0x103c3530
