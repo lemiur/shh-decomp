@@ -520,7 +520,7 @@ struct TRndCameraBase;
 struct TRndProjectorLight : public TRndLight, public TRndCamera
 {
 private: friend void CalcProjectorLOD(TRndProjectorLight* pProjectorLight);
-	friend struct TRndLight;
+	friend struct TRndLight; friend struct TRndSortingAgent;
 	friend struct TRndShadowMapAgent;
 	friend struct TRndPortalAgent;
 	friend struct TRndGridProj;

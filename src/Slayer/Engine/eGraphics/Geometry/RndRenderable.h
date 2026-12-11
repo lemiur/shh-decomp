@@ -270,7 +270,7 @@ inline bool TRndRenderable::IsGroupedRender() const { return (m_stateFlags & 0x4
 
 struct TRndStaticRenderable : public TRndRenderable
 {
-	friend struct TRndModel;
+	friend struct TRndModel; friend struct TRndSortingAgent;
 	friend float CalcLODScale(TRndStaticRenderable* pRenderable, const TMatrix4& camMtx, float yProj);
 protected:
 	TRndSMData m_smFlags;
@@ -385,7 +385,7 @@ inline TRndDynamicRenderable::TRndDynamicRenderable() // STUB: SHH 0x10fe9180
 }
 
 // The pass is stored as one bit in the renderable's sort flags.
-inline ERndRenderPass TRndRenderable::GetRenderPassIndex() // STUB: SHH 0x1113f450
+inline ERndRenderPass TRndRenderable::GetRenderPassIndex() // FUNCTION: SHH 0x1113f450
 {
 	enum { RENDER_PASS_MASK = 0x3c0, RENDER_PASS_SHIFT = 6 };
 	unsigned int passFlags = m_sortFlags[0] & RENDER_PASS_MASK;

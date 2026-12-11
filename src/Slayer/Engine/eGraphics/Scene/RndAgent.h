@@ -8,7 +8,7 @@ enum
 {
 	RND_EXEC_ZPREPASS = 0x1,
 	RND_EXEC_COLOR = 0x2,
-	RND_EXEC_FADING = 0x8,
+	RND_EXEC_FADING = 0x8, RND_EXEC_CONDITIONAL_CULL = 0, // X360 0x20; zero in the PC build, so the occlusion-query paths never run
 	RND_EXEC_PORTAL_INPUT_ONLY = 0x200,
 	RND_EXEC_SORT_DYNAMIC = 0x200000,
 };
