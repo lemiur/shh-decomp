@@ -221,7 +221,7 @@ TRndTexture* GetReflectionTexture(TRndCamera* pCamera) // FUNCTION: SHH 0x111252
 	}
 }
 
-TRndCameraCache* TRndReflectionAgent::InsertReflectionCameras(TRndCameraCache* pCameraCache, TRndReflectionPlaneSectorInfo** ppReflectionPlaneSectorInfo) // STUB: SHH 0x111253a0 // The plane copy uses scalar float moves, and InitPlanes still inlines.
+TRndCameraCache* TRndReflectionAgent::InsertReflectionCameras(TRndCameraCache* pCameraCache, TRndReflectionPlaneSectorInfo** ppReflectionPlaneSectorInfo) // STUB: SHH 0x111253a0 // all equal but the InitPlanes call (line 394): ours expands it, retail calls it out of line (/Ob1: retail has less budget left at this late site)
 {
 	TRndCameraCache* pCameraCacheRunner = pCameraCache;
 	TRndCameraCache* pCameraCacheHead = pCameraCache;
