@@ -212,7 +212,7 @@ static bool S_GatherAll(TScriptDef* pDef, int depth, void* pAppData) // FUNCTION
 	return true;
 }
 
-TScriptDef* TInstanceManager::FindScriptDef(const char* pszScript) // STUB: SHH 0x10311210 // Frame 4 bytes short: the inline THashString members (StdHashString.h) reserve fewer locals than retail.
+TScriptDef* TInstanceManager::FindScriptDef(const char* pszScript) // FUNCTION: SHH 0x10311210
 {
 	if (!sm_scriptDefStringLookup)
 	{
@@ -356,7 +356,7 @@ void TInstanceManager::InsertScriptDef(TScriptDef*& pScriptDefFirst, TScriptDef*
 }
 
 
-void TInstanceManager::UpdateScriptDefProperties(bool dynamicsOnly) // STUB: SHH 0x10311890
+void TInstanceManager::UpdateScriptDefProperties(bool dynamicsOnly) // FUNCTION: SHH 0x10311890
 {
 	delete sm_property;
 	sm_property = new THashString<TProperty*, 1513>(false, 2600);
@@ -2136,3 +2136,4 @@ template THash<TScriptDef*>::THashNode* THash<TScriptDef*>::AllocNode();
 // FUNCTION: SHH 0x1031e450 ?OnMapUnload@?$THash@PAUTScriptDef@@@@QAEXXZ
 // FUNCTION: SHH 0x1031eb90 ??$?6UTTypeInfoPrim@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTTypeInfoPrim@@@@@Z
 // FUNCTION: SHH 0x1031ed20 ??$?6UTGMMeshSpec@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTGMMeshSpec@@@@@Z
+// FUNCTION: SHH 0x10320c70 ??$placement_new@UTGMMeshSpec@@U1@@@YAPAUTGMMeshSpec@@PAXABU0@@Z

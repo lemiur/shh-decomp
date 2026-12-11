@@ -17,7 +17,7 @@ float TRndDeviceManager::s_lastGammaAdjNeg1To1;
 unsigned int TRndDeviceManager::s_renderThreadID;
 unsigned int TRndDeviceManager::s_ownerThreadID;
 volatile bool TRndDeviceManager::s_bActivated; // volatile: retail decorated name and X360 type
-
+unsigned int g_renderThreadID;
 unsigned int g_mainThreadID;
 static bool s_bOwnerThreadIsMainThread;
 static TSynchronizationEvent* s_pThreadSync;
@@ -113,13 +113,13 @@ static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 #include "../VisualHints/RndVisualHint.h"
 #include "../VisualHints/RndVisualHint_Debug.h"
 #include "RndCameraState.h"
-
-
-
-
-
-
-
+#include "../../../Standard/StdStatistics.h"
+#include "../../../Standard/StdTimer.h"
+#include "RndRenderTargetGroup.h"
+#include "RndParser.h"
+#include "../Scene/RndRainSplashAgent.h"
+#include "../Scene/RndMotionBlurAgent.h"
+#include "RndResourceManagerStub.h"
 
 
 
@@ -292,56 +292,138 @@ void VerifyStructSizesCorrect() // STUB: SHH 0x11145d80 // The debug check requi
 
 
 }
-
-
-
-
-bool TRndDeviceManager::Init(const TRndDeviceManagerParams& params, TRndWindowManager* pWinMgr, bool useResourceManager) // STUB: SHH 0x111470f0 // Device startup still needs the window, Direct3D, and renderer subsystem initialization sequence.
+#define MEM_VERIFY(description) \
+	TTimerManager::PushGroup(__FILE__, __LINE__, TIMERCAT_DEBUG); \
+	TTimerManager::PushTimer(__FILE__, __LINE__, "\"MemVerify\""); \
+	Mem_Verify_Ext(__FILE__, __LINE__, description, 0); \
+	TTimerManager::PopTimer(__FILE__, __LINE__); \
+	TTimerManager::PopGroup(TIMERCAT_DEBUG)
+static bool s_bD3DOwnedByMain = true; // X360 PDB name; the PC build only sets it in Init
+bool TRndDeviceManager::Init(const TRndDeviceManagerParams& params, TRndWindowManager* pWinMgr, bool useResourceManager) // FUNCTION: SHH 0x111470f0
 {
-	return false;
+	ASSERTMSG(s_bInitialized==FALSE, TString("Renderer was attempted to be initialized more than once"));
 
+	s_bInitialized = true;
+	s_ownerThreadID = s_renderThreadID = g_renderThreadID = g_mainThreadID = Threading_GetCurrentThreadId();
 
+	VerifyStructSizesCorrect();
 
+	TStatisticsManager::SetupCategory(ESTATCATEGORY_RENDER_SCENE_MANAGEMENT, "Renderer - Scene Management", false);
+	TStatisticsManager::SetupCategory(ESTATCATEGORY_RENDER_LIGHTING, "Renderer - Lighting", false);
+	TStatisticsManager::SetupCategory(ESTATCATEGORY_RENDER_MATERIALS, "Renderer - Materials", false);
+	TStatisticsManager::SetupCategory(ESTATCATEGORY_RENDER_IMM, "Renderer - Immediate mode", false);
+	TStatisticsManager::SetupCategory(ESTATCATEGORY_RENDER_GEOMETRY, "Renderer - Geometry", false);
+	TStatisticsManager::SetupCategory(ESTATCATEGORY_RENDER_DECALS, "Renderer - Decals", false);
+	TStatisticsManager::SetupCategory(ESTATCATEGORY_RENDER_WATERSIMULATIONS, "Renderer - Water Simulations", false);
 
+	TRndResourceManagerStub::SetUseResourceManagerFlag(IStandard->base.pIF->Res() && useResourceManager);
 
+	Mem_PushCategory("GraphicsSystemInit", MEMORYGROUP_RENDERER_SYSTEM);
 
+	s_clientParams = params;
 
+	TRndStackPool::Init(params.m_maxStackPoolMem, params.m_maxStackPoolPreAllocMem);
+	TRndHeap::InitPreAllocated(params.m_preAllocRndHeapHandles);
 
+	s_shaderPath[0] = 0;
 
 
 
 
+	s_renderTargetsWereReset = true;
 
+	s_currentTimeMs = 0.0f;
+	s_currentTimeDeltaMs = 0.0f;
+	s_renderThreadID = 0;
+	s_bDoingSafeDelete = false;
+	s_deferredDeadRenderableIndex = 0;
 
+	s_deadRenderables.Reserve(64);
+	for (int i = 0; i < RND_DEFERRED_DEAD_LISTS; ++i)
+		s_deferredDeadRenderables[i].Reserve(64);
 
 
 
 
 
+	Mem_PushCategory("VRAM", MEMORYGROUP_RENDERER_SYSTEM);
+	TRndRenderTargetGroup::Init();
+	if (pWinMgr)
+		TRndDisplayManager::Init(params.m_screenWidth, params.m_screenHeight, params.m_buffFmt, !pWinMgr->m_fullscreen, pWinMgr->m_hWnd);
+	else
+		TRndDisplayManager::Init(params.m_screenWidth, params.m_screenHeight, params.m_buffFmt, false, NULL);
+	s_absToVirtualWidthScale = (float)params.m_virtualWidth / (float)s_clientParams.m_screenWidth;
+	s_absToVirtualHeightScale = (float)params.m_virtualHeight / (float)s_clientParams.m_screenHeight;
+	Mem_PopCategory("VRAM");
 
+	if (IStandard && IEngine() && IEngine()->pStaticParams && IEngine()->pStaticParams->setPackMode)
+		TRndShaderPak::Load(".");
 
 
 
 
 
+	LoadStartupShaders();
+	LoadShaders();
 
 
+	if (!params.m_enableBlendShapes)
+		TRndDisplayManager::EnableDebugRenderMode(RND_DEBUGMODE_NOBLENDSHAPES);
 
+	MEM_VERIFY("TRndDeviceManager::Init");
 
+	TRndDisplayManager::InitDefaultCameras();
+	TRndDisplayManager::s_currentFrameCount = 0;
+	TRndVtxFormat::Init();
+	TRndSortingAgent::Init(params.m_maxSortingNodes);
+	TRndCameraState::Init();
+	TRndCamID::Init();
+	TRndLight::Init();
+	TRndScene::Init();
+	TRndImmGeometry::Init(s_clientParams.m_maxImmHandles, s_clientParams.m_maxImmPreAllocHandles, s_clientParams.m_maxImmPreAllocMaterials, s_clientParams.m_maxImmMem, s_clientParams.m_screenWidth, s_clientParams.m_screenHeight, s_clientParams.m_virtualWidth, s_clientParams.m_virtualHeight);
+	TRndParser::Init();
+	TRndComponentManager::Init();
+	TRndVisualHintManager::Init();
+	TRndVFX::Init();
+	TRndVisualHintP_Debug::Init();
+	TRndMaterial_Particle::Init();
+	TRndRadianceAgent::Init();
+	TRndParticleGeom::Init(params.m_maxParticles);
+	TRndDisplayManager::CreateDebugTextures();
+	TRndFont::Init();
+	TRndMoviePlayer::Init();
+	TRndPlaybackInterface::Init();
+	TRndTextureProcedureManager::Initialize();
+	TRndDynamicTextureManager::Initialize();
+	TRndMemImage::Init();
+	TRndClothMeshInterface::Init();
 
 
 
 
 
 
+	TRndDisplayManager::PreAllocateTextures();
+	TRndRainSplashAgent::PreAllocateTextures();
+	TRndReflectionAgent::PreAllocateTextures();
+	TRndVolumetricAgent::PreAllocateTextures();
+	TRndMotionBlurAgent::PreAllocateTextures();
+	TRndVFXCinemaFilters::PreAllocateTextures();
+	TRndVFXDepthOfField::PreAllocateTextures();
+	TRndShadowMapAgent::PreAllocateTexturesAndShaders();
+	TRndWeatherParticleFog::PreAllocateTexturesAndShaders();
 
 
+	TRndRenderTargetGroup::ConsolidateAndAllocate();
 
 
 
 
+	RayTrace = DummyCollisionCallback;
 
+	Mem_PopCategory("GraphicsSystemInit");
 
+	s_bD3DOwnedByMain = true;
 
 
 
@@ -384,87 +466,11 @@ bool TRndDeviceManager::Init(const TRndDeviceManagerParams& params, TRndWindowMa
 
 
 
+	SetOwnerThread();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	s_bReadyForRendering = false;
+	MEM_VERIFY("TRndDeviceManager::Init");
+	return true;
 }
 
 
@@ -475,15 +481,11 @@ void TRndDeviceManager::AddDeadRenderable(TRndRenderable* pRenderable) // FUNCTI
 
 }
 
-
 void TRndDeviceManager::DeleteDeadRenderables() // FUNCTION: SHH 0x11147740
 {
 	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_RENDERABLEDEADLIST_PC));
 
-
 	s_deferredDeadRenderableIndex = (s_deferredDeadRenderableIndex + 1) & (RND_DEFERRED_DEAD_LISTS - 1);
-
-
 
 	unsigned int numEntries = s_deadRenderables.Length();
 	unsigned int numDeleted = 0;
@@ -496,7 +498,6 @@ void TRndDeviceManager::DeleteDeadRenderables() // FUNCTION: SHH 0x11147740
 		{
 			++numSeen;
 
-
 			if (pRenderable->RemoveFromAllRenderLists())
 			{
 				++numDeleted;
@@ -506,7 +507,6 @@ void TRndDeviceManager::DeleteDeadRenderables() // FUNCTION: SHH 0x11147740
 			}
 		}
 	}
-
 
 
 

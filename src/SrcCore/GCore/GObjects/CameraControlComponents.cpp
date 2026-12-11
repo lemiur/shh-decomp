@@ -3,7 +3,7 @@
 #include "TInstRenderData.h"
 #include "CameraControlComponents.h"
 #include "TProperty.h"
-#include "TXMLPropertyFormatter.hpp"
+#include <Slayer\standard\TXMLPropertyFormatter.h>
 #undef GetObject
 #include "GO.h"
 #include "ICameraControl.h"
@@ -37,7 +37,7 @@ const char* g_pDescWipeDirection[5] = { "Left to Right", "Right to Left", "Top t
 // GLOBAL: SHH 0x118e4a54
 const char* g_pOffsetType[3] = { "Object Relative", "World Relative", 0 };
 #include "PC/StdMathMatrix_pc.hpp"
-
+#include "TXMLPropertyFormatter.hpp"
 
 
 
@@ -3035,3 +3035,4 @@ template void TArray<TCameraControlBlenderData>::Expand(int);
 template void TArray<TCameraControlBlenderData>::MoveToNewBuffer();
 // FUNCTION: SHH 0x10482b20 ??_E?$TArray@UTCameraControlBlenderData@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10486a00 ??_E?$TProperty_GroupList@UTCameraControlBlenderData@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x1047cf10 static ValidateName

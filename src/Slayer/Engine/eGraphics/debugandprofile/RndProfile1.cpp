@@ -54,8 +54,12 @@ void TRndProfile::SubtractChildTime(TRndProfile* pChild) // FUNCTION: SHH 0x1102
 }
 
 
-void TRndProfile::OutputStats() // STUB: SHH 0x1102ec60 // Profile-record traversal and output formatting compile with different local and register allocation.
+void TRndProfile::OutputStats() // FUNCTION: SHH 0x1102ec60 // MATCH-PENDING: R17, the empty dead conditional stands in for the X360 GPU-profiler BlockUntilIdle; without it every register is off by one, and the PC text is unknown
 {
+	if (false && TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_GPUPROFILER)) // X360 _d lines 55-57 block the GPU until idle here; the PC build compiles the test away
+	{
+	}
+
 	TRndProfile* pNode = s_pGPUNodes;
 	unsigned int numNodes = 0;
 	while (pNode)
@@ -114,10 +118,6 @@ void TRndProfile::OutputStats() // STUB: SHH 0x1102ec60 // Profile-record traver
 		TTimerManager::Update(0);
 	}
 	s_pGPUNodes = 0;
-
-
-
-
 
 
 

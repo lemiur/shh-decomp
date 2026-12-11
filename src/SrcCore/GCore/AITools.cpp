@@ -1991,10 +1991,10 @@ bool TAITools::CanMoveToTarget(TAI* pAI) // FUNCTION: SHH 0x106166a0
 
 }
 
-bool TAITools::AllowCover(TAI* pAI) // STUB: SHH 0x10616710 // Retail loads the confidence into an SSE register before converting it for the comparison.
+bool TAITools::AllowCover(TAI* pAI) // FUNCTION: SHH 0x10616710
 {
 	static const TIDString s_idAggressive = TIDStringLiteral("Aggressive");
-	if (pAI->GetBrain()->Get_AggressionLevelName() == s_idAggressive && pAI->GetBrain()->Get_Confidence() > 180.0)
+	if (pAI->GetBrain()->Get_AggressionLevelName() == s_idAggressive && (pAI->GetBrain()->Get_Confidence()) > 180.0)
 		return false;
 	return true;
 }

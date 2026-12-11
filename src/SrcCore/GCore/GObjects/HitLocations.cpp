@@ -29,7 +29,7 @@ bool THitLocations::MatchTableFlags(unsigned int hitFlags, unsigned int tableFla
 	return true;
 }
 
-unsigned int THitLocations::NameToFlag(const char* pName) // STUB: SHH 0x107037d0 // Resolve the extra stack slots reserved by the inlined hash insertion.
+unsigned int THitLocations::NameToFlag(const char* pName) // FUNCTION: SHH 0x107037d0
 {
 	if (!*pName)
 		return 0;

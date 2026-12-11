@@ -3,13 +3,13 @@
 #include "../IInstancePtr.hpp"
 #include "CamComAnimatedCamera.h"
 #include "ICameraControl.h"
-#include "InstanceManager.h"
+#include <Slayer\standard\TXMLPropertyFormatter.h>
 #include "CameraControlComponents.h"
 // include: c:\slayer\PC\SrcCore\GCore\GObjects
 #include "CamComOmniNavigation.h"
 #include "../../../Slayer/Engine/eGraphics/Scene/RndCamera.hpp"
-// FUNCTION: SHH 0x104a1a80 ??0?$TArray@PAUICameraControl@@@@QAE@XZ
-// FUNCTION: SHH 0x104a1b00 ??1?$TArray@PAUICameraControl@@@@UAE@XZ
+// include: c:\slayer\PC
+#include "InstanceManager.h"
 // FUNCTION: SHH 0x104a1bf0 ?Clear@?$TArray@PAUICameraControl@@@@QAEXXZ
 // FUNCTION: SHH 0x104a1c70 ?OnHeapSwitch@?$TArray@PAUICameraControl@@@@UAEXXZ
 // FUNCTION: SHH 0x104a1cb0 ?OnHeapReset@?$TArray@PAUICameraControl@@@@UAEXXZ
@@ -3495,3 +3495,6 @@ template void TXMLDataLoader::XML_SerializeBinaryOnlyIfNeeded<ICameraControl>(IC
 // FUNCTION: SHH 0x104a7e10 ??$UninitializedCopy@PAUTFileName@@PAU1@@opt@@YAXPAUTFileName@@00@Z
 
 // FUNCTION: SHH 0x1049ed80 ??_0TVector2@@QAEAAU0@M@Z
+// FUNCTION: SHH 0x104a1a80 ??0?$TArray@PAUICameraControl@@@@QAE@XZ
+// FUNCTION: SHH 0x104a1b00 ??1?$TArray@PAUICameraControl@@@@UAE@XZ
+// FUNCTION: SHH 0x1049b330 static ValidateName

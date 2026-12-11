@@ -852,3 +852,4 @@ template bool TXMLDataLoader::XML_Deserialize<TXMLEffectsGroupManager>(const cha
 template bool TXMLDataLoader::XML_DeserializeDelegate<TXMLEffectsGroupManager>(const char*, TXMLEffectsGroupManager&, const TFileName&, unsigned int, void* (*)(TArchive&, int, const TFileName&, void*));
 // FUNCTION: SHH 0x10360e40 ??$XML_SerializeBinaryOnlyIfNeeded@UTXMLEffectsGroupManager@@@TXMLDataLoader@@SAXAAUTXMLEffectsGroupManager@@ABUTFileName@@I@Z
 template void TXMLDataLoader::XML_SerializeBinaryOnlyIfNeeded<TXMLEffectsGroupManager>(TXMLEffectsGroupManager&, const TFileName&, unsigned int);
+// FUNCTION: SHH 0x1035df60 static ValidateName
