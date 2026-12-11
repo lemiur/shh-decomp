@@ -1444,7 +1444,7 @@ void TGame::DoMapUnload(const TString& newMapName) // FUNCTION: SHH 0x101c03e0
 	TFileName currentMapFileName, newMapFileName;
 	TManager_Base::ConvertMapName(currentMapName.GetBufPtr(), currentMapFileName);
 	TManager_Base::ConvertMapName(newMapName.GetBufPtr(), newMapFileName);
-	bool bMapChanged = StrICmp(newMapName.GetBufPtr(), currentMapName.GetBufPtr()) != 0;
+	bool bMapChanged = StrICmp(newMapName.GetBufPtr(), currentMapName.GetBufPtr()) != 0; // never read: the original keeps this dead store (X360 PDB local)
 
 
 
