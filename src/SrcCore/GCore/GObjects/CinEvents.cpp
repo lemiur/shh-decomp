@@ -20,7 +20,7 @@
 #include "Footsteps.h"
 #include "../../GMesh/GMMesh.h"
 #include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
-
+#include "../../../Slayer/Engine/eGraphics/material/RndMaterial.h"
 static inline TResourceManager* IResource()
 {
 	return StdGetInterface()->base.pIF->pRes;
@@ -777,106 +777,106 @@ void TCinEvent_TextureSwap::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCinEvent_TextureSwap::Event_Trigger(IStreamedCinematicManager* cine) // FUNCTION: SHH 0x1074c770
+{
+	if (!m_TextureHandle.IsPtrValid())
+		return;
+
+	TStreamedCinematicObject* pCinObj = cine->FindObject(TIDString(m_ObjectName));
+
+	IObject* pObject = NULL;
+	if (!pCinObj)
+		pObject = TGO::GetObjectByName(m_ObjectName);
+	else
+		pObject = pCinObj->m_pObject;
+	if (!pObject)
+	{
+		Warning(WARNING_Cinematics, TErrorString("TCinEvent_TextureSwap: object \"%s\" does not exist!", m_ObjectName.ToCharPtr()));
+		return;
+	}
+
+	TGMMesh* pMesh = pObject->Mesh();
+	if (!pMesh)
+	{
+		Warning(WARNING_Cinematics, TErrorString("TCinEvent_TextureSwap: object \"%s\" has no mesh!", m_ObjectName.ToCharPtr()));
+		return;
+	}
+
+
+	if (!pMesh->m_pModel.IsResourceValid())
+	{
+		Warning(WARNING_Cinematics, TErrorString("TCinEvent_TextureSwap: object \"%s\" mesh is not loaded!", m_ObjectName.ToCharPtr()));
+		return;
+	}
+
+
+	TRndMeshStatic* mesh = NULL;
+
+
+	if (!m_meshName.IsEmpty())
+	{
+		unsigned short index;
+		if (pMesh->m_pModel->GetMesh(m_meshName, index))
+			mesh = pMesh->m_pModel->GetMesh(index);
+		else
+		{
+			Warning(WARNING_Cinematics, TErrorString("TCinEvent_TextureSwap: object \"%s\" has no mesh %s!", m_ObjectName.ToCharPtr(), m_meshName.ToCharPtr()));
+			return;
+		}
+	}
+	else
+	{
+		mesh = pMesh->m_pModel->GetMesh(m_MeshNdx);
+		if (!mesh)
+		{
+			Warning(WARNING_Cinematics, TErrorString("TCinEvent_TextureSwap: object \"%s\" has no mesh #%d!", m_ObjectName.ToCharPtr(), m_MeshNdx));
+			return;
+		}
+	}
+
+	TResource<TRndMaterial> mat;
+	ASSERT(mesh);
+	if (!m_materialName.IsEmpty())
+	{
+		for (int i = 0; i < mesh->GetNumGeometries(); ++i)
+		{
+			TIDString name = mesh->GetMaterial(i)->GetNameID();
+			if (name == m_materialName)
+				mat = mesh->GetMaterial(i);
+		}
+		if (!mat.IsPtrValid())
+		{
+			Warning(WARNING_Cinematics, TErrorString("TCinEvent_TextureSwap: mesh %d of object \"%s\" has no material %s!", m_MeshNdx, m_ObjectName.ToCharPtr(), m_materialName.ToCharPtr()));
+			return;
+		}
+	}
+	else
+	{
+		mat = mesh->GetMaterial(m_MaterialNdx);
+		if (!mat.IsPtrValid())
+		{
+			Warning(WARNING_Cinematics, TErrorString("TCinEvent_TextureSwap: mesh %d of object \"%s\" has no material %d!", m_MeshNdx, m_ObjectName.ToCharPtr(), m_MaterialNdx));
+			return;
+		}
+	}
+
+
+
+	ASSERT(mat.IsPtrValid());
+
+	if (pCinObj)
+	{
+		TTextureHintRecord rec;
+		rec.m_material = mat;
+		rec.m_texture = m_TextureHandle;
+		rec.m_TextureIndex = m_TextureNdx;
+		pCinObj->m_textureHints.Add(rec);
+	}
+	else
+	{
+		mat->SetTexture(m_TextureNdx, m_TextureHandle);
+	}
+}
 
 
 
@@ -1329,7 +1329,7 @@ template TCinEvent_PlayFootStep::TFootstepFrame* TArray<TCinEvent_PlayFootStep::
 // FUNCTION: SHH 0x10754010 ?MoveToNewBuffer@?$TArray@UTFootstepFrame@TCinEvent_PlayFootStep@@@@AAEXXZ
 template void TArray<TCinEvent_PlayFootStep::TFootstepFrame>::MoveToNewBuffer();
 
-// STUB: SHH 0x1074c770 ?Event_Trigger@TCinEvent_TextureSwap@@UAEXPAUIStreamedCinematicManager@@@Z // Needs the event-specific implementation and its original call sequence.
+
 
 
 // FUNCTION: SHH 0x10750350 ??_GTCinEvent_LinkInstance@@UAEPAXI@Z

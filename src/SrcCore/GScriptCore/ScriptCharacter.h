@@ -313,7 +313,7 @@ public: TSequence* GetPrimarySequence() const { return m_sequences[0]; }
 	void Setup3AnimBlend(float ratio); void Setup4AnimAndCenterBlend(float movex, float movey, float& lastx, float& lasty, float innerRadius, float elapsed, float smoothness);
 	void SetIMSReturnSeq(short retSeq);
 	short GetIMSReturnSeq();
-	int GetAnimTick(int slot) const { return static_cast<int>(GetSeqPtrAtSlot(slot)->GetRemappedAnimationFrame(m_frameManagers[slot].GetFrame())); }
+	int GetAnimTick(int slot) const { return static_cast<int>(GetSeqPtrAtSlot(slot)->GetRemappedAnimationFrame(m_frameManagers[slot].GetFrame())); } // FUNCTION: SHH 0x10197cb0
 	int GetTweenTick(int slot) const { if (m_frameManagers[slot].IsTweening() && m_frameManagers[slot].GetTweenAnimSpeed() == 0.0f) return TTickTime::TimeToTicks(m_frameManagers[slot].GetTween() - m_frameManagers[slot].GetTweenLength()); else return static_cast<int>(m_frameManagers[slot].GetFrame()); } // FUNCTION: SHH 0x105b1e90
 	int Sequence_GetTweenTick(int slot);
 	float Sequence_GetTime(int slot);

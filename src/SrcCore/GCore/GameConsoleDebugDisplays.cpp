@@ -2735,81 +2735,81 @@ void TConsoleDebugDisplayDebugInfo::DrawDebugInfo(const TRectangle& rcArea, cons
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TConsoleDebugDisplayStandard::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x10169090
+{
+	TProfilePoly total = profileInfo.scene + profileInfo.character + profileInfo.mesh + profileInfo.particles + profileInfo.effects + profileInfo.shadow + profileInfo.other + profileInfo.water + profileInfo.welded;
+	TVector2 vOffset(0.0f, 0.0f);
+	char szDisplay[128];
+	TColor color;
+
+	sprintf(szDisplay, "FPS: %5.2f", gGame->m_pUI->frameQueueDisplay_Full);
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szDisplay, vOffset, TColor(255, 255, 255, 255), DBGALIGN_RIGHT);
+	vOffset.y += vTextExtent.y;
+
+	sprintf(szDisplay, "OVD: %5.2f", profileInfo.texture.overdraw);
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szDisplay, vOffset, TColor(255, 255, 255, 255), DBGALIGN_RIGHT);
+	vOffset.y += vTextExtent.y;
+
+	color = TColor(255, 255, 255, 255);
+	sprintf(szDisplay, "<%4d ip> <%4d up> <%4d ms>", total.nDrawPrimitive, total.nDrawPrimitiveUp, total.nDrawPrimitiveMs);
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szDisplay, vOffset, color, DBGALIGN_RIGHT);
+	vOffset.y += vTextExtent.y;
+
+	sprintf(szDisplay, "FOV: %.1f", TGO::Interface_MasterCamera()->GetFOV());
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szDisplay, vOffset, TColor(255, 255, 255, 255), DBGALIGN_RIGHT);
+	vOffset.y += vTextExtent.y;
+
+	if (TGO::GetPlayer())
+	{
+		sprintf(szDisplay, "plr: %.2f %.2f %.2f", TGO::GetPlayer()->Mtx_GetWorld().rl.x, TGO::GetPlayer()->Mtx_GetWorld().rl.y, TGO::GetPlayer()->Mtx_GetWorld().rl.z);
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szDisplay, vOffset, TColor(255, 255, 255, 255), DBGALIGN_RIGHT);
+		vOffset.y += vTextExtent.y;
+	}
+
+	TMatrix4 mCamera(TGO::GetCamera()->Mtx_GetWorld());
+	sprintf(szDisplay, "Cam: %.2f %.2f %.2f", mCamera.rl.x, mCamera.rl.y, mCamera.rl.z);
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szDisplay, vOffset, TColor(255, 255, 255, 255), DBGALIGN_RIGHT);
+	vOffset.y += vTextExtent.y;
+
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "", vOffset, TColor(255, 255, 255, 255), DBGALIGN_RIGHT);
+	vOffset.y += vTextExtent.y;
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "<Polys>", vOffset, TColor(255, 255, 255, 255), DBGALIGN_RIGHT);
+	vOffset.y += vTextExtent.y;
+
+	sprintf(szDisplay, "Scn%6d t,%4d vb,%4d ib, %3d kb", profileInfo.scene.nClipped, profileInfo.scene.nVertexBuffer, profileInfo.scene.nIndexBuffer, profileInfo.scene.nLocked / 1024);
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szDisplay, vOffset, TColor(255, 255, 255, 255), DBGALIGN_RIGHT);
+	vOffset.y += vTextExtent.y;
+	sprintf(szDisplay, "Chr%6d t,%4d vb,%4d ib, %3d kb", profileInfo.character.nClipped, profileInfo.character.nVertexBuffer, profileInfo.character.nIndexBuffer, profileInfo.character.nLocked / 1024);
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szDisplay, vOffset, TColor(255, 255, 255, 255), DBGALIGN_RIGHT);
+	vOffset.y += vTextExtent.y;
+	sprintf(szDisplay, "Msh%6d t,%4d vb,%4d ib, %3d kb", profileInfo.mesh.nClipped, profileInfo.mesh.nVertexBuffer, profileInfo.mesh.nIndexBuffer, profileInfo.mesh.nLocked / 1024);
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szDisplay, vOffset, TColor(255, 255, 255, 255), DBGALIGN_RIGHT);
+	vOffset.y += vTextExtent.y;
+	sprintf(szDisplay, "Wld%6d t,%4d vb,%4d ib, %3d kb", profileInfo.welded.nClipped, profileInfo.welded.nVertexBuffer, profileInfo.welded.nIndexBuffer, profileInfo.welded.nLocked / 1024);
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szDisplay, vOffset, TColor(255, 255, 255, 255), DBGALIGN_RIGHT);
+	vOffset.y += vTextExtent.y;
+	sprintf(szDisplay, "Prt%6d t,%4d vb,%4d ib, %3d kb", profileInfo.particles.nClipped, profileInfo.particles.nVertexBuffer, profileInfo.particles.nIndexBuffer, profileInfo.particles.nLocked / 1024);
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szDisplay, vOffset, TColor(255, 255, 255, 255), DBGALIGN_RIGHT);
+	vOffset.y += vTextExtent.y;
+	sprintf(szDisplay, "FX %6d t,%4d vb,%4d ib, %3d kb", profileInfo.effects.nClipped, profileInfo.effects.nVertexBuffer, profileInfo.effects.nIndexBuffer, profileInfo.effects.nLocked / 1024);
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szDisplay, vOffset, TColor(255, 255, 255, 255), DBGALIGN_RIGHT);
+	vOffset.y += vTextExtent.y;
+	sprintf(szDisplay, "Lgh%6d t,%4d vb,%4d ib, %3d kb", profileInfo.lighting.nClipped, profileInfo.lighting.nVertexBuffer, profileInfo.lighting.nIndexBuffer, profileInfo.lighting.nLocked / 1024);
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szDisplay, vOffset, TColor(255, 255, 255, 255), DBGALIGN_RIGHT);
+	vOffset.y += vTextExtent.y;
+	sprintf(szDisplay, "Shd%6d t,%4d vb,%4d ib, %3d kb", profileInfo.shadow.nClipped, profileInfo.shadow.nVertexBuffer, profileInfo.shadow.nIndexBuffer, profileInfo.shadow.nLocked / 1024);
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szDisplay, vOffset, TColor(255, 255, 255, 255), DBGALIGN_RIGHT);
+	vOffset.y += vTextExtent.y;
+	sprintf(szDisplay, "Wtr%6d t,%4d vb,%4d ib, %3d kb", profileInfo.water.nClipped, profileInfo.water.nVertexBuffer, profileInfo.water.nIndexBuffer, profileInfo.water.nLocked / 1024);
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szDisplay, vOffset, TColor(255, 255, 255, 255), DBGALIGN_RIGHT);
+	vOffset.y += vTextExtent.y;
+	sprintf(szDisplay, "Oth%6d t,%4d vb,%4d ib, %3d kb", profileInfo.other.nClipped, profileInfo.other.nVertexBuffer, profileInfo.other.nIndexBuffer, profileInfo.other.nLocked / 1024);
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szDisplay, vOffset, TColor(255, 255, 255, 255), DBGALIGN_RIGHT);
+	vOffset.y += vTextExtent.y;
+	sprintf(szDisplay, "   %6d t,%4d vb,%4d ib, %3d kb", total.nClipped, total.nVertexBuffer, total.nIndexBuffer, total.nLocked / 1024);
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szDisplay, vOffset, TColor(255, 255, 255, 255), DBGALIGN_RIGHT);
+	vOffset.y += vTextExtent.y;
+}
 
 
 
@@ -11271,7 +11271,7 @@ template TArray<TConsoleDebugDisplayDamage::TDamageInfo>::~TArray();
 
 
 
-// STUB: SHH 0x10169090 ?DrawDebugInfo@TConsoleDebugDisplayStandard@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the TProfilePoly addition operator used by the retail display.
+
 
 
 
