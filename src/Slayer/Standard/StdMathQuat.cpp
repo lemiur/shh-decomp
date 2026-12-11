@@ -13,8 +13,8 @@ static const float kPi = 3.14159265358979323846f;
 static const float kQuatEpsilon = 0.000001f;
 enum
 {
-	TABLE_LENGTH_ACOS = 2048,
-	TABLE_LENGTH_SIN = 256
+	TABLE_LEN_ACOS = 2048,
+	TABLE_LEN_SIN = 256
 };
 
 float MSin(float x);
@@ -338,19 +338,6 @@ TQuat MQuatLogN(const TQuat& q) // FUNCTION: SHH 0x10087a60
 	qq.w = 0.0f;
 	return qq;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
 TQuat MQuatExp(const TQuat& q) // FUNCTION: SHH 0x10087bc0
 {
 	float theta = sqrtf(q.x * q.x + q.y * q.y + q.z * q.z);
@@ -377,33 +364,46 @@ TQuat MQuatExp(const TQuat& q) // FUNCTION: SHH 0x10087bc0
 
 
 
-inline float Tbl_ACos(const float* tbl, float input) // STUB: SHH 0x100864e0 // The negative-input path and the interpolation temporaries differ.
+
+inline float Tbl_ACos(const float* tbl, float input) // FUNCTION: SHH 0x100864e0
 {
-	bool bNegative = input < 0.0f;
-	if (bNegative)
+	bool negate = false;
+	if (input < 0.0f)
+	{
+		negate = true;
 		input = -input;
-	input *= (double)(TABLE_LENGTH_ACOS - 2);
-	int lookup = (int)input;
+	}
 
+	float scale = input * (TABLE_LEN_ACOS - 2);
+	int lookup = (int)scale;
+	ASSERT(lookup >= 0 && lookup < TABLE_LEN_ACOS);
 
-
-
-	ASSERT(lookup >= 0 && lookup < TABLE_LENGTH_ACOS);
-	float fraction = input - lookup;
-	float angle = (1.0 - fraction) * tbl[lookup] + fraction * tbl[lookup + 1];
-	if (bNegative)
-		angle = (double)kHalfPi - angle;
-	return angle;
+	float t = scale - lookup;
+	float value = (1.0f - t) * tbl[lookup] + t * tbl[lookup + 1];
+	if (negate)
+		value = kHalfPi - value;
+	return value;
 }
+
+
+
+
+
+
+
+
+
+
+
 
 
 inline float Tbl_Sin(const float* tbl, float input) // FUNCTION: SHH 0x10086610
 {
-	const float samplesPerRadian = (TABLE_LENGTH_SIN - 2) / kPi;
+	const float samplesPerRadian = (TABLE_LEN_SIN - 2) / kPi;
 	input *= (double)samplesPerRadian;
 	int lookup = (int)input;
 	float fraction = input - lookup;
-	lookup &= TABLE_LENGTH_SIN - 1;
+	lookup &= TABLE_LEN_SIN - 1;
 	return (1.0 - fraction) * tbl[lookup] + fraction * tbl[lookup + 1];
 }
 
@@ -574,16 +574,16 @@ inline float Tbl_Sin(const float* tbl, float input) // FUNCTION: SHH 0x10086610
 TQuat MQuatSlerp(const TQuat& quat_p, const TQuat& quat_q, float t, bool bMakeClosest) // STUB: SHH 0x10087d00 // The scalar path is recovered. The disabled SIMD branch and table alignment setup remain open.
 {
 	static bool bTablesReady;
-	static float acosTable[TABLE_LENGTH_ACOS + 1];
-	static float sinTable[TABLE_LENGTH_SIN + 1];
+	static float acosTable[TABLE_LEN_ACOS + 1];
+	static float sinTable[TABLE_LEN_SIN + 1];
 	if (!bTablesReady)
 	{
-		for (int i = 0; i < TABLE_LENGTH_ACOS - 1; ++i)
-			acosTable[i] = MACos(i / (double)(TABLE_LENGTH_ACOS - 2));
-		acosTable[TABLE_LENGTH_ACOS - 1] = acosTable[TABLE_LENGTH_ACOS - 2];
-		for (int i = 0; i < TABLE_LENGTH_SIN - 1; ++i)
-			sinTable[i] = MSin(i * (double)kPi / (TABLE_LENGTH_SIN - 2));
-		sinTable[TABLE_LENGTH_SIN - 1] = sinTable[TABLE_LENGTH_SIN - 2];
+		for (int i = 0; i < TABLE_LEN_ACOS - 1; ++i)
+			acosTable[i] = MACos(i / (double)(TABLE_LEN_ACOS - 2));
+		acosTable[TABLE_LEN_ACOS - 1] = acosTable[TABLE_LEN_ACOS - 2];
+		for (int i = 0; i < TABLE_LEN_SIN - 1; ++i)
+			sinTable[i] = MSin(i * (double)kPi / (TABLE_LEN_SIN - 2));
+		sinTable[TABLE_LEN_SIN - 1] = sinTable[TABLE_LEN_SIN - 2];
 		bTablesReady = true;
 	}
 
