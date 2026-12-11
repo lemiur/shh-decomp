@@ -102,34 +102,34 @@ void ChunkSystem::TRestPhysics::CalcRestOrientation(const TMatrix4& world, const
 	m_targetOrientation.Set(res);
 }
 
-void ChunkSystem::TRestPhysics::FindRestOrientationSide(const TMatrix4& world, const TBoundBox& localBound) // STUB: SHH 0x10507cd0
+void ChunkSystem::TRestPhysics::FindRestOrientationSide(const TMatrix4& world, const TBoundBox& localBound) // FUNCTION: SHH 0x10507cd0
 {
 	float dx = localBound.GetXLength();
 	float dy = localBound.GetYLength();
 	float dz = localBound.GetZLength();
 
-	float minAngle = 3.14159274f;
+	float smallestAngle = 3.14159274f;
 	TPlane localRestPlane;
 	TPlane worldRestPlane;
-	float posAngle;
-	float negAngle;
+	float ang[2];
+
 
 	if (dx < dy && dx < dz)
 	{
 		localRestPlane.Set(TVector::UNITX, 0.0f);
 		Matrix4Transform(&worldRestPlane, &world, &localRestPlane);
 
-		negAngle = MACos(TVector::UNITY ^ TVector(worldRestPlane.n));
-		posAngle = 3.14159274f - negAngle;
+		ang[0] = MACos(TVector::UNITY ^ TVector(worldRestPlane.n));
+		ang[1] = 3.14159274f - ang[0];
 
-		if (negAngle < minAngle)
+		if (ang[0] < smallestAngle)
 		{
-			minAngle = negAngle;
+			smallestAngle = ang[0];
 			m_restOrientation = REST_XNeg;
 		}
-		if (posAngle < minAngle)
+		if (ang[1] < smallestAngle)
 		{
-			minAngle = posAngle;
+			smallestAngle = ang[1];
 			m_restOrientation = REST_XPos;
 		}
 	}
@@ -138,17 +138,17 @@ void ChunkSystem::TRestPhysics::FindRestOrientationSide(const TMatrix4& world, c
 		localRestPlane.Set(TVector::UNITY, 0.0f);
 		Matrix4Transform(&worldRestPlane, &world, &localRestPlane);
 
-		negAngle = MACos(TVector::UNITY ^ TVector(worldRestPlane.n));
-		posAngle = 3.14159274f - negAngle;
+		ang[0] = MACos(TVector::UNITY ^ TVector(worldRestPlane.n));
+		ang[1] = 3.14159274f - ang[0];
 
-		if (negAngle < minAngle)
+		if (ang[0] < smallestAngle)
 		{
-			minAngle = negAngle;
+			smallestAngle = ang[0];
 			m_restOrientation = REST_YNeg;
 		}
-		if (posAngle < minAngle)
+		if (ang[1] < smallestAngle)
 		{
-			minAngle = posAngle;
+			smallestAngle = ang[1];
 			m_restOrientation = REST_YPos;
 		}
 	}
@@ -157,17 +157,17 @@ void ChunkSystem::TRestPhysics::FindRestOrientationSide(const TMatrix4& world, c
 		localRestPlane.Set(TVector::UNITZ, 0.0f);
 		Matrix4Transform(&worldRestPlane, &world, &localRestPlane);
 
-		negAngle = MACos(TVector::UNITY ^ TVector(worldRestPlane.n));
-		posAngle = 3.14159274f - negAngle;
+		ang[0] = MACos(TVector::UNITY ^ TVector(worldRestPlane.n));
+		ang[1] = 3.14159274f - ang[0];
 
-		if (negAngle < minAngle)
+		if (ang[0] < smallestAngle)
 		{
-			minAngle = negAngle;
+			smallestAngle = ang[0];
 			m_restOrientation = REST_ZNeg;
 		}
-		if (posAngle < minAngle)
+		if (ang[1] < smallestAngle)
 		{
-			minAngle = posAngle;
+			smallestAngle = ang[1];
 			m_restOrientation = REST_ZPos;
 		}
 	}
