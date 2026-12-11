@@ -57,7 +57,7 @@ public:
 	bool IsEnabled(unsigned int);
 	unsigned int GetFlags();
 	virtual void Copy(TFXParticleEmitter* pSrcEmitter);
-	void UpdateParentMatrix(const TMatrix4& ptmParentMatrix);
+	void UpdateParentMatrix(const TMatrix4& ptmParentMatrix) { m_tmParent = ptmParentMatrix; } // fxparticleemitter.h:85
 	virtual void UpdateEmitter() = 0;
 	virtual TVector* GetDims() = 0;
 	virtual void Serialize(TArchive& aArchive);

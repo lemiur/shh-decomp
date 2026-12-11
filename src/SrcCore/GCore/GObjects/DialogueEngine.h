@@ -570,8 +570,8 @@ struct TDialoguePlaying
 	IObject* Actor;
 	GSound* m_pSound;
 	TPhonemeData* Phonemes;
-	TDialoguePlaying();
-
+	__forceinline TDialoguePlaying() : Thread(0), Index(0), Return(0), StartTime(0.0f), StopTime(0.0f), ErrorTime(0.0f), Elapsed(0.0f), AudioLatency(0.0f), Actor(NULL), m_pSound(NULL), Phonemes(NULL) {}
+	// __forceinline: retail expands this eleven-store constructor in StartLine, past the /Ob1 size limit of a plain inline.
 
 
 
@@ -613,7 +613,7 @@ struct TDialogueQueued
 	int Thread;
 	short Index;
 	IObject* Actor;
-	TDialogueQueued();
+	TDialogueQueued() : Thread(0), Index(0), Actor(NULL) {}
 
 	TDialogueQueued(const void*);
 }; // sizeof 0xC

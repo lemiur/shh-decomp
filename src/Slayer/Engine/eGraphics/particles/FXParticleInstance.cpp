@@ -16,7 +16,7 @@ inline void TParticlePageManager::Shutdown()
 	m_freePageList = 0;
 	m_numPages = 0;
 }
-
+#include "../material/RndMaterial_Particle.h"
 #include "FXParticleEmitterChunk.h"
 #include "FXParticleEmitterMesh.h"
 #include "FXParticleEmitterTrivialMesh.h"
@@ -2173,166 +2173,166 @@ void TFXParticleInstance::FreeDependents() // FUNCTION: SHH 0x11005f10
 	FreeParticles();
 }
 
-int TFXParticleInstance::Tick(float fElapsedTime, const TMatrix4& tmParent, const TVector& vMovementDiff, const TVector& vMovementNorm, bool bPositionDirty) // STUB: SHH 0x11005f30 // The tick scheduler, spawn phase and particle updates remain open.
+int TFXParticleInstance::Tick(float fElapsedTime, const TMatrix4& tmParent, const TVector& vMovementDiff, const TVector& vMovementNorm, bool bPositionDirty) // FUNCTION: SHH 0x11005f30
 {
+	TFXInstance::Tick(fElapsedTime, tmParent);
 
 
+	ASSERT(GetTemplate().IsPtrValid());
 
 
+	TResource<TFXParticleTemplate>& pTemplate = reinterpret_cast<TResource<TFXParticleTemplate>&>(GetTemplate());
 
+	if (m_livingAfterUntriggter)
+	{
+		switch (pTemplate->GetEmitter().GetLiveUntilUntrigger())
+		{
+		case 1:
+			m_liveUntilUntriggerFakeAge -= fElapsedTime;
+			break;
+		case 2:
+			m_liveUntilUntriggerFakeAge += fElapsedTime;
+			break;
+		}
+		m_liveUntilUntriggerCountdown -= fElapsedTime;
+		if (m_liveUntilUntriggerCountdown <= 0.0f)
+		{
+			Reset(TMatrix4(false));
+			ChangeState(FXDEACTIVATE, 0.0f);
+			m_livingAfterUntriggter = false;
+			m_liveUntilUntriggerCountdown = 0.0f;
+			m_liveUntilUntriggerFakeAge = 0.0f;
+			return 0;
+		}
+	}
 
 
+	const TFXModAttribute& lifespan = pTemplate->m_CreationParams.m_ParticleLifespan;
+	const TFXModAttribute& emitter = pTemplate->m_Emitter.GetEmissionRate();
+	const float maxLifespan = lifespan.GetMaximum();
+	const float maxEmitterRate = emitter.GetMaximum();
+	const int emitterCap = pTemplate->m_Emitter.GetEmitCap();
+	int maxParticles = static_cast<int>(maxEmitterRate * maxLifespan);
 
+	if (pTemplate->m_CommonParams.m_SystemLifespan <= 0.0f)
+	{
+		ChangeState(FXDEACTIVATE, 0.0f);
+		return 0;
+	}
 
+	if (emitterCap && emitterCap < maxParticles)
+	{
+		maxParticles = emitterCap;
+	}
+	else if (!maxParticles)
+	{
+		maxParticles = 1;
+	}
 
+	if (m_pParticleGeom && m_pParticleGeom->GetStream(IMMSTREAM_CONTROL).GetElementCount() < maxParticles)
+	{
+		m_pParticleGeom->MarkForDeletion();
+		m_pParticleGeom = 0;
+		m_maxNumberOfParticlesAllowed = 0;
+	}
 
 
+	if (!m_pParticleGeom)
+	{
+		TResource<TRndMaterial> pMaterial = TRndMaterial_Particle::GetMaterial(RND_MATERIAL_PARTICLE_BILLBOARD, RND_PARTICLE_DEPTH_ENABLED, RND_PARTICLE_BLEND_AVERAGE, RND_PARTICLE_SHADER_NORMAL);
 
+		m_pParticleGeom = TRndParticleGeom::Create(pMaterial, (pTemplate->m_ParticleParams.m_Flags & 0x1000) ? 1 : 0, true);
+		m_pParticleGeom->GetStream(IMMSTREAM_CONTROL).SetElementCount(static_cast<unsigned short>(maxParticles));
+	}
 
 
 
+	m_maxNumberOfParticlesAllowed = maxParticles;
 
+	m_pEmitter->UpdateParentMatrix(tmParent);
 
+	m_fTimeSinceLastCreate += fElapsedTime;
 
+	if (bPositionDirty)
 
+		m_miscFlags |= 2;
+	else
+		m_miscFlags &= ~2;
 
 
+	TFXParticleCommonParams* pCommon = &pTemplate->m_CommonParams;
 
+	for (int i = 0; i < m_nTickIter; i++)
+	{
+		unsigned char aState = UpdateState(fElapsedTime);
 
 
+		pTemplate->m_profile.BeginTick();
 
 
+		m_Age += fElapsedTime;
+		m_NormalizedAge = m_Age / pTemplate->m_CommonParams.m_SystemLifespan;
 
+		if (m_NormalizedAge > 1.0f)
 
+			m_NormalizedAge = 1.0f;
 
+		else if (m_NormalizedAge < 0.0f)
 
+			m_NormalizedAge = 0.0f;
 
 
 
+		TFXParticleSim* pSim = pTemplate->m_Simulation;
 
+		while (pSim)
+		{
+			pSim->Tick(fElapsedTime);
+			pSim->SetPosition(tmParent.rl);
+			pSim = pSim->Next();
+		}
 
 
+		UpdateParticles(fElapsedTime, EPL_Normal, vMovementDiff, vMovementNorm);
+		UpdateParticles(fElapsedTime, EPL_Main, vMovementDiff, vMovementNorm);
 
 
+		pTemplate->m_profile.EndTick(m_nLivingParticleCount);
+		pTemplate->m_profile.BeginEmit();
 
 
+		int nCreated = 0;
 
+		if (aState == FXACTIVE)
+		{
+			nCreated = CreateParticles(fElapsedTime, tmParent);
 
 
 
+			int nEmitCap = pTemplate->m_Emitter.GetEmitCap();
 
+			if (nEmitCap > 0 && m_TotalParticlesCreated >= nEmitCap && pTemplate->GetEmitter().GetLiveUntilUntrigger() == 0)
 
+				ChangeState(FXDEACTIVATE, 0.0f);
 
 
+		}
 
+		pTemplate->m_profile.EndEmit(nCreated);
 
+	}
 
+	m_nTickIter = 1;
 
 
+	int nTotalParticles = m_nLivingParticleCount + m_nNormalLiving;
 
+	if (m_fTimeSinceLastCreate > 5.0f && !nTotalParticles)
 
+		ChangeState(FXDEACTIVATE, 0.0f);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return 0;
-
+	return nTotalParticles;
 }
 
 int TFXParticleInstance::Render(const TMatrix4& tmCamera, const TMatrix4& tmObject, float fFade, unsigned int groupFlags) // FUNCTION: SHH 0x110068f0
