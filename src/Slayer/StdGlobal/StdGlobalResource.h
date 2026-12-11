@@ -566,7 +566,7 @@ struct TResource
 protected:
 
 
-	bool IsMemoryValid() const; // stdglobalresource.h:514
+	bool IsMemoryValid() const { unsigned short flag = (Threading_GetCurrentThreadId() == TResourceManager::s_streamingThread) ? 4 : 2; return (m_pResBase->m_flags & flag) != 0; } // stdglobalresource.h:514
 public:
 
 
@@ -575,7 +575,7 @@ public:
 
 
 	bool CanBeStreamed() const { return m_pResBase && (m_pResBase->m_flags & RESOURCEFLAG_STREAMING); } // stdglobalresource.h:522
-	bool IsLoaded() const { if (IsPtrValid()) { unsigned short flag = (Threading_GetCurrentThreadId() == TResourceManager::s_streamingThread) ? 4 : 2; return (m_pResBase->m_flags & flag) != 0; } return false; } // stdglobalresource.h:523
+	bool IsLoaded() const { return IsPtrValid() && IsMemoryValid(); } // stdglobalresource.h:523
 
 
 	bool IsResourceValid() const { return IsPtrValid() && (!CanBeStreamed() || IsLoaded()); } // stdglobalresource.h:526

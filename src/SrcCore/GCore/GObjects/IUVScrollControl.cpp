@@ -210,7 +210,7 @@ void IUVScrollControl::Tick(const TGTickParams& params) // FUNCTION: SHH 0x102b9
 
 		for (int i = 0, numMeshes = m_dUVScrollMesh.Length(); i < numMeshes; i++)
 		{
-			TUVScrollMesh& UVScrollMesh = m_dUVScrollMesh.At(i);
+			TUVScrollMesh& UVScrollMesh = m_dUVScrollMesh[i];
 			if (!UVScrollMesh.m_IsScrolling)
 				continue;
 

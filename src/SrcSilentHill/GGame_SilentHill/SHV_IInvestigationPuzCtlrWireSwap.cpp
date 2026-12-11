@@ -665,7 +665,7 @@ void IInvestigationPuzzle_WireSwap::ResetCurrentToUpperConnector() // FUNCTION: 
 
 
 
-void IInvestigationPuzzle_WireSwap::Tick(const TGTickParams& params) // STUB: SHH 0x10e8f250
+void IInvestigationPuzzle_WireSwap::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10e8f250
 {
 	DisplayActions();
 	if (m_eMoveState == MOVE_STATE_DISPLAY_INVITE)

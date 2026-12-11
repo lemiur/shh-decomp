@@ -2086,7 +2086,7 @@ template TArray<float>::TArray(int, const float&);
 template TArray<int>::TArray(int);
 // FUNCTION: SHH 0x10bf9890 ?IsResourceValid@?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@QBE_NXZ
 template bool TResource<HavokAnimationAPI::THavokAnimData>::IsResourceValid() const;
-// STUB: SHH 0x10bf9940 ?IsLoaded@?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@QBE_NXZ // Retail combines pointer validity and the memory flag into a single conditional result.
+// FUNCTION: SHH 0x10bf9940 ?IsLoaded@?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@QBE_NXZ
 template bool TResource<HavokAnimationAPI::THavokAnimData>::IsLoaded() const;
 
 TGMAnimMesh::TGMAnimMesh() // FUNCTION: SHH 0x10beed60
