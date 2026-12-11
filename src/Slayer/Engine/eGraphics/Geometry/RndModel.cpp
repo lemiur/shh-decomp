@@ -2263,7 +2263,7 @@ void TRndModel::MarkForDeletion() // FUNCTION: SHH 0x110571f0
 }
 
 
-unsigned int CalcLODBit(float inputScale, float& blendScale) // FUNCTION: SHH 0x11059790
+inline unsigned int CalcLODBit(float inputScale, float& blendScale) // FUNCTION: SHH 0x11059790
 {
 	union
 	{
@@ -2310,24 +2310,24 @@ inline float CalcLODScale(TRndStaticRenderable* pRenderable, const TMatrix4& cam
 }
 
 
-void TRndModel::CalculateLODAndBlendScale(const TMatrix4& camMtx, const float verticalScale) // STUB: SHH 0x11057210 // Instructions equal; retail frame 8 bytes larger (follows CalcLODScale, which reserves more in retail).
+void TRndModel::CalculateLODAndBlendScale(const TMatrix4& camMtx, const float verticalScale) // FUNCTION: SHH 0x11057210
 {
 	if (!IsGhosted() && m_lodBitField != static_cast<unsigned int>(-1))
 	{
-		float modelScale = CalcLODScale(this, camMtx, verticalScale);
-		unsigned int numMeshes = GetNumMeshes();
+		float parentBlendScale = CalcLODScale(this, camMtx, verticalScale);
+		const unsigned int numMeshes = GetNumMeshes();
 		for (unsigned int i = 0; i < numMeshes; ++i)
 		{
 			TRndMeshStatic* pMesh = GetMesh(static_cast<unsigned short>(i));
-			float scale = modelScale;
+			float inputScale = parentBlendScale;
 			enum { RND_MESH_USE_MODEL_LOD = 0x800 };
 			if (!pMesh->GetFlags(RND_MESH_USE_MODEL_LOD))
-				scale = CalcLODScale(pMesh, camMtx, verticalScale);
+				inputScale = CalcLODScale(pMesh, camMtx, verticalScale);
 			float blendScale;
-			unsigned int lod = CalcLODBit(scale * pMesh->m_lodScale, blendScale);
+			unsigned int lodBit = CalcLODBit(inputScale * pMesh->m_lodScale, blendScale);
 			pMesh->m_lodBlendAmount = blendScale;
 			enum { RND_LOD_ACTIVE = 0x80000000 };
-			if (pMesh->m_lodBitField & lod)
+			if (pMesh->m_lodBitField & lodBit)
 				pMesh->m_lodBitField |= RND_LOD_ACTIVE;
 			else
 				pMesh->m_lodBitField &= ~RND_LOD_ACTIVE;
