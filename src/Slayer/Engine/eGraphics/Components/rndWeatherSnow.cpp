@@ -663,9 +663,9 @@ void TRndWeatherSnow::TurnOff() // FUNCTION: SHH 0x11189a60
 
 
 
-inline float TRndWeatherSnow::GetSnowSize() const // STUB: SHH 0x1118a8f0 // Retail loads each member with movss and converts in xmm0 (an inline float result); ours converts from memory.
+inline float TRndWeatherSnow::GetSnowSize() const // FUNCTION: SHH 0x1118a8f0
 {
-	return TRndWeatherManager::RandInRange(int(m_snowSizeMin * 32.0), int(m_snowSizeMax * 32.0));
+	return TRndWeatherManager::RandInRange(int((m_snowSizeMin) * 32.0), int((m_snowSizeMax) * 32.0));
 }
 
 inline float TRndWeatherSnow::GetSnowGravity() const
