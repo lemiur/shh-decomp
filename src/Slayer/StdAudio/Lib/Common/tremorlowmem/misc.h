@@ -67,14 +67,14 @@ union magic {
   ogg_int64_t whole;
 };
 #endif
-
-static inline ogg_int32_t MULT32(ogg_int32_t x, ogg_int32_t y) {
+/* The studio's PC build keeps MULT32 and MULT31 out of line: retail calls both, and MULT31 calls MULT32 with no frame of its own. */
+static ogg_int32_t MULT32(ogg_int32_t x, ogg_int32_t y) {
   union magic magic;
   magic.whole = (ogg_int64_t)x * y;
   return magic.halves.hi;
 }
 
-static inline ogg_int32_t MULT31(ogg_int32_t x, ogg_int32_t y) {
+static ogg_int32_t MULT31(ogg_int32_t x, ogg_int32_t y) {
   return MULT32(x,y)<<1;
 }
 
@@ -177,11 +177,11 @@ static inline void XNPROD31(ogg_int32_t  a, ogg_int32_t  b,
 #define _V_CLIP_MATH
 
 static inline ogg_int32_t CLIP_TO_15(ogg_int32_t x) {
-  int ret=x;
-  ret-= ((x<=32767)-1)&(x-32767);
-  ret-= ((x>=-32768)-1)&(x+32768);
-  return(ret);
+  return (abs(x+32767)-abs(x-32768))>>1; /* the studio's branch-free clamp (three lines in the X360 PDB, misc.h:214-216) */
 }
+
+
+
 
 #endif
 

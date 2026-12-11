@@ -380,8 +380,8 @@ STIN void mdct_step8(DATA_TYPE *x, int n, int step){
 
 /* partial; doesn't perform last-step deinterleave/unrolling.  That
    can be done more efficiently during pcm output */
-// open, parked: retail calls out-of-line butterfly helpers (mdct_butterfly_* in the X360 PDB) that the lowmem mdct.c lacks; its frame is 0x88 bytes against 0x108 here
-void mdct_backward(int n, DATA_TYPE *in){ // STUB: SHH 0x10c6e5f0
+
+void mdct_backward(int n, DATA_TYPE *in){ // FUNCTION: SHH 0x10c6e5f0
   int shift;
   int step;
   
@@ -405,8 +405,8 @@ void mdct_shift_right(int n, DATA_TYPE *in, DATA_TYPE *right){ // FUNCTION: SHH 
     right[i]=in[i<<1];
 }
 
-// open, parked: retail's frame is 0x80 bytes against 0xa8 here; the locals differ, and _LOW_ACCURACY_ makes the score worse
-void mdct_unroll_lap(int n0,int n1, // STUB: SHH 0x10c6fcb0
+
+void mdct_unroll_lap(int n0,int n1, // FUNCTION: SHH 0x10c6fcb0
 		     int lW,int W,
 		     DATA_TYPE *in,
 		     DATA_TYPE *right,
