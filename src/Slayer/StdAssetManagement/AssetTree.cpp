@@ -530,9 +530,9 @@ void TAssetTree::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SH
 
 
 
-void TAssetTree::TAssetGroup::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x10bd0ee0 // The reader and writer instructions agree, but retail reserves eight more bytes.
+void TAssetTree::TAssetGroup::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10bd0ee0 // MATCH-PENDING: R17, three code-free statements (line 535) at X360 _d lines 535-541 (no code there; owner ruling 2026-12-11)
 {
-
+	if (0) {} if (0) {} if (0) {}
 
 
 
