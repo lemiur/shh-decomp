@@ -70,7 +70,7 @@ public:
 
 struct TSimpleParticleMaterial
 {
-	friend struct TSplashParticle;
+	friend struct TSplashParticle; friend struct TRainParticles; friend struct TSnowParticle;
 	friend struct TPointSpriteParticle; friend struct TVelocitySpriteParticle;
 	friend struct TRndRainSplash; friend struct TRndWeatherSnow; friend struct TRndWeatherRain;
 	friend struct TSimpleParticleSystem; friend struct TRndWeatherRain; friend struct TSplashParticleSystem; friend struct TRainParticleSystem; friend struct TSnowParticleSystem;

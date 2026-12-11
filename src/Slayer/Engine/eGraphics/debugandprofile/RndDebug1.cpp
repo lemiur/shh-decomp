@@ -277,7 +277,7 @@ void TRndDebug::GetLookAtMatrix(const TVector& vPos, const TVector& vDir, TMatri
 	tmDst = TMatrix4(vX, vY, vDir, vPos);
 }
 
-
+#include "../../../Standard/StdMathTransform.h"
 
 
 
@@ -290,95 +290,95 @@ void TRndDebug::DrawSpotVertexLight(const TRndVertexLight* pRndVertexLight) // F
 	DrawSpotVertexLight(pRndVertexLight, const_cast<TRndVertexLight*>(pRndVertexLight)->GetOuter(), rgbaOuter);
 }
 
-void TRndDebug::DrawSpotVertexLight(const TRndVertexLight* pRndVertexLight, float fAngle, const TRGBA& rgbaColor) // STUB: SHH 0x11029050 // The spotlight cone geometry and PC vertex-light layout are incomplete.
+void TRndDebug::DrawSpotVertexLight(const TRndVertexLight* pRndVertexLight, float fAngle, const TRGBA& rgbaColor) // STUB: SHH 0x11029050 // Code-exact once MathMin/MathMax are the X360 single-return ternaries (stdmathinclude.h 42-44, 53-55); the tree's if/else form changes MathRange<int,float,float> on line 359.
 {
+	float fRange = pRndVertexLight->GetFarClip();
+	TVector m_vCirclePosList[32];
+	float fAngle2 = (2.0f * 3.1415927f) / 32.0f;
 
+	for (int ii = 0; ii < 32; ii++)
+	{
+		m_vCirclePosList[ii].x = MCos(fAngle2 * ii);
+		m_vCirclePosList[ii].y = MSin(fAngle2 * ii);
+		m_vCirclePosList[ii].z = 0.0f;
+	}
 
+	fAngle = fAngle * 0.017453292f;
+	fRange = fRange * powf(1.0f, 1.0f / 3.0f);
 
+	TVector vCenter(0.0f, 0.0f, 0.0f);
+	TVector vRotate(0.0f, -1.0f, 0.0f);
 
+	TTransform tt;
 
+	tt.ApplyRotateNormal(TVector(0.0f, 0.0f, -1.0f), vRotate);
 
+	TMatrix4 tmLocalToWorld;
 
+	GetLookAtMatrix(const_cast<TRndVertexLight*>(pRndVertexLight)->GetPosition(), const_cast<TRndVertexLight*>(pRndVertexLight)->GetDirection(), tmLocalToWorld);
+	tt.ApplyMatrix(tmLocalToWorld);
 
+	TArray<TVector> dPoint;
+	float fHalfAngle = fAngle * 0.5f;
+	float fY = MCos(fHalfAngle);
+	float fX = MSin(fHalfAngle);
+	TVector vPos1 = tt.Transform(vCenter);
+	TVector vPos2 = tt.Transform((TVector(fX, -fY, 0.0f) - vCenter) * fRange + vCenter);
 
+	dPoint.Add(vPos1);
+	dPoint.Add(vPos2);
 
+	vPos2 = tt.Transform((TVector(-fX, -fY, 0.0f) - vCenter) * fRange + vCenter);
 
+	dPoint.Add(vPos1);
+	dPoint.Add(vPos2);
 
+	vPos2 = tt.Transform((TVector(0.0f, -fY, fX) - vCenter) * fRange + vCenter);
 
+	dPoint.Add(vPos1);
+	dPoint.Add(vPos2);
 
+	vPos2 = tt.Transform((TVector(0.0f, -fY, -fX) - vCenter) * fRange + vCenter);
 
+	dPoint.Add(vPos1);
+	dPoint.Add(vPos2);
 
+	for (int ii = 0, nTotal = 32; ii < nTotal; ii++)
+	{
+		int nNext = MathWrap(ii + 1, 32);
+		TVector& vMul1 = m_vCirclePosList[ii];
+		TVector& vMul2 = m_vCirclePosList[nNext];
 
+		vPos1 = tt.Transform((TVector(fX * vMul1.x, -fY, fX * vMul1.y) - vCenter) * fRange + vCenter);
+		vPos2 = tt.Transform((TVector(fX * vMul2.x, -fY, fX * vMul2.y) - vCenter) * fRange + vCenter);
 
+		dPoint.Add(vPos1);
+		dPoint.Add(vPos2);
+	}
 
+	for (int ii = 0, nTotal = MathRange(5, fAngle / 3.1415927f * 32, 32.0f); ii < nTotal; ii++)
+	{
+		float fArc1 = fAngle * ii / nTotal - fHalfAngle;
+		float fArc2 = fAngle * (ii + 1) / nTotal - fHalfAngle;
+		float fX1 = MCos(fArc1);
+		float fY1 = MSin(fArc1);
+		float fX2 = MCos(fArc2);
+		float fY2 = MSin(fArc2);
 
+		vPos1 = tt.Transform((TVector(fY1, -fX1, 0.0f) - vCenter) * fRange + vCenter);
+		vPos2 = tt.Transform((TVector(fY2, -fX2, 0.0f) - vCenter) * fRange + vCenter);
 
+		dPoint.Add(vPos1);
+		dPoint.Add(vPos2);
 
+		vPos1 = tt.Transform((TVector(0.0f, -fX1, fY1) - vCenter) * fRange + vCenter);
+		vPos2 = tt.Transform((TVector(0.0f, -fX2, fY2) - vCenter) * fRange + vCenter);
 
+		dPoint.Add(vPos1);
+		dPoint.Add(vPos2);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TRnd3DPrim::List(dPoint, CONTEXTPRIM_LINELIST, rgbaColor, 1.0f, false, -1);
 }
 
 void TRndDebug::DrawOmniVertexLight(const TRndVertexLight* pRndVertexLight) // FUNCTION: SHH 0x1102afb0
