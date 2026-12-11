@@ -64,7 +64,7 @@ enum { UpdateHierarchy = 0x10000 };
 
 // The managerFlags bit that makes an object always block the nav mesh (IInteractiveMesh.cpp names it the same way).
 enum { MANAGERFLAG_UNK4000 = 0x4000 };
-
+#include "PC/StdMathMatrix_pc.hpp"
 
 
 
@@ -2989,8 +2989,8 @@ bool IObject::Phys_GetAABB(TBoundBox& bound) // FUNCTION: SHH 0x10342bb0
 
 	return false;
 }
-
-bool IObject::Phys_GetOBB(TBoundBox& bound) // STUB: SHH 0x10342db0 // The second product goes through an explicit TVector temporary (X360 _d line 3000 is 4 instructions longer than 2999); retail declines the copy constructor's nested TVector::Set there (/Ob1 budget), ours expands it.
+// The second product goes through an explicit TVector temporary (X360 _d line 3000 is 4 instructions longer than 2999).
+bool IObject::Phys_GetOBB(TBoundBox& bound) // FUNCTION: SHH 0x10342db0
 {
 	TGMMesh* pMesh = Mesh();
 	if (pMesh && pMesh->m_pModel != NULL)

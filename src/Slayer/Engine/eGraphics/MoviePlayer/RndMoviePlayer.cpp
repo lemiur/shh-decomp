@@ -15,7 +15,7 @@
 #include "../system/RndCameraState.h"
 #include "../system/RndDisplayManager.h"
 #include "../ViewportFX/RndVFXManager.h"
-
+#include "../system/RndCameraState.hpp"
 enum { PS_MOVIE_ADJUSTMENTS = 104, PS_MOVIE_TINT = 105 };
 enum
 {
@@ -995,7 +995,7 @@ void TRndMoviePlayer::RenderAllCompositeFrames() // FUNCTION: SHH 0x111779b0
 }
 
 
-void TRndMoviePlayer::RenderIntoBackBuffer() // STUB: SHH 0x11177a90 // Retail has the /Ob1 budget to expand the TRndFrameBuffer(TRndTexture*) ctor (??_H, Clear, SetRenderTarget calls) and DepthFunc_Set; ours calls both.
+void TRndMoviePlayer::RenderIntoBackBuffer() // FUNCTION: SHH 0x11177a90
 {
 	ASSERT(m_bIsFullScreen == TRUE);
 
