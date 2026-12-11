@@ -1676,41 +1676,50 @@ float TRndClothMesh::LerpFloat(float a, float b, float amount) // FUNCTION: SHH 
 
 
 
-bool TRndClothMesh::HasChangedSuddenly() // STUB: SHH 0x11036cf0 // The maximum-distance helper still materializes its result differently.
+bool TRndClothMesh::HasChangedSuddenly() // STUB: SHH 0x11036cf0 // X360 _d names; retail copies each MathMax result through a return temp (the float MathMin/MathMax overload question, lanes 8/9).
 {
-	float maxDelta = -999999.0f;
-	TVector deltaVec;
+
+	float maxLength = -999999.0f;
+	TVector vec;
 	for (unsigned int i = 0; i < m_numOfSphereBindings; ++i)
 	{
-		TRndClothMeshSkinnedBinding& binding = m_pSphereBindings[i];
-		deltaVec = binding.m_finalPosition - binding.m_previousPosition;
-		float delta = deltaVec.Length();
-		maxDelta = MathMax(maxDelta, delta);
+
+		TRndClothMeshSkinnedBinding* pBinding = &m_pSphereBindings[i];
+		vec = pBinding->m_finalPosition - pBinding->m_previousPosition;
+		maxLength = MathMax(maxLength, vec.Length());
 	}
+
 	for (unsigned int i = 0; i < m_numOfCapsuleBindings; i += 2)
 	{
-		TRndClothMeshSkinnedBinding& binding = m_pCapsuleBindings[i];
-		deltaVec = binding.m_finalPosition - binding.m_previousPosition;
-		float delta = deltaVec.Length();
-		maxDelta = MathMax(maxDelta, delta);
+
+		TRndClothMeshSkinnedBinding* pBinding = &m_pCapsuleBindings[i];
+		vec = pBinding->m_finalPosition - pBinding->m_previousPosition;
+		maxLength = MathMax(maxLength, vec.Length());
 	}
+
 	for (unsigned int i = 0; i < m_numOfTaperedCapsuleBindings; i += 2)
 	{
-		TRndClothMeshSkinnedBinding& binding = m_pTaperedCapsuleBindings[i];
-		deltaVec = binding.m_finalPosition - binding.m_previousPosition;
-		float delta = deltaVec.Length();
-		maxDelta = MathMax(maxDelta, delta);
+
+		TRndClothMeshSkinnedBinding* pBinding = &m_pTaperedCapsuleBindings[i];
+		vec = pBinding->m_finalPosition - pBinding->m_previousPosition;
+		maxLength = MathMax(maxLength, vec.Length());
 	}
+
 	for (unsigned int i = 0; i < m_numOfTriangleTaperedCapsuleBindings; i += 2)
 	{
-		TRndClothMeshSkinnedBinding& binding = m_pTriangleTaperedCapsuleBindings[i];
-		deltaVec = binding.m_finalPosition - binding.m_previousPosition;
-		float delta = deltaVec.Length();
-		maxDelta = MathMax(maxDelta, delta);
+
+		TRndClothMeshSkinnedBinding* pBinding = &m_pTriangleTaperedCapsuleBindings[i];
+		vec = pBinding->m_finalPosition - pBinding->m_previousPosition;
+		maxLength = MathMax(maxLength, vec.Length());
 	}
-	const float maxAllowedDelta = 5.0f;
-	if (maxDelta > maxAllowedDelta)
+
+
+
+	const float maxDistanceThreshold = 5.0f;
+	if (maxLength > maxDistanceThreshold)
+
 		return true;
+
 	else
 		return false;
 }
@@ -1718,64 +1727,55 @@ bool TRndClothMesh::HasChangedSuddenly() // STUB: SHH 0x11036cf0 // The maximum-
 
 
 
-
-
-
-
-
-
-
-
-
-unsigned int TRndClothMesh::ComputeNumOfAdditionalIterationsRequiredForSuddenChanges() const // STUB: SHH 0x110370a0 // Four x87 divisions still use a different operand order.
+unsigned int TRndClothMesh::ComputeNumOfAdditionalIterationsRequiredForSuddenChanges() const // FUNCTION: SHH 0x110370a0
 {
-	unsigned int numSphereIterations = 0;
-	unsigned int numCapsuleIterations = 0;
-	unsigned int numTaperedCapsuleIterations = 0;
-	unsigned int numTriangleTaperedCapsuleIterations = 0;
+	unsigned int iterationsSpheres = 0, iterationsCapsules = 0, iterationsTaperedCapsules = 0, iterationsTriangleTaperedCapsules = 0;
+
+
 	for (unsigned int i = 0; i < m_numOfTaperedCapsuleBindings; i += 2)
 	{
-		const TRndClothMeshSkinnedBinding& binding0 = m_pTaperedCapsuleBindings[i];
-		const TRndClothMeshSkinnedBinding& binding1 = m_pTaperedCapsuleBindings[i + 1];
-		float dist0 = (binding0.m_finalPosition - binding0.m_previousPosition).Length();
-		float dist1 = (binding1.m_finalPosition - binding1.m_previousPosition).Length();
-		const TRndClothMeshTaperedCapsule& capsule = m_pTaperedCapsuleConstraints[i / 2];
-		unsigned int iter0 = dist0 / capsule.m_radius0;
-		unsigned int iter1 = dist1 / capsule.m_radius1;
+
+		TRndClothMeshSkinnedBinding* pBinding0 = &m_pTaperedCapsuleBindings[i];
+		TRndClothMeshSkinnedBinding* pBinding1 = &m_pTaperedCapsuleBindings[i + 1];
+		float displacement0 = (pBinding0->m_finalPosition - pBinding0->m_previousPosition).Length();
+		float displacement1 = (pBinding1->m_finalPosition - pBinding1->m_previousPosition).Length();
+
+
+		const TRndClothMeshTaperedCapsule* pTaperedCapsule = &m_pTaperedCapsuleConstraints[i / 2];
+		unsigned int iter0 = (unsigned int)(displacement0 / (pTaperedCapsule->m_radius0));
+		unsigned int iter1 = (unsigned int)(displacement1 / (pTaperedCapsule->m_radius1));
+
+
 		unsigned int maxIter = (iter0 >= iter1) ? iter0 : iter1;
-		numTaperedCapsuleIterations = (numTaperedCapsuleIterations >= maxIter) ? numTaperedCapsuleIterations : maxIter;
+		iterationsTaperedCapsules = (iterationsTaperedCapsules >= maxIter) ? iterationsTaperedCapsules : maxIter;
 	}
+
+
 	for (unsigned int i = 0; i < m_numOfTriangleTaperedCapsuleBindings; i += 2)
 	{
-		const TRndClothMeshSkinnedBinding& binding0 = m_pTriangleTaperedCapsuleBindings[i];
-		const TRndClothMeshSkinnedBinding& binding1 = m_pTriangleTaperedCapsuleBindings[i + 1];
-		float dist0 = (binding0.m_finalPosition - binding0.m_previousPosition).Length();
-		float dist1 = (binding1.m_finalPosition - binding1.m_previousPosition).Length();
-		const TRndClothMeshTaperedCapsule& capsule = m_pTriangleTaperedCapsuleConstraints[i / 2];
-		unsigned int iter0 = (unsigned int)(dist0 / capsule.m_radius0);
-		unsigned int iter1 = (unsigned int)(dist1 / capsule.m_radius1);
+
+		TRndClothMeshSkinnedBinding* pBinding0 = &m_pTriangleTaperedCapsuleBindings[i];
+		TRndClothMeshSkinnedBinding* pBinding1 = &m_pTriangleTaperedCapsuleBindings[i + 1];
+		float displacement0 = (pBinding0->m_finalPosition - pBinding0->m_previousPosition).Length();
+		float displacement1 = (pBinding1->m_finalPosition - pBinding1->m_previousPosition).Length();
+
+
+		const TRndClothMeshTaperedCapsule* pTriangleTaperedCapsule = &m_pTriangleTaperedCapsuleConstraints[i / 2];
+		unsigned int iter0 = (unsigned int)(displacement0 / (pTriangleTaperedCapsule->m_radius0));
+		unsigned int iter1 = (unsigned int)(displacement1 / (pTriangleTaperedCapsule->m_radius1));
+
+
 		unsigned int maxIter = (iter0 >= iter1) ? iter0 : iter1;
-		numTriangleTaperedCapsuleIterations = (numTriangleTaperedCapsuleIterations >= maxIter) ? numTriangleTaperedCapsuleIterations : maxIter;
+		iterationsTriangleTaperedCapsules = (iterationsTriangleTaperedCapsules >= maxIter) ? iterationsTriangleTaperedCapsules : maxIter;
 	}
-	unsigned int maxIterations = (numSphereIterations >= numCapsuleIterations) ? numSphereIterations : numCapsuleIterations;
-	maxIterations = (maxIterations >= numTaperedCapsuleIterations) ? maxIterations : numTaperedCapsuleIterations;
-	maxIterations = (maxIterations >= numTriangleTaperedCapsuleIterations) ? maxIterations : numTriangleTaperedCapsuleIterations;
+
+
+	unsigned int maxIterations = (iterationsSpheres >= iterationsCapsules) ? iterationsSpheres : iterationsCapsules;
+	maxIterations = (maxIterations >= iterationsTaperedCapsules) ? maxIterations : iterationsTaperedCapsules;
+	maxIterations = (maxIterations >= iterationsTriangleTaperedCapsules) ? maxIterations : iterationsTriangleTaperedCapsules;
+
 	return maxIterations;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
