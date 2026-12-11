@@ -138,7 +138,7 @@ struct TRndConcatenatedGeometry : public TRndGeometry
 
 
 
-void TRndSortNodeCategorized::Init(TRndMaterial* pMaterial) // FUNCTION: SHH 0x1113e780
+inline void TRndSortNodeCategorized::Init(TRndMaterial* pMaterial) // FUNCTION: SHH 0x1113e780
 {
 	TRndSceneLink* pLink = static_cast<TRndSceneLink*>(TRndStackPool::Alloc(sizeof(TRndSceneLink), RND_MEM_ALIGN_16));
 	pLink->m_pData = pMaterial;
@@ -525,7 +525,7 @@ void TRndSortingAgent::SortTransparencies() // FUNCTION: SHH 0x11139840
 }
 
 
-void TRndSortingAgent::SortOpaques() // STUB: SHH 0x11139c20 // frame 0x64 vs 0x6c only: retail reserves the locals of the declined fi TRndSortNodeCategorized::Init; SAME once Init's definition line is `inline` (lane 9's line)
+void TRndSortingAgent::SortOpaques() // FUNCTION: SHH 0x11139c20
 {
 	if (m_executionHintFlags & 8)
 	{
