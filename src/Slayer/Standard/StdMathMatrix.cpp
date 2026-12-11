@@ -269,25 +269,25 @@ void Matrix4InverseAffineScale(TMatrix4* pDst, const TMatrix4* pSrc) // STUB: SH
 }
 
 
-bool Matrix4Interpolate(TMatrix4& dst, const TMatrix4& from, const TMatrix4& to, float t) // STUB: SHH 0x10081a90 // Quaternion conversion, sign selection and interpolation are present. The temporary layout and SSE scheduling differ.
+bool Matrix4Interpolate(TMatrix4& dst, const TMatrix4& from, const TMatrix4& to, float t) // FUNCTION: SHH 0x10081a90
 {
-
 	TVector pos = from.rl * (1.0f - t) + to.rl * t;
 
 	TQuat q1 = MQuatFromMatrix(from);
 	TQuat q2 = MQuatFromMatrix(to);
-	if ((q1.x * q2.x + q1.y * q2.y) + q1.z * q2.z + q1.w * q2.w < 0.0f)
-	{
-		q2.x = -q2.x; q2.y = -q2.y; q2.z = -q2.z; q2.w = -q2.w;
-	}
-
+	q2.MakeClosest(q1);
 	TQuat q3 = MQuatSlerp(q1, q2, t, false);
 	dst = MMatrixFromQuat(q3);
 	dst.rl = pos;
 
-	return dst.rl.LengthSquared() < 0.01f && MAbs(q1.x - q2.x) < 0.01f && MAbs(q1.y - q2.y) < 0.01f
+	bool CloseEnough = dst.rl.LengthSquared() < 0.01f && MAbs(q1.x - q2.x) < 0.01f && MAbs(q1.y - q2.y) < 0.01f
 		&& MAbs(q1.z - q2.z) < 0.01f && MAbs(q1.w - q2.w) < 0.01f;
+	return CloseEnough;
 }
+
+
+
+
 
 bool Matrix4InterpolateScaled(TMatrix4& dst, const TMatrix4& _from, const TMatrix4& _to, float t) // STUB: SHH 0x10081e80 // The normalized basis and interpolated scale use different SSE scheduling and temporary layout.
 {
