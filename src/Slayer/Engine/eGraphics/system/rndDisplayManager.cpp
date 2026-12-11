@@ -683,97 +683,97 @@ bool TRndDisplayManager::CaptureScreen(const TFileName& fn) // FUNCTION: SHH 0x1
 
 
 
-bool TRndDisplayManager::CaptureScreenHighResolution(const TFileName& name, unsigned int multiples) // STUB: SHH 0x1114d6e0 // The tiled screenshot rendering and output are incomplete.
+
+bool TRndDisplayManager::CaptureScreenHighResolution(const TFileName& name, unsigned int multiples) // FUNCTION: SHH 0x1114d6e0
 {
+	bool cc = !DebugRenderModeEnabled(RND_DEBUGMODE_NOCOLORCONTROL);
+	bool hdr = !DebugRenderModeEnabled(RND_DEBUGMODE_NOHDR);
 
+	if (cc)
+		EnableDebugRenderMode(RND_DEBUGMODE_NOCOLORCONTROL);
+	if (hdr)
+		EnableDebugRenderMode(RND_DEBUGMODE_NOHDR);
 
+	TRndCamera* pCamera = (TRndCamera*)TRndScene::GetSceneList(0)->m_cameraList.GetHead()->m_pData;
 
+	TRectangle oldRect;
+	pCamera->GetViewport(oldRect);
+	float oldAspect = pCamera->GetAspectRatio();
+	unsigned int w = m_pDefaultBackBuffer->Width();
+	unsigned int h = m_pDefaultBackBuffer->Height();
+	pCamera->SetAspectRatio((float)h / (float)w);
 
+	unsigned int* singleBuffer = new unsigned int[w * h];
+	unsigned int* finalBuffer = new unsigned int[w * h * multiples * multiples];
 
 
+	TRndDeviceManager::BeginFrame();
 
+	for (unsigned int j = 0; j < multiples; ++j)
+	{
+		for (unsigned int i = 0; i < multiples; ++i)
+		{
+			pCamera->SetViewport(-(int)i * w, -(int)j * h, w * multiples, h * multiples);
 
 
+			BeginRendering();
 
 
+			if (i != multiples - 1 || j != multiples - 1)
+			{
+				for (unsigned int k = 0; k < TRndScene::GetNumActiveLists(); ++k)
+					TRndScene::Execute(k, false);
+			}
+			else
+			{
+				for (unsigned int k = 0; k < TRndScene::GetNumActiveLists(); ++k)
+					TRndScene::Execute(k, true);
+			}
 
 
+			EndRendering(NULL, NULL, NULL);
 
 
 
+			m_pDefaultBackBuffer->RawCopyToBuffer(singleBuffer);
 
+			for (unsigned int x = 0; x < w; ++x)
+			{
+				for (unsigned int y = 0; y < h; ++y)
 
+					finalBuffer[(j * h + y) * w * multiples + i * w + x] = singleBuffer[y * w + x];
 
+			}
+		}
+	}
 
 
+	TRndDeviceManager::EndFrame();
 
+	pCamera->SetViewport(oldRect);
+	pCamera->SetAspectRatio(oldAspect);
 
+	ASSERT(m_pDefaultBackBuffer);
+	ASSERT(m_pDefaultBackBuffer->PixelFormat()==RND_PIXELFORMAT_32BIT_INTEGER);
 
 
+	bool result = SaveTGAToFile((unsigned char*)finalBuffer, w * multiples, h * multiples, name);
 
 
+	delete[] singleBuffer;
+	delete[] finalBuffer;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return false;
+	// R36: the original restores the colour-control mode twice.
+	if (cc)
+		DisableDebugRenderMode(RND_DEBUGMODE_NOCOLORCONTROL);
+	if (cc)
+		DisableDebugRenderMode(RND_DEBUGMODE_NOCOLORCONTROL);
+	if (hdr)
+		DisableDebugRenderMode(RND_DEBUGMODE_NOHDR);
+	return result;
 }
-
 
 
 
