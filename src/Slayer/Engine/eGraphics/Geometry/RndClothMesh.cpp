@@ -1603,19 +1603,36 @@ void TRndClothMesh::UpdateInternalCollisionPrimitives(const TRndDynamicRenderabl
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
 
-void TRndClothMesh::UpdateAttachmentPoints(const TRndDynamicRenderable* pParentRenderable, unsigned int boneGroupID) // STUB: SHH 0x11036a80 // The transformed attachment points still miss the retail TVector::Set call.
-{	TTimerManager::PushTimer(__FILE__, __LINE__, "Cloth_UpdateAttachmentPoints");
+
+
+void TRndClothMesh::UpdateAttachmentPoints(const TRndDynamicRenderable* pParentRenderable, unsigned int boneGroupID) // STUB: SHH 0x11036a80 // Retail declines the nested TVector::Set of the returned TVector copy (budget); ours expands it.
+{
+	TTimerManager::PushTimer(__FILE__, __LINE__, "Cloth_UpdateAttachmentPoints");
+
 	if (pParentRenderable)
 	{
+
 		const TMatrix4& worldTransform = pParentRenderable->GetWorldTransform();
+
+
 		UpdatePreviousPositionsForBindings(m_pAttachmentBindings, m_numOfAttachmentBindings);
+
+
 		for (unsigned int i = 0; i < m_numOfAttachmentBindings; ++i)
 		{
+
 			TRndClothMeshSkinnedBinding& binding = m_pAttachmentBindings[i];
+
+
 			if (!binding.m_enabled)
 				continue;
+
+
 			const TRndClothMeshVector& bindPosePos = m_pBindPoseVertices[binding.m_originalPositionIndex];
+
+
 			binding.m_finalPosition = worldTransform * bindPosePos;
+
 			if (boneGroupID != 0xffffffff)
 			{
 				const TVector* pSrcPos = &m_pBindPoseVertices[binding.m_originalPositionIndex];
@@ -1628,25 +1645,8 @@ void TRndClothMesh::UpdateAttachmentPoints(const TRndDynamicRenderable* pParentR
 	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
-
-
-
-
 
 bool TRndClothMesh::IsAnAttachmentPoint(unsigned int vertIndex) const // FUNCTION: SHH 0x11036c50
 {
