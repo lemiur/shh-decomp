@@ -100,49 +100,49 @@ template <class T> inline void TXMLPropertyTextStreamReader::XML_Element(TXMLPro
 		m_pCurrent = pParent;
 	}
 }
-template <class T> inline void TXMLPropertyTextStreamReader::XML_ElementList(TXMLPropertyFormatter& f, const char* name, TArray<T>& list, int max)
+template <class T> inline void TXMLPropertyTextStreamReader::XML_ElementList(TXMLPropertyFormatter& f, const char* name, TArray<T>& list, const int max)
 {
-	int num = 0;
-	const TXMLPropNodeLink* pFirst = FindChild(name, 0, 0);
-	if (pFirst)
+	int nElements = 0;
+	const TXMLPropNodeLink* pFirstChildNode = FindChild(name, 0, 0);
+
+
+	if (pFirstChildNode)
 	{
-		const TXMLPropNodeLink* pChild = pFirst;
+		const TXMLPropNodeLink* pNode = pFirstChildNode;
+
 		do
 		{
-			++num;
-			pChild = pChild->GetSibling(name);
+			++nElements;
 		}
-		while (pChild && num < max);
+		while ((pNode = pNode->GetSibling(name)) != 0 && nElements < max);
 	}
-	if (num)
+
+	if (nElements)
 	{
-		const TXMLPropNodeLink* pChild = pFirst;
-		int i = 0;
-		list.Reserve(num);
+		const TXMLPropNodeLink* pNode = pFirstChildNode;
+		int count = 0;
+
+		list.Reserve(nElements);
+
 		do
 		{
 			const TXMLPropNodeLink* pParent = m_pCurrent;
-			m_pCurrent = pChild;
-			T& item = list.AddAndGet(); // the default argument, as SetLength in the binary reader
-			XML_SerializationDelegate(item, f);
+
+			m_pCurrent = pNode;
+
+
+			T& data = list.AddAndGet(); // the default argument, as SetLength in the binary reader
+
+			XML_SerializationDelegate(data, f);
+
+
 			m_pCurrent = pParent;
-			++i;
-			pChild = pChild->GetSibling(name);
+			++count;
+			pNode = pNode->GetSibling(name);
 		}
-		while (i < num);
+		while (count < nElements);
 	}
 }
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -202,23 +202,23 @@ template <class T> inline void TXMLPropertyTextStreamReader::XML_ElementList(TXM
 
 
 
-template <class T, class Factory> inline void TXMLPropertyTextStreamReader::XML_ElementInstanceList(TXMLPropertyFormatter& f, const Factory& controller, TArray<T*>& list, int max)
+template <class T, class Factory> inline void TXMLPropertyTextStreamReader::XML_ElementInstanceList(TXMLPropertyFormatter& f, const Factory& controller, TArray<T*>& list, const int max)
 {
 	int num = 0;
 	for (const TXMLPropNodeLink* pChild = GetCurrentNode()->GetChild(); pChild && num < max; pChild = pChild->GetSibling())
 	{
 		const TXMLPropNodeLink* pOld = m_pCurrent;
 		m_pCurrent = pChild;
-		T* pNew = controller(f, *pChild->GetName());
-		if (pNew)
+
+		if (T* pNew = controller(f, *pChild->GetName()))
 		{
 			list.Add(pNew);
 			++num;
 		}
+
 		m_pCurrent = pOld;
 	}
 }
-
 // Inline, but VC8 /Ob1 keeps the loop out of line; its callers reserve its locals.
 inline const TXMLPropNodeLink* TXMLPropertyTextStream::FindChild(const char* name, const char* attrName, const char* attrValue) const // FUNCTION: SHH 0x101b2e50
 {
@@ -308,7 +308,7 @@ template <class T> inline void TXMLPropertyTextStreamWriter::XML_Element(TXMLPro
 	XML_SerializationDelegate(data, f);
 	m_pCurrent = pParent;
 }
-template <class T> inline void TXMLPropertyTextStreamWriter::XML_ElementList(TXMLPropertyFormatter& f, const char* name, TArray<T>& list, int max)
+template <class T> inline void TXMLPropertyTextStreamWriter::XML_ElementList(TXMLPropertyFormatter& f, const char* name, TArray<T>& list, const int max)
 {
 	const TXMLPropNodeLink* pParent = m_pCurrent;
 	for (int i = 0; i < list.Length() && i < max; ++i)
@@ -345,7 +345,7 @@ template <class T> inline void TXMLPropertyTextStreamWriter::XML_ElementList(TXM
 		m_pCurrent = pParent;
 	}
 }
-template <class T, class Factory> inline void TXMLPropertyTextStreamWriter::XML_ElementInstanceList(TXMLPropertyFormatter& f, const Factory& controller, TArray<T*>& list, int max)
+template <class T, class Factory> inline void TXMLPropertyTextStreamWriter::XML_ElementInstanceList(TXMLPropertyFormatter& f, const Factory& controller, TArray<T*>& list, const int max)
 {
 	const TXMLPropNodeLink* pParent = m_pCurrent;
 	for (int i = 0; i < list.Length() && i < max; ++i)
