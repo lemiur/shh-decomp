@@ -1148,7 +1148,7 @@ void TRndSunlightGrid::Update(TRndCamera* pCamera, TRndProjectorLight* pMasterLi
 
 }
 
-unsigned int TRndShadowMapAgent::UpdateGridProjectors(TRndCamera* pCamera, TRndProjectorLight* pMasterLight, TRndProjectorLight** ppLight, bool sunLightStatusHasChanged) // STUB: SHH 0x1112a0b0 // Verify PC sunlight update and the camera transform expansions.
+unsigned int TRndShadowMapAgent::UpdateGridProjectors(TRndCamera* pCamera, TRndProjectorLight* pMasterLight, TRndProjectorLight** ppLight, bool sunLightStatusHasChanged) // FUNCTION: SHH 0x1112a0b0
 {
 
 	unsigned int numLights = 0;
@@ -1314,8 +1314,8 @@ unsigned int TRndShadowMapAgent::UpdateGridProjectors(TRndCamera* pCamera, TRndP
 
 
 
-		TVector camPos;
-		camPos.Set(pCamera->GetMatrix().GetTranslation());
+
+		TVector camPos(pCamera->GetMatrix().GetTranslation());
 		TVector camDir(pCamera->GetMatrix().GetRZ());
 		if (camDir.y >= -0.9f && camDir.y < 0.9f)
 		{
@@ -1341,8 +1341,8 @@ unsigned int TRndShadowMapAgent::UpdateGridProjectors(TRndCamera* pCamera, TRndP
 		float camToSunLength = camToSun.Normalize();
 		float cosTheta = camToSun ^ camToOurSunUnit;
 		float distToOurSun = camToSunLength * cosTheta;
-		lightMtx.rl = s_sunFocusPos + camToOurSunUnit * cosTheta;
-
+		TVector camToOurSun = camToOurSunUnit * distToOurSun;
+		lightMtx.rl = s_sunFocusPos + camToOurSun;
 
 
 		float fnear;
