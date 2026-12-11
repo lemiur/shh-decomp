@@ -173,7 +173,7 @@ public:
 	void ScaleAtlasToViewport(const TRectangle& viewport, const TRndAtlas& srcAtlas) { m_whiteViewport.x = srcAtlas.m_whiteViewport.x + viewport.x * srcAtlas.m_whiteViewport.width; m_whiteViewport.y = srcAtlas.m_whiteViewport.y + viewport.y * srcAtlas.m_whiteViewport.height; m_whiteViewport.width = viewport.width * srcAtlas.m_whiteViewport.width; m_whiteViewport.height = viewport.height * srcAtlas.m_whiteViewport.height; m_colViewport.x = srcAtlas.m_colViewport.x + viewport.x * srcAtlas.m_colViewport.width; m_colViewport.y = srcAtlas.m_colViewport.y + viewport.y * srcAtlas.m_colViewport.height; m_colViewport.width = viewport.width * srcAtlas.m_colViewport.width; m_colViewport.height = viewport.height * srcAtlas.m_colViewport.height; }
 	bool SetResolution(int res);
 	void InvalidateStaticCache() { m_previousResolution = 0xff; }
-	void NewFrame();
+	void NewFrame() { if (m_weight > -1) m_weight--; m_previousResolution = m_resolution; m_resolution = 0xff; }
 };
 
 struct TRndProjectorLight;
@@ -261,7 +261,7 @@ public:
 	void AddToRenderable(TRndRenderable* pRenderable);
 	void RemoveFromRenderable(TRndRenderable* pRenderable);
 	void SetActive(bool active);
-	bool IsActive() const { return m_bEnabled[0]; }
+	bool IsActive() const { return m_bEnabled[0]; } bool IsRealTime() const { unsigned int flags = m_flags; if (m_flags & RND_LIGHT_FLAG_LIGHTMAPPED) flags &= ~RND_LIGHT_FLAG_AFFECTSSTATIC; if (flags & (RND_LIGHT_FLAG_AFFECTSSTATIC | RND_LIGHT_FLAG_AFFECTSCHARACTERS | RND_LIGHT_FLAG_AFFECTSPROPS | RND_LIGHT_FLAG_SUNLIGHT | RND_LIGHT_FLAG_AFFECTS_PARTICLES)) return true; return false; }
 	void SetColor(const TRGB& col) { m_color[0] = TRndColorConvert(col); } // rndlight.h:213
 	const TRndColor& GetColor() const { return m_color[0]; }
 	TRndLightAttenuationType GetAttenuationType() const { return m_attenuationType; }
@@ -519,7 +519,7 @@ struct TRndImmStreamAPI;
 struct TRndCameraBase;
 struct TRndProjectorLight : public TRndLight, public TRndCamera
 {
-private:
+private: friend void CalcProjectorLOD(TRndProjectorLight* pProjectorLight);
 	friend struct TRndLight;
 	friend struct TRndShadowMapAgent;
 	friend struct TRndPortalAgent;
@@ -567,11 +567,11 @@ private:
 	void AddVisualFX(TRndVFX*, const eFXPassType);
 	void RemoveVisualFX(const TRndVFX*);
 	void SetRenderTarget(TRndTexture* pSurface);
-	void BuildFrustumBox(const float nearPlane, const float farPlane, TVector* box);
+	void BuildFrustumBox(const float nearPlane, const float farPlane, TVector* box) { TRndCamera::BuildFrustumBox(nearPlane, farPlane, box); }
 	void BuildFrustumBox(TVector*);
 public:
 	virtual unsigned int GetLightID() { return GetID(); }
-	void LockForEdit();
+	void LockForEdit() { if (m_flags & 0x2000000) { m_usageFlags |= RND_CAMUSAGE_LIMITED_ACCESS; m_flags |= RND_LIGHT_FLAG_LIMITED_ACCESS; } }
 	void UnlockForEdit() { if (m_flags & 0x2000000) { m_usageFlags &= ~RND_CAMUSAGE_LIMITED_ACCESS; m_flags &= ~RND_LIGHT_FLAG_LIMITED_ACCESS; } }
 	bool GenerateVisibleFrustumGeometry(TRndConvexHull& cameraHull, TRndCamera* pEyeCamera, TRndImmStreamAPI* pVtxStream);
 	virtual void SyncFromRenderer();

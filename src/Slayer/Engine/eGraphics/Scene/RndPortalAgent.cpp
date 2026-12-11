@@ -84,7 +84,7 @@ static const unsigned int PORTAL_RENDERABLE_MOTION_BLUR = 0x2000000, PORTAL_REND
 inline bool TRndRenderable::IsMotionBlurred() const { return (m_stateFlags & PORTAL_RENDERABLE_MOTION_BLUR) != 0; }
 static const unsigned int SECTOR_VISIBILITY_OBJECT_CANDIDATE = 0x100;
 static const unsigned int RND_SECTORLIST_MAXOVERLAP = 8;
-
+#include "../Geometry/RndModel.hpp"
 
 
 
@@ -119,7 +119,7 @@ union TRndIntFloat
 {
 	float m_fVal;
 	unsigned int m_iVal;
-	TRndIntFloat() {} // STUB: SHH 0x1111f3c0 // The projector LOD path must emit the height-scale array constructor.
+	TRndIntFloat() {} // FUNCTION: SHH 0x1111f3c0
 	TRndIntFloat(float fVal) : m_fVal(fVal) {}
 };
 void TRndPortalAgent::InitStatics() // FUNCTION: SHH 0x1110dc40
@@ -553,287 +553,134 @@ void TRndPortalAgent::FreeCachedSectorLight(TRndSector* pLightSector, bool bRemo
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void TRndPortalAgent::GatherLights(const TVector& worldCentre, const float worldRadius) // STUB: SHH 0x1110f640 // The light cache and batch association path is incomplete.
+void TRndPortalAgent::AssociateLightWithSectorsAndEnvironmentGeometry(TRndLight* pLight, TRndSector* pSector) // FUNCTION: SHH 0x1110ea50
 {
+	if (!pLight->IsRealTime())
+		return;
+	TRndCameraBase* pCameraBase;
+	TRndConvexHull* pFrustum;
+	float yProjection;
+	bool bCameraIsSun = false;
 
+	if (pLight->m_technique == RND_LIGHT_TECHNIQUE_PROJECTOR)
+	{
+		TRndProjectorLight* pProjector = (TRndProjectorLight*)pLight;
 
+		pFrustum = &pProjector->GetFrustumHull(false);
+		yProjection = pProjector->GetProjMatrix().ry.y;
 
+		pCameraBase = pProjector;
 
+		if (pProjector->m_flags & (RND_LIGHT_FLAG_SUNLIGHT | RND_LIGHT_FLAG_SUNLIGHT_ATLASTECH))
+			bCameraIsSun = true;
+	}
+	else
+	{
+		TRndPixelLight* pPixLight = (TRndPixelLight*)pLight;
 
+		pFrustum = &pPixLight->GetFrustumHull(false);
+		yProjection = 1.0f;
 
+		pCameraBase = pPixLight;
+	}
 
+	bool bUseSceneManagement = true;
 
+	if (pLight->m_transformability == RND_LIGHT_TRANFORMABILITY_STATIC && pLight->m_objectCache.m_pStaticObjects)
+	{
+		TRndLightObjectCacheElement* pCachedNames = pLight->m_objectCache.m_pStaticObjects;
+		unsigned __int64 lightProcessStamp = pLight->m_objectCache.m_mysProcessStamp;
+		int count = pLight->m_objectCache.m_numStaticObjects;
+		TRndSceneLinkManager* pStaticList = s_linkMgrPool.New();
 
+		ASSERTMSG(pStaticList, "Out of link memory!");
 
+		pLight->m_pStaticCache = pStaticList;
+		bUseSceneManagement = false;
 
+		while (count--)
+		{
+			TRndSector* pUseSector = 0;
+			unsigned int sectorIdx;
 
 
 
+			for (unsigned int i = 0; i < s_sectorCnt; i++)
+			{
 
+				if (pCachedNames->m_sectorName == s_pSector[i]->GetName() && s_pSector[i]->m_mysProcessStamp == lightProcessStamp)
+				{
 
 
+					if (pLight->m_affectsSector == RND_LIGHT_AFFECTSSECTOR_ONLY_PARENT && s_pSector[i] != pLight->m_pParentSector)
+						break;
 
+					pUseSector = s_pSector[i];
+					sectorIdx = i;
 
 
+					if (!(pUseSector->m_smFlags & 8))
+					{
+						TRndSceneLink* pLink = s_linkPool.New();
 
+						ASSERTMSG(pLink, "Out of link memory!");
 
 
+						pLink->m_pData = pLight;
+						pLink->m_type = RND_SCENELINK_STATIC_LIGHT;
 
 
+						pUseSector->m_smStaticLightList.AddLink(pLink);
 
+						pUseSector->m_smFlags |= 8;
+					}
 
+					break;
+				}
+			}
 
+			if (pUseSector)
+			{
+				TRndSceneLink* pStaticLink = s_linkPool.New();
 
+				if (pStaticLink)
+				{
+					TRndMeshStatic* pMesh = pUseSector->m_pModels[pCachedNames->m_modelIndex]->GetMesh(pCachedNames->m_meshIndex);
 
+					pStaticLink->m_pData = static_cast<TRndStaticRenderable*>(pMesh);
+					pStaticLink->m_type = RND_SCENELINK_RENDERABLE;
 
+					pStaticList->AddLink(pStaticLink);
+				}
+				else
+				{
+					TRndSceneLink* pElement = pStaticList->GetHead();
+					while (pElement) { s_linkPool.Free(pElement); pElement = pElement->m_pNext; }
 
+					TRndSceneLinkManager& linkMngr = pUseSector->m_smStaticLightList;
+					TRndSceneLink* pLink = linkMngr.BeginIterator();
+					while (pLink)
+					{
+						if (pLink->m_pData == pLight)
+						{
+							linkMngr.DeleteElement();
+							s_linkPool.Free(pLink);
+						}
+						pLink = linkMngr.NextElement();
+					}
+					linkMngr.EndIterator();
 
 
+					s_linkMgrPool.Free(pStaticList);
+					pLight->m_pStaticCache = 0;
+					pUseSector->m_smFlags &= ~8;
+					bUseSceneManagement = true;
+					break;
+				}
+			}
+			pCachedNames++;
+		}
+	}
 
 
 
@@ -855,162 +702,315 @@ void TRndPortalAgent::GatherLights(const TVector& worldCentre, const float world
 
 
 
+	if (bUseSceneManagement)
+	{
+		TRndSector** pCameraSector = (TRndSector**)TRndStackPool::Alloc((s_sectorCnt + 1) * sizeof(TRndSector*), RND_MEM_ALIGN_16);
+		unsigned int secCnt = GetCameraSectors(pCameraBase, pCameraSector, bCameraIsSun);
 
 
+		PushHullStack(pCameraSector, secCnt, *pFrustum, 3);
+		{
+			if (pLight->m_affectsSector == RND_LIGHT_AFFECTSSECTOR_AUTOMATIC)
+			{
 
+				s_bCachePortalGeometry = false;
+				GatherAntiPortalsAndPortalHulls(pCameraBase, yProjection, bCameraIsSun, 1, bCameraIsSun != false);
+			}
 
 
+			int hullCnt;
+			TRndPortalHull* pHull = GetHullBase(hullCnt);
 
+			while (hullCnt--)
+			{
+				TRndSector** ppSector = pHull->m_ppSector;
+				unsigned int numSectors = pHull->m_numSectors;
 
+				while (numSectors--)
+				{
+					TRndSector* pLightSector = *ppSector++;
 
 
+					if (pLightSector->m_type != RND_SECTOR_SKYBOX && !(pLightSector->m_smFlags & 8))
+					{
 
+						if (pLight->m_transformability == RND_LIGHT_TRANFORMABILITY_STATIC)
+						{
+							TRndSceneLinkPairManager* pSectorMgr = pLight->m_pSectorCache;
+							TRndSceneLink* pLink = s_linkPool.New();
 
 
+							if (pLight->m_pParentSector && !pLight->m_pStaticCache)
+							{
+								TRndSceneLinkManager* pStaticList = s_linkMgrPool.New();
 
+								ASSERTMSG(pStaticList, "Out of link memory!");
 
 
 
+								pLight->m_pStaticCache = pStaticList;
+							}
 
+							ASSERTMSG(pLink, "Out of link memory!");
 
 
+							if (pSectorMgr)
+							{
 
+								TRndSceneLinkPair* pSectorLink = s_linkPairPool.New();
 
+								ASSERTMSG(pSectorLink, "Out of link memory!");
 
+								pSectorLink->m_pData1 = &pLightSector->m_smStaticLightList;
+								pSectorLink->m_pData2 = pLink;
 
+								pSectorMgr->AddLink(pSectorLink);
+							}
 
 
+							pLink->m_pData = pLight;
+							pLink->m_type = RND_SCENELINK_STATIC_LIGHT;
 
+							pLightSector->m_smStaticLightList.AddLink(pLink);
 
+						}
+						else
+						{
+							TRndSceneLink* pLink = (TRndSceneLink*)TRndStackPool::Alloc(sizeof(TRndSceneLink), RND_MEM_ALIGN_16);
 
+							pLink->m_pData = pLight;
+							pLink->m_type = RND_SCENELINK_DYNAMIC_LIGHT;
 
+							pLightSector->m_smDynamicLightList.AddLink(pLink);
+						}
 
 
+						pLightSector->m_smFlags |= 8;
+					}
+				}
+				pHull++;
+			}
+		}
+		PopHullStack();
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (pLight->m_technique == RND_LIGHT_TECHNIQUE_PERPIXEL)
+			((TRndPixelLight*)pLight)->ReleaseID();
+		else
+			((TRndProjectorLight*)pLight)->ReleaseID();
+	}
 }
+
+
+void TRndPortalAgent::GatherLights(const TVector& worldCentre, const float worldRadius) // FUNCTION: SHH 0x1110f640
+{
+	unsigned int sectorCnt = s_sectorCnt;
+	TRndSector** ppSector = s_pSector;
+	TRndSceneLink* runner;
+
+
+
+	if (s_numSkyboxSectors)
+	{
+		for (unsigned int i = 0; i < s_numSkyboxSectors; i++)
+		{
+			TRndSector* pSkyBoxSector = s_pSkyBoxSectors[i];
+
+			if (!(pSkyBoxSector->m_smFlags & 4))
+			{
+				unsigned int numProjectorLights = pSkyBoxSector->m_numProjectorLights;
+				TRndProjectorLight* pProjectorLight = pSkyBoxSector->m_pProjectorLights;
+
+
+				while (numProjectorLights--)
+				{
+					unsigned int numSubProjectors = 1;
+					TRndProjectorLight** ppLightFace = pProjectorLight->m_pSubLight;
+
+
+					if (pProjectorLight->m_flags & RND_LIGHT_FLAG_SUNLIGHT)
+					{
+						ASSERTMSG(pProjectorLight->IsOrthogonal(), "Sunlight MUST be orthogonal!!!");
+						ASSERTMSG(s_pSunLight==NULL, "We cannot have two large lights!!!");
+
+						s_pSunLight = pProjectorLight;
+						s_bSunLightIsStatic = true;
+
+
+						TMatrix4 projMatrix = pProjectorLight->GetMatrix();
+						float diameter = worldRadius * 2.0f;
+
+						projMatrix.rl = worldCentre + projMatrix.rz * -worldRadius;
+
+						pProjectorLight->UnlockForEdit();
+						pProjectorLight->SetMatrix(projMatrix);
+						pProjectorLight->SetNearClip(10.0f);
+						pProjectorLight->SetFarClip(diameter);
+						pProjectorLight->SetAspectRatio(1.0f);
+						pProjectorLight->SetFOV(diameter);
+						pProjectorLight->m_name = TIDString("SunLight");
+						pProjectorLight->LockForEdit();
+
+					}
+				}
+
+				pSkyBoxSector->m_smFlags |= 4;
+
+			}
+		}
+
+
+		if (s_pSunLight && s_bCacheSunlightSectors)
+		{
+			s_bCacheSunlightSectors = false;
+		}
+	}
+
+	while (sectorCnt--)
+	{
+		TRndSector* pSector = *ppSector;
+
+		unsigned int numProjectorLights = pSector->m_numProjectorLights;
+		TRndProjectorLight* pProjectorLight = pSector->m_pProjectorLights;
+		const bool bCacheLights = !(pSector->m_smFlags & 4);
+
+
+		while (numProjectorLights--)
+		{
+
+
+			if (!(pProjectorLight->m_flags & RND_LIGHT_FLAG_SUNLIGHT))
+			{
+				pProjectorLight->m_atlas.NewFrame();
+
+
+				if (bCacheLights)
+				{
+					unsigned int numSubProjectors = 1;
+					TRndProjectorLight** ppLightFace = pProjectorLight->m_pSubLight;
+
+					if (pProjectorLight->m_type == RND_LIGHT_OMNI)
+						numSubProjectors = 6;
+
+
+					for (unsigned int side = 0; side < numSubProjectors; side++)
+					{
+						TRndProjectorLight* pLightFace = *ppLightFace;
+
+						if (pLightFace)
+						{
+							if (side > 0)
+							{
+								TMatrix3 rotational, result;
+
+								rotational.rx = pProjectorLight->GetMatrix().rx;
+								rotational.ry = pProjectorLight->GetMatrix().ry;
+								rotational.rz = pProjectorLight->GetMatrix().rz;
+
+								Matrix3Mul(&result, &s_orientationMtx[side], &rotational);
+
+								pLightFace->GetEditableMatrix().rx = result.rx;
+								pLightFace->GetEditableMatrix().ry = result.ry;
+								pLightFace->GetEditableMatrix().rz = result.rz;
+								pLightFace->GetEditableMatrix().rl = pProjectorLight->GetMatrix().rl;
+							}
+
+
+							AssociateLightWithSectorsAndEnvironmentGeometry(pLightFace, pSector);
+							CleanHullStack(true);
+						}
+
+						ppLightFace++;
+					}
+				}
+			}
+
+
+			pProjectorLight++;
+		}
+
+		if (bCacheLights)
+		{
+			unsigned int numPixelLights = pSector->m_numPixelLights;
+			TRndPixelLight* pPixelLights = pSector->m_pPixelLights;
+
+			while (numPixelLights--)
+			{
+				AssociateLightWithSectorsAndEnvironmentGeometry(pPixelLights, pSector);
+				CleanHullStack(true);
+
+				pPixelLights++;
+			}
+
+
+			pSector->m_smFlags |= 4;
+		}
+
+		ppSector++;
+	}
+
+	runner = m_pInputLists[0]->m_lightList.GetHead();
+
+	while (runner)
+	{
+		TRndLight* pLight = (TRndLight*)runner->m_pData;
+
+
+
+		ASSERT(pLight);
+
+		if (!(pLight->m_flags & RND_LIGHT_FLAG_EXCLUSIVE))
+		{
+			if (pLight->m_technique == RND_LIGHT_TECHNIQUE_PROJECTOR)
+			{
+				unsigned int numSubProjectors = 1;
+				TRndProjectorLight* pProjectorLight = (TRndProjectorLight*)pLight;
+				TRndProjectorLight** ppLightFace = pProjectorLight->m_pSubLight;
+
+
+				pProjectorLight->m_atlas.NewFrame();
+
+				if (pProjectorLight->m_type == RND_LIGHT_OMNI)
+					numSubProjectors = 6;
+
+				for (unsigned int side = 0; side < numSubProjectors; side++)
+				{
+					TRndProjectorLight* pLightFace = *ppLightFace;
+
+					if (pLightFace)
+					{
+						if (side > 0)
+						{
+							TMatrix3 rotational, result;
+
+							rotational.rx = pProjectorLight->GetMatrix().rx;
+							rotational.ry = pProjectorLight->GetMatrix().ry;
+							rotational.rz = pProjectorLight->GetMatrix().rz;
+
+							Matrix3Mul(&result, &s_orientationMtx[side], &rotational);
+
+							pLightFace->GetEditableMatrix().rx = result.rx;
+							pLightFace->GetEditableMatrix().ry = result.ry;
+							pLightFace->GetEditableMatrix().rz = result.rz;
+							pLightFace->GetEditableMatrix().rl = pProjectorLight->GetMatrix().rl;
+						}
+
+						AssociateLightWithSectorsAndEnvironmentGeometry(pLightFace, 0);
+						CleanHullStack(true);
+					}
+					ppLightFace++;
+				}
+			}
+			else if (pLight->m_technique == RND_LIGHT_TECHNIQUE_PERPIXEL)
+			{
+				AssociateLightWithSectorsAndEnvironmentGeometry(pLight, 0);
+				CleanHullStack(true);
+			}
+		}
+		runner = runner->m_pNext;
+	}
+}
+
 
 
 void TRndPortalAgent::PutObjectsInSectors() // FUNCTION: SHH 0x11110470
@@ -2833,31 +2833,82 @@ void TRndPortalAgent::SplitModelsIntoMeshesAndAddToOutputRenderLists(TRndSceneLi
 }
 
 
-void CalcProjectorLOD(TRndProjectorLight* pProjectorLight) // STUB: SHH 0x11117300 // The required PC light layout, including the array stride, is still open.
+void CalcProjectorLOD(TRndProjectorLight* pProjectorLight) // STUB: SHH 0x11117300 // all 972 instructions equal except heightScale[0]/[1]: retail builds each TRndIntFloat in place (movss into the element; [1] through a float temp), ours copies a temporary object
 {
 
+	TRndCamera* pCamera = TRndCameraState::GetCurrent();
+	const TMatrix4& camMtx = pCamera->GetViewMatrix();
+	TRndConvexHull& camHull = pCamera->GetFrustumHull(false);
+	TRndConvexHull testHull;
+	TPlane testPlanes[2];
+	TVector outPoints[6];
+	TVector inPoints[3];
+	TVector* pFrustumBox = pProjectorLight->GetFrustumBox();
 
 
 
+	testHull.InitPlanesAndVertices(2, testPlanes, 0, NULL);
+	testHull.Plane(0) = camHull.GetPlane(4);
+	testHull.Plane(1) = camHull.GetPlane(5);
 
+	inPoints[0] = (pFrustumBox[0] + pFrustumBox[1] + pFrustumBox[2] + pFrustumBox[3]) * 0.25f;
+	inPoints[1] = (pFrustumBox[4] + pFrustumBox[5] + pFrustumBox[6] + pFrustumBox[7]) * 0.25f;
+	inPoints[2] = (pFrustumBox[4] + pFrustumBox[5] + pFrustumBox[6] + pFrustumBox[7]) * 0.25f;
 
+	int clipPoints = testHull.TestCoplanarPolygonAndClip(inPoints, 3, outPoints, NULL, -1);
+	TVector midPoint[2];
 
 
+	TVector newFrustumBox[8];
+	TVector* frustumBox;
 
+	if (clipPoints)
+	{
 
+		const TMatrix4& viewMtx = pProjectorLight->GetViewMatrix();
+		TVector nearWRTLight = viewMtx * outPoints[0];
+		TVector farWRTLight = viewMtx * outPoints[1];
 
 
+		pProjectorLight->BuildFrustumBox(nearWRTLight.z, farWRTLight.z, newFrustumBox);
 
 
+		midPoint[0] = (newFrustumBox[0] + newFrustumBox[1] + newFrustumBox[2] + newFrustumBox[3]) * 0.25f;
+		midPoint[1] = (newFrustumBox[4] + newFrustumBox[5] + newFrustumBox[6] + newFrustumBox[7]) * 0.25f;
 
+		frustumBox = newFrustumBox;
+	}
+	else
+	{
+		frustumBox = pFrustumBox;
+		midPoint[0] = inPoints[0];
+		midPoint[1] = inPoints[1];
+	}
 
 
+	TVector deltaToCorner1 = frustumBox[0] - midPoint[0];
+	TVector deltaToCorner2 = frustumBox[4] - midPoint[1];
+	float radius[2];
+	radius[0] = sqrtf(deltaToCorner1 ^ deltaToCorner1);
+	radius[1] = sqrtf(deltaToCorner2 ^ deltaToCorner2);
 
 
+	TVector centre[2];
+	TRndIntFloat heightScale[2];
+	float projy = pCamera->GetProjMatrix().ry.y;
 
+	centre[0] = camMtx * midPoint[0];
+	centre[1] = camMtx * midPoint[1];
 
 
+	if (centre[0].z > 0.0f) heightScale[0] = centre[0].z / (radius[0] * projy);
+	else heightScale[0].m_fVal = 0.0f;
+	if (centre[1].z > 0.0f) heightScale[1] = centre[1].z / (radius[1] * projy);
+	else heightScale[1].m_fVal = 0.0f;
 
+	unsigned int exponent1 = heightScale[0].m_iVal >> 23;
+	unsigned int exponent2 = heightScale[1].m_iVal >> 23;
+	unsigned int lodBit1 = 0, lodBit2 = 0;
 
 
 
@@ -2867,83 +2918,32 @@ void CalcProjectorLOD(TRndProjectorLight* pProjectorLight) // STUB: SHH 0x111173
 
 
 
+	if (exponent1 > 127)
+	{
 
+		if (exponent1 > 131) lodBit1 = 4;
+		else lodBit1 = exponent1 - 127;
+	}
 
+	if (exponent2 > 127)
+	{
 
+		if (exponent2 > 131) lodBit2 = 4;
+		else lodBit2 = exponent2 - 127;
+	}
+	unsigned int useLodBit;
+	if (exponent1 < exponent2) useLodBit = lodBit1;
+	else useLodBit = lodBit2;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TRndShadowMapCache& shadowMap = pProjectorLight->m_shadowMap;
+
+	shadowMap.m_lodSampleTick = 8;
+	if (shadowMap.m_lodBit != useLodBit)
+	{
+		shadowMap.m_lodChanged = true;
+		shadowMap.m_lodBit = (unsigned char)useLodBit;
+	}
 }
 
 
@@ -3994,7 +3994,7 @@ void TRndPortalAgent::Execute() // FUNCTION: SHH 0x1111af30
 
 }
 
-// STUB: SHH 0x1110ea50 (no PDB evidence: ?AssociateLightWithSectorsAndEnvironmentGeometry@TRndPortalAgent@@AAEXPAUTRndLight@@PAUTRndSector@@@Z) // The portal hull, sector visibility, or traversal path is incomplete.
+
 
 
 // Compiler-generated in this object:
