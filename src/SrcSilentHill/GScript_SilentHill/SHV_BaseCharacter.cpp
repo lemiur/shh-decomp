@@ -3494,84 +3494,84 @@ void char_script_BaseCharacter::Melee_WallHitDebug_Update() // FUNCTION: SHH 0x1
 }
 
 
-
-
+// STUB body: only the Anim_Translate argument's bool temporary differs: retail keeps it at [ebp-0xe1], the last
+// frame slot above the spilled this, where ours takes a new temp slot (frame 0x180 against 0x17c), as in the Nurse copy.
 bool char_script_BaseCharacter::Idle_SelectTurnSequence(short& sequence) // STUB: SHH 0x10ad1500
 {
-
-
-	// statement
-	// statement
-
-
-
-
-
-
-
-
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-
-
-
-	// statement
-
-
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-
-	// statement
-
-
-
-
-	// statement
-
-	// statement
-	// statement
-
-
-	// statement
-	// statement
-
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-	// statement
-
-
-	// statement
-
-	// statement
-	return false; // STUB placeholder: the body is not reconstructed yet
+	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
+	if (c.bDisableAllRotation)
+		return false;
+	float rTurnAngle = 0.0f;
+	bool bAllowTurnAnim = true;
+	bool bTurnLeft = false;
+	bool bTurnRight = false;
+	const bool bCameraLocked = c.IsCameraLocked() || c.IsLDCamera();
+	if (c.stalkTarget != 0 && (c.nav_State == STALKING || (!c.Player_Controlled() && c.nav_State == PRECISION)))
+	{
+		rTurnAngle = c.Target_Angle(c.stalkTarget);
+		bTurnLeft = rTurnAngle < -45.0;
+		bTurnRight = rTurnAngle > 45.0;
+		rTurnAngle = MAbs(rTurnAngle);
+	}
+	else if (c.Player_Controlled() && !bCameraLocked)
+	{
+		if (!IStandard->base.pIF->pDynamicParams->inputstream || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
+		{
+			// PC mouse turning: each counter decays by one a tick and gains two while the mouse moves its way.
+			static int s_iMouseTurnLeft = 0;
+			static int s_iMouseTurnRight = 0;
+			s_iMouseTurnLeft--;
+			s_iMouseTurnRight--;
+			if (c.Command_MouseMovingLeft())
+			{
+				if (s_iMouseTurnLeft < 0) s_iMouseTurnLeft = 0;
+				s_iMouseTurnLeft += 2;
+				s_iMouseTurnRight -= 2;
+				if (s_iMouseTurnLeft > 10) { bTurnLeft = true; bTurnRight = false; }
+			}
+			else if (c.Command_MouseMovingRight())
+			{
+				if (s_iMouseTurnRight < 0) s_iMouseTurnRight = 0;
+				s_iMouseTurnRight += 2;
+				s_iMouseTurnLeft -= 2;
+				if (s_iMouseTurnRight > 10) { bTurnRight = true; bTurnLeft = false; }
+			}
+		}
+		else
+		{
+			rTurnAngle = MAbs(c.replicatedControls.ctrlCameraAngle);
+			bAllowTurnAnim = c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min && c.replicatedControls.ctrlCameraSpeed > 0.21f
+					&& MAbs(c.replicatedControls.ctrlCameraX) > 0.05 && rTurnAngle > 20.0f && rTurnAngle <= 160.0f;
+			bTurnLeft = STICK_IS_ACTIVE(c, false) && c.Control_DetermineStickInput(false, -90.0f, 180.0f);
+			bTurnRight = STICK_IS_ACTIVE(c, false) && c.Control_DetermineStickInput(false, 90.0f, 180.0f);
+		}
+	}
+	else
+	{
+		rTurnAngle = MAbs(c.replicatedControls.ctrlAngle);
+		bAllowTurnAnim = !(STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 0.0f, 90.0f));
+		bTurnLeft = STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, -90.0f, 180.0f);
+		bTurnRight = STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 90.0f, 180.0f);
+	}
+	const bool bSelectTurnSequence = bAllowTurnAnim && (bTurnLeft || bTurnRight);
+	if (bSelectTurnSequence)
+	{
+		if (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 6)
+			sequence = bTurnLeft ? c.sTurnL_Precision : c.sTurnR_Precision;
+		else if (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 8)
+			sequence = bTurnLeft ? c.sTurnL_Stalk : c.sTurnR_Stalk;
+		else if (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 2)
+			sequence = bTurnLeft ? c.sTurnL_Hurt : c.sTurnR_Hurt;
+		else if (c.GetCurrentState() && c.GetCurrentState()->GetScore() == 4)
+			sequence = bTurnLeft ? c.sTurnL_Wade : c.sTurnR_Wade;
+		else
+			sequence = bTurnLeft ? c.sTurnL : c.sTurnR;
+	}
+	c.Anim_Translate(c.IsCurSequence(c.sTurnL_Precision) || c.IsCurSequence(c.sTurnR_Precision) || c.IsCurSequence(c.sTurnL_Stalk)
+			|| c.IsCurSequence(c.sTurnR_Stalk) || c.IsCurSequence(c.sTurnL_Hurt) || c.IsCurSequence(c.sTurnR_Hurt)
+			|| c.IsCurSequence(c.sTurnL_Wade) || c.IsCurSequence(c.sTurnR_Wade) || c.IsCurSequence(c.sTurnL) || c.IsCurSequence(c.sTurnR)
+			|| c.IsSqCat(TBitField<96>(_sqcat_attack, _sqcat_reaction, _sqcat_grab, _sqcat_grabreact, _sqcat_block, _sqcat_counter), 0), false, true);
+	return bSelectTurnSequence;
 }
 
 

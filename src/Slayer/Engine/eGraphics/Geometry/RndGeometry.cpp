@@ -8,7 +8,7 @@
 #include "../../../Standard/StdArchive.h"
 #include <d3d9.h>
 enum TRndPrimitiveTypeCrossPlatform { RND_PTCP_TRIANGLELIST = 0, RND_PTCP_TRIANGLESTRIP = 1 };
-struct TRndBlendVector { unsigned int m_vtxIDToAffect; unsigned int m_normalAndAODiff; unsigned int m_binormalDiff; unsigned int m_tangentDiff; TVector m_posDiff; };
+
 struct TRndBlendShape { unsigned int m_modelBlendShapeID; unsigned int m_numVectors; TRndBlendVector* m_pVectors; };
 #include "../../../Standard/StdStatistics.h"
 #include "../system/RndDriver.h"
@@ -49,7 +49,7 @@ TRndVtxStream::~TRndVtxStream() // FUNCTION: SHH 0x11041170
 
 #include "../system/RndMemory.h"
 #include "RndModel.h"
-struct TTRndMiniBBox { TVectorP m_vMin; unsigned int m_firstPrimitiveID; TVectorP m_vMax; unsigned int m_numPrimitives; };
+
 
 
 

@@ -784,7 +784,7 @@ void TRnd3DPrim::RealLine(const TVector& p1, const TVector& p2, const TRGBA& col
 }
 
 
-void TRnd3DPrim::List(const TMatrix4& matrix, TArray<TVector>& dPoint, eHelperPrimType type, const TRGBA& color, float width, bool ignoreZbuffer, int renderList) // STUB: SHH 0x10fd8fb0 // 1277/1289 (78.8%): 4B stack frame offset before Begin/SetPosition loop.
+void TRnd3DPrim::List(const TMatrix4& matrix, TArray<TVector>& dPoint, eHelperPrimType type, const TRGBA& color, float width, bool ignoreZbuffer, int renderList) // FUNCTION: SHH 0x10fd8fb0
 {
 	if (dPoint.Length() <= 0)
 		return;

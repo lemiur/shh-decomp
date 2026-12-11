@@ -120,7 +120,7 @@ inline float TVector::operator^(const TVector& pSrc) const // FUNCTION: SHH 0x10
 	return pSrc.x * x + pSrc.y * y + pSrc.z * z;
 }
 inline TVector TVector::operator-(float pSub) const { return TVector(x - pSub, y - pSub, z - pSub); } // FUNCTION: SHH 0x1100a420
-
+inline TVector TVector::operator/(float pDiv) const { float inverse = 1.0 / pDiv; return TVector(x * inverse, y * inverse, z * inverse); } // FUNCTION: SHH 0x10133270
 inline TVector TVector::operator-(const TVector& pSrc) const
 {
 	return TVector(x - pSrc.x, y - pSrc.y, z - pSrc.z);
@@ -306,7 +306,7 @@ __declspec(align(16)) struct TVector4
 	}
 	bool Compare(const TVector4& v, float fEpsilon) const;
 	TVector4& operator*=(float pMul);
-	TVector4 operator*(float pMul) const;
+	TVector4 operator*(float pMul) const; TVector4 operator/(float pDiv) const;
 	TVector4 operator+(const TVector4& pSrc) const; void SetZeroed(const TVector& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; w = 0.0f; } float operator^(const TVector4& pSrc) const; bool IsZero() const;
 };
 
@@ -327,6 +327,12 @@ inline TVector4 TVector4::operator*(float pMul) const
 inline TVector4 TVector4::operator+(const TVector4& pSrc) const
 {
 	return TVector4(x + pSrc.x, y + pSrc.y, z + pSrc.z, w + pSrc.w);
+}
+
+inline TVector4 TVector4::operator/(float pDiv) const // stdmathvector_x360.hpp:335
+{
+	float reciprocal = 1.0f / pDiv;
+	return TVector4(x * reciprocal, y * reciprocal, z * reciprocal, w * reciprocal);
 }
 
 inline bool TVector4::IsZero() const // FUNCTION: SHH 0x102e87f0

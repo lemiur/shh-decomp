@@ -98,7 +98,7 @@ bool MQuatValid(TQuat& q);
 void MVectMAXToSlayer(TVector& Vect);
 void MQuatMAXToSlayer(TQuat& Quat);
 
-TArchive& operator<<(TArchive& archive, TQuat& quat);
+inline TArchive& operator<<(TArchive& archive, TQuat& quat) { archive.LabelBegin("TQuat"); archive << quat.x << quat.y << quat.z << quat.w; archive.LabelEnd(); return archive; } // FUNCTION: SHH 0x10134ff0
 
 #include "StdMathQuat.hpp"
 

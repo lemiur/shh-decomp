@@ -157,7 +157,7 @@ struct TCharState
 	unsigned int m_runMode; /* +0x184 */
 	TCharScriptData* m_pScriptData; /* +0x188 */
 	TArray<int> dSoundsPlayed; /* +0x18C */
-protected:
+protected: friend struct TConsoleDebugDisplayDebugInfo;
 	void AddOrRemoveOverride(bool bAdd, bool bNewValue, scripting::TSequence* pSeq, TBitField<96>);
 	void SetRunMode(unsigned int runMode);
 	void UpdatePreviewAnimState();

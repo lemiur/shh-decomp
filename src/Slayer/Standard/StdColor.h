@@ -114,7 +114,7 @@ struct TRGBA {
 	void Clamp(); // stdcolor.h:221
 	unsigned int ToLong() const;
 	bool operator==(const TRGBA& other) const { return a == other.a && r == other.r && g == other.g && b == other.b; } // stdcolor.h:231
-	bool operator!=(const TRGBA& other) const; // stdcolor.h:232
+	bool operator!=(const TRGBA& other) const { return a != other.a || r != other.r || g != other.g || b != other.b; } // stdcolor.h:232
 	TRGBA& operator+=(float);
 	TRGBA& operator+=(const TRGBA& rgbColor); // stdcolor.h:234
 	TRGBA& operator-=(float);

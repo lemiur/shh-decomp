@@ -77,14 +77,14 @@ void TGMAnimMeshAHO::ComputeAccumulatedMatrixDelta(TQuat& dstRot, TVector& dstTr
 
 
 
-void TGMAnimMeshAHO::CalcDelta(TVector& dstTrans, TQuat& dstRot, const TMatrix4& charMtx, const float dt, float animTranslationOnlyScalingFactor) // STUB: SHH 0x10bfc210 // The vector scaling and virtual-call sequence still differs.
+void TGMAnimMeshAHO::CalcDelta(TVector& dstTrans, TQuat& dstRot, const TMatrix4& charMtx, const float dt, float animTranslationOnlyScalingFactor) // STUB: SHH 0x10bfc210 // /Ob1 budget: retail calls TMatrix4() for the first operator*'s result and expands charInvTM's, ours the reverse
 {
 	TMatrix4 curAnimDeltaTM;
 
 	if (!m_bUseIdentityWhenNoAHO)
 	{
-		float animTime = GetSlotState(0).GetPlayState().m_entries[m_AHOAnimSlot].m_time;
-		TGMMesh::AnimMatrixDelta(curAnimDeltaTM, 0.0f, animTime, m_AHOAnimHandle, false);
+		float curAnimTime = GetSlotState(0).GetPlayState().m_entries[m_AHOAnimSlot].m_time;
+		TGMMesh::AnimMatrixDelta(curAnimDeltaTM, 0.0f, curAnimTime, m_AHOAnimHandle, false);
 	}
 	else
 	{
@@ -130,14 +130,14 @@ void TGMAnimMeshAHO::CalcDelta(TVector& dstTrans, TQuat& dstRot, const TMatrix4&
 
 
 
-	TVector forward = FinalTM_in_CurCharSpace.rz;
-	forward.y = 0.0f;
-	forward.Normalize();
-	float dot = forward ^ TVector(0.0f, 0.0f, 1.0f);
-	float angle = MACos(dot);
-	TVector cross = TVector(0.0f, 0.0f, 1.0f) % FinalTM_in_CurCharSpace.rz;
-	bool bNegate = cross.y >= 0.0f;
-	if (bNegate)
+	TVector fwdVec = FinalTM_in_CurCharSpace.rz;
+	fwdVec.y = 0.0f;
+	fwdVec.Normalize();
+	float fwdDot = fwdVec ^ TVector(0.0f, 0.0f, 1.0f);
+	float angle = MACos(fwdDot);
+	TVector Crossed = TVector(0.0f, 0.0f, 1.0f) % FinalTM_in_CurCharSpace.rz;
+	bool bAngleDir = Crossed.y >= 0.0f;
+	if (bAngleDir)
 		angle *= -1.0f;
 	TAxisAngle aa(TVector(0.0f, 1.0f, 0.0f), angle);
 	dstRot.Set(aa);

@@ -90,7 +90,7 @@ struct TCamComAnimatedCamera : public TCameraControlComponentBase, public TContr
 
 
 	TCameraPlaying GetCurrentCameraPlaying() const;
-	const TCamComAnimatedCameraState& GetSharedState() const;
+	const TCamComAnimatedCameraState& GetSharedState() const { return sm_sharedState; }
 	static const TCamComAnimatedCameraState& StaticGetSharedState();
 	bool IsPlaying() const;
 

@@ -16,227 +16,227 @@
 #include <string.h>
 #pragma intrinsic(strcpy, strlen)
 #include "../../system/RndDisplayManager.h"
-// STUB: SHH 0x111684e0 // LoadFromArchive requires the PC archive and binary image header layout.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "../../material/RndSTImageBase.h"
+#include "../../../../StdGlobal/StdGlobalStream.h"
+D3DFORMAT gD3dCompressionFormat[ST_TEXTURECOMPRESSION_NUMTYPES] = { D3DFMT_A8R8G8B8, D3DFMT_DXT1, D3DFMT_DXT2, D3DFMT_DXT3, D3DFMT_DXT4, D3DFMT_DXT5, D3DFMT_UNKNOWN }; // GLOBAL: SHH 0x11901540
+bool TRndTexture_PlatformSpecific::LoadFromArchive(TArchiveReadFile& archive, TSYTImageHeader& header) // STUB: SHH 0x111684e0 // All instructions equal; retail keeps the height scale in a temporary after the error-string temporaries (ebp-0xcc), where the named double shifts every later local by 8.
+{
+	D3DFORMAT d3dFormat = gD3dCompressionFormat[header.m_DataType];
+	unsigned int fullSize = 0;
+	ASSERTMSG((header.m_Dim!=ST_TEXTUREDIMENSION_3D)&&(header.m_Dim!=ST_TEXTUREDIMENSION_1D), "1D and 3D texture are not supported yet!");
+	D3DLOCKED_RECT lr;
+	for (unsigned int frame = 0; frame < header.m_NumFrames; ++frame)
+	{
+		unsigned int frameSize = 0;
+		if (header.m_Dim == ST_TEXTUREDIMENSION_2D)
+		{
+			IDirect3DTexture9* pTexture = static_cast<IDirect3DTexture9*>(m_pDX9Handle[frame]);
+			unsigned int numMipmaps = header.m_NumMipmap;
+			bool bSkipFirst = false;
+			unsigned int levelsSkipped = 0;
+			unsigned int autoDownRes = TRndDeviceManager::s_clientParams.m_autoDownResTextures;
+			TTrivialMemoryPool::Enable();
+			if (!TTrivialMemoryPool::GetActiveMemoryPool() && autoDownRes > 256)
+				autoDownRes >>= 1;
+			TTrivialMemoryPool::Disable();
+			if (autoDownRes > 0)
+			{
+				while (header.m_NumMipmap > 1 && (header.m_Width > autoDownRes || header.m_Height > autoDownRes))
+				{
+					++levelsSkipped;
+					--header.m_NumMipmap;
+					header.m_Width >>= 1;
+					header.m_Height >>= 1;
+				}
+			}
+			else if (numMipmaps > 1 && (header.m_Width >= TRndDeviceManager::s_clientParams.m_skipFirstTextureMIP || header.m_Height >= TRndDeviceManager::s_clientParams.m_skipFirstTextureMIP))
+			{
+				bSkipFirst = true;
+				--header.m_NumMipmap;
+				header.m_Width >>= 1;
+				header.m_Height >>= 1;
+			}
+			TCriticalSection::StdCriticalSection(STD_CRITSEC_unk16).Enter();
+			HRESULT hr = gpD3DDevice->CreateTexture(header.m_Width, header.m_Height, header.m_NumMipmap, 0, d3dFormat, D3DPOOL_MANAGED, &pTexture, 0);
+			TCriticalSection::StdCriticalSection(STD_CRITSEC_unk16).Exit();
+			if (SUCCEEDED(hr))
+			{
+				for (unsigned int mip = 0; mip < numMipmaps; ++mip)
+				{
+					if (bSkipFirst && mip == 0)
+					{
+						// The skipped top level is twice the size of the new first level.
+						unsigned int mipWidth, mipHeight;
+						header.ComputeMipmapDim(mip, &mipWidth, &mipHeight);
+						unsigned int rowSize;
+						switch (header.m_DataType)
+						{
+						case ST_TEXTURECOMPRESSION_NONE: rowSize = mipWidth * 4; break;
+						case ST_TEXTURECOMPRESSION_DXT1: rowSize = mipWidth / 2; break;
+						case ST_TEXTURECOMPRESSION_DXT3:
+						case ST_TEXTURECOMPRESSION_DXT5: rowSize = mipWidth; break;
+						default: rowSize = 0; break;
+						}
+						rowSize *= 2;
+						mipHeight *= 2;
+						fullSize += rowSize * mipHeight;
+						archive.SeekPosition(archive.Pos() + rowSize * mipHeight);
+					}
+					else if (levelsSkipped && static_cast<int>(levelsSkipped - mip) > 0)
+					{
+						// Levels dropped by the auto down-res are skipped in the archive.
+						unsigned int mipWidth, mipHeight;
+						header.ComputeMipmapDim(0, &mipWidth, &mipHeight);
+						unsigned int rowSize;
+						switch (header.m_DataType)
+						{
+						case ST_TEXTURECOMPRESSION_NONE: rowSize = mipWidth * 4; break;
+						case ST_TEXTURECOMPRESSION_DXT1: rowSize = mipWidth / 2; break;
+						case ST_TEXTURECOMPRESSION_DXT3:
+						case ST_TEXTURECOMPRESSION_DXT5: rowSize = mipWidth; break;
+						default: rowSize = 0; break;
+						}
+						rowSize = static_cast<unsigned int>(rowSize * pow(2.0, static_cast<double>(levelsSkipped - mip)));
+						double heightScale = pow(2.0, static_cast<double>(levelsSkipped - mip));
+						mipHeight = static_cast<unsigned int>(mipHeight * heightScale);
+						fullSize += rowSize * mipHeight;
+						archive.SeekPosition(archive.Pos() + rowSize * mipHeight);
+					}
+					else
+					{
+						unsigned int texLevel = mip;
+						if (bSkipFirst)
+							texLevel--;
+						texLevel -= levelsSkipped;
+						unsigned int mipWidth, mipHeight;
+						header.ComputeMipmapDim(texLevel, &mipWidth, &mipHeight);
+						unsigned int rowSize;
+						switch (header.m_DataType)
+						{
+						case ST_TEXTURECOMPRESSION_NONE: rowSize = mipWidth * 4; break;
+						case ST_TEXTURECOMPRESSION_DXT1: rowSize = mipWidth / 2; break;
+						case ST_TEXTURECOMPRESSION_DXT3:
+						case ST_TEXTURECOMPRESSION_DXT5: rowSize = mipWidth; break;
+						default: rowSize = 0; break;
+						}
+						TCriticalSection::StdCriticalSection(STD_CRITSEC_unk16).Enter();
+						pTexture->LockRect(texLevel, &lr, 0, 0);
+						TCriticalSection::StdCriticalSection(STD_CRITSEC_unk16).Exit();
+						void* pDest = lr.pBits;
+						if (mipWidth / mipHeight == header.m_Width / header.m_Height && mipHeight / mipWidth == header.m_Height / header.m_Width)
+						{
+							archive.Serialize(pDest, rowSize * mipHeight);
+							frameSize += rowSize * mipHeight;
+						}
+						fullSize += rowSize * mipHeight;
+						TCriticalSection::StdCriticalSection(STD_CRITSEC_unk16).Enter();
+						pTexture->UnlockRect(texLevel);
+						TCriticalSection::StdCriticalSection(STD_CRITSEC_unk16).Exit();
+					}
+				}
+			}
+			else if (hr == E_OUTOFMEMORY)
+				Abort(TErrorString("Failed to create texture because we ran out of memory. Try decreasing the quality settings."));
+			else if (hr == D3DERR_OUTOFVIDEOMEMORY)
+				Abort(TErrorString("Failed to create texture because we ran out of video memory. Try decreasing the quality settings."));
+			else
+			{
+				switch (hr)
+				{
+				case E_OUTOFMEMORY: Abort(TErrorString("Failed to create texture because we ran out of memory. Try decreasing the quality settings.")); break;
+				default: Abort(TErrorString("Failed to create texture because we ran out of video memory. Try decreasing the quality settings.")); break;
+				}
+			}
+			m_pDX9Handle[frame] = pTexture;
+		}
+		else
+		{
+			IDirect3DCubeTexture9* pCubeTexture = static_cast<IDirect3DCubeTexture9*>(m_pDX9Handle[frame]);
+			unsigned int mipCount = header.m_NumMipmap;
+			bool bSkipFirst = false;
+			if (mipCount > 1 && (header.m_Width >= TRndDeviceManager::s_clientParams.m_skipFirstTextureMIP || header.m_Height >= TRndDeviceManager::s_clientParams.m_skipFirstTextureMIP))
+			{
+				bSkipFirst = true;
+				--header.m_NumMipmap;
+				header.m_Width >>= 1;
+				header.m_Height >>= 1;
+			}
+			TCriticalSection::StdCriticalSection(STD_CRITSEC_unk16).Enter();
+			HRESULT hr = gpD3DDevice->CreateCubeTexture(header.m_Width, header.m_NumMipmap, 0, d3dFormat, D3DPOOL_MANAGED, &pCubeTexture, 0);
+			TCriticalSection::StdCriticalSection(STD_CRITSEC_unk16).Exit();
+			if (SUCCEEDED(hr))
+			{
+				for (unsigned int mip = 0; mip < mipCount; ++mip)
+				{
+					if (bSkipFirst && mip == 0)
+					{
+						unsigned int mipWidth, mipHeight;
+						header.ComputeMipmapDim(mip, &mipWidth, &mipHeight);
+						unsigned int rowSize;
+						switch (header.m_DataType)
+						{
+						case ST_TEXTURECOMPRESSION_NONE: rowSize = mipWidth * 4; break;
+						case ST_TEXTURECOMPRESSION_DXT1: rowSize = mipWidth / 2; break;
+						case ST_TEXTURECOMPRESSION_DXT3:
+						case ST_TEXTURECOMPRESSION_DXT5: rowSize = mipWidth; break;
+						default: rowSize = 0; break;
+						}
+						rowSize *= 2;
+						mipHeight *= 2;
+						for (unsigned int face = 0; face < 6; ++face)
+						{
+							fullSize += rowSize * mipHeight;
+							archive.SeekPosition(archive.Pos() + rowSize * mipHeight);
+						}
+					}
+					else
+					{
+						unsigned int texLevel = mip;
+						if (bSkipFirst)
+							texLevel--;
+						unsigned int mipWidth, mipHeight;
+						header.ComputeMipmapDim(texLevel, &mipWidth, &mipHeight);
+						unsigned int rowSize;
+						switch (header.m_DataType)
+						{
+						case ST_TEXTURECOMPRESSION_NONE: rowSize = mipWidth * 4; break;
+						case ST_TEXTURECOMPRESSION_DXT1: rowSize = mipWidth / 2; break;
+						case ST_TEXTURECOMPRESSION_DXT3:
+						case ST_TEXTURECOMPRESSION_DXT5: rowSize = mipWidth; break;
+						default: rowSize = 0; break;
+						}
+						for (unsigned int face = 0; face < 6; ++face)
+						{
+							TCriticalSection::StdCriticalSection(STD_CRITSEC_unk16).Enter();
+							IDirect3DSurface9* pSurface;
+							pCubeTexture->GetCubeMapSurface(static_cast<D3DCUBEMAP_FACES>(face), texLevel, &pSurface);
+							pSurface->LockRect(&lr, 0, 0);
+							TCriticalSection::StdCriticalSection(STD_CRITSEC_unk16).Exit();
+							void* pDest = lr.pBits;
+							archive.Serialize(pDest, rowSize * mipHeight);
+							frameSize += rowSize * mipHeight;
+							TCriticalSection::StdCriticalSection(STD_CRITSEC_unk16).Enter();
+							pSurface->UnlockRect();
+							pSurface->Release();
+							TCriticalSection::StdCriticalSection(STD_CRITSEC_unk16).Exit();
+						}
+						fullSize += frameSize;
+					}
+				}
+			}
+			else
+			{
+				Abort(TErrorString("Failed to create texture because we ran out of video memory. Try decreasing the quality settings."));
+			}
+			m_pDX9Handle[frame] = pCubeTexture;
+		}
+		StdSystemMemTracker::Register(m_pDX9Handle[frame], frameSize);
+	}
+	SetActiveHandle(0);
+	if (IStandard->base.pIF->Stream())
+		IStandard->base.pIF->Stream()->AddSizeToStreamGroup(IStandard->base.pIF->Res()->QueryStreamingGroup(), fullSize);
+	return true;
+}
 bool TRndTexture::LoadFromTGA(const char* filename) // FUNCTION: SHH 0x11169350
 {
 	D3DSURFACE_DESC levelDesc;
