@@ -32295,6 +32295,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10853fc0	src/SrcCore/GCore/ScriptSequenceEditor.cpp	??0TInGameSequenceEditor@@IAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	0b05dabdbc60d96ae8b6d60ab1c9c25bff22f65a	743c5e0ae3639035
 0x10856a10	src/SrcCore/GCore/ScriptSequenceEditor.cpp	??1TInGameSequenceEditor@@MAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	05d21deae9aa084825f9a2a20d266578e6dac686	922a568c2515a111
 0x10856d00	src/SrcCore/GCore/ScriptSequenceEditor.cpp	?Init@TInGameSequenceEditor@@MAE_NXZ	FUNCTION	MATCH	100.00	100.00	100.00	717f574d8debb960907606e5c7f4ee888d83ec19	0b0a28995d84c712
+0x10857920	src/SrcCore/GCore/ScriptSequenceEditor.cpp	?DrawDebugInfo@TInGameSequenceEditor@@UAEXABUTRectangle@@ABUTVector2@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	0f200c95c3b72f3eacfdb9dd2af73b4c4688e619	b0d6ba0bbe25b7cc
 0x1085aff0	src/SrcCore/GCore/ScriptSequenceEditor.cpp	?SetVariableStateCharacterSelect@TInGameSequenceEditor@@IAE_NXZ	FUNCTION	MATCH	100.00	100.00	100.00	622aaf845d55e8bad39a0b6b0e4b53c063c5c970	4f36693eedeb83f5
 0x1085b380	src/SrcCore/GCore/ScriptSequenceEditor.cpp	?SetVariableStateCharacterSelected@TInGameSequenceEditor@@IAE_NXZ	FUNCTION	MATCH	100.00	100.00	100.00	622aaf845d55e8bad39a0b6b0e4b53c063c5c970	9759e942a1f3d5bf
 0x1085b890	src/SrcCore/GCore/ScriptSequenceEditor.cpp	?SetVariableStateSequenceSelected@TInGameSequenceEditor@@IAE_NXZ	FUNCTION	MATCH	100.00	100.00	100.00	622aaf845d55e8bad39a0b6b0e4b53c063c5c970	c1f1e9b1dfc49fa6
@@ -32506,7 +32507,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x1086cde0	src/SrcCore/GCore/ScriptSequenceEditor.cpp	?GetTypeName@TInGameSequenceEditorEventEditElement@@UAEPBDXZ	FUNCTION	MATCH	100.00	100.00	100.00	05d21deae9aa084825f9a2a20d266578e6dac686	4543543f99b873ff
 0x1086ce00	src/SrcCore/GCore/ScriptSequenceEditor.cpp	??_GTInGameSequenceEditorEventEditElement@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	05d21deae9aa084825f9a2a20d266578e6dac686	0bc118ad955758d3
 0x1086ce50	src/SrcCore/GCore/ScriptSequenceEditor.cpp	?AddFlag@TI_C_D_D_ElementToggleFlagsByte@@QAEXABUTString@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	717f574d8debb960907606e5c7f4ee888d83ec19	97f019ea0f009e20
-0x1086ced0	src/SrcCore/GCore/ScriptSequenceEditor.cpp	?InCameraInputLockedState@TInGameSequenceEditor@@QAE_NXZ	FUNCTION	MATCH	100.00	100.00	100.00	622aaf845d55e8bad39a0b6b0e4b53c063c5c970	6004ffd32e1b9578
+0x1086ced0	src/SrcCore/GCore/ScriptSequenceEditor.cpp	?InCameraInputLockedState@TInGameSequenceEditor@@QAE_NXZ	FUNCTION	MATCH	100.00	100.00	100.00	622aaf845d55e8bad39a0b6b0e4b53c063c5c970	1220398e472cdd2d
 0x1086cf60	src/SrcCore/GCore/ScriptSequenceEditor.cpp	??0?$TArray@PAUTTimeScrubberSequenceEventBase@@@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	aee269982a1fd6a22b4ab115ca07c8b0e70292a6	f4d29201300c2a2f
 0x1086cfe0	src/SrcCore/GCore/ScriptSequenceEditor.cpp	??1?$TArray@PAUTTimeScrubberSequenceEventBase@@@@UAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	aee269982a1fd6a22b4ab115ca07c8b0e70292a6	f2c5cc906bdbd0e5
 0x1086d0d0	src/SrcCore/GCore/ScriptSequenceEditor.cpp	?Clear@?$TArray@PAUTTimeScrubberSequenceEventBase@@@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	aee269982a1fd6a22b4ab115ca07c8b0e70292a6	12396ffc4161fd86
@@ -76149,7 +76150,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x1119d6f0	src/SrcCore/GScriptCore/ScriptCharacter.cpp	?IsMoveConditionMet@TScriptCharacter@scripting@@UAE_NIMIH@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	48527a8bc2549b47
 0x1119d710	src/SrcCore/GScriptCore/ScriptCharacter.cpp	?AddStates@TScriptCharacter@scripting@@MAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	dda2c95fc93abebc
 0x1119d720	src/SrcCore/GScriptCore/ScriptCharacter.cpp	?SetupClassInfo@TScriptCharacter@scripting@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	20ed791b9502385c
-0x1119d730	src/SrcCore/GScriptCore/ScriptCharacter.cpp	?InitClassInfo@TScriptCharacter@scripting@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	03fb3fb2e6065366
+0x1119d730	src/SrcCore/GScriptCore/ScriptCharacter.cpp	?InitClassInfo@TScriptCharacter@scripting@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	13d30c2a1c8f7272
 0x1119d740	src/SrcCore/GScriptCore/ScriptCharacter.cpp	??_GTScriptCharacter@scripting@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	cd73425ad68f8da4
 0x1119d780	src/SrcCore/GScriptCore/ScriptCharacter.cpp	??1TSequenceMapping@scripting@@QAE@XZ	STUB	MISSING	0.00	0.00	0.00	-	dd8af44cb33bd8f7
 0x1119d7a0	src/SrcCore/GScriptCore/ScriptCharacter.cpp	??1TCollisionDef@scripting@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	fdbff25c773ed44f9158394dec7798110ed54b1c	35ef82c3109d6730
