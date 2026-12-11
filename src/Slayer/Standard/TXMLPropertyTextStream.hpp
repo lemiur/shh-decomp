@@ -102,47 +102,47 @@ template <class T> inline void TXMLPropertyTextStreamReader::XML_Element(TXMLPro
 }
 template <class T> inline void TXMLPropertyTextStreamReader::XML_ElementList(TXMLPropertyFormatter& f, const char* name, TArray<T>& list, int max)
 {
-	int num = 0;
-	const TXMLPropNodeLink* pFirst = FindChild(name, 0, 0);
-	if (pFirst)
+	int nElements = 0;
+	const TXMLPropNodeLink* pFirstChildNode = FindChild(name, 0, 0);
+
+
+	if (pFirstChildNode != 0)
 	{
-		const TXMLPropNodeLink* pChild = pFirst;
+		const TXMLPropNodeLink* pNode = pFirstChildNode;
+
 		do
 		{
-			++num;
-			pChild = pChild->GetSibling(name);
+			++nElements;
 		}
-		while (pChild && num < max);
+		while ((pNode = pNode->GetSibling(name)) != 0 && nElements < max);
 	}
-	if (num)
+
+	if (nElements)
 	{
-		const TXMLPropNodeLink* pChild = pFirst;
-		int i = 0;
-		list.Reserve(num);
+		const TXMLPropNodeLink* pNode = pFirstChildNode;
+		int count = 0;
+
+		list.Reserve(nElements);
+
 		do
 		{
 			const TXMLPropNodeLink* pParent = m_pCurrent;
-			m_pCurrent = pChild;
-			T& item = list.AddAndGet(); // the default argument, as SetLength in the binary reader
-			XML_SerializationDelegate(item, f);
+
+			m_pCurrent = pNode;
+
+
+			T& data = list.AddAndGet(); // the default argument, as SetLength in the binary reader
+
+			XML_SerializationDelegate(data, f);
+
+
 			m_pCurrent = pParent;
-			++i;
-			pChild = pChild->GetSibling(name);
+			++count;
+			pNode = pNode->GetSibling(name);
 		}
-		while (i < num);
+		while (count < nElements);
 	}
 }
-
-
-
-
-
-
-
-
-
-
-
 
 
 
