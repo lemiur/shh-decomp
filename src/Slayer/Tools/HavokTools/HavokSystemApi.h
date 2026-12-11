@@ -18,7 +18,7 @@ enum HK_MEMORY_CLASS
 	HK_MEMORY_CLASS_SERIALIZE = 6,
 	HK_MEMORY_CLASS_OBJECT = 20,
 	HK_MEMORY_CLASS_ARRAY = 22,
-	HK_MEMORY_CLASS_SINGLETON = 23, HK_MEMORY_CLASS_STREAM = 25, HK_MEMORY_CLASS_CDINFO = 30,
+	HK_MEMORY_CLASS_STRING = 21, HK_MEMORY_CLASS_SINGLETON = 23, HK_MEMORY_CLASS_STREAM = 25, HK_MEMORY_CLASS_MONITOR = 26, HK_MEMORY_CLASS_CDINFO = 30,
 	HK_MEMORY_CLASS_COLLIDE = 38,
 	HK_MEMORY_CLASS_CONSTRAINT = 43,
 	HK_MEMORY_CLASS_ENTITY = 44,
@@ -432,7 +432,7 @@ public:
 class hkString
 {	hkArray<char> m_string; void setLength(int length);
 public: hkString(const char* s); hkString(const hkString& other); ~hkString(); hkString& operator=(const hkString& other);
-	static int sprintf(char* buffer, const char* format, ...); static int strLen(const char* s); static void memCpy(void* dst, const void* src, int n);
+	static int sprintf(char* buffer, const char* format, ...); static int strLen(const char* s); static void memCpy(void* dst, const void* src, int n); static void operator delete(void* p) { if (p) { hkThreadMemory& mem = hkThreadMemory::getInstance(); mem.deallocateChunkConstSize(p, sizeof(hkString), HK_MEMORY_CLASS_STRING); } } static void* operator new(unsigned int, void* p) { return p; } static void operator delete(void*, void*) {}
 };
 
 namespace hkBaseSystem

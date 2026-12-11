@@ -37,7 +37,7 @@ private:
 TConsoleDebugDisplay* CreateMemoryDebugDisplay();
 
 }
-
+#include "HavokRigidBodyApi.h"
 #include "../../Slayer/StdGlobal/EGlobalConsoleInterface.h"
 #include "../../Slayer/Tools/HavokTools/HavokReflection.h"
 #include "../../Slayer/Tools/HavokTools/HavokSystemApi.h"
@@ -112,13 +112,70 @@ struct hkMonitorStreamFrameInfo
 };
 
 template <class T>
-class hkObjectArray : public hkArray<T>
+class hkObjectArray
 {
 public:
 	hkObjectArray() {}
 	~hkObjectArray();
-	void pushBack(const T& e);
+	T& operator[](int i) { return m_array[i]; }
+	int getSize() const { return m_array.getSize(); }
+	int getCapacity() const { return m_array.getCapacity(); }
+	void pushBack(const T& t);
+	void reserve(int n);
+	void swap(hkObjectArray<T>& a);
+
+protected:
+	hkArray<T> m_array;
 };
+
+template <class T>
+inline hkObjectArray<T>::~hkObjectArray()
+{
+	int size = m_array.getSize();
+	for (int i = 0; i < size; ++i)
+	{
+		T* p = &m_array[i];
+		p->~T();
+	}
+}
+
+template <class T>
+inline void hkObjectArray<T>::reserve(int n)
+{
+	if (n > m_array.getCapacity())
+	{
+		int cap2 = 2 * m_array.getCapacity();
+		int newCap = n < cap2 ? cap2 : n;
+		int size = m_array.getSize();
+		hkObjectArray<T> old;
+		old.swap(*this);
+		m_array.reserve(newCap);
+		T* first = m_array.begin();
+		for (int i = 0; i < size; ++i)
+		{
+			T* p = first + i;
+			new (p) T(old.m_array[i]);
+		}
+		m_array.setSizeUnchecked(size);
+	}
+}
+
+template <class T>
+inline void hkObjectArray<T>::pushBack(const T& t)
+{
+	int size = m_array.getSize();
+	if (size == m_array.getCapacity())
+		reserve(size ? size * 2 : 1);
+	m_array.setSizeUnchecked(size + 1);
+	T* p = &m_array[size];
+	new (p) T(t);
+}
+
+template <class T>
+void hkObjectArray<T>::swap(hkObjectArray<T>& a)
+{
+	m_array.swap(a.m_array);
+}
 
 class hkMonitorStreamAnalyzer
 {
@@ -141,7 +198,7 @@ public:
 		unsigned int m_userFlags;
 		unsigned int m_type;
 		~Node();
-		static void operator delete(void* p);
+		HK_DECLARE_NONVIRTUAL_CLASS_ALLOCATOR(HK_MEMORY_CLASS_MONITOR, Node);
 	};
 	static Node* makeStatisticsTreeForSingleFrame(const char* frameStart, const char* frameEnd, const hkMonitorStreamFrameInfo& info, const char* rootNodeName, hkBool isSingleFrame);
 	static void mergeTreesForCombinedThreadSummary(Node* masterTree, Node* addTree, int index, int numThreads, float smoothingFactor);
@@ -158,10 +215,10 @@ public:
 	char* getEnd() { return m_end; }
 	char* getCapacity() { return m_capacity; }
 
-	char* m_start;
-	char* m_end;
-	char* m_capacity;
-	char* m_capacityMinus16;
+	hkPadSpu<char*> m_start;
+	hkPadSpu<char*> m_end;
+	hkPadSpu<char*> m_capacity;
+	hkPadSpu<char*> m_capacityMinus16;
 	hkBool m_isBufferAllocatedOnTheHeap;
 
 	struct Command
