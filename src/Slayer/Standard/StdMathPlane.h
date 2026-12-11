@@ -16,7 +16,7 @@ __declspec(align(16)) struct TPlane
 	void Set(const TVector& pN, float pD);
 	void Compute(const TVector& pA, const TVector& pB, const TVector& pC, float fOffset);
 	void Invert() { n *= -1.0f; d *= -1.0; } // stdmathplane.h:54
-	float DistanceToPlane(const TVector& point) const { float distance = (point ^ TVector(n)) - d; return distance; } // stdmathplane.h:56
+	float DistanceToPlane(const TVector& Point) const { TVector normal(n); float distance = normal ^ Point; return distance - d; } // stdmathplane.h:56
 	float operator*(const TVector& pVec) const;
 	bool IsPointInside(const TVector& v, float fEpsilon) const;
 	void ProjectPoint(TVector& vPoint) const;
