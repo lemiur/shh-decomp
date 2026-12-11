@@ -430,7 +430,7 @@ void TAIAStarStorageNavMeshFace::ClearVisitedNodeFlags() // FUNCTION: SHH 0x105d
 
 
 
-unsigned int TAIAStarMapNavMeshFaceStraightPath::GetAStarNeighbor(TAI* pAI, TAIAStarNodeNavMeshFace* pNode, int iNeighbor, TAIAStarStorageNavMeshFace* pStorage) // STUB: SHH 0x105dc230 // Retail calls the static edge array constructor out of line and uses a smaller frame.
+unsigned int TAIAStarMapNavMeshFaceStraightPath::GetAStarNeighbor(TAI* pAI, TAIAStarNodeNavMeshFace* pNode, int iNeighbor, TAIAStarStorageNavMeshFace* pStorage) // STUB: SHH 0x105dc230 // Code-exact with TVector::Normal as `TVector v(*this);` (dEdgesAtVert ctor then declined as in retail); stack slots still differ: retail reserves 4 bytes after GetEdgeIdx at each GetEdge(GetEdgeIdx()) site.
 {
 	TNavMesh* pNavMesh = TNavMesh::GetInstance();
 	TNMFace* pFace = pNavMesh->GetFace(pNode->m_FaceNode);
@@ -545,7 +545,7 @@ unsigned int TAIAStarMapNavMeshFaceStraightPath::GetAStarNeighbor(TAI* pAI, TAIA
 				TVector vPrevNormal = vPrevEdge0 % vPrevEdge1;
 				vPrevNormal.Normalize();
 
-				float fDot = vNextNormal ^ vPrevNormal;
+				float fDot = vPrevNormal ^ vNextNormal;
 				if (fDot <= 0.2f && fDot >= -0.2f)
 				{
 
@@ -570,7 +570,7 @@ unsigned int TAIAStarMapNavMeshFaceStraightPath::GetAStarNeighbor(TAI* pAI, TAIA
 
 			static TArray<unsigned short> dEdgesAtVert;
 
-			float fRadius = pAI->GetCharacter()->GetPrimaryBoundRadius() * 0.8f;
+			float fRadius = pAI->m_pCharacter->GetPrimaryBoundRadius() * 0.8f;
 
 
 
@@ -588,7 +588,7 @@ unsigned int TAIAStarMapNavMeshFaceStraightPath::GetAStarNeighbor(TAI* pAI, TAIA
 				{
 					for (unsigned int j = 0; j < (unsigned int)dEdgesAtVert.Length(); ++j)
 					{
-						TNMEdge* pVertEdge = pArea->GetEdge(dEdgesAtVert.At(j));
+						TNMEdge* pVertEdge = pArea->GetEdge(dEdgesAtVert[j]);
 						if (pVertEdge && (!pVertEdge->GetAreaFace1().IsValid() || !pVertEdge->GetAreaFace2().IsValid()))
 						{
 							switch (iVert)
