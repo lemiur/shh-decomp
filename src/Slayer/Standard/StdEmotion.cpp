@@ -32,7 +32,7 @@ void TEmotionSystem::Init() // FUNCTION: SHH 0x10cb86f0
 	m_bInitialized = true;
 }
 
-void TEmotionSystem::ReMapExpression(unsigned short iMood, unsigned short iExpression) // STUB: SHH 0x10cb8960 // Open. Retail frame is 0x54 vs ours 0x58.
+void TEmotionSystem::ReMapExpression(unsigned short iMood, unsigned short iExpression) // FUNCTION: SHH 0x10cb8960
 {
 	unsigned short index = 0;
 	if (m_SequenceNameToIndex.Get(m_aFacialMoods[iMood].m_aExpressions[iExpression].m_strSequenceName, index))

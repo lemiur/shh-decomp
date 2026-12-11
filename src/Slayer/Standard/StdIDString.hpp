@@ -3,11 +3,21 @@
 
 struct TString;
 struct TArchive;
+
+// The legacy ID mask discards the upper word and the high bit of the lower word.
+inline unsigned __int64 ConvertToCRC64(unsigned int crc1, unsigned int crc2) // FUNCTION: SHH 0x100cc110
+{
+	return ((static_cast<unsigned __int64>(crc1) << 32) | crc2) & 0x7fffffff;
+}
+
 struct TIDString {
 	struct string_literal_initialization_helper; // used before its definition
 private:
 	friend TIDString TIDStringLiteral(const char* stringLiteral);
 	friend TIDString TIDStringLiteralCaseSensitive(const char* stringLiteral);
+	friend bool operator==(const TIDString& lhs, const TIDString& rhs);
+	friend bool operator!=(const TIDString& lhs, const TIDString& rhs);
+	friend bool operator<(const TIDString& l, const TIDString& r);
 	TIDString(const char* stringLiteral, TIDString::string_literal_initialization_helper); // stdidstring.cpp:342
 public:
 	explicit TIDString(const TString& s); // stdidstring.cpp:435
@@ -36,22 +46,25 @@ private:
 
 inline unsigned __int64 TIDString::ToUlong() const
 {
-	return ((static_cast<unsigned __int64>(m_CRC_1) << 32) | m_CRC_2) & 0x7fffffff;
+	return ConvertToCRC64(m_CRC_1, m_CRC_2);
 }
+
+// The comparisons combine the CRCs themselves: retail builds their left operand high word first, which a nested
+// ToUlong() expansion does not.
 
 inline bool operator==(const TIDString& lhs, const TIDString& rhs) // FUNCTION: SHH 0x1009a4b0
 {
-	return lhs.ToUlong() == rhs.ToUlong();
+	return ConvertToCRC64(lhs.m_CRC_1, lhs.m_CRC_2) == ConvertToCRC64(rhs.m_CRC_1, rhs.m_CRC_2);
 }
 
 inline bool operator!=(const TIDString& lhs, const TIDString& rhs)
 {
-	return lhs.ToUlong() != rhs.ToUlong();
+	return ConvertToCRC64(lhs.m_CRC_1, lhs.m_CRC_2) != ConvertToCRC64(rhs.m_CRC_1, rhs.m_CRC_2);
 }
 
-inline bool operator<(const TIDString& lhs, const TIDString& rhs) // FUNCTION: SHH 0x10ef8dd0
+inline bool operator<(const TIDString& l, const TIDString& r) // FUNCTION: SHH 0x10ef8dd0
 {
-	return lhs.ToUlong() < rhs.ToUlong();
+	return ConvertToCRC64(l.m_CRC_1, l.m_CRC_2) < ConvertToCRC64(r.m_CRC_1, r.m_CRC_2);
 }
 
 void ShutdownIDStringsDebugTable();
