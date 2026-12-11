@@ -83,7 +83,7 @@ void TScriptState_hurt_nav<T>::SetAnim()
 		int iStartFrame = 13;
 		c.Blend(sBlendSeq, iStartFrame, 10, false);
 		bool bBumpAllowsNav = c.bBump_DetectionAllowed ? c.bBump_AllowNav : 1;
-		bool bRunning = c.replicatedControls.ctrlSpeed >= c.Walk_Stick_Max || MathMax(MAbs(c.rLastNavX), MAbs(c.rLastNavZ)) >= c.Walk_Stick_Max ? true : false;
+		bool bRunning = c.replicatedControls.ctrlSpeed >= c.Walk_Stick_Max || MMax(MAbs(c.rLastNavX), MAbs(c.rLastNavZ)) >= c.Walk_Stick_Max ? true : false;
 		c.nav_State = bRunning ? RUNNING : WALKING;
 		c.IntendedBlendRatio = bRunning ? 1.0f : 0.0f;
 		c.Nav_UpdateStickControl();
@@ -153,7 +153,7 @@ void TScriptState_hurt_nav<T>::ExecuteNavigation(float elapsed)
 		if (!c.IsCurSequence(sTargetSequence))
 			c.Blend(sTargetSequence, iStartTick, iBlendTicks, false);
 
-		const bool bRunning = (c.replicatedControls.ctrlSpeed >= c.Walk_Stick_Max || MathMax(MAbs(c.rLastNavX), MAbs(c.rLastNavZ)) >= c.Walk_Stick_Max) && (c.bBump_DetectionAllowed ? c.bBump_AllowNav : 1) ? true : false;
+		const bool bRunning = (c.replicatedControls.ctrlSpeed >= c.Walk_Stick_Max || MMax(MAbs(c.rLastNavX), MAbs(c.rLastNavZ)) >= c.Walk_Stick_Max) && (c.bBump_DetectionAllowed ? c.bBump_AllowNav : 1) ? true : false;
 
 		c.nav_State = bRunning ? RUNNING : WALKING;
 		c.IntendedBlendRatio = bRunning ? 1.0f : 0.0f;

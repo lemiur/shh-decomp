@@ -570,7 +570,7 @@ float TAISensorBaseStimulatable::DecreaseStimulation(float fCurrentStim, TAIDB_S
 	if (fRate > 0.0f && fCurrentStim > 0.0f)
 	{
 		float fTimeDelta = TAITools::GetElapsedTime() - m_fLastSensorUpdate;
-		fCurrentStim = MathMax(0.0f, fCurrentStim - MathMax(fTimeDelta, m_pAI->GetSenseUpdateRate()) * fRate);
+		fCurrentStim = MMax(0.0f, fCurrentStim - MMax(fTimeDelta, m_pAI->GetSenseUpdateRate()) * fRate);
 
 
 

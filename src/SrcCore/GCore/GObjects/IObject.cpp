@@ -2032,7 +2032,7 @@ float IObject::Render_ComputeAlphaFadeDistance(const TMatrix4& cameraMatrix) // 
 	TVector vDelta = cameraMatrix.rl - m_matrix.rl;
 
 	if (vDelta.y > 0.0f)
-		vDelta.y = MathMax(0.0f, vDelta.y - 60.0f);
+		vDelta.y = MMax(0.0f, vDelta.y - 60.0f);
 
 	float fDist = IStandard->base.pIF->pDynamicParams->tanfov * vDelta.Length();
 	fDist *= 0.01f;

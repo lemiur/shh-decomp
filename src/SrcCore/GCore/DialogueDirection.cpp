@@ -105,7 +105,7 @@ void TDialogueEvent::QueryEvent(int index, float startTime, float currentTime, f
 			{
 				unsigned short startAfterWord = ClampStartWord(static_cast<unsigned short>(m_startAfterWord), pPhonemeData->GetWordCount() - 1);
 				TPhonemeWord* word = pPhonemeData->GetWord(startAfterWord);
-				m_startTime = MathMin(static_cast<float>(word->GetStartTime() + 1.0), word->GetFinishTime());
+				m_startTime = MMin(static_cast<float>(word->GetStartTime() + 1.0), word->GetFinishTime());
 			}
 
 			if (m_startTime == 0.0f)

@@ -403,12 +403,12 @@ static inline bool CheckTeleportOK(ICharacter* pTarget, ICharacter* pTeleporter,
 	if (length == 0.0f)
 		return true;
 
-	float mag = length - MathMax(pTeleporter->GetPrimaryBoundRadius(), pTarget->GetPrimaryBoundRadius());
+	float mag = length - MMax(pTeleporter->GetPrimaryBoundRadius(), pTarget->GetPrimaryBoundRadius());
 	delta *= mag / length;
 
 	TVector base1 = pTarget->Mtx_GetPosition();
 	TVector base2 = vTargetDestination;
-	float y = MathMax(base1.y, base2.y);
+	float y = MMax(base1.y, base2.y);
 	y += 3.0f;
 	base1.y = y;
 	base2.y = y;

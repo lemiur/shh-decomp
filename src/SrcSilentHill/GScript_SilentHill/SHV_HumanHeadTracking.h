@@ -22,13 +22,13 @@ inline void HeadTrackingVariables::Update(float newX, float newZ, bool bInPrecis
 	float rMaxTrackingRate = bInPrecision ? 1.5f : 2.0f;
 	newX *= 45.0f;
 	float rDeltaX = MAbs(MAbs(LastX) - MAbs(newX));
-	X_TrackRate = MMin(rDeltaX, rMaxTrackingRate);
+	X_TrackRate = rDeltaX < rMaxTrackingRate ? rDeltaX : rMaxTrackingRate;
 	LastX += newX < LastX ? X_TrackRate *= -1.0f : X_TrackRate;
 	if (!TrackVertical)
 		newZ = 0.0f;
 	newZ *= -25.0f;
 	float rDeltaZ = MAbs(MAbs(LastZ) - MAbs(newZ));
-	Z_TrackRate = MMin(rDeltaZ, rMaxTrackingRate);
+	Z_TrackRate = rDeltaZ < rMaxTrackingRate ? rDeltaZ : rMaxTrackingRate;
 	LastZ += newZ < LastZ ? Z_TrackRate *= -1.0f : Z_TrackRate;
 }
 

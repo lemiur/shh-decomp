@@ -539,8 +539,8 @@ void physics::TRigidBody::Construct(const hkpShape* shape, IObject* owner) // FU
 		float a = info.m_inertiaTensor(0, 0);
 		float b = info.m_inertiaTensor(1, 1);
 		float c = info.m_inertiaTensor(2, 2);
-		float max = MathMax(a, MathMax(b, c));
-		float min = MathMin(a, MathMin(b, c));
+		float max = MMax(a, MMax(b, c));
+		float min = MMin(a, MMin(b, c));
 		if (min <= max * 0.1f)
 		{
 			if (min == a)

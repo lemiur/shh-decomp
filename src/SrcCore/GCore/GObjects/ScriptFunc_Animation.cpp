@@ -3524,7 +3524,7 @@ void scripting::TScriptCharacter::StopLayeredSequence(int slot, int tweenOutTick
 	m_owner->InformLeavingSequence(m_sequences[slot], slot);
 
 
-	float tweenOutLength = MathMax(0.0001f, tweenOutTicks * TTickTime::m_tickTime);
+	float tweenOutLength = MMax(0.0001f, tweenOutTicks * TTickTime::m_tickTime);
 
 	m_frameManagers[slot].SetTweenOutLength(tweenOutLength);
 

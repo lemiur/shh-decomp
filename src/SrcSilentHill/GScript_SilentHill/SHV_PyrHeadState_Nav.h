@@ -59,7 +59,7 @@ struct TScriptState_pyramidhead_navigation : public scripting::TScriptStateImpl<
 				&& !(STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 0.0f, 90.0f));
 			if (c.Player_Controlled() ? bPlayerIdleTurn : bAIIdleTurn)
 				return false;
-			return MathMax(MAbs(c.rLastNavX), MAbs(c.rLastNavZ)) != 0.0f;
+			return MMax(MAbs(c.rLastNavX), MAbs(c.rLastNavZ)) != 0.0f;
 		}
 		return (STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 0.0f, 90.0f));
 	}

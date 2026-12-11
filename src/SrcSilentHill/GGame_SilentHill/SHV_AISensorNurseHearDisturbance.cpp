@@ -181,7 +181,7 @@ float TAISensorNurseHearDisturbance::DecreaseStimulation(float fCurrentStim, TAI
 
 	float fTimeDelta = TAITools::GetElapsedTime() - m_fLastSensorUpdate;
 
-	fCurrentStim = MathMax(0.0f, fCurrentStim - MathMax(fTimeDelta, m_pAI->GetSenseUpdateRate()) * fDecreaseRate);
+	fCurrentStim = MMax(0.0f, fCurrentStim - MMax(fTimeDelta, m_pAI->GetSenseUpdateRate()) * fDecreaseRate);
 
 
 

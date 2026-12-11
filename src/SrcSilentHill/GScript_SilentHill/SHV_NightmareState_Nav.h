@@ -65,7 +65,7 @@ struct TScriptState_nightmare_navigation : public scripting::TScriptStateImpl<T>
 		{
 			c.Nav_UpdateFootsteps();
 			const bool bRunning = (c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min)
-				? (MathMax(c.rLastNavX, c.rLastNavZ) >= c.Run_Stick_Min)
+				? (MMax(c.rLastNavX, c.rLastNavZ) >= c.Run_Stick_Min)
 				: (c.replicatedControls.ctrlSpeed >= c.Walk_Stick_Max);
 			short sTargetSequence = bRunning ? c.sOmni_Run : c.sOmni_Walk;
 			int iStartFrame = bRunning ? c.Run_Anim_Start_Frame : c.Walk_Anim_Start_Frame;

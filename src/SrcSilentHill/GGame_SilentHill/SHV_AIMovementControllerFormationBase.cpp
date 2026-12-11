@@ -454,7 +454,7 @@ unsigned int TAIMovementControllerFormationBase::EvaluateAsLeader(TAISquad* pSqu
 					if (sector.IsSet(0x10))
 					{
 						float fDistToSectorSq = (vSectorPosition - pParticipant->GetPosition()).LengthSquared();
-						float fSectorRadiusSq = MathMax(sector.m_fSectorLength, sector.m_fSectorWidth);
+						float fSectorRadiusSq = MMax(sector.m_fSectorLength, sector.m_fSectorWidth);
 						fSectorRadiusSq *= fSectorRadiusSq;
 						if (fDistToSectorSq < fSectorRadiusSq)
 							break;

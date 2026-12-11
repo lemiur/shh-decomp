@@ -377,13 +377,13 @@ void TAnimSlot::FadeOutPlayingAnims(float fadeLength, float speedmod) // FUNCTIO
 		if (m_fadeOutBuffer.m_fadeEntries[i].IsActive())
 			m_fadeOutBuffer.m_fadeEntries[i].m_fadeRate = fadeRate;
 	}
-	m_stateTweenWeight = MathMax(m_stateTweenWeight, 0.01f);
+	m_stateTweenWeight = MMax(m_stateTweenWeight, 0.01f);
 	float tweenFadeRate = m_stateTweenWeight * fadeRate;
 	for (int j = 0; j < m_playstate.m_numAnimations; ++j)
 	{
 		int index = m_fadeOutBuffer.FindLeastInfluentialIndex();
 		float influence = m_fadeOutBuffer.m_fadeEntries[index].m_fadeWeight * m_fadeOutBuffer.m_entries[index].m_weight;
-		if (m_playstate.m_entries[j].m_weight > MathMax(0.0f, influence))
+		if (m_playstate.m_entries[j].m_weight > MMax(0.0f, influence))
 		{
 			m_fadeOutBuffer.m_entries[index] = m_playstate.m_entries[j];
 			m_fadeOutBuffer.m_fadeEntries[index].m_fadeRate = tweenFadeRate;

@@ -619,7 +619,7 @@ void TAIMovement::CalculateStickInput_Spline() // FUNCTION: SHH 0x106977a0
 	float fSplineLengthFeet = fSplineLength / 12.0f;
 	float fFrames = TAITools::GetLastDelta() / 0.01666667f; // never read (R36)
 	float fTStep = m_fSpline_SampleSizeInchesPerFoot / fSplineLengthFeet;
-	float fNextT = MathMin(fClosestT + fTStep, 1.0f);
+	float fNextT = MMin(fClosestT + fTStep, 1.0f);
 
 	TVector vMoveDir;
 	TVector vWorldPosDest;
@@ -638,7 +638,7 @@ void TAIMovement::CalculateStickInput_Spline() // FUNCTION: SHH 0x106977a0
 
 		if ((m_pAI->m_pCharacter->Mtx_GetWorld().rz ^ vMoveDir) < m_fSpline_DotCompareForTBoost)
 		{
-			fNextT = MathMin(fNextT + fTStep * m_fSpline_TBoostBySampleFactor, 1.0f);
+			fNextT = MMin(fNextT + fTStep * m_fSpline_TBoostBySampleFactor, 1.0f);
 			projectedCurve.GetPointAtT(fNextT, vWorldPosDest);
 			vMoveDir = vWorldPosDest - m_pAI->GetPosition();
 			m_pAI->GetOrientationPlane().ProjectVector(vMoveDir, vMoveDir);

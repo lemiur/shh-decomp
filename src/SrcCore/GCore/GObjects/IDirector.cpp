@@ -672,7 +672,7 @@ void IDirector::UnTrigger() // FUNCTION: SHH 0x10763cb0
 
 void IDirector::StartRunning(TDirectorItem* pItem, float fSplitTime) // FUNCTION: SHH 0x10763ce0
 {
-	fSplitTime = MathMax(pItem->GetObject()->Cine_GetTime(), fSplitTime);
+	fSplitTime = MMax(pItem->GetObject()->Cine_GetTime(), fSplitTime);
 
 	pItem->GetObject()->Cine_Select(pItem->m_nCinematicIndex);
 	pItem->GetObject()->Cine_SetTime(fSplitTime);
@@ -706,7 +706,7 @@ void IDirector::Cine_Tick(float fElapsed) // FUNCTION: SHH 0x10763da0
 			if (m_pCinematics->GetCurrentCinematic())
 			{
 				float fDirectorLastTime = m_pCinematics->GetCurrentCinematic()->GetLastEventTime();
-				fEndTime = MathMax(MathMax(fDirectorLastTime, fEndTime), TTickTime::TicksToTime(GetStreamedCinematicLength()));
+				fEndTime = MMax(MMax(fDirectorLastTime, fEndTime), TTickTime::TicksToTime(GetStreamedCinematicLength()));
 			}
 
 			aParams.elapsed = (float)(fEndTime - Cine_GetTime() + 1.0);

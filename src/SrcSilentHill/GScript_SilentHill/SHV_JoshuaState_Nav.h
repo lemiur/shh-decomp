@@ -54,7 +54,7 @@ struct TScriptState_joshua_nav : public scripting::TScriptStateImpl<T>
 			const bool bAIIdleTurn = !(c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min) && !(STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 0.0f, 90.0f));
 			if (c.Player_Controlled() ? bPlayerIdleTurn : bAIIdleTurn)
 				return false;
-			return MathMax(MathAbs(c.rLastNavX), MathAbs(c.rLastNavZ)) != 0.0;
+			return MMax(MathAbs(c.rLastNavX), MathAbs(c.rLastNavZ)) != 0.0;
 		}
 		return STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 0.0f, 90.0f);
 	}

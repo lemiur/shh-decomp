@@ -395,7 +395,7 @@ void TKeyframe::SetTotalTime(float fTime, bool bCrop) // FUNCTION: SHH 0x10329cc
 				m_aKeyDataList.Remove(i);
 			}
 		}
-		m_fTime = MathMin(m_fTime, fTime);
+		m_fTime = MMin(m_fTime, fTime);
 	}
 	else
 	{

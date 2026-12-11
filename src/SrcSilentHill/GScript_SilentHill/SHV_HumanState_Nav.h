@@ -67,7 +67,7 @@ bool TScriptState_navigation<T>::ScoreControl()
 	{ // RULE-EXCEPTION: R17, the Xbox 360 debug symbols record these navigation decisions in a separate block.
 		const bool bBumpAllowNav = c.bBump_DetectionAllowed ? c.bBump_AllowNav : 1;
 		const bool bAllowState = !(c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min) && !c.IsSqCat(TBitField<96>(_sqcat_attack, _sqcat_reaction, _sqcat_grab, _sqcat_grabreact, _sqcat_block, _sqcat_counter), 0) && bBumpAllowNav ? true : false;
-		const bool bDecelFromState = this == c.GetCurrentState() && MathMax(MAbs(c.rLastNavX), MAbs(c.rLastNavZ)) != 0.0f ? true : false;
+		const bool bDecelFromState = this == c.GetCurrentState() && MMax(MAbs(c.rLastNavX), MAbs(c.rLastNavZ)) != 0.0f ? true : false;
 		return bAllowState || bDecelFromState;
 	}
 }
@@ -78,7 +78,7 @@ void TScriptState_navigation<T>::SetAnim()
 	T& c = *this->m_character;
 	c.Blend(STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 0.0f, 220.0f) ? c.sOmni_NavF : c.sOmni_NavB, 13, c.IsSqCat(TBitField<96>(_sqcat_attack, _sqcat_reaction, _sqcat_grab, _sqcat_grabreact, _sqcat_block, _sqcat_counter), 0) ? 5 : 10, false);
 	{ // RULE-EXCEPTION: R17, the Xbox 360 debug symbols place the locomotion decisions in this block.
-		const bool bRunning = c.replicatedControls.ctrlSpeed >= c.Walk_Stick_Max || MathMax(MAbs(c.rLastNavX), MAbs(c.rLastNavZ)) >= c.Walk_Stick_Max ? true : false;
+		const bool bRunning = c.replicatedControls.ctrlSpeed >= c.Walk_Stick_Max || MMax(MAbs(c.rLastNavX), MAbs(c.rLastNavZ)) >= c.Walk_Stick_Max ? true : false;
 		const bool bSwarmObscures = (c.Swarm_IsBugOnAttachment(3) || c.Swarm_IsBugOnAttachment(5)) && (c.Swarm_IsBugOnAttachment(4) || c.Swarm_IsBugOnAttachment(6)) ? true : false;
 		c.nav_State = bRunning && !bSwarmObscures ? RUNNING : (c.InShallowLiquid() ? SPLASHING : WALKING);
 		c.IntendedBlendRatio = bRunning && !bSwarmObscures ? 1.0f : 0.0f;
@@ -167,7 +167,7 @@ void TScriptState_navigation<T>::ExecuteNavigation(float elapsed)
 			}
 		}
 
-		const bool bRunning = (c.replicatedControls.ctrlSpeed >= c.Walk_Stick_Max || MathMax(MAbs(c.rLastNavX), MAbs(c.rLastNavZ)) >= c.Walk_Stick_Max) && bBumpAllowNav ? true : false;
+		const bool bRunning = (c.replicatedControls.ctrlSpeed >= c.Walk_Stick_Max || MMax(MAbs(c.rLastNavX), MAbs(c.rLastNavZ)) >= c.Walk_Stick_Max) && bBumpAllowNav ? true : false;
 
 		c.nav_State = bRunning && !bSwarmObscures ? RUNNING : (c.InShallowLiquid() ? SPLASHING : WALKING);
 		c.IntendedBlendRatio = bRunning && !bSwarmObscures ? 1.0f : 0.0f;

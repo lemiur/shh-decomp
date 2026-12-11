@@ -691,9 +691,9 @@ void ExpandClippedVertices(const TRndDecalInterface::TDecal& decal, const WorkFa
 
 
 
-	const float dx = MathMax(MathAbs(face.m_vertices[1].m_position.x - face.m_vertices[0].m_position.x), MathAbs(face.m_vertices[2].m_position.x - face.m_vertices[0].m_position.x));
-	const float dy = MathMax(MathAbs(face.m_vertices[1].m_position.y - face.m_vertices[0].m_position.y), MathAbs(face.m_vertices[2].m_position.y - face.m_vertices[0].m_position.y));
-	const float dz = MathMax(MathAbs(face.m_vertices[1].m_position.z - face.m_vertices[0].m_position.z), MathAbs(face.m_vertices[2].m_position.z - face.m_vertices[0].m_position.z));
+	const float dx = MMax(MathAbs(face.m_vertices[1].m_position.x - face.m_vertices[0].m_position.x), MathAbs(face.m_vertices[2].m_position.x - face.m_vertices[0].m_position.x));
+	const float dy = MMax(MathAbs(face.m_vertices[1].m_position.y - face.m_vertices[0].m_position.y), MathAbs(face.m_vertices[2].m_position.y - face.m_vertices[0].m_position.y));
+	const float dz = MMax(MathAbs(face.m_vertices[1].m_position.z - face.m_vertices[0].m_position.z), MathAbs(face.m_vertices[2].m_position.z - face.m_vertices[0].m_position.z));
 
 	float x1, x2, x3;
 	float y1, y2, y3;
@@ -819,7 +819,7 @@ void ExpandClippedVertices(const TRndDecalInterface::TDecal& decal, const WorkFa
 
 		alpha = MathRange(alpha, 0.0, 1.0);
 		alpha = 1.0f - powf(1.0f - alpha, 3.0f);
-		vertex.m_alpha = static_cast<unsigned char>(MathMin(MathMax(alpha, 0.0), 1.0) * 255.0);
+		vertex.m_alpha = static_cast<unsigned char>(MMin(MMax(alpha, 0.0), 1.0) * 255.0);
 
 		vertex.m_uv.x = (decal.m_decalMatrix.rx ^ ((vertex.m_position - decal.m_decalMatrix.rl) * reciprocalWidth)) + 0.5;
 		vertex.m_uv.y = (decal.m_decalMatrix.ry ^ ((vertex.m_position - decal.m_decalMatrix.rl) * reciprocalHeight)) + 0.5;

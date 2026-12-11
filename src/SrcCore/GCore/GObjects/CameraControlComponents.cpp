@@ -2570,7 +2570,7 @@ void TCameraUtility::AddFadingObject(float elapsed, IObject* pObject, float opac
     if (!m_dFadedObjectIds.Contains(objId))
         m_dFadedObjectIds.Add(objId);
 
-    Set_FadeOpacity(pObject, MathMax(opacity, static_cast<float>(pObject->Get_FadeOpacity() - elapsed * 4.0)), elapsed);
+    Set_FadeOpacity(pObject, MMax(opacity, static_cast<float>(pObject->Get_FadeOpacity() - elapsed * 4.0)), elapsed);
 }
 
 
@@ -2588,7 +2588,7 @@ void TCameraUtility::ManageFadingObjects(float elapsed) // FUNCTION: SHH 0x1047c
         }
         else
         {
-            Set_FadeOpacity(pObject, MathMin(1.0f, static_cast<float>(pObject->Get_FadeOpacity() + elapsed * 2.0)), elapsed);
+            Set_FadeOpacity(pObject, MMin(1.0f, static_cast<float>(pObject->Get_FadeOpacity() + elapsed * 2.0)), elapsed);
             if (pObject->Get_FadeOpacity() == 1.0)
                 m_dFadedObjectIds.Remove(i);
         }
