@@ -522,8 +522,8 @@ struct char_script_BaseCharacter : public scripting::TScriptCharacter
 	bool BlendTarget(const char* sSequenceName, int iStartFrame, int iBlendFrames, int iOptionalTarget, bool bTargetMustTargetUs, bool bAllowTransToSelf);
 	bool TweenTargetLayer(const char* sSequenceName, int iSlot, int iStartFrame, int iTweenFrames, int iOptionalTarget, bool bTargetMustTargetUs, bool bAllowTransToSelf);
 	bool BlendTargetLayer(const char* sSequenceName, int iSlot, int iStartFrame, int iBlendFrames, int iOptionalTarget, bool bTargetMustTargetUs, bool bAllowTransToSelf);
-	void Anim_EnableTranslation(bool bEnable);
-	void Anim_EnableRotation(bool bEnable);
+	void Anim_EnableTranslation(bool bEnable) { Anim_Translate(bEnable, false, false); }
+	void Anim_EnableRotation(bool bEnable) { Anim_Translate(bEnable, false, true); }
 	void DetermineState(bool setAnim);
 	virtual void SwitchState(int score, bool setAnim);
 	virtual void SetState(int nextState, bool setAnim);
