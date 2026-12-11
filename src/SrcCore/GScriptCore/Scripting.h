@@ -439,7 +439,7 @@ struct TSequence
 	float GetRemappedAnimationTime(float seqTime) const;
 	float GetRemappedAnimationFrame(float seqFrame) const;
 	float GetMiniTweenWeight(float seqFrame) const;
-	void SetLengthModBegin(int b);
+	void SetLengthModBegin(int b) { m_lengthModBegin = b; }
 	int GetLengthModBegin() { return m_lengthModBegin; }
 	void SetLengthModEnd(int e);
 	int GetLengthModEnd() { return m_lengthModEnd; }
@@ -486,7 +486,7 @@ protected:
 	TBitField<96> m_defaultCategory;
 	TArray<TString> m_ScriptBinds;
 	void SetNextJumpDur(int dur);
-	int GetNextJumpDur();
+	int GetNextJumpDur() { return m_nextJumpDur; }
 private:
 	void SortEvents();
 	float m_animDuration;
