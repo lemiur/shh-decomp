@@ -237,161 +237,161 @@ void TRndShaderPak::ShutDown() // FUNCTION: SHH 0x11155d50
 	m_initialized = false;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "../../../StdOS/PC/StdFilePC.h"
+#include <stdio.h>
+// Name invented. The pak data is aligned to PAK_ALIGNMENT bytes; on PC that is 1, so the alignment folds to a copy.
+#define PAK_ALIGNMENT 1
+#define PAK_ALIGN(pos) (((pos) + (PAK_ALIGNMENT - 1)) & ~(PAK_ALIGNMENT - 1))
+
+void TRndShaderPak::WriteShaderPak(const char* sourcePath, const char* pakPath, bool bRequiresEndianSwap) // STUB: SHH 0x11155ea0 // every instruction matches once TArchiveWriteFile::SetRequiresEndianSwap is inline in StdFile.h (X360 stdfile.h:231); retail expands it, ours calls it
+{
+	TFileRefList vsoFiles;
+	TFileRefList psoFiles;
+	TFileRefList binFiles;
+	TFileRefList filesToPak;
+	GetFileList(TString(sourcePath), TString("*.pso"), psoFiles);
+	filesToPak.Add(psoFiles);
+	GetFileList(TString(sourcePath), TString("*.bin"), binFiles);
+	filesToPak.Add(binFiles);
+	GetFileList(TString(sourcePath), TString("*.vso"), vsoFiles);
+	filesToPak.Add(vsoFiles);
+	filesToPak.Sort(reinterpret_cast<TFileRefList::CmpProc>(CompareRefList));
+	if (filesToPak.Length() == 0)
+	{
+		printf("No files found in the shader path provided: %s\n", sourcePath);
+		return;
+	}
+
+	TPakFileEntry entry;
+	TArray<TPakFileEntry> pakEntryArray;
+	for (int i = 0; i < filesToPak.Length(); ++i)
+	{
+		TString filename(filesToPak[i]->name);
+		MemSet(entry.fileName, 0, sizeof(entry.fileName));
+		StrCpy(entry.fileName, filename.Left(filename.Length() - 4).GetBufPtr());
+		if (StrICmp(".pso", filename.Right(4).GetBufPtr()) == 0)
+			entry.type = RND_PIXELSHADER;
+		else if (StrICmp(".vso", filename.Right(4).GetBufPtr()) == 0)
+			entry.type = RND_VERTEXSHADER;
+		else
+			entry.type = RND_SHADERBIN;
+		pakEntryArray.Add(entry);
+	}
+
+	int csvOffset = 0;
+	const TStdFileHandle* pCsvFile = StdFile::Open(CreateAccess, *TString("%s\\%s", pakPath, "Shaders.csv"), false);
+	const TStdFileHandle* pPakFile = StdFile::Open(CreateAccess, *TString("%s\\%s", pakPath, s_shaderPakFile), false);
+	TArchiveWriteFile archive(pPakFile, false);
+	archive.SetRequiresEndianSwap(bRequiresEndianSwap);
+
+	TPakFileHeader header;
+	StrCpy(header.header, "PAK_");
+	header.version = 1;
+	header.numFiles = pakEntryArray.Length();
+	header.pad = 0;
+	archive.Serialize(header.header, sizeof(header.header));
+	archive << header.version;
+	archive << header.numFiles;
+	archive << header.pad;
+
+	unsigned int filePos = header.numFiles * sizeof(TPakFileEntry) + sizeof(TPakFileHeader);
+	unsigned int padding = PAK_ALIGN(filePos);
+	padding -= filePos;
+	filePos += padding;
+	csvOffset = filePos;
+	int unk1 = -3;
+	for (int i = 0; i < pakEntryArray.Length(); ++i)
+	{
+		entry = pakEntryArray[i];
+		entry.filePos = filePos;
+		TString extension;
+		if (entry.type == RND_PIXELSHADER)
+			extension = ".pso";
+		else if (entry.type == RND_VERTEXSHADER)
+			extension = ".vso";
+		else
+			extension = ".bin";
+		TString path = TString(sourcePath) + "\\" + TString(pakEntryArray[i].fileName) + extension;
+		int fileSize = -1;
+		fileSize = StdFile::Length(*path);
+		if (fileSize > 0)
+		{
+			entry.fileSize = fileSize;
+			filePos += fileSize;
+			filePos = PAK_ALIGN(filePos);
+			filePos = PAK_ALIGN(filePos);
+		}
+		else
+		{
+			entry.filePos = 0;
+			entry.fileSize = -1;
+		}
+		archive.Serialize(entry.fileName, sizeof(entry.fileName));
+		archive << entry.filePos;
+		archive << entry.fileSize;
+		archive << entry.type;
+	}
+
+	char* pPad = new char[padding];
+	archive.Serialize(pPad, padding);
+	delete[] pPad;
+
+	TString line;
+	for (int i = 0; i < pakEntryArray.Length(); ++i)
+	{
+		if (pakEntryArray[i].type == RND_VERTEXSHADER)
+		{
+			int breakHere = 0;
+			breakHere++;
+			breakHere += 10;
+		}
+		TString extension;
+		if (pakEntryArray[i].type == RND_PIXELSHADER)
+			extension = ".pso";
+		else if (pakEntryArray[i].type == RND_VERTEXSHADER)
+			extension = ".vso";
+		else
+			extension = ".bin";
+		TString path = TString(sourcePath) + "\\" + TString(pakEntryArray[i].fileName) + extension;
+		FILE* fp = 0;
+		if (!StdFile::Exists(*path, false))
+			Warning(WARNING_Programming, TString("File not found on disk: %s", pakEntryArray[i].fileName));
+		if (pakEntryArray[i].fileSize > 0)
+		{
+			fp = fopen(*path, "rb");
+			if (fp == 0)
+				Abort(TErrorString("Error opening file to include in pak: %s", *path));
+		}
+		TString entryName = TString(pakEntryArray[i].fileName) + extension;
+		entryName.ToLower();
+		if (fp)
+		{
+			int fileSize = -1;
+			int readSize = -1;
+			fseek(fp, 0, SEEK_END);
+			fileSize = ftell(fp);
+			fseek(fp, 0, SEEK_SET);
+			readSize = fileSize;
+			char* pFileBuffer = new char[readSize];
+			fread(pFileBuffer, 1, fileSize, fp);
+			archive.Serialize(pFileBuffer, readSize);
+			delete[] pFileBuffer;
+			fclose(fp);
+			FileData fileData;
+			StdFile::TimeAndDate(sourcePath, &fileData);
+			line.Set("%d,0x%p,\"%s\",%i,%i,%i/%i/%i %i:%02i\n", i, csvOffset, *entryName, pakEntryArray[i].type, fileSize, fileData.write.Year, fileData.write.Month, fileData.write.Day, fileData.write.Hour, fileData.write.Minute);
+			StdFile::Serialize(pCsvFile, line.Length(), (void*)*line);
+			csvOffset += readSize;
+		}
+		else
+		{
+			line.Set("%d,MISSING,\"%s\",\"%s\",%i\n", i, *sourcePath, *entryName, pakEntryArray[i].type);
+			StdFile::Serialize(pCsvFile, line.Length(), (void*)*line);
+		}
+	}
+	StdFile::Close(pPakFile);
+	StdFile::Close(pCsvFile);
+}
 
 
 
@@ -460,37 +460,6 @@ unsigned int TRndShaderPak::GetEntrySize(const char* filename) // FUNCTION: SHH 
 		return 0;
 }
 
-void TRndShaderPak::WriteShaderPak(const char* sourcePath, const char* pakPath, bool overwrite) // STUB: SHH 0x11155ea0 // File discovery and the entry table are present. Archive output, payload copying and cleanup remain open.
-{
-	TFileRefList pixelShaders;
-	TFileRefList shaderBins;
-	TFileRefList vertexShaders;
-	TFileRefList files;
-	GetFileList(TString(sourcePath), TString("*.pso"), pixelShaders);
-	files.Add(pixelShaders);
-	GetFileList(TString(sourcePath), TString("*.bin"), shaderBins);
-	files.Add(shaderBins);
-	GetFileList(TString(sourcePath), TString("*.vso"), vertexShaders);
-	files.Add(vertexShaders);
-	files.Sort(reinterpret_cast<TFileRefList::CmpProc>(CompareRefList));
-
-	TArray<TPakFileEntry> entries;
-	for (int i = 0; i < files.Length(); ++i)
-	{
-		TString filename(files[i]->name);
-		TPakFileEntry entry;
-		MemSet(&entry, 0, sizeof(entry));
-		StrCpy(entry.fileName, *filename.Left(sizeof(entry.fileName) - 1));
-		if (StrICmp(*filename.Right(4), ".pso") == 0)
-			entry.type = RND_PIXELSHADER;
-		else if (StrICmp(*filename.Right(4), ".vso") == 0)
-			entry.type = RND_VERTEXSHADER;
-		else
-			entry.type = RND_SHADERBIN;
-		entries.Add(entry);
-	}
-}
-
 // FUNCTION: SHH 0x11157fb0 (no PDB evidence: ?Add@?$TArray@PAUTRefFile@@@@QAEXABU1@@Z) // The shared array template emits different copy, allocation or unwind instructions for this instance.
 
 // FUNCTION: SHH 0x11158040 (no PDB evidence: ?Sort@?$TArray@PAUTRefFile@@@@QAEXP6AHPBQAUTRefFile@@0@Z@Z)
@@ -509,7 +478,7 @@ void TRndShaderPak::WriteShaderPak(const char* sourcePath, const char* pakPath, 
 
 // FUNCTION: SHH 0x11158da0 (no PDB evidence: ??$Add@PBQAUTRefFile@@@?$TArray@PAUTRefFile@@@@QAEXPBQAUTRefFile@@0@Z)
 
-// STUB: SHH 0x11158de0 (no PDB evidence: ?At@?$TArray@UTPakFileEntry@TRndShaderPak@@@@QAEAAUTPakFileEntry@TRndShaderPak@@H@Z) // The original caller has yet to emit this out-of-line instance.
+// FUNCTION: SHH 0x11158de0 (no PDB evidence: ?At@?$TArray@UTPakFileEntry@TRndShaderPak@@@@QAEAAUTPakFileEntry@TRndShaderPak@@H@Z)
 
 // FUNCTION: SHH 0x11158ed0 (no PDB evidence: ?Expand@?$TArray@UTPakFileEntry@TRndShaderPak@@@@AAEXH@Z)
 
