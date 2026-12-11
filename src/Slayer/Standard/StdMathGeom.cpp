@@ -335,18 +335,21 @@ void Geom_ConvexHull(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector,
 
 
 }
-float Geom_PolyArea(const TArray<TVector>& dVector) // STUB: SHH 0x10c92540 // Contiguous triangle traversal and cross-product scheduling still differ.
+float Geom_PolyArea(const TArray<TVector>& dVector) // FUNCTION: SHH 0x10c92540
 {
 	float fArea = 0.0f;
 	
 	const TVector& vFirst = dVector[0];
 	const TVector* pPrev = &dVector[1];
 	int nRemaining = dVector.Length() - 2;
-	while (nRemaining--)
+	for (; nRemaining; --nRemaining)
 	{
 		const TVector& vPrev = pPrev[0];
 		const TVector& vNext = pPrev[1];
-		TVector vNormal = (vPrev - vFirst) % (vPrev - vNext);
+		TVector v1, v2, vNormal;
+		v1 = vPrev - vFirst;
+		v2 = vPrev - vNext;
+		vNormal = v1 % v2;
 		fArea += vNormal.Length();
 		++pPrev;
 	}
@@ -369,29 +372,26 @@ float Geom_PolyArea(const TArray<TVector>& dVector) // STUB: SHH 0x10c92540 // C
 
 
 
-
-
-
 }
-float Geom_PolyArea(const TArray<TVector>& dVector, const TArray<int>& dIndex) // STUB: SHH 0x10c92770 // Indexed triangle traversal and cross-product scheduling still differ.
+float Geom_PolyArea(const TArray<TVector>& dVector, const TArray<int>& dIndex) // FUNCTION: SHH 0x10c92770
 {
 	float fArea = 0.0f;
-	const int* pIndex = dIndex.Data();
-	const TVector* pData = dVector.Data();
 	const TVector& vFirst = dVector[dIndex[0]];
-	int nPrev = dIndex[1];
+	const int* pIndex = &dIndex[1];
+	const TVector* pData = &dVector[0];
 	int nRemaining = dIndex.Length() - 2;
-	pIndex += 2;
-	while (nRemaining--)
+	for (; nRemaining; --nRemaining)
 	{
-		const TVector& vPrev = pData[nPrev];
-		const TVector& vNext = pData[*pIndex];
-		TVector vNormal = (vPrev - vFirst) % (vPrev - vNext);
+		const TVector& vPrev = pData[pIndex[0]];
+		const TVector& vNext = pData[pIndex[1]];
+		TVector v1, v2, vNormal;
+		v1 = vPrev - vFirst;
+		v2 = vPrev - vNext;
+		vNormal = v1 % v2;
 		fArea += vNormal.Length();
-		nPrev = *pIndex++;
+		++pIndex;
 	}
 	return fArea * 0.5f;
-
 
 
 
