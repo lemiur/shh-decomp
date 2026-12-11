@@ -51,7 +51,7 @@ static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 #include "CharacterInventory.h"
 #include "IPickup.h"
 #include "TargetFinder.h"
-
+#include "TGCoreInterface.h"
 
 
 
@@ -1887,8 +1887,12 @@ int TDialogueEngine::GetNextThread(int idx) // FUNCTION: SHH 0x101284c0
 	return thread;
 }
 
-// int TDialogueEngine::StartLine(IObject* Actor, int Index, int ExistingSlot, int ExistingThread, bool bForceOverride) // STUB: SHH 0x10128550 // Slot and thread reuse, localization, and audio startup still need reconstruction.
+int TDialogueEngine::StartLine(IObject* Actor, int Index, int ExistingSlot, int ExistingThread, bool bForceOverride) // STUB: SHH 0x10128550 -- frame 0x610 vs 0x620; TDialoguePlaying() (11 stores) needs an inline body retail expands (a plain inline is size-declined); retail branches "je; jmp" at IsStreamingCinePlaying and reads GSound::mHandle without the GetSoundHandle temp
+{
+	lastLocalizedText = Lines[Index].GetLocalizedText();
 
+	if (!m_bEnabled)
+		return 0;
 
 
 
@@ -1906,6 +1910,7 @@ int TDialogueEngine::GetNextThread(int idx) // FUNCTION: SHH 0x101284c0
 
 
 
+	TDialogueType& type = Types[Lines[Index].TypeIndex];
 
 
 
@@ -1915,15 +1920,24 @@ int TDialogueEngine::GetNextThread(int idx) // FUNCTION: SHH 0x101284c0
 
 
 
+	bool bCameraLine = false;
 
+	TString SpeakerTag = Lines[Index].Name.Mid(3, 3);
 
 
 
 
+	if (bCameraLine || !Actor || (SpeakerTag != Actor->m_SpeakerTag && !bForceOverride))
+	{
 
 
 
+		if (bCameraLine)
+			Actor = TGO::Interface_MasterCamera();
+		else if (!Actor)
 
+			Actor = GetSpeakerActor(Lines[Index].Name.Mid(3, 3), Lines[Index].Tag);
+	}
 
 
 
@@ -1946,25 +1960,186 @@ int TDialogueEngine::GetNextThread(int idx) // FUNCTION: SHH 0x101284c0
 
 
 
+	ICharacter* pSpeaker = rtti_cast<ICharacter>(Actor);
 
 
+	if (pSpeaker && pSpeaker->DLG.m_bDisabled)
+	{
 
+		g_feedbackEngine.Add(TFeedbackEngine::E_FB_ERROR, "  ", TString("Character cannot speak as his dialogue has been disabled"));
+		return 0;
+	}
+	bool bQueue = m_forceQueue;
 
+	if (Playing.Length() >= 3 && ExistingSlot == -1)
+	{
+		bool bFound = false;
+		for (int i = 0; i < Playing.Length(); i++)
+		{
 
+			int diff = Lines[Playing[i].Index].Priority - Lines[Index].Priority;
 
+			if (bForceOverride || diff > 0)
+			{
+				StopLine(i, true);
+				StopThread(i);
+				Playing.Remove(i);
+				bFound = true;
+				break;
+			}
+			else if (diff == 0)
+			{
+				bQueue = true;
+				bFound = true;
+			}
+		}
+		if (!bFound)
+		{
+			g_feedbackEngine.Add(TFeedbackEngine::E_FB_WARNING, "  ", TString("Blocked - Too many higher priority lines playing already"));
+			return 0;
+		}
+	}
+	if (!bForceOverride)
+	{
+
+		for (int i = 0; i < Playing.Length(); i++)
+		{
+
+			if ((!type.m_bMultipleSpeak && !Types[Lines[Playing[i].Index].TypeIndex].m_bMultipleSpeak && Playing[i].Actor) || (Playing[i].Actor == Actor && Actor != TGO::Interface_MasterCamera()))
+			{
+
+
+				int diff = Lines[Playing[i].Index].Priority - Lines[Index].Priority;
+				if ((diff < 0 && !type.m_bCanQueue) || (diff == 0 && !type.m_bCanOverride && !type.m_bCanQueue))
+				{
+
+					g_feedbackEngine.Add(TFeedbackEngine::E_FB_WARNING, "  ", TString("Already playing line '%s' that blocks '%s'", *Lines[Playing[i].Index].Name, *Lines[Index].Name));
+					return 0;
+				}
+				else if (diff > 0)
+				{
+					StopLine(i, true);
+					StopThread(i);
+					Playing.Remove(i);
+					if (ExistingSlot != -1 && i < ExistingSlot)
+						ExistingSlot--;
+					break;
+				}
+				else
+				{
+					bQueue = true;
+					break;
+				}
+			}
+		}
+	}
+
+
+	float pause = Lines[Index].Pause;
+	if (IsPauseTimeAbsolute(pause) && !HasCinematicElapsed(pause - 1000.0))
+		bQueue = true;
+	int thread;
+
+	if (bQueue || m_playedThisTick >= 1)
+	{
+		if (!IsPauseTimeAbsolute(pause) && (!type.m_bCanQueue || ExistingThread != 0))
+			return 0;
+		int queueIndex = Queued.Add(TDialogueQueued());
+		if (ExistingSlot != -1)
+			thread = Playing[ExistingSlot].Thread;
+		else if (ExistingThread != 0)
+			thread = ExistingThread;
+		else
+			thread = GetNextThread(Index);
+		Queued[queueIndex].Thread = thread;
+		Queued[queueIndex].Actor = Actor;
+		Queued[queueIndex].Index = Index;
+		return thread;
+	}
+	if (!ExistingThread)
+	{
+		for (int i = 0; i < Queued.Length(); i++)
+		{
+			if (Queued[i].Actor == Actor && Lines[Queued[i].Index].Priority > Lines[Index].Priority)
+			{
+				Queued.Remove(i);
+				i--;
+			}
+		}
+	}
+
+
+	int originalIndex = Index;
+	Index = CheckMissionType(Index, true);
+	if (Index < 0)
+	{
+		g_feedbackEngine.Add(TFeedbackEngine::E_FB_ERROR, "  ", TString("Could not find a line to play for this specific player character that matches: %s", *Lines[originalIndex].Name));
+		return 0;
+	}
+	int slot;
+	if (ExistingSlot != -1)
+	{
+		slot = ExistingSlot;
+		thread = Playing[slot].Thread;
+	}
+	else
+	{
+		slot = Playing.Add(TDialoguePlaying());
+		if (ExistingThread != 0)
+			thread = ExistingThread;
+		else
+			thread = GetNextThread(Index);
+	}
 
+	localization::TText localizedText = Lines[Index].GetLocalizedText();
+
 
 
 
 
+	float duration = 0.0f;
+	GSound* pSound = NULL;
+	bool bSoundLoaded = false;
+	bool bNoAudio = (Lines[Index].Flags & 4) != 0;
 
+	int soundHandle = 0;
+	if (!m_bSkipping && !bNoAudio)
+	{
+		pSound = new GSound;
+		bool bEvent = StrNCmp(*Lines[Index].Name, "EVT", 3) == 0;
+		bSoundLoaded = pSound->Init("English", *Lines[Index].SoundName);
+		if (!bSoundLoaded)
+		{
+			delete pSound;
+			pSound = NULL;
+			duration = 0.0f;
+		}
+		Playing[slot].m_pSound = pSound;
+	}
+	else
+		duration = 0.0f;
 
 
 
+	if (!IsPauseTimeAbsolute(pause))
+		duration += pause;
+	Playing[slot].Thread = thread;
+	Playing[slot].Index = Index;
+	Playing[slot].Actor = Actor;
 
+	Playing[slot].StartTime = GetDialogueTime(IsHudType(thread)) - 0.001f;
+	Playing[slot].StopTime = Playing[slot].StartTime + duration;
 
 
+	Playing[slot].AudioLatency = 0.0f;
+	Playing[slot].Elapsed = 0.0f;
+	if (!IStreamedCinematicManager::IsStreamingCinePlaying())
+		Playing[slot].StopTime += 0.25f;
+	if (ExistingSlot == -1 || Playing[slot].Return == -1)
+		Playing[slot].Return = (Lines[Index].ReturnLineIndex == -1 && Lines[Index].ReturnLine.Length() <= 0) ? -1 : Index;
 
+	IObject* pTalker = Actor;
+	IObject* pListener = NULL;
 
 
 
@@ -1976,56 +2151,132 @@ int TDialogueEngine::GetNextThread(int idx) // FUNCTION: SHH 0x101284c0
 
 
 
+	if (bSoundLoaded)
+	{
+		bool bDuck = StrNCmp(*Lines[Index].Name, "CIN", 3) == 0 || (TGO::Cine_IsCutsceneRunning() && pTalker == TGO::GetPlayer());
+		bool b2D = m_bHudMode | bDuck;
 
 
 
 
 
 
+		if (!b2D && pTalker)
+			pSound->LinkToObject(pTalker->id);
+		else
+			pSound->Set3D(false);
 
+		if (bDuck)
+			TSoundAPI::GetSingleton()->StartDuck();
+		pSound->Play();
+		soundHandle = pSound->GetSoundHandle();
+		m_playedThisTick++;
+	}
 
 
+	else if (!m_bSkipping && !bNoAudio)
+	{
 
+		g_feedbackEngine.Add(TFeedbackEngine::E_FB_WARNING, "  ", TString("Could not load '%s' audio. WAV probably does not exist in XAct project.", *Lines[Index].SoundName));
+	}
 
+	if (pTalker)
+	{
+		if (Lines[Index].Name[0] != 'H')
 
+			pListener = GetListenerActor(pTalker, Lines[Index].Name.Mid(6, 3));
 
 
+		bool bTTP = StrNCmp(*Lines[Index].Name, "TTP", 3) == 0;
 
 
+		if (bTTP && pListener)
+		{
 
 
+			int talking = IsObjectTalking(pListener);
 
 
+			if (talking >= 0)
+			{
+				StopLine(talking, true);
+				StopThread(talking);
 
+				Playing.Remove(talking);
+				if (talking < slot)
+					slot--;
+			}
+		}
 
 
 
 
+		ICameraControlManager* pCamera = TGO::Interface_MasterCamera();
 
 
 
 
+		TVector camPos = pCamera->Mtx_GetPosition();
 
+		if (CurrentLineIndex == -1 || !pTalker || Lines[Index].Priority < Lines[CurrentLineIndex].Priority
+			|| (Lines[Index].Priority == Lines[CurrentLineIndex].Priority
+				&& (bTTP || !TGO::GetObject(m_talker, false) || pTalker->GetID() == m_talker
+					|| (camPos - pTalker->Mtx_GetPosition()).LengthSquared() <= (camPos - TGO::GetObject(m_talker, false)->Mtx_GetPosition()).LengthSquared())))
 
 
 
+		{
 
+			m_talker = pTalker ? pTalker->GetID() : 0;
 
+			m_listener = pListener ? pListener->GetID() : 0;
 
 
 
+			CurrentLineType = TString(*Lines[Index].Name.Left(3));
+			CurrentLineIndex = Index;
+		}
+		if (!m_bSkipping)
 
 
+		{
+			ICharacter* pCharacter = rtti_cast<ICharacter>(pTalker);
 
+			if (!localizedText.IsEmpty() && !bNoAudio)
 
 
 
+			{
+				localization::TText speakerName;
+				if (pCharacter && pCharacter->pBaseInformation)
+					speakerName = pCharacter->GetSpeakerName();
+				else if (pTalker->m_SpeakerTag.Length() != 0)
 
 
+				{
+					char buffer[256];
+					sprintf(buffer, "IDS_SPEAKER_%s", *pTalker->m_SpeakerTag);
+					speakerName = IStandard->base.pIF->pStringTable->GetLocalText(TIDString(buffer), 0);
+				}
+				else
+				{
+					char buffer[256];
+					sprintf(buffer, "IDS_SPEAKER_");
+					unsigned int length = StrLen(buffer);
+					StrNCpy(buffer + length, *Lines[Index].SoundName, 3);
+					buffer[length + 3] = 0;
+					speakerName = IStandard->base.pIF->pStringTable->GetLocalText(TIDString(buffer), 0);
+				}
 
 
+				TGCoreInterface::GetGCoreInterface()->DisplayDialogText(thread, speakerName, localizedText, pTalker, soundHandle, *Lines[Index].Name, 0.0f);
 
+			}
+			if (pCharacter && type.m_expressionIndex > 1)
+				pCharacter->GetFA().SetExpression(*Expressions[type.m_expressionIndex - 1].Name, MathMax(IStandard->base.pIF->pDynamicParams->expressionTweenTime, duration - 0.4f), IStandard->base.pIF->pDynamicParams->expressionTweenTime);
 
+			if (pCharacter && pListener)
+			{
 
 
 
@@ -2042,281 +2293,30 @@ int TDialogueEngine::GetNextThread(int idx) // FUNCTION: SHH 0x101284c0
 
 
 
+				TTC_DialogDirectorControl* pDirector = rtti_cast<TTC_DialogDirectorControl>(pCharacter->m_headtrackmgr.GetTargetSelector().GetConditionWithName("TTC_DialogDirectorControl"));
+				if (pDirector)
+				{
+					pDirector->TurnOn(pListener);
+					pDirector->DisableForExpressiveHeadMovement(false, 1.0e38f);
+					if (Lines[Index].SoundName == TString("ELE710"))
+						pDirector->DisableForExpressiveHeadMovement(true, 1.0e38f);
+				}
+			}
+		}
+	}
+	Lines[Index].PlayedCount++;
 
+	CheckThreadFlags(thread, 0);
 
 
 
+	if (!m_bSkipping && pTalker)
+		Playing[slot].Phonemes = PlayPhonemeData(pTalker, *Lines[Index].SoundName, pSound);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	Lines[Index].TickDialogueLine(Index, Playing[slot].StartTime - 0.001f, Playing[slot].StartTime, 0.0011f, *this);
+	SetPlayedTimers(Actor, Index);
+	return thread;
+}
 
 
 
