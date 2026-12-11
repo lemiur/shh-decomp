@@ -167,8 +167,8 @@ inline void hkObjectArray<T>::pushBack(const T& t)
 	if (size == m_array.getCapacity())
 		reserve(size ? size * 2 : 1);
 	m_array.setSizeUnchecked(size + 1);
-	T* p = &m_array[size];
-	new (p) T(t);
+	new (&m_array[size]) T(t);
+
 }
 
 template <class T>
