@@ -68,7 +68,7 @@ void TRndMaterial_SingleTexture::LoadFromArchive(TArchive& archive, bool ignoreT
 
 
 
-void TRndMaterial_SingleTexture::Enable() // STUB: SHH 0x110cf610 // Frame 0x58 vs 0x7c: retail reserves more declined-inline space; every instruction matches.
+void TRndMaterial_SingleTexture::Enable() // FUNCTION: SHH 0x110cf610
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
 

@@ -120,7 +120,7 @@ void TRndMaterial_DisplacedNormalMap::LoadFromArchive(TArchive& archive, bool ig
 	delete[] static_cast<char*>(pParameterBlock);
 }
 
-void TRndMaterial_DisplacedNormalMap::Enable() // STUB: SHH 0x11083080 // Frame 0xd4 vs 0xdc: retail reserves more declined-inline space; every instruction matches.
+void TRndMaterial_DisplacedNormalMap::Enable() // FUNCTION: SHH 0x11083080
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
 	float normalAndParallaxScale[2];

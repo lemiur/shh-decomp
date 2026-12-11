@@ -140,7 +140,7 @@ void TRndTextureOperator_BlendBlit::CopyBufferAlphaMask(TRndTexture* pSrc, TRndT
 
 }
 
-void TRndTextureOperator_BlendBlit::Execute() // STUB: SHH 0x11074320 // Instructions and named slots agree; frame 0x184 against 0x16c: our ten declined SetSamplerState sites reserve 16 bytes each, 24 more in all than retail.
+void TRndTextureOperator_BlendBlit::Execute() // FUNCTION: SHH 0x11074320
 {
 	ASSERTMSG(m_blitInitialized == TRUE, "You need to setup the blit before calling execute!");
 

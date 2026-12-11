@@ -343,7 +343,7 @@ TRndMaterial::~TRndMaterial() // FUNCTION: SHH 0x1105dd00
 
 
 
-bool TRndMaterial::ApplyDebugHints(const TRndRenderable* pRenderable, bool& bDisableProjectors) // STUB: SHH 0x1105df30 // Instructions agree; frame 0x88 against 0x7c: the declined SetTexture (twice) and state-setter inlines reserve 12 more bytes than in retail.
+bool TRndMaterial::ApplyDebugHints(const TRndRenderable* pRenderable, bool& bDisableProjectors) // FUNCTION: SHH 0x1105df30
 {
 	bool bShouldRender = true;
 	TRndCamera* pCamera = TRndCameraState::GetCurrent();
@@ -1898,7 +1898,7 @@ void TRndMaterial::CommonRender(TRndRenderable* pRenderable, const unsigned int 
 
 
 
-void TRndMaterial::PrepareForLightmapping(const TRndRenderable* pRenderable, TRndRenderableType renderableType, bool& bUseLightmaps) // STUB: SHH 0x11064760 // The lightmap texture path reserves eight fewer frame bytes.
+void TRndMaterial::PrepareForLightmapping(const TRndRenderable* pRenderable, TRndRenderableType renderableType, bool& bUseLightmaps) // FUNCTION: SHH 0x11064760
 {
 	if (pRenderable->GetLightmappedSortFlag() && TRndDisplayManager::s_useLightmaps)
 	{
@@ -2079,9 +2079,9 @@ const TArray<char const *>& TRndMaterial::GetSortingGroupTypeStrings() // FUNCTI
 
 
 
-// STUB: SHH 0x11068190 ?SetTexture2D@TRndMaterial@@SAXIPAUTRndTexture@@W4TRndUVAddressType@@1@Z // The sampler and texture call sequence agrees, but retail reserves 20 more stack bytes.
+// FUNCTION: SHH 0x11068190 ?SetTexture2D@TRndMaterial@@SAXIPAUTRndTexture@@W4TRndUVAddressType@@1@Z
 
-void TRndMaterial::SetShadowmap(unsigned int textureID, TRndTexture* pTexture) // STUB: SHH 0x11068410 // The declined texture and sampler calls reserve four extra stack bytes.
+void TRndMaterial::SetShadowmap(unsigned int textureID, TRndTexture* pTexture) // FUNCTION: SHH 0x11068410
 {
 	if (TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_NULLSHADOWMAPS))
 		TRndDriver::DisableTexture(textureID);

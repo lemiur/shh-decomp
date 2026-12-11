@@ -78,6 +78,45 @@ inline void TRndDriver::SetInvertCulling(bool invert)
 
 
 
+// The sampler cache index of a texture stage: the vertex texture stages follow the pixel stages. The X360 PDB
+// homes both stage helpers here as file statics (rnddriver_dx9.hpp:182 and 198).
+static inline unsigned int GetInternalTextureStageIndex(unsigned int samplerStage)
+{
+	enum { VERTEX_TEXTURE_STAGE = 0x80000000, NUM_PIXEL_TEXTURE_STAGES = 16 };
+	unsigned int stageIndex = samplerStage;
+	if (samplerStage & VERTEX_TEXTURE_STAGE)
+	{
+		stageIndex = samplerStage & ~VERTEX_TEXTURE_STAGE;
+		stageIndex += NUM_PIXEL_TEXTURE_STAGES;
+	}
+	return stageIndex;
+}
+
+// The Direct3D sampler of a texture stage: a vertex texture stage maps through the table.
+static inline unsigned int GetDriverTextureStageIndex(unsigned int samplerStage)
+{
+	enum { VERTEX_TEXTURE_STAGE = 0x80000000 };
+	static unsigned int driverStageIndices[4] = { D3DVERTEXTEXTURESAMPLER0, D3DVERTEXTEXTURESAMPLER1, D3DVERTEXTEXTURESAMPLER2, D3DVERTEXTEXTURESAMPLER3 };
+	unsigned int stageIndex = samplerStage;
+	if ((samplerStage & VERTEX_TEXTURE_STAGE) != 0)
+		stageIndex = driverStageIndices[samplerStage & ~VERTEX_TEXTURE_STAGE];
+	return stageIndex;
+}
+
+inline void TRndDriver::SetTexture(unsigned int samplerStage, TRndTexture* pTexture) // FUNCTION: SHH 0x11067320
+{
+	TRndPlatformDriver::m_samplers[GetInternalTextureStageIndex(samplerStage)].m_pTexture = pTexture;
+
+	if (pTexture)
+	{
+		pTexture->CalculateCurrentFrame();
+		if (pTexture->m_platformSpecific.m_pDX9Handle)
+			pTexture->m_platformSpecific.m_ActivepDX9Handle = pTexture->m_platformSpecific.m_pDX9Handle[pTexture->m_curFrame];
+		gpD3DDevice->SetTexture(GetDriverTextureStageIndex(samplerStage), pTexture->m_platformSpecific.m_ActivepDX9Handle);
+		return;
+	}
+	gpD3DDevice->SetTexture(GetDriverTextureStageIndex(samplerStage), 0);
+}
 
 
 
@@ -87,46 +126,7 @@ inline void TRndDriver::SetInvertCulling(bool invert)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-inline void TRndDriver::SetDepthTexture(unsigned int samplerStage, TRndTexture* pTexture, bool bPS3UseRawTexture) // STUB: SHH 0x1109cc80 // The sampler calls agree, but their declined inlines reserve four extra bytes.
+inline void TRndDriver::SetDepthTexture(unsigned int samplerStage, TRndTexture* pTexture, bool bPS3UseRawTexture) // FUNCTION: SHH 0x1109cc80
 {
 	SetTexture(samplerStage, pTexture);
 	if (pTexture)
@@ -139,54 +139,54 @@ inline void TRndDriver::SetDepthTexture(unsigned int samplerStage, TRndTexture* 
 	}
 }
 
-// The Direct3D sampler of each vertex texture stage.
-static unsigned int s_vertexTextureSamplers[4] = { D3DVERTEXTEXTURESAMPLER0, D3DVERTEXTEXTURESAMPLER1, D3DVERTEXTEXTURESAMPLER2, D3DVERTEXTEXTURESAMPLER3 };
-
-// The Direct3D sampler of a texture stage: a vertex texture stage maps through the table above. The name is
-// inferred; the callers keep its local below their own scope, so it was a helper, not open code.
-inline unsigned int GetD3DSampler(unsigned int stage)
-{
-	enum { VERTEX_TEXTURE_STAGE = 0x80000000 };
-	unsigned int d3dSampler = stage;
-	if (stage & VERTEX_TEXTURE_STAGE)
-		d3dSampler = s_vertexTextureSamplers[stage & ~VERTEX_TEXTURE_STAGE];
-	return d3dSampler;
-}
-
 inline void TRndDriver::DisableTexture(unsigned int stage) // FUNCTION: SHH 0x110684c0
 {
-	enum { VERTEX_TEXTURE_STAGE = 0x80000000, NUM_PIXEL_TEXTURE_STAGES = 16 };
-	unsigned int cacheIndex = stage;
-	if (stage & VERTEX_TEXTURE_STAGE)
-	{
-		cacheIndex = stage & ~VERTEX_TEXTURE_STAGE;
-		cacheIndex += NUM_PIXEL_TEXTURE_STAGES;
-	}
-	TRndPlatformDriver::m_samplers[cacheIndex].m_pTexture = 0;
-
-	unsigned int d3dSampler = stage;
-	if (stage & VERTEX_TEXTURE_STAGE)
-		d3dSampler = s_vertexTextureSamplers[stage & ~VERTEX_TEXTURE_STAGE];
-	gpD3DDevice->SetTexture(d3dSampler, 0);
+	TRndPlatformDriver::m_samplers[GetInternalTextureStageIndex(stage)].m_pTexture = 0;
+	gpD3DDevice->SetTexture(GetDriverTextureStageIndex(stage), 0);
 }
 
 inline void TRndDriver::SetSamplerState(unsigned int samplerStage, TRndSamplerState samplerState, int stateVal) // FUNCTION: SHH 0x11068330
 {
-	enum { VERTEX_TEXTURE_STAGE = 0x80000000, NUM_PIXEL_TEXTURE_STAGES = 16, SAMPLER_STATE_INDEX_MASK = 0xF, SAMPLER_STATE_D3D_SHIFT = 4 };
-	unsigned int samplerIndex = samplerStage;
-	if (samplerStage & VERTEX_TEXTURE_STAGE)
-	{
-		samplerIndex = samplerStage & ~VERTEX_TEXTURE_STAGE;
-		samplerIndex += NUM_PIXEL_TEXTURE_STAGES;
-	}
-	TRndSampler& sampler = TRndPlatformDriver::m_samplers[samplerIndex];
+	enum { SAMPLER_STATE_INDEX_MASK = 0xF, SAMPLER_STATE_D3D_SHIFT = 4 };
+	TRndSampler& sampler = TRndPlatformDriver::m_samplers[GetInternalTextureStageIndex(samplerStage)];
 	unsigned int& currentVal = sampler.m_state[samplerState & SAMPLER_STATE_INDEX_MASK];
 	if (currentVal != stateVal)
 	{
 		currentVal = stateVal;
-		gpD3DDevice->SetSamplerState(GetD3DSampler(samplerStage), D3DSAMPLERSTATETYPE(samplerState >> SAMPLER_STATE_D3D_SHIFT), stateVal);
+		gpD3DDevice->SetSamplerState(GetDriverTextureStageIndex(samplerStage), D3DSAMPLERSTATETYPE(samplerState >> SAMPLER_STATE_D3D_SHIFT), stateVal);
 	}
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 inline void TRndDriver::SetVertexTexture(unsigned int stage, TRndTexture* pTexture)
 {
@@ -194,7 +194,7 @@ inline void TRndDriver::SetVertexTexture(unsigned int stage, TRndTexture* pTextu
 	SetTexture(stage | VERTEX_TEXTURE_STAGE, pTexture);
 }
 inline void TRndDriver::SetVertexShaderConstant(const unsigned int registerID, const float* pConstantData,
-	const int offset, const int count, const int elementSize) // FUNCTION: SHH 0x110765c0
+	const int offset, const int count, const int elementSize) // STUB: SHH 0x110765c0 // emitted only when RenderImmToTexture::Execute 0x11075ed0 calls it; retail Execute has one more cheap inline (see notes)
 {
 	const int registerOffset = offset * elementSize;
 	const int registerCount = count * elementSize;

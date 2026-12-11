@@ -167,7 +167,7 @@ inline void TRndMaterial_Mirror::ProcessVisualHints(TRndRenderable* pRenderable,
 
 
 
-void TRndMaterial_Mirror::Render(TRndRenderable* pRenderable) // STUB: SHH 0x110b8140 // Frame 0x80 vs 0x90, every instruction else matches: waits on the declined-inline reserve of SetTexture2D (TRndDriver::SetTexture and SetSamplerState inline, triage rows 15-16).
+void TRndMaterial_Mirror::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110b8140
 {
 	const TRndRenderableType renderableType = pRenderable->GetRenderableType();
 	const TRndMode mode = TRndDriver::GetRenderMode();

@@ -4,11 +4,11 @@
 #include "../system/RndDriver.hpp"
 #include "../system/RndCameraState.hpp"
 #include "../ViewportFX/RndVFXManager.h"
-#include "../Geometry/RndIMM.h"TRndVShader* TRndTextureOperator_RenderImmToTexture::m_pVShader; // GLOBAL: SHH 0x11dfef4c
+#include "../Geometry/RndIMM.h"
+TRndVShader* TRndTextureOperator_RenderImmToTexture::m_pVShader; // GLOBAL: SHH 0x11dfef4c
 TRndPShader* TRndTextureOperator_RenderImmToTexture::m_pPShaderColor; // GLOBAL: SHH 0x11dfef50
 TRndPShader* TRndTextureOperator_RenderImmToTexture::m_pPShaderDiffuse; // GLOBAL: SHH 0x11dfef54
 TRndPShader* TRndTextureOperator_RenderImmToTexture::m_pPShaderMask; // GLOBAL: SHH 0x11dfef58
-
 
 
 
