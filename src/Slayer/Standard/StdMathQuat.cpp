@@ -13,8 +13,8 @@ static const float kPi = 3.14159265358979323846f;
 static const float kQuatEpsilon = 0.000001f;
 enum
 {
-	TABLE_LENGTH_ACOS = 2048,
-	TABLE_LENGTH_SIN = 256
+	TABLE_LEN_ACOS = 2048,
+	TABLE_LEN_SIN = 256
 };
 
 float MSin(float x);
@@ -88,28 +88,28 @@ void TQuat::Normalize() // FUNCTION: SHH 0x10085cf0
 
 
 
-void TQuat::Set(const TAxisAngle& aa) // STUB: SHH 0x100870a0 // Angle wrapping and the inlined axis-angle conversion stage different temporaries.
+void TQuat::Set(const TAxisAngle& aa) // FUNCTION: SHH 0x100870a0
 {
-	TVector4 axis(aa);
 	float angle = aa.w;
+	TVector4 axis(aa);
 	if (angle < 0.0f)
 	{
 		angle = -angle;
 		axis = -axis;
 	}
-	while (angle > (double)kTwoPi)
-		angle -= (double)kTwoPi;
-	if (fabsf(angle) > (double)kTwoPi)
-		angle -= (double)kTwoPi;
+	while (angle > kTwoPi) angle -= kTwoPi;
+	if (MAbs(angle) > kTwoPi) angle -= kTwoPi;
 	if (angle < 0.0f)
 	{
 		angle = -angle;
 		axis = -axis;
 	}
-	*this = MQuatFromAxisAng(angle, TVector(axis.x, axis.y, axis.z));
+
+	float omega = angle * 0.5;
+	float s = sin(omega);
+
+	*this = TQuat(s * axis.x, s * axis.y, s * axis.z, cos(omega));
 }
-
-
 
 
 
@@ -205,21 +205,21 @@ TQuat TQuat::operator*(const TQuat& q) const // FUNCTION: SHH 0x10087450
 
 
 
-TQuat TQuat::operator/(const TQuat& q) const // STUB: SHH 0x10087600 // The inverse expansion and quaternion product use a different floating-point register schedule.
+TQuat TQuat::operator/(const TQuat& q) const // FUNCTION: SHH 0x10087600
 {
-	return MQuatInverse(q) * *this;
+
+	TQuat qq;
+
+	float l = q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w;
+	if (l == 0.0f) l = 1.0f;
+	float norminv = 1.0f / l;
+	qq.x = -q.x * norminv;
+	qq.y = -q.y * norminv;
+	qq.z = -q.z * norminv;
+	qq.w = q.w * norminv;
+
+	return qq * *this;
 }
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -232,44 +232,44 @@ void TQuat::Set(const TMatrix4& mat) // FUNCTION: SHH 0x100878c0
 
 
 
-void TQuat::Set(const TMatrix3& mat) // STUB: SHH 0x100861a0 // The trace branches and largest-diagonal conversion use different temporary lifetimes.
+void TQuat::Set(const TMatrix3& mat) // FUNCTION: SHH 0x100861a0
 {
+	float tr, s;
+	int i, j, k;
+	static const int next[3] = { 1, 2, 0 };
 	float e[3][3] = {
 		{ mat.rx.x, mat.rx.y, mat.rx.z },
 		{ mat.ry.x, mat.ry.y, mat.ry.z },
 		{ mat.rz.x, mat.rz.y, mat.rz.z }
 	};
-	float trace = e[0][0] + e[1][1] + e[2][2];
-	if (trace > 0.0f)
+
+	tr = mat.rx.x + mat.ry.y + mat.rz.z;
+
+	if (tr > 0.0f)
 	{
-		float s = sqrtf(trace + 1.0f);
+		s = sqrtf(tr + 1.0f);
 		w = s * 0.5f;
 		s = 0.5f / s;
-		x = (e[1][2] - e[2][1]) * s;
-		y = (e[2][0] - e[0][2]) * s;
-		z = (e[0][1] - e[1][0]) * s;
+		x = (mat.rz.y - mat.ry.z) * s;
+		y = (mat.rx.z - mat.rz.x) * s;
+		z = (mat.ry.x - mat.rx.y) * s;
 	}
 	else
 	{
-		static const int next[3] = { 1, 2, 0 };
-		int i = 0;
-		if (e[1][1] > e[0][0])
-			i = 1;
-		if (e[2][2] > e[i][i])
-			i = 2;
-		int j = next[i], k = next[j];
-		float s = sqrtf(e[i][i] - (e[j][j] + e[k][k]) + 1.0f);
+		i = 0;
+		if (mat.ry.y > mat.rx.x) i = 1;
+		if (mat.rz.z > e[i][i]) i = 2;
+		j = next[i];
+		k = next[j];
+
+		s = sqrtf((e[i][i] - (e[j][j] + e[k][k])) + 1.0f);
 		(*this)[i] = s * 0.5f;
-		if (s != 0.0f)
-			s = 0.5f / s;
-		(*this)[j] = (e[i][j] + e[j][i]) * s;
-		(*this)[k] = (e[i][k] + e[k][i]) * s;
-		w = (e[j][k] - e[k][j]) * s;
+		if (s != 0.0f) s = 0.5f / s;
+		w = (e[k][j] - e[j][k]) * s;
+		(*this)[j] = (e[j][i] + e[i][j]) * s;
+		(*this)[k] = (e[k][i] + e[i][k]) * s;
 	}
 }
-
-
-
 
 
 
@@ -325,32 +325,19 @@ TQuat MQuatConjugate(const TQuat& q) // FUNCTION: SHH 0x10087a10
 
 
 
-TQuat MQuatLogN(const TQuat& q) // STUB: SHH 0x10087a60 // The angle and vector length are materialized in a different order.
+TQuat MQuatLogN(const TQuat& q) // FUNCTION: SHH 0x10087a60
 {
-	TQuat out;
-	float scale = sqrtf(q.x * q.x + q.y * q.y + q.z * q.z);
-	float angle = MATan(q.w, scale);
-	if (scale > 0.0f)
-		scale = angle / scale;
-	out.x = q.x * scale;
-	out.y = q.y * scale;
-	out.z = q.z * scale;
-	out.w = 0.0f;
-	return out;
+	TQuat qq;
+	float scale = MSqrt(q.x * q.x + q.y * q.y + q.z * q.z);
+	float theta = MATan(scale, q.w);
+	if (scale > 0.0f) scale = theta / scale;
+
+	qq.x = scale * q.x;
+	qq.y = scale * q.y;
+	qq.z = scale * q.z;
+	qq.w = 0.0f;
+	return qq;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
 TQuat MQuatExp(const TQuat& q) // FUNCTION: SHH 0x10087bc0
 {
 	float theta = sqrtf(q.x * q.x + q.y * q.y + q.z * q.z);
@@ -377,33 +364,46 @@ TQuat MQuatExp(const TQuat& q) // FUNCTION: SHH 0x10087bc0
 
 
 
-inline float Tbl_ACos(const float* tbl, float input) // STUB: SHH 0x100864e0 // The negative-input path and the interpolation temporaries differ.
+
+inline float Tbl_ACos(const float* tbl, float input) // FUNCTION: SHH 0x100864e0
 {
-	bool bNegative = input < 0.0f;
-	if (bNegative)
+	bool negate = false;
+	if (input < 0.0f)
+	{
+		negate = true;
 		input = -input;
-	input *= (double)(TABLE_LENGTH_ACOS - 2);
-	int lookup = (int)input;
+	}
 
+	float scale = input * (TABLE_LEN_ACOS - 2);
+	int lookup = (int)scale;
+	ASSERT(lookup >= 0 && lookup < TABLE_LEN_ACOS);
 
-
-
-	ASSERT(lookup >= 0 && lookup < TABLE_LENGTH_ACOS);
-	float fraction = input - lookup;
-	float angle = (1.0 - fraction) * tbl[lookup] + fraction * tbl[lookup + 1];
-	if (bNegative)
-		angle = (double)kHalfPi - angle;
-	return angle;
+	float t = scale - lookup;
+	float value = (1.0f - t) * tbl[lookup] + t * tbl[lookup + 1];
+	if (negate)
+		value = kHalfPi - value;
+	return value;
 }
+
+
+
+
+
+
+
+
+
+
+
 
 
 inline float Tbl_Sin(const float* tbl, float input) // FUNCTION: SHH 0x10086610
 {
-	const float samplesPerRadian = (TABLE_LENGTH_SIN - 2) / kPi;
+	const float samplesPerRadian = (TABLE_LEN_SIN - 2) / kPi;
 	input *= (double)samplesPerRadian;
 	int lookup = (int)input;
 	float fraction = input - lookup;
-	lookup &= TABLE_LENGTH_SIN - 1;
+	lookup &= TABLE_LEN_SIN - 1;
 	return (1.0 - fraction) * tbl[lookup] + fraction * tbl[lookup + 1];
 }
 
@@ -574,16 +574,16 @@ inline float Tbl_Sin(const float* tbl, float input) // FUNCTION: SHH 0x10086610
 TQuat MQuatSlerp(const TQuat& quat_p, const TQuat& quat_q, float t, bool bMakeClosest) // STUB: SHH 0x10087d00 // The scalar path is recovered. The disabled SIMD branch and table alignment setup remain open.
 {
 	static bool bTablesReady;
-	static float acosTable[TABLE_LENGTH_ACOS + 1];
-	static float sinTable[TABLE_LENGTH_SIN + 1];
+	static float acosTable[TABLE_LEN_ACOS + 1];
+	static float sinTable[TABLE_LEN_SIN + 1];
 	if (!bTablesReady)
 	{
-		for (int i = 0; i < TABLE_LENGTH_ACOS - 1; ++i)
-			acosTable[i] = MACos(i / (double)(TABLE_LENGTH_ACOS - 2));
-		acosTable[TABLE_LENGTH_ACOS - 1] = acosTable[TABLE_LENGTH_ACOS - 2];
-		for (int i = 0; i < TABLE_LENGTH_SIN - 1; ++i)
-			sinTable[i] = MSin(i * (double)kPi / (TABLE_LENGTH_SIN - 2));
-		sinTable[TABLE_LENGTH_SIN - 1] = sinTable[TABLE_LENGTH_SIN - 2];
+		for (int i = 0; i < TABLE_LEN_ACOS - 1; ++i)
+			acosTable[i] = MACos(i / (double)(TABLE_LEN_ACOS - 2));
+		acosTable[TABLE_LEN_ACOS - 1] = acosTable[TABLE_LEN_ACOS - 2];
+		for (int i = 0; i < TABLE_LEN_SIN - 1; ++i)
+			sinTable[i] = MSin(i * (double)kPi / (TABLE_LEN_SIN - 2));
+		sinTable[TABLE_LEN_SIN - 1] = sinTable[TABLE_LEN_SIN - 2];
 		bTablesReady = true;
 	}
 
@@ -1121,10 +1121,10 @@ TQuat MQuatSlerp(const TQuat& quat_p, const TQuat& quat_q, float t, bool bMakeCl
 
 
 
-TQuat MQuatLnDif(const TQuat& p, const TQuat& q) // STUB: SHH 0x10088730 // The relative quaternion product still schedules its X and Y terms differently.
+TQuat MQuatLnDif(const TQuat& p, const TQuat& q) // FUNCTION: SHH 0x10088730
 {
-	TQuat r = MQuatInverse(p);
-	r = r * q;
+	TQuat r;
+	r = q / p;
 	return MQuatLogN(r);
 }
 
@@ -1132,16 +1132,16 @@ TQuat MQuatLnDif(const TQuat& p, const TQuat& q) // STUB: SHH 0x10088730 // The 
 
 
 
-TQuat MQuatCompA(const TQuat& qprev, const TQuat& q, const TQuat& qnext) // STUB: SHH 0x10088a20 // The spline control-point intermediates and inline products use different lifetimes.
+TQuat MQuatCompA(const TQuat& qprev, const TQuat& q, const TQuat& qnext) // FUNCTION: SHH 0x10088a20
 {
-	TQuat a = MQuatLnDif(q, qprev);
-	TQuat b = MQuatLnDif(q, qnext);
-	return q * MQuatExp((a + b) * -0.25f);
+	TQuat qm, qp, r;
+
+	qm = MQuatLnDif(q, qprev);
+	qp = MQuatLnDif(q, qnext);
+
+	r = (qm + qp) * -0.25f;
+	return q * MQuatExp(r);
 }
-
-
-
-
 
 
 
@@ -1212,38 +1212,38 @@ TQuat MQuatFromAxisAng(const TAxisAngle& aa) // FUNCTION: SHH 0x10086700
 
 
 
-TAxisAngle MAxisAngFromQuat(const TQuat& q) // STUB: SHH 0x100896d0 // The near-zero axis and angle fallback still has a different control-flow and normalization sequence.
+TAxisAngle MAxisAngFromQuat(const TQuat& q) // STUB: SHH 0x100896d0 // X360 Slayer_d body; retail keeps the 1.0f of the inlined Normalize in xmm3 for the w clamp, ours reloads it.
 {
-	TQuat normalized(q);
-	normalized.Normalize();
-	float halfAngle = MACos(normalized.w);
-	float length = sinf(halfAngle);
-	TAxisAngle aa;
-	if (length != 0.0f)
-		aa.SetAxis(TVector(normalized.x / length, normalized.y / length, normalized.z / length));
+	TQuat qn(q);
+	TAxisAngle axisAngle;
+
+	qn.Normalize();
+
+	if (qn.w < -1.0f) qn.w = -1.0f;
+	if (qn.w > 1.0f) qn.w = 1.0f;
+
+	float omega = MACos(qn.w);
+	float s = sinf(omega);
+
+	if (MAbs(s) > 1.0e-6f)
+	{
+		float invs = 1.0 / s;
+		axisAngle.SetAxis(TVector(qn.x * invs, qn.y * invs, qn.z * invs));
+		axisAngle.SetAngle(omega * 2.0);
+	}
 	else
-		aa.SetAxis(TVector(1.0f, 0.0f, 0.0f));
-	aa.SetAngle(2.0f * halfAngle);
-	return aa;
+	{
+		axisAngle.SetAxis(TVector(0.0f, 0.0f, 0.0f));
+		axisAngle.SetAngle(omega * 2.0);
+	}
+
+	return axisAngle;
 }
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-TAxisAngle MAxisAngFromQuatToQuat(const TQuat& p, const TQuat& q) // STUB: SHH 0x10089980 // The relative quaternion product differs inside the axis-angle conversion.
+TAxisAngle MAxisAngFromQuatToQuat(const TQuat& p, const TQuat& q) // FUNCTION: SHH 0x10089980
 {
 	return MAxisAngFromQuat(q / p);
 }
@@ -1432,7 +1432,7 @@ void MVectMAXToSlayer(TVector& Vect) // FUNCTION: SHH 0x1008a0e0
 	Vect = MaxToSlayerTM * Vect;
 }
 
-void MQuatMAXToSlayer(TQuat& Quat) // STUB: SHH 0x1008a1e0 // The basis matrices and two multiplication results use different aligned temporaries.
+void MQuatMAXToSlayer(TQuat& Quat) // FUNCTION: SHH 0x1008a1e0
 {
 	TMatrix4 Rot;
 	TMatrix4 MaxToSlayerTM(TVector(-1.0f, 0.0f, 0.0f), TVector(0.0f, 0.0f, -1.0f),
@@ -1440,9 +1440,9 @@ void MQuatMAXToSlayer(TQuat& Quat) // STUB: SHH 0x1008a1e0 // The basis matrices
 	TMatrix4 MaxToSlayerTMInv(TVector(-1.0f, 0.0f, 0.0f), TVector(0.0f, 0.0f, 1.0f),
 		TVector(0.0f, -1.0f, 0.0f), TVector(0.0f, 0.0f, 0.0f));
 	MMatrixFromRotTrans(Rot, Quat, TVector(0.0f, 0.0f, 0.0f));
-	Quat.Set(MaxToSlayerTMInv * Rot * MaxToSlayerTM);
+	Rot = MaxToSlayerTMInv * Rot * MaxToSlayerTM;
+	Quat = MQuatFromMatrix(Rot);
 }
-
 // FUNCTION: SHH 0x100857f0 _acosf
 // FUNCTION: SHH 0x10085810 _atan2f
 // STUB: SHH 0x10085830 ?MMin@@YAMMM@Z // No reconstructed caller emits this float overload as an out-of-line COMDAT.
