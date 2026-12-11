@@ -119,7 +119,7 @@ inline void TPlane::IntersectLine(TVector& pResult, const TVector& pDir, const T
 struct TMatrix4;
 void Matrix4Transform(TVector* pDst, const TMatrix4* pMtx, const TVector* pSrc);
 
-inline void Matrix4Transform(TPlane* pDst, const TMatrix4* pMatrix, const TPlane* pSrc) // STUB: SHH 0x10508950 // retail calls the nested TVector::Set of the tempV copy (budget), ours expands it
+inline void Matrix4Transform(TPlane* pDst, const TMatrix4* pMatrix, const TPlane* pSrc) // FUNCTION: SHH 0x10508950
 {
 	TVectorP absNormal(pSrc->n);
 	if (absNormal.x < 0.0)
