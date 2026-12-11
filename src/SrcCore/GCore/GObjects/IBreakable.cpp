@@ -119,7 +119,7 @@ bool IBreakable::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x
 
 
 
-bool IBreakable::Init() // STUB: SHH 0x103533e0 // The mesh-transfer tail has different register allocation and is two bytes shorter.
+bool IBreakable::Init() // FUNCTION: SHH 0x103533e0
 {
 	Mem_PushCategory("Breakable", MEMORYGROUP_LEVEL_DESIGN);
 	if (!IDynamicMesh::Init())
@@ -156,7 +156,7 @@ bool IBreakable::Init() // STUB: SHH 0x103533e0 // The mesh-transfer tail has di
 	{
 		if (m_pMesh)
 			m_pMesh->m_pModel->SetVisible(false);
-		m_pTemplate.CanBeStreamed();
+		if (m_pTemplate.CanBeStreamed()) {} // R36: retail evaluates the test and drops it; the X360 line table leaves the block after it empty (body compiled out of this build).
 		m_pOriginalMesh = m_pMesh;
 		m_pMesh = 0;
 		if (m_destroyedStatic.GetPtr())
