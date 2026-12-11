@@ -29,56 +29,152 @@ TInGameSequenceEditor* TInGameSequenceEditor::ms_pInstance;
 
 
 
+TInGameSequenceEditor::TInGameSequenceEditor() // FUNCTION: SHH 0x10853fc0
+	: m_pSelectedCharacter(NULL)
+	, m_eState(PREINIT_STATE)
+	, m_pCreateEventGroup(NULL)
+	, m_pCreateLoadEventGroup(NULL)
+	, m_tickTime(0.0f)
+	, m_bTickOnce(false), m_bStepFrame(false), m_bTickOnceBack(false), m_bStepFrameBack(false)
+	, m_bTicking(true), m_tickTimeValue(1.0f)
+	, m_bShowScrubber(true), m_bCharacterChanged(false), m_bCreateTickEvent(false), m_bCreateLoadEvent(false)
+	, m_bPlayFromCursor(false), m_currentPlayFromCursorFrame(-1), m_bPlayToCursor(false), m_currentPlayToCursorFrame(-1)
+	, m_bIgnoreEvents(false), m_ePositioningWindow(MAIN_WINDOW), m_bPositioningWindow(false)
+{
+	m_bUseControllerInput = true;
 
+	m_bLockInput = true;
 
+	IStandard->base.pIF->lpConsole->AddDebugDisplay("Select Character", this, 60, -1, false, false);
+	AddSecondaryTitle(TString(" ||LT Select Sequence"), TColor(255, 255, 255, 255));
 
 
 
 
+	m_pCharacterSelectedGroup = new TInGameCharacterSelectedGroup(this);
+	GetCharacterSelectedGroup()->CreateMainGroup(NULL);
+	IStandard->base.pIF->lpConsole->AddDebugDisplay("Select Sequence", GetCharacterSelectedGroup(), 60, -1, false, false);
 
+	GetCharacterSelectedGroup()->AddSecondaryTitle(TString("Select Character RT||LT Sequence Selected"), TColor(255, 255, 255, 255));
+	ChangeWindowState(false, GetCharacterSelectedGroup(), false);
 
 
 
 
+	m_pSequenceSelectedGroup = new TInGameSequenceSelectedGroup(this);
+	GetSequenceSelectedGroup()->CreateMainGroup(NULL);
+	IStandard->base.pIF->lpConsole->AddDebugDisplay("Sequence Selected", GetSequenceSelectedGroup(), 60, -1, false, false);
 
+	GetSequenceSelectedGroup()->AddSecondaryTitle(TString("Select Sequence RT||LT Selected Sequence Events"), TColor(255, 255, 255, 255));
+	ChangeWindowState(false, GetSequenceSelectedGroup(), false);
 
 
 
 
+	m_pSelectedEventsGroup = new TInGameEditEventsGroup(this);
+	GetSelectedEventsGroup()->CreateMainGroup(NULL);
+	IStandard->base.pIF->lpConsole->AddDebugDisplay("Selected Sequence Events", GetSelectedEventsGroup(), 60, -1, false, false);
 
+	GetSelectedEventsGroup()->AddSecondaryTitle(TString("Sequence Selected RT||LT All Sequence Event"), TColor(255, 255, 255, 255));
+	GetSelectedEventsGroup()->SetFocus(false);
 
 
 
 
+	m_pAllEventsGroup = new TInGameEditEventsGroup(this);
+	GetAllEventsGroup()->CreateMainGroup(NULL);
+	IStandard->base.pIF->lpConsole->AddDebugDisplay("All Sequence Event", GetAllEventsGroup(), 60, -1, false, false);
 
+	GetAllEventsGroup()->AddSecondaryTitle(TString("Selected Sequence Events RT|| "), TColor(255, 255, 255, 255));
 
 
 
 
+	ChangeWindowState(false, m_pAllEventsGroup, false);
 
+	m_pSoundListGroup = new TInGameSoundListGroup(this);
+	IStandard->base.pIF->lpConsole->AddDebugDisplay("Sound List", GetSoundListGroup(), 60, -1, false, false);
 
 
 
 
+	m_pCreateEventGroup = new TInGameCreateTickEventGroup(this);
 
+	GetCreateTickEventGroup()->CreateMainGroup(NULL);
+	IStandard->base.pIF->lpConsole->AddDebugDisplay("Create Tick Event", GetCreateTickEventGroup(), 60, -1, false, false);
 
 
 
 
+	m_pCreateLoadEventGroup = new TInGameCreateLoadEventGroup(this);
 
+	GetCreateLoadEventGroup()->CreateMainGroup(NULL);
+	IStandard->base.pIF->lpConsole->AddDebugDisplay("Create Load Event", GetCreateLoadEventGroup(), 60, -1, false, false);
+	GetSequenceSelectedGroup()->m_pCurrentFrameElement = new TI_C_D_D_Element(GetSequenceSelectedGroup());
+	TI_C_D_D_Element::SetStandard(GetSequenceSelectedGroup()->m_pCurrentFrameElement, false);
+	GetSequenceSelectedGroup()->m_pCurrentFrameElement->SetText(TString("Current Frame = %d", m_timeScrubber.GetCurrentFrame()));
 
+	GetSequenceSelectedGroup()->m_pCurrentFrameElement->SetCanHaveFocus(false);
+	GetSequenceSelectedGroup()->AddElementToMainGroup(GetSequenceSelectedGroup()->m_pCurrentFrameElement);
+	TI_C_D_D_ElementToggle* pToggle = new TI_C_D_D_ElementToggle(GetSequenceSelectedGroup(), TString("Create New Tick Event"), m_bCreateTickEvent);
+	TI_C_D_D_ElementToggle::SetStandard(pToggle, true);
+	pToggle->m_bDisplayFieldValue = false;
+	GetSequenceSelectedGroup()->AddElementToMainGroup(pToggle);
 
 
+	pToggle = new TI_C_D_D_ElementToggle(m_pSequenceSelectedGroup, TString("Create New Load Event"), m_bCreateLoadEvent);
+	TI_C_D_D_ElementToggle::SetStandard(pToggle, true);
+	pToggle->m_bDisplayFieldValue = false;
+	m_pSequenceSelectedGroup->AddElementToMainGroup(pToggle);
 
+	pToggle = new TI_C_D_D_ElementToggle(GetSequenceSelectedGroup(), TString("Loop Sequence"), GetSequenceSelectedGroup()->m_bLoopAnim);
+	TI_C_D_D_ElementToggle::SetStandard(pToggle, true);
+	GetSequenceSelectedGroup()->AddElementToMainGroup(pToggle);
 
+	pToggle = new TI_C_D_D_ElementToggle(GetSequenceSelectedGroup(), TString("Show Time Scrubber"), m_bShowScrubber);
+	TI_C_D_D_ElementToggle::SetStandard(pToggle, true);
+	GetSequenceSelectedGroup()->AddElementToMainGroup(pToggle);
 
+	pToggle = new TI_C_D_D_ElementToggle(GetSequenceSelectedGroup(), "Play", m_bTicking);
+	TI_C_D_D_ElementToggle::SetStandard(pToggle, true);
+	GetSequenceSelectedGroup()->AddElementToMainGroup(pToggle);
 
+	pToggle = new TI_C_D_D_ElementToggle(GetSequenceSelectedGroup(), "Play From Cursor", m_bPlayFromCursor);
+	TI_C_D_D_ElementToggle::SetStandard(pToggle, true);
+	GetSequenceSelectedGroup()->AddElementToMainGroup(pToggle);
 
+	pToggle = new TI_C_D_D_ElementToggle(GetSequenceSelectedGroup(), "Play To Cursor", m_bPlayToCursor);
+	TI_C_D_D_ElementToggle::SetStandard(pToggle, true);
+	GetSequenceSelectedGroup()->AddElementToMainGroup(pToggle);
 
+	pToggle = new TI_C_D_D_ElementToggle(GetSequenceSelectedGroup(), "Step Time", m_bTickOnce);
+	TI_C_D_D_ElementToggle::SetStandard(pToggle, true);
+	pToggle->m_bDisplayFieldValue = false;
+	GetSequenceSelectedGroup()->AddElementToMainGroup(pToggle);
 
+	pToggle = new TI_C_D_D_ElementToggle(GetSequenceSelectedGroup(), "Step Time Back", m_bTickOnceBack);
+	TI_C_D_D_ElementToggle::SetStandard(pToggle, true);
+	pToggle->m_bDisplayFieldValue = false;
+	GetSequenceSelectedGroup()->AddElementToMainGroup(pToggle);
 
+	pToggle = new TI_C_D_D_ElementToggle(GetSequenceSelectedGroup(), "Step Frame", m_bStepFrame);
+	TI_C_D_D_ElementToggle::SetStandard(pToggle, true);
+	pToggle->m_bDisplayFieldValue = false;
+	GetSequenceSelectedGroup()->AddElementToMainGroup(pToggle);
 
+	pToggle = new TI_C_D_D_ElementToggle(GetSequenceSelectedGroup(), "Step Frame Back", m_bStepFrameBack);
+	TI_C_D_D_ElementToggle::SetStandard(pToggle, true);
+	pToggle->m_bDisplayFieldValue = false;
+	GetSequenceSelectedGroup()->AddElementToMainGroup(pToggle);
 
+	TI_C_D_D_ElementEdit* pEdit = new TI_C_D_D_ElementEdit(GetSequenceSelectedGroup());
+	TI_C_D_D_ElementEdit::SetStandard(pEdit, true);
+	TI_C_D_D_FieldFloat* pFloatField = new TI_C_D_D_FieldFloat(GetSequenceSelectedGroup(), TString("Animation Speed"), m_tickTimeValue, 0.1f);
+	pEdit->AddField(pFloatField);
+	pFloatField = new TI_C_D_D_FieldFloat(GetSequenceSelectedGroup(), TString("Time Scrubber Size X"), m_timeScrubber.m_extents.x, 0.1f);
+	pEdit->AddField(pFloatField);
+	pFloatField = new TI_C_D_D_FieldFloat(GetSequenceSelectedGroup(), TString("Time Scrubber Size Y"), m_timeScrubber.m_extents.y, 0.1f);
+	pEdit->AddField(pFloatField);
 
 
 
@@ -86,109 +182,13 @@ TInGameSequenceEditor* TInGameSequenceEditor::ms_pInstance;
 
 
 
+	TI_C_D_D_FieldSlong* pSlongField = new TI_C_D_D_FieldSlong(this, TString("Event Movement Throttle"), m_moveThrottle, 1);
+	pEdit->AddField(pSlongField);
+	pEdit->m_bDrawParent = false;
+	GetSequenceSelectedGroup()->AddElementToMainGroup(pEdit);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 TInGameSequenceEditor::~TInGameSequenceEditor() // FUNCTION: SHH 0x10856a10 // Verify the console-owned window removals and member unwind sequence.
 {
@@ -3102,7 +3102,7 @@ bool TInGameSequenceEditorCommand::HasInputBeenUsed() const // FUNCTION: SHH 0x1
 // FUNCTION: SHH 0x1086ba10 ?GetTypeName@TInGameSequenceEditor@@UAEPBDXZ // Verify the emitted inline body and its retail vtable.
 // FUNCTION: SHH 0x1086ba30 ??_GTInGameSequenceEditor@@MAEPAXI@Z // Verify the emitted inline body and its retail vtable.
 // FUNCTION: SHH 0x1086ba70 ??1TInGameSequenceEditorCommand@@UAE@XZ
-// STUB: SHH 0x1086ba90 ??_GTInGameSequenceEditorCommand@@UAEPAXI@Z // The unreconstructed editor constructor emits this deleting destructor through its command members.
+// FUNCTION: SHH 0x1086ba90 ??_GTInGameSequenceEditorCommand@@UAEPAXI@Z
 // FUNCTION: SHH 0x1086bb50 ?GetCreateLoadEventGroup@TInGameSequenceEditor@@IAEPAUTInGameCreateLoadEventGroup@@XZ
 // FUNCTION: SHH 0x1086bbb0 ??1TInGameSequenceEditorBaseGroup@@UAE@XZ // Verify the emitted inline body and its retail vtable.
 // FUNCTION: SHH 0x1086bc20 ?GetTypeInfo@TInGameSequenceEditorBaseGroup@@UBE?AUTTypeInfoPrim@@XZ // Verify the emitted inline body and its retail vtable.

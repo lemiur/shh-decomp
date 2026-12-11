@@ -72,7 +72,7 @@ protected:
 	int m_commandThrottleTimer; /* +0x054 */
 public:
 	RTTI_DECLARE_NO_ID(TI_C_D_D_CommandList, TI_C_D_D_Base)
-	TI_C_D_D_CommandList(TInteractiveConsoleDebugDisplay* pMaster);
+	TI_C_D_D_CommandList(TInteractiveConsoleDebugDisplay* pMaster = NULL);
 	TI_C_D_D_CommandList(TI_C_D_D_CommandList& other);
 	virtual ~TI_C_D_D_CommandList(); // override
 	TI_C_D_D_CommandList& operator=(TI_C_D_D_CommandList& other);
@@ -299,7 +299,7 @@ struct TBoneGroupConsoleDisplay : public TInteractiveConsoleDebugDisplay
 
 struct TI_C_D_D_ElementEdit : public TI_C_D_D_Element
 {
-protected:
+protected: friend struct TInGameSequenceEditor;
 	TArray<TI_C_D_D_Field *> m_dUserFields; /* +0x024 */
 	bool m_bEditing; /* +0x044 */
 	TI_C_D_D_CommandList m_startEditCommands; /* +0x048 */
@@ -487,7 +487,7 @@ protected:
 
 struct TI_C_D_D_ElementToggle : public TI_C_D_D_Element
 {
-protected:
+protected: friend struct TInGameSequenceEditor;
 	TI_C_D_D_CommandList m_toggleCommand; /* +0x024 */
 	bool& m_on; /* +0x07C */
 	bool m_bDisplayFieldValue; /* +0x080 */
