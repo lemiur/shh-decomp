@@ -278,7 +278,7 @@ TIF_Input_Implement::~TIF_Input_Implement() // FUNCTION: SHH 0x10f49220 // Verif
 
 
 
-bool TIF_Input_Implement::CreateController(const DIDEVICEINSTANCEA* lpddi) // STUB: SHH 0x10f492d0 // Controller creation still differs in device setup and failure handling.
+bool TIF_Input_Implement::CreateController(const DIDEVICEINSTANCEA* lpddi) // STUB: SHH 0x10f492d0 // retail copies guidInstance through a 16-byte temp at -0x34 before the member store (frame 0x30 vs 0x20): a by-value GUID setter or helper, name unknown
 {
 	if (m_nControllers < XUSER_MAX_COUNT)
 	{
@@ -670,7 +670,7 @@ TInputDeviceMouse::TInputDeviceMouse(unsigned char bDevID, TIF_Input_Implement* 
 	m_dStates.SetLength(MOUSE_AXES + MOUSE_BUTTONS, TObjectState());
 }
 
-void TInputDeviceMouse::UpdateState(TInputFrame* lpFrame) // STUB: SHH 0x10f4a900 // The inlined state updates still reserve an extra four-byte slot.
+void TInputDeviceMouse::UpdateState(TInputFrame* lpFrame) // STUB: SHH 0x10f4a900 // each Update(float) site reserves its extra 4-byte slot above the this/param pair in ours, below it in retail (frame 0x48 vs 0x44); At(0..2) instead of [] does not move it
 {
 	TInputData& data = lpFrame->m_rgdEvents[m_device][m_bDevID];
 	m_dStates[0].Update(static_cast<float>(data.MOUSE.lAxisX));

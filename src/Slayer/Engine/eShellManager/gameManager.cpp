@@ -99,7 +99,7 @@ void TGameManager::InitDefaultModules() // FUNCTION: SHH 0x10f691b0
 }
 
 
-void TGameManager::Init(int argc, const char** argv) // STUB: SHH 0x10f69500 // Retail frame layout and the direct-launch wait still need checking.
+void TGameManager::Init(int argc, const char** argv) // STUB: SHH 0x10f69500 // all 2152 bytes equal but frame offsets: ours reserves 8 unnamed bytes between exeDir and executablePath, retail in the temp area above -0x2b8 (TErrorString -0x234 vs -0x22c); names do not move it
 {
 	typedef bool Bool;
 
@@ -143,7 +143,7 @@ void TGameManager::Init(int argc, const char** argv) // STUB: SHH 0x10f69500 // 
 	AddConstants();
 
 	for (int i = 0; i < argc; ++i)
-		m_parameters.Add(TString(argv[i]));
+		m_parameters.Add(argv[i]);
 
 	IStandard->base.pIF->lpConsole->ParseCommandLine(m_parameters);
 	Mem_PopCategory("Console");
@@ -151,21 +151,21 @@ void TGameManager::Init(int argc, const char** argv) // STUB: SHH 0x10f69500 // 
 
 	char executablePath[260];
 	strcpy(executablePath, __argv[0]);
-	TString path(executablePath);
-	path.Path_GetPath();
-	Dir_Change(TFileName(*path, LOWERCASE));
+	TString exeDir = executablePath;
+	exeDir.Path_GetPath();
+	Dir_Change(*exeDir);
 	if (IStandard->base.pIF->pStaticParams->rootDir.Length())
 	{
 		char root[256];
 		_fullpath(root, *IStandard->base.pIF->pStaticParams->rootDir, sizeof(root));
 		StrCat(root, "\\");
-		TFileName::InitRoot(TString(root), true);
+		TFileName::InitRoot(root, true);
 		StdFile::SetRoot(root);
 		Dir_SetRoot(root);
 	}
 	else
 	{
-		Dir_SetRoot(*(path + TString("..\\Engine\\")));
+		Dir_SetRoot(*(exeDir + "..\\Engine\\"));
 	}
 
 	IStandard->base.pIF->pDynamicParams->InitConsole();
@@ -196,6 +196,7 @@ void TGameManager::Init(int argc, const char** argv) // STUB: SHH 0x10f69500 // 
 	{
 		while (true)
 		{
+			int wait = 0; // R36: the original stores 0 to a local on every spin
 		}
 	}
 
@@ -206,9 +207,9 @@ void TGameManager::Init(int argc, const char** argv) // STUB: SHH 0x10f69500 // 
 
 	if (IStandard->base.pIF->pDynamicParams->ScreenResWidth < 640)
 		IStandard->base.pIF->pDynamicParams->ScreenResWidth = 640;
-	int screenWidth = IStandard->base.pIF->pDynamicParams->ScreenResWidth;
-	int screenHeight = IStandard->base.pIF->pDynamicParams->ScreenResWidth * 9 / 16;
-	IStandard->base.pIF->pShellInterface->SetWindowSize(screenWidth, screenHeight);
+	int w = IStandard->base.pIF->pDynamicParams->ScreenResWidth;
+	int h = IStandard->base.pIF->pDynamicParams->ScreenResWidth * 9 / 16;
+	IStandard->base.pIF->pShellInterface->SetWindowSize(w, h);
 }
 
 

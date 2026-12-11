@@ -158,32 +158,38 @@ void TConsoleWindow::Dock() // FUNCTION: SHH 0x10f61890
 }
 
 
-void TConsoleWindow::Render() // STUB: SHH 0x10f61990 // The frame and inlined rectangle and text temporaries still differ.
+void TConsoleWindow::Render() // FUNCTION: SHH 0x10f61990
 {
 	enum { WINDOW_STYLE_BORDER = 1, WINDOW_STYLE_NO_FILL = 2, WINDOW_STYLE_NO_FRAME = 4 };
 	if (m_ulStyle & WINDOW_STYLE_NO_FRAME)
 		return;
 
-	bool fActive = g_lpConsole->GetSizingWindow() == this || g_lpConsole->GetMovingWindow() == this;
+	bool fIsModifying = g_lpConsole->GetSizingWindow() == this || g_lpConsole->GetMovingWindow() == this;
+	{
+		TVector2 res;
+		TRndDeviceManager::GetCanvasResolution(res.x, res.y, 0);
+		TRectangle safeRect;
+		safeRect.x = 0.0f;
+		safeRect.y = 0.0f;
+		safeRect.width = res.x;
+		safeRect.height = res.y;
+		TVector2 safeLR;
+		safeLR.x = safeRect.x + safeRect.width;
+		safeLR.y = safeRect.y + safeRect.height;
+		TVector2 boxLR;
+		boxLR.x = m_vOffset.x + m_vExtent.x;
+		boxLR.y = m_vOffset.y + m_vExtent.y;
+		if (boxLR.x > safeLR.x)
+			m_vOffset.x -= boxLR.x - safeLR.x;
+		if (boxLR.y > safeLR.y)
+			m_vOffset.y -= boxLR.y - safeLR.y;
+		if (m_vOffset.x < safeRect.x)
+			m_vOffset.x += safeRect.x - m_vOffset.x;
+		if (m_vOffset.y < safeRect.y)
+			m_vOffset.y += safeRect.y - m_vOffset.y;
+	}
 
-	TVector2 res;
-	TRndDeviceManager::GetCanvasResolution(res.x, res.y, 0);
-	TRectangle canvas(0.0f, 0.0f, res.x, res.y);
-	float right = canvas.x + canvas.width;
-	float bottom = canvas.y + canvas.height;
-	float windowRight = m_vOffset.x + m_vExtent.x;
-	float windowBottom = m_vOffset.y + m_vExtent.y;
-
-	if (windowRight > right)
-		m_vOffset.x -= windowRight - right;
-	if (windowBottom > bottom)
-		m_vOffset.y -= windowBottom - bottom;
-	if (m_vOffset.x < canvas.x)
-		m_vOffset.x += canvas.x - m_vOffset.x;
-	if (m_vOffset.y < canvas.y)
-		m_vOffset.y += canvas.y - m_vOffset.y;
-
-	TRectangle rect(m_vOffset.x, m_vOffset.y, m_vExtent.x - 1.0, m_vExtent.y - 1.0);
+	TRectangle rect = TRectangle(m_vOffset.x, m_vOffset.y, m_vExtent.x - 1.0, m_vExtent.y - 1.0);
 	if (m_ulStyle & WINDOW_STYLE_BORDER)
 		TRnd2DPrim::Rectangle(rect, false, TColor(m_rgbaBackground), false, 0.0f, false, -1);
 	rect.x += 1.0;
@@ -196,8 +202,7 @@ void TConsoleWindow::Render() // STUB: SHH 0x10f61990 // The frame and inlined r
 	rect.Set(m_vOffset.x + 1.0, m_vOffset.y + 1.0 + 24.0, m_vExtent.x - 2.0, 1.0f);
 	TRnd2DPrim::Rectangle(rect, true, TColor(m_rgbaBackground), false, 0.0f, false, -1);
 	rect.Set(m_vOffset.x + 1.0, m_vOffset.y + 1.0, m_vExtent.x - 2.0, 24.0f);
-	const TRGBA& titleColor = fActive ? TRGBA(1.0f, 1.0f, 0.0f, 0.0f) : TRGBA(1.0f, 0.1f, 0.1f, 0.1f);
-	TRnd2DPrim::Rectangle(rect, true, TColor(titleColor), false, 0.0f, false, -1);
+	TRnd2DPrim::Rectangle(rect, true, TColor(fIsModifying ? TRGBA(1.0f, 1.0f, 0.0f, 0.0f) : TRGBA(1.0f, 0.1f, 0.1f, 0.1f)), false, 0.0f, false, -1);
 
 	rect.width = rect.height = 18.0f;
 	rect.y = m_vOffset.y;
@@ -209,7 +214,8 @@ void TConsoleWindow::Render() // STUB: SHH 0x10f61990 // The frame and inlined r
 	{
 		rect.x -= 6.0;
 		rect.y -= 1.0;
-		rect.x -= static_cast<int>(TRndFont::GetASCIIStringWidth(0, *m_strKeys, 0.5f));
+		rect.width = static_cast<int>(TRndFont::GetASCIIStringWidth(0, *m_strKeys, 0.5f));
+		rect.x -= rect.width;
 		rect.x = MathMax(rect.x, static_cast<float>(m_vOffset.x + 1.0 + 20.0 + 5.0 + TRndFont::GetASCIIStringWidth(0, *m_strName, 0.5f)));
 		TRndFont::DrawASCIIString(rect.x, rect.y, *m_strKeys, TColor(TRGBA(1.0f, 1.0f, 1.0f, 1.0f)), 0.5f, 0.5f, -1, -1);
 	}

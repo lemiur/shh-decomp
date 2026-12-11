@@ -133,7 +133,7 @@ void TRndVolumetricAgent::SetupVolAttenParams(bool directionAttenEnabled, float 
 
 
 
-void TRndVolumetricAgent::PrepareForVolumetricRendering(TRndTexture* pPenetrationBuffer, unsigned int windowWidth, unsigned int windowHeight, float defaultminz, float defaultmaxz, float densityScale, float densityPower, float densityClamp, float attenuationRange, float attenuationPower, float currentRangeScale, float currentRangeShift, unsigned int volumetricDensityAttenParamsReg, unsigned int volLightAttenReg, unsigned int rangeRescaleReg) // STUB: SHH 0x1113ffe0 // AlphaTestEnable_Set inlines here where retail hits /Ob1 inline budget one call earlier.
+void TRndVolumetricAgent::PrepareForVolumetricRendering(TRndTexture* pPenetrationBuffer, unsigned int windowWidth, unsigned int windowHeight, float defaultminz, float defaultmaxz, float densityScale, float densityPower, float densityClamp, float attenuationRange, float attenuationPower, float currentRangeScale, float currentRangeShift, unsigned int volumetricDensityAttenParamsReg, unsigned int volLightAttenReg, unsigned int rangeRescaleReg) // STUB: SHH 0x1113ffe0 // all 1210 bytes equal but frame 0x104 vs 0x108: retail puts 4 more declined-inline reservation bytes between the TColor esp-save temp and the Height temp, 4 fewer above it
 {
 	pPenetrationBuffer->SetDiscardFlag();
 	{
