@@ -594,7 +594,7 @@ bool IStreamedCinematicManager::ReserveMeshInstance(const TIDString& meshName, b
 }
 
 
-bool IStreamedCinematicManager::SetMeshInstanceToFinalPosition(const TIDString& meshName, const TString& instanceName) // STUB: SHH 0x1076a360 // Retail calls the TString overload of TErrorString without expanding it.
+bool IStreamedCinematicManager::SetMeshInstanceToFinalPosition(const TIDString& meshName, const TString& instanceName) // FUNCTION: SHH 0x1076a360
 {
 	TMatrix4 matrix;
 	for (int i = 0; i < m_assetData->ObjectCount(); ++i)

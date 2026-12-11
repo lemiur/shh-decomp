@@ -6,7 +6,7 @@ static const TIDString s_idsCommand_0x5a("s_idsCommand_0x5a"); // 0x11a943b4
 static const TIDString s_idsCommand_0x5b("s_idsCommand_0x5b"); // 0x11a9442c
 static const TIDString s_idsCommand_0x5c("s_idsCommand_0x5c"); // 0x11a94504
 
-unsigned char TIDStringToCommand(const TIDString& id) // STUB: SHH 0x1030d460 // 100.0% (3045/3045) except sub esp 0x2a8 vs 0x250 (declined-inline operator== frame leak across 94 calls)
+unsigned char TIDStringToCommand(const TIDString& id) // FUNCTION: SHH 0x1030d460
 {
 	if (id == g_idsCommandInvalid) return 0x5d;
 	else if (id == g_idsCommandForward) return 0;

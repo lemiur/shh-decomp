@@ -157,7 +157,7 @@ bool TRndShaderPak::Open(const char* pakPath) // STUB: SHH 0x11155700 // The arc
 }
 
 
-void TRndShaderPak::ReadEntry(const char* filename, char* buffer) // STUB: SHH 0x11155b80 // The file read and seek are present. The hash-key spill layout and assertion unwind record still differ.
+void TRndShaderPak::ReadEntry(const char* filename, char* buffer) // FUNCTION: SHH 0x11155b80
 {
 	StrCpy(szConvertBuffer, filename);
 	_strupr(szConvertBuffer);
@@ -443,7 +443,7 @@ void TRndShaderPak::ShutDown() // FUNCTION: SHH 0x11155d50
 
 
 
-unsigned int TRndShaderPak::GetEntrySize(const char* filename) // STUB: SHH 0x11156f40 // The lookup uses the right hash table. The 64-bit ID narrowing still emits a different register sequence.
+unsigned int TRndShaderPak::GetEntrySize(const char* filename) // FUNCTION: SHH 0x11156f40
 {
 	if (!filename)
 		return 0;

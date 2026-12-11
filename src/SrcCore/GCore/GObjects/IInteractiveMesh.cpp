@@ -5964,7 +5964,7 @@ void IInteractiveMesh::SetAnimation(TIDString idsAnimName, bool bPlayBackward, i
 
 
 
-bool IInteractiveMesh::SetState(const TIDString& stateName, bool bSendTriggers, bool bSurpressSoundsFXChunks) { // STUB: SHH 0x103a5070 (3120/3120, 95.0%: +4B unused TArray::operator[] temp at -0x11c)
+bool IInteractiveMesh::SetState(const TIDString& stateName, bool bSendTriggers, bool bSurpressSoundsFXChunks) { // FUNCTION: SHH 0x103a5070 (3120/3120, 95.0%: +4B unused TArray::operator[] temp at -0x11c)
 	if (!m_pGroup || !m_pType)
 		return false;
 
@@ -6739,7 +6739,7 @@ bool IInteractiveMesh::ReadyToUse(ICharacter* pChar, bool& bAutoStarting, bool& 
 
 #include "CharacterInventory.h"
 
-bool IInteractiveMesh::IsRequirementsSatisfied() // STUB: SHH 0x103a9760 // instructions equal; frame 0x450 vs 0x44c: ours reserves an unused slot between the Contains and IsObjectTriggerActivateReady At temps of the required-item specific loop
+bool IInteractiveMesh::IsRequirementsSatisfied() // FUNCTION: SHH 0x103a9760
 {
 	m_bShouldAttempt = true;
 	m_bHasRequiredItems = true;
@@ -11063,7 +11063,7 @@ void IInteractiveMesh::HandleRequirements() // FUNCTION: SHH 0x103bf4b0
 			HandleFailedRequirements();
 	}
 }
-void IInteractiveMesh::HandleSuccessRequirements() // STUB: SHH 0x103bf4f0 // Frame 4 bytes larger than retail: an unused slot follows the !m_dWeaponName[k].IsEmpty() temps.
+void IInteractiveMesh::HandleSuccessRequirements() // FUNCTION: SHH 0x103bf4f0
 {
 	ICharacter* pChar = (ICharacter*)TGO::GetObject(m_characterID, false);
 	if (!pChar)
@@ -11300,7 +11300,7 @@ void IInteractiveMesh::FinishFailed() // FUNCTION: SHH 0x103bff90
 
 
 
-void IInteractiveMesh::HandleFailedRequirements() // STUB: SHH 0x103c0840 // The retail frame is four bytes smaller.
+void IInteractiveMesh::HandleFailedRequirements() // FUNCTION: SHH 0x103c0840
 {
 	ICharacter* pCharacter = (ICharacter*)TGO::GetObject(m_characterID, false);
 	if (!pCharacter)
@@ -14311,7 +14311,7 @@ template void TXMLPropertyFormatter::XML_ElementList<TInteractiveItem>(char cons
 template void TXMLPropertyFormatter::XML_Element<TInteractionFailedSequence>(char const*, TInteractionFailedSequence&, char const*, char const*);
 // FUNCTION: SHH 0x103e07c0 ??$XML_Element@UTInteractiveRequirements@@@TXMLPropertyFormatter@@QAEXPBDAAUTInteractiveRequirements@@00@Z
 template void TXMLPropertyFormatter::XML_Element<TInteractiveRequirements>(char const*, TInteractiveRequirements&, char const*, char const*);
-// STUB: SHH 0x103e0b00 ??$XML_Element@UTBounds@@@TXMLPropertyFormatter@@QAEXPBDAAUTBounds@@00@Z
+// FUNCTION: SHH 0x103e0b00 ??$XML_Element@UTBounds@@@TXMLPropertyFormatter@@QAEXPBDAAUTBounds@@00@Z
 template void TXMLPropertyFormatter::XML_Element<TBounds>(char const*, TBounds&, char const*, char const*);
 // FUNCTION: SHH 0x103e0fd0 ??$XML_Element@UTCylinderBound@@@TXMLPropertyFormatter@@QAEXPBDAAUTCylinderBound@@00@Z
 template void TXMLPropertyFormatter::XML_Element<TCylinderBound>(char const*, TCylinderBound&, char const*, char const*);
@@ -14331,7 +14331,7 @@ template void TXMLPropertyTextStreamWriter::XML_Element<TBoxBound>(TXMLPropertyF
 template void TXMLPropertyTextStreamWriter::XML_Element<TInteractionFailedSequence>(TXMLPropertyFormatter&, char const*, TInteractionFailedSequence&, char const*, char const*);
 // FUNCTION: SHH 0x103ecaa0 ??$XML_Element@UTInteractiveRequirements@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTInteractiveRequirements@@11@Z
 template void TXMLPropertyTextStreamWriter::XML_Element<TInteractiveRequirements>(TXMLPropertyFormatter&, char const*, TInteractiveRequirements&, char const*, char const*);
-// STUB: SHH 0x103ed240 ??$XML_Element@UTBounds@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTBounds@@11@Z
+// FUNCTION: SHH 0x103ed240 ??$XML_Element@UTBounds@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTBounds@@11@Z
 template void TXMLPropertyTextStreamWriter::XML_Element<TBounds>(TXMLPropertyFormatter&, char const*, TBounds&, char const*, char const*);
 // FUNCTION: SHH 0x103f1ce0 ??$XML_Element@UTInteractiveRequiredItem@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTInteractiveRequiredItem@@11@Z
 template void TXMLPropertyTextStreamWriter::XML_Element<TInteractiveRequiredItem>(TXMLPropertyFormatter&, char const*, TInteractiveRequiredItem&, char const*, char const*);

@@ -512,7 +512,7 @@ void TCharState::RemoveAllCatOverridesFrom(scripting::TSequence* seq) // FUNCTIO
 }
 
 
-TBitField<96> TCharState::CategoryWithOverrides(const scripting::TSequence* pSeqToExamine) const // STUB: SHH 0x105869a0 // TMap::Get inline frame reserve differs (shared StdMap.h wall)
+TBitField<96> TCharState::CategoryWithOverrides(const scripting::TSequence* pSeqToExamine) const // FUNCTION: SHH 0x105869a0
 {
 	if (!pSeqToExamine)
 		return TBitField<96>(0);

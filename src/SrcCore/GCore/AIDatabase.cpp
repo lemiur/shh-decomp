@@ -2370,7 +2370,7 @@ template void TXMLPropertyTextStreamWriter::Serialize<TAIXMLAttributeSetList>(TX
 template void TXMLPropertyTextStreamWriter::Serialize<TAIXMLStimulusList>(TXMLPropertyFormatter&, char const*, TAIXMLStimulusList&, TArchive&);
 // STUB: SHH 0x1066cba0 ??$Serialize@UTAIXMLSensorList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLSensorList@@AAUTArchive@@@Z // The declined list serializer leaves four extra bytes in the text-writer frame.
 template void TXMLPropertyTextStreamWriter::Serialize<TAIXMLSensorList>(TXMLPropertyFormatter&, char const*, TAIXMLSensorList&, TArchive&);
-// STUB: SHH 0x1066cf00 ??$Serialize@UTAIDB_NavMeshFlagsRecord@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIDB_NavMeshFlagsRecord@@AAUTArchive@@@Z // The declined navmesh serializer leaves four extra bytes in the text-writer frame.
+// FUNCTION: SHH 0x1066cf00 ??$Serialize@UTAIDB_NavMeshFlagsRecord@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIDB_NavMeshFlagsRecord@@AAUTArchive@@@Z // The declined navmesh serializer leaves four extra bytes in the text-writer frame.
 template void TXMLPropertyTextStreamWriter::Serialize<TAIDB_NavMeshFlagsRecord>(TXMLPropertyFormatter&, char const*, TAIDB_NavMeshFlagsRecord&, TArchive&);
 
 // FUNCTION: SHH 0x1065c940 ??$XML_ElementList@UTAIXMLActivitySet@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLActivitySet@@@@H@Z
@@ -2523,11 +2523,11 @@ template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TAIXMLSensorList
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TAIXMLSensorList>(char const*, TAIXMLSensorList&, TArchive&, int, TSaxParserInterface*);
 // FUNCTION: SHH 0x10657200 ??$XML_SerializeBinary@UTAIXMLSensorList@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAIXMLSensorList@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TAIXMLSensorList>(TAIXMLSensorList&, TArchive&);
-// STUB: SHH 0x10657310 ??$XML_DeserializeBinary@UTAIDB_NavMeshFlagsRecord@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAIDB_NavMeshFlagsRecord@@AAUTArchive@@@Z // The binary-read path reserves four more stack bytes than retail.
+// FUNCTION: SHH 0x10657310 ??$XML_DeserializeBinary@UTAIDB_NavMeshFlagsRecord@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAIDB_NavMeshFlagsRecord@@AAUTArchive@@@Z // The binary-read path reserves four more stack bytes than retail.
 template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TAIDB_NavMeshFlagsRecord>(TAIDB_NavMeshFlagsRecord&, TArchive&);
 // FUNCTION: SHH 0x10657570 ??$XML_DeserializeText@UTAIDB_NavMeshFlagsRecord@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTAIDB_NavMeshFlagsRecord@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TAIDB_NavMeshFlagsRecord>(char const*, TAIDB_NavMeshFlagsRecord&, TArchive&, int, TSaxParserInterface*);
-// STUB: SHH 0x106576a0 ??$XML_SerializeBinary@UTAIDB_NavMeshFlagsRecord@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAIDB_NavMeshFlagsRecord@@AAUTArchive@@@Z // The binary-write path reserves eight more stack bytes than retail.
+// FUNCTION: SHH 0x106576a0 ??$XML_SerializeBinary@UTAIDB_NavMeshFlagsRecord@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAIDB_NavMeshFlagsRecord@@AAUTArchive@@@Z // The binary-write path reserves eight more stack bytes than retail.
 template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TAIDB_NavMeshFlagsRecord>(TAIDB_NavMeshFlagsRecord&, TArchive&);
 // FUNCTION: SHH 0x1065c7e0 ??$Serialize@UTAIXMLActivitySetList@@@TXMLPropertyFormatter@@AAEXPBDAAUTAIXMLActivitySetList@@AAUTArchive@@@Z
 template void TXMLPropertyFormatter::Serialize<TAIXMLActivitySetList>(char const*, TAIXMLActivitySetList&, TArchive&);

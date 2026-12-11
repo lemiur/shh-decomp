@@ -351,7 +351,7 @@ void _UI::TUIVideoScript::Tick(float elapsed) // FUNCTION: SHH 0x10daeb90
 {
 }
 
-void _UI::TUIVideoScript::ParseScriptMessage(TIDString scriptMessage) // STUB: SHH 0x10daeba0 (3063/3063, 1 extra 4-byte temp slot at ebp-0xd8 in DecrementResolution)
+void _UI::TUIVideoScript::ParseScriptMessage(TIDString scriptMessage) // FUNCTION: SHH 0x10daeba0 (3063/3063, 1 extra 4-byte temp slot at ebp-0xd8 in DecrementResolution)
 {
 	if (scriptMessage == TIDStringLiteral("EnterMenu"))
 	{

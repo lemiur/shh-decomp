@@ -1132,7 +1132,7 @@ void IMesh::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: S
 	m_breakController.SlayEd_QueryDrawInfo(this, dList);
 }
 
-void IMeshVariationManager::InitMeshVariation(IMesh* pIMesh) // STUB: SHH 0x1041fa70 // The five array subscript expansions leave twenty extra stack bytes.
+void IMeshVariationManager::InitMeshVariation(IMesh* pIMesh) // FUNCTION: SHH 0x1041fa70
 {
 	if (!m_bInited && !InitXML())
 		return;

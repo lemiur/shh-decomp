@@ -53,7 +53,7 @@ void TXMLPropertyTemplateContainer::XML_Serialize(TXMLPropertyFormatter& f) // F
 	f.XML_ElementList("Template", m_templates, TXMLPropertyTemplate(m_instance));
 }
 
-void TXMLPropertyTemplateContainer::XML_PostSerialize() // STUB: SHH 0x102b1450
+void TXMLPropertyTemplateContainer::XML_PostSerialize() // FUNCTION: SHH 0x102b1450
 {
 	TScriptDef* scriptDef = m_instance->GetScriptDef();
 

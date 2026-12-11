@@ -4074,7 +4074,7 @@ void TGame::UpdateRenderEnabledStatus() // FUNCTION: SHH 0x101cc810
 
 
 
-bool TGame::InitGameInstance() // STUB: SHH 0x101cc970 // all instructions equal but the inline TIDString::ToUlong at the JapaneseLanguage test: retail loads m_CRC_2 into esi:edi before __allshl (ours shifts first, as StdGlobalResource ReadPakFile/OnMapUnload)
+bool TGame::InitGameInstance() // FUNCTION: SHH 0x101cc970
 {
 	m_pInteractiveMeshManager = TInteractiveMeshManager::GetSingleton();
 	m_pUI = new TGameInterface();

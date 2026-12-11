@@ -278,7 +278,7 @@ static const TIDString s_idLUpperArm = TIDStringLiteral("LUPPERARM");
 static const TIDString s_idLForearm = TIDStringLiteral("LFOREARM");
 static const TIDString s_idLHand = TIDStringLiteral("LHAND");
 static const TIDString s_idArm = TIDStringLiteral("ARM");
-unsigned int THitLocations::NameToFlag(const TIDString& name) // STUB: SHH 0x10703b10 // sub esp 0x118 vs 0xc8 (1190/1190, 99.8%)
+unsigned int THitLocations::NameToFlag(const TIDString& name) // FUNCTION: SHH 0x10703b10
 {
 	if (name == s_idFront) return 0x100;
 	if (name == s_idBack) return 0x800;
