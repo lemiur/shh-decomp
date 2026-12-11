@@ -110,4 +110,7 @@ protected:
 	TArray<TAI*> m_dPotentialParticipants;
 };
 
+// The activity status names (defined in AIActivity.cpp).
+extern const char* s_activityStatusNames[];
+
 #endif

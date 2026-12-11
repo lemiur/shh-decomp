@@ -339,7 +339,7 @@ public:
 	void Set_BlockCount(int count) { m_nBlockCount = count; } void Increment_BlockCount(int count = 1) { m_nBlockCount += count; }
 	void Set_HitCountBeforeBlowback(int count) { m_nHitCountBeforeBlowback = count; }
 	void Set_LastStickPressTime(float fTime) { m_fLastStickPressTime = fTime; }
-	void Set_LastSensorUpdateTime(float fTime) { m_fLastSensorUpdateTime = fTime; }
+	void Set_LastSensorUpdateTime(float fTime) { m_fLastSensorUpdateTime = fTime; } float Get_LastStickPressTime() const { return m_fLastStickPressTime; } float Get_LastSensorUpdateTime() const { return m_fLastSensorUpdateTime; } float Get_MovementRigidity() const { return m_fMovementRigidity; }
 	bool Get_TargetInContainmentRegion() const { return m_bTargetInContainmentRegion; }
 	int Get_AttackZoneTarget(EAIAttackQuadrant quadrant) const { return m_AttackZones[quadrant]; }
 	float Get_GuardErosionTimer() const { return m_fGuardErosionTimer; }

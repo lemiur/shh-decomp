@@ -228,28 +228,28 @@ static void L_WriteProfilers(TArray<TProfiler*>& dAllProfiler, TArray<TProfiler*
 		vOffset.y += vTextExtent.y;
 	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "../../Slayer/Tools/HavokTools/GNavMesh/tnavmesh.h"
+#include "Scene/RndCamera.hpp"
+#include "AIDatabase.h"
+#include "AIGoalBase.h"
+#include "AIPlanner.h"
+#include "AIActionMgr.h"
+#include "AIActionBase.h"
+#include "AIMovement.h"
+#include "IContainmentRegion.h"
+#include "AITarget.h"
+#include "AISquadMgr.h"
+#include "AISquad.h"
+#include "AIActivity.h"
+#include "AIAttackMgr.h"
+#include "AINavigationMgr_NavMesh.h"
+#include "AIPathFinder.h"
+#include "AIStateBase.h"
+#include "AIEnumStrings.h"
+#include "AIStimulusMgr.h"
+#include "AIWorkingMemory.h"
+#include "../GMesh/GMAnimMeshAHO.h"
+#include "../../Slayer/Tools/HavokTools/GNavMesh/nm_pathnode.h"
 
 
 
@@ -1088,655 +1088,655 @@ int TConsoleDebugDisplayGOAP::MessageSortFunction(const TAIDebugMsg** p1, const 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+static const char* s_aiDebugStateNames[] = { "Min", "Trce", "Pln", "Tgt", "Sns", "Trns", "Nav", NULL };
+
+
+void TConsoleDebugDisplayGOAP::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x1015c5b0
+{
+	if (IEngine()->Input()->DebugKeyState(DIK_K) == 1)
+	{
+		TNMFaceLocater face;
+		float dist;
+		TNavMesh::GetInstance()->FindNearestFace(TRndCamera::GetCurrent()->GetMatrix().rl, face, dist);
+		if (face.IsValid())
+			Log(TString("Face: %d", face.m_face));
+		else
+			Log("No face");
+	}
+
+	TVector2 vOffset(0.0f, 0.0f);
+
+	ICharacter* pCharacter = GetCharacterClosestToCamera();
+
+	TAIDB_ConstantsRecord* pConstantsDB = TAIDatabaseMgr::GetInstance()->GetConstantsRecord();
+
+	int debugFlags = TAIDebugMgr::m_nDebugLevelFlags;
+
+	char szBuffer[256] = { 0 };
+	sprintf(szBuffer, "Debug: ");
+	if (debugFlags & AIDEBUG_FLAG_SHOWGENERAL) strcat(szBuffer, "Gn,");
+	if (debugFlags & AIDEBUG_FLAG_SHOWACTIONS) strcat(szBuffer, "Ac,");
+	if (debugFlags & AIDEBUG_FLAG_SHOWGOALS) strcat(szBuffer, "Go,");
+	if (debugFlags & AIDEBUG_FLAG_SHOWPLANNING) strcat(szBuffer, "Pl,");
+	if (debugFlags & AIDEBUG_FLAG_SHOWTARGETING) strcat(szBuffer, "Tg,");
+	if (debugFlags & AIDEBUG_FLAG_SHOWSENSING) strcat(szBuffer, "Sn,");
+	if (debugFlags & AIDEBUG_FLAG_SHOWASTAR) strcat(szBuffer, "As,");
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuffer, vOffset, TColor(255, 0, 187, 187), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+	memset(szBuffer, 0, sizeof(szBuffer));
+
+	if (!pCharacter)
+	{
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "No NPCs found", vOffset, TColor(255, 255, 255, 0), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+		return;
+	}
+	else if (!pCharacter->IsAIControlled())
+	{
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "Not AI controlled", vOffset, TColor(255, 255, 255, 0), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+		return;
+	}
+	else if (!pCharacter->GetAI())
+	{
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "No AI", vOffset, TColor(255, 255, 255, 0), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+		return;
+	}
+	else if (!pCharacter->GetAI()->Enabled())
+	{
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "AI not enabled", vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+		return;
+	}
+
+	if (IEngine()->Input()->DebugKeyState(DIK_RIGHT) == 1 && m_eState < Nav)
+		m_eState++;
+
+	if (IEngine()->Input()->DebugKeyState(DIK_LEFT) == 1 && m_eState > 0)
+		m_eState--;
+
+	if (IEngine()->Input()->DebugKeyState(DIK_UP) == 2)
+		m_nTraceOffset--;
+
+	if (IEngine()->Input()->DebugKeyState(DIK_DOWN) == 2)
+		m_nTraceOffset++;
+
+	if (IEngine()->Input()->DebugKeyState(DIK_NEXT) == 1)
+		m_nTraceOffset += 20.0f;
+
+	if (IEngine()->Input()->DebugKeyState(DIK_PRIOR) == 1)
+		m_nTraceOffset -= 20.0f;
+
+	if (m_nTraceOffset < 0)
+		m_nTraceOffset = 0;
+
+	TAI* pAI = pCharacter->GetAI();
+
+	memset(szBuffer, 0, sizeof(szBuffer));
+	sprintf(szBuffer, "%-14s (%d)", pCharacter->GetScriptName(), pCharacter->GetID());
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuffer, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+
+	memset(szBuffer, 0, sizeof(szBuffer));
+	sprintf(szBuffer, "%-18s %.2fs", "Current Time:", TAITools::GetElapsedTime());
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuffer, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+	memset(szBuffer, 0, sizeof(szBuffer));
+	sprintf(szBuffer, "%-18s %.2fs", "Since Plan:", TAITools::GetElapsedTime() - pAI->GetBrain()->Get_LastPlanTime());
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuffer, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+	memset(szBuffer, 0, sizeof(szBuffer));
+	sprintf(szBuffer, "%-18s %.2fs", "Since Sensors:", TAITools::GetElapsedTime() - pAI->GetBrain()->Get_LastSensorUpdateTime());
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuffer, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+	memset(szBuffer, 0, sizeof(szBuffer));
+	sprintf(szBuffer, "%-18s %.2fs", "Since Stick Press:", TAITools::GetElapsedTime() - pAI->GetBrain()->Get_LastStickPressTime());
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuffer, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+
+	for (unsigned int iLine = 0; iLine < pAI->m_debugLines.Length(); iLine += 2)
+	{
+		TVector& vFrom = pAI->m_debugLines.At(iLine);
+		TVector& vTo = pAI->m_debugLines.At(iLine + 1);
+		TRnd3DPrim::Line(vFrom, vTo, 1.0f, TRGB(1.0f, 0.0f, 0.0f), false, -1);
+	}
+
+	const TAIGoalBase* pCurrentGoal = NULL;
+	TAIPlan* pCurrentPlan = NULL;
+	TArray<TString> dGoalMsgs;
+	TArray<TString> dActionMsgs;
+	TArray<TAIActionBase*> dPlanActions;
+	pCurrentGoal = pAI->GetBrain()->Get_CurrentGoal();
+	if (pCurrentGoal)
+		pCurrentGoal->DebugText(dGoalMsgs, pAI);
+	else
+		dGoalMsgs.Add("(No Plan/Goal)");
+
+	pCurrentPlan = pAI->GetBrain()->Get_CurrentPlan();
+	if (pCurrentPlan)
+	{
+		int iStep = pCurrentPlan->m_iPlanStep;
+		if (iStep >= 0 && iStep < pCurrentPlan->m_dAIPlanSteps.Length())
+		{
+			EAIActionType eAction = pCurrentPlan->m_dAIPlanSteps[iStep]->eAIAction;
+			TAIActionBase* pAction = TAIMgr::GetActionMgr()->GetAIAction(eAction);
+			if (pAction)
+			{
+				pAction->DebugText(dActionMsgs, pAI);
+				dPlanActions.Add(pAction);
+			}
+		}
+	}
+	if (dActionMsgs.Length() == 0)
+		dActionMsgs.Add("(No Plan/Action)");
+
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "-Goal-----------------------------", vOffset, TColor(255, 170, 221, 170), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+	for (int iGoalMsg = 0; iGoalMsg < dGoalMsgs.Length(); iGoalMsg++)
+		{ IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, dGoalMsgs.At(iGoalMsg).GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y; }
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "-Action---------------------------", vOffset, TColor(255, 170, 221, 170), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+	for (int iActionMsg = 0; iActionMsg < dActionMsgs.Length(); iActionMsg++)
+		{ IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, dActionMsgs.At(iActionMsg).GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y; }
+
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "-State----------------------------", vOffset, TColor(255, 170, 221, 170), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+	memset(szBuffer, 0, sizeof(szBuffer));
+	static TArray<TString> dStateMsgs;
+	dStateMsgs.Clear();
+	for (unsigned int iState = 0; iState < TAITools::GetNumStates(); iState++)
+	{
+		TAIStateBase* pState = pAI->GetActiveState((EAIState)iState);
+		if (pState)
+		{
+			StrCat(szBuffer, TString("%s [%s] (%s)", TAITools::StateNameFromEnum((EAIState)iState), pState->m_sStateName.ToCharPtr(), s_stateStatusNames[pState->GetStatus()]).GetBufPtr());
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuffer, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+			pState->DebugText(dStateMsgs, pAI);
+			for (unsigned int iText = 0; iText < dStateMsgs.Length(); iText++)
+				{ IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, dStateMsgs.At(iText).GetBufPtr(), vOffset, TColor(255, 221, 221, 221), DBGALIGN_LEFT); vOffset.y += vTextExtent.y; }
+		}
+	}
+
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "-Character-Info-------------------", vOffset, TColor(255, 170, 221, 170), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+	memset(szBuffer, 0, sizeof(szBuffer));
+	sprintf(szBuffer, "Awareness: %s", TAITools::AwarenessNameFromEnum(pAI->GetBrain()->Get_Awareness()));
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuffer, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+	memset(szBuffer, 0, sizeof(szBuffer));
+	sprintf(szBuffer, "NavStatus: %s", TAITools::NavStatusNameFromEnum(pAI->GetBrain()->Get_NavStatus()));
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuffer, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+	memset(szBuffer, 0, sizeof(szBuffer));
+	sprintf(szBuffer, "NavMode:   %s", TAITools::NavModeNameFromEnum(pAI->GetBrain()->Get_NavMode()));
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuffer, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+
+	if (pConstantsDB->m_dAggressionLevels.Length() > 0)
+	{
+		memset(szBuffer, 0, sizeof(szBuffer));
+		sprintf(szBuffer, "Aggression:   %s", pConstantsDB->m_dAggressionLevels[pAI->GetBrain()->Get_AggressionLevel()].ToCharPtr());
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuffer, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+	}
+
+	memset(szBuffer, 0, sizeof(szBuffer));
+	sprintf(szBuffer, "Confidence:   %.2f", pAI->GetBrain()->Get_Confidence() - 100.0);
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuffer, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+
+	memset(szBuffer, 0, sizeof(szBuffer));
+	sprintf(szBuffer, "PathType:  %s", TAITools::PathTypeNameFromEnum(pAI->GetBrain()->Get_PathType()));
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuffer, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+	memset(szBuffer, 0, sizeof(szBuffer));
+	sprintf(szBuffer, "MemFacts:  %d", pAI->GetWorkingMemory()->GetFactList().Length());
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuffer, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+	memset(szBuffer, 0, sizeof(szBuffer));
+	sprintf(szBuffer, "Urgency:   %s", s_urgencyValues[pAI->GetBrain()->Get_MoveUrgency()]);
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuffer, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+	memset(szBuffer, 0, sizeof(szBuffer));
+	sprintf(szBuffer, "Movement Rigidity: %.2f", pAI->GetBrain()->Get_MovementRigidity());
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuffer, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+	memset(szBuffer, 0, sizeof(szBuffer));
+	sprintf(szBuffer, "Drive Vars: A=%.2f, B=%.2f, G=%.2f", pAI->GetBrain()->Get_AlphaDrive(), pAI->GetBrain()->Get_BetaDrive(), pAI->GetBrain()->Get_GammaDrive());
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuffer, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+	memset(szBuffer, 0, sizeof(szBuffer));
+	sprintf(szBuffer, "Optimization: %.2f", pAI->GetBrain()->Get_OptimizationDelayFactor());
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuffer, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+	memset(szBuffer, 0, sizeof(szBuffer));
+	sprintf(szBuffer, "Plans: %d, Paths: %d, CN: %d, W: %d", TAIDebugMgr::GetNumPlans(pAI), TAIDebugMgr::GetNumPaths(pAI), TAIDebugMgr::GetNumClosestNodes(pAI), TAIDebugMgr::GetNumWalkable(pAI));
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuffer, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+
+	bool bTask = false;
+	const TArray<TAIWMFact*>& lst = pAI->GetWorkingMemory()->GetFactList();
+	TAIWMFact* pFactTask = NULL;
+	for (unsigned int q = 0; q < lst.Length(); q++)
+	{
+		pFactTask = lst.At(q);
+		if (pFactTask->GetFactType() == FACT_Task)
+		{
+			bTask = true;
+			break;
+		}
+	}
+	if (bTask && pFactTask)
+	{
+		memset(szBuffer, 0, sizeof(szBuffer));
+		sprintf(szBuffer, "Task: Yes, %d ", pFactTask->IsSet(TAIWMFact::FACTMASK_TargetObject) ? pFactTask->GetTargetObject() : 0);
+		if (pFactTask && pFactTask->IsSet(TAIWMFact::FACTMASK_FactFlags) && (pFactTask->GetFactFlags() & FLAG_Scripted) > 0)
+			strcat(szBuffer, "(Scripted)");
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuffer, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+	}
+	else
+	{
+		memset(szBuffer, 0, sizeof(szBuffer));
+		sprintf(szBuffer, "Task: No ");
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuffer, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+	}
+
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "-Positional-Data------------------", vOffset, TColor(255, 170, 221, 170), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+	const TVector& vFacing = pAI->m_pCharacter->m_intendedFacingDir;
+	const TVector& vDest = pAI->GetBrain()->Get_DestPos();
+	const TVector& vPos = pAI->GetPosition();
+	memset(szBuffer, 0, sizeof(szBuffer));
+	sprintf(szBuffer, "Facing:    %4.2f,%4.2f,%4.2f", vFacing.x, vFacing.y, vFacing.z);
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuffer, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+	memset(szBuffer, 0, sizeof(szBuffer));
+	sprintf(szBuffer, "Dest:      %4.2f,%4.2f,%4.2f", vDest.x, vDest.y, vDest.z);
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuffer, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+	memset(szBuffer, 0, sizeof(szBuffer));
+	sprintf(szBuffer, "Pos:       %4.2f,%4.2f,%4.2f", vPos.x, vPos.y, vPos.z);
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuffer, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+	memset(szBuffer, 0, sizeof(szBuffer));
+	sprintf(szBuffer, "Face:       %d/%d", pAI->GetBrain()->Get_NavMeshFace().m_area, pAI->GetBrain()->Get_NavMeshFace().m_face);
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuffer, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+
+	if (pAI->GetBrain()->Get_TargetObject())
+	{
+		memset(szBuffer, 0, sizeof(szBuffer));
+		sprintf(szBuffer, "Dist. From Enemy: %.2f", pAI->GetBrain()->Get_DistanceToEnemy());
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuffer, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+	}
+
+	if (pAI->GetBrain()->Get_ContainmentRegion())
+	{
+		memset(szBuffer, 0, sizeof(szBuffer));
+		sprintf(szBuffer, "Contained To: %d (%s)", pAI->GetBrain()->Get_ContainmentRegion()->GetID(), TAITools::HintTypeNameFromEnum(pAI->GetBrain()->Get_ContainmentRegion()->GetHintType()));
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuffer, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+	}
+
+	if (pAI->GetCurrentHint(false))
+	{
+		memset(szBuffer, 0, sizeof(szBuffer));
+		sprintf(szBuffer, "At Hint: %d (%s)", pAI->GetCurrentHint(false)->GetID(), TAITools::HintTypeNameFromEnum(pAI->GetCurrentHint(false)->GetHintType()));
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuffer, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+	}
+	else if (pAI->GetBrain()->Get_DestinationHint())
+	{
+		memset(szBuffer, 0, sizeof(szBuffer));
+		TAIWMFact factHintTask;
+		factHintTask.SetFactType(FACT_Task, 1.0f);
+		factHintTask.SetTargetObject(pAI->GetBrain()->Get_DestinationHint()->GetID(), 1.0f);
+		TAIWMFact* pFactHint = pAI->GetWorkingMemory()->FindWMFact(factHintTask);
+		if (pFactHint)
+			sprintf(szBuffer, "Dest Hint: %d (%s)", pAI->GetBrain()->Get_DestinationHint()->GetID(), TAITools::HintTypeNameFromEnum(pAI->GetBrain()->Get_DestinationHint()->GetHintType()));
+		else
+			sprintf(szBuffer, "Dest Hint (Task): %d (%s)", pAI->GetBrain()->Get_DestinationHint()->GetID(), TAITools::HintTypeNameFromEnum(pAI->GetBrain()->Get_DestinationHint()->GetHintType()));
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuffer, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+	}
+
+	if (pAI->GetBrain()->Get_TargetVisibleFromEye())
+		TRnd3DPrim::Line(TGO::GetEyeLocation(pAI->m_pCharacter), pAI->GetTarget()->GetVisiblePosition(), 0.2f, TRGB(1.0f, 0.0f, 1.0f), false, -1);
+
+	if (pAI->m_pCharacter)
+	{
+		TVector vDummy;
+		TMatrix4 bone;
+		TAnimationAPI::Skel_GetBoneTransformInWorldSpace(pAI->m_pCharacter->m_pMesh->GetSkelInst(), pAI->m_pCharacter->m_chestBoneIndex, bone);
+		((TMatrix3&)bone).ExtractScale(&vDummy);
+		TRnd3DPrim::Sphere(bone, 3.0f, TRGBA(1.0f, 0.0f, 1.0f, 1.0f), 12, 6, false, true, -1);
+
+		TAnimationAPI::Skel_GetBoneTransformInWorldSpace(pAI->m_pCharacter->m_pMesh->GetSkelInst(), pAI->m_pCharacter->m_headtrackmgr.HeadBoneIndex(), bone);
+		TRnd3DPrim::Sphere(bone, 3.0f, TRGBA(1.0f, 1.0f, 1.0f, 0.0f), 12, 6, false, true, -1);
+		((TMatrix3&)bone).ExtractScale(&vDummy);
+		TRnd3DPrim::CoordinateSystem(bone, TVector(12.0f, 12.0f, 12.0f), TVector(0.0f, 0.0f, 0.0f), 1.5f, true, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), TRGBA(1.0f, 0.0f, 1.0f, 0.0f), TRGBA(1.0f, 0.0f, 0.0f, 1.0f), -1);
+	}
+
+	ICameraControlManager* pCamera = rtti_cast<ICameraControlManager>(TGO::GetCamera());
+
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "-System-Info----------------------", vOffset, TColor(255, 170, 221, 170), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+	TString sStim;
+	TAIMgr::GetStimulusMgr()->DebugText(sStim, pAI);
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *sStim, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+	memset(szBuffer, 0, sizeof(szBuffer));
+	sprintf(szBuffer, "Squads: %d", TAIMgr::GetSquadMgr()->GetNumSquads());
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuffer, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+
+	TAIDebugMgr::DeleteOldMessages(90.0f, pAI, 300);
+	TAIDebugMgr::DeleteOldMessages(90.0f, NULL, 300);
+
+	TArray<TAIDebugMsg*> dTraceMessages;
+	TArray<TAIDebugMsg*> dSenseMessages;
+	TArray<TAIDebugMsg*> dTargetMessages;
+	TArray<TString> dTargetMsgs;
+	TAIDebugMsg* pMsg = NULL;
+	TAITarget* pTarget = NULL;
+	int nNumMessages = 0; // R36: never read; the X360 _d build has the same local
+
+	vOffset.y += 20.0;
+
+	for (int i = 0; s_aiDebugStateNames[i]; i++)
+	{
+		float fWidth = TRndFont::GetASCIIStringWidth(NULL, s_aiDebugStateNames[i], 0.5f);
+		if (i == m_eState)
+			{ IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, s_aiDebugStateNames[i], vOffset, TColor(255, 255, 255, 0), DBGALIGN_LEFT); vOffset.y += vTextExtent.y; vOffset.y -= vTextExtent.y; vOffset.x += fWidth + 20.0; }
+		else
+			{ IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, s_aiDebugStateNames[i], vOffset, TColor(255, 221, 221, 221), DBGALIGN_LEFT); vOffset.y += vTextExtent.y; vOffset.y -= vTextExtent.y; vOffset.x += fWidth + 20.0; }
+	}
+
+	vOffset.x = 300.0f;
+	vOffset.y = 0.0f;
+
+	unsigned int iMsg = 0;
+
+	pMsg = TAIDebugMgr::GetMessages(pAI);
+	while (pMsg)
+	{
+		if ((pMsg->m_debugLevel & (AIDEBUG_FLAG_SHOWGENERAL | AIDEBUG_FLAG_SHOWACTIONS | AIDEBUG_FLAG_SHOWGOALS | AIDEBUG_FLAG_SHOWPLANNING | AIDEBUG_FLAG_SHOWASTAR)) > 0)
+			dTraceMessages.Add(pMsg);
+		else if ((pMsg->m_debugLevel & AIDEBUG_FLAG_SHOWTARGETING) > 0)
+			dTargetMessages.Add(pMsg);
+		else if ((pMsg->m_debugLevel & AIDEBUG_FLAG_SHOWSENSING) > 0)
+			dSenseMessages.Add(pMsg);
+		pMsg = pMsg->m_pNext;
+	}
+
+	pMsg = TAIDebugMgr::GetMessages(NULL);
+	while (pMsg)
+	{
+		if ((pMsg->m_debugLevel & (AIDEBUG_FLAG_SHOWGENERAL | AIDEBUG_FLAG_SHOWACTIONS | AIDEBUG_FLAG_SHOWGOALS | AIDEBUG_FLAG_SHOWPLANNING | AIDEBUG_FLAG_SHOWASTAR)) > 0)
+			dTraceMessages.Add(pMsg);
+		else if ((pMsg->m_debugLevel & AIDEBUG_FLAG_SHOWTARGETING) > 0)
+			dTargetMessages.Add(pMsg);
+		else if ((pMsg->m_debugLevel & AIDEBUG_FLAG_SHOWSENSING) > 0)
+			dSenseMessages.Add(pMsg);
+		pMsg = pMsg->m_pNext;
+	}
+
+	TAISquad* pSquad = NULL;
+	unsigned int squadID = (unsigned int)-1;
+	const scripting::TSequence* pPlannedAttack = NULL;
+	const scripting::TSequence* pCurrentAttack = NULL;
+
+	const TArray<TAITrans>& dTransList = pCharacter->pState->GetTransList();
+
+	switch (m_eState)
+	{
+	case ShowTrace:
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "-Trace-----------", vOffset, TColor(255, 170, 221, 170), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+		if (m_nTraceOffset > dTraceMessages.Length())
+			m_nTraceOffset = dTraceMessages.Length();
+		memset(szBuffer, 0, sizeof(szBuffer));
+		sprintf(szBuffer, "(Showing %d+)", m_nTraceOffset + 1);
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuffer, vOffset, TColor(255, 221, 221, 221), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+		for (iMsg = m_nTraceOffset; iMsg < dTraceMessages.Length(); iMsg++)
+		{
+			TAIDebugMsg* pMsg = dTraceMessages.At(iMsg);
+			memset(szBuffer, 0, sizeof(szBuffer));
+			sprintf(szBuffer, "%-5.2f: %s", pMsg->m_fTime, pMsg->m_debugMsg.GetBufPtr());
+			if (pMsg->m_pAI)
+				{ IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuffer, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y; }
+			else
+				{ IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuffer, vOffset, TColor(255, 221, 221, 221), DBGALIGN_LEFT); vOffset.y += vTextExtent.y; }
+			if (iMsg - m_nTraceOffset > 300)
+				break;
+		}
+		m_nPrevTraceCount = dTraceMessages.Length();
+		break;
+
+	case Plan:
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "-Plan----------", vOffset, TColor(255, 170, 221, 170), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "Steps:", vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+		if (pCurrentPlan)
+		{
+			for (int iStep = 0; iStep < pCurrentPlan->m_dAIPlanSteps.Length(); iStep++)
+			{
+				TAIActionBase* pAction = TAIMgr::GetActionMgr()->GetAIAction(pCurrentPlan->m_dAIPlanSteps[iStep]->eAIAction);
+				if (pAction && iStep == pCurrentPlan->m_iPlanStep)
+					{ IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TAITools::ActionNameFromEnum(pAction->m_eActionType), vOffset, TColor(255, 255, 255, 0), DBGALIGN_LEFT); vOffset.y += vTextExtent.y; }
+				else if (pAction)
+					{ IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TAITools::ActionNameFromEnum(pAction->m_eActionType), vOffset, TColor(255, 221, 221, 221), DBGALIGN_LEFT); vOffset.y += vTextExtent.y; }
+			}
+		}
+		break;
+
+	case Target:
+		if (pAI->m_pCharacter->GetEnemy(false))
+		{
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "-Enemy Attack Status---", vOffset, TColor(255, 170, 221, 170), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+			TString statusSummary; // R36: never used; the X360 _d build has the same local
+			unsigned int flags = pAI->GetBrain()->Get_MeleeTargetStatusFlags();
+			memset(szBuffer, 0, sizeof(szBuffer));
+			if (flags & 1) strcat(szBuffer, "attacking,");
+			if (flags & 2) strcat(szBuffer, "blocking,");
+			if (flags & 8) strcat(szBuffer, "down,");
+			if (flags & 0x10) strcat(szBuffer, "facedown,");
+			if (flags & 0x20) strcat(szBuffer, "dead,");
+			if (flags & 0x40) strcat(szBuffer, "grappled1,");
+			if (flags & 0x80) strcat(szBuffer, "grappled2,");
+			if (flags & 0x100) strcat(szBuffer, "atk_by_us,");
+			if (flags & 0x200) strcat(szBuffer, "atk_by_else,");
+			if (flags & 0x400) strcat(szBuffer, "recovered,");
+			if (flags & 0x800) strcat(szBuffer, "reacting,");
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuffer, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+		}
+
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "-Squad------", vOffset, TColor(255, 170, 221, 170), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+		squadID = TAIMgr::GetSquadMgr()->GetSquadID(pAI);
+		if (squadID != (unsigned int)-1)
+		{
+			pSquad = TAIMgr::GetSquadMgr()->FindSquad(squadID);
+			if (pSquad)
+			{
+				memset(szBuffer, 0, sizeof(szBuffer));
+				sprintf(szBuffer, "Squad ID: %d %s", squadID, pAI == pSquad->GetSquadLeader() ? "(Leader)" : "");
+				IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuffer, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+
+				TAIActivity* pActivity = pSquad->GetCurrentActivity();
+				memset(szBuffer, 0, sizeof(szBuffer));
+				if (pActivity)
+					sprintf(szBuffer, "Activity: %s (%s)", TAITools::ActivityNameFromEnum(pActivity->GetActivityType()), s_activityStatusNames[pActivity->GetStatus()]);
+				else
+					sprintf(szBuffer, "No Activity");
+				IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuffer, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+
+				const TArray<TAI*>& squadMembers = pSquad->GetSquadMembers();
+				memset(szBuffer, 0, sizeof(szBuffer));
+				sprintf(szBuffer, "Members: %d", squadMembers.Length());
+				IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuffer, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+				IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "Partners", vOffset, TColor(255, 255, 255, 0), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+				for (unsigned int iMember = 0; iMember < squadMembers.Length(); iMember++)
+				{
+					if (squadMembers[iMember] != pAI)
+					{
+						memset(szBuffer, 0, sizeof(szBuffer));
+						sprintf(szBuffer, "%s", squadMembers[iMember]->m_pCharacter->GetScriptName());
+						IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuffer, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+					}
+				}
+			}
+		}
+		else
+			{ IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "Not in a squad", vOffset, TColor(255, 221, 221, 221), DBGALIGN_LEFT); vOffset.y += vTextExtent.y; }
+
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "-Target------", vOffset, TColor(255, 170, 221, 170), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+		pTarget = pAI->GetTarget();
+		if (pTarget)
+			pTarget->DebugText(dTargetMsgs, pAI);
+		for (unsigned int iTgtMsg = 0; iTgtMsg < dTargetMsgs.Length(); iTgtMsg++)
+			{ IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, dTargetMsgs.At(iTgtMsg).GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y; }
+
+		for (iMsg = 0; iMsg < dTargetMessages.Length(); iMsg++)
+		{
+			TAIDebugMsg* pMsg = dTargetMessages.At(iMsg);
+			memset(szBuffer, 0, sizeof(szBuffer));
+			sprintf(szBuffer, "%-5.2f: %s", pMsg->m_fTime, pMsg->m_debugMsg.GetBufPtr());
+			if (pMsg->m_pAI)
+				{ IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuffer, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y; }
+			else
+				{ IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuffer, vOffset, TColor(255, 221, 221, 221), DBGALIGN_LEFT); vOffset.y += vTextExtent.y; }
+		}
+		break;
+
+	case Senses:
+		for (iMsg = 0; iMsg < dSenseMessages.Length(); iMsg++)
+		{
+			TAIDebugMsg* pMsg = dSenseMessages.At(iMsg);
+			memset(szBuffer, 0, sizeof(szBuffer));
+			sprintf(szBuffer, "%-5.2f: %s", pMsg->m_fTime, pMsg->m_debugMsg.GetBufPtr());
+			if (pMsg->m_pAI)
+				{ IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuffer, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y; }
+			else
+				{ IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuffer, vOffset, TColor(255, 221, 221, 221), DBGALIGN_LEFT); vOffset.y += vTextExtent.y; }
+		}
+		break;
+
+	case Trans:
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "-Attacks ------", vOffset, TColor(255, 170, 221, 170), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+		pPlannedAttack = pAI->GetAttackMgr()->GetSelectedAttack();
+		pCurrentAttack = pAI->GetAttackMgr()->GetCurrentAttack();
+		if (pPlannedAttack)
+		{
+			memset(szBuffer, 0, sizeof(szBuffer));
+			sprintf(szBuffer, "Selected Attack: %s", pPlannedAttack->GetName());
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuffer, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+		}
+		else
+			{ IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "Selected Attack: N/A", vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y; }
+		if (pCurrentAttack)
+		{
+			memset(szBuffer, 0, sizeof(szBuffer));
+			sprintf(szBuffer, "Current Attack: %s", pCurrentAttack->GetName());
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuffer, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+		}
+		else
+			{ IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "Current Attack: N/A", vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y; }
+
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "-Available AI Trans ---", vOffset, TColor(255, 170, 221, 170), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+		vOffset.y += vTextExtent.y;
+		if (dTransList.Length())
+		{
+			for (int n = 0; n < dTransList.Length(); n++)
+			{
+				TString maxRangeString("%.2f", dTransList[n].maxRange);
+				if (dTransList[n].maxRange > 9999999.0)
+					maxRangeString = "Infinite";
+				TString rangeString("%.2f, %s", dTransList[n].minRange, maxRangeString.GetBufPtr());
+				TString string("%-25s %-15s", dTransList[n].pSequence->GetName(), rangeString.GetBufPtr());
+				if (dTransList[n].bValidRange)
+				{
+					if (pAI->m_pCharacter->m_script->m_scriptData->pState->IsCategory(dTransList[n].pSequence, _sqcat_counter))
+						{ IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *string, vOffset, TColor(255, 0, 187, 187), DBGALIGN_LEFT); vOffset.y += vTextExtent.y; }
+					else
+						{ IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *string, vOffset, TColor(255, 0, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y; }
+				}
+				else
+				{
+					if (pAI->m_pCharacter->m_script->m_scriptData->pState->IsCategory(dTransList[n].pSequence, _sqcat_counter))
+						{ IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *string, vOffset, TColor(255, 187, 187, 187), DBGALIGN_LEFT); vOffset.y += vTextExtent.y; }
+					else
+						{ IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *string, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y; }
+				}
+			}
+		}
+		break;
+
+	case Nav:
+		{
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "-Movement Controllers ---", vOffset, TColor(255, 170, 221, 170), DBGALIGN_LEFT); vOffset.y += vTextExtent.y;
+		static TArray<TString> dMovementMessages;
+		dMovementMessages.Clear();
+		pAI->GetMovement()->DebugText(dMovementMessages, pAI);
+		for (unsigned int i = 0; i < dMovementMessages.Length(); i++)
+			{ IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, dMovementMessages.At(i).GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y; }
+		pAI->GetMovement()->RenderDebug(pAI);
+
+		const TAIPath& path = pAI->GetNavigation()->GetCurrentPath();
+		if (path.GetLength() > 0)
+		{
+			TMatrix4 mOffset(TMatrix4::IDENTITY);
+			mOffset.rl.y += 4.0;
+			TVector vPrevLocation = pAI->GetPosition();
+			TVector vPrevLocationNO = pAI->GetPosition();
+			TNM_PathNode* pPrevNode = NULL;
+			for (unsigned int iNode = 0; iNode < path.GetLength(); iNode++)
+			{
+				const TAIPathNode& node = path.dPathNodes.At(iNode);
+				const TVector& vPathNodeLoc = node.vUsePos;
+				const TVector& vPrevPathNodeLoc = vPrevLocation;
+				const TVector& vPathNodeLocNO = node.pPathNode->m_vLocation;
+				const TVector& vPrevPathNodeLocNO = vPrevLocationNO;
+				if (iNode > 0)
+				{
+					if (node.pPathNode->m_fCost >= TAIMgr::GetNavMeshRenderer()->GetHighCostThreshold())
+						TRnd3DPrim::Line(mOffset, vPrevPathNodeLoc, vPathNodeLoc, 0.5f, TRGB(1.0f, 0.0f, 0.0f), false, -1);
+					else
+						TRnd3DPrim::Line(mOffset, vPrevPathNodeLoc, vPathNodeLoc, 0.5f, TRGB(0.0f, 1.0f, 0.0f), false, -1);
+					TRnd3DPrim::Line(mOffset, vPrevPathNodeLocNO, vPathNodeLocNO, 0.5f, TRGB(0.5f, 0.5f, 0.5f), false, -1);
+				}
+				char szText[128] = { 0 };
+				sprintf(szText, "%d  (%.2f)", node.pPathNode->m_data.m_edge, node.pPathNode->m_fHeat);
+				const char* pBuffer[1];
+				pBuffer[0] = szText;
+				TRndFont::DebugText3D(pCamera->GetRenderCamera(), 1, pBuffer, vPathNodeLoc, TRGBA(1.0f, 1.0f, 1.0f, 1.0f));
+				vPrevLocation = vPathNodeLoc;
+				vPrevLocationNO = vPathNodeLocNO;
+			}
+		}
+
+		if (pAI->GetMovement()->IsSet() && pAI->GetMovement()->IsUsingSpline())
+		{
+			const TBezierCurve& spline = pAI->GetMovement()->GetMovementSpline();
+			TMatrix4 mDrawFrom(TMatrix4::IDENTITY);
+			mDrawFrom.rl = spline.GetStartPoint();
+			mDrawFrom.rl.y += 6.0;
+			TRnd3DPrim::Sphere(mDrawFrom, 3.0f, TRGB(1.0f, 0.0f, 0.0f), 6, 6, true, false, -1);
+			mDrawFrom.rl = spline.GetEndPoint();
+			mDrawFrom.rl.y += 6.0;
+			TRnd3DPrim::Sphere(mDrawFrom, 3.0f, TRGB(0.0f, 0.0f, 1.0f), 6, 6, true, false, -1);
+			mDrawFrom.rl = spline.GetFirstTangentPoint();
+			mDrawFrom.rl.y += 6.0;
+			TRnd3DPrim::Sphere(mDrawFrom, 4.0f, TRGB(0.5f, 0.5f, 0.5f), 6, 6, true, false, -1);
+			mDrawFrom.rl = spline.GetSecondTangentPoint();
+			mDrawFrom.rl.y += 6.0;
+			TRnd3DPrim::Sphere(mDrawFrom, 4.0f, TRGB(0.0f, 0.0f, 0.0f), 6, 6, true, false, -1);
+			for (float t = 0.0f; t < 1.0; t += 0.1f)
+			{
+				spline.GetPointAtT(t, mDrawFrom.rl);
+				mDrawFrom.rl.y += 6.0;
+				TRnd3DPrim::Sphere(mDrawFrom, 0.5f, TRGB(0.0f, 1.0f, 0.0f), 6, 6, true, false, -1);
+			}
+		}
+
+		TMatrix4 mDest(TMatrix4::IDENTITY);
+		mDest.rl = vDest;
+		TRnd3DPrim::Matrix(mDest, 2.0f, 1.0f);
+
+		TVector vLineStart = pAI->GetPosition();
+		TVector vLineEnd = vLineStart + pAI->GetBrain()->Get_MoveDir().Normal() * 12.0f;
+		vLineStart.y += 12.0;
+		vLineEnd.y += 12.0;
+		TRnd3DPrim::Line(vLineStart, vLineEnd, 2.0f, TRGBA(1.0f, 1.0f, 1.0f, 1.0f), false, -1);
+
+		if (pAI->GetBrain()->Get_NavStatus() == NAV_Set)
+		{
+			vLineStart = pAI->GetPosition();
+			vLineEnd = vDest;
+			vLineStart.y += 24.0;
+			vLineEnd.y = vLineStart.y;
+			TRnd3DPrim::Line(vLineStart, vLineEnd, 2.0f, TRGBA(1.0f, 0.0f, 0.0f, 1.0f), false, -1);
+		}
+
+		if (pAI->GetMovement()->IsSet())
+		{
+			vLineStart = pAI->GetPosition();
+			vLineEnd = pAI->GetMovement()->GetMovementDest();
+			vLineEnd.y += 12.0;
+			vLineStart.y += 12.0;
+			TRnd3DPrim::Line(vLineStart, vLineEnd, 2.0f, TRGBA(1.0f, 0.0f, 1.0f, 0.0f), false, -1);
+		}
+
+		for (unsigned int iLine = 0; iLine < pAI->GetBrain()->dDebugLines.Length(); iLine++)
+		{
+			TAIBrain::TDebugLine& line = pAI->GetBrain()->dDebugLines.At(iLine);
+			TRnd3DPrim::Line(line.v1, line.v2, 2.0f, line.color, false, -1);
+		}
+		}
+		break;
+	}
+}
 
 
 
@@ -3034,8 +3034,8 @@ void TConsoleDebugDisplayStandard::DrawDebugInfo(const TRectangle& rcArea, const
 
 
 
-
-
+// GLOBAL: SHH 0x118e3448
+bool TConsoleDebugDisplaySleep::s_bShowAwake = true;
 
 void TConsoleDebugDisplaySleep::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x10169eb0
 {
@@ -5133,8 +5133,8 @@ void TConsoleDebugDisplayCinematics::DrawDebugInfo(const TRectangle& rcArea, con
 
 
 
-
-
+// GLOBAL: SHH 0x118e344c
+int TConsoleDebugDisplayTrigger::m_FilterToDisplay = -1;
 
 TConsoleDebugDisplayTrigger::TConsoleDebugDisplayTrigger() // FUNCTION: SHH 0x10173b40
 {
@@ -11261,7 +11261,7 @@ template TArray<TConsoleDebugDisplayDamage::TDamageInfo>::~TArray();
 
 
 
-// STUB: SHH 0x1015c5b0 ?DrawDebugInfo@TConsoleDebugDisplayGOAP@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the planner, navmesh and world-memory display branches reconstructed.
+
 
 
 
