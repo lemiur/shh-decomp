@@ -205,21 +205,21 @@ TQuat TQuat::operator*(const TQuat& q) const // FUNCTION: SHH 0x10087450
 
 
 
-TQuat TQuat::operator/(const TQuat& q) const // STUB: SHH 0x10087600 // The inverse expansion and quaternion product use a different floating-point register schedule.
+TQuat TQuat::operator/(const TQuat& q) const // FUNCTION: SHH 0x10087600
 {
-	return MQuatInverse(q) * *this;
+
+	TQuat qq;
+
+	float l = q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w;
+	if (l == 0.0f) l = 1.0f;
+	float norminv = 1.0f / l;
+	qq.x = -q.x * norminv;
+	qq.y = -q.y * norminv;
+	qq.z = -q.z * norminv;
+	qq.w = q.w * norminv;
+
+	return qq * *this;
 }
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1121,10 +1121,10 @@ TQuat MQuatSlerp(const TQuat& quat_p, const TQuat& quat_q, float t, bool bMakeCl
 
 
 
-TQuat MQuatLnDif(const TQuat& p, const TQuat& q) // STUB: SHH 0x10088730 // The relative quaternion product still schedules its X and Y terms differently.
+TQuat MQuatLnDif(const TQuat& p, const TQuat& q) // FUNCTION: SHH 0x10088730
 {
-	TQuat r = MQuatInverse(p);
-	r = r * q;
+	TQuat r;
+	r = q / p;
 	return MQuatLogN(r);
 }
 
@@ -1132,16 +1132,16 @@ TQuat MQuatLnDif(const TQuat& p, const TQuat& q) // STUB: SHH 0x10088730 // The 
 
 
 
-TQuat MQuatCompA(const TQuat& qprev, const TQuat& q, const TQuat& qnext) // STUB: SHH 0x10088a20 // The spline control-point intermediates and inline products use different lifetimes.
+TQuat MQuatCompA(const TQuat& qprev, const TQuat& q, const TQuat& qnext) // FUNCTION: SHH 0x10088a20
 {
-	TQuat a = MQuatLnDif(q, qprev);
-	TQuat b = MQuatLnDif(q, qnext);
-	return q * MQuatExp((a + b) * -0.25f);
+	TQuat qm, qp, r;
+
+	qm = MQuatLnDif(q, qprev);
+	qp = MQuatLnDif(q, qnext);
+
+	r = (qm + qp) * -0.25f;
+	return q * MQuatExp(r);
 }
-
-
-
-
 
 
 
@@ -1243,7 +1243,7 @@ TAxisAngle MAxisAngFromQuat(const TQuat& q) // STUB: SHH 0x100896d0 // The near-
 
 
 
-TAxisAngle MAxisAngFromQuatToQuat(const TQuat& p, const TQuat& q) // STUB: SHH 0x10089980 // The relative quaternion product differs inside the axis-angle conversion.
+TAxisAngle MAxisAngFromQuatToQuat(const TQuat& p, const TQuat& q) // FUNCTION: SHH 0x10089980
 {
 	return MAxisAngFromQuat(q / p);
 }
