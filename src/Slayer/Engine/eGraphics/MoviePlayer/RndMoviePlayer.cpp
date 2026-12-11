@@ -907,8 +907,8 @@ void TRndMoviePlayer::SynchronizeAndUpdateMovies() // FUNCTION: SHH 0x11176cb0
 
 void TRndMoviePlayer::RenderFinalCompositeFrame(TRndMoviePlayerTextureFrame& componentFrames, TRndTexture* pOutputCompositeFrame, bool bHasAlpha) // STUB: SHH 0x11177710 // The Direct3D sampler and movie-composite draw setup remain open.
 {
-	float tintColor[4];
 	float tintBrightnessContrastAlphaAmounts[4];
+	float tintColor[4];
 	TRndCameraState::PushCurrent(NULL);
 	TRndCameraState::BeginContext(0, false);
 	for (unsigned int i = 0; i < 4; ++i)
@@ -995,14 +995,14 @@ void TRndMoviePlayer::RenderAllCompositeFrames() // FUNCTION: SHH 0x111779b0
 }
 
 
-void TRndMoviePlayer::RenderIntoBackBuffer() // STUB: SHH 0x11177a90 // The render-state helper expansions and frame layout still need verification.
+void TRndMoviePlayer::RenderIntoBackBuffer() // STUB: SHH 0x11177a90 // Retail has the /Ob1 budget to expand the TRndFrameBuffer(TRndTexture*) ctor (??_H, Clear, SetRenderTarget calls) and DepthFunc_Set; ours calls both.
 {
 	ASSERT(m_bIsFullScreen == TRUE);
 
 	TTimerManager::PushTimer(__FILE__, __LINE__, "RenderIntoBackBuffer");
 
-	float tintColor[4];
 	float tintBrightnessContrastAlphaAmounts[4];
+	float tintColor[4];
 
 
 
@@ -1010,8 +1010,8 @@ void TRndMoviePlayer::RenderIntoBackBuffer() // STUB: SHH 0x11177a90 // The rend
 	TRndTexture* pBackBufferRenderTarget = TRndDisplayManager::GetBackBufferRenderTarget();
 	TRndCameraState::PushCurrent(NULL);
 	TRndCameraState::BeginContext(0, false);
-	TRndFrameBuffer frameBuffer(pBackBufferRenderTarget);
-	TRndCameraState::SetRenderTarget(frameBuffer, true);
+
+	TRndCameraState::SetRenderTarget(pBackBufferRenderTarget, true);
 
 
 	for (unsigned int i = 0; i < 4; ++i)

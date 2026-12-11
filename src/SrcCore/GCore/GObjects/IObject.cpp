@@ -47,7 +47,7 @@
 #include <stdio.h>
 #include "TargetFinder.h"
 #include "StdMathTrig.h"
-static inline TEInterface* IEngine() { return IStandard->base.pIF; } struct TIDLinkHash : public THash<IInstance*> {}; struct TGTargeterTransform { TVector pos; TMatrix3 invRotation; }; static inline TVector Matrix3TransformVector(const TMatrix3& m, const TVector& v) { TVector res; Matrix3Transform(&res, &m, &v); return res; }
+static inline TEInterface* IEngine() { return IStandard->base.pIF; } struct TIDLinkHash : public THash<IInstance*> {}; static inline TVector Matrix3TransformVector(const TMatrix3& m, const TVector& v) { TVector res; Matrix3Transform(&res, &m, &v); return res; }
 enum
 {
 	TriggerToggles = 0x1,

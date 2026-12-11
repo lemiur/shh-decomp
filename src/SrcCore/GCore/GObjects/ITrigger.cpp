@@ -660,7 +660,7 @@ void ITrigger::CallStatus(bool unTrigger) // FUNCTION: SHH 0x104dfe50
 }
 
 
-void ITrigger::SlayEd_Trigger() // STUB: SHH 0x104dfe80 // Retail stores this into m_pPreviousTrigger with no IInstance* copy (frame 0x20, ours 0x24); dropping the pInstance local from IInstancePtr::operator=(T*) matches it but breaks four claimed functions here, and X360 compiles this body out.
+void ITrigger::SlayEd_Trigger() // FUNCTION: SHH 0x104dfe80
 {
 	for (int i = 0; i < dTriggerInstance.Length(); ++i)
 	{
@@ -1558,7 +1558,7 @@ void IFilterCounter::Prop_Serialize() // FUNCTION: SHH 0x104e3f20
 }
 
 
-void IFilterCounter::Trigger() // STUB: SHH 0x104e4010 // Line 1568: retail inlines a ternary-bodied int max whose test is 0 >= v (cmp [v],0; jg; one jmp; result temp at the frame bottom); MathMax and MMax are if/else with > (jns, two jmps), and X360 inlines whichever helper it was.
+void IFilterCounter::Trigger() // STUB: SHH 0x104e4010 // Line 1568: retail's max helper is `t1 >= u2 ? t1 : u2` called (0, v); a generic MathMax in that form plus an if/else float specialisation matches it with ITrigger.cpp 276/276, but tree-wide 43 claimed int and mixed-type MathMax/MathRange sites (UpdateIndent 0x102262d0, Style SetParams*) need the current if/else, so the helper is another function.
 {
 	IObject* pObject = m_pPreviousTrigger;
 	if (m_bNumericMode)

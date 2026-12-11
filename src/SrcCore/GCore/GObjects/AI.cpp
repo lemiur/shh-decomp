@@ -634,7 +634,7 @@ void TAI::GenerateDodgeList(TArray<TDodgeEntry*>& dEntries, const TIDString& key
 
 
 
-bool TAI::ValidateDodgeEntry(TDodgeEntry* pEntry) // STUB: SHH 0x105d2450 // StdMathVector.h inlines TVector::Normal() here where retail calls it out of line.
+bool TAI::ValidateDodgeEntry(TDodgeEntry* pEntry) // FUNCTION: SHH 0x105d2450
 {
 	ASSERT(pEntry);
 	ICharacter* pEnemy = rtti_cast<ICharacter>(TGO::GetObject(m_dodgeCharacterID, false));
@@ -647,7 +647,7 @@ bool TAI::ValidateDodgeEntry(TDodgeEntry* pEntry) // STUB: SHH 0x105d2450 // Std
 
 	float targetAngle = (float)((pEntry->targetAngle * 360) / 256);
 	float arcLength = (float)pEntry->arcLength;
-	const TVector& vToEnemy = (pEnemy->Mtx_GetPosition() - m_pCharacter->Mtx_GetPosition()).Normal();
+	TVector vToEnemy = (pEnemy->Mtx_GetPosition() - m_pCharacter->Mtx_GetPosition()).Normal();
 	float myAngle = MATan(m_pCharacter->Mtx_GetWorld().rz.x, m_pCharacter->Mtx_GetWorld().rz.z);
 	float enemyAngle = MATan(vToEnemy.x, vToEnemy.z);
 	float diffAngle = (myAngle - enemyAngle) * 57.29578f;
@@ -657,7 +657,7 @@ bool TAI::ValidateDodgeEntry(TDodgeEntry* pEntry) // STUB: SHH 0x105d2450 // Std
 		diffAngle -= 360.0f;
 	while (diffAngle < minAngle)
 		diffAngle += 360.0f;
-	if (diffAngle < minAngle || diffAngle > maxAngle)
+	if (minAngle > diffAngle || maxAngle < diffAngle)
 		return false;
 
 	if (!pEntry->attacker.IsEmpty() && pEntry->attacker != TIDStringLiteral(pEnemy->m_script->GetScriptName()))

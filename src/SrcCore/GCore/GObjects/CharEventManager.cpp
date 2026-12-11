@@ -102,12 +102,12 @@ TString TCharEventTree::GetSourceName() const // FUNCTION: SHH 0x10715420
 	return m_name;
 }
 
-bool TCharEventTree::SerializeToXML() // STUB: SHH 0x10715460 // Retail reserves a larger frame around the filename and serializer call.
+bool TCharEventTree::SerializeToXML() // FUNCTION: SHH 0x10715460
 {
 	if (!m_bUpdated)
 		return true;
 
-	const bool bSaved = TXMLDataLoader::XML_Serialize("AnimEventTree", *this, TFileName(m_name, LOWERCASE));
+	const bool bSaved = TXMLDataLoader::XML_Serialize("AnimEventTree", *this, m_name);
 
 	if (bSaved)
 	{

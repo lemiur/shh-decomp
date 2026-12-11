@@ -362,7 +362,7 @@ inline float L_CalcAlphaFade(const TFXStripSegment& firstSeg, const TFXStripSegm
 
 
 
-void TFXStripInstance::RecordSegmentJoint(const TFXStripSegment& seg, const TFXStripBuildData& buildData) // STUB: SHH 0x1100cef0 // The heat-haze projection matrix and inlined vector operations still need byte verification.
+void TFXStripInstance::RecordSegmentJoint(const TFXStripSegment& seg, const TFXStripBuildData& buildData) // FUNCTION: SHH 0x1100cef0
 {
 	float alpha = L_CalcAlphaFade(*buildData.m_firstSeg, seg, buildData.m_dirtyDir, buildData.m_dirtyLen, buildData.m_fadeInRatio, buildData.m_fadeOutRatio) * m_alphaMul;
 
@@ -405,10 +405,10 @@ void TFXStripInstance::RecordSegmentJoint(const TFXStripSegment& seg, const TFXS
 	{
 		uv1.Set(buildData.m_lastU, 0.0f);
 		uv2.Set(buildData.m_lastU, 1.0f);
-		uv1.x += buildData.m_uvOffset.x;
-		uv1.y += buildData.m_uvOffset.y;
-		uv2.x += buildData.m_uvOffset.x;
-		uv2.y += buildData.m_uvOffset.y;
+		uv1 += buildData.m_uvOffset;
+		uv2 += buildData.m_uvOffset;
+
+
 	}
 
 

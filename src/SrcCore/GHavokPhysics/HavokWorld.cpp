@@ -109,7 +109,7 @@ void physics::TBroadPhaseBorder::maxPositionExceededCallback(hkpEntity* body) //
 physics::TSectorShape::TSectorShape(const TMeshProps& props) // FUNCTION: SHH 0x10fa3ea0
 	: m_moppShape(0), m_sector(0)
 {
-	m_sector = (const TResource<const TSectorCollisionData>&)import::ImportSceneSector(props.GetMeshPath());
+	m_sector = reinterpret_cast<const TResource<const TSectorCollisionData>&>(import::ImportSceneSector(props.GetMeshPath())); // TResource has no conversion to its const instantiation: the X360 _d build calls none here
 	if (m_sector.IsPtrValid())
 	{
 		m_moppShape = m_sector->m_moppShape;

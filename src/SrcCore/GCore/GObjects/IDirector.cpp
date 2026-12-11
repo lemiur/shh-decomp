@@ -612,7 +612,7 @@ void IDirector::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTIO
 
 static const char* s_aszCineStateNames[] = { "CINESTATE_STOP", "CINESTATE_PLAY", "CINESTATE_RESUME" };
 
-void IDirector::Prop_Serialize() // STUB: SHH 0x10763600
+void IDirector::Prop_Serialize() // FUNCTION: SHH 0x10763600
 {
 	IStreamedCinematicManager::Prop_Serialize();
 	GetClassScriptDef()->Prop_AddBool("Play If Player Is Dead?", m_playIfPlayerIsDead, 0)->SetHelpText("If true, the cinematic will play even if the player is dead");

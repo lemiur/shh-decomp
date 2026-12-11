@@ -16,11 +16,11 @@
 #undef GetObject
 #endif
 
-struct TGTargeterTransform
-{
-	TVector pos;
-	TMatrix3 invRotation;
-};
+
+
+
+
+
 
 TTargetFinder::TTargetFinder(ICharacter* pCharacter) // FUNCTION: SHH 0x106e9e70
 {

@@ -65,7 +65,7 @@ TRndMeshDynamic::TRndMeshDynamic() // STUB: SHH 0x11049810 // The dynamic render
 }
 
 #include "../../../StdGlobal/EGInterface.h"
-TRndMeshRef::TRndMeshRef(const char* modelName, const char* meshName) // STUB: SHH 0x11049880
+TRndMeshRef::TRndMeshRef(const char* modelName, const char* meshName) // STUB: SHH 0x11049880 // The implicit TFileName conversion gives retail's argument temporary; retail then stores GetResource's result straight into pTemplate, where ours keeps the inline return temporary until the TIDString is destroyed.
 {
 	m_lodBitField = 0xffffffff;
 	m_lodScale = 1.0f;
@@ -75,7 +75,7 @@ TRndMeshRef::TRndMeshRef(const char* modelName, const char* meshName) // STUB: S
 	if (TResourceManager::s_bUseResourceManager)
 	{
 		TResource<TRndModel> pTemplate;
-		pTemplate.m_pResBase = IStandard->base.pIF->Res()->GetResource(TFileName(modelName), RESOURCETYPE_MODEL);
+		pTemplate.m_pResBase = IStandard->base.pIF->Res()->GetResource(modelName, RESOURCETYPE_MODEL);
 		IStandard->base.pIF->Res()->Lock(pTemplate.m_pResBase, 0);
 
 

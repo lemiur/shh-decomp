@@ -33,37 +33,37 @@ void TFXStripWaveDeformer::AddWave(const TStripFXSineWave& waveForm) // FUNCTION
 
 
 // TFXStripWaveDeformer::DeformStripForward
-void TFXStripWaveDeformer::DeformStripForward(const TCircularArray<TFXStripSegment>::iterator& begin, const TCircularArray<TFXStripSegment>::iterator& end, float totalTimeElapsed) // STUB: SHH 0x11027310 // The iterator and vector lifetimes produce different code.
+void TFXStripWaveDeformer::DeformStripForward(const TCircularArray<TFXStripSegment>::iterator& begin, const TCircularArray<TFXStripSegment>::iterator& end, float totalTimeElapsed) // FUNCTION: SHH 0x11027310
 {
-	TVector up = CalcUp((end->m_base - begin->m_base).Normal());
-	float lenFromStart = 0.0f;
-	TVector forward = end->m_base - begin->m_base;
-	float length = forward.Length();
-	forward.Normalize();
-	for (TCircularArray<TFXStripSegment>::iterator it(begin); it != end; ++it)
+	TVector up = CalcUp((end->m_tip - begin->m_tip).Normal());
+	float len = 0.0f;
+
+	TVector dirtyDir = end->m_tip - begin->m_tip;
+	float dirtyLen = dirtyDir.Length();
+	dirtyDir.Normalize();
+
+	for (TCircularArray<TFXStripSegment>::iterator walk(begin); walk != end; ++walk)
 	{
-		float dirtyT = (forward ^ (it->m_base - begin->m_base)) / length;
-		lenFromStart = DeformSegment(*it, *it.GetNext(), up, lenFromStart, dirtyT, totalTimeElapsed);
+		float ratio = (dirtyDir ^ (walk->m_tip - begin->m_tip)) / dirtyLen;
+		len = DeformSegment(*walk, *walk.GetNext(), up, len, ratio, totalTimeElapsed);
 	}
 }
-
-
 // TFXStripWaveDeformer::DeformStripBackward
-void TFXStripWaveDeformer::DeformStripBackward(const TCircularArray<TFXStripSegment>::iterator& begin, const TCircularArray<TFXStripSegment>::iterator& end, float totalTimeElapsed) // STUB: SHH 0x11027550 // The iterator and vector lifetimes produce different code.
+void TFXStripWaveDeformer::DeformStripBackward(const TCircularArray<TFXStripSegment>::iterator& begin, const TCircularArray<TFXStripSegment>::iterator& end, float totalTimeElapsed) // FUNCTION: SHH 0x11027550
 {
-	TVector up = CalcUp((begin->m_base - end->m_base).Normal());
-	float lenFromStart = 0.0f;
-	TVector forward = begin->m_base - end->m_base;
-	float length = forward.Length();
-	forward.Normalize();
-	for (TCircularArray<TFXStripSegment>::iterator it(end); it != begin; --it)
+	TVector up = CalcUp((end->m_tip - begin->m_tip).Normal());
+	float len = 0.0f;
+
+	TVector dirtyDir = end->m_tip - begin->m_tip;
+	float dirtyLen = dirtyDir.Length();
+	dirtyDir.Normalize();
+
+	for (TCircularArray<TFXStripSegment>::iterator walk(begin); walk != end; --walk)
 	{
-		float dirtyT = (forward ^ (it->m_base - end->m_base)) / length;
-		lenFromStart = DeformSegment(*it, *it.GetPrev(), up, lenFromStart, dirtyT, totalTimeElapsed);
+		float ratio = (dirtyDir ^ (walk->m_tip - begin->m_tip)) / dirtyLen;
+		len = DeformSegment(*walk, *walk.GetPrev(), up, len, ratio, totalTimeElapsed);
 	}
 }
-
-
 // TFXStripWaveDeformer::DeformSegment
 float TFXStripWaveDeformer::DeformSegment(TFXStripSegment& thisSeg, const TFXStripSegment& nextSeg, const TVector& up, float lenFromStart, float dirtyT, float totalTimeElapsed) // FUNCTION: SHH 0x11027940
 {

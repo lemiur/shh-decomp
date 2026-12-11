@@ -29,7 +29,7 @@
 #include "CharacterInventory.h"
 #include "IPickup.h"
 #undef GetObject
-struct TGTargeterTransform { TVector pos; TMatrix3 invRotation; };
+
 #include "StdBitField.h"
 #include "../AIAttackMgr.h"
 #include "../AIMgr.h"
@@ -1211,21 +1211,21 @@ bool scripting::TScriptCharacter::Target_Dead(int id) // FUNCTION: SHH 0x105a611
 	return false;
 }
 
-int scripting::TScriptCharacter::GetLastReactionPowerLevel() // STUB: SHH 0x105a6170 // The PC ICharacter layout places m_lastReactionPowerLevel at a later offset.
+int scripting::TScriptCharacter::GetLastReactionPowerLevel() // FUNCTION: SHH 0x105a6170
 {
-	return m_owner->m_lastReactionPowerLevel;
+	return m_owner->m_storedAttackPowerLevel; // PC reads the stored attack power level; X360 read m_lastReactionPowerLevel (R36)
 
 
 }
 
-void scripting::TScriptCharacter::SetLastReactionPowerLevel(int powerlevel) // STUB: SHH 0x105a6190 // The PC ICharacter layout places m_lastReactionPowerLevel at a later offset.
+void scripting::TScriptCharacter::SetLastReactionPowerLevel(int powerlevel) // FUNCTION: SHH 0x105a6190
 {
-	m_owner->m_lastReactionPowerLevel = powerlevel;
+	m_owner->m_storedAttackPowerLevel = powerlevel; // PC writes the stored attack power level; X360 wrote m_lastReactionPowerLevel (R36)
 
 
 }
 
-int scripting::TScriptCharacter::Target_GetLastReactionPowerLevel(int optionalID) // STUB: SHH 0x105a61b0 // The PC ICharacter layout places m_lastReactionPowerLevel at a later offset.
+int scripting::TScriptCharacter::Target_GetLastReactionPowerLevel(int optionalID) // FUNCTION: SHH 0x105a61b0
 {
 	ICharacter* pTarget = 0;
 	if (optionalID <= 0)
@@ -1233,7 +1233,7 @@ int scripting::TScriptCharacter::Target_GetLastReactionPowerLevel(int optionalID
 	else
 		pTarget = rtti_cast<ICharacter>(TGO::GetObject(optionalID, false));
 	if (pTarget)
-		return pTarget->m_lastReactionPowerLevel;
+		return pTarget->m_storedAttackPowerLevel; // PC reads the stored attack power level (R36)
 	return 0;
 
 

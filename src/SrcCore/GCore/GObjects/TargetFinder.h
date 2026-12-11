@@ -3,7 +3,7 @@
 #include "../IInstancePtr.hpp"
 #include "GO.h"
 #include "StdDynArray.hpp"
-
+#include "StdMathMatrix.h"
 #include <algorithm>
 
 struct ICharacter;
@@ -26,7 +26,12 @@ template <class T> struct IInstancePtr;
 
 struct ICharacter;
 struct IObject;
-struct TGTargeterTransform;
+
+struct TGTargeterTransform
+{
+	TVector pos;
+	TMatrix3 invRotation;
+};
 
 struct TGTargetProspect
 {

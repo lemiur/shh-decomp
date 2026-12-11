@@ -52,7 +52,7 @@ TAIGoalPatrol::~TAIGoalPatrol() // FUNCTION: SHH 0x10688380
 
 
 
-void TAIGoalPatrol::CalculateGoalRelevance() // STUB: SHH 0x106883a0 // The patrol hint assignment still expands with an extra IInstancePtr pointer temporary.
+void TAIGoalPatrol::CalculateGoalRelevance() // FUNCTION: SHH 0x106883a0
 {
 	TAIWMFact factQuery;
 	factQuery.SetFactType(FACT_Task, 1.0f);

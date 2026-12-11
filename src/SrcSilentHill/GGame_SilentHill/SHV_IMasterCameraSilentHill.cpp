@@ -197,7 +197,7 @@ void ICameraControlManagerSilentHill::SetTrait(unsigned int nTrait, TCameraContr
 #undef DESTROY_CAMERA_TRAIT
 // The copy cases repeat the same assertion and typed assignment.
 #define COPY_CAMERA_TRAIT(Id, Component) case Id: ASSERT(CopyTraitDst.GetData()); *static_cast<Component*>(CopyTraitDst.GetData()) = static_cast<const Component&>(CopyTraitSrc); break;
-void ICameraControlManagerSilentHill::CopyTrait(const unsigned int Trait, const TCameraControlComponentBase& Src, TCameraControlComponentController& Dst) // STUB: SHH 0x10d369d0 // The component copy dispatch needs its exact retail switch and assignment shape.
+void ICameraControlManagerSilentHill::CopyTrait(const unsigned int Trait, const TCameraControlComponentBase& Src, TCameraControlComponentController& Dst) // STUB: SHH 0x10d369d0 // retail's ja goes to the end and an unreachable jmp follows the table (X360 _d line 205 holds one branch; a lone break; reproduces it); /Ob1 budget: ours calls TSHVCamComFlashlight::operator= and Unroller's base operator= where retail expands them
 {
 	if (Trait < 18) return ICameraControlManager::CopyTrait(Trait, Src, Dst);
 
