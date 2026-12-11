@@ -165,16 +165,16 @@ struct TSkeletonState
 
 
 
-	TAnimationRep& operator[](unsigned int id) // FUNCTION: SHH 0x10bf9820
-	{
-		ASSERT(id < m_dAnimation.Length());
-		return m_dAnimation[id];
-	}
-	const TAnimationRep& operator[](unsigned int id) const
-	{
-		ASSERT(id < m_dAnimation.Length());
-		return m_dAnimation[id];
-	}
+
+
+	TAnimationRep& operator[](unsigned int id) { ASSERT(id < m_dAnimation.Length()); return m_dAnimation[id]; } // FUNCTION: SHH 0x10bf9820
+	const TAnimationRep& operator[](unsigned int id) const { ASSERT(id < m_dAnimation.Length()); return m_dAnimation[id]; } // FUNCTION: SHH 0x10fca720
+
+
+
+
+
+
 
 private:
 	void* m_instanceData;
