@@ -104,7 +104,7 @@ struct TRndCapsule
 
 struct TRndModel : public TRndDynamicRenderable
 {
-	friend struct TParticleSynthSlayerInterface; friend struct TRndKDTreeAgent;
+	friend struct TParticleSynthSlayerInterface; friend struct TRndKDTreeAgent; friend struct TFXMeshInstance;
 protected:
 	char* m_pName;
 	TIDString m_name;

@@ -3,9 +3,9 @@
 #include "FXMeshInstance.h"
 #include "FXMeshTemplate.h"
 #include "../Geometry/rndModel.h"
-
-
-
+#include "StdMathQuat.h"
+#include "../material/RndMaterial.h"
+#include "../material/RndTexture.h"
 
 
 
@@ -91,108 +91,108 @@ bool TFXMeshInstance::IsActive() const // FUNCTION: SHH 0x10ffcd70
 {
 	return GetState() == FXACTIVE || m_aNextState == FXACTIVATE;
 }
+int TFXMeshInstance::Tick(float fTimeElapsed, const TMatrix4& ptmParent) // STUB: SHH 0x10ffcdb0 // /Ob1 budget: retail calls TMatrix4::operator* (line 155) and expands the three TAxisAngle::SetAxis; ours does the reverse
+{
+	TFXInstance::Tick(fTimeElapsed, ptmParent);
 
-// STUB: SHH 0x10ffcdb0 // int TFXMeshInstance::Tick(float fTimeElapsed, const TMatrix4& ptmParent) // The inline angle constructor and model material accessors need their owning headers.
+	unsigned char aState = UpdateState(fTimeElapsed);
 
+	if (m_aNextState == FXCHANGED)
+	{
+		if (aState == FXACTIVE)
+		{
+			m_fAge = 0.0f;
+		}
 
+		m_aNextState = FXNONE;
+	}
 
+	TResource<TFXMeshTemplate> pTemplate = m_pTemplate.m_pResBase;
 
+	if (pTemplate.IsPtrValid() && (aState == FXACTIVE || m_bPropUpdated))
+	{
+		m_fAge += fTimeElapsed;
+		float fNormalizedAge;
+		if (m_bPropUpdated)
+		{
 
 
+			fNormalizedAge = 0.0f;
+		}
+		else
+		{
 
 
+			fNormalizedAge = m_fAge / pTemplate->m_fLifetime;
+		}
 
 
+		TFXModMapper::SetModAge(m_fAge);
+		TFXModMapper::SetModNormalizedAge(fNormalizedAge);
+		TVector vRotation;
+		m_aColor.a = pTemplate->m_anOpacity.Result();
+		m_fDistortion = pTemplate->m_aDistortion.Result();
+		pTemplate->m_aColor.Result(m_aColor);
+		pTemplate->m_aScale.Result(m_vScale);
+		pTemplate->m_aRotation.Result(vRotation);
+		pTemplate->m_aTextureCoords.Result(m_vTextureCoordsCur);
 
 
+		TMatrix4 tmScale(true);
+		TMatrix4 tmRot(false);
 
 
+		tmScale.rx.x *= m_vScale.x * m_fScale;
+		tmScale.ry.y *= m_vScale.y * m_fScale;
+		tmScale.rz.z *= m_vScale.z * m_fScale;
 
 
+		TQuat spinx(TAxisAngle(m4Identity.rx, vRotation.x * 0.017453292f));
+		TQuat spiny(TAxisAngle(m4Identity.ry, vRotation.y * 0.017453292f));
+		TQuat spinz(TAxisAngle(m4Identity.rz, vRotation.z * 0.017453292f));
+		spinx = spinx * spiny * spinz;
+		spinx.MakeMatrix(tmRot);
+		m_tmObject = tmScale * tmRot;
 
 
+		pTemplate->m_aOffset.Result(m_tmObject.rl);
 
 
+		if (m_ptmOffset)
+		{
+			m_tmObject *= *m_ptmOffset;
+		}
 
+		if (IsActive())
+		{
+			TResource<TRndModel>& pModel = reinterpret_cast<TResource<TFXMeshTemplate>&>(m_pTemplate)->m_pModelTemplate;
 
+			if (pModel.IsPtrValid())
+			{
+				for (int i = 0; i < pModel->m_numModelMaterials; i++)
+				{
+					for (int j = 0; j < pModel->m_pModelMaterials[i]->GetNumTextures(); j++)
+					{
+						TResource<TRndTexture>& pTexture = pModel->m_pModelMaterials[i]->GetTexture(j);
+						float fps = pTexture->m_fps;
+						unsigned int frames = pTexture->NumFrames();
+						pTexture->SetFrame(static_cast<unsigned int>(pTexture->m_fps * m_fAge) % pTexture->NumFrames());
+					}
+				}
+			}
+		}
 
+		if (m_fAge > pTemplate->m_fLifetime)
+		{
+			ChangeState(FXDEACTIVATE, 0.0f);
+		}
 
+		m_bPropUpdated = false;
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return 0;
+}
 
 
 int TFXMeshInstance::Render(const TMatrix4& tmCamera, const TMatrix4& tmObject, float fFade) // FUNCTION: SHH 0x10ffd6b0

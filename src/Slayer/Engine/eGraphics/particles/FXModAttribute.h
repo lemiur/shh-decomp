@@ -38,7 +38,7 @@ public:
 	TFXModMapper() : m_bModIndex(0), m_bBlendMode(0) {}
 
 	virtual void Serialize(TArchive& aArchive);
-	static void SetModAge(float fAge);
+	static void SetModAge(float fAge) { sm_fAge = fAge; }
 	static float GetModAge() { return sm_fAge; }
 	static void SetModNormalizedAge(float fNormalizedAge);
 	static float GetModNormalizedAge() { return sm_fNormalizedAge; }

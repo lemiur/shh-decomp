@@ -597,186 +597,186 @@ void TRndTexture::SaveToTGA(const char* fileName) // FUNCTION: SHH 0x1116a550
 	IDirect3DSurface9* pSurface = m_platformSpecific.m_pDX9ColorSurfaceHandle;
 	SaveSurfaceToTGA(pSurface, Width(), Height(), fileName);
 }
-// STUB: SHH 0x1116a6a0 // Recover the texture format, usage, and allocation branches.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TRndTexture::Allocate(const char* name, unsigned short width, unsigned short height, unsigned short depth, TImageDimensionType dimType, TRndPixelFormat pixelFormat, unsigned int usageFlags, unsigned short mipLevels) // FUNCTION: SHH 0x1116a6a0
+{
+	static bool bCreateTargetWarned = true;
+	static bool bCreateDepthWarned = true;
+
+	Mem_PushCategory(name, MEMORYGROUP_FIXED_OVERHEAD);
+
+	if (name)
+	{
+
+
+
+		ASSERTMSG(StrLen(name) < ST_IMAGE_NAME_LEN, TString("Texture name too long"));
+		StrCpy(m_pName, name);
+	}
+
+	m_flags = usageFlags & 0x03DDE03F;
+	m_width = width;
+	m_height = height;
+	m_depth = depth;
+	m_pixelFormat = pixelFormat;
+	m_dimensionType = dimType;
+	m_numMipmaps = mipLevels;
+	unsigned int bIsColorBuffer, bIsDepthBuffer;
+	D3DFORMAT depthFormat = D3DFMT_D24S8;
+	bool bMultisample = false; // R36: the original sets this flag and never reads it; its name is not recorded
+	bool bAllowDiscard = true;
+	IDirect3DSurface9** ppSurface = 0;
+
+	bIsColorBuffer = usageFlags & RND_TEXTUREUSAGE_COLORBUFFER;
+	bIsDepthBuffer = usageFlags & RND_TEXTUREUSAGE_DEPTHBUFFER;
+
+
+	ASSERTMSG((!bIsColorBuffer && !bIsDepthBuffer)||(bIsColorBuffer && !bIsDepthBuffer)||(!bIsColorBuffer && bIsDepthBuffer), "Cannot be both a colour buffer and depth buffer!");
+
+	if (!bIsDepthBuffer)
+		ppSurface = &m_platformSpecific.m_pDX9ColorSurfaceHandle;
+	else
+		ppSurface = &m_platformSpecific.m_pDX9DepthSurfaceHandle;
+
+	unsigned int nBytesPerPixel = 0;
+	D3DFORMAT colorFormat;
+	switch (pixelFormat)
+	{
+	case RND_PIXELFORMAT_64BIT_INTEGER:
+		colorFormat = D3DFMT_A16B16G16R16;
+		nBytesPerPixel = 8;
+		break;
+	case RND_PIXELFORMAT_32BIT_INTEGER:
+	case RND_PIXELFORMAT_FRONTBUFFER_INTEGER:
+		colorFormat = D3DFMT_A8R8G8B8;
+		nBytesPerPixel = 4;
+		break;
+	case RND_PIXELFORMAT_16BIT_INTEGER:
+		colorFormat = D3DFMT_R5G6B5;
+		nBytesPerPixel = 2;
+		break;
+	case RND_PIXELFORMAT_8BIT_INTEGER:
+		colorFormat = D3DFMT_L8;
+		nBytesPerPixel = 1;
+		break;
+	case RND_PIXELFORMAT_16BIT_HALF:
+		colorFormat = D3DFMT_R16F;
+		nBytesPerPixel = 2;
+		break;
+	case RND_PIXELFORMAT_32BIT_HALF:
+		colorFormat = D3DFMT_G16R16F;
+		nBytesPerPixel = 4;
+		break;
+	case RND_PIXELFORMAT_64BIT_HALF:
+		colorFormat = D3DFMT_A16B16G16R16F;
+		nBytesPerPixel = 8;
+		break;
+	case RND_PIXELFORMAT_32BIT_FLOAT:
+		colorFormat = D3DFMT_R32F;
+		nBytesPerPixel = 4;
+		break;
+	case RND_PIXELFORMAT_64BIT_FLOAT:
+		colorFormat = D3DFMT_G32R32F;
+		nBytesPerPixel = 8;
+		break;
+	case RND_PIXELFORMAT_128BIT_FLOAT:
+		colorFormat = D3DFMT_A32B32G32R32F;
+		nBytesPerPixel = 16;
+		break;
+	case RND_PIXELFORMAT_32BIT_D24S8:
+		colorFormat = D3DFMT_D24S8;
+		bAllowDiscard = false;
+		nBytesPerPixel = 4;
+		break;
+
+
+
+
+
+
+
+
+	default:
+
+		ASSERTMSG(NULL, TString("You cannot create a render target with this format"));
+		break;
+	}
+
+	m_numFrames = 1;
+	m_platformSpecific.AllocHandles(1);
+
+	if (!(usageFlags & 8))
+		TRndDeviceManager::AddManagedTexture(this);
+
+	TCriticalSectionLocker locker(TCriticalSection::StdCriticalSection(STD_CRITSEC_unk16));
+	if (usageFlags & (RND_TEXTUREUSAGE_RENDERTARGET | RND_TEXTUREUSAGE_TEXTURE))
+	{
+		unsigned int d3dUsage = 0;
+		D3DPOOL pool = D3DPOOL_DEFAULT;
+		if ((usageFlags & 0x4007) == RND_TEXTUREUSAGE_TEXTURE)
+		{
+			if (!(usageFlags & 0x400))
+				pool = D3DPOOL_MANAGED;
+			else
+				d3dUsage = D3DUSAGE_DYNAMIC;
+		}
+		if (usageFlags & 0x40000)
+			pool = D3DPOOL_SYSTEMMEM;
+		ppSurface = &m_platformSpecific.m_pDX9ColorSurfaceHandle;
+		if (usageFlags & RND_TEXTUREUSAGE_RENDERTARGET)
+		{
+			d3dUsage |= D3DUSAGE_RENDERTARGET;
+		}
+		else if (usageFlags & RND_TEXTUREUSAGE_DEPTHBUFFER)
+		{
+			d3dUsage |= D3DUSAGE_RENDERTARGET;
+			colorFormat = D3DFMT_R32F;
+			m_flags |= RND_TEXTUREUSAGE_RENDERTARGET;
+		}
+		if (usageFlags & 0x80000)
+			d3dUsage = 0;
+		HRESULT result;
+		switch (m_dimensionType)
+		{
+		case ST_TEXTUREDIMENSION_1D:
+		case ST_TEXTUREDIMENSION_2D:
+			result = gpD3DDevice->CreateTexture(width, height, m_numMipmaps, d3dUsage, colorFormat, pool, reinterpret_cast<IDirect3DTexture9**>(m_platformSpecific.m_pDX9Handle), 0);
+			if (m_platformSpecific.m_pDX9Handle[0])
+				static_cast<IDirect3DTexture9*>(m_platformSpecific.m_pDX9Handle[0])->GetSurfaceLevel(0, ppSurface);
+			break;
+		case ST_TEXTUREDIMENSION_3D:
+			result = gpD3DDevice->CreateVolumeTexture(width, height, depth, m_numMipmaps, d3dUsage, colorFormat, pool, reinterpret_cast<IDirect3DVolumeTexture9**>(m_platformSpecific.m_pDX9Handle), 0);
+			break;
+		case ST_TEXTUREDIMENSION_CUBE:
+			result = gpD3DDevice->CreateCubeTexture(width, m_numMipmaps, d3dUsage, colorFormat, pool, reinterpret_cast<IDirect3DCubeTexture9**>(m_platformSpecific.m_pDX9Handle), 0);
+			break;
+		}
+		if (result != D3D_OK)
+		{
+			if (bCreateTargetWarned)
+			{
+				bCreateTargetWarned = false;
+				Warning(WARNING_MiscArt, "Could not create render target! Will re-attempt creation");
+			}
+		}
+		m_platformSpecific.SetActiveHandle(0);
+		StdSystemMemTracker::Register(m_platformSpecific.m_pDX9Handle[0], width * height * nBytesPerPixel);
+	}
+	if (usageFlags & RND_TEXTUREUSAGE_DEPTHBUFFER)
+	{
+		if (gpD3DDevice->CreateDepthStencilSurface(width, height, depthFormat, D3DMULTISAMPLE_NONE, 0, bAllowDiscard,
+			&m_platformSpecific.m_pDX9DepthSurfaceHandle, 0) != D3D_OK)
+		{
+			if (bCreateDepthWarned)
+			{
+				bCreateDepthWarned = false;
+				Warning(WARNING_MiscArt, "Could not create depth render target! Will re-attempt creation");
+			}
+		}
+		else
+			StdSystemMemTracker::Register(m_platformSpecific.m_pDX9DepthSurfaceHandle, width * height * 4);
+	}
+	Mem_PopCategory(name);
+}
 
 
 
