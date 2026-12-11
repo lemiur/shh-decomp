@@ -440,14 +440,14 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoderOGG::ValidateOggVorbisRead(unsigned 
 
 
 
+namespace
+{
+// Inferred name: retail and the X360 build both load this factor from the object's own constant data, not from a pooled literal.
+const float s_fInt16ToFloatVoltage = 1.0f / 32768.0f;
+}
 
-
-
-
-
-
-StdAudio::SA_ERROR StdAudio::StdAudioDecoderOGG::Heartbeat(const double& timeToWork) // STUB: SHH 0x10c33520
-{ // Code-exact but for one register-rotation step before line 524: only a code-free `if (false) {}` on line 523 gives it; the PC statement there is unknown (X360 541-546 emit nothing).
+StdAudio::SA_ERROR StdAudio::StdAudioDecoderOGG::Heartbeat(const double& timeToWork) // FUNCTION: SHH 0x10c33520 // MATCH-PENDING: R17, one code-free statement (line 523) at X360 _d lines 541-546 (no code there; owner ruling 2026-12-11)
+{
 	unsigned int nLogicalBitstream;
 	SA_PATCH_MAJOR_TYPE* pMajor = 0;
 	float* pfOut;
@@ -520,7 +520,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoderOGG::Heartbeat(const double& timeToW
 			if (IsError(m_nBytesInSource))
 				m_nBytesInSource = 0;
 			m_nBytesProcessed = m_nActualInputSamples;
-
+			if (0) {}
 			if (!*reinterpret_cast<unsigned int*>(m_pbCurrentInput))
 
 
@@ -700,7 +700,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoderOGG::Heartbeat(const double& timeToW
 		}
 
 		nSamplesDecoded = nBytesDecoded / sizeof(short);
-		const float fConvertInt16ToFloatVoltage = 1.0f / 32768.0f;
+		float fConvertInt16ToFloatVoltage = s_fInt16ToFloatVoltage;
 		if (nSamplesDecoded % 2 == 0)
 		{
 			unsigned int nDualSamples = nSamplesDecoded / 2;
