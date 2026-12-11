@@ -660,7 +660,7 @@ void ITrigger::CallStatus(bool unTrigger) // FUNCTION: SHH 0x104dfe50
 }
 
 
-void ITrigger::SlayEd_Trigger() // STUB: SHH 0x104dfe80
+void ITrigger::SlayEd_Trigger() // STUB: SHH 0x104dfe80 // Retail stores this into m_pPreviousTrigger with no IInstance* copy (frame 0x20, ours 0x24); dropping the pInstance local from IInstancePtr::operator=(T*) matches it but breaks four claimed functions here, and X360 compiles this body out.
 {
 	for (int i = 0; i < dTriggerInstance.Length(); ++i)
 	{
@@ -1558,9 +1558,9 @@ void IFilterCounter::Prop_Serialize() // FUNCTION: SHH 0x104e3f20
 }
 
 
-void IFilterCounter::Trigger() // STUB: SHH 0x104e4010 // int MathMax ternary form differs from StdMathInclude.h if/else
+void IFilterCounter::Trigger() // STUB: SHH 0x104e4010 // Line 1568: retail inlines a ternary-bodied int max whose test is 0 >= v (cmp [v],0; jg; one jmp; result temp at the frame bottom); MathMax and MMax are if/else with > (jns, two jmps), and X360 inlines whichever helper it was.
 {
-	IObject* pSource = m_pPreviousTrigger;
+	IObject* pObject = m_pPreviousTrigger;
 	if (m_bNumericMode)
 	{
 		if (filterCounter > 0)
@@ -1578,15 +1578,15 @@ void IFilterCounter::Trigger() // STUB: SHH 0x104e4010 // int MathMax ternary fo
 	}
 	else
 	{
-		if (m_allowRepeatedSources || !dListTriggeredBy.Contains(pSource->GetID()))
+		if (m_allowRepeatedSources || !dListTriggeredBy.Contains(pObject->GetID()))
 		{
-			dListTriggeredBy.Add(pSource->GetID());
-			int count = dListTriggeredBy.Length();
-			if (count == filterCounter)
+			dListTriggeredBy.Add(pObject->GetID());
+			int nTriggeredBy = dListTriggeredBy.Length();
+			if (nTriggeredBy == filterCounter)
 				ITrigger::Trigger();
 			if (m_bLogCount)
 			{
-				TString strMsg("%s: Filter Count: %i / %i", m_instanceName.ToCharPtr(), count, filterCounter);
+				TString strMsg("%s: Filter Count: %i / %i", m_instanceName.ToCharPtr(), nTriggeredBy, filterCounter);
 				TGO::UIMessage(strMsg, false, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
 				Log(strMsg);
 			}
