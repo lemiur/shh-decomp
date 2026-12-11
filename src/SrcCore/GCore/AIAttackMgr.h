@@ -26,7 +26,7 @@ struct TAIAttackMgr
 	bool HasPlannedAttack();
 	const scripting::TSequence* GetSelectedAttack() { return m_pSelectedAttack; } // aiattackmgr.h:66
 	const scripting::TSequence* GetPlannedAttack() { return m_pPlannedAttack; } // aiattackmgr.h:67
-	const scripting::TSequence* GetCurrentAttack();
+	const scripting::TSequence* GetCurrentAttack() { return m_pCurrentAttack; }
 	float GetAttackRangeMin() { return m_fPendingAttackRangeMin; } // aiattackmgr.h:69
 	float GetAttackRangeMax() { return m_fPendingAttackRangeMax; } // aiattackmgr.h:70
 	bool IsDoingHelplessAttack() { return m_bDoingHelplessAttack; } // aiattackmgr.h:71

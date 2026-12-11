@@ -35,7 +35,7 @@ struct TAIMovement : public TAIObjectBase
 	const TVector& GetActualFaceDir() { return m_vFaceDir; }
 	const TVector& GetMovementDest() { return m_vDest; }
 	void SetMovementDest(const TVector& vDest, bool bAllowSplines);
-	const TBezierCurve& GetMovementSpline();
+	const TBezierCurve& GetMovementSpline() { return m_movementSpline; }
 	bool IsUnset() const { return m_eState == MOVESTATE_Unset; }
 	bool IsSet() const { return m_eState == MOVESTATE_Set; }
 	bool IsDone() const { return m_eState == MOVESTATE_Done; }

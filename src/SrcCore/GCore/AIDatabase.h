@@ -275,7 +275,7 @@ public:
 	TAIDB_ActivitySetRecord* GetActivitySetRecord(const char* activitySetName);
 	TAIDB_ActivityRecord* GetActivityRecord(EAIActivityType eActivityType);
 	TAIDB_ActivityRecord* GetActivityRecord(const char*);
-	TAIDB_ConstantsRecord* GetConstantsRecord() { ASSERTMSG(m_pConstantsRecord, "AIDatabase constants record has not been loaded or found."); return m_pConstantsRecord; }
+	TAIDB_ConstantsRecord* GetConstantsRecord();
 	TAIDB_NavMeshFlagsRecord* GetNavMeshFlagsRecord();
 	struct TAIXMLAttributeSetListCore : public TAIXMLAttributeSetListBase<TAIDB_AttributeSetRecord>
 	{
@@ -900,9 +900,9 @@ inline void TAIDB_NavMeshFlagsRecord::XML_Serialize(TXMLPropertyFormatter& f) //
 
 
 
-inline TAIDB_NavMeshFlagsRecord* TAIDatabaseMgr::GetNavMeshFlagsRecord() // FUNCTION: SHH 0x106c68f0
-{
-	ASSERTMSG(m_pNavMeshFlagsRecord, "AIDatabase navmesh record has not been loaded or found.");
-	return m_pNavMeshFlagsRecord;
-}
+
+inline TAIDB_ConstantsRecord* TAIDatabaseMgr::GetConstantsRecord() { ASSERTMSG(m_pConstantsRecord, "AIDatabase constants record has not been loaded or found."); return m_pConstantsRecord; } // FUNCTION: SHH 0x101978a0
+inline TAIDB_NavMeshFlagsRecord* TAIDatabaseMgr::GetNavMeshFlagsRecord() { ASSERTMSG(m_pNavMeshFlagsRecord, "AIDatabase navmesh record has not been loaded or found."); return m_pNavMeshFlagsRecord; } // FUNCTION: SHH 0x106c68f0
+
+
 #endif
