@@ -47,10 +47,10 @@ inline void TPlane::Set(const TVector& pN, float pD) // FUNCTION: SHH 0x10c8b260
 
 inline void TPlane::Compute(const TVector& v1, const TVector& v2, const TVector& v3, float epsilon) // FUNCTION: SHH 0x10509440
 {
-	TVector side1 = v2 - v1;
-	TVector side2 = v2 - v3;
-	TVector normal = side1 % side2;
-	n = normal;
+	TVector d1 = v2 - v1;
+	TVector d2 = v2 - v3;
+	n = Cross(d1, d2);
+
 	if (epsilon != 0.0)
 	{
 		if (n.LengthSquared() < epsilon * epsilon)
@@ -61,13 +61,13 @@ inline void TPlane::Compute(const TVector& v1, const TVector& v2, const TVector&
 		else
 		{
 			n.Normalize();
-			d = TVector(n) ^ v1;
+			d = TVector(n.x, n.y, n.z) ^ v1;
 		}
 	}
 	else
 	{
 		n.Normalize();
-		d = TVector(n) ^ v1;
+		d = TVector(n.x, n.y, n.z) ^ v1;
 	}
 }
 
