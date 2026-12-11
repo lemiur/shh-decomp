@@ -112,7 +112,7 @@ void IRigidBodyRadialImpulse::Event_Touch(const TEventParams_Touch& params) // S
 	if (TGO::TestCollision_LineTrace(testOutput, p1, p2, 0.0f, m_CollisionFlags, 0, &ignoreList))
 
 		return;
-	TVector impulseVec = (p2 - p1).Normal() * m_strength;
+	TVector impulseVec = Normal(p2 - p1) * m_strength;
 	physics::sim::ApplyPointImpulse(params.m_pObject, impulseVec, p2);
 }
 
