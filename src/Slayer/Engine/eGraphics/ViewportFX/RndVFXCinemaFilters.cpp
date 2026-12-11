@@ -30,7 +30,7 @@ struct TRndBloomBand
 		pTexture = 0;
 	}
 };
-
+#include "../system/RndCameraState.hpp"
 static const unsigned int CINEMA_FILTER_NOISE_FRAMES = 64;
 static const char* s_vShaderNames[] = { "VS_Thru" };
 static const char* s_filterShaderNames[] =
@@ -500,7 +500,7 @@ void TRndVFXCinemaFilters::SetFilmGrainParams(TResource<TRndTexture>& noiseTextu
 
 
 
-void TRndVFXCinemaFilters::CalculateBloomTexturesAndCombine() // STUB: SHH 0x1115c4d0 // all 1083 bytes equal but the frame, 0x138 vs 0x13c: one more /Ob1 reservation of a declined inline in retail (RndCameraState.hpp instead of .h gives 0x150)
+void TRndVFXCinemaFilters::CalculateBloomTexturesAndCombine() // FUNCTION: SHH 0x1115c4d0
 {
 	if (m_enableBloom)
 	{
@@ -598,7 +598,7 @@ void TRndVFXCinemaFilters::CalculateBloomTexturesAndCombine() // STUB: SHH 0x111
 
 
 
-void TRndVFXCinemaFilters::CalculateAverageLuminanceTexture() // STUB: SHH 0x1115c910 // /Ob1 budget: ours expands the first BlendEnable_Set(false) (gFirstFrame branch), retail calls it; frame 0x10c vs 0x120, the rest of the body equal
+void TRndVFXCinemaFilters::CalculateAverageLuminanceTexture() // FUNCTION: SHH 0x1115c910
 {
 	unsigned int firstBandID = 3;
 	TRndProfile::BeginGPUSample("Tonemap_Downsample");
