@@ -19,7 +19,7 @@ static bool gUseXMLFile = true; static bool gActuallyScanDirectories = true;
 #include "../../../StdGlobal/EGInterface.h"
 #include "../../../StdGlobal/StdGlobalParams.h"
 #include "StdSimple.h"
-
+#include "../../../StdAssetManagement/PackageUtilities.h"
 void TRndDirectory::Init() // FUNCTION: SHH 0x11149200
 {
 	ASSERTMSG(!m_pDirectoryHash && !m_pScannedDirectories, "The TRndDirectory subsystem was attempted to be initialized more than once");
@@ -139,73 +139,73 @@ bool AMostRecentThanB(SystemTimestamp& a, SystemTimestamp& b) // FUNCTION: SHH 0
 
 
 
-void TRndDirectory::SetWorkingPath(const TString& workingPath) // STUB: SHH 0x11149690 // The working-directory setup still needs the XML asset-root loading and cache population.
+void TRndDirectory::SetWorkingPath(const TString& workingPath) // FUNCTION: SHH 0x11149690
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	char workingPathBuf[1024];
+	StrCpy(workingPathBuf, *workingPath);
+
+	if (workingPathBuf[strlen(workingPathBuf) - 1] == '\\' || workingPathBuf[strlen(workingPathBuf) - 1] == '/')
+		workingPathBuf[strlen(workingPathBuf) - 1] = 0;
+
+	if (m_pWorkingPath)
+		delete m_pWorkingPath;
+	m_pWorkingPath = new TString;
+	*m_pWorkingPath = TString(workingPathBuf);
+
+	if (m_pTree)
+		delete m_pTree;
+	m_pTree = 0;
+
+	unsigned char newestIndex = 0xff;
+	SystemTimestamp newestTime;
+	memset(&newestTime, 0, sizeof(newestTime));
+	FileData assetFileData;
+
+	if (StdFile::Exists(*TString("%s\\assets_pc.xml", workingPathBuf), false))
+	{
+		StdFile::TimeAndDate(*TString("%s\\assets_pc.xml", workingPathBuf), &assetFileData);
+		if (AMostRecentThanB(assetFileData.write, newestTime))
+		{
+			newestTime = assetFileData.write;
+			newestIndex = 0;
+		}
+	}
+
+	if (StdFile::Exists(*TString("%s\\assets_xenon.xml", workingPathBuf), false))
+	{
+		StdFile::TimeAndDate(*TString("%s\\assets_xenon.xml", workingPathBuf), &assetFileData);
+		if (AMostRecentThanB(assetFileData.write, newestTime))
+		{
+			newestTime = assetFileData.write;
+			newestIndex = 1;
+		}
+	}
+
+	if (StdFile::Exists(*TString("%s\\assets_ps3.xml", workingPathBuf), false))
+	{
+		StdFile::TimeAndDate(*TString("%s\\assets_ps3.xml", workingPathBuf), &assetFileData);
+		if (AMostRecentThanB(assetFileData.write, newestTime))
+		{
+			newestTime = assetFileData.write;
+			newestIndex = 2;
+		}
+	}
+
+	if (newestIndex == 0)
+	{
+		m_pTree = new PackageSystem::TAssetTree;
+		PackageSystem::Deserialize(*TString("%s\\assets_pc.xml", workingPathBuf), "AssetTree", *static_cast<PackageSystem::TAssetTree*>(m_pTree), false);
+	}
+	else if (newestIndex == 1)
+	{
+		m_pTree = new PackageSystem::TAssetTree;
+		PackageSystem::Deserialize(*TString("%s\\assets_xenon.xml", workingPathBuf), "AssetTree", *static_cast<PackageSystem::TAssetTree*>(m_pTree), false);
+	}
+	else if (newestIndex == 2)
+	{
+		m_pTree = new PackageSystem::TAssetTree;
+		PackageSystem::Deserialize(*TString("%s\\assets_ps3.xml", workingPathBuf), "AssetTree", *static_cast<PackageSystem::TAssetTree*>(m_pTree), false);
+	}
 
 
 
