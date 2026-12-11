@@ -86,6 +86,15 @@ inline void TRndParticleGeom::SetSpinOffset(const TVector& offset) { m_spinOffse
 inline void TRndParticleGeom::SetDiffuseMultiplier(const TRndColor& col) { m_diffuseMultiplier = col; }
 inline void TRndParticleGeom::SetSpecularMultiplier(const TRndColor& col) { m_specularMultiplier = col; }
 inline void TRndParticleGeom::SetSpecularPower(const float pwr) { m_specularPower = pwr; }
+inline unsigned int TRndParticleGeom::GetFrameCountAcross() { return m_FrameCountAcross; }
+inline unsigned int TRndParticleGeom::GetFrameCountDown() { return m_FrameCountDown; }
+inline float TRndParticleGeom::GetFadeMult() const { return m_fadeMult; }
+inline float TRndParticleGeom::GetBrightness() { return m_brightness; }
+inline float TRndParticleGeom::GetRefractionScale() { return m_refractionScale; }
+inline TResource<TRndTexture>& TRndParticleGeom::GetTexture() { return m_pTexture; }
+inline TResource<TRndTexture>& TRndParticleGeom::GetNormalMap() { return m_pNormalMap; }
+inline TResource<TRndTexture>& TRndParticleGeom::GetDensityMap() { return m_pDensityMap; }
+inline TVector& TRndParticleGeom::GetSpinOffset() { return m_spinOffset; }
 
 struct TRndParticleGroup : public TRndDynamicRenderable
 {
