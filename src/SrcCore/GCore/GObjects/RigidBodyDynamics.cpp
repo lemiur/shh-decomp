@@ -93,7 +93,7 @@ void IRigidBodyRadialImpulse::Trigger() // FUNCTION: SHH 0x1030a710
 	m_triggered = true;
 }
 
-void IRigidBodyRadialImpulse::Event_Touch(const TEventParams_Touch& params) // STUB: SHH 0x1030a830 // Retail calls TVector::Normal out of line. The shared inline body expands here.
+void IRigidBodyRadialImpulse::Event_Touch(const TEventParams_Touch& params) // FUNCTION: SHH 0x1030a830
 {
 
 
