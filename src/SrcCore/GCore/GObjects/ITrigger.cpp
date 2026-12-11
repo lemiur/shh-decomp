@@ -660,7 +660,7 @@ void ITrigger::CallStatus(bool unTrigger) // FUNCTION: SHH 0x104dfe50
 }
 
 
-void ITrigger::SlayEd_Trigger() // STUB: SHH 0x104dfe80 // Retail stores this into m_pPreviousTrigger with no IInstance* copy (frame 0x20, ours 0x24); dropping the pInstance local from IInstancePtr::operator=(T*) matches it but breaks four claimed functions here, and X360 compiles this body out.
+void ITrigger::SlayEd_Trigger() // FUNCTION: SHH 0x104dfe80
 {
 	for (int i = 0; i < dTriggerInstance.Length(); ++i)
 	{
