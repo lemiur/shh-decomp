@@ -610,40 +610,40 @@ bool TInputDeviceKeyboard::CanUnblock(TInputData& data) // FUNCTION: SHH 0x10f4a
 	return true;
 }
 
-bool TInputDeviceKeyboard::Poll() // STUB: SHH 0x10f4a5e0 // The debug-key storage referents and event-frame slots still differ.
+bool TInputDeviceKeyboard::Poll() // FUNCTION: SHH 0x10f4a5e0
 {
 	if (!TInputDevice_DI::Poll())
 		return false;
 	if (m_lEvents >= MAX_INPUT_FRAMES)
 		return true;
 
-	unsigned char state[MAX_NUM_KEYS];
-	m_lpdid->GetDeviceState(sizeof(state), state);
+	unsigned char keyState[MAX_NUM_KEYS];
+	m_lpdid->GetDeviceState(sizeof(keyState), keyState);
 	TInputData* lpData = &m_rgEvents[m_lEvents++];
 	lpData->Clear();
 	if (GetKeyState(VK_CAPITAL) & 1)
-		state[DIK_CAPITAL] = BUTTON_PRESSED;
+		keyState[DIK_CAPITAL] = BUTTON_PRESSED;
 	else
-		state[DIK_CAPITAL] = 0;
+		keyState[DIK_CAPITAL] = 0;
 
 	for (int i = 0; i < MAX_NUM_KEYS; ++i)
 	{
-		// The original shifts the masked state before converting it to bool.
-		lpData->SetKeyState(static_cast<unsigned char>(i), (state[i] & BUTTON_PRESSED) >> 4);
+		// The original shifts the masked key state before converting it to bool.
+		lpData->SetKeyState(static_cast<unsigned char>(i), (keyState[i] & BUTTON_PRESSED) >> 4);
 	}
 
-	unsigned int holdFrames = UINT_MAX;
+	unsigned int minFrames = UINT_MAX;
 	unsigned char key;
 	for (int i = 0; i < MAX_NUM_KEYS; ++i)
 	{
-		if (state[i] & BUTTON_PRESSED)
+		if (keyState[i] & BUTTON_PRESSED)
 		{
 			++s_keyHoldFrames[i];
 			if (i == DIK_LSHIFT || i == DIK_RSHIFT || i == DIK_LCONTROL || i == DIK_RCONTROL)
 				continue;
-			if (holdFrames > s_keyHoldFrames[i])
+			if (minFrames > s_keyHoldFrames[i])
 			{
-				holdFrames = s_keyHoldFrames[i];
+				minFrames = s_keyHoldFrames[i];
 				key = static_cast<unsigned char>(i);
 			}
 		}
@@ -653,13 +653,13 @@ bool TInputDeviceKeyboard::Poll() // STUB: SHH 0x10f4a5e0 // The debug-key stora
 
 	if (s_debugKeyDelay > 0)
 		--s_debugKeyDelay;
-	if (holdFrames == UINT_MAX)
+	if (minFrames == UINT_MAX)
 		return true;
-	if (holdFrames == 1 || (key == s_lastDebugKey && s_debugKeyDelay == 0))
+	if (minFrames == 1 || (key == s_lastDebugKey && s_debugKeyDelay == 0))
 	{
 		s_lastDebugKey = key;
 		s_debugKeyQueue.Add(key);
-		s_debugKeyDelay = holdFrames == 1 ? DEBUG_KEY_FIRST_DELAY : DEBUG_KEY_REPEAT_DELAY;
+		s_debugKeyDelay = minFrames == 1 ? DEBUG_KEY_FIRST_DELAY : DEBUG_KEY_REPEAT_DELAY;
 	}
 	return true;
 }
