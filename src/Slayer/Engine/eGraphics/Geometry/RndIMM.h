@@ -69,7 +69,7 @@ private:
 public: static TRndImmBankPool s_bankPool[2][1];
 	static bool s_bDiscardDynamicBuffer[1];
 	friend struct TRndImmGeometry;
-public: bool Lock(int rangeStart, int rangeLength); void Unlock(); void Share(TRndImmStream* pStream); void SetElementCount(const unsigned short num); // rndimm.hpp:243
+public: bool Lock(int rangeStart, int rangeLength); void Unlock(); void Share(TRndImmStream* pStream); void SetElementCount(const unsigned short num); unsigned int GetElementCount() { return m_numVertsAllocated; } // rndimm.hpp:243, rndimm.h:197
 };
 struct TRndImmGeometry : public TRndDynamicRenderable
 {
