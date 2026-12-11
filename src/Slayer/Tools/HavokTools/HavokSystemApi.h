@@ -771,4 +771,12 @@ public:
 	T m_storage[N];
 };
 
+// hkErrStream formats into a caller buffer (HK_WARN, HK_ASSERT); its implicit destructor is emitted where an
+// unwind needs it.
+class hkErrStream : public hkOstream { public: hkErrStream(void* buf, int bufSize); };
+
+#define HK_MULTILINE_MACRO_BEGIN if (1) {
+#define HK_MULTILINE_MACRO_END } else
+#define HK_WARN(id, TEXT) HK_MULTILINE_MACRO_BEGIN char assertBuf[512]; hkErrStream ostr(assertBuf, sizeof(assertBuf)); ostr << TEXT; hkError::getInstance().message(hkError::MESSAGE_WARNING, id, assertBuf, __FILE__, __LINE__); HK_MULTILINE_MACRO_END
+
 #endif
