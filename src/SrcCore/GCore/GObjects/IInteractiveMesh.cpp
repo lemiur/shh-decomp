@@ -4877,339 +4877,339 @@ void IInteractiveMesh::SetScrollingUVRate(float xRate, float yRate, int channel)
 	}
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "IMovingProp.h"
+void IInteractiveMesh::InitInLevel() // FUNCTION: SHH 0x1039d7c0
+{
+	IObject::InitInLevel();
+
+	for (int i = m_dLinkedMeshMap.Length() - 1; i >= 0; --i)
+	{
+		if (!m_dLinkedMeshMap[i].m_pIMesh)
+		{
+			m_dLinkedMeshMap.Remove(i);
+			Warning(WARNING_LevelDesign, TString("InteractiveMesh< %s - %i > has a linked meshed that is not linked to an IMesh!!!", mesh.m_file.GetFile(REMOVE_EXT), GetID()));
+		}
+	}
+
+	if (m_bHasBeenUsed && m_pType->m_idsTypeName == TIDStringLiteral("FleshWall") && m_idsState == TIDStringLiteral("Done"))
+	{
+		SetState(TIDStringLiteral("Cut"), true, true);
+		m_characterID = TGO::GetPlayer()->GetID();
+		m_automaticStartAttachment = TIDStringLiteral("attachmentPoint1");
+		m_bTriggerMeshOnly = true;
+		AutomaticStartInteraction(true, true);
+		m_objectAnimTime = m_objectAnimLength * 0.333f;
+		TickState(0.061f);
+		m_objectAnimTime = m_objectAnimLength * 0.666f;
+		TickState(0.061f);
+		m_objectAnimTime = m_objectAnimLength * 0.999f;
+		TickState(0.061f);
+	}
+	else if (m_bHasBeenUsed && m_pType->m_idsTypeName == TIDStringLiteral("Camocloth") && m_idsState == TIDStringLiteral("Done"))
+	{
+		m_bSuspendAllTriggers = true;
+		SetState(TIDStringLiteral("Cut"), false, true);
+		m_characterID = TGO::GetPlayer()->GetID();
+		m_automaticStartAttachment = TIDStringLiteral("attachmentPoint1");
+		m_bTriggerMeshOnly = true;
+		AutomaticStartInteraction(true, true);
+		UnsetTriggerList(m_dTriggerOnStartState);
+		UnsetTriggerList(m_dTriggerOnEndState);
+		UnsetTriggerList(m_dTriggerOnStart);
+		UnsetTriggerList(m_dTriggerOnSucessfulStart);
+		UnsetTriggerList(m_dTriggerOnFailedStart);
+		UnsetTriggerList(m_dTriggerOnFinish);
+		UnsetTriggerList(m_dTriggerOnSucessfulFinish);
+		UnsetTriggerList(m_dTriggerOnFailedFinish);
+		UnsetTriggerList(m_dTriggerOnInterruption);
+		UnsetTriggerList(m_dTriggerOnInterruptionFinish);
+		UnsetTriggerList(m_dTriggerOnObjectPercentage);
+		UnsetTriggerList(m_dTriggerOnCharacterPercentage);
+		m_objectAnimTime = m_objectAnimLength * 0.333f;
+		TickState(0.061f);
+		m_objectAnimTime = m_objectAnimLength * 0.666f;
+		TickState(0.061f);
+		m_objectAnimTime = m_objectAnimLength * 0.999f;
+		TickState(0.061f);
+	}
+	else if (m_bHasBeenUsed && m_pType->m_idsTypeName == TIDStringLiteral("WeakWallTearDown") && m_idsState == TIDStringLiteral("Done"))
+	{
+		SetState(TIDStringLiteral("Break"), true, true);
+		m_characterID = TGO::GetPlayer()->GetID();
+		m_automaticStartAttachment = TIDStringLiteral("attachmentPoint1");
+		m_bTriggerMeshOnly = true;
+		AutomaticStartInteraction(true, true);
+		UnsetTriggerList(m_dTriggerOnStartState);
+		UnsetTriggerList(m_dTriggerOnEndState);
+		UnsetTriggerList(m_dTriggerOnStart);
+		UnsetTriggerList(m_dTriggerOnSucessfulStart);
+		UnsetTriggerList(m_dTriggerOnFailedStart);
+		UnsetTriggerList(m_dTriggerOnFinish);
+		UnsetTriggerList(m_dTriggerOnSucessfulFinish);
+		UnsetTriggerList(m_dTriggerOnFailedFinish);
+		UnsetTriggerList(m_dTriggerOnInterruption);
+		UnsetTriggerList(m_dTriggerOnInterruptionFinish);
+		UnsetTriggerList(m_dTriggerOnObjectPercentage);
+		UnsetTriggerList(m_dTriggerOnCharacterPercentage);
+		m_objectAnimTime = m_objectAnimLength * 0.333f;
+		TickState(0.061f);
+		m_objectAnimTime = m_objectAnimLength * 0.666f;
+		TickState(0.061f);
+		m_objectAnimTime = m_objectAnimLength * 0.999f;
+		TickState(0.061f);
+	}
+	else if (m_bHasBeenUsed && m_pType->m_idsTypeName == TIDStringLiteral("AxeWall") && (m_idsState == TIDStringLiteral("Swing2") || m_idsState == TIDStringLiteral("Swing3") || m_idsState == TIDStringLiteral("Done")))
+	{
+		if (m_idsState == TIDStringLiteral("Swing2"))
+		{
+			SetState(TIDStringLiteral("Swing1"), true, true);
+			m_characterID = TGO::GetPlayer()->GetID();
+			m_automaticStartAttachment = TIDStringLiteral("attachmentPoint1");
+			m_bTriggerMeshOnly = true;
+			AutomaticStartInteraction(true, true);
+			UnsetTriggerList(m_dTriggerOnStartState);
+			UnsetTriggerList(m_dTriggerOnEndState);
+			UnsetTriggerList(m_dTriggerOnStart);
+			UnsetTriggerList(m_dTriggerOnSucessfulStart);
+			UnsetTriggerList(m_dTriggerOnFailedStart);
+			UnsetTriggerList(m_dTriggerOnFinish);
+			UnsetTriggerList(m_dTriggerOnSucessfulFinish);
+			UnsetTriggerList(m_dTriggerOnFailedFinish);
+			UnsetTriggerList(m_dTriggerOnInterruption);
+			UnsetTriggerList(m_dTriggerOnInterruptionFinish);
+			UnsetTriggerList(m_dTriggerOnObjectPercentage);
+			UnsetTriggerList(m_dTriggerOnCharacterPercentage);
+			m_objectAnimTime = m_objectAnimLength * 0.333f;
+			TickState(0.061f);
+			m_objectAnimTime = m_objectAnimLength * 0.666f;
+			TickState(0.061f);
+			m_objectAnimTime = m_objectAnimLength * 0.999f;
+			TickState(0.061f);
+		}
+		else if (m_idsState == TIDStringLiteral("Swing3"))
+		{
+			SetState(TIDStringLiteral("Swing2"), true, true);
+			m_characterID = TGO::GetPlayer()->GetID();
+			m_automaticStartAttachment = TIDStringLiteral("attachmentPoint1");
+			m_bTriggerMeshOnly = true;
+			AutomaticStartInteraction(true, true);
+			UnsetTriggerList(m_dTriggerOnStartState);
+			UnsetTriggerList(m_dTriggerOnEndState);
+			UnsetTriggerList(m_dTriggerOnStart);
+			UnsetTriggerList(m_dTriggerOnSucessfulStart);
+			UnsetTriggerList(m_dTriggerOnFailedStart);
+			UnsetTriggerList(m_dTriggerOnFinish);
+			UnsetTriggerList(m_dTriggerOnSucessfulFinish);
+			UnsetTriggerList(m_dTriggerOnFailedFinish);
+			UnsetTriggerList(m_dTriggerOnInterruption);
+			UnsetTriggerList(m_dTriggerOnInterruptionFinish);
+			UnsetTriggerList(m_dTriggerOnObjectPercentage);
+			UnsetTriggerList(m_dTriggerOnCharacterPercentage);
+			m_objectAnimTime = m_objectAnimLength * 0.333f;
+			TickState(0.061f);
+			m_objectAnimTime = m_objectAnimLength * 0.666f;
+			TickState(0.061f);
+			m_objectAnimTime = m_objectAnimLength * 0.999f;
+			TickState(0.061f);
+		}
+		if (m_idsState == TIDStringLiteral("Done"))
+		{
+			SetState(TIDStringLiteral("Swing3"), true, true);
+			m_characterID = TGO::GetPlayer()->GetID();
+			m_automaticStartAttachment = TIDStringLiteral("attachmentPoint1");
+			m_bTriggerMeshOnly = true;
+			AutomaticStartInteraction(true, true);
+			UnsetTriggerList(m_dTriggerOnStartState);
+			UnsetTriggerList(m_dTriggerOnEndState);
+			UnsetTriggerList(m_dTriggerOnStart);
+			UnsetTriggerList(m_dTriggerOnSucessfulStart);
+			UnsetTriggerList(m_dTriggerOnFailedStart);
+			UnsetTriggerList(m_dTriggerOnFinish);
+			UnsetTriggerList(m_dTriggerOnSucessfulFinish);
+			UnsetTriggerList(m_dTriggerOnFailedFinish);
+			UnsetTriggerList(m_dTriggerOnInterruption);
+			UnsetTriggerList(m_dTriggerOnInterruptionFinish);
+			UnsetTriggerList(m_dTriggerOnObjectPercentage);
+			UnsetTriggerList(m_dTriggerOnCharacterPercentage);
+			m_objectAnimTime = m_objectAnimLength * 0.333f;
+			TickState(0.061f);
+			m_objectAnimTime = m_objectAnimLength * 0.666f;
+			TickState(0.061f);
+			m_objectAnimTime = m_objectAnimLength * 0.999f;
+			TickState(0.061f);
+		}
+	}
+	else if (m_bHasBeenUsed && m_pType->m_idsTypeName == TIDStringLiteral("PushObject") && m_idsState == TIDStringLiteral("Done"))
+	{
+		SetState(TIDStringLiteral("Ready"), true, true);
+		m_characterID = TGO::GetPlayer()->GetID();
+		if (IsProfile(TIDStringLiteral("NormalPush")))
+			m_automaticStartAttachment = TIDStringLiteral("attachmentPoint1");
+		else if (IsProfile(TIDStringLiteral("Bookcase")))
+			m_automaticStartAttachment = TIDStringLiteral("BookCasePushAttachment");
+		else if (IsProfile(TIDStringLiteral("MetalCagePush")))
+			m_automaticStartAttachment = TIDStringLiteral("metalCagePushAttachment");
+		m_bTriggerMeshOnly = true;
+		AutomaticStartInteraction(true, true);
+		UnsetTriggerList(m_dTriggerOnStartState);
+		UnsetTriggerList(m_dTriggerOnEndState);
+		UnsetTriggerList(m_dTriggerOnStart);
+		UnsetTriggerList(m_dTriggerOnSucessfulStart);
+		UnsetTriggerList(m_dTriggerOnFailedStart);
+		UnsetTriggerList(m_dTriggerOnFinish);
+		UnsetTriggerList(m_dTriggerOnSucessfulFinish);
+		UnsetTriggerList(m_dTriggerOnFailedFinish);
+		UnsetTriggerList(m_dTriggerOnInterruption);
+		UnsetTriggerList(m_dTriggerOnInterruptionFinish);
+		UnsetTriggerList(m_dTriggerOnObjectPercentage);
+		UnsetTriggerList(m_dTriggerOnCharacterPercentage);
+		m_objectAnimTime = m_objectAnimLength * 0.333f;
+		TickState(0.061f);
+		m_objectAnimTime = m_objectAnimLength * 0.666f;
+		TickState(0.061f);
+		m_objectAnimTime = m_objectAnimLength * 0.999f;
+		TickState(0.061f);
+	}
+	else if (m_bHasBeenUsed && m_pType->m_idsTypeName == TIDStringLiteral("PushBookCase") && m_idsState == TIDStringLiteral("Done"))
+	{
+		SetState(TIDStringLiteral("Ready"), true, true);
+		m_characterID = TGO::GetPlayer()->GetID();
+		m_automaticStartAttachment = TIDStringLiteral("BookCasePushAttachment");
+		m_bTriggerMeshOnly = true;
+		AutomaticStartInteraction(true, true);
+		UnsetTriggerList(m_dTriggerOnStartState);
+		UnsetTriggerList(m_dTriggerOnEndState);
+		UnsetTriggerList(m_dTriggerOnStart);
+		UnsetTriggerList(m_dTriggerOnSucessfulStart);
+		UnsetTriggerList(m_dTriggerOnFailedStart);
+		UnsetTriggerList(m_dTriggerOnFinish);
+		UnsetTriggerList(m_dTriggerOnSucessfulFinish);
+		UnsetTriggerList(m_dTriggerOnFailedFinish);
+		UnsetTriggerList(m_dTriggerOnInterruption);
+		UnsetTriggerList(m_dTriggerOnInterruptionFinish);
+		UnsetTriggerList(m_dTriggerOnObjectPercentage);
+		UnsetTriggerList(m_dTriggerOnCharacterPercentage);
+		m_objectAnimTime = m_objectAnimLength * 0.333f;
+		TickState(0.061f);
+		m_objectAnimTime = m_objectAnimLength * 0.666f;
+		TickState(0.061f);
+		m_objectAnimTime = m_objectAnimLength * 0.999f;
+		TickState(0.061f);
+	}
+	else if (m_bHasBeenUsed && m_pType->m_idsTypeName == TIDStringLiteral("ElectricLeverPull") && m_idsState == TIDStringLiteral("Done"))
+	{
+		SetState(TIDStringLiteral("Ready"), true, true);
+		m_characterID = TGO::GetPlayer()->GetID();
+		m_automaticStartAttachment = TIDStringLiteral("attachmentPoint1");
+		m_bTriggerMeshOnly = true;
+		AutomaticStartInteraction(true, true);
+		UnsetTriggerList(m_dTriggerOnStartState);
+		UnsetTriggerList(m_dTriggerOnEndState);
+		UnsetTriggerList(m_dTriggerOnStart);
+		UnsetTriggerList(m_dTriggerOnSucessfulStart);
+		UnsetTriggerList(m_dTriggerOnFailedStart);
+		UnsetTriggerList(m_dTriggerOnFinish);
+		UnsetTriggerList(m_dTriggerOnSucessfulFinish);
+		UnsetTriggerList(m_dTriggerOnFailedFinish);
+		UnsetTriggerList(m_dTriggerOnInterruption);
+		UnsetTriggerList(m_dTriggerOnInterruptionFinish);
+		UnsetTriggerList(m_dTriggerOnObjectPercentage);
+		UnsetTriggerList(m_dTriggerOnCharacterPercentage);
+		m_objectAnimTime = m_objectAnimLength * 0.333f;
+		TickState(0.061f);
+		m_objectAnimTime = m_objectAnimLength * 0.666f;
+		TickState(0.061f);
+		m_objectAnimTime = m_objectAnimLength * 0.999f;
+		TickState(0.061f);
+	}
+	else if (m_bHasBeenUsed && m_pType->m_idsTypeName == TIDStringLiteral("NormalBookCase") && m_idsState == TIDStringLiteral("Done"))
+	{
+		IMovingProp* pShitButton = rtti_cast<IMovingProp>(TGO::GetObject(0x3509, false));
+		if (pShitButton)
+			pShitButton->Ghost();
+		SetState(TIDStringLiteral("Ready"), true, true);
+		m_characterID = TGO::GetPlayer()->GetID();
+		m_automaticStartAttachment = TIDStringLiteral("attachmentPoint1");
+		m_bTriggerMeshOnly = true;
+		AutomaticStartInteraction(true, true);
+		UnsetTriggerList(m_dTriggerOnStartState);
+		UnsetTriggerList(m_dTriggerOnEndState);
+		UnsetTriggerList(m_dTriggerOnStart);
+		UnsetTriggerList(m_dTriggerOnSucessfulStart);
+		UnsetTriggerList(m_dTriggerOnFailedStart);
+		UnsetTriggerList(m_dTriggerOnFinish);
+		UnsetTriggerList(m_dTriggerOnSucessfulFinish);
+		UnsetTriggerList(m_dTriggerOnFailedFinish);
+		UnsetTriggerList(m_dTriggerOnInterruption);
+		UnsetTriggerList(m_dTriggerOnInterruptionFinish);
+		UnsetTriggerList(m_dTriggerOnObjectPercentage);
+		UnsetTriggerList(m_dTriggerOnCharacterPercentage);
+		m_objectAnimTime = m_objectAnimLength * 0.333f;
+		TickState(0.061f);
+		m_objectAnimTime = m_objectAnimLength * 0.666f;
+		TickState(0.061f);
+		m_objectAnimTime = m_objectAnimLength * 0.999f;
+		TickState(0.061f);
+	}
+	else if (m_bHasBeenUsed && (m_pType->m_idsTypeName == TIDStringLiteral("TwoWayDoor") || m_pType->m_idsTypeName == TIDStringLiteral("TwoWayDoorPush") || m_pType->m_idsTypeName == TIDStringLiteral("OneWayDoorLeft") || m_pType->m_idsTypeName == TIDStringLiteral("OneWayDoorRight")) && (m_idsState == TIDStringLiteral("OpenRight") || m_idsState == TIDStringLiteral("OpenLeft")))
+	{
+		if (m_imsState != IMS_STATE_ACTIVE || m_imsState != IMS_STATE_INACTIVE) // R36: always true
+			m_imsState = IMS_STATE_ACTIVE;
+		SetState(TIDStringLiteral("Closed"), true, true);
+		UnsetTriggerList(m_dTriggerOnStartState);
+		UnsetTriggerList(m_dTriggerOnEndState);
+		UnsetTriggerList(m_dTriggerOnStart);
+		UnsetTriggerList(m_dTriggerOnSucessfulStart);
+		UnsetTriggerList(m_dTriggerOnFailedStart);
+		UnsetTriggerList(m_dTriggerOnFinish);
+		UnsetTriggerList(m_dTriggerOnSucessfulFinish);
+		UnsetTriggerList(m_dTriggerOnFailedFinish);
+		UnsetTriggerList(m_dTriggerOnInterruption);
+		UnsetTriggerList(m_dTriggerOnInterruptionFinish);
+		UnsetTriggerList(m_dTriggerOnObjectPercentage);
+		UnsetTriggerList(m_dTriggerOnCharacterPercentage);
+	}
+	else if (m_bHasBeenUsed && m_pType->m_idsTypeName == TIDStringLiteral("GurneyStruggle"))
+	{
+		SetState(TIDStringLiteral("Reload"), true, true);
+		m_characterID = TGO::GetPlayer()->GetID();
+		m_automaticStartAttachment = TIDStringLiteral("attachmentPoint1");
+		m_bTriggerMeshOnly = true;
+		AutomaticStartInteraction(true, true);
+		UnsetTriggerList(m_dTriggerOnStartState);
+		UnsetTriggerList(m_dTriggerOnEndState);
+		UnsetTriggerList(m_dTriggerOnStart);
+		UnsetTriggerList(m_dTriggerOnSucessfulStart);
+		UnsetTriggerList(m_dTriggerOnFailedStart);
+		UnsetTriggerList(m_dTriggerOnFinish);
+		UnsetTriggerList(m_dTriggerOnSucessfulFinish);
+		UnsetTriggerList(m_dTriggerOnFailedFinish);
+		UnsetTriggerList(m_dTriggerOnInterruption);
+		UnsetTriggerList(m_dTriggerOnInterruptionFinish);
+		UnsetTriggerList(m_dTriggerOnObjectPercentage);
+		UnsetTriggerList(m_dTriggerOnCharacterPercentage);
+		m_objectAnimTime = m_objectAnimLength * 0.333f;
+		TickState(0.061f);
+		m_objectAnimTime = m_objectAnimLength * 0.666f;
+		TickState(0.061f);
+		m_objectAnimTime = m_objectAnimLength * 0.999f;
+		TickState(0.061f);
+	}
+	else
+	{
+		SetState(m_idsState, false, false);
+		if (m_pState->m_dMeshAttachment.Length() && m_pState->m_dMeshAttachment[0].m_AnimationHandle.IsPtrValid())
+		{
+			m_pMesh->TweenToAnimation(0, m_pState->m_dMeshAttachment[0].m_AnimationHandle, 0.0f, 0.0f, 0.0f, -1.0f, true, 1.0f);
+			m_pMesh->UpdateSlotAnimTime(0, 0.0f, false, 1.0f, 0.061f);
+		}
+	}
+
+	if (m_dLinkedMeshMap.Length())
+		SnapLinkedMeshes(false);
+
+	UpdateNavmeshState(true);
+}
 
 
 
@@ -14395,7 +14395,7 @@ TInstRenderData3DText::TInstRenderData3DText(const char* strText, const TVector2
 
 // FUNCTION: SHH 0x103d82c0 ??_GTInstRenderData3DText@@UAEPAXI@Z
 
-#include "IMovingProp.h"
+
 // FUNCTION: SHH 0x103e4720 ??$rtti_cast@UIMovingProp@@@@YAPAUIMovingProp@@PAUTRTTI@@@Z
 template IMovingProp* rtti_cast<IMovingProp>(TRTTI*);
 // FUNCTION: SHH 0x103e3650 ??$XML_SerializeBinary@UTInteractiveMeshXML@@@TXMLDataLoader@@SA_NAAUTInteractiveMeshXML@@ABUTFileName@@@Z
