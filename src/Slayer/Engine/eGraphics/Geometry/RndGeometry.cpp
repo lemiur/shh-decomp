@@ -914,8 +914,8 @@ bool TRndGeometry::BlendShapesActive() // FUNCTION: SHH 0x11042fd0
 void TRndGeometry::PrepareRender() // FUNCTION: SHH 0x11043110
 {
 	const TRndDynamicRenderable* pParent = GetTransformParent();
-	const bool groupedRender = IsGroupedRender();
-	if (pParent && !groupedRender)
+	const bool bGeometryInWorldSpace = IsGeometryInWorldSpace();
+	if (pParent && !bGeometryInWorldSpace)
 	{
 		pParent->SetUpMatrix();
 	}
@@ -1069,8 +1069,8 @@ TRndGeometryRef::TRndGeometryRef() // STUB: SHH 0x11043d20 // The reference geom
 void TRndGeometryRef::PrepareRender() // FUNCTION: SHH 0x11043d60
 {
 	const TRndDynamicRenderable* pParent = GetTransformParent();
-	const bool groupedRender = IsGroupedRender();
-	if (pParent && !groupedRender)
+	const bool bGeometryInWorldSpace = IsGeometryInWorldSpace();
+	if (pParent && !bGeometryInWorldSpace)
 	{
 		pParent->SetUpMatrix();
 	}
