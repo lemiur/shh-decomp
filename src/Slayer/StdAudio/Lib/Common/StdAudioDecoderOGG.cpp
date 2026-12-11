@@ -497,7 +497,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoderOGG::Heartbeat(const double& timeToW
 		if (m_bIsOpening)
 		{
 			if (m_pParentPlayer && !m_pParentPlayer->WillLoop() &&
-				m_pContext->GetDefaultOutput()->GetHunger() < s_fDelayNewDecodeHunger &&
+				m_pContext->m_pDefaultOutput->GetHunger() < s_fDelayNewDecodeHunger &&
 				m_nDelayedHeartbeats++ < 100)
 			{
 				ReleasePatches();
