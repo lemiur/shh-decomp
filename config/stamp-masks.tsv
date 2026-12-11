@@ -1,0 +1,9 @@
+# Functions whose __DATE__ and __TIME__ string referents are compared by shape (owner ruling 2026-12-11).
+# Retail embeds the date and time of its own build; a compile embeds today's. In a function listed here, a string
+# literal referent whose bytes differ from retail's still matches when retail's is a pooled string the map lists, of
+# the same length, and both are "Mmm dd yyyy" (__DATE__) or both "hh:mm:ss" (__TIME__). Every other referent, and
+# every function not listed, is compared in full (tools/c/lib/compare.h, "Build stamps").
+# The name is the map's decorated name at the VA; the tools stop when it is not.
+# va	function
+0x10c7f3c0	??0TSoundAPI@@AAE@XZ
+0x10c7fa20	?DescribeEngine@TSoundAPI@@QAEXAAUTString@@@Z

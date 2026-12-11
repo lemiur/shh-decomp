@@ -845,87 +845,87 @@ void ICustomTextManager::CleanupSingleton() // FUNCTION: SHH 0x10287470
 	}
 	g_FontNameMessages.Clear();
 }
-void ICustomTextManager::LoadFontData() // STUB: SHH 0x10287540 // The retail map extent includes the adjacent ValidateName static.
+void ICustomTextManager::LoadFontData() // FUNCTION: SHH 0x10287540
 {
 	if (!m_fonts.IsEmpty())
 		return;
+	int i, j, k, n;
 	TXMLFont aXMLData;
 	TXMLDataLoader::XML_Deserialize("customtext", aXMLData, TFileName("GameInfo\\CustomText.xml"), true);
-	for (int i = 0; i < aXMLData.m_fontList.Length(); ++i)
+
+
+
+	for (i = 0; i < aXMLData.m_fontList.Length(); i++)
 	{
-		TXMLFontGroup& fontGroup = aXMLData.m_fontList[i];
+		TXMLFontGroup* fontGroup = &aXMLData.m_fontList[i];
 		TFontData fontData;
-		fontData.m_fontName = fontGroup.m_name;
+
+		fontData.m_fontName = fontGroup->m_name;
 		fontData.m_numChars = 0;
 		fontData.m_invalidChar = 0;
 		fontData.m_used = false;
-		for (int j = 0; j < fontGroup.m_textureList.Length(); ++j)
+
+		for (j = 0; j < fontGroup->m_textureList.Length(); j++)
 		{
-			TXMLFontTexture& fontTexture = fontGroup.m_textureList[j];
+			TXMLFontTexture* fontTexture = &fontGroup->m_textureList[j];
 			TFontTextureData textureData;
-			textureData.m_fontName = fontTexture.m_name.GetBufPtr();
+
+			textureData.m_fontName = fontTexture->m_name.GetBufPtr();
 			textureData.m_texture = TResource<TRndTexture>();
-			for (int k = 0; k < fontTexture.m_characterList.Length(); ++k)
+
+			for (n = 0; n < fontTexture->m_characterList.Length(); n++)
 			{
-				TXMLCharacter& xmlChar = fontTexture.m_characterList[k];
-				char ch = xmlChar.m_ch.GetBufPtr()[0];
-				int u0 = xmlChar.m_uStart;
-				int v0 = xmlChar.m_vStart;
-				int u1 = u0 + xmlChar.m_width - 1;
-				int v1 = v0 + xmlChar.m_height - 1;
+				TXMLCharacter* fontCharacter = &fontTexture->m_characterList.At(n);
+
+
+
+
+				signed char ch = fontCharacter->m_ch.GetBufPtr()[0];
+				int u0 = fontCharacter->m_uStart;
+				int v0 = fontCharacter->m_vStart;
+				int u1 = u0 + fontCharacter->m_width - 1;
+				int v1 = v0 + fontCharacter->m_height - 1;
+
 				if (ch < TFontData::NUM_CHARACTERS)
 				{
-					TCharacterData* pCharData = new TCharacterData;
-					pCharData->m_char = ch;
-					pCharData->m_isBlank = (ch == ' ');
-					pCharData->m_textureNum = j;
-					pCharData->u0 = (float)u0;
-					pCharData->v0 = (float)v0;
-					pCharData->u1 = (float)u1;
-					pCharData->v1 = (float)v1;
-					pCharData->m_width = (float)((double)(float)xmlChar.m_width / (double)(float)xmlChar.m_height);
-					fontData.m_charData[ch] = pCharData;
+					TCharacterData* cd = new TCharacterData;
+					cd->m_char = ch;
+					cd->m_isBlank = (ch == ' ');
+					cd->m_textureNum = j;
+					cd->u0 = (float)u0;
+					cd->v0 = (float)v0;
+					cd->u1 = (float)u1;
+					cd->v1 = (float)v1;
+					cd->m_width = (float)fontCharacter->m_width / (float)fontCharacter->m_height;
+
+
+					fontData.m_charData[ch] = cd;
 					fontData.m_numChars++;
 				}
 			}
+
+
 			fontData.m_textures.Add(textureData);
 		}
+
+
+
+
 		if (fontData.m_charData['?'] != NULL)
 			fontData.m_invalidChar = '?';
 		else
 		{
-			for (int c = 0; c < TFontData::NUM_CHARACTERS && !fontData.m_invalidChar; ++c)
+			for (k = 0; k < TFontData::NUM_CHARACTERS && !fontData.m_invalidChar; k++)
 			{
-				if (fontData.m_charData[c] != NULL)
-					fontData.m_invalidChar = (char)c;
+				if (fontData.m_charData[k] != NULL)
+					fontData.m_invalidChar = (char)k;
 			}
 		}
+
+
 		m_fonts.Add(fontData);
 	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 // FUNCTION: SHH 0x1028f590 (no PDB evidence: ??4?$TArray@UTXMLFontGroup@@@@QAEAAU0@ABU0@@Z)
 

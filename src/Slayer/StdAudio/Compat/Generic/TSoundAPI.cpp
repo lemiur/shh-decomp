@@ -30,7 +30,7 @@ using namespace StdAudio;
 
 
 
-TSoundAPI::TSoundAPI() // STUB: SHH 0x10c7f3c0 // Compiler date and time strings differ from the retail build.
+TSoundAPI::TSoundAPI() // FUNCTION: SHH 0x10c7f3c0 // __DATE__ and __TIME__ compare by shape: config/stamp-masks.tsv.
 {
 	m_pGlobalConfiguration = NULL;
 	m_fSavedMusicTrimmer = -1.0f;
@@ -203,7 +203,7 @@ StdAudio::StdAudioContext* TSoundAPI::GetContext() // FUNCTION: SHH 0x10c7fa00
 }
 
 
-void TSoundAPI::DescribeEngine(TString& tsDesc) // STUB: SHH 0x10c7fa20 // Compiler date and time strings differ from the retail build.
+void TSoundAPI::DescribeEngine(TString& tsDesc) // FUNCTION: SHH 0x10c7fa20 // __DATE__ and __TIME__ compare by shape: config/stamp-masks.tsv.
 {
 	tsDesc = TString("[StdAudio] Release mode, built on %s %s", __DATE__, __TIME__);
 

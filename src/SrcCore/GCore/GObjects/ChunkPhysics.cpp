@@ -83,7 +83,7 @@ void ChunkSystem::TPhysicsBody::UpdateSimulation(float elapsed) // FUNCTION: SHH
 		m_state = STATE_AtRest;
 }
 
-void ChunkSystem::TPhysicsBody::SetupExternalPhysics(ChunkSystem::TCachedChunkMesh* chunkMesh) // STUB: SHH 0x1050d580 // 1723/1724; register rotation at +0x2f5 uses edx instead of eax
+void ChunkSystem::TPhysicsBody::SetupExternalPhysics(ChunkSystem::TCachedChunkMesh* chunkMesh) // FUNCTION: SHH 0x1050d580 // MATCH-PENDING: R17, the code-free `if (0) {}` stands where X360 _d lines 103-109 have no code; without it the registers after CreateRigidBodyFromData rotate one step off
 {
 	if (m_collisionRep)
 		return;
@@ -107,7 +107,7 @@ void ChunkSystem::TPhysicsBody::SetupExternalPhysics(ChunkSystem::TCachedChunkMe
 			m_collisionRep = pMgr->GetPhysics()->CreateRigidBodyFromData(pMesh->GetName(), props, chunkMesh->GetMesh()->m_pCollisionFileData.GetPtr());
 		}
 	}
-
+	if (0) {}
 	if (!m_collisionRep)
 	{
 		props.m_data.m_mass = m_props.m_mass;

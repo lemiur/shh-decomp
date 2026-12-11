@@ -116,7 +116,7 @@ struct TRndRenderable
 	bool IsParticle() const;
 	bool IsProceduralGeometry() const;
 	bool IsRequiringShadowMapUpdate() const;
-	void ClearSkinningFlags();
+	void ClearSkinningFlags(); bool IsGeometryInWorldSpace() const { return (m_stateFlags & 0x4000000) != 0; } // name from the X360 local bGeometryInWorldSpace in PrepareRender
 	virtual void SetVisibilityForNormalCameras(bool bIsVisible);
 	virtual void SetVisibilityForReflectionCameras(bool bIsVisible);
 	virtual void Record();
@@ -266,7 +266,7 @@ inline TRndRenderable::~TRndRenderable() // FUNCTION: SHH 0x10fe9b20
 
 
 inline void TRndRenderable::SetRenderableType(TRndRenderableType type) { m_type = type; }
-inline bool TRndRenderable::IsGroupedRender() const { return (m_stateFlags & 0x4000000) != 0; }
+inline bool TRndRenderable::IsGroupedRender() const { return (m_stateFlags & 0x100) != 0; }
 
 struct TRndStaticRenderable : public TRndRenderable
 {
