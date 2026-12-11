@@ -7753,9 +7753,9 @@ void IInteractiveMesh::SetNullInteraction(ICharacter* pCharacter) // FUNCTION: S
 
 
 
-
+#include "PC/StdMathMatrix_pc.hpp"
 #include "StdMathLineSeg.h"
-void IInteractiveMesh::CalculateAlignmentMatrix(TIDString& AlignmentMode) // STUB: SHH 0x103ae3e0 // Needs inline TVector::operator*=(float) in StdMathVector.h (fi 0x1007f040)
+void IInteractiveMesh::CalculateAlignmentMatrix(TIDString& AlignmentMode) // FUNCTION: SHH 0x103ae3e0
 {
 	ICharacter* pCharacter = static_cast<ICharacter*>(TGO::GetObject(m_characterID, false));
 	if (!pCharacter)
@@ -8729,7 +8729,7 @@ void IInteractiveMesh::Active(float elapsed) // FUNCTION: SHH 0x103b33a0
 
 
 
-void IInteractiveMesh::Tick(const TGTickParams& params) // STUB: SHH 0x103b3630
+void IInteractiveMesh::Tick(const TGTickParams& params) // STUB: SHH 0x103b3630 // Retail adds the UV rate through TVector2::operator+=(const TVector2&) (stdmathvector.h:74, absent here); with it, the frame is still 4 bytes short.
 {
 	if (!m_pMesh->m_pModel.IsResourceValid())
 		return;
@@ -8743,7 +8743,7 @@ void IInteractiveMesh::Tick(const TGTickParams& params) // STUB: SHH 0x103b3630
 	if (!IStandard->base.pIF->pDynamicParams->interactiveMesh &&
 		m_imsState == IMS_STATE_ACTIVE &&
 		!m_bHasAnim &&
-		!m_dLightEffects.Length() &&
+		!m_dTouching.Length() &&
 		!m_bShouldAlwaysTick &&
 		!m_pType->m_bShouldAlwaysTick &&
 		!m_pState->m_bShouldAlwaysTick &&

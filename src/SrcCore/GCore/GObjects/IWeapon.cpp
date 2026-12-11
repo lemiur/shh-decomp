@@ -932,7 +932,7 @@ bool IWeapon::Init() // STUB: SHH 0x1043bdf0 // Retail reserves more frame space
 			Mem_PopCategory("WeaponAnimation");
 
 			if (!m_animations[idx].m_animationHandle.IsPtrValid())
-				Warning(WARNING_Scripting, TString("Missing animation %s for Mesh %s", *m_animations[idx].m_animationName.ToString(), m_pMesh->m_pModel->GetName()));
+				Warning(WARNING_Scripting, TString("Missing animation %s for Mesh %s.", *m_animations[idx].m_animationName.ToString(), m_pMesh->m_pModel->GetName()));
 		}
 	}
 
