@@ -354,7 +354,7 @@ bool TFont::ParseSpecialFormatting(TFontRenderParams& params, const unsigned sho
 	return true;
 }
 
-void TFont::RenderString(TFontRenderParams& params) const // STUB: SHH 0x107e3520 // The four UV getter expressions use different temporary slots in retail.
+void TFont::RenderString(TFontRenderParams& params) const // STUB: SHH 0x107e3520 // all equal; the first vertex group's reservation block (Begin, SetMaterial, SetWorldMtx locals) matches, but ours reserves 16 bytes between the first and second SetUV temps where retail reserves 8
 {
 	TScopeTimer st_TFontRenderString(__FILE__, __LINE__, "TFontRenderString");
 	enum { TEXTURED_TRIANGLE_STRIP = 0x41, POSITION_COLOR_UV = 3 };
