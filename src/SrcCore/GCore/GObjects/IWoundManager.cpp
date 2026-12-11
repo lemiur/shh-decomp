@@ -1488,7 +1488,7 @@ void IWoundManager::TInstance::PreTick() // FUNCTION: SHH 0x102c7370
 }
 
 
-void IWoundManager::TInstance::Tick(float elapsed) // STUB: SHH 0x102c7380
+void IWoundManager::TInstance::Tick(float elapsed) // FUNCTION: SHH 0x102c7380
 {
 	ICharacter* pChar = rtti_cast<ICharacter>(TGO::GetObject(m_charID, false));
 	if (!pChar || !pChar->m_pMesh->GetSkelInst())
@@ -1506,14 +1506,14 @@ void IWoundManager::TInstance::Tick(float elapsed) // STUB: SHH 0x102c7380
 		{
 			TMatrix4 CharMat(pChar->Mtx_GetWorld());
 			TVector CharRelDir;
-			Matrix3TransformList(&CharRelDir, CharMat.Get_Matrix3(), &m_pBase->m_overrideDirection, 1, sizeof(TVector));
+			Matrix3Transform(&CharRelDir, CharMat.Get_Matrix3(), &m_pBase->m_overrideDirection, 1, sizeof(TVector));
 			m_matWorldImpact.rz = CharRelDir;
 			m_matWorldImpact.rx = TVector::UNITY % CharRelDir;
 		}
 		else if (m_pBase->m_relativeTo == TIDStringLiteral("Bone"))
 		{
 			TVector BoneRelDir;
-			Matrix3TransformList(&BoneRelDir, matBone.Get_Matrix3(), &m_pBase->m_overrideDirection, 1, sizeof(TVector));
+			Matrix3Transform(&BoneRelDir, matBone.Get_Matrix3(), &m_pBase->m_overrideDirection, 1, sizeof(TVector));
 			m_matWorldImpact.rz = BoneRelDir;
 			m_matWorldImpact.rx = TVector::UNITY % BoneRelDir;
 		}
@@ -1551,8 +1551,8 @@ void IWoundManager::TInstance::Tick(float elapsed) // STUB: SHH 0x102c7380
 		TRnd3DPrim::RealLine(pos, m_matWorldImpact.rl, TColor(TRGBA(1.0f, 1.0f, 1.0f, 1.0f)), false, -1);
 		TRnd3DPrim::RealLine(start, end, TColor(TRGBA(1.0f, 1.0f, 1.0f, 1.0f)), false, -1);
 		TRnd3DPrim::Matrix(m_matWorldImpact, 5.0f, 0.1f);
-		const char* pName = m_pBase->m_idsName.ToCharPtr();
-		TRndFont::DebugText3D(TRndCamera::GetCurrent(), 1, &pName, m_matWorldImpact.rl, TRGBA(1.0f, 1.0f, 1.0f, 1.0f));
+		TRndFont::DebugText3D(TRndCamera::GetCurrent(), m_pBase->m_idsName.ToCharPtr(), m_matWorldImpact.rl, TRGBA(1.0f, 1.0f, 1.0f, 1.0f));
+
 	}
 }
 
