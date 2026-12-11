@@ -140,20 +140,31 @@ void TRndTextureOperator_BlendBlit::CopyBufferAlphaMask(TRndTexture* pSrc, TRndT
 
 }
 
-void TRndTextureOperator_BlendBlit::Execute() // STUB: SHH 0x11074320
+void TRndTextureOperator_BlendBlit::Execute() // STUB: SHH 0x11074320 // Instructions and named slots agree; frame 0x184 against 0x16c: our ten declined SetSamplerState sites reserve 16 bytes each, 24 more in all than retail.
 {
 	ASSERTMSG(m_blitInitialized == TRUE, "You need to setup the blit before calling execute!");
+
+
 	TRndCameraState::PushCurrent(0);
 	TRndCameraState::BeginContext(0, false);
 
+
 	TRndTexture* pRenderTarget = m_BlitInfo.PtrResultRenderTarget->GetTexture();
 	TRndTexture* pSrcTexture = m_BlitInfo.PtrSrcReadTexture->GetTexture();
-	TRndTexture* pDestReadTexture = m_BlitInfo.PtrDestReadTexture->GetTexture();
+	TRndTexture* pDstTexture = m_BlitInfo.PtrDestReadTexture->GetTexture();
+
 
 	if (m_BlitInfo.AlphaMaskBlit)
-		CopyBufferAlphaMask(pDestReadTexture, pRenderTarget, m_BlitInfo.DestinationReadMask, m_BlitInfo.ResultRenderWriteMask);
+	{
+
+		CopyBufferAlphaMask(pDstTexture, pRenderTarget, m_BlitInfo.DestinationReadMask, m_BlitInfo.ResultRenderWriteMask);
+	}
 	else
-		TRndVFX::CopyBuffer(pDestReadTexture, pRenderTarget, 0, 0, 0);
+	{
+
+		TRndVFX::CopyBuffer(pDstTexture, pRenderTarget, 0, 0, 0);
+	}
+
 
 	TRndDriver::SetTexture(0, pSrcTexture);
 	TRndDriver::SetSamplerState(0, RND_SMP_ADDRESSU, D3DTADDRESS_CLAMP);
@@ -162,34 +173,59 @@ void TRndTextureOperator_BlendBlit::Execute() // STUB: SHH 0x11074320
 	TRndDriver::SetSamplerState(0, RND_SMP_MINFILTER, D3DTEXF_POINT);
 	TRndDriver::SetSamplerState(0, RND_SMP_MIPFILTER, D3DTEXF_NONE);
 
-	TRndDriver::SetTexture(1, pDestReadTexture);
+	TRndDriver::SetTexture(1, pDstTexture);
 	TRndDriver::SetSamplerState(1, RND_SMP_ADDRESSU, D3DTADDRESS_CLAMP);
 	TRndDriver::SetSamplerState(1, RND_SMP_ADDRESSV, D3DTADDRESS_CLAMP);
 	TRndDriver::SetSamplerState(1, RND_SMP_MAGFILTER, D3DTEXF_POINT);
 	TRndDriver::SetSamplerState(1, RND_SMP_MINFILTER, D3DTEXF_POINT);
 	TRndDriver::SetSamplerState(1, RND_SMP_MIPFILTER, D3DTEXF_NONE);
 
-	if (m_BlitInfo.AlphaMaskBlit)
-		TRndDriver::SetPixelShader(m_pPxlShader_TextureBlendAlphaMask);
-	else
-		TRndDriver::SetPixelShader(m_pPxlShader_TextureBlendDiffuse);
 
-	const TRectangle& srcRect = m_BlitInfo.Source;
-	const TRectangle& dstRect = m_BlitInfo.Destination;
+
+
+	if (m_BlitInfo.AlphaMaskBlit)
+	{
+		TRndDriver::SetPixelShader(m_pPxlShader_TextureBlendAlphaMask);
+	}
+	else
+	{
+		TRndDriver::SetPixelShader(m_pPxlShader_TextureBlendDiffuse);
+	}
+
 	float uvOffsets[4];
-	uvOffsets[0] = srcRect.x;
-	uvOffsets[1] = srcRect.y;
-	uvOffsets[2] = dstRect.x;
-	uvOffsets[3] = dstRect.y;
+	{
+
+		const TRectangle* pSrcRect = &m_BlitInfo.Source;
+		const TRectangle* pDstRect = &m_BlitInfo.Destination;
+
+		uvOffsets[0] = pSrcRect->x;
+		uvOffsets[1] = pSrcRect->y;
+
+		uvOffsets[2] = pDstRect->x;
+		uvOffsets[3] = pDstRect->y;
+	}
+
 	float uvScale[2];
-	uvScale[0] = srcRect.width / dstRect.width;
-	uvScale[1] = srcRect.height / dstRect.height;
+	{
+
+
+		const TRectangle* pSrcRect = &m_BlitInfo.Source;
+		const TRectangle* pDstRect = &m_BlitInfo.Destination;
+
+
+
+		uvScale[0] = pSrcRect->width / pDstRect->width;
+		uvScale[1] = pSrcRect->height / pDstRect->height;
+	}
+
 
 	TRndDriver::SetPixelShaderConstant(104, &m_BlitInfo.BlendAmount, 0, 1, 1);
 	TRndDriver::SetPixelShaderConstant(105, uvOffsets, 0, 1, 1);
 	TRndDriver::SetPixelShaderConstant(106, uvScale, 0, 1, 1);
 
+
 	TRndCameraState::SetRenderTarget(TRndFrameBuffer(pRenderTarget, true), false);
+
 
 	TRndDriver::BlendEnable_Set(false);
 	TRndDriver::AlphaTestEnable_Set(false);
@@ -197,10 +233,15 @@ void TRndTextureOperator_BlendBlit::Execute() // STUB: SHH 0x11074320
 	TRndDriver::DepthFunc_Set(D3DCMP_ALWAYS);
 	TRndDriver::DepthTest_Set(false, false);
 
+
 	unsigned int driverResultRenderWriteMask = 0xf;
 	if (m_BlitInfo.AlphaMaskBlit)
+	{
+
 		TRndDynamicTexture::GetDriverMask(m_BlitInfo.ResultRenderWriteMask, driverResultRenderWriteMask);
+	}
 	TRndDriver::ColorWrite_Set(0, driverResultRenderWriteMask);
+
 
 	if (m_BlitInfo.AlphaMaskBlit)
 	{
@@ -213,151 +254,110 @@ void TRndTextureOperator_BlendBlit::Execute() // STUB: SHH 0x11074320
 		TRndDriver::SetPixelShaderConstant(108, pixelShaderColorDstReadMask, 0, 1, 1);
 	}
 
+
+
+
 	TRectangle destRect(m_BlitInfo.Destination);
+
 	destRect.x *= pRenderTarget->Width();
 	destRect.width *= pRenderTarget->Width();
 	destRect.y *= pRenderTarget->Height();
 	destRect.height *= pRenderTarget->Height();
 	TRndCameraState::SetViewport(destRect, false, 0.0f, 1.0f);
 
-	TRndVFX::DrawQuad(m_BlitInfo.Destination.x, m_BlitInfo.Destination.y, m_BlitInfo.Destination.x + m_BlitInfo.Destination.width, m_BlitInfo.Destination.y + m_BlitInfo.Destination.height);
+
+	{
+
+		const TRectangle* pDstRect = &m_BlitInfo.Destination;
+		TRndVFX::DrawQuad(pDstRect->x, pDstRect->y, pDstRect->x + pDstRect->width, pDstRect->y + pDstRect->height);
+	}
+
+
 	TRndCameraState::EndContext();
 	TRndCameraState::PopCurrent();
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 // Compiler-generated in this object:
