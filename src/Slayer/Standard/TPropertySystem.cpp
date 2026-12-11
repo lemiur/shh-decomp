@@ -1362,7 +1362,7 @@ struct TProperty_Group;
 // FUNCTION: SHH 0x100cc020 ?Constrain@?$TPropertyTemplateBase@UTProperty_DropIDList@@HUTProperty@@H@@UAEXPAXF@Z
 // FUNCTION: SHH 0x100cc0a0 ?GetList@?$TPropertyTemplateBase@UTProperty_DropIDList@@HUTProperty@@H@@MBEAAU?$TArray@H@@QAX@Z
 // FUNCTION: SHH 0x100cc0f0 ??0?$TPropertyTemplateBase@UTProperty_StringDropIDList@@UTIDString@@UTProperty@@U2@@@QAE@XZ // Property template or concrete property definition is pending.
-// FUNCTION: SHH 0x100cc110 ?ConvertToCRC64@@YA_KII@Z
+
 // FUNCTION: SHH 0x100cc120 ?GetRTTI@TProperty_StringDropIDList@@SA?AUTTypeInfoPrim@@XZ // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100cc140 ?SetToDefault@?$TPropertyTemplateBase@UTProperty_StringDropIDList@@UTIDString@@UTProperty@@U2@@@UAEXPAX0F@Z // Property template or concrete property definition is pending.
 // FUNCTION: SHH 0x100cc1e0 ?Serialize@?$TPropertyTemplateBase@UTProperty_StringDropIDList@@UTIDString@@UTProperty@@U2@@@UAEXAAUTArchive@@PAX1F@Z // Property template or concrete property definition is pending.
@@ -3327,9 +3327,3 @@ template void opt::detail::UninitializedCopyOpt(TMatrix4*, TMatrix4*, TMatrix4*,
 template void opt::detail::MoveOpt(TRGB*, TRGB*, TRGB*, opt::detail::IsPODTag<true>);
 template void opt::detail::MoveOpt(TMatrix4*, TMatrix4*, TMatrix4*, opt::detail::IsPODTag<true>);
 
-unsigned __int64 ConvertToCRC64(unsigned int crc1, unsigned int crc2)
-{
-	// The legacy ID mask discards the upper word and the high bit of the lower word.
-	const unsigned __int64 idMask = 0x7fffffff;
-	return ((static_cast<unsigned __int64>(crc1) << 32) | crc2) & idMask;
-}

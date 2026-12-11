@@ -3664,7 +3664,7 @@ TResourceManager::~TResourceManager() // FUNCTION: SHH 0x10f1c210
 	delete m_pTree;
 }
 
-bool TResourceManager::ReadPakFile(TFileName filename, EPakFileType pakType) // STUB: SHH 0x10f1abd0 // Open. Same ToUlong() esi:edi vs ecx:esi expansion order as OnMapUnload (2133/2135 bytes).
+bool TResourceManager::ReadPakFile(TFileName filename, EPakFileType pakType) // FUNCTION: SHH 0x10f1abd0
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, TString("Pak_%s", filename.GetFullFilePath()).GetBufPtr());
 	Log(TString("Reading pak file: %s", filename.GetFullFilePath()));
@@ -5161,7 +5161,7 @@ void TResourceManager::GenerateDummyLoadedFile() const // FUNCTION: SHH 0x10f223
 
 
 
-void TResourceManager::OnMapUnload(const TString& prevMapName, const TString& newMapName) // STUB: SHH 0x10f22370 // retail expands ToUlong loading m_CRC_2 into esi:edi before the shift (ours shifts first), and keeps nRemoved at [ebp-0x14]
+void TResourceManager::OnMapUnload(const TString& prevMapName, const TString& newMapName) // FUNCTION: SHH 0x10f22370
 {
 	s_looseAssetFiles.Reset();
 	s_bUnloadingMap = true;
@@ -5172,8 +5172,8 @@ void TResourceManager::OnMapUnload(const TString& prevMapName, const TString& ne
 		m_levelPakHandle = 0;
 	}
 
-	int nRemoved = 0;
-	int nUnloaded = 0;
+	unsigned int nResourcesRemoved = 0;
+	unsigned int nLeakedResources = 0;
 	for (unsigned int i = 0; i < m_numResources; ++i)
 	{
 		TResource_Base& res = m_resources[i];
@@ -5183,7 +5183,7 @@ void TResourceManager::OnMapUnload(const TString& prevMapName, const TString& ne
 				m_callbackUnload[res.GetType()](res.m_pData);
 			res.m_lockCount = 0;
 			res.m_pData = 0;
-			++nUnloaded;
+			++nLeakedResources;
 		}
 
 		if (res.m_flags & RESOURCEFLAG_GLOBALPAK)
@@ -5193,12 +5193,12 @@ void TResourceManager::OnMapUnload(const TString& prevMapName, const TString& ne
 				m_callbackMapUnload[res.GetType()](res.m_pData);
 		}
 
-		if (i >= s_numGlobalResources)
+		if (s_numGlobalResources <= i)
 		{
 			unsigned int key = (unsigned int)(res.m_filename.ToUlong() + res.GetType() + (unsigned int)((res.m_streamGroup + 1) << RESOURCE_KEY_GROUP_SHIFT));
 			m_resourceHash.Remove(key);
 			res = TResource_Base();
-			++nRemoved;
+			++nResourcesRemoved;
 		}
 	}
 

@@ -562,7 +562,7 @@ const char* TStreamManager::GetStreamBucketNameFromIndex(int IdBucket) // FUNCTI
 
 
 
-signed char TStreamManager::RegisterStreamGroup(TIDString groupName, TIDString bucketName, unsigned int Flags) // STUB: SHH 0x10f2b2d0 // Instructions equal; one 4-byte frame slot more than retail between the two group loops.
+signed char TStreamManager::RegisterStreamGroup(TIDString groupName, TIDString bucketName, unsigned int Flags) // FUNCTION: SHH 0x10f2b2d0
 {
 	if (!m_bStreamingEnabled)
 		return -1;
