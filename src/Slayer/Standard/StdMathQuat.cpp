@@ -325,18 +325,18 @@ TQuat MQuatConjugate(const TQuat& q) // FUNCTION: SHH 0x10087a10
 
 
 
-TQuat MQuatLogN(const TQuat& q) // STUB: SHH 0x10087a60 // The angle and vector length are materialized in a different order.
+TQuat MQuatLogN(const TQuat& q) // FUNCTION: SHH 0x10087a60
 {
-	TQuat out;
-	float scale = sqrtf(q.x * q.x + q.y * q.y + q.z * q.z);
-	float angle = MATan(q.w, scale);
-	if (scale > 0.0f)
-		scale = angle / scale;
-	out.x = q.x * scale;
-	out.y = q.y * scale;
-	out.z = q.z * scale;
-	out.w = 0.0f;
-	return out;
+	TQuat qq;
+	float scale = MSqrt(q.x * q.x + q.y * q.y + q.z * q.z);
+	float theta = MATan(scale, q.w);
+	if (scale > 0.0f) scale = theta / scale;
+
+	qq.x = scale * q.x;
+	qq.y = scale * q.y;
+	qq.z = scale * q.z;
+	qq.w = 0.0f;
+	return qq;
 }
 
 
