@@ -2990,14 +2990,14 @@ bool IObject::Phys_GetAABB(TBoundBox& bound) // FUNCTION: SHH 0x10342bb0
 	return false;
 }
 
-bool IObject::Phys_GetOBB(TBoundBox& bound) // STUB: SHH 0x10342db0 // 676/678: retail calls TVector::Set for the second product's return copy (inline budget); ours expands it.
+bool IObject::Phys_GetOBB(TBoundBox& bound) // STUB: SHH 0x10342db0 // The second product goes through an explicit TVector temporary (X360 _d line 3000 is 4 instructions longer than 2999); retail declines the copy constructor's nested TVector::Set there (/Ob1 budget), ours expands it.
 {
 	TGMMesh* pMesh = Mesh();
 	if (pMesh && pMesh->m_pModel != NULL)
 	{
 		pMesh->m_pModel->GetLocalBoundBox(0, bound);
 		bound.m_vMin = m_matrix * bound.m_vMin;
-		bound.m_vMax = m_matrix * bound.m_vMax;
+		bound.m_vMax = TVector(m_matrix * bound.m_vMax);
 		return true;
 	}
 	return physics::helpers::GetObjectAABB(bound, this);
