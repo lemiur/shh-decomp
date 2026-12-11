@@ -3962,7 +3962,7 @@ TInternalLinkedMesh::TInternalLinkedMesh() : m_animationSpeed(1.0f), m_totalAnim
 #include "../../GHavokPhysics/HavokCollisionSystem.h"
 #include "../../GHavokPhysics/HavokPhantom.h"
 #include "../../GHavokPhysics/HavokRigidBody.h"
-
+#include "../../GHavokPhysics/HavokShapes.h"
 
 
 
@@ -3994,238 +3994,238 @@ TInteractiveMeshBound::~TInteractiveMeshBound() // FUNCTION: SHH 0x10397950
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TInteractiveMeshBound::Init(TInteractiveAttachment* pInteractiveAttachment, TGMAttachment* pMeshAttachment, IInteractiveMesh* pInteractiveMesh, const TIDString& stateName, const TIDString& attName) // FUNCTION: SHH 0x10397a30
+{
+
+	m_idsStateName = stateName;
+	m_idsAttachmentName = attName;
+
+
+
+
+
+
+
+	m_pInteractiveAttachment = pInteractiveAttachment;
+	m_pMeshAttachment = pMeshAttachment;
+	m_pInteractiveMesh = pInteractiveMesh;
+
+	m_bound = pInteractiveAttachment->m_bound;
+	m_offset = pInteractiveAttachment->m_offset;
+	m_idsAlignmentMode = pInteractiveAttachment->m_idsAlignmentMode;
+	m_bEnableDynamicBound = pInteractiveAttachment->m_bEnableDynamicBound;
+
+	TArray<TInteractiveAttachmentOverrideBound>& dOverride = m_pInteractiveMesh->m_dAttachmentOverrideBound;
+	for (unsigned int i = 0, numi = dOverride.Length(); i < numi; ++i)
+	{
+		TInteractiveAttachmentOverrideBound& override = dOverride.At(i);
+		if (override.m_idsStateName == TIDStringLiteral("Any") || override.m_idsStateName == stateName)
+		{
+			if (override.m_idsAttachmentName == TIDStringLiteral("Any") || override.m_idsAttachmentName == attName)
+			{
+				if (override.m_bRadius)
+				{
+					m_bound.m_cylinder.m_radius = override.m_radius;
+					m_bound.m_sphere.m_radius = override.m_radius;
+				}
+				if (override.m_bWidth)
+					m_bound.m_box.m_width = override.m_width;
+				if (override.m_bLength)
+					m_bound.m_box.m_length = override.m_length;
+				if (override.m_bHeight)
+				{
+					m_bound.m_box.m_height = override.m_height;
+					m_bound.m_cylinder.m_height = override.m_height;
+				}
+				if (override.m_bOffset)
+					m_offset = override.m_offset;
+				m_bCanPlayerUse = override.m_bCanPlayerUse;
+				m_bCanNPCUse = override.m_bCanNPCUse;
+				m_bAutomaticInteraction = override.m_bAutomaticInteraction;
+				if (override.m_bAlignment)
+					m_idsAlignmentMode = override.m_idsAlignmentMode;
+				if (override.m_bDynamicBound)
+					m_bEnableDynamicBound = override.m_bEnableDynamicBound;
+			}
+		}
+	}
+
+	m_dOnTouchNotEquipedText = pInteractiveAttachment->m_dOnTouchNotEquipedText;
+	m_dOnTouchMissingRequirementText = pInteractiveAttachment->m_dOnTouchMissingRequirementText;
+	m_dOnTouchText = pInteractiveAttachment->m_dOnTouchText;
+	m_delayOnTouchText = pInteractiveAttachment->m_delayOnTouchText;
+	m_dOnTouchHasRequirementText = pInteractiveAttachment->m_dOnTouchHasRequirementText;
+	m_delayOnTouchText = pInteractiveAttachment->m_delayOnTouchText; // R36: the original copies the touch delay again here, not m_delayOnTouchHasRequirementText
+	m_dOnSuccessText = pInteractiveAttachment->m_dOnSuccessText;
+	m_onSuccessTextTime = pInteractiveAttachment->m_onSuccessTextTime;
+	m_dOnFailedText = pInteractiveAttachment->m_dOnFailedText;
+	m_onFailedTextTime = pInteractiveAttachment->m_onFailedTextTime;
+	m_dOnFailedMissingRequirementText = pInteractiveAttachment->m_dOnFailedMissingRequirementText;
+	m_onFailedMissingRequirementTextTime = pInteractiveAttachment->m_onFailedMissingRequirementTextTime;
+	m_dOnFailedNotEquipedText = pInteractiveAttachment->m_dOnFailedNotEquipedText;
+	m_onFailedNotEquipedTextTime = pInteractiveAttachment->m_onFailedNotEquipedTextTime;
+
+	TArray<TInteractiveAttachmentOverrideFeedback>& dOverrideFeedback = m_pInteractiveMesh->m_dAttachmentOverrideFeedback;
+	for (unsigned int i = 0, numi = dOverrideFeedback.Length(); i < numi; ++i)
+	{
+		TInteractiveAttachmentOverrideFeedback& feedback = dOverrideFeedback.At(i);
+		if (feedback.m_idsStateName == TIDStringLiteral("Any") || feedback.m_idsStateName == stateName)
+		{
+			if (feedback.m_idsAttachmentName == TIDStringLiteral("Any") || feedback.m_idsAttachmentName == attName)
+			{
+				if (feedback.m_bOnTouchNotEquipedText)
+				{
+					m_dOnTouchNotEquipedText.Clear();
+					m_dOnTouchNotEquipedText = feedback.m_dOnTouchNotEquipedText;
+					m_delayOnTouchNotEquipedText = feedback.m_delayOnTouchNotEquipedText;
+				}
+				if (feedback.m_bOnTouchMissingRequirementText)
+				{
+					m_dOnTouchMissingRequirementText.Clear();
+					m_dOnTouchMissingRequirementText = feedback.m_dOnTouchMissingRequirementText;
+					m_delayOnTouchMissingRequirementText = feedback.m_delayOnTouchMissingRequirementText;
+				}
+				if (feedback.m_bOnTouchText)
+				{
+					m_dOnTouchText.Clear();
+					m_dOnTouchText = feedback.m_dOnTouchText;
+					m_delayOnTouchText = feedback.m_delayOnTouchText;
+				}
+				if (feedback.m_bOnTouchHasRequirementText)
+				{
+					m_dOnTouchHasRequirementText.Clear();
+					m_dOnTouchHasRequirementText = feedback.m_dOnTouchHasRequirementText;
+					m_delayOnTouchHasRequirementText = feedback.m_delayOnTouchHasRequirementText;
+				}
+				if (feedback.m_bOnSuccessText)
+				{
+					m_dOnSuccessText.Clear();
+					m_dOnSuccessText = feedback.m_dOnSuccessText;
+					m_onSuccessTextTime = feedback.m_onSuccessTextTime;
+				}
+				if (feedback.m_bOnFailedText)
+				{
+					m_dOnFailedText.Clear();
+					m_dOnFailedText = feedback.m_dOnFailedText;
+					m_onFailedTextTime = feedback.m_onFailedTextTime;
+				}
+				if (feedback.m_bOnFailedMissingRequirementText)
+				{
+					m_dOnFailedMissingRequirementText.Clear();
+					m_dOnFailedMissingRequirementText = feedback.m_dOnFailedMissingRequirementText;
+					m_onFailedMissingRequirementTextTime = feedback.m_onFailedMissingRequirementTextTime;
+				}
+				if (feedback.m_bOnFailedNotEquipedText)
+				{
+					m_dOnFailedNotEquipedText.Clear();
+					m_dOnFailedNotEquipedText = feedback.m_dOnFailedNotEquipedText;
+					m_onFailedNotEquipedTextTime = feedback.m_onFailedNotEquipedTextTime;
+				}
+			}
+		}
+	}
+
+	int groupIndex = IObject::GetStreamGroupIndexForObject(pInteractiveMesh);
+	if (groupIndex == -1 || IStandard->base.pIF->pStreamMgr->IsStreamGroupLoaded(groupIndex))
+		LoadHavokObjects();
+	else if (IStandard->base.pIF->pStreamMgr)
+		IStandard->base.pIF->pStreamMgr->RegisterStreamingCallback(IInteractiveMesh::StreamGroupLoadCallback, pInteractiveMesh);
+
+	return true;
+}
+
+
+
+
+
+
+
+
+
+bool TInteractiveMeshBound::LoadHavokObjects() // FUNCTION: SHH 0x10398910
+{
+	if (m_pPhantom || m_pRigid)
+		return true;
+
+
+	physics::TPhantomProps PhantomProps(PHYSICS_CLASS_ALL_CHARACTERS_TRIGGER);
+
+	PhantomProps.m_offset = m_pMeshAttachment->GetOffset().rl + m_offset;
+
+	physics::TRigidBodyProps RigidProps(PHYSICS_CLASS_DYNAMICS_ONLY);
+
+	RigidProps.m_motionType = physics::TRigidBodyProps::Keyframed;
+	TVector rigidOffset = PhantomProps.m_offset;
+
+	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+	float playerRadius = pPlayer->GetPrimaryBoundRadius();
+	float playerHeight = pPlayer->GetPrimaryBoundHeight();
+
+	if (m_bound.m_idsType == TIDStringLiteral("Cylinder"))
+	{
+		physics::TCylinderProps CylinderProps(m_bound.m_cylinder.m_radius, m_bound.m_cylinder.m_height);
+		m_pPhantom = physics::collision::CreatePhantom(m_pInteractiveMesh, PhantomProps, physics::CreateShape(CylinderProps));
+		if (m_bEnableDynamicBound)
+		{
+			float radius = playerRadius;
+			if (m_bound.m_cylinder.m_radius > playerRadius)
+				radius = m_bound.m_cylinder.m_radius;
+			float height = playerHeight * 0.5f;
+			if (m_bound.m_cylinder.m_height > playerHeight * 0.5f)
+				height = m_bound.m_cylinder.m_height;
+			physics::TCylinderProps RigidCylinderProps(radius, height);
+			m_pRigid = physics::collision::CreateRigidBody(m_pInteractiveMesh, RigidProps, physics::CreateShape(RigidCylinderProps, rigidOffset));
+			m_pRigid->Enable();
+		}
+	}
+	else if (m_bound.m_idsType == TIDStringLiteral("Sphere"))
+	{
+		PhantomProps.m_offset.y += m_bound.m_sphere.m_radius;
+		physics::TSphereProps SphereProps(m_bound.m_sphere.m_radius);
+		m_pPhantom = physics::collision::CreatePhantom(m_pInteractiveMesh, PhantomProps, physics::CreateShape(SphereProps));
+		if (m_bEnableDynamicBound)
+		{
+			float radius = playerRadius;
+			if (m_bound.m_cylinder.m_radius > playerRadius) // R36: the sphere bound tests the cylinder radius
+				radius = m_bound.m_cylinder.m_radius;
+			physics::TSphereProps RigidSphereProps(radius);
+			rigidOffset.y += radius;
+			m_pRigid = physics::collision::CreateRigidBody(m_pInteractiveMesh, RigidProps, physics::CreateShape(RigidSphereProps, rigidOffset));
+			m_pRigid->Enable();
+		}
+	}
+	else if (m_bound.m_idsType == TIDStringLiteral("Box"))
+	{
+		PhantomProps.m_offset.y += m_bound.m_box.m_height * 0.5f;
+		physics::TBoxProps BoxProps(TVector(m_bound.m_box.m_length * 0.5f, m_bound.m_box.m_height * 0.5f, m_bound.m_box.m_width * 0.5f));
+		m_pPhantom = physics::collision::CreatePhantom(m_pInteractiveMesh, PhantomProps, physics::CreateShape(BoxProps));
+		if (m_bEnableDynamicBound)
+		{
+			float width = playerRadius;
+			if (m_bound.m_box.m_width * 0.5f > playerRadius)
+				width = m_bound.m_box.m_width;
+			float length = playerRadius;
+			if (m_bound.m_box.m_length * 0.5f > playerRadius)
+				length = m_bound.m_box.m_length;
+			float height = playerHeight * 0.5f;
+			if (m_bound.m_box.m_height > playerHeight * 0.5f)
+				height = m_bound.m_box.m_height;
+			physics::TBoxProps RigidBoxProps(TVector(length * 0.5f, height * 0.5f, width * 0.5f));
+			rigidOffset.y += height * 0.5f;
+			m_pRigid = physics::collision::CreateRigidBody(m_pInteractiveMesh, RigidProps, physics::CreateShape(RigidBoxProps, rigidOffset));
+			m_pRigid->Enable();
+		}
+	}
+	else if (m_bound.m_idsType == TIDStringLiteral("None"))
+	{
+	}
+	else
+	{
+		return false;
+	}
+
+	return true;
+}
 
 
 
