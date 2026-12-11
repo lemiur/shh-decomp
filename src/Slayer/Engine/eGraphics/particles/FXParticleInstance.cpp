@@ -2477,8 +2477,8 @@ inline void TFXParticleInstance::CleanUpParticleGeom()
 	}
 }
 
-// Out-of-line instances owned by this object.
-// STUB: SHH 0x11009610 ?Set@TRFNormal@@QAEXABUTVector@@@Z // The packed normal setter needs the original rounded float-to-integer helper.
+
+
 
 
 TFXParticleEmitterObject TFXParticleTemplate::GetEmitter() // FUNCTION: SHH 0x1100a4d0
