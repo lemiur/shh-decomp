@@ -92,11 +92,11 @@ static inline TEInterface* IEngine()
 #include "../../Slayer/Tools/HavokTools/HavokSerialization.h"
 #include "CharEventManager.h"
 #include "TWeaponManager.h"
-
-
-
-
-
+#include "StdMem_util.h"
+#include "IPoint.h"
+#include "IAnimatedMesh.h"
+#include "ILetterBox.h"
+#include "ICinematicsManager.h"
 
 
 
@@ -1818,27 +1818,558 @@ void TGame::UniversalInput() // FUNCTION: SHH 0x101c1610
 
 
 
+void TGame::FrameUpdate_Input(float elapsed, bool isActive) // FUNCTION: SHH 0x101c19d0
+{
+	if (!m_pSelectedPlayer)
+	{
+		m_pSelectedPlayer = TGO::GetPlayer();
+		m_selectedIndex = 0;
+	}
+
+
+
+	if (IEngine()->Input()->DebugKeyState(DIK_INSERT))
+		SaveAllPositions();
+	if (IEngine()->Input()->DebugKeyState(DIK_HOME))
+		RestoreAllPositions();
+
+
+	if (L_HoldingControl() && L_HoldingAlt())
+	{
+
+
+
+
+
+
+
+
+
+	}
+	if (L_HoldingControl() && L_HoldingShift())
+	{
+
+		if (!L_HoldingAlt())
+		{
+			if (IEngine()->Input()->DebugKeyState(DIK_F1) == 1)
+				IStandard->base.pIF->pDynamicParams->conRenderOptions.standardMeshes = !IStandard->base.pIF->pDynamicParams->conRenderOptions.standardMeshes;
+			if (IEngine()->Input()->DebugKeyState(DIK_F2) == 1)
+				IStandard->base.pIF->pDynamicParams->conRenderOptions.skinnedMeshes = !IStandard->base.pIF->pDynamicParams->conRenderOptions.skinnedMeshes;
+			if (IEngine()->Input()->DebugKeyState(DIK_F3) == 1)
+				IStandard->base.pIF->pDynamicParams->conRenderOptions.instanceMeshes = !IStandard->base.pIF->pDynamicParams->conRenderOptions.instanceMeshes;
+			if (IEngine()->Input()->DebugKeyState(DIK_F4) == 1)
+				IStandard->base.pIF->pDynamicParams->conRenderOptions.scenery = !IStandard->base.pIF->pDynamicParams->conRenderOptions.scenery;
+			if (IEngine()->Input()->DebugKeyState(DIK_F5) == 1)
+				IStandard->base.pIF->pDynamicParams->conRenderOptions.lighting = !IStandard->base.pIF->pDynamicParams->conRenderOptions.lighting;
+			if (IEngine()->Input()->DebugKeyState(DIK_F6) == 1)
+			{
+				IStandard->base.pIF->pDynamicParams->conRenderOptions.lightComplexity++;
+				if (IStandard->base.pIF->pDynamicParams->conRenderOptions.lightComplexity == 3)
+					IStandard->base.pIF->pDynamicParams->conRenderOptions.lightComplexity = 0;
+			}
+			if (IEngine()->Input()->DebugKeyState(DIK_F7) == 1)
+				IStandard->base.pIF->pDynamicParams->conRenderOptions.hdr = !IStandard->base.pIF->pDynamicParams->conRenderOptions.hdr;
+			if (IEngine()->Input()->DebugKeyState(DIK_F8) == 1)
+				IStandard->base.pIF->pDynamicParams->conRenderOptions.colorcontrol = !IStandard->base.pIF->pDynamicParams->conRenderOptions.colorcontrol;
+			if (IEngine()->Input()->DebugKeyState(DIK_F10) == 1)
+				IStandard->base.pIF->pDynamicParams->conRenderOptions.blendShapes = !IStandard->base.pIF->pDynamicParams->conRenderOptions.blendShapes;
+			if (IEngine()->Input()->DebugKeyState(DIK_F11) == 1)
+			{
+				IStandard->base.pIF->pDynamicParams->conRenderOptions.toggleVSync++;
+				if (IStandard->base.pIF->pDynamicParams->conRenderOptions.toggleVSync > 1) IStandard->base.pIF->pDynamicParams->conRenderOptions.toggleVSync = 0;
+			}
+		}
+		else
+		{
+			if (IEngine()->Input()->DebugKeyState(DIK_F1) == 1)
+				IStandard->base.pIF->pDynamicParams->conRenderOptions.portals = !IStandard->base.pIF->pDynamicParams->conRenderOptions.portals;
+			if (IEngine()->Input()->DebugKeyState(DIK_F2) == 1)
+				IStandard->base.pIF->pDynamicParams->conRenderOptions.lightFrustums = !IStandard->base.pIF->pDynamicParams->conRenderOptions.lightFrustums;
+			if (IEngine()->Input()->DebugKeyState(DIK_F3) == 1)
+				IStandard->base.pIF->pDynamicParams->conRenderOptions.sectorBounds = !IStandard->base.pIF->pDynamicParams->conRenderOptions.sectorBounds;
+			if (IEngine()->Input()->DebugKeyState(DIK_F4) == 1)
+				IStandard->base.pIF->pDynamicParams->conRenderOptions.gpuProfiler = !IStandard->base.pIF->pDynamicParams->conRenderOptions.gpuProfiler;
+			if (IEngine()->Input()->DebugKeyState(DIK_F5) == 1)
+				IStandard->base.pIF->pDynamicParams->conRenderOptions.convexHulls = !IStandard->base.pIF->pDynamicParams->conRenderOptions.convexHulls;
+			if (IEngine()->Input()->DebugKeyState(DIK_F6) == 1)
+			{
+				IStandard->base.pIF->pDynamicParams->conRenderOptions.toggleTransparenciesAndOpaques++;
+				if (IStandard->base.pIF->pDynamicParams->conRenderOptions.toggleTransparenciesAndOpaques > 2) IStandard->base.pIF->pDynamicParams->conRenderOptions.toggleTransparenciesAndOpaques = 0;
+			}
+			if (IEngine()->Input()->DebugKeyState(DIK_F7) == 1)
+			{
+				IStandard->base.pIF->pDynamicParams->conRenderOptions.showDepthComplexity++;
+				if (IStandard->base.pIF->pDynamicParams->conRenderOptions.showDepthComplexity > 4) IStandard->base.pIF->pDynamicParams->conRenderOptions.showDepthComplexity = 0;
+			}
+
+			if (IEngine()->Input()->DebugKeyState(DIK_F8) == 1)
+				IStandard->base.pIF->pDynamicParams->conRenderOptions.sunlightShader = !IStandard->base.pIF->pDynamicParams->conRenderOptions.sunlightShader;
+			if (IEngine()->Input()->DebugKeyState(DIK_F9) == 1)
+				IStandard->base.pIF->pDynamicParams->conRenderOptions.projectorShader = !IStandard->base.pIF->pDynamicParams->conRenderOptions.projectorShader;
+			if (IEngine()->Input()->DebugKeyState(DIK_F10) == 1)
+				IStandard->base.pIF->pDynamicParams->conRenderOptions.perpixelShader = !IStandard->base.pIF->pDynamicParams->conRenderOptions.perpixelShader;
+		}
+
+		if (IEngine()->Input()->DebugKeyState(DIK_F) == 1)
+			IStandard->base.pIF->pDynamicParams->conRenderOptions.fog = !IStandard->base.pIF->pDynamicParams->conRenderOptions.fog;
+		if (IEngine()->Input()->DebugKeyState(DIK_G) == 1)
+			IStandard->base.pIF->pDynamicParams->showAwakeCharacters = !IStandard->base.pIF->pDynamicParams->showAwakeCharacters;
+	}
+
+	if (L_HoldingShift() && !L_HoldingControl() && !L_HoldingAlt())
+	{
+		if (IEngine()->Input()->DebugKeyState(DIK_F5) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPAD0) == 1)
+		{
 
+			int count = 0;
+			int bytesPerDebugAlloc;
+			const TMemoryCategory* pCat = Mem_QueryCategory(bytesPerDebugAlloc);
+			while (pCat)
+			{
+				count++;
+				Mem_LogCategory(pCat, false);
 
+				Log(TString(""));
 
+				pCat = pCat->pNext;
+			}
 
+			TGO::UIMessage(TString("All %d memory categories logged to file!", count), false, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
+		}
 
+		if (IEngine()->Input()->DebugKeyState(DIK_V) == 1)
+		{
+			IStandard->base.pIF->pDynamicParams->bTriggerVisibleDebugRender = !IStandard->base.pIF->pDynamicParams->bTriggerVisibleDebugRender;
+		}
+	}
 
+	if (L_HoldingControl() && L_HoldingShift() && IEngine()->Input()->DebugKeyState(DIK_L) == 1)
+	{
+		IStandard->base.pIF->pDynamicParams->allowFixedCharLights = !IStandard->base.pIF->pDynamicParams->allowFixedCharLights;
+	}
+
+	if (L_HoldingAlt() && !L_HoldingControl())
+	{
+		if (IEngine()->Input()->DebugKeyState(DIK_A) == 1)
+			IStandard->base.pIF->pDynamicParams->armageddon = !IStandard->base.pIF->pDynamicParams->armageddon;
+
+		if (IEngine()->Input()->DebugKeyState(DIK_M) == 1)
+		{
+			KillNearestCharacterToCamera(false);
+		}
+
+		if (IEngine()->Input()->DebugKeyState(DIK_B) == 1)
+		{
+			if (GetPrimaryCharacter())
+				GetPrimaryCharacter()->ToggleInputStreamId();
+		}
+
+
+
+
+
+
+		if (IEngine()->Input()->DebugKeyState(DIK_C) == 1)
+			IStandard->base.pIF->pDynamicParams->conRenderOptions.collision = (IStandard->base.pIF->pDynamicParams->conRenderOptions.collision + 1) % 2;
+
+		if (IEngine()->Input()->DebugKeyState(DIK_D) == 1)
+			IStandard->base.pIF->pDynamicParams->deathMode = !IStandard->base.pIF->pDynamicParams->deathMode;
+
+		if (IEngine()->Input()->DebugKeyState(DIK_G) == 1)
+			IStandard->base.pIF->pDynamicParams->godMode = !IStandard->base.pIF->pDynamicParams->godMode;
+
+		if (IEngine()->Input()->DebugKeyState(DIK_I) == 1)
+		{
+			IStandard->base.pIF->pDynamicParams->drawDriverStats = !IStandard->base.pIF->pDynamicParams->drawDriverStats;
+		}
+
+
+		if (IEngine()->Input()->DebugKeyState(DIK_P) == 1)
+			IStandard->base.pIF->pDynamicParams->conRenderOptions.particles = !IStandard->base.pIF->pDynamicParams->conRenderOptions.particles;
+
+
+
+
+		if (IEngine()->Input()->DebugKeyState(DIK_R) == 1)
+			IStandard->base.pIF->pDynamicParams->drawFPS = !IStandard->base.pIF->pDynamicParams->drawFPS;
+
+		if (IEngine()->Input()->DebugKeyState(DIK_S) == 1)
+			IStandard->base.pIF->pDynamicParams->drawShadowVolumes = !IStandard->base.pIF->pDynamicParams->drawShadowVolumes;
+
+		if (IEngine()->Input()->DebugKeyState(DIK_T) == 1)
+		{
+			if (L_HoldingShift())
+				TConsoleDebugDisplayTrigger::Clear();
+		}
+
+		if (IEngine()->Input()->DebugKeyState(DIK_X) == 1)
+			TGO::s_bPlayerOnly = !TGO::s_bPlayerOnly;
+
+		if (IEngine()->Input()->DebugKeyState(DIK_V) == 1)
+			IStandard->base.pIF->pDynamicParams->aiDrawFOV = !IStandard->base.pIF->pDynamicParams->aiDrawFOV;
+
+		if (IEngine()->Input()->DebugKeyState(DIK_Y) == 1)
+			IStandard->base.pIF->pDynamicParams->conRenderOptions.particleSynth = !IStandard->base.pIF->pDynamicParams->conRenderOptions.particleSynth;
+	}
+	else
+	if (L_HoldingControl())
+	{
+		if (IEngine()->Input()->DebugKeyState(DIK_C) == 1)
+		{
+			if (TGO::GetCamera())
+			{
+				TString text;
+				TMatrix4 matrix = TGO::GetCamera()->Mtx_GetWorld();
+				float fov = IStandard->base.pIF->pDynamicParams->fov;
+				ICharacter* relative = NULL;
+
+
+				if (L_HoldingShift())
+				{
+
+					TArray<ICharacter*> dCharacter;
+					TGO::List_GetNearObject((TArray<IObject*>&)dCharacter, TProximity(), ICharacter::GetClassScriptDef(), true, 0xffffffff, false);
+					TGO::List_SortByDistance((TArray<IObject*>&)dCharacter, matrix.rl);
+					float bestScore = 1.0e38f;
+					for (int i = 0; i < dCharacter.Length(); i++)
+					{
+						TVector offset = dCharacter[i]->Mtx_GetPosition() - matrix.rl;
+						float dist = offset.Length();
+						offset.y = 0.0f;
+						offset.Normalize();
+						float angle = offset ^ matrix.rz;
+						if (angle > 0.0f)
+						{
+							float score = dist + acos(MathMin(MathMax(angle, -1.0f), 1.0f)) * 114.59156f;
+							if (score < bestScore)
+							{
+								relative = dCharacter.At(i);
+								bestScore = score;
+							}
+						}
+					}
+				}
+
+				if (relative)
+				{
+					TMatrix4 hm, inverse;
+					relative->GetHeadBoneWorldMatrix(hm);
+
+					TMatrix4 m = relative->Mtx_GetAbsolute();
+					m.rl.y = hm.rl.y;
+					Matrix4Inverse(&inverse, &m);
+					m = matrix * inverse;
+					TQuat qCamera(m);
+					TVector vCamera = m.rl;
+					text = TString("CAM(R:%0.2f,%0.2f,%0.2f,%0.2f,%0.2f,%0.2f,%0.2f F:%d)", vCamera.x, vCamera.y, vCamera.z, qCamera.x, qCamera.y, qCamera.z, qCamera.w, (int)fov);
+				}
+				else
+				{
+					TQuat qCamera(matrix);
+					TVector vCamera = matrix.rl;
+					text = TString("CAM(A:%0.2f,%0.2f,%0.2f,%0.2f,%0.2f,%0.2f,%0.2f F:%d)", vCamera.x, vCamera.y, vCamera.z, qCamera.x, qCamera.y, qCamera.z, qCamera.w, (int)fov);
+				}
+
+				Log(TString("CLIPBOARD: %s", text.GetBufPtr()));
+			}
+			else
+				TGO::UIMessage(TString("Unable to paste camera to clipboard, as the camera is invalid!"), false, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
+		}
+
+		if (IEngine()->Input()->DebugKeyState(DIK_V) == 1)
+		{
+			if (!L_HoldingAlt())
+			{
+				if (!L_HoldingShift())
+					UnghostNearestCharacterToPlayer();
+				else
+					UnghostAllCharacters();
+			}
+			else
+			{
+				LoadSpecialFX(true);
+				TString msg("Reloaded Special Effects");
+				TRGBA color(1.0f, 0.0f, 1.0f, 0.0f);
+				TGO::UIMessage(msg, false, 1.0f, color, false);
+				Log(msg);
+			}
+		}
+
+		if (IEngine()->Input()->DebugKeyState(DIK_BACK) == 1)
+			IStandard->base.pIF->pDynamicParams->showNoText = !IStandard->base.pIF->pDynamicParams->showNoText;
+
+
+		if (IEngine()->Input()->DebugKeyState(DIK_LBRACKET) == 1)
+			IPointWarp::WarpTo(IPointWarp::Prev());
+		if (IEngine()->Input()->DebugKeyState(DIK_RBRACKET) == 1)
+			IPointWarp::WarpTo(IPointWarp::Next());
+
+
+
+		if (IEngine()->Input()->DebugKeyState(DIK_SLASH) == 1)
+		{
+			ICameraControlManager* pCamera = rtti_cast<ICameraControlManager>(TGO::GetCamera());
+			if (pCamera)
+			{
+				if (pCamera->Debug_IsDebugMode())
+				{
+					((_UI::IUIManager*)_UI::IUIManager::GetSingleton())->SetInputEnabled(true);
+					pCamera->Debug_SetCameraMode(0);
+				}
+				else
+				{
+					pCamera->Debug_SetCameraMode(1);
+					((_UI::IUIManager*)_UI::IUIManager::GetSingleton())->SetInputEnabled(false);
+				}
+			}
+		}
+
+
+		if (IEngine()->Input()->DebugKeyState(DIK_K) == 1)
+		{
+			if (L_HoldingShift())
+				KillAllVisibleCharacters();
+			else
+				KillNearestCharacterToCamera(true);
+		}
+
+
+		if (IEngine()->Input()->DebugKeyState(DIK_W) == 1)
+			IStandard->base.pIF->pDynamicParams->drawWatch = !IStandard->base.pIF->pDynamicParams->drawWatch;
+
+
+		if (IEngine()->Input()->DebugKeyState(DIK_B) == 1)
+		{
+			ToggleAllAICharsFreeze();
+		}
+
+
+		if (IEngine()->Input()->DebugKeyState(DIK_H) == 1 && !L_HoldingAlt() && !L_HoldingShift())
+			TGO::Interface_MasterCamera()->Debug_SetCameraLocked(!TGO::Interface_MasterCamera()->Debug_IsCameraLocked());
+
+
+		if (IEngine()->Input()->DebugKeyState(DIK_RETURN) == 1)
+		{
+
+			// The test below is a constant in both builds, so the window-mode branch never runs (R36).
+
+			if (1)
+			{
+				m_pUI->Message_Warning(TString("Failed to switch to mode at resolution").GetBufPtr());
+			}
+
+			else
+			{
+				int targetWidth = IStandard->base.pIF->pDynamicParams->ScreenResWidth ? IStandard->base.pIF->pDynamicParams->ScreenResWidth : IStandard->base.pIF->pStaticParams->preferredWindowRes;
+				int targetHeight = IStandard->base.pIF->pStaticParams->useWidescreen ? targetWidth * 9 / 16 : targetWidth * 3 / 4;
+
+				// targetWidth and targetHeight are computed and never read (R36).
+
+				m_pUI->Message_Warning(TString("Failed to switch to window mode at resolution %d x %d", IStandard->base.pIF->pStaticParams->preferredWindowRes, IStandard->base.pIF->pStaticParams->preferredWindowRes * 3 / 4).GetBufPtr());
+			}
+		}
+
+
+
+		if (IEngine()->Input()->DebugKeyState(DIK_G) == 1 && !L_HoldingAlt() && !L_HoldingShift())
+			IStandard->base.pIF->pDynamicParams->gravity = !IStandard->base.pIF->pDynamicParams->gravity;
+
+		if (IEngine()->Input()->DebugKeyState(DIK_U) == 1)
+		{
+			IStandard->base.pIF->pDynamicParams->chunkPhysics = !IStandard->base.pIF->pDynamicParams->chunkPhysics;
+		}
+
+
+		if (IEngine()->Input()->DebugKeyState(DIK_E) == 1)
+			IStandard->base.pIF->pDynamicParams->conRenderOptions.entities = !IStandard->base.pIF->pDynamicParams->conRenderOptions.entities;
+
+
+
+
+		if (IEngine()->Input()->DebugKeyState(DIK_N) == 1)
+		{
+			TArray<IObject*> dList;
+			if (L_HoldingShift())
+				TGO::List_GetNearObject(dList, TProximity(), IAnimatedMesh::GetClassScriptDef(), true, 0xffffffff, false);
+			else
+				TGO::List_GetNearObject(dList, TProximity(), ICharacter::GetClassScriptDef(), true, 0xffffffff, false);
+			if (dList.Length())
+			{
+				m_selectedIndex = ++m_selectedIndex % dList.Length();
+				m_pSelectedPlayer = dList[m_selectedIndex];
+			}
+
+			IStandard->base.pIF->lpConsole->printf(TString("Selected character: %s", m_pSelectedPlayer ? *m_pSelectedPlayer->m_SpeakerTag : "None"));
+			Log(TString("Selected character: %s", m_pSelectedPlayer ? *m_pSelectedPlayer->m_SpeakerTag : "None"));
+		}
+	}
+	else if (L_HoldingShift())
+	{
+		if (!IStandard->base.pIF->lpConsole->GetActive())
+		{
+			if (IEngine()->Input()->DebugKeyState(DIK_I) == 1)
+			{
+
+				if (IStandard->base.pIF->pDynamicParams->renderSurfaces == 0)
+					IStandard->base.pIF->pDynamicParams->renderSurfaces = 1;
+				else
+					IStandard->base.pIF->pDynamicParams->renderSurfaces = IStandard->base.pIF->pDynamicParams->renderSurfaces << 1;
+			}
+
+			if (IEngine()->Input()->DebugKeyState(DIK_J) == 1)
+				IStandard->base.pIF->pDynamicParams->ffAllCinematics = !IStandard->base.pIF->pDynamicParams->ffAllCinematics;
+
+			if (IEngine()->Input()->DebugKeyState(DIK_K) == 1)
+				WoundNearestCharacterToPlayer();
+
+			if (IEngine()->Input()->DebugKeyState(DIK_L) == 1)
+				((ILetterBox*)ILetterBox::GetSingleton())->Activate(!((ILetterBox*)ILetterBox::GetSingleton())->IsClosed(), 0.5f, 0.125f);
+
+			if (IEngine()->Input()->DebugKeyState(DIK_M) == 1)
+				IStandard->base.pIF->pDynamicParams->noMusic = !IStandard->base.pIF->pDynamicParams->noMusic;
+
+			if (IEngine()->Input()->DebugKeyState(DIK_Q) == 1)
+				IStandard->base.pIF->pDynamicParams->everythingEquipable = !IStandard->base.pIF->pDynamicParams->everythingEquipable;
+
+			if (IEngine()->Input()->DebugKeyState(DIK_R) == 1)
+				IStandard->base.pIF->pDynamicParams->drawScreenReferences = !IStandard->base.pIF->pDynamicParams->drawScreenReferences;
+
+			if (IEngine()->Input()->DebugKeyState(DIK_T) == 1)
+				TGO::DumpTimerHierarchy();
+
+			if (IEngine()->Input()->DebugKeyState(DIK_X) == 1)
+				((ICinematicsManager*)ICinematicsManager::GetSingleton())->Pause(!((ICinematicsManager*)ICinematicsManager::GetSingleton())->IsPaused());
+
+			if (IEngine()->Input()->DebugKeyState(DIK_Z) == 1)
+			{
+
+				if (!IEngine()->Console()->GetActive())
+				{
+					IStandard->base.pIF->pDynamicParams->logTransInfo = !IStandard->base.pIF->pDynamicParams->logTransInfo;
+
+					if (IStandard->base.pIF->pDynamicParams->logTransInfo)
+						m_pManagerTime->SetFrozen(true);
+					else
+						m_pManagerTime->SetFrozen(false);
+				}
+			}
+
+			if (IEngine()->Input()->DebugKeyState(DIK_B) == 1)
+			{
+				if (GetSecondaryCharacter())
+					GetSecondaryCharacter()->ToggleInputStreamId();
+			}
+		}
+	}
+
+
+
+
+
+
+	else
+	{
+		if (IEngine()->Input()->DebugKeyState(DIK_SLASH) == 1)
+			IStandard->base.pIF->pDynamicParams->flagDebug = !IStandard->base.pIF->pDynamicParams->flagDebug;
+	}
+
+	if (L_HoldingAlt())
+	{
+		ICharacter* pCharacter = rtti_cast<ICharacter>(m_pSelectedPlayer);
+		if (pCharacter)
+		{
+			if (IEngine()->Input()->DebugKeyState(DIK_1) == 1)
+			{
+				static int frame = 0;
+				pCharacter->GetFA().Set(0, ++frame, 0.0f, 0.0f, false);
+			}
+			if (IEngine()->Input()->DebugKeyState(DIK_2) == 1)
+			{
+				static int frame = 0;
+				pCharacter->GetFA().Set(1, ++frame, 0.0f, 0.0f, false);
+			}
+			if (IEngine()->Input()->DebugKeyState(DIK_3) == 1)
+			{
+				static int frame = 0;
+				pCharacter->GetFA().Set(2, ++frame, 0.0f, 0.0f, false);
+			}
+			if (IEngine()->Input()->DebugKeyState(DIK_4) == 1)
+			{
+				static int frame = 0;
+				pCharacter->GetFA().Set(3, ++frame, 0.0f, 0.0f, false);
+			}
+			if (IEngine()->Input()->DebugKeyState(DIK_5) == 1)
+			{
+				static int frame = 0;
+				pCharacter->GetFA().SetExpressionIndex(++frame, 0.0f, 0.2f);
+			}
+			if (IEngine()->Input()->DebugKeyState(DIK_0) == 1)
+			{
+				TGO::Interface_DialogueEngine()->DebugPlayPhonemeLine(pCharacter);
+			}
+			if (IEngine()->Input()->DebugKeyState(DIK_K) == 1)
+			{
+				ForcePlanForNearestCharacterToCamera();
+			}
+		}
+	}
 
 
+	// scaleFogFlag is set and never read (R36).
+	bool scaleFogFlag = false;
 
+	if (IEngine()->Input()->DebugKeyState(DIK_LSHIFT) && !L_HoldingControl())
+	{
+		scaleFogFlag = true;
 
+		if (IEngine()->Input()->DebugKeyState(DIK_COMMA))
+			IStandard->base.pIF->pDynamicParams->fogScale -= elapsed;
+		else if (IEngine()->Input()->DebugKeyState(DIK_PERIOD))
+			IStandard->base.pIF->pDynamicParams->fogScale += elapsed;
+		else
+			scaleFogFlag = false;
 
+		if (IStandard->base.pIF->pDynamicParams->fogScale < 0.0f) IStandard->base.pIF->pDynamicParams->fogScale = 0.0f;
+		if (IStandard->base.pIF->pDynamicParams->fogScale > 5.0f) IStandard->base.pIF->pDynamicParams->fogScale = 5.0f;
+	}
+	else
 
+	if (IStandard->base.pIF->lpConsole && !IStandard->base.pIF->lpConsole->GetActive())
+	{
+		if (IEngine()->Input()->DebugKeyState(DIK_COMMA))
+		{
+			IStandard->base.pIF->pDynamicParams->fov = IStandard->base.pIF->pDynamicParams->fov + TGO::Time_GetTrueElapsed() * 57.29578f;
+			IStandard->base.pIF->pDynamicParams->defaultfov = IStandard->base.pIF->pDynamicParams->fov;
+		}
 
+		if (IEngine()->Input()->DebugKeyState(DIK_PERIOD))
+		{
+			IStandard->base.pIF->pDynamicParams->fov = IStandard->base.pIF->pDynamicParams->fov - TGO::Time_GetTrueElapsed() * 57.29578f;
+			IStandard->base.pIF->pDynamicParams->defaultfov = IStandard->base.pIF->pDynamicParams->fov;
+		}
+	}
 
 
+	if (IStandard->base.pIF->pDynamicParams->fov < 5.0f)
+		IStandard->base.pIF->pDynamicParams->fov = 5.0f;
 
+	if (IStandard->base.pIF->pDynamicParams->fov > 170.0f)
+		IStandard->base.pIF->pDynamicParams->fov = 170.0f;
+	// pc is never read (R36).
+	ICharacter* pc = (ICharacter*)TGO::GetPlayer();
 
+	if (L_HoldingAlt() && L_HoldingControl())
+	{
+		if (IEngine()->Input()->DebugKeyState(DIK_F9) == 1)
+		{
+			// The bodies of these four key tests are empty in both builds (R36).
 
 
 
 
+		}
+		if (IEngine()->Input()->DebugKeyState(DIK_F10) == 1)
+		{
 
 
 
@@ -1847,6 +2378,9 @@ void TGame::UniversalInput() // FUNCTION: SHH 0x101c1610
 
 
 
+		}
+		if (IEngine()->Input()->DebugKeyState(DIK_F11) == 1)
+		{
 
 
 
@@ -1855,15 +2389,32 @@ void TGame::UniversalInput() // FUNCTION: SHH 0x101c1610
 
 
 
+		}
+		if (IEngine()->Input()->DebugKeyState(DIK_F12) == 1)
+		{
 
 
 
 
 
 
+		}
+	}
+	TConsoleDebugDisplayTrigger::Tick(elapsed);
+	TConsoleDebugDisplayTimer::Tick(elapsed);
+	TConsoleDebugDisplayNetwork::Tick(elapsed);
+	TConsoleDebugDisplayMemory::Tick(elapsed);
+	TConsoleLayeredAnimationDebugInfo::Tick(elapsed);
+	TConsoleDebugDisplayStatistics::Tick(elapsed);
+	TConsoleDebugDisplayDamage::Tick(elapsed);
+	TConsoleDebugDisplayActiveFX::Tick(elapsed);
+	TConsoleDebugDisplaySleep::Tick(elapsed);
+	TConsoleDebugDisplayAnimatedCamera::Tick(elapsed);
 
+	TConsoleDebugDisplayStreaming::Tick(elapsed);
 
 
+	TControllerCheatDisplay::Tick();
 
 
 
@@ -1872,558 +2423,7 @@ void TGame::UniversalInput() // FUNCTION: SHH 0x101c1610
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 bool BootToLauncher() // FUNCTION: SHH 0x101c6f10 // Verify the PC launcher branch.
 {
