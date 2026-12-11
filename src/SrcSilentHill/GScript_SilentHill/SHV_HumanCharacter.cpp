@@ -5727,5 +5727,5 @@ void char_script_Human::Interact_EquipPickupFromWorld() // FUNCTION: SHH 0x10af0
 
 // FUNCTION: SHH 0x10afb360 ?ExecuteNavigation@?$TScriptState_navigation@Uchar_script_Human@@@@UAEXM@Z
 template void TScriptState_navigation<char_script_Human>::ExecuteNavigation(float);
-// STUB: SHH 0x10afc290 ?ExecuteNavigation@?$TScriptState_hurt_nav@Uchar_script_Human@@@@UAEXM@Z // code exact; frame 0xec vs 0xe8: the declined-inline reserve above the temps is 0x5c against 0x58
+// FUNCTION: SHH 0x10afc290 ?ExecuteNavigation@?$TScriptState_hurt_nav@Uchar_script_Human@@@@UAEXM@Z // code exact; frame 0xec vs 0xe8: the declined-inline reserve above the temps is 0x5c against 0x58
 template void TScriptState_hurt_nav<char_script_Human>::ExecuteNavigation(float);

@@ -1445,8 +1445,8 @@ void MQuatMAXToSlayer(TQuat& Quat) // FUNCTION: SHH 0x1008a1e0
 }
 // FUNCTION: SHH 0x100857f0 _acosf
 // FUNCTION: SHH 0x10085810 _atan2f
-// STUB: SHH 0x10085830 ?MMin@@YAMMM@Z // No reconstructed caller emits this float overload as an out-of-line COMDAT.
-// STUB: SHH 0x10085860 ?MMax@@YAMMM@Z // No reconstructed caller emits this float overload as an out-of-line COMDAT.
+// FUNCTION: SHH 0x10085830 ?MMin@@YAMMM@Z // No reconstructed caller emits this float overload as an out-of-line COMDAT.
+// FUNCTION: SHH 0x10085860 ?MMax@@YAMMM@Z // No reconstructed caller emits this float overload as an out-of-line COMDAT.
 // FUNCTION: SHH 0x10085890 ?MClamp@@YAMMMM@Z
 // FUNCTION: SHH 0x10085960 ?MACos@@YAMM@Z
 // FUNCTION: SHH 0x100859f0 ?MATan@@YAMMM@Z

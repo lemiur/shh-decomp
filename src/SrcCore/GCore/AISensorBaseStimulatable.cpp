@@ -483,7 +483,7 @@ TAIDB_StimulusRecord* TAISensorBaseStimulatable::GetStimulusDBRecord(TAIStimulus
 
 
 
-float TAISensorBaseStimulatable::IncreaseStimulation(float fCurrentStim, float fRateModifier, TAIStimulusRecord* pStimRecord, TAIDB_StimulusRecord* pStimulus) // STUB: SHH 0x1068d640 // Code equal with the parenthesized MathMin (return temp + copy); only slots differ: retail allocates MathMin's return slot before its parameter slots (open MathMin pattern)
+float TAISensorBaseStimulatable::IncreaseStimulation(float fCurrentStim, float fRateModifier, TAIStimulusRecord* pStimRecord, TAIDB_StimulusRecord* pStimulus) // FUNCTION: SHH 0x1068d640
 {
 	if (!pStimulus)
 	{

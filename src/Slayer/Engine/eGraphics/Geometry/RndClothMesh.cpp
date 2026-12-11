@@ -1676,7 +1676,7 @@ float TRndClothMesh::LerpFloat(float a, float b, float amount) // FUNCTION: SHH 
 
 
 
-bool TRndClothMesh::HasChangedSuddenly() // STUB: SHH 0x11036cf0 // X360 _d names; retail copies each MathMax result through a return temp (the float MathMin/MathMax overload question, lanes 8/9).
+bool TRndClothMesh::HasChangedSuddenly() // FUNCTION: SHH 0x11036cf0
 {
 
 	float maxLength = -999999.0f;

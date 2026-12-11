@@ -130,7 +130,7 @@ void TFacialAnimationGroup::SetAEtoAEFInterp(float interp, float time) // FUNCTI
 	}
 }
 
-void TFacialAnimationGroup::Tick(float elapsed) // STUB: SHH 0x10fd28d0 // Both MathMin argument and result slots are swapped relative to retail.
+void TFacialAnimationGroup::Tick(float elapsed) // FUNCTION: SHH 0x10fd28d0
 {
 	const float oldAEtoFAEInterp = m_AEtoFAEInterp;
 	const float oldInterp = m_interp;

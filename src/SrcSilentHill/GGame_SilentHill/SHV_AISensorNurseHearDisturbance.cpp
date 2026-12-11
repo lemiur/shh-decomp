@@ -88,7 +88,7 @@ void TAISensorNurseHearDisturbance::NotifyDatabaseRefreshed() // FUNCTION: SHH 0
 
 
 
-float TAISensorNurseHearDisturbance::IncreaseStimulation(float fCurrentStim, float fRateModifier, TAIStimulusRecord* pStimRecord, TAIDB_StimulusRecord* pStimulus) // STUB: SHH 0x10dfda70 // 10 bytes: retail stores MathMin return into temp [ebp-0x40] before fCurrentStim
+float TAISensorNurseHearDisturbance::IncreaseStimulation(float fCurrentStim, float fRateModifier, TAIStimulusRecord* pStimRecord, TAIDB_StimulusRecord* pStimulus) // FUNCTION: SHH 0x10dfda70
 {
 
 

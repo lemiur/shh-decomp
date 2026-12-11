@@ -1428,7 +1428,7 @@ spawned:;
 
 
 
-void TSpawnEngine::GetDebugStrings(TArray<TColorString>& dStrings) // STUB: SHH 0x102667b0 // Code agrees; the MathMax temporaries swap: retail puts the return slot above the materialised time argument, ours the reverse.
+void TSpawnEngine::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x102667b0
 {
 
 	m_colorFlash.Set(g_spawnDebugColors[m_lastState]);

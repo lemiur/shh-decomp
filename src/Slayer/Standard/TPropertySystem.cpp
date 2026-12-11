@@ -2201,8 +2201,8 @@ struct TProperty_Group;
 // FUNCTION: SHH 0x100dc5d0 ??1TProperty_ShortInteger@@UAE@XZ
 // FUNCTION: SHH 0x100dc5e0 ??_GTProperty_ShortInteger@@UAEPAXI@Z
 // FUNCTION: SHH 0x100dc610 ??0TProperty_Float@@QAE@XZ
-// STUB: SHH 0x100dc630 ??$MathMin@MM@@YAMMM@Z // Supporting template or compiler-generated code is pending.
-// STUB: SHH 0x100dc670 ??$MathMax@MM@@YAMMM@Z // Supporting template or compiler-generated code is pending.
+// FUNCTION: SHH 0x100dc630 ??$MathMin@MM@@YAMMM@Z // Supporting template or compiler-generated code is pending.
+// FUNCTION: SHH 0x100dc670 ??$MathMax@MM@@YAMMM@Z // Supporting template or compiler-generated code is pending.
 // FUNCTION: SHH 0x100dc6b0 ?GetTypeInfo@TProperty_Float@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x100dc6e0 ?IsTypeOf@TProperty_Float@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x100dc750 ?GetParentTypeInfo@TProperty_Float@@UBE?AUTTypeInfoPrim@@XZ

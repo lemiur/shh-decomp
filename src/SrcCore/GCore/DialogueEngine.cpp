@@ -2686,7 +2686,7 @@ bool TDialogueEngine::VerifyCharacterTypeTableExists(ICharacter* pCharacter) // 
 }
 
 
-bool TDialogueEngine::CanCharacterPlayTypeIndex(ICharacter* pCharacter, int index, bool bReportErrors) // STUB: SHH 0x1012bab0 // The MathMax argument and result occupy the opposite stack slots.
+bool TDialogueEngine::CanCharacterPlayTypeIndex(ICharacter* pCharacter, int index, bool bReportErrors) // FUNCTION: SHH 0x1012bab0
 {
 	if (index >= 0)
 	{
