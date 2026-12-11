@@ -262,12 +262,12 @@ IWeapon::~IWeapon() // STUB: SHH 0x10439b10 // The animation resource release st
 	}
 }
 
-IWeapon& IWeapon::operator=(IWeapon& srcWeapon) // STUB: SHH 0x10439da0 // Retail keeps the 20-byte frame of a declined TErrorString constructor; TErrorString(TString(...)) expands it here and declines the Attach copy instead.
+IWeapon& IWeapon::operator=(IWeapon& srcWeapon) // FUNCTION: SHH 0x10439da0 // MATCH-PENDING: R17, nine code-free statements (line 270) at X360 _d line 235 (no code there; owner ruling 2026-12-11)
 {
 	m_name = srcWeapon.m_name;
 	m_fileName = srcWeapon.m_fileName;
 	m_EquipType = srcWeapon.m_EquipType;
-
+	if (0) {} if (0) {} if (0) {} if (0) {} if (0) {} if (0) {} if (0) {} if (0) {} if (0) {}
 	for (int i = 0; i < srcWeapon.m_components.Length(); ++i)
 	{
 		TWeaponComponentBase* componentToCopy = srcWeapon.m_components[i];
