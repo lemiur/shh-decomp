@@ -3350,7 +3350,7 @@ void TInteractiveMeshManager::Cleanup() // FUNCTION: SHH 0x10394740
 // FUNCTION: SHH 0x103f4590 ??4TLinkedMeshMapEntry@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x103f5780 ??1TLinkedMeshMapEntry@@QAE@XZ
 
-void TInteractiveMeshManager::GetCharacterIMSInfo(ICharacter* pCharacter, TInteractiveMeshInfo& info) // STUB: SHH 0x10394ce0 (3151/3025: 3x TVector::Set inlined from StdMathVector.h)
+void TInteractiveMeshManager::GetCharacterIMSInfo(ICharacter* pCharacter, TInteractiveMeshInfo& info) // FUNCTION: SHH 0x10394ce0
 {
 	if (!pCharacter)
 		return;
@@ -3367,14 +3367,14 @@ void TInteractiveMeshManager::GetCharacterIMSInfo(ICharacter* pCharacter, TInter
 	if (IsCharacterDisabled(pCharacter->GetID()))
 		return;
 
-	TVector vFacing;
-	vFacing.Set(pCharacter->GetAI()->GetBrain()->Get_MoveDir());
+
+	TVector vFacing = pCharacter->GetAI()->GetBrain()->Get_MoveDir();
 	if (vFacing.IsZero())
 		return;
 	vFacing.Normalize();
 
-	TVector vForward;
-	vForward.Set(pCharacter->Mtx_GetWorld().rz);
+
+	TVector vForward = pCharacter->Mtx_GetWorld().rz;
 	float fCharAngle = MATan(vForward.x, vForward.z); // R36: unused local retained in retail
 
 	for (unsigned int i = 0; i < (unsigned int)pCharacter->m_dTouching.Length(); ++i)
@@ -3406,13 +3406,13 @@ void TInteractiveMeshManager::GetCharacterIMSInfo(ICharacter* pCharacter, TInter
 				pCharacter->GetAI()->GetOrientationPlane().ProjectVector(vToIMS, vToIMS);
 				vToIMS.Normalize();
 
-				TVector vToDest;
-				vToDest.Set(TVector::ZERO);
+
+				TVector vToDest = TVector::ZERO;
 				if (pCharacter->GetAI()->GetMovement()->IsMoving())
 				{
 					float fMaxDist = pCharacter->GetAI()->GetBrain()->Get_DistanceToDest();
 					fMaxDist = (float)((double)fMaxDist * (double)fMaxDist);
-					if (fDistSQ > fMaxDist)
+					if (fMaxDist < fDistSQ)
 						continue;
 					vToDest = pCharacter->GetAI()->GetMovement()->GetMovementDest() - pCharacter->Mtx_GetPosition();
 				}
@@ -3463,7 +3463,8 @@ void TInteractiveMeshManager::GetCharacterIMSInfo(ICharacter* pCharacter, TInter
 						float fFacingAngle = bound.m_pInteractiveAttachment->m_facingAngle;
 						if (bound.m_pMeshAttachment)
 						{
-							float fDot = TVector(bound.m_pMeshAttachment->GetWorld().rz) ^ vFacing;
+							const TVector& vAttachmentFacing = bound.m_pMeshAttachment->GetWorld().rz;
+							float fDot = vAttachmentFacing ^ vFacing;
 							float fRad = MACos(fDot);
 							float fAngle = (float)((double)fRad * (double)57.29578f);
 							if (fAngle < fFacingAngle)
@@ -3487,7 +3488,6 @@ void TInteractiveMeshManager::GetCharacterIMSInfo(ICharacter* pCharacter, TInter
 		}
 	}
 }
-
 
 
 
