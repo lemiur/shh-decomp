@@ -6,6 +6,35 @@
 #include <stdlib.h>
 #include <string.h>
 
+// config/stamp-masks.tsv (versioned): "<VA><TAB><decorated name>" rows, '#' comments. Each name must be the map's at
+// its VA, so a mistyped VA stops the tool instead of masking another function. A checkout without the file masks
+// nothing.
+static void load_stamp_masks(RunContext *c)
+{
+    char *path = project_path(c->p, "config\\stamp-masks.tsv");
+    char *text = (char *)read_file(path, NULL);
+    VEC(uint32_t) vas = {0};
+    char *next = NULL;
+    for (char *line = text ? strtok_s(text, "\n", &next) : NULL; line; line = strtok_s(NULL, "\n", &next)) {
+        char *s = trim(line), *tab = strchr(s, '\t');
+        if (!*s || *s == '#') continue;
+        uint32_t va = 0;
+        if (tab) *tab++ = 0;
+        if (!tab || !parse_hex_u32(trim(s), &va)) die("%s: expected <VA><TAB><decorated name>, read '%s'", path, s);
+        const char *name = trim(tab);
+        bool named = false;
+        for (int64_t i = map_find_va(c->map, va); i >= 0 && (size_t)i < c->map->nsym && c->map->sym[i].va == va; i++)
+            named = named || !strcmp(c->map->sym[i].name, name);
+        if (!named) die("%s: the map has no %s at 0x%08x", path, name, va);
+        VEC_PUSH(vas, va);
+    }
+    free(text);
+    free(path);
+    sort_u32(vas.data, vas.len);
+    c->stamp_vas = vas.data;
+    c->nstamp_vas = vas.len;
+}
+
 void runctx_init(RunContext *c, const Project *p, const PeImage *pe, const MapFile *map, const char *build_dir)
 {
     memset(c, 0, sizeof(*c));
@@ -22,6 +51,7 @@ void runctx_init(RunContext *c, const Project *p, const PeImage *pe, const MapFi
         free(hdrs.data[i]);
     }
     VEC_FREE(hdrs);
+    load_stamp_masks(c);
 }
 
 // "src\SrcCore\GCore\GO.cpp" -> "GO.obj"
@@ -61,6 +91,7 @@ static void add_func(UnitRun *u, RunContext *c, const Pending *pd, const StaticC
     const MapSym *ms = owner_sym(c->map, a);
     f.owner = ms ? ms->owner : "?";
     f.owner_mismatch = pd->from_unit && ms && _stricmp(ms->owner, objname) != 0;
+    bool mask_stamps = bsearch_u32(c->stamp_vas, c->nstamp_vas, a->va);
     if (u->compile_code == 0 && a->static_name && pd->static_sym < 0) {
         f.res.va = a->va;
         f.res.status = CMP_MISSING;
@@ -68,8 +99,9 @@ static void add_func(UnitRun *u, RunContext *c, const Pending *pd, const StaticC
         f.res.name = a->static_name;
         snprintf(f.res.note, sizeof(f.res.note), "%s", pd->static_why);
     } else if (u->compile_code == 0 && a->static_name)
-        compare_static_function(&u->obj, c->pe, c->map, objname, statics, a->va, pd->static_sym, &f.res);
-    else if (u->compile_code == 0) compare_function(&u->obj, c->pe, c->map, objname, statics, a->va, &f.res);
+        compare_static_function(&u->obj, c->pe, c->map, objname, statics, a->va, mask_stamps, pd->static_sym, &f.res);
+    else if (u->compile_code == 0)
+        compare_function(&u->obj, c->pe, c->map, objname, statics, a->va, mask_stamps, &f.res);
     else {
         f.res.va = a->va;
         f.res.status = CMP_ERROR;

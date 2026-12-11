@@ -436,7 +436,7 @@ void TRndProcGeometryAgent::ResetMeshVertexBuffers(TRndMesh* pMesh) // FUNCTION:
 
 
 
-void TRndProcGeometryAgent::ProcessClothMesh(TRndMeshStatic* pMesh) // STUB: SHH 0x11121450 // 678/678B (100.0% bytes): blocked only by tool referent check on static .data s_ppClothJobs -> .bss s_pClothJobs.
+void TRndProcGeometryAgent::ProcessClothMesh(TRndMeshStatic* pMesh) // FUNCTION: SHH 0x11121450
 {
 	TRndGeometry* pGeometry = pMesh->m_pGeometries;
 	if (pGeometry->m_stateFlags.m_flags[0].m_sumFlags & RND_GEOMETRY_CLOTH)
