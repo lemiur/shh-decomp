@@ -3695,235 +3695,235 @@ void AddBinds(TInteractiveMeshScriptBindsXML& BindXML, TIDString& idsSequence, T
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TInteractiveMeshManager::GenerateScriptBindInfoFile() // STUB: SHH 0x10396110 (we expand TArray<TString>() at dBindNames sites 2-11, retail calls all 11; frame 0x694 vs 0x6d4)
+{
+
+
+	TInteractiveMeshBindSystem BindSystem;
+	for (unsigned int a = 0, numa = m_XML.m_dMeshGroup.Length(); a < numa; ++a)
+	{
+		TInteractiveMeshGroup& group = m_XML.m_dMeshGroup.At(a);
+		for (unsigned int b = 0, numb = group.m_dMeshType.Length(); b < numb; ++b)
+		{
+			TScriptBind& bind = BindSystem.m_BindList.m_Binds.AddAndGet();
+			bind.m_strBindType = "IMS";
+			bind.m_strBindName = TString("ims%s", group.m_dMeshType[b].m_idsTypeName.ToCharPtr());
+			bind.m_strBindString = TString(group.m_dMeshType[b].m_idsTypeName.ToCharPtr());
+			bind.m_bExclude = false;
+		}
+	}
+	TFileName ScriptBindsXMLFile("gameinfo\\ScriptBindsIMS.xml", LOWERCASE);
+	TXMLDataLoader::XML_SerializeText("ScriptBindSystem", BindSystem, ScriptBindsXMLFile);
+	if (IStandard->base.pIF->pStaticParams && (IStandard->base.pIF->pStaticParams->genBinaryXML || IStandard->base.pIF->pStaticParams->forceGenBinaryXML))
+	{
+		ScriptBindsXMLFile.SetExt("xmb");
+		TXMLDataLoader::XML_SerializeBinary(BindSystem, ScriptBindsXMLFile);
+	}
+
+
+	TInteractiveMeshScriptBindsXML Bind;
+	for (unsigned int a = 0, numa = m_XML.m_dMeshGroup.Length(); a < numa; ++a)
+	{
+		TInteractiveMeshGroup& group = m_XML.m_dMeshGroup.At(a);
+
+		for (unsigned int b = 0, numb = group.m_dMeshType.Length(); b < numb; ++b)
+		{
+			TInteractiveMeshType& type = group.m_dMeshType.At(b);
+
+			TString strType("ims%s", type.m_idsTypeName.ToCharPtr());
+
+
+			for (unsigned int i = 0, num = group.m_dBindCharacterSequence.Length(); i < num; ++i)
+			{
+				TArray<TString> dBindNames;
+				dBindNames.Add(strType);
+				ANDORStrings(dBindNames, type.m_dAllowCharacterClassNames);
+				ANDORStrings(dBindNames, group.m_dAllowCharacterClassNames);
+				AddBinds(Bind, group.m_dBindCharacterSequence.At(i), dBindNames);
+			}
+
+
+
+			for (unsigned int i = 0, num = type.m_dBindCharacterSequence.Length(); i < num; ++i)
+			{
+				TArray<TString> dBindNames;
+				dBindNames.Add(strType);
+				ANDORStrings(dBindNames, type.m_dAllowCharacterClassNames);
+				ANDORStrings(dBindNames, group.m_dAllowCharacterClassNames);
+				AddBinds(Bind, type.m_dBindCharacterSequence.At(i), dBindNames);
+			}
+
+
+			for (unsigned int c = 0, numc = type.m_dMeshState.Length(); c < numc; ++c)
+			{
+				TInteractiveMeshState& state = type.m_dMeshState.At(c);
+
+
+				for (unsigned int i = 0, num = state.m_dBindCharacterSequence.Length(); i < num; ++i)
+				{
+					TArray<TString> dBindNames;
+					dBindNames.Add(strType);
+					ANDORStrings(dBindNames, state.m_dAllowCharacterClassNames);
+					ANDORStrings(dBindNames, type.m_dAllowCharacterClassNames);
+					ANDORStrings(dBindNames, group.m_dAllowCharacterClassNames);
+					AddBinds(Bind, state.m_dBindCharacterSequence.At(i), dBindNames);
+				}
+
+
+				for (unsigned int d = 0, numd = state.m_dMeshAttachment.Length(); d < numd; ++d)
+				{
+					TInteractiveAttachment& attachment = state.m_dMeshAttachment.At(d);
+
+
+					for (unsigned int i = 0, num = attachment.m_dBindCharacterSequence.Length(); i < num; ++i)
+					{
+						TArray<TString> dBindNames;
+						dBindNames.Add(strType);
+						ANDORStrings(dBindNames, state.m_dAllowCharacterClassNames);
+						ANDORStrings(dBindNames, type.m_dAllowCharacterClassNames);
+						ANDORStrings(dBindNames, group.m_dAllowCharacterClassNames);
+						AddBinds(Bind, attachment.m_dBindCharacterSequence.At(i), dBindNames);
+					}
+
+
+
+					if (!attachment.m_idsCharacterSequence.IsEmpty())
+					{
+						TArray<TString> dBindNames;
+						dBindNames.Add(strType);
+						ANDORStrings(dBindNames, attachment.m_dAllowCharacterClassNames);
+						ANDORStrings(dBindNames, state.m_dAllowCharacterClassNames);
+						ANDORStrings(dBindNames, type.m_dAllowCharacterClassNames);
+						ANDORStrings(dBindNames, group.m_dAllowCharacterClassNames);
+						AddBinds(Bind, attachment.m_idsCharacterSequence, dBindNames);
+					}
+				}
+
+
+				for (unsigned int d = 0, numd = state.m_dMeshAttachment.Length(); d < numd; ++d)
+				{
+					TInteractiveAttachment& attachment = state.m_dMeshAttachment.At(d);
+					if (attachment.m_pFailedSequence)
+					{
+
+						for (unsigned int i = 0, num = attachment.m_pFailedSequence->m_dBindCharacterSequence.Length(); i < num; ++i)
+						{
+							TArray<TString> dBindNames;
+							dBindNames.Add(strType);
+							ANDORStrings(dBindNames, attachment.m_pFailedSequence->m_dAllowCharacterClassNames);
+							ANDORStrings(dBindNames, attachment.m_dAllowCharacterClassNames);
+							ANDORStrings(dBindNames, state.m_dAllowCharacterClassNames);
+							ANDORStrings(dBindNames, type.m_dAllowCharacterClassNames);
+							ANDORStrings(dBindNames, group.m_dAllowCharacterClassNames);
+							AddBinds(Bind, attachment.m_pFailedSequence->m_dBindCharacterSequence[i], dBindNames);
+						}
+
+
+
+						if (!attachment.m_pFailedSequence->m_idsCharacterSequence.IsEmpty())
+						{
+							TArray<TString> dBindNames;
+							dBindNames.Add(strType);
+							ANDORStrings(dBindNames, attachment.m_pFailedSequence->m_dAllowCharacterClassNames);
+							ANDORStrings(dBindNames, attachment.m_dAllowCharacterClassNames);
+							ANDORStrings(dBindNames, state.m_dAllowCharacterClassNames);
+							ANDORStrings(dBindNames, type.m_dAllowCharacterClassNames);
+							ANDORStrings(dBindNames, group.m_dAllowCharacterClassNames);
+							AddBinds(Bind, attachment.m_pFailedSequence->m_idsCharacterSequence, dBindNames);
+						}
+					}
+				}
+
+
+				for (unsigned int d = 0, numd = state.m_dMeshAttachment.Length(); d < numd; ++d)
+				{
+					TInteractiveAttachment& attachment = state.m_dMeshAttachment.At(d);
+
+					for (unsigned int e = 0, nume = attachment.m_dScriptOverride.Length(); e < nume; ++e)
+					{
+						TInteractiveScriptOverride& override = attachment.m_dScriptOverride.At(e);
+
+
+						for (unsigned int i = 0, num = override.m_dBindCharacterSequence.Length(); i < num; ++i)
+						{
+							TArray<TString> dBindNames;
+							dBindNames.Add(strType);
+							ANDORStrings(dBindNames, override.m_dAllowCharacterClassNames);
+							ANDORStrings(dBindNames, attachment.m_dAllowCharacterClassNames);
+							ANDORStrings(dBindNames, state.m_dAllowCharacterClassNames);
+							ANDORStrings(dBindNames, type.m_dAllowCharacterClassNames);
+							ANDORStrings(dBindNames, group.m_dAllowCharacterClassNames);
+							AddBinds(Bind, override.m_dBindCharacterSequence.At(i), dBindNames);
+						}
+
+
+
+						if (!override.m_idsCharacterSequence.IsEmpty())
+						{
+							TArray<TString> dBindNames;
+							dBindNames.Add(strType);
+							ANDORStrings(dBindNames, override.m_dAllowCharacterClassNames);
+							ANDORStrings(dBindNames, attachment.m_dAllowCharacterClassNames);
+							ANDORStrings(dBindNames, state.m_dAllowCharacterClassNames);
+							ANDORStrings(dBindNames, type.m_dAllowCharacterClassNames);
+							ANDORStrings(dBindNames, group.m_dAllowCharacterClassNames);
+							AddBinds(Bind, override.m_idsCharacterSequence, dBindNames);
+						}
+					}
+				}
+
+
+				for (unsigned int d = 0, numd = state.m_dMeshAttachment.Length(); d < numd; ++d)
+				{
+					TInteractiveAttachment& attachment = state.m_dMeshAttachment.At(d);
+
+					for (unsigned int e = 0, nume = attachment.m_dScriptOverride.Length(); e < nume; ++e)
+					{
+						TInteractiveScriptOverride& override = attachment.m_dScriptOverride.At(e);
+						if (override.m_pFailedSequence)
+						{
+
+							for (unsigned int i = 0, num = override.m_pFailedSequence->m_dBindCharacterSequence.Length(); i < num; ++i)
+							{
+								TArray<TString> dBindNames;
+								dBindNames.Add(strType);
+								ANDORStrings(dBindNames, override.m_pFailedSequence->m_dAllowCharacterClassNames);
+								ANDORStrings(dBindNames, attachment.m_dAllowCharacterClassNames);
+								ANDORStrings(dBindNames, state.m_dAllowCharacterClassNames);
+								ANDORStrings(dBindNames, type.m_dAllowCharacterClassNames);
+								ANDORStrings(dBindNames, group.m_dAllowCharacterClassNames);
+								AddBinds(Bind, override.m_pFailedSequence->m_dBindCharacterSequence[i], dBindNames);
+							}
+
+
+							if (!override.m_pFailedSequence->m_idsCharacterSequence.IsEmpty())
+							{
+								TArray<TString> dBindNames;
+								dBindNames.Add(strType);
+								ANDORStrings(dBindNames, override.m_pFailedSequence->m_dAllowCharacterClassNames);
+								ANDORStrings(dBindNames, attachment.m_dAllowCharacterClassNames);
+								ANDORStrings(dBindNames, state.m_dAllowCharacterClassNames);
+								ANDORStrings(dBindNames, type.m_dAllowCharacterClassNames);
+								ANDORStrings(dBindNames, group.m_dAllowCharacterClassNames);
+								AddBinds(Bind, override.m_pFailedSequence->m_idsCharacterSequence, dBindNames);
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	TFileName SequenceBindsIMSXMLFile("gameinfo\\SequenceBindsIMS.xml", LOWERCASE);
+	TXMLDataLoader::XML_SerializeText("SequenceBindsIMS", Bind, SequenceBindsIMSXMLFile);
+	if (IStandard->base.pIF->pStaticParams && (IStandard->base.pIF->pStaticParams->genBinaryXML || IStandard->base.pIF->pStaticParams->forceGenBinaryXML))
+	{
+		SequenceBindsIMSXMLFile.SetExt("xmb");
+		TXMLDataLoader::XML_SerializeBinary(Bind, SequenceBindsIMSXMLFile);
+	}
+
+
+}
 
 
 
