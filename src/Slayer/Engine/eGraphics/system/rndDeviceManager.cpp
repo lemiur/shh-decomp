@@ -120,28 +120,68 @@ static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 #include "../Scene/RndRainSplashAgent.h"
 #include "../Scene/RndMotionBlurAgent.h"
 #include "RndResourceManagerStub.h"
-
-
-
-
-
-
+#include "../Scene/RndScene.h"
+#include "../Scene/RndCamera.h"
+#include "../Scene/RndConvexHull.h"
+#include "../Geometry/RndMesh.h"
+#include "../Geometry/rndModel.h"
+#include "../Geometry/RndClothMesh.h"
 bool DummyCollisionCallback(const TVector& srcPos, const TVector& destPos) // FUNCTION: SHH 0x11145d70
 {
 	return false;
 }
+#include "../Geometry/RndGeometry.h"
 
 
-
-void VerifyStructSizesCorrect() // STUB: SHH 0x11145d80 // The debug check requires all of the renderer types referenced by its sizeof assertions.
+void VerifyStructSizesCorrect() // FUNCTION: SHH 0x11145d80
 {
 
 
 
 
+	unsigned int sizeofFloat = sizeof(float);
+	unsigned int sizeofUlong = sizeof(unsigned long);
+	unsigned int sizeofSlong = sizeof(signed long);
+	unsigned int sizeofUShort = sizeof(unsigned short);
+	unsigned int sizeofSShort = sizeof(signed short);
+	unsigned int sizeofByte = sizeof(unsigned char);
+	unsigned int sizeofBool = sizeof(bool);
 
+	unsigned int sizeofTArray = sizeof(TArray<int>);
+	unsigned int sizeofTIDString = sizeof(TIDString);
+	unsigned int sizeofTResource = sizeof(TResource<TRndModel>);
+	unsigned int sizeofTVector = sizeof(TVector);
+	unsigned int sizeofTMatrix4 = sizeof(TMatrix4);
+	unsigned int sizeofTBoundBox = sizeof(TBoundBox);
+	unsigned int sizeofTBoundSphere = sizeof(TBoundSphere);
+	unsigned int sizeofTRndBlendVector = sizeof(TRndBlendVector);
 
+	unsigned int sizeofTRndRenderableType = sizeof(TRndRenderableType);
+	unsigned int sizeofTRndSMData = sizeof(TRndSMData);
+	unsigned int sizeofTRndConvexHull = sizeof(TRndConvexHull);
+	unsigned int sizeofTRndPlaneCache = sizeof(TRndPlaneCache);
+	unsigned int sizeofTRndSectorList = sizeof(TRndSectorList);
+	unsigned int sizeofTRndBlendShapeMapper = sizeof(TRndBlendShapeMapper);
+	unsigned int sizeofTRndVertexBufferHandle = sizeof(TRndVertexBufferHandle);
+	unsigned int sizeofTRndGeometryBoundData = sizeof(TRndGeometryBoundData);
+	unsigned int sizeofTRndThreadSafeFlags32 = sizeof(TRndThreadSafeFlags32);
+	unsigned int sizeofTRndThreadSafeMergeableFlags16 = sizeof(TRndThreadSafeMergeableFlags<unsigned short>);
+	unsigned int sizeofTRndThreadSafeMergeableFlags32 = sizeof(TRndThreadSafeMergeableFlags<unsigned int>);
+	unsigned int sizeofTRndVisualHintManager = sizeof(TRndVisualHintManager);
 
+	unsigned int sizeofTRndVtxStream = sizeof(TRndVtxStream);
+	unsigned int sizeofTRndVtxAttribute = sizeof(TRndVtxAttribute);
+	unsigned int sizeofTRndVtxFormat = sizeof(TRndVtxFormat);
+	unsigned int sizeofTRndRenderable = sizeof(TRndRenderable);
+	unsigned int sizeofTRndStaticRenderable = sizeof(TRndStaticRenderable);
+	unsigned int sizeofTRndDynamicRenderable = sizeof(TRndDynamicRenderable);
+	unsigned int sizeofTRndGeometry = sizeof(TRndGeometry);
+	unsigned int sizeofTRndGeometryRef = sizeof(TRndGeometryRef);
+	unsigned int sizeofTRndMesh = sizeof(TRndMesh);
+	unsigned int sizeofTRndMeshStatic = sizeof(TRndMeshStatic);
+	unsigned int sizeofTRndMeshDynamic = sizeof(TRndMeshDynamic);
+	unsigned int sizeofTRndMeshRef = sizeof(TRndMeshRef);
+	unsigned int sizeofTRndModel = sizeof(TRndModel);
 
 
 
@@ -155,8 +195,30 @@ void VerifyStructSizesCorrect() // STUB: SHH 0x11145d80 // The debug check requi
 
 
 
+	ASSERTMSG(sizeofFloat == 4, "The Float datatype changed in size. Its used in mem images and the size change will invalidate them");
+	ASSERTMSG(sizeofUlong == 4, "The Ulong datatype changed in size. Its used in mem images and the size change will invalidate them");
+	ASSERTMSG(sizeofSlong == 4, "The Slong datatype changed in size. Its used in mem images and the size change will invalidate them");
+	ASSERTMSG(sizeofUShort == 2, "The Ushort datatype changed in size. Its used in mem images and the size change will invalidate them");
+	ASSERTMSG(sizeofSShort == 2, "The Sshort datatype changed in size. Its used in mem images and the size change will invalidate them");
+	ASSERTMSG(sizeofByte == 1, "The Byte datatype changed in size. Its used in mem images and the size change will invalidate them");
+	ASSERTMSG(sizeofBool == 1, "The Bool datatype changed in size. Its used in mem images and the size change will invalidate them");
 
+	ASSERTMSG(sizeofTArray == 32, "The TArray datatype changed in size. Its used in mem images and the size change will invalidate them");
+	ASSERTMSG(sizeofTIDString == 12, "The TIDString datatype changed in size. Its used in mem images and the size change will invalidate them");
+	ASSERTMSG(sizeofTResource == 4, "The TResource datatype changed in size. Its used in mem images and the size change will invalidate them");
+	ASSERTMSG(sizeofTVector == 16, "The TVector datatype changed in size. Its used in mem images and the size change will invalidate them");
+	ASSERTMSG(sizeofTMatrix4 == 64, "The TMatrix4 datatype changed in size. Its used in mem images and the size change will invalidate them");
+	ASSERTMSG(sizeofTBoundBox == 24, "The TBoundBox datatype changed in size. Its used in mem images and the size change will invalidate them");
+	ASSERTMSG(sizeofTBoundSphere == 16, "The TBoundSphere datatype changed in size. Its used in mem images and the size change will invalidate them");
+	ASSERTMSG(sizeofTRndBlendVector == 32, "The TBoundSphere datatype changed in size. Its used in mem images and the size change will invalidate them");
 
+	ASSERTMSG(sizeofTRndSMData == 16, "The TRndSMData datatype changed in size. Its used in mem images and the size change will invalidate them");
+	ASSERTMSG(sizeofTRndConvexHull == 44, "The TRndConvexHull datatype changed in size. Its used in mem images and the size change will invalidate them");
+	ASSERTMSG(sizeofTRndPlaneCache == 64, "The TRndPlaneCache datatype changed in size. Its used in mem images and the size change will invalidate them");
+	ASSERTMSG(sizeofTRndSectorList == 8, "The TRndSectorList datatype changed in size. Its used in mem images and the size change will invalidate them");
+	ASSERTMSG(sizeofTRndBlendShapeMapper == 24, "The TRndBlendShapeMapper datatype changed in size. Its used in mem images and the size change will invalidate them");
+	ASSERTMSG(sizeofTRndVertexBufferHandle == 4, "The TRndVertexBufferHandle datatype changed in size. Its used in mem images and the size change will invalidate them");
+	ASSERTMSG(sizeofTRndGeometryBoundData == 48, "The TRndGeometryBoundData datatype changed in size. Its used in mem images and the size change will invalidate them");
 
 
 
@@ -165,9 +227,15 @@ void VerifyStructSizesCorrect() // STUB: SHH 0x11145d80 // The debug check requi
 
 
 
+	ASSERTMSG(sizeofTRndThreadSafeFlags32 == 4, "The TRndThreadSafeFlags32 datatype changed in size. Its used in mem images and the size change will invalidate them");
+	ASSERTMSG(sizeofTRndThreadSafeMergeableFlags16 == 2, "The TRndThreadSafeMergableFlags16 datatype changed in size. Its used in mem images and the size change will invalidate them");
+	ASSERTMSG(sizeofTRndThreadSafeMergeableFlags32 == 4, "The TRndThreadSafeMergableFlags32 datatype changed in size. Its used in mem images and the size change will invalidate them");
 
 
+	ASSERTMSG(sizeofTRndVisualHintManager == 44, "The TRndVisualHintManager datatype changed in size. Its used in mem images and the size change will invalidate them");
 
+	ASSERTMSG(sizeofTRndVtxStream == 28, "The TRndVtxStream datatype changed in size. Its used in mem images and the size change will invalidate them");
+	ASSERTMSG(sizeofTRndVtxAttribute == 8, "The TRndVtxAttribute datatype changed in size. Its used in mem images and the size change will invalidate them");
 
 
 
@@ -180,6 +248,11 @@ void VerifyStructSizesCorrect() // STUB: SHH 0x11145d80 // The debug check requi
 
 
 
+	ASSERTMSG(sizeofTRndRenderable == 100, "The TRndRenderable datatype changed in size. Its used in mem images and the size change will invalidate them");
+	ASSERTMSG(sizeofTRndStaticRenderable == 232, "The TRndStaticRenderable datatype changed in size. Its used in mem images and the size change will invalidate them");
+	ASSERTMSG(sizeofTRndDynamicRenderable == 336, "The TRndDynamicRenderable datatype changed in size. Its used in mem images and the size change will invalidate them");
+	ASSERTMSG(sizeofTRndGeometryRef == 104, "The TRndGeometryRef datatype changed in size. Its used in mem images and the size change will invalidate them");
+	ASSERTMSG(sizeofTRndGeometry == 228, "The TRndGeometry datatype changed in size. Its used in mem images and the size change will invalidate them");
 
 
 
@@ -192,6 +265,7 @@ void VerifyStructSizesCorrect() // STUB: SHH 0x11145d80 // The debug check requi
 
 
 
+	ASSERTMSG(sizeofTRndMesh == 52, "The TRndMesh datatype changed in size. Its used in mem images and the size change will invalidate them");
 
 
 
@@ -206,91 +280,17 @@ void VerifyStructSizesCorrect() // STUB: SHH 0x11145d80 // The debug check requi
 
 
 
+	ASSERTMSG(sizeofTRndMeshStatic == 332, "The TRndMeshStatic datatype changed in size. Its used in mem images and the size change will invalidate them");
+	ASSERTMSG(sizeofTRndMeshDynamic == 400, "The TRndMeshDynamic datatype changed in size. Its used in mem images and the size change will invalidate them");
+	ASSERTMSG(sizeofTRndMeshRef == 352, "The TRndMeshRef datatype changed in size. Its used in mem images and the size change will invalidate them");
+	ASSERTMSG(sizeofTRndModel == 512, "The TRndModel datatype changed in size. Its used in mem images and the size change will invalidate them");
 
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TRndClothMesh::VerifyStructSizesCorrect();
 }
 #define MEM_VERIFY(description) \
 	TTimerManager::PushGroup(__FILE__, __LINE__, TIMERCAT_DEBUG); \
