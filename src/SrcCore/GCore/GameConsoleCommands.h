@@ -239,12 +239,14 @@ struct TConsoleCommandExecuteScriptTarget : public TConsoleCommand
 
 struct TConsoleCommandSetProp : public TConsoleCommand
 {
+	TConsoleCommandSetProp() { m_strUsage.Set("setprop [-c] <classname> \"<property>\" <value>"); }
 	virtual const char* GetDescription() const { return "Sets a property to a value for all instances of a class"; }
 	virtual bool Execute(const TArray<TString>& dArgs);
 };
 
 struct TConsoleCommandTrigger : public TConsoleCommand
 {
+	TConsoleCommandTrigger() { m_strUsage.Set("trigger <object name or id> [-u] [-c [cinematic name]]"); }
 	virtual const char* GetDescription() const { return "Trigger an object by name or id"; }
 	virtual bool Execute(const TArray<TString>& dArgs);
 };
