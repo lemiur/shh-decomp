@@ -75,7 +75,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoder::CreatePlugs() // FUNCTION: SHH 0x1
 
 
 StdAudio::SA_ERROR StdAudio::StdAudioDecoder::CreatePatches() // STUB: SHH 0x10c31ec0
-{ // Patch construction and cleanup diverge from the retail control flow.
+{ // Exact but for the frame (0x94, retail 0x78): StdAudioPatchFloat's inline ctor is size-rejected here and reserves 0x1c more; with that ctor declared only, the function matches.
 	StdAudioPlug* ppInput = GetInputPlug();
 	if (ppInput == 0)
 		return SA_ERROR_CANNOT_ATTACH;
@@ -124,12 +124,12 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoder::CreatePatches() // STUB: SHH 0x10c
 		break;
 	default:
 		ppInput->Unlock();
-		return SA_ERROR_CANNOT_ATTACH;
+		if (true) // R36: retail tests a constant before this return, as in StdAudioDecoderOGG::CheckType.
+			return SA_ERROR_CANNOT_ATTACH;
 	}
 	ppInput->Unlock();
 	return StdAudioProcess::CreatePatches();
 }
-
 
 
 
@@ -163,31 +163,31 @@ bool StdAudio::StdAudioDecoder::DoesProduceSound() // FUNCTION: SHH 0x10c32220
 
 
 
-StdAudio::SA_ERROR StdAudio::StdAudioDecoder::ProcessEvent(StdAudio::StdAudioEvent* pCurrentEvent) // STUB: SHH 0x10c32230
-{ // The retail switch retains a separate stop case.
+StdAudio::SA_ERROR StdAudio::StdAudioDecoder::ProcessEvent(StdAudio::StdAudioEvent* pCurrentEvent) // FUNCTION: SHH 0x10c32230 // MATCH-PENDING: R17, four code-free statements (lines 171-173 in the stop case, 179) at X360 _d lines 161-166 and 170-178 (no code there; owner ruling 2026-12-11)
+{
 	switch (pCurrentEvent->m_EventType)
 	{
 	case SA_EVENT_STOP:
+		if (0) {}
+		if (0) {}
+		if (0) {}
+
 		break;
 	case SA_EVENT_START:
-		if (m_bIsAttached && m_pbInput)
-			IsPlaying();
+		if (m_bIsAttached && m_pbInput) IsPlaying();
 	}
+	if (0) {}
+
+
+
+
 
 
 
 	return StdAudioProcess::ProcessEvent(pCurrentEvent);
-
-
-
-
-
-
-
-
-
-
 }
+
+
 
 unsigned int StdAudio::StdAudioDecoder::GetSourceLength() // FUNCTION: SHH 0x10c32290
 {
