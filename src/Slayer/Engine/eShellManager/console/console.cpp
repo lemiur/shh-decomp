@@ -1298,7 +1298,7 @@ void TConsole::GetMeasures() // FUNCTION: SHH 0x10f50020
 
 
 
-void TConsole::SetPreferences(const TArray<TString>& dPrefs) // STUB: SHH 0x10f50130 // The preference-value conversions leave one missing four-byte temporary.
+void TConsole::SetPreferences(const TArray<TString>& dPrefs) // STUB: SHH 0x10f50130 // Instructions agree; from dPrefs[5] on retail keeps an unused slot before each operator[] temporary, ours after (frame 0x74 vs 0x78).
 {
 	TConsoleWindow* lpWindow = 0;
 	if (dPrefs.Length() < 7)
@@ -1309,7 +1309,7 @@ void TConsole::SetPreferences(const TArray<TString>& dPrefs) // STUB: SHH 0x10f5
 	TVector2 vExtent;
 	vExtent.x = static_cast<float>(dPrefs[3].ToInt());
 	vExtent.y = static_cast<float>(dPrefs[4].ToInt());
-	bool fVisible = dPrefs[5].ToInt();
+	bool fVisible = dPrefs[5].ToInt() != 0;
 	unsigned int ulDocking = dPrefs[6].ToInt();
 	if (EqualsI(*dPrefs[0], "console"))
 	{
