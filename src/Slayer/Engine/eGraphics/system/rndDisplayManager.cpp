@@ -99,27 +99,31 @@ void TRndDisplayManager::InitDefaultCameras() // FUNCTION: SHH 0x1114c0e0
 }
 
 
-void TRndDisplayManager::CreateDebugTextures() // STUB: SHH 0x1114c130 // The PC debug-texture creation sequence and formats are incomplete.
+
+
+
+
+
+void TRndDisplayManager::CreateDebugTextures() // FUNCTION: SHH 0x1114c130
 {
+	Mem_PushCategory("debug texture", MEMORYGROUP_RENDERER_SYSTEM);
 
 
 
 
+	m_pUpNormalMap = TRndTexture::CreateFromAsset("up");
+	m_pBlackCubeMap = TRndTexture::CreateFromAsset("blackCube");
+	m_pBlackTexture = TRndTexture::CreateFromAsset("black");
+	m_pWhiteTexture = TRndTexture::CreateFromAsset("white");
+	m_pWaterDebugTexture = TRndTexture::CreateFromAsset("waterdebug");
 
-
-
-
-
-
-
-
-
-
-
-
-
+	ASSERTMSG(m_pUpNormalMap.GetPtr(), TString("Could not locate 'up' normal map (not even missing texture)"));
+	ASSERTMSG(m_pBlackCubeMap.GetPtr(), TString("Could not locate 'black' cube map (not even missing texture)"));
+	ASSERTMSG(m_pBlackTexture.GetPtr(), TString("Could not locate 'black' texture (not even missing texture)"));
+	ASSERTMSG(m_pWhiteTexture.GetPtr(), TString("Could not locate 'white' texture (not even missing texture)"));
+	ASSERTMSG(m_pWaterDebugTexture.GetPtr(), TString("Could not locate 'waterdebug' texture (not even missing texture)"));
+	Mem_PopCategory("debug texture");
 }
-
 
 void TRndDisplayManager::DeleteDebugTextures() // FUNCTION: SHH 0x1114c6e0
 {
@@ -141,13 +145,9 @@ void TRndDisplayManager::DeleteDebugTextures() // FUNCTION: SHH 0x1114c6e0
 	}
 }
 
-
 void TRndDisplayManager::LoadShaders() // FUNCTION: SHH 0x1114c7e0
 {
 	s_pBlurShader = TRndShaderLib::GetPShaderByName("BFX_CinemaFilters", "PS_Blur8Tap");
-
-
-
 
 
 
@@ -271,89 +271,89 @@ void TRndDisplayManager::DeleteBlurredBackBufferBands() // FUNCTION: SHH 0x1114c
 
 
 
-void TRndDisplayManager::RenderPoissonBands(TRndTexture* pInitialSamplingTexture, TRndTexture** ppBandRenderTargets, unsigned int numBands) // STUB: SHH 0x1114caf0 // The PC Poisson filtering passes and shader inputs are incomplete.
+void TRndDisplayManager::RenderPoissonBands(TRndTexture* pInitialSamplingTexture, TRndTexture** ppBandRenderTargets, unsigned int numBands) // FUNCTION: SHH 0x1114caf0
 {
+	static const TVector2 poissonConstants[8] =
+	{
+		TVector2(0.0f, 0.0f),
+		TVector2(0.527837f, -0.085868f),
+		TVector2(-0.040088f, 0.536087f),
+		TVector2(-0.670445f, -0.179949f),
+		TVector2(-0.419418f, -0.616039f),
+		TVector2(0.440453f, -0.639399f),
+		TVector2(-0.757088f, 0.349334f),
+		TVector2(0.574619f, 0.685879f)
+	};
+	TRndProfile::BeginGPUSample("RenderPoissonBands");
 
 
+	TRndCameraState::PushCurrent(NULL);
+	TRndCameraState::BeginContext(0, false);
+	{
+		static float s_shittyTest = 1.0f;
+		TRndCameraState::SetWorldMtx(NULL);
+		TRndCameraState::SetCameraMtx(TMatrix4::IDENTITY);
+		TRndCameraState::SetProjectionMtx(TMatrix4x4::IDENTITY);
 
 
+		TRndDriver::AlphaTestEnable_Set(false);
+		TRndDriver::BlendEnable_Set(false);
+		TRndDriver::DepthFunc_Set(D3DCMP_ALWAYS);
+		TRndDriver::CullMode_Set(D3DCULL_NONE);
+		TRndDriver::DepthTest_Set(false, false);
 
+		TRndDriver::SetSamplerState(0, RND_SMP_ADDRESSU, D3DTADDRESS_CLAMP);
+		TRndDriver::SetSamplerState(0, RND_SMP_ADDRESSV, D3DTADDRESS_CLAMP);
+		TRndDriver::SetSamplerState(0, RND_SMP_MAGFILTER, D3DTEXF_LINEAR);
+		TRndDriver::SetSamplerState(0, RND_SMP_MINFILTER, D3DTEXF_LINEAR);
+		TRndDriver::SetSamplerState(0, RND_SMP_MIPFILTER, D3DTEXF_NONE);
 
 
+		TRndDriver::SetPixelShader(s_pBlurShader);
 
 
 
 
+		for (unsigned int band = 0; band < numBands; ++band)
+		{
 
+			TRndTexture* pCurrentBand = ppBandRenderTargets[band];
 
 
+			TVector4 poissonScaled[8];
+			for (unsigned int k = 0; k < 8; ++k)
+			{
+				poissonScaled[k].x = s_shittyTest * (2.0f / pCurrentBand->m_width) * poissonConstants[k].x;
+				poissonScaled[k].y = s_shittyTest * (2.0f / pCurrentBand->m_height) * poissonConstants[k].y;
+			}
+			TRndDriver::SetPixelShaderConstant(6, &poissonScaled[0].x, 0, 8, 1);
 
+			if (band == 0)
 
 
+				TRndDriver::SetTexture(0, pInitialSamplingTexture);
 
+			else
 
 
+				TRndDriver::SetTexture(0, ppBandRenderTargets[band - 1]);
 
 
 
 
+			pCurrentBand->SetDiscardFlag();
+			TRndCameraState::SetRenderTarget(pCurrentBand, true);
 
 
+			TRndVFX::DrawQuad(0.0f, 0.0f, 1.0f, 1.0f);
+		}
+	}
+	TRndCameraState::EndContext();
+	TRndCameraState::PopCurrent();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TRndProfile::EndGPUSample();
 }
+
 
 
 void TRndDisplayManager::RenderBlurredBackBufferBands() // FUNCTION: SHH 0x1114cfd0
@@ -683,97 +683,97 @@ bool TRndDisplayManager::CaptureScreen(const TFileName& fn) // FUNCTION: SHH 0x1
 
 
 
-bool TRndDisplayManager::CaptureScreenHighResolution(const TFileName& name, unsigned int multiples) // STUB: SHH 0x1114d6e0 // The tiled screenshot rendering and output are incomplete.
+
+bool TRndDisplayManager::CaptureScreenHighResolution(const TFileName& name, unsigned int multiples) // FUNCTION: SHH 0x1114d6e0
 {
+	bool cc = !DebugRenderModeEnabled(RND_DEBUGMODE_NOCOLORCONTROL);
+	bool hdr = !DebugRenderModeEnabled(RND_DEBUGMODE_NOHDR);
 
+	if (cc)
+		EnableDebugRenderMode(RND_DEBUGMODE_NOCOLORCONTROL);
+	if (hdr)
+		EnableDebugRenderMode(RND_DEBUGMODE_NOHDR);
 
+	TRndCamera* pCamera = (TRndCamera*)TRndScene::GetSceneList(0)->m_cameraList.GetHead()->m_pData;
 
+	TRectangle oldRect;
+	pCamera->GetViewport(oldRect);
+	float oldAspect = pCamera->GetAspectRatio();
+	unsigned int w = m_pDefaultBackBuffer->Width();
+	unsigned int h = m_pDefaultBackBuffer->Height();
+	pCamera->SetAspectRatio((float)h / (float)w);
 
+	unsigned int* singleBuffer = new unsigned int[w * h];
+	unsigned int* finalBuffer = new unsigned int[w * h * multiples * multiples];
 
 
+	TRndDeviceManager::BeginFrame();
 
+	for (unsigned int j = 0; j < multiples; ++j)
+	{
+		for (unsigned int i = 0; i < multiples; ++i)
+		{
+			pCamera->SetViewport(-(int)i * w, -(int)j * h, w * multiples, h * multiples);
 
 
+			BeginRendering();
 
 
+			if (i != multiples - 1 || j != multiples - 1)
+			{
+				for (unsigned int k = 0; k < TRndScene::GetNumActiveLists(); ++k)
+					TRndScene::Execute(k, false);
+			}
+			else
+			{
+				for (unsigned int k = 0; k < TRndScene::GetNumActiveLists(); ++k)
+					TRndScene::Execute(k, true);
+			}
 
 
+			EndRendering(NULL, NULL, NULL);
 
 
 
+			m_pDefaultBackBuffer->RawCopyToBuffer(singleBuffer);
 
+			for (unsigned int x = 0; x < w; ++x)
+			{
+				for (unsigned int y = 0; y < h; ++y)
 
+					finalBuffer[(j * h + y) * w * multiples + i * w + x] = singleBuffer[y * w + x];
 
+			}
+		}
+	}
 
 
+	TRndDeviceManager::EndFrame();
 
+	pCamera->SetViewport(oldRect);
+	pCamera->SetAspectRatio(oldAspect);
 
+	ASSERT(m_pDefaultBackBuffer);
+	ASSERT(m_pDefaultBackBuffer->PixelFormat()==RND_PIXELFORMAT_32BIT_INTEGER);
 
 
+	bool result = SaveTGAToFile((unsigned char*)finalBuffer, w * multiples, h * multiples, name);
 
 
+	delete[] singleBuffer;
+	delete[] finalBuffer;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return false;
+	// R36: the original restores the colour-control mode twice.
+	if (cc)
+		DisableDebugRenderMode(RND_DEBUGMODE_NOCOLORCONTROL);
+	if (cc)
+		DisableDebugRenderMode(RND_DEBUGMODE_NOCOLORCONTROL);
+	if (hdr)
+		DisableDebugRenderMode(RND_DEBUGMODE_NOHDR);
+	return result;
 }
-
 
 
 
