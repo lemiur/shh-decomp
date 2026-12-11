@@ -905,7 +905,7 @@ void TRndMoviePlayer::SynchronizeAndUpdateMovies() // FUNCTION: SHH 0x11176cb0
 
 
 
-void TRndMoviePlayer::RenderFinalCompositeFrame(TRndMoviePlayerTextureFrame& componentFrames, TRndTexture* pOutputCompositeFrame, bool bHasAlpha) // STUB: SHH 0x11177710 // The Direct3D sampler and movie-composite draw setup remain open.
+void TRndMoviePlayer::RenderFinalCompositeFrame(TRndMoviePlayerTextureFrame& componentFrames, TRndTexture* pOutputCompositeFrame, bool bHasAlpha) // FUNCTION: SHH 0x11177710
 {
 	float tintBrightnessContrastAlphaAmounts[4];
 	float tintColor[4];
@@ -921,8 +921,8 @@ void TRndMoviePlayer::RenderFinalCompositeFrame(TRndMoviePlayerTextureFrame& com
 		TRndDriver::SetSamplerState(i, RND_SMP_MINFILTER, D3DTEXF_POINT);
 	}
 	pOutputCompositeFrame->SetDiscardFlag();
-	TRndFrameBuffer frameBuffer(pOutputCompositeFrame);
-	TRndCameraState::SetRenderTarget(frameBuffer, true);
+
+	TRndCameraState::SetRenderTarget(pOutputCompositeFrame, true);
 
 
 	TRndDriver::BlendEnable_Set(false);
@@ -954,8 +954,8 @@ void TRndMoviePlayer::RenderFinalCompositeFrame(TRndMoviePlayerTextureFrame& com
 		D3DCOLORWRITEENABLE_BLUE | D3DCOLORWRITEENABLE_ALPHA);
 	TRndVFX::DrawQuad(0.0f, 0.0f, 1.0f, 1.0f);
 	TRndCameraState::EndContext();
-	TRndFrameBuffer restoredFrameBuffer(NULL);
-	TRndCameraState::SetRenderTarget(restoredFrameBuffer, true);
+
+	TRndCameraState::SetRenderTarget(NULL, true);
 	TRndCameraState::PopCurrent();
 
 
