@@ -48,8 +48,8 @@ public:
 	static void DestroyDefault(); // rndfont.cpp:477
 	static TRndFont* CreateDefault(TResource<TRndTexture>& pTexture); // rndfont.cpp:488
 	static void LoadSelectDefault(); // rndfont.cpp:493
-	static void PushFont(void* handle);
-	static void PopFont();
+	static void PushFont(void* handle) { s_lastFont = s_currentFont; SetFont(handle); }
+	static void PopFont() { SetFont(s_lastFont); }
 	static bool SetFont(void* fontHandle); // rndfont.cpp:517
 	static bool SetDefault(void* fontHandle); // rndfont.cpp:548
 	static void SetRenderList(const int);
