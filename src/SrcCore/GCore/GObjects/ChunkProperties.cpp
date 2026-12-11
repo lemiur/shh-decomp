@@ -10,7 +10,7 @@
 #include "GO.h"
 #include "InstanceManager.h"
 // include: c:\slayer\PC
-
+#include "StdDynArray.hpp"
 
 
 
