@@ -712,7 +712,7 @@ void TGameInterface::DeleteList(TMessage*& pList) // FUNCTION: SHH 0x1020cd90
 }
 
 
-void TGameInterface::DrawSpikeWarnings() // STUB: SHH 0x1020ce00 // 3551/3549: extra fxch st(1) before fucompi st(1) on GetTotalElapsedGameTime() + 5.0 == m_pSpikeValues[writeIndex]
+void TGameInterface::DrawSpikeWarnings() // FUNCTION: SHH 0x1020ce00
 {
 	int x = 0;
 	int y = 0;
@@ -776,7 +776,7 @@ void TGameInterface::DrawSpikeWarnings() // STUB: SHH 0x1020ce00 // 3551/3549: e
 
 					for (writeIndex = 0; writeIndex < 4; writeIndex++)
 					{
-						if (!m_pSpikeTimers[writeIndex] || (pTimerChild->results.time > m_pSpikeValues[writeIndex] && TGO::GetTotalElapsedGameTime() + 5.0 == m_pSpikeValues[writeIndex]))
+						if (!m_pSpikeTimers[writeIndex] || (pTimerChild->results.time > m_pSpikeValues[writeIndex] && m_pSpikeValues[writeIndex] == TGO::GetTotalElapsedGameTime() + 5.0f))
 							break;
 					}
 					if (writeIndex < 4)
@@ -816,12 +816,12 @@ void TGameInterface::DrawSpikeWarnings() // STUB: SHH 0x1020ce00 // 3551/3549: e
 			if (m_pSpikeTimers[arrayIndex] && m_pSpikeTimers[arrayIndex]->enabled && m_pSpikeDisplayTimes[arrayIndex] > TGO::GetTotalElapsedGameTime())
 			{
 				sprintf(display, "%5.2f->%5.2f %s", m_pSpikeTimers[arrayIndex]->results.aveTime, m_pSpikeValues[arrayIndex], m_pSpikeTimers[arrayIndex]->desc);
-				TRndFont::DrawASCIIString(static_cast<float>(x + 5), static_cast<float>(y + drawIndex++ * displayHeight + 2), display, TColor(255, 0, 255, 0), 0.5f, 0.5f, -1, -1);
+				TRndFont::DrawASCIIString(static_cast<float>(x + 5), static_cast<float>(y + displayHeight * drawIndex++ + 2), display, TColor(255, 0, 255, 0), 0.5f, 0.5f, -1, -1);
 			}
 		}
 	}
 
-	if (gGame->m_pUI->frameQueueDisplay_Novsync < 30.0)
+	if (gGame->m_pUI->frameQueueDisplay_Full < 30.0)
 	{
 		if (TGO::GetTotalElapsedGameTime() > m_showLowFPSTimer)
 		{
@@ -841,7 +841,9 @@ void TGameInterface::DrawSpikeWarnings() // STUB: SHH 0x1020ce00 // 3551/3549: e
 			for (timersIndex = 0; timersIndex < 4; timersIndex++)
 				m_pSlowestTimers[timersIndex] = NULL;
 			TTimerManagerContext* pTimer = TTimerManager::GetTimerContext();
-			for (int index = 0; index < 16; index++)
+			int index;
+			int timersIndex2;
+			for (index = 0; index < 16; index++)
 			{
 				for (pTimerChild = pTimer->dGroup[index].pChild; pTimerChild; pTimerChild = pTimerChild->pSibling)
 				{
@@ -849,9 +851,9 @@ void TGameInterface::DrawSpikeWarnings() // STUB: SHH 0x1020ce00 // 3551/3549: e
 					{
 						for (timersIndex = 0; timersIndex < 4; timersIndex++)
 						{
-							if (!m_pSlowestTimers[timersIndex] || pTimerChild->results.time > m_pSlowestTimers[timersIndex]->results.time)
+							if (!m_pSlowestTimers[timersIndex] || m_pSlowestTimers[timersIndex]->results.time < pTimerChild->results.time)
 							{
-								for (int timersIndex2 = 3; timersIndex2 > timersIndex; timersIndex2--)
+								for (timersIndex2 = 3; timersIndex2 > timersIndex; timersIndex2--)
 								{
 									m_pSlowestTimers[timersIndex2] = m_pSlowestTimers[timersIndex2 - 1];
 									m_pSlowestValues[timersIndex2] = m_pSlowestValues[timersIndex2 - 1];
@@ -868,7 +870,7 @@ void TGameInterface::DrawSpikeWarnings() // STUB: SHH 0x1020ce00 // 3551/3549: e
 			m_numberOfElementsToShow = 0;
 			timersIndex = 0;
 			numberToShow = 0;
-			for (; timersIndex < 4 && m_lowFPSTimeTotal < pTimer->root.results.time * 0.25; timersIndex++)
+			for (; timersIndex < 4 && pTimer->root.results.time * 0.25 > m_lowFPSTimeTotal; timersIndex++)
 			{
 				if (m_pSlowestTimers[timersIndex] && m_pSlowestTimers[timersIndex]->enabled)
 				{
@@ -888,8 +890,8 @@ void TGameInterface::DrawSpikeWarnings() // STUB: SHH 0x1020ce00 // 3551/3549: e
 			}
 			else
 			{
-				sprintf(display, "%2.1f FPS, %2.1f%% spent in:", gGame->m_pUI->frameQueueDisplay_Novsync, (m_lowFPSTimeTotal * 100.0) / m_lowFPSRootTimer);
-				m_frozenFPS = gGame->m_pUI->frameQueueDisplay_Novsync;
+				sprintf(display, "%2.1f FPS, %2.1f%% spent in:", gGame->m_pUI->frameQueueDisplay_Full, (m_lowFPSTimeTotal * 100.0) / m_lowFPSRootTimer);
+				m_frozenFPS = gGame->m_pUI->frameQueueDisplay_Full;
 			}
 			TRndFont::DrawASCIIString(static_cast<float>(x), static_cast<float>(y), display, TColor(255, 0, 255, 0), 0.5f, 0.5f, -1, -1);
 			for (timersIndex = 0; timersIndex < m_numberOfElementsToShow; timersIndex++)
@@ -902,8 +904,6 @@ void TGameInterface::DrawSpikeWarnings() // STUB: SHH 0x1020ce00 // 3551/3549: e
 			}
 		}
 	}
-
-
 
 
 
