@@ -119,7 +119,7 @@ union TRndIntFloat
 {
 	float m_fVal;
 	unsigned int m_iVal;
-	TRndIntFloat() {} // STUB: SHH 0x1111f3c0 // The projector LOD path must emit the height-scale array constructor.
+	TRndIntFloat() {} // FUNCTION: SHH 0x1111f3c0
 	TRndIntFloat(float fVal) : m_fVal(fVal) {}
 };
 void TRndPortalAgent::InitStatics() // FUNCTION: SHH 0x1110dc40
@@ -2833,31 +2833,82 @@ void TRndPortalAgent::SplitModelsIntoMeshesAndAddToOutputRenderLists(TRndSceneLi
 }
 
 
-void CalcProjectorLOD(TRndProjectorLight* pProjectorLight) // STUB: SHH 0x11117300 // The required PC light layout, including the array stride, is still open.
+void CalcProjectorLOD(TRndProjectorLight* pProjectorLight) // STUB: SHH 0x11117300 // all 972 instructions equal except heightScale[0]/[1]: retail builds each TRndIntFloat in place (movss into the element; [1] through a float temp), ours copies a temporary object
 {
 
+	TRndCamera* pCamera = TRndCameraState::GetCurrent();
+	const TMatrix4& camMtx = pCamera->GetViewMatrix();
+	TRndConvexHull& camHull = pCamera->GetFrustumHull(false);
+	TRndConvexHull testHull;
+	TPlane testPlanes[2];
+	TVector outPoints[6];
+	TVector inPoints[3];
+	TVector* pFrustumBox = pProjectorLight->GetFrustumBox();
 
 
 
+	testHull.InitPlanesAndVertices(2, testPlanes, 0, NULL);
+	testHull.Plane(0) = camHull.GetPlane(4);
+	testHull.Plane(1) = camHull.GetPlane(5);
 
+	inPoints[0] = (pFrustumBox[0] + pFrustumBox[1] + pFrustumBox[2] + pFrustumBox[3]) * 0.25f;
+	inPoints[1] = (pFrustumBox[4] + pFrustumBox[5] + pFrustumBox[6] + pFrustumBox[7]) * 0.25f;
+	inPoints[2] = (pFrustumBox[4] + pFrustumBox[5] + pFrustumBox[6] + pFrustumBox[7]) * 0.25f;
 
+	int clipPoints = testHull.TestCoplanarPolygonAndClip(inPoints, 3, outPoints, NULL, -1);
+	TVector midPoint[2];
 
 
+	TVector newFrustumBox[8];
+	TVector* frustumBox;
 
+	if (clipPoints)
+	{
 
+		const TMatrix4& viewMtx = pProjectorLight->GetViewMatrix();
+		TVector nearWRTLight = viewMtx * outPoints[0];
+		TVector farWRTLight = viewMtx * outPoints[1];
 
 
+		pProjectorLight->BuildFrustumBox(nearWRTLight.z, farWRTLight.z, newFrustumBox);
 
 
+		midPoint[0] = (newFrustumBox[0] + newFrustumBox[1] + newFrustumBox[2] + newFrustumBox[3]) * 0.25f;
+		midPoint[1] = (newFrustumBox[4] + newFrustumBox[5] + newFrustumBox[6] + newFrustumBox[7]) * 0.25f;
 
+		frustumBox = newFrustumBox;
+	}
+	else
+	{
+		frustumBox = pFrustumBox;
+		midPoint[0] = inPoints[0];
+		midPoint[1] = inPoints[1];
+	}
 
 
+	TVector deltaToCorner1 = frustumBox[0] - midPoint[0];
+	TVector deltaToCorner2 = frustumBox[4] - midPoint[1];
+	float radius[2];
+	radius[0] = sqrtf(deltaToCorner1 ^ deltaToCorner1);
+	radius[1] = sqrtf(deltaToCorner2 ^ deltaToCorner2);
 
 
+	TVector centre[2];
+	TRndIntFloat heightScale[2];
+	float projy = pCamera->GetProjMatrix().ry.y;
 
+	centre[0] = camMtx * midPoint[0];
+	centre[1] = camMtx * midPoint[1];
 
 
+	if (centre[0].z > 0.0f) heightScale[0] = centre[0].z / (radius[0] * projy);
+	else heightScale[0].m_fVal = 0.0f;
+	if (centre[1].z > 0.0f) heightScale[1] = centre[1].z / (radius[1] * projy);
+	else heightScale[1].m_fVal = 0.0f;
 
+	unsigned int exponent1 = heightScale[0].m_iVal >> 23;
+	unsigned int exponent2 = heightScale[1].m_iVal >> 23;
+	unsigned int lodBit1 = 0, lodBit2 = 0;
 
 
 
@@ -2867,83 +2918,32 @@ void CalcProjectorLOD(TRndProjectorLight* pProjectorLight) // STUB: SHH 0x111173
 
 
 
+	if (exponent1 > 127)
+	{
 
+		if (exponent1 > 131) lodBit1 = 4;
+		else lodBit1 = exponent1 - 127;
+	}
 
+	if (exponent2 > 127)
+	{
 
+		if (exponent2 > 131) lodBit2 = 4;
+		else lodBit2 = exponent2 - 127;
+	}
+	unsigned int useLodBit;
+	if (exponent1 < exponent2) useLodBit = lodBit1;
+	else useLodBit = lodBit2;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TRndShadowMapCache& shadowMap = pProjectorLight->m_shadowMap;
+
+	shadowMap.m_lodSampleTick = 8;
+	if (shadowMap.m_lodBit != useLodBit)
+	{
+		shadowMap.m_lodChanged = true;
+		shadowMap.m_lodBit = (unsigned char)useLodBit;
+	}
 }
 
 

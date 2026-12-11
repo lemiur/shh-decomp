@@ -519,7 +519,7 @@ struct TRndImmStreamAPI;
 struct TRndCameraBase;
 struct TRndProjectorLight : public TRndLight, public TRndCamera
 {
-private:
+private: friend void CalcProjectorLOD(TRndProjectorLight* pProjectorLight);
 	friend struct TRndLight;
 	friend struct TRndShadowMapAgent;
 	friend struct TRndPortalAgent;
@@ -567,7 +567,7 @@ private:
 	void AddVisualFX(TRndVFX*, const eFXPassType);
 	void RemoveVisualFX(const TRndVFX*);
 	void SetRenderTarget(TRndTexture* pSurface);
-	void BuildFrustumBox(const float nearPlane, const float farPlane, TVector* box);
+	void BuildFrustumBox(const float nearPlane, const float farPlane, TVector* box) { TRndCamera::BuildFrustumBox(nearPlane, farPlane, box); }
 	void BuildFrustumBox(TVector*);
 public:
 	virtual unsigned int GetLightID() { return GetID(); }

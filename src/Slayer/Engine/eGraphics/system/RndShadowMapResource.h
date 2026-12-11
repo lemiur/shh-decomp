@@ -24,7 +24,7 @@ struct TRndShadowMap
 
 struct TRndShadowMapResource;
 struct TRndShadowMapCache
-{
+{ friend void CalcProjectorLOD(struct TRndProjectorLight* pProjectorLight); // RndPortalAgent.cpp sets the LOD fields
 private: friend struct TRndShadowMapAgent; friend struct TRndShadowMapResource; friend struct TRndPortalAgent; friend struct TRndGridProj;
 	TRndShadowMapResource* m_pResource;
 	TRndShadowMap* m_pShadowMap[2];
