@@ -1257,7 +1257,7 @@ void TXMLKeypadPuzzleControllerData::CreateXMLAssets() // FUNCTION: SHH 0x10e86b
 		TXMLPuzzleControllerData::CreateXMLAssets();
 }
 
-void TXMLKeypadPuzzleControllerData::HighlightButtons(TXMLKeypadButton* m_pHighlighted) // STUB: SHH 0x10e87370
+void TXMLKeypadPuzzleControllerData::HighlightButtons(TXMLKeypadButton* m_pHighlighted) // STUB: SHH 0x10e87370 // /Ob1 budget: ours calls the fourth VisualHint_Texture (m_textureHDiff) out of line, retail expands all four
 {
 	if (!IInvestigation::AnInvestigationIsActive())
 		return;
