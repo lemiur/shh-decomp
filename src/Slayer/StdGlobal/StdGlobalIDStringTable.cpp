@@ -392,7 +392,7 @@ TIDString ParseTextTableEntry(const unsigned short* const lineBegin, const unsig
 namespace
 {
 
-inline TStringTable_Implementation::TNameTable::TNameTable(TTextReader& r) // STUB: SHH 0x10ef46e0 // Declining to inline Append leaves 916 extra bytes in the constructor frame.
+inline TStringTable_Implementation::TNameTable::TNameTable(TTextReader& r) // FUNCTION: SHH 0x10ef46e0
 {
 	m_Data.Add('\0');
 	Append(r);
@@ -412,8 +412,12 @@ inline void TStringTable_Implementation::TNameTable::Append(TTextReader& r) // F
 			continue;
 		char* pUnderscore = StrRChr(tag, '_');
 		if (pUnderscore)
+		{
 			if (StrCmp(pUnderscore, "_PC") == 0)
+			{
 				*pUnderscore = '\0';
+			}
+		}
 		TEntry entry(TIDString(tag), appendPosition);
 		m_Index.Add(entry);
 		StrCpy(&m_Data[appendPosition], contents);
@@ -423,10 +427,6 @@ inline void TStringTable_Implementation::TNameTable::Append(TTextReader& r) // F
 	}
 	std::sort(m_Index.Begin(), m_Index.End());
 }
-
-
-
-
 
 
 
