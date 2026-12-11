@@ -92,6 +92,7 @@ void TSHVCamComFirstPerson::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH
 {
 	f.XML_Attr("FadeInDistance", m_fadeInDistanceSquared);
 	f.XML_Attr("FadeOutDistance", m_fadeOutDistanceSquared);
+	TCameraControlComponentBase::XML_Serialize(f);
 }
 
 

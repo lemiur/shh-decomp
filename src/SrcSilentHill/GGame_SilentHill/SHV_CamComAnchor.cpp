@@ -20,6 +20,7 @@ void TCamComAnchor::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10cfb
 {
 	f.XML_Element("Offset", m_Offset, 0, "id");
 	f.XML_Attr("RotateWithCharacter", m_bRotateWithCharacter);
+	TCameraControlComponentBase::XML_Serialize(f);
 }
 
 

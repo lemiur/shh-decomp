@@ -75,7 +75,7 @@ void TCamComAlignedMelee::XML_Serialize(TXMLPropertyFormatter& formatter) // STU
 	formatter.XML_Attr("HorzRotSpeedDegPerSec", m_horzRotSpeedDegPerSec);
 	formatter.XML_Attr("VertRotSpeedDegPerSec", m_vertRotSpeedDegPerSec);
 
-
+	TCameraControlComponentBase::XML_Serialize(formatter);
 }
 
 

@@ -27,6 +27,7 @@ void TCamComRunBob::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d31
 {
 	f.XML_Attr("Period", m_period);
 	f.XML_Attr("Amplitude", m_amplitude);
+	TCameraControlComponentBase::XML_Serialize(f);
 }
 
 
