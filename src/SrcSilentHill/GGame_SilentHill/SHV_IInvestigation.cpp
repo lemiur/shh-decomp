@@ -3041,6 +3041,122 @@ void IInvestigation::SelectNewFocusBasedOnLocation() // STUB: SHH 0x10e560f0 // 
 		SelectNewFocus(dActive[bestIdx]);
 }
 
+void IInvestigation::SelectNewFocusBasedOnStick() // FUNCTION: SHH 0x10e56df0
+{
+	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
+	TVector vStick(pPlayer->pState->pLocals->replicatedControls.ctrlX, pPlayer->pState->pLocals->replicatedControls.ctrlZ, 0.0f);
+	if (m_FocusPointSelectionMode == FP_SELECTION_MODE_LEFT_STICK_GRID || m_FocusPointSelectionMode == FP_SELECTION_MODE_LEFT_STICK_DIRECTION)
+	{
+		vStick.x = MathAbs(vStick.x) > MathAbs(pPlayer->pState->pLocals->replicatedControls.ctrlCameraX) ? vStick.x : pPlayer->pState->pLocals->replicatedControls.ctrlCameraX;
+		vStick.y = MathAbs(vStick.y) > MathAbs(pPlayer->pState->pLocals->replicatedControls.ctrlCameraY) ? vStick.y : pPlayer->pState->pLocals->replicatedControls.ctrlCameraY;
+		if (MathAbs(vStick.x) < 0.05f && MathAbs(vStick.y) < 0.05f)
+		{
+			switch (m_input)
+			{
+			case INPUT_LSTICK_RT:
+				vStick.x = 1.0f;
+				break;
+			case INPUT_LSTICK_LT:
+				vStick.x = -1.0f;
+				break;
+			case INPUT_LSTICK_UP:
+				vStick.y = 1.0f;
+				break;
+			case INPUT_LSTICK_DN:
+				vStick.y = -1.0f;
+				break;
+			}
+		}
+	}
+
+	IInvestigationFocusPoint* pFP = GetActiveFocusPoint();
+	IObject* pObj = pFP->GetState()->m_pObject.GetPtr();
+	bool bAttach = (pFP->GetState()->m_pAttachTo.GetPtr() != 0);
+	TMatrix4 objMtx;
+	if (pObj && !bAttach)
+	{
+		objMtx = Mtx_GetWorld();
+		objMtx.rl = pObj->Mtx_GetWorld().rl;
+	}
+	else if (bAttach)
+	{
+		pObj = pFP->GetState()->m_pAttachTo.GetPtr();
+		TGMAttachment* pAttach = pObj->Attachment_Get(pFP->GetState()->m_idsAttachPntName, false);
+		if (pAttach)
+		{
+			TMatrix4 FPMat(pFP->Mtx_GetWorld());
+			objMtx = FPMat;
+		}
+		else
+		{
+			objMtx = pFP->GetInvestigationObject()->Mtx_GetWorld();
+			objMtx = pFP->Mtx_GetWorld();
+		}
+	}
+	else
+	{
+		objMtx = pFP->GetInvestigationObject()->Mtx_GetWorld();
+		objMtx.rl = pFP->Mtx_GetWorld().rl;
+	}
+
+	TVector vStickDir;
+	Matrix3Transform(&vStickDir, objMtx.Get_Matrix3(), &vStick);
+	TVector vRt, vUp; // R36: vRt, vUp, vAxis, vDir and vAxisAbs are never read here; the block repeats SelectNewFocusBasedOnLocation
+	vRt.Set(objMtx.rx);
+	vUp.Set(objMtx.ry);
+	TVector vAxis, vDir, vAxisAbs;
+	vAxis = vStickDir;
+	vDir = vAxis;
+	vAxisAbs = vAxis.Abs();
+
+	TArray<IInvestigationFocusPoint*> dActive;
+	GetActiveFocusPoints(dActive);
+	int numActive = dActive.Length();
+	if (numActive == 0)
+		return;
+
+	TArray<TVector> dPos;
+	int activeIdx = -1;
+	TVector vCenter(0.0f, 0.0f, 0.0f);
+	for (int i = 0; i < numActive; ++i)
+	{
+		if (dActive[i] == GetActiveFocusPoint())
+			activeIdx = i;
+		TVector pos = dActive[i]->Mtx_GetPosition();
+		dPos.Add(pos);
+		vCenter += pos;
+	}
+	vCenter /= numActive;
+
+	int bestWrapIdx = -1; // R36: unused local kept by /Od
+	int bestIdx = -1;
+	TVector vDirMax(100.0f, 100.0f, 100.0f);
+	vDirMax *= vStickDir;
+	vDirMax += vCenter;
+	float fBestWrap = FLT_MAX; // R36: unused local kept by /Od
+	float fBestDist = FLT_MAX;
+	float fActiveDist = FLT_MAX;
+	TVector vActivePos = dPos[activeIdx];
+	if (activeIdx != -1)
+		fActiveDist = (vDirMax - vActivePos).LengthSquared();
+
+	for (int i = 0; i < numActive; ++i)
+	{
+		float fDistToMax = (vDirMax - dPos[i]).LengthSquared();
+		if (activeIdx != -1 && fDistToMax < fActiveDist)
+		{
+			float fDistToActive = (vActivePos - dPos[i]).LengthSquared();
+			if (fDistToActive < fBestDist)
+			{
+				fBestDist = fDistToActive;
+				bestIdx = i;
+			}
+		}
+	}
+	if (bestIdx > -1 && pFP != dActive[bestIdx])
+		SelectNewFocus(dActive[bestIdx]);
+}
+
 void IInvestigation::SelectNewFocusBasedOnCursor() // FUNCTION: SHH 0x10e57de0
 {
 	IInvestigationFocusPoint* pCursorFocus = 0;
