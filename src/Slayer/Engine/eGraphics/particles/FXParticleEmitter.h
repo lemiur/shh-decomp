@@ -62,7 +62,7 @@ public:
 	virtual TVector* GetDims() = 0;
 	virtual void Serialize(TArchive& aArchive);
 	virtual void GetOptionsList(TOptionsList&) = 0;
-	int GetEmissionMultiplier();
+	int GetEmissionMultiplier() { return m_EmissionMultipier; }
 	TEmitterClass GetClassType() { return m_Types; }
 
 

@@ -67,7 +67,7 @@ public:
 
 	void Serialize(TArchive& aArchive);
 	void SetAttribute(float aMax, float aMin) { m_fMaximum = aMax; m_fMinimum = aMin; }
-	bool AlwaysZero() const;
+	bool AlwaysZero() const { return m_fMaximum == 0.0f && ModMapCount() == 0; }
 	void SetMaximum(float val) { m_fMaximum = val; }
 	void SetMinimum(float val) { m_fMinimum = val; }
 	float GetMaximum() const { return m_fMaximum; }
