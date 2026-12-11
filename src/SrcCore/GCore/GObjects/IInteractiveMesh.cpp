@@ -9595,7 +9595,7 @@ void IInteractiveMesh::StopChangeStateSounds() // FUNCTION: SHH 0x103b9360
 		pSoundAPI->StopSound(m_dChangeStateSoundState[i].m_hSound, 0);
 }
 
-void IInteractiveMesh::CheckMeshStateSounds() // STUB: SHH 0x103b93d0
+void IInteractiveMesh::CheckMeshStateSounds() // FUNCTION: SHH 0x103b93d0
 {
 	if (!m_pState->m_bContinueStateSoundsDuringInteraction && m_imsState != IMS_STATE_ACTIVE)
 		return;
@@ -9606,45 +9606,45 @@ void IInteractiveMesh::CheckMeshStateSounds() // STUB: SHH 0x103b93d0
 		int index = playState.m_index;
 		if (index < 0)
 			continue;
-		TInteractiveSound& soundData = m_pState->m_dSound[index];
+		TInteractiveSound& iSound = m_pState->m_dSound[index];
 		TMatrix4 pos;
-		GetMount(soundData.m_idsMountName, pos);
-		float distSq = (TGO::GetPlayer()->Mtx_GetPosition() - pos.rl).LengthSquared();
+		GetMount(iSound.m_idsMountName, pos);
+		TVector PlayerPos = TGO::GetPlayer()->Mtx_GetPosition();
+		TVector diff = PlayerPos - pos.rl;
+		float LenSq = diff.LengthSquared();
 		if (playState.m_state == IMS_PLAY_ERROR)
-			continue;
-		if (distSq > playState.m_soundAttenuationRange + playState.m_soundAttenuationRange * 0.1f)
+		{ // R36: empty branch in the original (X360 _d lines 9620-9621 hold no code): a sound that failed stays failed
+		}
+		else if (LenSq > playState.m_soundAttenuationRange + playState.m_soundAttenuationRange * 0.1f)
 		{
 			if (playState.m_state == IMS_PLAY_PLAYED)
 				pSoundAPI->StopSound(playState.m_hSound, 0);
 			playState.m_state = IMS_PLAY_NOTPLAYED;
 		}
-		else if (distSq < playState.m_soundAttenuationRange - playState.m_soundAttenuationRange * 0.1f)
+		else if (LenSq < playState.m_soundAttenuationRange - playState.m_soundAttenuationRange * 0.1f)
 		{
 			if (playState.m_state == IMS_PLAY_NOTPLAYED)
 			{
 				playState.m_state = IMS_PLAY_PLAYED;
-				if (TGO::Rand(1.0f) > soundData.m_randomness)
-					continue;
-				if (!soundData.m_idsMountName.IsEmpty())
+				if (TGO::Rand(1.0f) > iSound.m_randomness)
+				{ // R36: empty branch in the original (X360 _d lines 9633-9634 hold no code): the random roll skips this sound
+				}
+				else if (!iSound.m_idsMountName.IsEmpty())
 				{
 					TMatrix4 mat;
-					GetMount(soundData.m_idsMountName, mat);
-					if (!pSoundAPI->Play(playState.m_hSound, TString(), soundData.m_strSoundCueName, &mat))
+					GetMount(iSound.m_idsMountName, mat);
+					if (!pSoundAPI->Play(playState.m_hSound, TString(), iSound.m_strSoundCueName, &mat))
 						playState.m_state = IMS_PLAY_ERROR;
 				}
 				else
 				{
-					if (!pSoundAPI->Play(playState.m_hSound, TString(), soundData.m_strSoundCueName, 0, true))
+					if (!pSoundAPI->Play(playState.m_hSound, TString(), iSound.m_strSoundCueName, 0, true))
 						playState.m_state = IMS_PLAY_ERROR;
 				}
 			}
 		}
 	}
 }
-
-
-
-
 
 
 
@@ -9983,37 +9983,42 @@ void IInteractiveMesh::StopAllFX() // FUNCTION: SHH 0x103baf60
 	if (m_dMeshStateFXState.Length())
 		StopStateFX();
 }
-void IInteractiveMesh::CheckLinkedMeshFX(float BeginingFrame, float Endframe) // STUB: SHH 0x103bafe0 // When the mount name is empty, retail positions the effect at the world matrix of an IInstancePtr object (id at +0x2c of a frame local) instead of GetMount, on spawn and on the per-tick reposition; that local is not identified yet.
+void IInteractiveMesh::CheckLinkedMeshFX(float BeginingFrame, float Endframe) // FUNCTION: SHH 0x103bafe0
 {
 	float LowFrame = min(BeginingFrame, Endframe);
 	float HighFrame = max(BeginingFrame, Endframe);
-
 	for (unsigned int i = 0, numi = m_ddLinkedMeshFXState.Length(); i < numi; ++i)
 	{
+		TLinkedMeshMapEntry& ilm = m_dLinkedMeshMap[i];
 		for (unsigned int j = 0, numj = m_ddLinkedMeshFXState[i].Length(); j < numj; ++j)
 		{
-			TInteractivePlayState& playState = m_ddLinkedMeshFXState[i].At(j);
+			TInteractivePlayState& playState = m_ddLinkedMeshFXState[i][j];
 			int index = playState.m_index;
 			if (index < 0)
 				continue;
-			TInteractiveFX& fxInfo = m_dInternalLinkedMesh[i].m_pLinkedMesh->m_dFX[index];
-			if (fxInfo.m_frame >= LowFrame && fxInfo.m_frame <= HighFrame)
+			TInteractiveFX& iFX = m_dInternalLinkedMesh[i].m_pLinkedMesh->m_dFX[index];
+			if (iFX.m_frame >= LowFrame && iFX.m_frame <= HighFrame)
 			{
 				switch (playState.m_state)
 				{
 				case IMS_PLAY_NOTPLAYED:
 					playState.m_state = IMS_PLAY_PLAYED;
-					if (TGO::Rand(1.0f) > fxInfo.m_randomness)
+					if (TGO::Rand(1.0f) > iFX.m_randomness)
 						break;
 				case IMS_PLAY_INFINITE:
 					if (!playState.m_pFX)
 					{
-						playState.m_pFX = IFXHandleManager::SpawnTransientEffect(fxInfo.m_idsFXName);
+						playState.m_pFX = IFXHandleManager::SpawnTransientEffect(iFX.m_idsFXName);
 						if (playState.m_pFX)
 						{
-							TMatrix4 pos;
-							GetMount(fxInfo.m_idsMountName, pos);
-							playState.m_pFX->SetPosition(pos);
+							if (iFX.m_idsMountName.IsEmpty())
+								playState.m_pFX->SetPosition(ilm.m_pIMesh->Mtx_GetWorld());
+							else
+							{
+								TMatrix4 pos;
+								GetMount(iFX.m_idsMountName, pos);
+								playState.m_pFX->SetPosition(pos);
+							}
 							playState.m_pFX->ProcEvent(TFXEvent(PEM_TRIGGER));
 						}
 					}
@@ -10022,25 +10027,20 @@ void IInteractiveMesh::CheckLinkedMeshFX(float BeginingFrame, float Endframe) //
 					break;
 				}
 			}
-			if (playState.m_pFX && playState.m_pFX->IsActive())
+			if (playState.m_pFX)
 			{
-				TMatrix4 pos;
-				GetMount(fxInfo.m_idsMountName, pos);
-				playState.m_pFX->SetPosition(pos);
+				if (iFX.m_idsMountName.IsEmpty())
+					playState.m_pFX->SetPosition(ilm.m_pIMesh->Mtx_GetWorld());
+				else
+				{
+					TMatrix4 pos;
+					GetMount(iFX.m_idsMountName, pos);
+					playState.m_pFX->SetPosition(pos);
+				}
 			}
 		}
 	}
 }
-
-
-
-
-
-
-
-
-
-
 
 
 
