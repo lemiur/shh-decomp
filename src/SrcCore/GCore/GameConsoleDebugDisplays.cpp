@@ -2547,7 +2547,7 @@ void TConsoleLayeredAnimationDebugInfo::DrawCharDebug(TVector2& vOffset, ICharac
 }
 
 
-void TConsoleDebugDisplayDebugInfo::DrawCharDebug(TVector2& vOffset, ICharacter* lpCharacter, bool isPrimary, const TVector2& vTextExtent) // STUB: SHH 0x10168240 // Needs the retail sequence-slot accessor and animation tick temporaries.
+void TConsoleDebugDisplayDebugInfo::DrawCharDebug(TVector2& vOffset, ICharacter* lpCharacter, bool isPrimary, const TVector2& vTextExtent) // FUNCTION: SHH 0x10168240
 {
 
 	char szBuf[256];
@@ -2610,7 +2610,7 @@ void TConsoleDebugDisplayDebugInfo::DrawCharDebug(TVector2& vOffset, ICharacter*
 		TMatrix4 matrix_toPrimary;
 		Matrix4Inverse(&matrix_toPrimary, &matrixPrimary);
 		TVector localVec = matrix_toPrimary * vectorSecondary;
-		float angle = MATan(localVec.z, localVec.x) * 57.29578f - 90.0;
+		float angle = MATan(localVec.x, localVec.z) * 57.29578f - 90.0;
 		if (angle < 0.0)
 			angle += 360.0;
 		sprintf(szBuf, "Dist: %6.1f in, Angle: %4.1f dgs", distance, angle);
@@ -2647,13 +2647,13 @@ void TConsoleDebugDisplayDebugInfo::DrawCharDebug(TVector2& vOffset, ICharacter*
 
 
 	lpCharacter->pState->GetAnimTime(animTime);
-
-	scripting::TSequence* seq = lpCharacter->pState->m_runMode == 2 ? NULL : lpCharacter->pState->GetCurrentSequence();
-
+	scripting::TSequence* seq;
+	if (lpCharacter->pState->m_runMode == 2)
+		seq = NULL;
+	else
+		seq = lpCharacter->pState->pCurrentSequence;
 	int seqTickLen = seq ? seq->GetAnimTicks() : 0;
-
 	int seqTick = lpCharacter->m_script->GetSequenceTick(0);
-
 
 	TResource<HavokAnimationAPI::THavokAnimData> pAnim = lpCharacter->m_script->GetPrimarySequence()->GetAnim();
 	float animLen = TAnimationAPI::Anim_GetLength(pAnim);
@@ -2695,7 +2695,7 @@ void TConsoleDebugDisplayDebugInfo::DrawCharDebug(TVector2& vOffset, ICharacter*
 
 
 
-			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, playing[i].GetBufPtr(), vOffset, TColor(255, 255, 0, 255), DBGALIGN_LEFT);
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, playing[i].GetBufPtr(), vOffset, TColor(255, 0, 255, 255), DBGALIGN_LEFT);
 			vOffset.y += vTextExtent.y;
 		}
 	}
