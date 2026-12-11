@@ -94,13 +94,6 @@ typedef struct tagXMLPARSERRUNTIME
     XMLCH *doctypeName;
     XMLSTRINGBUF charsBuf;
 } XMLPARSERRUNTIME, *LPXMLPARSERRUNTIME;
-/* 0.9.0 parse state retail's runtime and reader data lack: the 0.9.0 parse
-   code still in parsifal.c keeps it in one static (RT090) until it is rewritten */
-typedef struct tagXMLPARSERRUNTIME090 {
-    LPXMLHTABLE declAttTable, cpNames; XMLCH *publicID, *systemID;
-    const XMLCH *nameStart; LPXMLPOOL strPool; LPXMLPOOL cpNodesPool;
-    struct tagDTD *dtd; int doctypeParsed; XMLENTITY userSubset;
-    int iCurPE, context; XMLCH EncodingName[20]; } XMLPARSERRUNTIME090;
 
 enum tagXMLERRCODE {
     ERR_XMLP_MEMORY_ALLOC = 1,
