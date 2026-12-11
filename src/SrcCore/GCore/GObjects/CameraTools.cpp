@@ -142,7 +142,7 @@ void TCameraTools::Parallel(TVector& Dest, const TVector& Delta, const TVector& 
 
 
 
-void TCameraTools::GetYawPitchFromVector(TVector& camVec, TVector& vec, float* yaw, float* pitch, float* angle, float epsilon) // STUB: SHH 0x10487fa0
+void TCameraTools::GetYawPitchFromVector(TVector& camVec, TVector& vec, float* yaw, float* pitch, float* angle, float epsilon) // FUNCTION: SHH 0x10487fa0
 {
 	TVector y1;
 	y1 = vec;
@@ -166,8 +166,8 @@ void TCameraTools::GetYawPitchFromVector(TVector& camVec, TVector& vec, float* y
 	float p2 = MASin(vnorm2.y);
 	*pitch = p2 - p1;
 
-	TVector vXcv;
-	vXcv = vec % camVec;
+
+	TVector vXcv = vec % camVec;
 	*angle = MATan(vec ^ camVec, vXcv ^ vXcv.Normal());
 }
 
@@ -299,7 +299,7 @@ void TCameraDebugLogger::Output(TArray<TColorString>& dStrings, int indentLevel)
 
 
 
-TMatrix4 ConstructLookatMatrix(const TVector& orig, const TVector& target, const TMatrix4& oldMatrix, bool useOldMtxForRoll) // STUB: SHH 0x10488790
+TMatrix4 ConstructLookatMatrix(const TVector& orig, const TVector& target, const TMatrix4& oldMatrix, bool useOldMtxForRoll) // FUNCTION: SHH 0x10488790
 {
 	TVector z;
 	z = target - orig;
@@ -320,9 +320,9 @@ TMatrix4 ConstructLookatMatrix(const TVector& orig, const TVector& target, const
 	}
 
 	TVector x;
-	x = y % z;
+	x = Cross(y, z);
 	x.Normalize();
-	y = z % x;
+	y = Cross(z, x);
 
 	return TMatrix4(x, y, z, orig);
 }
