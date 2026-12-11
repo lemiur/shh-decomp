@@ -5815,7 +5815,7 @@ void TResourceManager::RegisterGameTitleMemoryBudget(float* pBudget) // FUNCTION
 {
 	MemCpy(s_gameTitleMemoryBudget, pBudget, sizeof(s_gameTitleMemoryBudget));
 }
-// STUB: SHH 0x10f270b0 ?SwapEndian@TSYTImageHeader@@QAEXXZ // Open. Retail repeats a scalar byte-swap expansion with one scratch byte, while the shared helper uses two.
+// FUNCTION: SHH 0x10f270b0 ?SwapEndian@TSYTImageHeader@@QAEXXZ
 // FUNCTION: SHH 0x10f27680 ??1?$THash@PAUTResource_Base@@@@QAE@XZ
 // FUNCTION: SHH 0x10f276d0 ?SetDivisor@?$THash@PAUTResource_Base@@@@QAEXI@Z
 // FUNCTION: SHH 0x10f278b0 ?Insert@?$THash@PAUTResource_Base@@@@QAE_NIPAUTResource_Base@@@Z
