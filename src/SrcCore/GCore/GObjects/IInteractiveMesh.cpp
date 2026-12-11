@@ -7396,206 +7396,206 @@ void IInteractiveMesh::SetNullInteraction(ICharacter* pCharacter) // FUNCTION: S
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool IInteractiveMesh::StartInteraction(int CharacterID, int boundRepId, int StateIndex, int BoundIndex, bool bSurpressStartInteractionTriggers, bool bSurpressSoundsFXChunks) // FUNCTION: SHH 0x103acb90
+{
+	if (CharacterID == 0)
+		return false;
+	if (boundRepId > -1 && m_imsState != IMS_STATE_ACTIVE)
+		return false;
+
+	SetManagerFlags(managerFlags | MANAGERFLAG_UNK8);
+	m_bHasAnim = false;
+	m_characterID = 0;
+	m_pMeshAttachment = NULL;
+	m_pInteractiveAttachment = NULL;
+	for (unsigned int i = 0, count = m_dStateBounds.Length(); i < count; ++i)
+	{
+		for (unsigned int j = 0, numj = m_dStateBounds[i].m_dBound.Length(); j < numj; ++j)
+		{
+			if (boundRepId < 0 || (m_dStateBounds[i].m_dBound[j].m_pPhantom && m_dStateBounds[i].m_dBound[j].m_pPhantom->IsEnabled() && m_dStateBounds[i].m_dBound[j].m_pPhantom->GetID() == boundRepId))
+			{
+				if (boundRepId < 0)
+				{
+					if (StateIndex < 0 || BoundIndex < 0 || StateIndex > m_dStateBounds.Length() || BoundIndex > m_dStateBounds[StateIndex].m_dBound.Length())
+						return false;
+					i = StateIndex;
+					j = BoundIndex;
+				}
+				m_characterID = CharacterID;
+				m_pInteractiveMeshBound = &m_dStateBounds[i].m_dBound[j];
+				m_pMeshAttachment = m_dStateBounds[i].m_dBound[j].m_pMeshAttachment;
+				m_pInteractiveAttachment = m_dStateBounds[i].m_dBound[j].m_pInteractiveAttachment;
+				i = count;
+				j = numj;
+			}
+		}
+	}
+
+	if (!m_characterID || !m_pInteractiveAttachment || !m_pMeshAttachment)
+	{
+		ResetState();
+		return false;
+	}
+
+	ICharacter* pCharacter = rtti_cast<ICharacter>(TGO::GetObject(m_characterID, false));
+	if (!pCharacter)
+	{
+		ResetState();
+		return false;
+	}
+
+	if (pCharacter == TGO::GetPlayer())
+		TInteractiveMeshManager::GetSingleton()->UntriggerText(false);
+
+	m_bHasBeenInterrupted = false;
+	m_pScriptOverride = NULL;
+	for (unsigned int i = 0, num = m_pInteractiveAttachment->m_dScriptOverride.Length(); i < num; ++i)
+	{
+		TInteractiveScriptOverride& scriptOverride = m_pInteractiveAttachment->m_dScriptOverride[i];
+		pCharacter->ExecuteScript(scriptOverride.m_idsScriptName, 0.0f, NULL);
+		if (pCharacter->m_bScriptOverride)
+		{
+			m_pScriptOverride = &scriptOverride;
+			pCharacter->m_bScriptOverride = false;
+			i = num;
+		}
+	}
+
+	if (!m_bTriggerMeshOnly)
+	{
+		m_dpRequirements.Clear();
+		for (unsigned int i = 0, num = m_dRequirements.Length(); i < num; ++i)
+			m_dpRequirements.Add(&m_dRequirements[i]);
+		if (m_bCheckXMLRequirements)
+		{
+			if (m_pGroup->m_pRequirements)
+				m_dpRequirements.Add(m_pGroup->m_pRequirements);
+			if (m_pProfile->m_pRequirements)
+				m_dpRequirements.Add(m_pProfile->m_pRequirements);
+			if (m_pType->m_pRequirements)
+				m_dpRequirements.Add(m_pType->m_pRequirements);
+			if (m_pState->m_pRequirements)
+				m_dpRequirements.Add(m_pState->m_pRequirements);
+			if (m_pScriptOverride)
+			{
+				if (m_pScriptOverride->m_pRequirements)
+					m_dpRequirements.Add(m_pScriptOverride->m_pRequirements);
+			}
+			else if (m_pInteractiveAttachment && m_pInteractiveAttachment->m_pRequirements)
+				m_dpRequirements.Add(m_pInteractiveAttachment->m_pRequirements);
+		}
+		m_bHasRequirements = IsRequirementsSatisfied();
+		if (!m_bShouldAttempt)
+			return false;
+	}
+	else
+		m_bHasRequirements = true;
+
+	DisableStateBounds();
+	StopAllSounds();
+	ResetTriggerList(m_dTriggerOnStartState);
+	ResetTriggerList(m_dTriggerOnEndState);
+	ResetTriggerList(m_dTriggerOnStart);
+	ResetTriggerList(m_dTriggerOnSucessfulStart);
+	ResetTriggerList(m_dTriggerOnFailedStart);
+	ResetTriggerList(m_dTriggerOnFinish);
+	ResetTriggerList(m_dTriggerOnSucessfulFinish);
+	ResetTriggerList(m_dTriggerOnFailedFinish);
+	ResetTriggerList(m_dTriggerOnInterruption);
+	ResetTriggerList(m_dTriggerOnInterruptionFinish);
+	ResetTriggerList(m_dTriggerOnObjectPercentage);
+	ResetTriggerList(m_dTriggerOnCharacterPercentage);
+	if (!bSurpressStartInteractionTriggers && m_dTriggerOnStart.Length())
+		ActivateTriggerList(m_dTriggerOnStart, 100.0f);
+
+	unsigned int numLinkedMeshes = m_dLinkedMeshMap.Length(); // R36: never read; /Od keeps the store
+	m_dInternalLinkedMesh.Clear();
+
+	unsigned int numAHOInterpFrames = 12;
+	bool bNullInteraction = false;
+	if (m_bHasRequirements)
+	{
+		if (!bSurpressStartInteractionTriggers && m_dTriggerOnSucessfulStart.Length())
+			ActivateTriggerList(m_dTriggerOnSucessfulStart, 100.0f);
+		if (m_pScriptOverride)
+		{
+			if (m_pScriptOverride->m_idsCharacterSequence.IsEmpty())
+				m_bTriggerMeshOnly = true;
+			numAHOInterpFrames = m_pScriptOverride->m_numAHOInterpFrames;
+			SetInteraction(pCharacter, m_pScriptOverride->m_idsCharacterSequence, m_pScriptOverride->m_tween, (float)m_pScriptOverride->m_skip, m_pScriptOverride->m_animationTime, m_pScriptOverride->m_animationSpeed, m_pScriptOverride->m_animationTween, m_pScriptOverride->m_AnimationHandle, m_pScriptOverride->m_bPlayBackward, m_pScriptOverride->m_objectSkip, m_pScriptOverride->m_lowFrame, m_pScriptOverride->m_highFrame, m_pScriptOverride->m_bSyncAnimToCharacter, m_pScriptOverride->m_bLoopIfNotSyncedToCharacter, m_pScriptOverride->m_dSound, m_pScriptOverride->m_dFX, m_pScriptOverride->m_dChunk, m_pScriptOverride->m_dLinkedMesh, m_pScriptOverride->m_bDisableFootIK, m_pScriptOverride->m_bDisableAllIK, bSurpressSoundsFXChunks);
+		}
+		else if (m_pInteractiveAttachment)
+		{
+			if (m_pInteractiveAttachment->m_idsCharacterSequence.IsEmpty())
+				m_bTriggerMeshOnly = true;
+			numAHOInterpFrames = m_pInteractiveAttachment->m_numAHOInterpFrames;
+			SetInteraction(pCharacter, m_pInteractiveAttachment->m_idsCharacterSequence, m_pInteractiveAttachment->m_tween, (float)m_pInteractiveAttachment->m_skip, m_pInteractiveAttachment->m_animationTime, m_pInteractiveAttachment->m_animationSpeed, m_pInteractiveAttachment->m_animationTween, m_pInteractiveAttachment->m_AnimationHandle, m_pInteractiveAttachment->m_bPlayBackward, m_pInteractiveAttachment->m_objectSkip, m_pInteractiveAttachment->m_lowFrame, m_pInteractiveAttachment->m_highFrame, m_pInteractiveAttachment->m_bSyncAnimToCharacter, m_pInteractiveAttachment->m_bLoopIfNotSyncedToCharacter, m_pInteractiveAttachment->m_dSound, m_pInteractiveAttachment->m_dFX, m_pInteractiveAttachment->m_dChunk, m_pInteractiveAttachment->m_dLinkedMesh, m_pInteractiveAttachment->m_bDisableFootIK, m_pInteractiveAttachment->m_bDisableAllIK, bSurpressSoundsFXChunks);
+		}
+	}
+	else
+	{
+		if (!bSurpressStartInteractionTriggers && m_dTriggerOnFailedStart.Length())
+			ActivateTriggerList(m_dTriggerOnFailedStart, 100.0f);
+		if (m_pScriptOverride)
+		{
+			if (m_pScriptOverride->m_pFailedSequence)
+			{
+				if (m_pScriptOverride->m_pFailedSequence->m_idsCharacterSequence.IsEmpty())
+					m_bTriggerMeshOnly = true;
+				numAHOInterpFrames = m_pScriptOverride->m_pFailedSequence->m_numAHOInterpFrames;
+				SetInteraction(pCharacter, m_pScriptOverride->m_pFailedSequence->m_idsCharacterSequence, m_pScriptOverride->m_pFailedSequence->m_tween, (float)m_pScriptOverride->m_pFailedSequence->m_skip, m_pScriptOverride->m_pFailedSequence->m_animationTime, m_pScriptOverride->m_pFailedSequence->m_animationSpeed, m_pScriptOverride->m_pFailedSequence->m_animationTween, m_pScriptOverride->m_pFailedSequence->m_AnimationHandle, m_pScriptOverride->m_pFailedSequence->m_bPlayBackward, m_pScriptOverride->m_pFailedSequence->m_objectSkip, m_pScriptOverride->m_pFailedSequence->m_lowFrame, m_pScriptOverride->m_pFailedSequence->m_highFrame, m_pScriptOverride->m_pFailedSequence->m_bSyncAnimToCharacter, m_pScriptOverride->m_pFailedSequence->m_bLoopIfNotSyncedToCharacter, m_pScriptOverride->m_pFailedSequence->m_dSound, m_pScriptOverride->m_pFailedSequence->m_dFX, m_pScriptOverride->m_pFailedSequence->m_dChunk, m_pScriptOverride->m_pFailedSequence->m_dLinkedMesh, m_pScriptOverride->m_pFailedSequence->m_bDisableFootIK, m_pScriptOverride->m_pFailedSequence->m_bDisableAllIK, bSurpressSoundsFXChunks);
+			}
+			else
+			{
+				SetNullInteraction(pCharacter);
+				bNullInteraction = true;
+			}
+		}
+		else if (m_pInteractiveAttachment)
+		{
+			if (m_pInteractiveAttachment->m_pFailedSequence)
+			{
+				if (m_pInteractiveAttachment->m_pFailedSequence->m_idsCharacterSequence.IsEmpty())
+					m_bTriggerMeshOnly = true;
+				numAHOInterpFrames = m_pInteractiveAttachment->m_pFailedSequence->m_numAHOInterpFrames;
+				SetInteraction(pCharacter, m_pInteractiveAttachment->m_pFailedSequence->m_idsCharacterSequence, m_pInteractiveAttachment->m_pFailedSequence->m_tween, (float)m_pInteractiveAttachment->m_pFailedSequence->m_skip, m_pInteractiveAttachment->m_pFailedSequence->m_animationTime, m_pInteractiveAttachment->m_pFailedSequence->m_animationSpeed, m_pInteractiveAttachment->m_pFailedSequence->m_animationTween, m_pInteractiveAttachment->m_pFailedSequence->m_AnimationHandle, m_pInteractiveAttachment->m_pFailedSequence->m_bPlayBackward, m_pInteractiveAttachment->m_pFailedSequence->m_objectSkip, m_pInteractiveAttachment->m_pFailedSequence->m_lowFrame, m_pInteractiveAttachment->m_pFailedSequence->m_highFrame, m_pInteractiveAttachment->m_pFailedSequence->m_bSyncAnimToCharacter, m_pInteractiveAttachment->m_pFailedSequence->m_bLoopIfNotSyncedToCharacter, m_pInteractiveAttachment->m_pFailedSequence->m_dSound, m_pInteractiveAttachment->m_pFailedSequence->m_dFX, m_pInteractiveAttachment->m_pFailedSequence->m_dChunk, m_pInteractiveAttachment->m_pFailedSequence->m_dLinkedMesh, m_pInteractiveAttachment->m_pFailedSequence->m_bDisableFootIK, m_pInteractiveAttachment->m_pFailedSequence->m_bDisableAllIK, bSurpressSoundsFXChunks);
+			}
+			else
+			{
+				SetNullInteraction(pCharacter);
+				bNullInteraction = true;
+			}
+		}
+	}
+
+	if (!m_bTriggerMeshOnly && !bNullInteraction)
+	{
+		pCharacter->SetRigidBodiesKeyframed(true);
+		CalculateAlignmentMatrix(m_pInteractiveMeshBound->m_idsAlignmentMode);
+		if (m_pInteractiveAttachment->m_idsAlignmentMode != TIDStringLiteral("None"))
+		{
+			pCharacter->m_pMesh->StartPositioningUsingAHO(pCharacter->Mtx_GetWorld(), m_targetMatrix, numAHOInterpFrames, false);
+			if (numAHOInterpFrames == 0)
+			{
+				TGMAnimMeshAHO* pAHO = rtti_cast<TGMAnimMeshAHO>(pCharacter->m_pMesh);
+				if (pAHO)
+				{
+					TMatrix4 CharTM_NoAnim;
+					pAHO->GetCharInAHOSpace(CharTM_NoAnim);
+					TMatrix4 CharTM = CharTM_NoAnim * m_targetMatrix;
+					pCharacter->Mtx_SetWorldNoInterp(CharTM, true);
+				}
+			}
+		}
+		else if (pCharacter->m_pMesh->IsAHOActive())
+			pCharacter->m_pMesh->StopPositioningUsingAHO();
+	}
+
+	m_imsState = IMS_STATE_INTERACTING;
+	m_bHasBeenUsed = true;
+	TickState(0.0f);
+	return true;
+}
 
 
 
