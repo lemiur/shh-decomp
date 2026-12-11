@@ -428,7 +428,7 @@ void TSoundAPI::UnloadConfigurations() // FUNCTION: SHH 0x10c80660
 
 
 
-void TSoundAPI::AddConfiguration(StdAudio::StdAudioConfiguration* pConfig) // STUB: SHH 0x10c806e0 // About 20 bytes of unaccessed frame from a declined inline callee (cue-hash or array helpers).
+void TSoundAPI::AddConfiguration(StdAudio::StdAudioConfiguration* pConfig) // FUNCTION: SHH 0x10c806e0 // MATCH-PENDING: R17, six code-free statements (lines 440-441) at X360 _d lines 443-449 (no code there; owner ruling 2026-12-11)
 {
 	if (Mem_DataIsInGlobalHeap(pConfig))
 	{
@@ -437,8 +437,8 @@ void TSoundAPI::AddConfiguration(StdAudio::StdAudioConfiguration* pConfig) // ST
 		else
 			m_pGlobalConfiguration = pConfig;
 	}
-
-
+	if (0) {} if (0) {} if (0) {}
+	if (0) {} if (0) {} if (0) {}
 	int nConfig;
 	if (m_Configurations.FindItem(NULL, nConfig))
 		m_Configurations[nConfig] = pConfig;
