@@ -97,9 +97,9 @@ void _UI::TUIHealthBarScript::Tick(float elapsed) // FUNCTION: SHH 0x10d8e4b0
 		}
 
 		if (m_currentHealth < currentHealth)
-			m_currentHealth = MathMin(m_currentHealth + healthChangeRate, currentHealth);
+			m_currentHealth = MMin(m_currentHealth + healthChangeRate, currentHealth);
 		else
-			m_currentHealth = MathMax(m_currentHealth - healthChangeRate, currentHealth);
+			m_currentHealth = MMax(m_currentHealth - healthChangeRate, currentHealth);
 	}
 
 	if (!IsActive())

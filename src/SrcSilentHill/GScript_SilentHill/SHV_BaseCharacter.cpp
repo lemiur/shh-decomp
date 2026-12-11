@@ -2733,7 +2733,7 @@ void char_script_BaseCharacter::Nav_UpdateStickControl() // FUNCTION: SHH 0x10ac
 	const bool bStickInIdle = c.replicatedControls.ctrlSpeed == 0.0 && c.bBump_AllowNav;
 	if (c.replicatedControls.ctrlCameraSpeed != 0.0 || !bStickInIdle || c.rLastNavX != 0.0 || c.rLastNavX != 0.0)
 	{
-		const float rAnimSpeed = bStickInNavState ? rStickSpeed : MathMax(MathAbs(c.rLastNavX), MathAbs(c.rLastNavZ));
+		const float rAnimSpeed = bStickInNavState ? rStickSpeed : MMax(MathAbs(c.rLastNavX), MathAbs(c.rLastNavZ));
 		const float rAnimScale = (rAnimSpeed - rStickSpeedMin) / (rStickSpeedMax - rStickSpeedMin);
 		c.Anim_SetSpeed(rAnimSpeedMin + (rAnimSpeedMax - rAnimSpeedMin) * rAnimScale, 0);
 	}
@@ -2913,7 +2913,7 @@ void char_script_BaseCharacter::Nav_UpdateRotation() // FUNCTION: SHH 0x10acdc70
 		{
 			float distance = c.Target_Distance(c.rangedTarget, 0.0f, 0.0f, 0.0f);
 			if (distance > 200.0f)
-				c.fStickyTimer = MathMax(0.25f - (distance / 800.0f) * 0.15f, 0.1f);
+				c.fStickyTimer = MMax(0.25f - (distance / 800.0f) * 0.15f, 0.1f);
 			else
 				c.fStickyTimer = 0.25f;
 		}
@@ -2923,7 +2923,7 @@ void char_script_BaseCharacter::Nav_UpdateRotation() // FUNCTION: SHH 0x10acdc70
 			if (!IStandard->base.pIF->pDynamicParams->inputstream || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
 				inputRotation = c.replicatedControls.ctrlCameraX * 0.5f;
 			else
-				inputRotation = MathMax(c.replicatedControls.ctrlCameraX * c.replicatedControls.ctrlCameraX, 0.01f);
+				inputRotation = MMax(c.replicatedControls.ctrlCameraX * c.replicatedControls.ctrlCameraX, 0.01f);
 			float targetScale = 1.0f;
 			if (c.fStickyTimer > 0.0f && (IStandard->base.pIF->pDynamicParams->inputstream && !static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()))
 			{
@@ -2931,7 +2931,7 @@ void char_script_BaseCharacter::Nav_UpdateRotation() // FUNCTION: SHH 0x10acdc70
 				{
 					float distance = c.Target_Distance(c.rangedTarget, 0.0f, 0.0f, 0.0f);
 					if (distance > 200.0f)
-						targetScale = MathMax(0.5f - (distance / 800.0f) * 0.2f, 0.3f);
+						targetScale = MMax(0.5f - (distance / 800.0f) * 0.2f, 0.3f);
 					else
 						targetScale = 0.5f;
 				}

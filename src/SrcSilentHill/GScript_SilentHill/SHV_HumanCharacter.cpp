@@ -1323,7 +1323,7 @@ void char_script_Human::Ranged_UpdateAccuracy() // FUNCTION: SHH 0x10aeee10
 		c.Ranged_CalculateStickInaccuracyMod(c.IV.RStick_Accuracy, rCameraSpeed);
 		float rStickInaccuracy = c.IV.LStick_Accuracy * 0.5f + c.IV.RStick_Accuracy * 0.5f;
 		c.IV.Recoil_Accuracy = MClamp(c.IV.RecoilTimer, 0, 10) * 0.05f;
-		rInaccuracy = MathMax(rStickInaccuracy, c.IV.Recoil_Accuracy);
+		rInaccuracy = MMax(rStickInaccuracy, c.IV.Recoil_Accuracy);
 		c.SetInaccuracy(rInaccuracy);
 	}
 }
@@ -4684,13 +4684,13 @@ void char_script_Human::Ranged_UpdateAimBlend() // FUNCTION: SHH 0x10aed820
 			if (!IStandard->base.pIF->pDynamicParams->inputstream || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
 				rotationScale = c.replicatedControls.ctrlCameraY;
 			else
-				rotationScale = MathMax(c.replicatedControls.ctrlCameraY * c.replicatedControls.ctrlCameraY, 0.05f);
+				rotationScale = MMax(c.replicatedControls.ctrlCameraY * c.replicatedControls.ctrlCameraY, 0.05f);
 			float targetScale = 1.0f;
 			if (c.rangedTarget && (IStandard->base.pIF->pDynamicParams->inputstream && !static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()))
 			{
 				float distance = c.Target_Distance(c.rangedTarget, 0.0f, 0.0f, 0.0f);
 				if (distance > 200.0f)
-					c.fStickyTimer = MathMax(0.25f - (distance / 800.0f) * 0.15f, 0.1f);
+					c.fStickyTimer = MMax(0.25f - (distance / 800.0f) * 0.15f, 0.1f);
 				else
 					c.fStickyTimer = 0.25f;
 			}
@@ -4700,7 +4700,7 @@ void char_script_Human::Ranged_UpdateAimBlend() // FUNCTION: SHH 0x10aed820
 				{
 					float distance = c.Target_Distance(c.rangedTarget, 0.0f, 0.0f, 0.0f);
 					if (distance > 200.0f)
-						targetScale = MathMax(0.5f - (distance / 800.0f) * 0.2f, 0.3f);
+						targetScale = MMax(0.5f - (distance / 800.0f) * 0.2f, 0.3f);
 					else
 						targetScale = 0.5f;
 				}

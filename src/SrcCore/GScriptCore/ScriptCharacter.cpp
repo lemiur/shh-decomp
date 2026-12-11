@@ -614,7 +614,7 @@ void scripting::TScriptCharacter::Tick(float elapsed) // FUNCTION: SHH 0x1119ad4
 			float tweenWeight = m_frameManagers[i].GetTweenWeight();
 			if (m_frameManagers[i].IsTweeningOut())
 			{
-				tweenWeight = MathMin(tweenWeight, m_frameManagers[i].GetTweenOutWeight());
+				tweenWeight = MMin(tweenWeight, m_frameManagers[i].GetTweenOutWeight());
 
 			}
 			else

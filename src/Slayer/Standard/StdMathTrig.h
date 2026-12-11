@@ -29,17 +29,18 @@ inline int MClamp(const int value, const int min, const int max) // FUNCTION: SH
 
 inline float MMin(float x, float y)
 {
-	return x < y ? x : y;
+	if (x < y) return x;
+	else return y;
 }
-
 inline float MMax(float x, float y)
 {
-	return x > y ? x : y;
+	if (x > y) return x;
+	else return y;
 }
 
 inline float MClamp(const float value, const float min, const float max)
 {
-	return MathMin(MathMax(value, min), max);
+	return MMin(MMax(value, min), max);
 }
 
 inline float MAbs(float value) { return value < 0.0f ? -value : value; }

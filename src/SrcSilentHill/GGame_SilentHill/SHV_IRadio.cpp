@@ -135,9 +135,9 @@ void ISilentHillRadio::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10dd7
 	float volume = GetVolumeIntensity(dNightmareCharacterList);
 
 	if (volume > m_currentVolume)
-		m_currentVolume = MathMin(volume, m_currentVolume + params.elapsed * RADIO_FADE_IN_RATE);
+		m_currentVolume = MMin(volume, m_currentVolume + params.elapsed * RADIO_FADE_IN_RATE);
 	else if (volume < m_currentVolume)
-		m_currentVolume = MathMax(volume, m_currentVolume - params.elapsed * RADIO_FADE_OUT_RATE);
+		m_currentVolume = MMax(volume, m_currentVolume - params.elapsed * RADIO_FADE_OUT_RATE);
 
 	if (m_currentVolume < RADIO_MIN_VOLUME && m_radioSound.IsPlaying())
 		m_radioSound.Stop();

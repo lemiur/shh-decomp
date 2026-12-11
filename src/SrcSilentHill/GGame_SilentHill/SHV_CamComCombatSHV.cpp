@@ -682,7 +682,7 @@ void TCamComCombatSHV::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 
 	f.XML_Attr("PathInterpolationTme", m_pathInterpolationTime);
 	if (f.XML_IsReading())
 	{
-		m_collisionCoolDownTime = MathMax(0.0f, m_collisionCoolDownTime);
+		m_collisionCoolDownTime = MMax(0.0f, m_collisionCoolDownTime);
 		for (int i = m_dWaypoints.Length() - 1; i >= 0; --i)
 		{
 			m_dWaypoints[i].SetTargetOffsetDistance();

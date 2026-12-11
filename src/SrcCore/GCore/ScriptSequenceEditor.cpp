@@ -1869,7 +1869,7 @@ void TTimeScrubber::RenderEvents() // FUNCTION: SHH 0x10860b50
 		for (j = i; j < m_dpSequenceEvents.Length() && m_dpSequenceEvents[j]->GetTick() == currentTick; ++j)
 		{
 			float scale = height / m_dpSequenceEvents[j]->GetExtents().y;
-			scale = MathMin(scale, m_tickIncrement / m_dpSequenceEvents[j]->GetExtents().y);
+			scale = MMin(scale, m_tickIncrement / m_dpSequenceEvents[j]->GetExtents().y);
 			m_dpSequenceEvents[j]->SetScale(scale);
 			m_dpSequenceEvents[j]->SetPosition(m_position + TVector2((currentTick - m_currentStartOfRender) * m_tickIncrement, (j - i) * height));
 			m_dpSequenceEvents[j]->Render();

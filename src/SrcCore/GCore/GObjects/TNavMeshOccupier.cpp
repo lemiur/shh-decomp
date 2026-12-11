@@ -917,7 +917,7 @@ float TNavMeshOccupier::GetObjectMass(IObject* pObj) // FUNCTION: SHH 0x103302b0
 		physics::TRigidBody* pBody = dBodies.At(i);
 		if (pBody && pBody->GetRigidBody())
 		{
-			fMass += MathMax(pBody->GetMass(), pBody->GetProps().m_data.m_mass);
+			fMass += MMax(pBody->GetMass(), pBody->GetProps().m_data.m_mass);
 		}
 	}
 

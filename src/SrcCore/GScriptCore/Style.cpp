@@ -1426,7 +1426,7 @@ void scripting::TStyle::UpdateWeightNAnim(TAnimPlayState* playstate, float style
 
 
 	t *= TTickTime::m_tickTime;
-	t = MathRange(t, 0.0, MathMin(GetLength(), m_children[1].GetLength()));
+	t = MathRange(t, 0.0, MMin(GetLength(), m_children[1].GetLength()));
 	m_children.At(0).UpdateWeight(playstate, styleweight);
 	m_children.At(1).UpdateWeight(playstate, styleweight * w);
 

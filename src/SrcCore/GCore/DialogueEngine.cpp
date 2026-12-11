@@ -300,7 +300,7 @@ bool TDialogueCameraFuncAdaptor_Default::GetCameraData(TMatrix4& m, float& FOV, 
 
 	if (pDirection->Zoom != 0.0)
 
-		FOV = MathMin(MathMax(FOV + pDirection->Zoom * time, 5.0f), 170.0f);
+		FOV = MMin(MMax(FOV + pDirection->Zoom * time, 5.0f), 170.0f);
 	if (!bUsedCachedFocus)
 	{
 
@@ -391,7 +391,7 @@ bool TDialogueCameraFuncAdaptor_Default::GetCameraData(TMatrix4& m, float& FOV, 
 		{
 			float distance = Rel.Length();
 			float newDistance;
-			Rel = (Rel / distance) * (newDistance = MathMax(10.0f, distance - pDirection->Dolly * time));
+			Rel = (Rel / distance) * (newDistance = MMax(10.0f, distance - pDirection->Dolly * time));
 
 			Dialogue()->TalkerPos.y = Dialogue()->HeadPosY;
 		}

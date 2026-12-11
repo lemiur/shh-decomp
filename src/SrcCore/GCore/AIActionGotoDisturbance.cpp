@@ -99,7 +99,7 @@ void TAIActionGotoDisturbance::SetDynPlanWSPreconditions(TAI* pAI, TAIWorldState
 
 float GetDisturbanceDistanceThreshold(TAI* pAI) // FUNCTION: SHH 0x1067b500
 {
-	float fThreshold = (MathMax((float)(pAI->m_pCharacter->GetPrimaryBoundRadius() * 4.0), 48.0f));
+	float fThreshold = (MMax((float)(pAI->m_pCharacter->GetPrimaryBoundRadius() * 4.0), 48.0f));
 	return fThreshold;
 
 }

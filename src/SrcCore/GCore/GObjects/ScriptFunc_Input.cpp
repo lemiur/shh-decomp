@@ -1135,7 +1135,7 @@ float scripting::TScriptCharacter::SmoothInput(float input, float desiredInput, 
 	float change = input - desiredInput;
 	float maxChange = maxSpeed * smoothing;
 
-	change = MathMin(MathMax(-maxChange, change), maxChange);
+	change = MMin(MMax(-maxChange, change), maxChange);
 
 	float temp = (velocity + omega * change) * elapsed;
 

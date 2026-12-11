@@ -90,7 +90,7 @@ struct TScriptState_needler_navigation : public scripting::TScriptStateImpl<T>
 			bool bAIShouldTurn1st = MAbs(rDegsToFacing) >= 30.0;
 			if (c.Player_Controlled() ? bPlayerIdleTurn : (bAIShouldTurn1st && bAIIdleTurn))
 				return false;
-			return MathMax(MAbs(c.rLastNavX), MAbs(c.rLastNavZ)) != 0.0f;
+			return MMax(MAbs(c.rLastNavX), MAbs(c.rLastNavZ)) != 0.0f;
 		}
 		return !(c.replicatedControls.ctrlSpeed < c.Walk_Stick_Min);
 	}

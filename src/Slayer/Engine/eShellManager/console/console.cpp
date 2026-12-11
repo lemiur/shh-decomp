@@ -2671,8 +2671,8 @@ void TConsole::DrawDebugString(void* hDbgWnd, const char* lpszBuf, const TVector
 	lpdbs->dbga = dbga;
 	StrNCpy(lpdbs->string, lpszBuf, 128);
 	lpdbs->string[127] = 0;
-	m_vDbgWinExtent.x = MathMax(m_vDbgWinExtent.x, vOffset.x + m_vTextExtent.x * strlen(lpszBuf));
-	m_vDbgWinExtent.y = MathMax(m_vDbgWinExtent.y, vOffset.y + m_vTextExtent.y);
+	m_vDbgWinExtent.x = MMax(m_vDbgWinExtent.x, vOffset.x + m_vTextExtent.x * strlen(lpszBuf));
+	m_vDbgWinExtent.y = MMax(m_vDbgWinExtent.y, vOffset.y + m_vTextExtent.y);
 }
 
 

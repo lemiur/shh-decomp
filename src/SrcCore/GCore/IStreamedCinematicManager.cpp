@@ -2050,7 +2050,7 @@ void TCineMusic::StoreVolume() // FUNCTION: SHH 0x107705e0
 {
 	m_fSavedVolumeMusic = IStandard->base.pIF->pDynamicParams->soundVolumeMusic;
 	TSoundAPI::GetSingleton()->SetMasterVolume(0.0f);
-	const float fVolume = MathMax(IStandard->base.pIF->pDynamicParams->soundVolumeFX, m_fSavedVolumeMusic);
+	const float fVolume = MMax(IStandard->base.pIF->pDynamicParams->soundVolumeFX, m_fSavedVolumeMusic);
 	IStandard->base.pIF->pDynamicParams->soundVolumeMusic = fVolume;
 }
 

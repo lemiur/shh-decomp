@@ -656,11 +656,11 @@ void TCamComOmniNavigation::CalcPlayerToCameraModifier() // FUNCTION: SHH 0x1082
 {
 	float modifier = 0.0f;
 	TVector toCamera = playerFocus - location;
-	float distanceRatio = MathMax(1.0f, toCamera ^ m_worldMat.rz) / (IStandard->base.pIF->pDynamicParams->cameraDistance * 0.5f);
+	float distanceRatio = MMax(1.0f, toCamera ^ m_worldMat.rz) / (IStandard->base.pIF->pDynamicParams->cameraDistance * 0.5f);
 	if (toCamera.Normalize() != 0.0f)
 	{
-		float facing = MathMax(0.0f, (toCamera ^ m_worldMat.rz) / 0.75f);
-		modifier = MathMin(1.0f, MathMin(facing * facing, distanceRatio * distanceRatio));
+		float facing = MMax(0.0f, (toCamera ^ m_worldMat.rz) / 0.75f);
+		modifier = MMin(1.0f, MMin(facing * facing, distanceRatio * distanceRatio));
 	}
 
 	cameraModifier += (modifier - cameraModifier) * 0.2f;
@@ -732,7 +732,7 @@ void TCamComOmniNavigation::CalcHeadFocusOffset(bool bForceUseCylinder) // FUNCT
 
 
 		else
-			headFocusOffset += (targetOffset - headFocusOffset) * MathMin(0.5f, timeScalar * 0.1f);
+			headFocusOffset += (targetOffset - headFocusOffset) * MMin(0.5f, timeScalar * 0.1f);
 
 
 	}
@@ -763,7 +763,7 @@ void TCamComOmniNavigation::AdjustFOV() // FUNCTION: SHH 0x1082b1e0
 {
 
 	float fov = IStandard->base.pIF->pDynamicParams->fov;
-	IStandard->base.pIF->pDynamicParams->fov = fov + (desiredFOV - fov) * MathMin(0.5f, timeScalar * 0.2f);
+	IStandard->base.pIF->pDynamicParams->fov = fov + (desiredFOV - fov) * MMin(0.5f, timeScalar * 0.2f);
 }
 
 
@@ -1267,7 +1267,7 @@ void TCamComOmniNavigation::SetCamera(TVector& loc, TVector& foc, bool bSnap) //
 		float dist = (playerFocus - location).Length();
 		if (dist < 80.0f)
 		{
-			alpha = MathMax(0.0f, dist - 20.0f) / 60.0f;
+			alpha = MMax(0.0f, dist - 20.0f) / 60.0f;
 			alpha *= alpha;
 		}
 		TVector move = l - m_worldMat.rl;
@@ -1278,7 +1278,7 @@ void TCamComOmniNavigation::SetCamera(TVector& loc, TVector& foc, bool bSnap) //
 			if (dot > 0.0f)
 				m_worldMat.rl += dir * dot;
 		}
-		float smooth = MathMin(0.5f, timeScalar * 0.3f);
+		float smooth = MMin(0.5f, timeScalar * 0.3f);
 		TVector smoothPos = m_worldMat.rl + (l - m_worldMat.rl) * smooth;
 		l = smoothPos;
 		FindValidVantagePoint();
@@ -1288,7 +1288,7 @@ void TCamComOmniNavigation::SetCamera(TVector& loc, TVector& foc, bool bSnap) //
 			f = m_worldFocus;
 		else
 			f = f - focusDiff * (10.0f / focusDist);
-		float pitchAdj = MathMin(0.0f, pitch - 0.13f) * 40.0f;
+		float pitchAdj = MMin(0.0f, pitch - 0.13f) * 40.0f;
 		upAdjust += (pitchAdj - upAdjust) * 0.05f;
 		f.y -= pitchAdj;
 	}
@@ -1606,20 +1606,20 @@ void TCamComOmniNavigation::ControlCamera() // FUNCTION: SHH 0x1082f760
 	rotRate += rotInput;
 	if (!m_bUsingMouse)
 	{
-		rotRate.x = MClamp(rotRate.x, -MathMin(0.5f, timeScalar * 0.1f) * rotSpeed, MathMin(0.5f, timeScalar * 0.1f) * rotSpeed);
-		rotRate.y = MClamp(rotRate.y, -MathMin(0.5f, timeScalar * 0.1f) * rotSpeed, MathMin(0.5f, timeScalar * 0.1f) * rotSpeed);
+		rotRate.x = MClamp(rotRate.x, -MMin(0.5f, timeScalar * 0.1f) * rotSpeed, MMin(0.5f, timeScalar * 0.1f) * rotSpeed);
+		rotRate.y = MClamp(rotRate.y, -MMin(0.5f, timeScalar * 0.1f) * rotSpeed, MMin(0.5f, timeScalar * 0.1f) * rotSpeed);
 	}
 	else
 	{
-		rotRate.x = MClamp(rotRate.x, -MathMin(0.5f, timeScalar * 0.4f) * rotSpeed, MathMin(0.5f, timeScalar * 0.4f) * rotSpeed);
-		rotRate.y = MClamp(rotRate.y, -MathMin(0.5f, timeScalar * 0.4f) * rotSpeed * 0.6f, MathMin(0.5f, timeScalar * 0.4f) * rotSpeed * 0.6f);
+		rotRate.x = MClamp(rotRate.x, -MMin(0.5f, timeScalar * 0.4f) * rotSpeed, MMin(0.5f, timeScalar * 0.4f) * rotSpeed);
+		rotRate.y = MClamp(rotRate.y, -MMin(0.5f, timeScalar * 0.4f) * rotSpeed * 0.6f, MMin(0.5f, timeScalar * 0.4f) * rotSpeed * 0.6f);
 	}
 	if (rotRate.x < -0.000001f || rotRate.x > 0.000001f)
-		rotRate.x -= rotRate.x * MathMin(0.5f, timeScalar * 0.25f);
+		rotRate.x -= rotRate.x * MMin(0.5f, timeScalar * 0.25f);
 	else
 		rotRate.x = 0.0f;
 	if (rotRate.y < -0.000001f || rotRate.y > 0.000001f)
-		rotRate.y -= rotRate.y * MathMin(0.5f, timeScalar * 0.25f);
+		rotRate.y -= rotRate.y * MMin(0.5f, timeScalar * 0.25f);
 	else
 		rotRate.y = 0.0f;
 	if (bPlayerRotating)
@@ -1634,9 +1634,9 @@ void TCamComOmniNavigation::ControlCamera() // FUNCTION: SHH 0x1082f760
 
 
 	if (!m_bUsingMouse)
-		spin = MClamp(spin, -MathMin(0.5f, timeScalar * 0.1f), MathMin(0.5f, timeScalar * 0.1f));
+		spin = MClamp(spin, -MMin(0.5f, timeScalar * 0.1f), MMin(0.5f, timeScalar * 0.1f));
 	else
-		spin = MClamp(spin, -MathMin(0.5f, timeScalar * 0.4f), MathMin(0.5f, timeScalar * 0.4f));
+		spin = MClamp(spin, -MMin(0.5f, timeScalar * 0.4f), MMin(0.5f, timeScalar * 0.4f));
 
 	if (spin != 0.0f)
 		SpinViewAroundY(spin, view);
@@ -1650,19 +1650,19 @@ void TCamComOmniNavigation::ControlCamera() // FUNCTION: SHH 0x1082f760
 	float newPitch = MClamp(pitch - rotRate.y, minPitch * 0.017453292f, maxPitch * 0.017453292f);
 
 	if (pitch < minPitch) // compares radians with the degree limits
-		pitch = MathMax(pitch - rotRate.y, pitch + (newPitch - pitch) * MathMin(0.5f, timeScalar * 0.2f));
+		pitch = MMax(pitch - rotRate.y, pitch + (newPitch - pitch) * MMin(0.5f, timeScalar * 0.2f));
 	else
 		pitch = newPitch;
 
 
 	if (pitch > maxPitch)
-		pitch = MathMin(pitch - rotRate.y, pitch + (newPitch - pitch) * MathMin(0.5f, timeScalar * 0.2f));
+		pitch = MMin(pitch - rotRate.y, pitch + (newPitch - pitch) * MMin(0.5f, timeScalar * 0.2f));
 	else
 		pitch = newPitch;
 
 
 	if (!bPlayerRotating && (bState128 || bMoving || bForcePitch))
-		pitch -= (pitch - desiredPitch) * (bForcePitch ? MathMin(0.5f, timeScalar * 0.2f) : MathMin(0.5f, timeScalar * 0.04f));
+		pitch -= (pitch - desiredPitch) * (bForcePitch ? MMin(0.5f, timeScalar * 0.2f) : MMin(0.5f, timeScalar * 0.04f));
 
 
 
@@ -1725,7 +1725,7 @@ float TCosAccel::GetValue() // FUNCTION: SHH 0x10831270
 
 bool TCosAccel::TweenIn(float elapsed) // FUNCTION: SHH 0x108312c0
 {
-	t = MathMin(1.0f, t + elapsed * durRecip);
+	t = MMin(1.0f, t + elapsed * durRecip);
 	return t == 1.0;
 }
 
@@ -1733,7 +1733,7 @@ bool TCosAccel::TweenIn(float elapsed) // FUNCTION: SHH 0x108312c0
 
 bool TCosAccel::TweenOut(float elapsed) // FUNCTION: SHH 0x10831360
 {
-	t = MathMax(0.0f, t - elapsed * durRecip);
+	t = MMax(0.0f, t - elapsed * durRecip);
 	return t == 0.0;
 }
 
@@ -1796,7 +1796,7 @@ bool TEnemyFocus::Update(float elapsed, const TVector& hub, bool bTrack, bool bB
 
 		ICharacter* pChar = GetChar();
 		if (pChar)
-			UpdateLocation(pChar, MathMin(0.5f, elapsed * 6.0f));
+			UpdateLocation(pChar, MMin(0.5f, elapsed * 6.0f));
 
 
 		float newDistance = GetRelDistance(hub);

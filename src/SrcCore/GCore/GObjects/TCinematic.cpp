@@ -1875,7 +1875,7 @@ float TCinematic::FindFirstEventTime() const // FUNCTION: SHH 0x107a96e0
 
 	for (int i = 0, count = m_aCineListList.Length(); i < count; ++i)
 	{
-		fFirstTime = MathMin(fFirstTime, m_aCineListList[i]->GetFirstEventTime());
+		fFirstTime = MMin(fFirstTime, m_aCineListList[i]->GetFirstEventTime());
 	}
 	return fFirstTime;
 }
@@ -1886,7 +1886,7 @@ float TCinematic::FindLastEventTime() const // FUNCTION: SHH 0x107a9770
 
 	for (int i = 0, count = m_aCineListList.Length(); i < count; ++i)
 	{
-		fLastTime = MathMax(fLastTime, m_aCineListList[i]->GetLastEventTime());
+		fLastTime = MMax(fLastTime, m_aCineListList[i]->GetLastEventTime());
 	}
 	return fLastTime;
 }
@@ -1899,7 +1899,7 @@ float TCinematic::GetNextEventTime(float fTime) // FUNCTION: SHH 0x107a9830
 
 	for (int i = 0, count = m_aCineListList.Length(); i < count; ++i)
 	{
-		fNextTime = MathMin(fNextTime, m_aCineListList[i]->GetNextEventTime(fTime));
+		fNextTime = MMin(fNextTime, m_aCineListList[i]->GetNextEventTime(fTime));
 	}
 
 	return fNextTime;
@@ -1911,7 +1911,7 @@ float TCinematic::GetPrevEventTime(float fTime) // FUNCTION: SHH 0x107a98d0
 
 	for (int i = 0, count = m_aCineListList.Length(); i < count; ++i)
 	{
-		fPrevTime = MathMax(fPrevTime, m_aCineListList[i]->GetPrevEventTime(fTime));
+		fPrevTime = MMax(fPrevTime, m_aCineListList[i]->GetPrevEventTime(fTime));
 	}
 
 	return fPrevTime;
