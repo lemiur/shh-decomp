@@ -4,11 +4,11 @@
 #include <math.h>
 #include "StdMathInclude.h"
 
-inline void MSinCos(const float radAngle, float* pSin, float* pCos)
-{
-	*pSin = sinf(radAngle);
-	*pCos = cosf(radAngle);
-}
+
+
+
+
+
 
 inline int MMin(const int x, const int y) // FUNCTION: SHH 0x100f6d90
 {
@@ -60,6 +60,11 @@ inline float MSqrt(float value) { return sqrtf(value); }
 inline float MSqr(float value) { return value * value; }
 inline float MSin(float radAngle) { return sinf(radAngle); }
 inline float MCos(float radAngle) { return cosf(radAngle); }
+inline void MSinCos(const float radAngle, float* pSin, float* pCos)
+{
+	*pSin = MSin(radAngle);
+	*pCos = MCos(radAngle);
+}
 
 inline bool MathIsEqual(float t1, float u2, float e3)
 {
