@@ -14,6 +14,7 @@ struct IInstancePtr {
 	IInstancePtr() { m_data = -1; } // iinstanceptr.hpp:12
 	~IInstancePtr() {} // FUNCTION: SHH 0x102b83c0 // FUNCTION: SHH 0x102b0c90
 	IInstancePtr<T>& operator=(T* rhs) { IInstance* pInstance = rhs; m_data = pInstance ? pInstance->GetID() : -1; return *this; } // iinstanceptr.hpp:59
+	template <class U> IInstancePtr<T>& operator=(U* rhs) { m_data = rhs ? rhs->GetID() : -1; return *this; } // iinstanceptr.hpp:95
 	IInstancePtr<T>& operator=(const IInstancePtr<T>& rhs) { m_data = rhs.m_data; return *this; } // iinstanceptr.hpp:129
 	template <class U> IInstancePtr<T>& operator=(const IInstancePtr<U>& rhs) { m_data = rhs.m_data; return *this; }
 	operator T*() const { return GetPtr(); } // iinstanceptr.hpp:422
@@ -27,7 +28,6 @@ private:
 	template <class U> friend struct IInstancePtr;
 	int m_data; /* +0x000 */
 }; // sizeof 0x4
-
 
 
 

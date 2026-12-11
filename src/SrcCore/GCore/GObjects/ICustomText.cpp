@@ -608,7 +608,7 @@ void ICustomTextManager::SlayEd_Init() // FUNCTION: SHH 0x102867b0
 }
 
 
-bool ICustomTextManager::SlayEd_BorrowData(IObject* pObject) // STUB: SHH 0x10286810 // Body reconstructed (752/750B); IInstancePtr::operator=(T*) in IInstancePtr.hpp spills rhs through an extra IInstance* local.
+bool ICustomTextManager::SlayEd_BorrowData(IObject* pObject) // FUNCTION: SHH 0x10286810
 {
 	if (pObject->IsTypeOf(ICustomTextPoint::GetRTTI()))
 	{

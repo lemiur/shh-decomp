@@ -2204,7 +2204,7 @@ void ICameraControlManager::InitCombatEffectCamera() // FUNCTION: SHH 0x10497580
 
 
 
-void ICameraControlManager::SetCombatEffectCamera(bool bOn, float zoomLevel, float distVsFOV, float interpTime, bool bIncludePlayer, float playerYOff, ICharacter* pEnemy, float enemyYOff, float maxRelDegrees) // STUB: SHH 0x104975b0 // Matches with a converting `template <class U> IInstancePtr<T>& operator=(U* rhs) { m_data = rhs ? rhs->GetID() : -1; return *this; }` (no IInstance* local) beside operator=(T*) in IInstancePtr.hpp; that template breaks TObjectPoint::InitObjects 0x10479110.
+void ICameraControlManager::SetCombatEffectCamera(bool bOn, float zoomLevel, float distVsFOV, float interpTime, bool bIncludePlayer, float playerYOff, ICharacter* pEnemy, float enemyYOff, float maxRelDegrees) // FUNCTION: SHH 0x104975b0
 {
 	ICameraControl* pCamera = FindDefaultCamera("combateffect");
 

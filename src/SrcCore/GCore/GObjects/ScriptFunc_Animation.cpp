@@ -29,7 +29,7 @@
 #include "CharacterInventory.h"
 #include "IPickup.h"
 #undef GetObject
-struct TGTargeterTransform { TVector pos; TMatrix3 invRotation; };
+
 #include "StdBitField.h"
 #include "../AIAttackMgr.h"
 #include "../AIMgr.h"
