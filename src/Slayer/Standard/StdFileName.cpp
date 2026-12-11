@@ -368,7 +368,7 @@ void TFileName::SetFileOnly(const char* file) // FUNCTION: SHH 0x100b72c0
 	LowerCase(fileComponent);
 }
 
-void TFileName::SetExt(const char* ext) // STUB: SHH 0x100b7310 (register allocation: retail keeps ext in ebp and this in esi)
+void TFileName::SetExt(const char* ext) // FUNCTION: SHH 0x100b7310
 {
 	ASSERTMSG((ext!=NULL) && (StrLen(ext)<MAX_EXT_LEN), TString("FILEERROR: extension name <%s> overflows buffer", ext));
 
@@ -382,18 +382,18 @@ void TFileName::SetExt(const char* ext) // STUB: SHH 0x100b7310 (register alloca
 	{
 
 		StrNCpy(extComponent, ext, MAX_EXT_LEN);
+		extComponent[MAX_EXT_LEN - 1] = 0;
 	}
 	else
 	{
+
 		extComponent[0] = '.';
-
-
 		StrNCpy(extComponent + 1, ext, MAX_EXT_LEN - 1);
+		extComponent[MAX_EXT_LEN - 1] = 0;
 	}
-	extComponent[MAX_EXT_LEN - 1] = 0;
+
 	LowerCase(extComponent);
 }
-
 
 
 
