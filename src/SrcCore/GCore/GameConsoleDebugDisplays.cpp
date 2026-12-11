@@ -2259,7 +2259,7 @@ void TConsoleSimpleDebugDisplayDebugInfo::DrawDebugInfo(const TRectangle& rcArea
 
 
 
-void TConsoleSimpleDebugDisplayDebugInfo::DrawCharDebug(TVector2& vOffset, ICharacter* lpCharacter, bool isPrimary, const TVector2& vTextExtent) // STUB: SHH 0x101664e0 // The grapple partner-count accessor and PC animation temporaries need verification.
+void TConsoleSimpleDebugDisplayDebugInfo::DrawCharDebug(TVector2& vOffset, ICharacter* lpCharacter, bool isPrimary, const TVector2& vTextExtent) // FUNCTION: SHH 0x101664e0
 {
 	char szBuf[256];
 
@@ -2306,15 +2306,15 @@ void TConsoleSimpleDebugDisplayDebugInfo::DrawCharDebug(TVector2& vOffset, IChar
 		float animDuration = TAnimationAPI::Anim_GetLength(hAnim);
 		int seqTickLen = pSeq->GetSequenceTicks();
 		int seqTick = lpCharacter->m_script->GetSequenceTick(i);
-		int seqElapsed = TTickTime::TimeToTicks(lpCharacter->m_script->Sequence_GetTotalElapsed(0));
-		sprintf(szBuf, "   [A:%3d/%3d] [S:%3d/%3d(%3d/%3d)]", (int)animTick, TTickTime::TimeToTicks(animDuration), seqTick, seqTickLen,
-			seqElapsed, (int)((double)seqTickLen / lpCharacter->m_script->Anim_GetSpeed(i)));
+
+		sprintf(szBuf, "   [A:%3d/%3d] [S:%3d/%3d(%3d/%3d)]", (int)animTick, (int)(animDuration * TTickTime::m_tps), seqTick, seqTickLen,
+			TTickTime::TimeToTicks(lpCharacter->m_script->Sequence_GetTotalElapsed(0)), (int)((double)seqTickLen / lpCharacter->m_script->Anim_GetSpeed(i)));
 		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuf, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
 		vOffset.y += vTextExtent.y;
 
 		sprintf(szBuf, "   SeqSpeed: %.4f", lpCharacter->m_script->Anim_GetSpeed(i));
 		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuf, vOffset,
-			lpCharacter->m_script->Anim_GetSpeed(i) != 1.0f ? TColor(255, 255, 255, 255) : TColor(255, 255, 255, 0), DBGALIGN_LEFT);
+			lpCharacter->m_script->Anim_GetSpeed(i) == 1.0f ? TColor(255, 255, 255, 255) : TColor(255, 255, 255, 0), DBGALIGN_LEFT);
 		vOffset.y += vTextExtent.y;
 	}
 
