@@ -1,9 +1,9 @@
 #include "StdMathMatrix.h"
 #include "StdMathPlane.h"
-
-
-
-
+#include "StdAssert.h"
+#include "Standard.h"
+#include "StdTypes.h"
+// path: Slayer\Standard\pc\StdMathMatrix_PC.cpp
 
 
 
@@ -47,43 +47,180 @@ void Matrix3Mul(TMatrix3* pDst, const TMatrix3* p1, const TMatrix3* p2) // FUNCT
 }
 
 
-void Matrix4Mul(TMatrix4* pDst, const TMatrix4* p1, const TMatrix4* p2) // STUB: SHH 0x10c8bf00 // Needs the original PC math body and reference ordering.
+
+
+
+
+
+
+
+// ORIGINAL-ASM: the SSE path is a hand-written __asm block (esi, edi and ebx loaded from the arguments; movaps, shufps, mulps,
+// addps); the C fallback beside it is compiled
+void Matrix4Mul(TMatrix4* pDst, const TMatrix4* p1, const TMatrix4* p2) // FUNCTION: SHH 0x10c8bf00
 {
-
-
-
-
-
-
-
-
-
-
-
+	if (g_bUseSSE)
+	{
+		ASSERTMSG(((Ulong)(pDst) & 0xF) == 0, TErrorString("Address 0x%08X not 16-byte aligned!", pDst));
+		ASSERTMSG(((Ulong)(p1) & 0xF) == 0, TErrorString("Address 0x%08X not 16-byte aligned!", p1));
+		ASSERTMSG(((Ulong)(p2) & 0xF) == 0, TErrorString("Address 0x%08X not 16-byte aligned!", p2));
+		__asm
+		{
+			mov esi, p1
+			mov edi, p2
+			mov ebx, pDst
+			movaps xmm4, [edi]
+			movaps xmm5, [edi + 0x10]
+			movaps xmm6, [edi + 0x20]
+			movaps xmm7, [edi + 0x30]
+			movaps xmm0, [esi]
+			movaps xmm1, xmm0
+			movaps xmm2, xmm0
+			shufps xmm0, xmm0, 0x00
+			shufps xmm1, xmm1, 0x55
+			shufps xmm2, xmm2, 0xaa
+			mulps xmm0, xmm4
+			mulps xmm1, xmm5
+			mulps xmm2, xmm6
+			addps xmm0, xmm1
+			addps xmm0, xmm2
+			movaps [ebx], xmm0
+			movaps xmm0, [esi + 0x10]
+			movaps xmm1, xmm0
+			movaps xmm2, xmm0
+			shufps xmm0, xmm0, 0x00
+			shufps xmm1, xmm1, 0x55
+			shufps xmm2, xmm2, 0xaa
+			mulps xmm0, xmm4
+			mulps xmm1, xmm5
+			mulps xmm2, xmm6
+			addps xmm0, xmm1
+			addps xmm0, xmm2
+			movaps [ebx + 0x10], xmm0
+			movaps xmm0, [esi + 0x20]
+			movaps xmm1, xmm0
+			movaps xmm2, xmm0
+			shufps xmm0, xmm0, 0x00
+			shufps xmm1, xmm1, 0x55
+			shufps xmm2, xmm2, 0xaa
+			mulps xmm0, xmm4
+			mulps xmm1, xmm5
+			mulps xmm2, xmm6
+			addps xmm0, xmm1
+			addps xmm0, xmm2
+			movaps [ebx + 0x20], xmm0
+			movaps xmm0, [esi + 0x30]
+			movaps xmm1, xmm0
+			movaps xmm2, xmm0
+			shufps xmm0, xmm0, 0x00
+			shufps xmm1, xmm1, 0x55
+			shufps xmm2, xmm2, 0xaa
+			mulps xmm0, xmm4
+			mulps xmm1, xmm5
+			mulps xmm2, xmm6
+			addps xmm0, xmm1
+			addps xmm0, xmm2
+			addps xmm0, xmm7
+			movaps [ebx + 0x30], xmm0
+		}
+	}
+	else
+	{
+		float* vd[4] = { &pDst->rx.x, &pDst->ry.x, &pDst->rz.x, &pDst->rl.x };
+		const float* v1[4] = { &p1->rx.x, &p1->ry.x, &p1->rz.x, &p1->rl.x };
+		const float* v2[4] = { &p2->rx.x, &p2->ry.x, &p2->rz.x, &p2->rl.x };
+		for (int i = 0; i < 3; ++i)
+			for (int j = 0; j < 3; ++j)
+				vd[i][j] = (double)v1[i][0] * v2[0][j] + (double)v1[i][1] * v2[1][j] + (double)v1[i][2] * v2[2][j];
+		vd[3][0] = (double)v1[3][0] * v2[0][0] + (double)v1[3][1] * v2[1][0] + (double)v1[3][2] * v2[2][0] + v2[3][0];
+		vd[3][1] = (double)v1[3][0] * v2[0][1] + (double)v1[3][1] * v2[1][1] + (double)v1[3][2] * v2[2][1] + v2[3][1];
+		vd[3][2] = (double)v1[3][0] * v2[0][2] + (double)v1[3][1] * v2[1][2] + (double)v1[3][2] * v2[2][2] + v2[3][2];
+	}
 }
 
 
 
 
-void Matrix4Mul(TMatrix4* pDst, const TMatrix4* p1, const TMatrix3* p2) // STUB: SHH 0x10c8c350 // Needs the original PC math body and reference ordering.
+
+
+
+
+
+
+
+
+
+
+
+
+// ORIGINAL-ASM: the SSE path is a hand-written __asm block (esi, edi and ebx loaded from the arguments; movaps, shufps, mulps,
+// addps); the C fallback beside it is compiled
+void Matrix4Mul(TMatrix4* pDst, const TMatrix4* p1, const TMatrix3* p2) // FUNCTION: SHH 0x10c8c350
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	ASSERTMSG(((Ulong)(pDst) & 0xF) == 0, TErrorString("Address 0x%08X not 16-byte aligned!", pDst));
+	ASSERTMSG(((Ulong)(p1) & 0xF) == 0, TErrorString("Address 0x%08X not 16-byte aligned!", p1));
+	ASSERTMSG(((Ulong)(p2) & 0xF) == 0, TErrorString("Address 0x%08X not 16-byte aligned!", p2));
+	if (g_bUseSSE)
+	{
+		__asm
+		{
+			mov esi, p1
+			mov edi, p2
+			mov ebx, pDst
+			movaps xmm4, [edi]
+			movaps xmm5, [edi + 0x10]
+			movaps xmm6, [edi + 0x20]
+			movaps xmm0, [esi]
+			movaps xmm1, xmm0
+			movaps xmm2, xmm0
+			shufps xmm0, xmm0, 0x00
+			shufps xmm1, xmm1, 0x55
+			shufps xmm2, xmm2, 0xaa
+			mulps xmm0, xmm4
+			mulps xmm1, xmm5
+			mulps xmm2, xmm6
+			addps xmm0, xmm1
+			addps xmm0, xmm2
+			movaps [ebx], xmm0
+			movaps xmm0, [esi + 0x10]
+			movaps xmm1, xmm0
+			movaps xmm2, xmm0
+			shufps xmm0, xmm0, 0x00
+			shufps xmm1, xmm1, 0x55
+			shufps xmm2, xmm2, 0xaa
+			mulps xmm0, xmm4
+			mulps xmm1, xmm5
+			mulps xmm2, xmm6
+			addps xmm0, xmm1
+			addps xmm0, xmm2
+			movaps [ebx + 0x10], xmm0
+			movaps xmm0, [esi + 0x20]
+			movaps xmm1, xmm0
+			movaps xmm2, xmm0
+			shufps xmm0, xmm0, 0x00
+			shufps xmm1, xmm1, 0x55
+			shufps xmm2, xmm2, 0xaa
+			mulps xmm0, xmm4
+			mulps xmm1, xmm5
+			mulps xmm2, xmm6
+			addps xmm0, xmm1
+			addps xmm0, xmm2
+			movaps [ebx + 0x20], xmm0
+			movaps xmm0, [esi + 0x30]
+			movaps [ebx + 0x30], xmm0
+		}
+	}
+	else
+	{
+		float* vd[4] = { &pDst->rx.x, &pDst->ry.x, &pDst->rz.x, NULL };
+		const float* v1[4] = { &p1->rx.x, &p1->ry.x, &p1->rz.x, NULL };
+		const float* v2[4] = { &p2->rx.x, &p2->ry.x, &p2->rz.x, NULL };
+		for (int i = 0; i < 3; ++i)
+			for (int j = 0; j < 3; ++j)
+				vd[i][j] = (double)v1[i][0] * v2[0][j] + (double)v1[i][1] * v2[1][j] + (double)v1[i][2] * v2[2][j];
+		pDst->rl = p1->rl;
+	}
 }
+
 
 
 void Matrix3Inverse(TMatrix3* pDst, const TMatrix3* pSrc) // FUNCTION: SHH 0x10c8c690
