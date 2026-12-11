@@ -1521,6 +1521,314 @@ void TGMAnimMesh::UpdateSlotAnimTime(int slot, float ticks, bool isTweening, flo
 }
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TAnimSlot::AddAnimReps(TAnimationAPI::TSkeletonState* pState, bool bIsBlinking, bool bIsTalking) // FUNCTION: SHH 0x10bf3cd0
+{
+	float animWeight_src[MAX_SLOT_ANIM];
+	float totalWeight = 0.0f;
+	float playStateWeight = m_stateIsTweening ? m_stateTweenWeight : 1.0f;
+	float fadeOutWeight = 1.0f;
+	float animWeight_dst[MAX_SLOT_ANIM];
+	TAnimPlayState& AnimPlayState = m_playstate;
+
+
+
+	for (int i = 0; i < AnimPlayState.m_numAnimations; ++i)
+	{
+		if (m_playstate.m_entries[i].m_weight <= 0.0f)
+			continue;
+
+
+		animWeight_src[i] = AnimPlayState.m_entries[i].m_weight * playStateWeight;
+		if (!AnimPlayState.m_entries[i].m_additive)
+			totalWeight += animWeight_src[i];
+	}
+	for (int i = 0; i < MAX_SLOT_ANIM; ++i)
+	{
+		if (!m_fadeOutBuffer.m_fadeEntries[i].IsActive())
+			continue;
+
+		animWeight_dst[i] = m_fadeOutBuffer.m_entries[i].m_weight * fadeOutWeight * m_fadeOutBuffer.m_fadeEntries[i].m_fadeWeight;
+		if (!m_fadeOutBuffer.m_entries[i].m_additive)
+			totalWeight += animWeight_dst[i];
+	}
+
+	float normalize = 0.0f;
+
+	if (totalWeight != 0.0f)
+		normalize = 1.0f / totalWeight;
+
+	normalize *= m_tweenInOutWeight;
+
+	for (int i = 0; i < AnimPlayState.m_numAnimations; ++i)
+	{
+		ASSERT(AnimPlayState.m_entries[i].m_animation != NULL);
+
+		if (AnimPlayState.m_entries[i].m_weight <= 0.0f)
+		{
+			animWeight_src[i] = 0.0f;
+			continue;
+		}
+
+
+		if (!AnimPlayState.m_entries[i].m_additive)
+
+			animWeight_src[i] *= normalize;
+		else
+			animWeight_src[i] *= m_tweenInOutWeight;
+
+		if (!m_bIsProceduralFacial)
+		{
+
+			TAnimationAPI::TAnimationRep rep(AnimPlayState.m_entries[i].m_animation, m_boneGroup, 0.0f, 1.0f);
+
+
+
+
+
+			float duration = TAnimationAPI::Anim_GetLength(AnimPlayState.m_entries[i].m_animation);
+			AnimPlayState.m_entries[i].m_time = MClamp(AnimPlayState.m_entries[i].m_time, 0.0f, duration);
+
+			rep.SetTime(AnimPlayState.m_entries[i].m_time);
+			rep.SetWeight(animWeight_src[i]);
+			rep.SetUpdateTrackMaskFlag(m_updateTrackMask);
+			rep.SetIsFacialFlag(false);
+
+			pState->AddRep(rep);
+
+
+
+		}
+		if (TAnimationAPI::Anim_HasFacialAnimData(AnimPlayState.m_entries[i].m_animation))
+		{
+
+
+			if (m_boneGroupFacial[0] && ((m_bIsProceduralFacial && m_boneGroupId == CBG_EYEBALLS) || !m_bIsProceduralFacial))
+			{
+
+				void* pBoneGroup = NULL;
+				if (m_bIsProceduralFacial)
+					pBoneGroup = m_boneGroup;
+
+
+				else
+					pBoneGroup = m_boneGroupFacial[0];
+
+				TAnimationAPI::TAnimationRep facialRep(AnimPlayState.m_entries[i].m_animation, pBoneGroup, 0.0f, 1.0f);
+				facialRep.SetTime(AnimPlayState.m_entries[i].m_time);
+				facialRep.SetWeight(animWeight_src[i]);
+				facialRep.SetUpdateTrackMaskFlag(m_updateTrackMask);
+				facialRep.SetIsFacialFlag(true);
+				pState->AddRep(facialRep);
+			}
+
+
+
+
+
+
+			if (m_boneGroupFacial[1] && ((m_bIsProceduralFacial && m_boneGroupId == CBG_EYEBROWS) || !m_bIsProceduralFacial))
+			{
+
+				void* pBoneGroup = NULL;
+				if (m_bIsProceduralFacial)
+					pBoneGroup = m_boneGroup;
+
+
+				else
+					pBoneGroup = m_boneGroupFacial[1];
+
+				TAnimationAPI::TAnimationRep facialRep(AnimPlayState.m_entries[i].m_animation, pBoneGroup, 0.0f, 1.0f);
+				facialRep.SetTime(AnimPlayState.m_entries[i].m_time);
+				facialRep.SetWeight(animWeight_src[i]);
+				facialRep.SetUpdateTrackMaskFlag(m_updateTrackMask);
+				facialRep.SetIsFacialFlag(true);
+				pState->AddRep(facialRep);
+			}
+
+
+
+
+
+
+			if (m_boneGroupFacial[2] && ((m_bIsProceduralFacial && m_boneGroupId == CBG_EYES) || (!m_bIsProceduralFacial && !bIsBlinking)))
+			{
+
+				void* pBoneGroup = NULL;
+				if (m_bIsProceduralFacial)
+					pBoneGroup = m_boneGroup;
+
+
+				else
+					pBoneGroup = m_boneGroupFacial[2];
+
+				TAnimationAPI::TAnimationRep facialRep(AnimPlayState.m_entries[i].m_animation, pBoneGroup, 0.0f, 1.0f);
+				facialRep.SetTime(AnimPlayState.m_entries[i].m_time);
+				facialRep.SetWeight(animWeight_src[i]);
+				facialRep.SetUpdateTrackMaskFlag(m_updateTrackMask);
+				facialRep.SetIsFacialFlag(true);
+				pState->AddRep(facialRep);
+			}
+
+
+
+
+
+
+			if (m_boneGroupFacial[3] && ((m_bIsProceduralFacial && m_boneGroupId == CBG_MOUTH) || (!m_bIsProceduralFacial && !bIsTalking)))
+			{
+
+				void* pBoneGroup = NULL;
+				if (m_bIsProceduralFacial)
+					pBoneGroup = m_boneGroup;
+
+
+				else
+					pBoneGroup = m_boneGroupFacial[3];
+
+				TAnimationAPI::TAnimationRep facialRep(AnimPlayState.m_entries[i].m_animation, pBoneGroup, 0.0f, 1.0f);
+				facialRep.SetTime(AnimPlayState.m_entries[i].m_time);
+				facialRep.SetWeight(animWeight_src[i]);
+				facialRep.SetUpdateTrackMaskFlag(m_updateTrackMask);
+				facialRep.SetIsFacialFlag(true);
+				pState->AddRep(facialRep);
+			}
+
+
+
+
+
+
+			if (m_boneGroupFacial[4] && m_bIsProceduralFacial && m_boneGroupId == CBG_HEAD)
+			{
+
+				void* pBoneGroup = NULL;
+				pBoneGroup = m_boneGroup;
+				TAnimationAPI::TAnimationRep facialRep(AnimPlayState.m_entries[i].m_animation, pBoneGroup, 0.0f, 1.0f);
+				facialRep.SetTime(AnimPlayState.m_entries[i].m_time);
+				facialRep.SetWeight(animWeight_src[i]);
+				facialRep.SetUpdateTrackMaskFlag(m_updateTrackMask);
+				facialRep.SetIsFacialFlag(true);
+				pState->AddRep(facialRep);
+			}
+		}
+	}
+
+
+	for (int i = 0; i < MAX_SLOT_ANIM; ++i)
+	{
+		if (!GetFadeOutBuffer().m_fadeEntries[i].IsActive())
+			continue;
+
+
+		if (!GetFadeOutBuffer().m_entries[i].m_additive)
+
+
+			animWeight_dst[i] *= normalize;
+
+
+
+		else
+
+			animWeight_dst[i] *= m_tweenInOutWeight;
+
+		if (!m_bIsProceduralFacial)
+		{
+			TAnimationAPI::TAnimationRep rep(GetFadeOutBuffer().m_entries[i].m_animation, m_boneGroup, 0.0f, 1.0f);
+
+
+			float duration = TAnimationAPI::Anim_GetLength(GetFadeOutBuffer().m_entries[i].m_animation);
+
+
+
+
+
+
+			ASSERT(GetFadeOutBuffer().m_entries[i].m_time >= 0 && GetFadeOutBuffer().m_entries[i].m_time <= duration);
+
+
+
+
+			rep.SetTime(GetFadeOutBuffer().m_entries[i].m_time);
+			rep.SetWeight(animWeight_dst[i]);
+
+			rep.SetUpdateTrackMaskFlag(m_updateTrackMask);
+
+			rep.SetIsFacialFlag(false);
+
+			if (rep.GetWeight() != 0.0f)
+
+
+				pState->AddRep(rep);
+
+		}
+
+		if (TAnimationAPI::Anim_HasFacialAnimData(GetFadeOutBuffer().m_entries[i].m_animation))
+		{
+			if (m_boneGroupFacial[0])
+			{
+				TAnimationAPI::TAnimationRep facialRep(GetFadeOutBuffer().m_entries[i].m_animation, m_boneGroupFacial[0], 0.0f, 1.0f);
+				facialRep.SetTime(GetFadeOutBuffer().m_entries[i].m_time);
+				facialRep.SetWeight(animWeight_dst[i]);
+				facialRep.SetUpdateTrackMaskFlag(m_updateTrackMask);
+				facialRep.SetIsFacialFlag(true);
+				pState->AddRep(facialRep);
+			}
+			if (m_boneGroupFacial[1])
+			{
+				TAnimationAPI::TAnimationRep facialRep(GetFadeOutBuffer().m_entries[i].m_animation, m_boneGroupFacial[1], 0.0f, 1.0f);
+				facialRep.SetTime(GetFadeOutBuffer().m_entries[i].m_time);
+				facialRep.SetWeight(animWeight_dst[i]);
+				facialRep.SetUpdateTrackMaskFlag(m_updateTrackMask);
+				facialRep.SetIsFacialFlag(true);
+				pState->AddRep(facialRep);
+			}
+			if (m_boneGroupFacial[2])
+			{
+				TAnimationAPI::TAnimationRep facialRep(GetFadeOutBuffer().m_entries[i].m_animation, m_boneGroupFacial[2], 0.0f, 1.0f);
+				facialRep.SetTime(GetFadeOutBuffer().m_entries[i].m_time);
+				facialRep.SetWeight(animWeight_dst[i]);
+				facialRep.SetUpdateTrackMaskFlag(m_updateTrackMask);
+				facialRep.SetIsFacialFlag(true);
+				pState->AddRep(facialRep);
+			}
+			if (m_boneGroupFacial[3])
+			{
+				TAnimationAPI::TAnimationRep facialRep(GetFadeOutBuffer().m_entries[i].m_animation, m_boneGroupFacial[3], 0.0f, 1.0f);
+				facialRep.SetTime(GetFadeOutBuffer().m_entries[i].m_time);
+				facialRep.SetWeight(animWeight_dst[i]);
+				facialRep.SetUpdateTrackMaskFlag(m_updateTrackMask);
+				facialRep.SetIsFacialFlag(true);
+				pState->AddRep(facialRep);
+			}
+			if (m_boneGroupFacial[4])
+			{
+				TAnimationAPI::TAnimationRep facialRep(GetFadeOutBuffer().m_entries[i].m_animation, m_boneGroupFacial[4], 0.0f, 1.0f);
+				facialRep.SetTime(GetFadeOutBuffer().m_entries[i].m_time);
+				facialRep.SetWeight(animWeight_dst[i]);
+				facialRep.SetUpdateTrackMaskFlag(m_updateTrackMask);
+				facialRep.SetIsFacialFlag(false);
+				pState->AddRep(facialRep);
+			}
+
+
+		}
+	}
+}
+
 void TGMAnimMesh::UpdateSkeletonStateAnimReps() // FUNCTION: SHH 0x10bf5480
 {
 	m_pSkeletonState->RemoveAllReps();
@@ -1667,7 +1975,7 @@ void TGMAnimMesh::UpdateHead(float time, float weight, float timeOld, float weig
 // FUNCTION: SHH 0x10bf9540 ??0TAnimSlot@@QAE@XZ
 // FUNCTION: SHH 0x10bf9610 ??0TAnimPlayState@@QAE@XZ
 // FUNCTION: SHH 0x10bf9680 ??0TAnimFadeOutBuffer@@QAE@XZ
-// STUB: SHH 0x10bf9720 ?AddRep@TSkeletonState@TAnimationAPI@@QAEXABUTAnimationRep@2@@Z // The retail animation-rep callers that emit the inline body are absent.
+// FUNCTION: SHH 0x10bf9720 ?AddRep@TSkeletonState@TAnimationAPI@@QAEXABUTAnimationRep@2@@Z
 
 // FUNCTION: SHH 0x10bf9b90 ?Clear@?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@QAEXXZ
 template void TArray<TGMMesh::TAccumulatedMatrixData>::Clear();
@@ -1836,314 +2144,6 @@ void TGMAnimMesh::PlayFacialAnimation(int slot, int facialAnimId, float time, fl
 		curslot->m_tweenInOutWeight = fProceduralTween;
 	curslot->m_stateTweenWeight = 1.0f;
 	curslot->m_stateIsTweening = false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

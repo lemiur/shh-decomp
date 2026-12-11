@@ -110,8 +110,8 @@ struct TAnimationRep
 	void SetUpdateTrackMaskFlag(bool flag) { m_updateTrackMask = flag; }
 	void SetDirtyFlag(bool);
 	void SetIsFacialFlag(bool flag) { m_isFacial = flag; }
-	void SetTime(float t) { m_time = t; }
-	void SetWeight(float w) { m_weight = w; }
+	void SetTime(float t) { m_time = t; m_dirty = true; }
+	void SetWeight(float w) { m_weight = w; m_dirty = true; }
 	TResource<HavokAnimationAPI::THavokAnimData> GetAnimation() const { return m_animation; }
 	void* GetBoneGroup() const { return m_group; }
 	bool GetUpdateTrackMaskFlag() const { return m_updateTrackMask; }
