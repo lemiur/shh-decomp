@@ -4035,7 +4035,7 @@ template void TRndStructPool<TRndSceneLinkManager>::Free(TRndSceneLinkManager*);
 template void TRndStructPool<TRndSceneLinkManager>::Init(unsigned int, unsigned int);
 template void TRndStructPool<TRndSceneLinkManager>::Shutdown();
 
-inline TRndConvexHull* TRndPortal::GetVolumeHull() // STUB: SHH 0x1111f430 // Code-exact once StdMathPlane.h has X360's inline TPlane::Get_Vector3 (the plane as a TVector*) and line 4050 reads planeOffset = *portalPlane.Get_Vector3(); (a 16-byte struct copy).
+inline TRndConvexHull* TRndPortal::GetVolumeHull() // FUNCTION: SHH 0x1111f430
 {
 	if (!m_pVolumeHull)
 	{
@@ -4047,7 +4047,7 @@ inline TRndConvexHull* TRndPortal::GetVolumeHull() // STUB: SHH 0x1111f430 // Co
 		unsigned int planeId = 0;
 		TVector planeOffset;
 		portalPlane.Invert();
-		planeOffset = portalPlane.n;
+		planeOffset = *portalPlane.Get_Vector3();
 		int vtxIdx;
 		for (vtxIdx = 0; vtxIdx < m_numVertices - 1; ++vtxIdx)
 		{
