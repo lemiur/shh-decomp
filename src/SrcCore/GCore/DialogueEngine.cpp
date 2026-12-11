@@ -3379,343 +3379,343 @@ int TDialogueEngine::IsObjectTypeOf(unsigned int id, char* pName) // FUNCTION: S
 
 
 
-int TDialogueEngine::TestCondition(IObject* pObject, TArray<const char*>& dCondition, TDialogueType* pType) // STUB: SHH 0x1012e1f0 // The condition dispatch uses different aligned temporaries and return branches.
+int TDialogueEngine::TestCondition(IObject* pObject, TArray<const char*>& dCondition, TDialogueType* pType) // FUNCTION: SHH 0x1012e1f0
 {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 	if (!StrICmp(dCondition[0], "ENEMYISA"))
 	{
-		if (dCondition.Length() != 2)
-			return -1;
-		ICharacter* pCharacter = rtti_cast<ICharacter>(pObject);
-		if (!pCharacter)
-			return 0;
-		const char* name = dCondition[1];
+		if (dCondition.Length() != 2) return -1;
+		ICharacter* pCharacter = rtti_cast<ICharacter>(pObject); if (!pCharacter) return 0;
+		char* pName = const_cast<char*>(dCondition[1]);
+
+
 		if (pType && !StrICmp(*pType->m_name, "KIL"))
 		{
 			ICharacter* pEnemy = static_cast<ICharacter*>(TGO::GetObject(pCharacter->DLG.m_lastHitTarget, false));
-			if (pEnemy && (IsObjectTypeOf(pEnemy, const_cast<char*>(name)) || pEnemy->IsMatchForDialogName(name)))
-				return 1;
-			return 0;
+			if (pEnemy)
+			{
+				if (IsObjectTypeOf(pEnemy, pName))
+					return 1;
+
+				if (pEnemy->IsMatchForDialogName(pName))
+					return 1;
+			}
+		}
+		else
+		{
+			const TArray<unsigned int>& dEnemies = pCharacter->GetAI()->GetWorkingMemory()->GetCachedEnemies(pCharacter->GetAI());
+
+			for (int n = 0; n < dEnemies.Length(); n++)
+			{
+				ICharacter* pEnemy = static_cast<ICharacter*>(TGO::GetObject(dEnemies[n], false));
+				if (pEnemy)
+				{
+					if (IsObjectTypeOf(pEnemy, pName))
+						return 1;
+
+					if (pEnemy->IsMatchForDialogName(pName))
+						return 1;
+				}
+			}
 		}
 
-		const TArray<unsigned int>& enemies = pCharacter->GetAI()->GetWorkingMemory()->GetCachedEnemies(pCharacter->GetAI());
-		for (int i = 0; i < enemies.Length(); ++i)
-		{
-			ICharacter* pEnemy = static_cast<ICharacter*>(TGO::GetObject(enemies[i], false));
-			if (pEnemy && (IsObjectTypeOf(pEnemy, const_cast<char*>(name)) || pEnemy->IsMatchForDialogName(name)))
-				return 1;
-		}
 		return 0;
 	}
-	else if (!StrICmp(dCondition[0], "NEWESTENEMYISA"))
+
+	if (!StrICmp(dCondition[0], "NEWESTENEMYISA"))
 	{
-		if (dCondition.Length() != 2)
-			return -1;
-		ICharacter* pCharacter = rtti_cast<ICharacter>(pObject);
-		if (!pCharacter)
-			return 0;
+		if (dCondition.Length() != 2) return -1;
+		ICharacter* pCharacter = rtti_cast<ICharacter>(pObject); if (!pCharacter) return 0;
+
 		ICharacter* pEnemy = static_cast<ICharacter*>(TGO::GetObject(pCharacter->DLG.acquiredNewEnemy, false));
 		if (pEnemy)
 		{
-			const char* name = dCondition[1];
-			if (IsObjectTypeOf(pEnemy, const_cast<char*>(name)) || pEnemy->IsMatchForDialogName(name))
+			char* pName = const_cast<char*>(dCondition[1]);
+
+			if (IsObjectTypeOf(pEnemy, pName))
+				return 1;
+
+			if (pEnemy->IsMatchForDialogName(pName))
 				return 1;
 		}
+
 		return 0;
 	}
-	else if (!StrICmp(dCondition[0], "SPECIALCONDITION"))
+
+
+
+	if (!StrICmp(dCondition[0], "SPECIALCONDITION"))
 	{
-		if (dCondition.Length() != 2)
-			return -1;
-		for (int i = 0; i < m_dDialogCondition.Length(); ++i)
+		if (dCondition.Length() != 2) return -1;
+
+		for (int n = 0; n < m_dDialogCondition.Length(); n++)
 		{
-			if (m_dDialogCondition[i]->Description() && !StrICmp(m_dDialogCondition[i]->Description(), dCondition[1]))
-				return m_dDialogCondition[i]->State();
+			if (m_dDialogCondition[n]->Description())
+			{
+				if (!StrICmp(m_dDialogCondition[n]->Description(), dCondition[1]))
+				{
+					if (m_dDialogCondition[n]->State())
+						return 1;
+					else
+						return 0;
+				}
+			}
 		}
+
+
 		return 0;
 	}
-	else if (!StrICmp(dCondition[0], "PICKEDUP"))
+
+
+	if (!StrICmp(dCondition[0], "PICKEDUP"))
 	{
-		if (dCondition.Length() != 2)
-			return -1;
-		ICharacter* pCharacter = rtti_cast<ICharacter>(pObject);
-		if (!pCharacter)
-			return 0;
+		if (dCondition.Length() != 2) return -1;
+		ICharacter* pCharacter = rtti_cast<ICharacter>(pObject); if (!pCharacter) return 0;
+
+
 		if (m_pConditionOverride && !StrICmp(m_pConditionOverride, dCondition[1]))
 			return 1;
+
 		if (!pCharacter->DLG.m_lastPickup)
 			return 0;
+
 		IPickup* pPickup = static_cast<IPickup*>(TGO::GetObject(pCharacter->DLG.m_lastPickup, false));
+
 		if (pPickup && pPickup->MatchDialogCondition(dCondition[1]))
 			return 1;
+
 		return 0;
 	}
-	else if (!StrICmp(dCondition[0], "HITWITH"))
+
+
+	if (!StrICmp(dCondition[0], "HITWITH"))
 	{
-		if (dCondition.Length() != 2)
-			return -1;
-		ICharacter* pCharacter = rtti_cast<ICharacter>(pObject);
-		if (!pCharacter)
-			return 0;
+		if (dCondition.Length() != 2) return -1;
+		ICharacter* pCharacter = rtti_cast<ICharacter>(pObject); if (!pCharacter) return 0;
+
+
 		if (m_pConditionOverride && !StrICmp(m_pConditionOverride, dCondition[1]))
 			return 1;
+
 		if (!pCharacter->DLG.m_lastAttackItemHit)
 			return 0;
+
 		return IsObjectTypeOf(pCharacter->DLG.m_lastAttackItemHit, const_cast<char*>(dCondition[1]));
 	}
-	else if (!StrICmp(dCondition[0], "FACEENEMY"))
+
+
+	if (!StrICmp(dCondition[0], "FACEENEMY"))
 	{
-		if (dCondition.Length() != 1)
-			return -1;
-		ICharacter* pCharacter = rtti_cast<ICharacter>(pObject);
-		if (!pCharacter)
-			return 0;
-		return pCharacter->GetAI()->GetWorkingMemory()->FindFactCharacterEnemy(pCharacter->GetAI()) != 0;
-	}
-	else if (!StrICmp(dCondition[0], "FACEFRIEND"))
-	{
-		if (dCondition.Length() != 1)
-			return -1;
-		ICharacter* pCharacter = rtti_cast<ICharacter>(pObject);
-		if (!pCharacter)
-			return 0;
-		TAIWMFact* pFact = pCharacter->GetAI()->GetWorkingMemory()->FindFactCharacterNearest(pCharacter->GetAI(), pCharacter->Mtx_GetPosition(), false, false);
-		if (pFact && pFact->GetTargetObject() && !TAITools::ShouldAttack(pCharacter->GetAI(), pFact->GetTargetObject(), true))
+		if (dCondition.Length() != 1) return -1;
+		ICharacter* pCharacter = rtti_cast<ICharacter>(pObject); if (!pCharacter) return 0;
+
+		if (pCharacter->GetAI()->GetWorkingMemory()->FindFactCharacterEnemy(pCharacter->GetAI()))
 			return 1;
+
 		return 0;
 	}
-	else if (!StrICmp(dCondition[0], "FACETHREATENEDFRIEND"))
+
+
+
+	if (!StrICmp(dCondition[0], "FACEFRIEND"))
 	{
-		if (dCondition.Length() != 1)
-			return -1;
-		ICharacter* pCharacter = rtti_cast<ICharacter>(pObject);
-		if (!pCharacter)
-			return 0;
-		const TArray<unsigned int>& friends = pCharacter->GetAI()->GetWorkingMemory()->GetCachedFriendlies(pCharacter->GetAI());
-		const TArray<unsigned int>& enemies = pCharacter->GetAI()->GetWorkingMemory()->GetCachedEnemies(pCharacter->GetAI());
-		for (int i = 0; i < friends.Length(); ++i)
+		if (dCondition.Length() != 1) return -1;
+		ICharacter* pCharacter = rtti_cast<ICharacter>(pObject); if (!pCharacter) return 0;
+
+
+		TAIWMFact* pFactNearest = pCharacter->GetAI()->GetWorkingMemory()->FindFactCharacterNearest(pCharacter->GetAI(), pCharacter->Mtx_GetPosition(), false, false);
+		if (pFactNearest && pFactNearest->GetTargetObject())
 		{
-			IObject* pFriend = TGO::GetObject(friends[i], false);
+			if (!TAITools::ShouldAttack(pCharacter->GetAI(), pFactNearest->GetTargetObject(), true))
+			{
+				return 1;
+			}
+		}
+
+		return 0;
+	}
+
+
+
+	if (!StrICmp(dCondition[0], "FACETHREATENEDFRIEND"))
+	{
+		if (dCondition.Length() != 1) return -1;
+		ICharacter* pCharacter = rtti_cast<ICharacter>(pObject); if (!pCharacter) return 0;
+
+		const TArray<unsigned int>& dFriends = pCharacter->GetAI()->GetWorkingMemory()->GetCachedFriendlies(pCharacter->GetAI());
+		const TArray<unsigned int>& dEnemies = pCharacter->GetAI()->GetWorkingMemory()->GetCachedEnemies(pCharacter->GetAI());
+
+		for (int f = 0; f < dFriends.Length(); f++)
+		{
+			ICharacter* pFriend = static_cast<ICharacter*>(TGO::GetObject(dFriends[f], false));
 			if (!pFriend)
 				continue;
-			for (int j = 0; j < enemies.Length(); ++j)
+
+			for (int n = 0; n < dEnemies.Length(); n++)
 			{
-				IObject* pEnemy = TGO::GetObject(enemies[j], false);
-				if (pEnemy && (pFriend->Mtx_GetPosition() - pEnemy->Mtx_GetPosition()).LengthSquared() < 640000.0)
+				ICharacter* pEnemy = static_cast<ICharacter*>(TGO::GetObject(dEnemies[n], false));
+				if (!pEnemy)
+					continue;
+
+				if ((pEnemy->Mtx_GetPosition() - pFriend->Mtx_GetPosition()).LengthSquared() < 640000.0)
 					return 1;
 			}
 		}
 		return 0;
 	}
-	else if (!StrICmp(dCondition[0], "FACEOBLIVIOUSFRIEND"))
+
+
+	if (!StrICmp(dCondition[0], "FACEOBLIVIOUSFRIEND"))
 	{
-		if (dCondition.Length() != 1)
-			return -1;
-		ICharacter* pCharacter = rtti_cast<ICharacter>(pObject);
-		if (!pCharacter)
-			return 0;
-		const TArray<unsigned int>& friends = pCharacter->GetAI()->GetWorkingMemory()->GetCachedFriendlies(pCharacter->GetAI());
-		const TArray<unsigned int>& enemies = pCharacter->GetAI()->GetWorkingMemory()->GetCachedEnemies(pCharacter->GetAI());
-		for (int i = 0; i < friends.Length(); ++i)
+		if (dCondition.Length() != 1) return -1;
+		ICharacter* pCharacter = rtti_cast<ICharacter>(pObject); if (!pCharacter) return 0;
+
+		const TArray<unsigned int>& dFriends = pCharacter->GetAI()->GetWorkingMemory()->GetCachedFriendlies(pCharacter->GetAI());
+		const TArray<unsigned int>& dEnemies = pCharacter->GetAI()->GetWorkingMemory()->GetCachedEnemies(pCharacter->GetAI());
+
+		for (int f = 0; f < dFriends.Length(); f++)
 		{
-			IObject* pFriend = TGO::GetObject(friends[i], false);
+			ICharacter* pFriend = static_cast<ICharacter*>(TGO::GetObject(dFriends[f], false));
 			if (!pFriend)
 				continue;
-			for (int j = 0; j < enemies.Length(); ++j)
+
+			for (int n = 0; n < dEnemies.Length(); n++)
 			{
-				IObject* pEnemy = TGO::GetObject(enemies[j], false);
-				if (pEnemy && ((pFriend->Mtx_GetPosition() - pEnemy->Mtx_GetPosition()) ^ pFriend->Mtx_GetWorld().rz) > 0.0f
-					&& (pFriend->Mtx_GetPosition() - pEnemy->Mtx_GetPosition()).LengthSquared() < 640000.0)
+				ICharacter* pEnemy = static_cast<ICharacter*>(TGO::GetObject(dEnemies[n], false));
+				if (!pEnemy)
+					continue;
+
+
+				TVector delta = pFriend->Mtx_GetPosition() - pEnemy->Mtx_GetPosition();
+
+				if ((delta ^ pFriend->Mtx_GetWorld().rz) > 0.0f &&
+					(pEnemy->Mtx_GetPosition() - pFriend->Mtx_GetPosition()).LengthSquared() < 640000.0)
 					return 1;
 			}
 		}
+
 		return 0;
 	}
-	else if (!StrICmp(dCondition[0], "CONDITION"))
+
+
+
+
+
+
+
+
+	if (!StrICmp(dCondition[0], "CONDITION"))
 	{
-		if (dCondition.Length() != 2)
-			return -1;
+		if (dCondition.Length() != 2) return -1;
 		return GetConditionValue(dCondition[1], false);
 	}
+
 	else if (!StrICmp(dCondition[0], "PLAYERHITWITH"))
 	{
-		if (dCondition.Length() != 2)
-			return -1;
+		if (dCondition.Length() != 2) return -1;
 		ICharacter* pPlayer = static_cast<ICharacter*>(TGO::GetPlayer());
+
 		if (!pPlayer->DLG.m_lastAttackItemHit)
 			return 0;
+
 		return IsObjectTypeOf(pPlayer->DLG.m_lastAttackItemHit, const_cast<char*>(dCondition[1]));
 	}
+
 	else if (!StrICmp(dCondition[0], "HASITEM"))
 	{
-		if (dCondition.Length() != 2)
-			return -1;
+		if (dCondition.Length() != 2) return -1;
 		ICharacter* pPlayer = static_cast<ICharacter*>(TGO::GetPlayer());
-		const TArray<IPickup*>& items = pPlayer->Inventory()->Items();
-		for (int i = 0; i < items.Length(); ++i)
+
+		const TArray<IPickup*>& dItems = pPlayer->Inventory()->Items();
+
+		for (int n = 0; n < dItems.Length(); n++)
 		{
-			if (IsObjectTypeOf(items[i], const_cast<char*>(dCondition[1])) == 1)
+			if (IsObjectTypeOf(dItems[n], const_cast<char*>(dCondition[1])) == 1)
 				return 1;
 		}
+
 		return 0;
 	}
+
 	else if (!StrICmp(dCondition[0], "GAVE"))
 	{
-		if (dCondition.Length() != 2)
-			return -1;
-		ICharacter* pCharacter = rtti_cast<ICharacter>(pObject);
-		if (!pCharacter || !pCharacter->DLG.m_lastGiveItem)
+		if (dCondition.Length() != 2) return -1;
+		ICharacter* pCharacter = rtti_cast<ICharacter>(pObject); if (!pCharacter) return 0;
+
+		if (!pCharacter->DLG.m_lastGiveItem)
 			return 0;
+
 		return IsObjectTypeOf(pCharacter->DLG.m_lastGiveItem, const_cast<char*>(dCondition[1]));
 	}
+
 	else if (!StrICmp(dCondition[0], "ENEMYISINTELLIGENT"))
 	{
-		if (dCondition.Length() != 2)
-			return -1;
-		ICharacter* pCharacter = rtti_cast<ICharacter>(pObject);
-		if (!pCharacter)
-			return 0;
-		IObject* pEnemy = 0;
-		if (pCharacter->IsAIControlled())
-			pEnemy = pCharacter->GetAI()->Enemy();
-		else
-			pEnemy = TGO::GetObject(pCharacter->pScriptData->m_pTargetFinder->GetTarget(), false);
-		return pEnemy && pEnemy == TGO::GetPlayer();
+		if (dCondition.Length() != 2) return -1;
+		ICharacter* pCharacter = rtti_cast<ICharacter>(pObject); if (!pCharacter) return 0;
+		IObject* pEnemy = 0; if (pCharacter->IsAIControlled()) pEnemy = pCharacter->GetAI()->Enemy();
+		else { int targetID = pCharacter->pScriptData->m_pTargetFinder->GetTarget(); pEnemy = TGO::GetObject(targetID, false); }
+		if (!pEnemy) return 0;
+		if (pEnemy == TGO::GetPlayer())
+			return 1;
+
+		return 0;
 	}
+
 	else if (!StrICmp(dCondition[0], "IDLING"))
 	{
-		if (dCondition.Length() != 1)
-			return -1;
-		ICharacter* pCharacter = rtti_cast<ICharacter>(pObject);
-		if (!pCharacter)
-			return 0;
-		return pCharacter->DLG.m_lastCategory.IsSet(_sqcat_idle);
+		if (dCondition.Length() != 1) return -1;
+		ICharacter* pCharacter = rtti_cast<ICharacter>(pObject); if (!pCharacter) return 0;
+
+		if (pCharacter->pState->IsCurCategory(_sqcat_idle))
+			return 1;
+
+		return 0;
 	}
+
 	else if (!StrICmp(dCondition[0], "SAFE"))
 	{
-		if (dCondition.Length() != 1)
-			return -1;
-		ICharacter* pCharacter = rtti_cast<ICharacter>(pObject);
-		if (!pCharacter)
-			return 0;
-		return pCharacter->GetAI()->GetWorkingMemory()->FindFactCharacterEnemy(pCharacter->GetAI()) == 0;
+		if (dCondition.Length() != 1) return -1;
+		ICharacter* pCharacter = rtti_cast<ICharacter>(pObject); if (!pCharacter) return 0;
+
+		if (!pCharacter->GetAI()->GetWorkingMemory()->FindFactCharacterEnemy(pCharacter->GetAI()))
+		{
+			return 1;
+		}
+
+		return 0;
 	}
+
 	else if (!StrICmp(dCondition[0], "PLAYERIS"))
 	{
-		if (dCondition.Length() != 2)
-			return -1;
+		if (dCondition.Length() != 2) return -1;
 		ICharacter* pPlayer = static_cast<ICharacter*>(TGO::GetPlayer());
-		char* name = const_cast<char*>(dCondition[1]);
-		if (pPlayer && IsObjectTypeOf(pPlayer, name))
+		char* pName = const_cast<char*>(dCondition[1]);
+		if (pPlayer)
+		{
+			if (IsObjectTypeOf(pPlayer, pName))
+				return 1;
+		}
+		if (pPlayer->IsMatchForDialogName(pName))
 			return 1;
-		if (pPlayer->IsMatchForDialogName(name))
-			return 1;
+
 		return 0;
 	}
 	return 0;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
