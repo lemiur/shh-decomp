@@ -35,7 +35,7 @@ static PFUNCTION_TABLE_ACCESS_ROUTINE s_symFunctionTableAccess;
 static PGET_MODULE_BASE_ROUTINE s_symGetModuleBase;
 static BOOL (WINAPI* s_symGetSymFromAddr)(HANDLE, DWORD, PDWORD, PIMAGEHLP_SYMBOL);
 static BOOL (WINAPI* s_symInitialize)(HANDLE, PCSTR, BOOL);
-
+static char s_callStack[4096];
 long GetDllModuleIndex(char* moduleName);
 long GetFuncIndex(unsigned int section, unsigned int offset, unsigned int dllIndex);
 long GetFuncIndex(unsigned long address);
@@ -408,69 +408,69 @@ BOOL GetLogicalAddress(void* address, char* moduleName, DWORD length, DWORD& sec
 	return FALSE;
 }
 
-void ImagehlpStackWalk(CONTEXT* context) // STUB: SHH 0x10c0ece0 // The symbolic and map-file fallback branches of the stack walk are incomplete.
+void ImagehlpStackWalk(CONTEXT* context) // FUNCTION: SHH 0x10c0ece0 // Follows the ImagehlpStackWalk of Matt Pietrek's MSJEXHND sample (MSJ, April 1997).
 {
 	if (!InitImagehlpFunctions())
 		return;
 
-	STACKFRAME frame;
-	memset(&frame, 0, sizeof(frame));
-	frame.AddrPC.Offset = context->Eip;
-	frame.AddrPC.Mode = AddrModeFlat;
-	frame.AddrFrame.Offset = context->Ebp;
-	frame.AddrFrame.Mode = AddrModeFlat;
-	frame.AddrStack.Offset = context->Esp;
-	frame.AddrStack.Mode = AddrModeFlat;
+	STACKFRAME sf;
+	memset(&sf, 0, sizeof(sf));
+	sf.AddrPC.Offset = context->Eip;
+	sf.AddrPC.Mode = AddrModeFlat;
+	sf.AddrStack.Offset = context->Esp;
+	sf.AddrStack.Mode = AddrModeFlat;
+	sf.AddrFrame.Offset = context->Ebp;
+	sf.AddrFrame.Mode = AddrModeFlat;
 
-	Log("---------------------------------------------------------");
-	Log("IMAGE HELP STACK");
-	Log("---------------------------------------------------------");
+	strcat(s_callStack, "\nIMAGE HELP STACK:\n");
+	Log(TErrorString("---------------------------------------------------------"));
+	Log(TErrorString("IMAGE HELP STACK"));
+	Log(TErrorString("---------------------------------------------------------"));
 
-	while (s_stackWalk(IMAGE_FILE_MACHINE_I386, GetCurrentProcess(), GetCurrentThread(), &frame, context,
-		0, s_symFunctionTableAccess, s_symGetModuleBase, 0) && frame.AddrFrame.Offset)
+	int nFrames = 0;
+	while (true)
 	{
-		char symbolBuffer[sizeof(IMAGEHLP_SYMBOL) + 256];
-		PIMAGEHLP_SYMBOL symbol = reinterpret_cast<PIMAGEHLP_SYMBOL>(symbolBuffer);
-		symbol->SizeOfStruct = sizeof(IMAGEHLP_SYMBOL);
-		symbol->MaxNameLength = 256;
-		DWORD displacement;
-		if (s_symGetSymFromAddr(GetCurrentProcess(), frame.AddrPC.Offset, &displacement, symbol))
+		if (!s_stackWalk(IMAGE_FILE_MACHINE_I386, GetCurrentProcess(), GetCurrentThread(), &sf, context,
+			0, s_symFunctionTableAccess, s_symGetModuleBase, 0))
+			break;
+
+		if (sf.AddrFrame.Offset == 0)
+			break;
+
+		BYTE symbolBuffer[sizeof(IMAGEHLP_SYMBOL) + 512];
+		PIMAGEHLP_SYMBOL pSymbol = reinterpret_cast<PIMAGEHLP_SYMBOL>(symbolBuffer);
+		pSymbol->SizeOfStruct = sizeof(symbolBuffer);
+		pSymbol->MaxNameLength = 512;
+
+		DWORD symDisplacement = 0;
+		if (s_symGetSymFromAddr(GetCurrentProcess(), sf.AddrPC.Offset, &symDisplacement, pSymbol))
 		{
-			Log(TErrorString("%hs+%X", symbol->Name, displacement));
+			Log(TErrorString("%hs+%X", pSymbol->Name, symDisplacement));
+			strcat(s_callStack, TString("%hs+%X\n", pSymbol->Name, symDisplacement).GetBufPtr());
 		}
 		else
 		{
-			char moduleName[MAX_PATH];
-			memset(moduleName, 0, sizeof(moduleName));
-			DWORD section, offset;
-			GetLogicalAddress(reinterpret_cast<void*>(frame.AddrPC.Offset), moduleName, sizeof(moduleName), section, offset);
-			long moduleIndex = GetDllModuleIndex(moduleName);
-			long functionIndex = GetFuncIndex(section, offset, moduleIndex);
-			if (functionIndex >= 0)
+			char szModule[MAX_PATH] = "";
+			DWORD section = 0, offset = 0;
+			GetLogicalAddress(reinterpret_cast<void*>(sf.AddrPC.Offset), szModule, sizeof(szModule), section, offset);
+			long functionIndex = GetFuncIndex(section, offset, GetDllModuleIndex(szModule));
+			if (functionIndex != -1)
 			{
-				TString function = LogFunctionName(TString(MapFileFunctions[functionIndex].Name));
-				Log(TString("%04X:%08X %s [%s]", section, offset, *function, moduleName));
+				TString line("%04X:%08X %s [%s]", section, offset, szModule, *LogFunctionName(MapFileFunctions[functionIndex].Name));
+				Log(line);
+				line += "\n";
+				strcat(s_callStack, *line);
 			}
 			else
 			{
-				Log(TErrorString("%04X:%08X %s", section, offset, moduleName));
+				Log(TErrorString("%04X:%08X %s", section, offset, szModule));
+				strcat(s_callStack, TString("%04X:%08X %s\n", section, offset, szModule).GetBufPtr());
 			}
 		}
 	}
-	Log("---------------------------------------------------------");
+	Log(TErrorString("---------------------------------------------------------"));
 	s_symCleanup(GetCurrentProcess());
 }
-
-
-
-
-
-
-
-
-
-
-
 
 
 
