@@ -6737,415 +6737,415 @@ void IInteractiveMesh::Prop_Serialize() // FUNCTION: SHH 0x103a6cb0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "CharacterInventory.h"
+
+bool IInteractiveMesh::IsRequirementsSatisfied() // STUB: SHH 0x103a9760 // instructions equal; frame 0x450 vs 0x44c: ours reserves an unused slot between the Contains and IsObjectTriggerActivateReady At temps of the required-item specific loop
+{
+	m_bShouldAttempt = true;
+	m_bHasRequiredItems = true;
+	m_bHasHeldRequirement = true;
+	if (m_dpRequirements.IsEmpty())
+		return true;
+	if (!m_characterID)
+		return false;
+	ICharacter* pCharacter = (ICharacter*)TGO::GetObject(m_characterID, false);
+	if (!pCharacter)
+		return false;
+
+	for (int i = m_dpRequirements.Length() - 1; i > -1; --i)
+	{
+		TInteractiveRequirements& req = *m_dpRequirements[i];
+		if ((req.m_idsStateName == TIDStringLiteral("Any") || req.m_idsStateName == m_idsState) &&
+			(req.m_idsAttachmentName == TIDStringLiteral("Any") || m_pInteractiveAttachment->m_dAttachmentName.Contains(req.m_idsAttachmentName)))
+		{
+			TInteractiveRequiredItem& held = req.m_heldItem;
+			if (!held.m_dpSpecificItem.IsEmpty() || !held.m_dItemType.IsEmpty() || !held.m_dWeaponName.IsEmpty())
+			{
+				for (int j = held.m_dpSpecificItem.Length() - 1; j > -1; --j)
+				{
+					if (!held.m_dpSpecificItem[j])
+						held.m_dpSpecificItem.Remove(j);
+				}
+				for (int j = held.m_dItemType.Length() - 1; j > -1; --j)
+				{
+					if (TTypeInfoPrim() == held.m_dItemType[j])
+						held.m_dItemType.Remove(j);
+				}
+				for (int j = held.m_dWeaponName.Length() - 1; j > -1; --j)
+				{
+					if (held.m_dWeaponName[j].IsEmpty())
+						held.m_dWeaponName.Remove(j);
+				}
+				if (!held.m_dpSpecificItem.IsEmpty() || !held.m_dItemType.IsEmpty() || !held.m_dWeaponName.IsEmpty())
+					m_bHasHeldRequirement = false;
+			}
+
+			for (int j = req.m_requiredInventoryItems.Length() - 1; j > -1; --j)
+			{
+				TInteractiveRequiredItem& item = req.m_requiredInventoryItems[j];
+				if (!item.m_dpSpecificItem.IsEmpty() || !item.m_dItemType.IsEmpty() || !item.m_dWeaponName.IsEmpty())
+				{
+					for (int k = item.m_dpSpecificItem.Length() - 1; k > -1; --k)
+					{
+						if (!item.m_dpSpecificItem[k])
+							item.m_dpSpecificItem.Remove(k);
+					}
+					for (int k = item.m_dItemType.Length() - 1; k > -1; --k)
+					{
+						if (TTypeInfoPrim() == item.m_dItemType[k])
+							item.m_dItemType.Remove(k);
+					}
+					for (int k = item.m_dWeaponName.Length() - 1; k > -1; --k)
+					{
+						if (item.m_dWeaponName[k].IsEmpty())
+							item.m_dWeaponName.Remove(j); // R36: the original removes by the outer index j
+					}
+					if (!item.m_dpSpecificItem.IsEmpty() || !item.m_dItemType.IsEmpty() || !item.m_dWeaponName.IsEmpty())
+						m_bHasRequiredItems = false;
+				}
+				if (item.m_dpSpecificItem.IsEmpty() && item.m_dItemType.IsEmpty() && item.m_dWeaponName.IsEmpty())
+					req.m_requiredInventoryItems.Remove(j);
+			}
+
+			if (held.m_dpSpecificItem.IsEmpty() && held.m_dItemType.IsEmpty() && held.m_dWeaponName.IsEmpty() && req.m_requiredInventoryItems.IsEmpty())
+				m_dpRequirements.Remove(i);
+		}
+		else
+			m_dpRequirements.Remove(i);
+	}
+
+	if (m_bHasHeldRequirement && m_bHasRequiredItems)
+		return true;
+
+	for (unsigned int i = 0, numi = m_dpRequirements.Length(); i < numi; ++i)
+	{
+		TInteractiveRequirements& req = *m_dpRequirements[i];
+		if ((req.m_idsStateName == TIDStringLiteral("Any") || req.m_idsStateName == m_idsState) &&
+			(req.m_idsAttachmentName == TIDStringLiteral("Any") || m_pInteractiveAttachment->m_dAttachmentName.Contains(req.m_idsAttachmentName)))
+		{
+			const TArray<IPickup*>& dItems = pCharacter->Inventory()->Items();
+			m_heldItemID = -1;
+			if (!m_bHasRequiredItems)
+			{
+				bool bHasAllItems = true;
+				for (unsigned int j = 0, numj = req.m_requiredInventoryItems.Length(); j < numj; ++j)
+				{
+					TInteractiveRequiredItem& item = req.m_requiredInventoryItems[j];
+					if (!item.m_dpSpecificItem.IsEmpty())
+					{
+						for (unsigned int k = 0, numk = item.m_dpSpecificItem.Length(); k < numk; ++k)
+						{
+							if (dItems.Contains(item.m_dpSpecificItem[k]))
+							{
+								if (item.m_bCheckIfReady)
+								{
+									if (item.m_dpSpecificItem[k]->IsObjectTriggerActivateReady())
+										continue;
+									else
+									{
+										bHasAllItems = false;
+										if (item.m_bRequiredForAttempt)
+										{
+											m_bShouldAttempt = false;
+											return false;
+										}
+										break;
+									}
+								}
+							}
+							else
+							{
+								if (item.m_bRequiredForAttempt)
+								{
+									m_bShouldAttempt = false;
+									return false;
+								}
+								else
+									bHasAllItems = false;
+							}
+						}
+					}
+					else if (!item.m_dItemType.IsEmpty())
+					{
+						for (unsigned int k = 0, numk = item.m_dItemType.Length(); k < numk; ++k)
+						{
+							bool bFound = false;
+							for (unsigned int m = 0, numm = dItems.Length(); m < numm; ++m)
+							{
+								if (dItems[m]->IsTypeOf(item.m_dItemType[k]))
+								{
+									bFound = true;
+									if (item.m_bCheckIfReady)
+									{
+										if (dItems[m]->IsObjectTriggerActivateReady())
+											continue;
+										else
+										{
+											bHasAllItems = false;
+											if (item.m_bRequiredForAttempt)
+											{
+												m_bShouldAttempt = false;
+												return false;
+											}
+											break;
+										}
+									}
+								}
+							}
+							if (!bFound && item.m_bRequiredForAttempt)
+							{
+								m_bShouldAttempt = false;
+								return false;
+							}
+							else if (!bFound)
+								bHasAllItems = false;
+						}
+					}
+					else if (!item.m_dWeaponName.IsEmpty())
+					{
+						for (unsigned int k = 0, numk = item.m_dWeaponName.Length(); k < numk; ++k)
+						{
+							bool bFound = false;
+							for (unsigned int m = 0, numm = dItems.Length(); m < numm; ++m)
+							{
+								IWeapon* pWeapon = rtti_cast<IWeapon>(dItems[m]);
+								if (pWeapon)
+								{
+									IWeapon* pUpgrade = rtti_cast<IWeapon>(pWeapon->m_pUpgrade);
+									IWeapon* pMatch = NULL;
+									if (pWeapon->m_name == item.m_dWeaponName[k])
+										pMatch = pWeapon;
+									else if (pUpgrade && pUpgrade->m_name == item.m_dWeaponName[k])
+										pMatch = pUpgrade;
+									if (pMatch)
+									{
+										bFound = true;
+										if (item.m_bCheckIfReady)
+										{
+											if (pMatch->IsObjectTriggerActivateReady())
+												continue;
+											else
+											{
+												bHasAllItems = false;
+												if (item.m_bRequiredForAttempt)
+												{
+													m_bShouldAttempt = false;
+													return false;
+												}
+												break;
+											}
+										}
+									}
+								}
+							}
+							if (!bFound && item.m_bRequiredForAttempt)
+							{
+								m_bShouldAttempt = false;
+								return false;
+							}
+							else if (!bFound)
+								bHasAllItems = false;
+						}
+					}
+				}
+				if (bHasAllItems)
+					m_bHasRequiredItems = true;
+			}
+			if (!m_bHasRequiredItems)
+				return false;
+
+			IPickup* pHeldItem = pCharacter->Inventory()->HeldItem();
+			if (!m_bHasHeldRequirement && pHeldItem)
+			{
+				if (!req.m_heldItem.m_dpSpecificItem.IsEmpty())
+				{
+					for (unsigned int k = 0, numk = req.m_heldItem.m_dpSpecificItem.Length(); !m_bHasHeldRequirement && k < numk; ++k)
+					{
+						if (req.m_heldItem.m_dpSpecificItem[k] == pHeldItem)
+						{
+							m_heldItemID = pHeldItem->GetPickupID();
+							if (req.m_heldItem.m_bCheckIfReady)
+							{
+								if (pHeldItem->IsObjectTriggerActivateReady())
+									m_bHasHeldRequirement = true;
+							}
+							else
+								m_bHasHeldRequirement = true;
+						}
+					}
+					if (!m_bHasHeldRequirement && req.m_heldItem.m_bRequiredForAttempt && !req.m_bAutoEquipNeededItem)
+					{
+						m_bShouldAttempt = false;
+						return false;
+					}
+				}
+				else if (!req.m_heldItem.m_dItemType.IsEmpty())
+				{
+					for (unsigned int k = 0, numk = req.m_heldItem.m_dItemType.Length(); !m_bHasHeldRequirement && k < numk; ++k)
+					{
+						if (pHeldItem->IsTypeOf(req.m_heldItem.m_dItemType[k]))
+						{
+							m_heldItemID = pHeldItem->GetPickupID();
+							if (req.m_heldItem.m_bCheckIfReady)
+							{
+								if (pHeldItem->IsObjectTriggerActivateReady())
+									m_bHasHeldRequirement = true;
+							}
+							else
+								m_bHasHeldRequirement = true;
+						}
+					}
+					if (!m_bHasHeldRequirement && req.m_heldItem.m_bRequiredForAttempt && !req.m_bAutoEquipNeededItem)
+					{
+						m_bShouldAttempt = false;
+						return false;
+					}
+				}
+				else if (!req.m_heldItem.m_dWeaponName.IsEmpty())
+				{
+					IWeapon* pWeapon = rtti_cast<IWeapon>(pHeldItem);
+					for (unsigned int k = 0, numk = req.m_heldItem.m_dWeaponName.Length(); pWeapon && !m_bHasHeldRequirement && k < numk; ++k)
+					{
+						IWeapon* pUpgrade = rtti_cast<IWeapon>(pWeapon->m_pUpgrade);
+						IWeapon* pMatch = NULL;
+						if (pWeapon->m_name == req.m_heldItem.m_dWeaponName[k])
+							pMatch = pWeapon;
+						else if (pUpgrade && pUpgrade->m_name == req.m_heldItem.m_dWeaponName[k])
+							pMatch = pUpgrade;
+						if (pMatch)
+						{
+							m_heldItemID = pWeapon->GetPickupID();
+							if (req.m_heldItem.m_bCheckIfReady)
+							{
+								if (pMatch->IsObjectTriggerActivateReady())
+									m_bHasHeldRequirement = true;
+							}
+							else
+								m_bHasHeldRequirement = true;
+						}
+					}
+					if (!m_bHasHeldRequirement && req.m_heldItem.m_bRequiredForAttempt && !req.m_bAutoEquipNeededItem)
+					{
+						m_bShouldAttempt = false;
+						return false;
+					}
+				}
+			}
+			if (m_bHasHeldRequirement && m_bHasRequiredItems)
+				return true;
+
+			if (!m_bHasHeldRequirement && req.m_bAutoEquipNeededItem)
+			{
+				if (!req.m_heldItem.m_dpSpecificItem.IsEmpty())
+				{
+					for (unsigned int k = 0, numk = req.m_heldItem.m_dpSpecificItem.Length(); !m_bHasHeldRequirement && k < numk; ++k)
+					{
+						if (dItems.Contains(req.m_heldItem.m_dpSpecificItem[k]))
+						{
+							m_heldItemID = req.m_heldItem.m_dpSpecificItem[k]->GetPickupID();
+							if (pHeldItem)
+								m_lastHeldItemID = pHeldItem->GetPickupID();
+							else
+								m_lastHeldItemID = 0;
+							if (req.m_heldItem.m_bCheckIfReady)
+							{
+								if (req.m_heldItem.m_dpSpecificItem[k]->IsObjectTriggerActivateReady())
+									m_bHasHeldRequirement = true;
+							}
+							else
+								m_bHasHeldRequirement = true;
+						}
+					}
+					if (!m_bHasHeldRequirement && req.m_heldItem.m_bRequiredForAttempt)
+					{
+						m_bShouldAttempt = false;
+						return false;
+					}
+				}
+				else if (!req.m_heldItem.m_dItemType.IsEmpty())
+				{
+					for (unsigned int k = 0, numk = req.m_heldItem.m_dItemType.Length(); !m_bHasHeldRequirement && k < numk; ++k)
+					{
+						bool bFound = false;
+						IPickup* pPickup = NULL;
+						for (unsigned int m = 0, numm = dItems.Length(); !bFound && m < numm; ++i) // R36: the original steps i, not m
+						{
+							pPickup = dItems[m];
+							if (pPickup->IsTypeOf(req.m_heldItem.m_dItemType[k]))
+								bFound = true;
+						}
+						if (bFound)
+						{
+							m_heldItemID = pPickup->GetPickupID();
+							if (pHeldItem)
+								m_lastHeldItemID = pHeldItem->GetPickupID();
+							else
+								m_lastHeldItemID = 0;
+							if (req.m_heldItem.m_bCheckIfReady)
+							{
+								if (dItems[i]->IsObjectTriggerActivateReady())
+									m_bHasHeldRequirement = true;
+							}
+							else
+								m_bHasHeldRequirement = true;
+						}
+						if (!m_bHasHeldRequirement && req.m_heldItem.m_bRequiredForAttempt)
+						{
+							m_bShouldAttempt = false;
+							return false;
+						}
+					}
+				}
+				else if (!req.m_heldItem.m_dWeaponName.IsEmpty())
+				{
+					for (unsigned int k = 0, numk = req.m_heldItem.m_dWeaponName.Length(); !m_bHasHeldRequirement && k < numk; ++k)
+					{
+						bool bFound = false;
+						IWeapon* pMatch = NULL;
+						for (unsigned int m = 0, numm = dItems.Length(); !bFound && m < numm; ++m)
+						{
+							IWeapon* pWeapon = rtti_cast<IWeapon>(dItems[m]);
+							if (pWeapon)
+							{
+								IWeapon* pUpgrade = rtti_cast<IWeapon>(pWeapon->m_pUpgrade);
+								if (pWeapon->m_name == req.m_heldItem.m_dWeaponName[k])
+									pMatch = pWeapon;
+								else if (pUpgrade && pUpgrade->m_name == req.m_heldItem.m_dWeaponName[k])
+									pMatch = pUpgrade;
+								if (pMatch)
+									bFound = true;
+							}
+						}
+						if (bFound)
+						{
+							m_heldItemID = pMatch->GetPickupID();
+							if (pHeldItem)
+								m_lastHeldItemID = pHeldItem->GetPickupID();
+							else
+								m_lastHeldItemID = 0;
+							if (req.m_heldItem.m_bCheckIfReady)
+							{
+								if (pMatch->IsObjectTriggerActivateReady())
+									m_bHasHeldRequirement = true;
+							}
+							else
+								m_bHasHeldRequirement = true;
+						}
+						if (!m_bHasHeldRequirement && req.m_heldItem.m_bRequiredForAttempt)
+						{
+							m_bShouldAttempt = false;
+							return false;
+						}
+					}
+				}
+			}
+		}
+	}
+
+	if (m_bHasHeldRequirement && m_bHasRequiredItems)
+		return true;
+	return false;
+}
 
 
 
@@ -11026,7 +11026,7 @@ void IInteractiveMesh::FinishSuccess() // FUNCTION: SHH 0x103beee0
 			SendTrigger(m_pNextIMS, false);
 	}
 }
-#include "CharacterInventory.h"
+
 
 
 
