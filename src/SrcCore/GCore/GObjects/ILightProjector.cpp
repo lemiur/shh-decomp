@@ -112,7 +112,7 @@ void ILightProjector::Texture_Precache() // FUNCTION: SHH 0x104ad880
 	UpdateLightFromProps();
 }
 
-void ILightProjector::UpdateLightFromProps() // STUB: SHH 0x104ad8a0
+void ILightProjector::UpdateLightFromProps() // FUNCTION: SHH 0x104ad8a0
 {
 	m_pLight->SetAttenuationType((TRndLightAttenuationType)m_aProjProps.m_nAttenuation, 1.0f);
 	m_pLight->SetColor(m_aProjProps.m_rgbColor);
@@ -136,10 +136,10 @@ void ILightProjector::UpdateLightFromProps() // STUB: SHH 0x104ad8a0
 
 	if (!m_aProjProps.m_pAttachedTo || m_aProjProps.m_pAttachedTo->Disabled() || m_aProjProps.m_pAttachedTo->Ghosted())
 	{
-		TVector orig;
-		orig.Set(Mtx_GetWorld() * m_aProjProps.m_offset);
-		TVector target;
-		target.Set(Mtx_GetWorld() * (m_aProjProps.m_offset + TVector(0.0f, -100.0f, 0.0f)));
+		TVector orig = Mtx_GetWorld() * m_aProjProps.m_offset;
+
+		TVector target = Mtx_GetWorld() * (m_aProjProps.m_offset + TVector(0.0f, -100.0f, 0.0f));
+
 		m_pLight->SetLookAtMatrix(orig, target);
 	}
 	else if (!m_aProjProps.m_attachmentPointName.IsEmpty())
@@ -179,7 +179,7 @@ void ILightProjector::SetProperties(TLightProjector* pProps) // FUNCTION: SHH 0x
 	m_aProjProps = *pProps;
 }
 
-void ILightProjector::RenderSetup(const TGTickParams& params) // STUB: SHH 0x104ae480 // SetColor flicker expr evaluates Rand first in ours vs spilling range and 1-range in retail.
+void ILightProjector::RenderSetup(const TGTickParams& params) // STUB: SHH 0x104ae480 // Retail evaluates range and 1-range (spilled) before TGO::Rand; ours calls Rand first. As a plain float statement `(range) + (1.0f - range) * Rand` gives retail's order, but inside the inline SetColor argument every spelling tried hoists the call.
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "ProjectorLight");
 	if (!m_bDisabled)
