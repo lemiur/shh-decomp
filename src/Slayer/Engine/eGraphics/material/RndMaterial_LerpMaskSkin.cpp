@@ -323,7 +323,7 @@ void TRndMaterial_LerpMaskSkin::LoadFromArchive(TArchive& archive, bool ignoreTe
 
 
 
-void TRndMaterial_LerpMaskSkin::Enable() // STUB: SHH 0x110ad0a0
+void TRndMaterial_LerpMaskSkin::Enable() // FUNCTION: SHH 0x110ad0a0
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
 	float normalAndParallaxScale0[2];

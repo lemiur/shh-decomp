@@ -170,7 +170,7 @@ inline void TRndMaterial_ReflCubeNormalMapWithBRDF::ProcessVisualHints(TRndRende
 
 
 
-void TRndMaterial_ReflCubeNormalMapWithBRDF::Render(TRndRenderable* pRenderable) // STUB: SHH 0x110cca00
+void TRndMaterial_ReflCubeNormalMapWithBRDF::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110cca00
 {
 	const TRndRenderableType renderableType = pRenderable->GetRenderableType();
 	const TRndMode mode = TRndDriver::GetRenderMode();

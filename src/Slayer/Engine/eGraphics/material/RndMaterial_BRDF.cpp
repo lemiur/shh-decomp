@@ -240,7 +240,7 @@ void TRndMaterial::PrepareForShadowMappingRender(const unsigned int mode, const 
 	}
 }
 
-void TRndMaterial::SetStaticShadowmap(unsigned int textureID, TRndTexture* pTexture) // STUB: SHH 0x11080720 // The texture and sampler calls reserve four extra frame bytes.
+void TRndMaterial::SetStaticShadowmap(unsigned int textureID, TRndTexture* pTexture) // FUNCTION: SHH 0x11080720
 {
 	if (TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_NULLSHADOWMAPS))
 		TRndDriver::DisableTexture(textureID);

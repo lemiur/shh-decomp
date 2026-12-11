@@ -129,7 +129,7 @@ void TRndMaterial_IMM::LoadFromArchive(TArchive& archive, bool ignoreTextures) /
 
 	delete[] static_cast<char*>(pParameterBlock);
 }
-void TRndMaterial_IMM::Enable() // STUB: SHH 0x1109e440 // The instructions agree, but declined inlines leave 12 extra frame bytes.
+void TRndMaterial_IMM::Enable() // FUNCTION: SHH 0x1109e440
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
 

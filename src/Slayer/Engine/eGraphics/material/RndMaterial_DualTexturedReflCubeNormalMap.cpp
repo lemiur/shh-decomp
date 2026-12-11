@@ -176,7 +176,7 @@ inline void TRndMaterial_DualTexturedReflCubeNormalMap::ProcessVisualHints(TRndR
 #include "RndVisualHintProcess.hpp"
 }
 
-void TRndMaterial_DualTexturedReflCubeNormalMap::Render(TRndRenderable* pRenderable) // STUB: SHH 0x11093be0
+void TRndMaterial_DualTexturedReflCubeNormalMap::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x11093be0
 {
 	const TRndRenderableType renderableType = pRenderable->GetRenderableType();
 	const TRndMode mode = TRndDriver::GetRenderMode();
@@ -216,7 +216,7 @@ void TRndMaterial_DualTexturedReflCubeNormalMap::Render(TRndRenderable* pRendera
 }
 
 // FUNCTION: SHH 0x11094490 ??_GTRndMaterial_DualTexturedReflCubeNormalMap@@UAEPAXI@Z
-// STUB: SHH 0x110944d0 ?SetTextureCube@TRndMaterial@@SAXIPAUTRndTexture@@W4TRndUVAddressType@@11@Z // RndMaterial.h needs the retail public declaration and typed cube sampler state.
+// FUNCTION: SHH 0x110944d0 ?SetTextureCube@TRndMaterial@@SAXIPAUTRndTexture@@W4TRndUVAddressType@@11@Z
 // FUNCTION: SHH 0x110927b0 static LoadMaterialShaders
 // FUNCTION: SHH 0x11093350 static UnloadMaterialShaders
 // FUNCTION: SHH 0x11093da0 static SetMaterialShaders

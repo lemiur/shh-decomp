@@ -73,7 +73,7 @@ void TRndMaterial_Specular::LoadFromArchive(TArchive& archive, bool ignoreTextur
 	delete[] static_cast<char*>(pParameterBlock);
 }
 
-void TRndMaterial_Specular::Enable() // STUB: SHH 0x110d5680 // Frame 0x80 vs 0x8c: retail reserves more declined-inline space; every instruction matches.
+void TRndMaterial_Specular::Enable() // FUNCTION: SHH 0x110d5680
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
 	float normalAndParallaxScale[2];

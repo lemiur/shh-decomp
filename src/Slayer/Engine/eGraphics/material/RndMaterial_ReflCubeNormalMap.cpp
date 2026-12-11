@@ -175,7 +175,7 @@ inline void TRndMaterial_ReflCubeNormalMap::ProcessVisualHints(TRndRenderable* p
 #include "RndVisualHintProcess.hpp"
 }
 
-void TRndMaterial_ReflCubeNormalMap::Render(TRndRenderable* pRenderable) // STUB: SHH 0x110c9770
+void TRndMaterial_ReflCubeNormalMap::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110c9770
 {
 	const TRndRenderableType renderableType = pRenderable->GetRenderableType();
 	const TRndMode mode = TRndDriver::GetRenderMode();

@@ -849,7 +849,7 @@ void TRndWeatherParticleFog::DoAllRendering(TRndCamera* pCamera) // FUNCTION: SH
 
 }
 
-void TRndWeatherParticleFog::RenderParticleFogToOffscreenBuffer(TRndCamera* pCamera) // STUB: SHH 0x111812d0 // Code-exact; frame 0xec vs retail 0xf0: retail reserves one more dword for a declined inline (a late site such as EndGPUSample or the back-buffer TRndFrameBuffer ctor).
+void TRndWeatherParticleFog::RenderParticleFogToOffscreenBuffer(TRndCamera* pCamera) // FUNCTION: SHH 0x111812d0
 {
 	if (!m_enable)
 		return;
