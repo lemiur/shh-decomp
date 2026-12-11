@@ -7753,9 +7753,9 @@ void IInteractiveMesh::SetNullInteraction(ICharacter* pCharacter) // FUNCTION: S
 
 
 
-
+#include "PC/StdMathMatrix_pc.hpp"
 #include "StdMathLineSeg.h"
-void IInteractiveMesh::CalculateAlignmentMatrix(TIDString& AlignmentMode) // STUB: SHH 0x103ae3e0 // Needs inline TVector::operator*=(float) in StdMathVector.h (fi 0x1007f040)
+void IInteractiveMesh::CalculateAlignmentMatrix(TIDString& AlignmentMode) // FUNCTION: SHH 0x103ae3e0
 {
 	ICharacter* pCharacter = static_cast<ICharacter*>(TGO::GetObject(m_characterID, false));
 	if (!pCharacter)

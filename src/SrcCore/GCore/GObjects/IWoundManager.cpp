@@ -45,7 +45,7 @@ static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 #include "../../../Slayer/Engine/eGraphics/material/RndTextureProcedureList.h"
 #include "../../../Slayer/Engine/eGraphics/material/RndTextureProcedureManager.h"
 #include "Geometry/RndIMM.h"
-
+#include "PC/StdMathMatrix_pc.hpp"
 
 
 
@@ -1305,7 +1305,7 @@ IWoundManager::TInstance::~TInstance() // FUNCTION: SHH 0x102c4760
 	Kill();
 }
 
-bool IWoundManager::TInstance::Init(ICharacter* pChar, TWoundXML::TBase* pBase, const TMatrix4& matWorldImpact, short boneIndex) // STUB: SHH 0x102c47c0 // Needs TVector::NEG_UNITY and retail matrix and vector inline boundaries.
+bool IWoundManager::TInstance::Init(ICharacter* pChar, TWoundXML::TBase* pBase, const TMatrix4& matWorldImpact, short boneIndex) // STUB: SHH 0x102c47c0 // Matches once TVector declares NEG_UNITX/NEG_UNITY/NEG_UNITZ (StdMathVector.h) and the "Down" orientation assigns TVector::NEG_UNITY.
 {
 	if (!pChar || !pBase)
 		return false;
@@ -1457,10 +1457,10 @@ bool IWoundManager::TInstance::Init(ICharacter* pChar, TWoundXML::TBase* pBase, 
 		dir.Normalize();
 		m_matWorldImpact.rl = pos + dir * pBase->m_overrideDistanceFromCapsuleCenter;
 		TVector toBone = matBone.rl - m_matWorldImpact.rl;
-		for (unsigned int i = 0; i < 4; ++i)
+		for (unsigned int i = 0; i < 4 && toBone.LengthSquared() > 100.0; ++i)
 		{
-			if (!(toBone.LengthSquared() > 100.0))
-				break;
+
+
 			float len = toBone.Normalize();
 			toBone = toBone * (len * 0.5);
 			m_matWorldImpact.rl += toBone;
@@ -1602,7 +1602,7 @@ bool IWoundManager::TChunkInstance::Init(ICharacter* pChar, TIDString idsChunkNa
 	return true;
 }
 
-void IWoundManager::TChunkInstance::Tick(float elapsed) // STUB: SHH 0x102c82c0
+void IWoundManager::TChunkInstance::Tick(float elapsed) // STUB: SHH 0x102c82c0 // Matches once StdMathMatrix_pc.hpp has the inline five-argument Matrix3Transform (stdmathmatrix_x360.hpp:193) and the linear velocity uses it.
 {
 	TInstance::Tick(elapsed);
 
@@ -1662,8 +1662,8 @@ void IWoundManager::TChunkInstance::Tick(float elapsed) // STUB: SHH 0x102c82c0
 				m_pXMLChunk->m_randomVelocityVerticalBias != 0.0)
 			{
 				TVector vRandom;
-				vRandom.x = TGO::Rand(2.0f) - 1.0f;
-				vRandom.z = TGO::Rand(2.0f) - 1.0f;
+				vRandom.x = 1.0f - TGO::Rand(2.0f);
+				vRandom.z = 1.0f - TGO::Rand(2.0f);
 				vRandom.y = TGO::Rand(m_pXMLChunk->m_randomVelocityVerticalBias);
 				vRandom.Normalize();
 				vRandom *= m_pXMLChunk->m_randomVelocityHorizontal + (m_pXMLChunk->m_randomVelocityHorizontalDeviation - TGO::Rand(m_pXMLChunk->m_randomVelocityHorizontalDeviation) * 2.0f);
