@@ -2833,7 +2833,7 @@ void TRndPortalAgent::SplitModelsIntoMeshesAndAddToOutputRenderLists(TRndSceneLi
 }
 
 
-void CalcProjectorLOD(TRndProjectorLight* pProjectorLight) // STUB: SHH 0x11117300 // all 972 instructions equal except heightScale[0]/[1]: retail builds each TRndIntFloat in place (movss into the element; [1] through a float temp), ours copies a temporary object
+void CalcProjectorLOD(TRndProjectorLight* pProjectorLight) // STUB: SHH 0x11117300 // All 972 instructions equal except heightScale[0]/[1] on lines 2904 and 2906: retail stores [0] straight into the element and [1] through one float temporary, ours copies a TRndIntFloat temporary for both. X360 line 2906 is also 3 PPC instructions longer than 2904, so the two statements differ in source; writing [0].m_fVal removes the copy but frees /Ob1 budget, and an earlier TVector::operator^ then expands.
 {
 
 	TRndCamera* pCamera = TRndCameraState::GetCurrent();
