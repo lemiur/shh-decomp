@@ -280,7 +280,7 @@ int IAnimCamManager::GetCameraIndex(const char* fileName) // FUNCTION: SHH 0x104
 
 
 
-int IAnimCamManager::Choose(const TAnimatedCameraPotentialPathSet& pathSet) // STUB: SHH 0x10489f50 // retail reserves 4 unused bytes at [ebp-0x1c] (304 vs 308)
+int IAnimCamManager::Choose(const TAnimatedCameraPotentialPathSet& pathSet) // FUNCTION: SHH 0x10489f50
 {
 	if (!ValidHandle(pathSet.GetAnimCamHandle()))
 	{
@@ -289,9 +289,9 @@ int IAnimCamManager::Choose(const TAnimatedCameraPotentialPathSet& pathSet) // S
 	}
 
 	const TAnimatedCameraPotentialPath* pPathsSorted[TAnimatedCameraPotentialPathSet::MAX_POTENTIAL_PATHS];
-	for (int i = 0; i < TAnimatedCameraPotentialPathSet::MAX_POTENTIAL_PATHS; ++i)
+	for (int q = 0; q < TAnimatedCameraPotentialPathSet::MAX_POTENTIAL_PATHS; ++q)
 	{
-		pPathsSorted[i] = (i < pathSet.GetNumPotentialPaths()) ? &pathSet.GetPotentialPathConst(i) : 0;
+		pPathsSorted[q] = (q < pathSet.GetNumPotentialPaths()) ? &pathSet.GetPotentialPathConst(q) : 0;
 	}
 
 	struct TSortPathsList : public TQuickSort<const TAnimatedCameraPotentialPath*>
@@ -307,38 +307,38 @@ int IAnimCamManager::Choose(const TAnimatedCameraPotentialPathSet& pathSet) // S
 	TSortPathsList().Sort(pPathsSorted, 0, TAnimatedCameraPotentialPathSet::MAX_POTENTIAL_PATHS - 1);
 
 
-	int curNdx = 0;
-	while (curNdx < TAnimatedCameraPotentialPathSet::MAX_POTENTIAL_PATHS)
+
+	for (int baseNdx = 0; baseNdx < TAnimatedCameraPotentialPathSet::MAX_POTENTIAL_PATHS;)
 	{
-		int numSamePri = 0;
-		int offset = 0;
+		int numDupes = 0;
+		int probeNdx = 0;
 		bool keepGoing = true;
-		while (keepGoing && (curNdx + offset) < TAnimatedCameraPotentialPathSet::MAX_POTENTIAL_PATHS)
+		while (keepGoing && (baseNdx + probeNdx) < TAnimatedCameraPotentialPathSet::MAX_POTENTIAL_PATHS)
 		{
-			if (!pPathsSorted[curNdx + offset])
+			if (!pPathsSorted[baseNdx + probeNdx])
 				keepGoing = false;
-			else if (pPathsSorted[curNdx]->m_priority == pPathsSorted[curNdx + offset]->m_priority)
-				++numSamePri;
+			else if (pPathsSorted[baseNdx]->m_priority == pPathsSorted[baseNdx + probeNdx]->m_priority)
+				++numDupes;
 			else
 				keepGoing = false;
-			++offset;
+			++probeNdx;
 		}
 
-		if (numSamePri > 1)
+		if (numDupes > 1)
 		{
-			for (int swapNdx = 1; swapNdx < numSamePri; ++swapNdx)
+			for (int dupeNdx = 1; dupeNdx < numDupes; ++dupeNdx)
 			{
-				if (TGO::RandInt(numSamePri) == 0)
+				if (TGO::RandInt(numDupes) == 0)
 				{
-					const TAnimatedCameraPotentialPath* pTemp = pPathsSorted[curNdx];
-					pPathsSorted[curNdx] = pPathsSorted[curNdx + swapNdx];
-					pPathsSorted[curNdx + swapNdx] = pTemp;
+					const TAnimatedCameraPotentialPath* pSwap = pPathsSorted[baseNdx];
+					pPathsSorted[baseNdx] = pPathsSorted[baseNdx + dupeNdx];
+					pPathsSorted[baseNdx + dupeNdx] = pSwap;
 				}
 			}
 		}
 
-		curNdx += numSamePri;
-		if (numSamePri == 0)
+		baseNdx += numDupes;
+		if (numDupes == 0)
 			break;
 	}
 
@@ -356,21 +356,21 @@ int IAnimCamManager::Choose(const TAnimatedCameraPotentialPathSet& pathSet) // S
 
 
 
-
-	int attemptNdx = 0;
-	int startQuad = 0;
-	int endQuad = 0;
-	while (pPathsSorted[attemptNdx])
 	{
-		startQuad = WhatQuadIsAnimCamInAtTime(pathSet.GetAnimCamHandle(), pPathsSorted[attemptNdx]->m_pathNdx, 0.0f);
-		endQuad = WhatQuadIsAnimCamInAtTime(pathSet.GetAnimCamHandle(), pPathsSorted[attemptNdx]->m_pathNdx, GetDuration(pathSet.GetAnimCamHandle()));
-		TConsoleDebugDisplayAnimatedCamera::SetAttempt(attemptNdx, pPathsSorted[attemptNdx]->m_pathNdx, pPathsSorted[attemptNdx]->m_blendInSecs, pPathsSorted[attemptNdx]->m_blendOutSecs, pPathsSorted[attemptNdx]->m_bMoveWhileTweening, pPathsSorted[attemptNdx]->m_interpType, startQuad, endQuad, ANIMCAM_RESULT_NOTATTEMPTED);
-		++attemptNdx;
+		int ndx = 0;
+		int startQuad = 0;
+		int endQuad = 0;
+		while (pPathsSorted[ndx])
+		{
+			startQuad = WhatQuadIsAnimCamInAtTime(pathSet.GetAnimCamHandle(), pPathsSorted[ndx]->m_pathNdx, 0.0f);
+			endQuad = WhatQuadIsAnimCamInAtTime(pathSet.GetAnimCamHandle(), pPathsSorted[ndx]->m_pathNdx, GetDuration(pathSet.GetAnimCamHandle()));
+			TConsoleDebugDisplayAnimatedCamera::SetAttempt(ndx, pPathsSorted[ndx]->m_pathNdx, pPathsSorted[ndx]->m_blendInSecs, pPathsSorted[ndx]->m_blendOutSecs, pPathsSorted[ndx]->m_bMoveWhileTweening, pPathsSorted[ndx]->m_interpType, startQuad, endQuad, ANIMCAM_RESULT_NOTATTEMPTED);
+			++ndx;
+		}
+
+
+		TConsoleDebugDisplayAnimatedCamera::SetNumAttempts(ndx);
 	}
-
-
-
-	TConsoleDebugDisplayAnimatedCamera::SetNumAttempts(attemptNdx);
 	ICharacter* pChar = rtti_cast<ICharacter>(TGO::GetObject(pathSet.GetRelativeToCharacterID(), false));
 
 	if (!pChar)
@@ -378,52 +378,52 @@ int IAnimCamManager::Choose(const TAnimatedCameraPotentialPathSet& pathSet) // S
 
 
 
-	int tryNdx = 0;
-	bool bFound = false;
+	int thisSortedPathNdx = 0;
+	bool gotIt = false;
 	float leastObscuredTime = 999999.0f;
-	int leastObscuredNdx = -1;
-	int retVal = -1;
+	int leastObscuredSortedPathNdx = -1;
+	int chosenPath = -1;
 
 
 
 
-	while (!bFound && pPathsSorted[tryNdx])
+	while (!gotIt && pPathsSorted[thisSortedPathNdx])
 	{
-		const TAnimatedCameraPotentialPath* pCurPath = pPathsSorted[tryNdx];
-		TConsoleDebugDisplayAnimatedCamera::SetCurAttempt(tryNdx);
+		const TAnimatedCameraPotentialPath* pThisPath = pPathsSorted[thisSortedPathNdx];
+		TConsoleDebugDisplayAnimatedCamera::SetCurAttempt(thisSortedPathNdx);
 
-		if (pCurPath->m_pathNdx < GetNumPaths(pathSet.GetAnimCamHandle()))
+		if (pThisPath->m_pathNdx < GetNumPaths(pathSet.GetAnimCamHandle()))
 		{
 
 
 
-			float obscuredTime = GetTotalObscuredTime(pathSet.GetAnimCamHandle(), pCurPath->m_pathNdx, pChar, pathSet.GetObscureCollisionRayLength());
+			float thisPathObscureTime = GetTotalObscuredTime(pathSet.GetAnimCamHandle(), pThisPath->m_pathNdx, pChar, pathSet.GetObscureCollisionRayLength());
 
-			if (obscuredTime < leastObscuredTime)
+			if (thisPathObscureTime < leastObscuredTime)
 			{
-				leastObscuredTime = obscuredTime;
-				leastObscuredNdx = tryNdx;
+				leastObscuredTime = thisPathObscureTime;
+				leastObscuredSortedPathNdx = thisSortedPathNdx;
 			}
 
-			if (!pCurPath->m_checkCollision || obscuredTime < 0.1f)
+			if (!pThisPath->m_checkCollision || thisPathObscureTime < 0.1f)
 			{
 
-				TConsoleDebugDisplayAnimatedCamera::SetAttempt(tryNdx, pCurPath->m_pathNdx, pCurPath->m_blendInSecs, pCurPath->m_blendOutSecs, pCurPath->m_bMoveWhileTweening, pCurPath->m_interpType, -1, -1, ANIMCAM_RESULT_PLAYING);
-				bFound = true;
-				retVal = pCurPath->m_origIndexInPotentialPathSet;
+				TConsoleDebugDisplayAnimatedCamera::SetAttempt(thisSortedPathNdx, pThisPath->m_pathNdx, pThisPath->m_blendInSecs, pThisPath->m_blendOutSecs, pThisPath->m_bMoveWhileTweening, pThisPath->m_interpType, -1, -1, ANIMCAM_RESULT_PLAYING);
+				gotIt = true;
+				chosenPath = pThisPath->m_origIndexInPotentialPathSet;
 				break;
 			}
 			else
 			{
-				TConsoleDebugDisplayAnimatedCamera::SetAttempt(tryNdx, pCurPath->m_pathNdx, pCurPath->m_blendInSecs, pCurPath->m_blendOutSecs, pCurPath->m_bMoveWhileTweening, pCurPath->m_interpType, -1, -1, ANIMCAM_RESULT_COLLIDED);
+				TConsoleDebugDisplayAnimatedCamera::SetAttempt(thisSortedPathNdx, pThisPath->m_pathNdx, pThisPath->m_blendInSecs, pThisPath->m_blendOutSecs, pThisPath->m_bMoveWhileTweening, pThisPath->m_interpType, -1, -1, ANIMCAM_RESULT_COLLIDED);
 			}
 		}
 		else
 		{
 			Warning(WARNING_Scripting, "Out of range path index in animated camera!");
-			TConsoleDebugDisplayAnimatedCamera::SetAttempt(tryNdx, pCurPath->m_pathNdx, pCurPath->m_blendInSecs, pCurPath->m_blendOutSecs, pCurPath->m_bMoveWhileTweening, pCurPath->m_interpType, -1, -1, ANIMCAM_RESULT_OUTOFRANGE);
+			TConsoleDebugDisplayAnimatedCamera::SetAttempt(thisSortedPathNdx, pThisPath->m_pathNdx, pThisPath->m_blendInSecs, pThisPath->m_blendOutSecs, pThisPath->m_bMoveWhileTweening, pThisPath->m_interpType, -1, -1, ANIMCAM_RESULT_OUTOFRANGE);
 		}
-		++tryNdx;
+		++thisSortedPathNdx;
 	}
 
 
@@ -449,11 +449,11 @@ int IAnimCamManager::Choose(const TAnimatedCameraPotentialPathSet& pathSet) // S
 
 
 
-	if (!bFound && pathSet.IsChoosingLeastObscuredOK())
+	if (!gotIt && pathSet.IsChoosingLeastObscuredOK())
 	{
-		if (leastObscuredNdx >= 0)
+		if (leastObscuredSortedPathNdx >= 0)
 		{
-			retVal = pPathsSorted[leastObscuredNdx]->m_origIndexInPotentialPathSet;
+			chosenPath = pPathsSorted[leastObscuredSortedPathNdx]->m_origIndexInPotentialPathSet;
 		}
 		else
 		{
@@ -464,7 +464,7 @@ int IAnimCamManager::Choose(const TAnimatedCameraPotentialPathSet& pathSet) // S
 
 
 
-	return retVal;
+	return chosenPath;
 }
 
 
