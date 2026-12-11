@@ -83,13 +83,13 @@ bool TNMArea::CompressSectorAboveThisOne(unsigned short sectoridx) // FUNCTION: 
 }
 
 
-void TNMArea::CacheFaceBounds() // STUB: SHH 0x1089ced0 // /Ob1 budget: retail expands TBoundBox() at 123 and the copy at 124 (ours calls both); operator[] instead of .At() at any one of 92, 106 or 116 reproduces that, then only a one-register rotation from 161 on remains (code-free statement in the X360 153-160 gap after b1/b2)
+void TNMArea::CacheFaceBounds() // FUNCTION: SHH 0x1089ced0 // MATCH-PENDING: R17, two code-free statements (lines 159-160) at X360 _d lines 153-160 (no code there; owner ruling 2026-12-11)
 {
 	m_AreaBound.Reset();
 	m_fSmallestFaceArea = FLT_MAX;
 	for (unsigned short faceidx = 0; faceidx < m_FaceList.Length(); ++faceidx)
 	{
-		m_FaceList.At(faceidx).CalcBoundBox(m_areaidx);
+		m_FaceList[faceidx].CalcBoundBox(m_areaidx);
 		TBoundBox& Bound = m_FaceList[faceidx].GetBound();
 		m_AreaBound.Add(Bound);
 		float width = Bound.GetXLength();
@@ -103,7 +103,7 @@ void TNMArea::CacheFaceBounds() // STUB: SHH 0x1089ced0 // /Ob1 budget: retail e
 	TArray<TBoundBox> initialbounds;
 	initialbounds.Reset();
 	initialbounds.SetLength(8, TBoundBox());
-	m_AreaBound.SplitOct(&initialbounds.At(0));
+	m_AreaBound.SplitOct(&initialbounds[0]);
 
 
 	m_AreaSectors.Reset();
@@ -113,7 +113,7 @@ void TNMArea::CacheFaceBounds() // STUB: SHH 0x1089ced0 // /Ob1 budget: retail e
 	unsigned short sectoridx;
 	for (sectoridx = 0; sectoridx < initialbounds.Length(); ++sectoridx)
 	{
-		initialbounds.At(sectoridx).SplitOct(&m_AreaSectors[baseidx]);
+		initialbounds[sectoridx].SplitOct(&m_AreaSectors[baseidx]);
 		baseidx += 8;
 	}
 
@@ -121,7 +121,7 @@ void TNMArea::CacheFaceBounds() // STUB: SHH 0x1089ced0 // /Ob1 budget: retail e
 	{
 		TNMFaceSector sectorfacelist;
 		m_SectorFaceBounds.Add(TBoundBox());
-		TBoundBox SectorBox(m_AreaSectors.At(sectoridx));
+		TBoundBox SectorBox(m_AreaSectors[sectoridx]);
 		SectorBox.Inflate(TVector(0.0f, 12.0f, 0.0f));
 		for (unsigned short faceidx = 0; faceidx < m_FaceList.Length(); ++faceidx)
 		{
@@ -136,7 +136,7 @@ void TNMArea::CacheFaceBounds() // STUB: SHH 0x1089ced0 // /Ob1 budget: retail e
 			if (bAddFace)
 			{
 				sectorfacelist.m_FaceList.Add(faceidx);
-				m_SectorFaceBounds.At(sectoridx).Add(m_FaceList[faceidx].GetBound());
+				m_SectorFaceBounds[sectoridx].Add(m_FaceList[faceidx].GetBound());
 			}
 		}
 		m_SectorList.Add(sectorfacelist);
@@ -156,8 +156,8 @@ void TNMArea::CacheFaceBounds() // STUB: SHH 0x1089ced0 // /Ob1 budget: retail e
 		}
 
 
-
-
+		if (0) {}
+		if (0) {}
 		if (m_SectorList[sectoridx].m_FaceList.Length() == 0)
 
 			ExpandSectorBelowThisOne(sectoridx);
