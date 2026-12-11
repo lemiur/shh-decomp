@@ -91,7 +91,7 @@ bool TFXMeshInstance::IsActive() const // FUNCTION: SHH 0x10ffcd70
 {
 	return GetState() == FXACTIVE || m_aNextState == FXACTIVATE;
 }
-int TFXMeshInstance::Tick(float fTimeElapsed, const TMatrix4& ptmParent) // STUB: SHH 0x10ffcdb0 // /Ob1 budget: retail calls TMatrix4::operator* (line 155) and expands the three TAxisAngle::SetAxis; ours does the reverse
+int TFXMeshInstance::Tick(float fTimeElapsed, const TMatrix4& ptmParent) // STUB: SHH 0x10ffcdb0 // /Ob1 budget: ours calls the three TAxisAngle::SetAxis (nested in the TAxisAngle constructors at 150-152) that retail expands; the deeper-level charges of the later sites (the texture loop at 176-179, op*= at 163, the operator-> explorations) leave ours too little
 {
 	TFXInstance::Tick(fTimeElapsed, ptmParent);
 
