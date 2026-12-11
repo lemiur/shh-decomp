@@ -1995,7 +1995,7 @@ void TRndModel::RenderMeshUnlinkAll() // FUNCTION: SHH 0x110563e0
 
 
 }
-void TRndModel::Update() // STUB: SHH 0x11056450 // The bone and PSD update dependencies remain open.
+void TRndModel::Update() // FUNCTION: SHH 0x11056450
 {
 	if (m_numMeshes)
 	{
@@ -2010,7 +2010,7 @@ void TRndModel::Update() // STUB: SHH 0x11056450 // The bone and PSD update depe
 			if (pMesh->m_flags & RND_MESH_RENDER_LINKED)
 			{
 				TBoundSphere bound;
-				pMesh->m_pTemplate->GetBoundSphere(bound);
+				pMesh->GetTemplate()->GetBoundSphere(bound);
 				bound.m_center = worldMtx * TVector(bound.m_center);
 				bound.m_radius *= maxAxisScale;
 				pMesh->SetBoundSphere(bound);

@@ -113,7 +113,7 @@ void TRndMaterial_Mirror::Enable() // FUNCTION: SHH 0x110b7ce0
 		TRndDriver::SetPixelShaderVPOSToUVScaleConstant(108, TRndDriver::GetRenderTarget(0)->Height(), TRndDriver::GetRenderTarget(0)->Width(), TRndDriver::GetRenderTarget(0)->Height());
 
 		const TMatrix4x4& transViewMatrix = TRndCameraState::GetShaderViewMatrix();
-		TRndDriver::SetPixelShaderConstant(109, &transViewMatrix.rx.x, 0, 1, 3);
+		TRndDriver::SetPixelShaderMatrix4x3(109, &transViewMatrix.rx.x, 0, 1);
 	}
 	else
 	{
