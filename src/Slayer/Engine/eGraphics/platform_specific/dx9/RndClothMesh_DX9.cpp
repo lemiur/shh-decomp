@@ -2987,4 +2987,4 @@ void TRndClothMesh::RenderToVertexBuffer(unsigned short streamIndex, const TRndV
 
 
 }
-// STUB: SHH 0x111643d0 // The PC integration body must emit the inlined cloth vector setter.
+
