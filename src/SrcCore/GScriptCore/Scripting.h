@@ -407,7 +407,7 @@ struct TSequence
 	void Trans(scripting::TAnimFrameManager& frameManager, int tweenTicks, int skipTicks, int defaultTweenOutLength, float tweenAnimSpeed);
 	void OnEvent(scripting::TScriptCharacter* c, scripting::TAnimEventCondition::Type e);
 	const char* GetName() const { return m_name; }
-	const TIDString GetIdsName() const;
+	const TIDString GetIdsName() const { return TIDString(m_name); } // FUNCTION: SHH 0x103d8fc0
 	const char* GetAnimName() const { return m_animName; }
 	const TBitField<96>& GetDefaultSequenceCategory() const { return m_defaultCategory; }
 	TResource<HavokAnimationAPI::THavokAnimData> GetAnim() const { return m_animRef; }
