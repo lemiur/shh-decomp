@@ -105,13 +105,13 @@ void GAMEMODULES::GameUnInitNetwork(float& elapse, unsigned int& flags) // FUNCT
 
 
 
-void GAMEMODULES::GameInitLoadingScreen(float& elapse, unsigned int& flags) // STUB: SHH 0x10f66e30 // The preload and quad drawing paths compile, with different local slots and unwind states.
+void GAMEMODULES::GameInitLoadingScreen(float& elapse, unsigned int& flags) // FUNCTION: SHH 0x10f66e30
 {
 	TRndVisualHintManager::BeginFrame();
 	TGO::CreateFontManager();
 
 	Mem_PushCategory("Loading Screen", MEMORYGROUP_FX_UI);
-	bool bSkip = IStandard->base.pIF->pStaticParams->strLoadingParams.IsEmpty()
+	bool bPakMode = IStandard->base.pIF->pStaticParams->strLoadingParams.IsEmpty()
 		|| !IStandard->base.pIF->pStaticParams->createPakMode.IsEmpty();
 
 	if (IStandard->base.pIF->pStaticParams->strLoadingScreenXmlName.Length())
@@ -125,7 +125,7 @@ void GAMEMODULES::GameInitLoadingScreen(float& elapse, unsigned int& flags) // S
 		TGameLoadLog::Clear();
 	}
 
-	if (bSkip)
+	if (bPakMode)
 	{
 		Mem_PopCategory("Loading Screen");
 		return;
@@ -136,9 +136,9 @@ void GAMEMODULES::GameInitLoadingScreen(float& elapse, unsigned int& flags) // S
 	for (int i = 0; i < 6; ++i)
 	{
 		TString str("%s%s", *IStandard->base.pIF->pStaticParams->strLoadingParams, pSuffix[i]);
-		TFileName filename(str, LOWERCASE);
-		IStandard->base.pIF->pRes->PreCache(pTexture[i], TIDString(filename.GetFile(REMOVE_EXT)), RESOURCETYPE_TEXTURE);
-		if (!IStandard->base.pIF->pRes->Lock(pTexture[i].m_pResBase, 0))
+		IStandard->base.pIF->pRes->PreCache(pTexture[i], str, RESOURCETYPE_TEXTURE);
+
+		if (!IStandard->base.pIF->pRes->Lock(pTexture[i]))
 		{
 			Warning(WARNING_Programming, TString("Couldn't load loadingscreen texture '%s'", *str));
 			IStandard->base.pIF->pStaticParams->strLoadingParams = "";
@@ -146,26 +146,26 @@ void GAMEMODULES::GameInitLoadingScreen(float& elapse, unsigned int& flags) // S
 		}
 	}
 
-	int width = 0;
-	int height = 0;
+	int totalWidth = 0;
+	int totalHeight = 0;
 	for (int i = 0; i < 3; ++i)
-		width += pTexture[i]->CreationWidth();
-	height = pTexture[0]->CreationHeight() + pTexture[3]->CreationHeight();
-	if (height == 768)
-		height = 720;
+		totalWidth += pTexture[i]->CreationWidth();
+	totalHeight = pTexture[0]->CreationHeight() + pTexture[3]->CreationHeight();
+	if (totalHeight == 768)
+		totalHeight = 720;
 
-	int screenWidth = IStandard->base.pIF->pDynamicParams->ScreenResWidth;
-	int screenHeight = IStandard->base.pIF->pDynamicParams->ScreenResWidth * 9 / 16;
-	int xStart = (screenWidth - width) / 2;
-	int yStart = (screenHeight - height) / 2;
+	int screenW = IStandard->base.pIF->pDynamicParams->ScreenResWidth;
+	int screenH = IStandard->base.pIF->pDynamicParams->ScreenResWidth * 9 / 16;
+	int xStart = (screenW - totalWidth) / 2;
+	int yStart = (screenH - totalHeight) / 2;
 
 	TColor color(255, 255, 255, 255);
 	for (int i = 0; i < 6; ++i)
 	{
 		TRndImm::SetMaterial(pTexture[i], 0xf, RND_FINALBLEND_ALPHA, RND_ALPHATEST_GREATER, 2.0f);
 		TRndImmStreamAPI* pVtx = TRndImm::Begin(TRndScene::Get2DDebugList(), 1, 4, RND2DCOORD_VIRTUAL, 3);
-		const int column = i % 3;
-		const int row = i / 3;
+		const int group_x = i % 3;
+		const int group_y = i / 3;
 		int x = xStart;
 		int y = yStart;
 		for (int j = 0; j < i % 3; ++j)
