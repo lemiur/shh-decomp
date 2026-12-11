@@ -378,8 +378,8 @@ bool TConsoleCommandGhost::Execute(const TArray<TString>& dArguments) // FUNCTIO
 
 
 
-// Tick stays a stub: retail reserves 4 unused bytes after the first Length() temporary (frame 0x74, ours 0x70).
-bool TConsoleCommandTick::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x10149e80 // MATCH-PENDING: R17, three code-free statements (line 393) at X360 _d lines 392-393 (no code there; owner ruling 2026-12-11)
+
+bool TConsoleCommandTick::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x10149e80
 {
 	if (dArguments.Length() < 2)
 	{
@@ -390,12 +390,12 @@ bool TConsoleCommandTick::Execute(const TArray<TString>& dArguments) // FUNCTION
 		IStandard->base.pIF->lpConsole->printf("  -d -disable : Disables the tick flag.");
 		return true;
 	}
-	if (0) {} if (0) {} if (0) {}
+
 	IObject* pObject = NULL;
 	TString strObject = dArguments[1];
-	if ((*strObject)[0] == '"')
+	if (strObject.GetBufPtr()[0] == '"')
 	{
-		strObject = *strObject + 1;
+		strObject = strObject.GetBufPtr() + 1;
 		strObject.SetLength(strObject.Length() - 1);
 		pObject = TGO::GetObjectByName(TIDString(strObject));
 	}
