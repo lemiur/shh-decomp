@@ -217,7 +217,7 @@ TRndVFXDepthOfField::TRndVFXDepthOfField() // FUNCTION: SHH 0x1115e120
 
 
 
-void TRndVFXDepthOfField::Render() // STUB: SHH 0x1115e190 // The camera, framebuffer and shader-constant inline boundaries still differ.
+void TRndVFXDepthOfField::Render() // STUB: SHH 0x1115e190 // equal to +0x3a5 (but the s_pRenderTargetGroup referent); then retail expands SetPixelShaderConstant(PS_DEPTH_COEFFS) where our /Ob1 budget is spent (Set*ShaderConstant budget cluster)
 {
 	if (m_DOFPower <= 0.0)
 		return;
@@ -256,9 +256,9 @@ void TRndVFXDepthOfField::Render() // STUB: SHH 0x1115e190 // The camera, frameb
 		enum { PS_DEPTH_COEFFS = 0, PS_INV_WIDTH_HEIGHT = 1, PS_PLANE_DISTANCES = 2 };
 		// The shader reads three plane values and two texel-size values from these registers.
 		float planeDistances[4];
-		planeDistances[0] = m_focusPlane > m_nearPlane ? 1.0 / (m_focusPlane - m_nearPlane) : 0.0f;
+		if (m_focusPlane > m_nearPlane) planeDistances[0] = 1.0 / (m_focusPlane - m_nearPlane); else planeDistances[0] = 0.0f;
 		planeDistances[1] = m_focusPlane;
-		planeDistances[2] = m_farPlane > m_focusPlane ? 1.0 / (m_farPlane - m_focusPlane) : 0.0f;
+		if (m_farPlane > m_focusPlane) planeDistances[2] = 1.0 / (m_farPlane - m_focusPlane); else planeDistances[2] = 0.0f;
 		TRndDriver::SetPixelShaderConstant(PS_PLANE_DISTANCES, planeDistances, 0, 1, 1);
 		TRndDriver::SetPixelShaderConstant(PS_DEPTH_COEFFS, s_currentDepthCoeffs, 0, 1, 1);
 		TRndDriver::SetDepthTexture(2, TRndDisplayManager::GetDefaultDepthBuffer(), false);
