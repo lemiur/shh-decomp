@@ -8729,7 +8729,7 @@ void IInteractiveMesh::Active(float elapsed) // FUNCTION: SHH 0x103b33a0
 
 
 
-void IInteractiveMesh::Tick(const TGTickParams& params) // STUB: SHH 0x103b3630 // Retail adds the UV rate through TVector2::operator+=(const TVector2&) (stdmathvector.h:74, absent here); with it, the frame is still 4 bytes short.
+void IInteractiveMesh::Tick(const TGTickParams& params) // FUNCTION: SHH 0x103b3630
 {
 	if (!m_pMesh->m_pModel.IsResourceValid())
 		return;
@@ -8773,7 +8773,7 @@ void IInteractiveMesh::Tick(const TGTickParams& params) // STUB: SHH 0x103b3630 
 	{
 		for (unsigned int i = 0; i < MAX_UV_CHANNELS; ++i)
 		{
-			TVector2 delta = m_UVRates[i] * params.elapsed; m_UVS[i].x += delta.x; m_UVS[i].y += delta.y;
+			m_UVS[i] += m_UVRates[i] * params.elapsed;
 			if (m_UVS[i].x != 0.0f || m_UVS[i].y != 0.0f)
 				m_pMesh->m_pModel->VisualHint_UVMod(m_UVS[i], i, TResource<TRndMaterial>::Null);
 		}
