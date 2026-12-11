@@ -1212,33 +1212,33 @@ TQuat MQuatFromAxisAng(const TAxisAngle& aa) // FUNCTION: SHH 0x10086700
 
 
 
-TAxisAngle MAxisAngFromQuat(const TQuat& q) // STUB: SHH 0x100896d0 // The near-zero axis and angle fallback still has a different control-flow and normalization sequence.
+TAxisAngle MAxisAngFromQuat(const TQuat& q) // STUB: SHH 0x100896d0 // X360 Slayer_d body; retail keeps the 1.0f of the inlined Normalize in xmm3 for the w clamp, ours reloads it.
 {
-	TQuat normalized(q);
-	normalized.Normalize();
-	float halfAngle = MACos(normalized.w);
-	float length = sinf(halfAngle);
-	TAxisAngle aa;
-	if (length != 0.0f)
-		aa.SetAxis(TVector(normalized.x / length, normalized.y / length, normalized.z / length));
+	TQuat qn(q);
+	TAxisAngle axisAngle;
+
+	qn.Normalize();
+
+	if (qn.w < -1.0f) qn.w = -1.0f;
+	if (qn.w > 1.0f) qn.w = 1.0f;
+
+	float omega = MACos(qn.w);
+	float s = sinf(omega);
+
+	if (MAbs(s) > 1.0e-6f)
+	{
+		float invs = 1.0 / s;
+		axisAngle.SetAxis(TVector(qn.x * invs, qn.y * invs, qn.z * invs));
+		axisAngle.SetAngle(omega * 2.0);
+	}
 	else
-		aa.SetAxis(TVector(1.0f, 0.0f, 0.0f));
-	aa.SetAngle(2.0f * halfAngle);
-	return aa;
+	{
+		axisAngle.SetAxis(TVector(0.0f, 0.0f, 0.0f));
+		axisAngle.SetAngle(omega * 2.0);
+	}
+
+	return axisAngle;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
