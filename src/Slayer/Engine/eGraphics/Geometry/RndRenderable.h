@@ -236,7 +236,7 @@ inline TRndRenderable::TRndRenderable() // FUNCTION: SHH 0x10fe9610
 	for (int iThread = 0; iThread < TRndVisualHintManager::RND_VISUALHINT_THREAD_BUFFER_COUNT; iThread++)
 	{
 		m_stateFlags[iThread] = 0x2000;
-		m_sortFlags[iThread] = 0x40;
+		m_sortFlags.m_flags[iThread] = 0x40;
 
 
 		m_visualHints[iThread].m_threadIndex = iThread;
@@ -385,29 +385,29 @@ inline TRndDynamicRenderable::TRndDynamicRenderable() // STUB: SHH 0x10fe9180
 }
 
 // The pass is stored as one bit in the renderable's sort flags.
-inline ERndRenderPass TRndRenderable::GetRenderPassIndex() // STUB: SHH 0x1113f450 // The inline render-pass selection still differs in flag evaluation.
+inline ERndRenderPass TRndRenderable::GetRenderPassIndex() // STUB: SHH 0x1113f450
 {
-	const unsigned short RENDER_PASS_MASK = 0x3c0;
-	const unsigned int RENDER_PASS_SHIFT = 6;
-	unsigned int passBits = m_sortFlags & RENDER_PASS_MASK;
-	passBits >>= RENDER_PASS_SHIFT;
+	enum { RENDER_PASS_MASK = 0x3c0, RENDER_PASS_SHIFT = 6 };
+	unsigned int passFlags = m_sortFlags[0] & RENDER_PASS_MASK;
+	passFlags >>= RENDER_PASS_SHIFT;
 
-	unsigned int passIndex = 0;
-	if (!(passBits & 0xf))
+	unsigned int renderPass = 0;
+	if (!(passFlags & 0xf))
 	{
-		passIndex = 4;
-		passBits >>= 4;
+		renderPass = 4;
+		passFlags >>= 4;
 	}
-	if (!(passBits & 3))
+	if (!(passFlags & 3))
 	{
-		passIndex += 2;
-		passBits >>= 2;
+		renderPass += 2;
+		passFlags >>= 2;
 	}
-	if (!(passBits & 1))
+	if (!(passFlags & 1))
 	{
-		++passIndex;
+		++renderPass;
 	}
-	return static_cast<ERndRenderPass>(passIndex);
+
+	return static_cast<ERndRenderPass>(renderPass);
 }
 
 // The opaque flag's value is inferred from the overdraw tint, which shows opaque and blended renderables apart.
