@@ -83,17 +83,46 @@ inline void TMatrix4::ExtractScale(TVector* pDst)
 	pDst->z = rz.Normalize();
 }
 
-inline void Matrix3Transform(TVector* pDst, const TMatrix3* pMat, const TVector* pVector)
+
+
+
+
+
+
+
+// ORIGINAL-ASM: the SSE path is a hand-written __asm block (esi loaded from pMat; movups, shufps, mulps, addps through the
+// function-static g_rgf1); the C fallback beside it is compiled
+inline void Matrix3Transform(TVector* pDst, const TMatrix3* pMat, const TVector* pVector) // FUNCTION: SHH 0x1007f570
 {
 	ASSERT(pDst != pVector);
 	if (g_bUseSSE)
 	{
-		__m128 x = _mm_mul_ps(_mm_loadu_ps(&pMat->rx.x), _mm_set1_ps(pVector->x));
-		__m128 y = _mm_mul_ps(_mm_loadu_ps(&pMat->ry.x), _mm_set1_ps(pVector->y));
-		__m128 z = _mm_mul_ps(_mm_loadu_ps(&pMat->rz.x), _mm_set1_ps(pVector->z));
-		TVector result;
-		_mm_store_ps(&result.x, _mm_add_ps(_mm_add_ps(x, y), z));
-		pDst->Set(result.x, result.y, result.z);
+		static __declspec(align(16)) float g_rgf1[4];
+		g_rgf1[0] = pVector->x;
+		g_rgf1[1] = pVector->y;
+		g_rgf1[2] = pVector->z;
+		__asm
+		{
+			mov esi, pMat
+			movups xmm4, [esi]
+			movups xmm5, [esi + 16]
+			movups xmm6, [esi + 32]
+			movaps xmm3, g_rgf1
+			shufps xmm3, xmm3, 0x00
+			mulps xmm4, xmm3
+			movaps xmm3, g_rgf1
+			shufps xmm3, xmm3, 0x55
+			mulps xmm5, xmm3
+			movaps xmm3, g_rgf1
+			shufps xmm3, xmm3, 0xaa
+			mulps xmm6, xmm3
+			addps xmm4, xmm5
+			addps xmm4, xmm6
+			movaps g_rgf1, xmm4
+		}
+		pDst->x = g_rgf1[0];
+		pDst->y = g_rgf1[1];
+		pDst->z = g_rgf1[2];
 	}
 	else
 	{
