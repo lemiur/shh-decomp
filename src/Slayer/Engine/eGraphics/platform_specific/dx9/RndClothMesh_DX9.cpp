@@ -1305,94 +1305,94 @@ void TRndClothMesh::ApplyTaperedCapsuleConstraints() // FUNCTION: SHH 0x11161c90
 
 
 
+static void PushTriangleOutOfSphere(TRndClothMeshVector* pPos0, TRndClothMeshVector* pPos1, TRndClothMeshVector* pPos2, const TVector& center, float radius);
+static void PushPointOutOfPlane(TRndClothMeshVector* pPos, const TVector& normal, float planeDist);
 
-
-
-void TRndClothMesh::ApplyTriangleTaperedCapsuleConstraintPrivate(const TRndClothMeshTaperedCapsule* pConstraint) // STUB: SHH 0x11161ce0
+void TRndClothMesh::ApplyTriangleTaperedCapsuleConstraintPrivate(const TRndClothMeshTaperedCapsule* pConstraint) // STUB: SHH 0x11161ce0 // Retail stores the clamped t through one more return temp (a three-level clamp); MClamp/MathRange give that but then expand the first TRndClothMeshVector::Set, which retail calls.
 {
-	// Pending the PC SIMD implementation of this cloth operation.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	float radius0 = pConstraint->m_radius0;
+	float radius1 = pConstraint->m_radius1;
+	TRndClothMeshVector vCenter0(pConstraint->m_center0X, pConstraint->m_center0Y, pConstraint->m_center0Z, 1.0f);
+	TRndClothMeshVector vCenter1(pConstraint->m_center1X, pConstraint->m_center1Y, pConstraint->m_center1Z, 1.0f);
+	TRndClothMeshVector vCapLength(vCenter1 - vCenter0);
+	float length = vCapLength.Length();
+	TVector vAxis = vCapLength;
+	vAxis.Normalize();
+	TRndClothMeshVector vStart(pConstraint->m_center0X, pConstraint->m_center0Y, pConstraint->m_center0Z, 1.0f);
+	TRndClothMeshVector vGravity(0.0f, m_vConstants.x, 0.0f, 0.0f);
+
+	for (unsigned int i = 0; i < m_numOfCollisionTriangles; ++i)
+	{
+		TRndClothMeshCollisionTriangle* pTriangle = &m_pCollisionTriangles[i];
+		TRndClothMeshVector* pPos0 = &m_pNewPositions[pTriangle->m_indices[0]];
+		TRndClothMeshVector* pPos1 = &m_pNewPositions[pTriangle->m_indices[1]];
+		TRndClothMeshVector* pPos2 = &m_pNewPositions[pTriangle->m_indices[2]];
+		TRndClothMeshVector vDelta(*pPos0 - vStart);
+		float t = vDelta ^ vAxis;
+		t = TRndClothMeshVector::FloatMin(TRndClothMeshVector::FloatMax(t, 0.0f), length);
+		TRndClothMeshVector vClosest = vStart + vAxis * t;
+		float ratio = t / length;
+		float radius = LerpFloat(radius0, radius1, ratio);
+		PushTriangleOutOfSphere(pPos0, pPos1, pPos2, vClosest, radius);
+	}
 }
+
+static void PushTriangleOutOfSphere(TRndClothMeshVector* pPos0, TRndClothMeshVector* pPos1, TRndClothMeshVector* pPos2, const TVector& center, float radius) // FUNCTION: SHH 0x111621d0 static PushTriangleOutOfSphere
+{
+	TRndClothMeshVector normal = *pPos0 - center;
+	float planeDist = normal ^ normal;
+	if (planeDist > 0.0)
+	{
+		float dist = sqrt(planeDist);
+		normal *= 1.0 / dist;
+		planeDist = normal ^ (normal * radius + center);
+		PushPointOutOfPlane(pPos1, normal, planeDist);
+		PushPointOutOfPlane(pPos2, normal, planeDist);
+	}
+}
+
+static void PushPointOutOfPlane(TRndClothMeshVector* pPos, const TVector& normal, float planeDist) // FUNCTION: SHH 0x111622f0 static PushPointOutOfPlane
+{
+	float dist = (*pPos ^ normal) - planeDist;
+	if (dist < 0.0)
+		*pPos -= normal * dist;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
