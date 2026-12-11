@@ -45,7 +45,7 @@ struct TRndShaderPak
 	static unsigned int GetFileCount();
 	static TString GetFilename(unsigned int);
 	static bool GetFileInfo(const char*, TPakFileEntry&);
-	static void WriteShaderPak(const char* sourcePath, const char* pakPath, bool overwrite);
+	static void WriteShaderPak(const char* sourcePath, const char* pakPath, bool bRequiresEndianSwap);
 
 private:
 	static void GetFileList(TString folder, TString extension, TFileRefList& files);

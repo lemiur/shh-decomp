@@ -57,19 +57,19 @@ static TRndTexture* s_pTonemappedLuminanceTexture;
 static unsigned int s_numBloomBands;
 static TRndBloomBand s_bloomBands[RND_BLOOM_MAXTEXTUREBANDS];
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "../platform_specific/dx9/RndDriver_DX9.hpp"
+#include "../platform_specific/dx9/RndProfile_DX9.hpp"
+#include "../system/RndCameraState.h"
+#include "RndVFXManager.h"
+static bool gFirstFrame = true;
+static float gKernelScales[10] = { 2.0f, 3.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f, 8.0f, 8.0f };
+static const TVector2 g_Poisson[8] =
+{
+	TVector2(0.0f, 0.0f), TVector2(0.527837f, -0.085868f), TVector2(-0.040088f, 0.536087f), TVector2(-0.670445f, -0.179949f),
+	TVector2(-0.419418f, -0.616039f), TVector2(0.440453f, -0.639399f), TVector2(-0.757088f, 0.349334f), TVector2(0.574619f, 0.685879f)
+};
+static TVector4 g_PoissonScaled[8];
+#include "../material/RndMaterial.hpp"
 
 
 
@@ -500,222 +500,222 @@ void TRndVFXCinemaFilters::SetFilmGrainParams(TResource<TRndTexture>& noiseTextu
 
 
 
-void TRndVFXCinemaFilters::CalculateBloomTexturesAndCombine() // STUB: SHH 0x1115c4d0 // Bloom downsampling, blur passes, and final texture composition remain incomplete.
+void TRndVFXCinemaFilters::CalculateBloomTexturesAndCombine() // STUB: SHH 0x1115c4d0 // all 1083 bytes equal but the frame, 0x138 vs 0x13c: one more /Ob1 reservation of a declined inline in retail (RndCameraState.hpp instead of .h gives 0x150)
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_enableBloom)
+	{
+		TRndProfile::BeginGPUSample("Back buffer luminance factor calc");
+		TRndDriver::SetPixelShader(s_pFilterShaders[2]);
+		float params[4];
+		if (!TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_NOHDR))
+			params[0] = m_bloomLuminanceThreshold;
+		else
+			params[0] = 1000.0f;
+		TRndDriver::SetPixelShaderConstant(2, params, 0, 1, 1);
+		TRndDriver::SetTexture(0, TRndDisplayManager::GetBackBufferRenderTarget());
+		TRndDriver::SetSamplerState(0, RND_SMP_MAGFILTER, D3DTEXF_POINT);
+		TRndDriver::SetSamplerState(0, RND_SMP_MINFILTER, D3DTEXF_POINT);
+		TRndDriver::DisableTexture(1);
+
+		s_bloomBands[1].pTexture->SetDiscardFlag();
+		TRndCameraState::SetRenderTarget(s_bloomBands[1].pTexture, true);
+		TRndVFX::DrawQuad(0.0f, 0.0f, 1.0f, 1.0f);
+		TRndDriver::SetSamplerState(0, RND_SMP_MAGFILTER, D3DTEXF_LINEAR);
+		TRndDriver::SetSamplerState(0, RND_SMP_MINFILTER, D3DTEXF_LINEAR);
+		TRndProfile::EndGPUSample();
+
+		unsigned int bloomBandToCalculateUpTo = m_bloomBand1ID;
+		if (m_bloomBand2ID > bloomBandToCalculateUpTo)
+			bloomBandToCalculateUpTo = m_bloomBand2ID;
+		TRndDriver::SetPixelShader(s_pFilterShaders[1]);
+		TRndProfile::BeginGPUSample("BloomBlur");
+		for (int bandIdx = 1; bandIdx < bloomBandToCalculateUpTo; ++bandIdx)
+		{
+			TRndBloomBand& bandData = s_bloomBands[bandIdx];
+			for (unsigned int i = 0; i < 8; ++i)
+			{
+				g_PoissonScaled[i].x = gKernelScales[bandIdx] * bandData.invWidth * g_Poisson[i].x;
+				g_PoissonScaled[i].y = gKernelScales[bandIdx] * bandData.invHeight * g_Poisson[i].y;
+			}
+			TRndDriver::SetPixelShaderConstant(6, &g_PoissonScaled[0].x, 0, 8, 1);
+			TRndDriver::SetTexture(0, bandData.pTexture);
+			s_bloomBands[bandIdx + 1].pTexture->SetDiscardFlag();
+			TRndCameraState::SetRenderTarget(s_bloomBands[bandIdx + 1].pTexture, true);
+			TRndVFX::DrawQuad(0.0f, 0.0f, 1.0f, 1.0f);
+		}
+		TRndProfile::EndGPUSample();
+
+		TRndCameraState::SetRenderTarget(TRndFrameBuffer(TRndDisplayManager::GetBackBufferRenderTarget(), false), true);
+		TRndDriver::SetPixelShader(s_pFilterShaders[4]);
+		params[0] = m_bloomBand1Intensity;
+		params[1] = m_bloomBand2Intensity;
+		TRndDriver::SetPixelShaderConstant(3, params, 0, 1, 1);
+		TRndDriver::SetTexture(0, s_bloomBands[m_bloomBand1ID].pTexture);
+		TRndDriver::SetTexture(1, s_bloomBands[m_bloomBand2ID].pTexture);
+		TRndProfile::BeginGPUSample("BloomCombine");
+		TRndDriver::BlendEnable_Set(true);
+		TRndDriver::BlendFunc_Set(D3DBLEND_ONE, D3DBLENDOP_ADD, D3DBLEND_ONE, D3DBLEND_ONE, D3DBLENDOP_ADD, D3DBLEND_ZERO);
+		TRndVFX::DrawQuad(0.0f, 0.0f, 1.0f, 1.0f);
+		TRndDriver::BlendEnable_Set(false);
+		TRndProfile::EndGPUSample();
+	}
 }
 
 
 
-void TRndVFXCinemaFilters::CalculateAverageLuminanceTexture() // STUB: SHH 0x1115c910 // The luminance reduction and temporal-filter passes remain incomplete.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TRndVFXCinemaFilters::CalculateAverageLuminanceTexture() // STUB: SHH 0x1115c910 // /Ob1 budget: ours expands the first BlendEnable_Set(false) (gFirstFrame branch), retail calls it; frame 0x10c vs 0x120, the rest of the body equal
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	unsigned int firstBandID = 3;
+	TRndProfile::BeginGPUSample("Tonemap_Downsample");
+	s_bloomBands[firstBandID].pTexture->CopyBuffer(s_bloomBands[0].pTexture, 0, 0);
+	TRndProfile::EndGPUSample();
+
+	TRndProfile::BeginGPUSample("Tonemap_Average");
+	TRndDriver::SetPixelShader(s_pFilterShaders[0]);
+	TRndDriver::DisableTexture(1);
+	for (int bandIdx = firstBandID; bandIdx < s_numBloomBands - 1; ++bandIdx)
+	{
+		TRndBloomBand* bandData = &s_bloomBands[bandIdx];
+		TRndDriver::SetTexture(0, bandData->pTexture);
+		for (unsigned int i = 0; i < 8; ++i)
+		{
+			g_PoissonScaled[i].x = gKernelScales[bandIdx] * bandData->invWidth * g_Poisson[i].x;
+			g_PoissonScaled[i].y = gKernelScales[bandIdx] * bandData->invHeight * g_Poisson[i].y;
+		}
+		TRndDriver::SetPixelShaderConstant(6, &g_PoissonScaled[0].x, 0, 8, 1);
+		TRndTexture* pRenderTarget;
+		if (bandIdx + 1 == s_numBloomBands - 1)
+			pRenderTarget = s_pAverageLuminanceTexture;
+		else
+			pRenderTarget = s_bloomBands[bandIdx + 1].pTexture;
+		pRenderTarget->SetDiscardFlag();
+		TRndCameraState::SetRenderTarget(pRenderTarget, true);
+		TRndVFX::DrawQuad(0.0f, 0.0f, 1.0f, 1.0f);
+	}
+	TRndProfile::EndGPUSample();
+
+	TRndCameraState::SetRenderTarget(s_pDampenedLuminanceTexture, true);
+	TRndDriver::SetPixelShader(s_pFilterShaders[3]);
+	TRndDriver::AlphaTestEnable_Set(false);
+	if (gFirstFrame)
+	{
+		TRndDriver::BlendEnable_Set(false);
+		gFirstFrame = false;
+	}
+	else
+	{
+		TRndDriver::BlendEnable_Set(true);
+		TRndDriver::BlendFunc_Set(D3DBLEND_SRCALPHA, D3DBLENDOP_ADD, D3DBLEND_INVSRCALPHA, D3DBLEND_ONE, D3DBLENDOP_ADD, D3DBLEND_ZERO);
+	}
+	TRndProfile::BeginGPUSample("Tonemap_DampenAndCompute");
+	TRndDriver::SetTexture(0, s_pAverageLuminanceTexture);
+	TRndDriver::DisableTexture(1);
+	float params[4];
+	params[0] = m_toneMappingDampeningFactor;
+	TRndDriver::SetPixelShaderConstant(5, params, 0, 1, 1);
+	TRndVFX::DrawQuad(0.0f, 0.0f, 1.0f, 1.0f);
+	TRndDriver::BlendEnable_Set(false);
+
+	TRndCameraState::SetRenderTarget(s_pTonemappedLuminanceTexture, true);
+	TRndDriver::SetPixelShader(s_pFilterShaders[5]);
+	TRndDriver::SetTexture(0, s_pDampenedLuminanceTexture);
+	if (!TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_NOHDR))
+	{
+		params[0] = m_toneMappingDarkThreshold;
+		params[1] = m_toneMappingBrightThreshold;
+		params[2] = m_toneMappingDarkThresholdClamp;
+		params[3] = m_toneMappingBrightThresholdClamp;
+	}
+	else
+	{
+		params[0] = 0.0f;
+		params[1] = 100.0f;
+		params[2] = 1.0f;
+		params[3] = 1.0f;
+	}
+	TRndDriver::SetPixelShaderConstant(4, params, 0, 1, 1);
+	TRndVFX::DrawQuad(0.0f, 0.0f, 1.0f, 1.0f);
+	TRndProfile::EndGPUSample();
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
