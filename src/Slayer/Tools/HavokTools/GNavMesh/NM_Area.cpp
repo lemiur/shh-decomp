@@ -251,7 +251,7 @@ void TNMArea::DistToFace(const TVector& point, unsigned short faceidx, float& di
 
 
 
-bool TNMArea::PointInFace(const TVector& point, unsigned short faceidx, float& dist) // STUB: SHH 0x1089de40 // matched in lane 4's tree; differs on the merged tree (StdMathPlane.h changes from lane 9): re-match there
+bool TNMArea::PointInFace(const TVector& point, unsigned short faceidx, float& dist) // FUNCTION: SHH 0x1089de40
 {
 
 	TBoundBox facebound;
