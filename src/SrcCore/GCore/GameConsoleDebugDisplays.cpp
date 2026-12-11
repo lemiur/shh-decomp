@@ -1932,154 +1932,154 @@ int TConsoleDebugDisplayGOAP::MessageSortFunction(const TAIDebugMsg** p1, const 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TConsoleDebugDisplayAIInfo::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x10163cf0
+{
+
+
+
+
+
+	TVector2 vOffset(0.0f, 0.0f);
+	ICharacter* pCharacter = NULL;
+
+	ICharacter* pClosest = NULL;
+
+
+	TArray<IObject*> dList;
+	TProximity prox;
+	TGO::List_GetNearObject(dList, prox, ICharacter::GetClassScriptDef(), true, (unsigned int)-1, false);
+
+	float closestDist = 1.0e12f;
+	ICameraControlManager* pCamera = rtti_cast<ICameraControlManager>(TGO::GetCamera());
+	TVector center;
+	if (pCamera && pCamera->Debug_IsDebugMode())
+		center = pCamera->Mtx_GetPosition();
+	else if (TGO::GetPlayer())
+		center = TGO::GetPlayer()->Mtx_GetPosition();
+	else
+		center.Zero();
+
+	for (int i = 0; i < dList.Length(); i++)
+	{
+		ICharacter* pChar = static_cast<ICharacter*>(dList[i]);
+		float dist = (pChar->Mtx_GetPosition() - center).LengthSquared();
+
+		if (dist < closestDist)
+		{
+			pClosest = static_cast<ICharacter*>(dList[i]);
+			if (pChar->AI() && pChar->GetAI()->Enabled())
+			{
+				closestDist = dist;
+				pCharacter = static_cast<ICharacter*>(dList[i]);
+			}
+		}
+	}
+
+	if (!pCharacter)
+	{
+		if (pClosest)
+		{
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "-------------------------------", vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+			vOffset.y += vTextExtent.y;
+			TString string("%-15s", pClosest->GetScriptName());
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *string, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+			vOffset.y += vTextExtent.y;
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "-------------------------------", vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+			vOffset.y += vTextExtent.y;
+			vOffset.y += vTextExtent.y;
+
+			if (!pClosest->IsAIControlled())
+			{
+				IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "Not AI controlled", vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+				vOffset.y += vTextExtent.y;
+			}
+			else if (!pClosest->GetAI())
+			{
+				IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "No AI", vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+				vOffset.y += vTextExtent.y;
+			}
+			else if (!pClosest->GetAI()->Enabled())
+			{
+				IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "AI not enabled", vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+				vOffset.y += vTextExtent.y;
+			}
+		}
+		return;
+	}
+
+	TArray<TString> dString;
+	if (IStandard->base.pIF->pDynamicParams->aiPlayerInvisible)
+	{
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "set playerinvisible 1", vOffset, TColor(255, 0, 255, 255), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+	}
+	if (IStandard->base.pIF->pDynamicParams->aiAttackDisabled)
+	{
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "set attackDisabled 1", vOffset, TColor(255, 0, 255, 255), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+	}
+
+	ASSERT(TGO::GetPlayer()->IsTypeOf( GETID( ICharacter ) ));
+	ICharacter* pPlayer = static_cast<ICharacter*>(TGO::GetPlayer());
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "-------------------------------", vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+	vOffset.y += vTextExtent.y;
+	vOffset.y += vTextExtent.y;
+	dString.Clear();
+	for (int i = 0; i < dString.Length(); i++)
+		{ IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *dString[i], vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y; }
+	vOffset.y += vTextExtent.y;
+
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "-------------------------------", vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+	vOffset.y += vTextExtent.y;
+	vOffset.y += vTextExtent.y;
+	dString.Clear();
+	for (int i = 0; i < dString.Length(); i++)
+		{ IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *dString[i], vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y; }
+	vOffset.y += vTextExtent.y;
+
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "-------------------------------", vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+	vOffset.y += vTextExtent.y;
+	vOffset.y += vTextExtent.y;
+	dString.Clear();
+	pCharacter->AI()->DebugGetInfo(dString);
+	for (int i = 0; i < dString.Length(); i++)
+		{ IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *dString[i], vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y; }
+
+	const TArray<TAITrans>& dTrans = pCharacter->pState->GetTransList();
+	vOffset.Set(400.0f, 0.0f);
+	if (dTrans.Length())
+	{
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "--------------------------------------", vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "Available AI Trans", vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "--------------------------------------", vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+		vOffset.y += vTextExtent.y;
+		for (int i = 0; i < dTrans.Length(); i++)
+		{
+			TString maxRangeString("%.2f", dTrans[i].maxRange);
+			if (dTrans[i].maxRange > 9999999.0)
+				maxRangeString = "Infinite";
+			TString rangeString("%.2f, %s", dTrans[i].minRange, maxRangeString.GetBufPtr());
+			TString string("%-25s %-15s", dTrans[i].pSequence->GetName(), rangeString.GetBufPtr());
+			if (dTrans[i].bValidRange)
+			{
+				if (pCharacter->pState->IsCategory(dTrans[i].pSequence, _sqcat_counter))
+					{ IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *string, vOffset, TColor(255, 0, 187, 187), DBGALIGN_LEFT); vOffset.y += vTextExtent.y; }
+				else
+					{ IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *string, vOffset, TColor(255, 0, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y; }
+			}
+			else
+			{
+				if (pCharacter->pState->IsCategory(dTrans[i].pSequence, _sqcat_counter))
+					{ IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *string, vOffset, TColor(255, 187, 187, 187), DBGALIGN_LEFT); vOffset.y += vTextExtent.y; }
+				else
+					{ IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *string, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT); vOffset.y += vTextExtent.y; }
+			}
+		}
+	}
+}
 
 
 
@@ -11262,7 +11262,7 @@ template TArray<TConsoleDebugDisplayDamage::TDamageInfo>::~TArray();
 
 
 // STUB: SHH 0x1015c5b0 ?DrawDebugInfo@TConsoleDebugDisplayGOAP@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the planner, navmesh and world-memory display branches reconstructed.
-// STUB: SHH 0x10163cf0 ?DrawDebugInfo@TConsoleDebugDisplayAIInfo@@UAEXABUTRectangle@@ABUTVector2@@@Z // Retail calls protected TAI::DebugGetInfo and needs the original access declaration.
+
 
 
 

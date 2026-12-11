@@ -367,7 +367,7 @@ inline float TInputData::MapChar(unsigned char c)
 
 
 
-inline float TInputData::GetControllerButtonValue(int index) const // STUB: SHH 0x10113c10 // Bytes match; retail's __FILE__ is c:\slayer\PC\Slayer\Engine\eShellManager\input\input.h, ours goes through CommandManager.h's relative include.
+inline float TInputData::GetControllerButtonValue(int index) const // FUNCTION: SHH 0x10113c10
 {
 	enum { INPUT_BUTTON_COUNT = CONTROLLER_BUTTONS };
 	ASSERTMSG(index<INPUT_BUTTON_COUNT && index>=0, TString("Controller buttong access, index out of range!"));

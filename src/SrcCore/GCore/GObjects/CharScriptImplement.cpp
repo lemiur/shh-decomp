@@ -21,7 +21,7 @@ struct TCapsuleRef;
 #include "StdAssert.h"
 #include "../GOPhysics.h"
 TCharScriptData* TCharScriptData::pScriptDataList = 0; // GLOBAL: SHH 0x11a9d1c8
-
+#include "ChunkSystemHelpers.h"
 
 
 
@@ -590,40 +590,40 @@ bool TCharScript_Render::AddBodyPartToGroup(int index) // FUNCTION: SHH 0x1058a6
 	return true;
 }
 
+bool TCharScript_Render::HideMaterialGroup(const TIDString& pGroupName, ICharacter* pCharacter, const TVector& vChSVelocity, float fRotSpeed, float fRandomize, int nEffectID) // STUB: SHH 0x1058a6a0 // Exact once TMatrix3::operator*(const TVector&) is inline in StdMathMatrix.h (it is only in PC/StdMathMatrix_pc.hpp, whose inline Matrix3Transform retail does not expand here).
+{
+	TCharScript_Render::TGroup* pGroup = FindGroup(pGroupName);
+	if (!pGroup) return false;
 
 
+	DisableMaterialGroup(pGroupName, pCharacter);
 
 
+	for (int i = 0; i < pGroup->m_dBodyParts.Length(); i++)
+	{
+
+		TVector vWSVelocity = *pCharacter->Mtx_GetWorld().Get_Matrix3() * ((TGO::RandNormal() * fRandomize + vChSVelocity.Normal() * (1.0 - fRandomize)).Normal() * vChSVelocity.Length());
 
 
+		TRotation rotation;
 
 
+		rotation.angle = TGO::Rand(1.0f) * fRotSpeed;
+		rotation.axis = *pCharacter->Mtx_GetWorld().Get_Matrix3() * TGO::RandNormal();
 
 
+		TCharScript_Render::TBoneCreator& creator = m_dBoneCreator[pGroup->m_dBodyParts[i]];
 
+		ChunkSystem::TSpawningChunk chunk = ChunkSystem::IChunkSystemManager::Instance()->ChunkSpawnBegin();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		chunk.Inst()->m_velocity = vWSVelocity;
+		chunk.Inst()->m_angularVelocity = rotation.axis * (rotation.angle * 0.017453292f);
+		ChunkSystem::THelpers::AlignChunkToBone(chunk.Inst(), pCharacter, creator.m_nameOfBone);
+		chunk.Inst()->AssignMesh(creator.m_meshHandle);
+		ChunkSystem::IChunkSystemManager::Instance()->ChunkSpawnEnd(chunk);
+	}
+	return true;
+}
 bool TCharScript_Render::EnableMaterialGroup(const TIDString& pGroupName, ICharacter* pCharacter) // FUNCTION: SHH 0x1058ad40
 {
 	return SetMaterialGroupState(pGroupName, pCharacter, true);
