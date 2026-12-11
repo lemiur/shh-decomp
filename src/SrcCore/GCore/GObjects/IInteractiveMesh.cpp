@@ -11411,217 +11411,217 @@ void IInteractiveMesh::HandleFailedRequirements() // STUB: SHH 0x103c0840 // The
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IInteractiveMesh::FinishInterrupted() // FUNCTION: SHH 0x103c12f0
+{
+	m_bTriggerMeshOnly = false;
+
+	ICharacter* pCharacter = (ICharacter*)TGO::GetObject(m_characterID, false);
+
+	if (pCharacter)
+	{
+		pCharacter->SetRigidBodiesKeyframed(false);
+		pCharacter->EnableAllIK(true);
+		pCharacter->EnableFootIK(true);
+	}
+
+
+
+
+
+	m_timeSinceLastUsed = 0.0f;
+
+	for (unsigned int i = 0, num = m_dpRequirements.Length(); i < num; ++i)
+	{
+		TInteractiveRequirements* pReq = m_dpRequirements.At(i);
+
+		if ((pReq->m_idsStateName == TIDStringLiteral("Any") || pReq->m_idsStateName == m_idsState) && (pReq->m_idsAttachmentName == TIDStringLiteral("Any") || m_pInteractiveAttachment->m_dAttachmentName.Contains(pReq->m_idsAttachmentName)))
+		{
+
+			if (pReq->m_bEquipLastHeldItem && m_lastHeldItemID != -1)
+			{
+				m_heldItemID = m_lastHeldItemID;
+				if (pCharacter)
+					pCharacter->Event_IMSEquip();
+			}
+		}
+	}
+
+	if (m_dTriggerOnObjectPercentage.Length())
+		ActivateTriggerList(m_dTriggerOnObjectPercentage, 100.0f);
+	if (m_dTriggerOnCharacterPercentage.Length())
+		ActivateTriggerList(m_dTriggerOnCharacterPercentage, 100.0f);
+	if (m_dTriggerOnFinish.Length())
+		ActivateTriggerList(m_dTriggerOnFinish, 100.0f);
+	if (m_dTriggerOnInterruptionFinish.Length())
+		ActivateTriggerList(m_dTriggerOnInterruptionFinish, 100.0f);
+
+
+	m_imsState = IMS_STATE_ACTIVE;
+
+	if (m_interruptionMode == 1)
+	{
+
+
+		if (m_pScriptOverride)
+		{
+			if (m_pScriptOverride->m_bAutomaticStartNextState && !m_pScriptOverride->m_automaticStartAttachment.IsEmpty() && ((m_bHasRequirements && !m_pScriptOverride->m_idsStateOnSucess.IsEmpty()) || (!m_bHasRequirements && m_pScriptOverride->m_pFailedSequence && !m_pScriptOverride->m_pFailedSequence->m_idsStateOnFail.IsEmpty())))
+			{
+				m_automaticStartAttachment = m_pScriptOverride->m_automaticStartAttachment;
+				m_imsState = IMS_STATE_AUTOMATIC_START;
+			}
+			if (m_bHasRequirements)
+			{
+				if (!m_pScriptOverride->m_idsTypeOnSucess.IsEmpty())
+				{
+					m_idsType = m_pScriptOverride->m_idsTypeOnSucess;
+					m_idsState = m_pScriptOverride->m_idsStateOnSucess;
+					ResetMesh();
+					CreateBounds();
+				}
+				SetState(m_pScriptOverride->m_idsStateOnSucess, true, false);
+			}
+			else if (m_pScriptOverride->m_pFailedSequence)
+			{
+				if (!m_pScriptOverride->m_pFailedSequence->m_idsTypeOnFail.IsEmpty())
+				{
+					m_idsType = m_pScriptOverride->m_pFailedSequence->m_idsTypeOnFail;
+					m_idsState = m_pScriptOverride->m_pFailedSequence->m_idsStateOnFail;
+					ResetMesh();
+					CreateBounds();
+				}
+				SetState(m_pScriptOverride->m_pFailedSequence->m_idsStateOnFail, true, false);
+			}
+			else
+				EnableCurrentStateBounds();
+		}
+		else if (m_pInteractiveAttachment)
+		{
+			if (m_pInteractiveAttachment->m_bAutomaticStartNextState && !m_pInteractiveAttachment->m_automaticStartAttachment.IsEmpty() && ((m_bHasRequirements && !m_pInteractiveAttachment->m_idsStateOnSucess.IsEmpty()) || (!m_bHasRequirements && m_pInteractiveAttachment->m_pFailedSequence && !m_pInteractiveAttachment->m_pFailedSequence->m_idsStateOnFail.IsEmpty())))
+			{
+				m_automaticStartAttachment = m_pInteractiveAttachment->m_automaticStartAttachment;
+				m_imsState = IMS_STATE_AUTOMATIC_START;
+			}
+			if (m_bHasRequirements)
+			{
+				if (!m_pInteractiveAttachment->m_idsTypeOnSucess.IsEmpty())
+				{
+					m_idsType = m_pInteractiveAttachment->m_idsTypeOnSucess;
+					m_idsState = m_pInteractiveAttachment->m_idsStateOnSucess;
+					ResetMesh();
+					CreateBounds();
+				}
+				SetState(m_pInteractiveAttachment->m_idsStateOnSucess, true, false);
+			}
+			else if (m_pInteractiveAttachment->m_pFailedSequence)
+			{
+				if (!m_pInteractiveAttachment->m_pFailedSequence->m_idsTypeOnFail.IsEmpty())
+				{
+					m_idsType = m_pInteractiveAttachment->m_pFailedSequence->m_idsTypeOnFail;
+					m_idsState = m_pInteractiveAttachment->m_pFailedSequence->m_idsStateOnFail;
+					ResetMesh();
+					CreateBounds();
+				}
+				SetState(m_pInteractiveAttachment->m_pFailedSequence->m_idsStateOnFail, true, false);
+			}
+			else
+				EnableCurrentStateBounds();
+		}
+
+		float start = m_objectAnimLength * (float)TTickTime::m_tps;
+		float end = 999999.0f;
+		if (m_dAttachmentSoundState.Length())
+			CheckAttachmentSounds(start, end);
+		if (m_dAttachmentFXState.Length())
+			CheckAttachmentFX(start, end);
+		if (m_dAttachmentChunkState.Length())
+			CheckAttachmentChunks(start, end);
+		CheckAttachmentModifyMesh(start, end);
+	}
+	else if (m_interruptionMode == 0)
+	{
+		if (m_dLinkedMeshMap.Length())
+			SnapLinkedMeshes(false);
+
+		if (m_pScriptOverride)
+		{
+			if (m_pScriptOverride->m_bAutomaticStartRewindState && !m_pScriptOverride->m_automaticStartRewindAttachment.IsEmpty() && ((m_bHasRequirements && !m_pScriptOverride->m_idsStateOnRewind.IsEmpty()) || (!m_bHasRequirements && m_pScriptOverride->m_pFailedSequence && !m_pScriptOverride->m_pFailedSequence->m_idsStateOnRewind.IsEmpty())))
+			{
+				m_automaticStartAttachment = m_pScriptOverride->m_automaticStartRewindAttachment;
+				m_imsState = IMS_STATE_AUTOMATIC_START;
+			}
+			if (m_bHasRequirements)
+			{
+				if (!m_pScriptOverride->m_idsTypeOnRewind.IsEmpty())
+				{
+					m_idsType = m_pScriptOverride->m_idsTypeOnRewind;
+					m_idsState = m_pScriptOverride->m_idsStateOnRewind;
+					ResetMesh();
+					CreateBounds();
+					SetState(m_pScriptOverride->m_idsStateOnRewind, true, false);
+					ResetState();
+				}
+				else
+					SetState(m_pScriptOverride->m_idsStateOnRewind, true, false);
+			}
+			else if (m_pScriptOverride->m_pFailedSequence)
+			{
+				if (!m_pScriptOverride->m_pFailedSequence->m_idsTypeOnRewind.IsEmpty())
+				{
+					m_idsType = m_pScriptOverride->m_pFailedSequence->m_idsTypeOnRewind;
+					m_idsState = m_pScriptOverride->m_pFailedSequence->m_idsStateOnRewind;
+					ResetMesh();
+					CreateBounds();
+					SetState(m_pScriptOverride->m_pFailedSequence->m_idsStateOnRewind, true, false);
+					ResetState();
+				}
+				else
+					SetState(m_pScriptOverride->m_pFailedSequence->m_idsStateOnRewind, true, false);
+			}
+			else
+				EnableCurrentStateBounds();
+		}
+		else if (m_pInteractiveAttachment)
+		{
+			if (m_pInteractiveAttachment->m_bAutomaticStartRewindState && !m_pInteractiveAttachment->m_automaticStartRewindAttachment.IsEmpty() && ((m_bHasRequirements && !m_pInteractiveAttachment->m_idsStateOnRewind.IsEmpty()) || (!m_bHasRequirements && m_pInteractiveAttachment->m_pFailedSequence && !m_pInteractiveAttachment->m_pFailedSequence->m_idsStateOnRewind.IsEmpty())))
+			{
+				m_automaticStartAttachment = m_pInteractiveAttachment->m_automaticStartRewindAttachment;
+				m_imsState = IMS_STATE_AUTOMATIC_START;
+			}
+			if (m_bHasRequirements)
+			{
+				if (!m_pInteractiveAttachment->m_idsTypeOnRewind.IsEmpty())
+				{
+					m_idsType = m_pInteractiveAttachment->m_idsTypeOnRewind;
+					m_idsState = m_pInteractiveAttachment->m_idsStateOnRewind;
+					ResetMesh();
+					CreateBounds();
+					SetState(m_pInteractiveAttachment->m_idsStateOnRewind, true, false);
+					ResetState();
+				}
+				else
+					SetState(m_pInteractiveAttachment->m_idsStateOnRewind, true, false);
+			}
+			else if (m_pInteractiveAttachment->m_pFailedSequence)
+			{
+				if (!m_pInteractiveAttachment->m_pFailedSequence->m_idsTypeOnRewind.IsEmpty())
+				{
+					m_idsType = m_pInteractiveAttachment->m_pFailedSequence->m_idsTypeOnRewind;
+					m_idsState = m_pInteractiveAttachment->m_pFailedSequence->m_idsStateOnRewind;
+					ResetMesh();
+					CreateBounds();
+					SetState(m_pInteractiveAttachment->m_pFailedSequence->m_idsStateOnRewind, true, false);
+					ResetState();
+				}
+				else
+					SetState(m_pInteractiveAttachment->m_pFailedSequence->m_idsStateOnRewind, true, false);
+			}
+			else
+				EnableCurrentStateBounds();
+		}
+	}
+
+	TickState(0.0f);
+}
 
 
 
@@ -12017,99 +12017,99 @@ void IInteractiveMeshTrigger::Prop_Serialize() // FUNCTION: SHH 0x103c3cb0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IInteractiveMeshTrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // STUB: SHH 0x103c41f0 frame 0x374 vs retail 0x360: our first five At(i) sites (type loop) reserve 4 bytes each, retail reserves none; code otherwise instruction-equal
+{
+	Parent::SlayEd_QueryDrawInfo(dList);
+	if (m_pIMS)
+	{
+		dList.Add(new TInstRenderDataLink(this, m_pIMS, TRGB(0.0f, 1.0f, 0.0f), true, 1.0f, false));
+
+		m_dTypeNames.Clear();
+		TInteractiveMeshGroup* pGroup = TInteractiveMeshManager::GetSingleton()->GetMeshGroup(TIDStringLiteral(m_pIMS->mesh.m_file.GetFile(REMOVE_EXT)));
+		TInteractiveMeshProfile* pProfile = TInteractiveMeshManager::GetSingleton()->GetMeshProfile(TIDStringLiteral(m_pIMS->mesh.m_file.GetFile(REMOVE_EXT)));
+		if (pGroup && pProfile)
+		{
+			for (unsigned int i = 0, num = pGroup->m_dMeshType.Length(); i < num; ++i)
+			{
+				if (pGroup->m_dMeshType.At(i).m_dProfileName.IsEmpty())
+					m_dTypeNames.Add(pGroup->m_dMeshType.At(i).m_idsTypeName);
+				else
+				{
+					for (unsigned int j = 0, numj = pGroup->m_dMeshType.At(i).m_dProfileName.Length(); j < numj; ++j)
+					{
+						if (pProfile->m_dProfileName.Contains(pGroup->m_dMeshType.At(i).m_dProfileName[j]))
+						{
+							m_dTypeNames.Add(pGroup->m_dMeshType.At(i).m_idsTypeName);
+							j = numj;
+						}
+					}
+				}
+			}
+		}
+		if (!m_dTypeNames.Contains(TIDStringLiteral("None")))
+			m_dTypeNames.Add(TIDStringLiteral("None"));
+		if (!m_dTypeNames.Contains(m_idsChangeType))
+			m_idsChangeType = TIDStringLiteral("None");
+
+		m_dStateNames.Clear();
+		TInteractiveMeshType* pType = NULL;
+		if (m_idsChangeType != TIDStringLiteral("None"))
+			pType = TInteractiveMeshManager::GetSingleton()->GetMeshType(pProfile, pGroup, m_idsChangeType);
+		else
+			pType = TInteractiveMeshManager::GetSingleton()->GetMeshType(pProfile, pGroup, m_pIMS->m_idsType);
+		if (!pType)
+			return;
+		for (unsigned int i = 0, num = pType->m_dMeshState.Length(); i < num; ++i)
+		{
+			if (pType->m_dMeshState.At(i).m_dProfileName.IsEmpty())
+				m_dStateNames.Add(pType->m_dMeshState.At(i).m_idsStateName);
+			else
+			{
+				for (unsigned int j = 0, numj = pType->m_dMeshState.At(i).m_dProfileName.Length(); j < numj; ++j)
+				{
+					if (pProfile->m_dProfileName.Contains(pType->m_dMeshState.At(i).m_dProfileName[j]))
+					{
+						m_dStateNames.Add(pType->m_dMeshState.At(i).m_idsStateName);
+						j = numj;
+					}
+				}
+			}
+		}
+		if (!m_dStateNames.Contains(TIDStringLiteral("None")))
+			m_dStateNames.Add(TIDStringLiteral("None"));
+		if (!m_dStateNames.Contains(m_idsChangeState))
+			m_idsChangeState = TIDStringLiteral("None");
+
+		TInteractiveMeshState* pState = NULL;
+		if (m_idsChangeState != TIDStringLiteral("None"))
+			pState = TInteractiveMeshManager::GetSingleton()->GetMeshState(pProfile, pType, m_idsChangeState);
+		else
+			pState = TInteractiveMeshManager::GetSingleton()->GetMeshState(pProfile, pType, m_pIMS->m_idsState);
+		if (!pState)
+			return;
+		m_dAttachmentNames.Clear();
+		m_dAttachmentNames.Add(TIDStringLiteral(""));
+		for (unsigned int i = 0, num = pState->m_dMeshAttachment.Length(); i < num; ++i)
+			m_dAttachmentNames.Add(pState->m_dMeshAttachment.At(i).m_dAttachmentName);
+		if (!m_dAttachmentNames.Contains(m_idsAttachmentName))
+			m_idsAttachmentName = TIDStringLiteral("");
+	}
+	else
+	{
+		m_dTypeNames.Clear();
+		m_dTypeNames.Add(TIDStringLiteral("None"));
+		m_idsChangeType = TIDStringLiteral("None");
+		m_dStateNames.Clear();
+		m_dStateNames.Add(TIDStringLiteral("None"));
+		m_idsChangeState = TIDStringLiteral("None");
+		m_dAttachmentNames.Clear();
+		m_dAttachmentNames.Add(TIDStringLiteral(""));
+		m_idsAttachmentName = TIDStringLiteral("");
+	}
+
+	if (m_pChar)
+		dList.Add(new TInstRenderDataLink(this, m_pChar, TRGB(0.0f, 0.0f, 1.0f), true, 1.0f, false));
+}
 
 
 
