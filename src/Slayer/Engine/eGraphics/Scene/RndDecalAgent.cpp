@@ -46,7 +46,7 @@ struct DecalWorkData
 #include "../platform_specific/dx9/RndResource_DX9.h"
 #include "../../../Standard/StdTimer.h"
 #include <d3d9.h>
-
+#include "../../../Standard/StdStatistics.h"
 float Max3(float a, float b, float c) // FUNCTION: SHH 0x111029e0
 {
 	return MathMax(MathMax(a, b), c);
@@ -487,169 +487,169 @@ TRndDecalAgent::~TRndDecalAgent() // FUNCTION: SHH 0x11102bd0
 
 
 
-void TRndDecalAgent::Execute() // STUB: SHH 0x11102c30 // The tint call requires compatible shared TRndVisualHint and TRndVisualHint_Tint vtables.
+void TRndDecalAgent::Execute() // FUNCTION: SHH 0x11102c30
 {
 
 
+	gNumVerticesThisFrame = 0;
+	gNumLocksThisFrame = 0;
+	gLastMSDecalGenerationThisFrame = 0.0f;
 
 
 
 
 
 
+	unsigned int numberOfDecalsExpandedThisExecution = 0;
 
+	for (int i = 0; i < s_MaxDecals; ++i)
+	{
+		if (numberOfDecalsExpandedThisExecution >= 2)
+			break;
 
+		TRndDecalInterface::TDecal* pCurrentDecal = &TRndDecalInterface::m_Decals[i];
 
+		if (pCurrentDecal->IsFree())
+			continue;
 
 
 
+		if (pCurrentDecal->IsBusy())
+			continue;
 
 
+		if (pCurrentDecal->m_remainingLifetime <= 0.0f)
+			continue;
 
+		if (pCurrentDecal->HasBeenProcessed())
+			continue;
 
 
+		pCurrentDecal->SetBusy();
 
+		++numberOfDecalsExpandedThisExecution;
 
 
+		TTimerManager::PushTimer(__FILE__, __LINE__, "CalculatePoolVertex");
+		{
 
+			bool success = CalculateDecalVertexData(*pCurrentDecal);
+			if (success)
+			{
+				pCurrentDecal->SetHasBeenProcessed();
 
+				if (s_VertexScratchPool.GetVertexCount() == 0)
+					pCurrentDecal->Clear();
+			}
+			else
+			{
+				Log("DecalAgent failed to process a decal, the geometry must have been too complex");
+				pCurrentDecal->Clear();
+			}
+		}
+		TTimerManager::PopTimer(__FILE__, __LINE__);
 
+		if (!pCurrentDecal->IsFree())
+		{
 
+			bool bOutOfIMMBatches = false;
+			for (unsigned int i = 0; i < pCurrentDecal->GetDecalDataSetCount(); ++i)
+			{
 
+				TRndDecalInterface::DecalDataSet* pDecalDataSet = &pCurrentDecal->m_decalDataSets[i];
 
 
+				if (pDecalDataSet->m_TriangleCount == 0)
+					continue;
 
 
+				pDecalDataSet->SetGeometry(CreateImmGeometry(*pDecalDataSet, pCurrentDecal->m_material));
 
 
 
+				if (pDecalDataSet->GetGeometry() == 0)
+				{
+					bOutOfIMMBatches = true;
+					break;
+				}
+			}
 
 
+			if (bOutOfIMMBatches)
+			{
+				Log("DecalAgent couldn't convert a processed decal into an IMM batch");
+				pCurrentDecal->Clear();
+			}
+		}
 
+		pCurrentDecal->ClearBusy();
+	}
 
 
+	for (int i = 0; i < s_MaxDecals; ++i)
+	{
+		TRndDecalInterface::TDecal* pCurrentDecal = &TRndDecalInterface::m_Decals[i];
 
+		if (pCurrentDecal->IsFree())
+			continue;
 
+		if (pCurrentDecal->IsBusy())
+			continue;
 
+		pCurrentDecal->SetBusy();
 
+		pCurrentDecal->m_remainingLifetime -= TRndDeviceManager::GetTimeDeltaMs();
+		if (pCurrentDecal->m_remainingLifetime > 0.0f)
+		{
+			for (unsigned int i = 0; i < pCurrentDecal->GetDecalDataSetCount(); ++i)
+			{
+				TRndDecalInterface::DecalDataSet* pDecalDataSet = &pCurrentDecal->m_decalDataSets[i];
+				if (pDecalDataSet->GetGeometry())
+				{
 
 
 
 
+					if (pCurrentDecal->m_remainingLifetime < pCurrentDecal->m_fadeTimeMS)
+						pDecalDataSet->GetGeometry()->VisualHint_Tint(pCurrentDecal->m_remainingLifetime / pCurrentDecal->m_fadeTimeMS, TRGB(1.0f, 1.0f, 1.0f), TRGB(0.0f, 0.0f, 0.0f), false);
 
 
+					m_pInputLists[0]->m_renderableList.CreateAndAddLink(pDecalDataSet->GetGeometry(), RND_SCENELINK_RENDERABLE);
 
+				}
 
+			}
+		}
+		else
+			pCurrentDecal->Clear();
 
+		pCurrentDecal->ClearBusy();
+	}
 
 
 
+	if (gLargestNumLocks < gNumLocksThisFrame)
+	{
+		gLargestNumLocks = gNumLocksThisFrame;
+		Log(TErrorString("RndDecalAgent : largest number of vb locks %d", gLargestNumLocks));
+	}
+	{ static TIDString __s_statName("Max total vertex/index buffer Locks"); static TStatisticsManager::TStatisticsNode* __s_pStatNode = 0; __s_pStatNode = TStatisticsManager::Increment(__s_pStatNode, __s_statName, ESTATCATEGORY_RENDER_DECALS, gLargestNumLocks); }
 
+	if (gLargestNumVertices < gNumVerticesThisFrame)
+	{
+		gLargestNumVertices = gNumVerticesThisFrame;
+		Log(TErrorString("RndDecalAgent : largest number of verts grew to %d", gLargestNumVertices));
+	}
 
+	{ static TIDString __s_statName("Max total vertices"); static TStatisticsManager::TStatisticsNode* __s_pStatNode = 0; __s_pStatNode = TStatisticsManager::Increment(__s_pStatNode, __s_statName, ESTATCATEGORY_RENDER_DECALS, gLargestNumVertices); }
 
+	if (gLargestMSDecalGeneration < gLastMSDecalGenerationThisFrame)
+	{
+		gLargestMSDecalGeneration = gLastMSDecalGenerationThisFrame;
+		Log(TErrorString("RndDecalAgent : most expensive decal processing grew to %f", gLargestMSDecalGeneration));
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	{ static TIDString __s_statName("Max time to create decal"); static TStatisticsManager::TStatisticsNode* __s_pStatNode = 0; __s_pStatNode = TStatisticsManager::Increment(__s_pStatNode, __s_statName, ESTATCATEGORY_RENDER_DECALS, (int)gLargestMSDecalGeneration); }
 
 
 }
@@ -1920,8 +1920,8 @@ TRndImmGeometry* TRndDecalAgent::CreateImmGeometry(TRndDecalInterface::DecalData
 // FUNCTION: SHH 0x1110be00 ??0Vertex@WorkFace@@QAE@XZ
 // FUNCTION: SHH 0x1110bee0 ??0DecalVertexPool@@QAE@XZ
 
-// Additional functions owned by this object.
-// STUB: SHH 0x1110b5a0 ?SetHasBeenProcessed@TDecal@TRndDecalInterface@@QAEXXZ // Requires the assertion at line 193 of the shared decal-interface header.
+
+
 
 
 
