@@ -708,7 +708,7 @@ TCommit_FlyToTarget::~TCommit_FlyToTarget() // FUNCTION: SHH 0x10ceb760
 	pCharacter->Phys_SetStickToGround(false);
 }
 
-bool TCommit_FlyToTarget::Tick(float elapsed) // STUB: SHH 0x10ceb890 // exact once PC/StdMathMatrix_pc.hpp Matrix3Transform has its __asm SSE body (g_rgf1 static): the declined sites then charge retail's /Ob1 budget and the first unary minus expands
+bool TCommit_FlyToTarget::Tick(float elapsed) // FUNCTION: SHH 0x10ceb890
 {
 	bool shouldGetDeleted = false;
 	if (m_useSpeed)
