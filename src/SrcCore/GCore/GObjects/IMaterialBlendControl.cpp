@@ -13,7 +13,7 @@
 #include "StdTimer.h"
 #include "../../../Slayer/Engine/eGraphics/Scene/rndWorld.h"
 #include "../../../Slayer/Engine/eGraphics/Scene/RndSector.h"
-#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.h"
+#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
 #include "../../../Slayer/Engine/eGraphics/Geometry/RndMesh.h"
 #include "StdMathInclude.h"
 #include "StdAssert.h"
@@ -157,7 +157,7 @@ void IMaterialBlendControl::InitInLevel() // FUNCTION: SHH 0x102aaad0
 
 
 
-void IMaterialBlendControl::FindMeshes() // STUB: SHH 0x102ab000 // Blocked on TRndModel::GetMesh inline body (RndModel.hpp).
+void IMaterialBlendControl::FindMeshes() // FUNCTION: SHH 0x102ab000
 {
 	for (int i = 0, Count = m_dMaterialBlendMesh.Length(); i < Count; ++i)
 	{
