@@ -1,3 +1,4 @@
+// flags: /D RND_EXTERNAL
 #include "StdDynArray.hpp"
 #include "GameExec.h"
 #include "ControllerCheatDisplay.h"
@@ -50,7 +51,6 @@
 #include "Scene/RndCamera.hpp"
 #include <limits.h>
 #include "../../Slayer/Engine/eGraphics/particles/FXParticleTemplate.h"
-
 #include "ILevelProperties.h"
 #include "XMLSpecialFXManager.h"
 #include "GObjects/CharScriptImplement.h"
@@ -6341,9 +6341,14 @@ template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TSpecialFXXMLPreCa
 // FUNCTION: SHH 0x101ddea0 ?GetInstance@TGameNetDebugServer@@SAPAU1@XZ
 // FUNCTION: SHH 0x101e1eb0 ?IsResourceValid@?$TResource@UTRndModel@@@@QBE_NXZ
 template bool TResource<TRndModel>::IsResourceValid() const;
-// STUB: SHH 0x101de1c0 ??0TRndVisualHint_Tint@@QAE@MABUTRGB@@0_N@Z // blocked by TRndVisualHint dtor MAE vs UAE
+// FUNCTION: SHH 0x101de0d0 ?VisualHint_Tint@TRndRenderable@@QAEXMABUTRGB@@0_N@Z
+// FUNCTION: SHH 0x101de1c0 ??0TRndVisualHint_Tint@@QAE@MABUTRGB@@0_N@Z
+// FUNCTION: SHH 0x101de340 ?Duplicate@TRndVisualHint@@MAEPAU1@XZ
+// FUNCTION: SHH 0x101de360 ??1TRndVisualHint@@MAE@XZ
+// FUNCTION: SHH 0x101de380 ??_GTRndVisualHint@@MAEPAXI@Z
 // FUNCTION: SHH 0x101de530 ??3TRndVisualHint_Tint@@SAXPAX@Z
 // FUNCTION: SHH 0x101de540 ??_GTRndVisualHint_Tint@@UAEPAXI@Z
+// FUNCTION: SHH 0x101de570 ?SetOpacityStateFlag@TRndRenderable@@IAEXMI@Z
 // FUNCTION: SHH 0x101de720 ?SetMatrix@TRndCameraBase@@QAEXABUTMatrix4@@@Z
 // FUNCTION: SHH 0x101de810 ??1TVariableDefinition@@QAE@XZ
 // FUNCTION: SHH 0x101de640 ?SetFOV@TRndCameraBase@@QAEXM@Z

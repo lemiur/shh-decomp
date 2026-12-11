@@ -13,7 +13,7 @@
 #include "../../../Slayer/Engine/eGraphics/VisualHints/RndVisualHint_GroundFogHole.h"
 #include "../../GMesh/GMMesh.h"
 INSTANCE_IMPLEMENT(IGroundFogControl, IEntity) // FUNCTION: SHH 0x1029c4d0 // FUNCTION: SHH 0x1029c4e0 // FUNCTION: SHH 0x1029c4f0 // FUNCTION: SHH 0x1029c500 // FUNCTION: SHH 0x1029c510
-
+// flags: /D RND_EXTERNAL
 
 
 

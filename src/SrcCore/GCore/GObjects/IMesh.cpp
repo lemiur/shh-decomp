@@ -17,7 +17,7 @@
 #include "../THavokRagdollManager.h"
 #include "../../GHavokPhysics/HavokRigidBody.h"
 #include "../../GHavokPhysics/HavokCollisionSystem.h"
-
+// flags: /D RND_EXTERNAL
 #include "TargetFinder.h"
 #include "IProjectileManager.h"
 #include "IStreamedCinematicManager.h"

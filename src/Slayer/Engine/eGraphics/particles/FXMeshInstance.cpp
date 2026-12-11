@@ -300,7 +300,7 @@ void TFXMeshInstance::FreeData() // FUNCTION: SHH 0x10ffca60
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x10ffe1a0 ??_GTFXMeshInstance@@UAEPAXI@Z
 
-// STUB: SHH 0x10ffe1e0 ?Duplicate@TRndVisualHint_UVMod@@UAEPAUTRndVisualHint@@XZ // Retail emits a public Duplicate, while the existing UV hint declares it protected.
+// FUNCTION: SHH 0x10ffe1e0 ?Duplicate@TRndVisualHint_UVMod@@UAEPAUTRndVisualHint@@XZ
 // FUNCTION: SHH 0x10ffe280 ??1TRndVisualHint@@UAE@XZ // The visual-hint destructor and its emitting caller are unresolved.
-// STUB: SHH 0x10ffe2a0 ?Init@TRndVisualHint_Tint@@QAEXMABUTRGBA@@0_N@Z // Retail emits a public Init, while the existing tint hint declares it private.
+// FUNCTION: SHH 0x10ffe2a0 ?Init@TRndVisualHint_Tint@@QAEXMABUTRGBA@@0_N@Z
 // FUNCTION: SHH 0x10ffe410 ?SetOpacityStateFlag@TRndRenderable@@QAEXMI@Z

@@ -940,12 +940,9 @@ template void TArray<TCharCoords>::OnHeapReset();
 // FUNCTION: SHH 0x10fe11a0 ?Add@?$TArray@UTCharCoords@@@@QAEHABUTCharCoords@@@Z
 template int TArray<TCharCoords>::Add(const TCharCoords&);
 // FUNCTION: SHH 0x10fe1880 ?SetTextureOverride@TRndImm@@SAXAAU?$TResource@UTRndTexture@@@@@Z
-TRndVisualHint* TRndVisualHint::Duplicate() // FUNCTION: SHH 0x10fe19a0
-{
-	return this;
-}
-// STUB: SHH 0x10fe1a00 // The canonical immediate-mode texture override and visual-hint virtual declarations are required. ?Duplicate@TRndVisualHintP_Texture@@UAEPAUTRndVisualHint@@XZ
-// STUB: SHH 0x10fe1ab0 // The canonical immediate-mode texture override and visual-hint virtual declarations are required. ?Duplicate@TRndVisualHintT_Texture@@UAEPAUTRndVisualHint@@XZ
+// FUNCTION: SHH 0x10fe19a0 ?Duplicate@TRndVisualHint@@UAEPAU1@XZ
+// FUNCTION: SHH 0x10fe1a00 ?Duplicate@TRndVisualHintP_Texture@@UAEPAUTRndVisualHint@@XZ
+// FUNCTION: SHH 0x10fe1ab0 ?Duplicate@TRndVisualHintT_Texture@@UAEPAUTRndVisualHint@@XZ
 // FUNCTION: SHH 0x10fe2200 ?At@?$TArray@UTNormalizedCharCoords@TRndFont@@@@QBEABUTNormalizedCharCoords@TRndFont@@H@Z
 // FUNCTION: SHH 0x10fe22f0 ?SetAllocLength@?$TArray@UTNormalizedCharCoords@TRndFont@@@@QAEXH@Z
 // FUNCTION: SHH 0x10fe2540 ?Expand@?$TArray@UTNormalizedCharCoords@TRndFont@@@@AAEXH@Z

@@ -15,8 +15,8 @@ struct TRndVisualHintP_Texture : public TRndVisualHint
 	virtual ~TRndVisualHintP_Texture() {}
 	void SetTextureReadMask(const TRndColor& mask);
 	TRndColor& GetTextureReadMask();
-	friend struct TRndVisualHintManager; friend struct TRndMaterial_BRDF; friend struct TRndMaterial_DisplacedNormalMap; friend struct TRndMaterial_DualNormalMap; friend struct TRndMaterial_DualRibbonNormalMapWithBRDF; friend struct TRndMaterial_DualTexturedNormalMap; friend struct TRndMaterial_DualTexturedNormalMapWithBlendTexture; friend struct TRndMaterial_DualTexturedReflCubeNormalMap; friend struct TRndMaterial_DynamicWater; friend struct TRndMaterial_GroundFog; friend struct TRndMaterial_IMM; friend struct TRndMaterial_LerpMaskBRDF; friend struct TRndMaterial_LerpMaskNormalMap; friend struct TRndMaterial_LerpMaskNormalMapWithBRDF; friend struct TRndMaterial_LerpMaskSkin; friend struct TRndMaterial_LerpNormalMap; friend struct TRndMaterial_LerpNormalMapWithBRDF; friend struct TRndMaterial_Mirror; friend struct TRndMaterial_MoviePlayback; friend struct TRndMaterial_NormalMap; friend struct TRndMaterial_NormalMapWithBRDF; friend struct TRndMaterial_NormalMapWithDualBRDF; friend struct TRndMaterial_Particle; friend struct TRndMaterial_Particle_PointSprite; friend struct TRndMaterial_ReflCubeNormalMap; friend struct TRndMaterial_ReflCubeNormalMapWithBRDF; friend struct TRndMaterial_SingleTexture; friend struct TRndMaterial_Skin; friend struct TRndMaterial_Specular; friend struct TRndMaterial_TripleTexturedNormalMap; friend struct TRndMaterial_UVsOpacityNormalMap; // their ProcessVisualHints (RndVisualHintProcess.hpp) read the sampler and texture
-protected:
+
+RND_PROTECTED:
 	unsigned int m_samplerIndex;
 	bool m_bSetVertexSampler;
 	TResource<TRndTexture> m_pTexture;
@@ -46,7 +46,7 @@ struct TRndVisualHintT_Texture : public TRndVisualHintP_Texture
 	static void* operator new(unsigned int size);
 	static void operator delete(void* ptr);
 
-protected:
+RND_PROTECTED:
 	virtual TRndVisualHint* Duplicate() { TRndVisualHintT_Texture* pNew = new TRndVisualHintT_Texture(m_pTexture, 0, false); return pNew; }
 };
 

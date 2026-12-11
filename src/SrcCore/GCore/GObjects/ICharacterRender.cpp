@@ -4,7 +4,7 @@
 #include "ICharacterProfile.h"
 // A completed sequence with this flag keeps its final alpha while it is the newest sequence.
 static const unsigned int FADE_SEQUENCE_HOLD_FINAL = 0x1;
-
+// flags: /D RND_EXTERNAL
 // The first script interpolation channel scales the render alpha.
 static const int SCRIPT_INTERP_ALPHA = 0;
 #include "../../GHavokPhysics/HavokCollisionSystem.h"

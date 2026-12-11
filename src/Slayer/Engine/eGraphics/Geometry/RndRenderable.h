@@ -37,9 +37,9 @@ enum ERndRenderPass
 	RND_RENDERPASS_POSTBACKBUFFERBLUR = 3,
 	RND_NUM_RENDERPASSES = 4,
 };
-
 struct TRndRenderable
 {
+RND_PROTECTED:
 	TRndRenderableType m_type;
 	unsigned char m_conditionalRenderID;
 	unsigned char m_synchronizeListState;
@@ -130,7 +130,7 @@ struct TRndRenderable
 	void SetRenderPassHint_PostParticles();
 	void SetRenderPassHint_PostBackBufferBlur();
 	ERndRenderPass GetRenderPassIndex();
-	TRndRenderableType GetRenderableType() const { return m_type; }
+public: TRndRenderableType GetRenderableType() const { return m_type; }
 	void SetGhostingStateFlag();
 	void ClearGhostingStateFlag();
 	bool IsGhosted() const { return (m_stateFlags & 0x4) != 0; }

@@ -11,7 +11,7 @@
 #include "../../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
 #include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 #include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
-
+// flags: /D RND_EXTERNAL
 
 
 

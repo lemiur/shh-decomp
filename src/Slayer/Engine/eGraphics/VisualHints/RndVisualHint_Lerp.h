@@ -1,12 +1,11 @@
 #ifndef RNDVISUALHINT_LERP_H
 #define RNDVISUALHINT_LERP_H
-
 #include "RndVisualHint.h"
 #include "../system/RndMemory.h"
 #include "../Geometry/RndRenderable.h"
-
 struct TRndVisualHint_Lerp : public TRndVisualHint
 {
+RND_PRIVATE:
 	float m_percentile;
 	void Init(float percentile)
 	{
@@ -14,12 +13,13 @@ struct TRndVisualHint_Lerp : public TRndVisualHint
 		m_lifespan = RND_VISUALHINTLIFE_TEMPORARY;
 		m_percentile = percentile;
 	}
+public:
 	TRndVisualHint_Lerp(const float percentile) { Init(percentile); }
 	TRndVisualHint_Lerp(TRndVisualHint_Lerp* in) { Init(in->m_percentile); }
 	virtual ~TRndVisualHint_Lerp() {}
 	static void* operator new(unsigned int size) { return TRndStackPool::Alloc(size, RND_MEM_ALIGN_16); }
 	static void operator delete(void* ptr) {}
-protected:
+RND_PROTECTED:
 	virtual TRndVisualHint* Duplicate() // FUNCTION: SHH 0x102acba0
 	{
 		TRndVisualHint_Lerp* pHint = new TRndVisualHint_Lerp(this);

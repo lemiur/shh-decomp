@@ -22,7 +22,7 @@
 #include "../../Slayer/StdGlobal/StdGlobalParticleEvents.h"
 #undef FindResource
 #include "../../Slayer/Engine/eGraphics/VisualHints/RndVisualHint_Texture.h"
-
+// flags: /D RND_EXTERNAL
 
 void IInvestigationPuzzle_WireSwap::PuzzleStateMachineMessage(TPuzzleStateMachineMessage* pMessage) // FUNCTION: SHH 0x10e8c020
 {

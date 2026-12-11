@@ -26,8 +26,8 @@
 #include "TGCoreInterface.h"
 #include "../GMesh/GMMesh.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
-struct TRTTI;
-struct TMovieMesh;
+// flags: /D RND_EXTERNAL
+struct TRTTI; struct TMovieMesh;
 // GLOBAL: SHH 0x11a95aac
 TArray<TString> s_MovieNames;
 // FUNCTION: SHH 0x10378050 ??0?$TArray@UTLineEntry@TMovieSubtitleManager@@@@QAE@XZ

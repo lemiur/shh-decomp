@@ -25,7 +25,7 @@ INSTANCE_IMPLEMENT(IMaterialBlendControl, IEntity) // FUNCTION: SHH 0x102aa430 /
 IMaterialBlendControl::IMaterialBlendControl() // FUNCTION: SHH 0x102aa4b0
 {
 }
-
+// flags: /D RND_EXTERNAL
 
 
 

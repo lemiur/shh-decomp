@@ -11,7 +11,7 @@
 INSTANCE_IMPLEMENT(IUVScrollControl, IEntity) // FUNCTION: SHH 0x102b8830 // FUNCTION: SHH 0x102b8840 // FUNCTION: SHH 0x102b8850 // FUNCTION: SHH 0x102b8860 // FUNCTION: SHH 0x102b8870
 #include "TCinematic.h"
 #include "TCinematics.h"
-
+// flags: /D RND_EXTERNAL
 #define DEGREES_TO_RADIANS 0.017453292f
 #include "TInstRenderData.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"

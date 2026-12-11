@@ -33,6 +33,7 @@
 #include "../../GScriptCore/ScriptCharacter.h"
 #include "../../../Slayer/StdGlobal/StdGlobalStream.h"
 #include "TInstRenderData.h"
+// flags: /D RND_EXTERNAL
 template<bool bEnabled> struct TCrashDataGuard {
 	TCrashDataGuard(TCrashArea crashArea, int crashId, const char* crashData) : m_savedContext(crashArea, crashId, crashData) { m_savedContext = IStandard->base.pIF->PushCrashDataContext(TCrashDataContext(crashArea, crashId, crashData)); }
 	~TCrashDataGuard() { IStandard->base.pIF->PopCrashDataContext(m_savedContext); } // FUNCTION: SHH 0x10437ca0
@@ -42,7 +43,6 @@ private:
 #include "GAttackCollision.h"
 #include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
 #include "../../GMesh/GMAnimMeshAHO.h"
-
 
 
 
