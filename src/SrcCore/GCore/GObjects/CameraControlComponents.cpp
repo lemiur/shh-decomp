@@ -1763,7 +1763,7 @@ void TObjectPoint::InitObjects() // FUNCTION: SHH 0x10479110
 
 	if (pSpawnPlayer)
 	{
-		m_pObject = pSpawnPlayer->GetPlayer();
+		m_pObject = (IObject*)pSpawnPlayer->GetPlayer(); // X360 _d expands operator=(T*) here (rhs copied to an IInstance*), not operator=<ICharacter>
 		m_objId = m_pObject->GetID();
 	}
 }
