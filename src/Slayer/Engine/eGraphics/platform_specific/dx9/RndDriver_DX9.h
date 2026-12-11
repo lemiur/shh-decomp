@@ -92,7 +92,7 @@ public:
 	static void DepthTest_Pop();
 	static void RenderStates_PopAll();
 	static bool GetFrameBufferDimension(unsigned int& width, unsigned int& height);
-	static void SetPixelShaderConstant(unsigned int registerID, const float* pConstantData, int offset, int count, int elementSize);
+	static void SetPixelShaderConstant(unsigned int registerID, const float* pConstantData, int offset, int count, int elementSize); static void SetPixelShaderMatrix4x3(const unsigned int registerID, const float* pConstantData, const int offset, const int count) { SetPixelShaderConstant(registerID, pConstantData, offset, count, 3); }
 	static void SetVertexShaderConstant(unsigned int registerID, const float* pConstantData, int offset, int count, int elementSize); static void SetVertexShaderMatrix4x4(const unsigned int registerID, const float* pConstantData, const int offset, const int count) { SetVertexShaderConstant(registerID, pConstantData, offset, count, 4); }
 	static void SetPixelShaderVPOSToUVScaleConstant(unsigned int registerID, unsigned int bufferHeight,
 		unsigned int windowWidth, unsigned int windowHeight);
