@@ -942,7 +942,7 @@ bool TAIDatabaseMgr::LoadNavMeshFlagData(const char* filename) // FUNCTION: SHH 
 	return bSuccess;
 }
 
-bool TAIDB_NavMeshFlagsRecord::LoadFromGroupList(const TSurfaceEdgePropertyManager::TPropertyGroupList& groupList) // STUB: SHH 0x1062dcc0 // Retail reserves four fewer stack bytes for the flag and property lookups.
+bool TAIDB_NavMeshFlagsRecord::LoadFromGroupList(const TSurfaceEdgePropertyManager::TPropertyGroupList& groupList) // FUNCTION: SHH 0x1062dcc0
 {
 	TXMLNavmeshFacePropGroup propGroupFaces;
 	TXMLNavmeshFacePropGroup propGroupChars;
@@ -994,7 +994,7 @@ bool TAIDB_NavMeshFlagsRecord::LoadFromGroupList(const TSurfaceEdgePropertyManag
 		for (unsigned int iTestClass = 0; iTestClass < (unsigned int)TAITools::GetNumCharacterClasses(); ++iTestClass)
 		{
 			TIDString idCharClass(TAITools::CharClassNameFromEnum((EAICharClass)iTestClass));
-			if (idCharClass == propGroupChars.dFaceFlags.At(iFlag).flagName)
+			if (idCharClass == propGroupChars.dFaceFlags[iFlag].flagName)
 			{
 				m_dDisallowCharacterBits.Set(iTestClass, 0);
 
