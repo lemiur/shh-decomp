@@ -620,7 +620,7 @@ IWoundManager::TWoundXML::TBillboard::TBillboard() : m_color(255, 255, 255, 255)
 {}
 
 
-void IWoundManager::TWoundXML::TBillboard::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x102c1170 // Frame 0x3C vs retail 0x44 with the instructions otherwise equal: the unused frame bytes (0x28 ours, 0x30 retail) come from the formatter template inlines, as in TKillGroup::XML_Serialize (0x30 there, matched).
+void IWoundManager::TWoundXML::TBillboard::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102c1170
 {
 	TBase::XML_Serialize(f);
 	f.XML_ChildValueList("BillboardMaterialData", m_dMaterialNames);

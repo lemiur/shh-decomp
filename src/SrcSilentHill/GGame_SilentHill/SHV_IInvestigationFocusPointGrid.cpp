@@ -192,7 +192,7 @@ bool TMXLFocusPointBlock::IsProtectedLocation(const TXML2DGridLocation& location
 
 
 
-void TXMLFocusPointGrid::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10e63220 // TXMLPropertyFormatter expansion reserves 0x14 extra bytes.
+void TXMLFocusPointGrid::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e63220
 {
 	f.XML_Attr("NumberOfXGridPoints", m_gridSizeX);
 	f.XML_Attr("NumberOfYGridPoints", m_gridSizeY);

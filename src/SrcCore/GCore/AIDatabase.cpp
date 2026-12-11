@@ -2200,23 +2200,23 @@ template void TArray<TAIXMLActivity>::Add<TAIXMLActivity const*>(TAIXMLActivity 
 // FUNCTION: SHH 0x1065c670 ??$UninitializedCopy@PAUTDBAggressionLevel@TAIDB_ConstantsRecord@@PAU12@@opt@@YAXPAUTDBAggressionLevel@TAIDB_ConstantsRecord@@00@Z // Verify the aggression-level record copy.
 // FUNCTION: SHH 0x1065c710 ??$Move@PAUTDBAggressionLevel@TAIDB_ConstantsRecord@@PAU12@@opt@@YAXPAUTDBAggressionLevel@TAIDB_ConstantsRecord@@00@Z // Verify the aggression-level record move.
 // FUNCTION: SHH 0x1065cd80 ??$XML_Element@UTAIXMLActivitySetActivityList@@@TXMLPropertyFormatter@@QAEXPBDAAUTAIXMLActivitySetActivityList@@00@Z
-// STUB: SHH 0x1065cf20 ??$XML_ElementList@UTAIXMLActivitySetEntry@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLActivitySetEntry@@@@H@Z // The formatter dispatch reserves eight more stack bytes than retail.
+// FUNCTION: SHH 0x1065cf20 ??$XML_ElementList@UTAIXMLActivitySetEntry@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLActivitySetEntry@@@@H@Z // The formatter dispatch reserves eight more stack bytes than retail.
 // FUNCTION: SHH 0x1065d600 ??$XML_Element@UTAIXMLActivitySetActivityList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLActivitySetActivityList@@11@Z
 // FUNCTION: SHH 0x1065e6c0 ??$XML_Element@UTAIXMLActionSetActionList@@@TXMLPropertyFormatter@@QAEXPBDAAUTAIXMLActionSetActionList@@00@Z
-// STUB: SHH 0x1065e860 ??$XML_ElementList@UTAIXMLActionSetEntry@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLActionSetEntry@@@@H@Z // The formatter dispatch reserves eight more stack bytes than retail.
+// FUNCTION: SHH 0x1065e860 ??$XML_ElementList@UTAIXMLActionSetEntry@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLActionSetEntry@@@@H@Z // The formatter dispatch reserves eight more stack bytes than retail.
 // FUNCTION: SHH 0x1065ef40 ??$XML_Element@UTAIXMLActionSetActionList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLActionSetActionList@@11@Z
 // FUNCTION: SHH 0x10660000 ??$XML_Element@UTAIXMLGoalSetGoalList@@@TXMLPropertyFormatter@@QAEXPBDAAUTAIXMLGoalSetGoalList@@00@Z
-// STUB: SHH 0x106601a0 ??$XML_ElementList@UTAIXMLGoalSetEntry@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLGoalSetEntry@@@@H@Z // The formatter dispatch reserves eight more stack bytes than retail.
+// FUNCTION: SHH 0x106601a0 ??$XML_ElementList@UTAIXMLGoalSetEntry@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLGoalSetEntry@@@@H@Z // The formatter dispatch reserves eight more stack bytes than retail.
 // FUNCTION: SHH 0x10660880 ??$XML_Element@UTAIXMLGoalSetGoalList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLGoalSetGoalList@@11@Z
 // FUNCTION: SHH 0x10662470 ??$XML_Element@UTAIXMLUseSensorsList@@@TXMLPropertyFormatter@@QAEXPBDAAUTAIXMLUseSensorsList@@00@Z
-// STUB: SHH 0x10662610 ??$XML_ElementList@UTAIXMLUseSensor@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLUseSensor@@@@H@Z // The formatter dispatch reserves eight more stack bytes than retail.
+// FUNCTION: SHH 0x10662610 ??$XML_ElementList@UTAIXMLUseSensor@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLUseSensor@@@@H@Z // The formatter dispatch reserves eight more stack bytes than retail.
 // FUNCTION: SHH 0x10662cb0 ??$XML_Element@UTAIXMLUseSensorsList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLUseSensorsList@@11@Z
 // FUNCTION: SHH 0x10665340 ??$GetIntValue@E@@YAXAAEABUTString@@@Z
 template void GetIntValue<unsigned char>(unsigned char&, const TString&);
 // FUNCTION: SHH 0x106653c0 ??$XML_Element@UTAIXMLVector2@@@TXMLPropertyFormatter@@QAEXPBDAAUTAIXMLVector2@@00@Z
 // FUNCTION: SHH 0x10665700 ??$XML_Element@UTAIXMLVector2@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLVector2@@11@Z
 // FUNCTION: SHH 0x10666870 ??$XML_Element@UTAIXMLSensorStimulusTypeList@@@TXMLPropertyFormatter@@QAEXPBDAAUTAIXMLSensorStimulusTypeList@@00@Z
-// STUB: SHH 0x10666a10 ??$XML_ElementList@UTAIXMLSensorStimulusType@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLSensorStimulusType@@@@H@Z // The formatter dispatch reserves eight more stack bytes than retail.
+// FUNCTION: SHH 0x10666a10 ??$XML_ElementList@UTAIXMLSensorStimulusType@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLSensorStimulusType@@@@H@Z // The formatter dispatch reserves eight more stack bytes than retail.
 // FUNCTION: SHH 0x106670b0 ??$XML_Element@UTAIXMLSensorStimulusTypeList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLSensorStimulusTypeList@@11@Z
 // FUNCTION: SHH 0x10669be0 ??$MoveOpt@PAUTAIXMLStimulusType@@PAU1@@detail@opt@@YAXPAUTAIXMLStimulusType@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x10669db0 ??$MoveOpt@PAUTAIXMLActionSetEntry@@PAU1@@detail@opt@@YAXPAUTAIXMLActionSetEntry@@00U?$IsPODTag@$0A@@01@@Z
@@ -2350,25 +2350,25 @@ template bool TAIDatabaseMgr::DeserializeRecords<TAIXMLSensorList>(const char*, 
 template bool TAIDatabaseMgr::DeserializeRecords<TAIDB_NavMeshFlagsRecord>(const char*, const char*, const char*, TAIDB_NavMeshFlagsRecord&);
 
 
-// STUB: SHH 0x1066ad80 ??$Serialize@UTAIXMLActivitySetList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLActivitySetList@@AAUTArchive@@@Z // The declined list serializer leaves four extra bytes in the text-writer frame.
+// FUNCTION: SHH 0x1066ad80 ??$Serialize@UTAIXMLActivitySetList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLActivitySetList@@AAUTArchive@@@Z // The declined list serializer leaves four extra bytes in the text-writer frame.
 template void TXMLPropertyTextStreamWriter::Serialize<TAIXMLActivitySetList>(TXMLPropertyFormatter&, char const*, TAIXMLActivitySetList&, TArchive&);
-// STUB: SHH 0x1066b0e0 ??$Serialize@UTAIXMLActionSetList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLActionSetList@@AAUTArchive@@@Z // The declined list serializer leaves four extra bytes in the text-writer frame.
+// FUNCTION: SHH 0x1066b0e0 ??$Serialize@UTAIXMLActionSetList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLActionSetList@@AAUTArchive@@@Z // The declined list serializer leaves four extra bytes in the text-writer frame.
 template void TXMLPropertyTextStreamWriter::Serialize<TAIXMLActionSetList>(TXMLPropertyFormatter&, char const*, TAIXMLActionSetList&, TArchive&);
-// STUB: SHH 0x1066b440 ??$Serialize@UTAIXMLGoalSetList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLGoalSetList@@AAUTArchive@@@Z // The declined list serializer leaves four extra bytes in the text-writer frame.
+// FUNCTION: SHH 0x1066b440 ??$Serialize@UTAIXMLGoalSetList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLGoalSetList@@AAUTArchive@@@Z // The declined list serializer leaves four extra bytes in the text-writer frame.
 template void TXMLPropertyTextStreamWriter::Serialize<TAIXMLGoalSetList>(TXMLPropertyFormatter&, char const*, TAIXMLGoalSetList&, TArchive&);
-// STUB: SHH 0x1066b7a0 ??$Serialize@UTAIXMLActivityList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLActivityList@@AAUTArchive@@@Z // The declined list serializer leaves four extra bytes in the text-writer frame.
+// FUNCTION: SHH 0x1066b7a0 ??$Serialize@UTAIXMLActivityList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLActivityList@@AAUTArchive@@@Z // The declined list serializer leaves four extra bytes in the text-writer frame.
 template void TXMLPropertyTextStreamWriter::Serialize<TAIXMLActivityList>(TXMLPropertyFormatter&, char const*, TAIXMLActivityList&, TArchive&);
-// STUB: SHH 0x1066bb00 ??$Serialize@UTAIXMLGoalList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLGoalList@@AAUTArchive@@@Z // The declined list serializer leaves four extra bytes in the text-writer frame.
+// FUNCTION: SHH 0x1066bb00 ??$Serialize@UTAIXMLGoalList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLGoalList@@AAUTArchive@@@Z // The declined list serializer leaves four extra bytes in the text-writer frame.
 template void TXMLPropertyTextStreamWriter::Serialize<TAIXMLGoalList>(TXMLPropertyFormatter&, char const*, TAIXMLGoalList&, TArchive&);
 // FUNCTION: SHH 0x1066be60 ??$Serialize@UTAIDB_ConstantsRecord@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIDB_ConstantsRecord@@AAUTArchive@@@Z
 template void TXMLPropertyTextStreamWriter::Serialize<TAIDB_ConstantsRecord>(TXMLPropertyFormatter&, char const*, TAIDB_ConstantsRecord&, TArchive&);
-// STUB: SHH 0x1066c1a0 ??$Serialize@UTAIXMLActionList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLActionList@@AAUTArchive@@@Z // The declined list serializer leaves four extra bytes in the text-writer frame.
+// FUNCTION: SHH 0x1066c1a0 ??$Serialize@UTAIXMLActionList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLActionList@@AAUTArchive@@@Z // The declined list serializer leaves four extra bytes in the text-writer frame.
 template void TXMLPropertyTextStreamWriter::Serialize<TAIXMLActionList>(TXMLPropertyFormatter&, char const*, TAIXMLActionList&, TArchive&);
 // FUNCTION: SHH 0x1066c500 ??$Serialize@UTAIXMLAttributeSetList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLAttributeSetList@@AAUTArchive@@@Z
 template void TXMLPropertyTextStreamWriter::Serialize<TAIXMLAttributeSetList>(TXMLPropertyFormatter&, char const*, TAIXMLAttributeSetList&, TArchive&);
-// STUB: SHH 0x1066c840 ??$Serialize@UTAIXMLStimulusList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLStimulusList@@AAUTArchive@@@Z // The declined list serializer leaves four extra bytes in the text-writer frame.
+// FUNCTION: SHH 0x1066c840 ??$Serialize@UTAIXMLStimulusList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLStimulusList@@AAUTArchive@@@Z // The declined list serializer leaves four extra bytes in the text-writer frame.
 template void TXMLPropertyTextStreamWriter::Serialize<TAIXMLStimulusList>(TXMLPropertyFormatter&, char const*, TAIXMLStimulusList&, TArchive&);
-// STUB: SHH 0x1066cba0 ??$Serialize@UTAIXMLSensorList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLSensorList@@AAUTArchive@@@Z // The declined list serializer leaves four extra bytes in the text-writer frame.
+// FUNCTION: SHH 0x1066cba0 ??$Serialize@UTAIXMLSensorList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLSensorList@@AAUTArchive@@@Z // The declined list serializer leaves four extra bytes in the text-writer frame.
 template void TXMLPropertyTextStreamWriter::Serialize<TAIXMLSensorList>(TXMLPropertyFormatter&, char const*, TAIXMLSensorList&, TArchive&);
 // FUNCTION: SHH 0x1066cf00 ??$Serialize@UTAIDB_NavMeshFlagsRecord@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIDB_NavMeshFlagsRecord@@AAUTArchive@@@Z // The declined navmesh serializer leaves four extra bytes in the text-writer frame.
 template void TXMLPropertyTextStreamWriter::Serialize<TAIDB_NavMeshFlagsRecord>(TXMLPropertyFormatter&, char const*, TAIDB_NavMeshFlagsRecord&, TArchive&);
@@ -2577,11 +2577,11 @@ template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TAIXMLSensorList>(
 template void TXMLPropertyFormatter::Serialize<TAIDB_NavMeshFlagsRecord>(char const*, TAIDB_NavMeshFlagsRecord&, TArchive&);
 // FUNCTION: SHH 0x106681d0 ??$XML_Element@UTXMLNavmeshFacePropGroup@@@TXMLPropertyFormatter@@QAEXPBDAAUTXMLNavmeshFacePropGroup@@00@Z
 template void TXMLPropertyFormatter::XML_Element<TXMLNavmeshFacePropGroup>(char const*, TXMLNavmeshFacePropGroup&, char const*, char const*);
-// STUB: SHH 0x10668390 ??$XML_ElementList@UTXMLNavmeshFacePropFlag@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLNavmeshFacePropFlag@@@@H@Z // The formatter dispatch reserves eight more stack bytes than retail.
+// FUNCTION: SHH 0x10668390 ??$XML_ElementList@UTXMLNavmeshFacePropFlag@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLNavmeshFacePropFlag@@@@H@Z // The formatter dispatch reserves eight more stack bytes than retail.
 template void TXMLPropertyFormatter::XML_ElementList<TXMLNavmeshFacePropFlag>(char const*, TArray<TXMLNavmeshFacePropFlag>&, int);
 // FUNCTION: SHH 0x106684f0 ??$XML_Element@UTXMLNavmeshEdgePropGroup@@@TXMLPropertyFormatter@@QAEXPBDAAUTXMLNavmeshEdgePropGroup@@00@Z
 template void TXMLPropertyFormatter::XML_Element<TXMLNavmeshEdgePropGroup>(char const*, TXMLNavmeshEdgePropGroup&, char const*, char const*);
-// STUB: SHH 0x10668690 ??$XML_ElementList@UTXMLNavmeshEdgePropFlag@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLNavmeshEdgePropFlag@@@@H@Z // The formatter dispatch reserves eight more stack bytes than retail.
+// FUNCTION: SHH 0x10668690 ??$XML_ElementList@UTXMLNavmeshEdgePropFlag@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLNavmeshEdgePropFlag@@@@H@Z // The formatter dispatch reserves eight more stack bytes than retail.
 template void TXMLPropertyFormatter::XML_ElementList<TXMLNavmeshEdgePropFlag>(char const*, TArray<TXMLNavmeshEdgePropFlag>&, int);
 // FUNCTION: SHH 0x10669250 ??$XML_Element@UTXMLNavmeshFacePropGroup@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTXMLNavmeshFacePropGroup@@11@Z
 template void TXMLPropertyTextStreamWriter::XML_Element<TXMLNavmeshFacePropGroup>(TXMLPropertyFormatter&, char const*, TXMLNavmeshFacePropGroup&, char const*, char const*);

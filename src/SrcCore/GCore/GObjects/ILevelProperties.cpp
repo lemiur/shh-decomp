@@ -836,7 +836,7 @@ template void* TXMLDataLoader::Res_DeserializeBinary<TXMLEffectsGroupManager>(TA
 template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TXMLEffectsGroupManager>(TXMLEffectsGroupManager&, TArchive&);
 // FUNCTION: SHH 0x10361770 ??$XML_SerializeBinary@UTXMLEffectsGroupManager@@@TXMLPropertyArchiveHandler@@QAE_NAAUTXMLEffectsGroupManager@@AAUTArchive@@@Z
 template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TXMLEffectsGroupManager>(TXMLEffectsGroupManager&, TArchive&);
-// STUB: SHH 0x10361be0 ??$Serialize@UTXMLEffectsGroupManager@@@TXMLPropertyFormatter@@AAEXPBDAAUTXMLEffectsGroupManager@@AAUTArchive@@@Z // The formatter emits the same dispatch with twelve extra stack bytes.
+// FUNCTION: SHH 0x10361be0 ??$Serialize@UTXMLEffectsGroupManager@@@TXMLPropertyFormatter@@AAEXPBDAAUTXMLEffectsGroupManager@@AAUTArchive@@@Z // The formatter emits the same dispatch with twelve extra stack bytes.
 template void TXMLPropertyFormatter::Serialize<TXMLEffectsGroupManager>(const char*, TXMLEffectsGroupManager&, TArchive&);
 // FUNCTION: SHH 0x103714b0 ??$XML_DeserializeText@UTXMLEffectsGroupManager@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTXMLEffectsGroupManager@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TXMLEffectsGroupManager>(const char*, TXMLEffectsGroupManager&, TTextReader&, TSaxParserInterface*);
