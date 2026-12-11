@@ -416,7 +416,7 @@ TVector IBound::GetBack() // FUNCTION: SHH 0x10e11dd0
 	return Mtx_GetPosition() + Mtx_GetWorld().ry * m_BoundHalfHeight + Mtx_GetWorld().rz * -m_BoundHalfWidth;
 }
 
-TInstRenderDataBoundHandler::TInstRenderDataBoundHandler(IBound* pBound) // STUB: SHH 0x10e105f0 // 3rd TInstHandleDataPosition new-expr inlining differs from retail (same as IAIHintRegion)
+TInstRenderDataBoundHandler::TInstRenderDataBoundHandler(IBound* pBound) // FUNCTION: SHH 0x10e105f0
 {
 	m_pBound = pBound;
 
@@ -670,7 +670,7 @@ void ISpecialTriggerBound::Event_Touch(const TEventParams_Touch& params) // FUNC
 	}
 }
 
-TInstRenderDataBoundHandlerSpecial::TInstRenderDataBoundHandlerSpecial(ISpecialTriggerBound* pBound) // STUB: SHH 0x10e13010 // 3rd TInstHandleDataPosition new-expr inlining differs from retail (same as IAIHintRegion)
+TInstRenderDataBoundHandlerSpecial::TInstRenderDataBoundHandlerSpecial(ISpecialTriggerBound* pBound) // FUNCTION: SHH 0x10e13010
 {
 	m_pBound = pBound;
 

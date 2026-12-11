@@ -446,7 +446,7 @@ void TCharEvent_AINotifySound::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTI
 	f.XML_ElementList("MoveCondition", m_dMoveConditions, INT_MAX);
 }
 
-void TCharEvent_AINotifySound::TXMLMoveCondition::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10724320
+void TCharEvent_AINotifySound::TXMLMoveCondition::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10724320
 {
 
 

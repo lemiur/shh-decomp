@@ -1194,4 +1194,4 @@ void TGameManager::ParseConstantParams(const TArray<TString>& dArg) // FUNCTION:
 
 
 }
-// STUB: SHH 0x10f66c90 ?Find@?$THashString@UTString@@$0CF@@@QBE?AUTString@@PBD@Z // The missing-key path constructs a TString from a null narrow string.
+// FUNCTION: SHH 0x10f66c90 ?Find@?$THashString@UTString@@$0CF@@@QBE?AUTString@@PBD@Z // The missing-key path constructs a TString from a null narrow string.

@@ -150,7 +150,7 @@ void ChunkSystem::TChunkSetupProperties::Prop_Serialize(TScriptDef* pScriptDef) 
 
 }
 
-void ChunkSystem::TChunkSetupProperties::SetupChunk(ChunkSystem::TChunk* chunk, IObject* source) const // STUB: SHH 0x10505cc0
+void ChunkSystem::TChunkSetupProperties::SetupChunk(ChunkSystem::TChunk* chunk, IObject* source) const // FUNCTION: SHH 0x10505cc0
 {
 	if (!(m_chunkFlags & 0x20))
 	{

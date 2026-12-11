@@ -590,7 +590,7 @@ bool TCharScript_Render::AddBodyPartToGroup(int index) // FUNCTION: SHH 0x1058a6
 	return true;
 }
 
-bool TCharScript_Render::HideMaterialGroup(const TIDString& pGroupName, ICharacter* pCharacter, const TVector& vChSVelocity, float fRotSpeed, float fRandomize, int nEffectID) // STUB: SHH 0x1058a6a0 // Exact once TMatrix3::operator*(const TVector&) is inline in StdMathMatrix.h (it is only in PC/StdMathMatrix_pc.hpp, whose inline Matrix3Transform retail does not expand here).
+bool TCharScript_Render::HideMaterialGroup(const TIDString& pGroupName, ICharacter* pCharacter, const TVector& vChSVelocity, float fRotSpeed, float fRandomize, int nEffectID) // FUNCTION: SHH 0x1058a6a0
 {
 	TCharScript_Render::TGroup* pGroup = FindGroup(pGroupName);
 	if (!pGroup) return false;
