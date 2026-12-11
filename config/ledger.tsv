@@ -5025,7 +5025,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x1015bb20	src/SrcCore/GCore/GameConsoleDebugDisplays.cpp	?DrawDebugInfo@TConsoleDebugDisplayActiveFX@@UAEXABUTRectangle@@ABUTVector2@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	5ade39abe0a4d9672e42c1bda386a9fe952043bb	00395fbabd6f3496
 0x1015c1e0	src/SrcCore/GCore/GameConsoleDebugDisplays.cpp	?GetCharacterClosestToCamera@TConsoleDebugDisplayGOAP@@SAPAUICharacter@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	ab0824e7f8ea4c477535adaa44736d1c29356ecf	8a7837a54a73b042
 0x1015c540	src/SrcCore/GCore/GameConsoleDebugDisplays.cpp	?MessageSortFunction@TConsoleDebugDisplayGOAP@@SAHPAPBUTAIDebugMsg@@0@Z	FUNCTION	MATCH	100.00	100.00	100.00	cc4b66dd3478acbb1cf96b0ed7fa279891f87039	ff0c7f258afa82fe
-0x1015c5b0	src/SrcCore/GCore/GameConsoleDebugDisplays.cpp	?DrawDebugInfo@TConsoleDebugDisplayGOAP@@UAEXABUTRectangle@@ABUTVector2@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	f8df603cf19673fdc21d4bfeca7fb8978565a45a	a1830740be427b63
+0x1015c5b0	src/SrcCore/GCore/GameConsoleDebugDisplays.cpp	?DrawDebugInfo@TConsoleDebugDisplayGOAP@@UAEXABUTRectangle@@ABUTVector2@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	f8df603cf19673fdc21d4bfeca7fb8978565a45a	04182394e8de1040
 0x10163cf0	src/SrcCore/GCore/GameConsoleDebugDisplays.cpp	?DrawDebugInfo@TConsoleDebugDisplayAIInfo@@UAEXABUTRectangle@@ABUTVector2@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	a6c05e83b8c3f17addb232713e5444aba56dceef	eac2c96196d8ab43
 0x10165240	src/SrcCore/GCore/GameConsoleDebugDisplays.cpp	??0TConsoleDebugDisplayUserInterface@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	42bf88c974a3fd1e
 0x101652a0	src/SrcCore/GCore/GameConsoleDebugDisplays.cpp	?DrawDebugInfo@TConsoleDebugDisplayUserInterface@@UAEXABUTRectangle@@ABUTVector2@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	717f574d8debb960907606e5c7f4ee888d83ec19	c144b963cb9d132e
@@ -58292,7 +58292,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10c32430	src/Slayer/StdAudio/Lib/Common/StdAudioDecoder.cpp	?KickInputPatch@StdAudioDecoder@StdAudio@@UAE?AW4SA_ERROR@2@XZ	FUNCTION	MATCH	100.00	100.00	100.00	90622f56187263ce2af8875f22dcbf727988be8a	6258b905bf86866b
 0x10c328c0	src/Slayer/StdAudio/Lib/Common/StdAudioDecoder.cpp	??1StdAudioPipe@StdAudio@@UAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	90622f56187263ce2af8875f22dcbf727988be8a	d9b468a64747cf76
 0x10c32930	src/Slayer/StdAudio/Lib/Common/StdAudioDecoder.cpp	??_GStdAudioDecoder@StdAudio@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	90622f56187263ce2af8875f22dcbf727988be8a	f4cef4e2d449d17e
-0x10c32970	src/Slayer/StdAudio/Lib/Common/StdAudioDecoderOGG.cpp	?StdAudioDecoderOGGCallbackRead@StdAudio@@YAIPAXII0@Z	STUB	DIFF	97.48	97.48	97.48	12b798cde12b6cb4ecad6503ae59a4ff6ed12c12	93f47f0106d4bbaa
+0x10c32970	src/Slayer/StdAudio/Lib/Common/StdAudioDecoderOGG.cpp	?StdAudioDecoderOGGCallbackRead@StdAudio@@YAIPAXII0@Z	STUB	DIFF	97.48	97.48	97.48	12b798cde12b6cb4ecad6503ae59a4ff6ed12c12	e20231e754046f96
 0x10c32b00	src/Slayer/StdAudio/Lib/Common/StdAudioDecoderOGG.cpp	?StdAudioDecoderOGGCallbackFseek@StdAudio@@YAHPAX_JH@Z	FUNCTION	MATCH	100.00	100.00	100.00	12b798cde12b6cb4ecad6503ae59a4ff6ed12c12	a0483389788f7c2f
 0x10c32b10	src/Slayer/StdAudio/Lib/Common/StdAudioDecoderOGG.cpp	?StdAudioDecoderOGGCallbackFclose@StdAudio@@YAHPAX@Z	FUNCTION	MATCH	100.00	100.00	100.00	12b798cde12b6cb4ecad6503ae59a4ff6ed12c12	c843007515624b46
 0x10c32b20	src/Slayer/StdAudio/Lib/Common/StdAudioDecoderOGG.cpp	?StdAudioDecoderOGGCallbackFtell@StdAudio@@YAJPAX@Z	FUNCTION	MATCH	100.00	100.00	100.00	12b798cde12b6cb4ecad6503ae59a4ff6ed12c12	fa8c4d84412895b4
@@ -58340,7 +58340,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10c35b60	src/Slayer/StdAudio/Lib/Common/StdAudioDecoderWAV.cpp	?ForceGetInput@StdAudioDecoderWAV@StdAudio@@MAE?AW4SA_ERROR@2@PAPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	12b798cde12b6cb4ecad6503ae59a4ff6ed12c12	93d13567549b1e56
 0x10c35be0	src/Slayer/StdAudio/Lib/Common/StdAudioDecoderWAV.cpp	?GetRIFFPayload@StdAudioDecoderWAV@StdAudio@@MAE?AW4SA_ERROR@2@XZ	FUNCTION	MATCH	100.00	100.00	100.00	12b798cde12b6cb4ecad6503ae59a4ff6ed12c12	c0784e95a4b87371
 0x10c35c60	src/Slayer/StdAudio/Lib/Common/StdAudioDecoderWAV.cpp	?GetFmtPayload@StdAudioDecoderWAV@StdAudio@@MAE?AW4SA_ERROR@2@XZ	FUNCTION	MATCH	100.00	100.00	100.00	12b798cde12b6cb4ecad6503ae59a4ff6ed12c12	9aec2a58b2bf4b4b
-0x10c35ea0	src/Slayer/StdAudio/Lib/Common/StdAudioDecoderWAV.cpp	?GetDataPayload@StdAudioDecoderWAV@StdAudio@@MAE?AW4SA_ERROR@2@ABN@Z	STUB	DIFF	96.51	96.51	96.51	faabf2a39c4d9a7344e6c0579a88a238fbda874a	d0410b13e098530c
+0x10c35ea0	src/Slayer/StdAudio/Lib/Common/StdAudioDecoderWAV.cpp	?GetDataPayload@StdAudioDecoderWAV@StdAudio@@MAE?AW4SA_ERROR@2@ABN@Z	STUB	DIFF	96.51	96.51	96.51	faabf2a39c4d9a7344e6c0579a88a238fbda874a	367188ce0bb33abb
 0x10c361b0	src/Slayer/StdAudio/Lib/Common/StdAudioDecoderWAV.cpp	?GetJunkPayload@StdAudioDecoderWAV@StdAudio@@MAE?AW4SA_ERROR@2@XZ	FUNCTION	MATCH	100.00	100.00	100.00	12b798cde12b6cb4ecad6503ae59a4ff6ed12c12	fac2d4836159e255
 0x10c36270	src/Slayer/StdAudio/Lib/Common/StdAudioDecoderWAV.cpp	?GetChunkHeader@StdAudioDecoderWAV@StdAudio@@MAE?AW4SA_ERROR@2@XZ	FUNCTION	MATCH	100.00	100.00	100.00	12b798cde12b6cb4ecad6503ae59a4ff6ed12c12	c9a635632c435b6b
 0x10c36390	src/Slayer/StdAudio/Lib/Common/StdAudioDecoderWAV.cpp	?ProcessEvent@StdAudioDecoderWAV@StdAudio@@UAE?AW4SA_ERROR@2@PAUStdAudioEvent@2@@Z	FUNCTION	MATCH	100.00	100.00	100.00	12b798cde12b6cb4ecad6503ae59a4ff6ed12c12	23ceab72435d0ee4
@@ -58369,7 +58369,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10c37a80	src/Slayer/StdAudio/Lib/Common/StdAudioEffect.cpp	?ChangeImpedance@StdAudioEffect@StdAudio@@UAE?AW4SA_ERROR@2@PAW4SA_PATCH_MAJOR_TYPE@2@PAUStdAudioPatchMinorType@2@@Z	FUNCTION	MATCH	100.00	100.00	100.00	d4352ae96bc0ce84d3515395c32b94538905d23c	92530da2575ecbed
 0x10c37c60	src/Slayer/StdAudio/Lib/Common/StdAudioEffect.cpp	?BecomeBusProcess@StdAudioEffect@StdAudio@@UAE?AW4SA_ERROR@2@XZ	FUNCTION	MATCH	100.00	100.00	100.00	d4352ae96bc0ce84d3515395c32b94538905d23c	79ca4bb67676122f
 0x10c38450	src/Slayer/StdAudio/Lib/Common/StdAudioEffect.cpp	??_GStdAudioEffect@StdAudio@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	944f0bb48191b1ff8e37f15f759ad1e1da8d6a2f	83185ae39e32e86f
-0x10c384f0	src/Slayer/StdAudio/Lib/Common/StdAudioEffect.cpp	?AcquireOutputBuffer@?$StdAudioPatchBase@M@StdAudio@@QAE?AW4SA_ERROR@2@IPAPAMAAI@Z	STUB	DIFF	99.49	99.49	99.49	944f0bb48191b1ff8e37f15f759ad1e1da8d6a2f	ab7929987a2a8306
+0x10c384f0	src/Slayer/StdAudio/Lib/Common/StdAudioEffect.cpp	?AcquireOutputBuffer@?$StdAudioPatchBase@M@StdAudio@@QAE?AW4SA_ERROR@2@IPAPAMAAI@Z	STUB	DIFF	99.49	99.49	99.49	944f0bb48191b1ff8e37f15f759ad1e1da8d6a2f	a803e88823d77a42
 0x10c386e0	src/Slayer/StdAudio/Lib/Common/StdAudioEffect.cpp	?ReleaseOutputBuffer@?$StdAudioPatchBase@M@StdAudio@@QAE?AW4SA_ERROR@2@XZ	FUNCTION	MATCH	100.00	100.00	100.00	944f0bb48191b1ff8e37f15f759ad1e1da8d6a2f	b7d570ba97289244
 0x10c387d0	src/Slayer/StdAudio/Lib/Common/StdAudioEmitter.cpp	?CreatePatches@StdAudioEmitter@StdAudio@@UAE?AW4SA_ERROR@2@XZ	FUNCTION	MATCH	100.00	100.00	100.00	944f0bb48191b1ff8e37f15f759ad1e1da8d6a2f	2a05cdeaf0a78ded
 0x10c387f0	src/Slayer/StdAudio/Lib/Common/StdAudioEmitter.cpp	?CreatePlugs@StdAudioEmitter@StdAudio@@UAE?AW4SA_ERROR@2@XZ	FUNCTION	MATCH	100.00	100.00	100.00	944f0bb48191b1ff8e37f15f759ad1e1da8d6a2f	45798d9328bf7d1d
@@ -58568,7 +58568,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10c48840	src/Slayer/StdAudio/Lib/Common/StdAudioObject.cpp	??1StdAudioObject@StdAudio@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	944f0bb48191b1ff8e37f15f759ad1e1da8d6a2f	5f88f2e056cdbe7f
 0x10c48860	src/Slayer/StdAudio/Lib/Common/StdAudioOscillator.cpp	?Attach@StdAudioTriangle@StdAudio@@UAE?AW4SA_ERROR@2@XZ	FUNCTION	MATCH	100.00	100.00	100.00	944f0bb48191b1ff8e37f15f759ad1e1da8d6a2f	a878ac9504b371e7
 0x10c48880	src/Slayer/StdAudio/Lib/Common/StdAudioOscillator.cpp	?Detach@StdAudioTriangle@StdAudio@@UAE?AW4SA_ERROR@2@XZ	FUNCTION	MATCH	100.00	100.00	100.00	944f0bb48191b1ff8e37f15f759ad1e1da8d6a2f	abaa5d14d08990af
-0x10c488a0	src/Slayer/StdAudio/Lib/Common/StdAudioOscillator.cpp	?Heartbeat@StdAudioTriangle@StdAudio@@UAE?AW4SA_ERROR@2@ABN@Z	STUB	DIFF	99.52	99.52	99.52	c043bb4e08de5c88f3c86c3109aa9936fef3f6b4	fbf9ff8fbbfe3849
+0x10c488a0	src/Slayer/StdAudio/Lib/Common/StdAudioOscillator.cpp	?Heartbeat@StdAudioTriangle@StdAudio@@UAE?AW4SA_ERROR@2@ABN@Z	STUB	DIFF	99.52	99.52	99.52	c043bb4e08de5c88f3c86c3109aa9936fef3f6b4	9f5813c4fc5941be
 0x10c48cc0	src/Slayer/StdAudio/Lib/Common/StdAudioOscillator.cpp	?XML_Serialize@StdAudioOscillator@StdAudio@@UAEXAAUTXMLPropertyFormatter@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	7fd0037cedfde741
 0x10c48fc0	src/Slayer/StdAudio/Lib/Common/StdAudioOscillator.cpp	?GetNext@?$StdAudioKnobBase@M@StdAudio@@QAEMXZ	FUNCTION	MATCH	100.00	100.00	100.00	944f0bb48191b1ff8e37f15f759ad1e1da8d6a2f	d8517fecfd7866db
 0x10c490a0	src/Slayer/StdAudio/Lib/Common/StdAudioPipe.cpp	??0StdAudioPipe@StdAudio@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	944f0bb48191b1ff8e37f15f759ad1e1da8d6a2f	b82aab3d3b9bffb2
@@ -59557,7 +59557,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10c91830	src/Slayer/Standard/StdMathVector_CrossPlat.cpp	?Length@TVector2Int@@QBEMXZ	FUNCTION	MATCH	100.00	100.00	100.00	cb09d6bdcb0de098cc78bd37954031cf1494cf74	eddc7c4b601ad72f
 0x10c91890	src/Slayer/Standard/StdMathVector_CrossPlat.cpp	?Normal@@YA?AUTVector2Int@@ABU1@@Z	FUNCTION	MATCH	100.00	100.00	100.00	cb09d6bdcb0de098cc78bd37954031cf1494cf74	dff2cd692c5a74b3
 0x10c91940	src/Slayer/Standard/StdMathGeom.cpp	??ATVector@@QBEMH@Z	FUNCTION	MATCH	100.00	100.00	100.00	7830f7099fcacbb2c8094a4f99a7cb6bcc623946	6ca5078906dadf04
-0x10c91950	src/Slayer/Standard/StdMathGeom.cpp	??0TPlane@@QAE@ABUTVector@@M@Z	FUNCTION	MATCH	100.00	100.00	100.00	7830f7099fcacbb2c8094a4f99a7cb6bcc623946	28e393703fbde2d5
+0x10c91950	src/Slayer/Standard/StdMathGeom.cpp	??0TPlane@@QAE@ABUTVector@@M@Z	FUNCTION	MATCH	100.00	100.00	100.00	7830f7099fcacbb2c8094a4f99a7cb6bcc623946	1e50b19ecef0dab8
 0x10c919b0	src/Slayer/Standard/StdMathGeom.cpp	?Geom_TriangleArea@@YAMABUTVector@@00@Z	FUNCTION	MATCH	100.00	100.00	100.00	7830f7099fcacbb2c8094a4f99a7cb6bcc623946	46507533b92fec23
 0x10c91aa0	src/Slayer/Standard/StdMathGeom.cpp	?Data@?$TArray@UTVector@@@@QBEPBUTVector@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7830f7099fcacbb2c8094a4f99a7cb6bcc623946	e3b0c44298fc1c14
 0x10c91ab0	src/Slayer/Standard/StdMathGeom.cpp	?Geom_LineAndPointDistance@@YAHABUTVector@@00AAMAAU1@@Z	STUB	DIFF	8.11	8.11	8.11	7830f7099fcacbb2c8094a4f99a7cb6bcc623946	e5816c02c718dbec
@@ -61623,7 +61623,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10d04200	src/SrcSilentHill/GGame_SilentHill/SHV_CamComCockpitHat.cpp	?Init@TCamComCockpitHat@@UAEXPAUICameraControl@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	a8542e07b6d2da8a
 0x10d04220	src/SrcSilentHill/GGame_SilentHill/SHV_CamComCockpitHat.cpp	?Trigger@TCamComCockpitHat@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	8586f6da6c18de25
 0x10d04230	src/SrcSilentHill/GGame_SilentHill/SHV_CamComCockpitHat.cpp	?UnTrigger@TCamComCockpitHat@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	b1ab3b3e02d1bd94
-0x10d04240	src/SrcSilentHill/GGame_SilentHill/SHV_CamComCockpitHat.cpp	?ModifyCameraData@TCamComCockpitHat@@UAEXAAUTCamData@@AAUTControlInput@@_N@Z	STUB	DIFF	99.76	99.76	99.76	c043bb4e08de5c88f3c86c3109aa9936fef3f6b4	2ceb09bfacf96668
+0x10d04240	src/SrcSilentHill/GGame_SilentHill/SHV_CamComCockpitHat.cpp	?ModifyCameraData@TCamComCockpitHat@@UAEXAAUTCamData@@AAUTControlInput@@_N@Z	FUNCTION	MATCH	100.00	100.00	100.00	a811fb720150606ed8a1db9370f7349c6fb99442	c8e565f06f78cf41
 0x10d04c20	src/SrcSilentHill/GGame_SilentHill/SHV_CamComCockpitHat.cpp	?GetDebugStrings@TCamComCockpitHat@@UAEXAAU?$TArray@UTColorString@@@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	0a26d23e4f1d2e517aa5bcf8da225a1316823b3f	24cd9c4ad9760355
 0x10d05680	src/SrcSilentHill/GGame_SilentHill/SHV_CamComCockpitHat.cpp	?ValidateName@@YAXPBD@Z	FUNCTION	MATCH	100.00	100.00	100.00	0a26d23e4f1d2e517aa5bcf8da225a1316823b3f	e3b0c44298fc1c14
 0x10d05e50	src/SrcSilentHill/GGame_SilentHill/SHV_CamComCockpitHat.cpp	?GetTypeInfo@TCamComCockpitHat@@UBE?AUTTypeInfoPrim@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	10d4c4d66590b532
@@ -70996,7 +70996,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10f89fe0	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	??0TConsoleDebugDisplayHavokPerf@physics@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	4df32c91c34de45db9d34b6bc93b8e5a9d259599	8e7842ed98263c54
 0x10f8a060	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	?Show@TConsoleDebugDisplayHavokPerf@physics@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	4df32c91c34de45db9d34b6bc93b8e5a9d259599	11c27eedea89e670
 0x10f8a0a0	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	?Hide@TConsoleDebugDisplayHavokPerf@physics@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	4df32c91c34de45db9d34b6bc93b8e5a9d259599	4b2cd178f6192b69
-0x10f8a0b0	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	?DrawDebugInfo@TConsoleDebugDisplayHavokPerf@physics@@UAEXABUTRectangle@@ABUTVector2@@@Z	STUB	DIFF	58.18	58.18	58.18	82c76acd3ef08f623ae9fcc373d68d68bd416cd3	5b9a09beb01b8bd4
+0x10f8a0b0	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	?DrawDebugInfo@TConsoleDebugDisplayHavokPerf@physics@@UAEXABUTRectangle@@ABUTVector2@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	a811fb720150606ed8a1db9370f7349c6fb99442	8d780e0a87b81676
 0x10f8a610	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	?CreateMemorySnapshot@physics@@YAXXZ	FUNCTION	MATCH	100.00	100.00	100.00	88bc2895849ccca5b71a75a6ef3214abe845c8e9	47c11d9d35bf8595
 0x10f8a6c0	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	?CreatePerformanceDebugDisplay@physics@@YAPAUTConsoleDebugDisplay@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	4df32c91c34de45db9d34b6bc93b8e5a9d259599	f464d1faa2ab7719
 0x10f8a730	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	?CreateMemoryDebugDisplay@physics@@YAPAUTConsoleDebugDisplay@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	240e325fd88d7d76
@@ -71007,8 +71007,9 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10f8b8b0	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	?GetParentTypeInfo@TConsoleDebugDisplayHavokPerf@physics@@UBE?AUTTypeInfoPrim@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	4df32c91c34de45db9d34b6bc93b8e5a9d259599	da84002846e01f0e
 0x10f8b8e0	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	?GetTypeName@TConsoleDebugDisplayHavokPerf@physics@@UAEPBDXZ	FUNCTION	MATCH	100.00	100.00	100.00	4df32c91c34de45db9d34b6bc93b8e5a9d259599	da84002846e01f0e
 0x10f8b900	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	??_GTConsoleDebugDisplayHavokPerf@physics@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	4df32c91c34de45db9d34b6bc93b8e5a9d259599	87237ca75e9a1dbd
-0x10f8b950	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	??0hkString@@QAE@PBD@Z	FUNCTION	MATCH	100.00	100.00	100.00	44f4966eef05ecda4a903b2a68533da7ae2bc3fd	f65242f344f2fd93
-0x10f8ba40	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	??1hkString@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	44f4966eef05ecda4a903b2a68533da7ae2bc3fd	17c1685298f3f7c1
+0x10f8b950	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	??0hkString@@QAE@PBD@Z	FUNCTION	MATCH	100.00	100.00	100.00	44f4966eef05ecda4a903b2a68533da7ae2bc3fd	c198eaa2f9375acc
+0x10f8ba40	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	??1hkString@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	44f4966eef05ecda4a903b2a68533da7ae2bc3fd	7edda8065665ce73
+0x10f8ba60	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	??_GNode@hkMonitorStreamAnalyzer@@QAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	a811fb720150606ed8a1db9370f7349c6fb99442	c4e1453fd77cdbc2
 0x10f8bac0	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	??0iterator@?$THash@PAUTCollisionRep@physics@@@@QAE@PBU1@@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	74b426146bec63b2
 0x10f8bb10	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	??Eiterator@?$THash@PAUTCollisionRep@physics@@@@QAEAAU01@XZ	FUNCTION	MATCH	100.00	100.00	100.00	aee269982a1fd6a22b4ab115ca07c8b0e70292a6	2faeba4954c9d097
 0x10f8bbe0	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	??Eiterator@?$THash@PAUTCollisionRep@physics@@@@QAE?AU01@H@Z	FUNCTION	MATCH	100.00	100.00	100.00	aee269982a1fd6a22b4ab115ca07c8b0e70292a6	934a1fcef0813123
@@ -71027,17 +71028,23 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10f8c1a0	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	?OnHeapReset@?$TArray@UTRenderPrim@physics@@@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	67276dcb289f0a1d
 0x10f8c280	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	?Add@?$TArray@UTRenderPrim@physics@@@@QAEHABUTRenderPrim@physics@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	66c150dbcc5b85fd
 0x10f8c3f0	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	??$rtti_cast@$$CBUTPhantom@physics@@@@YAPBUTPhantom@physics@@PBUTRTTI@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	d93c8fe181db2917c0314589332f4ee93a6777e9	8bc41ae7932c1482
-0x10f8c630	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	??0hkString@@QAE@ABV0@@Z	FUNCTION	MATCH	100.00	100.00	100.00	44f4966eef05ecda4a903b2a68533da7ae2bc3fd	6ef9e2904111c7df
+0x10f8c460	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	??1?$hkObjectArray@VhkString@@@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	a811fb720150606ed8a1db9370f7349c6fb99442	c47801b73fd249cd
+0x10f8c500	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	?pushBack@?$hkObjectArray@VhkString@@@@QAEXABVhkString@@@Z	STUB	DIFF	88.98	88.98	88.98	a811fb720150606ed8a1db9370f7349c6fb99442	d4a84c792e9e52fd
+0x10f8c620	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	??3hkString@@SAXPAX0@Z	FUNCTION	MATCH	100.00	100.00	100.00	a811fb720150606ed8a1db9370f7349c6fb99442	6acc2ed714d8b7fd
+0x10f8c630	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	??0hkString@@QAE@ABV0@@Z	FUNCTION	MATCH	100.00	100.00	100.00	44f4966eef05ecda4a903b2a68533da7ae2bc3fd	4e68a93d61ac5ae5
 0x10f8c700	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	??_G?$TArray@UTRenderPrim@physics@@@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	0d5cab64724ab085
+0x10f8c740	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	??_GhkString@@QAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	a811fb720150606ed8a1db9370f7349c6fb99442	071e56ec2727241d
 0x10f8c7a0	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	?releaseMemory@?$hkArray@D@@IAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	44f4966eef05ecda4a903b2a68533da7ae2bc3fd	dc0c0a765129b8cd
 0x10f8c800	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	?releaseMemory@?$hkArray@VhkVector4@@@@IAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	44f4966eef05ecda4a903b2a68533da7ae2bc3fd	f99f9f13dc5a3d39
 0x10f8c870	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	?releaseMemory@?$hkArray@PAVhkProcessContext@@@@IAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	44f4966eef05ecda4a903b2a68533da7ae2bc3fd	050b36a9520dab3d
 0x10f8c8e0	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	?At@?$TArray@UTRenderPrim@physics@@@@QAEAAUTRenderPrim@physics@@H@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	2192424fc3bf5c93
 0x10f8c9d0	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	?Expand@?$TArray@UTRenderPrim@physics@@@@AAEXH@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	df7122bef44d82e5
 0x10f8ca70	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	?MoveToNewBuffer@?$TArray@UTRenderPrim@physics@@@@AAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	2a588021f0620a52
+0x10f8cb50	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	?reserve@?$hkObjectArray@VhkString@@@@QAEXH@Z	FUNCTION	MATCH	100.00	100.00	100.00	a811fb720150606ed8a1db9370f7349c6fb99442	10dac743b8dd58b9
 0x10f8cd70	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	??1?$hkArray@VhkString@@@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	44f4966eef05ecda4a903b2a68533da7ae2bc3fd	709409e06a40d3fc
 0x10f8cd90	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	?SetAllocLength@?$TArray@UTRenderPrim@physics@@@@QAEXH@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	a5a1e9497d0e2f62
 0x10f8cfd0	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	?Allocate@?$TArray@UTRenderPrim@physics@@@@CAPAUTRenderPrim@physics@@H@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	457b26f5dd96a16b
+0x10f8d020	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	?swap@?$hkObjectArray@VhkString@@@@QAEXAAV1@@Z	FUNCTION	MATCH	100.00	100.00	100.00	a811fb720150606ed8a1db9370f7349c6fb99442	826468891f24b20b
 0x10f8d040	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	?releaseMemory@?$hkArray@VhkString@@@@IAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	44f4966eef05ecda4a903b2a68533da7ae2bc3fd	23f6c1096b0a4729
 0x10f8d0b0	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	?Erase@?$TArray@UTRenderPrim@physics@@@@QAEXPAUTRenderPrim@physics@@0@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	bde718d5d8027716
 0x10f8d1c0	src/SrcCore/GHavokPhysics/HavokDebugger.cpp	?swap@?$hkArray@VhkString@@@@QAEXAAV1@@Z	FUNCTION	MATCH	100.00	100.00	100.00	82c76acd3ef08f623ae9fcc373d68d68bd416cd3	53e55e0c0e77612c
@@ -72688,7 +72695,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x11009440	src/Slayer/Engine/eGraphics/particles/FXParticleInstance.cpp	??_GTFXParticleInstance@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	db70807a3f6435ae389c3de40485a3b4c7b3d670	32c4837c3a028cf9
 0x11009480	src/Slayer/Engine/eGraphics/particles/FXParticleInstance.cpp	?FreePage@TParticlePageManager@@QAEXPAUTParticlePage@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	db70807a3f6435ae389c3de40485a3b4c7b3d670	d1773803ee172ac4
 0x11009520	src/Slayer/Engine/eGraphics/particles/FXParticleInstance.cpp	?Reset@TParticlePageManager@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	db70807a3f6435ae389c3de40485a3b4c7b3d670	1b2efb931ca34823
-0x11009610	src/Slayer/Engine/eGraphics/particles/FXParticleInstance.cpp	?Set@TRFNormal@@QAEXABUTVector@@@Z	STUB	MISSING	0.00	0.00	0.00	-	ada15073b3e0897e
+0x11009610	src/Slayer/Engine/eGraphics/particles/FXParticleInstance.cpp	?Set@TRFNormal@@QAEXABUTVector@@@Z	FUNCTION	PENDING	100.00	100.00	100.00	a811fb720150606ed8a1db9370f7349c6fb99442	0c83d38c86b7e804
 0x11009780	src/Slayer/Engine/eGraphics/particles/FXParticleInstance.cpp	?AddParticle@TParticlePageManager@@QAEPAUTParticle@@PAPAUTParticlePage@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	db70807a3f6435ae389c3de40485a3b4c7b3d670	f518bd82f0024ada
 0x110098a0	src/Slayer/Engine/eGraphics/particles/FXParticleInstance.cpp	?CalcColor@TFXParticleInstance@@IAE?AUTRGB@@M@Z	FUNCTION	MATCH	100.00	100.00	100.00	a86f22e872ab0acd8f8527e2356e41dca825a66d	1d9604083460b324
 0x11009ba0	src/Slayer/Engine/eGraphics/particles/FXParticleInstance.cpp	?GetModulatorByIndex@TFXModulatorManager@@SAPAUTModulator@@H@Z	FUNCTION	MATCH	100.00	100.00	100.00	4b8e62d1d423f0a0f594d46e02a010058ebb4816	f49c92b078fb747f
@@ -72704,7 +72711,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x1100a510	src/Slayer/Engine/eGraphics/particles/FXParticleInstance.cpp	??0TFXParticleEmitterObject@@QAE@ABV0@@Z	FUNCTION	MATCH	100.00	100.00	100.00	592c3fc8851081c69993e5c0d1804a1631b89e1b	908a6f5dce910dff
 0x1100a610	src/Slayer/Engine/eGraphics/particles/FXParticleInstance.cpp	??0TFXParticleEmitter@@QAE@ABU0@@Z	FUNCTION	MATCH	100.00	100.00	100.00	592c3fc8851081c69993e5c0d1804a1631b89e1b	532a774c9e331ee0
 0x1100a700	src/Slayer/Engine/eGraphics/particles/FXParticleInstance.cpp	?DeleteParticle@TParticlePageManager@@QAEXPAUTParticlePage@@PAUTParticle@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	90059a16f85b444d7a480f8286e64494815e2f22	cae09db107882ff3
-0x1100a950	src/Slayer/Engine/eGraphics/particles/FXParticleInstance.cpp	??4TParticle@@QAEAAU0@ABU0@@Z	FUNCTION	MATCH	100.00	100.00	100.00	90059a16f85b444d7a480f8286e64494815e2f22	5e5501fb87ed3bb9
+0x1100a950	src/Slayer/Engine/eGraphics/particles/FXParticleInstance.cpp	??4TParticle@@QAEAAU0@ABU0@@Z	FUNCTION	MATCH	100.00	100.00	100.00	90059a16f85b444d7a480f8286e64494815e2f22	2be49f21fdd0bb29
 0x1100aa70	src/Slayer/Engine/eGraphics/particles/FXParticleInstance.cpp	??C?$TResource@UTFXParticleTemplate@@@@QAEPAUTFXParticleTemplate@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	674830040502defe
 0x1100abd0	src/Slayer/Engine/eGraphics/particles/FXStripInstance.cpp	??0TFXStripInstance@@IAE@AAU?$TResource@UTFXStripTemplate@@@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	e696eeb8f19b8cb21a6ad797ef050cc1eb66dd67	210d1aee26324820
 0x1100ad40	src/Slayer/Engine/eGraphics/particles/FXStripInstance.cpp	??1TFXStripInstance@@UAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	e696eeb8f19b8cb21a6ad797ef050cc1eb66dd67	4e7a246f2ac51d75
@@ -75205,7 +75212,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x11144a90	src/Slayer/Engine/eGraphics/system/RndCameraState.cpp	?EndContext@TRndCameraState@@SAXXZ	FUNCTION	MATCH	100.00	100.00	100.00	d913f3cff8c4b6766c8661f6fa308cee2902baa6	09a94f8207ec0223
 0x11144b20	src/Slayer/Engine/eGraphics/system/RndCameraState.cpp	?GetViewportProjectionFudgeMatrix@TRndCameraState@@SAIAAUTMatrix4x4@@AAUTRectangle@@ABU3@2_N@Z	FUNCTION	MATCH	100.00	100.00	100.00	ab0824e7f8ea4c477535adaa44736d1c29356ecf	7c4d9bdc880f51ea
 0x11144f40	src/Slayer/Engine/eGraphics/system/RndCameraState.cpp	?UpdateInternal@TRndCameraState@@CAXXZ	FUNCTION	MATCH	100.00	100.00	100.00	3b8da91f9ef89a5d6823536458fc8835c987b5e9	3f8190d4b6d01a1b
-0x11145340	src/Slayer/Engine/eGraphics/system/RndCameraState.cpp	?SetDepthMinMax@TRndCameraState@@SAXMM@Z	STUB	DIFF	21.31	21.31	21.31	5ade39abe0a4d9672e42c1bda386a9fe952043bb	6973fe1638c0e673
+0x11145340	src/Slayer/Engine/eGraphics/system/RndCameraState.cpp	?SetDepthMinMax@TRndCameraState@@SAXMM@Z	STUB	DIFF	99.49	99.49	99.49	a811fb720150606ed8a1db9370f7349c6fb99442	67a98f5ba13a7e29
 0x11145410	src/Slayer/Engine/eGraphics/system/RndCameraState.cpp	?GetDepthCoefficients@TRndCameraState@@SAXAAM000@Z	FUNCTION	MATCH	100.00	100.00	100.00	cf499931234c38aecf8e77818fd895bd4b1bd43b	ae5e4520c6c3d41b
 0x11145460	src/Slayer/Engine/eGraphics/system/RndCameraState.cpp	?GetDepthCoefficientsForDepthTextureRendering@TRndCameraState@@SAXAAM000@Z	FUNCTION	MATCH	100.00	100.00	100.00	cf499931234c38aecf8e77818fd895bd4b1bd43b	bc1300c90378c54f
 0x11145b30	src/Slayer/Engine/eGraphics/system/RndCameraState.cpp	??0TMatrix4x4@@QAE@ABUTMatrix4@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	5d9dfaa2b46608c31310d2c8e700bf3d5a9a52f6	b458734c41c3a202
