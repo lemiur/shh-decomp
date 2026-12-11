@@ -172,7 +172,7 @@ struct TInstHandleDataPosition : public TInstHandleData
 {
 	RTTI_DECLARE(TInstHandleDataPosition, TInstHandleData)
 
-	TInstHandleDataPosition(const TVector& vPos = TVector(0.0f, 0.0f, 0.0f)) { m_vPosition.Set(vPos); }
+	TInstHandleDataPosition(const TVector& vPos = TVector(0.0f, 0.0f, 0.0f)) : m_vPosition(vPos) {}
 	virtual ~TInstHandleDataPosition() {}
 
 	TVector m_vPosition;
