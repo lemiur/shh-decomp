@@ -88,28 +88,28 @@ void TQuat::Normalize() // FUNCTION: SHH 0x10085cf0
 
 
 
-void TQuat::Set(const TAxisAngle& aa) // STUB: SHH 0x100870a0 // Angle wrapping and the inlined axis-angle conversion stage different temporaries.
+void TQuat::Set(const TAxisAngle& aa) // FUNCTION: SHH 0x100870a0
 {
-	TVector4 axis(aa);
 	float angle = aa.w;
+	TVector4 axis(aa);
 	if (angle < 0.0f)
 	{
 		angle = -angle;
 		axis = -axis;
 	}
-	while (angle > (double)kTwoPi)
-		angle -= (double)kTwoPi;
-	if (fabsf(angle) > (double)kTwoPi)
-		angle -= (double)kTwoPi;
+	while (angle > kTwoPi) angle -= kTwoPi;
+	if (MAbs(angle) > kTwoPi) angle -= kTwoPi;
 	if (angle < 0.0f)
 	{
 		angle = -angle;
 		axis = -axis;
 	}
-	*this = MQuatFromAxisAng(angle, TVector(axis.x, axis.y, axis.z));
+
+	float omega = angle * 0.5;
+	float s = sin(omega);
+
+	*this = TQuat(s * axis.x, s * axis.y, s * axis.z, cos(omega));
 }
-
-
 
 
 
