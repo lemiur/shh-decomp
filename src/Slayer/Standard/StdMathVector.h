@@ -102,7 +102,7 @@ inline TVector& TVector::operator-=(float pSub) // FUNCTION: SHH 0x1110b6e0
 }
 
 // Emitted out of line at 0x10133340 (DialogueEngine.obj).
-inline TVector TVector::Normal() const
+inline TVector TVector::Normal() const // FUNCTION: SHH 0x10133340
 {
 	TVector v; v.Set(*this);
 	v.Normalize();
