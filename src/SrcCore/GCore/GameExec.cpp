@@ -4493,8 +4493,8 @@ struct TSceneResourceLoadData
 	TArray<IInstance*> dInstance;
 	TPathSystem* pPathSystem;
 };
-
-
+// FUNCTION: SHH 0x101de880 ??1TSceneResourceLoadData@@QAE@XZ
+// FUNCTION: SHH 0x101de8a0 ??1TMapSetParameters@@QAE@XZ
 
 
 
