@@ -47,7 +47,7 @@ void TInputDeviceXboxController::Set(unsigned char bDevID, unsigned long dwPort,
 }
 
 
-void TInputDeviceXboxController::UpdateState(TInputFrame* lpFrame) // STUB: SHH 0x10f466f0 // Code-exact through the axes (Joy getters): retail /Ob1 still expands the loop's TObjectState::Update (ours budget-rejects it after six axis sites) and reserves no MapChar slot on axes 0..4.
+void TInputDeviceXboxController::UpdateState(TInputFrame* lpFrame) // FUNCTION: SHH 0x10f466f0
 {
 	if (!IsEnabled())
 		return;
@@ -56,16 +56,16 @@ void TInputDeviceXboxController::UpdateState(TInputFrame* lpFrame) // STUB: SHH 
 	if (!m_dStates.Length())
 		return;
 
-	m_dStates.At(0).Update(data.JoyLX());
-	m_dStates.At(1).Update(data.JoyLY());
-	m_dStates.At(2).Update(data.JoyLZ());
-	m_dStates.At(3).Update(data.JoyRX());
-	m_dStates.At(4).Update(data.JoyRY());
-	m_dStates.At(5).Update(data.JoyRZ());
+	m_dStates[0].Update(data.JoyLX());
+	m_dStates[1].Update(data.JoyLY());
+	m_dStates[2].Update(data.JoyLZ());
+	m_dStates[3].Update(data.JoyRX());
+	m_dStates[4].Update(data.JoyRY());
+	m_dStates[5].Update(data.JoyRZ());
 
 	for (int i = CONTROLLER_AXES; i < m_dStates.Length(); i++)
 	{
-		m_dStates.At(i).Update(data.GetControllerButtonValue(i - CONTROLLER_AXES));
+		m_dStates[i].Update(data.GetControllerButtonValue(i - CONTROLLER_AXES));
 	}
 }
 

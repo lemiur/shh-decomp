@@ -530,7 +530,7 @@ void TAssetTree::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SH
 
 
 
-void TAssetTree::TAssetGroup::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x10bd0ee0 // The reader and writer instructions agree, but retail reserves eight more bytes.
+void TAssetTree::TAssetGroup::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10bd0ee0
 {
 
 
@@ -547,8 +547,8 @@ void TAssetTree::TAssetGroup::XML_Serialize(TXMLPropertyFormatter& formatter) //
 
 	if (formatter.XML_IsReading())
 	{
-		StrCpy(m_typeExtension, *extension);
-		StrCpy(m_typeDescription, *description);
+		StrCpy(m_typeExtension, extension.GetBufPtr());
+		StrCpy(m_typeDescription, description.GetBufPtr());
 	}
 
 	if (m_typeExtension[0])
