@@ -846,32 +846,32 @@ TRotator::TRotator(const TMatrix3& matrix) // FUNCTION: SHH 0x10c907e0
 
 
 
-TMatrix3 TRotator::ToMatrix3(int pitchOrder, int yawOrder, int rollOrder) const // STUB: SHH 0x10c8f7b0 // The compiler must reproduce the temporary matrix construction and combined multiply tail.
+TMatrix3 TRotator::ToMatrix3(int pitchOrder, int yawOrder, int rollOrder) const // FUNCTION: SHH 0x10c8f7b0
 {
-	float sin = sinf(-m_pitch);
-	float cos = cosf(m_pitch);
-	TMatrix3 mx = TMatrix3(TVector(1.0f, 0.0f, 0.0f),
-		TVector(0.0f, cos, -sin), TVector(0.0f, sin, cos));
+	float sin, cos;
+	TMatrix3 m;
 
+	sin = sinf(-m_pitch);
+	cos = cosf(m_pitch);
+	TMatrix3 mx(TVector(1.0f, 0.0f, 0.0f), TVector(0.0f, cos, -sin), TVector(0.0f, sin, cos));
 	sin = sinf(-m_yaw);
 	cos = cosf(m_yaw);
-	TMatrix3 my = TMatrix3(TVector(cos, 0.0f, sin),
-		TVector(0.0f, 1.0f, 0.0f), TVector(-sin, 0.0f, cos));
-
+	TMatrix3 my(TVector(cos, 0.0f, sin), TVector(0.0f, 1.0f, 0.0f), TVector(-sin, 0.0f, cos));
 	sin = sinf(m_roll);
 	cos = cosf(m_roll);
-	TMatrix3 mz = TMatrix3(TVector(cos, -sin, 0.0f),
-		TVector(sin, cos, 0.0f), TVector(0.0f, 0.0f, 1.0f));
+	TMatrix3 mz(TVector(cos, -sin, 0.0f), TVector(sin, cos, 0.0f), TVector(0.0f, 0.0f, 1.0f));
 
-	TMatrix3 m(TVector(1.0f, 0.0f, 0.0f), TVector(0.0f, 1.0f, 0.0f), TVector(0.0f, 0.0f, 1.0f));
-	for (int i = 1; i <= 3; ++i)
+	m.Identity();
+	for (int i = 1; i < 4; i++)
 	{
 		if (i == pitchOrder)
-			m *= mx;
+			m = m * mx;
 		else if (i == yawOrder)
-			m *= my;
+			m = m * my;
 		else if (i == rollOrder)
-			m *= mz;
+			m = m * mz;
 	}
 	return m;
 }
+
+
