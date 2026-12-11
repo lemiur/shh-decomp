@@ -692,7 +692,7 @@ void TLensFlare::UpdateLens(float fTimeElapsed, const TMatrix4& tmCamera) // STU
 			TCollision aCollision;
 			TVector endPoint = m_tmMatrix.rl;
 			if ((endPoint - tmCamera.rl).LengthSquared() > 16000000.0)
-				endPoint = tmCamera.rl + (m_tmMatrix.rl - tmCamera.rl).Normal() * 4000.0f;
+				endPoint = tmCamera.rl + Normal(m_tmMatrix.rl - tmCamera.rl) * 4000.0f;
 			IObject* pHitObject = 0;
 			TGO::TestCollision_LineTrace(aCollision, tmCamera.rl, endPoint, 0.0f, m_uCollisionTestFlags, &pHitObject, 0);
 			if (aCollision.detected)

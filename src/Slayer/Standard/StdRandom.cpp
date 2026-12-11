@@ -67,7 +67,7 @@ TVector TRandom::RandNormal() // FUNCTION: SHH 0x10c96ae0
 		float valueLengthSquared = value.LengthSquared();
 		if (valueLengthSquared <= 1.0f && valueLengthSquared != 0.0f)
 		{
-			return value.Normal();
+			return Normal(value);
 		}
 	}
 }

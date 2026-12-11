@@ -242,7 +242,7 @@ void TMeshBoundInfo::TBox::QueryBoundBoxPoints(TVector dst[8], const TMatrix4* p
 
 void TMeshBoundInfo::TSphere::Transform(TSphere& dst, const TSphere& src, const TMatrix4& transform) // FUNCTION: SHH 0x10efd6c0
 {
-	TVector test_in = TVector(1.0f, 1.0f, 1.0f).Normal();
+	TVector test_in = Normal(TVector(1.0f, 1.0f, 1.0f));
 	TVector test_out;
 	Matrix3Transform(&test_out, transform.Get_Matrix3(), &test_in);
 	TVector center;
