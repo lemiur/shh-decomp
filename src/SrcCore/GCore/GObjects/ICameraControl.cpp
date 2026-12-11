@@ -1664,7 +1664,7 @@ void ICameraControlManager::GetCameraInput(bool& isMouse, TVector& move, TVector
 
 
 
-void ICameraControlManager::PrecacheDefaultCameras() // STUB: SHH 0x10494870 -- TArray<TFileName> dSearchBinary ctor not inlined by VC8 /Ob1 with pRes
+void ICameraControlManager::PrecacheDefaultCameras() // FUNCTION: SHH 0x10494870 -- TArray<TFileName> dSearchBinary ctor not inlined by VC8 /Ob1 with pRes
 {
 	TArray<TFileName> dSearchBinary;
 	TFileName PathFilename("gameinfo\\camera\\*.*", LOWERCASE);

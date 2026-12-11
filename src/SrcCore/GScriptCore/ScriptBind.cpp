@@ -65,7 +65,7 @@ const TScriptBind* TScriptBindList::FindScriptBind(const char* pszBindName) cons
 	return 0;
 }
 
-void TScriptBindSystem::Deserialize() // STUB: SHH 0x1118ef90 // The deserialization helper scopes reserve 180 fewer bytes in the frame.
+void TScriptBindSystem::Deserialize() // FUNCTION: SHH 0x1118ef90
 {
 	TFileName IMSSequenceBindsFilename;
 	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryPath("SequenceBindsIMS", RESOURCETYPE_BINARY_XML, IMSSequenceBindsFilename))

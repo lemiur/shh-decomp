@@ -624,7 +624,7 @@ bool TLensFlare::Apply_ScreenEdgeFade() // FUNCTION: SHH 0x10730080
 
 
 
-void TLensFlare::UpdateLens(float fTimeElapsed, const TMatrix4& tmCamera) // STUB: SHH 0x10730400 // Instruction-equal except the endPoint Normal(): retail expands it (its nested Set calls declined), this unit declines it.
+void TLensFlare::UpdateLens(float fTimeElapsed, const TMatrix4& tmCamera) // FUNCTION: SHH 0x10730400
 {
 
 

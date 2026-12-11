@@ -2376,7 +2376,7 @@ TCharacterInventory* ICharacter::SpawnInventory() // FUNCTION: SHH 0x1051c1e0
 
 
 
-void ICharacter::PreCache() // STUB: SHH 0x1051c260 // exact once TXMLDataLoader::XML_Deserialize is inline (XMLDataLoader.hpp:18): retail reserves its locals at both declined sites
+void ICharacter::PreCache() // FUNCTION: SHH 0x1051c260
 {
 	if (!pBaseInformation)
 		return;
@@ -2743,7 +2743,7 @@ bool ICharacter::InitRequest() // FUNCTION: SHH 0x1051dd20
 	bool bResult = IObject::InitRequest();
 	physics::ClearAllocationMark(); IStandard->base.pIF->pRes->SuspendStreamGroup(false); return bResult;
 }
-bool ICharacter::Init() // STUB: SHH 0x1051dd70 // exact once TXMLDataLoader::XML_Deserialize is inline (XMLDataLoader.hpp:18): its declined site's charge makes retail decline TText::operator= and TRndModel::SetVisible
+bool ICharacter::Init() // FUNCTION: SHH 0x1051dd70
 {
 	SetManagerFlags(managerFlags);
 	if (TGO::GetPlayer() == this)

@@ -3114,7 +3114,7 @@ void TInteractiveMeshXML::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: S
 
 #include "StdFile.h"
 #include "XMLDataLoader.hpp"
-TInteractiveMeshManager::TInteractiveMeshManager() : m_pGuiManager(0), m_pIndexText(0), m_textTimer(-1.0f), m_delayText(-1.0f) // STUB: SHH 0x10393f20 (inline-budget flip on 3rd TErrorString ctor and 2nd TArray<TFileName> ctor)
+TInteractiveMeshManager::TInteractiveMeshManager() : m_pGuiManager(0), m_pIndexText(0), m_textTimer(-1.0f), m_delayText(-1.0f) // FUNCTION: SHH 0x10393f20 (inline-budget flip on 3rd TErrorString ctor and 2nd TArray<TFileName> ctor)
 {
 	bool bForceGen = false;
 	TFileName PathFilename("gameinfo\\interactivemesh\\*.*");
@@ -5573,7 +5573,7 @@ void IInteractiveMesh::CreateSlayEdBounds() // FUNCTION: SHH 0x103a2650
 
 
 
-void IInteractiveMesh::CreateBounds() // STUB: SHH 0x103a2ea0 (3287/3314: VC8 /Ob1 inline-budget flip on implicit TInteractiveStateBounds())
+void IInteractiveMesh::CreateBounds() // FUNCTION: SHH 0x103a2ea0 (3287/3314: VC8 /Ob1 inline-budget flip on implicit TInteractiveStateBounds())
 {
 	physics::InitPhysics(this, physics::TObjectParams());
 

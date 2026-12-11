@@ -896,7 +896,7 @@ int IWeapon::HasActionAvailable(const int actionToFulfill, void* actionData) // 
 }
 
 
-bool IWeapon::Init() // STUB: SHH 0x1043bdf0 // Retail reserves more frame space for the declined XML_Deserialize call.
+bool IWeapon::Init() // FUNCTION: SHH 0x1043bdf0
 {
 	Mem_PushCategory("Weapons", MEMORYGROUP_PROGRAMMING);
 	TString path("gameinfo\\weapons\\%s", *m_fileName);
@@ -1200,7 +1200,7 @@ inline void TWeaponXMLPreCacher::Precache() // FUNCTION: SHH 0x10442db0
 			IStandard->base.pIF->pRes->PreCache(m_ChunkMesh, RESOURCETYPE_SKELETON_MODEL, 0);
 	}
 }
-void IWeapon::PreCache(const char* weaponName) // STUB: SHH 0x1043cfd0 // 566/566 (99.1%): sub esp 0x37c vs 0x384 (8B frame diff in declined inline Precache()).
+void IWeapon::PreCache(const char* weaponName) // FUNCTION: SHH 0x1043cfd0
 {
 	if (!IStandard->base.pIF->pRes->IsPackMode())
 	{

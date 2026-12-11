@@ -1751,7 +1751,7 @@ void TGameMapManager::PreCacheLevelSpecialCases(TString mapName) // FUNCTION: SH
 
 
 
-void TGameMapManager::PreCacheGlobalSpecialCases() // STUB: SHH 0x101f3150 // VC8 inlines TArray<TBasePropertyGroupPreCache*>::TArray() here whereas retail calls 0x101f6fb0 out-of-line; also 0x101f36f0 ValidateName sits in its map extent
+void TGameMapManager::PreCacheGlobalSpecialCases() // FUNCTION: SHH 0x101f3150
 {
 	if (IStandard->base.pIF->pRes->IsPackMode())
 		return;
