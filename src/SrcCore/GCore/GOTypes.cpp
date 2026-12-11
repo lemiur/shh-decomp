@@ -502,10 +502,10 @@ int TIgnoreList::Length() const // FUNCTION: SHH 0x1021f440
 // FUNCTION: SHH 0x10222150 ?OnHeapSwitch@?$TArray@PAUTInstRenderData@@@@UAEXXZ
 // FUNCTION: SHH 0x10222190 ?OnHeapReset@?$TArray@PAUTInstRenderData@@@@UAEXXZ
 // FUNCTION: SHH 0x102212b0 ??1TInstHandleData@@UAE@XZ
-TInstRenderDataHandler::TInstRenderDataHandler() // FUNCTION: SHH 0x10221580
-	: TInstRenderData(RENDER_DEFAULT)
-{
-}
+
+
+
+
 
 TInstRenderDataCollisionBoundHandler::TInstRenderDataCollisionBoundHandler(TCollisionBound* pCollisionBound) // STUB: SHH 0x1021ff90
 	: m_pCollisionBound(pCollisionBound)
