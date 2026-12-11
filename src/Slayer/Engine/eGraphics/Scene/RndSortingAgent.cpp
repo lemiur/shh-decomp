@@ -525,103 +525,103 @@ void TRndSortingAgent::SortTransparencies() // FUNCTION: SHH 0x11139840
 }
 
 
-void TRndSortingAgent::SortOpaques() // STUB: SHH 0x11139c20 // Shader grouping requires access to the shared TRndMaterial sort-node cache.
+void TRndSortingAgent::SortOpaques() // STUB: SHH 0x11139c20 // Retail reads m_sortFlags with a register thread index (xor ecx,ecx; [edx+ecx*2+0xa], as in GetRenderPassIndex) where this build folds it; frame 0x64 vs 0x6c.
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_executionHintFlags & 8)
+	{
+		TRndLightBatchMeshAssociation* pBatch = m_pLightBatches;
+		while (pBatch)
+		{
+			TRndLightBatchMeshAssociation::TRndRenderableBatchPass* pPass = pBatch->m_pRenderableList;
+			while (pPass)
+			{
+				TRndSceneList* pRenderList = pPass->m_pRenderList;
+				TRndLightBatchMeshAssociation::TRndMaterialRenderablePair* pPair = pPass->m_pRenderables;
+				if (pPair)
+				{
+					pRenderList->m_renderableList.CreateAndAddLink(pBatch, RND_SCENELINK_LIGHT_BATCH);
+					while (pPair)
+					{
+						TRndMaterial* pMaterial = pPair->m_pMaterial;
+						TRndRenderable* pRenderable = pPair->m_pRenderable;
+						TRndSortNodeCategorized* pNode = pMaterial->m_pSortNode;
+						if (!pNode)
+						{
+							TRndSortNodeShader* pShader = &s_shaderGroups[pMaterial->m_type];
+							pMaterial->m_pSortNode = static_cast<TRndSortNodeCategorized*>(TRndStackPool::Alloc(sizeof(TRndSortNodeCategorized), RND_MEM_ALIGN_16));
+							pNode = pMaterial->m_pSortNode;
+							pNode->Init(pMaterial);
+							*pShader->m_ppNode = pNode;
+							pShader->m_ppNode = &pNode->m_pNext;
+						}
+						TRndSceneLink* pLink = static_cast<TRndSceneLink*>(TRndStackPool::Alloc(sizeof(TRndSceneLink), RND_MEM_ALIGN_16));
+						pLink->m_pData = pRenderable;
+						pLink->m_pNext = 0;
+						pLink->m_type = RND_SCENELINK_RENDERABLE;
+						pNode->m_sortGroups[pRenderable->m_sortFlags & 3].AddLink(pLink);
+						pPair = pPair->m_pNext;
+					}
+
+					TRndSortNodeShader* pShaderGroup = s_shaderGroups;
+					unsigned int numShaderGroups = RND_MATERIAL_NUMTYPES;
+					TRndSceneLinkManager& renderableList = pRenderList->m_renderableList;
+					while (numShaderGroups--)
+					{
+						TRndSortNodeCategorized* pSortNode = pShaderGroup->m_pNode;
+						while (pSortNode)
+						{
+							TRndSceneLinkManager* pSortGroup = pSortNode->m_sortGroups;
+							TRndMaterial* pSortMaterial = static_cast<TRndMaterial*>(pSortNode->m_pMaterial->m_pData);
+							unsigned int numSortGroups = RND_NUM_RENDERPASSES;
+							pSortMaterial->m_pSortNode = 0;
+							renderableList.AddLink(pSortNode->m_pMaterial);
+							while (numSortGroups--)
+							{
+								renderableList.AppendList(*pSortGroup);
+								++pSortGroup;
+							}
+							pSortNode = pSortNode->m_pNext;
+						}
+						pShaderGroup->Clear();
+						++pShaderGroup;
+					}
+				}
+				pPass->ClearRenderablesList();
+				pPass = pPass->m_pNext;
+			}
+			pBatch = pBatch->m_pNext;
+		}
+	}
+	else
+	{
+		TRndLightBatchMeshAssociation* pBatch = m_pLightBatches;
+		while (pBatch)
+		{
+			TRndLightBatchMeshAssociation::TRndRenderableBatchPass* pPass = pBatch->m_pRenderableList;
+			while (pPass)
+			{
+				TRndSceneList* pRenderList = pPass->m_pRenderList;
+				TRndLightBatchMeshAssociation::TRndMaterialRenderablePair* pPair = pPass->m_pRenderables;
+				TRndMaterial* pLastMaterial = 0;
+				if (pPair)
+					pRenderList->m_renderableList.CreateAndAddLink(pBatch, RND_SCENELINK_LIGHT_BATCH);
+				while (pPair)
+				{
+					TRndMaterial* pMaterial = pPair->m_pMaterial;
+					if (pMaterial != pLastMaterial)
+					{
+						pLastMaterial = pMaterial;
+						pRenderList->m_renderableList.CreateAndAddLink(pMaterial, RND_SCENELINK_MATERIAL);
+					}
+					pRenderList->AddRenderable(pPair->m_pRenderable, 1);
+					pPair = pPair->m_pNext;
+				}
+				pPass->ClearRenderablesList();
+				pPass = pPass->m_pNext;
+			}
+			pBatch = pBatch->m_pNext;
+		}
+	}
 
 
 
@@ -1131,7 +1131,7 @@ void TRndSortingAgent::ProcessIMMInstanceMesh(TRndStaticRenderable* pRenderable,
 	s_usedSortingGroups.Clear();
 	ProcessGeometry(pMaterial, pInstance, depth, pRenderListOpaque, pRenderListTranslucent, sortingHint);
 }
-void TRndSortingAgent::ProcessParticleGroup(TRndStaticRenderable* pRenderable, TRndSceneList* pRenderListOpaque, TRndSceneList* pRenderListTranslucent, TRndLight* pCurrentLight, const TMatrix4& camMtx, TRndSMData& camIDMask, TRndSMData& eyeMask, unsigned int sortingHint) // STUB: SHH 0x1113a890 // Requires the shared TRndImmGeometry::IsLightReceiver accessor for particle geometry.
+void TRndSortingAgent::ProcessParticleGroup(TRndStaticRenderable* pRenderable, TRndSceneList* pRenderListOpaque, TRndSceneList* pRenderListTranslucent, TRndLight* pCurrentLight, const TMatrix4& camMtx, TRndSMData& camIDMask, TRndSMData& eyeMask, unsigned int sortingHint) // STUB: SHH 0x1113a890 // GetNumParticles needs TArray::Length inline (StdDynArray.hpp), which renumbers ProcessGeometry's bWarnedOnce static; the body does not fit the free lines before AssignLightBatch's __LINE__.
 {
 
 
