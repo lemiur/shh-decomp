@@ -1432,7 +1432,7 @@ void MVectMAXToSlayer(TVector& Vect) // FUNCTION: SHH 0x1008a0e0
 	Vect = MaxToSlayerTM * Vect;
 }
 
-void MQuatMAXToSlayer(TQuat& Quat) // STUB: SHH 0x1008a1e0 // The basis matrices and two multiplication results use different aligned temporaries.
+void MQuatMAXToSlayer(TQuat& Quat) // FUNCTION: SHH 0x1008a1e0
 {
 	TMatrix4 Rot;
 	TMatrix4 MaxToSlayerTM(TVector(-1.0f, 0.0f, 0.0f), TVector(0.0f, 0.0f, -1.0f),
@@ -1440,9 +1440,9 @@ void MQuatMAXToSlayer(TQuat& Quat) // STUB: SHH 0x1008a1e0 // The basis matrices
 	TMatrix4 MaxToSlayerTMInv(TVector(-1.0f, 0.0f, 0.0f), TVector(0.0f, 0.0f, 1.0f),
 		TVector(0.0f, -1.0f, 0.0f), TVector(0.0f, 0.0f, 0.0f));
 	MMatrixFromRotTrans(Rot, Quat, TVector(0.0f, 0.0f, 0.0f));
-	Quat.Set(MaxToSlayerTMInv * Rot * MaxToSlayerTM);
+	Rot = MaxToSlayerTMInv * Rot * MaxToSlayerTM;
+	Quat = MQuatFromMatrix(Rot);
 }
-
 // FUNCTION: SHH 0x100857f0 _acosf
 // FUNCTION: SHH 0x10085810 _atan2f
 // STUB: SHH 0x10085830 ?MMin@@YAMMM@Z // No reconstructed caller emits this float overload as an out-of-line COMDAT.
