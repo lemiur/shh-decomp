@@ -234,7 +234,22 @@ struct TProfilePoly
 	int nDrawPrimitiveMs;
 	int nClipped;
 	int nLocked;
+
+	TProfilePoly operator+(TProfilePoly& other); // stdglobal3dtypes.h:225
 };
+
+inline TProfilePoly TProfilePoly::operator+(TProfilePoly& other) // FUNCTION: SHH 0x10197d20
+{
+	TProfilePoly result;
+	result.nVertexBuffer = nVertexBuffer + other.nVertexBuffer;
+	result.nIndexBuffer = nIndexBuffer + other.nIndexBuffer;
+	result.nDrawPrimitive = nDrawPrimitive + other.nDrawPrimitive;
+	result.nDrawPrimitiveUp = nDrawPrimitiveUp + other.nDrawPrimitiveUp;
+	result.nDrawPrimitiveMs = nDrawPrimitiveMs + other.nDrawPrimitiveMs;
+	result.nClipped = nClipped + other.nClipped;
+	result.nLocked = nLocked + other.nLocked;
+	return result;
+}
 
 struct TProfileTexture
 {
