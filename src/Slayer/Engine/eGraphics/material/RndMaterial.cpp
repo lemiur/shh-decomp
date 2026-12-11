@@ -458,148 +458,148 @@ void* TRndMaterial::LoadParameterBlockFromArchiveBinary(TArchive& archive) // FU
 
 
 
-void* TRndMaterial::LoadParameterBlockFromArchiveText(TArchive& archive) // STUB: SHH 0x1105e260 // The text parameter parser needs reconstruction and the shared declaration is private.
+void* TRndMaterial::LoadParameterBlockFromArchiveText(TArchive& archive) // FUNCTION: SHH 0x1105e260
 {
 
+	const char* buffer = TRndParser::GetCurrentBuffer();
 
+	TRndParserTokenType token = TRndParser::NextToken(buffer);
 
+	ASSERTMSG(token == TOKEN_INTEGER_CONSTANT, TString("Was expecting integer constant for parameter block byte length"));
 
+	int parameterBlockByteLength = TRndParser::GetLastInteger();
 
+	unsigned char* pParameterBlock = new unsigned char[parameterBlockByteLength];
 
 
+	unsigned char* pCurrent = pParameterBlock;
 
+	token = TRndParser::NextToken(buffer);
 
+	while (token != TOKEN_EOF)
+	{
+		if (token == TOKEN_PARAMETER)
+		{
+			token = TRndParser::NextToken(buffer);
+			switch (token)
+			{
+			case TOKEN_STRING:
+			{	token = TRndParser::NextToken(buffer);
+				ASSERTMSG(token==TOKEN_STRING_CONSTANT, TString("Was expecting string constant"));
 
 
+				const char* pString = TRndParser::GetLastString();
+				unsigned int stringLength = strlen(pString) + 1;
 
+				*(unsigned int*)pCurrent = stringLength;
+				pCurrent += sizeof(unsigned int);
+				strcpy((char*)pCurrent, pString);
 
+				pCurrent += stringLength;
 
+			}
+				break;
 
 
+			case TOKEN_ENUM:
+				token = TRndParser::NextToken(buffer);
+				ASSERTMSG(token==TOKEN_INTEGER_CONSTANT, TString("Was expecting integer constant"));
 
+				*(int*)pCurrent = TRndParser::GetLastInteger();
+				pCurrent += sizeof(int);
 
+				break;
 
 
 
 
+			case TOKEN_BOOL:
+				token = TRndParser::NextToken(buffer);
 
+				ASSERTMSG(token == TOKEN_TRUE || token == TOKEN_FALSE, TString("Was expecting TRUE or FALSE"));
 
 
+				if (token == TOKEN_TRUE)
 
+					*(bool*)pCurrent = true;
+				else
+					*(bool*)pCurrent = false;
 
+				pCurrent += sizeof(bool);
+				break;
 
 
+			case TOKEN_FLOAT:
+				token = TRndParser::NextToken(buffer);
+				ASSERTMSG(token==TOKEN_FLOAT_CONSTANT, TString("Was expecting float constant"));
 
+				*(float*)pCurrent = TRndParser::GetLastFloat();
+				pCurrent += sizeof(float);
 
+				break;
 
 
 
 
+			case TOKEN_INTEGER:
+				token = TRndParser::NextToken(buffer);
+				ASSERTMSG(token==TOKEN_INTEGER_CONSTANT, TString("Was expecting integer constant"));
 
+				*(int*)pCurrent = TRndParser::GetLastInteger();
+				pCurrent += sizeof(int);
 
+				break;
 
 
 
 
+			case TOKEN_COLOR:
+			{	token = TRndParser::NextToken(buffer);
+				ASSERTMSG(token==TOKEN_FLOAT_CONSTANT, TString("Was expecting float constant"));
+				TRndColor color;	color.r = TRndParser::GetLastFloat();
+				token = TRndParser::NextToken(buffer);
+				ASSERTMSG(token==TOKEN_FLOAT_CONSTANT, TString("Was expecting float constant"));
+				color.g = TRndParser::GetLastFloat();
+				token = TRndParser::NextToken(buffer);
+				ASSERTMSG(token==TOKEN_FLOAT_CONSTANT, TString("Was expecting float constant"));
+				color.b = TRndParser::GetLastFloat();
+				token = TRndParser::NextToken(buffer);
+				ASSERTMSG(token==TOKEN_FLOAT_CONSTANT, TString("Was expecting float constant"));
+				color.a = TRndParser::GetLastFloat();
 
+				if (m_systemVersion > 1)
+				{
+					token = TRndParser::NextToken(buffer);
+					ASSERTMSG(token==TOKEN_FLOAT_CONSTANT, TString("Was expecting float constant"));
+					float intensity = TRndParser::GetLastFloat();
+					color.r *= intensity;
+					color.g *= intensity;
+					color.b *= intensity;
+				}
 
 
 
 
+				((float*)pCurrent)[0] = color.r;
+				((float*)pCurrent)[1] = color.g;
+				((float*)pCurrent)[2] = color.b;
+				((float*)pCurrent)[3] = color.a;
 
+				pCurrent += sizeof(TRndColor);
+			}
+				break;
+			}
+		}
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return 0;
+		token = TRndParser::NextToken(buffer);
+	}
+	delete[] buffer;
+	TRndParser::SetCurrentBuffer(0);
+	return pParameterBlock;
 }
 
 
