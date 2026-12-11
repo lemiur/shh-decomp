@@ -99,7 +99,7 @@ struct TInstRenderDataSphere : public TInstRenderData /* +0x0 */ {
 	RTTI_DECLARE(TInstRenderDataSphere, TInstRenderData)
 	TVector center; /* +0x040 */
 	float radius; /* +0x050 */
-	TInstRenderDataSphere(const TVector& _center, float _radius)
+	TInstRenderDataSphere(const TVector& _center, float _radius) // FUNCTION: SHH 0x1021fc70
 		: TInstRenderData(RENDER_DEFAULT), center(_center), radius(_radius)
 	{
 	}
@@ -134,7 +134,7 @@ struct TInstRenderDataBox : public TInstRenderData
 	bool originaAtBase;
 
 	TInstRenderDataBox(const TVector& _vSize, const TVector& _vOffset, bool _useBaseOrigin = false) : TInstRenderData(RENDER_DEFAULT) { vSize = _vSize; m_offset = _vOffset; originaAtBase = _useBaseOrigin; }
-	TInstRenderDataBox(const TVector& _vSize, bool _useBaseOrigin, const TVector& _vOffset)
+	TInstRenderDataBox(const TVector& _vSize, bool _useBaseOrigin, const TVector& _vOffset) // FUNCTION: SHH 0x1021fa90
 		: TInstRenderData(RENDER_DEFAULT)
 	{
 		vSize = _vSize;
@@ -172,7 +172,7 @@ struct TInstHandleDataPosition : public TInstHandleData
 {
 	RTTI_DECLARE(TInstHandleDataPosition, TInstHandleData)
 
-	TInstHandleDataPosition(const TVector& vPos = TVector(0.0f, 0.0f, 0.0f)) { m_vPosition.Set(vPos); }
+	TInstHandleDataPosition(const TVector& vPos = TVector(0.0f, 0.0f, 0.0f)) : m_vPosition(vPos) {}
 	virtual ~TInstHandleDataPosition() {}
 
 	TVector m_vPosition;

@@ -12,6 +12,9 @@
 #include "HavokCharacterProxyApi.h"
 #include "StdAssert.h"
 #include "../../Slayer/Tools/HavokTools/HavokFactory.h"
+#include "HavokDebugger.h"
+#include "StdFile.h"
+#include <stdio.h>
 
 
 
@@ -67,11 +70,19 @@
 
 
 
-
-
-
-void _CreateHavokNativeFile(int type, TString, TString, bool, bool) // STUB: SHH 0x10f9ab60 // The native packfile reader, conversion and writer path still needs reconstruction.
+void _CreateHavokNativeFile(int type, TString nonNativeFileName, TString nativeFileName, bool bTargetXbox360, bool bTargetPS3) // FUNCTION: SHH 0x10f9ab60
 {
+	int nonNativeDataSize = StdFile::Length(nonNativeFileName.GetBufPtr());
+	char* pNonNativeData = new char[nonNativeDataSize];
+
+
+
+
+	{
+		FILE* nonNativeFile = NULL;
+		nonNativeFile = fopen(nonNativeFileName.GetBufPtr(), "rb");
+		fread(pNonNativeData, 1, nonNativeDataSize, nonNativeFile);
+		fclose(nonNativeFile);
 
 
 
@@ -83,52 +94,41 @@ void _CreateHavokNativeFile(int type, TString, TString, bool, bool) // STUB: SHH
 
 
 
+		hkBinaryPackfileReader reader;
+		reader.loadEntireFileInplace(pNonNativeData, nonNativeDataSize);
 
 
+		if (hkVersionUtil::updateToCurrentVersion(reader, hkVersionRegistry::getInstance()) != HK_SUCCESS)
+			HK_WARN(0, "Couldn't update version, skipping...");
+
+		hkRootLevelContainer* container = static_cast<hkRootLevelContainer*>(reader.getContents(hkRootLevelContainerClass.getName()));
+
+		hkOstream nativeFile(nativeFileName.GetBufPtr());
+		hkBinaryPackfileWriter writer;
+		hkPackfileWriter::Options options;
+		options.m_writeMetaInfo = false;
+
+		if (bTargetXbox360)
+			options.m_layout = hkStructureLayout::Xbox360LayoutRules;
+		else if (bTargetPS3)
+			options.m_layout = hkStructureLayout::GccPs3LayoutRules;
+
+		if (type == RESOURCETYPE_SKELETON_ANIM)
+		{
+			hkaAnimationContainer* ac = static_cast<hkaAnimationContainer*>(container->findObjectByType(hkaAnimationContainerClass.getName()));
+			writer.setContents(ac, hkaAnimationContainerClass);
+		}
+		else if (type == RESOURCETYPE_SKELETON_MODEL)
+		{
+			hkaAnimationContainer* ac = static_cast<hkaAnimationContainer*>(container->findObjectByType(hkaAnimationContainerClass.getName()));
+			writer.setContents(ac, hkaAnimationContainerClass);
+		}
 
 
+		writer.save(nativeFile.getStreamWriter(), options);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	delete[] pNonNativeData;
 
 
 }
@@ -797,6 +797,7 @@ void physics::TRigidBody::Deactivate() // FUNCTION: SHH 0x10f9d160
 
 
 // Compiler-generated in this object:
+// FUNCTION: SHH 0x10f9db50 ??1hkErrStream@@UAE@XZ
 // FUNCTION: SHH 0x10f9dcb0 ??_ETRigidBody@physics@@UAEPAXI@Z
 // FUNCTION: SHH 0x10f9dcf0 ??0TRigidBodyProps@physics@@QAE@ABU01@@Z
 // FUNCTION: SHH 0x10f9dd70 ??0TRigidBodyData@physics@@QAE@ABU01@@Z

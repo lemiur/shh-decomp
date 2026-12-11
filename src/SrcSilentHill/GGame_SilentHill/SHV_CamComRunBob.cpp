@@ -23,10 +23,11 @@ void TCamComRunBob::Trigger() // FUNCTION: SHH 0x10d31a90
 	m_cumulative = 0.0f;
 }
 
-void TCamComRunBob::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d31ab0 // The declined TXMLPropertyFormatter::XML_Element expansion leaves a dead store.
+void TCamComRunBob::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d31ab0
 {
 	f.XML_Attr("Period", m_period);
 	f.XML_Attr("Amplitude", m_amplitude);
+	TCameraControlComponentBase::XML_Serialize(f);
 }
 
 

@@ -447,18 +447,18 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoderOGG::ValidateOggVorbisRead(unsigned 
 
 
 StdAudio::SA_ERROR StdAudio::StdAudioDecoderOGG::Heartbeat(const double& timeToWork) // STUB: SHH 0x10c33520
-{ // The default speaker access and decode-loop control flow still differ.
-	unsigned int nRequestedInputSamples;
-	StdAudioPatchMinorType* pMinor = 0;
-	unsigned int nActualOutputSamples;
-	SA_ERROR eCheck;
-	unsigned int nSamplesDecoded;
-	unsigned int eResult;
-	unsigned int nBytesDecoded;
-	unsigned int nRequestedOutputSamples;
-	float* pfOut;
-	SA_PATCH_MAJOR_TYPE* pMajor = 0;
+{ // Code-exact but for one register-rotation step before line 524: only a code-free `if (false) {}` on line 523 gives it; the PC statement there is unknown (X360 541-546 emit nothing).
 	unsigned int nLogicalBitstream;
+	SA_PATCH_MAJOR_TYPE* pMajor = 0;
+	float* pfOut;
+	unsigned int nRequestedOutputSamples;
+	unsigned int nBytesDecoded;
+	unsigned int eResult;
+	unsigned int nSamplesDecoded;
+	SA_ERROR eCheck;
+	unsigned int nActualOutputSamples;
+	StdAudioPatchMinorType* pMinor = 0;
+	unsigned int nRequestedInputSamples;
 	GetOutputType(&pMajor, &pMinor);
 	if (!pMajor || !pMinor)
 		return SA_ERROR_CANNOT_ATTACH;
@@ -557,7 +557,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoderOGG::Heartbeat(const double& timeToW
 
 
 
-				STDAUDIO_DEBUG(TString("Ogg decoder %d received an empty opening buffer from upstream", m_Id).GetBufPtr());
+				STDAUDIO_DEBUG(*TString("Ogg decoder %d received an empty opening buffer from upstream", m_Id));
 
 			eResult = ov_open_callbacks(this, m_pVorbisFile, m_pbCurrentInput, m_nActualInputSamples, StdAudioDecoderOGGCallbacks);
 			if (eResult)
@@ -569,7 +569,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoderOGG::Heartbeat(const double& timeToW
 
 
 
-				STDAUDIO_DEBUG(TString("Decoder %d cannot parse OGG file", m_Id).GetBufPtr());
+				STDAUDIO_DEBUG(*TString("Decoder %d cannot parse OGG file", m_Id));
 				ValidateOggVorbisOpen(eResult);
 				ReleasePatches();
 				GiveUp();
@@ -585,7 +585,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoderOGG::Heartbeat(const double& timeToW
 					Attach();
 					m_bIsOpening = false;
 					return eCheck;
-
+					break;
 				case SA_ERROR_OK:
 					m_bIsOpening = false;
 					break;
@@ -611,7 +611,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoderOGG::Heartbeat(const double& timeToW
 
 		if (nActualOutputSamples % pMinor->m_NumChannels)
 		{
-			STDAUDIO_DEBUG(TString("Ogg sample output not alignable; aborting playback on %s", *m_pParentPlayer->GetFileName()).GetBufPtr());
+			STDAUDIO_DEBUG(*TString("Ogg sample output not alignable; aborting playback on %s", m_pParentPlayer->GetFileName()));
 			ReleasePatches();
 			GiveUp();
 		}
@@ -693,7 +693,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoderOGG::Heartbeat(const double& timeToW
 
 		if (nBytesDecoded > nActualOutputSamples * sizeof(short) * pMinor->m_NumChannels)
 		{
-			STDAUDIO_DEBUG(TString("Huge buffer returned from OGG: %d bytes requested, giving up on this source", nBytesDecoded).GetBufPtr());
+			STDAUDIO_DEBUG(*TString("Huge buffer returned from OGG: %d bytes requested, giving up on this source", nBytesDecoded));
 			ReleasePatches();
 			GiveUp();
 			return SA_ERROR_PATCH_EMPTY;
@@ -705,15 +705,15 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoderOGG::Heartbeat(const double& timeToW
 		{
 			unsigned int nDualSamples = nSamplesDecoded / 2;
 			long* pCurrent = reinterpret_cast<long*>(m_pVorbisBuffer);
-
+			int nTwoSamples; short nFirstSample, nSecondSample;
 			// The PC path adds the high half of each packed pair first.
 			for (int t = 0; t < nDualSamples; ++t)
 			{
-				int nTwoSamples = *pCurrent++;
-				short nFirstSample = static_cast<short>(nTwoSamples >> 16);
+				nTwoSamples = *pCurrent++;
+				nFirstSample = static_cast<short>(nTwoSamples >> 16);
 				*pfOut += nFirstSample * fConvertInt16ToFloatVoltage;
 				++pfOut;
-				short nSecondSample = static_cast<short>(nTwoSamples & 0xFFFF);
+				nSecondSample = static_cast<short>(nTwoSamples & 0xFFFF);
 				*pfOut += nSecondSample * fConvertInt16ToFloatVoltage;
 				++pfOut;
 			}

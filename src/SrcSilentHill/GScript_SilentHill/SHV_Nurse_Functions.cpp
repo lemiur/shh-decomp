@@ -489,9 +489,9 @@ void char_script_Nurse::Stalk_UpdateState() // FUNCTION: SHH 0x10a1bf30
 
 #include "../../SrcCore/GCore/AIBrain.h"
 
-// STUB body: only the Anim_Translate condition's bool temporary differs, at [ebp-0x171] where retail keeps it
-// at [ebp-0xbd] (frame 0x174 against 0x170); every other instruction matches.
-bool char_script_Nurse::Nurse_Idle_SelectTurnSequence(short& sequence) // STUB: SHH 0x10a1c130
+
+
+bool char_script_Nurse::Nurse_Idle_SelectTurnSequence(short& sequence) // FUNCTION: SHH 0x10a1c130
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Nurse);
 
@@ -573,10 +573,10 @@ bool char_script_Nurse::Nurse_Idle_SelectTurnSequence(short& sequence) // STUB: 
 		}
 	}
 
-	c.Anim_Translate(c.IsCurSequence(sq_idx_Nurse_TurnR) || c.IsCurSequence(sq_idx_Nurse_TurnL)
+	c.Anim_EnableRotation(c.IsCurSequence(sq_idx_Nurse_TurnR) || c.IsCurSequence(sq_idx_Nurse_TurnL)
 			|| c.IsCurSequence(sq_idx_Nurse_TurnR_180) || c.IsCurSequence(sq_idx_Nurse_TurnL_180)
 			|| c.IsSqCat(TBitField<96>(_sqcat_attack, _sqcat_reaction, _sqcat_grab, _sqcat_grabreact,
-					_sqcat_block, _sqcat_counter), 0), false, true);
+					_sqcat_block, _sqcat_counter), 0));
 
 	return bSelectedTurnSequence;
 }

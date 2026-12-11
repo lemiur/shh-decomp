@@ -494,7 +494,7 @@ bool TGMMesh::Unload() // FUNCTION: SHH 0x10c07c90
 	return true;
 }
 
-void TGMMesh::Update_Base(const TMatrix4& modelToWorld, float elapsed, float scale, const TVector& vRndBoundOffset) // STUB: SHH 0x10c07f90 // Retail expands GetBoneMatrices inside the transform update.
+void TGMMesh::Update_Base(const TMatrix4& modelToWorld, float elapsed, float scale, const TVector& vRndBoundOffset) // STUB: SHH 0x10c07f90 // /Ob1 budget: retail expands GetBoneMatrices, ours calls it (any extra earlier site flips it to expanded).
 {
 	if (!m_pModel.IsResourceValid())
 		return;

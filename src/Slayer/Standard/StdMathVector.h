@@ -120,7 +120,7 @@ inline float TVector::operator^(const TVector& pSrc) const // FUNCTION: SHH 0x10
 	return pSrc.x * x + pSrc.y * y + pSrc.z * z;
 }
 inline TVector TVector::operator-(float pSub) const { return TVector(x - pSub, y - pSub, z - pSub); } // FUNCTION: SHH 0x1100a420
-
+inline TVector TVector::operator/(float pDiv) const { float inverse = 1.0 / pDiv; return TVector(x * inverse, y * inverse, z * inverse); } // FUNCTION: SHH 0x10133270
 inline TVector TVector::operator-(const TVector& pSrc) const
 {
 	return TVector(x - pSrc.x, y - pSrc.y, z - pSrc.z);
@@ -250,7 +250,7 @@ inline TVector& TVector::operator+=(const TVector& pSrc) // FUNCTION: SHH 0x1009
 	z += pSrc.z;
 	return *this;
 }
-
+inline TVector Cross(const TVector& p1, const TVector& p2) { return p1 % p2; } // FUNCTION: SHH 0x10c8fcb0
 extern const TVector g_vX; extern const TVector g_vY;
 extern const TVector g_vZ;
 void MVectorLerp(TVector& out, const TVector& from, const TVector& to, float t);

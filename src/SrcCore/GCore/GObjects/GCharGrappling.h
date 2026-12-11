@@ -36,7 +36,7 @@ struct TGrappleManager
 	bool IsDriver() const { return IsGrappling() && m_driver; }
 	bool IsFollower() const { return IsGrappling() && !m_driver; }
 	bool IsPartner(int id) const { return m_partners.Contains(id); }
-	int GetNumPartners() const;
+	int GetNumPartners() const { return m_partners.Length(); }
 	float GetTimeUngrappled() const;
 private:
 	void Grabbed(ICharacter* attacker, bool bDontAllowAttakerMovement, bool bSetMinimumY, bool bSetMaximumXZ);

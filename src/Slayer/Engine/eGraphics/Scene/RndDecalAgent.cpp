@@ -41,12 +41,12 @@ struct DecalWorkData
 };
 
 #include "../Geometry/rndModel.h"
-
-
-
-
-
-
+#include "RndCamera.hpp"
+#include "../system/RndCameraState.hpp"
+#include "../platform_specific/dx9/RndResource_DX9.h"
+#include "../../../Standard/StdTimer.h"
+#include <d3d9.h>
+#include "../../../Standard/StdStatistics.h"
 float Max3(float a, float b, float c) // FUNCTION: SHH 0x111029e0
 {
 	return MathMax(MathMax(a, b), c);
@@ -125,16 +125,16 @@ private:
 	Vertex m_Vertices[s_MaxVertices];
 	int m_UsedVertexCount;
 };
-
+static unsigned __int64 endDecal; // GLOBAL: SHH 0x11e0daa0
+static unsigned __int64 startDecal; // GLOBAL: SHH 0x11e0daa8
+static unsigned int gNumVerticesThisFrame; // GLOBAL: SHH 0x11e0dab0
+static unsigned int gNumLocksThisFrame; // GLOBAL: SHH 0x11e0dab4
+static unsigned int gLargestNumVertices; // GLOBAL: SHH 0x11e0dab8
+static unsigned int gLargestNumLocks; // GLOBAL: SHH 0x11e0dabc
+static float gLastMSDecalGenerationThisFrame; // GLOBAL: SHH 0x11e0dac0
+static float gLargestMSDecalGeneration; // GLOBAL: SHH 0x11e0dac4
 // GLOBAL: SHH 0x11e0dad0
 static DecalVertexPool s_VertexScratchPool;
-
-
-
-
-
-
-
 
 
 
@@ -245,7 +245,7 @@ private:
 
 
 
-void VisibilityArray::Clear() // FUNCTION: SHH 0x1110bb80
+inline void VisibilityArray::Clear() // FUNCTION: SHH 0x1110bb80
 {
 	for (int i = 0; i < BankCount; ++i) { m_Data[i] = 0; }
 
@@ -261,7 +261,7 @@ inline bool VisibilityArray::Push(bool value)
 	return true;
 }
 
-void VisibilityArray::Set(unsigned int index, bool value) // FUNCTION: SHH 0x1110b4c0
+inline void VisibilityArray::Set(unsigned int index, bool value) // FUNCTION: SHH 0x1110b4c0
 {
 	if (index >= Capacity)
 	{
@@ -281,7 +281,7 @@ void VisibilityArray::Set(unsigned int index, bool value) // FUNCTION: SHH 0x111
 
 
 
-bool VisibilityArray::Get(unsigned int index) // FUNCTION: SHH 0x1110bbd0
+inline bool VisibilityArray::Get(unsigned int index) // FUNCTION: SHH 0x1110bbd0
 {
 	if (index >= Capacity) { return true; }
 	int bank = index / 32;
@@ -291,7 +291,7 @@ bool VisibilityArray::Get(unsigned int index) // FUNCTION: SHH 0x1110bbd0
 
 }
 
-inline void VisibilityArray::UnitTest() // STUB: SHH 0x1110ac80 // The decal traversal must emit Get and Clear before this self-test can inline them.
+inline void VisibilityArray::UnitTest() // STUB: SHH 0x1110ac80 // Code-exact except one /Ob1 decision: retail still expands Get in the last ASSERT, ours runs out of inline budget and calls it.
 {
 	VisibilityArray a;
 	a.Push(true);
@@ -457,7 +457,7 @@ DecalWorkData::DecalWorkData() : numberOfStreams(-1) // FUNCTION: SHH 0x1110bc30
 
 
 
-TRndDecalAgent::TRndDecalAgent() // STUB: SHH 0x11102b00 // Needs the inline visibility self-test to supply the construction frame.
+TRndDecalAgent::TRndDecalAgent() // FUNCTION: SHH 0x11102b00
 {
 	InitLists(1, 0, 1);
 	Log(TErrorString("Sizeof DecalAgent data is %d kb", (sizeof(m_Decals) + sizeof(s_VertexScratchPool)) / 1024));
@@ -487,169 +487,169 @@ TRndDecalAgent::~TRndDecalAgent() // FUNCTION: SHH 0x11102bd0
 
 
 
-void TRndDecalAgent::Execute() // STUB: SHH 0x11102c30 // The tint call requires compatible shared TRndVisualHint and TRndVisualHint_Tint vtables.
+void TRndDecalAgent::Execute() // FUNCTION: SHH 0x11102c30
 {
 
 
+	gNumVerticesThisFrame = 0;
+	gNumLocksThisFrame = 0;
+	gLastMSDecalGenerationThisFrame = 0.0f;
 
 
 
 
 
 
+	unsigned int numberOfDecalsExpandedThisExecution = 0;
 
+	for (int i = 0; i < s_MaxDecals; ++i)
+	{
+		if (numberOfDecalsExpandedThisExecution >= 2)
+			break;
 
+		TRndDecalInterface::TDecal* pCurrentDecal = &TRndDecalInterface::m_Decals[i];
 
+		if (pCurrentDecal->IsFree())
+			continue;
 
 
 
+		if (pCurrentDecal->IsBusy())
+			continue;
 
 
+		if (pCurrentDecal->m_remainingLifetime <= 0.0f)
+			continue;
 
+		if (pCurrentDecal->HasBeenProcessed())
+			continue;
 
 
+		pCurrentDecal->SetBusy();
 
+		++numberOfDecalsExpandedThisExecution;
 
 
+		TTimerManager::PushTimer(__FILE__, __LINE__, "CalculatePoolVertex");
+		{
 
+			bool success = CalculateDecalVertexData(*pCurrentDecal);
+			if (success)
+			{
+				pCurrentDecal->SetHasBeenProcessed();
 
+				if (s_VertexScratchPool.GetVertexCount() == 0)
+					pCurrentDecal->Clear();
+			}
+			else
+			{
+				Log("DecalAgent failed to process a decal, the geometry must have been too complex");
+				pCurrentDecal->Clear();
+			}
+		}
+		TTimerManager::PopTimer(__FILE__, __LINE__);
 
+		if (!pCurrentDecal->IsFree())
+		{
 
+			bool bOutOfIMMBatches = false;
+			for (unsigned int i = 0; i < pCurrentDecal->GetDecalDataSetCount(); ++i)
+			{
 
+				TRndDecalInterface::DecalDataSet* pDecalDataSet = &pCurrentDecal->m_decalDataSets[i];
 
 
+				if (pDecalDataSet->m_TriangleCount == 0)
+					continue;
 
 
+				pDecalDataSet->SetGeometry(CreateImmGeometry(*pDecalDataSet, pCurrentDecal->m_material));
 
 
 
+				if (pDecalDataSet->GetGeometry() == 0)
+				{
+					bOutOfIMMBatches = true;
+					break;
+				}
+			}
 
 
+			if (bOutOfIMMBatches)
+			{
+				Log("DecalAgent couldn't convert a processed decal into an IMM batch");
+				pCurrentDecal->Clear();
+			}
+		}
 
+		pCurrentDecal->ClearBusy();
+	}
 
 
+	for (int i = 0; i < s_MaxDecals; ++i)
+	{
+		TRndDecalInterface::TDecal* pCurrentDecal = &TRndDecalInterface::m_Decals[i];
 
+		if (pCurrentDecal->IsFree())
+			continue;
 
+		if (pCurrentDecal->IsBusy())
+			continue;
 
+		pCurrentDecal->SetBusy();
 
+		pCurrentDecal->m_remainingLifetime -= TRndDeviceManager::GetTimeDeltaMs();
+		if (pCurrentDecal->m_remainingLifetime > 0.0f)
+		{
+			for (unsigned int i = 0; i < pCurrentDecal->GetDecalDataSetCount(); ++i)
+			{
+				TRndDecalInterface::DecalDataSet* pDecalDataSet = &pCurrentDecal->m_decalDataSets[i];
+				if (pDecalDataSet->GetGeometry())
+				{
 
 
 
 
+					if (pCurrentDecal->m_remainingLifetime < pCurrentDecal->m_fadeTimeMS)
+						pDecalDataSet->GetGeometry()->VisualHint_Tint(pCurrentDecal->m_remainingLifetime / pCurrentDecal->m_fadeTimeMS, TRGB(1.0f, 1.0f, 1.0f), TRGB(0.0f, 0.0f, 0.0f), false);
 
 
+					m_pInputLists[0]->m_renderableList.CreateAndAddLink(pDecalDataSet->GetGeometry(), RND_SCENELINK_RENDERABLE);
 
+				}
 
+			}
+		}
+		else
+			pCurrentDecal->Clear();
 
+		pCurrentDecal->ClearBusy();
+	}
 
 
 
+	if (gLargestNumLocks < gNumLocksThisFrame)
+	{
+		gLargestNumLocks = gNumLocksThisFrame;
+		Log(TErrorString("RndDecalAgent : largest number of vb locks %d", gLargestNumLocks));
+	}
+	{ static TIDString __s_statName("Max total vertex/index buffer Locks"); static TStatisticsManager::TStatisticsNode* __s_pStatNode = 0; __s_pStatNode = TStatisticsManager::Increment(__s_pStatNode, __s_statName, ESTATCATEGORY_RENDER_DECALS, gLargestNumLocks); }
 
+	if (gLargestNumVertices < gNumVerticesThisFrame)
+	{
+		gLargestNumVertices = gNumVerticesThisFrame;
+		Log(TErrorString("RndDecalAgent : largest number of verts grew to %d", gLargestNumVertices));
+	}
 
+	{ static TIDString __s_statName("Max total vertices"); static TStatisticsManager::TStatisticsNode* __s_pStatNode = 0; __s_pStatNode = TStatisticsManager::Increment(__s_pStatNode, __s_statName, ESTATCATEGORY_RENDER_DECALS, gLargestNumVertices); }
 
+	if (gLargestMSDecalGeneration < gLastMSDecalGenerationThisFrame)
+	{
+		gLargestMSDecalGeneration = gLastMSDecalGenerationThisFrame;
+		Log(TErrorString("RndDecalAgent : most expensive decal processing grew to %f", gLargestMSDecalGeneration));
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	{ static TIDString __s_statName("Max time to create decal"); static TStatisticsManager::TStatisticsNode* __s_pStatNode = 0; __s_pStatNode = TStatisticsManager::Increment(__s_pStatNode, __s_statName, ESTATCATEGORY_RENDER_DECALS, (int)gLargestMSDecalGeneration); }
 
 
 }
@@ -840,46 +840,46 @@ void ExpandClippedVertices(const TRndDecalInterface::TDecal& decal, const WorkFa
 
 
 
-
-
-
-
-bool CheckGeometryMiniBoundingBoxes(TTRndMiniBBox** miniBBoxes, unsigned int& numMiniBBoxes, TRndGeometry* geometry, TRndDecalInterface::TDecal& decal, TBoundBox& decalBoundingBox, VisibilityArray& visibilityCache) // STUB: SHH 0x11104480 // Needs the shared mini-box type definition and bounds access.
+bool CheckGeometryMiniBoundingBoxes(TTRndMiniBBox** miniBBoxes, unsigned int& numMiniBBoxes, TRndGeometry* geometry, TRndDecalInterface::TDecal& decal, TBoundBox& decalBoundingBox, VisibilityArray& visibilityCache) // FUNCTION: SHH 0x11104480
 {
-	return false;
+
+
+	visibilityCache.Clear();
+
+	if (geometry->m_boundData.m_numMiniBBoxes && !TRndDeviceManager::s_clientParams.m_convertTriStripsIntoTriLists)
+	{
+
+		numMiniBBoxes = geometry->m_boundData.m_numMiniBBoxes;
+		*miniBBoxes = geometry->m_boundData.m_pMiniBBoxes;
 
 
 
+		bool oneCollisionFound = false;
+		for (unsigned int i = 0; i < geometry->m_boundData.m_numMiniBBoxes; ++i)
+		{
+			TBoundBox miniBox;
+			miniBox.AddPoint(geometry->m_boundData.m_pMiniBBoxes[i].m_vMin);
+			miniBox.AddPoint(geometry->m_boundData.m_pMiniBBoxes[i].m_vMax);
+			bool collides = decalBoundingBox.CollidesWith(miniBox, 0.0f);
 
+			visibilityCache.Push(collides);
 
+			if (collides)
+				oneCollisionFound = true;
+		}
 
+		if (!oneCollisionFound)
+			return false;
+	}
+	else
+	{
+		visibilityCache.Push(true);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
 }
+
+
 
 void CalculateTangentAndBinormal(const TRndDecalInterface::TDecal& decal, WorkFace& face) // FUNCTION: SHH 0x111046b0
 {
@@ -1308,14 +1308,10 @@ void ClipTriangles(const DecalWorkData& workData, const WorkFace& face, WorkFace
 
 
 
-
-
-
-
-bool TRndDecalAgent::CalculateDecalVertexData(TRndDecalInterface::TDecal& decal) // STUB: SHH 0x11105cb0 // The traversal requires the complete shared TTRndMiniBBox type.
+bool TRndDecalAgent::CalculateDecalVertexData(TRndDecalInterface::TDecal& decal) // STUB: SHH 0x11105cb0 // All but one /Ob1 decision: ours expands TBoundBox::GetCenter at line 1350, retail calls it (retail has more inline budget left there).
 {
-	return false;
 
+	decal.m_surfaceNormalACosTolerance = MathMin(MathMax(MathAbs(decal.m_surfaceNormalACosTolerance), 0.01), 1.0);
 
 
 
@@ -1331,44 +1327,119 @@ bool TRndDecalAgent::CalculateDecalVertexData(TRndDecalInterface::TDecal& decal)
 
 
 
+	s_VertexScratchPool.Reset();
 
+	DecalWorkData workData;
+	enum { LEFT_PLANE, RIGHT_PLANE, FRONT_PLANE, BACK_PLANE, BOTTOM_PLANE, TOP_PLANE };
 
+	TMatrix4& decalMatrix = decal.m_decalMatrix;
+	workData.clippingPlanes[LEFT_PLANE].Set(decalMatrix.rx, (-decalMatrix.rx * decal.m_width) / 2.0f + decalMatrix.rl);
+	workData.clippingPlanes[RIGHT_PLANE].Set(-decalMatrix.rx, (decalMatrix.rx * decal.m_width) / 2.0f + decalMatrix.rl);
+	workData.clippingPlanes[FRONT_PLANE].Set(-decalMatrix.rz, (decalMatrix.rz * decal.m_depth) / 2.0f + decalMatrix.rl);
+	workData.clippingPlanes[BACK_PLANE].Set(decalMatrix.rz, (-decalMatrix.rz * decal.m_depth) / 2.0f + decalMatrix.rl);
+	workData.clippingPlanes[BOTTOM_PLANE].Set(decalMatrix.ry, (-decalMatrix.ry * decal.m_height) / 2.0f + decalMatrix.rl);
+	workData.clippingPlanes[TOP_PLANE].Set(-decalMatrix.ry, (decalMatrix.ry * decal.m_height) / 2.0f + decalMatrix.rl);
 
+	workData.boundingBox.AddPoint(decalMatrix.rl + (decalMatrix.rx * decal.m_width) / 2.0f);
+	workData.boundingBox.AddPoint(decalMatrix.rl + (-decalMatrix.rx * decal.m_width) / 2.0f);
+	workData.boundingBox.AddPoint(decalMatrix.rl + (decalMatrix.ry * decal.m_height) / 2.0f);
+	workData.boundingBox.AddPoint(decalMatrix.rl + (-decalMatrix.ry * decal.m_height) / 2.0f);
+	workData.boundingBox.AddPoint(decalMatrix.rl + (decalMatrix.rz * decal.m_depth) / 2.0f);
+	workData.boundingBox.AddPoint(decalMatrix.rl + (-decalMatrix.rz * decal.m_depth) / 2.0f);
 
+	workData.boundCenter = workData.boundingBox.GetCenter(); workData.boundRadius = workData.boundingBox.GetRadius();
 
 
 
+	startDecal = TTimerManager::GetClocksDelta(0);
+	workData.numberOfTrianglesProcessed = 0;
+	workData.numberOfTrianglesSphereCulled = 0;
+	workData.numberOfTrianglesMiniboxCulled = 0;
+	workData.numberOfTrianglesMaterialCulled = 0;
+	workData.numberOfTrianglesGenerated = 0;
+	workData.numberOfTrianglesFullyClipped = 0;
+	workData.numberOfTrianglesGeometrySphereCulled = 0;
+	workData.numberOfTrianglesAngleCulled = 0;
 
 
 
+	TRndCamera proxyCamera(RND_CAMERA_2D);
+	proxyCamera.SetAspectRatio(decal.m_height / decal.m_width);
+	proxyCamera.SetFOV(decal.m_height);
+	proxyCamera.SetMatrix(decal.m_decalMatrix);
+	proxyCamera.SetNearClip(1.0f);
+	proxyCamera.SetFarClip(decal.m_depth);
 
 
+	TRndCameraState::PushCurrent(&proxyCamera);
 
 
+	m_portalAgent.SetExecutionHints(0x4e);
+	m_portalAgent.SetInputList(0, m_pInputLists[0]);
+	static_cast<TRndAgent&>(m_portalAgent).Execute();
 
 
+	TRndSceneLink* runner = m_portalAgent.GetOutputList(RND_PORTALLIST_STATIC, 0)->m_renderableList.GetHead();
+	while (runner)
+	{
+		TRndRenderable* pRenderable = static_cast<TRndRenderable*>(runner->m_pData);
+		TRndRenderableType renderableType = pRenderable->GetRenderableType();
 
 
+		if (renderableType == RND_RENDERABLE_MESH)
+		{
+			TRndMeshStatic* mesh = static_cast<TRndMeshStatic*>(pRenderable);
 
 
 
+			for (int geometryIndex = 0; geometryIndex != mesh->m_numGeometries; ++geometryIndex)
+			{
+				TRndGeometry* geometry = &mesh->m_pGeometries[geometryIndex];
 
 
+				workData.numberOfTrianglesProcessed += geometry->m_numPrimitives;
 
 
 
 
 
+				TResource<TRndMaterial> geometryMaterial = mesh->GetMaterial(geometryIndex);
+				bool materialCulled = false;
+				if (geometryMaterial.IsPtrValid())
+				{
+					if (geometryMaterial->GetFinalBlendMode() != RND_FINALBLEND_REPLACE)
+						materialCulled = true;
+					if (geometryMaterial->m_alphaTestMode != RND_ALPHATEST_NONE)
+						materialCulled = true;
+					if (geometryMaterial->GetType() == RND_MATERIAL_DYNAMICWATER)
+						materialCulled = true;
+				}
+				else
+				{
+					materialCulled = true;
+				}
 
+				if (materialCulled)
+				{
 
+					workData.numberOfTrianglesMaterialCulled += geometry->m_numPrimitives;
 
+					continue;
+				}
 
 
 
 
+				TBoundSphere geometryBoundSphere = geometry->m_boundData.m_boundSphere;
 
+				TVector temp = geometryBoundSphere.m_center;
+				if (!SpheresIntersect(temp, workData.boundCenter, geometryBoundSphere.m_radius, workData.boundRadius))
+				{
 
+					workData.numberOfTrianglesGeometrySphereCulled += geometry->m_numPrimitives;
 
+					continue;
+				}
 
 
 
@@ -1379,60 +1450,177 @@ bool TRndDecalAgent::CalculateDecalVertexData(TRndDecalInterface::TDecal& decal)
 
 
 
+				TTRndMiniBBox proxyMiniBBox;
+				proxyMiniBBox.m_firstPrimitiveID = 0;
+				proxyMiniBBox.m_numPrimitives = geometry->m_numPrimitives;
 
+				unsigned int numMiniBBoxes = 1;
+				TTRndMiniBBox* miniBBoxes = &proxyMiniBBox;
 
+				VisibilityArray visibilityCache;
+				bool boundingBoxesIntersect = CheckGeometryMiniBoundingBoxes(&miniBBoxes, numMiniBBoxes, geometry, decal, workData.boundingBox, visibilityCache);
+				if (!boundingBoxesIntersect)
+					continue;
 
+				TRndDecalInterface::DecalDataSet* pDecalDataSet = DetermineDecalSet(geometry, decal);
+				if (!pDecalDataSet)
+				{
+					static bool loggedMessage = false;
 
+					loggedMessage = true;
+					Log("Failed to decal because we ran out of decal sets");
 
+					return false;
+				}
 
+				bool geometryIsLightmapped = pDecalDataSet->m_pLightmap.IsResourceValid();
 
+				bool readSuccess = ReadVertexComponentOffsets(workData, geometry);
+				if (!readSuccess)
+					continue;
 
+				unsigned int numPrimitives;
+				int indexBufferCount;
+				int indexBufferIncrement;
 
 
 
 
 
+				if (geometry->m_primitiveType == D3DPT_TRIANGLELIST)
+				{
+					numPrimitives = geometry->m_numPrimitives;
+					indexBufferCount = numPrimitives * 3;
+					indexBufferIncrement = 3;
+				}
+				else if (geometry->m_primitiveType == D3DPT_TRIANGLESTRIP)
+				{
+					numPrimitives = geometry->m_numPrimitives;
+					indexBufferCount = numPrimitives + 2;
+					indexBufferIncrement = 1;
+				}
+				else
+					continue;
 
 
 
 
+				unsigned char* vertexBuffers[8];
 
+				for (int i = 0; i < 8; ++i)
+				{
+					if (i < workData.numberOfStreams)
+					{
+						geometry->m_pVtxStreams[i].m_pVertexBuffer->Lock(0, 0, reinterpret_cast<void**>(&vertexBuffers[i]), D3DLOCK_READONLY);
+						vertexBuffers[i] += geometry->m_pVtxStreams[i].m_vertexBufferOffset;
+					}
+					else
+						vertexBuffers[i] = 0;
+				}
 
 
+				workData.indicesAre16Bit = geometry->m_useIndex16;
+				unsigned short* indexBuffer16 = 0;
+				unsigned int* indexBuffer32 = 0;
+				if (workData.indicesAre16Bit)
 
+					geometry->m_pIndexBuffer->Lock(0, 0, reinterpret_cast<void**>(&indexBuffer16), D3DLOCK_READONLY);
 
+				else
 
+					geometry->m_pIndexBuffer->Lock(0, 0, reinterpret_cast<void**>(&indexBuffer32), D3DLOCK_READONLY);
 
 
 
+				bool failed = false;
 
 
+				++gNumLocksThisFrame;
+				gNumVerticesThisFrame += geometry->m_numVtx;
 
 
 
+				for (unsigned int i = 0; i < numMiniBBoxes; ++i)
+				{
 
+					if (miniBBoxes[i].m_firstPrimitiveID >= geometry->m_numPrimitives)
+						continue;
+					if (miniBBoxes[i].m_numPrimitives > geometry->m_numPrimitives - miniBBoxes[i].m_firstPrimitiveID)
+						continue;
 
 
+					if (!visibilityCache.IsVisible(i))
+					{
 
+						workData.numberOfTrianglesMiniboxCulled += geometry->m_numPrimitives;
 
+						continue;
+					}
 
 
 
 
+					int startIndex;
+					int endIndex;
 
+					if (geometry->m_primitiveType == D3DPT_TRIANGLELIST)
+					{
+						startIndex = miniBBoxes[i].m_firstPrimitiveID * 3 + 2;
+						endIndex = (miniBBoxes[i].m_firstPrimitiveID + miniBBoxes[i].m_numPrimitives) * 3;
+						workData.clockwiseWinding = 0;
+					}
+					else if (geometry->m_primitiveType == D3DPT_TRIANGLESTRIP)
+					{
+						startIndex = miniBBoxes[i].m_firstPrimitiveID + 2;
+						endIndex = miniBBoxes[i].m_firstPrimitiveID + miniBBoxes[i].m_numPrimitives + 2;
+						workData.clockwiseWinding = (startIndex % 2) == 0;
+					}
+					else
+					{
+						ASSERT(false);
+					}
 
 
 
+					if (geometry->m_renderRangeStart != 0xffffffff && geometry->m_renderRangeCount != 0xffffffff)
+					{
+						startIndex += geometry->m_renderRangeStart;
+						endIndex += geometry->m_renderRangeStart;
+					}
 
 
+					for (int indexBufferIndex = startIndex; indexBufferIndex < endIndex; indexBufferIndex += indexBufferIncrement)
+					{
 
+						if (geometry->m_primitiveType == D3DPT_TRIANGLESTRIP)
+							workData.clockwiseWinding = !workData.clockwiseWinding;
 
 
+						WorkFace face;
 
 
+						if (workData.indicesAre16Bit)
+						{
+							face.m_indices[0] = indexBuffer16[indexBufferIndex - 2];
+							face.m_indices[1 + workData.clockwiseWinding] = indexBuffer16[indexBufferIndex - 1];
+							face.m_indices[2 - workData.clockwiseWinding] = indexBuffer16[indexBufferIndex];
+						}
+						else
+						{
+							face.m_indices[0] = indexBuffer32[indexBufferIndex - 2];
+							face.m_indices[1 + workData.clockwiseWinding] = indexBuffer32[indexBufferIndex - 1];
+							face.m_indices[2 - workData.clockwiseWinding] = indexBuffer32[indexBufferIndex];
+						}
 
 
+						if (face.m_indices[0] == face.m_indices[1])
+							continue;
+						if (face.m_indices[1] == face.m_indices[2])
+							continue;
+						if (face.m_indices[2] == face.m_indices[0])
+							continue;
 
+						ReadFaceVertexPositionsAndBases(workData, face, vertexBuffers);
 
 
 
@@ -1445,12 +1633,22 @@ bool TRndDecalAgent::CalculateDecalVertexData(TRndDecalInterface::TDecal& decal)
 
 
 
+						if (AngleCullTriangle(decal, face))
+						{
 
+							++workData.numberOfTrianglesAngleCulled;
 
+							continue;
+						}
 
 
+						if (SphereCullTriangle(workData, face))
+						{
 
+							++workData.numberOfTrianglesSphereCulled;
 
+							continue;
+						}
 
 
 
@@ -1459,36 +1657,86 @@ bool TRndDecalAgent::CalculateDecalVertexData(TRndDecalInterface::TDecal& decal)
 
 
 
+						WorkFace::Vertex clippedVertices[DecalWorkData::sizeOfClipedVertexBuffer];
+						unsigned int numberOfClippedVertices = 0;
 
+						ClipTriangles(workData, face, clippedVertices, numberOfClippedVertices);
 
 
 
+						if (numberOfClippedVertices < 3)
+						{
 
+							++workData.numberOfTrianglesFullyClipped;
 
+							continue;
+						}
 
+						ReadFaceVertexComponents(workData, face);
+						CalculateTangentAndBinormal(decal, face);
 
+						face.m_IsTextureLightmapped = pDecalDataSet->m_pLightmap.IsResourceValid();
+						face.m_decalSetIndex = pDecalDataSet->m_SetIndex;
 
+						ExpandClippedVertices(decal, face, clippedVertices, numberOfClippedVertices);
 
 
 
+						for (unsigned int vertexIndex = 2; vertexIndex < numberOfClippedVertices; ++vertexIndex)
+						{
+							bool success = true;
+							success = success && s_VertexScratchPool.AddVertex(clippedVertices[0]);
+							success = success && s_VertexScratchPool.AddVertex(clippedVertices[vertexIndex - 1]);
+							success = success && s_VertexScratchPool.AddVertex(clippedVertices[vertexIndex]);
+							if (!success)
+							{
+								static bool loggedMessage = false;
 
+								loggedMessage = true;
+								Log("Failed to decal because we ran out of vertices ");
 
+								failed = true;
+							}
+							++pDecalDataSet->m_TriangleCount;
 
+							++workData.numberOfTrianglesGenerated;
 
+						}
 
+						if (failed)
+							break;
 
+					}
 
+					if (failed)
+						break;
 
+				}
 
 
+				for (int i = 0; i < 8; ++i)
+				{
+					if (vertexBuffers[i])
+						geometry->m_pVtxStreams[i].m_pVertexBuffer->Unlock();
+				}
+				geometry->m_pIndexBuffer->Unlock();
 
 
+				pDecalDataSet->m_boundingBox = workData.boundingBox;
 
+				if (failed)
+					return false;
 
+			}
+		}
 
 
+		runner = runner->m_pNext;
+	}
 
 
+	endDecal = TTimerManager::GetClocksDelta(0);
+	gLastMSDecalGenerationThisFrame += TTimerManager::ConvertDeltaClocksToMs(endDecal, startDecal);
 
 
 
@@ -1513,262 +1761,14 @@ bool TRndDecalAgent::CalculateDecalVertexData(TRndDecalInterface::TDecal& decal)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TRndCameraState::PopCurrent();
+	return true;
 }
+
+
+
+
+
 
 
 
@@ -1917,11 +1917,11 @@ TRndImmGeometry* TRndDecalAgent::CreateImmGeometry(TRndDecalInterface::DecalData
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x1110b560 ??_GTRndDecalAgent@@UAEPAXI@Z
-// STUB: SHH 0x1110be00 ??0Vertex@WorkFace@@QAE@XZ // The clipped vertex array in CalculateDecalVertexData must emit this constructor.
+// FUNCTION: SHH 0x1110be00 ??0Vertex@WorkFace@@QAE@XZ
 // FUNCTION: SHH 0x1110bee0 ??0DecalVertexPool@@QAE@XZ
 
-// Additional functions owned by this object.
-// STUB: SHH 0x1110b5a0 ?SetHasBeenProcessed@TDecal@TRndDecalInterface@@QAEXXZ // Requires the assertion at line 193 of the shared decal-interface header.
+
+
 
 
 

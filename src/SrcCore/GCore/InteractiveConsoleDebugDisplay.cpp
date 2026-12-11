@@ -3157,44 +3157,44 @@ void TInteractiveConsoleDebugDisplay::DrawDebugInfoResetParams() // FUNCTION: SH
 }
 void TInteractiveConsoleDebugDisplay::DrawDebugInfoLines(const TRectangle& rectangle, const TVector2& textExtent) // STUB: SHH 0x1022eed0
 {
-	int line = 0;
+	int numberOfLinesPrinted = 0;
 	if (!m_secondaryTitle.m_text.IsEmpty() && m_bDrawSecondaryTitle)
 	{
-		++line;
+		++numberOfLinesPrinted;
 		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *m_secondaryTitle.m_text, TVector2(0.0f, 0.0f), m_secondaryTitle.m_color, m_align);
 	}
-	if (m_dLines.Length() + line < m_maxNumberOfLines)
+	if (m_dLines.Length() + numberOfLinesPrinted < m_maxNumberOfLines)
 	{
 		m_currentLine = 0;
 	}
-	else if (m_dLines.Length() + line - m_currentLine < m_maxNumberOfLines)
+	else if (m_dLines.Length() + numberOfLinesPrinted - m_currentLine < m_maxNumberOfLines)
 	{
 		m_currentLine = m_dLines.Length() - m_maxNumberOfLines;
 	}
-	else if (m_startScroll <= m_currentLine - line)
+	else if (m_startScroll <= m_currentLine - numberOfLinesPrinted)
 	{
-		m_currentLine = m_startScroll + line - 1;
+		m_currentLine = m_startScroll + numberOfLinesPrinted - 1;
 		if (m_currentLine < 0)
 			m_currentLine = 0;
 	}
-	else if (m_startScroll - m_currentLine > m_maxNumberOfLines - line)
+	else if (m_startScroll - m_currentLine > m_maxNumberOfLines - numberOfLinesPrinted)
 	{
-		m_currentLine = m_startScroll - (m_maxNumberOfLines - line);
+		m_currentLine = m_startScroll - (m_maxNumberOfLines - numberOfLinesPrinted);
 	}
 	if (!m_bDrawText)
 		return;
-	for (int i = m_currentLine; line <= m_maxNumberOfLines && i < m_dLines.Length(); ++i, ++line)
+	for (int i = m_currentLine; numberOfLinesPrinted <= m_maxNumberOfLines && i < m_dLines.Length(); ++i, ++numberOfLinesPrinted)
 	{
-		int length = 0;
-		for (int j = 0; j < m_dLines[i].m_dEntries.Length() && length <= m_maxLineLength; ++j)
+		int charatersPrinted = 0;
+		for (int j = 0; j < m_dLines[i].m_dEntries.Length() && charatersPrinted <= m_maxLineLength; ++j)
 		{
-			if (m_dLines[i].m_dEntries[j].m_text.Length() + length > m_maxLineLength)
+			if (m_dLines[i].m_dEntries[j].m_text.Length() + charatersPrinted > m_maxLineLength)
 			{
-				int remove = m_dLines[i].m_dEntries[j].m_text.Length() - (m_maxLineLength - length);
-				m_dLines[i].m_dEntries[j].m_text.Remove(m_dLines[i].m_dEntries[j].m_text.Length() - remove, remove);
+				int numberOfCharsToRemove = m_dLines[i].m_dEntries[j].m_text.Length() - (m_maxLineLength - charatersPrinted);
+				m_dLines[i].m_dEntries[j].m_text.Remove(m_dLines[i].m_dEntries[j].m_text.Length() - numberOfCharsToRemove, numberOfCharsToRemove);
 			}
-			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *m_dLines[i].m_dEntries[j].m_text, TVector2(length * textExtent.x, line * textExtent.y), m_dLines[i].m_dEntries[j].m_color, m_align);
-			length += m_dLines[i].m_dEntries[j].m_text.Length();
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *m_dLines[i].m_dEntries[j].m_text, TVector2(charatersPrinted * textExtent.x, numberOfLinesPrinted * textExtent.y), m_dLines[i].m_dEntries[j].m_color, m_align);
+			charatersPrinted += m_dLines[i].m_dEntries[j].m_text.Length();
 		}
 	}
 }

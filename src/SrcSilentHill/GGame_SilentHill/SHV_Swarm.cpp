@@ -37,7 +37,7 @@ TSwarmAttachmentManager::~TSwarmAttachmentManager() // FUNCTION: SHH 0x10ce90a0
 	}
 }
 
-void TSwarmAttachmentManager::RegisterAttachment(const char* pBoneName, float priLowerIsHigherPri, short attachSeq, const char* detachSeq) // STUB: SHH 0x10ce9140 // GetPriority spills before promotion where retail promotes the loaded value directly.
+void TSwarmAttachmentManager::RegisterAttachment(const char* pBoneName, float priLowerIsHigherPri, short attachSeq, const char* detachSeq) // FUNCTION: SHH 0x10ce9140
 {
 	if (sm_bonesSetup)
 		return;
@@ -188,7 +188,7 @@ static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 
 
 
-int TSwarmAttachmentManager::GetNextAttachment(bool available, int startingSwarmAttachPtID) const // STUB: SHH 0x10ce9520 // GetPriority spills before promotion in the candidate comparisons.
+int TSwarmAttachmentManager::GetNextAttachment(bool available, int startingSwarmAttachPtID) const // FUNCTION: SHH 0x10ce9520
 {
 	int maxIters = sm_bones.Length();
 	int SwarmAttachPtID = startingSwarmAttachPtID;

@@ -9,14 +9,14 @@ __declspec(align(16)) struct TPlane
 	float d;
 
 	TPlane() {} TPlane(const TVector& pA, const TVector& pB, const TVector& pC) { Compute(pA, pB, pC, 0.0f); }
-	TPlane(const TPlane& pSrc) : n(pSrc.n), d(pSrc.d) {} // STUB: SHH 0x10c8d230 // The inline definition is present, but VC8 does not emit it from this unit yet.
+	TPlane(const TPlane& pSrc) { n = pSrc.n; d = pSrc.d; } // STUB: SHH 0x10c8d230 // The inline definition is present, but VC8 does not emit it from this unit yet.
 	TPlane(const TVector& pNormal, const TVector& pPoint) { n = pNormal; d = pNormal ^ pPoint; }
 	TPlane(const TVector& pN, float pD) { Set(pN, pD); } // FUNCTION: SHH 0x10c91950
 	void Set(const TVector& pNormal, const TVector& pPoint);
 	void Set(const TVector& pN, float pD);
 	void Compute(const TVector& pA, const TVector& pB, const TVector& pC, float fOffset);
 	void Invert() { n *= -1.0f; d *= -1.0; } // stdmathplane.h:54
-	float DistanceToPlane(const TVector& point) const { float distance = (point ^ TVector(n)) - d; return distance; } // stdmathplane.h:56
+	float DistanceToPlane(const TVector& Point) const { TVector normal(n); float distance = normal ^ Point; return distance - d; } // stdmathplane.h:56
 	float operator*(const TVector& pVec) const;
 	bool IsPointInside(const TVector& v, float fEpsilon) const;
 	void ProjectPoint(TVector& vPoint) const;

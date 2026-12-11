@@ -107,8 +107,8 @@ struct TScriptState_feral_idle : public scripting::TScriptStateImpl<T>
 				c.Turn_AnimSpeed_Max = 0.4f;
 			}
 
-			const bool bTranslate = c.IsSqCat(TBitField<96>(_sqcat_attack, _sqcat_reaction, _sqcat_grab, _sqcat_grabreact, _sqcat_block, _sqcat_counter), 0);
-			c.Anim_Translate(bTranslate, false, true);
+			c.Anim_EnableRotation(c.IsSqCat(TBitField<96>(_sqcat_attack, _sqcat_reaction, _sqcat_grab, _sqcat_grabreact,
+					_sqcat_block, _sqcat_counter), 0));
 			c.Nav_UpdateRotation();
 
 			if (!c.IsCurSequence(sTargetSequence) && !bDelayTrans && !bStayInTurn)

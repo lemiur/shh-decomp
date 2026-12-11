@@ -251,11 +251,17 @@ void TNMArea::DistToFace(const TVector& point, unsigned short faceidx, float& di
 
 
 
-bool TNMArea::PointInFace(const TVector& point, unsigned short faceidx, float& dist) // STUB: SHH 0x1089de40 // The vertex conversion and projection helper boundaries differ.
+bool TNMArea::PointInFace(const TVector& point, unsigned short faceidx, float& dist) // STUB: SHH 0x1089de40 // Equal through the edge normal: line 286 is Cross(faceplane.n, v2 - v1) (inline, X360 stdmathvector.h:250), then the expanded TPlane::operator* builds TVector(n) before it pushes point.
 {
 
 	TBoundBox facebound;
 	GetFaceBoundBox(faceidx, facebound);
+
+
+
+
+
+
 
 	if (facebound.Contains2D_XZ(point, 0.0f))
 	{
@@ -266,40 +272,34 @@ bool TNMArea::PointInFace(const TVector& point, unsigned short faceidx, float& d
 		verts[0] = m_VertList[vertidxs[0]];
 		verts[1] = m_VertList[vertidxs[1]];
 		verts[2] = m_VertList[vertidxs[2]];
-
 		TPlane faceplane;
 		faceplane.Compute(verts[0], verts[1], verts[2], 0.0f);
+
+
+
 		for (unsigned char i = 0; i < TNMFace::EDGE_COUNT; ++i)
 		{
-			TVector vStart = verts[i];
-			TVector vEnd = verts[i + 1 == TNMFace::EDGE_COUNT ? 0 : i + 1];
 
-
-
+			TVector v1(verts[i]);
+			TVector v2(verts[i + 1 == TNMFace::EDGE_COUNT ? 0 : i + 1]);
 			TPlane edgePlane;
-			edgePlane.n = TVectorP(TVector(faceplane.n) % (vEnd - vStart));
+			edgePlane.n = TVectorP(TVector(faceplane.n) % (v2 - v1));
 			edgePlane.n.Normalize();
-			edgePlane.d = vStart ^ TVector(edgePlane.n);
+			edgePlane.d = v1 ^ TVector(edgePlane.n);
 
-
-			if ((TVector(edgePlane.n) ^ point) - edgePlane.d > 0.1f)
+			if (edgePlane * point > 0.1f)
 			{
+
 				dist = (m_FaceList[faceidx].GetCenter() - point).LengthSquared();
 				return false;
 			}
 		}
-
 		dist = faceplane.DistanceToPlane(point);
 		return true;
 	}
-
 	dist = (m_FaceList[faceidx].GetCenter() - point).LengthSquared();
 	return false;
 }
-
-
-
-
 
 
 
@@ -443,37 +443,37 @@ void TNMArea::GetFaceEdges(unsigned short faceidx, TLineSegment* pEdges, unsigne
 
 
 
-void TNMArea::GetNearestEdge(const TVector& location, unsigned short& nearestedge, float& fNearestDist) const // STUB: SHH 0x1089ea00 // The nearest-edge vertex and line-segment helper boundaries differ.
+void TNMArea::GetNearestEdge(const TVector& location, unsigned short& nearestedge, float& fNearestDist) const // FUNCTION: SHH 0x1089ea00
 {
 
 	fNearestDist = FLT_MAX;
 	nearestedge = TNMEdge::INVALID_INDEX;
-
 	for (unsigned short edgeidx = 0; edgeidx < m_EdgeList.Length(); ++edgeidx)
 	{
-		unsigned int v1 = m_EdgeList.At(edgeidx).m_nV[0];
-		unsigned int v2 = m_EdgeList.At(edgeidx).m_nV[1];
-		TVector vEdge = m_VertList.At(v2) - m_VertList.At(v1);
-		float fLength = vEdge.Length();
-		TVector vToPoint = location - m_VertList.At(v1);
-		TVector vDir = vEdge.Normal();
-		float fAlong = vToPoint ^ vDir;
-		if (fAlong < 0.0f || fAlong > fLength)
+		unsigned int nV0 = m_EdgeList.At(edgeidx).m_nV[0];
+		unsigned int nV1 = m_EdgeList.At(edgeidx).m_nV[1];
+		TVector edgedir = m_VertList[nV1] - m_VertList[nV0];
+		float edgelen = edgedir.Length();
+		TVector V0toloc = location - m_VertList.At(nV0);
+
+		TVector edgedirN = edgedir.Normal();
+		float locDotEdge = V0toloc ^ edgedirN;
+
+
+
+		if (locDotEdge < 0.0f || locDotEdge > edgelen)
 			continue;
 
-		float fDist = (vToPoint - vDir * fAlong).LengthSquared();
-		if (fDist < fNearestDist)
+		TVector perp = V0toloc - edgedirN * locDotEdge;
+		float distsq = perp.LengthSquared();
+
+		if (distsq < fNearestDist)
 		{
-			fNearestDist = fDist;
+			fNearestDist = distsq;
 			nearestedge = edgeidx;
 		}
 	}
 }
-
-
-
-
-
 
 
 

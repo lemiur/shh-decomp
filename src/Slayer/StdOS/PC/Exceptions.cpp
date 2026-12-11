@@ -12,11 +12,21 @@
 #include "../../StdGlobal/EGInterface.h"
 struct TDllInfo
 {
+	TDllInfo(char* name) : Name(name) {}
 	TString Name;
 };
 
 struct TFunctionInfo
 {
+	TFunctionInfo(const char* name, unsigned int address, unsigned int dllIndex, unsigned int section, unsigned int offset)
+	{
+		Address = address;
+		DllIndex = dllIndex;
+		Section = section;
+		Offset = offset;
+		StrNCpy(Name, name, sizeof(Name));
+		Name[sizeof(Name) - 1] = 0;
+	}
 	char Name[128];
 	unsigned int Address;
 	unsigned int DllIndex;
@@ -35,14 +45,14 @@ static PFUNCTION_TABLE_ACCESS_ROUTINE s_symFunctionTableAccess;
 static PGET_MODULE_BASE_ROUTINE s_symGetModuleBase;
 static BOOL (WINAPI* s_symGetSymFromAddr)(HANDLE, DWORD, PDWORD, PIMAGEHLP_SYMBOL);
 static BOOL (WINAPI* s_symInitialize)(HANDLE, PCSTR, BOOL);
-
+static char s_callStack[4096];
 long GetDllModuleIndex(char* moduleName);
 long GetFuncIndex(unsigned int section, unsigned int offset, unsigned int dllIndex);
 long GetFuncIndex(unsigned long address);
 void LoadMapFile(char* filename);
 void ImagehlpStackWalk(CONTEXT* context);
-
-
+extern "C" void* _ReturnAddress(); // <intrin.h>
+#pragma intrinsic(_ReturnAddress)
 char* GetExceptionName(unsigned int Code) // FUNCTION: SHH 0x10c0c820
 {
 	switch (Code)
@@ -187,70 +197,144 @@ long GetFuncIndex(unsigned long address) // FUNCTION: SHH 0x10c0ccf0
 	return -1;
 }
 
-void LoadMapFile(char* filename) // STUB: SHH 0x10c0cdb0 // The PC map tokenizer and loaded-module address adjustment are incomplete.
+void LoadMapFile(char* filename) // FUNCTION: SHH 0x10c0cdb0
 {
-	FILE* mapFile = fopen(filename, "rb");
-	if (!mapFile)
+	unsigned int moduleBase = 0;
+	FILE* file = fopen(filename, "rb");
+	if (!file)
+		Abort(TErrorString("LoadMapFile, can't open %s", filename)); // the original goes on reading the unopened file
+
+	char buffer[1024];
+	HMODULE handle;
+	strncpy(buffer, filename, sizeof(buffer));
+	strcpy(buffer + strlen(buffer) - 4, ".dll");
+	handle = GetModuleHandleA(buffer);
+	if (handle)
 	{
-		IStandard->base.pLog(TErrorString("LoadMapFile, can't open %s", filename).GetBuffer());
-		return;
+		Log(TString("  DLL name is [%s]", buffer));
+		Log(TString("  DLL handle is %8x", handle));
+		moduleBase = reinterpret_cast<unsigned int>(handle);
+		MapFileModules.Add(TDllInfo(buffer));
+	}
+	else
+	{
+		strncpy(buffer, filename, sizeof(buffer));
+		strcpy(buffer + strlen(buffer) - 4, ".sgl");
+		handle = GetModuleHandleA(buffer);
+		if (handle)
+		{
+			Log(TString("  DLL name is [%s]", buffer));
+			Log(TString("  DLL handle is %8x", handle));
+			moduleBase = reinterpret_cast<unsigned int>(handle);
+			MapFileModules.Add(TDllInfo(buffer));
+		}
+		else
+		{
+			strncpy(buffer, filename, sizeof(buffer));
+			strcpy(buffer + strlen(buffer) - 4, ".mll");
+			handle = GetModuleHandleA(buffer);
+			if (handle)
+			{
+				Log(TString("  DLL name is [%s]", buffer));
+				Log(TString("  DLL handle is %8x", handle));
+				moduleBase = reinterpret_cast<unsigned int>(handle);
+				MapFileModules.Add(TDllInfo(buffer));
+			}
+			else
+			{
+				char szPath[MAX_PATH];
+				char szDrive[_MAX_DRIVE];
+				char szDir[_MAX_DIR];
+				char szFname[_MAX_FNAME];
+				GetModuleFileNameA(reinterpret_cast<HMODULE>(TExceptionHandlerBase::GetExceptionModule()), szPath, sizeof(szPath));
+				_splitpath(szPath, szDrive, szDir, szFname, 0);
+				_makepath(szPath, szDrive, szDir, szFname, "map");
+				Log(TString("  Module not in memory"));
+				Log(TString("  Compare %s with %s", filename, szPath));
+				if (_stricmp(szPath, filename))
+				{
+					Log(TString("  Not a DLL or current executable"));
+					fclose(file);
+					return;
+				}
+				moduleBase = 0;
+				MapFileModules.Add(TDllInfo(filename));
+			}
+		}
 	}
 
-	char drive[_MAX_DRIVE], directory[_MAX_DIR], moduleName[_MAX_FNAME], extension[_MAX_EXT];
-	_splitpath(filename, drive, directory, moduleName, extension);
-	HMODULE module = GetModuleHandleA(moduleName);
-	if (!module)
+	char tokens[64][256];
+	int numTokens;
+	int publics = 0;
+	int foundStart = 0;
+	unsigned int segment, offset, address;
+	char* src;
+	char* dst;
+	while (!feof(file))
 	{
-		char path[MAX_PATH];
-		char imageMap[MAX_PATH];
-		GetModuleFileNameA(reinterpret_cast<HMODULE>(TExceptionHandler::GetExceptionModule()), path, sizeof(path));
-		_splitpath(path, drive, directory, moduleName, extension);
-		_makepath(imageMap, drive, directory, moduleName, "map");
-		if (_stricmp(filename, imageMap) != 0)
+		if (fgets(buffer, sizeof(buffer), file))
 		{
-			Log(TString("  Not a DLL or current executable"));
-			fclose(mapFile);
-			return;
+			src = buffer;
+			numTokens = 0;
+			while (*src)
+			{
+				while (*src == ' ' || *src == '\t' || *src == '\r' || *src == '\n')
+					src++;
+				if (isalpha(*src) || *src == '_' || *src == '\\' || *src == '$' || *src == '?' || *src == '@')
+				{
+					dst = tokens[numTokens];
+					while (*src != ' ' && (isalnum(*src) || *src == '_' || *src == '@' || *src == '\\' || *src == '$' || *src == '?'))
+						*dst++ = *src++;
+					*dst++ = 0;
+					numTokens++;
+				}
+				else if (isdigit(*src))
+				{
+					dst = tokens[numTokens];
+					while (isalnum(*src))
+						*dst++ = *src++;
+					*dst++ = 0;
+					numTokens++;
+				}
+				else if (*src)
+				{
+					dst = tokens[numTokens++];
+					*dst++ = *src++;
+					*dst++ = 0;
+				}
+			}
+			if (publics)
+			{
+				if (numTokens == 0)
+					publics--;
+				else
+				{
+					sscanf(tokens[0], "%x", &segment);
+					sscanf(tokens[2], "%x", &offset);
+					sscanf(tokens[4], "%x", &address);
+					MapFileFunctions.Add(TFunctionInfo(tokens[3], address, MapFileModules.Length() - 1, segment, offset));
+				}
+			}
+			else if (numTokens > 2)
+			{
+				if (_stricmp(tokens[0], "Preferred") == 0 && _stricmp(tokens[1], "load") == 0)
+				{
+					if (moduleBase)
+					{
+						sscanf(tokens[4], "%x", &address);
+						Log(TString("  DLL prefered address %x", address));
+						moduleBase -= address; // computed, but the original never applies it to the addresses
+					}
+				}
+				else if (_stricmp(tokens[0], "Address") == 0 && _stricmp(tokens[1], "Publics") == 0)
+					publics = 2; // the blank line after the header, then the symbol lines
+				else if (_stricmp(tokens[0], "Start") == 0)
+					foundStart = 1; // the original never reads it
+			}
 		}
 	}
-
-	TDllInfo dll;
-	dll.Name = TString("%s", moduleName);
-	MapFileModules.Add(dll);
-
-	char line[4096];
-	unsigned int preferredAddress = 0;
-	bool inPublics = false;
-	while (fgets(line, sizeof(line), mapFile))
-	{
-		if (sscanf(line, " Preferred load address is %x", &preferredAddress) == 1)
-		{
-			Log(TString("  DLL prefered address %x", preferredAddress));
-		}
-		char column[128];
-		char symbol[128];
-		unsigned int section, offset, address;
-		if (sscanf(line, " %x:%x %127s %x", &section, &offset, symbol, &address) == 4 && inPublics)
-		{
-			TFunctionInfo function;
-			function.Address = address;
-			function.DllIndex = MapFileModules.Length() - 1;
-			function.Section = section;
-			function.Offset = offset;
-			StrNCpy(function.Name, symbol, sizeof(function.Name));
-			MapFileFunctions.Add(function);
-		}
-		else if (sscanf(line, " Address %127s", column) == 1 && _stricmp(column, "Publics") == 0)
-		{
-			inPublics = true;
-		}
-	}
-	TFunctionInfo end;
-	end.Address = end.Section = end.Offset = static_cast<unsigned int>(-1);
-	end.DllIndex = MapFileModules.Length() - 1;
-	StrNCpy(end.Name, "***", sizeof(end.Name));
-	MapFileFunctions.Add(end);
-	fclose(mapFile);
+	MapFileFunctions.Add(TFunctionInfo("***", -1, MapFileModules.Length() - 1, -1, -1));
+	fclose(file);
 }
 
 void LoadAllMapFiles() // FUNCTION: SHH 0x10c0de50
@@ -408,56 +492,67 @@ BOOL GetLogicalAddress(void* address, char* moduleName, DWORD length, DWORD& sec
 	return FALSE;
 }
 
-void ImagehlpStackWalk(CONTEXT* context) // STUB: SHH 0x10c0ece0 // The symbolic and map-file fallback branches of the stack walk are incomplete.
+void ImagehlpStackWalk(CONTEXT* context) // FUNCTION: SHH 0x10c0ece0 // Follows the ImagehlpStackWalk of Matt Pietrek's MSJEXHND sample (MSJ, April 1997).
 {
 	if (!InitImagehlpFunctions())
 		return;
 
-	STACKFRAME frame;
-	memset(&frame, 0, sizeof(frame));
-	frame.AddrPC.Offset = context->Eip;
-	frame.AddrPC.Mode = AddrModeFlat;
-	frame.AddrFrame.Offset = context->Ebp;
-	frame.AddrFrame.Mode = AddrModeFlat;
-	frame.AddrStack.Offset = context->Esp;
-	frame.AddrStack.Mode = AddrModeFlat;
+	STACKFRAME sf;
+	memset(&sf, 0, sizeof(sf));
+	sf.AddrPC.Offset = context->Eip;
+	sf.AddrPC.Mode = AddrModeFlat;
+	sf.AddrStack.Offset = context->Esp;
+	sf.AddrStack.Mode = AddrModeFlat;
+	sf.AddrFrame.Offset = context->Ebp;
+	sf.AddrFrame.Mode = AddrModeFlat;
 
-	Log("---------------------------------------------------------");
-	Log("IMAGE HELP STACK");
-	Log("---------------------------------------------------------");
+	strcat(s_callStack, "\nIMAGE HELP STACK:\n");
+	Log(TErrorString("---------------------------------------------------------"));
+	Log(TErrorString("IMAGE HELP STACK"));
+	Log(TErrorString("---------------------------------------------------------"));
 
-	while (s_stackWalk(IMAGE_FILE_MACHINE_I386, GetCurrentProcess(), GetCurrentThread(), &frame, context,
-		0, s_symFunctionTableAccess, s_symGetModuleBase, 0) && frame.AddrFrame.Offset)
+	int nFrames = 0;
+	while (true)
 	{
-		char symbolBuffer[sizeof(IMAGEHLP_SYMBOL) + 256];
-		PIMAGEHLP_SYMBOL symbol = reinterpret_cast<PIMAGEHLP_SYMBOL>(symbolBuffer);
-		symbol->SizeOfStruct = sizeof(IMAGEHLP_SYMBOL);
-		symbol->MaxNameLength = 256;
-		DWORD displacement;
-		if (s_symGetSymFromAddr(GetCurrentProcess(), frame.AddrPC.Offset, &displacement, symbol))
+		if (!s_stackWalk(IMAGE_FILE_MACHINE_I386, GetCurrentProcess(), GetCurrentThread(), &sf, context,
+			0, s_symFunctionTableAccess, s_symGetModuleBase, 0))
+			break;
+
+		if (sf.AddrFrame.Offset == 0)
+			break;
+
+		BYTE symbolBuffer[sizeof(IMAGEHLP_SYMBOL) + 512];
+		PIMAGEHLP_SYMBOL pSymbol = reinterpret_cast<PIMAGEHLP_SYMBOL>(symbolBuffer);
+		pSymbol->SizeOfStruct = sizeof(symbolBuffer);
+		pSymbol->MaxNameLength = 512;
+
+		DWORD symDisplacement = 0;
+		if (s_symGetSymFromAddr(GetCurrentProcess(), sf.AddrPC.Offset, &symDisplacement, pSymbol))
 		{
-			Log(TErrorString("%hs+%X", symbol->Name, displacement));
+			Log(TErrorString("%hs+%X", pSymbol->Name, symDisplacement));
+			strcat(s_callStack, TString("%hs+%X\n", pSymbol->Name, symDisplacement).GetBufPtr());
 		}
 		else
 		{
-			char moduleName[MAX_PATH];
-			memset(moduleName, 0, sizeof(moduleName));
-			DWORD section, offset;
-			GetLogicalAddress(reinterpret_cast<void*>(frame.AddrPC.Offset), moduleName, sizeof(moduleName), section, offset);
-			long moduleIndex = GetDllModuleIndex(moduleName);
-			long functionIndex = GetFuncIndex(section, offset, moduleIndex);
-			if (functionIndex >= 0)
+			char szModule[MAX_PATH] = "";
+			DWORD section = 0, offset = 0;
+			GetLogicalAddress(reinterpret_cast<void*>(sf.AddrPC.Offset), szModule, sizeof(szModule), section, offset);
+			long functionIndex = GetFuncIndex(section, offset, GetDllModuleIndex(szModule));
+			if (functionIndex != -1)
 			{
-				TString function = LogFunctionName(TString(MapFileFunctions[functionIndex].Name));
-				Log(TString("%04X:%08X %s [%s]", section, offset, *function, moduleName));
+				TString line("%04X:%08X %s [%s]", section, offset, szModule, *LogFunctionName(MapFileFunctions[functionIndex].Name));
+				Log(line);
+				line += "\n";
+				strcat(s_callStack, *line);
 			}
 			else
 			{
-				Log(TErrorString("%04X:%08X %s", section, offset, moduleName));
+				Log(TErrorString("%04X:%08X %s", section, offset, szModule));
+				strcat(s_callStack, TString("%04X:%08X %s\n", section, offset, szModule).GetBufPtr());
 			}
 		}
 	}
-	Log("---------------------------------------------------------");
+	Log(TErrorString("---------------------------------------------------------"));
 	s_symCleanup(GetCurrentProcess());
 }
 
@@ -1320,62 +1415,51 @@ void ImagehlpStackWalk(CONTEXT* context) // STUB: SHH 0x10c0ece0 // The symbolic
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-void LogCallStack(unsigned long CrashPtr, void* ESP_MAX, unsigned int ExceptionCode) // STUB: SHH 0x10c0e230 // The PC stack scan and fallback formatting are incomplete.
+void LogCallStack(unsigned long CrashPtr, void* ESP_MAX, unsigned int ExceptionCode) // FUNCTION: SHH 0x10c0e230 // MATCH-PENDING: R18, original inline __asm reading esp
 {
-
-
-
-	long foundCrashFunction = GetFuncIndex(CrashPtr);
-	if (foundCrashFunction == -1)
+	unsigned long* stack_ptr;
+	__asm mov stack_ptr, esp
+	unsigned long* stackTop = static_cast<unsigned long*>(ESP_MAX);
+	int linesToAdd = 2;
+	bool firstHit = true;
+	long crash_index = GetFuncIndex(CrashPtr);
+	if (crash_index == -1)
 	{
 		Log(TString("EXCEPTION AT UNDEFINED FUNCTION!!!"));
 	}
 
-	char callStack[1024] = "";
-	unsigned long* stack_ptr = static_cast<unsigned long*>(ESP_MAX);
-	for (int traceDepth = 0; traceDepth < 20 && stack_ptr; ++traceDepth)
+	int frames = 0;
+	long funcIdx;
+	while (stack_ptr < stackTop)
 	{
-		unsigned long address = *stack_ptr++;
-		long functionIndex = GetFuncIndex(address);
-		if (functionIndex == -1)
-			continue;
-
-		TFunctionInfo& function = MapFileFunctions[functionIndex];
-		TString name = LogFunctionName(TString(function.Name));
-		Log(TString("[%8x] %s (%s) [%s]", address, *name, function.Name, *MapFileModules[function.DllIndex].Name));
-		strncat(callStack, *name, sizeof(callStack) - 1);
-		strncat(callStack, "\n", sizeof(callStack) - 1);
-		if (_memicmp(function.Name, "_WinMain", 8) == 0)
-			break;
+		funcIdx = GetFuncIndex(*stack_ptr);
+		if (funcIdx != -1)
+		{
+			if (funcIdx == crash_index)
+			{
+				if (firstHit)
+					firstHit = false;
+				else
+					crash_index = -1;
+			}
+			if (crash_index == -1)
+			{
+				Log(TString("[%8x] %s {%s} [%s]", MapFileFunctions[funcIdx].Address, *LogFunctionName(MapFileFunctions[funcIdx].Name),
+					MapFileFunctions[funcIdx].Name, *MapFileModules[MapFileFunctions[funcIdx].DllIndex].Name));
+				if (--linesToAdd > 0)
+				{
+					strncat(s_callStack, *LogFunctionName(MapFileFunctions[funcIdx].Name), sizeof(s_callStack));
+					strncat(s_callStack, "\n", sizeof(s_callStack));
+				}
+				if (++frames == 5)
+					break;
+				if (_memicmp(MapFileFunctions[funcIdx].Name, "_WinMain", 8) == 0)
+					break;
+			}
+		}
+		stack_ptr++;
 	}
-
-
-
-
-
-
-
 }
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1510,37 +1594,37 @@ long WINAPI SlayerExceptionHandler(EXCEPTION_POINTERS* ExceptionInfo) // FUNCTIO
 	return EXCEPTION_CONTINUE_SEARCH;
 }
 
-void TestExceptionHandler() // STUB: SHH 0x10c0fa10 // Retail reads the caller's x86 register state directly, while this body uses RtlCaptureContext.
+void TestExceptionHandler() // FUNCTION: SHH 0x10c0fa10 // MATCH-PENDING: R18, original inline __asm reading esp and ebp; retail writes through ctx without setting it
 {
 	EXCEPTION_RECORD* record = new EXCEPTION_RECORD;
-	CONTEXT context;
-	RtlCaptureContext(&context);
+	DWORD callSite = reinterpret_cast<DWORD>(_ReturnAddress());
+	DWORD faultAddress = callSite;
+	DWORD savedEsp;
+	DWORD savedEbp;
+	__asm mov savedEsp, esp
+	__asm mov savedEbp, ebp
+	CONTEXT* ctx;
+	record->ExceptionAddress = reinterpret_cast<void*>(callSite);
 	record->ExceptionCode = EXCEPTION_ACCESS_VIOLATION;
 	record->ExceptionFlags = 0;
-	record->ExceptionAddress = reinterpret_cast<void*>(context.Eip);
-	_except_handler(record, record->ExceptionAddress, &context, 0);
+	ctx->Ebp = savedEbp;
+	ctx->Eip = reinterpret_cast<DWORD>(record->ExceptionAddress);
+	ctx->Esp = savedEsp;
+	_except_handler(record, record->ExceptionAddress, ctx, 0);
 	delete record;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

@@ -108,7 +108,7 @@ template void TArray<IInstancePtr<ICharacter> >::Clear();
 
 
 
-TCamComOmniNavigation::TCamComOmniNavigation() // STUB: SHH 0x10826b90 // The member initializer and EH layout need verification.
+TCamComOmniNavigation::TCamComOmniNavigation() // STUB: SHH 0x10826b90 // Code-exact; frame 0x10 vs 0x08: the declined in-class TEnemyArray() reserves 8 bytes here (a declaration-only probe gives SAME).
 	: m_weight(0.0f), m_isActive(false), m_inFirstPersonMode(false), m_bOrigLocked(false)
 {
 	location.Zero();
