@@ -137,7 +137,7 @@ static void PopSpawnStack() // FUNCTION: SHH 0x10212e10 static PopSpawnStack
 
 
 
-void TGO::Init() // STUB: SHH 0x10211190 // The caller reserves 24 bytes more stack than retail while calling the same helpers.
+void TGO::Init() // FUNCTION: SHH 0x10211190
 {
 	s_pEditor = 0;
 	s_bGOInitialized = true;
@@ -154,10 +154,10 @@ void TGO::Init() // STUB: SHH 0x10211190 // The caller reserves 24 bytes more st
 	TFXStripTemplate::Setup();
 	TFXGroupTemplate::Setup();
 	TFXModulatorManager::Setup();
-	TMatrix4List::s_nFixedMatrix4Count = 64;
-	TMatrix4List::s_FixedMatrix4PoolMgr.Init(64);
-	TMatrix4List::s_nPeakUsed = 0;
-	TMatrix4List::s_pFixedMatrix4Pool = TMatrix4List::s_FixedMatrix4PoolMgr.GetMasterList();
+	TMatrix4List::InitPool(64);
+
+
+
 	TFXEffectsInstanceManager::Init();
 	TFXEffectsInstanceManager::InitParticleInstancePool(400);
 	TFXEffectsInstanceManager::InitMeshInstancePool(100);

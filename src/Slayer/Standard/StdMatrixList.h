@@ -31,4 +31,30 @@ struct TMatrix4List
 	static int GetActive();
 };
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline bool TMatrix4List::InitPool(unsigned short nQty)
+{
+	s_nFixedMatrix4Count = nQty;
+	s_FixedMatrix4PoolMgr.Init(nQty);
+	s_nPeakUsed = 0;
+	s_pFixedMatrix4Pool = GetPoolPointerMgr()->GetMasterList();
+	return true;
+}
+
 #endif
