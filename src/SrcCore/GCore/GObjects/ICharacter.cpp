@@ -392,44 +392,44 @@ void TCharacterBoneInfo::PreCache() // FUNCTION: SHH 0x10512950
 
 
 
+static inline bool CheckTeleportOK(ICharacter* pTarget, ICharacter* pTeleporter, const TVector& vTargetDestination) // STUB: SHH 0x105251d0 static CheckTeleportOK // Written from the retail listing; not yet compared (emitted after Teleport_TargetRelative as a declined inline).
+{
 
 
 
+	TVector delta = vTargetDestination - pTarget->Mtx_GetPosition();
+	delta.y = 0.0f;
+	float length = delta.Length();
+	if (length == 0.0f)
+		return true;
 
+	float mag = length - MathMax(pTeleporter->GetPrimaryBoundRadius(), pTarget->GetPrimaryBoundRadius());
+	delta *= mag / length;
 
+	TVector base1 = pTarget->Mtx_GetPosition();
+	TVector base2 = vTargetDestination;
+	float y = MathMax(base1.y, base2.y);
+	y += 3.0f;
+	base1.y = y;
+	base2.y = y;
 
+	TCollision coll1, coll2;
 
+	ASSERTMSG((base1).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", (base1).x, (base1).y, (base1).z, __LINE__, __FILE__));
+	ASSERTMSG((base2).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", (base2).x, (base2).y, (base2).z, __LINE__, __FILE__));
 
+	if (!TGO::TestCollision_CylinderTrace(coll1, base1, base1 + delta, pTeleporter->GetPrimaryBoundRadius(), pTeleporter->GetPrimaryBoundHeight(), 0x6001c, 0, 0) &&
+		!TGO::TestCollision_CylinderTrace(coll2, base2, base2 - delta, pTeleporter->GetPrimaryBoundRadius(), pTeleporter->GetPrimaryBoundHeight(), 0x6001c, 0, 0))
+	{
 
+		TCollision aTraceResult;
+		ASSERTMSG((vTargetDestination).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", (vTargetDestination).x, (vTargetDestination).y, (vTargetDestination).z, __LINE__, __FILE__));
+		if (TGO::TestCollision_LineTrace(aTraceResult, vTargetDestination + TVector(0.0f, 2.0f, 0.0f), vTargetDestination - TVector(0.0f, 48.0f, 0.0f), 0.0f, 0x6001c, 0, 0))
+			return true;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 
 
@@ -4603,79 +4603,113 @@ void ICharacter::Teleport(const TMatrix4& matrix, bool affectRotation, bool affe
 
 
 
+void ICharacter::Teleport_TargetRelative(unsigned int nTargetID, float distance, float targetAngle, float angleFOV, int nDelayTicks) // STUB: SHH 0x10524050 // Frame 0x448 vs retail 0x458: ours calls TMatrix3::operator* at the three retry sites (4654, 4670, 4687) where retail expands it.
+{
+	if (nDelayTicks)
+	{
+		m_aTeleportTargetRelativeData.nTargetID = nTargetID;
+		m_aTeleportTargetRelativeData.fDistance = distance;
+		m_aTeleportTargetRelativeData.fAngle = targetAngle;
+		m_aTeleportTargetRelativeData.fAngleFOV = angleFOV;
 
+		TGO::CreateObjectTimer(this, 1, (int)(TTickTime::TicksToTime(nDelayTicks) * 1000.0f), false);
+		Ghost();
+		return;
+	}
 
+	ICharacter* pTarget = rtti_cast<ICharacter>(TGO::GetObject(nTargetID, false));
+	if (pTarget)
+	{
 
+		TVector vTargetFacing = pTarget->Mtx_GetWorld().rz;
+		vTargetFacing.y = 0.0f;
+		vTargetFacing = vTargetFacing.Normal();
 
+		float angle = targetAngle + (TGO::Rand(1.0f) - 0.5f) * angleFOV;
 
+		TRotation rot(TVector(0.0f, 1.0f, 0.0f), targetAngle);
+		TMatrix3 tmFacing = TRotation(TVector(0.0f, 1.0f, 0.0f), angle).ToMatrix();
 
 
+		TVector vTargetDestination = pTarget->Mtx_GetPosition() + (tmFacing * vTargetFacing) * distance;
 
 
+		vTargetDestination = Phys_GetGroundPosition(vTargetDestination);
 
 
 
 
 
 
+		bool bTeleportOK = false;
+		ASSERTMSG((vTargetDestination).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", (vTargetDestination).x, (vTargetDestination).y, (vTargetDestination).z, __LINE__, __FILE__));
+		if (CheckTeleportOK(pTarget, this, vTargetDestination))
+		{
+			bTeleportOK = true;
+		}
+		else
+		{
 
+			tmFacing = TRotation(TVector(0.0f, 1.0f, 0.0f), angle + 90.0f).ToMatrix();
+			vTargetDestination = Phys_GetGroundPosition(pTarget->Mtx_GetPosition() + (tmFacing * vTargetFacing) * distance);
 
 
 
 
 
 
+			ASSERTMSG((vTargetDestination).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", (vTargetDestination).x, (vTargetDestination).y, (vTargetDestination).z, __LINE__, __FILE__));
+			if (CheckTeleportOK(pTarget, this, vTargetDestination))
+			{
+				bTeleportOK = true;
+			}
+			else
+			{
 
+				tmFacing = TRotation(TVector(0.0f, 1.0f, 0.0f), angle - 90.0f).ToMatrix();
+				vTargetDestination = Phys_GetGroundPosition(pTarget->Mtx_GetPosition() + (tmFacing * vTargetFacing) * distance);
 
 
 
 
 
 
+				ASSERTMSG((vTargetDestination).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", (vTargetDestination).x, (vTargetDestination).y, (vTargetDestination).z, __LINE__, __FILE__));
+				if (CheckTeleportOK(pTarget, this, vTargetDestination))
+				{
+					bTeleportOK = true;
+				}
+				else
+				{
 
 
+					tmFacing = TRotation(TVector(0.0f, 1.0f, 0.0f), angle + 180.0f).ToMatrix();
+					vTargetDestination = Phys_GetGroundPosition(pTarget->Mtx_GetPosition() + (tmFacing * vTargetFacing) * distance);
 
 
 
 
 
 
+					ASSERTMSG((vTargetDestination).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", (vTargetDestination).x, (vTargetDestination).y, (vTargetDestination).z, __LINE__, __FILE__));
+					bTeleportOK = CheckTeleportOK(pTarget, this, vTargetDestination);
+				}
+			}
+		}
 
+		if (bTeleportOK)
+		{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+			TMatrix4 tmTeleport(true);
+			tmTeleport.rl = vTargetDestination;
+			tmTeleport.rz = pTarget->Mtx_GetPosition() - vTargetDestination;
+			tmTeleport.rz.y = 0.0f;
+			tmTeleport.rz.Normalize();
+			tmTeleport.rx = tmTeleport.ry % tmTeleport.rz;
+			Teleport(tmTeleport, true, false, false, false, true, true);
+		}
+	}
+}
 
 void ICharacter::Teleport_ToTargetPoint(float fDelayTime) // FUNCTION: SHH 0x10525a60
 {
@@ -4738,24 +4772,6 @@ void ICharacter::Teleport_ToTargetPoint(float fDelayTime) // FUNCTION: SHH 0x105
 		m_dTeleportTarget[nIx]->TeleportCharacter(this, false);
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 bool ICharacter::GetSequenceByDescription(TString& output, const TString& input) // FUNCTION: SHH 0x10525d80
 {
 	if (input.IsEmpty() || !pBaseInformation)
@@ -4773,7 +4789,6 @@ bool ICharacter::GetSequenceByDescription(TString& output, const TString& input)
 	}
 	return false;
 }
-
 
 void ICharacter::Ghost() // FUNCTION: SHH 0x10525f10
 {
@@ -4795,7 +4810,6 @@ void ICharacter::Ghost() // FUNCTION: SHH 0x10525f10
 	if (m_worldCollisionRep)
 		m_worldCollisionRep->Disable();
 }
-
 
 void ICharacter::UnGhost() // FUNCTION: SHH 0x10525ff0
 {
@@ -4848,12 +4862,6 @@ void ICharacter::UnGhost() // FUNCTION: SHH 0x10525ff0
 	}
 }
 
-
-
-
-
-
-
 void ICharacter::Trigger() // FUNCTION: SHH 0x105262a0
 {
 	IObject::Trigger();
@@ -4895,28 +4903,20 @@ bool ICharacter::TriggerToSequence(IInstance* pCaller, const char* pSequenceName
 	return true;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 bool TGCharConditionChecker::Check(const TAttackInfo* pAttack, const TReactionRule* pReaction, unsigned int hitLoc) const // FUNCTION: SHH 0x1053b290
 {	return pChar->m_script->IsMoveConditionMet(pReaction->flagConditions, pReaction->GetDamage(pAttack), hitLoc, pAttack->stunDamage); }
 float ICharacter::GetScriptEditorTick() const // FUNCTION: SHH 0x10526570
 {	return TInGameSequenceEditor::Instance()->GetTickTime(); }
 void ICharacter::Momentum_Clear() // FUNCTION: SHH 0x105265a0
 {	pScriptData->physical.dQueuedMomentum.Clear(); }
+
+
+
+
+
+
+
+
 
 
 
