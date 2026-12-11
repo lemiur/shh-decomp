@@ -624,10 +624,42 @@ bool TLensFlare::Apply_ScreenEdgeFade() // FUNCTION: SHH 0x10730080
 
 
 
+void TLensFlare::UpdateLens(float fTimeElapsed, const TMatrix4& tmCamera) // STUB: SHH 0x10730400 // Instruction-equal except the endPoint Normal(): retail expands it (its nested Set calls declined), this unit declines it.
+{
 
 
 
+	float fDistanceFade = 1.0f;
+	TVector vToCamera = tmCamera.rl - m_tmMatrix.rl;
+	if (m_aRenderOptions.m_fDistanceFadeBegin != m_aRenderOptions.m_fDistanceFadeEnd)
+	{
+		float fDistanceSq = vToCamera.LengthSquared();
+		fDistanceFade *= 1.0f - (fDistanceSq - m_aRenderOptions.m_fDistanceFadeBeginSq) / (m_aRenderOptions.m_fDistanceFadeEndSq - m_aRenderOptions.m_fDistanceFadeBeginSq);
+		if (fDistanceFade <= 0.0f)
+		{
+			m_fFadeValue = 0.0f;
+			m_aState = EOff;
+			return;
+		}
+		else if (fDistanceFade >= 1.0f)
+			fDistanceFade = 1.0f;
+	}
 
+	float fAngleFade = 1.0f;
+	if (m_aRenderOptions.m_flgOptions & RENDEROPT_VIEW_ANGLE_FADE)
+	{
+		float fAngle = MACos(vToCamera.Normal() ^ m_tmMatrix.rz);
+		float fAngleOver = fAngle - m_aRenderOptions.m_fViewFadeAngleBegin * 0.017453292f;
+		fAngleFade = 1.0f - fAngleOver * m_fFadeAngleInv;
+		if (fAngleFade <= 0.0f)
+		{
+			m_aState = EOff;
+			m_fFadeValue = 0.0f;
+			return;
+		}
+		else if (fAngleFade > 1.0f)
+			fAngleFade = 1.0f;
+	}
 
 
 
@@ -636,6 +668,14 @@ bool TLensFlare::Apply_ScreenEdgeFade() // FUNCTION: SHH 0x10730080
 
 
 
+	m_fTimeToCheckVisibility -= fTimeElapsed;
+	switch (m_aState)
+	{
+	case EFadeIn:
+	case EFadeOut:
+		m_fStateTime -= fTimeElapsed;
+		break;
+	}
 
 
 
@@ -645,6 +685,34 @@ bool TLensFlare::Apply_ScreenEdgeFade() // FUNCTION: SHH 0x10730080
 
 
 
+	if (m_uCollisionTestFlags)
+	{
+		if (m_fTimeToCheckVisibility <= 0.0f)
+		{
+			TCollision aCollision;
+			TVector endPoint = m_tmMatrix.rl;
+			if ((endPoint - tmCamera.rl).LengthSquared() > 16000000.0)
+				endPoint = tmCamera.rl + (m_tmMatrix.rl - tmCamera.rl).Normal() * 4000.0f;
+			IObject* pHitObject = 0;
+			TGO::TestCollision_LineTrace(aCollision, tmCamera.rl, endPoint, 0.0f, m_uCollisionTestFlags, &pHitObject, 0);
+			if (aCollision.detected)
+			{
+				if (m_aState == EOn)
+				{
+					m_aState = EFadeOut;
+					m_fStateTime = m_aRenderOptions.m_fFadeOutTime;
+				}
+			}
+			else if (m_aState == EOff)
+			{
+				m_aState = EFadeIn;
+				m_fStateTime = m_aRenderOptions.m_fFadeInTime;
+			}
+			m_fTimeToCheckVisibility = m_aRenderOptions.m_fVisibilityTestTime - TGO::Rand(m_aRenderOptions.m_fVisibilityTestTime * 0.3f);
+		}
+	}
+	else
+		m_aState = EOn;
 
 
 
@@ -671,204 +739,136 @@ bool TLensFlare::Apply_ScreenEdgeFade() // FUNCTION: SHH 0x10730080
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (m_fStateTime <= 0.0f)
+	{
+		switch (m_aState)
+		{
+		case EFadeOut:
+			m_aState = EOff;
+			break;
+		case EFadeIn:
+			m_aState = EOn;
+			break;
+		}
+	}
+	float fFadeValue;
+	switch (m_aState)
+	{
+	case EFadeOut:
+		fFadeValue = m_fStateTime * m_aRenderOptions.m_fFadeOutTimeInv;
+		break;
+	case EFadeIn:
+		fFadeValue = 1.0f - m_fStateTime * m_aRenderOptions.m_fFadeInTimeInv;
+		break;
+	case EOn:
+		fFadeValue = 1.0f;
+		break;
+	case EOff:
+		m_fFadeValue = 0.0f;
+		return;
+	}
+	m_fFadeValue *= fFadeValue * fDistanceFade * fAngleFade;
+	TVector vPosLight = m_tmMatrix.rl;
+	if (m_pReflectionList)
+	{
+		TVector vPosCamera = tmCamera.rl;
+		TVector vCameraDir = tmCamera.rz;
+		TVector vCenter = vPosCamera + vCameraDir * 5.001f;
+		TVector vToLight = vPosLight - vPosCamera;
+		vToLight.Normalize();
+		float fDot = vToLight ^ vCameraDir;
+		m_fAngle = MACos(fDot);
+		vToLight *= 5.001f / fDot;
+		vPosLight = vPosCamera + vToLight;
+		TVector vReflection = vPosLight - vCenter;
+		if (!(m_aRenderOptions.m_flgOptions & 0x20))
+			vPosLight = m_tmMatrix.rl;
+		m_usReflectCount = 0;
+		TFXParticleBasic* pParticle = m_pReflectionList;
+		while (pParticle)
+		{
+			TVector vReflPos;
+			vReflPos = vReflection * m_aReflect.m_dReflectElements[m_usReflectCount].m_fPosition;
+			vReflPos += vCenter;
+			pParticle->wsPt = vReflPos;
+			pParticle = pParticle->Next();
+			m_usReflectCount++;
+		}
+	}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	TVector vGlowPos = vPosLight;
+	TVector vDir = vPosLight - tmCamera.rl;
+	float fDist = vDir.Normalize();
+	float fDot = vDir ^ tmCamera.rz;
+	if (m_aGlow.m_fPullDistance != 0.0f)
+	{
+		vDir *= m_aGlow.m_fPullDistance;
+		vGlowPos -= vDir;
+	}
+	m_usGlowCount = 0;
+	TFXParticleBasic* pParticle = m_pGlowList;
+	switch (m_aGlowRenderType)
+	{
+	case 0:
+		while (pParticle)
+		{
+			pParticle->wsPt = vGlowPos;
+			if (m_aGlow.m_fFadeDistance != 0.0f && fDot > 0.0f)
+			{
+				float fAlpha = m_aGlow.m_dGlowElements[m_usGlowCount].m_fAlpha;
+				fAlpha *= fDot;
+				if (fDist <= m_aGlow.m_fFadeDistance)
+					fAlpha *= fDist / m_aGlow.m_fFadeDistance;
+				pParticle->wsColor.a = (unsigned char)(fAlpha * 255.0);
+			}
+			pParticle = pParticle->Next();
+			m_usGlowCount++;
+		}
+		break;
+	case 1:
+		{
+			int nCount = m_aGlow.m_dGlowElements.Length();
+			int nOverflow;
+			while (pParticle)
+			{
+				if (m_usGlowCount >= nCount)
+					nOverflow = 1;
+				pParticle->wsPt = vGlowPos;
+				if (m_aGlow.m_fFadeDistance != 0.0f && fDot > 0.0f)
+				{
+					float fAlpha = m_aGlow.m_dGlowElements[m_usGlowCount].m_fAlpha;
+					fAlpha *= fDot;
+					if (fDist <= m_aGlow.m_fFadeDistance)
+						fAlpha *= fDist / m_aGlow.m_fFadeDistance;
+					pParticle->wsColor.a = (unsigned char)(fAlpha * 255.0);
+				}
+				pParticle->wsSize = m_aGlow.m_dGlowElements[m_usGlowCount].m_fSize * m_fFadeValue;
+				pParticle = pParticle->Next();
+				m_usGlowCount++;
+			}
+		}
+		break;
+	}
+	m_bIsPositionDirty = false;
+}
 
 
 void TLensFlare::UpdatePosition(const TMatrix4& tmMatrix) // FUNCTION: SHH 0x10731310
@@ -1533,7 +1533,7 @@ template IInstance* TScriptDefTemplate<ILensFlare>::CreateDefaultInstance();
 
 // Remaining functions owned by this object.
 
-// STUB: SHH 0x10730400 ?UpdateLens@TLensFlare@@QAEXMABUTMatrix4@@@Z // The native lens-flare renderer or editor body has not been reconstructed.
+
 
 
 

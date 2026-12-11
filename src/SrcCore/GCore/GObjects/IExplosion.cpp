@@ -17,12 +17,12 @@
 #include "../../GHavokPhysics/HavokShapes.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParticleEvents.h"
 #include "../../GHavokPhysics/HavokPhantom.h"
-
-
-
-
-
-
+#include "ICharacterCapsules.h"
+#include "ChunkSystem.h"
+#include "ICharacter.h"
+#include "GameCharState.h"
+#include "../../GHavokPhysics/HavokCollisionSystem.h"
+#include "../../GHavokPhysics/HavokRigidBody.h"
 
 
 
@@ -322,135 +322,135 @@ void IExplosion::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& 
 
 
 
-// STUB: SHH 0x103594e0 // void IExplosion::Event_Touch(const TEventParams_Touch& params). Requires the reaction and character collision APIs.
 
+void IExplosion::Event_Touch(const TEventParams_Touch& params) // FUNCTION: SHH 0x103594e0
+{
 
+	IObject* pObj = params.m_pObject;
+	if (m_props.m_pParent == pObj)
+		return;
 
 
+	if (rtti_cast<IExplosion>(params.m_pObject))
+		return;
 
 
 
+	int id = pObj->GetID();
+	for (int i = 0; i < m_victimList.Length(); i++)
+		if (id == m_victimList[i])
+			return;
 
 
+	m_victimList.Add(id);
 
+	if (ICharacterCapsules* pCapsules = rtti_cast<ICharacterCapsules>(pObj))
 
+		pObj = pCapsules->m_pOwner;
 
 
+	if (ICharacter* pChar = rtti_cast<ICharacter>(pObj))
 
+		if (!m_props.m_hitReactingCharacters && pChar->pState->IsCurCategory(_sqcat_reaction))
+			return;
 
 
+	if (!pObj || !pObj->Mesh())
+		return;
 
+	if (pObj && m_pOnlyDamageThisObject && m_pOnlyDamageThisObject != pObj)
+		return;
 
+	if (m_props.m_dealDamage)
 
+		m_props.m_dealDamage(this, pObj, params);
 
+	else
+	{
 
 
+		float damageAmount = m_props.m_maxDamage;
 
+		TVector impactForce;
 
+		if (rtti_cast<ChunkSystem::IChunkSystemManager>(pObj))
 
+		{
+			const TArray<physics::TRigidBody*>& rigidBodies = pObj->m_physicsRep->GetRigidBodies();
+			for (int i = 0; i < rigidBodies.Length(); i++)
+			{
 
 
+				TMatrix4 chunkWTM = rigidBodies[i]->GetWorldTransform();
+				TVector dir = chunkWTM.rl - Mtx_GetWorld().rl;
+				float dist = dir.Length();
+				TVector direction = dir * (1.0f / dist);
 
 
 
+				float scale = MathRange(1.0f - dist / m_radius, 0.0f, 1.0f);
+				if (m_radius == 0.0f)
+					scale = 0.0f;
+				if (scale <= 0.0f)
+					return;
+				if (m_props.m_attenuateDamage)
+					damageAmount = TGO::Interpolate(m_props.m_maxDamage, m_props.m_minDamage, scale);
+				float force = m_props.m_explosionForce;
+				if (m_props.m_attenuateForce)
+					force *= scale;
+				impactForce = direction * force;
+				rigidBodies[i]->ApplyLinearImpulse(impactForce);
+			}
+		}
+		else
+		{
+			TVector dir = pObj->Mtx_GetWorld().rl - Mtx_GetWorld().rl;
+			float dist = dir.Length();
+			TVector direction = dir * (1.0f / dist);
+			float scale = MathRange(1.0f - dist / m_radius, 0.0f, 1.0f);
+			if (m_radius == 0.0f)
+				scale = 0.0f;
+			if (scale <= 0.0f)
+				return;
+			if (m_props.m_attenuateDamage)
+				damageAmount = TGO::Interpolate(m_props.m_maxDamage, m_props.m_minDamage, scale);
+			float force = m_props.m_explosionForce;
+			if (m_props.m_attenuateForce)
+				force *= scale;
+			impactForce = direction * force;
+			physics::sim::ApplyLinearImpulse(pObj, impactForce);
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (damageAmount > 0.0f && pObj && pObj->m_health.current > 0.0f)
+		{
+			if (ICharacter* pChar = rtti_cast<ICharacter>(pObj))
+			{
+				m_pReaction->m_attackPowerLevel = 3;
+				m_pReaction->m_pDefender = pChar;
+				m_pReaction->m_attackerWorldVelocity = impactForce;
+				m_pReaction->m_boneData.Set(0, &pChar->pCapsules->m_dList[params.m_otherSubIndex]);
+				m_pReaction->m_forceReactionName = m_props.m_reactionName;
+				TEventParams_Bump bumpParams;
+				MemSet(&bumpParams, 0, sizeof(bumpParams));
+				TGO::EnvironmentalAttack(pChar, this, m_props.m_reactionName, Mtx_GetWorld().rl, 0, damageAmount, false, m_pReaction);
+			}
+			else
+			{
+
+
+
+
+				TGDamage damage;
+				damage.damage = damageAmount;
+				damage.pObject = pObj;
+				damage.pObjectAttacker = this;
+				damage.vImpactPoint = Mtx_GetWorld().rl;
+				damage.vImpactVelocity = impactForce;
+				TGO::Object_Damage(pObj, damage);
+			}
+		}
+	}
+}
 
 
 
@@ -483,10 +483,10 @@ void IExplosion::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTI
 
 // FUNCTION: SHH 0x1035ac40 ??$rtti_cast@UIExplosion@@@@YAPAUIExplosion@@PAUTRTTI@@@Z
 template IExplosion* rtti_cast<IExplosion>(TRTTI*);
-#include "ICharacterCapsules.h"
+
 // FUNCTION: SHH 0x1035acb0 ??$rtti_cast@UICharacterCapsules@@@@YAPAUICharacterCapsules@@PAUTRTTI@@@Z
 template ICharacterCapsules* rtti_cast<ICharacterCapsules>(TRTTI*);
-#include "ChunkSystem.h"
+
 // FUNCTION: SHH 0x1035ad20 ??$rtti_cast@UIChunkSystemManager@ChunkSystem@@@@YAPAUIChunkSystemManager@ChunkSystem@@PAUTRTTI@@@Z
 template ChunkSystem::IChunkSystemManager* rtti_cast<ChunkSystem::IChunkSystemManager>(TRTTI*);
 // FUNCTION: SHH 0x1035ad90 ?At@?$TArray@UTRegisterCapsule@@@@QAEAAUTRegisterCapsule@@H@Z
