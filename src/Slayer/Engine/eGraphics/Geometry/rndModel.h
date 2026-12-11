@@ -127,7 +127,7 @@ protected:
 
 public:
 	const TResource<TRndTexture>& GetLightmap() const { return m_pLightmap; }
-	const char* GetName() const { return m_pName; } bool IsSkinned() const { return m_pBoneData != 0; } TRndBoneData* GetBoneData() const { return m_pBoneData; } TRndBlendShapeData* GetBlendShapeData() const { return m_pBlendShapeData; } TRndPSDData* GetPSDData() const { return m_pPSDData; } unsigned int GetNumPSDEntries() const { if (m_pPSDData) return m_pPSDData->m_numDriverBoneEntries; else return 0; }
+	const char* GetName() const { return m_pName; } bool IsSkinned() const { return m_pBoneData != 0; } TRndBoneData* GetBoneData() const { return m_pBoneData; } TRndBlendShapeData* GetBlendShapeData() const { return m_pBlendShapeData; } TRndPSDData* GetPSDData() const { return m_pPSDData; } unsigned int GetNumPSDEntries() const { if (m_pPSDData) return m_pPSDData->m_numDriverBoneEntries; else return 0; } unsigned int GetNumBlendShapes() const { if (m_pBlendShapeData) return m_pBlendShapeData->m_numBlendShapes; else return 0; }
 	const TIDString& GetNameID() const { return m_name; }
 	void SetNumMeshes(unsigned short numMeshes);
 	static TRndModel* LoadFromArchive(TArchive& archive, bool ignoreMaterials);

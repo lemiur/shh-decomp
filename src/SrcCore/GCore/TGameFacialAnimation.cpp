@@ -24,7 +24,7 @@ TPhonemeInfo TGameFacialAnimation::m_phonemeInfo[256];
 static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 // include: c:\slayer\PC
 #include "GSound.h"
-
+#include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 
 
 
@@ -1259,9 +1259,31 @@ void TGameFacialAnimation::UpdateHeadTrackLookAtLocation(TVector& vLookAtPositio
 	}
 
 }
+void GetFrameAndWeight(TVector& LocalVecToTarget, float& fFrame, float& fWeight);
+void TGameFacialAnimation::TickHead(float elapsed) // FUNCTION: SHH 0x10876670
+{
+	if (m_headTrackingTempDisableCountdown > 0.0f)
+	{
+		m_headTrackingTempDisableCountdown -= elapsed;
+		m_fTargetOutOfViewTween -= elapsed / 0.48f;
+		m_fTargetOutOfViewTween = MClamp(m_fTargetOutOfViewTween, 0.0f, 1.0f);
 
+		if (m_headTrackingTempDisableCountdown < 0.0f)
+		{
+			m_headTrackingTempDisableCountdown = 0.0f;
+			m_fHeadTrackTween = 0.0f;
+			m_fTargetOutOfViewTween = 0.0f;
+		}
+	}
 
+	if (m_bHeadTrackingEnabled && m_headTrackingTempDisableCountdown == 0.0f)
+	{
+		m_vLookAtLocation.Elapse(elapsed);
 
+		TVector vLookAtLocal(0.0f, 0.0f, 1.0f);
+		TMatrix4 tmSight;
+		TMatrix4 tmHead;
+		TMatrix4 tmSightInv(true);
 
 
 
@@ -1269,9 +1291,15 @@ void TGameFacialAnimation::UpdateHeadTrackLookAtLocation(TVector& vLookAtPositio
 
 
 
+		if (m_hndSkelInstance && m_iHeadIndex != -1 && m_iSightIndex != -1 && !m_vLookAtLocation.Elapse(0.0f).IsZero())
+		{
+			TAnimationAPI::Skel_GetBoneTransformInWorldSpace(m_hndSkelInstance, m_iSightIndex, tmSight);
+			TAnimationAPI::Skel_GetBoneTransformInWorldSpace(m_hndSkelInstance, m_iHeadIndex, tmHead);
 
 
+			tmSight.rl = tmHead.rl;
 
+			Matrix4Inverse(&tmSightInv, &tmSight);
 
 
 
@@ -1280,14 +1308,32 @@ void TGameFacialAnimation::UpdateHeadTrackLookAtLocation(TVector& vLookAtPositio
 
 
 
+			if (m_bHeadTrackDebug)
+			{
 
 
+				TRnd3DPrim::Line(tmSight.rl, tmSight.rl + tmSight.rz * 12.0f, 0.04f, g_colorCyan, false, -1);
 
+				if (m_bHeadTrackingOn)
+				{
+					TRnd3DPrim::Line(tmSight.rl, m_vLookAtLocation.Elapse(0.0f), 0.04f, g_colorWhite, false, -1);
+				}
+			}
 
 
 
+			Matrix4Transform(&vLookAtLocal, &tmSightInv, &m_vLookAtLocation.Elapse(0.0f));
+			vLookAtLocal.Normalize();
+		}
+		else
+		{
 
+			m_HeadPoseResults.fFrame = 0.0f;
+			m_HeadPoseResults.fWeight = 0.0f;
+			return;
+		}
 
+		bool bTargetInCapableRange = true;
 
 
 
@@ -1299,176 +1345,130 @@ void TGameFacialAnimation::UpdateHeadTrackLookAtLocation(TVector& vLookAtPositio
 
 
 
+		TPoseSelector::TPoseResults NewHeadPoseResults;
+		GetFrameAndWeight(vLookAtLocal, NewHeadPoseResults.fFrame, NewHeadPoseResults.fWeight);
 
+		m_HeadPoseResults.fFrame = NewHeadPoseResults.fFrame;
+		m_HeadPoseResults.fWeight = NewHeadPoseResults.fWeight;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (!bTargetInCapableRange || !m_bHeadTrackingOn || m_bHeadTrackBlocked)
+		{
+			m_fTargetOutOfViewTween -= elapsed / 0.48f;
+			m_fTargetOutOfViewTween = MClamp(m_fTargetOutOfViewTween, 0.0f, 1.0f);
+		}
+		else
+		{
+			m_fTargetOutOfViewTween += elapsed / 0.48f;
+			m_fTargetOutOfViewTween = MClamp(m_fTargetOutOfViewTween, 0.0f, 1.0f);
+		}
+
+		if (m_fHeadTrackTween < 1.0f)
+		{
+			m_fHeadTrackTween += elapsed / 0.48f;
+			m_fHeadTrackTween = MClamp(m_fHeadTrackTween, 0.0f, 1.0f);
+		}
+		else
+		{
+			m_fHeadTrackTween = 1.0f;
+		}
+
+
+		if (m_bHeadTrackDebug)
+		{
+			TVector TweenRepPos = tmSight.rl + tmSight.rx * 2.0f + tmSight.ry * 2.0f;
+			TRnd3DPrim::Line(TweenRepPos, TweenRepPos + tmSight.ry * m_fTargetOutOfViewTween * 12.0f, 1.0f, g_colorRed, false, -1);
+			TweenRepPos += tmSight.rx * 2.0f;
+			TRnd3DPrim::Line(TweenRepPos, TweenRepPos + tmSight.ry * m_fHeadTrackTween * 12.0f, 1.0f, g_colorGreen, false, -1);
+
+
+			TVector CenterRepPos = tmSight.rl + tmSight.rz * 12.0f;
+			TVector PoseRepPos = CenterRepPos;
+			TRGBA colorBlueA(0.4f, g_colorBlue.r, g_colorBlue.g, g_colorBlue.b);
+			TRGBA colorRedA(0.4f, g_colorRed.r, g_colorRed.g, g_colorRed.b);
+			TRnd3DPrim::Sphere(PoseRepPos, 1.0f, colorBlueA, 4, 4, false, false, -1);
+
+			TVector LowerPosRepPos = PoseRepPos + tmSight.rx * 20.0f + tmSight.ry * -12.0f;
+			PoseRepPos += tmSight.rx * -20.0f + tmSight.ry * 12.0f;
+			TVector vStep = tmSight.rx * 40.0f / (m_HeadPoseSelector.GetPosesCountHoriz() - 1.0f);
+			int TopRt = m_HeadPoseSelector.GetPosesCountHoriz() + m_HeadPoseSelector.GetPosesCountVert() - 1;
+			for (int i = 0; i < m_HeadPoseSelector.GetPosesCountHoriz(); i++)
+			{
+				TRnd3DPrim::Sphere(PoseRepPos, 1.0f, colorBlueA, 4, 4, false, false, -1);
+				TRnd3DPrim::Sphere(LowerPosRepPos, 1.0f, colorBlueA, 4, 4, false, false, -1);
+
+
+				if (m_HeadPoseResults.fFrame > 1.0f && i + 1.0f <= m_HeadPoseResults.fFrame && m_HeadPoseResults.fFrame <= i + 2.0f && i < m_HeadPoseSelector.GetPosesCountHoriz() - 1.0f)
+				{
+					float PartialPos = m_HeadPoseResults.fFrame - (i + 1.0f);
+					TVector FramePos = PoseRepPos + vStep * PartialPos;
+					TRnd3DPrim::Sphere(FramePos, 1.0f, colorRedA, 4, 4, false, false, -1);
+					TRnd3DPrim::Line(CenterRepPos, FramePos, 0.06f, colorRedA, false, -1);
+					TRnd3DPrim::Line(CenterRepPos, CenterRepPos + (FramePos - CenterRepPos) * m_HeadPoseResults.fWeight, 0.07f, g_colorRed, false, -1);
+				}
+
+				if ((float)TopRt + i <= m_HeadPoseResults.fFrame && m_HeadPoseResults.fFrame <= (float)TopRt + i + 1.0f && i < m_HeadPoseSelector.GetPosesCountHoriz() - 1)
+				{
+					float PartialPos = m_HeadPoseResults.fFrame - ((float)TopRt + i);
+					TVector FramePos = LowerPosRepPos - vStep * PartialPos;
+					TRnd3DPrim::Sphere(FramePos, 1.0f, colorRedA, 4, 4, false, false, -1);
+					TRnd3DPrim::Line(CenterRepPos, FramePos, 0.06f, colorRedA, false, -1);
+					TRnd3DPrim::Line(CenterRepPos, CenterRepPos + (FramePos - CenterRepPos) * m_HeadPoseResults.fWeight, 0.07f, g_colorRed, false, -1);
+				}
+
+				LowerPosRepPos -= vStep;
+				PoseRepPos += vStep;
+			}
+			LowerPosRepPos += vStep;
+			PoseRepPos -= vStep;
+
+			vStep = tmSight.ry * -24.0f / (m_HeadPoseSelector.GetPosesCountVert() - 1.0f);
+			int BottomRt = m_HeadPoseSelector.GetPosesCountHoriz();
+			for (int i = BottomRt; i < TopRt; i++)
+			{
+				if (i > BottomRt && i < TopRt)
+				{
+					TRnd3DPrim::Sphere(PoseRepPos, 1.0f, colorBlueA, 4, 4, false, false, -1);
+					TRnd3DPrim::Sphere(LowerPosRepPos, 1.0f, colorBlueA, 4, 4, false, false, -1);
+				}
+
+
+				if (m_HeadPoseResults.fFrame >= i && m_HeadPoseResults.fFrame <= i + 1.0f && i < TopRt)
+				{
+					float PartialPos = m_HeadPoseResults.fFrame - i;
+					TVector FramePos = PoseRepPos + vStep * PartialPos;
+					TRnd3DPrim::Sphere(FramePos, 1.0f, colorRedA, 4, 4, false, false, -1);
+					TRnd3DPrim::Line(CenterRepPos, FramePos, 0.06f, colorRedA, false, -1);
+					TRnd3DPrim::Line(CenterRepPos, CenterRepPos + (FramePos - CenterRepPos) * m_HeadPoseResults.fWeight, 0.07f, g_colorRed, false, -1);
+				}
+				if (i < TopRt && (float)TopRt + i <= m_HeadPoseResults.fFrame && m_HeadPoseResults.fFrame <= (float)TopRt + i + 1.0f)
+				{
+					float PartialPos = m_HeadPoseResults.fFrame - ((float)TopRt + i);
+					TVector FramePos = LowerPosRepPos - vStep * PartialPos;
+					TRnd3DPrim::Sphere(FramePos, 1.0f, colorRedA, 4, 4, false, false, -1);
+					TRnd3DPrim::Line(CenterRepPos, FramePos, 0.06f, colorRedA, false, -1);
+					TRnd3DPrim::Line(CenterRepPos, CenterRepPos + (FramePos - CenterRepPos) * m_HeadPoseResults.fWeight, 0.07f, g_colorRed, false, -1);
+				}
+
+				LowerPosRepPos -= vStep;
+				PoseRepPos += vStep;
+			}
+		}
+
+	}
+	else
+	{
+		if (m_fHeadTrackTween > 0.0f)
+		{
+			m_fHeadTrackTween -= elapsed / 0.48f;
+			m_fHeadTrackTween = MClamp(m_fHeadTrackTween, 0.0f, 1.0f);
+		}
+		else
+		{
+			m_fHeadTrackTween = 0.0f;
+			m_HeadPoseResults.Reset();
+		}
+	}
+}
 
 void TGameFacialAnimation::HeadTrackOn() // FUNCTION: SHH 0x10877db0
 {

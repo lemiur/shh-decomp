@@ -685,76 +685,229 @@ void TGMAnimMesh::ForceIKUpdate() // FUNCTION: SHH 0x10bf1a60
 
 
 
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../GCore/GObjects/GO.h"
+void TGMAnimMesh::Update_Base(const TMatrix4& modelToWorld, float elapsed, float scale, const TVector& vRndBoundOffset) // FUNCTION: SHH 0x10befa00
+{
 
+	if (TGO::InTimeFreezeMode() && elapsed == 0.0f && !m_cinematicAnim.IsPtrValid())
+	{
+		Render_Debug();
+		return;
+	}
 
 
+	if (!m_pModel.IsPtrValid())
+	{
 
+		Render_Debug();
 
+		return;
+	}
 
 
 
+	if (!m_pModel.IsResourceValid())
+	{
+		return;
+	}
 
 
 
+	if (!m_bAnimDirty && m_pModel->GetBoneData())
+	{
+		const TMatrix4& WorldTransform = m_pModel->GetWorldTransform();
+		if (!Matrix4Compare(modelToWorld, WorldTransform, 0.01f))
+			m_bAnimDirty = true;
+	}
 
+	TGMMesh::Update_Base(modelToWorld, elapsed, 1.0f, vRndBoundOffset);
 
 
 
 
+	if (m_RagdollMgr.GetRenderOffset() != TVector::ZERO)
+	{
+		TBoundSphere sphere = m_pModel->GetTemplateBoundSphere();
+		sphere.m_center = modelToWorld.rl + vRndBoundOffset + m_RagdollMgr.GetRenderOffset();
 
+		sphere.m_radius *= scale;
 
 
 
+		m_pModel->SetBoundSphere(sphere);
+	}
 
+	if (!m_validBoneanimState && !m_cinematicAnim.IsPtrValid())
+	{
+		if (m_pModel->GetBoneData())
+		{
+			TAnimationAPI::Skel_UpdateMatrixArray(m_pSkeletonState->GetInstanceData(), modelToWorld, m_pModel->GetBoneMatrices());
+			m_validBoneanimState = true;
+		}
+		return;
+	}
 
+	if (!m_cinematicAnim.IsPtrValid())
+	{
 
+		m_facialAnimation.m_bInCinematic = false;
+		m_facialAnimation.Tick(elapsed);
+		m_facialAnimation.UpdateAnimation();
+	}
 
 
+	if (!m_cinematicAnim.IsPtrValid() && !m_bAnimDirty && m_RagdollMgr.NoRagdollOrAtRest())
+	{
 
+		Render_Debug();
 
 
+		return;
+	}
 
+	TTimerManager::PushGroup(__FILE__, __LINE__, TIMERCAT_ANIMENGINE);
+	TTimerManager::PushTimer(__FILE__, __LINE__, "HavokStateUpdate");
+	Mem_PushCategory("GMAnimMeshTick", MEMORYGROUP_PROGRAMMING);
 
+	ASSERT(scale == 1.0f);
 
+	if (m_slots.Length() > 0)
+	{
+		if (m_cinematicAnim.IsPtrValid())
+		{
+			m_pModel->VisualHint_SetDisableBlendShapeFade(true);
+			m_pSkeletonState->RemoveAllReps();
 
+			m_slots.At(0).SetFullBoneGroup(this, m_slots);
 
+			if (m_slots.Length() >= CBG_HEAD)
+			{
+				if (m_slots[CBG_EYEBALLS].m_active)
+				{
+					m_slots[CBG_EYEBALLS].AddAnimReps(m_pSkeletonState, m_bIsBlinking, m_bIsTalking);
+				}
+				if (m_slots[CBG_EYEBROWS].m_active)
+				{
+					m_slots[CBG_EYEBROWS].AddAnimReps(m_pSkeletonState, m_bIsBlinking, m_bIsTalking);
+				}
+				if (m_slots[CBG_HEAD].m_active)
+				{
+					m_slots[CBG_HEAD].AddAnimReps(m_pSkeletonState, m_bIsBlinking, m_bIsTalking);
+				}
+				if (m_slots[CBG_EYES].m_active)
+				{
+					m_slots[CBG_EYES].AddAnimReps(m_pSkeletonState, m_bIsBlinking, m_bIsTalking);
+				}
+				if (m_slots[CBG_MOUTH].m_active)
+				{
+					m_slots[CBG_MOUTH].AddAnimReps(m_pSkeletonState, m_bIsBlinking, m_bIsTalking);
+				}
+			}
 
+			TAnimationAPI::TAnimationRep rep(m_cinematicAnim, m_slots.At(0).GetBoneGroup(), 0.0f, 1.0f);
 
 
+			float duration = TAnimationAPI::Anim_GetLength(m_cinematicAnim);
+			m_cinematicAnimTime = MClamp(m_cinematicAnimTime, 0.0f, duration);
 
+			rep.SetTime(m_cinematicAnimTime);
 
 
+			rep.SetWeight(1.0f);
 
+			m_pSkeletonState->AddRep(rep);
 
+			if (m_slots.Length() >= CBG_HEAD)
+			{
 
+				if (TAnimationAPI::Anim_HasFacialAnimData(m_cinematicAnim))
+				{
+					TAnimationAPI::TAnimationRep repFacialBrows(m_cinematicAnim, m_slots.At(CBG_EYEBROWS).GetBoneGroup(), 0.0f, 1.0f);
+					TAnimationAPI::TAnimationRep repFacialBalls(m_cinematicAnim, m_slots.At(CBG_EYEBALLS).GetBoneGroup(), 0.0f, 1.0f);
+					TAnimationAPI::TAnimationRep repFacialEyeLids(m_cinematicAnim, m_slots.At(CBG_EYES).GetBoneGroup(), 0.0f, 1.0f);
+					TAnimationAPI::TAnimationRep repFacialMouth(m_cinematicAnim, m_slots.At(CBG_MOUTH).GetBoneGroup(), 0.0f, 1.0f);
 
+					repFacialBrows.SetTime(m_cinematicAnimTime);
+					repFacialBalls.SetTime(m_cinematicAnimTime);
+					repFacialEyeLids.SetTime(m_cinematicAnimTime);
+					repFacialMouth.SetTime(m_cinematicAnimTime);
 
+					repFacialBrows.SetWeight(1.0f - m_slots[CBG_EYEBROWS].m_tweenInOutWeight);
+					repFacialBalls.SetWeight(1.0f - m_slots[CBG_EYEBALLS].m_tweenInOutWeight);
+					repFacialEyeLids.SetWeight(1.0f - m_slots[CBG_EYES].m_tweenInOutWeight);
+					repFacialMouth.SetWeight(1.0f - m_slots[CBG_MOUTH].m_tweenInOutWeight);
 
 
 
 
 
+					repFacialBrows.SetIsFacialFlag(true);
+					repFacialBalls.SetIsFacialFlag(true);
+					repFacialEyeLids.SetIsFacialFlag(true);
+					repFacialMouth.SetIsFacialFlag(true);
 
+					m_pSkeletonState->AddRep(repFacialBrows);
+					m_pSkeletonState->AddRep(repFacialBalls);
+					m_pSkeletonState->AddRep(repFacialEyeLids);
+					m_pSkeletonState->AddRep(repFacialMouth);
+				}
+			}
+		}
+		else
+		{
 
+			m_pModel->VisualHint_SetDisableBlendShapeFade(true);
 
 
+			m_slots.At(0).SetOrUpdateFullBoneGroup(this, m_slots);
 
 
 
 
 
+			UpdateSkeletonStateAnimReps();
+		}
+	}
 
+	TTimerManager::SetTimer("HavokAnimUpdate");
 
+	if (!m_bSkipSkeletonUpdate)
+	{
 
+		TAnimationAPI::Skel_Update(*m_pSkeletonState);
 
+		TMatrix4 normalModelToWorld(modelToWorld);
+		normalModelToWorld.Normalize();
 
 
+		TAnimationAPI::Skel_SetModelToWorldMatrix(m_pSkeletonState->GetInstanceData(), normalModelToWorld);
 
+		if (m_updateIK)
+		{
+			TTimerManager::SetTimer("HavokIkFrustrumCheck");
 
+			const TBoundSphere& boundSphere = m_pModel->GetTemplateBoundSphere();
 
+			if (TGO::InViewFrustum(modelToWorld.rl + normalModelToWorld.ry * m_scaleFactor * boundSphere.GetRadius(), boundSphere.GetRadius() * m_scaleFactor))
+			{
+				TTimerManager::SetTimer("HavokIkUpdate");
+				TAnimationAPI::Skel_ProcessCallbacks(GetSkelInst(), elapsed);
+			}
+		}
 
+		TTimerManager::SetTimer("HavokRagdollUpdate");
 
+		if (m_RagdollMgr.HasRagdoll())
+			m_RagdollMgr.Tick(elapsed, normalModelToWorld);
 
+		TMatrix4 m2wTM(normalModelToWorld);
+		if (m_scaleFactor != 1.0f)
+		{
+			m2wTM.rx *= m_scaleFactor;
+			m2wTM.ry *= m_scaleFactor;
+			m2wTM.rz *= m_scaleFactor;
+		}
 
 
 
@@ -762,222 +915,69 @@ void TGMAnimMesh::ForceIKUpdate() // FUNCTION: SHH 0x10bf1a60
 
 
 
+		TTimerManager::SetTimer("PSDDriverUpdate");
 
 
+		if (m_PSDDriverBoneGroup.m_nBones > 0)
+			UpdatePSDDrivers();
 
 
+		TTimerManager::SetTimer("HavokMatrixUpdate");
 
 
+		if (m_pModel->GetBoneData())
+		{
 
+			TAnimationAPI::Skel_UpdateMatrixArray(m_pSkeletonState->GetInstanceData(), m2wTM, m_pModel->GetBoneMatrices());
+		}
 
+		if (m_cinematicAnim.IsResourceValid() && !m_bSkipCinematicRenderBoundUpdate)
+		{
 
+			TMatrix4 rootTM;
 
 
 
+			TAnimationAPI::Skel_GetBoneTransformInWorldSpace(m_pSkeletonState->GetInstanceData(), 0, rootTM);
+			rootTM.rl += vRndBoundOffset;
+			m_pModel->SetWorldTransform(rootTM, TVector::ZERO);
+			m_pModel->Update();
 
 
+			if (m_StopCulling)
+				m_pModel->EnableFrustumCulling();
+		}
 
+		m_pModel->ClearPSDs();
 
 
+		if (m_pSkeletonState->GetNumFacialAnimReps() > 0 && m_pModel->GetNumBlendShapes() > 0)
+		{
+			TAnimationAPI::Skel_GetFacialBlendWeights(m_pSkeletonState->GetInstanceData(), m_pModel->GetNumBlendShapes(), m_pModel->GetBlendShapeWeights());
+		}
 
 
 
+		if (!IStandard->base.pIF->pStaticParams->disableBlendShapes)
+		{
+			if (m_pModel->GetNumPSDEntries() > 0)
+			{
+				TAnimationAPI::Skel_GetPSDDriverBoneEulerAngles(m_pSkeletonState->GetInstanceData(), m_pModel->GetBoneData(), m_pModel->GetPSDData());
+				m_pModel->ProcessPSDs();
+			}
+		}
+	}
 
 
+	Render_Debug();
 
 
+	m_bAnimDirty = false;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	Mem_PopCategory("GMAnimMeshTick");
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+	TTimerManager::PopGroup(TIMERCAT_ANIMENGINE);
+}
 
 
 
@@ -987,8 +987,8 @@ void TGMAnimMesh::ForceIKUpdate() // FUNCTION: SHH 0x10bf1a60
 
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 #include "../../Slayer/Engine/eGraphics/Helpers/RndFont.h"
-#include "../../Slayer/StdGlobal/StdGlobalParams.h"
-#include "../GCore/GObjects/GO.h"
+
+
 #include "../GCore/GObjects/IObject.h"
 #include "../GCore/GObjects/ICameraControl.h"
 

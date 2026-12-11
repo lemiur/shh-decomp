@@ -23,8 +23,8 @@ struct TPoseSelector {
 	void SetPoseCounts_2Axis(int, int);
 	void SetPoseCounts_Perimiter(int, int, int, int);
 	void GetPoseSelector(TPoseSelector::TPoseResults&, TPoseSelector::TPoseWeights&);
-	int GetPosesCountHoriz() const; // tposeselector.h:84
-	int GetPosesCountVert() const; // tposeselector.h:85
+	int GetPosesCountHoriz() const { return m_dPosesCounts[0]; } // tposeselector.h:84
+	int GetPosesCountVert() const { return m_dPosesCounts[1]; } // tposeselector.h:85
 	int GetPosesCountTotal() const;
 private:
 	float m_fFPSConversion; /* +0x000 */
