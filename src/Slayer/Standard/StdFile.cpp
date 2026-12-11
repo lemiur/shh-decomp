@@ -219,68 +219,68 @@ void TArchiveReadFile::SetSerializeBufferConstraint(void* pBuffer, unsigned int 
 }
 
 
-void TArchiveReadFile::ConstrainSerializeToBuffer(void* pOutputBuffer, int bytesToRead, TConstraintBuffer& Stream) // STUB: SHH 0x100a9c70 // The loop condition uses a different register after an exact refill and copy.
+void TArchiveReadFile::ConstrainSerializeToBuffer(void* pOutputBuffer, int bytesToRead, TConstraintBuffer& Stream) // FUNCTION: SHH 0x100a9c70
 {
 	if (bytesToRead <= 0)
 		return;
 
 	ASSERTMSG(Stream.pBuffer != NULL, "Trying to constrain serialize to buffer without initializing constraint!");
+
+
 	++Stream.numSerializeOps;
-	char* out = static_cast<char*>(pOutputBuffer);
-	char* buffer = static_cast<char*>(Stream.pBuffer);
+
+
 	if (Stream.pos + bytesToRead <= Stream.bufferSize)
 	{
-		memcpy(out, buffer + Stream.pos, bytesToRead);
+		memcpy(pOutputBuffer, static_cast<char*>(Stream.pBuffer) + Stream.pos, bytesToRead);
 		Stream.pos += bytesToRead;
 		return;
 	}
 
-	int outputPos = 0;
-	do
+
+	int bufferOffset = 0;
+
+
+	while (Stream.pos + bytesToRead >= Stream.bufferSize)
 	{
 		if (m_pConstraintTime)
+
 			ConstrainSerializeToTime(*m_pConstraintTime);
 
-		int available = Stream.bufferSize - Stream.pos;
-		if (available > 0)
+
+
+
+		int bytesToCopy = Stream.bufferSize - Stream.pos;
+		if (bytesToCopy > 0)
 		{
-			memcpy(out + outputPos, static_cast<char*>(Stream.pBuffer) + Stream.pos, available);
-			Stream.pos += available;
-			bytesToRead -= available;
-			outputPos += available;
+			memcpy(static_cast<char*>(pOutputBuffer) + bufferOffset, static_cast<char*>(Stream.pBuffer) + Stream.pos, bytesToCopy);
+			bytesToRead -= bytesToCopy;
+			Stream.pos += bytesToCopy;
+			bufferOffset += bytesToCopy;
 		}
 
+
+
+
 		int bytesAvailable = Stream.fileSize - Stream.bytesRead;
-		int bytesToStream = bytesAvailable <= Stream.bufferSize ? bytesAvailable : Stream.bufferSize;
+		int bytesToStream = (bytesAvailable > Stream.bufferSize) ? Stream.bufferSize : bytesAvailable;
 
 		StdFile::Serialize(m_fileHandle, bytesToStream, Stream.pBuffer);
 		Stream.offset = Stream.bytesRead;
 		Stream.bytesRead += bytesToStream;
 		Stream.pos = 0;
 
-		int bytesToOutput = bytesToRead <= Stream.bufferSize ? bytesToRead : Stream.bufferSize;
 
 
-		memcpy(out + outputPos, Stream.pBuffer, bytesToOutput);
-		Stream.pos += bytesToOutput;
+
+		int bytesToOutput = (bytesToRead > Stream.bufferSize) ? Stream.bufferSize : bytesToRead;
+		memcpy(static_cast<char*>(pOutputBuffer) + bufferOffset, static_cast<char*>(Stream.pBuffer) + Stream.pos, bytesToOutput);
 		bytesToRead -= bytesToOutput;
-		outputPos += bytesToOutput;
-	} while (Stream.pos + bytesToRead >= Stream.bufferSize);
+		Stream.pos += bytesToOutput;
+		bufferOffset += bytesToOutput;
+
+	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void TArchiveReadFile::ConstrainSerializeToTime(TConstraintTime& Time) // FUNCTION: SHH 0x100a85b0
 {

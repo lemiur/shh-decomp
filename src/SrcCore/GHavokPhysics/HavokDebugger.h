@@ -74,13 +74,37 @@ public:
 class hkStructureLayout
 {
 public:
-	struct LayoutRules;
-};
+	struct LayoutRules { unsigned char m_bytesInPointer; unsigned char m_littleEndian; unsigned char m_reusePaddingOptimization; unsigned char m_emptyBaseClassOptimization; }; static const LayoutRules Xbox360LayoutRules; static const LayoutRules GccPs3LayoutRules;
+	hkStructureLayout(); hkStructureLayout(const LayoutRules& rules); LayoutRules m_rules; };
 
 class hkpHavokSnapshot
 {
 public:
 	static hkBool __cdecl save(const hkpWorld* world, hkStreamWriter* stream, hkBool binary, const hkStructureLayout::LayoutRules* rules = 0, bool saveAsTagfile = false);
+};
+
+class hkPackfileWriter : public hkReferencedObject
+{
+public:
+	struct Options
+	{
+		Options() : m_userTag(0), m_writeMetaInfo(true), m_contentsVersion(0) {}
+		unsigned int m_userTag;
+		hkStructureLayout m_layout;
+		hkBool m_writeMetaInfo;
+		const char* m_contentsVersion;
+	};
+	class AddObjectListener;
+	virtual void setContents(const void* pointerToTopLevelObject, const hkClass& theClass, AddObjectListener* addListener = 0);
+	unsigned char m_pad[0xa0];
+};
+
+class hkBinaryPackfileWriter : public hkPackfileWriter
+{
+public:
+	hkBinaryPackfileWriter();
+	virtual ~hkBinaryPackfileWriter();
+	virtual hkResult save(hkStreamWriter* stream, const Options& options);
 };
 
 template <class T> class hkThreadLocalData;
@@ -167,8 +191,8 @@ inline void hkObjectArray<T>::pushBack(const T& t)
 	if (size == m_array.getCapacity())
 		reserve(size ? size * 2 : 1);
 	m_array.setSizeUnchecked(size + 1);
-	T* p = &m_array[size];
-	new (p) T(t);
+	new (&m_array[size]) T(t);
+
 }
 
 template <class T>

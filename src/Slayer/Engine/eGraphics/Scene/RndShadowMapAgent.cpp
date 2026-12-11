@@ -3409,7 +3409,7 @@ void TRndShadowMapAgent::ProcessPixelLight(TRndLight* pLight) // FUNCTION: SHH 0
 
 
 
-void TRndShadowMapAgent::ProcessProjectorLight(TRndProjectorLight* pProjectorLight) // STUB: SHH 0x11131930 // Verify cache helper expansions and static and dynamic sorting flags.
+void TRndShadowMapAgent::ProcessProjectorLight(TRndProjectorLight* pProjectorLight) // STUB: SHH 0x11131930 // /Ob1 budget: retail calls GetBuffer out of line at the two bJustDynamic sites (frame 0x13c), ours expands them (0x148); timer __LINE__s laid on retail's 3518/3523/3592/3596.
 {
 
 	if (pProjectorLight->m_pMaterial.IsPtrValid())
@@ -3485,24 +3485,36 @@ void TRndShadowMapAgent::ProcessProjectorLight(TRndProjectorLight* pProjectorLig
 		}
 		m_sortingAgent.Execute();
 
+
+
+
+
+
+
+
+
+
+
+
 		unsigned int renderFlags = RND_EXEC_ZPREPASS | RND_EXEC_COLOR;
+
+
 		if (pProjectorLight->m_flags & RND_LIGHT_FLAG_SUNLIGHT_ATLASTECH)
-		{
 			renderFlags |= 0x40;
-		}
+
+
 		if (pProjectorLight->m_occlusionQueryId)
 		{
+
 			pProjectorLight->m_occlusionQueryId = 0;
+
 			renderFlags |= 0x20;
 		}
-
-
-
-
 
 		m_renderAgent.SetExecutionHints(renderFlags);
 		m_renderAgent.SetRenderableInputList(RND_RENDERAGENTLIST_ZPREPASS_OPAQUE, m_sortingAgent.GetOutputList(RND_SORTLIST_CONCATENATED_ZPREPASS, 0), RND_MODE_SHADOWMAP, false);
 		m_renderAgent.SetRenderableInputList(RND_RENDERAGENTLIST_ZPREPASS_TRANSPARENT, m_sortingAgent.GetOutputList(RND_SORTLIST_TRANSLUCENT, 0), RND_MODE_SHADOWMAP_ALPHA, false);
+
 		TTimerManager::PushTimer(__FILE__, __LINE__, "RenderAgent_StaticShadows");
 		TRndProfile::BeginGPUSample("RenderStaticShadow_GPU");
 		m_renderAgent.Execute();
@@ -3510,27 +3522,48 @@ void TRndShadowMapAgent::ProcessProjectorLight(TRndProjectorLight* pProjectorLig
 		TRndProfile::EndGPUSample();
 		TTimerManager::PopTimer(__FILE__, __LINE__);
 
+
 		if (bAnythingRendered)
-		{
-			shadowMap.CopyBuffer(RND_SHADOWMAP_STATIC, RND_SURFACEUSAGE_TEXTURE, shadowMap, RND_SHADOWMAP_STATIC,
-				RND_SURFACEUSAGE_RENDERTARGET, 0, shadowMap.GetAtlasArea(RND_SHADOWMAP_STATIC));
-		}
+			shadowMap.CopyBuffer(RND_SHADOWMAP_STATIC, RND_SURFACEUSAGE_TEXTURE, shadowMap, RND_SHADOWMAP_STATIC, RND_SURFACEUSAGE_RENDERTARGET, 0, shadowMap.GetAtlasArea(RND_SHADOWMAP_STATIC));
 		else
 		{
+
 			TemporarilyDisableShadowCasting(pProjectorLight);
 		}
 	}
 
+
+
 	if ((updateFlags & RND_LIGHT_FLAG_SM_UPDATEDYNAMIC) && shadowMap.GetBuffer(RND_SHADOWMAP_DYNAMIC))
 	{
+
+
+
+
+
+
+
 		pProjectorLight->SetClearFunction(0x10, TColor(255, 255, 255, 255), 1.0f, 0);
+
+
 		shadowMap.GetBuffer(RND_SHADOWMAP_STATIC)->SetDiscardFlag();
 		shadowMap.GetBuffer(RND_SHADOWMAP_DYNAMIC)->SetDiscardFlag();
-		shadowMap.CopyBuffer(RND_SHADOWMAP_DYNAMIC, RND_SURFACEUSAGE_RENDERTARGET, shadowMap, RND_SHADOWMAP_STATIC,
-			RND_SURFACEUSAGE_TEXTURE, shadowMap.GetAtlasArea(RND_SHADOWMAP_STATIC), shadowMap.GetAtlasArea(RND_SHADOWMAP_DYNAMIC));
+
+
+
+
+
+
+
+
+
+
+		shadowMap.CopyBuffer(RND_SHADOWMAP_DYNAMIC, RND_SURFACEUSAGE_RENDERTARGET, shadowMap, RND_SHADOWMAP_STATIC, RND_SURFACEUSAGE_TEXTURE, shadowMap.GetAtlasArea(RND_SHADOWMAP_STATIC), shadowMap.GetAtlasArea(RND_SHADOWMAP_DYNAMIC));
+
 
 		TRndMode renderModeOpaque = RND_MODE_SHADOWMAP_DYNAMIC;
 		TRndMode renderModeTranslucent = RND_MODE_SHADOWMAP_ALPHA_DYNAMIC;
+
 		pProjectorLight->TRndCamera::SetRenderTarget(shadowMap.GetBuffer(RND_SHADOWMAP_DYNAMIC));
 
 		TRectangle viewport;
@@ -3542,20 +3575,19 @@ void TRndShadowMapAgent::ProcessProjectorLight(TRndProjectorLight* pProjectorLig
 			pRestoreViewport = &viewport;
 		}
 
+
+
+
+
 		m_sortingAgent.SetInputList(RND_SORTINPUTLIST_NORMAL0, pProjectorLight->m_pDynamicObjectsVisible);
 		m_sortingAgent.Execute();
-
 		TRndMaterial::s_pDstShadowArea = shadowMap.GetAtlasArea(RND_SHADOWMAP_DYNAMIC);
 		TRndMaterial::s_pSrcShadowArea = shadowMap.GetAtlasArea(RND_SHADOWMAP_STATIC);
 		TRndMaterial::s_pSrcShadowmap = shadowMap.GetBuffer(RND_SHADOWMAP_STATIC);
+
 		m_renderAgent.SetExecutionHints(RND_EXEC_ZPREPASS | RND_EXEC_COLOR | 0x20);
 		m_renderAgent.SetRenderableInputList(RND_RENDERAGENTLIST_ZPREPASS_OPAQUE, m_sortingAgent.GetOutputList(RND_SORTLIST_CONCATENATED_ZPREPASS, 0), renderModeOpaque, false);
 		m_renderAgent.SetRenderableInputList(RND_RENDERAGENTLIST_ZPREPASS_TRANSPARENT, m_sortingAgent.GetOutputList(RND_SORTLIST_TRANSLUCENT, 0), renderModeTranslucent, false);
-
-
-
-
-
 
 		TTimerManager::PushTimer(__FILE__, __LINE__, "RenderAgent_DynamicShadows");
 		TRndProfile::BeginGPUSample("RenderDynamicShadow_GPU");
@@ -3563,89 +3595,57 @@ void TRndShadowMapAgent::ProcessProjectorLight(TRndProjectorLight* pProjectorLig
 		TRndProfile::EndGPUSample();
 		TTimerManager::PopTimer(__FILE__, __LINE__);
 
-		TRndMaterial::s_pSrcShadowmap = 0;
-		TRndMaterial::s_pSrcShadowArea = 0;
-		TRndMaterial::s_pDstShadowArea = 0;
+		TRndMaterial::s_pSrcShadowmap = 0; TRndMaterial::s_pSrcShadowArea = 0; TRndMaterial::s_pDstShadowArea = 0;
 		if (pRestoreViewport)
 		{
 			pProjectorLight->TRndCamera::SetViewport(viewport);
 		}
+
 		TRndProfile::BeginGPUSample("RenderDynamicShadow_GPU");
-		shadowMap.CopyBuffer(RND_SHADOWMAP_DYNAMIC, RND_SURFACEUSAGE_TEXTURE, shadowMap, RND_SHADOWMAP_DYNAMIC,
-			RND_SURFACEUSAGE_RENDERTARGET, 0, shadowMap.GetAtlasArea(RND_SHADOWMAP_DYNAMIC));
+		shadowMap.CopyBuffer(RND_SHADOWMAP_DYNAMIC, RND_SURFACEUSAGE_TEXTURE, shadowMap, RND_SHADOWMAP_DYNAMIC, RND_SURFACEUSAGE_RENDERTARGET, 0, shadowMap.GetAtlasArea(RND_SHADOWMAP_DYNAMIC));
 		TRndProfile::EndGPUSample();
 
 		visualHintFlags &= ~RND_LIGHT_FLAG_SM_UPDATEDYNAMIC;
 	}
 
 
+
+
+
 	m_sortingAgent.SetExecutionHints(0x8000);
+
+
 	if (visualHintFlags & RND_LIGHT_FLAG_SM_UPDATESTATIC)
 	{
 		m_sortingAgent.SetInputList(RND_SORTINPUTLIST_NORMAL0, pProjectorLight->m_pStaticObjectsVisible);
 		m_sortingAgent.Execute();
 	}
+
 	if (visualHintFlags & RND_LIGHT_FLAG_SM_UPDATEDYNAMIC)
 	{
 		m_sortingAgent.SetInputList(RND_SORTINPUTLIST_NORMAL0, pProjectorLight->m_pDynamicObjectsVisible);
 		m_sortingAgent.Execute();
 	}
+
 	m_sortingAgent.m_pCurrentLight = 0;
+
+
 	if (pProjectorLight->m_flags & RND_LIGHT_FLAG_EXCLUSIVE)
 	{
 		AddExclusiveLightToObjects(pProjectorLight);
 	}
-
 	pProjectorLight->m_flags &= ~(RND_LIGHT_FLAG_SM_UPDATESTATIC | RND_LIGHT_FLAG_SM_UPDATEDYNAMIC);
 	pProjectorLight->m_pShaderConstants[0] = 0;
 	pProjectorLight->m_pShaderConstants[1] = 0;
+
 	TRndCameraState::PopCurrent();
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
+
+
+
+
+
+
 
 
 void TRndShadowMapAgent::AddExclusiveLightToObjects(TRndLight* pLight) // FUNCTION: SHH 0x11132400

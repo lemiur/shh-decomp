@@ -379,7 +379,7 @@ bool TConsoleCommandGhost::Execute(const TArray<TString>& dArguments) // FUNCTIO
 
 
 // Tick stays a stub: retail reserves 4 unused bytes after the first Length() temporary (frame 0x74, ours 0x70).
-bool TConsoleCommandTick::Execute(const TArray<TString>& dArguments) // STUB: SHH 0x10149e80
+bool TConsoleCommandTick::Execute(const TArray<TString>& dArguments) // STUB: SHH 0x10149e80 // Retail reserves four more frame bytes ahead of the temporaries (an /Ob1 exploration reservation); the names and while loop follow the X360 PDB
 {
 	if (dArguments.Length() < 2)
 	{
@@ -401,28 +401,28 @@ bool TConsoleCommandTick::Execute(const TArray<TString>& dArguments) // STUB: SH
 	}
 	else
 		pObject = TGO::GetObject(strObject.ToInt(), false);
-
 	if (pObject)
 	{
-		bool bDisable = false;
-		for (int i = 2; dArguments.Length() > i && (*dArguments[i])[0] == '-'; )
+		bool bDisableTick = false;
+		int nArgumentIndex = 2;
+		while (dArguments.Length() > nArgumentIndex && (*dArguments[nArgumentIndex])[0] == '-')
 		{
-			switch ((*dArguments[i++])[1])
+			switch ((*dArguments[nArgumentIndex++])[1])
 			{
 			case 'e':
 			case 'E':
-				bDisable = false;
+				bDisableTick = false;
 				break;
 			case 'd':
 			case 'D':
-				bDisable = true;
+				bDisableTick = true;
 				break;
 			default:
-				IStandard->base.pIF->lpConsole->printf(TString("ERROR: unknown option '%c'.", (*dArguments[i - 1])[1]));
+				IStandard->base.pIF->lpConsole->printf(TString("ERROR: unknown option '%c'.", (*dArguments[nArgumentIndex - 1])[1]));
 				return false;
 			}
 		}
-		if (bDisable)
+		if (bDisableTick)
 			pObject->SetManagerFlags(pObject->managerFlags & ~MANAGERFLAG_UNK8);
 		else
 			pObject->SetManagerFlags(pObject->managerFlags | MANAGERFLAG_UNK8);

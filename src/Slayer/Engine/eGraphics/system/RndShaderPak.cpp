@@ -10,10 +10,10 @@
 #include "StdMem_Track.h"
 #include "StdTimer.h"
 #include <string.h>
-
+#include "StdSimple.h"
 // GLOBAL: SHH 0x11e5b070
 char szConvertBuffer[128];
-
+#include "../../../StdGlobal/EGInterface.h"
 const TStdFileHandle* TRndShaderPak::m_pakHandle;
 bool TRndShaderPak::m_initialized;
 bool TRndShaderPak::m_divisorSet;
@@ -31,8 +31,8 @@ TArray<TRndVShader*> TRndShaderPak::m_vertexShaders;
 	Mem_Verify_Ext(__FILE__, __LINE__, description, 0); \
 	TTimerManager::PopTimer(__FILE__, __LINE__); \
 	TTimerManager::PopGroup(TIMERCAT_DEBUG)
-
-
+#include "../../../StdGlobal/StdGlobalParams.h"
+const char* const s_shaderPakFile = "SHADERS.PAK";
 int CompareRefList(const TRefFile** ppFile1, const TRefFile** ppFile2) // FUNCTION: SHH 0x11155070
 {
 	bool greaterOrEqual = TString((*ppFile1)->name) >= TString((*ppFile2)->name);
@@ -48,7 +48,7 @@ void TRndShaderPak::GetFileList(TString folder, TString extension, TFileRefList&
 }
 
 
-void TRndShaderPak::Load(const char* pakPath) // STUB: SHH 0x111551f0
+void TRndShaderPak::Load(const char* pakPath) // FUNCTION: SHH 0x111551f0
 {
 	if (m_initialized)
 		return;
@@ -62,9 +62,9 @@ void TRndShaderPak::Load(const char* pakPath) // STUB: SHH 0x111551f0
 
 	TString filename;
 	TPakFileEntry entry;
-	int split = 0;
 	TString file;
 	TString function;
+	int split = 0;
 
 	for (int fileIndex = 0; fileIndex < m_allocatedCount; ++fileIndex)
 	{
@@ -108,8 +108,8 @@ void TRndShaderPak::Load(const char* pakPath) // STUB: SHH 0x111551f0
 	Close();
 	m_initialized = true;
 }
-
-bool TRndShaderPak::Open(const char* pakPath) // STUB: SHH 0x11155700 // The archive reader is reconstructed. The PC option lookup that selects the low-spec pak and logs failures is open.
+const char* const s_shaderPakFileLOW = "SHADERSL.PAK";
+bool TRndShaderPak::Open(const char* pakPath) // FUNCTION: SHH 0x11155700
 {
 	if (!m_divisorSet)
 	{
@@ -118,23 +118,32 @@ bool TRndShaderPak::Open(const char* pakPath) // STUB: SHH 0x11155700 // The arc
 		m_divisorSet = true;
 	}
 
-	// The PC path selection consults the application options before opening the archive.
-	TString pak(pakPath);
+	TString pak;
+	bool bLowQualityShaders = false;
+	if (IStandard && IStandard->base.pIF && IStandard->base.pIF->pDynamicParams)
+		bLowQualityShaders = IStandard->base.pIF->pDynamicParams->LowQualityShaders;
+	if (IStandard->base.pIF->pStaticParams->relaunch)
+		bLowQualityShaders = IStandard->base.pIF->pStaticParams->reloadLowQualityShaders;
+	if (bLowQualityShaders)
+		pak = TString("Pak\\PC\\%s", s_shaderPakFileLOW).GetBufPtr();
+	else
+		pak = TString("Pak\\PC\\%s", s_shaderPakFile).GetBufPtr();
 	m_pakHandle = StdFile::Open(ReadAccess, *pak, false);
 	if (StdFile::GetError(m_pakHandle))
+	{
+		Abort(TErrorString("Unable to open shader pak file for reading."));
 		return false;
-
+	}
 	TArchiveReadFile archive(m_pakHandle, false);
 	TPakFileHeader header;
+	TPakFileEntry entry;
 	archive.Serialize(header.header, sizeof(header.header));
 	archive << header.version;
 	archive << header.numFiles;
 	archive << header.pad;
-
 	TIDString hashedEntry;
-	for (unsigned int i = 0; i < header.numFiles; ++i)
+	for (int i = 0; i < header.numFiles; ++i)
 	{
-		TPakFileEntry entry;
 		archive.Serialize(entry.fileName, sizeof(entry.fileName));
 		_strupr(entry.fileName);
 		archive << entry.filePos;
@@ -145,15 +154,6 @@ bool TRndShaderPak::Open(const char* pakPath) // STUB: SHH 0x11155700 // The arc
 		m_entryNames.Add(TString(entry.fileName));
 	}
 	return true;
-
-
-
-
-
-
-
-
-
 }
 
 

@@ -11,7 +11,7 @@ static int s_defaultRenderList;
 static bool s_bIgnoreZBuffer;
 #define Int(value) static_cast<int>(value)
 #include "../Geometry/RndIMM.h"
-struct TRndRectanglePrim { TVector2 pos[4]; TVector2 uv[4]; };
+#include "RndPrimitives.h"
 
 
 
@@ -104,7 +104,7 @@ void TRnd2DPrim::FullScreenRectangle(TColor color, bool fAlphaBlend, float depth
 }
 
 
-void TRnd2DPrim::Rectangle(const TRectangle& rect, bool bFill, TColor color, bool fAlphaBlend, float depth, bool ignoreDepthRead, int renderList) // STUB: SHH 0x10fd3910 // The emitted draw sequence agrees, with four fewer stack bytes.
+void TRnd2DPrim::Rectangle(const TRectangle& rect, bool bFill, TColor color, bool fAlphaBlend, float depth, bool ignoreDepthRead, int renderList) // FUNCTION: SHH 0x10fd3910
 {
 	if (!fAlphaBlend)
 		color.a = 255;
@@ -195,9 +195,9 @@ void TRnd2DPrim::RectangleTextured(const TRndRectanglePrim& aVertexInfo, const T
 	{
 		for (unsigned int i = 0; i < 4; ++i)
 		{
-			pVtx->SetPosition(aVertexInfo.pos[stripOrder[i]].x, aVertexInfo.pos[stripOrder[i]].y, depth);
+			pVtx->SetPosition(aVertexInfo.m_dSSVertex[stripOrder[i]].x, aVertexInfo.m_dSSVertex[stripOrder[i]].y, depth);
 			pVtx->SetColor(color);
-			pVtx->SetUV(aVertexInfo.uv[stripOrder[i]].x, aVertexInfo.uv[stripOrder[i]].y);
+			pVtx->SetUV(aVertexInfo.m_dUV[stripOrder[i]].x, aVertexInfo.m_dUV[stripOrder[i]].y);
 			pVtx->Next();
 		}
 		TRndImm::End();
@@ -237,7 +237,7 @@ void TRnd2DPrim::GetSafeRect(TRectangle& safeRect, bool isText) // FUNCTION: SHH
 
 
 
-void TRnd2DPrim::Line(const TVector2& p0, const TVector2& p1, float Width, TColor color, float depth, bool ignoreDepthRead, int renderList, eRndCoordSystem CoordSys) // FUNCTION: SHH 0x10fd3f40
+void TRnd2DPrim::Line(const TVector2& p0, const TVector2& p1, float Width, TColor color, float depth, bool ignoreDepthRead, int renderList, eRndCoordSystem CoordSys) // STUB: SHH 0x10fd3f40 // every instruction agrees; frame 0xa8 against 0xb4: since TRndImm::Begin took its retail form (bool bRet), its declined closure reserves 12 bytes less here (retail reserves Begin's whole 0x34 frame)
 {
 	unsigned int nMaterialType = 6;
 	if (ignoreDepthRead || s_bIgnoreZBuffer)
@@ -334,7 +334,7 @@ void TRnd2DPrim::Circle(const TVector2& center, float radius, int lineSegsTimes4
 }
 
 
-void TRnd2DPrim::Polygon(TArray<TVector2>& dPoint, const TColor& color, float depth, bool ignoreDepthRead, int renderList, eRndCoordSystem CoordSys) // FUNCTION: SHH 0x10fd4970
+void TRnd2DPrim::Polygon(TArray<TVector2>& dPoint, const TColor& color, float depth, bool ignoreDepthRead, int renderList, eRndCoordSystem CoordSys) // STUB: SHH 0x10fd4970 // every instruction agrees; frame 0x68 against 0x64: since TRndImm::Begin took its retail form (bool bRet), its declined closure reserves 4 bytes more here (20 against retail 16)
 {
 	if (dPoint.Length() < 2)
 		return;

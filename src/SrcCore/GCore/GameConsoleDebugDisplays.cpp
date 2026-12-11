@@ -2259,7 +2259,7 @@ void TConsoleSimpleDebugDisplayDebugInfo::DrawDebugInfo(const TRectangle& rcArea
 
 
 
-void TConsoleSimpleDebugDisplayDebugInfo::DrawCharDebug(TVector2& vOffset, ICharacter* lpCharacter, bool isPrimary, const TVector2& vTextExtent) // STUB: SHH 0x101664e0 // The grapple partner-count accessor and PC animation temporaries need verification.
+void TConsoleSimpleDebugDisplayDebugInfo::DrawCharDebug(TVector2& vOffset, ICharacter* lpCharacter, bool isPrimary, const TVector2& vTextExtent) // FUNCTION: SHH 0x101664e0
 {
 	char szBuf[256];
 
@@ -2306,15 +2306,15 @@ void TConsoleSimpleDebugDisplayDebugInfo::DrawCharDebug(TVector2& vOffset, IChar
 		float animDuration = TAnimationAPI::Anim_GetLength(hAnim);
 		int seqTickLen = pSeq->GetSequenceTicks();
 		int seqTick = lpCharacter->m_script->GetSequenceTick(i);
-		int seqElapsed = TTickTime::TimeToTicks(lpCharacter->m_script->Sequence_GetTotalElapsed(0));
-		sprintf(szBuf, "   [A:%3d/%3d] [S:%3d/%3d(%3d/%3d)]", (int)animTick, TTickTime::TimeToTicks(animDuration), seqTick, seqTickLen,
-			seqElapsed, (int)((double)seqTickLen / lpCharacter->m_script->Anim_GetSpeed(i)));
+
+		sprintf(szBuf, "   [A:%3d/%3d] [S:%3d/%3d(%3d/%3d)]", (int)animTick, (int)(animDuration * TTickTime::m_tps), seqTick, seqTickLen,
+			TTickTime::TimeToTicks(lpCharacter->m_script->Sequence_GetTotalElapsed(0)), (int)((double)seqTickLen / lpCharacter->m_script->Anim_GetSpeed(i)));
 		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuf, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
 		vOffset.y += vTextExtent.y;
 
 		sprintf(szBuf, "   SeqSpeed: %.4f", lpCharacter->m_script->Anim_GetSpeed(i));
 		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, szBuf, vOffset,
-			lpCharacter->m_script->Anim_GetSpeed(i) != 1.0f ? TColor(255, 255, 255, 255) : TColor(255, 255, 255, 0), DBGALIGN_LEFT);
+			lpCharacter->m_script->Anim_GetSpeed(i) == 1.0f ? TColor(255, 255, 255, 255) : TColor(255, 255, 255, 0), DBGALIGN_LEFT);
 		vOffset.y += vTextExtent.y;
 	}
 
@@ -2547,7 +2547,7 @@ void TConsoleLayeredAnimationDebugInfo::DrawCharDebug(TVector2& vOffset, ICharac
 }
 
 
-void TConsoleDebugDisplayDebugInfo::DrawCharDebug(TVector2& vOffset, ICharacter* lpCharacter, bool isPrimary, const TVector2& vTextExtent) // STUB: SHH 0x10168240 // Needs the retail sequence-slot accessor and animation tick temporaries.
+void TConsoleDebugDisplayDebugInfo::DrawCharDebug(TVector2& vOffset, ICharacter* lpCharacter, bool isPrimary, const TVector2& vTextExtent) // FUNCTION: SHH 0x10168240
 {
 
 	char szBuf[256];
@@ -2610,7 +2610,7 @@ void TConsoleDebugDisplayDebugInfo::DrawCharDebug(TVector2& vOffset, ICharacter*
 		TMatrix4 matrix_toPrimary;
 		Matrix4Inverse(&matrix_toPrimary, &matrixPrimary);
 		TVector localVec = matrix_toPrimary * vectorSecondary;
-		float angle = MATan(localVec.z, localVec.x) * 57.29578f - 90.0;
+		float angle = MATan(localVec.x, localVec.z) * 57.29578f - 90.0;
 		if (angle < 0.0)
 			angle += 360.0;
 		sprintf(szBuf, "Dist: %6.1f in, Angle: %4.1f dgs", distance, angle);
@@ -2647,13 +2647,13 @@ void TConsoleDebugDisplayDebugInfo::DrawCharDebug(TVector2& vOffset, ICharacter*
 
 
 	lpCharacter->pState->GetAnimTime(animTime);
-
-	scripting::TSequence* seq = lpCharacter->pState->m_runMode == 2 ? NULL : lpCharacter->pState->GetCurrentSequence();
-
+	scripting::TSequence* seq;
+	if (lpCharacter->pState->m_runMode == 2)
+		seq = NULL;
+	else
+		seq = lpCharacter->pState->pCurrentSequence;
 	int seqTickLen = seq ? seq->GetAnimTicks() : 0;
-
 	int seqTick = lpCharacter->m_script->GetSequenceTick(0);
-
 
 	TResource<HavokAnimationAPI::THavokAnimData> pAnim = lpCharacter->m_script->GetPrimarySequence()->GetAnim();
 	float animLen = TAnimationAPI::Anim_GetLength(pAnim);
@@ -2695,7 +2695,7 @@ void TConsoleDebugDisplayDebugInfo::DrawCharDebug(TVector2& vOffset, ICharacter*
 
 
 
-			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, playing[i].GetBufPtr(), vOffset, TColor(255, 255, 0, 255), DBGALIGN_LEFT);
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, playing[i].GetBufPtr(), vOffset, TColor(255, 0, 255, 255), DBGALIGN_LEFT);
 			vOffset.y += vTextExtent.y;
 		}
 	}
@@ -6368,7 +6368,7 @@ void TConsoleDebugDisplayDialogLoad::DrawDebugInfo(const TRectangle& __formal, c
 
 
 
-void TConsoleDebugDisplayStreamCinematic::DrawDebugInfo(const TRectangle&, const TVector2& vTextExtent) // STUB: SHH 0x10179fb0 // Needs cinematic dependency ordering and access to the current frame tick.
+void TConsoleDebugDisplayStreamCinematic::DrawDebugInfo(const TRectangle&, const TVector2& vTextExtent) // FUNCTION: SHH 0x10179fb0
 {
 
 
@@ -6390,57 +6390,57 @@ void TConsoleDebugDisplayStreamCinematic::DrawDebugInfo(const TRectangle&, const
 		if (!dCinematic[i]->HasCinematic())
 			dCinematic.Remove(i);
 	}
+	{
+		int n = dCinematic.Length();
+		IStreamedCinematicManager** dList = dCinematic.Data();
+		int l = 0;
+		int r = dCinematic.Length() - 1;
+		while (l < r)
+		{
+			while (l < n && dList[l]->m_dynamicLoad)
+				++l;
+			while (r >= 0 && !dList[r]->m_dynamicLoad)
+				--r;
+			if (l < r)
+			{
+				IStreamedCinematicManager* pTemp = dList[l];
+				dList[l] = dList[r];
+				dList[r] = pTemp;
+			}
+		}
 
+		for (n = 0; n < dCinematic.Length(); ++n)
+		{
+			if (!dCinematic[n]->m_dynamicLoad)
+				break;
+		}
 
+		for (int i = 1; i < n; ++i)
+		{
+			if (!dCinematic[i]->m_directorToLoadAfter)
+			{
+				IStreamedCinematicManager* pTemp = dList[i];
+				dList[i] = dList[0];
+				dList[0] = pTemp;
+				break;
+			}
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("Cinematic in load [%d total]", dCinematic.Length()).GetBufPtr(), vOffset, TColor(useColor), DBGALIGN_LEFT);
+		for (int i = 1; i < n - 1; ++i)
+		{
+			for (int j = i + 1; j < n; ++j)
+			{
+				if (dList[j]->m_directorToLoadAfter == dList[i - 1])
+				{
+					IStreamedCinematicManager* pTemp = dList[i];
+					dList[i] = dList[j];
+					dList[j] = pTemp;
+					break;
+				}
+			}
+		}
+	}
+	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("Cinematic in load [%d total]", dCinematic.Length()).GetBufPtr(), vOffset, useColor, DBGALIGN_LEFT);
 
 	vOffset.y += vTextExtent.y;
 
@@ -6449,7 +6449,7 @@ void TConsoleDebugDisplayStreamCinematic::DrawDebugInfo(const TRectangle&, const
 	int nStreamBytes = 0; // The PC build leaves the streaming buffer readout disabled.
 	if (nStreamBytes)
 	{
-		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("Streaming buffer size: %d kb", nStreamBytes >> 10).GetBufPtr(), vOffset, TColor(TRGBA(1.0f, 0.5f, 0.8f, 0.5f)), DBGALIGN_LEFT);
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("Streaming buffer size: %d kb", nStreamBytes >> 10).GetBufPtr(), vOffset, TRGBA(1.0f, 0.5f, 0.8f, 0.5f), DBGALIGN_LEFT);
 
 		vOffset.y += vTextExtent.y;
 	}
@@ -6475,13 +6475,13 @@ void TConsoleDebugDisplayStreamCinematic::DrawDebugInfo(const TRectangle&, const
 			TString display("     [%s] (%d) (%3d kb)", pStatus, pCin->GetID(), (int)kbSize);
 
 			if (pCin->IsPlaying())
-				display.Append(TString(" \t <playing>    \t"));
+				display.Append(TString(" - <playing>    -"));
 			else if (status.dynamicLoading)
-				display.Append(TString(" \t => %6.2f    \t", 0.0));
+				display.Append(TString(" - => %6.2f    -", 0)); // the original passes an int 0 to %6.2f
 			else if (status.dynamicLoad && !status.inMemory)
-				display.Append(TString(" \t <unloaded>   \t"));
+				display.Append(TString(" - <unloaded>   -"));
 			else
-				display.Append(TString(" \t Resident     \t"));
+				display.Append(TString(" - Resident     -"));
 
 
 			display.Append(TString(" %s", pCin->m_strCinematicStream.GetBufPtr()));
@@ -6491,11 +6491,11 @@ void TConsoleDebugDisplayStreamCinematic::DrawDebugInfo(const TRectangle&, const
 
 
 			if (status.dynamicLoad)
-				color = TRGBA(1.0f, 0.5f, 0.8f, 0.5f);
+				color.Set(1.0f, 0.5f, 0.8f, 0.5f);
 
 			if (pCin->IsPlaying())
-				color = TRGBA(1.0f, 1.0f, 1.0f, 0.0f);
-			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *display, vOffset, TColor(color), DBGALIGN_LEFT);
+				color.Set(1.0f, 1.0f, 1.0f, 0.0f);
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *display, vOffset, color, DBGALIGN_LEFT);
 
 			vOffset.y += vTextExtent.y;
 
@@ -6507,37 +6507,37 @@ void TConsoleDebugDisplayStreamCinematic::DrawDebugInfo(const TRectangle&, const
 	{
 		vOffset.y += vTextExtent.y;
 
-		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("[CURRENT STATE of %s]", pCinPlaying->m_strCinematicStream.GetBufPtr()).GetBufPtr(), vOffset, TColor(TRGBA(1.0f, 1.0f, 1.0f, 0.0f)), DBGALIGN_LEFT);
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("[CURRENT STATE of %s]", pCinPlaying->m_strCinematicStream.GetBufPtr()).GetBufPtr(), vOffset, TRGBA(1.0f, 1.0f, 1.0f, 0.0f), DBGALIGN_LEFT);
 		vOffset.y += vTextExtent.y;
 		TStreamCinematicStatus status;
 		pCinPlaying->GetPlayInfo(status);
-		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("    Elapsed :%8.4f ", status.elapsed).GetBufPtr(), vOffset, TColor(useColor), DBGALIGN_LEFT);
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("    Frame: %d ", pCinPlaying->GetCurrentTick()).GetBufPtr(), vOffset, useColor, DBGALIGN_LEFT);
 		vOffset.y += vTextExtent.y;
-		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("    Length  :%8.4f", status.totalTime).GetBufPtr(), vOffset, TColor(useColor), DBGALIGN_LEFT);
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("    Elapsed :%8.4f ", status.elapsed).GetBufPtr(), vOffset, useColor, DBGALIGN_LEFT);
 		vOffset.y += vTextExtent.y;
-		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("    Object count : %d", status.nObject).GetBufPtr(), vOffset, TColor(useColor), DBGALIGN_LEFT);
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("    Length  :%8.4f", status.totalTime).GetBufPtr(), vOffset, useColor, DBGALIGN_LEFT);
 		vOffset.y += vTextExtent.y;
-		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("    Segment         : %d of %d", status.iSegment, status.nTotalSegment).GetBufPtr(), vOffset, TColor(useColor), DBGALIGN_LEFT);
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("    Object count : %d", status.nObject).GetBufPtr(), vOffset, useColor, DBGALIGN_LEFT);
 		vOffset.y += vTextExtent.y;
-		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("    Segment time    :%8.4f", status.elapsedInSegment).GetBufPtr(), vOffset, TColor(useColor), DBGALIGN_LEFT);
 		vOffset.y += vTextExtent.y;
-		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("    Segment objects : %d", status.nObjectsInSegment).GetBufPtr(), vOffset, TColor(useColor), DBGALIGN_LEFT);
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("    Segment         : %d of %d", status.iSegment + 1, status.nTotalSegment).GetBufPtr(), vOffset, useColor, DBGALIGN_LEFT);
 		vOffset.y += vTextExtent.y;
-
-		if (!status.dUnfoundObjects.IsEmpty())
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("    Segment time    :%8.4f", status.elapsedInSegment).GetBufPtr(), vOffset, useColor, DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("    Segment objects : %d", status.nObjectsInSegment).GetBufPtr(), vOffset, useColor, DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+		if (status.dUnfoundObjects.Length())
 		{
-			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("     %d unfound objects:", status.dUnfoundObjects.Length()).GetBufPtr(), vOffset, TColor(useColor), DBGALIGN_LEFT);
 			vOffset.y += vTextExtent.y;
-
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("     %d unfound objects:", status.dUnfoundObjects.Length()).GetBufPtr(), vOffset, useColor, DBGALIGN_LEFT);
+			vOffset.y += vTextExtent.y;
 			for (int i = 0; i < status.dUnfoundObjects.Length(); ++i)
 			{
-				IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("      %s", status.dUnfoundObjects[i].ToCharPtr()).GetBufPtr(), vOffset, TColor(useColor), DBGALIGN_LEFT);
+				IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("      %s", status.dUnfoundObjects[i].ToCharPtr()).GetBufPtr(), vOffset, useColor, DBGALIGN_LEFT);
 				vOffset.y += vTextExtent.y;
 			}
 		}
-
 	}
-
 }
 
 
@@ -7894,7 +7894,7 @@ const char* TConsoleDebugDisplayAnimatedCamera::QuadrantToRomanNumeral(int quadr
 
 
 
-void TConsoleDebugDisplayAnimatedCamera::DrawDebugInfo(const TRectangle& rect, const TVector2& vTextExtent) // STUB: SHH 0x1017ff50 // Needs the inline GetSharedState definition and PC camera-vector expansion.
+void TConsoleDebugDisplayAnimatedCamera::DrawDebugInfo(const TRectangle& rect, const TVector2& vTextExtent) // FUNCTION: SHH 0x1017ff50
 {
 	TRGBA useColor(1.0f, 1.0f, 1.0f, 1.0f);
 
@@ -7980,11 +7980,11 @@ void TConsoleDebugDisplayAnimatedCamera::DrawDebugInfo(const TRectangle& rect, c
 
 				switch (Attemp.m_result)
 				{
-				case ANIMCAM_RESULT_COLLIDED: resultStr = "Rejected    "; lineColor = TRGBA(1.0f, 1.0f, 0.75f, 0.75f); break;
-				case ANIMCAM_RESULT_PLAYING: resultStr = "Accepted    "; lineColor = TRGBA(1.0f, 0.75f, 1.0f, 0.75f); break;
-				case ANIMCAM_RESULT_NOTATTEMPTED: resultStr = "Not analyzed"; lineColor = TRGBA(1.0f, 0.75f, 0.75f, 0.75f); break;
-				case ANIMCAM_RESULT_OUTOFRANGE: resultStr = "OUT OF RANGE"; lineColor = TRGBA(1.0f, 1.0f, 0.0f, 0.0f); break;
-				default: resultStr = "???"; lineColor = TRGBA(1.0f, 1.0f, 0.0f, 0.0f); break;
+				case ANIMCAM_RESULT_COLLIDED: resultStr = "Rejected    "; lineColor.Set(1.0f, 1.0f, 0.75f, 0.75f); break;
+				case ANIMCAM_RESULT_PLAYING: resultStr = "Accepted    "; lineColor.Set(1.0f, 0.75f, 1.0f, 0.75f); break;
+				case ANIMCAM_RESULT_NOTATTEMPTED: resultStr = "Not analyzed"; lineColor.Set(1.0f, 0.75f, 0.75f, 0.75f); break;
+				case ANIMCAM_RESULT_OUTOFRANGE: resultStr = "OUT OF RANGE"; lineColor.Set(1.0f, 1.0f, 0.0f, 0.0f); break;
+				default: resultStr = "???"; lineColor.Set(1.0f, 1.0f, 0.0f, 0.0f); break;
 				}
 
 				switch (Attemp.m_interpType)

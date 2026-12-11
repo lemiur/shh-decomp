@@ -217,28 +217,56 @@ void TRndTextureProcedure_Damage::ClearSplats() // FUNCTION: SHH 0x11078560
 
 
 
-void TRndTextureProcedure_Damage::ExecuteUpdate() // STUB: SHH 0x11078590 // The splat rendering and texture ownership paths need reconstruction.
+void TRndTextureProcedure_Damage::ExecuteUpdate() // FUNCTION: SHH 0x11078590
 {
 
+	TSList<SplatState>& splatData = m_SplatData;
 
 
 
 
+	if (m_NumOfSplatsRendered == 0)
+	{
 
+		if (m_pResultRenderTarget)
+		{
+			TRndDynamicTextureManager::ReleaseTexture(m_pResultRenderTarget);
+		}
 
 
+		m_pResultRenderTarget = m_pOriginalDestinationTexture;
+		m_pProcedureOutputData->SetTexture(m_pResultRenderTarget);
+	}
 
 
+	if (m_NumOfSplatsRendered < splatData.Length())
+	{
 
+		TSList<SplatState>::iterator iter = splatData.begin();
+		for (unsigned int i = 0; i < m_NumOfSplatsRendered; ++i)
+			++iter;
 
 
+		for (; iter != splatData.end(); ++iter)
+		{
 
+			const SplatState& splat = *iter;
 
 
 
+			TRndDynamicTexture* pResultTexture = TRndDynamicTextureManager::AcquireTextureExclusive(RND_PROCTEXTURE_FORMAT_8BITINTEGER_512x512, m_pResultRenderTarget);
 
 
+			if (splat.DoGeometricSplat)
+			{
 
+				TRndTextureOperator_RenderImmToTexture::RenderImmToTextureBlitInfo blitInfo;
+				blitInfo.PtrCamera = splat.PtrCamera;
+				blitInfo.PtrImmGeometry = splat.PtrImmGeometry;
+				blitInfo.PtrDiffuseTexture = m_ppSplatTexturePalette[GetSplatTextureIndex(splat.SplatTextureIndex)];
+				blitInfo.PtrSourceTexture = m_pResultRenderTarget;
+				blitInfo.PtrResultTexture = pResultTexture;
+				blitInfo.BlendAmount = splat.BlendAmount;
 
 
 
@@ -246,106 +274,78 @@ void TRndTextureProcedure_Damage::ExecuteUpdate() // STUB: SHH 0x11078590 // The
 
 
 
+				if (m_BlitMethod == ALPHA_DAMAGE_METHOD)
+				{
 
 
+					if (blitInfo.PtrSourceTexture == m_pOriginalDestinationTexture)
+					{
+						blitInfo.PtrSourceTexture->SetMaskChannel(m_OriginalDestinationTextureChannel);
+					}
 
 
+					blitInfo.AlphaMaskBlit = true;
+					blitInfo.SourceReadMask = blitInfo.PtrSourceTexture->GetMaskChannel();
+					blitInfo.ResultRenderWriteMask = blitInfo.PtrResultTexture->GetMaskChannel();
 
 
+					MemCpy(blitInfo.DiffuseReadMask, splat.DiffuseMask, sizeof(blitInfo.DiffuseReadMask));
+				}
 
 
+				m_RenderImmToTextureOperator.SetupBlit(blitInfo);
+				m_RenderImmToTextureOperator.Execute();
+			}
 
 
+			else
+			{
 
+				TRndTextureOperator_BlendBlit::BlitInfo blitInfo;
+				blitInfo.PtrSrcReadTexture = m_ppSplatTexturePalette[GetSplatTextureIndex(splat.SplatTextureIndex)];
+				blitInfo.PtrDestReadTexture = m_pResultRenderTarget;
+				blitInfo.PtrResultRenderTarget = pResultTexture;
+				blitInfo.Source = splat.Source;
+				blitInfo.Destination = splat.Destination;
+				blitInfo.BlendAmount = splat.BlendAmount;
+				blitInfo.TextureFormat = RND_PROCTEXTURE_FORMAT_8BITINTEGER_512x512;
 
 
+				if (m_BlitMethod == ALPHA_DAMAGE_METHOD)
+				{
 
 
+					if (blitInfo.PtrDestReadTexture == m_pOriginalDestinationTexture)
+					{
+						blitInfo.PtrDestReadTexture->SetMaskChannel(m_OriginalDestinationTextureChannel);
+					}
 
 
+					TRndDynamicTextureMaskChannel channel = (TRndDynamicTextureMaskChannel)(splat.SplatTextureIndex % RND_PROCTEXTUREMASKCHANNEL_NUMTYPES);
+					blitInfo.PtrSrcReadTexture->SetMaskChannel(channel);
 
 
+					blitInfo.AlphaMaskBlit = true;
+					blitInfo.SourceReadMask = blitInfo.PtrSrcReadTexture->GetMaskChannel();
+					blitInfo.DestinationReadMask = blitInfo.PtrDestReadTexture->GetMaskChannel();
+					blitInfo.ResultRenderWriteMask = blitInfo.PtrResultRenderTarget->GetMaskChannel();
+				}
 
 
+				m_BlendBlitOperator.SetupBlit(blitInfo);
+				m_BlendBlitOperator.Execute();
+			}
 
 
+			TRndDynamicTextureManager::ReleaseTexture(m_pResultRenderTarget);
 
 
+			m_pResultRenderTarget = pResultTexture;
+		}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		m_NumOfSplatsRendered = splatData.Length();
+	}
 
 }
 
