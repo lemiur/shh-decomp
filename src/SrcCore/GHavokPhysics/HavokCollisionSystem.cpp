@@ -414,9 +414,9 @@ unsigned int physics::TObjectInterface::AddPhantom(TPhantom* phantom) // FUNCTIO
 	TPhysicsManager::Instance()->NotifyEntityAdded(this);
 	return index;
 }
-void physics::TObjectInterface::PreStepSimulation(float invElapsed) // STUB: SHH 0x10f7ac60 // The character proxy transform temporaries differ.
+void physics::TObjectInterface::PreStepSimulation(float invElapsed) // FUNCTION: SHH 0x10f7ac60
 {
-	m_desiredVelocity = m_parent->GetVelocity() + m_linearDelta * invElapsed;
+	m_desiredVelocity = m_parent->m_velocity + m_linearDelta * invElapsed;
 }
 
 void physics::TObjectInterface::PostStepSimulation(float elapsed) // FUNCTION: SHH 0x10f7acd0
