@@ -6,7 +6,7 @@
 #include "../platform_specific/dx9/RndIMM_DX9.h"
 #include "../system/RndMemory.h"
 
-struct TColor;
+struct TColor; struct TRndColor; struct TRndImmPByte;
 struct TRndImmMaterial;
 struct TRndImmBankPool;
 struct TRndImmHandleCoordinator;
@@ -49,7 +49,7 @@ struct TRndImmStreamAPI : public TRndImmPlatformStream
 	void SetColor(unsigned int r, unsigned int g, unsigned int b, unsigned int a);
 	void Next();
 	void BreakStrip();
-	void NextAndBreakStrip(); void SetData(void* pData); void SetAttribute(TRndVtxAttributeUsage usage, const TVector& value, unsigned int index = 0); void SetPointSprite(const TVectorP& pos, const TColor& color, float size);
+	void NextAndBreakStrip(); void SetData(void* pData); void SetAttribute(TRndVtxAttributeUsage usage, const TVector& value, unsigned int index = 0); void SetAttribute(TRndVtxAttributeUsage usage, const TVector2& attribute, unsigned int ordinal); void SetAttribute(TRndVtxAttributeUsage usage, const TRndImmPByte& attribute, unsigned int ordinal); void SetAttribute(TRndVtxAttributeUsage usage, const TRndColor& attribute, unsigned int ordinal); void SetAttribute(TRndVtxAttributeUsage usage, const TColor& attribute, unsigned int ordinal); void SetPointSprite(const TVectorP& pos, const TColor& color, float size);
 protected:
 	TRndImmStreamFormat m_format;
 	unsigned int m_numVertsAllocated;
@@ -134,7 +134,7 @@ public:
 	void SetVertexFormat(const TRndVtxFormat* pFormat);
 	unsigned int GetPrimType() { return m_primType; } TResource<TRndMaterial>& GetMaterial() { return m_pMaterial; } bool SetMaterial(TResource<TRndMaterial> material) { SetMaterial(material, 0); return true; } bool SetMaterial(TRndTexture* pTexture, const unsigned int materialType, TRndFinalBlendType blendMode, TRndAlphaTestType alphaTestType, float alphaTestThreshold); bool SetMaterial(TResource<TRndTexture> pTexture, const unsigned int materialType, TRndFinalBlendType blendMode, TRndAlphaTestType alphaTestType, float alphaTestThreshold) { bool bRet; TRndImmMaterial* pImmMaterial = CreateMaterial(pTexture.GetPtr(), materialType, blendMode, alphaTestType, alphaTestThreshold); if (pImmMaterial) { SetMaterial(TResource<TRndMaterial>::Null, pImmMaterial); bRet = true; } else bRet = false; return bRet; }
 	TRndImmStream& GetStream(eIMMStream streamID) { return m_dataStream[m_renderBufferIndex][streamID]; } // rndimm.h:372
-	void AddToRenderList(int renderList, int sortGroup); TResource<TRndTexture> GetLightmap() const { return m_pLightmap; }
+	void AddToRenderList(int renderList, int sortGroup); TResource<TRndTexture> GetLightmap() const { return m_pLightmap; } void SetLightmap(const TResource<TRndTexture>& pLightmap) { m_pLightmap = pLightmap; }
 };
 
 inline bool TRndImmGeometry::IsLightAsStatic()

@@ -1775,143 +1775,143 @@ bool TRndDecalAgent::CalculateDecalVertexData(TRndDecalInterface::TDecal& decal)
 
 
 
-TRndImmGeometry* TRndDecalAgent::CreateImmGeometry(TRndDecalInterface::DecalDataSet& decalDataSet, TResource<TRndMaterial>) // STUB: SHH 0x11108b20 // Requires the missing shared SetAttribute overloads for packed colors, UVs, and normals.
+TRndImmGeometry* TRndDecalAgent::CreateImmGeometry(TRndDecalInterface::DecalDataSet& decalDataSet, TResource<TRndMaterial> rndMaterial) // FUNCTION: SHH 0x11108b20
 {
+	if (decalDataSet.m_TriangleCount == 0)
+		return 0;
+
+
+
+	if (s_VertexScratchPool.GetVertexCount() == 0)
+		return 0;
+
+
+	const TRndVtxFormat* pVertexFormat = rndMaterial->GetVtxFormatStatic();
+	if (decalDataSet.m_pLightmap.IsResourceValid())
+		pVertexFormat = rndMaterial->GetVtxFormatStaticLightmapped();
+
+
+
+	bool bSendNorms = pVertexFormat->GetByteOffsetForUsage(RND_VTXATTRIBUTEUSAGE_NORMAL, 0, 0) != DecalWorkData::VertexDataSource::invalidOffset;
+	bool bSendBiNrm = pVertexFormat->GetByteOffsetForUsage(RND_VTXATTRIBUTEUSAGE_BINORMAL, 0, 0) != DecalWorkData::VertexDataSource::invalidOffset;
+	bool bSendTangt = pVertexFormat->GetByteOffsetForUsage(RND_VTXATTRIBUTEUSAGE_TANGENT, 0, 0) != DecalWorkData::VertexDataSource::invalidOffset;
+	bool bSendUVs = pVertexFormat->GetByteOffsetForUsage(RND_VTXATTRIBUTEUSAGE_TEXCOORD, 0, 0) != DecalWorkData::VertexDataSource::invalidOffset;
+	bool bSendColor = pVertexFormat->GetByteOffsetForUsage(RND_VTXATTRIBUTEUSAGE_COLOR, 0, 0) != DecalWorkData::VertexDataSource::invalidOffset;
+
+	bool bSendAmbNorms = false; bool bSendAmbColor = false; bool bSendLightmapUV = false;
+	unsigned int lightmapOrdinal = 0;
+	if (decalDataSet.m_pLightmap.IsResourceValid())
+	{
+
+		bSendLightmapUV = pVertexFormat->GetByteOffsetForUsageLastOrdinal(RND_VTXATTRIBUTEUSAGE_TEXCOORD, lightmapOrdinal, 0) != DecalWorkData::VertexDataSource::invalidOffset;
+	}
+	else
+	{
+
+		bSendAmbNorms = pVertexFormat->GetByteOffsetForUsage(RND_VTXATTRIBUTEUSAGE_NORMAL, 0, 1) != DecalWorkData::VertexDataSource::invalidOffset;
+		bSendAmbColor = pVertexFormat->GetByteOffsetForUsage(RND_VTXATTRIBUTEUSAGE_COLOR, 0, 1) != DecalWorkData::VertexDataSource::invalidOffset;
+	}
+
+
+
+
+	TRndImmGeometry* immGeometry = TRndImmGeometry::Create(0x180, decalDataSet.m_TriangleCount * 3, 0, 3, static_cast<eRndCoordSystem>(0));
+
+	if (immGeometry)
+	{
+
+		immGeometry->SetWorldMtx(&TMatrix4::IDENTITY);
+		immGeometry->SetMaterial(rndMaterial);
+		immGeometry->SetVertexFormat(pVertexFormat);
+		immGeometry->AddStateFlag(0x1000000, 0);
+
+		immGeometry->AddAndRemoveStateFlag(0x8000, 0x14000, 0);
+
+		TBoundSphere boundSphere(decalDataSet.m_boundingBox.GetCenter(), decalDataSet.m_boundingBox.GetRadius());
+		immGeometry->SetBound(boundSphere);
+
+		if (decalDataSet.m_pLightmap.IsResourceValid())
+		{
+			immGeometry->SetLightmappedSortFlag();
+			immGeometry->SetLightmap(decalDataSet.m_pLightmap);
+		}
+
+
+		DecalVertexPool::Vertex* vertexData = s_VertexScratchPool.GetVertices();
+		TRndImmStream& s = immGeometry->GetStream(IMMSTREAM_VERTEX);
+		if (s.Lock(0, -1))
+		{
+
+
+
+
+			int vertexCount = 0;
+			int vertexIndex = 0;
+
+
+
+
+			TRndColor color;
+			color.r = color.g = color.b = 0.0f;
+			bool success = true;
+			while (vertexCount < decalDataSet.m_TriangleCount * 3)
+			{
+				if (vertexIndex >= s_VertexScratchPool.GetVertexCount())
+				{
+					success = false;
+					break;
+				}
+
+				if (vertexData[vertexIndex].m_ownerDecalSet != decalDataSet.m_SetIndex)
+				{
+					vertexIndex++;
+					continue;
+				}
+
+				s.SetAttribute(RND_VTXATTRIBUTEUSAGE_POSITION, vertexData[vertexIndex].m_position, 0);
+
+
+				color.a = vertexData[vertexIndex].m_alpha / 255.0f;
+
+				if (bSendColor)
+					s.SetAttribute(RND_VTXATTRIBUTEUSAGE_COLOR, color, 0);
+				if (bSendUVs)
+					s.SetAttribute(RND_VTXATTRIBUTEUSAGE_TEXCOORD, TVector2(vertexData[vertexIndex].m_u / 255.0f, vertexData[vertexIndex].m_v / 255.0f), 0);
+
+				if (bSendNorms)
+					s.SetAttribute(RND_VTXATTRIBUTEUSAGE_NORMAL, TRndImmPByte(vertexData[vertexIndex].m_normal), 0);
+				if (bSendBiNrm)
+					s.SetAttribute(RND_VTXATTRIBUTEUSAGE_BINORMAL, TRndImmPByte(vertexData[vertexIndex].m_binormal), 0);
+
+				if (bSendTangt)
+					s.SetAttribute(RND_VTXATTRIBUTEUSAGE_TANGENT, TRndImmPByte(vertexData[vertexIndex].m_tangent), 0);
+
+				if (!decalDataSet.m_pLightmap.IsResourceValid())
+				{
+					if (bSendAmbNorms)
+						s.SetAttribute(RND_VTXATTRIBUTEUSAGE_NORMAL, reinterpret_cast<TRndImmPByte&>(vertexData[vertexIndex].vertexLightmap.m_ambientVector), 1);
+					if (bSendAmbColor)
+						s.SetAttribute(RND_VTXATTRIBUTEUSAGE_COLOR, reinterpret_cast<TColor&>(vertexData[vertexIndex].vertexLightmap.m_ambientColor), 1);
+				}
+				else
+				{
+					if (bSendLightmapUV)
+						s.SetAttribute(RND_VTXATTRIBUTEUSAGE_TEXCOORD, TVector2(vertexData[vertexIndex].textureLightmap.m_lu, vertexData[vertexIndex].textureLightmap.m_lv), lightmapOrdinal);
+				}
+
+				s.Next();
+				vertexIndex++;
+				vertexCount++;
+			}
+			s.Unlock();
+
+			if (success)
+				return immGeometry;
+		}
+
+		immGeometry->MarkForDeletion();
+	}
 	return 0;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 
@@ -1924,4 +1924,4 @@ TRndImmGeometry* TRndDecalAgent::CreateImmGeometry(TRndDecalInterface::DecalData
 // STUB: SHH 0x1110b5a0 ?SetHasBeenProcessed@TDecal@TRndDecalInterface@@QAEXXZ // Requires the assertion at line 193 of the shared decal-interface header.
 
 
-// STUB: SHH 0x1110be20 ?SetAttribute@TRndImmStreamAPI@@QAEXW4TRndVtxAttributeUsage@@ABUTRndColor@@I@Z // Requires the shared immediate-stream color overload and the decal geometry writer.
+
