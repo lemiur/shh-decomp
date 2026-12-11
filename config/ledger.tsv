@@ -23977,6 +23977,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x106972e0	src/SrcCore/GCore/AIMovement.cpp	?ConductMovement@TAIMovement@@IAE_NXZ	FUNCTION	MATCH	100.00	100.00	100.00	c72d511eb3af76eaeec0b1408ebe10a9bc2e532b	a25bd9aa1e396966
 0x10697660	src/SrcCore/GCore/AIMovement.cpp	?UpdateMovementStatus@TAIMovement@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	e3becd87f281989e
 0x10697670	src/SrcCore/GCore/AIMovement.cpp	?CalculateStickInput_Standard@TAIMovement@@IAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	c72d511eb3af76eaeec0b1408ebe10a9bc2e532b	5c540318c07c15fd
+0x106977a0	src/SrcCore/GCore/AIMovement.cpp	?CalculateStickInput_Spline@TAIMovement@@IAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	0c8bbdeeb5c7b1891783c42324b5b5989c01fcd6	4fb280603fdf9c83
 0x106982b0	src/SrcCore/GCore/AIMovement.cpp	?ConductFacing@TAIMovement@@IAE_NXZ	FUNCTION	MATCH	100.00	100.00	100.00	c72d511eb3af76eaeec0b1408ebe10a9bc2e532b	804127fa3fa9b085
 0x106983d0	src/SrcCore/GCore/AIMovement.cpp	?FacePos@TAIMovement@@IAE_NABUTVector@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	ab0dbe5230faf50e
 0x10698410	src/SrcCore/GCore/AIMovement.cpp	?FaceDir@TAIMovement@@IAE_NABUTVector@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	670932aa223bf2dc
@@ -23984,6 +23985,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x106984b0	src/SrcCore/GCore/AIMovement.cpp	?FaceHintFacing@TAIMovement@@IAE_NI@Z	FUNCTION	MATCH	100.00	100.00	100.00	c72d511eb3af76eaeec0b1408ebe10a9bc2e532b	81b50b4c7a27d357
 0x10698580	src/SrcCore/GCore/AIMovement.cpp	?GetObjectPosition@TAIMovement@@IAE_NIAAUTVector@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	8dfee235e70ab012
 0x106985d0	src/SrcCore/GCore/AIMovement.cpp	?IsMoving@TAIMovement@@QAE_NXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	777793b116d7f540
+0x10698610	src/SrcCore/GCore/AIMovement.cpp	?GenerateSpline@TAIMovement@@IAEXXZ	STUB	DIFF	70.10	70.10	70.10	0c8bbdeeb5c7b1891783c42324b5b5989c01fcd6	0126c0625a4a7f82
 0x106994d0	src/SrcCore/GCore/AIMovement.cpp	?FaceUtils_IntersectFaceEdges@TAIMovement@@KA_NABUTVector@@0UTNMFaceLocater@@PAUTNMEdge@@AAU2@@Z	FUNCTION	MATCH	100.00	100.00	100.00	c72d511eb3af76eaeec0b1408ebe10a9bc2e532b	048eca054975a51d
 0x10699810	src/SrcCore/GCore/AIMovement.cpp	?GetSharedFace@TAIMovement@@IAE?AUTNMFaceLocater@@PAUTNM_PathNode@@0@Z	FUNCTION	MATCH	100.00	100.00	100.00	c72d511eb3af76eaeec0b1408ebe10a9bc2e532b	bd0c590668611ae8
 0x10699ae0	src/SrcCore/GCore/AIMovement.cpp	?SetupControllers@TAIMovement@@IAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	c72d511eb3af76eaeec0b1408ebe10a9bc2e532b	fb851b7bc63cb530
