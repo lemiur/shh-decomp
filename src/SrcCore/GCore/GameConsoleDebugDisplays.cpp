@@ -115,29 +115,29 @@ static TSoundPeakMeter m_PeakMeterData;
 #include "GObjects/CharScriptImplement.h"
 #include "GObjects/GCharGrappling.h"
 #include "../GScriptCore/Style.h"
+#include "../../Slayer/Tools/HavokTools/HavokSystem.h"
+#include "../../Slayer/Engine/eGraphics/system/RndMemory.h"
+#include "TGCoreInterface.h"
+#include "StdMem_util.h"
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+static inline const char* GetBudgetMemoryGroupName(TMemoryGroup group)
+{
+	switch (group)
+	{
+	case MEMORYGROUP_ENVIRONMENT_ART: return "<EnvironmentArt>";
+	case MEMORYGROUP_CHARACTER_ART: return "<CharacterArt>";
+	case MEMORYGROUP_SCRIPT_ANIMATION: return "<Script/Animation>";
+	case MEMORYGROUP_LEVEL_DESIGN: return "<LevelDesign>";
+	case MEMORYGROUP_CINEMATIC: return "<Cinematic>";
+	case MEMORYGROUP_FX_UI: return "<FX/UI>";
+	case MEMORYGROUP_AUDIO: return "<Audio>";
+	case MEMORYGROUP_PROGRAMMING: return "<Code>";
+	case MEMORYGROUP_RENDERER_SYSTEM: return "<RendererSystem>";
+	case MEMORYGROUP_FIXED_OVERHEAD: return "<FixedOverhead>";
+	case MEMORYGROUP_UNCATEGORIZED: return "<Uncategorized>";
+	default: return "?";
+	}
+}
 
 
 
@@ -7165,104 +7165,104 @@ void TConsoleDebugDisplayMemory::PostRender() // FUNCTION: SHH 0x1017ce60
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TConsoleDebugDisplayMemory::Report(void (*output)(const char*, bool, bool), int groupIndex) // FUNCTION: SHH 0x1017ce70
+{
+	MemReport Report;
+	Mem_GetAllocationStats(Report);
+	int i;
+	float fByteToMB = 1.0f / (1024.0f * 1024.0f);
+	float fMByte = 1024.0f * 1024.0f; // Unused in the original.
+	physics::TPhysicsMemoryStats physMemStats;
+	physics::GetFixedMemoryStats(physMemStats, false);
+	float pBudget[MEMORYGROUP_MAX];
+	TGCoreInterface::GetGCoreInterface()->QueryMemoryBudgets(pBudget, false, false);
+	char szDisplayBuffer[128];
+	unsigned int numRndHeaps = 0;
+	for (i = 0; i < numRndHeaps + MEMORYGROUP_MAX; i++)
+	{
+		bool error = false;
+		if (i < MEMORYGROUP_MAX)
+		{
+			unsigned int bytesInUse = Report.GroupStats[i].TotalBytes;
+			sprintf(szDisplayBuffer, "%-2s[%7.3f", (groupIndex == i) ? TString("%d", i).GetBufPtr() : "", bytesInUse * fByteToMB);
+			if (pBudget[i] != 0.0)
+			{
+				sprintf(szDisplayBuffer + StrLen(szDisplayBuffer), " / %5.1f", pBudget[i]);
+				if (pBudget[i] != 0.0 && bytesInUse * fByteToMB > pBudget[i])
+					error = true;
+			}
+			sprintf(szDisplayBuffer + StrLen(szDisplayBuffer), ", %2dk %s]", Report.GroupStats[i].TotalAllocs >> 10, GetBudgetMemoryGroupName((TMemoryGroup)i));
+			output(szDisplayBuffer, error, false);
+			if (groupIndex != i && groupIndex != -1)
+				continue;
+			for (int j = 0; j < Report.NumCategories; j++)
+			{
+				const TMemoryCategory* pCategory = Report.pCategory[j];
+				if (pCategory->current && pCategory->group == i)
+				{
+					sprintf(szDisplayBuffer, "    %6.3f (%3dk) %s", pCategory->current * fByteToMB, pCategory->countAllocs >> 10, pCategory->pDisplayName[0] ? pCategory->pDisplayName : pCategory->pName);
+					output(szDisplayBuffer, false, false);
+				}
+			}
+		}
+		else
+		{
+			int index = i - MEMORYGROUP_MAX;
+			TRndHeapDebugStats rndMemStats;
+			TRndHeap::GetHeapStats(index, rndMemStats);
+			sprintf(szDisplayBuffer, "%-2s[%7.3f", (groupIndex == i) ? TString("%d", i).GetBufPtr() : "", (rndMemStats.m_memBudget - rndMemStats.m_memRemaining + rndMemStats.m_memFailed) * fByteToMB);
+			sprintf(szDisplayBuffer + StrLen(szDisplayBuffer), " / %5.1f", rndMemStats.m_memBudget * fByteToMB);
+			if (rndMemStats.m_memFailed)
+				error = true;
+			sprintf(szDisplayBuffer + StrLen(szDisplayBuffer), ", <%s>]", rndMemStats.m_name);
+			output(szDisplayBuffer, error, true);
+			if (groupIndex != i && groupIndex != -1)
+				continue;
+			for (unsigned int k = 0; k < rndMemStats.m_numCategoryStats; k++)
+			{
+				sprintf(szDisplayBuffer, "    %6.3f (%3dk) %s", rndMemStats.m_categoryStats[k].m_allocSize * fByteToMB, rndMemStats.m_categoryStats[k].m_numAllocs >> 10, rndMemStats.m_categoryStats[k].m_pName);
+				output(szDisplayBuffer, false, true);
+			}
+		}
+	}
+	bool bSelected = (groupIndex == numRndHeaps + MEMORYGROUP_MAX);
+	sprintf(szDisplayBuffer, "%-2s[%7.3f of %7.3f <Havok Memory Pool>]", bSelected ? TString("%d", i).GetBufPtr() : "", (float)(physMemStats.nUsedBytes * fByteToMB), (float)(physMemStats.nFixedMemSizeBytes * fByteToMB));
+	output(szDisplayBuffer, false, false);
+	if (bSelected)
+	{
+		for (unsigned int j = 0; j < physMemStats.nNumCategories; j++)
+		{
+			sprintf(szDisplayBuffer, "    %6.3f %s", physMemStats.nBytesPerCat[j] * fByteToMB, physMemStats.aCategoryNames[j]);
+			output(szDisplayBuffer, false, false);
+		}
+	}
+	unsigned int newsOld = s_pGlobal->news;
+	unsigned int deletesOld = s_pGlobal->deletes;
+	Mem_QueryAllocations(&s_pGlobal->news, &s_pGlobal->deletes);
+	int nString;
+	IStandard->base.QueryStringAllocs(nString, true);
+	TAllocTrack* pAllocTrack = &s_pGlobal->m_dAlloc[s_pGlobal->m_alloc_queue];
+	s_pGlobal->m_alloc_queue = (s_pGlobal->m_alloc_queue + 1) % 32;
+	s_pGlobal->m_alloc_count++;
+	if (s_pGlobal->m_alloc_count > 32)
+		s_pGlobal->m_alloc_count = 32;
+	pAllocTrack->nString = nString;
+	pAllocTrack->nTotal = s_pGlobal->news - newsOld;
+	int allocCount;
+	int strCount;
+	strCount = allocCount = 0;
+	for (int k = 0; k < s_pGlobal->m_alloc_count; k++)
+	{
+		int index = s_pGlobal->m_alloc_queue + 31 - k; // The original computes the ring index but sums m_dAlloc[k].
+		index %= 32;
+		strCount += s_pGlobal->m_dAlloc[k].nString;
+		allocCount += s_pGlobal->m_dAlloc[k].nTotal;
+	}
+	sprintf(szDisplayBuffer, "AllocPerFrame : %d", allocCount / s_pGlobal->m_alloc_count);
+	output(szDisplayBuffer, false, false);
+	sprintf(szDisplayBuffer, "StringPerFrame: %d", strCount / s_pGlobal->m_alloc_count);
+	output(szDisplayBuffer, false, false);
+}
 void TConsoleDebugDisplayMemory::ReportLog(const char* pBuffer, bool flagerror, bool rsxMemory) // FUNCTION: SHH 0x1017d9c0
 {
 	TColor okCol = rsxMemory ? TColor(255, 255, 255, 0) : TColor(255, 255, 255, 255);
@@ -11332,7 +11332,7 @@ void TConsoleDebugDisplayMemory::Show() // FUNCTION: SHH 0x1017ce10
 	int nString;
 	IStandard->base.QueryStringAllocs(nString, true);
 }
-// STUB: SHH 0x1017ce70 ?Report@TConsoleDebugDisplayMemory@@SAXP6AXPBD_N1@ZH@Z // Needs the MemReport and Mem_GetAllocationStats declarations from StdMemory.cpp.
+
 
 
 

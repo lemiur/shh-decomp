@@ -77,5 +77,20 @@ namespace StdSystemMemTracker
 short Mem_GetRefinementCategory();
 void Mem_SetRefinementCategory(short category);
 extern unsigned int g_memoryPeakAllocation_Physical;
+struct MemReport
+{
+	struct MemGroupStats
+	{
+		int TotalAllocs;
+		int TotalBytes;
+	};
+	const TMemoryCategory* pCategory[256];
+	MemGroupStats GroupStats[MEMORYGROUP_MAX];
+	int NumCategories;
+	int TotalAllocations;
+	int DebugBytesPerAlloc;
+	unsigned int TotalHeapInUse;
+};
+void Mem_GetAllocationStats(MemReport& ReportInfo);
 
 #endif

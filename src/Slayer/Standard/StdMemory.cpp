@@ -1018,20 +1018,20 @@ void Mem_LogSequenceGroup(int seqNumber) // FUNCTION: SHH 0x100fe570
 
 }
 
-struct MemReport
-{
-	struct MemGroupStats
-	{
-		int TotalAllocs;
-		int TotalBytes;
-	};
-	const TMemoryCategory* pCategory[256];
-	MemGroupStats GroupStats[MEMORYGROUP_MAX];
-	int NumCategories;
-	int TotalAllocations;
-	int DebugBytesPerAlloc;
-	unsigned int TotalHeapInUse;
-};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
