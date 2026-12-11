@@ -381,64 +381,64 @@ void TRndDebug::DrawSpotVertexLight(const TRndVertexLight* pRndVertexLight, floa
 
 }
 
-void TRndDebug::DrawOmniVertexLight(const TRndVertexLight* pRndVertexLight) // STUB: SHH 0x1102afb0 // The omnidirectional light geometry and PC vertex-light layout are incomplete.
+void TRndDebug::DrawOmniVertexLight(const TRndVertexLight* pRndVertexLight) // FUNCTION: SHH 0x1102afb0
 {
+	TArray<TVector> dPoint;
+	const TVector& vPosition = const_cast<TRndVertexLight*>(pRndVertexLight)->GetPosition();
+	float fRadius = pRndVertexLight->GetFarClip();
+
+
+	dPoint.Add(TVector(fRadius, 0.0f, 0.0f) + vPosition);
 
 
 
 
+	float fTwoPi = 6.2831855f;
 
 
+	float fStep = fTwoPi / 32.0;
 
 
+	for (float fAngle = 0.0f; fAngle < fTwoPi; fAngle += fStep)
+	{
 
 
+		dPoint.Add(TVector(MCos(fAngle) * fRadius, 0.0f, MSin(fAngle) * fRadius) + vPosition);
 
 
+		dPoint.Add(TVector(MCos(fAngle) * fRadius, 0.0f, MSin(fAngle) * fRadius) + vPosition);
+	}
+	dPoint.Add(TVector(fRadius, 0.0f, 0.0f) + vPosition);
 
 
+	dPoint.Add(TVector(fRadius, 0.0f, 0.0f) + vPosition);
 
 
+	for (float fAngle = 0.0f; fAngle < fTwoPi; fAngle += fStep)
+	{
 
 
+		dPoint.Add(TVector(MCos(fAngle) * fRadius, MSin(fAngle) * fRadius, 0.0f) + vPosition);
 
 
+		dPoint.Add(TVector(MCos(fAngle) * fRadius, MSin(fAngle) * fRadius, 0.0f) + vPosition);
+	}
+	dPoint.Add(TVector(fRadius, 0.0f, 0.0f) + vPosition);
 
 
+	dPoint.Add(TVector(0.0f, fRadius, 0.0f) + vPosition);
 
 
+	for (float fAngle = 0.0f; fAngle < fTwoPi; fAngle += fStep)
+	{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		dPoint.Add(TVector(0.0f, MCos(fAngle) * fRadius, MSin(fAngle) * fRadius) + vPosition);
+		dPoint.Add(TVector(0.0f, MCos(fAngle) * fRadius, MSin(fAngle) * fRadius) + vPosition);
+	}
+	dPoint.Add(TVector(0.0f, fRadius, 0.0f) + vPosition);
+	const TRndColor& color = pRndVertexLight->m_color[0];
+	TRGBA rgbaColor(1.0f, color.r, color.g, color.b);
+	TRnd3DPrim::List(dPoint, CONTEXTPRIM_LINELIST, rgbaColor, 1.0f, false, -1);
 }
 
 
