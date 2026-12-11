@@ -127,7 +127,7 @@ void TCamComAlignedMelee::InterpRelOffsets() // FUNCTION: SHH 0x10cf89c0
 }
 
 
-void TCamComAlignedMelee::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // STUB: SHH 0x10cf8e00 // Register allocation diverges at the locked-target check.
+void TCamComAlignedMelee::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x10cf8e00 // MATCH-PENDING: R17, one code-free statement (line 139) at X360 _d lines 139-142 (no code there; owner ruling 2026-12-11)
 {
 	if (m_pOwner && !m_pOwner->m_bTriggered)
 		return;
@@ -136,7 +136,7 @@ void TCamComAlignedMelee::ModifyCameraData(TCamData& modified, TControlInput& in
 	if (pPlayer)
 	{
 		InterpRelOffsets();
-
+		if (0) {}
 		IObject* pTargetObject = 0;
 		if (m_lockedTargetID && (pTargetObject = TGO::GetObject(m_lockedTargetID, false)) != 0)
 		{
