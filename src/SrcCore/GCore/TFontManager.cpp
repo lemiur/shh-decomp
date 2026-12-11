@@ -354,7 +354,7 @@ bool TFont::ParseSpecialFormatting(TFontRenderParams& params, const unsigned sho
 	return true;
 }
 
-void TFont::RenderString(TFontRenderParams& params) const // STUB: SHH 0x107e3520 // all equal; the first vertex group's reservation block (Begin, SetMaterial, SetWorldMtx locals) matches, but ours reserves 16 bytes between the first and second SetUV temps where retail reserves 8
+void TFont::RenderString(TFontRenderParams& params) const // FUNCTION: SHH 0x107e3520 // MATCH-PENDING: R17, three code-free statements (line 366) at X360 _d line 366 (no code there; owner ruling 2026-12-11)
 {
 	TScopeTimer st_TFontRenderString(__FILE__, __LINE__, "TFontRenderString");
 	enum { TEXTURED_TRIANGLE_STRIP = 0x41, POSITION_COLOR_UV = 3 };
@@ -363,7 +363,7 @@ void TFont::RenderString(TFontRenderParams& params) const // STUB: SHH 0x107e352
 	float xPosition, yPosition, charWidth, charHeight;
 	int totalVerts = GetStringLength(params.pUnicodeString, false, false) * 4;
 	TFontCharacter* pCharacter = 0;
-
+	if (0) {} if (0) {} if (0) {}
 	if (totalVerts <= 0)
 		return;
 
