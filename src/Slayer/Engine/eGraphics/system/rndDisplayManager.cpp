@@ -3,7 +3,7 @@
 #include "../platform_specific/dx9/RndShaderLib_DX9.h"
 #include "../material/RndTexture.h"
 #include "../material/RndDynamicTexture.h"
-#include "RndCameraState.h"
+#include "RndCameraState.hpp"
 #include "../../../Standard/StdAssert.h"
 #include "../../../Standard/StdMem_Track.h"
 #include "../Scene/RndShadowMapAgent.h"
@@ -484,7 +484,7 @@ void TRndDisplayManager::GenerateDepthContrastMask() // FUNCTION: SHH 0x1114d020
 
 
 }
-bool TRndDisplayManager::BeginRendering() // STUB: SHH 0x1114d030 // The render target and clear calls need the original framebuffer temporary lifetimes and inline boundaries.
+bool TRndDisplayManager::BeginRendering() // STUB: SHH 0x1114d030 // 577/583: code exact; frame 0xec vs 0xf4, retail allocates the depth framebuffer below the assert TErrorString with 8 more bytes between
 {
 	ASSERTMSG(TRndDeviceManager::IsReadyForRendering()==TRUE, "Cannot begin rendering outside of BeginFrame!");
 	s_bIsRendering = true;
@@ -500,7 +500,7 @@ bool TRndDisplayManager::BeginRendering() // STUB: SHH 0x1114d030 // The render 
 	TRndDriver::ClearFrameBuffer(1, TColor::White(), 1.0f, 0);
 
 	TRndCameraState::SetRenderTarget(TRndFrameBuffer(m_pBackBufferRenderTarget), true);
-	TRndCameraState::SetViewport(TRectangle(0.0f, 0.0f, m_pBackBufferRenderTarget->Width(), m_pBackBufferRenderTarget->Height()), false, 0.0f, 1.0f);
+	TRndCameraState::SetViewport(TRectangle(0.0f, 0.0f, GetBackBufferRenderTarget()->Width(), GetBackBufferRenderTarget()->Height()), false, 0.0f, 1.0f);
 
 	TRndDriver::ClearFrameBuffer(0x31, TColor(255, m_ClearColor.r, m_ClearColor.g, m_ClearColor.b), 1.0f, 0);
 	return true;

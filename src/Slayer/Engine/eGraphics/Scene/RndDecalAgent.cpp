@@ -655,7 +655,7 @@ void TRndDecalAgent::Execute() // STUB: SHH 0x11102c30 // The tint call requires
 }
 
 
-static TResource<TRndTexture> GetGeometryLightmap(TRndGeometry* pRenderable) // FUNCTION: SHH 0x11104ad0 static GetGeometryLightmap
+static inline TResource<TRndTexture> GetGeometryLightmap(TRndGeometry* pRenderable) // FUNCTION: SHH 0x11104ad0 static GetGeometryLightmap
 {
 	if (!pRenderable->GetLightmappedSortFlag())
 	{
@@ -929,23 +929,23 @@ void CalculateTangentAndBinormal(const TRndDecalInterface::TDecal& decal, WorkFa
 
 
 
-TRndDecalInterface::DecalDataSet* DetermineDecalSet(TRndGeometry* geometry, TRndDecalInterface::TDecal& decal) // STUB: SHH 0x11104a40 // The map extent includes the separate file-static GetGeometryLightmap.
+TRndDecalInterface::DecalDataSet* DetermineDecalSet(TRndGeometry* geometry, TRndDecalInterface::TDecal& decal) // FUNCTION: SHH 0x11104a40
 {
-	TResource<TRndTexture> lightmap = GetGeometryLightmap(geometry);
-	TRndDecalInterface::DecalDataSet* pDecalSet = 0;
+	TResource<TRndTexture> pLightmapTexture = GetGeometryLightmap(geometry);
+	TRndDecalInterface::DecalDataSet* pDecalDataSet = 0;
 	for (unsigned int i = 0; i < decal.GetDecalDataSetCount(); ++i)
 	{
-		if (decal.m_decalDataSets[i].m_pLightmap == lightmap)
+		if (decal.m_decalDataSets[i].m_pLightmap == pLightmapTexture)
 		{
 			return &decal.m_decalDataSets[i];
 		}
 	}
-	pDecalSet = decal.GetNewDecalDataSet();
-	if (pDecalSet)
+	pDecalDataSet = decal.GetNewDecalDataSet();
+	if (pDecalDataSet)
 	{
-		pDecalSet->m_pLightmap = lightmap;
+		pDecalDataSet->m_pLightmap = pLightmapTexture;
 	}
-	return pDecalSet;
+	return pDecalDataSet;
 
 
 
