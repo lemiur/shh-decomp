@@ -163,7 +163,7 @@ struct TRndRenderable
 	virtual void VisualHint_SetDebugNoLight(bool l);
 	void VisualHint_SetDisableRadianceGrid(bool);
 	void VisualHint_SetDisableBlendShapeFade(bool disable);
-	void VisualHint_RemoveAll();
+	void VisualHint_RemoveAll() { RemoveVisualHintFromMaterial(TResource<TRndMaterial>::Null, RND_VISUALHINT_NUMTYPES); } // rndrenderable.h:516
 	void VisualHint_RemoveLights() { RemoveVisualHintFromMaterial(TResource<TRndMaterial>::Null, (eRndVisualHintType)1); RemoveVisualHintFromMaterial(TResource<TRndMaterial>::Null, (eRndVisualHintType)13); }
 	void VisualHint_RemoveTexture(const TResource<TRndMaterial>&);
 	virtual bool IsCurrentlyVisibleToCamera() const;
