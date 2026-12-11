@@ -70,55 +70,55 @@ void MemSet(void* pDst, int pData, unsigned int pLen) // FUNCTION: SHH 0x100fac8
 
 }
 
-void MemSet2(void* pDst, unsigned short sData, unsigned int numShorts) // STUB: SHH 0x100face0 // Open. Retail uses an x86 paired-short assembly loop, and the C++ body emits different code.
+void MemSet2(void* pDst, unsigned short sData, unsigned int numShorts) // FUNCTION: SHH 0x100face0 // MATCH-PENDING: R18, original inline __asm paired-short fill loop
 {
 	if (!numShorts)
 		return;
 
 	ASSERT(pDst);
+	if (!pDst)
+		return;
 
-	// The PC implementation writes paired shorts using an assembly loop.
+	unsigned int data = sData;
 	ASSERTMSG(pDst != NULL, "MemSet2 destination parm is NULL");
-	unsigned short* pShort = static_cast<unsigned short*>(pDst);
-	while (numShorts--)
-		*pShort++ = sData;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	// The PC implementation fills paired shorts with an assembly loop: one short first when the destination is
+	// not 4-byte aligned, then dwords, then the odd short left over.
+	__asm
+	{
+		push ecx
+		push eax
+		push edx
+		xor eax, eax
+		mov ecx, numShorts
+		mov eax, data
+		mov edx, eax
+		shl eax, 16
+		or eax, edx
+		mov edx, pDst
+		test edx, 2
+		jnz Aligned
+		mov [edx], ax
+		add edx, 2
+		dec ecx
+Aligned:
+		push ecx
+		shr ecx, 1
+		jz Tail
+FillLongs:
+		mov [edx], eax
+		add edx, 4
+		dec ecx
+		jnz FillLongs
+Tail:
+		pop ecx
+		test ecx, 1
+		jz Done
+		mov [edx], ax
+Done:
+		pop edx
+		pop eax
+		pop ecx
+	}
 
 
 
@@ -134,34 +134,34 @@ void MemSet2(void* pDst, unsigned short sData, unsigned int numShorts) // STUB: 
 
 
 
-void MemSet4(void* pDst, unsigned int data, unsigned int numLongs) // STUB: SHH 0x100fae00 // Open. Retail uses an x86 word-fill assembly loop, and the C++ body emits different code.
+void MemSet4(void* pDst, unsigned int data, unsigned int numLongs) // FUNCTION: SHH 0x100fae00 // MATCH-PENDING: R18, original inline __asm dword fill loop
 {
 	if (!numLongs)
 		return;
 
 	ASSERT(pDst);
+	if (!pDst)
+		return;
 
-	// The PC implementation writes words using an assembly loop.
 	ASSERTMSG(pDst != NULL, "MemSet4 destination parm is NULL");
-	unsigned int* pLong = static_cast<unsigned int*>(pDst);
-	while (numLongs--)
-		*pLong++ = data;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	// The PC implementation fills the dwords with an assembly loop.
+	__asm
+	{
+		push eax
+		push ecx
+		push edx
+		mov eax, data
+		mov ecx, numLongs
+		mov edx, pDst
+FillLongs:
+		mov [edx], eax
+		add edx, 4
+		dec ecx
+		jnz FillLongs
+		pop edx
+		pop ecx
+		pop eax
+	}
 
 
 

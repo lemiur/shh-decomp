@@ -430,7 +430,7 @@ void TAIAStarStorageNavMeshFace::ClearVisitedNodeFlags() // FUNCTION: SHH 0x105d
 
 
 
-unsigned int TAIAStarMapNavMeshFaceStraightPath::GetAStarNeighbor(TAI* pAI, TAIAStarNodeNavMeshFace* pNode, int iNeighbor, TAIAStarStorageNavMeshFace* pStorage) // STUB: SHH 0x105dc230 // Retail calls the static edge array constructor out of line and uses a smaller frame.
+unsigned int TAIAStarMapNavMeshFaceStraightPath::GetAStarNeighbor(TAI* pAI, TAIAStarNodeNavMeshFace* pNode, int iNeighbor, TAIAStarStorageNavMeshFace* pStorage) // FUNCTION: SHH 0x105dc230
 {
 	TNavMesh* pNavMesh = TNavMesh::GetInstance();
 	TNMFace* pFace = pNavMesh->GetFace(pNode->m_FaceNode);
@@ -480,7 +480,8 @@ unsigned int TAIAStarMapNavMeshFaceStraightPath::GetAStarNeighbor(TAI* pAI, TAIA
 
 		for (unsigned int i = 0; i < TNMFace::EDGE_COUNT; ++i)
 		{
-			TNMEdge* pEdge = pArea->GetEdge(pFace->GetEdgeIdx((unsigned char)i));
+			unsigned short nEdge = pFace->GetEdgeIdx((unsigned char)i);
+			TNMEdge* pEdge = pArea->GetEdge(nEdge);
 			if (pEdge && pEdge->GetAreaFace1().IsValid() && pEdge->GetAreaFace2().IsValid())
 			{
 				if (iFound == iNeighbor)
@@ -491,15 +492,14 @@ unsigned int TAIAStarMapNavMeshFaceStraightPath::GetAStarNeighbor(TAI* pAI, TAIA
 				++iFound;
 			}
 		}
-
 		ASSERT(iEdge < 3);
 
-		TNMEdge* pEdge = pArea->GetEdge(pFace->GetEdgeIdx((unsigned char)iEdge));
+		unsigned short nEdge = pFace->GetEdgeIdx((unsigned char)iEdge);
+		TNMEdge* pEdge = pArea->GetEdge(nEdge);
 		if (pEdge)
 		{
 			TNMFaceLocater prevFace;
 			TNMFaceLocater nextFace;
-
 
 
 			if (pEdge->GetAreaFace1() == pNode->m_FaceNode)
@@ -545,7 +545,7 @@ unsigned int TAIAStarMapNavMeshFaceStraightPath::GetAStarNeighbor(TAI* pAI, TAIA
 				TVector vPrevNormal = vPrevEdge0 % vPrevEdge1;
 				vPrevNormal.Normalize();
 
-				float fDot = vNextNormal ^ vPrevNormal;
+				float fDot = vPrevNormal ^ vNextNormal;
 				if (fDot <= 0.2f && fDot >= -0.2f)
 				{
 
@@ -570,7 +570,7 @@ unsigned int TAIAStarMapNavMeshFaceStraightPath::GetAStarNeighbor(TAI* pAI, TAIA
 
 			static TArray<unsigned short> dEdgesAtVert;
 
-			float fRadius = pAI->GetCharacter()->GetPrimaryBoundRadius() * 0.8f;
+			float fRadius = pAI->m_pCharacter->GetPrimaryBoundRadius() * 0.8f;
 
 
 
@@ -588,7 +588,7 @@ unsigned int TAIAStarMapNavMeshFaceStraightPath::GetAStarNeighbor(TAI* pAI, TAIA
 				{
 					for (unsigned int j = 0; j < (unsigned int)dEdgesAtVert.Length(); ++j)
 					{
-						TNMEdge* pVertEdge = pArea->GetEdge(dEdgesAtVert.At(j));
+						TNMEdge* pVertEdge = pArea->GetEdge(dEdgesAtVert[j]);
 						if (pVertEdge && (!pVertEdge->GetAreaFace1().IsValid() || !pVertEdge->GetAreaFace2().IsValid()))
 						{
 							switch (iVert)
