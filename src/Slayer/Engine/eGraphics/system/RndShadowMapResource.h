@@ -56,7 +56,7 @@ public:
 	TRndShadowMapCache() { Init(); }
 	void Free(const bool bDeleteTextures);
 	void CopyBuffer(eRndShadowMapID destID, eRndSurfaceUsage destUsage, TRndShadowMapCache& srcMap, eRndShadowMapID srcID, eRndSurfaceUsage srcUsage, TRectangle* pSrcArea, TRectangle* pDestArea);
-	TRndTexture* GetBuffer(eRndShadowMapID destID)
+	TRndTexture* GetBuffer(eRndShadowMapID destID) // FUNCTION: SHH 0x11137b40
 	{
 		if (m_pShadowMap[destID])
 		{
