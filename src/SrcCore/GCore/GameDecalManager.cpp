@@ -455,9 +455,9 @@ void TDecal::CreateDecalGeom(const TDecalSurfaceParams* pParams, int sequenceNum
 	else
 		T.Set(0.0f, 0.0f, 1.0f);
 
-	X = T % m_normal;
+	X = Cross(T, m_normal);
 	X.Normalize();
-	Z = m_normal % X;
+	Z = Cross(m_normal, X);
 
 	axisAngle.x = m_normal.x;
 	axisAngle.y = m_normal.y;
