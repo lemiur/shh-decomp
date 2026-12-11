@@ -70,7 +70,7 @@ public:
 	static bool DrawASCIIStringAbsoluteList(float x, float y, int yDelta, const char** string, int nString, TColor, float, float, int, int); // rndfont.cpp:820
 	static void DebugText(float x, float y, const char* szStr, TColor color, float scale) { DrawASCIIStringAbsolute(x, y, szStr, color, scale, scale, -1, -1); }
 	static void DebugText3D(TRndCamera* pCamera, int nMessages, const char** messages, const TVector& position, const TRGBA& color); // rndfont.cpp:833
-	static void DebugText3D(TRndCamera* pCamera, const char* message, const TVector& position, const TRGBA& color);
+	static void DebugText3D(TRndCamera* pCamera, const char* message, const TVector& position, const TRGBA& color) { DebugText3D(pCamera, 1, &message, position, color); } // rndfont.h:118
 private:
 	static const int m_asciiMapSize = 128;
 	TRndFont& operator=(const TRndFont&);
