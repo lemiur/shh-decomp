@@ -2940,7 +2940,7 @@ void IInvestigation::HasBeenTriggered() // FUNCTION: SHH 0x10e53810
 	ActivateTick();
 }
 
-void IInvestigation::SelectNewFocusBasedOnLocation() // STUB: SHH 0x10e560f0 // TVector::Set expands at both basis-vector assignments where retail calls it.
+void IInvestigation::SelectNewFocusBasedOnLocation() // FUNCTION: SHH 0x10e560f0
 {
 	IInvestigationFocusPoint* pFP = GetActiveFocusPoint();
 	IObject* pObj = pFP->GetState()->m_pObject.GetPtr();
@@ -2970,10 +2970,10 @@ void IInvestigation::SelectNewFocusBasedOnLocation() // STUB: SHH 0x10e560f0 // 
 		objMtx = pFP->Mtx_GetWorld();
 	}
 
-	TVector vRt, vUp;
-	vRt.Set(objMtx.rx);
-	vUp.Set(objMtx.ry);
-	TVector vAxis, vDir;
+	TVector vRt(objMtx.rx);
+	TVector vUp(objMtx.ry);
+
+	TVector vAxis, vDir, vAxisAbs;
 	switch (m_input)
 	{
 	case INPUT_LSTICK_UP:
@@ -2998,7 +2998,7 @@ void IInvestigation::SelectNewFocusBasedOnLocation() // STUB: SHH 0x10e560f0 // 
 		break;
 	}
 
-	TVector vAxisAbs = vAxis.Abs();
+	vAxisAbs = vAxis.Abs();
 	TArray<IInvestigationFocusPoint*> dActive;
 	GetActiveFocusPoints(dActive);
 	int numActive = dActive.Length();
@@ -3101,9 +3101,9 @@ void IInvestigation::SelectNewFocusBasedOnStick() // FUNCTION: SHH 0x10e56df0
 
 	TVector vStickDir;
 	Matrix3Transform(&vStickDir, objMtx.Get_Matrix3(), &vStick);
-	TVector vRt, vUp; // R36: vRt, vUp, vAxis, vDir and vAxisAbs are never read here; the block repeats SelectNewFocusBasedOnLocation
-	vRt.Set(objMtx.rx);
-	vUp.Set(objMtx.ry);
+	// R36: vRt, vUp, vAxis, vDir and vAxisAbs are never read here; the block repeats SelectNewFocusBasedOnLocation.
+	TVector vRt(objMtx.rx);
+	TVector vUp(objMtx.ry);
 	TVector vAxis, vDir, vAxisAbs;
 	vAxis = vStickDir;
 	vDir = vAxis;
