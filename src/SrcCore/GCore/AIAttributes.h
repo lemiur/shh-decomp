@@ -151,7 +151,7 @@ struct TAIAttributes
 	void Set_CarefulWithRangedAttacks(bool);
 	float Get_SightFOV() const { return m_Data.m_fSightFOV; } // aiattributes.h:251
 	void Set_SightFOV(float);
-	float Get_SightFOVVertical() const; // aiattributes.h:253
+	float Get_SightFOVVertical() const { return m_Data.m_fSightVerticalFOV; } // aiattributes.h:253
 	void Set_SightFOVVertical(float);
 	float Get_HintSenseDistance_Other() { return m_Data.m_fHintSenseDist_Other; } // aiattributes.h:256
 	void Set_HintSenseDistance_Other(float);
