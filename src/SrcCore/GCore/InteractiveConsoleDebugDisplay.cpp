@@ -3155,10 +3155,10 @@ void TInteractiveConsoleDebugDisplay::DrawDebugInfoResetParams() // FUNCTION: SH
 	m_startScroll = 0;
 	m_dLines.Clear();
 }
-void TInteractiveConsoleDebugDisplay::DrawDebugInfoLines(const TRectangle& rectangle, const TVector2& textExtent) // STUB: SHH 0x1022eed0
+void TInteractiveConsoleDebugDisplay::DrawDebugInfoLines(const TRectangle& rectangle, const TVector2& textExtent) // FUNCTION: SHH 0x1022eed0
 {
 	int numberOfLinesPrinted = 0;
-	if (!m_secondaryTitle.m_text.IsEmpty() && m_bDrawSecondaryTitle)
+	if (!m_secondaryTitle.m_text.IsEmpty() && m_bDrawSecondaryTitle != false)
 	{
 		++numberOfLinesPrinted;
 		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *m_secondaryTitle.m_text, TVector2(0.0f, 0.0f), m_secondaryTitle.m_color, m_align);
@@ -3181,7 +3181,7 @@ void TInteractiveConsoleDebugDisplay::DrawDebugInfoLines(const TRectangle& recta
 	{
 		m_currentLine = m_startScroll - (m_maxNumberOfLines - numberOfLinesPrinted);
 	}
-	if (!m_bDrawText)
+	if (m_bDrawText == false)
 		return;
 	for (int i = m_currentLine; numberOfLinesPrinted <= m_maxNumberOfLines && i < m_dLines.Length(); ++i, ++numberOfLinesPrinted)
 	{
