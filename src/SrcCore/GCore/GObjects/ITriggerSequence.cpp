@@ -78,7 +78,7 @@ void ITriggerSequence::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 
 
 	Parent::SerializeProperties(aArchive);
 }
-void ITriggerSequence::ExecuteSequence(int index, bool bRepeat) // STUB: SHH 0x104f67e0 // TString("") temp vs operator== bool temp slot swap (+6 bytes).
+void ITriggerSequence::ExecuteSequence(int index, bool bRepeat) // STUB: SHH 0x104f67e0 // Retail's slots are those of sequenceName != TString("") with operator!= and its nested operator== both expanded; written with != ours declines the nested == (/Ob1 budget: dropping one later m_dAnimations[index] site expands it), so the != form is still open.
 {
 	TString sequenceName = m_dAnimations[index].m_controller.GetSequence();
 
