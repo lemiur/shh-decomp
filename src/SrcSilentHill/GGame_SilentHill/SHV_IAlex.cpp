@@ -394,216 +394,216 @@ void IAlex::XML_Serialize(InstanceTemplates::TXMLPropertyTemplate& t) // FUNCTIO
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "../../SrcCore/GCore/GObjects/IPoint.h"
+#include "../../SrcCore/GCore/VariableSystem.h"
+#include "../../SrcCore/GCore/VariableDefinition.h"
+#include "../GScript_SilentHill/SHV_ScriptMessage.h"
+
+void IAlex::InitInLevel() // FUNCTION: SHH 0x10cc9da0
+{
+	if (m_dLightEffects.IsEmpty())
+	{
+		TArray<IPointSpawnPlayer*> dSpawnPoints;
+		TGO::List_GetNearObject(reinterpret_cast<TArray<IObject*>&>(dSpawnPoints), TProximity(), IPointSpawnPlayer::GetClassScriptDef(), true, (unsigned int)-1, true);
+		for (unsigned int i = 0, num = dSpawnPoints.Length(); i < num; ++i)
+		{
+			if (dSpawnPoints[i]->m_dLightEffects.Length())
+			{
+				m_dLightEffects = dSpawnPoints[i]->m_dLightEffects;
+				i = num; // R36: ends the loop instead of a break
+			}
+		}
+	}
+
+
+
+
+
+
+
+
+
+
+
+
+
+	LoadCostume();
+
+	ReplaceModelWithCostume();
+
+	ICharacterSilentHill::InitInLevel();
+
+	IObject* pPlayer = TGO::GetPlayer(); // R36: unused, a dead store retail keeps
+
+	LoadPickupsFromRelaunch();
+	UpgradePickupsFromRelaunch();
+
+	TCharacterInventory* pInventory = Inventory();
+	ASSERT(pInventory);
+
+	TString mapName;
+	TGO::Map_QueryName(mapName);
+	int levelIndex = 15;
+	if (!StrICmp(*mapName, "M01_Nightmare"))
+		levelIndex = 1;
+	else if (!StrICmp(*mapName, "M02_SGTown1"))
+		levelIndex = 2;
+	else if (!StrICmp(*mapName, "M03_Alex1"))
+		levelIndex = 3;
+	else if (!StrICmp(*mapName, "M04_SGTown2"))
+	{
+		if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->spawnIndex == 10540)
+			levelIndex = 9;
+		else
+			levelIndex = 4;
+	}
+	else if (!StrICmp(*mapName, "M05_Hotel"))
+		levelIndex = 5;
+	else if (!StrICmp(*mapName, "M06_SGTown3"))
+		levelIndex = 0;
+	else if (!StrICmp(*mapName, "M06_SGTown3b"))
+		levelIndex = 6;
+	else if (!StrICmp(*mapName, "M07_Descent"))
+		levelIndex = 7;
+	else if (!StrICmp(*mapName, "M08_SGTown4"))
+		levelIndex = 8;
+	else if (!StrICmp(*mapName, "M08B_SGTown4"))
+		levelIndex = 9;
+	else if (!StrICmp(*mapName, "M09_Alex2"))
+		levelIndex = 9;
+	else if (!StrICmp(*mapName, "M09_050B_Lake"))
+		levelIndex = 10;
+	else if (!StrICmp(*mapName, "M10A_SHTown1"))
+		levelIndex = 10;
+	else if (!StrICmp(*mapName, "M10B_SHTown2"))
+		levelIndex = 10;
+	else if (!StrICmp(*mapName, "M11_Prison"))
+		levelIndex = 11;
+	else if (!StrICmp(*mapName, "M12_SHTown2"))
+		levelIndex = 12;
+	else if (!StrICmp(*mapName, "M13_Church"))
+		levelIndex = 13;
+	else if (!StrICmp(*mapName, "M14_Lair"))
+		levelIndex = 0;
+	else if (!StrICmp(*mapName, "shell"))
+		levelIndex = 0;
+	if (!StrICmp(*mapName, "ct_combattest") || !StrICmp(*mapName, "ct_navigationtest") || !StrICmp(*mapName, "keygrab"))
+		levelIndex = 15;
+
+	const bool bLargeKnife = levelIndex >= 2;
+	const bool bPipe = levelIndex >= 4;
+	const bool bAxe = levelIndex >= 6;
+	const bool bCeremonialDagger = levelIndex >= 9;
+	const bool bPistol = levelIndex >= 5;
+	const bool bShotgun = levelIndex >= 6;
+	const bool bRifle = levelIndex >= 15;
+	const bool bLaser = levelIndex >= 15;
+	const bool bSaw = levelIndex >= 15; // R36: unused, the saw below tests bLaser
+	const bool bBunny = levelIndex == 1 || levelIndex == 15;
+	const bool bLevel4 = levelIndex == 4; // R36: unused
+	const bool bSpecialKey = levelIndex == 5;
+
+	if (!pInventory->FindByName("barehands"))
+		LoadInventoryItem(TWeaponManager::GetInstance()->GetWeaponID("barehands"), 0, false, true);
+	if (bLargeKnife && !pInventory->FindByName("largeknife"))
+	{
+		LoadInventoryItem(TWeaponManager::GetInstance()->GetWeaponID("largeknife"), 0, false, true);
+		if (bCeremonialDagger && !pInventory->FindByName("ceremonialdagger"))
+			LoadInventoryItem(TWeaponManager::GetInstance()->GetWeaponID("ceremonialdagger"), 0, false, true);
+		else
+			LinkWeaponUpgrade(TWeaponManager::GetInstance()->GetWeaponID("largeknife"), TWeaponManager::GetInstance()->GetWeaponID("ceremonialdagger"));
+	}
+	if (bPipe && !pInventory->FindByName("pipe"))
+	{
+		LoadInventoryItem(TWeaponManager::GetInstance()->GetWeaponID("pipe"), 0, false, true);
+		LinkWeaponUpgrade(TWeaponManager::GetInstance()->GetWeaponID("pipe"), TWeaponManager::GetInstance()->GetWeaponID("crowbar"));
+	}
+	if (bAxe && !pInventory->FindByName("axe"))
+	{
+		LoadInventoryItem(TWeaponManager::GetInstance()->GetWeaponID("axe"), 0, false, true);
+		LinkWeaponUpgrade(TWeaponManager::GetInstance()->GetWeaponID("axe"), TWeaponManager::GetInstance()->GetWeaponID("pulaskiaxe"));
+	}
+	if (bPistol && !pInventory->FindByName("pistol"))
+	{
+		LoadInventoryItem(TWeaponManager::GetInstance()->GetWeaponID("pistol"), 0, false, true);
+		LinkWeaponUpgrade(TWeaponManager::GetInstance()->GetWeaponID("pistol"), TWeaponManager::GetInstance()->GetWeaponID("pistol_upgrade"));
+	}
+	if (bShotgun && !pInventory->FindByName("shotgun"))
+	{
+		LoadInventoryItem(TWeaponManager::GetInstance()->GetWeaponID("shotgun"), 0, false, true);
+		LinkWeaponUpgrade(TWeaponManager::GetInstance()->GetWeaponID("shotgun"), TWeaponManager::GetInstance()->GetWeaponID("shotgun_upgrade"));
+	}
+	if (bRifle && !pInventory->FindByName("rifle"))
+	{
+		LoadInventoryItem(TWeaponManager::GetInstance()->GetWeaponID("rifle"), 0, false, true);
+		LinkWeaponUpgrade(TWeaponManager::GetInstance()->GetWeaponID("rifle"), TWeaponManager::GetInstance()->GetWeaponID("rifle_upgrade"));
+	}
+	if (bLaser && !pInventory->FindByName("laser"))
+		LoadInventoryItem(TWeaponManager::GetInstance()->GetWeaponID("laser"), 0, false, true);
+	if (bLaser && !pInventory->FindByName("saw"))
+		LoadInventoryItem(TWeaponManager::GetInstance()->GetWeaponID("saw"), 0, false, true);
+	if (bBunny && !pInventory->FindByName("M01_Bunny"))
+		LoadInventoryItem(TWeaponManager::GetInstance()->GetWeaponID("M01_Bunny"), 0, false, true);
+	if (bSpecialKey && !pInventory->FindByName("M05_SpecialKey"))
+		LoadInventoryItem(TWeaponManager::GetInstance()->GetWeaponID("m05_SpecialKey"), 0, false, true);
+
+	if (IStandard->base.pIF->pStaticParams->SpecialDemoMode == 4)
+	{
+		if (levelIndex == 7 && !pInventory->FindByName("firstaid"))
+		{
+			LoadInventoryItem(TWeaponManager::GetInstance()->GetWeaponID("firstaid"), 0, false, true);
+			LoadInventoryItem(TWeaponManager::GetInstance()->GetWeaponID("firstaid"), 0, false, true);
+		}
+	}
+
+	bool bEquipPickup = true;
+	TVariableDefinition variableDef;
+	bool bFound = TVariableSystem::GetInstance()->GetVariableDefinition(TIDStringLiteral("HideAllWeapons"), variableDef);
+	if (bFound && variableDef.m_bValue)
+		bEquipPickup = false;
+	TString levelName;
+	TGO::Map_QueryName(levelName);
+	if (!StrICmp(*levelName, "m14_lair"))
+		bEquipPickup = false;
+	if (bEquipPickup && IStandard->base.pIF->pStaticParams->equippedPickup.Length() > 0)
+	{
+		int weaponId = TWeaponManager::GetInstance()->GetWeaponID(*IStandard->base.pIF->pStaticParams->equippedPickup);
+		TSlongMessage equipMessage(0, weaponId);
+		ICharacter* pCharacter = rtti_cast<ICharacter>(TGO::GetPlayer());
+		if (pCharacter)
+			pCharacter->ExecuteScript(TIDStringLiteral("GUI_EquipEvent"), 0.0f, &equipMessage);
+	}
+
+	m_headtrackmgr.GetTargetSelector().Reset();
+	AddLightEffectToFlashlight();
+	m_LightFlashlight.InitInLevel();
+	if (StrIStr(*mapName, "M15"))
+		static_cast<ICharacterVariationManager*>(ICharacterVariationManager::GetSingleton())->TurnPartOff(this, TIDStringLiteral("FlashLight:FlashLight"));
+	else if (unk2379 || unk237B)
+		static_cast<ICharacterVariationManager*>(ICharacterVariationManager::GetSingleton())->TurnPartOn(this, TIDStringLiteral("FlashLight:FlashLight"));
+	if (unk2379 || unk237A)
+		static_cast<ICharacterVariationManager*>(ICharacterVariationManager::GetSingleton())->TurnPartOn(this, TIDStringLiteral("WalkieTalkie_01:polySurface8"));
+
+	if (m_pMesh && m_pMesh->m_pModel.IsPtrValid())
+		m_pMesh->m_pModel->AddToRenderList(TRndScene::GetDefaultWorldListID(), 0);
+
+	int savedPlayerHealth = (int)IEngine()->pStaticParams->playerHealth;
+	if (savedPlayerHealth)
+		m_health.current = (float)savedPlayerHealth;
+
+	if (unk237C)
+	{
+		if (IStandard->base.pIF->pDynamicParams->nDifficultyLevel == 0 && m_health.current < 50.0)
+			m_health.current = 50.0f;
+		else if (IStandard->base.pIF->pDynamicParams->nDifficultyLevel == 1 && m_health.current < 25.0)
+			m_health.current = 25.0f;
+	}
+	unk237C = false;
+
+	IWoundManager* pWoundManager = static_cast<IWoundManager*>(IWoundManager::GetSingleton());
+	pWoundManager->ResetCharacterWounds(this, false);
+	unk2378 = true;
+}
 
 
 
