@@ -761,24 +761,24 @@ void ICharacterVariationManager::TXML::TCharacter::XML_Serialize(TXMLPropertyFor
 
 
 
-void ICharacterVariationManager::TXML::TCharacter::CreateLodNames(ICharacter* pChar) // STUB: SHH 0x10513fa0 // 1533/1533 (96.9%): 4B extra frame slot at [ebp-0x138] and pName/nPos/name slot order
+void ICharacterVariationManager::TXML::TCharacter::CreateLodNames(ICharacter* pChar) // STUB: SHH 0x10513fa0 // 1533/1533: X360 local names fix the slot order; ours still reserves one 4-byte slot more between the second loop's TIDString compare temp and the second AddAndGet (frame 0x180 vs 0x17c)
 {
 	m_meshNames.Add(pChar->m_pMesh->GetNameID());
-	for (unsigned short i = 0, num = pChar->m_pMesh->m_pModel->GetNumMeshes(); i < num; ++i)
+	for (unsigned short i = 0, numi = pChar->m_pMesh->m_pModel->GetNumMeshes(); i < numi; ++i)
 	{
-		TRndMeshStatic* pMesh = 0;
-		pMesh = pChar->m_pMesh->m_pModel->GetMesh(i);
-		if (pMesh)
+		TRndMeshStatic* pRndMesh = 0;
+		pRndMesh = pChar->m_pMesh->m_pModel->GetMesh(i);
+		if (pRndMesh)
 		{
-			const char* pName = pMesh->GetName();
+			const char* pName = pRndMesh->GetName();
 			TString name(pName);
-			int nPos = name.InStr("_LOD");
-			if (nPos == -1) nPos = name.InStr("LOD");
-			if (nPos == -1)
+			int place = name.InStr("_LOD");
+			if (place == -1) place = name.InStr("LOD");
+			if (place == -1)
 			{
 				TIDString idsName(pName);
 				bool bFound = false;
-				for (unsigned int j = 0, count = m_dCharacterParts.Length(); !bFound && j < count; j++)
+				for (unsigned int j = 0, numj = m_dCharacterParts.Length(); !bFound && j < numj; j++)
 					if (idsName == m_dCharacterParts[j].m_idsMeshPartName) bFound = true;
 				if (!bFound)
 				{
@@ -789,10 +789,10 @@ void ICharacterVariationManager::TXML::TCharacter::CreateLodNames(ICharacter* pC
 			}
 			else
 			{
-				name.SetLength(nPos);
+				name.SetLength(place);
 				TIDString idsName(name.GetBufPtr());
 				bool bFound = false;
-				for (unsigned int j = 0, count = m_dCharacterParts.Length(); !bFound && j < count; j++)
+				for (unsigned int j = 0, numj = m_dCharacterParts.Length(); !bFound && j < numj; j++)
 					if (idsName == m_dCharacterParts[j].m_idsMeshPartName) { bFound = true; TIDString idsLodName(pName); m_dCharacterParts.At(j).m_dMeshPartLodNames.Add(idsLodName); }
 				if (!bFound)
 				{
