@@ -4238,281 +4238,281 @@ void TConsoleDebugDisplayNetwork::AddNewNetworkEvent(const int playerId, const T
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TConsoleDebugDisplayReaction::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x1016e310
+{
+	TVector2 vOffset(0.0f, 0.0f);
+	if (gGame->m_pUI->nReaction == 0)
+	{
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "< None >", vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+	}
+	else
+	{
+		float fWidth;
+		float fHeight;
+		int fieldWidth = 10;
+		int moveFieldWidth = 10;
+		char* pFormat = "%-10s %-10s %-10s %-15s %-10s %-8s %-10s %-10s";
+		const char* separator = "-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------";
+		TRndDeviceManager::GetDisplayResolution(fWidth, fHeight, 0);
+		if (fWidth <= 640.0)
+		{
+			pFormat = "%-8s %-8s %-8s %-8s %-8s %-8s %-8s %-10s";
+			fieldWidth = 8;
+			moveFieldWidth = 8;
+		}
+		else if (fWidth > 800.0)
+		{
+			pFormat = "%-15s %-15s %-20s %-20s %-10s %-10s %-10s %-10s";
+			fieldWidth = 15;
+			moveFieldWidth = 20;
+		}
+		TString title(pFormat, "Attacker", "Defender", "Attack", "Reaction", "Location", "Damage", "Momentum", "AttackerReaction");
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, title.GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, separator, vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+		for (int i = 0; i < gGame->m_pUI->nReaction; i++)
+		{
+			const TReactionDesc& desc = gGame->m_pUI->dReaction[i];
+			float fWidth;
+			float fHeight;
+			TRndDeviceManager::GetDisplayResolution(fWidth, fHeight, 0);
+			TString momentumString("%i, %i, %i", desc.momentumX, desc.momentumY, desc.momentumZ);
+			if (fWidth <= 640.0)
+				momentumString = TString("%i,%i,%i", desc.momentumX, desc.momentumY, desc.momentumZ);
+			if (desc.momentumBlock > 0.0f)
+			{
+				momentumString = TString("%i, %i, %i, %i", desc.momentumX, desc.momentumY, desc.momentumZ, desc.momentumBlock);
+				if (fWidth <= 640.0)
+					momentumString = TString("%i,%i,%i,%i", desc.momentumX, desc.momentumY, desc.momentumZ, desc.momentumBlock);
+			}
+			TString damageString("%.2f", desc.damage);
+			if (desc.modifiedDamage != desc.damage && desc.modifiedDamage >= 0.0f)
+				damageString = TString("%.1f->%.1f", desc.damage, desc.modifiedDamage);
+			else if (desc.damageTicks && desc.damage > 0.0f)
+				damageString = TString("%.1f(%i)", desc.damage, desc.damageTicks);
+			TArray<TString> hitLocs;
+			desc.hitLocation.GetDelimited(hitLocs, ' ', false);
+			TString firstHitLoc = hitLocs.Length() ? hitLocs[0] : TString("");
+			TString attackMove;
+			if (desc.dReactionEntryNames.Length())
+				attackMove = desc.dReactionEntryNames[0];
+			TString entry(pFormat, desc.attacker.Left(fieldWidth).GetBufPtr(), desc.defender.Left(fieldWidth).GetBufPtr(), attackMove.Left(moveFieldWidth).GetBufPtr(), desc.reaction.Left(moveFieldWidth).GetBufPtr(), firstHitLoc.GetBufPtr(), damageString.GetBufPtr(), momentumString.GetBufPtr(), desc.reactionAttacker.GetBufPtr());
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, entry.GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+			vOffset.y += vTextExtent.y;
+			for (int j = 1; j < hitLocs.Length(); j++)
+			{
+				TString entry(pFormat, "", "", "", "", hitLocs.At(j).GetBufPtr(), "", "", "");
+				IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, entry.GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+				vOffset.y += vTextExtent.y;
+			}
+		}
+		vOffset.y += vTextExtent.y * 2.0;
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "----------------------------------------------------------------------", vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y * 2.0;
+		const TReactionDesc& desc = gGame->m_pUI->dReaction[gGame->m_pUI->nReaction - 1];
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%s attacks %s:", desc.attacker.GetBufPtr(), desc.defender.GetBufPtr()).GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y * 2.0;
+		const TReactionDescDetailed* pDetailed = &TGO::GetDetailedReaction();
+		TString moveTypeString;
+		for (int i = 0; i < pDetailed->moveTypes.Length(); i++)
+		{
+			if (i)
+				moveTypeString.Append(TString(", "));
+			moveTypeString.Append(pDetailed->moveTypes.At(i));
+		}
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20s", "Move List Types", moveTypeString.GetBufPtr()).GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+		TString attackerClassString;
+		for (int i = 0; i < pDetailed->attackerClassTypes.Length(); i++)
+		{
+			if (i)
+				attackerClassString.Append(TString(", "));
+			attackerClassString.Append(pDetailed->attackerClassTypes.At(i));
+		}
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20s", "Attacker Types", attackerClassString.GetBufPtr()).GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+		TString defenderClassString;
+		for (int i = 0; i < pDetailed->defenderClassTypes.Length(); i++)
+		{
+			if (i)
+				defenderClassString.Append(TString(", "));
+			defenderClassString.Append(pDetailed->defenderClassTypes.At(i));
+		}
+		IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20s", "Defender Types", defenderClassString.GetBufPtr()).GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+		vOffset.y += vTextExtent.y * 2.0;
+		if (pDetailed->reaction_table)
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20s %-15s", "Reaction", pDetailed->reaction.GetBufPtr(), pDetailed->reaction_table->GetName()).GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		else
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20s %-15s", "Reaction", "", "None").GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+		TString damageString;
+		if (pDetailed->damage == pDetailed->modifiedDamage || pDetailed->modifiedDamage < 0.0f)
+			damageString = TString("%.1f", pDetailed->damage);
+		else
+			damageString = TString("%.1f->%.1f", pDetailed->damage, pDetailed->modifiedDamage);
+		if (pDetailed->damage_table)
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20s %-15s", "Damage", damageString.GetBufPtr(), pDetailed->damage_table->GetName()).GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		else
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20s %-15s", "Damage", "", "None").GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+		if (pDetailed->damageTicks > 0)
+		{
+			if (pDetailed->damage_table)
+				IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20i %-15s", "Damage Ticks", pDetailed->damageTicks, pDetailed->damage_table->GetName()).GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+			else
+				IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20s %-15s", "Damage Ticks", "", "None").GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+			vOffset.y += vTextExtent.y;
+		}
+		if (pDetailed->homingTicks_table)
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20i %-15s", "Homing Ticks", pDetailed->homingTicks, pDetailed->homingTicks_table->GetName()).GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		else
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20s %-15s", "Homing Ticks", "", "None").GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+		if (pDetailed->homingOffset_table)
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20i %-15s", "Homing Offset", pDetailed->homingOffset, pDetailed->homingOffset_table->GetName()).GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		else
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20s %-15s", "Homing Offset", "", "None").GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+		if (pDetailed->skip_table)
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20i %-15s", "Skip", pDetailed->skip, pDetailed->skip_table->GetName()).GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		else
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20s %-15s", "Skip", "", "None").GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+		if (pDetailed->tween_table)
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20i %-15s", "Tween", pDetailed->tween, pDetailed->tween_table->GetName()).GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		else
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20s %-15s", "Tween", "", "None").GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+		if (pDetailed->lengthMod_table)
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20i %-15s", "Length Mod", pDetailed->lengthMod, pDetailed->lengthMod_table->GetName()).GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		else
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20s %-15s", "Length Mod", "", "None").GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+		if (pDetailed->lengthModBlock_table)
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20i %-15s", "Length Mod Block", pDetailed->lengthModBlock, pDetailed->lengthModBlock_table->GetName()).GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		else
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20s %-15s", "Length Mod Block", "", "None").GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+		TString momentumString("%i, %i, %i", (int)pDetailed->momentumVector.x, (int)pDetailed->momentumVector.y, (int)pDetailed->momentumVector.z);
+		if (pDetailed->momentumBlockValue > 0.0f)
+		{
+			if (pDetailed->bHitBlockingCharacter)
+				momentumString = TString("%i, %i, %i, [ %i ]", (int)pDetailed->momentumVector.x, (int)pDetailed->momentumVector.y, (int)pDetailed->momentumVector.z, (int)pDetailed->momentumBlockValue);
+			else
+				momentumString = TString("[ %i, %i, %i ], %i", (int)pDetailed->momentumVector.x, (int)pDetailed->momentumVector.y, (int)pDetailed->momentumVector.z, (int)pDetailed->momentumBlockValue);
+		}
+		if (pDetailed->momentumVector != pDetailed->modifiedMomentumVector)
+		{
+			TString modifiedMomentumString("%i, %i, %i -> %i, %i, %i", (int)pDetailed->momentumVector.x, (int)pDetailed->momentumVector.y, (int)pDetailed->momentumVector.z, (int)pDetailed->modifiedMomentumVector.x, (int)pDetailed->modifiedMomentumVector.y, (int)pDetailed->modifiedMomentumVector.z);
+			if (pDetailed->momentumBlockValue > 0.0f)
+				modifiedMomentumString = TString("%i, %i, %i, %i -> %i, %i, %i, %i", (int)pDetailed->momentumVector.x, (int)pDetailed->momentumVector.y, (int)pDetailed->momentumVector.z, (int)pDetailed->momentumBlockValue, (int)pDetailed->modifiedMomentumVector.x, (int)pDetailed->modifiedMomentumVector.y, (int)pDetailed->modifiedMomentumVector.z, (int)pDetailed->modifiedMomentumBlockValue);
+			if (pDetailed->momentum_table)
+				IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20s %-15s", "Momentum", modifiedMomentumString.GetBufPtr(), pDetailed->momentum_table->GetName()).GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+			else
+				IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20s %-15s", "Momentum", "", "None").GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+			vOffset.y += vTextExtent.y;
+		}
+		else
+		{
+			if (pDetailed->momentum_table)
+				IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20s %-15s", "Momentum", momentumString.GetBufPtr(), pDetailed->momentum_table->GetName()).GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+			else
+				IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20s %-15s", "Momentum", "", "None").GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+			vOffset.y += vTextExtent.y;
+		}
+		if (pDetailed->modifiedPowerLevel != -1)
+		{
+			TString powerString("%i->%i", pDetailed->powerLevel, pDetailed->modifiedPowerLevel);
+			if (pDetailed->powerLevel_table)
+				IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20s %-15s", "Power Level", powerString.GetBufPtr(), pDetailed->powerLevel_table->GetName()).GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+			else
+				IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20s %-15s", "Power Level", "", "None").GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+			vOffset.y += vTextExtent.y;
+		}
+		else
+		{
+			if (pDetailed->powerLevel_table)
+				IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20i %-15s", "Power Level", pDetailed->powerLevel, pDetailed->powerLevel_table->GetName()).GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+			else
+				IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20s %-15s", "Power Level", "", "None").GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+			vOffset.y += vTextExtent.y;
+		}
+		TString ranks;
+		TString modifiedRanks;
+		for (int i = 0; i < 32; i++)
+		{
+			int flag = 1 << i;
+			if (flag & pDetailed->rankFlags)
+			{
+				const char* pRank = TGCoreInterface::GetGCoreInterface()->ConvertRankToString(i);
+				ranks.Append(TString(pRank));
+				ranks.Append(' ');
+			}
+			if (pDetailed->modifiedRankFlags != -1 && (flag & pDetailed->modifiedRankFlags))
+			{
+				const char* pRank = TGCoreInterface::GetGCoreInterface()->ConvertRankToString(i);
+				modifiedRanks.Append(TString(pRank));
+				modifiedRanks.Append(' ');
+			}
+		}
+		if (pDetailed->modifiedRankFlags != -1)
+		{
+			TString rankString("%s->%s", ranks.GetBufPtr(), modifiedRanks.GetBufPtr());
+			if (pDetailed->powerLevel_table)
+				IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20s %-15s", "Rank Flag", rankString.GetBufPtr(), pDetailed->powerLevel_table->GetName()).GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+			else
+				IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20s %-15s", "Rank Flag", "", "None").GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+			vOffset.y += vTextExtent.y;
+		}
+		else
+		{
+			if (pDetailed->powerLevel_table)
+				IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20s %-15s", "Rank Flag", ranks.GetBufPtr(), pDetailed->powerLevel_table->GetName()).GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+			else
+				IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20s %-15s", "Rank Flag", "", "None").GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+			vOffset.y += vTextExtent.y;
+		}
+		if (pDetailed->sound_table)
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20s %-15s", "Sound", pDetailed->sound.GetBufPtr(), pDetailed->sound_table->GetName()).GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		else
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20s %-15s", "Sound", "", "None").GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+		TString soundVolumeString = pDetailed->sound.IsEmpty() ? TString("") : TString("%.2f", pDetailed->soundVolume);
+		if (pDetailed->sound_table)
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20s %-15s", "Sound Volume", soundVolumeString.GetBufPtr(), pDetailed->sound_table->GetName()).GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		else
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20s %-15s", "Sound Volume", "", "None").GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+		if (pDetailed->effect_table)
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20s %-15s", "Effect", pDetailed->effect.ToCharPtr(), pDetailed->effect_table->GetName()).GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		else
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20s %-15s", "Effect", "", "None").GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+		if (pDetailed->characterSkinDamageType_table)
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20s %-15s", "SkinDamage", pDetailed->strCharacterSkinDamageType.GetBufPtr(), pDetailed->characterSkinDamageType_table->GetName()).GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		else
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20s %-15s", "SkinDamage", "", "None").GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+		if (pDetailed->reactionAttacker_table)
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20s %-15s", "Attacker Reaction", pDetailed->reactionAttacker.GetBufPtr(), pDetailed->reactionAttacker_table->GetName()).GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		else
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20s %-15s", "Attacker Reaction", "", "None").GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+		if (pDetailed->skipAttacker_table)
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20i %-15s", "Skip Attacker", pDetailed->skipAttacker, pDetailed->skipAttacker_table->GetName()).GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		else
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20s %-15s", "Skip Attacker", "", "None").GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+		if (pDetailed->tweenAttacker_table)
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20i %-15s", "Tween Attacker", pDetailed->tweenAttacker, pDetailed->tweenAttacker_table->GetName()).GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		else
+			IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, TString("%-20s %-20s %-15s", "Tween Attacker", "", "None").GetBufPtr(), vOffset, TColor(255, 255, 255, 255), DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+	}
+}
 void TConsoleDebugInput::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // STUB: SHH 0x10171f40 // GetInputFrame needs its original inline definition in CommandManager.h.
 {
 
@@ -11287,7 +11287,7 @@ template TArray<TConsoleDebugDisplayDamage::TDamageInfo>::~TArray();
 
 
 
-// STUB: SHH 0x1016e310 ?DrawDebugInfo@TConsoleDebugDisplayReaction@@UAEXABUTRectangle@@ABUTVector2@@@Z // Needs the reaction descriptor branches and response normalization reconstructed.
+
 
 
 
