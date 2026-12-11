@@ -1373,56 +1373,56 @@ void ILightEffectsManager::FadeOut(const float& time) // FUNCTION: SHH 0x107bf6f
 
 
 
-bool ILightEffectsManager::SlayEd_BorrowData(IObject* pObject) // STUB: SHH 0x107bf750 // Retail calls TVector::operator- out of line (caller budget) and expands the TRGBA copy in GetWashoutColor; ours expands operator- and then calls the TRGBA copy.
+bool ILightEffectsManager::SlayEd_BorrowData(IObject* pObject) // FUNCTION: SHH 0x107bf750
 {
-	ILightEffect* pEffect = rtti_cast<ILightEffect>(pObject);
-	if (pEffect)
+	ILightEffect* pLightEffect = rtti_cast<ILightEffect>(pObject);
+	if (pLightEffect)
 	{
-		if (pEffect->Hier_GetParent() || !pEffect->m_bSerializeOutLightFX)
+		if (pLightEffect->Hier_GetParent() || !pLightEffect->m_bSerializeOutLightFX)
 			return false;
 
-		for (int i = pEffect->m_dLightEffects.Length() - 1; i >= 0; i--)
+		for (int i = pLightEffect->m_dLightEffects.Length() - 1; i >= 0; i--)
 		{
-			bool bFound = false;
+			bool bFoundTemplate = false;
 			for (int j = m_dLightEffectTemplates.Length() - 1; j >= 0; j--)
 			{
-				if (m_dLightEffectTemplates.At(j).m_strTemplateName == pEffect->m_dLightEffects.At(i).m_templateName)
+				if (m_dLightEffectTemplates.At(i).m_strTemplateName == pLightEffect->m_dLightEffects.At(i).m_templateName) // NOTE: original indexes the templates with i, not j
 				{
-					bFound = true;
+					bFoundTemplate = true;
 					break;
 				}
 			}
 
-			if (!bFound)
+			if (!bFoundTemplate)
 				return false;
 
-			pEffect->m_dLightEffects.At(i).m_offset = pEffect->m_dLightEffects.At(i).m_offset + (pEffect->Mtx_GetWorld().rl - Mtx_GetWorld().rl);
-			pEffect->m_dLightEffects.At(i).m_bUseOffset = true;
-			m_dLightEffects.Add(pEffect->m_dLightEffects.At(i));
+			TVector offset = pLightEffect->Mtx_GetWorld().rl - Mtx_GetWorld().rl;
+			pLightEffect->m_dLightEffects[i].m_offset = pLightEffect->m_dLightEffects[i].m_offset + offset;
+			pLightEffect->m_dLightEffects.At(i).m_bUseOffset = true;
+			m_dLightEffects.Add(pLightEffect->m_dLightEffects.At(i));
 		}
 		return true;
 	}
 
-	ILensFlare* pLensFlare = rtti_cast<ILensFlare>(pObject);
-	if (pLensFlare)
+	ILensFlare* pFlare = rtti_cast<ILensFlare>(pObject);
+	if (pFlare)
 	{
-		if (pLensFlare->Hier_GetParent() || !pLensFlare->m_bSerializeOut)
+		if (pFlare->Hier_GetParent() || !pFlare->m_bSerializeOut)
 			return false;
 
-		for (int i = pLensFlare->GetLensFlareCount() - 1; i >= 0; i--)
+		for (int i = pFlare->GetLensFlareCount() - 1; i >= 0; i--)
 		{
 			TLensFlareStripped newFlare;
-			newFlare.m_color = pLensFlare->GetWashoutColor();
-			newFlare.m_flare = *pLensFlare->GetLensFlare();
-			TArray<TLensFlareStripped>& dFlares = m_dLensFlares;
-			dFlares.Add(newFlare);
-			TLensFlareStripped& flare = dFlares.At(dFlares.Length() - 1);
-			flare.m_flare.UpdatePosition(pLensFlare->Mtx_GetWorld());
+			newFlare.m_color = pFlare->GetWashoutColor();
+			newFlare.m_flare = *pFlare->GetLensFlare();
+			TLensFlareStripped& newFlareCopy = m_dLensFlares.AddAndGet(newFlare);
+			newFlareCopy.m_flare.UpdatePosition(pFlare->Mtx_GetWorld());
 		}
 		return true;
 	}
 	return false;
 }
+
 
 
 
