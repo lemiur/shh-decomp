@@ -64,10 +64,10 @@ public:
 	TRndLink** GetTailRef();
 	void RestoreTail(TRndLink**);
 	void AppendList(TRndLinkManager&);
-	TRndLink* BeginIterator();
-	void EndIterator();
+	TRndLink* BeginIterator() { s_pLink = m_pHead; s_ppLink = &m_pHead; s_ppNextLink = s_pLink ? &s_pLink->m_pNext : s_ppLink; return s_pLink; }
+	void EndIterator() { m_ppTail = s_pLink ? m_ppTail : s_ppLink; }
 	TRndLink* GetElement();
-	TRndLink* NextElement();
+	TRndLink* NextElement() { s_ppLink = s_ppNextLink; s_pLink = *s_ppLink; s_ppNextLink = s_pLink ? &s_pLink->m_pNext : 0; return s_pLink; }
 	void DeleteElement();
 	TRndLinkManager& operator=(TRndLinkManager&);
 	TRndLinkManager& operator+=(TRndLinkManager&);

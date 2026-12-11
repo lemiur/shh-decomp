@@ -2384,330 +2384,330 @@ void TRndPortalAgent::GatherDynamicObjectsAndCalcLOD() // FUNCTION: SHH 0x111159
 }
 
 
-void TRndPortalAgent::FilterObjects() // STUB: SHH 0x11115a00 // The portal hull, sector visibility, or traversal path is incomplete.
+void TRndPortalAgent::FilterObjects() // FUNCTION: SHH 0x11115a00
 {
+	TRndCameraBase* pCamera = TRndCameraState::GetCurrentBase();
+	const bool bIsLight = pCamera->IsLight();
+	const bool bCameraIsSun = pCamera->IsProjector() && (static_cast<TRndProjectorLight*>(pCamera)->m_flags & (RND_LIGHT_FLAG_SUNLIGHT | RND_LIGHT_FLAG_SUNLIGHT_ATLASTECH));
+	TRndSceneList* outputListAll = GetOutputList(RND_PORTALLIST_ALL, 0);
+	TRndSceneList* outputListStatic = GetOutputList(RND_PORTALLIST_STATIC, 0);
+	TRndSceneList* outputListDynamic = GetOutputList(RND_PORTALLIST_DYNAMIC, 0);
+	TRndSceneList* outputListVolumetric = GetOutputList(RND_PORTALLIST_VOLUMETRIC, 0);
+	TRndSceneList* outputListMotionBlur = GetOutputList(RND_PORTALLIST_MOTIONBLUR, 0);
+	TRndSceneList* outputListProcGeometry = GetOutputList(RND_PORTALLIST_PROCGEOMETRY, 0);
 
 
 
 
+	if (!(m_executionHintFlags & RND_EXEC_COLOR))
+	{
 
 
+		int hullCnt;
+		TRndPortalHull* pHull = GetHullBase(hullCnt);
 
+		TRndSMData camIDMask(0);
 
 
 
+		camIDMask.SetBit(pCamera->GetID());
 
+		TRndSMData exclusionMask = m_exclusionCameras;
+		exclusionMask |= camIDMask;
 
 
+		camIDMask |= m_eyeMask;
 
 
+		while (hullCnt--)
+		{
+			TRndSector** ppSector = pHull->m_ppSector;
+			unsigned int numSector = pHull->m_numSectors;
 
+			while (numSector--)
+			{
+				TRndSector* pSector = *ppSector;
+				TRndLinkManager& sceneLink = pSector->m_smRenderableList;
+				TRndLink* runner = sceneLink.BeginIterator();
+				TRndConvexHull& hull = pHull->m_hull;
+				unsigned int camID = pCamera->GetID();
 
 
+				while (runner)
+				{
+					TRndStaticRenderable* pRenderable = static_cast<TRndStaticRenderable*>(runner->m_pData);
 
 
+					if (!(pRenderable->m_smFlags & exclusionMask))
+					{
+						if (pRenderable->IsCullable())
+						{
+							const TBoundSphere& boundSphere = pRenderable->m_boundSphere[0];
+							TRndPlaneCache& clipCache = pRenderable->m_clipCache;
+							unsigned char clipCoherency = clipCache.GetPlane(camID);
+							unsigned char newClipCoherency = clipCoherency;
 
 
 
+							ePlaneClipTest clipTest = hull.TestSphere(boundSphere, newClipCoherency);
 
+							if (clipTest & m_visibilityThreshold)
+							{
+								static float radiusThreshold = 20.0f;
 
 
 
+								if (!(pRenderable->m_stateFlags & 0x1000) && boundSphere.GetRadius() > radiusThreshold)
+								{
+									const TBoundBox& boundBox = pRenderable->m_boundBox[0];
+									const TRndDynamicRenderable* pTransformParent = pRenderable->m_pTransformParent;
 
 
+									if (pTransformParent)
+										clipTest = hull.TestLocalBox(pTransformParent->m_worldTransform[0], boundBox, newClipCoherency);
+									else
+										clipTest = hull.TestBox(boundBox, newClipCoherency);
 
 
+									if (!(clipTest & m_visibilityThreshold))
+									{
 
+										runner = sceneLink.NextElement();
 
+										continue;
+									}
+								}
 
 
 
 
+								pRenderable->m_smFlags |= camIDMask;
+								m_visibleDynamicRenderables.CreateAndAddLink(pRenderable, RND_SCENELINK_RENDERABLE);
 
+								if (!bIsLight && !pCamera->IsReflection() && pRenderable->GetRenderableType() == RND_RENDERABLE_MODEL)
+								{
 
 
 
 
+									TRndModel* pModel = static_cast<TRndModel*>(pRenderable);
 
+									if (s_pSunLight && (pModel->m_flags & 8))
+									{
 
 
+										for (unsigned int i = 0; i < RND_SECTORLIST_MAXOVERLAP; i++)
+										{
 
+											TRndSector* pSector = GetSector(pModel->m_currentSectors, i);
 
+											if (!pSector)
+												break;
+											else if (pSector->m_flags & 4)
+											{
+												TRndShadowMapAgent::RequestPersonalizedProjector(pModel, s_pSunLight, static_cast<TRndCamera*>(pCamera));
 
+												break;
+											}
+										}
+									}
+								}
+							}
 
+							if (newClipCoherency != clipCoherency)
+								clipCache.SetPlane(camID, newClipCoherency);
+						}
+						else
+						{
 
 
+							pRenderable->m_smFlags |= camIDMask;
+							m_visibleDynamicRenderables.CreateAndAddLink(pRenderable, RND_SCENELINK_RENDERABLE);
+						}
+					}
 
 
+					runner = sceneLink.NextElement();
+				}
 
+				sceneLink.EndIterator();
 
 
+				ppSector++;
+			}
 
+			pHull++;
+		}
 
+		int antiHullCnt;
+		TRndPortalHull* pAntiHull = GetAntiHullBase(antiHullCnt);
+		unsigned int numOccludedMotionBlur = 0;
+		unsigned int numOccludedProcGeometries = 0;
 
 
+		while (antiHullCnt--)
+		{
 
+			if (pAntiHull->m_bEnabled)
+			{
 
+				TRndSceneLink* runner = m_visibleDynamicRenderables.BeginIterator();
+				TRndConvexHull& hull = pAntiHull->m_hull;
+				unsigned int camID = pCamera->GetID();
 
 
+				while (runner)
+				{
 
+					TRndStaticRenderable* pRenderable = static_cast<TRndStaticRenderable*>(runner->m_pData);
 
 
+					if (pRenderable->m_smFlags & exclusionMask)
+					{
 
+						TRndPlaneCache& clipCache = pRenderable->m_clipCache;
+						unsigned char clipCoherency = clipCache.GetPlane(camID);
+						unsigned char newClipCoherency = clipCoherency;
 
 
+						if (hull.TestSphere(pRenderable->m_boundSphere[0], newClipCoherency) == VISIBILITY_FULL)
+						{
+							pRenderable->m_smFlags &= camIDMask;
 
 
+							m_visibleDynamicRenderables.DeleteElement();
+						}
+					}
 
 
 
+					runner = m_visibleDynamicRenderables.NextElement();
+				}
 
+				m_visibleDynamicRenderables.EndIterator();
+			}
 
 
+			pAntiHull++;
+		}
 
 
+		SplitModelsIntoMeshesAndAddToOutputRenderLists(m_visibleDynamicRenderables.GetHead(), *GetOutputList(RND_PORTALLIST_MOTIONBLUR, 0), *GetOutputList(RND_PORTALLIST_PROCGEOMETRY, 0));
+	}
 
+	TRndSceneLinkManager* pStaticOutput = &m_kdTreeAgent.GetOutputList(RND_PORTALLIST_ALL, 0)->m_renderableList;
 
+	if (!(m_executionHintFlags & RND_EXEC_ZPREPASS))
+	{
+		TRndSceneLinkManager* pStaticList = 0;
+		bool bCacheStaticObjects = true;
 
 
+		if (m_ppStaticCache)
+		{
 
+			pStaticList = *m_ppStaticCache;
+			if (!pStaticList)
+			{
 
+				pStaticList = s_linkMgrPool.New();
 
+				ASSERTMSG(pStaticList, "Out of link memory for visibilty caching!");
 
+				*m_ppStaticCache = pStaticList;
+			}
+			else
+			{
+				bCacheStaticObjects = false;
+				pStaticOutput = pStaticList;
+			}
+		}
 
 
+		if (bCacheStaticObjects)
+		{
 
+			m_kdTreeAgent.SetInputList(0, 0);
+			m_kdTreeAgent.Execute();
 
 
+			if (!bIsLight)
+			{
 
+				outputListVolumetric->m_renderableList += m_kdTreeAgent.GetOutputList(RND_PORTALLIST_DYNAMIC, 0)->m_renderableList;
+				outputListStatic->m_reflectionPlaneList += m_kdTreeAgent.GetOutputList(RND_PORTALLIST_ALL, 0)->m_reflectionPlaneList;
+			}
 
 
 
+			if (pStaticList)
+			{
+				bool cannotCache = false;
 
+				TRndSceneLink* pLink = pStaticOutput->GetHead();
 
+				while (pLink)
+				{
+					TRndSceneLink* pStaticLink = s_linkPool.New();
 
+					if (!pStaticLink)
+					{
+						TRndSceneLink* pElement = pStaticList->GetHead();
 
+						while (pElement)
+						{
+							s_linkPool.Free(pElement);
+							pElement = pElement->m_pNext;
+						}
 
+						cannotCache = true;
+						break;
+					}
 
+					pStaticLink->m_pData = pLink->m_pData;
+					pStaticLink->m_type = RND_SCENELINK_RENDERABLE;
+					pStaticList->AddLink(pStaticLink);
 
+					pLink = pLink->m_pNext;
+				}
 
 
+				if (cannotCache)
+				{
+					s_linkMgrPool.Free(pStaticList);
+					*m_ppStaticCache = 0;
+					pStaticOutput = &m_kdTreeAgent.GetOutputList(RND_PORTALLIST_ALL, 0)->m_renderableList;
+				}
+			}
+		}
 
 
+		outputListStatic->m_renderableList += *pStaticOutput;
+	}
+	else
+		outputListStatic->m_renderableList.Clear();
 
 
+	if (!bIsLight)
+	{
+		// Retail PC folds this debug switch to false; the Xbox 360 debug build reads it.
+		if (false && s_debugEnabledConditionalCull)
+			outputListAll->m_renderableList = outputListDynamic->m_renderableList;
+		else
+		{
+			if (!(m_executionHintFlags & RND_EXEC_ZPREPASS))
+				outputListAll->m_renderableList = *pStaticOutput;
+			outputListAll->m_renderableList += outputListDynamic->m_renderableList;
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		GetOutputList(RND_PORTALLIST_SKYBOX, 0)->m_renderableList = m_kdTreeAgent.GetOutputList(RND_PORTALLIST_STATIC, 0)->m_renderableList;
+	}
 }
+
+
+
+
+
 
 
 void TRndPortalAgent::SplitModelsIntoMeshesAndAddToOutputRenderLists(TRndSceneLink* pLink, TRndSceneList& outputListMotionBlur, TRndSceneList& outputListProcGeometry) // FUNCTION: SHH 0x11116ac0
