@@ -9,7 +9,7 @@
 #include "RndCamera.hpp"
 #include "RndScene.h"
 #include <d3d9.h>
-
+#include "../system/RndDriver.hpp"
 static const char* s_renderPassNames[RND_NUM_RENDERAGENTLISTS] =
 {
 	"Render_GPU_ZPP_Opaque",
@@ -57,9 +57,9 @@ void TRndRenderAgent::SetRenderableInputList(const unsigned int idx, TRndSceneLi
 
 
 
-void TRndRenderAgent::PushRenderingMode(const TRenderHint& listRenderHint, unsigned int zprePassValidityFlag) // STUB: SHH 0x11127ab0 // The PC inline render target getter and render mode setter are unavailable in RndDriver_DX9.h.
+void TRndRenderAgent::PushRenderingMode(const TRenderHint& listRenderHint, unsigned int zprePassValidityFlag) // FUNCTION: SHH 0x11127ab0
 {
-	unsigned int depthCompare = D3DCMP_NEVER;
+	unsigned int depthWrite = 1;
 	unsigned int colorWrite = D3DCOLORWRITEENABLE_RED | D3DCOLORWRITEENABLE_GREEN |
 		D3DCOLORWRITEENABLE_BLUE | D3DCOLORWRITEENABLE_ALPHA;
 
@@ -71,9 +71,9 @@ void TRndRenderAgent::PushRenderingMode(const TRenderHint& listRenderHint, unsig
 			if (pColor)
 			{
 				TRndTexture* pDepth = pColor->GetSharedDepthTexture();
-				if (pDepth && (pDepth->GetUsageFlags() & RND_TEXTUREUSAGE_TEXTURE))
+				if (pDepth && (pDepth->m_flags & RND_TEXTUREUSAGE_TEXTURE))
 				{
-					TRndCameraState::SetRenderTarget(TRndFrameBuffer(pDepth, true), false);
+					TRndCameraState::SetRenderTarget(pDepth, false);
 					TRndCameraState::SetViewport(m_cameraViewport, false, 0.0f, 1.0f);
 					m_pSavedRenderTarget = const_cast<TRndTexture*>(pColor);
 				}
@@ -88,7 +88,8 @@ void TRndRenderAgent::PushRenderingMode(const TRenderHint& listRenderHint, unsig
 	TRndDriver::BlendEnable_Set(false);
 	TRndDriver::AlphaTestEnable_Set(false);
 	TRndDriver::ColorWrite_Set(0, colorWrite);
-	TRndDriver::DepthTest_Set(true, depthCompare);
+	TRndDriver::DepthTest_Set(true, depthWrite);
+	TRndDriver::SetRenderMode(listRenderHint.m_mode);
 
 	float minz = m_cameraDepthMin;
 	float maxz = m_cameraDepthMax;

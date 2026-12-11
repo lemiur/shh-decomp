@@ -20,7 +20,7 @@ inline TRndCamera* TRndCameraState::GetCurrent()
 	return (TRndCamera*)s_pCurrentCamera;
 }
 
-
+inline const TRndTexture* TRndCameraState::GetRenderTarget(const int rtIdx) { return TRndDriver::GetRenderTarget(rtIdx); }
 
 
 inline void TRndCameraState::PushCurrent(TRndCameraBase* pCamera)
