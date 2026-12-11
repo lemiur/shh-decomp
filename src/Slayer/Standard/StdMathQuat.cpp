@@ -1160,39 +1160,46 @@ TQuat MQuatOrthog(const TQuat& p, const TVector& axis) // FUNCTION: SHH 0x10088d
 	return p * axis;
 }
 
-TQuat MQuatSquadrev(float angle, const TVector& axis, const TQuat& p, const TQuat& a, const TQuat& b, const TQuat& q, float t) // STUB: SHH 0x10088f90 // The branches for full revolutions use different interpolation and temporary schedules.
+TQuat MQuatSquadrev(float angle, const TVector& axis, const TQuat& p, const TQuat& a, const TQuat& b, const TQuat& q, float t) // STUB: SHH 0x10088f90 // X360 Slayer_d body; retail keeps r in its own slot so all three MQuatSquad calls tail-merge into it, ours forwards r into per-path temporaries (frame 0x30 vs 0x40).
 {
-	float omega = 0.5 * angle;
-	if (omega < (double)kPi - kQuatEpsilon)
-		return MQuatSquad(p, a, b, q, t);
+	float omega = angle * 0.5f;
+	float nrevs = 0.0f;
+	TQuat r, pp, qq;
+	float s, v;
 
-	int revolutions = 0;
-	while (omega > (double)kPi)
+	if (omega < kPi - 0.0001f)
 	{
-		omega -= (double)kPi;
-		++revolutions;
+		r = MQuatSquad(p, a, b, q, t);
+		return r;
 	}
 
-	float s = t * angle / (double)kPi;
+	while (omega > kPi - 0.0001f) { omega -= kPi; nrevs += 1.0f; }
+	if (omega < 0.0f) omega = 0.0f;
+	s = t * angle / kPi;
+
 	if (s < 1.0f)
 	{
-		TQuat pp = MQuatOrthog(p, axis);
-		return MQuatSquad(p, a, pp, pp, s);
+		pp = MQuatOrthog(p, axis);
+		r = MQuatSquad(p, a, pp, pp, s);
 	}
-
-	float remaining = s + 1.0f - 2.0f * (revolutions + omega / kPi);
-	if (remaining <= 0.0f)
+	else
 	{
-		while (s >= 2.0f)
-			s -= 2.0f;
-		TQuat pp = MQuatOrthog(p, axis);
-		return MQuatSlerp(p, pp, s, false);
+		v = s + 1.0f - 2.0f * (nrevs + omega / kPi);
+		if (v <= 0.0f)
+		{
+			while (s >= 2.0f) s -= 2.0f;
+			pp = MQuatOrthog(p, axis);
+			r = MQuatSlerp(p, pp, s, false);
+		}
+		else
+		{
+			qq = -MQuatOrthog(q, axis);
+			r = MQuatSquad(qq, qq, b, q, v);
+		}
 	}
 
-	TQuat qq = -MQuatOrthog(q, axis);
-	return MQuatSquad(qq, qq, b, q, remaining);
+	return r;
 }
-
 TQuat MQuatFromAxisAng(float ang, const TVector& axis) // FUNCTION: SHH 0x10086680
 {
 	ang *= 0.5f;
@@ -1375,13 +1382,6 @@ void MQuatScale(TQuat& out, const TQuat& q, float scale) // FUNCTION: SHH 0x1008
 	out.z = q.z * factor;
 	out.w = cosine;
 }
-
-
-
-
-
-
-
 
 
 
