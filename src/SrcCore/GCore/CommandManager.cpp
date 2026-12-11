@@ -22,10 +22,10 @@ static inline TEInterface* IEngine()
 float autoValue1 = 0.0f;
 float autoValue2 = 0.0f;
 
-
-
-
-
+// The PC command assertions use the past-the-end values for the stream, device and command indices.
+#define INPUT_STREAM_INVALID INPUT_STREAM_COUNT
+#define INPUT_DEVICE_INVALID INPUT_DEVICE_COUNT
+#define COMMAND_INVALID COMMAND_COUNT
 
 
 
@@ -638,150 +638,150 @@ void TCommandManager::LockInputStream(unsigned char stream, bool fLock, bool fFl
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCommandManager::SetBinding(unsigned char stream, unsigned char command, unsigned char device, unsigned char bDevID, unsigned char object, unsigned char bBinding, float rMinRange, float rMaxRange, float rScaler) // FUNCTION: SHH 0x1010a190
+{
+	ASSERT(stream < INPUT_STREAM_INVALID);
+
+	if (stream == INPUT_STREAM_INVALID)
+		return;
+
+
+	if (!m_InputStream[stream])
+	{
+		Mem_PushCategory("Input", MEMORYGROUP_PROGRAMMING);
+		m_InputStream[stream] = new TInputStream();
+		Mem_PopCategory("Input");
+		ASSERT(m_InputStream[stream]);
+	}
+
+	TInputStream* pStream = m_InputStream[stream];
+	if (pStream->m_device >= INPUT_DEVICE_COUNT)
+	{
+		pStream->m_device = device;
+		pStream->m_bDevID = bDevID;
+	}
+
+	TCommandBinding CommandBind;
+	CommandBind.input.device = device;
+	CommandBind.input.object = object;
+	CommandBind.input.bDevID = bDevID;
+	CommandBind.input.binding = bBinding;
+	CommandBind.minrange = rMinRange;
+	CommandBind.maxrange = rMaxRange;
+	CommandBind.scaler = rScaler;
+
+	// COMMAND_INVENTORY and COMMAND_STALK on the first stream.
+	if ((command == 11 || command == 7) && stream == INPUT_STREAM_0)
+		CommandBind.unk10 = 1;
+
+	pStream->m_CommandBinds.Add(CommandBind);
+
+	bool bSlotFound = false;
+	unsigned char* pBindIndex = pStream->m_CommandBindsIndex[command].m_CommandStateIndex;
+	for (int i = 0; i < TCommandStateContainer::MAX_BINDINGS; i++)
+	{
+		if (pBindIndex[i] == 0xFF)
+		{
+			bSlotFound = true;
+			pBindIndex[i] = pStream->m_CommandBinds.Length() - 1;
+			break;
+		}
+	}
+
+	if (!bSlotFound)
+		Warning(WARNING_Scripting, TString("Too many command bindings for command %s, max bindings is %i", CommandToString(command), TCommandStateContainer::MAX_BINDINGS));
+}
+
+
+
+
+
+
+
+
+void TCommandManager::AddBinding(unsigned char stream, unsigned char command, unsigned char device, unsigned char bDevID, unsigned char object, unsigned char bBinding, float rMinRange, float rMaxRange, float rScaler) // FUNCTION: SHH 0x1010a4c0
+{
+	ASSERT(stream < INPUT_STREAM_INVALID);
+
+	if (stream == INPUT_STREAM_INVALID)
+		return;
+
+	if (!m_InputStream[stream])
+	{
+		m_InputStream[stream] = new TInputStream();
+		ASSERT(m_InputStream[stream]);
+	}
+
+	TInputStream* pStream = m_InputStream[stream];
+	if (pStream->m_device >= INPUT_DEVICE_COUNT)
+	{
+		pStream->m_device = device;
+		pStream->m_bDevID = bDevID;
+	}
+
+	TCommandBinding CommandBind;
+	CommandBind.input.device = device;
+	CommandBind.input.object = object;
+	CommandBind.input.bDevID = bDevID;
+	CommandBind.input.binding = bBinding;
+	CommandBind.minrange = rMinRange;
+	CommandBind.maxrange = rMaxRange;
+	CommandBind.scaler = rScaler;
+	pStream->m_CommandBinds.Add(CommandBind);
+
+	bool bSlotFound = false;
+	unsigned char* pBindIndex = pStream->m_CommandBindsIndex[command].m_CommandStateIndex;
+	for (int i = 0; i < TCommandStateContainer::MAX_BINDINGS; i++)
+	{
+		if (pBindIndex[i] == 0xFF)
+		{
+			bSlotFound = true;
+			pBindIndex[i] = pStream->m_CommandBinds.Length() - 1;
+			break;
+		}
+	}
+
+	if (!bSlotFound)
+		Warning(WARNING_Scripting, TString("Too many command bindings for command %s, max bindings is %i", CommandToString(command), TCommandStateContainer::MAX_BINDINGS));
+}
+
+
+void TCommandManager::ModifyBinding(unsigned char stream, unsigned char command, unsigned char oldDevice, unsigned char newDevice, unsigned char oldDevID, unsigned char newDevID, unsigned char oldObject, unsigned char newObject, unsigned char bOldBinding, unsigned char bNewBinding) // FUNCTION: SHH 0x1010a7b0
+{
+	ASSERT(stream < INPUT_STREAM_INVALID);
+	if (stream >= INPUT_STREAM_INVALID)
+		return;
+
+	if (!m_InputStream[stream])
+		return;
+
+	TInputStream* pStream = m_InputStream[stream];
+	if (pStream->m_device >= INPUT_DEVICE_COUNT)
+		return;
+
+	if (bNewBinding == bOldBinding)
+		return;
+
+	unsigned char* pBindIndex = pStream->m_CommandBindsIndex[command].m_CommandStateIndex;
+	bool bSlotFound = false;
+	for (int i = 0; i < TCommandStateContainer::MAX_BINDINGS; i++)
+	{
+		if (pBindIndex[i] != 0xFF)
+		{
+			bSlotFound = true;
+			int bindIndex = pBindIndex[i];
+			TCommandBinding& rBinding = pStream->m_CommandBinds.At(bindIndex);
+			if (rBinding.input.binding == bOldBinding && rBinding.input.device == oldDevice && rBinding.input.bDevID == oldDevID && rBinding.input.object == oldObject)
+			{
+				rBinding.input.binding = bNewBinding;
+				rBinding.input.device = newDevice;
+				rBinding.input.bDevID = newDevID;
+				rBinding.input.object = newObject;
+				return;
+			}
+		}
+	}
+}
 
 
 
@@ -845,18 +845,18 @@ void TCommandManager::ActivateConfig(unsigned char inputStream, int deviceUID, i
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+void TCommandManager::SetStreamDeviceID(unsigned char stream, unsigned char device, unsigned char bDevID) // FUNCTION: SHH 0x1010ade0
+{
+	ASSERT(stream < INPUT_STREAM_INVALID);
+	ASSERT(device < INPUT_DEVICE_INVALID);
+	if (!m_InputStream[stream])
+		return;
+	for (int i = 0; i < m_InputStream[stream]->m_CommandBinds.Length(); i++)
+		if (m_InputStream[stream]->m_CommandBinds[i].input.device == device)
+			m_InputStream[stream]->m_CommandBinds[i].input.bDevID = bDevID;
+	m_InputStream[stream]->m_device = device;
+	m_InputStream[stream]->m_bDevID = bDevID;
+}
 bool TCommandManager::IsAnyMouseButtonDown() // FUNCTION: SHH 0x1010af30
 {
 	unsigned char numDevices = IEngine()->Input()->GetPortCount(INPUT_DEVICE_MOUSE);
@@ -934,8 +934,8 @@ bool TCommandManager::IsAnyControllerButtonDown() // FUNCTION: SHH 0x1010b140
 
 	return false;
 }
-static inline bool IsControllerButtonPressed(float value) { return MAbs(value) > 0.0001f; }
-unsigned char TCommandManager::GetControllerButtonDown(unsigned char& bDevID) // STUB: SHH 0x1010b250 // The inlined threshold test keeps the sampled value at a different stack offset.
+static inline bool IsControllerButtonPressed(const TInputData& data, int button) { float value = data.GetControllerButtonValue(button); return MAbs(value) > 0.0001f; }
+unsigned char TCommandManager::GetControllerButtonDown(unsigned char& bDevID) // FUNCTION: SHH 0x1010b250
 {
 	unsigned char numDevices = IEngine()->Input()->GetPortCount(INPUT_DEVICE_CONTROLLER);
 	if (!numDevices)
@@ -954,7 +954,7 @@ unsigned char TCommandManager::GetControllerButtonDown(unsigned char& bDevID) //
 		const TInputData& data = m_rgFrames->m_rgdEvents[INPUT_DEVICE_CONTROLLER][bDevID];
 		for (unsigned char button = 0; button < CONTROLLER_BUTTONS; button++)
 		{
-			if (IsControllerButtonPressed(data.GetControllerButtonValue(button)))
+			if (IsControllerButtonPressed(data, button))
 				return button;
 		}
 	} while (bDevID++ < numDevices);
@@ -1223,7 +1223,7 @@ void TCommandManager::LockCommand(unsigned char stream, unsigned char command, b
 
 
 
-int SortEffectsByForce(TRumble* const* pOne, TRumble* const* pTwo) // STUB: SHH 0x1010d2b0 // Retail compares the right-hand force directly from the getter load in both branches.
+int SortEffectsByForce(TRumble* const* pOne, TRumble* const* pTwo) // STUB: SHH 0x1010d2b0 // Retail converts the left force before loading the right one, and loads the right through a register (movss, cvtss2sd reg); no spelling tried reproduces it.
 {
 	if ((*pOne)->GetForce() > (*pTwo)->GetForce())
 		return -1;
@@ -2086,9 +2086,9 @@ void TCommandManager::OffsetPosition(int BackTicks, int FrameOffset, int& Number
 	ASSERT(NumberOfFrames < MAX_BUFFERED_EVENTS);
 }
 
-// The PC command assertions use the past-the-end values for both indices.
-#define INPUT_STREAM_INVALID INPUT_STREAM_COUNT
-#define COMMAND_INVALID COMMAND_COUNT
+
+
+
 
 
 
@@ -2136,8 +2136,8 @@ const TCommandState& TCommandManager::GetCommandState(unsigned char stream, unsi
 	return commandState.m_CommandState;
 }
 
-#undef COMMAND_INVALID
-#undef INPUT_STREAM_INVALID
+
+
 
 
 
