@@ -55,7 +55,7 @@ inline void TPlane::Compute(const TVector& v1, const TVector& v2, const TVector&
 	{
 		if (n.LengthSquared() < epsilon * epsilon)
 		{
-			n.Set(0.0f, 0.0f, 0.0f);
+			n.Zero();
 			d = 0.0f;
 		}
 		else
