@@ -78,7 +78,7 @@ void ITriggerSequence::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 
 
 	Parent::SerializeProperties(aArchive);
 }
-void ITriggerSequence::ExecuteSequence(int index, bool bRepeat) // STUB: SHH 0x104f67e0 // Retail's slots are those of sequenceName != TString("") with operator!= and its nested operator== both expanded; written with != ours declines the nested == (/Ob1 budget: dropping one later m_dAnimations[index] site expands it), so the != form is still open.
+void ITriggerSequence::ExecuteSequence(int index, bool bRepeat) // STUB: SHH 0x104f67e0 // /Ob1 budget: with sequenceName != TString("") ours declines the nested operator==; one extra out-of-line call statement of caller IL (more budget) makes the whole function exact, frame included, so the original has slightly more caller IL than ours (X360 _d lines 107-113 hold no code).
 {
 	TString sequenceName = m_dAnimations[index].m_controller.GetSequence();
 
