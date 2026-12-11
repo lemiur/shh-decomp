@@ -387,7 +387,7 @@ inline void TRndDriver::CullMode_Set(unsigned int mode) // FUNCTION: SHH 0x11067
 	}
 }
 
-inline void TRndDriver::FillMode_Set(unsigned int mode) // STUB: SHH 0x110671a0
+inline void TRndDriver::FillMode_Set(unsigned int mode) // FUNCTION: SHH 0x110671a0
 {
 	if (InternalSet(RND_STID_FILLMODE, mode))
 	{
