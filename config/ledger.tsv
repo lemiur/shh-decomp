@@ -57239,6 +57239,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10bf2f00	src/SrcCore/GMesh/GMAnimMesh.cpp	?UpdatePlayState@TGMAnimMesh@@QAEXAAUTAnimPlayState@@MM@Z	FUNCTION	MATCH	100.00	100.00	100.00	5ade39abe0a4d9672e42c1bda386a9fe952043bb	3bd8a27cb88b2488
 0x10bf3320	src/SrcCore/GMesh/GMAnimMesh.cpp	?UpdateFadeOutBuffer@TGMAnimMesh@@QAEXAAUTAnimFadeOutBuffer@@MM@Z	FUNCTION	MATCH	100.00	100.00	100.00	5ade39abe0a4d9672e42c1bda386a9fe952043bb	26d73c70400049e8
 0x10bf39e0	src/SrcCore/GMesh/GMAnimMesh.cpp	?UpdateSlotAnimTime@TGMAnimMesh@@UAEXHM_NMM@Z	FUNCTION	MATCH	100.00	100.00	100.00	f75b6fc009a4f7192febf3f4d2343d141d4b2e0e	483f898de736227e
+0x10bf3cd0	src/SrcCore/GMesh/GMAnimMesh.cpp	?AddAnimReps@TAnimSlot@@QAEXPAUTSkeletonState@TAnimationAPI@@_N1@Z	FUNCTION	MATCH	100.00	100.00	100.00	d0c7e7479f2354e04beacb1d18f2e31a4ef7121a	d9160a34284a933e
 0x10bf5480	src/SrcCore/GMesh/GMAnimMesh.cpp	?UpdateSkeletonStateAnimReps@TGMAnimMesh@@IAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	17ec36044096c53e431fbbef4ffddeaa95b19cb3	1dcf225a1972fcf7
 0x10bf5560	src/SrcCore/GMesh/GMAnimMesh.cpp	?UpdatePSDDrivers@TGMAnimMesh@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	5ade39abe0a4d9672e42c1bda386a9fe952043bb	c8c9b5638f73a0ce
 0x10bf5960	src/SrcCore/GMesh/GMAnimMesh.cpp	?UpdateBoneGroupWeights@TGMAnimMesh@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	037f0a1ffb31a5c0
@@ -57264,7 +57265,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10bf9540	src/SrcCore/GMesh/GMAnimMesh.cpp	??0TAnimSlot@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	d71379db48bcd8cd
 0x10bf9610	src/SrcCore/GMesh/GMAnimMesh.cpp	??0TAnimPlayState@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	e6d4f02f3c3fd401
 0x10bf9680	src/SrcCore/GMesh/GMAnimMesh.cpp	??0TAnimFadeOutBuffer@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	02b6346617fe8af5
-0x10bf9720	src/SrcCore/GMesh/GMAnimMesh.cpp	?AddRep@TSkeletonState@TAnimationAPI@@QAEXABUTAnimationRep@2@@Z	STUB	MISSING	0.00	0.00	0.00	-	2b97980d80754f9a
+0x10bf9720	src/SrcCore/GMesh/GMAnimMesh.cpp	?AddRep@TSkeletonState@TAnimationAPI@@QAEXABUTAnimationRep@2@@Z	FUNCTION	MATCH	100.00	100.00	100.00	d0c7e7479f2354e04beacb1d18f2e31a4ef7121a	e202d05d742f1de4
 0x10bf9820	src/SrcCore/GMesh/GMAnimMesh.cpp	??ATSkeletonState@TAnimationAPI@@QAEAAUTAnimationRep@1@I@Z	FUNCTION	MATCH	100.00	100.00	100.00	c043bb4e08de5c88f3c86c3109aa9936fef3f6b4	77e4764df1b9a6a4
 0x10bf9890	src/SrcCore/GMesh/GMAnimMesh.cpp	?IsResourceValid@?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@QBE_NXZ	FUNCTION	MATCH	100.00	100.00	100.00	d913f3cff8c4b6766c8661f6fa308cee2902baa6	f4bd5e47c92298be
 0x10bf9940	src/SrcCore/GMesh/GMAnimMesh.cpp	?IsLoaded@?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@QBE_NXZ	STUB	DIFF	74.19	74.19	74.19	d913f3cff8c4b6766c8661f6fa308cee2902baa6	6e6da3b1f66b6360
