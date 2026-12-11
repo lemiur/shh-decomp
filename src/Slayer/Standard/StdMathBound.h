@@ -60,9 +60,9 @@ inline void TBoundBox::SetOrigin(const TVector& vOrigin) // FUNCTION: SHH 0x1103
 	m_vMin += vOrigin;
 }
 
-inline void TBoundBox::Scale(const TVector& vScale) // STUB: SHH 0x103314c0 // TVector(const TVectorP&) inlined in StdMathVector.h vs out-of-line call in retail
+inline void TBoundBox::Scale(const TVector& vScale) // FUNCTION: SHH 0x103314c0
 {
-	TVector vCenter = (m_vMax + m_vMin) * 0.5f;
+	TVector vCenter = GetCenter();
 	*this -= vCenter;
 	m_vMax *= vScale;
 	m_vMin *= vScale;

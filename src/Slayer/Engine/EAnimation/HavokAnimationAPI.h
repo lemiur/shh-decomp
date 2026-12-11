@@ -566,14 +566,40 @@ namespace hkVersionUtil
 	hkResult updateToCurrentVersion(hkPackfileReader& reader, const hkVersionRegistry& versionReg);
 }
 
+struct hkVariant
+{
+	void* m_object;
+	const hkClass* m_class;
+};
+
 class hkRootLevelContainer
 {
 public:
+	class NamedVariant
+	{
+	public:
+		NamedVariant();
+		const char* getName() const { return m_name; }
+		const hkVariant& getVariant() const { return m_variant; }
+		void set(const char* name, void* object, const hkClass& klass)
+		{
+			m_name = name;
+			m_variant.m_object = object;
+			m_variant.m_class = &klass;
+			m_className = m_variant.m_class ? m_variant.m_class->getName() : 0;
+		}
+		const char* m_name;
+		const char* m_className;
+		hkVariant m_variant;
+	};
 	void* findObjectByType(const char* typeName, const void* prevObject = 0) const;
 	void* findObjectByName(const char* objectName, const void* prevObject = 0) const;
+	NamedVariant* m_namedVariants;
+	int m_numNamedVariants;
 };
 
 extern const hkClass hkRootLevelContainerClass;
 extern const hkClass hkaAnimationContainerClass;
+namespace HavokAnimationAPI { bool PostProcessHKRootLevelContainer(const char* filename, unsigned char bVerbose); }
 
 #endif

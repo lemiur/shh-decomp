@@ -250,7 +250,7 @@ inline TVector& TVector::operator+=(const TVector& pSrc) // FUNCTION: SHH 0x1009
 	z += pSrc.z;
 	return *this;
 }
-
+inline TVector Cross(const TVector& p1, const TVector& p2) { return p1 % p2; } // FUNCTION: SHH 0x10c8fcb0
 extern const TVector g_vX; extern const TVector g_vY;
 extern const TVector g_vZ;
 void MVectorLerp(TVector& out, const TVector& from, const TVector& to, float t);
@@ -282,7 +282,7 @@ __declspec(align(16)) struct TVector4
 	float z;
 	float w;
 	float Normalize();
-	TVector4() {} TVector4(float pX, float pY, float pZ, float pW) { Set(pX, pY, pZ, pW); } TVector4(const TVector4& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; w = pSrc.w; } void Set(const TVector4& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; w = pSrc.w; }
+	TVector4() {} TVector4(float pX, float pY, float pZ, float pW) { Set(pX, pY, pZ, pW); } TVector4(const TVector& pSrc, float pw) { Set(pSrc, pw); } TVector4(const TVector4& pSrc) { Set(pSrc); } void Set(const TVector4& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; w = pSrc.w; }
 	TVector4 operator-() const
 	{
 		return TVector4(-x, -y, -z, -w);

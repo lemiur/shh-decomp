@@ -86,7 +86,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioReaper::ProcessEvents() // FUNCTION: SHH 0x
 
 
 
-StdAudio::SA_ERROR StdAudio::StdAudioReaper::ProcessEvent(StdAudio::StdAudioEvent* pCurrentEvent) // STUB: SHH 0x10c57630 // The inline lock retry and optional timing state still leave a 12-byte frame difference.
+StdAudio::SA_ERROR StdAudio::StdAudioReaper::ProcessEvent(StdAudio::StdAudioEvent* pCurrentEvent) // FUNCTION: SHH 0x10c57630
 {
 
 	StdAudioItem* pItemToDestroy;
@@ -104,7 +104,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioReaper::ProcessEvent(StdAudio::StdAudioEven
 
 			pItemToDestroy = m_pContext->LockTurn<StdAudioItem>(idItemToDestroy);
 			if (IsError(pItemToDestroy)) {
-				STDAUDIO_DEBUG(TString("Could not lock item %d for destruction", idItemToDestroy).GetBufPtr());
+				STDAUDIO_DEBUG(*TString("Could not lock item %d for destruction", idItemToDestroy));
 				return StdAudioProcess::ProcessEvent(pCurrentEvent);
 			}
 
@@ -121,8 +121,8 @@ StdAudio::SA_ERROR StdAudio::StdAudioReaper::ProcessEvent(StdAudio::StdAudioEven
 
 
 
-
-
+			float fEndTime; // the timing capture that reads these is compiled out (the X360 debug build keeps both)
+			float fDifference;
 			bool bCapturing = false;
 
 

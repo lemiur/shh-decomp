@@ -45,7 +45,7 @@ struct TRndPlaybackInterface
 	virtual TRndTexture* GetCurrentFrame() = 0;
 	bool IsFullScreen();
 	bool IsBehindUI();
-	bool IsSoundEnabled();
+	bool IsSoundEnabled() { return m_bSoundEnabled; }
 	void SetSoundEnabled(bool enabled) { m_bSoundEnabled = enabled; }
 protected:
 	virtual void Open() = 0;

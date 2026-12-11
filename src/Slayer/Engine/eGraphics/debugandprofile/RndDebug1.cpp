@@ -277,7 +277,7 @@ void TRndDebug::GetLookAtMatrix(const TVector& vPos, const TVector& vDir, TMatri
 	tmDst = TMatrix4(vX, vY, vDir, vPos);
 }
 
-
+#include "../../../Standard/StdMathTransform.h"
 
 
 
@@ -290,95 +290,95 @@ void TRndDebug::DrawSpotVertexLight(const TRndVertexLight* pRndVertexLight) // F
 	DrawSpotVertexLight(pRndVertexLight, const_cast<TRndVertexLight*>(pRndVertexLight)->GetOuter(), rgbaOuter);
 }
 
-void TRndDebug::DrawSpotVertexLight(const TRndVertexLight* pRndVertexLight, float fAngle, const TRGBA& rgbaColor) // STUB: SHH 0x11029050 // The spotlight cone geometry and PC vertex-light layout are incomplete.
+void TRndDebug::DrawSpotVertexLight(const TRndVertexLight* pRndVertexLight, float fAngle, const TRGBA& rgbaColor) // STUB: SHH 0x11029050 // Code-exact once MathMin/MathMax are the X360 single-return ternaries (stdmathinclude.h 42-44, 53-55); the tree's if/else form changes MathRange<int,float,float> on line 359.
 {
+	float fRange = pRndVertexLight->GetFarClip();
+	TVector m_vCirclePosList[32];
+	float fAngle2 = (2.0f * 3.1415927f) / 32.0f;
 
+	for (int ii = 0; ii < 32; ii++)
+	{
+		m_vCirclePosList[ii].x = MCos(fAngle2 * ii);
+		m_vCirclePosList[ii].y = MSin(fAngle2 * ii);
+		m_vCirclePosList[ii].z = 0.0f;
+	}
 
+	fAngle = fAngle * 0.017453292f;
+	fRange = fRange * powf(1.0f, 1.0f / 3.0f);
 
+	TVector vCenter(0.0f, 0.0f, 0.0f);
+	TVector vRotate(0.0f, -1.0f, 0.0f);
 
+	TTransform tt;
 
+	tt.ApplyRotateNormal(TVector(0.0f, 0.0f, -1.0f), vRotate);
 
+	TMatrix4 tmLocalToWorld;
 
+	GetLookAtMatrix(const_cast<TRndVertexLight*>(pRndVertexLight)->GetPosition(), const_cast<TRndVertexLight*>(pRndVertexLight)->GetDirection(), tmLocalToWorld);
+	tt.ApplyMatrix(tmLocalToWorld);
 
+	TArray<TVector> dPoint;
+	float fHalfAngle = fAngle * 0.5f;
+	float fY = MCos(fHalfAngle);
+	float fX = MSin(fHalfAngle);
+	TVector vPos1 = tt.Transform(vCenter);
+	TVector vPos2 = tt.Transform((TVector(fX, -fY, 0.0f) - vCenter) * fRange + vCenter);
 
+	dPoint.Add(vPos1);
+	dPoint.Add(vPos2);
 
+	vPos2 = tt.Transform((TVector(-fX, -fY, 0.0f) - vCenter) * fRange + vCenter);
 
+	dPoint.Add(vPos1);
+	dPoint.Add(vPos2);
 
+	vPos2 = tt.Transform((TVector(0.0f, -fY, fX) - vCenter) * fRange + vCenter);
 
+	dPoint.Add(vPos1);
+	dPoint.Add(vPos2);
 
+	vPos2 = tt.Transform((TVector(0.0f, -fY, -fX) - vCenter) * fRange + vCenter);
 
+	dPoint.Add(vPos1);
+	dPoint.Add(vPos2);
 
+	for (int ii = 0, nTotal = 32; ii < nTotal; ii++)
+	{
+		int nNext = MathWrap(ii + 1, 32);
+		TVector& vMul1 = m_vCirclePosList[ii];
+		TVector& vMul2 = m_vCirclePosList[nNext];
 
+		vPos1 = tt.Transform((TVector(fX * vMul1.x, -fY, fX * vMul1.y) - vCenter) * fRange + vCenter);
+		vPos2 = tt.Transform((TVector(fX * vMul2.x, -fY, fX * vMul2.y) - vCenter) * fRange + vCenter);
 
+		dPoint.Add(vPos1);
+		dPoint.Add(vPos2);
+	}
 
+	for (int ii = 0, nTotal = MathRange(5, fAngle / 3.1415927f * 32, 32.0f); ii < nTotal; ii++)
+	{
+		float fArc1 = fAngle * ii / nTotal - fHalfAngle;
+		float fArc2 = fAngle * (ii + 1) / nTotal - fHalfAngle;
+		float fX1 = MCos(fArc1);
+		float fY1 = MSin(fArc1);
+		float fX2 = MCos(fArc2);
+		float fY2 = MSin(fArc2);
 
+		vPos1 = tt.Transform((TVector(fY1, -fX1, 0.0f) - vCenter) * fRange + vCenter);
+		vPos2 = tt.Transform((TVector(fY2, -fX2, 0.0f) - vCenter) * fRange + vCenter);
 
+		dPoint.Add(vPos1);
+		dPoint.Add(vPos2);
 
+		vPos1 = tt.Transform((TVector(0.0f, -fX1, fY1) - vCenter) * fRange + vCenter);
+		vPos2 = tt.Transform((TVector(0.0f, -fX2, fY2) - vCenter) * fRange + vCenter);
 
+		dPoint.Add(vPos1);
+		dPoint.Add(vPos2);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TRnd3DPrim::List(dPoint, CONTEXTPRIM_LINELIST, rgbaColor, 1.0f, false, -1);
 }
 
 void TRndDebug::DrawOmniVertexLight(const TRndVertexLight* pRndVertexLight) // FUNCTION: SHH 0x1102afb0
@@ -489,258 +489,258 @@ void TRndDebug::DrawDebugSweep(TVector* frustumBox) // FUNCTION: SHH 0x1102bf50
 
 
 
-void TRndDebug::DrawDebugKeys() // STUB: SHH 0x1102c150 // The original debug-key input calls and state are unresolved.
+void TRndDebug::DrawDebugKeys() // FUNCTION: SHH 0x1102c150
 {
 
+	TRndFont::PushFont(0);
 
+	unsigned int currentY = 0;
 
 
+	if (TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_SHOWZPREPASS))
+	{
+		TRndFont::DrawASCIIString(1000.0f, 32.0f, "Z Pre Pass Polygons", TColor(200, 255, 255, 255), 0.5f, 0.5f, -1, -1);
 
 
+		static TColor complexityColor[2] = {
+			TColor(200, 0, 255, 0),
 
+			TColor(200, 255, 0, 0)
+		};
 
+		static char* complexityDescription[2] = { "Valid", "Invalid" };
 
 
 
+		for (unsigned int y = 0; y < 2; ++y)
+		{
+			TRnd2DPrim::Rectangle(TRectangle(1000.0f, y * 16.0f + 48.0f, 64.0f, 16.0f), true, complexityColor[y], true, 0.0f, false, -1);
+			TRndFont::DrawASCIIString(1076.0f, y * 16.0f + 48.0f, complexityDescription[y], TColor(200, 200, 200, 200), 0.5f, 0.5f, -1, -1);
+		}
 
+		currentY = 3;
+	}
+	else if (TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_SHOWOVERDRAW))
+	{
+		if (!TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_DISABLEZPREPASS))
+			TRndFont::DrawASCIIString(1000.0f, 32.0f, "Polygon Overdraw", TColor(200, 255, 255, 255), 0.5f, 0.5f, -1, -1);
+		else
+			TRndFont::DrawASCIIString(1000.0f, 32.0f, "Polygon Overdraw (no z-pre-pass)", TColor(200, 255, 255, 255), 0.5f, 0.5f, -1, -1);
 
 
+		static TColor complexityColor[2] = {
+			TColor(200, 0, 255, 0),
 
+			TColor(200, 255, 0, 0)
+		};
 
+		static char* complexityDescription[2] = { "Opaques", "Transparencies" };
 
 
 
+		for (unsigned int y = 0; y < 2; ++y)
+		{
+			TRnd2DPrim::Rectangle(TRectangle(1000.0f, y * 16.0f + 48.0f, 64.0f, 16.0f), true, complexityColor[y], true, 0.0f, false, -1);
+			TRndFont::DrawASCIIString(1076.0f, y * 16.0f + 48.0f, complexityDescription[y], TColor(200, 200, 200, 200), 0.5f, 0.5f, -1, -1);
+		}
 
+		currentY = 3;
+	}
+	else if (TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_SHOWPROJECTORCOMPLEXITY) || TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_SHOWPERPIXELCOMPLEXITY))
+	{
+		if (TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_SHOWPROJECTORCOMPLEXITY))
+			TRndFont::DrawASCIIString(1000.0f, 32.0f, "Projector Light Complexity", TColor(200, 255, 255, 255), 0.5f, 0.5f, -1, -1);
 
+		if (TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_SHOWPERPIXELCOMPLEXITY))
+			TRndFont::DrawASCIIString(1000.0f, 32.0f, "Per-Pixel Light Complexity", TColor(200, 255, 255, 255), 0.5f, 0.5f, -1, -1);
 
 
 
+		static TColor complexityColor[7] = {
+			TColor(200, 255, 255, 255),
+			TColor(200, 0, 255, 0),
+			TColor(200, 255, 255, 0),
+			TColor(200, 0, 0, 255),
+			TColor(200, 255, 0, 255),
+			TColor(200, 255, 0, 0),
 
+			TColor(200, 0, 0, 0)
+		};
 
+		static char* complexityDescription[7] = {
+			"No lights",
+			"1 light - ok",
+			"2 lights - ok",
+			"3 lights - not good",
+			"4 lights - getting worse",
+			"5 lights - really bad!",
+			">5 lights - catastrophic!!!" };
 
+		for (unsigned int y = 0; y < 7; ++y)
+		{
+			TRnd2DPrim::Rectangle(TRectangle(1000.0f, y * 16.0f + 48.0f, 64.0f, 16.0f), true, complexityColor[y], true, 0.0f, false, -1);
+			TRndFont::DrawASCIIString(1076.0f, y * 16.0f + 48.0f, complexityDescription[y], TColor(200, 200, 200, 200), 0.5f, 0.5f, -1, -1);
+		}
 
+		currentY = 8;
+	}
+	else if (TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_SHOWCULLDIRECTION))
+	{
+		TRndFont::DrawASCIIString(1000.0f, 32.0f, "Polygon Cull Mode", TColor(200, 255, 255, 255), 0.5f, 0.5f, -1, -1);
 
 
+		static TColor complexityColor[2] = {
+			TColor(200, 0, 255, 0),
 
+			TColor(200, 255, 0, 0)
+		};
 
+		static char* complexityDescription[2] = { "Enabled", "Disabled" };
 
 
 
+		for (unsigned int y = 0; y < 2; ++y)
+		{
+			TRnd2DPrim::Rectangle(TRectangle(1000.0f, y * 16.0f + 48.0f, 64.0f, 16.0f), true, complexityColor[y], true, 0.0f, false, -1);
+			TRndFont::DrawASCIIString(1076.0f, y * 16.0f + 48.0f, complexityDescription[y], TColor(200, 200, 200, 200), 0.5f, 0.5f, -1, -1);
+		}
 
+		currentY = 3;
+	}
 
 
+	if (TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_DISABLEOPAQUES))
+	{
+		TRndFont::DrawASCIIString(1000.0f, currentY * 16.0f + 32.0f, "Transparent Polygons Only", TColor(200, 255, 255, 255), 0.5f, 0.5f, -1, -1);
 
+		currentY++;
+	}
 
+	if (TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_DISABLETRANSPARENCIES))
+	{
+		TRndFont::DrawASCIIString(1000.0f, currentY * 16.0f + 32.0f, "Opaque Polygons Only", TColor(200, 255, 255, 255), 0.5f, 0.5f, -1, -1);
 
+		currentY++;
+	}
 
 
+	if (TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_DISABLE_SUNLIGHT_SHADER))
+	{
+		TRndFont::DrawASCIIString(1000.0f, currentY * 16.0f + 32.0f, "Sunlight Disabled", TColor(200, 255, 255, 255), 0.5f, 0.5f, -1, -1);
 
+		currentY++;
+	}
 
+	if (TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_DISABLE_PROJECTOR_SHADER))
+	{
+		TRndFont::DrawASCIIString(1000.0f, currentY * 16.0f + 32.0f, "Projectors Disabled", TColor(200, 255, 255, 255), 0.5f, 0.5f, -1, -1);
 
+		currentY++;
+	}
 
+	if (TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_DISABLE_PERPIXEL_SHADER))
+	{
+		TRndFont::DrawASCIIString(1000.0f, currentY * 16.0f + 32.0f, "Per Pixels Disabled", TColor(200, 255, 255, 255), 0.5f, 0.5f, -1, -1);
 
+		currentY++;
+	}
 
 
+	if (TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_PORTALS))
+	{
+		TRndFont::DrawASCIIString(1000.0f, currentY * 16.0f + 32.0f, "Portal Key", TColor(200, 255, 255, 255), 0.5f, 0.5f, -1, -1);
 
+		currentY++;
 
 
+		static TColor complexityColor[5] = {
+			TColor(200, 0, 0, 255),
+			TColor(200, 255, 255, 0),
+			TColor(200, 0, 255, 255),
+			TColor(200, 128, 128, 0),
 
+			TColor(200, 0, 128, 128)
+		};
 
+		static char* complexityDescription[5] = {
+			"Skybox",
+			"Indoor",
+			"Outdoor",
+			"Indoor Impostor",
+			"Outdoor Impostor" };
 
+		for (unsigned int y = 0; y < 5; ++y)
+		{
+			TRnd2DPrim::Rectangle(TRectangle(1000.0f, currentY * 16.0f + 32.0f, 64.0f, 16.0f), true, complexityColor[y], true, 0.0f, false, -1);
+			TRndFont::DrawASCIIString(1076.0f, currentY * 16.0f + 32.0f, complexityDescription[y], TColor(200, 200, 200, 200), 0.5f, 0.5f, -1, -1);
 
+			currentY++;
+		}
+	}
 
 
+	if (TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_LIGHTFRUSTUMS))
+	{
+		TRndFont::DrawASCIIString(1000.0f, currentY * 16.0f + 32.0f, "Light Key", TColor(200, 255, 255, 255), 0.5f, 0.5f, -1, -1);
 
+		currentY++;
 
 
+		static TColor complexityColor[7] = {
+			TColor(200, 0, 255, 0),
+			TColor(200, 255, 255, 0),
+			TColor(200, 255, 128, 25),
+			TColor(200, 0, 128, 0),
+			TColor(200, 0, 0, 255),
+			TColor(200, 0, 128, 255),
 
+			TColor(200, 255, 0, 255)
+		};
 
+		static char* complexityDescription[7] = {
+			"Static Projector/Spot",
+			"Dynamic Projector/Spot",
+			"Sunlight",
+			"Non Shadow-Casting Projector",
+			"Character Omni",
+			"Character Spot",
+			"Omni" };
 
+		for (unsigned int y = 0; y < 7; ++y)
+		{
+			TRnd2DPrim::Rectangle(TRectangle(1000.0f, currentY * 16.0f + 32.0f, 64.0f, 16.0f), true, complexityColor[y], true, 0.0f, false, -1);
+			TRndFont::DrawASCIIString(1076.0f, currentY * 16.0f + 32.0f, complexityDescription[y], TColor(200, 200, 200, 200), 0.5f, 0.5f, -1, -1);
 
+			currentY++;
+		}
+	}
 
 
+	if (TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_SECTORBOUNDS))
+	{
+		TRndFont::DrawASCIIString(1000.0f, currentY * 16.0f + 32.0f, "Sector Bounds", TColor(200, 255, 255, 255), 0.5f, 0.5f, -1, -1);
 
+		currentY++;
 
 
+		static TColor complexityColor[2] = {
+			TColor(200, 255, 32, 32),
 
+			TColor(200, 32, 255, 32)
+		};
 
+		static char* complexityDescription[2] = { "Indoor", "Outdoor" };
 
 
 
+		for (unsigned int y = 0; y < 2; ++y)
+		{
+			TRnd2DPrim::Rectangle(TRectangle(1000.0f, currentY * 16.0f + 32.0f, 64.0f, 16.0f), true, complexityColor[y], true, 0.0f, false, -1);
+			TRndFont::DrawASCIIString(1076.0f, currentY * 16.0f + 32.0f, complexityDescription[y], TColor(200, 200, 200, 200), 0.5f, 0.5f, -1, -1);
 
+			currentY++;
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TRndFont::PopFont();
 }

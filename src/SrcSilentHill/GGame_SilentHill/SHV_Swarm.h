@@ -105,7 +105,7 @@ struct TSwarmAttachmentManager
 		TIDString GetBoneName() const { return m_boneName; } // FUNCTION: SHH 0x10ced580
 		const char* GetDetachSeq() const { return m_detachSeq; }
 		short GetAttachSeq() const { return m_attachSeq; }
-		float GetPriority() const { return m_priority; }
+		float GetPriority() const { return (m_priority); }
 		void SetOccupant(int occupantID);
 		int GetOccupant() const { return m_occupantID; }
 		bool IsOccupied();

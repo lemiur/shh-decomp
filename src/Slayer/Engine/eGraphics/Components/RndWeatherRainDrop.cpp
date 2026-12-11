@@ -17,7 +17,7 @@ TVectorP TRainParticles::s_lastGridPos;
 #include "../system/RndDisplayManager.h"
 #include "../../../Standard/StdTimer.h"
 struct TParticleStream { TVectorP m_vPosition; float m_size; unsigned int m_vColor; unsigned int m_normal_frame; unsigned int m_velocity; short m_vRotation; short m_vAspect; };
-
+#include "../Scene/RndCamera.hpp"
 
 
 
@@ -274,85 +274,85 @@ void TRainParticleSystem::Update(const float elapsedTime) // FUNCTION: SHH 0x111
 
 
 
-void TRainParticles::RenderParticles(TSimpleParticleMaterial* pMaterial, TRndCamera* camera) // STUB: SHH 0x11183130 // The dynamic vertex stream and camera-facing rain-streak geometry remain incomplete.
+void TRainParticles::RenderParticles(TSimpleParticleMaterial* pMaterial, TRndCamera* camera) // FUNCTION: SHH 0x11183130
 {
-	// The rain vertex stream and camera-facing geometry need recovery.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (!camera)
+		return;
+	TMatrix4 cameraMatrix = camera->GetMatrix();
+	float camX = cameraMatrix.rl.x;
+	float camY = cameraMatrix.rl.y;
+	float camZ = cameraMatrix.rl.z;
+	float xPos = (int)(camX / 256.0f);
+	float yPos = (int)(camY / 400.0f);
+	float zPos = (int)(camZ / 256.0f);
+	if (camX < 0.0f)
+		xPos -= 0.5f;
+	else
+		xPos += 0.5f;
+	if (camY < 0.0f)
+		yPos -= 1.0f;
+	if (camZ < 0.0f)
+		zPos -= 0.5f;
+	else
+		zPos += 0.5f;
+	if (s_lastGridPos.x != xPos ||
+		s_lastGridPos.y != yPos ||
+		s_lastGridPos.z != zPos)
+	{
+		s_lastGridPos.x = xPos;
+		s_lastGridPos.y = yPos;
+		s_lastGridPos.z = zPos;
+		int gridNum = 0;
+		for (int z = 0; z < 5; z++)
+		{
+			for (int x = 0; x < 5; x++)
+			{
+				float xOffset = x - 2;
+				float zOffset = z - 2;
+				s_particleGrid[gridNum].rl.x = (xPos + xOffset) * 256.0f;
+				s_particleGrid[gridNum].rl.y = yPos * 400.0f;
+				s_particleGrid[gridNum].rl.z = (zPos + zOffset) * 256.0f;
+				gridNum++;
+				if (x > 0 && x < 4 && z > 0 && z < 4)
+				{
+					s_particleGrid[gridNum].rl.x = (xPos + xOffset) * 256.0f;
+					s_particleGrid[gridNum].rl.y = (yPos + 1.0f) * 400.0f;
+					s_particleGrid[gridNum].rl.z = (zPos + zOffset) * 256.0f;
+					gridNum++;
+					s_particleGrid[gridNum].rl.x = (xPos + xOffset) * 256.0f;
+					s_particleGrid[gridNum].rl.y = (yPos - 1.0f) * 400.0f;
+					s_particleGrid[gridNum].rl.z = (zPos + zOffset) * 256.0f;
+					gridNum++;
+				}
+			}
+		}
+	}
+	TRndParticleGeom* pGeom = static_cast<TRndParticleGeom*>(pMaterial->m_pRenderable);
+	pGeom->SetTexture(pMaterial->m_pTexture);
+	TBoundSphere bound;
+	bound.m_radius = MSqrt(128.0f * 128.0f + 200.0f * 200.0f + 128.0f * 128.0f);
+	for (int i = 0; i < 43; i++)
+	{
+		TBoundBox tmpBox;
+		tmpBox.m_vMin.x = s_particleGrid[i].rl.x - 128.0f;
+		tmpBox.m_vMin.y = s_particleGrid[i].rl.y;
+		tmpBox.m_vMin.z = s_particleGrid[i].rl.z - 128.0f;
+		tmpBox.m_vMax.x = s_particleGrid[i].rl.x + 128.0f;
+		tmpBox.m_vMax.y = s_particleGrid[i].rl.y + 400.0f;
+		tmpBox.m_vMax.z = s_particleGrid[i].rl.z + 128.0f;
+		if (camera->GetBoxVisibility(tmpBox) != VISIBILITY_INVISIBLE)
+		{
+			TRndInstancedImmGeometry* pInstancedParticle = new TRndInstancedImmGeometry;
+			TMatrix4& refWorldMtx = pInstancedParticle->GetWorldTransform();
+			pInstancedParticle->m_pTemplateGeometry = pGeom;
+			refWorldMtx = s_particleGrid[i];
+			bound.m_center = refWorldMtx.rl;
+			pInstancedParticle->SetBoundSphere(bound);
+			pInstancedParticle->AddToRenderList(pMaterial->m_renderList);
+			pInstancedParticle->SetRenderPassHint_PostBackBufferBlur();
+			pInstancedParticle->SetAsParticle();
+		}
+	}
 
 
 

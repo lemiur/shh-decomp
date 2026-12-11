@@ -121,7 +121,7 @@ void TTargetFinder::UpdateCharacters() // FUNCTION: SHH 0x106ea0b0
 
 }
 
-int TTargetFinder::GetClosestTarget(const TVector& direction, float cosAngle, int excludeTarget) // STUB: SHH 0x106ea600
+int TTargetFinder::GetClosestTarget(const TVector& direction, float cosAngle, int excludeTarget) // FUNCTION: SHH 0x106ea600
 {
 	float bestDot = -1.0f;
 	int bestTarget = 0;
@@ -132,7 +132,7 @@ int TTargetFinder::GetClosestTarget(const TVector& direction, float cosAngle, in
 			IObject* pObj = TGO::GetObject(m_dCharacters[i].id, false);
 			if (pObj)
 			{
-				const TVector& vDir = (pObj->Mtx_GetPosition() - m_pMe->Mtx_GetPosition()).Normal();
+				TVector vDir = (pObj->Mtx_GetPosition() - m_pMe->Mtx_GetPosition()).Normal();
 				float dot = m_pMe->Mtx_GetWorld().rz ^ vDir;
 				if (dot > cosAngle && (vDir ^ direction) > 0.0f && dot > bestDot)
 				{

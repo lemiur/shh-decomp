@@ -504,7 +504,7 @@ float scripting::TScriptCharacter::grCharToCtrl_Z(float x, float z) // FUNCTION:
 	L_CharToCtrl(vChar, vCtrl);
 	return vCtrl.z;
 }
-float scripting::TScriptCharacter::grCharToCtrl_Angle(float x, float z) // STUB: SHH 0x105be0e0 // Open: retail copies the cross product from its return temporary at a fixed frame address; the assignment here copies through eax.
+float scripting::TScriptCharacter::grCharToCtrl_Angle(float x, float z) // STUB: SHH 0x105be0e0 // Code-exact once StdMathVector.h has the inline Cross (X360 stdmathvector.h:250) and line 530 reads cross = Cross(facing, ctrl).
 {
 
 
