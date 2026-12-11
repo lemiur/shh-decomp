@@ -98,8 +98,8 @@ static inline TEInterface* IEngine()
 #include "ILetterBox.h"
 #include "ICinematicsManager.h"
 #include "SrcCore/GHavokPhysics/HavokDebugger.h"
-
-
+#include "StdFileDiscAccess.h"
+#include "StdGlobalShell.h"
 
 
 
@@ -4487,6 +4487,12 @@ void TGame::InitPersistentSystems() // FUNCTION: SHH 0x101cdbc0
 }
 
 
+struct TPathSystem;
+struct TSceneResourceLoadData
+{
+	TArray<IInstance*> dInstance;
+	TPathSystem* pPathSystem;
+};
 
 
 
@@ -4496,6 +4502,69 @@ void TGame::InitPersistentSystems() // FUNCTION: SHH 0x101cdbc0
 
 
 
+bool TGame::DoMapLoad(const char* szMapName, TString* pOutputMessage, bool bLog) // STUB: SHH 0x101cdf40 // all instructions equal but the inline TIDString::ToUlong at the JapaneseLanguage test (as InitGameInstance: retail saves edi and loads m_CRC_2 into esi:edi before __allshl) and the Render argument, which retail loads from the 0.017f constant rather than from fElapsed
+{
+	IStandard->base.pIF->lpConsole->SetActive(false, false);
+	m_pManager_Map->m_bReinitializing = true;
+	IStandard->base.pIF->pDynamicParams->godMode = false;
+	bool bUseLoadingThread = ShouldUseLoadingScreen();
+	if (!bUseLoadingThread)
+		TGameLoadLog::SetEnabled(true);
+	else
+		TGameLoadLog::SetEnabled(false);
+	TString prevMapName;
+	m_pManager_Map->Query_Name(prevMapName);
+	TStartupParameters params;
+	TString mapNameOnly(szMapName);
+	mapNameOnly.Path_GetName();
+	params.pLoadMap = szMapName;
+	bool bMapChanged = m_bFirstLoad || StrICmp(szMapName, prevMapName.GetBufPtr()) != 0;
+	if (!m_bFirstLoad)
+	{
+		m_pManagerObject->m_isMapUnloading = true;
+		TSoundAPI::GetSingleton()->ShutdownEngine();
+		DoMapUnload(mapNameOnly);
+		Log("\t\tResetting Level Heap and Reporting Leaks...");
+		TCriticalSection::StdCriticalSection(STD_CRITSEC_HEAPSWITCH_LOADING).Enter();
+		TCriticalSection::StdCriticalSection(STD_CRITSEC_HEAPSWITCH_RENDER).Enter();
+		TCriticalSection::StdCriticalSection(STD_CRITSEC_HEAPSWITCH_AUDIO).Enter();
+		TIDString::OnMapUnload();
+		TTimerManager::OnMapUnload();
+		physics::OnMapUnload();
+		SlayerFileSystem().m_pDiscAccessThreadResumeWork->Reset();
+		while (SlayerFileSystem().IsDoingAsyncWork())
+			Threading_Sleep(0.0f, false);
+		FileSystemDiscAccess().OnMapUnload();
+		SlayerFileSystem().m_platformDataFactory.OnMapUnload();
+		SlayerFileSystem().m_pDiscAccessThreadResumeWork->Set();
+		ResetLevelHeap();
+		TTimerManager::OnHeapReset();
+		TCriticalSection::StdCriticalSection(STD_CRITSEC_HEAPSWITCH_AUDIO).Exit();
+		TCriticalSection::StdCriticalSection(STD_CRITSEC_HEAPSWITCH_RENDER).Exit();
+		TCriticalSection::StdCriticalSection(STD_CRITSEC_HEAPSWITCH_LOADING).Exit();
+		m_pManagerObject->OnHeapReset();
+		m_pManagerObject->m_isMapUnloading = false;
+		IAudioManager::GetSingleton()->OnHeapReset();
+		TSoundAPI::GetSingleton()->InitializeEngine();
+		TSoundAPI::GetSingleton()->SetMusicVolume(IStandard->base.pIF->pDynamicParams->soundVolumeMusic * m_musicScale);
+		m_prevMusicScale = IStandard->base.pIF->pDynamicParams->soundVolumeMusic;
+		TSoundAPI::GetSingleton()->SetSFXVolume(IStandard->base.pIF->pDynamicParams->soundVolumeFX * m_SFXScale);
+		m_prevSFXScale = IStandard->base.pIF->pDynamicParams->soundVolumeFX;
+		TSoundAPI::GetSingleton()->SetDialogueVolume(IStandard->base.pIF->pDynamicParams->soundVolumeVoice * m_VoiceScale);
+		m_prevVoiceScale = IStandard->base.pIF->pDynamicParams->soundVolumeVoice;
+		IAudioManager::GetSingleton()->OnMapLoad();
+	}
+	bool status = false;
+	TFileName mapName;
+	status = TManager_Base::ConvertMapName(szMapName, mapName);
+	if (!status)
+	{
+		if (BootToLauncher())
+		{
+			return false;
+		}
+		else
+		{
 
 
 
@@ -4561,6 +4630,33 @@ void TGame::InitPersistentSystems() // FUNCTION: SHH 0x101cdbc0
 
 
 
+			ASSERTMSG(status, TErrorString("Map name '%s' couldn't be found.  Reloading previous map.", szMapName));
+			TManager_Base::ConvertMapName(prevMapName.GetBufPtr(), mapName);
+		}
+	}
+	const char* mapFileName = mapName.GetFile(REMOVE_EXT);
+	if (IStandard->base.pIF->pStaticParams)
+	{
+		IStandard->base.pIF->pStaticParams->levelName = szMapName;
+		IStandard->base.pIF->pStaticParams->strLevelName = szMapName;
+	}
+	TRndDeviceManager::OnMapLoad();
+	if (bUseLoadingThread)
+		StartLoadingScreenIfEnabled();
+	Log(TString("==> Setting map to '%s'", mapName.GetFullFilePath()));
+	char buffer[256];
+	sprintf(buffer, "Setting Level %s...", mapFileName);
+	if (IStandard->base.pIF->pStaticParams->setPackMode == 1)
+		StrCat(buffer, "Using pack mode");
+	TGameLoadLog::Message(buffer, false, true, TRGB(1.0f, 0.2f, 0.2f));
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->setPackMode)
+	{
+		TGameLoadLog::Message("\t\tPreparing Level Pak", true, true);
+		IStandard->base.pIF->pRes->InitPackMode(szMapName);
+		TGameLoadLog::Message("\t\tLoading Level Resources", false, true);
+		IStandard->base.pIF->pRes->LoadAllResources(false);
+	}
+	m_mapElapsed = 0.0f;
 
 
 
@@ -4581,11 +4677,52 @@ void TGame::InitPersistentSystems() // FUNCTION: SHH 0x101cdbc0
 
 
 
+	TTimerManager::PushTimer(__FILE__, __LINE__, "MapInit");
+	if (!m_bFirstLoad)
+	{
+		for (int i = 0; i < m_dManager.Length(); i++)
+			m_dManager[i]->Startup(params);
+	}
+	TGameManager::ReInit();
 
 
 
 
 
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+	TTimerManager::PushTimer(__FILE__, __LINE__, "MapInit2");
+	m_mapElapsed = 0.0f;
+	for (int i = 0; i < m_dManager.Length(); i++)
+		m_dManager[i]->Map_PreLoad();
+	m_status.mapCompleted = false;
+	TGameLoadLog::Message("\t\tLoading GameInfo", true, true);
+	TGameInfoManager::GetSingleton();
+	TGameLoadLog::Message("\t\tDeleting temporary instances", true, true);
+	m_pManagerObject->ClearDeletableInstances();
+	TGameLoadLog::Message("\t\tInit Streaming", true, true);
+	IStandard->base.pIF->pStreamMgr->SetMap(szMapName);
+	{
+		const char* japVarName = "JapaneseLanguage";
+		TVariableDefinition varDef;
+		if (TVariableSystem::GetInstance()->GetVariableDefinition(TIDStringLiteral(japVarName).ToUlong(), varDef))
+		{
+			if (StrICmp(IStandard->base.pIF->pStaticParams->strLanguage.GetBufPtr(), "japanese") == 0)
+				varDef.m_bValue = true;
+			TVariableSystem::GetInstance()->UpdateGlobalVariable(varDef);
+		}
+		else
+		{
+			Warning(WARNING_LevelDesign, TString("The variable '%s' was not found in the Variables.xml file.", japVarName));
+		}
+	}
+	TSceneResourceLoadData data;
+	TTimerManager::SetTimer("MapSerialize");
+	m_pManager_Map->m_isValid = true;
+	m_pManager_Map->m_name = mapFileName;
+	IStandard->base.pIF->pRes->BeginPreCaching();
+	TSoundAPI::GetSingleton()->SetPreCaching(true);
+	if (IStandard->base.pIF->pStaticParams->precacheCharacters)
+		TGCoreInterface::GetGCoreInterface()->PrecacheCharacters();
 
 
 
@@ -4618,17 +4755,63 @@ void TGame::InitPersistentSystems() // FUNCTION: SHH 0x101cdbc0
 
 
 
+	TTimerManager::PopTimer(__FILE__, __LINE__);
 
+	TTimerManager::PushTimer(__FILE__, __LINE__, "MapInit3");
+	if (IncludePreCacheStep())
+	{
+		for (int i = 0; i < m_dSingleton.Length(); i++)
+			m_dSingleton[i]->PreCacheForLevelSpecificSingleton();
+	}
 
 
 
 
 
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+	TTimerManager::PushTimer(__FILE__, __LINE__, "MapInit4");
+	TGameLoadLog::Message("\t\tInitializing Weapons...", true, true);
+	TWeaponManager::GetInstance()->PreCache();
+	TWeaponManager::GetInstance()->Init();
 
 
 
+	TTimerManager::PushTimer(__FILE__, __LINE__, "Weather_System_Init");
+	g_pRndWeatherMgr->OnMapLoad();
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+	TGameLoadLog::Message("Loading and PreCaching Instances...", false, true);
+	TGameLoadLog::Message("\t\tGame Objects", true, true);
+	Mem_PushCategory("SlayEd_SES", MEMORYGROUP_LEVEL_DESIGN);
+	if (IStandard->base.pIF->pRes->QueryResourceExists(mapName, RESOURCETYPE_SLAYEDSCENE))
+	{
 
 
+		TTimerManager::PushTimer(__FILE__, __LINE__, "Lock_SES");
+		TResource_Base* resource = IStandard->base.pIF->pRes->PreCache(mapName, RESOURCETYPE_SLAYEDSCENE, 0);
+		IStandard->base.pIF->pRes->Lock(resource, NULL);
+		if (!resource || !resource->m_pData)
+		{
+			m_pManager_Map->m_isValid = false;
+			Abort(TErrorString("Couldn't find level map %s", mapFileName));
+		}
+		TTimerManager::PopTimer(__FILE__, __LINE__);
+	}
+	else
+	{
+		m_pManager_Map->m_isValid = false;
+	}
+	Mem_PopCategory("SlayEd_SES");
+	TGameMapManager::PreCacheLevelSpecialCases(mapFileName);
+	if (IncludePreCacheStep())
+		TStandardPersistent::Get(false)->PreCacheLevelSpecific();
+	PreMapStart(params);
+	if (IncludePreCacheStep())
+	{
+		TGameLoadLog::Message("Loading Level Resources...", false, true);
+		IStandard->base.pIF->pRes->DonePreCaching();
+		if (IStandard->base.pIF->pStaticParams->ExitAfterLoad)
+			exit(0);
+	}
 
 
 
@@ -4646,7 +4829,26 @@ void TGame::InitPersistentSystems() // FUNCTION: SHH 0x101cdbc0
 
 
 
+	TTimerManager::PopTimer(__FILE__, __LINE__);
 
+	TTimerManager::PushTimer(__FILE__, __LINE__, "MapInit6");
+	if (!IncludePreCacheStep())
+		IStandard->base.pIF->pRes->DonePreCaching();
+	for (int i = 0; i < m_dManager.Length(); i++)
+		m_dManager[i]->Map_PreInit();
+	TGameLoadLog::Message("\t\tInitializing NavMesh...", true, true);
+	TString renderableSceneName(mapFileName);
+	ILevelProperties* pLP = ILevelProperties::GetGlobalInstance();
+	if (pLP && pLP->m_strMYSFile.Length())
+	{
+		renderableSceneName = pLP->m_strMYSFile;
+		renderableSceneName.Path_GetName();
+	}
+	{
+		TFileName navmeshfilename(renderableSceneName, LOWERCASE);
+		navmeshfilename.SetExt("nvm");
+		if (IStandard->base.pIF->pRes->QueryResourceExists(navmeshfilename, RESOURCETYPE_NAVMESH_DATA))
+		{
 
 
 
@@ -4664,6 +4866,23 @@ void TGame::InitPersistentSystems() // FUNCTION: SHH 0x101cdbc0
 
 
 
+			TTimerManager::PushTimer(__FILE__, __LINE__, "Lock_NVM");
+			IStandard->base.pIF->pRes->Lock(navmeshfilename, RESOURCETYPE_NAVMESH_DATA, 0);
+			TTimerManager::PopTimer(__FILE__, __LINE__);
+		}
+		TNavMesh* pNM = TNavMesh::GetSingleton();
+		if (pNM)
+		{
+			pNM->CacheBounds();
+			pNM->LinkNavAreas();
+		}
+	}
+	TGameLoadLog::Message("\t\tInitializing Instances...", true, true);
+	if (m_bFirstLoad)
+		gGame->m_pManager_Map->ManageMap_Initialize(mapName);
+	else
+		gGame->m_pManager_Map->ManageMap_ReInitialize();
+	TStandardPersistent::Get(false)->InitLevelSpecific();
 
 
 
@@ -4672,6 +4891,27 @@ void TGame::InitPersistentSystems() // FUNCTION: SHH 0x101cdbc0
 
 
 
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+	TTimerManager::PushTimer(__FILE__, __LINE__, "MapInit7");
+	if ((IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->emulateStreaming) || !IStandard->base.pIF->pStreamMgr->ValidateStreamingScheme())
+		IStandard->base.pIF->lpConsole->ShowDebugDisplay(TConsoleDebugDisplayStreaming::displayHandle, true);
+	else
+		IStandard->base.pIF->lpConsole->ShowDebugDisplay(TConsoleDebugDisplayStreaming::displayHandle, false);
+	Mem_PushCategory("Scene", MEMORYGROUP_ENVIRONMENT_ART);
+	TResource<TRndWorld> world;
+	IStandard->base.pIF->pRes->GetResource(world, renderableSceneName, 0);
+	TGameLoadLog::Message("Loading Render Scene...", false, true);
+	IStandard->base.pIF->pRes->Lock(world);
+	if (!world.IsPtrValid())
+	{
+		Mem_PopCategory("Scene");
+		Abort(TErrorString("Couldn't find renderable map data %s", renderableSceneName.GetBufPtr()));
+		return false;
+	}
+	TRndWorld::GetWorld() = world;
+	if (world.IsPtrValid())
+		m_pManagerObject->SetSectorCount(world->GetNumOfSectors());
+	Mem_PopCategory("Scene");
 
 
 
@@ -4692,6 +4932,65 @@ void TGame::InitPersistentSystems() // FUNCTION: SHH 0x101cdbc0
 
 
 
+	TTimerManager::PushTimer(__FILE__, __LINE__, "FixInstancePointers");
+	m_pManagerObject->FixupInstancePointers();
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+	TMapSetParameters mapSetParams;
+	mapSetParams.dObject = data.dInstance;
+	mapSetParams.pMapName = szMapName;
+	mapSetParams.pPreviousMapName = IStandard->base.pIF->pStaticParams->strPreviousLevelName.GetBufPtr();
+	for (int i = 0; i < m_dManager.Length(); i++)
+		m_dManager[i]->Map_ManageInstances(mapSetParams);
+	for (int i = 0; i < m_dManager.Length(); i++)
+		m_dManager[i]->Map_InstancesSet(mapSetParams);
+	TTimerManager::SetTimer("PhysicsSetup");
+	TGameLoadLog::Message("\t\tInitializing Physics World...", true, true);
+	physics::world::Init(renderableSceneName);
+	TStaticParams* pParams = IStandard->base.pIF->pStaticParams;
+	TGameLoadLog::Message("\t\tInitializing FX...", true, true);
+	LoadSpecialFX(false);
+	for (int i = 0; i < m_dManager.Length(); i++)
+		m_dManager[i]->Map_PreInitInLevel();
+	TAIMgr::WorldPostStart();
+	bool bDestroyLoadingScreenThread = IStandard->base.pIF->pStaticParams->strLoadingScreenXmlName.Length() != 0;
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->testLoadAllStreamGroups)
+	{
+		if (bDestroyLoadingScreenThread)
+			_UI::ILoadingScreenManager::LoadingScreen_Stop();
+		bDestroyLoadingScreenThread = false;
+		TGameLoadLog::Message("Testing Stream Groups...", true, true);
+		TestLoadAllStreamGroups();
+	}
+	TGameLoadLog::Message("Loading Initial Stream Groups...", false, true);
+	StartInitialStreamGroupLoading();
+	TSoundAPI::GetSingleton()->SetPreCaching(false);
+	TSoundAPI::GetSingleton()->StopLoadingMusic();
+	TGameLoadLog::Message("Preparing Level...", false, true);
+	if (pOutputMessage)
+		*pOutputMessage = TString("Map changed to %s", mapName.GetFullFilePath());
+	TTimerManager::SetTimer("InitInLevel");
+	Mem_PushCategory("Initialize Game Objects", MEMORYGROUP_PROGRAMMING);
+	TArray<IObject*>& dObject = m_pManagerObject->dObject.dObject;
+	const int ObjectCount = dObject.Length();
+	physics::SetAllocationMark(14);
+	for (int pass = 0; pass < 2; pass++)
+	{
+		for (int i = 0; i < ObjectCount; i++)
+		{
+			if (!dObject[i]->Disabled() && !dObject[i]->WaitingForDeletion())
+			{
+				bool doInitInLevel = false;
+				switch (pass)
+				{
+				case 0:
+					if (!rtti_cast<IPointSpawnPlayer>(dObject[i]) && !rtti_cast<ICinematicLoader>(dObject[i]))
+						doInitInLevel = true;
+					break;
+				case 1:
+					if (rtti_cast<IPointSpawnPlayer>(dObject[i]) || rtti_cast<ICinematicLoader>(dObject[i]))
+						doInitInLevel = true;
+					break;
+				default:
 
 
 
@@ -4747,6 +5046,76 @@ void TGame::InitPersistentSystems() // FUNCTION: SHH 0x101cdbc0
 
 
 
+					ASSERT(FALSE);
+				}
+				if (doInitInLevel)
+				{
+					dObject[i]->GetScriptDef()->Begin_InitInLevel();
+					m_pManagerObject->Push_Initializing(dObject[i]);
+					int streamGroupIndex = IObject::GetStreamGroupIndexForObject(dObject[i]);
+					IStandard->base.pIF->pRes->BeginStreamGroup(streamGroupIndex);
+					dObject[i]->InitInLevel();
+					IStandard->base.pIF->pRes->EndStreamGroup();
+					m_pManagerObject->Pop_Initializing();
+					dObject[i]->GetScriptDef()->EndTime_InitInLevel();
+				}
+			}
+		}
+	}
+	physics::ClearAllocationMark();
+	if (m_bFirstLoad)
+		m_pManagerObject->Physics_GlobalEnable(true);
+	else
+		m_pManagerObject->Physics_GlobalReEnable(true);
+	TGO::NetworkManager()->InitInLevel();
+	for (int i = 0; i < m_dManager.Length(); i++)
+		m_dManager[i]->Map_PostInitInLevel();
+	Mem_PopCategory("Initialize Game Objects");
+	if (IStandard->base.pIF->pStaticParams->logMemory)
+		gGame->m_pManagerObject->LogMemory();
+	m_pManager_Map->m_pLevelProperties->InitLevelLoaded();
+	TArray<IObject*>& dGroup = m_pManagerObject->QueryGroup(0x800);
+	for (int i = 0; i < dGroup.Length(); i++)
+	{
+		if (!dGroup[i]->Disabled() && !dGroup[i]->WaitingForDeletion())
+			dGroup[i]->InitLevelLoaded();
+	}
+	TTimerManager::SetTimer("MapFinalize");
+	if (TStandardPersistent::Get(false))
+		TStandardPersistent::Get(false)->FinishLoad();
+	for (int i = 0; i < m_dManager.Length(); i++)
+		m_dManager[i]->Map_Loaded(mapSetParams);
+	if (IStandard->base.pIF->pStaticParams->strippedGraphics)
+	{
+		IStandard->base.pIF->pDynamicParams->conRenderOptions.lighting = false;
+		IStandard->base.pIF->pDynamicParams->conRenderOptions.lightComplexity = 0;
+		IStandard->base.pIF->pDynamicParams->conRenderOptions.hdr = false;
+	}
+	if (bDestroyLoadingScreenThread)
+		_UI::ILoadingScreenManager::LoadingScreen_Stop();
+	EndInitialStreamGroupLoading();
+	TRndDeviceManager::SetGammaAdjustment(IStandard->base.pIF->pDynamicParams->gamma);
+	SetGameState(TGAMESTATE_GAME);
+	PostMapStart(params);
+	m_pManager_Map->m_bReinitializing = false;
+	Log("*******************");
+	Log("* GAME IS RUNNING *");
+	Log("*******************");
+	m_pManager_Map->m_bReinitializing = false;
+	IStandard->base.pIF->pRes->SetGameReinitializing(false);
+	TGameLoadLog::Message("First Frame...", false, true, TRGB(0.2f, 0.2f, 1.0f));
+	TGameLoadLog::Clear();
+	TGameLoadLog::SetEnabled(false);
+	if (IStandard->base.pIF->pStaticParams->relaunch)
+	{
+		IStandard->base.pIF->pDynamicParams->ScreenResWidth = IStandard->base.pIF->pStaticParams->reloadVidResWidth;
+		IStandard->base.pIF->pDynamicParams->ScreenResHeight = IStandard->base.pIF->pStaticParams->reloadVidResHeight;
+		IStandard->base.pIF->pDynamicParams->ScreenRefresh = IStandard->base.pIF->pStaticParams->reloadRefresh;
+		IStandard->base.pIF->pDynamicParams->LowQualityShaders = IStandard->base.pIF->pStaticParams->reloadLowQualityShaders;
+		IStandard->base.pIF->lpConsole->SaveVariables();
+	}
+	float fElapsed = 0.017f;
+	Render(false, false, fElapsed);
 
 
 
@@ -4803,383 +5172,14 @@ void TGame::InitPersistentSystems() // FUNCTION: SHH 0x101cdbc0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TTimerManager::PopTimer(__FILE__, __LINE__);
+	IStandard->base.pIF->pShellInterface->DisplayQueuedWarnings();
+	physics::TPhysicsMemoryStats havokStats;
+	physics::GetFixedMemoryStats(havokStats, false);
+	TGameLoadLog::Message(TString("Havok Memory: %.2f MB Free, %.2f MB Used, %.2f MB Largest Block", havokStats.nFreeBytes / 1048576.0, havokStats.nUsedBytes / 1048576.0, havokStats.nLargestBlockBytes / 1048576.0).GetBufPtr(), false, true, TRGB(0.0f, 1.0f, 0.0f));
+	m_bFirstLoad = false;
+	return true;
+}
 
 
 

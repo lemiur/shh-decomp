@@ -107,7 +107,7 @@ struct TMapSetParameters
 	TArray<IInstance*> dObject;
 	bool applySpawnPoint;
 
-	TMapSetParameters();
+	TMapSetParameters() { pMapName = pPreviousMapName = NULL; applySpawnPoint = true; } // manager_base.h:30
 };
 
 #endif

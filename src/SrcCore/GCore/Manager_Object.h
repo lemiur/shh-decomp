@@ -156,7 +156,7 @@ struct TManager_Object : public TManager_Base /* +0x0 */
 		int id; /* +0x000 */
 		IObject* pObject; /* +0x004 */
 	}; // sizeof 0x8
-protected:
+protected: friend struct TGame;
 	T_TriSortList<IObject> dGroupByManagerFlag[32]; /* +0x074 */
 	T_TriSortList<IObject> dObject; /* +0x674 */
 	struct TSleepInfoPerSector
