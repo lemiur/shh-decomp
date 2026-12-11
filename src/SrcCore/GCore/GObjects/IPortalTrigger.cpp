@@ -88,7 +88,7 @@ void IPortalTrigger::InitInLevel() // FUNCTION: SHH 0x102b3dc0
 
 
 
-void IPortalTrigger::LinkSectors() // STUB: SHH 0x102b3df0 // X360 lines and names; frame 0x1ec vs 0x1e8: ours reserves 4 bytes ahead of the first temporary (the declined TResource::operator* site's pData), retail none (/Ob1 budget)
+void IPortalTrigger::LinkSectors() // FUNCTION: SHH 0x102b3df0
 {
 	TResource<TRndWorld>& World = TRndWorld::GetWorld();
 	if (!World.IsPtrValid())
@@ -104,7 +104,7 @@ void IPortalTrigger::LinkSectors() // STUB: SHH 0x102b3df0 // X360 lines and nam
 
 	for (int i = 0, Count = m_dSectorPortalList.Length(); i < Count; ++i)
 	{
-		TSectorPortalEntry& PortalEntry = m_dSectorPortalList.At(i);
+		TSectorPortalEntry& PortalEntry = m_dSectorPortalList[i];
 
 		const char* pPortalName = StrChr(*PortalEntry.m_PortalName, ':');
 		if (!pPortalName)
