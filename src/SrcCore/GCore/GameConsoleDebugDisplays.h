@@ -798,7 +798,7 @@ struct TConsoleDebugDisplayTrigger : public TConsoleDebugDisplay
 	static void Tick(float fElapsed);
 	static void GetTriggerInfoString(const TTriggerInfo& aInfo, TString& strInfo);
 	static int GetIndexFromEventID(unsigned int nEventID);
-	static void Clear();
+	static void Clear() { m_dTriggers.Clear(); }
 private:
 	static int m_FilterToDisplay;
 	static unsigned int m_nLastEventID;
