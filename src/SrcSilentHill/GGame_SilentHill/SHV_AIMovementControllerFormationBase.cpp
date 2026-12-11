@@ -320,214 +320,214 @@ unsigned int TAIMovementControllerFormationBase::EvaluateAsFollower(TAISquad* pS
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "../../SrcCore/GCore/AIMovementControllerAvoidCharacters.h"
+#include "../../SrcCore/GCore/AIMgr.h"
+#include "../../SrcCore/GCore/AIPathFinder.h"
+#include <float.h>
+
+
+
+unsigned int TAIMovementControllerFormationBase::EvaluateAsLeader(TAISquad* pSquad) // FUNCTION: SHH 0x10e07b30
+{
+	const TVector& vLeaderDest = m_pAI->GetBrain()->Get_DestPos();
+	const TArray<TAI*>& dSquadMembers = pSquad->GetSquadMembers();
+	bool bWasActive = m_bIsActive;
+	if (!m_bIsActive)
+	{
+		if (m_pAI->GetMovement()->IsMoving() && m_pAI->GetBrain()->Get_DistanceToDest() < 240.0)
+			return CONTROLLERFLAG_Pass;
+		if (VerifyBestLeader(m_pAI))
+			m_bIsActive = true;
+	}
+
+	if (m_bIsActive)
+	{
+		UpdateFormationMatrix(m_hFormationLeader, true);
+
+		bool bInvalidParticipant = false;
+		for (unsigned int i = 0; i < m_dCharactersInFormation.Length(); ++i)
+		{
+			ICharacter* pMember = TAITools::FastCharacterCast(m_dCharactersInFormation[i]);
+			if (!pMember || !IsValidParticipant(pMember->GetAI(), vLeaderDest))
+			{
+				bInvalidParticipant = true;
+				break;
+			}
+		}
+
+		if (!bWasActive || bInvalidParticipant || (m_bPausingForStragglers && m_fPausingForStragglersTime > 2.0))
+		{
+			ICharacter* pLeader = TAITools::FastCharacterCast(m_hFormationLeader);
+			const TVector& vLeaderPos = pLeader->Mtx_GetPosition();
+			int nAssigned = 0;
+
+			ResetConfiguration();
+			m_dCharactersInFormation.Clear();
+			UpdateFormationMatrix(m_hFormationLeader, false);
+
+			static TArray<TAI*> dParticipants;
+			dParticipants.Reserve(8);
+			dParticipants.Clear();
+
+			TVector vNearest(0.0f, 0.0f, 0.0f);
+			float fNearestDistSq = FLT_MAX;
+			TArray<TAI*>::const_iterator it;
+			for (it = dSquadMembers.Begin(); it != dSquadMembers.End(); ++it)
+			{
+				TAI* pParticipant = *it;
+				if (pParticipant->GetHOBJECT() == m_hFormationLeader)
+					continue;
+				if (!IsValidParticipant(pParticipant, vLeaderDest))
+					continue;
+
+				float fDistSq = (vLeaderPos - pParticipant->GetPosition()).LengthSquared();
+				if (fDistSq < fNearestDistSq)
+				{
+					fNearestDistSq = fDistSq;
+					vNearest = pParticipant->GetPosition();
+				}
+				dParticipants.Add(pParticipant);
+			}
+
+			if (dParticipants.Length() < 1)
+			{
+				Reset();
+				return CONTROLLERFLAG_Pass;
+			}
+
+			TVector vShiftDelta = vLeaderPos - vNearest;
+			s_sortRef_NearestToPoint.vPointWorld = vLeaderPos;
+			s_sortRef_NearestToPoint.vShiftDelta = vShiftDelta;
+			dParticipants.Sort(ParticipantSort_NearestToPoint);
+
+			for (it = dParticipants.Begin(); it != dParticipants.End(); ++it)
+			{
+				TAI* pParticipant = *it;
+				unsigned int hParticipant = TAITools::GetAIObjectID(pParticipant);
+				TVector vShiftPeg = pParticipant->GetPosition() + vShiftDelta;
+
+				short iOccupiedSector;
+				if (GetOccupiedSector(pParticipant, iOccupiedSector))
+					continue;
+
+				TVector vPegToLeader = vLeaderPos - vShiftPeg;
+				float fBestDistSq = FLT_MAX;
+				float fBestDot = -1.0f;
+				int iBestSector = -1;
+				for (unsigned short i = 0; i < m_dSortedSectorIndices.Length(); ++i)
+				{
+					unsigned int iSector = m_dSortedSectorIndices[i];
+					TFormationSector& sector = m_dFormationSectors.At(iSector);
+					if (sector.m_hOccupant)
+						continue;
+					if (sector.IsSet(1) && iSector >= dParticipants.Length())
+						continue;
+
+					TVector vSectorPosition = GetSectorWorldPosition(m_hFormationLeader, iSector, Center);
+
+					float fDot = FLT_MAX;
+					if (sector.IsSet(2))
+					{
+						TVector vSectorToLeader = vLeaderPos - vSectorPosition;
+						fDot = vSectorToLeader.Normal() ^ vPegToLeader.Normal();
+						if (fDot < fBestDot)
+							continue;
+					}
+
+					float fDistSq = FLT_MAX;
+					if (sector.IsSet(4))
+					{
+						fDistSq = (vSectorPosition - pParticipant->GetPosition()).LengthSquared();
+						if (fDistSq >= fBestDistSq)
+							continue;
+					}
+
+					if (!TAIMgr::GetPathFinder()->StraightPathExists(pParticipant, vSectorPosition, NULL, NULL))
+						continue;
+
+					iBestSector = iSector;
+					if (sector.IsSet(2))
+						fBestDot = fDot;
+					if (sector.IsSet(4))
+						fBestDistSq = fDistSq;
+
+					if (sector.IsSet(0x10))
+					{
+						float fDistToSectorSq = (vSectorPosition - pParticipant->GetPosition()).LengthSquared();
+						float fSectorRadiusSq = MathMax(sector.m_fSectorLength, sector.m_fSectorWidth);
+						fSectorRadiusSq *= fSectorRadiusSq;
+						if (fDistToSectorSq < fSectorRadiusSq)
+							break;
+					}
+					if (sector.IsSet(8))
+						break;
+				}
+
+				if (iBestSector >= 0)
+				{
+					++nAssigned;
+					m_dCharactersInFormation.Add(hParticipant);
+					m_dFormationSectors.At(iBestSector).m_hOccupant = hParticipant;
+				}
+			}
+
+			if (nAssigned == 0)
+			{
+				Reset();
+				return CONTROLLERFLAG_Pass;
+			}
+		}
+
+		if (m_bWaitForStragglers)
+		{
+			m_bPausingForStragglers = false;
+			m_dStragglers.Clear();
+			for (short iSector = 0; iSector < m_dFormationSectors.Length(); ++iSector)
+			{
+				TFormationSector& sector = m_dFormationSectors.At(iSector);
+				ICharacter* pMember = TAITools::FastCharacterCast(sector.m_hOccupant);
+				if (pMember)
+				{
+					TVector vSectorWorldPosition = GetSectorWorldPosition(m_hFormationLeader, iSector, Center);
+					TAIMovementControllerAvoidCharacters* pAvoidController = static_cast<TAIMovementControllerAvoidCharacters*>(pMember->GetAI()->GetMovement()->GetMovementController(MOVEMENTCONTROLLER_AvoidCharacters));
+					if (pAvoidController && pAvoidController->IsQueueing())
+						continue;
+					if (sector.IsSet(0x40) && SectorIsBehindMember(m_hFormationLeader, iSector, pMember->GetAI()))
+						continue;
+
+					float fHalfLength = sector.m_fSectorLength * 0.5;
+					const TVector& vMemberPos = pMember->Mtx_GetPosition(); // R36: unused, the distance below reads the position again
+					pMember->GetAI()->GetOrientationPlane().ProjectPoint(vSectorWorldPosition);
+					float fDistSq = (vSectorWorldPosition - pMember->Mtx_GetPosition()).LengthSquared();
+					if (fDistSq > fHalfLength * fHalfLength)
+					{
+						m_bPausingForStragglers = true;
+						m_dStragglers.Add(pMember->GetID());
+						if (!TAIMgr::GetPathFinder()->StraightPathExists(pMember->GetAI(), vSectorWorldPosition, NULL, NULL))
+						{
+							m_fPausingForStragglersTime = FLT_MAX;
+							return CONTROLLERFLAG_BypassControllers;
+						}
+					}
+				}
+			}
+		}
+
+		if (m_bPausingForStragglers)
+		{
+			m_fPausingForStragglersTime += TAITools::GetLastDelta();
+			m_pAI->GetBrain()->Set_MovementDir(TVector::ZERO);
+			return CONTROLLERFLAG_BypassAll;
+		}
+		else
+		{
+			m_fPausingForStragglersTime = 0.0f;
+			return CONTROLLERFLAG_BypassControllers;
+		}
+	}
+
+	return CONTROLLERFLAG_Pass;
+}
 
 
 

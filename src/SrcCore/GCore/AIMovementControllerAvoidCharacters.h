@@ -15,7 +15,7 @@ struct TAIMovementControllerAvoidCharacters : public TAIMovementControllerBase
 	virtual unsigned int Evaluate(bool bControllersBypassed);
 	virtual void NotifyDatabaseRefreshed();
 	virtual void DebugText(TArray<TString>& text, TAI* pAI) const;
-	bool IsQueueing();
+	bool IsQueueing() { return m_bQueueing; } // aimovementcontrolleravoidcharacters.h:37
 
 protected:
 	unsigned int TestForCharacterAvoidance(bool bControllersBypassed);
