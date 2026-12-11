@@ -7894,7 +7894,7 @@ const char* TConsoleDebugDisplayAnimatedCamera::QuadrantToRomanNumeral(int quadr
 
 
 
-void TConsoleDebugDisplayAnimatedCamera::DrawDebugInfo(const TRectangle& rect, const TVector2& vTextExtent) // STUB: SHH 0x1017ff50 // Needs the inline GetSharedState definition and PC camera-vector expansion.
+void TConsoleDebugDisplayAnimatedCamera::DrawDebugInfo(const TRectangle& rect, const TVector2& vTextExtent) // FUNCTION: SHH 0x1017ff50
 {
 	TRGBA useColor(1.0f, 1.0f, 1.0f, 1.0f);
 
@@ -7980,11 +7980,11 @@ void TConsoleDebugDisplayAnimatedCamera::DrawDebugInfo(const TRectangle& rect, c
 
 				switch (Attemp.m_result)
 				{
-				case ANIMCAM_RESULT_COLLIDED: resultStr = "Rejected    "; lineColor = TRGBA(1.0f, 1.0f, 0.75f, 0.75f); break;
-				case ANIMCAM_RESULT_PLAYING: resultStr = "Accepted    "; lineColor = TRGBA(1.0f, 0.75f, 1.0f, 0.75f); break;
-				case ANIMCAM_RESULT_NOTATTEMPTED: resultStr = "Not analyzed"; lineColor = TRGBA(1.0f, 0.75f, 0.75f, 0.75f); break;
-				case ANIMCAM_RESULT_OUTOFRANGE: resultStr = "OUT OF RANGE"; lineColor = TRGBA(1.0f, 1.0f, 0.0f, 0.0f); break;
-				default: resultStr = "???"; lineColor = TRGBA(1.0f, 1.0f, 0.0f, 0.0f); break;
+				case ANIMCAM_RESULT_COLLIDED: resultStr = "Rejected    "; lineColor.Set(1.0f, 1.0f, 0.75f, 0.75f); break;
+				case ANIMCAM_RESULT_PLAYING: resultStr = "Accepted    "; lineColor.Set(1.0f, 0.75f, 1.0f, 0.75f); break;
+				case ANIMCAM_RESULT_NOTATTEMPTED: resultStr = "Not analyzed"; lineColor.Set(1.0f, 0.75f, 0.75f, 0.75f); break;
+				case ANIMCAM_RESULT_OUTOFRANGE: resultStr = "OUT OF RANGE"; lineColor.Set(1.0f, 1.0f, 0.0f, 0.0f); break;
+				default: resultStr = "???"; lineColor.Set(1.0f, 1.0f, 0.0f, 0.0f); break;
 				}
 
 				switch (Attemp.m_interpType)
