@@ -1461,6 +1461,90 @@ void TSplineCR::RenderSpline(float Increment, bool bWholeSpline) // FUNCTION: SH
 	}
 }
 
+void TSplineCR::RenderVolume(float Increment, bool bWholeSpline) // STUB: SHH 0x10eb1f40 // Only diff: the linear branch calls TMatrix3() out of line (inline budget starved); retail expands it.
+{
+	bool First = true;
+	unsigned int num = NumSegments();
+	TRGBA VolumeColor(1.0f, 0.0f, 1.0f, 0.0f);
+	TRGBA UpColor(1.0f, 1.0f, 0.0f, 1.0f); // R36: unused, as declared in RenderSpline
+	TVector lastUpperRightPos;
+	TVector lastUpperLeftPos;
+	TVector lastLowerRightPos;
+	TVector lastLowerLeftPos;
+	float velocity;
+	float t = 0.0f;
+	while (t <= num)
+	{
+		if (t == num)
+			t -= 0.01f;
+		unsigned int seg = (unsigned int)t;
+		float segtime = t - seg;
+		TMatrix4 mat;
+		if (m_dpControlPoints[seg + 1]->m_bLinear)
+		{
+			mat.Set(
+				SplineCRMatrix3(segtime,
+					m_dpControlPoints[seg]->m_position, m_dpControlPoints[seg + 1]->m_position,
+					m_dpControlPoints[seg + 2]->m_position, m_dpControlPoints[seg + 3]->m_position,
+					velocity, g_vY),
+				m_dpControlPoints[seg + 1]->m_position + (m_dpControlPoints[seg + 2]->m_position - m_dpControlPoints[seg + 1]->m_position) * segtime);
+		}
+		else
+		{
+			mat = SplineCRMatrix4(segtime,
+				m_dpControlPoints[seg]->m_position, m_dpControlPoints[seg + 1]->m_position,
+				m_dpControlPoints[seg + 2]->m_position, m_dpControlPoints[seg + 3]->m_position,
+				m_dpControlPoints[seg]->m_up, m_dpControlPoints[seg + 1]->m_up,
+				m_dpControlPoints[seg + 2]->m_up, m_dpControlPoints[seg + 3]->m_up,
+				velocity);
+		}
+
+		float DeviationUp = SplineCRInterp(segtime, m_dpControlPoints[seg]->m_deviationUp, m_dpControlPoints[seg + 1]->m_deviationUp,
+			m_dpControlPoints[seg + 2]->m_deviationUp, m_dpControlPoints[seg + 3]->m_deviationUp);
+		float DeviationRight = SplineCRInterp(segtime, m_dpControlPoints[seg]->m_deviationRight, m_dpControlPoints[seg + 1]->m_deviationRight,
+			m_dpControlPoints[seg + 2]->m_deviationRight, m_dpControlPoints[seg + 3]->m_deviationRight);
+		float DeviationLeft = SplineCRInterp(segtime, m_dpControlPoints[seg]->m_deviationLeft, m_dpControlPoints[seg + 1]->m_deviationLeft,
+			m_dpControlPoints[seg + 2]->m_deviationLeft, m_dpControlPoints[seg + 3]->m_deviationLeft);
+		float DeviationDown = SplineCRInterp(segtime, m_dpControlPoints[seg]->m_deviationDown, m_dpControlPoints[seg + 1]->m_deviationDown,
+			m_dpControlPoints[seg + 2]->m_deviationDown, m_dpControlPoints[seg + 3]->m_deviationDown);
+
+		TVector NewUpperRightPos = mat.rl + mat.rx * DeviationRight + mat.ry * DeviationUp;
+		TVector NewUpperLeftPos = mat.rl - mat.rx * DeviationLeft + mat.ry * DeviationUp;
+		TVector NewLowerRightPos = mat.rl + mat.rx * DeviationRight - mat.ry * DeviationDown;
+		TVector NewLowerLeftPos = mat.rl - mat.rx * DeviationLeft - mat.ry * DeviationDown;
+
+		if (First)
+		{
+			First = false;
+			TRnd3DPrim::RealLine(NewUpperRightPos, NewUpperLeftPos, VolumeColor, false, -1);
+			TRnd3DPrim::RealLine(NewUpperLeftPos, NewLowerLeftPos, VolumeColor, false, -1);
+			TRnd3DPrim::RealLine(NewLowerLeftPos, NewLowerRightPos, VolumeColor, false, -1);
+			TRnd3DPrim::RealLine(NewLowerRightPos, NewUpperRightPos, VolumeColor, false, -1);
+		}
+		else
+		{
+			TRnd3DPrim::RealLine(lastUpperRightPos, NewUpperRightPos, VolumeColor, false, -1);
+			TRnd3DPrim::RealLine(lastUpperLeftPos, NewUpperLeftPos, VolumeColor, false, -1);
+			TRnd3DPrim::RealLine(lastLowerRightPos, NewLowerRightPos, VolumeColor, false, -1);
+			TRnd3DPrim::RealLine(lastLowerLeftPos, NewLowerLeftPos, VolumeColor, false, -1);
+			TRnd3DPrim::RealLine(NewUpperRightPos, NewUpperLeftPos, VolumeColor, false, -1);
+			TRnd3DPrim::RealLine(NewUpperLeftPos, NewLowerLeftPos, VolumeColor, false, -1);
+			TRnd3DPrim::RealLine(NewLowerLeftPos, NewLowerRightPos, VolumeColor, false, -1);
+			TRnd3DPrim::RealLine(NewLowerRightPos, NewUpperRightPos, VolumeColor, false, -1);
+		}
+		lastUpperRightPos = NewUpperRightPos;
+		lastUpperLeftPos = NewUpperLeftPos;
+		lastLowerRightPos = NewLowerRightPos;
+		lastLowerLeftPos = NewLowerLeftPos;
+		t += Increment;
+	}
+
+	if (bWholeSpline && m_pNextSpline)
+	{
+		m_pNextSpline->RenderVolume(Increment, false);
+	}
+}
+
 void TSplineCR::Deviation(float time, float& DeviationUp, float& DeviationDown, float& DeviationRight, float& DeviationLeft) // FUNCTION: SHH 0x10eb2e80
 {
 	if (!m_bInited && !Init())
