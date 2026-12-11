@@ -22,7 +22,7 @@ void XML_SerializationDelegate(T& data, TXMLPropertyFormatter& f);
 	case FORMAT_BinaryRead: m_binaryReader.call; break; \
 	case FORMAT_TextWrite: m_textWriter.call; break; \
 	case FORMAT_BinaryWrite: m_binaryWriter.call; break; \
-	default: ASSERT(FALSE); break; \
+	default: ASSERT(FALSE); \
 	}
 #define XML_FORMATTER_DISPATCH_RETURN(call) \
 	switch (m_format) \

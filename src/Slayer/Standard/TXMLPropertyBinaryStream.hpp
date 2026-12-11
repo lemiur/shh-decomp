@@ -99,12 +99,12 @@ template <class T, class Factory> inline void TXMLPropertyBinaryStreamReader::XM
 	{
 		TString instName;
 		*m_archive << instName;
-		T* pInst = controller(f, *instName);
-		if (pInst)
+		if (T* pInst = controller(f, *instName))
+		{
 			list.Add(pInst);
+		}
 	}
 }
-
 
 
 
@@ -176,10 +176,10 @@ template <class T> inline void TXMLPropertyBinaryStreamWriter::XML_ElementList(T
 	int num = list.Length();
 	*m_archive << num;
 	for (int i = 0; i < num; ++i)
+	{
 		XML_SerializationDelegate(list[i], f);
+	}
 }
-
-
 template <class T> inline void TXMLPropertyBinaryStreamWriter::XML_ElementList(TXMLPropertyFormatter& f, const char* name, TArray<T>& list, const T& value, const int max)
 {
 	int num = list.Length();
