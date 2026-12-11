@@ -2384,330 +2384,330 @@ void TRndPortalAgent::GatherDynamicObjectsAndCalcLOD() // FUNCTION: SHH 0x111159
 }
 
 
-void TRndPortalAgent::FilterObjects() // STUB: SHH 0x11115a00 // The portal hull, sector visibility, or traversal path is incomplete.
+void TRndPortalAgent::FilterObjects() // FUNCTION: SHH 0x11115a00
 {
+	TRndCameraBase* pCamera = TRndCameraState::GetCurrentBase();
+	const bool bIsLight = pCamera->IsLight();
+	const bool bCameraIsSun = pCamera->IsProjector() && (static_cast<TRndProjectorLight*>(pCamera)->m_flags & (RND_LIGHT_FLAG_SUNLIGHT | RND_LIGHT_FLAG_SUNLIGHT_ATLASTECH));
+	TRndSceneList* outputListAll = GetOutputList(RND_PORTALLIST_ALL, 0);
+	TRndSceneList* outputListStatic = GetOutputList(RND_PORTALLIST_STATIC, 0);
+	TRndSceneList* outputListDynamic = GetOutputList(RND_PORTALLIST_DYNAMIC, 0);
+	TRndSceneList* outputListVolumetric = GetOutputList(RND_PORTALLIST_VOLUMETRIC, 0);
+	TRndSceneList* outputListMotionBlur = GetOutputList(RND_PORTALLIST_MOTIONBLUR, 0);
+	TRndSceneList* outputListProcGeometry = GetOutputList(RND_PORTALLIST_PROCGEOMETRY, 0);
 
 
 
 
+	if (!(m_executionHintFlags & RND_EXEC_COLOR))
+	{
 
 
+		int hullCnt;
+		TRndPortalHull* pHull = GetHullBase(hullCnt);
 
+		TRndSMData camIDMask(0);
 
 
 
+		camIDMask.SetBit(pCamera->GetID());
 
+		TRndSMData exclusionMask = m_exclusionCameras;
+		exclusionMask |= camIDMask;
 
 
+		camIDMask |= m_eyeMask;
 
 
+		while (hullCnt--)
+		{
+			TRndSector** ppSector = pHull->m_ppSector;
+			unsigned int numSector = pHull->m_numSectors;
 
+			while (numSector--)
+			{
+				TRndSector* pSector = *ppSector;
+				TRndLinkManager& sceneLink = pSector->m_smRenderableList;
+				TRndLink* runner = sceneLink.BeginIterator();
+				TRndConvexHull& hull = pHull->m_hull;
+				unsigned int camID = pCamera->GetID();
 
 
+				while (runner)
+				{
+					TRndStaticRenderable* pRenderable = static_cast<TRndStaticRenderable*>(runner->m_pData);
 
 
+					if (!(pRenderable->m_smFlags & exclusionMask))
+					{
+						if (pRenderable->IsCullable())
+						{
+							const TBoundSphere& boundSphere = pRenderable->m_boundSphere[0];
+							TRndPlaneCache& clipCache = pRenderable->m_clipCache;
+							unsigned char clipCoherency = clipCache.GetPlane(camID);
+							unsigned char newClipCoherency = clipCoherency;
 
 
 
+							ePlaneClipTest clipTest = hull.TestSphere(boundSphere, newClipCoherency);
 
+							if (clipTest & m_visibilityThreshold)
+							{
+								static float radiusThreshold = 20.0f;
 
 
 
+								if (!(pRenderable->m_stateFlags & 0x1000) && boundSphere.GetRadius() > radiusThreshold)
+								{
+									const TBoundBox& boundBox = pRenderable->m_boundBox[0];
+									const TRndDynamicRenderable* pTransformParent = pRenderable->m_pTransformParent;
 
 
+									if (pTransformParent)
+										clipTest = hull.TestLocalBox(pTransformParent->m_worldTransform[0], boundBox, newClipCoherency);
+									else
+										clipTest = hull.TestBox(boundBox, newClipCoherency);
 
 
+									if (!(clipTest & m_visibilityThreshold))
+									{
 
+										runner = sceneLink.NextElement();
 
+										continue;
+									}
+								}
 
 
 
 
+								pRenderable->m_smFlags |= camIDMask;
+								m_visibleDynamicRenderables.CreateAndAddLink(pRenderable, RND_SCENELINK_RENDERABLE);
 
+								if (!bIsLight && !pCamera->IsReflection() && pRenderable->GetRenderableType() == RND_RENDERABLE_MODEL)
+								{
 
 
 
 
+									TRndModel* pModel = static_cast<TRndModel*>(pRenderable);
 
+									if (s_pSunLight && (pModel->m_flags & 8))
+									{
 
 
+										for (unsigned int i = 0; i < RND_SECTORLIST_MAXOVERLAP; i++)
+										{
 
+											TRndSector* pSector = GetSector(pModel->m_currentSectors, i);
 
+											if (!pSector)
+												break;
+											else if (pSector->m_flags & 4)
+											{
+												TRndShadowMapAgent::RequestPersonalizedProjector(pModel, s_pSunLight, static_cast<TRndCamera*>(pCamera));
 
+												break;
+											}
+										}
+									}
+								}
+							}
 
+							if (newClipCoherency != clipCoherency)
+								clipCache.SetPlane(camID, newClipCoherency);
+						}
+						else
+						{
 
 
+							pRenderable->m_smFlags |= camIDMask;
+							m_visibleDynamicRenderables.CreateAndAddLink(pRenderable, RND_SCENELINK_RENDERABLE);
+						}
+					}
 
 
+					runner = sceneLink.NextElement();
+				}
 
+				sceneLink.EndIterator();
 
 
+				ppSector++;
+			}
 
+			pHull++;
+		}
 
+		int antiHullCnt;
+		TRndPortalHull* pAntiHull = GetAntiHullBase(antiHullCnt);
+		unsigned int numOccludedMotionBlur = 0;
+		unsigned int numOccludedProcGeometries = 0;
 
 
+		while (antiHullCnt--)
+		{
 
+			if (pAntiHull->m_bEnabled)
+			{
 
+				TRndSceneLink* runner = m_visibleDynamicRenderables.BeginIterator();
+				TRndConvexHull& hull = pAntiHull->m_hull;
+				unsigned int camID = pCamera->GetID();
 
 
+				while (runner)
+				{
 
+					TRndStaticRenderable* pRenderable = static_cast<TRndStaticRenderable*>(runner->m_pData);
 
 
+					if (pRenderable->m_smFlags & exclusionMask)
+					{
 
+						TRndPlaneCache& clipCache = pRenderable->m_clipCache;
+						unsigned char clipCoherency = clipCache.GetPlane(camID);
+						unsigned char newClipCoherency = clipCoherency;
 
 
+						if (hull.TestSphere(pRenderable->m_boundSphere[0], newClipCoherency) == VISIBILITY_FULL)
+						{
+							pRenderable->m_smFlags &= camIDMask;
 
 
+							m_visibleDynamicRenderables.DeleteElement();
+						}
+					}
 
 
 
+					runner = m_visibleDynamicRenderables.NextElement();
+				}
 
+				m_visibleDynamicRenderables.EndIterator();
+			}
 
 
+			pAntiHull++;
+		}
 
 
+		SplitModelsIntoMeshesAndAddToOutputRenderLists(m_visibleDynamicRenderables.GetHead(), *GetOutputList(RND_PORTALLIST_MOTIONBLUR, 0), *GetOutputList(RND_PORTALLIST_PROCGEOMETRY, 0));
+	}
 
+	TRndSceneLinkManager* pStaticOutput = &m_kdTreeAgent.GetOutputList(RND_PORTALLIST_ALL, 0)->m_renderableList;
 
+	if (!(m_executionHintFlags & RND_EXEC_ZPREPASS))
+	{
+		TRndSceneLinkManager* pStaticList = 0;
+		bool bCacheStaticObjects = true;
 
 
+		if (m_ppStaticCache)
+		{
 
+			pStaticList = *m_ppStaticCache;
+			if (!pStaticList)
+			{
 
+				pStaticList = s_linkMgrPool.New();
 
+				ASSERTMSG(pStaticList, "Out of link memory for visibilty caching!");
 
+				*m_ppStaticCache = pStaticList;
+			}
+			else
+			{
+				bCacheStaticObjects = false;
+				pStaticOutput = pStaticList;
+			}
+		}
 
 
+		if (bCacheStaticObjects)
+		{
 
+			m_kdTreeAgent.SetInputList(0, 0);
+			m_kdTreeAgent.Execute();
 
 
+			if (!bIsLight)
+			{
 
+				outputListVolumetric->m_renderableList += m_kdTreeAgent.GetOutputList(RND_PORTALLIST_DYNAMIC, 0)->m_renderableList;
+				outputListStatic->m_reflectionPlaneList += m_kdTreeAgent.GetOutputList(RND_PORTALLIST_ALL, 0)->m_reflectionPlaneList;
+			}
 
 
 
+			if (pStaticList)
+			{
+				bool cannotCache = false;
 
+				TRndSceneLink* pLink = pStaticOutput->GetHead();
 
+				while (pLink)
+				{
+					TRndSceneLink* pStaticLink = s_linkPool.New();
 
+					if (!pStaticLink)
+					{
+						TRndSceneLink* pElement = pStaticList->GetHead();
 
+						while (pElement)
+						{
+							s_linkPool.Free(pElement);
+							pElement = pElement->m_pNext;
+						}
 
+						cannotCache = true;
+						break;
+					}
 
+					pStaticLink->m_pData = pLink->m_pData;
+					pStaticLink->m_type = RND_SCENELINK_RENDERABLE;
+					pStaticList->AddLink(pStaticLink);
 
+					pLink = pLink->m_pNext;
+				}
 
 
+				if (cannotCache)
+				{
+					s_linkMgrPool.Free(pStaticList);
+					*m_ppStaticCache = 0;
+					pStaticOutput = &m_kdTreeAgent.GetOutputList(RND_PORTALLIST_ALL, 0)->m_renderableList;
+				}
+			}
+		}
 
 
+		outputListStatic->m_renderableList += *pStaticOutput;
+	}
+	else
+		outputListStatic->m_renderableList.Clear();
 
 
+	if (!bIsLight)
+	{
+		// Retail PC folds this debug switch to false; the Xbox 360 debug build reads it.
+		if (false && s_debugEnabledConditionalCull)
+			outputListAll->m_renderableList = outputListDynamic->m_renderableList;
+		else
+		{
+			if (!(m_executionHintFlags & RND_EXEC_ZPREPASS))
+				outputListAll->m_renderableList = *pStaticOutput;
+			outputListAll->m_renderableList += outputListDynamic->m_renderableList;
+		}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		GetOutputList(RND_PORTALLIST_SKYBOX, 0)->m_renderableList = m_kdTreeAgent.GetOutputList(RND_PORTALLIST_STATIC, 0)->m_renderableList;
+	}
 }
+
+
+
+
+
 
 
 void TRndPortalAgent::SplitModelsIntoMeshesAndAddToOutputRenderLists(TRndSceneLink* pLink, TRndSceneList& outputListMotionBlur, TRndSceneList& outputListProcGeometry) // FUNCTION: SHH 0x11116ac0
@@ -3156,424 +3156,430 @@ void TRndPortalAgent::FilterLights() // FUNCTION: SHH 0x11118b60
 }
 
 
-unsigned int TRndPortalAgent::GetCameraSectors(TRndCameraBase* pCamera, TRndSector** pSectorList, bool bCameraIsSun) // STUB: SHH 0x11118f20 // The portal hull, sector visibility, or traversal path is incomplete.
+
+
+
+
+#define MAX_SECTOR_OVERLAP (s_sectorCnt + 1)
+
+unsigned int TRndPortalAgent::GetCameraSectors(TRndCameraBase* pCamera, TRndSector** pSectorList, bool bCameraIsSun) // FUNCTION: SHH 0x11118f20
 {
-	return 0;
+	unsigned int numSectors = 0;
+	unsigned int occupyFlags = 0x41;
+	bool bConsiderAllSectors = (m_executionHintFlags & 0x20) != 0;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-}
-
-inline TRndConvexHull* TRndPortal::GetVolumeHull() // STUB: SHH 0x1111f430 // The original calls TPlane::Invert, whose declaration is in a shared header.
-{
-	if (!m_pVolumeHull)
+	if (pCamera->IsLight())
 	{
-		m_pVolumeHull = new TRndConvexHull;
-		m_pVolumeHull->InitPlanesAndVertices(m_numVertices, 0, 0, 0);
-		TPlane portalPlane = m_plane;
-		TVector* pVertices = m_pVertices;
-		int planeIndex = 0;
-		portalPlane.n *= -1.0f;
-		portalPlane.d *= -1.0f;
-		TVector offset(portalPlane.n);
-		int i;
-		for (i = 0; i < m_numVertices - 1; ++i)
+		occupyFlags = 1;
+
+		if (pCamera->IsProjector())
 		{
-			m_pVolumeHull->Plane(planeIndex).Compute(pVertices[i], pVertices[i] + offset, pVertices[i + 1], 0.0f);
-			++planeIndex;
+			TRndProjectorLight* pLight = static_cast<TRndProjectorLight*>(pCamera);
+
+			if (pLight->m_affectsSector == RND_LIGHT_AFFECTSSECTOR_ALL)
+				bConsiderAllSectors = true;
+			else if (pLight->m_pParentSector)
+			{
+				*pSectorList = pLight->m_pParentSector;
+
+				return 1;
+			}
 		}
-		m_pVolumeHull->Plane(planeIndex).Compute(pVertices[i], pVertices[i] + offset, pVertices[0], 0.0f);
+
+		if (pCamera->IsPointLight())
+		{
+			TRndPixelLight* pLight = static_cast<TRndPixelLight*>(pCamera);
+
+			if (pLight->m_affectsSector == RND_LIGHT_AFFECTSSECTOR_ALL)
+				bConsiderAllSectors = true;
+			else if (pLight->m_pParentSector)
+			{
+				*pSectorList = pLight->m_pParentSector;
+
+				return 1;
+			}
+		}
 	}
-	return m_pVolumeHull;
+
+	if (m_executionHintFlags & RND_EXEC_FADING)
+		occupyFlags &= ~0x40;
+
+	*pSectorList = s_pDummyDynamicsSector;
+
+
+
+
+
+
+
+	if (m_cameraSectorsOverrideCount)
+	{
+		for (unsigned int i = 0; i < m_cameraSectorsOverrideCount; i++)
+		{
+			TRndSector* pSector = m_ppCameraSectorsOverride[i];
+
+			pSector->m_smFlags |= occupyFlags;
+
+			pSectorList[i] = pSector;
+		}
+
+		return m_cameraSectorsOverrideCount;
+	}
+
+
+	const TVector& camPos = pCamera->GetMatrix().rl;
+	TBoundSphere bound(camPos, pCamera->IsProjector() ? pCamera->GetNearClip() : 8.0f);
+	unsigned int sectorCnt = s_sectorCnt;
+	TRndSector** ppSector = s_pSector;
+	TRndSector** pIndoorSectors = (TRndSector**)TRndStackPool::Alloc((s_sectorCnt + 1) * sizeof(TRndSector*), RND_MEM_ALIGN_16);
+	TRndSector** pOutdoorSectors = (TRndSector**)TRndStackPool::Alloc((s_sectorCnt + 1) * sizeof(TRndSector*), RND_MEM_ALIGN_16);
+	unsigned int indoorCnt = 0;
+	unsigned int outdoorCnt = 0;
+	TVector objectPos(bound.m_center);
+	unsigned int totalOutdoorSectors = 0;
+
+
+	if (!bConsiderAllSectors)
+	{
+
+
+		if (bCameraIsSun)
+		{
+			unsigned int sectorCnt = s_sectorCnt;
+			TRndSector** ppSector = s_pSector;
+			TRndConvexHull& hull = pCamera->GetFrustumHull(false);
+			unsigned char coherency = RND_PLANECACHE_UNKNOWN_PLANE;
+
+			numSectors = 0;
+
+			while (sectorCnt--)
+			{
+				TRndSector* pSector = *ppSector;
+
+
+				if ((pSector->m_flags & 4) && !(pSector->m_smFlags & 0x820) &&
+
+					(hull.TestBox(pSector->m_boundBox[0], coherency) & (m_visibilityThreshold | VISIBILITY_PARTIAL)))
+				{
+
+
+
+
+					if (!(pSector->m_smFlags & 0x400) && (pSector->m_type == RND_SECTOR_OUTDOORIMPOSTOR || pSector->m_type == RND_SECTOR_INDOORIMPOSTOR))
+					{
+						bool bSafeToUse = true;
+
+						for (unsigned int j = 0; j < pSector->m_numSectorsToImpostor; j++)
+						{
+							const char* pSectorName = pSector->m_pSectorsToImpostor[j];
+							TResource<TRndSector>& impostoredSector = pSector->m_pImpostoredSectors[j];
+
+
+							if (!impostoredSector.IsPtrValid() || (impostoredSector->m_smFlags & 0x440))
+							{
+								bSafeToUse = false;
+								break;
+							}
+						}
+
+						if (bSafeToUse)
+						{
+							for (unsigned int j = 0; j < pSector->m_numSectorsToImpostor; j++)
+							{
+								TResource<TRndSector>& impostoredSector = pSector->m_pImpostoredSectors[j];
+
+								impostoredSector->m_smFlags |= 0x800;
+							}
+
+
+							ASSERTMSG(numSectors < MAX_SECTOR_OVERLAP, "Camera in too many sectors!");
+
+							pSectorList[numSectors++] = pSector;
+						}
+					}
+					else
+					{
+
+						ASSERTMSG(numSectors < MAX_SECTOR_OVERLAP, "Camera in too many sectors!");
+
+						pSectorList[numSectors++] = pSector;
+					}
+				}
+
+
+				ppSector++;
+			}
+
+			return numSectors;
+		}
+
+
+		while (sectorCnt--)
+		{
+			TRndSector* pSector = *ppSector;
+
+
+			TRndSector* pAddedSector = 0;
+			TRndSectorType secType = pSector->m_type;
+
+
+			if (secType == RND_SECTOR_OUTDOOR)
+				totalOutdoorSectors++;
+
+
+			if (pSector->m_numSectorHulls)
+			{
+				unsigned char coherency = RND_PLANECACHE_UNKNOWN_PLANE;
+
+				if (pSector->m_pSectorHulls->TestSphere(bound, coherency) != VISIBILITY_INVISIBLE)
+				{
+
+					switch (secType)
+					{
+					case RND_SECTOR_INDOOR:
+
+						ASSERTMSG(indoorCnt < MAX_SECTOR_OVERLAP, "Camera in too many sectors!");
+
+						pIndoorSectors[indoorCnt++] = pSector;
+
+						break;
+					case RND_SECTOR_OUTDOOR:
+
+						ASSERTMSG(outdoorCnt < MAX_SECTOR_OVERLAP, "Camera in too many sectors!");
+
+						pOutdoorSectors[outdoorCnt++] = pSector;
+						break;
+					}
+				}
+			}
+
+
+			ppSector++;
+		}
+
+
+		if (indoorCnt)
+		{
+
+			for (unsigned int idx = 0; idx < indoorCnt; idx++)
+			{
+
+				TRndSector* pIndoorSector = pIndoorSectors[idx];
+				int numHulls = pIndoorSector->m_numSectorHulls - 1;
+				TRndConvexHull* pHull = pIndoorSector->m_pSectorHulls + 1;
+				unsigned char coherency = RND_PLANECACHE_UNKNOWN_PLANE;
+
+
+
+				while (numHulls > 0)
+				{
+					if (pHull->TestSphere(bound, coherency) != VISIBILITY_INVISIBLE)
+					{
+						pIndoorSector->m_smFlags |= occupyFlags;
+
+						pSectorList[numSectors++] = pIndoorSector;
+						break;
+					}
+					numHulls--;
+					pHull++;
+				}
+			}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+			if (!numSectors)
+			{
+
+				for (unsigned int idx = 0; idx < indoorCnt; idx++)
+				{
+
+					TRndSector* pIndoorSector = pIndoorSectors[idx];
+					int numHulls = pIndoorSector->m_numSectorHulls - 1;
+					TRndConvexHull* pHull = pIndoorSector->m_pSectorHulls + 1;
+					unsigned char coherency = RND_PLANECACHE_UNKNOWN_PLANE;
+
+
+
+					while (numHulls > 0)
+					{
+						if (pHull->TestSphere(bound, coherency) != VISIBILITY_INVISIBLE)
+						{
+							pIndoorSector->m_smFlags |= occupyFlags;
+
+							pSectorList[numSectors++] = pIndoorSector;
+							break;
+						}
+						numHulls--;
+						pHull++;
+					}
+				}
+			}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+			if (numSectors)
+				return numSectors;
+		}
+
+		if (outdoorCnt)
+		{
+			bool bFound = false;
+
+			numSectors = 0;
+
+
+			for (unsigned int idx = 0; idx < outdoorCnt; idx++)
+			{
+
+				TRndSector* pOutdoorSector = pOutdoorSectors[idx];
+				int numHulls = pOutdoorSector->m_numSectorHulls - 1;
+				TRndConvexHull* pHull = pOutdoorSector->m_pSectorHulls + 1;
+				unsigned char coherency = RND_PLANECACHE_UNKNOWN_PLANE;
+
+
+
+				while (numHulls > 0)
+				{
+					if (pHull->TestSphere(bound, coherency) != VISIBILITY_INVISIBLE)
+					{
+						pOutdoorSector->m_smFlags |= occupyFlags;
+
+						pSectorList[numSectors++] = pOutdoorSector;
+						bFound = true;
+						break;
+					}
+					numHulls--;
+					pHull++;
+				}
+
+				if (bFound)
+					break;
+			}
+
+
+			for (unsigned int idx = 0; idx < outdoorCnt; idx++)
+			{
+				TRndSector* pOutdoorSector = pOutdoorSectors[idx];
+
+				if (!(pOutdoorSector->m_smFlags & 1))
+				{
+					pOutdoorSector->m_smFlags |= 1;
+					pSectorList[numSectors++] = pOutdoorSector;
+				}
+			}
+
+
+			unsigned int sectorCnt = s_sectorCnt;
+			TRndSector** ppSector = s_pSector;
+			TRndConvexHull& hull = pCamera->GetFrustumHull(false);
+			unsigned char coherency = RND_PLANECACHE_UNKNOWN_PLANE;
+
+
+			while (sectorCnt--)
+			{
+				TRndSector* pSector = *ppSector;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+				if (!(pSector->m_smFlags & 1) && pSector->m_type == RND_SECTOR_OUTDOOR &&
+
+					hull.TestBox(pSector->m_boundBox[0], coherency) != VISIBILITY_INVISIBLE)
+				{
+
+					ASSERTMSG(numSectors < MAX_SECTOR_OVERLAP, "Camera in too many sectors!");
+
+					pSectorList[numSectors++] = pSector;
+				}
+
+
+				ppSector++;
+			}
+
+			return numSectors;
+		}
+	}
+
+
+
+	if (!numSectors && s_sectorCnt)
+	{
+
+
+		unsigned int sectorCnt = s_sectorCnt;
+		TRndSector** ppSector = s_pSector;
+		TRndConvexHull& hull = pCamera->GetFrustumHull(false);
+		unsigned char coherency = RND_PLANECACHE_UNKNOWN_PLANE;
+
+		numSectors = 0;
+
+		while (sectorCnt--)
+		{
+			TRndSector* pSector = *ppSector;
+
+			if (hull.TestBox(pSector->m_boundBox[0], coherency) & m_visibilityThreshold)
+			{
+
+
+
+
+
+
+				ASSERTMSG(numSectors < MAX_SECTOR_OVERLAP, "Camera in too many sectors!");
+
+				pSectorList[numSectors++] = pSector;
+			}
+
+
+
+
+			ppSector++;
+		}
+
+		return numSectors;
+	}
+
+	return 1;
 }
+
 
 unsigned int TRndPortalAgent::GetObjectSectors(TRndStaticRenderable* pRenderable, TRndSectorList& curSectors) // STUB: SHH 0x1111a0b0 // The portal hull, sector visibility, or traversal path is incomplete.
 {
@@ -3600,12 +3606,6 @@ unsigned int TRndPortalAgent::GetObjectSectors(TRndStaticRenderable* pRenderable
 	float radius = bound.m_radius;
 	unsigned int indoorCandidateList[RND_SECTORLIST_MAXOVERLAP];
 	unsigned int outdoorCandidateList[RND_SECTORLIST_MAXOVERLAP];
-
-
-
-
-
-
 
 
 
@@ -4034,3 +4034,26 @@ template TRndSceneLinkManager* TRndStructPool<TRndSceneLinkManager>::New();
 template void TRndStructPool<TRndSceneLinkManager>::Free(TRndSceneLinkManager*);
 template void TRndStructPool<TRndSceneLinkManager>::Init(unsigned int, unsigned int);
 template void TRndStructPool<TRndSceneLinkManager>::Shutdown();
+
+inline TRndConvexHull* TRndPortal::GetVolumeHull() // STUB: SHH 0x1111f430 // The original calls TPlane::Invert, whose declaration is in a shared header.
+{
+	if (!m_pVolumeHull)
+	{
+		m_pVolumeHull = new TRndConvexHull;
+		m_pVolumeHull->InitPlanesAndVertices(m_numVertices, 0, 0, 0);
+		TPlane portalPlane = m_plane;
+		TVector* pVertices = m_pVertices;
+		int planeIndex = 0;
+		portalPlane.n *= -1.0f;
+		portalPlane.d *= -1.0f;
+		TVector offset(portalPlane.n);
+		int i;
+		for (i = 0; i < m_numVertices - 1; ++i)
+		{
+			m_pVolumeHull->Plane(planeIndex).Compute(pVertices[i], pVertices[i] + offset, pVertices[i + 1], 0.0f);
+			++planeIndex;
+		}
+		m_pVolumeHull->Plane(planeIndex).Compute(pVertices[i], pVertices[i] + offset, pVertices[0], 0.0f);
+	}
+	return m_pVolumeHull;
+}
