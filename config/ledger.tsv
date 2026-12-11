@@ -9889,7 +9889,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x102b3d40	src/SrcCore/GCore/GObjects/IPortalTrigger.cpp	?SlayEd_QueryDrawSpriteID@IPortalTrigger@@UAEPBDXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	83fa3c6750cce3e6
 0x102b3d50	src/SrcCore/GCore/GObjects/IPortalTrigger.cpp	?Prop_Serialize@IPortalTrigger@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	0f16bae732a41c46
 0x102b3dc0	src/SrcCore/GCore/GObjects/IPortalTrigger.cpp	?InitInLevel@IPortalTrigger@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	ea608c54349bcbd3
-0x102b3df0	src/SrcCore/GCore/GObjects/IPortalTrigger.cpp	?LinkSectors@IPortalTrigger@@QAEXXZ	STUB	DIFF	95.49	95.49	95.49	5ade39abe0a4d9672e42c1bda386a9fe952043bb	63d35dd9b1273448
+0x102b3df0	src/SrcCore/GCore/GObjects/IPortalTrigger.cpp	?LinkSectors@IPortalTrigger@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	11b0cce6a32edc848f50e2c1ec9f22030886d4b8	cd66b572545202ac
 0x102b43b0	src/SrcCore/GCore/GObjects/IPortalTrigger.cpp	?UpdatePortals@IPortalTrigger@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	2a25fdcdea44babb800d2ccefbbcd762f6ec63fd	7787a6484b45ba5a
 0x102b44f0	src/SrcCore/GCore/GObjects/IPortalTrigger.cpp	?Trigger@IPortalTrigger@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	ca8ea0512db73937
 0x102b4550	src/SrcCore/GCore/GObjects/IPortalTrigger.cpp	?UnTrigger@IPortalTrigger@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	43de19f0a3be18c1
@@ -11977,8 +11977,8 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10342a40	src/SrcCore/GCore/GObjects/IObject.cpp	?Set_TickDisabled@IObject@@IAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	90059a16f85b444d7a480f8286e64494815e2f22	a46663a5045b7fc9
 0x10342b40	src/SrcCore/GCore/GObjects/IObject.cpp	?Event_CineStart@IObject@@UAEXPAUIStreamedCinematicManager@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	1e8936b15fc178ed
 0x10342b80	src/SrcCore/GCore/GObjects/IObject.cpp	?Event_CineEnd@IObject@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	41235248b59349ea
-0x10342bb0	src/SrcCore/GCore/GObjects/IObject.cpp	?Phys_GetAABB@IObject@@UAE_NAAUTBoundBox@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	90059a16f85b444d7a480f8286e64494815e2f22	d10db06b6577a638
-0x10342db0	src/SrcCore/GCore/GObjects/IObject.cpp	?Phys_GetOBB@IObject@@UAE_NAAUTBoundBox@@@Z	STUB	DIFF	81.71	81.71	81.71	ac850eb7444f8d6de9bc4b5ff782493aca289b87	d4249dafaba11d1e
+0x10342bb0	src/SrcCore/GCore/GObjects/IObject.cpp	?Phys_GetAABB@IObject@@UAE_NAAUTBoundBox@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	90059a16f85b444d7a480f8286e64494815e2f22	539c8ab5466367fb
+0x10342db0	src/SrcCore/GCore/GObjects/IObject.cpp	?Phys_GetOBB@IObject@@UAE_NAAUTBoundBox@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	11b0cce6a32edc848f50e2c1ec9f22030886d4b8	e6f97ccb13eef0bb
 0x10343060	src/SrcCore/GCore/GObjects/IObject.cpp	?GetSoundPosition@IObject@@QAEABUTMatrix4@@ABU2@PAUGSound@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	f4a78089a458b67f
 0x10343080	src/SrcCore/GCore/GObjects/IObject.cpp	?AddLightExclusion@IObject@@UAE_NPAUTRndLight@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	90059a16f85b444d7a480f8286e64494815e2f22	5da6eeca9aa289e3
 0x10343120	src/SrcCore/GCore/GObjects/IObject.cpp	?RemoveLightExclusion@IObject@@UAE_NPAUTRndLight@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	90059a16f85b444d7a480f8286e64494815e2f22	88087505b452fa4b
@@ -25709,8 +25709,8 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x1070f3d0	src/SrcCore/GCore/GObjects/ReactionSystem.cpp	??0TStringArray@reaction@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	92e0b76fa449780b
 0x1070f400	src/SrcCore/GCore/GObjects/ReactionSystem.cpp	??1TStringArray@reaction@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	b211cca33933da59
 0x1070f490	src/SrcCore/GCore/GObjects/ReactionSystem.cpp	?InitializeFromDelimitedData@TStringArray@reaction@@QAEXPBDPAD@Z	FUNCTION	MATCH	100.00	100.00	100.00	d913f3cff8c4b6766c8661f6fa308cee2902baa6	52f2a5db1a758e83
-0x1070f6d0	src/SrcCore/GCore/GObjects/ReactionSystem.cpp	?RemoveChar@TStringArray@reaction@@QAEXDH@Z	STUB	DIFF	96.00	96.00	96.00	fb66ccf388bc51264030fcb3256a047c4ed1ce7e	1a82cc35727e91e9
-0x1070f7d0	src/SrcCore/GCore/GObjects/ReactionSystem.cpp	?MustOwnData@TStringArray@reaction@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	d913f3cff8c4b6766c8661f6fa308cee2902baa6	d483421a81e8eb6b
+0x1070f6d0	src/SrcCore/GCore/GObjects/ReactionSystem.cpp	?RemoveChar@TStringArray@reaction@@QAEXDH@Z	FUNCTION	MATCH	100.00	100.00	100.00	11b0cce6a32edc848f50e2c1ec9f22030886d4b8	1a82cc35727e91e9
+0x1070f7d0	src/SrcCore/GCore/GObjects/ReactionSystem.cpp	?MustOwnData@TStringArray@reaction@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	d913f3cff8c4b6766c8661f6fa308cee2902baa6	f5ee59ad96827638
 0x1070f9b0	src/SrcCore/GCore/GObjects/ReactionSystem.cpp	??0TSubtable_Rule@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	622aaf845d55e8bad39a0b6b0e4b53c063c5c970	6c0e3e6e1b7a9beb
 0x1070fe00	src/SrcCore/GCore/GObjects/ReactionSystem.cpp	??0TReactionRule@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	e7f922dbd4981367
 0x1070feb0	src/SrcCore/GCore/GObjects/ReactionSystem.cpp	??0TSubtable@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	ed61f675ce3f7d26
@@ -71974,7 +71974,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10fc41f0	src/Slayer/Engine/EAnimation/HavokAnimationAPI.cpp	?UpdateModelPose@THavokSkeletonInst@HavokAnimationAPI@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	fee6cad1c865fa1f4a302a5a50ec566042df3750	9be1a94d70bed260
 0x10fc4210	src/Slayer/Engine/EAnimation/HavokAnimationAPI.cpp	?SetBoneRenderMatrix@THavokSkeletonInst@HavokAnimationAPI@@QAEXHABUTMatrix4@@PAU3@@Z	FUNCTION	MATCH	100.00	100.00	100.00	bf3a4e349be6a2d9eeb16b85aba698cea3668356	1b9d88bdbab1fea6
 0x10fc4330	src/Slayer/Engine/EAnimation/HavokAnimationAPI.cpp	?UpdateWorldMatrices@THavokSkeletonInst@HavokAnimationAPI@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	d4352ae96bc0ce84d3515395c32b94538905d23c	6e02150c33a52bde
-0x10fc4460	src/Slayer/Engine/EAnimation/HavokAnimationAPI.cpp	?UpdateRenderMatrices@THavokSkeletonInst@HavokAnimationAPI@@QAEXPAUTMatrix4@@@Z	STUB	DIFF	22.55	22.55	22.55	d4352ae96bc0ce84d3515395c32b94538905d23c	85ea47c8e6867dbf
+0x10fc4460	src/Slayer/Engine/EAnimation/HavokAnimationAPI.cpp	?UpdateRenderMatrices@THavokSkeletonInst@HavokAnimationAPI@@QAEXPAUTMatrix4@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	11b0cce6a32edc848f50e2c1ec9f22030886d4b8	9b072fe2e368f2ec
 0x10fc4720	src/Slayer/Engine/EAnimation/HavokAnimationAPI.cpp	?GetOriginDeltaTRInModelSpace@THavokSkeletonInst@HavokAnimationAPI@@QAEXMAAUTVector@@AAUTQuat@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	aa952fd4f4c1589b888098a582a9d08347d8b0d5	3643d243a725f3ed
 0x10fc47e0	src/Slayer/Engine/EAnimation/HavokAnimationAPI.cpp	?HavokQsTransformToSlayerTR@@YAXAAUTQuat@@AAUTVector@@ABVhkQsTransform@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	d4352ae96bc0ce84d3515395c32b94538905d23c	3774511bb0e16680
 0x10fc4960	src/Slayer/Engine/EAnimation/HavokAnimationAPI.cpp	?GetOriginDeltaTMInModelSpace@THavokSkeletonInst@HavokAnimationAPI@@QAEXMAAUTMatrix4@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	d4352ae96bc0ce84d3515395c32b94538905d23c	52d2d88239d27f63
@@ -74527,7 +74527,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x110dfae0	src/Slayer/Engine/eGraphics/Scene/RndCamera.cpp	?BuildProjectionMatrix@TRndCamera@@IAEXAAM0@Z	FUNCTION	MATCH	100.00	100.00	100.00	f051ff4b79d072d67475365278c58855a3a6d8f5	b90a793b4ef25d45
 0x110dfd00	src/Slayer/Engine/eGraphics/Scene/RndCamera.cpp	?BuildClipPlanes@TRndCameraBase@@IAEXPAUTPlane@@MMMM@Z	FUNCTION	MATCH	100.00	100.00	100.00	e2e17b76dee3b932ed1aaad74e36af2b29c5aa08	6154c4039db1b8f0
 0x110e0910	src/Slayer/Engine/eGraphics/Scene/RndCamera.cpp	?BuildClipPlanesAndFrustumBox@TRndCamera@@IAEXMM@Z	FUNCTION	MATCH	100.00	100.00	100.00	16b3a02e10ac97ceb83a3ca32ef7d7b7491fa5d4	a89eea293a21e1cf
-0x110e09b0	src/Slayer/Engine/eGraphics/Scene/RndCamera.cpp	?BuildFrustumBox@TRndCamera@@QAEXMMPAUTVector@@@Z	STUB	DIFF	95.96	95.96	95.96	5ade39abe0a4d9672e42c1bda386a9fe952043bb	afafe009f53bf8f5
+0x110e09b0	src/Slayer/Engine/eGraphics/Scene/RndCamera.cpp	?BuildFrustumBox@TRndCamera@@QAEXMMPAUTVector@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	11b0cce6a32edc848f50e2c1ec9f22030886d4b8	d4ad60331a25f24f
 0x110e1080	src/Slayer/Engine/eGraphics/Scene/RndCamera.cpp	?ProjectWorld2Screen@TRndCamera@@QAE_NAAUTVector2@@ABUTVector@@_N@Z	FUNCTION	MATCH	100.00	100.00	100.00	0a26d23e4f1d2e517aa5bcf8da225a1316823b3f	676b38d71990e881
 0x110e1330	src/Slayer/Engine/eGraphics/Scene/RndCamera.cpp	?ProjectScreen2World@TRndCamera@@QAEXAAUTVector@@ABUTVector2@@_NM@Z	FUNCTION	MATCH	100.00	100.00	100.00	0a26d23e4f1d2e517aa5bcf8da225a1316823b3f	83a90a80e0e2095a
 0x110e15d0	src/Slayer/Engine/eGraphics/Scene/RndCamera.cpp	?AddVisualFX@TRndCameraVFX@@QAEXPAUTRndVFX@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	622aaf845d55e8bad39a0b6b0e4b53c063c5c970	eb5aa6a48a719274
@@ -75768,9 +75768,9 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x11176c30	src/Slayer/Engine/eGraphics/MoviePlayer/RndMoviePlayer.cpp	?DecodeNextFrame@TRndMoviePlayer@@CAXXZ	FUNCTION	MATCH	100.00	100.00	100.00	db70807a3f6435ae389c3de40485a3b4c7b3d670	f4d112df68e39bf8
 0x11176cb0	src/Slayer/Engine/eGraphics/MoviePlayer/RndMoviePlayer.cpp	?SynchronizeAndUpdateMovies@TRndMoviePlayer@@CAXXZ	FUNCTION	MATCH	100.00	100.00	100.00	18649dc3716e0fc6838799176cff006f709be759	e01ba4dc7c3aaa92
 0x11177690	src/Slayer/Engine/eGraphics/MoviePlayer/RndMoviePlayer.cpp	?GetMovieFilePath@@YAXPBDAAUTString@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	44f4966eef05ecda4a903b2a68533da7ae2bc3fd	457d8e660280f4c9
-0x11177710	src/Slayer/Engine/eGraphics/MoviePlayer/RndMoviePlayer.cpp	?RenderFinalCompositeFrame@TRndMoviePlayer@@AAEXAAUTRndMoviePlayerTextureFrame@@PAUTRndTexture@@_N@Z	STUB	DIFF	5.65	5.65	5.65	749a10fb04b2f28e09ad07d492b64a047b001115	2e3c1b27e9705378
+0x11177710	src/Slayer/Engine/eGraphics/MoviePlayer/RndMoviePlayer.cpp	?RenderFinalCompositeFrame@TRndMoviePlayer@@AAEXAAUTRndMoviePlayerTextureFrame@@PAUTRndTexture@@_N@Z	STUB	DIFF	6.61	6.61	6.61	11b0cce6a32edc848f50e2c1ec9f22030886d4b8	2e3c1b27e9705378
 0x111779b0	src/Slayer/Engine/eGraphics/MoviePlayer/RndMoviePlayer.cpp	?RenderAllCompositeFrames@TRndMoviePlayer@@CAXXZ	FUNCTION	MATCH	100.00	100.00	100.00	db70807a3f6435ae389c3de40485a3b4c7b3d670	f069e3d4cf30de0c
-0x11177a90	src/Slayer/Engine/eGraphics/MoviePlayer/RndMoviePlayer.cpp	?RenderIntoBackBuffer@TRndMoviePlayer@@EAEXXZ	STUB	DIFF	24.65	24.65	24.65	f3f9d8740fcf9737071810484c506bb43862ccd4	140364822f707960
+0x11177a90	src/Slayer/Engine/eGraphics/MoviePlayer/RndMoviePlayer.cpp	?RenderIntoBackBuffer@TRndMoviePlayer@@EAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	11b0cce6a32edc848f50e2c1ec9f22030886d4b8	9c01ddceb0b2f26e
 0x11177e00	src/Slayer/Engine/eGraphics/MoviePlayer/RndMoviePlayer.cpp	?GetLowestFilledIOBufferPercentage@TRndMoviePlayer@@CAIXZ	FUNCTION	MATCH	100.00	100.00	100.00	2dcf333e2d58d062869f9cdd72ff68b9f8b02eed	35c05522d8c0e939
 0x11177ec0	src/Slayer/Engine/eGraphics/MoviePlayer/RndMoviePlayer.cpp	?SetSuspendAllMovieIO@TRndMoviePlayer@@CAX_N@Z	FUNCTION	MATCH	100.00	100.00	100.00	2dcf333e2d58d062869f9cdd72ff68b9f8b02eed	8fd776d2c51a0048
 0x11177f60	src/Slayer/Engine/eGraphics/MoviePlayer/RndMoviePlayer.cpp	?AreThereActiveMoviesPlaying@TRndMoviePlayer@@CA_NXZ	FUNCTION	MATCH	100.00	100.00	100.00	2dcf333e2d58d062869f9cdd72ff68b9f8b02eed	8453441eee6ee919
