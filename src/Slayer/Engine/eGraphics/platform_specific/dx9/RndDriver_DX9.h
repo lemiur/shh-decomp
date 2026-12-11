@@ -54,7 +54,7 @@ public:
 	static void AlphaFunc_Set(unsigned int compareMode, float ref);
 	static void ColorWrite_Pop();
 	static void ColorWrite_Set(unsigned int rtidx, unsigned int mask);
-	static void FillMode_Pop();
+	static void FillMode_Push(); static void FillMode_Pop();
 	static void CullMode_Pop();
 	static void CullMode_Set(unsigned int mode);
 	static void ZBias_Pop();
@@ -68,12 +68,12 @@ public:
 	static void FillMode_Set(unsigned int mode);
 	static void StencilWriteMask_Set(unsigned int writeMask);
 	static void DisableClipPlane(unsigned int index);
-	static void BlendEnable_Pop();
+	static void BlendEnable_Push(); static void BlendEnable_Pop();
 	static void BlendEnable_Set(unsigned int isEnabled);
-	static void AlphaTestEnable_Pop();
+	static void AlphaTestEnable_Push(); static void AlphaTestEnable_Pop();
 	static void AlphaTestEnable_Set(unsigned int isEnabled);
 	static void StencilTestEnable_Pop();
-	static void StencilTestEnable_Set(unsigned int isEnabled);
+	static void StencilTestEnable_Set(unsigned int isEnabled); static void PointSpriteEnable_Set(const unsigned int isEnabled);
 	static void ShutDown();
 	static TRndMode GetRenderMode() { return m_currentRenderMode; } static void SetRenderMode(TRndMode mode) { m_currentRenderMode = mode; } static TRndTexture* GetRenderTarget(unsigned int rtIdx);
 	static void SetVertexShader(TRndVShader* pShader);

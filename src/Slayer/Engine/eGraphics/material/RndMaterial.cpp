@@ -54,9 +54,9 @@
 enum { STDFILE_SUCCESS = 0 };
 #include "StdStatistics.h"
 static float s_zBiasSlope = -1.0f; // GLOBAL: SHH 0x11900b00
-
-
-
+#include "../system/RndCameraState.hpp"
+#include "../VisualHints/RndVisualHint_Debug.h"
+#include "../Scene/RndCamera.hpp"
 
 
 
@@ -343,95 +343,95 @@ TRndMaterial::~TRndMaterial() // FUNCTION: SHH 0x1105dd00
 
 
 
-bool TRndMaterial::ApplyDebugHints(const TRndRenderable* pRenderable, bool& bDisableProjectors) // STUB: SHH 0x1105df30 // Debug hint application needs the retail camera, fill, blend and alpha state helpers.
+bool TRndMaterial::ApplyDebugHints(const TRndRenderable* pRenderable, bool& bDisableProjectors) // STUB: SHH 0x1105df30 // Instructions agree; frame 0x88 against 0x7c: the declined SetTexture (twice) and state-setter inlines reserve 12 more bytes than in retail.
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return false;
+	bool bShouldRender = true;
+	TRndCamera* pCamera = TRndCameraState::GetCurrent();
+
+
+	TRndDriver::FillMode_Push();
+	TRndDriver::BlendEnable_Push();
+	TRndDriver::AlphaTestEnable_Push();
+
+	if (pCamera && !pCamera->IsUnk8() && TRndDriver::GetRenderMode() < RND_MODE_SHADOWMAP_BEGIN)
+	{
+		bool bStatesChanged = false;
+
+
+
+
+		TRndVisualHint* pHint = pRenderable->m_visualHints[0].m_hintQueue[RND_VISUALHINTLIFE_TEMPORARY].m_pNext;
+		while (pHint)
+		{
+			if (pHint->GetType() == RND_VISUALHINT_DEBUG)
+			{
+
+
+
+				TRndVisualHintP_Debug* pDebugHint = static_cast<TRndVisualHintP_Debug*>(pHint);
+
+				if (pDebugHint->IsWireFrame())
+				{
+					if (TRndDriver::GetRenderMode() != RND_MODE_NORMAL)
+						bShouldRender = false;
+					else
+					{
+						TRndDriver::FillMode_Set(D3DFILL_WIREFRAME);
+						bStatesChanged = true;
+					}
+				}
+				if (pDebugHint->IsNoTexture())
+				{
+					TResource<TRndTexture>& debugTexture = TRndVisualHintP_Debug::GetDebugTexture();
+					if (debugTexture.IsPtrValid())
+						TRndDriver::SetTexture(0, debugTexture.GetPtr());
+				}
+
+				if (pDebugHint->IsNoLight())
+				{
+					bDisableProjectors = true;
+				}
+			}
+			pHint = pHint->m_pNext;
+		}
+
+
+		if (TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_WIREFRAME))
+		{
+			if (TRndDriver::GetRenderMode() != RND_MODE_NORMAL)
+				bShouldRender = false;
+			else
+			{
+				TRndDriver::FillMode_Set(D3DFILL_WIREFRAME);
+				bStatesChanged = true;
+			}
+		}
+		if (TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_NOTEXTURE))
+		{
+			TResource<TRndTexture>& debugTexture = TRndVisualHintP_Debug::GetDebugTexture();
+			if (debugTexture.IsPtrValid())
+				TRndDriver::SetTexture(0, debugTexture.GetPtr());
+		}
+
+		if (TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_NOLIGHT))
+		{
+
+			if (pRenderable->GetRenderableType() != RND_RENDERABLE_IMMBATCH && pRenderable->GetRenderableType() != RND_RENDERABLE_PARTICLEGROUP)
+			{
+				bDisableProjectors = true;
+			}
+		}
+
+
+		if (bStatesChanged)
+		{
+			TRndDriver::BlendEnable_Set(false);
+			TRndDriver::AlphaTestEnable_Set(false);
+		}
+	}
+
+
+	return bShouldRender;
 }
 
 void TRndMaterial::ResetDebugHints(const TRndRenderable* pRenderable) // FUNCTION: SHH 0x1105e1e0
@@ -2060,9 +2060,9 @@ const TArray<char const *>& TRndMaterial::GetSortingGroupTypeStrings() // FUNCTI
 
 // Out-of-line instances owned by this object.
 
-// STUB: SHH 0x11066f50 ?InternalSet@TRndDriver@@CA_NII@Z // The PC state-stack or texture binding helper still needs its owning inline body.
-// STUB: SHH 0x11066fa0 ?InternalPush@TRndDriver@@CAXI@Z // The PC state-stack or texture binding helper still needs its owning inline body.
-// STUB: SHH 0x110670b0 ?GetCurrent@TRndCameraState@@SAPAUTRndCamera@@XZ // The PC camera-state accessor still needs its canonical inline body.
+// FUNCTION: SHH 0x11066f50 ?InternalSet@TRndDriver@@CA_NII@Z
+// FUNCTION: SHH 0x11066fa0 ?InternalPush@TRndDriver@@CAXI@Z
+// FUNCTION: SHH 0x110670b0 ?GetCurrent@TRndCameraState@@SAPAUTRndCamera@@XZ
 
 
 // FUNCTION: SHH 0x110672a0 ?AlphaTestEnable_Set@TRndDriver@@SAXI@Z
