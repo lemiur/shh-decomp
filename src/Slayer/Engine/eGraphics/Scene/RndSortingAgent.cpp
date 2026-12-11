@@ -525,101 +525,101 @@ void TRndSortingAgent::SortTransparencies() // FUNCTION: SHH 0x11139840
 }
 
 
-void TRndSortingAgent::SortOpaques() // STUB: SHH 0x11139c20 // Retail reads m_sortFlags with a register thread index (xor ecx,ecx; [edx+ecx*2+0xa], as in GetRenderPassIndex) where this build folds it; frame 0x64 vs 0x6c.
+void TRndSortingAgent::SortOpaques() // STUB: SHH 0x11139c20 // frame 0x64 vs 0x6c only: retail reserves the locals of the declined fi TRndSortNodeCategorized::Init; SAME once Init's definition line is `inline` (lane 9's line)
 {
 	if (m_executionHintFlags & 8)
 	{
-		TRndLightBatchMeshAssociation* pBatch = m_pLightBatches;
-		while (pBatch)
+		TRndLightBatchMeshAssociation* pLightBatch = m_pLightBatches;
+		while (pLightBatch)
 		{
-			TRndLightBatchMeshAssociation::TRndRenderableBatchPass* pPass = pBatch->m_pRenderableList;
-			while (pPass)
+			TRndLightBatchMeshAssociation::TRndRenderableBatchPass* pRenderableList = pLightBatch->m_pRenderableList;
+			while (pRenderableList)
 			{
-				TRndSceneList* pRenderList = pPass->m_pRenderList;
-				TRndLightBatchMeshAssociation::TRndMaterialRenderablePair* pPair = pPass->m_pRenderables;
-				if (pPair)
+				TRndSceneList* pRenderList = pRenderableList->m_pRenderList;
+				TRndLightBatchMeshAssociation::TRndMaterialRenderablePair* pMatRendPair = pRenderableList->m_pRenderables;
+				if (pMatRendPair)
 				{
-					pRenderList->m_renderableList.CreateAndAddLink(pBatch, RND_SCENELINK_LIGHT_BATCH);
-					while (pPair)
+					pRenderList->m_renderableList.CreateAndAddLink(pLightBatch, RND_SCENELINK_LIGHT_BATCH);
+					while (pMatRendPair)
 					{
-						TRndMaterial* pMaterial = pPair->m_pMaterial;
-						TRndRenderable* pRenderable = pPair->m_pRenderable;
-						TRndSortNodeCategorized* pNode = pMaterial->m_pSortNode;
-						if (!pNode)
+						TRndMaterial* pMaterial = pMatRendPair->m_pMaterial;
+						TRndRenderable* pRenderable = pMatRendPair->m_pRenderable;
+						TRndSortNodeCategorized* pSortGroup = pMaterial->m_pSortNode;
+						if (!pSortGroup)
 						{
-							TRndSortNodeShader* pShader = &s_shaderGroups[pMaterial->m_type];
+							TRndSortNodeShader& shaderGroup = s_shaderGroups[pMaterial->m_type];
 							pMaterial->m_pSortNode = static_cast<TRndSortNodeCategorized*>(TRndStackPool::Alloc(sizeof(TRndSortNodeCategorized), RND_MEM_ALIGN_16));
-							pNode = pMaterial->m_pSortNode;
-							pNode->Init(pMaterial);
-							*pShader->m_ppNode = pNode;
-							pShader->m_ppNode = &pNode->m_pNext;
+							pSortGroup = pMaterial->m_pSortNode;
+							pSortGroup->Init(pMaterial);
+							*shaderGroup.m_ppNode = pSortGroup;
+							shaderGroup.m_ppNode = &pSortGroup->m_pNext;
 						}
-						TRndSceneLink* pLink = static_cast<TRndSceneLink*>(TRndStackPool::Alloc(sizeof(TRndSceneLink), RND_MEM_ALIGN_16));
-						pLink->m_pData = pRenderable;
-						pLink->m_pNext = 0;
-						pLink->m_type = RND_SCENELINK_RENDERABLE;
-						pNode->m_sortGroups[pRenderable->m_sortFlags & 3].AddLink(pLink);
-						pPair = pPair->m_pNext;
+						TRndSceneLink* pRenderableNode = static_cast<TRndSceneLink*>(TRndStackPool::Alloc(sizeof(TRndSceneLink), RND_MEM_ALIGN_16));
+						pRenderableNode->m_pData = pRenderable;
+						pRenderableNode->m_pNext = 0;
+						pRenderableNode->m_type = RND_SCENELINK_RENDERABLE;
+						pSortGroup->m_sortGroups[pRenderable->m_sortFlags[0] & 3].AddLink(pRenderableNode);
+						pMatRendPair = pMatRendPair->m_pNext;
 					}
 
 					TRndSortNodeShader* pShaderGroup = s_shaderGroups;
 					unsigned int numShaderGroups = RND_MATERIAL_NUMTYPES;
-					TRndSceneLinkManager& renderableList = pRenderList->m_renderableList;
+					TRndSceneLinkManager& renderLink = pRenderList->m_renderableList;
 					while (numShaderGroups--)
 					{
-						TRndSortNodeCategorized* pSortNode = pShaderGroup->m_pNode;
-						while (pSortNode)
+						TRndSortNodeCategorized* pGrouped = pShaderGroup->m_pNode;
+						while (pGrouped)
 						{
-							TRndSceneLinkManager* pSortGroup = pSortNode->m_sortGroups;
-							TRndMaterial* pSortMaterial = static_cast<TRndMaterial*>(pSortNode->m_pMaterial->m_pData);
-							unsigned int numSortGroups = RND_NUM_RENDERPASSES;
-							pSortMaterial->m_pSortNode = 0;
-							renderableList.AddLink(pSortNode->m_pMaterial);
-							while (numSortGroups--)
+							TRndSceneLinkManager* pGroup = pGrouped->m_sortGroups;
+							TRndMaterial* pMaterial = static_cast<TRndMaterial*>(pGrouped->m_pMaterial->m_pData);
+							unsigned int cnt = RND_NUM_RENDERPASSES;
+							pMaterial->m_pSortNode = 0;
+							renderLink.AddLink(pGrouped->m_pMaterial);
+							while (cnt--)
 							{
-								renderableList.AppendList(*pSortGroup);
-								++pSortGroup;
+								renderLink.AppendList(*pGroup);
+								++pGroup;
 							}
-							pSortNode = pSortNode->m_pNext;
+							pGrouped = pGrouped->m_pNext;
 						}
 						pShaderGroup->Clear();
 						++pShaderGroup;
 					}
 				}
-				pPass->ClearRenderablesList();
-				pPass = pPass->m_pNext;
+				pRenderableList->ClearRenderablesList();
+				pRenderableList = pRenderableList->m_pNext;
 			}
-			pBatch = pBatch->m_pNext;
+			pLightBatch = pLightBatch->m_pNext;
 		}
 	}
 	else
 	{
-		TRndLightBatchMeshAssociation* pBatch = m_pLightBatches;
-		while (pBatch)
+		TRndLightBatchMeshAssociation* pLightBatch = m_pLightBatches;
+		while (pLightBatch)
 		{
-			TRndLightBatchMeshAssociation::TRndRenderableBatchPass* pPass = pBatch->m_pRenderableList;
-			while (pPass)
+			TRndLightBatchMeshAssociation::TRndRenderableBatchPass* pRenderableList = pLightBatch->m_pRenderableList;
+			while (pRenderableList)
 			{
-				TRndSceneList* pRenderList = pPass->m_pRenderList;
-				TRndLightBatchMeshAssociation::TRndMaterialRenderablePair* pPair = pPass->m_pRenderables;
+				TRndSceneList* pRenderList = pRenderableList->m_pRenderList;
+				TRndLightBatchMeshAssociation::TRndMaterialRenderablePair* pMatRendPair = pRenderableList->m_pRenderables;
 				TRndMaterial* pLastMaterial = 0;
-				if (pPair)
-					pRenderList->m_renderableList.CreateAndAddLink(pBatch, RND_SCENELINK_LIGHT_BATCH);
-				while (pPair)
+				if (pMatRendPair)
+					pRenderList->m_renderableList.CreateAndAddLink(pLightBatch, RND_SCENELINK_LIGHT_BATCH);
+				while (pMatRendPair)
 				{
-					TRndMaterial* pMaterial = pPair->m_pMaterial;
+					TRndMaterial* pMaterial = pMatRendPair->m_pMaterial;
 					if (pMaterial != pLastMaterial)
 					{
 						pLastMaterial = pMaterial;
 						pRenderList->m_renderableList.CreateAndAddLink(pMaterial, RND_SCENELINK_MATERIAL);
 					}
-					pRenderList->AddRenderable(pPair->m_pRenderable, 1);
-					pPair = pPair->m_pNext;
+					pRenderList->AddRenderable(pMatRendPair->m_pRenderable, 1);
+					pMatRendPair = pMatRendPair->m_pNext;
 				}
-				pPass->ClearRenderablesList();
-				pPass = pPass->m_pNext;
+				pRenderableList->ClearRenderablesList();
+				pRenderableList = pRenderableList->m_pNext;
 			}
-			pBatch = pBatch->m_pNext;
+			pLightBatch = pLightBatch->m_pNext;
 		}
 	}
 
