@@ -59,7 +59,7 @@ TCamComCombatFixed::~TCamComCombatFixed() // FUNCTION: SHH 0x10d06670
 
 
 
-void TCamComCombatFixed::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10d066e0 // The declined TXMLPropertyFormatter::XML_ElementList expansion leaves a dead store and enlarges the frame.
+void TCamComCombatFixed::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d066e0
 {
 	f.XML_ElementList("CombatSequenceCategory", m_dTargetSequenceCategory, INT_MAX);
 	f.XML_ElementList("CombatTarget", m_dTargetOffsets, INT_MAX);

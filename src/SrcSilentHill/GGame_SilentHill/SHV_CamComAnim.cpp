@@ -64,7 +64,7 @@ TCamComAnim::~TCamComAnim() // FUNCTION: SHH 0x10cfbcb0
 
 
 
-void TCamComAnim::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10cfbd10 // The declined TXMLPropertyFormatter::XML_ElementList expansion leaves a dead store.
+void TCamComAnim::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10cfbd10
 {
 	f.XML_ElementList("CameraAnimation", m_dAnimations, INT_MAX);
 	TCameraControlComponentBase::XML_Serialize(f);

@@ -88,7 +88,7 @@ TSHVCamComFirstPerson::~TSHVCamComFirstPerson() // FUNCTION: SHH 0x10edd3b0
 }
 
 
-void TSHVCamComFirstPerson::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10edd3d0 // The declined TXMLPropertyFormatter::XML_Element expansion leaves a dead store.
+void TSHVCamComFirstPerson::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10edd3d0
 {
 	f.XML_Attr("FadeInDistance", m_fadeInDistanceSquared);
 	f.XML_Attr("FadeOutDistance", m_fadeOutDistanceSquared);

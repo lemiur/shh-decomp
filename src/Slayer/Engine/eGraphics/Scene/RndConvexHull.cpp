@@ -429,7 +429,7 @@ static int ClipLinesToPlane(TVector* pInPoints, const int numInPoints, TPlane& p
 
 
 
-int TRndConvexHull::TestCoplanarPolygonAndClip(TVector* pInPoints, const int numInPoints, TVector* pOutPoints, TRndPortal* pPortal, int numTestPlanes) const // STUB: SHH 0x110e6090 // blocked by TPlane(const TPlane&) initializer list in StdMathPlane.h
+int TRndConvexHull::TestCoplanarPolygonAndClip(TVector* pInPoints, const int numInPoints, TVector* pOutPoints, TRndPortal* pPortal, int numTestPlanes) const // FUNCTION: SHH 0x110e6090
 {
 	TPlane* pPlane = m_pPlanes;
 	unsigned int numPlanes = (numTestPlanes < 0) ? m_numPlanes : numTestPlanes;

@@ -58,7 +58,7 @@ void TCamComAlignedMelee::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SH
 
 
 
-void TCamComAlignedMelee::XML_Serialize(TXMLPropertyFormatter& formatter) // STUB: SHH 0x10cf88c0 // TXMLPropertyFormatter::XML_Element reserves 0x0c extra bytes.
+void TCamComAlignedMelee::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10cf88c0
 {
 	formatter.XML_Element("OffsetNear", m_relativeOffsetNear, 0, "id");
 	formatter.XML_Element("OffsetFar", m_relativeOffsetFar, 0, "id");
