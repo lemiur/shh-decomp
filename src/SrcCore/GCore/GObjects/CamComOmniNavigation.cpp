@@ -831,9 +831,14 @@ void TCamComOmniNavigation::CombatAdjust() // FUNCTION: SHH 0x1082b2a0
 
 
 
+void TCamComOmniNavigation::AdjustCamera(bool bForceMoveFocus) // FUNCTION: SHH 0x1082b500
+{
 
 
 
+	ICharacter* pPlayer = GetCharTarget();
+	if (!pPlayer)
+		return;
 
 
 
@@ -843,6 +848,10 @@ void TCamComOmniNavigation::CombatAdjust() // FUNCTION: SHH 0x1082b2a0
 
 
 
+	TVector oldFocus = playerFocus; // unused
+	oldLocation = location;
+	float oldCamDistance = camDistance; // unused
+	float oldPitch = pitch; // unused
 
 
 
@@ -855,17 +864,27 @@ void TCamComOmniNavigation::CombatAdjust() // FUNCTION: SHH 0x1082b2a0
 
 
 
+	TVector playerMovement(0.0f, 0.0f, 0.0f);
 
 
 
+	bool bParentMoved = false;
 
 
 
 
+	parentMovement.Zero();
 
+	IObject* pParent = pPlayer->Hier_GetParent();
 
+	if (pParent && pPlayer->m_parentMovement.IsNonZero())
+	{
 
+		bParentMoved = true;
 
+		parentMovement = pPlayer->m_parentMovement;
+		pPlayer->m_parentMovement.Zero();
+	}
 
 
 
@@ -899,11 +918,32 @@ void TCamComOmniNavigation::CombatAdjust() // FUNCTION: SHH 0x1082b2a0
 
 
 
+	CalcHeadFocusOffset(false);
+	CalcPlayerToCameraModifier();
+	CombatAdjust();
+	ControlCamera();
+	TickReset();
+	DumpDebug(0, 0.0f);
 
+	TVector newAbsolutePlayerFocus = GetAbsolutePlayerFocus();
+	bool bMoveFocus = true; // never cleared: the focus always follows the player
+	if (bMoveFocus)
+	{
+		bfocusLocked = false;
+		playerMovement = newAbsolutePlayerFocus - absolutePlayerFocus - parentMovement;
+		absolutePlayerFocus = newAbsolutePlayerFocus;
+	}
 
+	playerFocus += parentMovement;
+	float focusScale = (1.0f - cameraModifier) * 2.0f + 1.0f;
+	playerFocus += (absolutePlayerFocus - playerFocus) * MathMin(0.5f, MathMin(0.5f, timeScalar * 0.3f) * focusScale * timeScalar);
 
+	focus = playerFocus + combatFocusOffset * MathMin(combatRatio, cameraModifier);
 
 
+	ASSERTMSG((location).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", location.x, location.y, location.z, __LINE__, __FILE__));
+	float newDistance = GetCameraDistance();
+	camDistance = newDistance;
 
 
 
@@ -912,6 +952,7 @@ void TCamComOmniNavigation::CombatAdjust() // FUNCTION: SHH 0x1082b2a0
 
 
 
+	location = CalcNewLocation(playerFocus, location);
 
 
 
@@ -920,14 +961,28 @@ void TCamComOmniNavigation::CombatAdjust() // FUNCTION: SHH 0x1082b2a0
 
 
 
+	if (!InDebugMode())
+	{
+		unsigned char eIS = pPlayer ? (unsigned char)pPlayer->QueryInputStreamId() : INPUT_STREAM_0;
+		bool bPlayerMoving = TGO::GetControl(7, eIS) > 0.2f;
+		TVector move = g_vZero;
+		if (bPlayerMoving)
+		{
+			move = playerMovement;
+			move.y = 0.0f;
+		}
 
 
 
 
 
+		location += move + parentMovement;
+	}
 
 
 
+	stuckInLimbo--;
+	stuckInLimbo = MathMax(0, stuckInLimbo);
 
 
 
@@ -953,34 +1008,87 @@ void TCamComOmniNavigation::CombatAdjust() // FUNCTION: SHH 0x1082b2a0
 
 
 
+	bool bHitWall = false;
 
+	TVector newFocus = playerFocus;
+	TVector newLocation = location;
 
+	bool bFastMove = playerMovement.Length() > timeScalar * 0.5f;
 
+	TCollision first;
+	bool bHit = false;
+	unsigned int collisionMask = 0x6001c;
+	if (!InDebugMode())
+	{
+		float radius = 8.0f;
+		bHit = TGO::TestCollision_LineTrace(first, newFocus, newLocation, radius, collisionMask, NULL, NULL);
+		if (bHit)
+		{
+			float hitDist = (newLocation - newFocus).Length() * first.t;
+			float oldDist = (newFocus - oldLocation).Length();
+			float minDist = IStandard->base.pIF->pDynamicParams->cameraDistance * 0.3f;
+			if (minDist >= hitDist && resetRate <= 0.02f)
+				ResetReset();
 
+			TVector strafe = newLocation;
+			strafe = first.contactPoint + first.normal * 0.01f;
 
 
 
 
 
 
+			if ((bBossFight | bPlayerRotating) || IsResetting() || bParentMoved)
+			{
+				TCollision coll;
 
 
+				newLocation += (strafe - newLocation) * MathMin(0.5f, timeScalar * 0.3f);
 
+				if (hitDist < oldDist || TGO::TestCollision_LineTrace(coll, newFocus, newLocation, radius, collisionMask, NULL, NULL))
 
 
+					newLocation = strafe;
+			}
+			else
+			{
+				bool bStrafe = false;
 
 
 
 
 
 
+				bool bReversing = bFastMove && ((newFocus - newLocation).Normal() ^ playerMovement.Normal()) < -0.7f;
+				bool bFacingWall = (first.normal ^ (first.contactPoint - newFocus).Normal()) > -0.7f;
 
+				TVector hitPoint = newFocus + (newLocation - newFocus) * first.t;
+				bool bInFront = ((oldLocation - hitPoint) ^ first.normal) >= 0.0f;
 
 
+				if (bInFront)
+				{
+					if (bReversing && bFacingWall)
+					{
 
 
 
+						newLocation += first.normal * (((first.contactPoint - newLocation) ^ first.normal) + 0.01f);
+						float maxMove = playerMovement.Length() * 1.1f;
+						float moved = (newLocation - oldLocation).Length();
+						if (moved > 0.0f && moved > maxMove)
+							newLocation = first.contactPoint + (newLocation - first.contactPoint) * (maxMove / moved);
 
+						ASSERTMSG((first.contactPoint).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", first.contactPoint.x, first.contactPoint.y, first.contactPoint.z, __LINE__, __FILE__));
+						ASSERTMSG((newLocation).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", newLocation.x, newLocation.y, newLocation.z, __LINE__, __FILE__));
+						if (TGO::TestCollision_LineTrace(first, first.contactPoint, newLocation, radius, collisionMask, NULL, NULL))
+							newLocation = first.contactPoint + first.normal * 0.01f;
+					}
+					else
+						newLocation = first.contactPoint + first.normal * 0.01f;
+				}
+				else
+					bStrafe = true;
 
 
 
@@ -1023,20 +1131,64 @@ void TCamComOmniNavigation::CombatAdjust() // FUNCTION: SHH 0x1082b2a0
 
 
 
+				if (bStrafe)
+				{
+					static TVector oldRotImpact;
 
+					bool bRight = false;
 
+					if (forceRotRate.x != 0.0f && (newFocus - oldRotImpact).LengthSquared() < (newFocus - first.contactPoint).LengthSquared() && stuckInLimbo < 4)
 
+						bRight = forceRotRate.x < 0.0f;
 
+					else
+					{
+						oldRotImpact = first.contactPoint;
 
+						TVector left, right;
 
+						left = right = newLocation - newFocus;
 
+						SpinViewAroundY(-0.25f, left);
+						SpinViewAroundY(0.25f, right);
 
 
+						TCollision collLeft;
 
 
+						ASSERTMSG((newFocus).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", newFocus.x, newFocus.y, newFocus.z, __LINE__, __FILE__));
+						ASSERTMSG((left).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", left.x, left.y, left.z, __LINE__, __FILE__));
+						ASSERTMSG((right).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", right.x, right.y, right.z, __LINE__, __FILE__));
+						TGO::TestCollision_LineTrace(collLeft, newFocus, left + newFocus, 0.0f, collisionMask, NULL, NULL);
 
+						TCollision collRight;
+						TGO::TestCollision_LineTrace(collRight, newFocus, right + newFocus, 0.0f, collisionMask, NULL, NULL);
+						bRight = collLeft.t > collRight.t;
+					}
 
 
+					if (bRight)
+					{
+						if (forceRotRate.x > 0.0f)
+							forceRotRate.x = 0.0f;
+						forceRotRate.x -= timeScalar * 0.04f * 0.3f;
+					}
+					else
+					{
+						if (forceRotRate.x < 0.0f)
+							forceRotRate.x = 0.0f;
+						forceRotRate.x += timeScalar * 0.04f * 0.3f;
+					}
+					forceRotRate.x = MClamp(forceRotRate.x, -MathMin(0.5f, timeScalar * 0.1f), MathMin(0.5f, timeScalar * 0.1f));
+					bHitWall = true;
+					ResetReset();
+				}
+			}
+			UpdateCameraDistance(newLocation);
+			location = CalcNewLocation(playerFocus, newLocation);
+			UpdateCameraDistance(location);
+		}
+	}
 
 
 
@@ -1086,171 +1238,19 @@ void TCamComOmniNavigation::CombatAdjust() // FUNCTION: SHH 0x1082b2a0
 
 
 
+	bLastHitWall = bHit;
 
 
 
 
 
+	if (bHitWall)
+		forceRotRate.x -= forceRotRate.x * MathMin(0.5f, timeScalar * 0.1f);
+	else
+		forceRotRate.x -= forceRotRate.x * MathMin(0.5f, timeScalar * 0.1f) * 1.5f;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
