@@ -83,7 +83,7 @@ struct TGameFacialAnimation
 	void DisableHeadTracking();
 	void NoMoreTargets() { m_bHasTarget = false; }
 	bool IsHeadTrackEnabled() { return m_bHeadTrackingEnabled; }
-	bool& GetHeadTrackEnabled();
+	bool& GetHeadTrackEnabled() { return m_bHeadTrackingEnabled; }
 	void HeadTrackOn();
 	void HeadTrackOff();
 	void HeadTrackingTempDisable(float seconds);

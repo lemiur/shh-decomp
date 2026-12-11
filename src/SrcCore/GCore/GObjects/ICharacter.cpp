@@ -1379,7 +1379,7 @@ float ICharacter::GetDefaultRadius() // FUNCTION: SHH 0x10516720
 
 
 
-ICharacter::ICharacter() // STUB: SHH 0x10516760 // The rest of the body needs the mesh and character profile types.
+ICharacter::ICharacter() // FUNCTION: SHH 0x10516760
 	: m_pAttachedPhantom(0),
 	  m_pTextureSuffixOverride(0),
 	  m_animationTranslationLastApplied(0.0f, 0.0f, 0.0f),
@@ -1401,7 +1401,7 @@ ICharacter::ICharacter() // STUB: SHH 0x10516760 // The rest of the body needs t
 	  m_characterPhantomRadius(0.0f),
 	  m_combatBoundFilter(PHYSICS_CLASS_COMBATBOUND),
 	  m_characterBoundsFilter(PHYSICS_CLASS_AI),
-	  m_objectBoundsFilter(PHYSICS_CLASS_RAGDOLL),
+	  m_objectBoundsFilter(PHYSICS_CLASS_DYNAMICBOUND),
 	  m_characterBoundType(BOUND_TYPE_CAPSULE),
 	  m_combatBoundType(BOUND_TYPE_INVALID),
 	  m_characterBoundHandle(-1),
@@ -1446,157 +1446,157 @@ ICharacter::ICharacter() // STUB: SHH 0x10516760 // The rest of the body needs t
 {
 	m_bDrawDebugLines = false;
 	m_script = 0;
+
+	m_unconvertedMomentumVector.Zero();
+	m_unconvertedMomentumBlockValue = 0.0f;
+	m_unconvertedMomentumAttackerMatrix.Identity();
+	m_timerGroup = 3;
+
+	m_bInitialCapsuleDefensiveEnabled = false;
+	m_profile = new TCharacterProfile(this);
+
+	m_bCinematicApplySpeedScale = true;
+	m_deathCountdown = 0.0f;
+	m_delayDestroy = 0.0f;
+	m_fadeTime = 1.2f;
+	m_timeSinceDeathInitiated = 0.0f;
+
+	m_lastHitBy = 0;
+	m_lastGuyIHit = 0;
+	m_bHitByFallingBody = false;
+	m_bReactionsInCinematics = true;
+
+	m_lastDieDialogThread = 0;
+	m_lowHealthLevel = 0.0f;
+	m_fCriticalHealth = 100.0f;
+
+	m_bCinematicDeath = false;
+	m_bInvincible = false;
+	m_initialHealthPercent = 1.0f;
+
+	m_elapsedSinceTick = 0.0f;
+	m_minTween = 0;
+
+	m_bIgnoreCharacterCollisions = false;
+	m_openLevel = 1;
+
+	m_pTriggerSequence = 0;
+	m_PhysicsOffset.Zero();
+	m_idleOffsetPositionTarget.Zero();
+	m_idleOffsetPositionCurrent.Zero();
+	m_parentMovement.Zero();
+
+	for (int i = 0; i < 4; ++i)
+	{
+		m_scriptInterpCurrent[i] = 1.0f;
+		m_scriptInterpTarget[i] = 1.0f;
+		m_scriptInterpDelta[i] = 0.0f;
+	}
+	pBaseInformation = 0;
+
+	m_bSerializedData = false;
+	m_renderOffsetIntendedPosition.Zero();
+	m_renderOffsetPosition.Zero();
+
+	m_pMesh = new TGMAnimMeshAHO;
+	m_meshSpec.m_file.SetPath("Chars");
+
+	m_pInventory = 0;
+	m_nTickZeroTranslation = 0;
+
+	m_intendedFacingDir.Zero();
+	m_floorNormal.Set(0.0f, 1.0f, 0.0f);
+	m_lowresMesh = false;
+	m_MeshIdentifier = 0;
+	m_TextureIndexStart = 0;
+	m_TextureIndexTrigger = 0;
+
+	m_renderClassify = 2;
+	managerFlags |= MANAGERFLAG_UNK8 | 0x80000;
+	managerFlags |= MANAGERFLAG_UNK100;
+	managerFlags |= MANAGERFLAG_UNK40;
+	managerFlags |= MANAGERFLAG_UNK80;
+	managerFlags |= 0x40000;
+	managerFlags |= 0x800000;
+	managerFlags |= 0x1000000;
+
+	managerSortOrder = 1;
+	m_debugInputMode = false;
+
+	m_triggerFlags |= 0x2;
+	m_pTriggerWhenHit = 0;
+	m_pTriggerWhenDying = 0;
+	m_pTriggerWhenDyingFromPlayer = 0;
+	m_pTriggerWhenNoHealth = 0;
+	m_pTriggerWhenStunned = 0;
+	pScriptData = 0;
+	pState = 0;
+
+	pCapsules = 0;
+	m_pPhysicsControl = 0;
+	m_physicsControlDone = false;
+	m_enabledEnvironCollisions = true;
+	m_enabledCharacterCollisions = true;
+
+	initialized = false;
+	inputId = INPUT_STREAM_COUNT;
+	ai = 0;
+	m_bAIEnabledDuringCutscenes = false;
+
+	m_lastReaction = 0;
+	Ghost();
+
+	m_disallowNearFade = false;
+	m_unconvertedMomentumVector.Zero();
+	m_unconvertedMomentumBlockValue = 0.0f;
+	m_unconvertedMomentumAttacker = 0;
+
+	pCapsules = 0;
+	m_health.max = 0.0f;
+	m_health.current = 0.0f;
+
+	m_soundHandle = 0;
+	m_timeSinceLastUpdate = 0.0f;
+
+	m_friction = 1.0f;
+	m_linearDamping = 0.0f;
+	m_bFrictionSnap = true;
+	m_antiHoming = 0.0f;
+
+	m_bExternalCineControlled = false;
+	m_bExternalCineControlledOnSpline = false;
+	m_SpeakerTag = "NPC";
+
+	m_chestBoneIndex = -1;
+	m_setAttackPowerLevel = 0;
+	m_setAttackRankFlags = 0;
+	m_shiftAttackPowerLevel = 0;
+	m_shiftDefensePowerLevel = 0;
+	m_shiftDefenseBlockPowerLevel = 0;
+	m_shiftAttackBlockPowerLevel = 0;
+	m_storedAttackPowerLevel = 0;
+
+	m_bIsPlayer = false;
+	m_aTeleportTargetRelativeData.nTargetID = 0;
+	m_nTeleportBehavior = TELEPORT_SEQUENTIAL;
+	m_nLastTeleportIx = -1;
+
+	m_fTickDuringStreamedCinematic = true;
+	m_buddyCharacterID = 0;
+
+	m_pHordeManager = 0;
+	m_bHordeShutdown = false;
+	m_nIdleTransitionCountdown = 0;
+	m_vRndBoundOffset.Zero();
+
+	if (m_pNavMeshBlocker)
+	{
+		m_pNavMeshBlocker->UpdateOnce();
+		m_pNavMeshBlocker->UpdateOn();
+	}
+	m_dVariationNames.Add(g_idsDefault);
+	m_pCharacterVarition = 0;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 ICharacter::~ICharacter() // FUNCTION: SHH 0x10517bf0
 {
 	if (IStandard->base.pIF->pStreamMgr)
@@ -7416,120 +7416,120 @@ void ICharacter::RegisterBoneGroup(int slot, const char* boneGroupName) // FUNCT
 
 
 
-void ICharacter::UpdateCarryRule(int tween, bool bForceLayer) // STUB: SHH 0x1052f460 // Retail aligns stack 16B (and esp,-16) with no visible 16B-aligned local (likely dead Root-Rel block in lines 7433-7458).
+void ICharacter::UpdateCarryRule(int tween, bool bForceLayer) // FUNCTION: SHH 0x1052f460
 {
-	bool bDebug = IStandard->base.pIF->pDynamicParams && IStandard->base.pIF->pDynamicParams->bDebugCarryRules;
+	TMatrix4 tmAttachment;
+	bool bLogCarryRules = IStandard->base.pIF->pDynamicParams && IStandard->base.pIF->pDynamicParams->bDebugCarryRules;
 
 	if (!Inventory())
 		return;
 
 	IPickup* pPickup = Inventory()->HeldItem();
+
 	if (!pPickup)
 		return;
 
 	if (!pPickup->IsVisible())
 		return;
+	// Original quirk (R36): tmAttachment belongs to the disabled root-relative attachment code and is never used.
 
-	if (bDebug)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	if (bLogCarryRules)
 		Log(TString("Root Rel information missing on animation, picking a pickup Rule:"));
 
-	if (pPickup->Faded())
-		return;
-
-	if (pState->IsCurCategory(24))
-		return;
-
-	for (int i = 0; i < pScriptData->nav.dRule_CarryRule.Length(); ++i)
+	if (!pPickup->Faded() && !pState->IsCurCategory(24))
 	{
-		TCharScript_Navigation::TRule_CarryRule& rule = pScriptData->nav.dRule_CarryRule[i];
-
-		if (bDebug)
-			Log(TString("evaluating rule: %s (anim: %s) ", rule.m_pItemName, rule.m_pSequence->GetAnimName()));
-
-		const TBitField<96> curCat = (pState->GetCurrentSequence() != pState->NextSequence())
-			? pState->CategoryWithOverrides(pState->NextSequence())
-			: pState->CurCategoryWithOverrides();
-
-		bool bMatch = false;
-		if (rule.m_bRecursive)
+		for (int i = 0; i < pScriptData->nav.dRule_CarryRule.Length(); ++i)
 		{
-			for (TScriptDef* pDef = pPickup->GetScriptDef(); pDef; pDef = pDef->m_pScriptDefParent)
-			{
-				if (StrICmp(rule.m_pItemName, pDef->m_szScript) == 0)
-				{
-					if (bDebug)
-						Log(TString("\tMATCHED %s!", pDef->m_szScript));
-					bMatch = true;
-				}
-				else if (bDebug)
-				{
-					Log(TString("\tFAIL MATCH %s!", pDef->m_szScript));
-				}
+			TCharScript_Navigation::TRule_CarryRule& rule = pScriptData->nav.dRule_CarryRule[i];
+			if (bLogCarryRules)
+				Log(TString("evaluating rule: %s (anim: %s) ", rule.m_pItemName, rule.m_pSequence->GetAnimName()));
 
-				if (pDef->GetTypeInfo() == IPickup::GetRTTI())
-					break;
+
+
+			const TBitField<96>& category = (pState->GetCurrentSequence() != pState->NextSequence()) ? pState->CategoryWithOverrides(pState->NextSequence()) : pState->CurCategoryWithOverrides();
+
+			bool bMatch = false;
+			// Script names compare without their class prefix letter (IPickup -> Pickup).
+			if (rule.m_bRecursive)
+			{
+				for (TScriptDef* pDef = pPickup->GetScriptDef(); pDef; pDef = pDef->m_pScriptDefParent)
+				{
+					if (StrICmp(rule.m_pItemName, pDef->m_szScript + 1) == 0)
+					{
+						if (bLogCarryRules)
+							Log(TString("\tMATCHED %s!", pDef->m_szScript + 1));
+
+						bMatch = true;
+					}
+					else
+					{
+						if (bLogCarryRules)
+							Log(TString("\tFAIL MATCH %s!", pDef->m_szScript + 1));
+					}
+
+
+					if (pDef->GetTypeInfo() == IPickup::GetRTTI())
+						break;
+				}
 			}
-		}
-		else
-		{
-			if (StrICmp(rule.m_pItemName, pPickup->GetPickupRuleName()) == 0)
+			else if (StrICmp(rule.m_pItemName, pPickup->GetPickupRuleName()) == 0)
 			{
-				if (bDebug)
+				if (bLogCarryRules)
 					Log(TString("\tMATCHED pPickup->GetPickupRuleName() %s!", pPickup->GetPickupRuleName()));
+
 				bMatch = true;
 			}
-			else if (bDebug)
+			else
 			{
-				Log(TString("FAIL MATCH pPickup->GetPickupRuleName() %s!", pPickup->GetPickupRuleName()));
+				if (bLogCarryRules)
+					Log(TString("FAIL MATCH pPickup->GetPickupRuleName() %s!", pPickup->GetPickupRuleName()));
 			}
-		}
 
-		if (bMatch && (rule.m_requiredCat.IsZero() || curCat.IsSet(rule.m_requiredCat)))
-		{
-			if (!rule.m_requiredState || (pScriptData->pState->GetCurrentStateId() & rule.m_requiredState))
+			if (bMatch &&
+				(rule.m_requiredCat.IsZero() || category.IsSet(rule.m_requiredCat)) &&
+				(!rule.m_requiredState || (pScriptData->pState->GetCurrentStateId() & rule.m_requiredState)))
 			{
-				int boneGroup = rule.m_boneGroup;
-				if (boneGroup == 1)
-					boneGroup = 19;
 
-				if (bDebug)
+
+
+				TCBoneGroup boneGroup = rule.m_boneGroup;
+
+
+				if (boneGroup == CBG_UPPERBODY)
+					boneGroup = CBG_BOTHARMS;
+
+				if (bLogCarryRules)
 					Log(TString("Playing Animation: %s boneGroup %d, speed: %.3f", rule.m_pSequence->GetAnimName(), boneGroup, rule.m_pSequence->GetDefaultSpeed()));
+
 
 				break;
 			}
 		}
 	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 localization::TText ICharacter::GetSpeakerName() // FUNCTION: SHH 0x1052fff0
 {
@@ -7591,7 +7591,7 @@ void ICharacter::Cinematic_Stop() // FUNCTION: SHH 0x10530250
 }
 
 
-void ICharacter::ApplyMomentumDistance(bool horiz, bool vert, float time, float power, float scale) // STUB: SHH 0x105302d0 // Blocked on StdMathVector.h TVector::operator*=(float) not inline.
+void ICharacter::ApplyMomentumDistance(bool horiz, bool vert, float time, float power, float scale) // FUNCTION: SHH 0x105302d0
 {
 	if (m_unconvertedMomentumVector.IsZero())
 		return;
@@ -7623,7 +7623,7 @@ void ICharacter::ApplyMomentumDistance(bool horiz, bool vert, float time, float 
 		float vx = m_unconvertedMomentumVector.x * 0.5 / t;
 		float vz = m_unconvertedMomentumVector.z * 0.5 / t;
 		float vy = gravity * t;
-		SetVelocity(GetVelocity() + (momentum_x * vx + momentum_y * vy + momentum_z * vz));
+		AddVelocity(momentum_x * vx + momentum_y * vy + momentum_z * vz);
 
 
 
