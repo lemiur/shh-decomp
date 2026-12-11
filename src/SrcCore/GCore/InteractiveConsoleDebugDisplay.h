@@ -252,7 +252,7 @@ public:
 	void SetWindowAlignment(const DBGALIGN&);
 	void AddElementToMainGroup(TI_C_D_D_Element* element);
 	void ErrorMessage(const TString& errorMessage, int numberOfTicks);
-	bool DisplayingError();
+	bool DisplayingError() { return m_dErrorMessages.Length() > 0; }
 	virtual void SetFocus(bool bFocus); // vtbl slot 14
 	void SetMainGroupCollapsed(bool bCollapsed);
 	void SetMainGroupCollapsable(bool bCollapsable);

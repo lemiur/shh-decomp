@@ -277,9 +277,55 @@ bool TInGameSequenceEditor::Init() // FUNCTION: SHH 0x10856d00
 
 
 
+void TInGameSequenceEditor::DrawDebugInfo(const TRectangle& rectangle, const TVector2& textExtent) // FUNCTION: SHH 0x10857920
+{
+
+	m_bIgnoreEvents = false;
+	m_tickTime = 0.0f;
 
+	if (IStandard->base.pIF->lpConsole->GetActive())
+	{
+		SetInputHasBeenUsed(true);
+		TInteractiveConsoleDebugDisplay::DrawDebugInfo(rectangle, textExtent);
+		return;
+	}
 
+	if (m_bPositioningWindow)
+	{
+		if (m_startWindowPositionCommand.On(true))
+		{
+			m_bPositioningWindow = !m_bPositioningWindow;
+			ChangeWindowState(true, GetCreateTickEventGroup(), false);
+			ChangeWindowState(true, GetSoundListGroup(), false);
+			AlterWindowVisibility(false, GetCreateTickEventGroup());
+			AlterWindowVisibility(false, GetSoundListGroup());
+			AlterWindowVisibility(false, GetCreateLoadEventGroup());
+			ChangeWindowState(true, GetCreateLoadEventGroup(), false);
+			ChangeWindowState(false, this, true);
+			ChangeWindowState(false, GetSequenceSelectedGroup(), false);
+			ChangeWindowState(false, GetCharacterSelectedGroup(), false);
+			ChangeWindowState(false, GetAllEventsGroup(), false);
 
+			switch (m_eState)
+			{
+			case CHARACTERSELECT_STATE:
+			case ERROR_STATE:
+				ChangeWindowState(true, this, false);
+				break;
+			case CHARACTERSELECTED_STATE:
+				ChangeWindowState(true, GetCharacterSelectedGroup(), false);
+				break;
+			case SEQUENCESELECTED_STATE:
+				ChangeWindowState(true, GetSequenceSelectedGroup(), false);
+				break;
+			case EDITALLSEUQENCESSTATE:
+				ChangeWindowState(true, GetAllEventsGroup(), false);
+				break;
+			case EDITSELECTEDSEQUENCES:
+				GetSelectedEventsGroup()->SetFocus(true);
+				break;
+			}
+		}
 
 
 
@@ -290,43 +336,109 @@ bool TInGameSequenceEditor::Init() // FUNCTION: SHH 0x10856d00
 
 
 
+		TVector2 delta(0.0f, 0.0f);
 
+		if (m_moveWindowUpCommand.Held(true) || m_moveWindowUpCommand.On(true))
+			delta.y -= 1.0;
+		if (m_moveWindowDownCommand.Held(true) || m_moveWindowDownCommand.On(true))
+			delta.y += 1.0;
+		if (m_moveEventBackCommand.Held(true) || m_moveEventBackCommand.On(true))
+			delta.x -= 1.0;
+		if (m_moveEventForwardtCommand.Held(true) || m_moveEventForwardtCommand.On(true))
+			delta.x += 1.0;
+		PositionWindowByDelta(delta);
 
 
 
 
+		if (m_forwardCommand.On(true))
+		{
+			int window = m_ePositioningWindow;
+			window++;
+			window = MathRange(window, MAIN_WINDOW, TIME_SCRUBBER);
+			m_ePositioningWindow = static_cast<EInGameSequenceEditorWindows>(window);
+		}
+		if (m_backCommand.On(true))
+		{
+			int window = m_ePositioningWindow;
+			window--;
+			window = MathRange(window, MAIN_WINDOW, TIME_SCRUBBER);
+			m_ePositioningWindow = static_cast<EInGameSequenceEditorWindows>(window);
+		}
 
 
 
 
+		m_bIgnoreInput = true;
+		m_bInputUsed = true;
+		TInteractiveConsoleDebugDisplay::DrawDebugInfo(rectangle, textExtent);
+		m_bIgnoreInput = false;
+		m_bInputUsed = false;
+		m_timeScrubber.Tick();
+		return;
+	}
 
 
 
 
+	m_moveThrottle = MathMin(MathMax(m_moveThrottle, 0), 0x7FFFFFFF);
+	m_moveEventForwardtCommand.SetHoldThrottle(m_moveThrottle);
+	m_moveEventBackCommand.SetHoldThrottle(m_moveThrottle);
 
+	TInteractiveConsoleDebugDisplay::DrawDebugInfo(rectangle, textExtent);
 
+	if (m_togglePlay.On(true))
+		m_bTicking = !m_bTicking;
 
 
 
+	if (m_bShowScrubber)
+		m_timeScrubber.Tick();
 
 
 
+	if (m_eState != CHARACTERSELECT_STATE && CharacterSelected())
+		m_timeScrubber.SetCurrentFrame(GetSelectedCharacter()->m_script->GetSequenceTick(0));
 
 
 
 
+	switch (m_eState)
+	{
+	case PREINIT_STATE:
+	case STARTUP_STATE:
 
+		ASSERT(FALSE);
+		break;
 
 
+	case CHARACTERSELECT_STATE:
+		GetListOfNearCharactersAndHighlightSelected();
+		if (m_forwardCommand.On(true))
+			ChangeState(CHARACTERSELECTED_STATE);
+		break;
 
 
 
 
+	case ERROR_STATE:
+		if (!DisplayingError())
+			ChangeState(CHARACTERSELECT_STATE);
+		break;
 
 
 
 
 
+	case CHARACTERSELECTED_STATE:
+		GetSelectedCharacter()->m_script->Health_SetAmount(GetSelectedCharacter()->m_script->Health_GetMax());
+		if (m_forwardCommand.On(true))
+			ChangeState(SEQUENCESELECTED_STATE);
+		if (m_backCommand.On(true))
+			ChangeState(CHARACTERSELECT_STATE);
+		if (m_lockCameraCommand.Held(true))
+			TGO::Interface_MasterCamera()->Debug_SetCameraLocked(!TGO::Interface_MasterCamera()->Debug_IsCameraLocked());
+		break;
 
 
 
@@ -335,25 +447,84 @@ bool TInGameSequenceEditor::Init() // FUNCTION: SHH 0x10856d00
 
 
 
+	case SEQUENCESELECTED_STATE:
+		if (m_lockCameraCommand.Held(true))
+			TGO::Interface_MasterCamera()->Debug_SetCameraLocked(!TGO::Interface_MasterCamera()->Debug_IsCameraLocked());
 
 
+		if (m_setCameraOffsetCommand.On(true))
+		{
+			IObject* pCamera = TGO::GetCamera();
+			if (pCamera && CharacterSelected())
+			{
+				TMatrix4 charMat(GetSelectedCharacter()->Mtx_GetWorld());
+				m_initialCameraOffset = pCamera->Mtx_GetWorld().rl - charMat.rl;
+				charMat.rl = TVector::ZERO;
+				TMatrix4 charMatInv;
+				Matrix4Inverse(&charMatInv, &charMat);
+				m_initialCameraOffset = charMatInv * m_initialCameraOffset;
+			}
+		}
 
 
 
 
 
 
+		if (m_startWindowPositionCommand.On(true))
+		{
+			m_bPositioningWindow = m_eState != CREATING_TICK_EVENT && m_eState != DO_FINAL_OUTPUT;
+			if (m_bPositioningWindow)
+			{
+				AlterWindowVisibility(true, GetCreateTickEventGroup());
+				ChangeWindowState(false, GetCreateTickEventGroup(), true);
+				AlterWindowVisibility(true, GetCreateLoadEventGroup());
+				ChangeWindowState(false, GetCreateLoadEventGroup(), true);
+				AlterWindowVisibility(true, GetSoundListGroup());
+				ChangeWindowState(false, GetSoundListGroup(), true);
+				ChangeWindowState(false, this, true);
+				ChangeWindowState(false, GetSequenceSelectedGroup(), true);
+				ChangeWindowState(false, GetCharacterSelectedGroup(), true);
+				GetSelectedEventsGroup()->SetFocus(false);
+				ChangeWindowState(false, GetAllEventsGroup(), true);
+			}
+		}
 
 
 
 
+		if (m_reloadSoundListCommand.On(true))
+			GetSoundListGroup()->LookUpSoundList();
+		if (m_togglePlayFromCursor.On(true))
+			m_bPlayFromCursor = !m_bPlayFromCursor;
+		if (m_togglePlayToCursor.On(true))
+			m_bPlayToCursor = !m_bPlayToCursor;
 
 
 
 
+		if (m_bTickOnce)
+		{
+			m_bTickOnce = false;
+			m_tickTime = m_tickTimeValue * TTickTime::TicksToTime(1);
+		}
 
 
 
+		if ((m_moveEventBackCommand.On(true) || m_moveEventBackCommand.Held(true)) && TGO::Interface_MasterCamera()->Debug_IsCameraLocked())
+		{
+			MoveSelectedEvents(-1);
+			m_tickTime = TTickTime::TicksToTime(GetSequenceSelectedGroup()->GetSequence()->GetSequenceTicks()) - TTickTime::TicksToTime(1);
+			m_tickTime /= GetSelectedCharacter()->m_script->GetSequenceSpeed(0);
+			m_bIgnoreEvents = true;
+		}
+		if (m_bStepFrameBack)
+		{
+			m_bStepFrameBack = false;
+			m_tickTime = TTickTime::TicksToTime(GetSequenceSelectedGroup()->GetSequence()->GetSequenceTicks()) - TTickTime::TicksToTime(1);
+			m_tickTime /= GetSelectedCharacter()->m_script->GetSequenceSpeed(0);
+			m_bIgnoreEvents = true;
+		}
 
 
 
@@ -366,6 +537,25 @@ bool TInGameSequenceEditor::Init() // FUNCTION: SHH 0x10856d00
 
 
 
+		if ((m_moveEventForwardtCommand.On(true) || m_moveEventForwardtCommand.Held(true)) && TGO::Interface_MasterCamera()->Debug_IsCameraLocked())
+		{
+			MoveSelectedEvents(1);
+			m_tickTime = TTickTime::TicksToTime(1);
+			m_tickTime /= GetSelectedCharacter()->m_script->GetSequenceSpeed(0);
+		}
+		if (m_bStepFrame)
+		{
+			m_bStepFrame = false;
+			m_tickTime = TTickTime::TicksToTime(1);
+			m_tickTime /= GetSelectedCharacter()->m_script->GetSequenceSpeed(0);
+		}
+		if (m_bTickOnceBack)
+		{
+			m_bTickOnceBack = false;
+			GetSequenceSelectedGroup()->GetSequence()->SetLooping(true);
+			m_tickTime = TTickTime::TicksToTime(GetSequenceSelectedGroup()->GetSequence()->GetSequenceTicks()) - m_tickTimeValue * TTickTime::TicksToTime(1);
+			m_bIgnoreEvents = true;
+		}
 
 
 
@@ -373,19 +563,97 @@ bool TInGameSequenceEditor::Init() // FUNCTION: SHH 0x10856d00
 
 
 
+		if (m_bPlayFromCursor && m_currentPlayFromCursorFrame == -1)
+		{
+			m_currentPlayFromCursorFrame = m_timeScrubber.GetCurrentFrame();
+			m_timeScrubber.m_dMarkers.Add(m_currentPlayFromCursorFrame);
+		}
+		else if (!m_bPlayFromCursor && m_currentPlayFromCursorFrame != -1)
+		{
+			m_timeScrubber.m_dMarkers.RemoveItem(m_currentPlayFromCursorFrame);
+			m_currentPlayFromCursorFrame = -1;
+		}
+		if (m_bPlayToCursor && m_currentPlayToCursorFrame == -1)
+		{
+			m_currentPlayToCursorFrame = m_timeScrubber.GetCurrentFrame();
+			m_timeScrubber.m_dMarkers.Add(m_currentPlayToCursorFrame);
+		}
+		else if (!m_bPlayToCursor && m_currentPlayToCursorFrame != -1)
+		{
+			m_timeScrubber.m_dMarkers.RemoveItem(m_currentPlayToCursorFrame);
+			m_currentPlayToCursorFrame = -1;
+		}
 
 
+		GetSelectedCharacter()->m_script->Health_SetAmount(GetSelectedCharacter()->m_script->Health_GetMax());
+		if (m_bCreateTickEvent)
+		{
+			m_bCreateTickEvent = false;
+			ChangeState(CREATING_TICK_EVENT);
+		}
+		if (m_bCreateLoadEvent)
+		{
+			m_bCreateLoadEvent = false;
+			ChangeState(CREATING_LOAD_EVENT);
+		}
+		if (m_forwardCommand.On(true))
+			ChangeState(EDITSELECTEDSEQUENCES);
+		if (m_backCommand.On(true))
+			ChangeState(CHARACTERSELECTED_STATE);
+		if (m_selectEventCommand.On(true))
+		{
+			m_timeScrubber.SelectAllEventsAtCurrentFrame();
+			GetSelectedEventsGroup()->ExtractSelectedEvents(m_timeScrubber);
+		}
+		if (!m_bTicking && m_deselectEventCommand.On(true))
+		{
+			m_timeScrubber.DeSelectAllEvents();
+			GetSelectedEventsGroup()->ExtractSelectedEvents(m_timeScrubber);
+		}
+		if (m_bTicking)
+		{
+			m_timeScrubber.DeSelectAllEvents();
+			GetSelectedEventsGroup()->ExtractSelectedEvents(m_timeScrubber);
+		}
+		if (m_deleteEventCommand.On(true))
+			DeleteSelectedEvents();
+		break;
 
 
 
 
 
 
+	case EDITALLSEUQENCESSTATE:
+		GetSelectedCharacter()->m_script->Health_SetAmount(GetSelectedCharacter()->m_script->Health_GetMax());
+		if (m_selectEventCommand.On(true))
+		{
+			TInGameSequenceEditorEventElement* pEvent = rtti_cast<TInGameSequenceEditorEventElement>(GetAllEventsGroup()->GetFocusElement());
 
+			ASSERT(pEvent);
+			if (!pEvent->m_pEvent->IsSelected())
+				m_timeScrubber.SelectEvent(pEvent->m_pEvent);
+			GetSelectedEventsGroup()->ExtractSelectedEvents(m_timeScrubber);
+		}
+		if (m_deselectEventCommand.On(true))
+		{
+			TInGameSequenceEditorEventElement* pEvent = rtti_cast<TInGameSequenceEditorEventElement>(GetAllEventsGroup()->GetFocusElement());
 
 
 
 
+			ASSERT(pEvent);
+			if (pEvent->m_pEvent->IsSelected())
+			{
+				m_timeScrubber.DeSelectEvent(pEvent->m_pEvent);
+				GetSelectedEventsGroup()->ExtractSelectedEvents(m_timeScrubber);
+			}
+		}
+		if (m_backCommand.On(true) && !GetAllEventsGroup()->Editing())
+			ChangeState(EDITSELECTEDSEQUENCES);
+		if (m_deleteEventCommand.On(true))
+			DeleteSelectedEvents();
+		break;
 
 
 
@@ -395,9 +663,73 @@ bool TInGameSequenceEditor::Init() // FUNCTION: SHH 0x10856d00
 
 
 
+	case EDITSELECTEDSEQUENCES:
+		ASSERT(m_pAllEventsGroup);
+		GetSelectedCharacter()->m_script->Health_SetAmount(GetSelectedCharacter()->m_script->Health_GetMax());
+		if (m_deselectEventCommand.On(true))
+		{
+			TInGameSequenceEditorEventElement* pEvent = rtti_cast<TInGameSequenceEditorEventElement>(GetSelectedEventsGroup()->GetFocusElement());
+			if (pEvent)
+			{
+				m_timeScrubber.DeSelectEvent(pEvent->m_pEvent);
+				GetSelectedEventsGroup()->ExtractSelectedEvents(m_timeScrubber);
+			}
+		}
+		if (m_forwardCommand.On(true) && !GetSelectedEventsGroup()->Editing())
+			ChangeState(EDITALLSEUQENCESSTATE);
+		if (m_backCommand.On(true) && !GetSelectedEventsGroup()->Editing())
+			ChangeState(SEQUENCESELECTED_STATE);
+		if (m_deleteEventCommand.On(true))
+			DeleteSelectedEvents();
+		break;
 
+	case CREATING_TICK_EVENT:
+		if (GetCreateTickEventGroup()->EventCreationDone())
+			ChangeState(SEQUENCESELECTED_STATE);
+		break;
 
+	case CREATING_LOAD_EVENT:
+		if (GetCreateLoadEventGroup()->EventCreationDone())
+			ChangeState(SEQUENCESELECTED_STATE);
+		break;
 
+	case DO_FINAL_OUTPUT:
+		if (m_toggleCommand.On(true))
+		{
+			TI_C_D_D_Element* pFocus;
+			if (m_pMainGroup)
+				pFocus = m_pMainGroup->GetFocusElement();
+			else
+				pFocus = NULL;
+			if (pFocus)
+			{
+				if (!TCharEventTreeSerializer::SerializeTreeToXML(pFocus->GetText()))
+				{
+					ErrorMessage(TString("Cannot Write File %s", pFocus->GetText().GetBufPtr()), 180);
+					ErrorMessage(TString("Is this file checked out from Perforce"), 180);
+				}
+				if (SetVariableStateFinalOutput())
+					AlterWindowVisibility(false, this);
+			}
+		}
+		if (m_bCreateTickEvent)
+		{
+			m_bCreateTickEvent = false;
+			if (TCharEventTreeSerializer::SerializeTreesToXML())
+				AlterWindowVisibility(false, this);
+			else
+			{
+				ErrorMessage(TString("Remaining files could not be written"), 180);
+				ErrorMessage(TString("Are these files checked out from perforce"), 180);
+				SetVariableStateFinalOutput();
+			}
+		}
+		if (m_bCreateLoadEvent)
+		{
+			m_bCreateLoadEvent = false;
+			AlterWindowVisibility(false, this);
+		}
+		break;
 
 
 
@@ -421,390 +753,58 @@ bool TInGameSequenceEditor::Init() // FUNCTION: SHH 0x10856d00
 
 
 
+	default:
+		ASSERT(FALSE);
+		break;
+	}
 
 
+	if (m_bTicking)
+		m_tickTime = m_tickTimeValue * TTickTime::TicksToTime(1);
 
 
 
+	if (m_bPlayFromCursor && m_bTicking)
+	{
+		float endFrame;
+		if (m_bPlayToCursor)
+			endFrame = static_cast<float>(m_currentPlayToCursorFrame);
+		else
+			endFrame = static_cast<float>(GetSequenceSelectedGroup()->GetSequence()->GetSequenceTicks()) - 1.0;
+		float currentFrame = GetSelectedCharacter()->m_script->GetSequenceTick(0) + TTickTime::TimeToTicks(m_tickTime) * GetSelectedCharacter()->m_script->GetSequenceSpeed(0);
+		if (endFrame <= currentFrame)
+		{
+			m_tickTime = TTickTime::TicksToTime(m_currentPlayFromCursorFrame);
+			m_bIgnoreEvents = true;
+		}
+	}
 
 
+	if (m_bPlayToCursor && m_bTicking)
+	{
+		float endFrame = static_cast<float>(m_currentPlayToCursorFrame);
+		float currentFrame = GetSelectedCharacter()->m_script->GetSequenceTick(0) + TTickTime::TimeToTicks(m_tickTime) * GetSelectedCharacter()->m_script->GetSequenceSpeed(0);
+		if (endFrame < currentFrame)
+		{
+			if (m_bPlayFromCursor)
+			{
+				int loopTicks = static_cast<int>(m_currentPlayFromCursorFrame + GetSequenceSelectedGroup()->GetSequence()->GetSequenceTicks() * GetSelectedCharacter()->m_script->GetSequenceSpeed(0) - m_currentPlayToCursorFrame);
+				m_tickTime = TTickTime::TicksToTime(loopTicks);
+			}
+			else
+			{
+				int loopTicks = static_cast<int>(GetSequenceSelectedGroup()->GetSequence()->GetSequenceTicks() * GetSelectedCharacter()->m_script->GetSequenceSpeed(0) - m_currentPlayToCursorFrame);
+				m_tickTime = TTickTime::TicksToTime(loopTicks);
+			}
+			m_bIgnoreEvents = true;
+		}
+	}
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
