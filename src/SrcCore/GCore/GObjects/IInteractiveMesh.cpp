@@ -10442,340 +10442,340 @@ void IInteractiveMesh::CheckAttachmentModifyMesh(float BeginingFrame, float Endf
 	}
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IInteractiveMesh::Interaction(float elapsed) // FUNCTION: SHH 0x103bcdc0
+{
+	ICharacter* pCharacter = (ICharacter*)TGO::GetObject(m_characterID, false);
+	if (!pCharacter)
+	{
+		Interrupt();
+		return;
+	}
+
+	m_bIsInSequence = false;
+	if (m_pSequence && pCharacter->GetInteractiveMesh() == this)
+		m_bIsInSequence = pCharacter->IsInSequence(m_pSequence->GetIdsName());
+
+	float seqTime;
+	pCharacter->pState->GetSequenceTime(seqTime);
+	float SequenceLength;
+	pCharacter->pState->GetSequenceLength(SequenceLength);
+	bool bSequenceFinished = true;
+	if (seqTime < SequenceLength)
+		bSequenceFinished = false;
+	if (bSequenceFinished)
+	{
+		if (m_pScriptOverride)
+		{
+			if (m_bHasRequirements)
+			{
+				if (m_pScriptOverride->m_bDoneOnAnimEnd)
+					m_bIsInSequence = false;
+			}
+			else if (m_pScriptOverride->m_pFailedSequence && m_pScriptOverride->m_pFailedSequence->m_bDoneOnAnimEnd)
+				m_bIsInSequence = false;
+		}
+		else if (m_pInteractiveAttachment)
+		{
+			if (m_bHasRequirements)
+			{
+				if (m_pInteractiveAttachment->m_bDoneOnAnimEnd)
+					m_bIsInSequence = false;
+			}
+			else if (m_pInteractiveAttachment->m_pFailedSequence && m_pInteractiveAttachment->m_pFailedSequence->m_bDoneOnAnimEnd)
+				m_bIsInSequence = false;
+		}
+	}
+	if (!pCharacter->GetInteractiveMesh() || m_bTriggerMeshOnly)
+		m_bIsInSequence = false;
+	if (!m_bIsInSequence && m_dTriggerOnCharacterPercentage.Length())
+		ActivateTriggerList(m_dTriggerOnCharacterPercentage, 100.0f);
+
+	float curAnimTime = m_objectAnimTime;
+	float lastFrame = m_objectAnimTime * (float)TTickTime::m_tps;
+	if (m_bIsInSequence)
+	{
+		if (m_bSyncToCharacter)
+		{
+			if (m_bPlayBackward)
+				m_objectAnimTime = m_objectAnimLength - seqTime;
+			else
+				m_objectAnimTime = seqTime;
+		}
+		else
+		{
+			if (m_bPlayBackward)
+				m_objectAnimTime -= elapsed * m_animationSpeed;
+			else
+				m_objectAnimTime += elapsed * m_animationSpeed;
+		}
+
+		TResource<HavokAnimationAPI::THavokAnimData> hAnim = pCharacter->m_pMesh->GetAnimation(0);
+		if (hAnim.IsPtrValid())
+		{
+			float animLength = TAnimationAPI::Anim_GetLength(hAnim);
+			if (m_dTriggerOnCharacterPercentage.Length())
+				ActivateTriggerList(m_dTriggerOnCharacterPercentage, seqTime / animLength * 100.0f);
+		}
+	}
+	else
+	{
+		for (unsigned int i = 0, numi = m_pState->m_dChangeState.Length(); i < numi; ++i)
+		{
+			TInteractiveChangeState& changeState = m_pState->m_dChangeState[i];
+			if (changeState.m_idsChangeStateMode == TIDStringLiteral("Interruption"))
+			{
+				for (unsigned int j = 0, numj = changeState.m_dSequenceName.Length(); j < numj; ++j)
+				{
+					if (pCharacter->IsInSequence(changeState.m_dSequenceName[j]))
+					{
+						m_pSequence = pCharacter->FindSequence(changeState.m_dSequenceName[j]);
+						m_pChangeState = &changeState;
+						SetAnimation(changeState.m_AnimationHandle, changeState.m_bPlayBackward, changeState.m_objectSkip, changeState.m_lowFrame, changeState.m_highFrame, changeState.m_animationSpeed, changeState.m_animationTween, false, false);
+
+						if (m_dAttachmentSoundState.Length())
+						{
+							StopAttachmentSounds();
+							m_dAttachmentSoundState.Clear();
+						}
+						if (m_dChangeStateSoundState.Length())
+						{
+							StopChangeStateSounds();
+							m_dChangeStateSoundState.Clear();
+						}
+						for (unsigned int i = 0, num = m_pChangeState->m_dSound.Length(); i < num; ++i)
+						{
+							if (IsProfile(m_pChangeState->m_dSound[i].m_dProfileName))
+								m_pChangeState->m_dSound[i].SetPlayingState(m_dChangeStateSoundState, i);
+						}
+						if (m_dChangeStateSoundState.Length())
+							CheckChangeStateSounds(0.0f, 0.0f);
+
+						if (m_dAttachmentFXState.Length())
+						{
+							StopAttachmentFX();
+							m_dAttachmentFXState.Clear();
+						}
+						if (m_dChangeStateFXState.Length())
+						{
+							StopChangeStateFX();
+							m_dChangeStateFXState.Clear();
+						}
+						for (unsigned int i = 0, num = m_pChangeState->m_dFX.Length(); i < num; ++i)
+						{
+							if (IsProfile(m_pChangeState->m_dFX[i].m_dProfileName))
+								m_pChangeState->m_dFX[i].SetPlayingState(m_dChangeStateFXState, i);
+						}
+						if (m_dChangeStateFXState.Length())
+							CheckChangeStateFX(0.0f, 0.0f);
+
+						if (m_dAttachmentChunkState.Length())
+						{
+							StopAttachmentChunks();
+							m_dAttachmentChunkState.Clear();
+						}
+						if (m_dChangeStateChunkState.Length())
+						{
+							StopChangeStateChunks();
+							m_dChangeStateChunkState.Clear();
+						}
+						for (unsigned int i = 0, num = m_pChangeState->m_dChunk.Length(); i < num; ++i)
+						{
+							if (IsProfile(m_pChangeState->m_dChunk[i].m_dProfileName))
+								m_pChangeState->m_dChunk[i].SetPlayingState(m_dChangeStateChunkState, i);
+						}
+						if (m_dChangeStateChunkState.Length())
+							CheckChangeStateChunks(0.0f, 0.0f);
+
+						if (m_pChangeState && m_pChangeState->m_dMeshModify.Length())
+							CheckChangeStateModifyMesh(0.0f, 0.0f);
+
+						if (m_ddLinkedMeshSoundState.Length())
+						{
+							StopLinkedMeshSounds();
+							m_ddLinkedMeshSoundState.Clear();
+						}
+						if (m_ddLinkedMeshFXState.Length())
+						{
+							StopLinkedMeshFX();
+							m_ddLinkedMeshFXState.Clear();
+						}
+						if (m_ddLinkedMeshChunkState.Length())
+						{
+							StopLinkedMeshChunks();
+							m_ddLinkedMeshChunkState.Clear();
+						}
+
+						TArray<TInteractiveLinkedMesh>& dLinkedMeshList = changeState.m_dLinkedMesh;
+						TArray<TIDString> dDone;
+						for (unsigned int i = 0, num = dLinkedMeshList.Length(); i < num; ++i)
+						{
+							TInteractiveLinkedMesh& linked = dLinkedMeshList[i];
+							for (unsigned int j = 0, count = m_dLinkedMeshMap.Length(); j < count; ++j)
+							{
+								TLinkedMeshMapEntry& entry = m_dLinkedMeshMap[j];
+								if (linked.m_idsMountName == entry.m_idsMountName)
+								{
+									if (!dDone.Contains(entry.m_idsMountName))
+									{
+										dDone.Add(entry.m_idsMountName);
+
+										TArray<TInteractivePlayState>& dSoundPlayStates = m_ddLinkedMeshSoundState.AddAndGet(TArray<TInteractivePlayState>());
+										for (unsigned int k = 0, count = linked.m_dSound.Length(); k < count; ++k)
+										{
+											TInteractiveSound& sound = linked.m_dSound[k];
+											if (IsProfile(sound.m_dProfileName))
+												sound.SetPlayingState(dSoundPlayStates, k);
+										}
+
+										TArray<TInteractivePlayState>& dFXPlayStates = m_ddLinkedMeshFXState.AddAndGet(TArray<TInteractivePlayState>());
+										for (unsigned int k = 0, count = linked.m_dFX.Length(); k < count; ++k)
+										{
+											TInteractiveFX& fx = linked.m_dFX[k];
+											if (IsProfile(fx.m_dProfileName))
+												fx.SetPlayingState(dFXPlayStates, k);
+										}
+
+										TArray<TInteractivePlayState>& dChunkPlayStates = m_ddLinkedMeshChunkState.AddAndGet(TArray<TInteractivePlayState>());
+										for (unsigned int k = 0, count = linked.m_dChunk.Length(); k < count; ++k)
+										{
+											TInteractiveChunk& chunk = linked.m_dChunk[k];
+											if (IsProfile(chunk.m_dProfileName))
+												chunk.SetPlayingState(dChunkPlayStates, k);
+										}
+
+										m_dInternalLinkedMesh.Add(linked.ToInternalLinkedMesh(entry.m_pIMesh));
+									}
+									j = count;
+								}
+							}
+						}
+
+						if (m_dLinkedMeshMap.Length())
+							SnapLinkedMeshes(false);
+						if (m_ddLinkedMeshSoundState.Length())
+							CheckLinkedMeshSounds(0.0f, 0.0f);
+						if (m_ddLinkedMeshFXState.Length())
+							CheckLinkedMeshFX(0.0f, 0.0f);
+						if (m_ddLinkedMeshChunkState.Length())
+							CheckLinkedMeshChunks(0.0f, 0.0f);
+						if (m_dInternalLinkedMesh.Length())
+							CheckLinkedMeshModifyMesh(0.0f, 0.0f);
+
+						m_imsState = IMS_STATE_INTERRUPTION_CHANGESTATE;
+						TickState(0.0f);
+						return;
+					}
+				}
+			}
+		}
+
+		if (m_bPlayBackward)
+			m_objectAnimTime -= elapsed * m_animationSpeed;
+		else
+			m_objectAnimTime += elapsed * m_animationSpeed;
+	}
+
+	bool bDone = true;
+	if (m_bHasAnim)
+	{
+		if (m_bPlayBackward)
+		{
+			if (m_objectAnimTime <= 0.0f)
+			{
+				if (m_bLoopIfNotSynced && !m_bSyncToCharacter)
+				{
+					while (m_objectAnimTime < 0.0f)
+						m_objectAnimTime += m_objectAnimLength;
+				}
+				else
+					m_objectAnimTime = 0.0001f;
+			}
+			else if (m_bLoopIfNotSynced && !m_bSyncToCharacter)
+			{ // R36: empty branch in the original (a looping animation keeps bDone)
+			}
+			else
+				bDone = false;
+			if (m_dTriggerOnObjectPercentage.Length())
+				ActivateTriggerList(m_dTriggerOnObjectPercentage, (m_objectAnimLength - m_objectAnimTime) / m_objectAnimLength);
+		}
+		else
+		{
+			if (m_objectAnimTime > m_objectAnimLength)
+			{
+				if (m_bLoopIfNotSynced && !m_bSyncToCharacter)
+				{
+					while (m_objectAnimTime >= m_objectAnimLength)
+						m_objectAnimTime -= m_objectAnimLength;
+				}
+				else
+					m_objectAnimTime = m_objectAnimLength - 0.0001f;
+			}
+			else if (m_bLoopIfNotSynced && !m_bSyncToCharacter)
+			{ // R36: empty branch in the original (a looping animation keeps bDone)
+			}
+			else
+				bDone = false;
+			if (m_dTriggerOnObjectPercentage.Length())
+				ActivateTriggerList(m_dTriggerOnObjectPercentage, m_objectAnimTime / m_objectAnimLength);
+		}
+
+		float endFrame = m_objectAnimTime * (float)TTickTime::m_tps;
+		if (m_bPlayBackward)
+		{
+			float totalFrames = m_objectAnimLength * (float)TTickTime::m_tps;
+			float fromFrame = totalFrames - lastFrame;
+			float toFrame = totalFrames - endFrame;
+			if (m_dAttachmentSoundState.Length())
+				CheckAttachmentSounds(fromFrame, toFrame);
+			if (m_dAttachmentFXState.Length())
+				CheckAttachmentFX(fromFrame, toFrame);
+			if (m_dAttachmentChunkState.Length())
+				CheckAttachmentChunks(fromFrame, toFrame);
+			CheckAttachmentModifyMesh(fromFrame, toFrame);
+		}
+		else
+		{
+			if (m_dAttachmentSoundState.Length())
+				CheckAttachmentSounds(lastFrame, endFrame);
+			if (m_dAttachmentFXState.Length())
+				CheckAttachmentFX(lastFrame, endFrame);
+			if (m_dAttachmentChunkState.Length())
+				CheckAttachmentChunks(lastFrame, endFrame);
+			CheckAttachmentModifyMesh(lastFrame, endFrame);
+		}
+		if (curAnimTime != m_objectAnimTime || m_animationTween != 0.0f)
+		{
+			float clampedTime = MClamp(m_objectAnimTime, 0.0001f, m_objectAnimLength - 0.0001f);
+			UpdateObjectAnimation(this, clampedTime, m_animationTween, m_tweenTicks, elapsed);
+		}
+	}
+	else
+	{
+		float fromFrame = (seqTime - elapsed) * (float)TTickTime::m_tps;
+		float toFrame = seqTime * (float)TTickTime::m_tps;
+		if (m_dAttachmentSoundState.Length())
+			CheckAttachmentSounds(fromFrame, toFrame);
+		if (m_dAttachmentFXState.Length())
+			CheckAttachmentFX(fromFrame, toFrame);
+		if (m_dAttachmentChunkState.Length())
+			CheckAttachmentChunks(fromFrame, toFrame);
+		CheckAttachmentModifyMesh(fromFrame, toFrame);
+	}
+
+	if (bDone && !m_bIsInSequence)
+	{
+		m_bHasAnim = false;
+		if (m_bHasRequirements)
+			m_imsState = IMS_STATE_ATTEMPT_SUCCESS;
+		else
+			m_imsState = IMS_STATE_ATTEMPT_FAILED;
+		if (m_dLinkedMeshMap.Length())
+			TickLinkedMeshes(elapsed);
+		TickState(0.0f);
+	}
+	else if (m_dLinkedMeshMap.Length() && m_dInternalLinkedMesh.Length())
+		SyncLinkedMeshes(elapsed);
+}
 
 
 
@@ -14213,8 +14213,8 @@ template void TArray<EAICharClass>::Add<const EAICharClass*>(const EAICharClass*
 // FUNCTION: SHH 0x10417c00 ??$placement_new@UTLinkedMeshMapEntry@@U1@@@YAPAUTLinkedMeshMapEntry@@PAXABU0@@Z
 // FUNCTION: SHH 0x10417cd0 ??$MoveOpt@PAUTInteractiveTriggerList@@PAU1@@detail@opt@@YAXPAUTInteractiveTriggerList@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x10417d90 ??$MoveOpt@PAUTAttachment@TMeshAttachmentInfo@@PAU12@@detail@opt@@YAXPAUTAttachment@TMeshAttachmentInfo@@00U?$IsPODTag@$0A@@01@@Z
-
-
+// FUNCTION: SHH 0x103d8a70 ??1TInteractiveMeshScriptBindsXML@@QAE@XZ
+// FUNCTION: SHH 0x103d8a90 ??1TInteractiveMeshBindSystem@@QAE@XZ
 void TInteractiveMeshGroup::Cleanup() // FUNCTION: SHH 0x10393df0
 {
 	ClearFlags();
