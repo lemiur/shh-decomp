@@ -467,7 +467,7 @@ SA_ERROR StdAudioContext::ScheduleIDForRemoval(int id) // FUNCTION: SHH 0x10c2a3
 
 
 
-SA_ERROR StdAudioContext::ExecutePendingRemovals() // STUB: SHH 0x10c2a720 // Register allocation diverges in the removal-count diagnostic after compaction.
+SA_ERROR StdAudioContext::ExecutePendingRemovals() // FUNCTION: SHH 0x10c2a720 // MATCH-PENDING: R17, one code-free statement (line 569) at X360 _d lines 561-565 (no code there; owner ruling 2026-12-11)
 {
 	if (!m_pgPendingRemovals)
 	{
@@ -558,20 +558,20 @@ SA_ERROR StdAudioContext::ExecutePendingRemovals() // STUB: SHH 0x10c2a720 // Re
 			else
 			{
 				if (nContextReadIndex != nContextWriteIndex)
+
 					m_Group[nContextWriteIndex] = m_Group[nContextReadIndex];
+
+
 				++nContextWriteIndex;
+
 				++nContextReadIndex;
 			}
+			if (0) {}
+
+
 
 		}
-
-
 	}
-
-
-
-
-
 
 	if (nTotalRemovals != nPendingRemovalsLength)
 

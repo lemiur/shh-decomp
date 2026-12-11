@@ -97,7 +97,7 @@ TRndMoviePlayerPlatformSpecificData::~TRndMoviePlayerPlatformSpecificData() // F
 
 
 
-void TRndMoviePlayerPlatformSpecificData::Open(const char* pFilename, bool bSoundEnabled, bool bOpenFromMemoryFile) // STUB: SHH 0x111758c0 // 634/634B (93.8%): 1-register rotation (eax/ecx/edx) starts at BinkGetFrameBuffersInfo after ASSERTMSG.
+void TRndMoviePlayerPlatformSpecificData::Open(const char* pFilename, bool bSoundEnabled, bool bOpenFromMemoryFile) // FUNCTION: SHH 0x111758c0 // MATCH-PENDING: R17, one code-free statement (line 242) at X360 _d lines 169-224 (no code there; owner ruling 2026-12-11)
 {
 
 
@@ -239,7 +239,7 @@ void TRndMoviePlayerPlatformSpecificData::Open(const char* pFilename, bool bSoun
 
 
 
-
+	if (0) {}
 
 
 	BinkGetFrameBuffersInfo(m_BinkHandle, &m_BinkBuffers);
