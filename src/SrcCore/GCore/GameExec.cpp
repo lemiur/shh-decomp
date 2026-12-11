@@ -88,10 +88,10 @@ static inline TEInterface* IEngine()
 {
 	return IStandard->base.pIF;
 }
-
-
-
-
+#include "../../Slayer/Engine/eShellManager/gamemodules.h"
+#include "../../Slayer/Tools/HavokTools/HavokSerialization.h"
+#include "CharEventManager.h"
+#include "TWeaponManager.h"
 
 
 
@@ -1325,24 +1325,24 @@ void TGame::Map_QueueReset() // FUNCTION: SHH 0x101c00e0
 
 
 
-bool TGame::ReloadMap(TString& outputMessage, bool log) // FUNCTION: SHH 0x101c0250
-{
 
 
 
-	if (!IStandard->base.pIF->pStaticParams->sessionName.IsEmpty() && !IStandard->base.pIF->pStaticParams->nextmap && gGame->m_status.mapCompleted)
-		for (int i = 0; i < m_dManager.Length(); i++)
-			m_dManager[i]->Map_Completed();
 
-	for (int i = 0; i < m_dManager.Length(); i++)
-		m_dManager[i]->Map_Ended();
 
-	TString mapName;
-	m_pManager_Map->Query_Name(mapName);
-	DoMapLoad(mapName.GetBufPtr(), &outputMessage, log);
 
-	return false;
-}
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -1382,75 +1382,165 @@ void TGame::Map_QueueChange(const char* szName) // FUNCTION: SHH 0x101c0170
 	}
 }
 
+bool TGame::ReloadMap(TString& outputMessage, bool log) // FUNCTION: SHH 0x101c0250
+{
 
 
 
+	if (!IStandard->base.pIF->pStaticParams->sessionName.IsEmpty() && !IStandard->base.pIF->pStaticParams->nextmap && gGame->m_status.mapCompleted)
+		for (int i = 0; i < m_dManager.Length(); i++)
+			m_dManager[i]->Map_Completed();
 
+	for (int i = 0; i < m_dManager.Length(); i++)
+		m_dManager[i]->Map_Ended();
 
+	TString mapName;
+	m_pManager_Map->Query_Name(mapName);
+	DoMapLoad(mapName.GetBufPtr(), &outputMessage, log);
 
+	return false;
+}
 
+void TGame::DoMapUnload(const TString& newMapName) // FUNCTION: SHH 0x101c03e0
+{
+	IStandard->base.pIF->pRes->SetGameReinitializing(true);
 
+	float fDummy;
+	unsigned int nDummy;
 
 
 
 
 
+	bool bWasEnabled = TGameLoadLog::m_enabled;
+	TGameLoadLog::Clear();
+	TGameLoadLog::SetEnabled(true);
+	TGameLoadLog::Render();
+	TGameLoadLog::SetEnabled(bWasEnabled);
 
+	TGameLoadLog::Message("Unloading map...", false, true, TRGB(1.0f, 0.2f, 0.2f));
 
+	for (int i = 0; i < m_dManager.Length(); i++)
+		m_dManager[i]->Map_PreUnload();
+	TStdContainerManager::GetInstance()->Test();
 
 
+	IStandard->base.pIF->lpConsole->OnMapUnload();
+	IStandard->base.pIF->lpConsole->SetActive(false, false);
+	if (m_consoleFrozen)
+	{
+		m_consoleFrozen = false;
+		TGO::FreezeGame(false, false, false, false);
 
+		if (m_wasCameraLocked &&
+			TGO::Interface_MasterCamera())
+			TGO::Interface_MasterCamera()->SetCameraLocked(true);
+	}
 
 
 
+	TString currentMapName;
+	m_pManager_Map->Query_Name(currentMapName);
+	TFileName currentMapFileName, newMapFileName;
+	TManager_Base::ConvertMapName(currentMapName.GetBufPtr(), currentMapFileName);
+	TManager_Base::ConvertMapName(newMapName.GetBufPtr(), newMapFileName);
+	bool bMapChanged = StrICmp(newMapName.GetBufPtr(), currentMapName.GetBufPtr()) != 0; // never read: the original keeps this dead store (X360 PDB local)
 
 
 
+	TGameLoadLog::Message("\t\tStreaming shutting down...", true, true);
+	IStandard->base.pIF->pStreamMgr->BeginShutDown();
+	while (!IStandard->base.pIF->pStreamMgr->IsShutdownComplete())
+	{
 
+		float elapse = 0.0f;
+		unsigned int flags = 0;
+		GAMEMODULES::GameUpdateStreaming(elapse, flags);
 
+		PumpRendererForSynch(1);
+	}
 
+	TStdContainerManager::GetInstance()->Test();
 
+	TInteractiveMeshManager::GetSingleton()->Cleanup();
 
+	unsigned int flags = 0;
+	if (m_bFirstLoad)
+		flags |= IObject::MAPFLAG_FIRSTMAP;
+	TArray<IObject*>& dAllObjects = m_pManagerObject->QueryObjects();
+	for (unsigned int iObject = 0; iObject < dAllObjects.Length(); iObject++)
+	{
+		IObject* pObject = dAllObjects[iObject];
+		if (pObject && !Mem_DataIsInGlobalHeap(pObject))
 
+			pObject->Singleton_OnMapEvent(newMapName.GetBufPtr(), IObject::MAPEVENT_Unload, flags);
 
+	}
 
 
 
+	for (unsigned int iSingleton = 0, nSingleton = m_dSingleton.Length(); iSingleton < nSingleton; iSingleton++)
 
+		m_dSingleton[iSingleton]->Singleton_OnMapEvent(newMapName.GetBufPtr(), IObject::MAPEVENT_Unload, flags);
 
 
+	TStdContainerManager::GetInstance()->Test();
 
 
 
+	TGameNetDebugServer::GetInstance()->KillAllClients();
 
 
 
 
+	TArray<IObject*> dPersistentObjects;
 
 
+	if (ICameraControlManager::GetCameraControlManager())
+	{
+		ICameraControlManager::GetCameraControlManager()->Reset(0.0f);
+		dPersistentObjects.Add(ICameraControlManager::GetCameraControlManager());
+		gGame->m_pManagerObject->ResetSingleton(ICameraControlManager::GetCameraControlManager());
+	}
 
 
+	TStandardPersistent::Get(false)->Singleton_OnMapEvent(newMapName.GetBufPtr(), IObject::MAPEVENT_Unload, flags);
 
 
 
+	TStandardPersistent::Get(false)->GetPersistedEntities(dPersistentObjects);
 
 
+	TStdContainerManager::GetInstance()->Test();
 
 
 
+	TGameLoadLog::Message("\t\tDeleting old objects...", true, true);
+	for (int i = 0; i < dAllObjects.Length(); i++)
+	{
 
 
+		if (!Mem_DataIsInGlobalHeap(dAllObjects[i]) && !dPersistentObjects.Contains(dAllObjects[i]))
 
+			physics::ReleasePhysics(dAllObjects[i]);
+	}
 
+	TStdContainerManager::GetInstance()->Test();
 
 
+	TAIMgr::WorldPreStart();
 
 
+	m_pManagerObject->ClearDeletableInstances();
 
 
+	m_pManagerObject->Delete_All(dPersistentObjects);
+	m_pManagerObject->m_allinitCalled = false;
 
+	TStdContainerManager::GetInstance()->Test();
 
 
+	TWeaponManager::GetInstance()->CleanupSingleton();
 
 
 
@@ -1462,53 +1552,114 @@ void TGame::Map_QueueChange(const char* szName) // FUNCTION: SHH 0x101c0170
 
 
 
+	m_pSelectedPlayer = NULL;
+	m_dIDDeleted.Clear();
+	physics::import::Cleanup();
+	physics::TPhysicsManager::Instance()->OnMapUnload();
+	physics::TPhysicsManager::Instance()->DumpObjectsToLog();
 
+	TStdContainerManager::GetInstance()->Test();
 
+	m_pDialogueEngine->Reset();
+	g_pRndWeatherMgr->ShutDown();
 
 
 
 
 
 
+	TStandardPersistent::Get(false)->ReAddToLevel(dPersistentObjects);
 
 
 
 
+	m_dIDDeleted.Clear();
 
 
+	TString renderableSceneName(newMapFileName.GetFile(REMOVE_EXT));
+	ILevelProperties* pLP = ILevelProperties::GetGlobalInstance();
+	if (pLP)
+	{
+		if (pLP->m_strMYSFile.Length())
+		{
+			renderableSceneName = pLP->m_strMYSFile;
+			renderableSceneName.Path_GetName();
+		}
+	}
 
+	TStdContainerManager::GetInstance()->Test();
 
 
 
 
+	{
+		TGameLoadLog::Message("\t\tFreeing Render World...", true, true);
+		TResource<TRndWorld>& prevWorld = TRndWorld::GetWorld();
+		while (prevWorld.GetResourceBase())
+			IStandard->base.pIF->Res()->Unlock(prevWorld.m_pResBase, false, false);
 
 
 
+		TGameLoadLog::Message("\t\tFreeing Navmesh....", true, true);
+		TFileName navMeshFile(renderableSceneName);
+		navMeshFile.SetExt("nvm");
+		if (IStandard->base.pIF->pRes->QueryResourceExists(navMeshFile, RESOURCETYPE_NAVMESH_DATA))
+		{
+			TResource_Base* pResNavMesh = IStandard->base.pIF->pRes->GetResource(navMeshFile, RESOURCETYPE_NAVMESH_DATA);
+			if (pResNavMesh)
+			{
+				while (pResNavMesh->m_lockCount)
+					IStandard->base.pIF->pRes->Unlock(pResNavMesh, false, false);
+			}
+		}
+	}
 
+	TGameLoadLog::Message("\t\tUnloading SES...", true, true);
 
 
 
 
+	if (IStandard->base.pIF->Res()->QueryResourceExists(currentMapName, RESOURCETYPE_SLAYEDSCENE))
+	{
+		TResource_Base* pResSES = IStandard->base.pIF->Res()->GetResource(currentMapName, RESOURCETYPE_SLAYEDSCENE);
+		if (pResSES)
 
+			IStandard->base.pIF->Res()->Unlock(pResSES, true, false);
+	}
 
 
 
 
+	scripting::OnMapUnload();
 
+	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->Reset();
 
+	TScriptBindInstanceCounter* pCounter = TScriptBindSystem::GetSingleton()->GetInstanceCounter();
+	if (pCounter)
+		pCounter->ClearAll();
 
 
 
+	for (unsigned int iSingleton = 0, nSingleton = m_dSingleton.Length(); iSingleton < nSingleton; iSingleton++)
 
+		m_dSingleton[iSingleton]->Singleton_OnMapEvent(newMapName.GetBufPtr(), IObject::MAPEVENT_UnloadComplete, flags);
 
 
+	TStdContainerManager::GetInstance()->Test();
 
 
 
+	IStandard->base.pIF->Res()->OnMapUnload(currentMapName, newMapName);
 
+	TCharEventTreeSerializer::OnMapUnload();
+	TCharEventManager::OnMapUnload();
 
+	TCine_Event::OnMapUnload();
 
+	m_pDialogueEngine->OnMapUnload();
+	TAIMgr::OnMapUnload();
 
+	IAudioManager::GetSingleton()->OnMapUnload();
 
 
 
@@ -1518,138 +1669,44 @@ void TGame::Map_QueueChange(const char* szName) // FUNCTION: SHH 0x101c0170
 
 
 
+	if (ILevelProperties::GetGlobalInstance())
+	{
+		delete ILevelProperties::GetGlobalInstance();
+		ILevelProperties::SetGlobalInstance(NULL);
+	}
 
+	m_pManager_Map->m_dSectorInfo.Reset();
 
+	for (int i = 0; i < m_dManager.Length(); i++)
+		m_dManager[i]->Map_Unloaded();
 
+	TRndDeviceManager::OnMapUnload();
 
 
 
 
+	IStandard->base.pIF->pStreamMgr->ReInit();
+	fDummy = 0.0f;
+	nDummy = 0;
+	GAMEMODULES::GameInitStreamManager(fDummy, nDummy);
 
+	TInstanceManager::OnMapUnload();
 
+	if (m_pManagerTime)
+		m_pManagerTime->totalElapsedGameTime = 0.0f;
 
+	if (m_pUI)
+		m_pUI->OnMapUnload();
+	if (TGCoreInterface::GetGCoreInterface())
+		TGCoreInterface::GetGCoreInterface()->OnMapUnload();
 
+	TGameLoadLog::Message("\t\t... Unload complete.", false, false, TRGB(0.2f, 0.2f, 1.0f));
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 void TGame::Map_Clear() // FUNCTION: SHH 0x101c1400
 {
@@ -2367,6 +2424,7 @@ void TGame::UniversalInput() // FUNCTION: SHH 0x101c1610
 
 
 
+
 bool BootToLauncher() // FUNCTION: SHH 0x101c6f10 // Verify the PC launcher branch.
 {
 	return false;
@@ -2425,64 +2483,6 @@ void TGame::CheckSoftReboot() // FUNCTION: SHH 0x101c6f20
 
 
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -4074,7 +4074,7 @@ void TGame::UpdateRenderEnabledStatus() // FUNCTION: SHH 0x101cc810
 
 
 
-bool TGame::InitGameInstance() // STUB: SHH 0x101cc970
+bool TGame::InitGameInstance() // STUB: SHH 0x101cc970 // all instructions equal but the inline TIDString::ToUlong at the JapaneseLanguage test: retail loads m_CRC_2 into esi:edi before __allshl (ours shifts first, as StdGlobalResource ReadPakFile/OnMapUnload)
 {
 	m_pInteractiveMeshManager = TInteractiveMeshManager::GetSingleton();
 	m_pUI = new TGameInterface();
@@ -6261,7 +6261,7 @@ template ICinematicLoader* rtti_cast<ICinematicLoader>(TRTTI*);
 // FUNCTION: SHH 0x101e11c0 ?GetParentTypeInfo@TBoneGroupConsoleDisplay@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x101e11f0 ?GetTypeName@TBoneGroupConsoleDisplay@@UAEPBDXZ
 // FUNCTION: SHH 0x101e1e70 ??_GTBoneGroupConsoleDisplay@@UAEPAXI@Z
-
+// FUNCTION: SHH 0x101e2380 ?IsLoaded@?$TResource@UTRndModel@@@@QBE_NXZ
 // Mesh properties resource free and XML serialization templates emitted by GameExec.obj:
 // FUNCTION: SHH 0x101e4290 ??$ResourceFree_MeshProperties@UTMeshAttachmentInfo@@@@YAXPAX@Z
 template void ResourceFree_MeshProperties<TMeshAttachmentInfo>(void*);
