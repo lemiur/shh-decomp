@@ -68,7 +68,7 @@ bool TSwarmAttachmentManager::AreAttachmentPointsAvailable() const // FUNCTION: 
 }
 #include "../../SrcCore/GHavokPhysics/HavokCharacterPhysics.h"
 #include "../../SrcCore/GCore/AITools.h"
-
+#include "../../Slayer/Standard/PC/StdMathMatrix_pc.hpp"
 bool TSwarmAttachmentManager::IsAnyAttachmentPointOccupied() const // FUNCTION: SHH 0x10ce9300
 {
 	int count = 0;
@@ -708,7 +708,7 @@ TCommit_FlyToTarget::~TCommit_FlyToTarget() // FUNCTION: SHH 0x10ceb760
 	pCharacter->Phys_SetStickToGround(false);
 }
 
-bool TCommit_FlyToTarget::Tick(float elapsed) // STUB: SHH 0x10ceb890 // Bezier array construction and the unary TVector call differ.
+bool TCommit_FlyToTarget::Tick(float elapsed) // STUB: SHH 0x10ceb890 // exact once PC/StdMathMatrix_pc.hpp Matrix3Transform has its __asm SSE body (g_rgf1 static): the declined sites then charge retail's /Ob1 budget and the first unary minus expands
 {
 	bool shouldGetDeleted = false;
 	if (m_useSpeed)
@@ -734,8 +734,8 @@ bool TCommit_FlyToTarget::Tick(float elapsed) // STUB: SHH 0x10ceb890 // Bezier 
 	}
 
 	ICharacter* pTargetAlex = rtti_cast<ICharacter>(TGO::GetObject(m_targetID, false));
-
 	ASSERT(pTargetAlex);
+
 	if (!pTargetAlex)
 		return true;
 
@@ -769,8 +769,8 @@ bool TCommit_FlyToTarget::Tick(float elapsed) // STUB: SHH 0x10ceb890 // Bezier 
 	TVector startTan = startPos + startTanWorld;
 	TVector endTan = endPos + endTanWorld;
 
-	TBezierCurve curve;
-	curve.Initialize(startPos, endPos, startTan, endTan);
+	TBezierCurve curve(startPos, endPos, startTan, endTan);
+
 
 	if (m_useSpeed)
 	{
@@ -785,8 +785,8 @@ bool TCommit_FlyToTarget::Tick(float elapsed) // STUB: SHH 0x10ceb890 // Bezier 
 
 	if (IEngine()->pDynamicParams->drawDebug.drawFacing)
 	{
-		TRGBA startColor(0.0f, 1.0f, 1.0f, 1.0f);
-		TRGBA endColor(0.5f, 0.5f, 1.0f, 1.0f);
+		TRGBA startColor(1.0f, 0.0f, 1.0f, 1.0f);
+		TRGBA endColor(1.0f, 0.5f, 0.5f, 1.0f);
 		for (float q = 0.05f; q < 1.0f; q += 0.05f)
 		{
 			TVector lastPos;
@@ -797,8 +797,8 @@ bool TCommit_FlyToTarget::Tick(float elapsed) // STUB: SHH 0x10ceb890 // Bezier 
 		}
 		TRnd3DPrim::Sphere(m_startPos, 1.0f, startColor / 2.0f, 5, 5, true, false, -1);
 		TRnd3DPrim::Sphere(flyToMtx.rl, 1.0f, endColor / 2.0f, 5, 5, true, false, -1);
-		TRnd3DPrim::Sphere(startTan, 1.0f, startColor, 5, 5, true, false, -1);
-		TRnd3DPrim::Sphere(endTan, 1.0f, endColor, 5, 5, true, false, -1);
+		TRnd3DPrim::Sphere(startPos, 1.0f, startColor, 5, 5, true, false, -1);
+		TRnd3DPrim::Sphere(endPos, 1.0f, endColor, 5, 5, true, false, -1);
 	}
 
 	m_hasTickedOnce = true;
@@ -884,7 +884,7 @@ void TCommit_FlyToTarget::SetOffset(bool start, const TVector& value, float blen
 // FUNCTION: SHH 0x10ced740 ??_GTCommit_FlyToTarget@@UAEPAXI@Z
 // FUNCTION: SHH 0x10cedb50 ??$rtti_cast@UTCommit_FlyToTarget@@@@YAPAUTCommit_FlyToTarget@@PAUTRTTI@@@Z
 // FUNCTION: SHH 0x10ced560 ??1TSwarmBone@TSwarmAttachmentManager@@QAE@XZ
-// STUB: SHH 0x10ced780 ??GTVector@@QBE?AU0@XZ // The reconstructed Tick expands both unary-minus sites and never emits the out-of-line body.
+// STUB: SHH 0x10ced780 ??GTVector@@QBE?AU0@XZ // emitted once Tick declines its second unary minus (same Matrix3Transform body)
 // FUNCTION: SHH 0x10ced900 ??1?$TSmoother@UTVector@@@@QAE@XZ
 // FUNCTION: SHH 0x10ced910 ?Update@?$TSmoother@UTVector@@@@QAEXM@Z
 // FUNCTION: SHH 0x10ced9e0 ?InsertAtIndex@?$TArray@UTSwarmBone@TSwarmAttachmentManager@@@@QAEXHABUTSwarmBone@TSwarmAttachmentManager@@@Z
