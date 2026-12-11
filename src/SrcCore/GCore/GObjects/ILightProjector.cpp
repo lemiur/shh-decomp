@@ -179,7 +179,7 @@ void ILightProjector::SetProperties(TLightProjector* pProps) // FUNCTION: SHH 0x
 	m_aProjProps = *pProps;
 }
 
-void ILightProjector::RenderSetup(const TGTickParams& params) // STUB: SHH 0x104ae480 // Retail evaluates range and 1-range (spilled) before TGO::Rand; ours calls Rand first. As a plain float statement `(range) + (1.0f - range) * Rand` gives retail's order, but inside the inline SetColor argument every spelling tried hoists the call.
+void ILightProjector::RenderSetup(const TGTickParams& params) // STUB: SHH 0x104ae480 // Retail evaluates the flicker scale left to right as a double (range and 1.0 - range spilled before TGO::Rand); inside the SetColor argument ours hoists Rand. A separate `float fFlicker = range + (1.0 - range) * Rand(1.0f);` statement (no X360 local) matches all but one instruction: retail reloads the rounded value before `push ecx`.
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "ProjectorLight");
 	if (!m_bDisabled)

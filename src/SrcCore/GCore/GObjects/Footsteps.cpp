@@ -155,7 +155,7 @@ void TFootstepManager::PreCache() // FUNCTION: SHH 0x10594200
 		IStandard->base.pIF->pRes->PreCache(footstepFile, RESOURCETYPE_FOOTSTEP_RULES, 0);
 }
 
-TFootstepManager::TFootstepManager(IObject* pParent, const TString& customRuleSetFile) // STUB: SHH 0x105942a0
+TFootstepManager::TFootstepManager(IObject* pParent, const TString& customRuleSetFile) // FUNCTION: SHH 0x105942a0
 	: m_pParent(pParent)
 	, m_pRules(NULL)
 	, m_pCustomRules(NULL)
@@ -167,12 +167,12 @@ TFootstepManager::TFootstepManager(IObject* pParent, const TString& customRuleSe
 	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
 		IStandard->base.pIF->pRes->QueryResourceExists(footstepXMLFile, RESOURCETYPE_BINARY_FOOTSTEP_RULES))
 	{
-		m_pRules.m_pResBase = IEngine()->Res()->GetResource(TIDString(footstepXMLFile.GetFile(REMOVE_EXT)), RESOURCETYPE_BINARY_FOOTSTEP_RULES);
+		IEngine()->pRes->GetResource(m_pRules, footstepXMLFile, RESOURCETYPE_BINARY_FOOTSTEP_RULES);
 		IEngine()->Res()->Lock(m_pRules.m_pResBase, NULL);
 	}
 	else if (IStandard->base.pIF->pRes->QueryResourceExists(footstepXMLFile, RESOURCETYPE_FOOTSTEP_RULES))
 	{
-		m_pRules.m_pResBase = IEngine()->Res()->GetResource(TIDString(footstepXMLFile.GetFile(REMOVE_EXT)), RESOURCETYPE_FOOTSTEP_RULES);
+		IEngine()->pRes->GetResource(m_pRules, footstepXMLFile, RESOURCETYPE_FOOTSTEP_RULES);
 		IEngine()->Res()->Lock(m_pRules.m_pResBase, NULL);
 	}
 
@@ -183,12 +183,12 @@ TFootstepManager::TFootstepManager(IObject* pParent, const TString& customRuleSe
 		if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
 			IStandard->base.pIF->pRes->QueryResourceExists(customFootstepXMLFile, RESOURCETYPE_BINARY_FOOTSTEP_RULES))
 		{
-			m_pCustomRules.m_pResBase = IEngine()->Res()->GetResource(TIDString(customFootstepXMLFile.GetFile(REMOVE_EXT)), RESOURCETYPE_BINARY_FOOTSTEP_RULES);
+			IEngine()->pRes->GetResource(m_pCustomRules, customFootstepXMLFile, RESOURCETYPE_BINARY_FOOTSTEP_RULES);
 			IEngine()->Res()->Lock(m_pCustomRules.m_pResBase, NULL);
 		}
 		else if (IStandard->base.pIF->pRes->QueryResourceExists(footstepXMLFile, RESOURCETYPE_FOOTSTEP_RULES)) // NOTE: original checks footstepXMLFile instead of customFootstepXMLFile
 		{
-			m_pCustomRules.m_pResBase = IEngine()->Res()->GetResource(TIDString(customFootstepXMLFile.GetFile(REMOVE_EXT)), RESOURCETYPE_FOOTSTEP_RULES);
+			IEngine()->pRes->GetResource(m_pCustomRules, customFootstepXMLFile, RESOURCETYPE_FOOTSTEP_RULES);
 			IEngine()->Res()->Lock(m_pCustomRules.m_pResBase, NULL);
 		}
 	}
