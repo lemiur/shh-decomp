@@ -238,7 +238,7 @@ inline TProperty* TPropertySystem::Prop_AddGrpList__(const char* pFieldName, TAr
 		}
 		else
 		{
-			field.Add(T());
+			field.Add(); // the default argument, as the XML list readers use it
 			Prop_GroupList_Begin__(pProperty);
 			field.At(0).Prop_Serialize(static_cast<TPropSystem*>(this));
 			Prop_Group_End__();

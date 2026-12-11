@@ -89,7 +89,7 @@ struct TArray : public TArrayManaged /* +0x0 */ {
 	virtual void OnHeapSwitch(); // override, stddynarray.hpp:873
 	virtual void OnHeapReset(); // override, stddynarray.hpp:881
 	int Length() const; // stddynarray.hpp:184
-	void SetLength(int, T const&); // stddynarray.hpp:192
+	void SetLength(int, T const& = T()); // stddynarray.hpp:192
 	void Reserve(int lengthToReserve); // stddynarray.hpp:212
 	int Capacity() const; // stddynarray.hpp:223
 	void Shrink();
@@ -107,9 +107,9 @@ struct TArray : public TArrayManaged /* +0x0 */ {
 	T const& At(int _idx) const; // stddynarray.hpp:343
 	void Add(const TArray<T>&); // stddynarray.hpp:399
 	template <class Iterator> void Add(Iterator first, Iterator last);
-	int Add(T const& value); // stddynarray.hpp:364
+	int Add(T const& value = T()); // stddynarray.hpp:364
 	int AddUnique(T const& value) { return Contains(value) ? -1 : Add(value); }
-	T& AddAndGet(T const&);
+	T& AddAndGet(T const& = T());
 	void Insert(T*, const TArray<T>&);
 	T* Insert(T*, T const&); // stddynarray.hpp:419
 	void Erase(T* first, T* last); // stddynarray.hpp:511

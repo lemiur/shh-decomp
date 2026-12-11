@@ -63,7 +63,7 @@ template <class T> inline void TXMLPropertyBinaryStreamReader::XML_ElementList(T
 	*m_archive << num;
 	num = MMin(num, max);
 	int start = list.Length();
-	list.SetLength(start + num, T());
+	list.SetLength(start + num); // the default argument: for a 16-byte-aligned T, callers that decline this reserve its temporary twice
 	for (int i = start; i < num; ++i)
 		XML_SerializationDelegate(list[i], f);
 }
