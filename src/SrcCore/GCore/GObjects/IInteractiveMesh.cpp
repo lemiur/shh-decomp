@@ -12017,7 +12017,7 @@ void IInteractiveMeshTrigger::Prop_Serialize() // FUNCTION: SHH 0x103c3cb0
 
 
 
-void IInteractiveMeshTrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // STUB: SHH 0x103c41f0 frame 0x374 vs retail 0x360: our first five At(i) sites (type loop) reserve 4 bytes each, retail reserves none; code otherwise instruction-equal
+void IInteractiveMeshTrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x103c41f0
 {
 	Parent::SlayEd_QueryDrawInfo(dList);
 	if (m_pIMS)
@@ -12031,15 +12031,15 @@ void IInteractiveMeshTrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dL
 		{
 			for (unsigned int i = 0, num = pGroup->m_dMeshType.Length(); i < num; ++i)
 			{
-				if (pGroup->m_dMeshType.At(i).m_dProfileName.IsEmpty())
-					m_dTypeNames.Add(pGroup->m_dMeshType.At(i).m_idsTypeName);
+				if (pGroup->m_dMeshType[i].m_dProfileName.IsEmpty())
+					m_dTypeNames.Add(pGroup->m_dMeshType[i].m_idsTypeName);
 				else
 				{
-					for (unsigned int j = 0, numj = pGroup->m_dMeshType.At(i).m_dProfileName.Length(); j < numj; ++j)
+					for (unsigned int j = 0, numj = pGroup->m_dMeshType[i].m_dProfileName.Length(); j < numj; ++j)
 					{
-						if (pProfile->m_dProfileName.Contains(pGroup->m_dMeshType.At(i).m_dProfileName[j]))
+						if (pProfile->m_dProfileName.Contains(pGroup->m_dMeshType[i].m_dProfileName[j]))
 						{
-							m_dTypeNames.Add(pGroup->m_dMeshType.At(i).m_idsTypeName);
+							m_dTypeNames.Add(pGroup->m_dMeshType[i].m_idsTypeName);
 							j = numj;
 						}
 					}
@@ -12061,15 +12061,15 @@ void IInteractiveMeshTrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dL
 			return;
 		for (unsigned int i = 0, num = pType->m_dMeshState.Length(); i < num; ++i)
 		{
-			if (pType->m_dMeshState.At(i).m_dProfileName.IsEmpty())
-				m_dStateNames.Add(pType->m_dMeshState.At(i).m_idsStateName);
+			if (pType->m_dMeshState[i].m_dProfileName.IsEmpty())
+				m_dStateNames.Add(pType->m_dMeshState[i].m_idsStateName);
 			else
 			{
-				for (unsigned int j = 0, numj = pType->m_dMeshState.At(i).m_dProfileName.Length(); j < numj; ++j)
+				for (unsigned int j = 0, numj = pType->m_dMeshState[i].m_dProfileName.Length(); j < numj; ++j)
 				{
-					if (pProfile->m_dProfileName.Contains(pType->m_dMeshState.At(i).m_dProfileName[j]))
+					if (pProfile->m_dProfileName.Contains(pType->m_dMeshState[i].m_dProfileName[j]))
 					{
-						m_dStateNames.Add(pType->m_dMeshState.At(i).m_idsStateName);
+						m_dStateNames.Add(pType->m_dMeshState[i].m_idsStateName);
 						j = numj;
 					}
 				}
