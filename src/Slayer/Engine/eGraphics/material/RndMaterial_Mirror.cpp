@@ -78,18 +78,18 @@ void TRndMaterial_Mirror::LoadFromArchive(TArchive& archive, bool ignoreTextures
 	delete[] static_cast<char*>(pParameterBlock);
 }
 
-void TRndMaterial_Mirror::Enable() // STUB: SHH 0x110b7ce0 // Frame 0xcc vs 0xc4: the declined SetPixelShaderVPOSToUVScaleConstant reserves 24 bytes here, 16 in retail.
+void TRndMaterial_Mirror::Enable() // FUNCTION: SHH 0x110b7ce0
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
-	float normalMapScale[2];
-	float contrastParams[3];
-	float blurParams[2];
-	const TMatrix4x4* pShaderViewMtx;
 
 	EnableCommon(mode, 0, 1, 211, 94);
 
 	if (mode == RND_MODE_NORMAL && m_pTextures)
 	{
+		float normalAndParallaxScale[2];
+		float contrastParams[3];
+		float blurParams[2];
+
 		s_pLastTexture = m_pTextures[0].GetPtr();
 
 		SetTexture2D(0, m_pTextures[0].GetPtr(), m_pUAddressModes[0], m_pVAddressModes[0]);
@@ -97,9 +97,9 @@ void TRndMaterial_Mirror::Enable() // STUB: SHH 0x110b7ce0 // Frame 0xcc vs 0xc4
 
 		TRndDriver::SetPixelShaderConstant(104, &m_diffuseMultiplier.r, 0, 1, 1);
 
-		normalMapScale[0] = m_normalMapScale;
-		normalMapScale[1] = 0.0f;
-		TRndDriver::SetPixelShaderConstant(105, normalMapScale, 0, 1, 1);
+		normalAndParallaxScale[0] = m_normalMapScale;
+		normalAndParallaxScale[1] = 0.0f;
+		TRndDriver::SetPixelShaderConstant(105, normalAndParallaxScale, 0, 1, 1);
 
 		contrastParams[0] = m_contrastPower;
 		contrastParams[1] = m_contrastScale;
@@ -112,8 +112,8 @@ void TRndMaterial_Mirror::Enable() // STUB: SHH 0x110b7ce0 // Frame 0xcc vs 0xc4
 
 		TRndDriver::SetPixelShaderVPOSToUVScaleConstant(108, TRndDriver::GetRenderTarget(0)->Height(), TRndDriver::GetRenderTarget(0)->Width(), TRndDriver::GetRenderTarget(0)->Height());
 
-		pShaderViewMtx = &TRndCameraState::GetShaderViewMatrix();
-		TRndDriver::SetPixelShaderConstant(109, &pShaderViewMtx->rx.x, 0, 1, 3);
+		const TMatrix4x4& transViewMatrix = TRndCameraState::GetShaderViewMatrix();
+		TRndDriver::SetPixelShaderConstant(109, &transViewMatrix.rx.x, 0, 1, 3);
 	}
 	else
 	{

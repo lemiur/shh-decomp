@@ -104,7 +104,7 @@ void TRndMaterial_GroundFog::LoadFromArchive(TArchive& archive, bool ignoreTextu
 }
 
 
-void TRndMaterial_GroundFog::Enable() // STUB: SHH 0x1109b430 // The hole projection matrix temporaries and shader uploads still differ.
+void TRndMaterial_GroundFog::Enable() // FUNCTION: SHH 0x1109b430
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
 	EnableCommon(mode, 0, 1, 211, 94);
@@ -146,7 +146,7 @@ void TRndMaterial_GroundFog::Enable() // STUB: SHH 0x1109b430 // The hole projec
 			parallaxRotationHole.rx = TVector4(holeMatrix.rx.x, holeMatrix.ry.x, holeMatrix.rz.x, holeMatrix.rl.x);
 			parallaxRotationHole.ry = TVector4(holeMatrix.rx.y, holeMatrix.ry.y, holeMatrix.rz.y, holeMatrix.rl.y);
 			parallaxRotationHole.rz = TVector4(holeMatrix.rx.z, holeMatrix.ry.z, holeMatrix.rz.z, holeMatrix.rl.z);
-			TRndDriver::SetPixelShaderConstant(112, &parallaxRotationHole.rx.x, 0, 1, 3);
+			TRndDriver::SetPixelShaderMatrix4x3(112, &parallaxRotationHole.rx.x, 0, 1);
 
 			holeMatrix.rl = TVector(m_x, 0.0f, m_y);
 			TMatrix4 holeInvMatrix;
@@ -167,10 +167,13 @@ void TRndMaterial_GroundFog::Enable() // STUB: SHH 0x1109b430 // The hole projec
 		{
 			transInvHole.Identity();
 		}
-		TRndDriver::SetPixelShaderConstant(108, &transInvHole.rx.x, 0, 1, 3);
+		TRndDriver::SetPixelShaderMatrix4x3(108, &transInvHole.rx.x, 0, 1);
 
 		float holeDepthEdge[4];
-		holeDepthEdge[0] = m_size > 0.0 ? m_heightFieldDepthScale : 0.0f;
+		if (m_size > 0.0)
+			holeDepthEdge[0] = m_heightFieldDepthScale;
+		else
+			holeDepthEdge[0] = 0.0f;
 		holeDepthEdge[1] = m_edgeSofteningThreshold;
 		TRndDriver::SetPixelShaderConstant(116, holeDepthEdge, 0, 1, 1);
 	}
@@ -184,9 +187,6 @@ void TRndMaterial_GroundFog::Enable() // STUB: SHH 0x1109b430 // The hole projec
 		SetCommonDepthCoefficients(98);
 	}
 }
-
-
-
 
 
 

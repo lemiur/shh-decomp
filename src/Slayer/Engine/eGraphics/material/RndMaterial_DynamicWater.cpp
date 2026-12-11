@@ -239,7 +239,7 @@ void TRndMaterial_DynamicWater::UnloadShaders() // FUNCTION: SHH 0x11096cd0
 }
 
 
-void TRndMaterial_DynamicWater::Enable() // STUB: SHH 0x110973a0 // Code-exact but one /Ob1 budget decision: retail declines SetPixelShaderConstant at 111 and 99 and expands 121-126; ours expands 111 and declines 121-126 and 99.
+void TRndMaterial_DynamicWater::Enable() // FUNCTION: SHH 0x110973a0
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
 
@@ -249,7 +249,6 @@ void TRndMaterial_DynamicWater::Enable() // STUB: SHH 0x110973a0 // Code-exact b
 	{
 		float planarReflection[3];
 		float mEnableParallaxSelfIllum[4];
-		float normalUVParameters[4];
 		float normal2UVParameters[4];
 		float contrast[2];
 		float foamUVParameters[4];
@@ -308,8 +307,8 @@ void TRndMaterial_DynamicWater::Enable() // STUB: SHH 0x110973a0 // Code-exact b
 		TRndDriver::SetPixelShaderConstant(109, &m_refractionDisplacement, 0, 1, 1);
 
 		TRndDriver::SetPixelShaderVPOSToUVScaleConstant(110, TRndDriver::GetRenderTarget(0)->Height(), TRndDriver::GetRenderTarget(0)->Width(), TRndDriver::GetRenderTarget(0)->Height());
-		TRndDriver::SetPixelShaderConstant(111, &TRndCameraState::GetShaderViewMatrix().rx.x, 0, 1, 3);
-
+		const TMatrix4x4& transViewMatrix = TRndCameraState::GetShaderViewMatrix();
+		TRndDriver::SetPixelShaderMatrix4x3(111, &transViewMatrix.rx.x, 0, 1);
 		TRndDriver::SetPixelShaderConstant(115, &m_FoamColor.r, 0, 1, 1);
 
 		normalScaleParameters[0] = m_NormalDisplacement;
@@ -325,6 +324,7 @@ void TRndMaterial_DynamicWater::Enable() // STUB: SHH 0x110973a0 // Code-exact b
 		foamUVParameters[3] = TRndDeviceManager::GetTimeSecs() * m_FoamScrollSpeed[1];
 		TRndDriver::SetPixelShaderConstant(118, foamUVParameters, 0, 1, 1);
 
+		float normalUVParameters[4];
 		normalUVParameters[0] = m_NormalScale[0];
 		normalUVParameters[1] = m_NormalScale[1];
 		normalUVParameters[2] = TRndDeviceManager::GetTimeSecs() * m_NormalScrollSpeed[0];
