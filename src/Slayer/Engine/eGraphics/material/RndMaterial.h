@@ -319,7 +319,7 @@ public:
 	const TRndVtxFormat* GetVtxFormatStatic() { return m_pVtxFormatStatic; } // rndmaterial.h:306
 	const TRndVtxFormat* GetVtxFormatStaticLightmapped() { return m_pVtxFormatStaticLightmapped; } // rndmaterial.h:307
 	const TRndVtxFormat* GetVtxFormatSkinned();
-	TRndFinalBlendType GetFinalBlendMode(); // rndmaterial.h:309
+	TRndFinalBlendType GetFinalBlendMode() { return m_finalBlendMode; } // rndmaterial.h:309
 
 	bool IsOpaque() { return m_finalBlendMode == RND_FINALBLEND_REPLACE; } // rndmaterial.h:311
 	void SetUVVelocity(int, const TVector2&);
