@@ -884,7 +884,7 @@ void TRnd3DPrim::CoordinateSystem(const TMatrix4& csToRender, const TVector& len
 
 }
 
-void TRnd3DPrim::Polygon(const TMatrix4& matrix, TArray<TVector>& dPoint, const TRGBA& color, bool ignoreZbuffer, int renderList, bool backfaceCull) // STUB: SHH 0x10fd9d00 // The blend-selection temporary is four bytes below its retail slot.
+void TRnd3DPrim::Polygon(const TMatrix4& matrix, TArray<TVector>& dPoint, const TRGBA& color, bool ignoreZbuffer, int renderList, bool backfaceCull) // FUNCTION: SHH 0x10fd9d00
 {
 	if (dPoint.Length() < 3)
 		return;
@@ -899,7 +899,7 @@ void TRnd3DPrim::Polygon(const TMatrix4& matrix, TArray<TVector>& dPoint, const 
 		renderList = s_defaultRenderList;
 
 	unsigned int NumVerts = (dPoint.Length() - 2) * 3;
-	TVector& v0 = dPoint.At(0);
+	TVector& v0 = dPoint[0];
 	TRndImmStreamAPI* pVtx = TRndImm::Begin(renderList, 0, NumVerts, RND3DCOORD, 1);
 	if (pVtx)
 	{
@@ -907,7 +907,7 @@ void TRnd3DPrim::Polygon(const TMatrix4& matrix, TArray<TVector>& dPoint, const 
 		unsigned int NumTris = dPoint.Length() - 2;
 		for (unsigned int c = 1; c <= NumTris; ++c)
 		{
-			TVector& v1 = dPoint.At(c);
+			TVector& v1 = dPoint[c];
 			TVector& v2 = dPoint.At(c + 1);
 			pVtx->SetPosition(v0); pVtx->SetColor(color); pVtx->Next();
 			pVtx->SetPosition(v1); pVtx->SetColor(color); pVtx->Next();
