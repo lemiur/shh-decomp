@@ -990,7 +990,7 @@ void TRndShadowMapAgent::ResetResources(const bool bDelete) // FUNCTION: SHH 0x1
 }
 
 
-void TRndGridProj::Allocate(TGridData& gridData) // STUB: SHH 0x11129530 // The grid projector allocation, naming, and shadow-map buffer borrows are incomplete.
+void TRndGridProj::Allocate(TGridData& gridData) // FUNCTION: SHH 0x11129530
 {
 	m_matrix.rl = TVector(gridData.m_xOffset, gridData.m_yOffset, 0.0f);
 	for (unsigned int i = 0; i < 2; ++i)
@@ -1688,7 +1688,7 @@ void TRndShadowMapAgent::CreateGridPool() // FUNCTION: SHH 0x1112add0
 }
 
 
-unsigned int TRndShadowMapAgent::CalcClippedFrustumViewport(TRndCamera* pCamera, TRndProjectorLight* pProjector, const TBoundSphere& bound, TRectangle& viewport) // STUB: SHH 0x1112b390 // Verify the scoped face constructor, projection helpers, and clipping code generation.
+unsigned int TRndShadowMapAgent::CalcClippedFrustumViewport(TRndCamera* pCamera, TRndProjectorLight* pProjector, const TBoundSphere& bound, TRectangle& viewport) // FUNCTION: SHH 0x1112b390
 {
 
 
@@ -1717,7 +1717,7 @@ unsigned int TRndShadowMapAgent::CalcClippedFrustumViewport(TRndCamera* pCamera,
 	{
 
 		{
-			TVector4 vec = projMtx * TVector4(nearFace[j].x, nearFace[j].y, nearFace[j].z, 1.0f);
+			TVector4 vec = projMtx * TVector4(nearFace[j], 1.0f);
 
 			if (vec.x > vec.w)
 				vec.x = vec.w;
@@ -1733,7 +1733,7 @@ unsigned int TRndShadowMapAgent::CalcClippedFrustumViewport(TRndCamera* pCamera,
 			nearFace[j] = pProjector->GetMatrix() * nearFace[j];
 		}
 		{
-			TVector4 vec = projMtx * TVector4(farFace[j].x, farFace[j].y, farFace[j].z, 1.0f);
+			TVector4 vec = projMtx * TVector4(farFace[j], 1.0f);
 
 			if (vec.x > vec.w)
 				vec.x = vec.w;
@@ -1870,8 +1870,8 @@ unsigned int TRndShadowMapAgent::CalcClippedFrustumViewport(TRndCamera* pCamera,
 	{
 		for (int k = 0; k < s_frustumFaces[j].numOutPoints; ++k)
 		{
-			const TVector& p = s_frustumFaces[j].outFace[k];
-			TVector4 vec = viewProjMtx * TVector4(p.x, p.y, p.z, 1.0f);
+
+			TVector4 vec = viewProjMtx * TVector4(s_frustumFaces[j].outFace[k], 1.0f);
 			TVector homogenusVec = TVector(vec.x, vec.y, vec.z) / vec.w;
 
 			if (homogenusVec.x > 1.0)

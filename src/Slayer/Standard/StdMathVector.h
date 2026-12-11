@@ -282,7 +282,7 @@ __declspec(align(16)) struct TVector4
 	float z;
 	float w;
 	float Normalize();
-	TVector4() {} TVector4(float pX, float pY, float pZ, float pW) { Set(pX, pY, pZ, pW); } TVector4(const TVector4& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; w = pSrc.w; } void Set(const TVector4& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; w = pSrc.w; }
+	TVector4() {} TVector4(float pX, float pY, float pZ, float pW) { Set(pX, pY, pZ, pW); } TVector4(const TVector& pSrc, float pw) { x = pSrc.x; y = pSrc.y; z = pSrc.z; w = pw; } TVector4(const TVector4& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; w = pSrc.w; } void Set(const TVector4& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; w = pSrc.w; }
 	TVector4 operator-() const
 	{
 		return TVector4(-x, -y, -z, -w);
