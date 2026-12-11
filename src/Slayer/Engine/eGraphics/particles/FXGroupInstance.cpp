@@ -868,59 +868,59 @@ bool TFXGroupInstance::SetGroupTemplate(TResource<TFXGroupTemplate>& pGroup) // 
 
 }
 
-bool TFXGroupInstance::CacheTemplatesAndInstantiateInstances() // STUB: SHH 0x10ff1510 // Template caching, warning temporaries and resource-handle helpers still differ.
+bool TFXGroupInstance::CacheTemplatesAndInstantiateInstances() // FUNCTION: SHH 0x10ff1510
 {
 	if (!m_paGroup.IsPtrValid())
 		return false;
 	Clear();
-	int nCount = m_paGroup->GetEventMapperCount();
-	if (!nCount)
+	int nModCount = m_paGroup->GetEventMapperCount();
+	if (!nModCount)
 		return false;
 	TResource<TFXTemplate> pTemplate;
-	bool bHasParticleTemplate = false;
-	bool bResult = true;
-	TFXEventMapper* pEventMap = 0;
-	for (int i = 0; i < nCount; ++i)
+	bool containsParticles = false;
+	bool success = true;
+	TFXEventMapper* pMap = 0;
+	for (int i = 0; i < nModCount; ++i)
 	{
-		pEventMap = m_paGroup->GetEventMapper(i);
-		if (pEventMap)
+		pMap = m_paGroup->GetEventMapper(i);
+		if (pMap)
 		{
-			pTemplate = TParticleSynthInterface::GetInterface()->Template_Lock(*pEventMap->GetTemplateName(), pEventMap->GetTemplateType());
+			pTemplate = TParticleSynthInterface::GetInterface()->Template_Lock(*pMap->GetTemplateName(), pMap->m_aTemplateType);
 			if (pTemplate.IsPtrValid())
 			{
-				pEventMap->m_pTemplate = pTemplate;
-				pEventMap->m_pTemplate->SetName(*pEventMap->GetTemplateName());
+				pMap->m_pTemplate = pTemplate;
+				pMap->m_pTemplate->SetName(*pMap->GetTemplateName());
 				pTemplate->PreCache();
 				pTemplate->SetLoaded(true);
 				TFXInstance* pInst = 0;
 				if (pTemplate->GetType() == FXSTRIP)
 				{
 					pInst = TFXEffectsInstanceManager::AllocDynamicInstance(pTemplate);
-					if (!Update_DynamicInstance(pInst, pEventMap))
+					if (!Update_DynamicInstance(pInst, pMap))
 						Warning(WARNING_FXArt, toString());
 				}
 				else
 				{
 					pInst = 0;
 					if (pTemplate->GetType() == FXPARTICLE)
-						bHasParticleTemplate = true;
+						containsParticles = true;
 				}
 				m_dInstanceArray.Add(pInst);
 			}
 			else
 			{
 				m_dInstanceArray.Add(0);
-				if (!IStandard->base.pIF->bSlayEd)
+				if (!IEngine()->bSlayEd)
 				{
 					Warning(WARNING_FXArt, TString("TFXGroupInstance::CacheTemplatesAndInstantiateInstances() - Failed to successfully load template '%s' (%s)!",
-						*pEventMap->GetTemplateName(), TParticleSynthInterface::GetTypeName(pEventMap->GetTemplateType())));
+						*pMap->GetTemplateName(), TParticleSynthInterface::GetTypeName(pMap->m_aTemplateType)));
 				}
 			}
 		}
 	}
-	if (bHasParticleTemplate)
+	if (containsParticles)
 		m_pFxGroup->SetLength(m_dInstanceArray.Length());
-	return bResult;
+	return success;
 }
 
 
