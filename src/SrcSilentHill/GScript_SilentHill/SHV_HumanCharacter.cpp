@@ -1788,12 +1788,12 @@ void char_script_Human::Melee_DefenseOfferEarlyExit(int iExitOverride) // FUNCTI
 	}
 }
 
-bool char_script_Human::Item_IsEquipping() // STUB: SHH 0x10af30d0 // retail inlines IsCurSequence(short) here (and calls it elsewhere); ours calls it: IsCurSequence/GetSeqPtr inline shape (shared-types batch 2)
+bool char_script_Human::Item_IsEquipping() // FUNCTION: SHH 0x10af30d0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
-	bool bEquipPlaying = c.IsLayeredSequencePlaying(1, false, sq_idx_Pistol_Equip);
-	bool bPickupPlaying = c.IsCurSequence(sq_idx_One_Handed_Pickup_High) || c.IsCurSequence(sq_idx_One_Handed_Pickup_Table) || c.IsCurSequence(sq_idx_One_Handed_Pickup_Ground) || c.IsCurSequence(sq_idx_Two_Handed_Pickup_High) || c.IsCurSequence(sq_idx_Two_Handed_Pickup_Table) || c.IsCurSequence(sq_idx_Two_Handed_Pickup_Ground) ? true : false;
-	return bEquipPlaying || bPickupPlaying;
+	const bool bEquippingFromInventory = c.IsLayeredSequencePlaying(1, false, sq_idx_Pistol_Equip);
+	const bool bEquippingFromWorld = c.IsCurSequence(c.GetSeqPtr(sq_idx_One_Handed_Pickup_High)) || c.IsCurSequence(c.GetSeqPtr(sq_idx_One_Handed_Pickup_Table)) || c.IsCurSequence(c.GetSeqPtr(sq_idx_One_Handed_Pickup_Ground)) || c.IsCurSequence(c.GetSeqPtr(sq_idx_Two_Handed_Pickup_High)) || c.IsCurSequence(c.GetSeqPtr(sq_idx_Two_Handed_Pickup_Table)) || c.IsCurSequence(c.GetSeqPtr(sq_idx_Two_Handed_Pickup_Ground));
+	return bEquippingFromInventory || bEquippingFromWorld;
 }
 
 void char_script_Human::Interact_CheckReachForPickup() // FUNCTION: SHH 0x10af0990
