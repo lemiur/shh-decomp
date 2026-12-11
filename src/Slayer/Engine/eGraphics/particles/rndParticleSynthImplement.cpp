@@ -107,40 +107,40 @@ bool TParticleSynthSlayerInterface::Group_IsLocked(const char* pszGroupName) // 
 
 
 
-TResource_Base* TParticleSynthSlayerInterface::ReadThroughTemplateCache(const char* filename, unsigned int type, bool bUseDefault) // STUB: SHH 0x10fe5360 // The TFileName slots and evaluation order of GetResource's key still differ.
+TResource_Base* TParticleSynthSlayerInterface::ReadThroughTemplateCache(const char* filename, unsigned int type, bool bUseDefault) // FUNCTION: SHH 0x10fe5360
 {
-	TResource_Base* pResource = 0;
+	TResource_Base* pTemplate = 0;
 	Mem_PushCategory("Particles", MEMORYGROUP_FX_UI);
-	if (!pResource)
+	if (!pTemplate)
 	{
 		if (type == RESOURCETYPE_TEXTURE)
 		{
 			if (IStandard->base.pIF->Res()->IsPreCaching())
-			{
-				TFileName resourceName(filename);
-				pResource = IStandard->base.pIF->Res()->PreCache(resourceName, type, 0);
-			}
+				pTemplate = IStandard->base.pIF->Res()->PreCache(filename, type, 0);
 			// Retail creates the texture in both the precache and runtime paths.
-			pResource = TRndTexture::CreateFromAsset(filename).m_pResBase;
+			pTemplate = TRndTexture::CreateFromAsset(filename).m_pResBase;
 		}
 		else
 		{
 			if (IStandard->base.pIF->Res()->IsPreCaching())
-			{
-				TFileName resourceName(filename);
-				pResource = IStandard->base.pIF->Res()->PreCache(resourceName, type, 0);
-			}
+				pTemplate = IStandard->base.pIF->Res()->PreCache(filename, type, 0);
 			else
-			{
-				TFileName resourceName(filename);
-				pResource = IStandard->base.pIF->Res()->GetResource(TIDString(resourceName.GetFile(REMOVE_EXT)), type);
-			}
-			IStandard->base.pIF->Res()->Lock(pResource, 0);
+				pTemplate = IStandard->base.pIF->Res()->GetResource(filename, type);
+			IStandard->base.pIF->Res()->Lock(pTemplate, 0);
 		}
 	}
 	Mem_PopCategory("Particles");
-	return pResource;
+	return pTemplate;
 }
+
+
+
+
+
+
+
+
+
 
 // STUB: SHH 0x10fe55a0 // The particle material, instance geometry and stream submission path is unrecovered.
 
@@ -604,17 +604,16 @@ void TParticleSynthSlayerInterface::Texture_GetSize(TResource<TRndTexture>& hndT
 
 
 
-TResource<TRndModel> TParticleSynthSlayerInterface::AllocMeshModelInst(const TString& strFilename) // STUB: SHH 0x10fe77a0 // Model resource construction, ownership and return temporaries still differ.
+TResource<TRndModel> TParticleSynthSlayerInterface::AllocMeshModelInst(const TString& strFilename) // FUNCTION: SHH 0x10fe77a0
 {
 	TResource<TRndModel> pModel;
+	bool lowresMesh = false;
 
 	TFileName resName(strFilename, LOWERCASE);
 
 
-
-
-
 	unsigned int flags = 0;
+
 	TResource<TRndModel> pTemplate;
 	IStandard->base.pIF->Res()->PreCache(pTemplate, resName, RESOURCETYPE_MODEL, flags);
 	IStandard->base.pIF->Res()->Lock(pTemplate);
@@ -624,14 +623,15 @@ TResource<TRndModel> TParticleSynthSlayerInterface::AllocMeshModelInst(const TSt
 		pModel.Allocate(RESOURCETYPE_MODEL);
 		pModel->CreateFromTemplate(pTemplate, 0);
 	}
+
+	// Nothing reads the flag; both builds still store false here.
+	lowresMesh = false;
+
+
+
+
 	return pModel;
 }
-
-
-
-
-
-
 
 
 
