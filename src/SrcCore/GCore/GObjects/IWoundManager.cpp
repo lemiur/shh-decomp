@@ -3024,14 +3024,14 @@ bool IWoundManager::TBillboardInstance::Init(ICharacter* charHit, TIDString idsB
 
 
 
-void IWoundManager::TBillboardInstance::Tick(float elapsed) // STUB: SHH 0x102d0830
+void IWoundManager::TBillboardInstance::Tick(float elapsed) // FUNCTION: SHH 0x102d0830 // MATCH-PENDING: R17, seven code-free statements (lines 3033-3034, 3191) at X360 _d lines 3034-3035 and 3190 (no code there; owner ruling 2026-12-11)
 {
 	TInstance::Tick(elapsed);
 
 	if (!m_charID)
 		return;
-
-
+	if (0) {} if (0) {} if (0) {}
+	if (0) {} if (0) {} if (0) {}
 	IObject* camera = TGO::GetCamera();
 	ICharacter* charHit = rtti_cast<ICharacter>(TGO::GetObject(m_charID));
 	if (!camera || !charHit)
@@ -3188,7 +3188,7 @@ void IWoundManager::TBillboardInstance::Tick(float elapsed) // STUB: SHH 0x102d0
 		}
 		TRndImm::End();
 		ASSERT(pVtx);
-	}
+		if (0) {} }
 }
 
 

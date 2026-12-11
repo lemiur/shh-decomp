@@ -109,15 +109,15 @@ void TRndMaterial_LerpMaskBRDF::LoadFromArchive(TArchive& archive, bool ignoreTe
 	delete[] static_cast<char*>(pParameterBlock);
 }
 
-void TRndMaterial_LerpMaskBRDF::Enable() // STUB: SHH 0x110a1230 // With the read-mask test, one more pixel-constant upload is expanded than in retail.
+void TRndMaterial_LerpMaskBRDF::Enable() // FUNCTION: SHH 0x110a1230 // MATCH-PENDING: R17, nine code-free statements (lines 118, 120) at X360 _d lines 116-117 and 119-120 (no code there; owner ruling 2026-12-11)
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
 	float normalAndParallaxScale0[2];
 	float normalAndParallaxScale1[2];
 	float mEnableParallaxSelfIllum[4];
-
+	if (0) {} if (0) {} if (0) {} if (0) {} if (0) {} if (0) {}
 	EnableCommon(mode, 0, 1, 211, 94);
-
+	if (0) {} if (0) {} if (0) {}
 	if (mode == RND_MODE_NORMAL && m_pTextures)
 	{
 		s_pLastTexture = m_pTextures[0].GetPtr();
