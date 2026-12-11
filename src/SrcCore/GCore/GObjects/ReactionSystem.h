@@ -19,7 +19,7 @@ struct TTableRep_MomentumAttackReaction
 struct TReactionRule
 {
 	// The flag name is unrecorded.
-	enum { DAMAGE_SPECIFIED = 1 };
+	enum { DAMAGE_SPECIFIED = 1, DAMAGE_ATTACKER_SPECIFIED = 2, DAMAGE_TICKS_SPECIFIED = 4 };
 	unsigned int flagAttacker[2];
 	TBitField<128> flagMove;
 	unsigned int flagAttackRankFlags;
@@ -212,19 +212,19 @@ struct TSubtable
 
 
 
+inline void TReactionRule::SetDamage(int& setDamage) const
+{
+	if (fDamage & DAMAGE_SPECIFIED)
+		setDamage = damage;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
+inline void TReactionRule::SetDamageTicks(int& setDamageTicks) const
+{
+	if (fDamage & DAMAGE_TICKS_SPECIFIED)
+		setDamageTicks = damageTicks;
+	else if (fDamage & DAMAGE_SPECIFIED)
+		setDamageTicks = 0;
+}
 inline TReactionRule& TReactionRule::operator=(const TReactionRule& in) // FUNCTION: SHH 0x1070efb0
 {
 	flagAttacker[0] = in.flagAttacker[0];

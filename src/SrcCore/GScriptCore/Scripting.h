@@ -245,7 +245,7 @@ struct TBitField
 			equal &= (m_BitArray[i] == m_BitArray[i]);
 		return equal;
 	}
-	bool IsSet(const TBitField& category) const;
+	bool IsSet(const TBitField& category) const; bool IsSetAll(const TBitField& category) const;
 private:
 	unsigned int m_BitArray[(N + 31) / 32];
 };

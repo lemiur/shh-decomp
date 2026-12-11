@@ -156,11 +156,24 @@ void TReactionTable::InitAfterLoad() // FUNCTION: SHH 0x10704c80
 }
 
 
+#include "GAttackCollision.h"
+#include "ICharacter.h"
+#include "IPickup.h"
+#include "AI.h"
+#include "GameCharState.h"
+#include "GOTypes.h"
+#include "../../GScriptCore/ScriptCharacter.h"
+#include "../../../Slayer/Standard/StdMathPlane.h"
+#include <math.h>
 
 
 
 
 
+bool TReactionTable::Detect(const TAttackCollision& attackData, TReaction& dst, unsigned int& testHitLocation, const TBitField<96>& testCategory, const TBitField<96>* pAttackerCategory, TArray<TString>& dAttackerClass, const TArray<TString>& dDefenderClass, const TAttackInfo* attackInfo, const TGReactionConditionChecker& aCondChecker) // FUNCTION: SHH 0x10704d80
+{
+	int i;
+	int j;
 
 
 
@@ -168,61 +181,163 @@ void TReactionTable::InitAfterLoad() // FUNCTION: SHH 0x10704c80
 
 
 
+	unsigned int testAttacker[2] = { 0, 0x80000000 };
+	unsigned int testDefender[2] = { 0, 0x80000000 };
 
 
 
+	TArray<short> dStringIndex;
+	if (tableType == 0)
+	{
 
+		if (attackData.m_forceReactionName.Length())
+			dStringIndex.Add(Find_StringIndex(attackData.m_forceReactionName));
+		else
+		{
+			for (int iName = 0; iName < attackData.m_dReactionEntryNames.Length(); iName++)
 
+				dStringIndex.Add(Find_StringIndex(attackData.m_dReactionEntryNames[iName]));
+		}
+	}
 
 
 
+	if (tableType != 1)
+	{
+		for (i = 0; i < dDefenderClass.Length(); i++)
+		{
+			short index = Find_StringIndex(dDefenderClass[i]);
+			if (index)
+			{
+				for (j = 0; dtbl_classes[j]; j++)
+				{
+					if (dtbl_classes[j] == index)
+						break;
+				}
+				if (dtbl_classes[j])
+				{
+					int varIndex = j >> 5;
+					int varShift = j & 31;
+					testDefender[varIndex] |= (1 << varShift);
+				}
+			}
+		}
+	}
 
 
 
 
+	for (i = 0; i < dAttackerClass.Length(); i++)
+	{
+		short index = Find_StringIndex(dAttackerClass[i]);
+		if (index)
+		{
+			for (j = 0; dtbl_classes[j]; j++)
+			{
+				if (dtbl_classes[j] == index)
+					break;
+			}
+			if (dtbl_classes[j])
+			{
+				int varIndex = j >> 5;
+				int varShift = j & 31;
 
+				testAttacker[varIndex] |= (1 << varShift);
+			}
+		}
+	}
 
 
+	ICharacter* pAttacker = rtti_cast<ICharacter>(attackData.m_pAttacker);
+	ICharacter* pDefender = rtti_cast<ICharacter>(attackData.m_pDefender);
 
 
 
 
 
+	for (i = 0; i < m_reactionSubtables.Length(); i++)
+	{
 
 
 
 
 
 
+		TBitField<128> testMove;
+		TReactionSubtable* pTable = &m_reactionSubtables[i];
+		if (tableType == 0)
+		{
+			for (j = 0; pTable->dtbl_moveName[j]; j++)
+			{
+				for (int k = 0; k < dStringIndex.Length(); k++)
+				{
+					if (pTable->dtbl_moveName[j] == dStringIndex[k])
+					{
+						testMove.Set(j);
+						break;
+					}
+				}
+			}
 
 
+			if (testMove.IsZero())
+				continue;
+		}
 
+		ASSERTMSG(pTable->rule_count > 0, "There are no rules for this reaction subtable!");
 
 
+		TReactionRule* pRule = &m_reactionRules[pTable->rule_index];
 
 
 
+		for (int iRule = 0; iRule < pTable->rule_count; iRule++, pRule++)
+		{
 
+			if (tableType == 1)
+			{
 
+				int powerLevel = attackInfo ? attackInfo->powerLevel : 1;
+				unsigned int rankFlags = attackInfo ? attackInfo->rankFlags : 1;
 
 
+				if (pAttacker)
+					rankFlags |= pAttacker->m_setAttackRankFlags;
 
 
+				if (attackData.m_attackPowerLevel)
+					powerLevel = attackData.m_attackPowerLevel;
+				if (attackData.m_attackRankFlags)
+					rankFlags |= attackData.m_attackRankFlags;
 
 
 
 
 
+				ICharacter* pPowerAttacker = pAttacker;
+				if (!pPowerAttacker)
+				{
+					IPickup* pPickup = rtti_cast<IPickup>(attackData.m_pAttacker);
+					if (pPickup)
+						pPowerAttacker = pPickup->CharacterOwner();
+				}
 
 
+				pDefender->ModifyAttackerPowerLevel(pPowerAttacker, powerLevel);
 
 
+				powerLevel = MathRange(powerLevel, 1, 255);
+				unsigned int powerLevelBit = 1 << powerLevel;
 
 
 
 
+				if (!(pRule->flagAttackPowerLevel & powerLevelBit))
+					continue;
 
 
+				if (pRule->flagAttackRankFlags && !(pRule->flagAttackRankFlags & rankFlags))
+					continue;
 
 
 
@@ -231,63 +346,136 @@ void TReactionTable::InitAfterLoad() // FUNCTION: SHH 0x10704c80
 
 
 
+				if (!(pRule->flagAttacker[0] & testAttacker[0]) && !(pRule->flagAttacker[1] & testAttacker[1]))
+					continue;
+			}
+			else
+			{
+				if (tableType == 0 && !pRule->flagMove.IsSet(testMove))
+					continue;
 
 
 
+				if (!(pRule->flagDefender[0] & testDefender[0]) && !(pRule->flagDefender[1] & testDefender[1]))
+					continue;
 
 
 
 
+				if (!(pRule->flagAttacker[0] & testAttacker[0]) && !(pRule->flagAttacker[1] & testAttacker[1]))
+					continue;
+			}
 
 
 
+			if (!THitLocations::MatchTableFlags(testHitLocation, pRule->flagLocation))
+				continue;
 
+			if (!pRule->flagNotCategory.IsZero() && pRule->flagNotCategory.IsSet(testCategory))
+				continue;
+			if (!pRule->flagCategory.IsZero())
+			{
 
 
 
 
 
 
+				if (pRule->flagCategory.IsSet(_sqcat_AND))
+				{
 
+					TBitField<96> andCategories = pRule->flagCategory;
+					andCategories.Unset(_sqcat_AND);
 
 
 
 
+					if (!testCategory.IsSetAll(andCategories))
+						continue;
+				}
+				else if (!pRule->flagCategory.IsSet(testCategory))
+					continue;
+			}
 
 
 
 
+			if (!pRule->attackerNotCategory.IsZero() && pRule->attackerNotCategory.IsSet(*pAttackerCategory))
+				continue;
+			if (pAttackerCategory && !pRule->attackerCategory.IsZero())
+			{
 
 
 
 
 
+				if (pRule->attackerCategory.IsSet(_sqcat_AND))
+				{
 
+					TBitField<96> andCategories = pRule->attackerCategory;
+					andCategories.Unset(_sqcat_AND);
 
 
 
 
+					if (!pAttackerCategory->IsSetAll(andCategories))
+						continue;
+				}
+				else if (!pRule->attackerCategory.IsSet(*pAttackerCategory))
+					continue;
+			}
 
 
 
 
 
+			if (attackData.m_pAttackerCharacter && pDefender && pRule->maxRange != 0xffff)
+			{
 
 
+				float distance = (attackData.m_pAttackerCharacter->Mtx_GetPosition() - pDefender->Mtx_GetPosition()).Length();
+				if (distance < pRule->minRange || distance > pRule->maxRange)
+					continue;
+			}
 
+			if (attackData.m_pAttackerCharacter && pDefender && (pRule->attackerAngleMin != 65535.0f || pRule->attackerAngleMax != 65535.0f))
+			{
+				TVector toAttacker = (attackData.m_pAttackerCharacter->Mtx_GetPosition() - pDefender->Mtx_GetPosition()).Normal();
+				float cosAngle = pDefender->Mtx_GetWorld().rz ^ toAttacker;
+				TVector side = pDefender->Mtx_GetWorld().rz % toAttacker;
 
 
+				float angle = 0.0f;
+				if ((side ^ TVector(pDefender->GetAI()->GetOrientationPlane().n)) > 0.0f)
+					angle = acosf(MathRange(cosAngle, -1.0f, 1.0f)) * 57.29578f;
+				else
+					angle = -acosf(MathRange(cosAngle, -1.0f, 1.0f)) * 57.29578f;
 
+				if ((pRule->attackerAngleMin != 65535.0f && angle < pRule->attackerAngleMin) || (pRule->attackerAngleMax != 65535.0f && angle > pRule->attackerAngleMax))
+					continue;
+			}
 
 
 
 
 
+			if (pRule->flagConditions)
+			{
 
 
 
+				int oldDamage = dst.defender.damage;
+				pRule->SetDamage(dst.defender.damage);
 
+				ICharacter* pDefendingCharacter = attackData.m_pDefender;
+				if (attackInfo)
+				{
+					TImmunityEntry* pImmunity = pDefendingCharacter->Immunity_Check(attackInfo->powerLevel, attackInfo->rankFlags, pAttacker);
+					if (pImmunity)
+						dst.defender.damage = (int)(dst.defender.damage * pImmunity->m_immunityDamagePercent);
+				}
 
+				dst.defender.damage = (int)(dst.defender.damage * pDefendingCharacter->pState->pLocals->damageScale);
 
 
 
@@ -295,408 +483,220 @@ void TReactionTable::InitAfterLoad() // FUNCTION: SHH 0x10704c80
 
 
 
+				bool bConditionsMet = attackInfo ? aCondChecker.Check(attackInfo, pRule, testHitLocation) : FALSE;
 
+				dst.defender.damage = oldDamage;
+				if (!bConditionsMet)
+					continue;
+			}
+			if (dst.defender.damage < 0)
+			{
+				pRule->SetDamage(dst.defender.damage);
+				pRule->SetDamageTicks(dst.defender.damageTicks);
 
 
 
 
+				TGO::GetDetailedReaction().damage = (float)dst.defender.damage;
+				TGO::GetDetailedReaction().damage_table = this;
+			}
+			if (tableType != 1 && !pRule->flagCategory.IsSet(_sqcat_knockdown, _sqcat_knockedfacedown) && attackData.m_pDefender && attackData.m_pDefender->pState->IsCurCategory(_sqcat_knockdown, _sqcat_knockedfacedown))
+				continue;
 
 
 
 
 
+			if (dst.effect.IsEmpty() && pRule->tbl_effect)
+			{
+				dst.effect = TIDString(Get_String(pRule->tbl_effect));
 
+				TGO::GetDetailedReaction().effect = dst.effect;
+				TGO::GetDetailedReaction().effect_table = this;
+			}
 
 
 
+			if (dst.woundDamageType.IsEmpty() && pRule->tbl_woundDamageType)
+			{
+				dst.woundDamageType = TIDString(Get_String(pRule->tbl_woundDamageType));
 
+				TGO::GetDetailedReaction().woundDamageType = dst.woundDamageType;
+				TGO::GetDetailedReaction().effect_woundDamageType = this;
+			}
 
 
 
+			if (dst.strCharacterSkinDamageType.IsEmpty() && pRule->tbl_characterSkinDamageType)
+			{
+				dst.strCharacterSkinDamageType = Get_String(pRule->tbl_characterSkinDamageType);
 
+				TGO::GetDetailedReaction().strCharacterSkinDamageType = dst.strCharacterSkinDamageType;
+				TGO::GetDetailedReaction().characterSkinDamageType_table = this;
+			}
 
 
 
+			if (pRule->tbl_sound == 0xffff)
+			{
 
+				TGO::GetDetailedReaction().sound = "Cleared";
+				TGO::GetDetailedReaction().sound_table = this;
+				TGO::GetDetailedReaction().soundVolume = 0.0f;
 
+				dst.cueName.Empty();
+			}
+			else if (dst.cueName.IsEmpty() && pRule->tbl_sound && pRule->tbl_sound < dSound.Length())
+			{
+				dst.cueName = dSound[pRule->tbl_sound];
 
 
 
 
+				dst.soundVolume = pRule->tbl_soundVolume / 65535.0f;
+				dst.pitchVariation = pRule->tbl_pitchVariation;
+				dst.pitch = pRule->tbl_pitch;
 
 
 
 
+				TGO::GetDetailedReaction().sound = "Sound Played";
 
+				TGO::GetDetailedReaction().soundVolume = dst.soundVolume;
 
+				TGO::GetDetailedReaction().sound_table = this;
+			}
 
 
 
 
+			if (dst.defender.reaction.IsEmpty())
+			{
+				dst.defender.reaction = Get_String(pRule->tbl_reaction);
 
 
 
+				TGO::GetDetailedReaction().reaction = dst.defender.reaction;
+				TGO::GetDetailedReaction().reaction_table = this;
+			}
 
 
+			if (dst.defender.homing.nTicks == 0xff)
+			{
 
 
+				if (pRule->homing.nTicks != 0xff)
+				{
+					dst.defender.homing.nTicks = pRule->homing.nTicks;
+					TGO::GetDetailedReaction().homingTicks = dst.defender.homing.nTicks;
+					TGO::GetDetailedReaction().homingTicks_table = this;
+				}
 
+				if (pRule->homing.offset != 0xff)
+				{
+					dst.defender.homing.offset = pRule->homing.offset;
 
+					TGO::GetDetailedReaction().homingOffset = dst.defender.homing.offset * 360 / 256;
+					TGO::GetDetailedReaction().homingOffset_table = this;
+				}
+			}
+			if (pRule->momentumData.bSpecified)
+			{
 
 
 
+				dst.defender.momentumData.x = pRule->momentumData.x;
 
+				dst.defender.momentumData.y = pRule->momentumData.y;
 
+				dst.defender.momentumData.z = pRule->momentumData.z;
+				dst.defender.momentumData.bSpecified = pRule->momentumData.bSpecified;
 
 
 
 
+				TGO::GetDetailedReaction().momentumVector.Set(pRule->momentumData.x, pRule->momentumData.y, pRule->momentumData.z);
 
+				TGO::GetDetailedReaction().momentum_table = this;
+			}
+			if (pRule->fTimings & 2)
+			{
 
 
 
 
+				dst.defender.timingLengthMod = pRule->timingLengthMod;
 
+				TGO::GetDetailedReaction().lengthMod = dst.defender.timingLengthMod;
 
+				TGO::GetDetailedReaction().lengthMod_table = this;
+			}
 
 
 
 
+			if (pRule->fTimings & 2)
+			{
+				dst.defender.timingLengthMod2 = pRule->timingLengthMod2;
 
+				TGO::GetDetailedReaction().lengthModBlock = dst.defender.timingLengthMod2;
+				TGO::GetDetailedReaction().lengthModBlock_table = this;
+			}
 
+			if (pRule->tween != LONG_UNSET)
+			{
+				dst.defender.tween = pRule->tween;
+				TGO::GetDetailedReaction().tween = dst.defender.tween;
+				TGO::GetDetailedReaction().tween_table = this;
+			}
+			if (pRule->skip != LONG_UNSET)
+			{
+				dst.defender.skip = pRule->skip;
+				TGO::GetDetailedReaction().skip = dst.defender.skip;
+				TGO::GetDetailedReaction().skip_table = this;
+			}
+			dst.defender.blendWeight = pRule->blendWeight;
+			dst.attacker.blendWeight = pRule->blendWeightAttacker;
+			if (dst.attacker.reaction.IsEmpty())
+			{
+				dst.attacker.reaction = Get_String(pRule->tbl_reactionAttacker);
+				TGO::GetDetailedReaction().reactionAttacker = dst.attacker.reaction;
+				TGO::GetDetailedReaction().reactionAttacker_table = this;
+			}
 
+			if (dst.attacker.damage < 0 && (pRule->fDamage & 2))
+			{
+				dst.attacker.damage = pRule->damageAttacker;
+				TGO::GetDetailedReaction().damageAttacker = dst.attacker.damage;
+				TGO::GetDetailedReaction().damageAttacker_table = this;
+			}
 
+			if (pRule->tweenAttacker != LONG_UNSET && dst.attacker.tween < 0)
+			{
+				dst.attacker.tween = pRule->tweenAttacker;
+				TGO::GetDetailedReaction().tweenAttacker = dst.attacker.tween;
+				TGO::GetDetailedReaction().tweenAttacker_table = this;
+			}
 
+			if (pRule->skipAttacker != LONG_UNSET && dst.attacker.skip < 0)
+			{
+				dst.attacker.skip = pRule->skipAttacker;
+				TGO::GetDetailedReaction().skipAttacker = dst.attacker.skip;
+				TGO::GetDetailedReaction().skipAttacker_table = this;
+			}
 
 
 
 
 
 
+			return true;
+		}
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return false;
+}
 
 short TReactionTable::Find_StringIndex(const TString& compare) const // FUNCTION: SHH 0x10706ef0
 {
