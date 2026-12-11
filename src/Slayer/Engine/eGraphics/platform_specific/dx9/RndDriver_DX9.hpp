@@ -527,4 +527,81 @@ inline void TRndDriver::SetVertexSamplerState(unsigned int samplerStage, TRndSam
 	SetSamplerState(samplerStage | VERTEX_TEXTURE_STAGE, samplerState, stateVal);
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline unsigned int TRndDriver::GetNewQueryIndex() // FUNCTION: SHH 0x1113f4f0
+{
+	unsigned short queryIndex = TRndPlatformDriver::m_queryIndex;
+
+
+	ASSERTMSG(queryIndex < RND_MAX_QUERIES, "Out of queries!");
+	TRndPlatformDriver::m_queryIndex++;
+	return queryIndex;
+}
+
 #endif

@@ -204,7 +204,7 @@ void TCamComAim::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10ce
 
 
 
-// STUB: SHH 0x10cef270 ?ModifyCameraData@TCamComAim@@UAEXAAUTCamData@@AAUTControlInput@@_N@Z // The first world-matrix transform chooses a different register order.
+// FUNCTION: SHH 0x10cef270 ?ModifyCameraData@TCamComAim@@UAEXAAUTCamData@@AAUTControlInput@@_N@Z // MATCH-PENDING: R17, two code-free statements (line 237, after the rotation block) at X360 _d lines 240-244 (no code there; owner ruling 2026-12-11)
 void TCamComAim::ModifyCameraData(TCamData& modified, TControlInput& input, bool firstTime)
 {
 
@@ -234,7 +234,7 @@ void TCamComAim::ModifyCameraData(TCamData& modified, TControlInput& input, bool
 		newPlayerMat.ry = newPlayerMat.rz % newPlayerMat.rx;
 		pPlayer->Mtx_SetWorld(newPlayerMat, true);
 		TRnd3DPrim::CoordinateSystem(newPlayerMat, TVector(20.0f, 20.0f, 20.0f), TVector(0.0f, 0.0f, 0.0f), 1.0f, false, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), TRGBA(1.0f, 0.0f, 1.0f, 0.0f), TRGBA(1.0f, 0.0f, 0.0f, 1.0f), -1);
-	}
+	} if (0) {} if (0) {}
 	const TMatrix4& playerMatrix = pPlayer->Mtx_GetWorld();
 	TMatrix4 offsetMatrix;
 	m_interp.GetMat(offsetMatrix);

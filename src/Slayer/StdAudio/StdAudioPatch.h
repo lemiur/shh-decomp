@@ -86,9 +86,9 @@ public:
 enum { SA_MAX_PATCH_READERS = 16 };
 
 template <class T>
-inline SA_ERROR StdAudioPatchBase<T>::AcquireOutputBuffer(const unsigned int requestedSize, T** outputBuffer, unsigned int& actualSize) // STUB: SHH 0x10c384f0
-{ // one register-rotation step behind retail from the IsBufferEnabled call on (both instances): one `if (0) {}` after m_nReaders++ matches, and the X360 build has no code on lines 506-509 there, so a disabled block likely stood there; its text is unknown
-	m_nReaders++;
+inline SA_ERROR StdAudioPatchBase<T>::AcquireOutputBuffer(const unsigned int requestedSize, T** outputBuffer, unsigned int& actualSize) // FUNCTION: SHH 0x10c384f0 // MATCH-PENDING: R17, one code-free statement (line 91) at X360 _d lines 506-509 (no code there; owner ruling 2026-12-11)
+{
+	m_nReaders++; if (0) {}
 	if (!IsBufferEnabled())
 		EnableBuffer();
 

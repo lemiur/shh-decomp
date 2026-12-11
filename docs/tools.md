@@ -162,6 +162,10 @@ when a `--flags` or `--variant` value starts with a drive path. Set `MSYS_NO_PAT
    filter and handler labels inside the function. An EH funclet's reference to uninitialised storage can use
    the parent function's operands to verify the address. A visited set tracks object addresses through cycles. One
    traversal can check up to 32 levels, 4,096 objects and 1 MiB of content.
+   A pointer in initialised data to a static in uninitialised storage (`.data` to `.bss`, owner ruling 2026-12-11)
+   has no bytes to compare. It passes only when the object's functions that the map names in the compared
+   function's object, whose bytes equal retail's outside relocations and that address the same symbol, place it
+   where the pointer does: at least one, all agreeing, at the pointer's own offset.
 
 **Anonymous namespaces.** `match`, `gate`, `sweep`, `report` and `vtables` try exact decorated names first.
 When VC8 emits a different `?A0x<hex>@` namespace tag, lookup may ignore the tag's hex digits. Every other
@@ -174,6 +178,12 @@ function or content-checked object must be one of ours.
 Direct references to unmapped ordinary code or uninitialised storage still count as unverified. For compatibility,
 a direct reference to a differently named pooled string can still pass on the old 16-byte prefix check and is
 counted as unverified. A string reached through an object must resolve by name or agree over its full extent.
+
+**Build stamps.** `config/stamp-masks.tsv` lists, by VA and decorated name, the functions whose `__DATE__` and
+`__TIME__` referents compare by shape (owner ruling 2026-12-11). In a listed function, a direct reference to a string
+literal whose bytes differ from retail's passes when retail's is a pooled string the map lists, of the same length,
+and both are `Mmm dd yyyy` or both `hh:mm:ss`; it counts as unverified. A row whose name is not the map's at its VA
+stops the tool.
 
 ## gate
 

@@ -5,7 +5,7 @@
 #include <d3d9.h>
 #include "../../../Standard/StdMem_Track.h"
 #include <new>
-
+// include: c:\slayer\pc\slayer\engine\egraphics
 struct TRndSortNode
 {
 	TRndRenderable* m_pRenderable;
@@ -136,9 +136,9 @@ struct TRndConcatenatedGeometry : public TRndGeometry
 };
 
 
+static TRndSMData s_globalVisibility; // GLOBAL: SHH 0x11e57cb0
 
-
-void TRndSortNodeCategorized::Init(TRndMaterial* pMaterial) // FUNCTION: SHH 0x1113e780
+inline void TRndSortNodeCategorized::Init(TRndMaterial* pMaterial) // FUNCTION: SHH 0x1113e780
 {
 	TRndSceneLink* pLink = static_cast<TRndSceneLink*>(TRndStackPool::Alloc(sizeof(TRndSceneLink), RND_MEM_ALIGN_16));
 	pLink->m_pData = pMaterial;
@@ -525,101 +525,101 @@ void TRndSortingAgent::SortTransparencies() // FUNCTION: SHH 0x11139840
 }
 
 
-void TRndSortingAgent::SortOpaques() // STUB: SHH 0x11139c20 // Retail reads m_sortFlags with a register thread index (xor ecx,ecx; [edx+ecx*2+0xa], as in GetRenderPassIndex) where this build folds it; frame 0x64 vs 0x6c.
+void TRndSortingAgent::SortOpaques() // FUNCTION: SHH 0x11139c20
 {
 	if (m_executionHintFlags & 8)
 	{
-		TRndLightBatchMeshAssociation* pBatch = m_pLightBatches;
-		while (pBatch)
+		TRndLightBatchMeshAssociation* pLightBatch = m_pLightBatches;
+		while (pLightBatch)
 		{
-			TRndLightBatchMeshAssociation::TRndRenderableBatchPass* pPass = pBatch->m_pRenderableList;
-			while (pPass)
+			TRndLightBatchMeshAssociation::TRndRenderableBatchPass* pRenderableList = pLightBatch->m_pRenderableList;
+			while (pRenderableList)
 			{
-				TRndSceneList* pRenderList = pPass->m_pRenderList;
-				TRndLightBatchMeshAssociation::TRndMaterialRenderablePair* pPair = pPass->m_pRenderables;
-				if (pPair)
+				TRndSceneList* pRenderList = pRenderableList->m_pRenderList;
+				TRndLightBatchMeshAssociation::TRndMaterialRenderablePair* pMatRendPair = pRenderableList->m_pRenderables;
+				if (pMatRendPair)
 				{
-					pRenderList->m_renderableList.CreateAndAddLink(pBatch, RND_SCENELINK_LIGHT_BATCH);
-					while (pPair)
+					pRenderList->m_renderableList.CreateAndAddLink(pLightBatch, RND_SCENELINK_LIGHT_BATCH);
+					while (pMatRendPair)
 					{
-						TRndMaterial* pMaterial = pPair->m_pMaterial;
-						TRndRenderable* pRenderable = pPair->m_pRenderable;
-						TRndSortNodeCategorized* pNode = pMaterial->m_pSortNode;
-						if (!pNode)
+						TRndMaterial* pMaterial = pMatRendPair->m_pMaterial;
+						TRndRenderable* pRenderable = pMatRendPair->m_pRenderable;
+						TRndSortNodeCategorized* pSortGroup = pMaterial->m_pSortNode;
+						if (!pSortGroup)
 						{
-							TRndSortNodeShader* pShader = &s_shaderGroups[pMaterial->m_type];
+							TRndSortNodeShader& shaderGroup = s_shaderGroups[pMaterial->m_type];
 							pMaterial->m_pSortNode = static_cast<TRndSortNodeCategorized*>(TRndStackPool::Alloc(sizeof(TRndSortNodeCategorized), RND_MEM_ALIGN_16));
-							pNode = pMaterial->m_pSortNode;
-							pNode->Init(pMaterial);
-							*pShader->m_ppNode = pNode;
-							pShader->m_ppNode = &pNode->m_pNext;
+							pSortGroup = pMaterial->m_pSortNode;
+							pSortGroup->Init(pMaterial);
+							*shaderGroup.m_ppNode = pSortGroup;
+							shaderGroup.m_ppNode = &pSortGroup->m_pNext;
 						}
-						TRndSceneLink* pLink = static_cast<TRndSceneLink*>(TRndStackPool::Alloc(sizeof(TRndSceneLink), RND_MEM_ALIGN_16));
-						pLink->m_pData = pRenderable;
-						pLink->m_pNext = 0;
-						pLink->m_type = RND_SCENELINK_RENDERABLE;
-						pNode->m_sortGroups[pRenderable->m_sortFlags & 3].AddLink(pLink);
-						pPair = pPair->m_pNext;
+						TRndSceneLink* pRenderableNode = static_cast<TRndSceneLink*>(TRndStackPool::Alloc(sizeof(TRndSceneLink), RND_MEM_ALIGN_16));
+						pRenderableNode->m_pData = pRenderable;
+						pRenderableNode->m_pNext = 0;
+						pRenderableNode->m_type = RND_SCENELINK_RENDERABLE;
+						pSortGroup->m_sortGroups[pRenderable->m_sortFlags[0] & 3].AddLink(pRenderableNode);
+						pMatRendPair = pMatRendPair->m_pNext;
 					}
 
 					TRndSortNodeShader* pShaderGroup = s_shaderGroups;
 					unsigned int numShaderGroups = RND_MATERIAL_NUMTYPES;
-					TRndSceneLinkManager& renderableList = pRenderList->m_renderableList;
+					TRndSceneLinkManager& renderLink = pRenderList->m_renderableList;
 					while (numShaderGroups--)
 					{
-						TRndSortNodeCategorized* pSortNode = pShaderGroup->m_pNode;
-						while (pSortNode)
+						TRndSortNodeCategorized* pGrouped = pShaderGroup->m_pNode;
+						while (pGrouped)
 						{
-							TRndSceneLinkManager* pSortGroup = pSortNode->m_sortGroups;
-							TRndMaterial* pSortMaterial = static_cast<TRndMaterial*>(pSortNode->m_pMaterial->m_pData);
-							unsigned int numSortGroups = RND_NUM_RENDERPASSES;
-							pSortMaterial->m_pSortNode = 0;
-							renderableList.AddLink(pSortNode->m_pMaterial);
-							while (numSortGroups--)
+							TRndSceneLinkManager* pGroup = pGrouped->m_sortGroups;
+							TRndMaterial* pMaterial = static_cast<TRndMaterial*>(pGrouped->m_pMaterial->m_pData);
+							unsigned int cnt = RND_NUM_RENDERPASSES;
+							pMaterial->m_pSortNode = 0;
+							renderLink.AddLink(pGrouped->m_pMaterial);
+							while (cnt--)
 							{
-								renderableList.AppendList(*pSortGroup);
-								++pSortGroup;
+								renderLink.AppendList(*pGroup);
+								++pGroup;
 							}
-							pSortNode = pSortNode->m_pNext;
+							pGrouped = pGrouped->m_pNext;
 						}
 						pShaderGroup->Clear();
 						++pShaderGroup;
 					}
 				}
-				pPass->ClearRenderablesList();
-				pPass = pPass->m_pNext;
+				pRenderableList->ClearRenderablesList();
+				pRenderableList = pRenderableList->m_pNext;
 			}
-			pBatch = pBatch->m_pNext;
+			pLightBatch = pLightBatch->m_pNext;
 		}
 	}
 	else
 	{
-		TRndLightBatchMeshAssociation* pBatch = m_pLightBatches;
-		while (pBatch)
+		TRndLightBatchMeshAssociation* pLightBatch = m_pLightBatches;
+		while (pLightBatch)
 		{
-			TRndLightBatchMeshAssociation::TRndRenderableBatchPass* pPass = pBatch->m_pRenderableList;
-			while (pPass)
+			TRndLightBatchMeshAssociation::TRndRenderableBatchPass* pRenderableList = pLightBatch->m_pRenderableList;
+			while (pRenderableList)
 			{
-				TRndSceneList* pRenderList = pPass->m_pRenderList;
-				TRndLightBatchMeshAssociation::TRndMaterialRenderablePair* pPair = pPass->m_pRenderables;
+				TRndSceneList* pRenderList = pRenderableList->m_pRenderList;
+				TRndLightBatchMeshAssociation::TRndMaterialRenderablePair* pMatRendPair = pRenderableList->m_pRenderables;
 				TRndMaterial* pLastMaterial = 0;
-				if (pPair)
-					pRenderList->m_renderableList.CreateAndAddLink(pBatch, RND_SCENELINK_LIGHT_BATCH);
-				while (pPair)
+				if (pMatRendPair)
+					pRenderList->m_renderableList.CreateAndAddLink(pLightBatch, RND_SCENELINK_LIGHT_BATCH);
+				while (pMatRendPair)
 				{
-					TRndMaterial* pMaterial = pPair->m_pMaterial;
+					TRndMaterial* pMaterial = pMatRendPair->m_pMaterial;
 					if (pMaterial != pLastMaterial)
 					{
 						pLastMaterial = pMaterial;
 						pRenderList->m_renderableList.CreateAndAddLink(pMaterial, RND_SCENELINK_MATERIAL);
 					}
-					pRenderList->AddRenderable(pPair->m_pRenderable, 1);
-					pPair = pPair->m_pNext;
+					pRenderList->AddRenderable(pMatRendPair->m_pRenderable, 1);
+					pMatRendPair = pMatRendPair->m_pNext;
 				}
-				pPass->ClearRenderablesList();
-				pPass = pPass->m_pNext;
+				pRenderableList->ClearRenderablesList();
+				pRenderableList = pRenderableList->m_pNext;
 			}
-			pBatch = pBatch->m_pNext;
+			pLightBatch = pLightBatch->m_pNext;
 		}
 	}
 
@@ -1481,7 +1481,7 @@ void TRndSortingAgent::AssignLightBatch(TRndStaticRenderable* pRenderable) // FU
 }
 
 
-TRndLight* TRndSortingAgent::CalculateModelLightValidity(TRndDynamicRenderable* pParent, TRndLight* pValidLight, TRndLight* pDefaultCurrentLight, unsigned int lightExclusionFlags, const TRndSMData& zeroMask, float& sunStrength, unsigned int& shadowCasterExclusion) // FUNCTION: SHH 0x1113f5e0
+inline TRndLight* TRndSortingAgent::CalculateModelLightValidity(TRndDynamicRenderable* pParent, TRndLight* pValidLight, TRndLight* pDefaultCurrentLight, unsigned int lightExclusionFlags, const TRndSMData& zeroMask, float& sunStrength, unsigned int& shadowCasterExclusion) // FUNCTION: SHH 0x1113f5e0
 {
 	const TRndSMData* pLightReceiverExclusionFlags = pParent->GetLightReceiverExclusionFlags();
 	const TRndSMData* pShadowCasterExclusionFlags = pParent->GetShadowCasterExclusionFlags();
@@ -1529,29 +1529,27 @@ TRndLight* TRndSortingAgent::CalculateModelLightValidity(TRndDynamicRenderable* 
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void TRndSortingAgent::Execute() // STUB: SHH 0x1113c220 // Conditional render dispatch requires the shared DX9 query allocator.
+struct TRndOcclusionGeometry
 {
+	unsigned int m_id;
+	TRndImmGeometry* m_pGeometry;
+	TRndSceneLink* m_pFirstMesh;
+};
 
+#include "RndSector.h"
+#include "platform_specific\dx9\RndDriver_DX9.hpp"
+#include "../system/RndDisplayManager.h"
 
 
 
 
+void TRndSortingAgent::Execute() // FUNCTION: SHH 0x1113c220
+{
+	ClearOutputLists();
 
 
+	if (TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_DISABLEOPAQUES)) m_executionHintFlags |= 0x80;
+	if (TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_DISABLETRANSPARENCIES)) m_executionHintFlags |= 0x140;
 
 
 
@@ -1562,53 +1560,164 @@ void TRndSortingAgent::Execute() // STUB: SHH 0x1113c220 // Conditional render d
 
 
 
+	TRndCameraBase* pCamera = TRndCameraState::GetCurrentBase();
+	TRndSortNode* pFadeNode = s_pFadeNode;
+	const TMatrix4& camMtx = pCamera->GetViewMatrix();
+	unsigned int defaultOpaqueListOffset = (m_executionHintFlags & 0x8004) ? RND_SORTLIST_CONCATENATED_ZPREPASS : RND_SORTLIST_OPAQUE;
+	unsigned int defaultTranslucentListOffset = (m_executionHintFlags & RND_EXEC_ZPREPASS) != 0;
+	TRndSMData camIDMask(0);
+	TRndSMData eyeMask(0);
+	TRndSMData zeroMask(0);
+	unsigned char currentLightID = 0;
+	unsigned int conditionalGeometryCount = 0;
+	unsigned short currentConditionalID;
+	TRndOcclusionGeometry* pConditionalGeometryBase = static_cast<TRndOcclusionGeometry*>(TRndStackPool::Alloc(sizeof(TRndOcclusionGeometry) * 255, RND_MEM_ALIGN_16));
+	TRndOcclusionGeometry* pConditionalGeometry = pConditionalGeometryBase;
+	unsigned int lightExclusionFlags = 0;
+	unsigned short projectorConditionalID = 0;
 
 
 
+	camIDMask.SetBit(pCamera->GetID());
+	eyeMask.SetBit(127);
 
+	s_pCurrentSortBand = s_sortingBands;
+	s_pCurrentDepthNode = s_pNode;
+	s_numFadeNodes = 0;
+	s_defaultLightingFlags = 0;
 
+	if (m_executionHintFlags & (RND_EXEC_SORT_DYNAMIC | RND_EXEC_FADING))
+	{
+		m_pLightBatchNoLights = static_cast<TRndLightBatchMeshAssociation*>(TRndStackPool::Alloc(sizeof(TRndLightBatchMeshAssociation), RND_MEM_ALIGN_8));
+		m_pLightBatchNoLights->Init();
+		m_pCurrentLightBatch = m_pLightBatchNoLights;
 
 
+		m_pLightBatches = m_pLightBatchNoLights;
+		m_ppLightBatches = &m_pLightBatches->m_pNext;
+	}
+	else
+	{
+		m_pLightBatchNoLights = 0;
+		m_pCurrentLightBatch = 0;
+		m_pLightBatches = 0;
+		m_ppLightBatches = 0;
+	}
+	m_lightCameraFlags = 0;
+	m_allowableLOD = 0xffffffff;
 
+	if (!pCamera->IsLight())
+		camIDMask |= eyeMask;
 
 
+	if (m_executionHintFlags & 0x10000)
+		s_globalVisibility = 0;
+	else
+		s_globalVisibility = camIDMask;
 
 
+	if (m_pCurrentLight)
+	{
+		if (!(m_pCurrentLight->m_flags & RND_LIGHT_FLAG_EXCLUSIVE))
+		{
 
+			if (m_pCurrentLight->m_flags & RND_LIGHT_FLAG_AFFECTSSTATIC) s_defaultLightingFlags |= 0x10000;
+			if (m_pCurrentLight->m_flags & RND_LIGHT_FLAG_AFFECTSPROPS) s_defaultLightingFlags |= 0x8000;
+			if (m_pCurrentLight->m_flags & RND_LIGHT_FLAG_AFFECTSCHARACTERS) s_defaultLightingFlags |= 0x4000;
+			if (m_pCurrentLight->m_flags & RND_LIGHT_FLAG_AFFECTS_PARTICLES) s_defaultLightingFlags |= 0x40000000;
+		}
 
+		if (m_pCurrentLight->m_technique == RND_LIGHT_TECHNIQUE_PROJECTOR)
+		{
+			currentLightID = static_cast<TRndProjectorLight*>(m_pCurrentLight)->GetID();
+			lightExclusionFlags |= 0x40000;
 
 
 
+			if ((m_pCurrentLight->m_flags & RND_LIGHT_FLAG_LIGHTMAPPED) && !(m_pCurrentLight->m_flags & (RND_LIGHT_FLAG_SHADOWMAP_CONTAINS_STATIC | RND_LIGHT_FLAG_SHADOWMAP_CONTAINS_DYNAMIC | RND_LIGHT_FLAG_STENCIL_CONTAINS_DYNAMIC)))
+				s_defaultLightingFlags &= ~0x10000;
 
 
+			if (m_executionHintFlags & RND_EXEC_CONDITIONAL_CULL)
+			{
+				TRndProjectorLight* pProjector = static_cast<TRndProjectorLight*>(m_pCurrentLight);
 
+				projectorConditionalID = pProjector->m_occlusionQueryId;
 
+				if (projectorConditionalID)
 
 
 
+					GetOutputList(defaultOpaqueListOffset, 0)->AddConditionalNode(projectorConditionalID, false, true, 0);
+			}
 
+		}
+		else
+		{
+			currentLightID = static_cast<TRndPixelLight*>(m_pCurrentLight)->GetID();
+			lightExclusionFlags |= 0x80000;
 
 
+			if (m_pCurrentLight->m_flags & RND_LIGHT_FLAG_LIGHTMAPPED)
+				s_defaultLightingFlags &= ~0x10000;
+		}
+	}
 
 
+	unsigned int renderableExclusionFlags = 0x800000;
 
+	if (m_executionHintFlags & 0x800) renderableExclusionFlags |= 0x10000;
+	if (m_executionHintFlags & 0x1000) renderableExclusionFlags |= 0x28000;
+	if (m_executionHintFlags & 0x2000) renderableExclusionFlags |= 0x4000;
+	if (m_executionHintFlags & 0x400) renderableExclusionFlags |= 0x40000000;
+	if (m_executionHintFlags & 0x80000) renderableExclusionFlags &= ~0x800000;
 
+	m_alphaTestedZPrePassList.Clear();
+	m_concatenationData.Clean();
 
 
+	for (unsigned int listIdx = 0; listIdx < m_numInputLists; ++listIdx)
+	{
+		TRndSceneList* pList = m_pInputLists[listIdx];
 
+		if (pList)
+		{
+			unsigned int renderListOpaqueOffset;
+			unsigned int renderListTranslucentOffset;
 
 
+			if (listIdx == RND_SORTINPUTLIST_SKYBOX)
+			{
 
+				renderListOpaqueOffset = RND_SORTLIST_SKYBOX_OPAQUE;
+				renderListTranslucentOffset = RND_SORTLIST_SKYBOX_OPAQUE + ((m_executionHintFlags & RND_EXEC_ZPREPASS) != 0);
+			}
+			else
+			{
 
+				renderListOpaqueOffset = defaultOpaqueListOffset;
+				renderListTranslucentOffset = defaultTranslucentListOffset;
+			}
 
 
+			bool bConditionalOpen = false;
+			TRndSceneLink* runner = pList->m_renderableList.GetHead();
+			float sunStrength = 0.0f;
+			unsigned int shadowCasterExclusion = 0;
+			TRndDynamicRenderable* pLastDynamicParent = 0;
+			TRndLight* pCurrentLight = 0;
+			bool bProcessIndividualMeshes = true;
 
 
 
+			if (m_pCurrentLight)
 
 
+				m_lightCameraFlags.SetBit(currentLightID);
 
 
+			while (runner)
+			{
 
 
 
@@ -1619,48 +1728,131 @@ void TRndSortingAgent::Execute() // STUB: SHH 0x1113c220 // Conditional render d
 
 
 
+				TRndStaticRenderable* pRenderable = static_cast<TRndStaticRenderable*>(runner->m_pData);
 
 
 
 
 
 
+				if (pRenderable->m_stateFlags & renderableExclusionFlags)
+				{
+					runner = runner->m_pNext;
+					continue;
+				}
 
+				TRndSMData visFlags = pRenderable->GetSceneManagementFlags();
 
+				visFlags |= s_globalVisibility;
 
+				unsigned int visibleToEye = visFlags & eyeMask;
 
 
+				if ((m_executionHintFlags & 0x4000) && !visibleToEye)
+				{
 
+					pRenderable->m_smFlags &= camIDMask;
+					runner = runner->m_pNext;
+					continue;
+				}
 
 
+				if (pRenderable->IsGroupedRender())
+				{
+					runner = runner->m_pNext;
+					continue;
+				}
 
+				TRndDynamicRenderable* pTransformParent = const_cast<TRndDynamicRenderable*>(pRenderable->GetTransformParent());
+				TRndRenderableType renderableType = pRenderable->GetRenderableType();
+				unsigned int transformParentStateFlags = pTransformParent->m_stateFlags.Flags();
+				unsigned int renderableStateFlags = pRenderable->m_stateFlags.Flags();
 
 
+				unsigned int sortingHint = m_executionHintFlags;
+				TRndSceneList* pRenderListOpaque;
+				TRndSceneList* pRenderListTranslucent;
 
+				if (!(transformParentStateFlags & 1) && !(renderableStateFlags & 1))
+				{
+					ERndRenderPass passIndex = RND_RENDERPASS_DEFAULT;
 
+					if (pTransformParent && (m_executionHintFlags & 0x20000))
+						passIndex = pTransformParent->GetRenderPassIndex();
 
+					pRenderListOpaque = GetOutputList(renderListOpaqueOffset, passIndex);
+					pRenderListTranslucent = GetOutputList(renderListTranslucentOffset, passIndex);
 
+				}
 
 
+				else if (!(m_executionHintFlags & 0x40))
+				{
+					ERndRenderPass passIndex = RND_RENDERPASS_DEFAULT;
 
+					if (m_executionHintFlags & 0x20000)
+						passIndex = RND_RENDERPASS_POSTPARTICLES;
 
+					pRenderListOpaque = GetOutputList(RND_SORTLIST_FADING_OPAQUE, passIndex);
+					pRenderListTranslucent = GetOutputList(RND_SORTLIST_FADING_TRANSPARENT, passIndex);
 
 
 
+					sortingHint &= ~0x100406;
+				}
+				else
+				{
+					runner = runner->m_pNext;
+					continue;
+				}
 
 
+				if ((m_executionHintFlags & RND_EXEC_SORT_DYNAMIC) && renderableType != RND_RENDERABLE_PARTICLEGROUP)
 
+					AssignLightBatch(pRenderable);
 
 
 
+				if (pRenderable->IsStatic() || pTransformParent != pLastDynamicParent)
+				{
+					pLastDynamicParent = pTransformParent;
 
+					s_activeLightReceiverFlag = 0;
+					shadowCasterExclusion = 0;
+					sunStrength = 1.0f;
+					pCurrentLight = 0;
+					m_pCurrentProjectorShaderConstants = 0;
 
 
+					if (m_pCurrentLight &&
 
+						visibleToEye)
+					{
 
+						if (!(m_exclusionFlags & m_lightCameraFlags))
+						{
+							pCurrentLight = m_pCurrentLight;
+							s_activeLightReceiverFlag = s_defaultLightingFlags;
+						}
 
+						if (!pRenderable->IsStatic())
+							pCurrentLight = CalculateModelLightValidity(pTransformParent, m_pCurrentLight, pCurrentLight, lightExclusionFlags, zeroMask, sunStrength, shadowCasterExclusion);
 
+						if (pCurrentLight && pCurrentLight->m_technique == RND_LIGHT_TECHNIQUE_PROJECTOR)
+							m_pCurrentProjectorShaderConstants = static_cast<TRndProjectorLight*>(pCurrentLight)->GetShaderConstants(pRenderable->IsStatic(), sunStrength);
+					}
 
+					bProcessIndividualMeshes = true;
+					if (!pTransformParent->IsStatic())
+					{
+						TRndBoneData* pBoneData = pTransformParent->m_pBoneData;
+						if (pBoneData && pBoneData->m_numBoneGroups)
+						{
+							ProcessSkinnedModel(static_cast<TRndModel*>(pTransformParent), pRenderListOpaque, pRenderListTranslucent, pCurrentLight, camMtx, shadowCasterExclusion, sunStrength, sortingHint);
+							bProcessIndividualMeshes = false;
+						}
+					}
+				}
 
 
 
@@ -1668,386 +1860,194 @@ void TRndSortingAgent::Execute() // STUB: SHH 0x1113c220 // Conditional render d
 
 
 
+				switch (renderableType)
+				{
+					case RND_RENDERABLE_MESH:
+					{
+						TRndMeshStatic* pMesh = static_cast<TRndMeshStatic*>(pRenderable);
+						TRndSector* pParentSector = pMesh->m_pRootSector;
 
 
 
+						bool bDrawMesh = bProcessIndividualMeshes;
 
 
+						if (pParentSector)
+						{
 
+							if (!(pParentSector->m_smFlags & 0x20))
+							{
 
 
+								if ((pParentSector->m_type == RND_SECTOR_INDOORIMPOSTOR || pParentSector->m_type == RND_SECTOR_OUTDOORIMPOSTOR) && !visibleToEye)
+									bDrawMesh = false;
+							}
+							else
+								bDrawMesh = false;
+						}
 
 
+						if (bDrawMesh)
+						{
+							if ((m_executionHintFlags & RND_EXEC_CONDITIONAL_CULL) && pParentSector)
+							{
 
 
 
 
 
 
+								if ((pParentSector->m_conditionalRenderID == 0xff || pParentSector->m_conditionalRenderID == 0xfe) && bConditionalOpen)
+								{
 
+									SortOpaques();
 
+									pRenderListOpaque->AddConditionalNode(currentConditionalID, false, false, 0);
 
+									bConditionalOpen = false;
+								}
 
 
 
+								if (pParentSector->m_conditionalRenderID == 0xfe && conditionalGeometryCount < 0xfe)
+								{
 
+									currentConditionalID = TRndDriver::GetNewQueryIndex();
 
 
+									pParentSector->m_conditionalRenderID = currentConditionalID;
 
 
+									pRenderListOpaque->AddConditionalNode(currentConditionalID, false, true, 0);
 
 
+									TRndImmGeometry* pOccusionGeom = pParentSector->m_pPortalGeometry;
 
 
+									if (!(pParentSector->m_smFlags & 0x1000) && pParentSector->m_pHullGeometry)
+										pOccusionGeom = pParentSector->m_pHullGeometry;
 
+									pConditionalGeometry->m_pFirstMesh = runner;
+									pConditionalGeometry->m_pGeometry = pOccusionGeom;
+									pConditionalGeometry->m_id = currentConditionalID;
+									pConditionalGeometry++;
 
+									bConditionalOpen = true;
+								}
+							}
 
 
 
+							ProcessMesh(pMesh, pRenderListOpaque, pRenderListTranslucent, pCurrentLight, camMtx, sortingHint, shadowCasterExclusion);
+						}
 
+						break;
+					}
 
+					case RND_RENDERABLE_PARTICLEGROUP:
 
 
 
 
 
 
+						ProcessParticleGroup(pRenderable, pRenderListOpaque, pRenderListTranslucent, m_pCurrentLight, camMtx, camIDMask, eyeMask, sortingHint);
 
+						break;
 
+					case RND_RENDERABLE_IMMBATCH:
+						if (!(sortingHint & 0x200))
 
 
+							ProcessIMMMesh(pRenderable, pRenderListOpaque, pRenderListTranslucent, pCurrentLight, camMtx, sortingHint);
 
 
+						break;
 
+					case RND_RENDERABLE_INSTANCEDIMMBATCH:
+						if (!(sortingHint & 0x200))
 
 
+							ProcessIMMInstanceMesh(pRenderable, pRenderListOpaque, pRenderListTranslucent, pCurrentLight, camMtx, sortingHint);
 
 
+						break;
 
+					case RND_RENDERABLE_MESH_REF:
+						ProcessMeshRef(pRenderable, pRenderListOpaque, pRenderListTranslucent, pCurrentLight, camMtx, sortingHint);
 
+						break;
 
+					default:
+						Abort("Corrupt renderable!");
+				}
 
 
+				runner = runner->m_pNext;
+			}
 
 
+			SortOpaques();
 
 
+			if (bConditionalOpen)
+			{
+				GetOutputList(renderListOpaqueOffset, 0)->AddConditionalNode(currentConditionalID, false, false, 0);
 
+				bConditionalOpen = false;
+			}
 
+		}
+	}
 
+	SortTransparencies();
 
 
+	TRndSceneList* pConditionalList = GetOutputList(RND_SORTLIST_CONDITIONALPASS, 0);
 
+	while (pConditionalGeometryBase != pConditionalGeometry)
+	{
+		const unsigned int id = pConditionalGeometryBase->m_id;
+		TRndImmGeometry* pGeometry = pConditionalGeometryBase->m_pGeometry;
 
 
+		pConditionalList->AddConditionalNode(id, true, true, 0);
 
 
+		pConditionalList->AddMaterial(&*pGeometry->GetMaterial());
+		pConditionalList->AddRenderable(pGeometry, 1);
 
+		pConditionalList->AddConditionalNode(id, true, false, pConditionalGeometryBase->m_pFirstMesh);
 
+		pConditionalGeometryBase++;
+	}
 
 
+	if (!(m_executionHintFlags & 0x100000))
+	{
+		GetOutputList(RND_SORTLIST_CONCATENATED_ZPREPASS, 0)->m_renderableList = GetOutputList(RND_SORTLIST_OPAQUE, 0)->m_renderableList;
+	}
+	else
+	{
 
+		AddPreviousBatchToRenderList();
 
 
+		GetOutputList(RND_SORTLIST_CONCATENATED_ZPREPASS, 0)->m_renderableList += m_alphaTestedZPrePassList;
+	}
 
 
+	if (projectorConditionalID)
 
 
+		GetOutputList(defaultTranslucentListOffset, 0)->AddConditionalNode(projectorConditionalID, false, false, 0);
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	InvalidateLightBatches();
+	ClearInputLists();
 }
+
 
 
 
@@ -2087,5 +2087,5 @@ void TRndLightBatchMeshAssociation::AddRenderable(TRndSceneList* pRenderList, TR
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x1113e740 ??_ETRndSortingAgent@@UAEPAXI@Z
 
-// Additional functions owned by this object.
-// STUB: SHH 0x1113f4f0 ?GetNewQueryIndex@TRndDriver@@SAIXZ // Requires the shared DX9 driver declaration and header assertion.
+
+

@@ -228,7 +228,7 @@ public:
 	void AddLight(const void* pLight, TRndSceneLinkType type) { m_lightList.CreateAndAddLink(pLight, type); } // rndscene.h:346
 	void AddReflectionPlane(const void* pReflectionPlane, TRndSceneLinkType type) { m_reflectionPlaneList.CreateAndAddLink(pReflectionPlane, type); } // rndscene.h:347
 	bool AddPersistentLight(const void* pLight); // rndscene.cpp:144
-	void AddMaterial(TRndMaterial* pMaterial); // rndscene.h:349
+	void AddMaterial(TRndMaterial* pMaterial) { m_renderableList.CreateAndAddLink(pMaterial, RND_SCENELINK_MATERIAL); } // rndscene.h:349
 	void AddConditionalNode(unsigned int nodeID, bool bSurvey, bool bBegin, TRndSceneLink* pOccludedLink); // rndscene.cpp:224
 public:
 	void Clear(); // rndscene.cpp:81

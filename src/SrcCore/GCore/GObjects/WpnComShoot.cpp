@@ -280,7 +280,7 @@ bool TWeaponComponentShoot::HasActionAvailable(const int actionToFulfill, void* 
 
 
 
-bool TWeaponComponentShoot::Init(IWeapon* owner) // STUB: SHH 0x10467fb0 // retail expands IInstancePtr::operator=(T*) testing rhs with no pInstance copy; that body (m_data = rhs ? rhs->GetID() : -1) is SAME here but folds the ITriggerRumble ctor's `= 0` (0x104f5700), which retail keeps in a slot
+bool TWeaponComponentShoot::Init(IWeapon* owner) // FUNCTION: SHH 0x10467fb0
 {
 	TWeaponComponentBase::Init(owner);
 

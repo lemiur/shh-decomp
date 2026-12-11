@@ -74,7 +74,7 @@ public:
 	static void AlphaTestEnable_Set(unsigned int isEnabled);
 	static void StencilTestEnable_Pop();
 	static void StencilTestEnable_Set(unsigned int isEnabled); static void PointSpriteEnable_Set(const unsigned int isEnabled);
-	static void ShutDown();
+	static void ShutDown(); static unsigned int GetNewQueryIndex();
 	static TRndMode GetRenderMode() { return m_currentRenderMode; } static void SetRenderMode(TRndMode mode) { m_currentRenderMode = mode; } static TRndTexture* GetRenderTarget(unsigned int rtIdx);
 	static void SetVertexShader(TRndVShader* pShader);
 	static void SetPixelShader(TRndPShader* pShader);
@@ -373,7 +373,7 @@ public:
 enum
 {
 	RND_MAX_TEXTURE_SAMPLERS = 20,
-	RND_MAX_FRAMEBUFFER_TARGETS = 5
+	RND_MAX_FRAMEBUFFER_TARGETS = 5, RND_MAX_QUERIES = 64
 };
 
 #endif

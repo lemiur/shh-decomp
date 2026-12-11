@@ -297,7 +297,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoderWAV::GetFmtPayload() // FUNCTION: SH
 
 
 StdAudio::SA_ERROR StdAudio::StdAudioDecoderWAV::GetDataPayload(const double& timeToWork) // STUB: SHH 0x10c35ea0
-{ // Frame 0xa4 vs retail 0x98: ours reserves the declined ReleaseInputBuffer locals (12 bytes), retail does not; making ReleaseInputBuffer non-inline matches this but loses claimed functions in StdAudioDecoderOGG, Effect, Noise, ReverbSimple, Sample, Stream and Trimmer, so retail's budget here runs out before those sites
+{ // Frame 0xa4 vs retail 0x98: ours reserves the declined ReleaseInputBuffer locals (12 bytes), retail does not. One non-free inline expansion (a 5-store probe) anywhere in the body drops that reservation and matches retail; free or empty probes and code-free statements do not, so the original expands one helper (same code) that this body open-codes
 	if (!m_pfOutput || !m_pbInput)
 		return SA_ERROR_CANNOT_ATTACH;
 

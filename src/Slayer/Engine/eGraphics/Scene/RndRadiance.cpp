@@ -8,8 +8,8 @@
 #include "../../../Standard/StdTrivialMemoryPool.h"
 
 TVector4 TRndRadianceNode::s_normals[6];
+static TRndRadianceNode s_blackNode(TRndColorConvert(0.0f, 0.0f, 0.0f, 0.0f));
 static TQuat s_radianceQuats[6];
-
 
 
 

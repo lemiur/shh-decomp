@@ -66,7 +66,7 @@ enum
 	RND_LIGHT_FLAG_AFFECTS_PARTICLES = 0x400,
 	RND_LIGHT_FLAG_EXCLUSIVE = 0x4000,
 	RND_LIGHT_FLAG_PERSONALIZED = 0x8000,
-	RND_LIGHT_FLAG_CLONE = 0x10000,
+	RND_LIGHT_FLAG_CLONE = 0x10000, RND_LIGHT_FLAG_FAKE_SUNLIGHT = 0x20000,
 	RND_LIGHT_FLAG_FADE_TO_FAKE_SUNLIGHT = 0x40000,
 	RND_LIGHT_FLAG_STENCIL_CONTAINS_DYNAMIC = 0x00080000,
 	RND_LIGHT_FLAG_ACTIVELYSHADOWCASTING = 0x00100000, RND_LIGHT_FLAG_ONDELETELIST = 0x00200000,
@@ -219,7 +219,7 @@ struct TRndLight
 {
 private:
 	bool _AddToRenderList(unsigned int groupBitVector, bool bPersistent);
-protected:
+protected: friend struct TRndMaterial;
 	friend struct TRndRenderable; friend struct TRndShadowMapAgent; friend struct TRndPortalAgent; friend struct TRndKDTreeAgent; friend struct TRndDebug; friend struct TRndSector; friend struct TRndRainSplashAgent; friend struct TRndSortingAgent; friend struct TRndWeatherParticleFog; friend void OutputLightStatistics(TRndLight*, TRndSceneLinkType, TRndSceneLinkManager&);
 	__declspec(align(16)) TIDString m_name;
 	char m_pName[32];
@@ -520,7 +520,7 @@ struct TRndCameraBase;
 struct TRndProjectorLight : public TRndLight, public TRndCamera
 {
 private: friend void CalcProjectorLOD(TRndProjectorLight* pProjectorLight);
-	friend struct TRndLight;
+	friend struct TRndLight; friend struct TRndMaterial; friend struct TRndSortingAgent;
 	friend struct TRndShadowMapAgent;
 	friend struct TRndPortalAgent;
 	friend struct TRndGridProj;

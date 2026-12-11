@@ -92,7 +92,7 @@ struct StdAudioProcess : public StdAudioItem
 	virtual SA_ERROR SetParent(StdAudioProcess* pParent);
 	virtual StdAudioProcess* GetParent();
 	virtual SA_ERROR ChangeImpedance(SA_PATCH_MAJOR_TYPE* pMajorType, StdAudioPatchMinorType* pMinorType);
-protected:
+protected: friend struct StdAudioContext;
 	StdAudioSafeBool m_bEventsEnqueuedLastTick;
 	SA_PROCESS_STATE m_State;
 };

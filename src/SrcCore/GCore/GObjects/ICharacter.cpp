@@ -761,7 +761,7 @@ void ICharacterVariationManager::TXML::TCharacter::XML_Serialize(TXMLPropertyFor
 
 
 
-void ICharacterVariationManager::TXML::TCharacter::CreateLodNames(ICharacter* pChar) // STUB: SHH 0x10513fa0 // 1533/1533 instructions equal; frame 0x164 vs retail 0x17c on the current tree: retail reserves 0x1c more between the second AddAndGet temps and this, and one 4-byte slot less above them (declined-inline reservations, TIDString == / TArray<TLod> family)
+void ICharacterVariationManager::TXML::TCharacter::CreateLodNames(ICharacter* pChar) // FUNCTION: SHH 0x10513fa0
 {
 	m_meshNames.Add(pChar->m_pMesh->GetNameID());
 	for (unsigned short i = 0, numi = pChar->m_pMesh->m_pModel->GetNumMeshes(); i < numi; ++i)
@@ -793,7 +793,7 @@ void ICharacterVariationManager::TXML::TCharacter::CreateLodNames(ICharacter* pC
 				TIDString idsName(name.GetBufPtr());
 				bool bFound = false;
 				for (unsigned int j = 0, numj = m_dCharacterParts.Length(); !bFound && j < numj; j++)
-					if (idsName == m_dCharacterParts[j].m_idsMeshPartName) { bFound = true; TIDString idsLodName(pName); m_dCharacterParts.At(j).m_dMeshPartLodNames.Add(idsLodName); }
+					if (idsName == m_dCharacterParts[j].m_idsMeshPartName) { bFound = true; TIDString idsLodName(pName); m_dCharacterParts[j].m_dMeshPartLodNames.Add(idsLodName); }
 				if (!bFound)
 				{
 					TLod& lod = m_dCharacterParts.AddAndGet(TLod());
@@ -3424,7 +3424,7 @@ void ICharacter::OfferCounterToTarget(const char* key, bool activate, float chan
 
 
 
-void ICharacter::OfferCounterToGroup(const char* key, bool activate, float Radius, bool checkHalfCircle, int coolDownTicks, float chanceToCounterOverride, bool failBlockOnCounterRollFail) // STUB: SHH 0x105205c0 // code-exact except the registers of the second OfferCounter call (line 3460): retail is two register-rotation steps ahead, as if code-free statements stood in the else branch (two `if (0) {}` on line 3459 match; one, `if (0) {} else {}` or `(void)0;` do not; original unknown)
+void ICharacter::OfferCounterToGroup(const char* key, bool activate, float Radius, bool checkHalfCircle, int coolDownTicks, float chanceToCounterOverride, bool failBlockOnCounterRollFail) // FUNCTION: SHH 0x105205c0 // MATCH-PENDING: R17, two code-free statements (line 3459, else branch) at X360 _d lines 3449-3450 (no code there; owner ruling 2026-12-11)
 {
 	if (!IStandard->base.pIF->pDynamicParams->counters)
 		return;
@@ -3456,7 +3456,7 @@ void ICharacter::OfferCounterToGroup(const char* key, bool activate, float Radiu
 				}
 			}
 			else
-			{
+			{ if (0) {} if (0) {}
 				pCharacter->GetAI()->OfferCounter(this, key, activate, coolDownTicks, chanceToCounterOverride);
 			}
 		}
@@ -3515,7 +3515,7 @@ void ICharacter::InformEnteredSequence(const scripting::TSequence* pSequence) //
 
 
 
-void ICharacter::UpdateLayerRule() // STUB: SHH 0x10520a00 // The final layer-status check uses a different register order.
+void ICharacter::UpdateLayerRule() // FUNCTION: SHH 0x10520a00 // MATCH-PENDING: R17, one code-free statement (line 3543) at X360 _d lines 3550-3558 (no code there; owner ruling 2026-12-11)
 {
 	for (int n = 0; n < pScriptData->nav.dRule_LayerRule.Length(); ++n)
 	{
@@ -3540,6 +3540,7 @@ void ICharacter::UpdateLayerRule() // STUB: SHH 0x10520a00 // The final layer-st
 					}
 				}
 			}
+			if (0) {}
 			if (!rule.m_bStatus)
 				rule.m_animSlot = -1;
 		}
@@ -3563,8 +3564,7 @@ void ICharacter::UpdateLayerRule() // STUB: SHH 0x10520a00 // The final layer-st
 
 
 
-
-void ICharacter::InformEnteringSequence(const scripting::TSequence* pSequence, int tweenTicks, int skipTicks, int slot) // STUB: SHH 0x10520c20 // 2811/2812 (91.7%): 1-step GPR rotation (eax vs ecx) at +0x9ad after impactSpeed = 1.0f; one `if (0) {}` on line 3626 matches, and the X360 build has a 12-line code-free gap there (3654-3665), so the original likely holds a disabled block whose text is unknown
+void ICharacter::InformEnteringSequence(const scripting::TSequence* pSequence, int tweenTicks, int skipTicks, int slot) // FUNCTION: SHH 0x10520c20 // MATCH-PENDING: R17, one code-free statement (line 3626) at X360 _d lines 3654-3665 (no code there; owner ruling 2026-12-11)
 {
 	if (IStandard->base.pIF->pStaticParams->logTransitions)
 	{
@@ -3623,7 +3623,7 @@ void ICharacter::InformEnteringSequence(const scripting::TSequence* pSequence, i
 
 	if ((pScriptData->flags & 1) && pState->IsCurCategory(5))
 		pState->pLocals->impactSpeed = 1.0f;
-
+	if (0) {}
 	m_setAttackPowerLevel = 0;
 	if (!(pScriptData->flags & 0x1000))
 		m_shiftAttackPowerLevel = 0;
@@ -4603,7 +4603,7 @@ void ICharacter::Teleport(const TMatrix4& matrix, bool affectRotation, bool affe
 
 
 
-void ICharacter::Teleport_TargetRelative(unsigned int nTargetID, float distance, float targetAngle, float angleFOV, int nDelayTicks) // STUB: SHH 0x10524050 // Frame 0x448 vs retail 0x458: ours calls TMatrix3::operator* at the three retry sites (4654, 4670, 4687) where retail expands it.
+void ICharacter::Teleport_TargetRelative(unsigned int nTargetID, float distance, float targetAngle, float angleFOV, int nDelayTicks) // STUB: SHH 0x10524050 // Frame 0x448 vs retail 0x458 (TVector::Set late-budget cluster): ours calls Set in the TMatrix3::operator* result copies at 4654, 4670, 4687 and the TMatrix4(bool) ctor at 4703, which retail expands; tiny probes before 4624 flip only TMatrix4(bool).
 {
 	if (nDelayTicks)
 	{

@@ -4,7 +4,8 @@ rem     tools\c\tests\run.cmd
 rem It needs what the tools need: the retail DLL and map, the X360 PDB and VC8. Everything it writes goes to
 rem build\scratch\tests and build\skeleton. Exit status 1 when a check fails.
 rem   headers\*.cpp  stand-ins for a class's "needs", then the generated header: it must compile under VC8
-rem   relocations    a pointer table compared with the retail table, with and without a changed entry
+rem   relocations    a pointer table compared with the retail table, with and without a changed entry; a .data
+rem                  pointer into .bss; __DATE__ and __TIME__ in a function config\stamp-masks.tsv lists
 rem   rules          a small checkout for `rules`: two units, and two vendored files with their config\vendored.tsv
 setlocal
 cd /d "%~dp0..\..\.." || exit /b 2
@@ -59,6 +60,32 @@ set "POINTER_FAIL=0"
 findstr /b /l /c:"DIFF    10c5d070 " "%W%\wrong-pointer.log" >nul || set "POINTER_FAIL=1"
 findstr /l /c:"selectionTypeNames +0x8 points to" "%W%\wrong-pointer.log" >nul || set "POINTER_FAIL=1"
 if %POINTER_FAIL%==1 (echo FAIL  wrong string pointer in static table & type "%W%\wrong-pointer.log" & set FAIL=1) else echo ok    a pointer to the wrong string fails the referent check
+
+rem ---- match: a .data pointer into .bss, placed by a function of the object that reads the static directly ----
+set "BSS_UNIT=tools\c\tests\relocations\BssPointer.cpp"
+"%T%\match.exe" "%BSS_UNIT%" --diff 0x1116f2e0 > "%W%\bss-pointer.log" 2>&1
+findstr /b /l /c:"MATCH   1116f2e0 " "%W%\bss-pointer.log" >nul
+if errorlevel 1 (echo FAIL  .data pointer into .bss & type "%W%\bss-pointer.log" & set FAIL=1) else echo ok    a .data pointer into .bss matches where a function of the object places the static
+set "BSS_FAIL=0"
+"%T%\match.exe" "%BSS_UNIT%" --diff 0x1116f2e0 --flags="/D SHH_TEST_OTHER_STATIC" > "%W%\bss-other.log" 2>&1
+findstr /b /l /c:"DIFF    1116f2e0 " "%W%\bss-other.log" >nul || set "BSS_FAIL=1"
+findstr /l /c:"no function of the object" "%W%\bss-other.log" >nul || set "BSS_FAIL=1"
+"%T%\match.exe" "%BSS_UNIT%" --diff 0x1116f2e0 --flags="/D SHH_TEST_STATIC_OFFSET" > "%W%\bss-offset.log" 2>&1
+findstr /b /l /c:"DIFF    1116f2e0 " "%W%\bss-offset.log" >nul || set "BSS_FAIL=1"
+findstr /l /c:"but the pointer holds" "%W%\bss-offset.log" >nul || set "BSS_FAIL=1"
+if %BSS_FAIL%==1 (echo FAIL  .data pointer to an unplaced .bss static or another offset & type "%W%\bss-other.log" "%W%\bss-offset.log" & set FAIL=1) else echo ok    a .data pointer to an unplaced .bss static, or to another offset, fails
+
+rem ---- match: build stamps; DescribeEngine is listed in config\stamp-masks.tsv ----
+set "STAMP_UNIT=tools\c\tests\relocations\BuildStamp.cpp"
+"%T%\match.exe" "%STAMP_UNIT%" --diff 0x10c7fa20 > "%W%\stamp.log" 2>&1
+findstr /b /l /c:"MATCH   10c7fa20 " "%W%\stamp.log" >nul
+if errorlevel 1 (echo FAIL  __DATE__ and __TIME__ in a listed function & type "%W%\stamp.log" & set FAIL=1) else echo ok    __DATE__ and __TIME__ referents of a listed function compare by shape
+set "STAMP_FAIL=0"
+"%T%\match.exe" "%STAMP_UNIT%" --diff 0x10c7fa20 --flags="/D SHH_TEST_STAMPS_SWAPPED" > "%W%\stamp-swapped.log" 2>&1
+findstr /b /l /c:"DIFF    10c7fa20 " "%W%\stamp-swapped.log" >nul || set "STAMP_FAIL=1"
+"%T%\match.exe" "%STAMP_UNIT%" --diff 0x10c7fa20 --flags="/D SHH_TEST_NOT_A_STAMP" > "%W%\stamp-not.log" 2>&1
+findstr /b /l /c:"DIFF    10c7fa20 " "%W%\stamp-not.log" >nul || set "STAMP_FAIL=1"
+if %STAMP_FAIL%==1 (echo FAIL  swapped stamps or a non-stamp string & type "%W%\stamp-swapped.log" "%W%\stamp-not.log" & set FAIL=1) else echo ok    swapped stamps, or a string that is not a stamp, fail
 
 rem ---- anonymous namespace: the hash-table constructor, its vtable and the vtable's targets ----
 set "STR_UNIT=src\Slayer\Standard\StdStringManage.cpp"

@@ -9,6 +9,14 @@
 //      address. The object bytes and relocation sites must agree, and its relocations are resolved recursively.
 //      This includes VC8's exception handler thunks and their metadata. Direct references to other unmapped code,
 //      uninitialised data and pooled strings accepted by the legacy prefix check count as unverified.
+//      A pointer in initialised data to a static in uninitialised data (.data -> .bss, owner ruling 2026-12-11) has
+//      no bytes to compare: it matches only when the functions of the object that the map names, whose bytes equal
+//      retail's outside relocations and that address the same symbol, put it where the pointer does (at least one,
+//      all agreeing), so both sides resolve to the same symbol and offset.
+// Build stamps (owner ruling 2026-12-11): retail embeds its own __DATE__ and __TIME__. For a function listed in
+// config/stamp-masks.tsv (mask_stamps), a string literal referent whose bytes differ still matches when retail's is a
+// pooled string of the same length that the map lists, and both are "Mmm dd yyyy" or both "hh:mm:ss". It counts as
+// unverified. Other referents, and functions not listed, are compared in full.
 // The expected bytes (ours, relocations applied) are what the gate splices into the image.
 //
 // File-static functions. The map lists no statics, so a "static" marker names its function
@@ -45,8 +53,9 @@ typedef struct {
 typedef VEC(StaticClaim) StaticClaims;
 
 // statics may be NULL: then a reference to a file-static function is resolved by content, as unverified.
+// mask_stamps: the function is listed in config/stamp-masks.tsv (build stamps, above).
 void compare_function(const CoffObj *o, const PeImage *pe, const MapFile *map, const char *owner, const StaticClaims *statics,
-                      uint32_t va, FuncResult *r);
+                      uint32_t va, bool mask_stamps, FuncResult *r);
 
 // Finds the file-static function a marker names: a defined function symbol with static storage in a code section,
 // whose decorated name is `name`, or whose undecorated name is `name` or ends with "::name" ("Permute" and
@@ -56,7 +65,7 @@ void compare_function(const CoffObj *o, const PeImage *pe, const MapFile *map, c
 int64_t coff_find_static(const CoffObj *o, const char *name, char *why, size_t n);
 // Compares the static function at symbol index sym (coff_find_static) at a marker's VA. The VA is checked first.
 void compare_static_function(const CoffObj *o, const PeImage *pe, const MapFile *map, const char *owner, const StaticClaims *statics,
-                             uint32_t va, int64_t sym, FuncResult *r);
+                             uint32_t va, bool mask_stamps, int64_t sym, FuncResult *r);
 
 void func_result_free(FuncResult *r);
 const char *cmp_status_name(CmpStatus s);

@@ -48,7 +48,7 @@ static TRndResource* s_pFirstResource;
 // GLOBAL: SHH 0x11901574
 static TRndResource** s_ppLastResource = &s_pFirstResource;
 
-int TRndVertexBufferResource::Create(unsigned int length, unsigned int usage, unsigned int pool, bool bMapLocal) // STUB: SHH 0x1116eb70 // Bytes match; match cannot verify s_ppLastResource's relocation into uninitialised storage.
+int TRndVertexBufferResource::Create(unsigned int length, unsigned int usage, unsigned int pool, bool bMapLocal) // FUNCTION: SHH 0x1116eb70
 {
 	TCriticalSection::StdCriticalSection(STD_CRITSEC_unk16).Enter();
 	HRESULT hr = gpD3DDevice->CreateVertexBuffer(length, usage, 0, static_cast<D3DPOOL>(pool), &m_pBuffer, 0);
@@ -68,7 +68,7 @@ int TRndVertexBufferResource::Create(unsigned int length, unsigned int usage, un
 	return hr;
 }
 
-int TRndIndexBufferResource::Create(unsigned int length, unsigned int usage, unsigned int format, unsigned int pool, bool bMapLocal) // STUB: SHH 0x1116ec50 // Bytes match; match cannot verify s_ppLastResource's relocation into uninitialised storage.
+int TRndIndexBufferResource::Create(unsigned int length, unsigned int usage, unsigned int format, unsigned int pool, bool bMapLocal) // FUNCTION: SHH 0x1116ec50
 {
 	TCriticalSection::StdCriticalSection(STD_CRITSEC_unk16).Enter();
 	HRESULT hr = gpD3DDevice->CreateIndexBuffer(length, usage, static_cast<D3DFORMAT>(format), static_cast<D3DPOOL>(pool), &m_pBuffer, 0);
@@ -197,7 +197,7 @@ int TRndIndexBufferResource::Restore() // FUNCTION: SHH 0x1116f1c0
 	return hr;
 }
 
-TRndResource::~TRndResource() // STUB: SHH 0x1116f2e0 // Bytes match; match cannot verify s_ppLastResource's relocation into uninitialised storage.
+TRndResource::~TRndResource() // FUNCTION: SHH 0x1116f2e0
 {
 	if (m_ppPrev)
 	{

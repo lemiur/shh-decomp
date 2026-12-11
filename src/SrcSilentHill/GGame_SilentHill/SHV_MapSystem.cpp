@@ -82,11 +82,11 @@ TMapNotationMesh::TMapNotationMesh(const TString& meshFileName) : m_pMesh(0) // 
 	m_meshFileName = meshFileName;
 }
 
-TMapNotationMesh::~TMapNotationMesh() // STUB: SHH 0x10d75840 // The compiler reverses the this pointer and the model arrow result in the frame.
+TMapNotationMesh::~TMapNotationMesh() // FUNCTION: SHH 0x10d75840
 {
 	if (m_pMesh)
 	{
-		m_pMesh->m_pModel->RemoveVisualHintFromMaterial(TResource<TRndMaterial>::Null, RND_VISUALHINT_NUMTYPES);
+		m_pMesh->m_pModel->VisualHint_RemoveAll();
 		delete m_pMesh;
 		m_pMesh = 0;
 	}

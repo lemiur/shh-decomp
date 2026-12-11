@@ -128,7 +128,7 @@ SA_ERROR StdAudioPool<T>::Release(T* pItemToRelease)
 	return pItemToRelease->Unlock();
 }
 template <class T>
-StdAudioPool<T>::StdAudioPool()
+inline StdAudioPool<T>::StdAudioPool()
 {
 	LockTurn();
 	m_bSerializeInContext = false;

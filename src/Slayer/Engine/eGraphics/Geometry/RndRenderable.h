@@ -116,7 +116,7 @@ struct TRndRenderable
 	bool IsParticle() const;
 	bool IsProceduralGeometry() const;
 	bool IsRequiringShadowMapUpdate() const;
-	void ClearSkinningFlags();
+	void ClearSkinningFlags(); bool IsGeometryInWorldSpace() const { return (m_stateFlags & 0x4000000) != 0; } // name from the X360 local bGeometryInWorldSpace in PrepareRender
 	virtual void SetVisibilityForNormalCameras(bool bIsVisible);
 	virtual void SetVisibilityForReflectionCameras(bool bIsVisible);
 	virtual void Record();
@@ -163,7 +163,7 @@ struct TRndRenderable
 	virtual void VisualHint_SetDebugNoLight(bool l);
 	void VisualHint_SetDisableRadianceGrid(bool);
 	void VisualHint_SetDisableBlendShapeFade(bool disable);
-	void VisualHint_RemoveAll();
+	void VisualHint_RemoveAll() { RemoveVisualHintFromMaterial(TResource<TRndMaterial>::Null, RND_VISUALHINT_NUMTYPES); } // rndrenderable.h:516
 	void VisualHint_RemoveLights() { RemoveVisualHintFromMaterial(TResource<TRndMaterial>::Null, (eRndVisualHintType)1); RemoveVisualHintFromMaterial(TResource<TRndMaterial>::Null, (eRndVisualHintType)13); }
 	void VisualHint_RemoveTexture(const TResource<TRndMaterial>&);
 	virtual bool IsCurrentlyVisibleToCamera() const;
@@ -236,7 +236,7 @@ inline TRndRenderable::TRndRenderable() // FUNCTION: SHH 0x10fe9610
 	for (int iThread = 0; iThread < TRndVisualHintManager::RND_VISUALHINT_THREAD_BUFFER_COUNT; iThread++)
 	{
 		m_stateFlags[iThread] = 0x2000;
-		m_sortFlags[iThread] = 0x40;
+		m_sortFlags.m_flags[iThread] = 0x40;
 
 
 		m_visualHints[iThread].m_threadIndex = iThread;
@@ -266,11 +266,11 @@ inline TRndRenderable::~TRndRenderable() // FUNCTION: SHH 0x10fe9b20
 
 
 inline void TRndRenderable::SetRenderableType(TRndRenderableType type) { m_type = type; }
-inline bool TRndRenderable::IsGroupedRender() const { return (m_stateFlags & 0x4000000) != 0; }
+inline bool TRndRenderable::IsGroupedRender() const { return (m_stateFlags & 0x100) != 0; }
 
 struct TRndStaticRenderable : public TRndRenderable
 {
-	friend struct TRndModel;
+	friend struct TRndModel; friend struct TRndSortingAgent;
 	friend float CalcLODScale(TRndStaticRenderable* pRenderable, const TMatrix4& camMtx, float yProj);
 protected:
 	TRndSMData m_smFlags;
@@ -385,29 +385,29 @@ inline TRndDynamicRenderable::TRndDynamicRenderable() // STUB: SHH 0x10fe9180
 }
 
 // The pass is stored as one bit in the renderable's sort flags.
-inline ERndRenderPass TRndRenderable::GetRenderPassIndex() // STUB: SHH 0x1113f450 // The inline render-pass selection still differs in flag evaluation.
+inline ERndRenderPass TRndRenderable::GetRenderPassIndex() // FUNCTION: SHH 0x1113f450
 {
-	const unsigned short RENDER_PASS_MASK = 0x3c0;
-	const unsigned int RENDER_PASS_SHIFT = 6;
-	unsigned int passBits = m_sortFlags & RENDER_PASS_MASK;
-	passBits >>= RENDER_PASS_SHIFT;
+	enum { RENDER_PASS_MASK = 0x3c0, RENDER_PASS_SHIFT = 6 };
+	unsigned int passFlags = m_sortFlags[0] & RENDER_PASS_MASK;
+	passFlags >>= RENDER_PASS_SHIFT;
 
-	unsigned int passIndex = 0;
-	if (!(passBits & 0xf))
+	unsigned int renderPass = 0;
+	if (!(passFlags & 0xf))
 	{
-		passIndex = 4;
-		passBits >>= 4;
+		renderPass = 4;
+		passFlags >>= 4;
 	}
-	if (!(passBits & 3))
+	if (!(passFlags & 3))
 	{
-		passIndex += 2;
-		passBits >>= 2;
+		renderPass += 2;
+		passFlags >>= 2;
 	}
-	if (!(passBits & 1))
+	if (!(passFlags & 1))
 	{
-		++passIndex;
+		++renderPass;
 	}
-	return static_cast<ERndRenderPass>(passIndex);
+
+	return static_cast<ERndRenderPass>(renderPass);
 }
 
 // The opaque flag's value is inferred from the overdraw tint, which shows opaque and blended renderables apart.

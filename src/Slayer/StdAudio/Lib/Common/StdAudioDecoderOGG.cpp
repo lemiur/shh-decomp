@@ -39,8 +39,8 @@ TTrivialMemoryPool* s_pFreePools;
 double s_fDecoderToDACLatency;
 const double s_UnknownTime = -1.0;
 }
-unsigned int StdAudio::StdAudioDecoderOGGCallbackRead(void* ptr, unsigned int size, unsigned int count, void* stream) // STUB: SHH 0x10c32970
-{ // the memcpy and return are two register-rotation steps behind retail: two `if (0) {}` after the m_nBytesProcessed update match, and the X360 build has no code on lines 90-99 there, so a disabled block likely stood there; its text is unknown
+unsigned int StdAudio::StdAudioDecoderOGGCallbackRead(void* ptr, unsigned int size, unsigned int count, void* stream) // FUNCTION: SHH 0x10c32970 // MATCH-PENDING: R17, two code-free statements (lines 98-99) at X360 _d lines 90-99 (no code there; owner ruling 2026-12-11)
+{
 	if (!ptr)
 	{
 		STDAUDIO_DEBUG("Invalid Ogg Vorbis callback read");
@@ -87,20 +87,20 @@ unsigned int StdAudio::StdAudioDecoderOGGCallbackRead(void* ptr, unsigned int si
 	}
 
 	pSelf->m_nBytesProcessed += pSelf->m_nActualInputSamples;
+
+
+
+
+
+
+
+
+	if (0) {}
+	if (0) {}
 	memcpy(ptr, pSelf->m_pbCurrentInput, pSelf->m_nActualInputSamples);
+
 	return pSelf->m_nActualInputSamples;
 }
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1011,7 +1011,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoderOGG::CreatePatches() // FUNCTION: SH
 // Recover the float patch's input-buffer template.
 // FUNCTION: SHH 0x10c350d0 ?ReleaseInputBuffer@?$StdAudioPatchBase@M@StdAudio@@QAE?AW4SA_ERROR@2@XZ
 // Recover the float patch's release template.
-// STUB: SHH 0x10c35150 ?AcquireOutputBuffer@?$StdAudioPatchBase@D@StdAudio@@QAE?AW4SA_ERROR@2@IPAPADAAI@Z
-// The IsBufferEnabled call still uses a different receiver register.
+// FUNCTION: SHH 0x10c35150 ?AcquireOutputBuffer@?$StdAudioPatchBase@D@StdAudio@@QAE?AW4SA_ERROR@2@IPAPADAAI@Z
+// MATCH-PENDING: R17, one code-free statement (StdAudioPatch.h line 91) at X360 _d lines 506-509 (no code there; owner ruling 2026-12-11)
 // FUNCTION: SHH 0x10c35340 ?ReleaseOutputBuffer@?$StdAudioPatchBase@D@StdAudio@@QAE?AW4SA_ERROR@2@XZ
 // Recover the byte patch's release template in this unit.

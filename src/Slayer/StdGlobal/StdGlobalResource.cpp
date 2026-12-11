@@ -3840,17 +3840,17 @@ bool TResourceManager::_Legacy_QueryResourceLocations(const TFileName& filenameO
 }
 
 
-void* TResourceManager::LoadAssetTree(void* pData, unsigned int platform) // STUB: SHH 0x10f1b530 // The binary-file path still differs in buffer temporaries and cleanup.
+void* TResourceManager::LoadAssetTree(void* pData, unsigned int platform) // FUNCTION: SHH 0x10f1b530
 {
-	PackageSystem::TAssetTree* pAssetTree = static_cast<PackageSystem::TAssetTree*>(pData);
-	if (pAssetTree)
-		delete pAssetTree;
+	PackageSystem::TAssetTree* pTree = static_cast<PackageSystem::TAssetTree*>(pData);
+	if (pTree)
+		delete pTree;
 
-	pAssetTree = new PackageSystem::TAssetTree;
-	if (pAssetTree)
+	pTree = new PackageSystem::TAssetTree;
+	if (pTree)
 	{
-		const char* szAssetTreeFile = 0;
-		const char* szAssetTreeBinaryFile = 0;
+		const char* pFilename = 0;
+		const char* pFilenameBinary = 0;
 
 		ASSERT(platform & RESOURCEFLAG_PLATFORM_ALL);
 
@@ -3858,47 +3858,47 @@ void* TResourceManager::LoadAssetTree(void* pData, unsigned int platform) // STU
 		switch (platform)
 		{
 		case RESOURCEFLAG_PLATFORM_PS3:
-			szAssetTreeFile = "assets_ps3.xml";
-			szAssetTreeBinaryFile = "assets_ps3_b.xml";
+			pFilename = "assets_ps3.xml";
+			pFilenameBinary = "assets_ps3_b.xml";
 			break;
 		case RESOURCEFLAG_PLATFORM_XENON:
-			szAssetTreeFile = "assets_xenon.xml";
-			szAssetTreeBinaryFile = "assets_xenon_b.xml";
+			pFilename = "assets_xenon.xml";
+			pFilenameBinary = "assets_xenon_b.xml";
 			break;
 		default:
-			szAssetTreeFile = "assets_pc.xml";
-			szAssetTreeBinaryFile = "assets_pc_b.xml";
+			pFilename = "assets_pc.xml";
+			pFilenameBinary = "assets_pc_b.xml";
 			break;
 		}
-		const TStdFileHandle* hBinaryFile = StdFile::Open(ReadAccess, szAssetTreeBinaryFile, false);
+		const TStdFileHandle* hBinaryFile = StdFile::Open(ReadAccess, pFilenameBinary, false);
 		if (!StdFile::GetError(hBinaryFile))
 		{
-			unsigned int fileLength = StdFile::Length(hBinaryFile);
-			unsigned char* pBuffer = new unsigned char[fileLength];
-			StdFile::Serialize(hBinaryFile, fileLength, pBuffer);
+			unsigned int fileSize = StdFile::Length(hBinaryFile);
+			unsigned char* pFileBuffer = new unsigned char[fileSize];
+			StdFile::Serialize(hBinaryFile, fileSize, pFileBuffer);
 			StdFile::Close(hBinaryFile);
-			hBinaryFile = StdFile::MemoryFileOpen(ReadAccess, pBuffer, fileLength);
+			hBinaryFile = StdFile::MemoryFileOpen(ReadAccess, pFileBuffer, fileSize);
 			if (StdFile::GetError(hBinaryFile))
 			{
-				delete[] pBuffer;
+				delete[] pFileBuffer;
 				Abort("Failed to load binary Asset Tree");
 			}
 			TArchiveReadFile archiveBinary(hBinaryFile, false);
-			pAssetTree->SerializeBinary(archiveBinary);
+			pTree->SerializeBinary(archiveBinary);
 			StdFile::MemoryFileClose(hBinaryFile);
-			delete[] pBuffer;
+			delete[] pFileBuffer;
 		}
 		else
 		{
-			if (!PackageSystem::Deserialize(szAssetTreeFile, "AssetTree", *pAssetTree, false))
-				Abort(TErrorString("Please run Assetscan, you don't have file \"%s\", so the resource manager can't initialize!", szAssetTreeFile));
+			if (!PackageSystem::Deserialize(pFilename, "AssetTree", *pTree, false))
+				Abort(TErrorString("Please run Assetscan, you don't have file \"%s\", so the resource manager can't initialize!", pFilename));
 		}
 	}
 	else
 	{
 		Abort("Unable to create asset tree for TResourceManager. Out of memory?");
 	}
-	return pAssetTree;
+	return pTree;
 }
 void TResourceManager::SetDefaultResource(unsigned int type, void* pData) // FUNCTION: SHH 0x10f1cf30
 {

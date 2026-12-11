@@ -25,6 +25,8 @@ typedef struct {
     const PeImage *pe;
     const MapFile *map;
     AnnVec header_anns;     // FUNCTION/STUB markers in headers
+    uint32_t *stamp_vas;    // config/stamp-masks.tsv, sorted: functions whose __DATE__ and __TIME__ referents are
+    size_t nstamp_vas;      // compared by shape (compare.h, "Build stamps")
     const char *build_dir;  // where objects and logs go, named after the unit
     const char *work_dir;   // NULL, or this run's own folder (util.h, run_dir): the unit is compiled there, and the
                             // object and log are then moved onto their names in build_dir. Runs that share a

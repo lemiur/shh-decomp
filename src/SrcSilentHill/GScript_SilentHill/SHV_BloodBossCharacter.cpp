@@ -420,11 +420,11 @@ void char_script_BloodBoss::HandleAction(EAIActionType action, EAIScriptEvent ev
 		break;
 	}
 }
-bool char_script_BloodBoss::Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData) // STUB: SHH 0x1093cb40 // 99.1% reg-rotation edx/ecx at 00bc
+bool char_script_BloodBoss::Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData) // FUNCTION: SHH 0x1093cb40 // MATCH-PENDING: R17, two code-free statements (line 427, DoBBWallCharge branch) at X360 _d lines 526-531 (no code there; owner ruling 2026-12-11)
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BloodBoss);
 	if (ScriptName == TIDStringLiteral("DoBBWallCharge"))
-	{
+	{ if (0) {} if (0) {}
 		return true;
 	}
 	else if (ScriptName == TIDStringLiteral("KilledEnemy"))
