@@ -169,7 +169,7 @@ inline void TPropertySystem::Prop_AddGrpEnd()
 
 
 template <class T>
-TProperty* TPropertySystem::Prop_AddData(const char* pFieldName, T& field, unsigned short flags)
+inline TProperty* TPropertySystem::Prop_AddData(const char* pFieldName, T& field, unsigned short flags)
 {
 	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 	TProperty_Data<T> aProperty;
