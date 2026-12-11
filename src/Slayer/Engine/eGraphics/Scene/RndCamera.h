@@ -187,10 +187,10 @@ public:
 		return static_cast<unsigned char>(m_pCamID->m_val);
 	}
 	float GetAspectRatio() const { return m_projection.m_aspect; }
-	void GetDepthMinMax(float& zmin, float& zmax) const;
+	void GetDepthMinMax(float& zmin, float& zmax) const { zmin = m_projection.m_minz; zmax = m_projection.m_maxz; }
 	bool IsOrthogonal() const { return (m_usageFlags & RND_CAMERA_2D) != 0; }
 	bool IsProjector() const { return (m_usageFlags & RND_CAMERA_PROJECTOR) != 0; }
-	bool IsViewportScissored() const;
+	bool IsViewportScissored() const { return (m_usageFlags & 2) != 0; }
 	bool Is2D() const { return (m_usageFlags & RND_CAMERA_2D) != 0; }
 	bool IsPointLight() const { return (m_usageFlags & RND_CAMERA_POINT_LIGHT) != 0; }
 	bool IsLight() const { return (m_usageFlags & (RND_CAMERA_PROJECTOR | RND_CAMERA_POINT_LIGHT)) != 0; }

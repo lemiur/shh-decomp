@@ -1195,37 +1195,37 @@ bool ITriggerBound::CanObjectCauseTrigger(IObject* pObject) // FUNCTION: SHH 0x1
 }
 
 
-float ITriggerBound::GetPointInBoundWeight(const TVector& point) // STUB: SHH 0x104e20a0 // extra movss copy after each MathMax suggests a float wrapper or different MathMax call form
+float ITriggerBound::GetPointInBoundWeight(const TVector& point) // FUNCTION: SHH 0x104e20a0 // the parenthesised MathMax initialisers copy the result into each weight, as retail and the X360 _d build do
 {
-	TVector origin(Mtx_GetPosition());
+	TVector center(Mtx_GetPosition());
 	switch (m_boundproperties.m_boundShape)
 	{
 	case 0:
 		{
-			origin.y += m_boundproperties.m_height * 0.5;
-			TVector diff = point - origin;
-			float rWeight = MathMax(0.0f, 1.0f - diff.LengthHoriz() / m_boundproperties.m_radius);
-			float yWeight = MathMax(0.0f, (float)(1.0 - MathAbs(diff.y) / (m_boundproperties.m_height * 0.5)));
-			return MathMin(rWeight, yWeight);
+			center.y += m_boundproperties.m_height * 0.5;
+			TVector offset = point - center;
+			float radiusWeight = (MathMax(0.0f, 1.0f - offset.LengthHoriz() / m_boundproperties.m_radius));
+			float heightWeight = (MathMax(0.0f, (float)(1.0 - MathAbs(offset.y) / (m_boundproperties.m_height * 0.5))));
+			return MathMin(radiusWeight, heightWeight);
 		}
 	case 1:
 		{
-			TVector diff = point - origin;
-			return MathMax(0.0f, 1.0f - diff.Length() / m_boundproperties.m_radius);
+			TVector offset = point - center;
+			float weight = (MathMax(0.0f, 1.0f - offset.Length() / m_boundproperties.m_radius));
+			return weight;
 		}
 	case 2:
 		{
-			origin.y += m_boundproperties.m_height * 0.5;
-			TVector diff = point - origin;
-			float xWeight = MathMax(0.0f, (float)(1.0 - MathAbs(diff.x) / (m_boundproperties.m_length * 0.5)));
-			float zWeight = MathMax(0.0f, (float)(1.0 - MathAbs(diff.z) / (m_boundproperties.m_width * 0.5)));
-			float yWeight = MathMax(0.0f, (float)(1.0 - MathAbs(diff.y) / (m_boundproperties.m_height * 0.5)));
+			center.y += m_boundproperties.m_height * 0.5;
+			TVector offset = point - center;
+			float xWeight = (MathMax(0.0f, (float)(1.0 - MathAbs(offset.x) / (m_boundproperties.m_length * 0.5))));
+			float zWeight = (MathMax(0.0f, (float)(1.0 - MathAbs(offset.z) / (m_boundproperties.m_width * 0.5))));
+			float yWeight = (MathMax(0.0f, (float)(1.0 - MathAbs(offset.y) / (m_boundproperties.m_height * 0.5))));
 			return MathMin(xWeight, MathMin(zWeight, yWeight));
 		}
 	}
 	return 0.0f;
 }
-
 
 
 const char* ITriggerBound::GetIconName() // FUNCTION: SHH 0x104e2660

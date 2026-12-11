@@ -504,7 +504,7 @@ float scripting::TScriptCharacter::grCharToCtrl_Z(float x, float z) // FUNCTION:
 	L_CharToCtrl(vChar, vCtrl);
 	return vCtrl.z;
 }
-float scripting::TScriptCharacter::grCharToCtrl_Angle(float x, float z) // STUB: SHH 0x105be0e0 // Code-exact once StdMathVector.h has the inline Cross (X360 stdmathvector.h:250) and line 530 reads cross = Cross(facing, ctrl).
+float scripting::TScriptCharacter::grCharToCtrl_Angle(float x, float z) // FUNCTION: SHH 0x105be0e0
 {
 
 
@@ -527,7 +527,7 @@ float scripting::TScriptCharacter::grCharToCtrl_Angle(float x, float z) // STUB:
 		TVector cross;
 		float dot = facing ^ ctrl;
 		angle = MACos(dot);
-		cross = facing % ctrl;
+		cross = Cross(facing, ctrl);
 		if (cross.y > 0.0f)
 			angle = -angle;
 		angle *= 57.29578f;
