@@ -306,7 +306,7 @@ __declspec(align(16)) struct TVector4
 	}
 	bool Compare(const TVector4& v, float fEpsilon) const;
 	TVector4& operator*=(float pMul);
-	TVector4 operator*(float pMul) const;
+	TVector4 operator*(float pMul) const; TVector4 operator/(float pDiv) const;
 	TVector4 operator+(const TVector4& pSrc) const; void SetZeroed(const TVector& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; w = 0.0f; } float operator^(const TVector4& pSrc) const; bool IsZero() const;
 };
 
@@ -327,6 +327,12 @@ inline TVector4 TVector4::operator*(float pMul) const
 inline TVector4 TVector4::operator+(const TVector4& pSrc) const
 {
 	return TVector4(x + pSrc.x, y + pSrc.y, z + pSrc.z, w + pSrc.w);
+}
+
+inline TVector4 TVector4::operator/(float pDiv) const // stdmathvector_x360.hpp:335
+{
+	float reciprocal = 1.0f / pDiv;
+	return TVector4(x * reciprocal, y * reciprocal, z * reciprocal, w * reciprocal);
 }
 
 inline bool TVector4::IsZero() const // FUNCTION: SHH 0x102e87f0
