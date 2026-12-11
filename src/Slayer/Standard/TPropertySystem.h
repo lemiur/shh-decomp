@@ -230,7 +230,7 @@ inline TProperty* TPropertySystem::Prop_AddGrpList__(const char* pFieldName, TAr
 
 	if (Prop_StandardPropertyAdd(pProperty, &field, pFieldName, flags, nMaxItems))
 	{
-		if (field.Length())
+		if (field.Length() != 0)
 		{
 			Prop_GroupList_Begin__(pProperty);
 			field.At(0).Prop_Serialize(static_cast<TPropSystem*>(this));
