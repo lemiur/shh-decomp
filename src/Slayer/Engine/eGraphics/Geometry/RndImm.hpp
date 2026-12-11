@@ -171,14 +171,14 @@ struct TRndImmPByte
 			| static_cast<unsigned char>(nrm.x * 127.5 + 127.5);
 	}
 
-	TRndImmPByte(const TVector4& nrm);
+	TRndImmPByte(const TVector4& nrm) // FUNCTION: SHH 0x101b1280
+	{
+		m_dataUlong = (static_cast<unsigned char>(nrm.w * 255.0) << 24)
+			| (static_cast<unsigned char>(nrm.z * 127.5 + 127.5) << 16)
+			| (static_cast<unsigned char>(nrm.y * 127.5 + 127.5) << 8)
+			| static_cast<unsigned char>(nrm.x * 127.5 + 127.5);
+	}
 };
-
-
-
-
-
-
 
 
 
@@ -403,7 +403,7 @@ inline void TRndImmStreamAPI::SetData(void* pData)
 
 
 
-inline void TRndImmStreamAPI::SetAttribute(TRndVtxAttributeUsage usage, const TVector2& attribute, unsigned int ordinal)
+inline void TRndImmStreamAPI::SetAttribute(TRndVtxAttributeUsage usage, const TVector2& attribute, unsigned int ordinal) // FUNCTION: SHH 0x101b1340
 {
 	const TRndImmVtxElementData& element = m_format.m_element[usage][ordinal];
 
@@ -420,7 +420,7 @@ inline void TRndImmStreamAPI::SetAttribute(TRndVtxAttributeUsage usage, const TV
 
 typedef float Float; // the engine's basic type names (Float, Float32, Uint32, ...) are not reconstructed yet
 
-inline void TRndImmStreamAPI::SetAttribute(TRndVtxAttributeUsage usage, const TVector& attribute, unsigned int ordinal)
+inline void TRndImmStreamAPI::SetAttribute(TRndVtxAttributeUsage usage, const TVector& attribute, unsigned int ordinal) // FUNCTION: SHH 0x101b1460
 {
 	const TRndImmVtxElementData& element = m_format.m_element[usage][ordinal];
 
@@ -457,7 +457,7 @@ inline void TRndImmStreamAPI::SetAttribute(TRndVtxAttributeUsage usage, const TV
 
 
 
-inline void TRndImmStreamAPI::SetAttribute(TRndVtxAttributeUsage usage, const TRndImmPByte& attribute, unsigned int ordinal)
+inline void TRndImmStreamAPI::SetAttribute(TRndVtxAttributeUsage usage, const TRndImmPByte& attribute, unsigned int ordinal) // FUNCTION: SHH 0x101b1590
 {
 	const TRndImmVtxElementData& element = m_format.m_element[usage][ordinal];
 
