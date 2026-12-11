@@ -157,7 +157,7 @@ struct TSkeletonState
 	void* GetInstanceData() { return m_instanceData; }
 	bool GetDirtyFlag() const;
 	int GetNumAnimation() const { return m_dAnimation.Length(); }
-	int GetNumFacialAnimReps() const;
+	int GetNumFacialAnimReps() const { return m_numFacialAnimReps; }
 
 
 	int FindRep(TResource<HavokAnimationAPI::THavokAnimData>);

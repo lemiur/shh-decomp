@@ -296,7 +296,7 @@ public:
 	void GetBoundSphere(TBoundSphere& bound) const { bound = m_boundSphere[0]; }
 	const TBoundSphere* GetBoundSphere() const { return &m_boundSphere[0]; }
 	void GetBoundBox(TBoundBox& bound) const { bound = m_boundBox[0]; }
-	void SetBoundSphere(const TBoundSphere& bound) { const unsigned int threadIdx = 0; m_boundSphere[threadIdx] = bound; m_stateFlags[threadIdx] += 0x400000; AddStateFlag(0x80, threadIdx); }
+	void SetBoundSphere(const TBoundSphere& bound) { const unsigned int threadIdx = 0; m_boundSphere[threadIdx] = bound; m_stateFlags[threadIdx] += 0x400000; AddStateFlag(0x80, threadIdx); } // FUNCTION: SHH 0x10bf9780
 	void SetBoundBox(const TBoundBox& bound) { const unsigned int threadIdx = 0; m_boundBox[threadIdx] = bound; m_stateFlags[threadIdx] += 0x400000; AddStateFlag(0x80, threadIdx); }
 };
 
@@ -340,7 +340,7 @@ struct TRndBlendShapeData
 {
 	unsigned int m_numBlendShapes;
 	char** m_pBlendShapeNames;
-private: friend struct TRndModel;
+private: friend struct TRndModel; friend struct TRndDynamicRenderable;
 	float* m_pBlendShapeWeights[1]; // The PC renderer has one render thread.
 public: float* GetBlendShapeWeights() const { return m_pBlendShapeWeights[0]; } };
 struct TRndPSDData;
@@ -362,7 +362,7 @@ public:
 	void SetWorldTransform(const TMatrix4& matrix, const TVector& scale);
 	void SetUpMatrix() const;
 	TMatrix4& GetWorldTransform() { return m_worldTransform[0]; }
-	const TMatrix4& GetWorldTransform() const { return m_worldTransform[0]; } TRndVisualHintP_AddLight* GetRadianceHint(); const TBoundSphere& GetTemplateBoundSphere() const { return m_templateBoundSphere; } TMatrix4* GetBoneMatrices() const;
+	const TMatrix4& GetWorldTransform() const { return m_worldTransform[0]; } TRndVisualHintP_AddLight* GetRadianceHint(); const TBoundSphere& GetTemplateBoundSphere() const { return m_templateBoundSphere; } TMatrix4* GetBoneMatrices() const; float* GetBlendShapeWeights();
 };
 
 // State flags 0x8, 0x10 and 0x1000000 are set for every dynamic renderable; their names are not recorded.
@@ -862,4 +862,7 @@ inline void TRndRenderable::VisualHintPersist_WeatherData(const TVector& gridCen
 {
 	m_visualHints[0].Add(new TRndVisualHintP_WeatherData(gridCenter, offset));
 }
+
+
+inline float* TRndDynamicRenderable::GetBlendShapeWeights() { ASSERT(m_pBlendShapeData); return m_pBlendShapeData->m_pBlendShapeWeights[0]; }
 #endif
