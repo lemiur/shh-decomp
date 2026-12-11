@@ -538,143 +538,143 @@ TRndGeometry* TRndModel::FindGeometryStaringAtIndexLocation(unsigned int indexLo
 
 }
 
+#include "../platform_specific/dx9/RndResource_DX9.h"
+#include "../system/RndDriver.h"
 
 
-
-unsigned char* TRndModel::ConvertIndexBufferFromTriStripToTriList(unsigned char* pOriginalIndexBufferData, unsigned int numOriginalIndices, bool index16, unsigned int& convertedLength) // STUB: SHH 0x11051ce0 // The strip-to-list conversion and geometry range updates are present. Retail's geometry-loop and assert layout still differ.
+unsigned char* TRndModel::ConvertIndexBufferFromTriStripToTriList(unsigned char* pOriginalIndexBufferData, unsigned int numOriginalIndices, bool index16, unsigned int& convertedLength) // FUNCTION: SHH 0x11051ce0
 {
-	unsigned char* pList = 0;
-	unsigned int nTriangles = 0;
-	unsigned int nWritten = 0;
+	unsigned char* pNewIndexBufferData = NULL;
+	unsigned int numTriListTriangles = 0;
 
-	for (unsigned int i = 0; i < numOriginalIndices - 2; ++i)
+
+	for (unsigned int i = 0; i < numOriginalIndices - 2; i++)
 	{
 		if (index16)
 		{
-			const unsigned short* pIndices = reinterpret_cast<const unsigned short*>(pOriginalIndexBufferData);
-			unsigned short a = pIndices[i];
-			unsigned short b = pIndices[i + 1];
-			unsigned short c = pIndices[i + 2];
-			if (a != b && b != c && a != c)
-				++nTriangles;
+			unsigned short* pIndexBuffer = (unsigned short*)pOriginalIndexBufferData;
+			unsigned short i0 = pIndexBuffer[i];
+			unsigned short i1 = pIndexBuffer[i + 1];
+			unsigned short i2 = pIndexBuffer[i + 2];
+
+			if (i0 != i1 && i1 != i2 && i0 != i2)
+				numTriListTriangles++;
 		}
 		else
 		{
-			const unsigned int* pIndices = reinterpret_cast<const unsigned int*>(pOriginalIndexBufferData);
-			unsigned int a = pIndices[i];
-			unsigned int b = pIndices[i + 1];
-			unsigned int c = pIndices[i + 2];
-			if (a != b && b != c && a != c)
-				++nTriangles;
+			unsigned int* pIndexBuffer = (unsigned int*)pOriginalIndexBufferData;
+			unsigned int i0 = pIndexBuffer[i];
+			unsigned int i1 = pIndexBuffer[i + 1];
+			unsigned int i2 = pIndexBuffer[i + 2];
+
+			if (i0 != i1 && i1 != i2 && i0 != i2)
+				numTriListTriangles++;
 		}
 	}
 
-	if (index16)
-		pList = reinterpret_cast<unsigned char*>(new unsigned short[nTriangles * 3]);
-	else
-		pList = reinterpret_cast<unsigned char*>(new unsigned int[nTriangles * 3]);
 
-	for (unsigned int i = 0; i < numOriginalIndices - 2; ++i)
+	if (index16)
+		pNewIndexBufferData = (unsigned char*)new unsigned short[numTriListTriangles * 3];
+	else
+		pNewIndexBufferData = (unsigned char*)new unsigned int[numTriListTriangles * 3];
+
+
+	numTriListTriangles = 0;
+	unsigned int numTriListTrianglesBefore = 0;
+	for (unsigned int i = 0; i < numOriginalIndices - 2; i++)
 	{
 		TRndGeometry* pGeometry = FindGeometryStaringAtIndexLocation(i);
 		ASSERT(pGeometry);
-		bool forwardWinding = true;
-		unsigned int firstTriangle = nWritten;
-		unsigned int start = pGeometry->m_renderRangeStart;
-		unsigned int end = start + pGeometry->m_renderRangeCount + 2;
-		pGeometry->m_primitiveType = static_cast<unsigned int>(-1);
-		pGeometry->m_renderRangeStart = nWritten * 3;
 
-		for (unsigned int j = start; j < end - 2; ++j)
+		bool even = true;
+
+		numTriListTrianglesBefore = numTriListTriangles;
+
+		unsigned int firstIndexLocation = pGeometry->m_renderRangeStart;
+
+
+
+		unsigned int lastIndexLocation = firstIndexLocation + pGeometry->m_renderRangeCount + 2;
+
+
+
+
+		pGeometry->m_primitiveType = static_cast<unsigned int>(-1);
+		pGeometry->m_renderRangeStart = numTriListTriangles * 3;
+
+		for (unsigned int j = firstIndexLocation; j < lastIndexLocation - 2; j++)
 		{
 			if (index16)
 			{
-				const unsigned short* pIndices = reinterpret_cast<const unsigned short*>(pOriginalIndexBufferData);
-				unsigned short* pTriangles = reinterpret_cast<unsigned short*>(pList);
-				unsigned short a = pIndices[j];
-				unsigned short b = pIndices[j + 1];
-				unsigned short c = pIndices[j + 2];
+				unsigned short* pIndexBuffer = (unsigned short*)pOriginalIndexBufferData;
+				unsigned short* pNewIndexBuffer = (unsigned short*)pNewIndexBufferData;
+				unsigned short i0 = pIndexBuffer[j];
+				unsigned short i1 = pIndexBuffer[j + 1];
+				unsigned short i2 = pIndexBuffer[j + 2];
 
-				if (a != b && b != c && a != c)
+				if (i0 != i1 && i1 != i2 && i0 != i2)
 				{
-					if (forwardWinding)
+					if (even)
 					{
-						pTriangles[nWritten * 3] = a;
-						pTriangles[nWritten * 3 + 1] = b;
+						((unsigned short*)pNewIndexBufferData)[numTriListTriangles * 3 + 0] = i0;
+						((unsigned short*)pNewIndexBufferData)[numTriListTriangles * 3 + 1] = i1;
+						((unsigned short*)pNewIndexBufferData)[numTriListTriangles * 3 + 2] = i2;
 					}
 					else
 					{
-						pTriangles[nWritten * 3] = b;
-						pTriangles[nWritten * 3 + 1] = a;
+						((unsigned short*)pNewIndexBufferData)[numTriListTriangles * 3 + 0] = i0;
+						((unsigned short*)pNewIndexBufferData)[numTriListTriangles * 3 + 1] = i2;
+						((unsigned short*)pNewIndexBufferData)[numTriListTriangles * 3 + 2] = i1;
 					}
-					pTriangles[nWritten * 3 + 2] = c;
-					++nWritten;
+					numTriListTriangles++;
 				}
 			}
 			else
 			{
-				const unsigned int* pIndices = reinterpret_cast<const unsigned int*>(pOriginalIndexBufferData);
-				unsigned int* pTriangles = reinterpret_cast<unsigned int*>(pList);
-				unsigned int a = pIndices[j];
-				unsigned int b = pIndices[j + 1];
-				unsigned int c = pIndices[j + 2];
+				unsigned int* pIndexBuffer = (unsigned int*)pOriginalIndexBufferData;
+				unsigned int* pNewIndexBuffer = (unsigned int*)pNewIndexBufferData;
+				unsigned int i0 = pIndexBuffer[j];
+				unsigned int i1 = pIndexBuffer[j + 1];
+				unsigned int i2 = pIndexBuffer[j + 2];
 
-				if (a != b && b != c && a != c)
+				if (i0 != i1 && i1 != i2 && i0 != i2)
 				{
-					if (forwardWinding)
+					if (even)
 					{
-						pTriangles[nWritten * 3] = a;
-						pTriangles[nWritten * 3 + 1] = b;
+						((unsigned int*)pNewIndexBufferData)[numTriListTriangles * 3 + 0] = i0;
+						((unsigned int*)pNewIndexBufferData)[numTriListTriangles * 3 + 1] = i1;
+						((unsigned int*)pNewIndexBufferData)[numTriListTriangles * 3 + 2] = i2;
 					}
 					else
 					{
-						pTriangles[nWritten * 3] = b;
-						pTriangles[nWritten * 3 + 1] = a;
+						((unsigned int*)pNewIndexBufferData)[numTriListTriangles * 3 + 0] = i0;
+						((unsigned int*)pNewIndexBufferData)[numTriListTriangles * 3 + 1] = i2;
+						((unsigned int*)pNewIndexBufferData)[numTriListTriangles * 3 + 2] = i1;
 					}
-					pTriangles[nWritten * 3 + 2] = c;
-					++nWritten;
+					numTriListTriangles++;
 				}
 			}
-			forwardWinding = !forwardWinding;
+
+			even = !even;
 		}
 
-		unsigned int nGeometryTriangles = nWritten - firstTriangle;
-		pGeometry->m_renderRangeCount = nGeometryTriangles;
-		pGeometry->m_numIndices = nGeometryTriangles * 3;
-		pGeometry->m_numPrimitives = nGeometryTriangles;
-		i = end - 1;
+
+		unsigned int numTriListTrianglesForThisGeometry = numTriListTriangles - numTriListTrianglesBefore;
+
+
+
+		pGeometry->m_renderRangeCount = numTriListTrianglesForThisGeometry;
+
+		pGeometry->m_numIndices = numTriListTrianglesForThisGeometry * 3;
+		pGeometry->m_numPrimitives = numTriListTrianglesForThisGeometry;
+
+		i = lastIndexLocation - 1;
 	}
 
-	convertedLength = nWritten * 3 * (index16 ? sizeof(unsigned short) : sizeof(unsigned int));
-	return pList;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	convertedLength = index16 ? numTriListTriangles * 3 * sizeof(unsigned short) : numTriListTriangles * 3 * sizeof(unsigned int);
+	return pNewIndexBufferData;
 }
-#include "../platform_specific/dx9/RndResource_DX9.h"
-#include "../system/RndDriver.h"
+
 TRndModel* TRndModel::LoadFromArchiveMemoryImage(TArchive& archive, bool ignoreMaterials) // FUNCTION: SHH 0x11052160
 {
 	enum { RND_MODEL_MEM_IMAGE_VERSION = 4 };
