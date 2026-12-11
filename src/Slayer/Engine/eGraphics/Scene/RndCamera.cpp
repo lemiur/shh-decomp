@@ -18,7 +18,7 @@ static TRndStructPool<TRndCamID> s_IDPool; // GLOBAL: SHH 0x11e06bcc
 #include <new>
 #include "../system/rndDeviceManager.h"
 #include "../material/RndTexture.h"
-
+#include "../../../Standard/PC/StdMathMatrix_pc.hpp"
 
 
 
@@ -672,7 +672,7 @@ void TRndCamera::BuildClipPlanesAndFrustumBox(const float xScale, const float yS
 
 
 
-void TRndCamera::BuildFrustumBox(const float nearPlane, const float farPlane, TVector* pBox) // STUB: SHH 0x110e09b0 // 1759/1738 (96.0%): pBox[7] inlines TVector::Set while retail calls it (TVector copy ctor depth).
+void TRndCamera::BuildFrustumBox(const float nearPlane, const float farPlane, TVector* pBox) // FUNCTION: SHH 0x110e09b0
 {
 	if (m_bIsDirty)
 		Update();
