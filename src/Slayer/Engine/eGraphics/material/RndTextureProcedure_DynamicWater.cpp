@@ -411,7 +411,7 @@ void TRndTextureProcedure_DynamicWater::UpdateSimTextures() // STUB: SHH 0x1107a
 
 
 
-void TRndTextureProcedure_DynamicWater::UpdateHeightmap() // STUB: SHH 0x1107a720
+void TRndTextureProcedure_DynamicWater::UpdateHeightmap() // FUNCTION: SHH 0x1107a720
 {
 	TRndCameraState::PushCurrent(0);
 	TRndCameraState::BeginContext(0, false);
@@ -424,7 +424,7 @@ void TRndTextureProcedure_DynamicWater::UpdateHeightmap() // STUB: SHH 0x1107a72
 	TRndDriver::SetSamplerState(0, RND_SMP_MINFILTER, 1);
 
 	m_pCurrentHeightmap->GetTexture()->SetDiscardFlag();
-	TRndCameraState::SetRenderTarget(TRndFrameBuffer(m_pCurrentHeightmap->GetTexture(), true), true);
+	TRndCameraState::SetRenderTarget(m_pCurrentHeightmap->GetTexture(), true);
 
 
 	TRndDriver::BlendEnable_Set(false);
@@ -437,7 +437,7 @@ void TRndTextureProcedure_DynamicWater::UpdateHeightmap() // STUB: SHH 0x1107a72
 	TRndDriver::ColorWrite_Set(0, 0xf);
 	TRndVFX::DrawQuad(0.0f, 0.0f, 1.0f, 1.0f);
 	TRndCameraState::EndContext();
-	TRndCameraState::SetRenderTarget(TRndFrameBuffer(0, true), true);
+	TRndCameraState::SetRenderTarget(NULL, true);
 	TRndCameraState::PopCurrent();
 }
 
