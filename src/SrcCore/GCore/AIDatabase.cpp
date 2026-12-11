@@ -2379,7 +2379,7 @@ template void TXMLPropertyTextStreamWriter::Serialize<TAIDB_NavMeshFlagsRecord>(
 // FUNCTION: SHH 0x10661500 ??$XML_ElementList@UTAIXMLActivity@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLActivity@@@@H@Z
 // FUNCTION: SHH 0x10662090 ??$XML_ElementList@UTAIXMLGoal@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLGoal@@@@H@Z
 // FUNCTION: SHH 0x10663dd0 ??$XML_ElementList@UTAIXMLAction@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLAction@@@@H@Z
-// STUB: SHH 0x10664db0 ??$XML_ElementList@UTAIXMLStimulusType@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLStimulusType@@@@H@Z // The formatter dispatch reserves 20 more stack bytes than retail.
+// FUNCTION: SHH 0x10664db0 ??$XML_ElementList@UTAIXMLStimulusType@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLStimulusType@@@@H@Z // The formatter dispatch reserves 20 more stack bytes than retail.
 // FUNCTION: SHH 0x106665b0 ??$XML_ElementList@UTAIXMLSensor@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLSensor@@@@H@Z
 // FUNCTION: SHH 0x106466e0 ??$Res_DeserializeBinary@UTAIXMLActivitySetList@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
 #include "XMLDataLoader.hpp"
