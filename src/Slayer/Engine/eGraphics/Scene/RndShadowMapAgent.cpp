@@ -53,7 +53,7 @@ static int s_shadowMapScale = -1; // GLOBAL: SHH 0x1190105c
 static int s_gridResTexStep; // GLOBAL: SHH 0x11e5628c
 static bool s_bGridCreated; // GLOBAL: SHH 0x11e56276
 static TRndShadowMapResource s_gridProjResource; // GLOBAL: SHH 0x11e567d4
-
+static TRndAtlasOverlay s_colourMapAtlas(1024, 512, 64, 0, 0); // GLOBAL: SHH 0x11e56838
 enum { SUN_GRID_RESOLUTION = 1024, SUN_ATLAS_BLOCK_SIZE = 128, SUN_ATLAS_INITIAL_SIZE = 3072 };
 static TRndAtlasOverlay s_shadowMapAtlas(SUN_ATLAS_INITIAL_SIZE, SUN_ATLAS_INITIAL_SIZE, SUN_ATLAS_BLOCK_SIZE, 0, 0); // GLOBAL: SHH 0x11e56bf8
 static TRndAtlasOverlay s_staticShadowMapAtlas(SUN_ATLAS_INITIAL_SIZE, SUN_ATLAS_INITIAL_SIZE, SUN_ATLAS_BLOCK_SIZE, 0, 0); // GLOBAL: SHH 0x11e56408
@@ -193,11 +193,11 @@ inline bool TRndAtlas::SetResolution(int res)
 
 
 
-
-
-
-
-
+#include "../Helpers/RndPrimitives.h"
+#include "../Helpers/Rnd2DPrim.h"
+#include "../ViewportFX/RndVFXManager.h"
+#include "../system/RndDisplayManager.h"
+#include "../Geometry/RndIMM.h"
 
 #include "../../../Standard/StdTimer.h"
 #include "../platform_specific/dx9/RndProfile_DX9.hpp"
@@ -2365,375 +2365,375 @@ void TRndShadowMapAgent::CreateTextureFromMaterial(TRndProjectorLight* pLight) /
 }
 
 
-static void RenderTextureToColorAtlas(bool bAllocateFromAtlas, TArray<TRndAtlasCache>& atlasCache, TRndAtlas& projAtlas, TResource<TRndTexture>& pProjTexture, bool bAllocateFromTop) // STUB: SHH 0x1112faa0 static RenderTextureToColorAtlas // The texture-to-atlas draw, placement, and cache-reuse paths are incomplete.
+static inline void RenderTextureToColorAtlas(bool bAllocateFromAtlas, TArray<TRndAtlasCache>& atlasCache, TRndAtlas& projAtlas, TResource<TRndTexture>& pProjTexture, bool bAllocateFromTop) // FUNCTION: SHH 0x1112faa0 static RenderTextureToColorAtlas
 {
+	unsigned int xpos, ypos;
+	unsigned int width = pProjTexture->Width();
+	unsigned int height = pProjTexture->Height();
+	TRndImmStreamAPI* pVtx;
 
+	bool bAssignedToAtlas;
+	if (bAllocateFromAtlas)
+	{
+		TRectangle remapViewport;
+		bAssignedToAtlas = s_colourMapAtlas.Alloc(width, height, xpos, ypos, bAllocateFromTop);
 
+		if (!bAssignedToAtlas)
+		{
+			Warning(WARNING_EnvironmentalArt, TString("Couldn't assign texture '%s' to the atlas!! Attempting to scale...", pProjTexture->m_pName));
 
+			do
+			{
 
+				width >>= 1;
+				height >>= 1;
 
 
+				if (width < 64 || height < 64)
+				{
+					Warning(WARNING_EnvironmentalArt, TString("Failed to scale '%s'! Using white.", pProjTexture->m_pName));
 
 
+					TResource<TRndTexture>& pProjTexture = TRndDisplayManager::m_pWhiteTexture;
 
 
+					int numCached = atlasCache.Length();
 
+					for (int j = 0; j < numCached; j++)
+					{
+						if (atlasCache[j].m_pTexture == pProjTexture.GetPtr())
+						{
+							TRectangle cachedViewport = atlasCache[j].m_pAtlas->m_whiteViewport;
 
+							xpos = (unsigned int)cachedViewport.x;
 
+							ypos = (unsigned int)cachedViewport.y;
 
 
 
+							width = (unsigned int)cachedViewport.width;
+							height = (unsigned int)cachedViewport.height;
 
+							break;
+						}
+					}
 
+					break;
+				}
 
+				bAssignedToAtlas = s_colourMapAtlas.Alloc(width, height, xpos, ypos, true);
 
+			} while (!bAssignedToAtlas);
+		}
 
 
 
 
 
+		remapViewport.y = (float)ypos;
 
 
 
+		remapViewport.x = (float)xpos;
+		remapViewport.width = (float)width;
+		remapViewport.height = (float)height;
 
+		projAtlas.m_colViewport = remapViewport;
+		projAtlas.m_whiteViewport = remapViewport;
+		projAtlas.m_pColorTexture = s_pColourMap;
+	}
+	else
+	{
 
+		xpos = (unsigned int)projAtlas.m_colViewport.x;
+		width = (unsigned int)projAtlas.m_colViewport.width;
+		height = (unsigned int)projAtlas.m_colViewport.height;
 
+		ypos = (unsigned int)projAtlas.m_colViewport.y;
+	}
 
 
 
 
 
+	pProjTexture->m_flags |= RND_TEXTUREUSAGE_ASSIGNEDTOATLAS;
 
 
+	TRectangle renderViewport((float)xpos, (float)ypos, (float)width, (float)height);
 
+	TRndVFX::CopyBuffer(pProjTexture.GetPtr(), s_pColourMap, NULL, &renderViewport, 0);
 
 
+	TRndCameraState::SetViewport(TRectangle(0.0f, 0.0f, (float)s_pColourMap->Width(), (float)s_pColourMap->Height()), false, 0.0f, 1.0f);
+	TRndCameraState::SetCameraMtx(TMatrix4::IDENTITY);
+	TRndCameraState::SetProjectionMtx(TMatrix4x4::IDENTITY);
 
+	TRndImm::SetMaterial(TResource<TRndTexture>::Null, 7, RND_FINALBLEND_REPLACE, RND_ALPHATEST_GREATER, 2.0f);
 
+	pVtx = TRndImm::Begin(0, 3, 5, RND2DCOORD_ABSOLUTE, 1);
+	if (pVtx)
+	{
+		TColor borderColour(255, 0, 0, 0);
 
 
+		pVtx->SetPosition(TVector((float)xpos, (float)ypos, 0.0f));
+		pVtx->SetColor(borderColour);
+		pVtx->Next();
 
+		pVtx->SetPosition(TVector(xpos + width - 1.0, (float)ypos, 0.0f));
+		pVtx->SetColor(borderColour);
+		pVtx->Next();
 
+		pVtx->SetPosition(TVector(xpos + width - 1.0, ypos + height - 1.0, 0.0f));
+		pVtx->SetColor(borderColour);
+		pVtx->Next();
 
+		pVtx->SetPosition(TVector((float)xpos, ypos + height - 1.0, 0.0f));
+		pVtx->SetColor(borderColour);
+		pVtx->Next();
 
+		pVtx->SetPosition(TVector((float)xpos, (float)ypos, 0.0f));
+		pVtx->SetColor(borderColour);
+		pVtx->Next();
 
+		TRndImm::EndAndRenderNow();
+	}
 
 
+	atlasCache.Add(TRndAtlasCache(&*pProjTexture, &projAtlas));
+}
 
 
+void TRndShadowMapAgent::PackProjectorTextures() // FUNCTION: SHH 0x1112ef90
+{
+	TRndProjectorRegistry& projectorRegistry = s_projectorRegistry[1];
+	static bool s_bDrawColorTexture = false;
 
+	s_ppProjectorList = static_cast<TRndProjectorLight**>(TRndStackPool::Alloc(projectorRegistry.m_numRegisteredProjectors * sizeof(TRndProjectorLight*), RND_MEM_ALIGN_16));
 
+	if (projectorRegistry.m_mergeStateFlags && projectorRegistry.m_numRegisteredProjectors)
+	{
+		TRndProjectorLight** ppTmpProjector = s_ppProjectorList;
+		TRndProjectorLight* pProjector = projectorRegistry.m_pRegisteredProjectors;
+		unsigned int projectorCount = projectorRegistry.m_numRegisteredProjectors;
+		bool bAllocateFromAtlas;
+		if (projectorRegistry.m_mergeStateFlags & 1)
+		{
+			unsigned int numProjectorsAdded = 0;
 
+			while (pProjector)
+			{
+				unsigned int numFaces = 1;
+				TRndProjectorLight** ppSubProjector = pProjector->m_pSubLight;
 
+				if (pProjector->m_type == RND_LIGHT_OMNI)
+					numFaces = 6;
 
+				for (unsigned int i = 0; i < numFaces; i++)
+				{
+					TRndProjectorLight* pSubProjector = *ppSubProjector++;
 
+					if (!pSubProjector->GetTexture().IsPtrValid())
+					{
+						pSubProjector->GetTexture().Allocate(RESOURCETYPE_TEXTURE);
+					}
 
 
+					pSubProjector->GetTexture()->m_flags &= ~RND_TEXTUREUSAGE_ASSIGNEDTOATLAS;
 
 
+					*ppTmpProjector++ = pSubProjector;
+					numProjectorsAdded++;
+				}
 
+				pProjector = pProjector->m_registryLink[1].m_pNext;
+			}
 
+			ASSERTMSG(numProjectorsAdded == projectorCount, "Num projectors found doesn't match the num projectors registered!!");
 
 
+			bool done = false;
 
+			while (!done)
+			{
+				done = true;
 
+				for (int i = 0; i < projectorCount - 1; i++)
+				{
+					TRndProjectorLight* pProjector1 = s_ppProjectorList[i];
+					TRndProjectorLight* pProjector2 = s_ppProjectorList[i + 1];
+					unsigned int size1 = pProjector1->GetTexture()->Width() * pProjector1->GetTexture()->Height();
+					unsigned int size2 = pProjector2->GetTexture()->Width() * pProjector2->GetTexture()->Height();
 
+					if (size1 < size2)
+					{
+						s_ppProjectorList[i] = pProjector2;
+						s_ppProjectorList[i + 1] = pProjector1;
 
+						done = false;
+					}
+				}
+			}
 
 
+			s_pColourMap->SetDiscardFlag();
 
+			s_colourMapAtlas.Clear();
 
+			bAllocateFromAtlas = true;
 
+		}
+		else
+		{
+			projectorCount = 0;
 
+			while (pProjector)
+			{
+				unsigned int syncFlags = pProjector->m_registryLink[1].m_synchronizeFlags;
 
+				if (syncFlags & 4)
+				{
+					unsigned int numFaces = 1;
+					TRndProjectorLight** ppSubProjector = pProjector->m_pSubLight;
 
+					if (pProjector->m_type == RND_LIGHT_OMNI)
+						numFaces = 6;
 
+					for (unsigned int i = 0; i < numFaces; i++)
+					{
+						TRndProjectorLight* pSubProjector = *ppSubProjector++;
 
 
+						if (!(pSubProjector->GetTexture()->m_flags & RND_TEXTUREUSAGE_ASSIGNEDTOATLAS))
+						{
 
+							*ppTmpProjector++ = pSubProjector;
+							projectorCount++;
+						}
+					}
 
 
+					pProjector->m_registryLink[1].m_synchronizeFlags &= ~4;
+				}
 
+				pProjector = pProjector->m_registryLink[1].m_pNext;
+			}
 
+			bAllocateFromAtlas = false;
+		}
 
 
+		TArray<TRndAtlasCache> atlasCache;
 
+		atlasCache.Reserve(projectorCount);
 
 
+		TRndCameraState::PushCurrent(NULL);
+		TRndCameraState::BeginContext(0, false);
+		{
+			TRndCameraState::SetRenderTarget(s_pColourMap, true);
 
+			TRndDriver::ColorWrite_Set(0, 0xf);
+			TRndDriver::DepthTest_Set(0, 0);
 
+			if (projectorRegistry.m_mergeStateFlags & 1)
+			{
+				static TColor s_clearColor(255, 0, 0, 0);
 
+				TRndDriver::ClearFrameBuffer(1, s_clearColor, 1.0f, 0);
+			}
 
 
+			TResource<TRndTexture>& pProjTexture = TRndDisplayManager::m_pWhiteTexture;
 
+			if (!(pProjTexture->m_flags & RND_TEXTUREUSAGE_ASSIGNEDTOATLAS))
 
+				RenderTextureToColorAtlas(bAllocateFromAtlas, atlasCache, s_whiteTextureAtlas, pProjTexture, false);
 
+			else
+			{
 
+				int numCached = atlasCache.Length();
 
+				for (int j = 0; j < numCached; j++)
+				{
+					if (atlasCache[j].m_pTexture == pProjTexture.GetPtr())
+					{
+						s_whiteTextureAtlas.m_colViewport = atlasCache[j].m_pAtlas->m_whiteViewport;
+						s_whiteTextureAtlas.m_whiteViewport = atlasCache[j].m_pAtlas->m_whiteViewport;
+						s_whiteTextureAtlas.m_pColorTexture = atlasCache[j].m_pAtlas->m_pColorTexture;
+						break;
+					}
+				}
+			}
 
 
 
+			for (int i = 0; i < projectorCount; i++)
+			{
+				TRndProjectorLight* pProjector = s_ppProjectorList[i];
+				TResource<TRndTexture>& pProjTexture = pProjector->GetTexture();
+				TRndAtlas& projAtlas = pProjector->m_atlas;
 
 
+				if (!(pProjTexture->m_flags & RND_TEXTUREUSAGE_ASSIGNEDTOATLAS))
 
+					RenderTextureToColorAtlas(bAllocateFromAtlas, atlasCache, projAtlas, pProjTexture, true);
 
+				else
+				{
 
+					int numCached = atlasCache.Length();
 
+					for (int j = 0; j < numCached; j++)
+					{
+						if (atlasCache[j].m_pTexture == pProjTexture.GetPtr())
+						{
+							projAtlas.m_colViewport = atlasCache[j].m_pAtlas->m_colViewport;
+							break;
+						}
+					}
+				}
 
+				projAtlas.m_pColorTexture = s_pColourMap;
+			}
 
 
 
+			for (int i = 0; i < projectorCount; i++)
+			{
+				s_ppProjectorList[i]->m_atlas.m_whiteViewport = s_whiteTextureAtlas.m_whiteViewport;
+			}
+		}
+		TRndCameraState::EndContext();
+		TRndCameraState::PopCurrent();
+	}
 
+	projectorRegistry.m_mergeStateFlags = 0;
+	s_numProjectorsToAllocate = 0;
 
 
 
 
+	if (s_bDrawColorTexture)
+	{
 
+		TRndRectanglePrim vtxInfo;
 
 
+		vtxInfo.m_dSSVertex[0] = TVector2(64.0f, 64.0f);
+		vtxInfo.m_dSSVertex[1] = TVector2(1088.0f, 64.0f);
+		vtxInfo.m_dSSVertex[2] = TVector2(1088.0f, 576.0f);
+		vtxInfo.m_dSSVertex[3] = TVector2(64.0f, 576.0f);
 
-
-
-
-
-
-
-
-
+		TRndImm::SetMaterial(s_pColourMap, 7, RND_FINALBLEND_REPLACE, RND_ALPHATEST_NONE, 2.0f);
+		TRnd2DPrim::RectangleTextured(vtxInfo, TColor(255, 255, 255, 255), -1, 1.0f);
+	}
 
 }
 
 
-void TRndShadowMapAgent::PackProjectorTextures() // STUB: SHH 0x1112ef90 // Color-atlas packing still needs texture iteration, reservation, and rendering.
-{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-}
 
 
 void TRndShadowMapAgent::PackShadowMaps() // STUB: SHH 0x11130940 // Verify atlas cache inlining, render viewport conversions, and unwind data.
@@ -4150,9 +4150,9 @@ void TRndPersonalizedProjectorGroup::AddCandidate(TRndCamera* pCamera, TRndModel
 }
 // FUNCTION: SHH 0x11137450 ?ScaleAtlasToViewport@TRndAtlas@@QAEXABUTRectangle@@ABU1@@Z
 // FUNCTION: SHH 0x111375e0 ?SetBit@TRndSMData@@QAEXI@Z
-// STUB: SHH 0x11137640 ??0TColor@@QAE@EEEE@Z // The existing color constructor needs a reconstructed atlas rendering caller to emit it in this unit.
-// STUB: SHH 0x11137680 ??0TRndRectanglePrim@@QAE@XZ // The quad position and texture coordinate initialization needs the atlas rendering path.
-bool TRndAtlasOverlay::Alloc(const unsigned int width, const unsigned int height, unsigned int& allocX, unsigned int& allocY, bool bTopToBottom) // FUNCTION: SHH 0x111377c0
+// FUNCTION: SHH 0x11137640 ??0TColor@@QAE@EEEE@Z
+// FUNCTION: SHH 0x11137680 ??0TRndRectanglePrim@@QAE@XZ
+inline bool TRndAtlasOverlay::Alloc(const unsigned int width, const unsigned int height, unsigned int& allocX, unsigned int& allocY, bool bTopToBottom) // FUNCTION: SHH 0x111377c0
 {
 	unsigned int widthBits = width >> m_texUnitsShift;
 	unsigned int heightBits = height >> m_texUnitsShift;
