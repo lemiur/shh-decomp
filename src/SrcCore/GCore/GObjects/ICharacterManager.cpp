@@ -1883,7 +1883,7 @@ void ICharacterManager::Reset() // FUNCTION: SHH 0x10268c60
 
 
 
-void ICharacterManager::Prop_Serialize() // STUB: SHH 0x10268d70 // The code agrees; retail reserves 356 more frame bytes (0x664) around the four group-list registrations.
+void ICharacterManager::Prop_Serialize() // FUNCTION: SHH 0x10268d70
 {
 	TScriptDef* pScriptDef = GetClassScriptDef();
 

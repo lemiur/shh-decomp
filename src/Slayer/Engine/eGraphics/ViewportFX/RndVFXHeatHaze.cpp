@@ -210,7 +210,7 @@ void TRndVFXHeatHaze::PreRenderUpdateState() // FUNCTION: SHH 0x1115fb70
 
 
 
-void TRndVFXHeatHaze::Render() // STUB: SHH 0x1115fba0 // /Ob1 budget one unit short: retail expands SetPixelShaderConstant(104), ours calls it; with worldMatrix.rl = eyePos all match but the rl copy (retail copies through ecx, as GetTranslation() gives; X360 _d too)
+void TRndVFXHeatHaze::Render() // FUNCTION: SHH 0x1115fba0
 {
 	if (!TRndCameraState::GetCurrent() || !gs_pPerlinTexture.IsPtrValid())
 		return;

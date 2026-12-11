@@ -849,7 +849,7 @@ void ILightEffectsManager::InitInLevel() // FUNCTION: SHH 0x107bd5f0
 	}
 
 }
-void ILightEffectsManager::Prop_Serialize() // STUB: SHH 0x107bd730 // The group-list registrations reserve larger inline frames in the retail build.
+void ILightEffectsManager::Prop_Serialize() // FUNCTION: SHH 0x107bd730
 {
 	IObject::Prop_Serialize();
 

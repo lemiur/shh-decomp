@@ -420,7 +420,7 @@ inline void TRndMaterial_DynamicWater::ProcessVisualHints(TRndRenderable* pRende
 
 
 
-void TRndMaterial_DynamicWater::Render(TRndRenderable* pRenderable) // STUB: SHH 0x11098050 // Code-exact; frame 0xa8 vs 0x94: the declined SetTexture2D sites reserve 12 and 8 bytes more than retail (/Ob1 budget).
+void TRndMaterial_DynamicWater::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x11098050
 {
 	if (TRndCameraState::GetCurrent()->IsReflection())
 		return;

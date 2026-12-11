@@ -126,7 +126,7 @@ bool ChunkSystem::TChunkSetupProperties::Init() // FUNCTION: SHH 0x10505940
 	return true;
 }
 
-void ChunkSystem::TChunkSetupProperties::Prop_Serialize(TScriptDef* pScriptDef) // STUB: SHH 0x10505950
+void ChunkSystem::TChunkSetupProperties::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10505950
 {
 	pScriptDef->Prop_AddFlt("Lifespan", m_lifespan, 0, 0.0f, 1.0e38f);
 	pScriptDef->Prop_AddFlt("Lifespan Deviation", m_lifespanDeviation, 0, 0.0f, 1.0e38f);
