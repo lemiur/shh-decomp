@@ -4074,7 +4074,7 @@ void TGame::UpdateRenderEnabledStatus() // FUNCTION: SHH 0x101cc810
 
 
 
-bool TGame::InitGameInstance() // STUB: SHH 0x101cc970
+bool TGame::InitGameInstance() // STUB: SHH 0x101cc970 // all instructions equal but the inline TIDString::ToUlong at the JapaneseLanguage test: retail loads m_CRC_2 into esi:edi before __allshl (ours shifts first, as StdGlobalResource ReadPakFile/OnMapUnload)
 {
 	m_pInteractiveMeshManager = TInteractiveMeshManager::GetSingleton();
 	m_pUI = new TGameInterface();
@@ -6261,7 +6261,7 @@ template ICinematicLoader* rtti_cast<ICinematicLoader>(TRTTI*);
 // FUNCTION: SHH 0x101e11c0 ?GetParentTypeInfo@TBoneGroupConsoleDisplay@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x101e11f0 ?GetTypeName@TBoneGroupConsoleDisplay@@UAEPBDXZ
 // FUNCTION: SHH 0x101e1e70 ??_GTBoneGroupConsoleDisplay@@UAEPAXI@Z
-
+// FUNCTION: SHH 0x101e2380 ?IsLoaded@?$TResource@UTRndModel@@@@QBE_NXZ
 // Mesh properties resource free and XML serialization templates emitted by GameExec.obj:
 // FUNCTION: SHH 0x101e4290 ??$ResourceFree_MeshProperties@UTMeshAttachmentInfo@@@@YAXPAX@Z
 template void ResourceFree_MeshProperties<TMeshAttachmentInfo>(void*);
