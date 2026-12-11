@@ -4,12 +4,12 @@
 #include "StdMathTransform.h"
 #include "StdMathMatrix.h"
 #include "GPhysicsData.h"
-#include "InstanceManager.h"
+#include <Slayer\standard\TXMLPropertyFormatter.h>
 #include "TXMLPropertyFormatter.hpp"
 #include "IFXHandleManager.h"
 #include "GO.h"
-
-
+#include "InstanceManager.h"
+// include: c:\slayer\PC
 
 
 
@@ -253,3 +253,4 @@ void ChunkSystem::TChunkSetupProperties::XML_Serialize(TXMLPropertyFormatter& f)
 }
 // FUNCTION: SHH 0x10506f20 ??$XML_Element@UTChunkEffectProperties@ChunkSystem@@@TXMLPropertyFormatter@@QAEXPBDAAUTChunkEffectProperties@ChunkSystem@@00@Z
 // FUNCTION: SHH 0x10507060 ??$XML_Element@UTChunkEffectProperties@ChunkSystem@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTChunkEffectProperties@ChunkSystem@@11@Z
+// FUNCTION: SHH 0x105067f0 static ValidateName
