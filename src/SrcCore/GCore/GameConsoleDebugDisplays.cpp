@@ -1375,12 +1375,12 @@ void TConsoleDebugDisplayGOAP::DrawDebugInfo(const TRectangle& rcArea, const TVe
 		TVector vDummy;
 		TMatrix4 bone;
 		TAnimationAPI::Skel_GetBoneTransformInWorldSpace(pAI->m_pCharacter->m_pMesh->GetSkelInst(), pAI->m_pCharacter->m_chestBoneIndex, bone);
-		((TMatrix3&)bone).ExtractScale(&vDummy);
+		bone.Get_Matrix3()->ExtractScale(&vDummy);
 		TRnd3DPrim::Sphere(bone, 3.0f, TRGBA(1.0f, 0.0f, 1.0f, 1.0f), 12, 6, false, true, -1);
 
 		TAnimationAPI::Skel_GetBoneTransformInWorldSpace(pAI->m_pCharacter->m_pMesh->GetSkelInst(), pAI->m_pCharacter->m_headtrackmgr.HeadBoneIndex(), bone);
 		TRnd3DPrim::Sphere(bone, 3.0f, TRGBA(1.0f, 1.0f, 1.0f, 0.0f), 12, 6, false, true, -1);
-		((TMatrix3&)bone).ExtractScale(&vDummy);
+		bone.Get_Matrix3()->ExtractScale(&vDummy);
 		TRnd3DPrim::CoordinateSystem(bone, TVector(12.0f, 12.0f, 12.0f), TVector(0.0f, 0.0f, 0.0f), 1.5f, true, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), TRGBA(1.0f, 0.0f, 1.0f, 0.0f), TRGBA(1.0f, 0.0f, 0.0f, 1.0f), -1);
 	}
 
