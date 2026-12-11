@@ -1039,6 +1039,28 @@ int TFXParticleInstance::CreateParticles(float aElapsedTime, const TMatrix4& tmP
 
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 inline int TFXParticleInstance::Process_ModBehavior_None(TParticlePage* pParticleList, float* ageList) // FUNCTION: SHH 0x11009d90
 {
 	TParticle* pParticle = pParticleList->m_particles;
@@ -1311,234 +1333,234 @@ void TFXParticleInstance::ProcessAttribute(TParticlePage* pParticleList, TFXModA
 
 }
 
-bool TFXParticleInstance::TestParticle(TParticle& particleTest, TParticle* pOtherParticle, TFXParticleTemplate* pTemplate, float aElapsedTime, const TVector& vMovementDiff, const TVector& vMovementNorm) // STUB: SHH 0x11001dc0 // The collision, bounce and secondary-particle paths remain open.
+bool TFXParticleInstance::TestParticle(TParticle& particleTest, TParticle* pOtherParticle, TFXParticleTemplate* pTemplate, float aElapsedTime, const TVector& vMovementDiff, const TVector& vMovementNorm) // FUNCTION: SHH 0x11001dc0
 {
+	TFXParticleLivingParams* pLife = &pTemplate->m_ParticleParams;
+	float fScaledTime = aElapsedTime * m_fScale;
 
+	particleTest.wsAge += aElapsedTime;
 
+	if (particleTest.wsAge >= particleTest.wsLifetime)
+	{
+		return true;
+	}
+	else
+	{
 
+		unsigned char applyColorMod = 0;
 
+		if (m_colorMod.r != 0xff)
+		{
+			applyColorMod |= 1;
+		}
 
+		if (m_colorMod.g != 0xff)
+		{
+			applyColorMod |= 2;
+		}
 
+		if (m_colorMod.b != 0xff)
+		{
+			applyColorMod |= 4;
+		}
+		unsigned int colorMod_r, colorMod_g, colorMod_b;
+
+
+		if (applyColorMod)
+		{
+			colorMod_r = m_colorMod.r;
+			colorMod_g = m_colorMod.g;
+			colorMod_b = m_colorMod.b;
+		}
+
+		float fParticleAge = particleTest.wsAge * particleTest.wsLifetimeRcp;
 
+		ASSERTMSG((fParticleAge >= 0.0f), TString("TFXParticleInstance::UpdateParticles particle age (%f) is out of range (0.0 - 1.0)", fParticleAge));
+
+		TFXModMapper::SetModAge(particleTest.wsAge);
+		TFXModMapper::SetModNormalizedAge(fParticleAge);
 
+		particleTest.wsAspect = pLife->m_AspectRatio.Result();
+
+		if (!(pLife->m_Flags & 0x20))
+		{
+			particleTest.wsSize = pLife->m_Size.Result() * m_fScale;
+		}
+
+		if (!(pLife->m_Flags & 0x40))
+		{
+			particleTest.wsFrame = static_cast<unsigned char>(pLife->m_TextureFrame.Result());
+
+			if (particleTest.wsFrame == static_cast<int>(pLife->m_TextureFrame.GetMaximum()))
+			{
+				particleTest.wsFrame--;
+			}
+		}
+
+
+		TModulatorFunction::SetCollisionValue(particleTest.flags & 0x20);
+
+
+		if (!(particleTest.flags & 2))
+		{
+			float fRotationAngle = pLife->m_SpinRate.Result() * aElapsedTime;
 
+			int nDelta = fRotationAngle * (65535.0f / 360.0f);
 
+			if (particleTest.flags & 4)
+			{
+				nDelta = particleTest.wsRotation - nDelta;
+			}
+			else
+			{
+				nDelta = particleTest.wsRotation + nDelta;
+			}
+
+			particleTest.wsRotation = nDelta;
+		}
+
+		if (!(particleTest.flags & 1))
+		{
+
+			TFXParticleSim* pSim = pTemplate->m_Simulation;
+
+			while (pSim)
+			{
+				pSim->Simulate(&particleTest);
+				pSim = pSim->Next();
+			}
+
+			if (particleTest.flags & 9)
+			{
+				// R36: empty in the original; X360 _d line 1415 holds only the jump over the else.
+			}
+			else
+			{
+				particleTest.wsVel.y -= pLife->m_Weight.Result() * fScaledTime;
+
+				if (pLife->m_Flags & 2)
+				{
+
+					float reciprocalSqrt = LENGTH_RECIPROCAL(particleTest.wsVel);
+					float moveFactor = pLife->m_Velocity.Result() * fScaledTime * reciprocalSqrt;
+					particleTest.wsPt += particleTest.wsVel * moveFactor;
+				}
+				else
+				{
+
+					particleTest.wsPt += particleTest.wsVel * aElapsedTime;
+				}
+
+				if (pLife->m_Flags & 0x10)
+				{
+					particleTest.wsPt -= vMovementDiff;
+				}
+
+				if (pLife->m_Flags & 0x80)
+				{
+					TVector vNorm(particleTest.wsVel);
+					vNorm.Normalize();
+					particleTest.normal.Set(vNorm);
+				}
 
+				if (pLife->m_Flags & 0x200)
+				{
+					particleTest.normal.Set(vMovementNorm);
+				}
+			}
+		}
 
+		TFXParticleCreationParams* pCreator = &pTemplate->m_CreationParams;
 
 
+		if (pLife->m_bUseEndColor)
+		{
+			if (pCreator->m_ColorTableCount == 1)
+			{
 
+				float invertAge = 1.0f - fParticleAge;
+				particleTest.wsColor.r = static_cast<unsigned char>(pCreator->m_ColorTable[0].r * invertAge + pLife->m_EndColor.r * fParticleAge);
+				particleTest.wsColor.g = static_cast<unsigned char>(pCreator->m_ColorTable[0].g * invertAge + pLife->m_EndColor.g * fParticleAge);
+				particleTest.wsColor.b = static_cast<unsigned char>(pCreator->m_ColorTable[0].b * invertAge + pLife->m_EndColor.b * fParticleAge);
+			}
+			else
+			{
+				float tColorPortion = particleTest.wsColorStart * (1.0f / 65535.0f);
 
+				TRGB colorTemp;
+				colorTemp = CalcColor(tColorPortion);
 
 
+				float invertAge = 1.0f - fParticleAge;
+				colorTemp.r = colorTemp.r * invertAge + pLife->m_EndColor.r * fParticleAge;
+				colorTemp.g = colorTemp.g * invertAge + pLife->m_EndColor.g * fParticleAge;
+				colorTemp.b = colorTemp.b * invertAge + pLife->m_EndColor.b * fParticleAge;
 
+				particleTest.wsColor.Set(static_cast<unsigned char>(colorTemp.r), static_cast<unsigned char>(colorTemp.g), static_cast<unsigned char>(colorTemp.b));
+			}
+		}
 
 
 
+		int alpha = pLife->m_Alpha.Result() * 255.0;
 
+		if (alpha & 0xffffff00)
+		{
+			if (alpha < 0)
+			{
+				particleTest.wsColor.a = 0;
+			}
+			else
+			{
+				particleTest.wsColor.a = 0xff;
+			}
+		}
+		else
+		{
+			particleTest.wsColor.a = alpha;
+		}
 
+		if (applyColorMod)
+		{
+			if (applyColorMod & 1)
+			{
+				particleTest.wsColor.r = (particleTest.wsColor.r * colorMod_r) >> 8;
+			}
 
+			if (applyColorMod & 2)
+			{
+				particleTest.wsColor.g = (particleTest.wsColor.g * colorMod_g) >> 8;
+			}
 
+			if (applyColorMod & 4)
+			{
+				particleTest.wsColor.b = (particleTest.wsColor.b * colorMod_b) >> 8;
+			}
+		}
+	}
 
 
+	float dAge = particleTest.wsAge - pOtherParticle->wsAge;
 
+	TColor dColor = particleTest.wsColor; // R36: never read (an X360 _d local).
+	int dR = particleTest.wsColor.r - pOtherParticle->wsColor.r;
+	int dG = particleTest.wsColor.g - pOtherParticle->wsColor.g;
+	int dB = particleTest.wsColor.b - pOtherParticle->wsColor.b;
+	int dA = particleTest.wsColor.a - pOtherParticle->wsColor.a;
 
+	TVector dPt = particleTest.wsPt - pOtherParticle->wsPt;
 
+	int dRot = particleTest.wsRotation - pOtherParticle->wsRotation;
 
+	float dSize = particleTest.wsSize - pOtherParticle->wsSize;
 
 
+	if (MAbs(dSize) > 0.1f || MAbs(dRot) > 1 || dPt.Length() > 0.1f || MAbs(dAge) > 0.1f || MAbs(dR) > 1 || MAbs(dG) > 1 || MAbs(dB) > 1 || MAbs(dA) > 1)
 
+		return false;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	return false;
-
+	return true;
 }
 
 void TFXParticleInstance::PostRenderPages() // FUNCTION: SHH 0x110031f0
@@ -2142,28 +2164,6 @@ bool TFXParticleInstance::HasLivingParticles() const // FUNCTION: SHH 0x11005d90
 
 bool TFXParticleInstance::IsActive() const // FUNCTION: SHH 0x11005dc0
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 	ASSERTMSG(GetTemplate().IsPtrValid(), TString("Template does NOT exist/is NOT loaded!  -DAM"));
 	return GetState() == FXACTIVE || m_aNextState == FXACTIVATE || m_nLivingParticleCount + m_nNormalLiving > 0;
 }
