@@ -319,23 +319,23 @@ bool Matrix4InterpolateScaled(TMatrix4& dst, const TMatrix4& _from, const TMatri
 		&& MAbs(q1.z - q2.z) < 0.01f && MAbs(q1.w - q2.w) < 0.01f;
 }
 
-void Matrix4LookAt(TMatrix4& mOut, const TVector& vEyeLoc, const TVector& vAtLoc, const TVector& vUp) // STUB: SHH 0x10082b70 // The degenerate direction and basis normalization branches still differ.
+void Matrix4LookAt(TMatrix4& mOut, const TVector& vEyeLoc, const TVector& vAtLoc, const TVector& vUp) // STUB: SHH 0x10082b70 // Retail keeps a fourth 16-byte temporary (frame 0x40 vs 0x30) and merges the rl store of both paths.
 {
-	TVector dir = vAtLoc - vEyeLoc;
-	if (dir.Normalize() == 0.0f)
+	TVector dir, right, up;
+	dir = vAtLoc - vEyeLoc;
+	dir.Normalize();
+	if (dir.LengthSquared() == 0.0f)
 	{
 		mOut.Identity();
-
 		mOut.rl = vEyeLoc;
 		return;
 	}
-	TVector right = vUp % dir;
+	right = vUp % dir;
 
 	right.Normalize();
 
-	TVector up = dir % right;
+	up = dir % right;
 	up.Normalize();
-
 
 	mOut.Set(right, up, dir, vEyeLoc);
 }
