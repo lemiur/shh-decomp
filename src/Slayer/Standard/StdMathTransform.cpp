@@ -259,10 +259,10 @@ void TTransform::ApplyRotateNormal(const TVector& vOrig, const TVector& vNew) //
 {
 	if (!vOrig.Compare(vNew, 0.00005f))
 	{
-		TVector vAxis = vNew % vOrig;
+		TVector vAxis = Cross(vNew, vOrig);
 		if (vAxis.LengthSquared() < 0.00005f)
 		{
-			vAxis = vNew % TVector(-vOrig.z, vOrig.x, vOrig.y);
+			vAxis = Cross(vNew, TVector(-vOrig.z, vOrig.x, vOrig.y));
 		}
 
 		vAxis.Normalize();
@@ -486,10 +486,10 @@ TPlane TTransform::TransformPrim(const TPlane& tp, bool bInverse) // STUB: SHH 0
 
 
 
-TVector Cross(const TVector& v1, const TVector& v2) // FUNCTION: SHH 0x10c8fcb0
-{
-	return v1 % v2;
-}
+
+
+
+
 void TTransform::InverseTransform(TVector* pvDst, const TVector* pvSrc, int nCount) // FUNCTION: SHH 0x10c90530
 {
 	const TMatrix4 matrix(GetFullInversePrim());
