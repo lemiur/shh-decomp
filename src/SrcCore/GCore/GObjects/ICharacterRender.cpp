@@ -118,7 +118,7 @@ TVector ICharacter::Render_GetPosition() // FUNCTION: SHH 0x10577200
 
 
 
-void ICharacter::Render_Debug(const TDebugDrawOptions& options) // STUB: SHH 0x10577240 // every instruction matches except the registers of the Render_GetOffset call at 558: retail is two register-rotation steps ahead, as if two code-free statements stood between 536 and 557 (two `if (0) {}` there match; original unknown)
+void ICharacter::Render_Debug(const TDebugDrawOptions& options) // STUB: SHH 0x10577240 // every instruction matches except the registers of the Render_GetOffset call at 558: retail is two register-rotation steps ahead, as if two code-free statements stood between 536 and 557 (two `if (0) {}` there match; the X360 build has no code on lines 537-556, so a disabled block likely stood there; its text is unknown)
 {
 	TTimerManager::PushGroup(__FILE__, __LINE__, TIMERCAT_DEBUG);
 
