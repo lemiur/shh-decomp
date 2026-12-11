@@ -240,13 +240,13 @@ void physics::TRagdoll::SetKeyframedBonesFromRagdoll(const TMatrix4& modelToWorl
 
 }
 
-void physics::TRagdoll::SetupRagdoll() // STUB: SHH 0x10f97c50 // The singleton call and Havok rotation helper boundaries differ.
+void physics::TRagdoll::SetupRagdoll() // FUNCTION: SHH 0x10f97c50
 {
 	if (m_RagdollSetup)
 		return;
 
 	InitSkel();
-	hkpWorld* world = TPhysicsManager::Instance()->GetWorld()->GetHavokWorld();
+	hkpWorld* world = Instance()->GetWorld()->GetHavokWorld();
 
 	for (int i = 0; i < m_RagdollInstance->m_rigidBodies.getSize(); ++i)
 	{

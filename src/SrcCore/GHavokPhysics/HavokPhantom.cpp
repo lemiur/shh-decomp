@@ -86,7 +86,7 @@ physics::TPhantom::TPhantom(IObject* owner, const TPhantomProps& props, hkpShape
 {
 	SetEntityNodeData(this);
 	SetAllocationMark(10);
-	TPhysicsManager::Instance()->RegisterEntity(this);
+	Instance()->RegisterEntity(this);
 
 	hkTransform transform;
 	transform.setIdentity();

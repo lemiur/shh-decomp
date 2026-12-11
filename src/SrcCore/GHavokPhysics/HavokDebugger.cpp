@@ -544,11 +544,11 @@ void TVisualDebugger::EndFrame(float elapsed) // FUNCTION: SHH 0x10f872b0
 
 
 
-void TVisualDebugger::RenderCtrlF1Style() // STUB: SHH 0x10f88720 // Retail calls TPhysicsManager::Instance out of line.
+void TVisualDebugger::RenderCtrlF1Style() // FUNCTION: SHH 0x10f88720
 {
 	const TMatrix4& cameraMatrix = TGO::GetCamera()->Mtx_GetWorld();
 
-	for (const TEntityNode<TObjectInterface>* pRBListNode = TPhysicsManager::Instance()->GetEntityList().GetNext(); pRBListNode != 0; pRBListNode = pRBListNode->GetNext())
+	for (const TEntityNode<TObjectInterface>* pRBListNode = Instance()->GetEntityList().GetNext(); pRBListNode != 0; pRBListNode = pRBListNode->GetNext())
 	{
 		const TObjectInterface* pObjectInterface = pRBListNode->GetEntityNodeData();
 
