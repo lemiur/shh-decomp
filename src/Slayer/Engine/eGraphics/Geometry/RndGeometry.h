@@ -27,7 +27,7 @@ struct TRndGeometryBoundData
 };
 
 struct TRndVtxFormat;
-struct TRndVertexBufferResource; struct TRndIndexBufferResource;
+struct TRndVertexBufferResource; struct TRndIndexBufferResource; typedef TRndVertexBufferResource* TRndVertexBufferHandle;
 struct TRndVtxStream
 {
 	unsigned int m_vtxSize;

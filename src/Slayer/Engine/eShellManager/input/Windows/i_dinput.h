@@ -41,6 +41,8 @@ public:
 	TInputDevice_DI(INPUT_DEVICE device, unsigned char bDevID, TIF_Input_Implement* lpInput, IDirectInputDevice8A* lpdid);
 	virtual ~TInputDevice_DI();
 	virtual bool Poll();
+	GUID GetInstanceGUID() { return m_guidInstance; }
+	void SetInstanceGUID(GUID guid) { m_guidInstance = guid; }
 };
 
 struct TInputDeviceKeyboard : public TInputDevice_DI

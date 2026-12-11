@@ -73,10 +73,10 @@ struct __declspec(align(16)) TInputData
 		return (KEYBOARD.m_rgcKeys[byteIndex] & (1 << bitIndex)) != 0;
 	}
 	void SetKeyState(const unsigned char keyID, const bool onOff);
-	void JoyLX(float value) { CONTROLLER.m_rJoyLX = MapFloat(value); }
-	void JoyLY(float value) { CONTROLLER.m_rJoyLY = MapFloat(value); } void JoyLZ(float value) { CONTROLLER.m_rJoyLZ = MapFloat(value); }
-	void JoyRX(float value) { CONTROLLER.m_rJoyRX = MapFloat(value); }
-	void JoyRY(float value) { CONTROLLER.m_rJoyRY = MapFloat(value); } void JoyRZ(float value) { CONTROLLER.m_rJoyRZ = MapFloat(value); }
+	void JoyLX(float value) { CONTROLLER.m_rJoyLX = MapFloat(value); } float JoyLX() const { return MapChar(CONTROLLER.m_rJoyLX); }
+	void JoyLY(float value) { CONTROLLER.m_rJoyLY = MapFloat(value); } float JoyLY() const { return MapChar(CONTROLLER.m_rJoyLY); } void JoyLZ(float value) { CONTROLLER.m_rJoyLZ = MapFloat(value); } float JoyLZ() const { return MapChar(CONTROLLER.m_rJoyLZ); }
+	void JoyRX(float value) { CONTROLLER.m_rJoyRX = MapFloat(value); } float JoyRX() const { return MapChar(CONTROLLER.m_rJoyRX); }
+	void JoyRY(float value) { CONTROLLER.m_rJoyRY = MapFloat(value); } float JoyRY() const { return MapChar(CONTROLLER.m_rJoyRY); } void JoyRZ(float value) { CONTROLLER.m_rJoyRZ = MapFloat(value); } float JoyRZ() const { return MapChar(CONTROLLER.m_rJoyRZ); }
 	void SetControllerButtonValue(int index, float value)
 	{
 		CONTROLLER.m_rgrButtons[index] = static_cast<unsigned char>(value * 255.0f);
@@ -164,7 +164,7 @@ public:
 	void ClearEvent(unsigned int event);
 	void BlockUntilRelease() { m_fBlock = true; }
 	void UnBlock() { m_fBlock = false; }
-
+	unsigned char GetID() { return m_bDevID; } void SetID(unsigned char bDevID) { m_bDevID = bDevID; }
 	void SetDeadZone(float value) { m_fDeadZone = value; }
 	void SetSaturationZone(float value) { m_fSaturationZone = value; }
 };

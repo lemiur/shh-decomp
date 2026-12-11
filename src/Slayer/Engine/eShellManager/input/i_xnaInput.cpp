@@ -47,7 +47,7 @@ void TInputDeviceXboxController::Set(unsigned char bDevID, unsigned long dwPort,
 }
 
 
-void TInputDeviceXboxController::UpdateState(TInputFrame* lpFrame) // STUB: SHH 0x10f466f0 // Retail inlines the 7th TObjectState::Update in the button loop and omits the 4-byte MapChar temp on axes 0..4.
+void TInputDeviceXboxController::UpdateState(TInputFrame* lpFrame) // STUB: SHH 0x10f466f0 // Code-exact through the axes (Joy getters): retail /Ob1 still expands the loop's TObjectState::Update (ours budget-rejects it after six axis sites) and reserves no MapChar slot on axes 0..4.
 {
 	if (!IsEnabled())
 		return;
@@ -56,12 +56,12 @@ void TInputDeviceXboxController::UpdateState(TInputFrame* lpFrame) // STUB: SHH 
 	if (!m_dStates.Length())
 		return;
 
-	m_dStates.At(0).Update(TInputData::MapChar(data.CONTROLLER.m_rJoyLX));
-	m_dStates.At(1).Update(TInputData::MapChar(data.CONTROLLER.m_rJoyLY));
-	m_dStates.At(2).Update(TInputData::MapChar(data.CONTROLLER.m_rJoyLZ));
-	m_dStates.At(3).Update(TInputData::MapChar(data.CONTROLLER.m_rJoyRX));
-	m_dStates.At(4).Update(TInputData::MapChar(data.CONTROLLER.m_rJoyRY));
-	m_dStates.At(5).Update(TInputData::MapChar(data.CONTROLLER.m_rJoyRZ));
+	m_dStates.At(0).Update(data.JoyLX());
+	m_dStates.At(1).Update(data.JoyLY());
+	m_dStates.At(2).Update(data.JoyLZ());
+	m_dStates.At(3).Update(data.JoyRX());
+	m_dStates.At(4).Update(data.JoyRY());
+	m_dStates.At(5).Update(data.JoyRZ());
 
 	for (int i = CONTROLLER_AXES; i < m_dStates.Length(); i++)
 	{
