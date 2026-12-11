@@ -74,7 +74,18 @@ public:
 class hkStructureLayout
 {
 public:
-	struct LayoutRules;
+	struct LayoutRules
+	{
+		unsigned char m_bytesInPointer;
+		unsigned char m_littleEndian;
+		unsigned char m_reusePaddingOptimization;
+		unsigned char m_emptyBaseClassOptimization;
+	};
+	static const LayoutRules MsvcWin32LayoutRules;
+	static const LayoutRules Xbox360LayoutRules;
+	hkStructureLayout();
+	hkStructureLayout(const LayoutRules& rules);
+	LayoutRules m_rules;
 };
 
 class hkpHavokSnapshot
