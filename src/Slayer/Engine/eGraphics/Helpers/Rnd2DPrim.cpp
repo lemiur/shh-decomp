@@ -11,7 +11,7 @@ static int s_defaultRenderList;
 static bool s_bIgnoreZBuffer;
 #define Int(value) static_cast<int>(value)
 #include "../Geometry/RndIMM.h"
-struct TRndRectanglePrim { TVector2 pos[4]; TVector2 uv[4]; };
+#include "RndPrimitives.h"
 
 
 
@@ -195,9 +195,9 @@ void TRnd2DPrim::RectangleTextured(const TRndRectanglePrim& aVertexInfo, const T
 	{
 		for (unsigned int i = 0; i < 4; ++i)
 		{
-			pVtx->SetPosition(aVertexInfo.pos[stripOrder[i]].x, aVertexInfo.pos[stripOrder[i]].y, depth);
+			pVtx->SetPosition(aVertexInfo.m_dSSVertex[stripOrder[i]].x, aVertexInfo.m_dSSVertex[stripOrder[i]].y, depth);
 			pVtx->SetColor(color);
-			pVtx->SetUV(aVertexInfo.uv[stripOrder[i]].x, aVertexInfo.uv[stripOrder[i]].y);
+			pVtx->SetUV(aVertexInfo.m_dUV[stripOrder[i]].x, aVertexInfo.m_dUV[stripOrder[i]].y);
 			pVtx->Next();
 		}
 		TRndImm::End();
