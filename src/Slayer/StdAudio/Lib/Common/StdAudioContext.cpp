@@ -21,8 +21,8 @@ using namespace StdAudio;
 StdAudioContext* StdAudio::g_pDefaultStdAudioContext;
 // include: c:\slayer\pc
 namespace {
-const int CONTEXT_ID = 0xFF00;
-const int FIRST_DYNAMIC_ID = 0x11F00;
+const int CONTEXT_ID = 0xFF00; const int FIRST_STATIC_ID = 0x10F00;
+const int FIRST_DYNAMIC_ID = 0x11F00; const unsigned int NUM_STARTUP_PASSES = 5;
 const unsigned int CONTEXT_HASH_DIVISOR = 0x7F80; const char EMPTY_NAME[] = "";
 }
 
@@ -41,12 +41,12 @@ static void Hash_Deallocate(void* pData, int nSize) // FUNCTION: SHH 0x10c296a0 
 	StdAudioMemory::Free(pData);
 }
 }
+#include "../360/StdAudioHeart.h"
+#include "../PC-Win32/StdAudioSpeakerPCWin32.h"
+#include "StdAudioRest.h"
 
 
-
-
-
-StdAudioContext::StdAudioContext() // STUB: SHH 0x10c29090 // Recover PC speaker creation, heartbeat startup and their cleanup scopes.
+StdAudioContext::StdAudioContext() // FUNCTION: SHH 0x10c29090
 	: m_Benchmarks(0), m_ItemHash(Hash_Allocate, Hash_Deallocate, false),
 	m_NameHash(Hash_Allocate, Hash_Deallocate, false), m_pgPendingRemovals(0)
 {
@@ -56,11 +56,23 @@ StdAudioContext::StdAudioContext() // STUB: SHH 0x10c29090 // Recover PC speaker
 	m_bSerializePossessions = false;
 	m_bIsPreCaching.Set(false);
 	m_Size = sizeof(StdAudioContext);
+
+
+
+
+
+
 	SetAsDefaultContext();
+
+
+
+
+
 
 	if (m_pContext)
 		m_pContext->Remove(this);
 	m_pContext = this;
+
 	m_Id = CONTEXT_ID;
 	{
 		StdAudioLockAuto lock(m_pContext->m_IdLock);
@@ -68,215 +80,203 @@ StdAudioContext::StdAudioContext() // STUB: SHH 0x10c29090 // Recover PC speaker
 	}
 	m_ItemHash.SetDivisor(CONTEXT_HASH_DIVISOR);
 	m_NameHash.SetDivisor(CONTEXT_HASH_DIVISOR);
+
+
 	m_ItemHash.Insert(m_Id, this);
 	m_NameHash.Insert(m_Name.GetHash(), m_Id);
+
 	m_pDefaultOutput = 0;
+
+
+
 	m_pEventPool = new StdAudioEventPool;
+
 	m_pgHasEventsPending = new StdAudioGroup;
 	m_pgHasEventsPending->m_bSerializeInContext = false;
-	// The PC speaker construction and the heartbeat startup remain open.
+
+
+	m_pDefaultOutput = new StdAudioSpeakerPCWin32;
+
+
+
+
+
+
+
+
+
+
+
+	CreatePossessions();
+
+	if (m_pDefaultOutput)
+		m_pDefaultOutput->Play();
+
+	m_pHeart = new StdAudioHeart;
+
+
+
+
+	for (int t = 0; t < NUM_STARTUP_PASSES; t++)
+		Heartbeat();
+
+
+	if (IsError(m_pHeart->Start()))
+
+		STDAUDIO_DEBUG("Error starting heartbeat; sounds will be unavaible");
+
+
+
+	for (int t = 0; t < NUM_STARTUP_PASSES; t++)
+		StdAudioRest::Rest();
+
+	m_pgPendingRemovals = new StdAudioGroup;
+
+
+	m_pReaper = new StdAudioReaper;
+
+
+
+
+	{
+		StdAudioLockAuto lock(m_pContext->m_IdLock);
+		m_NextAvailableId = FIRST_STATIC_ID;
+	}
+
+	for (int t = 0; t < NUM_STARTUP_PASSES; t++)
+		StdAudioRest::Rest();
+
+	SetFermata(false);
 }
 
+#include "../../StdAudioCoder.h"
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-StdAudioContext::~StdAudioContext() // STUB: SHH 0x10c296c0 // Recover heartbeat shutdown, pending-removal draining and member teardown.
+StdAudioContext::~StdAudioContext() // FUNCTION: SHH 0x10c296c0
 {
-	// Needs the heartbeat shutdown and removal order.
+	if (m_pHeart)
+	{
+		delete m_pHeart;
+		m_pHeart = 0;
+	}
+
+	if (m_pgHasEventsPending)
+	{
+		m_pgHasEventsPending->Purge();
+		delete m_pgHasEventsPending;
+		m_pgHasEventsPending = 0;
+	}
+
+	if (m_pEventPool)
+	{
+		delete m_pEventPool;
+		m_pEventPool = 0;
+	}
+
+	if (!IsError(m_pDefaultOutput))
+		delete m_pDefaultOutput;
+
+
+
+	if (m_PossessionGroup)
+	{
+		StdAudioPossessions* pPossessions = LockTurn<StdAudioPossessions>(m_PossessionGroup);
+		if (pPossessions)
+		{
+			pPossessions->Unlock();
+			delete pPossessions;
+		}
+		m_PossessionGroup = 0;
+	}
+
+
+
+
+
+	ExecutePendingRemovals();
+
+	if (m_pgPendingRemovals)
+	{
+
+
+
+
+		StdAudioGroup* pOriginalPendingRemovals = m_pgPendingRemovals;
+		m_pgPendingRemovals = 0;
+		delete m_pgPendingRemovals; // the original deletes the member it has just cleared (R36)
+	}
+
+	unsigned int nItems = LengthLockless();
+	int idCurrent;
+	StdAudioItem* pItem;
+
+
+	while (LengthLockless())
+	{
+
+
+		idCurrent = GetFirstLockless();
+		pItem = LockTurn<StdAudioItem>(idCurrent, 0x4000);
+		if (!IsError(pItem) && pItem->m_pContext == this)
+		{
+			if (pItem->m_bIsProcess)
+			{
+				StdAudioProcess* pProcess = static_cast<StdAudioProcess*>(pItem);
+				pProcess->m_bIsAttached = false;
+				pProcess->m_bEventsEnqueuedLastTick.Set(false);
+				pProcess->m_State = SA_PROCESS_STOP;
+			}
+
+			delete pItem;
+		}
+		else
+		{
+
+
+
+
+			if (!IsError(idCurrent))
+			{
+				RemoveLockless(idCurrent);
+				STDAUDIO_DEBUG(*TString("Could not lock item %d for destruction: item may be leaked if heap is not reset now", idCurrent));
+			}
+		}
+	}
+
+
+	StdAudioDecoderOGG::ReleaseAllMemoryPools();
+
+	m_ItemHash.Remove(m_Id, this);
+
+
+
+
+
+
+
+
+	if (g_pDefaultStdAudioContext == this)
+		g_pDefaultStdAudioContext = 0;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
