@@ -140,7 +140,7 @@ public:
 	bool GetViewport(TRectangle& vp) { if (!(m_dependencyFlags & 2)) return false; vp = m_viewport; return true; }
 	TRndTexture* GetRenderTarget() { return m_pRenderBuffer; }
 	float GetDepthBias() const { return m_depthBias; }
-	float GetSlopeBias() const;
+	float GetSlopeBias() const { return m_slopeBias; }
 	void GetViewportDepthScaleAndOffset(float&, float&);
 	const TColor& GetClearColor() { return m_clearColour; }
 	bool ProjectAndClip(float&, TRectangle&, const TArray<TVector>&, TRectangle&, const bool);

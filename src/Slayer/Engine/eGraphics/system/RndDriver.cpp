@@ -71,11 +71,11 @@ void TRndDriver::ShutDown() // FUNCTION: SHH 0x1114e4e0
 }
 
 
-inline void TRndDriver::DisableClipPlane(unsigned int index)
-{
-	TRndPlatformDriver::m_clipPlaneFlags &= ~(1u << index);
-	gpD3DDevice->SetRenderState(D3DRS_CLIPPLANEENABLE, TRndPlatformDriver::m_clipPlaneFlags);
-}
+
+
+
+
+
 
 void TRndDriver::RenderStates_SetToDefault() // FUNCTION: SHH 0x1114e4f0
 {

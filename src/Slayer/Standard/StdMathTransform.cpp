@@ -412,8 +412,9 @@ TPlane TTransform::Transform(const TPlane& tp) // FUNCTION: SHH 0x10c916f0
 	return TransformPrim(tp, false);
 }
 
-TPlane TTransform::TransformPrim(const TPlane& tp, bool bInverse) // STUB: SHH 0x10c90da0 // The final point projection uses a different SSE schedule across the second and third points.
+TPlane TTransform::TransformPrim(const TPlane& tp, bool bInverse) // FUNCTION: SHH 0x10c90da0
 {
+	TPlane tpReturn;
 	TVector v1(tp.n);
 	TVector v2(tp.n);
 	TVector v3(tp.n);
@@ -462,10 +463,10 @@ TPlane TTransform::TransformPrim(const TPlane& tp, bool bInverse) // STUB: SHH 0
 		v3 = Transform(v3);
 	}
 
-	return TPlane(v1, v2, v3);
+	tpReturn.Compute(v1, v2, v3, 0.0f);
+
+	return tpReturn;
 }
-
-
 
 
 

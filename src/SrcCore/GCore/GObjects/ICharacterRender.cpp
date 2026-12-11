@@ -809,7 +809,7 @@ void ICharacter::Mtx_SnapInterpolation() // FUNCTION: SHH 0x1057c550
 
 
 
-void ICharacter::MarkUnloadedStreamingModel() // STUB: SHH 0x1057c5a0 // only line 817 differs: retail passes Render_GetPosition() through an inline taking const TVector& (pointer temp at esp+0xec) that copies 16 bytes into CylMat.rl; the helper is unknown
+void ICharacter::MarkUnloadedStreamingModel() // STUB: SHH 0x1057c5a0 // only line 817 differs: retail passes Render_GetPosition() through an inline taking const TVector& (pointer temp at esp+0xec) that copies 16 bytes into CylMat.rl; the helper is unknown (any inline taking the matrix and const TVector& with `m.rl = v;` gives retail exactly; SetTranslation's x/y/z body is proven by its claimed callers)
 {
 	TMatrix4 CylMat;
 	// Original quirk (R36): CharTop and CharBottom are computed and never used.

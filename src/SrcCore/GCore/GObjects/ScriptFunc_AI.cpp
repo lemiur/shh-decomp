@@ -170,14 +170,14 @@ int scripting::TScriptCharacter::AI_GetNumSquadMembers() // FUNCTION: SHH 0x1059
 	return 0;
 }
 
-void scripting::TScriptCharacter::AI_GetSquadPartnerID(int iPartnerIndex, int& nPartnerID) // STUB: SHH 0x1059c610 // Retail copies the partner pointer into one more temporary before GetAIObjectID; not reproduced yet.
+void scripting::TScriptCharacter::AI_GetSquadPartnerID(int iPartnerIndex, int& nPartnerID) // FUNCTION: SHH 0x1059c610
 {
 	TAISquad* pSquad = AI_GetSquad(this);
 
 
 	if (pSquad && iPartnerIndex >= 0 && iPartnerIndex < pSquad->GetNumSquadMembers())
 
-		nPartnerID = TAITools::GetAIObjectID(pSquad->GetSquadMembers()[iPartnerIndex]);
+		nPartnerID = pSquad->GetSquadMembers()[iPartnerIndex]->GetHOBJECT();
 
 	nPartnerID = 0; // BUG: original clears the ID it has just found
 }

@@ -443,7 +443,7 @@ template void TArray<TWatchText>::SetAllocLength(int);
 // FUNCTION: SHH 0x10283d60 ??0TInstHandleData@@QAE@XZ
 // FUNCTION: SHH 0x10283dc0 ??_GTCollisionPrimitiveShapeHandler@@UAEPAXI@Z
 
-TCollisionPrimitiveShapeHandler::TCollisionPrimitiveShapeHandler(ICollisionPrimitive* pBound) // STUB: SHH 0x10281b30 // Inline-budget flip on 3rd TInstHandleDataPosition (3600/3601).
+TCollisionPrimitiveShapeHandler::TCollisionPrimitiveShapeHandler(ICollisionPrimitive* pBound) // FUNCTION: SHH 0x10281b30
 {
 	m_pBound = pBound;
 
@@ -459,9 +459,9 @@ TCollisionPrimitiveShapeHandler::TCollisionPrimitiveShapeHandler(ICollisionPrimi
 			pHandle->m_nHandleAxis = 1;
 			m_aInstHandleDataArray.Add(pHandle);
 
-			pHandle = new TInstHandleDataPosition(TVector(0.0f, m_pBound->GetHeight(), 0.0f));
-			pHandle->m_nHandleAxis = 2;
-			m_aInstHandleDataArray.Add(pHandle);
+			TInstHandleDataPosition* pHandle2 = new TInstHandleDataPosition(TVector(0.0f, m_pBound->GetHeight(), 0.0f));
+			pHandle2->m_nHandleAxis = 2;
+			m_aInstHandleDataArray.Add(pHandle2);
 		}
 		break;
 
@@ -488,19 +488,19 @@ TCollisionPrimitiveShapeHandler::TCollisionPrimitiveShapeHandler(ICollisionPrimi
 			pHandle->m_nHandleAxis = 1;
 			m_aInstHandleDataArray.Add(pHandle);
 
-			pHandle = new TInstHandleDataPosition(TVector(0.0f, m_pBound->GetHeight(), 0.0f));
-			pHandle->m_nHandleAxis = 2;
-			m_aInstHandleDataArray.Add(pHandle);
+			TInstHandleDataPosition* pHandle2 = new TInstHandleDataPosition(TVector(0.0f, m_pBound->GetHeight(), 0.0f));
+			pHandle2->m_nHandleAxis = 2;
+			m_aInstHandleDataArray.Add(pHandle2);
 
-			pHandle = new TInstHandleDataPosition(TVector(0.0f, 0.0f, m_pBound->GetWidth() * 0.5f));
-			pHandle->m_nHandleAxis = 4;
-			m_aInstHandleDataArray.Add(pHandle);
+			TInstHandleDataPosition* pHandle3 = new TInstHandleDataPosition(TVector(0.0f, 0.0f, m_pBound->GetWidth() * 0.5f));
+			pHandle3->m_nHandleAxis = 4;
+			m_aInstHandleDataArray.Add(pHandle3);
 		}
 		break;
 	}
 }
 
-bool TCollisionPrimitiveShapeHandler::OnHandleUpdate(TInstHandleData* pInstHandleData) // STUB: SHH 0x10282950 // Frame 0x104 vs 0x10c (+8B): 2 calls to non-inline TVector::Length().
+bool TCollisionPrimitiveShapeHandler::OnHandleUpdate(TInstHandleData* pInstHandleData) // FUNCTION: SHH 0x10282950
 {
 	switch (m_pBound->GetBoundType())
 	{
@@ -512,14 +512,14 @@ bool TCollisionPrimitiveShapeHandler::OnHandleUpdate(TInstHandleData* pInstHandl
 			case 1:
 				{
 					TInstHandleDataPosition* pPos = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
-					m_pBound->SetRadius(MathMin(MathMax(1.0f, pPos->m_vPosition.Length()), 1e19f));
+					m_pBound->SetRadius(MathRange(1.0f, pPos->m_vPosition.Length(), 1e19f));
 					pCylinder->radius = m_pBound->GetRadius();
 				}
 				break;
 			case 2:
 				{
 					TInstHandleDataPosition* pPos = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
-					m_pBound->SetHeight(MathMin(MathMax(1.0f, pPos->m_vPosition.y), 1e38f));
+					m_pBound->SetHeight(MathRange(1.0f, pPos->m_vPosition.y, 1e38f));
 					pCylinder->v2.y = m_pBound->GetHeight();
 				}
 				break;
@@ -530,8 +530,8 @@ bool TCollisionPrimitiveShapeHandler::OnHandleUpdate(TInstHandleData* pInstHandl
 	case 0:
 		{
 			TInstRenderDataSphere* pSphere = rtti_cast<TInstRenderDataSphere>(m_aInstRenderDataArray[0]);
-			TInstHandleDataPosition* pPos = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
-			m_pBound->SetRadius(MathMin(MathMax(1.0f, pPos->m_vPosition.Length()), 1e19f));
+			TInstHandleDataPosition* pPosition = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
+			m_pBound->SetRadius(MathRange(1.0f, pPosition->m_vPosition.Length(), 1e19f));
 			pSphere->radius = m_pBound->GetRadius();
 		}
 		break;
@@ -544,21 +544,21 @@ bool TCollisionPrimitiveShapeHandler::OnHandleUpdate(TInstHandleData* pInstHandl
 			case 1:
 				{
 					TInstHandleDataPosition* pPos = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
-					m_pBound->SetDepth(MathMin(MathMax(1.0f, pPos->m_vPosition.x * 2.0f), 1e38f));
+					m_pBound->SetDepth(MathRange(1.0f, pPos->m_vPosition.x * 2.0f, 1e38f));
 					pBox->vSize.x = m_pBound->GetDepth();
 				}
 				break;
 			case 2:
 				{
 					TInstHandleDataPosition* pPos = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
-					m_pBound->SetHeight(MathMin(MathMax(1.0f, pPos->m_vPosition.y), 1e38f));
+					m_pBound->SetHeight(MathRange(1.0f, pPos->m_vPosition.y, 1e38f));
 					pBox->vSize.y = m_pBound->GetHeight();
 				}
 				break;
 			case 4:
 				{
 					TInstHandleDataPosition* pPos = rtti_cast<TInstHandleDataPosition>(pInstHandleData);
-					m_pBound->SetWidth(MathMin(MathMax(1.0f, pPos->m_vPosition.z * 2.0f), 1e38f));
+					m_pBound->SetWidth(MathRange(1.0f, pPos->m_vPosition.z * 2.0f, 1e38f));
 					pBox->vSize.z = m_pBound->GetWidth();
 				}
 				break;

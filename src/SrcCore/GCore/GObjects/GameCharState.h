@@ -127,9 +127,9 @@ struct TCharState
 	bool GetBuddyTransFlag();
 	void SearchTransOptions();
 	unsigned int GetCurrentStateId() const;
-	void SeqCollision_MarkForDisable(IObject* pObject);
+	void SeqCollision_MarkForDisable(IObject* pObject) { m_dNoHitList.Add(pObject); }
 	void SeqCollision_ClearDisable() { m_dNoHitList.Clear(); }
-	bool SeqCollision_CanHit(IObject* pObject);
+	bool SeqCollision_CanHit(IObject* pObject) { return !m_dNoHitList.Contains(pObject); }
 	void PushRunMode(unsigned int runMode);
 	void PopRunMode();
 	void SetPreviewModeAnim(short anim);

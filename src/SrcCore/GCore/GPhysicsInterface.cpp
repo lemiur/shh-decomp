@@ -419,7 +419,7 @@ template physics::TRigidBody* const& TArray<physics::TRigidBody*>::At(int)const 
 
 
 
-// STUB: SHH 0x10224510 ?setIdentity@hkMatrix3@@QAEXXZ // Declined setZero expansion leaves a four-byte frame difference.
+// STUB: SHH 0x10224510 ?setIdentity@hkMatrix3@@QAEXXZ // the declined setZero reserves 0x18 bytes here (hkVector4 zero + 8), retail 0x1c; plain inline setZero4 changes nothing
 
 
 

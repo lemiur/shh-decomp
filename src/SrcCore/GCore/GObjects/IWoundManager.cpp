@@ -3264,7 +3264,7 @@ TRndTextureProcedure_TextureHint* CreateTextureHintProcedure(TRndMeshStatic* pRn
 
 
 
-bool IWoundManager::TCharacterDecalInstance::Init(ICharacter* pChar, TIDString idsCharacterDecal, const TMatrix4& matWorldImpact, short boneIndex) // STUB: SHH 0x102d2820 // Retail loads the double-precision axis flip into a separate SSE register.
+bool IWoundManager::TCharacterDecalInstance::Init(ICharacter* pChar, TIDString idsCharacterDecal, const TMatrix4& matWorldImpact, short boneIndex) // FUNCTION: SHH 0x102d2820
 {
 	m_pCharacterDecal = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->FindCharacterDecal(idsCharacterDecal);
 	if (!m_pCharacterDecal)
@@ -3326,8 +3326,8 @@ bool IWoundManager::TCharacterDecalInstance::Init(ICharacter* pChar, TIDString i
 				{
 					bCameraUpdated = true;
 					TMatrix4 matCamera(m_matWorldImpact);
-					matCamera.rz.x *= -1.0; matCamera.rz.y *= -1.0; matCamera.rz.z *= -1.0;
-					matCamera.rx.x *= -1.0; matCamera.rx.y *= -1.0; matCamera.rx.z *= -1.0;
+					matCamera.rz *= -1.0f;
+					matCamera.rx *= -1.0f;
 					s_pTmpCam->SetMatrix(matCamera);
 					s_pTmpCam->SetFOV(m_pCharacterDecal->m_scale);
 					m_matProjection = s_pTmpCam->GetShaderTextureMatrix();
@@ -3403,8 +3403,8 @@ bool IWoundManager::TCharacterDecalInstance::Init(ICharacter* pChar, TIDString i
 			{
 				bCameraUpdated = true;
 				TMatrix4 matCamera(m_matWorldImpact);
-				matCamera.rz.x *= -1.0; matCamera.rz.y *= -1.0; matCamera.rz.z *= -1.0;
-				matCamera.rx.x *= -1.0; matCamera.rx.y *= -1.0; matCamera.rx.z *= -1.0;
+				matCamera.rz *= -1.0f;
+				matCamera.rx *= -1.0f;
 				s_pTmpCam->SetMatrix(matCamera);
 				s_pTmpCam->SetFOV(m_pCharacterDecal->m_scale);
 				m_matProjection = s_pTmpCam->GetShaderTextureMatrix();

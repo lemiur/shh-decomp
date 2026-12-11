@@ -23,16 +23,16 @@
 #include "../../GHavokPhysics/HavokRigidBodyApi.h"
 // include: c:\slayer\PC
 
+#include "CharScriptImplement.h"
+#include "TargetFinder.h"
+#include "AttackTable.h"
+#include "GAttackCollision.h"
 
-
-
-
-
-
-
-
-
-
+struct TGTargeterTransform
+{
+	TVector pos;
+	TMatrix3 invRotation;
+};
 
 
 
@@ -432,148 +432,148 @@ void ICharacterCapsules::Render_Debug(const TDebugDrawOptions& options) // STUB:
 
 
 
-void ICharacterCapsules::Event_HitDefensiveCapsule(TRegisterCapsule* attacker, const TEventParams_Bump& params) // STUB: SHH 0x10560d80
+void ICharacterCapsules::Event_HitDefensiveCapsule(TRegisterCapsule* attacker, const TEventParams_Bump& params) // FUNCTION: SHH 0x10560d80
 {
+	ICharacterCapsules* other = rtti_cast<ICharacterCapsules>(params.m_pTouched);
+
+	TGTargetProspect aProspect;
+	aProspect.type = GTARGETTYPE_NONE;
+
+
+	if (params.m_pTouched)
+	{
+		TGTargeterTransform aTransform;
+
+		aTransform.invRotation = TMatrix3::IDENTITY;
+		aTransform.pos = TVector::ZERO;
+
+		params.m_pTouched->GetAsTarget(aProspect, m_pOwner, aTransform);
+	}
+
+	if (aProspect.type == GTARGETTYPE_BREAKABLE)
+	{
+		if (m_pOwner->pScriptData->pState->SeqCollision_CanHit(params.m_pTouched))
+		{
+			TAttackInfo attackInfo;
+			bool bExitEarly = false;
+			scripting::TScrSequenceInstanceData* pSequenceData = m_pOwner->m_script->GetSequenceData(m_pOwner->m_script->GetPrimarySequence()->GetSeqIndex());
+
+
+
+			if (pSequenceData->attackTableEntry == -1 && pSequenceData->tableIndex == 0)
+			{
+
+
+
+				bExitEarly = true;
+			}
+			int nAttackIndex = pSequenceData->attackTableEntry;
+			const scripting::TScriptCharacter* pScrAttacker = m_pOwner->m_script;
+
+
+
+			if (!pScrAttacker->m_attackTable[pSequenceData->tableIndex]->Get(attackInfo, nAttackIndex))
+			{
+
+
+
+				bExitEarly = true;
+			}
+			// The breakable branch computes bExitEarly and never reads it (R36).
+			m_pOwner->pScriptData->pState->SeqCollision_MarkForDisable(params.m_pTouched);
+			TGDamage damage;
+			damage.damage = attackInfo.damage;
+			damage.pObject = params.m_pTouched;
+			damage.pObjectAttacker = m_pOwner;
+			damage.vImpactPoint = params.m_contactPoint;
+			damage.vImpactVelocity = params.m_incomingVelocity;
+			TGO::Object_Damage(params.m_pTouched, damage);
+		}
+		return;
+	}
+
+	if (!other)
+		return;
+
+	int defSubIndex = -1;
+	for (int i = 0; i < other->m_defensiveCapsules.Length(); i++)
+		if (other->m_defensiveCapsules[i] == params.m_otherRep)
+			defSubIndex = i;
+
+	if (defSubIndex != -1)
+	{
+		if (m_pOwner->pScriptData->pState->SeqCollision_CanHit(other->m_pOwner))
+		{
+			TAttackInfo attackInfo;
+			bool bExitEarly = false;
+			scripting::TScrSequenceInstanceData* pSequenceData = m_pOwner->m_script->GetSequenceData(m_pOwner->m_script->GetPrimarySequence()->GetSeqIndex());
+
+
+
+			if (pSequenceData->attackTableEntry == -1 && pSequenceData->tableIndex == 0)
+			{
+
+
+				bExitEarly = true;
+			}
+			int nAttackIndex = pSequenceData->attackTableEntry;
+			const scripting::TScriptCharacter* pScrAttacker = m_pOwner->m_script;
+
+
+
+			if (!pScrAttacker->m_attackTable[pSequenceData->tableIndex]->Get(attackInfo, nAttackIndex))
+			{
+
+
+				bExitEarly = true;
+			}
+
+			m_pOwner->pScriptData->pState->SeqCollision_MarkForDisable(other->m_pOwner);
+			if (bExitEarly)
+			{
+				m_pOwner->pScriptData->pState->SeqCollision_ClearDisable();
+				return;
+			}
+
+			ICharacter* defender = other->m_pOwner;
+			TRegisterCapsule* defenderCapsule = &other->m_dList.At(defSubIndex);
+
+
+
+			// pCap is never read (R36).
+			const TMeshCapsuleInfo::TCapsule* pCap = defenderCapsule->pCreatedFrom;
+
+			if (!(attackInfo.flags & 1) || m_pOwner->pScriptData->m_pTargetFinder->GetTarget() == defender->GetID())
+			{
+				scripting::TSequence* attackSequenceToReactFrom = m_pOwner->pState->GetCurrentSequence();
+				TAttackCollision data;
+				data.m_pAttacker = m_pOwner;
+				data.m_pDefender = defender;
+				data.m_attackerLabel = m_pOwner->pState->m_label;
+				data.m_pAttackSequence = attackSequenceToReactFrom;
+				data.m_pUseWeaponTable = NULL;
+				data.m_pUseGrappleTable = m_pOwner->pScriptData->interact.pGrappleTable;
+
+
+				data.m_attackerWorldPoint = params.m_contactPoint;
+
+				TVector attackLineZ = defender->Mtx_GetPosition() - m_pOwner->Mtx_GetPosition();
+				attackLineZ.y = 0.0f;
+				attackLineZ.Normalize();
+				m_pOwner->pScriptData->pState->GetForcedVelocityDir(data.m_attackerWorldVelocity, attackLineZ, attackLineZ);
+				data.m_boneData.m_pAttackerCapsule = attacker; data.m_boneData.m_pDefenderCapsule = defenderCapsule;
+
+				m_pOwner->Event_PreHitReactingCharacter(params, data, defender);
+
+				defender->pScriptData->Activate();
+				defender->Reaction_Call(&params, data, NULL);
+				m_pOwner->pScriptData->Activate();
+
+				m_pOwner->Event_HitReactingCharacter(params, data, defender);
+			}
+		}
+	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void ICharacterCapsules::Cap_DefenseStatus(int index, bool enabled) // FUNCTION: SHH 0x105616e0
 {

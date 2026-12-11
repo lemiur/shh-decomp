@@ -1992,10 +1992,12 @@ void TWeaponAnimationData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: 
 // FUNCTION: SHH 0x104429a0 ??_GTWeaponComponentPickup@@UAEPAXI@Z
 // FUNCTION: SHH 0x104429e0 ??_GTWeaponComponentShoot@@UAEPAXI@Z
 // FUNCTION: SHH 0x10442a20 ??1TShellCasingsFX@@QAE@XZ
+// FUNCTION: SHH 0x10442a80 ??0GSound@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x10442bb0 ??_GTWeaponComponentShootAuto@@UAEPAXI@Z
 // FUNCTION: SHH 0x10442bf0 ??_GTWeaponComponentShootBurst@@UAEPAXI@Z
 // FUNCTION: SHH 0x10442c30 ??_GTWeaponComponentOmniLight@@UAEPAXI@Z
 // FUNCTION: SHH 0x10442c70 ??_GTWeaponComponentAttach@@UAEPAXI@Z
+// FUNCTION: SHH 0x10442cb0 ??_GGSound@@UAEPAXI@Z
 // FUNCTION: SHH 0x104460e0 ??$XML_DeserializeText@UIWeapon@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUIWeapon@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
 #include "XMLDataLoader.hpp"
 template bool TXMLPropertyArchiveHandler::XML_DeserializeText<IWeapon>(char const*, IWeapon&, TTextReader&, TSaxParserInterface*);
