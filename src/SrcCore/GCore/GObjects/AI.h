@@ -44,7 +44,7 @@ template <int N0> struct TBitField;
 
 struct TAI
 {
-	friend struct TAIAttackMgr; friend struct scripting::TScriptCharacter;
+	friend struct TAIAttackMgr; friend struct scripting::TScriptCharacter; friend struct TConsoleDebugDisplayAIInfo;
 
 	void TickGoap(float fElapsed);
 	void UpdateNavMeshPoly();
