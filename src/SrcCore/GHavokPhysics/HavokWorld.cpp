@@ -106,10 +106,10 @@ void physics::TBroadPhaseBorder::maxPositionExceededCallback(hkpEntity* body) //
 	hkpBroadPhaseBorder::maxPositionExceededCallback(body);
 }
 
-physics::TSectorShape::TSectorShape(const TMeshProps& props) // STUB: SHH 0x10fa3ea0 // The sector shape constructor and property load order differ.
+physics::TSectorShape::TSectorShape(const TMeshProps& props) // FUNCTION: SHH 0x10fa3ea0
 	: m_moppShape(0), m_sector(0)
 {
-	m_sector.m_pResBase = import::ImportSceneSector(props.GetMeshPath()).m_pResBase;
+	m_sector = (const TResource<const TSectorCollisionData>&)import::ImportSceneSector(props.GetMeshPath());
 	if (m_sector.IsPtrValid())
 	{
 		m_moppShape = m_sector->m_moppShape;
