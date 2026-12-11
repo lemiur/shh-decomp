@@ -2136,3 +2136,4 @@ template THash<TScriptDef*>::THashNode* THash<TScriptDef*>::AllocNode();
 // FUNCTION: SHH 0x1031e450 ?OnMapUnload@?$THash@PAUTScriptDef@@@@QAEXXZ
 // FUNCTION: SHH 0x1031eb90 ??$?6UTTypeInfoPrim@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTTypeInfoPrim@@@@@Z
 // FUNCTION: SHH 0x1031ed20 ??$?6UTGMMeshSpec@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTGMMeshSpec@@@@@Z
+// FUNCTION: SHH 0x10320c70 ??$placement_new@UTGMMeshSpec@@U1@@@YAPAUTGMMeshSpec@@PAXABU0@@Z
