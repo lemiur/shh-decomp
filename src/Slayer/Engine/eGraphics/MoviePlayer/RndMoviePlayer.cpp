@@ -520,38 +520,11 @@ void TRndMoviePlayerPlatformSpecificData::DecodeNextFrame() // FUNCTION: SHH 0x1
 
 
 	TTimerManager::PopTimer(__FILE__, __LINE__);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
+
+
+
+
 
 
 void TRndMoviePlayerPlatformSpecificData::PrintUsageInformation() // FUNCTION: SHH 0x11176140
@@ -679,8 +652,8 @@ static void GetMovieFilePath(const char* pMovieFilename, TString& outPath) // FU
 
 
 
-void TRndMoviePlayer::SynchronizeAndUpdateMovies() // STUB: SHH 0x11176cb0 // The command queue, deferred platform objects and decoded-frame handoff remain open.
-{
+void TRndMoviePlayer::SynchronizeAndUpdateMovies() // FUNCTION: SHH 0x11176cb0
+{	TTimerManager::PushTimer(__FILE__, __LINE__, "SynchronizeAndUpdateMovies");
 
 
 
@@ -690,87 +663,191 @@ void TRndMoviePlayer::SynchronizeAndUpdateMovies() // STUB: SHH 0x11176cb0 // Th
 
 
 
+	for (TSList<TRndMoviePlayer*>::iterator iter = m_pMoviePlayerList->begin(); iter != m_pMoviePlayerList->end(); ++iter)
+	{
 
+		TRndMoviePlayer* pMoviePlayer = *iter;
 
 
+		TRndMoviePlayerPlatformSpecificData* pPlatformSpecificData = pMoviePlayer->m_pPlatformSpecficData;
+		ASSERT(pPlatformSpecificData != NULL);
 
 
+		if (pMoviePlayer->m_playerCommand & RND_MOVIEPLAYER_COMMAND_OPEN)
+		{
 
+			ASSERT( ! ( pPlatformSpecificData->m_Status & RND_PLATFORMMOVIEPLAYER_STATUS_OPENED ) );
 
+			if (pMoviePlayer->m_bOpenFromMemory)
 
+				pPlatformSpecificData->Open((const char*)pMoviePlayer->m_pMemoryFile, pMoviePlayer->IsSoundEnabled(), true);
 
+			else
+			{
 
 
+				TString moviePath;
+				GetMovieFilePath(pMoviePlayer->m_movieFilename, moviePath);
+				pPlatformSpecificData->Open(*moviePath, pMoviePlayer->IsSoundEnabled(), false);
+			}
 
 
 
+			pPlatformSpecificData->DecodeNextFrame();
 
 
+			pMoviePlayer->m_movieWidth = pPlatformSpecificData->GetWidth();
+			pMoviePlayer->m_movieHeight = pPlatformSpecificData->GetHeight();
+			pMoviePlayer->m_movieNumFrames = pPlatformSpecificData->GetNumFrames();
+			pMoviePlayer->m_movieFramerate = pPlatformSpecificData->GetFrameRate();
+			pMoviePlayer->m_movieCurrentFrameNum = pPlatformSpecificData->GetCurrentFrameNumber();
 
 
+			if (pMoviePlayer->m_pFinalCompositeTexture)
+			{
+				pMoviePlayer->m_pFinalCompositeTexture->Deallocate();
+				delete pMoviePlayer->m_pFinalCompositeTexture;
+			}
 
 
+			if (!pMoviePlayer->m_bIsFullScreen)
+			{
 
+				pMoviePlayer->m_pFinalCompositeTexture = new TRndTexture;
+				pMoviePlayer->m_pFinalCompositeTexture->Allocate("MOV_FRM", pMoviePlayer->m_movieWidth, pMoviePlayer->m_movieHeight, 0, ST_TEXTUREDIMENSION_2D, RND_PIXELFORMAT_32BIT_INTEGER, RND_TEXTUREUSAGE_TEXTURE | RND_TEXTUREUSAGE_COLORBUFFER | RND_TEXTUREUSAGE_DISABLETILING | RND_TEXTUREUSAGE_ALLOC_TEMPORARY, 1);
+			}
 
 
+			ASSERT( ! m_pPlatformSpecficDataList->Contains( pPlatformSpecificData ) );
+			m_pPlatformSpecficDataList->PushBack(pPlatformSpecificData);
 
 
+			pMoviePlayer->m_playerCommand &= ~RND_MOVIEPLAYER_COMMAND_OPEN;
+		}
 
+		if (pMoviePlayer->m_playerCommand & RND_MOVIEPLAYER_COMMAND_CLOSE)
+		{
 
+			ASSERT( ( pPlatformSpecificData->m_Status & RND_PLATFORMMOVIEPLAYER_STATUS_OPENED ) );
 
 
+			pPlatformSpecificData->Close();
 
 
+			ASSERT( m_pPlatformSpecficDataList->Contains( pPlatformSpecificData ) );
+			m_pPlatformSpecficDataList->Remove(pPlatformSpecificData);
 
 
+			if (pMoviePlayer->m_pFinalCompositeTexture)
+			{
+				pMoviePlayer->m_pFinalCompositeTexture->Deallocate();
+				delete pMoviePlayer->m_pFinalCompositeTexture;
+				pMoviePlayer->m_pFinalCompositeTexture = 0;
+			}
 
 
+			pMoviePlayer->m_playerCommand &= ~RND_MOVIEPLAYER_COMMAND_CLOSE;
+		}
 
+		if (pMoviePlayer->m_playerCommand & RND_MOVIEPLAYER_COMMAND_PLAY)
+		{
 
+			ASSERT( ( pPlatformSpecificData->m_Status & RND_PLATFORMMOVIEPLAYER_STATUS_OPENED ) );
 
 
+			ASSERT( m_pPlatformSpecficDataList->Contains( pPlatformSpecificData ) );
 
 
+			pPlatformSpecificData->Play();
 
 
+			if (pPlatformSpecificData->m_Status & RND_PLATFORMMOVIE_STATUS_DONE)
+			{
 
+				if (pMoviePlayer->m_bLoop)
+				{
+					pPlatformSpecificData->Seek(0);
+					pPlatformSpecificData->Play();
+				}
+				else
+				{
 
+					pMoviePlayer->m_playerCommand &= ~RND_MOVIEPLAYER_COMMAND_PLAY;
+				}
+			}
 
 
+			pMoviePlayer->m_movieCurrentFrameNum = pPlatformSpecificData->GetCurrentFrameNumber();
+		}
 
+		if (pMoviePlayer->m_playerCommand & RND_MOVIEPLAYER_COMMAND_PAUSE)
+		{
 
+			ASSERT( ( pPlatformSpecificData->m_Status & RND_PLATFORMMOVIEPLAYER_STATUS_OPENED ) );
 
 
+			ASSERT( m_pPlatformSpecficDataList->Contains( pPlatformSpecificData ) );
 
 
+			if (pPlatformSpecificData->m_Status & RND_PLATFORMMOVIE_STATUS_DONE)
+			{
 
+				pMoviePlayer->m_playerCommand &= ~RND_MOVIEPLAYER_COMMAND_PAUSE;
+			}
+			else
+			{
 
+				pPlatformSpecificData->Pause();
+			}
+		}
 
 
+		if (pMoviePlayer->m_playerCommand & RND_MOVIEPLAYER_COMMAND_SEEK)
+		{
 
+			ASSERT( ( pPlatformSpecificData->m_Status & RND_PLATFORMMOVIEPLAYER_STATUS_OPENED ) );
 
 
+			ASSERT( m_pPlatformSpecficDataList->Contains( pPlatformSpecificData ) );
 
 
+			pPlatformSpecificData->Seek(pMoviePlayer->m_seekToFrameNumber);
 
 
+			pMoviePlayer->m_playerCommand &= ~RND_MOVIEPLAYER_COMMAND_SEEK;
+		}
 
 
+		if (pMoviePlayer->m_playerCommand & RND_MOVIEPLAYER_COMMAND_SETVOLUME)
+		{
 
+			ASSERT( ( pPlatformSpecificData->m_Status & RND_PLATFORMMOVIEPLAYER_STATUS_OPENED ) );
 
 
+			for (unsigned int i = 0; i < 6; i++)
+				pPlatformSpecificData->SetVolume(i, pMoviePlayer->m_currentVolume);
 
 
+			pMoviePlayer->m_playerCommand &= ~RND_MOVIEPLAYER_COMMAND_SETVOLUME;
+		}
+	}
 
 
+	for (TSList<TRndMoviePlayerPlatformSpecificData*>::iterator iter = m_pPlatformSpecficDataList->begin(); iter != m_pPlatformSpecficDataList->end(); ++iter)
+	{
 
+		TRndMoviePlayerPlatformSpecificData* pPlatformSpecificData = *iter;
 
 
+		TRndMoviePlayer* pParentMoviePlayer = pPlatformSpecificData->m_pParent;
 
 
 
 
+		for (unsigned int i = 0; i < 4; i++)
 
+			pParentMoviePlayer->m_currentFrame.RenderedFrame[i] = pPlatformSpecificData->m_pDecodeTextures[i];
+	}
 
 
 
@@ -783,125 +860,48 @@ void TRndMoviePlayer::SynchronizeAndUpdateMovies() // STUB: SHH 0x11176cb0 // Th
 
 
 
+	for (TSList<TRndMoviePlayerPlatformSpecificData*>::iterator iter = m_pPlatformSpecficDataList->begin(); iter != m_pPlatformSpecficDataList->end(); ++iter)
+	{
 
+		TRndMoviePlayerPlatformSpecificData* pPlatformSpecificData = *iter;
 
 
+		TRndMoviePlayer* pParentMoviePlayer = pPlatformSpecificData->m_pParent;
 
 
+		if (pPlatformSpecificData->m_Status & RND_PLATFORMMOVIE_STATUS_FRAME_DECODED)
+		{
 
+			pParentMoviePlayer->m_playerCommand |= RND_MOVIEPLAYER_COMMAND_COMPOSITE;
 
 
+			pPlatformSpecificData->m_Status &= ~RND_PLATFORMMOVIE_STATUS_FRAME_DECODED;
+		}
+	}
 
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

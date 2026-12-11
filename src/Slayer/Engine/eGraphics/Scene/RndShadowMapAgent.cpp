@@ -990,7 +990,7 @@ void TRndShadowMapAgent::ResetResources(const bool bDelete) // FUNCTION: SHH 0x1
 }
 
 
-void TRndGridProj::Allocate(TGridData& gridData) // STUB: SHH 0x11129530 // The grid projector allocation, naming, and shadow-map buffer borrows are incomplete.
+void TRndGridProj::Allocate(TGridData& gridData) // FUNCTION: SHH 0x11129530
 {
 	m_matrix.rl = TVector(gridData.m_xOffset, gridData.m_yOffset, 0.0f);
 	for (unsigned int i = 0; i < 2; ++i)
@@ -1688,7 +1688,7 @@ void TRndShadowMapAgent::CreateGridPool() // FUNCTION: SHH 0x1112add0
 }
 
 
-unsigned int TRndShadowMapAgent::CalcClippedFrustumViewport(TRndCamera* pCamera, TRndProjectorLight* pProjector, const TBoundSphere& bound, TRectangle& viewport) // STUB: SHH 0x1112b390 // Verify the scoped face constructor, projection helpers, and clipping code generation.
+unsigned int TRndShadowMapAgent::CalcClippedFrustumViewport(TRndCamera* pCamera, TRndProjectorLight* pProjector, const TBoundSphere& bound, TRectangle& viewport) // FUNCTION: SHH 0x1112b390
 {
 
 
@@ -1717,7 +1717,7 @@ unsigned int TRndShadowMapAgent::CalcClippedFrustumViewport(TRndCamera* pCamera,
 	{
 
 		{
-			TVector4 vec = projMtx * TVector4(nearFace[j].x, nearFace[j].y, nearFace[j].z, 1.0f);
+			TVector4 vec = projMtx * TVector4(nearFace[j], 1.0f);
 
 			if (vec.x > vec.w)
 				vec.x = vec.w;
@@ -1733,7 +1733,7 @@ unsigned int TRndShadowMapAgent::CalcClippedFrustumViewport(TRndCamera* pCamera,
 			nearFace[j] = pProjector->GetMatrix() * nearFace[j];
 		}
 		{
-			TVector4 vec = projMtx * TVector4(farFace[j].x, farFace[j].y, farFace[j].z, 1.0f);
+			TVector4 vec = projMtx * TVector4(farFace[j], 1.0f);
 
 			if (vec.x > vec.w)
 				vec.x = vec.w;
@@ -1870,8 +1870,8 @@ unsigned int TRndShadowMapAgent::CalcClippedFrustumViewport(TRndCamera* pCamera,
 	{
 		for (int k = 0; k < s_frustumFaces[j].numOutPoints; ++k)
 		{
-			const TVector& p = s_frustumFaces[j].outFace[k];
-			TVector4 vec = viewProjMtx * TVector4(p.x, p.y, p.z, 1.0f);
+
+			TVector4 vec = viewProjMtx * TVector4(s_frustumFaces[j].outFace[k], 1.0f);
 			TVector homogenusVec = TVector(vec.x, vec.y, vec.z) / vec.w;
 
 			if (homogenusVec.x > 1.0)
@@ -1901,9 +1901,9 @@ unsigned int TRndShadowMapAgent::CalcClippedFrustumViewport(TRndCamera* pCamera,
 	if (viewport.width > 0.0 && viewport.height > 0.0) return totalPoints;
 	return 0;
 }
-bool TRndShadowMapAgent::RequestPersonalizedProjector(TRndModel* pModel, TRndProjectorLight* pProjector, TRndCamera* pCamera) // STUB: SHH 0x1112cff0 // Recover the TVector4 projection and division helpers in their shared header.
+bool TRndShadowMapAgent::RequestPersonalizedProjector(TRndModel* pModel, TRndProjectorLight* pProjector, TRndCamera* pCamera) // STUB: SHH 0x1112cff0 // Inline budget: retail declines the midPoint TVector ctor and copy, every nested TVector4 Set and the projBox array ctor; ours still expands them.
 {
-
+	// Only models that receive the eye light (bit 127) can get a projector of their own.
 	TRndSMData eyeMask(0);
 	eyeMask.SetBit(127);
 
@@ -1917,7 +1917,7 @@ bool TRndShadowMapAgent::RequestPersonalizedProjector(TRndModel* pModel, TRndPro
 		if (distance > 0.0)
 		{
 			const float radius = boundSphere.GetRadius();
-			heightWithDistanceRatioScale = distance / (static_cast<double>(radius) * pCamera->GetProjMatrix().ry.y);
+			heightWithDistanceRatioScale = distance / (radius * pCamera->GetProjMatrix().ry.y);
 		}
 
 		static float s_personalizedProjectorHeightThreshold = 1.15f; // GLOBAL: SHH 0x11901060
@@ -1929,28 +1929,32 @@ bool TRndShadowMapAgent::RequestPersonalizedProjector(TRndModel* pModel, TRndPro
 			const TMatrix4x4& projProjMtx = pProjector->GetProjMatrix();
 			float radius = boundSphere.GetRadius();
 			TVector centre = projCamMtx * boundSphere.GetCenter();
-			TVector4 boundBox[4];
 
-			TVector4 corner;
-			corner.SetZeroed(centre + TVector(-radius, 0.0f, 0.0f));
-			corner.w = 1.0f;
-			boundBox[0].Set(projProjMtx * corner);
-			corner.SetZeroed(centre + TVector(radius, 0.0f, 0.0f));
-			corner.w = 1.0f;
-			boundBox[1].Set(projProjMtx * corner);
-			corner.SetZeroed(centre + TVector(radius, radius, 0.0f));
-			corner.w = 1.0f;
-			boundBox[2].Set(projProjMtx * corner);
-			corner.SetZeroed(centre + TVector(-radius, -radius, 0.0f));
-			corner.w = 1.0f;
-			boundBox[3].Set(projProjMtx * corner);
+			// The bound's extremes in the projector's clip space.
+			TVector4 boundBox[4] =
+			{
+				projProjMtx * TVector4(centre + TVector(-radius, 0.0f, 0.0f), 1.0f),
+				projProjMtx * TVector4(centre + TVector(radius, 0.0f, 0.0f), 1.0f),
+				projProjMtx * TVector4(centre + TVector(radius, radius, 0.0f), 1.0f),
+				projProjMtx * TVector4(centre + TVector(-radius, -radius, 0.0f), 1.0f),
+			};
 
 			TVector projBox[4];
 			for (unsigned int i = 0; i < 4; ++i)
 			{
-				TVector4 projectedPos = boundBox[i] * static_cast<float>(1.0 / boundBox[i].w);
-				projBox[i].x = projectedPos.x > 1.0 ? 1.0f : projectedPos.x < -1.0 ? -1.0f : projectedPos.x;
-				projBox[i].y = projectedPos.y > 1.0 ? 1.0f : projectedPos.y < -1.0 ? -1.0f : projectedPos.y;
+				TVector4 projectedPos = boundBox[i] / boundBox[i].w;
+				if (projectedPos.x > 1.0)
+					projBox[i].x = 1.0f;
+				else if (projectedPos.x < -1.0)
+					projBox[i].x = -1.0f;
+				else
+					projBox[i].x = projectedPos.x;
+				if (projectedPos.y > 1.0)
+					projBox[i].y = 1.0f;
+				else if (projectedPos.y < -1.0)
+					projBox[i].y = -1.0f;
+				else
+					projBox[i].y = projectedPos.y;
 			}
 
 			float res = static_cast<float>(s_gridResResolution >> pProjector->m_atlas.m_resolution);
@@ -1970,10 +1974,6 @@ bool TRndShadowMapAgent::RequestPersonalizedProjector(TRndModel* pModel, TRndPro
 		}
 	}
 	return false;
-
-
-
-
 
 
 
@@ -4122,7 +4122,7 @@ void TRndShadowMapAgent::Execute() // FUNCTION: SHH 0x11133260
 
 
 // FUNCTION: SHH 0x111370d0 ?Reserve@TRndAtlasOverlay@@QAE_NIIII@Z
-// STUB: SHH 0x11137290 ??KTVector4@@QBE?AU0@M@Z // The scalar TVector4 multiply needs its original helper body and a viewport-clipping use.
+// FUNCTION: SHH 0x11137290 ??KTVector4@@QBE?AU0@M@Z
 void TRndPersonalizedProjectorGroup::AddCandidate(TRndCamera* pCamera, TRndModel* pModel, float heightRatio) // FUNCTION: SHH 0x11137390
 {
 	TCandidateLink* pNewLink = static_cast<TCandidateLink*>(TRndStackPool::Alloc(sizeof(TCandidateLink), RND_MEM_ALIGN_4));
