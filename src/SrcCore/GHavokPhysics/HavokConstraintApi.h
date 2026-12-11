@@ -10,8 +10,8 @@ class hkpConstraintData : public hkReferencedObject
 public:
 	HK_DECLARE_CLASS_ALLOCATOR(HK_MEMORY_CLASS_CONSTRAINT);
 	enum ConstraintType { CONSTRAINT_TYPE_BALLANDSOCKET = 0, CONSTRAINT_TYPE_HINGE = 1, CONSTRAINT_TYPE_LIMITEDHINGE = 2, CONSTRAINT_TYPE_POINTTOPATH = 3, CONSTRAINT_TYPE_PRISMATIC = 6, CONSTRAINT_TYPE_RAGDOLL = 7 };
-	virtual void m_vt02() {}
 	virtual void m_vt03() {}
+
 	virtual int getType() const;
 	unsigned long m_userData; /* +0x008 */
 };

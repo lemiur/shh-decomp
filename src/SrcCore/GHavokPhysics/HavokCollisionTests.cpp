@@ -72,7 +72,7 @@ void physics::tests::Shutdown() // FUNCTION: SHH 0x10f7d200
 
 void physics::tests::ActivateSphereCaster(float radius, unsigned int testAgainstClass) // FUNCTION: SHH 0x10f7d390
 {
-	TPhysicsManager::Instance()->GetWorld()->SetWorldCollisionFilter(PHYSICS_CLASS_TEST, testAgainstClass);
+	Instance()->GetWorld()->SetWorldCollisionFilter(PHYSICS_CLASS_TEST, testAgainstClass);
 
 	TPhantomProps props;
 	props.m_myClass = PHYSICS_CLASS_TEST;
@@ -87,9 +87,9 @@ void physics::tests::ActivateSphereCaster(float radius, unsigned int testAgainst
 	sphereShape->setRadius(ToHavokUnits(radius));
 }
 
-void physics::tests::ActivateCapsuleCaster(const TVector& endPoint1, const TVector& endPoint2, float radius, unsigned int testAgainstClass) // STUB: SHH 0x10f7d570 // Retail expands TPhantomProps and calls its TEntityProps base constructor.
+void physics::tests::ActivateCapsuleCaster(const TVector& endPoint1, const TVector& endPoint2, float radius, unsigned int testAgainstClass) // STUB: SHH 0x10f7d570 // Matches once ToHavokVector(const TVector&) is inline (havokstandard.h:33-37); that breaks the TRigidBody constructor 0x10f9b410.
 {
-	TPhysicsManager::Instance()->GetWorld()->SetWorldCollisionFilter(PHYSICS_CLASS_TEST, testAgainstClass);
+	Instance()->GetWorld()->SetWorldCollisionFilter(PHYSICS_CLASS_TEST, testAgainstClass);
 
 	TPhantomProps props;
 	props.m_myClass = PHYSICS_CLASS_TEST;
@@ -108,7 +108,7 @@ void physics::tests::ActivateCapsuleCaster(const TVector& endPoint1, const TVect
 
 void physics::tests::ActivateCylinderCaster(float radius, float height, unsigned int testAgainstClass) // FUNCTION: SHH 0x10f7d8e0
 {
-	TPhysicsManager::Instance()->GetWorld()->SetWorldCollisionFilter(PHYSICS_CLASS_TEST, testAgainstClass);
+	Instance()->GetWorld()->SetWorldCollisionFilter(PHYSICS_CLASS_TEST, testAgainstClass);
 
 	TPhantomProps props;
 	props.m_myClass = PHYSICS_CLASS_TEST;
@@ -273,15 +273,15 @@ bool ClampToBroadPhase(hkpWorld* world, TVector& from, TVector& to) // FUNCTION:
 
 
 
-bool physics::tests::LineTrace(TWorldTraceOutput& output, const TVector& from, const TVector& to, unsigned int testAgainstClass, TArray<IObject*>* ignoreList) // STUB: SHH 0x10f7eac0 // The singleton and CastVector conversion call boundaries differ.
+bool physics::tests::LineTrace(TWorldTraceOutput& output, const TVector& from, const TVector& to, unsigned int testAgainstClass, TArray<IObject*>* ignoreList) // STUB: SHH 0x10f7eac0 // Needs the inline ToHavokVector; its expansion then returns through hkVector4::operator= in retail and the copy constructor in ours.
 {	TScopeTimer timer(__FILE__, __LINE__, "LineTrace");
-	hkpWorld* world = TPhysicsManager::Instance()->GetWorld()->GetHavokWorld();
+	hkpWorld* world = Instance()->GetWorld()->GetHavokWorld();
 	TVector clampedFrom(from);
 	TVector clampedTo(to);
 	if (!ClampToBroadPhase(world, clampedFrom, clampedTo))
 		return false;
 
-	TPhysicsManager::Instance()->GetWorld()->SetWorldCollisionFilter(PHYSICS_CLASS_TEST, testAgainstClass);
+	Instance()->GetWorld()->SetWorldCollisionFilter(PHYSICS_CLASS_TEST, testAgainstClass);
 
 	hkpWorldRayCastInput input;
 	input.m_from = ToHavokVector(clampedFrom);
@@ -295,8 +295,8 @@ bool physics::tests::LineTrace(TWorldTraceOutput& output, const TVector& from, c
 	{
 
 
-
 		TScopeTimer timer(__FILE__, __LINE__, "LineTrace_NoIgnoreList");
+
 		hkpWorldRayCastOutput result;
 		world->castRay(input, result);
 		if (!result.hasHit())
@@ -309,8 +309,8 @@ bool physics::tests::LineTrace(TWorldTraceOutput& output, const TVector& from, c
 
 
 
-
 		TScopeTimer timer(__FILE__, __LINE__, "LineTrace_IgnoreList");
+
 		hkpAllRayHitCollector collector;
 		world->castRay(input, collector);
 		collector.sortHits();
@@ -319,10 +319,10 @@ bool physics::tests::LineTrace(TWorldTraceOutput& output, const TVector& from, c
 		{
 			const hkpWorldRayCastOutput& hit = hits[i];
 			IObject* owner = GetOwner(hit.m_rootCollidable);
-			if (owner && ignoreList->Contains(owner))
-				continue;
-			FillInfo(output, hit, clampedFrom, clampedTo);
-			return true;
+			if (!owner || !ignoreList->Contains(owner))
+			{	FillInfo(output, hit, clampedFrom, clampedTo);
+				return true;
+			}
 		}
 	}
 	return false;
@@ -333,9 +333,9 @@ bool physics::tests::LineTrace(TWorldTraceOutput& output, const TVector& from, c
 
 
 
-bool physics::tests::LineTrace(TArray<TWorldTraceOutput>& output, const TVector& from, const TVector& to, unsigned int testAgainstClass, TArray<IObject*>* ignoreList) // STUB: SHH 0x10f7f130 // The singleton call and vector conversion frames still differ.
+bool physics::tests::LineTrace(TArray<TWorldTraceOutput>& output, const TVector& from, const TVector& to, unsigned int testAgainstClass, TArray<IObject*>* ignoreList) // FUNCTION: SHH 0x10f7f130
 {	TScopeTimer timer(__FILE__, __LINE__, "LineTrace");
-	hkpWorld* world = TPhysicsManager::Instance()->GetWorld()->GetHavokWorld();
+	hkpWorld* world = Instance()->GetWorld()->GetHavokWorld();
 	TVector clampedFrom(from);
 	TVector clampedTo(to);
 	if (!ClampToBroadPhase(world, clampedFrom, clampedTo))
@@ -377,9 +377,9 @@ bool physics::tests::LineTrace(TArray<TWorldTraceOutput>& output, const TVector&
 
 
 
-bool physics::tests::LineTrace(TWorldTraceOutput& output, IObject* testAgainst, const TVector& from, const TVector& to, unsigned int testAgainstClass, bool collideIfGhosted) // STUB: SHH 0x10f7f5c0 // The singleton call and vector conversion frames still differ.
+bool physics::tests::LineTrace(TWorldTraceOutput& output, IObject* testAgainst, const TVector& from, const TVector& to, unsigned int testAgainstClass, bool collideIfGhosted) // FUNCTION: SHH 0x10f7f5c0
 {	TScopeTimer timer(__FILE__, __LINE__, "LineTrace_Against");
-	hkpWorld* world = TPhysicsManager::Instance()->GetWorld()->GetHavokWorld();
+	hkpWorld* world = Instance()->GetWorld()->GetHavokWorld();
 
 	ASSERT(testAgainst->m_physicsRep);
 	if (!collideIfGhosted && testAgainst->Ghosted())
@@ -405,7 +405,7 @@ bool physics::tests::LineTrace(TWorldTraceOutput& output, IObject* testAgainst, 
 	for (int i = 0; i < hits.getSize(); ++i)
 	{
 		const hkpWorldRayCastOutput& hit = hits[i];
-		if (GetOwner(hit.m_rootCollidable) == testAgainst)
+		if (testAgainst == GetOwner(hit.m_rootCollidable))
 		{
 			FillInfo(output, hit, clampedFrom, clampedTo);
 			return true;
@@ -417,9 +417,9 @@ bool physics::tests::LineTrace(TWorldTraceOutput& output, IObject* testAgainst, 
 
 
 
-bool physics::tests::ShapeTrace(TWorldTraceOutput& output, hkpShapePhantom* phantom, const TVector& from, const TVector& to, TArray<IObject*>* ignoreList) // STUB: SHH 0x10f7fac0 // The singleton and CastVector conversion call boundaries differ.
+bool physics::tests::ShapeTrace(TWorldTraceOutput& output, hkpShapePhantom* phantom, const TVector& from, const TVector& to, TArray<IObject*>* ignoreList) // STUB: SHH 0x10f7fac0 // Needs the inline ToHavokVector; its expansion then returns through hkVector4::operator= in retail and the copy constructor in ours.
 {
-	hkpWorld* world = TPhysicsManager::Instance()->GetWorld()->GetHavokWorld();
+	hkpWorld* world = Instance()->GetWorld()->GetHavokWorld();
 	hkpLinearCastInput input;
 	TVector clampedFrom(from);
 	TVector clampedTo(to);
@@ -456,10 +456,10 @@ bool physics::tests::ShapeTrace(TWorldTraceOutput& output, hkpShapePhantom* phan
 		{
 			const hkpRootCdPoint& hit = startHits[i];
 			IObject* owner = GetOwner(hit.m_rootCollidableB);
-			if (owner && ignoreList->Contains(owner))
-				continue;
-			FillInfo(output, hit, clampedFrom, clampedTo);
-			return true;
+			if (!owner || !ignoreList->Contains(owner))
+			{	FillInfo(output, hit, clampedFrom, clampedTo);
+				return true;
+			}
 		}
 		castCollector.sortHits();
 		const hkArray<hkpRootCdPoint>& castHits = castCollector.getHits();
@@ -467,10 +467,10 @@ bool physics::tests::ShapeTrace(TWorldTraceOutput& output, hkpShapePhantom* phan
 		{
 			const hkpRootCdPoint& hit = castHits[i];
 			IObject* owner = GetOwner(hit.m_rootCollidableB);
-			if (owner && ignoreList->Contains(owner))
-				continue;
-			FillInfo(output, hit, clampedFrom, clampedTo);
-			return true;
+			if (!owner || !ignoreList->Contains(owner))
+			{	FillInfo(output, hit, clampedFrom, clampedTo);
+				return true;
+			}
 		}
 	}
 	return false;
@@ -481,7 +481,7 @@ bool physics::tests::ShapeTrace(TWorldTraceOutput& output, hkpShapePhantom* phan
 
 bool physics::tests::ShapeTrace(TArray<TWorldTraceOutput>& output, hkpShapePhantom* phantom, const TVector& from, const TVector& to, TArray<IObject*>* ignoreList) // FUNCTION: SHH 0x10f80250
 {
-	hkpWorld* world = TPhysicsManager::Instance()->GetWorld()->GetHavokWorld();
+	hkpWorld* world = Instance()->GetWorld()->GetHavokWorld();
 	hkpLinearCastInput input;
 	TVector clampedFrom(from);
 	TVector clampedTo(to);
@@ -548,7 +548,7 @@ bool physics::tests::SphereTrace(TArray<TWorldTraceOutput>& output, const TVecto
 
 
 
-bool physics::tests::SphereTrace(TWorldTraceOutput& output, IObject* testAgainst, const TVector& from, const TVector& to, float radius, unsigned int testAgainstClass, bool collideIfGhosted) // STUB: SHH 0x10f80760 // Retail calls TPhysicsManager::Instance out of line.
+bool physics::tests::SphereTrace(TWorldTraceOutput& output, IObject* testAgainst, const TVector& from, const TVector& to, float radius, unsigned int testAgainstClass, bool collideIfGhosted) // STUB: SHH 0x10f80760 // Matches once ToHavokVector(const TVector&) is inline (havokstandard.h:33-37); that breaks the TRigidBody constructor 0x10f9b410.
 {	TScopeTimer timer(__FILE__, __LINE__, "SphereTrace_Against");
 	if (!testAgainst->m_physicsRep)
 	{
@@ -558,7 +558,7 @@ bool physics::tests::SphereTrace(TWorldTraceOutput& output, IObject* testAgainst
 	if (!collideIfGhosted && testAgainst->Ghosted())
 		return false;
 
-	hkpWorld* world = TPhysicsManager::Instance()->GetWorld()->GetHavokWorld();
+	hkpWorld* world = Instance()->GetWorld()->GetHavokWorld();
 	ActivateSphereCaster(radius, testAgainstClass);
 
 	hkpLinearCastInput input;
@@ -572,7 +572,7 @@ bool physics::tests::SphereTrace(TWorldTraceOutput& output, IObject* testAgainst
 	for (int i = 0; i < castHits.getSize(); ++i)
 	{
 		const hkpRootCdPoint& hit = castHits[i];
-		if (GetOwner(hit.m_rootCollidableB) == testAgainst)
+		if (testAgainst == GetOwner(hit.m_rootCollidableB))
 		{
 			FillInfo(output, hit, from, to);
 			return true;

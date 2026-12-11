@@ -86,4 +86,35 @@ private: friend struct TObjectInterface;
 }; // sizeof 0xA4
 } // namespace physics
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+namespace physics
+{
+inline TPhysicsManager* Instance()
+{	return TPhysicsManager::Instance();
+}
+}
+
 #endif

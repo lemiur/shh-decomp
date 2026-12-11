@@ -195,7 +195,7 @@ int g_numBodies;
 
 
 
-physics::TRigidBody::TRigidBody(IObject* owner, const physics::TRigidBodyProps& props, hkpRigidBody* rb) // STUB: SHH 0x10f9aec0 // The singleton and transform-conversion call boundaries differ.
+physics::TRigidBody::TRigidBody(IObject* owner, const physics::TRigidBodyProps& props, hkpRigidBody* rb) // FUNCTION: SHH 0x10f9aec0
 	: TCollisionRep(owner), m_keyframeTarget(true), m_keyframeDirty(false), m_linkedObject(0), m_meshRefIndex(0), m_props(props), m_identityTransform(false), m_ToSlayerTransform(true), m_InitialOffset(true), m_rigidBody(0), m_shape(0)
 {
 	m_PreStepNode.SetEntityNodeData(this);
@@ -203,7 +203,7 @@ physics::TRigidBody::TRigidBody(IObject* owner, const physics::TRigidBodyProps& 
 	SetAllocationMark(11);
 	m_pSurfaceMaterial = props.m_pSurfaceMaterial;
 	++g_numBodies;
-	TPhysicsManager::Instance()->RegisterEntity(this);
+	Instance()->RegisterEntity(this);
 	rb->addReference();
 	m_rigidBody = rb;
 	m_rigidBody->setUserData(reinterpret_cast<unsigned long>(this));

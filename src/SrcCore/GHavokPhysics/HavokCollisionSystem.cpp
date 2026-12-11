@@ -185,7 +185,7 @@ static physics::TRigidBody* FindRigidBodyByName(const char* name, const TArray<p
 	return 0;
 }
 
-bool physics::TObjectInterface::LoadPhysicsData(const physics::TRigidBodyProps& props, const physics::TMeshCollisionData* data, TArray<physics::TCollisionRep*>* entityList) // STUB: SHH 0x10f79a80 // Retail calls TPhysicsManager::Instance and the constraint loop shape still differs.
+bool physics::TObjectInterface::LoadPhysicsData(const physics::TRigidBodyProps& props, const physics::TMeshCollisionData* data, TArray<physics::TCollisionRep*>* entityList) // FUNCTION: SHH 0x10f79a80
 {
 	memory::TScopeMemTracker __scope_mem_tracker("Havok_Physics", MEMORYGROUP_PROGRAMMING);
 	TArray<TRigidBody*> loadedRBs;
@@ -196,7 +196,7 @@ bool physics::TObjectInterface::LoadPhysicsData(const physics::TRigidBodyProps& 
 		const hkArray<hkpRigidBody*>& rbs = sys->getRigidBodies();
 		if (rbs.getSize() > 1)
 		{
-			int SystemGroup = TPhysicsManager::Instance()->GetWorld()->GetWorldCollisionFilter()->getNewSystemGroup();
+			int SystemGroup = Instance()->GetWorld()->GetWorldCollisionFilter()->getNewSystemGroup();
 			const_cast<TRigidBodyProps&>(props).m_myClass = (PHYSICS_CLASS)(hkpGroupFilter::calcFilterInfo(0, SystemGroup, 0, 0) | props.m_myClass);
 			break;
 		}
@@ -336,7 +336,7 @@ void physics::TObjectInterface::CreateRagdollSystem(const TRagdoll* ragdoll, con
 		TRigidBody* body = new TRigidBody(m_parent, props, ragdoll->m_RagdollInstance->m_rigidBodies[i]);
 		m_rigidBodies.Add(body);
 		TPhysicsManager::Instance()->NotifyEntityAdded(this);
-		ragdoll->m_RagdollInstance->m_rigidBodies[i]->addCollisionListener(TRagdollCollisionListener::Instance(TPhysicsManager::Instance()->GetWorld()));
+		ragdoll->m_RagdollInstance->m_rigidBodies[i]->addCollisionListener(TRagdollCollisionListener::Instance(Instance()->GetWorld()));
 	}
 	for (int i = 0; i < ragdoll->m_RagdollInstance->m_constraints.getSize(); ++i)
 	{
