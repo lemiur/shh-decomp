@@ -132,24 +132,54 @@ inline void Matrix3Transform(TVector* pDst, const TMatrix3* pMat, const TVector*
 	}
 }
 
-inline void Matrix4Transform(TVector* pDst, const TMatrix4* pMat, const TVector* pVector)
+// ORIGINAL-ASM: the SSE path is a hand-written __asm block (esi loaded from pMat; movups, shufps, mulps, addps through two
+// aligned local arrays); the C fallback beside it is compiled
+inline void Matrix4Transform(TVector* pDst, const TMatrix4* pMat, const TVector* pVector) // FUNCTION: SHH 0x1007fa20
 {
-	TVector result;
 	if (g_bUseSSE)
 	{
-		__m128 x = _mm_mul_ps(_mm_loadu_ps(&pMat->rx.x), _mm_set1_ps(pVector->x));
-		__m128 y = _mm_mul_ps(_mm_loadu_ps(&pMat->ry.x), _mm_set1_ps(pVector->y));
-		__m128 z = _mm_mul_ps(_mm_loadu_ps(&pMat->rz.x), _mm_set1_ps(pVector->z));
-		__m128 translation = _mm_loadu_ps(&pMat->rl.x);
-		_mm_store_ps(&result.x, _mm_add_ps(_mm_add_ps(x, y), _mm_add_ps(z, translation)));
+		__declspec(align(16)) float rgf1[4];
+		__declspec(align(16)) float rgf2[4];
+		rgf2[0] = pMat->rl.x;
+		rgf2[1] = pMat->rl.y;
+		rgf2[2] = pMat->rl.z;
+		rgf1[0] = pVector->x;
+		rgf1[1] = pVector->y;
+		rgf1[2] = pVector->z;
+		__asm
+		{
+			mov esi, pMat
+			movups xmm4, [esi]
+			movups xmm5, [esi + 16]
+			movups xmm6, [esi + 32]
+			movups xmm7, rgf2
+			movaps xmm3, rgf1
+			shufps xmm3, xmm3, 0x00
+			mulps xmm4, xmm3
+			movaps xmm3, rgf1
+			shufps xmm3, xmm3, 0x55
+			mulps xmm5, xmm3
+			movaps xmm3, rgf1
+			shufps xmm3, xmm3, 0xaa
+			mulps xmm6, xmm3
+			addps xmm4, xmm5
+			addps xmm6, xmm7
+			addps xmm4, xmm6
+			movaps rgf1, xmm4
+		}
+		pDst->x = rgf1[0];
+		pDst->y = rgf1[1];
+		pDst->z = rgf1[2];
 	}
 	else
 	{
-		result.x = pMat->rx.x * pVector->x + pMat->ry.x * pVector->y + pMat->rz.x * pVector->z + pMat->rl.x;
-		result.y = pMat->rx.y * pVector->x + pMat->ry.y * pVector->y + pMat->rz.y * pVector->z + pMat->rl.y;
-		result.z = pMat->rx.z * pVector->x + pMat->ry.z * pVector->y + pMat->rz.z * pVector->z + pMat->rl.z;
+		float x = pVector->x;
+		float y = pVector->y;
+		float z = pVector->z;
+		pDst->x = pMat->rx.x * x + pMat->ry.x * y + pMat->rz.x * z + pMat->rl.x;
+		pDst->y = pMat->rx.y * x + pMat->ry.y * y + pMat->rz.y * z + pMat->rl.y;
+		pDst->z = pMat->rx.z * x + pMat->ry.z * y + pMat->rz.z * z + pMat->rl.z;
 	}
-	pDst->Set(result.x, result.y, result.z);
 }
 
 inline void Matrix3Transform(TVector* pDst, const TMatrix3* pMat, const TVector* pSrc, int pCount, int srcPitch)

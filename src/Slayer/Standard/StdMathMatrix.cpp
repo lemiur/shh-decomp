@@ -464,7 +464,6 @@ bool TMatrix4::IsEqualTo(const TMatrix4& other, float threshold) // FUNCTION: SH
 // FUNCTION: SHH 0x1007f260 ??XTMatrix3@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x1007f2f0 ?ExtractScale@TMatrix3@@QAEXPAUTVector@@@Z
 // FUNCTION: SHH 0x1007f7a0 ?ExtractScale@TMatrix4@@QAEXPAUTVector@@@Z
-// STUB: SHH 0x1007fa20 ?Matrix4Transform@@YAXPAUTVector@@PBUTMatrix4@@PBU1@@Z // The runtime SSE branch uses a different load, broadcast and store sequence.
 // FUNCTION: SHH 0x1007fc60 ??$MathAbs@M@@YAMM@Z
 // FUNCTION: SHH 0x100802d0 ?Determinant22@TInline@?1??BuildInverse@TMatrix3Methods@@SA_NABUTMatrix3@@AAU4@@Z@SANNNNN@Z
 // FUNCTION: SHH 0x100802f0 ?Determinant33@TInline@?1??BuildInverse@TMatrix3Methods@@SA_NABUTMatrix3@@AAU4@@Z@SANNNNNNNNNN@Z
