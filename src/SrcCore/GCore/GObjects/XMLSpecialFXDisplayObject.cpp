@@ -219,7 +219,7 @@ void TXML_SFX_WeatherRain_DisplayObj::UpdateEffect() // FUNCTION: SHH 0x10808670
 	g_pRndWeatherMgr->SetRainSplashSpawningCharacterBias(m_CurrentState.m_rainSplashSpawningCharacterBias);
 }
 
-void TXML_SFX_WeatherRain_DisplayObj::InitOnce() // STUB: SHH 0x10808870 // Register rotation shifts from edx to ecx after SetWind (2 bytes).
+void TXML_SFX_WeatherRain_DisplayObj::InitOnce() // FUNCTION: SHH 0x10808870 // MATCH-PENDING: R17, two code-free statements (lines 231-232) at X360 _d lines 228-232 (no code there; owner ruling 2026-12-11)
 {
 
 
@@ -228,8 +228,8 @@ void TXML_SFX_WeatherRain_DisplayObj::InitOnce() // STUB: SHH 0x10808870 // Regi
 
 
 
-
-
+	if (0) {}
+	if (0) {}
 	g_pRndWeatherMgr->SetBlockableByGeometryState(m_CurrentState.m_blockableByGeometry);
 
 
@@ -294,7 +294,7 @@ void TXML_SFX_WeatherSnow_DisplayObj::UpdateEffect() // FUNCTION: SHH 0x10808d80
 	g_pRndWeatherMgr->GetSnowManager().SetSnowDensity(m_CurrentState.m_snowDensityMin, m_CurrentState.m_snowDensityMax);
 }
 
-void TXML_SFX_WeatherSnow_DisplayObj::InitOnce() // STUB: SHH 0x10808fc0 // Register rotation shifts from edx to ecx after SetWind (1 byte).
+void TXML_SFX_WeatherSnow_DisplayObj::InitOnce() // FUNCTION: SHH 0x10808fc0 // MATCH-PENDING: R17, two code-free statements (lines 305-306) at X360 _d lines 303-306 (no code there; owner ruling 2026-12-11)
 {
 
 
@@ -302,8 +302,8 @@ void TXML_SFX_WeatherSnow_DisplayObj::InitOnce() // STUB: SHH 0x10808fc0 // Regi
 	g_pRndWeatherMgr->SetWind(m_CurrentState.m_windDirection, m_CurrentState.m_windMagnitude, m_CurrentState.m_windChangeMin, m_CurrentState.m_windChangeMax);
 
 
-
-
+	if (0) {}
+	if (0) {}
 	g_pRndWeatherMgr->SetBlockableByGeometryState(m_CurrentState.m_blockableByGeometry);
 
 	g_pRndWeatherMgr->GetSnowManager().SetSnowSize(m_CurrentState.m_snowSizeMin, m_CurrentState.m_snowSizeMax);

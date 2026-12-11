@@ -645,7 +645,7 @@ bool TGameNetDebugServer::IsKillCommand(TString& cmd) const // FUNCTION: SHH 0x1
 #include "../../Slayer/StdAudio/Compat/TSoundAPI.h"
 #include "../../Slayer/StdAudio/Lib/Common/StdAudioReverbFree.h"
 
-bool TGameNetDebugServer::ProcessInternalCommand(TGameNetDebugAttachedClient* pClient, const TString& cmd) // STUB: SHH 0x10207230 // Register rotation after Object_SpawnEnd (line 848) is one step behind retail; exact with a code-free statement on the empty X360 lines 849-852, whose text is unknown.
+bool TGameNetDebugServer::ProcessInternalCommand(TGameNetDebugAttachedClient* pClient, const TString& cmd) // FUNCTION: SHH 0x10207230 // MATCH-PENDING: R17, one code-free statement (line 852) at X360 _d lines 849-852 (no code there; owner ruling 2026-12-11)
 {
 	static TArray<TString> dTokens;
 
@@ -849,7 +849,7 @@ bool TGameNetDebugServer::ProcessInternalCommand(TGameNetDebugAttachedClient* pC
 
 
 
-
+								if (0) {}
 								if (!bDebugLock) IStandard->base.pIF->pRes->EndDebugLock();
 
 								IStandard->base.pIF->pRes->SetGameReinitializing(false);
