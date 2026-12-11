@@ -515,4 +515,16 @@ inline TRndTexture* TRndDriver::GetTexture(unsigned int samplerStage)
 	return TRndPlatformDriver::m_samplers[cacheIndex].m_pTexture;
 }
 
+inline void TRndDriver::DisableVertexTexture(unsigned int stage)
+{
+	enum { VERTEX_TEXTURE_STAGE = 0x80000000 };
+	DisableTexture(stage | VERTEX_TEXTURE_STAGE);
+}
+
+inline void TRndDriver::SetVertexSamplerState(unsigned int samplerStage, TRndSamplerState samplerState, int stateVal)
+{
+	enum { VERTEX_TEXTURE_STAGE = 0x80000000 };
+	SetSamplerState(samplerStage | VERTEX_TEXTURE_STAGE, samplerState, stateVal);
+}
+
 #endif

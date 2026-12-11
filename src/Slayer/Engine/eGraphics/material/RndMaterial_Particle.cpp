@@ -8,21 +8,21 @@
 #include "../system/RndCameraState.hpp"
 #include "RndMaterial.hpp"
 
+#include "../VisualHints/RndVisualHint_AddLight.h"
+#include "../VisualHints/RndVisualHint_Texture.h"
+#include "../VisualHints/RndVisualHint_Tint.h"
+#include "../VisualHints/RndVisualHint_UVMod.h"
+#include "../VisualHints/RndVisualHint_RainSplash.h"
+#include "../system/RndDisplayManager.h"
+#include "../Scene/RndCamera.hpp"
+#include "../Scene/RndLight.h"
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+inline void TRndMaterial_Particle::ProcessVisualHints(TRndRenderable* pRenderable, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels, bool& bUseLightmaps, bool& bLightAsStatic) // FUNCTION: SHH 0x110c53d0
+{
+#define RND_VISUALHINT_PROCESS_PARTICLE
+#include "RndVisualHintProcess.hpp"
+#undef RND_VISUALHINT_PROCESS_PARTICLE
+}
 
 
 
@@ -465,10 +465,10 @@ void TRndMaterial_Particle_SetConstant() // FUNCTION: SHH 0x110c39a0
 
 
 
-void TRndMaterial_Particle::Render(TRndRenderable* pRenderable) // STUB: SHH 0x110c39b0 // The particle shader, vertex stream and visual-hint paths are incomplete.
+void TRndMaterial_Particle::Render(TRndRenderable* pRenderable) // STUB: SHH 0x110c39b0 // Placeholder: only the ProcessVisualHints call is written.
 {
-
-
+	bool bUseSunlight = false; unsigned int numProjectors = 0; unsigned int numPerPixels = 0; bool bUseLightmaps = false; bool bLightAsStatic = false;
+	ProcessVisualHints(pRenderable, bUseSunlight, numProjectors, numPerPixels, bUseLightmaps, bLightAsStatic);
 
 
 
@@ -626,4 +626,4 @@ void TRndMaterial_Particle::Render(TRndRenderable* pRenderable) // STUB: SHH 0x1
 // FUNCTION: SHH 0x110c52b0 ??_GTRndMaterial_Particle@@UAEPAXI@Z
 // STUB: SHH 0x110c52f0 ?Set@TVector4@@QAEXABUTVector@@M@Z // The vector helper needs the original particle-render caller to emit it.
 // STUB: SHH 0x110c5340 ?GetBlurredBackBuffer@TRndDisplayManager@@SAPAUTRndTexture@@I@Z // The header assertion and its original emitting caller are unresolved.
-// STUB: SHH 0x110c53d0 ?ProcessVisualHints@TRndMaterial_Particle@@AAEXPAUTRndRenderable@@AA_NAAI211@Z // The PC projector, lightmap and particle renderable checks are incomplete.
+

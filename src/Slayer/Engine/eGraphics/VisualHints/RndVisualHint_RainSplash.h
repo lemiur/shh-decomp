@@ -41,6 +41,11 @@ struct TRndVisualHintP_WeatherData : public TRndVisualHint
 	void SetDepthTexture(TRndTexture* pTexture) { m_pDepthTexture = pTexture; }
 	void SetDepthToWorldCoefficients(const float* pCoeffs) { for (unsigned int i = 0; i < 4; ++i) m_depthToWorldCoefficients[i] = pCoeffs[i]; }
 	void SetProjToDepthCoefficients(const float* pCoeffs) { for (unsigned int i = 0; i < 4; ++i) m_projToDepthCoefficients[i] = pCoeffs[i]; }
+	const float* GetDepthToWorldCoefficients() const { return m_depthToWorldCoefficients; }
+	const float* GetProjToDepthCoefficients() const { return m_projToDepthCoefficients; }
+	float GetCameraHeight() const { return m_cameraHeight; }
+	TRndProjectorLight* GetProjectorLight() { return m_pProjectorLight; }
+	TRndTexture* GetDepthTexture() { return m_pDepthTexture; }
 };
 
 struct TRndVisualHintT_WeatherData : public TRndVisualHintP_WeatherData

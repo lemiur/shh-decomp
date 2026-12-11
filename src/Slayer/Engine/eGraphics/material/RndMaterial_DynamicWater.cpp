@@ -239,132 +239,132 @@ void TRndMaterial_DynamicWater::UnloadShaders() // FUNCTION: SHH 0x11096cd0
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TRndMaterial_DynamicWater::Enable() // STUB: SHH 0x110973a0 // Code-exact but one /Ob1 budget decision: retail declines SetPixelShaderConstant at 111 and 99 and expands 121-126; ours expands 111 and declines 121-126 and 99.
+{
+	const TRndMode mode = TRndDriver::GetRenderMode();
+
+	EnableCommon(mode, 0, 1, 211, 94);
+
+	if (mode == RND_MODE_NORMAL && m_pTextures)
+	{
+		float planarReflection[3];
+		float mEnableParallaxSelfIllum[4];
+		float normalUVParameters[4];
+		float normal2UVParameters[4];
+		float contrast[2];
+		float foamUVParameters[4];
+		float vertexDisplacementCombinedScale;
+		float usePlanar[1];
+		float normalScaleParameters[2];
+		static float heightClamp = 0.25f;
+
+		enum { PLANAR_REFLECTION_SAMPLER = 8, REFLECTION_CUBE_SAMPLER = 2 };
+		for (int i = 0; i < 9; ++i)
+		{
+			if (i == PLANAR_REFLECTION_SAMPLER)
+				continue;
+			if (i == SimulationPixelTextureSlotIndex)
+				continue;
+			if (i >= m_numTextures)
+				continue;
+			if (m_pTextures[i].IsPtrValid())
+			{
+				if (i != REFLECTION_CUBE_SAMPLER)
+					SetTexture2D(i, m_pTextures[i].GetPtr(), m_pUAddressModes[i], m_pVAddressModes[i]);
+				else
+					SetTextureCube(i, m_pTextures[i].GetPtr(), RND_UVADDRESS_WRAP, RND_UVADDRESS_WRAP, RND_UVADDRESS_WRAP);
+			}
+			TRndDriver::SetSamplerState(i, RND_SMP_MIPFILTER, D3DTEXF_LINEAR);
+			TRndDriver::SetSamplerState(i, RND_SMP_MAGFILTER, D3DTEXF_LINEAR);
+			TRndDriver::SetSamplerState(i, RND_SMP_MINFILTER, D3DTEXF_LINEAR);
+		}
+
+		TRndDriver::SetSamplerState(SimulationPixelTextureSlotIndex, RND_SMP_ADDRESSU, D3DTADDRESS_CLAMP);
+		TRndDriver::SetSamplerState(SimulationPixelTextureSlotIndex, RND_SMP_ADDRESSV, D3DTADDRESS_CLAMP);
+		TRndDriver::SetSamplerState(SimulationPixelTextureSlotIndex, RND_SMP_MIPFILTER, D3DTEXF_NONE);
+		TRndDriver::SetSamplerState(SimulationPixelTextureSlotIndex, RND_SMP_MAGFILTER, D3DTEXF_POINT);
+		TRndDriver::SetSamplerState(SimulationPixelTextureSlotIndex, RND_SMP_MINFILTER, D3DTEXF_POINT);
+
+		TRndDriver::SetVertexSamplerState(SimulationVertexTextureSlotIndex, RND_SMP_ADDRESSU, D3DTADDRESS_CLAMP);
+		TRndDriver::SetVertexSamplerState(SimulationVertexTextureSlotIndex, RND_SMP_ADDRESSV, D3DTADDRESS_CLAMP);
+		TRndDriver::SetVertexSamplerState(SimulationVertexTextureSlotIndex, RND_SMP_MIPFILTER, D3DTEXF_NONE);
+		TRndDriver::SetVertexSamplerState(SimulationVertexTextureSlotIndex, RND_SMP_MAGFILTER, D3DTEXF_POINT);
+		TRndDriver::SetVertexSamplerState(SimulationVertexTextureSlotIndex, RND_SMP_MINFILTER, D3DTEXF_POINT);
+
+		TRndDriver::SetSamplerState(PLANAR_REFLECTION_SAMPLER, RND_SMP_ADDRESSU, D3DTADDRESS_CLAMP);
+		TRndDriver::SetSamplerState(PLANAR_REFLECTION_SAMPLER, RND_SMP_ADDRESSV, D3DTADDRESS_CLAMP);
+
+		vertexDisplacementCombinedScale = m_vertexDisplacement * m_vertexDisplacementScale;
+		TRndDriver::SetVertexShaderConstant(218, &vertexDisplacementCombinedScale, 0, 1, 1);
+		TRndDriver::SetPixelShaderConstant(104, &m_vertexDisplacementScale, 0, 1, 1);
+		TRndDriver::SetVertexShaderConstant(219, &heightClamp, 0, 1, 1);
+		TRndDriver::SetPixelShaderConstant(105, &heightClamp, 0, 1, 1);
+		TRndDriver::SetPixelShaderConstant(106, &m_diffuseMultiplier.r, 0, 1, 1);
+		TRndDriver::SetPixelShaderConstant(107, &m_specularMultiplier.r, 0, 1, 1);
+
+		if (m_specularPower < 1.0)
+			m_specularPower = 1.0f;
+		TRndDriver::SetPixelShaderConstant(108, &m_specularPower, 0, 1, 1);
+		TRndDriver::SetPixelShaderConstant(109, &m_refractionDisplacement, 0, 1, 1);
+
+		TRndDriver::SetPixelShaderVPOSToUVScaleConstant(110, TRndDriver::GetRenderTarget(0)->Height(), TRndDriver::GetRenderTarget(0)->Width(), TRndDriver::GetRenderTarget(0)->Height());
+		TRndDriver::SetPixelShaderConstant(111, &TRndCameraState::GetShaderViewMatrix().rx.x, 0, 1, 3);
+
+		TRndDriver::SetPixelShaderConstant(115, &m_FoamColor.r, 0, 1, 1);
+
+		normalScaleParameters[0] = m_NormalDisplacement;
+		normalScaleParameters[1] = m_normalMapScale;
+		TRndDriver::SetPixelShaderConstant(120, normalScaleParameters, 0, 1, 1);
+		TRndDriver::SetPixelShaderConstant(117, &m_FoamDisplacement, 0, 1, 1);
+		TRndDriver::SetPixelShaderConstant(119, m_NormalAttenuationMinMax, 0, 1, 1);
+		TRndDriver::SetPixelShaderConstant(116, m_FoamAttenuationMinMax, 0, 1, 1);
+
+		foamUVParameters[0] = m_FoamScale[0];
+		foamUVParameters[1] = m_FoamScale[1];
+		foamUVParameters[2] = TRndDeviceManager::GetTimeSecs() * m_FoamScrollSpeed[0];
+		foamUVParameters[3] = TRndDeviceManager::GetTimeSecs() * m_FoamScrollSpeed[1];
+		TRndDriver::SetPixelShaderConstant(118, foamUVParameters, 0, 1, 1);
+
+		normalUVParameters[0] = m_NormalScale[0];
+		normalUVParameters[1] = m_NormalScale[1];
+		normalUVParameters[2] = TRndDeviceManager::GetTimeSecs() * m_NormalScrollSpeed[0];
+		normalUVParameters[3] = TRndDeviceManager::GetTimeSecs() * m_NormalScrollSpeed[1];
+		TRndDriver::SetPixelShaderConstant(121, normalUVParameters, 0, 1, 1);
+
+		normal2UVParameters[0] = m_Normal2Scale[0];
+		normal2UVParameters[1] = m_Normal2Scale[1];
+		normal2UVParameters[2] = TRndDeviceManager::GetTimeSecs() * m_Normal2ScrollSpeed[0];
+		normal2UVParameters[3] = TRndDeviceManager::GetTimeSecs() * m_Normal2ScrollSpeed[1];
+		TRndDriver::SetPixelShaderConstant(122, normal2UVParameters, 0, 1, 1);
+
+		contrast[0] = m_ContrastPower;
+		contrast[1] = m_ContrastScale;
+		TRndDriver::SetPixelShaderConstant(123, contrast, 0, 1, 1);
+
+		planarReflection[0] = m_PlanarReflectionDisplacementScale;
+		planarReflection[1] = m_PlanarReflectionBlurPower;
+		planarReflection[2] = m_PlanarReflectionBlurScale;
+		TRndDriver::SetPixelShaderConstant(124, planarReflection, 0, 1, 1);
+		TRndDriver::SetPixelShaderConstant(125, &m_ReflectionFresnelPower, 0, 1, 1);
+
+		usePlanar[0] = m_UsePlanarReflection ? 0.0f : 1.0f;
+		TRndDriver::SetPixelShaderConstant(126, usePlanar, 0, 1, 1);
+
+		if (!m_pTextures[1]->m_containsOnlyColor)
+			mEnableParallaxSelfIllum[0] = 1.0f;
+		else
+			mEnableParallaxSelfIllum[0] = 0.0f;
+		TRndDriver::SetPixelShaderConstant(99, mEnableParallaxSelfIllum, 0, 1, 1);
+	}
+	else
+	{
+		TRndDriver::DisableVertexTexture(SimulationVertexTextureSlotIndex);
+		for (int i = 0; i < 9; ++i)
+			TRndDriver::DisableTexture(i);
+		PrepareForShadowMappingRender(mode, 91, 92, 95, 195);
+		SetCommonDepthCoefficients(98);
+	}
+}
 
 
 
@@ -520,7 +520,7 @@ void TRndMaterial_DynamicWater::DetachFromRenderable(TRndRenderable* pRenderable
 {
 }
 
-// STUB: SHH 0x110973a0 ?Enable@TRndMaterial_DynamicWater@@UAEXXZ // The shader setup needs typed access to the texture's color-only flag and device-time inline.
+
 
 // FUNCTION: SHH 0x11098d00 ??_GTRndMaterial_DynamicWater@@UAEPAXI@Z
 

@@ -103,6 +103,30 @@
 			break;
 		}
 #endif
+#ifdef RND_VISUALHINT_PROCESS_PARTICLE
+		case RND_VISUALHINT_WEATHER_DATA:
+		{
+			TRndVisualHintP_WeatherData* pWeatherData = static_cast<TRndVisualHintP_WeatherData*>(pHint);
+			const float* pDepthToWorld = pWeatherData->GetDepthToWorldCoefficients();
+			const float* pProjToDepth = pWeatherData->GetProjToDepthCoefficients();
+			float offsets[4];
+			offsets[0] = pProjToDepth[0];
+			offsets[1] = pProjToDepth[1];
+			offsets[2] = pWeatherData->GetCameraHeight();
+			offsets[3] = 0.0f;
+			TRndDriver::SetVertexShaderConstant(244, &pWeatherData->GetProjectorLight()->GetShaderTextureMatrix().rx.x, 0, 1, 4);
+			TRndDriver::SetVertexTexture(0, pWeatherData->GetDepthTexture());
+			TRndDriver::SetVertexSamplerState(0, RND_SMP_BORDERCOLOR, 0);
+			TRndDriver::SetVertexSamplerState(0, RND_SMP_ADDRESSU, D3DTADDRESS_BORDER);
+			TRndDriver::SetVertexSamplerState(0, RND_SMP_ADDRESSV, D3DTADDRESS_BORDER);
+			TRndDriver::SetVertexSamplerState(0, RND_SMP_MAGFILTER, D3DTEXF_POINT);
+			TRndDriver::SetVertexSamplerState(0, RND_SMP_MINFILTER, D3DTEXF_POINT);
+			TRndDriver::SetVertexSamplerState(0, RND_SMP_MIPFILTER, D3DTEXF_NONE);
+			TRndDriver::SetVertexShaderConstant(243, offsets, 0, 1, 1);
+			TRndDriver::SetVertexShaderConstant(248, pDepthToWorld, 0, 1, 1);
+			break;
+		}
+#endif
 		}
 		pHint = pHint->m_pNext;
 	}

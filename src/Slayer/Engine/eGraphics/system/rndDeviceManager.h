@@ -274,7 +274,7 @@ public:
 
 
 	static float GetTimeMs(); // rnddevicemanager.h:217
-	static float GetTimeSecs(); // rnddevicemanager.h:218
+	static float GetTimeSecs() { return s_currentTimeSecs; } // rnddevicemanager.h:218
 	static float GetTimeDeltaMs(); // rnddevicemanager.h:219
 	static float GetTimeDeltaSecs(); // rnddevicemanager.h:220
 	static void SetTimeDeltaMs(float currentTimeDeltaMs); // rnddevicemanager.cpp:729
