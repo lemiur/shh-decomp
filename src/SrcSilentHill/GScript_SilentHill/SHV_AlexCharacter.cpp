@@ -2185,6 +2185,8 @@ template bool TScriptState_investigation<char_script_Alex>::ScoreControl();
 template void TScriptState_investigation<char_script_Alex>::ExecuteNavigation(float);
 // FUNCTION: SHH 0x108ce290 ?ExecuteMoves@?$TScriptState_investigation@Uchar_script_Alex@@@@UAEXM@Z
 template void TScriptState_investigation<char_script_Alex>::ExecuteMoves(float);
+// FUNCTION: SHH 0x108ce2b0 ?DuringCommitted@?$TScriptState_investigation@Uchar_script_Alex@@@@UAEXM@Z
+template void TScriptState_investigation<char_script_Alex>::DuringCommitted(float);
 // FUNCTION: SHH 0x108cf2c0 ??_G?$TScriptState_investigation@Uchar_script_Alex@@@@UAEPAXI@Z
 template TScriptState_investigation<char_script_Alex>::TScriptState_investigation(char_script_Alex*);
 // FUNCTION: SHH 0x108cf300 ??_E?$TScriptStateImpl@Uchar_script_Alex@@@scripting@@UAEPAXI@Z

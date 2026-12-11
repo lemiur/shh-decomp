@@ -10,7 +10,7 @@
 #include "../../Slayer/Engine/eGraphics/Geometry/rndModel.hpp"
 // Name inferred; matches the inline linear-interpolation helper in ILensGlow.cpp.
 static inline float InterpValues(float a, float b, float t) { return a * (1.0f - t) + b * t; }
-
+#include "../../SrcCore/GCore/GObjects/TInstRenderData.h"
 
 
 
@@ -100,58 +100,58 @@ void IInvestigationPuzzleController::SendAllTriggers() // FUNCTION: SHH 0x10e9fa
 	SendSuccessTriggers();
 }
 
+void IInvestigationPuzzleController::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // STUB: SHH 0x10e9fad0 // All 812 instructions equal; frame 0x2c0 vs 0x358: retail reserves 192 bytes for an explored inline XML_Deserialize (XMLDataLoader.hpp:18) and explores no TArray::At in the four loops.
+{
+	IEntity::SlayEd_QueryDrawInfo(dList);
+	if (TGO::RunningEngine())
+		return;
 
+	if (m_pXMLData && m_puzzleXMLDirectory != m_puzzleXMLFile)
+	{
+		m_pXMLData->Clear();
+		if (m_puzzleXMLDirectory == TString("gameinfo\\puzzles"))
+		{
+			m_puzzleXMLDirectory.Append('\\');
+			m_puzzleXMLDirectory.Append(m_puzzleXMLFile);
+			m_puzzleXMLFile = m_puzzleXMLDirectory;
+		}
+		TFileName fileName(m_puzzleXMLFile.Res_GetFile());
+		if ((IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && StdGetInterface()->base.pIF->pRes->QueryResourceExists(fileName.GetFullFilePath(), RESOURCETYPE_BINARY_XML))
+			|| StdGetInterface()->base.pIF->pRes->QueryResourceExists(fileName.GetFullFilePath(), RESOURCETYPE_XML))
+		{
+			StdGetInterface()->base.pIF->pRes->BeginDebugLock();
+			bool bLoaded = TXMLDataLoader::XML_Deserialize("Puzzle", *m_pXMLData, fileName, true);
+			StdGetInterface()->base.pIF->pRes->EndDebugLock();
+			if (!bLoaded || !m_pXMLData->ValidatePuzzleData())
+				Warning(WARNING_Programming, TString("File %s doesn't contain a valid puzzle", m_puzzleXMLFile.GetBufPtr()));
+			else
+				m_pXMLData->CreateXMLAssets();
+		}
+		else
+			Warning(WARNING_Programming, TString("File %s doesn't contain a valid puzzle", m_puzzleXMLFile.GetBufPtr()));
+		m_puzzleXMLDirectory = m_puzzleXMLFile;
+	}
 
+	if (m_pXMLData)
+	{
+		m_pXMLData->GetFocusPointGrid().SetPuzzleScaleX(m_puzzleScaleX);
+		m_pXMLData->GetFocusPointGrid().SetPuzzleScaleY(m_puzzleScaleY);
+		m_pXMLData->SetShowArrow(m_bDrawArrow);
+		m_pXMLData->SlayEdRender(dList, Mtx_GetWorld());
+	}
 
+	for (int i = 0; i < m_dPuzzleFPList.Length(); ++i)
+		dList.Add(new TInstRenderDataLink(this, m_dPuzzleFPList.At(i).GetPtr(), g_colorBlack, true, 1.0f, false));
 
+	for (int i = 0; i < m_dSuccessActivateFPList.Length(); ++i)
+		dList.Add(new TInstRenderDataLink(this, m_dSuccessActivateFPList.At(i).GetPtr(), g_colorGreen, true, 1.0f, false));
 
+	for (int i = 0; i < m_dSuccessDeactivateFPList.Length(); ++i)
+		dList.Add(new TInstRenderDataLink(this, m_dSuccessDeactivateFPList.At(i).GetPtr(), g_colorRed, true, 1.0f, false));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int i = 0; i < m_dSuccessTriggerList.Length(); ++i)
+		dList.Add(new TInstRenderDataLink(this, m_dSuccessTriggerList.At(i).GetPtr(), g_colorBlue, true, 1.0f, false));
+}
 
 
 
