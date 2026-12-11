@@ -88,34 +88,34 @@ void IPortalTrigger::InitInLevel() // FUNCTION: SHH 0x102b3dc0
 
 
 
-void IPortalTrigger::LinkSectors() // STUB: SHH 0x102b3df0 // frame 0x1ec vs retail 0x1e8; 4-byte extra unused slot at -0x180
+void IPortalTrigger::LinkSectors() // STUB: SHH 0x102b3df0 // X360 lines and names; frame 0x1ec vs 0x1e8: ours reserves 4 bytes ahead of the first temporary (the declined TResource::operator* site's pData), retail none (/Ob1 budget)
 {
-
 	TResource<TRndWorld>& World = TRndWorld::GetWorld();
-
-
 	if (!World.IsPtrValid())
 		return;
 
+	TRndWorld* pWorld = &*World;
 
+	const TArray<TString>& dSectorNames = pWorld->GetSectorFileNames();
 
-
-	TRndWorld& rndWorld = *World;
-
-	const TArray<TString>& dSectorNames = rndWorld.GetSectorFileNames();
-
-	TIDString SectorString;
 	enum { SECTOR_NAME_LENGTH = 256 };
 	char SectorName[SECTOR_NAME_LENGTH];
+	TIDString SectorString;
+
 	for (int i = 0, Count = m_dSectorPortalList.Length(); i < Count; ++i)
 	{
-		TSectorPortalEntry& entry = m_dSectorPortalList.At(i);
-		char* pPortalName = StrChr(*entry.m_PortalName, ':');
-		if (!pPortalName) { Warning(WARNING_LevelDesign, TString("IPortalTrigger %s is trying to use a portal that is named incorrectly. Portal name: \"%s\".", *m_instanceName.ToString(), *entry.m_PortalName)); continue; }
+		TSectorPortalEntry& PortalEntry = m_dSectorPortalList.At(i);
 
-		int SectorNameLength = pPortalName - *entry.m_PortalName;
+		const char* pPortalName = StrChr(*PortalEntry.m_PortalName, ':');
+		if (!pPortalName)
+		{
+			Warning(WARNING_LevelDesign, TString("IPortalTrigger %s is trying to use a portal that is named incorrectly. Portal name: \"%s\".", *m_instanceName.ToString(), *PortalEntry.m_PortalName));
+			continue;
+		}
+
+		int SectorNameLength = pPortalName - *PortalEntry.m_PortalName;
 		ASSERT(SectorNameLength < SECTOR_NAME_LENGTH);
-		StrNCpy(SectorName, *entry.m_PortalName, SectorNameLength);
+		StrNCpy(SectorName, *PortalEntry.m_PortalName, SectorNameLength);
 		SectorName[SectorNameLength] = '\0';
 
 
@@ -123,23 +123,23 @@ void IPortalTrigger::LinkSectors() // STUB: SHH 0x102b3df0 // frame 0x1ec vs ret
 
 		SectorString = TIDString(SectorName);
 
-		for (unsigned int j = 0; j < rndWorld.GetNumOfSectors(); ++j)
+		for (int j = 0; j < pWorld->GetNumOfSectors(); ++j)
 		{
 			if (SectorString == TIDString(*dSectorNames[j]))
 			{
-				entry.m_PortalNameId = TIDString(pPortalName + 1);
-				entry.m_SectorIndex = j;
+				PortalEntry.m_PortalNameId = TIDString(pPortalName + 1);
+				PortalEntry.m_SectorIndex = j;
 				break;
 			}
 		}
 
-		if (entry.m_SectorIndex != -1)
+		if (PortalEntry.m_SectorIndex != -1)
 		{
 
 
 
-			int nStreamGroup = IStandard->base.pIF->Stream()->GetStreamGroupIndexFromSectorName(SectorName);
-			IStandard->base.pIF->Res()->BeginStreamGroup(nStreamGroup);
+			int streamGroup = IStandard->base.pIF->Stream()->GetStreamGroupIndexFromSectorName(SectorName);
+			IStandard->base.pIF->Res()->BeginStreamGroup(streamGroup);
 
 			TResource_Base* pRes = IStandard->base.pIF->pRes->FindResource(SectorString, 1);
 
