@@ -7416,120 +7416,120 @@ void ICharacter::RegisterBoneGroup(int slot, const char* boneGroupName) // FUNCT
 
 
 
-void ICharacter::UpdateCarryRule(int tween, bool bForceLayer) // STUB: SHH 0x1052f460 // Retail aligns stack 16B (and esp,-16) with no visible 16B-aligned local (likely dead Root-Rel block in lines 7433-7458).
+void ICharacter::UpdateCarryRule(int tween, bool bForceLayer) // FUNCTION: SHH 0x1052f460
 {
-	bool bDebug = IStandard->base.pIF->pDynamicParams && IStandard->base.pIF->pDynamicParams->bDebugCarryRules;
+	TMatrix4 tmAttachment;
+	bool bLogCarryRules = IStandard->base.pIF->pDynamicParams && IStandard->base.pIF->pDynamicParams->bDebugCarryRules;
 
 	if (!Inventory())
 		return;
 
 	IPickup* pPickup = Inventory()->HeldItem();
+
 	if (!pPickup)
 		return;
 
 	if (!pPickup->IsVisible())
 		return;
+	// Original quirk (R36): tmAttachment belongs to the disabled root-relative attachment code and is never used.
 
-	if (bDebug)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	if (bLogCarryRules)
 		Log(TString("Root Rel information missing on animation, picking a pickup Rule:"));
 
-	if (pPickup->Faded())
-		return;
-
-	if (pState->IsCurCategory(24))
-		return;
-
-	for (int i = 0; i < pScriptData->nav.dRule_CarryRule.Length(); ++i)
+	if (!pPickup->Faded() && !pState->IsCurCategory(24))
 	{
-		TCharScript_Navigation::TRule_CarryRule& rule = pScriptData->nav.dRule_CarryRule[i];
-
-		if (bDebug)
-			Log(TString("evaluating rule: %s (anim: %s) ", rule.m_pItemName, rule.m_pSequence->GetAnimName()));
-
-		const TBitField<96> curCat = (pState->GetCurrentSequence() != pState->NextSequence())
-			? pState->CategoryWithOverrides(pState->NextSequence())
-			: pState->CurCategoryWithOverrides();
-
-		bool bMatch = false;
-		if (rule.m_bRecursive)
+		for (int i = 0; i < pScriptData->nav.dRule_CarryRule.Length(); ++i)
 		{
-			for (TScriptDef* pDef = pPickup->GetScriptDef(); pDef; pDef = pDef->m_pScriptDefParent)
-			{
-				if (StrICmp(rule.m_pItemName, pDef->m_szScript) == 0)
-				{
-					if (bDebug)
-						Log(TString("\tMATCHED %s!", pDef->m_szScript));
-					bMatch = true;
-				}
-				else if (bDebug)
-				{
-					Log(TString("\tFAIL MATCH %s!", pDef->m_szScript));
-				}
+			TCharScript_Navigation::TRule_CarryRule& rule = pScriptData->nav.dRule_CarryRule[i];
+			if (bLogCarryRules)
+				Log(TString("evaluating rule: %s (anim: %s) ", rule.m_pItemName, rule.m_pSequence->GetAnimName()));
 
-				if (pDef->GetTypeInfo() == IPickup::GetRTTI())
-					break;
+
+
+			const TBitField<96>& category = (pState->GetCurrentSequence() != pState->NextSequence()) ? pState->CategoryWithOverrides(pState->NextSequence()) : pState->CurCategoryWithOverrides();
+
+			bool bMatch = false;
+			// Script names compare without their class prefix letter (IPickup -> Pickup).
+			if (rule.m_bRecursive)
+			{
+				for (TScriptDef* pDef = pPickup->GetScriptDef(); pDef; pDef = pDef->m_pScriptDefParent)
+				{
+					if (StrICmp(rule.m_pItemName, pDef->m_szScript + 1) == 0)
+					{
+						if (bLogCarryRules)
+							Log(TString("\tMATCHED %s!", pDef->m_szScript + 1));
+
+						bMatch = true;
+					}
+					else
+					{
+						if (bLogCarryRules)
+							Log(TString("\tFAIL MATCH %s!", pDef->m_szScript + 1));
+					}
+
+
+					if (pDef->GetTypeInfo() == IPickup::GetRTTI())
+						break;
+				}
 			}
-		}
-		else
-		{
-			if (StrICmp(rule.m_pItemName, pPickup->GetPickupRuleName()) == 0)
+			else if (StrICmp(rule.m_pItemName, pPickup->GetPickupRuleName()) == 0)
 			{
-				if (bDebug)
+				if (bLogCarryRules)
 					Log(TString("\tMATCHED pPickup->GetPickupRuleName() %s!", pPickup->GetPickupRuleName()));
+
 				bMatch = true;
 			}
-			else if (bDebug)
+			else
 			{
-				Log(TString("FAIL MATCH pPickup->GetPickupRuleName() %s!", pPickup->GetPickupRuleName()));
+				if (bLogCarryRules)
+					Log(TString("FAIL MATCH pPickup->GetPickupRuleName() %s!", pPickup->GetPickupRuleName()));
 			}
-		}
 
-		if (bMatch && (rule.m_requiredCat.IsZero() || curCat.IsSet(rule.m_requiredCat)))
-		{
-			if (!rule.m_requiredState || (pScriptData->pState->GetCurrentStateId() & rule.m_requiredState))
+			if (bMatch &&
+				(rule.m_requiredCat.IsZero() || category.IsSet(rule.m_requiredCat)) &&
+				(!rule.m_requiredState || (pScriptData->pState->GetCurrentStateId() & rule.m_requiredState)))
 			{
-				int boneGroup = rule.m_boneGroup;
-				if (boneGroup == 1)
-					boneGroup = 19;
 
-				if (bDebug)
+
+
+				TCBoneGroup boneGroup = rule.m_boneGroup;
+
+
+				if (boneGroup == CBG_UPPERBODY)
+					boneGroup = CBG_BOTHARMS;
+
+				if (bLogCarryRules)
 					Log(TString("Playing Animation: %s boneGroup %d, speed: %.3f", rule.m_pSequence->GetAnimName(), boneGroup, rule.m_pSequence->GetDefaultSpeed()));
+
 
 				break;
 			}
 		}
 	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 localization::TText ICharacter::GetSpeakerName() // FUNCTION: SHH 0x1052fff0
 {
