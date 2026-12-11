@@ -1003,10 +1003,10 @@ inline void reaction::TStringArray::MustOwnData() // FUNCTION: SHH 0x1070f7d0
 	for (int i = 0; i < dEntry.Length(); i++)
 	{
 		unsigned short idx = pStrTable->Insert(dEntry[i], false);
-		dEntry.At(i) = (*pStrTable)[idx];
+		dEntry[i] = (*pStrTable)[idx];
 	}
 }
-inline void reaction::TStringArray::RemoveChar(char ch, int index) // STUB: SHH 0x1070f6d0
+inline void reaction::TStringArray::RemoveChar(char ch, int index) // FUNCTION: SHH 0x1070f6d0
 {
 	MustOwnData();
 	for (int i = 0; i < dEntry.Length(); ++i)

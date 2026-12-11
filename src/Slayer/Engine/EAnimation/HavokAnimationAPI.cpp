@@ -3015,7 +3015,7 @@ void HavokAnimationAPI::THavokSkeletonInst::UpdateWorldMatrices() // FUNCTION: S
 
 
 
-void HavokAnimationAPI::THavokSkeletonInst::UpdateRenderMatrices(TMatrix4* outTMs) // STUB: SHH 0x10fc4460 // Retail expands TMatrix4::operator* (Matrix4Mul, copy ctor called); ours rejects it for budget (no reservation): our explored At/operator-> sites cost more.
+void HavokAnimationAPI::THavokSkeletonInst::UpdateRenderMatrices(TMatrix4* outTMs) // FUNCTION: SHH 0x10fc4460
 {
 	hkQsTransform worldFromModel;
 	worldFromModel.set4x4ColumnMajor(&m_modelToWorldTM.rx.x);
@@ -3034,11 +3034,11 @@ void HavokAnimationAPI::THavokSkeletonInst::UpdateRenderMatrices(TMatrix4* outTM
 
 	for (int i = 0; i < numBones; ++i)
 	{
-		sWorldPose[i].get4x4ColumnMajor(&m_dGameplayTransforms.At(i).rx.x);
+		sWorldPose[i].get4x4ColumnMajor(&m_dGameplayTransforms[i].rx.x);
 		unsigned short mappedId = m_pSkeletonData->GetMappedId(i);
 		if (mappedId != 0xffff)
 		{
-			outTMs[mappedId] = m_pSkeletonData->GetBindPoseInverseTM(i) * m_dGameplayTransforms.At(i);
+			outTMs[mappedId] = m_pSkeletonData->GetBindPoseInverseTM(i) * m_dGameplayTransforms[i];
 		}
 	}
 
