@@ -13,13 +13,13 @@
 #include "StdTimer.h"
 #include "../../../Slayer/Engine/eGraphics/Scene/rndWorld.h"
 #include "../../../Slayer/Engine/eGraphics/Scene/RndSector.h"
-#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.h"
+#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
 #include "../../../Slayer/Engine/eGraphics/Geometry/RndMesh.h"
 #include "StdMathInclude.h"
 #include "StdAssert.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../../Slayer/Engine/eGraphics/VisualHints/RndVisualHint_Lerp.h"
-
+static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 INSTANCE_IMPLEMENT(IMaterialBlendControl, IEntity) // FUNCTION: SHH 0x102aa430 // FUNCTION: SHH 0x102aa440 // FUNCTION: SHH 0x102aa450 // FUNCTION: SHH 0x102aa460 // FUNCTION: SHH 0x102aa470
 
 IMaterialBlendControl::IMaterialBlendControl() // FUNCTION: SHH 0x102aa4b0
@@ -48,38 +48,38 @@ const char* IMaterialBlendControl::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0
 
 
 
-void IMaterialBlendControl::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // STUB: SHH 0x102aa590 // Blocked on TRndModel::GetMesh inline body (RndModel.hpp).
+void IMaterialBlendControl::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x102aa590
 {
 	IEntity::SlayEd_QueryDrawInfo(dList);
 
 	for (int i = 0, Count = m_dMaterialBlendMesh.Length(); i < Count; ++i)
 	{
 		bool bNoMesh = true;
-		TMaterialBlendMesh& Mesh = m_dMaterialBlendMesh[i];
+		TMaterialBlendMesh& blendMesh = m_dMaterialBlendMesh[i];
 
-		if (Mesh.m_pMesh)
+		if (blendMesh.m_pMesh)
 		{
-			dList.Add(new TInstRenderDataLink(this, Mesh.m_pMesh, TRGB(1.0f, 0.0f, 1.0f), true, 1.0f, false));
-			dList.Add(new TInstRenderDataLink(this, Mesh.m_pTriggerWhenDone, TRGB(0.0f, 0.0f, 1.0f), true, 1.0f, false));
+			dList.Add(new TInstRenderDataLink(this, blendMesh.m_pMesh, TRGB(1.0f, 0.0f, 1.0f), true, 1.0f, false));
+			dList.Add(new TInstRenderDataLink(this, blendMesh.m_pTriggerWhenDone, TRGB(0.0f, 0.0f, 1.0f), true, 1.0f, false));
 
-			TFileName fileName(Mesh.m_pMesh->mesh.m_file.GetFile(REMOVE_EXT), LOWERCASE);
-			TRndModel* pModel = (TRndModel*)IStandard->base.pIF->Res()->Lock(fileName, RESOURCETYPE_MODEL, 0);
-			if (pModel && pModel->GetNumMeshes() > 0)
+
+			TRndModel* pModel = (TRndModel*)IEngine()->Res()->Lock(blendMesh.m_pMesh->mesh.m_file.GetFile(REMOVE_EXT), RESOURCETYPE_MODEL, 0);
+			if (pModel && pModel->GetNumMeshes())
 			{
-				Mesh.m_dMeshNameList.Clear();
+				blendMesh.m_dMeshNameList.Clear();
 				for (int j = 0, CountJ = pModel->GetNumMeshes(); j < CountJ; ++j)
 				{
 					TRndMeshStatic* pMesh = pModel->GetMesh(j);
 					bNoMesh = false;
-					Mesh.m_dMeshNameList.Add(pMesh->GetName());
+					blendMesh.m_dMeshNameList.Add(pMesh->GetName());
 				}
 			}
 		}
 
 		if (bNoMesh)
 		{
-			Mesh.m_dMeshNameList.Clear();
-			Mesh.m_dMeshNameList.Add("None");
+			blendMesh.m_dMeshNameList.Clear();
+			blendMesh.m_dMeshNameList.Add("None");
 		}
 	}
 }
@@ -157,7 +157,7 @@ void IMaterialBlendControl::InitInLevel() // FUNCTION: SHH 0x102aaad0
 
 
 
-void IMaterialBlendControl::FindMeshes() // STUB: SHH 0x102ab000 // Blocked on TRndModel::GetMesh inline body (RndModel.hpp).
+void IMaterialBlendControl::FindMeshes() // FUNCTION: SHH 0x102ab000
 {
 	for (int i = 0, Count = m_dMaterialBlendMesh.Length(); i < Count; ++i)
 	{
