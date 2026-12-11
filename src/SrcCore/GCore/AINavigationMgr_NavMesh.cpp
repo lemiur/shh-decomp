@@ -651,7 +651,7 @@ void TAINavigationMgr_NavMesh::StringPullPath() // FUNCTION: SHH 0x106a1680
 
 
 
-bool TAINavigationMgr_NavMesh::StringPull_IntersectSegments(TLineSegment& E, TLineSegment& L, TVector& vIntersectPos) // STUB: SHH 0x106a2040 // All equal but line 657: retail (and X360 _d) call the copy constructor's nested Set, ours expands it (/Ob1 budget; the TVector::Normal/Set cluster)
+bool TAINavigationMgr_NavMesh::StringPull_IntersectSegments(TLineSegment& E, TLineSegment& L, TVector& vIntersectPos) // FUNCTION: SHH 0x106a2040
 {
 
 	TVector vEStartProj = E.GetStart();
@@ -683,7 +683,7 @@ bool TAINavigationMgr_NavMesh::StringPull_IntersectSegments(TLineSegment& E, TLi
 	{
 
 
-		float fELength = segEProj.GetLength();
+		float fELength = sqrtf(segEProj.GetLengthSquared());
 		float fIntersectDist = (vIntersectProj - vEStartProj).Length();
 		float fPercent = fIntersectDist / fELength;
 
