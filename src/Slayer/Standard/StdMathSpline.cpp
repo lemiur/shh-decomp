@@ -420,7 +420,7 @@ inline float Dot(const TVector& pV1, const TVector& pV2) // FUNCTION: SHH 0x1008
 }
 #include "StdMathPlane.h"
 
-float TKBPosSpline::GetTimeFromClosestPosition(const TVector& pos) // STUB: SHH 0x1008ce20 // 2251/2251. Reversing v1+v2 and dividing by two retain +427/+525. Plane.Set shortens to 2233. Check shared x and z lifetimes through the three Normalize calls.
+float TKBPosSpline::GetTimeFromClosestPosition(const TVector& pos) // STUB: SHH 0x1008ce20 // 2251/2251 (99.3%, +427/+525). Matches 100% untouched with TVector(float,float,float) { Set(_x,_y,_z); } in StdMathVector.h (confirmed by X360 _d); unit-local forms (DistanceToPlane, -=, *=, parens) leave +427/+525. Next: coordinate StdMathVector.h Set ctor with Matrix4LookAt 0x10082b70 + Geom_PolyArea 0x10c92540/0x10c92770.
 {
 	TKBPosKeyframe* key;
 	// The original assumes a squared distance will fall below the initial bound.
