@@ -689,7 +689,7 @@ int StdFile::Seek(const TStdFileHandle* fileHandle, EStdFileSeekMode SeekPos, in
 	return 0;
 }
 
-int StdFile::Serialize(const TStdFileHandle* fileHandle, int buffSize, void* pBuff) // STUB: SHH 0x100b0f60 // At +315, != false, != 0 and unsigned byte count retain edx instead of ecx. One guard on the sole X360 d gap (756) gives eax. Check PC ReadSync instrumentation.
+int StdFile::Serialize(const TStdFileHandle* fileHandle, int buffSize, void* pBuff) // FUNCTION: SHH 0x100b0f60 // MATCH-PENDING: R17, one code-free check before ReadSync at X360 _d gap 756. The m_bIsPakFile condition is unconfirmed.
 {
 
 
@@ -767,12 +767,13 @@ int StdFile::Serialize(const TStdFileHandle* fileHandle, int buffSize, void* pBu
 			if (pWorkHandle->m_pSyncHandle)
 			{
 				if (pWorkHandle->m_syncReadMode)
+				{
+					if (pWorkHandle->m_bIsPakFile) {}
 					StdOSFile::ReadSync(pWorkHandle->m_pSyncHandle, buffSize, pBuff);
+				}
 				else
 					StdOSFile::WriteSync(pWorkHandle->m_pSyncHandle, buffSize, pBuff);
-			}
-			else
-			{
+			} else {
 				if (pWorkHandle->m_syncReadMode)
 					AsyncRead(fileHandle, buffSize, pBuff, 0, 0, 0);
 				else
@@ -783,7 +784,6 @@ int StdFile::Serialize(const TStdFileHandle* fileHandle, int buffSize, void* pBu
 	}
 	return -1;
 }
-
 
 void StdFile::Close(const TStdFileHandle* fileHandle) // FUNCTION: SHH 0x100b1300
 {
