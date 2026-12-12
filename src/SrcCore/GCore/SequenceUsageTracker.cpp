@@ -188,7 +188,7 @@ template void TArray<TSequenceUsageTracker::TSequenceUsageForMesh*>::Erase(TSequ
 // FUNCTION: SHH 0x10250390 ??_G?$THashString@PAUTSequenceUsageForMesh@TSequenceUsageTracker@@$0BB@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10250fb0 ??_E?$TArray@PAUTSequenceUsageForMesh@TSequenceUsageTracker@@@@UAEPAXI@Z
 
-// STUB: SHH 0x10250d70 ??$ClearAndDelete@U?$TArray@PAUTSequenceUsageForMesh@TSequenceUsageTracker@@@@@@YAXAAU?$TArray@PAUTSequenceUsageForMesh@TSequenceUsageTracker@@@@@Z // The inline iterator and delete temporaries use different stack slots.
+// FUNCTION: SHH 0x10250d70 ??$ClearAndDelete@U?$TArray@PAUTSequenceUsageForMesh@TSequenceUsageTracker@@@@@@YAXAAU?$TArray@PAUTSequenceUsageForMesh@TSequenceUsageTracker@@@@@Z
 template void ClearAndDelete<TArray<TSequenceUsageTracker::TSequenceUsageForMesh*> >(TArray<TSequenceUsageTracker::TSequenceUsageForMesh*>&);
 
 // FUNCTION: SHH 0x1024fd00 ?Find@?$THashString@I$0DF@@@QBE_NAAIPBD@Z

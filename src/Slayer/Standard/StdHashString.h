@@ -103,8 +103,12 @@ struct THashString
 	virtual ~THashString()
 	{
 		Clear();
-		if (m_bDeleteAllocator && (!Mem_IsInLevelHeap() || !Mem_DataIsInGlobalHeap(m_pAllocator)))
-			delete m_pAllocator;
+
+		if (m_bDeleteAllocator)
+		{
+			if (!Mem_IsInLevelHeap() || !Mem_DataIsInGlobalHeap(m_pAllocator))
+				delete m_pAllocator;
+		}
 	}
 
 	unsigned int HashKey(const char* lpszKey) const;
@@ -205,16 +209,16 @@ inline unsigned int THashString<T, N>::HashKey(const char* lpszKey) const
 template<class T, int N>
 inline bool THashString<T, N>::Find(T& outData, const char* lpszKey) const
 {
-	unsigned int key = HashKey(lpszKey);
-	TNode* pNode = m_rglpNodes[key];
-	while (pNode)
+	int iHash = HashKey(lpszKey);
+	TNode* lpNode = m_rglpNodes[iHash];
+	while (lpNode)
 	{
-		if (Compare(pNode->m_lpszKey, lpszKey))
+		if (Compare(lpNode->m_lpszKey, lpszKey))
 		{
-			outData = pNode->m_lpData;
+			outData = lpNode->m_lpData;
 			return true;
 		}
-		pNode = pNode->m_lpNext;
+		lpNode = lpNode->m_lpNext;
 	}
 	return false;
 }
@@ -308,10 +312,6 @@ inline bool THashString<T, N>::Find(T*& outData, const char* lpszKey) const
 	}
 	return false;
 }
-
-
-
-
 
 
 

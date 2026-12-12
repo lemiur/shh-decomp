@@ -1404,7 +1404,7 @@ void TParticleGroupAssetTrack::AddTemplate(const char* pName) // FUNCTION: SHH 0
 }
 
 
-void TParticleGroupAssetTrack::End() // STUB: SHH 0x10ff42e0 // The assertion and subsequent temporaries occupy slots eight bytes deeper than retail.
+void TParticleGroupAssetTrack::End() // FUNCTION: SHH 0x10ff42e0
 {
 	if (s_done)
 		return;
