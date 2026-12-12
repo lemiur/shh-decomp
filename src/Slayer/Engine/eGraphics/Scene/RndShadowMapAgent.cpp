@@ -59,7 +59,7 @@ static TRndAtlasOverlay s_shadowMapAtlas(SUN_ATLAS_INITIAL_SIZE, SUN_ATLAS_INITI
 static TRndAtlasOverlay s_staticShadowMapAtlas(SUN_ATLAS_INITIAL_SIZE, SUN_ATLAS_INITIAL_SIZE, SUN_ATLAS_BLOCK_SIZE, 0, 0); // GLOBAL: SHH 0x11e56408
 static TRndAtlasMap s_sunAtlasScalesAndOffset[10]; // GLOBAL: SHH 0x11e568d0
 static TVector4 s_sunAtlasClamp[10]; // GLOBAL: SHH 0x11e564a0
-
+static float s_personalizedCameraHeightRatio = 1.15f; // GLOBAL: SHH 0x11901060
 static TRectangle s_sunWorldToAtlasMapper[10] = // GLOBAL: SHH 0x11e56368
 {
 	TRectangle(0, 0, 1, 1),
@@ -1901,27 +1901,26 @@ unsigned int TRndShadowMapAgent::CalcClippedFrustumViewport(TRndCamera* pCamera,
 	if (viewport.width > 0.0 && viewport.height > 0.0) return totalPoints;
 	return 0;
 }
-bool TRndShadowMapAgent::RequestPersonalizedProjector(TRndModel* pModel, TRndProjectorLight* pProjector, TRndCamera* pCamera) // STUB: SHH 0x1112cff0 // Inline budget: retail declines the midPoint TVector ctor and copy, every nested TVector4 Set and the projBox array ctor; ours still expands them.
+bool TRndShadowMapAgent::RequestPersonalizedProjector(TRndModel* pModel, TRndProjectorLight* pProjector, TRndCamera* pCamera) // STUB: SHH 0x1112cff0 // X360 _d names, lines and the file static s_personalizedCameraHeightRatio; the eye-mask test reads TRndStaticRenderable::m_smFlags (retail +0x64, X360 +0xB8). Left: retail declines GetCenter's TVector(const TVectorP&), the copy Set of midPoint and the TVector4 Sets of boundBox (frame 0x33c vs ours 0x2bc); stores before the first site only expand more
 {
-	// Only models that receive the eye light (bit 127) can get a projector of their own.
 	TRndSMData eyeMask(0);
+
 	eyeMask.SetBit(127);
 
-	if (pModel->m_lightReceiverExclusionFlags & eyeMask)
+
+	if (pModel->m_smFlags & eyeMask)
 	{
 		const TBoundSphere& boundSphere = *pModel->GetBoundingSphere();
 		const TMatrix4& camMtx = pCamera->GetViewMatrix();
 		TVector midPoint = camMtx * boundSphere.GetCenter();
 		float distance = midPoint.z < 0.0 ? -midPoint.z : midPoint.z;
 		float heightWithDistanceRatioScale = 0.0f;
-		if (distance > 0.0)
-		{
-			const float radius = boundSphere.GetRadius();
-			heightWithDistanceRatioScale = distance / (radius * pCamera->GetProjMatrix().ry.y);
-		}
 
-		static float s_personalizedProjectorHeightThreshold = 1.15f; // GLOBAL: SHH 0x11901060
-		if (heightWithDistanceRatioScale < s_personalizedProjectorHeightThreshold)
+
+		if (distance > 0.0)
+			heightWithDistanceRatioScale = distance / (boundSphere.GetRadius() * pCamera->GetProjMatrix().ry.y);
+
+		if (heightWithDistanceRatioScale < s_personalizedCameraHeightRatio)
 		{
 			TRndProjectorLight* pRuntimeProjector = (pProjector->m_flags & RND_LIGHT_FLAG_SUNLIGHT) ? s_pSunlightFarProjector : pProjector;
 			const TBoundSphere& boundSphere = *pModel->GetBoundingSphere();
@@ -1932,23 +1931,29 @@ bool TRndShadowMapAgent::RequestPersonalizedProjector(TRndModel* pModel, TRndPro
 
 			// The bound's extremes in the projector's clip space.
 			TVector4 boundBox[4] =
-			{
-				projProjMtx * TVector4(centre + TVector(-radius, 0.0f, 0.0f), 1.0f),
+			{ projProjMtx * TVector4(centre + TVector(-radius, 0.0f, 0.0f), 1.0f),
+
 				projProjMtx * TVector4(centre + TVector(radius, 0.0f, 0.0f), 1.0f),
+
 				projProjMtx * TVector4(centre + TVector(radius, radius, 0.0f), 1.0f),
-				projProjMtx * TVector4(centre + TVector(-radius, -radius, 0.0f), 1.0f),
-			};
+
+
+				projProjMtx * TVector4(centre + TVector(-radius, -radius, 0.0f), 1.0f) };
+
 
 			TVector projBox[4];
+
 			for (unsigned int i = 0; i < 4; ++i)
 			{
 				TVector4 projectedPos = boundBox[i] / boundBox[i].w;
+
 				if (projectedPos.x > 1.0)
 					projBox[i].x = 1.0f;
 				else if (projectedPos.x < -1.0)
 					projBox[i].x = -1.0f;
 				else
 					projBox[i].x = projectedPos.x;
+
 				if (projectedPos.y > 1.0)
 					projBox[i].y = 1.0f;
 				else if (projectedPos.y < -1.0)
@@ -1957,36 +1962,31 @@ bool TRndShadowMapAgent::RequestPersonalizedProjector(TRndModel* pModel, TRndPro
 					projBox[i].y = projectedPos.y;
 			}
 
+
 			float res = static_cast<float>(s_gridResResolution >> pProjector->m_atlas.m_resolution);
 			unsigned int width = static_cast<unsigned int>((projBox[1].x - projBox[0].x) * res);
 			unsigned int height = static_cast<unsigned int>((projBox[2].y - projBox[3].y) * res);
 			unsigned int areaCovered = (width * height) >> 2;
+
+
+
 			static float s_personalizedProjectorAreaThreshold = 0.25f; // GLOBAL: SHH 0x1190106c
+
 			if (areaCovered <= static_cast<unsigned int>(res * res * s_personalizedProjectorAreaThreshold))
 			{
 				TRndPersonalizedProjectorGroup* pGroup = GetPersonalizedProjectorGroup(pRuntimeProjector);
+
 				if (pGroup)
 				{
 					pGroup->AddCandidate(pCamera, pModel, distance);
+
 					return true;
 				}
 			}
 		}
 	}
+
 	return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 
