@@ -1279,7 +1279,7 @@ void TAnimationAPI::Skel_SetBoneTransformInModelSpace(void* inst, int index, con
 	hInst->GetCurrentPose()->setBoneModelSpace(index, transform, propagate ? hkaPose::PROPAGATE : hkaPose::DONT_PROPAGATE);
 }
 
-void TAnimationAPI::Skel_CopyBoneLocalSpaceTransform(void* hAnimSrc, int boneIndexSrc, void* hAnimDst, int boneIndexDst) // STUB: SHH 0x10fbe510 // Since the SDK x, y, z, w hkVector4 forms the declined getBoneLocalSpace trial reserves 16 bytes more than retail (frame 0x90 vs 0x80; pose pointer at -0x68 vs -0x58); +1 IL unit in any single hkVector4, hkQuaternion or hkQsTransform inline, X360 names (tm) and caller statements after the site leave it.
+void TAnimationAPI::Skel_CopyBoneLocalSpaceTransform(void* hAnimSrc, int boneIndexSrc, void* hAnimDst, int boneIndexDst) // STUB: SHH 0x10fbe510 // Sig probes: the declined getBoneLocalSpace trial tries getBoneModelSpace and hkQsTransform::setMul, whose rotatedTranslation is the extra 16 bytes (frame 0x90 vs 0x80); setMul has 12-16 IL of slack in ours and retail rejects it, so the FPU hkaPose.inl getBoneLocalSpace or hkQsTransform.inl setMul carries more IL.
 {
 	THavokSkeletonInst* srcInst = static_cast<THavokSkeletonInst*>(hAnimSrc);
 	THavokSkeletonInst* dstInst = static_cast<THavokSkeletonInst*>(hAnimDst);
