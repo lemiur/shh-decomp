@@ -6,7 +6,7 @@
 #include "../../../Standard/StdAssert.h"
 #include "../../../Standard/StdSimple.h"
 
-void Error(const TErrorString& msg);
+inline void Error(const TErrorString& string) { TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_GLOBAL)); IStandard->base.pError(string.GetBuffer()); } // standard\stdassert.h:98 in the original
 
 enum TImagePlatformType
 {
@@ -239,7 +239,7 @@ inline void TSYTImageHeader::ComputeMipmapDim(unsigned int mip, unsigned int* wi
 
 
 
-inline bool TSYTImageHeader::ValidateHeader() const // STUB: SHH 0x1106a270 // The error-call frame and the last validation condition still differ.
+inline bool TSYTImageHeader::ValidateHeader() const // FUNCTION: SHH 0x1106a270 // MATCH-PENDING: R17, retail tests a compile-time constant as the fifth version term (mov edx, 1; test edx, edx), written here as true: the original constant is not recoverable from the bytes
 {
 	if (!IsPowerOf2Texture())
 	{
@@ -260,7 +260,7 @@ inline bool TSYTImageHeader::ValidateHeader() const // STUB: SHH 0x1106a270 // T
 			return false;
 		}
 	}
-	if (m_VersionMajor == 1 && m_VersionMinor == 0 && m_Dim < ST_TEXTURECOLOR_NUMTYPES && m_DataType <= ST_TEXTURECOMPRESSION_NUMTYPES)
+	if (m_VersionMajor == 1 && m_VersionMinor == 0 && m_Dim < ST_TEXTURECOLOR_NUMTYPES && m_DataType <= ST_TEXTURECOMPRESSION_NUMTYPES && true)
 		return true;
 	return false;
 }
