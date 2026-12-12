@@ -58,12 +58,12 @@ void TSplineHermite::PrepareHermite(float fTime) // FUNCTION: SHH 0x100f8080
 	m_fHC4 = fTimeCubed - fTimeSquared;
 }
 
-TVector TSplineHermite::Interpolate(int nStartKnot) // STUB: SHH 0x100f8250 // 2216/2199. Else-if, a k0 reference and an explicit k1 guard leave +60. Direct At gives 2234. Check why the two-knot result uses ebx instead of reloading the output pointer.
+TVector TSplineHermite::Interpolate(int nStartKnot) // FUNCTION: SHH 0x100f8250
 {
 	TVector ret;
 	int nKnots = m_vKnotList.Length();
 	int nLast = nKnots - 1;
-	// R36: Both endpoint lookups precede the empty-list test.
+	// R36: The unused duration still reads both endpoints before the empty-list test.
 	int duration = m_vKnotList[nLast].time - m_vKnotList[0].time;
 	if (!m_vKnotList.IsEmpty())
 	{
@@ -81,88 +81,88 @@ TVector TSplineHermite::Interpolate(int nStartKnot) // STUB: SHH 0x100f8250 // 2
 			ret.x = m_fTime * m_vKnotList[0].x + (1.0f - m_fTime) * m_vKnotList[1].x;
 			ret.y = m_fTime * m_vKnotList[0].y + (1.0f - m_fTime) * m_vKnotList[1].y;
 			ret.z = m_fTime * m_vKnotList[0].z + (1.0f - m_fTime) * m_vKnotList[1].z;
-			return ret;
-		}
-		TTCBKnot* k0 = &m_vKnotList[nStartKnot];
-		TTCBKnot* k1 = nStartKnot < nLast ? &m_vKnotList[nStartKnot + 1] : 0;
-		if (k1)
-		{
-			float out0 = (1.0f - k0->a) * (1.0f + k0->b) * (1.0f + k0->c);
-			float out1 = (1.0f - k0->a) * (1.0f - k0->b) * (1.0f - k0->c);
-			float in0 = (1.0f - k1->a) * (1.0f - k1->b) * (1.0f - k1->c);
-			float in1 = (1.0f - k1->a) * (1.0f + k1->b) * (1.0f + k1->c);
-			TTCBKnot* next;
-			TTCBKnot* prev;
-			if (m_bIsLoopable || m_bIsLooped)
-			{
-				next = &m_vKnotList[(nStartKnot + 2) % nKnots];
-				prev = nStartKnot - 1 < 0 ? &m_vKnotList[nLast] : &m_vKnotList[nStartKnot - 1];
-			}
-			else
-			{
-				next = &m_vKnotList[nStartKnot + 2 < nKnots ? nStartKnot + 2 : nLast];
-				prev = nStartKnot - 1 < 0 ? &m_vKnotList[0] : &m_vKnotList[nStartKnot - 1];
-			}
-			float adj0, adj1; // R36: Spline timing skips the assignments on equal times.
-			if (m_bUseSplineTime)
-			{
-				float interval = (float)(k1->time - k0->time);
-				if (k0->time != m_vKnotList[0].time)
-					adj0 = interval / (float)(k1->time - prev->time);
-				// R36: The second comparison uses the previous knot's time.
-				if (k1->time != prev->time)
-					adj1 = interval / (float)(next->time - k0->time);
-			}
-			else
-				adj0 = adj1 = 0.5f;
-			float delta, d0, d1;
-			delta = k1->x - k0->x;
-			if (!k1->linear)
-			{
-				if (k0->time == firstTime && !m_bIsLooped)
-					d0 = (out0 + out1) * 0.5f * delta;
-				else d0 = (out0 * (k0->x - prev->x) + out1 * delta) * adj0;
-				if (k1->time == lastTime && !m_bIsLooped)
-					d1 = (in0 + in1) * 0.5f * delta;
-				else d1 = (in0 * delta + in1 * (next->x - k1->x)) * adj1;
-				ret.x = m_fHC1 * k0->x + m_fHC2 * k1->x + m_fHC3 * d0 + m_fHC4 * d1;
-			}
-			else ret.x = k0->x + m_fTime * delta;
-			delta = k1->y - k0->y;
-			if (!k1->linear)
-			{
-				if (k0->time == firstTime && !m_bIsLooped)
-					d0 = (out0 + out1) * 0.5f * delta;
-				else d0 = (out0 * (k0->y - prev->y) + out1 * delta) * adj0;
-				if (k1->time == lastTime && !m_bIsLooped)
-					d1 = (in0 + in1) * 0.5f * delta;
-				else d1 = (in0 * delta + in1 * (next->y - k1->y)) * adj1;
-				ret.y = m_fHC1 * k0->y + m_fHC2 * k1->y + m_fHC3 * d0 + m_fHC4 * d1;
-			}
-			else ret.y = k0->y + m_fTime * delta;
-			delta = k1->z - k0->z;
-			if (!k1->linear)
-			{
-				if (k0->time == firstTime && !m_bIsLooped)
-					d0 = (out0 + out1) * 0.5f * delta;
-				else d0 = (out0 * (k0->z - prev->z) + out1 * delta) * adj0;
-				if (k1->time == lastTime && !m_bIsLooped)
-					d1 = (in0 + in1) * 0.5f * delta;
-				else d1 = (in0 * delta + in1 * (next->z - k1->z)) * adj1;
-				ret.z = m_fHC1 * k0->z + m_fHC2 * k1->z + m_fHC3 * d0 + m_fHC4 * d1;
-			}
-			else ret.z = k0->z + m_fTime * delta;
 		}
 		else
 		{
-			ret.x = m_vKnotList[nLast].x;
-			ret.y = m_vKnotList[nLast].y;
-			ret.z = m_vKnotList[nLast].z;
+			TTCBKnot* k0 = &m_vKnotList[nStartKnot];
+			TTCBKnot* k1 = nStartKnot < nLast ? &m_vKnotList[nStartKnot + 1] : 0;
+			if (k1)
+			{
+				float out0 = (1.0f - k0->a) * (1.0f + k0->b) * (1.0f + k0->c);
+				float out1 = (1.0f - k0->a) * (1.0f - k0->b) * (1.0f - k0->c);
+				float in0 = (1.0f - k1->a) * (1.0f - k1->b) * (1.0f - k1->c);
+				float in1 = (1.0f - k1->a) * (1.0f + k1->b) * (1.0f + k1->c);
+				TTCBKnot *next, *prev;
+				if (m_bIsLoopable || m_bIsLooped)
+				{
+					next = &m_vKnotList[(nStartKnot + 2) % nKnots];
+					prev = nStartKnot - 1 < 0 ? &m_vKnotList[nLast] : &m_vKnotList[nStartKnot - 1];
+				}
+				else
+				{
+					if (nStartKnot + 2 >= nKnots) next = &m_vKnotList[nLast];
+					else next = &m_vKnotList[nStartKnot + 2];
+					prev = nStartKnot - 1 < 0 ? &m_vKnotList[0] : &m_vKnotList[nStartKnot - 1];
+				}
+				float adj0, adj1; // R36: Spline timing skips the assignments on equal times.
+				if (m_bUseSplineTime)
+				{
+					float interval = (float)(k1->time - k0->time);
+					if (k0->time != m_vKnotList[0].time)
+						adj0 = interval / (float)(k1->time - prev->time);
+					// R36: The second comparison uses the previous knot's time.
+					if (k1->time != prev->time)
+						adj1 = interval / (float)(next->time - k0->time);
+				}
+				else
+					adj0 = adj1 = 0.5f;
+				float delta, d0, d1;
+				delta = k1->x - k0->x;
+				if (!k1->linear)
+				{
+					if (k0->time == firstTime && !m_bIsLooped)
+						d0 = (out0 + out1) * 0.5f * delta;
+					else d0 = (out0 * (k0->x - prev->x) + out1 * delta) * adj0;
+					if (k1->time == lastTime && !m_bIsLooped)
+						d1 = (in0 + in1) * 0.5f * delta;
+					else d1 = (in0 * delta + in1 * (next->x - k1->x)) * adj1;
+					ret.x = m_fHC1 * k0->x + m_fHC2 * k1->x + m_fHC3 * d0 + m_fHC4 * d1;
+				}
+				else ret.x = k0->x + m_fTime * delta;
+				delta = k1->y - k0->y;
+				if (!k1->linear)
+				{
+					if (k0->time == firstTime && !m_bIsLooped)
+						d0 = (out0 + out1) * 0.5f * delta;
+					else d0 = (out0 * (k0->y - prev->y) + out1 * delta) * adj0;
+					if (k1->time == lastTime && !m_bIsLooped)
+						d1 = (in0 + in1) * 0.5f * delta;
+					else d1 = (in0 * delta + in1 * (next->y - k1->y)) * adj1;
+					ret.y = m_fHC1 * k0->y + m_fHC2 * k1->y + m_fHC3 * d0 + m_fHC4 * d1;
+				}
+				else ret.y = k0->y + m_fTime * delta;
+				delta = k1->z - k0->z;
+				if (!k1->linear)
+				{
+					if (k0->time == firstTime && !m_bIsLooped)
+						d0 = (out0 + out1) * 0.5f * delta;
+					else d0 = (out0 * (k0->z - prev->z) + out1 * delta) * adj0;
+					if (k1->time == lastTime && !m_bIsLooped)
+						d1 = (in0 + in1) * 0.5f * delta;
+					else d1 = (in0 * delta + in1 * (next->z - k1->z)) * adj1;
+					ret.z = m_fHC1 * k0->z + m_fHC2 * k1->z + m_fHC3 * d0 + m_fHC4 * d1;
+				}
+				else ret.z = k0->z + m_fTime * delta;
+			}
+			else
+			{
+				ret.x = m_vKnotList[nLast].x;
+				ret.y = m_vKnotList[nLast].y;
+				ret.z = m_vKnotList[nLast].z;
+			}
 		}
 	}
 	return ret;
-
-
 }
 
 TVector TSplineHermite::Interpolate(float fPortion, int nStartKnot) // FUNCTION: SHH 0x100f8d10

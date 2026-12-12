@@ -31,25 +31,25 @@ void LogInput(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector, const 
 
 }
 
-void Geom_ConvexHull(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector, const TPlane& plane, float EPS) // STUB: SHH 0x10c93030 // Using vertex == existing keeps 3852/3818, a reference gives 3804 and Set gives 3788. Check the best-candidate stores after the EPS tie and PC ASSERTs 34/159.
+void Geom_ConvexHull(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector, const TPlane& plane, float EPS) // STUB: SHH 0x10c93030 // Scoped log indices restore frame D8 but give 3852/3818. Trace minIdx at esp+3C vs +14 and the duplicate scan at +270. PC asserts 34/159.
 {
 	ASSERT(dVector.Length()>= 3);
 	dHullVecIndex.Clear();
 	int i;
 	float minValue = 1.0e38f;
 	int minIdx = -1;
-	TVector castDir;
+	TVector castDir, previous;
 	float nx = MAbs(plane.n.x);
 	float ny = MAbs(plane.n.y);
 	float nz = MAbs(plane.n.z);
-	const TVector* vertices = dVector.Data();
+	const TVector* pVertex;
 	if (nx > ny && nx > nz)
 	{
-		for (i = 0; i < dVector.Length(); ++i)
+		for (i = 0, pVertex = dVector.Data(); i < dVector.Length(); ++i, ++pVertex)
 		{
-			if (vertices[i][1] < minValue)
+			if ((*pVertex)[1] < minValue)
 			{
-				minValue = vertices[i][1];
+				minValue = (*pVertex)[1];
 				minIdx = i;
 			}
 		}
@@ -57,11 +57,11 @@ void Geom_ConvexHull(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector,
 	}
 	else if (ny > nz)
 	{
-		for (i = 0; i < dVector.Length(); ++i)
+		for (i = 0, pVertex = dVector.Data(); i < dVector.Length(); ++i, ++pVertex)
 		{
-			if (vertices[i][2] < minValue)
+			if ((*pVertex)[2] < minValue)
 			{
-				minValue = vertices[i][2];
+				minValue = (*pVertex)[2];
 				minIdx = i;
 			}
 		}
@@ -69,18 +69,18 @@ void Geom_ConvexHull(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector,
 	}
 	else
 	{
-		for (i = 0; i < dVector.Length(); ++i)
+		for (i = 0, pVertex = dVector.Data(); i < dVector.Length(); ++i, ++pVertex)
 		{
-			if (vertices[i][0] < minValue)
+			if ((*pVertex)[0] < minValue)
 			{
-				minValue = vertices[i][0];
+				minValue = (*pVertex)[0];
 				minIdx = i;
 			}
 		}
 		castDir = TVector(0.0f, 1.0f, 0.0f);
 	}
 	dHullVecIndex.Add(minIdx);
-	TVector previous(dVector[minIdx]);
+	previous = dVector[minIdx];
 	TArray<int> dSearch;
 	for (i = 0; i < dVector.Length(); ++i)
 	{
@@ -89,7 +89,7 @@ void Geom_ConvexHull(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector,
 		for (j = 0; j < i; ++j)
 		{
 			const TVector& existing = dVector[j];
-			if (existing.x == vertex.x && existing.y == vertex.y && existing.z == vertex.z)
+			if (vertex == existing)
 				break;
 		}
 		if (j == i)
@@ -415,7 +415,7 @@ float Geom_PolyArea(const TArray<TVector>& dVector, const TArray<int>& dIndex) /
 
 }
 
-TPlane Geom_GetBestPlane(const TArray<TVector>& dVector, const TArray<int>& dIndex) // STUB: SHH 0x10c929d0 // 668/668. Changing the early return to Set loses 18 bytes. Direct Compute, At and the normal getter leave the +133 conversion order open. Trace d1/d2 through Cross.
+TPlane Geom_GetBestPlane(const TArray<TVector>& dVector, const TArray<int>& dIndex) // STUB: SHH 0x10c929d0 // 668/668, 16 bytes off. Named operator% results did not move +133. Trace the d1/d2 conversions through the TVectorP assignment in Compute.
 {
 	TPlane plane;
 
@@ -459,7 +459,7 @@ TPlane Geom_GetBestPlane(const TArray<TVector>& dVector, const TArray<int>& dInd
 
 
 }
-TPlane Geom_GetBestPlane(const TArray<TVector>& dVector) // STUB: SHH 0x10c92d20 // The three-point constructor gives 622/622 with 22 byte differences. At and the normal getter do not fix +10d. Trace the cross product through the X360 r line 291 expansion.
+TPlane Geom_GetBestPlane(const TArray<TVector>& dVector) // STUB: SHH 0x10c92d20 // With dVector.At(i) inside the constructor the first difference moves to +9C. Named cross results leave +10D. Check the lifetime of v1 across At(i).
 {
 	TPlane plane;
 
@@ -511,7 +511,7 @@ float Geom_TriangleArea(const TVector& a, const TVector& b, const TVector& c) //
 	     + b.x * a.z * c.y - a.z * b.y * c.x;
 }
 
-int Geom_LineAndPointDistance(const TVector& ps, const TVector& pe, const TVector& point, float& distance, TVector& minDistPointOnLine) // STUB: SHH 0x10c91ab0 // Using point directly and testing ((pe - ps) + projected).Length() gives 1405/1405 but the wrong frame. Trace the delta spill at esp+24/+28 before the dot product.
+int Geom_LineAndPointDistance(const TVector& ps, const TVector& pe, const TVector& point, float& distance, TVector& minDistPointOnLine) // STUB: SHH 0x10c91ab0 // Dividing by a second direction.Length() gives 1420/1405 and frame 40 vs 30. Trace point component lifetimes across the dot at +A7..+132.
 {
 
 	TVector direction = pe - ps;
