@@ -1018,10 +1018,10 @@ TResource<HavokAnimationAPI::THavokAnimData> IStreamedCinematicManager::QueryObj
 	m_assetData->GetObjectShotStartingPos(iObjectIndex, iShotIndex, transform_start);
 	TMatrix4 transform_relative(true);
 	ASSERTMSG(m_assetData->ValidObjectShot(iObjectIndex, iShotIndex), TErrorString("QueryObjectTargetMatrix failed for object %s using shot index %d", m_assetData->ObjectName(iObjectIndex), iShotIndex));
-	TResource<HavokAnimationAPI::THavokAnimData> anim = m_assetData->GetObjectAnim(iObjectIndex, iShotIndex);
-	TAnimationAPI::Skel_GetOriginTransformForAnimInModelSpace(anim, time, transform_relative, !isSkinned);
+	TResource<HavokAnimationAPI::THavokAnimData> animation = m_assetData->GetObjectAnim(iObjectIndex, iShotIndex);
+	TAnimationAPI::Skel_GetOriginTransformForAnimInModelSpace(animation, time, transform_relative, !isSkinned);
 	matrix = transform_relative * transform_start;
-	return anim;
+	return animation;
 }
 
 

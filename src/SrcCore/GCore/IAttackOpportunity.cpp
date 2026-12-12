@@ -144,11 +144,14 @@ void IAttackOpportunity::InitInLevel() // FUNCTION: SHH 0x106bd7e0
 
 
 
-bool IAttackOpportunity::IsTacticallyValid(TAI* pAI, const THintUsageRequest* pRequest, THintUsageResponse* pResponse, EAITacticsStrictnessLevel eStrictness) // STUB: SHH 0x106bd8c0 // Retail expands Normal() for the attacker direction only. The cone and region checks still differ in temporary layout. The free Normal(x) at the target-direction line gives retail frame 0x100 (1304 vs 1305 bytes) but expands that site where retail calls it and expands the attacker one
+bool IAttackOpportunity::IsTacticallyValid(TAI* pAI, const THintUsageRequest* pRequest, THintUsageResponse* pResponse, EAITacticsStrictnessLevel eStrictness) // FUNCTION: SHH 0x106bd8c0
 {
 	unsigned int hTarget = 0;
+
 	unsigned int flags = m_usageFlags;
 	EAITargetType eType;
+
+
 
 	TAIGoalBase* pGoal = pAI->GetBrain()->Get_CurrentGoal();
 	if (pGoal && pGoal->GetGoalType() == GOALTYPE_AttackOpportunity)
@@ -162,12 +165,20 @@ bool IAttackOpportunity::IsTacticallyValid(TAI* pAI, const THintUsageRequest* pR
 		hTarget = pAI->GetBrain()->Get_TargetObject();
 	}
 
+
+
 	if (!hTarget || !(eType & TARGET_Character))
+
 		return false;
 
-	ICharacter* pTargetCharacter = TAITools::FastCharacterCast(hTarget);
-	if (!pTargetCharacter)
+
+	ICharacter* pTarget = TAITools::FastCharacterCast(hTarget);
+	if (!pTarget)
+
 		return false;
+
+
+
 
 	if (pAI->GetBrain()->Get_DestinationHint() != this)
 	{
@@ -175,15 +186,25 @@ bool IAttackOpportunity::IsTacticallyValid(TAI* pAI, const THintUsageRequest* pR
 		TVector vTargetChestPos = TGO::GetChestLocation(pTarget);
 		TVector vAttackerChestPos = TGO::GetChestLocation(pAI->m_pCharacter);
 
+
+
 		if (pAI->GetBrain()->Get_DistanceToEnemy() > m_fAttackerRangeToEnemy)
+
 			return false;
+
+
+
 
 		if (m_pAttackObj && pTarget)
 		{
-			TVector vObjToTarget = pTargetCharacter->Mtx_GetPosition() - m_pAttackObj->Mtx_GetPosition();
+			TVector vObjToTarget = pTarget->Mtx_GetPosition() - m_pAttackObj->Mtx_GetPosition();
 			if (vObjToTarget.LengthSquared() > m_fAttackObjRangeToEnemy * m_fAttackObjRangeToEnemy)
+
 				return false;
+
 		}
+
+
 
 		if (flags & USAGE_UseFOVToEnemy)
 		{
@@ -191,81 +212,60 @@ bool IAttackOpportunity::IsTacticallyValid(TAI* pAI, const THintUsageRequest* pR
 			TVector vToTarget = (pTarget->Mtx_GetPosition() - Mtx_GetPosition()).Normal();
 			const TVector& vFacing = Facing();
 			if ((vToTarget ^ vFacing) < fDot)
+
 				return false;
+
 		}
 
 		if (flags & USAGE_UseFOVToAttacker)
 		{
 			float fDot = cosf(m_fFOVToAttacker);
-			TVector vToAttacker = (pAI->GetPosition() - Mtx_GetPosition()).Normal();
+			TVector vToAttacker = Normal(pAI->GetPosition() - Mtx_GetPosition());
 			const TVector& vFacing = Facing();
 			if ((vToAttacker ^ vFacing) < fDot)
+
 				return false;
+
 		}
 
+
+
+
 		if (m_pAttackerInRegion && !m_pAttackerInRegion->PointInRegion(vAttackerChestPos, 6.0f))
+
 			return false;
+
+
 
 		if (m_pEnemyInRegion && !m_pEnemyInRegion->PointInRegion(vTargetChestPos, 6.0f))
+
 			return false;
 
-		if ((flags & USAGE_RequiresLOSToEnemy) && !TAITools::TargetVisibleFrom(pAI, &m_vVisibilityPos, &vTargetChestPos, NULL, 0))
-			return false;
+
+
+
+		if (flags & USAGE_RequiresLOSToEnemy)
+		{
+			if (!TAITools::TargetVisibleFrom(pAI, &m_vVisibilityPos, &vTargetChestPos, NULL, 0))
+
+				return false;
+
+		}
 
 		if (flags & USAGE_RequiresLOSToAttacker)
 		{
 			unsigned int hAttacker = TAITools::GetAIObjectID(pAI);
 			if (!TAITools::TargetVisibleFrom(pAI, &m_vVisibilityPos, &vAttackerChestPos, NULL, hAttacker))
 				return false;
+
 		}
 	}
+
+
+
 	return true;
+
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
