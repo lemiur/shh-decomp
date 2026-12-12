@@ -2272,17 +2272,17 @@ int TXMLWireSwapPuzzleControllerData::GetSolutionCount() // FUNCTION: SHH 0x10e9
 	return count;
 }
 
-void TXMLWireSwapPuzzleControllerData::FlipFlopActiveFocusPoints() // STUB: SHH 0x10e92b80 // The retail frame reserves one fewer inline-temporary slot across the focus-point accessors.
+void TXMLWireSwapPuzzleControllerData::FlipFlopActiveFocusPoints() // FUNCTION: SHH 0x10e92b80
 {
-	for (int i = m_focusPointGrid.GetFocusPointRefs().Length() - 1; i >= 0; --i)
+	for (int i = GetFocusPointGrid().GetFocusPointRefs().Length() - 1; i >= 0; --i)
 	{
-		if (m_focusPointGrid.GetFocusPointRefs()[i].GetFocusPoint()->IsActive())
+		if (GetFocusPointGrid().GetFocusPointRefs()[i].GetFocusPoint()->IsActive())
 		{
-			m_focusPointGrid.GetFocusPointRefs()[i].GetFocusPoint()->Deactivate();
+			GetFocusPointGrid().GetFocusPointRefs()[i].GetFocusPoint()->Deactivate();
 		}
 		else
 		{
-			m_focusPointGrid.GetFocusPointRefs()[i].GetFocusPoint()->Activate();
+			GetFocusPointGrid().GetFocusPointRefs()[i].GetFocusPoint()->Activate();
 		}
 	}
 }

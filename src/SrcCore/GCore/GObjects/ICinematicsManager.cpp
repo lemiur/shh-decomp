@@ -112,7 +112,7 @@ unsigned char ICinematicsManager::GetSkipCommand() // FUNCTION: SHH 0x10758d60
 	enum { SKIP_CUTSCENE = 0x45 };
 	return SKIP_CUTSCENE;
 }
-void ICinematicsManager::Tick(const TGTickParams& params) // STUB: SHH 0x10758d70 // The four extra frame bytes are TColor::Set(const TRGBA&)'s `conv`, reserved by a TRGBA::Black() site where the inliner size-rejects Set; retail has no reservation (the site is budget-starved there, or Set is not inline in retail's StdColor.h).
+void ICinematicsManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10758d70
 {
 	for (int ii = 0; ii < m_dEvent.Length(); ii++)
 	{
@@ -207,7 +207,7 @@ void ICinematicsManager::Tick(const TGTickParams& params) // STUB: SHH 0x10758d7
 			else
 			{
 				m_nFadeState = FS_In;
-				m_fader.SetUpFade(m_fadeTime, m_fadeColor);
+				GetFader().SetUpFade(m_fadeTime, m_fadeColor);
 				TGO::Interface_DialogueEngine()->SkipDialog(false);
 				TSoundAPI::GetSingleton()->SetMasterVolume(1.0f);
 			}
