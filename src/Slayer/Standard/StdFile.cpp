@@ -1010,39 +1010,39 @@ void TArchiveWriteFile::ChunkBegin(const char* pachId, unsigned int engineVersio
 
 
 
-void TArchiveWriteFile::ChunkEnd(const char* padhId) // STUB: SHH 0x100abd30 // Chunk-length backpatching and stack removal still differ in local allocation and call order.
+void TArchiveWriteFile::ChunkEnd(const char* padhId) // FUNCTION: SHH 0x100abd30
 {
-	unsigned int pos = Pos();
+
+	unsigned int uiCurrentPos = Pos();
+
+
 	char compareBuffer[8];
 	StrNCpy(compareBuffer, padhId, 4);
 	compareBuffer[4] = 0;
-
 	ASSERTMSG(m_ChunkHeadersPositionStack.Length(), TString("You are calling chunk end without having called chunk begin!  Error."));
-	int index = m_ChunkHeadersPositionStack.Length() - 1;
-	ASSERTMSG(!StrNICmp(compareBuffer, m_ChunkHeadersPositionStack[m_ChunkHeadersPositionStack.Length() - 1].buffer, 4), TString("Invalid chunk push/pop match.  Pushed '%s', but are popping '%s'", m_ChunkHeadersPositionStack[index].buffer, compareBuffer));
 
-	int size = pos - m_ChunkHeadersPositionStack[index].position;
-	StdFile::Seek(m_fileHandle, SeekPosStart, m_ChunkHeadersPositionStack[index].position - sizeof(size));
+	ASSERTMSG(!StrNICmp(compareBuffer, m_ChunkHeadersPositionStack[m_ChunkHeadersPositionStack.Length() - 1].buffer, 4), TString("Invalid chunk push/pop match.  Pushed '%s', but are popping '%s'", m_ChunkHeadersPositionStack[m_ChunkHeadersPositionStack.Length() - 1].buffer, compareBuffer));
+	int size = uiCurrentPos - m_ChunkHeadersPositionStack[m_ChunkHeadersPositionStack.Length() - 1].position;
+
+	int positionToSeekTo = m_ChunkHeadersPositionStack[m_ChunkHeadersPositionStack.Length() - 1].position - sizeof(size);
+
+
+	StdFile::Seek(m_fileHandle, SeekPosStart, positionToSeekTo);
+
 	if (m_requiresEndianSwap)
 	{
 		int sizeCopy = size;
-		SwapEndian4(&sizeCopy);
+		SwapEndian(&sizeCopy, sizeof(sizeCopy));
 		Serialize(&sizeCopy, sizeof(sizeCopy));
 	}
 	else
-	{
 		Serialize(&size, sizeof(size));
-	}
-	StdFile::Seek(m_fileHandle, SeekPosStart, pos);
+
+
+	StdFile::Seek(m_fileHandle, SeekPosStart, uiCurrentPos);
+
 	m_ChunkHeadersPositionStack.Pop();
 }
-
-
-
-
-
-
-
 
 
 TArchiveMark::TArchiveMark() : m_mark(MARK), m_offset(0) // FUNCTION: SHH 0x100a9510
