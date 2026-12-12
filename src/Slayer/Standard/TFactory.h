@@ -19,6 +19,9 @@ struct TFactoryDef : public TRTTI
 	virtual const char* GetFactoryTypeName() { return ""; }
 	virtual const char* GetParentFactoryTypeName() { return ""; }
 	virtual T* CreateFactoryItem() = 0;
+	TFactoryDef* GetNextFactoryDef() { return m_pNext; }
+	static TFactoryBase* GetFactoryBase() { return T::GetFactoryBase(); }
+	static TFactoryDef* GetRoot() { return static_cast<TFactoryDef*>(GetFactoryBase()->m_pRoot); }
 	TFactoryDef* m_pNext;
 };
 
@@ -35,15 +38,15 @@ template <class T>
 void TFactoryDef<T>::InitFactoryDef()
 {
 	m_pNext = 0;
-	TFactoryDef* pRoot = static_cast<TFactoryDef*>(T::GetFactoryBase()->m_pRoot);
+	TFactoryDef* pRoot = GetRoot();
 	if (pRoot)
 	{
-		TFactoryDef* pLast = static_cast<TFactoryDef*>(T::GetFactoryBase()->m_pLast);
+		TFactoryDef* pLast = static_cast<TFactoryDef*>(GetFactoryBase()->m_pLast);
 		pLast->m_pNext = this;
 	}
 	else
-		T::GetFactoryBase()->m_pRoot = this;
-	T::GetFactoryBase()->m_pLast = this;
+		GetFactoryBase()->m_pRoot = this;
+	GetFactoryBase()->m_pLast = this;
 }
 
 #endif
