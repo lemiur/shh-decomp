@@ -113,14 +113,14 @@ inline bool TRndConvexHull::ComputePlane(const int index, const TVector& v1, con
 }
 
 inline void TRndPortalHull::SetName(const char* pName) { m_pName = pName; }
-
 enum { PORTAL_HULL_HAS_PLANES = 1, PORTAL_HULL_PARALLEL = 8 };
 union TRndIntFloat
 {
 	float m_fVal;
 	unsigned int m_iVal;
+	void operator=(const float fVal) { m_fVal = fVal; } // rndinternal.h:82
 	TRndIntFloat() {} // FUNCTION: SHH 0x1111f3c0
-	TRndIntFloat(float fVal) : m_fVal(fVal) {}
+	TRndIntFloat(const float fVal) : m_fVal(fVal) {}
 };
 void TRndPortalAgent::InitStatics() // FUNCTION: SHH 0x1110dc40
 {
@@ -2833,7 +2833,7 @@ void TRndPortalAgent::SplitModelsIntoMeshesAndAddToOutputRenderLists(TRndSceneLi
 }
 
 
-void CalcProjectorLOD(TRndProjectorLight* pProjectorLight) // STUB: SHH 0x11117300 // _d +0x16f4..178c stores [0] directly and spills [1]. Using the const float ctor's m_fVal for both preserves mulsd xmm1,xmm0 but spills twice. Look for a folded float return at [0].
+void CalcProjectorLOD(TRndProjectorLight* pProjectorLight) // FUNCTION: SHH 0x11117300
 {
 
 	TRndCamera* pCamera = TRndCameraState::GetCurrent();
@@ -2862,7 +2862,7 @@ void CalcProjectorLOD(TRndProjectorLight* pProjectorLight) // STUB: SHH 0x111173
 	TVector newFrustumBox[8];
 	TVector* frustumBox;
 
-	if (clipPoints)
+	if (clipPoints != 0)
 	{
 
 		const TMatrix4& viewMtx = pProjectorLight->GetViewMatrix();
@@ -2902,9 +2902,9 @@ void CalcProjectorLOD(TRndProjectorLight* pProjectorLight) // STUB: SHH 0x111173
 
 
 	if (centre[0].z > 0.0f) heightScale[0] = centre[0].z / (radius[0] * projy);
-	else heightScale[0].m_fVal = 0.0f;
+	else heightScale[0] = 0.0f;
 	if (centre[1].z > 0.0f) heightScale[1] = centre[1].z / (radius[1] * projy);
-	else heightScale[1].m_fVal = 0.0f;
+	else heightScale[1] = 0.0f;
 
 	unsigned int exponent1 = heightScale[0].m_iVal >> 23;
 	unsigned int exponent2 = heightScale[1].m_iVal >> 23;
