@@ -1152,31 +1152,60 @@ const int TBoneGroupManager::RegisterBoneGroupInstance(const TIDString& name, Ha
 	return handle;
 }
 
-void TBoneGroupManager::GetBoneGroupDebugInfo(TArray<TSkeletonBoneGroupsDebugInfo>& debugInfo) // STUB: SHH 0x10fab9b0 // The declined GetBoneGroupSkeletonData path is missing 40 bytes of frame reservation. // /Ob1 probe: frame 0x148 vs retail 0x170; retail frame with 4 more caller statements first in the body (+4 caller IL)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TBoneGroupManager::GetBoneGroupDebugInfo(TArray<TSkeletonBoneGroupsDebugInfo>& debugInfo) // STUB: SHH 0x10fab9b0 // X360 _d body, names and lines (braces at 1175/1179/1187/1189/1191/1194/1196/1198) move the frame 0x148 -> 0x164, retail 0x170: 12 bytes of declined-inline reservation above the named locals still missing; .At(i) at any site shrinks it, unbracing 1189/1191 or 1194/1196 too
 {
 	debugInfo.Clear();
 	for (int i = m_dBoneGroupInstances.Length() - 1; i >= 0; --i)
 	{
-		TBoneGroupDebugInfo groupInfo;
-		groupInfo.m_name = m_dBoneGroupInstances[i]->GetName().ToString();
+		TBoneGroupDebugInfo boneGroup;
+		boneGroup.m_name = m_dBoneGroupInstances[i]->GetName().ToString();
 		for (int j = m_dBoneGroupInstances[i]->GetBoneInstances().Length() - 1; j >= 0; --j)
 		{
-			TBoneDebugInfo boneInfo; boneInfo.m_name = m_dBoneGroupInstances[i]->GetBoneInstances()[j].GetName().ToString();
-			boneInfo.m_index = m_dBoneGroupInstances[i]->GetBoneInstances()[j].GetIndex();
-			groupInfo.m_dBones.Add(boneInfo);
+			TBoneDebugInfo bone;
+			bone.m_name = m_dBoneGroupInstances[i]->GetBoneInstances()[j].GetName().ToString();
+			bone.m_index = m_dBoneGroupInstances[i]->GetBoneInstances()[j].GetIndex();
+			boneGroup.m_dBones.Add(bone);
 		}
-		int skelIndex = -1;
+		int index = -1;
 		for (int j = debugInfo.Length() - 1; j >= 0; --j)
-			if (debugInfo[j].m_name == GetBoneGroupSkeletonData(m_dBoneGroupInstances[i]->GetSkeletonData()).GetName().ToString()) skelIndex = j;
-		if (skelIndex >= 0) debugInfo[skelIndex].m_dBoneGroups.Add(groupInfo);
+		{
+			if (debugInfo[j].m_name == GetBoneGroupSkeletonData(m_dBoneGroupInstances[i]->GetSkeletonData()).GetName().ToString())
+			{
+				index = j;
+			}
+		}
+		if (index >= 0)
+		{
+			debugInfo[index].m_dBoneGroups.Add(boneGroup);
+		}
 		else
 		{
-			TSkeletonBoneGroupsDebugInfo skelInfo;
-			skelInfo.m_name = GetBoneGroupSkeletonData(m_dBoneGroupInstances[i]->GetSkeletonData()).GetName().ToString();
-			skelInfo.m_dBoneGroups.Add(groupInfo); debugInfo.Add(skelInfo);
+			TSkeletonBoneGroupsDebugInfo newSkeleton;
+			newSkeleton.m_name = GetBoneGroupSkeletonData(m_dBoneGroupInstances[i]->GetSkeletonData()).GetName().ToString();
+			newSkeleton.m_dBoneGroups.Add(boneGroup);
+			debugInfo.Add(newSkeleton);
 		}
 	}
 }
+
+
+
 void TBoneGroupManager::HandleSkeletonDestruction(HavokAnimationAPI::THavokSkeletonData*) // FUNCTION: SHH 0x10fabe30 // Verify the level-heap guard and deleting-destructor dispatch.
 {
 	// The PC build clears all level-heap instances when a skeleton is destroyed.
@@ -1191,35 +1220,6 @@ void TBoneGroupManager::HandleSkeletonDestruction(HavokAnimationAPI::THavokSkele
 		}
 	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 const int TBoneGroupManager::CreateBoneGroupInstance(int group, HavokAnimationAPI::THavokSkeletonData* skeleton, const TString& name, bool recurse) // FUNCTION: SHH 0x10fabee0
 {
 	ASSERTMSG(skeleton, TString("Invalid skeleton pointer in CreateBoneGroup tell Neal this should never happen"));
@@ -1297,65 +1297,65 @@ const int TBoneGroupManager::CreateBoneGroupInstance(int group, HavokAnimationAP
 
 
 
-void TBoneGroupManager::GetAllBoneGroupFileNames(const char* name, TArray<TString>& files) // STUB: SHH 0x10fac650 // Retail expands the string-array constructors and the mapped extent includes ValidateName.
+void TBoneGroupManager::GetAllBoneGroupFileNames(const char* skeletonName, TArray<TString>& dFileNames) // STUB: SHH 0x10fac650 // X360 _d names (byte-neutral). Retail expands the string-array constructors and the mapped extent includes ValidateName. Code is identical up to the first TArray<TString>() (retail expands it around a TArrayManaged() call, ours calls it); 1-32 caller-IL stores and an initializer-list TArrayManaged() do not flip it (same family as PeturbWaterPrivate)
 {
-	files.Clear();
-	TString baseName(name);
-	baseName.Path_StripPath();
-	baseName.Path_StripExt();
-	baseName.Append(TString("_bonegroup"));
-	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryResourceExists(baseName, RESOURCETYPE_BINARY_XML))
+	dFileNames.Clear();
+	TString fileName(skeletonName);
+	fileName.Path_StripPath();
+	fileName.Path_StripExt();
+	fileName.Append(TString("_bonegroup"));
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryResourceExists(fileName, RESOURCETYPE_BINARY_XML))
 	{
-		IStandard->base.pIF->pRes->PreCache(baseName, RESOURCETYPE_BINARY_XML, 0);
+		IStandard->base.pIF->pRes->PreCache(fileName, RESOURCETYPE_BINARY_XML, 0);
 	}
-	else if (IStandard->base.pIF->pRes->QueryResourceExists(baseName, RESOURCETYPE_XML))
+	else if (IStandard->base.pIF->pRes->QueryResourceExists(fileName, RESOURCETYPE_XML))
 	{
-		IStandard->base.pIF->pRes->PreCache(baseName, RESOURCETYPE_XML, 0);
+		IStandard->base.pIF->pRes->PreCache(fileName, RESOURCETYPE_XML, 0);
 	}
 	else
 	{
 		return;
 	}
-	files.Add(name);
-	TArray<TString> pending;
-	pending.Add(baseName);
-	TArray<TString> visited;
-	visited.Add(baseName);
-	while (pending.Length())
+	dFileNames.Add(skeletonName);
+	TArray<TString> fileNameQueue;
+	fileNameQueue.Add(fileName);
+	TArray<TString> dEnsureUniqueFileNames;
+	dEnsureUniqueFileNames.Add(fileName);
+	while (fileNameQueue.Length())
 	{
-		TFileName fn(pending[0].GetBufPtr(), LOWERCASE);
-		if ((IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryResourceExists(fn, RESOURCETYPE_BINARY_XML)) || IStandard->base.pIF->pRes->QueryResourceExists(fn, RESOURCETYPE_XML))
+		TFileName filePath(fileNameQueue[0].GetBufPtr(), LOWERCASE);
+		if ((IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryResourceExists(filePath, RESOURCETYPE_BINARY_XML)) || IStandard->base.pIF->pRes->QueryResourceExists(filePath, RESOURCETYPE_XML))
 		{
-			TBoneGroupXmlList list;
-			fn.SetExt("xmb");
-			bool bLoaded = false;
+			TBoneGroupXmlList tmpList;
+			filePath.SetExt("xmb");
+			bool bOk = false;
 			TFileName path;
-			if ((IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryPath(fn.GetFile(REMOVE_EXT), RESOURCETYPE_BINARY_XML, path)) || IStandard->base.pIF->pRes->QueryPath(fn.GetFile(REMOVE_EXT), RESOURCETYPE_XML, path))
+			if ((IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryPath(filePath.GetFile(REMOVE_EXT), RESOURCETYPE_BINARY_XML, path)) || IStandard->base.pIF->pRes->QueryPath(filePath.GetFile(REMOVE_EXT), RESOURCETYPE_XML, path))
 			{
-				bLoaded = TXMLDataLoader::XML_Deserialize("BoneGroups", list, path, true);
+				bOk = TXMLDataLoader::XML_Deserialize("BoneGroups", tmpList, path, true);
 			}
-			if (!bLoaded)
+			if (!bOk)
 			{
-				Warning(WARNING_Scripting, TString("Pre Cache XML Deserialize Failed For Bone Group File Name %s", pending[0].GetBufPtr()));
+				Warning(WARNING_Scripting, TString("Pre Cache XML Deserialize Failed For Bone Group File Name %s", fileNameQueue[0].GetBufPtr()));
 			}
 			else
 			{
-				for (int i = list.m_dFiles.Length() - 1; i >= 0; --i)
+				for (int i = tmpList.m_dFiles.Length() - 1; i >= 0; --i)
 				{
 					// Original quirk: tests AddUnique() as bool rather than >= 0.
-					if (visited.AddUnique(list.m_dFiles[i].m_name))
+					if (dEnsureUniqueFileNames.AddUnique(tmpList.m_dFiles[i].m_name))
 					{
-						pending.Add(list.m_dFiles[i].m_name);
-						files.Add(list.m_dFiles[i].m_name);
+						fileNameQueue.Add(tmpList.m_dFiles[i].m_name);
+						dFileNames.Add(tmpList.m_dFiles[i].m_name);
 					}
 				}
 			}
 		}
 		else
 		{
-			Warning(WARNING_Scripting, TString("Invalid Bone Group File Name %s", baseName.GetBufPtr()));
+			Warning(WARNING_Scripting, TString("Invalid Bone Group File Name %s", fileName.GetBufPtr()));
 		}
-		pending.Remove(0);
+		fileNameQueue.Remove(0);
 	}
 }
 

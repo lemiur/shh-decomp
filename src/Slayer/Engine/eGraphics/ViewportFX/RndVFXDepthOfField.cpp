@@ -217,7 +217,7 @@ TRndVFXDepthOfField::TRndVFXDepthOfField() // FUNCTION: SHH 0x1115e120
 
 
 
-void TRndVFXDepthOfField::Render() // STUB: SHH 0x1115e190 // the four render targets are implicit TRndFrameBuffer conversions (retail lea pattern, X360 _d one line each); every call matches but one: retail expands SetPixelShaderConstant(PS_INV_WIDTH_HEIGHT) after SetPixelShader(gs_pPShaders[1]) (/Ob1 budget; named-local, temporary and implicit mixes tried, none exact)
+void TRndVFXDepthOfField::Render() // STUB: SHH 0x1115e190 // the four render targets are implicit TRndFrameBuffer conversions (retail lea pattern, X360 _d one line each); every call matches but one: retail expands SetPixelShaderConstant(PS_INV_WIDTH_HEIGHT) after SetPixelShader(gs_pPShaders[1]) (/Ob1 budget; named-local, temporary and implicit mixes tried, none exact). The blur step is a float literal (retail divides by __real@3fe6a09e80000000; X360 _d has no blurStep local). 4-16 caller-IL stores at the end expand it but leave the code 13 bytes short
 {
 	if (m_DOFPower <= 0.0)
 		return;
@@ -287,8 +287,8 @@ void TRndVFXDepthOfField::Render() // STUB: SHH 0x1115e190 // the four render ta
 
 		DrawQuad(0.0f, 0.0f, 1.0f, 1.0f);
 
-		const float blurStep = 0.70710677f;
-		const int passesRequired = Ceil(m_DOFPower * m_DOFPower / blurStep);
+
+		const int passesRequired = Ceil(m_DOFPower * m_DOFPower / 0.70710677f);
 		int blurCount = 0;
 		int destinationBlurIndex = 1;
 		TRndDriver::SetPixelShader(gs_pPShaders[2]);

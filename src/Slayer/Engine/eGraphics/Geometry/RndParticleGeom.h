@@ -88,7 +88,7 @@ inline void TRndParticleGeom::SetSpecularMultiplier(const TRndColor& col) { m_sp
 inline void TRndParticleGeom::SetSpecularPower(const float pwr) { m_specularPower = pwr; }
 inline unsigned int TRndParticleGeom::GetFrameCountAcross() { return m_FrameCountAcross; }
 inline unsigned int TRndParticleGeom::GetFrameCountDown() { return m_FrameCountDown; }
-inline float TRndParticleGeom::GetFadeMult() const { return m_fadeMult; }
+inline float TRndParticleGeom::GetFadeMult() const { return (m_fadeMult); }
 inline float TRndParticleGeom::GetBrightness() { return m_brightness; }
 inline float TRndParticleGeom::GetRefractionScale() { return m_refractionScale; }
 inline TResource<TRndTexture>& TRndParticleGeom::GetTexture() { return m_pTexture; }

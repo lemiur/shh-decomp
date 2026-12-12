@@ -229,19 +229,19 @@ TRndParticleGeom::TRndParticleGeom(bool bIsLit, bool bAllocFromPool) // FUNCTION
 
 
 
-TRndParticleGeom* TRndParticleGeom::Create(TResource<TRndMaterial>& pMaterial, bool bIsLit, bool bAllocFromPool) // STUB: SHH 0x1105a6e0
+TRndParticleGeom* TRndParticleGeom::Create(TResource<TRndMaterial>& pMaterial, bool bIsLit, bool bAllocFromPool) // STUB: SHH 0x1105a6e0 // X360 _d names (geom, vtx). The second GetStream (on s_pDummyParticleGeom) computes the row before the column into a 4-byte temp in retail and in X360 _d (base+548 first, temp r1+96); ours expands it column first with no temp; direct m_dataStream access gives the row order without the temp
 {
 	Mem_PushCategory("ParticleGeom", MEMORYGROUP_PROGRAMMING);
-	TRndParticleGeom* pGeom = new TRndParticleGeom(bIsLit, bAllocFromPool);
+	TRndParticleGeom* geom = new TRndParticleGeom(bIsLit, bAllocFromPool);
 	Mem_PopCategory("ParticleGeom");
 
-	if (pGeom)
+	if (geom)
 	{
-		pGeom->SetMaterial(pMaterial);
-		TRndImmStream& stream = pGeom->GetStream(IMMSTREAM_VERTEX);
-		stream.Share(&s_pDummyParticleGeom->GetStream(IMMSTREAM_VERTEX));
+		geom->SetMaterial(pMaterial);
+		TRndImmStream& vtx = geom->GetStream(IMMSTREAM_VERTEX);
+		vtx.Share(&s_pDummyParticleGeom->GetStream(IMMSTREAM_VERTEX));
 	}
-	return pGeom;
+	return geom;
 }
 
 

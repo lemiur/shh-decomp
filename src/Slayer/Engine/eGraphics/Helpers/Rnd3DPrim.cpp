@@ -956,34 +956,34 @@ void TRnd3DPrim::QuadTextured(const TRndQuadPrim& aRndQuad, const TRGBA& color, 
 		TRndImm::End();
 	}
 }
-void TRnd3DPrim::Arrow(const TMatrix4& matrix, float length, float thickness, const TRGBA& color, bool ignoreZbuffer, int renderList, const TVector& normal) // STUB: SHH 0x10fda040 // blocked by inline TVector::Set(const TVector&) in StdMathVector.h
+void TRnd3DPrim::Arrow(const TMatrix4& matrix, float length, float thickness, const TRGBA& color, bool ignoreZbuffer, int renderList, const TVector& normal) // FUNCTION: SHH 0x10fda040
 {
 	TArray<TVector> points;
 	points.SetLength(7, TVector());
-	TVector dir;
-	dir.Set(TVector::UNITZ);
-	TVector side = dir % normal;
-	float shaftLen = static_cast<float>(length * 0.75);
-	float halfThick = static_cast<float>(thickness / 2.0);
-	points[0] = dir * length;
-	points[1] = dir * shaftLen + side * thickness;
-	points[2] = dir * shaftLen + side * halfThick;
-	points[3] = side * halfThick;
-	points[4] = -(side * halfThick);
-	points[5] = dir * shaftLen - side * halfThick;
-	points[6] = dir * shaftLen - side * thickness;
+
+	TVector h(TVector::UNITZ);
+
+	TVector orthoHeading = h % normal;
+
+
+	float threeQuartersLen = static_cast<float>(length * 0.75);
+	float halfThickness = static_cast<float>(thickness / 2.0);
+
+
+
+
+
+
+
+	points[0] = h * length;
+	points[1] = h * threeQuartersLen + orthoHeading * thickness;
+	points[2] = h * threeQuartersLen + orthoHeading * halfThickness;
+	points[3] = orthoHeading * halfThickness;
+	points[4] = -(orthoHeading * halfThickness);
+	points[5] = h * threeQuartersLen - orthoHeading * halfThickness;
+	points[6] = h * threeQuartersLen - orthoHeading * thickness;
+
 	Polygon(matrix, points, color, ignoreZbuffer, renderList, false);
-
-
-
-
-
-
-
-
-
-
-
 
 }
 

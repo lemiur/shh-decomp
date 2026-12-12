@@ -689,7 +689,7 @@ int StdFile::Seek(const TStdFileHandle* fileHandle, EStdFileSeekMode SeekPos, in
 	return 0;
 }
 
-int StdFile::Serialize(const TStdFileHandle* fileHandle, int buffSize, void* pBuff) // STUB: SHH 0x100b0f60 // Register allocation diverges at the synchronous read branch and through the file dispatch tail.
+int StdFile::Serialize(const TStdFileHandle* fileHandle, int buffSize, void* pBuff) // STUB: SHH 0x100b0f60 // X360 _d names (nBytes, pSource) byte-neutral. From the ReadSync push (+0x315) on, retail reuses ecx after the m_syncReadMode test where ours rotates to edx; braces around the four calls do not move it. PC asserts are X360+15 but Close starts at 788, so the PC tail is shorter than X360's
 {
 
 
@@ -719,33 +719,33 @@ int StdFile::Serialize(const TStdFileHandle* fileHandle, int buffSize, void* pBu
 		{
 			if (pWorkHandle->m_memoryFileReading)
 			{
-				int readSize = buffSize;
-				if (readSize + pWorkHandle->m_memoryFileReadPos > pWorkHandle->m_memoryFileReadLength)
-					readSize = pWorkHandle->m_memoryFileReadLength - pWorkHandle->m_memoryFileReadPos;
-				MemCpy(pBuff, pWorkHandle->m_pMemoryFileReadSource + pWorkHandle->m_memoryFileReadPos, readSize);
-				pWorkHandle->m_memoryFileReadPos += readSize;
+				int nBytes = buffSize;
+				if (nBytes + pWorkHandle->m_memoryFileReadPos > pWorkHandle->m_memoryFileReadLength)
+					nBytes = pWorkHandle->m_memoryFileReadLength - pWorkHandle->m_memoryFileReadPos;
+				MemCpy(pBuff, pWorkHandle->m_pMemoryFileReadSource + pWorkHandle->m_memoryFileReadPos, nBytes);
+				pWorkHandle->m_memoryFileReadPos += nBytes;
 			}
 			else
 			{
-				int writeSize = buffSize;
-				if (pWorkHandle->m_memoryFileReadPos + writeSize <= pWorkHandle->m_memoryFileReadLength)
+				int nBytes = buffSize;
+				if (pWorkHandle->m_memoryFileReadPos + nBytes <= pWorkHandle->m_memoryFileReadLength)
 				{
-					MemCpy(&pWorkHandle->m_dMemoryFile[pWorkHandle->m_memoryFileReadPos], pBuff, writeSize);
-					pWorkHandle->m_memoryFileReadPos += writeSize;
+					MemCpy(&pWorkHandle->m_dMemoryFile[pWorkHandle->m_memoryFileReadPos], pBuff, nBytes);
+					pWorkHandle->m_memoryFileReadPos += nBytes;
 				}
 				else
 				{
-					unsigned char* pSrc = static_cast<unsigned char*>(pBuff);
-					for (int i = 0; i < writeSize; ++i)
+					unsigned char* pSource = static_cast<unsigned char*>(pBuff);
+					for (int i = 0; i < nBytes; ++i)
 					{
 						if (pWorkHandle->m_memoryFileReadPos < pWorkHandle->m_memoryFileReadLength)
-							pWorkHandle->m_dMemoryFile[pWorkHandle->m_memoryFileReadPos] = *pSrc;
+							pWorkHandle->m_dMemoryFile[pWorkHandle->m_memoryFileReadPos] = *pSource;
 						else
 						{
-							pWorkHandle->m_dMemoryFile.Add(*pSrc);
+							pWorkHandle->m_dMemoryFile.Add(*pSource);
 							++pWorkHandle->m_memoryFileReadLength;
 						}
-						++pSrc;
+						++pSource;
 						++pWorkHandle->m_memoryFileReadPos;
 					}
 				}

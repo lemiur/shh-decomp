@@ -54,7 +54,7 @@ void TRndMaterial_Particle_PointSprite::LoadFromArchive(TArchive& archive, bool 
 
 
 
-void TRndMaterial_Particle_PointSprite::Enable() // STUB: SHH 0x110c6f80 // Frame 0x34 vs 0x4c: retail reserves 24 bytes for the declined SetTexture2D and SetDepthTexture inlines; every instruction matches. // /Ob1: matches with `if (samplerStage & VERTEX_TEXTURE_STAGE)` (no `!= 0`, one IL unit less) in RndDriver_DX9.hpp GetDriverTextureStageIndex, but that undoes the sampler lever (61 claims lost) // /Ob1 probe: frame 0x3c vs retail 0x4c; retail frame with a 32-store inline call first in the body (+32 IL charged before the first site)
+void TRndMaterial_Particle_PointSprite::Enable() // STUB: SHH 0x110c6f80 // X360 _d name scaleQ1Q2 is byte-neutral. Frame 0x34 vs 0x4c: retail reserves 24 bytes for the declined SetTexture2D and SetDepthTexture inlines; every instruction matches. // /Ob1: matches with `if (samplerStage & VERTEX_TEXTURE_STAGE)` (no `!= 0`, one IL unit less) in RndDriver_DX9.hpp GetDriverTextureStageIndex, but that undoes the sampler lever (61 claims lost) // /Ob1 probe: frame 0x3c vs retail 0x4c; retail frame with a 32-store inline call first in the body (+32 IL charged before the first site)
 {
 	if (TRndDriver::GetRenderMode() == RND_MODE_NORMAL)
 	{
@@ -68,10 +68,10 @@ void TRndMaterial_Particle_PointSprite::Enable() // STUB: SHH 0x110c6f80 // Fram
 		TRndTexture* pDepthBuffer = TRndDisplayManager::m_pDefaultDepthBuffer;
 		TRndDriver::SetDepthTexture(4, pDepthBuffer, false);
 
-		float depthTexelSize[4];
-		depthTexelSize[0] = 1.0 / (static_cast<float>(pDepthBuffer->Width()) - 1.0);
-		depthTexelSize[1] = 1.0 / (static_cast<float>(pDepthBuffer->Height()) - 1.0);
-		TRndDriver::SetPixelShaderConstant(108, depthTexelSize, 0, 1, 1);
+		float scaleQ1Q2[4];
+		scaleQ1Q2[0] = 1.0 / (static_cast<float>(pDepthBuffer->Width()) - 1.0);
+		scaleQ1Q2[1] = 1.0 / (static_cast<float>(pDepthBuffer->Height()) - 1.0);
+		TRndDriver::SetPixelShaderConstant(108, scaleQ1Q2, 0, 1, 1);
 	}
 }
 
