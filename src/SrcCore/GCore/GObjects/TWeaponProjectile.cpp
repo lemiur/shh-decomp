@@ -2445,7 +2445,7 @@ bool TRoundBehaviorExplosive::PreCache() // FUNCTION: SHH 0x104ca580
 	return true;
 }
 
-void TRoundBehaviorExplosive::UpdateProjectile(TWeaponProjectile* proj, float elapsed) // STUB: SHH 0x104ca620 // TVector::operator- inlined by StdMathVector.h vs out-of-line call in retail
+void TRoundBehaviorExplosive::UpdateProjectile(TWeaponProjectile* proj, float elapsed) // FUNCTION: SHH 0x104ca620
 {
 	TMatrix4 world(true);
 	switch (m_ExplosionTriggerType)
@@ -2453,7 +2453,8 @@ void TRoundBehaviorExplosive::UpdateProjectile(TWeaponProjectile* proj, float el
 	case EXPLOSION_TRIGGER_CONTACT:
 		if (!proj->GetExplosiveArmed())
 		{
-			if ((world.rl - proj->GetSpawnPosition()).LengthSquared() > m_ExplosionTriggerParameter.m_ExplosionMinDistArmed)
+			TVector distVec = world.rl - proj->GetSpawnPosition();
+			if (distVec.LengthSquared() > m_ExplosionTriggerParameter.m_ExplosionMinDistArmed)
 				proj->SetExplosiveArmed(true);
 		}
 		break;
@@ -2478,7 +2479,6 @@ void TRoundBehaviorExplosive::UpdateProjectile(TWeaponProjectile* proj, float el
 		break;
 	}
 }
-
 
 
 
