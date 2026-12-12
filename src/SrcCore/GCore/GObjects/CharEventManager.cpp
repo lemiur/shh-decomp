@@ -268,7 +268,7 @@ struct TFreeFXHandle
 	}
 };
 
-TCharEventManager::~TCharEventManager() // STUB: SHH 0x10715c90 // X360 hash locals, nested allocator tests and AccumulateDataPointers via Push leave the first table spill at -0xb0 vs -0xa0. Trace the 16 bytes before it through dpHandles destruction.
+TCharEventManager::~TCharEventManager() // STUB: SHH 0x10715c90 // Removing inline from THashString::Clear fixes all four table spills, but moves the operator[] result to -0x50 vs -0x4c (99.6%). Check At trial cost with Clear visible.
 {
 	TArray<TFXHandle**> dpHandles;
 	dpHandles.Reserve(m_fxTable.m_table.TableSize());
