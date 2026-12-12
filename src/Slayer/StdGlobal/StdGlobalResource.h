@@ -219,7 +219,7 @@ struct TResourceManager
 		int nGlobalCharTextures; /* +0x004 */
 		int nGlobalFXTextures; /* +0x008 */
 		int nTotalApproxTextures; /* +0x00C */
-		TApproximatedAggregates(); // stdglobalresource.h:210
+		TApproximatedAggregates() { nGlobalEnvTextures = nGlobalCharTextures = nGlobalFXTextures = nTotalApproxTextures = 0; } // stdglobalresource.h:210
 	}; // sizeof 0x10
 	void ApproximateAggregateAssetTotals(TResourceManager::TApproximatedAggregates& approxAggregates); // stdglobalresource.cpp:4298
 	void LogMemoryStats(); // stdglobalresource.cpp:4344

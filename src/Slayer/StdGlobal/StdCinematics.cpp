@@ -248,68 +248,73 @@ int TAnimatedCinematicData::GetAnimSize() const // FUNCTION: SHH 0x10eebc90
 }
 
 
-void* TAnimatedCinematicData::Resource_Load(TArchive& archive, int archiveLength, const TFileName& filename, void* pExtendedData) // STUB: SHH 0x10eebd20 // Parser control flow and cleanup differ, including camera, bone and transform handling.
+void* TAnimatedCinematicData::Resource_Load(TArchive& archive, int archiveLength, const TFileName& filename, void* pExtendedData) // FUNCTION: SHH 0x10eebd20
 {
 	TAnimatedCinematicData* pDst = new TAnimatedCinematicData;
 
 	TTextReader reader(archive, archiveLength, TTextReaderParams(" ", "'\"", " \t", "#"));
+
 	int scanIndex = 0;
 	S_GetNext(filename, "Version", reader, scanIndex);
-	int version = S_GetNext_Int(filename, reader, scanIndex);
-	if (version != 1)
-		Abort(TErrorString("Cinematic %s claims version number %d, but only version 1 is supported!", filename.GetFilePath(KEEP_EXT), version));
+	int ver;
+
+	if ((ver = S_GetNext_Int(filename, reader, scanIndex)) != 1)
+		Abort(TErrorString("Cinematic %s claims version number %d, but only version 1 is supported!", ver)); // The original passes only the version for this format: its %s gets the number.
 
 	S_GetNext(filename, "Time", reader, scanIndex);
+
 	pDst->m_duration = S_GetNext_Float(filename, reader, scanIndex);
-	pDst->m_duration = static_cast<float>(TTickTime::TimeToTicks(pDst->m_duration));
-
-
-
-	ASSERTMSG(pDst->m_duration > 0 && pDst->m_duration < 30000, TErrorString("Cinematic %s, duration is claimed to be %.3f, but this is not a valid number!", filename.GetFilePath(KEEP_EXT), pDst->m_duration));
+	pDst->m_duration = Floor(pDst->m_duration * TTickTime::m_tps + 0.5f);
+	ASSERTMSG(pDst->m_duration > 0 && pDst->m_duration < 30000.0f, TErrorString("Cinematic %s, duration is claimed to be %.3f, but this is not a valid number!", filename.GetFilePath(), pDst->m_duration));
 
 	if (S_IsNext(filename, "Nextsegment", reader, scanIndex))
 	{
 		pDst->m_nameOfNextShot.Set("%s", S_GetNext_String(filename, reader, scanIndex));
-		TString justFilename(filename.GetFile(KEEP_EXT));
+
+		TString justFilename(filename.GetFile());
 		justFilename.Path_GetName();
 		justFilename.ToUpper();
 		TString nextShotUpper(pDst->m_nameOfNextShot);
 		nextShotUpper.ToUpper();
-		ASSERTMSG(!(nextShotUpper == justFilename), TErrorString("Cinematic %s points to itself for the NextSegment!  Circular references are not allowed!", filename.GetFilePath(KEEP_EXT)));
+
+		ASSERTMSG(nextShotUpper != justFilename, TErrorString("Cinematic %s points to itself for the NextSegment!  Circular references are not allowed!", filename.GetFilePath()));
 	}
 
-	while (static_cast<unsigned int>(scanIndex) != reader.nStrings)
+	for (;;)
 	{
+		if (scanIndex == reader.nStrings)
+			break;
+
 		const char* pAnim = S_GetNext_String(filename, reader, scanIndex);
 		S_GetNext(filename, ":", reader, scanIndex);
-		const char* pMesh = S_GetNext_String(filename, reader, scanIndex);
+		const char* pModel = S_GetNext_String(filename, reader, scanIndex);
 		S_GetNext(filename, ":", reader, scanIndex);
 
-		ASSERTMSG(!StrNICmp(pAnim, filename.GetFile(KEEP_EXT), StrLen(filename.GetFile(KEEP_EXT))), TErrorString("Cinematic %s, object name %s doesn't follow the convention...the anim name must start with the HKC name", filename.GetFilePath(KEEP_EXT), pAnim));
-		const char* pEntity = pAnim + StrLen(filename.GetFile(KEEP_EXT));
+		ASSERTMSG(!StrNICmp(pAnim, filename.GetFile(), StrLen(filename.GetFile())), TErrorString("Cinematic %s, object name %s doesn't follow the convention...the anim name must start with the HKC name", filename.GetFilePath(), pAnim));
+
+		const char* pEntity = pAnim + StrLen(filename.GetFile());
 		if (*pEntity == '_')
-			++pEntity;
+			pEntity++;
 
 		TCinematicObject* pObject = new TCinematicObject;
 		pObject->m_boneCount = -1;
 		pObject->m_entityName = TString("%s", pEntity);
-		pObject->m_meshName = pMesh;
+		pObject->m_skinned = false;
+		pObject->m_meshName = pModel;
 		pObject->m_meshName.Path_StripExt();
 		pObject->m_entityName.Path_StripExt();
-
 		TString animFile("%s", pAnim);
 		animFile.Path_StripExt();
 		pObject->m_dAnimationFilename.Add(animFile);
 
-		bool bCamera = false;
+
+		bool cameraEntry = false;
 		if (S_IsNext(filename, "camera", reader, scanIndex))
 		{
-
-			ASSERTMSG(!pDst->m_pCamera, TErrorString("Cinematic %s has more than one camera!", filename.GetFilePath(KEEP_EXT)));
-
+			ASSERTMSG(!pDst->m_pCamera, TErrorString("Cinematic %s has more than one camera!", filename.GetFilePath()));
 			pObject->m_meshName.Set("");
 			pDst->m_pCamera = pObject;
-			bCamera = true;
+			cameraEntry = true;
 		}
 		else if (S_IsNext(filename, "skinned", reader, scanIndex))
 		{
@@ -322,11 +327,12 @@ void* TAnimatedCinematicData::Resource_Load(TArchive& archive, int archiveLength
 		}
 		else
 		{
-			Abort(TErrorString("Cinematic %s, object name %s is given a type of '%s', but the only valid values are skinned, unskinned, and camera", filename.GetFilePath(KEEP_EXT), pAnim, S_GetNext_String(filename, reader, scanIndex)));
+			Abort(TErrorString("Cinematic %s, object name %s is given a type of '%s', but the only valid values are skinned, unskinned, and camera", filename.GetFilePath(), pAnim, S_GetNext_String(filename, reader, scanIndex)));
 		}
 
-		if (!bCamera)
+		if (!cameraEntry)
 		{
+
 			S_GetNext(filename, ":", reader, scanIndex);
 
 			TInitialTransform transform;
@@ -337,28 +343,22 @@ void* TAnimatedCinematicData::Resource_Load(TArchive& archive, int archiveLength
 			transform.m_rotation.y = S_GetNext_Float(filename, reader, scanIndex);
 			transform.m_rotation.z = S_GetNext_Float(filename, reader, scanIndex);
 			transform.m_rotation.w = S_GetNext_Float(filename, reader, scanIndex);
+
 			pObject->m_dStartingTransform.Add(transform);
 		}
 	}
 
 	pDst->m_filename = filename;
+
 	TShot shot;
 	shot.m_startTime = 0.0f;
 	shot.m_endTime = pDst->m_duration;
 	pDst->m_dShot.Add(shot);
-	pDst->m_dShotNameList.Add(TString(filename.GetFile(REMOVE_EXT)));
+
+	pDst->m_dShotNameList.Add(filename.GetFile());
 
 	return pDst;
 }
-
-
-
-
-
-
-
-
-
 
 
 

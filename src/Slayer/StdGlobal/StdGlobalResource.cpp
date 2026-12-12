@@ -4345,43 +4345,43 @@ void TResourceManager::ApproximateAggregateAssetTotals(TResourceManager::TApprox
 
 
 
-static float QueryMemoryBudget(TMemoryGroup GroupIndex);
 
-void TResourceManager::LogMemoryStats() // STUB: SHH 0x10f1e6e0 // The CSV resource census, allocation breakdowns, and stream bucket rows remain open.
+
+// The memory group names of G_GetMemoryGroupName (StdMemory.h), expanded inline here as in the other report units.
+static inline const char* GetBudgetMemoryGroupName(TMemoryGroup group)
 {
-	char platform[] = "PC";
-	char build[] = "Release";
-	char pWriteBuffer[1024] = "";
-	const char* pFilename = 0;
-	TString str_filename("memory_%s_%s_%s%s.csv", *IStandard->base.pIF->pStaticParams->strLevelName,
-		platform, build, Mem_IsInLevelHeap() ? "" : "_p");
-	TFileName fn_filename(str_filename, LOWERCASE);
-	pFilename = fn_filename.GetFullFilePath();
-	Log(TString("Generating memory report: %s", pFilename));
-
-	HANDLE fp = INVALID_HANDLE_VALUE;
-	fp = CreateFileA(pFilename, GENERIC_WRITE, 0, 0, CREATE_ALWAYS, 0, 0);
-	if (fp == INVALID_HANDLE_VALUE)
+	switch (group)
 	{
-		Abort(TErrorString("Couldn't open file '%s' for stats logging", pFilename));
-		return;
+	case MEMORYGROUP_ENVIRONMENT_ART: return "<EnvironmentArt>";
+	case MEMORYGROUP_CHARACTER_ART: return "<CharacterArt>";
+	case MEMORYGROUP_SCRIPT_ANIMATION: return "<Script/Animation>";
+	case MEMORYGROUP_LEVEL_DESIGN: return "<LevelDesign>";
+	case MEMORYGROUP_CINEMATIC: return "<Cinematic>";
+	case MEMORYGROUP_FX_UI: return "<FX/UI>";
+	case MEMORYGROUP_AUDIO: return "<Audio>";
+	case MEMORYGROUP_PROGRAMMING: return "<Code>";
+	case MEMORYGROUP_RENDERER_SYSTEM: return "<RendererSystem>";
+	case MEMORYGROUP_FIXED_OVERHEAD: return "<FixedOverhead>";
+	case MEMORYGROUP_UNCATEGORIZED: return "<Uncategorized>";
+	default: return "?";
 	}
-
-	int TotalBudget = 0;
-	for (int i = 0; i < MEMORYGROUP_MAX; ++i)
-		TotalBudget += QueryMemoryBudget(static_cast<TMemoryGroup>(i));
-
-	DWORD bytesWritten;
-	sprintf(pWriteBuffer, "BUDGET,,,,%.2f,,,", static_cast<float>(TotalBudget));
-	WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &bytesWritten, 0);
-	for (int i = 0; i < MEMORYGROUP_MAX; ++i)
-	{
-		sprintf(pWriteBuffer, ",%.2f", QueryMemoryBudget(static_cast<TMemoryGroup>(i)));
-		WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &bytesWritten, 0);
-	}
-
-	CloseHandle(fp);
 }
+
+void Mem_QueryRefinementCategory(short minIndex, short maxIndex, bool (*cbfn)(int, short, short)); // defined in StdMemory.cpp
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -4810,332 +4810,499 @@ static float QueryMemoryBudget(TMemoryGroup GroupIndex) // FUNCTION: SHH 0x10f22
 	return s_gameTitleMemoryBudget[GroupIndex];
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TResourceManager::LogMemoryStats() // FUNCTION: SHH 0x10f1e6e0
+{
+	char platform[] = "PC";
+	char build[] = "Release";
+	char pWriteBuffer[1024] = { 0 };
+	const char* pReportFilename = 0;
+	unsigned long dummy;
+	TString str_filename("memory_%s_%s_%s%s.csv", *IStandard->base.pIF->pStaticParams->strLevelName, platform, build, !Mem_IsInLevelHeap() ? "_p" : "");
+	TFileName fn_filename(str_filename, LOWERCASE);
+	pReportFilename = fn_filename.GetFullFilePath();
+	Log(TString("Generating memory report: %s", pReportFilename));
+	void* fp = INVALID_HANDLE_VALUE;
+	fp = CreateFileA(pReportFilename, GENERIC_WRITE, 0, 0, CREATE_ALWAYS, 0, 0);
+	if (fp == INVALID_HANDLE_VALUE)
+	{
+		Abort(TErrorString("Couldn't open file '%s' for status output", pReportFilename));
+		return;
+	}
+
+	m_dRefinement.Clear();
+	Mem_QueryRefinementCategory(1, 0x7fff, QueryRefinementCallback);
+	static bool bAlreadyGenerated = false;
+	bAlreadyGenerated = true;
+	const float OneMB = 1024.0f * 1024.0f;
+
+	int dBytes[RESOURCETYPE_COUNT];
+	int dCount[RESOURCETYPE_COUNT];
+	int dAllocs[RESOURCETYPE_COUNT];
+	MemSet(dBytes, 0, sizeof(dBytes));
+	MemSet(dCount, 0, sizeof(dCount));
+	MemSet(dAllocs, 0, sizeof(dAllocs));
+	int totalCount = 0;
+	int totalBytes = 0;
+	int totalAllocs = 0;
+	int iTotalBucketBytes = 0;
+	int dCategoryBytes[MEMORYGROUP_MAX][RESOURCETYPE_COUNT];
+	int dCategoryTotal[MEMORYGROUP_MAX];
+	float subcategoryTextureTotalBytes[7];
+	float subcategoryModelTotalBytes[7];
+	int subcategoryTextureTotalAllocs[7];
+	int subcategoryModelTotalAllocs[7];
+	int dCategoryBucketTotal[MEMORYGROUP_MAX];
+	int dCategoryUntrackedBytes[MEMORYGROUP_MAX][5];
+	MemSet(dCategoryBytes, 0, sizeof(dCategoryBytes));
+	MemSet(dCategoryTotal, 0, sizeof(dCategoryTotal));
+	MemSet(subcategoryTextureTotalBytes, 0, sizeof(subcategoryTextureTotalBytes));
+	MemSet(subcategoryModelTotalBytes, 0, sizeof(subcategoryModelTotalBytes));
+	MemSet(subcategoryTextureTotalAllocs, 0, sizeof(subcategoryTextureTotalAllocs));
+	MemSet(subcategoryModelTotalAllocs, 0, sizeof(subcategoryModelTotalAllocs));
+	MemSet(dCategoryBucketTotal, 0, sizeof(dCategoryBucketTotal));
+	MemSet(dCategoryUntrackedBytes, 0, sizeof(dCategoryUntrackedBytes));
+
+	TMemoryGroup MemGroup;
+	for (int i = 0; i < m_numResources; i++)
+	{
+		TResource_Base& res = m_resources[i];
+		dBytes[res.m_type] += m_dRefinement[res.m_refinementCategory].bytes;
+		dAllocs[res.m_type] += m_dRefinement[res.m_refinementCategory].allocs;
+		dCount[res.m_type]++;
+		for (int j = 0; j < 5; j++)
+		{
+			m_dRefinement[res.m_refinementCategory].bytes += res.m_untrackedBytes[j];
+			dCategoryUntrackedBytes[m_dRefinement[res.m_refinementCategory].category][j] += res.m_untrackedBytes[j];
+		}
+		totalBytes += m_dRefinement[res.m_refinementCategory].bytes;
+		totalAllocs += m_dRefinement[res.m_refinementCategory].allocs;
+		totalCount++;
+		MemGroup = static_cast<TMemoryGroup>(m_dRefinement[res.m_refinementCategory].category);
+		if (MemGroup < MEMORYGROUP_MAX)
+		{
+			dCategoryBytes[MemGroup][res.m_type] += m_dRefinement[res.m_refinementCategory].bytes;
+			dCategoryTotal[MemGroup] += m_dRefinement[res.m_refinementCategory].bytes;
+		}
+	}
+
+	{
+		int iEntry = MEMORYGROUP_MAX;
+		while (iEntry--)
+		{
+			dCategoryBucketTotal[iEntry] = IStandard->base.pIF->pStreamMgr->GetBucketAllocationsForCategory(static_cast<TMemoryGroup>(iEntry));
+			dCategoryTotal[iEntry] += dCategoryBucketTotal[iEntry];
+			iTotalBucketBytes += dCategoryBucketTotal[iEntry];
+		}
+	}
+
+	bool bReportIsApproximated = false;
+	MemReport Report;
+	Mem_GetAllocationStats(Report);
+	TResourceManager::TApproximatedAggregates approxAggregates;
+	if (IStandard->base.pIF->pStaticParams->skipFirstTextureMIP < 4096 || IStandard->base.pIF->pDynamicParams->AutoDownResTextures)
+	{
+		sprintf(pWriteBuffer, "\n\n\n,,,======== WARNING ========\n\n,,\"skipFirstTextureMIP=%d, autoDownResTextures=%d\" so reported texture usage is approximated!!  Some sections are omitted from report.\n\n,,,======== WARNING ========\n\n\n\n", IStandard->base.pIF->pStaticParams->skipFirstTextureMIP, IStandard->base.pIF->pDynamicParams->AutoDownResTextures);
+		WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &dummy, 0);
+		bReportIsApproximated = true;
+		ApproximateAggregateAssetTotals(approxAggregates);
+		dBytes[RESOURCETYPE_TEXTURE] = approxAggregates.nTotalApproxTextures;
+		dCategoryTotal[MEMORYGROUP_ENVIRONMENT_ART] -= dCategoryBytes[MEMORYGROUP_ENVIRONMENT_ART][RESOURCETYPE_TEXTURE];
+		dCategoryTotal[MEMORYGROUP_CHARACTER_ART] -= dCategoryBytes[MEMORYGROUP_CHARACTER_ART][RESOURCETYPE_TEXTURE];
+		dCategoryTotal[MEMORYGROUP_FX_UI] -= dCategoryBytes[MEMORYGROUP_FX_UI][RESOURCETYPE_TEXTURE];
+		dCategoryBytes[MEMORYGROUP_ENVIRONMENT_ART][RESOURCETYPE_TEXTURE] = approxAggregates.nGlobalEnvTextures;
+		dCategoryBytes[MEMORYGROUP_CHARACTER_ART][RESOURCETYPE_TEXTURE] = approxAggregates.nGlobalCharTextures;
+		dCategoryBytes[MEMORYGROUP_FX_UI][RESOURCETYPE_TEXTURE] = approxAggregates.nGlobalFXTextures;
+		dCategoryTotal[MEMORYGROUP_ENVIRONMENT_ART] += approxAggregates.nGlobalEnvTextures;
+		dCategoryTotal[MEMORYGROUP_CHARACTER_ART] += approxAggregates.nGlobalCharTextures;
+		dCategoryTotal[MEMORYGROUP_FX_UI] += approxAggregates.nGlobalFXTextures;
+		Report.GroupStats[MEMORYGROUP_ENVIRONMENT_ART].TotalBytes = dCategoryTotal[MEMORYGROUP_ENVIRONMENT_ART];
+		Report.GroupStats[MEMORYGROUP_CHARACTER_ART].TotalBytes = dCategoryTotal[MEMORYGROUP_CHARACTER_ART];
+		Report.GroupStats[MEMORYGROUP_FX_UI].TotalBytes = dCategoryTotal[MEMORYGROUP_FX_UI];
+	}
+
+	float TotalAssetMemory = 0.0f;
+	for (int i = 0; i < RESOURCETYPE_COUNT; i++)
+	{
+		if (dCount[i])
+		{
+			if (bReportIsApproximated && i == RESOURCETYPE_TEXTURE)
+				TotalAssetMemory += approxAggregates.nTotalApproxTextures;
+			else
+				TotalAssetMemory += dBytes[i];
+		}
+	}
+
+	sprintf(pWriteBuffer, "\nAsset Allocations by type:\n\n");
+	WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &dummy, 0);
+	sprintf(pWriteBuffer, "Extension,Type,AssetCount,KB,MB,Allocs,AvgKB,");
+	WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &dummy, 0);
+	for (int i = 0; i < MEMORYGROUP_MAX; i++)
+	{
+		sprintf(pWriteBuffer, ",%s", GetBudgetMemoryGroupName(static_cast<TMemoryGroup>(i)));
+		WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &dummy, 0);
+	}
+	sprintf(pWriteBuffer, "\n");
+	WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &dummy, 0);
+
+	if (bReportIsApproximated)
+		totalBytes = 0;
+	for (int i = 0; i < RESOURCETYPE_COUNT; i++)
+	{
+		if (dCount[i])
+		{
+			sprintf(pWriteBuffer, "%s (%s),< %d >,%d,%d,%d,%d,%d,", m_pTree->QueryAssetDesc(i), m_pTree->QueryAssetExt(i), i, dCount[i], dBytes[i] >> 10, dBytes[i] >> 20, dAllocs[i], dBytes[i] / dCount[i] / 1024);
+			WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &dummy, 0);
+			for (int j = 0; j < MEMORYGROUP_MAX; j++)
+			{
+				sprintf(pWriteBuffer, ",%.2f", dCategoryBytes[j][i] / (1024.0f * 1024.0f));
+				WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &dummy, 0);
+				if (bReportIsApproximated)
+					totalBytes += dCategoryBytes[j][i];
+			}
+			sprintf(pWriteBuffer, "\n");
+			WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &dummy, 0);
+		}
+	}
+
+	int iBucketCount = IStandard->base.pIF->pStreamMgr->GetNumStreamBuckets();
+	if (iBucketCount > 0)
+	{
+		sprintf(pWriteBuffer, "Stream Buckets,,%d,%d,%d,%d,%d,", iBucketCount, iTotalBucketBytes >> 10, iTotalBucketBytes >> 20, iBucketCount, iBucketCount ? (iTotalBucketBytes / iBucketCount) >> 10 : 0);
+		WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &dummy, 0);
+		for (int i = 0; i < MEMORYGROUP_MAX; i++)
+		{
+			sprintf(pWriteBuffer, ",%.2f", dCategoryBucketTotal[i] / (1024.0f * 1024.0f));
+			WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &dummy, 0);
+		}
+		sprintf(pWriteBuffer, "\n");
+		WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &dummy, 0);
+	}
+
+	sprintf(pWriteBuffer, "\nTOTAL,,%d,%.3f,%d,%d,,", totalCount, totalBytes / 1024.0f, totalBytes >> 20, totalAllocs);
+	WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &dummy, 0);
+	for (int i = 0; i < MEMORYGROUP_MAX; i++)
+	{
+		sprintf(pWriteBuffer, ",%.2f", dCategoryTotal[i] / (1024.0f * 1024.0f));
+		WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &dummy, 0);
+	}
+	sprintf(pWriteBuffer, "\n");
+	WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &dummy, 0);
+
+	{
+		int TotalBudget = 0;
+		for (int j = 0; j < MEMORYGROUP_MAX; j++)
+			TotalBudget += QueryMemoryBudget(static_cast<TMemoryGroup>(j));
+		sprintf(pWriteBuffer, "\n");
+		WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &dummy, 0);
+		sprintf(pWriteBuffer, "BUDGET,,,,%.2f,,,", static_cast<float>(TotalBudget));
+		WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &dummy, 0);
+		for (int j = 0; j < MEMORYGROUP_MAX; j++)
+		{
+			sprintf(pWriteBuffer, ",%.2f", QueryMemoryBudget(static_cast<TMemoryGroup>(j)));
+			WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &dummy, 0);
+		}
+		sprintf(pWriteBuffer, "\n");
+		WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &dummy, 0);
+	}
+
+	sprintf(pWriteBuffer, "\n");
+	WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &dummy, 0);
+	for (int type = 0; type < RESOURCETYPE_COUNT; type++)
+	{
+		TArray<TResource_Base*> dInst;
+		if (dCount[type])
+		{
+			dInst.Clear();
+			for (int i = 0; i < m_numResources; i++)
+			{
+				if (m_resources[i].m_type != type)
+					continue;
+				TResource_Base* res = &m_resources[i];
+				if (res->m_pData && !(res->m_flags & RESOURCEFLAG_DISABLED))
+				{
+					dInst.Add(res);
+					m_dRefinement[res->m_refinementCategory].subcategory = 0;
+					if (type == RESOURCETYPE_TEXTURE || type == RESOURCETYPE_MODEL)
+					{
+						TFileName path;
+						QueryPath(res->m_filename.ToCharPtr(), res->m_type, path);
+						short subcategory = 0;
+						if (StrStr(path.GetPath(), "effects") || StrStr(path.GetPath(), "particlesynth") || StrStr(path.GetPath(), "renderdebug"))
+							subcategory = 5;
+						else if (StrStr(path.GetPath(), "interface"))
+							subcategory = 6;
+						else if (StrStr(path.GetPath(), "props"))
+							subcategory = 4;
+						else if (StrStr(path.GetPath(), "levels") || StrStr(path.GetPath(), "materials") || StrStr(path.GetPath(), "sharedmaps"))
+							subcategory = 1;
+						else if (StrStr(path.GetPath(), "weapons"))
+							subcategory = 3;
+						else if (StrStr(path.GetPath(), "chars"))
+							subcategory = 2;
+						m_dRefinement[res->m_refinementCategory].subcategory = subcategory;
+					}
+				}
+			}
+			if (dInst.Length() == 0)
+				continue;
+
+			for (int i = 0; i < dInst.Length() - 1; i++)
+			{
+				for (int j = i + 1; j < dInst.Length(); j++)
+				{
+					if (m_callbackStat[type])
+					{
+						if (m_dRefinement[dInst[i]->m_refinementCategory].subcategory == m_dRefinement[dInst[j]->m_refinementCategory].subcategory)
+						{
+							if (m_dRefinement[dInst[i]->m_refinementCategory].bytes < m_dRefinement[dInst[j]->m_refinementCategory].bytes)
+							{
+								TResource_Base* temp = dInst[j];
+								dInst[j] = dInst[i];
+								dInst[i] = temp;
+							}
+						}
+						else if (m_dRefinement[dInst[i]->m_refinementCategory].subcategory > m_dRefinement[dInst[j]->m_refinementCategory].subcategory)
+						{
+							TResource_Base* temp = dInst[j];
+							dInst[j] = dInst[i];
+							dInst[i] = temp;
+						}
+					}
+					else
+					{
+						if (StrCmp(GetBudgetMemoryGroupName(static_cast<TMemoryGroup>(m_dRefinement[dInst[i]->m_refinementCategory].category)), GetBudgetMemoryGroupName(static_cast<TMemoryGroup>(m_dRefinement[dInst[j]->m_refinementCategory].category))) > 0)
+						{
+							TResource_Base* temp = dInst[j];
+							dInst[j] = dInst[i];
+							dInst[i] = temp;
+						}
+						if (m_dRefinement[dInst[i]->m_refinementCategory].category == m_dRefinement[dInst[j]->m_refinementCategory].category)
+						{
+							if (m_dRefinement[dInst[i]->m_refinementCategory].bytes < m_dRefinement[dInst[j]->m_refinementCategory].bytes)
+							{
+								TResource_Base* temp = dInst[j];
+								dInst[j] = dInst[i];
+								dInst[i] = temp;
+							}
+						}
+					}
+				}
+			}
+
+			if (m_callbackStat[type])
+			{
+				sprintf(pWriteBuffer, "%s (%s),Name,Path,Group,Category,KB,Allocs", m_pTree->QueryAssetDesc(type), m_pTree->QueryAssetExt(type));
+				WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &dummy, 0);
+				char output[256];
+				for (int j = 1; ; j++)
+				{
+					TResource_Base* res = dInst[0];
+					const char* pDisplay = m_callbackStat[type](res->m_pData, m_dRefinement[res->m_refinementCategory].bytes, j, output);
+					if (!pDisplay)
+						break;
+					sprintf(pWriteBuffer, ",%s", pDisplay);
+					WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &dummy, 0);
+				}
+				sprintf(pWriteBuffer, "\n");
+				WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &dummy, 0);
+
+				int subcategoryTotalBytes = 0;
+				int subcategoryTotalAllocs = 0;
+				int subcategoryLast = -1;
+				for (int j = 0; j < dInst.Length(); j++)
+				{
+					TResource_Base& res = *dInst[j];
+					short subcategory = m_dRefinement[res.m_refinementCategory].subcategory;
+					if (m_dRefinement[res.m_refinementCategory].subcategory != subcategoryLast)
+					{
+						if (subcategoryTotalBytes > 0)
+						{
+							if (!bReportIsApproximated)
+							{
+								sprintf(pWriteBuffer, ",,,,,,,,,,,%.2f,MB total from %d %s %s\n", subcategoryTotalBytes / (1024.0f * 1024.0f), subcategoryTotalAllocs, GetAssetSubcategoryString(subcategoryLast), type == RESOURCETYPE_MODEL ? "models" : "textures");
+								WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &dummy, 0);
+								if (type == RESOURCETYPE_MODEL || type == RESOURCETYPE_TEXTURE)
+								{
+									if (type == RESOURCETYPE_TEXTURE)
+									{
+										subcategoryTextureTotalBytes[subcategoryLast] += subcategoryTotalBytes / (1024.0f * 1024.0f);
+										subcategoryTextureTotalAllocs[subcategoryLast] += subcategoryTotalAllocs;
+									}
+									else
+									{
+										subcategoryModelTotalBytes[subcategoryLast] += subcategoryTotalBytes / (1024.0f * 1024.0f);
+										subcategoryModelTotalAllocs[subcategoryLast] += subcategoryTotalAllocs;
+									}
+								}
+							}
+							else
+							{
+								sprintf(pWriteBuffer, "\n");
+								WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &dummy, 0);
+							}
+						}
+						subcategoryTotalBytes = subcategoryTotalAllocs = 0;
+						subcategoryLast = subcategory;
+					}
+					TFileName path;
+					QueryPath(res.m_filename.ToCharPtr(), res.m_type, path);
+					if (res.m_streamGroup == -1 || res.m_type == RESOURCETYPE_MATERIAL)
+					{
+						if (res.GetType() == RESOURCETYPE_TEXTURE && (IStandard->base.pIF->pStaticParams->skipFirstTextureMIP < 4096 || IStandard->base.pIF->pDynamicParams->AutoDownResTextures))
+						{
+							if (res.m_pData || res.m_pStreamedData)
+							{
+								sprintf(pWriteBuffer, ",%s,%s,Global,%s,%d,%d", path.GetFile(), path.GetFilePath(), GetBudgetMemoryGroupName(static_cast<TMemoryGroup>(m_dRefinement[res.m_refinementCategory].category)), static_cast<int>(res.m_origSize / 1024.0f), m_dRefinement[res.m_refinementCategory].allocs);
+								WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &dummy, 0);
+							}
+						}
+						else
+						{
+							sprintf(pWriteBuffer, ",%s,%s,Global,%s,%d,%d", path.GetFile(), path.GetFilePath(), GetBudgetMemoryGroupName(static_cast<TMemoryGroup>(m_dRefinement[res.m_refinementCategory].category)), m_dRefinement[res.m_refinementCategory].bytes / 1024, m_dRefinement[res.m_refinementCategory].allocs);
+							WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &dummy, 0);
+						}
+					}
+					else
+					{
+						TString streamGroupInfo;
+						int iBucketIndex = IStandard->base.pIF->pStreamMgr->GetStreamBucketIndexFromGroupIndex(res.m_streamGroup);
+						if (IStandard->base.pIF->pStreamMgr->IsStreamGroupLargest(res.m_streamGroup))
+							streamGroupInfo.Append("=Largest= ");
+						if (iBucketIndex >= 0)
+						{
+							streamGroupInfo.Append(IStandard->base.pIF->pStreamMgr->GetStreamGroupNameFromIndex(res.m_streamGroup));
+							streamGroupInfo.Append(TString("   (%.2f/%.2f)", IStandard->base.pIF->pStreamMgr->GetStreamGroupEstimatedSizeFromIndex(res.m_streamGroup) / (1024.0f * 1024.0f), IStandard->base.pIF->pStreamMgr->GetStreamBucketSizeFromIndex(IStandard->base.pIF->pStreamMgr->GetStreamBucketIndexFromGroupIndex(res.m_streamGroup)) / (1024.0f * 1024.0f)));
+						}
+						else
+							streamGroupInfo.Append("   (Invalid Bucket)");
+						sprintf(pWriteBuffer, ",%s,%s,%s,%s,%d,%d", path.GetFile(), path.GetFilePath(), *streamGroupInfo, GetBudgetMemoryGroupName(static_cast<TMemoryGroup>(m_dRefinement[res.m_refinementCategory].category)), static_cast<int>(res.m_origSize / 1024.0f), m_dRefinement[res.m_refinementCategory].allocs);
+						WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &dummy, 0);
+					}
+					bool bBypassLine = false;
+					if ((res.m_flags & RESOURCEFLAG_STREAMING) && !res.m_pStreamedData)
+					{
+						TSYTImageHeader header;
+						if (Report_LoadTextureHeader(res, header))
+						{
+							int t = header.m_DataType;
+							char szCompression[64];
+							if (t == 0)
+								sprintf(szCompression, "Uncompressed");
+							else
+								sprintf(szCompression, "DXT%d", t);
+							sprintf(pWriteBuffer, ",%d,%d,%d,%s", header.m_Width, header.m_Height, header.m_NumMipmap, szCompression);
+							WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &dummy, 0);
+							bBypassLine = true;
+						}
+					}
+					if (!bBypassLine)
+					{
+						for (int k = 1; ; k++)
+						{
+							if (!m_callbackStat[type](res.m_pData, m_dRefinement[res.m_refinementCategory].bytes, k, output))
+								break;
+							sprintf(pWriteBuffer, ",%s", output);
+							WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &dummy, 0);
+						}
+					}
+					sprintf(pWriteBuffer, "\n");
+					WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &dummy, 0);
+					subcategoryTotalAllocs++;
+					subcategoryTotalBytes += m_dRefinement[res.m_refinementCategory].bytes;
+				}
+				if (!bReportIsApproximated)
+				{
+					sprintf(pWriteBuffer, ",,,,,,,,,,,%.2f,MB total from %d %s\n", subcategoryTotalBytes / (1024.0f * 1024.0f), subcategoryTotalAllocs, GetAssetSubcategoryString(subcategoryLast));
+					WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &dummy, 0);
+				}
+			}
+			else
+			{
+				sprintf(pWriteBuffer, "%s (%s),Name,Path,Group,Category,KB,Allocs\n", m_pTree->QueryAssetDesc(type), m_pTree->QueryAssetExt(type));
+				WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &dummy, 0);
+				for (int j = 0; j < dInst.Length(); j++)
+				{
+					TResource_Base& res = *dInst[j];
+					TFileName path;
+					QueryPath(res.m_filename.ToCharPtr(), res.m_type, path);
+					sprintf(pWriteBuffer, ",%s,%s,%s,%s,%d,%d\n", path.GetFile(), path.GetFilePath(), "Global", GetBudgetMemoryGroupName(static_cast<TMemoryGroup>(m_dRefinement[res.m_refinementCategory].category)), m_dRefinement[res.m_refinementCategory].bytes / 1024, m_dRefinement[res.m_refinementCategory].allocs);
+					WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &dummy, 0);
+				}
+			}
+			sprintf(pWriteBuffer, "\n");
+			WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &dummy, 0);
+		}
+	}
+
+	if (!bReportIsApproximated)
+	{
+		sprintf(pWriteBuffer, "\n\n\n\n,,Type:,Char models,Char textures,Weapon models,Weapon textures,Char Total,Prop models,Prop textures,Level models,Level textures,Level Total,FX,UI,Total\n");
+		WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &dummy, 0);
+		// The original passes one more argument than the format reads: its Total leaves out UI, whose sum follows.
+		sprintf(pWriteBuffer, ",,Count:,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d\n",
+			subcategoryModelTotalAllocs[2], subcategoryTextureTotalAllocs[2], subcategoryModelTotalAllocs[3], subcategoryTextureTotalAllocs[3],
+			subcategoryModelTotalAllocs[2] + subcategoryTextureTotalAllocs[2] + subcategoryModelTotalAllocs[3] + subcategoryTextureTotalAllocs[3],
+			subcategoryModelTotalAllocs[4], subcategoryTextureTotalAllocs[4], subcategoryModelTotalAllocs[1], subcategoryTextureTotalAllocs[1],
+			subcategoryModelTotalAllocs[4] + subcategoryTextureTotalAllocs[4] + subcategoryModelTotalAllocs[1] + subcategoryTextureTotalAllocs[1],
+			subcategoryModelTotalAllocs[5] + subcategoryTextureTotalAllocs[5], subcategoryModelTotalAllocs[6] + subcategoryTextureTotalAllocs[6],
+			subcategoryModelTotalAllocs[2] + subcategoryTextureTotalAllocs[2] + subcategoryModelTotalAllocs[3] + subcategoryTextureTotalAllocs[3] + subcategoryModelTotalAllocs[4] + subcategoryTextureTotalAllocs[4] + subcategoryModelTotalAllocs[1] + subcategoryTextureTotalAllocs[1] + subcategoryModelTotalAllocs[5] + subcategoryTextureTotalAllocs[5],
+			subcategoryModelTotalAllocs[6] + subcategoryTextureTotalAllocs[6]);
+		WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &dummy, 0);
+		sprintf(pWriteBuffer, ",,Size (MB):,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f\n",
+			subcategoryModelTotalBytes[2], subcategoryTextureTotalBytes[2], subcategoryModelTotalBytes[3], subcategoryTextureTotalBytes[3],
+			subcategoryModelTotalBytes[2] + subcategoryTextureTotalBytes[2] + subcategoryModelTotalBytes[3] + subcategoryTextureTotalBytes[3],
+			subcategoryModelTotalBytes[4], subcategoryTextureTotalBytes[4], subcategoryModelTotalBytes[1], subcategoryTextureTotalBytes[1],
+			subcategoryModelTotalBytes[4] + subcategoryTextureTotalBytes[4] + subcategoryModelTotalBytes[1] + subcategoryTextureTotalBytes[1],
+			subcategoryModelTotalBytes[5] + subcategoryTextureTotalBytes[5], subcategoryModelTotalBytes[6] + subcategoryTextureTotalBytes[6],
+			subcategoryModelTotalBytes[2] + subcategoryTextureTotalBytes[2] + subcategoryModelTotalBytes[3] + subcategoryTextureTotalBytes[3] + subcategoryModelTotalBytes[4] + subcategoryTextureTotalBytes[4] + subcategoryModelTotalBytes[1] + subcategoryTextureTotalBytes[1] + subcategoryModelTotalBytes[5] + subcategoryTextureTotalBytes[5] + subcategoryModelTotalBytes[6] + subcategoryTextureTotalBytes[6]);
+		WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &dummy, 0);
+	}
+
+	sprintf(pWriteBuffer, "\n\n\n\n\n");
+	WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &dummy, 0);
+	sprintf(pWriteBuffer, "\n\nMemory Allocation Breakdown by Memory Group and Category\n\n");
+	WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &dummy, 0);
+	sprintf(pWriteBuffer, "Group,Subcategory,Size(MB),Budget(MB),Allocs\n");
+	WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &dummy, 0);
+	for (int iGroup = 0; iGroup < MEMORYGROUP_MAX; iGroup++)
+	{
+		sprintf(pWriteBuffer, "\n%s,,%.2f,%.2f,%d\n", GetBudgetMemoryGroupName(static_cast<TMemoryGroup>(iGroup)), Report.GroupStats[iGroup].TotalBytes / OneMB, QueryMemoryBudget(static_cast<TMemoryGroup>(iGroup)), Report.GroupStats[iGroup].TotalAllocs);
+		WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &dummy, 0);
+		for (int iCategory = 0; iCategory < Report.NumCategories; iCategory++)
+		{
+			const TMemoryCategory* pCategory = Report.pCategory[iCategory];
+			if (pCategory->current && pCategory->group == iGroup)
+			{
+				sprintf(pWriteBuffer, ",%s,%.2f,,%d\n", pCategory->pDisplayName[0] ? pCategory->pDisplayName : pCategory->pName, pCategory->current / OneMB, pCategory->countAllocs);
+				WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &dummy, 0);
+			}
+		}
+		for (int j = 0; j < 5; j++)
+		{
+			if (dCategoryUntrackedBytes[iGroup][j] > 0.0f)
+			{
+				sprintf(pWriteBuffer, ",Untracked (%s),%.2f,\n", GetUntrackedCategoryName(j), dCategoryUntrackedBytes[iGroup][j] / OneMB);
+				WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &dummy, 0);
+			}
+		}
+	}
+
+	float fSumBytes = 0.0f;
+	sprintf(pWriteBuffer, "\n\n\n\nOverall Summary\n\n");
+	WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &dummy, 0);
+	sprintf(pWriteBuffer, "Category,,Size(MB),Budget(MB),Allocs\n");
+	WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &dummy, 0);
+	for (int iGroup = 0; iGroup < MEMORYGROUP_MAX; iGroup++)
+	{
+		sprintf(pWriteBuffer, "%s,,%.2f,%.2f,%d\n", GetBudgetMemoryGroupName(static_cast<TMemoryGroup>(iGroup)), Report.GroupStats[iGroup].TotalBytes / OneMB, QueryMemoryBudget(static_cast<TMemoryGroup>(iGroup)), Report.GroupStats[iGroup].TotalAllocs);
+		WriteFile(fp, pWriteBuffer, StrLen(pWriteBuffer), &dummy, 0);
+		fSumBytes += Report.GroupStats[iGroup].TotalBytes;
+	}
+
+	CloseHandle(fp);
+	fp = 0;
+	m_dRefinement.Reset();
+}
 
 void TResourceManager::GenerateDummyLoadedFile() const // FUNCTION: SHH 0x10f22360
 {
