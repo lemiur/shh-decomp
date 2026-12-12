@@ -8669,7 +8669,7 @@ TInteractiveConsoleDisplay::TElementVarEdit_TRGB::TElementVarEdit_TRGB(TString& 
 
 void TInteractiveConsoleDisplay::TElementVarEdit_TRGB::TickAndDraw(bool hasFocus) // FUNCTION: SHH 0x101833d0
 {
-	m_focus = MathRange((int)m_focus, 1, 3);
+	m_focus = MClamp((int)m_focus, 1, 3);
 	TElementGroup::TickAndDraw(hasFocus);
 	m_userChangedText = false;
 	for (int i = m_elements.Length() - 1; i >= 1; --i)

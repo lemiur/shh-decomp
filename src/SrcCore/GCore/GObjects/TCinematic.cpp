@@ -2663,7 +2663,7 @@ void TCinematic::UpdateLargestSingleEventCount() // FUNCTION: SHH 0x107a8bd0
 			fPrevTime = (*iEvent)->m_fTime;
 			nTempCount = 1;
 		}
-		nEventCount = MathMax(nEventCount, nTempCount);
+		nEventCount = MMax(nEventCount, nTempCount);
 	}
 	m_nSingleEventCount += nEventCount;
 }

@@ -162,7 +162,7 @@ struct TKeyframe
 	virtual void RemoveKey() { RemoveKey(m_fTime); } // FUNCTION: SHH 0x1032ae90 // Verify the inline virtual and its PC member layout.
 
 	virtual int GetKeyframeCount() { return m_aKeyDataList.Length(); } // FUNCTION: SHH 0x1032aec0 // Verify the inline virtual and its PC member layout.
-	virtual float GetKeyframeDataTime(int nIndex) { return m_aKeyDataList.Length() ? m_aKeyDataList[MathRange(0, nIndex, m_aKeyDataList.Length() - 1)].m_fTime : 0.0f; } // FUNCTION: SHH 0x1032aef0
+	virtual float GetKeyframeDataTime(int nIndex) { return m_aKeyDataList.Length() ? m_aKeyDataList[MClamp(0, nIndex, m_aKeyDataList.Length() - 1)].m_fTime : 0.0f; } // FUNCTION: SHH 0x1032aef0
 	virtual TKeyData* GetRefKeyframeData(int index) { return &m_aKeyDataList[index]; } // FUNCTION: SHH 0x1032afb0 // Verify the inline virtual and its PC member layout.
 
 	virtual void GetKeyframeData(TKeyData& aKeyData, float fTime);

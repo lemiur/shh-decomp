@@ -263,9 +263,9 @@ void ILensGlow::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTIO
 				pParticle->wsSize = InterpValues(MathMin(m_pParticleList->wsSize, m_fEndSize), MathMax(m_pParticleList->wsSize, m_fEndSize), 1.0f - value);
 
 			if (static_cast<unsigned char>(m_fEndAlpha * 255.0))
-				pParticle->wsColor.a = InterpValues(MathMin(m_pParticleList->wsColor.a, static_cast<unsigned char>(m_fEndAlpha * 255.0)), MathMax(m_pParticleList->wsColor.a, static_cast<unsigned char>(m_fEndAlpha * 255.0)), value);
+				pParticle->wsColor.a = InterpValues(MMin(m_pParticleList->wsColor.a, static_cast<unsigned char>(m_fEndAlpha * 255.0)), MMax(m_pParticleList->wsColor.a, static_cast<unsigned char>(m_fEndAlpha * 255.0)), value);
 			else
-				pParticle->wsColor.a = InterpValues(MathMin(m_pParticleList->wsColor.a, static_cast<unsigned char>(m_fEndAlpha * 255.0)), MathMax(m_pParticleList->wsColor.a, static_cast<unsigned char>(m_fEndAlpha * 255.0)), 1.0f - value);
+				pParticle->wsColor.a = InterpValues(MMin(m_pParticleList->wsColor.a, static_cast<unsigned char>(m_fEndAlpha * 255.0)), MMax(m_pParticleList->wsColor.a, static_cast<unsigned char>(m_fEndAlpha * 255.0)), 1.0f - value);
 		}
 
 		pParticle = pParticle->Next();

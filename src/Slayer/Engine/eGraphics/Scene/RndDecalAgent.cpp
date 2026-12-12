@@ -195,8 +195,8 @@ bool DecalVertexPool::AddVertex(WorkFace::Vertex& vertex) // FUNCTION: SHH 0x111
 		newVertex.vertexLightmap.m_ambientColor = TColor(static_cast<unsigned char>(color.w), static_cast<unsigned char>(color.x), static_cast<unsigned char>(color.y), static_cast<unsigned char>(color.z)).Data();
 	}
 
-	newVertex.m_u = static_cast<unsigned char>(MathMin(MathMax(vertex.m_uv.x, 0.0), 1.0) * 255.0);
-	newVertex.m_v = static_cast<unsigned char>(MathMin(MathMax(vertex.m_uv.y, 0.0), 1.0) * 255.0);
+	newVertex.m_u = static_cast<unsigned char>(MMin(MMax(vertex.m_uv.x, 0.0), 1.0) * 255.0);
+	newVertex.m_v = static_cast<unsigned char>(MMin(MMax(vertex.m_uv.y, 0.0), 1.0) * 255.0);
 
 	newVertex.m_ownerDecalSet = vertex.m_decalSetIndex;
 	newVertex.m_alpha = static_cast<unsigned char>(vertex.m_alpha);
@@ -817,7 +817,7 @@ void ExpandClippedVertices(const TRndDecalInterface::TDecal& decal, const WorkFa
 		const float normalDot = vertex.m_normal ^ direction;
 		float alpha = MathAbs(normalDot - decal.m_surfaceNormalACosTolerance) / (1.0f - decal.m_surfaceNormalACosTolerance);
 
-		alpha = MathRange(alpha, 0.0, 1.0);
+		alpha = MClamp(alpha, 0.0, 1.0);
 		alpha = 1.0f - powf(1.0f - alpha, 3.0f);
 		vertex.m_alpha = static_cast<unsigned char>(MMin(MMax(alpha, 0.0), 1.0) * 255.0);
 
@@ -1311,7 +1311,7 @@ void ClipTriangles(const DecalWorkData& workData, const WorkFace& face, WorkFace
 bool TRndDecalAgent::CalculateDecalVertexData(TRndDecalInterface::TDecal& decal) // STUB: SHH 0x11105cb0 // All but one /Ob1 decision: ours expands TBoundBox::GetCenter at line 1350, retail calls it (retail has more inline budget left there).
 {
 
-	decal.m_surfaceNormalACosTolerance = MathMin(MathMax(MathAbs(decal.m_surfaceNormalACosTolerance), 0.01), 1.0);
+	decal.m_surfaceNormalACosTolerance = MMin(MMax(MathAbs(decal.m_surfaceNormalACosTolerance), 0.01), 1.0);
 
 
 

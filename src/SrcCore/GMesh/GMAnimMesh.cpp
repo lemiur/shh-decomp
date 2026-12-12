@@ -323,7 +323,7 @@ void TAnimSlot::SetOrUpdateFullBoneGroup(TGMAnimMesh* pMesh, TArray<TAnimSlot>& 
 
 
 					ASSERT((secBoneGroup.m_bones[j] >= 0) && (secBoneGroup.m_bones[j] < MAX_BONE_COUNT));
-					boneWeights[secBoneGroup.m_bones[j]] = MathMin(MathMax(boneWeights[secBoneGroup.m_bones[j]] - weight, 0.0), 1.0);
+					boneWeights[secBoneGroup.m_bones[j]] = MMin(MMax(boneWeights[secBoneGroup.m_bones[j]] - weight, 0.0), 1.0);
 				}
 			}
 		}

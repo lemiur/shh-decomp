@@ -92,7 +92,7 @@ void TAnimFrameManager::Enter(int endFrame, float duration, float tweenLength, i
 	m_endFrame = endFrame;
 	m_endTime = TTickTime::TicksToTime(m_endFrame);
 
-	m_currentFrame = static_cast<float>(MathMin(MathMax(currentFrame, 0), endFrame));
+	m_currentFrame = static_cast<float>(MMin(MMax(currentFrame, 0), endFrame));
 	UpdatePrevFrame();
 	m_duration = duration;
 	m_currentTime = TTickTime::TicksToTime(static_cast<int>(m_currentFrame));

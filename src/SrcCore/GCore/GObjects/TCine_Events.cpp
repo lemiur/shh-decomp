@@ -420,7 +420,7 @@ bool TCine_Event::IsValidTime(TCine_Event* pEvent) // FUNCTION: SHH 0x10777680
 void TCine_Event::SetID(int nID) // FUNCTION: SHH 0x10777710
 {
 	m_nID = nID;
-	TPersistentData<TCine_EventPersistent>::Get_(__FILE__, __LINE__).m_nNextID = MathMax(TPersistentData<TCine_EventPersistent>::Get_(__FILE__, __LINE__).m_nNextID, m_nID + 1);
+	TPersistentData<TCine_EventPersistent>::Get_(__FILE__, __LINE__).m_nNextID = MMax(TPersistentData<TCine_EventPersistent>::Get_(__FILE__, __LINE__).m_nNextID, m_nID + 1);
 }
 
 void TCine_Event::NewID() // FUNCTION: SHH 0x107777b0

@@ -1351,7 +1351,7 @@ void char_script_BaseCharacter::SetInaccuracy(float inaccuracy) // FUNCTION: SHH
 	{
 		IWeapon* pWeapon = rtti_cast<IWeapon>(pCharacter->Inventory()->HeldItem());
 		if (pWeapon)
-			pWeapon->Weapon_SetAccuracyMod(MathRange<float>(1.0 - inaccuracy, 0.0, 1.0), 0.0f);
+			pWeapon->Weapon_SetAccuracyMod(MClamp(1.0 - inaccuracy, 0.0f, 1.0f), 0.0f);
 	}
 }
 

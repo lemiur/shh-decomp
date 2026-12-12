@@ -42,7 +42,7 @@ TActiveCollisionSound::TActiveCollisionSound(int objectID, TCollisionEventType e
 void TActiveCollisionSound::Play(const TMatrix4& position, float volume, int objectID) // FUNCTION: SHH 0x1083b420 // The clamp expansion needs original-path comparison.
 {
 	m_sound.LinkToObject(objectID);
-	m_sound.Play(MathMin(MathMax(volume, 0.25), 0.75));
+	m_sound.Play(MMin(MMax(volume, 0.25), 0.75));
 }
 
 

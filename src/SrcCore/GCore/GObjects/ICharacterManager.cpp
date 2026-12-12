@@ -128,11 +128,11 @@ void TLogEngine::Add(TString string, bool bDumpToLogFile, IObject* pObject) // F
 
 
 
-void TLogEngine::GetColorStrings(TArray<TColorString>& dStrings, const TRGBA color, const int max, const float maxElapsed) // STUB: SHH 0x10261a70 // The color-string loop differs in the branch order of the starting-index clamp.
+void TLogEngine::GetColorStrings(TArray<TColorString>& dStrings, const TRGBA color, const int max, const float maxElapsed) // FUNCTION: SHH 0x10261a70
 {
 	float time = TGO::GetTotalElapsedGameTime();
 	int nEntries = m_dEntries.Length();
-	for (unsigned int i = max == 0 ? 0 : MMax(nEntries - max, 0); i < nEntries; ++i)
+	for (unsigned int i = max == 0 ? 0 : MathMax(0, nEntries - max); i < nEntries; ++i)
 	{
 		TLogEntry& entry = m_dEntries[i];
 		if (maxElapsed == 0.0f || entry.m_timeAdded > time - maxElapsed)
