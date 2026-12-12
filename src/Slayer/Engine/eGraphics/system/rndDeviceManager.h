@@ -319,7 +319,7 @@ struct TRndGammaRamp
 	TRndGammaRamp::TRndGammaRampEntry m_red[128];
 	TRndGammaRamp::TRndGammaRampEntry m_green[128];
 	TRndGammaRamp::TRndGammaRampEntry m_blue[128];
-	float GetGeneratedFromGamma() const { return m_generatedFromGamma; }
+	float GetGeneratedFromGamma() const { return (m_generatedFromGamma); }
 protected:
 	float m_generatedFromGamma;
 };
