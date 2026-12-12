@@ -183,7 +183,7 @@ TGMMesh::~TGMMesh() // FUNCTION: SHH 0x10c069b0
 
 
 
-bool TGMMesh::Load(const TGMMeshSpec& spec) // STUB: SHH 0x10c06a90 // The streaming-resource boolean slots and second resource destructor differ.
+bool TGMMesh::Load(const TGMMeshSpec& spec) // STUB: SHH 0x10c06a90 // The streaming-resource boolean slots and second resource destructor differ. Body as X360 _d; retail declines the implicit ~TResource_Base of the second TempResource (/Ob1 budget).
 {
 	bool lowresMesh;
 	bool alreadyLoaded = false;

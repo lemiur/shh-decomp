@@ -519,7 +519,7 @@ IVerminSystem::TVermin::TVermin() : m_pVerminSystem(0), m_pXMLVermin(0), m_pXMLS
 {
 }
 
-IVerminSystem::TVermin::~TVermin() // STUB: SHH 0x10ec3640 // The spline-release loop reserves eight extra bytes, shifting the deleting destructor temporaries.
+IVerminSystem::TVermin::~TVermin() // STUB: SHH 0x10ec3640 // The spline-release loop reserves eight extra bytes, shifting the deleting destructor temporaries. X360 iSpline and every []/At spelling at the three sites keep it (0x80 vs 0x78).
 {
 	for (unsigned int i = 0, numi = m_dpMesh.Length(); i < numi; ++i)
 	{

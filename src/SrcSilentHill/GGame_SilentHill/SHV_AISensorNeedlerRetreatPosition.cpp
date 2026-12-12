@@ -51,7 +51,7 @@ void TAISensorNeedlerRetreatPosition::InitSensor(EAISensorType eSensorType, TAI*
 
 
 
-bool TAISensorNeedlerRetreatPosition::UpdateSensor() // STUB: SHH 0x10dfc760 // The vector and script inlines still differ.
+bool TAISensorNeedlerRetreatPosition::UpdateSensor() // STUB: SHH 0x10dfc760 // Only call-set difference: retail calls TVector::Normal() out of line at line 82 (/Ob1 budget, frame 0x260); ours expands it (Set, Normalize, Set; frame 0x270).
 {
 
 
@@ -163,7 +163,7 @@ bool TAISensorNeedlerRetreatPosition::UpdateSensor() // STUB: SHH 0x10dfc760 // 
 
 
 
-void TAISensorNeedlerRetreatPosition::NotifyDatabaseRefreshed() // STUB: SHH 0x10dfd260 // -4 bytes in retail (sub esp 0x48 vs 0x44)
+void TAISensorNeedlerRetreatPosition::NotifyDatabaseRefreshed() // STUB: SHH 0x10dfd260 // -4 bytes in retail (sub esp 0x48 vs 0x44): body as X360 _d; ours reserves 4 more bytes for the declined GetCustomField site (AIXML.h); the X360 const-reference form changes nothing
 {
 	Parent::NotifyDatabaseRefreshed();
 
