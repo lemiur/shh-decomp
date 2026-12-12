@@ -399,7 +399,7 @@ bool physics::exporter::ExportSceneSector(const TString& outputFilename, const T
 
 
 
-TSectorCollisionData* physics::import::ImportSceneSector(TArchive& a) // STUB: SHH 0x108b1430 // The vertex and material reader temporaries leave an eight-byte frame difference.
+TSectorCollisionData* physics::import::ImportSceneSector(TArchive& a) // FUNCTION: SHH 0x108b1430
 {	memory::TScopeMemTracker catScope("Havok Scene Collision", MEMORYGROUP_LEVEL_DESIGN);
 
 
@@ -423,12 +423,12 @@ TSectorCollisionData* physics::import::ImportSceneSector(TArchive& a) // STUB: S
 
 		pSectorCollisionData->m_vertexBuffer.SetLength(archive.read32(), 0.0f);
 		for (int i = 0; i < pSectorCollisionData->m_vertexBuffer.Length(); ++i)
-			pSectorCollisionData->m_vertexBuffer.At(i) = archive.readFloat32();
+			pSectorCollisionData->m_vertexBuffer[i] = archive.readFloat32();
 
 
 		pSectorCollisionData->m_indexBuffer.SetLength(archive.read32(), 0);
 		for (int i = 0; i < pSectorCollisionData->m_indexBuffer.Length(); ++i)
-			pSectorCollisionData->m_indexBuffer.At(i) = archive.read16u();
+			pSectorCollisionData->m_indexBuffer[i] = archive.read16u();
 
 
 		hkpMoppCode* pMoppCode = hkpMoppCodeStreamer::readMoppCodeFromArchive(archive);
@@ -864,7 +864,7 @@ const char* physics::exporter::GetErrorString() // FUNCTION: SHH 0x108b08a0
 	return errorString;
 }
 
-TSectorCollisionData::TSectorCollisionData() // FUNCTION: SHH 0x108b38b0
+inline TSectorCollisionData::TSectorCollisionData() // FUNCTION: SHH 0x108b38b0
 {
 	m_moppShape = 0;
 	m_pMeshShape = 0;

@@ -27154,7 +27154,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10758b00	src/SrcCore/GCore/GObjects/ICinematicsManager.cpp	?DoesUserWantToSkip@ICinematicsManager@@UAE_NXZ	FUNCTION	MATCH	100.00	100.00	100.00	a778ce6d86eb72e2da7dfa669ffeb9f4f197ad53	5adb38b223043b84
 0x10758bf0	src/SrcCore/GCore/GObjects/ICinematicsManager.cpp	?IsSkipCommandOn@ICinematicsManager@@UAE_NXZ	FUNCTION	MATCH	100.00	100.00	100.00	a778ce6d86eb72e2da7dfa669ffeb9f4f197ad53	928f3828a8163aa7
 0x10758d60	src/SrcCore/GCore/GObjects/ICinematicsManager.cpp	?GetSkipCommand@ICinematicsManager@@UAEEXZ	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	7e51c62a513b0789
-0x10758d70	src/SrcCore/GCore/GObjects/ICinematicsManager.cpp	?Tick@ICinematicsManager@@UAEXABUTGTickParams@@@Z	STUB	DIFF	96.71	96.71	96.71	82c76acd3ef08f623ae9fcc373d68d68bd416cd3	8c29259e46f58fe6
+0x10758d70	src/SrcCore/GCore/GObjects/ICinematicsManager.cpp	?Tick@ICinematicsManager@@UAEXABUTGTickParams@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	f2f67101f697e514f83e8eab1fab9b7088928b01	73ca30fa9181db45
 0x10759530	src/SrcCore/GCore/GObjects/ICinematicsManager.cpp	?AddStreamedCinematic@ICinematicsManager@@QAEXPAUIStreamedCinematicManager@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	58c38b8d11bcd053
 0x10759570	src/SrcCore/GCore/GObjects/ICinematicsManager.cpp	?RemoveStreamedCinematic@ICinematicsManager@@QAEXPAUIStreamedCinematicManager@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	bb08a42093e9e707
 0x107595a0	src/SrcCore/GCore/GObjects/ICinematicsManager.cpp	?AddObject@ICinematicsManager@@UAEXPAUIObject@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	0b15527948d50f7f
@@ -33489,7 +33489,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x108b08a0	src/Slayer/Tools/HavokTools/HavokSerialization.cpp	?GetErrorString@exporter@physics@@YAPBDXZ	FUNCTION	MATCH	100.00	100.00	100.00	96f68dfac28bbc2534241e3c4382e74774e3b2fd	8a759fe4294998bc
 0x108b08b0	src/Slayer/Tools/HavokTools/HavokSerialization.cpp	?ExportMeshCollision@exporter@physics@@YA_NABUTString@@AAUTMeshBoundInfo@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	96f68dfac28bbc2534241e3c4382e74774e3b2fd	ceb595b63a216802
 0x108b0940	src/Slayer/Tools/HavokTools/HavokSerialization.cpp	?ExportSceneSector@exporter@physics@@YA_NABUTString@@ABUTMesh@TMeshBoundInfo@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	fb66ccf388bc51264030fcb3256a047c4ed1ce7e	fb5ecd2d9560da3e
-0x108b1430	src/Slayer/Tools/HavokTools/HavokSerialization.cpp	?ImportSceneSector@import@physics@@YAPAUTSectorCollisionData@2@AAUTArchive@@@Z	STUB	DIFF	98.02	98.02	98.02	fb66ccf388bc51264030fcb3256a047c4ed1ce7e	9859d96ee01cca1c
+0x108b1430	src/Slayer/Tools/HavokTools/HavokSerialization.cpp	?ImportSceneSector@import@physics@@YAPAUTSectorCollisionData@2@AAUTArchive@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	f2f67101f697e514f83e8eab1fab9b7088928b01	0bf58432f3be87f9
 0x108b1c20	src/Slayer/Tools/HavokTools/HavokSerialization.cpp	?ImportHavokCollision@import@physics@@YAPAUTMeshCollisionData@2@AAUTArchive@@H@Z	FUNCTION	MATCH	100.00	100.00	100.00	5ade39abe0a4d9672e42c1bda386a9fe952043bb	a54ba204553e1254
 0x108b21a0	src/Slayer/Tools/HavokTools/HavokSerialization.cpp	?Init@THavokDataLoader@import@physics@@SAXXZ	FUNCTION	MATCH	100.00	100.00	100.00	96f68dfac28bbc2534241e3c4382e74774e3b2fd	8519dfa81af6009e
 0x108b2220	src/Slayer/Tools/HavokTools/HavokSerialization.cpp	?Lock@THavokDataLoader@import@physics@@SA?AU?$TResource@X@@ABUTString@@W4TResType@3@I@Z	FUNCTION	MATCH	100.00	100.00	100.00	ab0824e7f8ea4c477535adaa44736d1c29356ecf	e1720f224159996c
@@ -33522,7 +33522,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x108b37d0	src/Slayer/Tools/HavokTools/HavokSerialization.cpp	??_GhkBaseObject@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	2dcf333e2d58d062869f9cdd72ff68b9f8b02eed	4aecb6f065666d87
 0x108b3810	src/Slayer/Tools/HavokTools/HavokSerialization.cpp	??_GhkReferencedObject@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	f75b6fc009a4f7192febf3f4d2343d141d4b2e0e	29b9748e744568f1
 0x108b3860	src/Slayer/Tools/HavokTools/HavokSerialization.cpp	??3hkReferencedObject@@SAXPAX@Z	FUNCTION	MATCH	100.00	100.00	100.00	f75b6fc009a4f7192febf3f4d2343d141d4b2e0e	25f1800ec5f45362
-0x108b38b0	src/Slayer/Tools/HavokTools/HavokSerialization.cpp	??0TSectorCollisionData@physics@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	96f68dfac28bbc2534241e3c4382e74774e3b2fd	9dc01ef93aee02a6
+0x108b38b0	src/Slayer/Tools/HavokTools/HavokSerialization.cpp	??0TSectorCollisionData@physics@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	96f68dfac28bbc2534241e3c4382e74774e3b2fd	a2091de95591a2c0
 0x108b3960	src/Slayer/Tools/HavokTools/HavokSerialization.cpp	??1TCollisionDataBase@physics@@UAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	96f68dfac28bbc2534241e3c4382e74774e3b2fd	8be562e8bd683f88
 0x108b3980	src/Slayer/Tools/HavokTools/HavokSerialization.cpp	??_GTCollisionDataBase@physics@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	96f68dfac28bbc2534241e3c4382e74774e3b2fd	ccfe0a748b2f50bc
 0x108b39c0	src/Slayer/Tools/HavokTools/HavokSerialization.cpp	??_GTSectorCollisionData@physics@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	96f68dfac28bbc2534241e3c4382e74774e3b2fd	b7b32defae33fba9
@@ -67994,7 +67994,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10e929a0	src/SrcSilentHill/GGame_SilentHill/SHV_IInvestigationPuzCtlrWireSwap.cpp	?GetWire@TXMLWireSwapPuzzleControllerData@@QAEPAUTXMLWirePuzzleWireData@@ABUTXML2DGridLocation@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	fee6cad1c865fa1f4a302a5a50ec566042df3750	c0789cfe5b6125fa
 0x10e92a40	src/SrcSilentHill/GGame_SilentHill/SHV_IInvestigationPuzCtlrWireSwap.cpp	?GetWireByToLocation@TXMLWireSwapPuzzleControllerData@@QAEPAUTXMLWirePuzzleWireData@@ABUTXML2DGridLocation@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	fee6cad1c865fa1f4a302a5a50ec566042df3750	5d8dfac9cad422fb
 0x10e92ae0	src/SrcSilentHill/GGame_SilentHill/SHV_IInvestigationPuzCtlrWireSwap.cpp	?GetFirstOpenLocation@TXMLWireSwapPuzzleControllerData@@QAE?AUTXML2DGridLocation@@ABU2@@Z	FUNCTION	MATCH	100.00	100.00	100.00	fee6cad1c865fa1f4a302a5a50ec566042df3750	4cc11f8950a27e7c
-0x10e92b80	src/SrcSilentHill/GGame_SilentHill/SHV_IInvestigationPuzCtlrWireSwap.cpp	?FlipFlopActiveFocusPoints@TXMLWireSwapPuzzleControllerData@@QAEXXZ	STUB	DIFF	89.22	89.22	89.22	b45ab9413e27a21f88c6ad6207dc39e33c2aa12a	1e99a95a17f95683
+0x10e92b80	src/SrcSilentHill/GGame_SilentHill/SHV_IInvestigationPuzCtlrWireSwap.cpp	?FlipFlopActiveFocusPoints@TXMLWireSwapPuzzleControllerData@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	f2f67101f697e514f83e8eab1fab9b7088928b01	5fff71aade24e8f1
 0x10e92c30	src/SrcSilentHill/GGame_SilentHill/SHV_IInvestigationPuzCtlrWireSwap.cpp	?IsSolved@TXMLWireSwapPuzzleControllerData@@QAE_NXZ	FUNCTION	MATCH	100.00	100.00	100.00	2dcf333e2d58d062869f9cdd72ff68b9f8b02eed	7de81a59d29acf4e
 0x10e92e60	src/SrcSilentHill/GGame_SilentHill/SHV_IInvestigationPuzCtlrWireSwap.cpp	?GetSolutionCount@TXMLWireSwapPuzzleControllerData@@QAEHXZ	FUNCTION	MATCH	100.00	100.00	100.00	b45ab9413e27a21f88c6ad6207dc39e33c2aa12a	c301447fec26710a
 0x10e92f20	src/SrcSilentHill/GGame_SilentHill/SHV_IInvestigationPuzCtlrWireSwap.cpp	??1TXMLWireSwapPuzzleControllerData@@UAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	2dcf333e2d58d062869f9cdd72ff68b9f8b02eed	2d3e14cc103dbf69
@@ -70641,7 +70641,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10f68eb0	src/Slayer/Engine/eShellManager/gameLink.cpp	?Modify@TGameLinkManager@@QAEXPADP6AXAAMAAI@Z@Z	FUNCTION	MATCH	100.00	100.00	100.00	8211f520381ded85b68cc420897ad1735c9e7ef6	69ccda133cfa3c36
 0x10f69060	src/Slayer/Engine/eShellManager/gameLink.cpp	?Set@TGameLink@@QAEXPADP6AXAAMAAI@ZI@Z	FUNCTION	MATCH	100.00	100.00	100.00	8211f520381ded85b68cc420897ad1735c9e7ef6	1a36c8c9c8194cde
 0x10f691b0	src/Slayer/Engine/eShellManager/gameManager.cpp	?InitDefaultModules@TGameManager@@CAXXZ	FUNCTION	MATCH	100.00	100.00	100.00	8211f520381ded85b68cc420897ad1735c9e7ef6	31590638dce3b3f2
-0x10f69500	src/Slayer/Engine/eShellManager/gameManager.cpp	?Init@TGameManager@@SAXHQAPBD@Z	STUB	DIFF	97.53	97.53	97.53	7f257b34563e04bb599d7b6e8f58db3225f1d4aa	11ab507fe0d795d3
+0x10f69500	src/Slayer/Engine/eShellManager/gameManager.cpp	?Init@TGameManager@@SAXHQAPBD@Z	FUNCTION	MATCH	100.00	100.00	100.00	f2f67101f697e514f83e8eab1fab9b7088928b01	9e2a4e44076304d2
 0x10f69d70	src/Slayer/Engine/eShellManager/gameManager.cpp	?ReInit@TGameManager@@SAXXZ	FUNCTION	MATCH	100.00	100.00	100.00	8211f520381ded85b68cc420897ad1735c9e7ef6	f50a0179956339d7
 0x10f69d80	src/Slayer/Engine/eShellManager/gameManager.cpp	?Destroy@TGameManager@@SAXXZ	FUNCTION	MATCH	100.00	100.00	100.00	8211f520381ded85b68cc420897ad1735c9e7ef6	f11aec8564ac9ca8
 0x10f69f00	src/Slayer/Engine/eShellManager/gameManager.cpp	?Load@TGameManager@@SA_N_N_N@Z	FUNCTION	MATCH	100.00	100.00	100.00	8211f520381ded85b68cc420897ad1735c9e7ef6	0355a03e805550ec
@@ -70649,8 +70649,8 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10f6a060	src/Slayer/Engine/eShellManager/gameManager.cpp	?Frame@TGameManager@@SA_NXZ	FUNCTION	MATCH	100.00	100.00	100.00	c72d511eb3af76eaeec0b1408ebe10a9bc2e532b	48a4b3b751133fcf
 0x10f6a120	src/Slayer/Engine/eShellManager/gameManager.cpp	?CloseThreads@TGameManager@@SA_NXZ	FUNCTION	MATCH	100.00	100.00	100.00	8211f520381ded85b68cc420897ad1735c9e7ef6	6c16bf90581c831f
 0x10f6a510	src/Slayer/Engine/eShellManager/gameManager.cpp	?CreateHavokNativeFile@THavokUtilInterface@@UAEXHUTString@@0_N1@Z	FUNCTION	MATCH	100.00	100.00	100.00	8211f520381ded85b68cc420897ad1735c9e7ef6	173d49e45cb8c174
-0x10f6a570	src/Slayer/Engine/eShellManager/gameManager.cpp	??0TDynamicParams@@IAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	c043bb4e08de5c88f3c86c3109aa9936fef3f6b4	d92f3515beb74020
-0x10f6a620	src/Slayer/Engine/eShellManager/gameManager.cpp	??0TStaticParams@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	c043bb4e08de5c88f3c86c3109aa9936fef3f6b4	e101c8c534efca26
+0x10f6a570	src/Slayer/Engine/eShellManager/gameManager.cpp	??0TDynamicParams@@IAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	c043bb4e08de5c88f3c86c3109aa9936fef3f6b4	358deb0b02fd77c8
+0x10f6a620	src/Slayer/Engine/eShellManager/gameManager.cpp	??0TStaticParams@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	c043bb4e08de5c88f3c86c3109aa9936fef3f6b4	f7a9460ec413c3cc
 0x10f6aa90	src/Slayer/Engine/eShellManager/gameManager.cpp	?CreateHavokNativeFile@THavokUtilInterfaceGame@@UAEXHUTString@@0_N1@Z	FUNCTION	MATCH	100.00	100.00	100.00	8211f520381ded85b68cc420897ad1735c9e7ef6	80587de80d0f3e96
 0x10f6ab50	src/Slayer/Engine/eShellManager/gameManager.cpp	??1TStaticParams@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	c043bb4e08de5c88f3c86c3109aa9936fef3f6b4	1faf8538937cac68
 0x10f6aed0	src/Slayer/Engine/eShellManager/gameManager.cpp	??_GTDynamicParams@@IAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	8211f520381ded85b68cc420897ad1735c9e7ef6	7dcba80434decb6a
