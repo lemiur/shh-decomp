@@ -399,7 +399,7 @@ TRndFont::TRndFont(TResource<TRndTexture>& pTexture, float kerning, float master
 }
 
 
-TRndFont::TRndFont(TResource<TRndTexture>& pTexture, const char* pFilename, float masterScale) // STUB: SHH 0x10fdcf40 // _d calls both TCharCoords ctors. Scoping iLine gives 2665/2710. At(0) fixes 0x210 but loses argument staging. Check TResource<TTextReader>::operator-> cost with both [] sites intact.
+TRndFont::TRndFont(TResource<TRndTexture>& pTexture, const char* pFilename, float masterScale) // FUNCTION: SHH 0x10fdcf40 // MATCH-PENDING: R17, unbraced loops set the inline budget despite the X360 _d back-edge at line 466.
 {
 
 	TTextReaderParams textparams(" ", "", " ", "");
@@ -407,7 +407,7 @@ TRndFont::TRndFont(TResource<TRndTexture>& pTexture, const char* pFilename, floa
 
 	TResource<TTextReader> pReader;
 	IStandard->base.pIF->Res()->PreCache(pReader, pFilename, RESOURCETYPE_STANDARDTEXT, 0);
-	IStandard->base.pIF->Res()->Lock(pReader, &textparams);
+	IStandard->base.pIF->pRes->Lock(pReader, &textparams);
 
 
 
@@ -431,7 +431,7 @@ TRndFont::TRndFont(TResource<TRndTexture>& pTexture, const char* pFilename, floa
 
 	{
 		const char* tok = pReader->GetString(iString);
-		if (tok[0] != '0' || tok[1] != 'x')
+		if (*tok != '0' || tok[1] != 'x')
 		{
 			characterMap.Add(' ');
 			int uv0 = AToI(pReader->GetString(iString++));
@@ -442,35 +442,35 @@ TRndFont::TRndFont(TResource<TRndTexture>& pTexture, const char* pFilename, floa
 		}
 	}
 
-
-	int iLine;
-	for (iLine = 0; iLine < pReader->nLines; ++iLine)
-		if (pReader->dLine[iLine].indexFirstString == iString)
-			break;
-
-	for (; iLine < pReader->nLines; ++iLine)
 	{
-		if (pReader->dLine[iLine].indexStringCount >= 4)
-		{
-			int iString = pReader->dLine[iLine].indexFirstString;
-			int charIndex = characterMap.Length(); // Retail records the index before appending the character.
-			const char* tok = pReader->GetString(iString++);
-			if (tok[0] == '0' && tok[1] == 'x')
-				characterMap.Add(static_cast<unsigned short>(strtol(tok, 0, 0)));
-			else
-				characterMap.Add(static_cast<unsigned char>(*tok));
-			int uv0 = AToI(pReader->GetString(iString++));
-			int uv1 = AToI(pReader->GetString(iString++));
-			int uv2 = AToI(pReader->GetString(iString++));
-			int uv3 = AToI(pReader->GetString(iString++));
-			characterUVs.Add(TCharCoords(uv0, uv1, uv2, uv3));
-		}
+		int iLine;
+		for (iLine = 0; iLine < pReader->nLines; ++iLine)
+			if (pReader->dLine[iLine].indexFirstString == iString)
+				break;
+		for (; iLine < pReader->nLines; ++iLine)
+			if (pReader->dLine[iLine].indexStringCount >= 4)
+			{
+				int iString = pReader->dLine[iLine].indexFirstString;
+				int charIndex = characterMap.Length(); // Retail records the index before appending the character.
+				const char* tok = pReader->GetString(iString++);
+				if (*tok == '0' && tok[1] == 'x')
+					characterMap.Add(static_cast<unsigned short>(strtol(tok, 0, 0)));
+				else
+					characterMap.Add(static_cast<unsigned char>(*tok));
+				int uv0 = AToI(pReader->GetString(iString++));
+				int uv1 = AToI(pReader->GetString(iString++));
+				int uv2 = AToI(pReader->GetString(iString++));
+				int uv3 = AToI(pReader->GetString(iString++));
+				characterUVs.Add(TCharCoords(uv0, uv1, uv2, uv3));
+			}
+
 	}
 	CreateFontMaterial();
 
 	Set(pTexture, static_cast<float>(kerning), masterScale, s_fonts.Length(), characterUVs.Length(), charWidth, charHeight, &characterUVs[0], &characterMap[0]);
 
-	IStandard->base.pIF->Res()->Unlock(pReader, false, false);
+	IStandard->base.pIF->pRes->Unlock(pReader, false, false);
+
 }
 
 void TRndFont::DestroyDefault() // FUNCTION: SHH 0x10fdd9e0

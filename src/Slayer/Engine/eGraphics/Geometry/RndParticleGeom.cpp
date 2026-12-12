@@ -229,7 +229,7 @@ TRndParticleGeom::TRndParticleGeom(bool bIsLit, bool bAllocFromPool) // FUNCTION
 
 
 
-TRndParticleGeom* TRndParticleGeom::Create(TResource<TRndMaterial>& pMaterial, bool bIsLit, bool bAllocFromPool) // STUB: SHH 0x1105a6e0 // GetStream return parens, pointer arithmetic and index casts keep 278/283. Retail and _d (+0xf0) spill the second address. Check argument staging before Share while preserving row-first evaluation.
+TRndParticleGeom* TRndParticleGeom::Create(TResource<TRndMaterial>& pMaterial, bool bIsLit, bool bAllocFromPool) // FUNCTION: SHH 0x1105a6e0
 {
 	Mem_PushCategory("ParticleGeom", MEMORYGROUP_PROGRAMMING);
 	TRndParticleGeom* geom = new TRndParticleGeom(bIsLit, bAllocFromPool);
@@ -239,7 +239,7 @@ TRndParticleGeom* TRndParticleGeom::Create(TResource<TRndMaterial>& pMaterial, b
 	{
 		geom->SetMaterial(pMaterial);
 		TRndImmStream& vtx = geom->GetStream(IMMSTREAM_VERTEX);
-		vtx.Share(&s_pDummyParticleGeom->GetStream(IMMSTREAM_VERTEX));
+		vtx.Share(s_pDummyParticleGeom->GetStream(IMMSTREAM_VERTEX));
 	}
 	return geom;
 }
