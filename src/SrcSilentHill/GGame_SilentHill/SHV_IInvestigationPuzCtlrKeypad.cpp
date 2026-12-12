@@ -1257,7 +1257,7 @@ void TXMLKeypadPuzzleControllerData::CreateXMLAssets() // FUNCTION: SHH 0x10e86b
 		TXMLPuzzleControllerData::CreateXMLAssets();
 }
 
-void TXMLKeypadPuzzleControllerData::HighlightButtons(TXMLKeypadButton* m_pHighlighted) // STUB: SHH 0x10e87370 // /Ob1 budget: with m_buttons[i] at every site the frame and all four VisualHint_Texture expansions match; retail still calls the TRGBA(1, 1, 0, 0) constructor at the VisualHint_Tint site, which ours expands
+void TXMLKeypadPuzzleControllerData::HighlightButtons(TXMLKeypadButton* m_pHighlighted) // FUNCTION: SHH 0x10e87370
 {
 	if (!IInvestigation::AnInvestigationIsActive())
 		return;
@@ -1284,7 +1284,7 @@ void TXMLKeypadPuzzleControllerData::HighlightButtons(TXMLKeypadButton* m_pHighl
 				if (m_textureHDiff.IsPtrValid())
 					m_buttons[i].m_pMesh->m_pModel->VisualHint_Texture(m_textureHDiff, TResource<TRndMaterial>(), 0, false);
 				if (!m_textureHSpec.IsPtrValid() && !m_textureHDiff.IsPtrValid())
-					m_buttons[i].m_pMesh->m_pModel->VisualHint_Tint(1.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), TRGBA(), false);
+					m_buttons[i].m_pMesh->m_pModel->VisualHint_Tint(1.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), TRGBA(0.0f, 0.0f, 0.0f, 0.0f), false);
 			}
 		}
 	}
