@@ -43,6 +43,127 @@ inline TVector ToSlayerVector(const hkVector4& v)
 	tempV.mul4(METER_TO_INCH);
 	return CastVector(tempV);
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline hkRotation ToHavokRotation(const TMatrix4& tm) // FUNCTION: SHH 0x10618ac0 ?ToHavokRotation@physics@@YA?AVhkRotation@@ABUTMatrix4@@@Z
+{
+	hkRotation out;
+	hkVector4 rx(tm.rx.x, tm.rx.y, tm.rx.z, 0.0f);
+	hkVector4 ry(tm.ry.x, tm.ry.y, tm.ry.z, 0.0f);
+	hkVector4 rz(tm.rz.x, tm.rz.y, tm.rz.z, 0.0f);
+
+
+
+
+
+	out.setCols(rx, ry, rz);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	if (!out.isOrthonormal(1e-4f))
+		out.renormalize();
+	return out;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline hkTransform ToHavokTransform(const TMatrix4& tm) // FUNCTION: SHH 0x106188f0 ?ToHavokTransform@physics@@YA?AVhkTransform@@ABUTMatrix4@@@Z
+{
+	hkTransform out;
+	out.setRotation(ToHavokRotation(tm));
+	out.setTranslation(ToHavokVector(tm.rl));
+	return out;
+}
 }
 
 #endif
