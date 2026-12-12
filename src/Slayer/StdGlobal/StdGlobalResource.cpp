@@ -2782,7 +2782,7 @@ void TResourceManager::WritePakFile(TArray<TResource_Base*>& resources, const ch
 	bool bIsStreamingPak = false;
 
 	unsigned int nMask = (s_pResMgr->GetPlatform() == RESOURCEFLAG_PLATFORM_PS3 ? 2048 : 2048) - 1; // Both platforms use the same asset alignment in the PC packer.
-	unsigned int pakMask = (s_pResMgr->GetPlatform() == RESOURCEFLAG_PLATFORM_PS3 ? 65536 : 32768) - 1;
+	unsigned int nPakSizeMask = (s_pResMgr->GetPlatform() == RESOURCEFLAG_PLATFORM_PS3 ? 65536 : 32768) - 1;
 	switch (pakFileType)
 	{
 	case PakFileType_Global:    bIsGlobalPak = true; break;
@@ -2801,27 +2801,27 @@ void TResourceManager::WritePakFile(TArray<TResource_Base*>& resources, const ch
 		ASSERTMSG((bIsGlobalPak || bIsLevelPak || bIsStreamingPak), *message);
 		return;
 	}
-	TString pakName(filename);
-	TString listName(pakName);
+	TString strPakFileName(filename);
+	TString strListName(strPakFileName);
 	if (pakFileType == PakFileType_Streaming)
-		pakName.Append(TString("_%02d", streamGroup));
-	pakName.Append(".pak");
-	listName.Append(".csv");
-	pakName.ToUpper();
-	const TStdFileHandle* pakHandle = StdFile::Open(CreateAccess, pakName.GetBufPtr(), false);
-	if (StdFile::GetError(pakHandle))
-		Abort(TErrorString("Error opening pack file for writing: %s", pakName.GetBufPtr()));
-	EStdFileAccess accessMode = pakFileType == PakFileType_Streaming ? AppendAccess : CreateAccess;
-	const TStdFileHandle* listHandle = StdFile::Open(accessMode, listName.GetBufPtr(), false);
+		strPakFileName.Append(TString("_%02d", streamGroup));
+	strPakFileName.Append(".pak");
+	strListName.Append(".csv");
+	strPakFileName.ToUpper();
+	const TStdFileHandle* pPakFile = StdFile::Open(CreateAccess, strPakFileName.GetBufPtr(), false);
+	if (StdFile::GetError(pPakFile))
+		Abort(TErrorString("Error opening pack file for writing: %s", strPakFileName.GetBufPtr()));
+	EStdFileAccess eAccess = pakFileType == PakFileType_Streaming ? AppendAccess : CreateAccess;
+	const TStdFileHandle* hPakFileList = StdFile::Open(eAccess, strListName.GetBufPtr(), false);
 	TString text;
-	if (StdFile::GetError(listHandle))
-		Abort(TErrorString("Error opening pack list file for writing: %s", listName.GetBufPtr()));
+	if (StdFile::GetError(hPakFileList))
+		Abort(TErrorString("Error opening pack list file for writing: %s", strListName.GetBufPtr()));
 	if (pakFileType != PakFileType_Streaming)
 	{
 		text.Set("\"Index\",\"Offset\",\"Directory\",\"Filename\",\"Type\",\"File size\",\"File Timestamp\",\"Stream Group\",\"Flags\",\"Compressed File Size\",\n");
-		StdFile::Serialize(listHandle, text.Length(), (void*)text.GetBufPtr());
+		StdFile::Serialize(hPakFileList, text.Length(), (void*)text.GetBufPtr());
 	}
-	TArchiveWriteFile archive(pakHandle, false);
+	TArchiveWriteFile archive(pPakFile, false);
 	TArray<TResource_Base*> pakResources;
 	for (int i = 0; i < resources.Length(); ++i)
 	{
@@ -2850,17 +2850,17 @@ void TResourceManager::WritePakFile(TArray<TResource_Base*>& resources, const ch
 			pakResources.Add(res);
 		}
 	}
-	int numFiles = pakResources.Length();
+	int nFileCount = pakResources.Length();
 	unsigned int fileOffset = 0;
 	bool bAutoDownRes = IStandard->base.pIF->pDynamicParams->AutoDownResTextures > 0;
-	bool bSkipMip = IStandard->base.pIF->pStaticParams->skipFirstTextureMIP < 4096;
-	bool bSwapEndian = !StrICmp(*IStandard->base.pIF->pStaticParams->createPakMode, "x360") || !StrICmp(*IStandard->base.pIF->pStaticParams->createPakMode, "ps3");
-	bool bX360 = !StrICmp(*IStandard->base.pIF->pStaticParams->createPakMode, "x360");
-	bool bPS3 = !StrICmp(*IStandard->base.pIF->pStaticParams->createPakMode, "ps3");
-	if (bSwapEndian)
+	bool bSkipFirstMip = IStandard->base.pIF->pStaticParams->skipFirstTextureMIP < 4096;
+	bool bSwapEndianness = !StrICmp(*IStandard->base.pIF->pStaticParams->createPakMode, "x360") || !StrICmp(*IStandard->base.pIF->pStaticParams->createPakMode, "ps3");
+	bool bTargetXbox360 = !StrICmp(*IStandard->base.pIF->pStaticParams->createPakMode, "x360");
+	bool bTargetPS3 = !StrICmp(*IStandard->base.pIF->pStaticParams->createPakMode, "ps3");
+	if (bSwapEndianness)
 		archive.SetRequiresEndianSwap(true);
 	Log("\n=================\n=== Convert animations to latest Havok version and or compress files if they meet criteria for compression.\n=================\n");
-	for (int i = 0; i < numFiles; ++i)
+	for (int i = 0; i < nFileCount; ++i)
 	{
 		TResource_Base& res = *pakResources.At(i);
 		if (res.m_type == RESOURCETYPE_STREAMED_WAVEBANK)
@@ -2885,11 +2885,11 @@ void TResourceManager::WritePakFile(TArray<TResource_Base*>& resources, const ch
 					src.SetExt("hks");
 					strSrcFile = src.GetFullFilePath();
 				}
-				int srcTime = StdFile::TimeAndDate(*strSrcFile);
+				int nSrcTime = StdFile::TimeAndDate(*strSrcFile);
 				strOutFile.Append(".hnf");
-				int destTime = StdFile::TimeAndDate(*strOutFile);
-				if (srcTime > destTime && IStandard && IStandard->base.pIF->HavokUtil())
-					IStandard->base.pIF->HavokUtil()->CreateHavokNativeFile(res.m_type, strSrcFile, strOutFile, bX360, bPS3);
+				int nTargetTime = StdFile::TimeAndDate(*strOutFile);
+				if (nSrcTime > nTargetTime && IStandard && IStandard->base.pIF->HavokUtil())
+					IStandard->base.pIF->HavokUtil()->CreateHavokNativeFile(res.m_type, strSrcFile, strOutFile, bTargetXbox360, bTargetPS3);
 				strInFile = strOutFile;
 			}
 			else
@@ -2909,18 +2909,18 @@ void TResourceManager::WritePakFile(TArray<TResource_Base*>& resources, const ch
 		archive << header.version;
 		archive << header.numFiles;
 		archive << header.pad;
-		unsigned int beginPos = archive.Pos(); // Retail records the archive positions and header sizes even without reporting them.
+		unsigned int startPosition = archive.Pos(); // Retail records the archive positions and header sizes even without reporting them.
 		unsigned int headerMask = (s_pResMgr->GetPlatform() == RESOURCEFLAG_PLATFORM_PS3 ? 65536 : 32768) - 1;
-		unsigned int filePos = sizeof(TPakFileHeader) + numFiles * sizeof(TPakFileEntry);
+		unsigned int filePos = sizeof(TPakFileHeader) + nFileCount * sizeof(TPakFileEntry);
 		ASSERTMSG(sizeof(TPakFileHeader) == archive.Pos(), "Error building pack file!");
 		filePos += headerMask;
 		filePos &= ~headerMask;
 		fileOffset = filePos;
 		int currentGroup = -3;
-		unsigned int headerSize = filePos;
-		unsigned int entryStart = archive.Pos();
+		unsigned int paddedSize = filePos;
+		unsigned int tableStart = archive.Pos();
 		TPakFileEntry entry;
-		for (int i = 0; i < numFiles; ++i)
+		for (int i = 0; i < nFileCount; ++i)
 		{
 			TResource_Base& res = *pakResources.At(i);
 			if (IStandard->base.pIF->pStaticParams && !IStandard->base.pIF->pStaticParams->strDebugLoadResource.IsEmpty())
@@ -2964,13 +2964,13 @@ void TResourceManager::WritePakFile(TArray<TResource_Base*>& resources, const ch
 					else if (res.m_type == RESOURCETYPE_MODEL)
 					{
 						TString modelName(path.GetFullFilePath());
-						if (bPS3)
+						if (bTargetPS3)
 							modelName.Path_ReplaceExtension(".p3_mdl");
 						if (!IStandard->base.pIF->pStaticParams || (IStandard->base.pIF->pStaticParams && !IStandard->base.pIF->pStaticParams->disableMemoryImages))
 						{
-							if (bX360)
+							if (bTargetXbox360)
 								modelName.Path_ReplaceExtension(".x2_mdl");
-							else if (!bPS3)
+							else if (!bTargetPS3)
 								modelName.Path_ReplaceExtension(".pc_mdl");
 						}
 						path.Set(*modelName);
@@ -2983,12 +2983,12 @@ void TResourceManager::WritePakFile(TArray<TResource_Base*>& resources, const ch
 					entry.origSize = static_cast<float>(fileSize);
 					entry.fileSize = fileSize;
 					entry.unCompressedSize = fileSize;
-					if ((bAutoDownRes || bSkipMip) && ShouldApplyDownRes(res))
+					if ((bAutoDownRes || bSkipFirstMip) && ShouldApplyDownRes(res))
 					{
 						TSYTImageHeader image;
 						if (Report_LoadTextureHeader(res, image))
 						{
-							if (bSwapEndian)
+							if (bSwapEndianness)
 								image.SwapEndian();
 							if (image.m_Dim == ST_TEXTUREDIMENSION_2D)
 							{
@@ -3032,20 +3032,20 @@ void TResourceManager::WritePakFile(TArray<TResource_Base*>& resources, const ch
 			archive << entry.unCompressedSize;
 			res.m_pakFilePos = entry.filePos;
 		}
-		unsigned int entryEnd = archive.Pos();
+		unsigned int tableEnd = archive.Pos();
 		unsigned int padBytes = fileOffset - archive.Pos();
-		unsigned char* padding = new unsigned char[padBytes];
-		archive.Serialize(padding, padBytes);
-		delete[] padding;
-		unsigned int endPos = archive.Pos();
-		unsigned int tableSize = sizeof(TPakFileHeader) + numFiles * sizeof(TPakFileEntry);
-		unsigned int paddedSize = headerSize;
+		unsigned char* pPad = new unsigned char[padBytes];
+		archive.Serialize(pPad, padBytes);
+		delete[] pPad;
+		unsigned int endOffset = archive.Pos();
+		unsigned int nEntryTableSize = sizeof(TPakFileHeader) + nFileCount * sizeof(TPakFileEntry);
+		unsigned int paddedHeaderSize = paddedSize;
 	}
 	Log("\n=================\n=== Creating pack header done.");
 	Log(TString("=== Adding files to packs %s.\n=================\n", filename));
-	if (bSwapEndian)
+	if (bSwapEndianness)
 		archive.SetRequiresEndianSwap(false);
-	for (int i = 0; i < numFiles; ++i)
+	for (int i = 0; i < nFileCount; ++i)
 	{
 		TResource_Base& res = *pakResources.At(i);
 		if (bIsLevelPak && res.m_streamGroup >= 0 && res.m_type != RESOURCETYPE_MATERIAL)
@@ -3056,7 +3056,7 @@ void TResourceManager::WritePakFile(TArray<TResource_Base*>& resources, const ch
 			if (!StrICmp(*strFilename, *IStandard->base.pIF->pStaticParams->strDebugLoadResource))
 				ASSERTMSG(0, "Writing debug resource to pak");
 		}
-		unsigned int pos = archive.Pos(); // Retail saves the position and then queries the archive again for the assertion.
+		unsigned int currentPos = archive.Pos(); // Retail saves the position and then queries the archive again for the assertion.
 		ASSERTMSG(fileOffset == res.m_pakFilePos || 0 == res.m_pakFilePos, "Error adding resource file.");
 		ASSERTMSG(archive.Pos() == res.m_pakFilePos || 0 == res.m_pakFilePos, "Error adding resource file.");
 		TString flags("\"");
@@ -3071,9 +3071,9 @@ void TResourceManager::WritePakFile(TArray<TResource_Base*>& resources, const ch
 		if (res.m_flags)
 			flags.Remove(flags.Length() - 2, 2);
 		flags.Append('"');
-		TFileName path;
+		TFileName fn;
 		TString strInFile;
-		if (!QueryPath(res.m_filename.ToCharPtr(), res.m_type, path))
+		if (!QueryPath(res.m_filename.ToCharPtr(), res.m_type, fn))
 		{
 			TString name(res.m_filename.ToCharPtr());
 			name.Append(QueryResourceTypeExtension(res.m_type));
@@ -3082,59 +3082,59 @@ void TResourceManager::WritePakFile(TArray<TResource_Base*>& resources, const ch
 		}
 		else
 		{
-			strInFile = path.GetFullFilePath();
+			strInFile = fn.GetFullFilePath();
 			if (res.m_type == RESOURCETYPE_SKELETON_ANIM || res.m_type == RESOURCETYPE_SKELETON_MODEL)
 				strInFile.Append(".hnf");
 			else if (res.m_type == RESOURCETYPE_MODEL)
 			{
-				if (bPS3)
+				if (bTargetPS3)
 					strInFile.Path_ReplaceExtension(".p3_mdl");
 				if (!IStandard->base.pIF->pStaticParams || (IStandard->base.pIF->pStaticParams && !IStandard->base.pIF->pStaticParams->disableMemoryImages))
 				{
-					if (bX360)
+					if (bTargetXbox360)
 						strInFile.Path_ReplaceExtension(".x2_mdl");
-					else if (!bPS3)
+					else if (!bTargetPS3)
 						strInFile.Path_ReplaceExtension(".pc_mdl");
 				}
 			}
 		}
-		TString file(path.GetFile(KEEP_EXT));
-		file.ToLower();
-		FILE* inFile = 0;
+		TString strFile(fn.GetFile(KEEP_EXT));
+		strFile.ToLower();
+		FILE* pInFile = 0;
 		if (res.m_fileSize > 0)
 		{
-			inFile = fopen(*strInFile, "rb");
-			if (!inFile)
+			pInFile = fopen(*strInFile, "rb");
+			if (!pInFile)
 				Abort(TErrorString("Error opening file to include in pak: %s", *strInFile));
 		}
-		if (inFile && res.m_type != RESOURCETYPE_STREAMED_WAVEBANK)
+		if (pInFile && res.m_type != RESOURCETYPE_STREAMED_WAVEBANK)
 		{
-			int fileSize = -1;
-			int paddedSize = -1;
+			int fileBytes = -1;
+			int nPaddedSize = -1;
 			bool bDownRes = false;
-			if ((bAutoDownRes || bSkipMip) && ShouldApplyDownRes(res))
+			if ((bAutoDownRes || bSkipFirstMip) && ShouldApplyDownRes(res))
 			{
-				fseek(inFile, 0, SEEK_END);
-				fileSize = ftell(inFile);
-				fseek(inFile, 0, SEEK_SET);
+				fseek(pInFile, 0, SEEK_END);
+				fileBytes = ftell(pInFile);
+				fseek(pInFile, 0, SEEK_SET);
 				TSYTImageHeader image;
-				fread(&image, sizeof(image), 1, inFile);
-				if (bSwapEndian)
+				fread(&image, sizeof(image), 1, pInFile);
+				if (bSwapEndianness)
 					image.SwapEndian();
 				if (image.m_Dim == ST_TEXTUREDIMENSION_2D)
 				{
-					unsigned int downresSize = AdjustTextureSizeForDownresing(fileSize, image);
+					unsigned int downresSize = AdjustTextureSizeForDownresing(fileBytes, image);
 					if (downresSize > 0)
 					{
-						int skipBytes = fileSize - downresSize;
-						if (bSwapEndian)
+						int nSkipBytes = fileBytes - downresSize;
+						if (bSwapEndianness)
 							image.SwapEndian();
-						fseek(inFile, skipBytes, SEEK_CUR);
-						paddedSize = (downresSize + nMask) & ~nMask;
-						unsigned char* data = new unsigned char[paddedSize];
+						fseek(pInFile, nSkipBytes, SEEK_CUR);
+						nPaddedSize = (downresSize + nMask) & ~nMask;
+						unsigned char* data = new unsigned char[nPaddedSize];
 						MemCpy(data, &image, sizeof(image));
-						fread(data + sizeof(image), 1, downresSize - sizeof(image), inFile);
-						archive.Serialize(data, paddedSize);
+						fread(data + sizeof(image), 1, downresSize - sizeof(image), pInFile);
+						archive.Serialize(data, nPaddedSize);
 						delete[] data;
 						bDownRes = true;
 					}
@@ -3142,39 +3142,39 @@ void TResourceManager::WritePakFile(TArray<TResource_Base*>& resources, const ch
 			}
 			if (!bDownRes)
 			{
-				fseek(inFile, 0, SEEK_SET);
+				fseek(pInFile, 0, SEEK_SET);
 				if (res.m_flags & RESOURCEFLAG_ALREADY_DOWNRESSED)
 				{
 					unsigned int sizes[2] = { 0, 0 };
-					fread(sizes, 1, sizeof(sizes), inFile);
-					fileSize = sizes[1];
+					fread(sizes, 1, sizeof(sizes), pInFile);
+					fileBytes = sizes[1];
 				}
-				else if (fileSize <= 0)
+				else if (fileBytes <= 0)
 				{
-					fseek(inFile, 0, SEEK_END);
-					fileSize = ftell(inFile);
-					fseek(inFile, 0, SEEK_SET);
+					fseek(pInFile, 0, SEEK_END);
+					fileBytes = ftell(pInFile);
+					fseek(pInFile, 0, SEEK_SET);
 				}
-				paddedSize = (fileSize + nMask) & ~nMask;
-				unsigned char* data = new unsigned char[paddedSize];
-				fread(data, 1, fileSize, inFile);
-				archive.Serialize(data, paddedSize);
+				nPaddedSize = (fileBytes + nMask) & ~nMask;
+				unsigned char* data = new unsigned char[nPaddedSize];
+				fread(data, 1, fileBytes, pInFile);
+				archive.Serialize(data, nPaddedSize);
 				delete[] data;
 			}
-			FileData fileData;
-			StdFile::TimeAndDate(path.GetFilePath(KEEP_EXT), &fileData);
-			text.Set("%d,0x%p,\"%s\",\"%s\",%i,%i,%i/%i/%i %i:%02i,%i,%s,%i\n", i, fileOffset, path.GetFullPath(APPEND_SEPARATOR), *file, res.m_type, fileSize,
-				fileData.write.Year, fileData.write.Month, fileData.write.Day, fileData.write.Hour, fileData.write.Minute, res.m_streamGroup, *flags, paddedSize);
-			StdFile::Serialize(listHandle, text.Length(), (void*)text.GetBufPtr());
-			Log(TString("[%04d]  %s", i, path.GetFile(KEEP_EXT)).GetBufPtr());
-			fileOffset += paddedSize;
+			FileData timeAndDate;
+			StdFile::TimeAndDate(fn.GetFilePath(KEEP_EXT), &timeAndDate);
+			text.Set("%d,0x%p,\"%s\",\"%s\",%i,%i,%i/%i/%i %i:%02i,%i,%s,%i\n", i, fileOffset, fn.GetFullPath(APPEND_SEPARATOR), *strFile, res.m_type, fileBytes,
+				timeAndDate.write.Year, timeAndDate.write.Month, timeAndDate.write.Day, timeAndDate.write.Hour, timeAndDate.write.Minute, res.m_streamGroup, *flags, nPaddedSize);
+			StdFile::Serialize(hPakFileList, text.Length(), (void*)text.GetBufPtr());
+			Log(TString("[%04d]  %s", i, fn.GetFile(KEEP_EXT)).GetBufPtr());
+			fileOffset += nPaddedSize;
 		}
 		else if (!(res.m_flags & RESOURCEFLAG_DISABLED))
 		{
 			if (res.m_type == RESOURCETYPE_STREAMED_WAVEBANK)
 			{
-				text.Set("%d,SKIPPING,\"%s\",\"%s\",%i,0,,%i,%s\n", i, path.GetFullPath(APPEND_SEPARATOR), *file, res.m_type, res.m_streamGroup, *flags);
-				StdFile::Serialize(listHandle, text.Length(), (void*)text.GetBufPtr());
+				text.Set("%d,SKIPPING,\"%s\",\"%s\",%i,0,,%i,%s\n", i, fn.GetFullPath(APPEND_SEPARATOR), *strFile, res.m_type, res.m_streamGroup, *flags);
+				StdFile::Serialize(hPakFileList, text.Length(), (void*)text.GetBufPtr());
 				TString message("[%04d]  ", i);
 				message.Append(res.m_filename.ToCharPtr());
 				message.Append(QueryResourceTypeExtension(res.m_type));
@@ -3183,8 +3183,8 @@ void TResourceManager::WritePakFile(TArray<TResource_Base*>& resources, const ch
 			}
 			else
 			{
-				text.Set("%d,MISSING,\"%s\",\"%s\",%i,0,,%i,%s\n", i, path.GetFullPath(APPEND_SEPARATOR), *file, res.m_type, res.m_streamGroup, *flags);
-				StdFile::Serialize(listHandle, text.Length(), (void*)text.GetBufPtr());
+				text.Set("%d,MISSING,\"%s\",\"%s\",%i,0,,%i,%s\n", i, fn.GetFullPath(APPEND_SEPARATOR), *strFile, res.m_type, res.m_streamGroup, *flags);
+				StdFile::Serialize(hPakFileList, text.Length(), (void*)text.GetBufPtr());
 				TString message("[%04d]  ", i);
 				message.Append(res.m_filename.ToCharPtr());
 				message.Append(QueryResourceTypeExtension(res.m_type));
@@ -3194,20 +3194,20 @@ void TResourceManager::WritePakFile(TArray<TResource_Base*>& resources, const ch
 				Log(*message);
 			}
 		}
-		if (inFile)
-			fclose(inFile);
+		if (pInFile)
+			fclose(pInFile);
 	}
-	unsigned int pakSize = archive.Pos();
-	if (!pakSize)
-		pakSize = 1;
-	unsigned int paddedSize = pakSize + pakMask;
-	paddedSize &= ~pakMask;
-	unsigned int padBytes = paddedSize - pakSize;
-	unsigned char* padding = new unsigned char[padBytes];
-	archive.Serialize(padding, padBytes);
-	delete[] padding;
-	StdFile::Close(pakHandle);
-	StdFile::Close(listHandle);
+	unsigned int nPakSize = archive.Pos();
+	if (!nPakSize)
+		nPakSize = 1;
+	unsigned int nPaddedSize = nPakSize + nPakSizeMask;
+	nPaddedSize &= ~nPakSizeMask;
+	unsigned int padBytes = nPaddedSize - nPakSize;
+	unsigned char* padBuffer = new unsigned char[padBytes];
+	archive.Serialize(padBuffer, padBytes);
+	delete[] padBuffer;
+	StdFile::Close(pPakFile);
+	StdFile::Close(hPakFileList);
 }
 
 void TResourceManager::InitPackMode(const char* szMapName) // FUNCTION: SHH 0x10f1c3d0
@@ -5802,7 +5802,7 @@ void TResourceManager::WritePakFiles(const TFileName& mapName) // FUNCTION: SHH 
 
 
 
-// STUB: SHH 0x10f17c90 ?WritePakFile@TResourceManager@@QAEXAAU?$TArray@PAUTResource_Base@@@@PBDW4EPakFileType@@H@Z // Body at 2778. HavokUtil restores the conversion spills. Frame 0x8cc/0x8c4. Recover local order and assert lines 3039/3062/3304/3314/3315.
+// STUB: SHH 0x10f17c90 ?WritePakFile@TResourceManager@@QAEXAAU?$TArray@PAUTResource_Base@@@@PBDW4EPakFileType@@H@Z // Only ASSERTMSG lines 2915/2930/3057/3060/3061 differ. Retail needs 3039/3062/3304/3314/3315. Relayout blocked by markers from 3213, including DeleteDeferredAssets at 3314.
 
 
 

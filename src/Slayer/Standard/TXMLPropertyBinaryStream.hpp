@@ -133,7 +133,7 @@ template <class T, class Factory> inline void TXMLPropertyBinaryStreamReader::XM
 
 template <class T> inline void TXMLPropertyBinaryStreamWriter::Serialize(TXMLPropertyFormatter& f, const char* rootName, T& data, TArchive& archive)
 {
-	XML_SerializationDelegate(data, f);
+	data.XML_Serialize(f);
 }
 template <class T> inline void TXMLPropertyBinaryStreamWriter::Deserialize(TXMLPropertyFormatter& f, const char* rootName, T& data, const TXMLPropNodeLink* pRoot)
 {

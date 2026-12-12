@@ -879,54 +879,54 @@ void TBoneGroupInstance::CleanupLevelData() // FUNCTION: SHH 0x10faa100
 
 
 
-void TBoneGroupInstance::ResolveReference(const TBoneGroupInstance* boneGroup) // STUB: SHH 0x10faa170 // Frame 0x1f0/0x200. At in IsExcluded gives 0x1ec and loses three claims. At on the refs gives 0x1e0. Trace GetBoneInstances at +0x4fd.
+void TBoneGroupInstance::ResolveReference(const TBoneGroupInstance* boneGroup) // FUNCTION: SHH 0x10faa170 // MATCH-PENDING: R17, explicit TBoneGroupManager qualification changes /Ob1 cost but is not established by the X360 calls.
 {
 	ASSERTMSG(boneGroup, TString("NULL pointer passes into ResolveReference tell Neal this should never happen"));
 	Warning(WARNING_Scripting, TString("Bone group instance could not finish init constains a circular reference", boneGroup->GetName().ToCharPtr()));
 
 	TArray<int> queue;
 	queue.Clear();
-	queue.Add(TBoneGroupManager::Instance()->GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroupHandle(boneGroup->GetName()));
+	queue.Add(TBoneGroupManager::Instance()->TBoneGroupManager::GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroupHandle(boneGroup->GetName()));
 
 	TArray<int> checkList;
 	checkList.Clear();
-	checkList.Add(TBoneGroupManager::Instance()->GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroupHandle(boneGroup->GetName()));
+	checkList.Add(TBoneGroupManager::Instance()->TBoneGroupManager::GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroupHandle(boneGroup->GetName()));
 
 	while (queue.Length() > 0)
 	{
 		int currentGroup = queue.Pop();
 		GetBonesFromSkeleton(currentGroup);
 
-		for (int i = TBoneGroupManager::Instance()->GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroup(currentGroup).GetBoneGroupRefs().Length() - 1; i >= 0; --i)
+		for (int i = TBoneGroupManager::Instance()->TBoneGroupManager::GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroup(currentGroup).GetBoneGroupRefs().Length() - 1; i >= 0; --i)
 		{
-			int hnd = TBoneGroupManager::Instance()->GetBoneGroupInstanceHandle(
-				TBoneGroupManager::Instance()->GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroup(currentGroup).GetBoneGroupRefs()[i].GetName(),
+			int hnd = TBoneGroupManager::Instance()->TBoneGroupManager::GetBoneGroupInstanceHandle(
+				TBoneGroupManager::Instance()->TBoneGroupManager::GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroup(currentGroup).GetBoneGroupRefs()[i].GetName(),
 				m_pSkeleton);
 
 			ASSERTMSG(hnd!=INVALID_BONE_GROUP_INSTANCE, TString("Invalid bone group instance handle in ResolveReference this should never happen the problem is most likely in CreateBoneGroupInstance"));
 
-			if (TBoneGroupManager::Instance()->GetBoneGroupInstance(hnd)->InitComplete())
+			if (TBoneGroupManager::Instance()->TBoneGroupManager::GetBoneGroupInstance(hnd)->InitComplete())
 			{
 				// Original bug: initializes j but tests, decrements and indexes with outer i.
-				for (int j = TBoneGroupManager::Instance()->GetBoneGroupInstance(hnd)->GetBoneInstances().Length() - 1; i >= 0; --i)
+				for (int j = TBoneGroupManager::Instance()->TBoneGroupManager::GetBoneGroupInstance(hnd)->GetBoneInstances().Length() - 1; i >= 0; --i)
 				{
-					if (!IsExcluded(TBoneGroupManager::Instance()->GetBoneGroupInstance(hnd)->GetBoneInstances()[i].GetName()))
+					if (!IsExcluded(TBoneGroupManager::Instance()->TBoneGroupManager::GetBoneGroupInstance(hnd)->GetBoneInstances()[i].GetName()))
 					{
-						m_dBones.Add(TBoneGroupManager::Instance()->GetBoneGroupInstance(hnd)->GetBoneInstances()[i]);
+						m_dBones.Add(TBoneGroupManager::Instance()->TBoneGroupManager::GetBoneGroupInstance(hnd)->GetBoneInstances()[i]);
 					}
 				}
 			}
 			else
 			{
-				int hnd2 = TBoneGroupManager::Instance()->GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroupHandle(
-					TBoneGroupManager::Instance()->GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroup(currentGroup).GetBoneGroupRefs()[i].GetName());
+				int hnd2 = TBoneGroupManager::Instance()->TBoneGroupManager::GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroupHandle(
+					TBoneGroupManager::Instance()->TBoneGroupManager::GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroup(currentGroup).GetBoneGroupRefs()[i].GetName());
 
 				if (hnd2 != -1)
 				{
 					if (checkList.AddUnique(hnd2) == -1)
 					{
 
-						ASSERTMSG(FALSE, TString("Creating a possible circular reference in bone group %s referencing bone group %s this can cause an infinite loop in final builds so you have to remove this bone group reference", TBoneGroupManager::Instance()->GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroup(currentGroup).GetName(), TBoneGroupManager::Instance()->GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroup(hnd2).GetName()));
+						ASSERTMSG(FALSE, TString("Creating a possible circular reference in bone group %s referencing bone group %s this can cause an infinite loop in final builds so you have to remove this bone group reference", TBoneGroupManager::Instance()->TBoneGroupManager::GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroup(currentGroup).GetName(), TBoneGroupManager::Instance()->TBoneGroupManager::GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroup(hnd2).GetName()));
 					}
 					else
 					{
@@ -935,7 +935,7 @@ void TBoneGroupInstance::ResolveReference(const TBoneGroupInstance* boneGroup) /
 				}
 				else
 				{
-					Warning(WARNING_Scripting, TString("Undefined bone group %s used in bone group %s", TBoneGroupManager::Instance()->GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroup(currentGroup).GetBoneGroupRefs()[i].GetName(), TBoneGroupManager::Instance()->GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroup(currentGroup).GetName()));
+					Warning(WARNING_Scripting, TString("Undefined bone group %s used in bone group %s", TBoneGroupManager::Instance()->TBoneGroupManager::GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroup(currentGroup).GetBoneGroupRefs()[i].GetName(), TBoneGroupManager::Instance()->TBoneGroupManager::GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroup(currentGroup).GetName()));
 				}
 			}
 		}
@@ -1168,7 +1168,7 @@ const int TBoneGroupManager::RegisterBoneGroupInstance(const TIDString& name, Ha
 
 
 
-void TBoneGroupManager::GetBoneGroupDebugInfo(TArray<TSkeletonBoneGroupsDebugInfo>& debugInfo) // STUB: SHH 0x10fab9b0 // Frame 0x164/0x170. PDB handle getter, explicit newSkeleton construction and [] in the lookups are neutral. Check the Add trial before GetName at 1200.
+void TBoneGroupManager::GetBoneGroupDebugInfo(TArray<TSkeletonBoneGroupsDebugInfo>& debugInfo) // FUNCTION: SHH 0x10fab9b0 // MATCH-PENDING: R17, explicit TBoneGroupManager qualification changes /Ob1 cost but is not established by the X360 calls.
 {
 	debugInfo.Clear();
 	for (int i = m_dBoneGroupInstances.Length() - 1; i >= 0; --i)
@@ -1185,7 +1185,7 @@ void TBoneGroupManager::GetBoneGroupDebugInfo(TArray<TSkeletonBoneGroupsDebugInf
 		int index = -1;
 		for (int j = debugInfo.Length() - 1; j >= 0; --j)
 		{
-			if (debugInfo[j].m_name == GetBoneGroupSkeletonData(m_dBoneGroupInstances[i]->GetBoneGroupSkeletonDataHandle()).GetName().ToString())
+			if (debugInfo[j].m_name == TBoneGroupManager::GetBoneGroupSkeletonData(m_dBoneGroupInstances[i]->GetBoneGroupSkeletonDataHandle()).GetName().ToString())
 			{
 				index = j;
 			}
@@ -1197,7 +1197,7 @@ void TBoneGroupManager::GetBoneGroupDebugInfo(TArray<TSkeletonBoneGroupsDebugInf
 		else
 		{
 			TSkeletonBoneGroupsDebugInfo newSkeleton;
-			newSkeleton.m_name = GetBoneGroupSkeletonData(m_dBoneGroupInstances[i]->GetBoneGroupSkeletonDataHandle()).GetName().ToString();
+			newSkeleton.m_name = TBoneGroupManager::GetBoneGroupSkeletonData(m_dBoneGroupInstances[i]->GetBoneGroupSkeletonDataHandle()).GetName().ToString();
 			newSkeleton.m_dBoneGroups.Add(boneGroup);
 			debugInfo.Add(newSkeleton);
 		}
