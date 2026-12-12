@@ -1057,12 +1057,12 @@ void TRndGeometry::Render() // FUNCTION: SHH 0x110431a0
 
 
 
-TRndGeometryRef::TRndGeometryRef() // STUB: SHH 0x11043d20 // The reference geometry base initialization differs.
+TRndGeometryRef::TRndGeometryRef() // FUNCTION: SHH 0x11043d20
 {
-	SetRenderableType(RND_RENDERABLE_GEOMETRY);
+	m_type = RND_RENDERABLE_GEOMETRY;
+
 	m_pTemplate = 0;
 }
-
 
 
 
