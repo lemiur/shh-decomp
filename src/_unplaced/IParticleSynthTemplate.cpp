@@ -48,14 +48,14 @@ void IParticleSynthTemplate::Tick(const TGTickParams& params) // FUNCTION: SHH 0
 	DoTick(params.elapsed);
 }
 
-void IParticleSynthTemplate::RenderSetup(const TGTickParams&, unsigned short renderList) // STUB: SHH 0x107411b0 // 142/150, retail copies uninitialized [esp+54] to [esp+50] before GetInterface. VC8 elides pRenderer->GetInterface() receiver in both initialization and assignment. Look for a sibling PC initializer.
+void IParticleSynthTemplate::RenderSetup(const TGTickParams&, unsigned short renderList) // FUNCTION: SHH 0x107411b0
 {
 	TFXParticleInstance* pInstance = GetParticleInstance();
-	TParticleSynthInterface* pRenderer = TParticleSynthInterface::GetInterface();
-	TMatrix4 tmCamera(true);
-	TParticlePage* pPage = pInstance->GetParticleList();
-	pRenderer->Render(pPage, *pInstance->GetRenderAttribs(EPL_Main), 0, tmCamera, Mtx_GetWorld(), renderList, false);
+	TParticleSynthInterface::GetInterface()->Render(pInstance->GetParticleList(),
+		*pInstance->GetRenderAttribs(EPL_Main), 0, TMatrix4(true), Mtx_GetWorld(), renderList, false);
 }
+
+
 
 void IParticleSynthTemplate::SlayEd_Init() // FUNCTION: SHH 0x10741250 // The original-unit byte and referent check is pending.
 {

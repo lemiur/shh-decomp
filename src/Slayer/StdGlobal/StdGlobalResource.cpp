@@ -5555,7 +5555,7 @@ void TResourceManager::LogStreamGroups(TString LevelName) // FUNCTION: SHH 0x10f
 
 
 
-int AdjustTextureSizeForDownresing(int nSize, TSYTImageHeader& header) // STUB: SHH 0x10f11d20 // Only pitch (-0x34 retail) and the pow spill (-0x3c) differ. A const double reference grows the frame to 0x94, compound assignment shrinks it to 0x84. Look for a 4-aligned unnamed double in the height expression.
+int AdjustTextureSizeForDownresing(int nSize, TSYTImageHeader& header) // FUNCTION: SHH 0x10f11d20
 {
 	bool bAutoDownRes = IStandard->base.pIF->pDynamicParams->AutoDownResTextures > 0;
 	bool bSkipMip = IStandard->base.pIF->pStaticParams->skipFirstTextureMIP < 4096;
@@ -5632,8 +5632,8 @@ int AdjustTextureSizeForDownresing(int nSize, TSYTImageHeader& header) // STUB: 
 				break;
 			}
 			pitch = static_cast<unsigned int>(pitch * pow(2.0, static_cast<double>(nLevelsSkipped - i)));
-			const double heightMultiplier = pow(2.0, static_cast<double>(nLevelsSkipped - i));
-			h = static_cast<unsigned int>(h * heightMultiplier);
+			h = static_cast<unsigned int>(h * powl(2.0, static_cast<double>(nLevelsSkipped - i)));
+
 			nSize -= pitch * h;
 		}
 	}
@@ -5802,7 +5802,7 @@ void TResourceManager::WritePakFiles(const TFileName& mapName) // FUNCTION: SHH 
 
 bool ShouldApplyDownRes(TResource_Base& resource);
 
-void TResourceManager::WritePakFile(TArray<TResource_Base*>& resources, const char* filename, EPakFileType pakFileType, int streamGroup) // STUB: SHH 0x10f17c90 // Recovered the pak type guard and both Log strings. The assert belongs at PC line 2801. Restore platform masks, streaming suffix and CSV name before the header, selection, compression and output loops.
+void TResourceManager::WritePakFile(TArray<TResource_Base*>& resources, const char* filename, EPakFileType pakFileType, int streamGroup) // STUB: SHH 0x10f17c90 // Recovered selection at 0x10f1821a and downres sizing. Restore platform masks, streaming and CSV names, conversion at 0x10f18502 and archive passes. Retail assert needs line 2801.
 {
 	bool bIsGlobalPak = false;
 	bool bIsLevelPak = false;
@@ -5822,33 +5822,33 @@ void TResourceManager::WritePakFile(TArray<TResource_Base*>& resources, const ch
 		ASSERTMSG((bIsGlobalPak || bIsLevelPak || bIsStreamingPak), message);
 		return;
 	}
-	bool bSwapEndian = EqualsI(*IStandard->base.pIF->pStaticParams->createPakMode, "ps3");
-	for (int i = 0; i < resources.Length(); ++i)
-	{
-		TResource_Base* pResource = resources[i];
+	TArray<TResource_Base*> pakResources;
+	for (int i = 0; i < resources.Length(); ++i) {
+		TResource_Base* res = resources.At(i);
+		if (!res) Abort("Null reference to resource found while saving .PAK file; did you edit g_typeOrder?");
+		if (res->m_flags & RESOURCEFLAG_DEAD) continue;
+		if (bIsGlobalPak && !(res->m_flags & RESOURCEFLAG_GLOBALPAK)) break;
+		if (bIsLevelPak && ((res->m_flags & RESOURCEFLAG_GLOBALPAK) || (res->m_flags & RESOURCEFLAG_DISABLED))) continue;
+		if (bIsStreamingPak && (res->m_streamGroup != streamGroup || res->m_type == RESOURCETYPE_MATERIAL)) continue;
+		pakResources.Add(res);
+	}
+	bool bAutoDownRes = IStandard->base.pIF->pDynamicParams->AutoDownResTextures > 0;
+	bool bSkipMip = IStandard->base.pIF->pStaticParams->skipFirstTextureMIP < 4096;
+	bool bSwapEndian = !StrICmp(*IStandard->base.pIF->pStaticParams->createPakMode, "x360") || !StrICmp(*IStandard->base.pIF->pStaticParams->createPakMode, "ps3");
+	for (int i = 0; i < pakResources.Length(); ++i) {
+		TResource_Base* pResource = pakResources.At(i);
 		int fileSize = StdFile::Length(pResource->m_resourceManagerFilename.GetFullFilePath());
 		pResource->m_origSize = static_cast<float>(fileSize);
 		pResource->m_fileSize = fileSize;
 		pResource->m_unCompressedSize = fileSize;
-
-		if ((IStandard->base.pIF->pDynamicParams->AutoDownResTextures || IStandard->base.pIF->pStaticParams->skipFirstTextureMIP < 4096) && ShouldApplyDownRes(*pResource))
-		{
-			TSYTImageHeader header;
-			if (Report_LoadTextureHeader(*pResource, header))
-			{
-				if (bSwapEndian)
-					header.SwapEndian();
-				if (header.m_Dim == ST_TEXTUREDIMENSION_2D)
-				{
-					int downresSize = AdjustTextureSizeForDownresing(fileSize, header);
-					if (downresSize > 0)
-						pResource->m_fileSize = downresSize;
-				}
-			}
-		}
+		TSYTImageHeader header;
+		if (!(bAutoDownRes || bSkipMip) || !ShouldApplyDownRes(*pResource) || !Report_LoadTextureHeader(*pResource, header)) continue;
+		if (bSwapEndian) header.SwapEndian();
+		if (header.m_Dim != ST_TEXTUREDIMENSION_2D) continue;
+		int downresSize = AdjustTextureSizeForDownresing(fileSize, header);
+		if (downresSize > 0) pResource->m_fileSize = downresSize;
 	}
 }
-
 // FUNCTION: SHH 0x10f28520 ?Remove@?$TArray@PAUTResource_Base@@@@QAE_NH@Z
 
 

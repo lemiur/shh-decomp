@@ -1317,7 +1317,7 @@ void TTableFieldMultiString::Process(TAttackEntry& entry, TArray<char const *>& 
 
 TString TAttackTable::GetTableName() // FUNCTION: SHH 0x106f4ea0
 { return pLockInfo->lockName; }
-TAttackTable* TAttackTable::LoadTable(const TString& fullPath) // STUB: SHH 0x106f4ee0 // SafeCheck needs more caller IL. Three code-free lines at 1333-35 expand it but leave 0xba0 vs 0xb9c. Explicit zero tests, row braces and unnamed ctor parameter fail. Trace the TAttackEntry(0) -> AITrans::Clear reservation.
+TAttackTable* TAttackTable::LoadTable(const TString& fullPath) // STUB: SHH 0x106f4ee0 // SafeCheck expands with 3 code-free lines (1333-35). Explicit entry members and rank initializers leave +4 between StrNCmp (-0x944) and Length (-0x95c vs -0x958). Isolate homing.Clear inside aiTrans.
 {
 	TCSVTable csv;
 	TCSVStringTable stringTable;

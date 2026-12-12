@@ -221,7 +221,7 @@ physics::TRigidBody::TRigidBody(IObject* owner, const physics::TRigidBodyProps& 
 			Matrix4Inverse(&m_ToSlayerTransform, &m_InitialOffset);
 		TMatrix4 RigidBodyWorld;
 		CreateRigidBodyTransform(RigidBodyWorld, owner->Mtx_GetWorld());
-		m_rigidBody->setPositionAndRotation(ToHavokVector(RigidBodyWorld.rl), hkQuaternion(ToHavokRotation(RigidBodyWorld)));
+		m_rigidBody->setPositionAndRotation(ToHavokVector(RigidBodyWorld.rl), ToHavokRotation(RigidBodyWorld));
 	}
 	UpdateProps(m_props);
 	if (m_props.m_motionType == TRigidBodyProps::Dynamic && !m_rigidBody->isFixedOrKeyframed())
@@ -240,7 +240,7 @@ physics::TRigidBody::TRigidBody(IObject* owner, const physics::TRigidBodyProps& 
 
 
 
-physics::TRigidBody::TRigidBody(IObject* owner, const physics::TRigidBodyProps& props, const hkpShape* shape) // STUB: SHH 0x10f9b410 // The constraint array expands (+66 bytes). Direct m_collidable access, Instance() and GetTranslation do not flip it. Check TArrayManaged and the later ToHavokVector trial together.
+physics::TRigidBody::TRigidBody(IObject* owner, const physics::TRigidBodyProps& props, const hkpShape* shape) // FUNCTION: SHH 0x10f9b410
 	: TCollisionRep(owner), m_keyframeTarget(true), m_keyframeDirty(false), m_linkedObject(0), m_meshRefIndex(0), m_props(props), m_identityTransform(false), m_ToSlayerTransform(true), m_InitialOffset(true), m_rigidBody(0), m_shape(shape)
 {
 	m_PreStepNode.SetEntityNodeData(this);
@@ -259,9 +259,9 @@ physics::TRigidBody::TRigidBody(IObject* owner, const physics::TRigidBodyProps& 
 	{
 		TMatrix4 RigidBodyWorld;
 		CreateRigidBodyTransform(RigidBodyWorld, owner->Mtx_GetWorld());
-		m_rigidBody->setPositionAndRotation(ToHavokVector(RigidBodyWorld.rl), hkQuaternion(ToHavokRotation(RigidBodyWorld)));
+		m_rigidBody->setPositionAndRotation(ToHavokVector(RigidBodyWorld.rl), ToHavokRotation(RigidBodyWorld));
 	}
-	m_rigidBody->getCollidableRw()->setCollisionFilterInfo(m_props.m_myClass);
+	m_rigidBody->m_collidable.setCollisionFilterInfo(m_props.m_myClass);
 	m_rigidBody->addEntityActivationListener(&g_EntityActivationListener);
 	ClearAllocationMark();
 }

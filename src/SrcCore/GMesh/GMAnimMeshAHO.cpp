@@ -77,7 +77,7 @@ void TGMAnimMeshAHO::ComputeAccumulatedMatrixDelta(TQuat& dstRot, TVector& dstTr
 
 
 
-void TGMAnimMeshAHO::CalcDelta(TVector& dstTrans, TQuat& dstRot, const TMatrix4& charMtx, const float dt, float animTranslationOnlyScalingFactor) // STUB: SHH 0x10bfc210 // Retail calls the first product's TMatrix4 ctor and expands the second, ours reverses them. A later GetTranslation or GetRZ makes both calls. Check the inline cost between the two products.
+void TGMAnimMeshAHO::CalcDelta(TVector& dstTrans, TQuat& dstRot, const TMatrix4& charMtx, const float dt, float animTranslationOnlyScalingFactor) // FUNCTION: SHH 0x10bfc210
 {
 	TMatrix4 curAnimDeltaTM;
 

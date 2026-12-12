@@ -173,7 +173,7 @@ void TQuat::MakeMatrix(TMatrix4& mat) const // FUNCTION: SHH 0x10085e30
 
 
 
-void TQuat::MakeAxisAngle(TAxisAngle& axisAng) const // STUB: SHH 0x10087300 // Combined Set keeps the x/z multiply destinations reversed (261/261). Check the lifetime of Normalize's reciprocal against the _d expansion.
+void TQuat::MakeAxisAngle(TAxisAngle& axisAng) const // STUB: SHH 0x10087300 // Axis Set or reversed angle product retains the x/z swaps. Combined output Set gives 261/261 but 27 byte differences vs 20. Check Normalize's first product at +79.
 {
 	TVector axis(x, y, z);
 	axis.Normalize();
@@ -571,7 +571,7 @@ inline float Tbl_Sin(const float* tbl, float input) // FUNCTION: SHH 0x10086610
 
 // The PC function has an unoptimized scalar path following a disabled SIMD branch.
 
-TQuat MQuatSlerp(const TQuat& quat_p, const TQuat& quat_q, float t, bool bMakeClosest) // STUB: SHH 0x10087d00 // PDB table extents and aligned flt_neg1 restored. Missing the disabled SIMD path (1323/2080). Verify the PC inline asm boundary.
+TQuat MQuatSlerp(const TQuat& quat_p, const TQuat& quat_q, float t, bool bMakeClosest) // STUB: SHH 0x10087d00 // Confirmed seven -1 floats at 0x118e20fc and a manual register save at +143. Check original PC assembly and why the scalar path at +4fb calls the TQuat copy ctor out of line.
 {
 	static float* pvec_neg1;
 	static float tbl_acos[TABLE_LEN_ACOS];
@@ -1160,7 +1160,7 @@ TQuat MQuatOrthog(const TQuat& p, const TVector& axis) // FUNCTION: SHH 0x10088d
 	return p * axis;
 }
 
-TQuat MQuatSquadrev(float angle, const TVector& axis, const TQuat& p, const TQuat& a, const TQuat& b, const TQuat& q, float t) // STUB: SHH 0x10088f90 // Frame 30 vs 40. Parenthesized r still forwards the result and branch-local pp/qq give 1433/1473. Check the shared return slot at all three calls.
+TQuat MQuatSquadrev(float angle, const TVector& axis, const TQuat& p, const TQuat& a, const TQuat& b, const TQuat& q, float t) // STUB: SHH 0x10088f90 // Scoping pp and qq at their assignments gives 1461/1473. Parenthesized returns retain frame 30 vs 40. Trace the last Squad result at esp+24 vs the shared +44.
 {
 	float omega = angle * 0.5f;
 	float nrevs = 0.0f;
@@ -1219,7 +1219,7 @@ TQuat MQuatFromAxisAng(const TAxisAngle& aa) // FUNCTION: SHH 0x10086700
 
 
 
-TAxisAngle MAxisAngFromQuat(const TQuat& q) // STUB: SHH 0x100896d0 // Split axis/angle setters leave the w multiply reversed (547/547). Trace the Normalize reciprocal through the last component.
+TAxisAngle MAxisAngFromQuat(const TQuat& q) // STUB: SHH 0x100896d0 // 547/547. Hoisting c, parenthesizing its reciprocal and indexing qn.w keep +107. The X360 d zero path stores x,z,y. Check w's lifetime across the clamp.
 {
 	TQuat qn(q);
 	TAxisAngle axisAngle;

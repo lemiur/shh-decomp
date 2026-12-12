@@ -58,7 +58,7 @@ void TSplineHermite::PrepareHermite(float fTime) // FUNCTION: SHH 0x100f8080
 	m_fHC4 = fTimeCubed - fTimeSquared;
 }
 
-TVector TSplineHermite::Interpolate(int nStartKnot) // STUB: SHH 0x100f8250 // Knot timing and linear paths rebuilt (2216/2199). Check the two-knot return buffer and lifetime of each indexed load.
+TVector TSplineHermite::Interpolate(int nStartKnot) // STUB: SHH 0x100f8250 // 2216/2199. Else-if, a k0 reference and an explicit k1 guard leave +60. Direct At gives 2234. Check why the two-knot result uses ebx instead of reloading the output pointer.
 {
 	TVector ret;
 	int nKnots = m_vKnotList.Length();

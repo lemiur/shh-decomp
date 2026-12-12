@@ -2310,7 +2310,7 @@ bool char_script_BaseCharacter::Nav_ObstructionDetectionAllowed() // FUNCTION: S
 
 
 
-void char_script_BaseCharacter::Nav_DetectObstructions() // STUB: SHH 0x10acaec0 // Frame 1a0 vs 198, GetCurrentState slot at #13 vs #15 (+64 first-site IL works). Explicit null tests, operator[] and StdBitField visibility flat, GetState breaks 10ac2a90. Check earlier TBitField::Set trials.
+void char_script_BaseCharacter::Nav_DetectObstructions() // FUNCTION: SHH 0x10acaec0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
 	if (!c.bBump_DetectionAllowed || c.GetCharacterClass(0) == CHARCLASS_BloodBoss)
@@ -2349,13 +2349,13 @@ void char_script_BaseCharacter::Nav_DetectObstructions() // STUB: SHH 0x10acaec0
 	{
 		c.bBump_LedgeBlockedNav = true;
 		c.bBlockAttackTranslation = true;
-		c.Anim_Translate(false, false, false);
+		c.Anim_EnableTranslation(false);
 	}
 	else if (c.bBump_LedgeBlockedNav)
 	{
 		c.bBump_LedgeBlockedNav = false;
 		c.bBlockAttackTranslation = false;
-		c.Anim_Translate(true, false, false);
+		c.Anim_EnableTranslation(true);
 	}
 	c.bBump_AllowNav = !c.bBump_AtLedge && !c.bBump_AtWall;
 }

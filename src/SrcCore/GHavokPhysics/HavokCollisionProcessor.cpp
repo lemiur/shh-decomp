@@ -18,7 +18,7 @@ TGlobalCollisionListener::TGlobalCollisionListener(TWorld* world) // FUNCTION: S
 	m_world = world;
 	m_world->GetHavokWorld()->addCollisionListener(this);
 }
-void TGlobalCollisionListener::contactPointAddedCallback(hkpContactPointAddedEvent& event) // STUB: SHH 0x10f78870 // CastVector(getNormal()) expands (+128 bytes). Direct initialization and Instance() are neutral. Inspect FPU hkVector4::operator() in the local initializer, since changing HK_ASSERT lost 31 claims.
+void TGlobalCollisionListener::contactPointAddedCallback(hkpContactPointAddedEvent& event) // STUB: SHH 0x10f78870 // CastVector(getNormal()) expands (+128 bytes). Braced guards are neutral, getNormal()(3) adds 16 more. HK_ASSERT changes lose 31 claims. Check ToSlayerVector and its nested CastVector trial.
 {
 	const hkpCollidable* pCollidableA = event.m_bodyA->getRootCollidable();
 	const hkpCollidable* pCollidableB = event.m_bodyB->getRootCollidable();

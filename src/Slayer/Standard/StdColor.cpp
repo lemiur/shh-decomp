@@ -66,7 +66,7 @@ static inline __m64 PackColorChannels(const TRGBA& src, __m128 scale, __m128 zer
 	return _mm_packs_pi32(low, high);
 }
 
-void cvtColorSource(TColor* dstColors, TRGBA* srcColors, int ColorCount) // STUB: SHH 0x10c94a30 // Loading both packed limits and indexing backwards gives 261/241. Verify original asm for fixed xmm6/xmm7 and negative byte counter ecx.
+void cvtColorSource(TColor* dstColors, TRGBA* srcColors, int ColorCount) // STUB: SHH 0x10c94a30 // Retail 0x118f4260 holds four 255s then four zeros. The paired movups into xmm6/xmm7 and negative ecx loop differ from the intrinsics. Check for original PC assembly.
 {
 	if (!ColorCount)
 	{

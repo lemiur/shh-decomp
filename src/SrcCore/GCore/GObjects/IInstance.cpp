@@ -114,7 +114,7 @@ bool IInstance::IsDefaultTemplateProperty(const TProperty* prop) // FUNCTION: SH
 
 
 
-void IInstance::Prop_Serialize() // STUB: SHH 0x10334c40 // 0x188 vs 0x118. IEngine() gives 0x130 with extra spills. Res() on 13 XML_Deserialize queries loses 0x10336ad0. Check the delegate and filename calls for the missing 13-16 IL units.
+void IInstance::Prop_Serialize() // FUNCTION: SHH 0x10334c40 // MATCH-PENDING: R17, XML_Deserialize uses !StrICmp and nested tests. X360 separates the tests but does not establish the comparison spelling.
 {
 	GetClassScriptDef()->Prop_AddInt("ID", id, 0x18, -1, 2000000000);
 	GetClassScriptDef()->Prop_AddIDStr("Name", m_instanceName, 8);

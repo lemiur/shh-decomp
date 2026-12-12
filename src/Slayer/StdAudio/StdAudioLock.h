@@ -29,7 +29,7 @@ protected:
 };
 
 template <class T>
-const T& StdAudioSafeBase<T>::Set(const T& newValue)
+inline const T& StdAudioSafeBase<T>::Set(const T& newValue)
 {
 	while (IsError(Lock(reinterpret_cast<int>(this))))
 		StdAudioRest::Rest();

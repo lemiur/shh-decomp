@@ -2523,7 +2523,7 @@ void TInteractiveMeshAnimation::PreCache(IInteractiveMesh* pInteractiveMesh, boo
 	}
 }
 
-bool TInteractiveMeshAnimation::Init(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // STUB: SHH 0x10390f60 // 0x64 vs 0x60 with the X360 call list. Templated Lock is flat, GetResource(out, ...) plus GetResourceBase gets the frame but changes evaluation order. Check warning argument trials.
+bool TInteractiveMeshAnimation::Init(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x10390f60
 { if (m_bInited) return true;
 	m_bInited = true;
 	bool ret = true;
@@ -2531,8 +2531,8 @@ bool TInteractiveMeshAnimation::Init(IInteractiveMesh* pInteractiveMesh, bool bF
 	{
 		if (bForceLoad || pInteractiveMesh->IsProfile(m_dProfileName))
 		{
-			m_dMeshAnimationHandle.At(i) = IEngine()->Res()->GetResource(m_dMeshAnimationName[i], RESOURCETYPE_SKELETON_ANIM);
-			IEngine()->Res()->Lock(m_dMeshAnimationHandle[i].m_pResBase, 0);
+			m_dMeshAnimationHandle[i] = IEngine()->Res()->GetResource(m_dMeshAnimationName[i], RESOURCETYPE_SKELETON_ANIM);
+			IEngine()->Res()->Lock(m_dMeshAnimationHandle[i]);
 			if (!m_dMeshAnimationHandle[i].IsPtrValid())
 			{ Warning(WARNING_Scripting, TString("IInteractiveMesh< %s - %s > MeshAnimation Error: Could not Init Animation '%s'", pInteractiveMesh->m_idsType.ToCharPtr(), pInteractiveMesh->m_idsState.ToCharPtr(), m_dMeshAnimationName[i].ToCharPtr())); ret = false; }
 		}

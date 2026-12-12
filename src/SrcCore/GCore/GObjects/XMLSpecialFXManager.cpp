@@ -43,14 +43,14 @@ int GetEffectsGroup(const char* pLabel, const TXMLEffectsGroupManager& groupMang
 	return groupIdx;
 }
 TXMLSpecialFXManager::TXMLSpecialFXManager() // FUNCTION: SHH 0x108181a0
-{	TPersistentDataPrim::DebugLog("TPersistentData init", __FILE__, __LINE__); TPersistentData<TXMLStateManager>::Init();
+{	TPersistentData<TXMLStateManager>::Init_(__FILE__, __LINE__);
 	managerFlags |= MANAGERFLAG_SINGLETON | 0x400 | MANAGERFLAG_UNK8;
 	m_timerGroup = 1;
 }
 
 
-TXMLSpecialFXManager::~TXMLSpecialFXManager() // STUB: SHH 0x10818260 // 0x88 vs 0x48. Splitting --sm_nUseCount from the test as in X360 _d 280/282 is inert here. Check the TXMLStateManager dtor trial inside Deinit against the two later member dtors.
-{	TPersistentDataPrim::DebugLog("TPersistentData deinit", __FILE__, __LINE__); TPersistentData<TXMLStateManager>::Deinit();
+TXMLSpecialFXManager::~TXMLSpecialFXManager() // FUNCTION: SHH 0x10818260
+{	TPersistentData<TXMLStateManager>::Deinit_(__FILE__, __LINE__);
 }
 
 

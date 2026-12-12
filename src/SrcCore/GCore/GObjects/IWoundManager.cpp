@@ -2907,7 +2907,7 @@ IWoundManager::TBillboardInstance::TBillboardInstance() : m_FramesElapsed(0) // 
 {}
 
 
-bool IWoundManager::TBillboardInstance::Init(ICharacter* charHit, TIDString idsBillboard, const TMatrix4& impactMatrix, short boneIndex) // STUB: SHH 0x102cf190 // 0x288 vs 0x278, final dot product expands. GetTranslation, default SetLength and explicit TErrorString in GetTexture are inert. Direct At on m_dHeight drops to 0x258. Trace GetPtr's charge (operator-> != NULL loses ten claims).
+bool IWoundManager::TBillboardInstance::Init(ICharacter* charHit, TIDString idsBillboard, const TMatrix4& impactMatrix, short boneIndex) // STUB: SHH 0x102cf190 // 0x288 vs 0x278. MSqr at either threshold restores the dot call but spills the operand. Direct At on rotation or width reverses evaluation. Check GetTexture's charge, operator-> != NULL loses ten claims.
 {
 	m_pInitData = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->FindBillboard(idsBillboard);
 	if (!m_pInitData)
