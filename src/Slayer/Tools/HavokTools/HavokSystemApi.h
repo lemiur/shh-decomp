@@ -680,7 +680,7 @@ inline int hkArray<T>::getCapacity() const
 }
 
 template <class T>
-void hkArray<T>::pushBack(const T& value)
+inline void hkArray<T>::pushBack(const T& value)
 {
 	if (m_size == getCapacity())
 	{

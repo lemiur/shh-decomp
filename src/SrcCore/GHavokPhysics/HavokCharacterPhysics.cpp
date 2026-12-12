@@ -513,41 +513,41 @@ bool physics::TBoundShapeManager::AddBoundShapeToPhantom(int boundHandle) // FUN
 
 }
 
-void physics::TBoundShapeManager::SetupListShape(hkpListShape** ppListShape) // STUB: SHH 0x10f6fc00 // The list-shape factory path reserves 20 extra bytes and the filter argument slots differ.
+void physics::TBoundShapeManager::SetupListShape(hkpListShape** ppListShape) // FUNCTION: SHH 0x10f6fc00
 {
 	SetAllocationMark(12);
 	hkArray<hkpShape*> ShapeArray;
-	int ShapeSize;
-	hkpShape** ppShape;
+	for (int i = 0, shapeKey = 0; i < m_dBoundTransforms.Length(); ++i)
 	{
-		int i = 0;
-		int shapeKey = 0;
-		for (; i < m_dBoundTransforms.Length(); ++i)
+		if (m_dBoundTransforms[i].BoundValid() && m_dBoundTransforms[i].BoundInPhantom())
 		{
-			if (m_dBoundTransforms[i].BoundValid() && m_dBoundTransforms[i].BoundInPhantom())
-			{
-				ShapeArray.pushBack(m_dBoundTransforms[i].GetTransformShape());
-				m_dBoundTransforms[i].SetShapeKey(shapeKey);
-				++shapeKey;
-			}
+			ShapeArray.pushBack(m_dBoundTransforms[i].GetTransformShape());
+			m_dBoundTransforms[i].SetShapeKey(shapeKey);
+			++shapeKey;
 		}
-		ShapeSize = ShapeArray.getSize();
-		if (ShapeSize == 0)
-		{
-			DestroyPhantom();
-			*ppListShape = 0;
-			ClearAllocationMark();
-			return;
-		}
-		ppShape = &ShapeArray[0];
-		*ppListShape = factory::InstantiateHavokClass<hkpListShape>(ppShape, ShapeSize);
-		for (int i = 0; i < m_dBoundTransforms.Length(); ++i)
-		{
-			if (m_dBoundTransforms[i].BoundValid() && m_dBoundTransforms[i].BoundInPhantom())
-				(*ppListShape)->setCollisionFilterInfo(m_dBoundTransforms[i].GetShapeKey(), m_dBoundTransforms[i].GetPhysicsClass());
-		}
-		ClearAllocationMark();
 	}
+	int ShapeSize = ShapeArray.getSize();
+	if (ShapeSize == 0)
+	{
+		DestroyPhantom();
+		*ppListShape = 0;
+		ClearAllocationMark();
+		return;
+	}
+	hkpShape** ppShape = &ShapeArray[0];
+	*ppListShape = factory::InstantiateHavokClass<hkpListShape>(ppShape, ShapeSize);
+	for (int i = 0; i < m_dBoundTransforms.Length(); ++i)
+	{
+		if (m_dBoundTransforms[i].BoundValid() && m_dBoundTransforms[i].BoundInPhantom())
+		{
+			(*ppListShape)->setCollisionFilterInfo(m_dBoundTransforms[i].GetShapeKey(), m_dBoundTransforms[i].GetPhysicsClass());
+		}
+	}
+	ClearAllocationMark();
+
+
+
+
 }
 void physics::TBoundShapeManager::RemoveBoundShapeFromPhantom(int boundHandle) // FUNCTION: SHH 0x10f6ff30
 {
