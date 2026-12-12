@@ -1305,10 +1305,10 @@ void TRndClothMesh::ApplyTaperedCapsuleConstraints() // FUNCTION: SHH 0x11161c90
 
 
 
-static void PushTriangleOutOfSphere(TRndClothMeshVector* pPos0, TRndClothMeshVector* pPos1, TRndClothMeshVector* pPos2, const TVector& center, float radius);
+static inline void PushTriangleOutOfSphere(TRndClothMeshVector* pPos0, TRndClothMeshVector* pPos1, TRndClothMeshVector* pPos2, const TVector& center, float radius);
 static void PushPointOutOfPlane(TRndClothMeshVector* pPos, const TVector& normal, float planeDist);
 
-void TRndClothMesh::ApplyTriangleTaperedCapsuleConstraintPrivate(const TRndClothMeshTaperedCapsule* pConstraint) // STUB: SHH 0x11161ce0 // MClamp gives retail's clamp (as in ApplyTaperedCapsuleConstraintPrivate), but our /Ob1 budget then expands vCapLength's TRndClothMeshVector::Set, which retail calls.
+void TRndClothMesh::ApplyTriangleTaperedCapsuleConstraintPrivate(const TRndClothMeshTaperedCapsule* pConstraint) // FUNCTION: SHH 0x11161ce0 // MATCH-PENDING: R17, inline on the PC-only PushTriangleOutOfSphere restores the Set call but lacks independent declaration evidence.
 {
 	float radius0 = pConstraint->m_radius0;
 	float radius1 = pConstraint->m_radius1;
@@ -1337,7 +1337,7 @@ void TRndClothMesh::ApplyTriangleTaperedCapsuleConstraintPrivate(const TRndCloth
 	}
 }
 
-static void PushTriangleOutOfSphere(TRndClothMeshVector* pPos0, TRndClothMeshVector* pPos1, TRndClothMeshVector* pPos2, const TVector& center, float radius) // FUNCTION: SHH 0x111621d0 static PushTriangleOutOfSphere
+static inline void PushTriangleOutOfSphere(TRndClothMeshVector* pPos0, TRndClothMeshVector* pPos1, TRndClothMeshVector* pPos2, const TVector& center, float radius) // FUNCTION: SHH 0x111621d0 static PushTriangleOutOfSphere
 {
 	TRndClothMeshVector normal = *pPos0 - center;
 	float planeDist = normal ^ normal;

@@ -37,7 +37,7 @@ struct TRndClothDeferredJob
 static void TeleportBindings(const TMatrix4& worldTransform, TRndClothMeshSkinnedBinding* pBindings, unsigned int numBindings);
 #include "../Scene/RndScene.h"
 #include "../Helpers/Rnd3DPrim.h"
-
+#include "../../../Standard/PC/StdMathMatrix_pc.hpp"
 
 
 
@@ -1605,7 +1605,7 @@ void TRndClothMesh::UpdateInternalCollisionPrimitives(const TRndDynamicRenderabl
 
 
 
-void TRndClothMesh::UpdateAttachmentPoints(const TRndDynamicRenderable* pParentRenderable, unsigned int boneGroupID) // STUB: SHH 0x11036a80 // PC matrix header + GetBoneData + grouped Matrix4Transform products gives 453/453 but breaks 0x111253a0 at new TPlane[5]. Check that caller's remaining inline budget.
+void TRndClothMesh::UpdateAttachmentPoints(const TRndDynamicRenderable* pParentRenderable, unsigned int boneGroupID) // FUNCTION: SHH 0x11036a80 // MATCH-PENDING: R17, grouped matrix products preserve 0x111253a0 only with an unconfirmed TVector(n) conversion in one TPlane::Compute branch.
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "Cloth_UpdateAttachmentPoints");
 
@@ -1636,7 +1636,7 @@ void TRndClothMesh::UpdateAttachmentPoints(const TRndDynamicRenderable* pParentR
 
 				const TRndClothMeshVector& srcVert = m_pBindPoseVertices[pVertBinding->m_originalPositionIndex];
 				TRndClothMeshVector& newVert = pVertBinding->m_finalPosition;
-				const TRndBoneData* pBoneData = pParentRenderable->m_pBoneData;
+				const TRndBoneData* pBoneData = pParentRenderable->GetBoneData();
 				const unsigned int* pBoneIndices = pBoneData->m_pBoneGroupIndices[boneGroupID];
 
 

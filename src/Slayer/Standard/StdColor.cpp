@@ -66,7 +66,7 @@ static inline __m64 PackColorChannels(const TRGBA& src, __m128 scale, __m128 zer
 	return _mm_packs_pi32(low, high);
 }
 
-void cvtColorSource(TColor* dstColors, TRGBA* srcColors, int ColorCount) // STUB: SHH 0x10c94a30 // Expanding both intrinsic paths gives 261/241 with stack realignment. PC loads xmm6/xmm7 and loops on negative ecx. Review the 241-byte assembly form as ORIGINAL-ASM (R18).
+void cvtColorSource(TColor* dstColors, TRGBA* srcColors, int ColorCount) // STUB: SHH 0x10c94a30 // Retail uses the 255/zero table at 0x118f4260 and a negative ecx pair loop. X360 r jumps from line 58 to 164. Review the 241-byte SSE/MMX path as ORIGINAL-ASM under R18.
 {
 	if (!ColorCount)
 	{

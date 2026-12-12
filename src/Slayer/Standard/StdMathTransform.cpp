@@ -255,7 +255,7 @@ void TTransform::ApplyRotateParallelToPlane(const TVector& vOrig, const TVector&
 
 
 
-void TTransform::ApplyRotateNormal(const TVector& vOrig, const TVector& vNew) // STUB: SHH 0x10c90000 // 836/836. Getters and a named epsilon leave eight bytes off. Check y/z order at the merge of the two Cross results before Normalize.
+void TTransform::ApplyRotateNormal(const TVector& vOrig, const TVector& vNew) // STUB: SHH 0x10c90000 // 836/836. Operator % in place of Cross adds differences. Axis dot and reversed angle operands retain the +120 swap. Trace y/z at the fallback merge.
 {
 	if (!vOrig.Compare(vNew, 0.00005f))
 	{
@@ -573,7 +573,7 @@ TRotation& TRotation::operator*=(const TRotation& other) // FUNCTION: SHH 0x10c8
 }
 
 
-TRotation& TRotation::operator+=(const TRotation& other) // STUB: SHH 0x10c8f120 // 743/743. axis.Set(vResult.Normal()) gives 739 and literal degree factors retain +271. Trace z across the repeated length calculation at line 586.
+TRotation& TRotation::operator+=(const TRotation& other) // STUB: SHH 0x10c8f120 // 743/743. Reversing the sum, conversion factors and Normalize products leaves +271. Check the lifetime of the last normalized component across the Length recomputation.
 {
 	TVector vThis = axis.Normal();
 	vThis *= angle * DEGREES_TO_RADIANS;

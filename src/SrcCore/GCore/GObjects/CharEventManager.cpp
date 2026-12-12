@@ -268,7 +268,7 @@ struct TFreeFXHandle
 	}
 };
 
-TCharEventManager::~TCharEventManager() // STUB: SHH 0x10715c90 // At visibility leaves -0x4c intact. Non-inline Clear loses 14 claims. Trace the 0x60 gap from [] to the first table spill (retail 0x50) through Reset and ~TArray.
+TCharEventManager::~TCharEventManager() // STUB: SHH 0x10715c90 // SetAllocLength bypasses reserve (481/490). X360 d +D8/+E4 confirms Reset then Clear. Non-inline Clear loses 14 claims. Trace the 16- and 8-byte shifts of the first two table spills.
 {
 	TArray<TFXHandle**> dpHandles;
 	dpHandles.Reserve(m_fxTable.m_table.TableSize());

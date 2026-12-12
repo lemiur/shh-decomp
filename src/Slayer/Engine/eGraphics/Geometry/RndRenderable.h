@@ -357,7 +357,7 @@ public:
 	TRndPSDData* m_pPSDData;
 	TRndSectorList m_currentSectors;
 	TMatrix4 m_worldTransform[1];
-
+	TRndBoneData* GetBoneData() const { return m_pBoneData; }
 	TRndDynamicRenderable();
 	void SetWorldTransform(const TMatrix4& matrix, const TVector& scale);
 	void SetUpMatrix() const;
