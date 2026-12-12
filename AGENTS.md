@@ -75,9 +75,15 @@ The X360 PDB is `Slayer_r.pdb` in `x360_dir`, by default `_extracted\X360` in th
     `disasm` output is the function the thunk jumps to.
   - A unit that needs other options says so in a `// flags: ...` line in its first 40 lines. That is a unit-level
     fact to prove, not a lever.
-- **Libraries are not targets:** the CRT, Havok (`hk*`), Bink and DirectX code linked from `.lib` files. `index`
-  counts as game code only objects linked directly (no `lib:` prefix in the map): 76,516 functions in 1,103
-  objects, 14.1 MB.
+- **Libraries are not game targets:** the CRT, Bink and DirectX code linked from `.lib` files. `index` counts as
+  game code only objects linked directly (no `lib:` prefix in the map): 76,516 functions in 1,103 objects,
+  14.1 MB.
+- **Havok is a separate target** (owner ruling 2026-12-12): the 13 Havok 5.0.0 libraries (`hk*` in the map,
+  11,504 functions in 729 objects), scored apart from the game code, as the shaders are. Rebuilt Havok source is
+  published like the rest of the reconstructed source; the owner-supplied SDK text in `ref\havok` stays local
+  (cite or quote it, never commit a file whole). Its objects are VC8 `/O2` with x87 floating point (no
+  `/arch:SSE2`), measured on PC functions that match byte for byte. The evidence is the X360 PDB, whose Havok
+  modules keep source paths, line tables, parameters, locals and types. The tools do not score it yet.
 - **Inlining:**
   - The `/Od` game code is `/Ob1`, so functions declared `inline` (in-class bodies included) are expanded, and every
     other function stays a call: a call in retail means a function in source, and an expanded body means an
@@ -271,9 +277,10 @@ The catalogue is the `decomp-code-rules` skill. The two laws:
   | MD4 and MD5 (Christopher Hertel's ubiqx implementations, licence not yet checked) | inside `slayer\standard\stdsimple.cpp` | `StdSimple`: `md4Sum`, `md5SumCtx`, `md5CloseCtx`, and two file-static `Permute` functions | none yet: identified from the code shape | all match (merged). The two `Permute` statics are not in the map, so `match` cannot claim them. A one-off object compare (relocations masked) found 0 differences over 500 and 536 bytes. |
   | VC8 STL (Dinkumware) and COM support (`comip.h`, `comutil.h`, `#import` of MSXML) | — | about 196 `std::` and 50 `_com_ptr_t`/`_bstr_t` instances | the VS2005 SP1 headers | they come from the headers, not from game source |
 
-  These are prebuilt libraries, so they are not targets: Havok 5.0.0 (about 11.5k functions), `xcompress`, the
-  CRT stubs and `comsuppw`. Bink, D3DX (`d3dx9_38.dll`, the DirectX SDK of March 2008), XInput 1.3 and DInput 8
-  are DLL imports only. `Slayer\Standard\crc32.c` is the studio's own code, not zlib.
+  These are prebuilt libraries, so they are not targets: `xcompress`, the CRT stubs and `comsuppw`. Havok 5.0.0
+  (about 11.5k functions) is a separate target ("Toolchain", "Havok is a separate target"). Bink, D3DX
+  (`d3dx9_38.dll`, the DirectX SDK of March 2008), XInput 1.3 and DInput 8 are DLL imports only.
+  `Slayer\Standard\crc32.c` is the studio's own code, not zlib.
 - **Secondary:** PS3 `_extracted\PS3_EU\SYMBOLS.TXT`; the 2006 engine tools; the other Slayer games. Use them for
   names and shapes, never as source.
 - **Decompilers:** Ghidra may be used (where a machine has it: `config/local.md`). Its output is a hint about
