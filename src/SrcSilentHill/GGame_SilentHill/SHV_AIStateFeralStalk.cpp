@@ -203,7 +203,7 @@ void TAIStateFeralStalk::UpdateMotionChangeTime() // FUNCTION: SHH 0x10df7a50
 	m_fNextMotionChangeTime = TAITools::GetElapsedTime() + TGO::RandInRange(fMinTime, fMaxTime);
 }
 
-void TAIStateFeralStalk::StalkEnemy() // STUB: SHH 0x10df7ac0
+void TAIStateFeralStalk::StalkEnemy() // FUNCTION: SHH 0x10df7ac0
 {
 	EAIStalkMode eStalkMode = m_pAI->GetBrain()->Get_StalkMode();
 
@@ -244,7 +244,7 @@ void TAIStateFeralStalk::StalkEnemy() // STUB: SHH 0x10df7ac0
 		{
 			bool bGoodAngle = true;
 			const TVector& vTargetPos = m_pAI->GetBrain()->Get_TargetPosition();
-			if (vTargetPos.x != 0.0 || vTargetPos.y != 0.0 || vTargetPos.z != 0.0)
+			if (vTargetPos.IsNonZero())
 			{
 				if ((m_vRetreatDir ^ (vTargetPos - m_pAI->GetPosition()).Normal()) > 0.7f)
 					bGoodAngle = false;
