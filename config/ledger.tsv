@@ -4488,7 +4488,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x1012f6e0	src/SrcCore/GCore/DialogueEngine.cpp	?SerializeBinary@TDialogueEngine@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z	FUNCTION	MATCH	100.00	100.00	100.00	d4352ae96bc0ce84d3515395c32b94538905d23c	9087eac2a6d32a93
 0x10133230	src/SrcCore/GCore/DialogueEngine.cpp	??1TColorString@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	0a7fd3380cbcab03
 0x10133250	src/SrcCore/GCore/DialogueEngine.cpp	??1TFeedbackEntry@TFeedbackEngine@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	e23b291b6ea15699
-0x10133270	src/SrcCore/GCore/DialogueEngine.cpp	??KTVector@@QBE?AU0@M@Z	FUNCTION	MATCH	100.00	100.00	100.00	29e1a9ba9703fae994d6d1fd18a98a134fbbd1b6	e28242aaff357b48
+0x10133270	src/SrcCore/GCore/DialogueEngine.cpp	??KTVector@@QBE?AU0@M@Z	FUNCTION	MATCH	100.00	100.00	100.00	29e1a9ba9703fae994d6d1fd18a98a134fbbd1b6	96d1c716828607a8
 0x10133340	src/SrcCore/GCore/DialogueEngine.cpp	?Normal@TVector@@QBE?AU1@XZ	FUNCTION	MATCH	100.00	100.00	100.00	a6c05e83b8c3f17addb232713e5444aba56dceef	549d2b0cc1ce3e9f
 0x101333d0	src/SrcCore/GCore/DialogueEngine.cpp	??1TFileName@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	5d9dfaa2b46608c31310d2c8e700bf3d5a9a52f6	c8bd5d35ef2f033e
 0x101333e0	src/SrcCore/GCore/DialogueEngine.cpp	?Get_MeshName@TCharacterInformation@@QAEPADH_N@Z	FUNCTION	MATCH	100.00	100.00	100.00	f75b6fc009a4f7192febf3f4d2343d141d4b2e0e	031584b81af05a52
@@ -72265,7 +72265,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10fdccd0	src/Slayer/Engine/eGraphics/Helpers/RndFont.cpp	?Init@TRndFont@@SAXXZ	FUNCTION	MATCH	100.00	100.00	100.00	c1274c0e8b567fb06585205c7b65a1e6d0fd21be	a2d57282248c295c
 0x10fdcdc0	src/Slayer/Engine/eGraphics/Helpers/RndFont.cpp	?ShutDown@TRndFont@@SAXXZ	FUNCTION	MATCH	100.00	100.00	100.00	58b7c120fce10d135e206a1cf0033dab52d6f32b	383a65f372e6ffd0
 0x10fdce90	src/Slayer/Engine/eGraphics/Helpers/RndFont.cpp	??0TRndFont@@QAE@AAU?$TResource@UTRndTexture@@@@MMHHHH@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	979a887889306783
-0x10fdcf40	src/Slayer/Engine/eGraphics/Helpers/RndFont.cpp	??0TRndFont@@QAE@AAU?$TResource@UTRndTexture@@@@PBDM@Z	FUNCTION	PENDING	100.00	100.00	100.00	08b70359ac3edc82d4cdc0b9ff9e922b3032f62a	7728cb1d7b15870b
+0x10fdcf40	src/Slayer/Engine/eGraphics/Helpers/RndFont.cpp	??0TRndFont@@QAE@AAU?$TResource@UTRndTexture@@@@PBDM@Z	FUNCTION	MATCH	100.00	100.00	100.00	08b70359ac3edc82d4cdc0b9ff9e922b3032f62a	b3261fcf75592fef
 0x10fdd9e0	src/Slayer/Engine/eGraphics/Helpers/RndFont.cpp	?DestroyDefault@TRndFont@@SAXXZ	FUNCTION	MATCH	100.00	100.00	100.00	c1274c0e8b567fb06585205c7b65a1e6d0fd21be	bc9f9ddc641c6aa6
 0x10fdda50	src/Slayer/Engine/eGraphics/Helpers/RndFont.cpp	?CreateDefault@TRndFont@@SAPAU1@AAU?$TResource@UTRndTexture@@@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	c1274c0e8b567fb06585205c7b65a1e6d0fd21be	d5bda06a800d394c
 0x10fddae0	src/Slayer/Engine/eGraphics/Helpers/RndFont.cpp	?LoadSelectDefault@TRndFont@@SAXXZ	FUNCTION	MATCH	100.00	100.00	100.00	c1274c0e8b567fb06585205c7b65a1e6d0fd21be	75b17d7c5d6cd7d8
@@ -73181,7 +73181,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x11035f70	src/Slayer/Engine/eGraphics/Geometry/RndClothMesh.cpp	?AddExternalTaperedCapsule@TRndClothMesh@@QAEXABUTRndClothMeshExternalTaperedCapsule@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	09e50216851774dbc014a13ccb2b93bb22c07065	2b4cb0deb514c491
 0x11035fd0	src/Slayer/Engine/eGraphics/Geometry/RndClothMesh.cpp	?InterpolateExternalTaperedCapsuleConstraints@TRndClothMesh@@QAEXM@Z	FUNCTION	MATCH	100.00	100.00	100.00	09e50216851774dbc014a13ccb2b93bb22c07065	29139d00ec284414
 0x11036060	src/Slayer/Engine/eGraphics/Geometry/RndClothMesh.cpp	?UpdateInternalCollisionPrimitives@TRndClothMesh@@QAEXPBUTRndDynamicRenderable@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	4b8e62d1d423f0a0f594d46e02a010058ebb4816	a2b797e4314b6ead
-0x11036a80	src/Slayer/Engine/eGraphics/Geometry/RndClothMesh.cpp	?UpdateAttachmentPoints@TRndClothMesh@@QAEXPBUTRndDynamicRenderable@@I@Z	STUB	DIFF	45.05	45.05	45.05	cc1f7b6db669579893fc791ae4f7c100a3b45e1b	8c8ab7fb4844fbef
+0x11036a80	src/Slayer/Engine/eGraphics/Geometry/RndClothMesh.cpp	?UpdateAttachmentPoints@TRndClothMesh@@QAEXPBUTRndDynamicRenderable@@I@Z	STUB	DIFF	45.05	45.05	45.05	cc1f7b6db669579893fc791ae4f7c100a3b45e1b	b97d75521ecccfad
 0x11036c50	src/Slayer/Engine/eGraphics/Geometry/RndClothMesh.cpp	?IsAnAttachmentPoint@TRndClothMesh@@QBE_NI@Z	FUNCTION	MATCH	100.00	100.00	100.00	09e50216851774dbc014a13ccb2b93bb22c07065	12d138fe49fc2824
 0x11036cb0	src/Slayer/Engine/eGraphics/Geometry/RndClothMesh.cpp	?LerpFloat@TRndClothMesh@@QAEMMMM@Z	FUNCTION	MATCH	100.00	100.00	100.00	09e50216851774dbc014a13ccb2b93bb22c07065	fb890d5ecac937ff
 0x11036cf0	src/Slayer/Engine/eGraphics/Geometry/RndClothMesh.cpp	?HasChangedSuddenly@TRndClothMesh@@QAE_NXZ	FUNCTION	MATCH	100.00	100.00	100.00	7b449d97e594d994ca95a653296ddfb7ac847a45	c15c03bad6ac8115
@@ -73460,7 +73460,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x110505a0	src/Slayer/Engine/eGraphics/Geometry/RndMesh.cpp	??_ETRndMeshStatic@@WDE@AEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	c1274c0e8b567fb06585205c7b65a1e6d0fd21be	3a421a9b5703beed
 0x110505b0	src/Slayer/Engine/eGraphics/Geometry/RndMesh.cpp	??_ETRndMeshDynamic@@WEA@AEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	c1274c0e8b567fb06585205c7b65a1e6d0fd21be	960bfd043f2ad865
 0x110505c0	src/Slayer/Engine/eGraphics/Geometry/RndModel.cpp	??0TRndModel@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	717f574d8debb960907606e5c7f4ee888d83ec19	98426ce5a5ed2704
-0x110507d0	src/Slayer/Engine/eGraphics/Geometry/RndModel.cpp	??1TRndModel@@UAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	622aaf845d55e8bad39a0b6b0e4b53c063c5c970	fcfc010ee00c1b5c
+0x110507d0	src/Slayer/Engine/eGraphics/Geometry/RndModel.cpp	??1TRndModel@@UAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	622aaf845d55e8bad39a0b6b0e4b53c063c5c970	740558c664fcf188
 0x110515a0	src/Slayer/Engine/eGraphics/Geometry/RndModel.cpp	?CleanUpProceduralGeometryData@TRndModel@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	fee6cad1c865fa1f4a302a5a50ec566042df3750	da0ec498f1354038
 0x11051630	src/Slayer/Engine/eGraphics/Geometry/RndModel.cpp	?GetNumMeshes@TRndModel@@QBEGXZ	FUNCTION	MATCH	100.00	100.00	100.00	db70807a3f6435ae389c3de40485a3b4c7b3d670	51e62721a7b197be
 0x11051650	src/Slayer/Engine/eGraphics/Geometry/RndModel.cpp	?IsCurrentlyVisibleToCamera@TRndModel@@UBE_NXZ	FUNCTION	MATCH	100.00	100.00	100.00	f051ff4b79d072d67475365278c58855a3a6d8f5	a318d309c2fe1b5d
@@ -73487,12 +73487,12 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x11055d30	src/Slayer/Engine/eGraphics/Geometry/RndModel.cpp	?GetRenderableMeshes@TRndModel@@QBEXGAAU?$TArray@G@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	db70807a3f6435ae389c3de40485a3b4c7b3d670	b9c7368ad3bdf6cc
 0x11055da0	src/Slayer/Engine/eGraphics/Geometry/RndModel.cpp	?SetVisibilityForNormalCameras@TRndModel@@UAEX_N@Z	FUNCTION	MATCH	100.00	100.00	100.00	db70807a3f6435ae389c3de40485a3b4c7b3d670	3224b492a4136b36
 0x11055e10	src/Slayer/Engine/eGraphics/Geometry/RndModel.cpp	?SetVisibilityForReflectionCameras@TRndModel@@UAEX_N@Z	FUNCTION	MATCH	100.00	100.00	100.00	db70807a3f6435ae389c3de40485a3b4c7b3d670	98729e00f418f845
-0x11055e80	src/Slayer/Engine/eGraphics/Geometry/RndModel.cpp	?SkinPoint@TRndModel@@SAXPBUTRndBoneData@@PBIPBM1IPBUTVector@@PAU3@@Z	STUB	DIFF	85.92	85.92	85.92	3819be6e8cc1e5680178882882aea6c88a698098	c5c126da64027925
+0x11055e80	src/Slayer/Engine/eGraphics/Geometry/RndModel.cpp	?SkinPoint@TRndModel@@SAXPBUTRndBoneData@@PBIPBM1IPBUTVector@@PAU3@@Z	STUB	DIFF	85.92	85.92	85.92	3819be6e8cc1e5680178882882aea6c88a698098	83d621d419486d09
 0x11056080	src/Slayer/Engine/eGraphics/Geometry/RndModel.cpp	?SkinCapsules@TRndModel@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	622aaf845d55e8bad39a0b6b0e4b53c063c5c970	b3194e10684c706c
 0x11056340	src/Slayer/Engine/eGraphics/Geometry/RndModel.cpp	?RenderMeshLink@TRndModel@@QAEXGAAG@Z	FUNCTION	MATCH	100.00	100.00	100.00	db70807a3f6435ae389c3de40485a3b4c7b3d670	ee2098a26a95b4dd
 0x11056390	src/Slayer/Engine/eGraphics/Geometry/RndModel.cpp	?RenderMeshUnlink@TRndModel@@QAEXGAAG@Z	FUNCTION	MATCH	100.00	100.00	100.00	db70807a3f6435ae389c3de40485a3b4c7b3d670	1952d0fd25321285
 0x110563e0	src/Slayer/Engine/eGraphics/Geometry/RndModel.cpp	?RenderMeshUnlinkAll@TRndModel@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	db70807a3f6435ae389c3de40485a3b4c7b3d670	cf56bb85aa559ff0
-0x11056450	src/Slayer/Engine/eGraphics/Geometry/RndModel.cpp	?Update@TRndModel@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	fed353978965589dd1b9e07f5ad3e9e7c450bb05	d0bfacf7756219d4
+0x11056450	src/Slayer/Engine/eGraphics/Geometry/RndModel.cpp	?Update@TRndModel@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	fed353978965589dd1b9e07f5ad3e9e7c450bb05	7fa4b0b90f67f110
 0x110566f0	src/Slayer/Engine/eGraphics/Geometry/RndModel.cpp	?ClearPSDs@TRndModel@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	622aaf845d55e8bad39a0b6b0e4b53c063c5c970	70a8b78b14a43762
 0x110569a0	src/Slayer/Engine/eGraphics/Geometry/RndModel.cpp	?ProcessPSDs@TRndModel@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	f3f9d8740fcf9737071810484c506bb43862ccd4	fce87587c6f8485c
 0x11056d70	src/Slayer/Engine/eGraphics/Geometry/RndModel.cpp	?SetMaterialVisibility@TRndModel@@QAE_NABUTIDString@@_N@Z	FUNCTION	MATCH	100.00	100.00	100.00	db70807a3f6435ae389c3de40485a3b4c7b3d670	277f615e486d0d2d
@@ -73516,7 +73516,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x11059530	src/Slayer/Engine/eGraphics/Geometry/RndModel.cpp	?CopyAndMergeFlags@TRndRenderable@@QAEXPBU1@@Z	FUNCTION	MATCH	100.00	100.00	100.00	622aaf845d55e8bad39a0b6b0e4b53c063c5c970	999505cc2487daf5
 0x110595c0	src/Slayer/Engine/eGraphics/Geometry/RndModel.cpp	??0TRndCapsule@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	0928ecc2fff0a906
 0x11059790	src/Slayer/Engine/eGraphics/Geometry/RndModel.cpp	?CalcLODBit@@YAIMAAM@Z	FUNCTION	MATCH	100.00	100.00	100.00	db70807a3f6435ae389c3de40485a3b4c7b3d670	3a089b2b6f8f4bcb
-0x11059860	src/Slayer/Engine/eGraphics/Geometry/RndModel.cpp	?CalcLODScale@@YAMPAUTRndStaticRenderable@@ABUTMatrix4@@M@Z	STUB	DIFF	47.98	47.98	53.26	db70807a3f6435ae389c3de40485a3b4c7b3d670	f88d5832fc8799d6
+0x11059860	src/Slayer/Engine/eGraphics/Geometry/RndModel.cpp	?CalcLODScale@@YAMPAUTRndStaticRenderable@@ABUTMatrix4@@M@Z	FUNCTION	MATCH	100.00	100.00	100.00	fd0d46f71a0d5e5ba441bbfbd9929eb7ebc71078	661cfed7bb8d9953
 0x110599c0	src/Slayer/Engine/eGraphics/Geometry/RndModel.cpp	?Allocate@?$TResource@UTRndModel@@@@QAE_NPAUTRndModel@@W4RESOURCETYPE@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	07c701780dc6ac2b9674a7d41ab7e21f45b824ee	c8dfbc119432ca23
 0x11059b00	src/Slayer/Engine/eGraphics/Geometry/RndModel.cpp	?Contains@?$TArray@PAX@@QBE_NABQAX@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	b3b31e912fc37279
 0x11059b60	src/Slayer/Engine/eGraphics/Geometry/RndModel.cpp	??$array_pool_new@UTRndMeshStatic@@@@YAPAUTRndMeshStatic@@I@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	05c38158e2afbc9a
@@ -75992,7 +75992,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x11185c90	src/Slayer/Engine/eGraphics/Components/RndWeatherRainSplash.cpp	?GetRandomLifetime@TRndRainSplash@@ABEMXZ	FUNCTION	MATCH	100.00	100.00	100.00	90059a16f85b444d7a480f8286e64494815e2f22	f3d446fadd33fdff
 0x11185cc0	src/Slayer/Engine/eGraphics/Components/RndWeatherRainSplash.cpp	?AddRainSplashBiasModel@TRndRainSplash@@QAEXPAUTRndModel@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	9e432da76639c217006de66d8c53117bb7b11afe	b980ea0b6967d6d6
 0x11185d10	src/Slayer/Engine/eGraphics/Components/RndWeatherRainSplash.cpp	?RemoveRainSplashBiasModel@TRndRainSplash@@QAEXPAUTRndModel@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	9e432da76639c217006de66d8c53117bb7b11afe	64ad6a0372aae5a3
-0x11185d60	src/Slayer/Engine/eGraphics/Components/RndWeatherRainSplash.cpp	?GetModelBiasedSpawnPoint@TRndRainSplash@@AAE_NAAM0@Z	STUB	DIFF	10.66	10.66	10.66	749a10fb04b2f28e09ad07d492b64a047b001115	45c60da148525d08
+0x11185d60	src/Slayer/Engine/eGraphics/Components/RndWeatherRainSplash.cpp	?GetModelBiasedSpawnPoint@TRndRainSplash@@AAE_NAAM0@Z	FUNCTION	MATCH	100.00	100.00	100.00	fd0d46f71a0d5e5ba441bbfbd9929eb7ebc71078	c1118b4f07e6b548
 0x11186530	src/Slayer/Engine/eGraphics/Components/RndWeatherRainSplash.cpp	?Tick@TRndRainSplash@@QAE_NABUTMatrix4@@M@Z	FUNCTION	MATCH	100.00	100.00	100.00	53faa37b71dd29526acfb45cf9029b368ad4d8e1	7bb4aaa74eec21e5
 0x11186b90	src/Slayer/Engine/eGraphics/Components/RndWeatherRainSplash.cpp	?AddSplash@TRndRainSplash@@QAEXABUTVector@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	90059a16f85b444d7a480f8286e64494815e2f22	1c8c0af74ddebb1a
 0x11187470	src/Slayer/Engine/eGraphics/Components/RndWeatherRainSplash.cpp	??_GTSplashParticleSystem@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	ca082576b44bbb5c47a4074132a5afc25ca0f6bf	aff5a01243939c7a
