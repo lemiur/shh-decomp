@@ -108,7 +108,7 @@ void TCamComNavigationSHV::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: 
 
 
 
-void TCamComNavigationSHV::ModifyCameraData(TCamData& modified, TControlInput& input, bool firstTime) // STUB: SHH 0x10d2adf0 // MMax(distanceDelta, 0.0f) (strict form, retail writes the result straight back) gives retail's frame. Left: line 229 m_Pitch blend, where retail converts t, then loads -10.0 into a register and multiplies (right operand first, as in an inline's return value); every operand order of the expression compiles the same here.
+void TCamComNavigationSHV::ModifyCameraData(TCamData& modified, TControlInput& input, bool firstTime) // FUNCTION: SHH 0x10d2adf0
 {
 
 	float Elapsed = TGO::Time_GetModifiedElapsed();
@@ -226,7 +226,7 @@ void TCamComNavigationSHV::ModifyCameraData(TCamData& modified, TControlInput& i
 
 		float t = m_resetTimer / m_resetTime;
 		t = MClamp(t, 0.0f, 1.0f);
-		m_Pitch = -10.0 * t + (1.0 - t) * m_TargetPitch;
+		m_Pitch = TGO::Interpolate(m_TargetPitch, -10.0f, t);
 
 		m_resetTimer += modified.m_elapsed;
 		if (m_resetTimer >= m_resetTime)
@@ -328,11 +328,11 @@ void TCamComNavigationSHV::ModifyCameraData(TCamData& modified, TControlInput& i
 		TVector CollisionFocus(PlayerMatrix * TargetOffset);
 
 
-		m_CameraFocusWorking = Smooth(m_CameraFocusWorking, CollisionFocus, m_CameraFocusSmoothing, 0.1f, Elapsed);
+		m_CameraFocusWorking = Smooth(m_CameraFocusWorking, CollisionFocus, m_CameraFocusSmoothing, 0.05f, Elapsed);
 
 
 		TVector CollisionPos = CollisionFocus + (m_CameraPosition - m_CameraFocus) * m_CollisionInfo.t;
-		m_CameraPositionWorking = Smooth(m_CameraPositionWorking, CollisionPos, m_CameraPositionSmoothing, 0.1f, Elapsed);
+		m_CameraPositionWorking = Smooth(m_CameraPositionWorking, CollisionPos, m_CameraPositionSmoothing, 0.05f, Elapsed);
 	}
 
 
