@@ -5802,7 +5802,7 @@ void TResourceManager::WritePakFiles(const TFileName& mapName) // FUNCTION: SHH 
 
 
 
-// STUB: SHH 0x10f17c90 ?WritePakFile@TResourceManager@@QAEXAAU?$TArray@PAUTResource_Base@@@@PBDW4EPakFileType@@H@Z // Only ASSERTMSG lines 2915/2930/3057/3060/3061 differ. Retail needs 3039/3062/3304/3314/3315. Relayout blocked by markers from 3213, including DeleteDeferredAssets at 3314.
+// STUB: SHH 0x10f17c90 ?WritePakFile@TResourceManager@@QAEXAAU?$TArray@PAUTResource_Base@@@@PBDW4EPakFileType@@H@Z // Only five line pushes differ (2915/2930/3057/3060/3061 need 3039/3062/3304/3314/3315). Relayout needs the markers at 3213-3454 moved clear of WritePakFile, keeping HandlePakCreation at 3589.
 
 
 

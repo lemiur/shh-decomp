@@ -433,7 +433,7 @@ inline void TStringTable_Implementation::TNameTable::Append(TTextReader& r) // F
 
 
 
-inline const char* TStringTable_Implementation::TNameTable::operator[](const TIDString& key) const // STUB: SHH 0x10ef5120 // Frame 0x90/0x74. Lookup retains the same 28-byte _Lower_bound trial. Qualifying Begin/End and operator[] is neutral. Check the later inline site count after lower_bound.
+inline const char* TStringTable_Implementation::TNameTable::operator[](const TIDString& key) const // STUB: SHH 0x10ef5120 // Frame 0x90/0x74. Splitting the second End() into Begin()+Length() and changing TEntry initialization retain the 28-byte trial. Check VC8 _Lower_bound visibility at instantiation.
 {
 	const TEntry* i = std::lower_bound(m_Index.Begin(), m_Index.End(), TEntry(key));
 	if (m_Index.End() == i)

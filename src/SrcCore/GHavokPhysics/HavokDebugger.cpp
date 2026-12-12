@@ -936,4 +936,4 @@ template void hkArray<hkString>::swap(hkArray<hkString>&);
 // FUNCTION: SHH 0x10f8c460 ??1?$hkObjectArray@VhkString@@@@QAE@XZ
 // FUNCTION: SHH 0x10f8cb50 ?reserve@?$hkObjectArray@VhkString@@@@QAEXH@Z
 // FUNCTION: SHH 0x10f8d020 ?swap@?$hkObjectArray@VhkString@@@@QAEXAAV1@@Z
-// STUB: SHH 0x10f8c500 ?pushBack@?$hkObjectArray@VhkString@@@@QAEXABVhkString@@@Z // Frame 0x84/0x88. begin()+size adds a spill (233/227), named placement pointer keeps 0x84. Check the destruct helper in the declined reserve trial.
+// STUB: SHH 0x10f8c500 ?pushBack@?$hkObjectArray@VhkString@@@@QAEXABVhkString@@@Z // Frame 0x84/0x88. Destructor and hkString copy forms do not help. max2(n, 2 * m_array.getCapacity()) fixes pushBack but adds a spill at reserve+0x4a. Check the capacity argument in the nested hkArray trial.
