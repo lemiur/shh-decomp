@@ -58,7 +58,7 @@ void TAISensorPartnerPosition::InitSensor(EAISensorType eSensorType, TAI* pAI) /
 
 
 
-void TAISensorPartnerPosition::NotifyDatabaseRefreshed() // STUB: SHH 0x10dff2e0 // Second site only: its GetAsRef trial tries TArray::At (TErrorString temp, 4 bytes), the first site does not; retail tries it at neither (cause shared with 0x10dfd260).
+void TAISensorPartnerPosition::NotifyDatabaseRefreshed() // FUNCTION: SHH 0x10dff2e0
 {
 	Parent::NotifyDatabaseRefreshed();
 

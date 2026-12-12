@@ -76,7 +76,7 @@ bool TAIStateFeralStalk::Initialize(TAI* pAI) // FUNCTION: SHH 0x10df7640
 
 
 
-void TAIStateFeralStalk::RefreshCustomData() // STUB: SHH 0x10df7670 // The 4 bytes are TArray::At's temp inside the declined GetCustomField > GetAsRef trial (cause shared with 0x10dfd260).
+void TAIStateFeralStalk::RefreshCustomData() // FUNCTION: SHH 0x10df7670
 {
 	if (!m_pAI)
 		return;
