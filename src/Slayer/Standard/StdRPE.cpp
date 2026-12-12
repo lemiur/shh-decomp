@@ -29,7 +29,7 @@ static int L_CompareString(const TString* p1, const TString* p2) // FUNCTION: SH
 
 
 
-bool TResourcePack::Create(const TString& outputFile, TArray<TString>& dInputFile) // STUB: SHH 0x10c9f690 // Only +0x1b9/+0x35b push 68/91. X360 r +0x264/+0x520 confirms 65/86. Restore both asserts there when line moves are allowed.
+bool TResourcePack::Create(const TString& outputFile, TArray<TString>& dInputFile) // FUNCTION: SHH 0x10c9f690
 {
 	TIndexHeader header;
 	const int BOUNDARY_ALIGNMENT = 2048;
@@ -62,9 +62,6 @@ bool TResourcePack::Create(const TString& outputFile, TArray<TString>& dInputFil
 
 
 
-
-
-
 		ASSERTMSG(str.Length() < sizeof(entry.name), TString("Name '%s' too long for RPE file!", *str));
 		StrCpy(entry.name, *str);
 		entry.fileOffset = fileOffset;
@@ -74,8 +71,8 @@ bool TResourcePack::Create(const TString& outputFile, TArray<TString>& dInputFil
 		ftell(pFile);
 		fwrite(&entry, sizeof(entry), 1, pFile);
 	}
-	fwrite(&pBuffer, dataStart - indexEnd, 1, pFile); // R36: The original writes padding from the address of the pointer.
 
+	fwrite(&pBuffer, dataStart - indexEnd, 1, pFile); // R36: The original writes padding from the address of the pointer.
 	ftell(pFile);
 	unsigned char padBuffer[BOUNDARY_ALIGNMENT];
 	MemSet(padBuffer, 0, sizeof(padBuffer));
@@ -84,22 +81,25 @@ bool TResourcePack::Create(const TString& outputFile, TArray<TString>& dInputFil
 		int size;
 		void* pData;
 		if (!StdFile::ReadAll(*dInputFile[i], pData, size, 0))
-			Abort(TErrorString("Unable to open file '%s'", *dInputFile[i]));
-
-		// R36: Retail continues here if Abort returns.
+			Abort(TErrorString("Unable to open file '%s'", *dInputFile[i])); // R36: Retail continues here if Abort returns.
 		int debugPos = ftell(pFile);
 		ASSERT((debugPos & (BOUNDARY_ALIGNMENT - 1)) == 0);
 		fwrite(pData, size, 1, pFile);
+
 		fwrite(padBuffer, ((size + BOUNDARY_ALIGNMENT - 1) & ~(BOUNDARY_ALIGNMENT - 1)) - size, 1, pFile);
 		::operator delete(pData);
 
 
 
 	}
+
+
+
 	fclose(pFile);
 	// R36: Retail does not release pBuffer.
 	return true;
 }
+
 
 
 bool TResourcePack::ReadIndex(const TString& file, TArray<TResourcePack::TIndexEntry>& dRes) // FUNCTION: SHH 0x10ca0fe0

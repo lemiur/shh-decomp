@@ -10,7 +10,7 @@
 #include "../Standard/StdIDString.hpp"
 #include "../Standard/StdSimple.h"
 #include "../Standard/StdTextReader.h"
-#include <algorithm>
+#include "../Standard/StdAlg.h"
 namespace localization
 {
 struct TTextTable
@@ -433,9 +433,9 @@ inline void TStringTable_Implementation::TNameTable::Append(TTextReader& r) // F
 
 
 
-inline const char* TStringTable_Implementation::TNameTable::operator[](const TIDString& key) const // STUB: SHH 0x10ef5120 // X360 d +A8 calls _Lower_bound and +10C/+188/+1A8 call At. The extra 28 bytes precede the search result spill (-64 vs -48). Check the VC8 checked-iterator wrappers around _Lower_bound.
+inline const char* TStringTable_Implementation::TNameTable::operator[](const TIDString& key) const // FUNCTION: SHH 0x10ef5120
 {
-	const TEntry* i = std::lower_bound(m_Index.Begin(), m_Index.End(), TEntry(key));
+	const TEntry* i = Std::LowerBound(m_Index.Begin(), m_Index.End(), TEntry(key));
 	if (m_Index.End() == i)
 		return &m_Data[0];
 	if (i->key != key)
