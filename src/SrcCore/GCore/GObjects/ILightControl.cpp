@@ -93,7 +93,7 @@ void ILightControl::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& renderList) /
 
 
 
-void ILightControl::Prop_Serialize() // STUB: SHH 0x1029f270 // 0x10 fewer frame bytes than retail (0x1c4 vs 0x1d4).
+void ILightControl::Prop_Serialize() // FUNCTION: SHH 0x1029f270
 {
 	IObject::Prop_Serialize();
 

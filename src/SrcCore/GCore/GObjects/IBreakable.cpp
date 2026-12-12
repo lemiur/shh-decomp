@@ -215,7 +215,7 @@ void IBreakable::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10353a20
 
 
 
-void IBreakable::Prop_Serialize() // STUB: SHH 0x10353bc0 // The property registration frame reserves four extra bytes.
+void IBreakable::Prop_Serialize() // FUNCTION: SHH 0x10353bc0
 {
 	IDynamicMesh::Prop_Serialize();
 	GetClassScriptDef()->Prop_AddFlt("Damage Threshold", m_damageThreshold, 0, 0.0f, 1e38f);

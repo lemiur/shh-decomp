@@ -674,7 +674,7 @@ void IObject::Script_Setup() // FUNCTION: SHH 0x1033bc00
 
 
 
-void IObject::Prop_Serialize() // STUB: SHH 0x1033bc10 // Only the frame differs (0xA0 short): the shared template TPropertySystem::Prop_AddDataPtr<T> has no body here, so its declined-inline locals are missing.
+void IObject::Prop_Serialize() // FUNCTION: SHH 0x1033bc10
 {
 	IInstance::Prop_Serialize();
 

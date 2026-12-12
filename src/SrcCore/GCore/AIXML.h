@@ -130,7 +130,7 @@ struct TXMLCustomFieldContainer
 		{
 			for (unsigned int i = 0; i < dFields.Length(); ++i)
 			{
-				TXMLCustomField& field = dFields.At(i);
+				TXMLCustomField& field = dFields[i];
 				m_dCustomFields.Add(static_cast<unsigned int>(field.m_fieldName.ToUlong()), field);
 			}
 		}
@@ -916,7 +916,7 @@ struct TAIXMLSensor : public TXMLCustomFieldContainer
 	}
 
 
-	void XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x106667b0 // The formatter element call leaves a different inline frame and temporary.
+	void XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x106667b0
 	{
 		TXMLCustomFieldContainer::XML_Serialize(f);
 		f.XML_Attr("Type", sensorType);

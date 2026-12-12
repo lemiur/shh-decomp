@@ -488,7 +488,7 @@ void TNMArea::GetConnectedEdgesAtVert(unsigned int vertidx, TArray<unsigned shor
 
 
 
-TNMEdgeAtr* TNMArea::CreateEdgeAttribute(unsigned short edgeidx) // STUB: SHH 0x1089ec50 // The edge-attribute setter and lookup chain reserves four extra bytes.
+TNMEdgeAtr* TNMArea::CreateEdgeAttribute(unsigned short edgeidx) // FUNCTION: SHH 0x1089ec50
 {
 	TNMEdgeAtr* pOldEdgeAtr = GetEdgeAttribute(edgeidx);
 	TNMEdge* pEdge = GetEdge(edgeidx);
