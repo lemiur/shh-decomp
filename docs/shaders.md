@@ -29,12 +29,11 @@ comments. `shaderpak extract` writes every shader's disassembly with its constan
    `build\shaders\` (game data: it stays in the ignored `build\`).
 3. Write `shaders\<file>.hlsl`, named as the pak names the file, and mark each entry point it reproduces.
 4. `build\tools\shaderpak.exe match` compiles and compares every marked entry point; name files to check only
-   those. `--summary` prints only what needs attention (a claimed shader that does not match, a parked one that
-   now does). `--diff <text>` prints the disassembly of the first marked shader whose name contains the text, the
-   pak's lines marked `-` and ours `+`; with `--low`, our low-quality build against `SHADERSL.PAK`'s. `--out <dir>`
-   writes every shader it compiled, to compare in bulk. Exit status 1 when a claimed shader does not match
-   `SHADERS.PAK`. Neither the exit status nor `--summary` checks the low build, so compare the two counts on
-   the `claimed` line: they must be equal.
+   those. `--summary` prints only what needs attention (a claimed shader that does not match both paks, a parked
+   one that now matches `SHADERS.PAK`). `--diff <text>` prints the disassembly of the first marked shader whose
+   name contains the text, the pak's lines marked `-` and ours `+`; with `--low`, our low-quality build against
+   `SHADERSL.PAK`'s. `--out <dir>` writes every shader it compiled, to compare in bulk. Exit status 1 when a
+   claimed shader does not match both paks; `--summary` lists one whose low build alone differs, with `low DIFF`.
 
 A marker sits on the entry point's line, or on the line that expands it:
 

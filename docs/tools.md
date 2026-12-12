@@ -466,11 +466,12 @@ on). A game folder argument stands for the `SHADERS*.PAK` files under it.
 - `match`: compiles each entry point that the HLSL under `shaders\` marks (`// SHADER:`, or `// SHADER-STUB:` for
   a parked one) with the compiler of `config/shaders.tsv`, and compares it with both paks under `game_dir`. One
   line per shader (`MATCH`, `DIFF` with the first differing byte, `MISSING`, `ERROR`), then the totals.
-  `--summary` prints only a claimed shader that does not match and a parked one that does; `--diff <text>`
-  prints the two disassemblies of the first marked shader whose name contains the text (with `--low`, our
-  low-quality build against `SHADERSL.PAK`'s); `--out <dir>` writes every shader it compiled as
-  `<dir>\<name>.pso` or `.vso`, the low-quality build under `<dir>\low`. Files named on the command line
-  replace the whole tree. Exit status 1 when a claimed shader does not match.
+  `--summary` prints only a claimed shader that does not match both paks and a parked one that matches
+  `SHADERS.PAK`; `--diff <text>` prints the two disassemblies of the first marked shader whose name contains the
+  text (with `--low`, our low-quality build against `SHADERSL.PAK`'s); `--out <dir>` writes every shader it
+  compiled as `<dir>\<name>.pso` or `.vso`, the low-quality build under `<dir>\low`. Files named on the command
+  line replace the whole tree. Exit status 1 when a claimed shader does not match both paks (`SHADERSL.PAK` only
+  when `config/shaders.tsv` names its `low_defines`).
 
 The disassembler is `D3DDisassemble` from `d3dcompiler_47.dll` (Windows 10 and later), loaded at run time. It
 reads shader model 3.0 and prints each shader's constant table (parameter names, types and registers). No other

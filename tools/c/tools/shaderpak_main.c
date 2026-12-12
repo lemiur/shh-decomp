@@ -15,7 +15,8 @@
 //       compiled as <dir>\<name>.pso or .vso (the low-quality build as <dir>\low\<name>.pso)
 // A game folder stands for the SHADERS*.PAK files under it. --match keeps the shaders whose name contains the text
 // (case ignored). Exit status: 0, 1 when a shader is malformed or did not disassemble (match: when a claimed shader
-// does not match the pak), 2 on a usage or input error.
+// does not match both paks; the low-quality one only when the contract names its defines), 2 on a usage or input
+// error.
 //
 // The format is the one TRndShaderPak::Open reads: a 16-byte header {"PAK_", version 1, entry count, 0}, then one
 // 76-byte entry per shader {name[64], file position, size, type: 0 pixel, 1 vertex}, then the shaders. The name is
@@ -604,11 +605,14 @@ static int cmd_match(int argc, char **argv)
         const char *status = compare_entry(&high, m->pak_name, &ours, &detail);
         const char *low_status = low_ok ? compare_entry(&low, m->pak_name, &ours_low, &low_detail) : "ERROR";
         bool match = !strcmp(status, "MATCH");
+        bool low_match = !strcmp(low_status, "MATCH");
         if (m->stub && match) stubs_ok++;
         if (!m->stub && match) claimed_ok++;
-        if (!m->stub && !strcmp(low_status, "MATCH")) claimed_low_ok++;
-        // --summary: what needs attention, a claimed shader that does not match or a parked one that now does.
-        if (!summary || match == m->stub)
+        if (!m->stub && low_match) claimed_low_ok++;
+        // --summary: what needs attention, a claimed shader that does not match both paks (the low one only when
+        // the contract knows the low-quality defines) or a parked one that now matches SHADERS.PAK.
+        bool claimed_ok_here = match && (low_match || !low_defines);
+        if (!summary || (m->stub ? match : !claimed_ok_here))
             printf("%-7s %-5s %s (%s; low %s)%s%s\n", status, m->stub ? "stub" : "", m->pak_name, detail, low_status,
                    m->stub && *m->reason ? " " : "", m->stub ? m->reason : "");
         if (diff && !diffed && contains_ci(m->pak_name, diff)) {
@@ -628,7 +632,7 @@ static int cmd_match(int argc, char **argv)
            low_defines ? "" : " (low_defines unknown: built like the first)", stubs, stubs_ok);
     printf("%s: %zu of %zu shaders matched (%.1f%%)\n", path_basename(high.path), claimed_ok, high.entries.len,
            100.0 * (double)claimed_ok / (double)high.entries.len);
-    return claimed_ok == claimed ? 0 : 1;
+    return claimed_ok == claimed && (!low_defines || claimed_low_ok == claimed) ? 0 : 1;
 }
 
 static void usage(void)
