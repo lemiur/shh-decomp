@@ -660,7 +660,7 @@ bool physics::TBoundShapeManager::GroupIDExists(unsigned int groupID) // FUNCTIO
 
 }
 
-void physics::TBoundShapeManager::CalculateGroupBound(unsigned int groupID, TBoundBox& bbox) const // STUB: SHH 0x10f704c0 // Retail expands both ToSlayerVector sites with their hkVector4::operator=, mul4 and CastVector declined; ours declines both. The nested operator= decline needs about 12 more IL units in operator=, 4 more first-level sites after the conversions, or much more IL charged before them (the declined TBoundTransform getters +24 statements each); no evidenced form found.
+void physics::TBoundShapeManager::CalculateGroupBound(unsigned int groupID, TBoundBox& bbox) const // FUNCTION: SHH 0x10f704c0
 {
 	ASSERT(m_pListShape);
 	bbox.Reset();
@@ -931,7 +931,7 @@ void physics::TCharacterProxy::UpdateProps(const physics::TCharacterProxyProps& 
 
 
 
-void physics::TCharacterProxy::PreStep(float elapsed) // STUB: SHH 0x10f71a40 // The pre-step vector conversions, singleton and collector call boundaries differ.
+void physics::TCharacterProxy::PreStep(float elapsed) // FUNCTION: SHH 0x10f71a40
 {
 	if (!IsEnabled())
 	{
@@ -967,9 +967,9 @@ void physics::TCharacterProxy::PreStep(float elapsed) // STUB: SHH 0x10f71a40 //
 	desiredVelocity += (PostVelocityDelta + additionalLinearDelta) * OneOverElapsed;
 
 	float gravityScale = m_owner->m_scaleGravity;
-	hkpWorld* pHavokWorld = TPhysicsManager::Instance()->GetWorld()->GetHavokWorld();
-	hkVector4 gravity;
-	gravity = pHavokWorld->getGravity();
+	hkpWorld* pHavokWorld = Instance()->GetWorld()->GetHavokWorld();
+
+	hkVector4 gravity = pHavokWorld->getGravity();
 
 	if ((m_owner->m_enableGravity || (pCharacterOwner && pCharacterOwner->pScriptData->m_grappleManager->IsDriver())) && !m_bSupported)
 	{
@@ -977,7 +977,7 @@ void physics::TCharacterProxy::PreStep(float elapsed) // STUB: SHH 0x10f71a40 //
 		TVector g = ToSlayerVector(gravity);
 
 		// R36: The original computes the vertical velocity twice.
-		float DotResult = (m_owner->GetVelocity() + additionalVelocity) ^ TVector::UNITY;
+		float DotResult = TVector::UNITY ^ (m_owner->GetVelocity() + additionalVelocity);
 		desiredVelocity += TVector::UNITY * (TVector::UNITY ^ (m_owner->GetVelocity() + additionalVelocity));
 		desiredVelocity += g * elapsed;
 	}
@@ -996,7 +996,7 @@ void physics::TCharacterProxy::PreStep(float elapsed) // STUB: SHH 0x10f71a40 //
 	m_proxy->integrateWithCollectors(si, gravity, castCollector, startCollector);
 }
 
-void physics::TCharacterProxy::PostStep(float elapsed) // STUB: SHH 0x10f726c0 // Retail calls the post-physics event array constructor out of line. (TEventParams_PostPhysics's implicit TArray<IInstancePtr<IObject>> constructor; ours expands it; opening the X360 block at Mtx_SetWorldNoInterp changes nothing)
+void physics::TCharacterProxy::PostStep(float elapsed) // FUNCTION: SHH 0x10f726c0
 {
 	if (!IsEnabled())
 		return;
@@ -1365,7 +1365,7 @@ template void hkArray<hkpShape*>::releaseMemory();
 // FUNCTION: SHH 0x10f77fa0 ?releaseMemory@?$hkArray@UhkpRootCdPoint@@@@IAEXXZ
 template void hkArray<hkpRootCdPoint>::releaseMemory();
 
-// STUB: SHH 0x10f76fd0 ?Instance@TPhysicsManager@physics@@SAPAU12@XZ // The character physics unit needs the PreStep call that emits the inline singleton.
+// FUNCTION: SHH 0x10f76fd0 ?Instance@TPhysicsManager@physics@@SAPAU12@XZ
 // FUNCTION: SHH 0x10f77780 ??$InstantiateHavokClass@VhkpTransformShape@@PAVhkpShape@@VhkTransform@@@factory@physics@@YAPAVhkpTransformShape@@AAPAVhkpShape@@AAVhkTransform@@@Z
 // FUNCTION: SHH 0x10f77840 ??3hkpTransformShape@@SAXPAX@Z
 // FUNCTION: SHH 0x10f77920 ??$InstantiateHavokClass@VhkpListShape@@PAPAVhkpShape@@H@factory@physics@@YAPAVhkpListShape@@AAPAPAVhkpShape@@AAH@Z

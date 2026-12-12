@@ -4,7 +4,7 @@
 #include <HavokAnimationAPI.h>
 #include "HavokRigidBodyApi.h"
 using namespace HavokAnimationAPI;
-struct hkQuadReal { float f[4]; }; extern const hkQuadReal hkQuadRealMinusHalf;
+
 class hkaLookAtIkSolver : public hkReferencedObject {
 public:
 	struct Setup {
@@ -74,21 +74,21 @@ void THavokIKLookAt::Update(float Elapsed) // FUNCTION: SHH 0x10f904a0
 
 // FUNCTION: SHH 0x10f90590 // Compiler-generated deleting destructor.
 
-void hkVector4::setAdd4(const hkVector4& a, const hkVector4& b) // FUNCTION: SHH 0x10f90720
-{
-	m_quad.m128_f32[0] = a.m_quad.m128_f32[0] + b.m_quad.m128_f32[0];
-	m_quad.m128_f32[1] = a.m_quad.m128_f32[1] + b.m_quad.m128_f32[1];
-	m_quad.m128_f32[2] = a.m_quad.m128_f32[2] + b.m_quad.m128_f32[2];
-	m_quad.m128_f32[3] = a.m_quad.m128_f32[3] + b.m_quad.m128_f32[3];
-}
+// FUNCTION: SHH 0x10f90720 ?setAdd4@hkVector4@@QAEXABV1@0@Z
 
-void hkVector4::setMul4(const hkVector4& a, const hkVector4& b) // FUNCTION: SHH 0x10f907d0
-{
-	m_quad.m128_f32[0] = a.m_quad.m128_f32[0] * b.m_quad.m128_f32[0];
-	m_quad.m128_f32[1] = a.m_quad.m128_f32[1] * b.m_quad.m128_f32[1];
-	m_quad.m128_f32[2] = a.m_quad.m128_f32[2] * b.m_quad.m128_f32[2];
-	m_quad.m128_f32[3] = a.m_quad.m128_f32[3] * b.m_quad.m128_f32[3];
-}
+
+
+
+
+
+
+// FUNCTION: SHH 0x10f907d0 ?setMul4@hkVector4@@QAEXABV1@0@Z
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x10f90880 ?addMul4@hkVector4@@QAEXMABV1@@Z
 
@@ -99,47 +99,47 @@ void hkVector4::setMul4(const hkVector4& a, const hkVector4& b) // FUNCTION: SHH
 
 
 
-void hkVector4::addMul4(const hkVector4& a, const hkVector4& b) // FUNCTION: SHH 0x10f90970
-{
-	m_quad.m128_f32[0] += a.m_quad.m128_f32[0] * b.m_quad.m128_f32[0];
-	m_quad.m128_f32[1] += a.m_quad.m128_f32[1] * b.m_quad.m128_f32[1];
-	m_quad.m128_f32[2] += a.m_quad.m128_f32[2] * b.m_quad.m128_f32[2];
-	m_quad.m128_f32[3] += a.m_quad.m128_f32[3] * b.m_quad.m128_f32[3];
-}
+// FUNCTION: SHH 0x10f90970 ?addMul4@hkVector4@@QAEXABV1@0@Z
 
-float hkVector4::dot3(const hkVector4& a) const // FUNCTION: SHH 0x10f90ce0
-{
-	return m_quad.m128_f32[0] * a.m_quad.m128_f32[0]
-		+ m_quad.m128_f32[1] * a.m_quad.m128_f32[1]
-		+ m_quad.m128_f32[2] * a.m_quad.m128_f32[2];
-}
 
-void hkVector4::setRotatedDir(const hkQuaternion& quat, const hkVector4& direction) // FUNCTION: SHH 0x10f905d0
-{
-	hkVector4 half;
-	*reinterpret_cast<hkQuadReal*>(&half) = hkQuadRealMinusHalf;
-	float r = quat.getReal();
-	hkVector4 qreal;
-	qreal.set(r, r, r, r);
-	hkVector4 q2minus1;
-	q2minus1.setAddMul4(half, qreal, qreal);
-	hkVector4 ret;
-	ret.setMul4(direction, q2minus1);
-	const float imagDotDir = quat.m_vec.dot3(direction);
-	ret.addMul4(imagDotDir, quat.m_vec);
-	hkVector4 imagCrossDir;
-	imagCrossDir.setCross(quat.m_vec, direction);
-	ret.addMul4(imagCrossDir, qreal);
-	setAdd4(ret, ret);
-}
 
-void hkVector4::setAddMul4(const hkVector4& a, const hkVector4& b, const hkVector4& c) // FUNCTION: SHH 0x10f90a60
-{
-	m_quad.m128_f32[0] = a.m_quad.m128_f32[0] + b.m_quad.m128_f32[0] * c.m_quad.m128_f32[0];
-	m_quad.m128_f32[1] = a.m_quad.m128_f32[1] + b.m_quad.m128_f32[1] * c.m_quad.m128_f32[1];
-	m_quad.m128_f32[2] = a.m_quad.m128_f32[2] + b.m_quad.m128_f32[2] * c.m_quad.m128_f32[2];
-	m_quad.m128_f32[3] = a.m_quad.m128_f32[3] + b.m_quad.m128_f32[3] * c.m_quad.m128_f32[3];
-}
+
+
+
+
+// FUNCTION: SHH 0x10f90ce0 ?dot3@hkVector4@@QBEMABV1@@Z
+
+
+
+
+
+
+// FUNCTION: SHH 0x10f905d0 ?setRotatedDir@hkVector4@@QAEXABVhkQuaternion@@ABV1@@Z
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// FUNCTION: SHH 0x10f90a60 ?setAddMul4@hkVector4@@QAEXABV1@00@Z
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x10f90b50 ?setCross@hkVector4@@QAEXABV1@0@Z
 

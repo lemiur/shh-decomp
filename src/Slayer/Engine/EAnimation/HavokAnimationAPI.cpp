@@ -1279,7 +1279,7 @@ void TAnimationAPI::Skel_SetBoneTransformInModelSpace(void* inst, int index, con
 	hInst->GetCurrentPose()->setBoneModelSpace(index, transform, propagate ? hkaPose::PROPAGATE : hkaPose::DONT_PROPAGATE);
 }
 
-void TAnimationAPI::Skel_CopyBoneLocalSpaceTransform(void* hAnimSrc, int boneIndexSrc, void* hAnimDst, int boneIndexDst) // STUB: SHH 0x10fbe510 // The inlined local-pose setter caches its pose pointer in a different slot.
+void TAnimationAPI::Skel_CopyBoneLocalSpaceTransform(void* hAnimSrc, int boneIndexSrc, void* hAnimDst, int boneIndexDst) // STUB: SHH 0x10fbe510 // Since the SDK x, y, z, w hkVector4 forms the declined getBoneLocalSpace trial reserves 16 bytes more than retail (frame 0x90 vs 0x80; pose pointer at -0x68 vs -0x58); +1 IL unit in any single hkVector4, hkQuaternion or hkQsTransform inline, X360 names (tm) and caller statements after the site leave it.
 {
 	THavokSkeletonInst* srcInst = static_cast<THavokSkeletonInst*>(hAnimSrc);
 	THavokSkeletonInst* dstInst = static_cast<THavokSkeletonInst*>(hAnimDst);
@@ -2547,12 +2547,12 @@ void HavokAnimationAPI::THavokSkeletonInst::GetOriginDeltaTMInModelSpace(float d
 	HavokMatrixToSlayer(matrix, deltaTM);
 }
 
-const hkQsTransform& HavokAnimationAPI::THavokSkeletonInst::GetBonePoseLocalSpace(int boneIndex) const // STUB: SHH 0x10fc6870 // The declined getBoneLocalSpace call reserves eight fewer bytes.
+const hkQsTransform& HavokAnimationAPI::THavokSkeletonInst::GetBonePoseLocalSpace(int boneIndex) const // FUNCTION: SHH 0x10fc6870
 {
 	return m_pHKPose->getBoneLocalSpace(boneIndex);
 }
 
-void HavokAnimationAPI::THavokSkeletonInst::SetBonePoseLocalSpace(int boneIndex, const hkQsTransform& transform) // STUB: SHH 0x10fc6930 // The inlined local-pose setter reserves eight fewer bytes.
+void HavokAnimationAPI::THavokSkeletonInst::SetBonePoseLocalSpace(int boneIndex, const hkQsTransform& transform) // FUNCTION: SHH 0x10fc6930
 {
 	m_pHKPose->setBoneLocalSpace(boneIndex, transform);
 }
@@ -3501,7 +3501,7 @@ void HavokAnimationAPI::THavokSkeletonInst::UpdateTrackMask(void* hTrackMask, in
 
 
 
-void HavokAnimationAPI::THavokSkeletonInst::SetBonePoseModelSpace(int boneIndex, const hkQsTransform& transform, int propagateOrNot) // STUB: SHH 0x10fc6990 // The declined model-pose setter reserves 24 fewer bytes.
+void HavokAnimationAPI::THavokSkeletonInst::SetBonePoseModelSpace(int boneIndex, const hkQsTransform& transform, int propagateOrNot) // FUNCTION: SHH 0x10fc6990
 {
 	m_pHKPose->setBoneModelSpace(boneIndex, transform, static_cast<hkaPose::PropagateOrNot>(propagateOrNot));
 }
@@ -3526,33 +3526,27 @@ void HavokAnimationAPI::THavokSkeletonInst::BubbleUpSortTrackMask(THavokTrackMas
 	}
 }
 
-void hkVector4::setMul4(float r, const hkVector4& a) // FUNCTION: SHH 0x10fc9c90
-{
-	const float s = r;
-	m_quad.m128_f32[0] = s * a.m_quad.m128_f32[0];
-	m_quad.m128_f32[1] = s * a.m_quad.m128_f32[1];
-	m_quad.m128_f32[2] = s * a.m_quad.m128_f32[2];
-	m_quad.m128_f32[3] = s * a.m_quad.m128_f32[3];
-}
+// FUNCTION: SHH 0x10fc9c90 ?setMul4@hkVector4@@QAEXMABV1@@Z
 
-void hkVector4::setInterpolate4(const hkVector4& a, const hkVector4& b, float t) // FUNCTION: SHH 0x10fc9d40
-{
-	const float weightT = t;
-	const float sWeight = static_cast<float>(1.0 - weightT);
-	hkVector4& self = *this;
-	self(0) = sWeight * a(0) + weightT * b(0);
-	self(1) = sWeight * a(1) + weightT * b(1);
-	self(2) = sWeight * a(2) + weightT * b(2);
-	self(3) = sWeight * a(3) + weightT * b(3);
-}
 
-float hkVector4::dot4(const hkVector4& a) const // FUNCTION: SHH 0x10fc9ef0
-{
-	return m_quad.m128_f32[0] * a.m_quad.m128_f32[0]
-		+ m_quad.m128_f32[1] * a.m_quad.m128_f32[1]
-		+ m_quad.m128_f32[2] * a.m_quad.m128_f32[2]
-		+ m_quad.m128_f32[3] * a.m_quad.m128_f32[3];
-}
+
+
+
+
+
+
+// FUNCTION: SHH 0x10fc9d40 ?setInterpolate4@hkVector4@@QAEXABV1@0M@Z
+
+
+
+
+
+
+
+
+
+
+// FUNCTION: SHH 0x10fc9ef0 ?dot4@hkVector4@@QBEMABV1@@Z
 
 
 
@@ -3566,7 +3560,13 @@ float hkVector4::dot4(const hkVector4& a) const // FUNCTION: SHH 0x10fc9ef0
 
 
 
-void hkaPose::makeFirstChildrenModelSpace(int boneIdx) const // FUNCTION: SHH 0x10fca4b0
+
+
+
+
+
+
+inline void hkaPose::makeFirstChildrenModelSpace(int boneIdx) const // FUNCTION: SHH 0x10fca4b0
 {
 	const int numBones = m_skeleton->m_numBones;
 	for (int childIdx = boneIdx + 1; childIdx < numBones; ++childIdx)
@@ -3601,7 +3601,7 @@ int TAnimationAPI::Anim_GetCameraDataIndex(TResource<HavokAnimationAPI::THavokAn
 }
 
 // FUNCTION: SHH 0x10fca320 ??1hkaPose@@QAE@XZ
-inline void hkaPose::setBoneModelSpace(int boneIdx, const hkQsTransform& transform, PropagateOrNot propagateOrNot) { if (propagateOrNot == DONT_PROPAGATE) makeFirstChildrenModelSpace(boneIdx); else makeAllChildrenLocalSpace(boneIdx); m_modelPose[boneIdx] = transform; m_boneFlags[boneIdx] = F_BONE_LOCAL_DIRTY; m_localInSync = false; } // STUB: SHH 0x10fca430 // The child propagation and transform assignment helpers reserve 24 fewer bytes.
+inline void hkaPose::setBoneModelSpace(int boneIdx, const hkQsTransform& transform, PropagateOrNot propagateOrNot) { if (propagateOrNot == DONT_PROPAGATE) makeFirstChildrenModelSpace(boneIdx); else makeAllChildrenLocalSpace(boneIdx); m_modelPose[boneIdx] = transform; m_boneFlags[boneIdx] = F_BONE_LOCAL_DIRTY; m_localInSync = false; } // FUNCTION: SHH 0x10fca430
 // FUNCTION: SHH 0x10fc99e0 ?setZero@hkQsTransform@@QAEXXZ // FUNCTION: SHH 0x10fc9b00 ?setInterpolate4@hkQsTransform@@QAEXABV1@0M@Z // FUNCTION: SHH 0x10fc9f50 ?blendAddMul@hkQsTransform@@QAEXABV1@M@Z // FUNCTION: SHH 0x10fcafb0 ??4?$hkArray@VhkQsTransform@@@@QAEAAV0@ABV0@@Z // FUNCTION: SHH 0x10fccbf0 ??_GhkaPose@@QAEPAXI@Z
 
 // FUNCTION: SHH 0x10fca5c0 ??1hkaDefaultChunkCacheCinfo@@QAE@XZ
@@ -3798,10 +3798,10 @@ void TAnimationAPI::Skel_GetOriginTransformForAnimInModelSpace(TResource<HavokAn
 		poseOut.setSizeUnchecked(animHandle->GetHKAnimation(0)->m_numberOfTracks);
 		animHandle->GetHKAnimation(0)->sampleTracks(time, poseOut.begin(), NULL);
 
-		hkVector4 rot;
-		rot = poseOut[0].getRotation().m_vec;
-		rot.mul4(rot.lengthInverse4());
-		poseOut[0].setRotation(rot);
+		hkQuaternion q = poseOut[0].getRotation();
+		q.normalize();
+		poseOut[0].setRotation(q);
+
 
 		TMatrix4 originTM;
 		float matrix[16];
