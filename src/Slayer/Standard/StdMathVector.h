@@ -232,15 +232,13 @@ inline float TVector::Normalize() // FUNCTION: SHH 0x1007b5c0
 {
 	float length = x * x + y * y + z * z;
 	if (length == 0.0f)
-	{
 		return 0.0f;
-	}
 	length = sqrtf(length);
-	float inverseLength = 1.0f / length;
+	float inverseLength = (1.0f / length);
 	x *= inverseLength;
 	y *= inverseLength;
 	z *= inverseLength;
-	return length;
+	return (length);
 }
 
 inline TVector& TVector::operator+=(const TVector& pSrc) // FUNCTION: SHH 0x100928a0
