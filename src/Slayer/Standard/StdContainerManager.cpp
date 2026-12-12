@@ -77,16 +77,21 @@ TStdContainerManager::~TStdContainerManager() // FUNCTION: SHH 0x100a5be0
 	delete m_pCritSec;
 }
 
-void TStdContainerManager::OnHeapSwitch() // STUB: SHH 0x100a5ca0 // Retail declines the iterator(THashInternal*) constructor inside begin()/end() (inline budget) where this build expands it.
+void TStdContainerManager::OnHeapSwitch() // FUNCTION: SHH 0x100a5ca0
 {
+
 	m_bListDirty = false;
+
+
+
+
 	int nCount = 0;
 	THashInternal<TStdContainerManaged*>::iterator it = m_dRegisteredItems.begin();
 	while (it != m_dRegisteredItems.end())
 	{
-		if (it.pNode && it.second())
+		if (it.pNode && it.pNode->object)
 		{
-			TStdContainerManaged* pContainer = it.second();
+			TStdContainerManaged* pContainer = it.pNode->object;
 			if (pContainer->m_eManagedFlags & TStdContainerManaged::MANAGED_ResetCallbackIssued)
 			{
 				++it;
@@ -96,6 +101,7 @@ void TStdContainerManager::OnHeapSwitch() // STUB: SHH 0x100a5ca0 // Retail decl
 
 			pContainer->OnHeapSwitch();
 			pContainer->m_eManagedFlags |= TStdContainerManaged::MANAGED_ResetCallbackIssued;
+
 			if (m_bListDirty)
 			{
 				it = m_dRegisteredItems.begin();
@@ -110,40 +116,37 @@ void TStdContainerManager::OnHeapSwitch() // STUB: SHH 0x100a5ca0 // Retail decl
 		++nCount;
 	}
 
-	for (it = m_dRegisteredItems.begin(); it != m_dRegisteredItems.end(); ++it)
+
+
+	it = m_dRegisteredItems.begin();
+	while (it != m_dRegisteredItems.end())
 	{
-		if (it.pNode && it.second())
-			it.second()->m_eManagedFlags &= ~TStdContainerManaged::MANAGED_ResetCallbackIssued;
+		if (it.pNode && it.pNode->object)
+		{
+			it.pNode->object->m_eManagedFlags &= ~TStdContainerManaged::MANAGED_ResetCallbackIssued;
+		}
+		++it;
 	}
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
 }
 
-void TStdContainerManager::OnHeapReset() // STUB: SHH 0x100a5ea0 // Retail declines the iterator(THashInternal*) constructor inside begin()/end() (inline budget) where this build expands it.
+void TStdContainerManager::OnHeapReset() // STUB: SHH 0x100a5ea0 // every instruction equal except the first loop's end(): retail declines its iterator(THashInternal*) constructor, ours expands it (frame 0xe0 vs 0xec); caller-side != NULL / != false / != 0 and header forms do not move it
 {
+
 	m_bListDirty = false;
+
+
+
 	int nCount = 0;
 	int nVisited = 0;
-	THashInternal<TStdContainerManaged*>::iterator it(&m_dRegisteredItems, 0, -1);
-	it++;
+	THashInternal<TStdContainerManaged*>::iterator it = m_dRegisteredItems.begin();
 	while (it != m_dRegisteredItems.end())
 	{
-		if (it.pNode && it.second())
+		if (it.pNode && it.pNode->object)
 		{
-			TStdContainerManaged* pContainer = it.second();
+			TStdContainerManaged* pContainer = it.pNode->object;
 			if (pContainer->m_eManagedFlags & TStdContainerManaged::MANAGED_ResetCallbackIssued)
 			{
 				++it;
@@ -154,6 +157,7 @@ void TStdContainerManager::OnHeapReset() // STUB: SHH 0x100a5ea0 // Retail decli
 
 			pContainer->OnHeapReset();
 			pContainer->m_eManagedFlags |= TStdContainerManaged::MANAGED_ResetCallbackIssued;
+
 			if (m_bListDirty)
 			{
 				it = m_dRegisteredItems.begin();
@@ -169,37 +173,40 @@ void TStdContainerManager::OnHeapReset() // STUB: SHH 0x100a5ea0 // Retail decli
 		++nVisited;
 	}
 
-	for (it = m_dRegisteredItems.begin(); it != m_dRegisteredItems.end(); ++it)
+
+
+	it = m_dRegisteredItems.begin();
+	while (it != m_dRegisteredItems.end())
 	{
-		if (it.pNode && it.second())
-			it.second()->m_eManagedFlags &= ~TStdContainerManaged::MANAGED_ResetCallbackIssued;
+		if (it.pNode && it.pNode->object)
+		{
+			it.pNode->object->m_eManagedFlags &= ~TStdContainerManaged::MANAGED_ResetCallbackIssued;
+		}
+		++it;
 	}
 
 	m_dRegisteredItems.OnMapUnload();
 
 
 
-
-
-
-
-
-
-
-
 }
 
-void TStdContainerManager::OnHeapResetComplete() // STUB: SHH 0x100a60e0 // Retail declines the iterator(THashInternal*) constructor inside begin()/end() (inline budget) where this build expands it.
+void TStdContainerManager::OnHeapResetComplete() // FUNCTION: SHH 0x100a60e0
 {
+
 	m_bListDirty = false;
+
+
+
+
 	int nCount = 0;
-	TStdContainerManaged* pPrev = 0;
 	THashInternal<TStdContainerManaged*>::iterator it = m_dRegisteredItems.begin();
+	TStdContainerManaged* pPrev = 0;
 	while (it != m_dRegisteredItems.end())
 	{
-		if (it.pNode && it.second())
+		if (it.pNode && it.pNode->object)
 		{
-			TStdContainerManaged* pContainer = it.second();
+			TStdContainerManaged* pContainer = it.pNode->object;
 			if (pContainer->m_eManagedFlags & TStdContainerManaged::MANAGED_ResetCallbackIssued)
 			{
 				++it;
@@ -209,7 +216,8 @@ void TStdContainerManager::OnHeapResetComplete() // STUB: SHH 0x100a60e0 // Reta
 
 			pContainer->OnHeapResetComplete();
 			pContainer->m_eManagedFlags |= TStdContainerManaged::MANAGED_ResetCallbackIssued;
-			pPrev = it.second();
+			pPrev = it.pNode->object;
+
 			if (m_bListDirty)
 			{
 				it = m_dRegisteredItems.begin();
@@ -223,25 +231,17 @@ void TStdContainerManager::OnHeapResetComplete() // STUB: SHH 0x100a60e0 // Reta
 		}
 	}
 
-	for (it = m_dRegisteredItems.begin(); it != m_dRegisteredItems.end(); ++it)
+
+
+	it = m_dRegisteredItems.begin();
+	while (it != m_dRegisteredItems.end())
 	{
-		if (it.pNode && it.second())
-			it.second()->m_eManagedFlags &= ~TStdContainerManaged::MANAGED_ResetCallbackIssued;
+		if (it.pNode && it.pNode->object)
+		{
+			it.pNode->object->m_eManagedFlags &= ~TStdContainerManaged::MANAGED_ResetCallbackIssued;
+		}
+		++it;
 	}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
