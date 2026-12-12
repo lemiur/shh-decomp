@@ -23,12 +23,9 @@ sampler2D lightMap : register(s9);
 sampler2D shadowMap : register(s12);
 sampler2D projectorMap : register(s15);
 
-static const half3 bumpBasis[3] =
-{
-	half3(-0.40824829, -0.70710678, 0.57735027),
-	half3(-0.40824829, 0.70710678, 0.57735027),
-	half3(0.81649658, 0, 0.57735027)
-};
+#define BUMP_BASIS_0 half3(-0.40824829, -0.70710678, 0.57735027)
+#define BUMP_BASIS_1 half3(-0.40824829, 0.70710678, 0.57735027)
+#define BUMP_BASIS_2 half3(0.81649658, 0, 0.57735027)
 
 half SpecularPower(float x, float power)
 {

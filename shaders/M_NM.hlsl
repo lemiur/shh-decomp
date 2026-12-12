@@ -64,13 +64,13 @@ VS_LIGHTMAPPED(VS_STLM1, GEOMETRY_STATIC) // SHADER: vs_3_0 VS_STLM1
 LIT_PS(0, 0, 0) // SHADER: ps_3_0 PS_000
 LIT_PS(0, 0, 1) // SHADER-STUB: ps_3_0 PS_001 literal pool: same instructions; the pak numbers the HalfVector/SpecularPower group (1e-10, -1e-4, 1, 0) first and (2, -1, basis) last
 LIT_PS(0, 1, 0) // SHADER: ps_3_0 PS_010
-LIT_PS(0, 1, 1) // SHADER-STUB: ps_3_0 PS_011 literal pool: same instructions, def groups (1, -5, 0, -0) and (2, -1, basis) swapped
+LIT_PS(0, 1, 1) // SHADER-STUB: ps_3_0 PS_011 literal pool: def c8 and c9 swap in SHADERS.PAK
 LIT_PS(0, 2, 0) // SHADER: ps_3_0 PS_020
 LIT_PS(0, 2, 1) // SHADER-STUB: ps_3_0 PS_021 literal pool: same instructions, def groups in another order
 LIT_PS(0, 3, 0) // SHADER: ps_3_0 PS_030
 LIT_PS(0, 3, 1) // SHADER-STUB: ps_3_0 PS_031 literal pool order (same instructions)
 LIT_PS(0, 4, 0) // SHADER: ps_3_0 PS_040
-LIT_PS(0, 4, 1) // SHADER-STUB: ps_3_0 PS_041 literal pool: same instructions, def groups in another order (also the low build)
+LIT_PS(0, 4, 1) // SHADER-STUB: ps_3_0 PS_041 literal pool order (same instructions)
 LIT_PS(1, 0, 0) // SHADER: ps_3_0 PS_100
 LIT_PS(1, 0, 1) // SHADER: ps_3_0 PS_101
 LIT_PS(1, 1, 0) // SHADER: ps_3_0 PS_110

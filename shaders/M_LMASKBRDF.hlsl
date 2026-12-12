@@ -133,7 +133,8 @@ Surface GetSurface(PS_INPUT input)
 
 half2 BRDFCoord(Surface surface, float lightTerm)
 {
-	return half2(surface.viewCoord, lightTerm * 0.5 + 0.5);
+	float halfRange = 0.5;
+	return half2(surface.viewCoord, lightTerm * halfRange + halfRange);
 }
 
 void AddBRDFLight(Surface surface, float2 brdfCoord, half3 colour, inout half3 diffuse, inout half3 specular)
@@ -185,7 +186,7 @@ float FogCoord(PS_INPUT input)
 #define LMASKBRDF_PS(sunlight, projectors, lightmap) 	float4 PS_##sunlight##projectors##lightmap(PS_INPUT input) : COLOR 	{ return BRDFPixel(input, sunlight, projectors, lightmap); }
 
 LMASKBRDF_PS(0, 0, 0) // SHADER: ps_3_0 PS_000
-LMASKBRDF_PS(0, 0, 1) // SHADER-STUB: ps_3_0 PS_001 literal pool order (same instructions)
+LMASKBRDF_PS(0, 0, 1) // SHADER: ps_3_0 PS_001
 LMASKBRDF_PS(0, 1, 0) // SHADER-STUB: ps_3_0 PS_010 literal pool order (same instructions)
 LMASKBRDF_PS(0, 1, 1) // SHADER-STUB: ps_3_0 PS_011 literal pool order (same instructions)
 LMASKBRDF_PS(0, 2, 0) // SHADER-STUB: ps_3_0 PS_020 literal pool order (same instructions)
@@ -195,12 +196,12 @@ LMASKBRDF_PS(0, 3, 1) // SHADER-STUB: ps_3_0 PS_031 literal pool order (same ins
 LMASKBRDF_PS(0, 4, 0) // SHADER-STUB: ps_3_0 PS_040 literal pool order (same instructions)
 LMASKBRDF_PS(0, 4, 1) // SHADER-STUB: ps_3_0 PS_041 literal pool order (same instructions)
 LMASKBRDF_PS(1, 0, 0) // SHADER: ps_3_0 PS_100
-LMASKBRDF_PS(1, 0, 1) // SHADER-STUB: ps_3_0 PS_101 literal pool order (same instructions)
-LMASKBRDF_PS(1, 1, 0) // SHADER-STUB: ps_3_0 PS_110 matches SHADERS.PAK; the low build: literal pool order (same instructions)
-LMASKBRDF_PS(1, 1, 1) // SHADER-STUB: ps_3_0 PS_111 literal pool order (same instructions)
+LMASKBRDF_PS(1, 0, 1) // SHADER: ps_3_0 PS_101
+LMASKBRDF_PS(1, 1, 0) // SHADER-STUB: ps_3_0 PS_110 literal pool order (same instructions)
+LMASKBRDF_PS(1, 1, 1) // SHADER: ps_3_0 PS_111
 LMASKBRDF_PS(1, 2, 0) // SHADER-STUB: ps_3_0 PS_120 matches SHADERS.PAK; the low build: literal pool order (same instructions)
 LMASKBRDF_PS(1, 2, 1) // SHADER-STUB: ps_3_0 PS_121 literal pool order (same instructions)
 LMASKBRDF_PS(1, 3, 0) // SHADER: ps_3_0 PS_130
-LMASKBRDF_PS(1, 3, 1) // SHADER-STUB: ps_3_0 PS_131 literal pool order (same instructions)
-LMASKBRDF_PS(1, 4, 0) // SHADER-STUB: ps_3_0 PS_140 matches SHADERS.PAK; the low build: literal pool order (same instructions)
-LMASKBRDF_PS(1, 4, 1) // SHADER-STUB: ps_3_0 PS_141 literal pool order (same instructions)
+LMASKBRDF_PS(1, 3, 1) // SHADER-STUB: ps_3_0 PS_131 matches SHADERS.PAK; the low build: literal pool order (same instructions)
+LMASKBRDF_PS(1, 4, 0) // SHADER: ps_3_0 PS_140
+LMASKBRDF_PS(1, 4, 1) // SHADER-STUB: ps_3_0 PS_141 matches SHADERS.PAK; the low build: literal pool order (same instructions)

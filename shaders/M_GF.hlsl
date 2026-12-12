@@ -130,9 +130,9 @@ void BakedLight(PS_INPUT input, Surface surface, half3 eyeDir, uniform bool bLig
 	if (bLightmap)
 	{
 		half3x3 tangentFrame = half3x3(input.tangent, input.binormal, input.normal.xyz);
-		half3 basis0 = mul(bumpBasis[0], tangentFrame);
-		half3 basis1 = mul(bumpBasis[1], tangentFrame);
-		half3 basis2 = mul(bumpBasis[2], tangentFrame);
+		half3 basis0 = mul(BUMP_BASIS_0, tangentFrame);
+		half3 basis1 = mul(BUMP_BASIS_1, tangentFrame);
+		half3 basis2 = mul(BUMP_BASIS_2, tangentFrame);
 		float2 lightmapCoord = input.lightmapCoord;
 		half3 lightmap0 = tex2D(lightMap, lightmapCoord).rgb;
 		half3 lightmap1 = tex2D(lightMap, lightmapCoord + float2(0.5, 0)).rgb;

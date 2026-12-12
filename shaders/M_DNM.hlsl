@@ -182,10 +182,11 @@ Surface GetSurface(PS_INPUT input)
 	surface.specular = mEnableParallaxSelfIllum.x ? specular.r : specular.rgb;
 	surface.selfIllum = specular.b * mEnableParallaxSelfIllum.x;
 	half4 bumpSample0 = tex2D(normalMap0, input.texCoord.xy);
-	half2 bump0 = (bumpSample0.yw * 2 - 1) * mNormalAndParallaxScale.x;
+	half normalScale = 2;
+	half2 bump0 = (bumpSample0.yw * normalScale - 1) * mNormalAndParallaxScale.x;
 	half3 normal0 = normalize(bump0.y * input.tangent + bump0.x * input.binormal.xyz + input.normal.xyz);
 	half4 bumpSample1 = tex2D(normalMap1, input.texCoord.zw);
-	half2 bump1 = (bumpSample1.yw * 2 - 1) * mNormalAndParallaxScale.y;
+	half2 bump1 = (bumpSample1.yw * normalScale - 1) * mNormalAndParallaxScale.y;
 	half3 normal1 = normalize(bump1.y * input.tangent1 + bump1.x * input.binormal.xyz + input.normal.xyz);
 	surface.normal = (normal0 + normal1) / 2;
 	surface.specularPower = mSpecularPower;
@@ -213,11 +214,11 @@ LIT_PS(0, 4, 0) // SHADER-STUB: ps_3_0 PS_040 literal pool order (same instructi
 LIT_PS(0, 4, 1) // SHADER-STUB: ps_3_0 PS_041 matches SHADERS.PAK; the low build: literal pool order (same instructions)
 LIT_PS(1, 0, 0) // SHADER: ps_3_0 PS_100
 LIT_PS(1, 0, 1) // SHADER: ps_3_0 PS_101
-LIT_PS(1, 1, 0) // SHADER-STUB: ps_3_0 PS_110 literal pool order (same instructions)
+LIT_PS(1, 1, 0) // SHADER: ps_3_0 PS_110
 LIT_PS(1, 1, 1) // SHADER-STUB: ps_3_0 PS_111 literal pool order (same instructions)
 LIT_PS(1, 2, 0) // SHADER-STUB: ps_3_0 PS_120 literal pool order (same instructions)
 LIT_PS(1, 2, 1) // SHADER-STUB: ps_3_0 PS_121 literal pool order (same instructions)
 LIT_PS(1, 3, 0) // SHADER-STUB: ps_3_0 PS_130 matches SHADERS.PAK; the low build: literal pool order (same instructions)
 LIT_PS(1, 3, 1) // SHADER-STUB: ps_3_0 PS_131 literal pool order (same instructions)
-LIT_PS(1, 4, 0) // SHADER-STUB: ps_3_0 PS_140 literal pool order (same instructions)
+LIT_PS(1, 4, 0) // SHADER-STUB: ps_3_0 PS_140 matches SHADERS.PAK; the low build: literal pool order (same instructions)
 LIT_PS(1, 4, 1) // SHADER-STUB: ps_3_0 PS_141 matches SHADERS.PAK; the low build: literal pool order (same instructions)

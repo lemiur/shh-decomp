@@ -45,8 +45,9 @@ Surface GetSurface(PS_INPUT input)
 	surface.specularPower = lerp(mSpecularPower_0, mSpecularPower_1, mLerpPercentile);
 	half4 bumpSample0 = tex2D(normalMap_0, input.texCoord.xy);
 	half4 bumpSample1 = tex2D(normalMap_1, input.texCoord.zw);
-	half2 bump0 = bumpSample0.yw * 2 - 1;
-	half2 bump1 = bumpSample1.yw * 2 - 1;
+	const half normalScale = 2;
+	half2 bump0 = bumpSample0.yw * normalScale - 1;
+	half2 bump1 = bumpSample1.yw * normalScale - 1;
 	bump0 *= mNormalAndParallaxScale_0.x;
 	bump1 *= mNormalAndParallaxScale_1.x;
 	half2 bump = lerp(bump0, bump1, mLerpPercentile);
@@ -95,7 +96,7 @@ LIT_PS(1, 0, 0) // SHADER: ps_3_0 PS_100
 LIT_PS(1, 0, 1) // SHADER-STUB: ps_3_0 PS_101 literal pool order (same instructions)
 LIT_PS(1, 1, 0) // SHADER-STUB: ps_3_0 PS_110 matches SHADERS.PAK; the low build: literal pool order (same instructions)
 LIT_PS(1, 1, 1) // SHADER-STUB: ps_3_0 PS_111 literal pool order (same instructions)
-LIT_PS(1, 2, 0) // SHADER-STUB: ps_3_0 PS_120 literal pool order (same instructions)
+LIT_PS(1, 2, 0) // SHADER: ps_3_0 PS_120
 LIT_PS(1, 2, 1) // SHADER-STUB: ps_3_0 PS_121 literal pool order (same instructions)
 LIT_PS(1, 3, 0) // SHADER: ps_3_0 PS_130
 LIT_PS(1, 3, 1) // SHADER-STUB: ps_3_0 PS_131 literal pool order (same instructions)

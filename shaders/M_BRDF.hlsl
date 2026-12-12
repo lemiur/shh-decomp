@@ -87,7 +87,7 @@ VS_LIGHTMAPPED_NOTANGENT(VS_STLM1, GEOMETRY_STATIC) // SHADER: vs_3_0 VS_STLM1
 	{ return BRDFPixel(input, sunlight, projectors, lightmap); }
 
 BRDF_PS(0, 0, 0) // SHADER: ps_3_0 PS_000
-BRDF_PS(0, 0, 1) // SHADER-STUB: ps_3_0 PS_001 literal pool order (same instructions)
+BRDF_PS(0, 0, 1) // SHADER: ps_3_0 PS_001
 BRDF_PS(0, 1, 0) // SHADER-STUB: ps_3_0 PS_010 literal pool order (same instructions)
 BRDF_PS(0, 1, 1) // SHADER-STUB: ps_3_0 PS_011 literal pool order (same instructions)
 BRDF_PS(0, 2, 0) // SHADER-STUB: ps_3_0 PS_020 literal pool order (same instructions)
@@ -99,10 +99,10 @@ BRDF_PS(0, 4, 1) // SHADER-STUB: ps_3_0 PS_041 literal pool order (same instruct
 BRDF_PS(1, 0, 0) // SHADER: ps_3_0 PS_100
 BRDF_PS(1, 0, 1) // SHADER-STUB: ps_3_0 PS_101 literal pool order (same instructions)
 BRDF_PS(1, 1, 0) // SHADER-STUB: ps_3_0 PS_110 literal pool order (same instructions)
-BRDF_PS(1, 1, 1) // SHADER-STUB: ps_3_0 PS_111 literal pool order (same instructions)
+BRDF_PS(1, 1, 1) // SHADER: ps_3_0 PS_111
 BRDF_PS(1, 2, 0) // SHADER-STUB: ps_3_0 PS_120 literal pool order (same instructions)
-BRDF_PS(1, 2, 1) // SHADER-STUB: ps_3_0 PS_121 literal pool order (same instructions)
+BRDF_PS(1, 2, 1) // SHADER-STUB: ps_3_0 PS_121 matches SHADERS.PAK; the low build: literal pool order (same instructions)
 BRDF_PS(1, 3, 0) // SHADER-STUB: ps_3_0 PS_130 matches SHADERS.PAK; the low build: literal pool order (same instructions)
-BRDF_PS(1, 3, 1) // SHADER-STUB: ps_3_0 PS_131 literal pool order (same instructions)
+BRDF_PS(1, 3, 1) // SHADER: ps_3_0 PS_131
 BRDF_PS(1, 4, 0) // SHADER: ps_3_0 PS_140
-BRDF_PS(1, 4, 1) // SHADER-STUB: ps_3_0 PS_141 literal pool order (same instructions)
+BRDF_PS(1, 4, 1) // SHADER-STUB: ps_3_0 PS_141 matches SHADERS.PAK; the low build: literal pool order (same instructions)

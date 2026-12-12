@@ -82,7 +82,7 @@ VS_LIGHTMAPPED_DUALUV(VS_STLM1, GEOMETRY_STATIC) // SHADER: vs_3_0 VS_STLM1
 REFLECTIVE_PS(0, 0, 0) // SHADER: ps_3_0 PS_000
 REFLECTIVE_PS(0, 0, 1) // SHADER-STUB: ps_3_0 PS_001 literal pool: same instructions, def groups in another order
 REFLECTIVE_PS(0, 1, 0) // SHADER: ps_3_0 PS_010
-REFLECTIVE_PS(0, 1, 1) // SHADER-STUB: ps_3_0 PS_011 literal pool order (same instructions)
+REFLECTIVE_PS(0, 1, 1) // SHADER: ps_3_0 PS_011
 REFLECTIVE_PS(0, 2, 0) // SHADER-STUB: ps_3_0 PS_020 literal pool order (same instructions)
 REFLECTIVE_PS(0, 2, 1) // SHADER-STUB: ps_3_0 PS_021 literal pool order (same instructions)
 REFLECTIVE_PS(0, 3, 0) // SHADER-STUB: ps_3_0 PS_030 matches SHADERS.PAK; the low build: literal pool order (same instructions)
