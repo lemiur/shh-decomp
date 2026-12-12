@@ -420,7 +420,7 @@ inline float Dot(const TVector& pV1, const TVector& pV2) // FUNCTION: SHH 0x1008
 }
 #include "StdMathPlane.h"
 
-float TKBPosSpline::GetTimeFromClosestPosition(const TVector& pos) // STUB: SHH 0x1008ce20 // Direct chord construction retains the +427/+525 swaps. Plane Set gives 2233/2251. Check the Normalize expansions at X360 d lines 478/480.
+float TKBPosSpline::GetTimeFromClosestPosition(const TVector& pos) // STUB: SHH 0x1008ce20 // 2251/2251. DistanceToPlane changes +3fe and Normal temporaries give 2270. Check chord lifetimes through the second Normalize and the +525 multiply.
 {
 	TKBPosKeyframe* key;
 	// The original assumes a squared distance will fall below the initial bound.

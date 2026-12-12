@@ -29,7 +29,7 @@ static int L_CompareString(const TString* p1, const TString* p2) // FUNCTION: SH
 
 
 
-bool TResourcePack::Create(const TString& outputFile, TArray<TString>& dInputFile) // STUB: SHH 0x10c9f690 // X360 r +3ec confirms &pBuffer, +190 confirms Sort(0, Length()). 992/988. Trace pBuffer vs error temp slots at +37 and +166. PC asserts 65/86.
+bool TResourcePack::Create(const TString& outputFile, TArray<TString>& dInputFile) // STUB: SHH 0x10c9f690 // Staging Sort's count and reordering header, pBuffer and entry declarations retain 992/988. Check error-string ownership at +166 and PC ASSERTs 65/86.
 {
 	TIndexHeader header;
 	const int BOUNDARY_ALIGNMENT = 2048;
