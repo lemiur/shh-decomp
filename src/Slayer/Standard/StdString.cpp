@@ -753,54 +753,54 @@ void TString::RemoveCharacter(char ch) // FUNCTION: SHH 0x1009bae0
 	}
 }
 
-void TString::ReplaceCharacter(char from, char to) // STUB: SHH 0x1009bc10 // same size; retail re-reads `from` from its stack home in both loops and copies the length to ebp after the Contains scan (register/schedule)
+void TString::ReplaceCharacter(char from, char to) // FUNCTION: SHH 0x1009bc10
 {
 	if (!Contains(from))
 		return;
 
-	int len = Length();
-	if (len < STRING_TEMP_SIZE)
+	int length = Length();
+	if (length < STRING_TEMP_SIZE)
 	{
 		char temp[STRING_TEMP_SIZE];
-
-		const char* pSrc = GetBufPtr(); char* pDst = temp;
-		for (int i = len; i >= 0; i--)
+		const char* pSrc = GetBufPtr();
+		char* pDst = temp;
+		while (length >= 0)
 		{
 			if (*pSrc == from)
 			{
-
-				*pDst = to; pSrc++; pDst++;
+				*pDst = to;
+				pSrc++;
+				pDst++;
 			}
 			else
 			{ *pDst = *pSrc; pDst++; pSrc++; }
-		}
 
+			length--;
+		}
 		SetSimple(temp);
 	}
 	else
 	{
-
-		char* pTemp = new char[len + 1];
-		const char* pSrc = GetBufPtr(); char* pDst = pTemp;
-
-		for (int i = len; i >= 0; i--)
+		char* temp = new char[Length() + 1];
+		const char* pSrc = GetBufPtr();
+		char* pDst = temp;
+		while (length >= 0)
 		{
 			if (*pSrc == from)
 			{
-
-				*pDst = to; pSrc++; pDst++;
+				*pDst = to;
+				pSrc++;
+				pDst++;
 			}
 			else
 			{ *pDst = *pSrc; pDst++; pSrc++; }
-		}
 
-		SetSimple(pTemp);
-		delete[] pTemp;
+			length--;
+		}
+		SetSimple(temp);
+		delete[] temp;
 	}
 }
-
-
-
 
 void TString::ReplaceSingleCharacter(int idx, char newChar) // FUNCTION: SHH 0x1009bd70
 {
@@ -1346,20 +1346,20 @@ void TString::Path_ReplaceExtension(const TString& newExt) // FUNCTION: SHH 0x10
 	Append(newExt);
 }
 
-int TString::FindNext(const TString& searchStr, unsigned int startPos, bool bCaseSensitive) const // STUB: SHH 0x1009d150 // 4 bytes short; retail reloads searchStr from its stack home at the loop end and keeps one register fewer (register/schedule)
+int TString::FindNext(const TString& searchStr, unsigned int startPos, bool bCaseSensitive) const // FUNCTION: SHH 0x1009d150
 {
-
+	int len = searchStr.Length();
 
 	for (int i = startPos; i <= Length() - searchStr.Length(); i++)
 	{
 		if (bCaseSensitive)
-		{ if (StrNCmp(searchStr.GetBufPtr(), GetBufPtr() + i, searchStr.Length()) == 0)
-			return i; }
-		else
-		{ if (StrNICmp(searchStr.GetBufPtr(), GetBufPtr() + i, searchStr.Length()) == 0)
-			return i; }
-	}
+			if (StrNCmp(searchStr.GetBufPtr(), GetBufPtr() + i, len) == 0)
+				return i;
 
+		if (!bCaseSensitive)
+			if (StrNICmp(searchStr.GetBufPtr(), GetBufPtr() + i, len) == 0)
+				return i;
+	}
 
 	return -1;
 }
