@@ -1048,103 +1048,103 @@ void IAIHint::UnTriggerCharacter(ICharacter* pCharacter) // FUNCTION: SHH 0x106b
 
 
 
-bool IAIHint::IsPointTacticallyValid(const IAIHint* pHint, float fSafetyRadius, float fHintFOV, TAI* pAI, const TVector& vPos, EAITacticsStrictnessLevel eStrictness) // STUB: SHH 0x106b1420 // Blocked: TVector::Set(const TVector&) is inline in StdMathVector.h while retail calls it out of line.
+bool IAIHint::IsPointTacticallyValid(const IAIHint* pHint, float fSafetyRadius, float fHintFOV, TAI* pAI, const TVector& vPos, EAITacticsStrictnessLevel eStrictness) // STUB: SHH 0x106b1420 // Body on the X360 _d locals and lines. Only TVector::Set differs: retail calls it for vNodeLook, ours expands it; copy-init or Set(), braces on the returns, and the X360 two-line fAngle (adds 3 instructions) do not decline it.
 {
 	if (eStrictness == TACTICS_None)
+
 		return true;
 
+
 	unsigned int hTarget = pAI->GetBrain()->Get_TargetObject();
-	TAIWMFact* pFact = pAI->GetWorkingMemory()->FindFactCharacterNearest(pAI, vPos, false, false);
-	if (pFact)
+
+
+
+
+
+	TAIWMFact* pFactNearestCharacter = pAI->GetWorkingMemory()->FindFactCharacterNearest(pAI, vPos, false, false);
+	if (pFactNearestCharacter)
 	{
-		float fMinDist = pAI->m_pCharacter->GetPrimaryBoundRadius() * 2.0f;
-		if ((pFact->GetPos() - vPos).LengthSquared() < fMinDist * fMinDist)
+		float fSafeDistance = pAI->m_pCharacter->GetPrimaryBoundRadius() * 2.0f;
+		if ((pFactNearestCharacter->GetPos() - vPos).LengthSquared() < fSafeDistance * fSafeDistance)
+
 			return false;
+
 	}
+
+
 
 	if (hTarget)
 	{
+
+
 		ICharacter* pTarget = TAITools::FastCharacterCast(hTarget);
+
 		if (pTarget && TAITools::ShouldAttack(pAI, hTarget, true))
 		{
 			const TVector& vAIPos = pAI->GetPosition();
 			const TVector& vTargetPos = pTarget->Mtx_GetPosition();
 			const TVector& vHintPos = vPos;
 
-			TVector vHintToTarget = pTarget->Mtx_GetPosition() - vHintPos;
-			vHintToTarget.y = 0.0f;
-			float fDistToTargetSq = vHintToTarget.LengthSquared();
 
-			TVector vAIToHint = vHintPos - vAIPos;
-			TVector vAIToTarget = vTargetPos - vAIPos;
-			vAIToHint.y = 0.0f;
-			vAIToTarget.y = 0.0f;
-			float fDistToHintSq = vAIToHint.LengthSquared();
-			float fAIDistToTargetSq = vAIToTarget.LengthSquared();
 
-			if (fDistToTargetSq < fSafetyRadius * fSafetyRadius)
+			TVector vNodeToTarget = pTarget->Mtx_GetPosition() - vHintPos;
+			vNodeToTarget.y = 0.0f;
+			float fNodeDistToTargetSq = vNodeToTarget.LengthSquared();
+
+
+
+			TVector vMeToNode = vHintPos - vAIPos;
+			TVector vMeToTarget = vTargetPos - vAIPos;
+			vMeToNode.y = 0.0f; vMeToTarget.y = 0.0f;
+			float fMyDistToNodeSq = vMeToNode.LengthSquared();
+			float fMyDistToTargetSq = vMeToTarget.LengthSquared();
+
+
+
+			if (fNodeDistToTargetSq < fSafetyRadius * fSafetyRadius)
+
 				return false;
 
-			vAIToHint.Normalize();
-			vAIToTarget.Normalize();
-			vHintToTarget.Normalize();
 
-			TVector vFacing;
-			vFacing.Set(pHint->Facing());
-			vFacing.y = 0.0f;
-			vFacing.Normalize();
 
-			float fDot = vHintToTarget ^ vFacing;
+
+
+			vMeToNode.Normalize();
+			vMeToTarget.Normalize();
+			vNodeToTarget.Normalize();
+
+			TVector vNodeLook = pHint->Facing();
+			vNodeLook.y = 0.0f;
+			vNodeLook.Normalize();
+			float fCosA = vNodeToTarget ^ vNodeLook;
 			float fSightFOV = pAI->GetAttributes()->m_Data.m_fSightFOV;
-			float fAngle = MACos(fDot) * 57.29578f;
+			float fAngle = MACos(fCosA) * 57.29578f;
+
+
+
 			if (fAngle > fSightFOV * 0.5 || fAngle > fHintFOV * 0.5)
+
 				return false;
+
 
 			if (eStrictness == TACTICS_Strict)
 			{
-				float fDirDot = vAIToHint ^ vAIToTarget;
-				if (fDirDot > 0.5 && fDistToHintSq > fAIDistToTargetSq)
+
+
+				float fDot = vMeToNode ^ vMeToTarget;
+
+
+				if (fDot > 0.5 && fMyDistToNodeSq > fMyDistToTargetSq)
+
 					return false;
+
 			}
 		}
 	}
+
+
 	return true;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

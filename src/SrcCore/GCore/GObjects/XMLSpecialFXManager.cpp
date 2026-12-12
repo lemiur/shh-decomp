@@ -162,17 +162,17 @@ bool TXMLSpecialFXManager::SerializeDataFromXML(const char* pFilename, bool relo
 		if (!bDebugLocked)
 			StdGetInterface()->base.pIF->pRes->BeginDebugLock();
 
-		bool bResult = TXMLDataLoader::XML_Deserialize("SpecialFX", xmlEffects, path, true);
+		bool success = TXMLDataLoader::XML_Deserialize("SpecialFX", xmlEffects, path, true);
 
 		if (!bDebugLocked)
 			StdGetInterface()->base.pIF->pRes->EndDebugLock();
 
-		if (bResult && xmlEffects.m_effectsGroup.Length() > 0)
+		if (success && xmlEffects.m_effectsGroup.Length() > 0)
 		{
 			MergeEffectSubGroups(TGlobalEffectsList::XML_GetName(), m_effectsGroupMgr, xmlEffects);
 			MergeEffectSubGroups(TTriggerableEffectsList::XML_GetName(), m_effectsGroupMgr, xmlEffects);
 		}
-		return bResult;
+		return success;
 	}
 
 

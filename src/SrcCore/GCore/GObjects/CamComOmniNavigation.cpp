@@ -445,7 +445,7 @@ void TCamComOmniNavigation::TickReset() // FUNCTION: SHH 0x10828340
 
 
 
-void TCamComOmniNavigation::AdjustLocation(const TVector& newLocation, bool bForceUpdate) // STUB: SHH 0x10828930 -- blocked by TVector::Normal() inlined in StdMathVector.h (retail calls Normal())
+void TCamComOmniNavigation::AdjustLocation(const TVector& newLocation, bool bForceUpdate) // STUB: SHH 0x10828930 // Code equal but for line 457's dot product: retail evaluates view ^ TVector(0,0,1) right operand first (z term first), ours left first; swapped operands, free Normal(x) and MMin/MMax forms do not change it. X360 _d also expands it z first.
 {
 	if (bForceUpdate || (!InDebugMode() && !IsResetting() && !IsRotating()))
 	{
@@ -541,22 +541,22 @@ float TCamComOmniNavigation::GetCombatCameraDistance() // FUNCTION: SHH 0x10829b
 
 
 
-float TCamComOmniNavigation::GetCameraDistance() // STUB: SHH 0x10829be0 -- blocked by TVector::Normal() inline/call mismatch and FPU eval order
+float TCamComOmniNavigation::GetCameraDistance() // FUNCTION: SHH 0x10829be0
 {
-	float scalar = MathMin(combatRatio, cameraModifier);
-	float dist = MathMax(1.0f, scalar * combatDistance + GetStandardCameraDistance() * (1.0f - scalar));
+	float scalar = MMin(combatRatio, cameraModifier);
+	float dist = MMax(1.0f, GetStandardCameraDistance() * (1.0f - scalar) + combatDistance * scalar);
 
-	TVector toCircle = focus - playerFocus;
-	TVector ray = (location - playerFocus).Normal();
-	float a = toCircle ^ ray;
-	float b = toCircle ^ toCircle;
-	float c = b - a * a;
-	float toCircum = dist * dist - c;
-	if (toCircum > 0.0f)
-		dist = a + sqrtf(toCircum);
+	TVector L = focus - playerFocus;
+	TVector D = (location - playerFocus).Normal();
+	float d = L ^ D;
+	float l2 = L ^ L;
+	float m2 = l2 - d * d;
 
-	ASSERTMSG(MValidFloat(dist), TString("Dist float invalid! (%.3f)  toCircum=%.3f  Standard=%.3f  combatDistance=%.3f  scalar=%.3f   focus=<%8.5f, %8.5f, %8.5f>  playerfocus=<%8.5f, %8.5f, %8.5f>  location=<%8.5f, %8.5f, %8.5f>", dist, toCircum, GetStandardCameraDistance(), combatDistance, scalar, focus.x, focus.y, focus.z, playerFocus.x, playerFocus.y, playerFocus.z, location.x, location.y, location.z));
-	return MathMax(4.0f, dist);
+	float toCircum2 = dist * dist - m2;
+	if (toCircum2 > 0.0f)
+		dist = d + sqrtf(toCircum2);
+	ASSERTMSG(MValidFloat(dist), TString("Dist float invalid! (%.3f)  toCircum=%.3f  Standard=%.3f  combatDistance=%.3f  scalar=%.3f   focus=<%8.5f, %8.5f, %8.5f>  playerfocus=<%8.5f, %8.5f, %8.5f>  location=<%8.5f, %8.5f, %8.5f>", dist, toCircum2, GetStandardCameraDistance(), combatDistance, scalar, focus.x, focus.y, focus.z, playerFocus.x, playerFocus.y, playerFocus.z, location.x, location.y, location.z));
+	return MMax(4.0f, dist);
 }
 
 

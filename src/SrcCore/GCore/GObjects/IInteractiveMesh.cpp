@@ -2526,7 +2526,7 @@ void TInteractiveMeshAnimation::PreCache(IInteractiveMesh* pInteractiveMesh, boo
 bool TInteractiveMeshAnimation::Init(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // STUB: SHH 0x10390f60 // /Ob1 probe: frame 0x64 vs retail 0x60; retail frame with a 64-store inline call first in the body (+64 IL charged before the first site)
 { if (m_bInited) return true;
 	m_bInited = true;
-	bool bRet = true;
+	bool ret = true;
 	for (unsigned int i = 0, num = m_dMeshAnimationName.Length(); i < num; ++i)
 	{
 		if (bForceLoad || pInteractiveMesh->IsProfile(m_dProfileName))
@@ -2534,10 +2534,10 @@ bool TInteractiveMeshAnimation::Init(IInteractiveMesh* pInteractiveMesh, bool bF
 			m_dMeshAnimationHandle.At(i) = IEngine()->Res()->GetResource(m_dMeshAnimationName[i], RESOURCETYPE_SKELETON_ANIM);
 			IEngine()->Res()->Lock(m_dMeshAnimationHandle[i].m_pResBase, 0);
 			if (!m_dMeshAnimationHandle[i].IsPtrValid())
-			{ Warning(WARNING_Scripting, TString("IInteractiveMesh< %s - %s > MeshAnimation Error: Could not Init Animation '%s'", pInteractiveMesh->m_idsType.ToCharPtr(), pInteractiveMesh->m_idsState.ToCharPtr(), m_dMeshAnimationName[i].ToCharPtr())); bRet = false; }
+			{ Warning(WARNING_Scripting, TString("IInteractiveMesh< %s - %s > MeshAnimation Error: Could not Init Animation '%s'", pInteractiveMesh->m_idsType.ToCharPtr(), pInteractiveMesh->m_idsState.ToCharPtr(), m_dMeshAnimationName[i].ToCharPtr())); ret = false; }
 		}
 	}
-	return bRet;
+	return ret;
 }
 void TInteractiveMeshAnimation::Cleanup() // FUNCTION: SHH 0x103911a0
 {
