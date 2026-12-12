@@ -409,7 +409,7 @@ template void TArray<TMovementControllerEntry>::Expand(int);
 template void TArray<TMovementControllerEntry>::MoveToNewBuffer();
 // FUNCTION: SHH 0x105f3610 ??$Add@PBUTMovementControllerEntry@@@?$TArray@UTMovementControllerEntry@@@@QAEXPBUTMovementControllerEntry@@0@Z
 template void TArray<TMovementControllerEntry>::Add<TMovementControllerEntry const*>(TMovementControllerEntry const*, TMovementControllerEntry const*);
-// STUB: SHH 0x105f4440 ?SetAllocLength@?$TArray@UTMovementControllerEntry@@@@QAEXH@Z // The array-growth body still reserves 28 additional stack bytes. // X360 _d 742/746 calls UninitializedCopy and Move; the TMovementControllerEntry copy ctor, dtor, operator=, MoveOpt and UninitializedCopy instances all match, so the 28 bytes are nested-trial reservations inside the declined Move/UninitializedCopy trials
+// STUB: SHH 0x105f4440 ?SetAllocLength@?$TArray@UTMovementControllerEntry@@@@QAEXH@Z // Frame 0x78 vs 0x5c. MoveOpt iterator and TMap copy forms left 28 extra bytes. Using Begin() in delete[] with pDst fixes this site but loses 140 claims. Trace nested entry destruction in the declined Move trial.
 template void TArray<TMovementControllerEntry>::SetAllocLength(int);
 // FUNCTION: SHH 0x105f45b0 ?Allocate@?$TArray@UTMovementControllerEntry@@@@CAPAUTMovementControllerEntry@@H@Z
 template TMovementControllerEntry* TArray<TMovementControllerEntry>::Allocate(int);

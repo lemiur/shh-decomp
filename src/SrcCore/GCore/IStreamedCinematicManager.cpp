@@ -1012,7 +1012,7 @@ void IStreamedCinematicManager::CinObjects_SetShot(int shotIndex) // FUNCTION: S
 
 
 
-TResource<HavokAnimationAPI::THavokAnimData> IStreamedCinematicManager::QueryObjectTargetMatrix(int iObjectIndex, int iShotIndex, float time, bool isSkinned, TMatrix4& matrix) // STUB: SHH 0x1076c950 // Retail expands matrix multiplication here, but forcing the operator changes established callers. // /Ob1 tree: retail tries and expands TMatrix4::operator* (+0x40, ??0TMatrix4 and the copy constructor called out of line); ours reaches it only with 33 to 64 caller probe stores first in the body
+TResource<HavokAnimationAPI::THavokAnimData> IStreamedCinematicManager::QueryObjectTargetMatrix(int iObjectIndex, int iShotIndex, float time, bool isSkinned, TMatrix4& matrix) // STUB: SHH 0x1076c950 // 681/761 bytes. ObjectCount, GetBufPtr and At variants still decline the final matrix product (_d 985, frame +0x40). Check the four TResource::operator-> assert expansions against the 33-64 store window.
 {
 	TMatrix4 transform_start(true);
 	m_assetData->GetObjectShotStartingPos(iObjectIndex, iShotIndex, transform_start);

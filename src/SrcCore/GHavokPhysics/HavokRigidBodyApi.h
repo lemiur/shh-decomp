@@ -34,13 +34,13 @@ private:
 	hkRotation m_rotation;
 	hkVector4 m_translation;
 };
-
 inline hkTransform::hkTransform(const hkTransform& t)
 {
-	const hkVector4 col0(t.getColumn(0));
-	const hkVector4 col1(t.getColumn(1));
-	const hkVector4 col2(t.getColumn(2));
-	const hkVector4 col3(t.getColumn(3));
+	hkVector4 col0, col1, col2, col3;
+	col0 = t.getColumn(0);
+	col1 = t.getColumn(1);
+	col2 = t.getColumn(2);
+	col3 = t.getColumn(3);
 	getColumn(0) = col0;
 	getColumn(1) = col1;
 	getColumn(2) = col2;
