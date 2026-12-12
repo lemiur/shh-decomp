@@ -11,6 +11,12 @@ namespace Std
 		return std::copy(first, last, dest);
 	}
 
+	template <class FwdIt, class Ty>
+	inline FwdIt LowerBound(FwdIt first, FwdIt last, const Ty& val) // stdalg.h:591
+	{
+		return std::lower_bound(first, last, val);
+	}
+
 	template <class RanIt>
 	inline void Sort(RanIt first, RanIt last) // stdalg.h:687
 	{

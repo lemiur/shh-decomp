@@ -133,7 +133,7 @@ void TCamComInvestigation::ModifyCameraData(TCamData& modified, TControlInput& i
 		TMatrix4 mSource = m_CameraTM;
 		pAlex->m_LightFlashlight.m_SourceMtx.StoreAsWorldRelative(mSource);
 		TMatrix4 mTarget(true);
-		mTarget.SetTranslation(modified.m_foc);
+		mTarget.rl.Set(modified.m_foc);
 		pAlex->m_LightFlashlight.m_TargetMtx.StoreAsWorldRelative(mTarget);
 	}
 }

@@ -3,8 +3,6 @@
 #include "StdColor.h"
 #include "StdArchive.h"
 #include "Standard.h"
-#include <xmmintrin.h>
-#include <string.h>
 
 // GLOBAL: SHH 0x118f41c4
 const TRGBA g_colorRed(1.0f, 1.0f, 0.0f, 0.0f);
@@ -56,17 +54,8 @@ void TRGB::Serialize3Byte(TArchive& aArchive) // FUNCTION: SHH 0x10c94890
 	}
 }
 
-static inline __m64 PackColorChannels(const TRGBA& src, __m128 scale, __m128 zero)
-{
-	__m128 rgba = _mm_loadu_ps(&src.a);
-	rgba = _mm_shuffle_ps(rgba, rgba, _MM_SHUFFLE(0, 1, 2, 3));
-	rgba = _mm_max_ps(_mm_min_ps(_mm_mul_ps(rgba, scale), scale), zero);
-	__m64 low = _mm_cvtps_pi32(rgba);
-	__m64 high = _mm_cvtps_pi32(_mm_movehl_ps(rgba, rgba));
-	return _mm_packs_pi32(low, high);
-}
-
-void cvtColorSource(TColor* dstColors, TRGBA* srcColors, int ColorCount) // STUB: SHH 0x10c94a30 // Retail uses the 255/zero table at 0x118f4260 and a negative ecx pair loop. X360 r jumps from line 58 to 164. Review the 241-byte SSE/MMX path as ORIGINAL-ASM under R18.
+// ORIGINAL-ASM: the SSE/MMX path is a hand-written __asm block (X360 skips lines 58-164); the C fallback beside it is compiled.
+void cvtColorSource(TColor* dstColors, TRGBA* srcColors, int ColorCount) // FUNCTION: SHH 0x10c94a30 // MATCH-PENDING: R18, original inline __asm SSE/MMX color packing path (X360 skips lines 58-164)
 {
 	if (!ColorCount)
 	{
@@ -75,23 +64,63 @@ void cvtColorSource(TColor* dstColors, TRGBA* srcColors, int ColorCount) // STUB
 
 	if (g_bUseSSE)
 	{
-		const __m128 scale = _mm_set1_ps(255.0f);
-		const __m128 zero = _mm_setzero_ps();
-		if (ColorCount & 1)
+		static float s_scaleAndZero[8] = { 255.0f, 255.0f, 255.0f, 255.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+		__asm
 		{
-			__m64 channels = PackColorChannels(*srcColors++, scale, zero);
-			int color = _mm_cvtsi64_si32(_mm_packs_pu16(channels, channels));
-			memcpy(dstColors++, &color, sizeof(color));
-			--ColorCount;
+			lea esi, s_scaleAndZero
+			movups xmm6, [esi]
+			movups xmm7, [esi + 0x10]
+			mov edi, dstColors
+			mov esi, srcColors
+			mov ecx, ColorCount
+			test ecx, 1
+			je EvenCount
+			movups xmm0, [esi]
+			shufps xmm0, xmm0, 0x1b
+			mulps xmm0, xmm6
+			minps xmm0, xmm6
+			maxps xmm0, xmm7
+			movhlps xmm1, xmm0
+			cvtps2pi mm0, xmm0
+			cvtps2pi mm1, xmm1
+			packssdw mm0, mm1
+			packuswb mm0, mm0
+			movd [edi], mm0
+			add esi, 0x10
+			add edi, 4
+			dec ecx
+		EvenCount:
+			shl ecx, 2
+			je Done
+			lea edi, [edi + ecx]
+			lea esi, [esi + ecx * 4]
+			neg ecx
+		PairLoop:
+			movups xmm0, [esi + ecx * 4]
+			movups xmm2, [esi + ecx * 4 + 0x10]
+			shufps xmm0, xmm0, 0x1b
+			shufps xmm2, xmm2, 0x1b
+			mulps xmm0, xmm6
+			minps xmm0, xmm6
+			maxps xmm0, xmm7
+			mulps xmm2, xmm6
+			minps xmm2, xmm6
+			maxps xmm2, xmm7
+			movhlps xmm1, xmm0
+			cvtps2pi mm0, xmm0
+			cvtps2pi mm1, xmm1
+			packssdw mm0, mm1
+			movhlps xmm3, xmm2
+			cvtps2pi mm2, xmm2
+			cvtps2pi mm3, xmm3
+			packssdw mm2, mm3
+			packuswb mm0, mm2
+			movq [edi + ecx], mm0
+			add ecx, 8
+			jne PairLoop
+		Done:
+			emms
 		}
-		for (int i = 0; i < ColorCount; i += 2)
-		{
-			__m64 first = PackColorChannels(srcColors[i], scale, zero);
-			__m64 second = PackColorChannels(srcColors[i + 1], scale, zero);
-			__m64 colors = _mm_packs_pu16(first, second);
-			memcpy(&dstColors[i], &colors, sizeof(colors));
-		}
-		_mm_empty();
 	}
 	else
 	{

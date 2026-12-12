@@ -2775,7 +2775,7 @@ static const char* s_pakFlagNames[] =
 bool ShouldApplyDownRes(TResource_Base& resource);
 int AdjustTextureSizeForDownresing(int nSize, TSYTImageHeader& header);
 
-void TResourceManager::WritePakFile(TArray<TResource_Base*>& resources, const char* filename, EPakFileType pakFileType, int streamGroup)
+void TResourceManager::WritePakFile(TArray<TResource_Base*>& resources, const char* filename, EPakFileType pakFileType, int streamGroup) // FUNCTION: SHH 0x10f17c90
 {
 	bool bIsGlobalPak = false;
 	bool bIsLevelPak = false;
@@ -2896,6 +2896,130 @@ void TResourceManager::WritePakFile(TArray<TResource_Base*>& resources, const ch
 				strInFile = path.GetFullFilePath();
 		}
 	}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 	Log("\n=================\n=== Conversion and compression done.");
 	Log(TString("=== Creating pack header %s.\n=================\n", filename));
 	if (bIsGlobalPak || bIsLevelPak)
@@ -2919,6 +3043,14 @@ void TResourceManager::WritePakFile(TArray<TResource_Base*>& resources, const ch
 		int currentGroup = -3;
 		unsigned int paddedSize = filePos;
 		unsigned int tableStart = archive.Pos();
+
+
+
+
+
+
+
+
 		TPakFileEntry entry;
 		for (int i = 0; i < nFileCount; ++i)
 		{
@@ -3040,6 +3172,121 @@ void TResourceManager::WritePakFile(TArray<TResource_Base*>& resources, const ch
 		unsigned int endOffset = archive.Pos();
 		unsigned int nEntryTableSize = sizeof(TPakFileHeader) + nFileCount * sizeof(TPakFileEntry);
 		unsigned int paddedHeaderSize = paddedSize;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 	}
 	Log("\n=================\n=== Creating pack header done.");
 	Log(TString("=== Adding files to packs %s.\n=================\n", filename));
@@ -3056,6 +3303,13 @@ void TResourceManager::WritePakFile(TArray<TResource_Base*>& resources, const ch
 			if (!StrICmp(*strFilename, *IStandard->base.pIF->pStaticParams->strDebugLoadResource))
 				ASSERTMSG(0, "Writing debug resource to pak");
 		}
+
+
+
+
+
+
+
 		unsigned int currentPos = archive.Pos(); // Retail saves the position and then queries the archive again for the assertion.
 		ASSERTMSG(fileOffset == res.m_pakFilePos || 0 == res.m_pakFilePos, "Error adding resource file.");
 		ASSERTMSG(archive.Pos() == res.m_pakFilePos || 0 == res.m_pakFilePos, "Error adding resource file.");
@@ -3257,92 +3511,66 @@ TTextReader* TResourceManager::Lock_Ext(const TFileName& filename, unsigned int 
 	Lock(pResource, &params);
 	return static_cast<TTextReader*>(pResource->m_pData);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void TResourceManager::PrintResources() // FUNCTION: SHH 0x10f1b430
 {
-
-
-
-
-
-
 }
-
-
-
-
-
 void TResourceManager::AddAssetForDelete(TResource_Base* pBase) // FUNCTION: SHH 0x10f1b440
 {
 	if (pBase && pBase->m_pData)
 		m_callbackUnload[pBase->m_type](pBase->m_pData);
 }
-
-
-
-
 void TResourceManager::DeleteDeferredAssets() // FUNCTION: SHH 0x10f1b470
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
-
-
-
 bool TResourceManager::FlagAssetForEndianSwap(unsigned int type) // FUNCTION: SHH 0x10f1b480
 {
 	m_assetRequiresEndianSwap[type] = true;
 	return true;
 }
-
-
 bool TResourceManager::QueryAssetEndianSwap(unsigned int type) // FUNCTION: SHH 0x10f1b4a0
 {
 	return m_assetRequiresEndianSwap[type];
 }
+bool TResourceManager::QueryRegisterAssetType(unsigned int type, bool& canBeImmediatelyLoaded, void*(*& _load)(TArchive&, int, const TFileName&, void*), void (*& _init)(void*), void (*& _unload)(void*)) // FUNCTION: SHH 0x10f1bad0
+{
+	canBeImmediatelyLoaded = false;
+	if (!m_callbackSystemInitialized || type >= RESOURCETYPE_COUNT || !m_callbackIsInitialized[type])
+		return false;
+	canBeImmediatelyLoaded = m_callbackCanBeImmediateApplied[type];
+	_load = m_callbackLoad[type];
+	_init = m_callbackInit[type];
+	_unload = m_callbackUnload[type];
+	return true;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -3356,234 +3584,6 @@ bool TResourceManager::QueryAssetEndianSwap(unsigned int type) // FUNCTION: SHH 
 // LoadAssetTree placed on its PC assert lines below.
 #include "../StdAssetManagement/PackageUtilities.h"
 #undef FindResource
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-bool TResourceManager::QueryRegisterAssetType(unsigned int type, bool& canBeImmediatelyLoaded, void*(*& _load)(TArchive&, int, const TFileName&, void*), void (*& _init)(void*), void (*& _unload)(void*)) // FUNCTION: SHH 0x10f1bad0
-{
-	canBeImmediatelyLoaded = false;
-	if (!m_callbackSystemInitialized || type >= RESOURCETYPE_COUNT || !m_callbackIsInitialized[type])
-		return false;
-	canBeImmediatelyLoaded = m_callbackCanBeImmediateApplied[type];
-	_load = m_callbackLoad[type];
-	_init = m_callbackInit[type];
-	_unload = m_callbackUnload[type];
-	return true;
-
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 void TResourceManager::HandlePakCreation() // FUNCTION: SHH 0x10f1a810
@@ -5802,7 +5802,7 @@ void TResourceManager::WritePakFiles(const TFileName& mapName) // FUNCTION: SHH 
 
 
 
-// STUB: SHH 0x10f17c90 ?WritePakFile@TResourceManager@@QAEXAAU?$TArray@PAUTResource_Base@@@@PBDW4EPakFileType@@H@Z // Only +E22/+101A/+1AA0/+1B46/+1BD4 differ. Restore asserts 2915/2930/3057/3060/3061 to 3039/3062/3304/3314/3315 after clearing the markers at 3213-3454. Keep 3589 fixed.
+
 
 
 
