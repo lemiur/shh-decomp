@@ -108,7 +108,7 @@ template void TArray<IInstancePtr<ICharacter> >::Clear();
 
 
 
-TCamComOmniNavigation::TCamComOmniNavigation() // STUB: SHH 0x10826b90 // Code-exact; frame 0x10 vs 0x08: the declined in-class TEnemyArray() reserves 8 bytes here (a declaration-only probe gives SAME). // /Ob1 probe: frame 0x10 vs retail 0x8; no single budget step gives it (first-site charge 1-64: 10,10,10,10,10,10,10; caller IL 1-64: 10,10,10,10,10,10,10; extra later site: 10,10,10,10,10,10,10)
+TCamComOmniNavigation::TCamComOmniNavigation() // STUB: SHH 0x10826b90 // Code-exact; frame 0x10 vs 0x08: the declined in-class TEnemyArray() reserves 8 bytes here (a declaration-only probe gives SAME). // /Ob1 probe: frame 0x10 vs retail 0x8; no single budget step gives it (first-site charge 1-64: 10,10,10,10,10,10,10; caller IL 1-64: 10,10,10,10,10,10,10; extra later site: 10,10,10,10,10,10,10) // /Ob1 tree: sig probes show TEnemyArray(), TSphere() and TVectorP(x,y,z) tried (the 8 bytes); member-init sites ignore body probes: up to 100 probe stores in an init-list inline before enemyArray, up to 80 in TCosAccel() and up to 32 later empty inline calls in the body leave them tried, so the ilprobe steps above do not apply to constructors; X360 _d has the whole constructor on line 111 (location zeroing and m_bUsingMouse included)
 	: m_weight(0.0f), m_isActive(false), m_inFirstPersonMode(false), m_bOrigLocked(false)
 {
 	location.Zero();
