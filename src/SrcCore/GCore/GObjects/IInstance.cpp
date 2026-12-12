@@ -114,7 +114,7 @@ bool IInstance::IsDefaultTemplateProperty(const TProperty* prop) // FUNCTION: SH
 
 
 
-void IInstance::Prop_Serialize() // STUB: SHH 0x10334c40 // Nested QueryPath and delegate tests with !StrICmp give 1517/1517 but lose seven claims braced or ICharacter::Init unbraced. Recover the latter's TText assignment budget first.
+void IInstance::Prop_Serialize() // FUNCTION: SHH 0x10334c40 // MATCH-PENDING: R17, XML_Deserialize uses !StrICmp and nested tests. X360 separates the tests but does not establish the comparison spelling.
 {
 	GetClassScriptDef()->Prop_AddInt("ID", id, 0x18, -1, 2000000000);
 	GetClassScriptDef()->Prop_AddIDStr("Name", m_instanceName, 8);

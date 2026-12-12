@@ -268,7 +268,7 @@ struct TFreeFXHandle
 	}
 };
 
-TCharEventManager::~TCharEventManager() // STUB: SHH 0x10715c90 // 0xbc vs 0xb4. X360 nested key and allocator tests in ClearAndDelete and Clear leave the gap. Track the first THashTemplate destructor spill (-0xb0 vs -0xa0) separately from this (-0xc8 vs -0xc0).
+TCharEventManager::~TCharEventManager() // STUB: SHH 0x10715c90 // X360 hash locals, nested allocator tests and AccumulateDataPointers via Push leave the first table spill at -0xb0 vs -0xa0. Trace the 16 bytes before it through dpHandles destruction.
 {
 	TArray<TFXHandle**> dpHandles;
 	dpHandles.Reserve(m_fxTable.m_table.TableSize());
