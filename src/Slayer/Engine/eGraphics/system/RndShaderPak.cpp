@@ -243,7 +243,7 @@ void TRndShaderPak::ShutDown() // FUNCTION: SHH 0x11155d50
 #define PAK_ALIGNMENT 1
 #define PAK_ALIGN(pos) (((pos) + (PAK_ALIGNMENT - 1)) & ~(PAK_ALIGNMENT - 1))
 
-void TRndShaderPak::WriteShaderPak(const char* sourcePath, const char* pakPath, bool bRequiresEndianSwap) // STUB: SHH 0x11155ea0 // every instruction matches once TArchiveWriteFile::SetRequiresEndianSwap is inline in StdFile.h (X360 stdfile.h:231); retail expands it, ours calls it
+void TRndShaderPak::WriteShaderPak(const char* sourcePath, const char* pakPath, bool bRequiresEndianSwap) // FUNCTION: SHH 0x11155ea0
 {
 	TFileRefList vsoFiles;
 	TFileRefList psoFiles;
