@@ -262,80 +262,80 @@ IWeapon::~IWeapon() // STUB: SHH 0x10439b10 // code-exact (X360 _d names idx/cou
 	}
 }
 
-IWeapon& IWeapon::operator=(IWeapon& srcWeapon) // STUB: SHH 0x10439da0 // R17 limit (owner ruling 2026-12-11): matched only with nine code-free statements (line 270) at X360 _d line 235; parked, since R17 allows one code-free statement per X360 code-less line // /Ob1 probe: frame 0xd4 vs retail 0xd8; retail frame with a 1-store inline call first in the body (+1 IL charged before the first site) or 1 more caller statements first in the body (+1 caller IL)
+IWeapon& IWeapon::operator=(IWeapon& srcWeapon) // FUNCTION: SHH 0x10439da0
 {
 	m_name = srcWeapon.m_name;
 	m_fileName = srcWeapon.m_fileName;
 	m_EquipType = srcWeapon.m_EquipType;
 
-	for (int i = 0; i < srcWeapon.m_components.Length(); ++i)
+	for (int iComponent = 0; iComponent < srcWeapon.m_components.Length(); ++iComponent)
 	{
-		TWeaponComponentBase* componentToCopy = srcWeapon.m_components[i];
+		TWeaponComponentBase* wpnCmpTemplate = srcWeapon.m_components[iComponent];
 		TWeaponComponentBase* componentToCreate = 0;
-		switch (componentToCopy->GetType())
+		switch (wpnCmpTemplate->GetType())
 		{
 		case WEAPON_COMPONENT_AMMO:
 			{
-				TWeaponComponentAmmo* pComponent = (TWeaponComponentAmmo*)componentToCopy;
-				componentToCreate = new TWeaponComponentAmmo(*pComponent);
+				TWeaponComponentAmmo* ammoTemplate = (TWeaponComponentAmmo*)wpnCmpTemplate;
+				componentToCreate = new TWeaponComponentAmmo(*ammoTemplate);
 			}
 			break;
-		case WEAPON_COMPONENT_DROP:
+		case WEAPON_COMPONENT_DROP: { } // an empty block, as X360 _d lines 252-258 show
 			break;
 		case WEAPON_COMPONENT_EQUIP:
 			{
-				TWeaponComponentEquip* pComponent = (TWeaponComponentEquip*)componentToCopy;
-				componentToCreate = new TWeaponComponentEquip(*pComponent);
+				TWeaponComponentEquip* equipTemplate = (TWeaponComponentEquip*)wpnCmpTemplate;
+				componentToCreate = new TWeaponComponentEquip(*equipTemplate);
 			}
 			break;
 		case WEAPON_COMPONENT_MELEE:
 			{
-				TWeaponComponentMelee* pComponent = (TWeaponComponentMelee*)componentToCopy;
-				componentToCreate = new TWeaponComponentMelee(*pComponent);
+				TWeaponComponentMelee* meleeTemplate = (TWeaponComponentMelee*)wpnCmpTemplate;
+				componentToCreate = new TWeaponComponentMelee(*meleeTemplate);
 			}
 			break;
 		case WEAPON_COMPONENT_PACK:
 			{
-				TWeaponComponentPack* pComponent = (TWeaponComponentPack*)componentToCopy;
-				componentToCreate = new TWeaponComponentPack(*pComponent);
+				TWeaponComponentPack* packTemplate = (TWeaponComponentPack*)wpnCmpTemplate;
+				componentToCreate = new TWeaponComponentPack(*packTemplate);
 			}
 			break;
 		case WEAPON_COMPONENT_PICKUP:
 			{
-				TWeaponComponentPickup* pComponent = (TWeaponComponentPickup*)componentToCopy;
-				componentToCreate = new TWeaponComponentPickup(*pComponent);
+				TWeaponComponentPickup* pickupTemplate = (TWeaponComponentPickup*)wpnCmpTemplate;
+				componentToCreate = new TWeaponComponentPickup(*pickupTemplate);
 			}
 			break;
-		case WEAPON_COMPONENT_SCOPE:
+		case WEAPON_COMPONENT_SCOPE: { } // an empty block, as X360 _d lines 292-298 show
 			break;
 		case WEAPON_COMPONENT_SHOOT:
 			{
-				TWeaponComponentShoot* pComponent = (TWeaponComponentShoot*)componentToCopy;
-				componentToCreate = new TWeaponComponentShoot(*pComponent);
+				TWeaponComponentShoot* shootTemplate = (TWeaponComponentShoot*)wpnCmpTemplate;
+				componentToCreate = new TWeaponComponentShoot(*shootTemplate);
 			}
 			break;
 		case WEAPON_COMPONENT_SHOOTAUTO:
 			{
-				TWeaponComponentShootAuto* pComponent = (TWeaponComponentShootAuto*)componentToCopy;
-				componentToCreate = new TWeaponComponentShootAuto(*pComponent);
+				TWeaponComponentShootAuto* shootautoTemplate = (TWeaponComponentShootAuto*)wpnCmpTemplate;
+				componentToCreate = new TWeaponComponentShootAuto(*shootautoTemplate);
 			}
 			break;
 		case WEAPON_COMPONENT_SHOOTBURST:
 			{
-				TWeaponComponentShootBurst* pComponent = (TWeaponComponentShootBurst*)componentToCopy;
-				componentToCreate = new TWeaponComponentShootBurst(*pComponent);
+				TWeaponComponentShootBurst* shootburstTemplate = (TWeaponComponentShootBurst*)wpnCmpTemplate;
+				componentToCreate = new TWeaponComponentShootBurst(*shootburstTemplate);
 			}
 			break;
 		case WEAPON_COMPONENT_OMNILIGHT:
 			{
-				TWeaponComponentOmniLight* pComponent = (TWeaponComponentOmniLight*)componentToCopy;
-				componentToCreate = new TWeaponComponentOmniLight(*pComponent);
+				TWeaponComponentOmniLight* omnilightTemplate = (TWeaponComponentOmniLight*)wpnCmpTemplate;
+				componentToCreate = new TWeaponComponentOmniLight(*omnilightTemplate);
 			}
 			break;
 		case WEAPON_COMPONENT_ATTACH:
 			{
-				TWeaponComponentAttach* pComponent = (TWeaponComponentAttach*)componentToCopy;
-				componentToCreate = new TWeaponComponentAttach(*pComponent);
+				TWeaponComponentAttach* attachTemplate = (TWeaponComponentAttach*)wpnCmpTemplate;
+				componentToCreate = new TWeaponComponentAttach(*attachTemplate);
 			}
 			break;
 		default:
