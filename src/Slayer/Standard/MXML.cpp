@@ -460,19 +460,19 @@ MXML::~MXML() // FUNCTION: SHH 0x10cb7870
 
 unsigned int MXML::SeekChar(char aCharacter, unsigned int startPos) // FUNCTION: SHH 0x10cb55d0
 {
-	bool bFound = false;
-	unsigned int nPos;
-
-	for (nPos = startPos; nPos < m_nFileSize; ++nPos)
+	for (unsigned int nPos = startPos; nPos < m_nFileSize; ++nPos)
 	{
-		if (m_pFile[nPos] == aCharacter) {
-			bFound = true;
-			break;
-		}
+		if (m_pFile[nPos] == aCharacter)
+			return nPos;
 	}
-	if (!bFound) return -1;
-	return nPos;
+	return -1;
 }
+
+
+
+
+
+
 
 int MXML::SeekAlphaChar(unsigned int startPos) // FUNCTION: SHH 0x10cb5600
 {
@@ -550,7 +550,7 @@ ETokenType MXML::ReadToken() // FUNCTION: SHH 0x10cb5650
 
 
 
-int MXML::ReadValue(unsigned int startPos) // FUNCTION: SHH 0x10cb5710
+int MXML::ReadValue(unsigned int startPos) // STUB: SHH 0x10cb5710 // The inlined SeekChar tail has a different branch layout. // Codex lane 7 run 2 matched ReadValue alone, but its MXML.cpp edit breaks ReadNodes 0x10cb7dd0 (99.4%) in this /O2 unit; backed out 2026-12-12
 {
 	int endPos = SeekChar('<', startPos);
 	int valuePos = SeekAlphaChar(startPos);
