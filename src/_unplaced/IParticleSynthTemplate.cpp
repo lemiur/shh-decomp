@@ -48,7 +48,7 @@ void IParticleSynthTemplate::Tick(const TGTickParams& params) // FUNCTION: SHH 0
 	DoTick(params.elapsed);
 }
 
-void IParticleSynthTemplate::RenderSetup(const TGTickParams&, unsigned short renderList) // STUB: SHH 0x107411b0 // 142/150, retail copies uninitialized [esp+54] to [esp+50] before GetInterface. VC8 elides pRenderer->GetInterface() receiver in both initialization and assignment. Look for a sibling PC initializer.
+void IParticleSynthTemplate::RenderSetup(const TGTickParams&, unsigned short renderList) // STUB: SHH 0x107411b0 // 142/150. Self-initializing pRenderer gives 150 but reads and writes esp+54. Retail writes esp+50 from +54, then overwrites +50 with GetInterface. Identify the distinct source of the first copy.
 {
 	TFXParticleInstance* pInstance = GetParticleInstance();
 	TParticleSynthInterface* pRenderer = TParticleSynthInterface::GetInterface();

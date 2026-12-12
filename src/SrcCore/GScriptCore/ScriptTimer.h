@@ -11,13 +11,14 @@ struct ScriptTimer
 	static float elapsed;
 	static void UpdateElapsed(float fElapsed) { elapsed = fElapsed; }
 	static float GetElapsed() { return elapsed; }
+
+
+
+
+
 	ScriptTimer() { time = 0.0f; ticks = 0; }
-	ScriptTimer(int i);
-	ScriptTimer(float f)
-	{
-		time = f;
-		ticks = TTickTime::TimeToTicks(f);
-	}
+	ScriptTimer(int i) { time = TTickTime::TicksToTime(i); ticks = TTickTime::TimeToTicks(time); }
+	ScriptTimer(float f) { time = f; ticks = TTickTime::TimeToTicks(f); }
 	operator int();
 	operator float();
 	ScriptTimer operator++(int __formal);
