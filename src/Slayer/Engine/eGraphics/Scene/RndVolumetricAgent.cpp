@@ -133,14 +133,14 @@ void TRndVolumetricAgent::SetupVolAttenParams(bool directionAttenEnabled, float 
 
 
 
-void TRndVolumetricAgent::PrepareForVolumetricRendering(TRndTexture* pPenetrationBuffer, unsigned int windowWidth, unsigned int windowHeight, float defaultminz, float defaultmaxz, float densityScale, float densityPower, float densityClamp, float attenuationRange, float attenuationPower, float currentRangeScale, float currentRangeShift, unsigned int volumetricDensityAttenParamsReg, unsigned int volLightAttenReg, unsigned int rangeRescaleReg) // STUB: SHH 0x1113ffe0 // all 1210 bytes equal but frame 0x104 vs 0x108: retail puts 4 more declined-inline reservation bytes between the TColor esp-save temp and the Height temp, 4 fewer above it // /Ob1 probe: frame 0x104 vs retail 0x108; no single budget step gives it (first-site charge 1-64: 104,104,104,104,104,104,fc; caller IL 1-64: 104,104,104,10c,10c,120,170; extra later site: 104,104,104,104,104,104,104)
+void TRndVolumetricAgent::PrepareForVolumetricRendering(TRndTexture* pPenetrationBuffer, unsigned int windowWidth, unsigned int windowHeight, float defaultminz, float defaultmaxz, float densityScale, float densityPower, float densityClamp, float attenuationRange, float attenuationPower, float currentRangeScale, float currentRangeShift, unsigned int volumetricDensityAttenParamsReg, unsigned int volLightAttenReg, unsigned int rangeRescaleReg) // FUNCTION: SHH 0x1113ffe0
 {
 	pPenetrationBuffer->SetDiscardFlag();
-	{
-		TRndFrameBuffer fb;
-		fb.SetRenderTarget(0, pPenetrationBuffer, 0, (eRndCubeFaceID)0, true);
-		TRndCameraState::SetRenderTarget(fb, false);
-	}
+	TRndCameraState::SetRenderTarget(TRndFrameBuffer(pPenetrationBuffer), false);
+
+
+
+
 
 	TRndCameraState::SetViewport(TRectangle(0.0f, 0.0f, (float)windowWidth, (float)windowHeight), false, defaultminz, defaultmaxz);
 	TRndDriver::ClearFrameBuffer(1, TColor(255, 0, 0, 0), 1.0f, 0);
@@ -155,8 +155,8 @@ void TRndVolumetricAgent::PrepareForVolumetricRendering(TRndTexture* pPenetratio
 	TRndDriver::SetVertexShader(gpVShaderFogBuffer);
 	TRndDriver::SetPixelShader(gpPShaderFogBuffer);
 
-	TRndDriver::SetVertexShaderConstant(0, (const float*)&TRndCameraState::GetShaderScreenMatrix(), 0, 1, 4);
-	TRndDriver::SetVertexShaderConstant(0xda, (const float*)&TRndCameraState::GetShaderWorldViewMatrix(), 0, 1, 3);
+	TRndDriver::SetVertexShaderMatrix4x4(0, (const float*)&TRndCameraState::GetShaderScreenMatrix(), 0, 1);
+	TRndDriver::SetVertexShaderMatrix4x3(0xda, (const float*)&TRndCameraState::GetShaderWorldViewMatrix(), 0, 1);
 
 	float depthCoefficients[4];
 	TRndCameraState::GetDepthCoefficients(depthCoefficients[0], depthCoefficients[1], depthCoefficients[2], depthCoefficients[3]);
