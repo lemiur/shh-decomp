@@ -923,7 +923,7 @@ void IFXGroup::SetOffset(const TMatrix4& tmOffset) // FUNCTION: SHH 0x107b76f0
 	m_tmRotation.rl.Set(0.0f, 0.0f, 0.0f);
 }
 
-const TString IFXGroup::toString() // STUB: SHH 0x107b7780
+const TString IFXGroup::toString() // FUNCTION: SHH 0x107b7780
 {
 	TString strDebug;
 	if (m_GroupInstance.GetGroupTemplate().IsPtrValid())
@@ -934,7 +934,7 @@ const TString IFXGroup::toString() // STUB: SHH 0x107b7780
 			TFXEventMapper* pMap = m_GroupInstance.GetGroupTemplate()->GetEventMapper(i);
 			if (pMap)
 			{
-				TResource<TFXTemplate> pTestTemplate = TParticleSynthInterface::GetInterface()->Template_Lock(*pMap->GetTemplateName(), pMap->GetTemplateType());
+				TResource<TFXTemplate> pTestTemplate = TParticleSynthInterface::GetInterface()->Template_Lock(*pMap->GetTemplateName(), pMap->m_aTemplateType);
 				pMap->m_pTemplate->SetName(*pMap->GetTemplateName());
 				strDebug += TString("  [%d] Mapper = %s (%s); Instance = %x\n", i, *pMap->GetTemplateName(), pTestTemplate.IsPtrValid() ? "Success" : "FAILED", m_GroupInstance.GetInstance(i));
 			}
