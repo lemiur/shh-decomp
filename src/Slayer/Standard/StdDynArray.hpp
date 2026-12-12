@@ -19,11 +19,11 @@
 
 namespace detail
 {
-	int ReadArrayHeader(TArchive& archive);
 	inline void ReadArrayFooter(TArchive& archive);
-	// VC8 resolves the WriteArrayHeader template at instantiation. A forward declaration changes MXML::ReadNodes codegen.
 	inline void WriteArrayFooter(TArchive& archive);
 }
+
+
 
 
 
@@ -288,11 +288,11 @@ inline T* TArray<T>::End() // FUNCTION: SHH 0x10097420 // FUNCTION: SHH 0x1009db
 
 
 
-
-
-
-
-
+template <class T>
+inline T const& TArray<T>::Back() const
+{
+	return At(Length() - 1);
+}
 
 
 
@@ -898,7 +898,7 @@ inline const T* TArray<T>::Data() const
 {
 	return pData;
 }
-
+// VC8 resolves ReadArrayHeader and WriteArrayHeader at instantiation. Forward declarations change MXML::ReadNodes codegen.
 template <class T>
 TArchive& operator<<(TArchive& archive, TArray<T>& array)
 {
@@ -941,19 +941,19 @@ TArchive& operator<<(TArchive& archive, TArray<T>& array)
 
 
 
-
-
-inline int detail::ReadArrayHeader(TArchive& archive)
-{
-	ASSERT(archive.IsReading());
-	archive.LabelBegin("TArray");
-	int maxItem; archive << maxItem;
-	int nItem; archive << nItem;
-	return nItem;
-}
-
 namespace detail
 {
+	inline int ReadArrayHeader(TArchive& archive)
+	{
+		ASSERT(archive.IsReading());
+		archive.LabelBegin("TArray");
+		int maxItem; archive << maxItem;
+		int nItem; archive << nItem;
+		return nItem;
+	}
+
+
+
 	inline void ReadArrayFooter(TArchive& archive)
 	{
 		ASSERT(archive.IsReading());

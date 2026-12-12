@@ -68,7 +68,7 @@ void TInvitationManager::RemoveTopItemFromDisplay() // FUNCTION: SHH 0x10ea6e30
 	}
 }
 
-void TInvitationManager::DisplayTopItem() // STUB: SHH 0x10ea6f00 // Codex lane 9 run 3 matched it with `template <class T> inline T const& TArray<T>::Back() const { return At(Length() - 1); }` added after Back() in StdDynArray.hpp, but that definition breaks MXML::ReadNodes 0x10cb7dd0 (/O2, 99.2%); needs a home for Back() const that the /O2 units do not see, or evidence of where the original defined it
+void TInvitationManager::DisplayTopItem() // FUNCTION: SHH 0x10ea6f00
 {
 	_UI::IUIManager* pUImgr = _UI::IUIManager::Instance();
 
