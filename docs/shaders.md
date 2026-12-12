@@ -139,16 +139,17 @@ so the original's disassembly is evidence for all three.
 
 ## Walls
 
-As of 2026-12-12, all 885 entry points are written. 581 match both paks and 304 are parked. The markers give
+As of 2026-12-12, all 885 entry points are written. 583 match both paks and 302 are parked. The markers give
 the remaining difference for each entry point.
 
-- **Literal pool order accounts for 292 shaders.** Only the order of the `def` rows and the corresponding
-  constant register numbers differ. Both builds differ for 170 shaders, only `SHADERS.PAK` for 62 and only
-  `SHADERSL.PAK` for 60. When comparing disassemblies, include references with source modifiers such as
+- **Literal pool order accounts for 290 shaders.** Only the order of the `def` rows and the corresponding
+  constant register numbers differ. Both builds differ for 170 shaders, only `SHADERS.PAK` for 59 and only
+  `SHADERSL.PAK` for 61. When comparing disassemblies, include references with source modifiers such as
   `c5_abs.y`. Missing these makes a row swap look like a register allocation difference. The byte comparison
   still requires the original numbering. Naming the basis directions separately lets the flat BRDF materials
   use just the first one. The compiler also distinguishes a local scale from a `const` scale, even when both
-  fold to the same value. Check shared changes across all materials in both builds.
+  fold to the same value. In `M_NMWDBRDF`, sharing a `static const` half-range between the ambient and dynamic
+  BRDF lookups changes the row order. Other materials need the literal in the shared lookup expression.
 - **Register allocation accounts for 11 shaders.** In the ten `M_GF` permutations without sunlight, the
   `cmp` after the fog-hole lookup selects fog depth and world height in opposite lanes. In
   `BFX_DepthOfField_PS_DOF_WriteDepth` the blur tap coordinates occupy different components of `r0` and `r1`.
