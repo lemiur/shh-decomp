@@ -2907,7 +2907,7 @@ IWoundManager::TBillboardInstance::TBillboardInstance() : m_FramesElapsed(0) // 
 {}
 
 
-bool IWoundManager::TBillboardInstance::Init(ICharacter* charHit, TIDString idsBillboard, const TMatrix4& impactMatrix, short boneIndex) // STUB: SHH 0x102cf190
+bool IWoundManager::TBillboardInstance::Init(ICharacter* charHit, TIDString idsBillboard, const TMatrix4& impactMatrix, short boneIndex) // STUB: SHH 0x102cf190 // /Ob1: matches with `if (m_pResBase != NULL)` in TResource::operator-> (StdGlobalResource.h:593, +IL in every operator-> trial), but that loses 10 claimed TResource callers (0x10419490, 0x105148f0, 0x10514b20, 0x10514d20, 0x1076fe30, 0x10befa00, 0x10ccf7e0, 0x10e87370, 0x10fbef10, 0x11054740)
 {
 	m_pInitData = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->FindBillboard(idsBillboard);
 	if (!m_pInitData)

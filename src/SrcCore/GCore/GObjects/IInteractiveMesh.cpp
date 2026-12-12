@@ -13942,7 +13942,7 @@ template TInteractiveAttachmentOverrideBound* TArray<TInteractiveAttachmentOverr
 template void TArray<TInteractiveAttachmentOverrideFeedback>::SetAllocLength(int);
 // FUNCTION: SHH 0x104141c0 ?Allocate@?$TArray@UTInteractiveAttachmentOverrideFeedback@@@@CAPAUTInteractiveAttachmentOverrideFeedback@@H@Z
 template TInteractiveAttachmentOverrideFeedback* TArray<TInteractiveAttachmentOverrideFeedback>::Allocate(int);
-// STUB: SHH 0x104142e0 ?SetAllocLength@?$TArray@UTLinkedMeshMapEntry@@@@QAEXH@Z // The shared array allocator uses a different growth and relocation branch for this record.
+// FUNCTION: SHH 0x104142e0 ?SetAllocLength@?$TArray@UTLinkedMeshMapEntry@@@@QAEXH@Z
 template void TArray<TLinkedMeshMapEntry>::SetAllocLength(int);
 // FUNCTION: SHH 0x10414450 ?Allocate@?$TArray@UTLinkedMeshMapEntry@@@@CAPAUTLinkedMeshMapEntry@@H@Z
 template TLinkedMeshMapEntry* TArray<TLinkedMeshMapEntry>::Allocate(int);
