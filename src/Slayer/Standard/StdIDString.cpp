@@ -534,7 +534,7 @@ TArchive& TIDString::Serialize(TArchive& a) // FUNCTION: SHH 0x10c95090
 	return a;
 }
 
-TIDString& TIDString::operator=(const TIDString& otherString) // STUB: SHH 0x10c95100 // Frame 180 vs 164, budget sweeps skip to 154. GetDivisor in both Insert/Remove gives 164 but loses five claims. Check FindItem/end expansion.
+TIDString& TIDString::operator=(const TIDString& otherString) // STUB: SHH 0x10c95100 // X360 d pos/i, second() and explicit null tests retain 0x180 vs 0x164. GetDivisor in both loses five claims. Isolate the 28-byte FindItem trial.
 {
 
 

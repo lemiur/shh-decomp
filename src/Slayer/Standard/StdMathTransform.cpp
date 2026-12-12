@@ -255,7 +255,7 @@ void TTransform::ApplyRotateParallelToPlane(const TVector& vOrig, const TVector&
 
 
 
-void TTransform::ApplyRotateNormal(const TVector& vOrig, const TVector& vNew) // STUB: SHH 0x10c90000 // Operator % keeps the 836-byte schedule. Named MACos gives 833. Check Cross return lifetime before final normalization.
+void TTransform::ApplyRotateNormal(const TVector& vOrig, const TVector& vNew) // STUB: SHH 0x10c90000 // Parenthesized Cross and MACos keep the +120 conversion swap (836/836). X360 d +218 calls Cross. Trace its result through LengthSquared.
 {
 	if (!vOrig.Compare(vNew, 0.00005f))
 	{
@@ -573,7 +573,7 @@ TRotation& TRotation::operator*=(const TRotation& other) // FUNCTION: SHH 0x10c8
 }
 
 
-TRotation& TRotation::operator+=(const TRotation& other) // STUB: SHH 0x10c8f120 // Combined Normal and scaling keep the z multiply reversed (743/743). Check scalar reuse across the inlined vector scale.
+TRotation& TRotation::operator+=(const TRotation& other) // STUB: SHH 0x10c8f120 // X360 d +148 scale order and operator*= retain the +271 swap (743/743). Check the last component of vResult.Normal().
 {
 	TVector vThis = axis.Normal();
 	vThis = vThis * (angle * DEGREES_TO_RADIANS);

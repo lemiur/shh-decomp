@@ -58,7 +58,7 @@ void TSplineHermite::PrepareHermite(float fTime) // FUNCTION: SHH 0x100f8080
 	m_fHC4 = fTimeCubed - fTimeSquared;
 }
 
-TVector TSplineHermite::Interpolate(int nStartKnot) // STUB: SHH 0x100f8250 // Knot timing and linear paths rebuilt (2216/2199). Check the two-knot return buffer and lifetime of each indexed load.
+TVector TSplineHermite::Interpolate(int nStartKnot) // STUB: SHH 0x100f8250 // Two-knot fallthrough gives 2194/2199, both branches 2203. Trace ecx hoisting at +60 and the k0 spill before the last-knot branch.
 {
 	TVector ret;
 	int nKnots = m_vKnotList.Length();
