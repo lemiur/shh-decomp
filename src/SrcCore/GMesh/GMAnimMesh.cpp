@@ -243,7 +243,7 @@ void TAnimSlot::SetFullBoneGroup(TGMAnimMesh* pMesh, TArray<TAnimSlot>& dSlots) 
 }
 
 
-void TAnimSlot::SetOrUpdateFullBoneGroup(TGMAnimMesh* pMesh, TArray<TAnimSlot>& dSlots) // STUB: SHH 0x10beddb0 every instruction equal with the parenthesized m_stateTweenWeight; retail packs the operator[] result temps of the playstate loop at 4-byte steps where ours uses 8 (frame 0x934 vs 0x940)
+void TAnimSlot::SetOrUpdateFullBoneGroup(TGMAnimMesh* pMesh, TArray<TAnimSlot>& dSlots) // STUB: SHH 0x10beddb0 every instruction equal with the parenthesized m_stateTweenWeight; retail packs the operator[] result temps of the playstate loop at 4-byte steps where ours uses 8 (frame 0x934 vs 0x940); GetFadeOutBuffer() (X360 PDB) at any three of the four line 314-315 sites gives 0x934 (all four 0x930, a tuned count), leaving the playstate operator[] temps 4 bytes low and the MathMin/MathMax temps swapped
 {
 	if (m_boneGroupId == -2)
 	{
