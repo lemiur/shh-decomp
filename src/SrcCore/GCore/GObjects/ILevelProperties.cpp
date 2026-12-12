@@ -800,7 +800,7 @@ template void TXMLPropertyTextStreamWriter::Serialize<TXMLEffectsGroupManager>(T
 // FUNCTION: SHH 0x1036da40 ??$XML_SerializeCommon@UTDbgXmlPropertyReader@@@TFogFX@@QAEXAAUTDbgXmlPropertyReader@@@Z
 // FUNCTION: SHH 0x1036db00 ??$Serialize@UTXMLPropertyFormatter@@@TWeatherFogFX@@QAEXAAUTXMLPropertyFormatter@@@Z
 // FUNCTION: SHH 0x1036df20 ??$Serialize@UTDbgXmlPropertyReader@@@TWeatherFogFX@@QAEXAAUTDbgXmlPropertyReader@@@Z
-// STUB: SHH 0x1036e710 ??$CommonSerialize@UTXMLPropertyFormatter@@@TWeatherFXTextures@@QAEXAAUTXMLPropertyFormatter@@@Z // Retail calls the TString attribute serializer without reserving its inline frame. // in this unit retail's XML_Attr<float>-first serializers reserve 0x30 (0x1036fd10, 0x1036f570) while these five XML_Attr<TString> sites reserve nothing: the TString stream targets need less nested reservation (the XML_Attr reader/writer pair, Standard headers)
+// STUB: SHH 0x1036e710 ??$CommonSerialize@UTXMLPropertyFormatter@@@TWeatherFXTextures@@QAEXAAUTXMLPropertyFormatter@@@Z // XML_Attr<TString> reserves 0x30 vs zero. Dropping either or both stream includes is flat. Trace the TString reader/writer trials against the float callers at 0x1036fd10 and 0x1036f570.
 // FUNCTION: SHH 0x1036e7f0 ??$CommonSerialize@UTDbgXmlPropertyReader@@@TWeatherFXTextures@@QAEXAAUTDbgXmlPropertyReader@@@Z
 // FUNCTION: SHH 0x1036e8d0 ??$CommonSerialize@UTXMLPropertyFormatter@@@TWeatherParticleFogFX@@QAEXAAUTXMLPropertyFormatter@@@Z
 // FUNCTION: SHH 0x1036ed40 ??$CommonSerialize@UTDbgXmlPropertyReader@@@TWeatherParticleFogFX@@QAEXAAUTDbgXmlPropertyReader@@@Z

@@ -48,7 +48,7 @@ namespace detail {
 
 		for (; first != last; ++first, ++where)
 		{
-			placement_new<typename ValueOf<Out>::Type>(where, *first);
+			(void)placement_new<typename ValueOf<Out>::Type>(where, *first);
 			first->~T();
 		}
 	}

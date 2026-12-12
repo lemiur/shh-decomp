@@ -243,7 +243,7 @@ void TAnimSlot::SetFullBoneGroup(TGMAnimMesh* pMesh, TArray<TAnimSlot>& dSlots) 
 }
 
 
-void TAnimSlot::SetOrUpdateFullBoneGroup(TGMAnimMesh* pMesh, TArray<TAnimSlot>& dSlots) // STUB: SHH 0x10beddb0 X360 _d names and lines (unbraced weight loops, totalSecondaryNonAdditiveWeight) adopted, byte-neutral; 0.0f/1.0f or MClamp do not move it. Every instruction equal with the parenthesized m_stateTweenWeight; retail packs the operator[] result temps of the playstate loop at 4-byte steps where ours uses 8 (frame 0x934 vs 0x940); GetFadeOutBuffer() (X360 PDB) at any three of the four line 314-315 sites gives 0x934 (all four 0x930, a tuned count), leaving the playstate operator[] temps 4 bytes low and the MathMin/MathMax temps swapped // /Ob1 probe: frame 0x940 vs retail 0x934; no single budget step gives it (first-site charge 1-64: 940,940,940,93c,93c,938,930; caller IL 1-64: 940,940,940,944,948,948,950; extra later site: 93c,93c,93c,93c,93c,93c,93c)
+void TAnimSlot::SetOrUpdateFullBoneGroup(TGMAnimMesh* pMesh, TArray<TAnimSlot>& dSlots) // FUNCTION: SHH 0x10beddb0
 {
 	if (m_boneGroupId == -2)
 	{
@@ -297,20 +297,20 @@ void TAnimSlot::SetOrUpdateFullBoneGroup(TGMAnimMesh* pMesh, TArray<TAnimSlot>& 
 
 			if (dSlots[i].m_active)
 			{
-				const TCBoneAnimTarget& secBoneGroup = pMesh->m_pBoneGroups.At(dSlots[i].GetBoneGroupId());
+				const TCBoneAnimTarget& secBoneGroup = pMesh->m_pBoneGroups[dSlots[i].GetBoneGroupId()];
 
 				float totalSecondaryNonAdditiveWeight = 0.0f;
 
 
 
 
-				for (int j = 0; j < dSlots[i].m_playstate.m_numAnimations; ++j)
-					if (!dSlots[i].m_playstate.m_entries[j].m_additive)
-						totalSecondaryNonAdditiveWeight += dSlots[i].m_playstate.m_entries[j].m_weight * (dSlots[i].m_stateTweenWeight) * dSlots[i].m_tweenInOutWeight;
+				for (int j = 0; j < dSlots[i].GetPlayState().m_numAnimations; ++j)
+					if (!dSlots[i].GetPlayState().m_entries[j].m_additive)
+						totalSecondaryNonAdditiveWeight += dSlots[i].GetPlayState().m_entries[j].m_weight * (dSlots[i].m_stateTweenWeight) * dSlots[i].m_tweenInOutWeight;
 
 				for (int j = 0; j < MAX_SLOT_ANIM; ++j)
-					if (dSlots[i].m_fadeOutBuffer.m_fadeEntries[j].IsActive() && !dSlots[i].m_fadeOutBuffer.m_entries[j].m_additive)
-						totalSecondaryNonAdditiveWeight += dSlots[i].m_fadeOutBuffer.m_entries[j].m_weight * dSlots[i].m_fadeOutBuffer.m_fadeEntries[j].m_fadeWeight * dSlots[i].m_tweenInOutWeight;
+					if (dSlots[i].GetFadeOutBuffer().m_fadeEntries[j].IsActive() && !dSlots[i].GetFadeOutBuffer().m_entries[j].m_additive)
+						totalSecondaryNonAdditiveWeight += dSlots[i].GetFadeOutBuffer().m_entries[j].m_weight * dSlots[i].GetFadeOutBuffer().m_fadeEntries[j].m_fadeWeight * dSlots[i].m_tweenInOutWeight;
 
 
 
@@ -323,7 +323,7 @@ void TAnimSlot::SetOrUpdateFullBoneGroup(TGMAnimMesh* pMesh, TArray<TAnimSlot>& 
 
 
 					ASSERT((secBoneGroup.m_bones[j] >= 0) && (secBoneGroup.m_bones[j] < MAX_BONE_COUNT));
-					boneWeights[secBoneGroup.m_bones[j]] = MMin(MMax(boneWeights[secBoneGroup.m_bones[j]] - totalSecondaryNonAdditiveWeight, 0.0), 1.0);
+					boneWeights[secBoneGroup.m_bones[j]] = MClamp(boneWeights[secBoneGroup.m_bones[j]] - totalSecondaryNonAdditiveWeight, 0.0f, 1.0f);
 
 				}
 			}
@@ -1062,11 +1062,11 @@ void TGMAnimMesh::Render_Debug() // FUNCTION: SHH 0x10bf1a90
 
 
 
-bool TGMAnimMesh::QueryDebugState(int slotIndex, float& weight, TString& animName, float& elapsed, float& duration, TString& slotdetails, TString& fadedetails) // STUB: SHH 0x10bf2440 // all equal; ours reserves the declined m_slots.At site's 4 bytes (a probe local in At grows that gap; &GetSlotState(slotIndex) keeps it), retail reserves nothing there // /Ob1 probe: frame 0x74 vs retail 0x70; no single budget step gives it (first-site charge 1-64: 74,74,74,74,74,74,74; caller IL 1-64: 74,74,74,74,74,74,74; extra later site: 74,74,74,74,74,74,74)
+bool TGMAnimMesh::QueryDebugState(int slotIndex, float& weight, TString& animName, float& elapsed, float& duration, TString& slotdetails, TString& fadedetails) // FUNCTION: SHH 0x10bf2440
 {
-	TAnimSlot* slot = &m_slots.At(slotIndex);
+	TAnimSlot* slot = &GetSlotState(slotIndex);
 
-	if (!slot->m_active || slot->m_playstate.m_numAnimations == 0)
+	if (!slot->m_active || slot->GetPlayState().m_numAnimations == 0)
 		return false;
 
 	weight = slot->m_stateTweenWeight;
@@ -1076,43 +1076,43 @@ bool TGMAnimMesh::QueryDebugState(int slotIndex, float& weight, TString& animNam
 
 	if (slot->m_stateIsTweening)
 	{
-		int fadeIndex = slot->m_fadeOutBuffer.FindMostInfluentialIndex();
+		int fadeIndex = slot->GetFadeOutBuffer().FindMostInfluentialIndex();
 
 		if (fadeIndex < 0)
-			animName.Set("None=>%s[%.2f]", TAnimationAPI::Anim_GetName(slot->m_playstate.m_entries[0].m_animation), slot->m_stateTweenWeight);
+			animName.Set("None=>%s[%.2f]", TAnimationAPI::Anim_GetName(slot->GetPlayState().m_entries[0].m_animation), slot->m_stateTweenWeight);
 		else
-			animName.Set("%s=>%s[%.2f]", TAnimationAPI::Anim_GetName(slot->m_fadeOutBuffer.m_entries[fadeIndex].m_animation), TAnimationAPI::Anim_GetName(slot->m_playstate.m_entries[0].m_animation), slot->m_stateTweenWeight);
+			animName.Set("%s=>%s[%.2f]", TAnimationAPI::Anim_GetName(slot->GetFadeOutBuffer().m_entries[fadeIndex].m_animation), TAnimationAPI::Anim_GetName(slot->GetPlayState().m_entries[0].m_animation), slot->m_stateTweenWeight);
 	}
 	else
 	{
-		animName = TAnimationAPI::Anim_GetName(slot->m_playstate.m_entries[0].m_animation);
+		animName = TAnimationAPI::Anim_GetName(slot->GetPlayState().m_entries[0].m_animation);
 	}
 
-	for (int i = 0; i < slot->m_playstate.m_numAnimations; ++i)
+	for (int i = 0; i < slot->GetPlayState().m_numAnimations; ++i)
 	{
-		if (slot->m_playstate.m_entries[i].m_weight > 0.0f)
+		if (slot->GetPlayState().m_entries[i].m_weight > 0.0f)
 			slotdetails.Append(TString("*"));
 		else
 			slotdetails.Append(TString(" "));
 
-		slotdetails.Append(TString("     %d: %s (%.2f) [%.1f/%d]\n", i, TAnimationAPI::Anim_GetName(slot->m_playstate.m_entries[i].m_animation), slot->m_playstate.m_entries[i].m_weight, slot->m_playstate.m_entries[i].m_time * TTickTime::m_tps, TTickTime::TimeToTicks(TAnimationAPI::Anim_GetLength(slot->m_playstate.m_entries[i].m_animation))));
+		slotdetails.Append(TString("     %d: %s (%.2f) [%.1f/%d]\n", i, TAnimationAPI::Anim_GetName(slot->GetPlayState().m_entries[i].m_animation), slot->GetPlayState().m_entries[i].m_weight, slot->GetPlayState().m_entries[i].m_time * TTickTime::m_tps, TTickTime::TimeToTicks(TAnimationAPI::Anim_GetLength(slot->GetPlayState().m_entries[i].m_animation))));
 	}
 
 	for (int i = 0; i < MAX_SLOT_ANIM; ++i)
 	{
-		if (!slot->m_fadeOutBuffer.m_fadeEntries[i].IsActive())
+		if (!slot->GetFadeOutBuffer().m_fadeEntries[i].IsActive())
 			continue;
 
-		if (slot->m_fadeOutBuffer.m_entries[i].m_weight * slot->m_fadeOutBuffer.m_fadeEntries[i].m_fadeWeight > 0.0f)
+		if (slot->GetFadeOutBuffer().m_entries[i].m_weight * slot->GetFadeOutBuffer().m_fadeEntries[i].m_fadeWeight > 0.0f)
 			fadedetails.Append(TString("*"));
 		else
 			fadedetails.Append(TString(" "));
 
-		fadedetails.Append(TString("     %d: %s (%.2f) [%.1f/%d]\n", i, TAnimationAPI::Anim_GetName(slot->m_fadeOutBuffer.m_entries[i].m_animation), slot->m_fadeOutBuffer.m_entries[i].m_weight * slot->m_fadeOutBuffer.m_fadeEntries[i].m_fadeWeight, slot->m_fadeOutBuffer.m_entries[i].m_time * TTickTime::m_tps, TTickTime::TimeToTicks(TAnimationAPI::Anim_GetLength(slot->m_fadeOutBuffer.m_entries[i].m_animation))));
+		fadedetails.Append(TString("     %d: %s (%.2f) [%.1f/%d]\n", i, TAnimationAPI::Anim_GetName(slot->GetFadeOutBuffer().m_entries[i].m_animation), slot->GetFadeOutBuffer().m_entries[i].m_weight * slot->GetFadeOutBuffer().m_fadeEntries[i].m_fadeWeight, slot->GetFadeOutBuffer().m_entries[i].m_time * TTickTime::m_tps, TTickTime::TimeToTicks(TAnimationAPI::Anim_GetLength(slot->GetFadeOutBuffer().m_entries[i].m_animation))));
 	}
 
-	elapsed = slot->m_playstate.m_entries[0].m_time;
-	duration = TAnimationAPI::Anim_GetLength(slot->m_playstate.m_entries[0].m_animation);
+	elapsed = slot->GetPlayState().m_entries[0].m_time;
+	duration = TAnimationAPI::Anim_GetLength(slot->GetPlayState().m_entries[0].m_animation);
 
 	return true;
 }

@@ -173,7 +173,7 @@ void TQuat::MakeMatrix(TMatrix4& mat) const // FUNCTION: SHH 0x10085e30
 
 
 
-void TQuat::MakeAxisAngle(TAxisAngle& axisAng) const // STUB: SHH 0x10087300 // X360 Slayer_d body (axis, angle; X360 _d 144 expands the same normalize: l, sqrt, c = 1/l, x/y/z *= c); the inlined TVector::Normalize keeps the multiply operands in the other register order (/O2 residue, as MAxisAngFromQuat). Permuter (8v): statement, literal, temporary and retparen changes over the StdMath headers, and Set/Normal() spellings of the axis, leave the x and z multiplies' destination registers as they are.
+void TQuat::MakeAxisAngle(TAxisAngle& axisAng) const // STUB: SHH 0x10087300 // Combined Set keeps the x/z multiply destinations reversed (261/261). Check the lifetime of Normalize's reciprocal against the _d expansion.
 {
 	TVector axis(x, y, z);
 	axis.Normalize();
@@ -571,70 +571,70 @@ inline float Tbl_Sin(const float* tbl, float input) // FUNCTION: SHH 0x10086610
 
 // The PC function has an unoptimized scalar path following a disabled SIMD branch.
 
-TQuat MQuatSlerp(const TQuat& quat_p, const TQuat& quat_q, float t, bool bMakeClosest) // STUB: SHH 0x10087d00 // The scalar path is recovered. The disabled SIMD branch and table alignment setup remain open.
+TQuat MQuatSlerp(const TQuat& quat_p, const TQuat& quat_q, float t, bool bMakeClosest) // STUB: SHH 0x10087d00 // PDB table extents and aligned flt_neg1 restored. Missing the disabled SIMD path (1323/2080). Verify the PC inline asm boundary.
 {
-	static bool bTablesReady;
-	static float acosTable[TABLE_LEN_ACOS + 1];
-	static float sinTable[TABLE_LEN_SIN + 1];
-	if (!bTablesReady)
+	static float* pvec_neg1;
+	static float tbl_acos[TABLE_LEN_ACOS];
+	static float tbl_sin[TABLE_LEN_SIN];
+	static bool initTables;
+	if (!initTables)
 	{
+		// The PC SIMD path reads four aligned lanes from this array.
+		static float flt_neg1[7] = { -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f };
+		pvec_neg1 = flt_neg1;
+		while (reinterpret_cast<unsigned int>(pvec_neg1) & 15)
+			++pvec_neg1;
+
 		for (int i = 0; i < TABLE_LEN_ACOS - 1; ++i)
-			acosTable[i] = MACos(i / (double)(TABLE_LEN_ACOS - 2));
-		acosTable[TABLE_LEN_ACOS - 1] = acosTable[TABLE_LEN_ACOS - 2];
+		{
+			float f = i / (double)(TABLE_LEN_ACOS - 2);
+			tbl_acos[i] = MACos(f);
+		}
+		tbl_acos[TABLE_LEN_ACOS - 1] = tbl_acos[TABLE_LEN_ACOS - 2];
+
 		for (int i = 0; i < TABLE_LEN_SIN - 1; ++i)
-			sinTable[i] = MSin(i * (double)kPi / (TABLE_LEN_SIN - 2));
-		sinTable[TABLE_LEN_SIN - 1] = sinTable[TABLE_LEN_SIN - 2];
-		bTablesReady = true;
+		{
+			float f = i * (double)kPi / (TABLE_LEN_SIN - 2);
+			tbl_sin[i] = MSin(f);
+		}
+		tbl_sin[TABLE_LEN_SIN - 1] = tbl_sin[TABLE_LEN_SIN - 2];
+		initTables = true;
 	}
 
-	TQuat result;
+	TQuat qt;
 	TQuat q(quat_q);
 	// The retail scalar path always chooses the closest representation.
 	q.MakeClosest(quat_p);
-	float cosOmega = quat_p.x * q.x + quat_p.y * q.y + quat_p.z * q.z + quat_p.w * q.w;
-	float scaleP, scaleQ;
-	if (1.0 + cosOmega > (double)kQuatEpsilon)
+	float cosom = quat_p.x * q.x + quat_p.y * q.y + quat_p.z * q.z + quat_p.w * q.w;
+	float sclp, sclq;
+	if (1.0 + cosom > (double)kQuatEpsilon)
 	{
-		if (1.0 - cosOmega > (double)kQuatEpsilon)
+		if (1.0 - cosom > (double)kQuatEpsilon)
 		{
-			float omega = Tbl_ACos(acosTable, cosOmega);
-			float sinOmega = Tbl_Sin(sinTable, omega);
-			float invSin = 1.0 / sinOmega;
-			scaleP = Tbl_Sin(sinTable, (1.0 - t) * omega) * invSin;
-			scaleQ = Tbl_Sin(sinTable, t * omega) * invSin;
+			float omega = Tbl_ACos(tbl_acos, cosom);
+			float sinom = Tbl_Sin(tbl_sin, omega);
+			float rcp = 1.0 / sinom;
+			sclp = Tbl_Sin(tbl_sin, (1.0 - t) * omega) * rcp;
+			sclq = Tbl_Sin(tbl_sin, t * omega) * rcp;
 		}
 		else
 		{
-			scaleP = 1.0 - t;
-			scaleQ = t;
+			sclp = 1.0 - t;
+			sclq = t;
 		}
 		for (int i = 0; i < 4; ++i)
-			result[i] = scaleP * quat_p[i] + scaleQ * q[i];
+			qt[i] = sclp * quat_p[i] + sclq * q[i];
 	}
 	else
 	{
-		result.Set(-quat_p.y, quat_p.x, -quat_p.w, quat_p.z);
-		scaleP = MSin((1.0 - t) * (double)kHalfPi);
-		scaleQ = MSin(t * (double)kHalfPi);
+		qt.Set(-quat_p.y, quat_p.x, -quat_p.w, quat_p.z);
+		sclp = MSin((1.0 - t) * (double)kHalfPi);
+		sclq = MSin(t * (double)kHalfPi);
 		for (int i = 0; i < 4; ++i)
-			result[i] = scaleP * quat_p[i] + scaleQ * result[i];
+			qt[i] = sclp * quat_p[i] + sclq * qt[i];
 	}
-	return result;
+	return qt;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1160,7 +1160,7 @@ TQuat MQuatOrthog(const TQuat& p, const TVector& axis) // FUNCTION: SHH 0x10088d
 	return p * axis;
 }
 
-TQuat MQuatSquadrev(float angle, const TVector& axis, const TQuat& p, const TQuat& a, const TQuat& b, const TQuat& q, float t) // STUB: SHH 0x10088f90 // X360 Slayer_d body; retail keeps r in its own slot so all three MQuatSquad calls tail-merge into it, ours forwards r into per-path temporaries (frame 0x30 vs 0x40). Permuter (8v): no closer state; `return MQuatSquad(p, a, b, q, t);` in the first branch turns NRVO off and gives r its own slot (frame 0x3c vs 0x40), but X360 _d keeps `r = ...; return r;` (1167-1168).
+TQuat MQuatSquadrev(float angle, const TVector& axis, const TQuat& p, const TQuat& a, const TQuat& b, const TQuat& q, float t) // STUB: SHH 0x10088f90 // Frame 30 vs 40. Parenthesized r still forwards the result and branch-local pp/qq give 1433/1473. Check the shared return slot at all three calls.
 {
 	float omega = angle * 0.5f;
 	float nrevs = 0.0f;
@@ -1219,7 +1219,7 @@ TQuat MQuatFromAxisAng(const TAxisAngle& aa) // FUNCTION: SHH 0x10086700
 
 
 
-TAxisAngle MAxisAngFromQuat(const TQuat& q) // STUB: SHH 0x100896d0 // X360 Slayer_d body (TQuat::Normalize in its X360 form, TVector4::Set with the angle); only the inlined Normalize's last `w *= c` multiplies into the other register (the /O2 residue of the TVector::operator*= sites). Permuter (8v): /O2 canonicalises the operand order (w = c * w, w = w * c, w *= c compile alike); no TQuat::Normalize spelling keeps its own claim and moves it; caller and unit context do not change it.
+TAxisAngle MAxisAngFromQuat(const TQuat& q) // STUB: SHH 0x100896d0 // Split axis/angle setters leave the w multiply reversed (547/547). Trace the Normalize reciprocal through the last component.
 {
 	TQuat qn(q);
 	TAxisAngle axisAngle;

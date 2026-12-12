@@ -1984,7 +1984,7 @@ void IObject::Render_DebugAttachments(const TDebugDrawOptions& options) // FUNCT
 		}
 	}
 
-}void IObject::Render_Debug(const TDebugDrawOptions& options) // STUB: SHH 0x1033fa30 // frame 0x1e8 vs retail 0x1d8; retail spills the TResource operator-> result before pushing GetMesh's index (GetMesh tried in retail, a plain call order in ours); X360 _d 1996 expands GetMesh(i) with its asserts
+}void IObject::Render_Debug(const TDebugDrawOptions& options) // STUB: SHH 0x1033fa30 // 0x1e8 vs 0x1d8. GetCurrentBoundSphere gives 0x208 with or without RndModel.hpp. GetRZ/GetTranslation are flat. Check the GetMesh trial together with the two different Normal expansions.
 {
 	if (options.drawBoundingSpheres && Mesh() && Mesh()->m_pModel.IsPtrValid())
 	{

@@ -1902,7 +1902,7 @@ template void TArray<StdAudioHierarchy>::SetAllocLength(int);
 template void TArray<StdAudioHierarchy>::Expand(int);
 // FUNCTION: SHH 0x10c89790 ?Erase@?$TArray@PAUStdAudioConfiguration@StdAudio@@@@QAEXPAPAUStdAudioConfiguration@StdAudio@@0@Z
 // FUNCTION: SHH 0x10c89870 ?Erase@?$TArray@PAUTResource_Base@@@@QAEXPAPAUTResource_Base@@0@Z
-// STUB: SHH 0x10c89950 ??$Serialize@UStdAudioHierarchy@StdAudio@@@TXMLPropertyFormatter@@AAEXPBDAAUStdAudioHierarchy@StdAudio@@AAUTArchive@@@Z // FRAME -4 (0x4c vs 0x50), code exact: ours tries the inline XML_Serialize at all three sites (binary read, binary write, inside the declined text-writer Serialize) with 5 XML_Attr and 1 XML_ElementList trials among them; retail reserves one more 4-byte trial. Neutral IL in StdAudioHierarchy::XML_Serialize breaks XML_ElementList 0x10c89af0 and does not move this frame.
+// STUB: SHH 0x10c89950 ??$Serialize@UStdAudioHierarchy@StdAudio@@@TXMLPropertyFormatter@@AAEXPBDAAUStdAudioHierarchy@StdAudio@@AAUTArchive@@@Z // Frame 0x4c vs 0x50. X360 _d lines 24-27 confirm all three XML_Attr calls and XML_ElementList. Extra XML_Serialize IL loses 0x10c89af0. Trace the nested text-writer trial for the missing 4 bytes.
 template void TXMLPropertyFormatter::Serialize<StdAudio::StdAudioHierarchy>(char const*, StdAudio::StdAudioHierarchy&, TArchive&);
 
 // FUNCTION: SHH 0x10c89af0 ??$XML_ElementList@UStdAudioHierarchy@StdAudio@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UStdAudioHierarchy@StdAudio@@@@H@Z

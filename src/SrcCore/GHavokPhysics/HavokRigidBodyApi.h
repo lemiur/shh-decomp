@@ -35,16 +35,16 @@ private:
 	hkVector4 m_translation;
 };
 
-inline hkTransform::hkTransform(const hkTransform& t)
+inline hkTransform::hkTransform(const hkTransform& t) // Havok 5.0 SDK hkTransform.inl
 {
-	const hkVector4 col0(t.getColumn(0));
-	const hkVector4 col1(t.getColumn(1));
-	const hkVector4 col2(t.getColumn(2));
-	const hkVector4 col3(t.getColumn(3));
-	getColumn(0) = col0;
-	getColumn(1) = col1;
-	getColumn(2) = col2;
-	getColumn(3) = col3;
+	const hkVector4 r0 = t.m_rotation.getColumn(0);
+	const hkVector4 r1 = t.m_rotation.getColumn(1);
+	const hkVector4 r2 = t.m_rotation.getColumn(2);
+	const hkVector4 r3 = t.m_rotation.getColumn(3);
+	m_rotation.getColumn(0) = r0;
+	m_rotation.getColumn(1) = r1;
+	m_rotation.getColumn(2) = r2;
+	m_rotation.getColumn(3) = r3;
 }
 #include "../../Slayer/Tools/HavokTools/HavokStandard.h"
 class hkColor

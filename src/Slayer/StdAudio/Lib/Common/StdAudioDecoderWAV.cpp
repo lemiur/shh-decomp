@@ -296,8 +296,8 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoderWAV::GetFmtPayload() // FUNCTION: SH
 
 
 
-StdAudio::SA_ERROR StdAudio::StdAudioDecoderWAV::GetDataPayload(const double& timeToWork) // STUB: SHH 0x10c35ea0 // /Ob1: matches with { } on the four single-statement ifs of StdAudioPatchBase::AcquireOutputBuffer (StdAudioPatch.h 92, 99, 101, 108; about +4 IL there); X360 _d 524-525, 527-528 and 539-540 show three of them unbraced, so not adopted // /Ob1 probe: frame 0xa4 vs retail 0x98; retail frame with a 8-store inline call first in the body (+8 IL charged before the first site)
-{ // Frame 0xa4 vs retail 0x98: ours reserves the declined ReleaseInputBuffer locals (12 bytes), retail does not. One non-free inline expansion (a 5-store probe) anywhere in the body drops that reservation and matches retail; free or empty probes and code-free statements do not, so the original expands one helper (same code) that this body open-codes
+StdAudio::SA_ERROR StdAudio::StdAudioDecoderWAV::GetDataPayload(const double& timeToWork) // FUNCTION: SHH 0x10c35ea0 // MATCH-PENDING: R17, explicit heartbeat and output pointer comparisons in AcquireOutputBuffer affect only the inline budget.
+{
 	if (!m_pfOutput || !m_pbInput)
 		return SA_ERROR_CANNOT_ATTACH;
 

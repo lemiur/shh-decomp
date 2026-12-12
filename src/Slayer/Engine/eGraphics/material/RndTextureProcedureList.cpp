@@ -121,7 +121,7 @@ inline TRndTextureProcedure* TRndTextureProcedureConstructor::operator()(TXMLPro
 
 
 
-void TRndTextureProcedureList::PopulateFromXML(const char* filename) // STUB: SHH 0x1106ed80 // X360 _d names (xmlReader, xmlParser), braces and lines (PC = X360 - 1) are byte-neutral; frame 0x100 vs 0xfc. X360 passes textReader through TResource::operator T*() (stdglobalresource.h:572, not in ours); adding it changes nothing here. /Ob1 probe: retail frame with a 32-store inline call first in the body or one more later site. The extra 4 bytes are declined-inline reservation below the GetResource temp at -196 (ours 36 unused bytes, retail 32)
+void TRndTextureProcedureList::PopulateFromXML(const char* filename) // FUNCTION: SHH 0x1106ed80
 {
 
 
@@ -129,7 +129,7 @@ void TRndTextureProcedureList::PopulateFromXML(const char* filename) // STUB: SH
 	TXMLTextReaderParams params;
 	TResource<TTextReader> textReader;
 	IResource()->GetResource(textReader, TFileName(filename), 0x15);
-	IResource()->Lock(textReader.m_pResBase, &params);
+	IResource()->Lock(textReader, &params);
 
 	if (textReader.IsPtrValid())
 	{
@@ -146,7 +146,7 @@ void TRndTextureProcedureList::PopulateFromXML(const char* filename) // STUB: SH
 		}
 	}
 
-	IResource()->Unlock(textReader.m_pResBase, false, false);
+	IResource()->Unlock(textReader);
 
 }
 void TRndTextureProcedureList::SynchronizeForMultithreading() // FUNCTION: SHH 0x1106f010

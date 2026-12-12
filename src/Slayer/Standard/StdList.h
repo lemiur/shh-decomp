@@ -53,8 +53,11 @@ struct TCircularArray
 	int GetSize() const { return m_allocSize; }
 	iterator Begin() const { return iterator(this, m_head); }
 	iterator End() const { return iterator(this, m_tail); }
+	iterator First() const { return iterator(this, m_head); }
+	iterator Last() const { return iterator(this, _PrevIndex(m_tail)); }
 	void Expand(int size);
 	void Copy(const TCircularArray<T>& source);
+	TCircularArray<T>& operator=(const TCircularArray<T>& copy) { Copy(copy); return *this; }
 
 private:
 	unsigned int m_head;
@@ -66,9 +69,6 @@ private:
 	unsigned int _NextIndex(unsigned int _el) const { if (_el >= m_size - 1) return 0; return _el + 1; }
 	unsigned int _PrevIndex(unsigned int _el) const;
 };
-
-
-
 
 
 
@@ -2114,7 +2114,7 @@ inline void TCircularArray<T>::Expand(int size)
 		expanded.Push(*iter);
 		++count;
 	}
-	Copy(expanded);
+	*this = expanded;
 }
 
 template <class T>
