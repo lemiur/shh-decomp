@@ -723,15 +723,16 @@ void TRndReflectionAgent::Execute() // FUNCTION: SHH 0x11126520
 				TRndDriver::SetPixelShaderConstant(6, (const float*)poissonScaled, 0, 8, 1);
 
 				if (j == 0)
+				{
 					TRndDriver::SetTexture(0, gReflectionBlurTarget);
+				}
 				else
+				{
 					TRndDriver::SetTexture(0, gReflectionMipTargets[j - 1]);
+				}
 
 				gReflectionMipTargets[j]->SetDiscardFlag();
-				{
-					TRndFrameBuffer fb(gReflectionMipTargets[j], true);
-					TRndCameraState::SetRenderTarget(fb, true);
-				}
+				TRndCameraState::SetRenderTarget(gReflectionMipTargets[j], true);
 				TRndVFX::DrawQuad(0.0f, 0.0f, 1.0f, 1.0f);
 			}
 
@@ -753,7 +754,6 @@ void TRndReflectionAgent::Execute() // FUNCTION: SHH 0x11126520
 		}
 	}
 }
-
 
 
 
