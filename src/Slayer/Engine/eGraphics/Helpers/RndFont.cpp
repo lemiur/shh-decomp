@@ -399,7 +399,7 @@ TRndFont::TRndFont(TResource<TRndTexture>& pTexture, float kerning, float master
 }
 
 
-TRndFont::TRndFont(TResource<TRndTexture>& pTexture, const char* pFilename, float masterScale) // FUNCTION: SHH 0x10fdcf40 // MATCH-PENDING: R17, unbraced loops set the inline budget despite the X360 _d back-edge at line 466.
+TRndFont::TRndFont(TResource<TRndTexture>& pTexture, const char* pFilename, float masterScale) // FUNCTION: SHH 0x10fdcf40
 {
 
 	TTextReaderParams textparams(" ", "", " ", "");
@@ -443,11 +443,11 @@ TRndFont::TRndFont(TResource<TRndTexture>& pTexture, const char* pFilename, floa
 	}
 
 	{
-		int iLine;
-		for (iLine = 0; iLine < pReader->nLines; ++iLine)
+		int iLine = 0;
+		for (; iLine < pReader->nLines; ++iLine)
 			if (pReader->dLine[iLine].indexFirstString == iString)
 				break;
-		for (; iLine < pReader->nLines; ++iLine)
+		for (; iLine < pReader->nLines; ++iLine) {
 			if (pReader->dLine[iLine].indexStringCount >= 4)
 			{
 				int iString = pReader->dLine[iLine].indexFirstString;
@@ -463,15 +463,15 @@ TRndFont::TRndFont(TResource<TRndTexture>& pTexture, const char* pFilename, floa
 				int uv3 = AToI(pReader->GetString(iString++));
 				characterUVs.Add(TCharCoords(uv0, uv1, uv2, uv3));
 			}
-
+		}
 	}
 	CreateFontMaterial();
 
 	Set(pTexture, static_cast<float>(kerning), masterScale, s_fonts.Length(), characterUVs.Length(), charWidth, charHeight, &characterUVs[0], &characterMap[0]);
 
-	IStandard->base.pIF->pRes->Unlock(pReader, false, false);
-
+	IStandard->base.pIF->pRes->Unlock(pReader);
 }
+
 
 void TRndFont::DestroyDefault() // FUNCTION: SHH 0x10fdd9e0
 {

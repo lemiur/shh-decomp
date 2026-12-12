@@ -1605,7 +1605,7 @@ void TRndClothMesh::UpdateInternalCollisionPrimitives(const TRndDynamicRenderabl
 
 
 
-void TRndClothMesh::UpdateAttachmentPoints(const TRndDynamicRenderable* pParentRenderable, unsigned int boneGroupID) // STUB: SHH 0x11036a80 // Set expands after Matrix4Transform (475/453). Direct world matrix access and explicit cloth conversion were inert. Grouped products cost reflection. Check the implicit cloth copy assignment's inline cost.
+void TRndClothMesh::UpdateAttachmentPoints(const TRndDynamicRenderable* pParentRenderable, unsigned int boneGroupID) // STUB: SHH 0x11036a80 // Set expands (475/453). _d +0x264 confirms a whole cloth copy after conversion. Direct Set gives 464 and drops the copy. Check Matrix4Transform cost against InsertReflectionCameras.
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "Cloth_UpdateAttachmentPoints");
 
