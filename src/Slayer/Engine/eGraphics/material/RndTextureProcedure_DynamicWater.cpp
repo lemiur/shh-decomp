@@ -279,7 +279,7 @@ TRndTexture* TRndTextureProcedure_DynamicWater::GetPreviousSimulationTexture() /
 
 
 
-void TRndTextureProcedure_DynamicWater::UpdateSimTextures() // STUB: SHH 0x1107a110 // Sampler 317 displaces BlendEnable_Set 324 (0x16c vs 0x160). const stateVal and braced GetPtr return neutral. GetPtr if/else fixes the frame but adds a jump. Seek +2 IL in SetRenderTarget or PushCurrent.
+void TRndTextureProcedure_DynamicWater::UpdateSimTextures() // STUB: SHH 0x1107a110 // Sampler 317 displaces BlendEnable_Set 324 (0x16c vs 0x160). Camera dirty-mask, loop, PushCurrent and IsPtrValid forms neutral. GetResourceBase loses 0x1107aa20. Check +2 IL across earlier SetTexture null tests (GetPtr if/else adds a jump).
 {
 
 	TRndDynamicTexture* pRenderTarget = TRndDynamicTextureManager::AcquireTexture(m_waterSimTextureFormat);
