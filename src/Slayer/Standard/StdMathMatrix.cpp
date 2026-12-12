@@ -201,7 +201,7 @@ TVector TMatrix3Methods::SolveLinearEquation(const TVector& v1, const TMatrix3& 
 }
 
 
-void Matrix3InverseAffineScale(TMatrix3* pDst, const TMatrix3* pSrc) // STUB: SHH 0x100812c0 // X360 Slayer_d body; the unrolled column loop and the row scaling (TVector::operator*=) keep a different SSE schedule, the same /O2 residue as Matrix4InverseAffineScale and Matrix4InterpolateScaled.
+void Matrix3InverseAffineScale(TMatrix3* pDst, const TMatrix3* pSrc) // FUNCTION: SHH 0x100812c0
 {
 	TVector r1(pSrc->rx.x, pSrc->ry.x, pSrc->rz.x);
 	TVector r2(pSrc->rx.y, pSrc->ry.y, pSrc->rz.y);

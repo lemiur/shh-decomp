@@ -7,7 +7,7 @@
 // over /Ob1's size cap for a no-argument member, so /Od callers call it and reserve its frame, as retail does.
 inline float TVector::Length() const
 {
-	return MSqrt(x * x + y * y + z * z);
+	return (MSqrt(x * x + y * y + z * z)); // the parentheses reach VC8's IL: /O2 callers (Matrix3InverseAffineScale) allocate registers differently without them
 }
 
 inline TVector& TVector::operator*=(float pMul)
