@@ -1,12 +1,12 @@
 #include "nm_area.h"
 #include "../../../Standard/StdDynArray.hpp"
+#include "../../../Standard/StdBitField.h"
 #include "../../../Standard/StdMathLineSeg.h"
 #include "../../../Standard/StdMathPlane.h"
 #include "../SurfaceOptions.h"
 #include "../EdgeOptions.h"
 #include "../../../Standard/StdSimple.h"
 #include <float.h>
-
 void TNMArea::FixEdgeListAreaIndexes() // FUNCTION: SHH 0x1089ca00
 {
 	for (unsigned short edgeidx = 0; edgeidx < m_EdgeList.Length(); ++edgeidx)
@@ -521,7 +521,7 @@ unsigned short TNMArea::FindOrAddFaceAttribute(TSurfaceOptions& faceopt) // FUNC
 
 
 
-unsigned short TNMArea::FindOrAddEdgeAttribute(TEdgeOptions& edgeopt) // STUB: SHH 0x1089ed80 // Missing 12 bytes before Length. Inline TNMEdgeAtr gives 0x4c vs 0x48. Using At there fixes this caller but loses 0x108a1610 (191/197). Trace the constructor trial retaining the [] result.
+unsigned short TNMArea::FindOrAddEdgeAttribute(TEdgeOptions& edgeopt) // FUNCTION: SHH 0x1089ed80
 {
 	TNMEdgeAtr attrib(edgeopt);
 
@@ -811,17 +811,17 @@ TNMFaceAtr::TNMFaceAtr(TSurfaceOptions& surfaceopt)
 	}
 }
 
-TNMEdgeAtr::TNMEdgeAtr(TEdgeOptions& edgeopt)
+inline TNMEdgeAtr::TNMEdgeAtr(TEdgeOptions& edgeopt)
 {
 	for (int i = 0; i < edgeopt.m_NavEdgeFlags.Length(); ++i)
-	{
 		if (edgeopt.m_NavEdgeFlags[i])
 			m_Flags.Set(i);
-	}
 
 	m_Cost = edgeopt.m_fCost;
 	m_Link1 = edgeopt.m_link1;
 }
+
+
 
 TNMFace::TNMFace()
 	: m_nFaceAtrIdx(TNMEdge::INVALID_INDEX), m_center(FLT_MIN, FLT_MIN, FLT_MIN),

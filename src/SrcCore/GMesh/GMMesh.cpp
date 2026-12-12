@@ -494,7 +494,7 @@ bool TGMMesh::Unload() // FUNCTION: SHH 0x10c07c90
 	return true;
 }
 
-void TGMMesh::Update_Base(const TMatrix4& modelToWorld, float elapsed, float scale, const TVector& vRndBoundOffset) // STUB: SHH 0x10c07f90 // Both attachment [] temporaries agree. Direct TMatrix3 scaling and a nested bone check leave GetBoneMatrices out of line (759/827). Check the inline cost of TResource::operator-> before the bone loop.
+void TGMMesh::Update_Base(const TMatrix4& modelToWorld, float elapsed, float scale, const TVector& vRndBoundOffset) // STUB: SHH 0x10c07f90 // GetBoneMatrices stays a call (759/827) with explicit null checks, matrix copy initialization and 1-6 empty-line probes. Check TResource::operator-> cost before the two GetBoneData calls.
 {
 	if (!m_pModel.IsResourceValid())
 		return;
