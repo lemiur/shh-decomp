@@ -163,7 +163,7 @@ bool TAISensorNeedlerRetreatPosition::UpdateSensor() // STUB: SHH 0x10dfc760 // 
 
 
 
-void TAISensorNeedlerRetreatPosition::NotifyDatabaseRefreshed() // STUB: SHH 0x10dfd260 // -4 bytes in retail (sub esp 0x48 vs 0x44): body as X360 _d; ours reserves 4 more bytes for the declined GetCustomField site (AIXML.h); the X360 const-reference form changes nothing
+void TAISensorNeedlerRetreatPosition::NotifyDatabaseRefreshed() // STUB: SHH 0x10dfd260 // The 4 bytes are the TErrorString temp of TArray::At, tried three levels down (GetCustomField > GetAsRef > At) where the site has one later first-level site (GetAsFloat); retail does not try it. GCF/Contains X360 forms, implicit key conversion and caller-side IL change nothing; GetAsRef +12 neutral IL fixes 0x10dff2e0 only and breaks 0x10dfa780/0x10e02ed0/0x10e07190.
 {
 	Parent::NotifyDatabaseRefreshed();
 

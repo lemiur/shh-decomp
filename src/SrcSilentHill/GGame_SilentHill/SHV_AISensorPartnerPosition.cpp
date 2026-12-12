@@ -58,7 +58,7 @@ void TAISensorPartnerPosition::InitSensor(EAISensorType eSensorType, TAI* pAI) /
 
 
 
-void TAISensorPartnerPosition::NotifyDatabaseRefreshed() // STUB: SHH 0x10dff2e0 // sub esp 0x88 vs retail 0x84: body as X360 _d; ours reserves 4 more bytes for the declined GetCustomField site (AIXML.h)
+void TAISensorPartnerPosition::NotifyDatabaseRefreshed() // STUB: SHH 0x10dff2e0 // Second site only: its GetAsRef trial tries TArray::At (TErrorString temp, 4 bytes), the first site does not; retail tries it at neither (cause shared with 0x10dfd260).
 {
 	Parent::NotifyDatabaseRefreshed();
 

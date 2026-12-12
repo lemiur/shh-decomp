@@ -76,7 +76,7 @@ bool TAIStateFeralStalk::Initialize(TAI* pAI) // FUNCTION: SHH 0x10df7640
 
 
 
-void TAIStateFeralStalk::RefreshCustomData() // STUB: SHH 0x10df7670 // -4 bytes in retail (sub esp 0x5c vs 0x58): body as X360 _d (braced early return changes nothing); ours reserves 4 more bytes for the declined GetCustomField site (AIXML.h)
+void TAIStateFeralStalk::RefreshCustomData() // STUB: SHH 0x10df7670 // The 4 bytes are TArray::At's temp inside the declined GetCustomField > GetAsRef trial (cause shared with 0x10dfd260).
 {
 	if (!m_pAI)
 		return;
