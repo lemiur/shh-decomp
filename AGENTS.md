@@ -79,11 +79,10 @@ The X360 PDB is `Slayer_r.pdb` in `x360_dir`, by default `_extracted\X360` in th
   game code only objects linked directly (no `lib:` prefix in the map): 76,516 functions in 1,103 objects,
   14.1 MB.
 - **Havok is a separate target** (owner ruling 2026-12-12): the 13 Havok 5.0.0 libraries (`hk*` in the map,
-  11,101 functions at distinct addresses in 564 objects). It is matched in its own repository,
-  [lemiur/shh-havok-decomp](https://github.com/lemiur/shh-havok-decomp) (private), with its own copy of these
-  tools retargeted at the Havok objects; nothing of it lands here, and this repository's tools count only the
-  game code. Rebuilt Havok source is published like the rest of the reconstructed source; the owner-supplied SDK
-  text in `ref\havok` stays local (cite or quote it, never commit a file whole).
+  11,101 functions at distinct addresses in 564 objects). It is matched in a separate, private repository, with
+  its own copy of these tools retargeted at the Havok objects; nothing of it lands here, and this repository's
+  tools count only the game code. Rebuilt Havok source is published like the rest of the reconstructed source;
+  the owner-supplied SDK text in `ref\havok` stays local (cite or quote it, never commit a file whole).
 - **Inlining:**
   - The `/Od` game code is `/Ob1`, so functions declared `inline` (in-class bodies included) are expanded, and every
     other function stays a call: a call in retail means a function in source, and an expanded body means an
