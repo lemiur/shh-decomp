@@ -6,7 +6,7 @@
 #include "StdFileName.h"
 #include "StdSimple.h"
 #include "../StdOS/StdThreading.h"
-
+#include "StdMathTrig.h"
 enum
 {
 	MAX_EXISTING_MEM_POOL = 64,
@@ -220,7 +220,7 @@ static int S_Get3DigitFloat(float f) // FUNCTION: SHH 0x10100450 static S_Get3Di
 }
 
 
-void TTrivialMemoryPool::MeasureMemory_Output(const TFileName& filename) // STUB: SHH 0x100ffb00 // The report still needs the retail scale and segment-sorting calculations.
+void TTrivialMemoryPool::MeasureMemory_Output(const TFileName& filename) // FUNCTION: SHH 0x100ffb00
 {
 
 
@@ -230,60 +230,60 @@ void TTrivialMemoryPool::MeasureMemory_Output(const TFileName& filename) // STUB
 
 	ASSERT(s_iMaxMeasureSegment >= 0);
 	TArray<TString> dOutput;
-	TArray<float> dScale;
-	TArray<int> dSortIndex;
 	dOutput.Add(TString("======= %d segments ======", s_iMaxMeasureSegment + 1));
 	dOutput.Add(TString("=========================="));
-
-	const float bytesPerMegabyte = 1024.0f * 1024.0f;
-	unsigned int largestSize = 0;
-	for (int i = 0; i <= s_iMaxMeasureSegment; ++i)
-	{
-		if (s_dMeasureBytes[i] > largestSize)
-			largestSize = s_dMeasureBytes[i];
-	}
-	dOutput.Add(TString("Maximum single size: %5.3f Megs", largestSize / bytesPerMegabyte));
+	dOutput.Add(TString("Maximum single size: %5.3f Megs", s_iBytesForSingleSegmentAtScale1 / (1024.0f * 1024.0f)));
 	dOutput.Add(TString("=========================="));
-	for (int i = 0; i <= s_iMaxMeasureSegment; ++i)
+	float maxScale = 0.0f;
+	TArray<int> dSortIndex;
+	TArray<float> dScale;
+	for (int i = 0; i <= s_iMaxMeasureSegment; i++)
 	{
-		float scale = static_cast<float>(s_dMeasureBytes[i]) / s_iBytesForSingleSegmentAtScale1;
-		dOutput.Add(TString("[%2d, s] { scale=%6.4f } %5.3f Megs | %4d kilobytes | %7d bytes", i, scale,
-			s_dMeasureBytes[i] / bytesPerMegabyte, s_dMeasureBytes[i] / 1024, s_dMeasureBytes[i]));
+		unsigned int assumedBytes = s_dMeasureBytes[i] + 2048;
+		float scale = static_cast<float>(assumedBytes) / static_cast<float>(s_iBytesForSingleSegmentAtScale1);
+		float megs = s_dMeasureBytes[i] / (1024.0f * 1024.0f);
+		dOutput.Add(TString("[%2d, s] { scale=%6.4f } %5.3f Megs | %4d kilobytes | %7d bytes", i, scale, megs, s_dMeasureBytes[i] / 1024, s_dMeasureBytes[i]));
+
+		if (scale > maxScale)
+			maxScale = scale;
+
 		dSortIndex.Add(i);
 		dScale.Add(scale);
 	}
-	for (int i = 0; i < dScale.Length() - 1; ++i)
+	for (int i = 0; i < dSortIndex.Length() - 1; i++)
 	{
-		for (int j = i + 1; j < dScale.Length(); ++j)
+		for (int j = i + 1; j < dSortIndex.Length(); j++)
 		{
 			if (dScale[i] < dScale[j])
 			{
-				float scale = dScale[i];
-				dScale[i] = dScale[j];
-				dScale[j] = scale;
-				int index = dSortIndex[i];
-				dSortIndex[i] = dSortIndex[j];
-				dSortIndex[j] = index;
+				float f = dScale[i]; dScale[i] = dScale[j]; dScale[j] = f;
+				int s = dSortIndex[i]; dSortIndex[i] = dSortIndex[j]; dSortIndex[j] = s;
 			}
 		}
 	}
-	for (int i = 0; i < dScale.Length(); ++i)
+
+	float scale1Megs = s_iBytesForSingleSegmentAtScale1 * 3 / (1024.0f * 1024.0f);
+	float scaleOptimalMegs = scale1Megs * maxScale;
+
+	dOutput.Add(TString("=========================="));
+	dOutput.Add(TString("streamingmemoryscale   %d.%03d  <=== Use this number (%4.2f M => %4.2f M, Global size = %4.2f M)", MFloor(maxScale), S_Get3DigitFloat(maxScale), scale1Megs, scaleOptimalMegs, scale1Megs - scaleOptimalMegs));
+	for (int i = 1; i < dSortIndex.Length(); i++)
+		dOutput.Add(TString("   [optimize seg %d] => %d.%03d", dSortIndex[i - 1], MFloor(dScale[i]), S_Get3DigitFloat(dScale[i]))); // The original pairs each scale with the previous segment index.
+	dOutput.Add(TString("=========================="));
+
+	const TStdFileHandle* fileHandle = StdFile::Open(CreateAccess, filename.GetFilePath(), false);
+	if (StdFile::GetError(fileHandle))
 	{
-		float scale = dScale[i];
-		dOutput.Add(TString("   [optimize seg %d] => %d.%03d", dSortIndex[i], static_cast<int>(scale), S_Get3DigitFloat(scale)));
+		Abort(TErrorString("Couldn't create pack output file '%s'", filename.GetFilePath()));
 	}
-	const TStdFileHandle* file = StdFile::Open(CreateAccess, filename.GetFilePath(KEEP_EXT), false);
-	if (StdFile::GetError(file))
-		IStandard->base.pAbort(TErrorString("Couldn't create pack output file '%s'", filename.GetFilePath(KEEP_EXT)).GetBuffer());
-	else
-	{
-		for (int i = 0; i < dOutput.Length(); ++i)
-		{
-			StdFile::Serialize(file, dOutput[i].Length(), const_cast<char*>(dOutput[i].GetBufPtr()));
-		}
-		StdFile::Close(file);
-	}
+
+	for (int i = 0; i < dOutput.Length(); i++)
+		StdFile::Serialize(fileHandle, dOutput[i].Length(), (void*)dOutput[i].GetBufPtr());
+	StdFile::Close(fileHandle);
 }
+
+
+
 void TTrivialMemoryPool::PopPoolThreadLink(unsigned int threadId) // FUNCTION: SHH 0x101004a0
 {
 	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_GLOBAL));
