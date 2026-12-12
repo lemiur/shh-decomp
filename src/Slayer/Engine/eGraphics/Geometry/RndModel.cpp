@@ -1885,10 +1885,10 @@ void TRndModel::SetVisibilityForReflectionCameras(bool bIsVisible) // FUNCTION: 
 
 }
 
-void TRndModel::SkinPoint(const TRndBoneData* pBoneData, const unsigned int* pBoneIndices, const float* pSkinningWeights, const unsigned int* pSkinningIndices, unsigned int numInfluences, const TVector* pSrcPos, TVector* pOutPos) // STUB: SHH 0x11055e80 // Retail calls TVector::Set out of line for the matrix product copy; ours expands it (the same in CalcLODScale).
+
+
+void TRndModel::SkinPoint(const TRndBoneData* pBoneData, const unsigned int* pBoneIndices, const float* pSkinningWeights, const unsigned int* pSkinningIndices, unsigned int numInfluences, const TVector* pSrcPos, TVector* pOutPos) // STUB: SHH 0x11055e80 // X360 _d names and lines; the matrix is taken by matIndex (retail [esp+0x38] after the push). Left: retail calls TVector::Set out of line for the operator* return copy, ours expands it (TVector copy-ctor Set cluster, as CalcLODScale 0x11059860)
 {
-
-
 
 	ASSERT(pBoneData != NULL);
 	ASSERT(pSkinningWeights != NULL);
@@ -1896,33 +1896,33 @@ void TRndModel::SkinPoint(const TRndBoneData* pBoneData, const unsigned int* pBo
 	ASSERT(pSrcPos != NULL);
 	ASSERT(pOutPos != NULL);
 
+
 	*pOutPos = TVector(0.0f, 0.0f, 0.0f);
+
+
 	const TMatrix4* pBoneMatrices = pBoneData->m_pBoneMatrices[0];
-
-
 	for (unsigned int i = 0; i < numInfluences; ++i)
 	{
-		// R36: The PC code computes the mapped index but takes the matrix by influence index.
-		unsigned int boneIndex = 0;
+
+		unsigned int matIndex = 0;
 		if (pBoneIndices)
-			boneIndex = pBoneIndices[pSkinningIndices[i]];
+		{
+
+			matIndex = pBoneIndices[pSkinningIndices[i]];
+		}
 		else
-			boneIndex = pSkinningIndices[i];
+		{
 
-		float weight = pSkinningWeights[i];
-
-
-
+			matIndex = pSkinningIndices[i];
+		}
 
 
+		float matWeight = pSkinningWeights[i];
 
 
-
-
-		*pOutPos += (pBoneMatrices[i] * *pSrcPos) * weight;
+		*pOutPos += (pBoneMatrices[matIndex] * *pSrcPos) * matWeight;
 	}
 }
-
 
 
 void TRndModel::SkinCapsules() // FUNCTION: SHH 0x11056080

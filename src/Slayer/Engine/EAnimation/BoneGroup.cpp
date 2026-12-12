@@ -1152,31 +1152,60 @@ const int TBoneGroupManager::RegisterBoneGroupInstance(const TIDString& name, Ha
 	return handle;
 }
 
-void TBoneGroupManager::GetBoneGroupDebugInfo(TArray<TSkeletonBoneGroupsDebugInfo>& debugInfo) // STUB: SHH 0x10fab9b0 // The declined GetBoneGroupSkeletonData path is missing 40 bytes of frame reservation. // /Ob1 probe: frame 0x148 vs retail 0x170; retail frame with 4 more caller statements first in the body (+4 caller IL)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TBoneGroupManager::GetBoneGroupDebugInfo(TArray<TSkeletonBoneGroupsDebugInfo>& debugInfo) // STUB: SHH 0x10fab9b0 // X360 _d body, names and lines (braces at 1175/1179/1187/1189/1191/1194/1196/1198) move the frame 0x148 -> 0x164, retail 0x170: 12 bytes of declined-inline reservation above the named locals still missing; .At(i) at any site shrinks it, unbracing 1189/1191 or 1194/1196 too
 {
 	debugInfo.Clear();
 	for (int i = m_dBoneGroupInstances.Length() - 1; i >= 0; --i)
 	{
-		TBoneGroupDebugInfo groupInfo;
-		groupInfo.m_name = m_dBoneGroupInstances[i]->GetName().ToString();
+		TBoneGroupDebugInfo boneGroup;
+		boneGroup.m_name = m_dBoneGroupInstances[i]->GetName().ToString();
 		for (int j = m_dBoneGroupInstances[i]->GetBoneInstances().Length() - 1; j >= 0; --j)
 		{
-			TBoneDebugInfo boneInfo; boneInfo.m_name = m_dBoneGroupInstances[i]->GetBoneInstances()[j].GetName().ToString();
-			boneInfo.m_index = m_dBoneGroupInstances[i]->GetBoneInstances()[j].GetIndex();
-			groupInfo.m_dBones.Add(boneInfo);
+			TBoneDebugInfo bone;
+			bone.m_name = m_dBoneGroupInstances[i]->GetBoneInstances()[j].GetName().ToString();
+			bone.m_index = m_dBoneGroupInstances[i]->GetBoneInstances()[j].GetIndex();
+			boneGroup.m_dBones.Add(bone);
 		}
-		int skelIndex = -1;
+		int index = -1;
 		for (int j = debugInfo.Length() - 1; j >= 0; --j)
-			if (debugInfo[j].m_name == GetBoneGroupSkeletonData(m_dBoneGroupInstances[i]->GetSkeletonData()).GetName().ToString()) skelIndex = j;
-		if (skelIndex >= 0) debugInfo[skelIndex].m_dBoneGroups.Add(groupInfo);
+		{
+			if (debugInfo[j].m_name == GetBoneGroupSkeletonData(m_dBoneGroupInstances[i]->GetSkeletonData()).GetName().ToString())
+			{
+				index = j;
+			}
+		}
+		if (index >= 0)
+		{
+			debugInfo[index].m_dBoneGroups.Add(boneGroup);
+		}
 		else
 		{
-			TSkeletonBoneGroupsDebugInfo skelInfo;
-			skelInfo.m_name = GetBoneGroupSkeletonData(m_dBoneGroupInstances[i]->GetSkeletonData()).GetName().ToString();
-			skelInfo.m_dBoneGroups.Add(groupInfo); debugInfo.Add(skelInfo);
+			TSkeletonBoneGroupsDebugInfo newSkeleton;
+			newSkeleton.m_name = GetBoneGroupSkeletonData(m_dBoneGroupInstances[i]->GetSkeletonData()).GetName().ToString();
+			newSkeleton.m_dBoneGroups.Add(boneGroup);
+			debugInfo.Add(newSkeleton);
 		}
 	}
 }
+
+
+
 void TBoneGroupManager::HandleSkeletonDestruction(HavokAnimationAPI::THavokSkeletonData*) // FUNCTION: SHH 0x10fabe30 // Verify the level-heap guard and deleting-destructor dispatch.
 {
 	// The PC build clears all level-heap instances when a skeleton is destroyed.
@@ -1191,35 +1220,6 @@ void TBoneGroupManager::HandleSkeletonDestruction(HavokAnimationAPI::THavokSkele
 		}
 	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 const int TBoneGroupManager::CreateBoneGroupInstance(int group, HavokAnimationAPI::THavokSkeletonData* skeleton, const TString& name, bool recurse) // FUNCTION: SHH 0x10fabee0
 {
 	ASSERTMSG(skeleton, TString("Invalid skeleton pointer in CreateBoneGroup tell Neal this should never happen"));

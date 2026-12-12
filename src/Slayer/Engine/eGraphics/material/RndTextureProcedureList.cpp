@@ -121,34 +121,34 @@ inline TRndTextureProcedure* TRndTextureProcedureConstructor::operator()(TXMLPro
 
 
 
-void TRndTextureProcedureList::PopulateFromXML(const char* filename) // STUB: SHH 0x1106ed80 // 652/652 bytes; frame is 0x100 vs 0xfc (inline IResource temp). // /Ob1 probe: frame 0x100 vs retail 0xfc; retail frame with a 32-store inline call first in the body (+32 IL charged before the first site) or one more inline site after the last one (one more later site)
+void TRndTextureProcedureList::PopulateFromXML(const char* filename) // STUB: SHH 0x1106ed80 // X360 _d names (xmlReader, xmlParser), braces and lines (PC = X360 - 1) are byte-neutral; frame 0x100 vs 0xfc. X360 passes textReader through TResource::operator T*() (stdglobalresource.h:572, not in ours); adding it changes nothing here. /Ob1 probe: retail frame with a 32-store inline call first in the body or one more later site
 {
+
+
+
 	TXMLTextReaderParams params;
 	TResource<TTextReader> textReader;
 	IResource()->GetResource(textReader, TFileName(filename), 0x15);
 	IResource()->Lock(textReader.m_pResBase, &params);
+
 	if (textReader.IsPtrValid())
 	{
-		TXMLPropertyArchiveHandler handler;
-		TSaxParserInterface* pParser = xml::CreateSaxParser();
-		if (pParser)
+		TXMLPropertyArchiveHandler xmlReader;
+		TSaxParserInterface* xmlParser = xml::CreateSaxParser();
+
+		if (xmlParser)
 		{
-			if (pParser->Parse(&handler, textReader.GetPtr()))
-				handler.XML_DeserializeText(0, *this, *textReader.GetPtr(), pParser);
-			TSaxParser::DestroyParser(pParser);
+			if (xmlParser->Parse(&xmlReader, textReader.GetPtr()))
+			{
+				xmlReader.XML_DeserializeText(0, *this, *textReader.GetPtr(), xmlParser);
+			}
+			TSaxParser::DestroyParser(xmlParser);
 		}
 	}
+
 	IResource()->Unlock(textReader.m_pResBase, false, false);
+
 }
-
-
-
-
-
-
-
-
-
 void TRndTextureProcedureList::SynchronizeForMultithreading() // FUNCTION: SHH 0x1106f010
 {
 }
