@@ -277,7 +277,7 @@ void TFXStripInstance::UpdateStrip(float elapsed) // FUNCTION: SHH 0x1100b630
 
 
 
-void TFXStripInstance::PushNewSegment(const TFXStripSegment& seg) // STUB: SHH 0x1100b950 // Retail declines Push (its trial reserves 0x6c); ours expands it. Two neutral IL units in TCircularArray::Begin() or End() (four in iterator != or *) make this match with no loss in the three TCircularArray units, but the out-of-line Push 0x1100e330 keeps its 24 extra bytes; no X360-evidenced form found (the X360 bodies equal ours). // /Ob1 probe: frame 0x88 vs retail 0x70; retail frame with a 16-store inline call first in the body (+16 IL charged before the first site)
+void TFXStripInstance::PushNewSegment(const TFXStripSegment& seg) // FUNCTION: SHH 0x1100b950
 {
 	m_segList.Push(seg);
 	++m_totalSegsCreated;
@@ -329,7 +329,7 @@ void TFXStripInstance::ShiftColor(const TRGBA& targetColor, float time) // FUNCT
 
 
 
-TResource<TRndTexture> TFXStripInstance::GetCurrentTexture() const // FUNCTION: SHH 0x1100ce40 // Recover template resource dereference and return-value lifetimes.
+inline TResource<TRndTexture> TFXStripInstance::GetCurrentTexture() const // FUNCTION: SHH 0x1100ce40
 {
 	TResource<TRndTexture> texture;
 	if (!m_StripTemplate->m_textures.IsEmpty())
@@ -460,7 +460,7 @@ void TFXStripInstance::RecordSegment(const TFXStripSegment& curSeg, const TFXStr
 
 
 
-void TFXStripInstance::RenderStrip(const TVector& cameraPos) // STUB: SHH 0x1100bb60 // With TCircularArray::First/Last (X360 stdlist.h:1071-1072, Last = iterator(this, _PrevIndex(m_tail))), `m_segList.Last()->m_tip`, `buildData.m_dirtyDir = dirtyPath.Normal();` and the X360 locals (int rndFlags = 6, curIter, nextIter, dirtyPath) frame and code match up to curIter.GetNext(): the expanded Normal() makes that site expand while retail calls it, and the out-of-line GetNext 0x1100e100 goes MISSING. IL probes in Last, GetNext and the caller do not flip it.
+void TFXStripInstance::RenderStrip(const TVector& cameraPos) // FUNCTION: SHH 0x1100bb60
 {
 	if (m_segList.GetSize() < 2)
 		return;
@@ -470,47 +470,47 @@ void TFXStripInstance::RenderStrip(const TVector& cameraPos) // STUB: SHH 0x1100
 	uvOffset *= m_timeElapsed;
 
 
-
 	static TFXStripBuildData buildData;
 	buildData.Reset(&*m_segList.Begin());
 	buildData.m_numSegs = m_segList.GetSize() - 1;
 	buildData.m_fadeInRatio = m_StripTemplate->m_fadeInRatio.Result();
 	buildData.m_fadeOutRatio = m_StripTemplate->m_fadeOutRatio.Result();
 
+	TVector dirtyPath = m_segList.Last()->m_tip - m_segList.First()->m_tip;
 
-
-	TVector dirtyDir = m_segList.End().GetPrev()->m_tip - m_segList.Begin()->m_tip;
-	buildData.m_dirtyLen = dirtyDir.Length();
-	dirtyDir.Normalize();
-	buildData.m_dirtyDir = dirtyDir;
+	buildData.m_dirtyLen = dirtyPath.Length();
+	buildData.m_dirtyDir = dirtyPath.Normal();
 	buildData.m_texLength = m_StripTemplate->m_texLength.Result();
 	buildData.m_camPos = cameraPos;
 	buildData.m_uvOffset = uvOffset;
 
 
-
 	TResource<TRndTexture> currentTexture = GetCurrentTexture();
-	const unsigned int materialType = 6;
-	TCircularArray<TFXStripSegment>::iterator curSeg = m_segList.Begin();
-	TCircularArray<TFXStripSegment>::iterator nextSeg = curSeg.GetNext();
-	TRndImm::SetMaterial(currentTexture, materialType, m_StripTemplate->m_addMode ? RND_FINALBLEND_ADD_ALPHA : RND_FINALBLEND_ALPHA, RND_ALPHATEST_GREATER, 2.0f);
+	int rndFlags = 6;
 
+	TCircularArray<TFXStripSegment>::iterator curIter = m_segList.Begin();
+	TCircularArray<TFXStripSegment>::iterator nextIter = curIter.GetNext();
 
+	TRndImm::SetMaterial(currentTexture, rndFlags, m_StripTemplate->m_addMode ? RND_FINALBLEND_ADD_ALPHA : RND_FINALBLEND_ALPHA, RND_ALPHATEST_GREATER, 2.0f);
 
-	unsigned short renderList = TRndScene::GetDefaultWorldListID();
-	if (TRndImm::Begin(renderList, 1, buildData.m_numSegs * 2 + 2, RND3DCOORD, 3))
+	if (TRndImm::Begin(TRndScene::GetDefaultWorldListID(), 1, buildData.m_numSegs * 2 + 2, RND3DCOORD, 3))
 	{
-		for (int i = 0; nextSeg != m_segList.End(); ++nextSeg, ++curSeg, ++i)
+		for (int i = 0; nextIter != m_segList.End(); ++nextIter, ++curIter, ++i)
 		{
-			RecordSegment(*curSeg, *nextSeg, buildData, i);
+			RecordSegment(*curIter, *nextIter, buildData, i);
 		}
+
+
 		if (buildData.m_texLength == 0.0f)
+		{
 			buildData.m_lastU = 1.0f;
-		RecordSegmentJoint(*curSeg, buildData);
+		}
+
+		RecordSegmentJoint(*curIter, buildData);
+
 		TRndImm::End();
 	}
 }
-
 
 
 
@@ -565,7 +565,7 @@ void TFXStripInstance::RenderStripDebug() // FUNCTION: SHH 0x1100c240
 // FUNCTION: SHH 0x1100e100 ?GetNext@iterator@?$TCircularArray@UTFXStripSegment@@@@QBE?AU12@XZ
 // FUNCTION: SHH 0x1100e170 ?GetInterpolant@?$TFXStripInterpolator@UTRGBA@@@@QBEMXZ
 // FUNCTION: SHH 0x1100e220 ??0?$TCircularArray@UTFXStripSegment@@@@QAE@I@Z
-// STUB: SHH 0x1100e330 ?Push@?$TCircularArray@UTFXStripSegment@@@@QAE_NABUTFXStripSegment@@@Z // The declined Expand trial reserves 116 bytes, retail 92; ours tries every nested site in it (ctor, Begin, End, !=, *, ++, Copy, dtor). X360 Push/Expand/Copy/ctor bodies (stdlist.h:1092-1168, names _size/_data/newSize/newArray/i/copy) equal ours.
+// FUNCTION: SHH 0x1100e330 ?Push@?$TCircularArray@UTFXStripSegment@@@@QAE_NABUTFXStripSegment@@@Z
 // FUNCTION: SHH 0x1100e420 ?At@?$TArray@U?$TResource@UTRndTexture@@@@@@QBEABU?$TResource@UTRndTexture@@@@H@Z
 // FUNCTION: SHH 0x1100e510 ?Expand@?$TCircularArray@UTFXStripSegment@@@@QAEXH@Z // Recover circular array capacity rounding and wrapped data migration.
 // FUNCTION: SHH 0x1100e6a0 ??1?$TCircularArray@UTFXStripSegment@@@@QAE@XZ
