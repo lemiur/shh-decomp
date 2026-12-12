@@ -46,7 +46,7 @@ private:
 	enum EDataPtrDefault { unk0, unk1, unk2 };
 	static void* GetPropertyDataPtrDefault(EDataPtrDefault operation);
 	// Inferred helper shared by the default and copy constructors.
-	void InitPropertyDef()
+	static void InitPropertyDef()
 	{
 		BaseData::Init();
 		if (PropertyData::Init())
@@ -88,12 +88,16 @@ inline void* TPropertyDef<T, TParent>::GetPropertyDataPtrDefault(EDataPtrDefault
 	switch (operation)
 	{
 	case unk1:
-		s_aPropertyDataPtr = new T;
-		break;
+		{
+			s_aPropertyDataPtr = new T;
+			break;
+		}
 	case unk2:
-		delete s_aPropertyDataPtr;
-		s_aPropertyDataPtr = 0;
-		break;
+		{
+			delete s_aPropertyDataPtr;
+			s_aPropertyDataPtr = 0;
+			break;
+		}
 	}
 	return s_aPropertyDataPtr;
 }

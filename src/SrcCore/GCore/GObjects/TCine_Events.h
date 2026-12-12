@@ -138,7 +138,7 @@ struct TCine_Position : public TPropertyDef<TCine_Position, TCine_Interp>, publi
 
 
 
-	TCine_Position() { m_vPosition.Zero(); m_fContinuity = 0.0f; m_nUpdateMode = CINE_UPDATEMODE_LOCKED; } // FUNCTION: SHH 0x1077f340
+	TCine_Position() { m_vPosition.Set(0.0f, 0.0f, 0.0f); m_fContinuity = 0.0f; m_nUpdateMode = CINE_UPDATEMODE_LOCKED; } // FUNCTION: SHH 0x1077f340
 	TCine_Position(const TCine_Position& aPosition) : TPropertyDef<TCine_Position, TCine_Interp>(aPosition) { m_vPosition = aPosition.m_vPosition; m_fContinuity = aPosition.m_fContinuity; m_nUpdateMode = aPosition.m_nUpdateMode; } // FUNCTION: SHH 0x1077f5d0
 
 	virtual TCine_Event* Duplicate() { return new TCine_Position(*this); } // FUNCTION: SHH 0x1077f530
@@ -293,7 +293,7 @@ struct TCine_Scale : public TPropertyDef<TCine_Scale, TCine_Interp>, public TCin
 
 
 
-	TCine_Scale() : m_vScale(1.0f, 1.0f, 1.0f) {} // STUB: SHH 0x10782aa0 // Blocked: Constructor inlining and stack-storage shape differ from retail.
+	TCine_Scale() { m_vScale.Set(1.0f, 1.0f, 1.0f); } // FUNCTION: SHH 0x10782aa0
 	TCine_Scale(const TCine_Scale& aScale) : TPropertyDef<TCine_Scale, TCine_Interp>(aScale) { m_vScale = aScale.m_vScale; }
 
 	virtual TCine_Event* Duplicate() { return new TCine_Scale(*this); } // FUNCTION: SHH 0x10782c70
@@ -449,10 +449,10 @@ struct TCine_FacialTrigger : public TPropertyDef<TCine_FacialTrigger, TCine_Inst
 
 
 
-	TCine_FacialTrigger() { m_strFacialName.Set(""); m_fTweenTime = 0.25f; m_fDuration = 0.0f; } // STUB: SHH 0x10785ab0 // Blocked: Constructor inlining and stack-storage shape differ from retail.
+	TCine_FacialTrigger() { m_strFacialName.Set(""); m_fTweenTime = 0.25f; m_fDuration = 0.0f; } // FUNCTION: SHH 0x10785ab0
 	TCine_FacialTrigger(const TCine_FacialTrigger& aCineTrigger) : TPropertyDef<TCine_FacialTrigger, TCine_Instant>(aCineTrigger) { m_strFacialName = aCineTrigger.m_strFacialName; m_fTweenTime = aCineTrigger.m_fTweenTime; m_fDuration = aCineTrigger.m_fDuration; } // FUNCTION: SHH 0x10785d60
 
-	virtual TCine_Event* Duplicate() { return new TCine_FacialTrigger(*this); } // STUB: SHH 0x10785cc0 // Blocked: Constructor inlining and stack-storage shape differ from retail.
+	virtual TCine_Event* Duplicate() { return new TCine_FacialTrigger(*this); } // FUNCTION: SHH 0x10785cc0
 	virtual void Serialize(TArchive& aArchive); // override, tcine_events.cpp:1544
 
 	virtual int GetEventType() { return 20003; } // FUNCTION: SHH 0x10785e30
@@ -570,7 +570,7 @@ struct TCine_TimeScale : public TPropertyDef<TCine_TimeScale, TCine_Interp>, pub
 	TCine_TimeScale() : m_fTimeScale(1.0f) {}
 	TCine_TimeScale(const TCine_TimeScale& aCineTimeScale) : TPropertyDef<TCine_TimeScale, TCine_Interp>(aCineTimeScale) { m_fTimeScale = aCineTimeScale.m_fTimeScale; }
 
-	virtual TCine_Event* Duplicate() { return new TCine_TimeScale(*this); } // STUB: SHH 0x10786eb0 // Blocked: Constructor inlining and stack-storage shape differ from retail.
+	virtual TCine_Event* Duplicate() { return new TCine_TimeScale(*this); } // FUNCTION: SHH 0x10786eb0
 	virtual void Serialize(TArchive& aArchive); // override, tcine_events.cpp:1833
 
 	virtual int GetEventType() { return 1006; } // FUNCTION: SHH 0x10786f80
@@ -603,7 +603,7 @@ struct TCine_Alpha : public TPropertyDef<TCine_Alpha, TCine_Interp>, public TCin
 	TCine_Alpha() : m_fAlpha(1.0f) {}
 	TCine_Alpha(const TCine_Alpha& aCineAlpha) : TPropertyDef<TCine_Alpha, TCine_Interp>(aCineAlpha) { m_fAlpha = aCineAlpha.m_fAlpha; }
 
-	virtual TCine_Event* Duplicate() { return new TCine_Alpha(*this); } // STUB: SHH 0x10787780 // Blocked: Constructor inlining and stack-storage shape differ from retail.
+	virtual TCine_Event* Duplicate() { return new TCine_Alpha(*this); } // FUNCTION: SHH 0x10787780
 	virtual void Serialize(TArchive& aArchive); // override, tcine_events.cpp:1868
 
 	virtual int GetEventType() { return 1007; } // FUNCTION: SHH 0x10787850
@@ -633,7 +633,7 @@ struct TCine_Fade : public TPropertyDef<TCine_Fade, TCine_Interp>, public TCineE
 
 
 
-	TCine_Fade() : m_rgbaColor(0.0f, 0.0f, 0.0f, 0.0f) {} // STUB: SHH 0x10787ed0 // Blocked: Constructor inlining and stack-storage shape differ from retail.
+	TCine_Fade() { m_rgbaColor.Set(0.0f, 0.0f, 0.0f, 0.0f); } // FUNCTION: SHH 0x10787ed0
 	TCine_Fade(const TCine_Fade& aCineFade) : TPropertyDef<TCine_Fade, TCine_Interp>(aCineFade) { m_rgbaColor = aCineFade.m_rgbaColor; }
 
 	virtual TCine_Event* Duplicate() { return new TCine_Fade(*this); } // FUNCTION: SHH 0x107880b0
@@ -691,7 +691,7 @@ struct TCine_Dialog : public TPropertyDef<TCine_Dialog, TCine_Instant>, public T
 
 
 
-	TCine_Dialog() : m_strType("CIN") { m_bFreezeCinematic = false; m_bUseDialogueEngineCamera = false; m_nPlayingThread = 0; } // STUB: SHH 0x10788ee0 // Blocked: Constructor inlining and stack-storage shape differ from retail.
+	TCine_Dialog() : m_strType("CIN") { m_bFreezeCinematic = false; m_bUseDialogueEngineCamera = false; m_nPlayingThread = 0; } // FUNCTION: SHH 0x10788ee0
 
 
 
@@ -850,7 +850,7 @@ struct TCine_ScrollingTexturePosition : public TPropertyDef<TCine_ScrollingTextu
 
 
 
-	TCine_ScrollingTexturePosition() : m_Position(0.0f, 0.0f) {} // STUB: SHH 0x10794ad0 // Blocked: Constructor inlining and stack-storage shape differ from retail.
+	TCine_ScrollingTexturePosition() : m_Position(0.0f, 0.0f) {} // FUNCTION: SHH 0x10794ad0
 
 
 
@@ -900,7 +900,7 @@ struct TCine_ScrollingTextureRotation : public TPropertyDef<TCine_ScrollingTextu
 
 
 
-	virtual TCine_Event* Duplicate() { return new TCine_ScrollingTextureRotation(*this); } // STUB: SHH 0x1078d0a0 // Blocked: Constructor inlining and stack-storage shape differ from retail.
+	virtual TCine_Event* Duplicate() { return new TCine_ScrollingTextureRotation(*this); } // FUNCTION: SHH 0x1078d0a0
 	virtual void Serialize(TArchive& aArchive); // override, tcine_events.cpp:2358
 	virtual TString GetValue(); // override, tcine_events.cpp:2376
 	float m_Angle; /* +0x028 */
@@ -930,7 +930,7 @@ struct TCine_ScrollingTextureScale : public TPropertyDef<TCine_ScrollingTextureS
 
 
 
-	TCine_ScrollingTextureScale() : m_Scale(1.0f, 1.0f) {} // STUB: SHH 0x10795040 // Blocked: Constructor inlining and stack-storage shape differ from retail.
+	TCine_ScrollingTextureScale() : m_Scale(1.0f, 1.0f) {} // FUNCTION: SHH 0x10795040
 
 
 
@@ -971,7 +971,7 @@ struct TCine_DiffusePosition : public TPropertyDef<TCine_DiffusePosition, TCine_
 
 
 
-	virtual TCine_Event* Duplicate() { return new TCine_DiffusePosition(*this); } // STUB: SHH 0x1078ac20 // Blocked: Constructor inlining and stack-storage shape differ from retail.
+	virtual TCine_Event* Duplicate() { return new TCine_DiffusePosition(*this); } // FUNCTION: SHH 0x1078ac20
 
 
 
@@ -994,7 +994,7 @@ struct TCine_SpecularPosition : public TPropertyDef<TCine_SpecularPosition, TCin
 
 
 
-	virtual TCine_Event* Duplicate() { return new TCine_SpecularPosition(*this); } // STUB: SHH 0x1078b860 // Blocked: Constructor inlining and stack-storage shape differ from retail.
+	virtual TCine_Event* Duplicate() { return new TCine_SpecularPosition(*this); } // FUNCTION: SHH 0x1078b860
 
 
 
@@ -1017,7 +1017,7 @@ struct TCine_NormalPosition : public TPropertyDef<TCine_NormalPosition, TCine_Sc
 
 
 
-	virtual TCine_Event* Duplicate() { return new TCine_NormalPosition(*this); } // STUB: SHH 0x1078bf50 // Blocked: Constructor inlining and stack-storage shape differ from retail.
+	virtual TCine_Event* Duplicate() { return new TCine_NormalPosition(*this); } // FUNCTION: SHH 0x1078bf50
 
 
 
@@ -1040,7 +1040,7 @@ struct TCine_AlphaPosition : public TPropertyDef<TCine_AlphaPosition, TCine_Scro
 
 
 
-	virtual TCine_Event* Duplicate() { return new TCine_AlphaPosition(*this); } // STUB: SHH 0x1078c640 // Blocked: Constructor inlining and stack-storage shape differ from retail.
+	virtual TCine_Event* Duplicate() { return new TCine_AlphaPosition(*this); } // FUNCTION: SHH 0x1078c640
 
 
 
@@ -1157,7 +1157,7 @@ struct TCine_DiffuseScale : public TPropertyDef<TCine_DiffuseScale, TCine_Scroll
 
 
 
-	virtual TCine_Event* Duplicate() { return new TCine_DiffuseScale(*this); } // STUB: SHH 0x1078eef0 // Blocked: Constructor inlining and stack-storage shape differ from retail.
+	virtual TCine_Event* Duplicate() { return new TCine_DiffuseScale(*this); } // FUNCTION: SHH 0x1078eef0
 
 
 
@@ -1180,7 +1180,7 @@ struct TCine_SpecularScale : public TPropertyDef<TCine_SpecularScale, TCine_Scro
 
 
 
-	virtual TCine_Event* Duplicate() { return new TCine_SpecularScale(*this); } // STUB: SHH 0x1078fb30 // Blocked: Constructor inlining and stack-storage shape differ from retail.
+	virtual TCine_Event* Duplicate() { return new TCine_SpecularScale(*this); } // FUNCTION: SHH 0x1078fb30
 
 
 
@@ -1203,7 +1203,7 @@ struct TCine_NormalScale : public TPropertyDef<TCine_NormalScale, TCine_Scrollin
 
 
 
-	virtual TCine_Event* Duplicate() { return new TCine_NormalScale(*this); } // STUB: SHH 0x10790220 // Blocked: Constructor inlining and stack-storage shape differ from retail.
+	virtual TCine_Event* Duplicate() { return new TCine_NormalScale(*this); } // FUNCTION: SHH 0x10790220
 
 
 
@@ -1226,7 +1226,7 @@ struct TCine_AlphaScale : public TPropertyDef<TCine_AlphaScale, TCine_ScrollingT
 
 
 
-	virtual TCine_Event* Duplicate() { return new TCine_AlphaScale(*this); } // STUB: SHH 0x10790910 // Blocked: Constructor inlining and stack-storage shape differ from retail.
+	virtual TCine_Event* Duplicate() { return new TCine_AlphaScale(*this); } // FUNCTION: SHH 0x10790910
 
 
 

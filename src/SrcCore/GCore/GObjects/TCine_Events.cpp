@@ -1619,7 +1619,7 @@ void TCine_FacialTrigger::Prop_Serialize() // FUNCTION: SHH 0x1077aa60
 
 
 
-TCine_FacialTriggerExt::TCine_FacialTriggerExt() // STUB: SHH 0x1077aba0 // Blocked: Constructor inlining and stack-storage shape differ from retail.
+TCine_FacialTriggerExt::TCine_FacialTriggerExt() // FUNCTION: SHH 0x1077aba0
 {
 	m_strEyes = m_strEyebrows = m_strEyeballs = m_strMouth = "";
 	m_fTweenEyes = m_fTweenEyebrows = m_fTweenEyeballs = m_fTweenMouth = 0.0f;
@@ -2412,7 +2412,7 @@ template TCine_SequenceSwitch* rtti_cast<TCine_SequenceSwitch>(TRTTI*);
 // FUNCTION: SHH 0x10782960 ?Prop_GetPropertyDataPtrDefault@?$TPropertyDef@UTCine_LookAt@@UTCine_Orientation@@@@UAEPAXXZ
 // FUNCTION: SHH 0x10782980 ?GetFirstProperty@?$TPropertyDef@UTCine_LookAt@@UTCine_Orientation@@@@MAEPAUTProperty@@XZ
 // FUNCTION: SHH 0x107829c0 ?SetFirstProperty@?$TPropertyDef@UTCine_LookAt@@UTCine_Orientation@@@@MAEXPAUTProperty@@@Z
-// STUB: SHH 0x10782a10 ?Alloc@?$TCineEventPool@UTCine_Scale@@@@SAPAUTCine_Scale@@XZ // Blocked: Constructor inlining and stack-storage shape differ from retail.
+// FUNCTION: SHH 0x10782a10 ?Alloc@?$TCineEventPool@UTCine_Scale@@@@SAPAUTCine_Scale@@XZ
 // FUNCTION: SHH 0x10782e70 ??_GTCine_Scale@@UAEPAXI@Z
 // FUNCTION: SHH 0x10782eb0 ??0?$TPropertyDef@UTCine_Scale@@UTCine_Interp@@@@QAE@XZ
 // FUNCTION: SHH 0x10782f90 ??0?$TPropertyDef@UTCine_Scale@@UTCine_Interp@@@@QAE@ABU0@@Z
@@ -2420,7 +2420,7 @@ template TCine_SequenceSwitch* rtti_cast<TCine_SequenceSwitch>(TRTTI*);
 // FUNCTION: SHH 0x10783140 ?ClearProperties@?$TPropertyDef@UTCine_Scale@@UTCine_Interp@@@@UAEXXZ
 // FUNCTION: SHH 0x107831d0 ?GetPropertyStack@?$TPropertyDef@UTCine_Scale@@UTCine_Interp@@@@UAEAAU?$TArray@UTPropertyInstanceInfo@@@@XZ
 // FUNCTION: SHH 0x10783210 ?GetPropertyArray@?$TPropertyDef@UTCine_Scale@@UTCine_Interp@@@@UAEAAU?$TArray@PAUTProperty@@@@XZ
-// STUB: SHH 0x10783250 ?Prop_GetPropertyDataPtrDefault@?$TPropertyDef@UTCine_Scale@@UTCine_Interp@@@@UAEPAXXZ // Blocked: Constructor inlining and stack-storage shape differ from retail.
+// FUNCTION: SHH 0x10783250 ?Prop_GetPropertyDataPtrDefault@?$TPropertyDef@UTCine_Scale@@UTCine_Interp@@@@UAEPAXXZ
 // FUNCTION: SHH 0x10783270 ?GetFirstProperty@?$TPropertyDef@UTCine_Scale@@UTCine_Interp@@@@MAEPAUTProperty@@XZ
 // FUNCTION: SHH 0x107832b0 ?SetFirstProperty@?$TPropertyDef@UTCine_Scale@@UTCine_Interp@@@@MAEXPAUTProperty@@@Z
 // FUNCTION: SHH 0x10783300 ?Alloc@?$TCineEventPool@UTCine_Trigger@@@@SAPAUTCine_Trigger@@XZ
@@ -2484,7 +2484,7 @@ template TCine_SequenceSwitch* rtti_cast<TCine_SequenceSwitch>(TRTTI*);
 // FUNCTION: SHH 0x10786160 ?ClearProperties@?$TPropertyDef@UTCine_FacialTrigger@@UTCine_Instant@@@@UAEXXZ
 // FUNCTION: SHH 0x107861f0 ?GetPropertyStack@?$TPropertyDef@UTCine_FacialTrigger@@UTCine_Instant@@@@UAEAAU?$TArray@UTPropertyInstanceInfo@@@@XZ
 // FUNCTION: SHH 0x10786230 ?GetPropertyArray@?$TPropertyDef@UTCine_FacialTrigger@@UTCine_Instant@@@@UAEAAU?$TArray@PAUTProperty@@@@XZ
-// STUB: SHH 0x10786270 ?Prop_GetPropertyDataPtrDefault@?$TPropertyDef@UTCine_FacialTrigger@@UTCine_Instant@@@@UAEPAXXZ // Blocked: Constructor inlining and stack-storage shape differ from retail.
+// FUNCTION: SHH 0x10786270 ?Prop_GetPropertyDataPtrDefault@?$TPropertyDef@UTCine_FacialTrigger@@UTCine_Instant@@@@UAEPAXXZ
 // FUNCTION: SHH 0x10786290 ?GetFirstProperty@?$TPropertyDef@UTCine_FacialTrigger@@UTCine_Instant@@@@MAEPAUTProperty@@XZ
 // FUNCTION: SHH 0x107862d0 ?SetFirstProperty@?$TPropertyDef@UTCine_FacialTrigger@@UTCine_Instant@@@@MAEXPAUTProperty@@@Z
 // FUNCTION: SHH 0x10786320 ??0?$TPropertyDef@UTCine_FacialTriggerExt@@UTCine_Instant@@@@QAE@XZ
@@ -2507,10 +2507,10 @@ template TCine_SequenceSwitch* rtti_cast<TCine_SequenceSwitch>(TRTTI*);
 // FUNCTION: SHH 0x10786b80 ?GetFirstProperty@?$TPropertyDef@UTCine_FOV@@UTCine_Interp@@@@MAEPAUTProperty@@XZ
 // FUNCTION: SHH 0x10786bc0 ?SetFirstProperty@?$TPropertyDef@UTCine_FOV@@UTCine_Interp@@@@MAEXPAUTProperty@@@Z
 // FUNCTION: SHH 0x10786c10 ?Alloc@?$TCineEventPool@UTCine_FOV@@@@SAPAUTCine_FOV@@XZ
-// STUB: SHH 0x10786ca0 ?Alloc@?$TCineEventPool@UTCine_TimeScale@@@@SAPAUTCine_TimeScale@@XZ // Blocked: Constructor inlining and stack-storage shape differ from retail.
+// FUNCTION: SHH 0x10786ca0 ?Alloc@?$TCineEventPool@UTCine_TimeScale@@@@SAPAUTCine_TimeScale@@XZ
 // FUNCTION: SHH 0x107870e0 ??_GTCine_TimeScale@@UAEPAXI@Z
 // FUNCTION: SHH 0x10787120 ??0?$TPropertyDef@UTCine_TimeScale@@UTCine_Interp@@@@QAE@XZ
-// STUB: SHH 0x10787200 ??0?$TPropertyDef@UTCine_TimeScale@@UTCine_Interp@@@@QAE@ABU0@@Z // Blocked: Copy construction has a different inline helper or stack-storage shape.
+// FUNCTION: SHH 0x10787200 ??0?$TPropertyDef@UTCine_TimeScale@@UTCine_Interp@@@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x107872f0 ??1?$TPropertyDef@UTCine_TimeScale@@UTCine_Interp@@@@UAE@XZ
 // FUNCTION: SHH 0x107873b0 ?ClearProperties@?$TPropertyDef@UTCine_TimeScale@@UTCine_Interp@@@@UAEXXZ
 // FUNCTION: SHH 0x10787440 ?GetPropertyStack@?$TPropertyDef@UTCine_TimeScale@@UTCine_Interp@@@@UAEAAU?$TArray@UTPropertyInstanceInfo@@@@XZ
@@ -2518,10 +2518,10 @@ template TCine_SequenceSwitch* rtti_cast<TCine_SequenceSwitch>(TRTTI*);
 // FUNCTION: SHH 0x107874c0 ?Prop_GetPropertyDataPtrDefault@?$TPropertyDef@UTCine_TimeScale@@UTCine_Interp@@@@UAEPAXXZ
 // FUNCTION: SHH 0x107874e0 ?GetFirstProperty@?$TPropertyDef@UTCine_TimeScale@@UTCine_Interp@@@@MAEPAUTProperty@@XZ
 // FUNCTION: SHH 0x10787520 ?SetFirstProperty@?$TPropertyDef@UTCine_TimeScale@@UTCine_Interp@@@@MAEXPAUTProperty@@@Z
-// STUB: SHH 0x10787570 ?Alloc@?$TCineEventPool@UTCine_Alpha@@@@SAPAUTCine_Alpha@@XZ // Blocked: Constructor inlining and stack-storage shape differ from retail.
+// FUNCTION: SHH 0x10787570 ?Alloc@?$TCineEventPool@UTCine_Alpha@@@@SAPAUTCine_Alpha@@XZ
 // FUNCTION: SHH 0x107879b0 ??_GTCine_Alpha@@UAEPAXI@Z
 // FUNCTION: SHH 0x107879f0 ??0?$TPropertyDef@UTCine_Alpha@@UTCine_Interp@@@@QAE@XZ
-// STUB: SHH 0x10787ad0 ??0?$TPropertyDef@UTCine_Alpha@@UTCine_Interp@@@@QAE@ABU0@@Z // Blocked: Copy construction has a different inline helper or stack-storage shape.
+// FUNCTION: SHH 0x10787ad0 ??0?$TPropertyDef@UTCine_Alpha@@UTCine_Interp@@@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x10787bc0 ??1?$TPropertyDef@UTCine_Alpha@@UTCine_Interp@@@@UAE@XZ
 // FUNCTION: SHH 0x10787c80 ?ClearProperties@?$TPropertyDef@UTCine_Alpha@@UTCine_Interp@@@@UAEXXZ
 // FUNCTION: SHH 0x10787d10 ?GetPropertyStack@?$TPropertyDef@UTCine_Alpha@@UTCine_Interp@@@@UAEAAU?$TArray@UTPropertyInstanceInfo@@@@XZ
@@ -2529,7 +2529,7 @@ template TCine_SequenceSwitch* rtti_cast<TCine_SequenceSwitch>(TRTTI*);
 // FUNCTION: SHH 0x10787d90 ?Prop_GetPropertyDataPtrDefault@?$TPropertyDef@UTCine_Alpha@@UTCine_Interp@@@@UAEPAXXZ
 // FUNCTION: SHH 0x10787db0 ?GetFirstProperty@?$TPropertyDef@UTCine_Alpha@@UTCine_Interp@@@@MAEPAUTProperty@@XZ
 // FUNCTION: SHH 0x10787df0 ?SetFirstProperty@?$TPropertyDef@UTCine_Alpha@@UTCine_Interp@@@@MAEXPAUTProperty@@@Z
-// STUB: SHH 0x10787e40 ?Alloc@?$TCineEventPool@UTCine_Fade@@@@SAPAUTCine_Fade@@XZ // Blocked: Constructor inlining and stack-storage shape differ from retail.
+// FUNCTION: SHH 0x10787e40 ?Alloc@?$TCineEventPool@UTCine_Fade@@@@SAPAUTCine_Fade@@XZ
 // FUNCTION: SHH 0x10788380 ??_ETCine_Fade@@UAEPAXI@Z
 // FUNCTION: SHH 0x107883c0 ??0?$TPropertyDef@UTCine_Fade@@UTCine_Interp@@@@QAE@XZ
 // FUNCTION: SHH 0x107884a0 ??0?$TPropertyDef@UTCine_Fade@@UTCine_Interp@@@@QAE@ABU0@@Z
@@ -2537,10 +2537,10 @@ template TCine_SequenceSwitch* rtti_cast<TCine_SequenceSwitch>(TRTTI*);
 // FUNCTION: SHH 0x10788650 ?ClearProperties@?$TPropertyDef@UTCine_Fade@@UTCine_Interp@@@@UAEXXZ
 // FUNCTION: SHH 0x107886e0 ?GetPropertyStack@?$TPropertyDef@UTCine_Fade@@UTCine_Interp@@@@UAEAAU?$TArray@UTPropertyInstanceInfo@@@@XZ
 // FUNCTION: SHH 0x10788720 ?GetPropertyArray@?$TPropertyDef@UTCine_Fade@@UTCine_Interp@@@@UAEAAU?$TArray@PAUTProperty@@@@XZ
-// STUB: SHH 0x10788760 ?Prop_GetPropertyDataPtrDefault@?$TPropertyDef@UTCine_Fade@@UTCine_Interp@@@@UAEPAXXZ // Blocked: Constructor inlining and stack-storage shape differ from retail.
+// FUNCTION: SHH 0x10788760 ?Prop_GetPropertyDataPtrDefault@?$TPropertyDef@UTCine_Fade@@UTCine_Interp@@@@UAEPAXXZ
 // FUNCTION: SHH 0x10788780 ?GetFirstProperty@?$TPropertyDef@UTCine_Fade@@UTCine_Interp@@@@MAEPAUTProperty@@XZ
 // FUNCTION: SHH 0x107887c0 ?SetFirstProperty@?$TPropertyDef@UTCine_Fade@@UTCine_Interp@@@@MAEXPAUTProperty@@@Z
-// STUB: SHH 0x10788810 ?Alloc@?$TCineEventPool@UTCine_CharInterpReset@@@@SAPAUTCine_CharInterpReset@@XZ // Blocked: Constructor inlining and stack-storage shape differ from retail.
+// FUNCTION: SHH 0x10788810 ?Alloc@?$TCineEventPool@UTCine_CharInterpReset@@@@SAPAUTCine_CharInterpReset@@XZ
 // FUNCTION: SHH 0x10788ad0 ??_ETCine_CharInterpReset@@UAEPAXI@Z
 // FUNCTION: SHH 0x10788b10 ??0?$TPropertyDef@UTCine_CharInterpReset@@UTCine_Instant@@@@QAE@XZ
 // FUNCTION: SHH 0x10788bd0 ??1?$TPropertyDef@UTCine_CharInterpReset@@UTCine_Instant@@@@UAE@XZ
@@ -2550,7 +2550,7 @@ template TCine_SequenceSwitch* rtti_cast<TCine_SequenceSwitch>(TRTTI*);
 // FUNCTION: SHH 0x10788da0 ?Prop_GetPropertyDataPtrDefault@?$TPropertyDef@UTCine_CharInterpReset@@UTCine_Instant@@@@UAEPAXXZ
 // FUNCTION: SHH 0x10788dc0 ?GetFirstProperty@?$TPropertyDef@UTCine_CharInterpReset@@UTCine_Instant@@@@MAEPAUTProperty@@XZ
 // FUNCTION: SHH 0x10788e00 ?SetFirstProperty@?$TPropertyDef@UTCine_CharInterpReset@@UTCine_Instant@@@@MAEXPAUTProperty@@@Z
-// STUB: SHH 0x10788e50 ?Alloc@?$TCineEventPool@UTCine_Dialog@@@@SAPAUTCine_Dialog@@XZ // Blocked: Constructor inlining and stack-storage shape differ from retail.
+// FUNCTION: SHH 0x10788e50 ?Alloc@?$TCineEventPool@UTCine_Dialog@@@@SAPAUTCine_Dialog@@XZ
 // FUNCTION: SHH 0x10789330 ??_ETCine_Dialog@@UAEPAXI@Z
 // FUNCTION: SHH 0x10789370 ??1TCine_Dialog@@UAE@XZ
 // FUNCTION: SHH 0x10789410 ??0?$TPropertyDef@UTCine_Dialog@@UTCine_Instant@@@@QAE@XZ
@@ -2562,7 +2562,7 @@ template TCine_SequenceSwitch* rtti_cast<TCine_SequenceSwitch>(TRTTI*);
 // FUNCTION: SHH 0x10789770 ?Prop_GetPropertyDataPtrDefault@?$TPropertyDef@UTCine_Dialog@@UTCine_Instant@@@@UAEPAXXZ
 // FUNCTION: SHH 0x10789790 ?GetFirstProperty@?$TPropertyDef@UTCine_Dialog@@UTCine_Instant@@@@MAEPAUTProperty@@XZ
 // FUNCTION: SHH 0x107897d0 ?SetFirstProperty@?$TPropertyDef@UTCine_Dialog@@UTCine_Instant@@@@MAEXPAUTProperty@@@Z
-// STUB: SHH 0x10789820 ?Alloc@?$TCineEventPool@UTCine_Ghost@@@@SAPAUTCine_Ghost@@XZ // Blocked: Constructor inlining and stack-storage shape differ from retail.
+// FUNCTION: SHH 0x10789820 ?Alloc@?$TCineEventPool@UTCine_Ghost@@@@SAPAUTCine_Ghost@@XZ
 // FUNCTION: SHH 0x10789b90 ??_GTCine_Ghost@@UAEPAXI@Z
 // FUNCTION: SHH 0x10789bd0 ??0?$TPropertyDef@UTCine_Ghost@@UTCine_Instant@@@@QAE@XZ
 // FUNCTION: SHH 0x10789c90 ??0?$TPropertyDef@UTCine_Ghost@@UTCine_Instant@@@@QAE@ABU0@@Z
@@ -2573,7 +2573,7 @@ template TCine_SequenceSwitch* rtti_cast<TCine_SequenceSwitch>(TRTTI*);
 // FUNCTION: SHH 0x10789f30 ?Prop_GetPropertyDataPtrDefault@?$TPropertyDef@UTCine_Ghost@@UTCine_Instant@@@@UAEPAXXZ
 // FUNCTION: SHH 0x10789f50 ?GetFirstProperty@?$TPropertyDef@UTCine_Ghost@@UTCine_Instant@@@@MAEPAUTProperty@@XZ
 // FUNCTION: SHH 0x10789f90 ?SetFirstProperty@?$TPropertyDef@UTCine_Ghost@@UTCine_Instant@@@@MAEXPAUTProperty@@@Z
-// STUB: SHH 0x10789fe0 ?Alloc@?$TCineEventPool@UTCine_SequenceSwitch@@@@SAPAUTCine_SequenceSwitch@@XZ // Blocked: Constructor inlining and stack-storage shape differ from retail.
+// FUNCTION: SHH 0x10789fe0 ?Alloc@?$TCineEventPool@UTCine_SequenceSwitch@@@@SAPAUTCine_SequenceSwitch@@XZ
 // FUNCTION: SHH 0x1078a4d0 ??_ETCine_SequenceSwitch@@UAEPAXI@Z
 // FUNCTION: SHH 0x1078a570 ??0?$TPropertyDef@UTCine_SequenceSwitch@@UTCine_Instant@@@@QAE@XZ
 // FUNCTION: SHH 0x1078a630 ??0?$TPropertyDef@UTCine_SequenceSwitch@@UTCine_Instant@@@@QAE@ABU0@@Z
@@ -2634,7 +2634,7 @@ template TCine_SequenceSwitch* rtti_cast<TCine_SequenceSwitch>(TRTTI*);
 // FUNCTION: SHH 0x1078cf60 ??_ETCine_DiffuseRotation@@UAEPAXI@Z
 // FUNCTION: SHH 0x1078d170 ??_ETCine_ScrollingTextureRotation@@UAEPAXI@Z
 // FUNCTION: SHH 0x1078d1b0 ??1TCine_ScrollingTextureRotation@@UAE@XZ
-// STUB: SHH 0x1078d1d0 ??0?$TPropertyDef@UTCine_ScrollingTextureRotation@@UTCine_Interp@@@@QAE@ABU0@@Z // Blocked: Copy construction has a different inline helper or stack-storage shape.
+// FUNCTION: SHH 0x1078d1d0 ??0?$TPropertyDef@UTCine_ScrollingTextureRotation@@UTCine_Interp@@@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x1078d2c0 ??1?$TPropertyDef@UTCine_ScrollingTextureRotation@@UTCine_Interp@@@@UAE@XZ
 // FUNCTION: SHH 0x1078d380 ?ClearProperties@?$TPropertyDef@UTCine_ScrollingTextureRotation@@UTCine_Interp@@@@UAEXXZ
 // FUNCTION: SHH 0x1078d410 ?GetPropertyStack@?$TPropertyDef@UTCine_ScrollingTextureRotation@@UTCine_Interp@@@@UAEAAU?$TArray@UTPropertyInstanceInfo@@@@XZ
@@ -2778,9 +2778,9 @@ template TCine_SequenceSwitch* rtti_cast<TCine_SequenceSwitch>(TRTTI*);
 // FUNCTION: SHH 0x10792ab0 ?GetPropertyDataPtrDefault@?$TPropertyDef@UTCine_Instant@@UTCine_EventRoot@@@@CAPAXW4EDataPtrDefault@1@@Z
 // FUNCTION: SHH 0x10792be0 ?DeinitPropertyDef@?$TPropertyDef@UTCine_Position@@UTCine_Interp@@@@SAXXZ
 // FUNCTION: SHH 0x10792c50 ?GetPropertyDataPtrDefault@?$TPropertyDef@UTCine_Position@@UTCine_Interp@@@@CAPAXW4EDataPtrDefault@1@@Z
-// STUB: SHH 0x10792d50 ??0?$TPropertyDef@UTCine_Orientation@@UTCine_Interp@@@@QAE@ABU0@@Z // Blocked: Copy construction has a different inline helper or stack-storage shape.
+// FUNCTION: SHH 0x10792d50 ??0?$TPropertyDef@UTCine_Orientation@@UTCine_Interp@@@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x10792e40 ?DeinitPropertyDef@?$TPropertyDef@UTCine_Orientation@@UTCine_Interp@@@@SAXXZ
-// STUB: SHH 0x10792eb0 ?GetPropertyDataPtrDefault@?$TPropertyDef@UTCine_Orientation@@UTCine_Interp@@@@CAPAXW4EDataPtrDefault@1@@Z // Blocked: Constructor inlining and stack-storage shape differ from retail.
+// FUNCTION: SHH 0x10792eb0 ?GetPropertyDataPtrDefault@?$TPropertyDef@UTCine_Orientation@@UTCine_Interp@@@@CAPAXW4EDataPtrDefault@1@@Z
 // FUNCTION: SHH 0x10792fe0 ?DeinitPropertyDef@?$TPropertyDef@UTCine_Rotation@@UTCine_Orientation@@@@SAXXZ
 // FUNCTION: SHH 0x10793050 ?GetPropertyDataPtrDefault@?$TPropertyDef@UTCine_Rotation@@UTCine_Orientation@@@@CAPAXW4EDataPtrDefault@1@@Z
 // FUNCTION: SHH 0x10793150 ?DeinitPropertyDef@?$TPropertyDef@UTCine_LocalRotation@@UTCine_Orientation@@@@SAXXZ
@@ -2802,38 +2802,38 @@ template TCine_SequenceSwitch* rtti_cast<TCine_SequenceSwitch>(TRTTI*);
 // FUNCTION: SHH 0x10793cd0 ?DeinitPropertyDef@?$TPropertyDef@UTCine_FOV@@UTCine_Interp@@@@SAXXZ
 // FUNCTION: SHH 0x10793d40 ?GetPropertyDataPtrDefault@?$TPropertyDef@UTCine_FOV@@UTCine_Interp@@@@CAPAXW4EDataPtrDefault@1@@Z
 // FUNCTION: SHH 0x10793e40 ?DeinitPropertyDef@?$TPropertyDef@UTCine_TimeScale@@UTCine_Interp@@@@SAXXZ
-// STUB: SHH 0x10793eb0 ?GetPropertyDataPtrDefault@?$TPropertyDef@UTCine_TimeScale@@UTCine_Interp@@@@CAPAXW4EDataPtrDefault@1@@Z // Blocked: Constructor inlining and stack-storage shape differ from retail.
+// FUNCTION: SHH 0x10793eb0 ?GetPropertyDataPtrDefault@?$TPropertyDef@UTCine_TimeScale@@UTCine_Interp@@@@CAPAXW4EDataPtrDefault@1@@Z
 // FUNCTION: SHH 0x10794000 ?DeinitPropertyDef@?$TPropertyDef@UTCine_Alpha@@UTCine_Interp@@@@SAXXZ
-// STUB: SHH 0x10794070 ?GetPropertyDataPtrDefault@?$TPropertyDef@UTCine_Alpha@@UTCine_Interp@@@@CAPAXW4EDataPtrDefault@1@@Z // Blocked: Constructor inlining and stack-storage shape differ from retail.
+// FUNCTION: SHH 0x10794070 ?GetPropertyDataPtrDefault@?$TPropertyDef@UTCine_Alpha@@UTCine_Interp@@@@CAPAXW4EDataPtrDefault@1@@Z
 // FUNCTION: SHH 0x107941c0 ?DeinitPropertyDef@?$TPropertyDef@UTCine_Fade@@UTCine_Interp@@@@SAXXZ
 // FUNCTION: SHH 0x10794230 ?GetPropertyDataPtrDefault@?$TPropertyDef@UTCine_Fade@@UTCine_Interp@@@@CAPAXW4EDataPtrDefault@1@@Z
 // FUNCTION: SHH 0x10794330 ?DeinitPropertyDef@?$TPropertyDef@UTCine_CharInterpReset@@UTCine_Instant@@@@SAXXZ
-// STUB: SHH 0x107943a0 ?GetPropertyDataPtrDefault@?$TPropertyDef@UTCine_CharInterpReset@@UTCine_Instant@@@@CAPAXW4EDataPtrDefault@1@@Z // Blocked: Constructor inlining and stack-storage shape differ from retail.
-// STUB: SHH 0x107944d0 ?DeinitPropertyDef@?$TPropertyDef@UTCine_Dialog@@UTCine_Instant@@@@SAXXZ // Blocked: Constructor inlining and stack-storage shape differ from retail.
+// FUNCTION: SHH 0x107943a0 ?GetPropertyDataPtrDefault@?$TPropertyDef@UTCine_CharInterpReset@@UTCine_Instant@@@@CAPAXW4EDataPtrDefault@1@@Z
+// FUNCTION: SHH 0x107944d0 ?DeinitPropertyDef@?$TPropertyDef@UTCine_Dialog@@UTCine_Instant@@@@SAXXZ
 // FUNCTION: SHH 0x10794540 ?GetPropertyDataPtrDefault@?$TPropertyDef@UTCine_Dialog@@UTCine_Instant@@@@CAPAXW4EDataPtrDefault@1@@Z
 // FUNCTION: SHH 0x10794640 ?DeinitPropertyDef@?$TPropertyDef@UTCine_Ghost@@UTCine_Instant@@@@SAXXZ
-// STUB: SHH 0x107946b0 ?GetPropertyDataPtrDefault@?$TPropertyDef@UTCine_Ghost@@UTCine_Instant@@@@CAPAXW4EDataPtrDefault@1@@Z // Blocked: Constructor inlining and stack-storage shape differ from retail.
+// FUNCTION: SHH 0x107946b0 ?GetPropertyDataPtrDefault@?$TPropertyDef@UTCine_Ghost@@UTCine_Instant@@@@CAPAXW4EDataPtrDefault@1@@Z
 // FUNCTION: SHH 0x107947f0 ?DeinitPropertyDef@?$TPropertyDef@UTCine_SequenceSwitch@@UTCine_Instant@@@@SAXXZ
-// STUB: SHH 0x10794860 ?GetPropertyDataPtrDefault@?$TPropertyDef@UTCine_SequenceSwitch@@UTCine_Instant@@@@CAPAXW4EDataPtrDefault@1@@Z // Blocked: Constructor inlining and stack-storage shape differ from retail.
+// FUNCTION: SHH 0x10794860 ?GetPropertyDataPtrDefault@?$TPropertyDef@UTCine_SequenceSwitch@@UTCine_Instant@@@@CAPAXW4EDataPtrDefault@1@@Z
 // FUNCTION: SHH 0x10794960 ?DeinitPropertyDef@?$TPropertyDef@UTCine_ScrollingTexturePosition@@UTCine_Interp@@@@SAXXZ
 // FUNCTION: SHH 0x107949d0 ?GetPropertyDataPtrDefault@?$TPropertyDef@UTCine_ScrollingTexturePosition@@UTCine_Interp@@@@CAPAXW4EDataPtrDefault@1@@Z
 // FUNCTION: SHH 0x10794b50 ??0?$TPropertyDef@UTCine_ScrollingTexturePosition@@UTCine_Interp@@@@QAE@XZ
 // FUNCTION: SHH 0x10794c30 ?DeinitPropertyDef@?$TPropertyDef@UTCine_ScrollingTextureRotation@@UTCine_Interp@@@@SAXXZ
-// STUB: SHH 0x10794ca0 ?GetPropertyDataPtrDefault@?$TPropertyDef@UTCine_ScrollingTextureRotation@@UTCine_Interp@@@@CAPAXW4EDataPtrDefault@1@@Z // Blocked: Constructor inlining and stack-storage shape differ from retail.
+// FUNCTION: SHH 0x10794ca0 ?GetPropertyDataPtrDefault@?$TPropertyDef@UTCine_ScrollingTextureRotation@@UTCine_Interp@@@@CAPAXW4EDataPtrDefault@1@@Z
 // FUNCTION: SHH 0x10794df0 ??0?$TPropertyDef@UTCine_ScrollingTextureRotation@@UTCine_Interp@@@@QAE@XZ
 // FUNCTION: SHH 0x10794ed0 ?DeinitPropertyDef@?$TPropertyDef@UTCine_ScrollingTextureScale@@UTCine_Interp@@@@SAXXZ
 // FUNCTION: SHH 0x10794f40 ?GetPropertyDataPtrDefault@?$TPropertyDef@UTCine_ScrollingTextureScale@@UTCine_Interp@@@@CAPAXW4EDataPtrDefault@1@@Z
 // FUNCTION: SHH 0x107950c0 ??0?$TPropertyDef@UTCine_ScrollingTextureScale@@UTCine_Interp@@@@QAE@XZ
-// STUB: SHH 0x107951a0 ??0?$TPropertyDef@UTCine_DiffusePosition@@UTCine_ScrollingTexturePosition@@@@QAE@XZ // Blocked: Constructor inlining and stack-storage shape differ from retail.
+// FUNCTION: SHH 0x107951a0 ??0?$TPropertyDef@UTCine_DiffusePosition@@UTCine_ScrollingTexturePosition@@@@QAE@XZ
 // FUNCTION: SHH 0x10795240 ?DeinitPropertyDef@?$TPropertyDef@UTCine_DiffusePosition@@UTCine_ScrollingTexturePosition@@@@SAXXZ
 // FUNCTION: SHH 0x107952b0 ?GetPropertyDataPtrDefault@?$TPropertyDef@UTCine_DiffusePosition@@UTCine_ScrollingTexturePosition@@@@CAPAXW4EDataPtrDefault@1@@Z
-// STUB: SHH 0x107953e0 ??0?$TPropertyDef@UTCine_SpecularPosition@@UTCine_ScrollingTexturePosition@@@@QAE@XZ // Blocked: Constructor inlining and stack-storage shape differ from retail.
+// FUNCTION: SHH 0x107953e0 ??0?$TPropertyDef@UTCine_SpecularPosition@@UTCine_ScrollingTexturePosition@@@@QAE@XZ
 // FUNCTION: SHH 0x10795480 ?DeinitPropertyDef@?$TPropertyDef@UTCine_SpecularPosition@@UTCine_ScrollingTexturePosition@@@@SAXXZ
 // FUNCTION: SHH 0x107954f0 ?GetPropertyDataPtrDefault@?$TPropertyDef@UTCine_SpecularPosition@@UTCine_ScrollingTexturePosition@@@@CAPAXW4EDataPtrDefault@1@@Z
-// STUB: SHH 0x10795620 ??0?$TPropertyDef@UTCine_NormalPosition@@UTCine_ScrollingTexturePosition@@@@QAE@XZ // Blocked: Constructor inlining and stack-storage shape differ from retail.
+// FUNCTION: SHH 0x10795620 ??0?$TPropertyDef@UTCine_NormalPosition@@UTCine_ScrollingTexturePosition@@@@QAE@XZ
 // FUNCTION: SHH 0x107956c0 ?DeinitPropertyDef@?$TPropertyDef@UTCine_NormalPosition@@UTCine_ScrollingTexturePosition@@@@SAXXZ
 // FUNCTION: SHH 0x10795730 ?GetPropertyDataPtrDefault@?$TPropertyDef@UTCine_NormalPosition@@UTCine_ScrollingTexturePosition@@@@CAPAXW4EDataPtrDefault@1@@Z
-// STUB: SHH 0x10795860 ??0?$TPropertyDef@UTCine_AlphaPosition@@UTCine_ScrollingTexturePosition@@@@QAE@XZ // Blocked: Constructor inlining and stack-storage shape differ from retail.
+// FUNCTION: SHH 0x10795860 ??0?$TPropertyDef@UTCine_AlphaPosition@@UTCine_ScrollingTexturePosition@@@@QAE@XZ
 // FUNCTION: SHH 0x10795900 ?DeinitPropertyDef@?$TPropertyDef@UTCine_AlphaPosition@@UTCine_ScrollingTexturePosition@@@@SAXXZ
 // FUNCTION: SHH 0x10795970 ?GetPropertyDataPtrDefault@?$TPropertyDef@UTCine_AlphaPosition@@UTCine_ScrollingTexturePosition@@@@CAPAXW4EDataPtrDefault@1@@Z
 // FUNCTION: SHH 0x10795aa0 ??0?$TPropertyDef@UTCine_DiffuseRotation@@UTCine_ScrollingTextureRotation@@@@QAE@XZ
@@ -2848,16 +2848,16 @@ template TCine_SequenceSwitch* rtti_cast<TCine_SequenceSwitch>(TRTTI*);
 // FUNCTION: SHH 0x10796220 ??0?$TPropertyDef@UTCine_AlphaRotation@@UTCine_ScrollingTextureRotation@@@@QAE@XZ
 // FUNCTION: SHH 0x10796300 ?DeinitPropertyDef@?$TPropertyDef@UTCine_AlphaRotation@@UTCine_ScrollingTextureRotation@@@@SAXXZ
 // FUNCTION: SHH 0x10796370 ?GetPropertyDataPtrDefault@?$TPropertyDef@UTCine_AlphaRotation@@UTCine_ScrollingTextureRotation@@@@CAPAXW4EDataPtrDefault@1@@Z
-// STUB: SHH 0x107964a0 ??0?$TPropertyDef@UTCine_DiffuseScale@@UTCine_ScrollingTextureScale@@@@QAE@XZ // Blocked: Constructor inlining and stack-storage shape differ from retail.
+// FUNCTION: SHH 0x107964a0 ??0?$TPropertyDef@UTCine_DiffuseScale@@UTCine_ScrollingTextureScale@@@@QAE@XZ
 // FUNCTION: SHH 0x10796540 ?DeinitPropertyDef@?$TPropertyDef@UTCine_DiffuseScale@@UTCine_ScrollingTextureScale@@@@SAXXZ
 // FUNCTION: SHH 0x107965b0 ?GetPropertyDataPtrDefault@?$TPropertyDef@UTCine_DiffuseScale@@UTCine_ScrollingTextureScale@@@@CAPAXW4EDataPtrDefault@1@@Z
-// STUB: SHH 0x107966e0 ??0?$TPropertyDef@UTCine_SpecularScale@@UTCine_ScrollingTextureScale@@@@QAE@XZ // Blocked: Constructor inlining and stack-storage shape differ from retail.
+// FUNCTION: SHH 0x107966e0 ??0?$TPropertyDef@UTCine_SpecularScale@@UTCine_ScrollingTextureScale@@@@QAE@XZ
 // FUNCTION: SHH 0x10796780 ?DeinitPropertyDef@?$TPropertyDef@UTCine_SpecularScale@@UTCine_ScrollingTextureScale@@@@SAXXZ
 // FUNCTION: SHH 0x107967f0 ?GetPropertyDataPtrDefault@?$TPropertyDef@UTCine_SpecularScale@@UTCine_ScrollingTextureScale@@@@CAPAXW4EDataPtrDefault@1@@Z
-// STUB: SHH 0x10796920 ??0?$TPropertyDef@UTCine_NormalScale@@UTCine_ScrollingTextureScale@@@@QAE@XZ // Blocked: Constructor inlining and stack-storage shape differ from retail.
+// FUNCTION: SHH 0x10796920 ??0?$TPropertyDef@UTCine_NormalScale@@UTCine_ScrollingTextureScale@@@@QAE@XZ
 // FUNCTION: SHH 0x107969c0 ?DeinitPropertyDef@?$TPropertyDef@UTCine_NormalScale@@UTCine_ScrollingTextureScale@@@@SAXXZ
 // FUNCTION: SHH 0x10796a30 ?GetPropertyDataPtrDefault@?$TPropertyDef@UTCine_NormalScale@@UTCine_ScrollingTextureScale@@@@CAPAXW4EDataPtrDefault@1@@Z
-// STUB: SHH 0x10796b60 ??0?$TPropertyDef@UTCine_AlphaScale@@UTCine_ScrollingTextureScale@@@@QAE@XZ // Blocked: Constructor inlining and stack-storage shape differ from retail.
+// FUNCTION: SHH 0x10796b60 ??0?$TPropertyDef@UTCine_AlphaScale@@UTCine_ScrollingTextureScale@@@@QAE@XZ
 // FUNCTION: SHH 0x10796c00 ?DeinitPropertyDef@?$TPropertyDef@UTCine_AlphaScale@@UTCine_ScrollingTextureScale@@@@SAXXZ
 // FUNCTION: SHH 0x10796c70 ?GetPropertyDataPtrDefault@?$TPropertyDef@UTCine_AlphaScale@@UTCine_ScrollingTextureScale@@@@CAPAXW4EDataPtrDefault@1@@Z
 // FUNCTION: SHH 0x107970b0 ?Deinit@?$TPersistentData@U?$TPropertyDefPersistent@UTCine_EventRoot@@@?$TPropertyDef@UTCine_EventRoot@@UTCine_Event@@@@@@SA_NXZ
@@ -3088,7 +3088,7 @@ template TCine_SequenceSwitch* rtti_cast<TCine_SequenceSwitch>(TRTTI*);
 // FUNCTION: SHH 0x1079fd60 ?GetFactoryTypeInfo@?$TFactoryItem@UTCine_Event@@UTCine_Orientation@@U2@UTCine_Interp@@@@UAE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x1079fd90 ?GetFactoryTypeName@?$TFactoryItem@UTCine_Event@@UTCine_Orientation@@U2@UTCine_Interp@@@@UAEPBDXZ
 // FUNCTION: SHH 0x1079fdb0 ?GetParentFactoryTypeName@?$TFactoryItem@UTCine_Event@@UTCine_Orientation@@U2@UTCine_Interp@@@@UAEPBDXZ
-// STUB: SHH 0x1079fdd0 ?CreateFactoryItem@?$TFactoryItem@UTCine_Event@@UTCine_Orientation@@U2@UTCine_Interp@@@@UAEPAUTCine_Event@@XZ // Blocked: Constructor inlining and stack-storage shape differ from retail.
+// FUNCTION: SHH 0x1079fdd0 ?CreateFactoryItem@?$TFactoryItem@UTCine_Event@@UTCine_Orientation@@U2@UTCine_Interp@@@@UAEPAUTCine_Event@@XZ
 // FUNCTION: SHH 0x1079fe90 ??_G?$TFactoryItem@UTCine_Event@@UTCine_Orientation@@U2@UTCine_Interp@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1079fed0 ?GetFactoryTypeInfo@?$TFactoryItem@UTCine_Event@@UTCine_Rotation@@U2@UTCine_Orientation@@@@UAE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x1079ff00 ?GetFactoryTypeName@?$TFactoryItem@UTCine_Event@@UTCine_Rotation@@U2@UTCine_Orientation@@@@UAEPBDXZ
@@ -3108,7 +3108,7 @@ template TCine_SequenceSwitch* rtti_cast<TCine_SequenceSwitch>(TRTTI*);
 // FUNCTION: SHH 0x107a0290 ?GetFactoryTypeInfo@?$TFactoryItem@UTCine_Event@@UTCine_Scale@@U2@UTCine_Interp@@@@UAE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x107a02c0 ?GetFactoryTypeName@?$TFactoryItem@UTCine_Event@@UTCine_Scale@@U2@UTCine_Interp@@@@UAEPBDXZ
 // FUNCTION: SHH 0x107a02e0 ?GetParentFactoryTypeName@?$TFactoryItem@UTCine_Event@@UTCine_Scale@@U2@UTCine_Interp@@@@UAEPBDXZ
-// STUB: SHH 0x107a0300 ?CreateFactoryItem@?$TFactoryItem@UTCine_Event@@UTCine_Scale@@U2@UTCine_Interp@@@@UAEPAUTCine_Event@@XZ // Blocked: Constructor inlining and stack-storage shape differ from retail.
+// FUNCTION: SHH 0x107a0300 ?CreateFactoryItem@?$TFactoryItem@UTCine_Event@@UTCine_Scale@@U2@UTCine_Interp@@@@UAEPAUTCine_Event@@XZ
 // FUNCTION: SHH 0x107a0390 ??_G?$TFactoryItem@UTCine_Event@@UTCine_Scale@@U2@UTCine_Interp@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x107a03d0 ?GetFactoryTypeInfo@?$TFactoryItem@UTCine_Event@@UTCine_Trigger@@U2@UTCine_Instant@@@@UAE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x107a0400 ?GetFactoryTypeName@?$TFactoryItem@UTCine_Event@@UTCine_Trigger@@U2@UTCine_Instant@@@@UAEPBDXZ
@@ -3143,37 +3143,37 @@ template TCine_SequenceSwitch* rtti_cast<TCine_SequenceSwitch>(TRTTI*);
 // FUNCTION: SHH 0x107a0b50 ?GetFactoryTypeInfo@?$TFactoryItem@UTCine_Event@@UTCine_TimeScale@@U2@UTCine_Interp@@@@UAE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x107a0b80 ?GetFactoryTypeName@?$TFactoryItem@UTCine_Event@@UTCine_TimeScale@@U2@UTCine_Interp@@@@UAEPBDXZ
 // FUNCTION: SHH 0x107a0ba0 ?GetParentFactoryTypeName@?$TFactoryItem@UTCine_Event@@UTCine_TimeScale@@U2@UTCine_Interp@@@@UAEPBDXZ
-// STUB: SHH 0x107a0bc0 ?CreateFactoryItem@?$TFactoryItem@UTCine_Event@@UTCine_TimeScale@@U2@UTCine_Interp@@@@UAEPAUTCine_Event@@XZ // Blocked: Constructor inlining and stack-storage shape differ from retail.
+// FUNCTION: SHH 0x107a0bc0 ?CreateFactoryItem@?$TFactoryItem@UTCine_Event@@UTCine_TimeScale@@U2@UTCine_Interp@@@@UAEPAUTCine_Event@@XZ
 // FUNCTION: SHH 0x107a0c90 ??_E?$TFactoryItem@UTCine_Event@@UTCine_TimeScale@@U2@UTCine_Interp@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x107a0cd0 ?GetFactoryTypeInfo@?$TFactoryItem@UTCine_Event@@UTCine_Alpha@@U2@UTCine_Interp@@@@UAE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x107a0d00 ?GetFactoryTypeName@?$TFactoryItem@UTCine_Event@@UTCine_Alpha@@U2@UTCine_Interp@@@@UAEPBDXZ
 // FUNCTION: SHH 0x107a0d20 ?GetParentFactoryTypeName@?$TFactoryItem@UTCine_Event@@UTCine_Alpha@@U2@UTCine_Interp@@@@UAEPBDXZ
-// STUB: SHH 0x107a0d40 ?CreateFactoryItem@?$TFactoryItem@UTCine_Event@@UTCine_Alpha@@U2@UTCine_Interp@@@@UAEPAUTCine_Event@@XZ // Blocked: Constructor inlining and stack-storage shape differ from retail.
+// FUNCTION: SHH 0x107a0d40 ?CreateFactoryItem@?$TFactoryItem@UTCine_Event@@UTCine_Alpha@@U2@UTCine_Interp@@@@UAEPAUTCine_Event@@XZ
 // FUNCTION: SHH 0x107a0e10 ??_G?$TFactoryItem@UTCine_Event@@UTCine_Alpha@@U2@UTCine_Interp@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x107a0e50 ?GetFactoryTypeInfo@?$TFactoryItem@UTCine_Event@@UTCine_Fade@@U2@UTCine_Interp@@@@UAE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x107a0e80 ?GetFactoryTypeName@?$TFactoryItem@UTCine_Event@@UTCine_Fade@@U2@UTCine_Interp@@@@UAEPBDXZ
 // FUNCTION: SHH 0x107a0ea0 ?GetParentFactoryTypeName@?$TFactoryItem@UTCine_Event@@UTCine_Fade@@U2@UTCine_Interp@@@@UAEPBDXZ
-// STUB: SHH 0x107a0ec0 ?CreateFactoryItem@?$TFactoryItem@UTCine_Event@@UTCine_Fade@@U2@UTCine_Interp@@@@UAEPAUTCine_Event@@XZ // Blocked: Constructor inlining and stack-storage shape differ from retail.
+// FUNCTION: SHH 0x107a0ec0 ?CreateFactoryItem@?$TFactoryItem@UTCine_Event@@UTCine_Fade@@U2@UTCine_Interp@@@@UAEPAUTCine_Event@@XZ
 // FUNCTION: SHH 0x107a0f50 ??_E?$TFactoryItem@UTCine_Event@@UTCine_Fade@@U2@UTCine_Interp@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x107a0f90 ?GetFactoryTypeInfo@?$TFactoryItem@UTCine_Event@@UTCine_CharInterpReset@@U2@UTCine_Interp@@@@UAE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x107a0fc0 ?GetFactoryTypeName@?$TFactoryItem@UTCine_Event@@UTCine_CharInterpReset@@U2@UTCine_Interp@@@@UAEPBDXZ
 // FUNCTION: SHH 0x107a0fe0 ?GetParentFactoryTypeName@?$TFactoryItem@UTCine_Event@@UTCine_CharInterpReset@@U2@UTCine_Interp@@@@UAEPBDXZ
-// STUB: SHH 0x107a1000 ?CreateFactoryItem@?$TFactoryItem@UTCine_Event@@UTCine_CharInterpReset@@U2@UTCine_Interp@@@@UAEPAUTCine_Event@@XZ // Blocked: Constructor inlining and stack-storage shape differ from retail.
+// FUNCTION: SHH 0x107a1000 ?CreateFactoryItem@?$TFactoryItem@UTCine_Event@@UTCine_CharInterpReset@@U2@UTCine_Interp@@@@UAEPAUTCine_Event@@XZ
 // FUNCTION: SHH 0x107a10c0 ??_E?$TFactoryItem@UTCine_Event@@UTCine_CharInterpReset@@U2@UTCine_Interp@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x107a1100 ?GetFactoryTypeInfo@?$TFactoryItem@UTCine_Event@@UTCine_Dialog@@U2@UTCine_Instant@@@@UAE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x107a1130 ?GetFactoryTypeName@?$TFactoryItem@UTCine_Event@@UTCine_Dialog@@U2@UTCine_Instant@@@@UAEPBDXZ
 // FUNCTION: SHH 0x107a1150 ?GetParentFactoryTypeName@?$TFactoryItem@UTCine_Event@@UTCine_Dialog@@U2@UTCine_Instant@@@@UAEPBDXZ
-// STUB: SHH 0x107a1170 ?CreateFactoryItem@?$TFactoryItem@UTCine_Event@@UTCine_Dialog@@U2@UTCine_Instant@@@@UAEPAUTCine_Event@@XZ // Blocked: Constructor inlining and stack-storage shape differ from retail.
+// FUNCTION: SHH 0x107a1170 ?CreateFactoryItem@?$TFactoryItem@UTCine_Event@@UTCine_Dialog@@U2@UTCine_Instant@@@@UAEPAUTCine_Event@@XZ
 // FUNCTION: SHH 0x107a1200 ??_G?$TFactoryItem@UTCine_Event@@UTCine_Dialog@@U2@UTCine_Instant@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x107a1240 ?GetFactoryTypeInfo@?$TFactoryItem@UTCine_Event@@UTCine_Ghost@@U2@UTCine_Instant@@@@UAE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x107a1270 ?GetFactoryTypeName@?$TFactoryItem@UTCine_Event@@UTCine_Ghost@@U2@UTCine_Instant@@@@UAEPBDXZ
 // FUNCTION: SHH 0x107a1290 ?GetParentFactoryTypeName@?$TFactoryItem@UTCine_Event@@UTCine_Ghost@@U2@UTCine_Instant@@@@UAEPBDXZ
-// STUB: SHH 0x107a12b0 ?CreateFactoryItem@?$TFactoryItem@UTCine_Event@@UTCine_Ghost@@U2@UTCine_Instant@@@@UAEPAUTCine_Event@@XZ // Blocked: Constructor inlining and stack-storage shape differ from retail.
+// FUNCTION: SHH 0x107a12b0 ?CreateFactoryItem@?$TFactoryItem@UTCine_Event@@UTCine_Ghost@@U2@UTCine_Instant@@@@UAEPAUTCine_Event@@XZ
 // FUNCTION: SHH 0x107a1370 ??_G?$TFactoryItem@UTCine_Event@@UTCine_Ghost@@U2@UTCine_Instant@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x107a13b0 ?GetFactoryTypeInfo@?$TFactoryItem@UTCine_Event@@UTCine_SequenceSwitch@@U2@UTCine_Instant@@@@UAE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x107a13e0 ?GetFactoryTypeName@?$TFactoryItem@UTCine_Event@@UTCine_SequenceSwitch@@U2@UTCine_Instant@@@@UAEPBDXZ
 // FUNCTION: SHH 0x107a1400 ?GetParentFactoryTypeName@?$TFactoryItem@UTCine_Event@@UTCine_SequenceSwitch@@U2@UTCine_Instant@@@@UAEPBDXZ
-// STUB: SHH 0x107a1420 ?CreateFactoryItem@?$TFactoryItem@UTCine_Event@@UTCine_SequenceSwitch@@U2@UTCine_Instant@@@@UAEPAUTCine_Event@@XZ // Blocked: Constructor inlining and stack-storage shape differ from retail.
+// FUNCTION: SHH 0x107a1420 ?CreateFactoryItem@?$TFactoryItem@UTCine_Event@@UTCine_SequenceSwitch@@U2@UTCine_Instant@@@@UAEPAUTCine_Event@@XZ
 // FUNCTION: SHH 0x107a14b0 ??_E?$TFactoryItem@UTCine_Event@@UTCine_SequenceSwitch@@U2@UTCine_Instant@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x107a14f0 ?GetFactoryTypeInfo@?$TFactoryItem@UTCine_Event@@UTCine_ScrollingTexturePosition@@U2@UTCine_Interp@@@@UAE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x107a1520 ?GetFactoryTypeName@?$TFactoryItem@UTCine_Event@@UTCine_ScrollingTexturePosition@@U2@UTCine_Interp@@@@UAEPBDXZ
@@ -3183,7 +3183,7 @@ template TCine_SequenceSwitch* rtti_cast<TCine_SequenceSwitch>(TRTTI*);
 // FUNCTION: SHH 0x107a1630 ?GetFactoryTypeInfo@?$TFactoryItem@UTCine_Event@@UTCine_ScrollingTextureRotation@@U2@UTCine_Interp@@@@UAE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x107a1660 ?GetFactoryTypeName@?$TFactoryItem@UTCine_Event@@UTCine_ScrollingTextureRotation@@U2@UTCine_Interp@@@@UAEPBDXZ
 // FUNCTION: SHH 0x107a1680 ?GetParentFactoryTypeName@?$TFactoryItem@UTCine_Event@@UTCine_ScrollingTextureRotation@@U2@UTCine_Interp@@@@UAEPBDXZ
-// STUB: SHH 0x107a16a0 ?CreateFactoryItem@?$TFactoryItem@UTCine_Event@@UTCine_ScrollingTextureRotation@@U2@UTCine_Interp@@@@UAEPAUTCine_Event@@XZ // Blocked: Constructor inlining and stack-storage shape differ from retail.
+// FUNCTION: SHH 0x107a16a0 ?CreateFactoryItem@?$TFactoryItem@UTCine_Event@@UTCine_ScrollingTextureRotation@@U2@UTCine_Interp@@@@UAEPAUTCine_Event@@XZ
 // FUNCTION: SHH 0x107a1770 ??_E?$TFactoryItem@UTCine_Event@@UTCine_ScrollingTextureRotation@@U2@UTCine_Interp@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x107a17b0 ?GetFactoryTypeInfo@?$TFactoryItem@UTCine_Event@@UTCine_ScrollingTextureScale@@U2@UTCine_Interp@@@@UAE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x107a17e0 ?GetFactoryTypeName@?$TFactoryItem@UTCine_Event@@UTCine_ScrollingTextureScale@@U2@UTCine_Interp@@@@UAEPBDXZ

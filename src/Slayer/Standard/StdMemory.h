@@ -70,7 +70,9 @@ struct TPersistentData : public TPersistentDataPrim
 	static bool Init()
 	{
 		if (sm_nUseCount)
+		{
 			++sm_nUseCount;
+		}
 		else
 		{
 			++sm_nUseCount;
