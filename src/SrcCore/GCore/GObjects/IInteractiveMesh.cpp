@@ -151,7 +151,7 @@ void TProfiled::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10384
 
 
 
-void TCharacterClassRestrictions::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x103841c0 // The inline restriction list serializers use different frame slots.
+void TCharacterClassRestrictions::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x103841c0
 {
 
 	f.XML_ChildValueList("AllowCharacterClass", m_dAllowCharacterClassNames);
@@ -2499,7 +2499,7 @@ TInteractiveMeshAnimation::TInteractiveMeshAnimation() : m_bInited(false), m_bPr
 {
 }
 
-void TInteractiveMeshAnimation::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10390df0 // The inline XML child-list helper body is missing, so VC8 omits the retail formatter frame.
+void TInteractiveMeshAnimation::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10390df0
 {
 	TProfiled::XML_Serialize(f);
 	f.XML_ChildValueList("MeshAnimationName", m_dMeshAnimationName);

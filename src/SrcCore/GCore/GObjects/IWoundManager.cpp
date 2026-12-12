@@ -1110,7 +1110,7 @@ IWoundManager::TWoundXML::TCharacter::TRenderTarget::TRenderTarget() // FUNCTION
 {}
 
 
-void IWoundManager::TWoundXML::TCharacter::TRenderTarget::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x102c3a90 // Verify the mesh-name list, format attribute, and texture format lookup.
+void IWoundManager::TWoundXML::TCharacter::TRenderTarget::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102c3a90
 {
 	f.XML_ChildValueList("MeshName", m_dMeshName);
 	f.XML_Attr("Format", format);
