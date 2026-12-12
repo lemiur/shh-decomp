@@ -399,7 +399,7 @@ public:
 #define HK_ASSERT2(id, a, TEXT)
 struct hkQuadReal; extern const hkQuadReal hkQuadReal0000; __declspec(align(16)) class hkVector4
 {
-public: void mul4(float); void sub4(const hkVector4&); __forceinline void setZero4() { x = y = z = w = 0.0f; } void setSub4(const hkVector4&, const hkVector4&);
+public: void mul4(float); void sub4(const hkVector4&); __forceinline void setZero4() { x = y = z = w = 0; } void setSub4(const hkVector4&, const hkVector4&);
 	hkVector4() {} void setAdd4(const hkVector4&, const hkVector4&); void setMul4(const hkVector4&, const hkVector4&); void setCross(const hkVector4&, const hkVector4&); void setRotatedDir(const class hkQuaternion&, const hkVector4&); void setAddMul4(const hkVector4&, const hkVector4&, const hkVector4&);
 	hkVector4(const hkVector4& v); hkVector4(float a, float b, float c, float d)
 	{
