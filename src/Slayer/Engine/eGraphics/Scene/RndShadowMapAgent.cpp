@@ -1901,7 +1901,7 @@ unsigned int TRndShadowMapAgent::CalcClippedFrustumViewport(TRndCamera* pCamera,
 	if (viewport.width > 0.0 && viewport.height > 0.0) return totalPoints;
 	return 0;
 }
-bool TRndShadowMapAgent::RequestPersonalizedProjector(TRndModel* pModel, TRndProjectorLight* pProjector, TRndCamera* pCamera) // STUB: SHH 0x1112cff0 // X360 _d names, lines and the file static s_personalizedCameraHeightRatio; the eye-mask test reads TRndStaticRenderable::m_smFlags (retail +0x64, X360 +0xB8). Left: retail declines GetCenter's TVector(const TVectorP&), the copy Set of midPoint and the TVector4 Sets of boundBox (frame 0x33c vs ours 0x2bc); stores before the first site only expand more
+bool TRndShadowMapAgent::RequestPersonalizedProjector(TRndModel* pModel, TRndProjectorLight* pProjector, TRndCamera* pCamera) // STUB: SHH 0x1112cff0 // Retail declines GetCenter's TVectorP conversion, midpoint Set and boundBox Sets (0x33c vs 0x2bc). GetSceneManagementFlags, if-init and visible Matrix4Transform were inert. Check boundBox array initialization.
 {
 	TRndSMData eyeMask(0);
 
@@ -3409,7 +3409,7 @@ void TRndShadowMapAgent::ProcessPixelLight(TRndLight* pLight) // FUNCTION: SHH 0
 
 
 
-void TRndShadowMapAgent::ProcessProjectorLight(TRndProjectorLight* pProjectorLight) // STUB: SHH 0x11131930 // /Ob1 budget: retail calls GetBuffer out of line at the two bJustDynamic sites (frame 0x13c), ours expands them (0x148); timer __LINE__s laid on retail's 3518/3523/3592/3596.
+void TRndShadowMapAgent::ProcessProjectorLight(TRndProjectorLight* pProjectorLight) // STUB: SHH 0x11131930 // Retail calls GetBuffer twice under bJustDynamic (0x13c vs 0x148). GetRenderTarget wrappers and explicit tests were inert. Check GetBuffer's nested calls while preserving timer lines 3518/3523/3592/3596.
 {
 
 	if (pProjectorLight->m_pMaterial.IsPtrValid())

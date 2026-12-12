@@ -88,10 +88,10 @@ inline void TRndDriver::ColorWrite_Pop() // FUNCTION: SHH 0x1114f6d0
 	}
 
 	unsigned int disabledTargets = 0;
-	if (Current(RND_STID_COLORWRITEENABLE0).iValue == 0)
-	{
+	if (!Current(RND_STID_COLORWRITEENABLE0).iValue)
 		disabledTargets |= 1;
-	}
+
+
 	disabledTargets = ~disabledTargets;
 	TRndPlatformDriver::m_frameBufferWriteable &= disabledTargets;
 	TRndPlatformDriver::m_frameBufferWriteable |= disabledTargets & 0xF;
@@ -190,14 +190,14 @@ inline void TRndDriver::DepthTest_Pop() // FUNCTION: SHH 0x1114f210
 		unsigned int mask = Current(RND_STID_ZWRITEENABLE).iValue;
 		gpD3DDevice->SetRenderState(D3DRS_ZWRITEENABLE, Current(RND_STID_ZWRITEENABLE).iValue);
 	}
-	if (Current(RND_STID_ZWRITEENABLE).iValue == 0)
-	{
+	if (!Current(RND_STID_ZWRITEENABLE).iValue)
 		TRndPlatformDriver::m_frameBufferWriteable &= ~(1 << 4);
-	}
 	else
-	{
 		TRndPlatformDriver::m_frameBufferWriteable |= 1 << 4;
-	}
+
+
+
+
 	InternalPop(RND_STID_REQUESTED_ZTESTENABLE);
 	InternalPop(RND_STID_REQUESTED_ZWRITEENABLE);
 }

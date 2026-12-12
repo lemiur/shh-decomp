@@ -323,7 +323,7 @@ void TRndRainSplash::RemoveRainSplashBiasModel(TRndModel* pModel) // FUNCTION: S
 }
 
 
-bool TRndRainSplash::GetModelBiasedSpawnPoint(float& dx, float& dz) // STUB: SHH 0x11185d60 // Code-exact except /Ob1 budget: retail expands the iterator constructor inside begin(); ours calls it (starved by the GetCenter expansions).
+bool TRndRainSplash::GetModelBiasedSpawnPoint(float& dx, float& dz) // STUB: SHH 0x11185d60 // Retail expands begin's ctor. Direct construction and GetBoundingSphere were inert. (*this)++ in StdHash.h gave 1997/1997 but broke Contains, FindItem and the ctor. Reverted. Compare end() expansion in both callers.
 {
 	if (!m_rainSplashBiasModels.Length())
 		return false;

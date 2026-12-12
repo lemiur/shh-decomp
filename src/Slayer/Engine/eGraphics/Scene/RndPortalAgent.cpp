@@ -1565,205 +1565,205 @@ TRndPortalHull* TRndPortalAgent::GetAntiHullBase(int& hullCount) // FUNCTION: SH
 }
 
 
-TRndPortalHull* TRndPortalAgent::ConstructPortalHull(TRndPortal* pParentPortal, TVector* pInPoints, const int numInPoints, const TRndPortalHull& ourEyeHull, const TRndPortalCachedEyeData& eyeData) // STUB: SHH 0x11111d80 // The portal hull, sector visibility, or traversal path is incomplete.
+TRndPortalHull* TRndPortalAgent::ConstructPortalHull(TRndPortal* pParentPortal, TVector* pInPoints, const int numInPoints, const TRndPortalHull& ourEyeHull, const TRndPortalCachedEyeData& eyeData) // FUNCTION: SHH 0x11111d80
 {
 
 	if (m_hullIndex >= MAX_PORTAL_HULLS - 1)
 		return 0;
 
-	++m_hullIndex;
-
-
-
-
-	TRndPortalHull& hullElement = m_pHullStack[m_hullIndex];
-	int planeIndex = 0;
+	TRndPortalHull& hullElement = m_pHullStack[++m_hullIndex];
+	int planeNum = 0;
 	TRndConvexHull& hull = hullElement.m_hull;
-
-
-
-
-
-
-
 	TVector p1 = pInPoints[0];
 	TVector firstPoint = p1;
 	TVector secondPoint = pInPoints[1];
 	int numPoints = numInPoints - 1;
 	const TRndConvexHull& eyeHull = ourEyeHull.m_hull;
-	unsigned int numEyePlanes = eyeHull.NumPlanes();
-	const TPlane& farPlane = eyeHull.GetPlane(numEyePlanes - 2);
+	const TPlane& farPlane = eyeHull.GetPlane(eyeHull.NumPlanes() - 2);
 	TVector eye = eyeData.m_camPos;
-	TVector* pPoint = pInPoints + 1;
+	TVector* pPoints = pInPoints + 1;
+
+
 
 
 	hullElement.Init(reinterpret_cast<TRndSector**>(&pParentPortal->m_pAdjacentSector.m_pResBase->m_pData),
 		1, numPoints + 3, numInPoints * 2, eyeData.m_bSectorVisibilityFlags);
+
+
 	hullElement.SetName(pParentPortal->m_pName);
+
 	hull.m_planeFlags = PORTAL_HULL_HAS_PLANES;
 
 	if (!(eyeHull.m_planeFlags & PORTAL_HULL_PARALLEL))
 	{
+
 		while (numPoints--)
 		{
-			TVector p2 = *pPoint++;
-			if (!hull.ComputePlane(planeIndex, p1, eye, p2))
+			TVector p2 = *pPoints++;
+
+
+			if (!hull.ComputePlane(planeNum, p1, eye, p2))
 			{
 				--m_hullIndex;
 				return 0;
+
 			}
-			++planeIndex;
+			++planeNum;
 			p1 = p2;
 		}
 
 
-		if (!hull.ComputePlane(planeIndex, p1, eye, firstPoint))
+		if (!hull.ComputePlane(planeNum, p1, eye, firstPoint))
 		{
 			--m_hullIndex;
 			return 0;
-		}
-		++planeIndex;
 
+
+		}
+		++planeNum;
 
 
 		if (!eyeData.m_bCameraIsLight)
 		{
-			TVector* pVertices = hull.m_pVertices;
+
+			TVector* pFrustumPoints = hull.m_pVertices;
+
 			for (unsigned int i = 0; i < static_cast<unsigned int>(numInPoints); ++i)
 			{
 				TVector point = pInPoints[i];
-				TVector direction = (point - eye).Normal();
-				pVertices[i] = point;
-				pVertices[i + numInPoints] = eye + direction * eyeData.m_farClip;
+				TVector eyeToPoint = point - eye;
+				TVector normal = eyeToPoint.Normal();
+
+
+				pFrustumPoints[i] = point;
+
+
+				pFrustumPoints[i + numInPoints] = eye + normal * eyeData.m_farClip;
 			}
 		}
 	}
 
-
-
-
-
-
-
-
-
 	else
 	{
-		TVector direction = TVector(farPlane.n);
+		TVector normal = TVector(farPlane.n);
+
 
 		hull.m_planeFlags |= PORTAL_HULL_PARALLEL;
+
+
 		while (numPoints--)
 		{
-			TVector p2 = *pPoint++;
+			TVector p2 = *pPoints++;
 
-			if (!hull.ComputePlane(planeIndex, p1, p1 + direction, p2))
+
+			if (!hull.ComputePlane(planeNum, p1, p1 + normal, p2))
 			{
 				--m_hullIndex;
 				return 0;
 			}
-			++planeIndex;
+
+			++planeNum;
 			p1 = p2;
 		}
 
 
-
-		if (!hull.ComputePlane(planeIndex, p1, p1 + direction, firstPoint))
+		if (!hull.ComputePlane(planeNum, p1, p1 + normal, firstPoint))
 		{
 			--m_hullIndex;
 			return 0;
 		}
-		++planeIndex;
+
+
+		++planeNum;
 	}
 
 
+	hull.Plane(planeNum++) = farPlane;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-	hull.Plane(planeIndex++) = farPlane;
-	hull.ComputePlane(planeIndex, secondPoint, firstPoint, p1);
-
-
-
-
+	hull.ComputePlane(planeNum, secondPoint, firstPoint, p1);
 
 	if (!eyeData.m_bCameraIsLight)
 	{
-		TRndSector* pPreviousSector = *ourEyeHull.m_ppSector;
 
-		if ((pPreviousSector->m_smFlags & (SECTOR_VISIBILITY_ALLOW_IMPOSTORS | 2)) && pPreviousSector->m_type == RND_SECTOR_INDOOR)
+
+
+
+
+
+		TRndSector* pEyeSector = *ourEyeHull.m_ppSector;
+
+		if ((pEyeSector->m_smFlags & (SECTOR_VISIBILITY_ALLOW_IMPOSTORS | 2)) && pEyeSector->m_type == RND_SECTOR_INDOOR)
 		{
-			TRndSector* pAdjacentSector = pParentPortal->m_pAdjacentSector.GetPtr();
-			TRndSectorType adjacentType = pAdjacentSector->m_type;
-			if (adjacentType == RND_SECTOR_OUTDOOR || adjacentType == RND_SECTOR_OUTDOORIMPOSTOR)
+			TRndSector* pNeighbour = pParentPortal->m_pAdjacentSector.GetPtr();
+			TRndSectorType neighbourType = pNeighbour->m_type;
+
+			if (neighbourType == RND_SECTOR_OUTDOOR || neighbourType == RND_SECTOR_OUTDOORIMPOSTOR)
 			{
-				unsigned int numSectors = s_sectorCnt;
+
+				unsigned int sectorCnt = s_sectorCnt;
 				TRndSector** ppSector = s_pSector;
 				unsigned char coherency = RND_PLANECACHE_UNKNOWN_PLANE;
-				TRndSector** ppVisibleSectors = static_cast<TRndSector**>(TRndStackPool::Alloc((s_sectorCnt + 1) * sizeof(TRndSector*), RND_MEM_ALIGN_16));
-				unsigned int numVisibleSectors = 0;
-				while (numSectors--)
+				TRndSector** s_tmpSectorList = static_cast<TRndSector**>(TRndStackPool::Alloc((s_sectorCnt + 1) * sizeof(TRndSector*), RND_MEM_ALIGN_16));
+				unsigned int numVisSectors = 0;
+
+
+				while (sectorCnt--)
 				{
 					TRndSector* pSector = *ppSector++;
-					if (pSector != pAdjacentSector && pSector->m_type == RND_SECTOR_OUTDOOR && !(pSector->m_smFlags & (SECTOR_VISIBILITY_IMPOSTOR_HIDDEN | 3)))
+
+					if (pSector != pNeighbour && pSector->m_type == RND_SECTOR_OUTDOOR && !(pSector->m_smFlags & (SECTOR_VISIBILITY_IMPOSTOR_HIDDEN | 3)))
 					{
+
 						if (hull.TestBox(pSector->m_boundBox[0], coherency) != VISIBILITY_INVISIBLE)
 						{
-							if (numVisibleSectors < s_sectorCnt + 1)
+							if (numVisSectors < s_sectorCnt + 1)
 							{
-								ppVisibleSectors[numVisibleSectors] = pSector;
-								++numVisibleSectors;
+								s_tmpSectorList[numVisSectors] = pSector;
+								++numVisSectors;
 							}
 							else
 							{
+
 								static bool bWarnedOnce = false;
 								if (!bWarnedOnce)
 								{
 									bWarnedOnce = true;
-									TErrorString message("Too many outdoor sectors visible!");
-									++g_numEngineWarnings;
-									IStandard->base.pWarning(WARNING_MiscArt, message.GetBuffer());
+
+									Warning(WARNING_MiscArt, "Too many outdoor sectors visible!");
+
 								}
 							}
 						}
 					}
 				}
-				if (numVisibleSectors)
+
+				if (numVisSectors)
 				{
-					unsigned int totalSectors = numVisibleSectors + 1;
-					TRndSector** ppNewSectors = static_cast<TRndSector**>(TRndStackPool::Alloc(totalSectors * sizeof(TRndSector*), RND_MEM_ALIGN_16));
-					if (ppNewSectors)
+					unsigned int totalVisSectors = numVisSectors + 1;
+					TRndSector** ppSectors = static_cast<TRndSector**>(TRndStackPool::Alloc(totalVisSectors * sizeof(TRndSector*), RND_MEM_ALIGN_16));
+
+					if (ppSectors)
 					{
-						ppNewSectors[0] = hullElement.m_ppSector[0];
-						for (unsigned int i = 0; i < numVisibleSectors; ++i)
+
+						ppSectors[0] = hullElement.m_ppSector[0];
+
+
+						for (int i = 0; i < numVisSectors; ++i)
 						{
-							TRndSector* pSector = ppVisibleSectors[i];
-							ppNewSectors[i + 1] = pSector;
+							TRndSector* pSector = s_tmpSectorList[i];
+
+							ppSectors[i + 1] = pSector;
+
 							hullElement.KnockOutImpostoredSectors(pSector, eyeData.m_bSectorVisibilityFlags & ~0x1000);
 						}
-						hullElement.m_numSectors = totalSectors;
-						hullElement.m_ppSector = ppNewSectors;
+						hullElement.m_numSectors = totalVisSectors;
+						hullElement.m_ppSector = ppSectors;
 					}
 				}
 			}
 		}
 	}
-
-
-
-
-
 
 
 	return &hullElement;
@@ -2833,7 +2833,7 @@ void TRndPortalAgent::SplitModelsIntoMeshesAndAddToOutputRenderLists(TRndSceneLi
 }
 
 
-void CalcProjectorLOD(TRndProjectorLight* pProjectorLight) // STUB: SHH 0x11117300 // All 972 instructions equal except heightScale[0]/[1] on lines 2904 and 2906: retail stores [0] straight into the element and [1] through one float temporary, ours copies a TRndIntFloat temporary for both. X360 line 2906 is also 3 PPC instructions longer than 2904, so the two statements differ in source; writing [0].m_fVal removes the copy but frees /Ob1 budget, and an earlier TVector::operator^ then expands. With the X360 PDB form TRndIntFloat(const float), [0] written as a .m_fVal store and [1] as .m_fVal = TRndIntFloat(...).m_fVal, operator^ stays called and 972/972 instructions line up except the line 2904 multiply: retail loads projy before radius[0], the order the constructor-argument form gives. 8v: retail's [0] is right-operand-first (an inline argument) yet stored straight into the element; `.m_fVal =` forms store directly but go left-first, the converting constructor goes right-first through a copy; `projy * radius[0]` gets the loads but not mulsd's destination; parentheses change nothing here.
+void CalcProjectorLOD(TRndProjectorLight* pProjectorLight) // STUB: SHH 0x11117300 // _d 2904/2906 differ. With the PDB float ctor and .m_fVal stores (ctor only on [1]), only [0]'s mulsd order differs. MSqrt and double casts failed. Seek an inline argument that stores directly with projy loaded first.
 {
 
 	TRndCamera* pCamera = TRndCameraState::GetCurrent();

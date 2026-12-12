@@ -1887,7 +1887,7 @@ void TRndModel::SetVisibilityForReflectionCameras(bool bIsVisible) // FUNCTION: 
 
 
 
-void TRndModel::SkinPoint(const TRndBoneData* pBoneData, const unsigned int* pBoneIndices, const float* pSkinningWeights, const unsigned int* pSkinningIndices, unsigned int numInfluences, const TVector* pSrcPos, TVector* pOutPos) // STUB: SHH 0x11055e80 // X360 _d names and lines; the matrix is taken by matIndex (retail [esp+0x38] after the push). Left: retail calls TVector::Set out of line for the operator* return copy, ours expands it (TVector copy-ctor Set cluster, as CalcLODScale 0x11059860)
+void TRndModel::SkinPoint(const TRndBoneData* pBoneData, const unsigned int* pBoneIndices, const float* pSkinningWeights, const unsigned int* pSkinningIndices, unsigned int numInfluences, const TVector* pSrcPos, TVector* pOutPos) // STUB: SHH 0x11055e80 // matIndex agrees at [esp+0x38]. Retail calls Set in the operator* copy. Visible Matrix4Transform was inert and Zero shrank 0x50 to 0x40. Compare the return with CalcLODScale.
 {
 
 	ASSERT(pBoneData != NULL);
@@ -2291,7 +2291,7 @@ inline unsigned int CalcLODBit(float inputScale, float& blendScale) // FUNCTION:
 
 }
 
-inline float CalcLODScale(TRndStaticRenderable* pRenderable, const TMatrix4& camMtx, const float yProj) // STUB: SHH 0x11059860 // Frame equal; retail calls TVector::Set out of line for the operator* return copy, ours expands it.
+inline float CalcLODScale(TRndStaticRenderable* pRenderable, const TMatrix4& camMtx, const float yProj) // STUB: SHH 0x11059860 // Equal frame, extra Set expansion in the product copy. Dereferencing GetBoundSphere and exposing Matrix4Transform were inert. Separate the return copy cost from the sphere conversion.
 {
 	if (pRenderable->m_lodBitField != static_cast<unsigned int>(-1))
 	{

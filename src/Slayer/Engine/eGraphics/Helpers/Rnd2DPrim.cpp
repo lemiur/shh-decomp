@@ -34,32 +34,32 @@ static inline void SetLine(const TVector2& p0, const TVector2& p1, float Width, 
 	TVector2 vW(tmp.y, -tmp.x);
 	vW.Normalize();
 	tmp = vW * (-Width / 2.0);
-	tmp.x += p0.x; tmp.y += p0.y;
+	tmp += p0;
 	TRndImmStreamAPI* pVtx = TRndImm::GetCurrentStream();
+
 	pVtx->SetColor(color);
 	pVtx->SetPosition(tmp.x, tmp.y, depth);
 	pVtx->Next();
+
 	tmp = vW * (Width / 2.0);
-	tmp.x += p0.x; tmp.y += p0.y;
+	tmp += p0;
 	pVtx->SetColor(color);
 	pVtx->SetPosition(tmp.x, tmp.y, depth);
 	pVtx->Next();
+
 	tmp = vW * (-Width / 2.0);
-	tmp.x += p1.x; tmp.y += p1.y;
+	tmp += p1;
 	pVtx->SetColor(color);
 	pVtx->SetPosition(tmp.x, tmp.y, depth);
 	pVtx->Next();
+
 	tmp = vW * (Width / 2.0);
-	tmp.x += p1.x; tmp.y += p1.y;
+	tmp += p1;
 	pVtx->SetColor(color);
 	pVtx->SetPosition(tmp.x, tmp.y, depth);
 	pVtx->Next();
 }
 }
-
-
-
-
 
 
 
@@ -237,25 +237,25 @@ void TRnd2DPrim::GetSafeRect(TRectangle& safeRect, bool isText) // FUNCTION: SHH
 
 
 
-void TRnd2DPrim::Line(const TVector2& p0, const TVector2& p1, float Width, TColor color, float depth, bool ignoreDepthRead, int renderList, eRndCoordSystem CoordSys) // STUB: SHH 0x10fd3f40 // every instruction agrees; frame 0xa8 against 0xb4: since TRndImm::Begin took its retail form (bool bRet), its declined closure reserves 12 bytes less here (retail reserves Begin's whole 0x34 frame) // /Ob1 probe: frame 0xa8 vs retail 0xb4; retail frame with 64 more caller statements first in the body (+64 caller IL)
+void TRnd2DPrim::Line(const TVector2& p0, const TVector2& p1, float Width, TColor color, float depth, bool ignoreDepthRead, int renderList, eRndCoordSystem CoordSys) // FUNCTION: SHH 0x10fd3f40
 {
 	unsigned int nMaterialType = 6;
 	if (ignoreDepthRead || s_bIgnoreZBuffer)
+	{
 		nMaterialType |= 1;
+	}
 
 	TRndImm::SetMaterial(TResource<TRndTexture>::Null, nMaterialType, color.a < 255 ? RND_FINALBLEND_ALPHA : RND_FINALBLEND_REPLACE, RND_ALPHATEST_GREATER, 2.0f);
 
+
 	if (renderList == -1)
 		renderList = s_defaultRenderList;
-
 	if (TRndImm::Begin(renderList, 1, 4, CoordSys, 1))
 	{
 		SetLine(p0, p1, Width, color, depth);
 		TRndImm::End();
 	}
 }
-
-
 
 
 
