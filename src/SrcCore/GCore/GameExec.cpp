@@ -4502,7 +4502,7 @@ struct TSceneResourceLoadData
 
 
 
-bool TGame::DoMapLoad(const char* szMapName, TString* pOutputMessage, bool bLog) // STUB: SHH 0x101cdf40 // all 10570 bytes equal but the frame, 0x6dc vs 0x6d8: our m_dSingleton[i] site (line 4764) reserves 4 bytes for the size-rejected TArray::At that retail budget-starves (X360 _d reserves them like ours, so a PC-only statement changes the /Ob1 budget)
+bool TGame::DoMapLoad(const char* szMapName, TString* pOutputMessage, bool bLog) // FUNCTION: SHH 0x101cdf40
 {
 	IStandard->base.pIF->lpConsole->SetActive(false, false);
 	m_pManager_Map->m_bReinitializing = true;
@@ -4518,7 +4518,7 @@ bool TGame::DoMapLoad(const char* szMapName, TString* pOutputMessage, bool bLog)
 	TString mapNameOnly(szMapName);
 	mapNameOnly.Path_GetName();
 	params.pLoadMap = szMapName;
-	bool bMapChanged = m_bFirstLoad || StrICmp(szMapName, prevMapName.GetBufPtr()) != 0;
+	bool bMapChanged = m_bFirstLoad || StrICmp(szMapName, *prevMapName) != 0;
 	if (!m_bFirstLoad)
 	{
 		m_pManagerObject->m_isMapUnloading = true;
@@ -4631,7 +4631,7 @@ bool TGame::DoMapLoad(const char* szMapName, TString* pOutputMessage, bool bLog)
 
 
 			ASSERTMSG(status, TErrorString("Map name '%s' couldn't be found.  Reloading previous map.", szMapName));
-			TManager_Base::ConvertMapName(prevMapName.GetBufPtr(), mapName);
+			TManager_Base::ConvertMapName(*prevMapName, mapName);
 		}
 	}
 	const char* mapFileName = mapName.GetFile(REMOVE_EXT);
@@ -4899,7 +4899,7 @@ bool TGame::DoMapLoad(const char* szMapName, TString* pOutputMessage, bool bLog)
 		IStandard->base.pIF->lpConsole->ShowDebugDisplay(TConsoleDebugDisplayStreaming::displayHandle, false);
 	Mem_PushCategory("Scene", MEMORYGROUP_ENVIRONMENT_ART);
 	TResource<TRndWorld> world;
-	IStandard->base.pIF->pRes->GetResource(world, renderableSceneName, 0);
+	IStandard->base.pIF->Res()->GetResource(world, renderableSceneName, 0);
 	TGameLoadLog::Message("Loading Render Scene...", false, true);
 	IStandard->base.pIF->pRes->Lock(world);
 	if (!world.IsPtrValid())
