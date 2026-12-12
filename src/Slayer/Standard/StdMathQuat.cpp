@@ -571,7 +571,7 @@ inline float Tbl_Sin(const float* tbl, float input) // FUNCTION: SHH 0x10086610
 
 // The aligned frame copies the return address into [esp+4] for stack walking.
 // VC8 emits that prologue with debug information (/Z7 or /Zi).
-// STUB: SHH 0x10087d00 // ORIGINAL-ASM: R18, mixed SSE/x87 and C++ fallback. Byte-exact with /Z7. Review for original assembly classification.
+// FUNCTION: SHH 0x10087d00
 
 TQuat MQuatSlerp(const TQuat& quat_p, const TQuat& quat_q, float t, bool bMakeClosest)
 {
