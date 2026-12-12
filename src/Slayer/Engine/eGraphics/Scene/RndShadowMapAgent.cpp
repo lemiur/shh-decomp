@@ -1901,7 +1901,7 @@ unsigned int TRndShadowMapAgent::CalcClippedFrustumViewport(TRndCamera* pCamera,
 	if (viewport.width > 0.0 && viewport.height > 0.0) return totalPoints;
 	return 0;
 }
-bool TRndShadowMapAgent::RequestPersonalizedProjector(TRndModel* pModel, TRndProjectorLight* pProjector, TRndCamera* pCamera) // STUB: SHH 0x1112cff0 // Explicit TVector4 copies recover 0x33c and seven of eight boundBox Set calls. Casts and SetBit's const parameter were inert. Check the first vector-plus-radius trial before the remaining Set at +0x466.
+bool TRndShadowMapAgent::RequestPersonalizedProjector(TRndModel* pModel, TRndProjectorLight* pProjector, TRndCamera* pCamera) // FUNCTION: SHH 0x1112cff0
 {
 	TRndSMData eyeMask(0);
 
@@ -1913,7 +1913,7 @@ bool TRndShadowMapAgent::RequestPersonalizedProjector(TRndModel* pModel, TRndPro
 		const TBoundSphere& boundSphere = *pModel->GetBoundingSphere();
 		const TMatrix4& camMtx = pCamera->GetViewMatrix();
 		TVector midPoint = camMtx * boundSphere.GetCenter();
-		float distance = midPoint.z < 0.0 ? -midPoint.z : midPoint.z;
+		float distance = MAbs(midPoint.z);
 		float heightWithDistanceRatioScale = 0.0f;
 
 
@@ -1963,7 +1963,7 @@ bool TRndShadowMapAgent::RequestPersonalizedProjector(TRndModel* pModel, TRndPro
 			}
 
 
-			float res = static_cast<float>(s_gridResResolution >> pProjector->m_atlas.m_resolution);
+			float res = static_cast<float>(s_gridResResolution >> pProjector->m_shadowMap.m_lodBit);
 			unsigned int width = static_cast<unsigned int>((projBox[1].x - projBox[0].x) * res);
 			unsigned int height = static_cast<unsigned int>((projBox[2].y - projBox[3].y) * res);
 			unsigned int areaCovered = (width * height) >> 2;
@@ -1978,7 +1978,7 @@ bool TRndShadowMapAgent::RequestPersonalizedProjector(TRndModel* pModel, TRndPro
 
 				if (pGroup)
 				{
-					pGroup->AddCandidate(pCamera, pModel, distance);
+					pGroup->AddCandidate(pCamera, pModel, heightWithDistanceRatioScale);
 
 					return true;
 				}
@@ -4123,7 +4123,7 @@ void TRndShadowMapAgent::Execute() // FUNCTION: SHH 0x11133260
 
 // FUNCTION: SHH 0x111370d0 ?Reserve@TRndAtlasOverlay@@QAE_NIIII@Z
 // FUNCTION: SHH 0x11137290 ??KTVector4@@QBE?AU0@M@Z
-void TRndPersonalizedProjectorGroup::AddCandidate(TRndCamera* pCamera, TRndModel* pModel, float heightRatio) // FUNCTION: SHH 0x11137390
+inline void TRndPersonalizedProjectorGroup::AddCandidate(TRndCamera* pCamera, TRndModel* pModel, float heightRatio) // FUNCTION: SHH 0x11137390
 {
 	TCandidateLink* pNewLink = static_cast<TCandidateLink*>(TRndStackPool::Alloc(sizeof(TCandidateLink), RND_MEM_ALIGN_4));
 	if (pNewLink)
