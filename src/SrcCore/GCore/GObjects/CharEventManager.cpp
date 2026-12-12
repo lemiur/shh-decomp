@@ -268,7 +268,7 @@ struct TFreeFXHandle
 	}
 };
 
-TCharEventManager::~TCharEventManager() // STUB: SHH 0x10715c90 // SetAllocLength bypasses reserve (481/490). X360 d +D8/+E4 confirms Reset then Clear. Non-inline Clear loses 14 claims. Trace the 16- and 8-byte shifts of the first two table spills.
+TCharEventManager::~TCharEventManager() // STUB: SHH 0x10715c90 // Frame bc/b4: retail gapB=80 (ours 96), gapC/D/E=8/0/8 (ours 0/0/8; X360 d also 8/0/8). Budget-rejecting Reset (+150) hits all 6 retail offsets (-24 Reset, +4 Clear::HA::Free, +4 ~TArray, +8 m_fxTable ~HS) but breaks CreateHash (140->116); noinl Reset pulls At in (-4). Next: explain why Reset skips in dtor while kept in CreateHash (c_Reset < c_Clear).
 {
 	TArray<TFXHandle**> dpHandles;
 	dpHandles.Reserve(m_fxTable.m_table.TableSize());

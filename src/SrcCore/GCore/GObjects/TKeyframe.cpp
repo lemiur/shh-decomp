@@ -286,7 +286,7 @@ void TKeyframe::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10329510
 void TKeyframe::ApplyTranslation(TMatrix4& aMatrix, const TVector& vPoint) // FUNCTION: SHH 0x103295d0 // Verify the matrix translation and multiplication helper.
 {
 	TMatrix4 aMatrixTranslation(true);
-	aMatrixTranslation.SetTranslation(vPoint);
+	aMatrixTranslation.rl.Set(vPoint);
 	aMatrix *= aMatrixTranslation;
 }
 

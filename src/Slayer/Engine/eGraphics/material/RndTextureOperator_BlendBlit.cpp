@@ -379,7 +379,7 @@ void TRndTextureOperator_BlendBlit::Execute() // FUNCTION: SHH 0x11074320
 // FUNCTION: SHH 0x11075420 ?SetRenderTarget@TRndFrameBuffer@@QAEXIPAUTRndTexture@@IW4eRndCubeFaceID@@_N@Z
 // FUNCTION: SHH 0x11075540 ?SetPixelShaderConstant@TRndDriver@@SAXIPBMHHH@Z
 // FUNCTION: SHH 0x110755a0 ?GetFrameBufferDimension@TRndDriver@@SA_NAAI0@Z
-// STUB: SHH 0x11075630 ?SetFrameBuffer@TRndDriver@@CAXABUTRndFrameBuffer@@@Z // GetPlatformSpecific on both active handles gives 788/788 and the retail header path. Only +0x19d differs. Restore RndDriver_DX9.hpp ASSERTMSG 345 to 357 when line moves are allowed.
+// FUNCTION: SHH 0x11075630 ?SetFrameBuffer@TRndDriver@@CAXABUTRndFrameBuffer@@@Z
 // FUNCTION: SHH 0x11075a10 ?StencilTestEnable_Set@TRndDriver@@SAXI@Z
 // FUNCTION: SHH 0x11075af0 ?SetPixelShader@TRndDriver@@SAXPAUTRndPShader@@@Z
 // FUNCTION: SHH 0x11075b60 ??0TRectangle@@QAE@ABU0@@Z
