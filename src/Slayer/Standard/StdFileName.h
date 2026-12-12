@@ -72,7 +72,7 @@ public:
 	const char* GetFullPath(AppendPathType appendSeparator) const; // stdfilename.cpp:551
 	const char* GetPath() const; // stdfilename.cpp:664
 	const char* GetLastDirName() const; // stdfilename.cpp:580
-	const char* GetFile(AppendFileType appendExt) const; // stdfilename.cpp:652
+	const char* GetFile(AppendFileType appendExt = REMOVE_EXT) const; // stdfilename.cpp:652; the default is the PC assert text filename.GetFile() with a push of 1
 	const char* GetFilePath(AppendFileType appendExt = KEEP_EXT) const; // stdfilename.cpp:630
 	const char* GetExt(bool addExtSeparator) const; // stdfilename.cpp:669
 	const char* GetAllComponents() const; // stdfilename.cpp:681
