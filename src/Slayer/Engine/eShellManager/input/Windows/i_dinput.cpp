@@ -670,7 +670,7 @@ TInputDeviceMouse::TInputDeviceMouse(unsigned char bDevID, TIF_Input_Implement* 
 	m_dStates.SetLength(MOUSE_AXES + MOUSE_BUTTONS, TObjectState());
 }
 
-void TInputDeviceMouse::UpdateState(TInputFrame* lpFrame) // STUB: SHH 0x10f4a900 // each Update(float) site reserves its extra 4-byte slot above the this/param pair in ours, below it in retail (frame 0x48 vs 0x44); At(0..2) instead of [] does not move it // /Ob1 probe: frame 0x48 vs retail 0x44; retail frame with a 16-store inline call first in the body (+16 IL charged before the first site) or one more inline site after the last one (one more later site)
+void TInputDeviceMouse::UpdateState(TInputFrame* lpFrame) // FUNCTION: SHH 0x10f4a900
 {
 	TInputData& data = lpFrame->m_rgdEvents[m_device][m_bDevID];
 	m_dStates[0].Update(static_cast<float>(data.MOUSE.lAxisX));
@@ -679,7 +679,7 @@ void TInputDeviceMouse::UpdateState(TInputFrame* lpFrame) // STUB: SHH 0x10f4a90
 
 	for (int i = MOUSE_AXES; i < m_dStates.Length(); ++i)
 	{
-		m_dStates.At(i).Update((data.MOUSE.ulButtons & (1 << (i - MOUSE_AXES))) != 0);
+		m_dStates[i].Update(data.IsMouseButtonDown(i - MOUSE_AXES));
 
 	}
 }
