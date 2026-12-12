@@ -54,7 +54,7 @@ void TRndMaterial_Particle_PointSprite::LoadFromArchive(TArchive& archive, bool 
 
 
 
-void TRndMaterial_Particle_PointSprite::Enable() // STUB: SHH 0x110c6f80 // X360 _d name scaleQ1Q2 is byte-neutral. Frame 0x34 vs 0x4c: retail reserves 24 bytes for the declined SetTexture2D and SetDepthTexture inlines; every instruction matches. // /Ob1: matches with `if (samplerStage & VERTEX_TEXTURE_STAGE)` (no `!= 0`, one IL unit less) in RndDriver_DX9.hpp GetDriverTextureStageIndex, but that undoes the sampler lever (61 claims lost) // /Ob1 probe: frame 0x3c vs retail 0x4c; retail frame with a 32-store inline call first in the body (+32 IL charged before the first site)
+void TRndMaterial_Particle_PointSprite::Enable() // FUNCTION: SHH 0x110c6f80
 {
 	if (TRndDriver::GetRenderMode() == RND_MODE_NORMAL)
 	{
@@ -65,8 +65,8 @@ void TRndMaterial_Particle_PointSprite::Enable() // STUB: SHH 0x110c6f80 // X360
 		EnableCommon(TRndDriver::GetRenderMode(), 0, 1, 211, 94);
 
 		// Soft particles fade against the scene depth; register 108 gets the size of one depth texel in UV space.
-		TRndTexture* pDepthBuffer = TRndDisplayManager::m_pDefaultDepthBuffer;
-		TRndDriver::SetDepthTexture(4, pDepthBuffer, false);
+		TRndTexture* pDepthBuffer = TRndDisplayManager::GetDefaultDepthBuffer();
+		SetTextureDepth(4, pDepthBuffer);
 
 		float scaleQ1Q2[4];
 		scaleQ1Q2[0] = 1.0 / (static_cast<float>(pDepthBuffer->Width()) - 1.0);
@@ -125,7 +125,7 @@ void TRndMaterial_PSprt_SetConstant() // FUNCTION: SHH 0x110c71b0
 
 
 
-void TRndMaterial_Particle_PointSprite::Render(TRndRenderable* pRenderable) // STUB: SHH 0x110c71c0 // X360 _d body (names, wrappers, GetNearFarClip); /Ob1 budget: retail calls the SetVertexShaderConstant nested in the first (4x3) wrapper and expands the second, ours expands both (frame 0xa0 vs 0x90, 221 vs 210 instructions).
+void TRndMaterial_Particle_PointSprite::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110c71c0
 {
 	if (TRndDriver::GetRenderMode() == RND_MODE_NORMAL)
 	{
@@ -242,7 +242,7 @@ void TRndMaterial_Particle_PointSprite::Render(TRndRenderable* pRenderable) // S
 
 // FUNCTION: SHH 0x110c7720 ??_GTRndMaterial_Particle_PointSprite@@UAEPAXI@Z
 
-void TRndMaterial_Particle_PointSprite::ProcessVisualHints(TRndRenderable* pRenderable, unsigned int& pixLightingMode, unsigned int& vtxLightingMode) // STUB: SHH 0x110c77e0 // The weather sampler helper and shader-constant inline frames still differ.
+inline void TRndMaterial_Particle_PointSprite::ProcessVisualHints(TRndRenderable* pRenderable, unsigned int& pixLightingMode, unsigned int& vtxLightingMode) // FUNCTION: SHH 0x110c77e0
 {
 	enum { VS_WEATHER_OFFSETS = 243, VS_WEATHER_PROJECTION = 244, VS_WEATHER_DEPTH_TO_WORLD = 248, WEATHER_TEXTURE_STAGE = 0 };
 	TResource<TRndTexture> pTexture = m_pTextures ? m_pTextures[0] : TResource<TRndTexture>::Null;
@@ -268,23 +268,23 @@ void TRndMaterial_Particle_PointSprite::ProcessVisualHints(TRndRenderable* pRend
 		case RND_VISUALHINT_WEATHER_DATA:
 		{
 			TRndVisualHintT_WeatherData* pRainSplash = static_cast<TRndVisualHintT_WeatherData*>(pHint);
-			const float* pDepthToWorldCoeffs = pRainSplash->m_depthToWorldCoefficients;
-			const float* pProjToDepthCoeffs = pRainSplash->m_projToDepthCoefficients;
+			const float* pDepthToWorldCoeffs = pRainSplash->GetDepthToWorldCoefficients();
+			const float* pProjToDepthCoeffs = pRainSplash->GetProjToDepthCoefficients();
 			float offsets[4];
 			offsets[0] = pProjToDepthCoeffs[0];
 			offsets[1] = pProjToDepthCoeffs[1];
-			offsets[2] = pRainSplash->m_cameraHeight;
+			offsets[2] = pRainSplash->GetCameraHeight();
 			offsets[3] = 0.0f;
-			TRndDriver::SetVertexShaderConstant(VS_WEATHER_PROJECTION, reinterpret_cast<const float*>(&pRainSplash->m_pProjectorLight->GetShaderTextureMatrix()), 0, 1, 4);
-			TRndDriver::SetVertexTexture(WEATHER_TEXTURE_STAGE, pRainSplash->m_pDepthTexture);
+			TRndDriver::SetVertexShaderConstant(VS_WEATHER_PROJECTION, reinterpret_cast<const float*>(&pRainSplash->GetProjectorLight()->GetShaderTextureMatrix()), 0, 1, 4);
+			TRndDriver::SetVertexTexture(WEATHER_TEXTURE_STAGE, pRainSplash->GetDepthTexture());
 
-			enum { VERTEX_TEXTURE_STAGE = 0x80000000 };
-			TRndDriver::SetSamplerState(WEATHER_TEXTURE_STAGE | VERTEX_TEXTURE_STAGE, RND_SMP_BORDERCOLOR, 0);
-			TRndDriver::SetSamplerState(WEATHER_TEXTURE_STAGE | VERTEX_TEXTURE_STAGE, RND_SMP_ADDRESSU, D3DTADDRESS_BORDER);
-			TRndDriver::SetSamplerState(WEATHER_TEXTURE_STAGE | VERTEX_TEXTURE_STAGE, RND_SMP_ADDRESSV, D3DTADDRESS_BORDER);
-			TRndDriver::SetSamplerState(WEATHER_TEXTURE_STAGE | VERTEX_TEXTURE_STAGE, RND_SMP_MAGFILTER, D3DTEXF_POINT);
-			TRndDriver::SetSamplerState(WEATHER_TEXTURE_STAGE | VERTEX_TEXTURE_STAGE, RND_SMP_MINFILTER, D3DTEXF_POINT);
-			TRndDriver::SetSamplerState(WEATHER_TEXTURE_STAGE | VERTEX_TEXTURE_STAGE, RND_SMP_MIPFILTER, D3DTEXF_NONE);
+
+			TRndDriver::SetVertexSamplerState(WEATHER_TEXTURE_STAGE, RND_SMP_BORDERCOLOR, 0);
+			TRndDriver::SetVertexSamplerState(WEATHER_TEXTURE_STAGE, RND_SMP_ADDRESSU, D3DTADDRESS_BORDER);
+			TRndDriver::SetVertexSamplerState(WEATHER_TEXTURE_STAGE, RND_SMP_ADDRESSV, D3DTADDRESS_BORDER);
+			TRndDriver::SetVertexSamplerState(WEATHER_TEXTURE_STAGE, RND_SMP_MAGFILTER, D3DTEXF_POINT);
+			TRndDriver::SetVertexSamplerState(WEATHER_TEXTURE_STAGE, RND_SMP_MINFILTER, D3DTEXF_POINT);
+			TRndDriver::SetVertexSamplerState(WEATHER_TEXTURE_STAGE, RND_SMP_MIPFILTER, D3DTEXF_NONE);
 			TRndDriver::SetVertexShaderConstant(VS_WEATHER_OFFSETS, offsets, 0, 1, 1);
 			TRndDriver::SetVertexShaderConstant(VS_WEATHER_DEPTH_TO_WORLD, pDepthToWorldCoeffs, 0, 1, 1);
 			break;
