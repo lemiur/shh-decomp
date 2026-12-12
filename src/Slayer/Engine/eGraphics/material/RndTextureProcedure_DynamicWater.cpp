@@ -279,7 +279,7 @@ TRndTexture* TRndTextureProcedure_DynamicWater::GetPreviousSimulationTexture() /
 
 
 
-void TRndTextureProcedure_DynamicWater::UpdateSimTextures() // STUB: SHH 0x1107a110
+void TRndTextureProcedure_DynamicWater::UpdateSimTextures() // STUB: SHH 0x1107a110 // line 362 in its retail implicit TRndFrameBuffer form (temp built before the pushes) makes ours decline BlendEnable_Set (line 313), which retail expands: an /Ob1 budget wall
 {
 	TRndDynamicTexture* pRenderTarget = TRndDynamicTextureManager::AcquireTexture(m_waterSimTextureFormat);
 	TRndCameraState::PushCurrent(0);
@@ -344,10 +344,10 @@ void TRndTextureProcedure_DynamicWater::UpdateSimTextures() // STUB: SHH 0x1107a
 	TRndDriver::SetPixelShaderConstant(0x70, &normalHeightScale, 0, 1, 1);
 	TRndDriver::SetPixelShaderConstant(0x71, &normalHeightClamp, 0, 1, 1);
 	TRndDriver::SetPixelShaderConstant(0x73, &normalWidth, 0, 1, 1);
-
+	static const float scrollSpeed = 0.0f;
 	float wind[2];
-	wind[0] = 0.0f;
-	wind[1] = 0.0f;
+	wind[0] = scrollSpeed;
+	wind[1] = scrollSpeed;
 	TRndDriver::SetPixelShaderConstant(0x74, wind, 0, 1, 1);
 
 	static float noiseClampingParameters[3] = { 0.1f, 0.15f, 0.02f };

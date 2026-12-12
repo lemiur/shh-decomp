@@ -144,7 +144,7 @@ void IAttackOpportunity::InitInLevel() // FUNCTION: SHH 0x106bd7e0
 
 
 
-bool IAttackOpportunity::IsTacticallyValid(TAI* pAI, const THintUsageRequest* pRequest, THintUsageResponse* pResponse, EAITacticsStrictnessLevel eStrictness) // STUB: SHH 0x106bd8c0 // Retail expands Normal() for the attacker direction only. The cone and region checks still differ in temporary layout.
+bool IAttackOpportunity::IsTacticallyValid(TAI* pAI, const THintUsageRequest* pRequest, THintUsageResponse* pResponse, EAITacticsStrictnessLevel eStrictness) // STUB: SHH 0x106bd8c0 // Retail expands Normal() for the attacker direction only. The cone and region checks still differ in temporary layout. The free Normal(x) at the target-direction line gives retail frame 0x100 (1304 vs 1305 bytes) but expands that site where retail calls it and expands the attacker one
 {
 	unsigned int hTarget = 0;
 	unsigned int flags = m_usageFlags;
