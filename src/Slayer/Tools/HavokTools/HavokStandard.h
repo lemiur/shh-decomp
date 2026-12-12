@@ -9,7 +9,7 @@ const float METER_TO_INCH = 1.0f / INCH_TO_METER;
 
 
 
-inline TVector CastVector(const hkVector4& v) { return TVector(v(0), v(1), v(2)); }
+inline TVector CastVector(const hkVector4& v) { return TVector((v(0)), v(1), v(2)); }
 inline hkVector4 CastVector(const TVector& v) { return hkVector4(v.x, v.y, v.z, 0.0f); } // FUNCTION: SHH 0x10f76f40 ?CastVector@physics@@YA?AVhkVector4@@ABUTVector@@@Z
 
 inline float ToHavokUnits(float inch) { return inch * INCH_TO_METER; }
