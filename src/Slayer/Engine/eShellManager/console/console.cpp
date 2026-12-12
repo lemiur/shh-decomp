@@ -34,11 +34,11 @@ TConsoleInterface* g_lpConsole;
 
 #include "../../eGraphics/Helpers/Rnd2DPrim.h"
 
-
-
-
-
-
+// The PS3 symbols also record this overload alongside the two in StdString.h.
+static inline bool EqualsI(const TString& str1, const char* str2)
+{
+	return StrICmp(*str1, str2) == 0;
+}
 
 
 
@@ -1298,7 +1298,7 @@ void TConsole::GetMeasures() // FUNCTION: SHH 0x10f50020
 
 
 
-void TConsole::SetPreferences(const TArray<TString>& dPrefs) // STUB: SHH 0x10f50130 // Frame 74 vs 78 at dPrefs[5]. X360 _d 1316-19 are member stores. Paired declarations, braces and GetBufPtr stay 74, GetDisplayName gives 70, At changes code. Check later EqualsI and window accessor trials.
+void TConsole::SetPreferences(const TArray<TString>& dPrefs) // FUNCTION: SHH 0x10f50130
 {
 	TConsoleWindow* lpWindow = 0;
 	if (dPrefs.Length() < 7)
@@ -1311,7 +1311,7 @@ void TConsole::SetPreferences(const TArray<TString>& dPrefs) // STUB: SHH 0x10f5
 	vExtent.y = static_cast<float>(dPrefs[4].ToInt());
 	bool fVisible = dPrefs[5].ToInt() != 0;
 	unsigned int ulDocking = dPrefs[6].ToInt();
-	if (EqualsI(*dPrefs[0], "console"))
+	if (EqualsI(dPrefs[0], "console"))
 	{
 		lpWindow = this;
 		fVisible = lpWindow->GetVisible();

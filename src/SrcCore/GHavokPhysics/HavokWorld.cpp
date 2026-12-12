@@ -439,7 +439,7 @@ bool physics::debug::DrawWorldCollision() // FUNCTION: SHH 0x10fa23e0
 
 static const float INCH_TO_METER = 0.0254f;
 
-physics::TWorld::TWorld() // STUB: SHH 0x10fa2440 // Both default TArray constructors stay calls with inline factories and X360 info/levelProperties. Reversing INCH_TO_METER operands still folds the double load. Recover the world bounds conversion before tuning the array trials.
+physics::TWorld::TWorld() // STUB: SHH 0x10fa2440 // Both TArray constructors stay calls. Explicit w still folds the double load, assigning hkVector4 gives frame 0x160/0x140. Check argument temporary order in the bounds conversion at 0x10fa2608.
 	: m_initializedDebugData(false), m_bsp(0), m_pMultithreadingUtil(0), m_pCollisionCallbackUtil(0), m_pSpuUtil(0), m_pWorldFilter(0), m_collisionListener(0)
 {
 	Mem_PushCategory("Havok_System", MEMORYGROUP_PROGRAMMING);

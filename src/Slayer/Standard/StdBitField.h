@@ -90,7 +90,7 @@ inline bool TBitField<N>::IsSetAll(const TBitField& category) const
 
 
 template <int N>
-void TBitField<N>::Set(unsigned int bit)
+inline void TBitField<N>::Set(unsigned int bit)
 {
 	ASSERT(GET_ARRAY_INDEX < GET_NUMBER_OF_ARRAY_ELEMENTS);
 	m_BitArray[GET_ARRAY_INDEX] |= (1 << (bit & 31));

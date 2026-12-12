@@ -2310,7 +2310,7 @@ bool char_script_BaseCharacter::Nav_ObstructionDetectionAllowed() // FUNCTION: S
 
 
 
-void char_script_BaseCharacter::Nav_DetectObstructions() // STUB: SHH 0x10acaec0 // Frame 1a0 vs 198, GetCurrentState slot at #13 vs #15 (+64 first-site IL works). Explicit null tests, operator[] and StdBitField visibility flat, GetState breaks 10ac2a90. Check earlier TBitField::Set trials.
+void char_script_BaseCharacter::Nav_DetectObstructions() // STUB: SHH 0x10acaec0 // Frame 1a0 vs 198. Visible inline Set and Set(a,b) leave the At threshold at #13 vs #15. GetState via [] gives 3807/3526 and loses 10ac2a90. Check GetCurrentState and GetScore charges together.
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
 	if (!c.bBump_DetectionAllowed || c.GetCharacterClass(0) == CHARCLASS_BloodBoss)
