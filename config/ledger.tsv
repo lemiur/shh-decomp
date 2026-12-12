@@ -15494,7 +15494,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10460950	src/SrcCore/GCore/GObjects/WpnComMelee.cpp	??1TWeaponComponentMelee@@UAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	fdbff25c773ed44f9158394dec7798110ed54b1c	800c070c5c0ce428
 0x104609b0	src/SrcCore/GCore/GObjects/WpnComMelee.cpp	?BeginAction@TWeaponComponentMelee@@UAE_NHPAX@Z	FUNCTION	MATCH	100.00	100.00	100.00	c72d511eb3af76eaeec0b1408ebe10a9bc2e532b	7f2976c9fe2d709a
 0x10460af0	src/SrcCore/GCore/GObjects/WpnComMelee.cpp	?EndAction@TWeaponComponentMelee@@UAE_NH@Z	FUNCTION	MATCH	100.00	100.00	100.00	d93c8fe181db2917c0314589332f4ee93a6777e9	f9a5f45567c148bc
-0x10460b50	src/SrcCore/GCore/GObjects/WpnComMelee.cpp	?Event_Bump@TWeaponComponentMelee@@UAEXABUTEventParams_Bump@@AAUTEventOutput_Bump@@@Z	STUB	DIFF	49.39	49.39	49.39	d5501a76b4285ed2be5d43002b0696f76e038c89	87645f3f3eb824f5
+0x10460b50	src/SrcCore/GCore/GObjects/WpnComMelee.cpp	?Event_Bump@TWeaponComponentMelee@@UAEXABUTEventParams_Bump@@AAUTEventOutput_Bump@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	564bb813116bf7f40229f29782ecc7729907709e	0776438893752a2b
 0x10461d20	src/SrcCore/GCore/GObjects/WpnComMelee.cpp	?HasActionAvailable@TWeaponComponentMelee@@UAE_NHPAX@Z	FUNCTION	MATCH	100.00	100.00	100.00	fdbff25c773ed44f9158394dec7798110ed54b1c	b92742b7f3116a57
 0x10461d40	src/SrcCore/GCore/GObjects/WpnComMelee.cpp	?Ignores@TWeaponComponentMelee@@QAE_NPBUIObject@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	c72d511eb3af76eaeec0b1408ebe10a9bc2e532b	b4520015bd754e57
 0x10461de0	src/SrcCore/GCore/GObjects/WpnComMelee.cpp	?Init@TWeaponComponentMelee@@UAE_NPAUIWeapon@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	fdbff25c773ed44f9158394dec7798110ed54b1c	75f4a1e5294ee740
