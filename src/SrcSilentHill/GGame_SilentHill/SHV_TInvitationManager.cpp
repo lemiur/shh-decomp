@@ -70,23 +70,23 @@ void TInvitationManager::RemoveTopItemFromDisplay() // FUNCTION: SHH 0x10ea6e30
 
 void TInvitationManager::DisplayTopItem() // STUB: SHH 0x10ea6f00 // FRAME -4 (0x68 vs 0x6c), code exact: the first of the five declined Top() trials skips its nested At (TErrorString temp) while the other four try it; retail reserves it at all five. Neutral IL in the caller, TArray<T>::At/IsEmpty spellings in Top and the X360 StdStack.h layout (IsEmpty/Length multi-line, Length after Top) change nothing. // /Ob1 probe: frame 0x68 vs retail 0x6c; retail frame with 64 more caller statements first in the body (+64 caller IL)
 {
+	_UI::IUIManager* pUImgr = _UI::IUIManager::Instance();
 
 
-
-	_UI::IUIManager* pUIManager = _UI::IUIManager::Instance();
-
-	if (m_msgStack.Length() && pUIManager)
+	if (m_msgStack.Length())
 	{
-		if (m_msgStack.Top().starttime > 0.0 && m_msgStack.Top().disptime > 0.0)
-			return;
+		if (pUImgr)
+		{
+			if (m_msgStack.Top().starttime > 0.0 && m_msgStack.Top().disptime > 0.0)
+				return;
 
+			pUImgr->TriggerTip(m_msgStack.Top().msg, m_msgStack.Top().disptime, false, 93);
 
-		pUIManager->TriggerTip(m_msgStack.Top().msg, m_msgStack.Top().disptime, false, 93);
-
-		TInvitation newtop = m_msgStack.Top();
-		newtop.starttime = TGO::GetTotalElapsedGameTimeWithPause();
-		m_msgStack.Pop();
-		m_msgStack.Push(newtop);
+			TInvitation newtop = m_msgStack.Top();
+			newtop.starttime = TGO::GetTotalElapsedGameTimeWithPause();
+			m_msgStack.Pop();
+			m_msgStack.Push(newtop);
+		}
 	}
 }
 

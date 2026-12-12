@@ -1858,7 +1858,7 @@ bool IObject::Cine_IsFinished() // FUNCTION: SHH 0x1033f2c0
 
 
 
-void IObject::Tick(const TGTickParams& params) // STUB: SHH 0x1033f3a0 // Retail calls TVector::Normal out of line; VC8 expands it here, and a reduced Tick (no SetAverageVelocity line) declines it, so the decision depends on code we have not identified.
+void IObject::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1033f3a0
 {
 	if (m_useTickVelocities)
 	{
@@ -1875,22 +1875,21 @@ void IObject::Tick(const TGTickParams& params) // STUB: SHH 0x1033f3a0 // Retail
 
 
 
+			float newVelLen = newVelocity.Length();
 
 
 
 
 
-
-			float fSpeed = newVelocity.Length();
-			if (fSpeed < 300.0f || fSpeed - GetInstantanousVelocity().Length() < 300.0f)
-
+			if (newVelLen < 300.0f || newVelLen - GetInstantanousVelocity().Length() < 300.0f)
 				SetInstantanousVelocity(newVelocity);
 			else
-
-
 				SetInstantanousVelocity(newVelocity.Normal() * 300.0f);
 
+
+
 			SetAverageVelocity(GetAverageVelocity() * 0.95f + GetInstantanousVelocity() * 0.05f);
+
 			SetOldLocation(m_matrix.rl);
 		}
 	}
@@ -1909,13 +1908,14 @@ void IObject::Tick(const TGTickParams& params) // STUB: SHH 0x1033f3a0 // Retail
 
 
 
-	if (m_nCineState == CINESTATE_PLAY && !static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->IsPaused(this))
 
-
-
-		Cine_Tick(params.elapsed);
-
-
+	if (m_nCineState == CINESTATE_PLAY)
+	{
+		if (!static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->IsPaused(this))
+		{
+			Cine_Tick(params.elapsed);
+		}
+	}
 
 	if (m_pCinematics && m_nCineState != CINESTATE_DIRECTOR_PLAYING && static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->IsPaused(this))
 
@@ -1923,25 +1923,25 @@ void IObject::Tick(const TGTickParams& params) // STUB: SHH 0x1033f3a0 // Retail
 
 
 
-	if (m_pNavMeshBlocker && GetAverageVelocity().LengthSquared() > 1e-6f)
+	if (m_pNavMeshBlocker)
 	{
-
-
-
-		if ((managerFlags & MANAGERFLAG_UNK100) > 0)
+		float fVelocitySq = GetAverageVelocity().LengthSquared();
+		if (fVelocitySq > 1e-6f)
 		{
-			TTimerManager::PushTimer(__FILE__, __LINE__, "NavMeshBlocker_Tick_Chars");
-			m_pNavMeshBlocker->Tick(this);
-			TTimerManager::PopTimer(__FILE__, __LINE__);
-		}
-		else
-		{
-			TTimerManager::PushTimer(__FILE__, __LINE__, "NavMeshBlocker_Tick_Other");
-			m_pNavMeshBlocker->Tick(this);
-			TTimerManager::PopTimer(__FILE__, __LINE__);
+			if ((managerFlags & MANAGERFLAG_UNK100) > 0)
+			{
+				TTimerManager::PushTimer(__FILE__, __LINE__, "NavMeshBlocker_Tick_Chars");
+				m_pNavMeshBlocker->Tick(this);
+				TTimerManager::PopTimer(__FILE__, __LINE__);
+			}
+			else
+			{
+				TTimerManager::PushTimer(__FILE__, __LINE__, "NavMeshBlocker_Tick_Other");
+				m_pNavMeshBlocker->Tick(this);
+				TTimerManager::PopTimer(__FILE__, __LINE__);
+			}
 		}
 	}
-
 
 
 
@@ -1950,16 +1950,16 @@ void IObject::Tick(const TGTickParams& params) // STUB: SHH 0x1033f3a0 // Retail
 
 	if (Cine_IsPlaying())
 	{
-		TArray<IInstancePtr<IObject> >& aChildren = m_dChildren;
-		for (unsigned int i = 0; i < aChildren.Length(); i++)
+		TArray<IInstancePtr<IObject> >& dChildren = m_dChildren;
+		for (unsigned int iChild = 0; iChild < dChildren.Length(); iChild++)
 		{
-			IObject* pChild = aChildren[i];
+			IObject* pChild = dChildren[iChild];
 			if (pChild && !(pChild->managerFlags & MANAGERFLAG_UNK8))
-
+			{
 				pChild->Tick(params);
+			}
 		}
 	}
-
 }
 
 void IObject::Render_DebugAttachments(const TDebugDrawOptions& options) // FUNCTION: SHH 0x1033f8e0
@@ -2067,7 +2067,7 @@ void IObject::Event_InitiateDeath(TEventParams_InitiateDeath& params) // FUNCTIO
 }
 
 
-void IObject::Event_Die(TEventParams_Die& params) // STUB: SHH 0x10340210 // Retail stores children.Length() in an unused temporary before the loop. // X360 _d has no such statement (locals children, loseParentparams, n; line 2089 is the m_pObject store)
+void IObject::Event_Die(TEventParams_Die& params) // FUNCTION: SHH 0x10340210
 {
 
 
@@ -2086,13 +2086,13 @@ void IObject::Event_Die(TEventParams_Die& params) // STUB: SHH 0x10340210 // Ret
 
 
 	TArray<IInstancePtr<IObject> > children;
-	children.Add(m_dChildren);
-
-
+	Hier_GetChildren(children);
 	TEventParams_LoseParent loseParentparams;
 	loseParentparams.m_pObject = this;
-	for (int i = 0; i < children.Length(); i++)
-		children[i]->Event_LoseParent(loseParentparams);
+	for (int n = 0; n < children.Length(); n++)
+	{
+		children[n]->Event_LoseParent(loseParentparams);
+	}
 }
 
 bool IObject::Event_GainParent(const TEventParams_GainParent& params) // FUNCTION: SHH 0x10340310
@@ -2387,31 +2387,25 @@ TMatrix4 IObject::Mtx_GetKeyframeHierarchyRelative(TCinematic* pCinematic) const
 	}
 
 	return matrix;
-}TMatrix4 IObject::Mtx_GetKeyframeHierarchyRelative(float fTime, TCinematic* pCinematic) const // STUB: SHH 0x10340dc0 // frame equal; retail calls TMatrix4x4::Set for the product's return copy (inline budget), ours expands it.
+}TMatrix4 IObject::Mtx_GetKeyframeHierarchyRelative(float fTime, TCinematic* pCinematic) const // FUNCTION: SHH 0x10340dc0
 {
-	TMatrix4 matrix;
+	TMatrix4 tmReturn;
 
 	if (pCinematic)
 	{
-		matrix = pCinematic->Mtx_GetKeyframeRelative(fTime);
+		tmReturn = pCinematic->Mtx_GetKeyframeRelative(fTime);
 	}
 	else if (m_pCinematics)
 	{
-		matrix = m_pCinematics->Mtx_GetKeyframeRelative(fTime);
+		tmReturn = m_pCinematics->Mtx_GetKeyframeRelative(fTime);
+	}
+	else if (IObject* pParent = Hier_GetParent())
+	{
+		tmReturn = pParent->Mtx_GetKeyframeHierarchyRelative(pParent->Cine_GetTime(), NULL);
 	}
 	else
 	{
-		IObject* pParent = Hier_GetParent();
-		if (pParent)
-		{
-			matrix = pParent->Mtx_GetKeyframeHierarchyRelative(pParent->Cine_GetTime(), NULL);
-		}
-		else
-		{
-			TMatrix4x4 tm(Mtx_GetWorld());
-			TMatrix4x4 inv;
-			TMatrix4x4Methods::BuildInverse(tm, inv);
-			matrix = inv * TMatrix4x4(Mtx_GetWorld());
+		TMatrix4x4 tm;
 
 
 
@@ -2419,11 +2413,17 @@ TMatrix4 IObject::Mtx_GetKeyframeHierarchyRelative(TCinematic* pCinematic) const
 
 
 
-		}
+
+
+
+		TMatrix4x4Methods::BuildInverse(TMatrix4x4(Mtx_GetWorld()), tm);
+		tmReturn = tm * TMatrix4x4(Mtx_GetWorld());
 	}
 
-	return matrix;
+	return tmReturn;
 }
+
+
 
 void IObject::SynchronizeRigidBodies(const TMatrix4& mNewWorld, bool bTeleportBodies) // FUNCTION: SHH 0x10340f80
 {

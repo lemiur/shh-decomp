@@ -421,17 +421,17 @@ bool TWeaponComponentShoot::Question(eWeaponQuestions questionAsked, void* quest
 	case WEAPON_QUESTION_ACCURACY:
 		if (questionData)
 		{
-			TWeaponAccuracyQuestionInfo* pInfo = static_cast<TWeaponAccuracyQuestionInfo*>(questionData);
-			if (pInfo->group == GetFireGroup() && pInfo->mode == 1)
+			TWeaponAccuracyQuestionInfo* accuracyInfo = static_cast<TWeaponAccuracyQuestionInfo*>(questionData);
+			if (accuracyInfo->group == GetFireGroup() && accuracyInfo->mode == 1)
 			{
-				int i;
-				for (i = 0; i < m_ShootRangeInformation.Length(); i++)
+				int iRangeInc;
+				for (iRangeInc = 0; iRangeInc < m_ShootRangeInformation.Length(); iRangeInc++)
 				{
-					if (pInfo->distance < m_ShootRangeInformation[i].m_RangeLimit)
+					if (accuracyInfo->distance < m_ShootRangeInformation[iRangeInc].m_RangeLimit)
 						break;
 				}
-				ICharacter* pChar = GetOwner()->CharacterOwner();
-				pInfo->accuracy = m_ShootRangeInformation[i].m_AccuracyInRange * pInfo->accuracy * pChar->GetAI()->GetAttributes()->Get_Accuracy();
+				ICharacter* pOwner = GetOwner()->CharacterOwner();
+				accuracyInfo->accuracy = m_ShootRangeInformation[iRangeInc].m_AccuracyInRange * accuracyInfo->accuracy * pOwner->GetAI()->GetAttributes()->Get_Accuracy();
 				return true;
 			}
 		}
@@ -439,45 +439,45 @@ bool TWeaponComponentShoot::Question(eWeaponQuestions questionAsked, void* quest
 	case WEAPON_QUESTION_AMMOPERSHOT:
 		if (questionData)
 		{
-			int* pAmmo = static_cast<int*>(questionData);
-			*pAmmo = static_cast<int>(m_AmmoPerShot);
+			int* ammoPerShot = static_cast<int*>(questionData);
+			*ammoPerShot = static_cast<int>(m_AmmoPerShot);
 			return true;
 		}
 		break;
 	case WEAPON_QUESTION_MAXRANGE:
 		if (questionData)
 		{
-			TWeaponMaxRangeQuestionInfo* pInfo = static_cast<TWeaponMaxRangeQuestionInfo*>(questionData);
-			if (pInfo->fireGroup == GetFireGroup())
+			TWeaponMaxRangeQuestionInfo* rangeInfo = static_cast<TWeaponMaxRangeQuestionInfo*>(questionData);
+			if (rangeInfo->fireGroup == GetFireGroup())
 			{
 				if (m_ShootRangeInformation.IsEmpty())
-					pInfo->m_out_max_range = 0.0f;
+					rangeInfo->m_out_max_range = 0.0f;
 				else
-					pInfo->m_out_max_range = m_ShootRangeInformation.At(m_ShootRangeInformation.Length() - 1).m_RangeLimit;
+					rangeInfo->m_out_max_range = m_ShootRangeInformation.At(m_ShootRangeInformation.Length() - 1).m_RangeLimit;
 			}
 		}
 		break;
 	case WEAPON_QUESTION_MUZZLEVELOCITY:
 		if (questionData)
 		{
-			TWeaponMuzzleVelocityQuestionInfo* pInfo = static_cast<TWeaponMuzzleVelocityQuestionInfo*>(questionData);
-			if (pInfo->fireGroup == GetFireGroup())
+			TWeaponMuzzleVelocityQuestionInfo* muzzleInfo = static_cast<TWeaponMuzzleVelocityQuestionInfo*>(questionData);
+			if (muzzleInfo->fireGroup == GetFireGroup())
 			{
 				TWeaponProjectileTemplate* pTemplate = static_cast<TWeaponProjectileTemplate*>(TProjectileManager::GetInstance()->GetTemplate(m_AmmoUsedID));
 
 				ASSERT(pTemplate);
-				pInfo->m_out_velocity = pTemplate->m_MuzzleVelocity;
+				muzzleInfo->m_out_velocity = pTemplate->m_MuzzleVelocity;
 			}
 		}
 		break;
 	case WEAPON_QUESTION_RANK_RANGED:
 		if (questionData)
 		{
-			int* pRank = static_cast<int*>(questionData);
-			if (pRank)
+			int* rangedRank = static_cast<int*>(questionData);
+			if (rangedRank)
 			{
-				if (*pRank < m_Ranking)
-					*pRank = m_Ranking;
+				if (*rangedRank < m_Ranking)
+					*rangedRank = m_Ranking;
 				return true;
 			}
 		}
@@ -485,10 +485,10 @@ bool TWeaponComponentShoot::Question(eWeaponQuestions questionAsked, void* quest
 	case WEAPON_QUESTION_READYTOFIRE:
 		if (questionData)
 		{
-			TWeaponFireQuestionInfo* pInfo = static_cast<TWeaponFireQuestionInfo*>(questionData);
-			if (pInfo->fireGroup && pInfo->fireGroup != m_FireGroup)
+			TWeaponFireQuestionInfo* fireInfo = static_cast<TWeaponFireQuestionInfo*>(questionData);
+			if (fireInfo->fireGroup && fireInfo->fireGroup != m_FireGroup)
 				return false;
-			if (pInfo->fireMode && pInfo->fireMode != 1)
+			if (fireInfo->fireMode && fireInfo->fireMode != 1)
 				return false;
 		}
 		if (!GetOwner()->Weapon_HasAmmo())
@@ -501,8 +501,8 @@ bool TWeaponComponentShoot::Question(eWeaponQuestions questionAsked, void* quest
 		return true;
 	case WEAPON_QUESTION_RETICULETYPE:
 		{
-			TWeaponReticuleTypeQuestionInfo* pInfo = static_cast<TWeaponReticuleTypeQuestionInfo*>(questionData);
-			pInfo->m_out_reticuleType = m_reticuleType;
+			TWeaponReticuleTypeQuestionInfo* info = static_cast<TWeaponReticuleTypeQuestionInfo*>(questionData);
+			info->m_out_reticuleType = m_reticuleType;
 			return true;
 		}
 	case WEAPON_QUESTION_ISFIRING:
@@ -510,7 +510,7 @@ bool TWeaponComponentShoot::Question(eWeaponQuestions questionAsked, void* quest
 			return true;
 		else
 			return false;
-		break;
+
 	}
 	return false;
 }
