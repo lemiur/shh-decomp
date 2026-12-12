@@ -108,12 +108,12 @@ template void TArray<IInstancePtr<ICharacter> >::Clear();
 
 
 
-TCamComOmniNavigation::TCamComOmniNavigation() // STUB: SHH 0x10826b90 // TEnemyArray -> TSphere still reserves 8 extra bytes with TArray body stores or TArrayManaged initializers. Check the nested share of the two array constructors against the inline TCosAccel default constructor.
-	: m_weight(0.0f), m_isActive(false), m_inFirstPersonMode(false), m_bOrigLocked(false)
+TCamComOmniNavigation::TCamComOmniNavigation() // STUB: SHH 0x10826b90 // Explicit accel and both array initializers still reserve 8 extra bytes in TSphere. X360 111 puts location and m_bUsingMouse in the initializer list. Check TEnemyArray inline visibility at that site.
+	: m_weight(0.0f), m_isActive(false), m_inFirstPersonMode(false), m_bOrigLocked(false),
+	  location(0.0f, 0.0f, 0.0f), m_bUsingMouse(false)
 {
-	location.Zero();
-	m_bUsingMouse = false;
 }
+
 
 
 TCamComOmniNavigation::~TCamComOmniNavigation() // FUNCTION: SHH 0x10826c60
