@@ -258,7 +258,7 @@ struct TArchiveWriteFile : public TArchive
 
 	virtual ~TArchiveWriteFile();
 	virtual bool IsReading();
-	virtual void SetRequiresEndianSwap(bool requiresSwap);
+	virtual void SetRequiresEndianSwap(bool requiresSwap) { m_requiresEndianSwap = requiresSwap; } // FUNCTION: SHH 0x100ab160
 	virtual bool GetRequiresEndianSwap() const;
 	virtual TArchive& operator<<(bool& v);
 	virtual TArchive& operator<<(int& v);
@@ -308,6 +308,6 @@ protected:
 
 };
 
-void SwapEndian(void* pAddress, int nByte);
+
 
 #endif
