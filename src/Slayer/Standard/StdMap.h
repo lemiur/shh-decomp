@@ -56,8 +56,8 @@ struct TMap
 	}
 	bool Contains(const Key& key) const
 	{
-		int index = 0;
-		return m_dKey.FindItem(key, index);
+		int ndx = 0;
+		return m_dKey.FindItem(key, ndx);
 	}
 	void Add(const Key& key, const Data& data)
 	{
