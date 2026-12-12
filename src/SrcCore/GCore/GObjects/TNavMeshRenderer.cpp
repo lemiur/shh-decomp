@@ -195,7 +195,7 @@ void TNavMeshRenderer::RenderFaces() // FUNCTION: SHH 0x10672c00
 }
 
 
-void TNavMeshRenderer::RenderSectors() // STUB: SHH 0x10673980 // retail calls TBoundBox::GetCenter at all three sites; ours expands the first and calls the other two (/Ob1 budget: retail has less) // /Ob1: matches with `const float _x` in TVector::Set(x, y, z) (StdMathVector.h:30), but X360 types that Set as (float, float, float)
+void TNavMeshRenderer::RenderSectors() // STUB: SHH 0x10673980 // body and locals agree with X360 _d (which also calls GetCenter at all three sites); retail calls TBoundBox::GetCenter at all three sites; ours expands the first and calls the other two (/Ob1 budget: retail has less) // /Ob1: matches with `const float _x` in TVector::Set(x, y, z) (StdMathVector.h:30), but X360 types that Set as (float, float, float)
 {
 	static TArray<TVector> dRedLineList;
 	dRedLineList.Reserve(500);

@@ -9276,27 +9276,27 @@ void TExampleConsoleDisplay::CreateElements() // FUNCTION: SHH 0x10184890
 
 
 
-void TConsoleDebugDisplayGamma::DrawDebugInfo(const TRectangle& rect, const TVector2& textExtent) // STUB: SHH 0x10185820 // Needs the retail gamma accessor expansion and preview vertex temporaries.
+void TConsoleDebugDisplayGamma::DrawDebugInfo(const TRectangle& rect, const TVector2& textExtent) // FUNCTION: SHH 0x10185820
 {
 	TVector2 offset(0.0f, 0.0f);
-
 	static TString buf;
+
 	TColor yellow(0xffffff00);
 	TColor white(0xffffffff);
-
 	TColor gray(0xff5f5f5f);
+
 	TRndGammaRamp ramp;
-
 	TRndDeviceManager::GetGammaRamp(ramp);
-	buf.Set("Current gamma adjustment: %.2f", TRndDeviceManager::GetGammaAdjustment());
 
+	buf.Set("Current gamma adjustment: %.2f", TRndDeviceManager::GetGammaAdjustment());
 	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *buf, offset, yellow, DBGALIGN_LEFT);
 
 	m_windowRect = rect;
-	offset.y += 256.0;
+
+	offset.y += 256.0f;
 	buf.Set("Current gamma: %.2f", ramp.GetGeneratedFromGamma());
 	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *buf, offset, white, DBGALIGN_LEFT);
-	offset.y += 13.0;
+	offset.y += 13.0f;
 	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "(up/dn arrow to change)", offset, gray, DBGALIGN_LEFT);
 
 
@@ -9305,8 +9305,8 @@ void TConsoleDebugDisplayGamma::DrawDebugInfo(const TRectangle& rect, const TVec
 	{
 		float gammaAdj = TRndDeviceManager::GetGammaAdjustment();
 		gammaAdj -= 0.01f;
-		if (gammaAdj < -1.0)
-			gammaAdj = -1.0f;
+		if (gammaAdj < -1.0f) gammaAdj = -1.0f;
+
 		TRndDeviceManager::SetGammaAdjustment(gammaAdj);
 		IStandard->base.pIF->pDynamicParams->gamma = gammaAdj;
 	}
@@ -9316,15 +9316,12 @@ void TConsoleDebugDisplayGamma::DrawDebugInfo(const TRectangle& rect, const TVec
 	{
 		float gammaAdj = TRndDeviceManager::GetGammaAdjustment();
 		gammaAdj += 0.01f;
-		if (gammaAdj > 1.0)
-			gammaAdj = 1.0f;
+		if (gammaAdj > 1.0f) gammaAdj = 1.0f;
+
 		TRndDeviceManager::SetGammaAdjustment(gammaAdj);
 		IStandard->base.pIF->pDynamicParams->gamma = gammaAdj;
 	}
-
 	m_windowRect = rect;
-
-
 
 
 	{
@@ -9336,6 +9333,7 @@ void TConsoleDebugDisplayGamma::DrawDebugInfo(const TRectangle& rect, const TVec
 			TRndImm::SetMaterial(s_pTexture, 0xc, RND_FINALBLEND_ALPHA, RND_ALPHATEST_GREATER, 2.0f);
 
 			TRndImmStreamAPI* pVtx = TRndImm::Begin(TRndScene::Get2DDebugList(), 1, 4, RND2DCOORD_HOMOGENOUS, 3);
+
 			if (pVtx)
 			{
 				pVtx->SetPosition(-1.0f, -1.0f, 0.0f);
@@ -9364,17 +9362,19 @@ void TConsoleDebugDisplayGamma::DrawDebugInfo(const TRectangle& rect, const TVec
 		else if (!s_TextureFailedToLoad)
 		{
 			IEngine()->Res()->BeginDebugLock();
+
 			TGameInfoManager* pGameInfoManager = TGameInfoManager::GetSingleton();
+
 			IStandard->base.pIF->pRes->GetResource(s_pTexture, pGameInfoManager->m_GammaTexture.GetBufPtr(), 4);
 			IStandard->base.pIF->Res()->Lock(s_pTexture.m_pResBase, 0);
 			if (!s_pTexture.IsPtrValid())
-			{
 				s_TextureFailedToLoad = true;
-			}
+
 			IEngine()->Res()->EndDebugLock();
 		}
 	}
 }
+
 
 
 void TConsoleDebugDisplayGamma::PostRender() // FUNCTION: SHH 0x101860b0

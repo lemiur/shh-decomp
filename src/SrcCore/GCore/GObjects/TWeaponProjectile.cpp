@@ -1498,7 +1498,7 @@ void TWeaponProjectile::SetData(const TWeaponProjectileTemplate* data, IObject* 
 
 
 
-bool TWeaponProjectile::Tick(float elapsed) // STUB: SHH 0x104c6390 // dpIgnore TArray<IObject*>::TArray() inlines (+44 B); all other 7326 B match
+bool TWeaponProjectile::Tick(float elapsed) // STUB: SHH 0x104c6390 // X360 _d names; dpIgnore TArray<IObject*>::TArray() inlines (+44 B) where retail and X360 _d call it (/Ob1); all other 7326 B match
 {
 	if (m_pLight && !m_deleteLight)
 		m_pLight->AddToRenderList(TRndScene::GetDefaultWorldListID());
@@ -1525,8 +1525,8 @@ bool TWeaponProjectile::Tick(float elapsed) // STUB: SHH 0x104c6390 // dpIgnore 
 			return true;
 		}
 	}
-	int nRangeCount = m_templateData->m_RoundInfo.m_RoundRangeData.Length();
-	float fMaxRange = 0.0f;
+	int maxRangeInc = m_templateData->m_RoundInfo.m_RoundRangeData.Length();
+	float maxDist = 0.0f;
 	TMatrix4 worldMatrix;
 	if (m_collisionRep)
 	{
@@ -1543,13 +1543,13 @@ bool TWeaponProjectile::Tick(float elapsed) // STUB: SHH 0x104c6390 // dpIgnore 
 		worldMatrix.ry.Normalize();
 		worldMatrix.rl = m_position;
 	}
-	TVector vTraveled;
-	vTraveled = worldMatrix.rl - m_spawnPosition;
-	if (nRangeCount != 0)
+	TVector distanceVec;
+	distanceVec = worldMatrix.rl - m_spawnPosition;
+	if (maxRangeInc != 0)
 	{
-		--nRangeCount;
-		fMaxRange = m_templateData->m_RoundInfo.m_RoundRangeData[nRangeCount].m_RangeLimit;
-		if (vTraveled.LengthSquared() + 0.01f >= fMaxRange * fMaxRange)
+		--maxRangeInc;
+		maxDist = m_templateData->m_RoundInfo.m_RoundRangeData[maxRangeInc].m_RangeLimit;
+		if (distanceVec.LengthSquared() + 0.01f >= maxDist * maxDist)
 		{
 			m_bDeleteMe = true;
 			Detonate();
@@ -1578,8 +1578,8 @@ bool TWeaponProjectile::Tick(float elapsed) // STUB: SHH 0x104c6390 // dpIgnore 
 	else
 	{
 		Warning(WARNING_Programming, TString("Potential Error, no range information exists for %s", *m_templateData->m_strName));
-		fMaxRange = 70.0f;
-		if (vTraveled.LengthSquared() + 0.01f >= fMaxRange * fMaxRange)
+		maxDist = 70.0f;
+		if (distanceVec.LengthSquared() + 0.01f >= maxDist * maxDist)
 		{
 			m_bDeleteMe = true;
 			Detonate();
@@ -1601,18 +1601,18 @@ bool TWeaponProjectile::Tick(float elapsed) // STUB: SHH 0x104c6390 // dpIgnore 
 	}
 	TMatrix4 fxLocation;
 	fxLocation = m_gunMuzzleMatrix;
-	fxLocation.rl = fxLocation.rl + fxLocation.rz * (vTraveled ^ fxLocation.rz);
+	fxLocation.rl = fxLocation.rl + fxLocation.rz * (distanceVec ^ fxLocation.rz);
 	if (m_pFXEvent && m_pFXEvent->IsActive())
 		m_pFXEvent->UpdatePosition(fxLocation);
 	if (m_pLight)
 		m_pLight->SetMatrix(fxLocation);
 	if (!m_templateData->m_RoundInfo.m_motionBehavior || m_templateData->m_RoundInfo.m_motionBehavior->m_Mass == 0.0f)
 	{
-		TVector vOrigPos = m_position;
+		TVector origPosition = m_position;
 		TArray<physics::tests::TWorldTraceOutput> coll;
 		TArray<IObject*> dpObjectsHit;
 		TArray<IObject*> dpIgnore;
-		ICharacter* pCharOwner = 0;
+		ICharacter* pChar = 0;
 		TVector v1; v1 = m_position;
 		TVector v2;
 		if (m_templateData->m_MuzzleVelocity != 0.0f)
@@ -1621,57 +1621,57 @@ bool TWeaponProjectile::Tick(float elapsed) // STUB: SHH 0x104c6390 // dpIgnore 
 		}
 		else
 		{
-			v2 = m_spawnPosition + m_direction * (fMaxRange + 5.0f);
+			v2 = m_spawnPosition + m_direction * (maxDist + 5.0f);
 		}
 		IObject* pOwner = TGO::GetObject(m_ownerID, false);
 		if (m_characterOwnerID)
-			pCharOwner = rtti_cast<ICharacter>(TGO::GetObject(m_characterOwnerID, false));
+			pChar = rtti_cast<ICharacter>(TGO::GetObject(m_characterOwnerID, false));
 		else
-			pCharOwner = rtti_cast<ICharacter>(pOwner);
-		if (pCharOwner)
+			pChar = rtti_cast<ICharacter>(pOwner);
+		if (pChar)
 		{
-			dpIgnore.Add(pCharOwner);
-			dpIgnore.Add(pCharOwner->pCapsules);
+			dpIgnore.Add(pChar);
+			dpIgnore.Add(pChar->pCapsules);
 		}
 		if (pOwner)
 		{
 			dpIgnore.Add(pOwner);
 		}
-		int nMaxHits = m_templateData->m_RoundInfo.m_maxNumCanHit;
-		while (nMaxHits != 0)
+		int maxCanHit = m_templateData->m_RoundInfo.m_maxNumCanHit;
+		while (maxCanHit != 0)
 		{
-			int iHit = -1;
-			bool bHit = false;
-			float fRadius = m_templateData->m_RoundInfo.m_collisionBehavior->m_collisionRadius;
-			bHit = TGO::ProjectileLineTrace(coll, v1, v2, fRadius, m_physClassTest, &dpObjectsHit, &dpIgnore);
+			int lSubHandleIndex = -1;
+			bool bCollision = false;
+			float radius = m_templateData->m_RoundInfo.m_collisionBehavior->m_collisionRadius;
+			bCollision = TGO::ProjectileLineTrace(coll, v1, v2, radius, m_physClassTest, &dpObjectsHit, &dpIgnore);
 			if (IStandard->base.pIF->pDynamicParams->drawPhysics)
 			{
-				TRnd3DPrim::Sphere(v1, fRadius, TRGBA(1.0f, 0.0f, 1.0f, 0.0f), 8, 8, true, false, -1);
-				TRnd3DPrim::Sphere(v2, fRadius, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), 8, 8, true, false, -1);
-				TRnd3DPrim::Line(v1, v2, 1.0f, bHit ? TRGBA(1.0f, 1.0f, 0.0f, 0.0f) : TRGBA(1.0f, 0.0f, 1.0f, 0.0f), false, -1);
+				TRnd3DPrim::Sphere(v1, radius, TRGBA(1.0f, 0.0f, 1.0f, 0.0f), 8, 8, true, false, -1);
+				TRnd3DPrim::Sphere(v2, radius, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), 8, 8, true, false, -1);
+				TRnd3DPrim::Line(v1, v2, 1.0f, bCollision ? TRGBA(1.0f, 1.0f, 0.0f, 0.0f) : TRGBA(1.0f, 0.0f, 1.0f, 0.0f), false, -1);
 			}
-			if (bHit)
+			if (bCollision)
 			{
 			}
 			else
 			{
 				m_position = v2;
 			}
-			TAIDB_StimulusRecord* pStim = TAIDatabaseMgr::GetInstance()->GetStimulusRecord(static_cast<EAIStimulusType>(2));
-			float fStimDuration = pStim ? pStim->fDuration : 2.0f;
-			if (pCharOwner && (TGO::GetPlayer() == pCharOwner || (TAITools::GetElapsedTime() - fStimDuration) > pCharOwner->GetAI()->GetBrain()->Get_LastFireTime()))
+			TAIDB_StimulusRecord* pDBGunshotStimulus = TAIDatabaseMgr::GetInstance()->GetStimulusRecord(static_cast<EAIStimulusType>(2));
+			float fExpirationTime = pDBGunshotStimulus ? pDBGunshotStimulus->fDuration : 2.0f;
+			if (pChar && (TGO::GetPlayer() == pChar || (TAITools::GetElapsedTime() - fExpirationTime) > pChar->GetAI()->GetBrain()->Get_LastFireTime()))
 			{
-				if (bHit)
+				if (bCollision)
 					BroadcastAILineEvent(v1, coll[0].m_details.contactPoint);
 				else
 					BroadcastAILineEvent(v1, v2);
-				pCharOwner->GetAI()->GetBrain()->Set_LastFireTime(TAITools::GetElapsedTime());
+				pChar->GetAI()->GetBrain()->Set_LastFireTime(TAITools::GetElapsedTime());
 			}
-			if (bHit)
+			if (bCollision)
 			{
-				IObject* pHitObj = 0;
-				int i = 0, nCount = coll.Length();
-				for (; i < nCount; ++i)
+				IObject* pObject = 0;
+				int i = 0;
+				for (int numObjectsHit = coll.Length(); i < numObjectsHit; ++i)
 				{
 					if (coll[i].m_hitObject && StrICmp(coll[i].m_hitObject->GetTypeName(), "IWaterRippleTrigger") == 0)
 					{
@@ -1686,7 +1686,7 @@ bool TWeaponProjectile::Tick(float elapsed) // STUB: SHH 0x104c6390 // dpIgnore 
 					}
 					else
 					{
-						pHitObj = coll[i].m_hitObject;
+						pObject = coll[i].m_hitObject;
 						break;
 					}
 				}
@@ -1694,17 +1694,17 @@ bool TWeaponProjectile::Tick(float elapsed) // STUB: SHH 0x104c6390 // dpIgnore 
 				{
 					TProjectileManager::GetInstance()->SetCollidingProjectileTemplate(m_templateData);
 					m_collisionPoint = coll[i].m_details.contactPoint;
-					OnHitSomething(v1, v2, coll[i], pHitObj, dpIgnore, elapsed);
+					OnHitSomething(v1, v2, coll[i], pObject, dpIgnore, elapsed);
 					TProjectileManager::GetInstance()->SetCollidingProjectileTemplate(0);
 					TProjectileManager::GetInstance()->SetCollidingObject(0);
 					v1 = coll[i].m_details.contactPoint;
-					--nMaxHits;
+					--maxCanHit;
 					++m_numObjectsHit;
 				}
 				else
 				{
 					m_position = v2;
-					nMaxHits = 0;
+					maxCanHit = 0;
 					break;
 				}
 			}
@@ -1715,7 +1715,7 @@ bool TWeaponProjectile::Tick(float elapsed) // STUB: SHH 0x104c6390 // dpIgnore 
 				if (m_templateData->m_RoundInfo.m_TracerRate > 0.0f)
 					UpdateTracerTrail(location, v2);
 				m_position = v2;
-				nMaxHits = 0;
+				maxCanHit = 0;
 				break;
 			}
 		}
