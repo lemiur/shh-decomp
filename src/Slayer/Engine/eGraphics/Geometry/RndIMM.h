@@ -7,7 +7,7 @@
 #include "../system/RndMemory.h"
 
 struct TColor; struct TRndColor; struct TRndImmPByte;
-struct TRndImmMaterial;
+struct TRndImmMaterial; struct TRndImmStream;
 struct TRndImmBankPool;
 struct TRndImmHandleCoordinator;
 struct TRndInstancedImmGeometry;
@@ -50,14 +50,14 @@ struct TRndImmStreamAPI : public TRndImmPlatformStream
 	void Next();
 	void BreakStrip();
 	void NextAndBreakStrip(); void SetData(void* pData); void SetAttribute(TRndVtxAttributeUsage usage, const TVector& value, unsigned int index = 0); void SetAttribute(TRndVtxAttributeUsage usage, const TVector2& attribute, unsigned int ordinal); void SetAttribute(TRndVtxAttributeUsage usage, const TRndImmPByte& attribute, unsigned int ordinal); void SetAttribute(TRndVtxAttributeUsage usage, const TRndColor& attribute, unsigned int ordinal); void SetAttribute(TRndVtxAttributeUsage usage, const TColor& attribute, unsigned int ordinal); void SetPointSprite(const TVectorP& pos, const TColor& color, float size);
-protected:
+protected: friend struct TRndParticleGeom;
+	operator TRndImmStream*(); // rndimm.h:115
 	TRndImmStreamFormat m_format;
 	unsigned int m_numVertsAllocated;
 	unsigned int m_bufferType;
 	bool m_bIsMultiStrip;
 	bool m_bIsIndexed;
 };
-
 struct TRndImmStream : public TRndImmStreamAPI
 {
 private:
@@ -205,10 +205,10 @@ public:
 #include "RndImm.hpp"
 #include "../platform_specific/dx9/RndImm_DX9.hpp"
 
-
-
-
-
+inline TRndImmStreamAPI::operator TRndImmStream*()
+{
+	return static_cast<TRndImmStream*>(this);
+}
 
 
 

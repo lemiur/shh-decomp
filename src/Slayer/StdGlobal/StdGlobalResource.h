@@ -173,16 +173,18 @@ struct TResourceManager
 	typedef void (*AssetFreeFunc)(void*);
 	typedef const char* (*AssetNameFunc)(void*, int, int, char*);
 	typedef void (*AssetDependenciesFunc)(TArchiveReadFile&, TArray<TFileDependency>&);
-
 	static bool RegisterAssetType(unsigned int type, bool unk1, AssetSerializeFunc serialize, AssetFreeFunc unk3,
 		AssetFreeFunc freeAsset, AssetNameFunc getName, AssetDependenciesFunc getDependencies, AssetFreeFunc unk7);
 	TResource_Base* GetResource(const TIDString& filename, unsigned int type);
 	bool QueryResourceExists(const TFileName& filename, unsigned int type);
-	bool Lock(TResource_Base* resource, TTextReaderParams* readerParams); template <typename T> bool Lock(TResource<T>& res, TTextReaderParams* readerParams = 0);
+	bool Lock(TResource_Base* resource, TTextReaderParams* readerParams);
+	template <typename T> bool Lock(TResource<T>& resource, TTextReaderParams* textReaderParams = 0) { return Lock(resource.m_pResBase, textReaderParams); }
+	template <typename T> bool Unlock(TResource<T>& resource, bool unlockAll = false) { return Unlock(resource.m_pResBase, unlockAll, false); }
 	TResource_Base* PreCache(const TFileName& filename, unsigned int type, unsigned int flags); // stdglobalresource.cpp:999
 	TResource_Base* PreCache(const TIDString& filename, unsigned int type, unsigned int flags); // stdglobalresource.cpp:1044
-	bool Unlock(TResource_Base* resource, bool unlockAll, bool unloadEvenIfPersistent); template <typename T> bool Unlock(TResource<T>& res, bool unlockAll = false, bool unloadEvenIfPersistent = false); // stdglobalresource.cpp:1704
+	bool Unlock(TResource_Base* resource, bool unlockAll, bool unloadEvenIfPersistent); // stdglobalresource.cpp:1704
 	bool Unlock(void* pData); // stdglobalresource.cpp:3787
+	template <typename T> bool Unlock(TResource<T>& res, bool unlockAll, bool unloadEvenIfPersistent);
 	bool QueryPath(const char* filename, unsigned int type, TFileName& path);
 	const char* QueryResourceTypeExtension(unsigned int type);
 	int QueryStreamingGroup();
@@ -550,8 +552,6 @@ public:
 
 
 
-
-
 unsigned long Threading_GetCurrentThreadId();
 
 template <class T>
@@ -725,12 +725,6 @@ template <class T>
 inline void TResourceManager::PreCache(TResource<T>& res, const TFileName& filename, unsigned int type, unsigned int flags)
 {
 	PreCache(res, TIDString(filename.GetFile(REMOVE_EXT)), type, flags);
-}
-
-template <class T>
-inline bool TResourceManager::Lock(TResource<T>& res, TTextReaderParams* readerParams)
-{
-	return Lock(res.m_pResBase, readerParams);
 }
 
 template <class T>

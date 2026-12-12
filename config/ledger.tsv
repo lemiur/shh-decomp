@@ -601,7 +601,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x100973e0	src/Slayer/Standard/StdQuickSort.cpp	?OnHeapSwitch@?$TArray@UTStackRange@@@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	9c2e4303d131812253b7b84da744c74052c8b696	405edb85cc947b9b
 0x10097400	src/Slayer/Standard/StdQuickSort.cpp	?Length@?$TArray@UTStackRange@@@@QBEHXZ	FUNCTION	MATCH	100.00	100.00	100.00	9c2e4303d131812253b7b84da744c74052c8b696	844538c7c3e498e4
 0x10097410	src/Slayer/Standard/StdQuickSort.cpp	?Begin@?$TArray@UTStackRange@@@@QAEPAUTStackRange@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	9c2e4303d131812253b7b84da744c74052c8b696	b25c5aa6e6ac1a4b
-0x10097420	src/Slayer/Standard/StdQuickSort.cpp	?End@?$TArray@UTStackRange@@@@QAEPAUTStackRange@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	9c2e4303d131812253b7b84da744c74052c8b696	03eeca72df5b846c
+0x10097420	src/Slayer/Standard/StdQuickSort.cpp	?End@?$TArray@UTStackRange@@@@QAEPAUTStackRange@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	9c2e4303d131812253b7b84da744c74052c8b696	7ce84766353045df
 0x10097430	src/Slayer/Standard/StdQuickSort.cpp	?IsPtrType@?$type_utils@UTStackRange@@@@SA_NXZ	FUNCTION	MATCH	100.00	100.00	100.00	9c2e4303d131812253b7b84da744c74052c8b696	c2688b476bfe56f7
 0x10097440	src/Slayer/Standard/StdQuickSort.cpp	?IsInGlobalHeap@?$type_utils@UTStackRange@@@@SA_NABUTStackRange@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	9c2e4303d131812253b7b84da744c74052c8b696	1e5af4b77b5924bf
 0x10097450	src/Slayer/Standard/StdQuickSort.cpp	?Allocate@?$TArray@UTStackRange@@@@CAPAUTStackRange@@H@Z	FUNCTION	MATCH	100.00	100.00	100.00	9c2e4303d131812253b7b84da744c74052c8b696	5795532b3f85879e
@@ -612,7 +612,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x100974d0	src/Slayer/Standard/StdQuickSort.cpp	??$UninitializedCopyOpt@PAUTStackRange@@PAU1@@detail@opt@@YAXPAUTStackRange@@00U?$IsPODTag@$0A@@01@@Z	FUNCTION	MATCH	100.00	100.00	100.00	9c2e4303d131812253b7b84da744c74052c8b696	969a13c17ceb1ca4
 0x10097510	src/Slayer/Standard/StdQuickSort.cpp	??$MoveOpt@PAUTStackRange@@PAU1@@detail@opt@@YAXPAUTStackRange@@00U?$IsPODTag@$0A@@01@@Z	FUNCTION	MATCH	100.00	100.00	100.00	9c2e4303d131812253b7b84da744c74052c8b696	a8defac0cafdbf5a
 0x10097550	src/Slayer/Standard/StdQuickSort.cpp	??1?$TArray@UTStackRange@@@@UAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	9c2e4303d131812253b7b84da744c74052c8b696	57a3d4a9c8adaa10
-0x100975f0	src/Slayer/Standard/StdQuickSort.cpp	?OnHeapReset@?$TArray@UTStackRange@@@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	9c2e4303d131812253b7b84da744c74052c8b696	fc02e9481ad0765e
+0x100975f0	src/Slayer/Standard/StdQuickSort.cpp	?OnHeapReset@?$TArray@UTStackRange@@@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	9c2e4303d131812253b7b84da744c74052c8b696	95f36e76fa6fcb8a
 0x10097640	src/Slayer/Standard/StdQuickSort.cpp	??_G?$TArray@UTStackRange@@@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	9c2e4303d131812253b7b84da744c74052c8b696	b7bf25b401173e51
 0x10097670	src/Slayer/Standard/StdQuickSort.cpp	?Erase@?$TArray@UTStackRange@@@@QAEXPAUTStackRange@@0@Z	FUNCTION	MATCH	100.00	100.00	100.00	9c2e4303d131812253b7b84da744c74052c8b696	0966cb4e3843fb7b
 0x100976f0	src/Slayer/Standard/StdQuickSort.cpp	??$UninitializedCopy@PAUTStackRange@@PAU1@@opt@@YAXPAUTStackRange@@00@Z	FUNCTION	MATCH	100.00	100.00	100.00	9c2e4303d131812253b7b84da744c74052c8b696	45eff1fe0a4c45b7
@@ -795,7 +795,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x1009d770	src/Slayer/Standard/StdString.cpp	??6@YAAAUTArchive@@AAU0@AAUTString@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	f9e5ea86c4560d268ceedd95fcbb7f52400250cf	3bbb4aeb341256b0
 0x1009d960	src/Slayer/Standard/StdString.cpp	??6@YAAAUTArchive@@AAU0@AAPAUTString@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	f9e5ea86c4560d268ceedd95fcbb7f52400250cf	3c4759bb4cf5c5b6
 0x1009db30	src/Slayer/Standard/StdString.cpp	?ToFloat@TOpCharArray@@SAMPBD@Z	FUNCTION	MATCH	100.00	100.00	100.00	9c2e4303d131812253b7b84da744c74052c8b696	40cd78338bace5e8
-0x1009db40	src/Slayer/Standard/StdString.cpp	?End@?$TArray@UTString@@@@QAEPAUTString@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	f9e5ea86c4560d268ceedd95fcbb7f52400250cf	03eeca72df5b846c
+0x1009db40	src/Slayer/Standard/StdString.cpp	?End@?$TArray@UTString@@@@QAEPAUTString@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	f9e5ea86c4560d268ceedd95fcbb7f52400250cf	7ce84766353045df
 0x1009db50	src/Slayer/Standard/StdString.cpp	??_GTString@@QAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	f9e5ea86c4560d268ceedd95fcbb7f52400250cf	b165a6a8d40237d4
 0x1009db80	src/Slayer/Standard/StdString.cpp	??$placement_new@UTString@@U1@@@YAPAUTString@@PAXABU0@@Z	FUNCTION	MATCH	100.00	100.00	100.00	f9e5ea86c4560d268ceedd95fcbb7f52400250cf	11df6b68a16868d8
 0x1009dbe0	src/Slayer/Standard/StdString.cpp	??0TXString@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	9c2e4303d131812253b7b84da744c74052c8b696	1b55c41c7cb57c7a
@@ -10199,7 +10199,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x102cea40	src/SrcCore/GCore/GObjects/IWoundManager.cpp	?Tick@TFXInstance@IWoundManager@@UAEXM@Z	FUNCTION	MATCH	100.00	100.00	100.00	82c76acd3ef08f623ae9fcc373d68d68bd416cd3	48fb1e569ecb27e4
 0x102cf080	src/SrcCore/GCore/GObjects/IWoundManager.cpp	?Kill@TFXInstance@IWoundManager@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	895cc9db70f53e1e24072832ce853c8b1da47776	8daa970b84aebca3
 0x102cf100	src/SrcCore/GCore/GObjects/IWoundManager.cpp	??0TBillboardInstance@IWoundManager@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	58cd72b02988ea77
-0x102cf190	src/SrcCore/GCore/GObjects/IWoundManager.cpp	?Init@TBillboardInstance@IWoundManager@@UAE_NPAUICharacter@@UTIDString@@ABUTMatrix4@@F@Z	STUB	DIFF	74.09	74.09	74.09	4b8e62d1d423f0a0f594d46e02a010058ebb4816	1a017db47b31484e
+0x102cf190	src/SrcCore/GCore/GObjects/IWoundManager.cpp	?Init@TBillboardInstance@IWoundManager@@UAE_NPAUICharacter@@UTIDString@@ABUTMatrix4@@F@Z	FUNCTION	MATCH	100.00	100.00	100.00	724f4ed4e4810cf919f7eb0a9884f26e488a78ad	edcdb8016ba8811b
 0x102d0830	src/SrcCore/GCore/GObjects/IWoundManager.cpp	?Tick@TBillboardInstance@IWoundManager@@UAEXM@Z	FUNCTION	MATCH	100.00	100.00	100.00	516c216f4869d82dfdc4e1d9b3cc6c582d9eacbc	203a60bee4311db9
 0x102d2500	src/SrcCore/GCore/GObjects/IWoundManager.cpp	??0TCharacterDecalInstance@IWoundManager@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	35bdd02d3d14bb3f
 0x102d2590	src/SrcCore/GCore/GObjects/IWoundManager.cpp	?FilterMaterial@@YA?AW4TRndMaterialType@@PAUTRndMeshStatic@@W41@@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	8c9145d5ff196072
@@ -12665,9 +12665,9 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10368a70	src/SrcCore/GCore/GObjects/ILevelProperties.cpp	?PreCacheResources@TWeatherFXTextures@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	5d9dfaa2b46608c31310d2c8e700bf3d5a9a52f6	33946a4ae5708feb
 0x10368ac0	src/SrcCore/GCore/GObjects/ILevelProperties.cpp	?Precache@TWeatherFXTextures@@SAXAAU?$TResource@UTRndTexture@@@@AAUTString@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	5d9dfaa2b46608c31310d2c8e700bf3d5a9a52f6	e2d2cac0c51ce5fb
 0x10368bc0	src/SrcCore/GCore/GObjects/ILevelProperties.cpp	?UnlockResources@TWeatherFXTextures@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	4df32c91c34de45db9d34b6bc93b8e5a9d259599	6537109c26e7c56a
-0x10368be0	src/SrcCore/GCore/GObjects/ILevelProperties.cpp	?Unlock@TWeatherFXTextures@@SAXAAU?$TResource@UTRndTexture@@@@AAUTString@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	4df32c91c34de45db9d34b6bc93b8e5a9d259599	a5a4670456662660
+0x10368be0	src/SrcCore/GCore/GObjects/ILevelProperties.cpp	?Unlock@TWeatherFXTextures@@SAXAAU?$TResource@UTRndTexture@@@@AAUTString@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	4df32c91c34de45db9d34b6bc93b8e5a9d259599	d9ac8b707a3a8343
 0x10368c60	src/SrcCore/GCore/GObjects/ILevelProperties.cpp	??_GTWeatherFXTextures@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	4df32c91c34de45db9d34b6bc93b8e5a9d259599	f21fbf5d5c5b55e3
-0x10368ca0	src/SrcCore/GCore/GObjects/ILevelProperties.cpp	??1TWeatherFXTextures@@UAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	4df32c91c34de45db9d34b6bc93b8e5a9d259599	7ba774733ef391ba
+0x10368ca0	src/SrcCore/GCore/GObjects/ILevelProperties.cpp	??1TWeatherFXTextures@@UAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	4df32c91c34de45db9d34b6bc93b8e5a9d259599	2fd1c000e5dcd614
 0x10368d80	src/SrcCore/GCore/GObjects/ILevelProperties.cpp	??4TWeatherFXTextures@@QAEAAU0@ABU0@@Z	FUNCTION	MATCH	100.00	100.00	100.00	d93c8fe181db2917c0314589332f4ee93a6777e9	5ec12388dc3ecd2e
 0x10368ea0	src/SrcCore/GCore/GObjects/ILevelProperties.cpp	??0TWeatherParticleFogFX@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	fdbff25c773ed44f9158394dec7798110ed54b1c	08b5e07a787cdcaf
 0x10368f80	src/SrcCore/GCore/GObjects/ILevelProperties.cpp	?XML_GetInstName@TWeatherParticleFogFX@@UBEPBDXZ	FUNCTION	MATCH	100.00	100.00	100.00	fdbff25c773ed44f9158394dec7798110ed54b1c	7adf4b69b1e069fb
@@ -28636,8 +28636,8 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10796b60	src/SrcCore/GCore/GObjects/TCine_Events.cpp	??0?$TPropertyDef@UTCine_AlphaScale@@UTCine_ScrollingTextureScale@@@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	9cf834b314ac87a01450b3924c61af34da8805e8	de857787da3170a7
 0x10796c00	src/SrcCore/GCore/GObjects/TCine_Events.cpp	?DeinitPropertyDef@?$TPropertyDef@UTCine_AlphaScale@@UTCine_ScrollingTextureScale@@@@SAXXZ	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	5b2f50b90e68c01d
 0x10796c70	src/SrcCore/GCore/GObjects/TCine_Events.cpp	?GetPropertyDataPtrDefault@?$TPropertyDef@UTCine_AlphaScale@@UTCine_ScrollingTextureScale@@@@CAPAXW4EDataPtrDefault@1@@Z	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	83d22929e62e9def
-0x10796da0	src/SrcCore/GCore/GObjects/TCine_Events.cpp	?Init@?$TPersistentData@UTCine_EventPersistent@@@@SA_NXZ	STUB	DIFF	97.61	97.61	97.61	725264cdfb75b7478e240a2ccdeb5d82449c25dc	00dacade8b628700
-0x10796e80	src/SrcCore/GCore/GObjects/TCine_Events.cpp	??0TCine_EventPersistent@@QAE@XZ	STUB	DIFF	95.40	95.40	95.40	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	abdd6b6eefc3f338
+0x10796da0	src/SrcCore/GCore/GObjects/TCine_Events.cpp	?Init@?$TPersistentData@UTCine_EventPersistent@@@@SA_NXZ	FUNCTION	MATCH	100.00	100.00	100.00	724f4ed4e4810cf919f7eb0a9884f26e488a78ad	9e4784b240b407e7
+0x10796e80	src/SrcCore/GCore/GObjects/TCine_Events.cpp	??0TCine_EventPersistent@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	724f4ed4e4810cf919f7eb0a9884f26e488a78ad	64b06029908f00ef
 0x10796f60	src/SrcCore/GCore/GObjects/TCine_Events.cpp	?Deinit@?$TPersistentData@UTCine_EventPersistent@@@@SA_NXZ	FUNCTION	MATCH	100.00	100.00	100.00	bf3a4e349be6a2d9eeb16b85aba698cea3668356	c1b18c7832e5247f
 0x10796ff0	src/SrcCore/GCore/GObjects/TCine_Events.cpp	??1TCine_EventPersistent@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	fc9ef15ba448f5ac
 0x107970b0	src/SrcCore/GCore/GObjects/TCine_Events.cpp	?Deinit@?$TPersistentData@U?$TPropertyDefPersistent@UTCine_EventRoot@@@?$TPropertyDef@UTCine_EventRoot@@UTCine_Event@@@@@@SA_NXZ	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	d34cb18ed139b967
@@ -31574,7 +31574,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x1081b330	src/SrcCore/GCore/GObjects/XMLSpecialFXManager.cpp	??_GTRndVFXCinemaFilters@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	05d21deae9aa084825f9a2a20d266578e6dac686	af4826c8241b83df
 0x1081b380	src/SrcCore/GCore/GObjects/XMLSpecialFXManager.cpp	??1TRndVFXDepthOfField@@UAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	05d21deae9aa084825f9a2a20d266578e6dac686	af3e468006f8ea40
 0x1081b3b0	src/SrcCore/GCore/GObjects/XMLSpecialFXManager.cpp	??_GTRndVFXDepthOfField@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	05d21deae9aa084825f9a2a20d266578e6dac686	af28656e5be48d0f
-0x1081b400	src/SrcCore/GCore/GObjects/XMLSpecialFXManager.cpp	??1TXML_SFX_WeatherTexture_DisplayObj@@QAE@XZ	STUB	DIFF	94.38	94.38	94.38	05d21deae9aa084825f9a2a20d266578e6dac686	b577af6bf97a0687
+0x1081b400	src/SrcCore/GCore/GObjects/XMLSpecialFXManager.cpp	??1TXML_SFX_WeatherTexture_DisplayObj@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	724f4ed4e4810cf919f7eb0a9884f26e488a78ad	bede9245dc179176
 0x1081b470	src/SrcCore/GCore/GObjects/XMLSpecialFXManager.cpp	?IsCurrentTarget@TXML_SFX_WeatherTexture_DisplayObj@@UAE_NPBUTXMLSpecialFX@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	05d21deae9aa084825f9a2a20d266578e6dac686	3400c55ef8eee2d4
 0x1081b490	src/SrcCore/GCore/GObjects/XMLSpecialFXManager.cpp	?Tick@TXML_SFX_WeatherTexture_DisplayObj@@UAE_NM@Z	FUNCTION	MATCH	100.00	100.00	100.00	05d21deae9aa084825f9a2a20d266578e6dac686	ad9b1c03d43e7693
 0x1081b4b0	src/SrcCore/GCore/GObjects/XMLSpecialFXManager.cpp	?UpdateEffect@TXML_SFX_WeatherTexture_DisplayObj@@EAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	05d21deae9aa084825f9a2a20d266578e6dac686	0281371ef2608835
@@ -68291,7 +68291,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10ea6db0	src/SrcSilentHill/GGame_SilentHill/SHV_TInvitationManager.cpp	?Pop@TInvitationManager@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	d93c8fe181db2917c0314589332f4ee93a6777e9	a7767abfcaea5481
 0x10ea6df0	src/SrcSilentHill/GGame_SilentHill/SHV_TInvitationManager.cpp	?RemoveAll@TInvitationManager@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	d93c8fe181db2917c0314589332f4ee93a6777e9	097a9781c8b47140
 0x10ea6e30	src/SrcSilentHill/GGame_SilentHill/SHV_TInvitationManager.cpp	?RemoveTopItemFromDisplay@TInvitationManager@@AAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	aad4d2e4c59ee9076771742261eee911c97c6ea6	4c448547e8722a92
-0x10ea6f00	src/SrcSilentHill/GGame_SilentHill/SHV_TInvitationManager.cpp	?DisplayTopItem@TInvitationManager@@AAEXXZ	STUB	DIFF	95.07	95.07	95.07	aad4d2e4c59ee9076771742261eee911c97c6ea6	8c0faa7981f4096b
+0x10ea6f00	src/SrcSilentHill/GGame_SilentHill/SHV_TInvitationManager.cpp	?DisplayTopItem@TInvitationManager@@AAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	236c7ece5a161d87de7ffd7628975139d063b41d	4ad768e54de13aa1
 0x10ea7050	src/SrcSilentHill/GGame_SilentHill/SHV_TInvitationManager.cpp	?PushingTheSameTIDTwice@TInvitationManager@@AAE_NUTIDString@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	aad4d2e4c59ee9076771742261eee911c97c6ea6	2e8d4fb026a1b2a0
 0x10ea7150	src/SrcSilentHill/GGame_SilentHill/SHV_TInvitationManager.cpp	?RemoveExpiredItems@TInvitationManager@@AAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	aad4d2e4c59ee9076771742261eee911c97c6ea6	b6ea3cb122657c2a
 0x10ea7350	src/SrcSilentHill/GGame_SilentHill/SHV_TInvitationManager.cpp	??1TInvitation@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	d93c8fe181db2917c0314589332f4ee93a6777e9	e0455051dc361353
