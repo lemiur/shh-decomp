@@ -288,11 +288,11 @@ inline T* TArray<T>::End() // FUNCTION: SHH 0x10097420 // FUNCTION: SHH 0x1009db
 
 
 
-template <class T>
-inline T const& TArray<T>::Back() const
-{
-	return At(Length() - 1);
-}
+
+
+
+
+
 
 
 
