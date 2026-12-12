@@ -70272,7 +70272,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10f4ae60	src/Slayer/Engine/eShellManager/input/Windows/i_dinput.cpp	?UpdateState@TInputDeviceController@@UAEXPAUTInputFrame@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	8a5c9c0430fb7d19c37b71975cdda80a7e956672	a0a7e722936db89a
 0x10f4b2d0	src/Slayer/Engine/eShellManager/input/Windows/i_dinput.cpp	?GetObjectState@TInputDeviceController@@UAEPAUTObjectState@@EI@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	7c6bdb6072c11db6
 0x10f4b340	src/Slayer/Engine/eShellManager/input/Windows/i_dinput.cpp	?CanUnblock@TInputDeviceController@@UAE_NAAUTInputData@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	5441d30eecb97352
-0x10f4b390	src/Slayer/Engine/eShellManager/input/Windows/i_dinput.cpp	?Poll@TInputDeviceController@@UAE_NXZ	STUB	DIFF	93.20	93.20	93.20	d913f3cff8c4b6766c8661f6fa308cee2902baa6	1c6fd67bae550d77
+0x10f4b390	src/Slayer/Engine/eShellManager/input/Windows/i_dinput.cpp	?Poll@TInputDeviceController@@UAE_NXZ	FUNCTION	MATCH	100.00	100.00	100.00	4e8500a753337670c439a22317029311148ec54e	e50dbb21185f63ca
 0x10f4c1b0	src/Slayer/Engine/eShellManager/input/Windows/i_dinput.cpp	_IsEqualGUID	FUNCTION	MATCH	100.00	100.00	100.00	d913f3cff8c4b6766c8661f6fa308cee2902baa6	2c42a734faadff6e
 0x10f4c2f0	src/Slayer/Engine/eShellManager/input/Windows/i_dinput.cpp	??_GTIF_Input_Implement@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	2d90434c8b27dfee
 0x10f4c330	src/Slayer/Engine/eShellManager/input/Windows/i_dinput.cpp	??_GTInputDevice_DI@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	8ceb80c73f7aef1a
@@ -70771,7 +70771,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10f6f680	src/SrcCore/GHavokPhysics/HavokCharacterPhysics.cpp	?CreatePhantom@TBoundShapeManager@physics@@IAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	622aaf845d55e8bad39a0b6b0e4b53c063c5c970	bdaf9f0f09f3b1e8
 0x10f6f7e0	src/SrcCore/GHavokPhysics/HavokCharacterPhysics.cpp	?AddBoundShape@TBoundShapeManager@physics@@QAEHPAUTBoundShapeSetupData@2@@Z	FUNCTION	MATCH	100.00	100.00	100.00	622aaf845d55e8bad39a0b6b0e4b53c063c5c970	373f91b4ae72e46e
 0x10f6fa00	src/SrcCore/GHavokPhysics/HavokCharacterPhysics.cpp	?AddBoundShapeToPhantom@TBoundShapeManager@physics@@QAE_NH@Z	FUNCTION	MATCH	100.00	100.00	100.00	622aaf845d55e8bad39a0b6b0e4b53c063c5c970	7c9cfae817ed5f7b
-0x10f6fc00	src/SrcCore/GHavokPhysics/HavokCharacterPhysics.cpp	?SetupListShape@TBoundShapeManager@physics@@IAEXPAPAVhkpListShape@@@Z	STUB	DIFF	81.78	81.78	81.78	622aaf845d55e8bad39a0b6b0e4b53c063c5c970	574d0201e2472f5f
+0x10f6fc00	src/SrcCore/GHavokPhysics/HavokCharacterPhysics.cpp	?SetupListShape@TBoundShapeManager@physics@@IAEXPAPAVhkpListShape@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	4e8500a753337670c439a22317029311148ec54e	de3fe83b8066b50f
 0x10f6ff30	src/SrcCore/GHavokPhysics/HavokCharacterPhysics.cpp	?RemoveBoundShapeFromPhantom@TBoundShapeManager@physics@@QAEXH@Z	FUNCTION	MATCH	100.00	100.00	100.00	622aaf845d55e8bad39a0b6b0e4b53c063c5c970	78b96a7175808798
 0x10f70130	src/SrcCore/GHavokPhysics/HavokCharacterPhysics.cpp	?BoundShapeExists@TBoundShapeManager@physics@@QAE_NH@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	c828bf268212d92e
 0x10f701a0	src/SrcCore/GHavokPhysics/HavokCharacterPhysics.cpp	?UpdateBounds@TBoundShapeManager@physics@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	18f3183f93ae7823
@@ -71025,7 +71025,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10f85ad0	src/SrcCore/GHavokPhysics/HavokConstraints.cpp	?Disable@TConstraint@physics@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	4df32c91c34de45db9d34b6bc93b8e5a9d259599	614b9e83a6664890
 0x10f86700	src/SrcCore/GHavokPhysics/HavokConstraints.cpp	??0hkVector4@@QAE@MMMM@Z	FUNCTION	MATCH	100.00	100.00	100.00	5ade39abe0a4d9672e42c1bda386a9fe952043bb	cbf49e3145065712
 0x10f86760	src/SrcCore/GHavokPhysics/HavokConstraints.cpp	?setSub4@hkVector4@@QAEXABV1@0@Z	FUNCTION	MATCH	100.00	100.00	100.00	4540f38ea354cae610e40a25ede21bd1143692a9	07212fa487784dfc
-0x10f86810	src/SrcCore/GHavokPhysics/HavokConstraints.cpp	?length3@hkVector4@@QBEMXZ	FUNCTION	MATCH	100.00	100.00	100.00	115090c5c3b4fa7b6699eb0b4a0b5ebcf05a0949	0420268c366cc99c
+0x10f86810	src/SrcCore/GHavokPhysics/HavokConstraints.cpp	?length3@hkVector4@@QBEMXZ	FUNCTION	MATCH	100.00	100.00	100.00	115090c5c3b4fa7b6699eb0b4a0b5ebcf05a0949	8b574758337de5e0
 0x10f86890	src/SrcCore/GHavokPhysics/HavokConstraints.cpp	??$InstantiateHavokClass@VhkpBallAndSocketConstraintData@@@factory@physics@@YAPAVhkpBallAndSocketConstraintData@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	9f0a40cd628b0495aab09e78ab77fac1773ae51b	52ea150fb00b4b73
 0x10f86940	src/SrcCore/GHavokPhysics/HavokConstraints.cpp	??3hkpConstraintData@@SAXPAX@Z	FUNCTION	MATCH	100.00	100.00	100.00	9f0a40cd628b0495aab09e78ab77fac1773ae51b	a8a64efac1b9a1fe
 0x10f86990	src/SrcCore/GHavokPhysics/HavokConstraints.cpp	??$InstantiateHavokClass@VhkpHingeConstraintData@@@factory@physics@@YAPAVhkpHingeConstraintData@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	9f0a40cd628b0495aab09e78ab77fac1773ae51b	3c506453c1c2143f
@@ -75553,13 +75553,14 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x1115c440	src/Slayer/Engine/eGraphics/ViewportFX/RndVFXCinemaFilters.cpp	?SetFilmGrainParams@TRndVFXCinemaFilters@@QAEXAAU?$TResource@UTRndTexture@@@@MMMM@Z	FUNCTION	MATCH	100.00	100.00	100.00	cf499931234c38aecf8e77818fd895bd4b1bd43b	29232fe6d2c7dc05
 0x1115c4d0	src/Slayer/Engine/eGraphics/ViewportFX/RndVFXCinemaFilters.cpp	?CalculateBloomTexturesAndCombine@TRndVFXCinemaFilters@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	fed353978965589dd1b9e07f5ad3e9e7c450bb05	1eeefcd8da7ed6ba
 0x1115c910	src/Slayer/Engine/eGraphics/ViewportFX/RndVFXCinemaFilters.cpp	?CalculateAverageLuminanceTexture@TRndVFXCinemaFilters@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	fed353978965589dd1b9e07f5ad3e9e7c450bb05	53d38ade33ecd8aa
-0x1115cd80	src/Slayer/Engine/eGraphics/ViewportFX/RndVFXCinemaFilters.cpp	?Render@TRndVFXCinemaFilters@@UAEXXZ	STUB	DIFF	37.73	37.73	37.73	fed353978965589dd1b9e07f5ad3e9e7c450bb05	95ab7ea1e5598c37
+0x1115cd80	src/Slayer/Engine/eGraphics/ViewportFX/RndVFXCinemaFilters.cpp	?Render@TRndVFXCinemaFilters@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	4e8500a753337670c439a22317029311148ec54e	699fd9426cf62f83
+0x1115d590	src/Slayer/Engine/eGraphics/ViewportFX/RndVFXCinemaFilters.cpp	?GetFinalCombineShader@@YAPAUTRndPShader@@_N000@Z	FUNCTION	MATCH	100.00	100.00	100.00	4e8500a753337670c439a22317029311148ec54e	c6403c39ab7fc1c3
 0x1115ddc0	src/Slayer/Engine/eGraphics/ViewportFX/RndVFXDepthOfField.cpp	?PreAllocateTextures@TRndVFXDepthOfField@@SAXXZ	FUNCTION	MATCH	100.00	100.00	100.00	cf499931234c38aecf8e77818fd895bd4b1bd43b	106330c345b6545a
 0x1115dfa0	src/Slayer/Engine/eGraphics/ViewportFX/RndVFXDepthOfField.cpp	?Init@TRndVFXDepthOfField@@SAXXZ	FUNCTION	MATCH	100.00	100.00	100.00	cf499931234c38aecf8e77818fd895bd4b1bd43b	54e0adc286afdd31
 0x1115dfe0	src/Slayer/Engine/eGraphics/ViewportFX/RndVFXDepthOfField.cpp	?LoadShaders@TRndVFXDepthOfField@@SAXXZ	FUNCTION	MATCH	100.00	100.00	100.00	cf499931234c38aecf8e77818fd895bd4b1bd43b	c598a093419132d3
 0x1115e070	src/Slayer/Engine/eGraphics/ViewportFX/RndVFXDepthOfField.cpp	?UnloadShaders@TRndVFXDepthOfField@@SAXXZ	FUNCTION	MATCH	100.00	100.00	100.00	cf499931234c38aecf8e77818fd895bd4b1bd43b	21485bcb494d2548
 0x1115e120	src/Slayer/Engine/eGraphics/ViewportFX/RndVFXDepthOfField.cpp	??0TRndVFXDepthOfField@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	cf499931234c38aecf8e77818fd895bd4b1bd43b	49246a47bd74e748
-0x1115e190	src/Slayer/Engine/eGraphics/ViewportFX/RndVFXDepthOfField.cpp	?Render@TRndVFXDepthOfField@@UAEXXZ	STUB	DIFF	8.91	8.91	9.00	749a10fb04b2f28e09ad07d492b64a047b001115	d3458e5be5886802
+0x1115e190	src/Slayer/Engine/eGraphics/ViewportFX/RndVFXDepthOfField.cpp	?Render@TRndVFXDepthOfField@@UAEXXZ	STUB	DIFF	50.10	50.10	50.10	4e8500a753337670c439a22317029311148ec54e	b3a3e92376ca445b
 0x1115eae0	src/Slayer/Engine/eGraphics/ViewportFX/RndVFXDepthOfField.cpp	?Release@TRndVFXDepthOfField@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	cf499931234c38aecf8e77818fd895bd4b1bd43b	6aea76db93067012
 0x1115eca0	src/Slayer/Engine/eGraphics/ViewportFX/RndVFXDepthOfField.cpp	?SetParams@TRndVFXDepthOfField@@QAEXMMMM@Z	FUNCTION	MATCH	100.00	100.00	100.00	cf499931234c38aecf8e77818fd895bd4b1bd43b	02c02111e37d4215
 0x1115f0f0	src/Slayer/Engine/eGraphics/ViewportFX/RndVFXFog.cpp	??0TRndVFXFog@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	cf499931234c38aecf8e77818fd895bd4b1bd43b	59127e31ca83edd9
