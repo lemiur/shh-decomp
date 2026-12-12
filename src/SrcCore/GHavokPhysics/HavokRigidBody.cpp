@@ -195,7 +195,7 @@ int g_numBodies;
 
 
 
-physics::TRigidBody::TRigidBody(IObject* owner, const physics::TRigidBodyProps& props, hkpRigidBody* rb) // STUB: SHH 0x10f9aec0 // Trade for the inline ToHavokRotation (havokstandard.h:100-132): its declined trial at setPositionAndRotation reserves 16 bytes retail does not (frame 0x148 vs 0x138); CastVector for ry and rz removes them but breaks the fi 0x10618ac0.
+physics::TRigidBody::TRigidBody(IObject* owner, const physics::TRigidBodyProps& props, hkpRigidBody* rb) // STUB: SHH 0x10f9aec0 // Ours expands ToHavokVector (havokstandard.h:32-37) at setPositionAndRotation where retail rejects it on budget (frame 0x148 vs 0x138, the expanded newV); ToHavokVector +4 IL units matches it but breaks LineTrace 0x10f7eac0 and ShapeTrace 0x10f7fac0.
 	: TCollisionRep(owner), m_keyframeTarget(true), m_keyframeDirty(false), m_linkedObject(0), m_meshRefIndex(0), m_props(props), m_identityTransform(false), m_ToSlayerTransform(true), m_InitialOffset(true), m_rigidBody(0), m_shape(0)
 {
 	m_PreStepNode.SetEntityNodeData(this);

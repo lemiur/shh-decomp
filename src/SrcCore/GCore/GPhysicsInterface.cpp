@@ -311,7 +311,7 @@ bool physics::sim::GetCharacterProxyVelocity(IObject* pObject, TVector& vVelocit
 }
 
 
-bool physics::helpers::GetObjectAABB(TBoundBox& bound, const IObject* pObj) // STUB: SHH 0x10223a40 // Retail expands only the minimum-corner ToSlayerVector (its hkVector4::operator=, mul4 and CastVector declined); ours declines both, and an operator= 11-12 IL units costlier expands both.
+bool physics::helpers::GetObjectAABB(TBoundBox& bound, const IObject* pObj) // STUB: SHH 0x10223a40 // Retail expands the minimum-corner ToSlayerVector and rejects the maximum-corner one on budget; with the SDK hkVector4 forms and the copy-initialised ToSlayerVector ours expands both (frame 0x120 vs 0x110). Code-free caller statements also raise the budget; ToSlayerVector +1 IL unit breaks RenderCtrlF1Style 0x10f88720.
 {
 	ASSERT(pObj);
 	ASSERT(pObj->m_physicsRep);

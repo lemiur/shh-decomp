@@ -157,7 +157,7 @@ void TVisualDebugger::EndFrame(float elapsed) // FUNCTION: SHH 0x10f872b0
 	m_debugger->step(elapsed);
 }
 static const float RENDER_OFFSET = 0.125f;
-void RenderShape(const TMatrix4& transform, const hkpShape* shape, const TRGBA& color, bool wireframe, bool ignoreZ) // STUB: SHH 0x10f87410 // Code-exact but two spots: retail copies each expanded dot product into a second temporary before MAbs (a (float) cast reproduces it), and /Ob1 expands ToSlayerVector at the last site (TRIANGLE_COLLECTION dims) where ours calls it.
+void RenderShape(const TMatrix4& transform, const hkpShape* shape, const TRGBA& color, bool wireframe, bool ignoreZ) // STUB: SHH 0x10f87410 // Code-exact but two spots (2 x 18 bytes): retail copies each expanded dot product into a second temporary before MAbs at lines 224 and 267 (a (float) cast reproduces it); the ToSlayerVector sites match since the SDK hkVector4 forms.
 {
 	hkpShapeType type = shape->getType();
 	switch (type)
