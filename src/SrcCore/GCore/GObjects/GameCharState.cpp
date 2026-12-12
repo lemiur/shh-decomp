@@ -456,7 +456,7 @@ void TCharState::EndProfiler(const char* name) // FUNCTION: SHH 0x10586550
 }
 
 
-void TCharState::AddOrRemoveOverride(bool bAdd, bool bNewValue, scripting::TSequence* pSeq, TBitField<96> catsToChange) // STUB: SHH 0x10586580 // TMap::Get/Set inline frame reserve differs (shared StdMap.h wall)
+void TCharState::AddOrRemoveOverride(bool bAdd, bool bNewValue, scripting::TSequence* pSeq, TBitField<96> catsToChange) // FUNCTION: SHH 0x10586580
 {
 	if (!pSeq)
 		return;

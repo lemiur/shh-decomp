@@ -233,14 +233,14 @@ inline TProperty* TPropertySystem::Prop_AddGrpList__(const char* pFieldName, TAr
 		if (field.Length() != 0)
 		{
 			Prop_GroupList_Begin__(pProperty);
-			field.At(0).Prop_Serialize(static_cast<TPropSystem*>(this));
+			field[0].Prop_Serialize(static_cast<TPropSystem*>(this));
 			Prop_Group_End__();
 		}
 		else
 		{
 			field.Add(); // the default argument, as the XML list readers use it
 			Prop_GroupList_Begin__(pProperty);
-			field.At(0).Prop_Serialize(static_cast<TPropSystem*>(this));
+			field[0].Prop_Serialize(static_cast<TPropSystem*>(this));
 			Prop_Group_End__();
 			field.Remove(0);
 		}
