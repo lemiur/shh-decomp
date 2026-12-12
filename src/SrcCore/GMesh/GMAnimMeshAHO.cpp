@@ -77,7 +77,7 @@ void TGMAnimMeshAHO::ComputeAccumulatedMatrixDelta(TQuat& dstRot, TVector& dstTr
 
 
 
-void TGMAnimMeshAHO::CalcDelta(TVector& dstTrans, TQuat& dstRot, const TMatrix4& charMtx, const float dt, float animTranslationOnlyScalingFactor) // STUB: SHH 0x10bfc210 // /Ob1 budget: retail calls TMatrix4() for the first operator*'s result and expands charInvTM's, ours the reverse
+void TGMAnimMeshAHO::CalcDelta(TVector& dstTrans, TQuat& dstRot, const TMatrix4& charMtx, const float dt, float animTranslationOnlyScalingFactor) // STUB: SHH 0x10bfc210 // /Ob1 budget: retail calls TMatrix4() for the first operator*'s result and expands charInvTM's, ours the reverse // X360 _d 89-90 unbraced else and 121-124 braced if (adopted, byte-neutral); retail rejects the first operator*'s nested TMatrix4() and expands the second's: its share at the first site is smaller (more later inline sites or more IL before it)
 {
 	TMatrix4 curAnimDeltaTM;
 
@@ -87,11 +87,11 @@ void TGMAnimMeshAHO::CalcDelta(TVector& dstTrans, TQuat& dstRot, const TMatrix4&
 		TGMMesh::AnimMatrixDelta(curAnimDeltaTM, 0.0f, curAnimTime, m_AHOAnimHandle, false);
 	}
 	else
-	{
 		curAnimDeltaTM.Identity();
-	}
+
 
 	curAnimDeltaTM.rl *= animTranslationOnlyScalingFactor;
+
 
 
 	TMatrix4 CharTM_NoAnim = m_CharInAhoSpaceTM * m_AHOWorldMtx;
@@ -119,12 +119,9 @@ void TGMAnimMeshAHO::CalcDelta(TVector& dstTrans, TQuat& dstRot, const TMatrix4&
 
 	m_bSmallTrans = false;
 	if (m_AHOTweenTime == 0.0f)
+	{
 		m_bSmallTrans = true;
-
-
-
-
-
+	}
 
 
 
@@ -132,38 +129,41 @@ void TGMAnimMeshAHO::CalcDelta(TVector& dstTrans, TQuat& dstRot, const TMatrix4&
 
 	TVector fwdVec = FinalTM_in_CurCharSpace.rz;
 	fwdVec.y = 0.0f;
+
 	fwdVec.Normalize();
+
+
 	float fwdDot = fwdVec ^ TVector(0.0f, 0.0f, 1.0f);
 	float angle = MACos(fwdDot);
+
 	TVector Crossed = TVector(0.0f, 0.0f, 1.0f) % FinalTM_in_CurCharSpace.rz;
 	bool bAngleDir = Crossed.y >= 0.0f;
+
 	if (bAngleDir)
 		angle *= -1.0f;
+
 	TAxisAngle aa(TVector(0.0f, 1.0f, 0.0f), angle);
 	dstRot.Set(aa);
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 	m_bSmallRot = false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 	if (m_AHOTweenTime == 0.0f)
 	{
 		if ((MathAbs(dstRot.x) < 0.02f && MathAbs(dstRot.y) < 0.02f && MathAbs(dstRot.z) < 0.02f) || m_GiveUpTimer == 0.0f)

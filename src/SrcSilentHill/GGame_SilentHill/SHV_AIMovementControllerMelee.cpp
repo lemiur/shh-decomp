@@ -334,7 +334,7 @@ bool TAIMovementControllerMelee::InValidAction(TAI* pAI) // FUNCTION: SHH 0x10e0
 
 
 
-void TAIMovementControllerMelee::UpdateFormationMatrix(unsigned int hRelativeTo, bool bInterp) // STUB: SHH 0x10e0da30 // Blocked on TVector::Normal() inlining (lever #25).
+void TAIMovementControllerMelee::UpdateFormationMatrix(unsigned int hRelativeTo, bool bInterp) // FUNCTION: SHH 0x10e0da30
 {
 	ICharacter* pLeader = TAITools::FastCharacterCast(m_hFormationLeader);
 	if (!pLeader)
@@ -356,7 +356,7 @@ void TAIMovementControllerMelee::UpdateFormationMatrix(unsigned int hRelativeTo,
 	mNewMtx.rl = vTargetPos;
 
 
-	if (!bInterp || m_formationMtx.rl.IsZero())
+	if (!bInterp || (m_formationMtx.rl.x == 0.0 && m_formationMtx.rl.y == 0.0 && m_formationMtx.rl.z == 0.0))
 	{
 		m_formationMtx = mNewMtx;
 		return;
@@ -370,7 +370,7 @@ void TAIMovementControllerMelee::UpdateFormationMatrix(unsigned int hRelativeTo,
 		TRotator prevRotation(m_formationMtx);
 		TRotator nextRotation(mNewMtx);
 		TRotator adjusted = prevRotation.Interpolate(nextRotation, 0.1f);
-		m_formationMtx = adjusted.ToMatrix4(1, 2, 3);
+		m_formationMtx.Set(adjusted.ToMatrix4(1, 2, 3));
 		m_formationMtx.rl = mNewMtx.rl;
 	}
 	else

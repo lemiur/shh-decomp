@@ -114,7 +114,7 @@ void TAIWMFact::MarkForDeletion() // FUNCTION: SHH 0x10619e90
 
 
 
-bool TAIWMFact::MatchesQuery(const TAIWMFact& factQuery) // STUB: SHH 0x10619eb0 // Equal but for the Position and Direction tests: retail calls TVector::operator!= there (/Ob1 budget), ours expands it.
+bool TAIWMFact::MatchesQuery(const TAIWMFact& factQuery) // STUB: SHH 0x10619eb0 // Equal but for the Position and Direction tests: retail calls TVector::operator!= there (/Ob1 budget), ours expands it. // X360 _d 296/307 expands operator!= in one level (one this/other temp pair); TVector::operator!= as `!(*this == other)` (StdMathVector.h:28) matches this function but loses 14 claimed tree-wide
 {
 
 
