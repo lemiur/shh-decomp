@@ -108,7 +108,7 @@ template void TArray<IInstancePtr<ICharacter> >::Clear();
 
 
 
-TCamComOmniNavigation::TCamComOmniNavigation() // STUB: SHH 0x10826b90 // 0x10 vs 8 in the TEnemyArray -> TSphere trial. Explicit member initializers and center.Zero()/Set() keep the gap. Check TArray base construction before sphere (body probes cannot reach it).
+TCamComOmniNavigation::TCamComOmniNavigation() // STUB: SHH 0x10826b90 // TEnemyArray -> TSphere still reserves 8 extra bytes with TArray body stores or TArrayManaged initializers. Check the nested share of the two array constructors against the inline TCosAccel default constructor.
 	: m_weight(0.0f), m_isActive(false), m_inFirstPersonMode(false), m_bOrigLocked(false)
 {
 	location.Zero();

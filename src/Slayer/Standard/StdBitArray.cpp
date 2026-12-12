@@ -1,7 +1,7 @@
 // flags: /O2 /Ob2
 #include "StdBitArray.h"
 #include "StdAssert.h"
-unsigned int GetBits(const unsigned char* pBits, int bitOffs, int bitLength) // STUB: SHH 0x10c9b300 // Staging byte masks and postincrement loads gives 172/189. Check why retail loads al before shifting the first mask and merges the tail into esi.
+unsigned int GetBits(const unsigned char* pBits, int bitOffs, int bitLength) // STUB: SHH 0x10c9b300 // Initializing value first fixes the prologue. A separate tail return (190/189) puts the cursor in edi. Check the shared byte load and mask spill at +2f.
 {
 	pBits += bitOffs >> 3;
 	bitOffs &= 7;
@@ -70,7 +70,7 @@ unsigned int GetBits(const unsigned char* pBits, int bitOffs, int bitLength) // 
 
 
 
-void PrintBits(const unsigned char* pBits, int numBits, TString& str) // STUB: SHH 0x10c9b3f0 // A byte shift count and compound mask give 263/266. Check the lifetime of bit & 7 in esi across the TString branches.
+void PrintBits(const unsigned char* pBits, int numBits, TString& str) // STUB: SHH 0x10c9b3f0 // Staged byte index and byte AND still use ecx for bit & 7 (263/266). Trace the shift operand across the two TString branches, X360 r lines 79-84.
 {
 	str = "";
 	for (int bit = 0; bit < numBits; ++bit)
@@ -92,7 +92,7 @@ void PrintBits(const unsigned char* pBits, int numBits, TString& str) // STUB: S
 
 
 
-void SetBits(unsigned char* pBits, int bitOffs, int bitLength, unsigned int value) // STUB: SHH 0x10c9b540 // Staged masks and advancing value before merging leave only ASSERT line 173 vs retail 170. Restore the PC line layout.
+void SetBits(unsigned char* pBits, int bitOffs, int bitLength, unsigned int value) // STUB: SHH 0x10c9b540 // Only push at +11c differs. Both the PC push 0xaa and X360 r line 170 place the final ASSERT three lines earlier. Restore the layout around line 170.
 {
 	unsigned char* pBitsOrig = pBits;
 	int bitOffsOrig = bitOffs;
