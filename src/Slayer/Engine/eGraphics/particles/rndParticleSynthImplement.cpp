@@ -399,7 +399,7 @@ int TParticleSynthSlayerInterface::Render(const TParticlePage* pList, TParticleR
 
 
 
-int TParticleSynthSlayerInterface::Render(TVector& center, float radius, TParticleRenderAttributes& attributes, IInstance* piInstance, const TMatrix4& tmWorldToCamera, const TMatrix4& tmObject, unsigned short renderList) // STUB: SHH 0x10fe6be0 // /Ob1 budget: retail calls TRndSMData::SetBits inside the m_smFlags assignment; three 1-store inline probes at the function end (two are not enough) make ours decline it and the function exact, so the original spends about three more inline-cost units than ours.
+int TParticleSynthSlayerInterface::Render(TVector& center, float radius, TParticleRenderAttributes& attributes, IInstance* piInstance, const TMatrix4& tmWorldToCamera, const TMatrix4& tmObject, unsigned short renderList) // FUNCTION: SHH 0x10fe6be0
 {
 	if (TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_NOPARTICLES) || attributes.m_ParticleCount <= 0 || attributes.m_pParticleGeom <= 0)
 		return 0;
@@ -779,4 +779,4 @@ const char* TParticleSynthSlayerInterface::QueryBlendShapeName(TResource<TRndMod
 
 // FUNCTION: SHH 0x10fe9e50 ?SetData@TRndImmStreamAPI@@QAEXPAX@Z
 // FUNCTION: SHH 0x10fe9ed0 ?Set@TParticleStream@@QAEXABUTParticle@@@Z
-// STUB: SHH 0x10fea090 // Retail calls it from Render's scene-mask reset, which ours expands. ?SetBits@TRndSMData@@AAEXI@Z
+// FUNCTION: SHH 0x10fea090 ?SetBits@TRndSMData@@AAEXI@Z
