@@ -10,7 +10,7 @@ enum hkResult
 	HK_SUCCESS = 0,
 	HK_FAILURE = 1
 };
-
+typedef unsigned long __w64 hkUlong; // Havok 5.0 hkBaseTypes.h
 enum HK_MEMORY_CLASS
 {
 	HK_MEMORY_CLASS_BASE = 1,
@@ -428,8 +428,8 @@ class hkDebugDisplay : public hkSingleton<hkDebugDisplay>
 {
 public:
 	void updateCamera(const hkVector4& from, const hkVector4& to, const hkVector4& up, float nearPlane, float farPlane, float fov, const char* name);
-	void displayArrow(const hkVector4& pos, const hkVector4& dir, int color, int id);
-	void setGeometryColor(int color, unsigned long id, int tag = 0);
+	void displayArrow(const hkVector4& start, const hkVector4& dir, int color, int tag);
+	void setGeometryColor(int color, hkUlong id, int tag); // hkDebugDisplay.h
 };
 
 class hkString

@@ -38,7 +38,7 @@ void physics::TPhantomOverlapListener::collidableAddedCallback(const hkpCollidab
 
 	const_cast<hkpCollidableAddedEvent&>(event).m_collidableAccept = HK_COLLIDABLE_ACCEPT;
 	pPhantom->SetActive();
-	hkDebugDisplay::getInstance().setGeometryColor(hkColor::rgbFromChars(0xff, 0, 0, 0xff), (unsigned long)event.m_collidable);
+	hkDebugDisplay::getInstance().setGeometryColor(hkColor::rgbFromChars(0xff, 0, 0, 0xff), (hkUlong)event.m_collidable, 0);
 }
 
 void physics::TPhantomOverlapListener::collidableRemovedCallback(const hkpCollidableRemovedEvent& event) // FUNCTION: SHH 0x10f948d0
@@ -69,7 +69,7 @@ void physics::TPhantomOverlapListener::collidableRemovedCallback(const hkpCollid
 	}
 
 	pPhantom->SetPassive();
-	hkDebugDisplay::getInstance().setGeometryColor(hkColor::rgbFromChars(0xff, 0xff, 0xff, 0xff), (unsigned long)event.m_collidable);
+	hkDebugDisplay::getInstance().setGeometryColor(hkColor::rgbFromChars(0xff, 0xff, 0xff, 0xff), (hkUlong)event.m_collidable, 0);
 }
 
 

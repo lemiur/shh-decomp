@@ -560,7 +560,7 @@ void physics::TWorld::Init(const TString& map) // FUNCTION: SHH 0x10fa2c40
 
 				TRigidBody* rbToAdd = new TRigidBody(0, props, m_sectorShapes[i]->m_moppShape);
 				m_bsp.Add(rbToAdd);
-				hkDebugDisplay::getInstance().setGeometryColor(hkColor::rgbFromChars(0x80, 0xff, 0x80, 0xff), (unsigned long)rbToAdd->GetRigidBody()->getCollidableRw());
+				hkDebugDisplay::getInstance().setGeometryColor(hkColor::rgbFromChars(0x80, 0xff, 0x80, 0xff), (hkUlong)rbToAdd->GetRigidBody()->getCollidableRw(), 0);
 				m_world->addEntity(rbToAdd->GetRigidBody(), HK_ENTITY_ACTIVATION_DO_ACTIVATE);
 			}
 		}

@@ -252,7 +252,7 @@ void physics::TRagdoll::SetupRagdoll() // FUNCTION: SHH 0x10f97c50
 	{
 		hkpRigidBody* pRigidBody = m_RagdollInstance->m_rigidBodies[i];
 		pRigidBody->setMotionType(hkpMotion::MOTION_STABILIZED_BOX_INERTIA, HK_ENTITY_ACTIVATION_DO_ACTIVATE, HK_UPDATE_FILTER_ON_ENTITY_FULL_CHECK);
-		hkDebugDisplay::getInstance().setGeometryColor(hkColor::rgbFromChars(0xff, 0x15, 0x15, 0xff), (unsigned long)m_RagdollInstance->m_rigidBodies[i]->getCollidable());
+		hkDebugDisplay::getInstance().setGeometryColor(hkColor::rgbFromChars(0xff, 0x15, 0x15, 0xff), (hkUlong)m_RagdollInstance->m_rigidBodies[i]->getCollidable(), 0);
 	}
 
 	hkLocalArray<hkpPositionConstraintMotor*> allMotors(m_RagdollInstance->m_skeleton->m_numBones);
@@ -412,7 +412,7 @@ void physics::TRagdoll::Tick(float elapsed, const TMatrix4& modelToWorld) // FUN
 	for (int b = 0; b < m_RagdollInstance->getNumBones(); ++b)
 	{
 		hkpRigidBody* rb = m_RagdollInstance->getRigidBodyOfBone(b);
-		hkDebugDisplay::getInstance().setGeometryColor(hkColor::rgbFromChars(0xff, 0x15, 0x15, 0xff), (unsigned long)rb->getCollidable());
+		hkDebugDisplay::getInstance().setGeometryColor(hkColor::rgbFromChars(0xff, 0x15, 0x15, 0xff), (hkUlong)rb->getCollidable(), 0);
 	}
 
 

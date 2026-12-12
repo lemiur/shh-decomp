@@ -162,7 +162,7 @@ struct TEntityActivationListener : public hkpEntityActivationListener
 		{
 			rb->GetOwner()->Event_DeactivatedByPhysics();
 			rb->UpdateLists();
-			hkDebugDisplay::getInstance().setGeometryColor(hkColor::rgbFromChars(0x55, 0xff, 0x55, 0xff), (unsigned long)pEntity->getCollidableRw());
+			hkDebugDisplay::getInstance().setGeometryColor(hkColor::rgbFromChars(0x55, 0xff, 0x55, 0xff), (hkUlong)pEntity->getCollidableRw(), 0);
 		}
 	}
 
@@ -179,7 +179,7 @@ struct TEntityActivationListener : public hkpEntityActivationListener
 		{
 			rb->GetOwner()->Event_ActivatedByPhysics();
 			rb->UpdateLists();
-			hkDebugDisplay::getInstance().setGeometryColor(hkColor::rgbFromChars(0xff, 0x55, 0x55, 0xff), (unsigned long)pEntity->getCollidableRw());
+			hkDebugDisplay::getInstance().setGeometryColor(hkColor::rgbFromChars(0xff, 0x55, 0x55, 0xff), (hkUlong)pEntity->getCollidableRw(), 0);
 		}
 	}
 };
@@ -352,7 +352,7 @@ void physics::TRigidBody::AddToWorld() // FUNCTION: SHH 0x10f9bba0
 void physics::TRigidBody::RemoveFromWorld() // FUNCTION: SHH 0x10f9bbd0
 {
 	physics::RemoveFromWorld(m_rigidBody);
-	hkDebugDisplay::getInstance().setGeometryColor(hkColor::rgbFromChars(0x55, 0xff, 0x55, 0xff), (unsigned long)m_rigidBody->getCollidableRw());
+	hkDebugDisplay::getInstance().setGeometryColor(hkColor::rgbFromChars(0x55, 0xff, 0x55, 0xff), (hkUlong)m_rigidBody->getCollidableRw(), 0);
 
 }
 
