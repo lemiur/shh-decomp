@@ -99,7 +99,7 @@ void TGameManager::InitDefaultModules() // FUNCTION: SHH 0x10f691b0
 }
 
 
-void TGameManager::Init(int argc, const char** argv) // STUB: SHH 0x10f69500 // all 2152 bytes equal but frame offsets: ours reserves 8 unnamed bytes between exeDir and executablePath, retail in the temp area above -0x2b8 (TErrorString -0x234 vs -0x22c); names do not move it
+void TGameManager::Init(int argc, const char** argv) // FUNCTION: SHH 0x10f69500
 {
 	typedef bool Bool;
 
@@ -149,7 +149,7 @@ void TGameManager::Init(int argc, const char** argv) // STUB: SHH 0x10f69500 // 
 	Mem_PopCategory("Console");
 	IStandard->base.pIF->pStaticParams->sessionName.ReplaceCharacter('_', ' ');
 
-	char executablePath[260];
+	char executablePath[256];
 	strcpy(executablePath, __argv[0]);
 	TString exeDir = executablePath;
 	exeDir.Path_GetPath();
@@ -157,7 +157,7 @@ void TGameManager::Init(int argc, const char** argv) // STUB: SHH 0x10f69500 // 
 	if (IStandard->base.pIF->pStaticParams->rootDir.Length())
 	{
 		char root[256];
-		_fullpath(root, *IStandard->base.pIF->pStaticParams->rootDir, sizeof(root));
+		_fullpath(root, IStandard->base.pIF->pStaticParams->rootDir.GetBufPtr(), sizeof(root));
 		StrCat(root, "\\");
 		TFileName::InitRoot(root, true);
 		StdFile::SetRoot(root);
@@ -419,11 +419,11 @@ bool TGameManager::CloseThreads() // FUNCTION: SHH 0x10f6a120
 	StdFile::ShutdownAsyncDiscAccessThread();
 	return true;
 }
-TDynamicParams::TDynamicParams() // FUNCTION: SHH 0x10f6a570
+inline TDynamicParams::TDynamicParams() // FUNCTION: SHH 0x10f6a570
 {
 	Defaults();
 }
-TStaticParams::TStaticParams() // FUNCTION: SHH 0x10f6a620
+inline TStaticParams::TStaticParams() // FUNCTION: SHH 0x10f6a620
 	: pMathLib(0), pDataShare(0)
 {
 	pVersion_Name = 0;
