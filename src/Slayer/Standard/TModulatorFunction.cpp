@@ -23,7 +23,7 @@ TModulatorFunction::~TModulatorFunction() // FUNCTION: SHH 0x10cad2d0
 
 }
 
-void TModulatorFunction::GetValueList(int count, float* list) // STUB: SHH 0x10cad2e0 // The unrolled program and collision list copies still schedule differently. Only the unrolled m_fProgramList copy differs (retail keeps the source row in ebp); i++, *(p + i), this->, braces, unsigned and != loop spellings and the permuter leave it.
+void TModulatorFunction::GetValueList(int count, float* list) // FUNCTION: SHH 0x10cad2e0 // MATCH-PENDING: R17, the parenthesised sqrtf results (MF_ROOTSQ, MF_ROOTCUBE) only steer /O2 register allocation in the unrolled m_fProgramList copy (either one alone gives retail; no local effect, no X360 evidence)
 {
 	switch (m_Function)
 	{
@@ -74,13 +74,13 @@ void TModulatorFunction::GetValueList(int count, float* list) // STUB: SHH 0x10c
 
 
 	case MF_ROOTSQ:
-		for (int i = 0; i < count; ++i) list[i] = sqrtf(list[i]);
+		for (int i = 0; i < count; ++i) list[i] = (sqrtf(list[i]));
 		break;
 
 
 
 	case MF_ROOTCUBE:
-		for (int i = 0; i < count; ++i) list[i] = sqrtf(sqrtf(list[i]));
+		for (int i = 0; i < count; ++i) list[i] = (sqrtf(sqrtf(list[i])));
 		break;
 
 
