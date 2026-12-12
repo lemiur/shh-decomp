@@ -58,7 +58,7 @@ void TSplineHermite::PrepareHermite(float fTime) // FUNCTION: SHH 0x100f8080
 	m_fHC4 = fTimeCubed - fTimeSquared;
 }
 
-TVector TSplineHermite::Interpolate(int nStartKnot) // STUB: SHH 0x100f8250 // 2216/2199. Else-if, a k0 reference and an explicit k1 guard leave +60. Direct At gives 2234. Check why the two-knot result uses ebx instead of reloading the output pointer.
+TVector TSplineHermite::Interpolate(int nStartKnot) // STUB: SHH 0x100f8250 // 2216/2199. Accessors leave +60, switch gives 2217 and early empty return 2210. Check the shared empty/last return at +88B and k0/next slots.
 {
 	TVector ret;
 	int nKnots = m_vKnotList.Length();

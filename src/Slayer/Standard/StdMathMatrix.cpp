@@ -228,7 +228,7 @@ void Matrix3InverseAffineScale(TMatrix3* pDst, const TMatrix3* pSrc) // FUNCTION
 }
 
 
-void Matrix4InverseAffineScale(TMatrix4* pDst, const TMatrix4* pSrc) // STUB: SHH 0x10081600 // 935/935. InsertScale and GetTranslation keep the +20a swap. GetX/Y/Z shift it to +258. Check the inlined row multiply between the rx and ry stores.
+void Matrix4InverseAffineScale(TMatrix4* pDst, const TMatrix4* pSrc) // STUB: SHH 0x10081600 // 935/935. Indexed scales move the +20A swap to +258 and mixing getters leaves at least three differences. Check scaleRcp construction before the row loop.
 {
 	TVector r1(pSrc->rx.x, pSrc->ry.x, pSrc->rz.x);
 	TVector r2(pSrc->rx.y, pSrc->ry.y, pSrc->rz.y);
@@ -289,7 +289,7 @@ bool Matrix4Interpolate(TMatrix4& dst, const TMatrix4& from, const TMatrix4& to,
 
 
 
-bool Matrix4InterpolateScaled(TMatrix4& dst, const TMatrix4& _from, const TMatrix4& _to, float t) // STUB: SHH 0x10081e80 // 2638/2638. InsertScale leaves 56 differing bytes vs 33, explicit Matrix3 extraction changes +580. Trace scale.x across the first store at +84a.
+bool Matrix4InterpolateScaled(TMatrix4& dst, const TMatrix4& _from, const TMatrix4& _to, float t) // STUB: SHH 0x10081e80 // 2638/2638. Indexed scales move the first difference to +94, assigning scale separately leaves 50 vs 33. Trace rx/rz scale loads at +84A/+8EB.
 {
 	TMatrix4 to(_to);
 	TMatrix4 from(_from);
@@ -319,7 +319,7 @@ bool Matrix4InterpolateScaled(TMatrix4& dst, const TMatrix4& _from, const TMatri
 
 
 
-void Matrix4LookAt(TMatrix4& mOut, const TVector& vEyeLoc, const TVector& vAtLoc, const TVector& vUp) // STUB: SHH 0x10082b70 // Cross, separate declarations and a shared exit keep frame 30 vs 40. Our up assignment copies esp+20 to itself, retail copies +30 to +20. Trace operator% return lifetime.
+void Matrix4LookAt(TMatrix4& mOut, const TVector& vEyeLoc, const TVector& vAtLoc, const TVector& vUp) // FUNCTION: SHH 0x10082b70
 {
 	TVector dir, right, up;
 	dir = vAtLoc - vEyeLoc;
@@ -332,9 +332,9 @@ void Matrix4LookAt(TMatrix4& mOut, const TVector& vEyeLoc, const TVector& vAtLoc
 	}
 	right = vUp % dir;
 
-	right.Normalize();
+	up = Cross(dir, right);
 
-	up = dir % right;
+	right.Normalize();
 	up.Normalize();
 
 	mOut.Set(right, up, dir, vEyeLoc);

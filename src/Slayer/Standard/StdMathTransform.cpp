@@ -255,7 +255,7 @@ void TTransform::ApplyRotateParallelToPlane(const TVector& vOrig, const TVector&
 
 
 
-void TTransform::ApplyRotateNormal(const TVector& vOrig, const TVector& vNew) // STUB: SHH 0x10c90000 // 836/836. Component getters and indexing leave eight byte differences. Using % for both crosses gives ten. Trace the second Cross through the +2ae multiply.
+void TTransform::ApplyRotateNormal(const TVector& vOrig, const TVector& vNew) // STUB: SHH 0x10c90000 // 836/836. Mixed Cross and % still swap xmm2/xmm3 at +120. Trace the fallback vector constructor feeding the second Cross (X360 _d 263).
 {
 	if (!vOrig.Compare(vNew, 0.00005f))
 	{
@@ -573,13 +573,13 @@ TRotation& TRotation::operator*=(const TRotation& other) // FUNCTION: SHH 0x10c8
 }
 
 
-TRotation& TRotation::operator+=(const TRotation& other) // STUB: SHH 0x10c8f120 // 743/743. Free Normal adds differences at entry, Set gives 739 and in-place Normalize gives 803. Check the z multiply at +271 against the Normal return copy.
+TRotation& TRotation::operator+=(const TRotation& other) // STUB: SHH 0x10c8f120 // 743/743. X360 _d in-place scaling retains the +271 z swap. Check the copy from vResult.Normal() through the axis assignment (line 584).
 {
 	TVector vThis = axis.Normal();
-	vThis = vThis * (angle * DEGREES_TO_RADIANS);
+	vThis *= angle * DEGREES_TO_RADIANS;
 
 	TVector vOther = other.axis.Normal();
-	vOther = vOther * (other.angle * DEGREES_TO_RADIANS);
+	vOther *= other.angle * DEGREES_TO_RADIANS;
 
 	TVector vResult = vOther + vThis;
 	axis = vResult.Normal();
