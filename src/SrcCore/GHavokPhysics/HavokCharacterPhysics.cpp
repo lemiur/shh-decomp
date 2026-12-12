@@ -660,7 +660,7 @@ bool physics::TBoundShapeManager::GroupIDExists(unsigned int groupID) // FUNCTIO
 
 }
 
-void physics::TBoundShapeManager::CalculateGroupBound(unsigned int groupID, TBoundBox& bbox) const // STUB: SHH 0x10f704c0 // Retail inlines ToSlayerVector through assignment, mul4 and CastVector calls.
+void physics::TBoundShapeManager::CalculateGroupBound(unsigned int groupID, TBoundBox& bbox) const // STUB: SHH 0x10f704c0 // Retail expands both ToSlayerVector sites with their hkVector4::operator=, mul4 and CastVector declined; ours declines both. The nested operator= decline needs about 12 more IL units in operator=, 4 more first-level sites after the conversions, or much more IL charged before them (the declined TBoundTransform getters +24 statements each); no evidenced form found.
 {
 	ASSERT(m_pListShape);
 	bbox.Reset();

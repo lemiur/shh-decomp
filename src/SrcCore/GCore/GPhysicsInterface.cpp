@@ -311,37 +311,37 @@ bool physics::sim::GetCharacterProxyVelocity(IObject* pObject, TVector& vVelocit
 }
 
 
-bool physics::helpers::GetObjectAABB(TBoundBox& bound, const IObject* pObj) // STUB: SHH 0x10223a40 // Retail expands only the minimum-corner conversion, with calls to hkVector4 assignment, mul4, and CastVector.
+bool physics::helpers::GetObjectAABB(TBoundBox& bound, const IObject* pObj) // STUB: SHH 0x10223a40 // Retail expands only the minimum-corner ToSlayerVector (its hkVector4::operator=, mul4 and CastVector declined); ours declines both, and an operator= 11-12 IL units costlier expands both.
 {
 	ASSERT(pObj);
 	ASSERT(pObj->m_physicsRep);
-	bool bResult = false;
+	bool bValidBound = false;
+
+
 	bound.Reset();
-	hkTransform identity;
-	identity.setIdentity();
-	TArray<TRigidBody*>& rigidBodies = pObj->m_physicsRep->GetRigidBodies();
-	for (unsigned int i = 0; i < (unsigned int)rigidBodies.Length(); ++i)
+
+
+	hkTransform identityMtx;
+
+	identityMtx.setIdentity();
+	TArray<physics::TRigidBody*>& dRigidBodies = pObj->m_physicsRep->GetRigidBodies();
+	for (unsigned int iBody = 0; iBody < (unsigned int)dRigidBodies.Length(); ++iBody)
 	{
-		TRigidBody* pBody = rigidBodies.At(i);
-		hkpRigidBody* pHkBody = pBody->GetRigidBody();
-		hkTransform worldMtx(pHkBody->getTransform());
-		const hkpShape* pShape = pBody->GetShape();
+		physics::TRigidBody* pBody = dRigidBodies.At(iBody);
+
+		hkTransform worldMtx(pBody->GetRigidBody()->getTransform());
 		hkAabb AABB;
-		pShape->getAabb(worldMtx, 0.0f, AABB);
+		pBody->GetShape()->getAabb(worldMtx, 0.0f, AABB);
+
 		bound.AddPoint(physics::ToSlayerVector(AABB.m_min));
 		bound.AddPoint(physics::ToSlayerVector(AABB.m_max));
-		bResult = true;
+
+		bValidBound = true;
 	}
-	return bResult;
+
+
+	return bValidBound;
 }
-
-
-
-
-
-
-
-
 
 
 bool physics::helpers::GetCharacterAABB(TBoundBox& bound, const ICharacter* pCharacter) // FUNCTION: SHH 0x10223cf0
