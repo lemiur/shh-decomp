@@ -131,117 +131,117 @@ char* FToA(float f, char* result, int precision) // FUNCTION: SHH 0x1009a660
 	return pStart;
 }
 #define ATOF_BUFFER_SIZE 64
-float AToF(const char* data) // STUB: SHH 0x1009b2a0 // 17 bytes short; the sign and scan-start selection and the digit loop are not in retail's shape yet
+float AToF(const char* data) // FUNCTION: SHH 0x1009b2a0
 {
+	char* buffer;
+	float result;
+	float signAdjust;
 	char tempString[ATOF_BUFFER_SIZE];
-	int exponent;
-	char* pScan; int i;
-
 	ASSERTMSG(StrLen(data)<=ATOF_BUFFER_SIZE, "AToF(), Input Data is bigger then interal buffer");
 	StrCpy(tempString, data);
 
 
-	float sign;
+
 	if (*data == '-')
-	{ sign = -1.0f; pScan = tempString + 1; }
+	{
+		signAdjust = -1.0f;
+		buffer = tempString + 1;
+	}
+	else if (*data == '+')
+	{
+		signAdjust = 1.0f;
+		buffer = tempString + 1;
+	}
 	else
-	{ sign = 1.0f; pScan = (*data == '+') ? tempString + 1 : tempString; }
-
-
-	char* pExp = pScan;
-
-	while (*pExp && *pExp != 'e' && *pExp != 'E')
-		pExp++;
-
-
-
-
-	exponent = 0;
-
-
-
-
-	if (*pExp)
 	{
-		float expSign = 1.0f;
+		signAdjust = 1.0f;
+		buffer = tempString;
+	}
 
-		for (i = 1; pExp[i]; i++)
+
+	char* exponentIdx = 0;
+	for (exponentIdx = buffer; *exponentIdx; exponentIdx++)
+	{
+		if (*exponentIdx == 'e' || *exponentIdx == 'E')
+			break;
+	}
+
+	int exponent = 0;
+	if (*exponentIdx)
+	{
+
+		float exponentSign = 1.0f;
+		char* currChar = exponentIdx + 1;
+		for (int idx = 0; *currChar; idx++, currChar++)
 		{
-
-			if (pExp[i] == '-')
-				expSign = -1.0f;
-
-			// A '0' digit is skipped: "e10" reads as an exponent of 1.
-			else if (pExp[i] > '0' && pExp[i] <= '9')
-				exponent = exponent * 10 + (pExp[i] - '0');
+			if (*currChar == '-')
+				exponentSign = -1.0f;
+			else if (*currChar > '0' && *currChar <= '9')
+				exponent = exponent * 10 + exponentIdx[idx + 1] - '0';
 		}
-		float fExponent = (float)exponent;
-		fExponent *= expSign;
-		exponent = (int)fExponent;
+
+		exponent *= exponentSign;
 
 
-		*pExp = 0;
+		*exponentIdx = 0;
 	}
 
-	char* pDot = pScan; while (*pDot && *pDot != '.') pDot++;
 
-	float value = 0.0f;
-
-
-	if (*pDot == 0)
+	int idx;
+	char* decimalIdx;
+	for (decimalIdx = buffer; *decimalIdx; decimalIdx++)
 	{
-		int len = 0; while (pScan[len]) len++;
-
-
-
-		if (len + 2 >= ((sign < 0.0f) ? ATOF_BUFFER_SIZE - 1 : ATOF_BUFFER_SIZE)) return 0.0f;
-
-		pDot = pScan + len;
-		pDot[0] = '.';
-		pDot[1] = 0;
+		if (*decimalIdx == '.')
+			break;
 	}
 
-	for (i = 0; pScan[i]; i++)
+	if (*decimalIdx == 0)
 	{
+		int length = 0;
+		for (char* currChar = buffer; *currChar; currChar++)
+			length++;
 
-		if (pScan[i] != '.')
+
+		if (length + 2 < ((signAdjust < 0.0) ? ATOF_BUFFER_SIZE - 1 : ATOF_BUFFER_SIZE))
 		{
+			buffer[length] = '.';
+			buffer[length + 1] = 0;
+			decimalIdx = buffer + length;
+		}
+		else
+			return 0.0f;
+	}
 
 
+	result = 0.0f;
 
 
-
-
-
-
-			if (pScan[i] != 'f' && pScan[i] != 'F')
-
-				value = value * 10.0 + pScan[i] - 48.0;
-
-
-
-
+	for (idx = 0; buffer[idx]; idx++)
+	{
+		if (buffer[idx] != '.')
+		{
+			if (buffer[idx] != 'f' && buffer[idx] != 'F')
+				result = result * 10.0f + buffer[idx] - '0';
 			else
-
-				value = value * 10.0;
+				result = result * 10.0f;
 		}
 	}
-	int places = i - (pDot - pScan) - 1;
+
+	idx = buffer + idx - 1 - decimalIdx;
 	if (exponent < 0)
-		places -= exponent;
+		idx -= exponent;
 	else if (exponent > 0)
-		places += exponent;
-	for (; places; places--)
+		idx += exponent;
 
-		value /= 10.0;
+	if (idx)
+	{
+		while (idx--)
+			result /= 10.0f;
+	}
 
 
-	return value * sign;
+	return result * signAdjust;
 }
-
-
-
-
 
 
 
@@ -753,54 +753,54 @@ void TString::RemoveCharacter(char ch) // FUNCTION: SHH 0x1009bae0
 	}
 }
 
-void TString::ReplaceCharacter(char from, char to) // STUB: SHH 0x1009bc10 // same size; retail re-reads `from` from its stack home in both loops and copies the length to ebp after the Contains scan (register/schedule)
+void TString::ReplaceCharacter(char from, char to) // FUNCTION: SHH 0x1009bc10
 {
 	if (!Contains(from))
 		return;
 
-	int len = Length();
-	if (len < STRING_TEMP_SIZE)
+	int length = Length();
+	if (length < STRING_TEMP_SIZE)
 	{
 		char temp[STRING_TEMP_SIZE];
-
-		const char* pSrc = GetBufPtr(); char* pDst = temp;
-		for (int i = len; i >= 0; i--)
+		const char* pSrc = GetBufPtr();
+		char* pDst = temp;
+		while (length >= 0)
 		{
 			if (*pSrc == from)
 			{
-
-				*pDst = to; pSrc++; pDst++;
+				*pDst = to;
+				pSrc++;
+				pDst++;
 			}
 			else
 			{ *pDst = *pSrc; pDst++; pSrc++; }
-		}
 
+			length--;
+		}
 		SetSimple(temp);
 	}
 	else
 	{
-
-		char* pTemp = new char[len + 1];
-		const char* pSrc = GetBufPtr(); char* pDst = pTemp;
-
-		for (int i = len; i >= 0; i--)
+		char* temp = new char[Length() + 1];
+		const char* pSrc = GetBufPtr();
+		char* pDst = temp;
+		while (length >= 0)
 		{
 			if (*pSrc == from)
 			{
-
-				*pDst = to; pSrc++; pDst++;
+				*pDst = to;
+				pSrc++;
+				pDst++;
 			}
 			else
 			{ *pDst = *pSrc; pDst++; pSrc++; }
-		}
 
-		SetSimple(pTemp);
-		delete[] pTemp;
+			length--;
+		}
+		SetSimple(temp);
+		delete[] temp;
 	}
 }
-
-
-
 
 void TString::ReplaceSingleCharacter(int idx, char newChar) // FUNCTION: SHH 0x1009bd70
 {
@@ -1346,20 +1346,20 @@ void TString::Path_ReplaceExtension(const TString& newExt) // FUNCTION: SHH 0x10
 	Append(newExt);
 }
 
-int TString::FindNext(const TString& searchStr, unsigned int startPos, bool bCaseSensitive) const // STUB: SHH 0x1009d150 // 4 bytes short; retail reloads searchStr from its stack home at the loop end and keeps one register fewer (register/schedule)
+int TString::FindNext(const TString& searchStr, unsigned int startPos, bool bCaseSensitive) const // FUNCTION: SHH 0x1009d150
 {
-
+	int len = searchStr.Length();
 
 	for (int i = startPos; i <= Length() - searchStr.Length(); i++)
 	{
 		if (bCaseSensitive)
-		{ if (StrNCmp(searchStr.GetBufPtr(), GetBufPtr() + i, searchStr.Length()) == 0)
-			return i; }
-		else
-		{ if (StrNICmp(searchStr.GetBufPtr(), GetBufPtr() + i, searchStr.Length()) == 0)
-			return i; }
-	}
+			if (StrNCmp(searchStr.GetBufPtr(), GetBufPtr() + i, len) == 0)
+				return i;
 
+		if (!bCaseSensitive)
+			if (StrNICmp(searchStr.GetBufPtr(), GetBufPtr() + i, len) == 0)
+				return i;
+	}
 
 	return -1;
 }

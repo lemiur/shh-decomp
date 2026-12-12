@@ -247,11 +247,11 @@ void TProperty_ColorModel::SetString(const TString& strValue, void* const aPrope
 	Warning(WARNING_LevelDesign, TString("Unable to set property %s because it is a ColorModel", pszDesc));
 }
 
-TString TProperty_ColorModel::GetString(void* const pCurrent, short nArrayIndex) const // STUB: SHH 0x100ebe00
+TString TProperty_ColorModel::GetString(void* const pCurrent, short nArrayIndex) const // FUNCTION: SHH 0x100ebe00
 {
-	return TString("%d Colors", GetValue(pCurrent, nArrayIndex).Count());
+	const TColorModel& aColorModel = GetValue(pCurrent, nArrayIndex);
+	return TString("%d Colors", aColorModel.Count());
 }
-
 
 void TProperty_ColorModel::ConstrainItemData(void* aPropertyDataPtr, TColorModel& aColorModel) // FUNCTION: SHH 0x100ebea0
 {

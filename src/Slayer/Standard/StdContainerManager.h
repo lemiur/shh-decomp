@@ -243,7 +243,9 @@ inline typename THashInternal<T>::iterator& THashInternal<T>::iterator::operator
 	if (pHash)
 	{
 		if (pNode)
+		{
 			pNode = pNode->pNext;
+		}
 
 		if (!pNode)
 		{
@@ -251,12 +253,16 @@ inline typename THashInternal<T>::iterator& THashInternal<T>::iterator::operator
 			{
 				pNode = pHash->ppNode[nIndex];
 				if (pNode)
+				{
 					break;
+				}
 			}
 		}
 
 		if (!pNode)
+		{
 			pHash = 0;
+		}
 	}
 
 	return *this;
@@ -400,7 +406,7 @@ void THashInternal<T>::PreAllocate(unsigned int nNodes)
 }
 
 template <class T>
-void THashInternal<T>::OnMapUnload()
+inline void THashInternal<T>::OnMapUnload()
 {
 	for (unsigned int i = 0; i < divisor; ++i)
 	{
@@ -465,12 +471,6 @@ inline void THashInternal<T>::Clear()
 	}
 	nCount = 0;
 }
-
-
-
-
-
-
 
 
 
