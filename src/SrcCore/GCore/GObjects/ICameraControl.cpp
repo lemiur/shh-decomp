@@ -2137,14 +2137,14 @@ void ICameraControlManager::SetTrait(unsigned int nTrait, TCameraControlComponen
 #undef CONSTRUCT_CAMERA_TRAIT
 #undef DESTROY_CAMERA_TRAIT
 // The copy cases repeat the same assertion and typed assignment.
-#define COPY_CAMERA_TRAIT(Id, Component) case Id: ASSERT(CopyTraitDst.GetData()); *static_cast<Component*>(CopyTraitDst.GetData()) = static_cast<const Component&>(CopyTraitSrc); break;
-void ICameraControlManager::CopyTrait(const unsigned int Trait, const TCameraControlComponentBase& Src, TCameraControlComponentController& Dst) // STUB: SHH 0x10496d80 // Retail calls TCamComFirstPerson::operator= out of line in case 14; ours expands it (frame 0xa4 vs 0x9c). The other 15 cases match.
+#define COPY_CAMERA_TRAIT(Id, Component) case Id: { ASSERT(CopyTraitDst.GetData()); *static_cast<Component*>(CopyTraitDst.GetData()) = static_cast<const Component&>(CopyTraitSrc); } break;
+void ICameraControlManager::CopyTrait(const unsigned int Trait, const TCameraControlComponentBase& Src, TCameraControlComponentController& Dst) // FUNCTION: SHH 0x10496d80
 {
 	const TCameraControlComponentBase& CopyTraitSrc = Src;
 	TCameraControlComponentController& CopyTraitDst = Dst;
 
-
-	SetTrait(Trait, CopyTraitDst); switch (Trait) { default: break;
+	// R36: the original has a lone break before the first case (X360 _d line 2148 holds its one branch).
+	SetTrait(Trait, CopyTraitDst); switch (Trait) { break;
 
 		COPY_CAMERA_TRAIT(1, TCamComPrimaryFocusList)
 		COPY_CAMERA_TRAIT(2, TCamComPositioning)
