@@ -11,13 +11,13 @@ namespace
 }
 #include "RndClothMesh.h"
 #include <new>
-TRndMeshStatic::TRndMeshStatic() // STUB: SHH 0x110495a0 // The existing static-renderable constructor access decorates differently from retail, with a separate exception frame difference.
+TRndMeshStatic::TRndMeshStatic() // STUB: SHH 0x110495a0 // X360 _d lines 15-19; every instruction matches, frame 0x2c vs retail 0x30: retail reserves 4 more bytes for the declined TRndStaticRenderable or TRndConvexHull constructor (the same 4 bytes TRndMeshDynamic lacks with SetRenderableType).
 {
-	m_type = RND_RENDERABLE_MESH;
+	SetRenderableType(RND_RENDERABLE_MESH);
+
 	m_pRootSector = 0;
 }
 #include "RndModel.h"
-
 
 
 TRndMeshStatic::~TRndMeshStatic() // FUNCTION: SHH 0x11049630
@@ -59,7 +59,7 @@ bool TRndMesh::IsMeshValidForCamera(TRndCameraBase* pCamera) const // FUNCTION: 
 }
 
 
-TRndMeshDynamic::TRndMeshDynamic() // STUB: SHH 0x11049810 // The dynamic renderable base-construction exception frame still differs.
+TRndMeshDynamic::TRndMeshDynamic() // STUB: SHH 0x11049810 // Every instruction matches; frame 0x40 vs retail 0x3c with this store, 0x38 with SetRenderableType as in TRndMeshStatic: the declined TRndDynamicRenderable constructor reservation (see 0x10fe9180, 12 bytes short) differs.
 {
 	m_type = RND_RENDERABLE_MESH;
 }
