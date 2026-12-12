@@ -23,7 +23,7 @@ TModulatorFunction::~TModulatorFunction() // FUNCTION: SHH 0x10cad2d0
 
 }
 
-void TModulatorFunction::GetValueList(int count, float* list) // FUNCTION: SHH 0x10cad2e0 // MATCH-PENDING: R17, the parenthesised sqrtf results (MF_ROOTSQ, MF_ROOTCUBE) only steer /O2 register allocation in the unrolled m_fProgramList copy (either one alone gives retail; no local effect, no X360 evidence)
+void TModulatorFunction::GetValueList(int count, float* list) // FUNCTION: SHH 0x10cad2e0
 {
 	switch (m_Function)
 	{
