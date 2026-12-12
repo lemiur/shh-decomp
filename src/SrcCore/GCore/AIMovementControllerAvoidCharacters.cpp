@@ -92,7 +92,7 @@ unsigned int TAIMovementControllerAvoidCharacters::Evaluate(bool bControllersByp
 
 
 
-unsigned int TAIMovementControllerAvoidCharacters::TestForCharacterAvoidance(bool bControllersBypassed) // STUB: SHH 0x1069bad0 // all code equal but line 307: retail expands that Normal(), ours calls it (/Ob1 decision; Normal as TVector v(*this) and a non-inline TPlane::ProjectVector change nothing) // /Ob1 probe: frame already equal to retail (slot order or code differs)
+unsigned int TAIMovementControllerAvoidCharacters::TestForCharacterAvoidance(bool bControllersBypassed) // STUB: SHH 0x1069bad0 // all code equal but line 307: retail expands that Normal(), ours calls it (/Ob1 decision). Line 212 is MMax (X360 _d dead b pair, result straight into fMyRadius). Permuter: `TVector vFinalPos; vFinalPos = vDest;` (one copy-ctor site fewer) plus a parenthesised `(pCharacter->GetPrimaryBoundRadius())` argument on line 292 expands 307 as retail, but line 239 then copies as a struct where retail and X360 _d copy three floats
 {
 	ICharacter* pCharacter = NULL;
 
@@ -209,7 +209,7 @@ unsigned int TAIMovementControllerAvoidCharacters::TestForCharacterAvoidance(boo
 
 		TCollision coll;
 		float fMyHeight = m_pAI->m_pCharacter->GetPrimaryBoundHeight();
-		float fMyRadius = MathMax(m_pAI->m_pCharacter->GetPrimaryBoundRadius(), m_pAI->m_pCharacter->GetCombatBoundRadius());
+		float fMyRadius = MMax(m_pAI->m_pCharacter->GetPrimaryBoundRadius(), m_pAI->m_pCharacter->GetCombatBoundRadius());
 
 
 
