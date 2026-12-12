@@ -277,7 +277,7 @@ void TFXStripInstance::UpdateStrip(float elapsed) // FUNCTION: SHH 0x1100b630
 
 
 
-void TFXStripInstance::PushNewSegment(const TFXStripSegment& seg) // STUB: SHH 0x1100b950 // Retail calls Push after reserving its inline frame, while this caller expands it.
+void TFXStripInstance::PushNewSegment(const TFXStripSegment& seg) // STUB: SHH 0x1100b950 // Retail declines Push (its trial reserves 0x6c); ours expands it. Two neutral IL units in TCircularArray::Begin() or End() (four in iterator != or *) make this match with no loss in the three TCircularArray units, but the out-of-line Push 0x1100e330 keeps its 24 extra bytes; no X360-evidenced form found (the X360 bodies equal ours).
 {
 	m_segList.Push(seg);
 	++m_totalSegsCreated;
@@ -460,7 +460,7 @@ void TFXStripInstance::RecordSegment(const TFXStripSegment& curSeg, const TFXStr
 
 
 
-void TFXStripInstance::RenderStrip(const TVector& cameraPos) // STUB: SHH 0x1100bb60 // Retail reads the last segment through an inline TCircularArray::Last() (iterator(this, _PrevIndex(m_tail))) that StdList.h lacks and copies the direction with Normal(); with both, only the out-of-line GetNext differs.
+void TFXStripInstance::RenderStrip(const TVector& cameraPos) // STUB: SHH 0x1100bb60 // With TCircularArray::First/Last (X360 stdlist.h:1071-1072, Last = iterator(this, _PrevIndex(m_tail))), `m_segList.Last()->m_tip`, `buildData.m_dirtyDir = dirtyPath.Normal();` and the X360 locals (int rndFlags = 6, curIter, nextIter, dirtyPath) frame and code match up to curIter.GetNext(): the expanded Normal() makes that site expand while retail calls it, and the out-of-line GetNext 0x1100e100 goes MISSING. IL probes in Last, GetNext and the caller do not flip it.
 {
 	if (m_segList.GetSize() < 2)
 		return;
@@ -565,7 +565,7 @@ void TFXStripInstance::RenderStripDebug() // FUNCTION: SHH 0x1100c240
 // FUNCTION: SHH 0x1100e100 ?GetNext@iterator@?$TCircularArray@UTFXStripSegment@@@@QBE?AU12@XZ
 // FUNCTION: SHH 0x1100e170 ?GetInterpolant@?$TFXStripInterpolator@UTRGBA@@@@QBEMXZ
 // FUNCTION: SHH 0x1100e220 ??0?$TCircularArray@UTFXStripSegment@@@@QAE@I@Z
-// STUB: SHH 0x1100e330 ?Push@?$TCircularArray@UTFXStripSegment@@@@QAE_NABUTFXStripSegment@@@Z // The nested expansion and segment copy reserve 24 extra bytes.
+// STUB: SHH 0x1100e330 ?Push@?$TCircularArray@UTFXStripSegment@@@@QAE_NABUTFXStripSegment@@@Z // The declined Expand trial reserves 116 bytes, retail 92; ours tries every nested site in it (ctor, Begin, End, !=, *, ++, Copy, dtor). X360 Push/Expand/Copy/ctor bodies (stdlist.h:1092-1168, names _size/_data/newSize/newArray/i/copy) equal ours.
 // FUNCTION: SHH 0x1100e420 ?At@?$TArray@U?$TResource@UTRndTexture@@@@@@QBEABU?$TResource@UTRndTexture@@@@H@Z
 // FUNCTION: SHH 0x1100e510 ?Expand@?$TCircularArray@UTFXStripSegment@@@@QAEXH@Z // Recover circular array capacity rounding and wrapped data migration.
 // FUNCTION: SHH 0x1100e6a0 ??1?$TCircularArray@UTFXStripSegment@@@@QAE@XZ

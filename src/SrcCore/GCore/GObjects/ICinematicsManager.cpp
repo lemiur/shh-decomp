@@ -615,6 +615,6 @@ template int TArraySorted<TCinematicInfo, IObject*>::SearchItem(IObject* const&)
 
 
 
-// STUB: SHH 0x1075bb40 ?Remove@?$TArray@UTCineEventInfo@@@@QAE_NHH@Z // Body belongs at stddynarray.hpp:659-672, but any added template there perturbs the claimed /O2 MXML::ReadNodes.
+// STUB: SHH 0x1075bb40 ?Remove@?$TArray@UTCineEventInfo@@@@QAE_NHH@Z // The X360 body (stddynarray.hpp:659-672: i, count, first, last; `if (i + count > nItem) count = nItem - i;`) matches, but any function definition added to the /O2 MXML include tree reorders two loads in MXML::ReadNodes 0x10cb7dd0 (99.6%); parameter names, include order and dropping the Shrink/Capacity bodies do not compensate.
 // FUNCTION: SHH 0x1075c980 ??$UninitializedCopy@PAUTCineEventInfo@@PAU1@@opt@@YAXPAUTCineEventInfo@@00@Z
 // FUNCTION: SHH 0x1075cb50 ??$MoveOpt@PAUTCineEventInfo@@PAU1@@detail@opt@@YAXPAUTCineEventInfo@@00U?$IsPODTag@$0A@@01@@Z

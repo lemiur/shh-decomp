@@ -47,7 +47,7 @@ struct TMap
 		{
 			if (pList[i] == key)
 			{
-				return m_dData.At(i);
+				return m_dData[i];
 			}
 		}
 

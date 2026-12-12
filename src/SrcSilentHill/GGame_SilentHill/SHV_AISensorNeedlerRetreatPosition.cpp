@@ -163,7 +163,7 @@ bool TAISensorNeedlerRetreatPosition::UpdateSensor() // STUB: SHH 0x10dfc760 // 
 
 
 
-void TAISensorNeedlerRetreatPosition::NotifyDatabaseRefreshed() // STUB: SHH 0x10dfd260 // -4 bytes in retail (sub esp 0x48 vs 0x44): body as X360 _d; ours reserves 4 more bytes for the declined GetCustomField site (AIXML.h); the X360 const-reference form changes nothing
+void TAISensorNeedlerRetreatPosition::NotifyDatabaseRefreshed() // FUNCTION: SHH 0x10dfd260
 {
 	Parent::NotifyDatabaseRefreshed();
 
