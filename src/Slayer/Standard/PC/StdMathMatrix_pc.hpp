@@ -78,10 +78,10 @@ inline void TMatrix3::ExtractScale(TVector* pDst)
 
 inline void TMatrix4::ExtractScale(TVector* pDst)
 {
-	pDst->x = rx.Normalize();
-	pDst->y = ry.Normalize();
-	pDst->z = rz.Normalize();
+	Get_Matrix3()->ExtractScale(pDst);
 }
+
+
 
 
 

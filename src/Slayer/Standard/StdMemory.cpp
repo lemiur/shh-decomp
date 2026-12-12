@@ -202,68 +202,68 @@ void ThreadNotifyCallback(const TThreadInfo& info, eThreadManagerNotifyType type
 
 
 
-
-
-
-
-
-static TThreadMemCategoryStat* GetThreadMemCategoryStatsPtr() // STUB: SHH 0x100fd170 static GetThreadMemCategoryStatsPtr // Still resolving the fallback slot initialization and move-to-front order.
+static TThreadMemCategoryStat* GetThreadMemCategoryStatsPtr() // FUNCTION: SHH 0x100fd170 static GetThreadMemCategoryStatsPtr
 {
-	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_MEMORYMANAGER));
-	int nDepth = 0;
-	int threadId = Threading_GetCurrentThreadId();
-	TThreadMemCategoryStat* pThread = s_MemCategoryStats.pThreadMemStatList;
+	TCriticalSectionLocker __aStdCriticalSectionLocker__(TCriticalSection::StdCriticalSection(STD_CRITSEC_MEMORYMANAGER));
+	unsigned int ThreadId = Threading_GetCurrentThreadId();
 
-	TThreadMemCategoryStat* pPrevious;
-	if (pThread && pThread->ThreadId == threadId)
-		goto done;
 
-	pPrevious = 0;
-	while (pThread)
+	TThreadMemCategoryStat* pScan = s_MemCategoryStats.pThreadMemStatList;
+
+	if (!pScan || pScan->ThreadId != ThreadId)
 	{
-		if (pThread->ThreadId == threadId)
-			goto found;
-		pPrevious = pThread;
-		pThread = pThread->pNext;
-		++nDepth;
+		TThreadMemCategoryStat* pPrev = 0;
+		unsigned int ThreadIndex = 0;
+
+		while (pScan)
+		{
+			if (pScan->ThreadId == ThreadId)
+			{
+
+				if (pPrev)
+				{
+					pPrev->pNext = pScan->pNext;
+					pScan->pNext = s_MemCategoryStats.pThreadMemStatList;
+				}
+				s_MemCategoryStats.pThreadMemStatList = pScan;
+
+				return pScan;
+			}
+
+			pPrev = pScan;
+			pScan = pScan->pNext;
+			++ThreadIndex;
+		}
+
+		if (s_MemCategoryStats.nThreads >= sizeof(s_MemCategoryStats.ThreadMemStats) / sizeof(s_MemCategoryStats.ThreadMemStats[0]))
+		{
+
+
+			pScan = 0;
+		}
+		else
+		{
+
+			pScan = &s_MemCategoryStats.ThreadMemStats[s_MemCategoryStats.nThreads];
+			pScan->Init(s_MemCategoryStats.dMemCategory_Buffer);
+			pScan->ThreadId = ThreadId;
+			pScan->ThreadIndex = s_MemCategoryStats.nThreads;
+			if (s_MemCategoryStats.pThreadMemStatList)
+				pScan->pNext = s_MemCategoryStats.pThreadMemStatList;
+			s_MemCategoryStats.pThreadMemStatList = pScan;
+			++s_MemCategoryStats.nThreads;
+
+
+			if (ThreadIndex == 0)
+			{
+				TThreadManager::RegisterNotifyCallback(ThreadNotifyCallback);
+			}
+		}
 	}
 
-	if ((unsigned int)s_MemCategoryStats.nThreads >= sizeof(s_MemCategoryStats.ThreadMemStats) / sizeof(s_MemCategoryStats.ThreadMemStats[0]))
-	{
-		pThread = 0;
-		goto done;
-	}
 
-	pThread = &s_MemCategoryStats.ThreadMemStats[s_MemCategoryStats.nThreads];
-	pThread->Init(s_MemCategoryStats.dMemCategory_Buffer);
-	pThread->ThreadId = threadId;
-	pThread->ThreadIndex = s_MemCategoryStats.nThreads;
-	if (s_MemCategoryStats.pThreadMemStatList)
-		pThread->pNext = s_MemCategoryStats.pThreadMemStatList;
-	++s_MemCategoryStats.nThreads;
-	s_MemCategoryStats.pThreadMemStatList = pThread;
-	if (!nDepth)
-		TThreadManager::RegisterNotifyCallback(ThreadNotifyCallback);
-	goto done;
-
-found:
-	if (pPrevious)
-	{
-		pPrevious->pNext = pThread->pNext;
-		pThread->pNext = s_MemCategoryStats.pThreadMemStatList;
-	}
-	s_MemCategoryStats.pThreadMemStatList = pThread;
-done:
-	return pThread;
-
+	return pScan;
 }
-
-
-
-
-
-
-
 
 
 
@@ -544,48 +544,48 @@ void Mem_LogCategoryStack() // FUNCTION: SHH 0x100fd920
 	s_MemCategoryStats.pMemCategoryTail->pNext = pCategory;
 	s_MemCategoryStats.pMemCategoryTail = pCategory;
 }
-static TMemoryCategory* Mem_FindAMemoryCategory(const char* pBuffer, TMemoryGroup group) // STUB: SHH 0x100fde10 static Mem_FindAMemoryCategory // Category-limit assertion and optimized static argument passing differ.
+
+
+
+static TMemoryCategory* Mem_FindAMemoryCategory(const char* pBuffer, TMemoryGroup group) // FUNCTION: SHH 0x100fde10 static Mem_FindAMemoryCategory
 {
-	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_MEMORYMANAGER));
-	TMemoryCategory* pCategory = s_MemCategoryStats.dMemCategory_Buffer;
-	do
+	TCriticalSectionLocker __aStdCriticalSectionLocker__(TCriticalSection::StdCriticalSection(STD_CRITSEC_MEMORYMANAGER));
+	TMemoryCategory* pScan = s_MemCategoryStats.dMemCategory_Buffer;
+
+	while (pScan)
 	{
-		if (group == pCategory->group && StrCmp(pCategory->pName, pBuffer) == 0)
-			return pCategory;
-		pCategory = pCategory->pNext;
-	} while (pCategory);
+		if (group == pScan->group && StrCmp(pScan->pName, pBuffer) == 0)
+			break;
 
-
-	const unsigned int categoryLimit = sizeof(s_MemCategoryStats.dMemCategory_Buffer) / sizeof(TMemoryCategory);
-	if ((unsigned int)s_MemCategoryStats.nMemCategory_Buffer >= categoryLimit)
-	{
-		Log(TErrorString("You are over the memory category limit of %d by %s", categoryLimit, pBuffer));
-		Mem_LogCategoryStack();
-
-
-
-
-		ASSERTMSG(0, TErrorString("You are over the memory category limit of %d by %s", categoryLimit, pBuffer));
-		return 0;
+		pScan = pScan->pNext;
 	}
 
-	pCategory = &s_MemCategoryStats.dMemCategory_Buffer[s_MemCategoryStats.nMemCategory_Buffer++];
-	pCategory->group = group;
-	pCategory->current = 0;
-	pCategory->countAllocs = 0;
-	pCategory->index = s_MemCategoryStats.nMemCategory_Buffer - 1;
-	pCategory->systemAlloc_count = 0;
-	pCategory->systemAlloc_bytes = 0;
-	ASSERT(StrLen(pBuffer) < 64);
+	if (!pScan)
+	{
+		if (s_MemCategoryStats.nMemCategory_Buffer >= sizeof(s_MemCategoryStats.dMemCategory_Buffer) / sizeof(s_MemCategoryStats.dMemCategory_Buffer[0]))
+		{
+			Log(TErrorString("You are over the memory category limit of %d by %s", sizeof(s_MemCategoryStats.dMemCategory_Buffer) / sizeof(s_MemCategoryStats.dMemCategory_Buffer[0]), pBuffer));
+			Mem_LogCategoryStack();
+			ASSERTMSG(0, TErrorString("You are over the memory category limit of %d by %s", sizeof(s_MemCategoryStats.dMemCategory_Buffer) / sizeof(s_MemCategoryStats.dMemCategory_Buffer[0]), pBuffer));
+			return 0;
+		}
 
-	StrCpy(pCategory->pName, pBuffer);
-	pCategory->pNext = 0;
-	s_MemCategoryStats.pMemCategoryTail->pNext = pCategory;
-	s_MemCategoryStats.pMemCategoryTail = pCategory;
-	return pCategory;
+		pScan = &s_MemCategoryStats.dMemCategory_Buffer[s_MemCategoryStats.nMemCategory_Buffer++];
+		pScan->group = group;
+		pScan->current = 0;
+		pScan->countAllocs = 0;
+		pScan->index = s_MemCategoryStats.nMemCategory_Buffer - 1;
+		pScan->systemAlloc_count = 0; pScan->systemAlloc_bytes = 0;
+		ASSERT(StrLen(pBuffer) < 64);
+		StrCpy(pScan->pName, pBuffer);
+		pScan->pNext = 0;
+
+		s_MemCategoryStats.pMemCategoryTail->pNext = pScan;
+		s_MemCategoryStats.pMemCategoryTail = pScan;
+	}
+
+	return pScan;
 }
-
-
 
 
 
@@ -1773,7 +1773,7 @@ void Mem_Free(void* pData) // FUNCTION: SHH 0x100fd390
 		free(pAllocation);
 }
 
-void* __Mem_Allocate(unsigned int size, unsigned int alignment, const char* pFileSource, int lineSource) // STUB: SHH 0x100ff3b0
+void* __Mem_Allocate(unsigned int size, unsigned int alignment, const char* pFileSource, int lineSource) // STUB: SHH 0x100ff3b0 // Two differences: retail adds padding + g_DefaultAlignment before size (X360 _d 862/865/869 adds size + padding first; the X360 order and ours compile alike), and retail keeps the second peak compare after the max (cmp eax, ecx on the max register) where ours folds it. X360 _d has only the if (879-880), so the PC max statement is a PC-only line; a MathMax form is not visible in this unit. X360 _d is the Xbox heap path (HeapMalloc, guard bands, breakpoint tests), no PC body to rebuild on.
 {
 	if (size == 0)
 		return 0;

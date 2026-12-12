@@ -52,24 +52,24 @@ inline TQuat TQuat::operator-(const TQuat& q) const
 
 void TQuat::Normalize() // FUNCTION: SHH 0x10085cf0
 {
-	float length = x * x + y * y + z * z + w * w;
-	if (length == 0.0f)
+	float l = x * x + y * y + z * z + w * w;
+	if (l == 0.0f)
 	{
+		w = 1.0f;
 		x = 0.0f;
 		y = z = 0.0f;
-		w = 1.0f;
 	}
-	else if (length != 1.0f)
+	else if (l == 1.0f)
+		return;
+	else
 	{
-		float scale = 1.0 / sqrtf(length);
-		x *= scale;
-		y *= scale;
-		z *= scale;
-		w *= scale;
+		float c = 1.0f / sqrtf(l);
+		x *= c;
+		y *= c;
+		z *= c;
+		w *= c;
 	}
 }
-
-
 
 
 
@@ -173,7 +173,7 @@ void TQuat::MakeMatrix(TMatrix4& mat) const // FUNCTION: SHH 0x10085e30
 
 
 
-void TQuat::MakeAxisAngle(TAxisAngle& axisAng) const // STUB: SHH 0x10087300 // The inlined axis normalization schedules the component multiplications differently.
+void TQuat::MakeAxisAngle(TAxisAngle& axisAng) const // STUB: SHH 0x10087300 // X360 Slayer_d body (axis, angle; X360 _d 144 expands the same normalize: l, sqrt, c = 1/l, x/y/z *= c); the inlined TVector::Normalize keeps the multiply operands in the other register order (/O2 residue, as MAxisAngFromQuat).
 {
 	TVector axis(x, y, z);
 	axis.Normalize();
@@ -1219,29 +1219,28 @@ TQuat MQuatFromAxisAng(const TAxisAngle& aa) // FUNCTION: SHH 0x10086700
 
 
 
-TAxisAngle MAxisAngFromQuat(const TQuat& q) // STUB: SHH 0x100896d0 // X360 Slayer_d body; retail keeps the 1.0f of the inlined Normalize in xmm3 for the w clamp, ours reloads it.
+TAxisAngle MAxisAngFromQuat(const TQuat& q) // STUB: SHH 0x100896d0 // X360 Slayer_d body (TQuat::Normalize in its X360 form, TVector4::Set with the angle); only the inlined Normalize's last `w *= c` multiplies into the other register (the /O2 residue of the TVector::operator*= sites).
 {
 	TQuat qn(q);
 	TAxisAngle axisAngle;
 
 	qn.Normalize();
 
-	if (qn.w < -1.0f) qn.w = -1.0f;
-	if (qn.w > 1.0f) qn.w = 1.0f;
+	if (qn.w <= -1.0f) qn.w = -1.0f;
+	if (qn.w >= 1.0f) qn.w = 1.0f;
 
 	float omega = MACos(qn.w);
 	float s = sinf(omega);
 
 	if (MAbs(s) > 1.0e-6f)
 	{
-		float invs = 1.0 / s;
-		axisAngle.SetAxis(TVector(qn.x * invs, qn.y * invs, qn.z * invs));
-		axisAngle.SetAngle(omega * 2.0);
+		float invs = 1.0f / s;
+		axisAngle.Set(qn.x * invs, qn.y * invs, qn.z * invs, omega * 2.0f);
+
 	}
 	else
 	{
-		axisAngle.SetAxis(TVector(0.0f, 0.0f, 0.0f));
-		axisAngle.SetAngle(omega * 2.0);
+		axisAngle.Set(0.0f, 0.0f, 0.0f, omega * 2.0f);
 	}
 
 	return axisAngle;

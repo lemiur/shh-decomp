@@ -433,7 +433,7 @@ inline void TStringTable_Implementation::TNameTable::Append(TTextReader& r) // F
 
 
 
-inline const char* TStringTable_Implementation::TNameTable::operator[](const TIDString& key) const // STUB: SHH 0x10ef5120 // The std::lower_bound call path reserves 32 extra bytes and shifts the later temporaries.
+inline const char* TStringTable_Implementation::TNameTable::operator[](const TIDString& key) const // STUB: SHH 0x10ef5120 // /Ob1 tree: code identical; frame 0x90 vs retail 0x74 because ours tries std::_Lower_bound inside the lower_bound trial (28-byte nested reservation) and retail does not. TEntry ctors defined out of class on X360 lines 464/465 change nothing.
 {
 	const TEntry* i = std::lower_bound(m_Index.Begin(), m_Index.End(), TEntry(key));
 	if (m_Index.End() == i)
@@ -618,60 +618,60 @@ inline bool TStringTable_Implementation::TNameTable::L_ReadString(TTextReader& r
 
 
 
-int TStringTable_Implementation::LoadLanguageTable(const char* pszFile, int tableID) // STUB: SHH 0x10ef3240 // The language/file fallback loader still differs in temporary lifetimes and control flow.
+int TStringTable_Implementation::LoadLanguageTable(const char* pszFile, int tableID) // FUNCTION: SHH 0x10ef3240
 {
 	TTimerManager::PushTimer(const_cast<char*>(__FILE__), __LINE__, "LoadStringTables");
-	TString tableName(pszFile);
-	tableName.Append(TString(IStandard->base.pIF->pLanguageString));
 
+	TString strLangFile(pszFile);
+	strLangFile.Append(IStandard->base.pIF->pLanguageString);
+	// R36: strLangFile is built and never read; the X360 build does the same.
 	Mem_PushCategory("String tables", MEMORYGROUP_PROGRAMMING);
-	TString basePath("GameInfo\\Strings\\%s", pszFile);
-	TString languagePath(basePath);
-	languagePath.Append(TString(IStandard->base.pIF->pLanguageString));
-	languagePath.Append(TString(".str"));
-	basePath.Append(TString(".str"));
 
-	int result = tableID;
-	const TStdFileHandle* file = StdFile::Open(ReadAccess, *languagePath, false);
-	if (StdFile::GetError(file))
+
+	TString english("GameInfo\\Strings\\%s", pszFile);
+	TString localized(english);
+	localized.Append(IStandard->base.pIF->pLanguageString);
+	english.Append(".str");
+	localized.Append(".str");
+
+	int returnValue = tableID;
+	const TStdFileHandle* fileHandle = StdFile::Open(ReadAccess, *localized, false);
+	if (StdFile::GetError(fileHandle))
 	{
-		file = StdFile::Open(ReadAccess, *basePath, false);
-		if (StdFile::GetError(file))
-			result = -1;
+		fileHandle = StdFile::Open(ReadAccess, *english, false);
+		if (StdFile::GetError(fileHandle))
+		{
+			returnValue = -1;
+		}
 	}
 
-	if (result != -1)
+	if (returnValue != -1)
 	{
 		if (m_LanguageTables.Length() > tableID)
 		{
-			TArchiveReadFile archive(file, false);
-			if (m_LanguageTables[tableID])
-				m_LanguageTables[tableID]->Append(archive, StdFile::Length(file), TFileName(StdFile::GetFilePath(file), LOWERCASE));
+			TArchiveReadFile a(fileHandle, false);
+			if (localization::TTextTable*& t = m_LanguageTables[tableID])
+				t->Append(a, StdFile::Length(fileHandle), StdFile::GetFilePath(fileHandle));
 			else
-				m_LanguageTables[tableID] = localization::TTextTable::Create(archive, StdFile::Length(file), TFileName(StdFile::GetFilePath(file), LOWERCASE));
+				t = localization::TTextTable::Create(a, StdFile::Length(fileHandle), StdFile::GetFilePath(fileHandle));
 		}
 		else
 		{
 			while (m_LanguageTables.Length() != tableID)
 				m_LanguageTables.Add(0);
 
-			TArchiveReadFile archive(file, false);
-			m_LanguageTables.Add(localization::TTextTable::Create(archive, StdFile::Length(file), TFileName(StdFile::GetFilePath(file), LOWERCASE)));
+			TArchiveReadFile a(fileHandle, false);
+			m_LanguageTables.Add(localization::TTextTable::Create(a, StdFile::Length(fileHandle), StdFile::GetFilePath(fileHandle)));
 		}
-		StdFile::Close(file);
+
+		StdFile::Close(fileHandle);
 	}
+
 	Mem_PopCategory("String tables");
+
 	TTimerManager::PopTimer(const_cast<char*>(__FILE__), __LINE__);
-	return result;
-}
 
-
-
-
-TStringTable_Implementation::~TStringTable_Implementation() // FUNCTION: SHH 0x10ef36e0
-{
-	for (int i = 0, end = m_NameTables.Length(); i < end; ++i)
-		delete m_NameTables[i];
+	return returnValue;
 }
 
 localization::TText TStringTable_Implementation::GetLocalText(const TIDString& key, int tableID) const // FUNCTION: SHH 0x10ef3650
@@ -682,11 +682,11 @@ localization::TText TStringTable_Implementation::GetLocalText(const TIDString& k
 
 
 
-
-
-
-
-
+TStringTable_Implementation::~TStringTable_Implementation() // FUNCTION: SHH 0x10ef36e0
+{
+	for (int i = 0, end = m_NameTables.Length(); i < end; ++i)
+		delete m_NameTables[i];
+}
 
 int TStringTable_Implementation::LoadNameTable(const char* pszFile, int tableID) // FUNCTION: SHH 0x10ef37e0
 {
