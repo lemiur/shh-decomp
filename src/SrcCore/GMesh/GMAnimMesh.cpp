@@ -243,7 +243,7 @@ void TAnimSlot::SetFullBoneGroup(TGMAnimMesh* pMesh, TArray<TAnimSlot>& dSlots) 
 }
 
 
-void TAnimSlot::SetOrUpdateFullBoneGroup(TGMAnimMesh* pMesh, TArray<TAnimSlot>& dSlots) // STUB: SHH 0x10beddb0 every instruction equal with the parenthesized m_stateTweenWeight; retail packs the operator[] result temps of the playstate loop at 4-byte steps where ours uses 8 (frame 0x934 vs 0x940); GetFadeOutBuffer() (X360 PDB) at any three of the four line 314-315 sites gives 0x934 (all four 0x930, a tuned count), leaving the playstate operator[] temps 4 bytes low and the MathMin/MathMax temps swapped // /Ob1 probe: frame 0x940 vs retail 0x934; no single budget step gives it (first-site charge 1-64: 940,940,940,93c,93c,938,930; caller IL 1-64: 940,940,940,944,948,948,950; extra later site: 93c,93c,93c,93c,93c,93c,93c)
+void TAnimSlot::SetOrUpdateFullBoneGroup(TGMAnimMesh* pMesh, TArray<TAnimSlot>& dSlots) // STUB: SHH 0x10beddb0 X360 _d names and lines (unbraced weight loops, totalSecondaryNonAdditiveWeight) adopted, byte-neutral; 0.0f/1.0f or MClamp do not move it. Every instruction equal with the parenthesized m_stateTweenWeight; retail packs the operator[] result temps of the playstate loop at 4-byte steps where ours uses 8 (frame 0x934 vs 0x940); GetFadeOutBuffer() (X360 PDB) at any three of the four line 314-315 sites gives 0x934 (all four 0x930, a tuned count), leaving the playstate operator[] temps 4 bytes low and the MathMin/MathMax temps swapped // /Ob1 probe: frame 0x940 vs retail 0x934; no single budget step gives it (first-site charge 1-64: 940,940,940,93c,93c,938,930; caller IL 1-64: 940,940,940,944,948,948,950; extra later site: 93c,93c,93c,93c,93c,93c,93c)
 {
 	if (m_boneGroupId == -2)
 	{
@@ -292,28 +292,28 @@ void TAnimSlot::SetOrUpdateFullBoneGroup(TGMAnimMesh* pMesh, TArray<TAnimSlot>& 
 		boneWeights[i] = 1.0f;
 	if (containsSecondary)
 	{
-		for (int s = 1; s < dSlots.Length(); ++s)
+		for (int i = 1; i < dSlots.Length(); ++i)
 		{
-			if (dSlots[s].m_active)
+
+			if (dSlots[i].m_active)
 			{
-				const TCBoneAnimTarget& secBoneGroup = pMesh->m_pBoneGroups.At(dSlots[s].GetBoneGroupId());
-				float weight = 0.0f;
+				const TCBoneAnimTarget& secBoneGroup = pMesh->m_pBoneGroups.At(dSlots[i].GetBoneGroupId());
+
+				float totalSecondaryNonAdditiveWeight = 0.0f;
 
 
 
 
+				for (int j = 0; j < dSlots[i].m_playstate.m_numAnimations; ++j)
+					if (!dSlots[i].m_playstate.m_entries[j].m_additive)
+						totalSecondaryNonAdditiveWeight += dSlots[i].m_playstate.m_entries[j].m_weight * (dSlots[i].m_stateTweenWeight) * dSlots[i].m_tweenInOutWeight;
+
+				for (int j = 0; j < MAX_SLOT_ANIM; ++j)
+					if (dSlots[i].m_fadeOutBuffer.m_fadeEntries[j].IsActive() && !dSlots[i].m_fadeOutBuffer.m_entries[j].m_additive)
+						totalSecondaryNonAdditiveWeight += dSlots[i].m_fadeOutBuffer.m_entries[j].m_weight * dSlots[i].m_fadeOutBuffer.m_fadeEntries[j].m_fadeWeight * dSlots[i].m_tweenInOutWeight;
 
 
-				for (int j = 0; j < dSlots[s].m_playstate.m_numAnimations; ++j)
-				{
-					if (!dSlots[s].m_playstate.m_entries[j].m_additive)
-						weight += dSlots[s].m_playstate.m_entries[j].m_weight * (dSlots[s].m_stateTweenWeight) * dSlots[s].m_tweenInOutWeight;
-				}
-				for (int i = 0; i < MAX_SLOT_ANIM; ++i)
-				{
-					if (dSlots[s].m_fadeOutBuffer.m_fadeEntries[i].IsActive() && !dSlots[s].m_fadeOutBuffer.m_entries[i].m_additive)
-						weight += dSlots[s].m_fadeOutBuffer.m_entries[i].m_weight * dSlots[s].m_fadeOutBuffer.m_fadeEntries[i].m_fadeWeight * dSlots[s].m_tweenInOutWeight;
-				}
+
 
 
 
@@ -323,7 +323,8 @@ void TAnimSlot::SetOrUpdateFullBoneGroup(TGMAnimMesh* pMesh, TArray<TAnimSlot>& 
 
 
 					ASSERT((secBoneGroup.m_bones[j] >= 0) && (secBoneGroup.m_bones[j] < MAX_BONE_COUNT));
-					boneWeights[secBoneGroup.m_bones[j]] = MMin(MMax(boneWeights[secBoneGroup.m_bones[j]] - weight, 0.0), 1.0);
+					boneWeights[secBoneGroup.m_bones[j]] = MMin(MMax(boneWeights[secBoneGroup.m_bones[j]] - totalSecondaryNonAdditiveWeight, 0.0), 1.0);
+
 				}
 			}
 		}
@@ -333,11 +334,10 @@ void TAnimSlot::SetOrUpdateFullBoneGroup(TGMAnimMesh* pMesh, TArray<TAnimSlot>& 
 	{
 		m_identityTrackMask = true;
 	}
+
 	m_updateTrackMask = true;
 	TAnimationAPI::Skel_UpdateBoneGroup(pMesh->m_pSkeletonState->GetInstanceData(), m_boneGroup, boneWeights);
 }
-
-
 
 
 void TAnimSlot::SetPartialBoneGroup(int id, TGMAnimMesh* pMesh) // FUNCTION: SHH 0x10bee630
