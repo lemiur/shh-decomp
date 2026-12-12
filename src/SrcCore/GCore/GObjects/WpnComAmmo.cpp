@@ -71,24 +71,24 @@ TWeaponComponentAmmo::~TWeaponComponentAmmo() // FUNCTION: SHH 0x10456470
 
 
 
-void TWeaponComponentAmmo::GetFireFromPoint(TMatrix4& firePoint, TVector& projectilePath, TVector& projectileOffset) // STUB: SHH 0x104564e0
+void TWeaponComponentAmmo::GetFireFromPoint(TMatrix4& firePoint, TVector& projectilePath, TVector& projectileOffset) // FUNCTION: SHH 0x104564e0
 {
 	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
 	eShootFromMode mode = IWeapon::GetShootFromMode();
-	float param = IWeapon::GetShootFromModeParam();
+	float modeParam = IWeapon::GetShootFromModeParam();
 	if (pPlayer->GetID() != GetOwner()->GetOwnerID())
 		mode = SHOOTFROM_GUN;
 	switch (mode)
 	{
 	case SHOOTFROM_GUN:
 		{
-			const TGMAttachment* pAttach = 0;
+			const TGMAttachment* pFirePoint = 0;
 			if (m_pMuzzleAttachment)
-				pAttach = m_pMuzzleAttachment;
-			if (pAttach)
+				pFirePoint = m_pMuzzleAttachment;
+			if (pFirePoint)
 			{
-				firePoint = pAttach->GetOffset();
-				projectilePath = pAttach->GetWorld().rz;
+				firePoint = pFirePoint->GetOffset();
+				projectilePath = pFirePoint->GetWorld().rz;
 			}
 			else
 			{
@@ -113,10 +113,10 @@ void TWeaponComponentAmmo::GetFireFromPoint(TMatrix4& firePoint, TVector& projec
 	case SHOOTFROM_CAMERAPOSONCHARPLANE:
 		{
 			TMatrix4 camMat(TGO::GetCamera()->Mtx_GetWorld());
-			TPlane plane(pPlayer->Mtx_GetWorld().rz, pPlayer->Mtx_GetPosition());
-			TVector projectedPos(0.0f, 0.0f, 0.0f);
-			plane.PointOnPlane(projectedPos, camMat.rl);
-			camMat.rl = projectedPos;
+			TPlane charPlane(pPlayer->Mtx_GetWorld().rz, pPlayer->Mtx_GetPosition());
+			TVector camOnPlane(0.0f, 0.0f, 0.0f);
+			charPlane.PointOnPlane(camOnPlane, camMat.rl);
+			camMat.rl = camOnPlane;
 			TMatrix4 pickupMat(pPlayer->Inventory()->HeldItem()->Mtx_GetWorld());
 			pickupMat.Normalize();
 			camMat.Normalize();
@@ -129,10 +129,10 @@ void TWeaponComponentAmmo::GetFireFromPoint(TMatrix4& firePoint, TVector& projec
 	case SHOOTFROM_CHARPOSONCAMERAVEC:
 		{
 			TMatrix4 camMat(TGO::GetCamera()->Mtx_GetWorld());
-			TVector camDir;
-			camDir.Set(camMat.rz);
-			float dist = camDir ^ (pPlayer->Mtx_GetPosition() - camMat.rl);
-			camMat.rl = camMat.rl + camMat.rz * dist;
+			TVector camFwd = camMat.rz;
+			TVector toplayer = pPlayer->Mtx_GetPosition() - camMat.rl;
+			TVector projectedPos = camMat.rl + camMat.rz * (toplayer ^ camFwd);
+			camMat.rl = projectedPos;
 			TMatrix4 pickupMat(pPlayer->Inventory()->HeldItem()->Mtx_GetWorld());
 			pickupMat.Normalize();
 			camMat.Normalize();
@@ -148,7 +148,7 @@ void TWeaponComponentAmmo::GetFireFromPoint(TMatrix4& firePoint, TVector& projec
 			TMatrix4 pickupMat(pPlayer->Inventory()->HeldItem()->Mtx_GetWorld());
 			pickupMat.Normalize();
 			camMat.Normalize();
-			camMat.rl += camMat.rz * param;
+			camMat.rl += camMat.rz * modeParam;
 			TMatrix4 invPickupMat;
 			Matrix4Inverse(&invPickupMat, &pickupMat);
 			firePoint = camMat * invPickupMat;
