@@ -5555,7 +5555,7 @@ void TResourceManager::LogStreamGroups(TString LevelName) // FUNCTION: SHH 0x10f
 
 
 
-int AdjustTextureSizeForDownresing(int nSize, TSYTImageHeader& header) // STUB: SHH 0x10f11d20 // The height scale and pitch still occupy different stack slots from retail. // /Ob1 probe: frame already equal to retail (slot order or code differs) 8v: same shape as LoadFromArchive: retail keeps the pow result 4-aligned at ebp-0x3c below pitch (ebp-0x34), a temporary rather than a named double (ours 8-aligns a named double; 50 name pairs and the inline expression tried).
+int AdjustTextureSizeForDownresing(int nSize, TSYTImageHeader& header) // STUB: SHH 0x10f11d20 // Only pitch (-0x34 retail) and the pow spill (-0x3c) differ. A const double reference grows the frame to 0x94, compound assignment shrinks it to 0x84. Look for a 4-aligned unnamed double in the height expression.
 {
 	bool bAutoDownRes = IStandard->base.pIF->pDynamicParams->AutoDownResTextures > 0;
 	bool bSkipMip = IStandard->base.pIF->pStaticParams->skipFirstTextureMIP < 4096;
@@ -5802,26 +5802,26 @@ void TResourceManager::WritePakFiles(const TFileName& mapName) // FUNCTION: SHH 
 
 bool ShouldApplyDownRes(TResource_Base& resource);
 
-void TResourceManager::WritePakFile(TArray<TResource_Base*>& resources, const char* filename, EPakFileType pakFileType, int streamGroup) // STUB: SHH 0x10f17c90 // The pak header, entry selection, compression, and output remain open.
+void TResourceManager::WritePakFile(TArray<TResource_Base*>& resources, const char* filename, EPakFileType pakFileType, int streamGroup) // STUB: SHH 0x10f17c90 // Recovered the pak type guard and both Log strings. The assert belongs at PC line 2801. Restore platform masks, streaming suffix and CSV name before the header, selection, compression and output loops.
 {
-	bool bGlobal = false;
-	bool bLevel = false;
-	bool bStreaming = false;
+	bool bIsGlobalPak = false;
+	bool bIsLevelPak = false;
+	bool bIsStreamingPak = false;
 	switch (pakFileType)
 	{
-	case PakFileType_Global:
-		bGlobal = true;
-		break;
-	case PakFileType_Level:
-		bLevel = true;
-		break;
-	case PakFileType_Streaming:
-		bStreaming = true;
-		break;
+	case PakFileType_Global:    bIsGlobalPak = true; break;
+	case PakFileType_Level:     bIsLevelPak = true; break;
+	case PakFileType_Streaming: bIsStreamingPak = true;
 	}
-	if (bGlobal || bLevel || bStreaming)
-		Trace(TString("Writing assets to %s pak file: \"%s\"\n", bGlobal ? "global" : bLevel ? "level" : "streaming", filename));
-
+	if (bIsGlobalPak || bIsLevelPak || bIsStreamingPak)
+		Log(TString("Writing assets to %s pak file: \"%s.pak\"", bIsGlobalPak ? "global" : bIsLevelPak ? "level" : "streaming", filename));
+	else
+	{
+		TString message("Ignoring pak file: \"%s.pak\" with invalid EPakFileType\n", filename);
+		Log(message);
+		ASSERTMSG((bIsGlobalPak || bIsLevelPak || bIsStreamingPak), message);
+		return;
+	}
 	bool bSwapEndian = EqualsI(*IStandard->base.pIF->pStaticParams->createPakMode, "ps3");
 	for (int i = 0; i < resources.Length(); ++i)
 	{

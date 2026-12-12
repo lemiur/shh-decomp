@@ -157,7 +157,7 @@ void TVisualDebugger::EndFrame(float elapsed) // FUNCTION: SHH 0x10f872b0
 	m_debugger->step(elapsed);
 }
 static const float RENDER_OFFSET = 0.125f;
-void RenderShape(const TMatrix4& transform, const hkpShape* shape, const TRGBA& color, bool wireframe, bool ignoreZ) // STUB: SHH 0x10f87410 // MAbs((tm.ry ^ g_vY)) at 224 and 267 (the parenthesised dot product makes retail's operand copy) gives retail's code and length; left: the HK_SHAPE_CONVEX_VERTICES case locals (verts, the ToSlayerVector temporaries) sit 8 bytes above retail's (esp+0x114 vs 0x10c), and its unwind funclet with them.
+void RenderShape(const TMatrix4& transform, const hkpShape* shape, const TRGBA& color, bool wireframe, bool ignoreZ) // FUNCTION: SHH 0x10f87410
 {
 	hkpShapeType type = shape->getType();
 	switch (type)
@@ -281,7 +281,7 @@ void RenderShape(const TMatrix4& transform, const hkpShape* shape, const TRGBA& 
 			const hkpMoppBvTreeShape* hull = static_cast<const hkpMoppBvTreeShape*>(shape);
 			const hkpShapeCollection* pShapeCollection = hull->getShapeCollection();
 
-			hkpShapeContainer::ShapeBuffer TempBuffer;
+			__declspec(align(16)) hkpShapeContainer::ShapeBuffer TempBuffer;
 
 			hkpShapeKey ShapeKey = pShapeCollection->getFirstKey();
 			while (ShapeKey != HK_INVALID_SHAPE_KEY)
@@ -936,4 +936,4 @@ template void hkArray<hkString>::swap(hkArray<hkString>&);
 // FUNCTION: SHH 0x10f8c460 ??1?$hkObjectArray@VhkString@@@@QAE@XZ
 // FUNCTION: SHH 0x10f8cb50 ?reserve@?$hkObjectArray@VhkString@@@@QAEXH@Z
 // FUNCTION: SHH 0x10f8d020 ?swap@?$hkObjectArray@VhkString@@@@QAEXAAV1@@Z
-// STUB: SHH 0x10f8c500 ?pushBack@?$hkObjectArray@VhkString@@@@QAEXABVhkString@@@Z // every instruction and the unwind funclet match; retail's frame is 4 bytes larger (0x88 vs 0x84), a local of a declined inline callee
+// STUB: SHH 0x10f8c500 ?pushBack@?$hkObjectArray@VhkString@@@@QAEXABVhkString@@@Z // Frame 0x84 vs 0x88. Inline swap is neutral, removing inline from hkString copy drops to 0x68. Trace the nested hkArray reserve and copy trials for the missing word.

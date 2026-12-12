@@ -183,10 +183,10 @@ TGMMesh::~TGMMesh() // FUNCTION: SHH 0x10c069b0
 
 
 
-bool TGMMesh::Load(const TGMMeshSpec& spec) // STUB: SHH 0x10c06a90 // The streaming-resource boolean slots and second resource destructor differ. Body as X360 _d; retail declines the implicit ~TResource_Base of the second TempResource (/Ob1 budget).
+bool TGMMesh::Load(const TGMMeshSpec& spec) // FUNCTION: SHH 0x10c06a90
 {
-	bool lowresMesh;
-	bool alreadyLoaded = false;
+	bool isLoaded; // R36: retail stores both flags but never reads them.
+	bool lowresMesh = false;
 
 
 	TResource<TRndModel> pTemplate;
@@ -230,8 +230,8 @@ bool TGMMesh::Load(const TGMMeshSpec& spec) // STUB: SHH 0x10c06a90 // The strea
 
 			if (pTemplate.CanBeStreamed())
 			{
-				TResource_Base* pMasterResource = pTemplate.m_pResBase;
-				TResource_Base* pInstanceResource = m_pModel.m_pResBase;
+				TResource_Base* pMasterResource = pTemplate.GetResourceBase();
+				TResource_Base* pInstanceResource = m_pModel.GetResourceBase();
 				TResource_Base TempResource;
 				unsigned short memThread = (Threading_GetCurrentThreadId() == TResourceManager::s_streamingThread) ? 4 : 2;
 				unsigned short newFlags = (pInstanceResource->m_flags | pMasterResource->m_flags) & ~memThread;
@@ -250,10 +250,10 @@ bool TGMMesh::Load(const TGMMeshSpec& spec) // STUB: SHH 0x10c06a90 // The strea
 
 
 
-
-
-			alreadyLoaded = false;
 		}
+
+		lowresMesh = false;
+
 	}
 
 
@@ -274,8 +274,8 @@ bool TGMMesh::Load(const TGMMeshSpec& spec) // STUB: SHH 0x10c06a90 // The strea
 		TTrivialMemoryPool::Disable();
 
 
-		TResource_Base* pMasterResource = pTemplate.m_pResBase;
-		TResource_Base* pInstanceResource = m_pModel.m_pResBase;
+		TResource_Base* pMasterResource = pTemplate.GetResourceBase();
+		TResource_Base* pInstanceResource = m_pModel.GetResourceBase();
 		TResource_Base TempResource;
 		unsigned short prevFlags = pInstanceResource->m_flags;
 
@@ -290,7 +290,7 @@ bool TGMMesh::Load(const TGMMeshSpec& spec) // STUB: SHH 0x10c06a90 // The strea
 		m_pModel.m_pResBase->m_flags |= memThread;
 	}
 
-	lowresMesh = m_initialized;
+	isLoaded = m_initialized;
 
 
 	if (!m_pModel.IsPtrValid())
@@ -494,7 +494,7 @@ bool TGMMesh::Unload() // FUNCTION: SHH 0x10c07c90
 	return true;
 }
 
-void TGMMesh::Update_Base(const TMatrix4& modelToWorld, float elapsed, float scale, const TVector& vRndBoundOffset) // STUB: SHH 0x10c07f90 // X360 _d names and const numBones adopted. Retail keeps the At result in a temporary at both attachment sites ([] shape) and expands GetBoneMatrices; ours with [] at both differs (181 of 196 instructions), .At(ii) at one site gives 194, then the GetBoneData/GetBoneMatrices tail differs (/Ob1 budget).
+void TGMMesh::Update_Base(const TMatrix4& modelToWorld, float elapsed, float scale, const TVector& vRndBoundOffset) // STUB: SHH 0x10c07f90 // Both attachment [] temporaries agree. Direct TMatrix3 scaling and a nested bone check leave GetBoneMatrices out of line (759/827). Check the inline cost of TResource::operator-> before the bone loop.
 {
 	if (!m_pModel.IsResourceValid())
 		return;
