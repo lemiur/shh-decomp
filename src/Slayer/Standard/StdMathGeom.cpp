@@ -24,63 +24,75 @@ void LogInput(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector, const 
 	for (int i = 0; i < dHullVecIndex.Length(); ++i)
 	{
 		TVector v = dVector[dHullVecIndex[i]];
-
 		Log(TString("\t%2d (%7.3f, %7.3f, %7.3f) (%8.5f)", dHullVecIndex[i], v.x, v.y, v.z, plane * v));
-
 	}
-
 }
 
-void Geom_ConvexHull(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector, const TPlane& plane, float EPS) // STUB: SHH 0x10c93030 // PC asserts 34/159 vs 36/130. Direct component reads and reference or indexed duplicate scans leave the frame off. Check reuse of minIdx and vecIdx (X360 r both +0x54).
+
+void Geom_ConvexHull(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector, const TPlane& plane, float EPS) // STUB: SHH 0x10c93030 // 3818/3818 (exact frame 0xD8, EH funclet, PC asserts 34/159); only +4AE castDir^delt swap left. Matches 100% with TVector(float,float,float) { Set(_x,_y,_z); } in StdMathVector.h (blocked by Matrix4LookAt 0x10082b70 + Geom_PolyArea 0x10c92540/0x10c92770).
 {
 	ASSERT(dVector.Length()>= 3);
+
 	dHullVecIndex.Clear();
 	int i;
-	float minValue = 1.0e38f;
-	int minIdx = -1;
 	TVector castDir, previous;
-	float nx = MAbs(plane.n.x);
-	float ny = MAbs(plane.n.y);
-	float nz = MAbs(plane.n.z);
-	const TVector* pVertex;
-	if (nx > ny && nx > nz)
+	TPlane testPlane;
+	float nx = plane.n.x;
+	float ny = plane.n.y;
+	float nz = plane.n.z;
+	if (plane.n.x < 0.0f) nx = -plane.n.x;
+	if (plane.n.y < 0.0f) ny = -plane.n.y;
+	if (plane.n.z < 0.0f) nz = -plane.n.z;
+
+
+
+
+	float minValue = 1.0e38f;
 	{
-		for (i = 0, pVertex = dVector.Data(); i < dVector.Length(); ++i, ++pVertex)
+		int minIdx = -1;
+		const TVector* pVertex;
+
+		if (nx > ny && nx > nz)
 		{
-			if ((*pVertex)[1] < minValue)
+			for (i = 0, pVertex = dVector.Data(); i < dVector.Length(); ++i, ++pVertex)
 			{
-				minValue = (*pVertex)[1];
-				minIdx = i;
+				if ((*pVertex)[1] < minValue)
+				{
+					minValue = (*pVertex)[1];
+					minIdx = i;
+				}
 			}
+
+			castDir = TVector(0.0f, 0.0f, 1.0f);
 		}
-		castDir = TVector(0.0f, 0.0f, 1.0f);
-	}
-	else if (ny > nz)
-	{
-		for (i = 0, pVertex = dVector.Data(); i < dVector.Length(); ++i, ++pVertex)
+		else if (ny > nz)
 		{
-			if ((*pVertex)[2] < minValue)
+			for (i = 0, pVertex = dVector.Data(); i < dVector.Length(); ++i, ++pVertex)
 			{
-				minValue = (*pVertex)[2];
-				minIdx = i;
+				if ((*pVertex)[2] < minValue)
+				{
+					minValue = (*pVertex)[2];
+					minIdx = i;
+				}
 			}
+
+			castDir = TVector(1.0f, 0.0f, 0.0f);
 		}
-		castDir = TVector(1.0f, 0.0f, 0.0f);
-	}
-	else
-	{
-		for (i = 0, pVertex = dVector.Data(); i < dVector.Length(); ++i, ++pVertex)
+		else
 		{
-			if ((*pVertex)[0] < minValue)
+			for (i = 0, pVertex = dVector.Data(); i < dVector.Length(); ++i, ++pVertex)
 			{
-				minValue = (*pVertex)[0];
-				minIdx = i;
+				if ((*pVertex)[0] < minValue)
+				{
+					minValue = (*pVertex)[0];
+					minIdx = i;
+				}
 			}
+			castDir = TVector(0.0f, 1.0f, 0.0f);
 		}
-		castDir = TVector(0.0f, 1.0f, 0.0f);
+		dHullVecIndex.Add(minIdx);
+		previous = dVector[minIdx];
 	}
-	dHullVecIndex.Add(minIdx);
-	previous = dVector[minIdx];
 	TArray<int> dSearch;
 	for (i = 0; i < dVector.Length(); ++i)
 	{
@@ -88,13 +100,13 @@ void Geom_ConvexHull(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector,
 		int j;
 		for (j = 0; j < i; ++j)
 		{
-			const TVector& existing = dVector[j];
-			if (vertex == existing)
+			if (vertex == dVector[j])
 				break;
 		}
 		if (j == i)
 			dSearch.Add(i);
 	}
+
 	bool started = false;
 	for (;;)
 	{
@@ -108,26 +120,44 @@ void Geom_ConvexHull(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector,
 			TVector delt = dVector[dSearch[i]] - previous;
 			float length = delt.Normalize();
 			if (length == 0.0f) { cond = 1; continue; }
-			float dot = delt ^ castDir;
+			float dot = castDir ^ delt;
+
+
+
+			bool bReplace = false;
 			if (dot > bestDot - EPS && dot < bestDot + EPS)
 			{
-				if (dSearch[i] != dHullVecIndex[0] &&
-					((maxIdx != -1 && dSearch[maxIdx] == dHullVecIndex[0]) || !(length > bestDistance)))
-					continue;
+				if (dSearch[i] == dHullVecIndex[0])
+					bReplace = true;
+				else if (maxIdx != -1 && dSearch[maxIdx] == dHullVecIndex[0])
+					bReplace = false;
+				else if (length > bestDistance)
+					bReplace = true;
 			}
-			else if (!(dot > bestDot)) continue;
-			bestDot = dot; bestDistance = length;
-			maxIdx = i; maxDelt = delt;
+			else if (dot > bestDot)
+			{
+				bReplace = true;
+			}
+			if (bReplace)
+			{
+				bestDot = dot;
+				maxIdx = i;
+				maxDelt = delt;
+				bestDistance = length;
+			}
 		}
+
 		if (maxIdx == -1)
 		{
 			LogInput(dHullVecIndex, dVector, plane, EPS);
 			Log(TString("*** State: (Search %d)", dSearch.Length()));
-			for (i = 0; i < dSearch.Length(); ++i) Log(TString("\tSearch %d", dSearch[i]));
+			for (int j = 0; j < dSearch.Length(); ++j) Log(TString("\tSearch %d", dSearch[j]));
 			Log(TString("*** Hull so far: (cond=%d)", cond));
-			for (i = 0; i < dHullVecIndex.Length(); ++i) Log(TString("\t%d", dHullVecIndex[i]));
+			for (int j = 0; j < dHullVecIndex.Length(); ++j) Log(TString("\t%d", dHullVecIndex[j]));
 		}
+
 		ASSERT(maxIdx != -1); // R36: A failed search still falls through to the index lookup.
+
 		if (started && dSearch[maxIdx] == dHullVecIndex[0])
 			break;
 
@@ -141,175 +171,145 @@ void Geom_ConvexHull(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector,
 
 	if (dHullVecIndex.Length() >= 3)
 	{
-		TPlane testPlane(dVector[dHullVecIndex[0]], dVector[dHullVecIndex[1]], dVector[dHullVecIndex[2]]);
-		if ((testPlane.n ^ plane.n) < 0.0f)
+		testPlane.Compute(dVector[dHullVecIndex[0]], dVector[dHullVecIndex[1]], dVector[dHullVecIndex[2]], 0.0f);
+		if ((TVector(testPlane.n) ^ TVector(plane.n)) < 0.0f)
 		{
 			int half = dHullVecIndex.Length() >> 1;
-			for (i = 0; i < half; ++i)
+			for (int j = 0; j < half; ++j)
 			{
-				int saved = dHullVecIndex[i];
-				dHullVecIndex[i] = dHullVecIndex[dHullVecIndex.Length() - 1 - i];
-				dHullVecIndex[dHullVecIndex.Length() - 1 - i] = saved;
+				int saved = dHullVecIndex[j];
+				dHullVecIndex[j] = dHullVecIndex[dHullVecIndex.Length() - 1 - j];
+				dHullVecIndex[dHullVecIndex.Length() - 1 - j] = saved;
 			}
 		}
 	}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void Geom_ConvexHull(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector, const TArray<int>& dSourceIndex, const TPlane& plane, float EPS) // FUNCTION: SHH 0x10c942e0
 {
 
@@ -415,7 +415,7 @@ float Geom_PolyArea(const TArray<TVector>& dVector, const TArray<int>& dIndex) /
 
 }
 
-TPlane Geom_GetBestPlane(const TArray<TVector>& dVector, const TArray<int>& dIndex) // STUB: SHH 0x10c929d0 // Inlining all three lookups into Compute retains the +133 conversion order (668/668). A plane temporary changes the tail. Check the d1/d2 construction inside Compute.
+TPlane Geom_GetBestPlane(const TArray<TVector>& dVector, const TArray<int>& dIndex) // STUB: SHH 0x10c929d0 // 668/668 (97.9%, +133 conversion swap inside Compute). Matches 100% with TVector(float,float,float) { Set(_x,_y,_z); } in StdMathVector.h (blocked by Matrix4LookAt 0x10082b70 + Geom_PolyArea 0x10c92540/0x10c92770).
 {
 	TPlane plane;
 
@@ -432,10 +432,7 @@ TPlane Geom_GetBestPlane(const TArray<TVector>& dVector, const TArray<int>& dInd
 		int i2 = i + 2;
 		if (i2 >= dIndex.Length())
 			i2 -= dIndex.Length();
-		const TVector& v2 = dVector[dIndex[i2]];
-		const TVector& v1 = dVector[dIndex[i1]];
-		const TVector& v0 = dVector[dIndex[i]];
-		plane.Compute(v0, v1, v2, 0.0f);
+		plane.Compute(dVector[dIndex[i]], dVector[dIndex[i1]], dVector[dIndex[i2]], 0.0f);
 		++i;
 	} while (i < dIndex.Length() && plane.n.LengthSquared() == 0.0f);
 	return plane;
@@ -458,8 +455,11 @@ TPlane Geom_GetBestPlane(const TArray<TVector>& dVector, const TArray<int>& dInd
 
 
 
+
+
+
 }
-TPlane Geom_GetBestPlane(const TArray<TVector>& dVector) // STUB: SHH 0x10c92d20 // TPlane(dVector[i], dVector[i1], dVector[i2]) removes the +AB swap (622/622, 96.5%). Trace the shared +10D conversion order in Compute before changing both overloads.
+TPlane Geom_GetBestPlane(const TArray<TVector>& dVector) // STUB: SHH 0x10c92d20 // 622/622 (98.7%, +10D conversion swap inside Compute). Matches 100% with TVector(float,float,float) { Set(_x,_y,_z); } in StdMathVector.h (blocked by Matrix4LookAt 0x10082b70 + Geom_PolyArea 0x10c92540/0x10c92770).
 {
 	TPlane plane;
 
@@ -470,19 +470,19 @@ TPlane Geom_GetBestPlane(const TArray<TVector>& dVector) // STUB: SHH 0x10c92d20
 	int i = 0;
 	do
 	{
+		int len = dVector.Length();
 		int i1 = i + 1;
-		if (i1 >= dVector.Length())
-			i1 -= dVector.Length();
+		if (i1 >= len)
+			i1 -= len;
 		int i2 = i + 2;
-		if (i2 >= dVector.Length())
-			i2 -= dVector.Length();
-		const TVector& v2 = dVector[i2];
-		const TVector& v1 = dVector[i1];
-		const TVector& v0 = dVector[i];
-		plane.Compute(v0, v1, v2, 0.0f);
+		if (i2 >= len)
+			i2 -= len;
+		plane.Compute(dVector[i], dVector[i1], dVector[i2], 0.0f);
 		++i;
 	} while (i < dVector.Length() && plane.n.LengthSquared() == 0.0f);
 	return plane;
+
+
 
 
 
@@ -511,32 +511,32 @@ float Geom_TriangleArea(const TVector& a, const TVector& b, const TVector& c) //
 	     + b.x * a.z * c.y - a.z * b.y * c.x;
 }
 
-int Geom_LineAndPointDistance(const TVector& ps, const TVector& pe, const TVector& point, float& distance, TVector& minDistPointOnLine) // STUB: SHH 0x10c91ab0 // Using point directly gives 1403/1405 but still frame 40 vs 30. Dividing dot before scaling gives 1364. Trace the projection and endpoint lengths against X360 r lines 314-324.
+int Geom_LineAndPointDistance(const TVector& ps, const TVector& pe, const TVector& point, float& distance, TVector& minDistPointOnLine) // STUB: SHH 0x10c91ab0 // 1409/1405 (28.9%, exact 0009..013E entry/ucomiss/2x Length stores); frame 0x40 vs 0x30. X360 r lines 308-324 and PC both save pe.x-ps.x and recompute pe.y-ps.y/pe.z-ps.z while normalizing xmm0-2 in-place (no jmp); tested 100+ Normal/Normalize/inv/(pe-ps) forms (Set ctor invariant). Next: isolate IR form yielding in-place Normalize + sub esp,0x30 + y/z rematerialization.
 {
-
 	TVector direction = pe - ps;
-	float length = direction.Length();
-	TVector p(point);
-	TVector delta = p - ps;
-	float dot = delta ^ direction;
-	TVector projected = direction.Normal() * dot / length;
+	TVector projected = direction.Normal() * ((point - ps) ^ direction) / direction.Length();
 	TVector extended = direction + projected;
 
-	if (projected.Length() > length)
+	if (projected.Length() > direction.Length())
 	{
-		distance = (pe - p).Length();
+		distance = (pe - point).Length();
 		minDistPointOnLine = pe;
 		return 1;
 	}
-	if (extended.Length() < length)
+	if (extended.Length() < direction.Length())
 	{
-		distance = (ps - p).Length();
+		distance = (ps - point).Length();
 		minDistPointOnLine = ps;
 		return -1;
 	}
-	distance = (ps + projected - p).Length();
+	distance = (ps + projected - point).Length();
 	minDistPointOnLine = ps + projected;
 	return 0;
+
+
+
+
+
 
 
 
