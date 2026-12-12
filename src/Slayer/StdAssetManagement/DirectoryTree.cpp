@@ -570,7 +570,7 @@ void TDirectoryTree::CreateFileList(const char* path) // FUNCTION: SHH 0x10bdf40
 	ProcessDir(path, "*.*", ProcessFile);
 }
 
-void TDirectoryTree::GetFilesInTreeFast(const TString& path, const char* const extension, TArray<Helpers::TPathFilePair>& outList, unsigned int type) // STUB: SHH 0x10bdf430 // 99.3% (1022/1022): 4-byte unused temp slot shift at [ebp-0xa4] vs [ebp-0xa8] in !found branch.
+void TDirectoryTree::GetFilesInTreeFast(const TString& path, const char* const extension, TArray<Helpers::TPathFilePair>& outList, unsigned int type) // FUNCTION: SHH 0x10bdf430
 {
 	for (int i = 0; i < g_TreeFileList.Length(); ++i)
 	{
@@ -603,11 +603,11 @@ void TDirectoryTree::GetFilesInTreeFast(const TString& path, const char* const e
 			if (!found)
 			{
 				Helpers::TFileTimePair file;
-				file.m_Filename = g_TreeFileList[i].m_Filename;
-				file.m_Timestamp = g_TreeFileList[i].m_Timestamp;
+				file.m_Filename = g_TreeFileList.At(i).m_Filename;
+				file.m_Timestamp = g_TreeFileList.At(i).m_Timestamp;
 				Helpers::TPathFilePair newPath;
 				newPath.m_FileList.Add(file);
-				newPath.m_Path = g_TreeFileList[i].m_Path;
+				newPath.m_Path = g_TreeFileList.At(i).m_Path;
 				if (file.m_Filename.Length() > s_maxFilenameLength)
 					s_dNameTooLong.Add(file.m_Filename);
 				else if (g_TreeFileList[i].m_Size == 0)
