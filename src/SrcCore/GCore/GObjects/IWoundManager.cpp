@@ -2907,7 +2907,7 @@ IWoundManager::TBillboardInstance::TBillboardInstance() : m_FramesElapsed(0) // 
 {}
 
 
-bool IWoundManager::TBillboardInstance::Init(ICharacter* charHit, TIDString idsBillboard, const TMatrix4& impactMatrix, short boneIndex) // STUB: SHH 0x102cf190 // 0x288 vs 0x278. MSqr at either threshold restores the dot call but spills the operand. Direct At on rotation or width reverses evaluation. Check GetTexture's charge, operator-> != NULL loses ten claims.
+bool IWoundManager::TBillboardInstance::Init(ICharacter* charHit, TIDString idsBillboard, const TMatrix4& impactMatrix, short boneIndex) // FUNCTION: SHH 0x102cf190
 {
 	m_pInitData = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->FindBillboard(idsBillboard);
 	if (!m_pInitData)
@@ -2999,9 +2999,9 @@ bool IWoundManager::TBillboardInstance::Init(ICharacter* charHit, TIDString idsB
 		for (int i = 0; i < m_pInitData->m_NumberOfStrips; ++i)
 		{
 			if (CenterHit && TGO::RandInRange(-1.0f, 1.0f) < 0.0f)
-				m_dRandomRotationAngles[i] = (float)(TGO::RandInRange((float)(Angle * -1.0), Angle) + (double)3.1415927f);
+				m_dRandomRotationAngles[i] = (float)(TGO::RandInRange(Angle * -1.0f, Angle) + (double)3.1415927f);
 			else
-				m_dRandomRotationAngles[i] = TGO::RandInRange((float)(Angle * -1.0), Angle);
+				m_dRandomRotationAngles[i] = TGO::RandInRange(Angle * -1.0f, Angle);
 
 			m_dWidth[i] = m_pInitData->m_HalfWidth + m_pInitData->m_HalfWidth * TGO::RandInRange(-m_pInitData->m_fSquashStretchPercentage, m_pInitData->m_fSquashStretchPercentage);
 			m_dHeight[i] = m_pInitData->m_HalfHeight + m_pInitData->m_HalfHeight * TGO::RandInRange(-m_pInitData->m_fSquashStretchPercentage, m_pInitData->m_fSquashStretchPercentage);
