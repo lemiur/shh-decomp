@@ -17,9 +17,9 @@
 
 inline void TRndTexture::CalculateCurrentFrame() // FUNCTION: SHH 0x11067450
 {
-	if (NumFrames() > 1 && m_bAutoplayAnimation != false)
+	if (NumFrames() > 1 && m_bAutoplayAnimation)
 	{
-		const unsigned int tick = static_cast<unsigned int>(m_fps * TRndDeviceManager::s_currentTimeSecs);
+		const unsigned int tick = static_cast<unsigned int>(m_fps * TRndDeviceManager::GetTimeSecs());
 		const unsigned int frame = tick % NumFrames();
 
 		m_prevFrame = m_curFrame;
