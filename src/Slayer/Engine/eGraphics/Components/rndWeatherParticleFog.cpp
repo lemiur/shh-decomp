@@ -855,14 +855,14 @@ void TRndWeatherParticleFog::RenderParticleFogToOffscreenBuffer(TRndCamera* pCam
 		return;
 
 	if (!m_pImmGeom)
-
+	{
 		m_pImmGeom = TRndImmGeometry::Create(0, MAX_FOG_PARTICLES * 6, 2, 3, RND3DCOORD);
-
+	}
 
 	if (!m_pConeGeom)
-
+	{
 		GenerateConeIntoVertexStream(m_theEffect.m_params.m_coneRadius, m_theEffect.m_params.m_coneHeight, TRGBA(1.0f, 1.0f, 1.0f, 1.0f), sm_coneRadial);
-
+	}
 
 	TRndProfile::BeginGPUSample("RndPartFogToOffscreenBuf");
 
@@ -880,9 +880,9 @@ void TRndWeatherParticleFog::RenderParticleFogToOffscreenBuffer(TRndCamera* pCam
 			sm_cameraCut = 0;
 		}
 		else
-
+		{
 			m_theEffect.TickSubEffect(elapsedTime, false);
-
+		}
 	}
 
 
