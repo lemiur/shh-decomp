@@ -434,14 +434,14 @@ bool scripting::TScriptCharacter::LoadAnimations() // FUNCTION: SHH 0x11199970
 }
 
 
-void scripting::TScriptCharacter::FindDefaultSequence() // STUB: SHH 0x1119a5c0 // all equal; ours reserves the declined At's 4 bytes ahead of both loops' temps, retail only ahead of the second loop's (At or [] at either site changes nothing) // /Ob1 probe: frame 0x4c vs retail 0x48; no single budget step gives it (first-site charge 1-64: 4c,4c,4c,4c,4c,4c,4c; caller IL 1-64: 4c,4c,4c,4c,4c,4c,4c; extra later site: 4c,4c,4c,4c,4c,4c,4c) // /Ob1 tree: sig probe A2 (At tried at both sites, its TErrorString temp is the 4 bytes); inline TBitField::IsSet (X360 _d expands it at 442) and [] at the first loop leave it
+void scripting::TScriptCharacter::FindDefaultSequence() // FUNCTION: SHH 0x1119a5c0
 {
 	m_defaultSequence = FindSequence("idle");
 	if (!m_defaultSequence)
 	{
-		for (int i = 0, Count = m_mySequences.Length(); i < Count; ++i)
+		for (int i = 0, Count = GetMySequences().Length(); i < Count; ++i)
 		{
-			m_defaultSequence = m_mySequences.At(i).GetSequence();
+			m_defaultSequence = m_mySequences[i].GetSequence();
 			if (m_defaultSequence && m_defaultSequence->GetDefaultSequenceCategory().IsSet(_sqcat_idle) && !m_defaultSequence->GetDefaultSequenceCategory().IsSet(_sqcat_fullycommitted))
 				break;
 		}
@@ -449,7 +449,7 @@ void scripting::TScriptCharacter::FindDefaultSequence() // STUB: SHH 0x1119a5c0 
 
 	if (!m_defaultSequence)
 	{
-		for (int i = 0, Count = m_mySequences.Length(); i < Count; ++i)
+		for (int i = 0, Count = GetMySequences().Length(); i < Count; ++i)
 		{
 			m_defaultSequence = m_mySequences[i].GetSequence();
 			if (m_defaultSequence)

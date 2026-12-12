@@ -48,7 +48,7 @@ void IParticleSynthTemplate::Tick(const TGTickParams& params) // FUNCTION: SHH 0
 	DoTick(params.elapsed);
 }
 
-void IParticleSynthTemplate::RenderSetup(const TGTickParams&, unsigned short renderList) // STUB: SHH 0x107411b0 // Retail copies uninitialized [esp+0x54] to [esp+0x50] before GetInterface().
+void IParticleSynthTemplate::RenderSetup(const TGTickParams&, unsigned short renderList) // STUB: SHH 0x107411b0 // 142/150, retail copies uninitialized [esp+54] to [esp+50] before GetInterface. VC8 elides pRenderer->GetInterface() receiver in both initialization and assignment. Look for a sibling PC initializer.
 {
 	TFXParticleInstance* pInstance = GetParticleInstance();
 	TParticleSynthInterface* pRenderer = TParticleSynthInterface::GetInterface();

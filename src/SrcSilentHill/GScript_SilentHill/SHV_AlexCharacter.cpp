@@ -2198,7 +2198,7 @@ template scripting::TScriptStateImpl<char_script_Alex>::TScriptStateImpl(char_sc
 // FUNCTION: SHH 0x108d4920 ??_Echar_script_Alex@@UAEPAXI@Z
 // FUNCTION: SHH 0x108d4960 ??1char_script_Alex@@UAE@XZ
 
-// STUB: SHH 0x108cfa70 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_Alex@@@scripting@@UAEPAUTScriptCharacter@2@XZ // /Ob1 probe: frame 0x70 vs retail 0x7c; no single budget step gives it (first-site charge 1-64: 70,70,70,70,70,70,70; caller IL 1-64: 70,70,70,70,70,70,70; extra later site: 70,70,70,70,70,70,70)
+// STUB: SHH 0x108cfa70 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_Alex@@@scripting@@UAEPAUTScriptCharacter@2@XZ // Frame 70 vs 7c follows char_script_Alex. Budget probes flat. Inlining ScriptTimer(int) adds 12 but expands all three AlexFlashlightVariables timers. Check nested TTickTime helper cost.
 template scripting::TScriptCharacter* scripting::TScriptCharacterDefImpl<char_script_Alex>::Construct();
 // FUNCTION: SHH 0x108cf340 ?Add@?$TArray@UTScrWatch@@@@QAEHABUTScrWatch@@@Z
 // FUNCTION: SHH 0x108cf4c0 ??$rtti_cast@Uchar_script_Sepulcher@@@@YAPAUchar_script_Sepulcher@@PAUTRTTI@@@Z

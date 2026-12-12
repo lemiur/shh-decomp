@@ -940,7 +940,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam) 
 
 
 
-int ExecuteGame(bool showTitleScreen, HINSTANCE hInst) // STUB: SHH 0x1118dbd0 // Retail allocates 0 to ebp and showTitleScreen/bQuit to ebx instead of 0 to ebx.
+int ExecuteGame(bool showTitleScreen, HINSTANCE hInst) // STUB: SHH 0x1118dbd0 // /O2 916/920, retail ebp=0, ebx=showTitleScreen/bQuit. Reversed guard gives 909, bQuit == true 917, Load parentheses, direct init and implicit Log stay 916. Trace zero's lifetime through cleanup.
 {
 	launchParameters.Set(__argc, __argv);
 	StdSystemMemTracker::Enable(true);
@@ -1015,7 +1015,7 @@ int ExecuteGame(bool showTitleScreen, HINSTANCE hInst) // STUB: SHH 0x1118dbd0 /
 	return -1;
 }
 
-void TShellImplementation::DisplayQueuedWarnings() // STUB: SHH 0x1118e050 // 1122/1122 (99.5%); unused TString slot at [esp+0x2c] vs retail [esp+0x24]. // /O2 slot order: no local name, declaration order (swapped, one declarator list, inside the loop scope), reference-bound temporary or named temporaries for the two TString arguments moves the unused TString below the two temporaries (permuter, 320 states)
+void TShellImplementation::DisplayQueuedWarnings() // STUB: SHH 0x1118e050 // /O2 unused TString at esp+2c vs +24. 320 name/scope/order variants, named args, const reference, explicit newline and chained Append leave it above both format temporaries. Check EH lifetimes of the two calls.
 {
 	int totalWarnings = 0;
 	TString message;
@@ -1070,7 +1070,7 @@ void TShellImplementation::DisplayQueuedWarnings() // STUB: SHH 0x1118e050 // 11
 	}
 }
 
-void ShellDisplayQueuedWarnings() // STUB: SHH 0x1118e5d0 // 1111/1111 (99.5%); unused TString slot at [esp+0x2c] vs retail [esp+0x24]. // /O2 slot order: no local name, declaration order (swapped, one declarator list, inside the loop scope), reference-bound temporary or named temporaries for the two TString arguments moves the unused TString below the two temporaries (permuter, 320 states)
+void ShellDisplayQueuedWarnings() // STUB: SHH 0x1118e5d0 // /O2 same esp+2c vs +24 rotation as TShellImplementation. Names, declaration order, scope, reference-bound line, explicit newline and chained Append fail. Check format temporaries against EH cleanup order.
 {
 	bQueueWarnings = false;
 	int totalWarnings = 0;
