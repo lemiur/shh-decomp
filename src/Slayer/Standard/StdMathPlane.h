@@ -61,7 +61,7 @@ inline void TPlane::Compute(const TVector& v1, const TVector& v2, const TVector&
 		else
 		{
 			n.Normalize();
-			d = TVector(n.x, n.y, n.z) ^ v1;
+			d = TVector(n) ^ v1;
 		}
 	}
 	else

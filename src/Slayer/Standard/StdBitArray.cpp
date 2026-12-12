@@ -92,7 +92,7 @@ void PrintBits(const unsigned char* pBits, int numBits, TString& str) // FUNCTIO
 
 
 
-void SetBits(unsigned char* pBits, int bitOffs, int bitLength, unsigned int value) // STUB: SHH 0x10c9b540 // Only +0x11c differs (173 vs 170). PC and X360 r agree on 170. Restore the ASSERT there when line edits are allowed.
+void SetBits(unsigned char* pBits, int bitOffs, int bitLength, unsigned int value) // STUB: SHH 0x10c9b540 // Only +0x11c pushes 173 instead of 170. X360 r +0x124 confirms 170. Restore the ASSERT there when line moves are allowed.
 {
 	unsigned char* pBitsOrig = pBits;
 	int bitOffsOrig = bitOffs;

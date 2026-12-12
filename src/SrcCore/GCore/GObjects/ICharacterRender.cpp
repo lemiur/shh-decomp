@@ -809,7 +809,7 @@ void ICharacter::Mtx_SnapInterpolation() // FUNCTION: SHH 0x1057c550
 
 
 
-void ICharacter::MarkUnloadedStreamingModel() // STUB: SHH 0x1057c5a0 // X360 _d 818 copies 16 bytes via SetTranslation (rl = v). Move remaining xyz calls 103295d0, 1034bd00, 10383ea0, 10d298c0 to rl.Set first (_d 246/138/146, _r TKeyframe).
+void ICharacter::MarkUnloadedStreamingModel() // STUB: SHH 0x1057c5a0 // GetTranslation() assignment gives 761/775, named reference 792. X360 d 818 supports 16-byte SetTranslation. Check rl.Set for xyz sites 103295d0/1034bd00/10383ea0/10d298c0 before changing the shared setter.
 {
 	TMatrix4 CylMat;
 	// Original quirk (R36): CharTop and CharBottom are computed and never used.

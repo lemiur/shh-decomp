@@ -936,4 +936,4 @@ template void hkArray<hkString>::swap(hkArray<hkString>&);
 // FUNCTION: SHH 0x10f8c460 ??1?$hkObjectArray@VhkString@@@@QAE@XZ
 // FUNCTION: SHH 0x10f8cb50 ?reserve@?$hkObjectArray@VhkString@@@@QAEXH@Z
 // FUNCTION: SHH 0x10f8d020 ?swap@?$hkObjectArray@VhkString@@@@QAEXAAV1@@Z
-// STUB: SHH 0x10f8c500 ?pushBack@?$hkObjectArray@VhkString@@@@QAEXABVhkString@@@Z // Frame 0x84/0x88. Destructor and hkString copy forms do not help. max2(n, 2 * m_array.getCapacity()) fixes pushBack but adds a spill at reserve+0x4a. Check the capacity argument in the nested hkArray trial.
+// STUB: SHH 0x10f8c500 ?pushBack@?$hkObjectArray@VhkString@@@@QAEXABVhkString@@@Z // Frame 84/88. max2 in hkArray::reserve is neutral. In hkObjectArray::reserve max2 closes pushBack but doubling capacity by shift or multiply adds a +4A spill. Check getCapacity against hkObjectArray.inl:231.

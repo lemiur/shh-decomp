@@ -308,32 +308,32 @@ inline void TRndDriver::SetFrameBuffer(const TRndFrameBuffer& newFrameBuffer)
 	TRndPlatformDriver::m_colourEnableMask = 0;
 	for (unsigned int rtIdx = 0; rtIdx < 4; ++rtIdx)
 	{
-		const TRndFrameBuffer::TRenderTarget& target = newFrameBuffer.m_buffer[rtIdx];
-		TRndTexture* pTexture = target.m_pTexture;
-		IDirect3DSurface9* pSurface = 0;
-		IDirect3DSurface9* pOldSurface = 0;
+		const TRndFrameBuffer::TRenderTarget& renderTarget = newFrameBuffer.m_buffer[rtIdx];
+		TRndTexture* pTexture = renderTarget.m_pTexture;
+		IDirect3DSurface9* pColorSurface = 0;
+		IDirect3DSurface9* pOldColorSurface = 0;
 		TRndFrameBuffer::TRenderTarget& oldTarget = TRndPlatformDriver::m_frameBuffer.m_buffer[rtIdx];
 		TRndTexture* pOldTexture = oldTarget.m_pTexture;
 		if (pOldTexture && (pOldTexture->m_dimensionType == ST_TEXTUREDIMENSION_CUBE || oldTarget.m_mipLevel > 0))
 		{
-			gpD3DDevice->GetRenderTarget(rtIdx, &pOldSurface);
+			gpD3DDevice->GetRenderTarget(rtIdx, &pOldColorSurface);
 		}
 		if (pTexture)
 		{
 			if (pTexture->m_dimensionType == ST_TEXTUREDIMENSION_CUBE)
 			{
-				((IDirect3DCubeTexture9*)pTexture->m_platformSpecific.m_ActivepDX9Handle)->GetCubeMapSurface((D3DCUBEMAP_FACES)target.m_faceID, 0, &pSurface);
+				((IDirect3DCubeTexture9*)pTexture->GetPlatformSpecific().m_ActivepDX9Handle)->GetCubeMapSurface((D3DCUBEMAP_FACES)renderTarget.m_faceID, 0, &pColorSurface);
 			}
-			else if (target.m_mipLevel > 0)
+			else if (renderTarget.m_mipLevel > 0)
 			{
-				((IDirect3DTexture9*)pTexture->m_platformSpecific.m_ActivepDX9Handle)->GetSurfaceLevel(target.m_mipLevel, &pSurface);
+				((IDirect3DTexture9*)pTexture->GetPlatformSpecific().m_ActivepDX9Handle)->GetSurfaceLevel(renderTarget.m_mipLevel, &pColorSurface);
 			}
 			else
 			{
-				pSurface = pTexture->m_platformSpecific.m_pDX9ColorSurfaceHandle;
+				pColorSurface = pTexture->m_platformSpecific.m_pDX9ColorSurfaceHandle;
 			}
 		}
-		if (pSurface)
+		if (pColorSurface)
 		{
 
 
@@ -343,12 +343,12 @@ inline void TRndDriver::SetFrameBuffer(const TRndFrameBuffer& newFrameBuffer)
 
 
 			ASSERTMSG(pTexture->m_flags & RND_TEXTUREUSAGE_COLORBUFFER, "Render target is not a color buffer!");
-			gpD3DDevice->SetRenderTarget(rtIdx, pSurface);
+			gpD3DDevice->SetRenderTarget(rtIdx, pColorSurface);
 			TRndPlatformDriver::m_colourEnableMask |= colorMaskBit;
 		}
-		if (pOldSurface)
+		if (pOldColorSurface)
 		{
-			pOldSurface->Release();
+			pOldColorSurface->Release();
 		}
 		ColorWrite_Set(rtIdx, Current(RND_STID_REQUESTED_COLORWRITEENABLE0 + rtIdx).iValue);
 		colorMaskBit <<= 1;

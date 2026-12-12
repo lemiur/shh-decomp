@@ -173,7 +173,7 @@ void TQuat::MakeMatrix(TMatrix4& mat) const // FUNCTION: SHH 0x10085e30
 
 
 
-void TQuat::MakeAxisAngle(TAxisAngle& axisAng) const // STUB: SHH 0x10087300 // 261/261. MSqrt and scaling via operator*= in Normalize keep the +79 and +93 swaps. Trace the lifetime of the input components through SetAxis.
+void TQuat::MakeAxisAngle(TAxisAngle& axisAng) const // STUB: SHH 0x10087300 // 261/261. Axis construction, angle order and reversing all Normalize products leave +79/+93. Check the copy into SetAxis across MACos.
 {
 	TVector axis(x, y, z);
 	axis.Normalize();
@@ -1219,7 +1219,7 @@ TQuat MQuatFromAxisAng(const TAxisAngle& aa) // FUNCTION: SHH 0x10086700
 
 
 
-TAxisAngle MAxisAngFromQuat(const TQuat& q) // STUB: SHH 0x100896d0 // 547/547. Chaining x = y = z adds three differences on the zero path and leaves +107. Check w across the two clamp tests after Normalize.
+TAxisAngle MAxisAngFromQuat(const TQuat& q) // STUB: SHH 0x100896d0 // 547/547. Reversing the first or second clamp gives 557 or 562. The reciprocal and scale operand order retain +107. Trace the unit-length exit into the w clamp.
 {
 	TQuat qn(q);
 	TAxisAngle axisAngle;
