@@ -71,7 +71,7 @@ void TRndTextureProcedureManager::Deinitialize() // FUNCTION: SHH 0x11070bc0
 
 
 
-TRndTextureProcedureList* TRndTextureProcedureManager::AddNewTextureProcedureList(TRndRenderable* renderable) // STUB: SHH 0x11070c10 // The list constructor inlines here, while retail calls its out-of-line copy.
+TRndTextureProcedureList* TRndTextureProcedureManager::AddNewTextureProcedureList(TRndRenderable* renderable) // FUNCTION: SHH 0x11070c10
 {
 	TRndTextureProcedureList* newList = new TRndTextureProcedureList;
 
@@ -85,15 +85,15 @@ TRndTextureProcedureList* TRndTextureProcedureManager::AddNewTextureProcedureLis
 
 	newAssociation.list = newList;
 	newAssociation.renderable = renderable;
-	GetInstance().m_Associations.Add(newAssociation);
-	GetInstance().m_Lists.Add(newList);
+	GetInstance().m_Associations.Push(newAssociation);
+	GetInstance().m_Lists.Push(newList);
 
 
 
 	++newList->m_ReferenceCount;
 	return newList;
 }
-void TRndTextureProcedureManager::AttachSharedTextureProcedureList(TRndTextureProcedureList* list, TRndRenderable* renderable) // STUB: SHH 0x11070cf0 // Retail keeps the reserved GetInstance slot between newAssociation and the array reference; no natural name orders it so.
+void TRndTextureProcedureManager::AttachSharedTextureProcedureList(TRndTextureProcedureList* list, TRndRenderable* renderable) // FUNCTION: SHH 0x11070cf0
 {
 
 
@@ -104,8 +104,8 @@ void TRndTextureProcedureManager::AttachSharedTextureProcedureList(TRndTexturePr
 	Association newAssociation;
 	newAssociation.list = list;
 	newAssociation.renderable = renderable;
-	TArray<Association>& rAssociationList = GetInstance().m_Associations;
-	rAssociationList.Add(newAssociation);
+	GetInstance().m_Associations.Push(newAssociation);
+
 
 	++list->m_ReferenceCount;
 }
@@ -426,7 +426,7 @@ void TRndTextureProcedureManager::OnMapUnload() // FUNCTION: SHH 0x110716d0
 	s_Instance.m_Procedures.Clear();
 }
 
-inline TRndTextureProcedureList::TRndTextureProcedureList() : m_ReferenceCount(0) // STUB: SHH 0x11071b40 // Both current call sites inline the list constructor, leaving its out-of-line copy unemitted.
+inline TRndTextureProcedureList::TRndTextureProcedureList() : m_ReferenceCount(0) // FUNCTION: SHH 0x11071b40
 {
 }
 
