@@ -84,7 +84,7 @@ static inline bool StrEquals(const char* a, const char* b) { return StrCmp(a, b)
 
 
 
-inline TCine_EventPersistent::TCine_EventPersistent() : m_aEventIDMap(111) // STUB: SHH 0x10796e80 // Frame +16: the declined THash(111) site reserves SetDivisor's locals (StdHash.h:257); retail reserves none here, though TCharScriptProfiler's THash/TArray constructor does.
+inline TCine_EventPersistent::TCine_EventPersistent() : m_aEventIDMap(111) // STUB: SHH 0x10796e80 // Frame +16: the declined THash(111) site reserves SetDivisor's locals (StdHash.h:257); retail reserves none here, though TCharScriptProfiler's THash/TArray constructor does. // /Ob1 probe: frame 0x1c vs retail 0xc; no single budget step gives it (first-site charge 1-64: 1c,1c,1c,1c,1c,1c,1c; caller IL 1-64: 1c,1c,1c,1c,1c,1c,1c; extra later site: 1c,1c,1c,1c,1c,1c,1c)
 {
 	m_nNextID = 1;
 	m_fMul = 1.0f;
@@ -124,7 +124,7 @@ bool TCine_Event::IsValidEvent(int nEventType) // FUNCTION: SHH 0x10776e30
 		(nEventType > InstantBegin && nEventType < InstantEnd) ||
 		(nEventType > ScrollingTextureBegin && nEventType < ScrollingTextureEnd);
 }
-TCine_Event* TCine_Event::NewEvent(int nEventType) // STUB: SHH 0x10776ea0 // R17 limit (owner ruling 2026-12-11): matched only with six code-free statements (lines 136-137) at X360 _d lines 136-137; parked, since R17 allows one code-free statement per X360 code-less line
+TCine_Event* TCine_Event::NewEvent(int nEventType) // STUB: SHH 0x10776ea0 // R17 limit (owner ruling 2026-12-11): matched only with six code-free statements (lines 136-137) at X360 _d lines 136-137; parked, since R17 allows one code-free statement per X360 code-less line // /Ob1 probe: frame 0xac vs retail 0xbc; retail frame with 8 more caller statements first in the body (+8 caller IL)
 {
 	TCine_Event* pEvent = 0;
 	switch (nEventType)
@@ -332,7 +332,7 @@ void TCine_Event::OnMapUnload() // FUNCTION: SHH 0x107772d0
 
 
 
-void TCine_Event::Init() // STUB: SHH 0x10777310 // Frame +4: the declined TPersistentData::Init site keeps part of the THash(111)/SetDivisor reservation of TCine_EventPersistent().
+void TCine_Event::Init() // STUB: SHH 0x10777310 // Frame +4: the declined TPersistentData::Init site keeps part of the THash(111)/SetDivisor reservation of TCine_EventPersistent(). // /Ob1 probe: frame 0x28 vs retail 0x24; retail frame with a 32-store inline call first in the body (+32 IL charged before the first site) or 16 more caller statements first in the body (+16 caller IL) or one more inline site after the last one (one more later site)
 {
 	TPersistentDataPrim::DebugLog("TPersistentData init", __FILE__, __LINE__);
 	if (TPersistentData<TCine_EventPersistent>::Init())

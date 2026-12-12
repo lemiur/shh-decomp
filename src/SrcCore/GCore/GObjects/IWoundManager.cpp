@@ -1110,7 +1110,7 @@ IWoundManager::TWoundXML::TCharacter::TRenderTarget::TRenderTarget() // FUNCTION
 {}
 
 
-void IWoundManager::TWoundXML::TCharacter::TRenderTarget::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x102c3a90 // Verify the mesh-name list, format attribute, and texture format lookup.
+void IWoundManager::TWoundXML::TCharacter::TRenderTarget::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102c3a90
 {
 	f.XML_ChildValueList("MeshName", m_dMeshName);
 	f.XML_Attr("Format", format);
@@ -2382,7 +2382,7 @@ void IWoundManager::TKillGroupInstance::Tick(float elapsed) // FUNCTION: SHH 0x1
 
 
 
-void IWoundManager::TKillGroupInstance::KillGroup() // STUB: SHH 0x102cbfb0
+void IWoundManager::TKillGroupInstance::KillGroup() // STUB: SHH 0x102cbfb0 // /Ob1 probe: frame 0x4e0 vs retail 0x4dc; retail frame with a 16-store inline call first in the body (+16 IL charged before the first site) or one more inline site after the last one (one more later site)
 {
 	ICharacter* pChar = rtti_cast<ICharacter>(TGO::GetObject(m_charID));
 	if (!pChar)
@@ -2907,7 +2907,7 @@ IWoundManager::TBillboardInstance::TBillboardInstance() : m_FramesElapsed(0) // 
 {}
 
 
-bool IWoundManager::TBillboardInstance::Init(ICharacter* charHit, TIDString idsBillboard, const TMatrix4& impactMatrix, short boneIndex) // STUB: SHH 0x102cf190
+bool IWoundManager::TBillboardInstance::Init(ICharacter* charHit, TIDString idsBillboard, const TMatrix4& impactMatrix, short boneIndex) // STUB: SHH 0x102cf190 // /Ob1: matches with `if (m_pResBase != NULL)` in TResource::operator-> (StdGlobalResource.h:593, +IL in every operator-> trial), but that loses 10 claimed TResource callers (0x10419490, 0x105148f0, 0x10514b20, 0x10514d20, 0x1076fe30, 0x10befa00, 0x10ccf7e0, 0x10e87370, 0x10fbef10, 0x11054740)
 {
 	m_pInitData = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->FindBillboard(idsBillboard);
 	if (!m_pInitData)

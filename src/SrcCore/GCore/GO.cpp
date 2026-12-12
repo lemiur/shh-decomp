@@ -682,7 +682,7 @@ TVector TGO::RandInUnitSphere() // FUNCTION: SHH 0x10212450
 
 
 
-TVector TGO::InterpolateNormal(const TVector& normal1, const TVector& normal2, float t) // STUB: SHH 0x10212470 // Normal trade (StdMathVector.h X360 form `TVector ret(*this)`, +5/-4): ours expands TVector::Normal at Normal(axis) (the first two free Normal(x) sites, X360 _d calls, now call it), retail calls it; matched under the old `TVector v; v.Set(*this);` body
+TVector TGO::InterpolateNormal(const TVector& normal1, const TVector& normal2, float t) // STUB: SHH 0x10212470 // Normal trade (StdMathVector.h X360 form `TVector ret(*this)`, +5/-4): ours expands TVector::Normal at Normal(axis) (the first two free Normal(x) sites, X360 _d calls, now call it), retail calls it; matched under the old `TVector v; v.Set(*this);` body // /Ob1 probe: frame 0xd0 vs retail 0xc0; retail frame with 64 more caller statements first in the body (+64 caller IL)
 {
 	TVector axis = normal1 % normal2;
 	if (axis.IsZero())

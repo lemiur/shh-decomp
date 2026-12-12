@@ -108,7 +108,7 @@ template void TArray<IInstancePtr<ICharacter> >::Clear();
 
 
 
-TCamComOmniNavigation::TCamComOmniNavigation() // STUB: SHH 0x10826b90 // Code-exact; frame 0x10 vs 0x08: the declined in-class TEnemyArray() reserves 8 bytes here (a declaration-only probe gives SAME).
+TCamComOmniNavigation::TCamComOmniNavigation() // STUB: SHH 0x10826b90 // Code-exact; frame 0x10 vs 0x08: the declined in-class TEnemyArray() reserves 8 bytes here (a declaration-only probe gives SAME). // /Ob1 probe: frame 0x10 vs retail 0x8; no single budget step gives it (first-site charge 1-64: 10,10,10,10,10,10,10; caller IL 1-64: 10,10,10,10,10,10,10; extra later site: 10,10,10,10,10,10,10)
 	: m_weight(0.0f), m_isActive(false), m_inFirstPersonMode(false), m_bOrigLocked(false)
 {
 	location.Zero();

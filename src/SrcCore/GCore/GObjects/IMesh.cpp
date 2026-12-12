@@ -1777,7 +1777,7 @@ void IMesh::Event_ActivatedByPhysics() // FUNCTION: SHH 0x1041dd90
 	}
 }
 
-bool IMesh::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // STUB: SHH 0x1041b9c0 // The active-body check leaves an extra four-byte stack slot between IsEmpty and isActive.
+bool IMesh::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // STUB: SHH 0x1041b9c0 // The active-body check leaves an extra four-byte stack slot between IsEmpty and isActive. // /Ob1 probe: frame 0x1b0 vs retail 0x1ac; retail frame with a 64-store inline call first in the body (+64 IL charged before the first site)
 {
 	bool status = IObject::GetDebugWatchInfo(dList, mode, worldOrigin);
 

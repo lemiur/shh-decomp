@@ -151,7 +151,7 @@ void TProfiled::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10384
 
 
 
-void TCharacterClassRestrictions::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x103841c0 // The inline restriction list serializers use different frame slots.
+void TCharacterClassRestrictions::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x103841c0
 {
 
 	f.XML_ChildValueList("AllowCharacterClass", m_dAllowCharacterClassNames);
@@ -2499,7 +2499,7 @@ TInteractiveMeshAnimation::TInteractiveMeshAnimation() : m_bInited(false), m_bPr
 {
 }
 
-void TInteractiveMeshAnimation::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x10390df0 // The inline XML child-list helper body is missing, so VC8 omits the retail formatter frame.
+void TInteractiveMeshAnimation::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10390df0
 {
 	TProfiled::XML_Serialize(f);
 	f.XML_ChildValueList("MeshAnimationName", m_dMeshAnimationName);
@@ -2523,7 +2523,7 @@ void TInteractiveMeshAnimation::PreCache(IInteractiveMesh* pInteractiveMesh, boo
 	}
 }
 
-bool TInteractiveMeshAnimation::Init(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // STUB: SHH 0x10390f60
+bool TInteractiveMeshAnimation::Init(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // STUB: SHH 0x10390f60 // /Ob1 probe: frame 0x64 vs retail 0x60; retail frame with a 64-store inline call first in the body (+64 IL charged before the first site)
 { if (m_bInited) return true;
 	m_bInited = true;
 	bool bRet = true;
@@ -3695,7 +3695,7 @@ void AddBinds(TInteractiveMeshScriptBindsXML& BindXML, TIDString& idsSequence, T
 
 
 
-void TInteractiveMeshManager::GenerateScriptBindInfoFile() // STUB: SHH 0x10396110 (we expand TArray<TString>() at dBindNames sites 2-11, retail calls all 11; frame 0x694 vs 0x6d4)
+void TInteractiveMeshManager::GenerateScriptBindInfoFile() // STUB: SHH 0x10396110 (we expand TArray<TString>() at dBindNames sites 2-11, retail calls all 11; frame 0x694 vs 0x6d4) // /Ob1 probe: frame 0x694 vs retail 0x6d4; no single budget step gives it (first-site charge 1-64: 694,694,694,694,694,66c,5d8; caller IL 1-64: 694,6a0,6a0,6bc,6bc,6cc,6f4; extra later site: 694,694,694,694,694,678,694)
 {
 
 
@@ -13942,7 +13942,7 @@ template TInteractiveAttachmentOverrideBound* TArray<TInteractiveAttachmentOverr
 template void TArray<TInteractiveAttachmentOverrideFeedback>::SetAllocLength(int);
 // FUNCTION: SHH 0x104141c0 ?Allocate@?$TArray@UTInteractiveAttachmentOverrideFeedback@@@@CAPAUTInteractiveAttachmentOverrideFeedback@@H@Z
 template TInteractiveAttachmentOverrideFeedback* TArray<TInteractiveAttachmentOverrideFeedback>::Allocate(int);
-// STUB: SHH 0x104142e0 ?SetAllocLength@?$TArray@UTLinkedMeshMapEntry@@@@QAEXH@Z // The shared array allocator uses a different growth and relocation branch for this record.
+// FUNCTION: SHH 0x104142e0 ?SetAllocLength@?$TArray@UTLinkedMeshMapEntry@@@@QAEXH@Z
 template void TArray<TLinkedMeshMapEntry>::SetAllocLength(int);
 // FUNCTION: SHH 0x10414450 ?Allocate@?$TArray@UTLinkedMeshMapEntry@@@@CAPAUTLinkedMeshMapEntry@@H@Z
 template TLinkedMeshMapEntry* TArray<TLinkedMeshMapEntry>::Allocate(int);

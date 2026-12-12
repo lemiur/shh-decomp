@@ -481,7 +481,7 @@ bool TWeaponComponentMelee::SerializeSaveGame(TArchive& archive) // FUNCTION: SH
 {
 	return true;
 }
-void TWeaponComponentMelee::Tick(const TGTickParams& params) // STUB: SHH 0x10461ee0 all equal but the sixth TRGBA temp (line 616): retail declines the ctor (fi 0x104652d0) for /Ob1 budget; ours keeps slack worth about four 6-store inline sites, source of retail's extra cost unknown
+void TWeaponComponentMelee::Tick(const TGTickParams& params) // STUB: SHH 0x10461ee0 all equal but the sixth TRGBA temp (line 616): retail declines the ctor (fi 0x104652d0) for /Ob1 budget; ours keeps slack worth about four 6-store inline sites, source of retail's extra cost unknown // /Ob1 probe: frame already equal to retail (slot order or code differs)
 {
 
 	if (m_bOnMoreTick || (GetInUse() && GetOwner()->m_currentState == WEAPONSTATE_USE))

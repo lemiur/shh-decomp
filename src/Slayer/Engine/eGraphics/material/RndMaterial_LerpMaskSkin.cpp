@@ -501,7 +501,7 @@ inline void TRndMaterial_LerpMaskSkin::ProcessVisualHints(TRndRenderable* pRende
 	TRndDriver::SetPixelShaderConstant(124, &shadowAttenuationParams[0].x, 0, 5, 1);
 }
 
-inline void TRndMaterial_LerpMaskSkin::ProcessVisualHintsShadowPass(TRndRenderable* pRenderable) // STUB: SHH 0x110b0030
+inline void TRndMaterial_LerpMaskSkin::ProcessVisualHintsShadowPass(TRndRenderable* pRenderable) // STUB: SHH 0x110b0030 // /Ob1 probe: frame 0x68 vs retail 0x64; retail frame with a 32-store inline call first in the body (+32 IL charged before the first site)
 {
 	if (m_pTextures)
 	{
