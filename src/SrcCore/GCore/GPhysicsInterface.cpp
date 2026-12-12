@@ -311,7 +311,7 @@ bool physics::sim::GetCharacterProxyVelocity(IObject* pObject, TVector& vVelocit
 }
 
 
-bool physics::helpers::GetObjectAABB(TBoundBox& bound, const IObject* pObj) // STUB: SHH 0x10223a40 // Retail expands the minimum-corner ToSlayerVector and rejects the maximum-corner one on budget; with the SDK hkVector4 forms and the copy-initialised ToSlayerVector ours expands both (frame 0x120 vs 0x110). Code-free caller statements also raise the budget; ToSlayerVector +1 IL unit breaks RenderCtrlF1Style 0x10f88720.
+bool physics::helpers::GetObjectAABB(TBoundBox& bound, const IObject* pObj) // STUB: SHH 0x10223a40 // /Ob1 probes: retail cap-declines the second ToSlayerVector (its copy-initialised tempV expands hkVector4::operator=, about 9.25 IL, once the share reaches 3x that; ours gives the second site 7.25 per child, the first 7.8). Retail charges 12-17 IL fewer before line 336: dropping the four getColumn(i) = colI statements of the hkTransform copy constructor matches it with no other change tree-wide, so the FPU hkTransform.inl copy constructor (same code, less IL) is the likely cause.
 {
 	ASSERT(pObj);
 	ASSERT(pObj->m_physicsRep);

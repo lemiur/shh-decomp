@@ -195,7 +195,7 @@ int g_numBodies;
 
 
 
-physics::TRigidBody::TRigidBody(IObject* owner, const physics::TRigidBodyProps& props, hkpRigidBody* rb) // STUB: SHH 0x10f9aec0 // Ours expands ToHavokVector (havokstandard.h:32-37) at setPositionAndRotation where retail rejects it on budget (frame 0x148 vs 0x138, the expanded newV); ToHavokVector +4 IL units matches it but breaks LineTrace 0x10f7eac0 and ShapeTrace 0x10f7fac0.
+physics::TRigidBody::TRigidBody(IObject* owner, const physics::TRigidBodyProps& props, hkpRigidBody* rb) // STUB: SHH 0x10f9aec0 // /Ob1 probes: retail cap-declines ToHavokVector (a child expands in its trial). Ours charges the declined ToHavokRotation about 32 IL; 29.5 or less before the statement, or one later inline site fewer, gives retail's call and frame 0x138. hkBool/getColumn __forceinline change nothing; a direct m_allowedPenetrationDepth store changes the code.
 	: TCollisionRep(owner), m_keyframeTarget(true), m_keyframeDirty(false), m_linkedObject(0), m_meshRefIndex(0), m_props(props), m_identityTransform(false), m_ToSlayerTransform(true), m_InitialOffset(true), m_rigidBody(0), m_shape(0)
 {
 	m_PreStepNode.SetEntityNodeData(this);

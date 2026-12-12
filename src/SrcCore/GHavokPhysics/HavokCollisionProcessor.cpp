@@ -18,7 +18,7 @@ TGlobalCollisionListener::TGlobalCollisionListener(TWorld* world) // FUNCTION: S
 	m_world = world;
 	m_world->GetHavokWorld()->addCollisionListener(this);
 }
-void TGlobalCollisionListener::contactPointAddedCallback(hkpContactPointAddedEvent& event) // STUB: SHH 0x10f78870 // Ours expands CastVector(getNormal()) where retail declines it (frame 0x1a0 vs 0x190); CastVector(const hkVector4&) +1 IL unit gives 63% but breaks its fi 0x102243a0, 0x10567130 and 0x10f7df40.
+void TGlobalCollisionListener::contactPointAddedCallback(hkpContactPointAddedEvent& event) // STUB: SHH 0x10f78870 // getShapeKey() is retail's temp at both GetSurfaceMaterial calls. CastVector(getNormal()) expands in ours with over 80 IL of budget slack, so retail cap-declines it in this init-of-local context only (FillInfo and Event_ProcessProxyConstraints expand it): HK_ASSERT as `if (1) {} else` declines it (58%, then a register-rotation shift at getDistance) but breaks 31 claimed functions.
 {
 	const hkpCollidable* pCollidableA = event.m_bodyA->getRootCollidable();
 	const hkpCollidable* pCollidableB = event.m_bodyB->getRootCollidable();
@@ -55,7 +55,7 @@ void TGlobalCollisionListener::contactPointAddedCallback(hkpContactPointAddedEve
 		BumpInOwnerA.m_surfaceMaterialId = 0;
 
 		if (pRigidBodyB->GetUserData() == TPhysicsManager::Instance()->GetWorld())
-			BumpInOwnerA.m_surfaceMaterialId = reinterpret_cast<unsigned int>(GetSurfaceMaterial(pCollidableA, pCollidableA->m_shapeKey));
+			BumpInOwnerA.m_surfaceMaterialId = reinterpret_cast<unsigned int>(GetSurfaceMaterial(pCollidableA, pCollidableA->getShapeKey()));
 
 		TEventOutput_Bump bumpOutOwnerA;
 		pRbOwnerA->Event_Bump(BumpInOwnerA, bumpOutOwnerA);
@@ -76,7 +76,7 @@ void TGlobalCollisionListener::contactPointAddedCallback(hkpContactPointAddedEve
 		BumpInOwnerB.m_surfaceMaterialId = 0;
 
 		if (pRigidBodyA->GetUserData() == TPhysicsManager::Instance()->GetWorld())
-			BumpInOwnerB.m_surfaceMaterialId = reinterpret_cast<unsigned int>(GetSurfaceMaterial(pCollidableB, pCollidableB->m_shapeKey));
+			BumpInOwnerB.m_surfaceMaterialId = reinterpret_cast<unsigned int>(GetSurfaceMaterial(pCollidableB, pCollidableB->getShapeKey()));
 
 		TEventOutput_Bump bumpOutOwnerB;
 		pRbOwnerB->Event_Bump(BumpInOwnerB, bumpOutOwnerB);

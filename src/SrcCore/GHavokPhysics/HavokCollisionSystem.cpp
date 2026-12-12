@@ -328,21 +328,21 @@ void physics::TObjectInterface::SetCharacterProxy(TCharacterProxy* proxy) // FUN
 	m_characterProxy = proxy;
 }
 
-void physics::TObjectInterface::CreateRagdollSystem(const TRagdoll* ragdoll, const TRigidBodyProps& props) // STUB: SHH 0x10f7a540 // Retail declines both TPhysicsManager::Instance expansions in the ragdoll setup. (lines 338-339); a TPhysicsManager::Instance() wrapper changes nothing
+void physics::TObjectInterface::CreateRagdollSystem(const TRagdoll* ragdoll, const TRigidBodyProps& props) // FUNCTION: SHH 0x10f7a540
 {
 	memory::TScopeMemTracker __scope_mem_tracker("Havok_Physics", MEMORYGROUP_PROGRAMMING);
 	for (int i = 0; i < ragdoll->m_RagdollInstance->m_rigidBodies.getSize(); ++i)
 	{
 		TRigidBody* body = new TRigidBody(m_parent, props, ragdoll->m_RagdollInstance->m_rigidBodies[i]);
 		m_rigidBodies.Add(body);
-		TPhysicsManager::Instance()->NotifyEntityAdded(this);
+		Instance()->NotifyEntityAdded(this);
 		ragdoll->m_RagdollInstance->m_rigidBodies[i]->addCollisionListener(TRagdollCollisionListener::Instance(Instance()->GetWorld()));
 	}
 	for (int i = 0; i < ragdoll->m_RagdollInstance->m_constraints.getSize(); ++i)
 	{
 		hkpConstraintInstance* curConstraint = static_cast<hkpConstraintInstance*>(ragdoll->m_RagdollInstance->m_constraints[i]);
-		hkpRigidBody* bodyA = static_cast<hkpRigidBody*>(curConstraint->m_entities[0]);
-		hkpRigidBody* bodyB = static_cast<hkpRigidBody*>(curConstraint->m_entities[1]);
+		hkpRigidBody* bodyA = static_cast<hkpRigidBody*>(curConstraint->getEntityA());
+		hkpRigidBody* bodyB = static_cast<hkpRigidBody*>(curConstraint->getEntityB());
 		int indexA = -1;
 		int indexB = -1;
 		for (int j = 0; j < m_rigidBodies.Length(); ++j)
@@ -353,7 +353,7 @@ void physics::TObjectInterface::CreateRagdollSystem(const TRagdoll* ragdoll, con
 				indexB = j;
 			if (indexA != -1 && indexB != -1)
 			{
-				TConstraint* constraint = new TConstraint(m_rigidBodies[indexA], m_rigidBodies[indexB], curConstraint->m_data, curConstraint);
+				TConstraint* constraint = new TConstraint(m_rigidBodies[indexA], m_rigidBodies[indexB], curConstraint->getData(), curConstraint);
 				m_rigidBodies[indexB]->AddConstraint(constraint);
 				m_rigidBodies[indexA]->AddConstraint(constraint);
 				curConstraint->addReference();
