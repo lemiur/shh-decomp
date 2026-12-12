@@ -155,7 +155,7 @@ namespace physics
 
 
 namespace physics {
-hkpMeshShape* CreateMeshShape(const TArray<float>& vertexBuffer, const TArray<unsigned short>& dIndexBuffer, const TMeshBoundInfo::TMesh* pCollisionData, TFaceContainer* pFaceContainer) // STUB: SHH 0x108b03a0 // The material and face lookup scopes leave an eight-byte frame difference.
+hkpMeshShape* CreateMeshShape(const TArray<float>& vertexBuffer, const TArray<unsigned short>& dIndexBuffer, const TMeshBoundInfo::TMesh* pCollisionData, TFaceContainer* pFaceContainer) // FUNCTION: SHH 0x108b03a0
 {	ASSERT(pCollisionData || pFaceContainer);
 
 
@@ -165,16 +165,16 @@ hkpMeshShape* CreateMeshShape(const TArray<float>& vertexBuffer, const TArray<un
 		NumberOfFaces = pCollisionData->m_faces.Length();
 	else
 		NumberOfFaces = pFaceContainer->m_dFaceList.Length();
-	TSurfaceEdgePropertyManager* pPropMan = TSurfaceEdgePropertyManager::GetInstance();
+	TSurfaceEdgePropertyManager* pSurfaceManager = TSurfaceEdgePropertyManager::GetInstance();
 
-	unsigned short* pMatIndices = new unsigned short[NumberOfFaces];
-
-
+	unsigned short* pMeshFaceIndices = new unsigned short[NumberOfFaces];
 
 
 
 
-	TPhysicsMeshMaterial* pSurfaceMaterials = new TPhysicsMeshMaterial[NumberOfFaces];
+
+
+	TPhysicsMeshMaterial* pMeshFaceMaterialList = new TPhysicsMeshMaterial[NumberOfFaces];
 
 
 
@@ -191,28 +191,28 @@ hkpMeshShape* CreateMeshShape(const TArray<float>& vertexBuffer, const TArray<un
 
 	if (!pFaceContainer)
 	{
-		for (int i = 0, num = NumberOfFaces; i < num; ++i)
+		for (int i = 0, Count = NumberOfFaces; i < Count; ++i)
 		{
-			if (s_debugFaceIndex == i) { int bp = 0; }
-			TPhysicsMeshMaterial& material = pSurfaceMaterials[i];
-			const TMeshBoundInfo::TFaceInformation& face = pCollisionData->m_faces.At(i);
-			if (face.m_faceHvkMaterial.Length() > 1) { int bp = 0; }
-			material.m_pMaterial = pPropMan->Find(face.m_faceHvkMaterial.At(0));
-			material.m_filterInfo = GetPhysClassFromFaceList(face.m_faceHvkMaterial);
-			pMatIndices[i] = (unsigned short)i;
+			if (s_debugFaceIndex == i) { int pp = 0; }
+			TPhysicsMeshMaterial& MeshFaceMaterial = pMeshFaceMaterialList[i];
+			const TMeshBoundInfo::TFaceInformation& FaceInfo = pCollisionData->m_faces[i];
+			if (FaceInfo.m_faceHvkMaterial.Length() > 1) { int DebugTemp = 0; }
+			MeshFaceMaterial.m_pMaterial = pSurfaceManager->Find(FaceInfo.m_faceHvkMaterial[0]);
+			MeshFaceMaterial.m_filterInfo = GetPhysClassFromFaceList(FaceInfo.m_faceHvkMaterial);
+			pMeshFaceIndices[i] = (unsigned short)i;
 		}
 	}
 	else
 	{
-		for (int i = 0, num = NumberOfFaces; i < num; ++i)
+		for (int i = 0, Count = NumberOfFaces; i < Count; ++i)
 		{
-			if (s_debugFaceIndex == i) { int bp = 0; }
-			TPhysicsMeshMaterial& material = pSurfaceMaterials[i];
-			TFaceContainer::TFace& face = pFaceContainer->m_dFaceList.At(i);
-			if (face.m_dMaterialNameList.Length() > 1) { int bp = 0; }
-			material.m_pMaterial = pPropMan->Find(face.m_dMaterialNameList.At(0));
-			material.m_filterInfo = GetPhysClassFromFaceList(face.m_dMaterialNameList);
-			pMatIndices[i] = (unsigned short)i;
+			if (s_debugFaceIndex == i) { int pp = 0; }
+			TPhysicsMeshMaterial& MeshFaceMaterial = pMeshFaceMaterialList[i];
+			TFaceContainer::TFace& Face = pFaceContainer->m_dFaceList[i];
+			if (Face.m_dMaterialNameList.Length() > 1) { int DebugTemp = 0; }
+			MeshFaceMaterial.m_pMaterial = pSurfaceManager->Find(Face.m_dMaterialNameList[0]);
+			MeshFaceMaterial.m_filterInfo = GetPhysClassFromFaceList(Face.m_dMaterialNameList);
+			pMeshFaceIndices[i] = (unsigned short)i;
 		}
 	}
 
@@ -271,17 +271,17 @@ hkpMeshShape* CreateMeshShape(const TArray<float>& vertexBuffer, const TArray<un
 
 	hkpMeshShape::Subpart part;
 	part.m_numTriangles = dIndexBuffer.Length() / 3;
-	part.m_vertexBase = &vertexBuffer.At(0);
+	part.m_vertexBase = &vertexBuffer[0];
 	part.m_vertexStriding = 12;
 	part.m_numVertices = vertexBuffer.Length() / 3;
-	part.m_indexBase = &dIndexBuffer.At(0);
+	part.m_indexBase = &dIndexBuffer[0];
 	part.m_indexStriding = 6;
 	part.m_stridingType = hkpMeshShape::INDICES_INT16;
-	part.m_materialIndexBase = pMatIndices;
+	part.m_materialIndexBase = pMeshFaceIndices;
 	part.m_materialIndexStriding = 2;
 	part.m_materialIndexStridingType = hkpMeshShape::MATERIAL_INDICES_INT16;
 	part.m_numMaterials = NumberOfFaces;
-	part.m_materialBase = pSurfaceMaterials;
+	part.m_materialBase = pMeshFaceMaterialList;
 	part.m_materialStriding = 8;
 
 
