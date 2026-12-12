@@ -1777,7 +1777,7 @@ void IMesh::Event_ActivatedByPhysics() // FUNCTION: SHH 0x1041dd90
 	}
 }
 
-bool IMesh::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // STUB: SHH 0x1041b9c0 // The active-body check leaves an extra four-byte stack slot between IsEmpty and isActive. // /Ob1 probe: frame 0x1b0 vs retail 0x1ac; retail frame with a 64-store inline call first in the body (+64 IL charged before the first site)
+bool IMesh::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x1041b9c0
 {
 	bool status = IObject::GetDebugWatchInfo(dList, mode, worldOrigin);
 
@@ -1799,10 +1799,10 @@ bool IMesh::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVec
 		case WATCHMODE_UNK13:
 		{
 			TWatchText aText;
-			aText.color.a = 255;
-			aText.color.r = 255;
-			aText.color.g = 64;
-			aText.color.b = 64;
+			aText.color.Set(255, 255, 64, 64);
+
+
+
 			aText.string.Set("Physics Class = ");
 			aText.string += GetCollisionFilterMapName(m_myClass);
 			dList.Add(aText);
@@ -1817,10 +1817,10 @@ bool IMesh::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVec
 	{
 		// R36: original builds aText then adds a separate temporary TWatchText instead of aText.
 		TWatchText aText;
-		aText.color.a = 255;
-		aText.color.r = 255;
-		aText.color.g = 85;
-		aText.color.b = 85;
+		aText.color.Set(255, 255, 85, 85);
+
+
+
 		aText.string.Set("Tick: %s", (managerFlags & MANAGERFLAG_UNK8) ? "Enabled" : "Disabled");
 		dList.Add(TWatchText(TString("Tick: %s", (managerFlags & MANAGERFLAG_UNK8) ? "Enabled" : "Disabled"), TColor(0xffffffff)));
 	}
@@ -1866,20 +1866,20 @@ bool IMesh::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVec
 			if (dRigidBodyList[0]->GetRigidBody()->isActive())
 			{
 				TWatchText aText;
-				aText.color.a = 255;
-				aText.color.r = 255;
-				aText.color.g = 85;
-				aText.color.b = 85;
+				aText.color.Set(255, 255, 85, 85);
+
+
+
 				aText.string.Set("Collision: Active Shape: %s", hkGetShapeTypeName(dRigidBodyList[0]->GetRigidBody()->getCollidable()->getShape()->getType()));
 				dList.Add(aText);
 			}
 			else
 			{
 				TWatchText aText;
-				aText.color.a = 255;
-				aText.color.r = 85;
-				aText.color.g = 255;
-				aText.color.b = 85;
+				aText.color.Set(255, 85, 255, 85);
+
+
+
 				aText.string.Set("Collision: Inactive Shape: %s", hkGetShapeTypeName(dRigidBodyList[0]->GetRigidBody()->getCollidable()->getShape()->getType()));
 				dList.Add(aText);
 			}
