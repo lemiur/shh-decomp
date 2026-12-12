@@ -379,7 +379,7 @@ void TRndTextureOperator_BlendBlit::Execute() // FUNCTION: SHH 0x11074320
 // FUNCTION: SHH 0x11075420 ?SetRenderTarget@TRndFrameBuffer@@QAEXIPAUTRndTexture@@IW4eRndCubeFaceID@@_N@Z
 // FUNCTION: SHH 0x11075540 ?SetPixelShaderConstant@TRndDriver@@SAXIPBMHHH@Z
 // FUNCTION: SHH 0x110755a0 ?GetFrameBufferDimension@TRndDriver@@SA_NAAI0@Z
-// STUB: SHH 0x11075630 ?SetFrameBuffer@TRndDriver@@CAXABUTRndFrameBuffer@@@Z // GetPlatformSpecific() on both active handles, renderTarget/pColorSurface/pOldColorSurface and ASSERTMSG at 357 give 788 bytes. Only +0x1a2 (__FILE__) differs in the caller probe. Apply in RndDriver_DX9.hpp, preserving line 490.
+// STUB: SHH 0x11075630 ?SetFrameBuffer@TRndDriver@@CAXABUTRndFrameBuffer@@@Z // 788 bytes with GetPlatformSpecific() on both active handles and renderTarget/pColorSurface/pOldColorSurface. Only +0x1a2 differs in the probe: retail names RndDriver_DX9.hpp via this /I path, ASSERTMSG at 357 (keep marker 490).
 // FUNCTION: SHH 0x11075a10 ?StencilTestEnable_Set@TRndDriver@@SAXI@Z
 // FUNCTION: SHH 0x11075af0 ?SetPixelShader@TRndDriver@@SAXPAUTRndPShader@@@Z
 // FUNCTION: SHH 0x11075b60 ??0TRectangle@@QAE@ABU0@@Z

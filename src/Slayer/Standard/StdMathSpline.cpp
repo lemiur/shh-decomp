@@ -420,7 +420,7 @@ inline float Dot(const TVector& pV1, const TVector& pV2) // FUNCTION: SHH 0x1008
 }
 #include "StdMathPlane.h"
 
-float TKBPosSpline::GetTimeFromClosestPosition(const TVector& pos) // STUB: SHH 0x1008ce20 // 2251/2251. DistanceToPlane changes +3fe and Normal temporaries give 2270. Check chord lifetimes through the second Normalize and the +525 multiply.
+float TKBPosSpline::GetTimeFromClosestPosition(const TVector& pos) // STUB: SHH 0x1008ce20 // 2251/2251. LengthSquared inside Normalize doubles the differences to 30. Check how v1 and v2 stay live across the sum at X360 line 481.
 {
 	TKBPosKeyframe* key;
 	// The original assumes a squared distance will fall below the initial bound.
