@@ -67,7 +67,7 @@ struct TStack : private TArray<T>
 	const T& Top() const
 	{
 		ASSERT(!this->IsEmpty());
-		return this->Back();
+		return this->At(TArray<T>::Length() - 1);
 	}
 private:
 	int m_nItems;
