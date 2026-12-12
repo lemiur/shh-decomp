@@ -92,11 +92,11 @@ inline SA_ERROR StdAudioPatchBase<T>::AcquireOutputBuffer(const unsigned int req
 	if (!IsBufferEnabled())
 		EnableBuffer();
 
-	if (!m_bOutputJustReceivedHeartbeat)
+	if (m_bOutputJustReceivedHeartbeat == false)
 	{
 		unsigned int nOutputRangeSize = m_OutputRangeEnd - m_OutputRangeBegin;
 		actualSize = nOutputRangeSize;
-		if (outputBuffer)
+		if (outputBuffer != NULL)
 			*outputBuffer = m_Buffer.Begin() + m_InputRangeEnd;
 		if (m_nReaders >= SA_MAX_PATCH_READERS)
 			return SA_WARNING_TOO_MANY_OUTPUTS;
@@ -113,7 +113,7 @@ inline SA_ERROR StdAudioPatchBase<T>::AcquireOutputBuffer(const unsigned int req
 		if (m_OutputRangeEnd < m_OutputRangeBegin)
 			m_OutputRangeEnd = m_OutputRangeBegin;
 		actualSize = m_OutputRangeEnd - m_OutputRangeBegin;
-		if (outputBuffer)
+		if (outputBuffer != NULL)
 			*outputBuffer = m_Buffer.Begin() + m_OutputRangeBegin;
 	}
 

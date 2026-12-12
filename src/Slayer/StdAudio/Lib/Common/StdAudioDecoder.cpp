@@ -74,7 +74,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoder::CreatePlugs() // FUNCTION: SHH 0x1
 
 
 
-StdAudio::SA_ERROR StdAudio::StdAudioDecoder::CreatePatches() // STUB: SHH 0x10c31ec0 // /Ob1 probe: sig probes give ours Float-ctor trial nesting Reset 1, StdAudioPatchBase 2, Length 4, GetBuffer 1, StdAudioBuffer ctor 2, Resize 1; retail 0x78 = the nested Reset not tried while its StdAudioBuffer ctor stays tried, reached by +12 IL in StdAudioPatchBase<T>::Reset (k=12 stores; k<=11 no). X360 Reset matches ours but for the local name; no evidenced +12 spelling.
+StdAudio::SA_ERROR StdAudio::StdAudioDecoder::CreatePatches() // STUB: SHH 0x10c31ec0 // Frame 0x94 vs 0x78. Value initialization, !ppInput and m_Buffer[i] in Reset leave the Float constructor trial unchanged. Check Reset for the 12 IL that would exclude it from the trial.
 { // Exact but for the frame (0x94, retail 0x78): StdAudioPatchFloat's inline ctor is size-rejected here and reserves 0x1c more; with that ctor declared only, the function matches.
 	StdAudioPlug* ppInput = GetInputPlug();
 	if (ppInput == 0)

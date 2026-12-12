@@ -29,12 +29,12 @@ TXMLStrRef::TXMLStrRef() // FUNCTION: SHH 0x10fa5f10
 
 TXMLStrRef::TXMLStrRef(const TXMLStrRef& other) // FUNCTION: SHH 0x10fa5f30
 {
-	m_name = other.m_name;
+	m_idsName = other.m_idsName;
 }
 
 void TXMLStrRef::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10fa5f90 // Open. The XML attribute call agrees, but the retail frame retains initialization from the inlined formatter
 {
-	f.XML_Attr("Name", m_name);
+	f.XML_Attr("Name", m_idsName);
 }
 
 TXMLBoneGroup::TXMLBoneGroup() // FUNCTION: SHH 0x10fa5fc0
@@ -879,7 +879,7 @@ void TBoneGroupInstance::CleanupLevelData() // FUNCTION: SHH 0x10faa100
 
 
 
-void TBoneGroupInstance::ResolveReference(const TBoneGroupInstance* boneGroup) // STUB: SHH 0x10faa170 // The declined bone lookup helpers are missing eight bytes of frame reservation. // /Ob1 probe: frame 0x1f0 vs retail 0x200; no single budget step gives it (first-site charge 1-64: 1f0,1f0,1f0,1e8,1dc,1d8,1c0; caller IL 1-64: 1f0,1f0,1f8,1f8,204,21c,240; extra later site: 1f0,1f0,1f0,1f0,1f0,1f0,1f0) // X360 _d local names (queue, checkList, currentGroup, hnd2) are byte-neutral; only the high 16-byte reservation block differs (slots below 0x1b0 equal)
+void TBoneGroupInstance::ResolveReference(const TBoneGroupInstance* boneGroup) // STUB: SHH 0x10faa170 // Frame 0x1f0 vs 0x200 above slot 0x1b0. Queue/checkList Push is neutral, m_dBones.Push adds 11 bytes, GetSkeletonData throughout adds 119. Trace the nested GetBoneGroup trials next.
 {
 	ASSERTMSG(boneGroup, TString("NULL pointer passes into ResolveReference tell Neal this should never happen"));
 	Warning(WARNING_Scripting, TString("Bone group instance could not finish init constains a circular reference", boneGroup->GetName().ToCharPtr()));
@@ -1120,7 +1120,7 @@ void TBoneGroupManager::InsertNewEntries(TBoneGroupXmlList& groups, int index) /
 	}
 	for (int i = groups.m_dFiles.Length() - 1; i >= 0; --i)
 	{
-		m_dBoneGroupSkeletonData.At(index).AddFileName(groups.m_dFiles[i].m_name);
+		m_dBoneGroupSkeletonData.At(index).AddFileName(groups.m_dFiles[i].GetName());
 	}
 }
 
@@ -1168,7 +1168,7 @@ const int TBoneGroupManager::RegisterBoneGroupInstance(const TIDString& name, Ha
 
 
 
-void TBoneGroupManager::GetBoneGroupDebugInfo(TArray<TSkeletonBoneGroupsDebugInfo>& debugInfo) // STUB: SHH 0x10fab9b0 // X360 _d body, names and lines (braces at 1175/1179/1187/1189/1191/1194/1196/1198) move the frame 0x148 -> 0x164, retail 0x170: 12 bytes of declined-inline reservation above the named locals still missing; .At(i) at any site shrinks it, unbracing 1189/1191 or 1194/1196 too. The calls agree with X360 _d and retail; the missing 12 bytes sit on line 1200, between the GetSkeletonData temp and the GetName this-temp (ours 12 unused, retail 24; the same gap on line 1188 is 12 in both). Sig probes: the 12 bytes are not At (no At trial in either), and 2-8 caller-IL stores at the end give retail exactly (k=1 does not); X360 `const int skeletonData` on GetBoneGroupSkeletonData and post-decrement loops are neutral
+void TBoneGroupManager::GetBoneGroupDebugInfo(TArray<TSkeletonBoneGroupsDebugInfo>& debugInfo) // STUB: SHH 0x10fab9b0 // Line 1200 lacks 12 reserved bytes before GetName (0x164 vs 0x170). Push is neutral except at 1195 (+10 code bytes), At shrinks the frame. Inspect the GetBoneGroupSkeletonData trial against 1188 (2-8 more caller IL stores suffice).
 {
 	debugInfo.Clear();
 	for (int i = m_dBoneGroupInstances.Length() - 1; i >= 0; --i)
@@ -1297,7 +1297,7 @@ const int TBoneGroupManager::CreateBoneGroupInstance(int group, HavokAnimationAP
 
 
 
-void TBoneGroupManager::GetAllBoneGroupFileNames(const char* skeletonName, TArray<TString>& dFileNames) // STUB: SHH 0x10fac650 // X360 _d names (byte-neutral). Retail expands the string-array constructors and the mapped extent includes ValidateName. Code is identical up to the first TArray<TString>() (retail expands it around a TArrayManaged() call, ours calls it); 1-32 caller-IL stores and an initializer-list TArrayManaged() do not flip it (same family as PeturbWaterPrivate)
+void TBoneGroupManager::GetAllBoneGroupFileNames(const char* skeletonName, TArray<TString>& dFileNames) // FUNCTION: SHH 0x10fac650
 {
 	dFileNames.Clear();
 	TString fileName(skeletonName);
@@ -1318,7 +1318,7 @@ void TBoneGroupManager::GetAllBoneGroupFileNames(const char* skeletonName, TArra
 	}
 	dFileNames.Add(skeletonName);
 	TArray<TString> fileNameQueue;
-	fileNameQueue.Add(fileName);
+	fileNameQueue.Push(fileName);
 	TArray<TString> dEnsureUniqueFileNames;
 	dEnsureUniqueFileNames.Add(fileName);
 	while (fileNameQueue.Length())
@@ -1343,10 +1343,10 @@ void TBoneGroupManager::GetAllBoneGroupFileNames(const char* skeletonName, TArra
 				for (int i = tmpList.m_dFiles.Length() - 1; i >= 0; --i)
 				{
 					// Original quirk: tests AddUnique() as bool rather than >= 0.
-					if (dEnsureUniqueFileNames.AddUnique(tmpList.m_dFiles[i].m_name))
+					if (dEnsureUniqueFileNames.AddUnique(tmpList.m_dFiles[i].GetName()))
 					{
-						fileNameQueue.Add(tmpList.m_dFiles[i].m_name);
-						dFileNames.Add(tmpList.m_dFiles[i].m_name);
+						fileNameQueue.Push(tmpList.m_dFiles[i].GetName());
+						dFileNames.Add(tmpList.m_dFiles[i].GetName());
 					}
 				}
 			}
