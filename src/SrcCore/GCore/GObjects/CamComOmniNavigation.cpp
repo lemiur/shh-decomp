@@ -445,7 +445,7 @@ void TCamComOmniNavigation::TickReset() // FUNCTION: SHH 0x10828340
 
 
 
-void TCamComOmniNavigation::AdjustLocation(const TVector& newLocation, bool bForceUpdate) // STUB: SHH 0x10828930 // Code equal but for line 457's dot product: retail evaluates view ^ TVector(0,0,1) right operand first (z term first), ours left first; swapped operands, free Normal(x) and MMin/MMax forms do not change it. X360 _d also expands it z first.
+void TCamComOmniNavigation::AdjustLocation(const TVector& newLocation, bool bForceUpdate) // STUB: SHH 0x10828930 // Code equal but for line 457's dot product: retail evaluates it right operand first (z term first, TVector(0,0,1) loaded before view in each term). Exact with `float d = TVector(0.0f, 0.0f, 1.0f) ^ view; pitch = MACos(d);` or with MACos(const float& value): the dot product bound to an object goes right-first, bound to MACos's by-value parameter left-first. Not landed: X360 _d has no such local and types MACos(const float).
 {
 	if (bForceUpdate || (!InDebugMode() && !IsResetting() && !IsRotating()))
 	{
