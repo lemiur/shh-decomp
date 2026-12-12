@@ -831,7 +831,7 @@ bool TAIMovement::IsMoving() // FUNCTION: SHH 0x106985d0
 
 
 
-void TAIMovement::GenerateSpline() // STUB: SHH 0x10698610
+void TAIMovement::GenerateSpline() // STUB: SHH 0x10698610 // MMin (direct form) at the four tangent-length sites matches retail's min code; still blocked: retail expands (vEnd - ...).Normal() for vTan2 (Set, Normalize, Set; frame 528) where ours declines it (512)
 {
 
 
@@ -895,8 +895,8 @@ void TAIMovement::GenerateSpline() // STUB: SHH 0x10698610
 
 	float fTanLength = m_fSpline_TanOffsetPerFootPerSecond * fSpeed / 12.0f;
 
-	float fTan1Length = MathMin(fTanLength + fDist * m_fSpline_StartTangentLengthFraction, MathMin(m_fSpline_MaxTangentDistance, fDist));
-	float fTan2Length = MathMin(fTanLength + fDist * m_fSpline_EndTangentLengthFraction, MathMin(m_fSpline_MaxTangentDistance, fDist));
+	float fTan1Length = MMin(fTanLength + fDist * m_fSpline_StartTangentLengthFraction, MMin(m_fSpline_MaxTangentDistance, fDist));
+	float fTan2Length = MMin(fTanLength + fDist * m_fSpline_EndTangentLengthFraction, MMin(m_fSpline_MaxTangentDistance, fDist));
 
 
 

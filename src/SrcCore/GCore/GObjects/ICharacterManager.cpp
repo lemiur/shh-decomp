@@ -746,42 +746,42 @@ void TSpawnLocation::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1
 
 
 
-bool TSpawnLocation::TestTemplate(TCharacterTemplate* pTemplate, bool bOnlyUseExclusiveCharacter, bool bSpawnOnscreenOK) // STUB: SHH 0x10263e30 // Code agrees except the radius MMax: retail has the if/else body (an extra jmp), StdMathTrig.h has a ternary; with MathMax (if/else) retail still copies the result into radius before the call and ours passes the return slot.
+bool TSpawnLocation::TestTemplate(TCharacterTemplate* pTemplate, bool bOnlyUseExclusiveCharacter, bool bSpawnOnscreenOK) // FUNCTION: SHH 0x10263e30
 {
 	if (m_bDisabled)
 		return false;
-	if ((m_exclusiveCharacter != NULL || bOnlyUseExclusiveCharacter) && m_specificTemplate != pTemplate)
+
+
+	if ((m_exclusiveCharacter != NULL || bOnlyUseExclusiveCharacter) &&
+		m_specificTemplate != pTemplate)
 		return false;
+
 	if (m_spawnDistance > 0.0)
 	{
-		IObject* pPlayer = TGO::GetPlayer();
-		float distanceSquared = (pPlayer->Mtx_GetPosition() - m_mat.rl).LengthSquared();
-		if (m_spawnDistance * m_spawnDistance > distanceSquared)
+		float distSq = (TGO::GetPlayer()->Mtx_GetPosition() - m_mat.rl).LengthSquared();
+
+		if (m_spawnDistance * m_spawnDistance > distSq)
+		{
 			return false;
+		}
 	}
+
+
+
 	if (!bSpawnOnscreenOK && !m_canSpawnOnscreen)
 	{
 		ICharacter* pCharacter = pTemplate->m_pCharacter;
 		TVector center(m_mat.rl);
-		float halfHeight = pCharacter->GetDefaultHeight() * 0.5;
-		center.y += halfHeight;
-		float radius = MMax(halfHeight, pCharacter->GetDefaultRadius());
+		float height = pCharacter->GetDefaultHeight() * 0.5;
+		center.y += height;
+		float radius = MathMax(height, pCharacter->GetDefaultRadius());
 		return !TGO::InViewFrustum(center, radius);
 	}
+
+
+
 	return true;
 }
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 float TSpawnLocation::CalcDistanceToPoint(TVector& pos) // FUNCTION: SHH 0x10264020

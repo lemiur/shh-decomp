@@ -268,20 +268,20 @@ struct TFreeFXHandle
 	}
 };
 
-TCharEventManager::~TCharEventManager() // STUB: SHH 0x10715c90
+TCharEventManager::~TCharEventManager() // STUB: SHH 0x10715c90 // code-exact with *dpHandles[iHandle] (X360 _d names); frame 0xbc vs retail 0xb4: the At nested in operator[] reserves its locals here, retail does not try it (/Ob1 share); .At(iHandle) gives retail's frame but drops operator[]'s copy
 {
 	TArray<TFXHandle**> dpHandles;
 	dpHandles.Reserve(m_fxTable.m_table.TableSize());
 	m_fxTable.m_table.AccumulateDataPointers(dpHandles);
-	for (unsigned int i = 0; i < (unsigned int)dpHandles.Length(); ++i)
+	for (unsigned int iHandle = 0; iHandle < dpHandles.Length(); ++iHandle)
 	{
-		IFXHandleManager::ReleaseHandle(*dpHandles[i], false);
+		IFXHandleManager::ReleaseHandle(*dpHandles[iHandle], false);
 	}
 	m_fxTable.m_table.ClearAndDelete(TFreeFXHandle());
+
 	m_soundByNameTable.m_pairs.Reset();
 	m_soundByNameTable.m_table.Clear();
 }
-
 
 
 void TCharEventManager::OnMapUnload() // FUNCTION: SHH 0x10715e80

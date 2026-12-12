@@ -996,9 +996,9 @@ inline void reaction::TStringArray::MustOwnData() // FUNCTION: SHH 0x1070f7d0
 		return;
 	int nBytes = 0;
 	for (int i = 0; i < dEntry.Length(); i++)
-	{
 		nBytes += StrLen(dEntry[i]) + 1;
-	}
+
+
 	pStrTable = new TStrTable(nBytes, 64);
 	for (int i = 0; i < dEntry.Length(); i++)
 	{
@@ -1160,7 +1160,7 @@ void TReactionTable::GetSoundEntry(TSubtable_Rule* pRule, TReactionRule& rule, c
 	rule.tbl_pitchVariation = pRule->pitchVariation;
 }
 
-TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int tableType) // STUB: SHH 0x10707a70
+TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int tableType) // STUB: SHH 0x10707a70 // code-exact, frame 7668 = retail with dEntry[i] on line 1313; 36 slot rows differ: the three InitializeFromDelimitedData trials reserve 4 bytes less than retail's and the later dEntry[...] sites 4 more (no single [] / At toggle improves)
 {
 
 
@@ -1310,7 +1310,7 @@ TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int t
 			for (i = 0; i < array.dEntry.Length(); i++)
 			{
 				if (array.dEntry[i][0] == '!' && array.dEntry[i][1] == 0)
-					array.dEntry.At(i) = "";
+					array.dEntry[i] = "";
 				array.RemoveChar(' ', i);
 			}
 

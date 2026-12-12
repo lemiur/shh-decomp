@@ -248,17 +248,17 @@ IWeapon::IWeapon() // FUNCTION: SHH 0x104397f0 // The initializer list and inlin
 }
 
 
-IWeapon::~IWeapon() // STUB: SHH 0x10439b10 // The animation resource release still needs code generation comparison.
+IWeapon::~IWeapon() // STUB: SHH 0x10439b10 // code-exact (X360 _d names idx/count); frame 0x84 vs retail 0x80: ours reserves 4 more bytes above the first temporary (a declined At trial under the first loop; .At(i) there changes nothing)
 {
 	for (unsigned int i = 0; i < m_components.Length(); ++i)
 	{
 		delete m_components[i];
 	}
 	m_components.Reset();
-	for (int i = 0, animationCount = m_animations.Length(); i < animationCount; ++i)
+	for (int idx = 0, count = m_animations.Length(); idx < count; ++idx)
 	{
-		if (m_animations[i].m_animationHandle.IsPtrValid())
-			IEngine()->Res()->Unlock(m_animations[i].m_animationHandle.m_pResBase, false, false);
+		if (m_animations[idx].m_animationHandle.IsPtrValid())
+			IEngine()->Res()->Unlock(m_animations[idx].m_animationHandle.m_pResBase, false, false);
 	}
 }
 
