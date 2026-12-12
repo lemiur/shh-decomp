@@ -48,14 +48,14 @@ void IParticleSynthTemplate::Tick(const TGTickParams& params) // FUNCTION: SHH 0
 	DoTick(params.elapsed);
 }
 
-void IParticleSynthTemplate::RenderSetup(const TGTickParams&, unsigned short renderList) // STUB: SHH 0x107411b0 // 142/150. Self-initializing pRenderer gives 150 but reads and writes esp+54. Retail writes esp+50 from +54, then overwrites +50 with GetInterface. Identify the distinct source of the first copy.
+void IParticleSynthTemplate::RenderSetup(const TGTickParams&, unsigned short renderList) // FUNCTION: SHH 0x107411b0
 {
 	TFXParticleInstance* pInstance = GetParticleInstance();
-	TParticleSynthInterface* pRenderer = TParticleSynthInterface::GetInterface();
-	TMatrix4 tmCamera(true);
-	TParticlePage* pPage = pInstance->GetParticleList();
-	pRenderer->Render(pPage, *pInstance->GetRenderAttribs(EPL_Main), 0, tmCamera, Mtx_GetWorld(), renderList, false);
+	TParticleSynthInterface::GetInterface()->Render(pInstance->GetParticleList(),
+		*pInstance->GetRenderAttribs(EPL_Main), 0, TMatrix4(true), Mtx_GetWorld(), renderList, false);
 }
+
+
 
 void IParticleSynthTemplate::SlayEd_Init() // FUNCTION: SHH 0x10741250 // The original-unit byte and referent check is pending.
 {
