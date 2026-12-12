@@ -689,7 +689,7 @@ int StdFile::Seek(const TStdFileHandle* fileHandle, EStdFileSeekMode SeekPos, in
 	return 0;
 }
 
-int StdFile::Serialize(const TStdFileHandle* fileHandle, int buffSize, void* pBuff) // STUB: SHH 0x100b0f60 // At ReadSync +315 retail uses ecx vs edx. Braces and != false do not help. One code-free guard gives eax. Check the mode test expansion.
+int StdFile::Serialize(const TStdFileHandle* fileHandle, int buffSize, void* pBuff) // STUB: SHH 0x100b0f60 // Explicit int and double negation keep edx at +315. Only X360 d line 756 is free before ReadSync, one guard gives eax. Trace PC read-mode macros.
 {
 
 

@@ -460,19 +460,19 @@ MXML::~MXML() // FUNCTION: SHH 0x10cb7870
 
 unsigned int MXML::SeekChar(char aCharacter, unsigned int startPos) // FUNCTION: SHH 0x10cb55d0
 {
-	for (unsigned int nPos = startPos; nPos < m_nFileSize; ++nPos)
+	bool bFound = false;
+	unsigned int nPos;
+
+	for (nPos = startPos; nPos < m_nFileSize; ++nPos)
 	{
-		if (m_pFile[nPos] == aCharacter)
-			return nPos;
+		if (m_pFile[nPos] == aCharacter) {
+			bFound = true;
+			break;
+		}
 	}
-	return -1;
+	if (!bFound) return -1;
+	return nPos;
 }
-
-
-
-
-
-
 
 int MXML::SeekAlphaChar(unsigned int startPos) // FUNCTION: SHH 0x10cb5600
 {
@@ -550,7 +550,7 @@ ETokenType MXML::ReadToken() // FUNCTION: SHH 0x10cb5650
 
 
 
-int MXML::ReadValue(unsigned int startPos) // STUB: SHH 0x10cb5710 // SeekChar early exit goes to +4e vs +25. A result/break loses SeekChar, ReadToken and ReadNodes. Check the caller's endPos lifetime.
+int MXML::ReadValue(unsigned int startPos) // FUNCTION: SHH 0x10cb5710
 {
 	int endPos = static_cast<int>(SeekChar('<', startPos));
 	int valuePos = SeekAlphaChar(startPos);

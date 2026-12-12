@@ -116,7 +116,7 @@ TQuadTree* TQuadTree::IsPointIn(TQuadTree* node, TVector& v) // FUNCTION: SHH 0x
 
 
 
-TQuadTree* TQuadTree::CreateFromList(TVectorP* pos, unsigned int numVerts, unsigned int numFaces, unsigned int numLevel) // STUB: SHH 0x100945c0 // Indexed vertex loads and advancing m_Polys first leave only ASSERT line 139 vs retail 140 at +307. Restore the PC line layout.
+TQuadTree* TQuadTree::CreateFromList(TVectorP* pos, unsigned int numVerts, unsigned int numFaces, unsigned int numLevel) // STUB: SHH 0x100945c0 // Only push at +306 differs. PC push 0x8c and X360 r line 140 agree on the node ASSERT. Restore it one line later without shifting line 142.
 {
 	TVector center;
 	TBoundBox box(pos[0], pos[0]);
