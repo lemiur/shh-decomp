@@ -382,25 +382,25 @@ void TPropertySystem::BuildCurrentNamespace() // FUNCTION: SHH 0x100d3e90
 }
 
 
-const char* TPropertySystem::GetDescription(const char* pszDesc) // STUB: SHH 0x100d9fc0 // The string temporaries use different stack slots, changing the unwind record.
+const char* TPropertySystem::GetDescription(const char* pszDesc) // FUNCTION: SHH 0x100d9fc0
 {
+	const char* pszReturn = pszDesc;
 	TString& strCurrentNamespace = GetCurrentNamespace();
 
 	if (!strCurrentNamespace.IsEmpty())
 	{
 		static TArraySorted<TString, int> s_aSortedArray;
-		TString strName = strCurrentNamespace + TString(pszDesc);
+		TString strName = strCurrentNamespace + pszDesc;
+		unsigned int nKey = reinterpret_cast<unsigned int>(*strName);
 
-
-		if (!s_aSortedArray.Contains(reinterpret_cast<int>(*strName)))
+		if (!s_aSortedArray.Contains(nKey))
 		{
-			s_aSortedArray.Add(reinterpret_cast<int>(*strName), strName);
+			s_aSortedArray.Add(nKey, strName);
 		}
 
-
-		return *strName;
+		pszReturn = *strName;
 	}
-	return pszDesc;
+	return pszReturn;
 }
 
 

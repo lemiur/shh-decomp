@@ -19,7 +19,7 @@ namespace
 		~TUnicodeMapFactory();
 		const TRndFont::TUnicodeMap* CreateUnicodeMap(int numChars);
 		const TRndFont::TUnicodeMap* CreateUnicodeMap(const unsigned short* map, int numChars);
-		void DestroyUnicodeMap(const TRndFont::TUnicodeMap* map);
+		void DestroyUnicodeMap(const TRndFont::TUnicodeMap* p);
 	private:
 		TArray<TRndFont::TUnicodeMap*> m_maps;
 	};
@@ -57,13 +57,13 @@ TResource<TRndMaterial> TRndFont::s_pMaterial;
 // GLOBAL: SHH 0x11900774
 int TRndFont::s_currentRenderList = -1;
 
-bool TRndFont::TUnicodeMap::InitASCIIMap(unsigned char (&asciiMap)[128]) const // FUNCTION: SHH 0x10fdee00
+inline bool TRndFont::TUnicodeMap::InitASCIIMap(unsigned char (&asciiMap)[128]) const // FUNCTION: SHH 0x10fdee00
 {
 	std::fill(asciiMap, asciiMap + TRndFont::m_asciiMapSize, 0);
 	int count = 0;
 	for (int recIdx = 0, nChars = m_map.Length(); recIdx < nChars; ++recIdx)
 	{
-		const TUnicodeMapRec& rec = m_map.At(recIdx);
+		const TUnicodeMapRec& rec = m_map[recIdx];
 		if (rec.unicode < TRndFont::m_asciiMapSize)
 		{
 			unsigned short i = rec.index;
@@ -193,17 +193,17 @@ inline const TRndFont::TUnicodeMap* TUnicodeMapFactory::CreateUnicodeMap(int num
 
 
 
-inline void TUnicodeMapFactory::DestroyUnicodeMap(const TRndFont::TUnicodeMap* map) // FUNCTION: SHH 0x10fdf600
+inline void TUnicodeMapFactory::DestroyUnicodeMap(const TRndFont::TUnicodeMap* p) // FUNCTION: SHH 0x10fdf600
 {
-	for (TRndFont::TUnicodeMap** p = m_maps.Begin(), **end = m_maps.End(); p != end; ++p)
+	for (TRndFont::TUnicodeMap** i = m_maps.Begin(), **end = m_maps.End(); i != end; ++i)
 	{
-		TRndFont::TUnicodeMap* pMap = *p;
-		if (map == pMap)
+		TRndFont::TUnicodeMap* map = *i;
+		if (p == map)
 		{
-			if (--pMap->m_refCounter == 0)
+			if (--map->m_refCounter == 0)
 			{
-				delete pMap;
-				m_maps.Erase(p, p + 1);
+				delete map;
+				m_maps.Erase(i);
 			}
 			return;
 		}
@@ -262,7 +262,7 @@ int TRndFont::UnicodeCharLookup(unsigned short c) const // FUNCTION: SHH 0x10fdc
 
 
 
-void TRndFont::Set(TResource<TRndTexture>& pTexture, float kerning, float masterScale, unsigned int id, int numChars, int charWidth, int charHeight, int numCharsPerLine) // STUB: SHH 0x10fdc6e0 // The fixed-grid UV temporaries and declined inline frame still differ.
+void TRndFont::Set(TResource<TRndTexture>& pTexture, float kerning, float masterScale, unsigned int id, int numChars, int charWidth, int charHeight, int numCharsPerLine) // FUNCTION: SHH 0x10fdc6e0
 {
 	if (!pTexture.IsPtrValid())
 		return;
@@ -298,7 +298,7 @@ void TRndFont::Set(TResource<TRndTexture>& pTexture, float kerning, float master
 
 
 
-void TRndFont::Set(TResource<TRndTexture>& pTexture, float kerning, float masterScale, unsigned int id, int numChars, int charWidth, int charHeight, TCharCoords* characterUV, const unsigned short* characterMap) // STUB: SHH 0x10fdc970 // The declined inline frame still differs.
+void TRndFont::Set(TResource<TRndTexture>& pTexture, float kerning, float masterScale, unsigned int id, int numChars, int charWidth, int charHeight, TCharCoords* characterUV, const unsigned short* characterMap) // FUNCTION: SHH 0x10fdc970
 {
 	if (!m_pTexture.IsPtrValid()) // Retail tests the current texture before assigning the supplied one.
 		return;
@@ -329,7 +329,7 @@ void TRndFont::Set(TResource<TRndTexture>& pTexture, float kerning, float master
 	s_fonts.Add(this);
 }
 
-TRndFont::~TRndFont() // STUB: SHH 0x10fdcbb0 // Every instruction agrees; the declined DestroyUnicodeMap reserves 48 bytes here against retail's 24.
+TRndFont::~TRndFont() // FUNCTION: SHH 0x10fdcbb0
 {
 	if (m_unicodeMap)
 		gpUnicodeMapFactory->DestroyUnicodeMap(m_unicodeMap);

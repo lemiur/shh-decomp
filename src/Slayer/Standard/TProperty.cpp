@@ -441,46 +441,46 @@ TString TProperty_GroupInterface::GetString(void* const aPropertyDataPtr, short 
 	return TString("%d Properties", GetValidChildCount(aPropertyDataPtr, nArrayIndex));
 }
 
-bool TProperty_GroupInterface::IsEqualItem(void* aPropertyDataPtr, TProperty* pProperty2, void* aPropertyDataPtr2, void* aPropertyDataPtrDefault, short nArrayIndex) // STUB: SHH 0x100c9130
+bool TProperty_GroupInterface::IsEqualItem(void* aPropertyDataPtr, TProperty* pProperty2, void* aPropertyDataPtr2, void* aPropertyDataPtrDefault, short nArrayIndex) // FUNCTION: SHH 0x100c9130
 {
-	TProperty_GroupInterface* pGroup2 = (pProperty2 && pProperty2->IsTypeOf(TProperty_GroupInterface::GetRTTI())) ? static_cast<TProperty_GroupInterface*>(pProperty2) : 0;
-	int nValidCount = GetValidChildCount(aPropertyDataPtr, nArrayIndex);
-	if (nValidCount != pGroup2->GetValidChildCount(aPropertyDataPtr, nArrayIndex))
-		return false;
+	bool bReturn = false;
+	TProperty_GroupInterface* pPropertyGroup2 = rtti_cast<TProperty_GroupInterface>(pProperty2);
+	TArray<TProperty*>& aPropertyArray = dChild;
+	TArray<TProperty*>& aPropertyArray2 = pPropertyGroup2->dChild;
+	int nChildPropertyCount = GetValidChildCount(aPropertyDataPtr, nArrayIndex);
 
-	void* pData = GetPropertyDataPtrForItem(aPropertyDataPtr, nArrayIndex);
-	void* pData2 = pGroup2->GetPropertyDataPtrForItem(aPropertyDataPtr2, nArrayIndex);
-	void* pDefault = GetPropertyDataPtrForItem(aPropertyDataPtrDefault, nArrayIndex);
-
-	int nCount = nValidCount;
-	for (int i = 0; i < nCount; ++i)
+	if (nChildPropertyCount == pPropertyGroup2->GetValidChildCount(aPropertyDataPtr, nArrayIndex))
 	{
-		if (IsChildValid(i, aPropertyDataPtr, nArrayIndex))
+		void* aChildPropertyDataPtr = GetPropertyDataPtrForItem(aPropertyDataPtr, nArrayIndex);
+		void* aChildPropertyDataPtr2 = pPropertyGroup2->GetPropertyDataPtrForItem(aPropertyDataPtr2, nArrayIndex);
+		void* aChildPropertyDataPtrDefault = GetPropertyDataPtrForItem(aPropertyDataPtrDefault, nArrayIndex);
+
+		for (int ii = 0, iTotal = nChildPropertyCount; ii < iTotal; ii++)
 		{
-			TProperty* pChild = dChild[i];
-			TProperty* pChild2 = pGroup2->dChild[i];
-			if (pChild->GetTypeInfo() == pChild2->GetTypeInfo() && pChild->IsEqual(pData, pChild2, pData2, pDefault, -1))
-				--nValidCount;
-			else
-				break;
+			if (IsChildValid(ii, aPropertyDataPtr, nArrayIndex))
+			{
+				TProperty* pPropertyChild = aPropertyArray[ii];
+				TProperty* pPropertyChild2 = aPropertyArray2[ii];
+
+				if (pPropertyChild->GetTypeInfo() == pPropertyChild2->GetTypeInfo() && pPropertyChild->IsEqual(aChildPropertyDataPtr, pPropertyChild2, aChildPropertyDataPtr2, aChildPropertyDataPtrDefault, -1))
+				{
+					nChildPropertyCount--;
+				}
+				else
+				{
+					break;
+				}
+			}
+		}
+
+		if (nChildPropertyCount == 0)
+		{
+			bReturn = true;
 		}
 	}
 
-	return nValidCount == 0;
+	return bReturn;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void TProperty_GroupInterface::UpdateRefLinks(void* const aPropertyDataPtr, THash<unsigned char*>& aRefLinkHash, int nRefType) // FUNCTION: SHH 0x100c9300
 {
@@ -546,76 +546,76 @@ void TProperty_GroupInterface::AccumulateRef(void* const aPropertyDataPtr, TArra
 		}
 	}
 }
-void TProperty_GroupInterface::SerializeItem(TArchive& aArchive, void* aPropertyDataPtr, void* aPropertyDataPtrDefault) // STUB: SHH 0x100c9d00
+void TProperty_GroupInterface::SerializeItem(TArchive& aArchive, void* aPropertyDataPtr, void* aPropertyDataPtrDefault) // FUNCTION: SHH 0x100c9d00
 {
-	if (!aPropertyDataPtr)
-		return;
-
-	if (aArchive.IsReading())
+	if (aPropertyDataPtr)
 	{
-		char szStrDesc[MAX_SERIALIZE_STRING_LENGTH];
-		int iTotal;
-		aArchive << iTotal;
-
-		for (int i = 0; i < iTotal; ++i)
+		if (aArchive.IsReading())
 		{
+			char szStrDesc[MAX_SERIALIZE_STRING_LENGTH];
+			int iTotal;
 			int len;
-			aArchive << len;
 
+			aArchive << iTotal;
 
-			ASSERT(len < MAX_SERIALIZE_STRING_LENGTH);
-			aArchive.Serialize(szStrDesc, len);
-			szStrDesc[len] = 0;
-			TProperty* pProperty = FindProperty(dChild, szStrDesc, false);
-			aArchive.SizePush();
-			if (pProperty && !(pProperty->flags & PROPERTY_READ_ONLY))
-				pProperty->SerializeProperty(aArchive, aPropertyDataPtr, aPropertyDataPtrDefault, -1);
-			aArchive.SizePop();
-		}
-	}
-	else
-	{
-		TArray<TProperty*> aPropertyArray;
-		for (int i = 0; i < dChild.Length(); ++i)
-		{
-			if (IsChildValid(i, aPropertyDataPtr, -1))
+			for (int ii = 0; ii < iTotal; ii++)
 			{
-				TProperty* pProperty = dChild[i];
-				if (!(pProperty->flags & PROPERTY_NO_SERIALIZE))
+
+				aArchive << len;
+				ASSERT(len < MAX_SERIALIZE_STRING_LENGTH);
+				aArchive.Serialize(szStrDesc, len);
+				szStrDesc[len] = 0;
+
+				TProperty* pProperty = FindProperty(dChild, szStrDesc, false);
+
+				aArchive.SizePush();
+
+				if (pProperty && !(pProperty->flags & PROPERTY_READ_ONLY))
 				{
-					if (aArchive.m_bArchiveDefaults || (pProperty->flags & PROPERTY_WRITE_DEFAULT) || !pProperty->IsSameAsDefault(aPropertyDataPtr, aPropertyDataPtrDefault, -1))
-						aPropertyArray.Add(pProperty);
+					pProperty->SerializeProperty(aArchive, aPropertyDataPtr, aPropertyDataPtrDefault, -1);
 				}
+
+				aArchive.SizePop();
 			}
 		}
-
-		int nLength = aPropertyArray.Length();
-		aArchive << nLength;
-		for (int i = 0; i < aPropertyArray.Length(); ++i)
+		else
 		{
-			TProperty* pProperty = aPropertyArray[i];
-			TString temp(pProperty->pszDesc);
-			aArchive << temp;
-			aArchive.SizePush();
-			pProperty->SerializeProperty(aArchive, aPropertyDataPtr, aPropertyDataPtrDefault, -1);
-			aArchive.SizePop();
+			TArray<TProperty*> aPropertyArray;
+
+			for (int ii = 0, iTotal = dChild.Length(); ii < iTotal; ii++)
+			{
+				if (IsChildValid(ii, aPropertyDataPtr, -1))
+				{
+					TProperty* pProperty = dChild[ii];
+
+
+					if (!(pProperty->flags & PROPERTY_NO_SERIALIZE) && (aArchive.m_bArchiveDefaults || (pProperty->flags & PROPERTY_WRITE_DEFAULT) || !pProperty->IsSameAsDefault(aPropertyDataPtr, aPropertyDataPtrDefault, -1)))
+					{
+
+						aPropertyArray.Add(pProperty);
+					}
+				}
+			}
+
+			int nLength = aPropertyArray.Length();
+
+			aArchive << nLength;
+
+			for (int ii = 0, iTotal = aPropertyArray.Length(); ii < iTotal; ii++)
+			{
+				TProperty* pProperty = aPropertyArray[ii];
+
+
+				TString temp(pProperty->pszDesc);
+				aArchive << temp;
+
+				aArchive.SizePush();
+				pProperty->SerializeProperty(aArchive, aPropertyDataPtr, aPropertyDataPtrDefault, -1);
+				aArchive.SizePop();
+			}
 		}
 	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void TProperty_GroupInterface::ConstrainItem(void* aPropertyDataPtr) // FUNCTION: SHH 0x100c9740
 {
 	if (aPropertyDataPtr)
