@@ -494,7 +494,7 @@ bool TGMMesh::Unload() // FUNCTION: SHH 0x10c07c90
 	return true;
 }
 
-void TGMMesh::Update_Base(const TMatrix4& modelToWorld, float elapsed, float scale, const TVector& vRndBoundOffset) // STUB: SHH 0x10c07f90 // /Ob1 budget: retail expands GetBoneMatrices, ours calls it (any extra earlier site flips it to expanded).
+void TGMMesh::Update_Base(const TMatrix4& modelToWorld, float elapsed, float scale, const TVector& vRndBoundOffset) // STUB: SHH 0x10c07f90 // X360 _d names and const numBones adopted. Retail keeps the At result in a temporary at both attachment sites ([] shape) and expands GetBoneMatrices; ours with [] at both differs (181 of 196 instructions), .At(ii) at one site gives 194, then the GetBoneData/GetBoneMatrices tail differs (/Ob1 budget).
 {
 	if (!m_pModel.IsResourceValid())
 		return;
@@ -503,11 +503,11 @@ void TGMMesh::Update_Base(const TMatrix4& modelToWorld, float elapsed, float sca
 
 	if (m_scaleCache != scale)
 	{
-		int numAttachments = m_dAttachment.Length();
-		for (int i = 0; i < numAttachments; ++i)
+		int nCount = m_dAttachment.Length();
+		for (int ii = 0; ii < nCount; ++ii)
 		{
-			if (m_dAttachment[i])
-				m_dAttachment[i]->SetScale(scale);
+			if (m_dAttachment[ii])
+				m_dAttachment[ii]->SetScale(scale);
 		}
 	}
 
@@ -526,10 +526,10 @@ void TGMMesh::Update_Base(const TMatrix4& modelToWorld, float elapsed, float sca
 
 	if (!m_validBoneanimState && m_pModel->GetBoneData())
 	{
-		unsigned int numBones = m_pModel->GetBoneData()->m_numBones;
-		TMatrix4* pBoneMatrices = m_pModel->GetBoneMatrices();
+		const unsigned int numBones = m_pModel->GetBoneData()->m_numBones;
+		TMatrix4* pMatrices = m_pModel->GetBoneMatrices();
 		for (unsigned int i = 0; i < numBones; ++i)
-			pBoneMatrices[i] = modelToWorld;
+			pMatrices[i] = modelToWorld;
 	}
 
 	if (m_StopCulling)
