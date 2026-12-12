@@ -801,48 +801,48 @@ bool TInputDeviceController::CanUnblock(TInputData& data) // FUNCTION: SHH 0x10f
 	return true;
 }
 
-bool TInputDeviceController::Poll() // STUB: SHH 0x10f4b390 // The axis normalization frame and local slots still differ.
+bool TInputDeviceController::Poll() // FUNCTION: SHH 0x10f4b390
 {
-	DIJOYSTATE diJoyState;
-	MemSet(&diJoyState, 0, sizeof(diJoyState));
+	DIJOYSTATE dijs;
+	MemSet(&dijs, 0, sizeof(dijs));
 	if (!TInputDevice_DI::Poll())
 		return false;
 	if (m_lEvents >= MAX_INPUT_FRAMES)
 		return true;
-	TInputData* lpData = &m_rgEvents[m_lEvents++];
-	lpData->ClearController();
-	m_lpdid->GetDeviceState(sizeof(diJoyState), &diJoyState);
-	float rX = (float)((float)diJoyState.lX / 1000.0);
-	float rY = (float)((float)-diJoyState.lY / 1000.0);
-	float rZ = (float)((float)diJoyState.lZ / 1000.0);
-	float rRx = (float)((float)diJoyState.lRx / 1000.0);
-	float rRy = (float)((float)-diJoyState.lRy / 1000.0);
-	float rRz = (float)((float)diJoyState.lRz / 1000.0);
-	AdjustValueToZones(rX);
-	AdjustValueToZones(rY);
-	AdjustValueToZones(rZ);
-	AdjustValueToZones(rRx);
-	AdjustValueToZones(rRy);
-	AdjustValueToZones(rRz);
-	lpData->JoyLX(rX);
-	lpData->JoyLY(rY);
-	lpData->JoyLZ(rZ);
-	lpData->JoyRX(rRx);
-	lpData->JoyRY(rRy);
-	lpData->JoyRZ(rRz);
+	TInputData* lpie = &m_rgEvents[m_lEvents++];
+	lpie->ClearController();
+	m_lpdid->GetDeviceState(sizeof(dijs), &dijs);
+	float lx = (float)((float)dijs.lX / 1000.0);
+	float ly = (float)((float)-dijs.lY / 1000.0);
+	float lz = (float)((float)dijs.lZ / 1000.0);
+	float rx = (float)((float)dijs.lRx / 1000.0);
+	float ry = (float)((float)-dijs.lRy / 1000.0);
+	float rz = (float)((float)dijs.lRz / 1000.0);
+	AdjustValueToZones(lx);
+	AdjustValueToZones(ly);
+	AdjustValueToZones(lz);
+	AdjustValueToZones(rx);
+	AdjustValueToZones(ry);
+	AdjustValueToZones(rz);
+	lpie->JoyLX(lx);
+	lpie->JoyLY(ly);
+	lpie->JoyLZ(lz);
+	lpie->JoyRX(rx);
+	lpie->JoyRY(ry);
+	lpie->JoyRZ(rz);
 	for (int i = 0; i < 32; ++i)
 	{
-		if (diJoyState.rgbButtons[i] & BUTTON_PRESSED)
-			lpData->SetControllerButtonValue(i, 1.0f);
+		if (dijs.rgbButtons[i] & BUTTON_PRESSED)
+			lpie->SetControllerButtonValue(i, 1.0f);
 	}
-	if ((diJoyState.rgdwPOV[0] <= 4500 && diJoyState.rgdwPOV[0] >= 0) || (diJoyState.rgdwPOV[0] >= 31500 && diJoyState.rgdwPOV[0] < 36000))
-		lpData->SetControllerButtonValue(28, 1.0f);
-	else if (diJoyState.rgdwPOV[0] <= 22500 && diJoyState.rgdwPOV[0] >= 13500)
-		lpData->SetControllerButtonValue(29, 1.0f);
-	else if (diJoyState.rgdwPOV[0] >= 22500 && diJoyState.rgdwPOV[0] <= 31500)
-		lpData->SetControllerButtonValue(30, 1.0f);
-	else if (diJoyState.rgdwPOV[0] >= 4500 && diJoyState.rgdwPOV[0] <= 13500)
-		lpData->SetControllerButtonValue(31, 1.0f);
+	if ((dijs.rgdwPOV[0] <= 4500 && dijs.rgdwPOV[0] >= 0) || (dijs.rgdwPOV[0] >= 31500 && dijs.rgdwPOV[0] < 36000))
+		lpie->SetControllerButtonValue(28, 1.0f);
+	else if (dijs.rgdwPOV[0] <= 22500 && dijs.rgdwPOV[0] >= 13500)
+		lpie->SetControllerButtonValue(29, 1.0f);
+	else if (dijs.rgdwPOV[0] >= 22500 && dijs.rgdwPOV[0] <= 31500)
+		lpie->SetControllerButtonValue(30, 1.0f);
+	else if (dijs.rgdwPOV[0] >= 4500 && dijs.rgdwPOV[0] <= 13500)
+		lpie->SetControllerButtonValue(31, 1.0f);
 	return true;
 }
 // FUNCTION: SHH 0x10f4c1b0 _IsEqualGUID
