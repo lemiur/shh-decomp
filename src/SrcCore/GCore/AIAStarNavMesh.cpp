@@ -409,98 +409,90 @@ unsigned int TAIAStarMapNavMeshPathFind::GetAStarNeighbor(TAI* pAI, TAIAStarNode
 
 
 	TAIAStarNavMeshPathFind* pAStar = (TAIAStarNavMeshPathFind*)m_pAStar;
-	if (pAStar && pAStar->GetAStarMap()->GetNumVisited() > 800)
+	if (pAStar)
 	{
 
 
 
 
+		if (pAStar->GetAStarMap()->GetNumVisited() > 800)
+		{
+
+			return (unsigned int)-1;
+		}
+	}
+
+
+
+
+	TArray<TNM_PathNode>& dPathNodes = TNMPathNodeManager::GetPathNodeList();
+	TAIAStarNodeNavMesh* pNavMeshNode = pNode;
+
+	TNM_PathNode* pPathNode = pNavMeshNode->m_pPathNode;
+	unsigned int iNeighborID = pPathNode->m_dConnections[iNeighbor];
+	TNM_PathNode* pNeighbor = &dPathNodes[iNeighborID];
+
+
+
+	if (pNeighbor->m_flags & 2)
+	{
 		return (unsigned int)-1;
 	}
 
-	TArray<TNM_PathNode>& dPathNodes = TNMPathNodeManager::GetPathNodeList();
 
 
+	bool bPotentiallyBlocked = (pNeighbor->m_flags & 1) > 0;
 
 
-
-
-
-
-
-
-
-	TAIAStarNodeNavMesh* pCurNode = pNode;
-	TNM_PathNode* pCurPathNode = pCurNode->m_pPathNode;
-
-
-
-	unsigned int neighborID = pCurPathNode->m_dConnections[iNeighbor];
-
-	TNM_PathNode* pNeighborPathNode = &dPathNodes[neighborID];
-
-
-
-
-
-
-
-	if (pNeighborPathNode->m_flags & 2)
-		return (unsigned int)-1;
-
-	bool bNeighborFlag1 = (pNeighborPathNode->m_flags & 1) > 0;
 
 	if (pAStar->GetAStarMap()->GetPathType() == PATHTYPE_DenyUnsafe)
 	{
 		float fPenaltyMultiplier = 1.0f;
-		if (!TAIFaceValidator_Safe::Validate(pAI, pCurPathNode->m_vLocation, pNeighborPathNode->m_vLocation, fPenaltyMultiplier))
+		if (!TAIFaceValidator_Safe::Validate(pAI, pPathNode->m_vLocation, pNeighbor->m_vLocation, fPenaltyMultiplier))
+		{
 			return (unsigned int)-1;
+		}
 	}
-
-
-
 
 
 
 
 	TNavMesh* pNavMesh = TNavMesh::GetInstance();
+
+
+
 	bool bIgnoreDisabled = false;
-
-	TNMFace* pCurFace = pNavMesh->GetFace(pAI->GetBrain()->Get_NavMeshFace());
-
-
-	if (pCurFace && !pCurFace->IsEnabled())
+	TNMFace* pCurrentFace = pNavMesh->GetFace(pAI->GetBrain()->Get_NavMeshFace());
+	if (pCurrentFace && !pCurrentFace->IsEnabled())
+	{
 		bIgnoreDisabled = true;
+	}
 
-	TNMEdge* pEdgeA = pNavMesh->GetEdge(pCurPathNode->m_data);
-	TNMEdgeAtr* pEdgeAtrA = pNavMesh->GetEdgeAttribute(pCurPathNode->m_data);
-	TNMEdge* pEdgeB = pNavMesh->GetEdge(pNeighborPathNode->m_data);
-	TNMEdgeAtr* pEdgeAtrB = pNavMesh->GetEdgeAttribute(pNeighborPathNode->m_data);
+	TNMEdge* pEdgeA = pNavMesh->GetEdge(pPathNode->m_data);
+	TNMEdgeAtr* pEdgeAtrA = pNavMesh->GetEdgeAttribute(pPathNode->m_data);
+
+	TNMEdge* pEdgeB = pNavMesh->GetEdge(pNeighbor->m_data);
+	TNMEdgeAtr* pEdgeAtrB = pNavMesh->GetEdgeAttribute(pNeighbor->m_data);
+
 
 
 
 
 	if (pEdgeAtrB->m_Flags.IsSet(0) || pEdgeAtrB->m_Flags.IsSet(1))
 	{
-		TVector vDir = (pNeighborPathNode->m_vLocation - pCurPathNode->m_vLocation).Normal();
+		TVector vAToB = (pNeighbor->m_vLocation - pPathNode->m_vLocation).Normal();
 
 
-		if (pEdgeAtrB->m_Flags.IsSet(0) && (vDir ^ TVector(pAI->GetOrientationPlane().n)) > 0.7f)
+		if (pEdgeAtrB->m_Flags.IsSet(0) && (vAToB ^ TVector(pAI->GetOrientationPlane().n)) > 0.7f)
+		{
 			return (unsigned int)-1;
-		else if (pEdgeAtrB->m_Flags.IsSet(1) && (vDir ^ TVector(pAI->GetOrientationPlane().n)) < -0.7f)
+		}
+		else
+		if (pEdgeAtrB->m_Flags.IsSet(1) && (vAToB ^ TVector(pAI->GetOrientationPlane().n)) < -0.7f)
+		{
 			return (unsigned int)-1;
-
-
-
-
-
-
+		}
 	}
-
-
-
-
-
 
 
 
@@ -509,61 +501,69 @@ unsigned int TAIAStarMapNavMeshPathFind::GetAStarNeighbor(TAI* pAI, TAIAStarNode
 	TNMFaceLocater EdgeBFace1 = pEdgeB->GetAreaFace1();
 	TNMFaceLocater EdgeBFace2 = pEdgeB->GetAreaFace2();
 	TNMFaceLocater SharedFace;
-	if (EdgeAFace1 == EdgeBFace1 && EdgeAFace1.IsValid() && EdgeBFace1.IsValid()) SharedFace = EdgeAFace1;
-	else if (EdgeAFace1 == EdgeBFace2 && EdgeAFace1.IsValid() && EdgeBFace2.IsValid()) SharedFace = EdgeAFace1;
-	else if (EdgeAFace2 == EdgeBFace1 && EdgeAFace2.IsValid() && EdgeBFace1.IsValid()) SharedFace = EdgeAFace2;
-	else if (EdgeAFace2 == EdgeBFace2 && EdgeAFace2.IsValid() && EdgeBFace2.IsValid()) SharedFace = EdgeAFace2;
+	if (EdgeAFace1 == EdgeBFace1 && EdgeAFace1.IsValid() && EdgeBFace1.IsValid())
+		SharedFace = EdgeAFace1;
+	else if (EdgeAFace1 == EdgeBFace2 && EdgeAFace1.IsValid() && EdgeBFace2.IsValid())
+		SharedFace = EdgeAFace1;
+	else if (EdgeAFace2 == EdgeBFace1 && EdgeAFace2.IsValid() && EdgeBFace1.IsValid())
+		SharedFace = EdgeAFace2;
+	else if (EdgeAFace2 == EdgeBFace2 && EdgeAFace2.IsValid() && EdgeBFace2.IsValid())
+		SharedFace = EdgeAFace2;
 
 
 
-
-	bool bBlocked = false;
-
-
-
+	bool bFaceBlocked = false;
 	if (SharedFace.IsValid())
 	{
+
+
 		if (!TAIFaceValidator_ValidForPathing::Validate(pAI, SharedFace, bIgnoreDisabled))
+		{
 			return (unsigned int)-1;
-
-
-
-
-
-
+		}
 
 
 
 		if (pAI)
 		{
-			TVector vFrom = pCurPathNode->m_vLocation;
-			TVector vTo = pNeighborPathNode->m_vLocation;
-			bool bValidFace = TAIFaceValidator_NotBlocked::ValidateWithCollision(pAI, vFrom, vTo, SharedFace, 12.0f, pAI->GetAttributes()->Get_MinBlockerWeight(), true);
-			if (!bValidFace)
+			TVector vFrom = pPathNode->m_vLocation;
+			TVector vTo = pNeighbor->m_vLocation;
+
+			bool bNoCollision = TAIFaceValidator_NotBlocked::ValidateWithCollision(pAI, vFrom, vTo, SharedFace, 12.0f, pAI->GetAttributes()->Get_MinBlockerWeight(), true);
+			if (!bNoCollision)
 			{
-				bBlocked = true;
+				bFaceBlocked = true;
 			}
 		}
 	}
 
 
 
+	bool bEdgesBlocked = false;
 
-
-	bool bEdgeBlocked = false;
-	if (pNavMesh->IsEdgeBlocked(pCurPathNode->m_data) || pNavMesh->IsEdgeBlocked(pNeighborPathNode->m_data))
-		bEdgeBlocked = true;
-
-
+	if (pNavMesh->IsEdgeBlocked(pPathNode->m_data) || pNavMesh->IsEdgeBlocked(pNeighbor->m_data))
+		bEdgesBlocked = true;
 
 
 
-	if (!bBlocked && !bEdgeBlocked)
+
+
+	if (!bFaceBlocked && !bEdgesBlocked)
 	{
-		return pCurPathNode->m_dConnections[iNeighbor];
+		return pPathNode->m_dConnections[iNeighbor];
 	}
 
 	return (unsigned int)-1;
+
+
+
+
+
+
+
+
+
+
 }
 
 

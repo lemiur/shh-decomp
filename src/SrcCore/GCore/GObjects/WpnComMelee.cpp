@@ -18,7 +18,7 @@ template physics::TRigidBody* rtti_cast<physics::TRigidBody>(TRTTI*);
 #include "GO.h"
 #include "../../GMesh/GMMesh.h"
 #include "../../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
-
+#include "StdBitField.h"
 // GLOBAL: SHH 0x118e4794
 const char* damageTypeStrings[] = { "None" };
 static const float DEFAULT_CAPSULE_RADIUS_RATIO = 0.33f;
@@ -481,7 +481,7 @@ bool TWeaponComponentMelee::SerializeSaveGame(TArchive& archive) // FUNCTION: SH
 {
 	return true;
 }
-void TWeaponComponentMelee::Tick(const TGTickParams& params) // STUB: SHH 0x10461ee0 all equal but the sixth TRGBA temp (line 616): retail declines the ctor (fi 0x104652d0) for /Ob1 budget. Exact with `inline` on TBitField::IsSet (StdBitField.h:56; X360 _d expands IsSet under /Ob1, GetAStarNeighbor line 475) and `#include "StdBitField.h"` on line 21, so the IsSet sites at 585/587 charge their declined IL; not landed because GetAStarNeighbor 0x105d98f0 then grows its frame 0x140 -> 0x160 (its PC body differs from X360 _d).
+void TWeaponComponentMelee::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10461ee0
 {
 
 	if (m_bOnMoreTick || (GetInUse() && GetOwner()->m_currentState == WEAPONSTATE_USE))
