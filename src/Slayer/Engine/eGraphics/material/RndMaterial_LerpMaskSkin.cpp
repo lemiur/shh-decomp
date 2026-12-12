@@ -501,7 +501,7 @@ inline void TRndMaterial_LerpMaskSkin::ProcessVisualHints(TRndRenderable* pRende
 	TRndDriver::SetPixelShaderConstant(124, &shadowAttenuationParams[0].x, 0, 5, 1);
 }
 
-inline void TRndMaterial_LerpMaskSkin::ProcessVisualHintsShadowPass(TRndRenderable* pRenderable) // STUB: SHH 0x110b0030 // Frame 0x68 vs 0x64, first extra slot in the hint SetTexture trial. GetTemporaryHintHead, GetTextureReadMask and resource conversion were neutral. Trace both stage-index trials there (+32 earlier IL fixes the frame).
+inline void TRndMaterial_LerpMaskSkin::ProcessVisualHintsShadowPass(TRndRenderable* pRenderable) // STUB: SHH 0x110b0030 // Frame 0x68 vs 0x64. Suppressing either stage helper removes 8 bytes, both 16. Internal index != 0 gives 0x64 but shifts earlier slots (98.2%). Trace the second driver index inside the hint SetTexture (+32 prior IL exact).
 {
 	if (m_pTextures)
 	{
