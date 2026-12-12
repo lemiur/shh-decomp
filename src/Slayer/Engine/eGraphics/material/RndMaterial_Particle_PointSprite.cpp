@@ -125,41 +125,41 @@ void TRndMaterial_PSprt_SetConstant() // FUNCTION: SHH 0x110c71b0
 
 
 
-void TRndMaterial_Particle_PointSprite::Render(TRndRenderable* pRenderable) // STUB: SHH 0x110c71c0 // Retail calls the first SetVertexShaderConstant (world-view) where ours expands it, and copies the near clip before building const_v.
+void TRndMaterial_Particle_PointSprite::Render(TRndRenderable* pRenderable) // STUB: SHH 0x110c71c0 // X360 _d body (names, wrappers, GetNearFarClip); /Ob1 budget: retail calls the SetVertexShaderConstant nested in the first (4x3) wrapper and expands the second, ours expands both (frame 0xa0 vs 0x90, 221 vs 210 instructions).
 {
 	if (TRndDriver::GetRenderMode() == RND_MODE_NORMAL)
 	{
 		// An instanced batch takes its visual hints from the template it instances.
-		TRndRenderable* pHintRenderable;
-		if (pRenderable->GetRenderableType() == RND_RENDERABLE_INSTANCEDIMMBATCH)
-			pHintRenderable = static_cast<TRndInstancedImmGeometry*>(pRenderable)->m_pTemplateGeometry;
+		TRndRenderableType renderableType = pRenderable->GetRenderableType();
+		TRndRenderable* pParticleGeom;
+		if (renderableType == RND_RENDERABLE_INSTANCEDIMMBATCH)
+			pParticleGeom = static_cast<TRndInstancedImmGeometry*>(pRenderable)->m_pTemplateGeometry;
 		else
-			pHintRenderable = pRenderable;
+			pParticleGeom = pRenderable;
 		unsigned int pixLightingMode = 0;
 		unsigned int vtxLightingMode = 0;
-		ProcessVisualHints(pHintRenderable, pixLightingMode, vtxLightingMode);
+		ProcessVisualHints(pParticleGeom, pixLightingMode, vtxLightingMode);
 		bool dontCare;
-		if (ApplyDebugHints(pHintRenderable, dontCare))
+		if (ApplyDebugHints(pParticleGeom, dontCare))
 		{
 			SetShaders(pixLightingMode);
-			TRndDriver::SetVertexShaderConstant(218, reinterpret_cast<const float*>(&TRndCameraState::GetShaderWorldViewMatrix()), 0, 1, 3);
-			TRndDriver::SetVertexShaderConstant(222, reinterpret_cast<const float*>(&TRndCameraState::GetShaderProjMatrix()), 0, 1, 4);
-
-			TRndCamera* pCamera = TRndCameraState::GetCurrent();
+			TRndDriver::SetVertexShaderMatrix4x3(218, reinterpret_cast<const float*>(&TRndCameraState::GetShaderWorldViewMatrix()), 0, 1);
+			TRndDriver::SetVertexShaderMatrix4x4(222, reinterpret_cast<const float*>(&TRndCameraState::GetShaderProjMatrix()), 0, 1);
+			TRndCamera* camera = TRndCameraState::GetCurrent();
 			float nearClip;
 			float farClip;
 			TRectangle view;
-			if (pCamera)
+			if (camera)
 			{
-				nearClip = pCamera->GetNearClip();
-				farClip = pCamera->GetFarClip();
-				pCamera->GetViewport(view);
+				camera->GetNearFarClip(nearClip, farClip);
+				camera->GetViewport(view);
 			}
 			else
 			{
 				nearClip = 1.0f;
 				view = TRectangle(0.0f, 0.0f, 0.0f, 0.0f);
 			}
+
 
 			TVector4 const_v(0.0f, 1.0f, 0.5f, nearClip);
 			TRndDriver::SetVertexShaderConstant(238, &const_v.x, 0, 1, 1);
