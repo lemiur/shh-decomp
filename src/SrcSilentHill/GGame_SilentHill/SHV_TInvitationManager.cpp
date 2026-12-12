@@ -68,7 +68,7 @@ void TInvitationManager::RemoveTopItemFromDisplay() // FUNCTION: SHH 0x10ea6e30
 	}
 }
 
-void TInvitationManager::DisplayTopItem() // STUB: SHH 0x10ea6f00 // FRAME -4 (0x68 vs 0x6c), code exact: the first of the five declined Top() trials skips its nested At (TErrorString temp) while the other four try it; retail reserves it at all five. Neutral IL in the caller, TArray<T>::At/IsEmpty spellings in Top and the X360 StdStack.h layout (IsEmpty/Length multi-line, Length after Top) change nothing.
+void TInvitationManager::DisplayTopItem() // STUB: SHH 0x10ea6f00 // FRAME -4 (0x68 vs 0x6c), code exact: the first of the five declined Top() trials skips its nested At (TErrorString temp) while the other four try it; retail reserves it at all five. Neutral IL in the caller, TArray<T>::At/IsEmpty spellings in Top and the X360 StdStack.h layout (IsEmpty/Length multi-line, Length after Top) change nothing. // /Ob1 probe: frame 0x68 vs retail 0x6c; retail frame with 64 more caller statements first in the body (+64 caller IL)
 {
 
 

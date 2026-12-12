@@ -10,7 +10,7 @@
 #include "RndLight.hpp"
 #include "rndWorld.h"
 #include "../../../Standard/StdCriticalSection.h"
-TRndSector::TRndSector() // STUB: SHH 0x110f5830 // The constructor frame is four bytes short and the base-class unwind funclet differs.
+TRndSector::TRndSector() // STUB: SHH 0x110f5830 // The constructor frame is four bytes short and the base-class unwind funclet differs. // /Ob1 probe: frame 0x50 vs retail 0x54; no single budget step gives it (first-site charge 1-64: 50,50,50,50,50,50,50; caller IL 1-64: 50,50,50,50,50,50,58; extra later site: 50,50,50,50,50,50,50)
 {
 	m_type = RND_SECTOR_INDOOR;
 	m_numPortals = 0;

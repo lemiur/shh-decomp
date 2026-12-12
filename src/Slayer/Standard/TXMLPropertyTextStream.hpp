@@ -71,7 +71,7 @@ template <class T> inline void TXMLPropertyTextStreamReader::XML_ChildValueList(
 	int nElements = 0;
 	for (const TXMLPropNodeLink* pWalk = GetCurrentNode()->GetChild(); pWalk; pWalk = pWalk->GetSibling())
 	{
-		if (StrICmp(*pWalk->GetName(), elementName) == 0)
+		if (!StrICmp(*pWalk->GetName(), elementName))
 		{
 			++nElements;
 		}

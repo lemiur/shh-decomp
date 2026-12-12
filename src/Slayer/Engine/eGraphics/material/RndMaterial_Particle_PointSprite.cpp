@@ -54,7 +54,7 @@ void TRndMaterial_Particle_PointSprite::LoadFromArchive(TArchive& archive, bool 
 
 
 
-void TRndMaterial_Particle_PointSprite::Enable() // STUB: SHH 0x110c6f80 // Frame 0x34 vs 0x4c: retail reserves 24 bytes for the declined SetTexture2D and SetDepthTexture inlines; every instruction matches.
+void TRndMaterial_Particle_PointSprite::Enable() // STUB: SHH 0x110c6f80 // Frame 0x34 vs 0x4c: retail reserves 24 bytes for the declined SetTexture2D and SetDepthTexture inlines; every instruction matches. // /Ob1: matches with `if (samplerStage & VERTEX_TEXTURE_STAGE)` (no `!= 0`, one IL unit less) in RndDriver_DX9.hpp GetDriverTextureStageIndex, but that undoes the sampler lever (61 claims lost) // /Ob1 probe: frame 0x3c vs retail 0x4c; retail frame with a 32-store inline call first in the body (+32 IL charged before the first site)
 {
 	if (TRndDriver::GetRenderMode() == RND_MODE_NORMAL)
 	{

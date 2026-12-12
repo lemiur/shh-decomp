@@ -5388,7 +5388,7 @@ void TResourceManager::LogStreamGroups(TString LevelName) // FUNCTION: SHH 0x10f
 
 
 
-int AdjustTextureSizeForDownresing(int nSize, TSYTImageHeader& header) // STUB: SHH 0x10f11d20 // The height scale and pitch still occupy different stack slots from retail.
+int AdjustTextureSizeForDownresing(int nSize, TSYTImageHeader& header) // STUB: SHH 0x10f11d20 // The height scale and pitch still occupy different stack slots from retail. // /Ob1 probe: frame already equal to retail (slot order or code differs)
 {
 	bool bAutoDownRes = IStandard->base.pIF->pDynamicParams->AutoDownResTextures > 0;
 	bool bSkipMip = IStandard->base.pIF->pStaticParams->skipFirstTextureMIP < 4096;

@@ -248,7 +248,7 @@ IWeapon::IWeapon() // FUNCTION: SHH 0x104397f0 // The initializer list and inlin
 }
 
 
-IWeapon::~IWeapon() // STUB: SHH 0x10439b10 // code-exact (X360 _d names idx/count); frame 0x84 vs retail 0x80: ours reserves 4 more bytes above the first temporary (a declined At trial under the first loop; .At(i) there changes nothing)
+IWeapon::~IWeapon() // STUB: SHH 0x10439b10 // code-exact (X360 _d names idx/count); frame 0x84 vs retail 0x80: ours reserves 4 more bytes above the first temporary (a declined At trial under the first loop; .At(i) there changes nothing) // /Ob1 probe: frame 0x84 vs retail 0x80; retail frame with a 16-store inline call first in the body (+16 IL charged before the first site) or one more inline site after the last one (one more later site)
 {
 	for (unsigned int i = 0; i < m_components.Length(); ++i)
 	{
@@ -262,7 +262,7 @@ IWeapon::~IWeapon() // STUB: SHH 0x10439b10 // code-exact (X360 _d names idx/cou
 	}
 }
 
-IWeapon& IWeapon::operator=(IWeapon& srcWeapon) // STUB: SHH 0x10439da0 // R17 limit (owner ruling 2026-12-11): matched only with nine code-free statements (line 270) at X360 _d line 235; parked, since R17 allows one code-free statement per X360 code-less line
+IWeapon& IWeapon::operator=(IWeapon& srcWeapon) // STUB: SHH 0x10439da0 // R17 limit (owner ruling 2026-12-11): matched only with nine code-free statements (line 270) at X360 _d line 235; parked, since R17 allows one code-free statement per X360 code-less line // /Ob1 probe: frame 0xd4 vs retail 0xd8; retail frame with a 1-store inline call first in the body (+1 IL charged before the first site) or 1 more caller statements first in the body (+1 caller IL)
 {
 	m_name = srcWeapon.m_name;
 	m_fileName = srcWeapon.m_fileName;

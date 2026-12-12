@@ -243,7 +243,7 @@ void TAnimSlot::SetFullBoneGroup(TGMAnimMesh* pMesh, TArray<TAnimSlot>& dSlots) 
 }
 
 
-void TAnimSlot::SetOrUpdateFullBoneGroup(TGMAnimMesh* pMesh, TArray<TAnimSlot>& dSlots) // STUB: SHH 0x10beddb0 every instruction equal with the parenthesized m_stateTweenWeight; retail packs the operator[] result temps of the playstate loop at 4-byte steps where ours uses 8 (frame 0x934 vs 0x940); GetFadeOutBuffer() (X360 PDB) at any three of the four line 314-315 sites gives 0x934 (all four 0x930, a tuned count), leaving the playstate operator[] temps 4 bytes low and the MathMin/MathMax temps swapped
+void TAnimSlot::SetOrUpdateFullBoneGroup(TGMAnimMesh* pMesh, TArray<TAnimSlot>& dSlots) // STUB: SHH 0x10beddb0 every instruction equal with the parenthesized m_stateTweenWeight; retail packs the operator[] result temps of the playstate loop at 4-byte steps where ours uses 8 (frame 0x934 vs 0x940); GetFadeOutBuffer() (X360 PDB) at any three of the four line 314-315 sites gives 0x934 (all four 0x930, a tuned count), leaving the playstate operator[] temps 4 bytes low and the MathMin/MathMax temps swapped // /Ob1 probe: frame 0x940 vs retail 0x934; no single budget step gives it (first-site charge 1-64: 940,940,940,93c,93c,938,930; caller IL 1-64: 940,940,940,944,948,948,950; extra later site: 93c,93c,93c,93c,93c,93c,93c)
 {
 	if (m_boneGroupId == -2)
 	{
@@ -1062,7 +1062,7 @@ void TGMAnimMesh::Render_Debug() // FUNCTION: SHH 0x10bf1a90
 
 
 
-bool TGMAnimMesh::QueryDebugState(int slotIndex, float& weight, TString& animName, float& elapsed, float& duration, TString& slotdetails, TString& fadedetails) // STUB: SHH 0x10bf2440 // all equal; ours reserves the declined m_slots.At site's 4 bytes (a probe local in At grows that gap; &GetSlotState(slotIndex) keeps it), retail reserves nothing there
+bool TGMAnimMesh::QueryDebugState(int slotIndex, float& weight, TString& animName, float& elapsed, float& duration, TString& slotdetails, TString& fadedetails) // STUB: SHH 0x10bf2440 // all equal; ours reserves the declined m_slots.At site's 4 bytes (a probe local in At grows that gap; &GetSlotState(slotIndex) keeps it), retail reserves nothing there // /Ob1 probe: frame 0x74 vs retail 0x70; no single budget step gives it (first-site charge 1-64: 74,74,74,74,74,74,74; caller IL 1-64: 74,74,74,74,74,74,74; extra later site: 74,74,74,74,74,74,74)
 {
 	TAnimSlot* slot = &m_slots.At(slotIndex);
 

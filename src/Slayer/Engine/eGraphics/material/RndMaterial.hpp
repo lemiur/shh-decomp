@@ -226,7 +226,7 @@ inline void TRndMaterial::SetTexture2D(unsigned int textureID, TRndTexture* pTex
 		TRndDriver::SetSamplerState(textureID, RND_SMP_MIPLODBIAS, static_cast<int>(TRndDisplayManager::s_samplerMIPLODBias));
 		TRndDriver::SetSamplerState(textureID, RND_SMP_MAXANISOTROPY, TRndDisplayManager::s_samplerAnisotropy);
 	}
-	else if (pTexture)
+	else if (pTexture != NULL)
 	{
 		TRndDriver::SetSamplerState(textureID, RND_SMP_MAGFILTER, pTexture->m_magFilter);
 		TRndDriver::SetSamplerState(textureID, RND_SMP_MINFILTER, pTexture->m_minFilter);

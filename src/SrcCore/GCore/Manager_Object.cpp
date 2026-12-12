@@ -1996,7 +1996,7 @@ void TManager_Object::RenderEntities() // FUNCTION: SHH 0x102453d0
 
 
 
-void TManager_Object::RenderSingleEntity(IEntity* pEntity) // STUB: SHH 0x10245460 equal through the second corner; retail declines the third and fourth corners' operator* (budget), ours expands the third
+void TManager_Object::RenderSingleEntity(IEntity* pEntity) // STUB: SHH 0x10245460 equal through the second corner; retail declines the third and fourth corners' operator* (budget), ours expands the third // /Ob1 probe: frame 0x2b0 vs retail 0x290; retail frame with a 16-store inline call first in the body (+16 IL charged before the first site)
 {
 	TResource<TRndTexture> texture;
 	TString textureName("");

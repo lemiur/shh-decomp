@@ -879,7 +879,7 @@ void TBoneGroupInstance::CleanupLevelData() // FUNCTION: SHH 0x10faa100
 
 
 
-void TBoneGroupInstance::ResolveReference(const TBoneGroupInstance* boneGroup) // STUB: SHH 0x10faa170 // The declined bone lookup helpers are missing eight bytes of frame reservation.
+void TBoneGroupInstance::ResolveReference(const TBoneGroupInstance* boneGroup) // STUB: SHH 0x10faa170 // The declined bone lookup helpers are missing eight bytes of frame reservation. // /Ob1 probe: frame 0x1f0 vs retail 0x200; no single budget step gives it (first-site charge 1-64: 1f0,1f0,1f0,1e8,1dc,1d8,1c0; caller IL 1-64: 1f0,1f0,1f8,1f8,204,21c,240; extra later site: 1f0,1f0,1f0,1f0,1f0,1f0,1f0)
 {
 	ASSERTMSG(boneGroup, TString("NULL pointer passes into ResolveReference tell Neal this should never happen"));
 	Warning(WARNING_Scripting, TString("Bone group instance could not finish init constains a circular reference", boneGroup->GetName().ToCharPtr()));
@@ -1152,7 +1152,7 @@ const int TBoneGroupManager::RegisterBoneGroupInstance(const TIDString& name, Ha
 	return handle;
 }
 
-void TBoneGroupManager::GetBoneGroupDebugInfo(TArray<TSkeletonBoneGroupsDebugInfo>& debugInfo) // STUB: SHH 0x10fab9b0 // The declined GetBoneGroupSkeletonData path is missing 40 bytes of frame reservation.
+void TBoneGroupManager::GetBoneGroupDebugInfo(TArray<TSkeletonBoneGroupsDebugInfo>& debugInfo) // STUB: SHH 0x10fab9b0 // The declined GetBoneGroupSkeletonData path is missing 40 bytes of frame reservation. // /Ob1 probe: frame 0x148 vs retail 0x170; retail frame with 4 more caller statements first in the body (+4 caller IL)
 {
 	debugInfo.Clear();
 	for (int i = m_dBoneGroupInstances.Length() - 1; i >= 0; --i)

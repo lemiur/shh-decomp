@@ -277,7 +277,7 @@ void TFXStripInstance::UpdateStrip(float elapsed) // FUNCTION: SHH 0x1100b630
 
 
 
-void TFXStripInstance::PushNewSegment(const TFXStripSegment& seg) // STUB: SHH 0x1100b950 // Retail declines Push (its trial reserves 0x6c); ours expands it. Two neutral IL units in TCircularArray::Begin() or End() (four in iterator != or *) make this match with no loss in the three TCircularArray units, but the out-of-line Push 0x1100e330 keeps its 24 extra bytes; no X360-evidenced form found (the X360 bodies equal ours).
+void TFXStripInstance::PushNewSegment(const TFXStripSegment& seg) // STUB: SHH 0x1100b950 // Retail declines Push (its trial reserves 0x6c); ours expands it. Two neutral IL units in TCircularArray::Begin() or End() (four in iterator != or *) make this match with no loss in the three TCircularArray units, but the out-of-line Push 0x1100e330 keeps its 24 extra bytes; no X360-evidenced form found (the X360 bodies equal ours). // /Ob1 probe: frame 0x88 vs retail 0x70; retail frame with a 16-store inline call first in the body (+16 IL charged before the first site)
 {
 	m_segList.Push(seg);
 	++m_totalSegsCreated;

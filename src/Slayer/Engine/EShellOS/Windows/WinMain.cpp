@@ -1015,7 +1015,7 @@ int ExecuteGame(bool showTitleScreen, HINSTANCE hInst) // STUB: SHH 0x1118dbd0 /
 	return -1;
 }
 
-void TShellImplementation::DisplayQueuedWarnings() // STUB: SHH 0x1118e050 // 1122/1122 (99.5%); unused TString slot at [esp+0x2c] vs retail [esp+0x24].
+void TShellImplementation::DisplayQueuedWarnings() // STUB: SHH 0x1118e050 // 1122/1122 (99.5%); unused TString slot at [esp+0x2c] vs retail [esp+0x24]. // /Ob1 probe: frame already equal to retail (slot order or code differs)
 {
 	int totalWarnings = 0;
 	TString message;
@@ -1070,7 +1070,7 @@ void TShellImplementation::DisplayQueuedWarnings() // STUB: SHH 0x1118e050 // 11
 	}
 }
 
-void ShellDisplayQueuedWarnings() // STUB: SHH 0x1118e5d0 // 1111/1111 (99.5%); unused TString slot at [esp+0x2c] vs retail [esp+0x24].
+void ShellDisplayQueuedWarnings() // STUB: SHH 0x1118e5d0 // 1111/1111 (99.5%); unused TString slot at [esp+0x2c] vs retail [esp+0x24]. // /Ob1 probe: frame already equal to retail (slot order or code differs)
 {
 	bQueueWarnings = false;
 	int totalWarnings = 0;

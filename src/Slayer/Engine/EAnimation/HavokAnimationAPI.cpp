@@ -1279,7 +1279,7 @@ void TAnimationAPI::Skel_SetBoneTransformInModelSpace(void* inst, int index, con
 	hInst->GetCurrentPose()->setBoneModelSpace(index, transform, propagate ? hkaPose::PROPAGATE : hkaPose::DONT_PROPAGATE);
 }
 
-void TAnimationAPI::Skel_CopyBoneLocalSpaceTransform(void* hAnimSrc, int boneIndexSrc, void* hAnimDst, int boneIndexDst) // STUB: SHH 0x10fbe510 // Since the SDK x, y, z, w hkVector4 forms the declined getBoneLocalSpace trial reserves 16 bytes more than retail (frame 0x90 vs 0x80; pose pointer at -0x68 vs -0x58); +1 IL unit in any single hkVector4, hkQuaternion or hkQsTransform inline, X360 names (tm) and caller statements after the site leave it.
+void TAnimationAPI::Skel_CopyBoneLocalSpaceTransform(void* hAnimSrc, int boneIndexSrc, void* hAnimDst, int boneIndexDst) // STUB: SHH 0x10fbe510 // Since the SDK x, y, z, w hkVector4 forms the declined getBoneLocalSpace trial reserves 16 bytes more than retail (frame 0x90 vs 0x80; pose pointer at -0x68 vs -0x58); +1 IL unit in any single hkVector4, hkQuaternion or hkQsTransform inline, X360 names (tm) and caller statements after the site leave it. // /Ob1 probe: frame 0x90 vs retail 0x80; retail frame with a 32-store inline call first in the body (+32 IL charged before the first site) or one more inline site after the last one (one more later site)
 {
 	THavokSkeletonInst* srcInst = static_cast<THavokSkeletonInst*>(hAnimSrc);
 	THavokSkeletonInst* dstInst = static_cast<THavokSkeletonInst*>(hAnimDst);
