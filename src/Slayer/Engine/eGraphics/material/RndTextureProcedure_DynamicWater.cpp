@@ -279,7 +279,7 @@ TRndTexture* TRndTextureProcedure_DynamicWater::GetPreviousSimulationTexture() /
 
 
 
-void TRndTextureProcedure_DynamicWater::UpdateSimTextures() // STUB: SHH 0x1107a110 // X360 _d block scope (lines 287-409) puts pRenderTarget at retail [ebp-4]; with it and the implicit TRndFrameBuffer at line 400 (temp built before the pushes) ours declines BlendEnable_Set (line 324), which retail expands: an /Ob1 budget wall (6 caller-IL stores at the end expand it; frame then 0x164 vs 0x160)
+void TRndTextureProcedure_DynamicWater::UpdateSimTextures() // STUB: SHH 0x1107a110 // X360 _d block scope (lines 287-409) puts pRenderTarget at retail [ebp-4]; line 400 is the implicit TRndFrameBuffer conversion `SetRenderTarget(NULL, true)` (retail builds the temp before the pushes, as at lines 165 and 440). One /Ob1 decision left: ours tries SetSamplerState at line 317 (frame 0x16c) and rejects BlendEnable_Set at 324, retail rejects the first and expands the second (0x160). Two probe stores in TResource<T>::GetPtr (its site at line 316) give retail exactly; no code-free GetPtr spelling found (parentheses, if/return, in-class body, NULL, this->, const wrapper: all IL-equal)
 {
 
 	TRndDynamicTexture* pRenderTarget = TRndDynamicTextureManager::AcquireTexture(m_waterSimTextureFormat);
@@ -397,7 +397,7 @@ void TRndTextureProcedure_DynamicWater::UpdateSimTextures() // STUB: SHH 0x1107a
 
 
 		TRndCameraState::EndContext();
-		TRndCameraState::SetRenderTarget(TRndFrameBuffer(0, true), true);
+		TRndCameraState::SetRenderTarget(NULL, true);
 		TRndCameraState::PopCurrent();
 
 
