@@ -31,7 +31,7 @@ void LogInput(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector, const 
 
 }
 
-void Geom_ConvexHull(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector, const TPlane& plane, float EPS) // STUB: SHH 0x10c93030 // Restored the EPS tie, start check and testPlane (3852/3818). Trace the duplicate scan and best-candidate stores. PC ASSERT lines 34/159.
+void Geom_ConvexHull(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector, const TPlane& plane, float EPS) // STUB: SHH 0x10c93030 // Using vertex == existing keeps 3852/3818, a reference gives 3804 and Set gives 3788. Check the best-candidate stores after the EPS tie and PC ASSERTs 34/159.
 {
 	ASSERT(dVector.Length()>= 3);
 	dHullVecIndex.Clear();
@@ -415,7 +415,7 @@ float Geom_PolyArea(const TArray<TVector>& dVector, const TArray<int>& dIndex) /
 
 }
 
-TPlane Geom_GetBestPlane(const TArray<TVector>& dVector, const TArray<int>& dIndex) // STUB: SHH 0x10c929d0 // Direct indexed Compute still swaps xmm6/xmm7 at +133 (668/668), named vector copies give 706. Check the inlined edge differences in Compute.
+TPlane Geom_GetBestPlane(const TArray<TVector>& dVector, const TArray<int>& dIndex) // STUB: SHH 0x10c929d0 // 668/668. Changing the early return to Set loses 18 bytes. Direct Compute, At and the normal getter leave the +133 conversion order open. Trace d1/d2 through Cross.
 {
 	TPlane plane;
 
@@ -459,7 +459,7 @@ TPlane Geom_GetBestPlane(const TArray<TVector>& dVector, const TArray<int>& dInd
 
 
 }
-TPlane Geom_GetBestPlane(const TArray<TVector>& dVector) // STUB: SHH 0x10c92d20 // Direct three-point TPlane gives 96.5% at 622/622. Check the order of conversions within Cross and the loop guard on X360 r line 295.
+TPlane Geom_GetBestPlane(const TArray<TVector>& dVector) // STUB: SHH 0x10c92d20 // The three-point constructor gives 622/622 with 22 byte differences. At and the normal getter do not fix +10d. Trace the cross product through the X360 r line 291 expansion.
 {
 	TPlane plane;
 
@@ -511,7 +511,7 @@ float Geom_TriangleArea(const TVector& a, const TVector& b, const TVector& c) //
 	     + b.x * a.z * c.y - a.z * b.y * c.x;
 }
 
-int Geom_LineAndPointDistance(const TVector& ps, const TVector& pe, const TVector& point, float& distance, TVector& minDistPointOnLine) // STUB: SHH 0x10c91ab0 // A point reference gives 1403/1405, Normal(direction) keeps 1409. Trace the two length stores at esp+14/+18 and the point components at +8/+c/+10.
+int Geom_LineAndPointDistance(const TVector& ps, const TVector& pe, const TVector& point, float& distance, TVector& minDistPointOnLine) // STUB: SHH 0x10c91ab0 // Using point directly and testing ((pe - ps) + projected).Length() gives 1405/1405 but the wrong frame. Trace the delta spill at esp+24/+28 before the dot product.
 {
 
 	TVector direction = pe - ps;

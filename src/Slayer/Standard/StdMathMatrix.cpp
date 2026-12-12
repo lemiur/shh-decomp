@@ -228,7 +228,7 @@ void Matrix3InverseAffineScale(TMatrix3* pDst, const TMatrix3* pSrc) // FUNCTION
 }
 
 
-void Matrix4InverseAffineScale(TMatrix4* pDst, const TMatrix4* pSrc) // STUB: SHH 0x10081600 // Parenthesizing translation products leaves only xmm1/xmm2 at +20a (935/935). Outer i/j and 1.0 do not help. Check the ry scalar multiply.
+void Matrix4InverseAffineScale(TMatrix4* pDst, const TMatrix4* pSrc) // STUB: SHH 0x10081600 // 935/935. InsertScale and GetTranslation keep the +20a swap. GetX/Y/Z shift it to +258. Check the inlined row multiply between the rx and ry stores.
 {
 	TVector r1(pSrc->rx.x, pSrc->ry.x, pSrc->rz.x);
 	TVector r2(pSrc->rx.y, pSrc->ry.y, pSrc->rz.y);
@@ -289,7 +289,7 @@ bool Matrix4Interpolate(TMatrix4& dst, const TMatrix4& from, const TMatrix4& to,
 
 
 
-bool Matrix4InterpolateScaled(TMatrix4& dst, const TMatrix4& _from, const TMatrix4& _to, float t) // STUB: SHH 0x10081e80 // Parenthesized interpolation products and explicit operator*= keep +84a, assignment gives 2746/2638. Trace the first rx store before the y load.
+bool Matrix4InterpolateScaled(TMatrix4& dst, const TMatrix4& _from, const TMatrix4& _to, float t) // STUB: SHH 0x10081e80 // 2638/2638. InsertScale leaves 56 differing bytes vs 33, explicit Matrix3 extraction changes +580. Trace scale.x across the first store at +84a.
 {
 	TMatrix4 to(_to);
 	TMatrix4 from(_from);
@@ -319,7 +319,7 @@ bool Matrix4InterpolateScaled(TMatrix4& dst, const TMatrix4& _from, const TMatri
 
 
 
-void Matrix4LookAt(TMatrix4& mOut, const TVector& vEyeLoc, const TVector& vAtLoc, const TVector& vUp) // STUB: SHH 0x10082b70 // Initializing up at the cross gives 1122/1126, still frame 30 vs 40. Trace the initial direction copy from esp+30 to esp+0.
+void Matrix4LookAt(TMatrix4& mOut, const TVector& vEyeLoc, const TVector& vAtLoc, const TVector& vUp) // STUB: SHH 0x10082b70 // Cross, separate declarations and a shared exit keep frame 30 vs 40. Our up assignment copies esp+20 to itself, retail copies +30 to +20. Trace operator% return lifetime.
 {
 	TVector dir, right, up;
 	dir = vAtLoc - vEyeLoc;

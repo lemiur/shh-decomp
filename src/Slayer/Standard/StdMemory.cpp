@@ -1773,7 +1773,7 @@ void Mem_Free(void* pData) // FUNCTION: SHH 0x100fd390
 		free(pAllocation);
 }
 
-void* __Mem_Allocate(unsigned int size, unsigned int alignment, const char* pFileSource, int lineSource) // STUB: SHH 0x100ff3b0 // A local for padding plus alignment gives 902/900, unsigned promotion stays 900 with size first. Trace g_DefaultAlignment across AddAllocation.
+void* __Mem_Allocate(unsigned int size, unsigned int alignment, const char* pFileSource, int lineSource) // STUB: SHH 0x100ff3b0 // 900/900. Signed intermediate sums and an unsigned char aligned pointer still add size before g_DefaultAlignment. Mem_GetAllocationSize gives 932. Check the AddAllocation alias boundary.
 {
 	if (size == 0)
 		return 0;

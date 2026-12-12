@@ -255,7 +255,7 @@ void TTransform::ApplyRotateParallelToPlane(const TVector& vOrig, const TVector&
 
 
 
-void TTransform::ApplyRotateNormal(const TVector& vOrig, const TVector& vNew) // STUB: SHH 0x10c90000 // Parenthesized Cross and MACos keep the +120 conversion swap (836/836). X360 d +218 calls Cross. Trace its result through LengthSquared.
+void TTransform::ApplyRotateNormal(const TVector& vOrig, const TVector& vNew) // STUB: SHH 0x10c90000 // 836/836. Component getters and indexing leave eight byte differences. Using % for both crosses gives ten. Trace the second Cross through the +2ae multiply.
 {
 	if (!vOrig.Compare(vNew, 0.00005f))
 	{
@@ -573,7 +573,7 @@ TRotation& TRotation::operator*=(const TRotation& other) // FUNCTION: SHH 0x10c8
 }
 
 
-TRotation& TRotation::operator+=(const TRotation& other) // STUB: SHH 0x10c8f120 // X360 d +148 scale order and operator*= retain the +271 swap (743/743). Check the last component of vResult.Normal().
+TRotation& TRotation::operator+=(const TRotation& other) // STUB: SHH 0x10c8f120 // 743/743. Free Normal adds differences at entry, Set gives 739 and in-place Normalize gives 803. Check the z multiply at +271 against the Normal return copy.
 {
 	TVector vThis = axis.Normal();
 	vThis = vThis * (angle * DEGREES_TO_RADIANS);

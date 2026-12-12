@@ -66,7 +66,7 @@ static inline __m64 PackColorChannels(const TRGBA& src, __m128 scale, __m128 zer
 	return _mm_packs_pi32(low, high);
 }
 
-void cvtColorSource(TColor* dstColors, TRGBA* srcColors, int ColorCount) // STUB: SHH 0x10c94a30 // Retail loads xmm6/xmm7 at +24 and loops with neg ecx and add ecx,8. X360 r skips lines 59-163. Verify PC inline assembly provenance before replacing the intrinsics.
+void cvtColorSource(TColor* dstColors, TRGBA* srcColors, int ColorCount) // STUB: SHH 0x10c94a30 // Retail 0x118f4260 holds four 255s then four zeros. The paired movups into xmm6/xmm7 and negative ecx loop differ from the intrinsics. Check for original PC assembly.
 {
 	if (!ColorCount)
 	{
