@@ -402,15 +402,12 @@ struct hkQuadReal { float x; float y; float z; float w; }; extern const hkQuadRe
 public: void mul4(float); void sub4(const hkVector4&); __forceinline void setZero4() { x = y = z = w = 0; } void setSub4(const hkVector4&, const hkVector4&);
 	hkVector4() {} void setAdd4(const hkVector4&, const hkVector4&); void setMul4(const hkVector4&, const hkVector4&); void setCross(const hkVector4&, const hkVector4&); void setRotatedDir(const class hkQuaternion&, const hkVector4&); void setAddMul4(const hkVector4&, const hkVector4&, const hkVector4&);
 	hkVector4(const hkVector4& v); hkVector4(float a, float b, float c, float d)
+		: x(a), y(b), z(c), w(d)
 	{
-		x = a;
-		y = b;
-		z = c;
-		w = d;
 	}
 	float& operator()(int i); const float& operator()(int i) const; float dot4(const hkVector4&) const; float dot3(const hkVector4&) const;
 	void setMul4(float r, const hkVector4& a); void subMul4(float r, const hkVector4& a); void setInterpolate4(const hkVector4& a, const hkVector4& b, float t); void addMul4(float, const hkVector4&); void addMul4(const hkVector4&, const hkVector4&); void operator=(const hkVector4& v); float x; float y; float z; float w;
-	inline void set(float a, float b, float c, float d = 0.0f) { x = a; y = b; z = c; w = d; } inline void setNeg4(const hkVector4& v) { x = -v.x; y = -v.y; z = -v.z; w = -v.w; } float lengthInverse3() const; float lengthInverse4() const; float length3() const; void setTransformedInversePos(const class hkTransform& a, const hkVector4& b); void setRotatedInverseDir(const class hkRotation& r, const hkVector4& b); void normalize3() { mul4(lengthInverse3()); } void normalize4() { mul4(lengthInverse4()); } static const hkVector4& getZero() { const hkVector4* z = reinterpret_cast<const hkVector4*>(&hkQuadReal0000); return *z; }
+	inline void set(float a, float b, float c, float d = 0.0f) { x = a; y = b; z = c; w = d; } inline void setNeg4(const hkVector4& v) { x = -v.x; y = -v.y; z = -v.z; w = -v.w; } float lengthInverse3() const; float lengthInverse4() const; float length3() const; void setTransformedInversePos(const class hkTransform& a, const hkVector4& b); void setRotatedInverseDir(const class hkRotation& r, const hkVector4& b); void normalize3(); void normalize4(); static const hkVector4& getZero() { const hkVector4* z = reinterpret_cast<const hkVector4*>(&hkQuadReal0000); return *z; }
 };
 // hkVector4 inline bodies in the form of the Havok 5.0 SDK (FPU hkVector4.inl).
 inline float& hkVector4::operator()(int i) { HK_ASSERT(0x3d62369d, i >= 0 && i < 4); return (&x)[i]; }
@@ -469,9 +466,12 @@ inline void hkThreadMemory::operator delete(void* p)
 {
 	hkSystemFree(p);
 }
-inline float hkVector4::lengthInverse3() const { float len = x * x + y * y + z * z; return len ? float(1.0f / sqrtf(len)) : 0.0f; }
-inline float hkVector4::lengthInverse4() const { float len = x * x + y * y + z * z + w * w; return len ? float(1.0f / sqrtf(len)) : 0.0f; } // FUNCTION: SHH 0x10f9a300 ?lengthInverse4@hkVector4@@QBEMXZ
-inline float hkVector4::length3() const { return sqrtf(x * x + y * y + z * z); } // FUNCTION: SHH 0x10f86810 ?length3@hkVector4@@QBEMXZ
+namespace hkMath { inline float sqrt(float r) { return ::sqrtf(r); } inline float sqrtInverse(float r) { return 1.0f / hkMath::sqrt(r); } }
+inline float hkVector4::lengthInverse3() const { float l2 = (x * x) + (y * y) + (z * z); return l2 ? hkMath::sqrtInverse(l2) : 0; }
+inline float hkVector4::lengthInverse4() const { float l2 = (x * x) + (y * y) + (z * z) + (w * w); return l2 ? hkMath::sqrtInverse(l2) : 0; } // FUNCTION: SHH 0x10f9a300 ?lengthInverse4@hkVector4@@QBEMXZ
+inline float hkVector4::length3() const { return hkMath::sqrt((x * x) + (y * y) + (z * z)); } // FUNCTION: SHH 0x10f86810 ?length3@hkVector4@@QBEMXZ
+inline void hkVector4::normalize3() { this->mul4(this->lengthInverse3()); HK_ASSERT2(0x475d86b1, isNormalized3(), "hkVector4 too small for normalize3"); }
+inline void hkVector4::normalize4() { this->mul4(this->lengthInverse4()); HK_ASSERT2(0x21c8ab2a, isNormalized4(), "hkVector4 too small for normalize4"); }
 
 inline void hkVector4::setCross(const hkVector4& v1, const hkVector4& v2)
 {
