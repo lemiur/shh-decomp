@@ -566,7 +566,7 @@ void _UI::TUIOptionSliderScript::UpdateSliderList() // FUNCTION: SHH 0x10dad990
 
 void _UI::TUIOptionSliderScript::UpdateSlider(_UI::EOptionsScreenSliderType eType, float percent) // FUNCTION: SHH 0x10dae5f0
 {
-	percent = MathRange(percent, 0.0, 1.0);
+	percent = MClamp(percent, 0.0, 1.0);
 
 
 

@@ -326,7 +326,7 @@ bool TReactionTable::Detect(const TAttackCollision& attackData, TReaction& dst, 
 				pDefender->ModifyAttackerPowerLevel(pPowerAttacker, powerLevel);
 
 
-				powerLevel = MathRange(powerLevel, 1, 255);
+				powerLevel = MClamp(powerLevel, 1, 255);
 				unsigned int powerLevelBit = 1 << powerLevel;
 
 

@@ -205,7 +205,7 @@ inline void cvcolor::setstring(const TString& strValue) { // FUNCTION: SHH 0x10f
 			MemSet(pszBuffer, 0, sizeof(pszBuffer));
 			MemCpy(pszBuffer, *strSub, nDelimiter);
 
-			m_lpLink->r = MathMin(static_cast<unsigned char>(UCHAR_MAX), static_cast<unsigned char>(AToI(pszBuffer)));
+			m_lpLink->r = MMin(static_cast<unsigned char>(UCHAR_MAX), static_cast<unsigned char>(AToI(pszBuffer)));
 
 
 			nCurrentPos += nDelimiter + 1;
@@ -217,7 +217,7 @@ inline void cvcolor::setstring(const TString& strValue) { // FUNCTION: SHH 0x10f
 				MemSet(pszBuffer, 0, sizeof(pszBuffer));
 				MemCpy(pszBuffer, *strSub, nDelimiter);
 
-				m_lpLink->g = MathMin(static_cast<unsigned char>(UCHAR_MAX), static_cast<unsigned char>(AToI(pszBuffer)));
+				m_lpLink->g = MMin(static_cast<unsigned char>(UCHAR_MAX), static_cast<unsigned char>(AToI(pszBuffer)));
 
 
 				nCurrentPos += nDelimiter + 1;
@@ -229,15 +229,15 @@ inline void cvcolor::setstring(const TString& strValue) { // FUNCTION: SHH 0x10f
 					MemSet(pszBuffer, 0, sizeof(pszBuffer));
 					MemCpy(pszBuffer, *strSub, nDelimiter);
 					// The original parses strSub directly after copying the blue component.
-					m_lpLink->b = MathMin(static_cast<unsigned char>(UCHAR_MAX), static_cast<unsigned char>(AToI(*strSub)));
+					m_lpLink->b = MMin(static_cast<unsigned char>(UCHAR_MAX), static_cast<unsigned char>(AToI(*strSub)));
 
 					nCurrentPos += nDelimiter + 1;
 					strSub = strValue.Right(strValue.Length() - nCurrentPos);
 
-					m_lpLink->a = MathMin(static_cast<unsigned char>(UCHAR_MAX), static_cast<unsigned char>(AToI(*strSub)));
+					m_lpLink->a = MMin(static_cast<unsigned char>(UCHAR_MAX), static_cast<unsigned char>(AToI(*strSub)));
 				}
 				else					// The original parses strSub directly after copying the blue component.
-					m_lpLink->b = MathMin(static_cast<unsigned char>(UCHAR_MAX), static_cast<unsigned char>(AToI(*strSub)));
+					m_lpLink->b = MMin(static_cast<unsigned char>(UCHAR_MAX), static_cast<unsigned char>(AToI(*strSub)));
 			}
 		}
 	}

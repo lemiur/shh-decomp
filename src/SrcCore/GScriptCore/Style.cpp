@@ -1031,7 +1031,7 @@ void scripting::TStyle::UpdateWeight1Anim(TAnimPlayState* playstate, float style
 
 void scripting::TStyle::SetParams2Anim(float x) // FUNCTION: SHH 0x111b1750
 {
-	x_2Anim = MathRange(x, 0.0, 1.0);
+	x_2Anim = MClamp(x, 0.0, 1.0);
 }
 
 
@@ -1084,7 +1084,7 @@ void scripting::TStyle::UpdateWeight2Anim(TAnimPlayState* playstate, float style
 
 void scripting::TStyle::SetParams3Anim(float x) // FUNCTION: SHH 0x111b1a60
 {
-	x_3Anim = MathRange(x, -1.0, 1.0);
+	x_3Anim = MClamp(x, -1.0, 1.0);
 }
 
 
@@ -1176,8 +1176,8 @@ void scripting::TStyle::UpdateWeight4Anim(TAnimPlayState* playstate, float style
 
 void scripting::TStyle::SetParams4AnimAndCenter(float x, float y) // FUNCTION: SHH 0x111b1fb0
 {
-	x_4AnimAndCenter = MathRange(x, -1.0, 1.0);
-	y_4AnimAndCenter = MathRange(y, -1.0, 1.0);
+	x_4AnimAndCenter = MClamp(x, -1.0, 1.0);
+	y_4AnimAndCenter = MClamp(y, -1.0, 1.0);
 }
 
 void scripting::TStyle::UpdateWeight4AnimAndCenter(TAnimPlayState* playstate, float styleweight) // FUNCTION: SHH 0x111b2090
@@ -1217,8 +1217,8 @@ void scripting::TStyle::UpdateWeight4AnimAndCenter(TAnimPlayState* playstate, fl
 
 void scripting::TStyle::SetParams5Anim(float x, float y) // FUNCTION: SHH 0x111b22b0
 {
-	x_5Anim = MathRange(x, -1.0, 1.0);
-	y_5Anim = MathRange(y, -1.0, 1.0);
+	x_5Anim = MClamp(x, -1.0, 1.0);
+	y_5Anim = MClamp(y, -1.0, 1.0);
 }
 
 void scripting::TStyle::UpdateWeight5Anim(TAnimPlayState* playstate, float styleweight) // FUNCTION: SHH 0x111b2390
@@ -1426,7 +1426,7 @@ void scripting::TStyle::UpdateWeightNAnim(TAnimPlayState* playstate, float style
 
 
 	t *= TTickTime::m_tickTime;
-	t = MathRange(t, 0.0, MMin(GetLength(), m_children[1].GetLength()));
+	t = MClamp(t, 0.0, MMin(GetLength(), m_children[1].GetLength()));
 	m_children.At(0).UpdateWeight(playstate, styleweight);
 	m_children.At(1).UpdateWeight(playstate, styleweight * w);
 

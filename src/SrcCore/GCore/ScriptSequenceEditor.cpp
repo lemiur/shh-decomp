@@ -355,14 +355,14 @@ void TInGameSequenceEditor::DrawDebugInfo(const TRectangle& rectangle, const TVe
 		{
 			int window = m_ePositioningWindow;
 			window++;
-			window = MathRange(window, MAIN_WINDOW, TIME_SCRUBBER);
+			window = MClamp(window, MAIN_WINDOW, TIME_SCRUBBER);
 			m_ePositioningWindow = static_cast<EInGameSequenceEditorWindows>(window);
 		}
 		if (m_backCommand.On(true))
 		{
 			int window = m_ePositioningWindow;
 			window--;
-			window = MathRange(window, MAIN_WINDOW, TIME_SCRUBBER);
+			window = MClamp(window, MAIN_WINDOW, TIME_SCRUBBER);
 			m_ePositioningWindow = static_cast<EInGameSequenceEditorWindows>(window);
 		}
 
@@ -381,7 +381,7 @@ void TInGameSequenceEditor::DrawDebugInfo(const TRectangle& rectangle, const TVe
 
 
 
-	m_moveThrottle = MathMin(MathMax(m_moveThrottle, 0), 0x7FFFFFFF);
+	m_moveThrottle = MMin(MMax(m_moveThrottle, 0), 0x7FFFFFFF);
 	m_moveEventForwardtCommand.SetHoldThrottle(m_moveThrottle);
 	m_moveEventBackCommand.SetHoldThrottle(m_moveThrottle);
 

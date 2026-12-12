@@ -1096,7 +1096,7 @@ void ICameraControlManager::Debug_UpdateObjectCameraTarget(int& Index) // FUNCTI
 		return;
 	}
 
-	Index = MathRange(Index, 0, m_dDebug_FocusObjects.Length() - 1);
+	Index = MClamp(Index, 0, m_dDebug_FocusObjects.Length() - 1);
 	m_Debug_ObjectCameraFocusId = m_dDebug_FocusObjects[Index]->GetID();
 	Debug_ObjectCameraUpdate_UpdateFocus();
 }

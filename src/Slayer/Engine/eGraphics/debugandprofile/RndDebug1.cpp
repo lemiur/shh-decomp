@@ -290,7 +290,7 @@ void TRndDebug::DrawSpotVertexLight(const TRndVertexLight* pRndVertexLight) // F
 	DrawSpotVertexLight(pRndVertexLight, const_cast<TRndVertexLight*>(pRndVertexLight)->GetOuter(), rgbaOuter);
 }
 
-void TRndDebug::DrawSpotVertexLight(const TRndVertexLight* pRndVertexLight, float fAngle, const TRGBA& rgbaColor) // STUB: SHH 0x11029050 // Code-exact once MathMin/MathMax are the X360 single-return ternaries (stdmathinclude.h 42-44, 53-55); the tree's if/else form changes MathRange<int,float,float> on line 359.
+void TRndDebug::DrawSpotVertexLight(const TRndVertexLight* pRndVertexLight, float fAngle, const TRGBA& rgbaColor) // FUNCTION: SHH 0x11029050
 {
 	float fRange = pRndVertexLight->GetFarClip();
 	TVector m_vCirclePosList[32];

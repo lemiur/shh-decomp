@@ -27,6 +27,24 @@ inline int MClamp(const int value, const int min, const int max) // FUNCTION: SH
 	return MMin(MMax(value, min), max);
 }
 
+// X360 stdmathtrig.h:106-150 (MMin/MMax/MClamp of unsigned char, emitted in AIAStarNavMeshFace.obj there).
+inline unsigned char MMin(const unsigned char x, const unsigned char y)
+{
+	if (x < y) return x;
+	else return y;
+}
+
+inline unsigned char MMax(const unsigned char x, const unsigned char y)
+{
+	if (x > y) return x;
+	else return y;
+}
+
+inline unsigned char MClamp(const unsigned char value, const unsigned char min, const unsigned char max)
+{
+	return MMin(MMax(value, min), max);
+}
+
 inline float MMin(float x, float y)
 {
 	if (x < y) return x;
