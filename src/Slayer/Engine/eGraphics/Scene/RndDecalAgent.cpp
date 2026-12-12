@@ -1308,7 +1308,7 @@ void ClipTriangles(const DecalWorkData& workData, const WorkFace& face, WorkFace
 
 
 
-bool TRndDecalAgent::CalculateDecalVertexData(TRndDecalInterface::TDecal& decal) // STUB: SHH 0x11105cb0 // All but one /Ob1 decision: ours expands TBoundBox::GetCenter at line 1350, retail calls it (retail has more inline budget left there). X360 _d calls GetCenter at 1350 too (it is not size-capped: SplitOct 0x108a0360 expands it). 32 probe stores in MathAbs (line 1314) reject the site and give retail's frame 0x214c; 16 give 0x215c
+bool TRndDecalAgent::CalculateDecalVertexData(TRndDecalInterface::TDecal& decal) // FUNCTION: SHH 0x11105cb0
 {
 
 	decal.m_surfaceNormalACosTolerance = MMin(MMax(MathAbs(decal.m_surfaceNormalACosTolerance), 0.01), 1.0);
@@ -1356,8 +1356,8 @@ bool TRndDecalAgent::CalculateDecalVertexData(TRndDecalInterface::TDecal& decal)
 	workData.numberOfTrianglesSphereCulled = 0;
 	workData.numberOfTrianglesMiniboxCulled = 0;
 	workData.numberOfTrianglesMaterialCulled = 0;
-	workData.numberOfTrianglesGenerated = 0;
 	workData.numberOfTrianglesFullyClipped = 0;
+	workData.numberOfTrianglesGenerated = 0;
 	workData.numberOfTrianglesGeometrySphereCulled = 0;
 	workData.numberOfTrianglesAngleCulled = 0;
 
