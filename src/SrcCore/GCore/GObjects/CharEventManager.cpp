@@ -268,7 +268,7 @@ struct TFreeFXHandle
 	}
 };
 
-TCharEventManager::~TCharEventManager() // STUB: SHH 0x10715c90 // Removing inline from THashString::Clear fixes all four table spills, but moves the operator[] result to -0x50 vs -0x4c (99.6%). Check At trial cost with Clear visible.
+TCharEventManager::~TCharEventManager() // STUB: SHH 0x10715c90 // At visibility leaves -0x4c intact. Non-inline Clear loses 14 claims. Trace the 0x60 gap from [] to the first table spill (retail 0x50) through Reset and ~TArray.
 {
 	TArray<TFXHandle**> dpHandles;
 	dpHandles.Reserve(m_fxTable.m_table.TableSize());
