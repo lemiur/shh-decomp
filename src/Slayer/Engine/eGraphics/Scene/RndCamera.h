@@ -13,7 +13,7 @@ private:
 	friend struct TRndModel;
 	friend struct TRndStaticRenderable;
 	unsigned int m_current[4];
-	void SetBits(unsigned int flag)
+	void SetBits(const unsigned int flag)
 	{
 		m_current[0] = flag;
 		m_current[1] = flag;
