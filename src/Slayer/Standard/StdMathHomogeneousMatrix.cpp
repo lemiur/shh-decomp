@@ -15,24 +15,34 @@ const TMatrix4x4 TMatrix4x4::IDENTITY(true);
 
 
 
-
-void TMatrix4x4::SetToRotation(const TVector& _axis, float rad) // STUB: SHH 0x10079be0 // Inline row assignment materialises three diagonal temporaries in retail.
+void TMatrix4x4::SetToRotation(const TVector& _axis, float rad) // FUNCTION: SHH 0x10079be0
 {
 	TVector axis(_axis);
-	float s = sin(rad);
-	float c = cos(rad);
+	float s;
+	float c;
+
+
+
+
+
+	MSinCos(rad, &s, &c);
+
 	float t = 1.0f - c;
 
 	axis.Normalize();
+
 	float x = axis.x;
 	float y = axis.y;
 	float z = axis.z;
+
 	float xy = x * y;
 	float xz = x * z;
 	float yz = y * z;
+
 	float txy = t * xy;
 	float txz = t * xz;
 	float tyz = t * yz;
+
 	float sx = s * x;
 	float sy = s * y;
 	float sz = s * z;
@@ -40,19 +50,9 @@ void TMatrix4x4::SetToRotation(const TVector& _axis, float rad) // STUB: SHH 0x1
 	rx.Set(t * x * x + c, txy - sz, txz + sy, 0.0f);
 	ry.Set(txy + sz, t * y * y + c, tyz - sx, 0.0f);
 	rz.Set(txz - sy, tyz + sx, t * z * z + c, 0.0f);
+
 	rl.Set(0.0f, 0.0f, 0.0f, 1.0f);
 }
-
-
-
-
-
-
-
-
-
-
-
 
 
 
