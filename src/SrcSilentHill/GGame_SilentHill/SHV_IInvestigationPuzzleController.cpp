@@ -100,7 +100,7 @@ void IInvestigationPuzzleController::SendAllTriggers() // FUNCTION: SHH 0x10e9fa
 	SendSuccessTriggers();
 }
 
-void IInvestigationPuzzleController::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // STUB: SHH 0x10e9fad0 // All 812 instructions equal; frame 0x2c0 vs 0x358: retail reserves 192 bytes for an explored inline XML_Deserialize (XMLDataLoader.hpp:18) and explores no TArray::At in the four loops.
+void IInvestigationPuzzleController::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10e9fad0
 {
 	IEntity::SlayEd_QueryDrawInfo(dList);
 	if (TGO::RunningEngine())
@@ -141,16 +141,16 @@ void IInvestigationPuzzleController::SlayEd_QueryDrawInfo(TArray<TInstRenderData
 	}
 
 	for (int i = 0; i < m_dPuzzleFPList.Length(); ++i)
-		dList.Add(new TInstRenderDataLink(this, m_dPuzzleFPList.At(i).GetPtr(), g_colorBlack, true, 1.0f, false));
+		dList.Add(new TInstRenderDataLink(this, m_dPuzzleFPList[i].GetPtr(), g_colorBlack, true, 1.0f, false));
 
 	for (int i = 0; i < m_dSuccessActivateFPList.Length(); ++i)
-		dList.Add(new TInstRenderDataLink(this, m_dSuccessActivateFPList.At(i).GetPtr(), g_colorGreen, true, 1.0f, false));
+		dList.Add(new TInstRenderDataLink(this, m_dSuccessActivateFPList[i].GetPtr(), g_colorGreen, true, 1.0f, false));
 
 	for (int i = 0; i < m_dSuccessDeactivateFPList.Length(); ++i)
-		dList.Add(new TInstRenderDataLink(this, m_dSuccessDeactivateFPList.At(i).GetPtr(), g_colorRed, true, 1.0f, false));
+		dList.Add(new TInstRenderDataLink(this, m_dSuccessDeactivateFPList[i].GetPtr(), g_colorRed, true, 1.0f, false));
 
 	for (int i = 0; i < m_dSuccessTriggerList.Length(); ++i)
-		dList.Add(new TInstRenderDataLink(this, m_dSuccessTriggerList.At(i).GetPtr(), g_colorBlue, true, 1.0f, false));
+		dList.Add(new TInstRenderDataLink(this, m_dSuccessTriggerList[i].GetPtr(), g_colorBlue, true, 1.0f, false));
 }
 
 
