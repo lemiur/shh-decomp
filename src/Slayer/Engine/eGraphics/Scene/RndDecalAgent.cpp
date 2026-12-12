@@ -1308,7 +1308,7 @@ void ClipTriangles(const DecalWorkData& workData, const WorkFace& face, WorkFace
 
 
 
-bool TRndDecalAgent::CalculateDecalVertexData(TRndDecalInterface::TDecal& decal) // STUB: SHH 0x11105cb0 // GetCenter expands at 1350 (0x216c vs 0x214c). MathAbs probes 16/32 gave 0x215c/0x214c. Forwarding operator/ reached 0x214c but lost 0x10133270 and declined GetRadius. Reverted. Check six TPlane::Set sites.
+bool TRndDecalAgent::CalculateDecalVertexData(TRndDecalInterface::TDecal& decal) // FUNCTION: SHH 0x11105cb0
 {
 
 	decal.m_surfaceNormalACosTolerance = MMin(MMax(MathAbs(decal.m_surfaceNormalACosTolerance), 0.01), 1.0);
@@ -1333,19 +1333,19 @@ bool TRndDecalAgent::CalculateDecalVertexData(TRndDecalInterface::TDecal& decal)
 	enum { LEFT_PLANE, RIGHT_PLANE, FRONT_PLANE, BACK_PLANE, BOTTOM_PLANE, TOP_PLANE };
 
 	TMatrix4& decalMatrix = decal.m_decalMatrix;
-	workData.clippingPlanes[LEFT_PLANE].Set(decalMatrix.rx, (-decalMatrix.rx * decal.m_width) / 2.0f + decalMatrix.rl);
-	workData.clippingPlanes[RIGHT_PLANE].Set(-decalMatrix.rx, (decalMatrix.rx * decal.m_width) / 2.0f + decalMatrix.rl);
-	workData.clippingPlanes[FRONT_PLANE].Set(-decalMatrix.rz, (decalMatrix.rz * decal.m_depth) / 2.0f + decalMatrix.rl);
-	workData.clippingPlanes[BACK_PLANE].Set(decalMatrix.rz, (-decalMatrix.rz * decal.m_depth) / 2.0f + decalMatrix.rl);
-	workData.clippingPlanes[BOTTOM_PLANE].Set(decalMatrix.ry, (-decalMatrix.ry * decal.m_height) / 2.0f + decalMatrix.rl);
-	workData.clippingPlanes[TOP_PLANE].Set(-decalMatrix.ry, (decalMatrix.ry * decal.m_height) / 2.0f + decalMatrix.rl);
+	workData.clippingPlanes[LEFT_PLANE].Set(decalMatrix.rx, (-decalMatrix.rx * decal.m_width) / 2.0f + decalMatrix.GetTranslation());
+	workData.clippingPlanes[RIGHT_PLANE].Set(-decalMatrix.rx, (decalMatrix.rx * decal.m_width) / 2.0f + decalMatrix.GetTranslation());
+	workData.clippingPlanes[FRONT_PLANE].Set(-decalMatrix.rz, (decalMatrix.rz * decal.m_depth) / 2.0f + decalMatrix.GetTranslation());
+	workData.clippingPlanes[BACK_PLANE].Set(decalMatrix.rz, (-decalMatrix.rz * decal.m_depth) / 2.0f + decalMatrix.GetTranslation());
+	workData.clippingPlanes[BOTTOM_PLANE].Set(decalMatrix.ry, (-decalMatrix.ry * decal.m_height) / 2.0f + decalMatrix.GetTranslation());
+	workData.clippingPlanes[TOP_PLANE].Set(-decalMatrix.ry, (decalMatrix.ry * decal.m_height) / 2.0f + decalMatrix.GetTranslation());
 
-	workData.boundingBox.AddPoint(decalMatrix.rl + (decalMatrix.rx * decal.m_width) / 2.0f);
-	workData.boundingBox.AddPoint(decalMatrix.rl + (-decalMatrix.rx * decal.m_width) / 2.0f);
-	workData.boundingBox.AddPoint(decalMatrix.rl + (decalMatrix.ry * decal.m_height) / 2.0f);
-	workData.boundingBox.AddPoint(decalMatrix.rl + (-decalMatrix.ry * decal.m_height) / 2.0f);
-	workData.boundingBox.AddPoint(decalMatrix.rl + (decalMatrix.rz * decal.m_depth) / 2.0f);
-	workData.boundingBox.AddPoint(decalMatrix.rl + (-decalMatrix.rz * decal.m_depth) / 2.0f);
+	workData.boundingBox.AddPoint(decalMatrix.GetTranslation() + (decalMatrix.rx * decal.m_width) / 2.0f);
+	workData.boundingBox.AddPoint(decalMatrix.GetTranslation() + (-decalMatrix.rx * decal.m_width) / 2.0f);
+	workData.boundingBox.AddPoint(decalMatrix.GetTranslation() + (decalMatrix.ry * decal.m_height) / 2.0f);
+	workData.boundingBox.AddPoint(decalMatrix.GetTranslation() + (-decalMatrix.ry * decal.m_height) / 2.0f);
+	workData.boundingBox.AddPoint(decalMatrix.GetTranslation() + (decalMatrix.rz * decal.m_depth) / 2.0f);
+	workData.boundingBox.AddPoint(decalMatrix.GetTranslation() + (-decalMatrix.rz * decal.m_depth) / 2.0f);
 
 	workData.boundCenter = workData.boundingBox.GetCenter(); workData.boundRadius = workData.boundingBox.GetRadius();
 

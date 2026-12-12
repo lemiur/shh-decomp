@@ -323,7 +323,7 @@ void TRndRainSplash::RemoveRainSplashBiasModel(TRndModel* pModel) // FUNCTION: S
 }
 
 
-bool TRndRainSplash::GetModelBiasedSpawnPoint(float& dx, float& dz) // STUB: SHH 0x11185d60 // Retail expands begin's ctor. Direct construction and GetBoundingSphere were inert. (*this)++ in StdHash.h gave 1997/1997 but broke Contains, FindItem and the ctor. Reverted. Compare end() expansion in both callers.
+bool TRndRainSplash::GetModelBiasedSpawnPoint(float& dx, float& dz) // STUB: SHH 0x11185d60 // Retail expands begin's ctor. Implicit begin return was inert. Postfix (*this)++ with either default or null end() lost Contains, FindItem and the ctor. Check the postfix helper's own copy cost.
 {
 	if (!m_rainSplashBiasModels.Length())
 		return false;

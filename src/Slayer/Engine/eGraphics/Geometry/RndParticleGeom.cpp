@@ -229,7 +229,7 @@ TRndParticleGeom::TRndParticleGeom(bool bIsLit, bool bAllocFromPool) // FUNCTION
 
 
 
-TRndParticleGeom* TRndParticleGeom::Create(TResource<TRndMaterial>& pMaterial, bool bIsLit, bool bAllocFromPool) // STUB: SHH 0x1105a6e0 // Second GetStream needs row first and a reference spill (_d r1+96, PC ebp-24). Direct indexing lacks the spill. Pointer arithmetic, return parentheses and a wrapper failed. Check reference binding at Share.
+TRndParticleGeom* TRndParticleGeom::Create(TResource<TRndMaterial>& pMaterial, bool bIsLit, bool bAllocFromPool) // STUB: SHH 0x1105a6e0 // Second GetStream needs row first and a spill at ebp-24. Binding a reference gives 284/283 column first, direct indexing with a reference 273/283 folds the column. Check how VC8 lowers the inline reference return in an argument.
 {
 	Mem_PushCategory("ParticleGeom", MEMORYGROUP_PROGRAMMING);
 	TRndParticleGeom* geom = new TRndParticleGeom(bIsLit, bAllocFromPool);

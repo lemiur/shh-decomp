@@ -1605,7 +1605,7 @@ void TRndClothMesh::UpdateInternalCollisionPrimitives(const TRndDynamicRenderabl
 
 
 
-void TRndClothMesh::UpdateAttachmentPoints(const TRndDynamicRenderable* pParentRenderable, unsigned int boneGroupID) // STUB: SHH 0x11036a80 // Retail calls TVector::Set in the line 1631 operator* return copy. GetBoneData and visible Matrix4Transform were inert. Check the matrix product's copy ctor nesting.
+void TRndClothMesh::UpdateAttachmentPoints(const TRndDynamicRenderable* pParentRenderable, unsigned int boneGroupID) // STUB: SHH 0x11036a80 // Retail calls Set after Matrix4Transform at 1631. Explicit TVector(result) and parenthesized returns kept 475/453, as did GetBoneData. Check the PC transform's inline eligibility.
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "Cloth_UpdateAttachmentPoints");
 
