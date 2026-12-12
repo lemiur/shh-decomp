@@ -1160,7 +1160,7 @@ void TReactionTable::GetSoundEntry(TSubtable_Rule* pRule, TReactionRule& rule, c
 	rule.tbl_pitchVariation = pRule->pitchVariation;
 }
 
-TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int tableType) // STUB: SHH 0x10707a70 // Frame 0x1df4 is right. At +0x9f9 the rule allocation needs 16 more bytes, inline TSubtable_Rule adds 20. Trace its nested member trials before switching 1373/1422 to [] and 990 to dEntry[i].
+TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int tableType) // STUB: SHH 0x10707a70 // Inline TSubtable_Rule and TSubtable with [] at 990/1373/1422/1705 leaves +24 bytes. Inline TBitField::Set reduces this to +12 at +9f7/+1491/+14c2. Check later wrapper calls, Push adds its own slots.
 {
 
 

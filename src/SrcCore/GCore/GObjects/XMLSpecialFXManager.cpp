@@ -49,7 +49,7 @@ TXMLSpecialFXManager::TXMLSpecialFXManager() // FUNCTION: SHH 0x108181a0
 }
 
 
-TXMLSpecialFXManager::~TXMLSpecialFXManager() // STUB: SHH 0x10818260 // 0x88 vs 0x48. Bracing the group delete or using At does not move this (At loses SerializeDataFromXML). Trace the Deinit share across implicit member dtors, one later inline site suffices.
+TXMLSpecialFXManager::~TXMLSpecialFXManager() // STUB: SHH 0x10818260 // 0x88 vs 0x48. Splitting --sm_nUseCount from the test as in X360 _d 280/282 is inert here. Check the TXMLStateManager dtor trial inside Deinit against the two later member dtors.
 {	TPersistentDataPrim::DebugLog("TPersistentData deinit", __FILE__, __LINE__); TPersistentData<TXMLStateManager>::Deinit();
 }
 

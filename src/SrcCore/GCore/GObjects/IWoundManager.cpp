@@ -2382,7 +2382,7 @@ void IWoundManager::TKillGroupInstance::Tick(float elapsed) // FUNCTION: SHH 0x1
 
 
 
-void IWoundManager::TKillGroupInstance::KillGroup() // STUB: SHH 0x102cbfb0 // 0x4e0 vs 0x4dc. A single At in the kill loops can trim 4 frame bytes but loses 11-12 code bytes. Keep [] and trace the missing later inline site (or 16 more IL before the first trial).
+void IWoundManager::TKillGroupInstance::KillGroup() // FUNCTION: SHH 0x102cbfb0
 {
 	ICharacter* pChar = rtti_cast<ICharacter>(TGO::GetObject(m_charID));
 	if (!pChar)
@@ -2450,14 +2450,14 @@ void IWoundManager::TKillGroupInstance::KillGroup() // STUB: SHH 0x102cbfb0 // 0
 				TSeverConstraintInstance* pInst = rtti_cast<TSeverConstraintInstance>(pWoundManager->m_dpInstance[j]);
 				if (pInst &&
 					(m_pKillGroup->m_bAllCharacters || pInst->m_charID == m_charID) &&
-					(m_pKillGroup->m_bAllBones || pInst->m_boneIndex == m_boneIndex))
+					(m_pKillGroup->m_bAllBones || pInst->m_boneIndex == m_boneIndex) &&
+					(m_pKillGroup->m_dSeverConstraintInstance[i] == wildCard ||
+						pInst->m_pBase->m_idsName == m_pKillGroup->m_dSeverConstraintInstance[i]))
 				{
-					if (m_pKillGroup->m_dSeverConstraintInstance[i] == wildCard || pInst->m_pBase->m_idsName == m_pKillGroup->m_dSeverConstraintInstance[i])
-					{
-						pInst->Kill();
-						if (!(m_pKillGroup->m_dSeverConstraintInstance[i] == wildCard) && !m_pKillGroup->m_bAllMatches)
-							j = -1;
-					}
+					pInst->Kill();
+
+					if (!(m_pKillGroup->m_dSeverConstraintInstance[i] == wildCard) && !m_pKillGroup->m_bAllMatches)
+						j = -1;
 				}
 			}
 		}
@@ -2472,14 +2472,14 @@ void IWoundManager::TKillGroupInstance::KillGroup() // STUB: SHH 0x102cbfb0 // 0
 				TChunkInstance* pInst = rtti_cast<TChunkInstance>(pWoundManager->m_dpInstance[j]);
 				if (pInst &&
 					(m_pKillGroup->m_bAllCharacters || pInst->m_charID == m_charID) &&
-					(m_pKillGroup->m_bAllBones || pInst->m_boneIndex == m_boneIndex))
+					(m_pKillGroup->m_bAllBones || pInst->m_boneIndex == m_boneIndex) &&
+					(m_pKillGroup->m_dChunkInstance[i] == wildCard ||
+						pInst->m_pBase->m_idsName == m_pKillGroup->m_dChunkInstance[i]))
 				{
-					if (m_pKillGroup->m_dChunkInstance[i] == wildCard || pInst->m_pBase->m_idsName == m_pKillGroup->m_dChunkInstance[i])
-					{
-						pInst->Kill();
-						if (!(m_pKillGroup->m_dChunkInstance[i] == wildCard) && !m_pKillGroup->m_bAllMatches)
-							j = -1;
-					}
+					pInst->Kill();
+
+					if (!(m_pKillGroup->m_dChunkInstance[i] == wildCard) && !m_pKillGroup->m_bAllMatches)
+						j = -1;
 				}
 			}
 		}
@@ -2494,14 +2494,14 @@ void IWoundManager::TKillGroupInstance::KillGroup() // STUB: SHH 0x102cbfb0 // 0
 				TFXInstance* pInst = rtti_cast<TFXInstance>(pWoundManager->m_dpInstance[j]);
 				if (pInst &&
 					(m_pKillGroup->m_bAllCharacters || pInst->m_charID == m_charID) &&
-					(m_pKillGroup->m_bAllBones || pInst->m_boneIndex == m_boneIndex))
+					(m_pKillGroup->m_bAllBones || pInst->m_boneIndex == m_boneIndex) &&
+					(m_pKillGroup->m_dFXInstance[i] == wildCard ||
+						pInst->m_pBase->m_idsName == m_pKillGroup->m_dFXInstance[i]))
 				{
-					if (m_pKillGroup->m_dFXInstance[i] == wildCard || pInst->m_pBase->m_idsName == m_pKillGroup->m_dFXInstance[i])
-					{
-						pInst->Kill();
-						if (!(m_pKillGroup->m_dFXInstance[i] == wildCard) && !m_pKillGroup->m_bAllMatches)
-							j = -1;
-					}
+					pInst->Kill();
+
+					if (!(m_pKillGroup->m_dFXInstance[i] == wildCard) && !m_pKillGroup->m_bAllMatches)
+						j = -1;
 				}
 			}
 		}
@@ -2516,14 +2516,14 @@ void IWoundManager::TKillGroupInstance::KillGroup() // STUB: SHH 0x102cbfb0 // 0
 				TSoundInstance* pInst = rtti_cast<TSoundInstance>(pWoundManager->m_dpInstance[j]);
 				if (pInst &&
 					(m_pKillGroup->m_bAllCharacters || pInst->m_charID == m_charID) &&
-					(m_pKillGroup->m_bAllBones || pInst->m_boneIndex == m_boneIndex))
+					(m_pKillGroup->m_bAllBones || pInst->m_boneIndex == m_boneIndex) &&
+					(m_pKillGroup->m_dSoundInstance[i] == wildCard ||
+						pInst->m_pBase->m_idsName == m_pKillGroup->m_dSoundInstance[i]))
 				{
-					if (m_pKillGroup->m_dSoundInstance[i] == wildCard || pInst->m_pBase->m_idsName == m_pKillGroup->m_dSoundInstance[i])
-					{
-						pInst->Kill();
-						if (!(m_pKillGroup->m_dSoundInstance[i] == wildCard) && !m_pKillGroup->m_bAllMatches)
-							j = -1;
-					}
+					pInst->Kill();
+
+					if (!(m_pKillGroup->m_dSoundInstance[i] == wildCard) && !m_pKillGroup->m_bAllMatches)
+						j = -1;
 				}
 			}
 		}
@@ -2538,14 +2538,14 @@ void IWoundManager::TKillGroupInstance::KillGroup() // STUB: SHH 0x102cbfb0 // 0
 				TBillboardInstance* pInst = rtti_cast<TBillboardInstance>(pWoundManager->m_dpInstance[j]);
 				if (pInst &&
 					(m_pKillGroup->m_bAllCharacters || pInst->m_charID == m_charID) &&
-					(m_pKillGroup->m_bAllBones || pInst->m_boneIndex == m_boneIndex))
+					(m_pKillGroup->m_bAllBones || pInst->m_boneIndex == m_boneIndex) &&
+					(m_pKillGroup->m_dBillboardInstance[i] == wildCard ||
+						pInst->m_pBase->m_idsName == m_pKillGroup->m_dBillboardInstance[i]))
 				{
-					if (m_pKillGroup->m_dBillboardInstance[i] == wildCard || pInst->m_pBase->m_idsName == m_pKillGroup->m_dBillboardInstance[i])
-					{
-						pInst->Kill();
-						if (!(m_pKillGroup->m_dBillboardInstance[i] == wildCard) && !m_pKillGroup->m_bAllMatches)
-							j = -1;
-					}
+					pInst->Kill();
+
+					if (!(m_pKillGroup->m_dBillboardInstance[i] == wildCard) && !m_pKillGroup->m_bAllMatches)
+						j = -1;
 				}
 			}
 		}
@@ -2560,14 +2560,14 @@ void IWoundManager::TKillGroupInstance::KillGroup() // STUB: SHH 0x102cbfb0 // 0
 				TCharacterDecalInstance* pInst = rtti_cast<TCharacterDecalInstance>(pWoundManager->m_dpInstance[j]);
 				if (pInst &&
 					(m_pKillGroup->m_bAllCharacters || pInst->m_charID == m_charID) &&
-					(m_pKillGroup->m_bAllBones || pInst->m_boneIndex == m_boneIndex))
+					(m_pKillGroup->m_bAllBones || pInst->m_boneIndex == m_boneIndex) &&
+					(m_pKillGroup->m_dCharacterDecalInstance[i] == wildCard ||
+						pInst->m_pBase->m_idsName == m_pKillGroup->m_dCharacterDecalInstance[i]))
 				{
-					if (m_pKillGroup->m_dCharacterDecalInstance[i] == wildCard || pInst->m_pBase->m_idsName == m_pKillGroup->m_dCharacterDecalInstance[i])
-					{
-						pInst->Kill();
-						if (!(m_pKillGroup->m_dCharacterDecalInstance[i] == wildCard) && !m_pKillGroup->m_bAllMatches)
-							j = -1;
-					}
+					pInst->Kill();
+
+					if (!(m_pKillGroup->m_dCharacterDecalInstance[i] == wildCard) && !m_pKillGroup->m_bAllMatches)
+						j = -1;
 				}
 			}
 		}
@@ -2582,14 +2582,14 @@ void IWoundManager::TKillGroupInstance::KillGroup() // STUB: SHH 0x102cbfb0 // 0
 				TSpawnGroupInstance* pInst = rtti_cast<TSpawnGroupInstance>(pWoundManager->m_dpInstance[j]);
 				if (pInst &&
 					(m_pKillGroup->m_bAllCharacters || pInst->m_charID == m_charID) &&
-					(m_pKillGroup->m_bAllBones || pInst->m_boneIndex == m_boneIndex))
+					(m_pKillGroup->m_bAllBones || pInst->m_boneIndex == m_boneIndex) &&
+					(m_pKillGroup->m_dSpawnGroupInstance[i] == wildCard ||
+						pInst->m_pBase->m_idsName == m_pKillGroup->m_dSpawnGroupInstance[i]))
 				{
-					if (m_pKillGroup->m_dSpawnGroupInstance[i] == wildCard || pInst->m_pBase->m_idsName == m_pKillGroup->m_dSpawnGroupInstance[i])
-					{
-						pInst->Kill();
-						if (!(m_pKillGroup->m_dSpawnGroupInstance[i] == wildCard) && !m_pKillGroup->m_bAllMatches)
-							j = -1;
-					}
+					pInst->Kill();
+
+					if (!(m_pKillGroup->m_dSpawnGroupInstance[i] == wildCard) && !m_pKillGroup->m_bAllMatches)
+						j = -1;
 				}
 			}
 		}
@@ -2604,14 +2604,14 @@ void IWoundManager::TKillGroupInstance::KillGroup() // STUB: SHH 0x102cbfb0 // 0
 				TKillGroupInstance* pInst = rtti_cast<TKillGroupInstance>(pWoundManager->m_dpInstance[j]);
 				if (pInst &&
 					(m_pKillGroup->m_bAllCharacters || pInst->m_charID == m_charID) &&
-					(m_pKillGroup->m_bAllBones || pInst->m_boneIndex == m_boneIndex))
+					(m_pKillGroup->m_bAllBones || pInst->m_boneIndex == m_boneIndex) &&
+					(m_pKillGroup->m_dKillGroupInstance[i] == wildCard ||
+						pInst->m_pBase->m_idsName == m_pKillGroup->m_dKillGroupInstance[i]))
 				{
-					if (m_pKillGroup->m_dKillGroupInstance[i] == wildCard || pInst->m_pBase->m_idsName == m_pKillGroup->m_dKillGroupInstance[i])
-					{
-						pInst->Kill();
-						if (!(m_pKillGroup->m_dKillGroupInstance[i] == wildCard) && !m_pKillGroup->m_bAllMatches)
-							j = -1;
-					}
+					pInst->Kill();
+
+					if (!(m_pKillGroup->m_dKillGroupInstance[i] == wildCard) && !m_pKillGroup->m_bAllMatches)
+						j = -1;
 				}
 			}
 		}
@@ -2907,7 +2907,7 @@ IWoundManager::TBillboardInstance::TBillboardInstance() : m_FramesElapsed(0) // 
 {}
 
 
-bool IWoundManager::TBillboardInstance::Init(ICharacter* charHit, TIDString idsBillboard, const TMatrix4& impactMatrix, short boneIndex) // STUB: SHH 0x102cf190 // Final TVector::operator^ expands (0x288 vs 0x278). GetTexture(...).GetPtr() grows to 0x2d8. Check GetTexture's own charge: m_pResBase != NULL in operator-> fixes this but loses 10 claims (10419490, 105148f0, 10514b20, 10514d20, 1076fe30, 10befa00, 10ccf7e0, 10e87370, 10fbef10, 11054740).
+bool IWoundManager::TBillboardInstance::Init(ICharacter* charHit, TIDString idsBillboard, const TMatrix4& impactMatrix, short boneIndex) // STUB: SHH 0x102cf190 // 0x288 vs 0x278, final dot product expands. GetTranslation, default SetLength and explicit TErrorString in GetTexture are inert. Direct At on m_dHeight drops to 0x258. Trace GetPtr's charge (operator-> != NULL loses ten claims).
 {
 	m_pInitData = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->FindBillboard(idsBillboard);
 	if (!m_pInitData)
