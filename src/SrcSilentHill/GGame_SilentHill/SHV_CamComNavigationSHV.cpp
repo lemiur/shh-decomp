@@ -108,7 +108,7 @@ void TCamComNavigationSHV::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: 
 
 
 
-void TCamComNavigationSHV::ModifyCameraData(TCamData& modified, TControlInput& input, bool firstTime) // STUB: SHH 0x10d2adf0 // Reset-pitch interpolation emits a different SSE instruction sequence.
+void TCamComNavigationSHV::ModifyCameraData(TCamData& modified, TControlInput& input, bool firstTime) // STUB: SHH 0x10d2adf0 // MMax(distanceDelta, 0.0f) (strict form, retail writes the result straight back) gives retail's frame. Left: line 229 m_Pitch blend, where retail converts t, then loads -10.0 into a register and multiplies (right operand first, as in an inline's return value); every operand order of the expression compiles the same here.
 {
 
 	float Elapsed = TGO::Time_GetModifiedElapsed();
@@ -169,7 +169,7 @@ void TCamComNavigationSHV::ModifyCameraData(TCamData& modified, TControlInput& i
 	if (m_eReturningFromAnimatedCameraState == IN_DAVEVMODE_CAMERA)
 	{
 		float distanceDelta = (PlayerMatrix.rl - m_lastPlayerPosition) ^ PlayerMatrix.rz;
-		distanceDelta = MathMax(distanceDelta, 0.0f);
+		distanceDelta = MMax(distanceDelta, 0.0f);
 		m_returningFromAnimCamDistance += distanceDelta;
 	}
 
