@@ -16,22 +16,22 @@
 
 
 
-void LogInput(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector, const TPlane& plane, float EPS) // STUB: SHH 0x10c921b0 // Log formatting and temporary-string lifetimes still differ.
+void LogInput(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector, const TPlane& plane, float EPS) // FUNCTION: SHH 0x10c921b0
 {
-	Log(*TString("*** Plane (%7.4f, %7.4f, %7.4f), %9.4f", plane.n.x, plane.n.y, plane.n.z, plane.d));
+	Log(TString("*** Plane (%7.4f, %7.4f, %7.4f), %9.4f", plane.n.x, plane.n.y, plane.n.z, plane.d));
 
-	Log(*TString("*** Vectors (%d)", dHullVecIndex.Length()));
+	Log(TString("*** Vectors (%d)", dHullVecIndex.Length()));
 	for (int i = 0; i < dHullVecIndex.Length(); ++i)
 	{
+		TVector v = dVector[dHullVecIndex[i]];
 
-		const TVector& v = dVector[dHullVecIndex[i]];
+		Log(TString("\t%2d (%7.3f, %7.3f, %7.3f) (%8.5f)", dHullVecIndex[i], v.x, v.y, v.z, plane * v));
 
-		Log(*TString("\t%2d (%7.3f, %7.3f, %7.3f) (%8.5f)", dHullVecIndex[i], v.x, v.y, v.z, plane * v - plane.d));
 	}
 
 }
 
-void Geom_ConvexHull(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector, const TPlane& plane, float EPS) // STUB: SHH 0x10c93030 // Hull candidate selection, pruning and diagnostic paths still differ.
+void Geom_ConvexHull(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector, const TPlane& plane, float EPS) // STUB: SHH 0x10c93030 // Both diagnostic loops restored, 3274/3818. Recover the test plane and search termination after the maxIdx assertion (PC line 159).
 {
 	ASSERT(dVector.Length()>= 3);
 
@@ -106,16 +106,12 @@ void Geom_ConvexHull(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector,
 		TVector maxDelt;
 		for (int i = 0; i < dSearch.Length(); ++i)
 		{
-			int vecIdx = dSearch[i];
-			TVector delt = dVector[vecIdx] - previous;
+			TVector delt = dVector[dSearch[i]] - previous;
 			float length = delt.Length();
-			if (length == 0.0f)
-				continue;
+			if (length == 0.0f) continue;
 			delt *= 1.0f / length;
 			float dot = delt ^ castDir;
-			TVector cross = castDir % delt;
-			if ((cross ^ normal) < -EPS)
-				dot = -2.0f - dot;
+			if (((castDir % delt) ^ normal) < -EPS) dot = -2.0f - dot;
 			if (dot > bestDot || (dot == bestDot && length > bestDistance))
 			{
 				bestDot = dot;
@@ -127,6 +123,10 @@ void Geom_ConvexHull(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector,
 		if (maxIdx == -1)
 		{
 			LogInput(dHullVecIndex, dVector, plane, EPS);
+			Log(TString("*** State: (Search %d)", dSearch.Length()));
+			for (int i = 0; i < dSearch.Length(); ++i) Log(TString("\tSearch %d", dSearch[i]));
+			Log(TString("*** Hull so far: (cond=%d)", dHullVecIndex.Length()));
+			for (int i = 0; i < dHullVecIndex.Length(); ++i) Log(TString("\t%d", dHullVecIndex[i]));
 			ASSERT(maxIdx != -1);
 			break;
 		}
@@ -415,7 +415,7 @@ float Geom_PolyArea(const TArray<TVector>& dVector, const TArray<int>& dIndex) /
 
 }
 
-TPlane Geom_GetBestPlane(const TArray<TVector>& dVector, const TArray<int>& dIndex) // STUB: SHH 0x10c929d0 // Indexed vertex selection and plane normalization still differ.
+TPlane Geom_GetBestPlane(const TArray<TVector>& dVector, const TArray<int>& dIndex) // STUB: SHH 0x10c929d0 // Wrapped indices give 192/192 instructions. Check the inlined plane cross product at the xmm6/xmm7 conversion swap.
 {
 	TPlane plane;
 
@@ -423,24 +423,24 @@ TPlane Geom_GetBestPlane(const TArray<TVector>& dVector, const TArray<int>& dInd
 	{
 		return TPlane(TVector(0.0f, 0.0f, 0.0f), 0.0f);
 	}
-	int n = 2;
+	int i = 0;
 	do
 	{
-		int i1 = n - 1;
+		int i1 = i + 1;
 		if (i1 >= dIndex.Length())
 			i1 -= dIndex.Length();
-		int i2 = n;
+		int i2 = i + 2;
 		if (i2 >= dIndex.Length())
 			i2 -= dIndex.Length();
 		const TVector& v2 = dVector[dIndex[i2]];
 		const TVector& v1 = dVector[dIndex[i1]];
-		const TVector& v0 = dVector[dIndex[n - 2]];
+		const TVector& v0 = dVector[dIndex[i]];
 		plane.Compute(v0, v1, v2, 0.0f);
-
-
-		++n;
-	} while (n - 2 < dIndex.Length() && plane.n.LengthSquared() == 0.0f);
+		++i;
+	} while (i < dIndex.Length() && plane.n.LengthSquared() == 0.0f);
 	return plane;
+
+
 
 
 
@@ -459,7 +459,7 @@ TPlane Geom_GetBestPlane(const TArray<TVector>& dVector, const TArray<int>& dInd
 
 
 }
-TPlane Geom_GetBestPlane(const TArray<TVector>& dVector) // STUB: SHH 0x10c92d20 // Contiguous vertex selection and plane normalization still differ.
+TPlane Geom_GetBestPlane(const TArray<TVector>& dVector) // STUB: SHH 0x10c92d20 // Wrapped indices give 176/176 instructions. Trace the first cvtps2pd through the two edge temporaries in Compute.
 {
 	TPlane plane;
 
@@ -467,24 +467,24 @@ TPlane Geom_GetBestPlane(const TArray<TVector>& dVector) // STUB: SHH 0x10c92d20
 	{
 		return TPlane(TVector(0.0f, 0.0f, 0.0f), 0.0f);
 	}
-	int n = 2;
+	int i = 0;
 	do
 	{
-		int i1 = n - 1;
+		int i1 = i + 1;
 		if (i1 >= dVector.Length())
 			i1 -= dVector.Length();
-		int i2 = n;
+		int i2 = i + 2;
 		if (i2 >= dVector.Length())
 			i2 -= dVector.Length();
 		const TVector& v2 = dVector[i2];
 		const TVector& v1 = dVector[i1];
-		const TVector& v0 = dVector[n - 2];
+		const TVector& v0 = dVector[i];
 		plane.Compute(v0, v1, v2, 0.0f);
-
-
-		++n;
-	} while (n - 2 < dVector.Length() && plane.n.LengthSquared() == 0.0f);
+		++i;
+	} while (i < dVector.Length() && plane.n.LengthSquared() == 0.0f);
 	return plane;
+
+
 
 
 
@@ -511,32 +511,32 @@ float Geom_TriangleArea(const TVector& a, const TVector& b, const TVector& c) //
 	     + b.x * a.z * c.y - a.z * b.y * c.x;
 }
 
-int Geom_LineAndPointDistance(const TVector& ps, const TVector& pe, const TVector& point, float& distance, TVector& minDistPointOnLine) // STUB: SHH 0x10c91ab0 // Projection, endpoint classification and tolerance paths still differ.
+int Geom_LineAndPointDistance(const TVector& ps, const TVector& pe, const TVector& point, float& distance, TVector& minDistPointOnLine) // STUB: SHH 0x10c91ab0 // Projection and endpoint tests give 1409/1405, frame 40 vs 30. Check reuse of the point copy and projected vector.
 {
 
 	TVector direction = pe - ps;
 	float length = direction.Length();
-	float dot = (point - ps) ^ direction;
-	TVector projected = direction.Normal() * dot;
+	TVector p(point);
+	TVector delta = p - ps;
+	float dot = delta ^ direction;
+	TVector projected = direction.Normal() * dot / length;
+	TVector extended = direction + projected;
+
 	if (projected.Length() > length)
 	{
-		distance = (point - pe).Length();
+		distance = (pe - p).Length();
 		minDistPointOnLine = pe;
 		return 1;
 	}
-	if ((ps + projected - pe).Length() > length)
+	if (extended.Length() < length)
 	{
-		distance = (point - ps).Length();
+		distance = (ps - p).Length();
 		minDistPointOnLine = ps;
 		return -1;
 	}
+	distance = (ps + projected - p).Length();
 	minDistPointOnLine = ps + projected;
-	distance = (point - minDistPointOnLine).Length();
 	return 0;
-
-
-
-
 
 
 
