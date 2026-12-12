@@ -52,6 +52,13 @@ float3 UnpackNormal(float4 packed)
 	return (packed.xyz - 127) * (1.0 / 128);
 }
 
+// Convert the light term from [-1, 1] to the vertical coordinate of the BRDF lookup.
+float BRDFLightCoord(float lightTerm)
+{
+	half2 scaleBias = half2(0.5, 0.5);
+	return lightTerm * scaleBias.x + scaleBias.y;
+}
+
 float2 TransformUV(float2 texCoord, float4x2 uvBias)
 {
 	return mul(float3(texCoord, 1), (float3x2)uvBias);

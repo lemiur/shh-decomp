@@ -182,10 +182,11 @@ Surface GetSurface(PS_INPUT input)
 	surface.specular = mEnableParallaxSelfIllum.x ? specular.r : specular.rgb;
 	surface.selfIllum = specular.b * mEnableParallaxSelfIllum.x;
 	half4 bumpSample0 = tex2D(normalMap0, input.texCoord.xy);
-	half2 bump0 = (bumpSample0.yw * 2 - 1) * mNormalAndParallaxScale.x;
+	half normalScale = 2;
+	half2 bump0 = (bumpSample0.yw * normalScale - 1) * mNormalAndParallaxScale.x;
 	half3 normal0 = normalize(bump0.y * input.tangent + bump0.x * input.binormal.xyz + input.normal.xyz);
 	half4 bumpSample1 = tex2D(normalMap1, input.texCoord.zw);
-	half2 bump1 = (bumpSample1.yw * 2 - 1) * mNormalAndParallaxScale.y;
+	half2 bump1 = (bumpSample1.yw * normalScale - 1) * mNormalAndParallaxScale.y;
 	half3 normal1 = normalize(bump1.y * input.tangent1 + bump1.x * input.binormal.xyz + input.normal.xyz);
 	surface.normal = (normal0 + normal1) / 2;
 	surface.specularPower = mSpecularPower;
@@ -203,21 +204,21 @@ float2 LightmapCoord(PS_INPUT input) { return input.lightmapCoord; }
 
 LIT_PS(0, 0, 0) // SHADER: ps_3_0 PS_000
 LIT_PS(0, 0, 1) // SHADER-STUB: ps_3_0 PS_001 literal pool order (same instructions)
-LIT_PS(0, 1, 0) // SHADER-STUB: ps_3_0 PS_010 same instructions in another order or register allocation
+LIT_PS(0, 1, 0) // SHADER-STUB: ps_3_0 PS_010 literal pool order (same instructions)
 LIT_PS(0, 1, 1) // SHADER: ps_3_0 PS_011
-LIT_PS(0, 2, 0) // SHADER-STUB: ps_3_0 PS_020 literal pool order (same instructions); the low build: same instructions in another order or register allocation
-LIT_PS(0, 2, 1) // SHADER-STUB: ps_3_0 PS_021 literal pool order (same instructions)
-LIT_PS(0, 3, 0) // SHADER-STUB: ps_3_0 PS_030 same instructions in another order or register allocation
-LIT_PS(0, 3, 1) // SHADER-STUB: ps_3_0 PS_031 literal pool order (same instructions)
-LIT_PS(0, 4, 0) // SHADER-STUB: ps_3_0 PS_040 same instructions in another order or register allocation
+LIT_PS(0, 2, 0) // SHADER-STUB: ps_3_0 PS_020 literal pool order (same instructions)
+LIT_PS(0, 2, 1) // SHADER: ps_3_0 PS_021
+LIT_PS(0, 3, 0) // SHADER-STUB: ps_3_0 PS_030 literal pool order (same instructions)
+LIT_PS(0, 3, 1) // SHADER-STUB: ps_3_0 PS_031 matches SHADERS.PAK; the low build: literal pool order (same instructions)
+LIT_PS(0, 4, 0) // SHADER-STUB: ps_3_0 PS_040 literal pool order (same instructions)
 LIT_PS(0, 4, 1) // SHADER-STUB: ps_3_0 PS_041 matches SHADERS.PAK; the low build: literal pool order (same instructions)
 LIT_PS(1, 0, 0) // SHADER: ps_3_0 PS_100
-LIT_PS(1, 0, 1) // SHADER-STUB: ps_3_0 PS_101 literal pool order (same instructions)
-LIT_PS(1, 1, 0) // SHADER-STUB: ps_3_0 PS_110 same instructions in another order or register allocation
+LIT_PS(1, 0, 1) // SHADER: ps_3_0 PS_101
+LIT_PS(1, 1, 0) // SHADER: ps_3_0 PS_110
 LIT_PS(1, 1, 1) // SHADER-STUB: ps_3_0 PS_111 literal pool order (same instructions)
-LIT_PS(1, 2, 0) // SHADER-STUB: ps_3_0 PS_120 same instructions in another order or register allocation
+LIT_PS(1, 2, 0) // SHADER-STUB: ps_3_0 PS_120 literal pool order (same instructions)
 LIT_PS(1, 2, 1) // SHADER-STUB: ps_3_0 PS_121 literal pool order (same instructions)
-LIT_PS(1, 3, 0) // SHADER-STUB: ps_3_0 PS_130 matches SHADERS.PAK; the low build: same instructions in another order or register allocation
+LIT_PS(1, 3, 0) // SHADER-STUB: ps_3_0 PS_130 matches SHADERS.PAK; the low build: literal pool order (same instructions)
 LIT_PS(1, 3, 1) // SHADER-STUB: ps_3_0 PS_131 literal pool order (same instructions)
-LIT_PS(1, 4, 0) // SHADER-STUB: ps_3_0 PS_140 same instructions in another order or register allocation
+LIT_PS(1, 4, 0) // SHADER-STUB: ps_3_0 PS_140 matches SHADERS.PAK; the low build: literal pool order (same instructions)
 LIT_PS(1, 4, 1) // SHADER-STUB: ps_3_0 PS_141 matches SHADERS.PAK; the low build: literal pool order (same instructions)

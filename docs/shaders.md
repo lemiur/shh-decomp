@@ -32,7 +32,9 @@ comments. `shaderpak extract` writes every shader's disassembly with its constan
    those. `--summary` prints only what needs attention (a claimed shader that does not match, a parked one that
    now does). `--diff <text>` prints the disassembly of the first marked shader whose name contains the text, the
    pak's lines marked `-` and ours `+`; with `--low`, our low-quality build against `SHADERSL.PAK`'s. `--out <dir>`
-   writes every shader it compiled, to compare in bulk. Exit status 1 when a claimed shader does not match.
+   writes every shader it compiled, to compare in bulk. Exit status 1 when a claimed shader does not match
+   `SHADERS.PAK`. Neither the exit status nor `--summary` checks the low build, so compare the two counts on
+   the `claimed` line: they must be equal.
 
 A marker sits on the entry point's line, or on the line that expands it:
 
@@ -139,21 +141,25 @@ so the original's disassembly is evidence for all three.
 
 ## Walls
 
-`match` lists every parked shader with the difference that remains. As of 2026-12-06, 548 of the 885 shaders
-match both paks, 319 are written and parked, and 18 are not written (`M_LMASKSKIN`'s projector and sunlight
-permutations, which use a shadow test of their own). Apart from `M_GF` and one particle shader, every parked shader
-has the pak's instructions; what still differs:
+As of 2026-12-12, all 885 entry points are written. 577 match both paks and 308 are parked. The markers give
+the remaining difference for each entry point.
 
-- **Literal pool order** (about 180): the same instructions, with the `def` rows in another order, mostly in the
-  lightmapped and sunlit permutations of the lit materials. Since the order follows which copy of each literal
-  survives the merge (above), it records the original's exact literal spellings and function structure. A search
-  of single respellings per file found every one that gains without losing a shader matched today; changing the
-  shared headers' spellings gains up to 30 in one build but always loses some already matched, so the rest needs
-  several spellings found together, or is out of reach with plausible code.
-- **Instruction order or register allocation** (about 77): the same instructions, scheduled or allocated
-  differently (`M_SKIN`'s sunlit shaders, `BFX_DepthOfField_PS_DOF_WriteDepth`).
-- **The low build only** (52): the shader matches `SHADERS.PAK`, and its `LOW_QUALITY_SHADERS` build differs from
-  `SHADERSL.PAK`'s by one of the two walls above.
-- `M_GF` (10 sunlit shaders): one `add` at full precision where the pak's is `_pp`, besides its `PS_000` walls.
-- `M_PART_N_VS_ParticleLit`: the pak normalises a four-wide cross product with `dp3`/`rsq`/`mul`; ours builds a
-  three-wide cross and `nrm`.
+- **Literal pool order accounts for 296 shaders.** Only the order of the `def` rows and the corresponding
+  constant register numbers differ. Both builds differ for 168 shaders, only `SHADERS.PAK` for 65 and only
+  `SHADERSL.PAK` for 63. When comparing disassemblies, include references with source modifiers such as
+  `c5_abs.y`. Missing these makes a row swap look like a register allocation difference. The byte comparison
+  still requires the original numbering. Naming the basis directions separately lets the flat BRDF materials
+  use just the first one. The compiler also distinguishes a local scale from a `const` scale, even when both
+  fold to the same value.
+- **Two matches were rejected as implausible code**, six shaders in all. One read a `const float3 minWeight = 0`
+  per component as the floor of the lightmap basis weights in `MaterialLighting.hlsli` (`M_DTNM_PS_011`,
+  `M_DTRCNM_PS_011`, and the low builds of `M_NMWBRDF_PS_021` and `M_RCNMWBRDF_PS_021`). The other was a
+  `BRDF_HALF_RANGE` hook in `MaterialBRDF.hlsli` that only `M_NMWDBRDF` overrode with a `static const`
+  (`M_NMWDBRDF_PS_041` and `PS_100`). Each ordered the literal pool as the paks do, which points at those two
+  sites for whoever takes the six shaders up again.
+- **Register allocation accounts for 11 shaders.** In the ten `M_GF` permutations without sunlight, the
+  `cmp` after the fog-hole lookup selects fog depth and world height in opposite lanes. In
+  `BFX_DepthOfField_PS_DOF_WriteDepth` the blur tap coordinates occupy different components of `r0` and `r1`.
+- **One vertex shader has a different instruction sequence.** In `M_PART_N_VS_ParticleLit` the pak computes
+  the cross product across four components and normalises with `dp3`, `rsq` and `mul`. The source gives a
+  three-component cross product and `nrm`.

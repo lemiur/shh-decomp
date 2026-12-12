@@ -62,7 +62,7 @@ void BakedLight(PS_INPUT input, Surface surface, half3 eyeDir, uniform bool bLig
 		half3 lightmap2 = tex2D(lightMap, lightmapCoord + float2(0, 0.5)).rgb;
 		half4 lightmap3 = tex2D(lightMap, lightmapCoord + 0.5);
 		bakedVisibility = lightmap3.z * 2;
-		half weight = dot(surface.normal, bumpBasis[0]);
+		half weight = dot(surface.normal, BUMP_BASIS_0);
 		diffuse = weight * lightmap0 + weight * lightmap1;
 		diffuse += weight * lightmap2;
 		diffuse *= 2;

@@ -23,12 +23,9 @@ sampler2D lightMap : register(s9);
 sampler2D shadowMap : register(s12);
 sampler2D projectorMap : register(s15);
 
-static const half3 bumpBasis[3] =
-{
-	half3(-0.40824829, -0.70710678, 0.57735027),
-	half3(-0.40824829, 0.70710678, 0.57735027),
-	half3(0.81649658, 0, 0.57735027)
-};
+#define BUMP_BASIS_0 half3(-0.40824829, -0.70710678, 0.57735027)
+#define BUMP_BASIS_1 half3(-0.40824829, 0.70710678, 0.57735027)
+#define BUMP_BASIS_2 half3(0.81649658, 0, 0.57735027)
 
 half SpecularPower(float x, float power)
 {
@@ -55,43 +52,67 @@ float Bilinear(float4 lit, float2 weight)
 // common cases, fully lit or fully shadowed; a pixel on a shadow edge also takes the four edge taps and filters
 // the neighbourhood as four bilinear 2x2 cells. The low-quality shader set (SHADERSL.PAK, LowQualityShaders) is
 // built with LOW_QUALITY_SHADERS and keeps only the five taps; a material built with NO_SHADOW_RECEIVE takes no
-// shadows. The projectors filter through FilteredShadow; the sunlight runs the two steps itself (AddSunlight).
+// shadows. The projectors filter through FilteredShadow; the sunlight runs the two steps itself (ProjectedSunlight).
+
+float FiveTapDepths(float2 uv, float2 texelSize, out float4 corners)
+{
+	float4 lowerCoords = uv.xyxy + texelSize.xyxy * float4(-1, -1, 1, -1);
+	float4 upperCoords = uv.xyxy + texelSize.xyxy * float4(-1, 1, 1, 1);
+	corners = float4(ShadowDepth(lowerCoords.xy), ShadowDepth(lowerCoords.zw), ShadowDepth(upperCoords.xy),
+		ShadowDepth(upperCoords.zw));
+	return ShadowDepth(uv);
+}
 
 // How many of the five taps are lit, and which of the four corners.
 float FiveTapLit(float2 uv, float depth, float2 texelSize, out float4 cornerLit)
 {
-	float4 lowerCoords = uv.xyxy + texelSize.xyxy * float4(-1, -1, 1, -1);
-	float4 upperCoords = uv.xyxy + texelSize.xyxy * float4(-1, 1, 1, 1);
-	float4 corners = float4(ShadowDepth(lowerCoords.xy), ShadowDepth(lowerCoords.zw), ShadowDepth(upperCoords.xy),
-		ShadowDepth(upperCoords.zw));
-	float centreLit = step(depth, ShadowDepth(uv));
+	float4 corners;
+	float centre = FiveTapDepths(uv, texelSize, corners);
+	float centreLit = step(depth, centre);
 	cornerLit = step(depth, corners);
 	return centreLit + dot(cornerLit, 1);
 }
 
-// A pixel on a shadow edge: the four edge taps too, and the neighbourhood filtered as four bilinear 2x2 cells.
-float EdgeShadow(float2 uv, float depth, float2 texelSize, float2 atlasScale, float4 cornerLit)
+void TopDepths(float2 uv, float2 texelSize, out float top, out float left, out float centre0)
 {
 	// The middle row is fetched as two pairs, left and centre, centre and right.
 	float2 topCoord = uv + texelSize * float2(0, -1);
 	float4 middleLeft = uv.xyxy + texelSize.xyxy * float4(-1, 0, 0, 0);
-	float top = ShadowDepth(topCoord);
-	float left = ShadowDepth(middleLeft.xy);
-	float centre0 = ShadowDepth(middleLeft.zw);
-	float4 cell00 = float4(cornerLit.x, step(depth, float3(top, left, centre0)));
+	top = ShadowDepth(topCoord);
+	left = ShadowDepth(middleLeft.xy);
+	centre0 = ShadowDepth(middleLeft.zw);
+}
+
+void BottomDepths(float2 uv, float2 texelSize, out float centre1, out float right, out float bottom)
+{
 	float4 middleRight = uv.xyxy + texelSize.xyxy * float4(0, 0, 1, 0);
 	float2 bottomCoord = uv + texelSize * float2(0, 1);
-	float centre1 = ShadowDepth(middleRight.xy);
-	float right = ShadowDepth(middleRight.zw);
-	float bottom = ShadowDepth(bottomCoord);
-	float4 middleLit = step(depth, float4(centre1, right, left, centre0));
-	float4 cell11 = float4(step(depth, float3(centre1, right, bottom)), cornerLit.w);
+	centre1 = ShadowDepth(middleRight.xy);
+	right = ShadowDepth(middleRight.zw);
+	bottom = ShadowDepth(bottomCoord);
+}
+
+float FilterCells(float2 uv, float2 atlasScale, float4 cornerLit, float4 cell00, float4 middleLit, float4 cell11)
+{
 	float4 cell10 = float4(cell00.y, cornerLit.y, middleLit.xy);
 	float4 cell01 = float4(middleLit.zw, cornerLit.z, cell11.z);
 	float2 weight = frac(uv * atlasScale);
 	float4 cells = float4(Bilinear(cell00, weight), Bilinear(cell10, weight), Bilinear(cell01, weight),
 		Bilinear(cell11, weight));
 	return dot(cells, 0.25);
+}
+
+// A pixel on a shadow edge: the four edge taps too, and the neighbourhood filtered as four bilinear 2x2 cells.
+float EdgeShadow(float2 uv, float depth, float2 texelSize, float2 atlasScale, float4 cornerLit)
+{
+	float top, left, centre0;
+	TopDepths(uv, texelSize, top, left, centre0);
+	float4 cell00 = float4(cornerLit.x, step(depth, float3(top, left, centre0)));
+	float centre1, right, bottom;
+	BottomDepths(uv, texelSize, centre1, right, bottom);
+	float4 middleLit = step(depth, float4(centre1, right, left, centre0));
+	float4 cell11 = float4(step(depth, float3(centre1, right, bottom)), cornerLit.w);
+	return FilterCells(uv, atlasScale, cornerLit, cell00, middleLit, cell11);
 }
 
 float FilteredShadow(float2 uv, float depth, float2 texelSize, float2 atlasScale, float inside, float shadowed)

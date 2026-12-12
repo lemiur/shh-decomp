@@ -47,8 +47,9 @@ Surface GetSurface(PS_INPUT input)
 	surface.selfIllum = lerp(selfIllum0, specular1.b * mEnableParallaxSelfIllum.y, mLerpPercentile);
 	half4 bumpSample0 = tex2D(normalMap_0, input.texCoord.xy);
 	half4 bumpSample1 = tex2D(normalMap_1, input.texCoord.zw);
-	half2 bump0 = bumpSample0.yw * 2 - 1;
-	half2 bump1 = bumpSample1.yw * 2 - 1;
+	half normalScale = 2;
+	half2 bump0 = bumpSample0.yw * normalScale - 1;
+	half2 bump1 = bumpSample1.yw * normalScale - 1;
 	bump0 *= mNormalAndParallaxScale_0.x;
 	bump1 *= mNormalAndParallaxScale_1.x;
 	half2 bump = lerp(bump0, bump1, mLerpPercentile);
@@ -58,7 +59,7 @@ Surface GetSurface(PS_INPUT input)
 
 half2 BRDFCoord(Surface surface, float lightTerm)
 {
-	return half2(surface.viewCoord, lightTerm * 0.5 + 0.5);
+	return half2(surface.viewCoord, BRDFLightCoord(lightTerm));
 }
 
 // The BRDF lookups of the two layers, blended.
@@ -114,21 +115,21 @@ VS_LIGHTMAPPED_DUALUV(VS_STLM1, GEOMETRY_STATIC) // SHADER: vs_3_0 VS_STLM1
 
 BRDF_PS(0, 0, 0) // SHADER: ps_3_0 PS_000
 BRDF_PS(0, 0, 1) // SHADER: ps_3_0 PS_001
-BRDF_PS(0, 1, 0) // SHADER-STUB: ps_3_0 PS_010 same instructions in another order or register allocation
-BRDF_PS(0, 1, 1) // SHADER-STUB: ps_3_0 PS_011 matches SHADERS.PAK; the low build: same instructions in another order or register allocation
-BRDF_PS(0, 2, 0) // SHADER-STUB: ps_3_0 PS_020 same instructions in another order or register allocation
-BRDF_PS(0, 2, 1) // SHADER-STUB: ps_3_0 PS_021 matches SHADERS.PAK; the low build: same instructions in another order or register allocation
-BRDF_PS(0, 3, 0) // SHADER-STUB: ps_3_0 PS_030 same instructions in another order or register allocation
-BRDF_PS(0, 3, 1) // SHADER-STUB: ps_3_0 PS_031 matches SHADERS.PAK; the low build: same instructions in another order or register allocation
-BRDF_PS(0, 4, 0) // SHADER-STUB: ps_3_0 PS_040 same instructions in another order or register allocation
-BRDF_PS(0, 4, 1) // SHADER-STUB: ps_3_0 PS_041 matches SHADERS.PAK; the low build: same instructions in another order or register allocation
-BRDF_PS(1, 0, 0) // SHADER-STUB: ps_3_0 PS_100 same instructions in another order or register allocation
-BRDF_PS(1, 0, 1) // SHADER-STUB: ps_3_0 PS_101 same instructions in another order or register allocation
-BRDF_PS(1, 1, 0) // SHADER-STUB: ps_3_0 PS_110 same instructions in another order or register allocation
+BRDF_PS(0, 1, 0) // SHADER-STUB: ps_3_0 PS_010 literal pool order (same instructions)
+BRDF_PS(0, 1, 1) // SHADER-STUB: ps_3_0 PS_011 literal pool order (same instructions)
+BRDF_PS(0, 2, 0) // SHADER-STUB: ps_3_0 PS_020 literal pool order (same instructions)
+BRDF_PS(0, 2, 1) // SHADER-STUB: ps_3_0 PS_021 literal pool order (same instructions)
+BRDF_PS(0, 3, 0) // SHADER-STUB: ps_3_0 PS_030 literal pool order (same instructions)
+BRDF_PS(0, 3, 1) // SHADER-STUB: ps_3_0 PS_031 literal pool order (same instructions)
+BRDF_PS(0, 4, 0) // SHADER-STUB: ps_3_0 PS_040 literal pool order (same instructions)
+BRDF_PS(0, 4, 1) // SHADER-STUB: ps_3_0 PS_041 literal pool order (same instructions)
+BRDF_PS(1, 0, 0) // SHADER-STUB: ps_3_0 PS_100 literal pool order (same instructions)
+BRDF_PS(1, 0, 1) // SHADER-STUB: ps_3_0 PS_101 literal pool order (same instructions)
+BRDF_PS(1, 1, 0) // SHADER-STUB: ps_3_0 PS_110 matches SHADERS.PAK; the low build: literal pool order (same instructions)
 BRDF_PS(1, 1, 1) // SHADER: ps_3_0 PS_111
-BRDF_PS(1, 2, 0) // SHADER-STUB: ps_3_0 PS_120 same instructions in another order or register allocation
-BRDF_PS(1, 2, 1) // SHADER-STUB: ps_3_0 PS_121 matches SHADERS.PAK; the low build: same instructions in another order or register allocation
-BRDF_PS(1, 3, 0) // SHADER-STUB: ps_3_0 PS_130 same instructions in another order or register allocation
-BRDF_PS(1, 3, 1) // SHADER-STUB: ps_3_0 PS_131 matches SHADERS.PAK; the low build: same instructions in another order or register allocation
-BRDF_PS(1, 4, 0) // SHADER-STUB: ps_3_0 PS_140 same instructions in another order or register allocation
+BRDF_PS(1, 2, 0) // SHADER: ps_3_0 PS_120
+BRDF_PS(1, 2, 1) // SHADER-STUB: ps_3_0 PS_121 matches SHADERS.PAK; the low build: literal pool order (same instructions)
+BRDF_PS(1, 3, 0) // SHADER: ps_3_0 PS_130
+BRDF_PS(1, 3, 1) // SHADER-STUB: ps_3_0 PS_131 matches SHADERS.PAK; the low build: literal pool order (same instructions)
+BRDF_PS(1, 4, 0) // SHADER: ps_3_0 PS_140
 BRDF_PS(1, 4, 1) // SHADER: ps_3_0 PS_141

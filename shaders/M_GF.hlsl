@@ -119,6 +119,7 @@ Surface GetSurface(PS_INPUT input)
 
 #define CUSTOM_BAKED_LIGHT
 #define MATERIAL_PIXEL
+#define HALF_SUN_BLEND
 #include "MaterialLighting.hlsli"
 
 // The framework's baked light, but the lightmap (whose coordinates ride in TEXCOORD5) is doubled after the sum and
@@ -129,9 +130,9 @@ void BakedLight(PS_INPUT input, Surface surface, half3 eyeDir, uniform bool bLig
 	if (bLightmap)
 	{
 		half3x3 tangentFrame = half3x3(input.tangent, input.binormal, input.normal.xyz);
-		half3 basis0 = mul(bumpBasis[0], tangentFrame);
-		half3 basis1 = mul(bumpBasis[1], tangentFrame);
-		half3 basis2 = mul(bumpBasis[2], tangentFrame);
+		half3 basis0 = mul(BUMP_BASIS_0, tangentFrame);
+		half3 basis1 = mul(BUMP_BASIS_1, tangentFrame);
+		half3 basis2 = mul(BUMP_BASIS_2, tangentFrame);
 		float2 lightmapCoord = input.lightmapCoord;
 		half3 lightmap0 = tex2D(lightMap, lightmapCoord).rgb;
 		half3 lightmap1 = tex2D(lightMap, lightmapCoord + float2(0.5, 0)).rgb;
@@ -208,23 +209,23 @@ float4 GroundFog(PS_INPUT input, uniform bool bSunlight, uniform int numProjecto
 	float4 PS_##sunlight##projectors##lightmap(PS_INPUT input) : COLOR \
 	{ return GroundFog(input, sunlight, projectors, lightmap); }
 
-GF_PS(0, 0, 0) // SHADER-STUB: ps_3_0 PS_000 same instructions in another order or register allocation
-GF_PS(0, 0, 1) // SHADER-STUB: ps_3_0 PS_001 same instructions in another order or register allocation
-GF_PS(0, 1, 0) // SHADER-STUB: ps_3_0 PS_010 same instructions in another order or register allocation
-GF_PS(0, 1, 1) // SHADER-STUB: ps_3_0 PS_011 same instructions in another order or register allocation
-GF_PS(0, 2, 0) // SHADER-STUB: ps_3_0 PS_020 same instructions in another order or register allocation
-GF_PS(0, 2, 1) // SHADER-STUB: ps_3_0 PS_021 same instructions in another order or register allocation
-GF_PS(0, 3, 0) // SHADER-STUB: ps_3_0 PS_030 same instructions in another order or register allocation
-GF_PS(0, 3, 1) // SHADER-STUB: ps_3_0 PS_031 same instructions in another order or register allocation
-GF_PS(0, 4, 0) // SHADER-STUB: ps_3_0 PS_040 same instructions in another order or register allocation
-GF_PS(0, 4, 1) // SHADER-STUB: ps_3_0 PS_041 same instructions in another order or register allocation
-GF_PS(1, 0, 0) // SHADER-STUB: ps_3_0 PS_100 different instructions (add+1,add_pp-1)
-GF_PS(1, 0, 1) // SHADER-STUB: ps_3_0 PS_101 different instructions (add+1,add_pp-1)
-GF_PS(1, 1, 0) // SHADER-STUB: ps_3_0 PS_110 different instructions (add+1,add_pp-1)
-GF_PS(1, 1, 1) // SHADER-STUB: ps_3_0 PS_111 different instructions (add+1,add_pp-1)
-GF_PS(1, 2, 0) // SHADER-STUB: ps_3_0 PS_120 different instructions (add+1,add_pp-1)
-GF_PS(1, 2, 1) // SHADER-STUB: ps_3_0 PS_121 different instructions (add+1,add_pp-1)
-GF_PS(1, 3, 0) // SHADER-STUB: ps_3_0 PS_130 different instructions (add+1,add_pp-1)
-GF_PS(1, 3, 1) // SHADER-STUB: ps_3_0 PS_131 different instructions (add+1,add_pp-1)
-GF_PS(1, 4, 0) // SHADER-STUB: ps_3_0 PS_140 different instructions (add+1,add_pp-1)
-GF_PS(1, 4, 1) // SHADER-STUB: ps_3_0 PS_141 different instructions (add+1,add_pp-1)
+GF_PS(0, 0, 0) // SHADER-STUB: ps_3_0 PS_000 register packing: fog depth and world height select in opposite lanes
+GF_PS(0, 0, 1) // SHADER-STUB: ps_3_0 PS_001 register packing: fog depth and world height select in opposite lanes
+GF_PS(0, 1, 0) // SHADER-STUB: ps_3_0 PS_010 register packing: fog depth and world height select in opposite lanes
+GF_PS(0, 1, 1) // SHADER-STUB: ps_3_0 PS_011 register packing: fog depth and world height select in opposite lanes
+GF_PS(0, 2, 0) // SHADER-STUB: ps_3_0 PS_020 register packing: fog depth and world height select in opposite lanes
+GF_PS(0, 2, 1) // SHADER-STUB: ps_3_0 PS_021 register packing: fog depth and world height select in opposite lanes
+GF_PS(0, 3, 0) // SHADER-STUB: ps_3_0 PS_030 register packing: fog depth and world height select in opposite lanes
+GF_PS(0, 3, 1) // SHADER-STUB: ps_3_0 PS_031 register packing: fog depth and world height select in opposite lanes
+GF_PS(0, 4, 0) // SHADER-STUB: ps_3_0 PS_040 register packing: fog depth and world height select in opposite lanes
+GF_PS(0, 4, 1) // SHADER-STUB: ps_3_0 PS_041 register packing: fog depth and world height select in opposite lanes
+GF_PS(1, 0, 0) // SHADER-STUB: ps_3_0 PS_100 matches SHADERS.PAK; the low build: literal pool order (same instructions)
+GF_PS(1, 0, 1) // SHADER: ps_3_0 PS_101
+GF_PS(1, 1, 0) // SHADER-STUB: ps_3_0 PS_110 literal pool order (same instructions)
+GF_PS(1, 1, 1) // SHADER-STUB: ps_3_0 PS_111 literal pool order (same instructions)
+GF_PS(1, 2, 0) // SHADER-STUB: ps_3_0 PS_120 literal pool order (same instructions)
+GF_PS(1, 2, 1) // SHADER-STUB: ps_3_0 PS_121 literal pool order (same instructions)
+GF_PS(1, 3, 0) // SHADER-STUB: ps_3_0 PS_130 literal pool order (same instructions)
+GF_PS(1, 3, 1) // SHADER-STUB: ps_3_0 PS_131 matches SHADERS.PAK; the low build: literal pool order (same instructions)
+GF_PS(1, 4, 0) // SHADER-STUB: ps_3_0 PS_140 literal pool order (same instructions)
+GF_PS(1, 4, 1) // SHADER-STUB: ps_3_0 PS_141 literal pool order (same instructions)
