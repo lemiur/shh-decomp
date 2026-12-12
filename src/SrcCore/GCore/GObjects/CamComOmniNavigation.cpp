@@ -108,7 +108,7 @@ template void TArray<IInstancePtr<ICharacter> >::Clear();
 
 
 
-TCamComOmniNavigation::TCamComOmniNavigation() // STUB: SHH 0x10826b90 // Code-exact; frame 0x10 vs 0x08: the declined in-class TEnemyArray() reserves 8 bytes here (a declaration-only probe gives SAME). // /Ob1 probe: frame 0x10 vs retail 0x8; no single budget step gives it (first-site charge 1-64: 10,10,10,10,10,10,10; caller IL 1-64: 10,10,10,10,10,10,10; extra later site: 10,10,10,10,10,10,10) // /Ob1 tree: sig probes show TEnemyArray(), TSphere() and TVectorP(x,y,z) tried (the 8 bytes); member-init sites ignore body probes: up to 100 probe stores in an init-list inline before enemyArray, up to 80 in TCosAccel() and up to 32 later empty inline calls in the body leave them tried, so the ilprobe steps above do not apply to constructors; X360 _d has the whole constructor on line 111 (location zeroing and m_bUsingMouse included)
+TCamComOmniNavigation::TCamComOmniNavigation() // STUB: SHH 0x10826b90 // TEnemyArray -> TSphere still reserves 8 extra bytes with TArray body stores or TArrayManaged initializers. Check the nested share of the two array constructors against the inline TCosAccel default constructor.
 	: m_weight(0.0f), m_isActive(false), m_inFirstPersonMode(false), m_bOrigLocked(false)
 {
 	location.Zero();
@@ -445,7 +445,7 @@ void TCamComOmniNavigation::TickReset() // FUNCTION: SHH 0x10828340
 
 
 
-void TCamComOmniNavigation::AdjustLocation(const TVector& newLocation, bool bForceUpdate) // STUB: SHH 0x10828930 // Code equal but for line 457's dot product: retail evaluates it right operand first (z term first, TVector(0,0,1) loaded before view in each term). Exact with `float d = TVector(0.0f, 0.0f, 1.0f) ^ view; pitch = MACos(d);` or with MACos(const float& value): the dot product bound to an object goes right-first, bound to MACos's by-value parameter left-first. Not landed: X360 _d has no such local and types MACos(const float).
+void TCamComOmniNavigation::AdjustLocation(const TVector& newLocation, bool bForceUpdate) // FUNCTION: SHH 0x10828930 // PC materializes the dot product before MACos, as in TickReset.
 {
 	if (bForceUpdate || (!InDebugMode() && !IsResetting() && !IsRotating()))
 	{
@@ -454,7 +454,7 @@ void TCamComOmniNavigation::AdjustLocation(const TVector& newLocation, bool bFor
 		ASSERTMSG((location).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", location.x, location.y, location.z, __LINE__, __FILE__));
 
 		TVector view = (playerFocus - location).Normal();
-		pitch = MACos(view ^ TVector(0.0f, 0.0f, 1.0f));
+		float dot = TVector(0.0f, 0.0f, 1.0f) ^ view; pitch = MACos(dot);
 		UpdateCameraDistance(location);
 
 		ASSERTMSG((view).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", view.x, view.y, view.z, __LINE__, __FILE__));

@@ -48,7 +48,7 @@ void IParticleSynthTemplate::Tick(const TGTickParams& params) // FUNCTION: SHH 0
 	DoTick(params.elapsed);
 }
 
-void IParticleSynthTemplate::RenderSetup(const TGTickParams&, unsigned short renderList) // STUB: SHH 0x107411b0 // Retail copies uninitialized [esp+0x54] to [esp+0x50] before GetInterface().
+void IParticleSynthTemplate::RenderSetup(const TGTickParams&, unsigned short renderList) // STUB: SHH 0x107411b0 // 142/150. Self-initializing pRenderer gives 150 but reads and writes esp+54. Retail writes esp+50 from +54, then overwrites +50 with GetInterface. Identify the distinct source of the first copy.
 {
 	TFXParticleInstance* pInstance = GetParticleInstance();
 	TParticleSynthInterface* pRenderer = TParticleSynthInterface::GetInterface();

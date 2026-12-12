@@ -2523,7 +2523,7 @@ void TInteractiveMeshAnimation::PreCache(IInteractiveMesh* pInteractiveMesh, boo
 	}
 }
 
-bool TInteractiveMeshAnimation::Init(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // STUB: SHH 0x10390f60 // /Ob1 probe: frame 0x64 vs retail 0x60; retail frame with a 64-store inline call first in the body (+64 IL charged before the first site)
+bool TInteractiveMeshAnimation::Init(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // STUB: SHH 0x10390f60 // 0x64 vs 0x60. Warning At(i) drops the receiver spill (564/568), explicit TResource gives 570. Trace the unused slot after GetResource (PC -0x3c, X360 +0x84) before Lock.
 { if (m_bInited) return true;
 	m_bInited = true;
 	bool ret = true;
@@ -3695,14 +3695,14 @@ void AddBinds(TInteractiveMeshScriptBindsXML& BindXML, TIDString& idsSequence, T
 
 
 
-void TInteractiveMeshManager::GenerateScriptBindInfoFile() // STUB: SHH 0x10396110 // X360 _d loop names and brace lines (byte-neutral) (we expand TArray<TString>() at dBindNames sites 2-11, retail calls all 11; frame 0x694 vs 0x6d4) // /Ob1 probe: frame 0x694 vs retail 0x6d4; no single budget step gives it (first-site charge 1-64: 694,694,694,694,694,66c,5d8; caller IL 1-64: 694,6a0,6a0,6bc,6bc,6cc,6f4; extra later site: 694,694,694,694,694,678,694)
+void TInteractiveMeshManager::GenerateScriptBindInfoFile() // FUNCTION: SHH 0x10396110
 {
 
 
 	TInteractiveMeshBindSystem BindSystem;
 	for (unsigned int i = 0, numi = m_XML.m_dMeshGroup.Length(); i < numi; ++i)
 	{
-		TInteractiveMeshGroup& group = m_XML.m_dMeshGroup.At(i);
+		TInteractiveMeshGroup& group = m_XML.m_dMeshGroup[i];
 		for (unsigned int j = 0, numj = group.m_dMeshType.Length(); j < numj; ++j)
 		{
 			TScriptBind& bind = BindSystem.m_BindList.m_Binds.AddAndGet();
@@ -3724,11 +3724,11 @@ void TInteractiveMeshManager::GenerateScriptBindInfoFile() // STUB: SHH 0x103961
 	TInteractiveMeshScriptBindsXML Bind;
 	for (unsigned int a = 0, numa = m_XML.m_dMeshGroup.Length(); a < numa; ++a)
 	{
-		TInteractiveMeshGroup& group = m_XML.m_dMeshGroup.At(a);
+		TInteractiveMeshGroup& group = m_XML.m_dMeshGroup[a];
 
 		for (unsigned int b = 0, numb = group.m_dMeshType.Length(); b < numb; ++b)
 		{
-			TInteractiveMeshType& type = group.m_dMeshType.At(b);
+			TInteractiveMeshType& type = group.m_dMeshType[b];
 
 			TString strType("ims%s", type.m_idsTypeName.ToCharPtr());
 
@@ -3739,7 +3739,7 @@ void TInteractiveMeshManager::GenerateScriptBindInfoFile() // STUB: SHH 0x103961
 				dBindNames.Add(strType);
 				ANDORStrings(dBindNames, type.m_dAllowCharacterClassNames);
 				ANDORStrings(dBindNames, group.m_dAllowCharacterClassNames);
-				AddBinds(Bind, group.m_dBindCharacterSequence.At(c), dBindNames);
+				AddBinds(Bind, group.m_dBindCharacterSequence[c], dBindNames);
 			}
 
 
@@ -3750,13 +3750,13 @@ void TInteractiveMeshManager::GenerateScriptBindInfoFile() // STUB: SHH 0x103961
 				dBindNames.Add(strType);
 				ANDORStrings(dBindNames, type.m_dAllowCharacterClassNames);
 				ANDORStrings(dBindNames, group.m_dAllowCharacterClassNames);
-				AddBinds(Bind, type.m_dBindCharacterSequence.At(c), dBindNames);
+				AddBinds(Bind, type.m_dBindCharacterSequence[c], dBindNames);
 			}
 
 
 			for (unsigned int c = 0, numc = type.m_dMeshState.Length(); c < numc; ++c)
 			{
-				TInteractiveMeshState& state = type.m_dMeshState.At(c);
+				TInteractiveMeshState& state = type.m_dMeshState[c];
 
 
 				for (unsigned int d = 0, numd = state.m_dBindCharacterSequence.Length(); d < numd; ++d)
@@ -3766,13 +3766,13 @@ void TInteractiveMeshManager::GenerateScriptBindInfoFile() // STUB: SHH 0x103961
 					ANDORStrings(dBindNames, state.m_dAllowCharacterClassNames);
 					ANDORStrings(dBindNames, type.m_dAllowCharacterClassNames);
 					ANDORStrings(dBindNames, group.m_dAllowCharacterClassNames);
-					AddBinds(Bind, state.m_dBindCharacterSequence.At(d), dBindNames);
+					AddBinds(Bind, state.m_dBindCharacterSequence[d], dBindNames);
 				}
 
 
 				for (unsigned int d = 0, numd = state.m_dMeshAttachment.Length(); d < numd; ++d)
 				{
-					TInteractiveAttachment& attachment = state.m_dMeshAttachment.At(d);
+					TInteractiveAttachment& attachment = state.m_dMeshAttachment[d];
 
 
 					for (unsigned int e = 0, nume = attachment.m_dBindCharacterSequence.Length(); e < nume; ++e)
@@ -3782,7 +3782,7 @@ void TInteractiveMeshManager::GenerateScriptBindInfoFile() // STUB: SHH 0x103961
 						ANDORStrings(dBindNames, state.m_dAllowCharacterClassNames);
 						ANDORStrings(dBindNames, type.m_dAllowCharacterClassNames);
 						ANDORStrings(dBindNames, group.m_dAllowCharacterClassNames);
-						AddBinds(Bind, attachment.m_dBindCharacterSequence.At(e), dBindNames);
+						AddBinds(Bind, attachment.m_dBindCharacterSequence[e], dBindNames);
 					}
 
 
@@ -3802,7 +3802,7 @@ void TInteractiveMeshManager::GenerateScriptBindInfoFile() // STUB: SHH 0x103961
 
 				for (unsigned int d = 0, numd = state.m_dMeshAttachment.Length(); d < numd; ++d)
 				{
-					TInteractiveAttachment& attachment = state.m_dMeshAttachment.At(d);
+					TInteractiveAttachment& attachment = state.m_dMeshAttachment[d];
 					if (attachment.m_pFailedSequence)
 					{
 
@@ -3837,11 +3837,11 @@ void TInteractiveMeshManager::GenerateScriptBindInfoFile() // STUB: SHH 0x103961
 
 				for (unsigned int d = 0, numd = state.m_dMeshAttachment.Length(); d < numd; ++d)
 				{
-					TInteractiveAttachment& attachment = state.m_dMeshAttachment.At(d);
+					TInteractiveAttachment& attachment = state.m_dMeshAttachment[d];
 
 					for (unsigned int e = 0, nume = attachment.m_dScriptOverride.Length(); e < nume; ++e)
 					{
-						TInteractiveScriptOverride& override = attachment.m_dScriptOverride.At(e);
+						TInteractiveScriptOverride& override = attachment.m_dScriptOverride[e];
 
 
 						for (unsigned int f = 0, numf = override.m_dBindCharacterSequence.Length(); f < numf; ++f)
@@ -3853,7 +3853,7 @@ void TInteractiveMeshManager::GenerateScriptBindInfoFile() // STUB: SHH 0x103961
 							ANDORStrings(dBindNames, state.m_dAllowCharacterClassNames);
 							ANDORStrings(dBindNames, type.m_dAllowCharacterClassNames);
 							ANDORStrings(dBindNames, group.m_dAllowCharacterClassNames);
-							AddBinds(Bind, override.m_dBindCharacterSequence.At(f), dBindNames);
+							AddBinds(Bind, override.m_dBindCharacterSequence[f], dBindNames);
 						}
 
 
@@ -3875,11 +3875,11 @@ void TInteractiveMeshManager::GenerateScriptBindInfoFile() // STUB: SHH 0x103961
 
 				for (unsigned int d = 0, numd = state.m_dMeshAttachment.Length(); d < numd; ++d)
 				{
-					TInteractiveAttachment& attachment = state.m_dMeshAttachment.At(d);
+					TInteractiveAttachment& attachment = state.m_dMeshAttachment[d];
 
 					for (unsigned int e = 0, nume = attachment.m_dScriptOverride.Length(); e < nume; ++e)
 					{
-						TInteractiveScriptOverride& override = attachment.m_dScriptOverride.At(e);
+						TInteractiveScriptOverride& override = attachment.m_dScriptOverride[e];
 						if (override.m_pFailedSequence)
 						{
 

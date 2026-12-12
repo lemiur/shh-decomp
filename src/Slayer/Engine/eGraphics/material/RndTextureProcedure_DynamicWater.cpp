@@ -279,7 +279,7 @@ TRndTexture* TRndTextureProcedure_DynamicWater::GetPreviousSimulationTexture() /
 
 
 
-void TRndTextureProcedure_DynamicWater::UpdateSimTextures() // STUB: SHH 0x1107a110 // X360 _d block scope (lines 287-409) puts pRenderTarget at retail [ebp-4]; line 400 is the implicit TRndFrameBuffer conversion `SetRenderTarget(NULL, true)` (retail builds the temp before the pushes, as at lines 165 and 440). One /Ob1 decision left: ours tries SetSamplerState at line 317 (frame 0x16c) and rejects BlendEnable_Set at 324, retail rejects the first and expands the second (0x160). Two probe stores in TResource<T>::GetPtr (its site at line 316) give retail exactly; no code-free GetPtr spelling found (parentheses, if/return, in-class body, NULL, this->, const wrapper: all IL-equal)
+void TRndTextureProcedure_DynamicWater::UpdateSimTextures() // STUB: SHH 0x1107a110 // Sampler 317 displaces BlendEnable_Set 324 (0x16c vs 0x160). const stateVal and braced GetPtr return neutral. GetPtr if/else fixes the frame but adds a jump. Seek +2 IL in SetRenderTarget or PushCurrent.
 {
 
 	TRndDynamicTexture* pRenderTarget = TRndDynamicTextureManager::AcquireTexture(m_waterSimTextureFormat);
@@ -506,7 +506,7 @@ void TRndTextureProcedure_DynamicWater::PeturbWater(TRndTextureProcedure_Dynamic
 
 
 
-void TRndTextureProcedure_DynamicWater::PeturbWaterPrivate(TRndTextureProcedure_DynamicWater::Splat& splat) // STUB: SHH 0x1107aa20 // X360 _d name gs_pCam. Retail expands both static TArray<int> ctors and declines their nested TArrayManaged(); ours declines TArray<int>() (the TArrayManaged nested-share family); 1-32 caller-IL stores at the end do not flip it Permuter (8v): no closer state.
+void TRndTextureProcedure_DynamicWater::PeturbWaterPrivate(TRndTextureProcedure_DynamicWater::Splat& splat) // FUNCTION: SHH 0x1107aa20
 {
 	if (!splat.m_pSplatTexture.IsPtrValid())
 		return;
@@ -530,7 +530,7 @@ void TRndTextureProcedure_DynamicWater::PeturbWaterPrivate(TRndTextureProcedure_
 	TStdContainerManager::GetInstance()->Register(&materialIndices);
 	meshIndices.Clear();
 	if (splat.meshID != -1)
-		meshIndices.Add(splat.meshID);
+		meshIndices.Push(splat.meshID);
 	m_projectionOperator.ExecuteBatch(meshIndices, materialIndices);
 }
 

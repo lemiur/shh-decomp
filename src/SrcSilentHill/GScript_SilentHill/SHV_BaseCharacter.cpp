@@ -2310,7 +2310,7 @@ bool char_script_BaseCharacter::Nav_ObstructionDetectionAllowed() // FUNCTION: S
 
 
 
-void char_script_BaseCharacter::Nav_DetectObstructions() // STUB: SHH 0x10acaec0 // 95.8% (3526/3526): 0 non-offset diffs; +8B frame from GetCurrentState()/operator[] 4B slot threshold at call #13 vs retail #15 // /Ob1 probe: frame 0x1a0 vs retail 0x198; retail frame with a 64-store inline call first in the body (+64 IL charged before the first site)
+void char_script_BaseCharacter::Nav_DetectObstructions() // STUB: SHH 0x10acaec0 // Frame 1a0 vs 198. Visible inline Set and Set(a,b) leave the At threshold at #13 vs #15. GetState via [] gives 3807/3526 and loses 10ac2a90. Check GetCurrentState and GetScore charges together.
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
 	if (!c.bBump_DetectionAllowed || c.GetCharacterClass(0) == CHARCLASS_BloodBoss)

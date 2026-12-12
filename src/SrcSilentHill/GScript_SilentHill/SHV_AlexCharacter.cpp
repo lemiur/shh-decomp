@@ -2198,7 +2198,7 @@ template scripting::TScriptStateImpl<char_script_Alex>::TScriptStateImpl(char_sc
 // FUNCTION: SHH 0x108d4920 ??_Echar_script_Alex@@UAEPAXI@Z
 // FUNCTION: SHH 0x108d4960 ??1char_script_Alex@@UAE@XZ
 
-// STUB: SHH 0x108cfa70 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_Alex@@@scripting@@UAEPAUTScriptCharacter@2@XZ // /Ob1 probe: frame 0x70 vs retail 0x7c; no single budget step gives it (first-site charge 1-64: 70,70,70,70,70,70,70; caller IL 1-64: 70,70,70,70,70,70,70; extra later site: 70,70,70,70,70,70,70)
+// FUNCTION: SHH 0x108cfa70 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_Alex@@@scripting@@UAEPAUTScriptCharacter@2@XZ
 template scripting::TScriptCharacter* scripting::TScriptCharacterDefImpl<char_script_Alex>::Construct();
 // FUNCTION: SHH 0x108cf340 ?Add@?$TArray@UTScrWatch@@@@QAEHABUTScrWatch@@@Z
 // FUNCTION: SHH 0x108cf4c0 ??$rtti_cast@Uchar_script_Sepulcher@@@@YAPAUchar_script_Sepulcher@@PAUTRTTI@@@Z
@@ -2220,12 +2220,12 @@ template void TScriptState_precision<char_script_Alex>::ExecuteNavigation(float)
 // FUNCTION: SHH 0x108ccf30 ?ExecuteMoves@?$TScriptState_stalk@Uchar_script_Alex@@@@UAEXM@Z
 template void TScriptState_stalk<char_script_Alex>::ExecuteMoves(float);
 
-// X360 home scripttimer.h:19. Retail calls it out of line from ScriptTimer.cpp and AlexFlashlightVariables, so no includer sees a body; the PC map gives its copy to this object.
-ScriptTimer::ScriptTimer(int i) // FUNCTION: SHH 0x108d41c0
-{
-	time = TTickTime::TicksToTime(i);
-	ticks = TTickTime::TimeToTicks(time);
-}
+
+// FUNCTION: SHH 0x108d41c0 ??0ScriptTimer@@QAE@H@Z
+
+
+
+
 
 // X360 home scriptcharacter.h:515. char_script_BaseCharacter::InitLocals calls it out of line; the PC map gives its copy to this object.
 void scripting::TScriptCharacter::InitLocals() // FUNCTION: SHH 0x108d2410

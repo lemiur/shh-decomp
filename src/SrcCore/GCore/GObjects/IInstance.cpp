@@ -114,7 +114,7 @@ bool IInstance::IsDefaultTemplateProperty(const TProperty* prop) // FUNCTION: SH
 
 
 
-void IInstance::Prop_Serialize() // STUB: SHH 0x10334c40 // needs 13-16 more IL units in XML_Deserialize than the plain inline; see notes "Lane 9 p8g" // /Ob1 probe: frame 0x188 vs retail 0x118; retail frame with a 8-store inline call first in the body (+8 IL charged before the first site)
+void IInstance::Prop_Serialize() // STUB: SHH 0x10334c40 // Nested QueryPath and delegate tests with !StrICmp give 1517/1517 but lose seven claims braced or ICharacter::Init unbraced. Recover the latter's TText assignment budget first.
 {
 	GetClassScriptDef()->Prop_AddInt("ID", id, 0x18, -1, 2000000000);
 	GetClassScriptDef()->Prop_AddIDStr("Name", m_instanceName, 8);

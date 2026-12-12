@@ -1,12 +1,12 @@
 #include "nm_area.h"
 #include "../../../Standard/StdDynArray.hpp"
+#include "../../../Standard/StdBitField.h"
 #include "../../../Standard/StdMathLineSeg.h"
 #include "../../../Standard/StdMathPlane.h"
 #include "../SurfaceOptions.h"
 #include "../EdgeOptions.h"
 #include "../../../Standard/StdSimple.h"
 #include <float.h>
-
 void TNMArea::FixEdgeListAreaIndexes() // FUNCTION: SHH 0x1089ca00
 {
 	for (unsigned short edgeidx = 0; edgeidx < m_EdgeList.Length(); ++edgeidx)
@@ -443,7 +443,7 @@ void TNMArea::GetFaceEdges(unsigned short faceidx, TLineSegment* pEdges, unsigne
 
 
 
-void TNMArea::GetNearestEdge(const TVector& location, unsigned short& nearestedge, float& fNearestDist) const // STUB: SHH 0x1089ea00 // Normal trade (StdMathVector.h X360 form `TVector ret(*this)`, +5/-4): ours expands TVector::Normal here, retail calls it; matched under the old `TVector v; v.Set(*this);` body
+void TNMArea::GetNearestEdge(const TVector& location, unsigned short& nearestedge, float& fNearestDist) const // FUNCTION: SHH 0x1089ea00
 {
 
 	fNearestDist = FLT_MAX;
@@ -456,7 +456,7 @@ void TNMArea::GetNearestEdge(const TVector& location, unsigned short& nearestedg
 		float edgelen = edgedir.Length();
 		TVector V0toloc = location - m_VertList.At(nV0);
 
-		TVector edgedirN = edgedir.Normal();
+		TVector edgedirN = Normal(edgedir);
 		float locDotEdge = V0toloc ^ edgedirN;
 
 
@@ -521,7 +521,7 @@ unsigned short TNMArea::FindOrAddFaceAttribute(TSurfaceOptions& faceopt) // FUNC
 
 
 
-unsigned short TNMArea::FindOrAddEdgeAttribute(TEdgeOptions& edgeopt) // STUB: SHH 0x1089ed80 // The declined TArray<TNMEdgeAtr>::At call needs the retail frame reservation.
+unsigned short TNMArea::FindOrAddEdgeAttribute(TEdgeOptions& edgeopt) // FUNCTION: SHH 0x1089ed80
 {
 	TNMEdgeAtr attrib(edgeopt);
 
@@ -811,17 +811,17 @@ TNMFaceAtr::TNMFaceAtr(TSurfaceOptions& surfaceopt)
 	}
 }
 
-TNMEdgeAtr::TNMEdgeAtr(TEdgeOptions& edgeopt)
+inline TNMEdgeAtr::TNMEdgeAtr(TEdgeOptions& edgeopt)
 {
 	for (int i = 0; i < edgeopt.m_NavEdgeFlags.Length(); ++i)
-	{
 		if (edgeopt.m_NavEdgeFlags[i])
 			m_Flags.Set(i);
-	}
 
 	m_Cost = edgeopt.m_fCost;
 	m_Link1 = edgeopt.m_link1;
 }
+
+
 
 TNMFace::TNMFace()
 	: m_nFaceAtrIdx(TNMEdge::INVALID_INDEX), m_center(FLT_MIN, FLT_MIN, FLT_MIN),

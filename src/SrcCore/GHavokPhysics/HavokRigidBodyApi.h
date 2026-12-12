@@ -35,16 +35,16 @@ private:
 	hkVector4 m_translation;
 };
 
-inline hkTransform::hkTransform(const hkTransform& t)
+inline hkTransform::hkTransform(const hkTransform& t) // Havok 5.0 SDK hkTransform.inl
 {
-	const hkVector4 col0(t.getColumn(0));
-	const hkVector4 col1(t.getColumn(1));
-	const hkVector4 col2(t.getColumn(2));
-	const hkVector4 col3(t.getColumn(3));
-	getColumn(0) = col0;
-	getColumn(1) = col1;
-	getColumn(2) = col2;
-	getColumn(3) = col3;
+	const hkVector4 r0 = t.m_rotation.getColumn(0);
+	const hkVector4 r1 = t.m_rotation.getColumn(1);
+	const hkVector4 r2 = t.m_rotation.getColumn(2);
+	const hkVector4 r3 = t.m_rotation.getColumn(3);
+	m_rotation.getColumn(0) = r0;
+	m_rotation.getColumn(1) = r1;
+	m_rotation.getColumn(2) = r2;
+	m_rotation.getColumn(3) = r3;
 }
 #include "../../Slayer/Tools/HavokTools/HavokStandard.h"
 class hkColor
@@ -425,7 +425,7 @@ public: // Transform export
 	inline void setInterpolate4(const hkQsTransform& a, const hkQsTransform& b, float t) { m_scale.setInterpolate4(a.m_scale, b.m_scale, t); m_translation.setInterpolate4(a.m_translation, b.m_translation, t); const float oneMinusT = 1.0f - t; const float signedT = (a.m_rotation.m_vec.dot4(b.m_rotation.m_vec) < 0.0f) ? -t : t; hkVector4 v; v.setMul4(signedT, b.m_rotation.m_vec); v.addMul4(oneMinusT, a.m_rotation.m_vec); v.mul4(v.lengthInverse4()); m_rotation.m_vec = v; }
 	inline void blendAddMul(const hkQsTransform& other, float weight) { m_translation.addMul4(weight, other.m_translation); m_scale.addMul4(weight, other.m_scale); const float signedWeight = (m_rotation.m_vec.dot4(other.m_rotation.m_vec) < 0.0f) ? -weight : weight; m_rotation.m_vec.addMul4(signedWeight, other.m_rotation.m_vec); }
 	inline void fastRenormalize(float weight) { float invWeight = 1.0 / weight; m_translation.mul4(invWeight); m_scale.mul4(invWeight); m_rotation.m_vec.normalize4(); } // FUNCTION: SHH 0x10f9a6d0 ?fastRenormalize@hkQsTransform@@QAEXM@Z
-	void setInverse(const hkQsTransform& a); void setMul(const hkQsTransform& a, const hkQsTransform& b); void get4x4ColumnMajor(float* matrix) const; hkBool set4x4ColumnMajor(const float* p);
+	void setInverse(const hkQsTransform& a); void setMulInverseMul(const hkQsTransform& a, const hkQsTransform& b) { hkQsTransform h; h.setInverse(a); setMul(h, b); } void setMul(const hkQsTransform& a, const hkQsTransform& b); void get4x4ColumnMajor(float* matrix) const; hkBool set4x4ColumnMajor(const float* p);
 	inline hkQsTransform& operator=(const hkQsTransform& transform) { m_translation = transform.m_translation; m_rotation.m_vec = transform.m_rotation.m_vec; m_scale = transform.m_scale; return *this; } // FUNCTION: SHH 0x10f8fec0
 	void setTranslation(const hkVector4& t) { m_translation = t; } void setRotation(const hkVector4& r) { m_rotation.m_vec = r; } void setRotation(const hkQuaternion& r) { m_rotation = r; } void setScale(const hkVector4& s) { m_scale = s; } const hkVector4& getTranslation() const { return m_translation; } const hkQuaternion& getRotation() const { return m_rotation; } const hkVector4& getScale() const { return m_scale; }
 	hkVector4 m_translation; /* +0x000 */

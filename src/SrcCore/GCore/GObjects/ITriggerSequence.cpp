@@ -78,7 +78,7 @@ void ITriggerSequence::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 
 
 	Parent::SerializeProperties(aArchive);
 }
-void ITriggerSequence::ExecuteSequence(int index, bool bRepeat) // STUB: SHH 0x104f67e0 // /Ob1 budget: with sequenceName != TString("") ours declines the nested operator==; one extra out-of-line call statement of caller IL (more budget) makes the whole function exact, frame included, so the original has slightly more caller IL than ours (X360 _d lines 107-113 hold no code). // permuter (160 states) and `!= NULL`/`== false` forms on lines 90-131 leave both slots; operator== parameter names do not move them
+void ITriggerSequence::ExecuteSequence(int index, bool bRepeat) // FUNCTION: SHH 0x104f67e0 // MATCH-PENDING: R17, explicit NULL comparisons at line 96 change inline cost only. X360 line 97 does not distinguish the spelling.
 {
 	TString sequenceName = m_dAnimations[index].m_controller.GetSequence();
 
@@ -90,10 +90,10 @@ void ITriggerSequence::ExecuteSequence(int index, bool bRepeat) // STUB: SHH 0x1
 	if (!m_bTriggerWhenDead && (pCharacter->m_health.isDead || pCharacter->m_health.current == 0.0f))
 		return;
 
-	if (!(sequenceName == TString("")))
+	if (sequenceName != TString(""))
 		pCharacter->TriggerToSequence(this, *sequenceName, m_dAnimations[index].m_tweenTime, 0, true, m_dAnimations[index].m_speedScale, true);
 
-	if (m_pLaunchTarget.GetPtr() && pCharacter->Inventory())
+	if (m_pLaunchTarget.GetPtr() != NULL && pCharacter->Inventory() != NULL)
 	{
 
 		ASSERTMSG(m_pLaunchTarget->GetID() != pCharacter->GetID(), TErrorString("Targeting Self - Tell Michel. m_pLaunchTarget->GetID()=%i", m_pLaunchTarget->GetID()));

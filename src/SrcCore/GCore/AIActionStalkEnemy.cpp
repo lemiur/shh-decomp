@@ -282,7 +282,7 @@ void TAIActionStalkEnemy::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x10680640
 	pAI->ClearState(STATE_Stalk);
 }
 
-void TAIActionStalkEnemy::DebugText(TArray<TString>& debugText, TAI* pAI) const // STUB: SHH 0x10680680 // Normal trade (StdMathVector.h X360 form `TVector ret(*this)`, +5/-4): ours expands TVector::Normal here, retail calls it; matched under the old `TVector v; v.Set(*this);` body // /Ob1 probe: frame 0xe0 vs retail 0xd0; retail frame with a 64-store inline call first in the body (+64 IL charged before the first site) or 64 more caller statements first in the body (+64 caller IL) // X360 _d 298 expands Normal with an inline X360 Normalize, so its site choice does not carry to PC // 8t: line 299 as `(vMyPos - vDest).Normal()` (X360 298: 92 PPC, no call, so either form) scores the same as the per-member ctor form (1113 vs 1070 bytes, 33.2%): neutral, ctor form kept.
+void TAIActionStalkEnemy::DebugText(TArray<TString>& debugText, TAI* pAI) const // FUNCTION: SHH 0x10680680
 {
 	Parent::DebugText(debugText, pAI);
 
@@ -298,7 +298,7 @@ void TAIActionStalkEnemy::DebugText(TArray<TString>& debugText, TAI* pAI) const 
 		TVector vTargetLook = TGO::GetEyeDirection(pEnemy);
 		TVector vTargetToUs = TVector(vMyPos.x - vDest.x, vMyPos.y - vDest.y, vMyPos.z - vDest.z).Normal();
 		float fCosA = vTargetLook ^ vTargetToUs;
-		float fAngle = (float)(acos(MMin(MMax(fCosA, -1.0), 1.0)) * 57.29578f);
+		float fAngle = (float)(acos(MClamp(fCosA, -1.0f, 1.0f)) * 57.29578f);
 
 		float sign = vTargetLook.x * vTargetToUs.z - vTargetLook.z * vTargetToUs.x;
 		if (fAngle != 0.0 && sign < 0.0)

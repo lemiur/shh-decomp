@@ -154,9 +154,9 @@ void TLookAtTargetTracker::RemoveTrackable(TObjectTrackingInfo& NewTarget) // FU
 
 
 
-void TLookAtTargetTracker::TickHeadTracker(float elapsed) // STUB: SHH 0x10df1bc0 // The inline target validation path reserves eight extra frame bytes. // /Ob1 probe: frame 0xb0 vs retail 0xa8; no single budget step gives it (first-site charge 1-64: b0,b0,b0,b0,b0,b0,b0; caller IL 1-64: b0,b0,b0,b0,b0,b0,b0; extra later site: b0,b0,b0,b0,b0,b0,b0)
+void TLookAtTargetTracker::TickHeadTracker(float elapsed) // FUNCTION: SHH 0x10df1bc0
 {
-	ICharacterSilentHill* pCharSHV = rtti_cast<ICharacterSilentHill>(m_MasterTrackingInfo.m_pTarget.GetPtr());
+	ICharacterSilentHill* pCharSHV = rtti_cast<ICharacterSilentHill>(m_MasterTrackingInfo.m_pTarget);
 
 	if (!pCharSHV)
 		return;
