@@ -682,16 +682,16 @@ TVector TGO::RandInUnitSphere() // FUNCTION: SHH 0x10212450
 
 
 
-TVector TGO::InterpolateNormal(const TVector& normal1, const TVector& normal2, float t) // FUNCTION: SHH 0x10212470
+TVector TGO::InterpolateNormal(const TVector& normal1, const TVector& normal2, float t) // STUB: SHH 0x10212470 // Normal trade (StdMathVector.h X360 form `TVector ret(*this)`, +5/-4): ours expands TVector::Normal at Normal(axis) (the first two free Normal(x) sites, X360 _d calls, now call it), retail calls it; matched under the old `TVector v; v.Set(*this);` body
 {
 	TVector axis = normal1 % normal2;
 	if (axis.IsZero())
 		return normal2;
-	TVector n1 = normal1.Normal();
-	TVector n2 = normal2.Normal();
+	TVector n1 = Normal(normal1);
+	TVector n2 = Normal(normal2);
 	float dot = n1 ^ n2;
 	float ang = MACos(dot);
-	TVector normalizedAxis = axis.Normal();
+	TVector normalizedAxis = Normal(axis);
 	TAxisAngle axisAng(normalizedAxis, -ang * t);
 	TQuat quat = MQuatFromAxisAng(axisAng);
 	TMatrix3 matrix = MMatrix3FromQuat(quat);

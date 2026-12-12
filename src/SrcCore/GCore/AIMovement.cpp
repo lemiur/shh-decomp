@@ -831,7 +831,7 @@ bool TAIMovement::IsMoving() // FUNCTION: SHH 0x106985d0
 
 
 
-void TAIMovement::GenerateSpline() // STUB: SHH 0x10698610 // MMin (direct form) at the four tangent-length sites matches retail's min code; still blocked: retail expands (vEnd - ...).Normal() for vTan2 (Set, Normalize, Set; frame 528) where ours declines it (512)
+void TAIMovement::GenerateSpline() // FUNCTION: SHH 0x10698610
 {
 
 

@@ -720,7 +720,7 @@ void TAIMovementControllerFormationBase::NotifyBypassed() // FUNCTION: SHH 0x10e
 
 
 
-void TAIMovementControllerFormationBase::UpdateFormationMatrix(unsigned int hRelativeTo, bool bInterp) // STUB: SHH 0x10e08ed0
+void TAIMovementControllerFormationBase::UpdateFormationMatrix(unsigned int hRelativeTo, bool bInterp) // FUNCTION: SHH 0x10e08ed0
 {
 
 
@@ -1173,7 +1173,7 @@ int TAIMovementControllerFormationBase::FormationSectorSort_DotToAlignment(const
 
 
 
-int TAIMovementControllerFormationBase::ParticipantSort_DotToAlignment(TAI* const* ppParticipant1, TAI* const* ppParticipant2) // STUB: SHH 0x10e0a510 // retail expands both TestDir Normal() calls (frame 0xe0); declare-then-assign at both TestDir lines gives 0xe0 but expands only the first (1292 vs 1288 bytes): /Ob1 budget
+int TAIMovementControllerFormationBase::ParticipantSort_DotToAlignment(TAI* const* ppParticipant1, TAI* const* ppParticipant2) // FUNCTION: SHH 0x10e0a510
 { ASSERT(ppParticipant1 && ppParticipant2);
 	const TVector& vPosition1 = (*ppParticipant1)->GetPosition();
 	const TVector& vPosition2 = (*ppParticipant2)->GetPosition();

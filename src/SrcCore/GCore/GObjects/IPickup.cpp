@@ -1261,7 +1261,7 @@ TMatrix4 IPickup::GetTwoHandedTransform() // FUNCTION: SHH 0x1042fed0
 }
 
 
-TMatrix4 IPickup::GetAlignmentMatrix(const TVector& path) // STUB: SHH 0x1042ff80 // TVector::Normal expanded in retail (StdMathVector.h lever #25)
+TMatrix4 IPickup::GetAlignmentMatrix(const TVector& path) // FUNCTION: SHH 0x1042ff80
 {
 	TMatrix4 mat;
 	mat.rl = Mtx_GetWorld().rl;

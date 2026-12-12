@@ -239,7 +239,7 @@ bool TAIActionEvadeBackpedal::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x10e0
 
 
 
-void TAIActionEvadeBackpedal::GetBackpedalPosition(TAI* pAI, TVector& vBehindPos) // STUB: SHH 0x10e015f0 // Retail calls TVector::Set out of line inside inline Normal(const TVector&) in shared StdMathVector.h.
+void TAIActionEvadeBackpedal::GetBackpedalPosition(TAI* pAI, TVector& vBehindPos) // FUNCTION: SHH 0x10e015f0
 {
 	TVector vToTargetDir = (pAI->GetBrain()->Get_TargetPosition() - pAI->GetPosition()).Normal();
 	vBehindPos = pAI->GetPosition() + vToTargetDir * -72.0f;

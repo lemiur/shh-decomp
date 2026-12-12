@@ -282,7 +282,7 @@ void TAIActionStalkEnemy::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x10680640
 	pAI->ClearState(STATE_Stalk);
 }
 
-void TAIActionStalkEnemy::DebugText(TArray<TString>& debugText, TAI* pAI) const // FUNCTION: SHH 0x10680680
+void TAIActionStalkEnemy::DebugText(TArray<TString>& debugText, TAI* pAI) const // STUB: SHH 0x10680680 // Normal trade (StdMathVector.h X360 form `TVector ret(*this)`, +5/-4): ours expands TVector::Normal here, retail calls it; matched under the old `TVector v; v.Set(*this);` body
 {
 	Parent::DebugText(debugText, pAI);
 
