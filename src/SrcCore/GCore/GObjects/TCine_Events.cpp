@@ -124,115 +124,115 @@ bool TCine_Event::IsValidEvent(int nEventType) // FUNCTION: SHH 0x10776e30
 		(nEventType > InstantBegin && nEventType < InstantEnd) ||
 		(nEventType > ScrollingTextureBegin && nEventType < ScrollingTextureEnd);
 }
-TCine_Event* TCine_Event::NewEvent(int nEventType) // STUB: SHH 0x10776ea0 // R17 limit (owner ruling 2026-12-11): matched only with six code-free statements (lines 136-137) at X360 _d lines 136-137; parked, since R17 allows one code-free statement per X360 code-less line // /Ob1 probe: frame 0xac vs retail 0xbc; retail frame with 8 more caller statements first in the body (+8 caller IL); one-line braces on all 30 case statements ({ pReturn = X::Alloc(); }) also give it, but X360 _d shows no brace lines there
+TCine_Event* TCine_Event::NewEvent(int nEventType) // FUNCTION: SHH 0x10776ea0 // MATCH-PENDING: R17, one-line { } braces on all 30 case bodies supply the /Ob1 IL for the two extra Alloc trials retail makes; X360 _d lines fit either form (owner ruling 2026-12-12)
 {
 	TCine_Event* pReturn = 0;
 	switch (nEventType)
 	{ // Legacy IDs share the same allocation paths.
 	case 1:
 	case 1001:
-		pReturn = TCine_Position::Alloc();
+		{ pReturn = TCine_Position::Alloc(); }
 		break;
 
 
 	case 2:
 	case 1002:
-		pReturn = TCine_Rotation::Alloc();
+		{ pReturn = TCine_Rotation::Alloc(); }
 		break;
 
 
 	case 9:
 	case 1009:
-		pReturn = TCine_LocalRotation::Alloc();
+		{ pReturn = TCine_LocalRotation::Alloc(); }
 		break;
 
 
 	case 8:
 	case 1008:
-		pReturn = TCine_Scale::Alloc();
+		{ pReturn = TCine_Scale::Alloc(); }
 		break;
 
 
 	case -1:
 	case 20001:
-		pReturn = TCine_Trigger::Alloc();
+		{ pReturn = TCine_Trigger::Alloc(); }
 		break;
 
 
 	case -2:
 	case 20002:
-		pReturn = TCine_SequenceTrigger::Alloc();
+		{ pReturn = TCine_SequenceTrigger::Alloc(); }
 		break;
 
 
 	case -3:
 	case 10001:
-		pReturn = TCine_AnimationTrigger::Alloc();
+		{ pReturn = TCine_AnimationTrigger::Alloc(); }
 		break;
 
 
 	case -4:
 	case 20003:
-		pReturn = TCine_FacialTrigger::Alloc();
+		{ pReturn = TCine_FacialTrigger::Alloc(); }
 		break;
 
 
 	case -7:
 	case 20006:
-		pReturn = TCine_FacialTriggerExt::Alloc();
+		{ pReturn = TCine_FacialTriggerExt::Alloc(); }
 		break;
 
 
 	case 3:
 	case 1003:
-		pReturn = TCine_FOV::Alloc();
+		{ pReturn = TCine_FOV::Alloc(); }
 		break;
 
 
 	case 6:
 	case 1006:
-		pReturn = TCine_TimeScale::Alloc();
+		{ pReturn = TCine_TimeScale::Alloc(); }
 		break;
 
 
 	case 7:
 	case 1007:
-		pReturn = TCine_Alpha::Alloc();
+		{ pReturn = TCine_Alpha::Alloc(); }
 		break;
 
 
 	case 4:
 	case 1004:
-		pReturn = TCine_Fade::Alloc();
+		{ pReturn = TCine_Fade::Alloc(); }
 		break;
 
 
 	case 5:
 	case 1005:
-		pReturn = TCine_LookAt::Alloc();
+		{ pReturn = TCine_LookAt::Alloc(); }
 		break;
 
 
 	case -5:
 	case 20004:
-		pReturn = TCine_CharInterpReset::Alloc();
+		{ pReturn = TCine_CharInterpReset::Alloc(); }
 		break;
 
 
 	case -6:
 	case 20005:
-		pReturn = TCine_Dialog::Alloc();
+		{ pReturn = TCine_Dialog::Alloc(); }
 		break;
 
 
 	case -8:
 	case 20007:
-		pReturn = TCine_Ghost::Alloc();
+		{ pReturn = TCine_Ghost::Alloc(); }
 		break;
 
 
 	case 20008:
-		pReturn = TCine_SequenceSwitch::Alloc();
+		{ pReturn = TCine_SequenceSwitch::Alloc(); }
 		break;
 
 
@@ -242,51 +242,51 @@ TCine_Event* TCine_Event::NewEvent(int nEventType) // STUB: SHH 0x10776ea0 // R1
 
 
 	case 30001:
-		pReturn = TCine_DiffusePosition::Alloc();
+		{ pReturn = TCine_DiffusePosition::Alloc(); }
 		break;
 
 	case 30002:
-		pReturn = TCine_DiffuseRotation::Alloc();
+		{ pReturn = TCine_DiffuseRotation::Alloc(); }
 		break;
 
 	case 30003:
-		pReturn = TCine_DiffuseScale::Alloc();
+		{ pReturn = TCine_DiffuseScale::Alloc(); }
 		break;
 
 	case 30004:
-		pReturn = TCine_SpecularPosition::Alloc();
+		{ pReturn = TCine_SpecularPosition::Alloc(); }
 		break;
 
 	case 30005:
-		pReturn = TCine_SpecularRotation::Alloc();
+		{ pReturn = TCine_SpecularRotation::Alloc(); }
 		break;
 
 	case 30006:
-		pReturn = TCine_SpecularScale::Alloc();
+		{ pReturn = TCine_SpecularScale::Alloc(); }
 		break;
 
 	case 30007:
-		pReturn = TCine_NormalPosition::Alloc();
+		{ pReturn = TCine_NormalPosition::Alloc(); }
 		break;
 
 	case 30008:
-		pReturn = TCine_NormalRotation::Alloc();
+		{ pReturn = TCine_NormalRotation::Alloc(); }
 		break;
 
 	case 30009:
-		pReturn = TCine_NormalScale::Alloc();
+		{ pReturn = TCine_NormalScale::Alloc(); }
 		break;
 
 	case 30010:
-		pReturn = TCine_AlphaPosition::Alloc();
+		{ pReturn = TCine_AlphaPosition::Alloc(); }
 		break;
 
 	case 30011:
-		pReturn = TCine_AlphaRotation::Alloc();
+		{ pReturn = TCine_AlphaRotation::Alloc(); }
 		break;
 
 	case 30012:
-		pReturn = TCine_AlphaScale::Alloc();
+		{ pReturn = TCine_AlphaScale::Alloc(); }
 
 	}
 
