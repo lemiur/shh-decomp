@@ -469,7 +469,7 @@ bool TArchiveReadFile::Eof() // FUNCTION: SHH 0x100a8870
 
 
 
-bool TArchiveReadFile::SeekPosition(int offset) // STUB: SHH 0x100a88c0 // The constrained seek loop and unsigned range checks still compile to different control flow.
+bool TArchiveReadFile::SeekPosition(int offset) // FUNCTION: SHH 0x100a88c0
 {
 	if (m_pConstraintBuffer)
 	{
@@ -477,36 +477,61 @@ bool TArchiveReadFile::SeekPosition(int offset) // STUB: SHH 0x100a88c0 // The c
 
 		ASSERTMSG(offset >= 0, TErrorString("Negative Seek within constraint buffer not currently implemented."));
 		ASSERTMSG(offset <= m_pConstraintBuffer->fileSize, TErrorString("Trying to seek past end of file."));
-		while (offset < static_cast<int>(m_pConstraintBuffer->offset) ||
-		       static_cast<unsigned int>(offset) >= m_pConstraintBuffer->offset + m_pConstraintBuffer->bufferSize)
-		{
-			unsigned int remaining = offset - m_pConstraintBuffer->bytesRead;
-			int skip = 0;
-			while (remaining >= m_pConstraintBuffer->bufferSize)
-			{
-				m_pConstraintBuffer->offset += m_pConstraintBuffer->bufferSize;
-				skip += m_pConstraintBuffer->bufferSize;
-				remaining -= m_pConstraintBuffer->bufferSize;
-				m_pConstraintBuffer->bytesRead += m_pConstraintBuffer->bufferSize;
-			}
-			if (skip > 0)
-				StdFile::Seek(m_fileHandle, SeekPosCurr, skip + m_fakeOffset);
+		int fileOffset = m_pConstraintBuffer->offset;
 
-			m_pConstraintBuffer->offset = m_pConstraintBuffer->bytesRead;
-			unsigned int count;
-			if (m_pConstraintBuffer->fileSize > m_pConstraintBuffer->bytesRead + m_pConstraintBuffer->bufferSize)
+		if (fileOffset <= offset && offset < fileOffset + m_pConstraintBuffer->bufferSize)
+		{
+
+			m_pConstraintBuffer->pos = offset - fileOffset;
+			return true;
+		}
+
+
+		int leftOver = offset - m_pConstraintBuffer->bytesRead;
+		int skipBytes = 0;
+
+		while (leftOver)
+		{
+			if (leftOver >= m_pConstraintBuffer->bufferSize)
 			{
-				count = m_pConstraintBuffer->bufferSize;
-				m_pConstraintBuffer->bytesRead += count;
+
+				skipBytes += m_pConstraintBuffer->bufferSize;
+				leftOver -= m_pConstraintBuffer->bufferSize;
+				m_pConstraintBuffer->offset += m_pConstraintBuffer->bufferSize;
+				m_pConstraintBuffer->bytesRead += m_pConstraintBuffer->bufferSize;
+
 			}
 			else
 			{
-				count = m_pConstraintBuffer->fileSize - m_pConstraintBuffer->bytesRead;
-				m_pConstraintBuffer->bytesRead = m_pConstraintBuffer->fileSize;
+				break;
 			}
-			StdFile::Serialize(m_fileHandle, count, m_pConstraintBuffer->pBuffer);
 		}
-		m_pConstraintBuffer->pos = offset - m_pConstraintBuffer->offset;
+
+
+		if (skipBytes > 0)
+			StdFile::Seek(m_fileHandle, SeekPosCurr, skipBytes + m_fakeOffset);
+
+
+		int bufferSize = 0;
+		m_pConstraintBuffer->offset = m_pConstraintBuffer->bytesRead;
+
+		if (m_pConstraintBuffer->fileSize > m_pConstraintBuffer->bytesRead + m_pConstraintBuffer->bufferSize)
+		{
+			bufferSize = m_pConstraintBuffer->bufferSize;
+			m_pConstraintBuffer->bytesRead += bufferSize;
+		}
+		else
+		{
+			bufferSize = m_pConstraintBuffer->fileSize - m_pConstraintBuffer->bytesRead;
+			m_pConstraintBuffer->bytesRead = m_pConstraintBuffer->fileSize;
+		}
+
+		StdFile::Serialize(m_fileHandle, bufferSize, m_pConstraintBuffer->pBuffer);
+
+
+		m_pConstraintBuffer->pos = leftOver;
+
+		return true;
 	}
 	else
 	{
@@ -514,31 +539,6 @@ bool TArchiveReadFile::SeekPosition(int offset) // STUB: SHH 0x100a88c0 // The c
 	}
 	return true;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
