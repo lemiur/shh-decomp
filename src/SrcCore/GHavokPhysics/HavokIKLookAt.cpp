@@ -76,18 +76,18 @@ void THavokIKLookAt::Update(float Elapsed) // FUNCTION: SHH 0x10f904a0
 
 void hkVector4::setAdd4(const hkVector4& a, const hkVector4& b) // FUNCTION: SHH 0x10f90720
 {
-	m_quad.m128_f32[0] = a.m_quad.m128_f32[0] + b.m_quad.m128_f32[0];
-	m_quad.m128_f32[1] = a.m_quad.m128_f32[1] + b.m_quad.m128_f32[1];
-	m_quad.m128_f32[2] = a.m_quad.m128_f32[2] + b.m_quad.m128_f32[2];
-	m_quad.m128_f32[3] = a.m_quad.m128_f32[3] + b.m_quad.m128_f32[3];
+	x = a.x + b.x;
+	y = a.y + b.y;
+	z = a.z + b.z;
+	w = a.w + b.w;
 }
 
 void hkVector4::setMul4(const hkVector4& a, const hkVector4& b) // FUNCTION: SHH 0x10f907d0
 {
-	m_quad.m128_f32[0] = a.m_quad.m128_f32[0] * b.m_quad.m128_f32[0];
-	m_quad.m128_f32[1] = a.m_quad.m128_f32[1] * b.m_quad.m128_f32[1];
-	m_quad.m128_f32[2] = a.m_quad.m128_f32[2] * b.m_quad.m128_f32[2];
-	m_quad.m128_f32[3] = a.m_quad.m128_f32[3] * b.m_quad.m128_f32[3];
+	x = a.x * b.x;
+	y = a.y * b.y;
+	z = a.z * b.z;
+	w = a.w * b.w;
 }
 
 // FUNCTION: SHH 0x10f90880 ?addMul4@hkVector4@@QAEXMABV1@@Z
@@ -101,17 +101,17 @@ void hkVector4::setMul4(const hkVector4& a, const hkVector4& b) // FUNCTION: SHH
 
 void hkVector4::addMul4(const hkVector4& a, const hkVector4& b) // FUNCTION: SHH 0x10f90970
 {
-	m_quad.m128_f32[0] += a.m_quad.m128_f32[0] * b.m_quad.m128_f32[0];
-	m_quad.m128_f32[1] += a.m_quad.m128_f32[1] * b.m_quad.m128_f32[1];
-	m_quad.m128_f32[2] += a.m_quad.m128_f32[2] * b.m_quad.m128_f32[2];
-	m_quad.m128_f32[3] += a.m_quad.m128_f32[3] * b.m_quad.m128_f32[3];
+	x += a.x * b.x;
+	y += a.y * b.y;
+	z += a.z * b.z;
+	w += a.w * b.w;
 }
 
 float hkVector4::dot3(const hkVector4& a) const // FUNCTION: SHH 0x10f90ce0
 {
-	return m_quad.m128_f32[0] * a.m_quad.m128_f32[0]
-		+ m_quad.m128_f32[1] * a.m_quad.m128_f32[1]
-		+ m_quad.m128_f32[2] * a.m_quad.m128_f32[2];
+	return x * a.x
+		+ y * a.y
+		+ z * a.z;
 }
 
 void hkVector4::setRotatedDir(const hkQuaternion& quat, const hkVector4& direction) // FUNCTION: SHH 0x10f905d0
@@ -135,10 +135,10 @@ void hkVector4::setRotatedDir(const hkQuaternion& quat, const hkVector4& directi
 
 void hkVector4::setAddMul4(const hkVector4& a, const hkVector4& b, const hkVector4& c) // FUNCTION: SHH 0x10f90a60
 {
-	m_quad.m128_f32[0] = a.m_quad.m128_f32[0] + b.m_quad.m128_f32[0] * c.m_quad.m128_f32[0];
-	m_quad.m128_f32[1] = a.m_quad.m128_f32[1] + b.m_quad.m128_f32[1] * c.m_quad.m128_f32[1];
-	m_quad.m128_f32[2] = a.m_quad.m128_f32[2] + b.m_quad.m128_f32[2] * c.m_quad.m128_f32[2];
-	m_quad.m128_f32[3] = a.m_quad.m128_f32[3] + b.m_quad.m128_f32[3] * c.m_quad.m128_f32[3];
+	x = a.x + b.x * c.x;
+	y = a.y + b.y * c.y;
+	z = a.z + b.z * c.z;
+	w = a.w + b.w * c.w;
 }
 
 // FUNCTION: SHH 0x10f90b50 ?setCross@hkVector4@@QAEXABV1@0@Z

@@ -2547,12 +2547,12 @@ void HavokAnimationAPI::THavokSkeletonInst::GetOriginDeltaTMInModelSpace(float d
 	HavokMatrixToSlayer(matrix, deltaTM);
 }
 
-const hkQsTransform& HavokAnimationAPI::THavokSkeletonInst::GetBonePoseLocalSpace(int boneIndex) const // STUB: SHH 0x10fc6870 // The declined getBoneLocalSpace call reserves eight fewer bytes.
+const hkQsTransform& HavokAnimationAPI::THavokSkeletonInst::GetBonePoseLocalSpace(int boneIndex) const // FUNCTION: SHH 0x10fc6870
 {
 	return m_pHKPose->getBoneLocalSpace(boneIndex);
 }
 
-void HavokAnimationAPI::THavokSkeletonInst::SetBonePoseLocalSpace(int boneIndex, const hkQsTransform& transform) // STUB: SHH 0x10fc6930 // The inlined local-pose setter reserves eight fewer bytes.
+void HavokAnimationAPI::THavokSkeletonInst::SetBonePoseLocalSpace(int boneIndex, const hkQsTransform& transform) // FUNCTION: SHH 0x10fc6930
 {
 	m_pHKPose->setBoneLocalSpace(boneIndex, transform);
 }
@@ -3529,10 +3529,10 @@ void HavokAnimationAPI::THavokSkeletonInst::BubbleUpSortTrackMask(THavokTrackMas
 void hkVector4::setMul4(float r, const hkVector4& a) // FUNCTION: SHH 0x10fc9c90
 {
 	const float s = r;
-	m_quad.m128_f32[0] = s * a.m_quad.m128_f32[0];
-	m_quad.m128_f32[1] = s * a.m_quad.m128_f32[1];
-	m_quad.m128_f32[2] = s * a.m_quad.m128_f32[2];
-	m_quad.m128_f32[3] = s * a.m_quad.m128_f32[3];
+	x = s * a.x;
+	y = s * a.y;
+	z = s * a.z;
+	w = s * a.w;
 }
 
 void hkVector4::setInterpolate4(const hkVector4& a, const hkVector4& b, float t) // FUNCTION: SHH 0x10fc9d40
@@ -3548,10 +3548,10 @@ void hkVector4::setInterpolate4(const hkVector4& a, const hkVector4& b, float t)
 
 float hkVector4::dot4(const hkVector4& a) const // FUNCTION: SHH 0x10fc9ef0
 {
-	return m_quad.m128_f32[0] * a.m_quad.m128_f32[0]
-		+ m_quad.m128_f32[1] * a.m_quad.m128_f32[1]
-		+ m_quad.m128_f32[2] * a.m_quad.m128_f32[2]
-		+ m_quad.m128_f32[3] * a.m_quad.m128_f32[3];
+	return x * a.x
+		+ y * a.y
+		+ z * a.z
+		+ w * a.w;
 }
 
 
@@ -3798,10 +3798,10 @@ void TAnimationAPI::Skel_GetOriginTransformForAnimInModelSpace(TResource<HavokAn
 		poseOut.setSizeUnchecked(animHandle->GetHKAnimation(0)->m_numberOfTracks);
 		animHandle->GetHKAnimation(0)->sampleTracks(time, poseOut.begin(), NULL);
 
-		hkVector4 rot;
-		rot = poseOut[0].getRotation().m_vec;
-		rot.mul4(rot.lengthInverse4());
-		poseOut[0].setRotation(rot);
+		hkQuaternion q = poseOut[0].getRotation();
+		q.normalize();
+		poseOut[0].setRotation(q);
+
 
 		TMatrix4 originTM;
 		float matrix[16];

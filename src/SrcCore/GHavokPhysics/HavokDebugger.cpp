@@ -871,10 +871,10 @@ template const physics::TPhantom* rtti_cast<const physics::TPhantom>(const TRTTI
 
 void hkVector4::sub4(const hkVector4& a) // FUNCTION: SHH 0x10f8b500
 {
-	m_quad.m128_f32[0] -= a.m_quad.m128_f32[0];
-	m_quad.m128_f32[1] -= a.m_quad.m128_f32[1];
-	m_quad.m128_f32[2] -= a.m_quad.m128_f32[2];
-	m_quad.m128_f32[3] -= a.m_quad.m128_f32[3];
+	x -= a.x;
+	y -= a.y;
+	z -= a.z;
+	w -= a.w;
 }
 
 class hkProcessContext;

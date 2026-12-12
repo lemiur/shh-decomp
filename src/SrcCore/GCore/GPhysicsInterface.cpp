@@ -380,7 +380,7 @@ bool physics::debug::SnapshotWorld() // FUNCTION: SHH 0x10223eb0
 
 // FUNCTION: SHH 0x102244a0 (no PDB evidence: ??0hkMatrix3@@QAE@XZ)
 
-// STUB: SHH 0x102244c0 // The minimum-corner conversion must emit the real out-of-line assignment call.
+// FUNCTION: SHH 0x102244c0 ??4hkVector4@@QAEXABV0@@Z
 
 namespace physics { struct TRigidBody; }
 
@@ -419,7 +419,7 @@ template physics::TRigidBody* const& TArray<physics::TRigidBody*>::At(int)const 
 
 
 
-// STUB: SHH 0x10224510 ?setIdentity@hkMatrix3@@QAEXXZ // the declined setZero reserves 0x18 bytes here (hkVector4 zero + 8), retail 0x1c; plain inline setZero4 changes nothing
+// FUNCTION: SHH 0x10224510 ?setIdentity@hkMatrix3@@QAEXXZ
 
 
 

@@ -334,7 +334,7 @@ void ICharacter::EnablePhysicsDebugMode(bool enable) // FUNCTION: SHH 0x105670a0
 
 }
 
-void ICharacter::Event_ProcessProxyConstraints(const hkArray<hkpRootCdPoint>& manifold, hkpSimplexSolverInput& input) // STUB: SHH 0x10567130
+void ICharacter::Event_ProcessProxyConstraints(const hkArray<hkpRootCdPoint>& manifold, hkpSimplexSolverInput& input) // FUNCTION: SHH 0x10567130
 {
 	m_physics.m_allowStepUp = false;
 	m_physics.m_blockedByWall = false;
