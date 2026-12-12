@@ -914,7 +914,7 @@ void TRndFont::DebugText3D(TRndCamera* pCamera, int nMessages, const char** mess
 // FUNCTION: SHH 0x10fe21c0 ??_E?$TArray@UTCharCoords@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10fe4f40 ??_E?$TArray@PAUTRndFont@@@@UAEPAXI@Z
 
-// STUB: SHH 0x10fdf9e0 // The texture slot construction or slot initialization frame still differs. ?SetNumTextures@TRndMaterial@@QAEXG@Z
+// FUNCTION: SHH 0x10fdf9e0 ?SetNumTextures@TRndMaterial@@QAEXG@Z
 // FUNCTION: SHH 0x10fdfbc0
 // FUNCTION: SHH 0x10fdfd00
 // FUNCTION: SHH 0x10fdffa0 ??0?$TArray@UTNormalizedCharCoords@TRndFont@@@@QAE@XZ

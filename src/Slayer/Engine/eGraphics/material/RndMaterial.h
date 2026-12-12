@@ -367,7 +367,7 @@ inline void TRndMaterial::SetNumTextures(unsigned short numTextures)
 		m_pVAddressModes = new TRndUVAddressType[numTextures];
 		for (unsigned short i = 0; i < m_numTextures; ++i)
 		{
-			m_pTextures[i] = TResource<TRndTexture>();
+			m_pTextures[i] = NULL;
 			m_pUAddressModes[i] = RND_UVADDRESS_WRAP;
 			m_pVAddressModes[i] = RND_UVADDRESS_WRAP;
 		}
