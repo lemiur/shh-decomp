@@ -46,10 +46,10 @@ inline void TRndModel::GetCurrentBoundBox(unsigned short meshIdx, TBoundBox& box
 	GetMesh(meshIdx)->GetBoundBox(box);
 }
 
-
-
-
-
+inline void TRndModel::GetCurrentBoundSphere(unsigned short meshIdx, TBoundSphere& sphere) const
+{
+	GetMesh(meshIdx)->GetBoundSphere(sphere);
+}
 
 struct TRndMeshEntry
 {

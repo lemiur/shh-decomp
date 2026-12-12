@@ -268,7 +268,7 @@ struct TFreeFXHandle
 	}
 };
 
-TCharEventManager::~TCharEventManager() // STUB: SHH 0x10715c90 // 0xbc vs 0xb4. X360 calls agree. GetHash() grows the body to 518 vs 490 bytes, explicit ClearAndDelete<TFreeFXHandle> is flat. Trace nested destructor trials, not At alone (one later site suffices).
+TCharEventManager::~TCharEventManager() // STUB: SHH 0x10715c90 // 0xbc vs 0xb4. X360 nested key and allocator tests in ClearAndDelete and Clear leave the gap. Track the first THashTemplate destructor spill (-0xb0 vs -0xa0) separately from this (-0xc8 vs -0xc0).
 {
 	TArray<TFXHandle**> dpHandles;
 	dpHandles.Reserve(m_fxTable.m_table.TableSize());

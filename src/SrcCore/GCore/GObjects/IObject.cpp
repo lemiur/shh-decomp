@@ -1983,46 +1983,46 @@ void IObject::Render_DebugAttachments(const TDebugDrawOptions& options) // FUNCT
 			}
 		}
 	}
-
-}void IObject::Render_Debug(const TDebugDrawOptions& options) // STUB: SHH 0x1033fa30 // 0x1e8 vs 0x1d8. GetCurrentBoundSphere gives 0x208 with or without RndModel.hpp. GetRZ/GetTranslation are flat. Check the GetMesh trial together with the two different Normal expansions.
+}
+void IObject::Render_Debug(const TDebugDrawOptions& options) // FUNCTION: SHH 0x1033fa30
 {
+
 	if (options.drawBoundingSpheres && Mesh() && Mesh()->m_pModel.IsPtrValid())
 	{
 		TResource<TRndModel> pModel = Mesh()->m_pModel;
 		for (int i = 0; i < pModel->GetNumMeshes(); i++)
 		{
 			TBoundSphere sphere;
-			Mesh()->m_pModel->GetMesh(i)->GetBoundSphere(sphere);
-			TRnd3DPrim::Line(m4Identity, sphere.GetCenter(), m_matrix.rl, 2.0f, TRGBA(1.0f, 1.0f, 1.0f, 1.0f), false, -1);
+			Mesh()->m_pModel->GetCurrentBoundSphere(i, sphere);
+
+			TRnd3DPrim::Line(m4Identity, sphere.m_center, m_matrix.rl, 2.0f, TRGBA(1.0f, 1.0f, 1.0f, 1.0f), false, -1);
+
 			TMatrix4 identity(true);
-			identity.rl = sphere.GetCenter();
-			TRnd3DPrim::Sphere(identity, sphere.GetRadius(), Render_QueryDebugColor(), 6, 6, true, false, -1);
+			identity.rl = sphere.m_center;
+			TRnd3DPrim::Sphere(identity, sphere.m_radius, Render_QueryDebugColor(), 6, 6, true, false, -1);
 		}
 	}
-	if (options.drawCinematics && Cine_IsOnSpline())
+
+	if (options.drawCinematics)
 	{
-		TRGBA color(0.0f, 0.0f, 1.0f, 0.5f);
-		TMatrix4 tmWorld = Mtx_GetWorld();
-		TRnd3DPrim::Sphere(tmWorld, 8.0f, color, 12, 12, false, false, -1);
-		TRnd3DPrim::Line(tmWorld, tmWorld.rl, tmWorld.rl + tmWorld.rz.Normal() * 200.0f, 3.0f, color, false, -1);
-		color = TRGBA(0.0f, 1.0f, 0.0f, 0.5f);
-		tmWorld = Mtx_GetKeyframeWorld();
-		TRnd3DPrim::Sphere(tmWorld, 8.0f, color, 12, 12, false, false, -1);
-		TRnd3DPrim::Line(tmWorld, tmWorld.rl, tmWorld.rl + tmWorld.rz.Normal() * 200.0f, 3.0f, color, false, -1);
+		if (Cine_IsOnSpline())
+		{
+			TRGBA color(0.5f, 0.0f, 0.0f, 1.0f);
+			TMatrix4 tmWorld = Mtx_GetWorld();
+			TRnd3DPrim::Sphere(tmWorld, 8.0f, color, 12, 12, false, false, -1);
+			TRnd3DPrim::Line(tmWorld, tmWorld.rl, tmWorld.rl + tmWorld.rz.Normal() * 200.0f, 3.0f, color, false, -1);
+
+			color.Set(0.5f, 0.0f, 1.0f, 0.0f);
+			tmWorld = Mtx_GetKeyframeWorld();
+			TRnd3DPrim::Sphere(tmWorld, 8.0f, color, 12, 12, false, false, -1);
+			TRnd3DPrim::Line(tmWorld, tmWorld.rl, tmWorld.rl + tmWorld.rz.Normal() * 200.0f, 3.0f, color, false, -1);
+		}
 	}
+
 	if (options.drawAttachments)
-	{
 		Render_DebugAttachments(options);
-	}
+
 }
-
-
-
-
-
-
-
-
 
 
 
