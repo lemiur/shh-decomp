@@ -202,68 +202,68 @@ void ThreadNotifyCallback(const TThreadInfo& info, eThreadManagerNotifyType type
 
 
 
-
-
-
-
-
-static TThreadMemCategoryStat* GetThreadMemCategoryStatsPtr() // STUB: SHH 0x100fd170 static GetThreadMemCategoryStatsPtr // Still resolving the fallback slot initialization and move-to-front order.
+static TThreadMemCategoryStat* GetThreadMemCategoryStatsPtr() // FUNCTION: SHH 0x100fd170 static GetThreadMemCategoryStatsPtr
 {
-	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_MEMORYMANAGER));
-	int nDepth = 0;
-	int threadId = Threading_GetCurrentThreadId();
-	TThreadMemCategoryStat* pThread = s_MemCategoryStats.pThreadMemStatList;
+	TCriticalSectionLocker __aStdCriticalSectionLocker__(TCriticalSection::StdCriticalSection(STD_CRITSEC_MEMORYMANAGER));
+	unsigned int ThreadId = Threading_GetCurrentThreadId();
 
-	TThreadMemCategoryStat* pPrevious;
-	if (pThread && pThread->ThreadId == threadId)
-		goto done;
 
-	pPrevious = 0;
-	while (pThread)
+	TThreadMemCategoryStat* pScan = s_MemCategoryStats.pThreadMemStatList;
+
+	if (!pScan || pScan->ThreadId != ThreadId)
 	{
-		if (pThread->ThreadId == threadId)
-			goto found;
-		pPrevious = pThread;
-		pThread = pThread->pNext;
-		++nDepth;
+		TThreadMemCategoryStat* pPrev = 0;
+		unsigned int ThreadIndex = 0;
+
+		while (pScan)
+		{
+			if (pScan->ThreadId == ThreadId)
+			{
+
+				if (pPrev)
+				{
+					pPrev->pNext = pScan->pNext;
+					pScan->pNext = s_MemCategoryStats.pThreadMemStatList;
+				}
+				s_MemCategoryStats.pThreadMemStatList = pScan;
+
+				return pScan;
+			}
+
+			pPrev = pScan;
+			pScan = pScan->pNext;
+			++ThreadIndex;
+		}
+
+		if (s_MemCategoryStats.nThreads >= sizeof(s_MemCategoryStats.ThreadMemStats) / sizeof(s_MemCategoryStats.ThreadMemStats[0]))
+		{
+
+
+			pScan = 0;
+		}
+		else
+		{
+
+			pScan = &s_MemCategoryStats.ThreadMemStats[s_MemCategoryStats.nThreads];
+			pScan->Init(s_MemCategoryStats.dMemCategory_Buffer);
+			pScan->ThreadId = ThreadId;
+			pScan->ThreadIndex = s_MemCategoryStats.nThreads;
+			if (s_MemCategoryStats.pThreadMemStatList)
+				pScan->pNext = s_MemCategoryStats.pThreadMemStatList;
+			s_MemCategoryStats.pThreadMemStatList = pScan;
+			++s_MemCategoryStats.nThreads;
+
+
+			if (ThreadIndex == 0)
+			{
+				TThreadManager::RegisterNotifyCallback(ThreadNotifyCallback);
+			}
+		}
 	}
 
-	if ((unsigned int)s_MemCategoryStats.nThreads >= sizeof(s_MemCategoryStats.ThreadMemStats) / sizeof(s_MemCategoryStats.ThreadMemStats[0]))
-	{
-		pThread = 0;
-		goto done;
-	}
 
-	pThread = &s_MemCategoryStats.ThreadMemStats[s_MemCategoryStats.nThreads];
-	pThread->Init(s_MemCategoryStats.dMemCategory_Buffer);
-	pThread->ThreadId = threadId;
-	pThread->ThreadIndex = s_MemCategoryStats.nThreads;
-	if (s_MemCategoryStats.pThreadMemStatList)
-		pThread->pNext = s_MemCategoryStats.pThreadMemStatList;
-	++s_MemCategoryStats.nThreads;
-	s_MemCategoryStats.pThreadMemStatList = pThread;
-	if (!nDepth)
-		TThreadManager::RegisterNotifyCallback(ThreadNotifyCallback);
-	goto done;
-
-found:
-	if (pPrevious)
-	{
-		pPrevious->pNext = pThread->pNext;
-		pThread->pNext = s_MemCategoryStats.pThreadMemStatList;
-	}
-	s_MemCategoryStats.pThreadMemStatList = pThread;
-done:
-	return pThread;
-
+	return pScan;
 }
-
-
-
-
-
-
-
 
 
 
