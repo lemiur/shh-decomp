@@ -1,5 +1,5 @@
+#include "RndDriver_DX9.hpp"
 #include "RndTextureOperator_BlendBlit.h"
-#include "../platform_specific/dx9/RndDriver_DX9.hpp"
 #include "../platform_specific/dx9/RndShaderLib_DX9.h"
 #include "../system/RndCameraState.hpp"
 #include "../ViewportFX/RndVFXManager.h"
@@ -7,7 +7,7 @@ TRndPShader* TRndTextureOperator_BlendBlit::m_pPxlShader_TextureBlendDiffuse;
 TRndPShader* TRndTextureOperator_BlendBlit::m_pPxlShader_TextureBlendAlphaMask;
 TRndPShader* TRndTextureOperator_BlendBlit::m_pPxlShader_CopyColorWithMask;
 #include "../platform_specific/dx9/RndStateStack_DX9.hpp"
-
+// include: c:\slayer\pc\slayer\engine\egraphics\platform_specific\dx9
 
 
 
@@ -379,7 +379,7 @@ void TRndTextureOperator_BlendBlit::Execute() // FUNCTION: SHH 0x11074320
 // FUNCTION: SHH 0x11075420 ?SetRenderTarget@TRndFrameBuffer@@QAEXIPAUTRndTexture@@IW4eRndCubeFaceID@@_N@Z
 // FUNCTION: SHH 0x11075540 ?SetPixelShaderConstant@TRndDriver@@SAXIPBMHHH@Z
 // FUNCTION: SHH 0x110755a0 ?GetFrameBufferDimension@TRndDriver@@SA_NAAI0@Z
-// STUB: SHH 0x11075630 ?SetFrameBuffer@TRndDriver@@CAXABUTRndFrameBuffer@@@Z // Retail spills each active DX9 handle before the COM arguments. Try GetPlatformSpecific(), reorder the six loop slots by name, and restore the lowercase include path and RndDriver_DX9.hpp assert line 357 (ours 345).
+// STUB: SHH 0x11075630 ?SetFrameBuffer@TRndDriver@@CAXABUTRndFrameBuffer@@@Z // GetPlatformSpecific() on both active handles plus renderTarget, pColorSurface and pOldColorSurface reproduces all loop slots and COM spills. Apply in RndDriver_DX9.hpp with ASSERTMSG at retail line 357 (now 345).
 // FUNCTION: SHH 0x11075a10 ?StencilTestEnable_Set@TRndDriver@@SAXI@Z
 // FUNCTION: SHH 0x11075af0 ?SetPixelShader@TRndDriver@@SAXPAUTRndPShader@@@Z
 // FUNCTION: SHH 0x11075b60 ??0TRectangle@@QAE@ABU0@@Z

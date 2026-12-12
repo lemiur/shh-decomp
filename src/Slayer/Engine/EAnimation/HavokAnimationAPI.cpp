@@ -289,9 +289,9 @@ inline const hkQsTransform& hkaPose::getBoneLocalSpace(int boneIdx) const // FUN
 		{
 			const hkQsTransform& parentMS = getBoneModelSpace(parentIdx);
 			hkQsTransform& boneLS = m_localPose[boneIdx];
-			hkQsTransform invParentMS;
-			invParentMS.setInverse(parentMS);
-			boneLS.setMul(invParentMS, boneMS);
+			boneLS.setMulInverseMul(parentMS, boneMS);
+
+
 		}
 		else
 		{
@@ -1279,7 +1279,7 @@ void TAnimationAPI::Skel_SetBoneTransformInModelSpace(void* inst, int index, con
 	hInst->GetCurrentPose()->setBoneModelSpace(index, transform, propagate ? hkaPose::PROPAGATE : hkaPose::DONT_PROPAGATE);
 }
 
-void TAnimationAPI::Skel_CopyBoneLocalSpaceTransform(void* srcSkel, int srcIndex, void* dstSkel, int dstIndex) // STUB: SHH 0x10fbe510 // Frame 0x90 vs 0x80 persists with X360 srcSkel/dstSkel and tm. getBoneLocalSpace tries setMul and reserves rotatedTranslation. Check FPU setMul and setBoneLocalSpace for the missing later inline site.
+void TAnimationAPI::Skel_CopyBoneLocalSpaceTransform(void* srcSkel, int srcIndex, void* dstSkel, int dstIndex) // FUNCTION: SHH 0x10fbe510
 {
 	THavokSkeletonInst* srcInst = static_cast<THavokSkeletonInst*>(srcSkel);
 	THavokSkeletonInst* dstInst = static_cast<THavokSkeletonInst*>(dstSkel);

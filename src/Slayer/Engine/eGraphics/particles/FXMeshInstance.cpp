@@ -91,7 +91,7 @@ bool TFXMeshInstance::IsActive() const // FUNCTION: SHH 0x10ffcd70
 {
 	return GetState() == FXACTIVE || m_aNextState == FXACTIVATE;
 }
-int TFXMeshInstance::Tick(float fTimeElapsed, const TMatrix4& ptmParent) // STUB: SHH 0x10ffcdb0 // Age-first multiplication restores the last fmul. Three SetAxis calls remain (+34 bytes each in retail). GetFPS adds spills and direct axis stores change matrix calls. Check the earlier TResource operator-> charges.
+int TFXMeshInstance::Tick(float fTimeElapsed, const TMatrix4& ptmParent) // FUNCTION: SHH 0x10ffcdb0
 {
 	TFXInstance::Tick(fTimeElapsed, ptmParent);
 

@@ -68,7 +68,7 @@ void TInvitationManager::RemoveTopItemFromDisplay() // FUNCTION: SHH 0x10ea6e30
 	}
 }
 
-void TInvitationManager::DisplayTopItem() // STUB: SHH 0x10ea6f00 // Frame 68 vs 6c, first of five Top trials skips At. Base Length, explicit operator[], direct newtop init and zero tests stay 68. +64 caller IL reaches 6c. Check later copy, Pop and Push trials.
+void TInvitationManager::DisplayTopItem() // STUB: SHH 0x10ea6f00 // Frame 68 vs 6c. Top qualification, unsigned index and IsEmpty via Length stay 68. A null statement in ASSERTMSG restores the first At trial but loses 65 claims. Check the later TInvitation copy and destructor sites.
 {
 	_UI::IUIManager* pUImgr = _UI::IUIManager::Instance();
 

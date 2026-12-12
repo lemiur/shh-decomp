@@ -16,7 +16,7 @@ struct char_script_Alex : public char_script_Human
 {
 	SCRIPT_RTTI_DECLARE(char_script_Alex, char_script_Human) // FUNCTION: SHH 0x108d4230 // FUNCTION: SHH 0x108d4260 // FUNCTION: SHH 0x108d42e0 // FUNCTION: SHH 0x108d4310
 	typedef char_script_Human parent;
-	char_script_Alex(scripting::TScriptCharacterDef* scriptDef) : parent(scriptDef) {} // STUB: SHH 0x108cfb20 // Inline ScriptTimer(int) adds 12 here but expands AlexFlashlightVariables (577 vs 373). Parenthesized TicksToTime keeps those calls but loses 12 here and in Construct. Check nested TimeToTicks trial.
+	char_script_Alex(scripting::TScriptCharacterDef* scriptDef) : parent(scriptDef) {} // FUNCTION: SHH 0x108cfb20
 	virtual const char* GetScriptName() const { return "Alex"; } // FUNCTION: SHH 0x108d4330
 	virtual void GetHierarchyNames(TArray<char const *>& names) // FUNCTION: SHH 0x108d4350
 	{

@@ -433,7 +433,7 @@ inline void TStringTable_Implementation::TNameTable::Append(TTextReader& r) // F
 
 
 
-inline const char* TStringTable_Implementation::TNameTable::operator[](const TIDString& key) const // STUB: SHH 0x10ef5120 // Frame 0x90 vs 0x74. Begin/Data and explicit TEntry(key, 0) are neutral, At or ToUlong loses 4 bytes only. Trace VC8 lower_bound forwarding to exclude the 28-byte _Lower_bound trial.
+inline const char* TStringTable_Implementation::TNameTable::operator[](const TIDString& key) const // STUB: SHH 0x10ef5120 // Frame 0x90/0x74. Implicit key conversion with explicit lower_bound types gives 0x8c, negated equality is neutral. Check _Dist_type forwarding before the 28-byte _Lower_bound trial.
 {
 	const TEntry* i = std::lower_bound(m_Index.Begin(), m_Index.End(), TEntry(key));
 	if (m_Index.End() == i)
