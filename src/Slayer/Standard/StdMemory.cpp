@@ -1773,7 +1773,7 @@ void Mem_Free(void* pData) // FUNCTION: SHH 0x100fd390
 		free(pAllocation);
 }
 
-void* __Mem_Allocate(unsigned int size, unsigned int alignment, const char* pFileSource, int lineSource) // STUB: SHH 0x100ff3b0 // 900/900. Signed intermediate sums and an unsigned char aligned pointer still add size before g_DefaultAlignment. Mem_GetAllocationSize gives 932. Check the AddAllocation alias boundary.
+void* __Mem_Allocate(unsigned int size, unsigned int alignment, const char* pFileSource, int lineSource) // STUB: SHH 0x100ff3b0 // 900/900. Rebuilding the tracker size and changing node initialization still add size before g_DefaultAlignment at +29f/+2bc/+2e8. A local overhead gives 906. Check the PC tracking expression in related builds.
 {
 	if (size == 0)
 		return 0;

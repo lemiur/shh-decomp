@@ -689,7 +689,7 @@ int StdFile::Seek(const TStdFileHandle* fileHandle, EStdFileSeekMode SeekPos, in
 	return 0;
 }
 
-int StdFile::Serialize(const TStdFileHandle* fileHandle, int buffSize, void* pBuff) // STUB: SHH 0x100b0f60 // At +315, != false, != 0 and unsigned byte count retain edx instead of ecx. One guard on the sole X360 d gap (756) gives eax. Check PC ReadSync instrumentation.
+int StdFile::Serialize(const TStdFileHandle* fileHandle, int buffSize, void* pBuff) // STUB: SHH 0x100b0f60 // X360 d 755/757 tests read mode then calls ReadSync. Buffer casts and a void ternary keep edx at +315, one guard at 756 gives eax. Seek a PC wrapper explaining ecx.
 {
 
 

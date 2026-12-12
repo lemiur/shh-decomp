@@ -1,90 +1,90 @@
 // flags: /O2 /Ob2
 #include "StdBitArray.h"
 #include "StdAssert.h"
-unsigned int GetBits(const unsigned char* pBits, int bitOffs, int bitLength) // STUB: SHH 0x10c9b300 // Initializing value first fixes entry. Sharing the byte spills data instead of the mask, and postincrement gives 172/189. Check the byte lifetime across the +2f spill and the tail OR into esi.
+unsigned int GetBits(const unsigned char* pBits, int bitOffs, int bitLength) // STUB: SHH 0x10c9b300 // Clearing bitLength as in SetBits gives the last 94 bytes, including the OR into esi. VC8 hoists 1 before the split (174/189). Check why retail builds each byte mask separately and spills cl at +2f.
 {
+
+	unsigned int value = 0;
+
 	pBits += bitOffs >> 3;
 	bitOffs &= 7;
-	unsigned int value = 0;
+
 
 	if (bitOffs)
 	{
 		if (bitOffs + bitLength < 8)
 		{
-			unsigned char data = *pBits;
-			unsigned char shift = 8 - bitLength - bitOffs;
-			unsigned char mask = ((1 << bitLength) - 1) << shift;
-			return (data & mask) >> shift;
-		}
 
-		int bits = 8 - bitOffs;
-		unsigned char mask = (1 << bits) - 1;
-		value = *pBits & mask;
-		++pBits;
-		bitLength -= bits;
+			unsigned char data = *pBits;
+
+			unsigned char shift = 8 - bitOffs - bitLength;
+
+			unsigned char mask = (1 << bitLength) - 1;
+			mask <<= shift;
+
+
+			value = (data & mask) >> shift;
+			bitLength = 0;
+		}
+		else
+		{
+			unsigned char data = *pBits;
+			int bits = 8 - bitOffs;
+
+			unsigned char mask = (1 << bits) - 1;
+
+			bitLength -= bits;
+
+
+			++pBits;
+
+
+			value = data & mask;
+		}
 	}
+
 
 	if (bitLength >= 8)
 	{
 		unsigned int bytes = static_cast<unsigned int>(bitLength) >> 3;
 		bitLength -= bytes * 8;
+
 		do
 		{
-			value = (value << 8) | *pBits++;
-		}
-		while (--bytes);
+			value <<= 8;
+			value |= *pBits;
+			++pBits;
+		} while (--bytes);
 	}
 
 	if (bitLength)
 	{
+		unsigned char shift = 8 - bitLength;
 		unsigned char mask = (1 << bitLength) - 1;
-		value = (value << bitLength) | ((*pBits >> (8 - bitLength)) & mask);
+		unsigned char data = *pBits;
+		value = ((data >> shift) & mask) | (value << bitLength);
 	}
+
 	return value;
 }
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void PrintBits(const unsigned char* pBits, int numBits, TString& str) // STUB: SHH 0x10c9b3f0 // A byte result with an unsigned mask reaches 266/266 but lacks the esi shift count at +40. Staging the index or using unsigned modulo leaves ecx. Check scope across the TString destructors.
+void PrintBits(const unsigned char* pBits, int numBits, TString& str) // FUNCTION: SHH 0x10c9b3f0
 {
 	str = "";
 	for (int bit = 0; bit < numBits; ++bit)
 	{
+		unsigned int index = static_cast<unsigned int>(bit) >> 3;
 		int bitInByte = bit & 7;
-		unsigned char mask = 1 << bitInByte;
-		if ((pBits[static_cast<unsigned int>(bit) >> 3] & mask) > 0)
-		{
+
+
+		unsigned char data = pBits[index] & (1 << bitInByte);
+
+		if (data > 0)
 			str = TString("1") + str;
-		}
 		else
-		{
 			str = TString("0") + str;
-		}
 	}
 }
 
@@ -92,7 +92,7 @@ void PrintBits(const unsigned char* pBits, int numBits, TString& str) // STUB: S
 
 
 
-void SetBits(unsigned char* pBits, int bitOffs, int bitLength, unsigned int value) // STUB: SHH 0x10c9b540 // Verified +11c is the only difference (173 vs PC and X360 r 170). Restore the final ASSERT to line 170 when line changes are permitted.
+void SetBits(unsigned char* pBits, int bitOffs, int bitLength, unsigned int value) // STUB: SHH 0x10c9b540 // 311/311. Only the line immediate at +11c differs. If permitted, remove three blank lines before the final ASSERT to restore PC/X360 r 170 instead of 173.
 {
 	unsigned char* pBitsOrig = pBits;
 	int bitOffsOrig = bitOffs;
