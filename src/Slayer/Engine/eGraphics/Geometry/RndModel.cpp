@@ -323,7 +323,7 @@ TRndModel::~TRndModel() // FUNCTION: SHH 0x110507d0
 
 }
 #include "StdFile.h"
-
+#include "../../../Standard/PC/StdMathMatrix_pc.hpp"
 #include "RndClothMesh.h"
 void TRndModel::CleanUpProceduralGeometryData() // FUNCTION: SHH 0x110515a0
 {
@@ -1887,7 +1887,7 @@ void TRndModel::SetVisibilityForReflectionCameras(bool bIsVisible) // FUNCTION: 
 
 
 
-void TRndModel::SkinPoint(const TRndBoneData* pBoneData, const unsigned int* pBoneIndices, const float* pSkinningWeights, const unsigned int* pSkinningIndices, unsigned int numInfluences, const TVector* pSrcPos, TVector* pOutPos) // STUB: SHH 0x11055e80 // Set expands in the product copy (533/511). Integer and double zeros were inert, ZERO gave 497. Grouped sums and products lose reflection. Check operator+= and scalar multiply as later sites.
+void TRndModel::SkinPoint(const TRndBoneData* pBoneData, const unsigned int* pBoneIndices, const float* pSkinningWeights, const unsigned int* pSkinningIndices, unsigned int numInfluences, const TVector* pSrcPos, TVector* pOutPos) // STUB: SHH 0x11055e80 // Grouping the nine Matrix4Transform products gives 511/511 but breaks 0x111253a0. Reflection tolerates only one pair of parens. Check its plane array ctor trial before changing shared math.
 {
 
 	ASSERT(pBoneData != NULL);
@@ -2011,7 +2011,7 @@ void TRndModel::Update() // FUNCTION: SHH 0x11056450
 			{
 				TBoundSphere bound;
 				pMesh->GetTemplate()->GetBoundSphere(bound);
-				bound.m_center = worldMtx * TVector(bound.m_center);
+				bound.m_center.Set(worldMtx * bound.GetCenter());
 				bound.m_radius *= maxAxisScale;
 				pMesh->SetBoundSphere(bound);
 			}
@@ -2291,7 +2291,7 @@ inline unsigned int CalcLODBit(float inputScale, float& blendScale) // FUNCTION:
 
 }
 
-inline float CalcLODScale(TRndStaticRenderable* pRenderable, const TMatrix4& camMtx, const float yProj) // STUB: SHH 0x11059860 // MAbs with the PC matrix header is exact but Update loses 22 bytes even with RetrieveScale visible. bound.GetRadius() gives 682/672. Check the later TVectorP conversion and SetBoundSphere together.
+inline float CalcLODScale(TRndStaticRenderable* pRenderable, const TMatrix4& camMtx, const float yProj) // FUNCTION: SHH 0x11059860
 {
 	if (pRenderable->m_lodBitField != static_cast<unsigned int>(-1))
 	{
@@ -2299,7 +2299,7 @@ inline float CalcLODScale(TRndStaticRenderable* pRenderable, const TMatrix4& cam
 		TVector center = sphere.GetCenter();
 		TVector transformedCenter = camMtx * center;
 
-		float distance = transformedCenter.z < 0.0f ? -transformedCenter.z : transformedCenter.z;
+		float distance = MAbs(transformedCenter.z);
 		if (distance > 0.0f)
 			return distance / (sphere.GetRadius() * yProj);
 	}
