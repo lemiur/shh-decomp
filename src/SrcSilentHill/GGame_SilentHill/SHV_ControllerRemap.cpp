@@ -6,7 +6,7 @@
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../SrcCore/GCore/MouseCursor.h"
-
+#define INPUT_STREAM_INVALID INPUT_STREAM_COUNT // the PC remap assertion uses the past-the-end stream value, as in CommandManager.cpp
 namespace
 {
 	enum
@@ -215,30 +215,30 @@ void ISilentHillControllerRemapManager::CreateBindingList() // FUNCTION: SHH 0x1
 
 
 
-void ISilentHillControllerRemapManager::CreateBindingByCommand(unsigned char command, unsigned char stream) // STUB: SHH 0x10e20220 // GO.h defines INPUT_STREAM_INVALID = -1 vs retail 4
+void ISilentHillControllerRemapManager::CreateBindingByCommand(unsigned char command, unsigned char stream) // FUNCTION: SHH 0x10e20220
 {
 	ASSERT(stream < INPUT_STREAM_INVALID);
 	ASSERT(command < COMMAND_INVALID);
-	TInputStream* pInputStream = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetInputStream(stream);
-	if (!pInputStream)
+	TInputStream* pStream = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetInputStream(stream);
+	if (!pStream)
 		return;
-	TCommandStateContainer* pStateContainer = &pInputStream->m_CommandBindsIndex[command];
+	TCommandStateContainer* pStateContainer = &pStream->m_CommandBindsIndex[command];
 	for (int i = 0; i < TCommandStateContainer::MAX_BINDINGS; ++i)
 	{
-		TSilentHillControllerBinding binding;
+		TSilentHillControllerBinding controllerBinding;
 		if (pStateContainer->m_CommandStateIndex[i] != 0xFF)
 		{
-			TCommandBinding cmdBinding = pInputStream->m_CommandBinds[pStateContainer->m_CommandStateIndex[i]];
-			binding.Create(command, stream, cmdBinding.input.device, cmdBinding.input.bDevID, cmdBinding.input.object, cmdBinding.input.binding);
+			int bindingIndex = pStateContainer->m_CommandStateIndex[i];
+			TCommandBinding commandBinding = pStream->m_CommandBinds[bindingIndex];
+			controllerBinding.Create(command, stream, commandBinding.input.device, commandBinding.input.bDevID, commandBinding.input.object, commandBinding.input.binding);
 		}
 		else
 		{
-			binding.Create(command, stream, INPUT_DEVICE_COUNT, 0, 0, 0);
+			controllerBinding.Create(command, stream, INPUT_DEVICE_COUNT, 0, 0, 0);
 		}
-		m_dBindingList.Add(binding);
+		m_dBindingList.Add(controllerBinding);
 	}
 }
-
 void ISilentHillControllerRemapManager::UpdateManager() // FUNCTION: SHH 0x10e20380
 {
 	for (int i = 0, numBindings = m_dBindingList.Length(); i < numBindings; ++i)
