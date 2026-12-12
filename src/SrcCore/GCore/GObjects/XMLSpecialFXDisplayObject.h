@@ -45,7 +45,7 @@ private:
 struct TXML_SFX_WeatherTexture_DisplayObj : public DisplayObjectBase<TWeatherFXTextures>
 {
 	TXML_SFX_WeatherTexture_DisplayObj() {}
-	~TXML_SFX_WeatherTexture_DisplayObj() {} // STUB: SHH 0x1081b400
+	~TXML_SFX_WeatherTexture_DisplayObj() {} // STUB: SHH 0x1081b400 // 0x24 vs 0x1c. (*func) and &TWeatherFXTextures::Unlock leave the frame unchanged. UnlockResources loses 1081b4c0. Trace the three weather dtor trials inside the declined base.
 	virtual void Init(const TXMLSpecialFX* pInitialState);
 	virtual void PushNewState(const TXMLSpecialFX* pNewState, int channel);
 	virtual bool IsCurrentTarget(const TXMLSpecialFX* pTestState) { return false; } // FUNCTION: SHH 0x1081b470

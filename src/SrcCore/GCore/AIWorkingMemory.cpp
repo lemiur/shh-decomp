@@ -114,7 +114,7 @@ void TAIWMFact::MarkForDeletion() // FUNCTION: SHH 0x10619e90
 
 
 
-bool TAIWMFact::MatchesQuery(const TAIWMFact& factQuery) // STUB: SHH 0x10619eb0 // Equal but for the Position and Direction tests: retail calls TVector::operator!= there (/Ob1 budget), ours expands it. // X360 _d 296/307 expands operator!= in one level (one this/other temp pair); TVector::operator!= as `!(*this == other)` (StdMathVector.h:28) matches this function but loses 14 claimed tree-wide
+bool TAIWMFact::MatchesQuery(const TAIWMFact& factQuery) // FUNCTION: SHH 0x10619eb0
 {
 
 
@@ -123,89 +123,89 @@ bool TAIWMFact::MatchesQuery(const TAIWMFact& factQuery) // STUB: SHH 0x10619eb0
 		return false;
 	}
 
-	if (factQuery.IsSet(FACTMASK_FactID))
+	if (factQuery.m_bitsFactMask.IsSet(FACTMASK_FactID))
 	{
-		if ((!IsSet(FACTMASK_FactID)) || (m_factID != factQuery.GetFactID()))
+		if ((!m_bitsFactMask.IsSet(FACTMASK_FactID)) || (m_factID != factQuery.GetFactID()))
 		{
 			return false;
 		}
 	}
 
-	if (factQuery.IsSet(FACTMASK_FactType))
+	if (factQuery.m_bitsFactMask.IsSet(FACTMASK_FactType))
 	{
-		if ((!IsSet(FACTMASK_FactType)) || (m_eFactType != factQuery.GetFactType()))
+		if ((!m_bitsFactMask.IsSet(FACTMASK_FactType)) || (m_eFactType != factQuery.GetFactType()))
 		{
 			return false;
 		}
 	}
 
-	if (factQuery.IsSet(FACTMASK_FactFlags))
+	if (factQuery.m_bitsFactMask.IsSet(FACTMASK_FactFlags))
 	{
-		if ((!IsSet(FACTMASK_FactFlags)) || ((m_factFlags & factQuery.GetFactFlags()) != factQuery.GetFactFlags()))
+		if ((!m_bitsFactMask.IsSet(FACTMASK_FactFlags)) || ((m_factFlags & factQuery.GetFactFlags()) != factQuery.GetFactFlags()))
 		{
 			return false;
 		}
 	}
 
-	if (factQuery.IsSet(FACTMASK_SourceObject))
+	if (factQuery.m_bitsFactMask.IsSet(FACTMASK_SourceObject))
 	{
-		if ((!IsSet(FACTMASK_SourceObject)) || (m_hSourceObject != factQuery.GetSourceObject()))
+		if ((!m_bitsFactMask.IsSet(FACTMASK_SourceObject)) || (m_hSourceObject != factQuery.GetSourceObject()))
 		{
 			return false;
 		}
 	}
 
-	if (factQuery.IsSet(FACTMASK_TargetObject))
+	if (factQuery.m_bitsFactMask.IsSet(FACTMASK_TargetObject))
 	{
-		if ((!IsSet(FACTMASK_TargetObject)) || (m_hTargetObject != factQuery.GetTargetObject()))
+		if ((!m_bitsFactMask.IsSet(FACTMASK_TargetObject)) || (m_hTargetObject != factQuery.GetTargetObject()))
 		{
 			return false;
 		}
 	}
 
-	if (factQuery.IsSet(FACTMASK_HintType))
+	if (factQuery.m_bitsFactMask.IsSet(FACTMASK_HintType))
 	{
-		if ((!IsSet(FACTMASK_HintType)) || (m_eHintType != factQuery.GetHintType()))
+		if ((!m_bitsFactMask.IsSet(FACTMASK_HintType)) || (m_eHintType != factQuery.GetHintType()))
 		{
 			return false;
 		}
 	}
 
-	if (factQuery.IsSet(FACTMASK_DesireType))
+	if (factQuery.m_bitsFactMask.IsSet(FACTMASK_DesireType))
 	{
-		if ((!IsSet(FACTMASK_DesireType)) || (m_eDesireType != factQuery.GetDesireType()))
+		if ((!m_bitsFactMask.IsSet(FACTMASK_DesireType)) || (m_eDesireType != factQuery.GetDesireType()))
 		{
 			return false;
 		}
 	}
 
-	if (factQuery.IsSet(FACTMASK_TaskType))
+	if (factQuery.m_bitsFactMask.IsSet(FACTMASK_TaskType))
 	{
-		if ((!IsSet(FACTMASK_TaskType)) || (m_eTaskType != factQuery.GetTaskType()))
+		if ((!m_bitsFactMask.IsSet(FACTMASK_TaskType)) || (m_eTaskType != factQuery.GetTaskType()))
 		{
 			return false;
 		}
 	}
 
-	if (factQuery.IsSet(FACTMASK_KnowledgeType))
+	if (factQuery.m_bitsFactMask.IsSet(FACTMASK_KnowledgeType))
 	{
-		if ((!IsSet(FACTMASK_KnowledgeType)) || (m_eKnowledgeType != factQuery.GetKnowledgeType()))
+		if ((!m_bitsFactMask.IsSet(FACTMASK_KnowledgeType)) || (m_eKnowledgeType != factQuery.GetKnowledgeType()))
 		{
 			return false;
 		}
 	}
 
-	if (factQuery.IsSet(FACTMASK_DangerType))
+	if (factQuery.m_bitsFactMask.IsSet(FACTMASK_DangerType))
 	{
-		if ((!IsSet(FACTMASK_DangerType)) || (m_eDangerType != factQuery.GetDangerType()))
+		if ((!m_bitsFactMask.IsSet(FACTMASK_DangerType)) || (m_eDangerType != factQuery.GetDangerType()))
 		{
 			return false;
 		}
 	}
 
-	if (factQuery.IsSet(FACTMASK_Stimulus))
+	if (factQuery.m_bitsFactMask.IsSet(FACTMASK_Stimulus))
 	{
-		if (!IsSet(FACTMASK_Stimulus))
+		if (!m_bitsFactMask.IsSet(FACTMASK_Stimulus))
 		{
 			return false;
 		}
@@ -226,9 +226,9 @@ bool TAIWMFact::MatchesQuery(const TAIWMFact& factQuery) // STUB: SHH 0x10619eb0
 		}
 	}
 
-	if (factQuery.IsSet(FACTMASK_Damage))
+	if (factQuery.m_bitsFactMask.IsSet(FACTMASK_Damage))
 	{
-		if (!IsSet(FACTMASK_Damage))
+		if (!m_bitsFactMask.IsSet(FACTMASK_Damage))
 		{
 			return false;
 		}
@@ -244,41 +244,41 @@ bool TAIWMFact::MatchesQuery(const TAIWMFact& factQuery) // STUB: SHH 0x10619eb0
 		}
 	}
 
-	if (factQuery.IsSet(FACTMASK_Index))
+	if (factQuery.m_bitsFactMask.IsSet(FACTMASK_Index))
 	{
-		if ((!IsSet(FACTMASK_Index)) || (m_index != factQuery.GetIndex()))
+		if ((!m_bitsFactMask.IsSet(FACTMASK_Index)) || (m_index != factQuery.GetIndex()))
 		{
 			return false;
 		}
 	}
 
-	if (factQuery.IsSet(FACTMASK_Position))
+	if (factQuery.m_bitsFactMask.IsSet(FACTMASK_Position))
 	{
-		if ((!IsSet(FACTMASK_Position)) || (m_pos != factQuery.GetPos()))
+		if ((!m_bitsFactMask.IsSet(FACTMASK_Position)) || (m_pos != factQuery.GetPos()))
 		{
 			return false;
 		}
 	}
 
-	if (factQuery.IsSet(FACTMASK_Direction))
+	if (factQuery.m_bitsFactMask.IsSet(FACTMASK_Direction))
 	{
-		if ((!IsSet(FACTMASK_Direction)) || (m_dir != factQuery.GetDir()))
+		if ((!m_bitsFactMask.IsSet(FACTMASK_Direction)) || (m_dir != factQuery.GetDir()))
 		{
 			return false;
 		}
 	}
 
-	if (factQuery.IsSet(FACTMASK_Radius))
+	if (factQuery.m_bitsFactMask.IsSet(FACTMASK_Radius))
 	{
-		if ((!IsSet(FACTMASK_Radius)) || (m_radius != factQuery.GetRadius()))
+		if ((!m_bitsFactMask.IsSet(FACTMASK_Radius)) || (m_radius != factQuery.GetRadius()))
 		{
 			return false;
 		}
 	}
 
-	if (factQuery.IsSet(FACTMASK_Time))
+	if (factQuery.m_bitsFactMask.IsSet(FACTMASK_Time))
 	{
-		if ((!IsSet(FACTMASK_Time)) || (m_time != factQuery.GetTime()))
+		if ((!m_bitsFactMask.IsSet(FACTMASK_Time)) || (m_time != factQuery.GetTime()))
 		{
 			return false;
 		}

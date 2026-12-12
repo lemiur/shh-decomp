@@ -91,7 +91,7 @@ bool TFXMeshInstance::IsActive() const // FUNCTION: SHH 0x10ffcd70
 {
 	return GetState() == FXACTIVE || m_aNextState == FXACTIVATE;
 }
-int TFXMeshInstance::Tick(float fTimeElapsed, const TMatrix4& ptmParent) // STUB: SHH 0x10ffcdb0 // /Ob1 budget: ours calls the three TAxisAngle::SetAxis (nested in the TAxisAngle constructors at 150-152) that retail expands; the deeper-level charges of the later sites (the texture loop at 176-179, op*= at 163, the operator-> explorations) leave ours too little
+int TFXMeshInstance::Tick(float fTimeElapsed, const TMatrix4& ptmParent) // STUB: SHH 0x10ffcdb0 // Age-first multiplication restores the last fmul. Three SetAxis calls remain (+34 bytes each in retail). GetFPS adds spills and direct axis stores change matrix calls. Check the earlier TResource operator-> charges.
 {
 	TFXInstance::Tick(fTimeElapsed, ptmParent);
 
@@ -176,7 +176,7 @@ int TFXMeshInstance::Tick(float fTimeElapsed, const TMatrix4& ptmParent) // STUB
 						TResource<TRndTexture>& pTexture = pModel->m_pModelMaterials[i]->GetTexture(j);
 						float fps = pTexture->m_fps;
 						unsigned int frames = pTexture->NumFrames();
-						pTexture->SetFrame(static_cast<unsigned int>(pTexture->m_fps * m_fAge) % pTexture->NumFrames());
+						pTexture->SetFrame(static_cast<unsigned int>(m_fAge * pTexture->m_fps) % pTexture->NumFrames());
 					}
 				}
 			}

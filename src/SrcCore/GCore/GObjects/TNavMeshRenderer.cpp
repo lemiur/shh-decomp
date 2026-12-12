@@ -195,7 +195,7 @@ void TNavMeshRenderer::RenderFaces() // FUNCTION: SHH 0x10672c00
 }
 
 
-void TNavMeshRenderer::RenderSectors() // STUB: SHH 0x10673980 // body and locals agree with X360 _d (which also calls GetCenter at all three sites); retail calls TBoundBox::GetCenter at all three sites; ours expands the first and calls the other two (/Ob1 budget: retail has less) // /Ob1: matches with `const float _x` in TVector::Set(x, y, z) (StdMathVector.h:30), but X360 types that Set as (float, float, float) (the X360 records keep top-level const elsewhere, TVector4::Set(const TVector&, const float)); the same const also completes CalculateDecalVertexData 0x11105cb0
+void TNavMeshRenderer::RenderSectors() // FUNCTION: SHH 0x10673980
 {
 	static TArray<TVector> dRedLineList;
 	dRedLineList.Reserve(500);
@@ -220,7 +220,7 @@ void TNavMeshRenderer::RenderSectors() // STUB: SHH 0x10673980 // body and local
 			for (int iSector = 0; iSector < dSectorBounds.Length(); ++iSector)
 			{
 				const TBoundBox& box = dSectorBounds[iSector];
-				TRnd3DPrim::Box(&TMatrix4::IDENTITY, box, TRGBA(TRGB(0.0f, 1.0f, 1.0f)), true, false, -1);
+				TRnd3DPrim::Box(&TMatrix4::IDENTITY, box, TRGB(0.0f, 1.0f, 1.0f), true, false, -1);
 
 				if (TGO::InViewFrustum(box.GetCenter(), 0.0f))
 				{
@@ -247,7 +247,7 @@ void TNavMeshRenderer::RenderSectors() // STUB: SHH 0x10673980 // body and local
 	}
 
 	if (dRedLineList.Length() > 0)
-		TRnd3DPrim::List(TMatrix4::IDENTITY, dRedLineList, CONTEXTPRIM_LINELIST, TRGBA(TRGB(1.0f, 0.0f, 0.0f)), 1.0f, false, -1);
+		TRnd3DPrim::List(TMatrix4::IDENTITY, dRedLineList, CONTEXTPRIM_LINELIST, TRGB(1.0f, 0.0f, 0.0f), 1.0f, false, -1);
 
 }
 

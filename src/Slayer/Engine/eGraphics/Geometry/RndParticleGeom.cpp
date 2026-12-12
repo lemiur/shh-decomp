@@ -229,7 +229,7 @@ TRndParticleGeom::TRndParticleGeom(bool bIsLit, bool bAllocFromPool) // FUNCTION
 
 
 
-TRndParticleGeom* TRndParticleGeom::Create(TResource<TRndMaterial>& pMaterial, bool bIsLit, bool bAllocFromPool) // STUB: SHH 0x1105a6e0 // X360 _d names (geom, vtx). The second GetStream (on s_pDummyParticleGeom) computes the row before the column into a 4-byte temp in retail and in X360 _d (base+548 first, temp r1+96); ours expands it column first with no temp; direct m_dataStream access gives the row order without the temp. X360 _d (/Ob1) expands GetStream at both sites too (it has no GetStream symbol), so both compilers make the same choice and the cause lies in the site-2 expression, not in GetStream; a static inline helper returning &GetStream(...) keeps column-first
+TRndParticleGeom* TRndParticleGeom::Create(TResource<TRndMaterial>& pMaterial, bool bIsLit, bool bAllocFromPool) // STUB: SHH 0x1105a6e0 // Second GetStream needs row first and a spill at ebp-24. Binding a reference gives 284/283 column first, direct indexing with a reference 273/283 folds the column. Check how VC8 lowers the inline reference return in an argument.
 {
 	Mem_PushCategory("ParticleGeom", MEMORYGROUP_PROGRAMMING);
 	TRndParticleGeom* geom = new TRndParticleGeom(bIsLit, bAllocFromPool);

@@ -11,7 +11,7 @@ namespace
 }
 #include "RndClothMesh.h"
 #include <new>
-TRndMeshStatic::TRndMeshStatic() // STUB: SHH 0x110495a0 // X360 _d lines 15-19; every instruction matches, frame 0x2c vs retail 0x30: retail reserves 4 more bytes for the declined TRndStaticRenderable or TRndConvexHull constructor (the same 4 bytes TRndMeshDynamic lacks with SetRenderableType). // /Ob1 probe: frame 0x2c vs retail 0x30; no single budget step gives it (first-site charge 1-64: 2c,2c,2c,2c,2c,2c,2c; caller IL 1-64: 2c,2c,2c,2c,2c,2c,2c; extra later site: 2c,2c,2c,2c,2c,2c,2c)
+TRndMeshStatic::TRndMeshStatic() // FUNCTION: SHH 0x110495a0
 {
 	SetRenderableType(RND_RENDERABLE_MESH);
 
@@ -59,13 +59,13 @@ bool TRndMesh::IsMeshValidForCamera(TRndCameraBase* pCamera) const // FUNCTION: 
 }
 
 
-TRndMeshDynamic::TRndMeshDynamic() // STUB: SHH 0x11049810 // Every instruction matches; frame 0x40 vs retail 0x3c with this store, 0x38 with SetRenderableType as in TRndMeshStatic: the declined TRndDynamicRenderable constructor reservation (see 0x10fe9180, 12 bytes short) differs. // /Ob1 probe: frame 0x40 vs retail 0x3c; no single budget step gives it (first-site charge 1-64: 38,38,38,38,38,38,38; caller IL 1-64: 40,40,40,40,40,40,40; extra later site: 38,38,38,38,38,38,38)
+TRndMeshDynamic::TRndMeshDynamic() // FUNCTION: SHH 0x11049810
 {
-	m_type = RND_RENDERABLE_MESH;
+	SetRenderableType(RND_RENDERABLE_MESH);
 }
 
 #include "../../../StdGlobal/EGInterface.h"
-TRndMeshRef::TRndMeshRef(const char* modelName, const char* meshName) // STUB: SHH 0x11049880 // The implicit TFileName conversion gives retail's argument temporary; retail then stores GetResource's result straight into pTemplate, where ours keeps the inline return temporary until the TIDString is destroyed.
+TRndMeshRef::TRndMeshRef(const char* modelName, const char* meshName) // FUNCTION: SHH 0x11049880
 {
 	m_lodBitField = 0xffffffff;
 	m_lodScale = 1.0f;
@@ -75,8 +75,8 @@ TRndMeshRef::TRndMeshRef(const char* modelName, const char* meshName) // STUB: S
 	if (TResourceManager::s_bUseResourceManager)
 	{
 		TResource<TRndModel> pTemplate;
-		pTemplate.m_pResBase = IStandard->base.pIF->Res()->GetResource(modelName, RESOURCETYPE_MODEL);
-		IStandard->base.pIF->Res()->Lock(pTemplate.m_pResBase, 0);
+		IStandard->base.pIF->Res()->GetResource(pTemplate, modelName, RESOURCETYPE_MODEL);
+		IStandard->base.pIF->Res()->Lock(pTemplate);
 
 
 

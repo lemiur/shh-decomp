@@ -1887,7 +1887,7 @@ void TRndModel::SetVisibilityForReflectionCameras(bool bIsVisible) // FUNCTION: 
 
 
 
-void TRndModel::SkinPoint(const TRndBoneData* pBoneData, const unsigned int* pBoneIndices, const float* pSkinningWeights, const unsigned int* pSkinningIndices, unsigned int numInfluences, const TVector* pSrcPos, TVector* pOutPos) // STUB: SHH 0x11055e80 // X360 _d names and lines; the matrix is taken by matIndex (retail [esp+0x38] after the push). Left: retail calls TVector::Set out of line for the operator* return copy, ours expands it (TVector copy-ctor Set cluster, as CalcLODScale 0x11059860)
+void TRndModel::SkinPoint(const TRndBoneData* pBoneData, const unsigned int* pBoneIndices, const float* pSkinningWeights, const unsigned int* pSkinningIndices, unsigned int numInfluences, const TVector* pSrcPos, TVector* pOutPos) // STUB: SHH 0x11055e80 // The product copy expands Set (+22 bytes). Explicit and parenthesized operator* returns were inert, Zero lost a slot. Compare the transform trial with SkinCapsules.
 {
 
 	ASSERT(pBoneData != NULL);
@@ -2291,7 +2291,7 @@ inline unsigned int CalcLODBit(float inputScale, float& blendScale) // FUNCTION:
 
 }
 
-inline float CalcLODScale(TRndStaticRenderable* pRenderable, const TMatrix4& camMtx, const float yProj) // STUB: SHH 0x11059860 // Frame equal; retail calls TVector::Set out of line for the operator* return copy, ours expands it.
+inline float CalcLODScale(TRndStaticRenderable* pRenderable, const TMatrix4& camMtx, const float yProj) // STUB: SHH 0x11059860 // Matrix result copy expands Set (+22 bytes). Explicit and parenthesized returns and GetBoundSphere did not move it. Check the PC transform's nested charge against SkinPoint.
 {
 	if (pRenderable->m_lodBitField != static_cast<unsigned int>(-1))
 	{

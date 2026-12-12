@@ -228,7 +228,7 @@ void Matrix3InverseAffineScale(TMatrix3* pDst, const TMatrix3* pSrc) // FUNCTION
 }
 
 
-void Matrix4InverseAffineScale(TMatrix4* pDst, const TMatrix4* pSrc) // STUB: SHH 0x10081600 // The normalized basis and translation terms agree. Their SSE loads and multiplies still schedule differently. Since TVector::Length returns `(MSqrt(...))`: 222/231; left: one xmm1/xmm2 swap in the row scaling and the rl.x terms (retail multiplies ry.x * rl.y first, ours rx.x * rl.x; the permuter reaches 228 only with an unnatural regrouping). // 8t: X360 _d 241-251 transpose one member per line and 253-255 scale one row per line, so the per-member form stands.
+void Matrix4InverseAffineScale(TMatrix4* pDst, const TMatrix4* pSrc) // STUB: SHH 0x10081600 // Indexed scale keeps the xmm1/xmm2 swap (935/935), vector dot gives 933. Check scalar capture in the row operator*=.
 {
 	TVector r1(pSrc->rx.x, pSrc->ry.x, pSrc->rz.x);
 	TVector r2(pSrc->rx.y, pSrc->ry.y, pSrc->rz.y);
@@ -289,7 +289,7 @@ bool Matrix4Interpolate(TMatrix4& dst, const TMatrix4& from, const TMatrix4& to,
 
 
 
-bool Matrix4InterpolateScaled(TMatrix4& dst, const TMatrix4& _from, const TMatrix4& _to, float t) // STUB: SHH 0x10081e80 // X360 Slayer_d body (ExtractScale through TMatrix3, X360 _d 288-289); only the dst row scaling (TVector::operator*=) keeps a different SSE register schedule. Permuter (8v): 602/613 only with a hoisted double for scale.x (not evidence); the parenthesised TVector::Length return left it unchanged.
+bool Matrix4InterpolateScaled(TMatrix4& dst, const TMatrix4& _from, const TMatrix4& _to, float t) // STUB: SHH 0x10081e80 // Indexed and separately assigned scales still diverge at +84a (2638/2638). Check the float parameter of the inlined row operator*=.
 {
 	TMatrix4 to(_to);
 	TMatrix4 from(_from);
@@ -319,7 +319,7 @@ bool Matrix4InterpolateScaled(TMatrix4& dst, const TMatrix4& _from, const TMatri
 
 
 
-void Matrix4LookAt(TMatrix4& mOut, const TVector& vEyeLoc, const TVector& vAtLoc, const TVector& vUp) // STUB: SHH 0x10082b70 // Retail keeps a fourth 16-byte temporary (frame 0x40 vs 0x30) and merges the rl store of both paths. X360 _d (314-339) has this body: dir/right/up assigned from operator temps, Identity plus the rl copy and return, four row copies at 339; the four row assignments in place of Set compile the same.
+void Matrix4LookAt(TMatrix4& mOut, const TVector& vEyeLoc, const TVector& vAtLoc, const TVector& vUp) // STUB: SHH 0x10082b70 // Frame 30 vs 40. Eye copy gives 1223/1126 and Cross gives 1144. Trace dir lifetime through the merged rl store.
 {
 	TVector dir, right, up;
 	dir = vAtLoc - vEyeLoc;

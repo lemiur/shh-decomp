@@ -60,12 +60,12 @@ struct __declspec(align(16)) TInputData
 			unsigned char m_rgcKeys[32];
 		} KEYBOARD;
 	};
-
 	void Clear();
 	void ClearController();
 	static unsigned char MapFloat(float f);
 	static float MapChar(unsigned char c);
 	float GetControllerButtonValue(int index) const;
+	bool IsMouseButtonDown(int index) const; // Name inferred from IsKeyDown and TCommandManager::IsAnyMouseButtonDown.
 	bool IsKeyDown(const unsigned char keyID) const
 	{
 		unsigned short byteIndex = keyID >> 3;
@@ -226,10 +226,10 @@ inline void TObjectState::Update(float rValue)
 
 
 
-
-
-
-
+inline bool TInputData::IsMouseButtonDown(int index) const
+{
+	return (MOUSE.ulButtons & (1 << index));
+}
 
 
 

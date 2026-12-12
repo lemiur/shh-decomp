@@ -18,7 +18,7 @@ TGlobalCollisionListener::TGlobalCollisionListener(TWorld* world) // FUNCTION: S
 	m_world = world;
 	m_world->GetHavokWorld()->addCollisionListener(this);
 }
-void TGlobalCollisionListener::contactPointAddedCallback(hkpContactPointAddedEvent& event) // STUB: SHH 0x10f78870 // getShapeKey() is retail's temp at both GetSurfaceMaterial calls. CastVector(getNormal()) expands in ours with over 80 IL of budget slack, so retail cap-declines it in this init-of-local context only (FillInfo and Event_ProcessProxyConstraints expand it): HK_ASSERT as `if (1) {} else` declines it (58%, then a register-rotation shift at getDistance) but breaks 31 claimed functions.
+void TGlobalCollisionListener::contactPointAddedCallback(hkpContactPointAddedEvent& event) // STUB: SHH 0x10f78870 // CastVector(getNormal()) expands (+128 bytes). Direct initialization and Instance() are neutral. Inspect FPU hkVector4::operator() in the local initializer, since changing HK_ASSERT lost 31 claims.
 {
 	const hkpCollidable* pCollidableA = event.m_bodyA->getRootCollidable();
 	const hkpCollidable* pCollidableB = event.m_bodyB->getRootCollidable();

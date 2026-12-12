@@ -2310,7 +2310,7 @@ bool char_script_BaseCharacter::Nav_ObstructionDetectionAllowed() // FUNCTION: S
 
 
 
-void char_script_BaseCharacter::Nav_DetectObstructions() // STUB: SHH 0x10acaec0 // 95.8% (3526/3526): 0 non-offset diffs; +8B frame from GetCurrentState()/operator[] 4B slot threshold at call #13 vs retail #15 // /Ob1 probe: frame 0x1a0 vs retail 0x198; retail frame with a 64-store inline call first in the body (+64 IL charged before the first site)
+void char_script_BaseCharacter::Nav_DetectObstructions() // STUB: SHH 0x10acaec0 // Frame 1a0 vs 198, GetCurrentState slot at #13 vs #15 (+64 first-site IL works). Explicit null tests, operator[] and StdBitField visibility flat, GetState breaks 10ac2a90. Check earlier TBitField::Set trials.
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
 	if (!c.bBump_DetectionAllowed || c.GetCharacterClass(0) == CHARCLASS_BloodBoss)

@@ -2,6 +2,7 @@
 #define RNDMATERIAL_PARTICLE_H
 
 #include "RndMaterial.h"
+#include "../platform_specific/dx9/RndDriver_DX9.h"
 
 enum TRndParticleShaderCase
 {
@@ -77,5 +78,10 @@ struct TRndParticleMaterialGroup
 };
 
 void TRndMaterial_Particle_SetConstant();
+
+inline void TRndMaterial::SetTextureDepth(unsigned int textureID, TRndTexture* pTexture) // RndMaterial.hpp:335
+{
+	TRndDriver::SetDepthTexture(textureID, pTexture, false);
+}
 
 #endif

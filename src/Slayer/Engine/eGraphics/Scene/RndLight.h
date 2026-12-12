@@ -332,7 +332,7 @@ public:
 	virtual unsigned int GetLightID() { return GetID(); } // FUNCTION: SHH 0x110ed4b0
 	void SetPosition(const TVector& p);
 	void SetDirection(const TVector& p);
-	void SetRange(float r);
+	void SetRange(float r) { SetFarClip(r); }
 	void SetOuter(float r);
 	void SetInner(float r);
 	void SetAttenuationType(TRndLightAttenuationType attenuationType, float power);
