@@ -217,7 +217,7 @@ TRndVFXDepthOfField::TRndVFXDepthOfField() // FUNCTION: SHH 0x1115e120
 
 
 
-void TRndVFXDepthOfField::Render() // STUB: SHH 0x1115e190 // equal to +0x3a5 (but the s_pRenderTargetGroup referent); then retail expands SetPixelShaderConstant(PS_DEPTH_COEFFS) where our /Ob1 budget is spent (Set*ShaderConstant budget cluster)
+void TRndVFXDepthOfField::Render() // STUB: SHH 0x1115e190 // the four render targets are implicit TRndFrameBuffer conversions (retail lea pattern, X360 _d one line each); every call matches but one: retail expands SetPixelShaderConstant(PS_INV_WIDTH_HEIGHT) after SetPixelShader(gs_pPShaders[1]) (/Ob1 budget; named-local, temporary and implicit mixes tried, none exact)
 {
 	if (m_DOFPower <= 0.0)
 		return;
@@ -271,8 +271,8 @@ void TRndVFXDepthOfField::Render() // STUB: SHH 0x1115e190 // equal to +0x3a5 (b
 		TRndDriver::SetTexture(0, TRndDisplayManager::GetBackBufferRenderTarget());
 
 		s_pBlurQuarter->SetDiscardFlag();
-		const TRndFrameBuffer quarterBuffer(s_pBlurQuarter);
-		TRndCameraState::SetRenderTarget(quarterBuffer, true);
+		TRndCameraState::SetRenderTarget(s_pBlurQuarter, true);
+
 		DrawQuad(0.0f, 0.0f, 1.0f, 1.0f);
 
 		invWidthHeight[0] = 2.0 / float(TRndDisplayManager::GetBackBufferRenderTarget()->Width());
@@ -283,8 +283,8 @@ void TRndVFXDepthOfField::Render() // STUB: SHH 0x1115e190 // equal to +0x3a5 (b
 		TRndDriver::SetTexture(1, s_pBlurQuarter);
 
 		s_pBlurSixteenth[0]->SetDiscardFlag();
-		const TRndFrameBuffer sixteenthBuffer(s_pBlurSixteenth[0]);
-		TRndCameraState::SetRenderTarget(sixteenthBuffer, true);
+		TRndCameraState::SetRenderTarget(s_pBlurSixteenth[0], true);
+
 		DrawQuad(0.0f, 0.0f, 1.0f, 1.0f);
 
 		const float blurStep = 0.70710677f;
@@ -299,8 +299,8 @@ void TRndVFXDepthOfField::Render() // STUB: SHH 0x1115e190 // equal to +0x3a5 (b
 		{
 			TRndDriver::SetTexture(1, s_pBlurSixteenth[!destinationBlurIndex]);
 			s_pBlurSixteenth[destinationBlurIndex]->SetDiscardFlag();
-			const TRndFrameBuffer blurBuffer(s_pBlurSixteenth[destinationBlurIndex]);
-			TRndCameraState::SetRenderTarget(blurBuffer, true);
+			TRndCameraState::SetRenderTarget(s_pBlurSixteenth[destinationBlurIndex], true);
+
 			DrawQuad(0.0f, 0.0f, 1.0f, 1.0f);
 			++blurCount;
 			destinationBlurIndex = !destinationBlurIndex;
@@ -314,8 +314,8 @@ void TRndVFXDepthOfField::Render() // STUB: SHH 0x1115e190 // equal to +0x3a5 (b
 		TRndDriver::SetTexture(1, s_pBlurSixteenth[!destinationBlurIndex]);
 		TRndDriver::SetPixelShader(gs_pPShaders[3]);
 		TRndDisplayManager::GetBackBufferRenderTarget()->SetDiscardFlag();
-		const TRndFrameBuffer backBuffer(TRndDisplayManager::GetBackBufferRenderTarget());
-		TRndCameraState::SetRenderTarget(backBuffer, true);
+		TRndCameraState::SetRenderTarget(TRndDisplayManager::GetBackBufferRenderTarget(), true);
+
 		DrawQuad(0.0f, 0.0f, 1.0f, 1.0f);
 
 		TRndCameraState::EndContext();
