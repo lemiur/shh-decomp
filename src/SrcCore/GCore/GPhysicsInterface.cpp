@@ -311,7 +311,7 @@ bool physics::sim::GetCharacterProxyVelocity(IObject* pObject, TVector& vVelocit
 }
 
 
-bool physics::helpers::GetObjectAABB(TBoundBox& bound, const IObject* pObj) // STUB: SHH 0x10223a40 // /Ob1 probes: retail cap-declines the second ToSlayerVector (its copy-initialised tempV expands hkVector4::operator=, about 9.25 IL, once the share reaches 3x that; ours gives the second site 7.25 per child, the first 7.8). Retail charges 12-17 IL fewer before line 336: dropping the four getColumn(i) = colI statements of the hkTransform copy constructor matches it with no other change tree-wide, so the FPU hkTransform.inl copy constructor (same code, less IL) is the likely cause.
+bool physics::helpers::GetObjectAABB(TBoundBox& bound, const IObject* pObj) // FUNCTION: SHH 0x10223a40
 {
 	ASSERT(pObj);
 	ASSERT(pObj->m_physicsRep);
@@ -327,7 +327,7 @@ bool physics::helpers::GetObjectAABB(TBoundBox& bound, const IObject* pObj) // S
 	TArray<physics::TRigidBody*>& dRigidBodies = pObj->m_physicsRep->GetRigidBodies();
 	for (unsigned int iBody = 0; iBody < (unsigned int)dRigidBodies.Length(); ++iBody)
 	{
-		physics::TRigidBody* pBody = dRigidBodies.At(iBody);
+		physics::TRigidBody* pBody = dRigidBodies[iBody];
 
 		hkTransform worldMtx(pBody->GetRigidBody()->getTransform());
 		hkAabb AABB;

@@ -1048,7 +1048,7 @@ void IAIHint::UnTriggerCharacter(ICharacter* pCharacter) // FUNCTION: SHH 0x106b
 
 
 
-bool IAIHint::IsPointTacticallyValid(const IAIHint* pHint, float fSafetyRadius, float fHintFOV, TAI* pAI, const TVector& vPos, EAITacticsStrictnessLevel eStrictness) // STUB: SHH 0x106b1420 // Body on the X360 _d locals and lines. Only TVector::Set differs: retail calls it for vNodeLook, ours expands it; copy-init or Set(), braces on the returns, and the X360 two-line fAngle (adds 3 instructions) do not decline it.
+bool IAIHint::IsPointTacticallyValid(const IAIHint* pHint, float fSafetyRadius, float fHintFOV, TAI* pAI, const TVector& vPos, EAITacticsStrictnessLevel eStrictness) // FUNCTION: SHH 0x106b1420
 {
 	if (eStrictness == TACTICS_None)
 
@@ -1117,12 +1117,12 @@ bool IAIHint::IsPointTacticallyValid(const IAIHint* pHint, float fSafetyRadius, 
 			vNodeLook.y = 0.0f;
 			vNodeLook.Normalize();
 			float fCosA = vNodeToTarget ^ vNodeLook;
-			float fSightFOV = pAI->GetAttributes()->m_Data.m_fSightFOV;
-			float fAngle = MACos(fCosA) * 57.29578f;
+			float fSightFOV = pAI->GetAttributes()->Get_SightFOV();
+			float fAngle = MACos(fCosA);
+			fAngle *= 57.29578f;
 
 
-
-			if (fAngle > fSightFOV * 0.5 || fAngle > fHintFOV * 0.5)
+			if (fAngle > fSightFOV * 0.5f || fAngle > fHintFOV * 0.5f)
 
 				return false;
 
