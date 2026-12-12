@@ -2319,7 +2319,7 @@ static unsigned int PackNormal(const TRndClothMeshVector* pVec) // FUNCTION: SHH
 	return ((z & 0xFF) << 16) | ((y & 0xFF) << 8) | (x & 0xFF);
 }
 
-void TRndClothMesh::RenderToVertexBuffer(unsigned short streamIndex, const TRndVtxFormat* pVtxFormat, void* pVtxBuffer) // STUB: SHH 0x11163560 // 990/976B: aoInt*(1.0f/255.0f) emits SSE2 cvtsi2ss+mulsd instead of retail x87 fild+fmul.
+void TRndClothMesh::RenderToVertexBuffer(unsigned short streamIndex, const TRndVtxFormat* pVtxFormat, void* pVtxBuffer) // FUNCTION: SHH 0x11163560
 {
 	const unsigned int posOffset = pVtxFormat->GetByteOffsetForUsage(RND_VTXATTRIBUTEUSAGE_POSITION, 0, 0);
 	const unsigned int normalOffset = pVtxFormat->GetByteOffsetForUsage(RND_VTXATTRIBUTEUSAGE_NORMAL, 0, 0);
@@ -2340,8 +2340,7 @@ void TRndClothMesh::RenderToVertexBuffer(unsigned short streamIndex, const TRndV
 		pOutPos[2] = pPos->z;
 
 		unsigned int* pOutNormal = reinterpret_cast<unsigned int*>(pDst + normalOffset);
-		int aoInt = (*pOutNormal >> 24) & 0xFF;
-		float aoFloat = aoInt * (1.0f / 255.0f);
+		float aoFloat = ((*pOutNormal >> 24) & 0xFF) * (1.0f / 255.0f);
 		unsigned char aoByte = static_cast<unsigned char>(aoFloat * 255.0);
 		float packedNormal = static_cast<float>(((aoByte & 0xFF) << 24) | PackNormal(&m_pNormals[i]));
 		*pOutNormal = static_cast<unsigned int>(packedNormal);

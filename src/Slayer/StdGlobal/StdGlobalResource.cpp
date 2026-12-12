@@ -5555,7 +5555,7 @@ void TResourceManager::LogStreamGroups(TString LevelName) // FUNCTION: SHH 0x10f
 
 
 
-int AdjustTextureSizeForDownresing(int nSize, TSYTImageHeader& header) // STUB: SHH 0x10f11d20 // The height scale and pitch still occupy different stack slots from retail. // /Ob1 probe: frame already equal to retail (slot order or code differs)
+int AdjustTextureSizeForDownresing(int nSize, TSYTImageHeader& header) // STUB: SHH 0x10f11d20 // The height scale and pitch still occupy different stack slots from retail. // /Ob1 probe: frame already equal to retail (slot order or code differs) 8v: same shape as LoadFromArchive: retail keeps the pow result 4-aligned at ebp-0x3c below pitch (ebp-0x34), a temporary rather than a named double (ours 8-aligns a named double; 50 name pairs and the inline expression tried).
 {
 	bool bAutoDownRes = IStandard->base.pIF->pDynamicParams->AutoDownResTextures > 0;
 	bool bSkipMip = IStandard->base.pIF->pStaticParams->skipFirstTextureMIP < 4096;

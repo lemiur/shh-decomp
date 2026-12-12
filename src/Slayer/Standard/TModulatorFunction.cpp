@@ -23,7 +23,7 @@ TModulatorFunction::~TModulatorFunction() // FUNCTION: SHH 0x10cad2d0
 
 }
 
-void TModulatorFunction::GetValueList(int count, float* list) // STUB: SHH 0x10cad2e0 // The unrolled program and collision list copies still schedule differently.
+void TModulatorFunction::GetValueList(int count, float* list) // FUNCTION: SHH 0x10cad2e0
 {
 	switch (m_Function)
 	{
@@ -74,13 +74,13 @@ void TModulatorFunction::GetValueList(int count, float* list) // STUB: SHH 0x10c
 
 
 	case MF_ROOTSQ:
-		for (int i = 0; i < count; ++i) list[i] = sqrtf(list[i]);
+		for (int i = 0; i < count; ++i) list[i] = (sqrtf(list[i]));
 		break;
 
 
 
 	case MF_ROOTCUBE:
-		for (int i = 0; i < count; ++i) list[i] = sqrtf(sqrtf(list[i]));
+		for (int i = 0; i < count; ++i) list[i] = (sqrtf(sqrtf(list[i])));
 		break;
 
 
