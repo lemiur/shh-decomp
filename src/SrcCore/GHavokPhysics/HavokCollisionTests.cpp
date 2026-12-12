@@ -87,7 +87,7 @@ void physics::tests::ActivateSphereCaster(float radius, unsigned int testAgainst
 	sphereShape->setRadius(ToHavokUnits(radius));
 }
 
-void physics::tests::ActivateCapsuleCaster(const TVector& endPoint1, const TVector& endPoint2, float radius, unsigned int testAgainstClass) // STUB: SHH 0x10f7d570 // Matches once ToHavokVector(const TVector&) is inline (havokstandard.h:33-37); that breaks the TRigidBody constructor 0x10f9b410.
+void physics::tests::ActivateCapsuleCaster(const TVector& endPoint1, const TVector& endPoint2, float radius, unsigned int testAgainstClass) // FUNCTION: SHH 0x10f7d570
 {
 	Instance()->GetWorld()->SetWorldCollisionFilter(PHYSICS_CLASS_TEST, testAgainstClass);
 
@@ -548,7 +548,7 @@ bool physics::tests::SphereTrace(TArray<TWorldTraceOutput>& output, const TVecto
 
 
 
-bool physics::tests::SphereTrace(TWorldTraceOutput& output, IObject* testAgainst, const TVector& from, const TVector& to, float radius, unsigned int testAgainstClass, bool collideIfGhosted) // STUB: SHH 0x10f80760 // Matches once ToHavokVector(const TVector&) is inline (havokstandard.h:33-37); that breaks the TRigidBody constructor 0x10f9b410.
+bool physics::tests::SphereTrace(TWorldTraceOutput& output, IObject* testAgainst, const TVector& from, const TVector& to, float radius, unsigned int testAgainstClass, bool collideIfGhosted) // FUNCTION: SHH 0x10f80760
 {	TScopeTimer timer(__FILE__, __LINE__, "SphereTrace_Against");
 	if (!testAgainst->m_physicsRep)
 	{

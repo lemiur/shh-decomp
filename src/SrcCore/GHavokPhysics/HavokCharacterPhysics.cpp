@@ -824,7 +824,7 @@ void physics::TCharacterProxy::CreateHavokProxy() // FUNCTION: SHH 0x10f71470
 	info.m_userPlanes = 4;
 	info.m_shapePhantom = m_boundShapeManager.GetOrCreatePhantom();
 	info.m_maxSlope = 1.3962634f;
-	info.m_keepDistance = (float)(METERS_PER_INCH * 2.0);
+	info.m_keepDistance = (float)(INCH_TO_METER * 2.0);
 	info.m_up.setNeg4(TPhysicsManager::Instance()->GetWorld()->GetHavokWorld()->getGravity());
 	info.m_up.normalize3();
 	m_proxy = factory::InstantiateHavokClass<hkpCharacterProxy>(info);

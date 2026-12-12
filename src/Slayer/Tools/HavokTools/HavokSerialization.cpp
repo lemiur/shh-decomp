@@ -330,7 +330,7 @@ bool physics::exporter::ExportSceneSector(const TString& outputFilename, const T
 		TArray<float> vertexBuffer(collisionData.m_vertices);
 		for (int i = 0; i < vertexBuffer.Length(); ++i)
 		{
-			float fVal = (float)((double)vertexBuffer[i] * METERS_PER_INCH);
+			float fVal = (float)((double)vertexBuffer[i] * INCH_TO_METER);
 			vertexBuffer.At(i) = fVal;
 		}
 		Log(TString("Creating Mesh Shape"));

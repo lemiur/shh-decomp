@@ -240,7 +240,7 @@ physics::TRigidBody::TRigidBody(IObject* owner, const physics::TRigidBodyProps& 
 
 
 
-physics::TRigidBody::TRigidBody(IObject* owner, const physics::TRigidBodyProps& props, const hkpShape* shape) // FUNCTION: SHH 0x10f9b410
+physics::TRigidBody::TRigidBody(IObject* owner, const physics::TRigidBodyProps& props, const hkpShape* shape) // STUB: SHH 0x10f9b410 // Trade for the inline ToHavokVector (havokstandard.h:32-37): one more inline site after m_constraints starves TArrayManaged() in the TArray<TConstraint*>() trial, so the ctor expands; retail keeps it a call (ours one site or one TArrayManaged IL unit over).
 	: TCollisionRep(owner), m_keyframeTarget(true), m_keyframeDirty(false), m_linkedObject(0), m_meshRefIndex(0), m_props(props), m_identityTransform(false), m_ToSlayerTransform(true), m_InitialOffset(true), m_rigidBody(0), m_shape(shape)
 {
 	m_PreStepNode.SetEntityNodeData(this);

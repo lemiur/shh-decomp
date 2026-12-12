@@ -4,7 +4,7 @@
 #include "../../Slayer/Tools/HavokTools/HavokSystemApi.h"
 #include "StdMathMatrix.h"
 #include "StdMathVector.h"
-
+#include "../../Slayer/Tools/HavokTools/HavokStandard.h"
 struct TMatrix4;
 struct TVector;
 struct TRotation;
@@ -584,10 +584,8 @@ namespace physics
 {
 void SetAllocationMark(int mark);
 void ClearAllocationMark();
-inline TVector ToSlayerVector(const hkVector4& v); inline TMatrix4 ToSlayerTransform(const hkTransform& tm) { TMatrix4 out; const hkVector4& col0 = tm.getColumn(0); const hkVector4& col1 = tm.getColumn(1); const hkVector4& col2 = tm.getColumn(2); out.rx.Set(col0(0), col0(1), col0(2)); out.ry.Set(col1(0), col1(1), col1(2)); out.rz.Set(col2(0), col2(1), col2(2)); out.rl = ToSlayerVector(tm.getTranslation()); return out; }
+inline TMatrix4 ToSlayerTransform(const hkTransform& tm) { TMatrix4 out; const hkVector4& col0 = tm.getColumn(0); const hkVector4& col1 = tm.getColumn(1); const hkVector4& col2 = tm.getColumn(2); out.rx.Set(col0(0), col0(1), col0(2)); out.ry.Set(col1(0), col1(1), col1(2)); out.rz.Set(col2(0), col2(1), col2(2)); out.rl = ToSlayerVector(tm.getTranslation()); return out; }
 hkTransform ToHavokTransform(const TMatrix4& tm); hkRotation ToHavokRotation(const TMatrix4& tm);
-inline TVector CastVector(const hkVector4& v) { return TVector(v(0), v(1), v(2)); } inline TVector ToSlayerVector(const hkVector4& v) { static const float METER_TO_INCH = 39.37007874f; hkVector4 converted; converted = v; converted.mul4(METER_TO_INCH); return CastVector(converted); }
-hkVector4 ToHavokVector(const TVector& v);
 hkVector4 ToHavokVector(const TRotation& rot);
 }
 
