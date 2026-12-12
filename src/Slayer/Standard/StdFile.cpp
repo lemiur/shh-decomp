@@ -1142,10 +1142,10 @@ bool TArchiveReadFile::GetRequiresEndianSwap() const // FUNCTION: SHH 0x100aafc0
 
 
 
-void TArchiveWriteFile::SetRequiresEndianSwap(bool requiresSwap) // FUNCTION: SHH 0x100ab160
-{
-	m_requiresEndianSwap = requiresSwap;
-}
+
+
+
+
 
 bool TArchiveWriteFile::GetRequiresEndianSwap() const // FUNCTION: SHH 0x100ab170
 {

@@ -81,15 +81,15 @@ template <class T> inline void TXMLPropertyBinaryStreamReader::XML_ElementList(T
 		XML_SerializationDelegate(list[i], f);
 	}
 }
-template <class T> inline void TXMLPropertyBinaryStreamReader::XML_ElementList(TXMLPropertyFormatter& f, const char* name, T* array, int& arrayLength, int max)
+template <class T> inline void TXMLPropertyBinaryStreamReader::XML_ElementList(TXMLPropertyFormatter& f, const char* name, T* array, int& arrayLength, const int max)
 {
 	*m_archive << arrayLength;
 	arrayLength = MMin(arrayLength, max);
 	for (int i = 0; i < arrayLength; ++i)
+	{
 		XML_SerializationDelegate(array[i], f);
+	}
 }
-
-
 template <class T, class Factory> inline void TXMLPropertyBinaryStreamReader::XML_ElementInstanceList(TXMLPropertyFormatter& f, const Factory& controller, TArray<T*>& list, const int max)
 {
 	int num = 0;
@@ -185,19 +185,19 @@ template <class T> inline void TXMLPropertyBinaryStreamWriter::XML_ElementList(T
 	int num = list.Length();
 	*m_archive << num;
 	for (int i = 0; i < num; ++i)
+	{
 		XML_SerializationDelegate(list[i], f);
+	}
 }
-
-
-template <class T> inline void TXMLPropertyBinaryStreamWriter::XML_ElementList(TXMLPropertyFormatter& f, const char* name, T* array, int& arrayLength, int max)
+template <class T> inline void TXMLPropertyBinaryStreamWriter::XML_ElementList(TXMLPropertyFormatter& f, const char* name, T* array, int& arrayLength, const int max)
 {
 	int num = arrayLength;
 	*m_archive << num;
 	for (int i = 0; i < num; ++i)
+	{
 		XML_SerializationDelegate(array[i], f);
+	}
 }
-
-
 template <class T, class Factory> inline void TXMLPropertyBinaryStreamWriter::XML_ElementInstanceList(TXMLPropertyFormatter& f, const Factory& controller, TArray<T*>& list, const int max)
 {
 	int num = list.Length();

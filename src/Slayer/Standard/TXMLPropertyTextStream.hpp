@@ -143,27 +143,22 @@ template <class T> inline void TXMLPropertyTextStreamReader::XML_ElementList(TXM
 		while (count < nElements);
 	}
 }
-
-
-
-
-
-
-
 template <class T> inline void TXMLPropertyTextStreamReader::XML_ElementList(TXMLPropertyFormatter& f, const char* name, TArray<T>& list, const T& value, const int max)
 {
 	int nElements = 0;
 	const TXMLPropNodeLink* pFirstChildNode = FindChild(name, 0, 0);
+
 	if (pFirstChildNode)
 	{
 		const TXMLPropNodeLink* pNode = pFirstChildNode;
+
 		do
 		{
 			++nElements;
-			pNode = pNode->GetSibling(name);
 		}
-		while (pNode && nElements < max);
+		while ((pNode = pNode->GetSibling(name)) != 0 && nElements < max);
 	}
+
 	if (nElements)
 	{
 		const TXMLPropNodeLink* pNode = pFirstChildNode;
@@ -172,9 +167,14 @@ template <class T> inline void TXMLPropertyTextStreamReader::XML_ElementList(TXM
 		do
 		{
 			const TXMLPropNodeLink* pParent = m_pCurrent;
+
 			m_pCurrent = pNode;
+
+
 			list.Add(value);
 			XML_SerializationDelegate(list[list.Length() - 1], f);
+
+
 			m_pCurrent = pParent;
 			++count;
 			pNode = pNode->GetSibling(name);
@@ -182,26 +182,26 @@ template <class T> inline void TXMLPropertyTextStreamReader::XML_ElementList(TXM
 		while (count < nElements);
 	}
 }
-template <class T> inline void TXMLPropertyTextStreamReader::XML_ElementList(TXMLPropertyFormatter& f, const char* name, T* array, int& arrayLength, int max)
+template <class T> inline void TXMLPropertyTextStreamReader::XML_ElementList(TXMLPropertyFormatter& f, const char* name, T* array, int& arrayLength, const int max)
 {
 	const char* elementName = T::XML_GetName();
-	const TXMLPropNodeLink* pChild = FindChild(name, 0, 0);
-	if (pChild)
+	if (const TXMLPropNodeLink* pNode = FindChild(name, 0, 0))
 	{
 		arrayLength = 0;
 		do
 		{
 			const TXMLPropNodeLink* pParent = m_pCurrent;
-			m_pCurrent = pChild;
+			m_pCurrent = pNode;
+
+
 			XML_SerializationDelegate(array[arrayLength++], f);
+
+
 			m_pCurrent = pParent;
-			pChild = pChild->GetSibling(name);
-		} while (pChild && arrayLength < max);
+		}
+		while ((pNode = pNode->GetSibling(name)) != 0 && arrayLength < max);
 	}
 }
-
-
-
 template <class T, class Factory> inline void TXMLPropertyTextStreamReader::XML_ElementInstanceList(TXMLPropertyFormatter& f, const Factory& controller, TArray<T*>& list, const int max)
 {
 	int num = 0;
@@ -332,7 +332,7 @@ template <class T> inline void TXMLPropertyTextStreamWriter::XML_ElementList(TXM
 		m_pCurrent = pParent;
 	}
 }
-template <class T> inline void TXMLPropertyTextStreamWriter::XML_ElementList(TXMLPropertyFormatter& f, const char* name, T* array, int& arrayLength, int max)
+template <class T> inline void TXMLPropertyTextStreamWriter::XML_ElementList(TXMLPropertyFormatter& f, const char* name, T* array, int& arrayLength, const int max)
 {
 	const char* elementName = T::XML_GetName();
 	for (int i = 0; i < arrayLength && i < max; ++i)
