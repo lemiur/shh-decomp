@@ -228,7 +228,7 @@ void Matrix3InverseAffineScale(TMatrix3* pDst, const TMatrix3* pSrc) // FUNCTION
 }
 
 
-void Matrix4InverseAffineScale(TMatrix4* pDst, const TMatrix4* pSrc) // STUB: SHH 0x10081600 // 935/935. X360 d +350/+3A0 shows direct component scales. Reversing the column product or operator*= operands retains +20A. Check the transpose feeding ry.
+void Matrix4InverseAffineScale(TMatrix4* pDst, const TMatrix4* pSrc) // STUB: SHH 0x10081600 // 935/935. TVector(float,float,float) { Set(_x,_y,_z); } in StdMathVector.h closes this 100% (+0x10087300, 0x10c90000, 0x10c8f120, 0x1008ce20; 0 /Od losses, LookAt fixed via X360 up = dir % right), blocked only by Geom_PolyArea 0x10c92540/0x10c92770 in StdMathGeom.cpp.
 {
 	TVector r1(pSrc->rx.x, pSrc->ry.x, pSrc->rz.x);
 	TVector r2(pSrc->rx.y, pSrc->ry.y, pSrc->rz.y);
@@ -289,7 +289,7 @@ bool Matrix4Interpolate(TMatrix4& dst, const TMatrix4& from, const TMatrix4& to,
 
 
 
-bool Matrix4InterpolateScaled(TMatrix4& dst, const TMatrix4& _from, const TMatrix4& _to, float t) // STUB: SHH 0x10081e80 // 2638/2638. Grouped products in TVector::operator*= move the first difference to +8EB (99.4%) but change 0x10081600. Trace rz.y across the last row scale.
+bool Matrix4InterpolateScaled(TMatrix4& dst, const TMatrix4& _from, const TMatrix4& _to, float t) // FUNCTION: SHH 0x10081e80
 {
 	TMatrix4 to(_to);
 	TMatrix4 from(_from);

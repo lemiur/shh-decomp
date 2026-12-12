@@ -173,7 +173,7 @@ void TQuat::MakeMatrix(TMatrix4& mat) const // FUNCTION: SHH 0x10085e30
 
 
 
-void TQuat::MakeAxisAngle(TAxisAngle& axisAng) const // STUB: SHH 0x10087300 // 261/261. Axis construction, angle order and reversing all Normalize products leave +79/+93. Check the copy into SetAxis across MACos.
+void TQuat::MakeAxisAngle(TAxisAngle& axisAng) const // STUB: SHH 0x10087300 // 261/261. TVector(float,float,float) { Set(_x,_y,_z); } in StdMathVector.h closes this 100% (with 0x10081600, 0x10c90000, 0x10c8f120, 0x1008ce20), blocked only by Geom_PolyArea 0x10c92540/0x10c92770 in StdMathGeom.cpp.
 {
 	TVector axis(x, y, z);
 	axis.Normalize();
@@ -1219,7 +1219,7 @@ TQuat MQuatFromAxisAng(const TAxisAngle& aa) // FUNCTION: SHH 0x10086700
 
 
 
-TAxisAngle MAxisAngFromQuat(const TQuat& q) // STUB: SHH 0x100896d0 // 547/547. Reversing the first or second clamp gives 557 or 562. The reciprocal and scale operand order retain +107. Trace the unit-length exit into the w clamp.
+TAxisAngle MAxisAngFromQuat(const TQuat& q) // STUB: SHH 0x100896d0 // 547/547. Only +107/+111 in inlined TQuat::Normalize (w *= c: mulsd xmm1,xmm0; cvtsd2ss vs xmm0,xmm1; cvtpd2ps). Invariant under trimmed unit, header decls, TAxisAngle/TQuat copy ctors, TQuat::Normalize locals/branches/parens, and X360 SetAxis/SetAngle order.
 {
 	TQuat qn(q);
 	TAxisAngle axisAngle;
