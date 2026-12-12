@@ -298,7 +298,7 @@ void TAIActionStalkEnemy::DebugText(TArray<TString>& debugText, TAI* pAI) const 
 		TVector vTargetLook = TGO::GetEyeDirection(pEnemy);
 		TVector vTargetToUs = TVector(vMyPos.x - vDest.x, vMyPos.y - vDest.y, vMyPos.z - vDest.z).Normal();
 		float fCosA = vTargetLook ^ vTargetToUs;
-		float fAngle = (float)(acos(MathMin(MathMax(fCosA, -1.0), 1.0)) * 57.29578f);
+		float fAngle = (float)(acos(MMin(MMax(fCosA, -1.0), 1.0)) * 57.29578f);
 
 		float sign = vTargetLook.x * vTargetToUs.z - vTargetLook.z * vTargetToUs.x;
 		if (fAngle != 0.0 && sign < 0.0)
