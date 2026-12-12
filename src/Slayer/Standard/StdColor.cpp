@@ -66,7 +66,7 @@ static inline __m64 PackColorChannels(const TRGBA& src, __m128 scale, __m128 zer
 	return _mm_packs_pi32(low, high);
 }
 
-void cvtColorSource(TColor* dstColors, TRGBA* srcColors, int ColorCount) // STUB: SHH 0x10c94a30 // Scalar tail and packed SSE/MMX conversion loop compile differently.
+void cvtColorSource(TColor* dstColors, TRGBA* srcColors, int ColorCount) // STUB: SHH 0x10c94a30 // Loading both packed limits and indexing backwards gives 261/241. Verify original asm for fixed xmm6/xmm7 and negative byte counter ecx.
 {
 	if (!ColorCount)
 	{

@@ -116,13 +116,14 @@ inline void TQuadTree::ClearNode() // FUNCTION: SHH 0x10093e10
 	}
 }
 
-inline int TQuadTree::CreateNode(int level, int max_level) // STUB: SHH 0x10093e90 // Child construction and bounding-box initialization emit different instructions.
+inline int TQuadTree::CreateNode(int level, int max_level) // FUNCTION: SHH 0x10093e90
 {
 	TBoundBox boxes[4];
+	int count = 0;
 	m_Box.SplitQuad(boxes);
 	if (level == 0)
 		m_Type = ROOT_NODE;
-	else if (level == max_level)
+	else if (level == max_level - 1)
 	{
 		m_Type = LEAF_NODE;
 		return 1;
@@ -130,7 +131,6 @@ inline int TQuadTree::CreateNode(int level, int max_level) // STUB: SHH 0x10093e
 	else
 		m_Type = BRANCH_NODE;
 
-	int count = 0;
 	for (unsigned int i = 0; i < sizeof(m_Nodes) / sizeof(*m_Nodes); ++i)
 	{
 		m_Nodes[i] = new TQuadTree;
@@ -183,8 +183,9 @@ inline void TQuadTree::CalculateNodesPolys(TQuadTree* node) // FUNCTION: SHH 0x1
 	}
 }
 
-inline void TQuadTree::RecalculateNodesBBox(TQuadTree* node) // STUB: SHH 0x100941c0 // The per-branch sphere conversion and aggregate stores differ.
+inline void TQuadTree::RecalculateNodesBBox(TQuadTree* node) // FUNCTION: SHH 0x100941c0
 {
+	unsigned int count = 0;
 	TBoundBox boxes[4];
 	if (node->m_Type == LEAF_NODE)
 	{
@@ -193,20 +194,19 @@ inline void TQuadTree::RecalculateNodesBBox(TQuadTree* node) // STUB: SHH 0x1009
 	}
 	else
 	{
-		unsigned int count = 0;
 		for (unsigned int i = 0; i < sizeof(node->m_Nodes) / sizeof(*node->m_Nodes); ++i)
 		{
-			TQuadTree* child = node->m_Nodes[i];
-			if (child)
+			if (node->m_Nodes[i])
 			{
-				RecalculateNodesBBox(child);
-				boxes[count++] = child->m_Box;
+				RecalculateNodesBBox(node->m_Nodes[i]);
+				boxes[count++] = node->m_Nodes[i]->m_Box;
 			}
 		}
 		node->m_Box.FromBoxes(boxes, count);
 		node->m_Box.ToSphere(node->m_Sphere);
 	}
 }
+
 
 void getPolyCenter(TVectorP* pos, unsigned int nside, TVector& center);
 
