@@ -29,7 +29,7 @@ static int L_CompareString(const TString* p1, const TString* p2) // FUNCTION: SH
 
 
 
-bool TResourcePack::Create(const TString& outputFile, TArray<TString>& dInputFile) // STUB: SHH 0x10c9f690 // Sort(callback) and Abort restore the control flow and registers. Only ASSERT lines 68/91 differ at +1b9/+35b. Restore PC and X360 r 65/86 when permitted.
+bool TResourcePack::Create(const TString& outputFile, TArray<TString>& dInputFile) // STUB: SHH 0x10c9f690 // Only +0x1b9/+0x35b differ (68/91 vs 65/86). PC and X360 r agree on 65/86. Restore those assert lines when allowed.
 {
 	TIndexHeader header;
 	const int BOUNDARY_ALIGNMENT = 2048;

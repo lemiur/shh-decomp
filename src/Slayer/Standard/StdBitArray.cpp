@@ -1,7 +1,7 @@
 // flags: /O2 /Ob2
 #include "StdBitArray.h"
 #include "StdAssert.h"
-unsigned int GetBits(const unsigned char* pBits, int bitOffs, int bitLength) // STUB: SHH 0x10c9b300 // Clearing bitLength as in SetBits gives the last 94 bytes, including the OR into esi. VC8 hoists 1 before the split (174/189). Check why retail builds each byte mask separately and spills cl at +2f.
+unsigned int GetBits(const unsigned char* pBits, int bitOffs, int bitLength) // FUNCTION: SHH 0x10c9b300
 {
 
 	unsigned int value = 0;
@@ -15,7 +15,7 @@ unsigned int GetBits(const unsigned char* pBits, int bitOffs, int bitLength) // 
 		if (bitOffs + bitLength < 8)
 		{
 
-			unsigned char data = *pBits;
+			unsigned char data = *pBits++;
 
 			unsigned char shift = 8 - bitOffs - bitLength;
 
@@ -92,7 +92,7 @@ void PrintBits(const unsigned char* pBits, int numBits, TString& str) // FUNCTIO
 
 
 
-void SetBits(unsigned char* pBits, int bitOffs, int bitLength, unsigned int value) // STUB: SHH 0x10c9b540 // 311/311. Only the line immediate at +11c differs. If permitted, remove three blank lines before the final ASSERT to restore PC/X360 r 170 instead of 173.
+void SetBits(unsigned char* pBits, int bitOffs, int bitLength, unsigned int value) // STUB: SHH 0x10c9b540 // Only +0x11c differs (173 vs 170). PC and X360 r agree on 170. Restore the ASSERT there when line edits are allowed.
 {
 	unsigned char* pBitsOrig = pBits;
 	int bitOffsOrig = bitOffs;

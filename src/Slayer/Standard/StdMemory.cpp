@@ -1773,7 +1773,7 @@ void Mem_Free(void* pData) // FUNCTION: SHH 0x100fd390
 		free(pAllocation);
 }
 
-void* __Mem_Allocate(unsigned int size, unsigned int alignment, const char* pFileSource, int lineSource) // STUB: SHH 0x100ff3b0 // 900/900. Rebuilding the tracker size and changing node initialization still add size before g_DefaultAlignment at +29f/+2bc/+2e8. A local overhead gives 906. Check the PC tracking expression in related builds.
+void* __Mem_Allocate(unsigned int size, unsigned int alignment, const char* pFileSource, int lineSource) // FUNCTION: SHH 0x100ff3b0
 {
 	if (size == 0)
 		return 0;
@@ -1787,8 +1787,8 @@ void* __Mem_Allocate(unsigned int size, unsigned int alignment, const char* pFil
 	}
 
 	unsigned int allocSize = size + alignment + sizeof(TMemCategoryNode) - 1;
-	void* pAllocation = malloc(allocSize);
-	if (!pAllocation)
+	void* pAllocatedMem = malloc(allocSize);
+	if (!pAllocatedMem)
 	{
 		if (bIgnoreOutOfMemory)
 			return 0;
@@ -1814,11 +1814,11 @@ void* __Mem_Allocate(unsigned int size, unsigned int alignment, const char* pFil
 		IStandard->base.pAbort(buffer);
 	}
 
-	unsigned int alignedAddress = (reinterpret_cast<unsigned int>(pAllocation) +
-		sizeof(TMemCategoryNode) + alignment - 1) & ~(alignment - 1);
-	void* pData = reinterpret_cast<void*>(alignedAddress);
-	TMemCategoryNode* pNode = static_cast<TMemCategoryNode*>(pData) - 1;
-	pNode->misaligned = reinterpret_cast<char*>(pNode) - static_cast<char*>(pAllocation);
+	unsigned char* pAlignedPtr = reinterpret_cast<unsigned char*>(
+		(reinterpret_cast<unsigned int>(pAllocatedMem) + sizeof(TMemCategoryNode) + alignment - 1)
+		& ~(alignment - 1));
+	TMemCategoryNode* pNode = reinterpret_cast<TMemCategoryNode*>(pAlignedPtr) - 1;
+	pNode->misaligned = reinterpret_cast<char*>(pNode) - static_cast<char*>(pAllocatedMem);
 	pNode->padding = alignment - 1;
 	pNode->size = size;
 
@@ -1842,7 +1842,7 @@ void* __Mem_Allocate(unsigned int size, unsigned int alignment, const char* pFil
 	else
 		Mem_DebugInit();
 	pMemList = pNode;
-	g_MemHeapTracker.AddAllocation(reinterpret_cast<unsigned int>(pAllocation), allocSize);
+	g_MemHeapTracker.AddAllocation(reinterpret_cast<unsigned int>(pAllocatedMem), allocSize);
 
 	if (!g_bAllocatingLevelHeap)
 	{
@@ -1870,5 +1870,5 @@ void* __Mem_Allocate(unsigned int size, unsigned int alignment, const char* pFil
 		++*IStandard->base.m_memAllocs;
 		++*IStandard->base.m_memAllocForTimers;
 	}
-	return pData;
+	return pAlignedPtr;
 }
