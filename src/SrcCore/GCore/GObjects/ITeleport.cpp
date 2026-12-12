@@ -35,7 +35,7 @@ ITeleportTarget::ITeleportTarget() // FUNCTION: SHH 0x10380c20
 ITeleportTarget::~ITeleportTarget() // FUNCTION: SHH 0x10380d00
 {
 }
-bool ITeleportTarget::Init() // FUNCTION: SHH 0x10380d20 // MATCH-PENDING: R17, vRight is not among the X360 PDB locals of Init; it reproduces retail's copy from the result temporary
+bool ITeleportTarget::Init() // FUNCTION: SHH 0x10380d20
 {
 	TMatrix4 m(Mtx_GetWorld());
 	m.ry.Set(0.0f, 1.0f, 0.0f);
@@ -43,7 +43,7 @@ bool ITeleportTarget::Init() // FUNCTION: SHH 0x10380d20 // MATCH-PENDING: R17, 
 	if (m.rz.Normalize() == 0.0f)
 		m.rz.Set(0.0f, 0.0f, 1.0f);
 
-	TVector vRight = m.ry % m.rz; m.rx = vRight;
+	m.rx = Cross(m.ry, m.rz);
 
 	Mtx_SetWorld(m, true);
 	if (m_pCharacter && !rtti_cast<ICharacter>(m_pCharacter) && !rtti_cast<IPointSpawnPlayer>(m_pCharacter))
