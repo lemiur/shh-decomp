@@ -494,7 +494,7 @@ bool TGMMesh::Unload() // FUNCTION: SHH 0x10c07c90
 	return true;
 }
 
-void TGMMesh::Update_Base(const TMatrix4& modelToWorld, float elapsed, float scale, const TVector& vRndBoundOffset) // STUB: SHH 0x10c07f90 // GetBoneMatrices stays a call (759/827) with explicit null checks, matrix copy initialization and 1-6 empty-line probes. Check TResource::operator-> cost before the two GetBoneData calls.
+void TGMMesh::Update_Base(const TMatrix4& modelToWorld, float elapsed, float scale, const TVector& vRndBoundOffset) // STUB: SHH 0x10c07f90 // Forcing GetBoneMatrices inline gives 827/827 but loses 0x10befa00. One At drops an attachment spill (810/827). Check the InsertScale trial before SetWorldTransform.
 {
 	if (!m_pModel.IsResourceValid())
 		return;

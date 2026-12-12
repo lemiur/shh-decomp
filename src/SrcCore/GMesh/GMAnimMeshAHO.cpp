@@ -77,7 +77,7 @@ void TGMAnimMeshAHO::ComputeAccumulatedMatrixDelta(TQuat& dstRot, TVector& dstTr
 
 
 
-void TGMAnimMeshAHO::CalcDelta(TVector& dstTrans, TQuat& dstRot, const TMatrix4& charMtx, const float dt, float animTranslationOnlyScalingFactor) // STUB: SHH 0x10bfc210 // Product constructor calls are reversed. Later GetTranslation makes both calls even with 1-8 empty-line probes. Trace the two operator* expansions around Matrix4Mul.
+void TGMAnimMeshAHO::CalcDelta(TVector& dstTrans, TQuat& dstRot, const TMatrix4& charMtx, const float dt, float animTranslationOnlyScalingFactor) // FUNCTION: SHH 0x10bfc210
 {
 	TMatrix4 curAnimDeltaTM;
 

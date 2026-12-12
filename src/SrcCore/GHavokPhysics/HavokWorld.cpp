@@ -439,30 +439,30 @@ bool physics::debug::DrawWorldCollision() // FUNCTION: SHH 0x10fa23e0
 
 static const float INCH_TO_METER = 0.0254f;
 
-physics::TWorld::TWorld() // STUB: SHH 0x10fa2440 // Both TArray constructors stay calls. Explicit w still folds the double load, assigning hkVector4 gives frame 0x160/0x140. Check argument temporary order in the bounds conversion at 0x10fa2608.
+physics::TWorld::TWorld() // STUB: SHH 0x10fa2440 // Both default array constructors stay calls. Factory inlining and double casts leave 1396/1560. Trace the six separate movsd loads in the bounds conversion at 0x10fa2608.
 	: m_initializedDebugData(false), m_bsp(0), m_pMultithreadingUtil(0), m_pCollisionCallbackUtil(0), m_pSpuUtil(0), m_pWorldFilter(0), m_collisionListener(0)
 {
 	Mem_PushCategory("Havok_System", MEMORYGROUP_PROGRAMMING);
 	SetAllocationMark(7);
-	ILevelProperties* props = ILevelProperties::GetGlobalInstance();
+	ILevelProperties* levelProperties = ILevelProperties::GetGlobalInstance();
 
 	{
-		hkpWorldCinfo cinfo;
-		cinfo.m_gravity.set(0.0f, -9.8f, 0.0f);
-		cinfo.m_broadPhaseWorldAabb.m_min.set(
+		hkpWorldCinfo info;
+		info.m_gravity.set(0.0f, -9.8f, 0.0f);
+		info.m_broadPhaseWorldAabb.m_min.set(
 			static_cast<float>(-20100.0 * INCH_TO_METER),
 			static_cast<float>(-6100.0 * INCH_TO_METER),
 			static_cast<float>(-20100.0 * INCH_TO_METER));
-		cinfo.m_broadPhaseWorldAabb.m_max.set(
+		info.m_broadPhaseWorldAabb.m_max.set(
 			static_cast<float>(20100.0 * INCH_TO_METER),
 			static_cast<float>(6100.0 * INCH_TO_METER),
 			static_cast<float>(20100.0 * INCH_TO_METER));
-		cinfo.setupSolverInfo(hkpWorldCinfo::SOLVER_TYPE_4ITERS_MEDIUM);
-		cinfo.m_simulationType = hkpWorldCinfo::SIMULATION_TYPE_CONTINUOUS;
-		cinfo.m_collisionTolerance = 0.1f;
-		cinfo.m_broadPhaseBorderBehaviour = hkpWorldCinfo::BROADPHASE_BORDER_FIX_ENTITY;
+		info.setupSolverInfo(hkpWorldCinfo::SOLVER_TYPE_4ITERS_MEDIUM);
+		info.m_simulationType = hkpWorldCinfo::SIMULATION_TYPE_CONTINUOUS;
+		info.m_collisionTolerance = 0.1f;
+		info.m_broadPhaseBorderBehaviour = hkpWorldCinfo::BROADPHASE_BORDER_FIX_ENTITY;
 
-		m_world = factory::InstantiateHavokClass<hkpWorld>(cinfo);
+		m_world = factory::InstantiateHavokClass<hkpWorld>(info);
 		m_world->setBroadPhaseBorder(new TBroadPhaseBorder(m_world, hkpWorldCinfo::BROADPHASE_BORDER_FIX_ENTITY));
 	}
 

@@ -74,7 +74,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoder::CreatePlugs() // FUNCTION: SHH 0x1
 
 
 
-StdAudio::SA_ERROR StdAudio::StdAudioDecoder::CreatePatches() // STUB: SHH 0x10c31ec0 // Frame 0x94/0x78. X360 Reset loop with t, braces, > 0 and either zero initializer keeps the Float ctor's extra 28 bytes. Trace the base ctor's buffer calls before Reset.
+StdAudio::SA_ERROR StdAudio::StdAudioDecoder::CreatePatches() // FUNCTION: SHH 0x10c31ec0
 {
 	StdAudioPlug* ppInput = GetInputPlug();
 	if (ppInput == 0)
