@@ -319,7 +319,7 @@ bool Matrix4InterpolateScaled(TMatrix4& dst, const TMatrix4& _from, const TMatri
 
 
 
-void Matrix4LookAt(TMatrix4& mOut, const TVector& vEyeLoc, const TVector& vAtLoc, const TVector& vUp) // STUB: SHH 0x10082b70 // Retail keeps a fourth 16-byte temporary (frame 0x40 vs 0x30) and merges the rl store of both paths.
+void Matrix4LookAt(TMatrix4& mOut, const TVector& vEyeLoc, const TVector& vAtLoc, const TVector& vUp) // STUB: SHH 0x10082b70 // Retail keeps a fourth 16-byte temporary (frame 0x40 vs 0x30) and merges the rl store of both paths. X360 _d (314-339) has this body: dir/right/up assigned from operator temps, Identity plus the rl copy and return, four row copies at 339; the four row assignments in place of Set compile the same.
 {
 	TVector dir, right, up;
 	dir = vAtLoc - vEyeLoc;
