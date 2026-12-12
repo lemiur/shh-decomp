@@ -237,7 +237,7 @@ void TRnd2DPrim::GetSafeRect(TRectangle& safeRect, bool isText) // FUNCTION: SHH
 
 
 
-void TRnd2DPrim::Line(const TVector2& p0, const TVector2& p1, float Width, TColor color, float depth, bool ignoreDepthRead, int renderList, eRndCoordSystem CoordSys) // STUB: SHH 0x10fd3f40 // every instruction agrees; frame 0xa8 against 0xb4: since TRndImm::Begin took its retail form (bool bRet), its declined closure reserves 12 bytes less here (retail reserves Begin's whole 0x34 frame)
+void TRnd2DPrim::Line(const TVector2& p0, const TVector2& p1, float Width, TColor color, float depth, bool ignoreDepthRead, int renderList, eRndCoordSystem CoordSys) // STUB: SHH 0x10fd3f40 // every instruction agrees; frame 0xa8 against 0xb4: since TRndImm::Begin took its retail form (bool bRet), its declined closure reserves 12 bytes less here (retail reserves Begin's whole 0x34 frame) // /Ob1 probe: frame 0xa8 vs retail 0xb4; retail frame with 64 more caller statements first in the body (+64 caller IL)
 {
 	unsigned int nMaterialType = 6;
 	if (ignoreDepthRead || s_bIgnoreZBuffer)

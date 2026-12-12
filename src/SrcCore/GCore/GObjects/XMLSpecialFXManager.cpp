@@ -49,7 +49,7 @@ TXMLSpecialFXManager::TXMLSpecialFXManager() // FUNCTION: SHH 0x108181a0
 }
 
 
-TXMLSpecialFXManager::~TXMLSpecialFXManager() // STUB: SHH 0x10818260
+TXMLSpecialFXManager::~TXMLSpecialFXManager() // STUB: SHH 0x10818260 // /Ob1 probe: frame 0x88 vs retail 0x48; retail frame with one more inline site after the last one (one more later site)
 {	TPersistentDataPrim::DebugLog("TPersistentData deinit", __FILE__, __LINE__); TPersistentData<TXMLStateManager>::Deinit();
 }
 

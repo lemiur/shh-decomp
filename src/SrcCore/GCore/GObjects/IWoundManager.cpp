@@ -2382,7 +2382,7 @@ void IWoundManager::TKillGroupInstance::Tick(float elapsed) // FUNCTION: SHH 0x1
 
 
 
-void IWoundManager::TKillGroupInstance::KillGroup() // STUB: SHH 0x102cbfb0
+void IWoundManager::TKillGroupInstance::KillGroup() // STUB: SHH 0x102cbfb0 // /Ob1 probe: frame 0x4e0 vs retail 0x4dc; retail frame with a 16-store inline call first in the body (+16 IL charged before the first site) or one more inline site after the last one (one more later site)
 {
 	ICharacter* pChar = rtti_cast<ICharacter>(TGO::GetObject(m_charID));
 	if (!pChar)

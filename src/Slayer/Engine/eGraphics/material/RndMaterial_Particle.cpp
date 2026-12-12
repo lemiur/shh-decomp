@@ -398,7 +398,7 @@ void TRndMaterial_Particle::LoadFromArchive(TArchive& archive, bool ignoreTextur
 
 
 
-void TRndMaterial_Particle::Enable() // STUB: SHH 0x110c3830 // The instructions agree, but the SetDepthTexture inline leaves eight extra frame bytes.
+void TRndMaterial_Particle::Enable() // STUB: SHH 0x110c3830 // The instructions agree, but the SetDepthTexture inline leaves eight extra frame bytes. // /Ob1 probe: frame 0x34 vs retail 0x28; retail frame with a 32-store inline call first in the body (+32 IL charged before the first site) or one more inline site after the last one (one more later site)
 {
 
 	s_bAffectedBySunlight = false;

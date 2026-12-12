@@ -599,7 +599,7 @@ bool IInvestigationFocusState_Place::PlaceItem(IInstancePtr<IWeapon> pItem) // F
 	return bPlaced;
 }
 
-bool IInvestigationFocusState_Place::PlaceItemImmediate(IInstancePtr<IWeapon> pItem) // STUB: SHH 0x10e6ce90 // The by-value ExpectedItem path starts eight bytes deeper in the frame.
+bool IInvestigationFocusState_Place::PlaceItemImmediate(IInstancePtr<IWeapon> pItem) // STUB: SHH 0x10e6ce90 // The by-value ExpectedItem path starts eight bytes deeper in the frame. // /Ob1 probe: frame 0xe8 vs retail 0xe0; no single budget step gives it (first-site charge 1-64: e8,e8,e8,e8,e8,e8,e8; caller IL 1-64: e8,e8,e8,e8,e8,e8,e8; extra later site: e8,e8,e8,e8,e8,e8,e8)
 {
 	IPickup* pPickup = rtti_cast<IPickup>(pItem.GetPtr());
 	bool bExpected = ExpectedItem(pItem);

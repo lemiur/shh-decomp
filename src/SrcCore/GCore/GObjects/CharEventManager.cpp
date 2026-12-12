@@ -268,7 +268,7 @@ struct TFreeFXHandle
 	}
 };
 
-TCharEventManager::~TCharEventManager() // STUB: SHH 0x10715c90 // code-exact with *dpHandles[iHandle] (X360 _d names); frame 0xbc vs retail 0xb4: the At nested in operator[] reserves its locals here, retail does not try it (/Ob1 share); .At(iHandle) gives retail's frame but drops operator[]'s copy
+TCharEventManager::~TCharEventManager() // STUB: SHH 0x10715c90 // code-exact with *dpHandles[iHandle] (X360 _d names); frame 0xbc vs retail 0xb4: the At nested in operator[] reserves its locals here, retail does not try it (/Ob1 share); .At(iHandle) gives retail's frame but drops operator[]'s copy // /Ob1 probe: frame 0xbc vs retail 0xb4; retail frame with a 8-store inline call first in the body (+8 IL charged before the first site) or one more inline site after the last one (one more later site)
 {
 	TArray<TFXHandle**> dpHandles;
 	dpHandles.Reserve(m_fxTable.m_table.TableSize());

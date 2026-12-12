@@ -92,7 +92,7 @@ unsigned int TAIMovementControllerAvoidCharacters::Evaluate(bool bControllersByp
 
 
 
-unsigned int TAIMovementControllerAvoidCharacters::TestForCharacterAvoidance(bool bControllersBypassed) // STUB: SHH 0x1069bad0 // all code equal but line 307: retail expands that Normal(), ours calls it (/Ob1 decision; Normal as TVector v(*this) and a non-inline TPlane::ProjectVector change nothing)
+unsigned int TAIMovementControllerAvoidCharacters::TestForCharacterAvoidance(bool bControllersBypassed) // STUB: SHH 0x1069bad0 // all code equal but line 307: retail expands that Normal(), ours calls it (/Ob1 decision; Normal as TVector v(*this) and a non-inline TPlane::ProjectVector change nothing) // /Ob1 probe: frame already equal to retail (slot order or code differs)
 {
 	ICharacter* pCharacter = NULL;
 

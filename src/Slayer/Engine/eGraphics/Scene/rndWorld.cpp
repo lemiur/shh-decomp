@@ -17,7 +17,7 @@
 TResource<TRndWorld> TRndWorld::s_world; // GLOBAL: SHH 0x11e0da90
 
 
-TRndWorld::TRndWorld() // STUB: SHH 0x110ff750 // frame 40 vs 44 once StdDynArray.hpp is visible: the TArray<TString> member ctor becomes a declined site
+TRndWorld::TRndWorld() // STUB: SHH 0x110ff750 // frame 40 vs 44 once StdDynArray.hpp is visible: the TArray<TString> member ctor becomes a declined site // /Ob1 probe: frame 0x28 vs retail 0x2c; no single budget step gives it (first-site charge 1-64: 28,28,28,28,28,28,28; caller IL 1-64: 28,28,28,28,28,28,28; extra later site: 28,28,28,28,28,28,28)
 {
 	m_nSectors = 0;
 	m_sectors = 0;

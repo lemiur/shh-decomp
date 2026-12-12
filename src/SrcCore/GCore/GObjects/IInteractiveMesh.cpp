@@ -2523,7 +2523,7 @@ void TInteractiveMeshAnimation::PreCache(IInteractiveMesh* pInteractiveMesh, boo
 	}
 }
 
-bool TInteractiveMeshAnimation::Init(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // STUB: SHH 0x10390f60
+bool TInteractiveMeshAnimation::Init(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // STUB: SHH 0x10390f60 // /Ob1 probe: frame 0x64 vs retail 0x60; retail frame with a 64-store inline call first in the body (+64 IL charged before the first site)
 { if (m_bInited) return true;
 	m_bInited = true;
 	bool bRet = true;
@@ -3695,7 +3695,7 @@ void AddBinds(TInteractiveMeshScriptBindsXML& BindXML, TIDString& idsSequence, T
 
 
 
-void TInteractiveMeshManager::GenerateScriptBindInfoFile() // STUB: SHH 0x10396110 (we expand TArray<TString>() at dBindNames sites 2-11, retail calls all 11; frame 0x694 vs 0x6d4)
+void TInteractiveMeshManager::GenerateScriptBindInfoFile() // STUB: SHH 0x10396110 (we expand TArray<TString>() at dBindNames sites 2-11, retail calls all 11; frame 0x694 vs 0x6d4) // /Ob1 probe: frame 0x694 vs retail 0x6d4; no single budget step gives it (first-site charge 1-64: 694,694,694,694,694,66c,5d8; caller IL 1-64: 694,6a0,6a0,6bc,6bc,6cc,6f4; extra later site: 694,694,694,694,694,678,694)
 {
 
 

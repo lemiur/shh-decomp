@@ -434,7 +434,7 @@ bool scripting::TScriptCharacter::LoadAnimations() // FUNCTION: SHH 0x11199970
 }
 
 
-void scripting::TScriptCharacter::FindDefaultSequence() // STUB: SHH 0x1119a5c0 // all equal; ours reserves the declined At's 4 bytes ahead of both loops' temps, retail only ahead of the second loop's (At or [] at either site changes nothing)
+void scripting::TScriptCharacter::FindDefaultSequence() // STUB: SHH 0x1119a5c0 // all equal; ours reserves the declined At's 4 bytes ahead of both loops' temps, retail only ahead of the second loop's (At or [] at either site changes nothing) // /Ob1 probe: frame 0x4c vs retail 0x48; no single budget step gives it (first-site charge 1-64: 4c,4c,4c,4c,4c,4c,4c; caller IL 1-64: 4c,4c,4c,4c,4c,4c,4c; extra later site: 4c,4c,4c,4c,4c,4c,4c)
 {
 	m_defaultSequence = FindSequence("idle");
 	if (!m_defaultSequence)

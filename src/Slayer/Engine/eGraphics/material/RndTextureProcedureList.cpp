@@ -121,7 +121,7 @@ inline TRndTextureProcedure* TRndTextureProcedureConstructor::operator()(TXMLPro
 
 
 
-void TRndTextureProcedureList::PopulateFromXML(const char* filename) // STUB: SHH 0x1106ed80 // 652/652 bytes; frame is 0x100 vs 0xfc (inline IResource temp).
+void TRndTextureProcedureList::PopulateFromXML(const char* filename) // STUB: SHH 0x1106ed80 // 652/652 bytes; frame is 0x100 vs 0xfc (inline IResource temp). // /Ob1 probe: frame 0x100 vs retail 0xfc; retail frame with a 32-store inline call first in the body (+32 IL charged before the first site) or one more inline site after the last one (one more later site)
 {
 	TXMLTextReaderParams params;
 	TResource<TTextReader> textReader;
