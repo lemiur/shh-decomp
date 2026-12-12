@@ -809,7 +809,7 @@ void ICharacter::Mtx_SnapInterpolation() // FUNCTION: SHH 0x1057c550
 
 
 
-void ICharacter::MarkUnloadedStreamingModel() // STUB: SHH 0x1057c5a0 // X360 line 818 and PC need a reference spill and 16-byte copy. A named reference gives 792 vs 775 bytes, GetTranslation() 761. Audit the five xyz SetTranslation callers for rl.Set before changing the shared helper.
+void ICharacter::MarkUnloadedStreamingModel() // STUB: SHH 0x1057c5a0 // X360 818 and PC require a 16-byte copy via SetTranslation. rl.Set preserves the xyz callers at 0x10577240 and 0x10383ea0. Check 0x103295d0, 0x1034bd00 and 0x10d298c0 before changing the shared setter.
 {
 	TMatrix4 CylMat;
 	// Original quirk (R36): CharTop and CharBottom are computed and never used.

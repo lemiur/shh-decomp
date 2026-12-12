@@ -20,7 +20,7 @@ struct TWeatherFXTextures : public TXMLSpecialFX /* +0x0 */ {
 		ToAllTextures(Unlock);
 	}
 	template <class T> void CommonSerialize(T& f);
-	void FormatFilenameForPlatform(TString& name);
+	void FormatFilenameForPlatform(TString& name) { name.Path_StripExt(); }
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 	virtual void Dbg_Serialize(TDbgXmlPropertyReader& f);
 	virtual TXMLSpecialFX& operator=(const TXMLSpecialFX& otherEffect);
@@ -86,11 +86,11 @@ inline void TWeatherFXTextures::CommonSerialize(T& f)
 	f.XML_Attr("SplashTexture", m_SplashName);
 	f.XML_Attr("FogTexture", m_FogName);
 
-	m_SnowName.Path_StripExt();
-	m_RainName.Path_StripExt();
-	m_RainNormalName.Path_StripExt();
-	m_SplashName.Path_StripExt();
-	m_FogName.Path_StripExt();
+	FormatFilenameForPlatform(m_SnowName);
+	FormatFilenameForPlatform(m_RainName);
+	FormatFilenameForPlatform(m_RainNormalName);
+	FormatFilenameForPlatform(m_SplashName);
+	FormatFilenameForPlatform(m_FogName);
 }
 
 inline void TWeatherFXTextures::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10368570

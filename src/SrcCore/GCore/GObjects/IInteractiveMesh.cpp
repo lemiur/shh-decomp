@@ -2523,7 +2523,7 @@ void TInteractiveMeshAnimation::PreCache(IInteractiveMesh* pInteractiveMesh, boo
 	}
 }
 
-bool TInteractiveMeshAnimation::Init(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // STUB: SHH 0x10390f60 // 0x64 vs 0x60 with the X360 call list. Templated Lock is flat, GetResource(out, ...) plus GetResourceBase gets the frame but changes evaluation order. Check warning argument trials.
+bool TInteractiveMeshAnimation::Init(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // STUB: SHH 0x10390f60 // 0x64 vs 0x60. Warning At(i) drops the receiver spill (564/568), explicit TResource gives 570. Trace the unused slot after GetResource (PC -0x3c, X360 +0x84) before Lock.
 { if (m_bInited) return true;
 	m_bInited = true;
 	bool ret = true;
