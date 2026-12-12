@@ -544,48 +544,48 @@ void Mem_LogCategoryStack() // FUNCTION: SHH 0x100fd920
 	s_MemCategoryStats.pMemCategoryTail->pNext = pCategory;
 	s_MemCategoryStats.pMemCategoryTail = pCategory;
 }
-static TMemoryCategory* Mem_FindAMemoryCategory(const char* pBuffer, TMemoryGroup group) // STUB: SHH 0x100fde10 static Mem_FindAMemoryCategory // Category-limit assertion and optimized static argument passing differ.
+
+
+
+static TMemoryCategory* Mem_FindAMemoryCategory(const char* pBuffer, TMemoryGroup group) // FUNCTION: SHH 0x100fde10 static Mem_FindAMemoryCategory
 {
-	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_MEMORYMANAGER));
-	TMemoryCategory* pCategory = s_MemCategoryStats.dMemCategory_Buffer;
-	do
+	TCriticalSectionLocker __aStdCriticalSectionLocker__(TCriticalSection::StdCriticalSection(STD_CRITSEC_MEMORYMANAGER));
+	TMemoryCategory* pScan = s_MemCategoryStats.dMemCategory_Buffer;
+
+	while (pScan)
 	{
-		if (group == pCategory->group && StrCmp(pCategory->pName, pBuffer) == 0)
-			return pCategory;
-		pCategory = pCategory->pNext;
-	} while (pCategory);
+		if (group == pScan->group && StrCmp(pScan->pName, pBuffer) == 0)
+			break;
 
-
-	const unsigned int categoryLimit = sizeof(s_MemCategoryStats.dMemCategory_Buffer) / sizeof(TMemoryCategory);
-	if ((unsigned int)s_MemCategoryStats.nMemCategory_Buffer >= categoryLimit)
-	{
-		Log(TErrorString("You are over the memory category limit of %d by %s", categoryLimit, pBuffer));
-		Mem_LogCategoryStack();
-
-
-
-
-		ASSERTMSG(0, TErrorString("You are over the memory category limit of %d by %s", categoryLimit, pBuffer));
-		return 0;
+		pScan = pScan->pNext;
 	}
 
-	pCategory = &s_MemCategoryStats.dMemCategory_Buffer[s_MemCategoryStats.nMemCategory_Buffer++];
-	pCategory->group = group;
-	pCategory->current = 0;
-	pCategory->countAllocs = 0;
-	pCategory->index = s_MemCategoryStats.nMemCategory_Buffer - 1;
-	pCategory->systemAlloc_count = 0;
-	pCategory->systemAlloc_bytes = 0;
-	ASSERT(StrLen(pBuffer) < 64);
+	if (!pScan)
+	{
+		if (s_MemCategoryStats.nMemCategory_Buffer >= sizeof(s_MemCategoryStats.dMemCategory_Buffer) / sizeof(s_MemCategoryStats.dMemCategory_Buffer[0]))
+		{
+			Log(TErrorString("You are over the memory category limit of %d by %s", sizeof(s_MemCategoryStats.dMemCategory_Buffer) / sizeof(s_MemCategoryStats.dMemCategory_Buffer[0]), pBuffer));
+			Mem_LogCategoryStack();
+			ASSERTMSG(0, TErrorString("You are over the memory category limit of %d by %s", sizeof(s_MemCategoryStats.dMemCategory_Buffer) / sizeof(s_MemCategoryStats.dMemCategory_Buffer[0]), pBuffer));
+			return 0;
+		}
 
-	StrCpy(pCategory->pName, pBuffer);
-	pCategory->pNext = 0;
-	s_MemCategoryStats.pMemCategoryTail->pNext = pCategory;
-	s_MemCategoryStats.pMemCategoryTail = pCategory;
-	return pCategory;
+		pScan = &s_MemCategoryStats.dMemCategory_Buffer[s_MemCategoryStats.nMemCategory_Buffer++];
+		pScan->group = group;
+		pScan->current = 0;
+		pScan->countAllocs = 0;
+		pScan->index = s_MemCategoryStats.nMemCategory_Buffer - 1;
+		pScan->systemAlloc_count = 0; pScan->systemAlloc_bytes = 0;
+		ASSERT(StrLen(pBuffer) < 64);
+		StrCpy(pScan->pName, pBuffer);
+		pScan->pNext = 0;
+
+		s_MemCategoryStats.pMemCategoryTail->pNext = pScan;
+		s_MemCategoryStats.pMemCategoryTail = pScan;
+	}
+
+	return pScan;
 }
-
-
 
 
 
