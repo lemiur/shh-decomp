@@ -519,7 +519,7 @@ IVerminSystem::TVermin::TVermin() : m_pVerminSystem(0), m_pXMLVermin(0), m_pXMLS
 {
 }
 
-IVerminSystem::TVermin::~TVermin() // STUB: SHH 0x10ec3640 // The spline-release loop reserves eight extra bytes, shifting the deleting destructor temporaries. X360 iSpline and every []/At spelling at the three sites keep it (0x80 vs 0x78). // /Ob1 probe: frame 0x80 vs retail 0x78; no single budget step gives it (first-site charge 1-64: 80,80,80,80,80,7c,68; caller IL 1-64: 80,80,80,80,80,80,80; extra later site: 80,80,80,80,80,80,58)
+IVerminSystem::TVermin::~TVermin() // STUB: SHH 0x10ec3640 // The spline-release loop reserves eight extra bytes, shifting the deleting destructor temporaries. X360 iSpline and every []/At spelling at the three sites keep it (0x80 vs 0x78). // /Ob1 probe: frame 0x80 vs retail 0x78; no single budget step gives it (first-site charge 1-64: 80,80,80,80,80,7c,68; caller IL 1-64: 80,80,80,80,80,80,80; extra later site: 80,80,80,80,80,80,58) // /Ob1 tree: sig probe A4 B1 (four At trials, 4 bytes each), retail two; an inline call of K probe stores before the spline loop steps 0x80 to 0x7c (K=32) and 0x68 (K=64), never 0x78; X360 body-scope i/numi with iSpline changes nothing
 {
 	for (unsigned int i = 0, numi = m_dpMesh.Length(); i < numi; ++i)
 	{

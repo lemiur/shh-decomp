@@ -879,28 +879,28 @@ void TBoneGroupInstance::CleanupLevelData() // FUNCTION: SHH 0x10faa100
 
 
 
-void TBoneGroupInstance::ResolveReference(const TBoneGroupInstance* boneGroup) // STUB: SHH 0x10faa170 // The declined bone lookup helpers are missing eight bytes of frame reservation. // /Ob1 probe: frame 0x1f0 vs retail 0x200; no single budget step gives it (first-site charge 1-64: 1f0,1f0,1f0,1e8,1dc,1d8,1c0; caller IL 1-64: 1f0,1f0,1f8,1f8,204,21c,240; extra later site: 1f0,1f0,1f0,1f0,1f0,1f0,1f0)
+void TBoneGroupInstance::ResolveReference(const TBoneGroupInstance* boneGroup) // STUB: SHH 0x10faa170 // The declined bone lookup helpers are missing eight bytes of frame reservation. // /Ob1 probe: frame 0x1f0 vs retail 0x200; no single budget step gives it (first-site charge 1-64: 1f0,1f0,1f0,1e8,1dc,1d8,1c0; caller IL 1-64: 1f0,1f0,1f8,1f8,204,21c,240; extra later site: 1f0,1f0,1f0,1f0,1f0,1f0,1f0) // X360 _d local names (queue, checkList, currentGroup, hnd2) are byte-neutral; only the high 16-byte reservation block differs (slots below 0x1b0 equal)
 {
 	ASSERTMSG(boneGroup, TString("NULL pointer passes into ResolveReference tell Neal this should never happen"));
 	Warning(WARNING_Scripting, TString("Bone group instance could not finish init constains a circular reference", boneGroup->GetName().ToCharPtr()));
 
-	TArray<int> toProcess;
-	toProcess.Clear();
-	toProcess.Add(TBoneGroupManager::Instance()->GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroupHandle(boneGroup->GetName()));
+	TArray<int> queue;
+	queue.Clear();
+	queue.Add(TBoneGroupManager::Instance()->GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroupHandle(boneGroup->GetName()));
 
-	TArray<int> visited;
-	visited.Clear();
-	visited.Add(TBoneGroupManager::Instance()->GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroupHandle(boneGroup->GetName()));
+	TArray<int> checkList;
+	checkList.Clear();
+	checkList.Add(TBoneGroupManager::Instance()->GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroupHandle(boneGroup->GetName()));
 
-	while (toProcess.Length() > 0)
+	while (queue.Length() > 0)
 	{
-		int current = toProcess.Pop();
-		GetBonesFromSkeleton(current);
+		int currentGroup = queue.Pop();
+		GetBonesFromSkeleton(currentGroup);
 
-		for (int i = TBoneGroupManager::Instance()->GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroup(current).GetBoneGroupRefs().Length() - 1; i >= 0; --i)
+		for (int i = TBoneGroupManager::Instance()->GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroup(currentGroup).GetBoneGroupRefs().Length() - 1; i >= 0; --i)
 		{
 			int hnd = TBoneGroupManager::Instance()->GetBoneGroupInstanceHandle(
-				TBoneGroupManager::Instance()->GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroup(current).GetBoneGroupRefs()[i].GetName(),
+				TBoneGroupManager::Instance()->GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroup(currentGroup).GetBoneGroupRefs()[i].GetName(),
 				m_pSkeleton);
 
 			ASSERTMSG(hnd!=INVALID_BONE_GROUP_INSTANCE, TString("Invalid bone group instance handle in ResolveReference this should never happen the problem is most likely in CreateBoneGroupInstance"));
@@ -918,24 +918,24 @@ void TBoneGroupInstance::ResolveReference(const TBoneGroupInstance* boneGroup) /
 			}
 			else
 			{
-				int refGroup = TBoneGroupManager::Instance()->GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroupHandle(
-					TBoneGroupManager::Instance()->GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroup(current).GetBoneGroupRefs()[i].GetName());
+				int hnd2 = TBoneGroupManager::Instance()->GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroupHandle(
+					TBoneGroupManager::Instance()->GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroup(currentGroup).GetBoneGroupRefs()[i].GetName());
 
-				if (refGroup != -1)
+				if (hnd2 != -1)
 				{
-					if (visited.AddUnique(refGroup) == -1)
+					if (checkList.AddUnique(hnd2) == -1)
 					{
 
-						ASSERTMSG(FALSE, TString("Creating a possible circular reference in bone group %s referencing bone group %s this can cause an infinite loop in final builds so you have to remove this bone group reference", TBoneGroupManager::Instance()->GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroup(current).GetName(), TBoneGroupManager::Instance()->GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroup(refGroup).GetName()));
+						ASSERTMSG(FALSE, TString("Creating a possible circular reference in bone group %s referencing bone group %s this can cause an infinite loop in final builds so you have to remove this bone group reference", TBoneGroupManager::Instance()->GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroup(currentGroup).GetName(), TBoneGroupManager::Instance()->GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroup(hnd2).GetName()));
 					}
 					else
 					{
-						toProcess.Add(refGroup);
+						queue.Add(hnd2);
 					}
 				}
 				else
 				{
-					Warning(WARNING_Scripting, TString("Undefined bone group %s used in bone group %s", TBoneGroupManager::Instance()->GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroup(current).GetBoneGroupRefs()[i].GetName(), TBoneGroupManager::Instance()->GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroup(current).GetName()));
+					Warning(WARNING_Scripting, TString("Undefined bone group %s used in bone group %s", TBoneGroupManager::Instance()->GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroup(currentGroup).GetBoneGroupRefs()[i].GetName(), TBoneGroupManager::Instance()->GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroup(currentGroup).GetName()));
 				}
 			}
 		}

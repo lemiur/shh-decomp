@@ -2067,7 +2067,7 @@ void IObject::Event_InitiateDeath(TEventParams_InitiateDeath& params) // FUNCTIO
 }
 
 
-void IObject::Event_Die(TEventParams_Die& params) // STUB: SHH 0x10340210 // Retail stores children.Length() in an unused temporary before the loop.
+void IObject::Event_Die(TEventParams_Die& params) // STUB: SHH 0x10340210 // Retail stores children.Length() in an unused temporary before the loop. // X360 _d has no such statement (locals children, loseParentparams, n; line 2089 is the m_pObject store)
 {
 
 

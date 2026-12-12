@@ -151,7 +151,7 @@ bool TXMLSpecialFXManager::MergeEffectSubGroups(const char* pGroupName, TXMLEffe
 
 
 
-bool TXMLSpecialFXManager::SerializeDataFromXML(const char* pFilename, bool reload) // STUB: SHH 0x108186c0
+bool TXMLSpecialFXManager::SerializeDataFromXML(const char* pFilename, bool reload) // STUB: SHH 0x108186c0 // /Ob1 tree: retail declines ??0TXMLEffectsGroupManager at the reload site and reserves 0x24 for it (frame 0x130); ours expands it, and with 12 probe stores in the constructor it is declined but reserves nothing (frame stays 0x10c), so retail tries the nested TArray constructor and Clear there and ours does not
 {
 	TFileName path(pFilename, LOWERCASE);
 
