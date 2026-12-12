@@ -124,7 +124,7 @@ bool TCine_Event::IsValidEvent(int nEventType) // FUNCTION: SHH 0x10776e30
 		(nEventType > InstantBegin && nEventType < InstantEnd) ||
 		(nEventType > ScrollingTextureBegin && nEventType < ScrollingTextureEnd);
 }
-TCine_Event* TCine_Event::NewEvent(int nEventType) // STUB: SHH 0x10776ea0 // R17 limit (owner ruling 2026-12-11): matched only with six code-free statements (lines 136-137) at X360 _d lines 136-137; parked, since R17 allows one code-free statement per X360 code-less line // /Ob1 probe: frame 0xac vs retail 0xbc; retail frame with 8 more caller statements first in the body (+8 caller IL)
+TCine_Event* TCine_Event::NewEvent(int nEventType) // STUB: SHH 0x10776ea0 // R17 limit (owner ruling 2026-12-11): matched only with six code-free statements (lines 136-137) at X360 _d lines 136-137; parked, since R17 allows one code-free statement per X360 code-less line // /Ob1 probe: frame 0xac vs retail 0xbc; retail frame with 8 more caller statements first in the body (+8 caller IL); one-line braces on all 30 case statements ({ pReturn = X::Alloc(); }) also give it, but X360 _d shows no brace lines there
 {
 	TCine_Event* pReturn = 0;
 	switch (nEventType)
