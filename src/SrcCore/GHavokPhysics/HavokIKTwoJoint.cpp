@@ -3,7 +3,7 @@
 #include "../../Slayer/Engine/EAnimation/HavokAnimationAPI.h"
 #include "HavokRigidBodyApi.h"
 using namespace HavokAnimationAPI;
-struct hkQuadReal { float f[4]; }; extern const hkQuadReal hkQuadReal0000;
+
 class hkaTwoJointsIkSolver : public hkReferencedObject {
 public:
 	static void operator delete(void* p) { hkReferencedObject* b = static_cast<hkReferencedObject*>(p); hkThreadMemory& mem = hkThreadMemory::getInstance(); mem.deallocateChunk(p, b->m_memSizeAndFlags, (HK_MEMORY_CLASS)0x3c); }
@@ -14,9 +14,9 @@ public:
 		hkVector4 m_endTargetMS;
 		Setup() {
 			m_firstJointIdx = -1; m_secondJointIdx = -1; m_endBoneIdx = -1;
-			{ const hkQuadReal& z = hkQuadReal0000; hkQuadReal* d = reinterpret_cast<hkQuadReal*>(&m_hingeAxisLS); d->f[0] = z.f[0]; d->f[1] = z.f[1]; d->f[2] = z.f[2]; d->f[3] = z.f[3]; }
+			{ const hkQuadReal& z = hkQuadReal0000; hkQuadReal* d = reinterpret_cast<hkQuadReal*>(&m_hingeAxisLS); d->x = z.x; d->y = z.y; d->z = z.z; d->w = z.w; }
 			m_cosineMaxHingeAngle = -1.0f; m_cosineMinHingeAngle = 1.0f; m_firstJointIkGain = 1.0f; m_secondJointIkGain = 1.0f;
-			{ const hkQuadReal& z = hkQuadReal0000; hkQuadReal* d = reinterpret_cast<hkQuadReal*>(&m_endTargetMS); d->f[0] = z.f[0]; d->f[1] = z.f[1]; d->f[2] = z.f[2]; d->f[3] = z.f[3]; }
+			{ const hkQuadReal& z = hkQuadReal0000; hkQuadReal* d = reinterpret_cast<hkQuadReal*>(&m_endTargetMS); d->x = z.x; d->y = z.y; d->z = z.z; d->w = z.w; }
 		}
 	};
 	static hkBool __cdecl solve(const Setup& setup, hkaPose& poseInOut);

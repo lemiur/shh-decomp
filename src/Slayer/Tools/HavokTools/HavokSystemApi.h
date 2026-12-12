@@ -397,7 +397,7 @@ public:
 // Havok 5.0 release build: asserts compile to nothing (hkError.h); the SDK inline bodies keep the statements.
 #define HK_ASSERT(id, a)
 #define HK_ASSERT2(id, a, TEXT)
-struct hkQuadReal; extern const hkQuadReal hkQuadReal0000; __declspec(align(16)) class hkVector4
+struct hkQuadReal { float x; float y; float z; float w; }; extern const hkQuadReal hkQuadReal0000; extern const hkQuadReal hkQuadRealMinusHalf; __declspec(align(16)) class hkVector4
 {
 public: void mul4(float); void sub4(const hkVector4&); __forceinline void setZero4() { x = y = z = w = 0; } void setSub4(const hkVector4&, const hkVector4&);
 	hkVector4() {} void setAdd4(const hkVector4&, const hkVector4&); void setMul4(const hkVector4&, const hkVector4&); void setCross(const hkVector4&, const hkVector4&); void setRotatedDir(const class hkQuaternion&, const hkVector4&); void setAddMul4(const hkVector4&, const hkVector4&, const hkVector4&);
@@ -473,30 +473,108 @@ inline float hkVector4::lengthInverse3() const { float len = x * x + y * y + z *
 inline float hkVector4::lengthInverse4() const { float len = x * x + y * y + z * z + w * w; return len ? float(1.0f / sqrtf(len)) : 0.0f; } // FUNCTION: SHH 0x10f9a300 ?lengthInverse4@hkVector4@@QBEMXZ
 inline float hkVector4::length3() const { return sqrtf(x * x + y * y + z * z); } // FUNCTION: SHH 0x10f86810 ?length3@hkVector4@@QBEMXZ
 
-inline void hkVector4::setCross(const hkVector4& a, const hkVector4& b)
+inline void hkVector4::setCross(const hkVector4& v1, const hkVector4& v2)
 {
-	float x = a(1) * b(2) - a(2) * b(1);
-	float y = a(2) * b(0) - a(0) * b(2);
-	float z = a(0) * b(1) - a(1) * b(0);
-	set(x, y, z, 0.0f);
+	const float nx = v1(1) * v2(2) - v1(2) * v2(1);
+	const float ny = v1(2) * v2(0) - v1(0) * v2(2);
+	const float nz = v1(0) * v2(1) - v1(1) * v2(0);
+	this->set(nx, ny, nz, 0.0f);
 }
 
-inline void hkVector4::addMul4(float r, const hkVector4& a)
+inline void hkVector4::addMul4(float rs, const hkVector4& a)
 {
-	const float s = r;
-	x += s * a.x;
-	y += s * a.y;
-	z += s * a.z;
-	w += s * a.w;
+	float r = float(rs);
+	x += r * a.x;
+	y += r * a.y;
+	z += r * a.z;
+	w += r * a.w;
 }
 
-inline void hkVector4::subMul4(float r, const hkVector4& a)
+inline void hkVector4::subMul4(float rs, const hkVector4& a)
 {
-	const float s = r;
-	x -= s * a.x;
-	y -= s * a.y;
-	z -= s * a.z;
-	w -= s * a.w;
+	float r = float(rs);
+	x -= r * a.x;
+	y -= r * a.y;
+	z -= r * a.z;
+	w -= r * a.w;
+}
+
+inline void hkVector4::sub4(const hkVector4& v)
+{
+	x -= v.x;
+	y -= v.y;
+	z -= v.z;
+	w -= v.w;
+}
+
+inline void hkVector4::setAdd4(const hkVector4& v0, const hkVector4& v1)
+{
+	x = v0.x + v1.x;
+	y = v0.y + v1.y;
+	z = v0.z + v1.z;
+	w = v0.w + v1.w;
+}
+
+inline void hkVector4::setSub4(const hkVector4& v0, const hkVector4& v1)
+{
+	x = v0.x - v1.x;
+	y = v0.y - v1.y;
+	z = v0.z - v1.z;
+	w = v0.w - v1.w;
+}
+
+inline void hkVector4::setMul4(const hkVector4& a, const hkVector4& b)
+{
+	x = a.x * b.x;
+	y = a.y * b.y;
+	z = a.z * b.z;
+	w = a.w * b.w;
+}
+
+inline void hkVector4::setMul4(float rs, const hkVector4& a)
+{
+	float r = float(rs);
+	x = r * a.x;
+	y = r * a.y;
+	z = r * a.z;
+	w = r * a.w;
+}
+
+inline void hkVector4::addMul4(const hkVector4& a, const hkVector4& b)
+{
+	x += a.x * b.x;
+	y += a.y * b.y;
+	z += a.z * b.z;
+	w += a.w * b.w;
+}
+
+inline void hkVector4::setAddMul4(const hkVector4& a, const hkVector4& m0, const hkVector4& m1)
+{
+	x = a.x + m0.x * m1.x;
+	y = a.y + m0.y * m1.y;
+	z = a.z + m0.z * m1.z;
+	w = a.w + m0.w * m1.w;
+}
+
+inline void hkVector4::setInterpolate4(const hkVector4& v0, const hkVector4& v1, float rt)
+{
+	float t = float(rt);
+	float s = 1.0f - t;
+	hkVector4& d = *this;
+	d(0) = s * v0(0) + t * v1(0);
+	d(1) = s * v0(1) + t * v1(1);
+	d(2) = s * v0(2) + t * v1(2);
+	d(3) = s * v0(3) + t * v1(3);
+}
+
+inline float hkVector4::dot3(const hkVector4& a) const
+{
+	return (x * a.x) + (y * a.y) + (z * a.z);
+}
+
+inline float hkVector4::dot4(const hkVector4& a) const
+{
+	return (x * a.x) + (y * a.y) + (z * a.z) + (w * a.w);
 }
 
 inline void hkMatrix3::setIdentity()
@@ -761,7 +839,7 @@ public:
 
 	T* m_localMemory;
 };
-inline void hkVector4::mul4(float r) { const float s = r; x *= s; y *= s; z *= s; w *= s; }
+inline void hkVector4::mul4(float rs) { float s = float(rs); x *= s; y *= s; z *= s; w *= s; }
 template <class T, unsigned int N>
 class hkInplaceArray : public hkArray<T>
 {

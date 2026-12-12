@@ -382,13 +382,13 @@ void TConstraint::Disable() // FUNCTION: SHH 0x10f85ad0
 	}
 }
 
-void hkVector4::setSub4(const hkVector4& a, const hkVector4& b) // FUNCTION: SHH 0x10f86760
-{
-	x = a.x - b.x;
-	y = a.y - b.y;
-	z = a.z - b.z;
-	w = a.w - b.w;
-}
+// FUNCTION: SHH 0x10f86760 ?setSub4@hkVector4@@QAEXABV1@0@Z
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x10f86700 ??0hkVector4@@QAE@MMMM@Z
 // FUNCTION: SHH 0x10f86890 ??$InstantiateHavokClass@VhkpBallAndSocketConstraintData@@@factory@physics@@YAPAVhkpBallAndSocketConstraintData@@XZ

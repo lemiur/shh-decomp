@@ -3526,33 +3526,33 @@ void HavokAnimationAPI::THavokSkeletonInst::BubbleUpSortTrackMask(THavokTrackMas
 	}
 }
 
-void hkVector4::setMul4(float r, const hkVector4& a) // FUNCTION: SHH 0x10fc9c90
-{
-	const float s = r;
-	x = s * a.x;
-	y = s * a.y;
-	z = s * a.z;
-	w = s * a.w;
-}
+// FUNCTION: SHH 0x10fc9c90 ?setMul4@hkVector4@@QAEXMABV1@@Z
 
-void hkVector4::setInterpolate4(const hkVector4& a, const hkVector4& b, float t) // FUNCTION: SHH 0x10fc9d40
-{
-	const float weightT = t;
-	const float sWeight = static_cast<float>(1.0 - weightT);
-	hkVector4& self = *this;
-	self(0) = sWeight * a(0) + weightT * b(0);
-	self(1) = sWeight * a(1) + weightT * b(1);
-	self(2) = sWeight * a(2) + weightT * b(2);
-	self(3) = sWeight * a(3) + weightT * b(3);
-}
 
-float hkVector4::dot4(const hkVector4& a) const // FUNCTION: SHH 0x10fc9ef0
-{
-	return x * a.x
-		+ y * a.y
-		+ z * a.z
-		+ w * a.w;
-}
+
+
+
+
+
+
+// FUNCTION: SHH 0x10fc9d40 ?setInterpolate4@hkVector4@@QAEXABV1@0M@Z
+
+
+
+
+
+
+
+
+
+
+// FUNCTION: SHH 0x10fc9ef0 ?dot4@hkVector4@@QBEMABV1@@Z
+
+
+
+
+
+
 
 
 

@@ -869,13 +869,13 @@ template void TArray<physics::TRenderPrim>::Erase(physics::TRenderPrim*, physics
 // FUNCTION: SHH 0x10f8c3f0 ??$rtti_cast@$$CBUTPhantom@physics@@@@YAPBUTPhantom@physics@@PBUTRTTI@@@Z
 template const physics::TPhantom* rtti_cast<const physics::TPhantom>(const TRTTI*);
 
-void hkVector4::sub4(const hkVector4& a) // FUNCTION: SHH 0x10f8b500
-{
-	x -= a.x;
-	y -= a.y;
-	z -= a.z;
-	w -= a.w;
-}
+// FUNCTION: SHH 0x10f8b500 ?sub4@hkVector4@@QAEXABV1@@Z
+
+
+
+
+
+
 
 class hkProcessContext;
 

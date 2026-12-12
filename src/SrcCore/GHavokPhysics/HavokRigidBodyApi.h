@@ -11,7 +11,7 @@ struct TRotation;
 class hkpWorld;
 
 __declspec(align(16)) class hkQuaternion { public: hkQuaternion() {} hkQuaternion(const class hkRotation& r) { set(r); } float getReal() const { return m_vec(3); } const float& operator()(int i) const { return m_vec(i); } void set(const class hkRotation& r); inline void setInverseMul(const hkQuaternion& q0, const hkQuaternion& q1); hkBool isOk() const; void normalize() { m_vec.normalize4(); } void setMul(const hkQuaternion& a, const hkQuaternion& b); void operator=(const hkQuaternion& q) { m_vec = q.m_vec; } hkVector4 m_vec; }; inline void hkQuaternion::setInverseMul(const hkQuaternion& q0, const hkQuaternion& q1) { m_vec.setCross(q1.m_vec, q0.m_vec); m_vec.addMul4(q0.getReal(), q1.m_vec); m_vec.subMul4(q1.getReal(), q0.m_vec); m_vec(3) = q0.m_vec.dot4(q1.m_vec); }
-
+inline void hkVector4::setRotatedDir(const hkQuaternion& quat, const hkVector4& direction) { hkVector4 half; *reinterpret_cast<hkQuadReal*>(&half) = hkQuadRealMinusHalf; float r = quat.getReal(); hkVector4 qreal; qreal.set(r, r, r, r); hkVector4 q2minus1; q2minus1.setAddMul4(half, qreal, qreal); hkVector4 ret; ret.setMul4(direction, q2minus1); const float imagDotDir = quat.m_vec.dot3(direction); ret.addMul4(imagDotDir, quat.m_vec); hkVector4 imagCrossDir; imagCrossDir.setCross(quat.m_vec, direction); ret.addMul4(imagCrossDir, qreal); setAdd4(ret, ret); }
 class hkRotation : public hkMatrix3
 {
 public:
