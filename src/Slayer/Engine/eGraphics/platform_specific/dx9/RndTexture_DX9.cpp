@@ -19,7 +19,7 @@
 #include "../../material/RndSTImageBase.h"
 #include "../../../../StdGlobal/StdGlobalStream.h"
 D3DFORMAT gD3dCompressionFormat[ST_TEXTURECOMPRESSION_NUMTYPES] = { D3DFMT_A8R8G8B8, D3DFMT_DXT1, D3DFMT_DXT2, D3DFMT_DXT3, D3DFMT_DXT4, D3DFMT_DXT5, D3DFMT_UNKNOWN }; // GLOBAL: SHH 0x11901540
-bool TRndTexture_PlatformSpecific::LoadFromArchive(TArchiveReadFile& archive, TSYTImageHeader& header) // STUB: SHH 0x111684e0 // All instructions equal; retail keeps the height scale in a temporary after the error-string temporaries (ebp-0xcc), where the named double shifts every later local by 8.
+bool TRndTexture_PlatformSpecific::LoadFromArchive(TArchiveReadFile& archive, TSYTImageHeader& header) // STUB: SHH 0x111684e0 // All instructions equal; retail keeps the height scale in a temporary after the error-string temporaries (ebp-0xcc), where the named double shifts every later local by 8. 8v: `mipHeight * pow(...)` in place of the named double gives retail's frame size but spills mipHeight before the call; retail spills the pow result (fstp [ebp-0xcc], after the error-string temporaries) and then loads mipHeight, the shape an expanded inline returning double would give; 20 renames, `*=`, casts and a block-scoped double did not.
 {
 	D3DFORMAT d3dFormat = gD3dCompressionFormat[header.m_DataType];
 	unsigned int fullSize = 0;

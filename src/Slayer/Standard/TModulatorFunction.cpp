@@ -23,7 +23,7 @@ TModulatorFunction::~TModulatorFunction() // FUNCTION: SHH 0x10cad2d0
 
 }
 
-void TModulatorFunction::GetValueList(int count, float* list) // STUB: SHH 0x10cad2e0 // The unrolled program and collision list copies still schedule differently.
+void TModulatorFunction::GetValueList(int count, float* list) // STUB: SHH 0x10cad2e0 // The unrolled program and collision list copies still schedule differently. Only the unrolled m_fProgramList copy differs (retail keeps the source row in ebp); i++, *(p + i), this->, braces, unsigned and != loop spellings and the permuter leave it.
 {
 	switch (m_Function)
 	{

@@ -506,7 +506,7 @@ void TRndTextureProcedure_DynamicWater::PeturbWater(TRndTextureProcedure_Dynamic
 
 
 
-void TRndTextureProcedure_DynamicWater::PeturbWaterPrivate(TRndTextureProcedure_DynamicWater::Splat& splat) // STUB: SHH 0x1107aa20 // X360 _d name gs_pCam. Retail expands both static TArray<int> ctors and declines their nested TArrayManaged(); ours declines TArray<int>() (the TArrayManaged nested-share family); 1-32 caller-IL stores at the end do not flip it
+void TRndTextureProcedure_DynamicWater::PeturbWaterPrivate(TRndTextureProcedure_DynamicWater::Splat& splat) // STUB: SHH 0x1107aa20 // X360 _d name gs_pCam. Retail expands both static TArray<int> ctors and declines their nested TArrayManaged(); ours declines TArray<int>() (the TArrayManaged nested-share family); 1-32 caller-IL stores at the end do not flip it Permuter (8v): no closer state.
 {
 	if (!splat.m_pSplatTexture.IsPtrValid())
 		return;

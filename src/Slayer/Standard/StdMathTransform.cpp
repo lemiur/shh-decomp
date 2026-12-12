@@ -255,7 +255,7 @@ void TTransform::ApplyRotateParallelToPlane(const TVector& vOrig, const TVector&
 
 
 
-void TTransform::ApplyRotateNormal(const TVector& vOrig, const TVector& vNew) // STUB: SHH 0x10c90000 // The squared-length operands and final normalization multiply use a different SSE schedule.
+void TTransform::ApplyRotateNormal(const TVector& vOrig, const TVector& vNew) // STUB: SHH 0x10c90000 // The squared-length operands and final normalization multiply use a different SSE schedule. Permuter (8v): copying vOrig.x and vOrig.y into float locals before the TVector argument (211/213) removes the xmm2/xmm3 swap and leaves only Normalize's z multiply; a named TVector vPerp does not, so the locals are not evidence.
 {
 	if (!vOrig.Compare(vNew, 0.00005f))
 	{
@@ -573,7 +573,7 @@ TRotation& TRotation::operator*=(const TRotation& other) // FUNCTION: SHH 0x10c8
 }
 
 
-TRotation& TRotation::operator+=(const TRotation& other) // STUB: SHH 0x10c8f120 // Normalization and vector scaling use different SSE2 schedules.
+TRotation& TRotation::operator+=(const TRotation& other) // STUB: SHH 0x10c8f120 // Normalization and vector scaling use different SSE2 schedules. Permuter (8v): no closer state (operand order, compound, reassociation, temporaries, retparen on the StdMath headers).
 {
 	TVector vThis = axis.Normal();
 	vThis = vThis * (angle * DEGREES_TO_RADIANS);

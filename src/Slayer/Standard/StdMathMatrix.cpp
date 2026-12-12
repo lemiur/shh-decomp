@@ -228,7 +228,7 @@ void Matrix3InverseAffineScale(TMatrix3* pDst, const TMatrix3* pSrc) // FUNCTION
 }
 
 
-void Matrix4InverseAffineScale(TMatrix4* pDst, const TMatrix4* pSrc) // STUB: SHH 0x10081600 // The normalized basis and translation terms agree. Their SSE loads and multiplies still schedule differently.
+void Matrix4InverseAffineScale(TMatrix4* pDst, const TMatrix4* pSrc) // STUB: SHH 0x10081600 // The normalized basis and translation terms agree. Their SSE loads and multiplies still schedule differently. Since TVector::Length returns `(MSqrt(...))`: 222/231; left: one xmm1/xmm2 swap in the row scaling and the rl.x terms (retail multiplies ry.x * rl.y first, ours rx.x * rl.x; the permuter reaches 228 only with an unnatural regrouping).
 {
 	TVector r1(pSrc->rx.x, pSrc->ry.x, pSrc->rz.x);
 	TVector r2(pSrc->rx.y, pSrc->ry.y, pSrc->rz.y);
@@ -289,7 +289,7 @@ bool Matrix4Interpolate(TMatrix4& dst, const TMatrix4& from, const TMatrix4& to,
 
 
 
-bool Matrix4InterpolateScaled(TMatrix4& dst, const TMatrix4& _from, const TMatrix4& _to, float t) // STUB: SHH 0x10081e80 // X360 Slayer_d body (ExtractScale through TMatrix3, X360 _d 288-289); only the dst row scaling (TVector::operator*=) keeps a different SSE register schedule.
+bool Matrix4InterpolateScaled(TMatrix4& dst, const TMatrix4& _from, const TMatrix4& _to, float t) // STUB: SHH 0x10081e80 // X360 Slayer_d body (ExtractScale through TMatrix3, X360 _d 288-289); only the dst row scaling (TVector::operator*=) keeps a different SSE register schedule. Permuter (8v): 602/613 only with a hoisted double for scale.x (not evidence); the parenthesised TVector::Length return left it unchanged.
 {
 	TMatrix4 to(_to);
 	TMatrix4 from(_from);

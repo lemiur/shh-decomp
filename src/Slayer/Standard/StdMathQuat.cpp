@@ -173,7 +173,7 @@ void TQuat::MakeMatrix(TMatrix4& mat) const // FUNCTION: SHH 0x10085e30
 
 
 
-void TQuat::MakeAxisAngle(TAxisAngle& axisAng) const // STUB: SHH 0x10087300 // X360 Slayer_d body (axis, angle; X360 _d 144 expands the same normalize: l, sqrt, c = 1/l, x/y/z *= c); the inlined TVector::Normalize keeps the multiply operands in the other register order (/O2 residue, as MAxisAngFromQuat).
+void TQuat::MakeAxisAngle(TAxisAngle& axisAng) const // STUB: SHH 0x10087300 // X360 Slayer_d body (axis, angle; X360 _d 144 expands the same normalize: l, sqrt, c = 1/l, x/y/z *= c); the inlined TVector::Normalize keeps the multiply operands in the other register order (/O2 residue, as MAxisAngFromQuat). Permuter (8v): statement, literal, temporary and retparen changes over the StdMath headers, and Set/Normal() spellings of the axis, leave the x and z multiplies' destination registers as they are.
 {
 	TVector axis(x, y, z);
 	axis.Normalize();
@@ -1160,7 +1160,7 @@ TQuat MQuatOrthog(const TQuat& p, const TVector& axis) // FUNCTION: SHH 0x10088d
 	return p * axis;
 }
 
-TQuat MQuatSquadrev(float angle, const TVector& axis, const TQuat& p, const TQuat& a, const TQuat& b, const TQuat& q, float t) // STUB: SHH 0x10088f90 // X360 Slayer_d body; retail keeps r in its own slot so all three MQuatSquad calls tail-merge into it, ours forwards r into per-path temporaries (frame 0x30 vs 0x40).
+TQuat MQuatSquadrev(float angle, const TVector& axis, const TQuat& p, const TQuat& a, const TQuat& b, const TQuat& q, float t) // STUB: SHH 0x10088f90 // X360 Slayer_d body; retail keeps r in its own slot so all three MQuatSquad calls tail-merge into it, ours forwards r into per-path temporaries (frame 0x30 vs 0x40). Permuter (8v): no closer state; `return MQuatSquad(p, a, b, q, t);` in the first branch turns NRVO off and gives r its own slot (frame 0x3c vs 0x40), but X360 _d keeps `r = ...; return r;` (1167-1168).
 {
 	float omega = angle * 0.5f;
 	float nrevs = 0.0f;
@@ -1219,7 +1219,7 @@ TQuat MQuatFromAxisAng(const TAxisAngle& aa) // FUNCTION: SHH 0x10086700
 
 
 
-TAxisAngle MAxisAngFromQuat(const TQuat& q) // STUB: SHH 0x100896d0 // X360 Slayer_d body (TQuat::Normalize in its X360 form, TVector4::Set with the angle); only the inlined Normalize's last `w *= c` multiplies into the other register (the /O2 residue of the TVector::operator*= sites).
+TAxisAngle MAxisAngFromQuat(const TQuat& q) // STUB: SHH 0x100896d0 // X360 Slayer_d body (TQuat::Normalize in its X360 form, TVector4::Set with the angle); only the inlined Normalize's last `w *= c` multiplies into the other register (the /O2 residue of the TVector::operator*= sites). Permuter (8v): /O2 canonicalises the operand order (w = c * w, w = w * c, w *= c compile alike); no TQuat::Normalize spelling keeps its own claim and moves it; caller and unit context do not change it.
 {
 	TQuat qn(q);
 	TAxisAngle axisAngle;
