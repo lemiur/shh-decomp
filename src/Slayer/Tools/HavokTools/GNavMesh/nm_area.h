@@ -120,8 +120,8 @@ inline TNMFaceAtr* TNMArea::GetFaceAttribute(unsigned short faceidx)
 
 inline TNMEdgeAtr* TNMArea::GetEdgeAttribute(unsigned short edgeidx)
 {
-	return edgeidx != TNMEdge::INVALID_INDEX && m_EdgeList.At(edgeidx).GetAtrIdx() != TNMEdge::INVALID_INDEX
-		? &m_EdgeAtrList.At(m_EdgeList.At(edgeidx).GetAtrIdx()) : 0;
+	return edgeidx != TNMEdge::INVALID_INDEX && m_EdgeList[edgeidx].GetAtrIdx() != TNMEdge::INVALID_INDEX
+		? &m_EdgeAtrList[m_EdgeList[edgeidx].GetAtrIdx()] : 0;
 }
 
 inline void TNMArea::GetUniqueFaceVerts(unsigned short faceidx, unsigned int* pVerts) // FUNCTION: SHH 0x1069ae90

@@ -2616,7 +2616,7 @@ template void TXMLPropNodeLink::SerializeValue<int>(int const&);
 // FUNCTION: SHH 0x106660f0 ??$SerializeValue@E@TXMLPropNodeLink@@QAEXABE@Z
 template void TXMLPropNodeLink::SerializeValue<unsigned char>(unsigned char const&);
 
-inline void TAIXMLActivity::XML_Serialize(TXMLPropertyFormatter& f) // STUB: SHH 0x106520e0 // Retail reserves four fewer stack bytes and uses shorter frame displacements.
+inline void TAIXMLActivity::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x106520e0
 {
 	TXMLCustomFieldContainer::XML_Serialize(f);
 	f.XML_Attr("Type", activityTypeName);
