@@ -775,13 +775,17 @@ void TRndVFXCinemaFilters::Render() // FUNCTION: SHH 0x1115cd80
 		TRndDriver::SetSamplerState(2, RND_SMP_MIPFILTER, D3DTEXF_NONE);
 
 		if (m_enableBloom)
+		{
 			CalculateBloomTexturesAndCombine();
+		}
 
 		// Keep a copy of the scene; the final combine reads it while writing the back buffer.
 		s_bloomBands[0].pTexture->CopyBuffer(TRndDisplayManager::m_pBackBufferRenderTarget, NULL, NULL);
 
 		if (m_enableToneMap)
+		{
 			CalculateAverageLuminanceTexture();
+		}
 
 		TRndProfile::BeginGPUSample("Back buffer tonemap calibration");
 		TRndCameraState::SetRenderTarget(TRndFrameBuffer(TRndDisplayManager::GetBackBufferRenderTarget(), false), true);
@@ -862,10 +866,6 @@ void TRndVFXCinemaFilters::Render() // FUNCTION: SHH 0x1115cd80
 		s_pRenderTargetGroup->Disable();
 	}
 	m_bRenderedThisFrame = true;
-
-
-
-
 
 
 
