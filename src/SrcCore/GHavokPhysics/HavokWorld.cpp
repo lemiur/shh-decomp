@@ -437,26 +437,26 @@ bool physics::debug::DrawWorldCollision() // FUNCTION: SHH 0x10fa23e0
 
 
 
-static const float INCH_TO_METER = 0.0254f;
 
-physics::TWorld::TWorld() // STUB: SHH 0x10fa2440 // Both default array constructors stay calls. Factory inlining and double casts leave 1396/1560. Trace the six separate movsd loads in the bounds conversion at 0x10fa2608.
+
+physics::TWorld::TWorld() // FUNCTION: SHH 0x10fa2440
 	: m_initializedDebugData(false), m_bsp(0), m_pMultithreadingUtil(0), m_pCollisionCallbackUtil(0), m_pSpuUtil(0), m_pWorldFilter(0), m_collisionListener(0)
 {
 	Mem_PushCategory("Havok_System", MEMORYGROUP_PROGRAMMING);
 	SetAllocationMark(7);
-	ILevelProperties* levelProperties = ILevelProperties::GetGlobalInstance();
-
 	{
+
+		ILevelProperties* levelProperties = ILevelProperties::GetGlobalInstance();
 		hkpWorldCinfo info;
 		info.m_gravity.set(0.0f, -9.8f, 0.0f);
 		info.m_broadPhaseWorldAabb.m_min.set(
-			static_cast<float>(-20100.0 * INCH_TO_METER),
-			static_cast<float>(-6100.0 * INCH_TO_METER),
-			static_cast<float>(-20100.0 * INCH_TO_METER));
+			ToHavokUnits(-20100.0),
+			ToHavokUnits(-6100.0),
+			ToHavokUnits(-20100.0));
 		info.m_broadPhaseWorldAabb.m_max.set(
-			static_cast<float>(20100.0 * INCH_TO_METER),
-			static_cast<float>(6100.0 * INCH_TO_METER),
-			static_cast<float>(20100.0 * INCH_TO_METER));
+			ToHavokUnits(20100.0),
+			ToHavokUnits(6100.0),
+			ToHavokUnits(20100.0));
 		info.setupSolverInfo(hkpWorldCinfo::SOLVER_TYPE_4ITERS_MEDIUM);
 		info.m_simulationType = hkpWorldCinfo::SIMULATION_TYPE_CONTINUOUS;
 		info.m_collisionTolerance = 0.1f;
@@ -466,20 +466,20 @@ physics::TWorld::TWorld() // STUB: SHH 0x10fa2440 // Both default array construc
 		m_world->setBroadPhaseBorder(new TBroadPhaseBorder(m_world, hkpWorldCinfo::BROADPHASE_BORDER_FIX_ENTITY));
 	}
 
-	ASSERTMSG(PHYSICS_CLASS_MAX <= 32, TString("There are too many collision filters. The max is 32."));
-	m_pWorldFilter = factory::InstantiateHavokClass<TCollisionFilter>();
-	m_pWorldFilter->disableCollisionsUsingBitfield(~1u, ~1u);
-	for (int i = 1; i < PHYSICS_CLASS_MAX; ++i)
-	{
-		m_pWorldFilter->m_collisionLookupTable[i] = g_CollisionFilterMap[i] | 1;
-	}
-	m_world->setCollisionFilter(m_pWorldFilter, true, HK_UPDATE_FILTER_ON_WORLD_FULL_CHECK, HK_UPDATE_COLLECTION_FILTER_PROCESS_SHAPE_COLLECTIONS);
-	ClearAllocationMark();
-	hkpAgentRegisterUtil::registerAllAgents(m_world->getCollisionDispatcher());
-	m_collisionListener = new TGlobalCollisionListener(this);
-	Mem_PopCategory("Havok_System");
-}
 
+
+
+
+
+
+
+
+
+	ASSERTMSG(PHYSICS_CLASS_MAX <= 32, TString("There are too many collision filters. The max is 32."));
+	m_pWorldFilter = factory::InstantiateHavokClass<TCollisionFilter>(); m_pWorldFilter->disableCollisionsUsingBitfield(~1u, ~1u);
+	for (int i = 1; i < PHYSICS_CLASS_MAX; ++i) { m_pWorldFilter->m_collisionLookupTable[i] = g_CollisionFilterMap[i] | 1; }
+	m_world->setCollisionFilter(m_pWorldFilter, true, HK_UPDATE_FILTER_ON_WORLD_FULL_CHECK, HK_UPDATE_COLLECTION_FILTER_PROCESS_SHAPE_COLLECTIONS); ClearAllocationMark();
+	hkpAgentRegisterUtil::registerAllAgents(m_world->getCollisionDispatcher()); m_collisionListener = new TGlobalCollisionListener(this); Mem_PopCategory("Havok_System"); }
 physics::TWorld::~TWorld() // FUNCTION: SHH 0x10fa2a60
 {
 	delete m_collisionListener;
