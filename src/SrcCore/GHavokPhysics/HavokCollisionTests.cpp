@@ -160,7 +160,7 @@ void FillInfo(TWorldTraceOutput& info, const hkpWorldRayCastOutput& result, cons
 	}
 	info.m_details.m_surfaceMaterialId = reinterpret_cast<unsigned int>(pMat);
 }
-void FillInfo(TWorldTraceOutput& info, const hkpRootCdPoint& result, const TVector& from, const TVector& to) // STUB: SHH 0x10f7df40 // Retail expands ToSlayerVector with its hkVector4::operator=, mul4 and CastVector declined; ours declines ToSlayerVector itself. Either 3 more IL units in operator= or 2 more first-level inline sites after line 167 give retail's bytes; the X360 block and names change nothing.
+void FillInfo(TWorldTraceOutput& info, const hkpRootCdPoint& result, const TVector& from, const TVector& to) // FUNCTION: SHH 0x10f7df40
 {
 	info.m_details.t = result.m_contact.getDistance();
 	info.m_details.normal = CastVector(result.m_contact.getNormal());
@@ -273,7 +273,7 @@ bool ClampToBroadPhase(hkpWorld* world, TVector& from, TVector& to) // FUNCTION:
 
 
 
-bool physics::tests::LineTrace(TWorldTraceOutput& output, const TVector& from, const TVector& to, unsigned int testAgainstClass, TArray<IObject*>* ignoreList) // STUB: SHH 0x10f7eac0 // The inline ToHavokVector expands as in retail, but retail returns its copy through a declined hkVector4::operator= and ours through the copy constructor; a copy constructor written as { *this = v; } matches this and 0x102244c0 but breaks the claimed 0x10224710 and 0x10fbecf0, and has no X360 evidence.
+bool physics::tests::LineTrace(TWorldTraceOutput& output, const TVector& from, const TVector& to, unsigned int testAgainstClass, TArray<IObject*>* ignoreList) // FUNCTION: SHH 0x10f7eac0
 {	TScopeTimer timer(__FILE__, __LINE__, "LineTrace");
 	hkpWorld* world = Instance()->GetWorld()->GetHavokWorld();
 	TVector clampedFrom(from);
@@ -417,7 +417,7 @@ bool physics::tests::LineTrace(TWorldTraceOutput& output, IObject* testAgainst, 
 
 
 
-bool physics::tests::ShapeTrace(TWorldTraceOutput& output, hkpShapePhantom* phantom, const TVector& from, const TVector& to, TArray<IObject*>* ignoreList) // STUB: SHH 0x10f7fac0 // The inline ToHavokVector expands as in retail, but retail returns its copy through a declined hkVector4::operator= and ours through the copy constructor; a copy constructor written as { *this = v; } matches this and 0x102244c0 but breaks the claimed 0x10224710 and 0x10fbecf0, and has no X360 evidence.
+bool physics::tests::ShapeTrace(TWorldTraceOutput& output, hkpShapePhantom* phantom, const TVector& from, const TVector& to, TArray<IObject*>* ignoreList) // FUNCTION: SHH 0x10f7fac0
 {
 	hkpWorld* world = Instance()->GetWorld()->GetHavokWorld();
 	hkpLinearCastInput input;

@@ -157,7 +157,7 @@ void TVisualDebugger::EndFrame(float elapsed) // FUNCTION: SHH 0x10f872b0
 	m_debugger->step(elapsed);
 }
 static const float RENDER_OFFSET = 0.125f;
-void RenderShape(const TMatrix4& transform, const hkpShape* shape, const TRGBA& color, bool wireframe, bool ignoreZ) // STUB: SHH 0x10f87410 // Code-exact but two spots: retail copies each expanded dot product into a second temporary before MAbs (a (float) cast reproduces it), and /Ob1 expands ToSlayerVector at the last site (TRIANGLE_COLLECTION dims) where ours calls it.
+void RenderShape(const TMatrix4& transform, const hkpShape* shape, const TRGBA& color, bool wireframe, bool ignoreZ) // STUB: SHH 0x10f87410 // Code-exact but two spots (2 x 18 bytes): retail copies each expanded dot product into a second temporary before MAbs at lines 224 and 267 (a (float) cast reproduces it); the ToSlayerVector sites match since the SDK hkVector4 forms.
 {
 	hkpShapeType type = shape->getType();
 	switch (type)
@@ -869,13 +869,13 @@ template void TArray<physics::TRenderPrim>::Erase(physics::TRenderPrim*, physics
 // FUNCTION: SHH 0x10f8c3f0 ??$rtti_cast@$$CBUTPhantom@physics@@@@YAPBUTPhantom@physics@@PBUTRTTI@@@Z
 template const physics::TPhantom* rtti_cast<const physics::TPhantom>(const TRTTI*);
 
-void hkVector4::sub4(const hkVector4& a) // FUNCTION: SHH 0x10f8b500
-{
-	m_quad.m128_f32[0] -= a.m_quad.m128_f32[0];
-	m_quad.m128_f32[1] -= a.m_quad.m128_f32[1];
-	m_quad.m128_f32[2] -= a.m_quad.m128_f32[2];
-	m_quad.m128_f32[3] -= a.m_quad.m128_f32[3];
-}
+// FUNCTION: SHH 0x10f8b500 ?sub4@hkVector4@@QAEXABV1@@Z
+
+
+
+
+
+
 
 class hkProcessContext;
 

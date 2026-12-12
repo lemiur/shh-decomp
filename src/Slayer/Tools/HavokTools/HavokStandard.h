@@ -38,8 +38,8 @@ inline hkVector4 ToHavokVector(const TVector& v) // FUNCTION: SHH 0x10465330 ?To
 
 inline TVector ToSlayerVector(const hkVector4& v)
 {
-	hkVector4 tempV;
-	tempV = v;
+	// Copy-initialised: retail reaches hkVector4::operator= through the copy constructor here.
+	hkVector4 tempV = v;
 	tempV.mul4(METER_TO_INCH);
 	return CastVector(tempV);
 }

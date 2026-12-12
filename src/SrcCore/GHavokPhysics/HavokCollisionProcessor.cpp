@@ -18,7 +18,7 @@ TGlobalCollisionListener::TGlobalCollisionListener(TWorld* world) // FUNCTION: S
 	m_world = world;
 	m_world->GetHavokWorld()->addCollisionListener(this);
 }
-void TGlobalCollisionListener::contactPointAddedCallback(hkpContactPointAddedEvent& event) // STUB: SHH 0x10f78870 // Retail leaves the vector cast and scaling calls out of line inside the conversion helpers.
+void TGlobalCollisionListener::contactPointAddedCallback(hkpContactPointAddedEvent& event) // STUB: SHH 0x10f78870 // Ours expands CastVector(getNormal()) where retail declines it (frame 0x1a0 vs 0x190); CastVector(const hkVector4&) +1 IL unit gives 63% but breaks its fi 0x102243a0, 0x10567130 and 0x10f7df40.
 {
 	const hkpCollidable* pCollidableA = event.m_bodyA->getRootCollidable();
 	const hkpCollidable* pCollidableB = event.m_bodyB->getRootCollidable();

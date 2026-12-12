@@ -82,7 +82,7 @@ TConstraint* physics::constraints::CreateHinge(TRigidBody* ra, TRigidBody* rb, c
 	return 0;
 }
 
-TConstraint* physics::constraints::CreateLimitedHinge(TRigidBody* ra, TRigidBody* rb, const TMatrix4& transformA, const TMatrix4& transformB, const TMatrix4& hingeTransform, float minAngularLimit, float maxAngularLimit, float torqueFriction, float breakThreshold) // STUB: SHH 0x10f83420 // Retail expands the hinge position conversion through CastVector, mul4 and assignment.
+TConstraint* physics::constraints::CreateLimitedHinge(TRigidBody* ra, TRigidBody* rb, const TMatrix4& transformA, const TMatrix4& transformB, const TMatrix4& hingeTransform, float minAngularLimit, float maxAngularLimit, float torqueFriction, float breakThreshold) // FUNCTION: SHH 0x10f83420
 {
 	ASSERTMSG(ra && rb, TString("Could not create limited hinge constraint: Rigid bodies not found."));
 	if (ra && rb)
@@ -382,13 +382,13 @@ void TConstraint::Disable() // FUNCTION: SHH 0x10f85ad0
 	}
 }
 
-void hkVector4::setSub4(const hkVector4& a, const hkVector4& b) // FUNCTION: SHH 0x10f86760
-{
-	m_quad.m128_f32[0] = a.m_quad.m128_f32[0] - b.m_quad.m128_f32[0];
-	m_quad.m128_f32[1] = a.m_quad.m128_f32[1] - b.m_quad.m128_f32[1];
-	m_quad.m128_f32[2] = a.m_quad.m128_f32[2] - b.m_quad.m128_f32[2];
-	m_quad.m128_f32[3] = a.m_quad.m128_f32[3] - b.m_quad.m128_f32[3];
-}
+// FUNCTION: SHH 0x10f86760 ?setSub4@hkVector4@@QAEXABV1@0@Z
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x10f86700 ??0hkVector4@@QAE@MMMM@Z
 // FUNCTION: SHH 0x10f86890 ??$InstantiateHavokClass@VhkpBallAndSocketConstraintData@@@factory@physics@@YAPAVhkpBallAndSocketConstraintData@@XZ
