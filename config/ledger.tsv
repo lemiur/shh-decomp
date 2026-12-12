@@ -15502,7 +15502,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10461e30	src/SrcCore/GCore/GObjects/WpnComMelee.cpp	?Question@TWeaponComponentMelee@@UAE_NW4eWeaponQuestions@@PAX@Z	FUNCTION	MATCH	100.00	100.00	100.00	d93c8fe181db2917c0314589332f4ee93a6777e9	6e8fe73cb4bc692d
 0x10461ec0	src/SrcCore/GCore/GObjects/WpnComMelee.cpp	?ReInitialize@TWeaponComponentMelee@@UAE_NXZ	FUNCTION	MATCH	100.00	100.00	100.00	fdbff25c773ed44f9158394dec7798110ed54b1c	9c2196db23f6f30a
 0x10461ed0	src/SrcCore/GCore/GObjects/WpnComMelee.cpp	?SerializeSaveGame@TWeaponComponentMelee@@UAE_NAAUTArchive@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	fdbff25c773ed44f9158394dec7798110ed54b1c	2df770101feb3c56
-0x10461ee0	src/SrcCore/GCore/GObjects/WpnComMelee.cpp	?Tick@TWeaponComponentMelee@@UAEXABUTGTickParams@@@Z	STUB	DIFF	96.99	96.99	96.99	e2e17b76dee3b932ed1aaad74e36af2b29c5aa08	0b113c3bf5a9854f
+0x10461ee0	src/SrcCore/GCore/GObjects/WpnComMelee.cpp	?Tick@TWeaponComponentMelee@@UAEXABUTGTickParams@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	f784b2df86b5aaa3aa90f433494bfd54564109f2	f014cc80bf841aec
 0x104637a0	src/SrcCore/GCore/GObjects/WpnComMelee.cpp	?WeaponStateEntering@TWeaponComponentMelee@@UAEXW4eWeaponStates@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	fdbff25c773ed44f9158394dec7798110ed54b1c	61aa86d1dcd0eabc
 0x104637b0	src/SrcCore/GCore/GObjects/WpnComMelee.cpp	?WeaponStateExiting@TWeaponComponentMelee@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	c72d511eb3af76eaeec0b1408ebe10a9bc2e532b	dba77267fd596a6e
 0x10463870	src/SrcCore/GCore/GObjects/WpnComMelee.cpp	?ScaleAttackRadius@TWeaponComponentMelee@@QAEXMM@Z	FUNCTION	MATCH	100.00	100.00	100.00	fdbff25c773ed44f9158394dec7798110ed54b1c	d2cb1b06e2f7cb7e
@@ -15514,7 +15514,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10465130	src/SrcCore/GCore/GObjects/WpnComMelee.cpp	?Clear@TAttackRep_AITrans@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	d5501a76b4285ed2be5d43002b0696f76e038c89	c8b72fe78fd39243
 0x10465220	src/SrcCore/GCore/GObjects/WpnComMelee.cpp	??1TAttackInfo@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	d5501a76b4285ed2be5d43002b0696f76e038c89	4173bb597155dadd
 0x10465330	src/SrcCore/GCore/GObjects/WpnComMelee.cpp	?ToHavokVector@physics@@YA?AVhkVector4@@ABUTVector@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	30f5d5dbf125a97bf6d6e3bf4ea69c7a882efe0c	639bb2a23583f83b
-0x10465410	src/SrcCore/GCore/GObjects/WpnComMelee.cpp	??$rtti_cast@UTRigidBody@physics@@@@YAPAUTRigidBody@physics@@PAUTRTTI@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	fdbff25c773ed44f9158394dec7798110ed54b1c	9ab29e70c8f336de
+0x10465410	src/SrcCore/GCore/GObjects/WpnComMelee.cpp	??$rtti_cast@UTRigidBody@physics@@@@YAPAUTRigidBody@physics@@PAUTRTTI@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	fdbff25c773ed44f9158394dec7798110ed54b1c	e3ed1c440045eee5
 0x10465480	src/SrcCore/GCore/GObjects/WpnComMelee.cpp	??$XML_EnumAttr@H@TXMLPropertyFormatter@@QAE_NPBDAAHPBQBD@Z	FUNCTION	MATCH	100.00	100.00	100.00	81b11cf8c705b5328442bf753cf7bbe035c02f7b	58a2823cdc89cd3f
 0x104655c0	src/SrcCore/GCore/GObjects/WpnComMelee.cpp	??$XML_Element@UTWeaponAttackCapsule@@@TXMLPropertyFormatter@@QAEXPBDAAUTWeaponAttackCapsule@@00@Z	FUNCTION	MATCH	100.00	100.00	100.00	81b11cf8c705b5328442bf753cf7bbe035c02f7b	c540e3617b9d6d80
 0x10465700	src/SrcCore/GCore/GObjects/WpnComMelee.cpp	?At@?$TArray@PAUTAttackTable@@@@QBEABQAUTAttackTable@@H@Z	FUNCTION	MATCH	100.00	100.00	100.00	aee269982a1fd6a22b4ab115ca07c8b0e70292a6	121f8d34db7f28c9
@@ -21018,7 +21018,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x105d9830	src/SrcCore/GCore/AIAStarNavMesh.cpp	?CreateAStarNode@TAIAStarStorageNavMesh@@UAEPAUTAIAStarNodeNavMesh@@I@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	fd4041f9a2af70fb
 0x105d9870	src/SrcCore/GCore/AIAStarNavMesh.cpp	?DestroyAStarNode@TAIAStarStorageNavMesh@@UAEXPAUTAIAStarNodeNavMesh@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	a6cc9c2a5723f059
 0x105d9890	src/SrcCore/GCore/AIAStarNavMesh.cpp	?ClearVisitedNodeFlags@TAIAStarStorageNavMesh@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	26475b17eb1b2bd4
-0x105d98f0	src/SrcCore/GCore/AIAStarNavMesh.cpp	?GetAStarNeighbor@TAIAStarMapNavMeshPathFind@@QAEIPAUTAI@@PAUTAIAStarNodeNavMesh@@HPAUTAIAStarStorageNavMesh@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	c490cbab1c9787404da0ac192a5cbd3873c10e50	278e424764817276
+0x105d98f0	src/SrcCore/GCore/AIAStarNavMesh.cpp	?GetAStarNeighbor@TAIAStarMapNavMeshPathFind@@QAEIPAUTAI@@PAUTAIAStarNodeNavMesh@@HPAUTAIAStarStorageNavMesh@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	c490cbab1c9787404da0ac192a5cbd3873c10e50	82659a8432553ef3
 0x105da160	src/SrcCore/GCore/AIAStarNavMesh.cpp	?GetHeuristicDistance@TAIAStarGoalNavMeshPathFind@@QAEMPAUTAIAStarNodeNavMesh@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	a21827326e5313f1
 0x105da300	src/SrcCore/GCore/AIAStarNavMesh.cpp	?IsSearchFinished@TAIAStarGoalNavMeshPathFind@@QAE_NPAUTAIAStarNodeNavMesh@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	f051ff4b79d072d67475365278c58855a3a6d8f5	a4d5b0beb4a3c2cd
 0x105da880	src/SrcCore/GCore/AIAStarNavMesh.cpp	?Reset@TAIAStarNodeBase@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	ddb6062340f66d59
