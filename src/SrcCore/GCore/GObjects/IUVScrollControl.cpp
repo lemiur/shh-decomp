@@ -106,33 +106,33 @@ bool IUVScrollControl::Init() // FUNCTION: SHH 0x102b8da0
 	return true;
 }
 
-static void InitScrollMesh(TUVScrollMesh* mesh) // STUB: SHH 0x102b8e00 static InitScrollMesh // The model and sector lookup temporaries differ in the stack frame.
+static void InitScrollMesh(TUVScrollMesh* mesh) // FUNCTION: SHH 0x102b8e00 static InitScrollMesh
 {
-	TUVScrollMesh& UVScrollMesh = *mesh;
-	if (UVScrollMesh.m_pObject.GetPtr() && UVScrollMesh.m_pObject->Mesh())
+	TUVScrollMesh& Mesh = *mesh;
+	if (Mesh.m_pObject.GetPtr() && Mesh.m_pObject->Mesh())
 	{
-		TResource<TRndModel> model = UVScrollMesh.m_pObject->Mesh()->m_pModel;
-		UVScrollMesh.m_Model = model;
-		if (model.IsResourceValid() && model->GetNumMeshes())
+		TResource<TRndModel> pRndModel = Mesh.m_pObject->Mesh()->m_pModel;
+		Mesh.m_Model = pRndModel;
+		if (pRndModel.IsResourceValid() && pRndModel->GetNumMeshes())
 		{
-			if (!UVScrollMesh.m_dSubMeshList.IsEmpty())
+			if (!Mesh.m_dSubMeshList.IsEmpty())
 			{
-				int count = UVScrollMesh.m_dSubMeshList.Length();
-				if (!UVScrollMesh.m_SceneMeshName.IsEmpty())
-					count++;
-				UVScrollMesh.m_dSubMesh.SetLength(count, 0);
-				for (int i = 0, n = UVScrollMesh.m_dSubMesh.Length(); i < n; ++i)
-					UVScrollMesh.m_dSubMesh[i] = 0;
+				int ReserveAmount = Mesh.m_dSubMeshList.Length();
+				if (!Mesh.m_SceneMeshName.IsEmpty())
+					ReserveAmount++;
+				Mesh.m_dSubMesh.SetLength(ReserveAmount, 0);
+				for (int x = 0, CountX = Mesh.m_dSubMesh.Length(); x < CountX; ++x)
+					Mesh.m_dSubMesh[x] = 0;
 			}
-			for (int i = 0, n = UVScrollMesh.m_dSubMeshList.Length(); i < n; ++i)
+			for (int x = 0, CountX = Mesh.m_dSubMeshList.Length(); x < CountX; ++x)
 			{
-				TString& subMeshName = UVScrollMesh.m_dSubMeshList[i];
-				for (int j = 0, numMeshes = model->GetNumMeshes(); j < numMeshes; ++j)
+				TString& MeshString = Mesh.m_dSubMeshList[x];
+				for (int j = 0, CountJ = pRndModel->GetNumMeshes(); j < CountJ; ++j)
 				{
-					TRndMeshStatic* pSubMesh = model->GetMesh(j);
-					if (StrICmp(pSubMesh->GetName(), subMeshName.GetBufPtr()) == 0)
+					TRndMeshStatic* pMesh = pRndModel->GetMesh(j);
+					if (StrICmp(pMesh->GetName(), MeshString.GetBufPtr()) == 0)
 					{
-						UVScrollMesh.m_dSubMesh[i] = pSubMesh;
+						Mesh.m_dSubMesh[x] = pMesh;
 						break;
 					}
 				}
@@ -140,36 +140,36 @@ static void InitScrollMesh(TUVScrollMesh* mesh) // STUB: SHH 0x102b8e00 static I
 		}
 	}
 
-	if (!UVScrollMesh.m_SceneMeshName.IsEmpty())
+	if (!Mesh.m_SceneMeshName.IsEmpty())
 	{
-		char* pColon = StrChr(UVScrollMesh.m_SceneMeshName.GetBufPtr(), ':');
+		const char* pChar = StrChr(Mesh.m_SceneMeshName.GetBufPtr(), ':');
 		TResource<TRndWorld>& World = TRndWorld::GetWorld();
-		if (pColon && World.IsPtrValid())
+		if (pChar && World.IsPtrValid())
 		{
-			pColon++;
-			TRndWorld& rndWorld = *World;
-			for (int i = 0, nSectors = rndWorld.GetNumOfSectors(); i < nSectors; ++i)
+			pChar++;
+			TRndWorld* pWorld = &*World;
+			for (int i = 0, Count = pWorld->GetNumOfSectors(); i < Count; ++i)
 			{
-				TResource<TRndSector> sector = rndWorld.GetSector(i, false);
-				if (!sector.IsPtrValid())
+				TResource<TRndSector> Sector = pWorld->GetSector(i, false);
+				if (!Sector.IsPtrValid())
 					continue;
-				TRndSector* pSector = sector.GetPtr();
-				for (int j = 0, nModels = pSector->GetModelCount(); j < nModels; ++j)
+				TRndSector* pSector = Sector.GetPtr();
+				for (int j = 0, CountJ = pSector->GetModelCount(); j < CountJ; ++j)
 				{
-					TResource<TRndModel>& modelRes = pSector->GetModel(j);
-					if (!modelRes.IsPtrValid())
+					TResource<TRndModel>& Model = pSector->GetModel(j);
+					if (!Model.IsPtrValid())
 						continue;
-					UVScrollMesh.m_Model = modelRes;
-					TRndModel& model = *modelRes;
-					unsigned short meshIdx;
-					if (!model.GetMesh(TIDString(pColon), meshIdx))
+					Mesh.m_Model = Model;
+					TRndModel* pModel = &*Model;
+					unsigned short MeshIndex;
+					if (!pModel->GetMesh(TIDString(pChar), MeshIndex))
 						continue;
-					if (UVScrollMesh.m_dSubMesh.IsEmpty())
+					if (Mesh.m_dSubMesh.IsEmpty())
 					{
-						UVScrollMesh.m_dSubMesh.SetLength(1, 0);
-						UVScrollMesh.m_dSubMesh[0] = 0;
+						Mesh.m_dSubMesh.SetLength(1, 0);
+						Mesh.m_dSubMesh[0] = 0;
 					}
-					UVScrollMesh.m_dSubMesh[UVScrollMesh.m_dSubMesh.Length() - 1] = model.GetMesh(meshIdx);
+					Mesh.m_dSubMesh[Mesh.m_dSubMesh.Length() - 1] = pModel->GetMesh(MeshIndex);
 					break;
 				}
 			}
