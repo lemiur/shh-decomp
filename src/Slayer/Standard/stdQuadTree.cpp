@@ -116,7 +116,7 @@ TQuadTree* TQuadTree::IsPointIn(TQuadTree* node, TVector& v) // FUNCTION: SHH 0x
 
 
 
-TQuadTree* TQuadTree::CreateFromList(TVectorP* pos, unsigned int numVerts, unsigned int numFaces, unsigned int numLevel) // STUB: SHH 0x100945c0 // Only +0x306 pushes 139. X360 r +0x258 confirms ASSERT(node!=NULL) at 140 and the loop on 141. Keep the next assert at 142.
+TQuadTree* TQuadTree::CreateFromList(TVectorP* pos, unsigned int numVerts, unsigned int numFaces, unsigned int numLevel) // FUNCTION: SHH 0x100945c0
 {
 	TVector center;
 	TBoundBox box(pos[0], pos[0]);
@@ -136,9 +136,9 @@ TQuadTree* TQuadTree::CreateFromList(TVectorP* pos, unsigned int numVerts, unsig
 		TQuadTree* node = IsPointIn(root, center);
 
 
+
 		ASSERT(node!=NULL);
-		for (unsigned int j = 0; j < count; ++j)
-			node->m_TBox.AddPoint(TVector(pos[iVert + j]));
+		for (unsigned int j = 0; j < count; ++j) node->m_TBox.AddPoint(TVector(pos[iVert + j]));
 		ASSERT(node->m_Polys+1<NUM_QUADS_PER_NODE);
 		if (!node->m_DataPointer)
 		{
