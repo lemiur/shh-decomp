@@ -21964,7 +21964,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x106189b0	src/SrcCore/GCore/AITools.cpp	??4hkMatrix3@@QAEXABV0@@Z	FUNCTION	MATCH	100.00	100.00	100.00	30f5d5dbf125a97bf6d6e3bf4ea69c7a882efe0c	1a98ed8902f8065a
 0x10618ac0	src/SrcCore/GCore/AITools.cpp	?ToHavokRotation@physics@@YA?AVhkRotation@@ABUTMatrix4@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	30f5d5dbf125a97bf6d6e3bf4ea69c7a882efe0c	35ac2c83a8c82c0f
 0x10618cd0	src/SrcCore/GCore/AITools.cpp	??0hkMatrix3@@QAE@ABV0@@Z	FUNCTION	MATCH	100.00	100.00	100.00	30f5d5dbf125a97bf6d6e3bf4ea69c7a882efe0c	4f196434109e456b
-0x10618dc0	src/SrcCore/GCore/AITools.cpp	?setCols@hkMatrix3@@QAEXABVhkVector4@@00@Z	FUNCTION	MATCH	100.00	100.00	100.00	30f5d5dbf125a97bf6d6e3bf4ea69c7a882efe0c	9dae55bc14e1bfd5
+0x10618dc0	src/SrcCore/GCore/AITools.cpp	?setCols@hkMatrix3@@QAEXABVhkVector4@@00@Z	FUNCTION	MATCH	100.00	100.00	100.00	30f5d5dbf125a97bf6d6e3bf4ea69c7a882efe0c	65863cf60f2334d2
 0x10618ea0	src/SrcCore/GCore/AIWeaponMgr.cpp	??0TAIWeaponMgr@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	895cc9db70f53e1e24072832ce853c8b1da47776	cea0dbb3cd18f24c
 0x10618ec0	src/SrcCore/GCore/AIWeaponMgr.cpp	??1TAIWeaponMgr@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	895cc9db70f53e1e24072832ce853c8b1da47776	6af4ef616b186636
 0x10618ed0	src/SrcCore/GCore/AIWeaponMgr.cpp	?Initialize@TAIWeaponMgr@@QAE_NPAUTAI@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	895cc9db70f53e1e24072832ce853c8b1da47776	621907f622198196
@@ -71236,8 +71236,8 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10f94690	src/SrcCore/GHavokPhysics/HavokPhantom.cpp	?Contains@?$TArray@PAUTCollisionRep@physics@@@@QBE_NABQAUTCollisionRep@physics@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	aee269982a1fd6a22b4ab115ca07c8b0e70292a6	fdc638e1c9510b36
 0x10f946f0	src/SrcCore/GHavokPhysics/HavokPhantom.cpp	?releaseMemory@?$hkArray@UhkpRootCdBodyPair@@@@IAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	f051ff4b79d072d67475365278c58855a3a6d8f5	b8e2952de1797e5e
 0x10f94760	src/SrcCore/GHavokPhysics/HavokPhantom.cpp	??_GhkpPhantomOverlapListener@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	4df32c91c34de45db9d34b6bc93b8e5a9d259599	7548dae3d9297ef6
-0x10f947a0	src/SrcCore/GHavokPhysics/HavokPhantom.cpp	?collidableAddedCallback@TPhantomOverlapListener@physics@@UAEXABUhkpCollidableAddedEvent@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	f051ff4b79d072d67475365278c58855a3a6d8f5	01581313285d13e4
-0x10f948d0	src/SrcCore/GHavokPhysics/HavokPhantom.cpp	?collidableRemovedCallback@TPhantomOverlapListener@physics@@UAEXABUhkpCollidableRemovedEvent@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	f051ff4b79d072d67475365278c58855a3a6d8f5	f8b0c18e9ca17c09
+0x10f947a0	src/SrcCore/GHavokPhysics/HavokPhantom.cpp	?collidableAddedCallback@TPhantomOverlapListener@physics@@UAEXABUhkpCollidableAddedEvent@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	f051ff4b79d072d67475365278c58855a3a6d8f5	9c7e8db1c7e030e3
+0x10f948d0	src/SrcCore/GHavokPhysics/HavokPhantom.cpp	?collidableRemovedCallback@TPhantomOverlapListener@physics@@UAEXABUhkpCollidableRemovedEvent@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	f051ff4b79d072d67475365278c58855a3a6d8f5	6057e9556fdd34b5
 0x10f94a10	src/SrcCore/GHavokPhysics/HavokPhantom.cpp	??_GTPhantomOverlapListener@physics@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	4df32c91c34de45db9d34b6bc93b8e5a9d259599	ef745e57e372e5c6
 0x10f94a50	src/SrcCore/GHavokPhysics/HavokPhysicsManager.cpp	?Initialize@TPhysicsManager@physics@@SAXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	44a4bcf9fa8ffee6
 0x10f94ae0	src/SrcCore/GHavokPhysics/HavokPhysicsManager.cpp	?Uninitialize@TPhysicsManager@physics@@SAXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	49bc1b4c66badf70
@@ -71310,9 +71310,9 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10f97240	src/SrcCore/GHavokPhysics/HavokRagdoll.cpp	??0TGlobalMotorSettings@TRagdoll@physics@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	5d7efb2c5d7c18dc
 0x10f97290	src/SrcCore/GHavokPhysics/HavokRagdoll.cpp	?SetKeyframedBonesFromAnim@TRagdoll@physics@@IAEXMABUTMatrix4@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	4b8e62d1d423f0a0f594d46e02a010058ebb4816	570de6f35cdfe7ab
 0x10f97730	src/SrcCore/GHavokPhysics/HavokRagdoll.cpp	?SetKeyframedBonesFromRagdoll@TRagdoll@physics@@IAEXABUTMatrix4@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	4b8e62d1d423f0a0f594d46e02a010058ebb4816	aa3ddc05a10348b6
-0x10f97c50	src/SrcCore/GHavokPhysics/HavokRagdoll.cpp	?SetupRagdoll@TRagdoll@physics@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	0b05dabdbc60d96ae8b6d60ab1c9c25bff22f65a	b3d8be77bf4b9a13
+0x10f97c50	src/SrcCore/GHavokPhysics/HavokRagdoll.cpp	?SetupRagdoll@TRagdoll@physics@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	0b05dabdbc60d96ae8b6d60ab1c9c25bff22f65a	43df02dda5077baa
 0x10f98940	src/SrcCore/GHavokPhysics/HavokRagdoll.cpp	?SetRagdollPosition@TRagdoll@physics@@QAEXAAUTMatrix4@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	4b8e62d1d423f0a0f594d46e02a010058ebb4816	b90aa80ded8f05fb
-0x10f98b20	src/SrcCore/GHavokPhysics/HavokRagdoll.cpp	?Tick@TRagdoll@physics@@QAEXMABUTMatrix4@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	4b8e62d1d423f0a0f594d46e02a010058ebb4816	41adc1397dca7469
+0x10f98b20	src/SrcCore/GHavokPhysics/HavokRagdoll.cpp	?Tick@TRagdoll@physics@@QAEXMABUTMatrix4@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	4b8e62d1d423f0a0f594d46e02a010058ebb4816	c5474bfcd39a3157
 0x10f990d0	src/SrcCore/GHavokPhysics/HavokRagdoll.cpp	?StartRagdoll@TRagdoll@physics@@QAEXM@Z	FUNCTION	MATCH	100.00	100.00	100.00	4b8e62d1d423f0a0f594d46e02a010058ebb4816	c28ef895eb273bf1
 0x10f99180	src/SrcCore/GHavokPhysics/HavokRagdoll.cpp	?SetOwner@TRagdoll@physics@@QAEXPAUIObject@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	2ad8b47964c68b79
 0x10f99200	src/SrcCore/GHavokPhysics/HavokRagdoll.cpp	?InitSkel@TRagdoll@physics@@AAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	7b5ff0a82b0310e7
@@ -71354,7 +71354,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10f9bb60	src/SrcCore/GHavokPhysics/HavokRigidBody.cpp	?Event_AddedToWorld@TRigidBody@physics@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	81d5fa1b9bc01ad3
 0x10f9bb80	src/SrcCore/GHavokPhysics/HavokRigidBody.cpp	?Event_RemovedFromWorld@TRigidBody@physics@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	99290d1852b3fa5d
 0x10f9bba0	src/SrcCore/GHavokPhysics/HavokRigidBody.cpp	?AddToWorld@TRigidBody@physics@@AAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	c378302bbc776630
-0x10f9bbd0	src/SrcCore/GHavokPhysics/HavokRigidBody.cpp	?RemoveFromWorld@TRigidBody@physics@@AAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	678acda77fa3a437
+0x10f9bbd0	src/SrcCore/GHavokPhysics/HavokRigidBody.cpp	?RemoveFromWorld@TRigidBody@physics@@AAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	4a16a672bb70bf99
 0x10f9bc30	src/SrcCore/GHavokPhysics/HavokRigidBody.cpp	?Enable@TRigidBody@physics@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	adaa3fd5bde6ed5e
 0x10f9bc50	src/SrcCore/GHavokPhysics/HavokRigidBody.cpp	?EnableConstraints@TRigidBody@physics@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	6f99d80b843e65a2
 0x10f9bcb0	src/SrcCore/GHavokPhysics/HavokRigidBody.cpp	?Disable@TRigidBody@physics@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	7e5e4193c06fc6dc
@@ -71407,8 +71407,8 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10f9dfc0	src/SrcCore/GHavokPhysics/HavokRigidBody.cpp	??$InstantiateHavokClass@VhkpRigidBody@@VhkpRigidBodyCinfo@@@factory@physics@@YAPAVhkpRigidBody@@AAVhkpRigidBodyCinfo@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	717f574d8debb960907606e5c7f4ee888d83ec19	5b1225708d6f1b91
 0x10f9e080	src/SrcCore/GHavokPhysics/HavokRigidBody.cpp	??3hkpEntity@@SAXPAX@Z	FUNCTION	MATCH	100.00	100.00	100.00	717f574d8debb960907606e5c7f4ee888d83ec19	33ab65d5c712c36c
 0x10f9e0d0	src/SrcCore/GHavokPhysics/HavokRigidBody.cpp	??_GhkpEntityActivationListener@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	8ca84b6665b3e4fa
-0x10f9e110	src/SrcCore/GHavokPhysics/HavokRigidBody.cpp	?entityDeactivatedCallback@TEntityActivationListener@physics@@UAEXPAVhkpEntity@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	998aa9916a728f5a
-0x10f9e1b0	src/SrcCore/GHavokPhysics/HavokRigidBody.cpp	?entityActivatedCallback@TEntityActivationListener@physics@@UAEXPAVhkpEntity@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	8e8761791684a820
+0x10f9e110	src/SrcCore/GHavokPhysics/HavokRigidBody.cpp	?entityDeactivatedCallback@TEntityActivationListener@physics@@UAEXPAVhkpEntity@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	d3379e9660fbaeb2
+0x10f9e1b0	src/SrcCore/GHavokPhysics/HavokRigidBody.cpp	?entityActivatedCallback@TEntityActivationListener@physics@@UAEXPAVhkpEntity@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	a553462986e275ca
 0x10f9e250	src/SrcCore/GHavokPhysics/HavokRigidBody.cpp	??_GTEntityActivationListener@physics@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	3a69e4ad3befc038
 0x10f9e290	src/SrcCore/GHavokPhysics/HavokShapes.cpp	??0TShape@physics@@QAE@PAVhkpShape@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	39987ff9b42fd631
 0x10f9e2b0	src/SrcCore/GHavokPhysics/HavokShapes.cpp	??1TShape@physics@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	2dbcb0deb3f20321
@@ -71496,7 +71496,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10fa2a60	src/SrcCore/GHavokPhysics/HavokWorld.cpp	??1TWorld@physics@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	82c76acd3ef08f623ae9fcc373d68d68bd416cd3	fb6073eff2bae20e
 0x10fa2bb0	src/SrcCore/GHavokPhysics/HavokWorld.cpp	?PreCache@TWorld@physics@@QAEXABUTString@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	622aaf845d55e8bad39a0b6b0e4b53c063c5c970	c2cd797f37923d2d
 0x10fa2c20	src/SrcCore/GHavokPhysics/HavokWorld.cpp	?Cleanup@TWorld@physics@@QAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	e8bf98f26286c369
-0x10fa2c40	src/SrcCore/GHavokPhysics/HavokWorld.cpp	?Init@TWorld@physics@@QAEXABUTString@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	622aaf845d55e8bad39a0b6b0e4b53c063c5c970	574658809766c214
+0x10fa2c40	src/SrcCore/GHavokPhysics/HavokWorld.cpp	?Init@TWorld@physics@@QAEXABUTString@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	622aaf845d55e8bad39a0b6b0e4b53c063c5c970	c041b0f99eddcb1f
 0x10fa3220	src/SrcCore/GHavokPhysics/HavokWorld.cpp	?SetWorldCollisionFilter@TWorld@physics@@QAEXHI@Z	FUNCTION	MATCH	100.00	100.00	100.00	82c76acd3ef08f623ae9fcc373d68d68bd416cd3	21d2f02ec4a44b7e
 0x10fa3340	src/SrcCore/GHavokPhysics/HavokWorld.cpp	?Tick@TWorld@physics@@QAEXM@Z	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	b3a3561d310b7741
 0x10fa3370	src/SrcCore/GHavokPhysics/HavokWorld.cpp	?SnapshotWorld@TWorld@physics@@QAE_NXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	caf04643db8da43d
