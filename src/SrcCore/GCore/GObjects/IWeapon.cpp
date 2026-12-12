@@ -248,7 +248,7 @@ IWeapon::IWeapon() // FUNCTION: SHH 0x104397f0 // The initializer list and inlin
 }
 
 
-IWeapon::~IWeapon() // STUB: SHH 0x10439b10 // code-exact (X360 _d names idx/count); frame 0x84 vs retail 0x80: ours reserves 4 more bytes above the first temporary (a declined At trial under the first loop; .At(i) there changes nothing) // /Ob1 probe: frame 0x84 vs retail 0x80; retail frame with a 16-store inline call first in the body (+16 IL charged before the first site) or one more inline site after the last one (one more later site)
+IWeapon::~IWeapon() // FUNCTION: SHH 0x10439b10
 {
 	for (unsigned int i = 0; i < m_components.Length(); ++i)
 	{
@@ -258,7 +258,7 @@ IWeapon::~IWeapon() // STUB: SHH 0x10439b10 // code-exact (X360 _d names idx/cou
 	for (int idx = 0, count = m_animations.Length(); idx < count; ++idx)
 	{
 		if (m_animations[idx].m_animationHandle.IsPtrValid())
-			IEngine()->Res()->Unlock(m_animations[idx].m_animationHandle.m_pResBase, false, false);
+			IEngine()->Res()->Unlock(m_animations[idx].m_animationHandle);
 	}
 }
 

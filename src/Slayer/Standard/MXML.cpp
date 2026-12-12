@@ -31,7 +31,7 @@ CXMLTree& CXMLTree::operator=(const CXMLTree& aXMLTree) // FUNCTION: SHH 0x10cb5
 	return *this;
 }
 
-void CXMLTree::CopyTree(const CXMLTree& aXMLTree) // STUB: SHH 0x10cb84f0 // Tree copy temporary lifetimes and array assignment order differ.
+void CXMLTree::CopyTree(const CXMLTree& aXMLTree) // STUB: SHH 0x10cb84f0 // Tree copy temporary lifetimes and array assignment order differ. // Codex lane 7 run 1 matched this in match.exe, but its MXML.cpp edits move ReadNodes 0x10cb7dd0 in the linked /O2 image (gate RED at +0x221); backed out 2026-12-12. Test any edit here with gate.exe --allow-dirty, not only match
 {
 	m_data.tag = aXMLTree.m_data.tag;
 	m_data.value = aXMLTree.m_data.value;
@@ -161,7 +161,7 @@ CXMLTree* CXMLTree::FindChildKey(const char* pszKey) // FUNCTION: SHH 0x10cb7270
 	return GetChild(HasChildKey(pszKey));
 }
 
-CXMLTree* CXMLTree::FindDescendentKey(const char* pszKey, bool bDepthFirst) // STUB: SHH 0x10cb72b0 // The recursive search and its early return have a different branch layout.
+CXMLTree* CXMLTree::FindDescendentKey(const char* pszKey, bool bDepthFirst) // STUB: SHH 0x10cb72b0 // The recursive search and its early return have a different branch layout. // Codex lane 7 run 1 matched this in match.exe, but its MXML.cpp edits move ReadNodes 0x10cb7dd0 in the linked /O2 image (gate RED at +0x221); backed out 2026-12-12. Test any edit here with gate.exe --allow-dirty, not only match
 {
 	if (bDepthFirst)
 	{
@@ -356,7 +356,7 @@ TString CXMLTree::CreateSchemasString() // FUNCTION: SHH 0x10cb6250
 
 
 
-bool CXMLTree::SaveNode(const TStdFileHandle*& fileHandle, int nLevel) // STUB: SHH 0x10cb6510 // The save error path and string cleanup differ.
+bool CXMLTree::SaveNode(const TStdFileHandle*& fileHandle, int nLevel) // STUB: SHH 0x10cb6510 // The save error path and string cleanup differ. // Codex lane 7 run 1 matched this in match.exe, but its MXML.cpp edits move ReadNodes 0x10cb7dd0 in the linked /O2 image (gate RED at +0x221); backed out 2026-12-12. Test any edit here with gate.exe --allow-dirty, not only match
 {
 
 	bool bReturn = false;
@@ -550,7 +550,7 @@ ETokenType MXML::ReadToken() // FUNCTION: SHH 0x10cb5650
 
 
 
-int MXML::ReadValue(unsigned int startPos) // STUB: SHH 0x10cb5710 // The inlined SeekChar tail has a different branch layout.
+int MXML::ReadValue(unsigned int startPos) // STUB: SHH 0x10cb5710 // The inlined SeekChar tail has a different branch layout. // Codex lane 7 run 2 matched ReadValue alone, but its MXML.cpp edit breaks ReadNodes 0x10cb7dd0 (99.4%) in this /O2 unit; backed out 2026-12-12
 {
 	int endPos = SeekChar('<', startPos);
 	int valuePos = SeekAlphaChar(startPos);

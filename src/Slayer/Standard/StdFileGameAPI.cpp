@@ -689,7 +689,7 @@ int StdFile::Seek(const TStdFileHandle* fileHandle, EStdFileSeekMode SeekPos, in
 	return 0;
 }
 
-int StdFile::Serialize(const TStdFileHandle* fileHandle, int buffSize, void* pBuff) // STUB: SHH 0x100b0f60 // X360 _d names (nBytes, pSource) byte-neutral. From the ReadSync push (+0x315) on, retail reuses ecx after the m_syncReadMode test where ours rotates to edx; braces around the four calls do not move it. PC asserts are X360+15 but Close starts at 788, so the PC tail is shorter than X360's
+int StdFile::Serialize(const TStdFileHandle* fileHandle, int buffSize, void* pBuff) // STUB: SHH 0x100b0f60 // Explicit int and double negation keep edx at +315. Only X360 d line 756 is free before ReadSync, one guard gives eax. Trace PC read-mode macros.
 {
 
 

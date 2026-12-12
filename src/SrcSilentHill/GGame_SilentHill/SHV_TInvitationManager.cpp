@@ -68,7 +68,7 @@ void TInvitationManager::RemoveTopItemFromDisplay() // FUNCTION: SHH 0x10ea6e30
 	}
 }
 
-void TInvitationManager::DisplayTopItem() // STUB: SHH 0x10ea6f00 // FRAME -4 (0x68 vs 0x6c), code exact: the first of the five declined Top() trials skips its nested At (TErrorString temp) while the other four try it; retail reserves it at all five. Neutral IL in the caller, TArray<T>::At/IsEmpty spellings in Top and the X360 StdStack.h layout (IsEmpty/Length multi-line, Length after Top) change nothing. // /Ob1 probe: frame 0x68 vs retail 0x6c; retail frame with 64 more caller statements first in the body (+64 caller IL)
+void TInvitationManager::DisplayTopItem() // STUB: SHH 0x10ea6f00 // Frame 68 vs 6c. Top qualification, unsigned index and IsEmpty via Length stay 68. A null statement in ASSERTMSG restores the first At trial but loses 65 claims. Check the later TInvitation copy and destructor sites.
 {
 	_UI::IUIManager* pUImgr = _UI::IUIManager::Instance();
 

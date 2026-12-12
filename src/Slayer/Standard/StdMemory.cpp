@@ -1773,7 +1773,7 @@ void Mem_Free(void* pData) // FUNCTION: SHH 0x100fd390
 		free(pAllocation);
 }
 
-void* __Mem_Allocate(unsigned int size, unsigned int alignment, const char* pFileSource, int lineSource) // STUB: SHH 0x100ff3b0 // Two differences: retail adds padding + g_DefaultAlignment before size (X360 _d 862/865/869 adds size + padding first; the X360 order and ours compile alike), and retail keeps the second peak compare after the max (cmp eax, ecx on the max register) where ours folds it. X360 _d has only the if (879-880), so the PC max statement is a PC-only line; a MathMax form is not visible in this unit. X360 _d is the Xbox heap path (HeapMalloc, guard bands, breakpoint tests), no PC body to rebuild on. Permuter (8v): no closer state (operand order and association of the size sums, compound forms, temporaries).
+void* __Mem_Allocate(unsigned int size, unsigned int alignment, const char* pFileSource, int lineSource) // STUB: SHH 0x100ff3b0 // A local for padding plus alignment gives 902/900, unsigned promotion stays 900 with size first. Trace g_DefaultAlignment across AddAllocation.
 {
 	if (size == 0)
 		return 0;
@@ -1849,13 +1849,13 @@ void* __Mem_Allocate(unsigned int size, unsigned int alignment, const char* pFil
 		if (pThreadStats)
 		{
 			++pThreadStats->pMemCategoryCur->countAllocs;
-			pThreadStats->pMemCategoryCur->current += pNode->size + (pNode->padding + g_DefaultAlignment);
+			pThreadStats->pMemCategoryCur->current += pNode->size + pNode->padding + g_DefaultAlignment;
 			if (pThreadStats->pMemHidden)
-				pThreadStats->bytesDuringHidden += pNode->size + (pNode->padding + g_DefaultAlignment);
+				pThreadStats->bytesDuringHidden += pNode->size + pNode->padding + g_DefaultAlignment;
 		}
 		++s_MemCategoryStats.nSequence;
 		++s_MemCategoryStats.curMemoryCount;
-		s_MemCategoryStats.curMemory += pNode->size + (pNode->padding + g_DefaultAlignment);
+		s_MemCategoryStats.curMemory += pNode->size + pNode->padding + g_DefaultAlignment;
 		if (s_MemCategoryStats.curMemoryCount > s_MemCategoryStats.peakMemoryCount)
 			s_MemCategoryStats.peakMemoryCount = s_MemCategoryStats.curMemoryCount;
 		if (s_MemCategoryStats.curMemory > s_MemCategoryStats.peakMemory)
@@ -1864,8 +1864,8 @@ void* __Mem_Allocate(unsigned int size, unsigned int alignment, const char* pFil
 		const unsigned int totalMemory = s_MemCategoryStats.curMemory + g_memoryPeakAllocation_Physical;
 		// R36: The original checks the peak again after updating it.
 		g_memoryPeakAllocation = totalMemory > g_memoryPeakAllocation ? totalMemory : g_memoryPeakAllocation;
-		if (totalMemory > g_memoryPeakAllocation)
-			g_memoryPeakAllocation = totalMemory;
+		if (s_MemCategoryStats.curMemory + g_memoryPeakAllocation_Physical > g_memoryPeakAllocation)
+			g_memoryPeakAllocation = s_MemCategoryStats.curMemory + g_memoryPeakAllocation_Physical;
 
 		++*IStandard->base.m_memAllocs;
 		++*IStandard->base.m_memAllocForTimers;

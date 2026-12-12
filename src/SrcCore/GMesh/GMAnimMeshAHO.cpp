@@ -77,7 +77,7 @@ void TGMAnimMeshAHO::ComputeAccumulatedMatrixDelta(TQuat& dstRot, TVector& dstTr
 
 
 
-void TGMAnimMeshAHO::CalcDelta(TVector& dstTrans, TQuat& dstRot, const TMatrix4& charMtx, const float dt, float animTranslationOnlyScalingFactor) // STUB: SHH 0x10bfc210 // /Ob1 budget: retail calls TMatrix4() for the first operator*'s result and expands charInvTM's, ours the reverse // X360 _d 89-90 unbraced else and 121-124 braced if (adopted, byte-neutral); retail rejects the first operator*'s nested TMatrix4() and expands the second's: its share at the first site is smaller (more later inline sites or more IL before it)
+void TGMAnimMeshAHO::CalcDelta(TVector& dstTrans, TQuat& dstRot, const TMatrix4& charMtx, const float dt, float animTranslationOnlyScalingFactor) // FUNCTION: SHH 0x10bfc210
 {
 	TMatrix4 curAnimDeltaTM;
 

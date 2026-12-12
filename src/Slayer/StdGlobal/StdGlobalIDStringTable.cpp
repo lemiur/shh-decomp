@@ -433,7 +433,7 @@ inline void TStringTable_Implementation::TNameTable::Append(TTextReader& r) // F
 
 
 
-inline const char* TStringTable_Implementation::TNameTable::operator[](const TIDString& key) const // STUB: SHH 0x10ef5120 // /Ob1 tree: code identical; frame 0x90 vs retail 0x74 because ours tries std::_Lower_bound inside the lower_bound trial (28-byte nested reservation) and retail does not. TEntry ctors defined out of class on X360 lines 464/465 change nothing.
+inline const char* TStringTable_Implementation::TNameTable::operator[](const TIDString& key) const // STUB: SHH 0x10ef5120 // Frame 0x90/0x74. Implicit key conversion with explicit lower_bound types gives 0x8c, negated equality is neutral. Check _Dist_type forwarding before the 28-byte _Lower_bound trial.
 {
 	const TEntry* i = std::lower_bound(m_Index.Begin(), m_Index.End(), TEntry(key));
 	if (m_Index.End() == i)

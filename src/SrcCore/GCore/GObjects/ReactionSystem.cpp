@@ -1160,7 +1160,7 @@ void TReactionTable::GetSoundEntry(TSubtable_Rule* pRule, TReactionRule& rule, c
 	rule.tbl_pitchVariation = pRule->pitchVariation;
 }
 
-TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int tableType) // STUB: SHH 0x10707a70 // code-exact, frame 7668 = retail with dEntry[i] on line 1313; 36 slot rows differ: the three InitializeFromDelimitedData trials reserve 4 bytes less than retail's and the later dEntry[...] sites 4 more (no single [] / At toggle improves)
+TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int tableType) // STUB: SHH 0x10707a70 // Inline TSubtable_Rule and TSubtable with [] at 990/1373/1422/1705 leaves +24 bytes. Inline TBitField::Set reduces this to +12 at +9f7/+1491/+14c2. Check later wrapper calls, Push adds its own slots.
 {
 
 

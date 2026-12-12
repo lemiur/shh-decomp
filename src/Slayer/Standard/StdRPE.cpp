@@ -29,7 +29,7 @@ static int L_CompareString(const TString* p1, const TString* p2) // FUNCTION: SH
 
 
 
-bool TResourcePack::Create(const TString& outputFile, TArray<TString>& dInputFile) // STUB: SHH 0x10c9f690 // Pack padding source and the lifetime of the index and file temporaries still differ.
+bool TResourcePack::Create(const TString& outputFile, TArray<TString>& dInputFile) // STUB: SHH 0x10c9f690 // X360 r +3ec confirms &pBuffer, +190 confirms Sort(0, Length()). 992/988. Trace pBuffer vs error temp slots at +37 and +166. PC asserts 65/86.
 {
 	TIndexHeader header;
 	const int BOUNDARY_ALIGNMENT = 2048;
@@ -50,8 +50,8 @@ bool TResourcePack::Create(const TString& outputFile, TArray<TString>& dInputFil
 	fwrite(&header, sizeof(header), 1, pFile);
 
 	int indexEnd = dInputFile.Length() * sizeof(TIndexEntry) + ftell(pFile);
-	int fileOffset = (indexEnd + BOUNDARY_ALIGNMENT - 1) & ~(BOUNDARY_ALIGNMENT - 1);
-
+	int dataStart = (indexEnd + BOUNDARY_ALIGNMENT - 1) & ~(BOUNDARY_ALIGNMENT - 1);
+	int fileOffset = dataStart;
 	for (int i = 0; i < dInputFile.Length(); ++i)
 	{
 		TString str(dInputFile[i]);
@@ -74,7 +74,7 @@ bool TResourcePack::Create(const TString& outputFile, TArray<TString>& dInputFil
 		ftell(pFile);
 		fwrite(&entry, sizeof(entry), 1, pFile);
 	}
-	fwrite(pBuffer, ((indexEnd + BOUNDARY_ALIGNMENT - 1) & ~(BOUNDARY_ALIGNMENT - 1)) - indexEnd, 1, pFile);
+	fwrite(&pBuffer, dataStart - indexEnd, 1, pFile); // R36: The original writes padding from the address of the pointer.
 
 	ftell(pFile);
 	unsigned char padBuffer[BOUNDARY_ALIGNMENT];

@@ -1,7 +1,7 @@
 // flags: /O2 /Ob2
 #include "StdBitArray.h"
 #include "StdAssert.h"
-unsigned int GetBits(const unsigned char* pBits, int bitOffs, int bitLength) // STUB: SHH 0x10c9b300 // Partial-byte extraction uses different byte registers and shift sequences.
+unsigned int GetBits(const unsigned char* pBits, int bitOffs, int bitLength) // STUB: SHH 0x10c9b300 // Initializing value first fixes the prologue. A separate tail return (190/189) puts the cursor in edi. Check the shared byte load and mask spill at +2f.
 {
 	pBits += bitOffs >> 3;
 	bitOffs &= 7;
@@ -70,7 +70,7 @@ unsigned int GetBits(const unsigned char* pBits, int bitOffs, int bitLength) // 
 
 
 
-void PrintBits(const unsigned char* pBits, int numBits, TString& str) // STUB: SHH 0x10c9b3f0 // Bit test and TString temporary lifetime produce different code.
+void PrintBits(const unsigned char* pBits, int numBits, TString& str) // STUB: SHH 0x10c9b3f0 // Staged byte index and byte AND still use ecx for bit & 7 (263/266). Trace the shift operand across the two TString branches, X360 r lines 79-84.
 {
 	str = "";
 	for (int bit = 0; bit < numBits; ++bit)
@@ -92,7 +92,7 @@ void PrintBits(const unsigned char* pBits, int numBits, TString& str) // STUB: S
 
 
 
-void SetBits(unsigned char* pBits, int bitOffs, int bitLength, unsigned int value) // STUB: SHH 0x10c9b540 // Partial-byte merge ordering and loop register allocation differ.
+void SetBits(unsigned char* pBits, int bitOffs, int bitLength, unsigned int value) // STUB: SHH 0x10c9b540 // Only push at +11c differs. Both the PC push 0xaa and X360 r line 170 place the final ASSERT three lines earlier. Restore the layout around line 170.
 {
 	unsigned char* pBitsOrig = pBits;
 	int bitOffsOrig = bitOffs;
@@ -107,7 +107,8 @@ void SetBits(unsigned char* pBits, int bitOffs, int bitLength, unsigned int valu
 		if (bitOffs + bitLength < 8)
 		{
 			unsigned char shift = 8 - bitLength - bitOffs;
-			unsigned char mask = ((1 << bitLength) - 1) << shift;
+			unsigned char mask = (1 << bitLength) - 1;
+			mask <<= shift;
 			unsigned char bits = value >> (24 + bitOffs);
 			*pBits = (*pBits & ~mask) | (bits & mask);
 			bitLength = 0;
@@ -116,14 +117,13 @@ void SetBits(unsigned char* pBits, int bitOffs, int bitLength, unsigned int valu
 		{
 			int bits = 8 - bitOffs;
 			unsigned char data = value >> (32 - bits);
+			value <<= bits;
+			bitLength -= bits;
 			unsigned char mask = (1 << bits) - 1;
 			*pBits = (*pBits & ~mask) | (data & mask);
 			++pBits;
-			value <<= bits;
-			bitLength -= bits;
 		}
 	}
-
 	if (bitLength >= 8)
 	{
 		unsigned int bytes = static_cast<unsigned int>(bitLength) >> 3;
@@ -139,11 +139,11 @@ void SetBits(unsigned char* pBits, int bitOffs, int bitLength, unsigned int valu
 	if (bitLength)
 	{
 		unsigned char shift = 8 - bitLength;
-		unsigned char mask = ((1 << bitLength) - 1) << shift;
+		unsigned char mask = (1 << bitLength) - 1;
+		mask <<= shift;
 		unsigned char bits = (value >> (32 - bitLength)) << shift;
 		*pBits = (*pBits & ~mask) | (bits & mask);
 	}
-
 
 
 

@@ -34,11 +34,11 @@ TConsoleInterface* g_lpConsole;
 
 #include "../../eGraphics/Helpers/Rnd2DPrim.h"
 
-
-
-
-
-
+// The PS3 symbols also record this overload alongside the two in StdString.h.
+static inline bool EqualsI(const TString& str1, const char* str2)
+{
+	return StrICmp(*str1, str2) == 0;
+}
 
 
 
@@ -1298,7 +1298,7 @@ void TConsole::GetMeasures() // FUNCTION: SHH 0x10f50020
 
 
 
-void TConsole::SetPreferences(const TArray<TString>& dPrefs) // STUB: SHH 0x10f50130 // Instructions agree; from dPrefs[5] on retail keeps an unused slot before each operator[] temporary, ours after (frame 0x74 vs 0x78). // 8t: X360 _d 1316-1319 store vOffset/vExtent one member per line (12 PPC each: At, ToInt, convert), so no one-line TVector2 Set or ctor applies.
+void TConsole::SetPreferences(const TArray<TString>& dPrefs) // FUNCTION: SHH 0x10f50130
 {
 	TConsoleWindow* lpWindow = 0;
 	if (dPrefs.Length() < 7)
@@ -1311,7 +1311,7 @@ void TConsole::SetPreferences(const TArray<TString>& dPrefs) // STUB: SHH 0x10f5
 	vExtent.y = static_cast<float>(dPrefs[4].ToInt());
 	bool fVisible = dPrefs[5].ToInt() != 0;
 	unsigned int ulDocking = dPrefs[6].ToInt();
-	if (EqualsI(*dPrefs[0], "console"))
+	if (EqualsI(dPrefs[0], "console"))
 	{
 		lpWindow = this;
 		fVisible = lpWindow->GetVisible();

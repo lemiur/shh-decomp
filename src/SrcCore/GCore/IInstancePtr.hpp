@@ -441,12 +441,12 @@ private:
 
 
 
-
-
-
-
-
-
+// PS3 symbols record rtti_cast<T, U>(IInstancePtr<U>&) for both upcasts and downcasts.
+template <class T, class U>
+inline T* rtti_cast(IInstancePtr<U>& pData)
+{
+	return rtti_cast<T>(pData.GetPtr());
+}
 
 template <class T, class U>
 inline bool operator==(const IInstancePtr<T>& lhs, const IInstancePtr<U>& rhs) {

@@ -940,7 +940,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam) 
 
 
 
-int ExecuteGame(bool showTitleScreen, HINSTANCE hInst) // STUB: SHH 0x1118dbd0 // Retail allocates 0 to ebp and showTitleScreen/bQuit to ebx instead of 0 to ebx.
+int ExecuteGame(bool showTitleScreen, HINSTANCE hInst) // STUB: SHH 0x1118dbd0 // /O2 916/920. showTitleScreen != true restores EBX and the bQuit spill but gives 922. !!bQuit at cleanup gives 917 without the spill. Split guards stay 916. Check the title guard and ASSERT together for test bl,bl.
 {
 	launchParameters.Set(__argc, __argv);
 	StdSystemMemTracker::Enable(true);
@@ -1015,7 +1015,7 @@ int ExecuteGame(bool showTitleScreen, HINSTANCE hInst) // STUB: SHH 0x1118dbd0 /
 	return -1;
 }
 
-void TShellImplementation::DisplayQueuedWarnings() // STUB: SHH 0x1118e050 // 1122/1122 (99.5%); unused TString slot at [esp+0x2c] vs retail [esp+0x24]. // /O2 slot order: no local name, declaration order (swapped, one declarator list, inside the loop scope), reference-bound temporary or named temporaries for the two TString arguments moves the unused TString below the two temporaries (permuter, 320 states)
+void TShellImplementation::DisplayQueuedWarnings() // FUNCTION: SHH 0x1118e050
 {
 	int totalWarnings = 0;
 	TString message;
@@ -1028,49 +1028,49 @@ void TShellImplementation::DisplayQueuedWarnings() // STUB: SHH 0x1118e050 // 11
 			message.Append(TString("%s: %d\n", WARNING_CATEGORY_NAMES[i], queuedWarnings[i].Length()));
 		}
 	}
-	if (totalWarnings)
+	if (!totalWarnings)
+		return;
+	if (!message.IsEmpty())
 	{
-		if (!message.IsEmpty())
-		{
-			TString summary("You had warnings in the following categories...\n");
-			summary.Append(message);
-			DisplayWarningMessage(summary.GetBufPtr(), "Warnings");
-		}
-		bool bPrintedHeader = false;
-		for (int i = 0; i < WARNING_Count; i++)
-		{
-			int count = queuedWarnings[i].Length();
-			if (count)
-			{
-				if (!bPrintedHeader)
-					ShellUserMessage("*******************************************");
-				bPrintedHeader = true;
-				message.Set("*** You had %d %s warnings ***", count, WARNING_CATEGORY_NAMES[i]);
-				ShellUserMessage(message.GetBufPtr());
-				message.Append("\n");
-				for (int j = 0; j < count; j++)
-				{
-					TString line("   %s\n", queuedWarnings[i].At(j).GetBufPtr());
-					if (j < 55)
-						message.Append(line);
-					else
-					{
-						if (j == 55)
-							message.Append(TString("   <%d more>", count - 55));
-					}
-				}
-				if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->warnCategories[i])
-					DisplayWarningMessage(message.GetBufPtr(), TString("%s Warnings", WARNING_CATEGORY_NAMES[i]).GetBufPtr());
-			}
-		}
-		if (bPrintedHeader)
-			ShellUserMessage("*******************************************");
-		for (int i = 0; i < WARNING_Count; i++)
-			queuedWarnings[i].Clear();
+		TString summary("You had warnings in the following categories...\n");
+		summary.Append(message);
+		DisplayWarningMessage(summary.GetBufPtr(), "Warnings");
 	}
+	bool bPrintedHeader = false;
+	for (int i = 0; i < WARNING_Count; i++)
+	{
+		int count = queuedWarnings[i].Length();
+		if (count)
+		{
+			if (!bPrintedHeader)
+				ShellUserMessage("*******************************************");
+			bPrintedHeader = true;
+			message.Set("*** You had %d %s warnings ***", count, WARNING_CATEGORY_NAMES[i]);
+			ShellUserMessage(message.GetBufPtr());
+			message.Append("\n");
+			for (int j = 0; j < count; j++)
+			{
+				TString line("   %s\n", queuedWarnings[i].At(j).GetBufPtr());
+				if (j < 55)
+					message.Append(line);
+				else
+				{
+					if (j == 55)
+						message.Append(TString("   <%d more>", count - 55));
+				}
+			}
+			if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->warnCategories[i])
+				DisplayWarningMessage(message.GetBufPtr(), TString("%s Warnings", WARNING_CATEGORY_NAMES[i]).GetBufPtr());
+		}
+	}
+	if (bPrintedHeader)
+		ShellUserMessage("*******************************************");
+	for (int i = 0; i < WARNING_Count; i++)
+		queuedWarnings[i].Clear();
 }
 
-void ShellDisplayQueuedWarnings() // STUB: SHH 0x1118e5d0 // 1111/1111 (99.5%); unused TString slot at [esp+0x2c] vs retail [esp+0x24]. // /O2 slot order: no local name, declaration order (swapped, one declarator list, inside the loop scope), reference-bound temporary or named temporaries for the two TString arguments moves the unused TString below the two temporaries (permuter, 320 states)
+
+void ShellDisplayQueuedWarnings() // FUNCTION: SHH 0x1118e5d0
 {
 	bQueueWarnings = false;
 	int totalWarnings = 0;
@@ -1084,44 +1084,43 @@ void ShellDisplayQueuedWarnings() // STUB: SHH 0x1118e5d0 // 1111/1111 (99.5%); 
 			message.Append(TString("%s: %d\n", WARNING_CATEGORY_NAMES[i], queuedWarnings[i].Length()));
 		}
 	}
-	if (totalWarnings)
+	if (!totalWarnings)
+		return;
+	if (!message.IsEmpty())
 	{
-		if (!message.IsEmpty())
-		{
-			TString summary("You had warnings in the following categories...\n");
-			summary.Append(message);
-			DisplayWarningMessage(summary.GetBufPtr(), "Warnings");
-		}
-		bool bPrintedHeader = false;
-		for (int i = 0; i < WARNING_Count; i++)
-		{
-			int count = queuedWarnings[i].Length();
-			if (count)
-			{
-				if (!bPrintedHeader)
-					ShellUserMessage("*******************************************");
-				bPrintedHeader = true;
-				message.Set("*** You had %d %s warnings ***", count, WARNING_CATEGORY_NAMES[i]);
-				ShellUserMessage(message.GetBufPtr());
-				message.Append("\n");
-				for (int j = 0; j < count; j++)
-				{
-					TString line("   %s\n", queuedWarnings[i].At(j).GetBufPtr());
-					if (j < 55)
-						message.Append(line);
-					else
-					{
-						if (j == 55)
-							message.Append(TString("   <%d more>", count - 55));
-					}
-				}
-				if (IStandard->base.pIF->pStaticParams->warnCategories[i])
-					DisplayWarningMessage(message.GetBufPtr(), TString("%s Warnings", WARNING_CATEGORY_NAMES[i]).GetBufPtr());
-			}
-		}
-		if (bPrintedHeader)
-			ShellUserMessage("*******************************************");
-		for (int i = 0; i < WARNING_Count; i++)
-			queuedWarnings[i].Clear();
+		TString summary("You had warnings in the following categories...\n");
+		summary.Append(message);
+		DisplayWarningMessage(summary.GetBufPtr(), "Warnings");
 	}
+	bool bPrintedHeader = false;
+	for (int i = 0; i < WARNING_Count; i++)
+	{
+		int count = queuedWarnings[i].Length();
+		if (count)
+		{
+			if (!bPrintedHeader)
+				ShellUserMessage("*******************************************");
+			bPrintedHeader = true;
+			message.Set("*** You had %d %s warnings ***", count, WARNING_CATEGORY_NAMES[i]);
+			ShellUserMessage(message.GetBufPtr());
+			message.Append("\n");
+			for (int j = 0; j < count; j++)
+			{
+				TString line("   %s\n", queuedWarnings[i].At(j).GetBufPtr());
+				if (j < 55)
+					message.Append(line);
+				else
+				{
+					if (j == 55)
+						message.Append(TString("   <%d more>", count - 55));
+				}
+			}
+			if (IStandard->base.pIF->pStaticParams->warnCategories[i])
+				DisplayWarningMessage(message.GetBufPtr(), TString("%s Warnings", WARNING_CATEGORY_NAMES[i]).GetBufPtr());
+		}
+	}
+	if (bPrintedHeader)
+		ShellUserMessage("*******************************************");
+	for (int i = 0; i < WARNING_Count; i++)
+		queuedWarnings[i].Clear();
 }
