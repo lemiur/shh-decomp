@@ -116,9 +116,10 @@ TQuadTree* TQuadTree::IsPointIn(TQuadTree* node, TVector& v) // FUNCTION: SHH 0x
 
 
 
-TQuadTree* TQuadTree::CreateFromList(TVectorP* pos, unsigned int numVerts, unsigned int numFaces, unsigned int numLevel) // STUB: SHH 0x100945c0 // Vertex bounds and leaf assignment emit different aggregate operations.
+TQuadTree* TQuadTree::CreateFromList(TVectorP* pos, unsigned int numVerts, unsigned int numFaces, unsigned int numLevel) // STUB: SHH 0x100945c0 // Verified +306 is the only difference (139 vs PC and X360 r 140). Restore the node ASSERT to 140 with the loop on 141 and the next ASSERT fixed at 142.
 {
-	TBoundBox box(static_cast<TVector>(pos[0]), static_cast<TVector>(pos[0]));
+	TVector center;
+	TBoundBox box(pos[0], pos[0]);
 	for (unsigned int i = 1; i < numVerts; ++i)
 		box.AddPoint(TVector(pos[i]));
 	TQuadTree* root = new TQuadTree;
@@ -129,16 +130,15 @@ TQuadTree* TQuadTree::CreateFromList(TVectorP* pos, unsigned int numVerts, unsig
 	unsigned int iVert = 0;
 	for (unsigned int i = 0; i < numFaces; ++i)
 	{
-		TVectorP* pFace = pos + iVert;
+		TVectorP* pFace = &pos[iVert];
 		unsigned int count = extractNumFaces(pFace);
-		TVector center;
 		getPolyCenter(pFace, count, center);
 		TQuadTree* node = IsPointIn(root, center);
 
 
 		ASSERT(node!=NULL);
 		for (unsigned int j = 0; j < count; ++j)
-			node->m_TBox.AddPoint(TVector(pFace[j]));
+			node->m_TBox.AddPoint(TVector(pos[iVert + j]));
 		ASSERT(node->m_Polys+1<NUM_QUADS_PER_NODE);
 		if (!node->m_DataPointer)
 		{
@@ -146,8 +146,8 @@ TQuadTree* TQuadTree::CreateFromList(TVectorP* pos, unsigned int numVerts, unsig
 			node->m_DataPointer = new unsigned int[NUM_QUADS_PER_NODE];
 		}
 		static_cast<unsigned int*>(node->m_DataPointer)[node->m_Polys] = iVert;
-		iVert += count;
 		++node->m_Polys;
+		iVert += count;
 	}
 	CalculateNodesPolys(root);
 	RemoveEmptyNodes(root);

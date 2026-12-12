@@ -987,7 +987,7 @@ inline void reaction::TStringArray::InitializeFromDelimitedData(const char* pInp
 	{
 		TOpCharArray::GetDelimited_Value(buffer, pDelimitScan, delimiter, 256);
 		unsigned short idx = pStrTable->Insert(buffer, false);
-		dEntry.At(i) = (*pStrTable)[idx];
+		dEntry[i] = (*pStrTable)[idx];
 	}
 }
 inline void reaction::TStringArray::MustOwnData() // FUNCTION: SHH 0x1070f7d0
@@ -1029,7 +1029,7 @@ inline void reaction::TStringArray::RemoveChar(char ch, int index) // FUNCTION: 
 	}
 }
 
-TSubtable_Rule::TSubtable_Rule() // FUNCTION: SHH 0x1070f9b0
+inline TSubtable_Rule::TSubtable_Rule() // FUNCTION: SHH 0x1070f9b0
 {
 	attackPowerLevel = 0;
 	attackRankFlags = 0;
@@ -1046,7 +1046,7 @@ TSubtable_Rule::TSubtable_Rule() // FUNCTION: SHH 0x1070f9b0
 	minRange = 0xffff; maxRange = 0xffff;
 	attackerAngleMin = 65535.0f; attackerAngleMax = 65535.0f;
 }
-TSubtable::TSubtable() : defaultHandler(false) {} // FUNCTION: SHH 0x1070feb0
+inline TSubtable::TSubtable() : defaultHandler(false) {} // FUNCTION: SHH 0x1070feb0
 inline TSubtable::~TSubtable() { ClearAndDelete(dMove); ClearAndDelete(dRule); } // FUNCTION: SHH 0x1070ff20
 
 static void GetIntPair(int* p1, int* p2, const char* sourceIn) // FUNCTION: SHH 0x1070c870 static GetIntPair
@@ -1160,7 +1160,7 @@ void TReactionTable::GetSoundEntry(TSubtable_Rule* pRule, TReactionRule& rule, c
 	rule.tbl_pitchVariation = pRule->pitchVariation;
 }
 
-TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int tableType) // STUB: SHH 0x10707a70 // code-exact, frame 7668 = retail with dEntry[i] on line 1313; 36 slot rows differ: the three InitializeFromDelimitedData trials reserve 4 bytes less than retail's and the later dEntry[...] sites 4 more (no single [] / At toggle improves)
+TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int tableType) // FUNCTION: SHH 0x10707a70
 {
 
 
@@ -1370,7 +1370,7 @@ TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int t
 				{
 					if (tableEntry_ColumnIndices[TABLEENTRY_MOVE] == iInputColumn)
 					{
-						const char* pScanStringDelimited = array.dEntry.At(iInputColumn);
+						const char* pScanStringDelimited = array.dEntry[iInputColumn];
 						int nString = TOpCharArray::GetDelimited_Count(pScanStringDelimited, ",");
 						char readString[256];
 						if (pTable->defaultHandler)
@@ -1419,7 +1419,7 @@ TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int t
 					}
 					else if (tableEntry_ColumnIndices[TABLEENTRY_LEVEL] == iInputColumn)
 					{
-						const char* pScanStringDelimited = array.dEntry.At(iInputColumn);
+						const char* pScanStringDelimited = array.dEntry[iInputColumn];
 						int nString = TOpCharArray::GetDelimited_Count(pScanStringDelimited, ",");
 						char readString[256];
 						pRule->attackPowerLevel = 0;
@@ -1702,7 +1702,7 @@ TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int t
 					else if (tableEntry_ColumnIndices[TABLEENTRY_SOUND] == iInputColumn)
 					{
 						int nString = TOpCharArray::GetDelimited_Count(array.dEntry[iInputColumn], ",");
-						const char* pScan = array.dEntry.At(iInputColumn);
+						const char* pScan = array.dEntry[iInputColumn];
 						char myString[256];
 						if (nString >= 1)
 						{
@@ -2216,7 +2216,7 @@ TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int t
 		}
 
 		if (tableType != 0 || pTable->dMove.Length() > 0)
-			dSubtable.Add(pTable);
+			dSubtable.Push(pTable);
 		else
 			delete pTable;
 	}
@@ -2281,7 +2281,7 @@ TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int t
 			subTable.dtbl_moveName[j] = (short)pSrcTable->dMove[j]->stringIndex;
 		subTable.rule_index = (short)ruleIndex;
 		subTable.rule_count = (short)(pSrcTable->dRule.Length() - 1);
-		pDst->m_reactionSubtables.Add(subTable);
+		pDst->m_reactionSubtables.Push(subTable);
 		for (j = 1; j < pSrcTable->dRule.Length(); j++)
 			pDst->m_reactionRules.Add(pSrcTable->dRule[j]->rule);
 	}

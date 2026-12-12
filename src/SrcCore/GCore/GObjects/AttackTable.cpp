@@ -1317,7 +1317,7 @@ void TTableFieldMultiString::Process(TAttackEntry& entry, TArray<char const *>& 
 
 TString TAttackTable::GetTableName() // FUNCTION: SHH 0x106f4ea0
 { return pLockInfo->lockName; }
-TAttackTable* TAttackTable::LoadTable(const TString& fullPath) // STUB: SHH 0x106f4ee0 // all 3735 instructions as retail but /Ob1 budget: SafeCheck's TTableField ctor called (retail expands), frame +8 (one reserve under TAttackEntry(0) via inline TAttackRep_AITrans::Clear, one budget reserve); +3 StrLen-sized IL anywhere in the body closes the budget
+TAttackTable* TAttackTable::LoadTable(const TString& fullPath) // STUB: SHH 0x106f4ee0 // SafeCheck expands with 3 code-free lines (1333-35). Explicit entry members and rank initializers leave +4 between StrNCmp (-0x944) and Length (-0x95c vs -0x958). Isolate homing.Clear inside aiTrans.
 {
 	TCSVTable csv;
 	TCSVStringTable stringTable;

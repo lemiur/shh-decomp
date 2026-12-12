@@ -84,12 +84,12 @@ static inline bool StrEquals(const char* a, const char* b) { return StrCmp(a, b)
 
 
 
-inline TCine_EventPersistent::TCine_EventPersistent() : m_aEventIDMap(111) // STUB: SHH 0x10796e80 // Frame +16: the declined THash(111) site reserves SetDivisor's locals (StdHash.h:257); retail reserves none here, though TCharScriptProfiler's THash/TArray constructor does. // /Ob1 probe: frame 0x1c vs retail 0xc; no single budget step gives it (first-site charge 1-64: 1c,1c,1c,1c,1c,1c,1c; caller IL 1-64: 1c,1c,1c,1c,1c,1c,1c; extra later site: 1c,1c,1c,1c,1c,1c,1c)
+inline TCine_EventPersistent::TCine_EventPersistent() : m_aEventIDMap(111) // STUB: SHH 0x10796e80 // 0x1c vs 0xc. Push leaves SetDivisor's 16 bytes, explicit TErrorString breaks 1079e660. Check for inlined factory traversal after THash(111), preserving 10593040 and 10777310.
 {
 	m_nNextID = 1;
 	m_fMul = 1.0f;
 
-	for (TFactoryDef<TCine_Event>* pFactory = static_cast<TFactoryDef<TCine_Event>*>(TCine_Event::GetFactoryBase()->m_pRoot); pFactory; pFactory = pFactory->m_pNext)
+	for (TFactoryDef<TCine_Event>* pFactory = static_cast<TFactoryDef<TCine_Event>*>(TCine_Event::GetFactoryBase()->m_pRoot); pFactory != 0; pFactory = pFactory->m_pNext)
 	{
 		TCine_Event* pEvent = pFactory->CreateFactoryItem();
 		m_aDefaultCineEventArray.Add(pEvent);
@@ -332,11 +332,11 @@ void TCine_Event::OnMapUnload() // FUNCTION: SHH 0x107772d0
 
 
 
-void TCine_Event::Init() // STUB: SHH 0x10777310 // Frame +4: the declined TPersistentData::Init site keeps part of the THash(111)/SetDivisor reservation of TCine_EventPersistent(). // /Ob1 probe: frame 0x28 vs retail 0x24; retail frame with a 32-store inline call first in the body (+32 IL charged before the first site) or 16 more caller statements first in the body (+16 caller IL) or one more inline site after the last one (one more later site)
+void TCine_Event::Init() // FUNCTION: SHH 0x10777310
 {
-	TPersistentDataPrim::DebugLog("TPersistentData init", __FILE__, __LINE__);
-	if (TPersistentData<TCine_EventPersistent>::Init())
+	if (TPersistentData<TCine_EventPersistent>::Init_(__FILE__, __LINE__))
 	{
+
 		TArray<TCine_Event*>& events = GetDefaultCineEventArray();
 		for (int i = 0, count = events.Length(); i < count; ++i)
 		{
@@ -351,8 +351,8 @@ void TCine_Event::Init() // STUB: SHH 0x10777310 // Frame +4: the declined TPers
 
 void TCine_Event::Deinit() // FUNCTION: SHH 0x107773a0
 {
-	TPersistentDataPrim::DebugLog("TPersistentData deinit", __FILE__, __LINE__);
-	TPersistentData<TCine_EventPersistent>::Deinit();
+	TPersistentData<TCine_EventPersistent>::Deinit_(__FILE__, __LINE__);
+
 }
 void TCine_Event::ReleaseEventMap() // FUNCTION: SHH 0x107773d0
 {
@@ -2289,7 +2289,7 @@ template void THash<TCine_Event*>::FreeNode(THash<TCine_Event*>::THashNode*);
 // FUNCTION: SHH 0x1079eb70 ?AllocNode@?$THash@PAUTCine_Event@@@@IAEPAUTHashNode@1@XZ
 template THash<TCine_Event*>::THashNode* THash<TCine_Event*>::AllocNode();
 
-// STUB: SHH 0x10796da0 ?Init@?$TPersistentData@UTCine_EventPersistent@@@@SA_NXZ // Frame +16: the declined TCine_EventPersistent() trial reserves THash(111)'s SetDivisor locals.
+// STUB: SHH 0x10796da0 ?Init@?$TPersistentData@UTCine_EventPersistent@@@@SA_NXZ // 0x24 vs 0x14. Returning GetCount() == 1 removes the nested 16 bytes but loses 118 claims here. Look for a later inline site inside the PC event ctor instead.
 template bool TPersistentData<TCine_EventPersistent>::Init();
 // FUNCTION: SHH 0x10796f60 ?Deinit@?$TPersistentData@UTCine_EventPersistent@@@@SA_NXZ
 template bool TPersistentData<TCine_EventPersistent>::Deinit();

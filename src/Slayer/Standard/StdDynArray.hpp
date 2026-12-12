@@ -21,7 +21,7 @@ namespace detail
 {
 	int ReadArrayHeader(TArchive& archive);
 	inline void ReadArrayFooter(TArchive& archive);
-	template <class T> void WriteArrayHeader(TArchive& archive, const TArray<T>& array);
+	// VC8 resolves the WriteArrayHeader template at instantiation. A forward declaration changes MXML::ReadNodes codegen.
 	inline void WriteArrayFooter(TArchive& archive);
 }
 
@@ -288,11 +288,11 @@ inline T* TArray<T>::End() // FUNCTION: SHH 0x10097420 // FUNCTION: SHH 0x1009db
 
 
 
-
-
-
-
-
+template <class T>
+inline T const& TArray<T>::Back() const
+{
+	return At(Length() - 1);
+}
 
 
 
@@ -655,21 +655,21 @@ bool TArray<T>::Remove(int index)
 
 
 
+template <class T>
+bool TArray<T>::Remove(int i, int count)
+{
+	if (i < 0 || i >= nItem)
+		return false;
+	if (i + count > nItem)
+		count = nItem - i;
 
 
+	T* first = Begin() + i;
+	T* last = first + count;
+	Erase(first, last);
 
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 
@@ -736,17 +736,17 @@ void TArray<T>::SetAllocLength(int nElement) // FUNCTION: SHH 0x100977b0
 		Erase(Begin() + nElement, End());
 
 	maxItem = nElement;
-	T* pNewData = Allocate(maxItem);
+	T* pDst = Allocate(maxItem);
 	if (Mem_IsInLevelHeap() && Mem_DataIsInGlobalHeap(pData))
 	{
-		opt::UninitializedCopy(Begin(), End(), pNewData);
+		opt::UninitializedCopy(Begin(), End(), pDst);
 	}
 	else
 	{
-		opt::Move(Begin(), End(), pNewData);
+		opt::Move(Begin(), End(), pDst);
 		delete[] (char*)pData;
 	}
-	pData = pNewData;
+	pData = pDst;
 }
 
 

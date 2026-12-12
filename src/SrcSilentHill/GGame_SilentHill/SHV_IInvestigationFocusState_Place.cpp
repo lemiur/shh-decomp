@@ -599,9 +599,9 @@ bool IInvestigationFocusState_Place::PlaceItem(IInstancePtr<IWeapon> pItem) // F
 	return bPlaced;
 }
 
-bool IInvestigationFocusState_Place::PlaceItemImmediate(IInstancePtr<IWeapon> pWpn) // STUB: SHH 0x10e6ce90 // The by-value ExpectedItem path starts eight bytes deeper in the frame: our first rtti_cast<IPickup>(pWpn.GetPtr()) trial (line 604) reserves 8 bytes that retail does not (the two later rtti_cast(x.GetPtr()) sites reserve 8 in both; operator T*, operator-> and a cast argument change nothing). // /Ob1 probe: frame 0xe8 vs retail 0xe0; no single budget step gives it (first-site charge 1-64: e8,e8,e8,e8,e8,e8,e8; caller IL 1-64: e8,e8,e8,e8,e8,e8,e8; extra later site: e8,e8,e8,e8,e8,e8,e8)
+bool IInvestigationFocusState_Place::PlaceItemImmediate(IInstancePtr<IWeapon> pWpn) // FUNCTION: SHH 0x10e6ce90
 {
-	IPickup* pPickup = rtti_cast<IPickup>(pWpn.GetPtr());
+	IPickup* pPickup = rtti_cast<IPickup>(pWpn);
 	bool bExpected = ExpectedItem(pWpn);
 	bool bAcceptable = AcceptableItem(pWpn);
 	m_pQueuedObject = 0;

@@ -392,7 +392,7 @@ void TCharacterBoneInfo::PreCache() // FUNCTION: SHH 0x10512950
 
 
 
-static inline bool CheckTeleportOK(ICharacter* pTarget, ICharacter* pTeleporter, const TVector& vTargetDestination) // FUNCTION: SHH 0x105251d0 static CheckTeleportOK
+static bool CheckTeleportOK(ICharacter* pTarget, ICharacter* pTeleporter, const TVector& vTargetDestination) // FUNCTION: SHH 0x105251d0 static CheckTeleportOK
 {
 
 
@@ -2750,7 +2750,9 @@ bool ICharacter::Init() // FUNCTION: SHH 0x1051dd70
 	{
 		m_fadeTime = -1.0f;
 		if (initialized && m_pMesh)
+		{
 			m_pMesh->m_facialAnimation.EnableHeadTracking();
+		}
 	}
 	if (initialized)
 		return true;
@@ -2760,26 +2762,24 @@ bool ICharacter::Init() // FUNCTION: SHH 0x1051dd70
 	if (TGO::GetPlayer() != this && !m_sleepData.neverSleep)
 		Sleep_Set(true);
 	m_pInventory = SpawnInventory();
+
+
+
+
 	if (inputId >= 4)
 		inputId = 4;
+
 	if (inputId < 4)
 		static_cast<TCommandManager*>(TCommandManager::GetSingleton())->BindToStream(this, inputId);
-	if (!TGO::Object_IsPersistent(this) && IStandard->base.pIF->pStaticParams->disableNPC)
+
+	if (!TGO::Object_IsPersistent(this))
 	{
-		Warning((TWarningCategory)10, TString("ICharacter(%s)::Init : NPCs are disabled, object will not load.", m_instanceName.ToCharPtr()));
-		return false;
+		if (IStandard->base.pIF->pStaticParams->disableNPC)
+		{
+			Warning((TWarningCategory)10, TString("ICharacter(%s)::Init : NPCs are disabled, object will not load.", m_instanceName.ToCharPtr()));
+			return false;
+		}
 	}
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -2789,25 +2789,29 @@ bool ICharacter::Init() // FUNCTION: SHH 0x1051dd70
 
 	if (!m_pLoadInfo)
 	{
-		bool bFound = false;
-		const char* scriptName = pBaseInformation->m_ScriptName;
-		TString infoFilePath("Meshes\\Chars\\Common\\%s.xml", scriptName);
+		bool LoadInfo = false;
+
+		const char* charName = pBaseInformation->m_ScriptName;
+		TString infoFilePath("Meshes\\Chars\\Common\\%s.xml", charName);
+
 		if (!g_CharacterLoadInfoCache.Find(*infoFilePath, m_pLoadInfo))
 		{
 			TFileName characterInfoXMLFile(infoFilePath, LOWERCASE);
-			if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
-				IStandard->base.pIF->pRes->QueryResourceExists(characterInfoXMLFile, RESOURCETYPE_BINARY_XML))
+
+			if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryResourceExists(characterInfoXMLFile, RESOURCETYPE_BINARY_XML))
 			{
-				bFound = true;
+				LoadInfo = true;
 			}
 			else if (IStandard->base.pIF->pRes->QueryResourceExists(characterInfoXMLFile, RESOURCETYPE_XML))
 			{
-				bFound = true;
+				LoadInfo = true;
 			}
-			if (bFound)
+
+			if (LoadInfo)
 			{
 				TCharacterLoadInfo* pLoadInfo = CreateLoadInfo();
-				if (!TXMLDataLoader::XML_Deserialize("CharacterLoadInfo", *pLoadInfo, characterInfoXMLFile, true))
+
+				if (!TXMLDataLoader::XML_Deserialize(TCharacterLoadInfo::XML_GetRootName(), *pLoadInfo, characterInfoXMLFile, true))
 				{
 					Warning((TWarningCategory)7, TString("CharacterLoadInfo: Parse failed for %s file", characterInfoXMLFile));
 					DestroyLoadInfo(pLoadInfo);
@@ -2820,58 +2824,114 @@ bool ICharacter::Init() // FUNCTION: SHH 0x1051dd70
 			}
 		}
 	}
+
 	if (m_pLoadInfo)
 	{
 		if (!m_pLoadInfo->m_capsuleFiles.IsEmpty())
 			m_pMesh->m_capsuleInfoFiles.Add(m_pLoadInfo->m_capsuleFiles);
+
+
 		if (!m_pBoneInfo && !m_pLoadInfo->m_customBoneInfoFile.IsEmpty())
 		{
 			if (!g_CharacterBoneInfoCache.Find(*m_pLoadInfo->m_customBoneInfoFile, m_pBoneInfo))
 			{
-				bool bFound = false;
+				bool LoadInfo = false;
+
 				TFileName characterBoneGroupXMLFile(m_pLoadInfo->m_customBoneInfoFile, LOWERCASE);
-				if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
-					IStandard->base.pIF->pRes->QueryResourceExists(characterBoneGroupXMLFile, RESOURCETYPE_BINARY_XML))
+
+				if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryResourceExists(characterBoneGroupXMLFile, RESOURCETYPE_BINARY_XML))
 				{
-					bFound = true;
+					LoadInfo = true;
 				}
 				else if (IStandard->base.pIF->pRes->QueryResourceExists(characterBoneGroupXMLFile, RESOURCETYPE_XML))
 				{
-					bFound = true;
+					LoadInfo = true;
 				}
-				if (bFound)
+
+				if (LoadInfo)
 				{
 					TCharacterBoneInfo* pBoneInfo = CreateBoneInfo();
-					if (!TXMLDataLoader::XML_Deserialize("CharacterBoneInfo", *pBoneInfo, characterBoneGroupXMLFile, true))
+					if (!TXMLDataLoader::XML_Deserialize(TCharacterBoneInfo::XML_GetRootName(), *pBoneInfo, characterBoneGroupXMLFile, true))
 					{
 						DestroyBoneInfo(pBoneInfo);
 					}
 					else
 					{
 						g_CharacterBoneInfoCache.Add(*m_pLoadInfo->m_customBoneInfoFile, pBoneInfo);
+
 						m_pBoneInfo = pBoneInfo;
+
+
+
 						pBoneInfo->PreCache();
 					}
 				}
 			}
 		}
 	}
+
 	IObject::Init();
+
+
+
 	Mem_PopCategory("Misc Char Assets");
+
+
+
+
+
+
+
 	if (!InitMinimal())
 		return false;
+
 	RegisterStreamingCharacter();
+
+
+
+
+
+
+
 	m_profile->Init();
+
+
+
+
 	m_dFadeSequence.Clear();
 	InitPhysics();
+
+
+
+
 	if (!InitScript())
 		return false;
+
+
+
+
+
+
+
+
+
+
+
 	FX_Init();
+
+
+
 	m_cineSaveInfo.bInitialized = false;
+
 	if (TGO::GetPlayer() == this)
+	{
 		SetupAIControllers();
+	}
+
+
 	if (TGO::Interface_DialogueEngine())
 		TGO::Interface_DialogueEngine()->InitializeSpeakerTag(this);
+
 	if (pBaseInformation)
 	{
 		if (pBaseInformation->m_dMeshData[m_MeshIdentifier].m_pDialogueTag)
@@ -2885,118 +2945,58 @@ bool ICharacter::Init() // FUNCTION: SHH 0x1051dd70
 			m_pSpeakerName = IStandard->base.pIF->pStringTable->GetLocalText(m_speakerID, 0);
 		}
 	}
+
+
 	if (m_pMesh->m_pModel.IsPtrValid() && (!m_pMesh->m_pModel.CanBeStreamed() || m_pMesh->m_pModel.IsLoaded()))
 	{
 		m_pMesh->m_pModel->SetAsCharacter();
 		m_pMesh->m_pModel->AddToRenderList(TRndScene::GetDefaultWorldListID(), 0);
-
 		m_pMesh->m_pModel->AddStateFlag(0x2000000, 0);
 		if (Ghosted())
 			m_pMesh->m_pModel->SetVisible(false);
 		SpawnCapsules();
+
+
 		if (m_idsVariationName.IsEmpty())
 			m_idsVariationName = g_idsDefault;
 		static_cast<ICharacterVariationManager*>(ICharacterVariationManager::GetSingleton())->InitCharacterVariation(this);
+
+
 		static_cast<IWoundManager*>(IWoundManager::GetSingleton())->ResetCharacterWounds(this, false);
 	}
+
+
 	static_cast<IWoundManager*>(IWoundManager::GetSingleton())->InitCharacterWounds(this);
+
+
 	GetAI()->PostInitValidate(this);
+
+
+
+
 	if (!Ghosted())
 	{
 		Ghost();
 		UnGhost();
 	}
+
 	AI_Init();
-	if (!Mem_IsInLevelHeap() && m_pMesh)
-		m_pMesh->Update_Base(Mtx_GetWorld(), 0.01f, Render_GetScale(), m_vRndBoundOffset);
+
+	if (!Mem_IsInLevelHeap())
+	{
+		if (m_pMesh)
+			m_pMesh->Update_Base(Mtx_GetWorld(), 0.01f, Render_GetScale(), m_vRndBoundOffset);
+	}
+
+
 	if (m_health.isDead || m_health.current <= 0.0 || m_isDeathInitiated)
 	{
 		Ghost();
 		SetDisabled(2);
 		InstantKill(NULL);
 	}
+
 	return true;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 
@@ -4603,7 +4603,7 @@ void ICharacter::Teleport(const TMatrix4& matrix, bool affectRotation, bool affe
 
 
 
-void ICharacter::Teleport_TargetRelative(unsigned int nTargetID, float distance, float targetAngle, float angleFOV, int nDelayTicks) // STUB: SHH 0x10524050 // Frame 0x448 vs retail 0x458 (TVector::Set late-budget cluster): ours calls Set in the TMatrix3::operator* result copies at 4654, 4670, 4687 and the TMatrix4(bool) ctor at 4703, which retail expands; tiny probes before 4624 flip only TMatrix4(bool). // /Ob1 probe: frame 0x448 vs retail 0x458; retail frame with 16 more caller statements first in the body (+16 caller IL) // 8t: X360 _d 4575-4578 store the four target-relative fields one per line and 4668-4674 match the tmTeleport statements one for one: no one-line operator lever.
+void ICharacter::Teleport_TargetRelative(unsigned int nTargetID, float distance, float targetAngle, float angleFOV, int nDelayTicks) // FUNCTION: SHH 0x10524050
 {
 	if (nDelayTicks)
 	{

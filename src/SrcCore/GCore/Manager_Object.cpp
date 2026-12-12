@@ -1996,7 +1996,7 @@ void TManager_Object::RenderEntities() // FUNCTION: SHH 0x102453d0
 
 
 
-void TManager_Object::RenderSingleEntity(IEntity* pEntity) // STUB: SHH 0x10245460 equal through the second corner; retail declines the third and fourth corners' operator* (budget), ours expands the third // /Ob1 probe: frame 0x2b0 vs retail 0x290; retail frame with a 16-store inline call first in the body (+16 IL charged before the first site)
+void TManager_Object::RenderSingleEntity(IEntity* pEntity) // FUNCTION: SHH 0x10245460
 {
 	TResource<TRndTexture> texture;
 	TString textureName("");
@@ -2057,22 +2057,22 @@ void TManager_Object::RenderSingleEntity(IEntity* pEntity) // STUB: SHH 0x102454
 		TVector v2 = mEntity.rl + vUp * 10.0f - vRight * 10.0f;
 		TVector v3 = mEntity.rl - vUp * 10.0f - vRight * 10.0f;
 
-		pVtx->SetPosition(v0.x, v0.y, v0.z);
+		pVtx->SetPosition(v0);
 		pVtx->SetColor(color);
 		pVtx->SetUV(0.0f, 0.0f);
 		pVtx->Next();
 
-		pVtx->SetPosition(v1.x, v1.y, v1.z);
+		pVtx->SetPosition(v1);
 		pVtx->SetColor(color);
 		pVtx->SetUV(0.0f, 1.0f);
 		pVtx->Next();
 
-		pVtx->SetPosition(v2.x, v2.y, v2.z);
+		pVtx->SetPosition(v2);
 		pVtx->SetColor(color);
 		pVtx->SetUV(1.0f, 0.0f);
 		pVtx->Next();
 
-		pVtx->SetPosition(v3.x, v3.y, v3.z);
+		pVtx->SetPosition(v3);
 		pVtx->SetColor(color);
 		pVtx->SetUV(1.0f, 1.0f);
 		pVtx->Next();

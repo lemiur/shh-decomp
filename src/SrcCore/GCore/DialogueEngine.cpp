@@ -700,18 +700,18 @@ TDialogueEngine::TDialogueEngine() // FUNCTION: SHH 0x10123ad0
 }
 
 
-TDialogueEngine::~TDialogueEngine() // STUB: SHH 0x10124130 // Member cleanup uses a larger frame and different unwind funclets. // /Ob1 probe: frame 0x134 vs retail 0x118; retail frame with a 8-store inline call first in the body (+8 IL charged before the first site) or one more inline site after the last one (one more later site)
+TDialogueEngine::~TDialogueEngine() // FUNCTION: SHH 0x10124130
 {
 	for (int i = 0; i < Playing.Length(); ++i)
 		StopLine(i, true);
-	if (m_genericPhonemeData != 0)
+	if (m_genericPhonemeData != TResource<TPackFile>())
 	{
-		IEngine()->Res()->Unlock(m_genericPhonemeData.m_pResBase, false, false);
+		IEngine()->Res()->Unlock(m_genericPhonemeData);
 		m_genericPhonemeData = 0;
 	}
-	if (m_specificPhonemeData != 0)
+	if (m_specificPhonemeData != TResource<TPackFile>())
 	{
-		IEngine()->Res()->Unlock(m_specificPhonemeData.m_pResBase, false, false);
+		IEngine()->Res()->Unlock(m_specificPhonemeData);
 		m_specificPhonemeData = 0;
 	}
 	if (m_cameraAdaptor)

@@ -519,20 +519,20 @@ IVerminSystem::TVermin::TVermin() : m_pVerminSystem(0), m_pXMLVermin(0), m_pXMLS
 {
 }
 
-IVerminSystem::TVermin::~TVermin() // STUB: SHH 0x10ec3640 // The spline-release loop reserves eight extra bytes, shifting the deleting destructor temporaries. X360 iSpline and every []/At spelling at the three sites keep it (0x80 vs 0x78). // /Ob1 probe: frame 0x80 vs retail 0x78; no single budget step gives it (first-site charge 1-64: 80,80,80,80,80,7c,68; caller IL 1-64: 80,80,80,80,80,80,80; extra later site: 80,80,80,80,80,80,58) // /Ob1 tree: sig probe A4 B1 (four At trials, 4 bytes each), retail two; an inline call of K probe stores before the spline loop steps 0x80 to 0x7c (K=32) and 0x68 (K=64), never 0x78; X360 body-scope i/numi with iSpline changes nothing
+IVerminSystem::TVermin::~TVermin() // FUNCTION: SHH 0x10ec3640
 {
 	for (unsigned int i = 0, numi = m_dpMesh.Length(); i < numi; ++i)
 	{
-		delete m_dpMesh.At(i);
-		m_dpMesh.At(i) = 0;
+		delete m_dpMesh[i];
+		m_dpMesh[i] = 0;
 	}
 
 	for (unsigned int iSpline = 0; iSpline < static_cast<unsigned int>(m_dAllocatedSplines.Length()); ++iSpline)
 	{
-		if (ISplineManager::s_pSplineManager)
-			ISplineManager::s_pSplineManager->ReleaseSpline(m_dAllocatedSplines[iSpline]);
+		if (ISplineManager::GetSplineManager())
+			ISplineManager::GetSplineManager()->ReleaseSpline(m_dAllocatedSplines[iSpline]);
 		else
-			delete m_dAllocatedSplines.At(iSpline);
+			delete m_dAllocatedSplines[iSpline];
 	}
 	m_dAllocatedSplines.Reset();
 }
@@ -1015,7 +1015,7 @@ void IVerminSystem::TVermin::Tick(float elapsed) // FUNCTION: SHH 0x10ec4da0
 
 
 }
-void IVerminSystem::TVermin::GroundReact() // STUB: SHH 0x10ec7a20 // Retail inlines TVectorP construction in the second ground-plane update. // body equals the X360 _d lines; X360 _d calls TPlane::Set at 1064 and 1072, PC retail expands both
+void IVerminSystem::TVermin::GroundReact() // FUNCTION: SHH 0x10ec7a20
 {
 	m_bReact = false;
 	m_bStayInStateUntilReact = false;
@@ -1024,7 +1024,7 @@ void IVerminSystem::TVermin::GroundReact() // STUB: SHH 0x10ec7a20 // Retail inl
 
 	TMatrix4 BoundMatrix = m_pBound->Mtx_GetWorld();
 	TVector offset = BoundMatrix.ry * 0.001f;
-	TPlane groundPlane(BoundMatrix.ry, BoundMatrix.rl + offset);
+	TPlane groundPlane(BoundMatrix.ry, BoundMatrix.GetTranslation() + offset);
 
 	TVector path0;
 	path0 = s_playerMat.rl;
@@ -1059,7 +1059,7 @@ void IVerminSystem::TVermin::GroundReact() // STUB: SHH 0x10ec7a20 // Retail inl
 			m_pBound = pBound;
 			BoundMatrix = m_pBound->Mtx_GetWorld();
 			offset = BoundMatrix.ry * 0.001f;
-			groundPlane.Set(BoundMatrix.ry, BoundMatrix.rl + offset);
+			groundPlane.Set(BoundMatrix.ry, BoundMatrix.GetTranslation() + offset);
 		}
 	}
 	else
@@ -1067,7 +1067,7 @@ void IVerminSystem::TVermin::GroundReact() // STUB: SHH 0x10ec7a20 // Retail inl
 		m_pBound = pBound;
 		BoundMatrix = m_pBound->Mtx_GetWorld();
 		offset = BoundMatrix.ry * 0.001f;
-		groundPlane.Set(BoundMatrix.ry, BoundMatrix.rl + offset);
+		groundPlane.Set(BoundMatrix.ry, BoundMatrix.GetTranslation() + offset);
 	}
 
 	TVector up2;

@@ -414,7 +414,7 @@ void TWeaponComponentShoot::InitInLevel() // FUNCTION: SHH 0x10468230
 
 
 
-bool TWeaponComponentShoot::Question(eWeaponQuestions questionAsked, void* questionData) // STUB: SHH 0x104683f0 // 910/910: retail reserves 4 bytes between the Length() temp and the first m_ShootRangeInformation[i] temp (the size of At's ASSERTMSG reservation); At(i) at either site changes the code // /Ob1 probe: frame 0x74 vs retail 0x78; retail frame with 2 more caller statements first in the body (+2 caller IL)
+bool TWeaponComponentShoot::Question(eWeaponQuestions questionAsked, void* questionData) // FUNCTION: SHH 0x104683f0
 {
 	switch (questionAsked)
 	{
@@ -477,7 +477,9 @@ bool TWeaponComponentShoot::Question(eWeaponQuestions questionAsked, void* quest
 			if (rangedRank)
 			{
 				if (*rangedRank < m_Ranking)
+				{
 					*rangedRank = m_Ranking;
+				}
 				return true;
 			}
 		}
@@ -486,10 +488,20 @@ bool TWeaponComponentShoot::Question(eWeaponQuestions questionAsked, void* quest
 		if (questionData)
 		{
 			TWeaponFireQuestionInfo* fireInfo = static_cast<TWeaponFireQuestionInfo*>(questionData);
-			if (fireInfo->fireGroup && fireInfo->fireGroup != m_FireGroup)
-				return false;
-			if (fireInfo->fireMode && fireInfo->fireMode != 1)
-				return false;
+			if (fireInfo->fireGroup)
+			{
+				if (fireInfo->fireGroup != m_FireGroup)
+				{
+					return false;
+				}
+			}
+			if (fireInfo->fireMode)
+			{
+				if (fireInfo->fireMode != 1)
+				{
+					return false;
+				}
+			}
 		}
 		if (!GetOwner()->Weapon_HasAmmo())
 			return false;
@@ -514,18 +526,6 @@ bool TWeaponComponentShoot::Question(eWeaponQuestions questionAsked, void* quest
 	}
 	return false;
 }
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

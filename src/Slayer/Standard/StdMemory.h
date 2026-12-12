@@ -35,10 +35,6 @@ void Mem_ActivateLevelHeap();
 void Mem_PushCategory(const char* pBuffer, TMemoryGroup group); // stdmemory.cpp:613
 void Mem_PopCategory(const char* pBuffer); // stdmemory.cpp:668
 
-struct TMemoryCategory;
-TMemoryGroup Mem_GetCategory();
-TMemoryCategory* Mem_GetCurrentCategory(); const TMemoryCategory* Mem_QueryCurrentCategory();
-
 namespace memory
 {
 struct TScopeMemTracker
@@ -56,7 +52,6 @@ struct TScopeMemTracker
 	TMemoryGroup m_group;
 };
 }
-short Mem_GetCurrentRefinementCategory();
 
 struct TPersistentDataPrim
 {
@@ -67,6 +62,12 @@ struct TPersistentDataPrim
 template <class T>
 struct TPersistentData : public TPersistentDataPrim
 {
+	static bool Init_(const char* pszFile, int nLine)
+	{
+		DebugLog("TPersistentData init", pszFile, nLine);
+		return Init();
+	}
+
 	static bool Init()
 	{
 		if (sm_nUseCount)
@@ -79,6 +80,12 @@ struct TPersistentData : public TPersistentDataPrim
 			sm_pPersistentData = new T;
 		}
 		return sm_nUseCount == 1;
+	}
+
+	static bool Deinit_(const char* pszFile, int nLine)
+	{
+		DebugLog("TPersistentData deinit", pszFile, nLine);
+		return Deinit();
 	}
 
 	static bool Deinit()

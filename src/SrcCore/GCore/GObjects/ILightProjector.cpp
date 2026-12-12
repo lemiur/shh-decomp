@@ -179,7 +179,7 @@ void ILightProjector::SetProperties(TLightProjector* pProps) // FUNCTION: SHH 0x
 	m_aProjProps = *pProps;
 }
 
-void ILightProjector::RenderSetup(const TGTickParams& params) // STUB: SHH 0x104ae480 // Retail evaluates the flicker scale left to right as a double (range and 1.0 - range spilled before TGO::Rand); inside the SetColor argument ours hoists Rand. A separate `float fFlicker = range + (1.0 - range) * Rand(1.0f);` statement (no X360 local) matches all but one instruction: retail reloads the rounded value before `push ecx`. // X360 _d 193 computes (1.0f - range) before Rand; a 1.0 double literal or a (float) cast inside the SetColor argument still hoists Rand here
+void ILightProjector::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x104ae480
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "ProjectorLight");
 	if (!m_bDisabled)
@@ -189,7 +189,7 @@ void ILightProjector::RenderSetup(const TGTickParams& params) // STUB: SHH 0x104
 			UpdateLightFromProps();
 			if (m_aProjProps.m_bRandomFlicker)
 			{
-				m_pLight->SetColor(m_aProjProps.m_rgbColor * (m_aProjProps.m_fFlickerColorRange + (1.0f - m_aProjProps.m_fFlickerColorRange) * TGO::Rand(1.0f)));
+				m_pLight->SetColor(m_aProjProps.m_rgbColor * (TGO::Rand(1.0f) * (1.0f - m_aProjProps.m_fFlickerColorRange) + m_aProjProps.m_fFlickerColorRange));
 				m_pLight->SetFarClip((TGO::Rand(1.0f) * (1.0f - m_aProjProps.m_fFlickerDistanceRange) + m_aProjProps.m_fFlickerDistanceRange) * m_aProjProps.m_fFarDistance);
 			}
 

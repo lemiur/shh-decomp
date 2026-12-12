@@ -43,14 +43,14 @@ int GetEffectsGroup(const char* pLabel, const TXMLEffectsGroupManager& groupMang
 	return groupIdx;
 }
 TXMLSpecialFXManager::TXMLSpecialFXManager() // FUNCTION: SHH 0x108181a0
-{	TPersistentDataPrim::DebugLog("TPersistentData init", __FILE__, __LINE__); TPersistentData<TXMLStateManager>::Init();
+{	TPersistentData<TXMLStateManager>::Init_(__FILE__, __LINE__);
 	managerFlags |= MANAGERFLAG_SINGLETON | 0x400 | MANAGERFLAG_UNK8;
 	m_timerGroup = 1;
 }
 
 
-TXMLSpecialFXManager::~TXMLSpecialFXManager() // STUB: SHH 0x10818260 // /Ob1 probe: frame 0x88 vs retail 0x48; retail frame with one more inline site after the last one (one more later site)
-{	TPersistentDataPrim::DebugLog("TPersistentData deinit", __FILE__, __LINE__); TPersistentData<TXMLStateManager>::Deinit();
+TXMLSpecialFXManager::~TXMLSpecialFXManager() // FUNCTION: SHH 0x10818260
+{	TPersistentData<TXMLStateManager>::Deinit_(__FILE__, __LINE__);
 }
 
 
@@ -151,7 +151,7 @@ bool TXMLSpecialFXManager::MergeEffectSubGroups(const char* pGroupName, TXMLEffe
 
 
 
-bool TXMLSpecialFXManager::SerializeDataFromXML(const char* pFilename, bool reload) // STUB: SHH 0x108186c0 // /Ob1 tree: retail declines ??0TXMLEffectsGroupManager at the reload site and reserves 0x24 for it (frame 0x130); ours expands it, and with 12 probe stores in the constructor it is declined but reserves nothing (frame stays 0x10c), so retail tries the nested TArray constructor and Clear there and ours does not
+bool TXMLSpecialFXManager::SerializeDataFromXML(const char* pFilename, bool reload) // FUNCTION: SHH 0x108186c0
 {
 	TFileName path(pFilename, LOWERCASE);
 
@@ -169,8 +169,8 @@ bool TXMLSpecialFXManager::SerializeDataFromXML(const char* pFilename, bool relo
 
 		if (success && xmlEffects.m_effectsGroup.Length() > 0)
 		{
-			MergeEffectSubGroups(TGlobalEffectsList::XML_GetName(), m_effectsGroupMgr, xmlEffects);
-			MergeEffectSubGroups(TTriggerableEffectsList::XML_GetName(), m_effectsGroupMgr, xmlEffects);
+			MergeEffectSubGroups("Global", m_effectsGroupMgr, xmlEffects);
+			MergeEffectSubGroups("Triggerable", m_effectsGroupMgr, xmlEffects);
 		}
 		return success;
 	}
@@ -187,8 +187,8 @@ bool TXMLSpecialFXManager::SerializeDataFromXML(const char* pFilename, bool relo
 	if (!TXMLDataLoader::XML_Deserialize("SpecialFX", xmlEffects, path, true))
 		return false;
 
-	MergeEffectSubGroups(TGlobalEffectsList::XML_GetName(), m_effectsGroupMgr, xmlEffects);
-	MergeEffectSubGroups(TTriggerableEffectsList::XML_GetName(), m_effectsGroupMgr, xmlEffects);
+	MergeEffectSubGroups("Global", m_effectsGroupMgr, xmlEffects);
+	MergeEffectSubGroups("Triggerable", m_effectsGroupMgr, xmlEffects);
 
 	return true;
 }
@@ -630,7 +630,7 @@ template IInstance* TScriptDefTemplate<TXMLSpecialFXManager>::CreateDefaultInsta
 // FUNCTION: SHH 0x1081b330 ??_ETRndVFXCinemaFilters@@UAEPAXI@Z
 // FUNCTION: SHH 0x1081b380 ??1TRndVFXDepthOfField@@UAE@XZ
 // FUNCTION: SHH 0x1081b3b0 ??_GTRndVFXDepthOfField@@UAEPAXI@Z
-// STUB: SHH 0x1081b4c0 ??1?$DisplayObjectBase@UTWeatherFXTextures@@@@QAE@XZ
+// FUNCTION: SHH 0x1081b4c0 ??1?$DisplayObjectBase@UTWeatherFXTextures@@@@QAE@XZ
 // FUNCTION: SHH 0x1081b5b0 ??1?$DisplayObjectBase@UTWeatherFogFX@@@@QAE@XZ
 // FUNCTION: SHH 0x1081b6a0 ??1TWeatherFogFX@@UAE@XZ
 // FUNCTION: SHH 0x1081b720 ??1?$DisplayObjectBase@UTWeatherParticleFogFX@@@@QAE@XZ

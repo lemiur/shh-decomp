@@ -1605,7 +1605,7 @@ void TRndClothMesh::UpdateInternalCollisionPrimitives(const TRndDynamicRenderabl
 
 
 
-void TRndClothMesh::UpdateAttachmentPoints(const TRndDynamicRenderable* pParentRenderable, unsigned int boneGroupID) // STUB: SHH 0x11036a80 // X360 _d names and lines; retail declines the third-level TVector::Set inside operator*'s returned copy (budget); ours expands it.
+void TRndClothMesh::UpdateAttachmentPoints(const TRndDynamicRenderable* pParentRenderable, unsigned int boneGroupID) // STUB: SHH 0x11036a80 // GetBoneData and the PC matrix include leave Set expanded (475/453). Parenthesized scalar products close it but break InsertReflectionCameras. Check the earlier GetWorldTransform trial.
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "Cloth_UpdateAttachmentPoints");
 

@@ -115,7 +115,7 @@ struct ITeleportTarget;
 
 struct TCharacterLoadInfo {
 	// vfptr /* +0x000 */, 3-slot vtable
-	static const char* XML_GetRootName(); // icharacter.h:117
+	static const char* XML_GetRootName() { return "CharacterLoadInfo"; } // icharacter.h:117
 	TCharacterLoadInfo(); // icharacter.cpp:198
 	virtual ~TCharacterLoadInfo(); // vtbl slot 0, icharacter.cpp:202
 	virtual void XML_Serialize(TXMLPropertyFormatter& f); // vtbl slot 1, icharacter.cpp:206
@@ -129,7 +129,7 @@ struct TCharacterLoadInfo {
 
 struct TCharacterBoneInfo {
 	// vfptr /* +0x000 */, 3-slot vtable
-	static const char* XML_GetRootName(); // icharacter.h:131
+	static const char* XML_GetRootName() { return "CharacterBoneInfo"; } // icharacter.h:131
 	TCharacterBoneInfo(); // icharacter.cpp:264
 	virtual ~TCharacterBoneInfo(); // vtbl slot 0, icharacter.cpp:268
 	virtual void XML_Serialize(TXMLPropertyFormatter& f); // vtbl slot 1, icharacter.cpp:272

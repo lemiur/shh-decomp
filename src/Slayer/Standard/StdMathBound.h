@@ -205,22 +205,22 @@ inline void TBoundBox::ToSphere(TBoundSphere& sphere) const // FUNCTION: SHH 0x1
 	sphere.m_radius = (m_vMax - m_vMin).Length() * 0.5f;
 }
 
-inline void TBoundBox::FromBoxes(TBoundBox* boxes, unsigned int numBoxes) // STUB: SHH 0x10093890 // The bounding-box temporaries have a different copy and accumulation schedule.
+inline void TBoundBox::FromBoxes(TBoundBox* boxes, unsigned int numBoxes) // FUNCTION: SHH 0x10093890
 {
-	TBoundBox box = boxes[0];
-	for (unsigned int i = 1; i < numBoxes; ++i)
-		box = box + boxes[i];
-	*this = box;
+	TBoundBox box;
+	box = boxes[0];
+	for (unsigned int i = 1; i < numBoxes; ++i) box = box + boxes[i];
+	m_vMin = box.m_vMin;
+	m_vMax = box.m_vMax;
 }
-
-inline void TBoundBox::SplitQuad(TBoundBox* box) const // STUB: SHH 0x10093a70 // Aligned vector temporaries and their argument staging differ.
+inline void TBoundBox::SplitQuad(TBoundBox* box) const // FUNCTION: SHH 0x10093a70
 {
-	TVectorP center = (m_vMin + m_vMax) * 0.5f;
-	TVector vMin(m_vMin);
+	TVector center = GetCenter();
 	TVector vMax(m_vMax);
-	box[0] = TBoundBox(TVector(center.x, vMin.y, center.z), vMax);
+	TVector vMin(m_vMin);
+	box[0] = TBoundBox(TVector(center.x, vMin.y, center.z), TVector(vMax.x, vMax.y, vMax.z));
 	box[1] = TBoundBox(TVector(vMin.x, vMin.y, center.z), TVector(center.x, vMax.y, vMax.z));
-	box[2] = TBoundBox(vMin, TVector(center.x, vMax.y, center.z));
+	box[2] = TBoundBox(TVector(vMin.x, vMin.y, vMin.z), TVector(center.x, vMax.y, center.z));
 	box[3] = TBoundBox(TVector(center.x, vMin.y, vMin.z), TVector(vMax.x, vMax.y, center.z));
 }
 

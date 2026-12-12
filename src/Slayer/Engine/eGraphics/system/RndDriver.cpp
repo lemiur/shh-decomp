@@ -144,7 +144,7 @@ void TRndDriver::RenderStates_PushAll() // FUNCTION: SHH 0x1114e7e0
 }
 
 
-void TRndDriver::RenderStates_PopAll() // STUB: SHH 0x1114e8d0 // Pop calls are in retail order but the inlined helpers reserve a different stack frame. // /Ob1: needs about 4 IL units less in the first nine Pop helpers: unbracing the single-statement ifs of BlendColor_Pop, ColorWrite_Pop (iValue == 0), CullMode_Pop and ZBias_Pop (RndStateStack_DX9.hpp 91-129) matches, but nothing picks those four and unbracing the whole file loses 6 claims // /Ob1 probe: frame 0x84 vs retail 0x88; no single budget step gives it (first-site charge 1-64: 84,84,84,7c,78,70,54; caller IL 1-64: 84,84,84,84,84,84,84; extra later site: 84,84,84,84,84,84,84)
+void TRndDriver::RenderStates_PopAll() // FUNCTION: SHH 0x1114e8d0 // MATCH-PENDING: R17, no source evidence for the unbraced write-mask tests in ColorWrite_Pop and DepthTest_Pop.
 {
 	DepthFunc_Pop();
 	DepthTest_Pop();

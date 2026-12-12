@@ -27,16 +27,14 @@ inline bool TXMLDataLoader::XML_Deserialize(const char* rootName, T& data, const
 	ASSERTMSG(pIF->pXMLPropertySystem, TString("TXMLPropertyArchiveHandler has not been initialized"));
 
 	TFileName fileName(filePath);
-
 	TFileName path;
-
 	TString ext(fileName.GetExt(false));
 
 	if (allowBinarySerialization)
 	{
 		if (pIF->pStaticParams && pIF->pStaticParams->enableBinaryXML)
 		{
-			if (StrICmp(*ext, "gat") == 0)
+			if (!StrICmp(*ext, "gat"))
 			{
 				fileName.SetExt("gab");
 				if (IStandard->base.pIF->pRes->QueryPath(fileName.GetFile(REMOVE_EXT), RESOURCETYPE_BINARY_GAT, path))
@@ -44,15 +42,18 @@ inline bool TXMLDataLoader::XML_Deserialize(const char* rootName, T& data, const
 				else
 				{
 					fileName.SetExt("gat");
-					if (IStandard->base.pIF->pRes->QueryPath(fileName.GetFile(REMOVE_EXT), RESOURCETYPE_GAT, path) &&
-						XML_DeserializeDelegate(rootName, data, path, RESOURCETYPE_GAT, Res_DeserializeText<T>))
-					{
-						XML_SerializeBinaryOnlyIfNeeded(data, path, RESOURCETYPE_GAT);
-						return true;
-					}
+
+					if (IStandard->base.pIF->pRes->QueryPath(fileName.GetFile(REMOVE_EXT),
+						RESOURCETYPE_GAT, path))
+						if (XML_DeserializeDelegate(rootName, data, path, RESOURCETYPE_GAT, Res_DeserializeText<T>))
+						{
+							XML_SerializeBinaryOnlyIfNeeded(data, path, RESOURCETYPE_GAT);
+							return true;
+						}
 				}
 			}
-			else if (StrICmp(*ext, "cap") == 0)
+
+			else if (!StrICmp(*ext, "cap"))
 			{
 				fileName.SetExt("cab");
 				if (IStandard->base.pIF->pRes->QueryPath(fileName.GetFile(REMOVE_EXT), RESOURCETYPE_BINARY_CAP, path))
@@ -60,15 +61,17 @@ inline bool TXMLDataLoader::XML_Deserialize(const char* rootName, T& data, const
 				else
 				{
 					fileName.SetExt("cap");
-					if (IStandard->base.pIF->pRes->QueryPath(fileName.GetFile(REMOVE_EXT), RESOURCETYPE_CAP, path) &&
-						XML_DeserializeDelegate(rootName, data, path, RESOURCETYPE_CAP, Res_DeserializeText<T>))
-					{
-						XML_SerializeBinaryOnlyIfNeeded(data, path, RESOURCETYPE_CAP);
-						return true;
-					}
+					if (IStandard->base.pIF->pRes->QueryPath(fileName.GetFile(REMOVE_EXT),
+						RESOURCETYPE_CAP, path))
+						if (XML_DeserializeDelegate(rootName, data, path, RESOURCETYPE_CAP, Res_DeserializeText<T>))
+						{
+							XML_SerializeBinaryOnlyIfNeeded(data, path, RESOURCETYPE_CAP);
+							return true;
+						}
 				}
 			}
-			else if (StrICmp(*ext, "fts") == 0)
+
+			else if (!StrICmp(*ext, "fts"))
 			{
 				fileName.SetExt("ftb");
 				if (IStandard->base.pIF->pRes->QueryPath(fileName.GetFile(REMOVE_EXT), RESOURCETYPE_BINARY_FOOTSTEP_RULES, path))
@@ -76,14 +79,16 @@ inline bool TXMLDataLoader::XML_Deserialize(const char* rootName, T& data, const
 				else
 				{
 					fileName.SetExt("fts");
-					if (IStandard->base.pIF->pRes->QueryPath(fileName.GetFile(REMOVE_EXT), RESOURCETYPE_FOOTSTEP_RULES, path) &&
-						XML_DeserializeDelegate(rootName, data, path, RESOURCETYPE_FOOTSTEP_RULES, Res_DeserializeText<T>))
-					{
-						XML_SerializeBinaryOnlyIfNeeded(data, path, RESOURCETYPE_FOOTSTEP_RULES);
-						return true;
-					}
+					if (IStandard->base.pIF->pRes->QueryPath(fileName.GetFile(REMOVE_EXT),
+						RESOURCETYPE_FOOTSTEP_RULES, path))
+						if (XML_DeserializeDelegate(rootName, data, path, RESOURCETYPE_FOOTSTEP_RULES, Res_DeserializeText<T>))
+						{
+							XML_SerializeBinaryOnlyIfNeeded(data, path, RESOURCETYPE_FOOTSTEP_RULES);
+							return true;
+						}
 				}
 			}
+
 			else
 			{
 				fileName.SetExt("xmb");
@@ -92,85 +97,80 @@ inline bool TXMLDataLoader::XML_Deserialize(const char* rootName, T& data, const
 				else
 				{
 					fileName.SetExt("xml");
-					if (IStandard->base.pIF->pRes->QueryPath(fileName.GetFile(REMOVE_EXT), RESOURCETYPE_XML, path) &&
-						XML_DeserializeDelegate(rootName, data, path, RESOURCETYPE_XML, Res_DeserializeText<T>))
-					{
-						XML_SerializeBinaryOnlyIfNeeded(data, path, RESOURCETYPE_XML);
-						return true;
-					}
+					if (IStandard->base.pIF->pRes->QueryPath(fileName.GetFile(REMOVE_EXT),
+						RESOURCETYPE_XML, path))
+						if (XML_DeserializeDelegate(rootName, data, path, RESOURCETYPE_XML, Res_DeserializeText<T>))
+						{
+							XML_SerializeBinaryOnlyIfNeeded(data, path, RESOURCETYPE_XML);
+							return true;
+						}
 				}
 			}
+
+
 			return false;
 		}
 		else
 		{
-			if (StrICmp(*ext, "gat") == 0)
+			if (!StrICmp(*ext, "gat"))
 			{
 				fileName.SetExt("gat");
-				if (IStandard->base.pIF->pRes->QueryPath(fileName.GetFile(REMOVE_EXT), RESOURCETYPE_GAT, path) &&
-					XML_DeserializeDelegate(rootName, data, path, RESOURCETYPE_GAT, Res_DeserializeText<T>))
-				{
-					XML_SerializeBinaryOnlyIfNeeded(data, path, RESOURCETYPE_GAT);
-					return true;
-				}
+				if (IStandard->base.pIF->pRes->QueryPath(fileName.GetFile(REMOVE_EXT),
+					RESOURCETYPE_GAT, path))
+					if (XML_DeserializeDelegate(rootName, data, path, RESOURCETYPE_GAT, Res_DeserializeText<T>))
+					{
+						XML_SerializeBinaryOnlyIfNeeded(data, path, RESOURCETYPE_GAT);
+						return true;
+					}
 			}
-			else if (StrICmp(*ext, "cap") == 0)
+
+			else if (!StrICmp(*ext, "cap"))
 			{
 				fileName.SetExt("cap");
-				if (IStandard->base.pIF->pRes->QueryPath(fileName.GetFile(REMOVE_EXT), RESOURCETYPE_CAP, path) &&
-					XML_DeserializeDelegate(rootName, data, path, RESOURCETYPE_CAP, Res_DeserializeText<T>))
-				{
-					XML_SerializeBinaryOnlyIfNeeded(data, path, RESOURCETYPE_CAP);
-					return true;
-				}
+				if (IStandard->base.pIF->pRes->QueryPath(fileName.GetFile(REMOVE_EXT),
+					RESOURCETYPE_CAP, path))
+					if (XML_DeserializeDelegate(rootName, data, path, RESOURCETYPE_CAP, Res_DeserializeText<T>))
+					{
+						XML_SerializeBinaryOnlyIfNeeded(data, path, RESOURCETYPE_CAP);
+						return true;
+					}
 			}
-			else if (StrICmp(*ext, "fts") == 0)
+
+			else if (!StrICmp(*ext, "fts"))
 			{
 				fileName.SetExt("fts");
-				if (IStandard->base.pIF->pRes->QueryPath(fileName.GetFile(REMOVE_EXT), RESOURCETYPE_FOOTSTEP_RULES, path) &&
-					XML_DeserializeDelegate(rootName, data, path, RESOURCETYPE_FOOTSTEP_RULES, Res_DeserializeText<T>))
-				{
-					XML_SerializeBinaryOnlyIfNeeded(data, path, RESOURCETYPE_FOOTSTEP_RULES);
-					return true;
-				}
+				if (IStandard->base.pIF->pRes->QueryPath(fileName.GetFile(REMOVE_EXT),
+					RESOURCETYPE_FOOTSTEP_RULES, path))
+					if (XML_DeserializeDelegate(rootName, data, path, RESOURCETYPE_FOOTSTEP_RULES, Res_DeserializeText<T>))
+					{
+						XML_SerializeBinaryOnlyIfNeeded(data, path, RESOURCETYPE_FOOTSTEP_RULES);
+						return true;
+					}
 			}
+
 			else
 			{
 				fileName.SetExt("xml");
-				if (IStandard->base.pIF->pRes->QueryPath(fileName.GetFile(REMOVE_EXT), RESOURCETYPE_XML, path) &&
-					XML_DeserializeDelegate(rootName, data, path, RESOURCETYPE_XML, Res_DeserializeText<T>))
-				{
-					XML_SerializeBinaryOnlyIfNeeded(data, path, RESOURCETYPE_XML);
-					return true;
-				}
+				if (IStandard->base.pIF->pRes->QueryPath(fileName.GetFile(REMOVE_EXT),
+					RESOURCETYPE_XML, path))
+					if (XML_DeserializeDelegate(rootName, data, path, RESOURCETYPE_XML, Res_DeserializeText<T>))
+					{
+						XML_SerializeBinaryOnlyIfNeeded(data, path, RESOURCETYPE_XML);
+						return true;
+					}
 			}
 		}
 	}
+
 	else
 	{
 		fileName.SetExt("xml");
 		if (IStandard->base.pIF->pRes->QueryPath(fileName.GetFile(REMOVE_EXT), RESOURCETYPE_XML, path))
 			return XML_DeserializeDelegate(rootName, data, path, RESOURCETYPE_XML, Res_DeserializeText<T>);
 	}
+
 	return false;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 template <class T>
 bool TXMLDataLoader::XML_DeserializeFromResource(const char* rootName, T& data, TArchive& archive, int archiveLength, const TFileName& filePath, unsigned int resourceType, bool allowBinarySerialization)

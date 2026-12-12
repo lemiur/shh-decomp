@@ -120,34 +120,34 @@ enum { CAMERA_COMPONENT_GRAPPLE = 0x20, CAMERA_COMPONENT_ALIGNED_MELEE = 0x15 };
 
 inline float TSortProspectsStalkStateSHV::Score(TGTargetProspect& pTarg) // FUNCTION: SHH 0x10de4110
 {
-	IObject* pObj = TGO::GetObject(pTarg.id, false);
-	IObject* pStalk = TGO::GetObject(static_cast<char_script_BaseCharacter*>(pMe->pState->pLocals)->stalkTarget, false);
-	if (!pObj)
-		return FLT_MAX;
-	if (!pStalk)
+	IObject* PotentialTarget = TGO::GetObject(pTarg.id, false);
+	IObject* CurrentTarget = TGO::GetObject(static_cast<char_script_BaseCharacter*>(pMe->pState->pLocals)->stalkTarget, false);
+
+	if (!PotentialTarget)
 	{
-		TVector vDiff = pObj->Mtx_GetPosition() - pMe->Mtx_GetPosition();
-		return vDiff.LengthSquared();
+
+		return FLT_MAX;
 	}
 
-	TVector vToStalk = pStalk->Mtx_GetPosition() - pMe->Mtx_GetPosition();
-	TVector vToObj = pObj->Mtx_GetPosition() - pMe->Mtx_GetPosition();
-	TVector vRight;
-	vRight = vToStalk % TVector(0.0f, 1.0f, 0.0f);
-	vToStalk.Normalize();
-	vRight.Normalize();
-	return MAbs(vToStalk ^ vToObj) + MAbs(vRight ^ vToObj) * 2.0f;
+
+	if (!CurrentTarget)
+	{
+
+		TVector delta = PotentialTarget->Mtx_GetPosition() - pMe->Mtx_GetPosition();
+
+		return delta.LengthSquared();
+	}
+
+
+	TVector ToCurrentVector = CurrentTarget->Mtx_GetPosition() - pMe->Mtx_GetPosition();
+	TVector ToPotentialVector = PotentialTarget->Mtx_GetPosition() - pMe->Mtx_GetPosition();
+	TVector LeftVector;
+	LeftVector = ToCurrentVector % TVector(0.0f, 1.0f, 0.0f);
+	ToCurrentVector.Normalize();
+	LeftVector.Normalize();
+
+	return MAbs(ToCurrentVector ^ ToPotentialVector) + MAbs(LeftVector ^ ToPotentialVector) * 2.0f;
 }
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -3279,7 +3279,7 @@ template IBloodBoss* rtti_cast<IBloodBoss>(TRTTI*); // FUNCTION: SHH 0x10de3cb0
 template IAmnion* rtti_cast<IAmnion>(TRTTI*); // FUNCTION: SHH 0x10de3d20
 // FUNCTION: SHH 0x10de3d90 ?At@?$TArray@UTRule_WeaponLayerRule@TCharScript_Navigation@@@@QAEAAUTRule_WeaponLayerRule@TCharScript_Navigation@@H@Z // Verify the weapon-layer array instance.
 template TCharScript_Navigation::TRule_WeaponLayerRule& TArray<TCharScript_Navigation::TRule_WeaponLayerRule>::At(int);
-// STUB: SHH 0x10de3fd0 ??$SortProspects@UTSortProspectsStalkStateSHV@@@TTargetFinder@@IAEXAAU?$TArray@UTGTargetProspect@@@@AAUTSortProspectsStalkStateSHV@@@Z // Verify the comparator and VC8 sort expansion. // /Ob1: matches only with top-level const on 13 by-value parameters spread over unrelated headers (input.h, ShellInclude.h, StdBitField.h...): about +13 IL somewhere in its trial tree, no single site // the same SortProspects shape has retail frame 0x164 in ScriptFunc_General and ScriptFunc_Animation and 0x180 here (ours 0x1a8): a unit-include difference inside the std::sort trial tree; X360 _d calls std::sort out of line, PC expands it
+// FUNCTION: SHH 0x10de3fd0 ??$SortProspects@UTSortProspectsStalkStateSHV@@@TTargetFinder@@IAEXAAU?$TArray@UTGTargetProspect@@@@AAUTSortProspectsStalkStateSHV@@@Z
 template void TTargetFinder::SortProspects<TSortProspectsStalkStateSHV>(TArray<TGTargetProspect>&, TSortProspectsStalkStateSHV&);
 // FUNCTION: SHH 0x10de4ed0 ??$make_heap@PAUTGTargetProspect@@UTSortProspectsStalkStateSHV@@@std@@YAXPAUTGTargetProspect@@0UTSortProspectsStalkStateSHV@@@Z // Template emission or compiler-generated body remains to be verified.
 // FUNCTION: SHH 0x10de5340 ??$_Sort_heap@PAUTGTargetProspect@@UTSortProspectsStalkStateSHV@@@std@@YAXPAUTGTargetProspect@@0UTSortProspectsStalkStateSHV@@@Z // Template emission or compiler-generated body remains to be verified.

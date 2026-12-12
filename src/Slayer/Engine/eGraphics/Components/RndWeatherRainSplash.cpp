@@ -323,7 +323,7 @@ void TRndRainSplash::RemoveRainSplashBiasModel(TRndModel* pModel) // FUNCTION: S
 }
 
 
-bool TRndRainSplash::GetModelBiasedSpawnPoint(float& dx, float& dz) // STUB: SHH 0x11185d60 // Code-exact except /Ob1 budget: retail expands the iterator constructor inside begin(); ours calls it (starved by the GetCenter expansions).
+bool TRndRainSplash::GetModelBiasedSpawnPoint(float& dx, float& dz) // STUB: SHH 0x11185d60 // Dropping second() expands begin's ctor but loses its reference spill (1981/1997). Double fabs loses a float spill. Check the ctor's postfix cost while retaining both calls.
 {
 	if (!m_rainSplashBiasModels.Length())
 		return false;

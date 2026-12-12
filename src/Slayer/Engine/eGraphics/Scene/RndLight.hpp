@@ -178,10 +178,10 @@ inline void TRndProjectorLight::SetTextureViewport(const TRectangle& dimensions)
 	TRndCamera::SetTextureViewport(dimensions);
 }
 
-inline void TRndPixelLight::SetRange(float r)
-{
-	SetFarClip(r);
-}
+
+
+
+
 
 inline void TRndPixelLight::SetOuter(float r) // FUNCTION: SHH 0x10466790
 {

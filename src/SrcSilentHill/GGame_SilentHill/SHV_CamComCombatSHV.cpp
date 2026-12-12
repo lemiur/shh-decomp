@@ -701,11 +701,14 @@ void TCamComCombatSHV::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 
 		}
 	}
 }
-void TCamComCombatSHV::ModifyCameraData(TCamData& modified, TControlInput& input, bool firstTime) // STUB: SHH 0x10d10590 // R17 limit (owner ruling 2026-12-11): matched only with three code-free statements (line 709) at X360 _d lines 711-712; parked, since R17 allows one code-free statement per X360 code-less line; X360 _d 708-711 brace the early return, but braces (alone or with 1-3 code-free statements) give frame 0x570 against 0x580
+void TCamComCombatSHV::ModifyCameraData(TCamData& modified, TControlInput& input, bool firstTime) // FUNCTION: SHH 0x10d10590
 {
+
 	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
 	if (!pPlayer)
+	{
 		return;
+	}
 
 	TMatrix4 playerMat = pPlayer->Mtx_GetWorld();
 	if (m_bCalculatePlayerZ)
@@ -719,7 +722,7 @@ void TCamComCombatSHV::ModifyCameraData(TCamData& modified, TControlInput& input
 			m_smoothedPlayerZ = Smooth(m_smoothedPlayerZ, playerMat.rz, m_playerZSmoothingVelocity, m_playerZSmoothing, modified.m_elapsed);
 			m_smoothedPlayerZ.Normalize();
 			playerMat.rz = m_smoothedPlayerZ;
-			playerMat.rx = playerMat.ry % playerMat.rz;
+			playerMat.rx = playerMat.GetRY() % playerMat.GetRZ();
 			playerMat.rx.Normalize();
 		}
 	}
@@ -728,7 +731,7 @@ void TCamComCombatSHV::ModifyCameraData(TCamData& modified, TControlInput& input
 		m_smoothedPlayerZ = Smooth(m_smoothedPlayerZ, playerMat.rz, m_playerZSmoothingVelocity, m_playerZSmoothing, modified.m_elapsed);
 		m_smoothedPlayerZ.Normalize();
 		playerMat.rz = m_smoothedPlayerZ;
-		playerMat.rx = playerMat.ry % playerMat.rz;
+		playerMat.rx = playerMat.GetRY() % playerMat.GetRZ();
 		playerMat.rx.Normalize();
 	}
 
@@ -740,8 +743,9 @@ void TCamComCombatSHV::ModifyCameraData(TCamData& modified, TControlInput& input
 		m_followBoneDeltaSmoothed = Smooth(m_followBoneDeltaSmoothed, boneOffsetDelta, m_followBoneDeltaVelocity, m_boneFollowSmoothing, modified.m_elapsed);
 	}
 
-	UpdateTargetAndPathInfo();
 
+
+	UpdateTargetAndPathInfo();
 	TArray<IObject*> dIgnoreArray;
 	dIgnoreArray.Add(pPlayer);
 	IObject* pHeldItem = pPlayer->Inventory()->HeldItem();
@@ -861,10 +865,6 @@ void TCamComCombatSHV::ModifyCameraData(TCamData& modified, TControlInput& input
 		m_pathInterpolationTimer -= modified.m_elapsed;
 	}
 }
-
-
-
-
 
 
 

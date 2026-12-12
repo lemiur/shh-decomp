@@ -190,31 +190,31 @@ inline const char* TIDStringsRegistry::Insert(const char* value) // FUNCTION: SH
 }
 inline const char* TIDStringsRegistry::Remove(const char* value) // FUNCTION: SHH 0x10c95c10
 {
-	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_TSTRING_REGISTERY));
+	TCriticalSectionLocker __aStdCriticalSectionLocker__(TCriticalSection::StdCriticalSection(STD_CRITSEC_TSTRING_REGISTERY));
+
 	if (!Mem_IsInLevelHeap())
 		return "";
+
 	if (!value)
 		return "";
 
+
 	unsigned __int64 key = stricrc64(value);
-	unsigned __int64 nIndex = key % divisor;
-	iterator it = FindItem(key);
-	if (it != end() && it.second().value == value && it.second().references > 0)
-		--it.second().references;
+	unsigned __int64 pos = key % divisor; // R36: The registry computes the bucket even though FindItem repeats the lookup.
+
+
+
+
+
+	iterator i = FindItem(key);
+	if (i != end() && i.pNode->object.value == value)
+	{
+		if (i.second().references > 0)
+			--i.second().references;
+	}
+
 	return "";
 }
-
-
-
-
-
-
-
-
-
-
-
-
 inline void TIDStringsRegistry::OnMapUnload() // FUNCTION: SHH 0x10c95e90
 {
 	static bool doIt = false;
@@ -534,7 +534,7 @@ TArchive& TIDString::Serialize(TArchive& a) // FUNCTION: SHH 0x10c95090
 	return a;
 }
 
-TIDString& TIDString::operator=(const TIDString& otherString) // STUB: SHH 0x10c95100 // The registry calls agree, but their inline frame reservations differ. // /Ob1 probe: frame 0x180 vs retail 0x164; no single budget step gives it (first-site charge 1-64: 180,180,180,154,154,128,7c; caller IL 1-64: 180,180,180,180,180,180,180; extra later site: 154,154,154,154,154,154,154)
+TIDString& TIDString::operator=(const TIDString& otherString) // FUNCTION: SHH 0x10c95100
 {
 
 

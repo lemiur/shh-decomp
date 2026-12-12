@@ -195,7 +195,7 @@ int g_numBodies;
 
 
 
-physics::TRigidBody::TRigidBody(IObject* owner, const physics::TRigidBodyProps& props, hkpRigidBody* rb) // FUNCTION: SHH 0x10f9aec0
+physics::TRigidBody::TRigidBody(IObject* owner, const physics::TRigidBodyProps& props, hkpRigidBody* rb) // STUB: SHH 0x10f9aec0 // Codex lane 8 matched it with m_collidable setters under the pre-SDK hkTransform copy ctor (const hkVector4 col0(t.getColumn(0))); with the SDK form (HavokRigidBodyApi.h, owner-supplied hkTransform.inl, needed by GetObjectAABB 0x10223a40) it is back to 76.1%. SDK hkBool forms (hkBaseTypes.h) do not move it; next: the other SDK hkMatrix3/hkRotation inlines it reaches
 	: TCollisionRep(owner), m_keyframeTarget(true), m_keyframeDirty(false), m_linkedObject(0), m_meshRefIndex(0), m_props(props), m_identityTransform(false), m_ToSlayerTransform(true), m_InitialOffset(true), m_rigidBody(0), m_shape(0)
 {
 	m_PreStepNode.SetEntityNodeData(this);

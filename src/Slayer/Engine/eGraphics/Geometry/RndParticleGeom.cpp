@@ -229,7 +229,7 @@ TRndParticleGeom::TRndParticleGeom(bool bIsLit, bool bAllocFromPool) // FUNCTION
 
 
 
-TRndParticleGeom* TRndParticleGeom::Create(TResource<TRndMaterial>& pMaterial, bool bIsLit, bool bAllocFromPool) // STUB: SHH 0x1105a6e0 // X360 _d names (geom, vtx). The second GetStream (on s_pDummyParticleGeom) computes the row before the column into a 4-byte temp in retail and in X360 _d (base+548 first, temp r1+96); ours expands it column first with no temp; direct m_dataStream access gives the row order without the temp. X360 _d (/Ob1) expands GetStream at both sites too (it has no GetStream symbol), so both compilers make the same choice and the cause lies in the site-2 expression, not in GetStream; a static inline helper returning &GetStream(...) keeps column-first
+TRndParticleGeom* TRndParticleGeom::Create(TResource<TRndMaterial>& pMaterial, bool bIsLit, bool bAllocFromPool) // STUB: SHH 0x1105a6e0 // GetStream return parens, pointer arithmetic and index casts keep 278/283. Retail and _d (+0xf0) spill the second address. Check argument staging before Share while preserving row-first evaluation.
 {
 	Mem_PushCategory("ParticleGeom", MEMORYGROUP_PROGRAMMING);
 	TRndParticleGeom* geom = new TRndParticleGeom(bIsLit, bAllocFromPool);

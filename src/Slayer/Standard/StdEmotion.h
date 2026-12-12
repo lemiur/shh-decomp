@@ -10,7 +10,7 @@ struct TXMLPropertyFormatter;
 struct TEmotionSystem_Pose {
 	TEmotionSystem_Pose(); // stdemotion.h:101
 	void XML_Serialize(TXMLPropertyFormatter& f); // stdemotion.h:112
-	static const char* XML_GetName(); // stdemotion.h:121
+	static const char* XML_GetName() { return "Pose"; } // stdemotion.h:121
 	void Tick(float);
 	unsigned short m_iTween;
 	unsigned short m_iStart;
@@ -26,7 +26,7 @@ struct TEmotionSystem_Expression {
 	TEmotionSystem_Expression(); // stdemotion.h:26
 	~TEmotionSystem_Expression(); // stdemotion.h:51
 	void XML_Serialize(TXMLPropertyFormatter& f); // stdemotion.h:62
-	static const char* XML_GetName(); // stdemotion.h:71
+	static const char* XML_GetName() { return "Expression"; } // stdemotion.h:71
 	unsigned char Tick(float elapsed); // stdemotion.cpp:159
 	float GetCurrentTween(unsigned char iChannel); // stdemotion.cpp:323
 	float GetCurrentFrame(unsigned char iChannel); // stdemotion.cpp:335
@@ -53,7 +53,7 @@ struct TEmotionSystem_Pose;
 struct TEmotionSystem_FacialSequence {
 	TEmotionSystem_FacialSequence(); // stdemotion.h:185
 	void XML_Serialize(TXMLPropertyFormatter& f); // stdemotion.h:192
-	static const char* XML_GetName(); // stdemotion.h:197
+	static const char* XML_GetName() { return "FacialSequence"; } // stdemotion.h:197
 	void Init(); // stdemotion.cpp:53
 	TArray<TEmotionSystem_Pose> m_Poses;
 	TIDString m_strName;
@@ -64,7 +64,7 @@ struct TEmotionSystem_FacialSequence;
 struct TEmotionSystem_FacialMood {
 	TEmotionSystem_FacialMood(); // stdemotion.h:136
 	void XML_Serialize(TXMLPropertyFormatter& f); // stdemotion.h:151
-	static const char* XML_GetName(); // stdemotion.h:156
+	static const char* XML_GetName() { return "FacialMood"; } // stdemotion.h:156
 	void Init(); // stdemotion.cpp:63
 	void Tick(float elapsed); // stdemotion.cpp:118
 	void SelectExpression(unsigned char iChannel); // stdemotion.cpp:216
@@ -194,19 +194,19 @@ inline TEmotionSystem_Pose::TEmotionSystem_Pose()
 inline void TEmotionSystem_FacialSequence::XML_Serialize(TXMLPropertyFormatter& f)
 {
 	f.XML_Attr("Name", m_strName);
-	f.XML_ElementList("Pose", m_Poses, INT_MAX);
+	f.XML_ElementList(TEmotionSystem_Pose::XML_GetName(), m_Poses, INT_MAX);
 }
 
 inline void TEmotionSystem_FacialMood::XML_Serialize(TXMLPropertyFormatter& f)
 {
 	f.XML_Attr("Name", m_strMoodName);
-	f.XML_ElementList("Expression", m_aExpressions, INT_MAX);
+	f.XML_ElementList(TEmotionSystem_Expression::XML_GetName(), m_aExpressions, INT_MAX);
 }
 
 inline void TEmotionSystem::XML_Serialize(TXMLPropertyFormatter& f)
 {
-	f.XML_ElementList("FacialSequence", m_aFacialSequences, INT_MAX);
-	f.XML_ElementList("FacialMood", m_aFacialMoods, INT_MAX);
+	f.XML_ElementList(TEmotionSystem_FacialSequence::XML_GetName(), m_aFacialSequences, INT_MAX);
+	f.XML_ElementList(TEmotionSystem_FacialMood::XML_GetName(), m_aFacialMoods, INT_MAX);
 }
 
 #endif

@@ -2310,7 +2310,7 @@ bool char_script_BaseCharacter::Nav_ObstructionDetectionAllowed() // FUNCTION: S
 
 
 
-void char_script_BaseCharacter::Nav_DetectObstructions() // STUB: SHH 0x10acaec0 // 95.8% (3526/3526): 0 non-offset diffs; +8B frame from GetCurrentState()/operator[] 4B slot threshold at call #13 vs retail #15 // /Ob1 probe: frame 0x1a0 vs retail 0x198; retail frame with a 64-store inline call first in the body (+64 IL charged before the first site)
+void char_script_BaseCharacter::Nav_DetectObstructions() // FUNCTION: SHH 0x10acaec0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
 	if (!c.bBump_DetectionAllowed || c.GetCharacterClass(0) == CHARCLASS_BloodBoss)
@@ -2349,13 +2349,13 @@ void char_script_BaseCharacter::Nav_DetectObstructions() // STUB: SHH 0x10acaec0
 	{
 		c.bBump_LedgeBlockedNav = true;
 		c.bBlockAttackTranslation = true;
-		c.Anim_Translate(false, false, false);
+		c.Anim_EnableTranslation(false);
 	}
 	else if (c.bBump_LedgeBlockedNav)
 	{
 		c.bBump_LedgeBlockedNav = false;
 		c.bBlockAttackTranslation = false;
-		c.Anim_Translate(true, false, false);
+		c.Anim_EnableTranslation(true);
 	}
 	c.bBump_AllowNav = !c.bBump_AtLedge && !c.bBump_AtWall;
 }

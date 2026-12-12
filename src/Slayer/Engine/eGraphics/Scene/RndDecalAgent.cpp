@@ -247,8 +247,8 @@ private:
 
 inline void VisibilityArray::Clear() // FUNCTION: SHH 0x1110bb80
 {
-	for (int i = 0; i < BankCount; ++i) { m_Data[i] = 0; }
-
+	for (int i = 0; i < BankCount; ++i)
+		m_Data[i] = 0;
 }
 
 
@@ -263,35 +263,35 @@ inline bool VisibilityArray::Push(bool value)
 
 inline void VisibilityArray::Set(unsigned int index, bool value) // FUNCTION: SHH 0x1110b4c0
 {
+
+
 	if (index >= Capacity)
-	{
 		return;
-	}
+
 	int bank = index / 32;
 	int remainder = index - bank * 32;
 	if (value)
-	{
 		m_Data[bank] |= 1U << remainder;
-	}
 	else
-	{
 		m_Data[bank] &= ~(1U << remainder);
-	}
 }
+
+
+
 
 
 
 inline bool VisibilityArray::Get(unsigned int index) // FUNCTION: SHH 0x1110bbd0
 {
-	if (index >= Capacity) { return true; }
+
+	if (index >= Capacity)
+		return true;
 	int bank = index / 32;
 	int remainder = index - bank * 32;
 	return (m_Data[bank] & (1U << remainder)) != 0;
-
-
 }
 
-inline void VisibilityArray::UnitTest() // STUB: SHH 0x1110ac80 // Code-exact except one /Ob1 decision: retail still expands Get in the last ASSERT, ours runs out of inline budget and calls it.
+inline void VisibilityArray::UnitTest() // FUNCTION: SHH 0x1110ac80
 {
 	VisibilityArray a;
 	a.Push(true);
@@ -1308,7 +1308,7 @@ void ClipTriangles(const DecalWorkData& workData, const WorkFace& face, WorkFace
 
 
 
-bool TRndDecalAgent::CalculateDecalVertexData(TRndDecalInterface::TDecal& decal) // STUB: SHH 0x11105cb0 // All but one /Ob1 decision: ours expands TBoundBox::GetCenter at line 1350, retail calls it (retail has more inline budget left there). X360 _d calls GetCenter at 1350 too (it is not size-capped: SplitOct 0x108a0360 expands it). 32 probe stores in MathAbs (line 1314) reject the site and give retail's frame 0x214c; 16 give 0x215c. Lines 1359/1360 follow X360 _d store order (FullyClipped before Generated); with `const float` TVector::Set parameters (contradicted by X360 types) the function is exact
+bool TRndDecalAgent::CalculateDecalVertexData(TRndDecalInterface::TDecal& decal) // FUNCTION: SHH 0x11105cb0
 {
 
 	decal.m_surfaceNormalACosTolerance = MMin(MMax(MathAbs(decal.m_surfaceNormalACosTolerance), 0.01), 1.0);
@@ -1333,19 +1333,19 @@ bool TRndDecalAgent::CalculateDecalVertexData(TRndDecalInterface::TDecal& decal)
 	enum { LEFT_PLANE, RIGHT_PLANE, FRONT_PLANE, BACK_PLANE, BOTTOM_PLANE, TOP_PLANE };
 
 	TMatrix4& decalMatrix = decal.m_decalMatrix;
-	workData.clippingPlanes[LEFT_PLANE].Set(decalMatrix.rx, (-decalMatrix.rx * decal.m_width) / 2.0f + decalMatrix.rl);
-	workData.clippingPlanes[RIGHT_PLANE].Set(-decalMatrix.rx, (decalMatrix.rx * decal.m_width) / 2.0f + decalMatrix.rl);
-	workData.clippingPlanes[FRONT_PLANE].Set(-decalMatrix.rz, (decalMatrix.rz * decal.m_depth) / 2.0f + decalMatrix.rl);
-	workData.clippingPlanes[BACK_PLANE].Set(decalMatrix.rz, (-decalMatrix.rz * decal.m_depth) / 2.0f + decalMatrix.rl);
-	workData.clippingPlanes[BOTTOM_PLANE].Set(decalMatrix.ry, (-decalMatrix.ry * decal.m_height) / 2.0f + decalMatrix.rl);
-	workData.clippingPlanes[TOP_PLANE].Set(-decalMatrix.ry, (decalMatrix.ry * decal.m_height) / 2.0f + decalMatrix.rl);
+	workData.clippingPlanes[LEFT_PLANE].Set(decalMatrix.rx, (-decalMatrix.rx * decal.m_width) / 2.0f + decalMatrix.GetTranslation());
+	workData.clippingPlanes[RIGHT_PLANE].Set(-decalMatrix.rx, (decalMatrix.rx * decal.m_width) / 2.0f + decalMatrix.GetTranslation());
+	workData.clippingPlanes[FRONT_PLANE].Set(-decalMatrix.rz, (decalMatrix.rz * decal.m_depth) / 2.0f + decalMatrix.GetTranslation());
+	workData.clippingPlanes[BACK_PLANE].Set(decalMatrix.rz, (-decalMatrix.rz * decal.m_depth) / 2.0f + decalMatrix.GetTranslation());
+	workData.clippingPlanes[BOTTOM_PLANE].Set(decalMatrix.ry, (-decalMatrix.ry * decal.m_height) / 2.0f + decalMatrix.GetTranslation());
+	workData.clippingPlanes[TOP_PLANE].Set(-decalMatrix.ry, (decalMatrix.ry * decal.m_height) / 2.0f + decalMatrix.GetTranslation());
 
-	workData.boundingBox.AddPoint(decalMatrix.rl + (decalMatrix.rx * decal.m_width) / 2.0f);
-	workData.boundingBox.AddPoint(decalMatrix.rl + (-decalMatrix.rx * decal.m_width) / 2.0f);
-	workData.boundingBox.AddPoint(decalMatrix.rl + (decalMatrix.ry * decal.m_height) / 2.0f);
-	workData.boundingBox.AddPoint(decalMatrix.rl + (-decalMatrix.ry * decal.m_height) / 2.0f);
-	workData.boundingBox.AddPoint(decalMatrix.rl + (decalMatrix.rz * decal.m_depth) / 2.0f);
-	workData.boundingBox.AddPoint(decalMatrix.rl + (-decalMatrix.rz * decal.m_depth) / 2.0f);
+	workData.boundingBox.AddPoint(decalMatrix.GetTranslation() + (decalMatrix.rx * decal.m_width) / 2.0f);
+	workData.boundingBox.AddPoint(decalMatrix.GetTranslation() + (-decalMatrix.rx * decal.m_width) / 2.0f);
+	workData.boundingBox.AddPoint(decalMatrix.GetTranslation() + (decalMatrix.ry * decal.m_height) / 2.0f);
+	workData.boundingBox.AddPoint(decalMatrix.GetTranslation() + (-decalMatrix.ry * decal.m_height) / 2.0f);
+	workData.boundingBox.AddPoint(decalMatrix.GetTranslation() + (decalMatrix.rz * decal.m_depth) / 2.0f);
+	workData.boundingBox.AddPoint(decalMatrix.GetTranslation() + (-decalMatrix.rz * decal.m_depth) / 2.0f);
 
 	workData.boundCenter = workData.boundingBox.GetCenter(); workData.boundRadius = workData.boundingBox.GetRadius();
 

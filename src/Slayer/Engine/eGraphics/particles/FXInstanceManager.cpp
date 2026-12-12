@@ -124,8 +124,8 @@ inline void TEffectInstanceFixedPool<T>::Reset()
 	{
 		if (pItem->Allocated())
 			delete pItem;
-		pItem->m_prev = static_cast<unsigned short>(i - 1);
-		pItem->m_next = static_cast<unsigned short>(i + 1);
+		pItem->SetLinks(static_cast<unsigned short>(i - 1),
+			static_cast<unsigned short>(i + 1));
 		++pItem;
 	}
 
@@ -411,7 +411,7 @@ void TFXEffectsInstanceManager::FreeDynamicInstance(TFXInstance* pInstance) // F
 // FUNCTION: SHH 0x10ffc540 ??0TEffectsInstanceListData@@QAE@XZ
 // FUNCTION: SHH 0x10ffc620 ??1?$TEffectInstanceFixedPool@UTFXParticleInstance@@@@QAE@XZ
 // FUNCTION: SHH 0x10ffc640 ?Deinit@?$TPersistentData@UTEffectsInstanceListData@@@@SA_NXZ
-// STUB: SHH 0x10ffc6d0 ??1TEffectsInstanceListData@@QAE@XZ // Recover member destruction and its unwind funclet.
+// FUNCTION: SHH 0x10ffc6d0 ??1TEffectsInstanceListData@@QAE@XZ
 // FUNCTION: SHH 0x10ffc750 ??1?$TEffectInstanceFixedPool@UTFXMeshInstance@@@@QAE@XZ
 // FUNCTION: SHH 0x10ffc770 ?GetItem@?$TEffectInstanceFixedPool@UTFXParticleInstance@@@@IAEPAUTDustinIsShit@1@G@Z
 // FUNCTION: SHH 0x10ffc7f0 ?GetIndex@?$TEffectInstanceFixedPool@UTFXParticleInstance@@@@IAEHPAUTDustinIsShit@1@@Z

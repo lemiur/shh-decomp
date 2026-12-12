@@ -399,7 +399,7 @@ TRndFont::TRndFont(TResource<TRndTexture>& pTexture, float kerning, float master
 }
 
 
-TRndFont::TRndFont(TResource<TRndTexture>& pTexture, const char* pFilename, float masterScale) // STUB: SHH 0x10fdcf40 // The text parser's inlined resource accesses and locals still differ.
+TRndFont::TRndFont(TResource<TRndTexture>& pTexture, const char* pFilename, float masterScale) // STUB: SHH 0x10fdcf40 // _d calls both TCharCoords ctors. Scoping iLine gives 2665/2710. At(0) fixes 0x210 but loses argument staging. Check TResource<TTextReader>::operator-> cost with both [] sites intact.
 {
 
 	TTextReaderParams textparams(" ", "", " ", "");
