@@ -599,9 +599,9 @@ bool IInvestigationFocusState_Place::PlaceItem(IInstancePtr<IWeapon> pItem) // F
 	return bPlaced;
 }
 
-bool IInvestigationFocusState_Place::PlaceItemImmediate(IInstancePtr<IWeapon> pWpn) // STUB: SHH 0x10e6ce90 // Frame e8 vs e0, budget probes flat. IPickup* pPickup = pWpn with IInstancePtr::operator U*() const reproduced retail. Reverted after C2668 in ICutscene and changed upcasts in TCharacterTemplate. Resolve those conversions together.
+bool IInvestigationFocusState_Place::PlaceItemImmediate(IInstancePtr<IWeapon> pWpn) // FUNCTION: SHH 0x10e6ce90
 {
-	IPickup* pPickup = rtti_cast<IPickup>(pWpn.GetPtr());
+	IPickup* pPickup = rtti_cast<IPickup>(pWpn);
 	bool bExpected = ExpectedItem(pWpn);
 	bool bAcceptable = AcceptableItem(pWpn);
 	m_pQueuedObject = 0;

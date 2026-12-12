@@ -154,9 +154,9 @@ void TLookAtTargetTracker::RemoveTrackable(TObjectTrackingInfo& NewTarget) // FU
 
 
 
-void TLookAtTargetTracker::TickHeadTracker(float elapsed) // STUB: SHH 0x10df1bc0 // Frame b0 vs a8, budget probes flat. Implicit m_MasterTrackingInfo.m_pTarget via IInstancePtr::operator U*() const reproduced retail. Reverted after C2668 in ITeleport/IAIHint and changed upcasts. Disambiguate shared callers first.
+void TLookAtTargetTracker::TickHeadTracker(float elapsed) // FUNCTION: SHH 0x10df1bc0
 {
-	ICharacterSilentHill* pCharSHV = rtti_cast<ICharacterSilentHill>(m_MasterTrackingInfo.m_pTarget.GetPtr());
+	ICharacterSilentHill* pCharSHV = rtti_cast<ICharacterSilentHill>(m_MasterTrackingInfo.m_pTarget);
 
 	if (!pCharSHV)
 		return;
