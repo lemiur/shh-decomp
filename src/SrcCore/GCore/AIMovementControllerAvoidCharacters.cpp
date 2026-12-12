@@ -92,7 +92,7 @@ unsigned int TAIMovementControllerAvoidCharacters::Evaluate(bool bControllersByp
 
 
 
-unsigned int TAIMovementControllerAvoidCharacters::TestForCharacterAvoidance(bool bControllersBypassed) // STUB: SHH 0x1069bad0 // all code equal but line 307: retail expands that Normal(), ours calls it (/Ob1 decision). Line 212 is MMax (X360 _d dead b pair, result straight into fMyRadius). Permuter: `TVector vFinalPos; vFinalPos = vDest;` (one copy-ctor site fewer) plus a parenthesised `(pCharacter->GetPrimaryBoundRadius())` argument on line 292 expands 307 as retail, but line 239 then copies as a struct where retail and X360 _d copy three floats
+unsigned int TAIMovementControllerAvoidCharacters::TestForCharacterAvoidance(bool bControllersBypassed) // STUB: SHH 0x1069bad0 // all code equal but line 307: retail expands that Normal(), ours calls it (/Ob1 decision). Line 212 is MMax (X360 _d dead b pair, result straight into fMyRadius). Permuter: `TVector vFinalPos; vFinalPos = vDest;` (one copy-ctor site fewer) plus a parenthesised `(pCharacter->GetPrimaryBoundRadius())` argument on line 292 expands 307 as retail, but line 239 then copies as a struct where retail and X360 _d copy three floats; `const float` parameters on TVector(float, float, float) (StdMathVector.h:25) make it exact but break 16 claimed functions
 {
 	ICharacter* pCharacter = NULL;
 
