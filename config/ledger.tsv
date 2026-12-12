@@ -27594,7 +27594,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10776c40	src/SrcCore/GCore/IStreamedCinematicManager.cpp	?CreateDefaultInstance@?$TScriptDefTemplate@UIStreamedCinematicManager@@@@MAEPAUIInstance@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	9c6177a5daf55c13
 0x10776de0	src/SrcCore/GCore/IStreamedCinematicManager.cpp	??_G?$TScriptDefTemplate@UIStreamedCinematicManager@@@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	52d0892785707895
 0x10776e30	src/SrcCore/GCore/GObjects/TCine_Events.cpp	?IsValidEvent@TCine_Event@@SA_NH@Z	FUNCTION	MATCH	100.00	100.00	100.00	895cc9db70f53e1e24072832ce853c8b1da47776	b32a06b0344829aa
-0x10776ea0	src/SrcCore/GCore/GObjects/TCine_Events.cpp	?NewEvent@TCine_Event@@SAPAU1@H@Z	STUB	DIFF	97.50	97.50	100.00	51d3f14b3a2485195b4c8d3dba57781957b1369e	a42b411a5db5cc83
+0x10776ea0	src/SrcCore/GCore/GObjects/TCine_Events.cpp	?NewEvent@TCine_Event@@SAPAU1@H@Z	FUNCTION	PENDING	100.00	100.00	100.00	51d3f14b3a2485195b4c8d3dba57781957b1369e	6d3aaa9d9f67843a
 0x10777260	src/SrcCore/GCore/GObjects/TCine_Events.cpp	?GetFactoryBase@TCine_Event@@SAPAUTFactoryBase@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	d93c8fe181db2917c0314589332f4ee93a6777e9	f8e1e99c9572868c
 0x107772a0	src/SrcCore/GCore/GObjects/TCine_Events.cpp	?GetDefaultCineEventArray@TCine_Event@@SAAAU?$TArray@PAUTCine_Event@@@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	2939a8deae7d992b
 0x107772d0	src/SrcCore/GCore/GObjects/TCine_Events.cpp	?OnMapUnload@TCine_Event@@SAXXZ	FUNCTION	MATCH	100.00	100.00	100.00	d93c8fe181db2917c0314589332f4ee93a6777e9	5af20d43e048e5a8
