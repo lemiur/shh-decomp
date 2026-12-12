@@ -1605,7 +1605,7 @@ void TRndClothMesh::UpdateInternalCollisionPrimitives(const TRndDynamicRenderabl
 
 
 
-void TRndClothMesh::UpdateAttachmentPoints(const TRndDynamicRenderable* pParentRenderable, unsigned int boneGroupID) // STUB: SHH 0x11036a80 // Set expands (475/453). _d +0x264 confirms a whole cloth copy after conversion. Direct Set gives 464 and drops the copy. Check Matrix4Transform cost against InsertReflectionCameras.
+void TRndClothMesh::UpdateAttachmentPoints(const TRndDynamicRenderable* pParentRenderable, unsigned int boneGroupID) // STUB: SHH 0x11036a80 // PC matrix header + GetBoneData + grouped Matrix4Transform products gives 453/453 but breaks 0x111253a0 at new TPlane[5]. Check that caller's remaining inline budget.
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "Cloth_UpdateAttachmentPoints");
 

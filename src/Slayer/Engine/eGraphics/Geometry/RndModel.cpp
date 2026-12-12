@@ -1887,7 +1887,7 @@ void TRndModel::SetVisibilityForReflectionCameras(bool bIsVisible) // FUNCTION: 
 
 
 
-void TRndModel::SkinPoint(const TRndBoneData* pBoneData, const unsigned int* pBoneIndices, const float* pSkinningWeights, const unsigned int* pSkinningIndices, unsigned int numInfluences, const TVector* pSrcPos, TVector* pOutPos) // STUB: SHH 0x11055e80 // Set expands (533/511). TVector(TVector::ZERO) restores the call but loads three wrong globals. Ctor Set and explicit += were inert. Check the cost of the literal-zero construction before the product.
+void TRndModel::SkinPoint(const TRndBoneData* pBoneData, const unsigned int* pBoneIndices, const float* pSkinningWeights, const unsigned int* pSkinningIndices, unsigned int numInfluences, const TVector* pSrcPos, TVector* pOutPos) // STUB: SHH 0x11055e80 // Grouping the nine Matrix4Transform products gives 511/511 but breaks 0x111253a0. Reflection tolerates only one pair of parens. Check its plane array ctor trial before changing shared math.
 {
 
 	ASSERT(pBoneData != NULL);

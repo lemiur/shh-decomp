@@ -29,16 +29,27 @@ public:
 		THashNode* pNode;
 		int nIndex;
 
-		iterator(const THash<T>* _pHash = 0) : pHash(_pHash), pNode(0), nIndex(-1) { operator++(0); }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+		iterator(const THash<T>* _pHash = 0) : pHash(_pHash), pNode(0), nIndex(-1) { (*this)++; }
 		iterator(const THash<T>* _pHash, THashNode* _pNode, int _nIndex) : pHash(_pHash), pNode(_pNode), nIndex(_nIndex) {}
 		iterator(const iterator& i) : pHash(i.pHash), pNode(i.pNode), nIndex(i.nIndex) {}
-
-
-
-
-
-
-
 
 		unsigned int first() const { return pNode->key; }
 		T& second() const { return pNode->object; }
@@ -47,32 +58,34 @@ public:
 			if (pHash)
 			{
 				if (pNode)
+				{
 					pNode = pNode->pNext;
+				}
+
 				if (!pNode)
 				{
 					for (++nIndex; nIndex < (int)pHash->divisor; ++nIndex)
 					{
 						pNode = pHash->ppNode[nIndex];
 						if (pNode)
+						{
 							break;
+						}
 					}
 				}
+
 				if (!pNode)
+				{
 					pHash = 0;
+				}
 			}
+
 			return *this;
 		}
-
-		iterator operator++(int) { iterator i(*this); ++(*this); return i; }
+		iterator operator++(int) { iterator iReturn = *this; ++(*this); return iReturn; }
 
 		bool operator==(iterator i) const { return pHash == i.pHash && pNode == i.pNode; }
 		bool operator!=(iterator i) const { return pHash != i.pHash || pNode != i.pNode; }
-
-
-
-
-
-
 
 	};
 
@@ -240,19 +253,6 @@ inline bool THash<T>::Replace(unsigned int key, T object)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 template <class T>
 inline void THash<T>::SetDivisor(unsigned int _divisor)
 {
@@ -284,43 +284,59 @@ inline void THash<T>::SetDivisor(unsigned int _divisor)
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
 template <class T>
 inline bool THash<T>::Contains(unsigned int key)
 {
 	return FindItem(key) != end();
 }
+template <class T> inline T THash<T>::Find(unsigned int key)
+{
+	iterator iter = FindItem(key);
 
+	return iter == end() ? T() : iter.second();
+}
 template <class T>
 inline bool THash<T>::Find(T& object, unsigned int key)
 {
 	bool bResult = false;
 	iterator iItem = FindItem(key);
+
 	if (iItem != end())
 	{
 		object = iItem.second();
 		bResult = true;
 	}
+
 	return bResult;
 }
-
 template <class T>
 inline typename THash<T>::iterator THash<T>::FindItem(unsigned int key) const
 {
-	iterator iItem = end();
+	iterator iReturn = end();
 	unsigned int nIndex = key % divisor;
+
 	for (THashNode* pNode = ppNode[nIndex]; pNode; pNode = pNode->pNext)
 	{
 		if (pNode->key == key)
-			iItem = iterator(this, pNode, nIndex);
+		{
+			iReturn = iterator(this, pNode, nIndex);
+		}
 	}
-	return iItem;
-}
 
-template <class T>
-inline T THash<T>::Find(unsigned int key)
-{
-	iterator iter = FindItem(key);
-	return iter == end() ? T() : iter.second();
+	return iReturn;
 }
 
 template <class T>
@@ -403,22 +419,6 @@ inline bool THash<T>::Contains(T object)
 	}
 	return false;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

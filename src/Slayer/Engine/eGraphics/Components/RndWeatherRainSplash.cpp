@@ -323,7 +323,7 @@ void TRndRainSplash::RemoveRainSplashBiasModel(TRndModel* pModel) // FUNCTION: S
 }
 
 
-bool TRndRainSplash::GetModelBiasedSpawnPoint(float& dx, float& dz) // STUB: SHH 0x11185d60 // begin calls the ctor (1959/1997). fabsf/abs keep both spills but not postfix. A named begin result adds a copy (2001). Check the ctor threshold with prefix visible and end() unchanged.
+bool TRndRainSplash::GetModelBiasedSpawnPoint(float& dx, float& dz) // FUNCTION: SHH 0x11185d60
 {
 	if (!m_rainSplashBiasModels.Length())
 		return false;
