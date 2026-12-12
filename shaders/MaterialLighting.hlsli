@@ -11,6 +11,7 @@
 // defined after the include), MATERIAL_PIXEL (no LitPixel: its own pixel function on LightSurface),
 // NO_VERTEX_BAKED_VISIBILITY (its vertex light carries no baked visibility or sunlight), SURFACE_BRDF (BRDF
 // lighting through its BRDFCoord and AddBRDFLight), LINEAR_POINT_FALLOFF (point lights without the falloff power),
+// HALF_SUN_BLEND (blend the baked sunlight at half precision), SKIN_LIGHTING (accumulate diffuse first),
 // and, in MaterialLights.hlsli, NO_SHADOW_RECEIVE and LOW_QUALITY_SHADERS (the low-quality shader set).
 #include "MaterialLights.hlsli"
 
@@ -51,15 +52,8 @@ half3 SunColour(float3 projection, float shadow, half unshadowed)
 	return projection * shadow + (1 - projection) * unshadowed;
 }
 
-void AddSunlight(PS_INPUT input, Surface surface, half3 eyeDir, half bakedSunlight, inout half3 diffuse,
-	inout half3 specular)
+half3 ProjectedSunlight(PS_INPUT input, half bakedSunlight)
 {
-	float3 lightDir = -mLightDir_IsSunlight[0].xyz;
-#ifdef SURFACE_BRDF
-	float2 brdfCoord = BRDFCoord(surface, dot(surface.normal, -lightDir));
-#else
-	half lightAmount = max(dot(lightDir, surface.normal), 0);
-#endif
 	float3 position = mul(float4(input.worldPos, 1), mLightMtx[0]).xyz;
 	float2 uv = min(max(position.xy, mLightSdwAtlasClamp[0].xy), mLightSdwAtlasClamp[0].zw);
 	float4 projection = tex2D(projectorMap, uv * mLightColAtlasMap[0].zw + mLightColAtlasMap[0].xy);
@@ -72,8 +66,8 @@ void AddSunlight(PS_INPUT input, Surface surface, half3 eyeDir, half bakedSunlig
 #else
 	float4 cornerLit;
 	float lit = FiveTapLit(uv, position.z, mLightInfo2PowFilterScale[0].zw, cornerLit);
-#ifdef SURFACE_BRDF
-	// The BRDF materials write the blend out (add and mad in their shaders, a single lrp in the others).
+#if defined(SURFACE_BRDF) || defined(HALF_SUN_BLEND)
+	// Round the difference to half before applying the sunlight weight.
 	half towardsBaked = bakedSunlight - mLightColor_BorderScale[0].w;
 	half unshadowed = mLightDir_IsSunlight[0].w * towardsBaked + mLightColor_BorderScale[0].w;
 #else
@@ -91,14 +85,48 @@ void AddSunlight(PS_INPUT input, Surface surface, half3 eyeDir, half bakedSunlig
 #endif
 #endif
 	colour *= mLightColor_BorderScale[0].rgb;
+	return colour;
+}
+
+void AddSunlight(PS_INPUT input, Surface surface, half3 eyeDir, half bakedSunlight, inout half3 diffuse,
+	inout half3 specular)
+{
+	float3 lightDir = -mLightDir_IsSunlight[0].xyz;
+#ifdef SURFACE_BRDF
+	float2 brdfCoord = BRDFCoord(surface, dot(surface.normal, -lightDir));
+#else
+	half lightAmount = max(dot(lightDir, surface.normal), 0);
+#endif
+	half3 colour = ProjectedSunlight(input, bakedSunlight);
 #ifdef SURFACE_BRDF
 	AddBRDFLight(surface, brdfCoord, colour, diffuse, specular);
 #else
 	half3 halfVector = HalfVector(eyeDir + lightDir);
+#ifdef SKIN_LIGHTING
+	diffuse += colour * lightAmount;
+	specular += colour * SpecularPower(dot(halfVector, surface.normal), surface.specularPower);
+#else
 	float specularAmount = dot(halfVector, surface.normal);
 	diffuse += colour * lightAmount;
 	specular += colour * SpecularPower(specularAmount, surface.specularPower);
 #endif
+#endif
+}
+
+// Project the light onto the surface. Skin also uses this colour before the shadow and baked visibility.
+half3 SampleProjector(int i, float3 surfacePos, out float2 uv, out float depth, out float inside, out float shadowed)
+{
+	float4 worldPos = float4(surfacePos, 1);
+	half attenuation = SpecularPower(dot(worldPos, mLightAttn[i]), mLightInfo2PowFilterScale[i].y);
+	float4 projected = mul(worldPos, mLightMtx[i]);
+	float3 position = projected.xyz / projected.w;
+	depth = position.z;
+	shadowed = mLightInfo[i].w <= 0.5;
+	uv = min(max(position.xy, mLightSdwAtlasClamp[i].xy), mLightSdwAtlasClamp[i].zw);
+	float2 projectorCoord = uv * mLightColAtlasMap[i].zw + mLightColAtlasMap[i].xy;
+	inside = (position.z >= 0) * (position.z <= 1);
+	float4 projection = tex2D(projectorMap, projectorCoord);
+	return attenuation * projection.rgb * inside;
 }
 
 void AddProjector(int i, PS_INPUT input, Surface surface, half3 eyeDir, half bakedVisibility, inout half3 diffuse,
@@ -114,18 +142,11 @@ void AddProjector(int i, PS_INPUT input, Surface surface, half3 eyeDir, half bak
 	half3 lightDir = lerp(-mLightDir_IsSunlight[i].xyz, pointDir, mLightInfo[i].x);
 	half lightAmount = max(dot(lightDir, surface.normal), mLightPos_DPMin[i].w);
 #endif
-	float4 worldPos = float4(input.worldPos, 1);
-	half attenuation = SpecularPower(dot(worldPos, mLightAttn[i]), mLightInfo2PowFilterScale[i].y);
-	float4 projected = mul(worldPos, mLightMtx[i]);
-	float3 position = projected.xyz / projected.w;
-	float shadowed = mLightInfo[i].w <= 0.5;
-	float2 uv = min(max(position.xy, mLightSdwAtlasClamp[i].xy), mLightSdwAtlasClamp[i].zw);
-	float2 projectorCoord = uv * mLightColAtlasMap[i].zw + mLightColAtlasMap[i].xy;
-	float inside = (position.z >= 0) * (position.z <= 1);
-	float4 projection = tex2D(projectorMap, projectorCoord);
-	half3 colour = attenuation * projection.rgb * inside;
+	float2 uv;
+	float depth, inside, shadowed;
+	half3 colour = SampleProjector(i, input.worldPos, uv, depth, inside, shadowed);
 #ifndef NO_SHADOW_RECEIVE
-	float shadow = FilteredShadow(uv, position.z, mLightInfo2PowFilterScale[i].zw, mLightAtlasScale.zw, inside,
+	float shadow = FilteredShadow(uv, depth, mLightInfo2PowFilterScale[i].zw, mLightAtlasScale.zw, inside,
 		shadowed) - mLightInfo[i].z;
 #endif
 	// A subtractive light (mLightInfo.z = 1, y = 0) takes away the light baked into the vertices or the lightmap.
@@ -177,9 +198,9 @@ void BakedLight(PS_INPUT input, Surface surface, half3 eyeDir, uniform bool bLig
 		half3 lightmap1 = tex2D(lightMap, lightmapCoord + float2(0.5, 0)).rgb;
 		half3 lightmap2 = tex2D(lightMap, lightmapCoord + float2(0, 0.5)).rgb;
 #else
-		half3 lightmap0 = tex2D(lightMap, lightmapCoord).rgb * 2;
-		half3 lightmap1 = tex2D(lightMap, lightmapCoord + float2(0.5, 0)).rgb * 2;
-		half3 lightmap2 = tex2D(lightMap, lightmapCoord + float2(0, 0.5)).rgb * 2;
+		half3 lightmap0 = tex2D(lightMap, lightmapCoord).rgb / 0.5;
+		half3 lightmap1 = tex2D(lightMap, lightmapCoord + float2(0.5, 0)).rgb / 0.5;
+		half3 lightmap2 = tex2D(lightMap, lightmapCoord + float2(0, 0.5)).rgb / 0.5;
 #endif
 		half4 lightmap3 = tex2D(lightMap, lightmapCoord + 0.5);
 		bakedVisibility = lightmap3.z * 2;
@@ -192,9 +213,11 @@ void BakedLight(PS_INPUT input, Surface surface, half3 eyeDir, uniform bool bLig
 		diffuse *= 2;
 		specular = 0;
 #else
-		half luminance0 = dot(lightmap0, half3(0.299, 0.587, 0.114)) + 0.01;
-		half luminance1 = dot(lightmap1, half3(0.299, 0.587, 0.114)) + 0.01;
-		half luminance2 = dot(lightmap2, half3(0.299, 0.587, 0.114)) + 0.01;
+		const half luminanceBias = 0.01;
+		const half3 luminanceWeights = half3(0.299, 0.587, 0.114);
+		half luminance0 = dot(lightmap0, luminanceWeights) + luminanceBias;
+		half luminance1 = dot(lightmap1, luminanceWeights) + luminanceBias;
+		half luminance2 = dot(lightmap2, luminanceWeights) + luminanceBias;
 		half3 lightDir = normalize(basis0 * luminance0 + basis1 * luminance1 + basis2 * luminance2);
 		half3 halfVector = HalfVector(eyeDir + lightDir);
 		specular = (lightmap0 + lightmap1 + lightmap2)

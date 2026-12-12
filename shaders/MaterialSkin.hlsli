@@ -58,17 +58,10 @@ void AddSkinProjector(int i, PS_INPUT input, Surface surface, half3 eyeDir, half
 	half3 lightDir = lerp(-mLightDir_IsSunlight[i].xyz, pointDir, mLightInfo[i].x);
 	half facing = dot(lightDir, surface.normal);
 	half lightAmount = max(facing, mLightPos_DPMin[i].w);
-	float4 worldPos = float4(input.worldPos, 1);
-	half attenuation = SpecularPower(dot(worldPos, mLightAttn[i]), mLightInfo2PowFilterScale[i].y);
-	float4 projected = mul(worldPos, mLightMtx[i]);
-	float3 position = projected.xyz / projected.w;
-	float shadowed = mLightInfo[i].w <= 0.5;
-	float2 uv = min(max(position.xy, mLightSdwAtlasClamp[i].xy), mLightSdwAtlasClamp[i].zw);
-	float2 projectorCoord = uv * mLightColAtlasMap[i].zw + mLightColAtlasMap[i].xy;
-	float inside = (position.z >= 0) * (position.z <= 1);
-	float4 projection = tex2D(projectorMap, projectorCoord);
-	half3 colour = attenuation * projection.rgb * inside;
-	float shadow = FilteredShadow(uv, position.z, mLightInfo2PowFilterScale[i].zw, mLightAtlasScale.xz, inside,
+	float2 uv;
+	float depth, inside, shadowed;
+	half3 colour = SampleProjector(i, input.worldPos, uv, depth, inside, shadowed);
+	float shadow = FilteredShadow(uv, depth, mLightInfo2PowFilterScale[i].zw, mLightAtlasScale.zw, inside,
 		shadowed) - mLightInfo[i].z;
 	float lightScale = mLightInfo[i].z * bakedVisibility + mLightInfo[i].y;
 	half3 litColour = colour * shadow * lightScale;

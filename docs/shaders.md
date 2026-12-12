@@ -139,21 +139,18 @@ so the original's disassembly is evidence for all three.
 
 ## Walls
 
-`match` lists every parked shader with the difference that remains. As of 2026-12-06, 548 of the 885 shaders
-match both paks, 319 are written and parked, and 18 are not written (`M_LMASKSKIN`'s projector and sunlight
-permutations, which use a shadow test of their own). Apart from `M_GF` and one particle shader, every parked shader
-has the pak's instructions; what still differs:
+As of 2026-12-12, all 885 entry points are written. 561 match both paks and 324 are parked. The markers give
+the remaining difference for each entry point.
 
-- **Literal pool order** (about 180): the same instructions, with the `def` rows in another order, mostly in the
-  lightmapped and sunlit permutations of the lit materials. Since the order follows which copy of each literal
-  survives the merge (above), it records the original's exact literal spellings and function structure. A search
-  of single respellings per file found every one that gains without losing a shader matched today; changing the
-  shared headers' spellings gains up to 30 in one build but always loses some already matched, so the rest needs
-  several spellings found together, or is out of reach with plausible code.
-- **Instruction order or register allocation** (about 77): the same instructions, scheduled or allocated
-  differently (`M_SKIN`'s sunlit shaders, `BFX_DepthOfField_PS_DOF_WriteDepth`).
-- **The low build only** (52): the shader matches `SHADERS.PAK`, and its `LOW_QUALITY_SHADERS` build differs from
-  `SHADERSL.PAK`'s by one of the two walls above.
-- `M_GF` (10 sunlit shaders): one `add` at full precision where the pak's is `_pp`, besides its `PS_000` walls.
-- `M_PART_N_VS_ParticleLit`: the pak normalises a four-wide cross product with `dp3`/`rsq`/`mul`; ours builds a
-  three-wide cross and `nrm`.
+- **Literal pool order accounts for 312 shaders.** Only the order of the `def` rows and the corresponding
+  constant register numbers differ. Both builds differ for 179 shaders, only `SHADERS.PAK` for 76 and only
+  `SHADERSL.PAK` for 57. When comparing disassemblies, include references with source modifiers such as
+  `c5_abs.y`. Missing these makes a row swap look like a register allocation difference. The byte comparison
+  still requires the original numbering. Naming the lightmap luminance weights and bias together and varying
+  the scale expressions can move the rows. Shared changes must preserve the other materials in both builds.
+- **Register allocation accounts for 11 shaders.** In the ten `M_GF` permutations without sunlight, the
+  `cmp` after the fog-hole lookup selects fog depth and world height in opposite lanes. In
+  `BFX_DepthOfField_PS_DOF_WriteDepth` the blur tap coordinates occupy different components of `r0` and `r1`.
+- **One vertex shader has a different instruction sequence.** In `M_PART_N_VS_ParticleLit` the pak computes
+  the cross product across four components and normalises with `dp3`, `rsq` and `mul`. The source gives a
+  three-component cross product and `nrm`.
