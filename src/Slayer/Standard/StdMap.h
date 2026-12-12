@@ -70,7 +70,7 @@ struct TMap
 		{
 			if (m_dKey[i] == key)
 			{
-				m_dData.At(i) = data;
+				m_dData[i] = data;
 				return;
 			}
 		}
