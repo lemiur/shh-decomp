@@ -204,13 +204,11 @@ void BakedLight(PS_INPUT input, Surface surface, half3 eyeDir, uniform bool bLig
 #endif
 		half4 lightmap3 = tex2D(lightMap, lightmapCoord + 0.5);
 		bakedVisibility = lightmap3.z * 2;
-		const float3 minWeight = 0;
-		float3 weight;
-		weight.x = max(dot(basis0, surface.normal), minWeight.x);
-		weight.y = max(dot(basis1, surface.normal), minWeight.y);
-		diffuse = weight.x * lightmap0 + weight.y * lightmap1;
-		weight.z = max(dot(basis2, surface.normal), minWeight.z);
-		diffuse += weight.z * lightmap2;
+		float weight0 = max(dot(basis0, surface.normal), 0.0f);
+		float weight1 = max(dot(basis1, surface.normal), 0.0f);
+		diffuse = weight0 * lightmap0 + weight1 * lightmap1;
+		float weight2 = max(dot(basis2, surface.normal), 0.0f);
+		diffuse += weight2 * lightmap2;
 #ifdef SURFACE_BRDF
 		diffuse *= 2;
 		specular = 0;

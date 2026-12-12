@@ -124,11 +124,6 @@ half3 SpecularMultiplier(Surface surface)
 }
 #endif
 
-// Scale and bias for mapping the two dot products from [-1, 1] to the lookup texture.
-#ifndef BRDF_HALF_RANGE
-#define BRDF_HALF_RANGE 0.5
-#endif
-
 float4 BRDFPixel(PS_INPUT input, uniform bool bSunlight, uniform int numProjectors, uniform bool bLightmap)
 {
 #ifdef FLAT_SURFACE
@@ -143,7 +138,7 @@ float4 BRDFPixel(PS_INPUT input, uniform bool bSunlight, uniform int numProjecto
 #endif
 	// The lightmap keeps no light direction: its lookup takes the light term of a light at right angles.
 	float2 brdfCoord = float2(dot(-surface.normal, eyeDir),
-		bLightmap ? 0 : dot(surface.normal, -input.lightDir.xyz)) * BRDF_HALF_RANGE + BRDF_HALF_RANGE;
+		bLightmap ? 0 : dot(surface.normal, -input.lightDir.xyz)) * 0.5 + 0.5;
 	surface.viewCoord = brdfCoord.x;
 	half brdfAlpha = BRDFAlpha(surface, input, brdfCoord);
 	half3 diffuse;

@@ -85,7 +85,7 @@ LIT_PS(0, 0, 1) // SHADER: ps_3_0 PS_001
 LIT_PS(0, 1, 0) // SHADER-STUB: ps_3_0 PS_010 literal pool order (same instructions)
 LIT_PS(0, 1, 1) // SHADER: ps_3_0 PS_011
 LIT_PS(0, 2, 0) // SHADER-STUB: ps_3_0 PS_020 literal pool order (same instructions)
-LIT_PS(0, 2, 1) // SHADER: ps_3_0 PS_021
+LIT_PS(0, 2, 1) // SHADER-STUB: ps_3_0 PS_021 matches SHADERS.PAK; the low build: literal pool order (same instructions)
 LIT_PS(0, 3, 0) // SHADER-STUB: ps_3_0 PS_030 literal pool order (same instructions)
 LIT_PS(0, 3, 1) // SHADER: ps_3_0 PS_031
 LIT_PS(0, 4, 0) // SHADER-STUB: ps_3_0 PS_040 literal pool order (same instructions)

@@ -32,7 +32,9 @@ comments. `shaderpak extract` writes every shader's disassembly with its constan
    those. `--summary` prints only what needs attention (a claimed shader that does not match, a parked one that
    now does). `--diff <text>` prints the disassembly of the first marked shader whose name contains the text, the
    pak's lines marked `-` and ours `+`; with `--low`, our low-quality build against `SHADERSL.PAK`'s. `--out <dir>`
-   writes every shader it compiled, to compare in bulk. Exit status 1 when a claimed shader does not match.
+   writes every shader it compiled, to compare in bulk. Exit status 1 when a claimed shader does not match
+   `SHADERS.PAK`. Neither the exit status nor `--summary` checks the low build, so compare the two counts on
+   the `claimed` line: they must be equal.
 
 A marker sits on the entry point's line, or on the line that expands it:
 
@@ -139,17 +141,22 @@ so the original's disassembly is evidence for all three.
 
 ## Walls
 
-As of 2026-12-12, all 885 entry points are written. 583 match both paks and 302 are parked. The markers give
+As of 2026-12-12, all 885 entry points are written. 577 match both paks and 308 are parked. The markers give
 the remaining difference for each entry point.
 
-- **Literal pool order accounts for 290 shaders.** Only the order of the `def` rows and the corresponding
-  constant register numbers differ. Both builds differ for 170 shaders, only `SHADERS.PAK` for 59 and only
-  `SHADERSL.PAK` for 61. When comparing disassemblies, include references with source modifiers such as
+- **Literal pool order accounts for 296 shaders.** Only the order of the `def` rows and the corresponding
+  constant register numbers differ. Both builds differ for 168 shaders, only `SHADERS.PAK` for 65 and only
+  `SHADERSL.PAK` for 63. When comparing disassemblies, include references with source modifiers such as
   `c5_abs.y`. Missing these makes a row swap look like a register allocation difference. The byte comparison
   still requires the original numbering. Naming the basis directions separately lets the flat BRDF materials
   use just the first one. The compiler also distinguishes a local scale from a `const` scale, even when both
-  fold to the same value. In `M_NMWDBRDF`, sharing a `static const` half-range between the ambient and dynamic
-  BRDF lookups changes the row order. Other materials need the literal in the shared lookup expression.
+  fold to the same value.
+- **Two matches were rejected as implausible code**, six shaders in all. One read a `const float3 minWeight = 0`
+  per component as the floor of the lightmap basis weights in `MaterialLighting.hlsli` (`M_DTNM_PS_011`,
+  `M_DTRCNM_PS_011`, and the low builds of `M_NMWBRDF_PS_021` and `M_RCNMWBRDF_PS_021`). The other was a
+  `BRDF_HALF_RANGE` hook in `MaterialBRDF.hlsli` that only `M_NMWDBRDF` overrode with a `static const`
+  (`M_NMWDBRDF_PS_041` and `PS_100`). Each ordered the literal pool as the paks do, which points at those two
+  sites for whoever takes the six shaders up again.
 - **Register allocation accounts for 11 shaders.** In the ten `M_GF` permutations without sunlight, the
   `cmp` after the fog-hole lookup selects fog depth and world height in opposite lanes. In
   `BFX_DepthOfField_PS_DOF_WriteDepth` the blur tap coordinates occupy different components of `r0` and `r1`.
