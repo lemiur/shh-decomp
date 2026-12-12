@@ -74,16 +74,16 @@ inline bool TRndFont::TUnicodeMap::InitASCIIMap(unsigned char (&asciiMap)[128]) 
 	}
 	return count == m_map.Length();
 }
+
+
 inline int TRndFont::TUnicodeMap::Lookup(unsigned short c) const // FUNCTION: SHH 0x10fded20
 {
-	const TUnicodeMapRec* p = std::lower_bound(m_map.Begin(), m_map.End(), TUnicodeMapRec(c, 0));
-	if (m_map.End() != p && p->unicode == c)
-	{
-		return p->index;
-	}
-	else return 0;
+	const TUnicodeMapRec* i = std::lower_bound(m_map.Begin(), m_map.End(), TUnicodeMapRec(c, 0));
+	if (m_map.End() != i && i->unicode == c)
+		return i->index;
+	else
+		return 0;
 }
-
 
 
 
@@ -108,7 +108,7 @@ inline TRndFont::TUnicodeMap::TUnicodeMap(int numChars) // FUNCTION: SHH 0x10fdf
 
 
 
-inline void TRndFont::TUnicodeMap::RemapLowerToUpperCase() // STUB: SHH 0x10fdf220 // Instructions agree; the frame is 0x178 against 0x148 (declined-inline reservation, likely the std::lower_bound depth inside Lookup).
+inline void TRndFont::TUnicodeMap::RemapLowerToUpperCase() // FUNCTION: SHH 0x10fdf220
 {
 	static const unsigned short s_pRemap[][2] =
 	{
@@ -128,22 +128,22 @@ inline void TRndFont::TUnicodeMap::RemapLowerToUpperCase() // STUB: SHH 0x10fdf2
 	};
 	TArray<TUnicodeMapRec> lowercaseRemap;
 	lowercaseRemap.Reserve(m_map.Length());
-	for (int j = 0; j < static_cast<int>(sizeof(s_pRemap) / sizeof(s_pRemap[0])); ++j)
+	for (int i = 0; i < static_cast<int>(sizeof(s_pRemap) / sizeof(s_pRemap[0])); ++i)
 	{
-		unsigned short lower = s_pRemap[j][0];
-		if (!Lookup(lower))
+		const unsigned short remapFrom = s_pRemap[i][0];
+		if (!Lookup(remapFrom))
 		{
-			unsigned short upper = s_pRemap[j][1];
-			int upperIndex = Lookup(upper);
-			if (upperIndex)
-				lowercaseRemap.Add(TUnicodeMapRec(lower, static_cast<unsigned short>(upperIndex)));
+			const unsigned short remapTo = s_pRemap[i][1];
+			if (const int remapToIndex = Lookup(remapTo))
+				lowercaseRemap.Push(TUnicodeMapRec(remapFrom, static_cast<unsigned short>(remapToIndex)));
 		}
 	}
 	m_map.Reserve(m_map.Length() + lowercaseRemap.Length());
 	Std::Copy(lowercaseRemap.Begin(), lowercaseRemap.End(), Std::Inserter(m_map, m_map.End()));
-
 	Std::Sort(m_map.Begin(), m_map.End());
 }
+
+
 
 
 
@@ -914,7 +914,7 @@ void TRndFont::DebugText3D(TRndCamera* pCamera, int nMessages, const char** mess
 // FUNCTION: SHH 0x10fe21c0 ??_E?$TArray@UTCharCoords@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10fe4f40 ??_E?$TArray@PAUTRndFont@@@@UAEPAXI@Z
 
-// STUB: SHH 0x10fdf9e0 // The texture slot construction or slot initialization frame still differs. ?SetNumTextures@TRndMaterial@@QAEXG@Z
+// FUNCTION: SHH 0x10fdf9e0 ?SetNumTextures@TRndMaterial@@QAEXG@Z
 // FUNCTION: SHH 0x10fdfbc0
 // FUNCTION: SHH 0x10fdfd00
 // FUNCTION: SHH 0x10fdffa0 ??0?$TArray@UTNormalizedCharCoords@TRndFont@@@@QAE@XZ
