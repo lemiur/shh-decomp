@@ -2382,7 +2382,7 @@ void IWoundManager::TKillGroupInstance::Tick(float elapsed) // FUNCTION: SHH 0x1
 
 
 
-void IWoundManager::TKillGroupInstance::KillGroup() // STUB: SHH 0x102cbfb0 // /Ob1 probe: frame 0x4e0 vs retail 0x4dc; retail frame with a 16-store inline call first in the body (+16 IL charged before the first site) or one more inline site after the last one (one more later site)
+void IWoundManager::TKillGroupInstance::KillGroup() // STUB: SHH 0x102cbfb0 // 0x4e0 vs 0x4dc. A single At in the kill loops can trim 4 frame bytes but loses 11-12 code bytes. Keep [] and trace the missing later inline site (or 16 more IL before the first trial).
 {
 	ICharacter* pChar = rtti_cast<ICharacter>(TGO::GetObject(m_charID));
 	if (!pChar)
@@ -2907,7 +2907,7 @@ IWoundManager::TBillboardInstance::TBillboardInstance() : m_FramesElapsed(0) // 
 {}
 
 
-bool IWoundManager::TBillboardInstance::Init(ICharacter* charHit, TIDString idsBillboard, const TMatrix4& impactMatrix, short boneIndex) // STUB: SHH 0x102cf190 // /Ob1: matches with `if (m_pResBase != NULL)` in TResource::operator-> (StdGlobalResource.h:593, +IL in every operator-> trial), but that loses 10 claimed TResource callers (0x10419490, 0x105148f0, 0x10514b20, 0x10514d20, 0x1076fe30, 0x10befa00, 0x10ccf7e0, 0x10e87370, 0x10fbef10, 0x11054740)
+bool IWoundManager::TBillboardInstance::Init(ICharacter* charHit, TIDString idsBillboard, const TMatrix4& impactMatrix, short boneIndex) // STUB: SHH 0x102cf190 // Final TVector::operator^ expands (0x288 vs 0x278). GetTexture(...).GetPtr() grows to 0x2d8. Check GetTexture's own charge: m_pResBase != NULL in operator-> fixes this but loses 10 claims (10419490, 105148f0, 10514b20, 10514d20, 1076fe30, 10befa00, 10ccf7e0, 10e87370, 10fbef10, 11054740).
 {
 	m_pInitData = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->FindBillboard(idsBillboard);
 	if (!m_pInitData)

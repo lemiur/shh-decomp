@@ -1160,7 +1160,7 @@ void TReactionTable::GetSoundEntry(TSubtable_Rule* pRule, TReactionRule& rule, c
 	rule.tbl_pitchVariation = pRule->pitchVariation;
 }
 
-TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int tableType) // STUB: SHH 0x10707a70 // code-exact, frame 7668 = retail with dEntry[i] on line 1313; 36 slot rows differ: the three InitializeFromDelimitedData trials reserve 4 bytes less than retail's and the later dEntry[...] sites 4 more (no single [] / At toggle improves)
+TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int tableType) // STUB: SHH 0x10707a70 // Frame 0x1df4 is right. At +0x9f9 the rule allocation needs 16 more bytes, inline TSubtable_Rule adds 20. Trace its nested member trials before switching 1373/1422 to [] and 990 to dEntry[i].
 {
 
 
