@@ -255,7 +255,7 @@ void TTransform::ApplyRotateParallelToPlane(const TVector& vOrig, const TVector&
 
 
 
-void TTransform::ApplyRotateNormal(const TVector& vOrig, const TVector& vNew) // STUB: SHH 0x10c90000 // 836/836. Operator % in place of Cross adds differences. Axis dot and reversed angle operands retain the +120 swap. Trace y/z at the fallback merge.
+void TTransform::ApplyRotateNormal(const TVector& vOrig, const TVector& vNew) // STUB: SHH 0x10c90000 // 836/836. TVector(float,float,float) { Set(_x,_y,_z); } in StdMathVector.h closes this 100% (X360 d also puts m_eDirtyFlags before m_eAppliedFlags), blocked only by Geom_PolyArea 0x10c92540/0x10c92770 in StdMathGeom.cpp.
 {
 	if (!vOrig.Compare(vNew, 0.00005f))
 	{
@@ -573,7 +573,7 @@ TRotation& TRotation::operator*=(const TRotation& other) // FUNCTION: SHH 0x10c8
 }
 
 
-TRotation& TRotation::operator+=(const TRotation& other) // STUB: SHH 0x10c8f120 // 743/743. Reversing the sum, conversion factors and Normalize products leaves +271. Check the lifetime of the last normalized component across the Length recomputation.
+TRotation& TRotation::operator+=(const TRotation& other) // STUB: SHH 0x10c8f120 // 743/743. TVector(float,float,float) { Set(_x,_y,_z); } in StdMathVector.h closes this 100% (X360 d uses vThis + vOther and DEGREES_TO_RADIANS * angle), blocked only by Geom_PolyArea 0x10c92540/0x10c92770 in StdMathGeom.cpp.
 {
 	TVector vThis = axis.Normal();
 	vThis *= angle * DEGREES_TO_RADIANS;
