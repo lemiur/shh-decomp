@@ -303,9 +303,16 @@ inline bool TRndDriver::GetFrameBufferDimension(unsigned int& width, unsigned in
 
 inline void TRndDriver::SetFrameBuffer(const TRndFrameBuffer& newFrameBuffer)
 {
+
+
+
+
+
+
 	unsigned int colorMaskBit = 1;
 	TRndPlatformDriver::m_depthEnableMask = 0;
 	TRndPlatformDriver::m_colourEnableMask = 0;
+
 	for (unsigned int rtIdx = 0; rtIdx < 4; ++rtIdx)
 	{
 		const TRndFrameBuffer::TRenderTarget& renderTarget = newFrameBuffer.m_buffer[rtIdx];
@@ -318,6 +325,12 @@ inline void TRndDriver::SetFrameBuffer(const TRndFrameBuffer& newFrameBuffer)
 		{
 			gpD3DDevice->GetRenderTarget(rtIdx, &pOldColorSurface);
 		}
+
+
+
+
+
+
 		if (pTexture)
 		{
 			if (pTexture->m_dimensionType == ST_TEXTUREDIMENSION_CUBE)
@@ -333,15 +346,14 @@ inline void TRndDriver::SetFrameBuffer(const TRndFrameBuffer& newFrameBuffer)
 				pColorSurface = pTexture->m_platformSpecific.m_pDX9ColorSurfaceHandle;
 			}
 		}
+
+
+
+
+
+
 		if (pColorSurface)
 		{
-
-
-
-
-
-
-
 			ASSERTMSG(pTexture->m_flags & RND_TEXTUREUSAGE_COLORBUFFER, "Render target is not a color buffer!");
 			gpD3DDevice->SetRenderTarget(rtIdx, pColorSurface);
 			TRndPlatformDriver::m_colourEnableMask |= colorMaskBit;
@@ -526,18 +538,6 @@ inline void TRndDriver::SetVertexSamplerState(unsigned int samplerStage, TRndSam
 	enum { VERTEX_TEXTURE_STAGE = 0x80000000 };
 	SetSamplerState(samplerStage | VERTEX_TEXTURE_STAGE, samplerState, stateVal);
 }
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

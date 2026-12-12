@@ -136,7 +136,7 @@ void UpdateObjectAnimation(IMesh* pIMesh, float time, float& animationTween, flo
 	vTranslation *= pIMesh->Render_GetScale();
 	TMatrix4 m4Delta;
 	qRotation.MakeMatrix(m4Delta);
-	m4Delta.SetTranslation(vTranslation);
+	m4Delta.rl.Set(vTranslation);
 	TMatrix4 world = m4Delta * pIMesh->Mtx_GetWorld();
 	pIMesh->Mtx_SetWorld(world, true);
 }

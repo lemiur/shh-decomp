@@ -37,10 +37,10 @@ struct TMatrix4 {
 	const TVector& GetRY() const { return ry; } const TVector& GetRZ() const { return rz; } const TVector& GetTranslation() const { return rl; }
 	void SetTranslation(const TVector& v)
 	{
-		rl.x = v.x;
-		rl.y = v.y;
-		rl.z = v.z;
+		rl = v;
 	}
+
+
 	void Identity(); void Normalize();
 	void Set(const TVector& p1, const TVector& p2, const TVector& p3, const TVector& p4);
 	void Set(const TMatrix3& pMat, const TVector& pLoc);
