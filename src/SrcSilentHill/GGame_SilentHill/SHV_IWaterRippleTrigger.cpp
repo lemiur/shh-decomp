@@ -131,7 +131,7 @@ void IWaterRippleTrigger::StreamingCallbackDeactivate(TResource_Base* pMasterRes
 
 float IWaterRippleTrigger::CalculatePower(float velocity, float width) // FUNCTION: SHH 0x10e3da10
 {
-	return MathRange<float>(velocity * velocity * width / 500000.0, -1.0, 1.0);
+	return MClamp(velocity * velocity * width / 500000.0, -1.0f, 1.0f);
 }
 
 TWaterRippleParticleData::~TWaterRippleParticleData() // FUNCTION: SHH 0x10e3c130

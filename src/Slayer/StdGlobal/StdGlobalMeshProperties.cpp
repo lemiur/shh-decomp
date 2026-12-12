@@ -240,7 +240,7 @@ void TMeshBoundInfo::TBox::QueryBoundBoxPoints(TVector dst[8], const TMatrix4* p
 
 
 
-void TMeshBoundInfo::TSphere::Transform(TSphere& dst, const TSphere& src, const TMatrix4& transform) // FUNCTION: SHH 0x10efd6c0
+void TMeshBoundInfo::TSphere::Transform(TSphere& dst, const TSphere& src, const TMatrix4& transform) // STUB: SHH 0x10efd6c0 // Normal trade (StdMathVector.h X360 form `TVector ret(*this)`, +5/-4): ours expands TVector::Normal inside the free Normal(x), retail calls it; matched under the old `TVector v; v.Set(*this);` body
 {
 	TVector test_in = Normal(TVector(1.0f, 1.0f, 1.0f));
 	TVector test_out;

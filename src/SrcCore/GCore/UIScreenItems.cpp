@@ -204,7 +204,7 @@ void _UI::TUIScreenItem::SetVisible(bool bVisible) // FUNCTION: SHH 0x107fb660
 
 void _UI::TUIScreenItem::SetBaseAlpha(float alpha) // FUNCTION: SHH 0x107fb680
 {
-	m_alpha = MathMin(MathMax(alpha, 0.0), 1.0);
+	m_alpha = MMin(MMax(alpha, 0.0), 1.0);
 }
 
 bool _UI::TUIScreenItem::IsVisible() const // FUNCTION: SHH 0x107fb700

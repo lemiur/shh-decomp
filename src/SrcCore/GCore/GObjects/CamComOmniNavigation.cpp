@@ -982,7 +982,7 @@ void TCamComOmniNavigation::AdjustCamera(bool bForceMoveFocus) // FUNCTION: SHH 
 
 
 	stuckInLimbo--;
-	stuckInLimbo = MathMax(0, stuckInLimbo);
+	stuckInLimbo = MMax(0, stuckInLimbo);
 
 
 

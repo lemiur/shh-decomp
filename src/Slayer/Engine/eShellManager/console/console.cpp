@@ -2203,7 +2203,7 @@ void TConsole::RenderCommand(TRectangle rcArea) // FUNCTION: SHH 0x10f53f10
 
 
 
-	int iNumChars = MathMin(int(strlen(m_lpszDraw)), int(rcArea.width / m_vTextExtent.x));
+	int iNumChars = MMin(int(strlen(m_lpszDraw)), int(rcArea.width / m_vTextExtent.x));
 
 	TRndFont::DrawASCIIString(rcArea.x, rcArea.y, m_lpszDraw, TColor(TRGBA(1.0f, 1.0f, 1.0f, 0.0f)), m_vScale.x, m_vScale.y, iNumChars, -1);
 
@@ -2221,8 +2221,8 @@ void TConsole::RenderCommand(TRectangle rcArea) // FUNCTION: SHH 0x10f53f10
 		int iHiStart;
 		int iDrawEnd = iDrawStart + iNumChars; // R36: The original computes the last visible character index without using it.
 
-		iHiStart = MathMax(0, m_iHiStart - iDrawStart);
-		int iHiEnd = MathMin(iNumChars, m_iHiEnd - m_iHiStart + iHiStart);
+		iHiStart = MMax(0, m_iHiStart - iDrawStart);
+		int iHiEnd = MMin(iNumChars, m_iHiEnd - m_iHiStart + iHiStart);
 
 
 

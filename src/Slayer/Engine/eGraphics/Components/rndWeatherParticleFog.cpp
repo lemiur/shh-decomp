@@ -477,7 +477,7 @@ TRndWeatherParticleFog::TSubEffect::~TSubEffect() // FUNCTION: SHH 0x1117fad0
 
 void TRndWeatherParticleFog::TSubEffect::TickSubEffect(float elapsedTime, bool hardReset) // FUNCTION: SHH 0x1117faf0
 {
-	m_numFogParticles = MathMin(MAX_FOG_PARTICLES, m_params.m_numParticles);
+	m_numFogParticles = MMin(MAX_FOG_PARTICLES, m_params.m_numParticles);
 
 
 	TBoundSphere bs;

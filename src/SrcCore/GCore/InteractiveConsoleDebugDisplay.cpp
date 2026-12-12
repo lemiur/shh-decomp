@@ -1715,7 +1715,7 @@ void TI_C_D_D_ElementEdit::TickDoInput() // FUNCTION: SHH 0x10229220
 						--m_cursorPosition;
 					}
 				}
-				m_cursorPosition = MathMin(m_cursorPosition, m_editText.Length());
+				m_cursorPosition = MMin(m_cursorPosition, m_editText.Length());
 			}
 		}
 		if (m_bEditing)
@@ -3278,8 +3278,8 @@ void TInteractiveConsoleDebugDisplay::Reset() // FUNCTION: SHH 0x1022f630
 
 void TInteractiveConsoleDebugDisplay::SetWindowPosition(const TVector2& windowPosition) // FUNCTION: SHH 0x1022f700
 {	m_position = windowPosition;
-	m_position.x = MathMax(m_position.x, 0.0);
-	m_position.y = MathMax(m_position.y, 0.0);
+	m_position.x = MMax(m_position.x, 0.0);
+	m_position.y = MMax(m_position.y, 0.0);
 	TConsoleWindow* pWindow = static_cast<TConsoleWindow*>(m_hDbgWnd);
 	pWindow->ResizeWindow((int)m_position.x, (int)m_position.y, (int)pWindow->GetExtent().x, (int)pWindow->GetExtent().y);
 }
@@ -3742,7 +3742,7 @@ bool TI_C_D_D_CommandList::Held(bool bInputUsed) // FUNCTION: SHH 0x102252e0
 void TI_C_D_D_Element::UpdateIndent() // FUNCTION: SHH 0x102262d0
 {
 	if (m_bDrawFocusPrefix)
-		m_indent = MathMax(m_indent, m_focusPrefix.Length());
+		m_indent = MMax(m_indent, m_focusPrefix.Length());
 }
 
 void TI_C_D_D_Element::SetStandardPrefixAndColor(TI_C_D_D_Element* group) // FUNCTION: SHH 0x10226380
@@ -3812,8 +3812,8 @@ void TI_C_D_D_ElementEdit::SetStandardPrefixAndColor(TI_C_D_D_ElementEdit* group
 
 void TI_C_D_D_ElementEdit::UpdateIndent() // FUNCTION: SHH 0x1022ab70
 {
-	m_indent = MathMax(m_focusPrefix.Length(), m_indent);
-	m_indent = MathMax(m_editPrefix.Length(), m_indent);
+	m_indent = MMax(m_focusPrefix.Length(), m_indent);
+	m_indent = MMax(m_editPrefix.Length(), m_indent);
 }
 
 
@@ -3924,8 +3924,8 @@ void TI_C_D_D_ElementGroup::UpdateIndent() // FUNCTION: SHH 0x1022c370
 {
 	if (m_bCollapsable)
 	{
-		m_indent = MathMax(m_expandedPrefix.Length() + m_focusPrefix.Length(), m_indent);
-		m_indent = MathMax(m_collapsedPrefix.Length() + m_focusPrefix.Length(), m_indent);
+		m_indent = MMax(m_expandedPrefix.Length() + m_focusPrefix.Length(), m_indent);
+		m_indent = MMax(m_collapsedPrefix.Length() + m_focusPrefix.Length(), m_indent);
 	}
 	else
 	{

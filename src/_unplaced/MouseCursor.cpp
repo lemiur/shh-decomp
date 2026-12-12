@@ -33,8 +33,8 @@ void IMouseCursor::Tick(const TGTickParams& params) // FUNCTION: SHH 0x107e12c0
 		{
 			m_cursorX += x;
 			m_cursorY += y;
-			m_cursorX = MathRange(m_cursorX, 0.0, 1.0);
-			m_cursorY = MathRange(m_cursorY, 0.0, 1.0);
+			m_cursorX = MClamp(m_cursorX, 0.0, 1.0);
+			m_cursorY = MClamp(m_cursorY, 0.0, 1.0);
 		}
 		const TCommandState& state = static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetCommandState(static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream), 79, false, 0);
 		if (state.m_Info.m_FirstOn || !state.m_Info.m_on)
@@ -55,8 +55,8 @@ void IMouseCursor::GetCursorPos(float& x, float& y) // FUNCTION: SHH 0x107e1520
 
 void IMouseCursor::SetCursorPos(float x, float y) // FUNCTION: SHH 0x107e1550
 {
-	m_cursorX = MathRange(x, 0.0, 1.0);
-	m_cursorY = MathRange(y, 0.0, 1.0);
+	m_cursorX = MClamp(x, 0.0, 1.0);
+	m_cursorY = MClamp(y, 0.0, 1.0);
 }
 
 void IMouseCursor::GetCursorPosScreenSpace(float& x, float& y) // FUNCTION: SHH 0x107e1630
@@ -77,8 +77,8 @@ void IMouseCursor::SetCursorPosScreenSpace(float x, float y) // FUNCTION: SHH 0x
 	{
 		x /= width;
 		y /= height;
-		m_cursorX = MathRange(x, 0.0, 1.0);
-		m_cursorY = MathRange(y, 0.0, 1.0);
+		m_cursorX = MClamp(x, 0.0, 1.0);
+		m_cursorY = MClamp(y, 0.0, 1.0);
 	}
 }
 

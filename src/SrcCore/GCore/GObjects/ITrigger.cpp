@@ -1558,7 +1558,7 @@ void IFilterCounter::Prop_Serialize() // FUNCTION: SHH 0x104e3f20
 }
 
 
-void IFilterCounter::Trigger() // STUB: SHH 0x104e4010 // Line 1568: retail's max helper is `t1 >= u2 ? t1 : u2` called (0, v); a generic MathMax in that form plus an if/else float specialisation matches it with ITrigger.cpp 276/276, but tree-wide 43 claimed int and mixed-type MathMax/MathRange sites (UpdateIndent 0x102262d0, Style SetParams*) need the current if/else, so the helper is another function.
+void IFilterCounter::Trigger() // FUNCTION: SHH 0x104e4010
 {
 	IObject* pObject = m_pPreviousTrigger;
 	if (m_bNumericMode)

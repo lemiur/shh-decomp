@@ -52,7 +52,7 @@ public:
 
 inline unsigned short TNMFace::GetEdgeIdx(unsigned char faceedge) const
 {
-	faceedge = MathRange(faceedge, static_cast<unsigned char>(0), EDGE_COUNT - 1);
+	faceedge = MClamp(faceedge, static_cast<unsigned char>(0), static_cast<unsigned char>(EDGE_COUNT - 1));
 	return m_edgeindex[faceedge];
 }
 
