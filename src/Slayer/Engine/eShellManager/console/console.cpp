@@ -1298,7 +1298,7 @@ void TConsole::GetMeasures() // FUNCTION: SHH 0x10f50020
 
 
 
-void TConsole::SetPreferences(const TArray<TString>& dPrefs) // STUB: SHH 0x10f50130 // Instructions agree; from dPrefs[5] on retail keeps an unused slot before each operator[] temporary, ours after (frame 0x74 vs 0x78).
+void TConsole::SetPreferences(const TArray<TString>& dPrefs) // STUB: SHH 0x10f50130 // Instructions agree; from dPrefs[5] on retail keeps an unused slot before each operator[] temporary, ours after (frame 0x74 vs 0x78). // 8t: X360 _d 1316-1319 store vOffset/vExtent one member per line (12 PPC each: At, ToInt, convert), so no one-line TVector2 Set or ctor applies.
 {
 	TConsoleWindow* lpWindow = 0;
 	if (dPrefs.Length() < 7)

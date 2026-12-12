@@ -228,7 +228,7 @@ void Matrix3InverseAffineScale(TMatrix3* pDst, const TMatrix3* pSrc) // FUNCTION
 }
 
 
-void Matrix4InverseAffineScale(TMatrix4* pDst, const TMatrix4* pSrc) // STUB: SHH 0x10081600 // The normalized basis and translation terms agree. Their SSE loads and multiplies still schedule differently. Since TVector::Length returns `(MSqrt(...))`: 222/231; left: one xmm1/xmm2 swap in the row scaling and the rl.x terms (retail multiplies ry.x * rl.y first, ours rx.x * rl.x; the permuter reaches 228 only with an unnatural regrouping).
+void Matrix4InverseAffineScale(TMatrix4* pDst, const TMatrix4* pSrc) // STUB: SHH 0x10081600 // The normalized basis and translation terms agree. Their SSE loads and multiplies still schedule differently. Since TVector::Length returns `(MSqrt(...))`: 222/231; left: one xmm1/xmm2 swap in the row scaling and the rl.x terms (retail multiplies ry.x * rl.y first, ours rx.x * rl.x; the permuter reaches 228 only with an unnatural regrouping). // 8t: X360 _d 241-251 transpose one member per line and 253-255 scale one row per line, so the per-member form stands.
 {
 	TVector r1(pSrc->rx.x, pSrc->ry.x, pSrc->rz.x);
 	TVector r2(pSrc->rx.y, pSrc->ry.y, pSrc->rz.y);
