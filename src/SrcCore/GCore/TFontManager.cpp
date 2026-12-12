@@ -354,14 +354,14 @@ bool TFont::ParseSpecialFormatting(TFontRenderParams& params, const unsigned sho
 	return true;
 }
 
-void TFont::RenderString(TFontRenderParams& params) const // FUNCTION: SHH 0x107e3520 // MATCH-PENDING: R17, X360 _d lines 374, 389, 395, 399 and 430-431 do not distinguish explicit tests and additions from the shorter forms.
+void TFont::RenderString(TFontRenderParams& params) const // FUNCTION: SHH 0x107e3520 // MATCH-PENDING: R17, X360 _d lines 395 and 430-431 show separate advances but do not distinguish assignment from +=.
 {
 	TScopeTimer st_TFontRenderString(__FILE__, __LINE__, "TFontRenderString");
 	enum { TEXTURED_TRIANGLE_STRIP = 0x41, POSITION_COLOR_UV = 3 };
-	float kerning = GetKerning() * params.widthScale;
-	float spaceWidth = GetSpaceWidth() * params.widthScale;
+	float kerning = (GetKerning() * params.widthScale);
+	float spaceWidth = (GetSpaceWidth() * params.widthScale);
 	float xPosition, yPosition, charWidth, charHeight;
-	int totalVerts = GetStringLength(params.pUnicodeString, false, false) * 4;
+	int totalVerts = (GetStringLength(params.pUnicodeString, false, false) * 4);
 	TFontCharacter* pCharacter = 0;
 
 	if (totalVerts <= 0)
@@ -371,7 +371,7 @@ void TFont::RenderString(TFontRenderParams& params) const // FUNCTION: SHH 0x107
 
 	TRndImmStreamAPI* pVtx = TRndImm::Begin(params.renderList, TEXTURED_TRIANGLE_STRIP, totalVerts, (eRndCoordSystem)params.coordinateSystem, POSITION_COLOR_UV);
 
-	if (pVtx != NULL)
+	if (pVtx)
 	{
 		switch (params.coordinateSystem)
 		{
@@ -386,21 +386,21 @@ void TFont::RenderString(TFontRenderParams& params) const // FUNCTION: SHH 0x107
 			break;
 		}
 
-		for (const unsigned short* nextchar = params.pUnicodeString; *nextchar != 0; ++nextchar)
+		for (const unsigned short* nextchar = params.pUnicodeString; *nextchar; ++nextchar)
 		{
 			pCharacter = FindCharacter(*nextchar);
 
 			if (!pCharacter)
 			{
-				xPosition = xPosition + spaceWidth;
+				xPosition = (xPosition + spaceWidth);
 				continue;
 			}
 
-			if (ParseSpecialFormatting(params, nextchar) != false)
+			if (ParseSpecialFormatting(params, nextchar))
 				continue;
 
-			charWidth = pCharacter->GetWidth() * params.widthScale;
-			charHeight = pCharacter->GetHeight() * params.heightScale;
+			charWidth = (pCharacter->GetWidth() * params.widthScale);
+			charHeight = (pCharacter->GetHeight() * params.heightScale);
 
 			if (params.coordinateSystem == RND3DCOORD)
 			{
@@ -412,23 +412,23 @@ void TFont::RenderString(TFontRenderParams& params) const // FUNCTION: SHH 0x107
 			pVtx->SetUV(pCharacter->GetMinU(), pCharacter->GetMinV());
 			pVtx->Next();
 
-			pVtx->SetPosition(xPosition, yPosition + charHeight, 0.0f);
+			pVtx->SetPosition(xPosition, (yPosition + charHeight), 0.0f);
 			pVtx->SetColor(params.renderColor);
 			pVtx->SetUV(pCharacter->GetMinU(), pCharacter->GetMaxV());
 			pVtx->Next();
 
-			pVtx->SetPosition(xPosition + charWidth, yPosition, 0.0f);
+			pVtx->SetPosition((xPosition + charWidth), yPosition, 0.0f);
 			pVtx->SetColor(params.renderColor);
 			pVtx->SetUV(pCharacter->GetMaxU(), pCharacter->GetMinV());
 			pVtx->Next();
 
-			pVtx->SetPosition(xPosition + charWidth, yPosition + charHeight, 0.0f);
+			pVtx->SetPosition((xPosition + charWidth), (yPosition + charHeight), 0.0f);
 			pVtx->SetColor(params.renderColor);
 			pVtx->SetUV(pCharacter->GetMaxU(), pCharacter->GetMaxV());
 			pVtx->NextAndBreakStrip();
 
-			xPosition = xPosition + charWidth;
-			xPosition = xPosition + kerning;
+			xPosition = (xPosition + charWidth);
+			xPosition = (xPosition + kerning);
 		}
 
 		TRndImm::End();
