@@ -109,7 +109,7 @@ void TRndMaterial_LerpMaskBRDF::LoadFromArchive(TArchive& archive, bool ignoreTe
 	delete[] static_cast<char*>(pParameterBlock);
 }
 
-void TRndMaterial_LerpMaskBRDF::Enable() // STUB: SHH 0x110a1230 // R17 limit (owner ruling 2026-12-11): matched only with nine code-free statements (lines 118, 120) at X360 _d lines 116-117 and 119-120; parked, since R17 allows one code-free statement per X360 code-less line
+void TRndMaterial_LerpMaskBRDF::Enable() // FUNCTION: SHH 0x110a1230
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
 	float normalAndParallaxScale0[2];

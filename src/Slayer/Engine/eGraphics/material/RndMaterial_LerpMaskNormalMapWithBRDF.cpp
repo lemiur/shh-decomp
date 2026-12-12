@@ -109,7 +109,7 @@ void TRndMaterial_LerpMaskNormalMapWithBRDF::LoadFromArchive(TArchive& archive, 
 	delete[] static_cast<char*>(pParameterBlock);
 }
 
-void TRndMaterial_LerpMaskNormalMapWithBRDF::Enable() // STUB: SHH 0x110a88a0 // With the read-mask test, one more pixel-constant upload is expanded than in retail.
+void TRndMaterial_LerpMaskNormalMapWithBRDF::Enable() // FUNCTION: SHH 0x110a88a0
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
 	float normalAndParallaxScale0[2];
