@@ -228,7 +228,7 @@ void Matrix3InverseAffineScale(TMatrix3* pDst, const TMatrix3* pSrc) // FUNCTION
 }
 
 
-void Matrix4InverseAffineScale(TMatrix4* pDst, const TMatrix4* pSrc) // STUB: SHH 0x10081600 // 935/935. scaleRcp.Set and grouped reciprocals keep the +20A swap. Assignment from a temporary also changes +1CE. Trace the transpose loads feeding ry.
+void Matrix4InverseAffineScale(TMatrix4* pDst, const TMatrix4* pSrc) // STUB: SHH 0x10081600 // 935/935. Get_Matrix3()->InsertScale moves the three bytes from +20D to +258. Check how the unrolled column loop feeds both row multiplies.
 {
 	TVector r1(pSrc->rx.x, pSrc->ry.x, pSrc->rz.x);
 	TVector r2(pSrc->rx.y, pSrc->ry.y, pSrc->rz.y);
@@ -289,7 +289,7 @@ bool Matrix4Interpolate(TMatrix4& dst, const TMatrix4& from, const TMatrix4& to,
 
 
 
-bool Matrix4InterpolateScaled(TMatrix4& dst, const TMatrix4& _from, const TMatrix4& _to, float t) // STUB: SHH 0x10081e80 // 2638/2638. Separate pos assignment and grouped products leave 33 bytes off. Check scalar argument lifetimes in the rx and rz operator*= expansions.
+bool Matrix4InterpolateScaled(TMatrix4& dst, const TMatrix4& _from, const TMatrix4& _to, float t) // STUB: SHH 0x10081e80 // 2638/2638. InsertScale leaves 56 bytes off vs 33. Walking a scale pointer moves the first difference to +8C9. Trace scale.z across dst.rl.
 {
 	TMatrix4 to(_to);
 	TMatrix4 from(_from);

@@ -31,7 +31,7 @@ void LogInput(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector, const 
 
 }
 
-void Geom_ConvexHull(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector, const TPlane& plane, float EPS) // STUB: SHH 0x10c93030 // Pointer walks and assigning previous give 3826/3818. Duplicating tie stores gives D8 but 3887. Trace cond in EBX vs [esp+A4] and PC asserts 34/159.
+void Geom_ConvexHull(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector, const TPlane& plane, float EPS) // STUB: SHH 0x10c93030 // Scoped log indices restore frame D8 but give 3852/3818. Trace minIdx at esp+3C vs +14 and the duplicate scan at +270. PC asserts 34/159.
 {
 	ASSERT(dVector.Length()>= 3);
 	dHullVecIndex.Clear();
@@ -415,7 +415,7 @@ float Geom_PolyArea(const TArray<TVector>& dVector, const TArray<int>& dIndex) /
 
 }
 
-TPlane Geom_GetBestPlane(const TArray<TVector>& dVector, const TArray<int>& dIndex) // STUB: SHH 0x10c929d0 // 668/668, 16 bytes off. A cached count or ternary wrap changes the loop, not the +133 conversion pair. Check the return form of TVector::operator%.
+TPlane Geom_GetBestPlane(const TArray<TVector>& dVector, const TArray<int>& dIndex) // STUB: SHH 0x10c929d0 // 668/668, 16 bytes off. Named operator% results did not move +133. Trace the d1/d2 conversions through the TVectorP assignment in Compute.
 {
 	TPlane plane;
 
@@ -459,7 +459,7 @@ TPlane Geom_GetBestPlane(const TArray<TVector>& dVector, const TArray<int>& dInd
 
 
 }
-TPlane Geom_GetBestPlane(const TArray<TVector>& dVector) // STUB: SHH 0x10c92d20 // 622/622. Wrapped-index variants and TVector(plane.n) leave at least 22 bytes off with the constructor (38 here). Trace d1/d2 through operator% at +10D.
+TPlane Geom_GetBestPlane(const TArray<TVector>& dVector) // STUB: SHH 0x10c92d20 // With dVector.At(i) inside the constructor the first difference moves to +9C. Named cross results leave +10D. Check the lifetime of v1 across At(i).
 {
 	TPlane plane;
 
@@ -511,7 +511,7 @@ float Geom_TriangleArea(const TVector& a, const TVector& b, const TVector& c) //
 	     + b.x * a.z * c.y - a.z * b.y * c.x;
 }
 
-int Geom_LineAndPointDistance(const TVector& ps, const TVector& pe, const TVector& point, float& distance, TVector& minDistPointOnLine) // STUB: SHH 0x10c91ab0 // Normalizing direction in place and repeating pe - ps gives 1390/1405, frame 40 vs 30. Check whether the two length spills come from distinct expressions.
+int Geom_LineAndPointDistance(const TVector& ps, const TVector& pe, const TVector& point, float& distance, TVector& minDistPointOnLine) // STUB: SHH 0x10c91ab0 // Dividing by a second direction.Length() gives 1420/1405 and frame 40 vs 30. Trace point component lifetimes across the dot at +A7..+132.
 {
 
 	TVector direction = pe - ps;

@@ -255,7 +255,7 @@ void TTransform::ApplyRotateParallelToPlane(const TVector& vOrig, const TVector&
 
 
 
-void TTransform::ApplyRotateNormal(const TVector& vOrig, const TVector& vNew) // STUB: SHH 0x10c90000 // 836/836. Parenthesizing the fallback operands leaves eight bytes off, separate vAxis assignment gives 842. Trace the first Cross into LengthSquared at +120.
+void TTransform::ApplyRotateNormal(const TVector& vOrig, const TVector& vNew) // STUB: SHH 0x10c90000 // 836/836. Getters and a named epsilon leave eight bytes off. Check y/z order at the merge of the two Cross results before Normalize.
 {
 	if (!vOrig.Compare(vNew, 0.00005f))
 	{
@@ -573,7 +573,7 @@ TRotation& TRotation::operator*=(const TRotation& other) // FUNCTION: SHH 0x10c8
 }
 
 
-TRotation& TRotation::operator+=(const TRotation& other) // STUB: SHH 0x10c8f120 // 743/743. Explicit normal copy and separate vResult assignment keep +271, free Normal adds differences. Trace the final z conversion through the member return.
+TRotation& TRotation::operator+=(const TRotation& other) // STUB: SHH 0x10c8f120 // 743/743. axis.Set(vResult.Normal()) gives 739 and literal degree factors retain +271. Trace z across the repeated length calculation at line 586.
 {
 	TVector vThis = axis.Normal();
 	vThis *= angle * DEGREES_TO_RADIANS;

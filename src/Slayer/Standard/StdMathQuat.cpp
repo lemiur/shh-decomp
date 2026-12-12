@@ -1,4 +1,4 @@
-// flags: /O2 /Ob2
+// flags: /O2 /Ob2 /Z7
 #include "StdMathQuat.h"
 #include "./PC/StdMathMatrix_pc.hpp"
 #include "StdMathTrig.h"
@@ -173,7 +173,7 @@ void TQuat::MakeMatrix(TMatrix4& mat) const // FUNCTION: SHH 0x10085e30
 
 
 
-void TQuat::MakeAxisAngle(TAxisAngle& axisAng) const // STUB: SHH 0x10087300 // 261/261. Separate component stores leave 19 bytes off vs 20 for the X360 constructor. Check the reciprocal conversion in TVector::Normalize at +72.
+void TQuat::MakeAxisAngle(TAxisAngle& axisAng) const // STUB: SHH 0x10087300 // 261/261. MSqrt and scaling via operator*= in Normalize keep the +79 and +93 swaps. Trace the lifetime of the input components through SetAxis.
 {
 	TVector axis(x, y, z);
 	axis.Normalize();
@@ -569,10 +569,10 @@ inline float Tbl_Sin(const float* tbl, float input) // FUNCTION: SHH 0x10086610
 
 
 
-// The PC scalar path calls even the inline trig functions, constructors and subscript operators.
-// Its unoptimized table initialization runs from +0x1D through the TQuat constructor at +0x126.
-// STUB: SHH 0x10087d00 // Table setup agrees modulo relocations (+1D..+12A). Recover the skipped SIMD path (+133..+4FA), EBX saves and frame (70/9C).
-#pragma optimize("", off)
+// The aligned frame copies the return address into [esp+4] for stack walking.
+// VC8 emits that prologue with debug information (/Z7 or /Zi).
+// STUB: SHH 0x10087d00 // ORIGINAL-ASM: R18, mixed SSE/x87 and C++ fallback. Byte-exact with /Z7. Review for original assembly classification.
+
 TQuat MQuatSlerp(const TQuat& quat_p, const TQuat& quat_q, float t, bool bMakeClosest)
 {
 	static float* pvec_neg1;
@@ -602,264 +602,264 @@ TQuat MQuatSlerp(const TQuat& quat_p, const TQuat& quat_q, float t, bool bMakeCl
 	}
 
 	TQuat qt;
-	float omega, cosom, sinom, sclp, sclq;
-	int i;
-	TQuat q(quat_q);
-	q.MakeClosest(quat_p); // R36: The scalar path ignores bMakeClosest.
-	cosom = quat_p.x * q.x + quat_p.y * q.y + quat_p.z * q.z + quat_p.w * q.w;
-	if (1.0 + cosom > QUAT_EPSILON)
+	if (false) // R36: PC disables the SSE path with a constant test.
 	{
-		if (1.0 - cosom > QUAT_EPSILON)
+		static float zero = 0.0f;
+		static float epsilon = QUAT_EPSILON;
+		static float one = 1.0f;
+		static float acosScale = TABLE_LEN_ACOS - 2;
+		static float halfPi = QUAT_HALF_PI;
+		static float sinScale = (TABLE_LEN_SIN - 2) / QUAT_PI;
+		static float half = 0.5f;
+		bool negate = false;
+		float norm;
+
+		// ORIGINAL-ASM: the SSE path saves EBX and ECX itself and normalizes with x87.
+		__asm
 		{
-			omega = Tbl_ACos(tbl_acos, cosom);
-			sinom = Tbl_Sin(tbl_sin, omega);
-			float rcp = 1.0 / sinom;
-			sclp = Tbl_Sin(tbl_sin, (1.0 - t) * omega) * rcp;
-			sclq = Tbl_Sin(tbl_sin, t * omega) * rcp;
+			mov eax, quat_p
+			mov edx, quat_q
+			movups xmm0, [eax]
+			movups xmm1, [edx]
+
+			// Equal bit patterns can be copied directly.
+			push ebx
+			push ecx
+			mov ebx, [eax]
+			sub ebx, [edx]
+			mov ecx, [eax + 4]
+			sub ecx, [edx + 4]
+			or ebx, ecx
+			mov ecx, [eax + 8]
+			sub ecx, [edx + 8]
+			or ebx, ecx
+			mov ecx, [eax + 12]
+			sub ecx, [edx + 12]
+			or ebx, ecx
+			jne calcDot
+			pop ecx
+			pop ebx
+			movups qt, xmm0
+			jmp done
+
+		calcDot:
+			pop ecx
+			pop ebx
+			movaps xmm2, xmm0
+			mulps xmm2, xmm1
+			movaps xmm3, xmm2
+			movaps xmm4, xmm2
+			movaps xmm5, xmm2
+			shufps xmm2, xmm2, 0x00
+			shufps xmm3, xmm3, 0x55
+			shufps xmm4, xmm4, 0xaa
+			shufps xmm5, xmm5, 0xff
+			addps xmm2, xmm3
+			addps xmm4, xmm5
+			addps xmm2, xmm4
+			movss xmm3, zero
+			comiss xmm2, xmm3
+			jae closest
+			mov eax, pvec_neg1
+			movaps xmm3, [eax]
+			mulps xmm1, xmm3
+			mulps xmm2, xmm3
+
+		closest:
+			movss xmm4, one
+			movss xmm3, epsilon
+			movaps xmm5, xmm4
+			addss xmm4, xmm2
+			subss xmm5, xmm2
+			comiss xmm4, xmm3
+			jbe opposite
+			comiss xmm5, xmm3
+			jbe linear
+
+			// Interpolate the two neighboring acos samples.
+			movaps xmm3, xmm2
+			movss xmm4, zero
+			comiss xmm3, xmm4
+			jae lookupACos
+			subss xmm4, xmm3
+			movss xmm3, xmm4
+			mov negate, 1
+		lookupACos:
+			mulss xmm3, acosScale
+			movss xmm7, half
+			subss xmm3, xmm7
+			cvtss2si eax, xmm3
+			cvtsi2ss xmm4, eax
+			addss xmm3, xmm7
+			subss xmm3, xmm4
+			movss xmm4, one
+			subss xmm4, xmm3
+			movss xmm5, tbl_acos[eax*4 + 4]
+			mulss xmm3, xmm5
+			movss xmm5, tbl_acos[eax*4]
+			mulss xmm4, xmm5
+			addss xmm3, xmm4
+			test negate, 1
+			je angleReady
+			movss xmm4, halfPi
+			subss xmm4, xmm3
+			movss xmm3, xmm4
+
+		angleReady:
+			movss xmm2, xmm3
+			// 1 / sin(omega)
+			movss xmm4, sinScale
+			mulss xmm4, xmm3
+			movss xmm7, half
+			subss xmm4, xmm7
+			cvtss2si eax, xmm4
+			cvtsi2ss xmm5, eax
+			addss xmm4, xmm7
+			subss xmm4, xmm5
+			movss xmm5, one
+			subss xmm5, xmm4
+			movss xmm6, tbl_sin[eax*4 + 4]
+			mulss xmm4, xmm6
+			movss xmm6, tbl_sin[eax*4]
+			mulss xmm5, xmm6
+			addss xmm4, xmm5
+			rcpss xmm7, xmm4
+
+			// sin((1 - t) * omega)
+			movss xmm3, one
+			movss xmm4, t
+			subss xmm3, xmm4
+			mulss xmm3, xmm2
+			movss xmm4, t
+			mulss xmm2, xmm4
+			movss xmm4, sinScale
+			mulss xmm4, xmm3
+			movss xmm6, half
+			subss xmm4, xmm6
+			cvtss2si eax, xmm4
+			cvtsi2ss xmm5, eax
+			addss xmm4, xmm6
+			subss xmm4, xmm5
+			movss xmm5, one
+			subss xmm5, xmm4
+			movss xmm6, tbl_sin[eax*4 + 4]
+			mulss xmm4, xmm6
+			movss xmm6, tbl_sin[eax*4]
+			mulss xmm5, xmm6
+			addss xmm4, xmm5
+			// sin(t * omega)
+			movss xmm3, xmm2
+			movss xmm2, xmm4
+			movss xmm4, sinScale
+			mulss xmm4, xmm3
+			movss xmm6, half
+			subss xmm4, xmm6
+			cvtss2si eax, xmm4
+			cvtsi2ss xmm5, eax
+			addss xmm4, xmm6
+			subss xmm4, xmm5
+			movss xmm5, one
+			subss xmm5, xmm4
+			movss xmm6, tbl_sin[eax*4 + 4]
+			mulss xmm4, xmm6
+			movss xmm6, tbl_sin[eax*4]
+			mulss xmm5, xmm6
+			addss xmm4, xmm5
+			// R36: The second weight uses the angle in xmm3, overwriting the sine.
+			movss xmm4, xmm3
+			mulss xmm4, xmm7
+			movss xmm3, xmm2
+			mulss xmm3, xmm7
+			jmp blend
+		linear:
+			movss xmm3, one
+			subss xmm3, t
+			movss xmm4, t
+		blend:
+			shufps xmm3, xmm3, 0
+			shufps xmm4, xmm4, 0
+			mulps xmm0, xmm3
+			mulps xmm1, xmm4
+			addps xmm0, xmm1
+
+			movaps xmm1, xmm0
+			mulps xmm1, xmm1
+			movaps xmm2, xmm1
+			movaps xmm3, xmm1
+			movaps xmm4, xmm1
+			shufps xmm1, xmm1, 0x00
+			shufps xmm2, xmm2, 0x55
+			shufps xmm3, xmm3, 0xaa
+			shufps xmm4, xmm4, 0xff
+			addps xmm1, xmm2
+			addps xmm1, xmm3
+			addps xmm1, xmm4
+			movss norm, xmm1
+			mov eax, norm
+			or eax, eax
+			je done
+			fld norm
+			fsqrt
+			fld1
+			fdivrp st(1), st(0)
+			fstp norm
+			movss xmm1, norm
+			shufps xmm1, xmm1, 0
+			mulps xmm0, xmm1
+			movups qt, xmm0
+			jmp done
 		}
-		else
+
+	opposite:
 		{
-			sclp = 1.0 - t;
-			sclq = t;
+			qt.x = -quat_p.y;
+			qt.y = quat_p.x;
+			qt.z = -quat_p.w;
+			qt.w = quat_p.z;
+			float sclp = MSin((1.0 - t) * QUAT_HALF_PI);
+			float sclq = MSin(t * QUAT_HALF_PI);
+			for (int i = 0; i < 4; ++i)
+				(&qt.x)[i] = sclp * (&quat_p.x)[i] + sclq * (&qt.x)[i];
 		}
-		for (i = 0; i < 4; ++i)
-			qt[i] = sclp * quat_p[i] + sclq * q[i];
+	done:;
 	}
 	else
 	{
-		qt.x = -quat_p.y; qt.y = quat_p.x;
-		qt.z = -quat_p.w; qt.w = quat_p.z;
-		sclp = MSin((1.0 - t) * QUAT_HALF_PI);
-		sclq = MSin(t * QUAT_HALF_PI);
-		for (i = 0; i < 4; ++i)
-			qt[i] = sclp * quat_p[i] + sclq * qt[i];
+		float omega, cosom, sinom, sclp, sclq;
+		int i;
+		TQuat q(quat_q);
+		q.MakeClosest(quat_p); // R36: The scalar path ignores bMakeClosest.
+		cosom = quat_p.x * q.x + quat_p.y * q.y + quat_p.z * q.z + quat_p.w * q.w;
+		if (1.0 + cosom > QUAT_EPSILON)
+		{
+			if (1.0 - cosom > QUAT_EPSILON)
+			{
+				omega = Tbl_ACos(tbl_acos, cosom);
+				sinom = Tbl_Sin(tbl_sin, omega);
+				float rcp = 1.0 / sinom;
+				sclp = Tbl_Sin(tbl_sin, (1.0 - t) * omega) * rcp;
+				sclq = Tbl_Sin(tbl_sin, t * omega) * rcp;
+			}
+			else
+			{
+				sclp = 1.0 - t;
+				sclq = t;
+			}
+			for (i = 0; i < 4; ++i)
+				qt[i] = sclp * quat_p[i] + sclq * q[i];
+		}
+		else
+		{
+			qt.x = -quat_p.y; qt.y = quat_p.x;
+			qt.z = -quat_p.w; qt.w = quat_p.z;
+			sclp = MSin((1.0 - t) * QUAT_HALF_PI);
+			sclq = MSin(t * QUAT_HALF_PI);
+			for (i = 0; i < 4; ++i)
+				qt[i] = sclp * quat_p[i] + sclq * qt[i];
+		}
 	}
 	return qt;
 }
-#pragma optimize("", on)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1219,7 +1219,7 @@ TQuat MQuatFromAxisAng(const TAxisAngle& aa) // FUNCTION: SHH 0x10086700
 
 
 
-TAxisAngle MAxisAngFromQuat(const TQuat& q) // STUB: SHH 0x100896d0 // 547/547. Component construction, grouped squares and sqrt retain the +107 swap. Trace the last multiply through the inlined Normalize unit-length exit.
+TAxisAngle MAxisAngFromQuat(const TQuat& q) // STUB: SHH 0x100896d0 // 547/547. Chaining x = y = z adds three differences on the zero path and leaves +107. Check w across the two clamp tests after Normalize.
 {
 	TQuat qn(q);
 	TAxisAngle axisAngle;
