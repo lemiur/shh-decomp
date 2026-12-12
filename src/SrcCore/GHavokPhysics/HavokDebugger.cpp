@@ -936,4 +936,4 @@ template void hkArray<hkString>::swap(hkArray<hkString>&);
 // FUNCTION: SHH 0x10f8c460 ??1?$hkObjectArray@VhkString@@@@QAE@XZ
 // FUNCTION: SHH 0x10f8cb50 ?reserve@?$hkObjectArray@VhkString@@@@QAEXH@Z
 // FUNCTION: SHH 0x10f8d020 ?swap@?$hkObjectArray@VhkString@@@@QAEXAAV1@@Z
-// STUB: SHH 0x10f8c500 ?pushBack@?$hkObjectArray@VhkString@@@@QAEXABVhkString@@@Z // Frame 0x84/0x88. Forwarding getSize in reserve closes pushBack but adds a spill at 0x10f8cb50+0x7d (434/427). Check the hkString copy and setSize trials.
+// STUB: SHH 0x10f8c500 ?pushBack@?$hkObjectArray@VhkString@@@@QAEXABVhkString@@@Z // Frame 0x84/0x88. Forwarding begin in reserve closes pushBack but breaks 0x10f8cb50 (433/427). cString is neutral. Trace the placement address spill at +0x81 with begin()+size.

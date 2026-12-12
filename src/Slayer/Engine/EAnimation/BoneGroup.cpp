@@ -879,7 +879,7 @@ void TBoneGroupInstance::CleanupLevelData() // FUNCTION: SHH 0x10faa100
 
 
 
-void TBoneGroupInstance::ResolveReference(const TBoneGroupInstance* boneGroup) // STUB: SHH 0x10faa170 // Frame 0x1f0/0x200. Six empty-line probes reach 0x200 but rotate registers at +0x1dd or +0x2a9. GetSkeletonPtr adds 12 bytes. Trace the GetName and GetBoneGroupHandle trials before slot 0x1b0.
+void TBoneGroupInstance::ResolveReference(const TBoneGroupInstance* boneGroup) // STUB: SHH 0x10faa170 // Frame 0x1f0/0x200. At in IsExcluded gives 0x1ec and loses three claims. At on the refs gives 0x1e0. Trace GetBoneInstances at +0x4fd.
 {
 	ASSERTMSG(boneGroup, TString("NULL pointer passes into ResolveReference tell Neal this should never happen"));
 	Warning(WARNING_Scripting, TString("Bone group instance could not finish init constains a circular reference", boneGroup->GetName().ToCharPtr()));
@@ -1168,7 +1168,7 @@ const int TBoneGroupManager::RegisterBoneGroupInstance(const TIDString& name, Ha
 
 
 
-void TBoneGroupManager::GetBoneGroupDebugInfo(TArray<TSkeletonBoneGroupsDebugInfo>& debugInfo) // STUB: SHH 0x10fab9b0 // Missing 12 bytes before GetName at 1200. Using At() on line 1188 or 1200 lowers the frame to 0x14c. Const lookup parameters lose 0x10fa8e70. Check the newSkeleton constructor trial.
+void TBoneGroupManager::GetBoneGroupDebugInfo(TArray<TSkeletonBoneGroupsDebugInfo>& debugInfo) // STUB: SHH 0x10fab9b0 // Frame 0x164/0x170. PDB handle getter, explicit newSkeleton construction and [] in the lookups are neutral. Check the Add trial before GetName at 1200.
 {
 	debugInfo.Clear();
 	for (int i = m_dBoneGroupInstances.Length() - 1; i >= 0; --i)
@@ -1185,7 +1185,7 @@ void TBoneGroupManager::GetBoneGroupDebugInfo(TArray<TSkeletonBoneGroupsDebugInf
 		int index = -1;
 		for (int j = debugInfo.Length() - 1; j >= 0; --j)
 		{
-			if (debugInfo[j].m_name == GetBoneGroupSkeletonData(m_dBoneGroupInstances[i]->GetSkeletonData()).GetName().ToString())
+			if (debugInfo[j].m_name == GetBoneGroupSkeletonData(m_dBoneGroupInstances[i]->GetBoneGroupSkeletonDataHandle()).GetName().ToString())
 			{
 				index = j;
 			}
@@ -1197,7 +1197,7 @@ void TBoneGroupManager::GetBoneGroupDebugInfo(TArray<TSkeletonBoneGroupsDebugInf
 		else
 		{
 			TSkeletonBoneGroupsDebugInfo newSkeleton;
-			newSkeleton.m_name = GetBoneGroupSkeletonData(m_dBoneGroupInstances[i]->GetSkeletonData()).GetName().ToString();
+			newSkeleton.m_name = GetBoneGroupSkeletonData(m_dBoneGroupInstances[i]->GetBoneGroupSkeletonDataHandle()).GetName().ToString();
 			newSkeleton.m_dBoneGroups.Add(boneGroup);
 			debugInfo.Add(newSkeleton);
 		}
