@@ -531,17 +531,17 @@ float TPerlinNoise::PerlinNoise2D(const TVector2& noiseLoc) // FUNCTION: SHH 0x1
 
 }
 
-float TPerlinNoise::PerlinNoise3D(const TVector& noiseLoc) // STUB: SHH 0x10084930 // The third noise mode still differs in phase evaluation and octave accumulation.
+float TPerlinNoise::PerlinNoise3D(const TVector& noiseLoc) // FUNCTION: SHH 0x10084930
 {
 	float sum = 0.0f;
-	TVector sLoc, loc;
+	TVector sLoc;
 	float val;
 	int i;
 	float scale = 1.0f;
 	sLoc.Set(noiseLoc.x / m_noiseSpec.m_scale,
 	               noiseLoc.y * m_noiseSpec.m_yAspectRatio / m_noiseSpec.m_scale,
 	               noiseLoc.z / m_noiseSpec.m_scale);
-	Matrix4Transform(&loc, &m_noiseSpec.m_matrix, &sLoc);
+	TVector loc = m_noiseSpec.m_matrix * sLoc;
 	if (m_noiseSpec.m_noiseType == 0)
 	{
 		for (i = 0; i < m_noiseSpec.m_iterations; ++i)
@@ -579,7 +579,7 @@ float TPerlinNoise::PerlinNoise3D(const TVector& noiseLoc) // STUB: SHH 0x100849
 			scale *= m_noiseSpec.m_alpha;
 			loc *= m_noiseSpec.m_beta;
 		}
-		sum = (float)sin(sum + phase) * 0.5f + 1.0f;
+		sum = (float)sin(phase + sum) * 0.5f + 1.0f;
 	}
 	if (sum < 0.0f)
 		sum = 0.0f;
