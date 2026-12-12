@@ -201,30 +201,30 @@ TVector TMatrix3Methods::SolveLinearEquation(const TVector& v1, const TMatrix3& 
 }
 
 
-void Matrix3InverseAffineScale(TMatrix3* pDst, const TMatrix3* pSrc) // STUB: SHH 0x100812c0 // The column-based inverse still schedules differently and changes emission of TMatrix3::ExtractScale.
+void Matrix3InverseAffineScale(TMatrix3* pDst, const TMatrix3* pSrc) // STUB: SHH 0x100812c0 // X360 Slayer_d body; the unrolled column loop and the row scaling (TVector::operator*=) keep a different SSE schedule, the same /O2 residue as Matrix4InverseAffineScale and Matrix4InterpolateScaled.
 {
-	TMatrix3 mat(*pSrc);
-	TVector scale;
-	mat.ExtractScale(&scale);
-	Matrix3Inverse(pDst, &mat);
-	pDst->rx.Set(pDst->rx.x / scale.x, pDst->rx.y / scale.y, pDst->rx.z / scale.z);
-	pDst->ry.Set(pDst->ry.x / scale.x, pDst->ry.y / scale.y, pDst->ry.z / scale.z);
-	pDst->rz.Set(pDst->rz.x / scale.x, pDst->rz.y / scale.y, pDst->rz.z / scale.z);
+	TVector r1(pSrc->rx.x, pSrc->ry.x, pSrc->rz.x);
+	TVector r2(pSrc->rx.y, pSrc->ry.y, pSrc->rz.y);
+	TVector r3(pSrc->rx.z, pSrc->ry.z, pSrc->rz.z);
+	TVector scaleRcp(1.0f / r1.Length(), 1.0f / r2.Length(), 1.0f / r3.Length());
+
+	TMatrix3 tmp;
 
 
+	float* pVScl = &scaleRcp.x;
+	for (int i = 0; i < 3; ++i)
+	{
+		const float* pVSrc = &(&pSrc->rx)[i].x;
+		float* pVDst = &(&tmp.rx)[i].x;
+		for (int j = 0; j < 3; ++j)
+			pVDst[j] = pVSrc[j] * pVScl[j];
+	}
 
+	Matrix3Inverse(pDst, &tmp);
 
-
-
-
-
-
-
-
-
-
-
-
+	pDst->rx *= scaleRcp.x;
+	pDst->ry *= scaleRcp.y;
+	pDst->rz *= scaleRcp.z;
 }
 
 
@@ -289,7 +289,7 @@ bool Matrix4Interpolate(TMatrix4& dst, const TMatrix4& from, const TMatrix4& to,
 
 
 
-bool Matrix4InterpolateScaled(TMatrix4& dst, const TMatrix4& _from, const TMatrix4& _to, float t) // STUB: SHH 0x10081e80 // X360 Slayer_d body; the scale and position lerps keep a different SSE register schedule.
+bool Matrix4InterpolateScaled(TMatrix4& dst, const TMatrix4& _from, const TMatrix4& _to, float t) // STUB: SHH 0x10081e80 // X360 Slayer_d body (ExtractScale through TMatrix3, X360 _d 288-289); only the dst row scaling (TVector::operator*=) keeps a different SSE register schedule.
 {
 	TMatrix4 to(_to);
 	TMatrix4 from(_from);
