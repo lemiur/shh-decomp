@@ -323,7 +323,7 @@ void TRndRainSplash::RemoveRainSplashBiasModel(TRndModel* pModel) // FUNCTION: S
 }
 
 
-bool TRndRainSplash::GetModelBiasedSpawnPoint(float& dx, float& dz) // STUB: SHH 0x11185d60 // begin calls the ctor instead of postfix (1959/1997). iReturn copy and explicit prefix were inert. (*this)++ loses Contains, FindItem and the ctor. Check later fabs sites without losing the float or second() spills.
+bool TRndRainSplash::GetModelBiasedSpawnPoint(float& dx, float& dz) // FUNCTION: SHH 0x11185d60
 {
 	if (!m_rainSplashBiasModels.Length())
 		return false;

@@ -145,7 +145,6 @@ struct TVector2Int
 
 TVector2Int Normal(const TVector2Int& source);
 
-
 struct TVectorP
 {
 	bool operator==(const TVectorP& other) const { return x == other.x && y == other.y && z == other.z; }
@@ -165,6 +164,7 @@ struct TVectorP
 	float LengthSquared() const { return x * x + y * y + z * z; }
 	bool IsZero() const { return x == 0.0f && y == 0.0f && z == 0.0f; }
 	void Set(float pX, float pY, float pZ) { x = pX; y = pY; z = pZ; }
+	void Set(const TVectorP& pSrc) { *this = pSrc; }
 	void Zero() { Set(0.0f, 0.0f, 0.0f); } // FUNCTION: SHH 0x10c8cb80
 	TVectorP() {}
 	TVectorP(float pX, float pY, float pZ) { x = pX; y = pY; z = pZ; }
