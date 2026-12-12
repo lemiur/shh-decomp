@@ -34,7 +34,7 @@ struct TMatrix4 {
 	bool operator==(const TMatrix4& src) const; // stdmathmatrix_x360.hpp:126
 	bool operator!=(const TMatrix4& src) const; // stdmathmatrix_x360.hpp:140
 	TVector& GetTranslation() { return rl; }
-	const TVector& GetRZ() const { return rz; } const TVector& GetTranslation() const { return rl; }
+	const TVector& GetRY() const { return ry; } const TVector& GetRZ() const { return rz; } const TVector& GetTranslation() const { return rl; }
 	void SetTranslation(const TVector& v)
 	{
 		rl.x = v.x;

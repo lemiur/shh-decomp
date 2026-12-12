@@ -940,7 +940,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam) 
 
 
 
-int ExecuteGame(bool showTitleScreen, HINSTANCE hInst) // STUB: SHH 0x1118dbd0 // /O2 916/920. showTitleScreen != true restores EBX and the bQuit spill but gives 922. !!bQuit at cleanup gives 917 without the spill. Split guards stay 916. Check the title guard and ASSERT together for test bl,bl.
+int ExecuteGame(bool showTitleScreen, HINSTANCE hInst) // FUNCTION: SHH 0x1118dbd0
 {
 	launchParameters.Set(__argc, __argv);
 	StdSystemMemTracker::Enable(true);
@@ -951,11 +951,11 @@ int ExecuteGame(bool showTitleScreen, HINSTANCE hInst) // STUB: SHH 0x1118dbd0 /
 	if (!IStandard->base.pIF->pStaticParams->createPakMode.IsEmpty())
 	{
 		TSlayerDefaultExceptionHandler::DeinitDefaultExceptionHandler();
-		SetErrorMode(SetErrorMode(SEM_NOGPFAULTERRORBOX) | SEM_NOGPFAULTERRORBOX);
+		UINT oldMode = SetErrorMode(SEM_NOGPFAULTERRORBOX);
+		SetErrorMode(oldMode | SEM_NOGPFAULTERRORBOX);
 	}
 	if (!showTitleScreen)
-	{
-		ASSERT(hwndApp);
+	{	ASSERT(hwndApp);
 	}
 	else
 	{
@@ -987,7 +987,7 @@ int ExecuteGame(bool showTitleScreen, HINSTANCE hInst) // STUB: SHH 0x1118dbd0 /
 		UpdateWindow(hwndApp);
 		RECT winRect;
 		GetWindowRect(hwndApp, &winRect);
-		SetCursorPos((winRect.left + winRect.right) / 2, (winRect.top + winRect.bottom) / 2);
+		SetCursorPos((int)((winRect.left + winRect.right) / 2), (int)((winRect.top + winRect.bottom) / 2));
 		SetCursor(NULL);
 	}
 	if (TGameManager::Load(showTitleScreen, true))

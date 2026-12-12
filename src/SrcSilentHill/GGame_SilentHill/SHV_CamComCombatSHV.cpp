@@ -701,14 +701,14 @@ void TCamComCombatSHV::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 
 		}
 	}
 }
-void TCamComCombatSHV::ModifyCameraData(TCamData& modified, TControlInput& input, bool firstTime) // FUNCTION: SHH 0x10d10590 // MATCH-PENDING: R17, three code-free statements at X360 _d lines 745-747 between the follow-bone block and UpdateTargetAndPathInfo.
+void TCamComCombatSHV::ModifyCameraData(TCamData& modified, TControlInput& input, bool firstTime) // FUNCTION: SHH 0x10d10590
 {
 
 	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
-
 	if (!pPlayer)
+	{
 		return;
-
+	}
 
 	TMatrix4 playerMat = pPlayer->Mtx_GetWorld();
 	if (m_bCalculatePlayerZ)
@@ -722,7 +722,7 @@ void TCamComCombatSHV::ModifyCameraData(TCamData& modified, TControlInput& input
 			m_smoothedPlayerZ = Smooth(m_smoothedPlayerZ, playerMat.rz, m_playerZSmoothingVelocity, m_playerZSmoothing, modified.m_elapsed);
 			m_smoothedPlayerZ.Normalize();
 			playerMat.rz = m_smoothedPlayerZ;
-			playerMat.rx = playerMat.ry % playerMat.rz;
+			playerMat.rx = playerMat.GetRY() % playerMat.GetRZ();
 			playerMat.rx.Normalize();
 		}
 	}
@@ -731,7 +731,7 @@ void TCamComCombatSHV::ModifyCameraData(TCamData& modified, TControlInput& input
 		m_smoothedPlayerZ = Smooth(m_smoothedPlayerZ, playerMat.rz, m_playerZSmoothingVelocity, m_playerZSmoothing, modified.m_elapsed);
 		m_smoothedPlayerZ.Normalize();
 		playerMat.rz = m_smoothedPlayerZ;
-		playerMat.rx = playerMat.ry % playerMat.rz;
+		playerMat.rx = playerMat.GetRY() % playerMat.GetRZ();
 		playerMat.rx.Normalize();
 	}
 
@@ -742,9 +742,9 @@ void TCamComCombatSHV::ModifyCameraData(TCamData& modified, TControlInput& input
 		TVector boneOffsetDelta = followBoneMat.rl - m_followBoneOffset;
 		m_followBoneDeltaSmoothed = Smooth(m_followBoneDeltaSmoothed, boneOffsetDelta, m_followBoneDeltaVelocity, m_boneFollowSmoothing, modified.m_elapsed);
 	}
-	if (0) {}
-	if (0) {}
-	if (0) {}
+
+
+
 	UpdateTargetAndPathInfo();
 	TArray<IObject*> dIgnoreArray;
 	dIgnoreArray.Add(pPlayer);
