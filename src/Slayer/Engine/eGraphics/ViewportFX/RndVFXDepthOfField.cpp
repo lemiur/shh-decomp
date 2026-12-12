@@ -217,7 +217,7 @@ TRndVFXDepthOfField::TRndVFXDepthOfField() // FUNCTION: SHH 0x1115e120
 
 
 
-void TRndVFXDepthOfField::Render() // STUB: SHH 0x1115e190 // the four render targets are implicit TRndFrameBuffer conversions (retail lea pattern, X360 _d one line each); MCeiling (retail and X360 _d line 300 copy its result through a temp, as in TRndClothMesh::GetCurrentIterationsAndTimestep) and the X360 constant 0.7071068f. Every instruction matches but one /Ob1 decision: retail expands SetPixelShaderConstant(PS_INV_WIDTH_HEIGHT) after SetPixelShader(gs_pPShaders[1]). The X360 `const unsigned int` parameters on the five RndStateStack_DX9.hpp setters called here (BlendEnable, AlphaTestEnable, DepthFunc, CullMode, DepthTest_Set) give the full match, but lose 0x111812d0, 0x11126520 and 0x1115cd80; 4-7 caller-IL stores at the end also expand it
+void TRndVFXDepthOfField::Render() // FUNCTION: SHH 0x1115e190 // the four render targets are implicit TRndFrameBuffer conversions (X360 _d one line each); MCeiling copies its result through a temp (X360 _d line 300); needs the X360 `const unsigned int` setter parameters in RndStateStack_DX9.hpp
 {
 	if (m_DOFPower <= 0.0)
 		return;
