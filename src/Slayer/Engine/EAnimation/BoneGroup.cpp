@@ -1297,65 +1297,65 @@ const int TBoneGroupManager::CreateBoneGroupInstance(int group, HavokAnimationAP
 
 
 
-void TBoneGroupManager::GetAllBoneGroupFileNames(const char* name, TArray<TString>& files) // STUB: SHH 0x10fac650 // Retail expands the string-array constructors and the mapped extent includes ValidateName.
+void TBoneGroupManager::GetAllBoneGroupFileNames(const char* skeletonName, TArray<TString>& dFileNames) // STUB: SHH 0x10fac650 // X360 _d names (byte-neutral). Retail expands the string-array constructors and the mapped extent includes ValidateName. Code is identical up to the first TArray<TString>() (retail expands it around a TArrayManaged() call, ours calls it); 1-32 caller-IL stores and an initializer-list TArrayManaged() do not flip it (same family as PeturbWaterPrivate)
 {
-	files.Clear();
-	TString baseName(name);
-	baseName.Path_StripPath();
-	baseName.Path_StripExt();
-	baseName.Append(TString("_bonegroup"));
-	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryResourceExists(baseName, RESOURCETYPE_BINARY_XML))
+	dFileNames.Clear();
+	TString fileName(skeletonName);
+	fileName.Path_StripPath();
+	fileName.Path_StripExt();
+	fileName.Append(TString("_bonegroup"));
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryResourceExists(fileName, RESOURCETYPE_BINARY_XML))
 	{
-		IStandard->base.pIF->pRes->PreCache(baseName, RESOURCETYPE_BINARY_XML, 0);
+		IStandard->base.pIF->pRes->PreCache(fileName, RESOURCETYPE_BINARY_XML, 0);
 	}
-	else if (IStandard->base.pIF->pRes->QueryResourceExists(baseName, RESOURCETYPE_XML))
+	else if (IStandard->base.pIF->pRes->QueryResourceExists(fileName, RESOURCETYPE_XML))
 	{
-		IStandard->base.pIF->pRes->PreCache(baseName, RESOURCETYPE_XML, 0);
+		IStandard->base.pIF->pRes->PreCache(fileName, RESOURCETYPE_XML, 0);
 	}
 	else
 	{
 		return;
 	}
-	files.Add(name);
-	TArray<TString> pending;
-	pending.Add(baseName);
-	TArray<TString> visited;
-	visited.Add(baseName);
-	while (pending.Length())
+	dFileNames.Add(skeletonName);
+	TArray<TString> fileNameQueue;
+	fileNameQueue.Add(fileName);
+	TArray<TString> dEnsureUniqueFileNames;
+	dEnsureUniqueFileNames.Add(fileName);
+	while (fileNameQueue.Length())
 	{
-		TFileName fn(pending[0].GetBufPtr(), LOWERCASE);
-		if ((IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryResourceExists(fn, RESOURCETYPE_BINARY_XML)) || IStandard->base.pIF->pRes->QueryResourceExists(fn, RESOURCETYPE_XML))
+		TFileName filePath(fileNameQueue[0].GetBufPtr(), LOWERCASE);
+		if ((IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryResourceExists(filePath, RESOURCETYPE_BINARY_XML)) || IStandard->base.pIF->pRes->QueryResourceExists(filePath, RESOURCETYPE_XML))
 		{
-			TBoneGroupXmlList list;
-			fn.SetExt("xmb");
-			bool bLoaded = false;
+			TBoneGroupXmlList tmpList;
+			filePath.SetExt("xmb");
+			bool bOk = false;
 			TFileName path;
-			if ((IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryPath(fn.GetFile(REMOVE_EXT), RESOURCETYPE_BINARY_XML, path)) || IStandard->base.pIF->pRes->QueryPath(fn.GetFile(REMOVE_EXT), RESOURCETYPE_XML, path))
+			if ((IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML && IStandard->base.pIF->pRes->QueryPath(filePath.GetFile(REMOVE_EXT), RESOURCETYPE_BINARY_XML, path)) || IStandard->base.pIF->pRes->QueryPath(filePath.GetFile(REMOVE_EXT), RESOURCETYPE_XML, path))
 			{
-				bLoaded = TXMLDataLoader::XML_Deserialize("BoneGroups", list, path, true);
+				bOk = TXMLDataLoader::XML_Deserialize("BoneGroups", tmpList, path, true);
 			}
-			if (!bLoaded)
+			if (!bOk)
 			{
-				Warning(WARNING_Scripting, TString("Pre Cache XML Deserialize Failed For Bone Group File Name %s", pending[0].GetBufPtr()));
+				Warning(WARNING_Scripting, TString("Pre Cache XML Deserialize Failed For Bone Group File Name %s", fileNameQueue[0].GetBufPtr()));
 			}
 			else
 			{
-				for (int i = list.m_dFiles.Length() - 1; i >= 0; --i)
+				for (int i = tmpList.m_dFiles.Length() - 1; i >= 0; --i)
 				{
 					// Original quirk: tests AddUnique() as bool rather than >= 0.
-					if (visited.AddUnique(list.m_dFiles[i].m_name))
+					if (dEnsureUniqueFileNames.AddUnique(tmpList.m_dFiles[i].m_name))
 					{
-						pending.Add(list.m_dFiles[i].m_name);
-						files.Add(list.m_dFiles[i].m_name);
+						fileNameQueue.Add(tmpList.m_dFiles[i].m_name);
+						dFileNames.Add(tmpList.m_dFiles[i].m_name);
 					}
 				}
 			}
 		}
 		else
 		{
-			Warning(WARNING_Scripting, TString("Invalid Bone Group File Name %s", baseName.GetBufPtr()));
+			Warning(WARNING_Scripting, TString("Invalid Bone Group File Name %s", fileName.GetBufPtr()));
 		}
-		pending.Remove(0);
+		fileNameQueue.Remove(0);
 	}
 }
 
