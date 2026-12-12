@@ -248,7 +248,7 @@ inline void TRndDriver::BlendColor_Set(const TRndColor& color) // FUNCTION: SHH 
 	}
 }
 
-inline void TRndDriver::BlendEnable_Set(unsigned int isEnabled) // FUNCTION: SHH 0x11067220
+inline void TRndDriver::BlendEnable_Set(const unsigned int isEnabled) // FUNCTION: SHH 0x11067220
 {
 	if (InternalSet(RND_STID_ALPHABLENDENABLE, isEnabled))
 	{
@@ -256,7 +256,7 @@ inline void TRndDriver::BlendEnable_Set(unsigned int isEnabled) // FUNCTION: SHH
 	}
 }
 
-inline void TRndDriver::AlphaTestEnable_Set(unsigned int isEnabled)
+inline void TRndDriver::AlphaTestEnable_Set(const unsigned int isEnabled)
 {
 	if (InternalSet(RND_STID_ALPHATESTENABLE, isEnabled))
 	{
@@ -264,7 +264,7 @@ inline void TRndDriver::AlphaTestEnable_Set(unsigned int isEnabled)
 	}
 }
 
-inline void TRndDriver::DepthFunc_Set(unsigned int val) // FUNCTION: SHH 0x11075bb0
+inline void TRndDriver::DepthFunc_Set(const unsigned int val) // FUNCTION: SHH 0x11075bb0
 {
 	if (InternalSet(RND_STID_ZFUNC, val))
 	{
@@ -296,7 +296,7 @@ inline void TRndDriver::AlphaTestEnable_Pop() // FUNCTION: SHH 0x11067700
 	}
 }
 
-inline void TRndDriver::DepthTest_Set(unsigned int enable, unsigned int compare) // FUNCTION: SHH 0x11067a40
+inline void TRndDriver::DepthTest_Set(const unsigned int enable, const unsigned int compare) // FUNCTION: SHH 0x11067a40
 {
 	unsigned int testEnable = enable & TRndPlatformDriver::m_depthEnableMask;
 	unsigned int writeEnable = testEnable ? compare : 0;
@@ -371,7 +371,7 @@ inline void TRndDriver::StencilTestEnable_Set(unsigned int isEnabled)
 }
 
 // With inverted culling (a mirrored view), clockwise and counter-clockwise swap.
-inline void TRndDriver::CullMode_Set(unsigned int mode) // FUNCTION: SHH 0x11067fa0
+inline void TRndDriver::CullMode_Set(const unsigned int mode) // FUNCTION: SHH 0x11067fa0
 {
 	unsigned int cullMode = mode;
 	if (TRndPlatformDriver::m_invertCulling)
