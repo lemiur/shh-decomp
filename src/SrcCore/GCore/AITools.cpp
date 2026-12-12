@@ -2282,3 +2282,5 @@ bool TAITools::CanMoveTo(TAI* pAI, const TVector& vLocation, float fBloat) // FU
 
 	return true;
 }
+
+// FUNCTION: SHH 0x10618cd0 ??0hkMatrix3@@QAE@ABV0@@Z

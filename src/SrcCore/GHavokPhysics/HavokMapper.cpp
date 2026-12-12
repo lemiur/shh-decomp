@@ -4,7 +4,7 @@
 #include "../../Slayer/Tools/HavokTools/HavokStandard.h"
 
 using namespace physics;
-static const float INCHES_PER_METER = 1.0f / METERS_PER_INCH;
+
 
 
 
@@ -40,9 +40,9 @@ TRagdollMapper::TRagdollMapper(hkaSkeleton* pSkeletonA, hkaSkeleton* pSkeletonB)
 
 	for (int i = 0; i < pSkeletonA->m_numBones; ++i)
 	{
-		pSkeletonA->m_referencePose[i].m_translation(0) *= METERS_PER_INCH;
-		pSkeletonA->m_referencePose[i].m_translation(1) *= METERS_PER_INCH;
-		pSkeletonA->m_referencePose[i].m_translation(2) *= METERS_PER_INCH;
+		pSkeletonA->m_referencePose[i].m_translation(0) *= INCH_TO_METER;
+		pSkeletonA->m_referencePose[i].m_translation(1) *= INCH_TO_METER;
+		pSkeletonA->m_referencePose[i].m_translation(2) *= INCH_TO_METER;
 	}
 
 	hkaSkeletonMapperUtils::createMapping(params, *m_SkelToRag, RagToSkel);
@@ -54,9 +54,9 @@ TRagdollMapper::TRagdollMapper(hkaSkeleton* pSkeletonA, hkaSkeleton* pSkeletonB)
 
 	for (int i = 0; i < pSkeletonA->m_numBones; ++i)
 	{
-		pSkeletonA->m_referencePose[i].m_translation(0) *= INCHES_PER_METER;
-		pSkeletonA->m_referencePose[i].m_translation(1) *= INCHES_PER_METER;
-		pSkeletonA->m_referencePose[i].m_translation(2) *= INCHES_PER_METER;
+		pSkeletonA->m_referencePose[i].m_translation(0) *= METER_TO_INCH;
+		pSkeletonA->m_referencePose[i].m_translation(1) *= METER_TO_INCH;
+		pSkeletonA->m_referencePose[i].m_translation(2) *= METER_TO_INCH;
 	}
 }
 

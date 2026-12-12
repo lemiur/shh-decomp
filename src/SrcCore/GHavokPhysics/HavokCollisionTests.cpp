@@ -87,7 +87,7 @@ void physics::tests::ActivateSphereCaster(float radius, unsigned int testAgainst
 	sphereShape->setRadius(ToHavokUnits(radius));
 }
 
-void physics::tests::ActivateCapsuleCaster(const TVector& endPoint1, const TVector& endPoint2, float radius, unsigned int testAgainstClass) // STUB: SHH 0x10f7d570 // Matches once ToHavokVector(const TVector&) is inline (havokstandard.h:33-37); that breaks the TRigidBody constructor 0x10f9b410.
+void physics::tests::ActivateCapsuleCaster(const TVector& endPoint1, const TVector& endPoint2, float radius, unsigned int testAgainstClass) // FUNCTION: SHH 0x10f7d570
 {
 	Instance()->GetWorld()->SetWorldCollisionFilter(PHYSICS_CLASS_TEST, testAgainstClass);
 
@@ -273,7 +273,7 @@ bool ClampToBroadPhase(hkpWorld* world, TVector& from, TVector& to) // FUNCTION:
 
 
 
-bool physics::tests::LineTrace(TWorldTraceOutput& output, const TVector& from, const TVector& to, unsigned int testAgainstClass, TArray<IObject*>* ignoreList) // STUB: SHH 0x10f7eac0 // Needs the inline ToHavokVector; its expansion then returns through hkVector4::operator= in retail and the copy constructor in ours.
+bool physics::tests::LineTrace(TWorldTraceOutput& output, const TVector& from, const TVector& to, unsigned int testAgainstClass, TArray<IObject*>* ignoreList) // STUB: SHH 0x10f7eac0 // The inline ToHavokVector expands as in retail, but retail returns its copy through a declined hkVector4::operator= and ours through the copy constructor; a copy constructor written as { *this = v; } matches this and 0x102244c0 but breaks the claimed 0x10224710 and 0x10fbecf0, and has no X360 evidence.
 {	TScopeTimer timer(__FILE__, __LINE__, "LineTrace");
 	hkpWorld* world = Instance()->GetWorld()->GetHavokWorld();
 	TVector clampedFrom(from);
@@ -417,7 +417,7 @@ bool physics::tests::LineTrace(TWorldTraceOutput& output, IObject* testAgainst, 
 
 
 
-bool physics::tests::ShapeTrace(TWorldTraceOutput& output, hkpShapePhantom* phantom, const TVector& from, const TVector& to, TArray<IObject*>* ignoreList) // STUB: SHH 0x10f7fac0 // Needs the inline ToHavokVector; its expansion then returns through hkVector4::operator= in retail and the copy constructor in ours.
+bool physics::tests::ShapeTrace(TWorldTraceOutput& output, hkpShapePhantom* phantom, const TVector& from, const TVector& to, TArray<IObject*>* ignoreList) // STUB: SHH 0x10f7fac0 // The inline ToHavokVector expands as in retail, but retail returns its copy through a declined hkVector4::operator= and ours through the copy constructor; a copy constructor written as { *this = v; } matches this and 0x102244c0 but breaks the claimed 0x10224710 and 0x10fbecf0, and has no X360 evidence.
 {
 	hkpWorld* world = Instance()->GetWorld()->GetHavokWorld();
 	hkpLinearCastInput input;
@@ -548,7 +548,7 @@ bool physics::tests::SphereTrace(TArray<TWorldTraceOutput>& output, const TVecto
 
 
 
-bool physics::tests::SphereTrace(TWorldTraceOutput& output, IObject* testAgainst, const TVector& from, const TVector& to, float radius, unsigned int testAgainstClass, bool collideIfGhosted) // STUB: SHH 0x10f80760 // Matches once ToHavokVector(const TVector&) is inline (havokstandard.h:33-37); that breaks the TRigidBody constructor 0x10f9b410.
+bool physics::tests::SphereTrace(TWorldTraceOutput& output, IObject* testAgainst, const TVector& from, const TVector& to, float radius, unsigned int testAgainstClass, bool collideIfGhosted) // FUNCTION: SHH 0x10f80760
 {	TScopeTimer timer(__FILE__, __LINE__, "SphereTrace_Against");
 	if (!testAgainst->m_physicsRep)
 	{
