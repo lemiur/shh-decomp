@@ -879,7 +879,7 @@ void TBoneGroupInstance::CleanupLevelData() // FUNCTION: SHH 0x10faa100
 
 
 
-void TBoneGroupInstance::ResolveReference(const TBoneGroupInstance* boneGroup) // STUB: SHH 0x10faa170 // Frame 0x1f0/0x200. Six empty-line probes reach 0x200 but rotate registers at +0x1dd. GetSkeletonPtr adds 12 code bytes. Trace the GetBoneGroupHandle trials above slot 0x1b0.
+void TBoneGroupInstance::ResolveReference(const TBoneGroupInstance* boneGroup) // STUB: SHH 0x10faa170 // Frame 0x1f0/0x200. Six empty-line probes reach 0x200 but rotate registers at +0x1dd or +0x2a9. GetSkeletonPtr adds 12 bytes. Trace the GetName and GetBoneGroupHandle trials before slot 0x1b0.
 {
 	ASSERTMSG(boneGroup, TString("NULL pointer passes into ResolveReference tell Neal this should never happen"));
 	Warning(WARNING_Scripting, TString("Bone group instance could not finish init constains a circular reference", boneGroup->GetName().ToCharPtr()));
@@ -1168,7 +1168,7 @@ const int TBoneGroupManager::RegisterBoneGroupInstance(const TIDString& name, Ha
 
 
 
-void TBoneGroupManager::GetBoneGroupDebugInfo(TArray<TSkeletonBoneGroupsDebugInfo>& debugInfo) // STUB: SHH 0x10fab9b0 // Missing 12 bytes before GetName at 1200 only. X360 const accessor returns are neutral, const parameters on both lookup helpers lose 0x10fa8e70. Compare the 1188 and 1200 GetBoneGroupSkeletonData trials.
+void TBoneGroupManager::GetBoneGroupDebugInfo(TArray<TSkeletonBoneGroupsDebugInfo>& debugInfo) // STUB: SHH 0x10fab9b0 // Missing 12 bytes before GetName at 1200. Using At() on line 1188 or 1200 lowers the frame to 0x14c. Const lookup parameters lose 0x10fa8e70. Check the newSkeleton constructor trial.
 {
 	debugInfo.Clear();
 	for (int i = m_dBoneGroupInstances.Length() - 1; i >= 0; --i)
