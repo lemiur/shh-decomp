@@ -90,7 +90,7 @@ void TIDStringsRegistry::_NodeDeallocCallback(void* p, int nSize) // FUNCTION: S
 
 
 
-TIDStringsRegistry::THashNode* TIDStringsRegistry::CreateNode(const char* value, unsigned int nStringLen) // FUNCTION: SHH 0x10c95b00
+inline TIDStringsRegistry::THashNode* TIDStringsRegistry::CreateNode(const char* value, unsigned int nStringLen) // FUNCTION: SHH 0x10c95b00
 {
 	typedef THashNode TStrHashNode;
 
@@ -113,7 +113,7 @@ TIDStringsRegistry::THashNode* TIDStringsRegistry::CreateNode(const char* value,
 
 
 
-inline const char* TIDStringsRegistry::Insert(const char* value) // STUB: SHH 0x10c954f0 // X360 _d locals and blocks; every instruction equal, retail reserves 0x1c more ahead of this (the second end() declines the iterator ctor in both)
+inline const char* TIDStringsRegistry::Insert(const char* value) // FUNCTION: SHH 0x10c954f0
 {
 	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_TSTRING_REGISTERY));
 	ASSERT(value);
@@ -183,7 +183,7 @@ inline const char* TIDStringsRegistry::Insert(const char* value) // STUB: SHH 0x
 			ASSERTMSG(FALSE, TErrorString("This is bad. TIDString attempted to add \"%s\" to the string hash table and retrieved a different value back. Table length is %d. This error is ignorable but please contact a programmer.", value, Length()));
 			return "";
 		}
-		return i.second().value;
+		return i.pNode->object.value;
 	}
 
 
