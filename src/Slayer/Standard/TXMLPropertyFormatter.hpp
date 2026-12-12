@@ -158,7 +158,7 @@ inline void TXMLPropertyFormatter::XML_ElementList(const char* name, TArray<T>& 
 
 
 template <class T>
-inline void TXMLPropertyFormatter::XML_ElementList(const char* name, T* array, int& arrayLength, int max)
+inline void TXMLPropertyFormatter::XML_ElementList(const char* name, T* array, int& arrayLength, const int max)
 {
 	int Test = 0;
 	if (!max) return;
