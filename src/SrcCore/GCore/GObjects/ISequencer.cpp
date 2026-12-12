@@ -73,7 +73,7 @@ void ISequencer_x::InitInLevel() // FUNCTION: SHH 0x104dad80
 	}
 }
 
-void ISequencer_x::Prop_Serialize() // STUB: SHH 0x104db0d0 // The property-list helper leaves the caller frame 0x40 bytes short.
+void ISequencer_x::Prop_Serialize() // FUNCTION: SHH 0x104db0d0
 {
 	Parent::Prop_Serialize();
 	GetClassScriptDef()->Prop_Show(&m_health, false);

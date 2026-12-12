@@ -760,7 +760,7 @@ ISHTextMessageBoundManager::ISHTextMessageBoundManager() // FUNCTION: SHH 0x10d5
 
 
 
-void ISHTextMessageBoundManager::Prop_Serialize() // STUB: SHH 0x10d5cb70 // Prop_AddGrpList_<TTextMessageBound> frame is 0xDC smaller than retail (TPropertySystem.h)
+void ISHTextMessageBoundManager::Prop_Serialize() // FUNCTION: SHH 0x10d5cb70
 {
 	IObject::Prop_Serialize();
 	GetClassScriptDef()->Prop_AddGrpList_("SectorData", m_dSectors, 256, 0, __FILE__, __LINE__);
