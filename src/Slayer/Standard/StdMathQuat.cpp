@@ -173,7 +173,7 @@ void TQuat::MakeMatrix(TMatrix4& mat) const // FUNCTION: SHH 0x10085e30
 
 
 
-void TQuat::MakeAxisAngle(TAxisAngle& axisAng) const // STUB: SHH 0x10087300 // The inlined axis normalization schedules the component multiplications differently.
+void TQuat::MakeAxisAngle(TAxisAngle& axisAng) const // STUB: SHH 0x10087300 // X360 Slayer_d body (axis, angle; X360 _d 144 expands the same normalize: l, sqrt, c = 1/l, x/y/z *= c); the inlined TVector::Normalize keeps the multiply operands in the other register order (/O2 residue, as MAxisAngFromQuat).
 {
 	TVector axis(x, y, z);
 	axis.Normalize();

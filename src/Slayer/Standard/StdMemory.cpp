@@ -1773,7 +1773,7 @@ void Mem_Free(void* pData) // FUNCTION: SHH 0x100fd390
 		free(pAllocation);
 }
 
-void* __Mem_Allocate(unsigned int size, unsigned int alignment, const char* pFileSource, int lineSource) // STUB: SHH 0x100ff3b0
+void* __Mem_Allocate(unsigned int size, unsigned int alignment, const char* pFileSource, int lineSource) // STUB: SHH 0x100ff3b0 // Two differences: retail adds padding + g_DefaultAlignment before size (X360 _d 862/865/869 adds size + padding first; the X360 order and ours compile alike), and retail keeps the second peak compare after the max (cmp eax, ecx on the max register) where ours folds it. X360 _d has only the if (879-880), so the PC max statement is a PC-only line; a MathMax form is not visible in this unit. X360 _d is the Xbox heap path (HeapMalloc, guard bands, breakpoint tests), no PC body to rebuild on.
 {
 	if (size == 0)
 		return 0;
