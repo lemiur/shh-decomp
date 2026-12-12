@@ -84,7 +84,7 @@ static inline bool StrEquals(const char* a, const char* b) { return StrCmp(a, b)
 
 
 
-TCine_EventPersistent::TCine_EventPersistent() : m_aEventIDMap(111) // STUB: SHH 0x10796e80 // The caller must omit THash<TCine_Event*>::THash(unsigned int) inline stack storage.
+inline TCine_EventPersistent::TCine_EventPersistent() : m_aEventIDMap(111) // STUB: SHH 0x10796e80 // Frame +16: the declined THash(111) site reserves SetDivisor's locals (StdHash.h:257); retail reserves none here, though TCharScriptProfiler's THash/TArray constructor does.
 {
 	m_nNextID = 1;
 	m_fMul = 1.0f;
@@ -332,7 +332,7 @@ void TCine_Event::OnMapUnload() // FUNCTION: SHH 0x107772d0
 
 
 
-void TCine_Event::Init() // STUB: SHH 0x10777310 // The inlined persistent-data initialization needs the retail constructor reservation.
+void TCine_Event::Init() // STUB: SHH 0x10777310 // Frame +4: the declined TPersistentData::Init site keeps part of the THash(111)/SetDivisor reservation of TCine_EventPersistent().
 {
 	TPersistentDataPrim::DebugLog("TPersistentData init", __FILE__, __LINE__);
 	if (TPersistentData<TCine_EventPersistent>::Init())
@@ -2289,7 +2289,7 @@ template void THash<TCine_Event*>::FreeNode(THash<TCine_Event*>::THashNode*);
 // FUNCTION: SHH 0x1079eb70 ?AllocNode@?$THash@PAUTCine_Event@@@@IAEPAUTHashNode@1@XZ
 template THash<TCine_Event*>::THashNode* THash<TCine_Event*>::AllocNode();
 
-// STUB: SHH 0x10796da0 ?Init@?$TPersistentData@UTCine_EventPersistent@@@@SA_NXZ // The allocation needs the retail constructor reservation and result slot.
+// STUB: SHH 0x10796da0 ?Init@?$TPersistentData@UTCine_EventPersistent@@@@SA_NXZ // Frame +16: the declined TCine_EventPersistent() trial reserves THash(111)'s SetDivisor locals.
 template bool TPersistentData<TCine_EventPersistent>::Init();
 // FUNCTION: SHH 0x10796f60 ?Deinit@?$TPersistentData@UTCine_EventPersistent@@@@SA_NXZ
 template bool TPersistentData<TCine_EventPersistent>::Deinit();
