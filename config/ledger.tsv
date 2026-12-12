@@ -278,7 +278,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10081250	src/Slayer/Standard/StdMathMatrix.cpp	?BuildInverse@TMatrix3Methods@@SA_NABUTMatrix3@@AAU2@@Z	FUNCTION	MATCH	100.00	100.00	100.00	c043bb4e08de5c88f3c86c3109aa9936fef3f6b4	9de6da5f91d26c71
 0x10081260	src/Slayer/Standard/StdMathMatrix.cpp	?SolveLinearEquation@TMatrix3Methods@@SA?AUTVector@@ABU2@ABUTMatrix3@@1@Z	FUNCTION	MATCH	100.00	100.00	100.00	c043bb4e08de5c88f3c86c3109aa9936fef3f6b4	be707b8a8d2a07b9
 0x100812c0	src/Slayer/Standard/StdMathMatrix.cpp	?Matrix3InverseAffineScale@@YAXPAUTMatrix3@@PBU1@@Z	FUNCTION	MATCH	100.00	100.00	100.00	d1ce385c48022330de6099a48cc877199bad0bf4	7d6395e8cbfd0f8e
-0x10081600	src/Slayer/Standard/StdMathMatrix.cpp	?Matrix4InverseAffineScale@@YAXPAUTMatrix4@@PBU1@@Z	STUB	DIFF	98.07	98.07	98.07	d1ce385c48022330de6099a48cc877199bad0bf4	60a5fcb9f2c0f978
+0x10081600	src/Slayer/Standard/StdMathMatrix.cpp	?Matrix4InverseAffineScale@@YAXPAUTMatrix4@@PBU1@@Z	STUB	DIFF	98.07	98.07	98.07	d1ce385c48022330de6099a48cc877199bad0bf4	1976dc37b1b974ef
 0x10081a90	src/Slayer/Standard/StdMathMatrix.cpp	?Matrix4Interpolate@@YA_NAAUTMatrix4@@ABU1@1M@Z	FUNCTION	MATCH	100.00	100.00	100.00	f3f9d8740fcf9737071810484c506bb43862ccd4	057422dee4bb874c
 0x10081e80	src/Slayer/Standard/StdMathMatrix.cpp	?Matrix4InterpolateScaled@@YA_NAAUTMatrix4@@ABU1@1M@Z	STUB	DIFF	98.74	98.74	98.74	7b07b7101ce737714c981e68b4bfd057f4b272fe	ae71b82f63afc478
 0x10082b70	src/Slayer/Standard/StdMathMatrix.cpp	?Matrix4LookAt@@YAXAAUTMatrix4@@ABUTVector@@11@Z	STUB	DIFF	11.45	11.45	11.45	e53641b74ee58879b7e20a399052380a32cc897f	4bb5f7deedbe96e2
@@ -14515,7 +14515,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x1041b7c0	src/SrcCore/GCore/GObjects/IMesh.cpp	?SetVisible@IMesh@@QAEX_N@Z	FUNCTION	MATCH	100.00	100.00	100.00	d4352ae96bc0ce84d3515395c32b94538905d23c	915cb6b87b6889c1
 0x1041b920	src/SrcCore/GCore/GObjects/IMesh.cpp	?Ghost@IMesh@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	725264cdfb75b7478e240a2ccdeb5d82449c25dc	2f7a2ff239a6d5b4
 0x1041b940	src/SrcCore/GCore/GObjects/IMesh.cpp	?UnGhost@IMesh@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	3f6244be3a637041e1ffa9905c31bbac5ba5eb15	2d057b778506c8b3
-0x1041b9c0	src/SrcCore/GCore/GObjects/IMesh.cpp	?GetDebugWatchInfo@IMesh@@UAE_NAAU?$TArray@UTWatchText@@@@IAAUTVector@@@Z	STUB	DIFF	96.99	96.99	96.99	4b8e62d1d423f0a0f594d46e02a010058ebb4816	15548265b126c014
+0x1041b9c0	src/SrcCore/GCore/GObjects/IMesh.cpp	?GetDebugWatchInfo@IMesh@@UAE_NAAU?$TArray@UTWatchText@@@@IAAUTVector@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	48e6a887c8e1ceb8d698808a3e965941383f909b	63c8996adc9c4acb
 0x1041c4d0	src/SrcCore/GCore/GObjects/IMesh.cpp	?SetupMeshes@IMesh@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	82c76acd3ef08f623ae9fcc373d68d68bd416cd3	a0acb14e43edd523
 0x1041c820	src/SrcCore/GCore/GObjects/IMesh.cpp	?DeleteMeshes@IMesh@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	a4df55eaf8145f7d
 0x1041c890	src/SrcCore/GCore/GObjects/IMesh.cpp	?UpdateMeshes@IMesh@@UAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	90059a16f85b444d7a480f8286e64494815e2f22	a50a86547da09605
@@ -18489,7 +18489,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10523800	src/SrcCore/GCore/GObjects/ICharacter.cpp	?DeathBegin@ICharacter@@QAEXM@Z	FUNCTION	MATCH	100.00	100.00	100.00	fdbff25c773ed44f9158394dec7798110ed54b1c	b4b1caa145a1a7fe
 0x10523840	src/SrcCore/GCore/GObjects/ICharacter.cpp	?InstantKill@ICharacter@@UAEXPAUIObject@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	c72d511eb3af76eaeec0b1408ebe10a9bc2e532b	1bbeaca4d761555a
 0x10523ab0	src/SrcCore/GCore/GObjects/ICharacter.cpp	?Teleport@ICharacter@@UAEXABUTMatrix4@@_N11111@Z	FUNCTION	MATCH	100.00	100.00	100.00	5ade39abe0a4d9672e42c1bda386a9fe952043bb	70dabfd5631d0013
-0x10524050	src/SrcCore/GCore/GObjects/ICharacter.cpp	?Teleport_TargetRelative@ICharacter@@QAEXIMMMH@Z	STUB	DIFF	23.82	23.82	23.82	675472fe46a02182ea41564f7bde51402aea3e0b	ed73ae3e028fd610
+0x10524050	src/SrcCore/GCore/GObjects/ICharacter.cpp	?Teleport_TargetRelative@ICharacter@@QAEXIMMMH@Z	STUB	DIFF	23.82	23.82	23.82	675472fe46a02182ea41564f7bde51402aea3e0b	30b413e7efc55f2b
 0x105251d0	src/SrcCore/GCore/GObjects/ICharacter.cpp	?CheckTeleportOK@@YA_NPAUICharacter@@0ABUTVector@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	675472fe46a02182ea41564f7bde51402aea3e0b	1d541427fd50bf6c
 0x10525a60	src/SrcCore/GCore/GObjects/ICharacter.cpp	?Teleport_ToTargetPoint@ICharacter@@QAEXM@Z	FUNCTION	MATCH	100.00	100.00	100.00	f051ff4b79d072d67475365278c58855a3a6d8f5	35a5c4161c1875e5
 0x10525d80	src/SrcCore/GCore/GObjects/ICharacter.cpp	?GetSequenceByDescription@ICharacter@@QAE_NAAUTString@@ABU2@@Z	FUNCTION	MATCH	100.00	100.00	100.00	c72d511eb3af76eaeec0b1408ebe10a9bc2e532b	e113729bfa403298
@@ -23585,7 +23585,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10680580	src/SrcCore/GCore/AIActionStalkEnemy.cpp	?ValidateAction@TAIActionStalkEnemy@@UAE_NPAUTAI@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	3f6244be3a637041e1ffa9905c31bbac5ba5eb15	a448fe764e7decbc
 0x10680600	src/SrcCore/GCore/AIActionStalkEnemy.cpp	?IsActionComplete@TAIActionStalkEnemy@@UAE_NPAUTAI@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	895cc9db70f53e1e24072832ce853c8b1da47776	bd43e8ad20c12811
 0x10680640	src/SrcCore/GCore/AIActionStalkEnemy.cpp	?DeactivateAction@TAIActionStalkEnemy@@UAEXPAUTAI@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	fee6cad1c865fa1f4a302a5a50ec566042df3750	d3b68577e879592d
-0x10680680	src/SrcCore/GCore/AIActionStalkEnemy.cpp	?DebugText@TAIActionStalkEnemy@@UBEXAAU?$TArray@UTString@@@@PAUTAI@@@Z	STUB	DIFF	33.24	33.24	100.00	82c76acd3ef08f623ae9fcc373d68d68bd416cd3	11169663d1254565
+0x10680680	src/SrcCore/GCore/AIActionStalkEnemy.cpp	?DebugText@TAIActionStalkEnemy@@UBEXAAU?$TArray@UTString@@@@PAUTAI@@@Z	STUB	DIFF	33.24	33.24	100.00	82c76acd3ef08f623ae9fcc373d68d68bd416cd3	ee64e3f0bafad7c5
 0x10680ab0	src/SrcCore/GCore/AIActionStalkEnemy.cpp	?TargetInMeleeRange@TAIActionStalkEnemy@@QAE_NPAUTAI@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	3f6244be3a637041e1ffa9905c31bbac5ba5eb15	feb502dea37ce297
 0x10680d50	src/SrcCore/GCore/AIActionStalkEnemy.cpp	??_GTAIActionStalkEnemy@@UAEPAXI@Z	FUNCTION	MATCH	100.00	100.00	100.00	895cc9db70f53e1e24072832ce853c8b1da47776	706ffca77fd88bec
 0x10680d90	src/SrcCore/GCore/AIActionTargetBase.cpp	??0TAIActionTargetBase@@QAE@XZ	FUNCTION	MATCH	100.00	100.00	100.00	895cc9db70f53e1e24072832ce853c8b1da47776	26c2702dd2baaee6
@@ -70354,7 +70354,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10f4fee0	src/Slayer/Engine/eShellManager/console/console.cpp	?SetActive@TConsole@@UAEX_N0@Z	FUNCTION	MATCH	100.00	100.00	100.00	d4faa83bb4e2ed42bccb968308ab1f3fc53fedfb	8c45ea8a541ecfaa
 0x10f4ff30	src/Slayer/Engine/eShellManager/console/console.cpp	?SetExtent@TConsole@@UAEXHH@Z	FUNCTION	MATCH	100.00	100.00	100.00	d4faa83bb4e2ed42bccb968308ab1f3fc53fedfb	8e77fd4610329dc2
 0x10f50020	src/Slayer/Engine/eShellManager/console/console.cpp	?GetMeasures@TConsole@@AAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	3b8da91f9ef89a5d6823536458fc8835c987b5e9	393dc3a3d0878ce8
-0x10f50130	src/Slayer/Engine/eShellManager/console/console.cpp	?SetPreferences@TConsole@@AAEXABU?$TArray@UTString@@@@@Z	STUB	DIFF	95.28	95.28	95.28	c72d511eb3af76eaeec0b1408ebe10a9bc2e532b	76159ce339e20c68
+0x10f50130	src/Slayer/Engine/eShellManager/console/console.cpp	?SetPreferences@TConsole@@AAEXABU?$TArray@UTString@@@@@Z	STUB	DIFF	95.28	95.28	95.28	c72d511eb3af76eaeec0b1408ebe10a9bc2e532b	adefedb051a006cf
 0x10f50360	src/Slayer/Engine/eShellManager/console/console.cpp	?LoadPreferences@TConsole@@AAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	c72d511eb3af76eaeec0b1408ebe10a9bc2e532b	c38d1a48b05309f9
 0x10f50510	src/Slayer/Engine/eShellManager/console/console.cpp	?SaveWindowSettings@TConsole@@EAEXPAU_iobuf@@PAUTConsoleWindow@@@Z	FUNCTION	MATCH	100.00	100.00	100.00	88bc2895849ccca5b71a75a6ef3214abe845c8e9	7451ba822d14a3d2
 0x10f505e0	src/Slayer/Engine/eShellManager/console/console.cpp	?DoCopy@TConsole@@AAEXXZ	FUNCTION	MATCH	100.00	100.00	100.00	7f03825b9bfac50f363d25ecb12fcd0e7f28a4b7	bdbab9cf0d63bf27
