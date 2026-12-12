@@ -11,11 +11,11 @@
 #include "../Scene/RndCamera.hpp"
 #include "../system/RndDisplayManager.h"
 
-
-
-
-
-
+// X360 RndVisualHint_Texture.h:29-31. This is the sole caller of the inline accessor.
+inline TRndColor& TRndVisualHintP_Texture::GetTextureReadMask()
+{
+	return m_textureReadMask;
+}
 
 
 
@@ -501,7 +501,7 @@ inline void TRndMaterial_LerpMaskSkin::ProcessVisualHints(TRndRenderable* pRende
 	TRndDriver::SetPixelShaderConstant(124, &shadowAttenuationParams[0].x, 0, 5, 1);
 }
 
-inline void TRndMaterial_LerpMaskSkin::ProcessVisualHintsShadowPass(TRndRenderable* pRenderable) // STUB: SHH 0x110b0030 // Frame 0x68 vs 0x64. Suppressing either stage helper removes 8 bytes, both 16. Internal index != 0 gives 0x64 but shifts earlier slots (98.2%). Trace the second driver index inside the hint SetTexture (+32 prior IL exact).
+inline void TRndMaterial_LerpMaskSkin::ProcessVisualHintsShadowPass(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110b0030 // MATCH-PENDING: R17, X360 tests autoplay but does not establish the explicit != false in CalculateCurrentFrame.
 {
 	if (m_pTextures)
 	{
@@ -519,7 +519,7 @@ inline void TRndMaterial_LerpMaskSkin::ProcessVisualHintsShadowPass(TRndRenderab
 			TRndVisualHintP_Texture* pTextureHint = static_cast<TRndVisualHintP_Texture*>(pHint);
 			if (!pTextureHint->m_bSetVertexSampler)
 				TRndDriver::SetTexture(pTextureHint->m_samplerIndex, pTextureHint->m_pTexture.GetPtr());
-			TRndDriver::SetPixelShaderConstant(110, &pTextureHint->m_textureReadMask.r, 0, 1, 1);
+			TRndDriver::SetPixelShaderConstant(110, &pTextureHint->GetTextureReadMask().r, 0, 1, 1);
 			m_textureReadMaskWasHinted = true;
 			break;
 		}
