@@ -634,9 +634,14 @@ void TArchiveReadFile::EndEIFFMode() // FUNCTION: SHH 0x100a8ce0
 {
 	ChunkEnd("EIFF");
 }
-void TArchiveReadFile::ChunkBegin(const char* pachId, unsigned int engineVersion, unsigned char uiPlatform, bool bWillContainChunks) // STUB: SHH 0x100ac820 // Chunk-header validation still differs in assertion expressions and temporary lifetimes.
+void TArchiveReadFile::ChunkBegin(const char* pachId, unsigned int engineVersion, unsigned char uiPlatform, bool bWillContainChunks) // FUNCTION: SHH 0x100ac820
 {
 	ASSERTMSG(m_iffMode, TString("Er, don't call ChunkBegin until you've classified as an IFF file! (%s)", GetName()));
+
+	if (engineVersion == static_cast<unsigned int>(-1))
+		engineVersion = 0;
+
+
 
 	TEIFFChunkHeader chunkHeader;
 	Serialize(&chunkHeader, sizeof(chunkHeader));
@@ -646,26 +651,21 @@ void TArchiveReadFile::ChunkBegin(const char* pachId, unsigned int engineVersion
 		SwapEndian4(&chunkHeader.sizeOfData);
 	}
 	chunkHeader.achId[4] = 0;
-
-
-
-
-
 	ASSERTMSG(!StrICmp(pachId, chunkHeader.achId), TString("While reading file \"%s\": Expecting chunk with id = \"%s\", but found the following string instead: \"%s\"", GetName(), pachId, chunkHeader.achId));
 	ASSERTMSG(chunkHeader.engineVersionNumber >= engineVersion, TString("File %s has version 0x%08X, which is older than minimum version 0x%08X", GetName(), chunkHeader.engineVersionNumber, engineVersion));
 	ASSERTMSG(chunkHeader.engineVersionNumber <= Version_GetTech(), TString("File %s has version 0x%08X, which is newer than the application version 0x%08X.  Please upgrade your _bin if possible.", GetName(), chunkHeader.engineVersionNumber, Version_GetTech()));
 
+
 	TTrivialMemoryPool::PushMemoryPool(0);
+
+
 	m_ChunkHeadersStack.Add(chunkHeader);
 	m_ChunkHeadersPositionStack.Add(Pos());
+
 	version = chunkHeader.engineVersionNumber;
+
 	TTrivialMemoryPool::PopMemoryPool();
 }
-
-
-
-
-
 
 
 void TArchiveReadFile::ChunkEnd(const char* pachId) // FUNCTION: SHH 0x100ab810
