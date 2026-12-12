@@ -143,145 +143,147 @@ bool TWeaponComponentMelee::EndAction(const int actionToFinish) // FUNCTION: SHH
 
 
 
-void TWeaponComponentMelee::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // STUB: SHH 0x10460b50 TFXEvent m_point copy: retail calls TVector::Set (budget-starved nested inline), ours expands it; rest equal // X360 _d also calls Set for the first TFXEvent member copy and expands the second; a Set-call body form of the ctor changes nothing
+void TWeaponComponentMelee::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // FUNCTION: SHH 0x10460b50
 {
 	if (m_bOnMoreTick || (GetInUse() && GetOwner()->m_currentState == WEAPONSTATE_USE))
 	{
 
 		if (params.m_pTouched)
 		{
-			if (ICharacter* pTouchedCharacter = rtti_cast<ICharacter>(params.m_pTouched))
+			if (ICharacter* pCharacter = rtti_cast<ICharacter>(params.m_pTouched))
 				output.m_ignoreCollision = true;
 			else if (ICharacterCapsules* pCapsules = rtti_cast<ICharacterCapsules>(params.m_pTouched))
 			{
 
 				if (pCapsules->m_pOwner->GetID() == GetOwner()->GetOwnerID())
 				{
-
-
 					output.m_ignoreCollision = true;
 				}
 				else
 				{
 					if (Ignores(pCapsules))
 						return;
-					TRegisterCapsule* pRegisterCapsule = pCapsules->GetRegisterCapsule(params.m_otherRep);
-					if (!pRegisterCapsule)
+
+					TRegisterCapsule* pCollideCapsule = pCapsules->GetRegisterCapsule(params.m_otherRep);
+					if (!pCollideCapsule)
 						return;
 
 
 
+
+
+
+
+
+
+
+
+
 					ICharacter* pCharacter = pCapsules->m_pOwner;
-
-
-
-
-
-
-
-
 					ASSERTMSG(pCharacter, "Null character.");
 
+					const TCapsuleDef& def = pCapsules->DefensiveCapsule(pCollideCapsule->index);
 
-
-
-
-
-
-
-
-
-
-
-					const TCapsuleDef& capsuleDef = pCapsules->DefensiveCapsule(pRegisterCapsule->index);
-
-
-
-
-					if (pRegisterCapsule->valid)
+					if (pCollideCapsule->valid)
 					{
 
-						pCharacter->DLG.m_lastItemHitBy = GetOwner()->GetID();
-						if (!GetOwner()->GetAttackSequence())
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+						pCharacter->DLG.m_lastItemHitBy = GetOwner()->GetID();
+
+
+
+
+						if (!GetOwner()->GetAttackSequence())
 							return;
 
-						ICharacter* pAttacker = GetOwner()->CharacterOwner();
-
+						ICharacter* pOwner = GetOwner()->CharacterOwner();
 						TAttackCollision data;
 
 						data.m_pAttacker = GetOwner();
 
-						data.m_pAttackerCharacter = pAttacker;
+						data.m_pAttackerCharacter = pOwner;
 
 						data.m_pDefender = pCharacter;
-
-
 
 						data.m_pAttackSequence = GetOwner()->GetAttackSequence();
 
 						data.m_attackerLabel = GetOwner()->GetAttackLabel();
 
-
 						data.m_pSpecialReactionTable = GetOwner()->UseReactionTable();
 
-
-
 						data.m_pUseWeaponTable = NULL;
+
 						data.m_attackerWorldPoint = GetOwner()->Mtx_GetPosition();
+
 						data.m_attackerWorldVelocity = params.m_incomingVelocity;
+
+
 						if (data.m_pAttackerCharacter)
 						{
 
-
-
-
 							TVector input = data.m_attackerWorldVelocity;
 							TVector attackLineZ = pCharacter->Mtx_GetPosition() - data.m_pAttackerCharacter->Mtx_GetPosition();
-
 							attackLineZ.y = 0.0f;
 							attackLineZ.Normalize();
-
-
 							data.m_pAttackerCharacter->pScriptData->pState->GetForcedVelocityDir(data.m_attackerWorldVelocity, attackLineZ, input);
 						}
 
-						data.m_boneData.Set(NULL, pRegisterCapsule);
+						data.m_boneData.Set(NULL, pCollideCapsule);
 
 						GetOwner()->ModifyAttackData(data);
-
-
 						pCharacter->Reaction_Call(NULL, data, NULL);
-
-
 
 						if (GetOwner()->GetAttackSequence() && data.m_pAttackerCharacter->pScriptData->pState->IsCategory(GetOwner()->GetAttackSequence(), _sqcat_onehit))
 							GetOwner()->ClearAttackData();
 
+
 						m_HitObjectIDs.Add(pCharacter->GetID());
 
-						if (GetOwner()->GetEventProcessor() && GetOwner()->AllowFXImpact())
-							GetOwner()->GetEventProcessor()->ProcEvent(TFXEvent(PEM_IMPACT, 2, params.m_normal, params.m_contactPoint));
 
-						if (!pAttacker || pAttacker->GetAI()->Targets(pCharacter, false))
+						if (GetOwner()->GetEventProcessor() && GetOwner()->AllowFXImpact())
 						{
+							GetOwner()->GetEventProcessor()->ProcEvent(TFXEvent(PEM_IMPACT, 2, params.m_normal, params.m_contactPoint));
+						}
+
+						if (!pOwner || pOwner->GetAI()->Targets(pCharacter, false))
+						{
+
 							TGDamage damage;
 							damage.vImpactVelocity = params.m_incomingVelocity;
 							ASSERTMSG((damage.vImpactVelocity).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", (damage.vImpactVelocity).x, (damage.vImpactVelocity).y, (damage.vImpactVelocity).z, __LINE__, __FILE__));
+
 							damage.damage = m_WpnAtkHitSelfDamage;
 							damage.pObject = GetOwner();
 							damage.pObjectAttacker = GetOwner();
-							damage.vImpactVelocity.x *= -1.0;
-							damage.vImpactVelocity.y *= -1.0;
-							damage.vImpactVelocity.z *= -1.0;
+							damage.vImpactVelocity *= -1.0f;
 							if (damage.damage > 0.0)
+							{
 								TGO::Object_Damage(GetOwner(), damage);
+							}
 						}
 					}
 				}
 			}
 			else if (params.m_pTouched)
 			{
+
 				if (Ignores(params.m_pTouched))
 				{
 					output.m_ignoreCollision = true;
@@ -290,38 +292,35 @@ void TWeaponComponentMelee::Event_Bump(const TEventParams_Bump& params, TEventOu
 
 				if (IMesh* pMesh = rtti_cast<IMesh>(params.m_pTouched))
 				{
+
 					GetOwner()->Parent_Bump(params, output);
 
-					ICharacter* pOwnerCharacter = GetOwner()->CharacterOwner();
-					if (!pOwnerCharacter)
+
+					ICharacter* pAtkChar = GetOwner()->CharacterOwner();
+
+					if (!pAtkChar)
 					{
+
 						output.m_ignoreCollision = true;
 						return;
 					}
 
+
 					TAttackInfo attackInfo;
+
 					TAttackTable* pAttackTable = NULL;
-					const scripting::TSequence* pAttackSequence = GetOwner()->GetAttackSequence();
-					const scripting::TScriptCharacter* pOwnerScript = pOwnerCharacter->m_script;
-					int attackIndex = pAttackSequence ? pOwnerCharacter->pState->pInterpreter->GetSequenceData(pAttackSequence->GetSeqIndex())->attackTableEntry : -1;
-					int tableIndex = pAttackSequence ? pOwnerCharacter->pState->pInterpreter->GetSequenceData(pAttackSequence->GetSeqIndex())->tableIndex : 0;
+
+					const scripting::TSequence* atkSeq = GetOwner()->GetAttackSequence();
+
+
+					const scripting::TScriptCharacter* pScrAttacker = pAtkChar->m_script;
+
+					int attackIndex = atkSeq ? pAtkChar->pState->pInterpreter->GetSequenceData(atkSeq->GetSeqIndex())->attackTableEntry : -1;
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+					int mode = atkSeq ? pAtkChar->pState->pInterpreter->GetSequenceData(atkSeq->GetSeqIndex())->tableIndex : 0;
 
 
 
@@ -330,49 +329,50 @@ void TWeaponComponentMelee::Event_Bump(const TEventParams_Bump& params, TEventOu
 					TString AttackLabel = GetOwner()->GetAttackLabel();
 					if (!AttackLabel.IsEmpty())
 					{
-						for (int i = pOwnerScript->m_attackTable.Length() - 1; i >= 0; --i)
+						for (int i = pScrAttacker->m_attackTable.Length() - 1; i >= 0; --i)
 						{
-							attackIndex = pOwnerScript->m_attackTable[i]->GetIndexOf(TIDStringLiteral(AttackLabel.GetBufPtr()));
+							attackIndex = pScrAttacker->m_attackTable[i]->GetIndexOf(TIDStringLiteral(AttackLabel.GetBufPtr()));
 							if (attackIndex != -1)
+							{
 								break;
+							}
 						}
 					}
 
 
+
 					if (attackIndex != -1)
 					{
-						pAttackTable = pOwnerScript->m_attackTable.At(tableIndex);
+						pAttackTable = pScrAttacker->m_attackTable.At(mode);
+
 						pAttackTable->Get(attackInfo, attackIndex);
 					}
-
 
 
 					m_HitObjectIDs.Add(params.m_pTouched->GetID());
 
 
-
 					TGDamage damage;
 					damage.vImpactVelocity = params.m_incomingVelocity;
-
 					ASSERTMSG((damage.vImpactVelocity).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", (damage.vImpactVelocity).x, (damage.vImpactVelocity).y, (damage.vImpactVelocity).z, __LINE__, __FILE__));
+
 					damage.damage = attackInfo.damage;
 					damage.pObject = params.m_pTouched;
 					damage.pObjectAttacker = GetOwner();
-					damage.vImpactVelocity.x *= -1.0;
-					damage.vImpactVelocity.y *= -1.0;
-					damage.vImpactVelocity.z *= -1.0;
+					damage.vImpactVelocity *= -1.0f;
 					if (damage.damage > 0.0)
+					{
 						TGO::Object_Damage(params.m_pTouched, damage);
+					}
 
 					damage.damage = m_WpnAtkHitSelfDamage;
 					damage.pObject = GetOwner();
 					damage.pObjectAttacker = GetOwner();
-					damage.vImpactVelocity.x *= -1.0;
-					damage.vImpactVelocity.y *= -1.0;
-					damage.vImpactVelocity.z *= -1.0;
+					damage.vImpactVelocity *= -1.0f;
 					if (damage.damage > 0.0)
+					{
 						TGO::Object_Damage(GetOwner(), damage);
-
+					}
 					output.m_ignoreCollision = true;
 				}
 			}
