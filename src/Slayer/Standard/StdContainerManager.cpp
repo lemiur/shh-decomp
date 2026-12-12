@@ -132,7 +132,7 @@ void TStdContainerManager::OnHeapSwitch() // FUNCTION: SHH 0x100a5ca0
 
 }
 
-void TStdContainerManager::OnHeapReset() // STUB: SHH 0x100a5ea0 // every instruction equal except the first loop's end(): retail declines its iterator(THashInternal*) constructor, ours expands it (frame 0xe0 vs 0xec); caller-side != NULL / != false / != 0 and header forms do not move it
+void TStdContainerManager::OnHeapReset() // FUNCTION: SHH 0x100a5ea0
 {
 
 	m_bListDirty = false;

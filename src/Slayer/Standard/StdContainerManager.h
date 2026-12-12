@@ -234,7 +234,7 @@ template <class T>
 inline THashInternal<T>::iterator::iterator(THashInternal<T>* _pHash)
 	: pHash(_pHash), pNode(0), nIndex(-1)
 {
-	operator++(0);
+	(*this)++;
 }
 
 template <class T>

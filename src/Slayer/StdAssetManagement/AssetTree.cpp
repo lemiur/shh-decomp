@@ -905,7 +905,7 @@ bool PackageSystem::AreFilesDifferent(TDuplicateTracker* pEntry) // FUNCTION: SH
 
 
 
-bool TAssetTree::FindDuplicates(TScanContext& context, int typeIndex, TArray<TPathFilePair>& allFilesOfType) const // STUB: SHH 0x10bd2610 // The generated frame still reserves two more stack words than retail.
+bool TAssetTree::FindDuplicates(TScanContext& context, int typeIndex, TArray<TPathFilePair>& allFilesOfType) const // FUNCTION: SHH 0x10bd2610
 {
 	THashString<TDuplicateTracker*, 317> hFile;
 	for (int i = 0; i < allFilesOfType.Length(); ++i)
