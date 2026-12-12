@@ -893,7 +893,7 @@ bool TAttackTable::Get(TAttackInfo& dst, int idxMove)
 		dst.damageAttacker = 0;
 		dst.timingLengthMod = 0;
 		dst.timingLengthMod2 = 0;
-		MemSet(&dst.momentumData, 0, sizeof(dst.momentumData));
+		dst.momentumData.Clear();
 		dst.flags = 0;
 		dst.fx = TIDString();
 		dst.woundDamageType = TIDString();
@@ -1317,7 +1317,7 @@ void TTableFieldMultiString::Process(TAttackEntry& entry, TArray<char const *>& 
 
 TString TAttackTable::GetTableName() // FUNCTION: SHH 0x106f4ea0
 { return pLockInfo->lockName; }
-TAttackTable* TAttackTable::LoadTable(const TString& fullPath) // STUB: SHH 0x106f4ee0 // SafeCheck expands with 3 code-free lines (1333-35). Explicit entry members and rank initializers leave +4 between StrNCmp (-0x944) and Length (-0x95c vs -0x958). Isolate homing.Clear inside aiTrans.
+TAttackTable* TAttackTable::LoadTable(const TString& fullPath) // FUNCTION: SHH 0x106f4ee0
 {
 	TCSVTable csv;
 	TCSVStringTable stringTable;
@@ -1340,7 +1340,7 @@ TAttackTable* TAttackTable::LoadTable(const TString& fullPath) // STUB: SHH 0x10
 		TTableField* pDst;
 
 // Offset of a TAttackEntry member, measured on the local entry.
-#define ENTRY_OFFSET(field) ((char*)&entry.field - (char*)&entry)
+#define ENTRY_OFFSET(field) (int)((char*)&entry.field - (char*)&entry)
 		dColumn.Add(pDst = new TTableField("Attack"));
 		pDst->dData.Add(new TItemString(ENTRY_OFFSET(sAttack), false));
 
@@ -1587,7 +1587,7 @@ void TAttackInfo::Clear() // FUNCTION: SHH 0x106f97c0
 	rankFlags = 0;
 	damage = 0;
 	damageTicks = 0;
-	MemSet(&momentumData, 0, sizeof(momentumData));
+	momentumData.Clear();
 	timingLengthMod = 0;
 	timingLengthMod2 = 0;
 	flags = 0;
