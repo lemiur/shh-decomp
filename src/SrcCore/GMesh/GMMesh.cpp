@@ -494,7 +494,7 @@ bool TGMMesh::Unload() // FUNCTION: SHH 0x10c07c90
 	return true;
 }
 
-void TGMMesh::Update_Base(const TMatrix4& modelToWorld, float elapsed, float scale, const TVector& vRndBoundOffset) // STUB: SHH 0x10c07f90 // Forcing GetBoneMatrices inline gives 827/827 but loses 0x10befa00. One At drops an attachment spill (810/827). Check the InsertScale trial before SetWorldTransform.
+void TGMMesh::Update_Base(const TMatrix4& modelToWorld, float elapsed, float scale, const TVector& vRndBoundOffset) // FUNCTION: SHH 0x10c07f90
 {
 	if (!m_pModel.IsResourceValid())
 		return;
@@ -533,9 +533,9 @@ void TGMMesh::Update_Base(const TMatrix4& modelToWorld, float elapsed, float sca
 	}
 
 	if (m_StopCulling)
-		m_pModel->RemoveStateFlag(0x80, 0);
+		m_pModel->DisableFrustumCulling();
 	else
-		m_pModel->AddStateFlag(0x80, 0);
+		m_pModel->EnableFrustumCulling();
 }
 
 void TGMMesh::ComputeAccumulatedMatrixDelta(TQuat& dstRot, TVector& dstTrans, const TMatrix4& charMtx, float dt) // FUNCTION: SHH 0x10c082d0

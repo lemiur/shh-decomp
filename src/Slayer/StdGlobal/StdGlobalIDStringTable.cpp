@@ -433,7 +433,7 @@ inline void TStringTable_Implementation::TNameTable::Append(TTextReader& r) // F
 
 
 
-inline const char* TStringTable_Implementation::TNameTable::operator[](const TIDString& key) const // STUB: SHH 0x10ef5120 // Frame 0x90/0x74. Explicit TEntry casts and At(0) are neutral. Implicit key conversion gives 0x8c. Check the 28-byte _Lower_bound trial after _CHECKED_BASE and _Dist_type.
+inline const char* TStringTable_Implementation::TNameTable::operator[](const TIDString& key) const // STUB: SHH 0x10ef5120 // Frame 0x90/0x74. Begin()+Length() for the search end or At(i->idx) gives 0x8c. Compare the _Lower_bound trial with TUnicodeMap::Lookup.
 {
 	const TEntry* i = std::lower_bound(m_Index.Begin(), m_Index.End(), TEntry(key));
 	if (m_Index.End() == i)

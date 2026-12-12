@@ -29,7 +29,7 @@ static int L_CompareString(const TString* p1, const TString* p2) // FUNCTION: SH
 
 
 
-bool TResourcePack::Create(const TString& outputFile, TArray<TString>& dInputFile) // STUB: SHH 0x10c9f690 // Staging Sort's count and reordering header, pBuffer and entry declarations retain 992/988. Check error-string ownership at +166 and PC ASSERTs 65/86.
+bool TResourcePack::Create(const TString& outputFile, TArray<TString>& dInputFile) // STUB: SHH 0x10c9f690 // Only +0x1b9/+0x35b differ (68/91 vs 65/86). PC and X360 r agree on 65/86. Restore those assert lines when allowed.
 {
 	TIndexHeader header;
 	const int BOUNDARY_ALIGNMENT = 2048;
@@ -44,7 +44,7 @@ bool TResourcePack::Create(const TString& outputFile, TArray<TString>& dInputFil
 
 	for (int i = 0; i < dInputFile.Length(); ++i)
 		dInputFile[i].ToLower();
-	dInputFile.Sort(0, dInputFile.Length(), L_CompareString);
+	dInputFile.Sort(L_CompareString);
 
 	header.entryCount = dInputFile.Length();
 	fwrite(&header, sizeof(header), 1, pFile);
@@ -83,21 +83,21 @@ bool TResourcePack::Create(const TString& outputFile, TArray<TString>& dInputFil
 	{
 		int size;
 		void* pData;
-		if (StdFile::ReadAll(*dInputFile[i], pData, size, 0))
-		{
-			int debugPos = ftell(pFile);
+		if (!StdFile::ReadAll(*dInputFile[i], pData, size, 0))
+			Abort(TErrorString("Unable to open file '%s'", *dInputFile[i]));
+
+		// R36: Retail continues here if Abort returns.
+		int debugPos = ftell(pFile);
+		ASSERT((debugPos & (BOUNDARY_ALIGNMENT - 1)) == 0);
+		fwrite(pData, size, 1, pFile);
+		fwrite(padBuffer, ((size + BOUNDARY_ALIGNMENT - 1) & ~(BOUNDARY_ALIGNMENT - 1)) - size, 1, pFile);
+		::operator delete(pData);
 
 
-			ASSERT((debugPos & (BOUNDARY_ALIGNMENT - 1)) == 0);
-			fwrite(pData, size, 1, pFile);
-			fwrite(padBuffer, ((size + BOUNDARY_ALIGNMENT - 1) & ~(BOUNDARY_ALIGNMENT - 1)) - size, 1, pFile);
-			::operator delete(pData);
-		}
-		else
-			IStandard->base.pError(TErrorString("Unable to open file '%s'", *dInputFile[i]).GetBuffer());
+
 	}
 	fclose(pFile);
-	delete[] pBuffer;
+	// R36: Retail does not release pBuffer.
 	return true;
 }
 

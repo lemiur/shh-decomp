@@ -358,7 +358,7 @@ void ICharacter::Render_Debug(const TDebugDrawOptions& options) // FUNCTION: SHH
 
 
 
-			m.SetTranslation(m_headtrackmgr.HeadPosition());
+			m.rl.Set(m_headtrackmgr.HeadPosition());
 			TRnd3DPrim::Sphere(m, 3.0f, TRGBA(0.5f, 0.0f, 0.0f, 1.0f), 10, 10, false, false, -1);
 			TRnd3DPrim::CoordinateSystem(m, TVector(0.0f, 0.0f, 0.0f), TVector(40.0f, 40.0f, 40.0f), 1.0f, false, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), TRGBA(1.0f, 0.0f, 1.0f, 0.0f), TRGBA(1.0f, 0.0f, 0.0f, 1.0f), -1);
 		}
@@ -809,7 +809,7 @@ void ICharacter::Mtx_SnapInterpolation() // FUNCTION: SHH 0x1057c550
 
 
 
-void ICharacter::MarkUnloadedStreamingModel() // STUB: SHH 0x1057c5a0 // X360 818 spills the reference before copying all 16 bytes. Parentheses and explicit assignment give 771/775, rl.Set 801. Coordinate SetTranslation with xyz callers 103295d0, 1034bd00, 10383ea0, 10577240, 10d298c0.
+void ICharacter::MarkUnloadedStreamingModel() // STUB: SHH 0x1057c5a0 // X360 _d 818 copies 16 bytes via SetTranslation (rl = v). Move remaining xyz calls 103295d0, 1034bd00, 10383ea0, 10d298c0 to rl.Set first (_d 246/138/146, _r TKeyframe).
 {
 	TMatrix4 CylMat;
 	// Original quirk (R36): CharTop and CharBottom are computed and never used.
