@@ -84,17 +84,17 @@ static inline bool StrEquals(const char* a, const char* b) { return StrCmp(a, b)
 
 
 
-inline TCine_EventPersistent::TCine_EventPersistent() : m_aEventIDMap(111) // STUB: SHH 0x10796e80 // 0x1c vs 0xc. Push leaves SetDivisor's 16 bytes, explicit TErrorString breaks 1079e660. Check for inlined factory traversal after THash(111), preserving 10593040 and 10777310.
+inline TCine_EventPersistent::TCine_EventPersistent() : m_aEventIDMap(111) // FUNCTION: SHH 0x10796e80
 {
 	m_nNextID = 1;
 	m_fMul = 1.0f;
 
-	for (TFactoryDef<TCine_Event>* pFactory = static_cast<TFactoryDef<TCine_Event>*>(TCine_Event::GetFactoryBase()->m_pRoot); pFactory != 0; pFactory = pFactory->m_pNext)
+	for (TFactoryDef<TCine_Event>* pFactory = TFactoryDef<TCine_Event>::GetRoot(); pFactory != 0; pFactory = pFactory->GetNextFactoryDef())
 	{
-		TCine_Event* pEvent = pFactory->CreateFactoryItem();
-		m_aDefaultCineEventArray.Add(pEvent);
+		m_aDefaultCineEventArray.Push(pFactory->CreateFactoryItem());
 	}
 }
+
 
 
 inline TCine_EventPersistent::~TCine_EventPersistent() // FUNCTION: SHH 0x10796ff0
@@ -2289,7 +2289,7 @@ template void THash<TCine_Event*>::FreeNode(THash<TCine_Event*>::THashNode*);
 // FUNCTION: SHH 0x1079eb70 ?AllocNode@?$THash@PAUTCine_Event@@@@IAEPAUTHashNode@1@XZ
 template THash<TCine_Event*>::THashNode* THash<TCine_Event*>::AllocNode();
 
-// STUB: SHH 0x10796da0 ?Init@?$TPersistentData@UTCine_EventPersistent@@@@SA_NXZ // 0x24 vs 0x14. Returning GetCount() == 1 removes the nested 16 bytes but loses 118 claims here. Look for a later inline site inside the PC event ctor instead.
+// FUNCTION: SHH 0x10796da0 ?Init@?$TPersistentData@UTCine_EventPersistent@@@@SA_NXZ
 template bool TPersistentData<TCine_EventPersistent>::Init();
 // FUNCTION: SHH 0x10796f60 ?Deinit@?$TPersistentData@UTCine_EventPersistent@@@@SA_NXZ
 template bool TPersistentData<TCine_EventPersistent>::Deinit();

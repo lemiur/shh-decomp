@@ -17,7 +17,7 @@ struct TWeatherFXTextures : public TXMLSpecialFX /* +0x0 */ {
 
 	virtual ~TWeatherFXTextures() // FUNCTION: SHH 0x10368ca0
 	{
-		ToAllTextures(Unlock);
+		UnlockResources();
 	}
 	template <class T> void CommonSerialize(T& f);
 	void FormatFilenameForPlatform(TString& name) { name.Path_StripExt(); }
@@ -35,8 +35,8 @@ struct TWeatherFXTextures : public TXMLSpecialFX /* +0x0 */ {
 	{
 		if (res.IsPtrValid())
 		{
-			TResourceManager* pRM = IStandard->base.pIF->pRes;
-			pRM->Unlock(res);
+			IStandard->base.pIF->pRes->Unlock(res);
+
 			res = TResource<TRndTexture>::Null;
 		}
 	}
