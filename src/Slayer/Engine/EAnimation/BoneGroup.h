@@ -139,7 +139,7 @@ public:
 	const int GetBoneHandle(const TIDString& name) const;
 	const TIDString& GetName() const;
 	const HavokAnimationAPI::THavokSkeletonData* GetSkeleton() const { return m_pSkeleton; }
-	int GetSkeletonData() const { return m_iSkeletonData; }
+	const int GetBoneGroupSkeletonDataHandle() const { return m_iSkeletonData; }
 	void GetBonesFromSkeleton();
 	void RemoveReferences();
 	void CleanupLevelData();

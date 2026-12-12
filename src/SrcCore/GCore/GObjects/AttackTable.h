@@ -32,7 +32,7 @@ struct TTableRep_MomentumAttack {
 	short block; /* +0x006 */
 	unsigned char bSpecified; /* +0x008 */
 	unsigned char pad_2; /* +0x009 */
-	void Clear(); // attacktable.h:76
+	void Clear() { MemSet(this, 0, sizeof(*this)); } // attacktable.h:76
 }; // sizeof 0xA
 
 struct TAttackRep_AITrans {
@@ -99,7 +99,7 @@ struct TAttackEntry {
 	unsigned short sWoundDamageType; /* +0x0AC */
 	short dummy; /* +0x0AE */
 	TAttackEntry() {} // attacktable.h:314
-	TAttackEntry(const void* __formal) : sAttack(0), attackers(0), states(0), pad_1(0), damage(0), damageTicks(0), damageAttacker(0), pad_2(0), pad_3(0), timingLengthMod(0), timingLengthMod2(0), flags(0), conditions(0), sSound(0), sFX(0), bias(0.0f), requirementFlags_OBSOLETE(0), countersLocationOBSELETE(0), stunDamage(0), slayerPower(0), delaymin(0.0f), delaymax(0.0f), probability(0.0f), aggression(""), confidenceMin(-128), confidenceMax(-128), sWoundDamageType(0), dummy(0) { MemSet(&momentumData, 0, sizeof(momentumData)); } // attacktable.h:347
+	TAttackEntry(const void* __formal) : sAttack(0), attackers(0), states(0), pad_1(0), damage(0), damageTicks(0), damageAttacker(0), pad_2(0), pad_3(0), timingLengthMod(0), timingLengthMod2(0), flags(0), conditions(0), sSound(0), sFX(0), bias(0.0f), requirementFlags_OBSOLETE(0), countersLocationOBSELETE(0), stunDamage(0), slayerPower(0), delaymin(0.0f), delaymax(0.0f), probability(0.0f), aggression(""), confidenceMin(-128), confidenceMax(-128), sWoundDamageType(0), dummy(0) { momentumData.Clear(); } // attacktable.h:347
 }; // sizeof 0xB0
 
 struct TAttackInfo { // FUNCTION: SHH 0x10465220

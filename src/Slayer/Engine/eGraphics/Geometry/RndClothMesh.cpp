@@ -1605,7 +1605,7 @@ void TRndClothMesh::UpdateInternalCollisionPrimitives(const TRndDynamicRenderabl
 
 
 
-void TRndClothMesh::UpdateAttachmentPoints(const TRndDynamicRenderable* pParentRenderable, unsigned int boneGroupID) // STUB: SHH 0x11036a80 // GetBoneData and the PC matrix include leave Set expanded (475/453). Parenthesized scalar products close it but break InsertReflectionCameras. Check the earlier GetWorldTransform trial.
+void TRndClothMesh::UpdateAttachmentPoints(const TRndDynamicRenderable* pParentRenderable, unsigned int boneGroupID) // STUB: SHH 0x11036a80 // Set expands after Matrix4Transform (475/453). Direct world matrix access and explicit cloth conversion were inert. Grouped products cost reflection. Check the implicit cloth copy assignment's inline cost.
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "Cloth_UpdateAttachmentPoints");
 

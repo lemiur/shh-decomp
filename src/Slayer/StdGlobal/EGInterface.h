@@ -99,7 +99,7 @@ struct TEInterface {
 	TCollisionInterface* Collision(); // eginterface.h:311
 	TGameManager* Game() { return pGame; } // eginterface.h:316
 	TConsoleInterface* Console() { return lpConsole; } // eginterface.h:321
-	THavokUtilInterface* HavokUtil();
+	THavokUtilInterface* HavokUtil() { return pHavokUtilInterface; }
 }; // sizeof 0x19C
 
 struct THavokUtilInterface
