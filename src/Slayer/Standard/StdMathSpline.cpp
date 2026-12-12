@@ -420,7 +420,7 @@ inline float Dot(const TVector& pV1, const TVector& pV2) // FUNCTION: SHH 0x1008
 }
 #include "StdMathPlane.h"
 
-float TKBPosSpline::GetTimeFromClosestPosition(const TVector& pos) // STUB: SHH 0x1008ce20 // 2251/2251. Division by two and explicit zero tests keep +427/+525. Inspect the v1/v2 subtractions before Normalize (X360 _d 477/479).
+float TKBPosSpline::GetTimeFromClosestPosition(const TVector& pos) // STUB: SHH 0x1008ce20 // Separate chord assignments give 2333/2251. In-place averaging retains size but adds differences. Check the v1/v2 Normalize reciprocal loads at +427/+525.
 {
 	TKBPosKeyframe* key;
 	// The original assumes a squared distance will fall below the initial bound.

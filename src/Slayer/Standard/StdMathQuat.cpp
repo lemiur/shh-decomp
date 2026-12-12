@@ -7,10 +7,10 @@
 // GLOBAL: SHH 0x118e20e0
 const TIdentityQuat identQuat;
 static const float kTwoPi = 6.28318530717958647692f;
-
-static const float kHalfPi = 1.57079632679489661923f;
-static const float kPi = 3.14159265358979323846f;
-static const float kQuatEpsilon = 0.000001f;
+// VC8 folds the float literals into double constants even in the unoptimized scalar path.
+#define QUAT_HALF_PI 1.57079632679489661923f
+#define QUAT_PI 3.14159265358979323846f
+#define QUAT_EPSILON 0.000001f
 enum
 {
 	TABLE_LEN_ACOS = 2048,
@@ -173,7 +173,7 @@ void TQuat::MakeMatrix(TMatrix4& mat) const // FUNCTION: SHH 0x10085e30
 
 
 
-void TQuat::MakeAxisAngle(TAxisAngle& axisAng) const // STUB: SHH 0x10087300 // 261/261. Indexed input and component output still reverse the first normalize product at +79. Check the TVector constructor expansion at X360 _d 143.
+void TQuat::MakeAxisAngle(TAxisAngle& axisAng) const // STUB: SHH 0x10087300 // 261/261. Separate component stores leave 19 bytes off vs 20 for the X360 constructor. Check the reciprocal conversion in TVector::Normalize at +72.
 {
 	TVector axis(x, y, z);
 	axis.Normalize();
@@ -381,7 +381,7 @@ inline float Tbl_ACos(const float* tbl, float input) // FUNCTION: SHH 0x100864e0
 	float t = scale - lookup;
 	float value = (1.0f - t) * tbl[lookup] + t * tbl[lookup + 1];
 	if (negate)
-		value = kHalfPi - value;
+		value = QUAT_HALF_PI - value;
 	return value;
 }
 
@@ -399,7 +399,7 @@ inline float Tbl_ACos(const float* tbl, float input) // FUNCTION: SHH 0x100864e0
 
 inline float Tbl_Sin(const float* tbl, float input) // FUNCTION: SHH 0x10086610
 {
-	const float samplesPerRadian = (TABLE_LEN_SIN - 2) / kPi;
+	const float samplesPerRadian = (TABLE_LEN_SIN - 2) / QUAT_PI;
 	input *= (double)samplesPerRadian;
 	int lookup = (int)input;
 	float fraction = input - lookup;
@@ -569,9 +569,11 @@ inline float Tbl_Sin(const float* tbl, float input) // FUNCTION: SHH 0x10086610
 
 
 
-// The PC function has an unoptimized scalar path following a disabled SIMD branch.
-
-TQuat MQuatSlerp(const TQuat& quat_p, const TQuat& quat_q, float t, bool bMakeClosest) // STUB: SHH 0x10087d00 // PC skips hand-written SIMD (+12B to +4FB). Both scalar loops use [ebp-6C]. Check original assembly provenance and the unoptimized call boundary.
+// The PC scalar path calls even the inline trig functions, constructors and subscript operators.
+// Its unoptimized table initialization runs from +0x1D through the TQuat constructor at +0x126.
+// STUB: SHH 0x10087d00 // Table setup agrees modulo relocations (+1D..+12A). Recover the skipped SIMD path (+133..+4FA), EBX saves and frame (70/9C).
+#pragma optimize("", off)
+TQuat MQuatSlerp(const TQuat& quat_p, const TQuat& quat_q, float t, bool bMakeClosest)
 {
 	static float* pvec_neg1;
 	static float tbl_acos[TABLE_LEN_ACOS];
@@ -579,22 +581,20 @@ TQuat MQuatSlerp(const TQuat& quat_p, const TQuat& quat_q, float t, bool bMakeCl
 	static bool initTables;
 	if (!initTables)
 	{
-		// The PC SIMD path reads four aligned lanes from this array.
-		static float flt_neg1[7] = { -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f };
+		static float flt_neg1[7] = { -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f }; // Four aligned lanes fit at any float alignment.
 		pvec_neg1 = flt_neg1;
 		while (reinterpret_cast<unsigned int>(pvec_neg1) & 15)
 			++pvec_neg1;
-
 		for (int i = 0; i < TABLE_LEN_ACOS - 1; ++i)
 		{
-			float f = i / (double)(TABLE_LEN_ACOS - 2);
+			float f = (float)i / (TABLE_LEN_ACOS - 2);
 			tbl_acos[i] = MACos(f);
 		}
 		tbl_acos[TABLE_LEN_ACOS - 1] = tbl_acos[TABLE_LEN_ACOS - 2];
 
 		for (int i = 0; i < TABLE_LEN_SIN - 1; ++i)
 		{
-			float f = i * (double)kPi / (TABLE_LEN_SIN - 2);
+			float f = (float)i * QUAT_PI / (TABLE_LEN_SIN - 2);
 			tbl_sin[i] = MSin(f);
 		}
 		tbl_sin[TABLE_LEN_SIN - 1] = tbl_sin[TABLE_LEN_SIN - 2];
@@ -607,9 +607,9 @@ TQuat MQuatSlerp(const TQuat& quat_p, const TQuat& quat_q, float t, bool bMakeCl
 	TQuat q(quat_q);
 	q.MakeClosest(quat_p); // R36: The scalar path ignores bMakeClosest.
 	cosom = quat_p.x * q.x + quat_p.y * q.y + quat_p.z * q.z + quat_p.w * q.w;
-	if (1.0 + cosom > (double)kQuatEpsilon)
+	if (1.0 + cosom > QUAT_EPSILON)
 	{
-		if (1.0 - cosom > (double)kQuatEpsilon)
+		if (1.0 - cosom > QUAT_EPSILON)
 		{
 			omega = Tbl_ACos(tbl_acos, cosom);
 			sinom = Tbl_Sin(tbl_sin, omega);
@@ -629,14 +629,14 @@ TQuat MQuatSlerp(const TQuat& quat_p, const TQuat& quat_q, float t, bool bMakeCl
 	{
 		qt.x = -quat_p.y; qt.y = quat_p.x;
 		qt.z = -quat_p.w; qt.w = quat_p.z;
-		sclp = MSin((1.0 - t) * (double)kHalfPi);
-		sclq = MSin(t * (double)kHalfPi);
+		sclp = MSin((1.0 - t) * QUAT_HALF_PI);
+		sclq = MSin(t * QUAT_HALF_PI);
 		for (i = 0; i < 4; ++i)
 			qt[i] = sclp * quat_p[i] + sclq * qt[i];
 	}
 	return qt;
 }
-
+#pragma optimize("", on)
 
 
 
@@ -1160,22 +1160,22 @@ TQuat MQuatOrthog(const TQuat& p, const TVector& axis) // FUNCTION: SHH 0x10088d
 	return p * axis;
 }
 
-TQuat MQuatSquadrev(float angle, const TVector& axis, const TQuat& p, const TQuat& a, const TQuat& b, const TQuat& q, float t) // STUB: SHH 0x10088f90 // 1473/1473. Splitting the negation leaves frame 30/40 and returning the final Squad directly gives 1615. Trace reuse of the unary minus temporary at +599.
+TQuat MQuatSquadrev(float angle, const TVector& axis, const TQuat& p, const TQuat& a, const TQuat& b, const TQuat& q, float t) // FUNCTION: SHH 0x10088f90
 {
 	float omega = angle * 0.5f;
 	float nrevs = 0.0f;
 	TQuat r, pp, qq;
 	float s, v;
 
-	if (omega < kPi - 0.0001f)
+	if (omega < QUAT_PI - 0.0001f)
 	{
 		r = MQuatSquad(p, a, b, q, t);
 		return r;
 	}
 
-	while (omega > kPi - 0.0001f) { omega -= kPi; nrevs += 1.0f; }
+	while (omega > QUAT_PI - 0.0001f) { omega -= QUAT_PI; nrevs += 1.0f; }
 	if (omega < 0.0f) omega = 0.0f;
-	s = t * angle / kPi;
+	s = t * angle / QUAT_PI;
 
 	if (s < 1.0f)
 	{
@@ -1184,7 +1184,7 @@ TQuat MQuatSquadrev(float angle, const TVector& axis, const TQuat& p, const TQua
 	}
 	else
 	{
-		v = s + 1.0f - 2.0f * (nrevs + omega / kPi);
+		v = s + 1.0f - 2.0f * (nrevs + omega / QUAT_PI);
 		if (v <= 0.0f)
 		{
 			while (s >= 2.0f) s -= 2.0f;
@@ -1219,7 +1219,7 @@ TQuat MQuatFromAxisAng(const TAxisAngle& aa) // FUNCTION: SHH 0x10086700
 
 
 
-TAxisAngle MAxisAngFromQuat(const TQuat& q) // STUB: SHH 0x100896d0 // 547/547. MSin and else-if leave the +107 w product reversed, assigning qn gives 552. Check TQuat copy construction before Normalize.
+TAxisAngle MAxisAngFromQuat(const TQuat& q) // STUB: SHH 0x100896d0 // 547/547. Component construction, grouped squares and sqrt retain the +107 swap. Trace the last multiply through the inlined Normalize unit-length exit.
 {
 	TQuat qn(q);
 	TAxisAngle axisAngle;

@@ -228,7 +228,7 @@ void Matrix3InverseAffineScale(TMatrix3* pDst, const TMatrix3* pSrc) // FUNCTION
 }
 
 
-void Matrix4InverseAffineScale(TMatrix4* pDst, const TMatrix4* pSrc) // STUB: SHH 0x10081600 // 935/935. Indexed scales move the +20A swap to +258 and mixing getters leaves at least three differences. Check scaleRcp construction before the row loop.
+void Matrix4InverseAffineScale(TMatrix4* pDst, const TMatrix4* pSrc) // STUB: SHH 0x10081600 // 935/935. scaleRcp.Set and grouped reciprocals keep the +20A swap. Assignment from a temporary also changes +1CE. Trace the transpose loads feeding ry.
 {
 	TVector r1(pSrc->rx.x, pSrc->ry.x, pSrc->rz.x);
 	TVector r2(pSrc->rx.y, pSrc->ry.y, pSrc->rz.y);
@@ -289,7 +289,7 @@ bool Matrix4Interpolate(TMatrix4& dst, const TMatrix4& from, const TMatrix4& to,
 
 
 
-bool Matrix4InterpolateScaled(TMatrix4& dst, const TMatrix4& _from, const TMatrix4& _to, float t) // STUB: SHH 0x10081e80 // 2638/2638. Indexed scales move the first difference to +94, assigning scale separately leaves 50 vs 33. Trace rx/rz scale loads at +84A/+8EB.
+bool Matrix4InterpolateScaled(TMatrix4& dst, const TMatrix4& _from, const TMatrix4& _to, float t) // STUB: SHH 0x10081e80 // 2638/2638. Separate pos assignment and grouped products leave 33 bytes off. Check scalar argument lifetimes in the rx and rz operator*= expansions.
 {
 	TMatrix4 to(_to);
 	TMatrix4 from(_from);

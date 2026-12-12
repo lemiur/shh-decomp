@@ -58,7 +58,7 @@ void TSplineHermite::PrepareHermite(float fTime) // FUNCTION: SHH 0x100f8080
 	m_fHC4 = fTimeCubed - fTimeSquared;
 }
 
-TVector TSplineHermite::Interpolate(int nStartKnot) // STUB: SHH 0x100f8250 // 2216/2199. Accessors leave +60, switch gives 2217 and early empty return 2210. Check the shared empty/last return at +88B and k0/next slots.
+TVector TSplineHermite::Interpolate(int nStartKnot) // STUB: SHH 0x100f8250 // Explicit neighbor branches give 2220/2199, returning after k1 gives 2205. Check how k0 and next share slots with the two-knot return buffer at +BD.
 {
 	TVector ret;
 	int nKnots = m_vKnotList.Length();

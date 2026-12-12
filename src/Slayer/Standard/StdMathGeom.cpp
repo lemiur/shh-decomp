@@ -31,25 +31,25 @@ void LogInput(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector, const 
 
 }
 
-void Geom_ConvexHull(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector, const TPlane& plane, float EPS) // STUB: SHH 0x10c93030 // Data()[i].y/z/x and reordering the tie stores keep 3852/3818, frame C8/D8. Trace the pointer induction at +ED and ASSERT pushes 34/159.
+void Geom_ConvexHull(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector, const TPlane& plane, float EPS) // STUB: SHH 0x10c93030 // Pointer walks and assigning previous give 3826/3818. Duplicating tie stores gives D8 but 3887. Trace cond in EBX vs [esp+A4] and PC asserts 34/159.
 {
 	ASSERT(dVector.Length()>= 3);
 	dHullVecIndex.Clear();
 	int i;
 	float minValue = 1.0e38f;
 	int minIdx = -1;
-	TVector castDir;
+	TVector castDir, previous;
 	float nx = MAbs(plane.n.x);
 	float ny = MAbs(plane.n.y);
 	float nz = MAbs(plane.n.z);
-	const TVector* vertices = dVector.Data();
+	const TVector* pVertex;
 	if (nx > ny && nx > nz)
 	{
-		for (i = 0; i < dVector.Length(); ++i)
+		for (i = 0, pVertex = dVector.Data(); i < dVector.Length(); ++i, ++pVertex)
 		{
-			if (vertices[i][1] < minValue)
+			if ((*pVertex)[1] < minValue)
 			{
-				minValue = vertices[i][1];
+				minValue = (*pVertex)[1];
 				minIdx = i;
 			}
 		}
@@ -57,11 +57,11 @@ void Geom_ConvexHull(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector,
 	}
 	else if (ny > nz)
 	{
-		for (i = 0; i < dVector.Length(); ++i)
+		for (i = 0, pVertex = dVector.Data(); i < dVector.Length(); ++i, ++pVertex)
 		{
-			if (vertices[i][2] < minValue)
+			if ((*pVertex)[2] < minValue)
 			{
-				minValue = vertices[i][2];
+				minValue = (*pVertex)[2];
 				minIdx = i;
 			}
 		}
@@ -69,18 +69,18 @@ void Geom_ConvexHull(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector,
 	}
 	else
 	{
-		for (i = 0; i < dVector.Length(); ++i)
+		for (i = 0, pVertex = dVector.Data(); i < dVector.Length(); ++i, ++pVertex)
 		{
-			if (vertices[i][0] < minValue)
+			if ((*pVertex)[0] < minValue)
 			{
-				minValue = vertices[i][0];
+				minValue = (*pVertex)[0];
 				minIdx = i;
 			}
 		}
 		castDir = TVector(0.0f, 1.0f, 0.0f);
 	}
 	dHullVecIndex.Add(minIdx);
-	TVector previous(dVector[minIdx]);
+	previous = dVector[minIdx];
 	TArray<int> dSearch;
 	for (i = 0; i < dVector.Length(); ++i)
 	{
@@ -89,7 +89,7 @@ void Geom_ConvexHull(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector,
 		for (j = 0; j < i; ++j)
 		{
 			const TVector& existing = dVector[j];
-			if (existing.x == vertex.x && existing.y == vertex.y && existing.z == vertex.z)
+			if (vertex == existing)
 				break;
 		}
 		if (j == i)
@@ -415,7 +415,7 @@ float Geom_PolyArea(const TArray<TVector>& dVector, const TArray<int>& dIndex) /
 
 }
 
-TPlane Geom_GetBestPlane(const TArray<TVector>& dVector, const TArray<int>& dIndex) // STUB: SHH 0x10c929d0 // 668/668, 16 bytes off. Constructing from the three references doubles the differences. Check conversion of Cross(d1, d2) to TVectorP at +133.
+TPlane Geom_GetBestPlane(const TArray<TVector>& dVector, const TArray<int>& dIndex) // STUB: SHH 0x10c929d0 // 668/668, 16 bytes off. A cached count or ternary wrap changes the loop, not the +133 conversion pair. Check the return form of TVector::operator%.
 {
 	TPlane plane;
 
@@ -459,7 +459,7 @@ TPlane Geom_GetBestPlane(const TArray<TVector>& dVector, const TArray<int>& dInd
 
 
 }
-TPlane Geom_GetBestPlane(const TArray<TVector>& dVector) // STUB: SHH 0x10c92d20 // 622/622. Direct At inside Compute leaves 90 differing bytes vs 38 here and 22 with the constructor. Check TVector subtraction at +AB before Cross.
+TPlane Geom_GetBestPlane(const TArray<TVector>& dVector) // STUB: SHH 0x10c92d20 // 622/622. Wrapped-index variants and TVector(plane.n) leave at least 22 bytes off with the constructor (38 here). Trace d1/d2 through operator% at +10D.
 {
 	TPlane plane;
 
@@ -511,7 +511,7 @@ float Geom_TriangleArea(const TVector& a, const TVector& b, const TVector& c) //
 	     + b.x * a.z * c.y - a.z * b.y * c.x;
 }
 
-int Geom_LineAndPointDistance(const TVector& ps, const TVector& pe, const TVector& point, float& distance, TVector& minDistPointOnLine) // STUB: SHH 0x10c91ab0 // Scaling and accumulating in place restores frame 30 but gives 1403/1405. Trace the two length stores at esp+14/+18 and the repeated pe - ps.
+int Geom_LineAndPointDistance(const TVector& ps, const TVector& pe, const TVector& point, float& distance, TVector& minDistPointOnLine) // STUB: SHH 0x10c91ab0 // Normalizing direction in place and repeating pe - ps gives 1390/1405, frame 40 vs 30. Check whether the two length spills come from distinct expressions.
 {
 
 	TVector direction = pe - ps;
