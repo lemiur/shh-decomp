@@ -160,10 +160,9 @@ static TVector4 g_PoissonScaled[8];
 
 
 
-
 enum { RND_NUM_CINEMA_FILTER_PS = 16 };
 // Picks the PS_Main permutation for the enabled filters; s_mainShaderNames spell the bits in this order.
-static TRndPShader* GetFinalCombineShader(bool toneMap, bool colorTint, bool brightnessContrast, bool filmGrain)
+static TRndPShader* GetFinalCombineShader(bool toneMap, bool colorTint, bool brightnessContrast, bool filmGrain) // FUNCTION: SHH 0x1115d590 static GetFinalCombineShader
 {
 	const unsigned int toneMapBit = 8;
 	const unsigned int colorTintBit = 4;
@@ -181,6 +180,7 @@ static TRndPShader* GetFinalCombineShader(bool toneMap, bool colorTint, bool bri
 	ASSERT(index < RND_NUM_CINEMA_FILTER_PS);
 	return s_pMainShaders[index];
 }
+
 
 
 // The cinema-filter shader selection helper needs recovery.
@@ -731,7 +731,7 @@ void TRndVFXCinemaFilters::CalculateAverageLuminanceTexture() // FUNCTION: SHH 0
 
 
 
-void TRndVFXCinemaFilters::Render() // STUB: SHH 0x1115cd80 // body complete; retail expands RndCameraState.hpp SetWorldMtx/SetCameraMtx/SetProjectionMtx, but including the .hpp moves the /Ob1 budgets of CalculateBloom/CalculateAverage, and Render then still expands the TRndFrameBuffer(TRndTexture*, bool) constructor retail calls (frame 0x14c vs 0x150)
+void TRndVFXCinemaFilters::Render() // FUNCTION: SHH 0x1115cd80
 {
 	float params[4];
 	if (s_bRefreshAll)
@@ -740,7 +740,7 @@ void TRndVFXCinemaFilters::Render() // STUB: SHH 0x1115cd80 // body complete; re
 	if (TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_NOHDR) && TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_NOCOLORCONTROL))
 		return;
 
-	if (!m_bRenderedThisFrame)
+	if (m_bRenderedThisFrame == false)
 	{
 		s_pRenderTargetGroup->Enable();
 		TRndCameraState::PushCurrent(NULL);
