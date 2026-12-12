@@ -7,7 +7,7 @@
 #include "../../../Slayer/Engine/eGraphics/material/RndTexture.h"
 #include "../../../Slayer/StdGlobal/StdGlobalMeshProperties.h"
 #include "../../GMesh/GMMesh.h"
-#include "../../../Slayer/Engine/eGraphics/Scene/RndLight.hpp"
+#include "../../../Slayer/Engine/eGraphics/Scene/RndLight.h"
 #include "InstanceManager.h"
 #include "IBreakable.h"
 #include "ICharacter.h"
@@ -1498,7 +1498,7 @@ void TWeaponProjectile::SetData(const TWeaponProjectileTemplate* data, IObject* 
 
 
 
-bool TWeaponProjectile::Tick(float elapsed) // STUB: SHH 0x104c6390 // X360 _d names; dpIgnore TArray<IObject*>::TArray() inlines (+44 B) where retail and X360 _d call it (/Ob1); all other 7326 B match // X360 _d calls all three array ctors (1609-1612); retail expands coll and dpObjectsHit and calls dpIgnore's
+bool TWeaponProjectile::Tick(float elapsed) // FUNCTION: SHH 0x104c6390
 {
 	if (m_pLight && !m_deleteLight)
 		m_pLight->AddToRenderList(TRndScene::GetDefaultWorldListID());
