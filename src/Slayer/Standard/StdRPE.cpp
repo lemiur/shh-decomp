@@ -29,7 +29,7 @@ static int L_CompareString(const TString* p1, const TString* p2) // FUNCTION: SH
 
 
 
-bool TResourcePack::Create(const TString& outputFile, TArray<TString>& dInputFile) // STUB: SHH 0x10c9f690 // Pack padding source and the lifetime of the index and file temporaries still differ.
+bool TResourcePack::Create(const TString& outputFile, TArray<TString>& dInputFile) // STUB: SHH 0x10c9f690 // Separate data offset and stack-address padding give 981/988. Check Sort bounds after ToLower and confirm the padding pointer. PC asserts at 65/86.
 {
 	TIndexHeader header;
 	const int BOUNDARY_ALIGNMENT = 2048;

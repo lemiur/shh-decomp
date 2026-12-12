@@ -286,7 +286,7 @@ void TMeshBoundInfo::TBox::Transform(TVector* dst, const TVector* src, const TMa
 	Matrix4TransformList(dst, &transform, src, 8, sizeof(TVector));
 }
 
-int GetIndex(const TVector& v, TArray<float>& verts) // FUNCTION: SHH 0x10efec80
+inline int GetIndex(const TVector& v, TArray<float>& verts) // FUNCTION: SHH 0x10efec80
 {
 	for (int i = 0; i < verts.Length() / 3; ++i)
 	{
@@ -308,7 +308,7 @@ int GetIndex(const TVector& v, TArray<float>& verts) // FUNCTION: SHH 0x10efec80
 
 
 
-void TMeshBoundInfo::TMesh::BuildMeshBound(TMesh& output, const TArray<TVector>& input, TArray<TSurfaceOptions>& surfaceIn) // STUB: SHH 0x10efdbc0 // /Ob1 tree: retail calls ??1TFaceInformation (declined, budget spent) where ours expands the two member dtors; X360 _d 381 destroys the members directly (implicit dtor, X360 r PDB marks it compiler-generated), so the struct stays as is; everything before the cleanup matches.
+void TMeshBoundInfo::TMesh::BuildMeshBound(TMesh& output, const TArray<TVector>& input, TArray<TSurfaceOptions>& surfaceIn) // FUNCTION: SHH 0x10efdbc0
 {
 	TArray<float>& outputVerts = output.m_vertices;
 	TArray<unsigned short>& outputIndices = output.m_indices;

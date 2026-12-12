@@ -24,10 +24,10 @@ struct TXMLStrRef
 	TXMLStrRef();
 	TXMLStrRef(const TXMLStrRef& other);
 	void XML_Serialize(TXMLPropertyFormatter& f);
-
-	TString m_name;
+	const TString& GetName() const { return m_idsName; }
+protected:
+	TString m_idsName;
 };
-
 struct TXMLBoneGroup
 {
 	TXMLBoneGroup();

@@ -843,7 +843,7 @@ void TRndCameraState::UpdateInternal() // FUNCTION: SHH 0x11144f40
 }
 
 
-void TRndCameraState::SetDepthMinMax(const float minz, const float maxz) // STUB: SHH 0x11145340 // every instruction matches; retail reserves 0x128 bytes of frame, ours 0x174 (the declined inline CalcDepthRangeCoeffs reserves 0x4c more here than in UpdateInternal) // /Ob1: matches with top-level const on pY, pZ, pW of TVector::Set(x, y, z, w) (StdMathVector.h:301, PC-only overload), but that loses 29 claims
+void TRndCameraState::SetDepthMinMax(const float minz, const float maxz) // FUNCTION: SHH 0x11145340
 {
 	s_zMin = minz;
 	s_zMax = maxz;

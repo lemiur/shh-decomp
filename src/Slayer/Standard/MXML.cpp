@@ -31,7 +31,7 @@ CXMLTree& CXMLTree::operator=(const CXMLTree& aXMLTree) // FUNCTION: SHH 0x10cb5
 	return *this;
 }
 
-void CXMLTree::CopyTree(const CXMLTree& aXMLTree) // STUB: SHH 0x10cb84f0 // Tree copy temporary lifetimes and array assignment order differ.
+void CXMLTree::CopyTree(const CXMLTree& aXMLTree) // FUNCTION: SHH 0x10cb84f0
 {
 	m_data.tag = aXMLTree.m_data.tag;
 	m_data.value = aXMLTree.m_data.value;
@@ -40,15 +40,15 @@ void CXMLTree::CopyTree(const CXMLTree& aXMLTree) // STUB: SHH 0x10cb84f0 // Tre
 	m_nChildID = aXMLTree.m_nChildID;
 	m_bConvertToSpaces = aXMLTree.m_bConvertToSpaces;
 	RemoveChildren();
-
-	int nCount = aXMLTree.m_node.Length();
-	for (int i = 0; i < nCount; ++i)
+	for (int i = 0, nCount = aXMLTree.m_node.Length(); i < nCount; ++i)
 	{
-		m_node.Add(aXMLTree.m_node.At(i));
-		m_node.At(m_node.Length() - 1).m_pParent = this;
+		m_node.Push(aXMLTree.m_node[i]);
+
+		m_node.Back().m_pParent = this;
 	}
 
 	m_Schemas = aXMLTree.m_Schemas;
+
 }
 bool CXMLTree::IsConvertToSpacesEnabled() // FUNCTION: SHH 0x10cb53e0
 {
@@ -161,43 +161,43 @@ CXMLTree* CXMLTree::FindChildKey(const char* pszKey) // FUNCTION: SHH 0x10cb7270
 	return GetChild(HasChildKey(pszKey));
 }
 
-CXMLTree* CXMLTree::FindDescendentKey(const char* pszKey, bool bDepthFirst) // STUB: SHH 0x10cb72b0 // The recursive search and its early return have a different branch layout.
+CXMLTree* CXMLTree::FindDescendentKey(const char* pszKey, bool bDepthFirst) // FUNCTION: SHH 0x10cb72b0
 {
+	CXMLTree* pNode = 0;
+
 	if (bDepthFirst)
 	{
+
 		for (int i = 0; i < m_node.Length(); ++i)
 		{
-			if (m_node.At(i).IsKey(pszKey))
-				return &m_node.At(i);
-			CXMLTree* pNode = m_node.At(i).FindDescendentKey(pszKey, bDepthFirst);
+			if (m_node[i].IsKey(pszKey))
+			{
+				pNode = &m_node[i];
+				break;
+			}
+			pNode = m_node[i].FindDescendentKey(pszKey, bDepthFirst);
 			if (pNode)
-				return pNode;
+				break;
 		}
 	}
 	else
 	{
-		CXMLTree* pNode = FindChildKey(pszKey);
-		if (pNode)
-			return pNode;
-		for (int i = 0; i < m_node.Length(); ++i)
+
+		pNode = FindChildKey(pszKey);
+
+		if (!pNode)
 		{
-			pNode = m_node.At(i).FindDescendentKey(pszKey, false);
-			if (pNode)
-				return pNode;
+			for (int i = 0; i < m_node.Length(); ++i)
+			{
+				pNode = m_node[i].FindDescendentKey(pszKey, false);
+				if (pNode)
+					break;
+			}
 		}
 	}
-	return 0;
+
+	return pNode;
 }
-
-
-
-
-
-
-
-
-
-
 
 CXMLTree* CXMLTree::FindKey(const char* pszKey, bool bDepthFirst) // FUNCTION: SHH 0x10cb73a0
 {
@@ -356,90 +356,90 @@ TString CXMLTree::CreateSchemasString() // FUNCTION: SHH 0x10cb6250
 
 
 
-bool CXMLTree::SaveNode(const TStdFileHandle*& fileHandle, int nLevel) // STUB: SHH 0x10cb6510 // The save error path and string cleanup differ.
+bool CXMLTree::SaveNode(const TStdFileHandle*& fileHandle, int nLevel) // FUNCTION: SHH 0x10cb6510
 {
 
 	bool bReturn = false;
-	// Retail queries the key length before formatting the opening tag.
-	m_data.tag.Length();
+	m_data.tag.Length(); // R36: The original queries the key length but discards it.
+
 
 	TString strTabs;
-	for (int i = 0; i < nLevel; ++i)
-		strTabs += TString("\t");
 
+	for (int i = 0; i < nLevel; ++i)
+	{
+		strTabs += "\t";
+	}
 	TString strSchema = CreateSchemasString();
+
 	TString strTagBegin;
+
 	if (strSchema.IsEmpty())
+
 		strTagBegin.Set("%s<%s>", *strTabs, *m_data.tag);
 	else
 		strTagBegin.Set("%s<%s %s>", *strTabs, *m_data.tag, *strSchema);
 
 	StdFile::Serialize(fileHandle, strTagBegin.Length(), const_cast<char*>(*strTagBegin));
-	if (StdFile::GetError(fileHandle) != 0)
-		return false;
 
-	char pszLineBreak[2] = { '\r', '\n' };
-	if (m_node.Length() > 0)
-	{
-		StdFile::Serialize(fileHandle, sizeof(pszLineBreak), pszLineBreak);
-		if (StdFile::GetError(fileHandle) != 0)
-			return false;
-
-		int nCount = m_node.Length();
-		for (int i = 0; i < nCount; ++i)
-		{
-			if (!m_node.At(i).SaveNode(fileHandle, nLevel + 1))
-				return false;
-		}
-	}
-	else
-	{
-		StdFile::Serialize(fileHandle, m_data.value.Length(), const_cast<char*>(*m_data.value));
-		if (StdFile::GetError(fileHandle) != 0)
-			return false;
-	}
-
-	TString strTagEnd;
-	if (m_node.Length() > 0)
-		strTagEnd.Set("%s</%s>", *strTabs, *m_data.tag);
-	else
-		strTagEnd.Set("</%s>", *m_data.tag);
-
-	StdFile::Serialize(fileHandle, strTagEnd.Length(), const_cast<char*>(*strTagEnd));
 	if (StdFile::GetError(fileHandle) == 0)
 	{
-		StdFile::Serialize(fileHandle, sizeof(pszLineBreak), pszLineBreak);
-		if (StdFile::GetError(fileHandle) == 0)
-			bReturn = true;
+		char pszLineBreak[2] = { '\r', '\n' };
+
+		bool bSuccess = false;
+
+
+
+		if (m_node.Length() > 0)
+		{
+			StdFile::Serialize(fileHandle, sizeof(pszLineBreak), pszLineBreak);
+			if (StdFile::GetError(fileHandle) == 0)
+			{
+				bSuccess = true;
+
+				for (int i = 0, nCount = m_node.Length(); i < nCount; ++i)
+				{
+					if (!m_node[i].SaveNode(fileHandle, nLevel + 1))
+					{
+						bSuccess = false;
+						break;
+					}
+				}
+			}
+		}
+		else
+		{
+			StdFile::Serialize(fileHandle, m_data.value.Length(), const_cast<char*>(*m_data.value));
+			bSuccess = StdFile::GetError(fileHandle) == 0;
+		}
+
+		if (bSuccess)
+		{
+
+			TString strTagEnd;
+
+			if (m_node.Length() <= 0)
+			{
+				strTagEnd.Set("</%s>", *m_data.tag);
+			}
+			else
+			{
+				strTagEnd.Set("%s</%s>", *strTabs, *m_data.tag);
+			}
+
+			StdFile::Serialize(fileHandle, strTagEnd.Length(), const_cast<char*>(*strTagEnd));
+			if (StdFile::GetError(fileHandle) == 0)
+			{
+				StdFile::Serialize(fileHandle, sizeof(pszLineBreak), pszLineBreak);
+				if (StdFile::GetError(fileHandle) == 0)
+				{
+					bReturn = true;
+				}
+			}
+		}
 	}
+
 	return bReturn;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -550,11 +550,14 @@ ETokenType MXML::ReadToken() // FUNCTION: SHH 0x10cb5650
 
 
 
-int MXML::ReadValue(unsigned int startPos) // STUB: SHH 0x10cb5710 // The inlined SeekChar tail has a different branch layout.
+int MXML::ReadValue(unsigned int startPos) // STUB: SHH 0x10cb5710 // SeekChar early exit goes to +4e vs +25. A result/break loses SeekChar, ReadToken and ReadNodes. Check the caller's endPos lifetime.
 {
-	int endPos = SeekChar('<', startPos);
+	int endPos = static_cast<int>(SeekChar('<', startPos));
 	int valuePos = SeekAlphaChar(startPos);
+
 	m_nTextLength = 0;
+
+
 	if (endPos > valuePos && valuePos != -1)
 	{
 		m_nTextLength = endPos - valuePos;
@@ -563,9 +566,6 @@ int MXML::ReadValue(unsigned int startPos) // STUB: SHH 0x10cb5710 // The inline
 	}
 	return -1;
 }
-
-
-
 
 bool MXML::ReadNodes() // FUNCTION: SHH 0x10cb7dd0
 {

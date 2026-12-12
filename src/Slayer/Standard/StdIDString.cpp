@@ -534,7 +534,7 @@ TArchive& TIDString::Serialize(TArchive& a) // FUNCTION: SHH 0x10c95090
 	return a;
 }
 
-TIDString& TIDString::operator=(const TIDString& otherString) // STUB: SHH 0x10c95100 // The registry calls agree, but their inline frame reservations differ. // /Ob1 probe: frame 0x180 vs retail 0x164; no single budget step gives it (first-site charge 1-64: 180,180,180,154,154,128,7c; caller IL 1-64: 180,180,180,180,180,180,180; extra later site: 154,154,154,154,154,154,154)
+TIDString& TIDString::operator=(const TIDString& otherString) // STUB: SHH 0x10c95100 // Frame 180 vs 164, budget sweeps skip to 154. GetDivisor in both Insert/Remove gives 164 but loses five claims. Check FindItem/end expansion.
 {
 
 

@@ -1361,24 +1361,24 @@ bool IInvestigationPuzzle_BlockSlider::IsCursorInBounds(IInvestigationFocusPoint
 	return false;
 }
 
-void IInvestigationPuzzle_BlockSlider::ProcessPieceMovement(float elapsed) // STUB: SHH 0x10e78a60 // X360 _d names in the shared block (the cursor block is PC-only). Retail declines both TVector::Set for meshPos and the implicit TPuzzleControllerMessage ctor (fi 0x10e7c850) for message; ours declines one or the other: TVector meshPos = ...GetTranslation() (copy-init) declines Set but then expands the ctor (fi goes MISSING); with it, cursorPos assigned (retail copies through the trivial operator=) and screenPos + m_cursorOffset (retail loads m_cursorOffset first) leave only the ctor (/Ob1 budget).
+void IInvestigationPuzzle_BlockSlider::ProcessPieceMovement(float elapsed) // FUNCTION: SHH 0x10e78a60
 {
 	if ((!static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()) && GetPuzzleControllerData()->m_lastPosition.IsValidLocation())
 	{
-		TVector meshPos;
-		meshPos.Set(m_pDraggedMesh->m_pModel->GetWorldTransform().GetTranslation());
+		TVector meshPos = m_pDraggedMesh->m_pModel->GetWorldTransform().GetTranslation();
 		TVector2 screenPos;
 		TGO::WorldToScreen(screenPos, meshPos, false);
-		TVector2 cursorPos = m_cursorOffset + screenPos;
+		TVector2 cursorPos;
+		cursorPos = screenPos + m_cursorOffset;
 		static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->SetCursorPosScreenSpace(cursorPos.x, cursorPos.y);
 	}
 
 	if (GetPuzzleControllerData()->m_lastPosition.IsValidLocation() && !AMeshIsMoving())
 	{
 		TBlockSliderMessageDoneMoving message;
-		TXMLFocusPointref* pFPRef_From = GetPuzzleControllerData()->m_focusPointGrid.GetFocusPointRef(GetPuzzleControllerData()->m_lastPosition);
+		TXMLFocusPointref* pFPRef_From = GetPuzzleControllerData()->GetFocusPointGrid().GetFocusPointRef(GetPuzzleControllerData()->m_lastPosition);
 		pFPRef_From->GetFocusPoint()->GetState()->PuzzleControllerMessage(&message);
-		TXMLFocusPointref* pFPRef_To = GetPuzzleControllerData()->m_focusPointGrid.GetFocusPointRef(m_movingto);
+		TXMLFocusPointref* pFPRef_To = GetPuzzleControllerData()->GetFocusPointGrid().GetFocusPointRef(m_movingto);
 		pFPRef_To->GetFocusPoint()->GetState()->PuzzleControllerMessage(&message);
 		pFPRef_From->GetFocusPoint()->Deactivate();
 		GetPuzzleControllerData()->DeactivateFocusPoints(pMovingPiece);

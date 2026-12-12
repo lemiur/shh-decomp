@@ -443,7 +443,7 @@ void TNMArea::GetFaceEdges(unsigned short faceidx, TLineSegment* pEdges, unsigne
 
 
 
-void TNMArea::GetNearestEdge(const TVector& location, unsigned short& nearestedge, float& fNearestDist) const // STUB: SHH 0x1089ea00 // Normal trade (StdMathVector.h X360 form `TVector ret(*this)`, +5/-4): ours expands TVector::Normal here, retail calls it; matched under the old `TVector v; v.Set(*this);` body
+void TNMArea::GetNearestEdge(const TVector& location, unsigned short& nearestedge, float& fNearestDist) const // FUNCTION: SHH 0x1089ea00
 {
 
 	fNearestDist = FLT_MAX;
@@ -456,7 +456,7 @@ void TNMArea::GetNearestEdge(const TVector& location, unsigned short& nearestedg
 		float edgelen = edgedir.Length();
 		TVector V0toloc = location - m_VertList.At(nV0);
 
-		TVector edgedirN = edgedir.Normal();
+		TVector edgedirN = Normal(edgedir);
 		float locDotEdge = V0toloc ^ edgedirN;
 
 
@@ -521,7 +521,7 @@ unsigned short TNMArea::FindOrAddFaceAttribute(TSurfaceOptions& faceopt) // FUNC
 
 
 
-unsigned short TNMArea::FindOrAddEdgeAttribute(TEdgeOptions& edgeopt) // STUB: SHH 0x1089ed80 // The declined TArray<TNMEdgeAtr>::At call needs the retail frame reservation.
+unsigned short TNMArea::FindOrAddEdgeAttribute(TEdgeOptions& edgeopt) // STUB: SHH 0x1089ed80 // Missing 12 bytes before Length. Inline TNMEdgeAtr gives 0x4c vs 0x48. Using At there fixes this caller but loses 0x108a1610 (191/197). Trace the constructor trial retaining the [] result.
 {
 	TNMEdgeAtr attrib(edgeopt);
 

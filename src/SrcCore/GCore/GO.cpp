@@ -2814,14 +2814,14 @@ void TGO::RenderCollisionInfo() // FUNCTION: SHH 0x10218f50
 }
 
 
-void TGO::RenderAwakeCharacters() // STUB: SHH 0x10218f60 // Retail calls TArray<TVector>::TArray() out-of-line where ours inlines it. // X360 _d agrees with retail site by site (2818 dCharacter TArray<ICharacter*>() expanded, 2838 dVector TArray<TVector>() called) and its lines and locals equal this body, so retail's extra IL before 2838 comes from a header inline form
+void TGO::RenderAwakeCharacters() // FUNCTION: SHH 0x10218f60
 {
 	TArray<ICharacter*> dCharacter;
 	List_GetNearObject(reinterpret_cast<TArray<IObject*>&>(dCharacter), TProximity(), ICharacter::GetClassScriptDef(), true, 0xFFFFFFFF, false);
 	TMatrix4 mat(true);
 	for (int i = 0; i < dCharacter.Length(); ++i)
 	{
-		ICharacter* pChar = dCharacter.At(i);
+		ICharacter* pChar = dCharacter[i];
 		if (pChar->m_health.isDead)
 			continue;
 		float percent = 1.0f;
@@ -2836,7 +2836,7 @@ void TGO::RenderAwakeCharacters() // STUB: SHH 0x10218f60 // Retail calls TArray
 		TArray<TVector> dVector;
 		for (int i = 0; i < dCharacter.Length(); ++i)
 		{
-			ICharacter* pChar = dCharacter.At(i);
+			ICharacter* pChar = dCharacter[i];
 			if (pChar->m_health.isDead)
 				continue;
 			float percent = 1.0f;
