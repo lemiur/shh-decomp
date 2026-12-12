@@ -84,7 +84,7 @@ static inline bool StrEquals(const char* a, const char* b) { return StrCmp(a, b)
 
 
 
-inline TCine_EventPersistent::TCine_EventPersistent() : m_aEventIDMap(111) // STUB: SHH 0x10796e80 // Frame +16: the declined THash(111) site reserves SetDivisor's locals (StdHash.h:257); retail reserves none here, though TCharScriptProfiler's THash/TArray constructor does. // /Ob1 probe: frame 0x1c vs retail 0xc; no single budget step gives it (first-site charge 1-64: 1c,1c,1c,1c,1c,1c,1c; caller IL 1-64: 1c,1c,1c,1c,1c,1c,1c; extra later site: 1c,1c,1c,1c,1c,1c,1c)
+inline TCine_EventPersistent::TCine_EventPersistent() : m_aEventIDMap(111) // STUB: SHH 0x10796e80 // 0x1c vs 0xc. Explicit array initialization, folding CreateFactoryItem into Add and omitting explicit THash instantiations leave SetDivisor's 16 bytes. Check THash's nested cost against TCharScriptProfiler (non-inline loses 10593040).
 {
 	m_nNextID = 1;
 	m_fMul = 1.0f;
@@ -332,7 +332,7 @@ void TCine_Event::OnMapUnload() // FUNCTION: SHH 0x107772d0
 
 
 
-void TCine_Event::Init() // STUB: SHH 0x10777310 // Frame +4: the declined TPersistentData::Init site keeps part of the THash(111)/SetDivisor reservation of TCine_EventPersistent(). // /Ob1 probe: frame 0x28 vs retail 0x24; retail frame with a 32-store inline call first in the body (+32 IL charged before the first site) or 16 more caller statements first in the body (+16 caller IL) or one more inline site after the last one (one more later site)
+void TCine_Event::Init() // STUB: SHH 0x10777310 // 0x28 vs 0x24. Dropping inline on TCine_EventPersistent overshoots to 0x1c. [] is inert and inline GetDefaultCineEventArray expands. Look for a property helper after Init in the PC-only loop.
 {
 	TPersistentDataPrim::DebugLog("TPersistentData init", __FILE__, __LINE__);
 	if (TPersistentData<TCine_EventPersistent>::Init())
@@ -2289,7 +2289,7 @@ template void THash<TCine_Event*>::FreeNode(THash<TCine_Event*>::THashNode*);
 // FUNCTION: SHH 0x1079eb70 ?AllocNode@?$THash@PAUTCine_Event@@@@IAEPAUTHashNode@1@XZ
 template THash<TCine_Event*>::THashNode* THash<TCine_Event*>::AllocNode();
 
-// STUB: SHH 0x10796da0 ?Init@?$TPersistentData@UTCine_EventPersistent@@@@SA_NXZ // Frame +16: the declined TCine_EventPersistent() trial reserves THash(111)'s SetDivisor locals.
+// STUB: SHH 0x10796da0 ?Init@?$TPersistentData@UTCine_EventPersistent@@@@SA_NXZ // 0x24 vs 0x14. Explicit array initialization and implicit THash instantiation leave +16. Check SetDivisor's share in the nested ctor, keeping 1079d0d0's own 0x14 frame.
 template bool TPersistentData<TCine_EventPersistent>::Init();
 // FUNCTION: SHH 0x10796f60 ?Deinit@?$TPersistentData@UTCine_EventPersistent@@@@SA_NXZ
 template bool TPersistentData<TCine_EventPersistent>::Deinit();

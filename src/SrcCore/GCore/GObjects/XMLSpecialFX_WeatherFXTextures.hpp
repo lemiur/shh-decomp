@@ -36,7 +36,7 @@ struct TWeatherFXTextures : public TXMLSpecialFX /* +0x0 */ {
 		if (res.IsPtrValid())
 		{
 			TResourceManager* pRM = IStandard->base.pIF->pRes;
-			pRM->Unlock(res.m_pResBase, false, false);
+			pRM->Unlock(res);
 			res = TResource<TRndTexture>::Null;
 		}
 	}

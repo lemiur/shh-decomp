@@ -354,7 +354,7 @@ bool TFont::ParseSpecialFormatting(TFontRenderParams& params, const unsigned sho
 	return true;
 }
 
-void TFont::RenderString(TFontRenderParams& params) const // STUB: SHH 0x107e3520 // R17 limit (owner ruling 2026-12-11): matched only with three code-free statements (line 366) at X360 _d line 366; parked, since R17 allows one code-free statement per X360 code-less line // /Ob1 probe: frame 0xa4 vs retail 0x9c; retail frame with a 16-store inline call first in the body (+16 IL charged before the first site) or 4 more caller statements first in the body (+4 caller IL)
+void TFont::RenderString(TFontRenderParams& params) const // FUNCTION: SHH 0x107e3520 // MATCH-PENDING: R17, X360 _d lines 374, 389, 395, 399 and 430-431 do not distinguish explicit tests and additions from the shorter forms.
 {
 	TScopeTimer st_TFontRenderString(__FILE__, __LINE__, "TFontRenderString");
 	enum { TEXTURED_TRIANGLE_STRIP = 0x41, POSITION_COLOR_UV = 3 };
@@ -371,7 +371,7 @@ void TFont::RenderString(TFontRenderParams& params) const // STUB: SHH 0x107e352
 
 	TRndImmStreamAPI* pVtx = TRndImm::Begin(params.renderList, TEXTURED_TRIANGLE_STRIP, totalVerts, (eRndCoordSystem)params.coordinateSystem, POSITION_COLOR_UV);
 
-	if (pVtx)
+	if (pVtx != NULL)
 	{
 		switch (params.coordinateSystem)
 		{
@@ -386,17 +386,17 @@ void TFont::RenderString(TFontRenderParams& params) const // STUB: SHH 0x107e352
 			break;
 		}
 
-		for (const unsigned short* nextchar = params.pUnicodeString; *nextchar; ++nextchar)
+		for (const unsigned short* nextchar = params.pUnicodeString; *nextchar != 0; ++nextchar)
 		{
 			pCharacter = FindCharacter(*nextchar);
 
 			if (!pCharacter)
 			{
-				xPosition += spaceWidth;
+				xPosition = xPosition + spaceWidth;
 				continue;
 			}
 
-			if (ParseSpecialFormatting(params, nextchar))
+			if (ParseSpecialFormatting(params, nextchar) != false)
 				continue;
 
 			charWidth = pCharacter->GetWidth() * params.widthScale;
@@ -427,8 +427,8 @@ void TFont::RenderString(TFontRenderParams& params) const // STUB: SHH 0x107e352
 			pVtx->SetUV(pCharacter->GetMaxU(), pCharacter->GetMaxV());
 			pVtx->NextAndBreakStrip();
 
-			xPosition += charWidth;
-			xPosition += kerning;
+			xPosition = xPosition + charWidth;
+			xPosition = xPosition + kerning;
 		}
 
 		TRndImm::End();

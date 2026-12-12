@@ -195,7 +195,7 @@ int g_numBodies;
 
 
 
-physics::TRigidBody::TRigidBody(IObject* owner, const physics::TRigidBodyProps& props, hkpRigidBody* rb) // STUB: SHH 0x10f9aec0 // /Ob1 probes: retail cap-declines ToHavokVector (a child expands in its trial). Ours charges the declined ToHavokRotation about 32 IL; 29.5 or less before the statement, or one later inline site fewer, gives retail's call and frame 0x138. hkBool/getColumn __forceinline change nothing; a direct m_allowedPenetrationDepth store changes the code.
+physics::TRigidBody::TRigidBody(IObject* owner, const physics::TRigidBodyProps& props, hkpRigidBody* rb) // FUNCTION: SHH 0x10f9aec0
 	: TCollisionRep(owner), m_keyframeTarget(true), m_keyframeDirty(false), m_linkedObject(0), m_meshRefIndex(0), m_props(props), m_identityTransform(false), m_ToSlayerTransform(true), m_InitialOffset(true), m_rigidBody(0), m_shape(0)
 {
 	m_PreStepNode.SetEntityNodeData(this);
@@ -209,7 +209,7 @@ physics::TRigidBody::TRigidBody(IObject* owner, const physics::TRigidBodyProps& 
 	m_rigidBody->setUserData(reinterpret_cast<unsigned long>(this));
 	m_shape = rb->getCollidable()->getShape();
 	const_cast<hkpShape*>(m_shape)->setUserData(reinterpret_cast<unsigned long>(this));
-	m_rigidBody->getCollidableRw()->setCollisionFilterInfo(m_props.m_myClass);
+	m_rigidBody->m_collidable.setCollisionFilterInfo(m_props.m_myClass);
 	m_rigidBody->addEntityActivationListener(&g_EntityActivationListener);
 	if (owner)
 	{
@@ -225,7 +225,7 @@ physics::TRigidBody::TRigidBody(IObject* owner, const physics::TRigidBodyProps& 
 	}
 	UpdateProps(m_props);
 	if (m_props.m_motionType == TRigidBodyProps::Dynamic && !m_rigidBody->isFixedOrKeyframed())
-		m_rigidBody->getCollidableRw()->setAllowedPenetrationDepth(0.05f);
+		m_rigidBody->m_collidable.setAllowedPenetrationDepth(0.05f);
 	SetMotionType(m_props.m_motionType);
 	ClearAllocationMark();
 }
@@ -240,7 +240,7 @@ physics::TRigidBody::TRigidBody(IObject* owner, const physics::TRigidBodyProps& 
 
 
 
-physics::TRigidBody::TRigidBody(IObject* owner, const physics::TRigidBodyProps& props, const hkpShape* shape) // STUB: SHH 0x10f9b410 // Trade for the inline ToHavokVector (havokstandard.h:32-37): one more inline site after m_constraints starves TArrayManaged() in the TArray<TConstraint*>() trial, so the ctor expands; retail keeps it a call (ours one site or one TArrayManaged IL unit over).
+physics::TRigidBody::TRigidBody(IObject* owner, const physics::TRigidBodyProps& props, const hkpShape* shape) // STUB: SHH 0x10f9b410 // The constraint array expands (+66 bytes). Direct m_collidable access, Instance() and GetTranslation do not flip it. Check TArrayManaged and the later ToHavokVector trial together.
 	: TCollisionRep(owner), m_keyframeTarget(true), m_keyframeDirty(false), m_linkedObject(0), m_meshRefIndex(0), m_props(props), m_identityTransform(false), m_ToSlayerTransform(true), m_InitialOffset(true), m_rigidBody(0), m_shape(shape)
 {
 	m_PreStepNode.SetEntityNodeData(this);

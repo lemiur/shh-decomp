@@ -809,7 +809,7 @@ void ICharacter::Mtx_SnapInterpolation() // FUNCTION: SHH 0x1057c550
 
 
 
-void ICharacter::MarkUnloadedStreamingModel() // STUB: SHH 0x1057c5a0 // only line 817 differs: retail binds Render_GetPosition() to an inline const TVector& parameter (pointer temp at esp+0xec) and struct-copies 16 bytes into CylMat.rl. X360 _d line 818 expands a TVector-level inline (this = &CylMat.rl) with a 16-byte copy, i.e. X360 TVector::Set(const TVector&); PC Set copies x/y/z and no X360 map or PDB name takes (TMatrix4&, const TVector&), so the PC helper is unknown // matches as CylMat.SetTranslation(Render_GetPosition()) when TMatrix4::SetTranslation (StdMathMatrix.h:38) is the struct copy `rl = v;`, but that body loses the claimed 0x103295d0, 0x1034bd00, 0x10383ea0, 0x10577240 and 0x10d298c0, which need the x/y/z copy: a second struct-copy helper is missing from the Standard header
+void ICharacter::MarkUnloadedStreamingModel() // STUB: SHH 0x1057c5a0 // X360 line 818 and PC need a reference spill and 16-byte copy. A named reference gives 792 vs 775 bytes, GetTranslation() 761. Audit the five xyz SetTranslation callers for rl.Set before changing the shared helper.
 {
 	TMatrix4 CylMat;
 	// Original quirk (R36): CharTop and CharBottom are computed and never used.

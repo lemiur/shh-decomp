@@ -116,9 +116,9 @@ inline void TRndCameraState::CalcDepthRangeCoeffs()
 	depthMtx.ry = TVector4(0.0f, 0.0f, 0.0f, 0.0f);
 	depthMtx.rz = TVector4(0.0f, 0.0f, zScale, 0.0f);
 	depthMtx.rl = TVector4(0.0f, 0.0f, zOffset, 1.0f);
-	TMatrix4x4 temp;
-	Matrix4x4Mul(&temp, &s_projMtx, &depthMtx);
-	TMatrix4x4 result(temp);
+
+	TMatrix4x4 result = s_projMtx * depthMtx;
+
 	s_zMatrixScale = result.rz.z;
 	s_zMatrixOffset = result.rl.z;
 	s_vpDepthScale = zScale;

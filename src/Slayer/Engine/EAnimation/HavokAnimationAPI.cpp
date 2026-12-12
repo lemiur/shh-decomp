@@ -1279,13 +1279,13 @@ void TAnimationAPI::Skel_SetBoneTransformInModelSpace(void* inst, int index, con
 	hInst->GetCurrentPose()->setBoneModelSpace(index, transform, propagate ? hkaPose::PROPAGATE : hkaPose::DONT_PROPAGATE);
 }
 
-void TAnimationAPI::Skel_CopyBoneLocalSpaceTransform(void* hAnimSrc, int boneIndexSrc, void* hAnimDst, int boneIndexDst) // STUB: SHH 0x10fbe510 // Sig probes: the declined getBoneLocalSpace trial tries getBoneModelSpace and hkQsTransform::setMul, whose rotatedTranslation is the extra 16 bytes (frame 0x90 vs 0x80); setMul has 12-16 IL of slack in ours and retail rejects it, so the FPU hkaPose.inl getBoneLocalSpace or hkQsTransform.inl setMul carries more IL. // /Ob1 probe: frame 0x90 vs retail 0x80; retail frame with a 32-store inline call first in the body (+32 IL charged before the first site) or one more inline site after the last one (one more later site)
+void TAnimationAPI::Skel_CopyBoneLocalSpaceTransform(void* srcSkel, int srcIndex, void* dstSkel, int dstIndex) // STUB: SHH 0x10fbe510 // Frame 0x90 vs 0x80 persists with X360 srcSkel/dstSkel and tm. getBoneLocalSpace tries setMul and reserves rotatedTranslation. Check FPU setMul and setBoneLocalSpace for the missing later inline site.
 {
-	THavokSkeletonInst* srcInst = static_cast<THavokSkeletonInst*>(hAnimSrc);
-	THavokSkeletonInst* dstInst = static_cast<THavokSkeletonInst*>(hAnimDst);
+	THavokSkeletonInst* srcInst = static_cast<THavokSkeletonInst*>(srcSkel);
+	THavokSkeletonInst* dstInst = static_cast<THavokSkeletonInst*>(dstSkel);
 	ASSERT(srcInst && dstInst);
-	const hkQsTransform& srcTM = srcInst->GetCurrentPose()->getBoneLocalSpace(boneIndexSrc);
-	dstInst->GetCurrentPose()->setBoneLocalSpace(boneIndexDst, srcTM);
+	const hkQsTransform& tm = srcInst->GetCurrentPose()->getBoneLocalSpace(srcIndex);
+	dstInst->GetCurrentPose()->setBoneLocalSpace(dstIndex, tm);
 }
 
 void TAnimationAPI::Skel_CopyBoneModelSpaceTransform(void* hAnimSrc, int boneIndexSrc, void* hAnimDst, int boneIndexDst) // FUNCTION: SHH 0x10fbe5c0
