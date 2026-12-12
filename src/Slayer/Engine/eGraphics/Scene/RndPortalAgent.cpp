@@ -2833,7 +2833,7 @@ void TRndPortalAgent::SplitModelsIntoMeshesAndAddToOutputRenderLists(TRndSceneLi
 }
 
 
-void CalcProjectorLOD(TRndProjectorLight* pProjectorLight) // STUB: SHH 0x11117300 // _d 2904 stores directly, 2906 spills. With the const float ctor and only [1] via its m_fVal, *radius or reversed factors still miss the [0] mulsd destination (5807/5807). Look for a float return folded into [0].
+void CalcProjectorLOD(TRndProjectorLight* pProjectorLight) // STUB: SHH 0x11117300 // _d +0x16f4..178c stores [0] directly and spills [1]. Using the const float ctor's m_fVal for both preserves mulsd xmm1,xmm0 but spills twice. Look for a folded float return at [0].
 {
 
 	TRndCamera* pCamera = TRndCameraState::GetCurrent();

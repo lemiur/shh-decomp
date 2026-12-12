@@ -1887,7 +1887,7 @@ void TRndModel::SetVisibilityForReflectionCameras(bool bIsVisible) // FUNCTION: 
 
 
 
-void TRndModel::SkinPoint(const TRndBoneData* pBoneData, const unsigned int* pBoneIndices, const float* pSkinningWeights, const unsigned int* pSkinningIndices, unsigned int numInfluences, const TVector* pSrcPos, TVector* pOutPos) // STUB: SHH 0x11055e80 // The product copy expands Set (+22 bytes). Explicit and parenthesized operator* returns were inert, Zero lost a slot. Compare the transform trial with SkinCapsules.
+void TRndModel::SkinPoint(const TRndBoneData* pBoneData, const unsigned int* pBoneIndices, const float* pSkinningWeights, const unsigned int* pSkinningIndices, unsigned int numInfluences, const TVector* pSrcPos, TVector* pOutPos) // STUB: SHH 0x11055e80 // PC Matrix4Transform with parenthesized scalar products restores the Set call but breaks reflection. A TVector input copy also costs GetObjectPos and Phys_GetOBB. Check the initial zero-vector ctor charge.
 {
 
 	ASSERT(pBoneData != NULL);
@@ -2291,7 +2291,7 @@ inline unsigned int CalcLODBit(float inputScale, float& blendScale) // FUNCTION:
 
 }
 
-inline float CalcLODScale(TRndStaticRenderable* pRenderable, const TMatrix4& camMtx, const float yProj) // STUB: SHH 0x11059860 // Matrix result copy expands Set (+22 bytes). Explicit and parenthesized returns and GetBoundSphere did not move it. Check the PC transform's nested charge against SkinPoint.
+inline float CalcLODScale(TRndStaticRenderable* pRenderable, const TMatrix4& camMtx, const float yProj) // STUB: SHH 0x11059860 // MAbs plus the PC matrix include gives 276/276 but shortens Update by 22. A TVector input copy and grouped products restore Update at four losses elsewhere. Check Update's SetBoundSphere trial.
 {
 	if (pRenderable->m_lodBitField != static_cast<unsigned int>(-1))
 	{
