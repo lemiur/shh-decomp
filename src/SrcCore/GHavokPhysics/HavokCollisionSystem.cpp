@@ -328,7 +328,7 @@ void physics::TObjectInterface::SetCharacterProxy(TCharacterProxy* proxy) // FUN
 	m_characterProxy = proxy;
 }
 
-void physics::TObjectInterface::CreateRagdollSystem(const TRagdoll* ragdoll, const TRigidBodyProps& props) // STUB: SHH 0x10f7a540 // Retail declines both TPhysicsManager::Instance expansions in the ragdoll setup.
+void physics::TObjectInterface::CreateRagdollSystem(const TRagdoll* ragdoll, const TRigidBodyProps& props) // STUB: SHH 0x10f7a540 // Retail declines both TPhysicsManager::Instance expansions in the ragdoll setup. (lines 338-339); a TPhysicsManager::Instance() wrapper changes nothing
 {
 	memory::TScopeMemTracker __scope_mem_tracker("Havok_Physics", MEMORYGROUP_PROGRAMMING);
 	for (int i = 0; i < ragdoll->m_RagdollInstance->m_rigidBodies.getSize(); ++i)

@@ -160,7 +160,7 @@ void FillInfo(TWorldTraceOutput& info, const hkpWorldRayCastOutput& result, cons
 	}
 	info.m_details.m_surfaceMaterialId = reinterpret_cast<unsigned int>(pMat);
 }
-void FillInfo(TWorldTraceOutput& info, const hkpRootCdPoint& result, const TVector& from, const TVector& to) // STUB: SHH 0x10f7df40 // Retail inlines the conversion through hkVector4 assignment, mul4 and CastVector calls.
+void FillInfo(TWorldTraceOutput& info, const hkpRootCdPoint& result, const TVector& from, const TVector& to) // STUB: SHH 0x10f7df40 // Retail inlines the conversion through hkVector4 assignment, mul4 and CastVector calls. An inline ToSlayerVector (havokstandard.h:40-45, local tempV) is still budget-rejected here in ours; the X360 block and names change nothing.
 {
 	info.m_details.t = result.m_contact.getDistance();
 	info.m_details.normal = CastVector(result.m_contact.getNormal());

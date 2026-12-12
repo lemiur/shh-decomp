@@ -720,7 +720,7 @@ void TAIMovementControllerFormationBase::NotifyBypassed() // FUNCTION: SHH 0x10e
 
 
 
-void TAIMovementControllerFormationBase::UpdateFormationMatrix(unsigned int hRelativeTo, bool bInterp) // STUB: SHH 0x10e08ed0
+void TAIMovementControllerFormationBase::UpdateFormationMatrix(unsigned int hRelativeTo, bool bInterp) // STUB: SHH 0x10e08ed0 // Only call-set difference: retail expands TVector::Normal() at line 740 (frame 0x158), ours calls it (0x138); the open-coded zero test at line 747 is retail's (no bool temporary)
 {
 
 

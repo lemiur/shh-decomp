@@ -68,7 +68,7 @@ void TInvitationManager::RemoveTopItemFromDisplay() // FUNCTION: SHH 0x10ea6e30
 	}
 }
 
-void TInvitationManager::DisplayTopItem() // STUB: SHH 0x10ea6f00 // 325/325 bytes (95.1%): FRAME -4 (sub esp 0x68 vs 0x6c), all instructions and referents match.
+void TInvitationManager::DisplayTopItem() // STUB: SHH 0x10ea6f00 // 325/325 bytes (95.1%): FRAME -4 (sub esp 0x68 vs 0x6c), all instructions and referents match.; the declined TStack Top/Pop sites (StdStack.h) hold the 4 bytes; X360 pUImgr and its nested if change nothing
 {
 
 

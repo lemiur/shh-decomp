@@ -996,7 +996,7 @@ void physics::TCharacterProxy::PreStep(float elapsed) // STUB: SHH 0x10f71a40 //
 	m_proxy->integrateWithCollectors(si, gravity, castCollector, startCollector);
 }
 
-void physics::TCharacterProxy::PostStep(float elapsed) // STUB: SHH 0x10f726c0 // Retail calls the post-physics event array constructor out of line.
+void physics::TCharacterProxy::PostStep(float elapsed) // STUB: SHH 0x10f726c0 // Retail calls the post-physics event array constructor out of line. (TEventParams_PostPhysics's implicit TArray<IInstancePtr<IObject>> constructor; ours expands it; opening the X360 block at Mtx_SetWorldNoInterp changes nothing)
 {
 	if (!IsEnabled())
 		return;
