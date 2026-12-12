@@ -1043,13 +1043,14 @@ void TWeaponProjectile::UpdateTracerTrail(TVector& v1, TVector& v2) // FUNCTION:
 
 
 
-void TWeaponProjectile::OnHitSomething(TVector& v1, TVector& v2, physics::tests::TWorldTraceOutput& coll, IObject* pObject, TArray<IObject*>& dpIgnore, float rElapsed) // STUB: SHH 0x104c4350 // Blocked: StdMathVector.h operator-/Normal inline mismatch (retail calls operator- and Set out of line).
+void TWeaponProjectile::OnHitSomething(TVector& v1, TVector& v2, physics::tests::TWorldTraceOutput& coll, IObject* pObject, TArray<IObject*>& dpIgnore, float rElapsed) // FUNCTION: SHH 0x104c4350
 {	TTimerManager::PushTimer(__FILE__, __LINE__, "OnHitSomething");
 	ICharacter* pChar = 0;
 	ICharacterCapsules* pCaps = 0;
 	if (m_templateData->m_RoundInfo.m_TracerRate > 0.0f)
 	{
-		TVector location = m_gunMuzzleMatrix.rl + m_gunMuzzleMatrix.rz * ((v1 - m_spawnPosition) ^ m_gunMuzzleMatrix.rz);
+		TVector location = v1 - m_spawnPosition;
+		location = m_gunMuzzleMatrix.rl + m_gunMuzzleMatrix.rz * (location ^ m_gunMuzzleMatrix.rz);
 		UpdateTracerTrail(location, coll.m_details.contactPoint);
 	}
 	if (pObject)
@@ -1098,7 +1099,6 @@ void TWeaponProjectile::OnHitSomething(TVector& v1, TVector& v2, physics::tests:
 			{
 				if (!physics::tests::LineTrace(coll, v1, v2, 1 << PHYSICS_CLASS_DEFENSIVECAPSULE, 0))
 				{
-
 
 
 
@@ -1297,7 +1297,7 @@ void TWeaponProjectile::OnHitSomething(TVector& v1, TVector& v2, physics::tests:
 		m_pFXEvent->ProcEvent(TFXEvent(PEM_UNTRIGGER));
 	if (pObject == TGO::GetPlayer())
 	{
-		TRGBA color(1.0f, 0.0f, 0.0f, 0.4f);
+		TRGBA color(0.4f, 1.0f, 0.0f, 0.0f);
 		int ticks_fadein = 4;
 		int ticks_hold = 4;
 		int ticks_fadeout = 4;
@@ -1498,7 +1498,7 @@ void TWeaponProjectile::SetData(const TWeaponProjectileTemplate* data, IObject* 
 
 
 
-bool TWeaponProjectile::Tick(float elapsed) // STUB: SHH 0x104c6390 // X360 _d names; dpIgnore TArray<IObject*>::TArray() inlines (+44 B) where retail and X360 _d call it (/Ob1); all other 7326 B match
+bool TWeaponProjectile::Tick(float elapsed) // STUB: SHH 0x104c6390 // X360 _d names; dpIgnore TArray<IObject*>::TArray() inlines (+44 B) where retail and X360 _d call it (/Ob1); all other 7326 B match // X360 _d calls all three array ctors (1609-1612); retail expands coll and dpObjectsHit and calls dpIgnore's
 {
 	if (m_pLight && !m_deleteLight)
 		m_pLight->AddToRenderList(TRndScene::GetDefaultWorldListID());
@@ -1611,10 +1611,10 @@ bool TWeaponProjectile::Tick(float elapsed) // STUB: SHH 0x104c6390 // X360 _d n
 		TVector origPosition = m_position;
 		TArray<physics::tests::TWorldTraceOutput> coll;
 		TArray<IObject*> dpObjectsHit;
+		TVector v2;
 		TArray<IObject*> dpIgnore;
 		ICharacter* pChar = 0;
 		TVector v1; v1 = m_position;
-		TVector v2;
 		if (m_templateData->m_MuzzleVelocity != 0.0f)
 		{
 			v2 = m_position + m_direction * m_templateData->m_MuzzleVelocity * elapsed;

@@ -501,7 +501,7 @@ bool TWeaponComponentAmmo::SerializeSaveGame(TArchive& archive) // FUNCTION: SHH
 
 }
 
-void TWeaponComponentAmmo::Tick(const TGTickParams& params) // STUB: SHH 0x10458620 // Retail and X360 _d both build TColor::White() (X360 stdcolor.h:118, in-class) through a this temp ([ebp-0x20] = &[ebp-0x2c]); ours stores into the temp directly with White in class, a named local plus Set, the 4-argument ctor through Set or through this->.
+void TWeaponComponentAmmo::Tick(const TGTickParams& params) // STUB: SHH 0x10458620 // Retail and X360 _d both build TColor::White() (X360 stdcolor.h:118, in-class) through a this temp ([ebp-0x20] = &[ebp-0x2c]); ours stores into the temp directly with White in class, a named local plus Set, the 4-argument ctor through Set or through this->. // X360 _d 590 builds the White() temp through a this temp before the TString (argument order)
 {
 	if (m_debugDrawAmmo && IStandard->base.pIF->pDynamicParams->bDrawDebugWeapon && GetOwner()->GetOwnerID() == TGO::GetPlayer()->GetID())
 	{

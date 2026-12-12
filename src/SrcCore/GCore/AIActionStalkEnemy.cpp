@@ -282,7 +282,7 @@ void TAIActionStalkEnemy::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x10680640
 	pAI->ClearState(STATE_Stalk);
 }
 
-void TAIActionStalkEnemy::DebugText(TArray<TString>& debugText, TAI* pAI) const // STUB: SHH 0x10680680 // Normal trade (StdMathVector.h X360 form `TVector ret(*this)`, +5/-4): ours expands TVector::Normal here, retail calls it; matched under the old `TVector v; v.Set(*this);` body // /Ob1 probe: frame 0xe0 vs retail 0xd0; retail frame with a 64-store inline call first in the body (+64 IL charged before the first site) or 64 more caller statements first in the body (+64 caller IL)
+void TAIActionStalkEnemy::DebugText(TArray<TString>& debugText, TAI* pAI) const // STUB: SHH 0x10680680 // Normal trade (StdMathVector.h X360 form `TVector ret(*this)`, +5/-4): ours expands TVector::Normal here, retail calls it; matched under the old `TVector v; v.Set(*this);` body // /Ob1 probe: frame 0xe0 vs retail 0xd0; retail frame with a 64-store inline call first in the body (+64 IL charged before the first site) or 64 more caller statements first in the body (+64 caller IL) // X360 _d 298 expands Normal with an inline X360 Normalize, so its site choice does not carry to PC
 {
 	Parent::DebugText(debugText, pAI);
 

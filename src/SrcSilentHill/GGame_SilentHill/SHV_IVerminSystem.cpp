@@ -1015,7 +1015,7 @@ void IVerminSystem::TVermin::Tick(float elapsed) // FUNCTION: SHH 0x10ec4da0
 
 
 }
-void IVerminSystem::TVermin::GroundReact() // STUB: SHH 0x10ec7a20 // Retail inlines TVectorP construction in the second ground-plane update.
+void IVerminSystem::TVermin::GroundReact() // STUB: SHH 0x10ec7a20 // Retail inlines TVectorP construction in the second ground-plane update. // body equals the X360 _d lines; X360 _d calls TPlane::Set at 1064 and 1072, PC retail expands both
 {
 	m_bReact = false;
 	m_bStayInStateUntilReact = false;

@@ -2814,7 +2814,7 @@ void TGO::RenderCollisionInfo() // FUNCTION: SHH 0x10218f50
 }
 
 
-void TGO::RenderAwakeCharacters() // STUB: SHH 0x10218f60 // Retail calls TArray<TVector>::TArray() out-of-line where ours inlines it.
+void TGO::RenderAwakeCharacters() // STUB: SHH 0x10218f60 // Retail calls TArray<TVector>::TArray() out-of-line where ours inlines it. // X360 _d agrees with retail site by site (2818 dCharacter TArray<ICharacter*>() expanded, 2838 dVector TArray<TVector>() called) and its lines and locals equal this body, so retail's extra IL before 2838 comes from a header inline form
 {
 	TArray<ICharacter*> dCharacter;
 	List_GetNearObject(reinterpret_cast<TArray<IObject*>&>(dCharacter), TProximity(), ICharacter::GetClassScriptDef(), true, 0xFFFFFFFF, false);
