@@ -527,12 +527,12 @@ IVerminSystem::TVermin::~TVermin() // STUB: SHH 0x10ec3640 // The spline-release
 		m_dpMesh.At(i) = 0;
 	}
 
-	for (unsigned int i = 0; i < static_cast<unsigned int>(m_dAllocatedSplines.Length()); ++i)
+	for (unsigned int iSpline = 0; iSpline < static_cast<unsigned int>(m_dAllocatedSplines.Length()); ++iSpline)
 	{
 		if (ISplineManager::s_pSplineManager)
-			ISplineManager::s_pSplineManager->ReleaseSpline(m_dAllocatedSplines[i]);
+			ISplineManager::s_pSplineManager->ReleaseSpline(m_dAllocatedSplines[iSpline]);
 		else
-			delete m_dAllocatedSplines.At(i);
+			delete m_dAllocatedSplines.At(iSpline);
 	}
 	m_dAllocatedSplines.Reset();
 }

@@ -599,11 +599,11 @@ bool IInvestigationFocusState_Place::PlaceItem(IInstancePtr<IWeapon> pItem) // F
 	return bPlaced;
 }
 
-bool IInvestigationFocusState_Place::PlaceItemImmediate(IInstancePtr<IWeapon> pItem) // STUB: SHH 0x10e6ce90 // The by-value ExpectedItem path starts eight bytes deeper in the frame. // /Ob1 probe: frame 0xe8 vs retail 0xe0; no single budget step gives it (first-site charge 1-64: e8,e8,e8,e8,e8,e8,e8; caller IL 1-64: e8,e8,e8,e8,e8,e8,e8; extra later site: e8,e8,e8,e8,e8,e8,e8)
+bool IInvestigationFocusState_Place::PlaceItemImmediate(IInstancePtr<IWeapon> pWpn) // STUB: SHH 0x10e6ce90 // The by-value ExpectedItem path starts eight bytes deeper in the frame. // /Ob1 probe: frame 0xe8 vs retail 0xe0; no single budget step gives it (first-site charge 1-64: e8,e8,e8,e8,e8,e8,e8; caller IL 1-64: e8,e8,e8,e8,e8,e8,e8; extra later site: e8,e8,e8,e8,e8,e8,e8)
 {
-	IPickup* pPickup = rtti_cast<IPickup>(pItem.GetPtr());
-	bool bExpected = ExpectedItem(pItem);
-	bool bAcceptable = AcceptableItem(pItem);
+	IPickup* pPickup = rtti_cast<IPickup>(pWpn.GetPtr());
+	bool bExpected = ExpectedItem(pWpn);
+	bool bAcceptable = AcceptableItem(pWpn);
 	m_pQueuedObject = 0;
 	m_bHoldInHand = false;
 
@@ -611,21 +611,21 @@ bool IInvestigationFocusState_Place::PlaceItemImmediate(IInstancePtr<IWeapon> pI
 	{
 		SetObject(pPickup);
 		pPickup = rtti_cast<IPickup>(m_pObject.GetPtr());
-		pItem = rtti_cast<IWeapon>(m_pObject.GetPtr());
-		pItem->Mtx_SetWorld(m_pFP->Mtx_GetWorld(), true);
+		pWpn = rtti_cast<IWeapon>(m_pObject.GetPtr());
+		pWpn->Mtx_SetWorld(m_pFP->Mtx_GetWorld(), true);
 
 		if (m_pAttachTo.GetPtr() && pPickup && m_idsAttachPntName != TIDStringLiteral("[not attached]"))
 		{
-			if (pItem.GetPtr())
+			if (pWpn.GetPtr())
 			{
 				TWeaponAttachMsg attachmsg;
 				attachmsg.m_pAttachTo = m_pAttachTo.GetPtr();
 				attachmsg.m_idsAttachPntName = m_idsAttachPntName;
-				pItem->BeginAction(WEAPON_ACTION_ATTACH, &attachmsg);
+				pWpn->BeginAction(WEAPON_ACTION_ATTACH, &attachmsg);
 			}
 		}
 
-		pItem->UnGhost();
+		pWpn->UnGhost();
 		if (pPickup)
 		{
 			pPickup->SetSetupMode(SETUPMODE_STOPPED);
@@ -638,11 +638,11 @@ bool IInvestigationFocusState_Place::PlaceItemImmediate(IInstancePtr<IWeapon> pI
 			m_SndPlace.Set3DPosition(m_pFP->Mtx_GetWorld());
 			m_SndPlace.Play();
 		}
-		if (pItem.GetPtr())
+		if (pWpn.GetPtr())
 		{
-			pItem->BeginAction(WEAPON_ACTION_GLOW_OFF, 0);
-			pItem->BeginAction(WEAPON_ACTION_STOP_HEAD_TRACKING, 0);
-			pItem->GlowDisabled(true);
+			pWpn->BeginAction(WEAPON_ACTION_GLOW_OFF, 0);
+			pWpn->BeginAction(WEAPON_ACTION_STOP_HEAD_TRACKING, 0);
+			pWpn->GlowDisabled(true);
 		}
 
 		m_pQueuedObject = 0;
@@ -658,9 +658,9 @@ bool IInvestigationFocusState_Place::PlaceItemImmediate(IInstancePtr<IWeapon> pI
 		m_pFP->SwitchedStates();
 		m_eState = PLACE_AVAILABLE;
 
-		IInvestigation* pInvestigation = m_pFP->GetInvestigationObject();
-		if (pInvestigation->InvitingOrOff())
-			pInvestigation->SendExitTriggers();
+		IInvestigation* pInv = m_pFP->GetInvestigationObject();
+		if (pInv->InvitingOrOff())
+			pInv->SendExitTriggers();
 
 		return true;
 	}
