@@ -279,7 +279,7 @@ TRndTexture* TRndTextureProcedure_DynamicWater::GetPreviousSimulationTexture() /
 
 
 
-void TRndTextureProcedure_DynamicWater::UpdateSimTextures() // STUB: SHH 0x1107a110 // Sampler 317 displaces BlendEnable_Set 324 (0x16c vs 0x160). Camera dirty-mask, loop, PushCurrent and IsPtrValid forms neutral. GetResourceBase loses 0x1107aa20. Check +2 IL across earlier SetTexture null tests (GetPtr if/else adds a jump).
+void TRndTextureProcedure_DynamicWater::UpdateSimTextures() // FUNCTION: SHH 0x1107a110
 {
 
 	TRndDynamicTexture* pRenderTarget = TRndDynamicTextureManager::AcquireTexture(m_waterSimTextureFormat);
@@ -332,8 +332,8 @@ void TRndTextureProcedure_DynamicWater::UpdateSimTextures() // STUB: SHH 0x1107a
 
 		float invRenderTargetWidthHeight[2];
 
-		invRenderTargetWidthHeight[0] = (float)(1.0 / (float)pRenderTarget->GetTexture()->Width());
-		invRenderTargetWidthHeight[1] = (float)(1.0 / (float)pRenderTarget->GetTexture()->Height());
+		invRenderTargetWidthHeight[0] = 1.0 / (float)pRenderTarget->GetTexture()->Width();
+		invRenderTargetWidthHeight[1] = 1.0 / (float)pRenderTarget->GetTexture()->Height();
 
 		TRndDriver::SetPixelShaderConstant(0x68, invRenderTargetWidthHeight, 0, 1, 1);
 
@@ -342,21 +342,21 @@ void TRndTextureProcedure_DynamicWater::UpdateSimTextures() // STUB: SHH 0x1107a
 
 		float verletFriction[2];
 
-		verletFriction[0] = (float)(2.0 - m_WaterFriction);
-		verletFriction[1] = (float)(1.0 - m_WaterFriction);
+		verletFriction[0] = 2.0 - m_WaterFriction;
+		verletFriction[1] = 1.0 - m_WaterFriction;
 
 		TRndDriver::SetPixelShaderConstant(0x69, verletFriction, 0, 1, 1);
 
 		float temp = m_GravityDampening;
 		TRndDriver::SetPixelShaderConstant(0x6a, &temp, 0, 1, 1);
 
-		temp = (float)(1.0 - m_ReflectionDampening);
+		temp = 1.0 - m_ReflectionDampening;
 		temp = (temp < 0.0) ? 0.0f : ((temp > 1.0) ? 1.0f : temp);
 		TRndDriver::SetPixelShaderConstant(0x6b, &temp, 0, 1, 1);
 
 		TRndDriver::SetPixelShaderConstant(0x6c, &m_WaveSpeed, 0, 1, 1);
 
-		temp = (float)(m_TimeStep / (float)m_SubframeCount);
+		temp = m_TimeStep / m_SubframeCount;
 		TRndDriver::SetPixelShaderConstant(0x6d, &temp, 0, 1, 1);
 
 		static const float normalHeightScale = 18.0f;
