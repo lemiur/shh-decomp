@@ -398,7 +398,7 @@ void TRndMaterial_Particle::LoadFromArchive(TArchive& archive, bool ignoreTextur
 
 
 
-void TRndMaterial_Particle::Enable() // STUB: SHH 0x110c3830 // The instructions agree; ours leaves 16 unused frame bytes between depthCoefficients and the Width/Height temps, retail 4 (at -0x18): the declined SetDepthTexture site reserves 12 bytes of nested-trial locals that retail does not; TRndDisplayManager::GetDefaultDepthBuffer() in place of the friend read is neutral. // /Ob1 probe: frame 0x34 vs retail 0x28; retail frame with a 32-store inline call first in the body (+32 IL charged before the first site) or one more inline site after the last one (one more later site)
+void TRndMaterial_Particle::Enable() // STUB: SHH 0x110c3830 // The instructions agree; ours leaves 16 unused frame bytes between depthCoefficients and the Width/Height temps, retail 4 (at -0x18): the declined SetDepthTexture site reserves 12 bytes of nested-trial locals that retail does not; TRndDisplayManager::GetDefaultDepthBuffer() in place of the friend read is neutral. // /Ob1 probe: frame 0x34 vs retail 0x28; retail frame with a 32-store inline call first in the body (+32 IL charged before the first site) or one more inline site after the last one (one more later site). Sig probes: in ours SetDepthTexture tries SetTexture and the first SetSamplerState (12 bytes: sampler, currentVal, stageIndex), retail SetTexture only; 24 probe stores in GetRenderMode (before the site) give retail, 16 do not. The X360 `const int stateVal` on SetSamplerState (rnddriver_dx9.hpp:244) is byte-neutral tree-wide
 {
 
 	s_bAffectedBySunlight = false;

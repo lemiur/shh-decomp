@@ -217,7 +217,7 @@ TRndVFXDepthOfField::TRndVFXDepthOfField() // FUNCTION: SHH 0x1115e120
 
 
 
-void TRndVFXDepthOfField::Render() // STUB: SHH 0x1115e190 // the four render targets are implicit TRndFrameBuffer conversions (retail lea pattern, X360 _d one line each); every call matches but one: retail expands SetPixelShaderConstant(PS_INV_WIDTH_HEIGHT) after SetPixelShader(gs_pPShaders[1]) (/Ob1 budget; named-local, temporary and implicit mixes tried, none exact). The blur step is a float literal (retail divides by __real@3fe6a09e80000000; X360 _d has no blurStep local). 4-16 caller-IL stores at the end expand it but leave the code 13 bytes short
+void TRndVFXDepthOfField::Render() // STUB: SHH 0x1115e190 // the four render targets are implicit TRndFrameBuffer conversions (retail lea pattern, X360 _d one line each); MCeiling (retail and X360 _d line 300 copy its result through a temp, as in TRndClothMesh::GetCurrentIterationsAndTimestep) and the X360 constant 0.7071068f. Every instruction matches but one /Ob1 decision: retail expands SetPixelShaderConstant(PS_INV_WIDTH_HEIGHT) after SetPixelShader(gs_pPShaders[1]). The X360 `const unsigned int` parameters on the five RndStateStack_DX9.hpp setters called here (BlendEnable, AlphaTestEnable, DepthFunc, CullMode, DepthTest_Set) give the full match, but lose 0x111812d0, 0x11126520 and 0x1115cd80; 4-7 caller-IL stores at the end also expand it
 {
 	if (m_DOFPower <= 0.0)
 		return;
@@ -288,7 +288,7 @@ void TRndVFXDepthOfField::Render() // STUB: SHH 0x1115e190 // the four render ta
 		DrawQuad(0.0f, 0.0f, 1.0f, 1.0f);
 
 
-		const int passesRequired = Ceil(m_DOFPower * m_DOFPower / 0.70710677f);
+		int passesRequired = MCeiling(m_DOFPower * m_DOFPower / 0.7071068f);
 		int blurCount = 0;
 		int destinationBlurIndex = 1;
 		TRndDriver::SetPixelShader(gs_pPShaders[2]);

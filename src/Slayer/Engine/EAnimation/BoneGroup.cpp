@@ -1168,7 +1168,7 @@ const int TBoneGroupManager::RegisterBoneGroupInstance(const TIDString& name, Ha
 
 
 
-void TBoneGroupManager::GetBoneGroupDebugInfo(TArray<TSkeletonBoneGroupsDebugInfo>& debugInfo) // STUB: SHH 0x10fab9b0 // X360 _d body, names and lines (braces at 1175/1179/1187/1189/1191/1194/1196/1198) move the frame 0x148 -> 0x164, retail 0x170: 12 bytes of declined-inline reservation above the named locals still missing; .At(i) at any site shrinks it, unbracing 1189/1191 or 1194/1196 too. The calls agree with X360 _d and retail; the missing 12 bytes sit on line 1200, between the GetSkeletonData temp and the GetName this-temp (ours 12 unused, retail 24; the same gap on line 1188 is 12 in both)
+void TBoneGroupManager::GetBoneGroupDebugInfo(TArray<TSkeletonBoneGroupsDebugInfo>& debugInfo) // STUB: SHH 0x10fab9b0 // X360 _d body, names and lines (braces at 1175/1179/1187/1189/1191/1194/1196/1198) move the frame 0x148 -> 0x164, retail 0x170: 12 bytes of declined-inline reservation above the named locals still missing; .At(i) at any site shrinks it, unbracing 1189/1191 or 1194/1196 too. The calls agree with X360 _d and retail; the missing 12 bytes sit on line 1200, between the GetSkeletonData temp and the GetName this-temp (ours 12 unused, retail 24; the same gap on line 1188 is 12 in both). Sig probes: the 12 bytes are not At (no At trial in either), and 2-8 caller-IL stores at the end give retail exactly (k=1 does not); X360 `const int skeletonData` on GetBoneGroupSkeletonData and post-decrement loops are neutral
 {
 	debugInfo.Clear();
 	for (int i = m_dBoneGroupInstances.Length() - 1; i >= 0; --i)
