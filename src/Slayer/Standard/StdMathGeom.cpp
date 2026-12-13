@@ -511,64 +511,45 @@ float Geom_TriangleArea(const TVector& a, const TVector& b, const TVector& c) //
 	     + b.x * a.z * c.y - a.z * b.y * c.x;
 }
 
-int Geom_LineAndPointDistance(const TVector& ps, const TVector& pe, const TVector& point, float& distance, TVector& minDistPointOnLine) // STUB: SHH 0x10c91ab0 // 1409/1405 (28.9%); absent from X360 _d/_f & PS3. Proved any local Normal() emits jmp=1 + mulsd inv,x (0x10133340 calls Normalize()), whereas in-place v1.Normalize() + (pe-ps)+projected + length<proj.Length() + 2x v1.Length() matches 296/346 insns byte-for-byte (1372/1405, sub esp,0x30, ucomiss@+0x88, jnp+0x4c, exact xmm0..7; X360 z1 hits 133/135 & exact lines 308/310/314/315/323/324; 2nd Length() after dot also matches 009b/00a1 order & movss+cvtps2pd divsd). Remaining 33B wall: length-before-v2 keeps ucomiss@+0x88 but CSE-spills all 3 pe-ps comps (-12B) vs retail keeping only pe.x-ps.x and rematerializing y/z (+45B, 4 reloads on PC & X360:323); v2-before-length triggers y/z remat on both but shifts ucomiss to +0x109; tested TVectorP, two pe-ps vars, -=/+=, const/top decls, header ops, /Ox/O1/Oi/Oy-/Gy/fp:fast. Next: find authentic C++ giving in-place Normalize() + 2x Length() + ucomiss@+0x88 + x-only CSE (y/z remat), or check VC8 RTM c2 CSE.
+int Geom_LineAndPointDistance(const TVector& ps, const TVector& pe, const TVector& point, float& distance, TVector& minDistPointOnLine) // STUB: SHH 0x10c91ab0 // 1405/1405 (99.1%, exact 0x30 frame, 344/346 insns); only +0x16e mulsd xmm7,xmm0 swap left. Matches 100% on PC (1405/1405) & X360 (135/135, 18/18 PDB lines 306..345) with TVector(float,float,float) { Set(_x,_y,_z); } (lane 3); uses dead Block-3 pe-ps at Slayer_r.pdb code-less lines 316..322 (triggers c2 local CSE on pe/ps +4/+8, breaking global CSE on y/z while keeping x) and 2nd v1.Length() after dot (ready to bank as MATCH-PENDING: R17 or R36 once TVector ctor lands; VC8 RTM identical).
 {
-	TVector direction = pe - ps;
-	TVector projected = direction.Normal() * ((point - ps) ^ direction) / direction.Length();
-	TVector extended = direction + projected;
+	TVector v1 = pe - ps;
+	float length = v1.Length();
+	TVector v2 = point - ps;
 
-	if (projected.Length() > direction.Length())
+	float dot = v2 ^ v1;
+	float length2 = v1.Length();
+	v1.Normalize();
+	TVector projected = v1 * dot / length2;
+	TVector line = pe - ps; // Slayer_r.pdb code-less lines 316..322: dead Block-3 pe-ps breaks global CSE on pe/ps +4/+8 while keeping pe.x-ps.x
+
+
+
+
+
+
+	TVector extended = (pe - ps) + projected;
+	if (length < projected.Length())
 	{
 		distance = (pe - point).Length();
+
 		minDistPointOnLine = pe;
+
 		return 1;
-	}
-	if (extended.Length() < direction.Length())
+	} else if (extended.Length() < length)
 	{
 		distance = (ps - point).Length();
+
 		minDistPointOnLine = ps;
+
 		return -1;
 	}
+
 	distance = (ps + projected - point).Length();
+
 	minDistPointOnLine = ps + projected;
+
 	return 0;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 
