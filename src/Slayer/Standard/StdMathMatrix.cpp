@@ -228,7 +228,7 @@ void Matrix3InverseAffineScale(TMatrix3* pDst, const TMatrix3* pSrc) // FUNCTION
 }
 
 
-void Matrix4InverseAffineScale(TMatrix4* pDst, const TMatrix4* pSrc) // STUB: SHH 0x10081600 // 935/935 (+20a..+212 xmm1/xmm2). Unit-local parens/Set/operator*=/Normalize/flags/symtab invariant (scaleRcp[i]/GetXYZ -> +255). TVector(3f){Set(_x,_y,_z);} closes this+10087300+10c90000+10c8f120+BestPlane+LookAt(dir%right) (+ConvHull/SplineTime w/o Normalize parens); blocked only by Geom_PolyArea 10c92540/10c92770 (#68/#84; only v2=TVector(dx,dy,dz) or non-X360 3-local op% keeps PolyArea, latter breaks BestPlane). Needs orchestrator coordination.
+void Matrix4InverseAffineScale(TMatrix4* pDst, const TMatrix4* pSrc) // FUNCTION: SHH 0x10081600
 {
 	TVector r1(pSrc->rx.x, pSrc->ry.x, pSrc->rz.x);
 	TVector r2(pSrc->rx.y, pSrc->ry.y, pSrc->rz.y);
@@ -332,7 +332,7 @@ void Matrix4LookAt(TMatrix4& mOut, const TVector& vEyeLoc, const TVector& vAtLoc
 	}
 	right = vUp % dir;
 
-	up = Cross(dir, right);
+	up = dir % right;
 
 	right.Normalize();
 	up.Normalize();

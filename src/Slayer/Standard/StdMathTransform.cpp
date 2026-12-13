@@ -255,7 +255,7 @@ void TTransform::ApplyRotateParallelToPlane(const TVector& vOrig, const TVector&
 
 
 
-void TTransform::ApplyRotateNormal(const TVector& vOrig, const TVector& vNew) // STUB: SHH 0x10c90000 // 836/836 (+120/+233/+2ae). 40+ unit-local parens/Cross/%/LengthSquared/Normalize/dirty-order variants invariant at #82. TVector(3f){Set(_x,_y,_z);} closes 100% (both 1-line and 3-local op%); blocked only by Geom_PolyArea 10c92540/10c92770 in StdMathGeom.cpp (needs orchestrator coordination on StdMathVector.h + StdMathGeom.cpp).
+void TTransform::ApplyRotateNormal(const TVector& vOrig, const TVector& vNew) // FUNCTION: SHH 0x10c90000
 {
 	if (!vOrig.Compare(vNew, 0.00005f))
 	{
@@ -573,7 +573,7 @@ TRotation& TRotation::operator*=(const TRotation& other) // FUNCTION: SHH 0x10c8
 }
 
 
-TRotation& TRotation::operator+=(const TRotation& other) // STUB: SHH 0x10c8f120 // 743/743 (+271/+275 mulsd xmm5,xmm0 vs xmm0,xmm5). 40+ unit-local parens/Normal/operator*=/X360-order variants invariant at #157. TVector(3f){Set(_x,_y,_z);} closes 100% alone (no op% call); blocked only by Geom_PolyArea 10c92540/10c92770 in StdMathGeom.cpp (needs orchestrator coordination on StdMathVector.h + StdMathGeom.cpp).
+TRotation& TRotation::operator+=(const TRotation& other) // FUNCTION: SHH 0x10c8f120
 {
 	TVector vThis = axis.Normal();
 	vThis *= angle * DEGREES_TO_RADIANS;

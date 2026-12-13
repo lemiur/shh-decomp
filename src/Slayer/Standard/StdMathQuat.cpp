@@ -173,7 +173,7 @@ void TQuat::MakeMatrix(TMatrix4& mat) const // FUNCTION: SHH 0x10085e30
 
 
 
-void TQuat::MakeAxisAngle(TAxisAngle& axisAng) const // STUB: SHH 0x10087300 // 261/261 (+79..+9b mulsd xmm4,xmm0 vs xmm0,xmm4). All 5 statements match X360 _d; 40+ unit-local parens/Set/operator[]/MACos/SetAxis/Normalize variants invariant at #33. TVector(3f){Set(_x,_y,_z);} closes 100% alone (no op% call); blocked only by Geom_PolyArea 10c92540/10c92770 in StdMathGeom.cpp (needs orchestrator coordination on StdMathVector.h + StdMathGeom.cpp).
+void TQuat::MakeAxisAngle(TAxisAngle& axisAng) const // FUNCTION: SHH 0x10087300
 {
 	TVector axis(x, y, z);
 	axis.Normalize();
