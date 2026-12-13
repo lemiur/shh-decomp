@@ -414,10 +414,10 @@ void TKBPosSpline::InterpolateByArcLength(float t, TVector& interpolation) // FU
 
 
 
-inline float Dot(const TVector& pV1, const TVector& pV2) // FUNCTION: SHH 0x1008b9a0
-{
-	return pV1 ^ pV2;
-}
+
+
+
+
 #include "StdMathPlane.h"
 
 float TKBPosSpline::GetTimeFromClosestPosition(const TVector& pos) // FUNCTION: SHH 0x1008ce20
@@ -485,11 +485,11 @@ float TKBPosSpline::GetTimeFromClosestPosition(const TVector& pos) // FUNCTION: 
 	}
 
 
-	float d1 = Dot(pl[0].n, pos) - pl[0].d;
+	float d1 = pl[0].DistanceToPlane(pos);
 	if (d1 < 0.0f)
 		return t[1];
 
-	float d2 = Dot(pl[1].n, pos) - pl[1].d;
+	float d2 = pl[1].DistanceToPlane(pos);
 	if (d2 < 0.0f)
 	{
 		float f = d1 - d2;
@@ -497,7 +497,7 @@ float TKBPosSpline::GetTimeFromClosestPosition(const TVector& pos) // FUNCTION: 
 		return t[1] + (t[2] - t[1]) * f;
 	}
 
-	float d3 = Dot(pl[2].n, pos) - pl[2].d;
+	float d3 = pl[2].DistanceToPlane(pos);
 	if (d3 < 0.0f)
 	{
 		float f = d2 - d3;
