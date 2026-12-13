@@ -511,7 +511,7 @@ float Geom_TriangleArea(const TVector& a, const TVector& b, const TVector& c) //
 	     + b.x * a.z * c.y - a.z * b.y * c.x;
 }
 
-int Geom_LineAndPointDistance(const TVector& ps, const TVector& pe, const TVector& point, float& distance, TVector& minDistPointOnLine) // STUB: SHH 0x10c91ab0 // 1405/1405 (99.1%, exact 0x30 frame, 344/346 insns); only +0x16e mulsd xmm7,xmm0 swap left. Matches 100% on PC (1405/1405) & X360 (135/135, 18/18 PDB lines 306..345) with TVector(float,float,float) { Set(_x,_y,_z); } (lane 3); uses dead Block-3 pe-ps at Slayer_r.pdb code-less lines 316..322 (triggers c2 local CSE on pe/ps +4/+8, breaking global CSE on y/z while keeping x) and 2nd v1.Length() after dot (ready to bank as MATCH-PENDING: R17 or R36 once TVector ctor lands; VC8 RTM identical).
+int Geom_LineAndPointDistance(const TVector& ps, const TVector& pe, const TVector& point, float& distance, TVector& minDistPointOnLine) // FUNCTION: SHH 0x10c91ab0 // MATCH-PENDING: R17, the unused `TVector line = pe - ps;` sits on X360 r lines 316-322, which hold no code; StdMathGeom.obj has no X360 _d body to show what the original statement was. Without it the function drops to 19.1%.
 {
 	TVector v1 = pe - ps;
 	float length = v1.Length();
@@ -521,7 +521,7 @@ int Geom_LineAndPointDistance(const TVector& ps, const TVector& pe, const TVecto
 	float length2 = v1.Length();
 	v1.Normalize();
 	TVector projected = v1 * dot / length2;
-	TVector line = pe - ps; // Slayer_r.pdb code-less lines 316..322: dead Block-3 pe-ps breaks global CSE on pe/ps +4/+8 while keeping pe.x-ps.x
+	TVector line = pe - ps;
 
 
 
