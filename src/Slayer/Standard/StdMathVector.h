@@ -22,7 +22,7 @@ __declspec(align(16)) struct TVector {
 	TVector(const TVectorP& pSrc);
 	void Set(const TVector& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; }
 	TVector() {} // emitted out of line at 0x1007b960
-	TVector(float _x, float _y, float _z) { x = _x; y = _y; z = _z; } // emitted out of line at 0x1007c4b0
+	TVector(float _x, float _y, float _z) { Set(_x, _y, _z); } // emitted out of line at 0x1007c4b0
 	TVector(const TVector& pSrc) { Set(pSrc); } // emitted out of line at 0x1007c4e0
 	bool operator==(const TVector& other) const { return x == other.x && y == other.y && z == other.z; }
 	bool operator!=(const TVector& other) const { return !(x == other.x && y == other.y && z == other.z); }

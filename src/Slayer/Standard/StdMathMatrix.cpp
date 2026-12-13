@@ -332,7 +332,7 @@ void Matrix4LookAt(TMatrix4& mOut, const TVector& vEyeLoc, const TVector& vAtLoc
 	}
 	right = vUp % dir;
 
-	up = Cross(dir, right);
+	up = dir % right;
 
 	right.Normalize();
 	up.Normalize();
