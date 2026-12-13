@@ -7,7 +7,7 @@ TRndCameraBase** TRndCameraState::s_ppCurrentCamera = s_ppCameraStack;
 TRndCameraBase* TRndCameraState::s_pCurrentCamera;
 float TRndCameraState::s_zMin;
 float TRndCameraState::s_zMax = 1.0f;
-float TRndCameraState::s_zMatrixScale;
+float TRndCameraState::s_zMatrixScale = 1.0f;
 float TRndCameraState::s_zMatrixOffset;
 float TRndCameraState::s_vpDepthScale;
 float TRndCameraState::s_vpDepthOffset;

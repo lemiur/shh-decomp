@@ -28,7 +28,7 @@ enum { INVESTIGATION_BLUR_CHANNEL = 6 };
 #include "../../SrcCore/GCore/GObjects/GameCharState.h"
 #include "StdMathPlane.h"
 // GLOBAL: SHH 0x118f8918
-const char* g_TextMessageLocations[] = { "Bottom", "Center" };
+const char* g_TextMessageLocations[] = { "Middle", "Bottom" };
 #include "../../Slayer/Engine/eGraphics/Scene/RndWorld.h"
 #include "../../Slayer/Engine/eGraphics/Scene/RndSector.h"
 #include "../../Slayer/Engine/eGraphics/Scene/RndConvexHull.h"

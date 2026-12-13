@@ -12,7 +12,7 @@ static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 int TConsoleDebugDisplayGrappleCam::m_selectionIndex;
 
 // GLOBAL: SHH 0x118fa038
-float TConsoleDebugDisplayGrappleCam::m_prevElapsed;
+float TConsoleDebugDisplayGrappleCam::m_prevElapsed = 9999999.0f;
 
 TConsoleDebugDisplayGrappleCam::TConsoleDebugDisplayGrappleCam() // FUNCTION: SHH 0x10df45a0
 {

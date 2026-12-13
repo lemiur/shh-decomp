@@ -20,8 +20,8 @@
 
 
 
-
-
+// Retail inlines this into the atexit destructors of the three static managers below.
+inline TGameLinkManager::~TGameLinkManager() { TGameLink* link = m_head; while (link) { TGameLink* next = link->m_next; delete link; link = next; } }
 unsigned int TGameManager::m_flags;
 unsigned __int64 TGameManager::m_previousFrameMiliseconds;
 float TGameManager::m_timeElapsed;

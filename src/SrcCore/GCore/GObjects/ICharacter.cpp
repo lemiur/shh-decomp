@@ -62,7 +62,7 @@ ICharacterParams ICharacter::m_characterParams;
 #include "../../../Slayer/Engine/eGraphics/Geometry/RndMesh.h"
 #include "../AIBrain.h"
 #include "../AIAttributes.h"
-static const TIDString g_idsDefault("Default");
+static const TIDString g_idsDefault = TIDStringLiteral("Default");
 #include "../../GHavokPhysics/HavokPhantom.h"
 #include "../../GHavokPhysics/HavokShapes.h"
 #include "../../GScriptCore/ScriptTimer.h"

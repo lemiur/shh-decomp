@@ -14,20 +14,20 @@ const int INVERSE_SQRT_SEED = 0x5F3759DF;
 #include <TXMLPropertyFormatter.hpp>
 namespace StdAudio
 {
+const char SA_STRING_SCALE0[] = "Scale0";
+const char SA_STRING_SCALE1[] = "Scale1";
+const char SA_STRING_SCALE2[] = "Scale2";
+const char SA_STRING_SCALE3[] = "Scale3";
+const char SA_STRING_SCALE4[] = "Scale4";
+const char SA_STRING_SCALE5[] = "Scale5";
+const char SA_STRING_SCALE6[] = "Scale6";
+const char SA_STRING_SCALE7[] = "Scale7";
 // GLOBAL: SHH 0x118f38c8
 const char* SA_STRINGS_SCALE[8] =
 {
-	"Scale0", "Scale1", "Scale2", "Scale3", "Scale4", "Scale5", "Scale6", "Scale7"
+	SA_STRING_SCALE0, SA_STRING_SCALE1, SA_STRING_SCALE2, SA_STRING_SCALE3, SA_STRING_SCALE4, SA_STRING_SCALE5, SA_STRING_SCALE6, SA_STRING_SCALE7
 };
 }
-
-
-
-
-
-
-
-
 
 
 

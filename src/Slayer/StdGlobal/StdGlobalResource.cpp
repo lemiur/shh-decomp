@@ -35,7 +35,7 @@ TResource_Base* s_pLastResToLoad;
 static int s_globalPakLoadDepth;
 static int s_levelPakLoadDepth;
 #include "../Standard/StdFileHandle.h"
-bool g_isThisProgramExemptFromPrecaching;
+bool g_isThisProgramExemptFromPrecaching = true;
 unsigned __int64 s_clocksStart;
 inline bool TFileName::IsValidPath() const { return pathIndex != -1; }
 

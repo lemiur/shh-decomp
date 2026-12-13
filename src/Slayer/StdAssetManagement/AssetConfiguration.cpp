@@ -10,7 +10,7 @@ namespace PackageSystem
 	// GLOBAL: SHH 0x11b7a188
 	bool s_dIsMultiPlatformType[ASSET_TYPE_COUNT];
 	// GLOBAL: SHH 0x118f3494
-	bool s_isScanningPCPlatform;
+	bool s_isScanningPCPlatform = true;
 	// GLOBAL: SHH 0x11b7a288
 	int s_maxFilenameLength;
 }

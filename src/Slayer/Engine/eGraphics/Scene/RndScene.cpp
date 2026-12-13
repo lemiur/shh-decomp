@@ -18,8 +18,8 @@ TRndSceneLink** TRndSceneLinkManager::s_ppLink; // GLOBAL: SHH 0x11e0ced4
 TRndSceneLink** TRndSceneLinkManager::s_ppNextLink; // GLOBAL: SHH 0x11e0ced8
 unsigned short TRndScene::m_numActiveLists; // GLOBAL: SHH 0x11e0ceec
 TRndScene::TRndAgentInput TRndScene::m_agentInput[RND_SCENE_MAX_LISTS]; // GLOBAL: SHH 0x11e0cef0
-short TRndScene::m_debug3DList; // GLOBAL: SHH 0x11900f6c
-short TRndScene::m_debug2DList; // GLOBAL: SHH 0x11900f70
+short TRndScene::m_debug3DList = -1; // GLOBAL: SHH 0x11900f6c
+short TRndScene::m_debug2DList = -1; // GLOBAL: SHH 0x11900f70
 TRndCameraCache::TRndCameraCache() // FUNCTION: SHH 0x110f3120
 {
 	m_pCamera = 0;

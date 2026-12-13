@@ -19,7 +19,7 @@ static TRndTexture* s_pSharedDepthTexture;
 // GLOBAL: SHH 0x11e89fa4
 static TRndTexture* s_pRotatedNoiseKernel;
 // GLOBAL: SHH 0x11e89fb0
-static TRndSunAtlasSegment s_sunAtlasSegments[4];
+static TRndSunAtlasSegment s_sunAtlasSegments[10];
 
 void TRndShadowMapResource::Create(unsigned int numTextures, unsigned short width, unsigned short height) // FUNCTION: SHH 0x11171f50
 {

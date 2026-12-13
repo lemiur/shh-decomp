@@ -31,7 +31,7 @@
 
 static const char* s_pTextureVariationName[4] = { "[Default]", "_var01", "_var02", NULL };
 static const char* s_pTextureSuffix = NULL;
-static const TIDString s_idsDefaultVariation("Default");
+static const TIDString s_idsDefaultVariation = TIDStringLiteral("Default");
 
 INSTANCE_IMPLEMENT(IMesh, IEntity) // FUNCTION: SHH 0x104185c0 // FUNCTION: SHH 0x104185d0 // FUNCTION: SHH 0x104185e0 // FUNCTION: SHH 0x104185f0 // FUNCTION: SHH 0x10418600
 

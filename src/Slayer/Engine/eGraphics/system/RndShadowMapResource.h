@@ -92,7 +92,7 @@ public:
 	static TRndTexture* GetRotatedNoiseKernel();
 	static void UpdateStaticAtlasScaleAndOffset(unsigned int numSegments, TVector4* pSegments, TVector4* pSegmentsClamp, const TVector4& scaleAndOffset, const TVector4& zScaleOffsetCam, const TVector4& zScaleOffsetWorld);
 	static void CreateSunAtlasBufferData(unsigned int numSegments, TVector4* pSegments, TVector4* pSegmentsClamp);
-	TRndShadowMapResource();
+	TRndShadowMapResource() {}
 	TRndShadowMapResource(unsigned int, unsigned short, unsigned short);
 	~TRndShadowMapResource() { Destroy(); }
 };

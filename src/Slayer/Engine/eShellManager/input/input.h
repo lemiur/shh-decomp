@@ -332,13 +332,13 @@ inline unsigned char TInputData::MapFloat(float f) // FUNCTION: SHH 0x10f47cc0
 {
 	ASSERTMSG(f >= -1.0f && f <= 1.0f, TString("Joystick mapping (%.3f) out of range!\n", f));
 
-	static const float half = 255.0f / 2;
+	static const float half = 254.0f / 2; // R36: retail maps to 0..254 (127.0f), as MapChar divides by 254
 	return static_cast<unsigned char>(f * half + half);
 }
 
 inline float TInputData::MapChar(unsigned char c)
 {
-	static const float DIV_255 = 1.0f / 255.0f;
+	static const float DIV_255 = 1.0f / 254.0f; // R36: retail divides by 254 despite the name (0x3b810204)
 	return static_cast<float>(c) * DIV_255 * 2.0f - 1.0f;
 }
 

@@ -8,7 +8,7 @@
 #include "StdAssert.h"
 #include <string.h>
 
-int TResourcePack::s_nRPEGroupId;
+int TResourcePack::s_nRPEGroupId = 1;
 TArray<TResourcePack::TRPEGroup*> TResourcePack::s_dRPEGroup;
 TResourcePack::TLoadCallback TResourcePack::s_loadCallback;
 #include "StdSeparator.h"

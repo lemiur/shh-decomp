@@ -13,7 +13,7 @@
 #include "TOption.h"
 #include "../../../StdGlobal/EGInterface.h"
 #include "RndParticleInterface.h"
-
+#include <string.h>
 
 
 

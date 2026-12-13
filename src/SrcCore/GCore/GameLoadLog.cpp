@@ -10,7 +10,7 @@ template void TArray<unsigned int>::Clear();
 #include "Slayer/Engine/eGraphics/system/RndDisplayManager.h"
 // include: c:\slayer\PC
 // GLOBAL: SHH 0x118e3734
-bool TGameLoadLog::m_enabled;
+bool TGameLoadLog::m_enabled = true;
 
 
 

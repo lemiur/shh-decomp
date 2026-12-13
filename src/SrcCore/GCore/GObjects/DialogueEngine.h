@@ -32,8 +32,8 @@ struct TDialogueEngine;
 
 struct TFeedbackEngine
 {
-	TFeedbackEngine();
-	~TFeedbackEngine();
+
+
 	enum E_FEEDBACK_LEVEL
 	{
 		E_FB_INFO = 0,

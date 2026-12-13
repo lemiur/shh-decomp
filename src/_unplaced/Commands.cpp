@@ -1,10 +1,10 @@
 #include "Commands.h"
 
 
-static const TIDString s_idsCommand_0x59("s_idsCommand_0x59"); // 0x11a9451c
-static const TIDString s_idsCommand_0x5a("s_idsCommand_0x5a"); // 0x11a943b4
-static const TIDString s_idsCommand_0x5b("s_idsCommand_0x5b"); // 0x11a9442c
-static const TIDString s_idsCommand_0x5c("s_idsCommand_0x5c"); // 0x11a94504
+static const TIDString s_idsCommand_0x59 = TIDStringLiteral("COMMAND_SWEET_HACK_TURN_LEFT"); // 0x11a9451c
+static const TIDString s_idsCommand_0x5a = TIDStringLiteral("COMMAND_SWEET_HACK_TURN_RIGHT"); // 0x11a943b4
+static const TIDString s_idsCommand_0x5b = TIDStringLiteral("COMMAND_SWEET_HACK_LOOK_UP"); // 0x11a9442c
+static const TIDString s_idsCommand_0x5c = TIDStringLiteral("COMMAND_SWEET_HACK_LOOK_DOWN"); // 0x11a94504
 
 unsigned char TIDStringToCommand(const TIDString& id) // FUNCTION: SHH 0x1030d460
 {

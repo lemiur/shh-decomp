@@ -533,19 +533,19 @@ void RandFloat(TVariableDefinition* pVariable1, IVariableQuery::TVariableQuery* 
 void (*g_SetToConstantFunc[3])(TVariableDefinition*, IVariableQuery::TVariableQuery*) = { BoolSetBoolConstant, IntSetIntConstant, FloatSetFloatConstant }; // GLOBAL: SHH 0x118e9450
 void (*g_SetToVariableFunc[3][3])(TVariableDefinition*, TVariableDefinition*) = { { BoolSetBool, 0, 0 }, { 0, IntSetInt, IntSetFloat }, { 0, FloatSetInt, FloatSetFloat } }; // GLOBAL: SHH 0x118e945c
 bool (*g_TestAgainstConstantFunc[3][6])(TVariableDefinition*, IVariableQuery::TVariableQuery*); // GLOBAL: SHH 0x118e9480
-bool (*g_TestAgainstVariable[3][3][6])(TVariableDefinition*, TVariableDefinition*); // GLOBAL: SHH 0x118e94c8
-void (*g_MathWithConstantFunc[3][5])(TVariableDefinition*, IVariableQuery::TVariableQuery*); // GLOBAL: SHH 0x118e95a0
+bool (*g_TestAgainstVariable[3][3][6])(TVariableDefinition*, TVariableDefinition*) = // GLOBAL: SHH 0x118e94c8
+{
+	{ { 0, 0, 0, 0, BoolEqualBool, BoolNotEqualBool }, { 0 }, { 0 } },
+	{ { 0 }, { IntLesserThanOrEqualInt, IntGreaterThanOrEqualInt, IntLessThanInt, IntGreaterThanInt, IntEqualInt, IntNotEqualInt }, { IntLesserThanOrEqualFloat, IntGreaterThanOrEqualFloat, IntLessThanFloat, IntGreaterThanFloat, IntEqualFloat, IntNotEqualFloat } },
+	{ { 0 }, { FloatLesserThanOrEqualInt, FloatGreaterThanOrEqualInt, FloatLessThanInt, FloatGreaterThanInt, FloatEqualInt, FloatNotEqualInt }, { FloatLesserThanOrEqualFloat, FloatGreaterThanOrEqualFloat, FloatLessThanFloat, FloatGreaterThanFloat, FloatEqualFloat, FloatNotEqualFloat } }
+};
+void (*g_MathWithConstantFunc[3][5])(TVariableDefinition*, IVariableQuery::TVariableQuery*) = { { 0 }, { IncrementInt, DecrementInt, AddInt, SubtractInt, MultiplyInt }, { IncrementFloat, DecrementFloat, AddFloat, SubtractFloat, MultiplyFloat } }; // GLOBAL: SHH 0x118e95a0
 void (*g_RandFuncs[3])(TVariableDefinition*, IVariableQuery::TVariableQuery*) = { RandBool, RandInt, RandFloat }; // GLOBAL: SHH 0x118e95dc
-void (*g_MathWithVariableFunc[3][3][5])(TVariableDefinition*, TVariableDefinition*); // GLOBAL: SHH 0x118e95e8
-
-
-
-
-
-
-
-
-
+void (*g_MathWithVariableFunc[3][3][5])(TVariableDefinition*, TVariableDefinition*) = // GLOBAL: SHH 0x118e95e8
+{
+	{ { 0 }, { 0 }, { 0 } },
+	{ { 0 }, { 0, 0, AddIntWithInt, SubtractIntWithInt, MultiplyIntWithInt }, { 0, 0, AddIntWithFloat, SubtractIntWithFloat, MultiplyIntWithFloat } },
+	{ { 0 }, { 0, 0, AddFloatWithInt, SubtractFloatWithInt, MultiplyIntWithInt }, { 0, 0, AddFloatWithFloat, SubtractFloatWithFloat, MultiplyFloatWithFloat } } }; // R36: retail's float-with-int multiply slot holds MultiplyIntWithInt
 IVariableQuery::IVariableQuery() // FUNCTION: SHH 0x1084dd40
 {
 	if (TGO::RunningEditor() && s_dVariable1Array.IsEmpty())
