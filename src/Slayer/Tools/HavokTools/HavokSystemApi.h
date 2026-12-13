@@ -434,7 +434,7 @@ public:
 
 class hkString
 {	hkArray<char> m_string; void setLength(int length);
-public: hkString(const char* s); hkString(const hkString& other); ~hkString(); hkString& operator=(const hkString& other);
+public: hkString(const char* s); hkString(const hkString& other); ~hkString(); hkString& operator=(const hkString& other); int getLength() const;
 	static int sprintf(char* buffer, const char* format, ...); static int strLen(const char* s); static void memCpy(void* dst, const void* src, int n); static void operator delete(void* p) { if (p) { hkThreadMemory& mem = hkThreadMemory::getInstance(); mem.deallocateChunkConstSize(p, sizeof(hkString), HK_MEMORY_CLASS_STRING); } } static void* operator new(unsigned int, void* p) { return p; } static void operator delete(void*, void*) {}
 };
 
@@ -804,7 +804,7 @@ void hkArray<T>::swap(hkArray& a)
 	m_capacityAndFlags = a.m_capacityAndFlags;
 	a.m_capacityAndFlags = c;
 }
-
+inline int hkString::getLength() const { return m_string.getSize() - 1; }
 inline void hkString::setLength(int length)
 {
 	m_string.setSize(length + 1);

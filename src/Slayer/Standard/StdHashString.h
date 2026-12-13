@@ -262,33 +262,33 @@ inline void THashString<T, N>::Insert(const char* lpszKey, T lpData)
 template<class T, int N>
 inline void THashString<T, N>::Clear()
 {
-	TNode* pNext;
-	TNode* pNode;
+	TNode* lpTemp;
+	TNode* lpNode;
 	for (int i = 0; i < m_iSize; ++i)
 	{
-		pNode = m_rglpNodes[i];
-		while (pNode)
+		lpNode = m_rglpNodes[i];
+		while (lpNode)
 		{
-			pNext = pNode->m_lpNext;
-			if ((!Mem_IsInLevelHeap() || !Mem_DataIsInGlobalHeap(pNode->m_lpszKey)) && m_copyStrings)
-				delete[] pNode->m_lpszKey;
+			lpTemp = lpNode->m_lpNext;
+			if (!Mem_IsInLevelHeap() || !Mem_DataIsInGlobalHeap(lpNode->m_lpszKey))
+			{
+				if (m_copyStrings)
+					delete[] lpNode->m_lpszKey;
+			}
 			if (m_pAllocator)
-				m_pAllocator->Free(pNode);
-			else if (!Mem_IsInLevelHeap() || !Mem_DataIsInGlobalHeap(pNode))
-				delete pNode;
-			pNode = pNext;
+			{
+				m_pAllocator->Free(lpNode);
+			}
+			else
+			{
+				if (!Mem_IsInLevelHeap() || !Mem_DataIsInGlobalHeap(lpNode))
+					delete lpNode;
+			}
+			lpNode = lpTemp;
 		}
 		m_rglpNodes[i] = 0;
 	}
 }
-
-
-
-
-
-
-
-
 
 
 
@@ -718,6 +718,12 @@ inline void THashString<T, N>::Replace(const char* lpszKey, T lpData)
 	}
 	else
 		pNode->m_lpszKey = lpszKey;
+}
+
+template<class T, int N, class F>
+inline void ClearAndDelete(THashString<T, N>& hash, const F& f)
+{
+	hash.ClearAndDelete(f);
 }
 
 #endif

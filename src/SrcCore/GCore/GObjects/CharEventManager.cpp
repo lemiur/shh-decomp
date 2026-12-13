@@ -268,7 +268,7 @@ struct TFreeFXHandle
 	}
 };
 
-TCharEventManager::~TCharEventManager() // STUB: SHH 0x10715c90 // Frame bc/b4: retail gapB=80 (ours 96), gapC/D/E=8/0/8 (ours 0/0/8; X360 d also 8/0/8). Budget-rejecting Reset (+150) hits all 6 retail offsets (-24 Reset, +4 Clear::HA::Free, +4 ~TArray, +8 m_fxTable ~HS) but breaks CreateHash (140->116); noinl Reset pulls At in (-4). Next: explain why Reset skips in dtor while kept in CreateHash (c_Reset < c_Clear).
+TCharEventManager::~TCharEventManager() // FUNCTION: SHH 0x10715c90
 {
 	TArray<TFXHandle**> dpHandles;
 	dpHandles.Reserve(m_fxTable.m_table.TableSize());
@@ -277,7 +277,7 @@ TCharEventManager::~TCharEventManager() // STUB: SHH 0x10715c90 // Frame bc/b4: 
 	{
 		IFXHandleManager::ReleaseHandle(*dpHandles[iHandle], false);
 	}
-	m_fxTable.m_table.ClearAndDelete(TFreeFXHandle());
+	ClearAndDelete(m_fxTable.m_table, TFreeFXHandle());
 
 	m_soundByNameTable.m_pairs.Reset();
 	m_soundByNameTable.m_table.Clear();
