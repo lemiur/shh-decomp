@@ -1415,7 +1415,7 @@ void ImagehlpStackWalk(CONTEXT* context) // FUNCTION: SHH 0x10c0ece0 // Follows 
 
 
 
-void LogCallStack(unsigned long CrashPtr, void* ESP_MAX, unsigned int ExceptionCode) // FUNCTION: SHH 0x10c0e230 // MATCH-PENDING: R18, original inline __asm reading esp
+void LogCallStack(unsigned long CrashPtr, void* ESP_MAX, unsigned int ExceptionCode) // FUNCTION: SHH 0x10c0e230 // MATCH-PENDING: R18, original PC inline __asm reading esp (checked _alloca(0), _AddressOfReturnAddress and VC8 intrin.h under /Od /Ob1: none emits mov [ebp-1ch],esp; X360 Exceptions.cpp:1330-1364 captures PPC r1 for PPC frame walk); needs owner ruling on counting ORIGINAL-ASM functions
 {
 	unsigned long* stack_ptr;
 	__asm mov stack_ptr, esp
@@ -1594,7 +1594,7 @@ long WINAPI SlayerExceptionHandler(EXCEPTION_POINTERS* ExceptionInfo) // FUNCTIO
 	return EXCEPTION_CONTINUE_SEARCH;
 }
 
-void TestExceptionHandler() // FUNCTION: SHH 0x10c0fa10 // MATCH-PENDING: R18, original inline __asm reading esp and ebp; retail writes through ctx without setting it
+void TestExceptionHandler() // FUNCTION: SHH 0x10c0fa10 // MATCH-PENDING: R18, original PC inline __asm reading esp/ebp with uninitialized ctx bug (checked _alloca(0), _AddressOfReturnAddress and VC8 intrin.h under /Od /Ob1: none emits mov [ebp-18h],esp or mov [ebp-8],ebp; X360 Exceptions.cpp:1508-1537 uses GetThreadContext); needs owner ruling on counting ORIGINAL-ASM functions
 {
 	EXCEPTION_RECORD* record = new EXCEPTION_RECORD;
 	DWORD callSite = reinterpret_cast<DWORD>(_ReturnAddress());

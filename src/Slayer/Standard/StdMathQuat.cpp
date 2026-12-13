@@ -571,7 +571,7 @@ inline float Tbl_Sin(const float* tbl, float input) // FUNCTION: SHH 0x10086610
 
 // The aligned frame copies the return address into [esp+4] for stack walking.
 // VC8 emits that prologue with debug information (/Z7 or /Zi).
-// FUNCTION: SHH 0x10087d00
+// FUNCTION: SHH 0x10087d00 // MATCH-PENDING: R18, original PC inline __asm SSE/x87 slerp inside disabled if(false) (no #pragma optimize; checked C/intrinsics: __asm jump to C labels disables /O2 across the function and emits dead push ebx/ecx, rcpss, x87 fld/fsqrt/fdivrp/fstp under /arch:SSE2, and original xmm3 overwrite bug; X360 skips straight to scalar path at lines 599-605); needs owner ruling on counting ORIGINAL-ASM functions
 
 TQuat MQuatSlerp(const TQuat& quat_p, const TQuat& quat_q, float t, bool bMakeClosest)
 {
