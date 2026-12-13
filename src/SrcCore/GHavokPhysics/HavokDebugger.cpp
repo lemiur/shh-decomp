@@ -920,7 +920,7 @@ template void hkArray<hkProcessContext*>::releaseMemory();
 
 inline hkString::hkString(const hkString& other) // FUNCTION: SHH 0x10f8c630
 {
-	m_string.setSize(other.m_string.getSize());
+	setLength(other.getLength());
 	memCpy(m_string.begin(), other.m_string.begin(), other.m_string.getSize());
 }
 
@@ -936,4 +936,4 @@ template void hkArray<hkString>::swap(hkArray<hkString>&);
 // FUNCTION: SHH 0x10f8c460 ??1?$hkObjectArray@VhkString@@@@QAE@XZ
 // FUNCTION: SHH 0x10f8cb50 ?reserve@?$hkObjectArray@VhkString@@@@QAEXH@Z
 // FUNCTION: SHH 0x10f8d020 ?swap@?$hkObjectArray@VhkString@@@@QAEXAAV1@@Z
-// STUB: SHH 0x10f8c500 ?pushBack@?$hkObjectArray@VhkString@@@@QAEXABVhkString@@@Z // Frame 84/88 (+4 in -20..-8b gap; all 57i + unwind exact). Sig-probe matrix proves every callee tried in pb is also tried in matched reserve(148/113i) and no untried callee has a 4B footprint (budget sweep k=0..160 across 7 callees only jumps +12 hkArr::res or +16 old.~oa); also tested cx1c getCapacity(), X360 d braces/old[i], hkStr copy in header, out-of-class/FI helpers, max2 forms, dtor/swap/opNew variants (all neutral or grow reserve/insns). Next: inspect Havok 5.0 hkObjectArray.inl/hkString.inl/hkArray.inl text directly when available for a pushBack-only +4 detail.
+// FUNCTION: SHH 0x10f8c500 ?pushBack@?$hkObjectArray@VhkString@@@@QAEXABVhkString@@@Z
