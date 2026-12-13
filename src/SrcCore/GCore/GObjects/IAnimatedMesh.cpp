@@ -250,7 +250,7 @@ void IAnimatedMesh::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1034bd00
 
 	TMatrix4 m4Delta;
 	qRotation.MakeMatrix(m4Delta);
-	m4Delta.SetTranslation(vTranslation);
+	m4Delta.rl.Set(vTranslation);
 
 	Mtx_SetWorld(m4Delta * Mtx_GetWorld(), true);
 
