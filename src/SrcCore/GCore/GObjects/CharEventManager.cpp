@@ -268,7 +268,7 @@ struct TFreeFXHandle
 	}
 };
 
-TCharEventManager::~TCharEventManager() // STUB: SHH 0x10715c90 // Frame bc/b4: retail gapB=80 (ours 96), gapC/D/E=8/0/8 (ours 0/0/8; X360 d also 8/0/8). Budget-rejecting Reset (+150) hits all 6 retail offsets (-24 Reset, +4 Clear::HA::Free, +4 ~TArray, +8 m_fxTable ~HS) but breaks CreateHash (140->116); noinl Reset pulls At in (-4). Next: explain why Reset skips in dtor while kept in CreateHash (c_Reset < c_Clear).
+TCharEventManager::~TCharEventManager() // STUB: SHH 0x10715c90 // Frame bc/b4: retail gapB=80 (ours 96=28 CD+24 Reset+20 Clear+24 ~TA), C/D/E=8/0/8 (ours 0/0/8; X360 d gapB=68, C/D/E=8/0/8). Swept all 12 callees: only skipping ClearAndDelete (+170..180) + X360 braced Clear (stdhashstring.h:477..511 nested if(m_copyStrings) + braced allocator if/else) hits exact 180/80/8/0/8/-76 while keeping CreateHash 140 (Reset skip breaks CreateHash 140->116). Non-inline CD + X360 Clear hits 176/72/8/0/8/-80 (At pulled in by 1 IL), but Slayer_d/r PDBs have flags 0x220 (inline, confirmed VC8 /Zi) on CD, Reset, Clear, ~TA. Next: reproduce X360 d gapB=68/C=8 with XDK 6534 or find why VC8 skips inline ClearAndDelete in dtor.
 {
 	TArray<TFXHandle**> dpHandles;
 	dpHandles.Reserve(m_fxTable.m_table.TableSize());
