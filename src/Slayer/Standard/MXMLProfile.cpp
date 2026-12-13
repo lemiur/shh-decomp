@@ -115,35 +115,35 @@ TString MXMLProfile::GetBranchName(int nBranchIndex) // FUNCTION: SHH 0x10104b60
 
 }
 
-bool MXMLProfile::ChooseBranch(const char* pszBranchName, bool bCreate) // STUB: SHH 0x10104c30 // /O2 register allocation (ebx/ebp) and return-block ordering differ.
+bool MXMLProfile::ChooseBranch(const char* pszBranchName, bool bCreate) // FUNCTION: SHH 0x10104c30
 {
 	CXMLTree* pRoot = GetRoot();
+	CXMLTree* pBranchNode;
+	bool bFound = false;
 	for (int nBranch = 0; nBranch < BranchCount(); ++nBranch)
 	{
-		CXMLTree* pBranchNode = pRoot->GetChild(nBranch);
-		if (pBranchNode && pBranchNode->IsKey(pszBranchName))
+		pBranchNode = pRoot->GetChild(nBranch);
+		if (pBranchNode)
 		{
-			m_pBranch = pBranchNode;
-			return true;
+			if (pBranchNode->IsKey(pszBranchName))
+			{
+				bFound = true;
+				break;
+			}
 		}
 	}
 
-	if (bCreate)
+	if (!bFound && bCreate)
 	{
 		m_pBranch = pRoot->Push(pszBranchName, 0);
 		if (m_pBranch)
-			return true;
+			bFound = true;
 	}
-	return false;
-
-
-
-
-
-
-
-
-
+	else if (bFound)
+	{
+		m_pBranch = pBranchNode;
+	}
+	return bFound;
 }
 
 bool MXMLProfile::ChooseBranch(int nBranchIndex) // FUNCTION: SHH 0x10104cd0
@@ -160,35 +160,35 @@ bool MXMLProfile::ChooseBranch(int nBranchIndex) // FUNCTION: SHH 0x10104cd0
 
 }
 
-CXMLTree* MXMLProfile::GetKey(const char* pszSection, const char* pszEntry) // STUB: SHH 0x10104d20 // /O2 saved register allocation (edi/esi/ebx) and null return tail differ.
+CXMLTree* MXMLProfile::GetKey(const char* pszSection, const char* pszEntry) // FUNCTION: SHH 0x10104d20
 {
-	CXMLTree* pSection = 0;
+	CXMLTree* pNode = 0;
 	int nSection = m_pBranch->HasChildKey(pszSection);
 	if (nSection >= 0 && nSection < m_pBranch->ChildCount())
 	{
-		pSection = m_pBranch->GetChild(nSection);
-		if (pSection)
+		pNode = m_pBranch->GetChild(nSection);
+		if (pNode)
 		{
 			if (!pszEntry)
-				pSection->Pop();
+			{
+				pNode->Pop();
+				pNode = 0;
+			}
 			else
 			{
-				int nEntry = pSection->HasChildKey(pszEntry);
-				if (nEntry >= 0 && nEntry < pSection->ChildCount())
-					return pSection->GetChild(nEntry);
+				int nEntry = pNode->HasChildKey(pszEntry);
+				if (nEntry >= 0 && nEntry < pNode->ChildCount())
+				{
+					pNode = pNode->GetChild(nEntry);
+				}
+				else
+				{
+					pNode = 0;
+				}
 			}
-			return 0;
 		}
 	}
-	return pSection;
-
-
-
-
-
-
-
-
+	return pNode;
 
 
 }
