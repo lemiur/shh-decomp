@@ -55,7 +55,7 @@ void TRGB::Serialize3Byte(TArchive& aArchive) // FUNCTION: SHH 0x10c94890
 }
 
 // ORIGINAL-ASM: the SSE/MMX path is a hand-written __asm block (X360 skips lines 58-164); the C fallback beside it is compiled.
-void cvtColorSource(TColor* dstColors, TRGBA* srcColors, int ColorCount) // FUNCTION: SHH 0x10c94a30 // MATCH-PENDING: R18, original inline __asm SSE/MMX color packing path (X360 skips lines 58-164)
+void cvtColorSource(TColor* dstColors, TRGBA* srcColors, int ColorCount) // FUNCTION: SHH 0x10c94a30 // MATCH-PENDING: R18, original PC inline __asm SSE/MMX color packer (checked <xmmintrin.h>/<mmintrin.h> under /O2 /Ob2: forces and esp,-16, allocates xmm0-xmm1, stores via movd reg+mov; retail keeps unaligned frame, xmm6-xmm7, direct movd/movq [mem],mm0, dec ecx, negative-offset loop; X360 skips lines 60-163); needs owner ruling on counting ORIGINAL-ASM functions
 {
 	if (!ColorCount)
 	{
