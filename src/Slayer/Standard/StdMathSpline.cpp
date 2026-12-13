@@ -420,7 +420,7 @@ inline float Dot(const TVector& pV1, const TVector& pV2) // FUNCTION: SHH 0x1008
 }
 #include "StdMathPlane.h"
 
-float TKBPosSpline::GetTimeFromClosestPosition(const TVector& pos) // STUB: SHH 0x1008ce20 // 2251/2251, 99.3% under the TVector Set constructor: x/y load swap at +701..+728 in Dot(TVector(pl[0].n), pos) - pl[0].d. Closes without the parentheses in TVector::Normalize, which 0x10081e80 needs.
+float TKBPosSpline::GetTimeFromClosestPosition(const TVector& pos) // FUNCTION: SHH 0x1008ce20
 {
 	TKBPosKeyframe* key;
 	// The original assumes a squared distance will fall below the initial bound.
@@ -485,11 +485,11 @@ float TKBPosSpline::GetTimeFromClosestPosition(const TVector& pos) // STUB: SHH 
 	}
 
 
-	float d1 = Dot(TVector(pl[0].n), pos) - pl[0].d;
+	float d1 = Dot(pl[0].n, pos) - pl[0].d;
 	if (d1 < 0.0f)
 		return t[1];
 
-	float d2 = Dot(TVector(pl[1].n), pos) - pl[1].d;
+	float d2 = Dot(pl[1].n, pos) - pl[1].d;
 	if (d2 < 0.0f)
 	{
 		float f = d1 - d2;
@@ -497,7 +497,7 @@ float TKBPosSpline::GetTimeFromClosestPosition(const TVector& pos) // STUB: SHH 
 		return t[1] + (t[2] - t[1]) * f;
 	}
 
-	float d3 = Dot(TVector(pl[2].n), pos) - pl[2].d;
+	float d3 = Dot(pl[2].n, pos) - pl[2].d;
 	if (d3 < 0.0f)
 	{
 		float f = d2 - d3;

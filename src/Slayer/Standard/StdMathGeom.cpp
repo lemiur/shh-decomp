@@ -29,7 +29,7 @@ void LogInput(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector, const 
 }
 
 
-void Geom_ConvexHull(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector, const TPlane& plane, float EPS) // STUB: SHH 0x10c93030 // 3818/3818, 99.1% under the TVector Set constructor (exact frame 0xD8, EH funclet, asserts 34/159). Closes without the parentheses in TVector::Normalize, which 0x10081e80 needs.
+void Geom_ConvexHull(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector, const TPlane& plane, float EPS) // FUNCTION: SHH 0x10c93030
 {
 	ASSERT(dVector.Length()>= 3);
 
@@ -120,12 +120,12 @@ void Geom_ConvexHull(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector,
 			TVector delt = dVector[dSearch[i]] - previous;
 			float length = delt.Normalize();
 			if (length == 0.0f) { cond = 1; continue; }
-			float dot = castDir ^ delt;
+			float dot = (castDir ^ delt);
 
 
 
 			bool bReplace = false;
-			if (dot > bestDot - EPS && dot < bestDot + EPS)
+			if (dot > (bestDot - EPS) && dot < (bestDot + EPS))
 			{
 				if (dSearch[i] == dHullVecIndex[0])
 					bReplace = true;
@@ -511,64 +511,45 @@ float Geom_TriangleArea(const TVector& a, const TVector& b, const TVector& c) //
 	     + b.x * a.z * c.y - a.z * b.y * c.x;
 }
 
-int Geom_LineAndPointDistance(const TVector& ps, const TVector& pe, const TVector& point, float& distance, TVector& minDistPointOnLine) // STUB: SHH 0x10c91ab0 // 1409/1405 (28.9%, exact 0009..013E entry/ucomiss/2x Length stores); frame 0x40 vs 0x30. X360 r lines 308-324 and PC both save pe.x-ps.x and recompute pe.y-ps.y/pe.z-ps.z while normalizing xmm0-2 in-place (no jmp); tested 100+ Normal/Normalize/inv/(pe-ps) forms (Set ctor invariant). Next: isolate IR form yielding in-place Normalize + sub esp,0x30 + y/z rematerialization.
+int Geom_LineAndPointDistance(const TVector& ps, const TVector& pe, const TVector& point, float& distance, TVector& minDistPointOnLine) // FUNCTION: SHH 0x10c91ab0 // MATCH-PENDING: R17, the unused `TVector line = pe - ps;` sits on X360 r lines 316-322, which hold no code; StdMathGeom.obj has no X360 _d body to show what the original statement was. Without it the function drops to 19.1%.
 {
-	TVector direction = pe - ps;
-	TVector projected = direction.Normal() * ((point - ps) ^ direction) / direction.Length();
-	TVector extended = direction + projected;
+	TVector v1 = pe - ps;
+	float length = v1.Length();
+	TVector v2 = point - ps;
 
-	if (projected.Length() > direction.Length())
+	float dot = v2 ^ v1;
+	float length2 = v1.Length();
+	v1.Normalize();
+	TVector projected = v1 * dot / length2;
+	TVector line = pe - ps;
+
+
+
+
+
+
+	TVector extended = (pe - ps) + projected;
+	if (length < projected.Length())
 	{
 		distance = (pe - point).Length();
+
 		minDistPointOnLine = pe;
+
 		return 1;
-	}
-	if (extended.Length() < direction.Length())
+	} else if (extended.Length() < length)
 	{
 		distance = (ps - point).Length();
+
 		minDistPointOnLine = ps;
+
 		return -1;
 	}
+
 	distance = (ps + projected - point).Length();
+
 	minDistPointOnLine = ps + projected;
+
 	return 0;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 
