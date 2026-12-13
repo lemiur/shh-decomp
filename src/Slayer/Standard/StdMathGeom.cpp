@@ -29,7 +29,7 @@ void LogInput(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector, const 
 }
 
 
-void Geom_ConvexHull(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector, const TPlane& plane, float EPS) // STUB: SHH 0x10c93030 // 3818/3818 (exact frame 0xD8, EH funclet, PC asserts 34/159); only +4AE castDir^delt swap left. Matches 100% with TVector(float,float,float) { Set(_x,_y,_z); } in StdMathVector.h (blocked by Matrix4LookAt 0x10082b70 + Geom_PolyArea 0x10c92540/0x10c92770).
+void Geom_ConvexHull(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector, const TPlane& plane, float EPS) // FUNCTION: SHH 0x10c93030
 {
 	ASSERT(dVector.Length()>= 3);
 
@@ -120,12 +120,12 @@ void Geom_ConvexHull(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector,
 			TVector delt = dVector[dSearch[i]] - previous;
 			float length = delt.Normalize();
 			if (length == 0.0f) { cond = 1; continue; }
-			float dot = castDir ^ delt;
+			float dot = (castDir ^ delt);
 
 
 
 			bool bReplace = false;
-			if (dot > bestDot - EPS && dot < bestDot + EPS)
+			if (dot > (bestDot - EPS) && dot < (bestDot + EPS))
 			{
 				if (dSearch[i] == dHullVecIndex[0])
 					bReplace = true;
@@ -335,7 +335,7 @@ void Geom_ConvexHull(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector,
 
 
 }
-float Geom_PolyArea(const TArray<TVector>& dVector) // FUNCTION: SHH 0x10c92540
+float Geom_PolyArea(const TArray<TVector>& dVector) // STUB: SHH 0x10c92540 // 92.9% since TVector(float,float,float) calls Set (owner ruling 2026-12-12): only the vNormal.y term of v1 % v2 swaps mulsd operands (+105..+142). The extra Set inline level inside operator- moves the /O2 tie-break; over 160 genuine variants tried, only TVectorP locals or open-coded subtraction close it.
 {
 	float fArea = 0.0f;
 	
@@ -373,7 +373,7 @@ float Geom_PolyArea(const TArray<TVector>& dVector) // FUNCTION: SHH 0x10c92540
 
 
 }
-float Geom_PolyArea(const TArray<TVector>& dVector, const TArray<int>& dIndex) // FUNCTION: SHH 0x10c92770
+float Geom_PolyArea(const TArray<TVector>& dVector, const TArray<int>& dIndex) // STUB: SHH 0x10c92770 // 93.6% since TVector(float,float,float) calls Set (owner ruling 2026-12-12): same vNormal.y operand swap as 0x10c92540 (+134..+171).
 {
 	float fArea = 0.0f;
 	const TVector& vFirst = dVector[dIndex[0]];
@@ -415,7 +415,7 @@ float Geom_PolyArea(const TArray<TVector>& dVector, const TArray<int>& dIndex) /
 
 }
 
-TPlane Geom_GetBestPlane(const TArray<TVector>& dVector, const TArray<int>& dIndex) // STUB: SHH 0x10c929d0 // 668/668 (97.9%, +133 conversion swap inside Compute). Matches 100% with TVector(float,float,float) { Set(_x,_y,_z); } in StdMathVector.h (blocked by Matrix4LookAt 0x10082b70 + Geom_PolyArea 0x10c92540/0x10c92770).
+TPlane Geom_GetBestPlane(const TArray<TVector>& dVector, const TArray<int>& dIndex) // FUNCTION: SHH 0x10c929d0
 {
 	TPlane plane;
 
@@ -459,7 +459,7 @@ TPlane Geom_GetBestPlane(const TArray<TVector>& dVector, const TArray<int>& dInd
 
 
 }
-TPlane Geom_GetBestPlane(const TArray<TVector>& dVector) // STUB: SHH 0x10c92d20 // 622/622 (98.7%, +10D conversion swap inside Compute). Matches 100% with TVector(float,float,float) { Set(_x,_y,_z); } in StdMathVector.h (blocked by Matrix4LookAt 0x10082b70 + Geom_PolyArea 0x10c92540/0x10c92770).
+TPlane Geom_GetBestPlane(const TArray<TVector>& dVector) // FUNCTION: SHH 0x10c92d20
 {
 	TPlane plane;
 

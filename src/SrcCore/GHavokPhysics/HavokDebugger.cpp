@@ -920,7 +920,7 @@ template void hkArray<hkProcessContext*>::releaseMemory();
 
 inline hkString::hkString(const hkString& other) // FUNCTION: SHH 0x10f8c630
 {
-	m_string.setSize(other.m_string.getSize());
+	setLength(other.getLength());
 	memCpy(m_string.begin(), other.m_string.begin(), other.m_string.getSize());
 }
 
@@ -936,4 +936,4 @@ template void hkArray<hkString>::swap(hkArray<hkString>&);
 // FUNCTION: SHH 0x10f8c460 ??1?$hkObjectArray@VhkString@@@@QAE@XZ
 // FUNCTION: SHH 0x10f8cb50 ?reserve@?$hkObjectArray@VhkString@@@@QAEXH@Z
 // FUNCTION: SHH 0x10f8d020 ?swap@?$hkObjectArray@VhkString@@@@QAEXAAV1@@Z
-// STUB: SHH 0x10f8c500 ?pushBack@?$hkObjectArray@VhkString@@@@QAEXABVhkString@@@Z // Frame 84/88 (+4 in -20..-88 gap). Tried getCapacity() (cx1c patch), old[i] (X360 d), max2(n,cap2), HK_FORCE_INLINE, out-of-class, decl order: all neutral (132/148). Gap=76(reserve:60+16 hkStrCpy)+28(hkStrCpy); +150 budget jumps +16 (old.~oa), fi hkArray::reserve +12. Next: check original Havok 5.0 hkObjectArray.inl/hkString.inl for a pushBack-only +4 detail.
+// FUNCTION: SHH 0x10f8c500 ?pushBack@?$hkObjectArray@VhkString@@@@QAEXABVhkString@@@Z
