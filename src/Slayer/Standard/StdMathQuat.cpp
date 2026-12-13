@@ -173,7 +173,7 @@ void TQuat::MakeMatrix(TMatrix4& mat) const // FUNCTION: SHH 0x10085e30
 
 
 
-void TQuat::MakeAxisAngle(TAxisAngle& axisAng) const // STUB: SHH 0x10087300 // 261/261. TVector(float,float,float) { Set(_x,_y,_z); } in StdMathVector.h closes this 100% (with 0x10081600, 0x10c90000, 0x10c8f120, 0x1008ce20), blocked only by Geom_PolyArea 0x10c92540/0x10c92770 in StdMathGeom.cpp.
+void TQuat::MakeAxisAngle(TAxisAngle& axisAng) const // STUB: SHH 0x10087300 // 261/261 (+79..+9b mulsd xmm4,xmm0 vs xmm0,xmm4). All 5 statements match X360 _d; unit-local Set/assign/operator[]/parens invariant. TVector(3f){Set(_x,_y,_z);} closes 100% with 0 /Od losses across 76,792 claims, blocked only by Geom_PolyArea 0x10c92540/0x10c92770 in StdMathGeom.cpp.
 {
 	TVector axis(x, y, z);
 	axis.Normalize();
@@ -1219,17 +1219,17 @@ TQuat MQuatFromAxisAng(const TAxisAngle& aa) // FUNCTION: SHH 0x10086700
 
 
 
-TAxisAngle MAxisAngFromQuat(const TQuat& q) // STUB: SHH 0x100896d0 // 547/547. Only +107/+111 in inlined TQuat::Normalize (w *= c: mulsd xmm1,xmm0; cvtsd2ss vs xmm0,xmm1; cvtpd2ps). Invariant under trimmed unit, header decls, TAxisAngle/TQuat copy ctors, TQuat::Normalize locals/branches/parens, and X360 SetAxis/SetAngle order.
+TAxisAngle MAxisAngFromQuat(const TQuat& q) // FUNCTION: SHH 0x100896d0
 {
 	TQuat qn(q);
 	TAxisAngle axisAngle;
 
 	qn.Normalize();
 
-	if (qn.w <= -1.0f) qn.w = -1.0f;
-	if (qn.w >= 1.0f) qn.w = 1.0f;
+	if (qn[3] <= -1.0f) qn[3] = -1.0f;
+	if (qn[3] >= 1.0f) qn[3] = 1.0f;
 
-	float omega = MACos(qn.w);
+	float omega = MACos(qn[3]);
 	float s = sinf(omega);
 
 	if (MAbs(s) > 1.0e-6f)
