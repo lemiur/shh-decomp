@@ -335,7 +335,7 @@ void Geom_ConvexHull(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector,
 
 
 }
-float Geom_PolyArea(const TArray<TVector>& dVector) // STUB: SHH 0x10c92540 // 92.9% since TVector(float,float,float) calls Set (owner ruling 2026-12-12): only the vNormal.y term of v1 % v2 swaps mulsd operands (+105..+142). The extra Set inline level inside operator- moves the /O2 tie-break; over 160 genuine variants tried, only TVectorP locals or open-coded subtraction close it.
+float Geom_PolyArea(const TArray<TVector>& dVector) // FUNCTION: SHH 0x10c92540
 {
 	float fArea = 0.0f;
 	
@@ -346,10 +346,10 @@ float Geom_PolyArea(const TArray<TVector>& dVector) // STUB: SHH 0x10c92540 // 9
 	{
 		const TVector& vPrev = pPrev[0];
 		const TVector& vNext = pPrev[1];
-		TVector v1, v2, vNormal;
-		v1 = vPrev - vFirst;
-		v2 = vPrev - vNext;
-		vNormal = v1 % v2;
+		TVector vEdge[2], vNormal;
+		vEdge[0] = vPrev - vFirst;
+		vEdge[1] = vPrev - vNext;
+		vNormal = vEdge[0] % vEdge[1];
 		fArea += vNormal.Length();
 		++pPrev;
 	}
@@ -373,7 +373,7 @@ float Geom_PolyArea(const TArray<TVector>& dVector) // STUB: SHH 0x10c92540 // 9
 
 
 }
-float Geom_PolyArea(const TArray<TVector>& dVector, const TArray<int>& dIndex) // STUB: SHH 0x10c92770 // 93.6% since TVector(float,float,float) calls Set (owner ruling 2026-12-12): same vNormal.y operand swap as 0x10c92540 (+134..+171).
+float Geom_PolyArea(const TArray<TVector>& dVector, const TArray<int>& dIndex) // FUNCTION: SHH 0x10c92770
 {
 	float fArea = 0.0f;
 	const TVector& vFirst = dVector[dIndex[0]];
@@ -384,10 +384,10 @@ float Geom_PolyArea(const TArray<TVector>& dVector, const TArray<int>& dIndex) /
 	{
 		const TVector& vPrev = pData[pIndex[0]];
 		const TVector& vNext = pData[pIndex[1]];
-		TVector v1, v2, vNormal;
-		v1 = vPrev - vFirst;
-		v2 = vPrev - vNext;
-		vNormal = v1 % v2;
+		TVector vEdge[2], vNormal;
+		vEdge[0] = vPrev - vFirst;
+		vEdge[1] = vPrev - vNext;
+		vNormal = vEdge[0] % vEdge[1];
 		fArea += vNormal.Length();
 		++pIndex;
 	}
