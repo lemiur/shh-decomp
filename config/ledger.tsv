@@ -59593,7 +59593,7 @@ va	unit	name	kind	status	current	best	historical	historical_rev	body_hash
 0x10c91950	src/Slayer/Standard/StdMathGeom.cpp	??0TPlane@@QAE@ABUTVector@@M@Z	FUNCTION	MATCH	100.00	100.00	100.00	7830f7099fcacbb2c8094a4f99a7cb6bcc623946	6c6843553702ff50
 0x10c919b0	src/Slayer/Standard/StdMathGeom.cpp	?Geom_TriangleArea@@YAMABUTVector@@00@Z	FUNCTION	MATCH	100.00	100.00	100.00	7830f7099fcacbb2c8094a4f99a7cb6bcc623946	46507533b92fec23
 0x10c91aa0	src/Slayer/Standard/StdMathGeom.cpp	?Data@?$TArray@UTVector@@@@QBEPBUTVector@@XZ	FUNCTION	MATCH	100.00	100.00	100.00	7830f7099fcacbb2c8094a4f99a7cb6bcc623946	e3b0c44298fc1c14
-0x10c91ab0	src/Slayer/Standard/StdMathGeom.cpp	?Geom_LineAndPointDistance@@YAHABUTVector@@00AAMAAU1@@Z	STUB	DIFF	28.81	28.88	28.88	9b78edc1a6e736ac706bcd84b030ae6ab119ea3a	4ef044e46a9e80aa
+0x10c91ab0	src/Slayer/Standard/StdMathGeom.cpp	?Geom_LineAndPointDistance@@YAHABUTVector@@00AAMAAU1@@Z	FUNCTION	PENDING	100.00	100.00	100.00	888e03e2e7e31b26f324e33243d5c33705ba11e6	584b101a38f2ed0f
 0x10c92190	src/Slayer/Standard/StdMathGeom.cpp	??A?$TArray@H@@QBEABHH@Z	FUNCTION	MATCH	100.00	100.00	100.00	7830f7099fcacbb2c8094a4f99a7cb6bcc623946	e3b0c44298fc1c14
 0x10c921a0	src/Slayer/Standard/StdMathGeom.cpp	??A?$TArray@UTVector@@@@QBEABUTVector@@H@Z	FUNCTION	MATCH	100.00	100.00	100.00	7830f7099fcacbb2c8094a4f99a7cb6bcc623946	e3b0c44298fc1c14
 0x10c921b0	src/Slayer/Standard/StdMathGeom.cpp	?LogInput@@YAXAAU?$TArray@H@@ABU?$TArray@UTVector@@@@ABUTPlane@@M@Z	FUNCTION	MATCH	100.00	100.00	100.00	f1086fe894bbe943419a88b9e363aa3a81440701	69af35de27700e96
