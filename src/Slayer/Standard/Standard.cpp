@@ -213,7 +213,7 @@ bool g_bUseSSE;
 
 
 
-// FUNCTION: SHH 0x10c94450 // MATCH-PENDING: R18, original PC inline __asm SSE probe (checked _mm_empty() and <xmmintrin.h> under /O2 /Ob2: _mm_empty omits movaps xmm0,xmm1 and any __m128 is dead-code eliminated while forcing and esp,-16; retail emits unaligned movaps xmm0,xmm1 + emms; X360 skips lines 216-233); needs owner ruling on counting ORIGINAL-ASM functions
+// FUNCTION: SHH 0x10c94450 // ORIGINAL-ASM: original PC inline __asm SSE probe (checked _mm_empty() and <xmmintrin.h> under /O2 /Ob2: _mm_empty omits movaps xmm0,xmm1 and any __m128 is dead-code eliminated while forcing and esp,-16; retail emits unaligned movaps xmm0,xmm1 + emms; X360 skips lines 216-233); needs owner ruling on counting ORIGINAL-ASM functions
 // ORIGINAL-ASM: SSE capability probe executes movaps + emms under SEH
 bool QuerySSE()
 {

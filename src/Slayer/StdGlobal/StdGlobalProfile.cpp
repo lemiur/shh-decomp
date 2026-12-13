@@ -63,7 +63,7 @@ void TImpProfile::Case(const char* pName, int x) // FUNCTION: SHH 0x10f119c0
 
 }
 
-void TImpProfile::Begin(const char* pName) // FUNCTION: SHH 0x10f11ae0 // MATCH-PENDING: R18, original PC inline __asm rdtsc into zero-init local (checked __rdtsc() under /O2 /Ob2: eliminates t=0 and stores eax directly; retail keeps dead mov [esp+4],0 + rdtsc + stack store/reload; X360 skips lines 76-88 and stores literal 0); needs owner ruling on counting ORIGINAL-ASM functions
+void TImpProfile::Begin(const char* pName) // FUNCTION: SHH 0x10f11ae0 // ORIGINAL-ASM: original PC inline __asm rdtsc into zero-init local (checked __rdtsc() under /O2 /Ob2: eliminates t=0 and stores eax directly; retail keeps dead mov [esp+4],0 + rdtsc + stack store/reload; X360 skips lines 76-88 and stores literal 0); needs owner ruling on counting ORIGINAL-ASM functions
 {
 	TTimer* pTimer = Find(pName, true);
 	int t = 0;
@@ -97,7 +97,7 @@ void TImpProfile::Begin(const char* pName) // FUNCTION: SHH 0x10f11ae0 // MATCH-
 
 }
 
-void TImpProfile::End(const char* pName, int abortCount) // FUNCTION: SHH 0x10f11b20 // MATCH-PENDING: R18, original PC inline __asm rdtsc into zero-init local (checked __rdtsc() under /O2 /Ob2: eliminates t=0 and stack round-trip; retail keeps dead mov [esp+18h],0 + rdtsc + stack store/reload; X360 skips lines 108-119 and accumulates 0 - saveTime); needs owner ruling on counting ORIGINAL-ASM functions
+void TImpProfile::End(const char* pName, int abortCount) // FUNCTION: SHH 0x10f11b20 // ORIGINAL-ASM: original PC inline __asm rdtsc into zero-init local (checked __rdtsc() under /O2 /Ob2: eliminates t=0 and stack round-trip; retail keeps dead mov [esp+18h],0 + rdtsc + stack store/reload; X360 skips lines 108-119 and accumulates 0 - saveTime); needs owner ruling on counting ORIGINAL-ASM functions
 {
 	TTimer* pTimer = Find(pName, true);
 	if (pTimer->enabled)

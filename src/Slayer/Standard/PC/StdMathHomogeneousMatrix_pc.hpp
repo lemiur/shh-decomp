@@ -132,7 +132,7 @@ inline TMatrix4& TMatrix4::operator=(const TMatrix4x4& src) // FUNCTION: SHH 0x1
 	return *this;
 }
 // ORIGINAL-ASM: the SSE path is a hand-written __asm block (esi, edi and edx loaded from the arguments; movups, shufps, mulps, addps); the C fallback beside it is compiled
-inline void Matrix4x4Mul(TMatrix4x4* pDst, const TMatrix4x4* p1, const TMatrix4x4* p2) // FUNCTION: SHH 0x10346780 // MATCH-PENDING: R18, original PC inline __asm SSE matmul (checked <xmmintrin.h> under /Od /Ob1: forces and esp,-16 and stack spills; retail keeps unaligned frame, esi/edi/edx, xmm0-xmm7 live, shufps xmm0,xmm2,0; X360 uses scalar stdmathhomogeneousmatrix_x360.hpp:136-155); needs owner ruling on counting ORIGINAL-ASM functions
+inline void Matrix4x4Mul(TMatrix4x4* pDst, const TMatrix4x4* p1, const TMatrix4x4* p2) // FUNCTION: SHH 0x10346780 // ORIGINAL-ASM: original PC inline __asm SSE matmul (checked <xmmintrin.h> under /Od /Ob1: forces and esp,-16 and stack spills; retail keeps unaligned frame, esi/edi/edx, xmm0-xmm7 live, shufps xmm0,xmm2,0; X360 uses scalar stdmathhomogeneousmatrix_x360.hpp:136-155); needs owner ruling on counting ORIGINAL-ASM functions
 {
 	ASSERTMSG(((Ulong)(pDst) & 0xF) == 0, TErrorString("Address 0x%08X not 16-byte aligned!", pDst));
 	ASSERTMSG(((Ulong)(p1) & 0xF) == 0, TErrorString("Address 0x%08X not 16-byte aligned!", p1));

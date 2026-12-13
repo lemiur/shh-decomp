@@ -177,6 +177,11 @@ void rulecheck_file(RuleCheck *rc, const Project *p, const char *rel, bool advis
     char pending_name[NS_NAME] = "";
     int depth = 0;
     bool pending_ns = false, in_macro = false;
+    // R18 does not apply inside a function the original wrote in assembly: a "// ORIGINAL-ASM: <evidence>" note on
+    // its marker line or on a banner line above it opens the exemption, which ends when that function's body closes
+    // (owner ruling 2026-12-12: evidenced ORIGINAL-ASM functions count as matched).
+    int asm_ok_depth = -1;
+    bool asm_ok_open = false;
     for (char *line = text; line;) {
         char *nl = strchr(line, '\n');
         if (nl) *nl = 0;
@@ -192,7 +197,15 @@ void rulecheck_file(RuleCheck *rc, const Project *p, const char *rel, bool advis
         bool file_scope = true;
         for (int s = 0; s < depth && s < MAX_SCOPE; s++)
             if (!ns_scope[s]) file_scope = false;
-        if (has_word(code, "__asm") || has_word(code, "_asm") || has_word(code, "_emit") || has_word(code, "__emit"))
+        {
+            const char *oa = strstr(line, "ORIGINAL-ASM:");
+            if (oa) {
+                oa += 13;
+                while (isspace((unsigned char)*oa)) oa++;
+                if (*oa) { asm_ok_depth = depth; asm_ok_open = false; }
+            }
+        }
+        if (asm_ok_depth < 0 && (has_word(code, "__asm") || has_word(code, "_asm") || has_word(code, "_emit") || has_word(code, "__emit")))
             add(rc, rel, lineno, "R18", true, "assembly in source");
         // A GCC asm statement ("asm volatile(", "__asm__ __volatile__") cannot compile under VC8, so a line holding one
         // sits in an inactive preprocessor branch (vendored upstream code for other targets): dead code, not fake code.
@@ -309,10 +322,12 @@ void rulecheck_file(RuleCheck *rc, const Project *p, const char *rel, bool advis
                         strcpy(ns_name[depth], pending_ns ? pending_name : "\x01");
                     }
                     depth++;
+                    if (asm_ok_depth >= 0 && depth > asm_ok_depth) asm_ok_open = true;
                     pending_ns = false;
                     pending_name[0] = 0;
                 } else if (*c == '}') {
                     if (depth > 0) depth--;
+                    if (asm_ok_depth >= 0 && asm_ok_open && depth <= asm_ok_depth) { asm_ok_depth = -1; asm_ok_open = false; }
                 } else if (*c == ';') pending_ns = false;
             }
         }

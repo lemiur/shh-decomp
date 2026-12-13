@@ -56,7 +56,7 @@ void Matrix3Mul(TMatrix3* pDst, const TMatrix3* p1, const TMatrix3* p2) // FUNCT
 
 // ORIGINAL-ASM: the SSE path is a hand-written __asm block (esi, edi and ebx loaded from the arguments; movaps, shufps, mulps,
 // addps); the C fallback beside it is compiled
-void Matrix4Mul(TMatrix4* pDst, const TMatrix4* p1, const TMatrix4* p2) // FUNCTION: SHH 0x10c8bf00 // MATCH-PENDING: R18, original PC inline __asm SSE matmul (checked <xmmintrin.h> under /Od /Ob1: forces and esp,-16 and stack spills; retail keeps unaligned frame, esi/edi/ebx, xmm0-xmm2/xmm4-xmm7 live; X360 uses scalar StdMathMatrix_X360.cpp:55-67); needs owner ruling on counting ORIGINAL-ASM functions
+void Matrix4Mul(TMatrix4* pDst, const TMatrix4* p1, const TMatrix4* p2) // FUNCTION: SHH 0x10c8bf00 // ORIGINAL-ASM: original PC inline __asm SSE matmul (checked <xmmintrin.h> under /Od /Ob1: forces and esp,-16 and stack spills; retail keeps unaligned frame, esi/edi/ebx, xmm0-xmm2/xmm4-xmm7 live; X360 uses scalar StdMathMatrix_X360.cpp:55-67); needs owner ruling on counting ORIGINAL-ASM functions
 {
 	if (g_bUseSSE)
 	{
@@ -154,7 +154,7 @@ void Matrix4Mul(TMatrix4* pDst, const TMatrix4* p1, const TMatrix4* p2) // FUNCT
 
 // ORIGINAL-ASM: the SSE path is a hand-written __asm block (esi, edi and ebx loaded from the arguments; movaps, shufps, mulps,
 // addps); the C fallback beside it is compiled
-void Matrix4Mul(TMatrix4* pDst, const TMatrix4* p1, const TMatrix3* p2) // FUNCTION: SHH 0x10c8c350 // MATCH-PENDING: R18, original PC inline __asm SSE matmul (checked <xmmintrin.h> under /Od /Ob1: forces and esp,-16 and stack spills; retail keeps unaligned frame, esi/edi/ebx, xmm0-xmm2/xmm4-xmm6 live; X360 uses scalar StdMathMatrix_X360.cpp:73-90); needs owner ruling on counting ORIGINAL-ASM functions
+void Matrix4Mul(TMatrix4* pDst, const TMatrix4* p1, const TMatrix3* p2) // FUNCTION: SHH 0x10c8c350 // ORIGINAL-ASM: original PC inline __asm SSE matmul (checked <xmmintrin.h> under /Od /Ob1: forces and esp,-16 and stack spills; retail keeps unaligned frame, esi/edi/ebx, xmm0-xmm2/xmm4-xmm6 live; X360 uses scalar StdMathMatrix_X360.cpp:73-90); needs owner ruling on counting ORIGINAL-ASM functions
 {
 	ASSERTMSG(((Ulong)(pDst) & 0xF) == 0, TErrorString("Address 0x%08X not 16-byte aligned!", pDst));
 	ASSERTMSG(((Ulong)(p1) & 0xF) == 0, TErrorString("Address 0x%08X not 16-byte aligned!", p1));

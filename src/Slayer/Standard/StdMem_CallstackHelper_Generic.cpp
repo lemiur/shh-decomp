@@ -240,7 +240,7 @@ void TStdMem_CallstackHelper::GetCurrentCallstackAddresses(unsigned int* pAddres
 
 
 
-void TStdMem_CallstackHelper::SaveStackTrace(void** pAddresses, unsigned int nCallstackLevels, unsigned int nSkip) // FUNCTION: SHH 0x10cb4200 // MATCH-PENDING: R18, original VLD inline __asm reading [ebp+4] and ebp (checked _ReturnAddress/_AddressOfReturnAddress and VC8 intrin.h under /Od /Ob1: no IA32 intrinsic emits mov [ebp-8],ebp; X360 uses StdMem_CallstackHelper_Xbox.cpp:92-101); needs owner ruling on counting ORIGINAL-ASM functions
+void TStdMem_CallstackHelper::SaveStackTrace(void** pAddresses, unsigned int nCallstackLevels, unsigned int nSkip) // FUNCTION: SHH 0x10cb4200 // ORIGINAL-ASM: original VLD inline __asm reading [ebp+4] and ebp (checked _ReturnAddress/_AddressOfReturnAddress and VC8 intrin.h under /Od /Ob1: no IA32 intrinsic emits mov [ebp-8],ebp; X360 uses StdMem_CallstackHelper_Xbox.cpp:92-101); needs owner ruling on counting ORIGINAL-ASM functions
 {
 	if (!s_bInitializationAttempted)
 	{

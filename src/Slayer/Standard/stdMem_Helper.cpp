@@ -70,7 +70,7 @@ void MemSet(void* pDst, int pData, unsigned int pLen) // FUNCTION: SHH 0x100fac8
 
 }
 
-void MemSet2(void* pDst, unsigned short sData, unsigned int numShorts) // FUNCTION: SHH 0x100face0 // MATCH-PENDING: R18, original PC inline __asm paired-short fill loop (checked __stosw and C under /Od /Ob1: __stosw emits rep stosw; retail manually pushes/pops ecx/eax/edx, emits redundant xor eax,eax, test edx,2/jnz bug, and 1-byte dec ecx loop; X360 skips lines 84-128 to a C loop); needs owner ruling on counting ORIGINAL-ASM functions
+void MemSet2(void* pDst, unsigned short sData, unsigned int numShorts) // FUNCTION: SHH 0x100face0 // ORIGINAL-ASM: original PC inline __asm paired-short fill loop (checked __stosw and C under /Od /Ob1: __stosw emits rep stosw; retail manually pushes/pops ecx/eax/edx, emits redundant xor eax,eax, test edx,2/jnz bug, and 1-byte dec ecx loop; X360 skips lines 84-128 to a C loop); needs owner ruling on counting ORIGINAL-ASM functions
 {
 	if (!numShorts)
 		return;
@@ -134,7 +134,7 @@ Done:
 
 
 
-void MemSet4(void* pDst, unsigned int data, unsigned int numLongs) // FUNCTION: SHH 0x100fae00 // MATCH-PENDING: R18, original PC inline __asm dword fill loop (checked __stosd and C under /Od /Ob1: __stosd emits rep stosd; retail manually pushes/pops eax/ecx/edx and runs a 1-byte dec ecx register loop; X360 skips lines 147-166 to a C loop); needs owner ruling on counting ORIGINAL-ASM functions
+void MemSet4(void* pDst, unsigned int data, unsigned int numLongs) // FUNCTION: SHH 0x100fae00 // ORIGINAL-ASM: original PC inline __asm dword fill loop (checked __stosd and C under /Od /Ob1: __stosd emits rep stosd; retail manually pushes/pops eax/ecx/edx and runs a 1-byte dec ecx register loop; X360 skips lines 147-166 to a C loop); needs owner ruling on counting ORIGINAL-ASM functions
 {
 	if (!numLongs)
 		return;
