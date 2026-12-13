@@ -20,7 +20,7 @@ template physics::TRigidBody* rtti_cast<physics::TRigidBody>(TRTTI*);
 #include "../../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
 #include "StdBitField.h"
 // GLOBAL: SHH 0x118e4794
-const char* damageTypeStrings[] = { "None" };
+const char* damageTypeStrings[] = { "None", "Fire" };
 static const float DEFAULT_CAPSULE_RADIUS_RATIO = 0.33f;
 
 #include "../../GScriptCore/Scripting.h"

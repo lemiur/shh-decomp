@@ -13,7 +13,7 @@
 #include "GObjects/GO.h"
 #include "GObjects/TNavMeshRenderer.h"
 #include "AIDebugCommands.h"
-
+#include <string.h>
 inline TAIDebugMsg::TAIDebugMsg(int nDebugLevel, TAI* pAI, char* category, char* msg, char* fileName, int lineNum) : m_pNext(0)
 {
 	m_category = category;

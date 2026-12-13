@@ -10,7 +10,7 @@ extern const hkClass hkpConvexShapeClass;
 
 class hkpBoxShape : public hkpConvexShape
 {
-public:
+public: virtual void getAabbImpl(const class hkTransform&, float, class hkAabb&) const; virtual hkBool castRayImpl(const struct hkpShapeRayCastInput&, struct hkpShapeRayCastOutput&) const;
 	hkpBoxShape(const hkVector4& halfExtents, float radius = hkConvexShapeDefaultRadius);
 	const hkVector4& getHalfExtents() const { return m_halfExtents; }
 
@@ -19,7 +19,7 @@ public:
 
 class hkpTriangleShape : public hkpConvexShape
 {
-public:
+public: virtual void getAabbImpl(const class hkTransform&, float, class hkAabb&) const; virtual hkBool castRayImpl(const struct hkpShapeRayCastInput&, struct hkpShapeRayCastOutput&) const;
 	hkpTriangleShape(const hkVector4& v0, const hkVector4& v1, const hkVector4& v2, float radius = hkConvexShapeDefaultRadius) // FUNCTION: SHH 0x10fa0200 ??0hkpTriangleShape@@QAE@ABVhkVector4@@00M@Z
 		: hkpConvexShape(HK_SHAPE_TRIANGLE, radius)
 	{
@@ -44,7 +44,7 @@ public:
 
 class hkpConvexTranslateShape : public hkpConvexShape
 {
-public:
+public: virtual void castRayWithCollector(const struct hkpShapeRayCastInput&, const class hkpCdBody&, class hkpRayHitCollector&) const; virtual void getAabbImpl(const class hkTransform&, float, class hkAabb&) const; virtual hkBool castRayImpl(const struct hkpShapeRayCastInput&, struct hkpShapeRayCastOutput&) const;
 	HK_DECLARE_CLASS_ALLOCATOR(HK_MEMORY_CLASS_COLLIDE);
 	hkpConvexTranslateShape(const hkpConvexShape* childShape, const hkVector4& translation);
 	const hkpConvexShape* getChildShape() const { return static_cast<const hkpConvexShape*>(m_childShape.getChild()); }
@@ -57,7 +57,7 @@ public:
 
 class hkpConvexTransformShape : public hkpConvexShape
 {
-public:
+public: virtual void castRayWithCollector(const struct hkpShapeRayCastInput&, const class hkpCdBody&, class hkpRayHitCollector&) const; virtual void getAabbImpl(const class hkTransform&, float, class hkAabb&) const; virtual hkBool castRayImpl(const struct hkpShapeRayCastInput&, struct hkpShapeRayCastOutput&) const;
 	HK_DECLARE_CLASS_ALLOCATOR(HK_MEMORY_CLASS_COLLIDE);
 	hkpConvexTransformShape(const hkpConvexShape* childShape, const hkTransform& transform);
 	const hkpConvexShape* getChildShape() const { return static_cast<const hkpConvexShape*>(m_childShape.getChild()); }
@@ -108,7 +108,7 @@ public:
 
 class hkpMoppBvTreeShape : public hkpShape
 {
-public:
+public: virtual void castRayWithCollector(const struct hkpShapeRayCastInput&, const class hkpCdBody&, class hkpRayHitCollector&) const; virtual void getAabbImpl(const class hkTransform&, float, class hkAabb&) const; virtual hkBool castRayImpl(const struct hkpShapeRayCastInput&, struct hkpShapeRayCastOutput&) const; // pure in hkpShape; defined in the Havok library
 	hkpMoppBvTreeShape(const hkpShapeCollection* shapeCollection, const hkpMoppCode* code);
 	const hkpShape* getChild() const { return m_child.getChild(); }
 	const hkpShapeCollection* getShapeCollection() const { return static_cast<const hkpShapeCollection*>(m_child.getChild()); }
@@ -244,7 +244,7 @@ public:
 
 class hkpConvexVerticesShape : public hkpConvexShape
 {
-public:
+public: virtual void getAabbImpl(const class hkTransform&, float, class hkAabb&) const; virtual hkBool castRayImpl(const struct hkpShapeRayCastInput&, struct hkpShapeRayCastOutput&) const;
 	HK_DECLARE_CLASS_ALLOCATOR(HK_MEMORY_CLASS_COLLIDE);
 	hkpConvexVerticesShape(const hkStridedVertices& vertsIn, const hkArray<hkVector4>& planeEquations, float radius = hkConvexShapeDefaultRadius);
 	void getOriginalVertices(hkArray<hkVector4>& vertices) const;

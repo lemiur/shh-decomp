@@ -2594,7 +2594,7 @@ void TGame::FrameUpdate_Sound(float elapsed) // FUNCTION: SHH 0x101c6f30
 
 
 // GLOBAL: SHH 0x118e36e8
-int frameRegister;
+int frameRegister = 1;
 
 
 // TGame::ExecFrame

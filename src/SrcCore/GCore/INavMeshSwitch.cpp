@@ -20,8 +20,8 @@ static const char* s_szFlagOps[3] =
 #include "../../Slayer/Tools/HavokTools/GNavMesh/nm_face.h"
 INSTANCE_IMPLEMENT(INavMeshSwitch, IAIHintRegion) // FUNCTION: SHH 0x106c5580 // FUNCTION: SHH 0x106c5590 // FUNCTION: SHH 0x106c55a0 // FUNCTION: SHH 0x106c55b0 // FUNCTION: SHH 0x106c55c0
 
-static TIDString idsNone("<None>");
-static TIDString idsEnabled("Enabled");
+static TIDString idsNone = TIDStringLiteral("[None]");
+static TIDString idsEnabled = TIDStringLiteral("[Enabled]");
 #include <Slayer\standard\StdBitField.h>
 
 

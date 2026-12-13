@@ -6,30 +6,30 @@
 #include "StdTrivialMemoryPool.h"
 #include "../StdOS/StdThreading.h"
 #include <string.h>
-
+#include "StdEndian.h"
 namespace
 {
 	const unsigned int BOOL_BYTE_VERSION = 0x000b0008; // Name inferred from the one-byte bool format.
 	const unsigned int MARK = 0xbeef;
 }
-void SwapEndian2(void* pData) // FUNCTION: SHH 0x100a80c0
-{
-	unsigned char* data = static_cast<unsigned char*>(pData);
-	unsigned char first = data[0];
-	data[0] = data[1];
-	data[1] = first;
-}
 
-void SwapEndian4(void* pData) // FUNCTION: SHH 0x100a80e0
-{
-	unsigned char* data = static_cast<unsigned char*>(pData);
-	unsigned char first = data[0];
-	data[0] = data[3];
-	data[3] = first;
-	unsigned char second = data[1];
-	data[1] = data[2];
-	data[2] = second;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -126,7 +126,7 @@ TArchive& TArchiveReadFile::operator<<(int& v) // FUNCTION: SHH 0x100a82a0
 	Serialize(&v, sizeof(v));
 
 	if (m_requiresEndianSwap)
-		SwapEndian4(&v);
+		SwapEndian(v);
 	return *this;
 }
 TArchive& TArchiveReadFile::operator<<(unsigned int& v) // FUNCTION: SHH 0x100a82f0
@@ -134,7 +134,7 @@ TArchive& TArchiveReadFile::operator<<(unsigned int& v) // FUNCTION: SHH 0x100a8
 	Serialize(&v, sizeof(v));
 
 	if (m_requiresEndianSwap)
-		SwapEndian4(&v);
+		SwapEndian(v);
 	return *this;
 }
 TArchive& TArchiveReadFile::operator<<(char& v) // FUNCTION: SHH 0x100a8340
@@ -647,8 +647,8 @@ void TArchiveReadFile::ChunkBegin(const char* pachId, unsigned int engineVersion
 	Serialize(&chunkHeader, sizeof(chunkHeader));
 	if (m_requiresEndianSwap)
 	{
-		SwapEndian4(&chunkHeader.engineVersionNumber);
-		SwapEndian4(&chunkHeader.sizeOfData);
+		SwapEndian(chunkHeader.engineVersionNumber);
+		SwapEndian(chunkHeader.sizeOfData);
 	}
 	chunkHeader.achId[4] = 0;
 	ASSERTMSG(!StrICmp(pachId, chunkHeader.achId), TString("While reading file \"%s\": Expecting chunk with id = \"%s\", but found the following string instead: \"%s\"", GetName(), pachId, chunkHeader.achId));
@@ -991,8 +991,8 @@ void TArchiveWriteFile::ChunkBegin(const char* pachId, unsigned int engineVersio
 	if (m_requiresEndianSwap)
 	{
 		TEIFFChunkHeader chunkHeaderCopy = chunkHeader;
-		SwapEndian4(&chunkHeaderCopy.engineVersionNumber);
-		SwapEndian4(&chunkHeaderCopy.sizeOfData);
+		SwapEndian(chunkHeaderCopy.engineVersionNumber);
+		SwapEndian(chunkHeaderCopy.sizeOfData);
 		Serialize(&chunkHeaderCopy, sizeof(chunkHeaderCopy));
 	}
 	else
@@ -1112,15 +1112,15 @@ bool TArchive::GetRequiresEndianSwap() const // FUNCTION: SHH 0x100a8080
 	return false;
 }
 
-void SwapEndian(unsigned int& data) // FUNCTION: SHH 0x100a8110
-{
-	SwapEndian4(&data);
-}
 
-void SwapEndian(int& data) // FUNCTION: SHH 0x100a8140
-{
-	SwapEndian4(&data);
-}
+
+
+
+
+
+
+
+
 
 
 

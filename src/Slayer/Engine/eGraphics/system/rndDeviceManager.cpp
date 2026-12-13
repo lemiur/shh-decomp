@@ -16,7 +16,7 @@ float TRndDeviceManager::s_gammaAdjustment;
 float TRndDeviceManager::s_lastGammaAdjNeg1To1;
 unsigned int TRndDeviceManager::s_renderThreadID;
 unsigned int TRndDeviceManager::s_ownerThreadID;
-volatile bool TRndDeviceManager::s_bActivated; // volatile: retail decorated name and X360 type
+volatile bool TRndDeviceManager::s_bActivated = true; // volatile: retail decorated name and X360 type
 unsigned int g_renderThreadID;
 unsigned int g_mainThreadID;
 static bool s_bOwnerThreadIsMainThread;
