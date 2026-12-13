@@ -248,6 +248,7 @@ inline TVector& TVector::operator+=(const TVector& pSrc) // FUNCTION: SHH 0x1009
 	z += pSrc.z;
 	return *this;
 }
+inline float Dot(const TVector& pV1, const TVector& pV2) { return pV1 ^ pV2; } // FUNCTION: SHH 0x1008b9a0
 inline TVector Cross(const TVector& p1, const TVector& p2) { return p1 % p2; } // FUNCTION: SHH 0x10c8fcb0
 inline TVector Normal(const TVector& source) { return source.Normal(); }
 extern const TVector g_vX; extern const TVector g_vY;
