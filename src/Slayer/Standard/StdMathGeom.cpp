@@ -29,7 +29,7 @@ void LogInput(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector, const 
 }
 
 
-void Geom_ConvexHull(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector, const TPlane& plane, float EPS) // STUB: SHH 0x10c93030 // 3818/3818, 99.1% under the TVector Set constructor (exact frame 0xD8, EH funclet, asserts 34/159). Closes without the parentheses in TVector::Normalize, which 0x10081e80 needs.
+void Geom_ConvexHull(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector, const TPlane& plane, float EPS) // FUNCTION: SHH 0x10c93030
 {
 	ASSERT(dVector.Length()>= 3);
 
@@ -120,12 +120,12 @@ void Geom_ConvexHull(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector,
 			TVector delt = dVector[dSearch[i]] - previous;
 			float length = delt.Normalize();
 			if (length == 0.0f) { cond = 1; continue; }
-			float dot = castDir ^ delt;
+			float dot = (castDir ^ delt);
 
 
 
 			bool bReplace = false;
-			if (dot > bestDot - EPS && dot < bestDot + EPS)
+			if (dot > (bestDot - EPS) && dot < (bestDot + EPS))
 			{
 				if (dSearch[i] == dHullVecIndex[0])
 					bReplace = true;
