@@ -5,7 +5,6 @@
 #include "StdMem_Track.h"
 
 static bool s_bTrackSystemMemory;
-static TSystemMemoryTracker gExtendedSystemMemory;
 
 
 
@@ -44,15 +43,16 @@ static TSystemMemoryTracker gExtendedSystemMemory;
 
 
 
-TSystemMemoryTracker::TSystemMemoryTracker()
-	: m_nNodeAllocatedLists(0), m_pFree(0), m_nAllocated(0), m_sequentialCount(0), m_nPoolNode(0), m_initialized(false)
+
+
+
+
+
+inline TSystemMemoryTracker::TSystemMemoryTracker()
 {
+	m_initialized = false;
+	m_nNodeAllocatedLists = 0;
 }
-
-
-
-
-
 inline void TSystemMemoryTracker::CreateFreeBlocks() // FUNCTION: SHH 0x100fc150
 {
 	Mem_PushCategory("SystemMemTrackBlocks", MEMORYGROUP_PROGRAMMING);
@@ -226,7 +226,7 @@ inline void TSystemMemoryTracker::Free(void* pBuffer) // FUNCTION: SHH 0x100fca3
 
 
 
-
+static TSystemMemoryTracker gExtendedSystemMemory;
 
 
 

@@ -46,7 +46,7 @@ TArray<TGMMesh*> IStreamedCinematicManager::s_dpMeshesToDelete; // GLOBAL: SHH 0
 #include "../../Slayer/Engine/eGraphics/VisualHints/RndVisualHint_Texture.h"
 #include "../../Slayer/Standard/PC/StdMathMatrix_pc.hpp"
 
-
+int IStreamedCinematicManager::m_cameraControlledCineCount = 0;
 
 
 

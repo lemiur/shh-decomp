@@ -5,7 +5,7 @@
 namespace physics
 {
 const float INCH_TO_METER = 0.0254f;
-const float METER_TO_INCH = 1.0f / INCH_TO_METER;
+const float METER_TO_INCH = 1.0f / 0.0254f;
 
 
 

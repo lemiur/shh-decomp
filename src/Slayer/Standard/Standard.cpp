@@ -2,11 +2,11 @@
 // flags: /O2 /Ob2
 #include "Standard.h"
 #include <excpt.h>
-
+#include "StdTime.h"
 // GLOBAL: SHH 0x11b7e74c
-bool g_bUseSSE;
-
-
+bool g_bUseSSE = QuerySSE();
+int TTickTime::m_tps = 60;
+float TTickTime::m_tickTime = 1.0f / 60.0f;
 
 
 

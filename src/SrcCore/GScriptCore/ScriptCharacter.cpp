@@ -89,10 +89,10 @@ scripting::TScriptCharacter* scripting::TScriptCharacterDef::Construct(const cha
 	return 0;
 }
 
-
-
-
-
+// GLOBAL: SHH 0x11eb3654
+bool scripting::TScriptCharacter::s_transed[scripting::TScriptCharacter::MaxSequences];
+// GLOBAL: SHH 0x1190169c
+int scripting::TScriptCharacter::s_currentSlot = -1;
 
 
 

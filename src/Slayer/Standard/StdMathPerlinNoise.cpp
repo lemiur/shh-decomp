@@ -22,7 +22,7 @@ TVector* TPerlinNoise::g3;
 // GLOBAL: SHH 0x119f3638
 int TPerlinNoise::m_instanceCount;
 
-
+const char* noiseTypeList[] = { "Normal", "Turbulence", "Phase Turbulence", 0 };
 
 void TPerlinNoise::ForceCleanup() // FUNCTION: SHH 0x100830f0
 {

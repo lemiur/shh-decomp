@@ -43,44 +43,44 @@ template scripting::TScriptCharacter* scripting::TScriptCharacterDefImpl<char_sc
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+static scripting::TScriptCharacterDefImpl<char_script_BaseCharacter> tmp_cs_BaseCharacter_("BaseCharacter");
+bool char_script_BaseCharacter::m_unDeadStripped;
+bool char_script_BaseCharacter::bKnife_Heavy = true; bool char_script_BaseCharacter::bKnife_Combo = true;
+bool char_script_BaseCharacter::bKnife_Stun = true; bool char_script_BaseCharacter::bKnife_Finisher = true;
+bool char_script_BaseCharacter::bKnife_Defense = true; bool char_script_BaseCharacter::bKnife_PerfectDefense = true;
+bool char_script_BaseCharacter::bKnife_CounterAttack = true; bool char_script_BaseCharacter::bKnife_CounterStun = true;
+bool char_script_BaseCharacter::bKnife_InstantFinisher = true;
+bool char_script_BaseCharacter::bPipe_Heavy = true; bool char_script_BaseCharacter::bPipe_Combo = true;
+bool char_script_BaseCharacter::bPipe_Stun = true; bool char_script_BaseCharacter::bPipe_Finisher = true;
+bool char_script_BaseCharacter::bPipe_Defense = true; bool char_script_BaseCharacter::bPipe_PerfectDefense = true;
+bool char_script_BaseCharacter::bPipe_CounterAttack = true; bool char_script_BaseCharacter::bPipe_CounterStun = true;
+bool char_script_BaseCharacter::bPipe_InstantFinisher = true;
+bool char_script_BaseCharacter::bAxe_Heavy = true; bool char_script_BaseCharacter::bAxe_Combo = true;
+bool char_script_BaseCharacter::bAxe_Stun = true; bool char_script_BaseCharacter::bAxe_Finisher = true;
+bool char_script_BaseCharacter::bAxe_Defense = true; bool char_script_BaseCharacter::bAxe_PerfectDefense = true;
+bool char_script_BaseCharacter::bAxe_CounterAttack = true; bool char_script_BaseCharacter::bAxe_CounterStun = true;
+bool char_script_BaseCharacter::bAxe_InstantFinisher = true;
+bool char_script_BaseCharacter::bSaw_Heavy = true; bool char_script_BaseCharacter::bSaw_Combo = true;
+bool char_script_BaseCharacter::bSaw_Stun = true; bool char_script_BaseCharacter::bSaw_Finisher = true;
+bool char_script_BaseCharacter::bSaw_Defense = true; bool char_script_BaseCharacter::bSaw_PerfectDefense = true;
+bool char_script_BaseCharacter::bSaw_CounterAttack = true; bool char_script_BaseCharacter::bSaw_CounterStun = true;
+bool char_script_BaseCharacter::bSaw_InstantFinisher = true;
+bool char_script_BaseCharacter::bFacingDisplayed;
+bool char_script_BaseCharacter::bTargetDisplayed;
+bool char_script_BaseCharacter::bFlashDisplayed;
+bool char_script_BaseCharacter::bWallHitDisplayed;
+bool char_script_BaseCharacter::bBumpDisplayed;
+bool char_script_BaseCharacter::bTutorial_IsActive;
+bool char_script_BaseCharacter::bPlayer_IsReadyForCombat;
+int char_script_BaseCharacter::iBumpPollRate;
+bool char_script_BaseCharacter::bPlayer_PerfecDefenseIsUnlocked;
+bool char_script_BaseCharacter::bDisallowCombatCam;
+bool char_script_BaseCharacter::bBipedCanPry;
+bool char_script_BaseCharacter::bFinishAsphyxia;
+int char_script_BaseCharacter::iButtonPressCounter;
+int char_script_BaseCharacter::iButtonPressID;
+int char_script_BaseCharacter::iControlScheme;
+bool char_script_BaseCharacter::bUseStageTwoSepulCam;
 
 
 

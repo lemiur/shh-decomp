@@ -126,7 +126,7 @@ void TStandardPersistent::InitLevelSpecific() // FUNCTION: SHH 0x1023cdf0
 
 
 
-
+TArray<IObject*> s_dTempObjects;
 
 void TStandardPersistent::ReAddToLevel(TArray<IObject*>& dEntities) // FUNCTION: SHH 0x1023cf10
 {

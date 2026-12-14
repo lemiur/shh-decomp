@@ -13,7 +13,7 @@
 #include "../../StdAudioContext.h"
 #include "StdAudioSpeaker.h"
 #include "../../StdAudioPlayer.h"
-
+#include "../../StdAudioFilter.h"
 namespace StdAudio
 {
 #include "tremorlowmem/ivorbisfile.h"
@@ -36,7 +36,7 @@ volatile unsigned int s_nOggPoolsAllocated; // volatile: the Xbox 360 PDB record
 // GLOBAL: SHH 0x11b7c12c
 TTrivialMemoryPool* s_pFreePools;
 // GLOBAL: SHH 0x11b7c138
-double s_fDecoderToDACLatency;
+const double SA_DECODER_TO_DAC_LATENCY = 0.21f; double s_fDecoderToDACLatency = SA_DECODER_TO_DAC_LATENCY;
 const double s_UnknownTime = -1.0;
 }
 unsigned int StdAudio::StdAudioDecoderOGGCallbackRead(void* ptr, unsigned int size, unsigned int count, void* stream) // FUNCTION: SHH 0x10c32970 // MATCH-PENDING: R17, two code-free statements (lines 98-99) at X360 _d lines 90-99 (no code there; owner ruling 2026-12-11)

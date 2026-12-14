@@ -4,7 +4,7 @@
 #include "StdMem_Helper.h"
 
 // GLOBAL: SHH 0x118e3c20
-static const char* s_variableTypeNames[] =
+const char* s_varTypeNames[] =
 {
 	"Bool", "Int", "Float", "String", "InstanceID", "InstancePtr"
 };
@@ -123,7 +123,7 @@ EVariableType TVariableDefinition::VarTypeNameToEnum(const char* pName) // FUNCT
 {
 	for (unsigned int i = 0; i < VARTYPE_COUNT; ++i)
 	{
-		if (StrICmp(s_variableTypeNames[i], pName) == 0)
+		if (StrICmp(s_varTypeNames[i], pName) == 0)
 			return static_cast<EVariableType>(i);
 	}
 
@@ -135,7 +135,7 @@ const char* TVariableDefinition::VarTypeEnumToName(EVariableType eType) // FUNCT
 	for (unsigned int i = 0; i < VARTYPE_COUNT; ++i)
 	{
 		if (i == eType)
-			return s_variableTypeNames[i];
+			return s_varTypeNames[i];
 	}
 
 	return "";

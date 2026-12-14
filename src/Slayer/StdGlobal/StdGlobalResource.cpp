@@ -50,7 +50,7 @@ enum { PACKED_ASSET_PAD_BYTES = 2048, RESOURCE_KEY_GROUP_SHIFT = 24, MAX_SEGMENT
 
 #include <stdio.h>
 
-static TArray<TString> s_looseAssetFiles;
+
 struct TPakFileHeader
 {
 	char header[4]; unsigned int version; unsigned int numFiles; unsigned int pad;
@@ -114,7 +114,7 @@ TResourceManager* s_pResMgr;
 
 
 
-
+static TArray<TString> s_looseAssetOnlyFiles; // GLOBAL: SHH 0x11df3a10
 
 
 
@@ -1418,9 +1418,9 @@ bool ForceLooseAssetMode(TResourceManager* pResMgr, TResource_Base* pResource) /
 
 	static char filename[256];
 	sprintf(filename, "%s%s", pResource->m_filename.ToCharPtr(), pResMgr->QueryResourceTypeExtension(pResource->m_type));
-	for (unsigned int i = 0; i < (unsigned int)s_looseAssetFiles.Length(); ++i)
+	for (unsigned int i = 0; i < (unsigned int)s_looseAssetOnlyFiles.Length(); ++i)
 	{
-		if (!StrICmp(*s_looseAssetFiles[i], filename))
+		if (!StrICmp(*s_looseAssetOnlyFiles[i], filename))
 			return true;
 	}
 	return false;
@@ -4038,7 +4038,7 @@ TResourceManager::TResourceManager(TResourceManager::EResourceManagerMode eResou
 	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->setPackMode)
 	{
 		const TString& allFiles = IStandard->base.pIF->pStaticParams->strLooseAssetFiles;
-		allFiles.GetDelimited(s_looseAssetFiles, ',', false);
+		allFiles.GetDelimited(s_looseAssetOnlyFiles, ',', false);
 		if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->strLevelName.GetBufPtr())
 		{
 			TString reportName("resmgrout-");
@@ -5330,7 +5330,7 @@ void TResourceManager::GenerateDummyLoadedFile() const // FUNCTION: SHH 0x10f223
 
 void TResourceManager::OnMapUnload(const TString& prevMapName, const TString& newMapName) // FUNCTION: SHH 0x10f22370
 {
-	s_looseAssetFiles.Reset();
+	s_looseAssetOnlyFiles.Reset();
 	s_bUnloadingMap = true;
 
 	if (m_levelPakHandle)

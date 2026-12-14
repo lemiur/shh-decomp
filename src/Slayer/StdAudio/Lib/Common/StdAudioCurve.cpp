@@ -5,9 +5,9 @@
 #include <TXMLPropertyFormatter.hpp>
 #include "../../../Standard/StdDynArray.hpp"
 #include <math.h>
+#include "../../StdAudioFilter.h"
 using namespace StdAudio;
-namespace StdAudio
-{
+namespace StdAudio {
 struct CurvePointStruct
 {
 	float m_fX;

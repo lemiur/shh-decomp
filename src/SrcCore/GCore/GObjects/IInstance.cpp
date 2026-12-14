@@ -11,7 +11,7 @@ struct TScriptDef;
 namespace InstanceTemplates { struct TXMLPropertyTemplate; }
 
 int IInstance::sm_nLastID = 0;
-unsigned int IInstance::sm_nSceneArchiveVersion = 0;
+unsigned int IInstance::sm_nSceneArchiveVersion = Version_GetTech();
 const TMatrix4* IInstance::sm_pCameraTransform = 0;
 const TMatrix4* IInstance::sm_pPlayerTransform = 0;
 

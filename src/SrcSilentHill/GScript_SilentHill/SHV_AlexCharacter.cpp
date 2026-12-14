@@ -25,8 +25,8 @@ static TIDString Variable_elevatorBrokenF = TIDStringLiteral("ElevatorBrokenF");
 
 
 
-
-
+static scripting::TScriptCharacterDefImpl<char_script_Alex> tmp_cs_Alex_("Alex");
+bool char_script_Alex::m_unDeadStripped;
 
 
 

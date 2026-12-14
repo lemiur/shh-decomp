@@ -5,7 +5,7 @@
 #include "../../../StdOS/StdThreading.h"
 #include "../../../Standard/StdMem_Track.h"
 #include <windows.h>
-
+#include "../../StdAudioFilter.h"
 namespace
 {
 const DWORD MS_VC_EXCEPTION = 0x406D1388;
@@ -18,7 +18,7 @@ struct THREADNAME_INFO
 };
 }
 
-const char* const StdAudio::SA_HEARTBEAT_TIMER_NAME = "StdAudioHeartTimer"; // GLOBAL: SHH 0x118f36d0
+const char* StdAudio::SA_HEARTBEAT_TIMER_NAME = "StdAudioHeartTimer"; // GLOBAL: SHH 0x118f36d0
 StdAudio::StdAudioSafeBool StdAudio::StdAudioHeart::m_bForceThreadContinuation; // GLOBAL: SHH 0x11b7c538
 #include "../../StdAudioContext.h"
 #include "../Common/StdAudioReaper.h"

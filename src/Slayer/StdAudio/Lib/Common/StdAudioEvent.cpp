@@ -1,7 +1,7 @@
 #include "../../StdAudioEvent.h"
 #include "../../../Standard/TXMLPropertyFormatter.hpp"
+#include "../../StdAudioFilter.h"
 // include: c:\slayer\PC\Slayer\Standard
-
 namespace StdAudio
 {
 // GLOBAL: SHH 0x118f3640

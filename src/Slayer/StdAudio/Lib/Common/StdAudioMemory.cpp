@@ -3,7 +3,7 @@
 #include "StdAudioMalloc.h"
 #include "StdAudioDebug.h"
 #include "../../../Standard/StdMemory.h"
-
+#include "../../StdAudioFilter.h"
 namespace StdAudio
 {
 namespace

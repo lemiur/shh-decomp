@@ -85,9 +85,9 @@ inline bool TRndRenderable::IsMotionBlurred() const { return (m_stateFlags & POR
 static const unsigned int SECTOR_VISIBILITY_OBJECT_CANDIDATE = 0x100;
 static const unsigned int RND_SECTORLIST_MAXOVERLAP = 8;
 #include "../Geometry/RndModel.hpp"
-
-
-
+TRndSector* TRndPortalAgent::s_pSkyBoxSectors[RND_SKYBOXSECTORS_MAX];
+TVector TRndPortalAgent::s_allSectorsTop;
+TVector TRndPortalAgent::s_allSectorsBottom;
 
 inline void TRndSectorList::operator+=(unsigned int secId)
 {

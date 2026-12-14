@@ -31,8 +31,8 @@ template void TScriptState_nightmare_death<char_script_Lurker>::DuringCommitted(
 
 // FUNCTION: SHH 0x109b0810 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_Lurker@@@scripting@@UAEPAUTScriptCharacter@2@XZ
 template scripting::TScriptCharacter* scripting::TScriptCharacterDefImpl<char_script_Lurker>::Construct();
-
-
+static scripting::TScriptCharacterDefImpl<char_script_Lurker> tmp_cs_Lurker_("Lurker");
+bool char_script_Lurker::m_unDeadStripped;
 
 SCRIPT_CHARACTER_CLASS_INFO(char_script_Lurker) // FUNCTION: SHH 0x109aa9b0 // FUNCTION: SHH 0x109aaa30
 	m_classInfo->m_attackTable.Add("a_Lurker");

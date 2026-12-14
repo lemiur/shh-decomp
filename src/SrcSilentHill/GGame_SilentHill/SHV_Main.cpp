@@ -37,8 +37,8 @@
 
 
 
-
-
+// GLOBAL: SHH 0x118f99cc
+EGameMode TManager_SilentHill::m_gameMode = GAMEMODE_Game;
 // GLOBAL: SHH 0x11debd40
 TManager_SilentHill* TManager_SilentHill::m_pInstance;
 // GLOBAL: SHH 0x11debd44

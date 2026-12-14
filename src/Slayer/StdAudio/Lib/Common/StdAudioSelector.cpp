@@ -4,8 +4,8 @@
 #include <TXMLPropertyFormatter.hpp>
 #include "../../StdAudioContext.h"
 #include "../../StdAudioEvent.h"
+#include "../../StdAudioFilter.h"
 static const char* sg_SelTypeNames[] = { "Random", "RandomNoRepeat", "Sequential", 0 };
-
 
 
 

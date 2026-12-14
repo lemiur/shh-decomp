@@ -12,14 +12,14 @@
 #include "GObjects/ICharacter.h"
 #include "AINavigationMgr_NavMesh.h"
 
-
-
-
-
-
-
-
-
+const char* s_urgencyValues[] = {
+	"Stopped",
+	"None",
+	"Fast Walk",
+	"Jog",
+	"Run",
+	NULL
+};
 
 
 

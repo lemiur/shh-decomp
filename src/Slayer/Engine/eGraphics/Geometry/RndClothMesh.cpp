@@ -39,7 +39,7 @@ static void TeleportBindings(const TMatrix4& worldTransform, TRndClothMeshSkinne
 #include "../Helpers/Rnd3DPrim.h"
 #include "../../../Standard/PC/StdMathMatrix_pc.hpp"
 
-
+bool TRndClothMeshInterface::m_bEnableRenderCollisionPrimitives;
 
 
 

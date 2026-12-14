@@ -3,7 +3,7 @@
 #include "../../../Standard/StdMem_Helper.h"
 #include "../../../Standard/StdTrivialMemoryPool.h"
 #include <string.h>
-
+#include "../../StdAudioFilter.h"
 using namespace StdAudio;
 
 namespace StdAudio

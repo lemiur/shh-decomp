@@ -60,32 +60,32 @@ static float s_zBiasSlope = -1.0f; // GLOBAL: SHH 0x11900b00
 #include "RndTextureProcedure.h"
 #include "../Scene/RndLight.h"
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TRndColor TRndMaterial::s_ambientTint[2] = { TRndColorConvert(1.0f, 1.0f, 1.0f, 0.0f), TRndColorConvert(0.0f, 0.0f, 0.0f, 0.0f) };
+TRndColor TRndMaterial::s_finalTint[2] = { TRndColorConvert(1.0f, 1.0f, 1.0f, 1.0f), TRndColorConvert(0.0f, 0.0f, 0.0f, 0.0f) };
+TRndColor TRndMaterial::s_finalTintDebug[2] = { TRndColorConvert(1.0f, 1.0f, 1.0f, 1.0f), TRndColorConvert(0.0f, 0.0f, 0.0f, 0.0f) };
+TRndColor TRndMaterial::s_ambientNode[6] = { TRndColorConvert(0.0f, 0.0f, 0.0f, 0.0f), TRndColorConvert(0.0f, 0.0f, 0.0f, 0.0f), TRndColorConvert(0.0f, 0.0f, 0.0f, 0.0f), TRndColorConvert(0.0f, 0.0f, 0.0f, 0.0f), TRndColorConvert(0.0f, 0.0f, 0.0f, 0.0f), TRndColorConvert(0.0f, 0.0f, 0.0f, 0.0f) };
+TVector4 TRndMaterial::s_uvMtx[8] = { TVector4(1.0f, 0.0f, 0.0f, 0.0f), TVector4(0.0f, 1.0f, 0.0f, 0.0f), TVector4(1.0f, 0.0f, 0.0f, 0.0f), TVector4(0.0f, 1.0f, 0.0f, 0.0f), TVector4(1.0f, 0.0f, 0.0f, 0.0f), TVector4(0.0f, 1.0f, 0.0f, 0.0f), TVector4(1.0f, 0.0f, 0.0f, 0.0f), TVector4(0.0f, 1.0f, 0.0f, 0.0f) };
+TVector4 TRndMaterial::s_fogColour(1.0f, 1.0f, 1.0f, 1.0f);
+TVector4 TRndMaterial::s_fogCoeffs(0.0f, 0.0f, 0.0f, 0.0f);
+float TRndMaterial::s_fogVolFarPlane = 1000.0f;
+float TRndMaterial::s_fogVolNearPlane;
+float TRndMaterial::s_fogDensity;
+TRndTexture* TRndMaterial::s_pLastTexture;
+TRndTexture* TRndMaterial::s_pSrcShadowmap;
+TRectangle* TRndMaterial::s_pSrcShadowArea;
+TRectangle* TRndMaterial::s_pDstShadowArea;
+bool TRndMaterial::s_bAffectedBySunlight;
+bool TRndMaterial::s_bUseSunlight;
+const TRndBoneData* TRndMaterial::s_pLastBoneData;
+unsigned int TRndMaterial::s_lastBoneGroup;
+unsigned int TRndMaterial::s_numProjectors;
+unsigned int TRndMaterial::s_numPerPixels;
+unsigned int TRndMaterial::s_numProjectorsUncapped;
+unsigned int TRndMaterial::s_numPerPixelsUncapped;
+TRndColor TRndMaterial::s_sunLightColor;
+TVector TRndMaterial::s_sunLightDirection;
+TVector4 TRndMaterial::s_lightShadowAttenuationFactors[5];
+TRndMaterialBlendParams TRndMaterial::s_blendParams[7] = { TRndMaterialBlendParams(D3DBLEND_ONE, D3DBLEND_ZERO, D3DBLENDOP_ADD), TRndMaterialBlendParams(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA, D3DBLENDOP_ADD), TRndMaterialBlendParams(D3DBLEND_ZERO, D3DBLEND_SRCCOLOR, D3DBLENDOP_ADD), TRndMaterialBlendParams(D3DBLEND_ONE, D3DBLEND_ONE, D3DBLENDOP_ADD), TRndMaterialBlendParams(D3DBLEND_ONE, D3DBLEND_ONE, D3DBLENDOP_REVSUBTRACT), TRndMaterialBlendParams(D3DBLEND_SRCALPHA, D3DBLEND_ONE, D3DBLENDOP_ADD), TRndMaterialBlendParams(D3DBLEND_DESTCOLOR, D3DBLEND_ONE, D3DBLENDOP_ADD) };
 
 
 
@@ -1622,27 +1622,27 @@ TResource<TRndMaterial> TRndMaterial::CreateFromAsset(const char* assetName) // 
 
 
 }
-
+static const TVector4 s_additiveFogColour(0.0f, 0.0f, 0.0f, 0.0f);
+static const TVector4 s_multiplyFogColour(1.0f, 1.0f, 1.0f, 1.0f);
 void TRndMaterial::SetupFogConstants(const unsigned int fogCoeffReg, const unsigned int fogColReg, TRndFinalBlendType finalBlendType) // FUNCTION: SHH 0x11063b80
 {
 	// Multiplied and additive blends fog towards their own colours instead of s_fogColour.
-	static float s_multiplyFogColour[4];
-	static float s_additiveFogColour[4];
 	const float* pFogColour = &s_fogColour.x;
 	switch (finalBlendType)
 	{
 	case RND_FINALBLEND_ADD:
 	case RND_FINALBLEND_SUBTRACT:
 	case RND_FINALBLEND_ADD_ALPHA:
-		pFogColour = s_additiveFogColour;
+		pFogColour = &s_additiveFogColour.x;
 		break;
 	case RND_FINALBLEND_MULTIPLY:
-		pFogColour = s_multiplyFogColour;
+		pFogColour = &s_multiplyFogColour.x;
 		break;
 	}
 
 	TRndDriver::SetVertexShaderConstant(fogCoeffReg, &s_fogCoeffs.x, 0, 1, 1);
 	TRndDriver::SetPixelShaderConstant(fogColReg, pFogColour, 0, 1, 1);
+
 }
 
 

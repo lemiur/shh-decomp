@@ -101,8 +101,8 @@ static inline TEInterface* IEngine()
 #include "StdFileDiscAccess.h"
 #include "StdGlobalShell.h"
 
-
-
+TProfileSystem profileInfo;
+void (*TGame::EngineWarning)(TWarningCategory, const char*);
 
 
 

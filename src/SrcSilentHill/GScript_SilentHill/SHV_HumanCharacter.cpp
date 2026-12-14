@@ -99,7 +99,7 @@ template void TScriptState_hurt_nav<char_script_Human>::DuringCommitted(float);
 template void TScriptState_hurt_nav<char_script_Human>::SetAnim();
 // FUNCTION: SHH 0x10afd080 ??_G?$TScriptState_hurt_nav@Uchar_script_Human@@@@UAEPAXI@Z
 template TScriptState_hurt_nav<char_script_Human>::TScriptState_hurt_nav(char_script_Human*);
-
+static scripting::TScriptCharacterDefImpl<char_script_Human> tmp_cs_Human_("Human"); bool char_script_Human::m_unDeadStripped;
 SCRIPT_CHARACTER_CLASS_INFO(char_script_Human) // FUNCTION: SHH 0x10ada850 // FUNCTION: SHH 0x10ada8d0
 
 	m_classInfo->m_charType1 = "Human";

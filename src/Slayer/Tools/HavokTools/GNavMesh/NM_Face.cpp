@@ -2,7 +2,7 @@
 #include "tnavmesh.h"
 #include "../../../Standard/StdDynArray.hpp"
 
-
+TNMFaceLocater TNMFaceLocater::INVALID_LOCATOR;
 
 void TNMFace::CalcBoundBox(unsigned char& areaidx) // FUNCTION: SHH 0x10072050
 {

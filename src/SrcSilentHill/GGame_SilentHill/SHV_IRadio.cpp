@@ -67,10 +67,10 @@ void ISilentHillRadioControl::UnTrigger() // FUNCTION: SHH 0x10dd76b0
 
 
 INSTANCE_IMPLEMENT(ISilentHillRadio, IEntity) // FUNCTION: SHH 0x10dd76e0 // FUNCTION: SHH 0x10dd76f0 // FUNCTION: SHH 0x10dd7700 // FUNCTION: SHH 0x10dd7710 // FUNCTION: SHH 0x10dd7720
-
-
-
-
+// GLOBAL: SHH 0x118f9998
+float ISilentHillRadio::s_globalRadioVolume = 0.9f;
+// GLOBAL: SHH 0x118f999c
+bool ISilentHillRadio::s_bToggledOn = true;
 ISilentHillRadio::ISilentHillRadio() : m_countdownUntilNextPoll(0.25f), m_currentVolume(0.0f), m_bInitialized(false) // FUNCTION: SHH 0x10dd7760
 {
 	managerFlags |= MANAGERFLAG_UNK8 | MANAGERFLAG_SINGLETON;

@@ -25,7 +25,7 @@
 
 
 
-
+TIDString TAIActionRushPosition::AGGRESSIVE_ID = TIDStringLiteral("Aggressive"); // GLOBAL: SHH 0x11debee8
 
 
 

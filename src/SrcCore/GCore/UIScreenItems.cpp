@@ -32,10 +32,10 @@ namespace _UI { struct TUILightScreenItem; }
 #include "../../Slayer/Engine/eGraphics/VisualHints/RndVisualHint_Lerp.h"
 // flags: /D RND_EXTERNAL
 
-
-
-
-
+namespace _UI
+{
+const char* FINALBLEND_TYPES[] = { "RND_FINALBLEND_REPLACE", "RND_FINALBLEND_ALPHA", "RND_FINALBLEND_MULTIPLY", "RND_FINALBLEND_ADD", "RND_FINALBLEND_SUBTRACT", "RND_FINALBLEND_ADD_ALPHA", "RND_FINALBLEND_MULTIPLY_ADD", NULL };
+}
 
 
 _UI::TUIScreenItem::TUIScreenItem(_UI::TUIScreenItem* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107fabf0

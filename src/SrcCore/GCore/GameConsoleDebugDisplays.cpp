@@ -26,10 +26,10 @@ TConsoleDebugDisplayMemory* TConsoleDebugDisplayMemory::s_pGlobal;
 TConsoleDebugDisplayStatistics* TConsoleDebugDisplayStatistics::s_pGlobal;
 TConsoleDebugDisplaySound* TConsoleDebugDisplaySound::m_pInstance;
 bool TConsoleDebugDisplaySound::m_bShowMeters;
-TArray<TNetworkInfo> TConsoleDebugDisplayNetwork::m_dNetworkInfo;
-TArray<TTriggerInfo> TConsoleDebugDisplayTrigger::m_dTriggers;
-TAnimCamPlayAttempt TConsoleDebugDisplayAnimatedCamera::m_attempts[MAX_ATTEMPTS];
-TAnimCamTraceCollPt TConsoleDebugDisplayAnimatedCamera::m_dummyPt;
+int TConsoleDebugDisplayActiveFX::s_nSortOrder;
+int TConsoleLayeredAnimationDebugInfo::expandIndex;
+int TConsoleLayeredAnimationDebugInfo::dumpMode;
+bool TConsoleDebugDisplayTimer::s_bLogNextFrame;
 bool TConsoleDebugDisplayAnimatedCamera::m_isShown;
 bool TConsoleDebugDisplayAnimatedCamera::m_isForcingPlay;
 int TConsoleDebugDisplayAnimatedCamera::m_curAttempt;
@@ -53,9 +53,9 @@ struct TStreamingBucketSizeMeter
 };
 void Mem_QueryAllocations(unsigned int* pNews, unsigned int* pDeletes);
 bool TConsoleDebugDisplayStreaming::s_forceRender;
-TStreamingBucketSizeMeter TConsoleDebugDisplayStreaming::s_SizeMeters[16];
-// GLOBAL: SHH 0x11a73250
-TArray<TConsoleDebugDisplayDamage::TDamageInfo> TConsoleDebugDisplayDamage::m_dInfo;
+
+
+
 #include "gameexec.h"
 #include "GameUI.h"
 #include "ICameraControl.h"
@@ -72,10 +72,10 @@ static void GetTextColor(TColor& color, bool bActive, bool bSelected);
 #undef GetObject
 #include "../../Slayer/Engine/eGraphics/Helpers/RndFont.h"
 #include "StdThreadMgr.h"
-// GLOBAL: SHH 0x11a732a0
-TArray<TRectangle> g_dConsoleBars;
-// GLOBAL: SHH 0x11a73540
-TArray<TColor> g_dBarColors;
+
+
+
+
 #undef GetClassName
 #include "GObjects/ICharacterProfile.h"
 #include "GObjects/IFXHandleManager.h"
@@ -628,8 +628,8 @@ int CompareCharacterDistanceToCamera(IObject* const* p1, IObject* const* p2) // 
 	float fDist2 = ((*p2)->Mtx_GetWorld().rl - center).LengthSquared();
 	return static_cast<int>(fDist1 - fDist2);
 }
-
-
+TArray<TRectangle> g_dConsoleBars; // GLOBAL: SHH 0x11a732a0
+TArray<TColor> g_dBarColors; // GLOBAL: SHH 0x11a73540
 
 
 static void DrawBar(int x, int y, int height, float vLow, float vHigh, const TRGBA& color, bool bSolid, bool bAlpha) // FUNCTION: SHH 0x1016be70 static DrawBar
@@ -3944,7 +3944,7 @@ bool TConsoleDebugDisplayBoneUpdateInfo::BoneUpdatesPerCharacterContains(const c
 
 }
 
-
+TArray<TNetworkInfo> TConsoleDebugDisplayNetwork::m_dNetworkInfo;
 
 
 TConsoleDebugDisplayNetwork::TConsoleDebugDisplayNetwork() // FUNCTION: SHH 0x1016dd10
@@ -5131,8 +5131,8 @@ void TConsoleDebugDisplayCinematics::DrawDebugInfo(const TRectangle& rcArea, con
 
 
 
-
-
+unsigned int TConsoleDebugDisplayTrigger::m_nLastEventID;
+TArray<TTriggerInfo> TConsoleDebugDisplayTrigger::m_dTriggers;
 // GLOBAL: SHH 0x118e344c
 int TConsoleDebugDisplayTrigger::m_FilterToDisplay = -1;
 
@@ -5726,7 +5726,7 @@ void TConsoleDebugDisplayCinematicEvents::DrawDebugInfo(const TRectangle& __form
 		vOffset.y += vTextExtent.y;
 	}
 }
-
+TArray<TConsoleDebugDisplayDamage::TDamageInfo> TConsoleDebugDisplayDamage::m_dInfo; // GLOBAL: SHH 0x11a73250
 
 
 
@@ -6295,9 +6295,9 @@ void TConsoleDebugDisplayCharPhysics::DrawDebugInfo(const TRectangle& __formal, 
 
 
 
-
-
-
+TConsoleDebugDisplayDialogLoad::TTrackLine TConsoleDebugDisplayDialogLoad::dTrack[16];
+int TConsoleDebugDisplayDialogLoad::nTrack;
+unsigned __int64 TConsoleDebugDisplayDialogLoad::timerClocks;
 
 
 
@@ -7593,11 +7593,11 @@ void TConsoleDebugDisplayPhysicsEngine::DrawDebugInfo(const TRectangle& __formal
 
 
 
-
-
-
-
-
+void* TConsoleDebugDisplayStreaming::displayHandle;
+bool TConsoleDebugDisplayStreaming::s_bExpand;
+int TConsoleDebugDisplayStreaming::s_groupFocus;
+TConsoleDebugDisplayStreaming* TConsoleDebugDisplayStreaming::s_pGlobalInst;
+TStreamingBucketSizeMeter TConsoleDebugDisplayStreaming::s_SizeMeters[16];
 
 
 
@@ -7864,11 +7864,11 @@ void TConsoleDebugDisplayStreaming::Tick(float elapsed) // FUNCTION: SHH 0x1017f
 
 
 
-
-
-
-
-
+TAnimCamPlayAttempt TConsoleDebugDisplayAnimatedCamera::m_attempts[MAX_ATTEMPTS];
+TAnimCamTraceCollPt TConsoleDebugDisplayAnimatedCamera::m_dummyPt;
+bool TConsoleDebugDisplayAnimatedCamera::m_atLeastOneCameraPlayed;
+int TConsoleDebugDisplayAnimatedCamera::m_arrowNdx;
+int TConsoleDebugDisplayAnimatedCamera::m_numAttempts;
 
 
 TConsoleDebugDisplayAnimatedCamera::TConsoleDebugDisplayAnimatedCamera() // FUNCTION: SHH 0x1017fe60
@@ -8282,13 +8282,13 @@ void TConsoleDebugDisplayAnimatedCamera::Tick(float elapsed) // FUNCTION: SHH 0x
 
 
 
-
-
-
-
-
-
-
+void* TInteractiveConsoleDisplay::ms_hDbgWnd;
+bool TInteractiveConsoleDisplay::ms_bUseControllerInput;
+bool TInteractiveConsoleDisplay::TElement::ms_curElementHasFocus;
+unsigned int TInteractiveConsoleDisplay::TElement::ms_indent;
+bool TInteractiveConsoleDisplay::TElementGroup::ms_inputUsed;
+TVector2 TInteractiveConsoleDisplay::ms_textPosition;
+TVector2 TInteractiveConsoleDisplay::ms_textExtent;
 
 
 
@@ -9792,8 +9792,8 @@ void TConsoleDebugDisplaySound::Shutdown() // FUNCTION: SHH 0x101879e0
 
 
 
-
-
+TConsoleDebugDisplaySound::TSoundDebugKeyRepeater TConsoleDebugDisplaySound::TSoundDebugTextElement::ms_UpKeyRepeater(DIK_UP, DIK_NUMPAD8);
+TConsoleDebugDisplaySound::TSoundDebugKeyRepeater TConsoleDebugDisplaySound::TSoundDebugTextElement::ms_DownKeyRepeater(DIK_DOWN, DIK_NUMPAD2);
 
 TConsoleDebugDisplaySound::TSoundDebugKeyRepeater::TSoundDebugKeyRepeater(unsigned int nKey, unsigned int nAlternateKey)
 	: m_nKey(nKey), m_nAlternateKey(nAlternateKey) // FUNCTION: SHH 0x10187a20

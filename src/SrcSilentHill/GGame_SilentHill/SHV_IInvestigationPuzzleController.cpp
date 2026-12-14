@@ -13,8 +13,8 @@ static inline float InterpValues(float a, float b, float t) { return a * (1.0f -
 #include "../../SrcCore/GCore/GObjects/TInstRenderData.h"
 // flags: /D RND_EXTERNAL
 
-
-
+// GLOBAL: SHH 0x11defd58
+bool IInvestigationPuzzleController::m_bDrawDebug = false;
 
 
 

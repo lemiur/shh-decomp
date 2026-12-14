@@ -5,7 +5,7 @@
 #include "StdAudioDebug.h"
 #include "StdAudioLockAuto.h"
 #include "../../../Standard/StdMemory.h"
-
+#include "../../StdAudioFilter.h"
 namespace
 {
 // Inferred name for the time returned when no child is playing.

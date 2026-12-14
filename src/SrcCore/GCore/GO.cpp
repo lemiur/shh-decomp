@@ -106,16 +106,16 @@ static int s_nSpawnStack = 0;
 
 
 
+TArray<IObject*> TGO::s_dDummyList;
 
 
 
 
+bool TGO::s_bPlayerOnly = false;
 
-
-
-
-
-
+TParticlePool<TFXParticleBasic> TGO::s_MasterParticleList;
+TFontManager* TGO::m_spFontManager = 0;
+TArray<SaveState> TGO::s_saveStates;
 
 
 

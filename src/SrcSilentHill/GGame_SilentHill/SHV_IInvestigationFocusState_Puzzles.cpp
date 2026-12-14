@@ -981,18 +981,68 @@ template TWireSwapMessageTestSolution* rtti_cast<TWireSwapMessageTestSolution>(T
 template TBlockSliderMessageDoneMoving* rtti_cast<TBlockSliderMessageDoneMoving>(TRTTI*);
 
 static bool s_bMouseCrapCalculated = false;
-static TVector2 s_octPts[8];
-static TVector2 s_clockHourNormals[12];
-static TVector2 s_octEdgeNormals[8];
-static TVector2 s_clockMinEdgeNormals[12];
+// Original unused octagon center; retail initializes it at 0x115275b0 (0x11deefe0).
+static TVector2 s_octCenter(0.496093f, 0.566658f);
+static TVector2 s_octPts[8] =
+{
+	TVector2(0.428123f, 0.301386f),
+	TVector2(0.564058f, 0.299995f),
+	TVector2(0.644526f, 0.466662f),
+	TVector2(0.6289f, 0.65555f),
+	TVector2(0.547649f, 0.772216f),
+	TVector2(0.443742f, 0.773604f),
+	TVector2(0.360148f, 0.662492f),
+	TVector2(0.344523f, 0.465269f)
+};
+static TVector2 s_octBoundPts[8] =
+{
+	TVector2(0.460932f, 0.422214f),
+	TVector2(0.533588f, 0.422213f),
+	TVector2(0.580461f, 0.502768f),
+	TVector2(0.57421f, 0.619434f),
+	TVector2(0.530459f, 0.690266f),
+	TVector2(0.464052f, 0.688877f),
+	TVector2(0.416395f, 0.616654f),
+	TVector2(0.411708f, 0.505543f)
+};
 static TVector2 s_octDiagNormals[8];
-static TVector2 s_clockHourPts[12];
-static TVector2 s_clockCenter;
 static TVector2 s_octBoundEdgeNormals[8];
-static TVector2 s_octBoundPts[8];
-static TVector2 s_clockMinPts[12];
+static TVector2 s_octEdgeNormals[8];
+static TVector2 s_clockCenter(0.468293f, 0.50345f);
+static TVector2 s_clockMinPts[12] =
+{
+	TVector2(0.465929f, 0.270006f),
+	TVector2(0.537019f, 0.297783f),
+	TVector2(0.586237f, 0.382505f),
+	TVector2(0.603423f, 0.49917f),
+	TVector2(0.584671f, 0.615835f),
+	TVector2(0.534668f, 0.697777f),
+	TVector2(0.469824f, 0.729721f),
+	TVector2(0.402636f, 0.703332f),
+	TVector2(0.351854f, 0.618608f),
+	TVector2(0.330759f, 0.504717f),
+	TVector2(0.347945f, 0.38666f),
+	TVector2(0.397163f, 0.299159f)
+};
+static TVector2 s_clockHourPts[12] =
+{
+	TVector2(0.440913f, 0.324158f),
+	TVector2(0.497942f, 0.324157f),
+	TVector2(0.542469f, 0.372766f),
+	TVector2(0.569029f, 0.451932f),
+	TVector2(0.568246f, 0.546375f),
+	TVector2(0.540119f, 0.619984f),
+	TVector2(0.494806f, 0.665817f),
+	TVector2(0.442461f, 0.664427f),
+	TVector2(0.397148f, 0.622759f),
+	TVector2(0.369022f, 0.54498f),
+	TVector2(0.36746f, 0.456091f),
+	TVector2(0.394022f, 0.374146f)
+};
 static TVector2 s_clockMinDiagNormals[12];
+static TVector2 s_clockHourNormals[12];
 static TVector2 s_clockHourEdgeNormals[12];
+static TVector2 s_clockMinEdgeNormals[12];
 
 inline float operator^(const TVector2& a, const TVector2& b)
 {

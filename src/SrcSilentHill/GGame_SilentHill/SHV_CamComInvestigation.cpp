@@ -17,22 +17,22 @@
 #include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
 #include "../../Slayer/Standard/StdMathMatrix.h"
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// GLOBAL: SHH 0x11de9110
+bool TCamComInvestigation::m_bNoFade = false;
+// GLOBAL: SHH 0x11de9111
+bool TCamComInvestigation::m_bTransformDirection = false;
+// GLOBAL: SHH 0x118f7e60
+bool TCamComInvestigation::m_bHideHead = true;
+// GLOBAL: SHH 0x11de9112
+bool TCamComInvestigation::m_bDrawView = false;
+// GLOBAL: SHH 0x11de9113
+bool TCamComInvestigation::m_bDrawSpline = false;
+// GLOBAL: SHH 0x11de9114
+bool TCamComInvestigation::m_bDrawViewMap = false;
+// GLOBAL: SHH 0x11de9115
+bool TCamComInvestigation::m_bTestHair = false;
+// GLOBAL: SHH 0x118f7e61
+bool TCamComInvestigation::m_bKeepLowerBodyHidden = true;
 
 
 

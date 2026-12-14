@@ -1,5 +1,5 @@
 #include "../../StdAudioString.h"
-
+#include "../../StdAudioFilter.h"
 namespace
 {
 // Inferred name for the empty string stored in this unit.

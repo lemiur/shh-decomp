@@ -54,7 +54,7 @@ void TAnimFadeOutBuffer::Reset() // FUNCTION: SHH 0x10bed5d0
 	}
 }
 
-
+bool g_bHackForceProceduralFacial = false;
 
 
 

@@ -6,14 +6,14 @@
 #include "AISquad.h"
 #include "TGCoreInterface.h"
 
-
-
-
-
-
-
-
-
+const char* s_activityStatusNames[] = {
+	"Ready",
+	"Complete",
+	"Failed",
+	"Advancing",
+	"Updating",
+	NULL
+};
 
 
 

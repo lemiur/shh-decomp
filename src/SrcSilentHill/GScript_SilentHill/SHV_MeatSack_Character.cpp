@@ -51,7 +51,7 @@ template scripting::TScriptStateImpl<char_script_Meatsack>::TScriptStateImpl(cha
 template TScriptState_nightmare_death<char_script_Meatsack>::TScriptState_nightmare_death(char_script_Meatsack*); // FUNCTION: SHH 0x10abed10 ??_E?$TScriptState_nightmare_death@Uchar_script_Meatsack@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10abed90 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_Meatsack@@@scripting@@UAEPAUTScriptCharacter@2@XZ
 template scripting::TScriptCharacter* scripting::TScriptCharacterDefImpl<char_script_Meatsack>::Construct();
-
+static scripting::TScriptCharacterDefImpl<char_script_Meatsack> tmp_cs_Meatsack_("Meatsack"); bool char_script_Meatsack::m_unDeadStripped;
 SCRIPT_CHARACTER_CLASS_INFO(char_script_Meatsack) // FUNCTION: SHH 0x10abd540 // FUNCTION: SHH 0x10abd5c0
 
 	m_classInfo->m_bodyTable = "b_Meatsack";

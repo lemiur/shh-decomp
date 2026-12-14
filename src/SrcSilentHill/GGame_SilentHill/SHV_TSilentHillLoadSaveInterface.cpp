@@ -799,3 +799,15 @@ void ISilentHillLoadSaveManager::Object_Remove() // FUNCTION: SHH 0x10ee5ad0
 // FUNCTION: SHH 0x10ee68b0 ?GetTypeInfo@?$TScriptDefTemplate@UISilentHillLoadSaveManager@@@@UAE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10ee68e0 ?CreateDefaultInstance@?$TScriptDefTemplate@UISilentHillLoadSaveManager@@@@MAEPAUIInstance@@XZ
 // FUNCTION: SHH 0x10ee6a80 ??_G?$TScriptDefTemplate@UISilentHillLoadSaveManager@@@@UAEPAXI@Z
+
+// GLOBAL: SHH 0x118ff370
+const char* UNLOCKABLE_COSTUMES[] =
+{
+	"UnlockableCostume_YoungAlex",
+	"UnlockableCostume_Sheriff",
+	"UnlockableCostume_Trucker",
+	"UnlockableCostume_Orderly",
+	"UnlockableCostume_OrderSoldier",
+	"UnlockableCostume_PyramidHead",
+	0
+};

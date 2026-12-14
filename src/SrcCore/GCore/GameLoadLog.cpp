@@ -24,15 +24,15 @@ bool TGameLoadLog::m_enabled = true;
 
 
 
-
-
-
-
-
-
-
-
-
+void (*TGameLoadLog::m_dCustomDrawCallbacks[24])(float, float, void*);
+unsigned short TGameLoadLog::m_dString[24];
+TGameLoadLog::EMsgType TGameLoadLog::m_dType[24];
+void* TGameLoadLog::m_dCustomDrawCallbackArg[24];
+bool TGameLoadLog::m_overwriteLatestMessage;
+TStrTable* TGameLoadLog::m_stringTable;
+int TGameLoadLog::m_nString;
+TRGB TGameLoadLog::s_white(255.0f, 255.0f, 255.0f);
+TRGB TGameLoadLog::m_dColors[24];
 
 
 

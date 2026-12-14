@@ -1523,3 +1523,6 @@ template void TArray<_UI::TUINonLocalizedTextScreenItem*>::Erase(_UI::TUINonLoca
 // FUNCTION: SHH 0x10dce030 ??_GTUISaveGameScript@_UI@@UAEPAXI@Z
 // FUNCTION: SHH 0x10dce1b0 ??_GTUIStartScreenScript@_UI@@UAEPAXI@Z
 // FUNCTION: SHH 0x10dce1f0 ??1TCheatCodeChecker@_UI@@QAE@XZ
+
+// GLOBAL: SHH 0x11deb89f
+bool _UI::TUIStartScreenScript::m_bYoungAlexUnlocked = false;

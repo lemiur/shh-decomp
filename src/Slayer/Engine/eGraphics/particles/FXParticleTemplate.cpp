@@ -29,8 +29,8 @@ TFXParticleTemplate* TFXParticleTemplate::s_pTempPtr;
 TArray<TString> TFXParticleTemplate::m_strOrientMode;
 TArray<TString> TFXParticleLivingParams::m_strBlendModes;
 
-
-
+TFXParticleBasic* TFXParticleBasic::s_pFixedParticlePool;
+int TFXParticleBasic::s_nFixedParticleCount;
 
 
 

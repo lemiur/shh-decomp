@@ -450,25 +450,25 @@ void TRndHeapDebugStats::Clear() // FUNCTION: SHH 0x111514e0
 
 
 
+
+
 struct TRndHeapDebug
 {
 	const char* m_pNames[8];
 	int m_depth;
 
-	TRndHeapDebug() : m_depth(0) { m_pNames[0] = 0; }
+
+
+	TRndHeapDebug()
+	{
+		m_pNames[0] = "UNKNOWN";
+		m_depth = 0;
+	}
+
 	const char* GetName() { return m_pNames[m_depth]; }
 };
 
 static TRndHeapDebug s_threadCategories[16];
-
-
-
-
-
-
-
-
-
 
 
 

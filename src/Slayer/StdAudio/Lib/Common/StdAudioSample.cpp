@@ -12,7 +12,7 @@
 #include "../../../Standard/StdFileSystem.h"
 #include "../../../StdOS/PC/StdFilePC.h"
 #include <TXMLPropertyFormatter.hpp>
-
+#include "../../StdAudioFilter.h"
 
 
 

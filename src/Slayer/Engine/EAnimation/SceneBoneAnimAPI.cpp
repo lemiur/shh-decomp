@@ -88,7 +88,6 @@ struct TBoneAnimRef
 
 	TBoneAnimRef() : m_pPackage(0), unk04(0) {}
 };
-
 struct TBoneAnimPackageRef
 {
 	THashString<TBoneAnimRef, 101> m_hAnimations;
@@ -101,11 +100,12 @@ struct TBoneAnimPackageRef
 	{
 	}
 };
-
 // GLOBAL: SHH 0x11dfc704
 THashAllocator<TBoneAnimRef>* m_pNodes;
 // GLOBAL: SHH 0x11dfc70c
 THashString<TBoneAnimPackageRef*, 37>* h_Packages;
+// GLOBAL: SHH 0x11dfc710
+TArray<TBoneAnimRef*> s_dTempRefs;
 // GLOBAL: SHH 0x11dfc730
 TArray<TBoneAnimPackageRef*> m_dPackages;
 #include "StdTimer.h"

@@ -23,7 +23,11 @@ const unsigned int ADLER_MODULUS = 65521;
 const unsigned int ADLER_BLOCK_LENGTH = 5550;
 const unsigned int DEFAULT_ITEM_PRIORITY = 127;
 const char s_EmptyName[] = "";
-const char* s_ItemTypeNames[] =
+}
+namespace StdAudio
+{
+// GLOBAL: SHH 0x118f36e0
+const char* g_ItemTypeMap[] =
 {
 	"SA_ITEM_NONE",
 	"SA_ITEM_ITEM",
@@ -59,13 +63,9 @@ const char* s_ItemTypeNames[] =
 	"SA_ITEM_CLOCK",
 	"SA_ITEM_LOGGER",
 	"SA_ITEM_USER_DEFINED",
+	0
 };
 }
-
-
-
-
-
 
 
 
@@ -458,7 +458,7 @@ void StdAudioItem::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10
 
 void StdAudioItem::DumpToDebug() // FUNCTION: SHH 0x10c41f60
 {
-	STDAUDIO_DEBUG(*TString("id %d, name %s, type %s", m_Id, m_Name != "" ? *m_Name : "None", s_ItemTypeNames[m_Type]));
+	STDAUDIO_DEBUG(*TString("id %d, name %s, type %s", m_Id, m_Name != "" ? *m_Name : "None", g_ItemTypeMap[m_Type]));
 }
 
 // FUNCTION: SHH 0x10c42530 ??_GStdAudioItem@StdAudio@@UAEPAXI@Z

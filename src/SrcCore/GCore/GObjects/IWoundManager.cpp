@@ -3496,7 +3496,7 @@ IWoundManager::TWoundRenderTarget::TWoundRenderTarget() : m_charID(0), m_renderT
 // GLOBAL: SHH 0x11a93900
 TRndCamera* IWoundManager::s_pTmpCam;
 
-INSTANCE_IMPLEMENT(IWoundManager, IEntity) // FUNCTION: SHH 0x102d3da0 // FUNCTION: SHH 0x102d3db0 // FUNCTION: SHH 0x102d3dc0 // FUNCTION: SHH 0x102d3dd0 // FUNCTION: SHH 0x102d3de0
+INSTANCE_IMPLEMENT(IWoundManager, IObject) // FUNCTION: SHH 0x102d3da0 // FUNCTION: SHH 0x102d3db0 // FUNCTION: SHH 0x102d3dc0 // FUNCTION: SHH 0x102d3dd0 // FUNCTION: SHH 0x102d3de0
 
 
 

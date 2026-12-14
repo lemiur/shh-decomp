@@ -9,14 +9,14 @@
 #include "../../../Standard/StdMathTrig.h"
 
 static TRndParticleGeom* s_pDummyParticleGeom; // GLOBAL: SHH 0x11dfe028
-struct TParticleDummyVert { float v[8]; };
-static TParticleDummyVert s_dummyVerts[4];
-
-
-
-
-
-
+struct TParticleDummyVert { TVector4 pos; TVector2 uv; TParticleDummyVert(float x, float y, float z, float w, float u, float v) : pos(x, y, z, w), uv(u, v) {} };
+static TParticleDummyVert s_dummyVerts[4] =
+{
+	TParticleDummyVert(-0.5f,  0.5f,  0.5f,  0.5f, 0.0f, 0.0f),
+	TParticleDummyVert( 0.5f,  0.5f,  0.5f, -0.5f, 1.0f, 0.0f),
+	TParticleDummyVert(-0.5f, -0.5f, -0.5f,  0.5f, 0.0f, 1.0f),
+	TParticleDummyVert( 0.5f, -0.5f, -0.5f, -0.5f, 1.0f, 1.0f)
+};
 
 
 

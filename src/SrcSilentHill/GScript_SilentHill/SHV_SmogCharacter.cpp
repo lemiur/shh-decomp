@@ -26,7 +26,7 @@ template void TScriptState_nightmare_death<char_script_Smog>::DuringCommitted(fl
 
 #include "../../SrcCore/GCore/AIBrain.h"
 namespace scripting { struct TScriptCharacter; }
-
+static scripting::TScriptCharacterDefImpl<char_script_Smog> tmp_cs_Smog_("Smog"); bool char_script_Smog::m_unDeadStripped;
 SCRIPT_CHARACTER_CLASS_INFO(char_script_Smog) // FUNCTION: SHH 0x109d8830 // FUNCTION: SHH 0x109d88b0
 	m_classInfo->m_attackTable.Add("a_Smog");
 	m_classInfo->m_reactionTable.Add("r_Smog");

@@ -17,8 +17,8 @@ float TRndDeviceManager::s_lastGammaAdjNeg1To1;
 unsigned int TRndDeviceManager::s_renderThreadID;
 unsigned int TRndDeviceManager::s_ownerThreadID;
 volatile bool TRndDeviceManager::s_bActivated = true; // volatile: retail decorated name and X360 type
-unsigned int g_renderThreadID;
-unsigned int g_mainThreadID;
+unsigned int g_renderThreadID; unsigned int g_loadingThreadID;
+unsigned int g_mainThreadID; float TRndDeviceManager::s_absToVirtualWidthScale = 1.0f; float TRndDeviceManager::s_absToVirtualHeightScale = 1.0f; volatile bool TRndDeviceManager::s_renderTargetsWereReset = true; bool TRndDeviceManager::s_bEnableMovieSynchronization = true; char TRndDeviceManager::s_shaderPath[272]; bool TRndDeviceManager::s_bInitialized; volatile bool TRndDeviceManager::s_resetRenderTargets; bool TRndDeviceManager::s_bDoingSafeDelete; bool TRndDeviceManager::s_bReadyForRendering; TRndDeviceManagerParams TRndDeviceManager::s_clientParams; // volatile: retail decorated name (0_NC)
 static bool s_bOwnerThreadIsMainThread;
 static TSynchronizationEvent* s_pThreadSync;
 static TThread* s_pMovieThreadHandle;

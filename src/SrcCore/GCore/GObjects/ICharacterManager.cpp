@@ -52,15 +52,15 @@ const char* g_strUnTriggerType[] = { "Destroy All and Reset \\ Restart", "Releas
 // GLOBAL: SHH 0x118e3d08
 const char* g_strStateType[] = { "Disabled", "Sleeping", "Ticking", "Trying", "Trying", "Spawning", NULL };
 
-
-
-
-
-
-
-
-
-
+TRGBA g_spawnDebugColors[6] =
+{
+	TRGBA(1.0f, 0.4f, 0.4f, 0.4f),
+	TRGBA(1.0f, 0.0f, 0.0f, 0.7f),
+	TRGBA(1.0f, 0.0f, 0.7f, 0.0f),
+	TRGBA(1.0f, 0.7f, 0.7f, 0.0f),
+	TRGBA(1.0f, 1.0f, 1.0f, 0.0f),
+	TRGBA(1.0f, 1.0f, 1.0f, 1.0f)
+};
 
 
 

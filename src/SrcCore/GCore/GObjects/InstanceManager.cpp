@@ -25,15 +25,15 @@ struct IInstance;
 #include "IObject.h"
 // include: c:\slayer\PC\Slayer\standard
 
-
-
-
-
-
-
-
-
-
+TScriptDef* TInstanceManager::sm_pScriptDefRoot = 0;
+TScriptDef* TInstanceManager::sm_pScriptDefLast = 0;
+THashString<TProperty*, 1513>* TInstanceManager::sm_property = 0;
+THash<TScriptDef*>* TInstanceManager::sm_scriptDefLookup = 0;
+THashString<TScriptDef*, 237>* TInstanceManager::sm_scriptDefStringLookup = 0;
+TArray<TScriptDef*>* TInstanceManager::sm_dAllScriptDef = 0;
+TScriptDef* TScriptDef::sm_pScriptDefProp = 0;
+int TScriptDef::sm_nPropertyCount = 0;
+TProperty* TScriptDef::sm_pPropertyFirst = 0;
 
 TScriptDef* TInstanceManager::GetScriptDefRoot() { // FUNCTION: SHH 0x10310ae0
 	return sm_pScriptDefRoot;

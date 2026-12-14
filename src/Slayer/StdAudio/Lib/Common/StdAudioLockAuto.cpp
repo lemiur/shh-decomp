@@ -2,7 +2,7 @@
 #include "../../StdAudioLock.h"
 #include "StdAudioRest.h"
 #include "StdAudioDebug.h"
-
+#include "../../StdAudioFilter.h"
 
 
 

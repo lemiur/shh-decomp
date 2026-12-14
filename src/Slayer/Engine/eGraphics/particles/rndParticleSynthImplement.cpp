@@ -17,8 +17,8 @@ TRndParticleGroup* TParticleSynthSlayerInterface::s_particleGroup;
 #include "../material/RndMaterial_Particle.h"
 #include "StdTimer.h"
 
-
-
+const TRndParticleInstanceAttributes* TParticleSynthSlayerInterface::s_pInstanceAttributes;
+bool TParticleSynthSlayerInterface::s_shouldApplyNoSectoringHint;
 
 
 

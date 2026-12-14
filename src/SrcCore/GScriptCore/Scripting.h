@@ -629,6 +629,12 @@ inline bool scripting::TSequence::IsLoopingByDefault() const { return m_defaultC
 	using namespace scripting; \
 	struct Sequence : public TSequence \
 	{ \
+		typedef Sequence self; \
+		typedef Sequence* pointer; \
+		typedef TSequence parent; \
+		static Sequence* instance(); \
+		static Sequence* m_instance; \
+		static bool m_unDeadStripped; \
 		Sequence(); \
 		virtual void Init(); \
 		virtual void InitEvents(); \
@@ -675,6 +681,8 @@ inline bool scripting::TSequence::IsLoopingByDefault() const { return m_defaultC
 #define SCRIPT_SEQUENCE_INSTANCE(Sequence) \
 	} \
 	Sequence Sequence##_inst; \
+	Sequence* Sequence::m_instance = &Sequence##_inst; \
+	bool Sequence::m_unDeadStripped; \
 	}
 
 #endif

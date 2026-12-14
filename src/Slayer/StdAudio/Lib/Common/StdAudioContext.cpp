@@ -14,6 +14,7 @@
 #include "../../../StdGlobal/EGInterface.h"
 #include "../../../Standard/StdTimer.h"
 #include "../PC-Win32/StdAudioClockPCWin32.h"
+#include "../../StdAudioFilter.h"
 // include: c:\slayer\PC\Slayer\Standard
 using namespace StdAudio;
 // include: c:\slayer\pc\slayer\stdaudio
@@ -25,7 +26,6 @@ const int CONTEXT_ID = 0xFF00; const int FIRST_STATIC_ID = 0x10F00;
 const int FIRST_DYNAMIC_ID = 0x11F00; const unsigned int NUM_STARTUP_PASSES = 5;
 const unsigned int CONTEXT_HASH_DIVISOR = 0x7F80; const char EMPTY_NAME[] = "";
 }
-
 namespace StdAudio
 {
 static void* Hash_Allocate(int nSize) // FUNCTION: SHH 0x10c29680 static StdAudio::Hash_Allocate

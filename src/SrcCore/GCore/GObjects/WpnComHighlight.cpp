@@ -6,8 +6,8 @@
 #include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
 // flags: /D RND_EXTERNAL
 // GLOBAL: SHH 0x11a984cc
-TRGBA Visible;
-
+TRGBA Visible(1.0f, 1.0f, 1.0f, 1.0f);
+TRGBA Invisible(1.0f, 0.0f, 0.0f, 0.0f);
 
 
 

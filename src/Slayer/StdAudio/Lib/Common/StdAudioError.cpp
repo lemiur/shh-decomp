@@ -1,5 +1,5 @@
 #include "../../StdAudioError.h"
-
+#include "../../StdAudioFilter.h"
 namespace StdAudio
 {
 const unsigned int SA_ERROR_MASK = 0xFFFF0000;

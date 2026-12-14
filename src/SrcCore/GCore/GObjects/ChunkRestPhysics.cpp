@@ -10,8 +10,8 @@ namespace ChunkSystem
 {
 	static const TVector REST_NORMALS[TRestPhysics::REST_Count] =
 	{
-		TVector(-1.0f, 0.0f, 0.0f),
 		TVector(1.0f, 0.0f, 0.0f),
+		TVector(-1.0f, 0.0f, 0.0f),
 		TVector(0.0f, 1.0f, 0.0f),
 		TVector(0.0f, -1.0f, 0.0f),
 		TVector(0.0f, 0.0f, 1.0f),

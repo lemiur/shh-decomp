@@ -18,7 +18,7 @@ private: friend struct TGO;
 	int m_nFreed;
 
 public:
-	T* Allocate();
+	TParticlePool(int nCount = 0) : m_pMasterList(0) { Init(nCount); } ~TParticlePool() { Clear(); } T* Allocate();
 	T* Free(T* pItem);
 	void FreeChain(T* pHeadToFree);
 	int GetIndex(T* pItem); void Init(int nCount); void Clear(); void Reset(); T* GetMasterList() { return m_pMasterList; }

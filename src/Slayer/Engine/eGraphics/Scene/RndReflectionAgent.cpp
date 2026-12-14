@@ -25,7 +25,7 @@ static TRndTexture** gReflectionMipTargets; // GLOBAL: SHH 0x11e561c4
 static unsigned int gNumReflectionMipLevels = 4; // GLOBAL: SHH 0x11901004
 static TRndPShader* gpPShaderBlur; // GLOBAL: SHH 0x11e561c8
 static TRndPShader* gpPShaderCopy; // GLOBAL: SHH 0x11e561cc
-static TVector2 s_poissonTaps[8]; // GLOBAL: SHH 0x11e561d8
+static const TVector2 s_poissonTaps[8] = { TVector2(0.0f, 0.0f), TVector2(0.527837f, -0.085868f), TVector2(-0.040088f, 0.536087f), TVector2(-0.670445f, -0.179949f), TVector2(-0.419418f, -0.616039f), TVector2(0.440453f, -0.639399f), TVector2(-0.757088f, 0.349334f), TVector2(0.574619f, 0.685879f) }; // GLOBAL: SHH 0x11e561d8
 #include "../../../Standard/PC/StdMathMatrix_pc.hpp"
 
 

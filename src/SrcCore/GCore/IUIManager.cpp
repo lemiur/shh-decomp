@@ -32,13 +32,13 @@ namespace _UI { struct TUIFont; }
 #include "XMLDataLoader.h"
 #include "../../SrcSilentHill/GGame_SilentHill/SHV_Main.h"
 
-
-
-
-
-
-
-
+namespace _UI
+{
+const char* UI_HORIZONTAL_TEXT_JUSTIFICATION[] = { "Left", "Right", "Center", "CenterLeftAligned", NULL };
+const char* UI_VERTICAL_TEXT_JUSTIFICATION[] = { "Top", "Bottom", "Center", NULL };
+const char* UI_INTERPOLATION_TYPES[] = { "Linear", "SineWave", "Exponential", "Logarithmic", NULL };
+const char* UI_LANGUAGES[] = { "English", "French", "Italian", "German", "Spanish", "Japanese", NULL };
+}
 
 
 

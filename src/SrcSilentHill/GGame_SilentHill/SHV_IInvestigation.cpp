@@ -162,10 +162,10 @@ void TInvestigationAnimationEvent::Prop_Serialize(TScriptDef* pScriptDef) // FUN
 }
 #include "../../SrcCore/GCore/GObjects/IWeapon.h"
 #include "../../SrcCore/GCore/GObjects/CharacterInventory.h"
-TSList<IInvestigation*> IInvestigation::s_m_dActiveInvestigations;
+bool IInvestigation::m_bShowRig = false; // GLOBAL: SHH 0x11deebe8
 #undef GetObject
 INSTANCE_IMPLEMENT(IInvestigation, ITriggerBound) // FUNCTION: SHH 0x10e51ce0 // FUNCTION: SHH 0x10e51cf0 // FUNCTION: SHH 0x10e51d00 // FUNCTION: SHH 0x10e51d10 // FUNCTION: SHH 0x10e51d20
-
+TIDString IInvestigation::m_idsScriptFn_Start = TIDStringLiteral("InvestigationActivate"); /* GLOBAL: SHH 0x11deebec */ TSList<IInvestigation*> IInvestigation::s_m_dActiveInvestigations;
 IInvestigation* IInvestigation::GetActiveInvestigation() // FUNCTION: SHH 0x10e51d60
 {
 	TNodeS_<IInvestigation*>* pHead = s_m_dActiveInvestigations.GetHead();

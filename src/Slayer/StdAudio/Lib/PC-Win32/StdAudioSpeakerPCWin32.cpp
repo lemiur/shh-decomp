@@ -2,7 +2,7 @@
 #include "../Common/StdAudioDebug.h"
 #include "../Common/StdAudioLockAuto.h"
 #include "../../StdAudioPatch.h"
-
+#include "../../StdAudioFilter.h"
 using namespace StdAudio;
 
 namespace StdAudio
@@ -432,3 +432,47 @@ SA_ERROR StdAudioSpeakerPCWin32::HeartbeatPatch(const double& timeToWork, StdAud
 }
 
 // FUNCTION: SHH 0x10c7f230 ??_GStdAudioSpeakerPCWin32@StdAudio@@UAEPAXI@Z
+
+#include "StdAudioClockPCWin32.h"
+
+namespace StdAudio
+{
+const float SA_DEGREES_TO_RADIANS = 3.14159265358979323846f / 180.0f;
+// GLOBAL: SHH 0x116f8ecc
+const unsigned int csaunAngles = 7;
+// GLOBAL: SHH 0x116f8ed0
+const unsigned int csafEarChannelMapping[7] = { 0, 3, 4, 2, 1, 0, 3 };
+// GLOBAL: SHH 0x11b7d678
+const float csafEarAngles[7] =
+{
+	-244.0 * SA_DEGREES_TO_RADIANS,
+	-175.0 * SA_DEGREES_TO_RADIANS,
+	-5.0 * SA_DEGREES_TO_RADIANS,
+	64.0 * SA_DEGREES_TO_RADIANS,
+	90.0 * SA_DEGREES_TO_RADIANS,
+	116.0 * SA_DEGREES_TO_RADIANS,
+	185.0 * SA_DEGREES_TO_RADIANS,
+};
+// GLOBAL: SHH 0x11b7d620
+StdAudioClock s_Clock;
+// GLOBAL: SHH 0x11b7d638
+StdAudioClock s_tTime;
+// GLOBAL: SHH 0x118f4048
+unsigned int s_nPlayBits = 0xFF;
+// GLOBAL: SHH 0x11b7d5e8
+double s_tCurrent;
+// GLOBAL: SHH 0x11b7d5f0
+double s_tPrevious;
+// GLOBAL: SHH 0x11b7d5f8
+unsigned int s_nReturn;
+// GLOBAL: SHH 0x11b7d5fc
+unsigned int s_nLastSecond;
+// GLOBAL: SHH 0x11b7d600
+unsigned int s_nTotalSeconds;
+// GLOBAL: SHH 0x11b7d604
+bool s_bSentNoise;
+// GLOBAL: SHH 0x11b7d608
+void* pvDSBuffer;
+// GLOBAL: SHH 0x11b7d60c
+unsigned int s_nTotalBytesSent;
+}

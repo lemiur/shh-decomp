@@ -21,8 +21,8 @@ struct IPointSpline;
 #include "TInstRenderData.h"
 #include "StdMathBound.h"
 static inline TEInterface* IEngine() { return IStandard->base.pIF; }
-
-
+static TMatrix4 s_cameraMatrix(true); // GLOBAL: SHH 0x11df03f0
+static TMatrix4 s_playerMatrix(true); // GLOBAL: SHH 0x11df03b0
 // include: c:\slayer\PC\Slayer
 static inline TResourceManager* IResource()
 {

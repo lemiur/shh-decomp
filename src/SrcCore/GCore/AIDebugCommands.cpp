@@ -11,7 +11,7 @@
 #include "AIPathKnowledgeMgr.h"
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 
-
+TAIDebugCommandMgr* TAIDebugCommandMgr::s_pInstance = 0;
 
 
 

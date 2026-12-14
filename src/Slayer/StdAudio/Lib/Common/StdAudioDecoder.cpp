@@ -6,12 +6,12 @@
 #include "../../StdAudioGroup.h"
 #include "../../../Standard/StdMemory.h"
 #include "StdAudioDebug.h"
-
+#include "../../StdAudioFilter.h"
 namespace
 {
 // Inferred name for the decoder's unset length and offset.
 const double unknownTime = -1.0;
-const StdAudio::StdAudioString SA_NAME_INPUT("Input");
+
 enum { SA_DEFAULT_DECODER_INPUT_PATCH_LENGTH = 32768 };
 }
 

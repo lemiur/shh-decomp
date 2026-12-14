@@ -483,8 +483,8 @@ struct TTreeFileListEntry
 	unsigned int m_Size;
 };
 
-
-
+TArray<TString> s_dNameTooLong;
+TArray<TString> s_dZeroByteFiles;
 TArray<TTreeFileListEntry> g_TreeFileList; // GLOBAL: SHH 0x11b7a328
 
 void ProcessFile(const char* pFilename, _finddata64i32_t* pInfo) // FUNCTION: SHH 0x10bdf010

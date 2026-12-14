@@ -2,9 +2,9 @@
 #include "XMLDataLoader.h"
 #include "StdTextReader.h"
 
-
-
-
+const char* TXMLDataLoader::m_rootName;
+void* TXMLDataLoader::m_serializedData;
+bool TXMLDataLoader::m_lastSerializationStatus;
 
 
 

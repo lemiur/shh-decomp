@@ -40,7 +40,7 @@ static const float DEFAULT_CAPSULE_RADIUS_RATIO = 0.33f;
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "PC/StdMathMatrix_pc.hpp"
 
-
+bool TWeaponComponentMelee::s_bUseOldCollisionMethod = false;
 
 
 

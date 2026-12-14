@@ -47,8 +47,8 @@ template void TScriptState_death<char_script_Elle>::DuringCommitted(float);
 
 // FUNCTION: SHH 0x10911cf0 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_Elle@@@scripting@@UAEPAUTScriptCharacter@2@XZ
 template scripting::TScriptCharacter* scripting::TScriptCharacterDefImpl<char_script_Elle>::Construct();
-
-
+static scripting::TScriptCharacterDefImpl<char_script_Elle> tmp_cs_Elle_("Elle");
+bool char_script_Elle::m_unDeadStripped;
 
 SCRIPT_CHARACTER_CLASS_INFO(char_script_Elle) // FUNCTION: SHH 0x1090d2e0 // FUNCTION: SHH 0x1090d360
 	m_classInfo->m_reactionTable.Add("r_projectile");

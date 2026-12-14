@@ -4,9 +4,9 @@
 #include "../../../Standard/StdTimer.h"
 #include <windows.h>
 
-
-
-
+TRndProfile* TRndProfile::s_pCurrent;
+TRndProfile* TRndProfile::s_pGPUNodes;
+unsigned int TRndProfile::s_bIsGPU;
 
 
 

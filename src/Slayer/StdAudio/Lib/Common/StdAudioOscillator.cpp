@@ -4,7 +4,7 @@
 #include "../../StdAudioPatch.h"
 #include <math.h>
 #include <TXMLPropertyFormatter.hpp>
-
+#include "../../StdAudioFilter.h"
 
 
 

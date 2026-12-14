@@ -126,7 +126,7 @@ struct TArchive;
 struct TRndColor;
 struct TVector4;
 struct TRndTexture;
-struct TRndMaterialBlendParams { unsigned int srcColBlend, destColBlend, colBlendOp, srcAlphaBlend, destAlphaBlend, alphaBlendOp; TRndMaterialBlendParams(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int); TRndMaterialBlendParams(unsigned int, unsigned int, unsigned int); };
+struct TRndMaterialBlendParams { unsigned int srcColBlend, destColBlend, colBlendOp, srcAlphaBlend, destAlphaBlend, alphaBlendOp; TRndMaterialBlendParams(unsigned int s, unsigned int d, unsigned int o, unsigned int sa, unsigned int da, unsigned int ao) : srcColBlend(s), destColBlend(d), colBlendOp(o), srcAlphaBlend(sa), destAlphaBlend(da), alphaBlendOp(ao) {} TRndMaterialBlendParams(unsigned int s, unsigned int d, unsigned int o) { srcColBlend = s; destColBlend = d; colBlendOp = o; srcAlphaBlend = srcColBlend; destAlphaBlend = destColBlend; alphaBlendOp = colBlendOp; } };
 struct TRectangle;
 struct TVector;
 struct TRndBoneData;

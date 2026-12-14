@@ -10,8 +10,8 @@
 namespace
 {
 // Inferred names for the reverb parameter defaults.
-// GLOBAL: SHH 0x11b7cc30
-float s_DefaultWet;
+
+
 const float s_DefaultDry = 0.0f;
 const float s_DefaultWidth = 1.0f;
 const float s_DefaultMode = 0.0f;
@@ -399,7 +399,7 @@ void StdAudio::StdAudioReverbFree::SerializeProperties(TXMLPropertyFormatter& f)
 
 	if (bSerializeDefaults || m_Params.m_fDry != s_DefaultDry)
 		f.XML_Attr("Dry", m_Params.m_fDry);
-	if (bSerializeDefaults || m_Params.m_fWet != s_DefaultWet)
+	if (bSerializeDefaults || m_Params.m_fWet != initialwet)
 		f.XML_Attr("Wet", m_Params.m_fWet);
 	if (bSerializeDefaults || m_Params.m_fWidth != s_DefaultWidth)
 		f.XML_Attr("Width", m_Params.m_fWidth);
@@ -450,7 +450,7 @@ long StdAudio::StdAudioReverbFree::GetProperties(char* pProperties, bool bSwapEn
 
 StdAudio::StdAudioReverbParams::StdAudioReverbParams() // FUNCTION: SHH 0x10c59410
 {
-	m_fWet = s_DefaultWet;
+	m_fWet = initialwet;
 	m_fDry = s_DefaultDry;
 	m_fWidth = s_DefaultWidth;
 	m_fMode = s_DefaultMode;

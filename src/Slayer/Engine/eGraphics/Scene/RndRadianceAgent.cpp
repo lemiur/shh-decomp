@@ -10,9 +10,9 @@
 
 // Name inferred from the constructor and destructor.
 static unsigned int s_refCounter; // GLOBAL: SHH 0x11e55f60
+static TMatrix4 s_lightMatrices[6]; // GLOBAL: SHH 0x11e55f70
+static TResource<TRndTexture> s_falloffTexture; // GLOBAL: SHH 0x11e55f68
 static TRndStructPool<TRndTexture> s_radianceTexturePool; // GLOBAL: SHH 0x11e560f0
-
-
 
 
 

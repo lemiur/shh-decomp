@@ -13,7 +13,7 @@
 struct TRndMaterialShaderPair
 {
 	TRndVShader* pVertexShader;
-	TRndPShader* pPixelShader;
+	TRndPShader* pPixelShader; TRndMaterialShaderPair() : pVertexShader(0), pPixelShader(0) {}
 };
 
 enum

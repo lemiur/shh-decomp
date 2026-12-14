@@ -3,9 +3,9 @@
 #include "AIBrain.h"
 #include "StdAssert.h"
 
-
-
-
+TAICondition_Tgt_IsCharacter* TAICondition_Tgt_IsCharacter::s_pInstance = 0;
+TAICondition_Tgt_Distance* TAICondition_Tgt_Distance::s_pInstance = 0;
+TAICondition_Tgt_IsVisible* TAICondition_Tgt_IsVisible::s_pInstance = 0;
 
 
 

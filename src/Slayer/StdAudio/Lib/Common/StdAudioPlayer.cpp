@@ -25,7 +25,7 @@ const double UNKNOWN_TIME = -1.0;
 // GLOBAL: SHH 0x11b7c980
 int s_Players;
 }
-static StdAudioString SA_NAME_OUTPUT("Output");
+#include "../../StdAudioFilter.h"
 StdAudioPlayer::StdAudioPlayer() // FUNCTION: SHH 0x10c4dd70
 {
 	m_Type = SA_ITEM_PLAYER;

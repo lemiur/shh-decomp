@@ -9,8 +9,8 @@
 #include "StdString.h"
 #include "TModulator.h"
 
-
-
+float TFXModMapper::sm_fAge;
+float TFXModMapper::sm_fNormalizedAge;
 
 
 

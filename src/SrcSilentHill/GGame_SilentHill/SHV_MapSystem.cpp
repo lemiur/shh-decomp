@@ -46,7 +46,7 @@ const char* g_MapNotationFileNames[10] = // GLOBAL: SHH 0x118f8b90
 	"map_cult_symbol",
 	"invalid"
 };
-
+ICurrentMap* ICurrentMap::m_spCurrentMap = 0; // GLOBAL: SHH 0x11dea8e8
 TSilentHillMapDatabase* ISilentHillMapManager::m_pDatabase; // GLOBAL: SHH 0x11dea8ec
 
 TMapNotation::TMapNotation() : m_xRotation(90.0f), m_yRotation(0.0f), m_zRotation(0.0f), m_scale(1.0f) // FUNCTION: SHH 0x10d754e0

@@ -35,8 +35,8 @@
 #include "StdMathBound.h"
 #undef GetObject
 
-
-
+unsigned int TAITools::m_nRayCastCount = 0;
+unsigned int TAITools::m_nNumWorldStateProps = 0;
 
 
 

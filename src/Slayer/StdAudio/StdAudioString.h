@@ -23,10 +23,48 @@ struct StdAudioString : public StdAudioObject
 	unsigned int Length() const;
 	bool IsEmpty() const;
 	unsigned int GetHash() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 	const char* operator*() const { return m_pString; }
 private:
 	const char* m_pString;
 };
+
+
+
+
+
+
+
+
+
+
+
+static StdAudioString SA_NAME_DEFAULT_CONTEXT("Default Context");
+static StdAudioString SA_NAME_LOADING_CONTEXT("Loading Context");
+static StdAudioString SA_NAME_INPUT("Input");
+static StdAudioString SA_NAME_OUTPUT("Output");
 }
 
 #endif

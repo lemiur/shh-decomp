@@ -6,17 +6,17 @@
 
 typedef unsigned long Ulong;
 
-
-
-
-
-
-
-
-
-
-
-
+const TVector g_vX(1.0f, 0.0f, 0.0f);
+const TVector g_vY(0.0f, 1.0f, 0.0f);
+const TVector g_vZ(0.0f, 0.0f, 1.0f);
+const TVector g_vZero(0.0f, 0.0f, 0.0f);
+const TVector TVector::UNITX(1.0f, 0.0f, 0.0f);
+const TVector TVector::UNITY(0.0f, 1.0f, 0.0f);
+const TVector TVector::UNITZ(0.0f, 0.0f, 1.0f);
+const TVector TVector::NEG_UNITX(-1.0f, 0.0f, 0.0f);
+const TVector TVector::NEG_UNITY(0.0f, -1.0f, 0.0f);
+const TVector TVector::NEG_UNITZ(0.0f, 0.0f, -1.0f);
+const TVector TVector::ZERO(0.0f, 0.0f, 0.0f);
 
 
 

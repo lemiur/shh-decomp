@@ -2,13 +2,13 @@
 #include "../../system/rndDeviceManager.h"
 #include "../../material/RndTexture.h"
 
-
-
-
-
-
-
-
+D3DPRESENT_PARAMETERS gD3DPresentParams;
+D3DVIEWPORT9 TRndPlatformDriver::m_currentViewport;
+RECT TRndPlatformDriver::m_currentScissor;
+IDirect3D9* gpD3D;
+IDirect3DDevice9* gpD3DDevice;
+bool TRndPlatformDriver::m_bAllowAntiAliasing;
+bool TRndPlatformDriver::m_invertCulling;
 
 
 
@@ -124,5 +124,5 @@ unsigned int TRndPlatformDriver::m_curDriver;
 unsigned int TRndPlatformDriver::m_sceneDepth;
 unsigned int TRndPlatformDriver::m_queryIndex;
 unsigned int TRndPlatformDriver::m_clipPlaneFlags;
-TRndGammaRamp TRndPlatformDriver::m_lastGammaRamp;
+TRndGammaRamp TRndPlatformDriver::m_lastGammaRamp(1.0f);
 bool TRndPlatformDriver::m_gammaRampChanged;

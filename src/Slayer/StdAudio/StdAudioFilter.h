@@ -5,6 +5,117 @@
 
 namespace StdAudio
 {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 struct StdAudioTrimmer : public StdAudioEmitter
 {
 	StdAudioTrimmer();
@@ -32,6 +143,56 @@ struct StdAudioTrimmer : public StdAudioEmitter
 	float m_fTarget;
 	float m_fVelocity;
 
+
+
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const float csafStereoCoeffDirect = 1.0f;
+const float csafStereoCoeffCenter = 0.7071f;
+const float csafStereoCoeffRear = 0.8165f;
+const float csafStereoCoeffRearAlternate = 0.4472f;
+const float csafStereoDownmixScale = 1.0 / (csafStereoCoeffCenter + csafStereoCoeffDirect + csafStereoCoeffRear + csafStereoCoeffRearAlternate);
+
+
+const float csafStereoDownmixLeft[] =
+{
+	csafStereoCoeffCenter * csafStereoDownmixScale, csafStereoCoeffDirect * csafStereoDownmixScale, 0.0 * csafStereoDownmixScale,
+	-csafStereoCoeffRear * csafStereoDownmixScale,
+	-csafStereoCoeffRearAlternate * csafStereoDownmixScale, 0.0f
+
+};
+
+
+
+const float csafStereoDownmixRight[] =
+{
+	0.0 * csafStereoDownmixScale, csafStereoCoeffDirect * csafStereoDownmixScale, csafStereoCoeffCenter * csafStereoDownmixScale,
+	-csafStereoCoeffRearAlternate * csafStereoDownmixScale,
+	-csafStereoCoeffRear * csafStereoDownmixScale, 0.0f
 
 
 };

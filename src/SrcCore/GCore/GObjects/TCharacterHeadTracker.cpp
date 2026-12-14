@@ -9,7 +9,7 @@
 #include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 // GLOBAL: SHH 0x11a9f884
 int TCharacterHeadTracker::nDebugLine;
-
+bool g_bHackStickyHeadTracking = false;
 
 
 

@@ -2441,7 +2441,7 @@ void _UI::TUIControllerAdjustForPlatform::AdjustScale(float& xScale, float& ySca
 	yScale *= m_platformScale;
 }
 
-
+TUIControllerStreamGroup* TUIControllerStreamGroup::m_spCurrentGroup = 0;
 
 
 

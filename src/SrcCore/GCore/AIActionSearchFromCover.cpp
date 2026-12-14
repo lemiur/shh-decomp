@@ -24,7 +24,7 @@
 
 
 
-
+TIDString TAIActionSearchFromCover::PASSIVE_ID = TIDStringLiteral("Passive");
 
 
 

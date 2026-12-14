@@ -265,9 +265,9 @@ HavokAnimationAPI::THavokTrackMask::~THavokTrackMask() // FUNCTION: SHH 0x10fc1e
 	m_BoneIndices.Clear();
 	m_TrackWeights.Clear();
 }
-static hkaDefaultChunkCache* spHavokCache;
+TArray<float> HavokAnimationAPI::THavokSkeletonInst::s_TempWeights; static hkaDefaultChunkCache* spHavokCache;
+static hkQsTransform s_worldPoses[512]; static TMatrix4 MayaToSlayerTM(TVector(-1.0f, 0.0f, 0.0f), TVector(0.0f, 1.0f, 0.0f), TVector(0.0f, 0.0f, 1.0f), TVector(0.0f, 0.0f, 0.0f));
 static TArray<void (*)(const TMatrix4&, TVector&)> sExtractEulerFunc;
-static hkQsTransform sWorldPose[256];
 template <typename T>
 inline void hkDeallocateChunk(T* p, int n, HK_MEMORY_CLASS cl)
 {
@@ -3002,13 +3002,13 @@ void HavokAnimationAPI::THavokSkeletonInst::UpdateWorldMatrices() // FUNCTION: S
 	int numBones = GetNumBones();
 	const hkQsTransform* localPose = m_pHKPose->getPoseLocalSpace().begin();
 	const hkaSkeleton* pSkel = m_pSkeletonData->GetHKSkeleton();
-	hkaSkeletonUtils::transformLocalPoseToWorldPose(numBones, pSkel->m_parentIndices, worldTM, localPose, sWorldPose);
+	hkaSkeletonUtils::transformLocalPoseToWorldPose(numBones, pSkel->m_parentIndices, worldTM, localPose, s_worldPoses);
 
 
 	ASSERT(m_dGameplayTransforms.Length() == numBones);
 	for (int i = 0; i < numBones; ++i)
 	{
-		sWorldPose[i].get4x4ColumnMajor(&m_dGameplayTransforms.At(i).rx.x);
+		s_worldPoses[i].get4x4ColumnMajor(&m_dGameplayTransforms.At(i).rx.x);
 	}
 }
 
@@ -3022,7 +3022,7 @@ void HavokAnimationAPI::THavokSkeletonInst::UpdateRenderMatrices(TMatrix4* outTM
 
 	int numBones = GetNumBones();
 	const hkArray<hkQsTransform>& localPoses = m_pHKPose->getPoseLocalSpace();
-	hkaSkeletonUtils::transformLocalPoseToWorldPose(numBones, m_pSkeletonData->GetHKSkeleton()->m_parentIndices, worldFromModel, localPoses.begin(), sWorldPose);
+	hkaSkeletonUtils::transformLocalPoseToWorldPose(numBones, m_pSkeletonData->GetHKSkeleton()->m_parentIndices, worldFromModel, localPoses.begin(), s_worldPoses);
 	ASSERT(m_dGameplayTransforms.Length() == numBones);
 
 
@@ -3034,7 +3034,7 @@ void HavokAnimationAPI::THavokSkeletonInst::UpdateRenderMatrices(TMatrix4* outTM
 
 	for (int i = 0; i < numBones; ++i)
 	{
-		sWorldPose[i].get4x4ColumnMajor(&m_dGameplayTransforms[i].rx.x);
+		s_worldPoses[i].get4x4ColumnMajor(&m_dGameplayTransforms[i].rx.x);
 		unsigned short mappedId = m_pSkeletonData->GetMappedId(i);
 		if (mappedId != 0xffff)
 		{

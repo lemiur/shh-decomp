@@ -34,9 +34,9 @@ TRndCameraCache::~TRndCameraCache() // FUNCTION: SHH 0x110f31d0
 	m_complete = false;
 }
 
-
-
-
+unsigned short TRndScene::m_defaultWorldId = 0xFFFF; unsigned short TRndScene::m_defaultUI2DId = 0xFFFF; unsigned short TRndScene::m_defaultUI3DId = 0xFFFF;
+unsigned short TRndScene::m_defaultUI2DPost3DId = 0xFFFF; unsigned short TRndScene::m_defaultScreenFXID = 0xFFFF; unsigned short TRndScene::m_loadingScreenId = 0xFFFF;
+TRndLink* TRndLinkManager::s_pLink; TRndLink** TRndLinkManager::s_ppLink; TRndLink** TRndLinkManager::s_ppNextLink;
 
 TRndScene::TRndAgentInput::TRndAgentInput() // FUNCTION: SHH 0x110f3280
 {

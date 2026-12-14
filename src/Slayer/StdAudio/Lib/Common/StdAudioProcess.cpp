@@ -11,10 +11,10 @@ namespace
 // Inferred names for the unknown time and default frame count.
 const double UNKNOWN_TIME = -1.0;
 const unsigned int DEFAULT_PROCESS_FRAMES = 512;
-StdAudioString SA_NAME_OUTPUT("Output");
 }
 #include "../../../Standard/StdMemory.h"
 #include "../../StdAudioPatch.h"
+#include "../../StdAudioFilter.h"
 #include "XMLDataLoader.hpp"
 // include: c:\slayer\PC
 StdAudioProcess::StdAudioProcess() // FUNCTION: SHH 0x10c53b40

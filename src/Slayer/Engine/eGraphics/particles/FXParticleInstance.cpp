@@ -35,7 +35,7 @@ static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 #include "../Scene/RndCamera.hpp"
 #include "StdTimer.h"
 
-
+TParticleRenderAttributes TFXParticleInstance::sm_RenderAttribs;
 
 
 

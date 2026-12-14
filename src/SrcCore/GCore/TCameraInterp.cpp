@@ -3,15 +3,15 @@
 #include "StdMathTrig.h"
 #include "TXMLPropertyFormatter.hpp"
 
-
-
-
-
-
-
-
-
-
+const char* g_pInterpModes[] =
+{
+	"No Interpolation (snap)",
+	"Linear",
+	"Slow to fast",
+	"Fast to sLow",
+	"Slow to Fast to Slow",
+	NULL
+};
 
 
 

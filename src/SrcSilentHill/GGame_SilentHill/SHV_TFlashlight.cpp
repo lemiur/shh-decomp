@@ -987,3 +987,8 @@ template void TXMLPropertyFormatter::XML_Element<TFlashlightOmniProperties>(char
 template void TXMLPropertyTextStreamWriter::XML_Element<TFlashlightProperties>(TXMLPropertyFormatter&, char const*, TFlashlightProperties&, char const*, char const*);
 // FUNCTION: SHH 0x10e51740 ??$XML_Element@UTFlashlightOmniProperties@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTFlashlightOmniProperties@@11@Z
 template void TXMLPropertyTextStreamWriter::XML_Element<TFlashlightOmniProperties>(TXMLPropertyFormatter&, char const*, TFlashlightOmniProperties&, char const*, char const*);
+
+// GLOBAL: SHH 0x11deebd4
+float TFlashlight::s_fOverrideRange = 0.0f;
+// GLOBAL: SHH 0x11deebd8
+bool TFlashlight::m_bOn = false;

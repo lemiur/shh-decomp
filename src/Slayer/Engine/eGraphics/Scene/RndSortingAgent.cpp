@@ -49,7 +49,7 @@ static TRndSortBand* s_sortingGroupBand[RND_MATERIAL_SORTGROUP_MAXNUMTYPES + 1];
 struct TRndSortingGroupMask
 {
 	unsigned int m_mask[8];
-	void Clear()
+	TRndSortingGroupMask() { Clear(); } void Clear()
 	{
 		for (unsigned int j = 0; j < sizeof(m_mask) / sizeof(m_mask[0]); ++j)
 			m_mask[j] = 0;
@@ -157,7 +157,7 @@ struct TRndSortNodeShader
 {
 	TRndSortNodeCategorized* m_pNode;
 	TRndSortNodeCategorized** m_ppNode;
-	void Clear() { m_pNode = 0; m_ppNode = &m_pNode; }
+	TRndSortNodeShader() { Clear(); } void Clear() { m_pNode = 0; m_ppNode = &m_pNode; }
 };
 static TRndSortNodeShader s_shaderGroups[RND_MATERIAL_NUMTYPES]; // GLOBAL: SHH 0x11e57cc0
 static unsigned int s_numFadeNodes; // GLOBAL: SHH 0x11e57c98

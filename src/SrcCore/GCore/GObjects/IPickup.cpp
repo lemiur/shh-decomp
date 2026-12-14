@@ -172,7 +172,7 @@ static float s_rootRelFallbackLerpTime = 0.1f;
 
 
 
-
+static TMatrix4 s_dTestMatrices[64];
 static int s_nTestMatrixCount;
 static IPickup* s_pTestMatrixPickup;
 void AddTestMatrix(IPickup* pThis, const TMatrix4& target, float elapsedTime) // FUNCTION: SHH 0x1042c9a0
@@ -230,8 +230,8 @@ float L_ApproxCapsuleRadius(float capsuleLength, float capsuleRadius) // FUNCTIO
 }
 
 
-
-
+bool IPickup::s_bInventoryGhosting = false;
+bool IPickup::m_bCheckedPickupDefault = false;
 
 
 INSTANCE_IMPLEMENT(IPickup, IMesh) // FUNCTION: SHH 0x1042ca00 // FUNCTION: SHH 0x1042ca10 // FUNCTION: SHH 0x1042ca20 // FUNCTION: SHH 0x1042ca30 // FUNCTION: SHH 0x1042ca40

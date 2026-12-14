@@ -63,7 +63,7 @@ struct TStdMem_CallstackHelper
 	void SaveStackTrace(void** pAddresses, unsigned int nCallstackLevels, unsigned int nSkip);
 	void WriteNodeStackTrace(void* hFile, TMemCategoryNode* pNode);
 	void LogLoadedModules();
-	static TStdMem_CallstackHelper s_instance;
+private: static TStdMem_CallstackHelper s_instance;
 };
 
 char* BuildSymbolPath();

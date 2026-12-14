@@ -14,9 +14,9 @@
 
 
 
-
-
-
+TIDString IInvestigationFocusState_Inspect::m_idsAddToInventoryMsg = TIDStringLiteral("IDS_INVESTIGATION_INVITE_TAKE"); // GLOBAL: SHH 0x11def3a4
+TIDString IInvestigationFocusState_Inspect::m_idsAddToInventoryMsg2 = TIDStringLiteral("IDS_INVESTIGATION_INVITE_TAKE_NOBACK"); // GLOBAL: SHH 0x11def38c
+TIDString IInvestigationFocusState_Inspect::m_idsBackMsg = TIDStringLiteral("IDS_INVESTIGATION_INVITE_TAKE_BACK"); // GLOBAL: SHH 0x11def398
 
 
 

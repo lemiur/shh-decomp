@@ -88,8 +88,9 @@ static TRectangle s_sunAtlasAssignment[10] = // GLOBAL: SHH 0x11e56570
 	TRectangle(0, 2, 1, 2)
 };
 
-static TVector2 s_sunStaticCacheAssignment[9] = // GLOBAL: SHH 0x11e567f0
+static TVector2 s_sunStaticCacheAssignment[10] = // GLOBAL: SHH 0x11e567e8
 {
+	TVector2(0, 0),
 	TVector2(0, 0),
 	TVector2(2, 0),
 	TVector2(2, 2),
@@ -100,7 +101,6 @@ static TVector2 s_sunStaticCacheAssignment[9] = // GLOBAL: SHH 0x11e567f0
 	TVector2(0, 3),
 	TVector2(4, 2)
 };
-
 
 static TRndProjectorLight* s_pPersonalizedProjectors[2]; // GLOBAL: SHH 0x11e56240
 static TRndProjectorLight* s_pSunlightNearProjector; // GLOBAL: SHH 0x11e56248 // Name inferred from the grid update.
@@ -950,7 +950,7 @@ void TRndShadowMapAgent::ResetEverything() // FUNCTION: SHH 0x11129080
 		for (unsigned int i = 0; i < sizeof(s_gridData) / sizeof(s_gridData[0]); ++i)
 		{
 			s_gridData[i].SetWorldArea(s_sunWorldToAtlasMapper[i + 1], 9.0f, 9.0f, 700.0f);
-			s_gridData[i].SetAtlasAreas(s_sunStaticCacheAssignment[i], s_sunAtlasAssignment[i + 1], gridResTexStep);
+			s_gridData[i].SetAtlasAreas(s_sunStaticCacheAssignment[i + 1], s_sunAtlasAssignment[i + 1], gridResTexStep);
 		}
 		s_shadowMapAtlas.Reset(static_cast<unsigned int>(gridResTotalWidth), static_cast<unsigned int>(gridResTotalHeight), SUN_ATLAS_BLOCK_SIZE, 0, 0);
 		s_staticShadowMapAtlas.Reset(static_cast<unsigned int>(gridResTotalWidth), static_cast<unsigned int>(gridResTotalHeight), SUN_ATLAS_BLOCK_SIZE, 0, 0);

@@ -18,7 +18,7 @@ unsigned int TRndProcGeometryAgent::s_numBuffers;
 unsigned int TRndProcGeometryAgent::s_bufferSize;
 // GLOBAL: SHH 0x11e55efc
 unsigned int TRndProcGeometryAgent::s_currentBufferID;
-// GLOBAL: SHH 0x11e55f00
+unsigned int TRndProcGeometryAgent::s_numBanks; // GLOBAL: SHH 0x11e55f00
 #include "../Geometry/RndModel.h"
 // path: Slayer\Engine\eGraphics\scene\RndProcGeometryAgent.cpp
 static THashMulti<TRndModel*>* s_pModelsProcessed; // GLOBAL: SHH 0x11e55f04

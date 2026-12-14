@@ -56,7 +56,7 @@ TArray<TRndFont*> TRndFont::s_fonts;
 TResource<TRndMaterial> TRndFont::s_pMaterial;
 // GLOBAL: SHH 0x11900774
 int TRndFont::s_currentRenderList = -1;
-
+TRndFont* TRndFont::s_lastFont;
 inline bool TRndFont::TUnicodeMap::InitASCIIMap(unsigned char (&asciiMap)[128]) const // FUNCTION: SHH 0x10fdee00
 {
 	std::fill(asciiMap, asciiMap + TRndFont::m_asciiMapSize, 0);

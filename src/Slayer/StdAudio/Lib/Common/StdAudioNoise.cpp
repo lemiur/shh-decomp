@@ -1,7 +1,7 @@
 #include "../../StdAudioGenerator.h"
 #include "../../StdAudioPatch.h"
 #include "../../StdAudioMath.h"
-
+#include "../../StdAudioFilter.h"
 
 
 

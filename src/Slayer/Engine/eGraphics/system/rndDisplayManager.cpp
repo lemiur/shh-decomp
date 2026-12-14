@@ -43,14 +43,14 @@ TResource<TRndTexture> TRndDisplayManager::m_pBlackTexture;
 TResource<TRndTexture> TRndDisplayManager::m_pWhiteTexture;
 TResource<TRndTexture> TRndDisplayManager::m_pWaterDebugTexture;
 
-
-
-
-
-
-
-
-
+unsigned int TRndDisplayManager::s_samplerStateMag = 2;
+unsigned int TRndDisplayManager::s_samplerStateMin = 2;
+unsigned int TRndDisplayManager::s_samplerStateMip = 2;
+unsigned int TRndDisplayManager::s_samplerAnisotropy = 1;
+bool TRndDisplayManager::s_overrideSamplerFiltering;
+bool TRndDisplayManager::s_bIsRendering;
+float TRndDisplayManager::s_samplerMIPLODBias;
+unsigned short TRndDisplayManager::s_currentFrameCount;
 
 
 

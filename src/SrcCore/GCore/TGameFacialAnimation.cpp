@@ -26,8 +26,8 @@ static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 #include "GSound.h"
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 
-
-
+bool TGameFacialAnimation::m_bHeadTrackDebug = false;
+bool TGameFacialAnimation::m_bFacialDebug = false;
 
 
 

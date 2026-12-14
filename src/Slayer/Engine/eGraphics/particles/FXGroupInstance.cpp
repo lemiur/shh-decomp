@@ -51,8 +51,8 @@ inline void TFXParticleInstance::GetDimensions(TVector& center, float& radius)
 	radius = m_systemRadius;
 }
 
-
-
+TArray<TString> TFXGroupInstance::m_strMessages;
+TArray<TString> TFXGroupInstance::m_strSubMessages;
 
 
 

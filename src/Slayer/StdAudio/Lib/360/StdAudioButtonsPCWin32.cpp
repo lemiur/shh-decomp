@@ -1,8 +1,8 @@
 #include "StdAudioButtons360.h"
 #include <windows.h>
-
-
-
+#include "../../StdAudioFilter.h"
+// GLOBAL: SHH 0x11b7d34c
+StdAudio::StdAudioButtons* StdAudio::StdAudioButtons::m_pInstance_ = 0;
 
 
 

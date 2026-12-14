@@ -71,6 +71,24 @@ public:
 	virtual hkClassNameRegistry* getClassNameRegistry() = 0;
 	virtual hkVtableClassRegistry* getVtableClassRegistry() = 0;
 	virtual void addType(hkTypeInfo* info, hkClass* klass);
+	static const hkTypeInfo* const StaticLinkedTypeInfos[];
+	static const hkClass* const StaticLinkedClasses[];
+};
+class hkVersionRegistry : public hkSingleton<hkVersionRegistry>
+{
+public:
+	struct Updater;
+	struct ClassList
+	{
+		const char* version;
+		hkClass* const* privateClasses;
+		int classVersion;
+		int readyToUse;
+	};
+	static const Updater* StaticLinkedUpdaters[];
+	static ClassList StaticLinkedClassList[];
 };
 class hkResource : public hkReferencedObject {}; class hkPackfileData : public hkResource {};
+extern const hkClass hkRootLevelContainerClass;
+extern const hkClass hkaAnimationContainerClass;
 #endif

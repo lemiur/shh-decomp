@@ -14,6 +14,35 @@ struct TRndSunAtlasSegment
 	TVector4 m_zScaleOffset;
 };
 
+struct TRndSplat
+{
+	float m_atlasOffset;
+	float m_clampOffset;
+	float m_filterScale;
+	float m_pad;
+	TRndSplat(float val);
+};
+
+static TRndSplat s_sunAtlasSplats9x9[81] =
+{
+	TRndSplat(8.0f), TRndSplat(8.0f), TRndSplat(8.0f), TRndSplat(5.0f), TRndSplat(5.0f), TRndSplat(5.0f), TRndSplat(5.0f), TRndSplat(5.0f), TRndSplat(5.0f),
+	TRndSplat(8.0f), TRndSplat(8.0f), TRndSplat(8.0f), TRndSplat(5.0f), TRndSplat(5.0f), TRndSplat(5.0f), TRndSplat(5.0f), TRndSplat(5.0f), TRndSplat(5.0f),
+	TRndSplat(8.0f), TRndSplat(8.0f), TRndSplat(8.0f), TRndSplat(5.0f), TRndSplat(5.0f), TRndSplat(5.0f), TRndSplat(5.0f), TRndSplat(5.0f), TRndSplat(5.0f),
+	TRndSplat(8.0f), TRndSplat(8.0f), TRndSplat(8.0f), TRndSplat(4.0f), TRndSplat(1.0f), TRndSplat(1.0f), TRndSplat(6.0f), TRndSplat(6.0f), TRndSplat(6.0f),
+	TRndSplat(8.0f), TRndSplat(8.0f), TRndSplat(8.0f), TRndSplat(4.0f), TRndSplat(0.0f), TRndSplat(2.0f), TRndSplat(6.0f), TRndSplat(6.0f), TRndSplat(6.0f),
+	TRndSplat(8.0f), TRndSplat(8.0f), TRndSplat(8.0f), TRndSplat(3.0f), TRndSplat(3.0f), TRndSplat(2.0f), TRndSplat(6.0f), TRndSplat(6.0f), TRndSplat(6.0f),
+	TRndSplat(7.0f), TRndSplat(7.0f), TRndSplat(7.0f), TRndSplat(7.0f), TRndSplat(7.0f), TRndSplat(7.0f), TRndSplat(6.0f), TRndSplat(6.0f), TRndSplat(6.0f),
+	TRndSplat(7.0f), TRndSplat(7.0f), TRndSplat(7.0f), TRndSplat(7.0f), TRndSplat(7.0f), TRndSplat(7.0f), TRndSplat(6.0f), TRndSplat(6.0f), TRndSplat(6.0f),
+	TRndSplat(7.0f), TRndSplat(7.0f), TRndSplat(7.0f), TRndSplat(7.0f), TRndSplat(7.0f), TRndSplat(7.0f), TRndSplat(6.0f), TRndSplat(6.0f), TRndSplat(6.0f)
+};
+
+static TRndSplat s_sunAtlasSplats3x3[9] =
+{
+	TRndSplat(4.0f), TRndSplat(1.0f), TRndSplat(1.0f),
+	TRndSplat(4.0f), TRndSplat(0.0f), TRndSplat(2.0f),
+	TRndSplat(3.0f), TRndSplat(3.0f), TRndSplat(2.0f)
+};
+
 // GLOBAL: SHH 0x11e89fa0
 static TRndTexture* s_pSharedDepthTexture;
 // GLOBAL: SHH 0x11e89fa4
@@ -208,15 +237,6 @@ void TRndShadowMap::CopyBuffer(TRndShadowMap* pBuffer, eRndSurfaceUsage destUsag
 	if (this != pBuffer && this && pBuffer && destUsage != srcUsage && m_texture && pBuffer->m_texture)
 		m_texture->CopyBuffer(pBuffer->m_texture, pSrcArea, pDestArea);
 }
-
-struct TRndSplat
-{
-	float m_atlasOffset;
-	float m_clampOffset;
-	float m_filterScale;
-	float m_pad;
-	TRndSplat(float val);
-};
 
 TRndSplat::TRndSplat(float val) // FUNCTION: SHH 0x11173020
 {

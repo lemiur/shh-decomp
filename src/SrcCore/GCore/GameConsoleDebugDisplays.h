@@ -262,7 +262,7 @@ struct TConsoleDebugDisplayDialogLoad : public TConsoleDebugDisplay
 		float miliseconds; /* +0x028 */
 		char filename[16]; /* +0x02C */
 		char text[60]; /* +0x03C */
-		TTrackLine();
+		TTrackLine() { MemSet(this, 0, sizeof(TTrackLine)); }
 	}; // sizeof 0x78
 	static TConsoleDebugDisplayDialogLoad::TTrackLine dTrack[16];
 	static int nTrack;

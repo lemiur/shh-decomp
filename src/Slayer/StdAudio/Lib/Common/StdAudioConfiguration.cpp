@@ -20,13 +20,13 @@
 #include "StdAudioSpeaker.h"
 #include "../../../StdGlobal/StdGlobalResource.h"
 #include "../../../Standard/StdSimple.h"
-// include: c:\slayer\pc\slayer\stdaudio
-using namespace StdAudio;
+namespace StdAudio { int s_nLowHungerChokePoint = 86; int s_nHighHungerChokePoint = 105; int s_nPriorityRange = -127; // GLOBAL: SHH 0x118f3558
+int s_nHungerScaleRange = s_nHighHungerChokePoint - s_nLowHungerChokePoint; // GLOBAL: SHH 0x11b7bf68
 
-int StdAudio::s_nLowHungerChokePoint = 86; // GLOBAL: SHH 0x118f3558
-int StdAudio::s_nHighHungerChokePoint = 105; // GLOBAL: SHH 0x118f355c
-float StdAudio::s_fCriticalSlope = (127.0f - 32.0f) / (s_nHighHungerChokePoint - s_nLowHungerChokePoint); // GLOBAL: SHH 0x11b7bf6c
-float StdAudio::s_fYIntercept = 32.0f - s_fCriticalSlope * s_nLowHungerChokePoint; // GLOBAL: SHH 0x11b7bf74
+float s_fCriticalSlope = static_cast<float>(-s_nPriorityRange) / static_cast<float>(s_nHungerScaleRange); // GLOBAL: SHH 0x11b7bf6c
+float s_fYIntercept = 127.0 - s_fCriticalSlope * static_cast<float>(s_nHighHungerChokePoint); } // GLOBAL: SHH 0x11b7bf74
+using namespace StdAudio;
+// include: c:\slayer\pc\slayer\stdaudio
 
 
 

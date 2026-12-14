@@ -55,7 +55,7 @@ template void TScriptState_joshua_nav<char_script_Joshua>::ExecuteNavigation(flo
 template void TScriptState_joshua_nav<char_script_Joshua>::DuringCommitted(float);
 // FUNCTION: SHH 0x10920ac0 ??_G?$TScriptState_joshua_nav@Uchar_script_Joshua@@@@UAEPAXI@Z
 template TScriptState_joshua_nav<char_script_Joshua>::TScriptState_joshua_nav(char_script_Joshua*);
-
+static scripting::TScriptCharacterDefImpl<char_script_Joshua> tmp_cs_Joshua_("Joshua"); bool char_script_Joshua::m_unDeadStripped;
 SCRIPT_CHARACTER_CLASS_INFO(char_script_Joshua) // FUNCTION: SHH 0x1091f250 // FUNCTION: SHH 0x1091f2d0
 
 	m_classInfo->m_reactionTable.Add("r_Human");

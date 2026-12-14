@@ -1,5 +1,96 @@
 #include "Commands.h"
 
+const TIDString g_idsCommandInvalid = TIDStringLiteral("COMMAND_INVALID");
+const TIDString g_idsCommandForward = TIDStringLiteral("COMMAND_FORWARD");
+const TIDString g_idsCommandBackward = TIDStringLiteral("COMMAND_BACKWARD");
+const TIDString g_idsCommandLeft = TIDStringLiteral("COMMAND_LEFT");
+const TIDString g_idsCommandRight = TIDStringLiteral("COMMAND_RIGHT");
+const TIDString g_idsCommandPunch = TIDStringLiteral("COMMAND_PUNCH");
+const TIDString g_idsCommandKick = TIDStringLiteral("COMMAND_KICK");
+const TIDString g_idsCommandJump = TIDStringLiteral("COMMAND_JUMP");
+const TIDString g_idsCommandStalk = TIDStringLiteral("COMMAND_STALK");
+const TIDString g_idsCommandBlock = TIDStringLiteral("COMMAND_BLOCK");
+const TIDString g_idsCommandUse = TIDStringLiteral("COMMAND_USE");
+const TIDString g_idsCommandReload = TIDStringLiteral("COMMAND_RELOAD");
+const TIDString g_idsCommandInventory = TIDStringLiteral("COMMAND_INVENTORY");
+const TIDString g_idsCommandInventoryPrev = TIDStringLiteral("COMMAND_INVENTORY_PREV");
+const TIDString g_idsCommandInventoryNext = TIDStringLiteral("COMMAND_INVENTORY_NEXT");
+const TIDString g_idsCommandInventoryUse = TIDStringLiteral("COMMAND_INVENTORY_USE");
+const TIDString g_idsCommandInventoryExamine = TIDStringLiteral("COMMAND_INVENTORY_EXAMINE");
+const TIDString g_idsCommandInventorySelect = TIDStringLiteral("COMMAND_INVENTORY_SELECT");
+const TIDString g_idsCommandInventoryExit = TIDStringLiteral("COMMAND_INVENTORY_EXIT");
+const TIDString g_idsCommandCamera = TIDStringLiteral("COMMAND_CAMERA");
+const TIDString g_idsCommandCameraX = TIDStringLiteral("COMMAND_CAMERA_X");
+const TIDString g_idsCommandCameraY = TIDStringLiteral("COMMAND_CAMERA_Y");
+const TIDString g_idsCommandCameraZ = TIDStringLiteral("COMMAND_CAMERA_Z");
+const TIDString g_idsCommandGameStart = TIDStringLiteral("COMMAND_GAME_START");
+const TIDString g_idsCommandGameBack = TIDStringLiteral("COMMAND_GAME_BACK");
+const TIDString g_idsCommandExt1 = TIDStringLiteral("COMMAND_EXT_1");
+const TIDString g_idsCommandExt2 = TIDStringLiteral("COMMAND_EXT_2");
+
+const TIDString g_idsCommandExt3 = TIDStringLiteral("COMMAND_EXT_3");
+const TIDString g_idsCommandExt4 = TIDStringLiteral("COMMAND_EXT_4");
+const TIDString g_idsCommandExt5 = TIDStringLiteral("COMMAND_EXT_5");
+const TIDString g_idsCommandExt6 = TIDStringLiteral("COMMAND_EXT_6");
+
+const TIDString g_idsCommandExt7 = TIDStringLiteral("COMMAND_EXT_7");
+const TIDString g_idsCommandExt8 = TIDStringLiteral("COMMAND_EXT_8");
+
+const TIDString g_idsCommandPeekLeft = TIDStringLiteral("COMMAND_PEEK_LEFT");
+const TIDString g_idsCommandPeekRight = TIDStringLiteral("COMMAND_PEEK_RIGHT");
+const TIDString g_idsCommandRoll = TIDStringLiteral("COMMAND_ROLL");
+
+const TIDString g_idsCommandCameraLeft = TIDStringLiteral("COMMAND_CAMERA_LEFT");
+const TIDString g_idsCommandCameraRight = TIDStringLiteral("COMMAND_CAMERA_RIGHT");
+const TIDString g_idsCommandShowHud = TIDStringLiteral("COMMAND_SHOWHUD");
+const TIDString g_idsCommandUILeft = TIDStringLiteral("COMMAND_UI_LEFT");
+const TIDString g_idsCommandUIRight = TIDStringLiteral("COMMAND_UI_RIGHT");
+const TIDString g_idsCommandUIUp = TIDStringLiteral("COMMAND_UI_UP");
+const TIDString g_idsCommandUIDown = TIDStringLiteral("COMMAND_UI_DOWN");
+const TIDString g_idsCommandUISelect = TIDStringLiteral("COMMAND_UI_SELECT");
+const TIDString g_idsCommandUIDelete = TIDStringLiteral("COMMAND_UI_DELETE");
+const TIDString g_idsCommandUIStart = TIDStringLiteral("COMMAND_UI_START");
+const TIDString g_idsCommandUIBack = TIDStringLiteral("COMMAND_UI_BACK");
+const TIDString g_idsCommandUITabNext = TIDStringLiteral("COMMAND_UI_TABNEXT");
+const TIDString g_idsCommandUITabPrev = TIDStringLiteral("COMMAND_UI_TABPREV");
+const TIDString g_idsCommandUIBlack = TIDStringLiteral("COMMAND_UI_BLACK");
+const TIDString g_idsCommandUIWhite = TIDStringLiteral("COMMAND_UI_WHITE");
+const TIDString g_idsCommandUIX = TIDStringLiteral("COMMAND_UI_X");
+const TIDString g_idsCommandUIY = TIDStringLiteral("COMMAND_UI_Y");
+const TIDString g_idsCommandUIStickDown = TIDStringLiteral("COMMAND_UI_STICKDOWN");
+
+const TIDString g_idsCommandWeaponPrev = TIDStringLiteral("COMMAND_WEAPON_PREV");
+const TIDString g_idsCommandWeaponNext = TIDStringLiteral("COMMAND_WEAPON_NEXT");
+const TIDString g_idsCommandWeaponSelect = TIDStringLiteral("COMMAND_WEAPON_SELECT");
+const TIDString g_idsCommandWeaponPack = TIDStringLiteral("COMMAND_WEAPON_PACK");
+const TIDString g_idsCommandTurnLeft = TIDStringLiteral("COMMAND_TURNLEFT");
+const TIDString g_idsCommandTurnRight = TIDStringLiteral("COMMAND_TURNRIGHT");
+
+const TIDString g_idsCommandClimbUp = TIDStringLiteral("COMMAND_CLIMB_UP");
+const TIDString g_idsCommandClimbDown = TIDStringLiteral("COMMAND_CLIMB_DOWN");
+
+const TIDString g_idsCommandToggleHeld = TIDStringLiteral("COMMAND_TOGGLEHELD");
+const TIDString g_idsCommandChangeWeaponMode = TIDStringLiteral("COMMAND_CHANGEWEAPONMODE");
+
+const TIDString g_idsCommandLeftThumbStickButton = TIDStringLiteral("COMMAND_LEFT_THUMBSTICK_BUTTON");
+const TIDString g_idsCommandRightThumbStickButton = TIDStringLiteral("COMMAND_RIGHT_THUMBSTICK_BUTTON");
+const TIDString g_idsCommandSkipCutscene = TIDStringLiteral("COMMAND_SKIP_CUTSCENE");
+const TIDString g_idsCommandToggleRun = TIDStringLiteral("COMMAND_TOGGLERUN");
+const TIDString g_idsCommandCrouch = TIDStringLiteral("COMMAND_CROUCH");
+
+const TIDString g_idsCommandMouseX = TIDStringLiteral("COMMAND_MOUSE_X");
+const TIDString g_idsCommandMouseY = TIDStringLiteral("COMMAND_MOUSE_Y");
+const TIDString g_idsCommandMouseLeftClick = TIDStringLiteral("COMMAND_MOUSE_LEFT_CLICK");
+const TIDString g_idsCommandMouseRightClick = TIDStringLiteral("COMMAND_MOUSE_RIGHT_CLICK");
+
+const TIDString g_idsCommandWeapon1 = TIDStringLiteral("COMMAND_WEAPON_1");
+const TIDString g_idsCommandWeapon2 = TIDStringLiteral("COMMAND_WEAPON_2");
+const TIDString g_idsCommandWeapon3 = TIDStringLiteral("COMMAND_WEAPON_3");
+const TIDString g_idsCommandWeapon4 = TIDStringLiteral("COMMAND_WEAPON_4");
+const TIDString g_idsCommandWeapon5 = TIDStringLiteral("COMMAND_WEAPON_5");
+const TIDString g_idsCommandWeapon6 = TIDStringLiteral("COMMAND_WEAPON_6");
+const TIDString g_idsCommandWeapon7 = TIDStringLiteral("COMMAND_WEAPON_7");
+const TIDString g_idsCommandWeapon8 = TIDStringLiteral("COMMAND_WEAPON_8");
 
 static const TIDString s_idsCommand_0x59 = TIDStringLiteral("COMMAND_SWEET_HACK_TURN_LEFT"); // 0x11a9451c
 static const TIDString s_idsCommand_0x5a = TIDStringLiteral("COMMAND_SWEET_HACK_TURN_RIGHT"); // 0x11a943b4

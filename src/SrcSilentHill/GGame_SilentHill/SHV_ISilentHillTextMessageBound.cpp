@@ -63,8 +63,8 @@ void TTextMessageBoundData::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: 
 
 INSTANCE_IMPLEMENT(ISilentHillTextMessageBound, IBound) // FUNCTION: SHH 0x10d5a740 // FUNCTION: SHH 0x10d5a750 // FUNCTION: SHH 0x10d5a760 // FUNCTION: SHH 0x10d5a770 // FUNCTION: SHH 0x10d5a780
 
-
-
+// GLOBAL: SHH 0x11de9f68
+ISilentHillTextMessageBound* ISilentHillTextMessageBound::m_spCurrentBound = 0;
 
 
 

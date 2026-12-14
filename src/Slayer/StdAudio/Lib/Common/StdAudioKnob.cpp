@@ -8,7 +8,7 @@ void StdAudio::StdAudioKnob::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION
 	f.XML_Attr("Current", m_Current);
 	f.XML_Attr("Step", m_Step);
 }
-
+#include "../../StdAudioFilter.h"
 
 
 

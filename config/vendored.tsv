@@ -14,6 +14,7 @@ src\Slayer\StdAudio\Lib\Common\tremorlowmem\codec_internal.h	git:ref\tremor@d39d
 src\Slayer\StdAudio\Lib\Common\tremorlowmem\dsp.c	git:ref\tremor@cc95c32:dsp.c
 src\Slayer\StdAudio\Lib\Common\tremorlowmem\floor0.c	git:ref\tremor@d39ddde:floor0.c
 src\Slayer\StdAudio\Lib\Common\tremorlowmem\floor1.c	git:ref\tremor@a2e192f:floor1.c
+src\Slayer\StdAudio\Lib\Common\tremorlowmem\floor_lookup.c	git:ref\tremor@65123df:floor_lookup.c
 src\Slayer\StdAudio\Lib\Common\tremorlowmem\framing.c	git:ref\tremor@384501d:framing.c
 src\Slayer\StdAudio\Lib\Common\tremorlowmem\info.c	git:ref\tremor@3bc061c:info.c
 src\Slayer\StdAudio\Lib\Common\tremorlowmem\ivorbiscodec.h	git:ref\tremor@84f5ba9:ivorbiscodec.h

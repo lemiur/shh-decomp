@@ -616,7 +616,7 @@ public:
 
 	TResource_Base* GetResourceBase() { return m_pResBase; } // stdglobalresource.h:562
 	void InvalidateMemory() { m_pResBase->m_flags &= ~RESOURCEFLAG_IN_MEMORY; } // stdglobalresource.h:565
-	void SetPtr(T* pData); // stdglobalresource.h:568
+	void SetPtr(T* pData) { m_pResBase->m_pData = pData; } // stdglobalresource.h:568
 
 
 
@@ -682,9 +682,9 @@ public:
 	}
 	static const TResource<T> Null;
 }; // sizeof 0x4
+template <class T> const TResource<T> TResource<T>::Null;
 
-template <class T>
-inline void TResource<T>::SetPtr(T* pData) { m_pResBase->m_pData = pData; }
+
 template <class T>
 inline T* TResource<T>::GetPtr() { return IsPtrValid() ? static_cast<T*>(m_pResBase->m_pData) : 0; }
 template <class T>

@@ -3,6 +3,7 @@
 #include "../../StdAudioEvent.h"
 #include "XMLDataLoader.hpp"
 #include "StdAudioDebug.h"
+#include "../../StdAudioFilter.h"
 using namespace StdAudio;
 // include: c:\slayer\PC
 namespace
@@ -10,7 +11,6 @@ namespace
 // Inferred name for the maximum number of item IDs in a group.
 const unsigned int MAX_GROUP_LENGTH = 0x100000;
 }
-
 
 
 

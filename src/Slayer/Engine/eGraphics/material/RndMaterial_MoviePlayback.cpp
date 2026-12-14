@@ -1,7 +1,7 @@
 #include "RndMaterial_MoviePlayback.h"
 #include "../MoviePlayer/RndMoviePlayer.h"
 #include "../Geometry/RndRenderable.h"
-
+#include "RndMaterialShaders_DX9.hpp"
 
 
 

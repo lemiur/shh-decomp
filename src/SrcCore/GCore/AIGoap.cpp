@@ -32,8 +32,8 @@
 #include "AIEvents.h"
 #include "GObjects/GO.h"
 
-
-
+TVector TAI::m_vTestFrom;
+TVector TAI::m_vTestTo;
 
 
 

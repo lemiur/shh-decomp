@@ -17,7 +17,7 @@
 
 INSTANCE_IMPLEMENT(ITriggerAISound, IEntity) // FUNCTION: SHH 0x10e37bc0 // FUNCTION: SHH 0x10e37bd0 // FUNCTION: SHH 0x10e37be0 // FUNCTION: SHH 0x10e37bf0 // FUNCTION: SHH 0x10e37c00
 
-
+TArray<const char*> ITriggerAISound::sm_dStimTypeNames; // GLOBAL: SHH 0x11dedd10
 
 
 

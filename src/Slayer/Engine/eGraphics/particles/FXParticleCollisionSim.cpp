@@ -6,7 +6,7 @@
 #include "StdCollision.h"
 #include "RndParticle.h"
 
-
+float TFXParticleCollisionSim::sm_fCollisionDistanceScale = 1.0f;
 
 
 

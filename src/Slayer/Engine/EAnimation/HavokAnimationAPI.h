@@ -541,9 +541,9 @@ public:
 	void customSampleAndCombineAnimations(hkQsTransform* poseLocalOut, hkaChunkCache* cache) const;
 };
 
-class hkVersionRegistry : public hkSingleton<hkVersionRegistry>
-{
-};
+
+
+
 
 class hkPackfileReader : public hkReferencedObject
 {
@@ -598,8 +598,7 @@ public:
 	int m_numNamedVariants;
 };
 
-extern const hkClass hkRootLevelContainerClass;
-extern const hkClass hkaAnimationContainerClass;
+
 namespace HavokAnimationAPI { bool PostProcessHKRootLevelContainer(const char* filename, unsigned char bVerbose); }
 
 #endif

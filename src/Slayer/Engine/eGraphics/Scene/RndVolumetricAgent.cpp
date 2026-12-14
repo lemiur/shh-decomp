@@ -37,8 +37,8 @@ void TRndVolumetricAgent::PreAllocateTextures() // FUNCTION: SHH 0x1113fc90
 #include "../../../Standard/StdString.h"
 #include "RndCamera.hpp"
 static bool s_clearBackBuffer; // GLOBAL: SHH 0x11e57f54
-
-
+static const TVector2 g_Poisson[8] = { TVector2(0.0f, 0.0f), TVector2(0.527837f, -0.085868f), TVector2(-0.040088f, 0.536087f), TVector2(-0.670445f, -0.179949f), TVector2(-0.419418f, -0.616039f), TVector2(0.440453f, -0.639399f), TVector2(-0.757088f, 0.349334f), TVector2(0.574619f, 0.685879f) };
+static TVector4 g_PoissonScaled[8];
 
 
 

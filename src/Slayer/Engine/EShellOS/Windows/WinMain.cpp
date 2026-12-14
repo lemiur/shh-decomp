@@ -1124,3 +1124,8 @@ void ShellDisplayQueuedWarnings() // FUNCTION: SHH 0x1118e5d0
 	for (int i = 0; i < WARNING_Count; i++)
 		queuedWarnings[i].Clear();
 }
+
+int g_ReloadVidRes;
+int g_ReloadVidResH;
+int g_ReloadRefresh;
+int g_ReloadLowQualityRendering;

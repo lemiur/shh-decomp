@@ -101,7 +101,7 @@ template TArray<const char*>::TArray(int);
 #include "../../GMesh/GMMesh.h"
 #include "../../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
 
-
+bool ICameraControlManager::s_bBlendToNewCamera = true;
 
 
 

@@ -21,7 +21,7 @@
 #include "CharScriptImplement.h"
 #include "PC/StdMathMatrix_pc.hpp"
 
-
+bool IAnimCamManager::m_isCamLockedToCharAnimTimeScale = true;
 
 
 

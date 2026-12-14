@@ -3,7 +3,7 @@
 #include <StdDynArray.hpp>
 #include "StdAudioFactory.h"
 #include "../../StdAudioContext.h"
-
+#include "../../StdAudioFilter.h"
 
 
 

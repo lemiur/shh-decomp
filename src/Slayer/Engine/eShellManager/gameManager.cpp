@@ -34,7 +34,7 @@ TConstantContainer TGameManager::m_constants;
 int TGameManager::m_argc;
 char** TGameManager::m_argv;
 TArray<TString> TGameManager::m_parameters;
-
+TArray<TString> TGameManager::m_dCustomConstantCommand;
 
 
 

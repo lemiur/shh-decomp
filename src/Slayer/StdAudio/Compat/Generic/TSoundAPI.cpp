@@ -149,11 +149,11 @@ static StdAudioContext* s_pLoadingContext;
 static StdAudioTrimmer* s_pTrimmer;
 static const double s_UnknownTime = -1.0;
 
-namespace StdAudio
-{
-const StdAudioString SA_NAME_DEFAULT_CONTEXT("Default Context");
-const StdAudioString SA_NAME_LOADING_CONTEXT("Loading Context");
-}
+
+
+
+
+
 
 
 

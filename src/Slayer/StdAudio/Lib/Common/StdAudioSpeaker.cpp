@@ -4,78 +4,78 @@
 #include "../../StdAudioPlug.h"
 #include "StdAudioMemory.h"
 #include "../../../Standard/StdMathMatrix.h"
+#include "../../StdAudioFilter.h"
 
 namespace
 {
 // Inferred name for the default output string.
 const char defaultOutputName[] = "Default Output";
-
-// Downmix weights for front, center and the two surround legs.
-const float frontScale = 1.0f;
-const float centerScale = 0.7071f;
-const float surroundNearScale = 0.8165f;
-const float surroundFarScale = 0.4472f;
-const float csafStereoDownmixScale = 1.0 / (centerScale + frontScale + surroundNearScale + surroundFarScale);
-const float csafStereoDownmixLeft[] =
-{
-	centerScale * csafStereoDownmixScale, frontScale * csafStereoDownmixScale, 0.0 * csafStereoDownmixScale,
-	-surroundNearScale * csafStereoDownmixScale, -surroundFarScale * csafStereoDownmixScale, 0.0f
-};
-const float csafStereoDownmixRight[] =
-{
-	0.0 * csafStereoDownmixScale, frontScale * csafStereoDownmixScale, centerScale * csafStereoDownmixScale,
-	-surroundFarScale * csafStereoDownmixScale, -surroundNearScale * csafStereoDownmixScale, 0.0f
-};
-
-const char* SA_NAME_DEFAULT_OUTPUT_PATCHES[] =
-{
-	"Default Output-Patch 0",
-	"Default Output-Patch 1",
-	"Default Output-Patch 2",
-	"Default Output-Patch 3",
-	"Default Output-Patch 4",
-	"Default Output-Patch 5",
-	"Default Output-Patch 6",
-	"Default Output-Patch 7",
-	"Default Output-Patch 8",
-};
-const char* SA_NAME_DEFAULT_OUTPUT_PLUGS[] =
-{
-	"Default Output-Plug 0",
-	"Default Output-Plug 1",
-	"Default Output-Plug 2",
-	"Default Output-Plug 3",
-	"Default Output-Plug 4",
-	"Default Output-Plug 5",
-	"Default Output-Plug 6",
-	"Default Output-Plug 7",
-	"Default Output-Plug 8",
-};
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 namespace StdAudio
 {
+const char SA_NAME_DEFAULT_OUTPUT_PATCH_0[] = "Default Output-Patch 0";
+const char SA_NAME_DEFAULT_OUTPUT_PATCH_1[] = "Default Output-Patch 1";
+const char SA_NAME_DEFAULT_OUTPUT_PATCH_2[] = "Default Output-Patch 2";
+const char SA_NAME_DEFAULT_OUTPUT_PATCH_3[] = "Default Output-Patch 3";
+const char SA_NAME_DEFAULT_OUTPUT_PATCH_4[] = "Default Output-Patch 4";
+const char SA_NAME_DEFAULT_OUTPUT_PATCH_5[] = "Default Output-Patch 5";
+const char SA_NAME_DEFAULT_OUTPUT_PATCH_6[] = "Default Output-Patch 6";
+const char SA_NAME_DEFAULT_OUTPUT_PATCH_7[] = "Default Output-Patch 7";
+const char SA_NAME_DEFAULT_OUTPUT_PATCH_8[] = "Default Output-Patch 8";
+// GLOBAL: SHH 0x118f3980
+const char* SA_NAME_DEFAULT_OUTPUT_PATCHES[] =
+{
+	SA_NAME_DEFAULT_OUTPUT_PATCH_0,
+	SA_NAME_DEFAULT_OUTPUT_PATCH_1,
+	SA_NAME_DEFAULT_OUTPUT_PATCH_2,
+	SA_NAME_DEFAULT_OUTPUT_PATCH_3,
+	SA_NAME_DEFAULT_OUTPUT_PATCH_4,
+	SA_NAME_DEFAULT_OUTPUT_PATCH_5,
+	SA_NAME_DEFAULT_OUTPUT_PATCH_6,
+	SA_NAME_DEFAULT_OUTPUT_PATCH_7,
+	SA_NAME_DEFAULT_OUTPUT_PATCH_8,
+};
+const char SA_NAME_DEFAULT_OUTPUT_PLUG_0[] = "Default Output-Plug 0";
+const char SA_NAME_DEFAULT_OUTPUT_PLUG_1[] = "Default Output-Plug 1";
+const char SA_NAME_DEFAULT_OUTPUT_PLUG_2[] = "Default Output-Plug 2";
+const char SA_NAME_DEFAULT_OUTPUT_PLUG_3[] = "Default Output-Plug 3";
+const char SA_NAME_DEFAULT_OUTPUT_PLUG_4[] = "Default Output-Plug 4";
+const char SA_NAME_DEFAULT_OUTPUT_PLUG_5[] = "Default Output-Plug 5";
+const char SA_NAME_DEFAULT_OUTPUT_PLUG_6[] = "Default Output-Plug 6";
+const char SA_NAME_DEFAULT_OUTPUT_PLUG_7[] = "Default Output-Plug 7";
+const char SA_NAME_DEFAULT_OUTPUT_PLUG_8[] = "Default Output-Plug 8";
+// GLOBAL: SHH 0x118f39a4
+const char* SA_NAME_DEFAULT_OUTPUT_PLUGS[] =
+{
+	SA_NAME_DEFAULT_OUTPUT_PLUG_0,
+	SA_NAME_DEFAULT_OUTPUT_PLUG_1,
+	SA_NAME_DEFAULT_OUTPUT_PLUG_2,
+	SA_NAME_DEFAULT_OUTPUT_PLUG_3,
+	SA_NAME_DEFAULT_OUTPUT_PLUG_4,
+	SA_NAME_DEFAULT_OUTPUT_PLUG_5,
+	SA_NAME_DEFAULT_OUTPUT_PLUG_6,
+	SA_NAME_DEFAULT_OUTPUT_PLUG_7,
+	SA_NAME_DEFAULT_OUTPUT_PLUG_8,
+};
+
 const unsigned int saiLegalChannels[] = { 1, 2, 6, 0 }; // GLOBAL: SHH 0x116eac58
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

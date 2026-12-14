@@ -27,8 +27,8 @@ inline void TRndDriver::StencilWriteMask_Set(unsigned int writeMask)
 	}
 }
 TRndStateValue TRndDriver::m_states[RND_STATE_NUMTYPES];
-
-
+bool TRndDriver::m_bRenderingScene;
+TRndMode TRndDriver::m_currentRenderMode;
 
 bool TRndDriver::Init() // FUNCTION: SHH 0x1114e3f0
 {

@@ -37,7 +37,7 @@ static const float s_emulatedMegabytesPerSecond = 5.5f; // Emulated streaming ra
 
 #include <windows.h>
 
-
+TStreamManager::TStreamingTransactionTrail TStreamManager::StreamingTransactions[64];
 
 
 

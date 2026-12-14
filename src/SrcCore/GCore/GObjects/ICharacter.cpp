@@ -91,6 +91,25 @@ static const char* g_pCharacterTextureSuffix = 0;
 #include "../../../Slayer/StdAudio/Compat/TSoundAPI.h"
 #include "../../../Slayer/StdGlobal/StdGlobalIDStringTable.h"
 
+const char* pWatchDesc[] =
+{
+	"Standard",
+	"Script Variables 1",
+	"Script Variables 2",
+	"Script Variables 3",
+	"Script Variables 4",
+	"Script Variables 5",
+	"Mesh Data",
+	"Health",
+	"Lighting",
+	"Cinematics",
+	"Capsules",
+	"Path Nodes",
+	"Object States",
+	"Bounds",
+	"Physics",
+	NULL
+};
 
 
 
@@ -118,26 +137,7 @@ static const char* g_pCharacterTextureSuffix = 0;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TVector ICharacter::g_initialCharacterBoundOffset = TVector::ZERO;
 
 
 

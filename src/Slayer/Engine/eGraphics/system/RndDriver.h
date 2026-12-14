@@ -57,7 +57,7 @@ struct TRndStateValue
 	_StateVal* m_pValue;
 
 	void Reset();
-	const _StateVal& Current() { return *m_pValue; }
+	const _StateVal& Current() { return *m_pValue; } TRndStateValue() { Reset(); }
 };
 
 inline void TRndStateValue::Reset()

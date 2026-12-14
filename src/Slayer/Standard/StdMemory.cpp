@@ -25,8 +25,8 @@ int g_memAllocForTimers;
 int g_memFreeForTimers;
 int g_memBytesLoaded;
 int g_memAtomsLoaded;
-int g_memBytesLoaded_2;
-int g_memAtomsLoaded_2;
+int g_memBytesLoaded_2; int g_memAtomsLoaded_2;
+TStdMem_CallstackHelper TStdMem_CallstackHelper::s_instance;
 int g_memAllocs;
 int g_memFrees;
 float g_timeDiskSerialize;
@@ -38,7 +38,7 @@ void TPersistentDataPrim::VerifyReady(int nUseCount, void* pPersistentData, cons
 {
 	ASSERTMSG(nUseCount && pPersistentData, TErrorString("Failed to verify persistent data - file: %s, line: %d", pszFile, nLine));
 }
-
+unsigned int g_memoryPeakAllocation_Physical;
 
 
 

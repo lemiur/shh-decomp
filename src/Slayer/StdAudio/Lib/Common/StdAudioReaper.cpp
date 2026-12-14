@@ -4,7 +4,7 @@
 #include "StdAudioSpeaker.h"
 #include "StdAudioDebug.h"
 #include "../PC-Win32/StdAudioClockPCWin32.h"
-
+#include "../../StdAudioFilter.h"
 
 
 

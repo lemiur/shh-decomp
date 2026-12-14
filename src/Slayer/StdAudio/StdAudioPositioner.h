@@ -79,6 +79,15 @@ struct StdAudioPositionerManual : public StdAudioPositionerBase
 protected:
 	StdAudioPatchFloat* m_ppfScale[8];
 };
+
+extern const char SA_STRING_SCALE0[];
+extern const char SA_STRING_SCALE1[];
+extern const char SA_STRING_SCALE2[];
+extern const char SA_STRING_SCALE3[];
+extern const char SA_STRING_SCALE4[];
+extern const char SA_STRING_SCALE5[];
+extern const char SA_STRING_SCALE6[];
+extern const char SA_STRING_SCALE7[];
 }
 
 #endif

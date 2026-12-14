@@ -8,7 +8,7 @@ namespace StdAudio { struct StdAudioSpeaker; }
 
 namespace StdAudio
 {
-extern const char* const SA_HEARTBEAT_TIMER_NAME;
+extern const char* SA_HEARTBEAT_TIMER_NAME;
 
 void SetThreadName(unsigned long dwThreadID, const char* szThreadName);
 unsigned long StdAudioHeartbeat(void* pData);

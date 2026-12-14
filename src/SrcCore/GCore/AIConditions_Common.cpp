@@ -6,11 +6,11 @@
 #include "GObjects/CharacterInventory.h"
 #include "AITools.h"
 
-
-
-
-
-
+TAICondition_Util_VarTest* TAICondition_Util_VarTest::s_pInstance = 0;
+TAICondition_Util_RandPercent* TAICondition_Util_RandPercent::s_pInstance = 0;
+TAICondition_Inv_ItemInInventory* TAICondition_Inv_ItemInInventory::s_pInstance = 0;
+TAICondition_Obj_CheckProximityToObject* TAICondition_Obj_CheckProximityToObject::s_pInstance = 0;
+TAICondition_Obj_GetProximityToObject* TAICondition_Obj_GetProximityToObject::s_pInstance = 0;
 
 
 

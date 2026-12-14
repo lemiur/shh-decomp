@@ -8,7 +8,7 @@
 struct TRndImmVertexShaderBatch
 {
 	TRndVShader* m_pVShaderTextured;
-	TRndVShader* m_pVShaderUntextured;
+	TRndVShader* m_pVShaderUntextured; TRndImmVertexShaderBatch() : m_pVShaderTextured(0), m_pVShaderUntextured(0) {}
 };
 
 // GLOBAL: SHH 0x11e01dc8

@@ -5,12 +5,12 @@
 #include "../../StdAudioGroup.h"
 #include "../../../Standard/StdMemory.h"
 #include <string.h>
+#include "../../StdAudioFilter.h"
 
-namespace StdAudio
-{
-// GLOBAL: SHH 0x11b7c834
-static StdAudioString SA_NAME_INPUT("Input");
-}
+
+
+
+
 
 
 

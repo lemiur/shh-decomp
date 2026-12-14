@@ -7,17 +7,17 @@
 #include "../../../Standard/StdString.h"
 #include "../../../Standard/StdTrivialMemoryPool.h"
 
-TVector4 TRndRadianceNode::s_normals[6];
+TVector4 TRndRadianceNode::s_normals[6] =
+{
+	TVector4(0.0f, 1.0f, 0.0f, 0.0f),
+	TVector4(0.0f, -1.0f, 0.0f, 0.0f),
+	TVector4(-1.0f, 0.0f, 0.0f, 0.0f),
+	TVector4(1.0f, 0.0f, 0.0f, 0.0f),
+	TVector4(0.0f, 0.0f, 1.0f, 0.0f),
+	TVector4(0.0f, 0.0f, -1.0f, 0.0f)
+};
 static TRndRadianceNode s_blackNode(TRndColorConvert(0.0f, 0.0f, 0.0f, 0.0f));
 static TQuat s_radianceQuats[6];
-
-
-
-
-
-
-
-
 
 
 

@@ -1,6 +1,8 @@
 #ifndef STDAUDIOREVERBFREE_H
 #define STDAUDIOREVERBFREE_H
 
+#include "../../StdAudioFilter.h"
+
 struct TXMLPropertyFormatter;
 
 namespace StdAudio

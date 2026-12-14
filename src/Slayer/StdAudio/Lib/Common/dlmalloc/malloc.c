@@ -107,10 +107,10 @@ struct malloc_params
 static struct malloc_params mparams; // GLOBAL: SHH 0x11b7d050
 static malloc_state _gm_; // GLOBAL: SHH 0x11b7d068
 
-int s_bAudioMemoryAllocated; // GLOBAL: SHH 0x11b7d230
-int s_bAudioSoftHeapReset; // GLOBAL: SHH 0x11b7d234
-int s_nAudioOriginalMemorySizeRequest; // GLOBAL: SHH 0x11b7d238
-void* s_pAudioMemoryPool; // GLOBAL: SHH 0x11b7d23c
+int s_bAudioMemoryAllocated = 0; // GLOBAL: SHH 0x11b7d230
+int s_bAudioSoftHeapReset = 0; // GLOBAL: SHH 0x11b7d234
+int s_nAudioOriginalMemorySizeRequest = 0; // GLOBAL: SHH 0x11b7d238
+void* s_pAudioMemoryPool = 0; // GLOBAL: SHH 0x11b7d23c
 
 #define pad_request(req) (((req) + CHUNK_OVERHEAD + CHUNK_ALIGN_MASK) & ~CHUNK_ALIGN_MASK)
 #define MIN_REQUEST (MIN_CHUNK_SIZE - CHUNK_OVERHEAD - 1)

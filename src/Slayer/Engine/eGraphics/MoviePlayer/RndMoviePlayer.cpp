@@ -45,12 +45,12 @@ inline TRndMoviePlayerTextureFrame::TRndMoviePlayerTextureFrame()
 		RenderedFrame[i] = 0;
 }
 
-
-
-
-
-
-
+TRndPShader* TRndMoviePlayer::m_pPxlShader_RenderCompositeMovieFrame;
+TRndPShader* TRndMoviePlayer::m_pPxlShader_RenderCompositeMovieFrameNoAlpha;
+TSList<TRndMoviePlayer*>* TRndMoviePlayer::m_pMoviePlayerList;
+TSList<TRndMoviePlayerPlatformSpecificData*>* TRndMoviePlayer::m_pPlatformSpecficDataList;
+TSList<TRndTexture*>* TRndMoviePlayer::m_pTexturesToBeDeletedList;
+bool TRndMoviePlayer::m_bAllIOIsSuspended;
 
 
 

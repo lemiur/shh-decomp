@@ -10,11 +10,11 @@
 #include "../../../Standard/StdFileName.h"
 #include "../../../StdGlobal/EGInterface.h"
 #include <TXMLPropertyFormatter.hpp>
+#include "../../StdAudioFilter.h"
 using namespace StdAudio;
 namespace StdAudio {
 // GLOBAL: SHH 0x11b7ce74
 unsigned int s_nStreams = 0;
-static StdAudioString SA_NAME_OUTPUT("Output");
 // GLOBAL: SHH 0x11b7ce88
 StdAudioLock s_lStreamCount; }
 StdAudio::StdAudioStream::StdAudioStream() // FUNCTION: SHH 0x10c5f930

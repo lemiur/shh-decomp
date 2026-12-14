@@ -15,7 +15,7 @@
 static const float INCH_TO_METER = 0.0254f;
 static const float METER_TO_INCH = 39.37007874f;
 
-
+physics::TRagdoll::TGlobalMotorSettings physics::TRagdoll::m_globalMotorSettings;
 
 
 

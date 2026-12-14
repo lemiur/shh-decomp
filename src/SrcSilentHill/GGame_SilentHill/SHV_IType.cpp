@@ -46,8 +46,8 @@ INSTANCE_IMPLEMENT(ISiam, INightmareCharacter) // FUNCTION: SHH 0x10cd9c30 // FU
 
 
 INSTANCE_IMPLEMENT(IPyramidHead, INightmareCharacter) // FUNCTION: SHH 0x10cd9cb0 // FUNCTION: SHH 0x10cd9cc0 // FUNCTION: SHH 0x10cd9cd0 // FUNCTION: SHH 0x10cd9ce0 // FUNCTION: SHH 0x10cd9cf0
-INSTANCE_IMPLEMENT(ISepulcher, ICharacterSilentHill) // FUNCTION: SHH 0x10cd9d30 // FUNCTION: SHH 0x10cd9d40 // FUNCTION: SHH 0x10cd9d50 // FUNCTION: SHH 0x10cd9d60 // FUNCTION: SHH 0x10cd9d70
-INSTANCE_IMPLEMENT(IMeatsack, ICharacterSilentHill) // FUNCTION: SHH 0x10cd9db0 // FUNCTION: SHH 0x10cd9dc0 // FUNCTION: SHH 0x10cd9dd0 // FUNCTION: SHH 0x10cd9de0 // FUNCTION: SHH 0x10cd9df0
+INSTANCE_IMPLEMENT(ISepulcher, INightmareCharacter) // FUNCTION: SHH 0x10cd9d30 // FUNCTION: SHH 0x10cd9d40 // FUNCTION: SHH 0x10cd9d50 // FUNCTION: SHH 0x10cd9d60 // FUNCTION: SHH 0x10cd9d70
+INSTANCE_IMPLEMENT(IMeatsack, INightmareCharacter) // FUNCTION: SHH 0x10cd9db0 // FUNCTION: SHH 0x10cd9dc0 // FUNCTION: SHH 0x10cd9dd0 // FUNCTION: SHH 0x10cd9de0 // FUNCTION: SHH 0x10cd9df0
 INSTANCE_IMPLEMENT(IBloodBoss, INightmareCharacter) // FUNCTION: SHH 0x10cd9e30 // FUNCTION: SHH 0x10cd9e40 // FUNCTION: SHH 0x10cd9e50 // FUNCTION: SHH 0x10cd9e60 // FUNCTION: SHH 0x10cd9e70
 INSTANCE_IMPLEMENT(IAsphyxia, INightmareCharacter) // FUNCTION: SHH 0x10cd9eb0 // FUNCTION: SHH 0x10cd9ec0 // FUNCTION: SHH 0x10cd9ed0 // FUNCTION: SHH 0x10cd9ee0 // FUNCTION: SHH 0x10cd9ef0
 INSTANCE_IMPLEMENT(IAmnion, INightmareCharacter) // FUNCTION: SHH 0x10cd9f30 // FUNCTION: SHH 0x10cd9f40 // FUNCTION: SHH 0x10cd9f50 // FUNCTION: SHH 0x10cd9f60 // FUNCTION: SHH 0x10cd9f70
@@ -1564,3 +1564,309 @@ void IAmnion::Prop_Serialize() // FUNCTION: SHH 0x10cddd10
 // FUNCTION: SHH 0x10ce7360 ?GetParentTypeInfo@IAmnion@@UBE?AUTTypeInfoPrim@@XZ // Needs the complete ICharacter and ICharacterSilentHill layouts and vtables.
 // FUNCTION: SHH 0x10ce7390 ?GetTypeName@IAmnion@@UAEPBDXZ // Needs the complete ICharacter and ICharacterSilentHill layouts and vtables.
 // FUNCTION: SHH 0x10ce73b0 ?IsEditorType@IAmnion@@UBE_NXZ // Needs the complete ICharacter and ICharacterSilentHill layouts and vtables.
+
+// GLOBAL: SHH 0x118f4c18
+TCharacterInformation Info_Alex =
+{
+	"Alex", 69, 18, 69, 20, 30,
+	{ 0 },
+	{
+		{ "Alex", "alex", 0, "ALX", 0, "alex\\alex" },
+		{ "Alex", "youngAlex", 0, "ALX", 0, "alex\\alex" },
+		{ "Alex", "alexSheriff", 0, "ALX", 0, "alex\\alex" },
+		{ "Alex", "Truckeralex", 0, "ALX", 0, "alex\\alex" },
+		{ "Alex", "alexOrderly", 0, "ALX", 0, "alex\\alex" },
+		{ "Alex", "alexorder", 0, "ALX", 0, "alex\\alex" },
+		{ "Alex", "alexPyramidHead", 0, "ALX", 0, "alex\\alex" },
+		{ 0 }
+	},
+	0
+};
+
+// GLOBAL: SHH 0x118f4d40
+TCharacterInformation Info_Elle =
+{
+	"Elle", 69, 10, 69, 10, 30,
+	{ 0 },
+	{
+		{ "elle", "elle\\elle", 0, "ELE", 0, 0 },
+		{ 0 }
+	},
+	0
+};
+
+// GLOBAL: SHH 0x118f4e68
+TCharacterInformation Info_Sheriff =
+{
+	"Sheriff", 69, 10, 69, 10, 30,
+	{ 0 },
+	{
+		{ "sjwheeler", "sjwheeler\\sjwheeler", 0, "WHE", 0, 0 },
+		{ 0 }
+	},
+	0
+};
+
+// GLOBAL: SHH 0x118f4f90
+TCharacterInformation Info_Doctor =
+{
+	"Doctor", 69, 10, 69, 16, 30,
+	{ 0 },
+	{
+		{ "Doctor", "doctor\\doctor", 0, "FIT", 0, 0 },
+		{ 0 }
+	},
+	0
+};
+
+// GLOBAL: SHH 0x118f50b8
+TCharacterInformation Info_Curtis =
+{
+	"Curtis", 69, 10, 69, 16, 30,
+	{ 0 },
+	{
+		{ "Curtis", "curtisackers\\curtisackers", 0, "CUR", 0, 0 },
+		{ 0 }
+	},
+	0
+};
+
+// GLOBAL: SHH 0x118f51e0
+TCharacterInformation Info_Joshua =
+{
+	"Joshua", 69, 10, 69, 16, 30,
+	{ 0 },
+	{
+		{ "Joshua", "joshua\\joshua", 0, "JOS", 0, 0 },
+		{ 0 }
+	},
+	0
+};
+
+// GLOBAL: SHH 0x118f5308
+TCharacterInformation Info_Adam =
+{
+	"Adam", 69, 10, 69, 16, 30,
+	{ 0 },
+	{
+		{ "Adam", "adamsheperd\\adamsheperd", 0, "ADA", 0, 0 },
+		{ 0 }
+	},
+	0
+};
+
+// GLOBAL: SHH 0x118f5430
+TCharacterInformation Info_Mayor =
+{
+	"Mayor", 69, 10, 69, 16, 30,
+	{ 0 },
+	{
+		{ "Mayor", "mayorsb\\mayorsb", 0, "MAY", 0, 0 },
+		{ 0 }
+	},
+	0
+};
+
+// GLOBAL: SHH 0x118f5558
+TCharacterInformation Info_Judge =
+{
+	"Judge", 69, 10, 69, 16, 30,
+	{ 0 },
+	{
+		{ "MargaretHolloway", "margaretholloway\\MargaretHolloway", 0, "JUD", 0, 0 },
+		{ 0 }
+	},
+	0
+};
+
+// GLOBAL: SHH 0x118f5680
+TCharacterInformation Info_Lillian =
+{
+	"Lillian", 69, 10, 69, 16, 30,
+	{ 0 },
+	{
+		{ "Lillian", "lillian\\lillian", 0, "LIL", 0, 0 },
+		{ 0 }
+	},
+	0
+};
+
+// GLOBAL: SHH 0x118f57a8
+TCharacterInformation Info_Feral =
+{
+	"Feral", 60, 18, 20, 18, 40,
+	{ 0 },
+	{
+		{ "Feral", "feral", 0, "FRL", 0, "feral\\feral" },
+		{ 0 }
+	},
+	0
+};
+
+// GLOBAL: SHH 0x118f58d0
+TCharacterInformation Info_AxeHead =
+{
+	"AxeHead", 69, 15, 69, 25, 40,
+	{ 0 },
+	{
+		{ "AxeHead", "axehead", 0, "AXH", 0, "axehead" },
+		{ 0 }
+	},
+	0
+};
+
+// GLOBAL: SHH 0x118f59f8
+TCharacterInformation Info_Lurker =
+{
+	"Lurker", 42, 10, 42, 10, 40,
+	{ 0 },
+	{
+		{ "Lurker", "lurker\\lurker", 0, "LUR", 0, "lurker" },
+		{ 0 }
+	},
+	0
+};
+
+// GLOBAL: SHH 0x118f5b20
+TCharacterInformation Info_Swarm =
+{
+	"Swarm", 12, 5, 12, 5, 20,
+	{ 0 },
+	{
+		{ "Swarm", "swarm\\swarm", 0, "SWA", 0, 0 },
+		{ 0 }
+	},
+	0
+};
+
+// GLOBAL: SHH 0x118f5c48
+TCharacterInformation Info_Smog =
+{
+	"Smog", 69, 10, 69, 17, 40,
+	{ 0 },
+	{
+		{ "Smog", "smog\\smog", 0, "SMO", 0, "smog" },
+		{ 0 }
+	},
+	0
+};
+
+// GLOBAL: SHH 0x118f5d70
+TCharacterInformation Info_Needler =
+{
+	"Needler", 85, 20, 50, 25, 40,
+	{ 0 },
+	{
+		{ "Needler", "needler\\needler", 0, "NEE", 0, "needler" },
+		{ 0 }
+	},
+	0
+};
+
+// GLOBAL: SHH 0x118f5e98
+TCharacterInformation Info_Nurse =
+{
+	"Nurse", 69, 10, 69, 15, 40,
+	{ 0 },
+	{
+		{ "Nurse", "nurse\\nurse", 0, "NUR", 0, "nurse" },
+		{ 0 }
+	},
+	0
+};
+
+// GLOBAL: SHH 0x118f5fc0
+TCharacterInformation Info_Order =
+{
+	"Order", 69, 10, 69, 16, 30,
+	{ 0 },
+	{
+		{ "Order", "order", 0, "OS1", 0, "alex" },
+		{ 0 }
+	},
+	0
+};
+
+// GLOBAL: SHH 0x118f60e8
+TCharacterInformation Info_Siam =
+{
+	"Siam", 40, 5, 40, 25, 60,
+	{ 0 },
+	{
+		{ "Siam", "siam\\siam", 0, "SIA", 0, 0 },
+		{ 0 }
+	},
+	0
+};
+
+// GLOBAL: SHH 0x118f6210
+TCharacterInformation Info_PyramidHead =
+{
+	"PyramidHead", 120, 32, 120, 10, 40,
+	{ 0 },
+	{
+		{ "PyramidHead", "pyramidhead\\pyramidhead", 0, "PYR", 0, 0 },
+		{ 0 }
+	},
+	0
+};
+
+// GLOBAL: SHH 0x118f6338
+TCharacterInformation Info_Sepulcher =
+{
+	"Sepulcher", 150, 40, 150, 80, 40,
+	{ 0 },
+	{
+		{ "Sepulcher", "sepulcher", 0, "SEP", 0, 0 },
+		{ 0 }
+	},
+	0
+};
+
+// GLOBAL: SHH 0x118f6460
+TCharacterInformation Info_Meatsack =
+{
+	"Meatsack", 65, 10, 65, 15, 35,
+	{ 0 },
+	{
+		{ "meatsacks", "meatsacks", 0, "SEP", 0, 0 },
+		{ 0 }
+	},
+	0
+};
+
+// GLOBAL: SHH 0x118f6588
+TCharacterInformation Info_BloodBoss =
+{
+	"BloodBoss", 120, 30, 100, 18, 96,
+	{ 0 },
+	{
+		{ "BloodBoss", "bloodboss", 0, "SCA", 0, 0 },
+		{ 0 }
+	},
+	0
+};
+
+// GLOBAL: SHH 0x118f66b0
+TCharacterInformation Info_Asphyxia =
+{
+	"Asphyxia", 120, 10, 120, 32, 40,
+	{ 0 },
+	{
+		{ "Asphyxia", "asphyxia\\asphyxia", 0, "ASP", 0, 0 },
+		{ 0 }
+	},
+	0
+};
+
+// GLOBAL: SHH 0x118f67d8
+TCharacterInformation Info_Amnion =
+{
+	"Amnion", 69, 90, 69, 20, 40,
+	{ 0 },
+	{
+		{ "Amnion", "amnion", 0, "AMN", 0, 0 },
+		{ 0 }
+	},
+	0
+};
