@@ -76,10 +76,10 @@ struct TArray : public TArrayManaged /* +0x0 */ {
 	typedef T* iterator;
 	typedef T const* const_iterator;
 	typedef int (*CmpProc)(T const*, T const*);
-	TArray(const TArray<T>&);
-	TArray(int, T const&);
+	TArray(); // stddynarray.hpp:38
 	TArray(int);
-	TArray(); // stddynarray.hpp:38
+	TArray(int, T const&);
+	TArray(const TArray<T>&);
 	virtual ~TArray(); // override, stddynarray.hpp:70
 	TArray<T>& operator=(const TArray<T>&); // stddynarray.hpp:95
 	void Clear(); // stddynarray.hpp:120
@@ -93,32 +93,32 @@ struct TArray : public TArrayManaged /* +0x0 */ {
 	void Reserve(int lengthToReserve); // stddynarray.hpp:212
 	int Capacity() const; // stddynarray.hpp:223
 	void Shrink();
+	T const* Begin() const; // stddynarray.hpp:243
 	T* Begin(); // stddynarray.hpp:263
-	T const* Begin() const; // stddynarray.hpp:243
-	T* End(); // stddynarray.hpp:273
 	T const* End() const; // stddynarray.hpp:253
-	T& Front();
+	T* End(); // stddynarray.hpp:273
 	T const& Front() const;
-	T& Back(); // stddynarray.hpp:313
+	T& Front();
 	T const& Back() const;
+	T& Back(); // stddynarray.hpp:313
+	T const& operator[](int _idx) const; // stddynarray.hpp:323
 	T& operator[](int _idx); // stddynarray.hpp:333
-	T const& operator[](int _idx) const; // stddynarray.hpp:323
-	T& At(int _idx); // stddynarray.hpp:354
 	T const& At(int _idx) const; // stddynarray.hpp:343
+	T& At(int _idx); // stddynarray.hpp:354
+	int Add(T const& value = T()); // stddynarray.hpp:364
 	void Add(const TArray<T>&); // stddynarray.hpp:399
 	template <class Iterator> void Add(Iterator first, Iterator last);
-	int Add(T const& value = T()); // stddynarray.hpp:364
 	int AddUnique(T const& value) { return Contains(value) ? -1 : Add(value); }
 	T& AddAndGet(T const& = T());
+	T* Insert(T*, T const&); // stddynarray.hpp:419
 	void Insert(T*, const TArray<T>&);
-	T* Insert(T*, T const&); // stddynarray.hpp:419
-	void Erase(T* first, T* last); // stddynarray.hpp:511
 	void Erase(T*);
+	void Erase(T* first, T* last); // stddynarray.hpp:511
+	T* Data(); // stddynarray.hpp:614
 	T const* Data() const;
-	T* Data(); // stddynarray.hpp:614
-	void InsertAtIndex(int, T const&); // stddynarray.hpp:633
-	bool Remove(int, int);
+	void InsertAtIndex(int, T const&); // stddynarray.hpp:633
 	bool Remove(int);
+	bool Remove(int, int);
 	bool RemoveItem(T const&);
 	int Idx(T const&) const;
 	bool Contains(T const&) const;
@@ -128,8 +128,8 @@ struct TArray : public TArrayManaged /* +0x0 */ {
 	void Push(T const& value); // stddynarray.hpp:775
 	T Pop(); // stddynarray.hpp:785
 	static int Sort_CmpProc_LessThan(T const*, T const*);
-	void Sort(int, int, int (*)(T const*, T const*));
 	void Sort(int (*)(T const*, T const*));
+	void Sort(int, int, int (*)(T const*, T const*));
 	void QuickSort();
 private:
 	void QuickSort_Recurse(unsigned int, unsigned int);

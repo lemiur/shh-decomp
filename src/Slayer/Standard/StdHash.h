@@ -106,21 +106,8 @@ public:
 	{
 		Purge();
 	}
-
-
-
-	int Length() const { return nCount; }
 	void SetDivisor(unsigned int _divisor);
 	unsigned int GetDivisor() const { return divisor; }
-	iterator begin() const { return iterator(this); }
-	iterator end() const { return iterator(0); }
-	bool Contains(unsigned int key); bool Contains(T object);
-	bool Find(T& object, unsigned int key);
-	T Find(unsigned int key);
-	iterator FindItem(unsigned int key) const;
-	int Accumulate(TArray<T>& array) const;
-	void Purge() { Clear(); delete[] ppNode; ppNode = 0; divisor = 0; }
-	bool Replace(unsigned int key, T object);
 	bool Insert(unsigned int key, T object)
 	{
 		unsigned int nIndex = key % divisor;
@@ -132,6 +119,11 @@ public:
 		++nCount;
 		return true;
 	}
+	bool Replace(unsigned int key, T object);
+	bool Contains(unsigned int key); bool Contains(T object);
+	T Find(unsigned int key);
+	bool Find(T& object, unsigned int key);
+	iterator FindItem(unsigned int key) const;
 
 	bool Remove(unsigned int key)
 	{
@@ -174,7 +166,15 @@ public:
 		}
 		nCount = 0;
 	}
+	void Purge() { Clear(); delete[] ppNode; ppNode = 0; divisor = 0; }
+	int Accumulate(TArray<T>& array) const;
+
+
+
+	int Length() const { return nCount; }
 	void OnMapUnload();
+	iterator begin() const { return iterator(this); }
+	iterator end() const { return iterator(0); }
 protected:
 	THashNode* AllocNode()
 	{

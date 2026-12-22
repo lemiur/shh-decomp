@@ -16,12 +16,12 @@ namespace StringsManager
 		void AddUse() {} // FUNCTION: SHH 0x1009a5a0
 		int UseCount() const; // stdstrhashnode.hpp:54
 		void ClearUseCount(); // stdstrhashnode.hpp:66
-		TStrHashNode*& Next(); // stdstrhashnode.hpp:94
 		const TStrHashNode* Next() const; // stdstrhashnode.hpp:86
+		TStrHashNode*& Next(); // stdstrhashnode.hpp:94
 		bool IsRegistered() const; // stdstrhashnode.hpp:101
+		static const TStrHashNode* CastFromCharPtr(const char* str) { return reinterpret_cast<const TStrHashNode*>(str - offsetof(TStrHashNode, m_Value)); } // FUNCTION: SHH 0x1009a5b0
 		// A registered string's characters are the tail of its node, so the node is found from them.
 		static TStrHashNode* CastFromCharPtr(char* str) { return reinterpret_cast<TStrHashNode*>(str - offsetof(TStrHashNode, m_Value)); } // FUNCTION: SHH 0x1009a5c0
-		static const TStrHashNode* CastFromCharPtr(const char* str) { return reinterpret_cast<const TStrHashNode*>(str - offsetof(TStrHashNode, m_Value)); } // FUNCTION: SHH 0x1009a5b0
 		static unsigned int ComputeRawMemorySize(int length); // stdstrhashnode.cpp:687
 		struct empty_ctor_helper {
 		}; // sizeof 0x1
@@ -29,10 +29,10 @@ namespace StringsManager
 		friend TStrHashNode& EmptyStrHashNode();
 		friend void CreateStrHashNode(TStrHashNode** p, const char* value, int length);
 		friend void DestroyStrHashNode(TStrHashNode** p);
+		TStrHashNode(empty_ctor_helper); // stdstrhashnode.cpp:715
+		TStrHashNode(const char* value, int length); // stdstrhashnode.cpp:671
 
 		TStrHashNode(const TStrHashNode&);
-		TStrHashNode(const char* value, int length); // stdstrhashnode.cpp:671
-		TStrHashNode(empty_ctor_helper); // stdstrhashnode.cpp:715
 		~TStrHashNode(); // stdstrhashnode.cpp:679
 		TStrHashNode& operator=(const TStrHashNode&);
 		static TStrHashNode& MSVC_BugWorkaround(); // stdstrhashnode.cpp:721

@@ -2904,7 +2904,7 @@ struct TProperty_Bool;
 
 
 
-
+template void TArray<char const *>::Push(char const * const &);
 
 
 

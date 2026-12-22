@@ -157,9 +157,11 @@ struct IMesh : public IEntity /* +0x0 */ {
 	virtual void Event_ChunkDamage(ChunkSystem::TChunk* chunk, TEventParams_TakeDamage& params); // override, imesh.cpp:1392
 	virtual void GetAsTarget(TGTargetProspect& aProspect, const IObject* pTriggerer, const TGTargeterTransform& aTransform) const; // override, imesh.cpp:645
 protected:
-	virtual void InitBounds(); // vtbl slot 140, imesh.cpp:386
+	public: static physics::TRigidBody* InitBounds(IObject* inst, TGMMesh* mesh, PHYSICS_CLASS physicsFlags, unsigned int collisionMode, bool alwaysAllowResize, bool autoGenBounds); // imesh.cpp:396
+ protected:
 public:
-	static physics::TRigidBody* InitBounds(IObject* inst, TGMMesh* mesh, PHYSICS_CLASS physicsFlags, unsigned int collisionMode, bool alwaysAllowResize, bool autoGenBounds); // imesh.cpp:396
+	protected: virtual void InitBounds(); // vtbl slot 140, imesh.cpp:386
+ public:
 protected:
 	virtual void RegisterStreamingMesh(); // vtbl slot 141, imesh.cpp:832
 	virtual float GetAlphaFadeConvergenceFactor() { return 0.05f; } // vtbl slot 142, imesh.h:246

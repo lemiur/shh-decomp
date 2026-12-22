@@ -3434,7 +3434,7 @@ TFactoryItem<TCine_Event, TCine_NormalScale, TCine_NormalScale, TCine_ScrollingT
 TFactoryItem<TCine_Event, TCine_AlphaScale, TCine_AlphaScale, TCine_ScrollingTextureScale> TCine_AlphaScale::sm_aFactoryItemTCine_AlphaScale;
 
 
-
+template TFactoryDef<TCine_Event>::~TFactoryDef();
 
 
 

@@ -15,21 +15,21 @@ struct TMatrix4x4
 
 	TMatrix4x4() {}
 	TMatrix4x4(bool bInit) { if (bInit) Identity(); }
-	TMatrix4x4(const TMatrix4x4& src) { Set(src); } // FUNCTION: SHH 0x10c8db40
-	TMatrix4x4(const TMatrix4& pMat) { Set(pMat); } // FUNCTION: SHH 0x11145b30
-	void Set(const TMatrix4x4& src);
+	TMatrix4x4(const TMatrix4& pMat) { Set(pMat); } // FUNCTION: SHH 0x11145b30
+	TMatrix4x4(const TMatrix4x4& src) { Set(src); } // FUNCTION: SHH 0x10c8db40
 	void Set(const TMatrix4& src);
-	void Multiply(const TMatrix4x4& pMat1, const TMatrix4x4& pMat2);
-	TMatrix4x4 operator*(const TMatrix4x4& mtx) const;
-	TMatrix4x4& operator*=(const TMatrix4x4& mtx);
-	void InsertScale(const TVector& vSrc);
-	TArchive& Serialize(TArchive& archive);
+	void Set(const TMatrix4x4& src);
 	void Identity();
-	static const TMatrix4x4 IDENTITY;
-	TVector4 operator*(const TVector4& vec) const;
+	TMatrix4x4 operator*(const TMatrix4x4& mtx) const;
 	TVector operator*(const TVector& vec) const;
+	TVector4 operator*(const TVector4& vec) const;
+	TMatrix4x4& operator*=(const TMatrix4x4& mtx);
+	void Multiply(const TMatrix4x4& pMat1, const TMatrix4x4& pMat2);
+	static const TMatrix4x4 IDENTITY;
+	void InsertScale(const TVector& vSrc);
 	void SetToRotation(const TVector& _axis, float rad);
 	void SetToOrthoProjection(const TVector& leftBottomNear, const TVector& rightTopFar);
+	TArchive& Serialize(TArchive& archive);
 };
 
 struct TMatrix4x4Methods

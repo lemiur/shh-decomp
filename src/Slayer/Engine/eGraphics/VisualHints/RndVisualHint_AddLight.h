@@ -49,12 +49,12 @@ protected:
 public:
 	TRndVisualHintP_AddLight() { m_lifespan = RND_VISUALHINTLIFE_PERSISTENT; }
 	TRndVisualHintP_AddLight(const TRndLight* pLight, TRndTexture* pRadianceTexture, float beautyStrength, unsigned int numAmbient);
-	virtual ~TRndVisualHintP_AddLight();
+	virtual ~TRndVisualHintP_AddLight(); void SetSunStrength(float sunStrength) { m_sunStrength = sunStrength; }
 	const TRndLight* GetLight() { return m_pLight; }
 	TRndColor* GetAmbient() { return m_pAmbient; }
 	TRndTexture* GetRadianceTexture() { return m_pRadianceTexture; }
 	float GetBeautyStrength() { return m_beautyStrength; }
-	float GetSunStrength() { return m_sunStrength; } void SetSunStrength(float sunStrength) { m_sunStrength = sunStrength; }
+	float GetSunStrength() { return m_sunStrength; }
 };
 
 struct TRndVisualHintT_AddLight : public TRndVisualHintP_AddLight

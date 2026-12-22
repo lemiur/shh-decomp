@@ -11,37 +11,37 @@ struct TBoundBox
 {
 	TVectorP m_vMin;
 	TVectorP m_vMax;
-	bool IsValid() const;
 	TBoundBox();
-	bool operator==(const TBoundBox& other);
-	bool operator!=(const TBoundBox& other) { return !(*this == other); }
 	TBoundBox(const TBoundBox& bb);
 	TBoundBox(const TVector& vMin, const TVector& vMax);
+	TBoundBox operator+(const TBoundBox& bb);
 	TBoundBox& operator+=(const TBoundBox& bb);
 	TBoundBox& operator+=(const TVector& vOffset);
 	TBoundBox& operator-=(const TVector& vOffset);
+	bool operator==(const TBoundBox& other);
+	bool operator!=(const TBoundBox& other) { return !(*this == other); }
+	void AddPoint(const TVector& vPoint);
+	void Add(const TBoundBox& bb);
+	void GenerateCornerVectors(TVector* pDst) const;
+	void GeneratePlanes(TPlane* pDst) const;
+	void Reset();
+	void Inflate(const TVector& vInflate);
 	void Scale(const TVector& vScale);
-	TBoundBox operator+(const TBoundBox& bb);
+	void SetOrigin(const TVector& vOrigin);
+	bool CollidesWith(const TBoundBox& other, float fExtend) const;
+	bool CollidesWith2D_XZ(const TBoundBox& other, float fExtend) const;
 	bool Contains(const TVector& vPoint, float fExtend) const;
 	bool Contains(const TBoundBox& bb, float fExtend) const;
+	bool Contains2D_XZ(const TBoundBox& bb, float fExtend) const;
+	bool Contains2D_XZ(const TVector& vPoint, float fExtend) const;
+	bool IsValid() const;
+	float ClosestDistanceToPoint(const TVector& vPoint) const;
 	TVector GetCenter() const;
 	float GetRadius() const; float GetMaxRadius() const; float GetXLength() const { return m_vMax.x - m_vMin.x; } float GetYLength() const { return m_vMax.y - m_vMin.y; } float GetZLength() const { return m_vMax.z - m_vMin.z; }
 	void ToSphere(TBoundSphere& sphere) const;
-	void FromBoxes(TBoundBox* boxes, unsigned int numBoxes);
 	void SplitQuad(TBoundBox* box) const;
-	bool CollidesWith(const TBoundBox& other, float fExtend) const;
-	bool CollidesWith2D_XZ(const TBoundBox& other, float fExtend) const;
-	void GeneratePlanes(TPlane* pDst) const;
-	void AddPoint(const TVector& vPoint);
-	void Add(const TBoundBox& bb);
-	void Inflate(const TVector& vInflate);
-	bool Contains2D_XZ(const TVector& vPoint, float fExtend) const;
-	bool Contains2D_XZ(const TBoundBox& bb, float fExtend) const;
 	void SplitOct(TBoundBox* box) const;
-	void Reset();
-	void SetOrigin(const TVector& vOrigin);
-	void GenerateCornerVectors(TVector* pDst) const;
-	float ClosestDistanceToPoint(const TVector& vPoint) const;
+	void FromBoxes(TBoundBox* boxes, unsigned int numBoxes);
 };
 namespace opt
 {

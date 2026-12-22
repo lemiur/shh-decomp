@@ -18,10 +18,10 @@ private: friend struct TGO;
 	int m_nFreed;
 
 public:
-	TParticlePool(int nCount = 0) : m_pMasterList(0) { Init(nCount); } ~TParticlePool() { Clear(); } T* Allocate();
+	TParticlePool(int nCount = 0) : m_pMasterList(0) { Init(nCount); } ~TParticlePool() { Clear(); } void Init(int nCount); void Reset(); T* GetMasterList() { return m_pMasterList; } void Clear();
+	int GetIndex(T* pItem); T* Allocate();
 	T* Free(T* pItem);
 	void FreeChain(T* pHeadToFree);
-	int GetIndex(T* pItem); void Init(int nCount); void Clear(); void Reset(); T* GetMasterList() { return m_pMasterList; }
 };
 
 template <class T>
@@ -1885,18 +1885,20 @@ public:
 		pHead = 0;
 		Insert(begin(), aList);
 	}
-	TSList<T>& operator=(const TSList<T>& aList)
-	{
-		Clear();
-		Insert(begin(), aList);
-		return *this;
-	}
 
 	~TSList() { Clear(); }
 	void Clear();
-	void PushBack(const T& item);
-	void Serialize(TArchive& aArchive);
+	bool IsEmpty() const { return pHead == 0; }
 	const T& GetFirstItem() const { return pHead->item; }
+	TNode* GetHead() const { return pHead; }
+
+	TNode* GetNodeOf(const T& item) const
+	{
+		for (TNode* pNode = pHead; pNode; pNode = pNode->pNext)
+			if (pNode->item == item)
+				return pNode;
+		return 0;
+	}
 	struct iterator
 	{
 		TNode* pNode;
@@ -1909,25 +1911,6 @@ public:
 		int operator==(iterator other) const { return pNode == other.pNode; }
 		int operator!=(iterator other) const { return pNode != other.pNode; }
 	};
-	int Length() const { int count = 0; for (TNode* pNode = pHead; pNode; pNode = pNode->pNext) ++count; return count; }
-	TNode* GetHead() const { return pHead; }
-	bool IsEmpty() const { return pHead == 0; }
-	iterator begin() const { return iterator(pHead); }
-	iterator end() const { return iterator(); }
-	bool Contains(const T& item) const { return GetNodeOf(item) != 0; }
-	iterator Remove(const T& item);
-	iterator Remove(iterator it);
-	iterator Insert(iterator pos, const T& item);
-	iterator Insert(iterator pos, iterator first, iterator last);
-	iterator Insert(iterator pos, const TSList<T>& aList);
-
-	TNode* GetNodeOf(const T& item) const
-	{
-		for (TNode* pNode = pHead; pNode; pNode = pNode->pNext)
-			if (pNode->item == item)
-				return pNode;
-		return 0;
-	}
 
 	TNode* GetNodeOfPrev(TNode* pNode) const
 	{
@@ -1939,6 +1922,23 @@ public:
 		}
 		return 0;
 	}
+	bool Contains(const T& item) const { return GetNodeOf(item) != 0; }
+	iterator Insert(iterator pos, const T& item);
+	iterator Insert(iterator pos, iterator first, iterator last);
+	iterator Insert(iterator pos, const TSList<T>& aList);
+	iterator Remove(const T& item);
+	iterator Remove(iterator it);
+	void PushBack(const T& item);
+	int Length() const { int count = 0; for (TNode* pNode = pHead; pNode; pNode = pNode->pNext) ++count; return count; }
+	void Serialize(TArchive& aArchive);
+	TSList<T>& operator=(const TSList<T>& aList)
+	{
+		Clear();
+		Insert(begin(), aList);
+		return *this;
+	}
+	iterator begin() const { return iterator(pHead); }
+	iterator end() const { return iterator(); }
 };
 
 template<class T>

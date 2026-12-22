@@ -16,8 +16,6 @@ struct TMatrix4 {
 	TVector rl; /* +0x030 */
 	TMatrix4() {}
 	TMatrix4(bool bIdentity) { if (bIdentity) Identity(); }
-	TMatrix4(const TMatrix4& src) : rx(src.rx), ry(src.ry), rz(src.rz), rl(src.rl) {}
-	TMatrix4(const TMatrix4x4& src); TMatrix4& operator=(const TMatrix4x4& src);
 	TMatrix4(const TVector& pX, const TVector& pY, const TVector& pZ, const TVector& pL)
 	{
 		rx = pX;
@@ -26,11 +24,8 @@ struct TMatrix4 {
 		rl = pL;
 	}
 	TMatrix4(const TMatrix3& pMat, const TVector& pLoc);
-	const TMatrix3* Get_Matrix3() const { return reinterpret_cast<const TMatrix3*>(this); }
-	TMatrix3* Get_Matrix3() { return reinterpret_cast<TMatrix3*>(this); }
-	TMatrix4 operator*(const TMatrix4& mat) const;
-	TMatrix4& operator*=(const TMatrix4& p);
-	TVector operator*(const TVector& vec) const;
+	TMatrix4(const TMatrix4& src) : rx(src.rx), ry(src.ry), rz(src.rz), rl(src.rl) {}
+	TMatrix4(const TMatrix4x4& src); TMatrix4& operator=(const TMatrix4x4& src);
 	bool operator==(const TMatrix4& src) const; // stdmathmatrix_x360.hpp:126
 	bool operator!=(const TMatrix4& src) const; // stdmathmatrix_x360.hpp:140
 	TVector& GetTranslation() { return rl; }
@@ -39,20 +34,25 @@ struct TMatrix4 {
 	{
 		rl = v;
 	}
-
-
-	void Identity(); void Normalize();
 	void Set(const TVector& p1, const TVector& p2, const TVector& p3, const TVector& p4);
 	void Set(const TMatrix3& pMat, const TVector& pLoc);
 	void Set(const TMatrix4& pMat) { rx = pMat.rx; ry = pMat.ry; rz = pMat.rz; rl = pMat.rl; }
-	void ExtractScale(TVector* pDst);
-	void WriteToLog(const char* prefix);
-	bool IsEqualTo(const TMatrix4& other, float threshold);
-	bool ValidNumbers() const { return rx.ValidNumbers() && ry.ValidNumbers() && rz.ValidNumbers() && rl.ValidNumbers(); } // FUNCTION: SHH 0x1021bc10
-	TArchive& Serialize(TArchive& archive);
-	static const TMatrix4 IDENTITY;
-	void InsertScale(const TVector& vSrc);
+	TMatrix3* Get_Matrix3() { return reinterpret_cast<TMatrix3*>(this); }
+	const TMatrix3* Get_Matrix3() const { return reinterpret_cast<const TMatrix3*>(this); }
+
+
+	void Identity();
+	TMatrix4 operator*(const TMatrix4& mat) const;
+	TVector operator*(const TVector& vec) const;
+	TMatrix4& operator*=(const TMatrix4& p);
 	void GenerateReflectionMatrix(const TPlane& plane);
+	bool ValidNumbers() const { return rx.ValidNumbers() && ry.ValidNumbers() && rz.ValidNumbers() && rl.ValidNumbers(); } // FUNCTION: SHH 0x1021bc10
+	void ExtractScale(TVector* pDst);
+	void InsertScale(const TVector& vSrc); void Normalize();
+	bool IsEqualTo(const TMatrix4& other, float threshold);
+	static const TMatrix4 IDENTITY;
+	void WriteToLog(const char* prefix);
+	TArchive& Serialize(TArchive& archive);
 }; // sizeof 0x40
 void Matrix4Transform(TVector* pDst, const TMatrix4* pMtx, const TVector* pSrc);
 void Matrix4Mul(TMatrix4* pResult, const TMatrix4* pLeft, const TMatrix4* pRight);

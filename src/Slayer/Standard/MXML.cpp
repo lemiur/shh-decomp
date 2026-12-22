@@ -832,7 +832,7 @@ void MXML::MakeString() // FUNCTION: SHH 0x10cb5780
 
 
 
+template CXMLTree& TArray<CXMLTree>::AddAndGet(const CXMLTree& value);
 
 
-
-
+template bool TArray<CXMLTree>::IsEmpty() const;

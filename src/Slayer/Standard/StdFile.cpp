@@ -1324,4 +1324,4 @@ inline void TArchiveWriteFile::BeginEIFFMode() // FUNCTION: SHH 0x100ab180
 
 
 
-
+template unsigned int& TArray<unsigned int>::operator[](int);

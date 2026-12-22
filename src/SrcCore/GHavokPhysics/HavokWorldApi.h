@@ -87,10 +87,10 @@ class hkpAllRayHitCollector : public hkpRayHitCollector
 {
 public:
 	hkpAllRayHitCollector() { reset(); }
-	virtual ~hkpAllRayHitCollector() {}
-	void sortHits();
 	inline void reset() { m_hits.clear(); hkpRayHitCollector::reset(); }
+	virtual ~hkpAllRayHitCollector() {}
 	inline const hkArray<hkpWorldRayCastOutput>& getHits() const { return m_hits; }
+	void sortHits();
 	hkInplaceArray<hkpWorldRayCastOutput, 8> m_hits;
 protected:
 	virtual void addRayHit(const hkpCdBody& cdBody, const hkpShapeRayCastCollectorOutput& hitInfo);
@@ -99,8 +99,8 @@ class hkpClosestRayHitCollector : public hkpRayHitCollector
 {
 public:
 	inline hkpClosestRayHitCollector() { reset(); }
-	inline virtual ~hkpClosestRayHitCollector() {}
 	inline void reset() { m_rayHit.reset(); hkpRayHitCollector::reset(); }
+	inline virtual ~hkpClosestRayHitCollector() {}
 	inline hkBool hasHit() const { return m_rayHit.hasHit(); }
 	inline const hkpWorldRayCastOutput& getHit() const { return m_rayHit; }
 protected:
@@ -122,13 +122,13 @@ class hkpClosestCdPointCollector : public hkpCdPointCollector
 public:
 	HK_DECLARE_NONVIRTUAL_CLASS_ALLOCATOR(HK_MEMORY_CLASS_CDINFO, hkpClosestCdPointCollector);
 	hkpClosestCdPointCollector() { reset(); }
-	virtual ~hkpClosestCdPointCollector() {}
 	inline void reset()
 	{
 		m_hitPoint.m_rootCollidableA = 0;
 		m_hitPoint.m_contact.setDistance(3.40282e38f);
 		hkpCdPointCollector::reset();
 	}
+	virtual ~hkpClosestCdPointCollector() {}
 	inline hkBool hasHit() const { return m_hitPoint.m_rootCollidableA != 0; }
 	inline const hkpRootCdPoint& getHit() const { return m_hitPoint; }
 	hkpRootCdPoint m_hitPoint;

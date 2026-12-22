@@ -23,79 +23,79 @@ struct TRndDriver
 {
 private:
 	static TRndMode m_currentRenderMode;
+	static void InitPlatform();
 	static void ResetPlatform();
-	static void InitPlatform(); static void EnqueueGammaRampChange(const struct TRndGammaRamp& ramp);
-	static void BeginScene(bool bEnableAntiAliasing); static void EndScene(); static void SetFrameBuffer(const struct TRndFrameBuffer& newFrameBuffer);
-	static void SetViewport(const int x, const int y, const int width, const int height, const float minz, const float maxz);
-	static void SetScissor(const int x, const int y, const int width, const int height);
-	static bool m_bRenderingScene;
-	friend struct TRndCameraState;
-	static TRndStateValue m_states[];
 	static void InternalPush(unsigned int state);
 	static bool InternalPop(unsigned int state);
 	static bool InternalSet(unsigned int state, unsigned int value);
 	static const _StateVal& Current(unsigned int state);
+	static void BeginScene(bool bEnableAntiAliasing); static void EndScene();
+	static bool m_bRenderingScene;
+	friend struct TRndCameraState;
+	static TRndStateValue m_states[]; static void SetFrameBuffer(const struct TRndFrameBuffer& newFrameBuffer);
+	static void SetViewport(const int x, const int y, const int width, const int height, const float minz, const float maxz);
+	static void SetScissor(const int x, const int y, const int width, const int height);
+	public: static void DepthFunc_Pop(); private:
 public:
-	static void ClearFrameBuffer(unsigned int clearFlags, TColor color, float depth, unsigned int stencil);
-	static void ApplyQueuedGammaChangeIfAny();
-	static bool Init();
-	static void Reset();
-	static void RenderStates_SetToDefault();
-	static void RenderStates_PushAll();
-	static void DepthFunc_Pop();
+	static void DepthFunc_Set(unsigned int val);
+	static void DepthTest_Push();
+	static void DepthTest_Pop();
+	static void DepthTest_Set(unsigned int enable, unsigned int compare);
+	static void BlendEnable_Push(); static void BlendEnable_Pop();
+	static void BlendEnable_Set(unsigned int isEnabled);
 	static void BlendFunc_Push();
 	static void BlendFunc_Pop();
 	static void BlendFunc_Set(unsigned int srcColEquation, unsigned int colOp, unsigned int destColEquation, unsigned int srcAlphaEquation, unsigned int alphaOp, unsigned int destAlphaEquation);
-	static void SeparateAlphaBlendEnable_Set(unsigned int isEnabled);
 	static void SeparateAlphaBlendEnable_Pop();
-	static void BlendColor_Set(const TRndColor& color);
-	static void BlendColor_Pop();
+	static void SeparateAlphaBlendEnable_Set(unsigned int isEnabled);
+	static void AlphaTestEnable_Push(); static void AlphaTestEnable_Pop();
+	static void AlphaTestEnable_Set(unsigned int isEnabled);
 	static void AlphaFunc_Pop();
 	static void AlphaFunc_Set(unsigned int compareMode, float ref);
 	static void ColorWrite_Pop();
 	static void ColorWrite_Set(unsigned int rtidx, unsigned int mask);
 	static void FillMode_Push(); static void FillMode_Pop();
+	static void FillMode_Set(unsigned int mode);
 	static void CullMode_Pop();
 	static void CullMode_Set(unsigned int mode);
 	static void ZBias_Pop();
 	static void ZBias_Set(float offset, float slope);
+	static void BlendColor_Pop();
+	static void BlendColor_Set(const TRndColor& color);
+	static void StencilTestEnable_Pop();
+	static void StencilTestEnable_Set(unsigned int isEnabled);
 	static void StencilFunc_Pop();
 	static void StencilFunc_Set(unsigned int testFunc, unsigned int ref, unsigned int refMask);
 	static void StencilOp_Pop();
 	static void StencilOp_Set(unsigned int stencilFail, unsigned int stencilPassZFail, unsigned int zPass);
 	static void StencilWriteMask_Pop();
-	static void DepthFunc_Set(unsigned int val);
-	static void FillMode_Set(unsigned int mode);
-	static void StencilWriteMask_Set(unsigned int writeMask);
-	static void EnableClipPlane(unsigned int planeID, const TVector4& plane); static void DisableClipPlane(unsigned int planeID); static void SetInvertCulling(bool invert);
-	static void BlendEnable_Push(); static void BlendEnable_Pop();
-	static void BlendEnable_Set(unsigned int isEnabled);
-	static void AlphaTestEnable_Push(); static void AlphaTestEnable_Pop();
-	static void AlphaTestEnable_Set(unsigned int isEnabled);
-	static void StencilTestEnable_Pop();
-	static void StencilTestEnable_Set(unsigned int isEnabled); static void PointSpriteEnable_Set(const unsigned int isEnabled);
-	static void ShutDown(); static unsigned int GetNewQueryIndex();
-	static TRndMode GetRenderMode() { return m_currentRenderMode; } static void SetRenderMode(TRndMode mode) { m_currentRenderMode = mode; } static TRndTexture* GetRenderTarget(unsigned int rtIdx);
+	static void StencilWriteMask_Set(unsigned int writeMask); static void PointSpriteEnable_Set(const unsigned int isEnabled);
+	static bool Init();
+	static void Reset(); static void SetInvertCulling(bool invert);
+	static void ShutDown();
+	static void RenderStates_SetToDefault();
+	static void RenderStates_PushAll();
+	static void RenderStates_PopAll();
+	static void SetVertexShaderConstant(unsigned int registerID, const float* pConstantData, int offset, int count, int elementSize); static void SetVertexShaderMatrix4x4(const unsigned int registerID, const float* pConstantData, const int offset, const int count) { SetVertexShaderConstant(registerID, pConstantData, offset, count, 4); } static void SetVertexShaderMatrix4x3(const unsigned int registerID, const float* pConstantData, const int offset, const int count) { SetVertexShaderConstant(registerID, pConstantData, offset, count, 3); }
+	static void SetPixelShaderConstant(unsigned int registerID, const float* pConstantData, int offset, int count, int elementSize); static void SetPixelShaderMatrix4x3(const unsigned int registerID, const float* pConstantData, const int offset, const int count) { SetPixelShaderConstant(registerID, pConstantData, offset, count, 3); }
+	static void SetPixelShaderVPOSToUVScaleConstant(unsigned int registerID, unsigned int bufferHeight,
+		unsigned int windowWidth, unsigned int windowHeight); static void SetDepthTexture(unsigned int samplerStage, TRndTexture* pTexture, bool bPS3UseRawTexture);
+	static void SetTexture(unsigned int stage, TRndTexture* pTexture);
+	static void DisableTexture(unsigned int stage);
+	static void SetSamplerState(unsigned int stage, TRndSamplerState state, int value); static void SetVertexTexture(unsigned int stage, TRndTexture* pTexture); static void DisableVertexTexture(unsigned int stage); static void SetVertexSamplerState(unsigned int stage, TRndSamplerState state, int value);
+	static void ClearFrameBuffer(unsigned int clearFlags, TColor color, float depth, unsigned int stencil);
 	static void SetVertexShader(TRndVShader* pShader);
 	static void SetPixelShader(TRndPShader* pShader);
+	static void SetVertexDeclaration(IDirect3DVertexDeclaration9* pVtxDecl);
 	static void SetStreamSource(const unsigned char streamNum, TRndVertexBufferResource* pVB, unsigned int offset, unsigned short stride);
 	static void SetStreamSourceFreq(const unsigned char streamNum, unsigned int freq);
 	static void SetIndices(TRndIndexBufferResource* pIB);
-	static void SetVertexDeclaration(IDirect3DVertexDeclaration9* pVtxDecl);
 	static void DrawPrimitive(unsigned int primType, unsigned int startVertex, unsigned int primCount);
-	static void DrawIndexedPrimitive(unsigned int primType, int baseVertexIndex, unsigned int minVertexIndex, unsigned int numVertices, unsigned int startIndex, unsigned int primCount);
-	static void DisableTexture(unsigned int stage); static void DisableVertexTexture(unsigned int stage);
-	static void SetTexture(unsigned int stage, TRndTexture* pTexture); static void SetVertexTexture(unsigned int stage, TRndTexture* pTexture); static void SetDepthTexture(unsigned int samplerStage, TRndTexture* pTexture, bool bPS3UseRawTexture); static TRndTexture* GetTexture(unsigned int samplerStage);
-	static void SetSamplerState(unsigned int stage, TRndSamplerState state, int value); static void SetVertexSamplerState(unsigned int stage, TRndSamplerState state, int value);
-	static void DepthTest_Push();
-	static void DepthTest_Set(unsigned int enable, unsigned int compare);
-	static void DepthTest_Pop();
-	static void RenderStates_PopAll();
+	static void DrawIndexedPrimitive(unsigned int primType, int baseVertexIndex, unsigned int minVertexIndex, unsigned int numVertices, unsigned int startIndex, unsigned int primCount); static TRndTexture* GetTexture(unsigned int samplerStage); static TRndTexture* GetRenderTarget(unsigned int rtIdx);
 	static bool GetFrameBufferDimension(unsigned int& width, unsigned int& height);
-	static void SetPixelShaderConstant(unsigned int registerID, const float* pConstantData, int offset, int count, int elementSize); static void SetPixelShaderMatrix4x3(const unsigned int registerID, const float* pConstantData, const int offset, const int count) { SetPixelShaderConstant(registerID, pConstantData, offset, count, 3); }
-	static void SetVertexShaderConstant(unsigned int registerID, const float* pConstantData, int offset, int count, int elementSize); static void SetVertexShaderMatrix4x4(const unsigned int registerID, const float* pConstantData, const int offset, const int count) { SetVertexShaderConstant(registerID, pConstantData, offset, count, 4); } static void SetVertexShaderMatrix4x3(const unsigned int registerID, const float* pConstantData, const int offset, const int count) { SetVertexShaderConstant(registerID, pConstantData, offset, count, 3); }
-	static void SetPixelShaderVPOSToUVScaleConstant(unsigned int registerID, unsigned int bufferHeight,
-		unsigned int windowWidth, unsigned int windowHeight);
+	static void EnableClipPlane(unsigned int planeID, const TVector4& plane); static void DisableClipPlane(unsigned int planeID); static unsigned int GetNewQueryIndex(); private: static void EnqueueGammaRampChange(const struct TRndGammaRamp& ramp); public:
+	static void ApplyQueuedGammaChangeIfAny(); static void SetRenderMode(TRndMode mode) { m_currentRenderMode = mode; }
+	static TRndMode GetRenderMode() { return m_currentRenderMode; }
 };
 
 enum eRndCubeFaceID

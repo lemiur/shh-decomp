@@ -83,9 +83,9 @@ public:
 	unsigned long m_userData; /* +0x008 */
 	hkEnum<hkpShapeType, unsigned int> m_type; /* +0x00c */
 	hkpShapeType getType() const { return static_cast<hkpShapeType>(m_type); }
-	void setUserData(unsigned long data) { m_userData = data; }
 	void getAabb(const class hkTransform& localToWorld, float tolerance, class hkAabb& out) const { getAabbImpl(localToWorld, tolerance, out); }
 	virtual float getMaximumProjection(const hkVector4&) const;
+	void setUserData(unsigned long data) { m_userData = data; }
 	virtual void castRayWithCollector(const struct hkpShapeRayCastInput&, const class hkpCdBody&, class hkpRayHitCollector&) const = 0;
 	virtual const class hkpShapeContainer* getContainer() const { return 0; } // FUNCTION: SHH 0x10fa03a0 ?getContainer@hkpShape@@UBEPBVhkpShapeContainer@@XZ
 	virtual int calcSizeForSpu(const CalcSizeForSpuInput&, int) const { return -1; } // FUNCTION: SHH 0x10fa03b0 ?calcSizeForSpu@hkpShape@@UBEHABUCalcSizeForSpuInput@1@H@Z
@@ -361,8 +361,8 @@ class hkpAllCdBodyPairCollector : public hkpCdBodyPairCollector
 public:
 	static void operator delete(void* p) { if (p) { hkThreadMemory& mem = hkThreadMemory::getInstance(); mem.deallocateChunkConstSize(p, sizeof(hkpAllCdBodyPairCollector), (HK_MEMORY_CLASS)0x1e); } }
 	hkpAllCdBodyPairCollector() { reset(); }
-	virtual ~hkpAllCdBodyPairCollector() {}
 	void reset() { m_hits.setSizeUnchecked(0); hkpCdBodyPairCollector::reset(); }
+	virtual ~hkpAllCdBodyPairCollector() {}
 	const hkArray<hkpRootCdBodyPair>& getHits() const { return m_hits; }
 protected:
 	virtual void addCdBodyPair(const hkpCdBody&, const hkpCdBody&);

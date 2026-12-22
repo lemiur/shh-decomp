@@ -329,12 +329,12 @@ public:
 	virtual void setEnabled(int id, hkBool enabled);
 	virtual hkBool isEnabled(int id);
 	virtual void enableAll();
+	protected: void showMessage(const char* what, int id, const char* desc, const char* file, int line, hkBool stackTrace); public:
 	virtual int message(Message msg, int id, const char* description, const char* file, int line);
 	virtual void sectionBegin(int id, const char* sectionName);
-	virtual void sectionEnd();
 
 protected:
-	void showMessage(const char* what, int id, const char* desc, const char* file, int line, hkBool stackTrace);
+	public: virtual void sectionEnd(); protected:
 
 public:
 	hkPointerMap<int, int> m_disabledAssertIds;
@@ -414,9 +414,9 @@ inline float& hkVector4::operator()(int i) { HK_ASSERT(0x3d62369d, i >= 0 && i <
 inline const float& hkVector4::operator()(int i) const { HK_ASSERT(0x269e424a, i >= 0 && i < 4); return (&x)[i]; }
 class hkMatrix3
 {
-public:
-	void getCols(hkVector4& r0, hkVector4& r1, hkVector4& r2) const; void setZero() { hkVector4 zero; zero.setZero4(); getColumn(0) = zero; getColumn(1) = zero; getColumn(2) = zero; } void setIdentity(); void operator=(const hkMatrix3& other); void setCols(const hkVector4& c0, const hkVector4& c1, const hkVector4& c2); hkVector4& getColumn(int i) { return (&m_col0)[i]; } float& operator()(int row, int col) { return getColumn(col)(row); }
-	const hkVector4& getColumn(int i) const { return (&m_col0)[i]; }
+public: hkVector4& getColumn(int i) { return (&m_col0)[i]; }
+	const hkVector4& getColumn(int i) const { return (&m_col0)[i]; } float& operator()(int row, int col) { return getColumn(col)(row); } void setCols(const hkVector4& c0, const hkVector4& c1, const hkVector4& c2);
+	void getCols(hkVector4& r0, hkVector4& r1, hkVector4& r2) const; void setZero() { hkVector4 zero; zero.setZero4(); getColumn(0) = zero; getColumn(1) = zero; getColumn(2) = zero; } void setIdentity(); void operator=(const hkMatrix3& other);
 protected:
 	hkVector4 m_col0;
 	hkVector4 m_col1;

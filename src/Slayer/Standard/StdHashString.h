@@ -81,13 +81,6 @@ template<class T, int N>
 struct THashString
 {
 	typedef THashNode<T> TNode;
-	void AccumulateData(TArray<T>& dData) const;
-	int m_iSize;
-	TNode* m_rglpNodes[N];
-	bool m_copyStrings;
-	bool m_bDeleteAllocator;
-	bool m_hashPointersOnly;
-	THashAllocator<T>* m_pAllocator;
 
 	THashString(bool copyStrings = true, THashAllocator<T>* pAllocator = 0)
 	{
@@ -98,6 +91,12 @@ struct THashString
 		m_bDeleteAllocator = false;
 		m_hashPointersOnly = false;
 	}
+	int m_iSize;
+	TNode* m_rglpNodes[N];
+	bool m_copyStrings;
+	bool m_bDeleteAllocator;
+	bool m_hashPointersOnly;
+	THashAllocator<T>* m_pAllocator;
 
 	THashString(bool copyStrings, int preallocate);
 	virtual ~THashString()
@@ -110,6 +109,9 @@ struct THashString
 				delete m_pAllocator;
 		}
 	}
+	void OnMapUnload();
+	void AccumulateNames(TArray<const char*>& dName) const;
+	void AccumulateData(TArray<T>& dData) const; void AccumulateDataPointers(TArray<T*>& dData) const;
 
 	unsigned int HashKey(const char* lpszKey) const;
 	bool Compare(const char* val1, const char* val2) const
@@ -118,17 +120,15 @@ struct THashString
 			return val1 == val2;
 		return !StrICmp(val1, val2);
 	}
-	bool Find(T& outData, const char* lpszKey) const;
 	T Find(const char* lpszKey) const;
 	bool Find(T*& outData, const char* lpszKey) const;
+	bool Find(T& outData, const char* lpszKey) const;
 	bool Remove(const char* key);
-	void ClearAndDelete(); template<class F> void ClearAndDelete(const F& f);
-	void AccumulateNames(TArray<const char*>& dName) const; void AccumulateDataPointers(TArray<T*>& dData) const;
+	void Insert(const char* lpszKey, T lpData); void Replace(const char* lpszKey, T lpData);
 	int TableSize() const { return m_iSize; }
 	const TNode* operator[](int iIndex) const;
-	void Insert(const char* lpszKey, T lpData); void Replace(const char* lpszKey, T lpData);
 	void Clear();
-	void OnMapUnload();
+	void ClearAndDelete(); template<class F> void ClearAndDelete(const F& f);
 };
 template<class T>
 inline THashAllocator<T>::THashAllocator(int preallocCount)

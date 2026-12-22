@@ -11,21 +11,23 @@ struct TString {
 	friend TArchive& operator<<(TArchive& archive, TString& string); // it serializes pData in place
 	struct static_initialization_helper; // used before its definition
 protected:
-	TString(TString::static_initialization_helper); // stdstring.cpp:310
+	public: TString(); // stdstring.cpp:298
+ protected:
 public:
-	explicit TString(char* fmt, ...); // stdstring.cpp:467
-	TString(int len, const char* cs); // stdstring.cpp:420
-	TString(int len, const unsigned short* cs); // stdstring.cpp:383
-	explicit TString(const unsigned short* cs); // stdstring.cpp:354; explicit, so THashString<TString,N>::Find can return 0
-	TString(const char* cs); // stdstring.cpp:345
 	TString(const TString& ws); // stdstring.cpp:444
-	TString(); // stdstring.cpp:298
+	TString(const char* cs); // stdstring.cpp:345
+	explicit TString(const unsigned short* cs); // stdstring.cpp:354; explicit, so THashString<TString,N>::Find can return 0
+	TString(int len, const unsigned short* cs); // stdstring.cpp:383
+	TString(int len, const char* cs); // stdstring.cpp:420
+	explicit TString(char* fmt, ...); // stdstring.cpp:467
+	protected: TString(TString::static_initialization_helper); // stdstring.cpp:310
+ public:
 	~TString(); // stdstring.cpp:449
 	TString& SetLength(int _len); // stdstring.cpp:853
 	TString& SetSimple(const char* cs); // stdstring.cpp:372
 	TString& Set(const char* fmt, ...); // stdstring.cpp:508
-	TString& Append(char ch); // stdstring.cpp:901
 	TString& Append(const TString& string); // stdstring.cpp:880
+	TString& Append(char ch); // stdstring.cpp:901
 	TString& SetToChar(char ch, int count); // stdstring.cpp:924
 	void Empty(); // stdstring.cpp:945
 	TString Left(int count) const; // stdstring.cpp:957
@@ -33,19 +35,19 @@ public:
 	TString Right(int count) const; // stdstring.cpp:970
 	TString Caps() const; // stdstring.cpp:976
 	const char* operator*() const { return GetBufPtr(); }
+	TString& operator=(const TString& src); // stdstring.cpp:983
 	TString& operator=(const char* pSrc); // stdstring.cpp:990
-	TString& operator=(const TString& src); // stdstring.cpp:983
 	TString operator+(const TString& str) const; // stdstring.cpp:996
-	TString& operator+=(char ch); // stdstring.cpp:1009
 	TString& operator+=(const TString& str); // stdstring.cpp:1003
+	TString& operator+=(char ch); // stdstring.cpp:1009
 	bool operator>(const TString& str) const; // stdstring.cpp:1015
 	bool operator<(const TString& str) const; // stdstring.cpp:1020
 	bool operator>=(const TString& str) const; // stdstring.cpp:1025
-	bool operator<=(const TString& str) const; // stdstring.cpp:1030
-	bool operator==(const TString&) const;
+	bool operator<=(const TString& str) const; // stdstring.cpp:1030
 	bool operator==(const char* pSrc) const; // stdstring.cpp:1035
-	bool operator!=(const TString&) const;
+	bool operator==(const TString&) const;
 	bool operator!=(const char* pSrc) const; // stdstring.cpp:1040
+	bool operator!=(const TString&) const;
 	void ToUpper(); // stdstring.cpp:1045
 	void ToLower(); // stdstring.cpp:1076
 	unsigned short* UnicodeString(unsigned short* result, int maxResultSize) const; // stdstring.cpp:31
@@ -68,8 +70,8 @@ public:
 	void ReplaceCharacter(char from, char to); // stdstring.cpp:757
 	void ReplaceSingleCharacter(int idx, char newChar); // stdstring.cpp:806
 	int GenerateHashIndex(); // stdstring.cpp:829
-	static unsigned int GetBetterHash(const char* str); // stdstring.cpp:844
 	unsigned int GetBetterHash() const; // stdstring.cpp:842
+	static unsigned int GetBetterHash(const char* str); // stdstring.cpp:844
 	void Path_StripExt(); // stdstring.cpp:1244
 	void Path_StripPath(); // stdstring.cpp:1257
 	void Path_StripName(); // stdstring.cpp:1274

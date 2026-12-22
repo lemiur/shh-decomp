@@ -8,29 +8,29 @@ __declspec(align(16)) struct TPlane
 	TVectorP n;
 	float d;
 
-	TPlane() {} TPlane(const TVector& pA, const TVector& pB, const TVector& pC) { Compute(pA, pB, pC, 0.0f); }
-	TPlane(const TPlane& pSrc) { n = pSrc.n; d = pSrc.d; } // FUNCTION: SHH 0x10c8d230
-	TPlane(const TVector& pNormal, const TVector& pPoint) { n = pNormal; d = pNormal ^ pPoint; } const TVector* Get_Vector3() const { return reinterpret_cast<const TVector*>(this); } TVector* Get_Vector3() { return reinterpret_cast<TVector*>(this); }
+	TPlane() {}
+	TPlane(const TPlane& pSrc) { n = pSrc.n; d = pSrc.d; } // FUNCTION: SHH 0x10c8d230
 	TPlane(const TVector& pN, float pD) { Set(pN, pD); } // FUNCTION: SHH 0x10c91950
-	void Set(const TVector& pNormal, const TVector& pPoint);
+	TPlane(const TVector& pNormal, const TVector& pPoint) { n = pNormal; d = pNormal ^ pPoint; } TPlane(const TVector& pA, const TVector& pB, const TVector& pC) { Compute(pA, pB, pC, 0.0f); } TVector* Get_Vector3() { return reinterpret_cast<TVector*>(this); } const TVector* Get_Vector3() const { return reinterpret_cast<const TVector*>(this); }
 	void Set(const TVector& pN, float pD);
-	void Compute(const TVector& pA, const TVector& pB, const TVector& pC, float fOffset);
-	void Invert() { n *= -1.0f; d *= -1.0; } // stdmathplane.h:54
-	float DistanceToPlane(const TVector& Point) const { return Dot(n, Point) - d; } // stdmathplane.h:56
-	float operator*(const TVector& pVec) const;
-	bool IsPointInside(const TVector& v, float fEpsilon) const;
-	void ProjectPoint(TVector& vPoint) const;
-	void PointOnPlane(TVector& pResult, const TVector& pPoint) const;
-	bool IntersectLineSegment(TVector* pIntersect, const TVector& pA, const TVector& pB);
-	void ProjectVector(TVector& Projected, const TVector& Vector) const // FUNCTION: SHH 0x103d8920
-	{
-		Projected = Vector - TVector(n * (Vector ^ TVector(n)));
-	}
-	void IntersectLine(TVector& pResult, const TVector& pDir, const TVector& pOrigin);
+	void Set(const TVector& pNormal, const TVector& pPoint);
 	TPlane operator-() const // FUNCTION: SHH 0x110e2c70
 	{
 		return TPlane(TVector(TVectorP(-n.x, -n.y, -n.z)), -d);
 	}
+	float operator*(const TVector& pVec) const;
+	void Invert() { n *= -1.0f; d *= -1.0; } // stdmathplane.h:54
+	float DistanceToPlane(const TVector& Point) const { return Dot(n, Point) - d; } // stdmathplane.h:56
+	void PointOnPlane(TVector& pResult, const TVector& pPoint) const;
+	void ProjectVector(TVector& Projected, const TVector& Vector) const // FUNCTION: SHH 0x103d8920
+	{
+		Projected = Vector - TVector(n * (Vector ^ TVector(n)));
+	}
+	bool IsPointInside(const TVector& v, float fEpsilon) const;
+	void ProjectPoint(TVector& vPoint) const;
+	void Compute(const TVector& pA, const TVector& pB, const TVector& pC, float fOffset);
+	bool IntersectLineSegment(TVector* pIntersect, const TVector& pA, const TVector& pB);
+	void IntersectLine(TVector& pResult, const TVector& pDir, const TVector& pOrigin);
 };
 
 inline void TPlane::Set(const TVector& pNormal, const TVector& pPoint)
