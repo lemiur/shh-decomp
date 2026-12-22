@@ -3307,7 +3307,7 @@ template void TPropertySerializeTemplate<TProperty_ResourceString, TString, TPro
 // FUNCTION: SHH 0x100eac10 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_ColorModel@@UTColorModel@@U?$TPropertyTemplateBase@UTProperty_ColorModel@@UTColorModel@@UTProperty@@U2@@@@@MAEXAAUTArchive@@AAU?$TArray@UTColorModel@@@@@Z
 template void TPropertySerializeTemplate<TProperty_ColorModel, TColorModel, TPropertyTemplateBase<TProperty_ColorModel, TColorModel, TProperty, TColorModel> >::SerializeList(TArchive&, TArray<TColorModel>&);
 
-TProperty_FilterGroupInterface::TProperty_FilterGroupInterface(const char* _file, int _line)
+inline TProperty_FilterGroupInterface::TProperty_FilterGroupInterface(const char* _file, int _line)
 	: TProperty_Group(_file, _line)
 {
 }

@@ -668,7 +668,7 @@ inline const char* StdAudioPatchFloat::XML_GetInstName() const { return "StdAudi
 inline const char* StdAudioPatchInt16::XML_GetInstName() const { return "StdAudioPatchInt16"; }
 inline const char* StdAudioPatchByte::XML_GetInstName() const { return "StdAudioPatchByte"; }
 
-StdAudioOscillator::StdAudioOscillator()
+inline StdAudioOscillator::StdAudioOscillator()
 {
 	m_kFrequency = 0;
 	m_fCurrent = 0;

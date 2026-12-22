@@ -797,7 +797,7 @@ template void opt::detail::MoveOpt<TNMFaceSector *,TNMFaceSector *>(TNMFaceSecto
 template void opt::detail::MoveOpt<TNMFace *,TNMFace *>(TNMFace* first, TNMFace* last, TNMFace* where, opt::detail::IsPODTag<0>);
 template TNMEdgeAtr* placement_new<TNMEdgeAtr,TNMEdgeAtr>(void* where, const TNMEdgeAtr& a1);
 
-TNMFaceAtr::TNMFaceAtr(TSurfaceOptions& surfaceopt)
+inline TNMFaceAtr::TNMFaceAtr(TSurfaceOptions& surfaceopt)
 {
 	for (int i = 0; i < surfaceopt.m_NavFaceFlags.Length(); ++i)
 	{
@@ -823,7 +823,7 @@ inline TNMEdgeAtr::TNMEdgeAtr(TEdgeOptions& edgeopt)
 
 
 
-TNMFace::TNMFace()
+inline TNMFace::TNMFace()
 	: m_nFaceAtrIdx(TNMEdge::INVALID_INDEX), m_center(FLT_MIN, FLT_MIN, FLT_MIN),
 	  m_faceFlags(0), m_fBlockerStatusChangeTime(0.0f)
 {
