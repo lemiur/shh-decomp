@@ -4903,7 +4903,7 @@ bool ICharacter::TriggerToSequence(IInstance* pCaller, const char* pSequenceName
 	return true;
 }
 
-bool TGCharConditionChecker::Check(const TAttackInfo* pAttack, const TReactionRule* pReaction, unsigned int hitLoc) const // FUNCTION: SHH 0x1053b290
+inline bool TGCharConditionChecker::Check(const TAttackInfo* pAttack, const TReactionRule* pReaction, unsigned int hitLoc) const // FUNCTION: SHH 0x1053b290
 {	return pChar->m_script->IsMoveConditionMet(pReaction->flagConditions, pReaction->GetDamage(pAttack), hitLoc, pAttack->stunDamage); }
 float ICharacter::GetScriptEditorTick() const // FUNCTION: SHH 0x10526570
 {	return TInGameSequenceEditor::Instance()->GetTickTime(); }

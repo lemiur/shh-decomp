@@ -268,7 +268,7 @@ void TItemModifiedShort::Process(void* pAddress, const char* source)
 
 
 
-void TItemString::Process(void* pAddress, const char* source) // FUNCTION: SHH 0x106fc160
+inline void TItemString::Process(void* pAddress, const char* source) // FUNCTION: SHH 0x106fc160
 {
 	if (*source == 0 && mustContainData)
 	{

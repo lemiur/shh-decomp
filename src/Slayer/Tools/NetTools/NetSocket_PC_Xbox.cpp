@@ -45,7 +45,7 @@ void net_tools::Shutdown() // FUNCTION: SHH 0x111b8850
 
 
 
-int net_tools::TSocket_Implement::GetOSHandle() const // FUNCTION: SHH 0x111bacd0
+inline int net_tools::TSocket_Implement::GetOSHandle() const // FUNCTION: SHH 0x111bacd0
 { return m_socket; }
 
 

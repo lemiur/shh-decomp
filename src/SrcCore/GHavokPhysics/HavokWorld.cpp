@@ -67,27 +67,27 @@ inline physics::TCollisionFilter::TCollisionFilter() // FUNCTION: SHH 0x10fa4da0
 	int i = 1;
 }
 
-hkBool physics::TCollisionFilter::isCollisionEnabled(const hkpCollidable& a, const hkpCollidable& b) const // FUNCTION: SHH 0x10fa4e40
+inline hkBool physics::TCollisionFilter::isCollisionEnabled(const hkpCollidable& a, const hkpCollidable& b) const // FUNCTION: SHH 0x10fa4e40
 {
 	return hkpGroupFilter::isCollisionEnabled(a, b);
 }
 
-hkBool physics::TCollisionFilter::isCollisionEnabled(const hkpCollisionInput& input, const hkpCdBody& a, const hkpCdBody& b, const hkpShapeContainer& bContainer, unsigned int bKey) const // FUNCTION: SHH 0x10fa4e70
+inline hkBool physics::TCollisionFilter::isCollisionEnabled(const hkpCollisionInput& input, const hkpCdBody& a, const hkpCdBody& b, const hkpShapeContainer& bContainer, unsigned int bKey) const // FUNCTION: SHH 0x10fa4e70
 {
 	return hkpGroupFilter::isCollisionEnabled(input, a, b, bContainer, bKey);
 }
 
-hkBool physics::TCollisionFilter::isCollisionEnabled(const hkpShapeRayCastInput& aInput, const hkpShape& bShape, const hkpShapeContainer& bContainer, unsigned int bKey) const // FUNCTION: SHH 0x10fa4eb0
+inline hkBool physics::TCollisionFilter::isCollisionEnabled(const hkpShapeRayCastInput& aInput, const hkpShape& bShape, const hkpShapeContainer& bContainer, unsigned int bKey) const // FUNCTION: SHH 0x10fa4eb0
 {
 	return hkpGroupFilter::isCollisionEnabled(aInput, bShape, bContainer, bKey);
 }
 
-hkBool physics::TCollisionFilter::isCollisionEnabled(const hkpWorldRayCastInput& a, const hkpCollidable& collidableB) const // FUNCTION: SHH 0x10fa4ef0
+inline hkBool physics::TCollisionFilter::isCollisionEnabled(const hkpWorldRayCastInput& a, const hkpCollidable& collidableB) const // FUNCTION: SHH 0x10fa4ef0
 {
 	return hkpGroupFilter::isCollisionEnabled(a, collidableB);
 }
 
-void physics::TBroadPhaseBorder::maxPositionExceededCallback(hkpEntity* body) // FUNCTION: SHH 0x10fa3db0
+inline void physics::TBroadPhaseBorder::maxPositionExceededCallback(hkpEntity* body) // FUNCTION: SHH 0x10fa3db0
 {
 	TCollisionRep* rep = reinterpret_cast<TCollisionRep*>(body->getUserData());
 	if (rep)
@@ -106,7 +106,7 @@ void physics::TBroadPhaseBorder::maxPositionExceededCallback(hkpEntity* body) //
 	hkpBroadPhaseBorder::maxPositionExceededCallback(body);
 }
 
-physics::TSectorShape::TSectorShape(const TMeshProps& props) // FUNCTION: SHH 0x10fa3ea0
+inline physics::TSectorShape::TSectorShape(const TMeshProps& props) // FUNCTION: SHH 0x10fa3ea0
 	: m_moppShape(0), m_sector(0)
 {
 	m_sector = reinterpret_cast<const TResource<const TSectorCollisionData>&>(import::ImportSceneSector(props.GetMeshPath())); // TResource has no conversion to its const instantiation: the X360 _d build calls none here

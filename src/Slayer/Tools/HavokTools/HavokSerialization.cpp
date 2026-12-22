@@ -870,12 +870,12 @@ inline TSectorCollisionData::TSectorCollisionData() // FUNCTION: SHH 0x108b38b0
 	m_pMeshShape = 0;
 }
 
-hkResult TFileStreamReader::seek(int offset, SeekWhence whence) // FUNCTION: SHH 0x108b3cc0
+inline hkResult TFileStreamReader::seek(int offset, SeekWhence whence) // FUNCTION: SHH 0x108b3cc0
 {
 	return HK_FAILURE;
 }
 
-hkBool TFileStreamReader::seekTellSupported() const // FUNCTION: SHH 0x108b3ce0
+inline hkBool TFileStreamReader::seekTellSupported() const // FUNCTION: SHH 0x108b3ce0
 {
 	return false;
 }
@@ -941,7 +941,7 @@ int TFileStreamWriter::tell() const // FUNCTION: SHH 0x108b28e0
 	return ftell(m_file);
 }
 
-hkBool TFileStreamWriter::seekTellSupported() const // FUNCTION: SHH 0x108b3bc0
+inline hkBool TFileStreamWriter::seekTellSupported() const // FUNCTION: SHH 0x108b3bc0
 {
 	return true;
 }

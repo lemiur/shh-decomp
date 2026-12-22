@@ -561,7 +561,7 @@ inline TInstRenderDataCollisionBoundHandler::TInstRenderDataCollisionBoundHandle
 	}
 }
 
-bool TInstRenderDataCollisionBoundHandler::OnHandleUpdate(TInstHandleData* pInstHandleData) // FUNCTION: SHH 0x102217f0
+inline bool TInstRenderDataCollisionBoundHandler::OnHandleUpdate(TInstHandleData* pInstHandleData) // FUNCTION: SHH 0x102217f0
 {
 	switch (m_pCollisionBound->m_type)
 	{

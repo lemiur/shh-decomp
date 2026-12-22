@@ -648,7 +648,7 @@ template TScriptState_lurker_navigation<char_script_Lurker>::TScriptState_lurker
 // FUNCTION: SHH 0x109b0790 ??_E?$TScriptState_nightmare_death@Uchar_script_Lurker@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x109b07d0 ??_E?$TScriptStateImpl@Uchar_script_Lurker@@@scripting@@UAEPAXI@Z
 template scripting::TScriptStateImpl<char_script_Lurker>::TScriptStateImpl(char_script_Lurker*, const char*, unsigned int, int);
-void char_script_Lurker::InitLocals() // FUNCTION: SHH 0x109b0b40
+inline void char_script_Lurker::InitLocals() // FUNCTION: SHH 0x109b0b40
 {
 	parent::InitLocals();
 	sfxWaterSplash = 0;

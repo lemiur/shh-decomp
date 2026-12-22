@@ -122,7 +122,7 @@ inline void TParticlePageManager::FreePage(TParticlePage* pPage) // FUNCTION: SH
 
 
 
-TParticle* TParticlePageManager::AddParticle(TParticlePage** ppPage) // FUNCTION: SHH 0x11009780
+inline TParticle* TParticlePageManager::AddParticle(TParticlePage** ppPage) // FUNCTION: SHH 0x11009780
 {
 	TParticlePage* pPage = *ppPage;
 	TParticle* pParticle = 0;
@@ -183,7 +183,7 @@ TParticle* TParticlePageManager::AddParticle(TParticlePage** ppPage) // FUNCTION
 
 
 
-void TParticlePageManager::DeleteParticle(TParticlePage* pPage, TParticle* pParticle) // FUNCTION: SHH 0x1100a700
+inline void TParticlePageManager::DeleteParticle(TParticlePage* pPage, TParticle* pParticle) // FUNCTION: SHH 0x1100a700
 {
 	ASSERTMSG(pPage && pParticle, "Eh?");
 
@@ -354,7 +354,7 @@ void TFXParticleInstance::FreeParticles() // FUNCTION: SHH 0x10ffead0
 
 }
 static inline void SplitTablePosition(float position, int count, int& index, float& portion) { float scaled = position * (count - 1); index = static_cast<int>(scaled); portion = scaled - index; } // Inferred helper: its name and home are unknown, the retail and X360 builds both expand it.
-TRGB TFXParticleInstance::CalcColor(float fColorPosition) // FUNCTION: SHH 0x110098a0
+inline TRGB TFXParticleInstance::CalcColor(float fColorPosition) // FUNCTION: SHH 0x110098a0
 {
 	TRGB cReturn;
 	int tColorIndex;
@@ -2481,7 +2481,7 @@ inline void TFXParticleInstance::CleanUpParticleGeom()
 
 
 
-TFXParticleEmitterObject TFXParticleTemplate::GetEmitter() // FUNCTION: SHH 0x1100a4d0
+inline TFXParticleEmitterObject TFXParticleTemplate::GetEmitter() // FUNCTION: SHH 0x1100a4d0
 {
 	return m_Emitter;
 }

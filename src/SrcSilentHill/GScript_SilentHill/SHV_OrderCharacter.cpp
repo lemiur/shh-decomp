@@ -527,7 +527,7 @@ void char_script_Order::ExecuteConditionalScripts(float elapsed) // FUNCTION: SH
 // FUNCTION: SHH 0x108fc420 ??_Echar_script_Order@@UAEPAXI@Z
 // FUNCTION: SHH 0x108fc190 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_Order@@@scripting@@UAEPAUTScriptCharacter@2@XZ
 
-void char_script_Order::InitLocals() // FUNCTION: SHH 0x108fc3f0
+inline void char_script_Order::InitLocals() // FUNCTION: SHH 0x108fc3f0
 {
 	parent::InitLocals();
 	sStun = sq_idx_Human_Stunned_Base;

@@ -2710,7 +2710,7 @@ TCinematic& TCinematic::operator=(const TCinematic& aCinematic) // FUNCTION: SHH
 
 
 
-TVector TMatrix4x4::operator*(const TVector& vec) const // FUNCTION: SHH 0x107ad900
+inline TVector TMatrix4x4::operator*(const TVector& vec) const // FUNCTION: SHH 0x107ad900
 {
 	return TVector(
 		rx.x * vec.x + ry.x * vec.y + rz.x * vec.z + rl.x,

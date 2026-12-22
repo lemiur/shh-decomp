@@ -143,7 +143,7 @@ TGlobalCollisionListener::~TGlobalCollisionListener() // FUNCTION: SHH 0x10f7880
 // FUNCTION: SHH 0x10f791c0 // Compiler-generated global listener deleting destructor.
 // FUNCTION: SHH 0x10f79200 // Compiler-generated ragdoll listener deleting destructor.
 
-void hkpCollisionListener::contactProcessCallback(hkpContactProcessEvent& event) // FUNCTION: SHH 0x10f79150
+inline void hkpCollisionListener::contactProcessCallback(hkpContactProcessEvent& event) // FUNCTION: SHH 0x10f79150
 {
 }
 

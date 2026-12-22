@@ -880,7 +880,7 @@ inline void TRndSortingAgent::AddConcatenatedGeometry(TRndMaterial* pMaterial, T
 }
 
 
-void TRndSortingAgent::ProcessConcatenatedGeometry(TRndMaterial* pMaterial, TRndRenderable* pRenderable, TRndGeometry* pGeometry, TRndSceneList* pRenderListTranslucent) // FUNCTION: SHH 0x1113f1a0
+inline void TRndSortingAgent::ProcessConcatenatedGeometry(TRndMaterial* pMaterial, TRndRenderable* pRenderable, TRndGeometry* pGeometry, TRndSceneList* pRenderListTranslucent) // FUNCTION: SHH 0x1113f1a0
 {
 	if ((m_executionHintFlags & 0x8000) && !pMaterial->PreProcessVisualHints(pRenderable))
 	{
@@ -923,7 +923,7 @@ void TRndSortingAgent::ProcessConcatenatedGeometry(TRndMaterial* pMaterial, TRnd
 
 
 
-void TRndSortingAgent::ProcessGeometry(TRndMaterial* pMaterial, TRndRenderable* pRenderable, TRndSortNodeBias depth, TRndSceneList* pRenderListOpaque, TRndSceneList* pRenderListTranslucent, unsigned int sortingHint) // FUNCTION: SHH 0x1113eb20
+inline void TRndSortingAgent::ProcessGeometry(TRndMaterial* pMaterial, TRndRenderable* pRenderable, TRndSortNodeBias depth, TRndSceneList* pRenderListOpaque, TRndSceneList* pRenderListTranslucent, unsigned int sortingHint) // FUNCTION: SHH 0x1113eb20
 {
 	if (!pMaterial->PreProcessVisualHints(pRenderable))
 		return;

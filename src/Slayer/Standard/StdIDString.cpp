@@ -68,7 +68,7 @@ namespace
 
 
 
-void* TIDStringsRegistry::_NodeAllocCallback(int nSize) // FUNCTION: SHH 0x10c95460
+inline void* TIDStringsRegistry::_NodeAllocCallback(int nSize) // FUNCTION: SHH 0x10c95460
 {
 	ASSERT(0);
 	return 0;
@@ -76,7 +76,7 @@ void* TIDStringsRegistry::_NodeAllocCallback(int nSize) // FUNCTION: SHH 0x10c95
 
 
 
-void TIDStringsRegistry::_NodeDeallocCallback(void* p, int nSize) // FUNCTION: SHH 0x10c954a0
+inline void TIDStringsRegistry::_NodeDeallocCallback(void* p, int nSize) // FUNCTION: SHH 0x10c954a0
 {
 	THashNode* pDestroyNode = static_cast<THashNode*>(p);
 	unsigned int nStringLen = StrLen(pDestroyNode->object.value);

@@ -1137,13 +1137,13 @@ bool TAssetTree::SlayEd_QueryTypeSubtree(unsigned int type, TAssetSubtree::TSubE
 
 
 
-TAssetTree::TAssetGroup::TAssetGroup() : m_pHash(0), m_stringTable(256, 64), m_pDirectoryHash(0) // FUNCTION: SHH 0x10bd4bc0
+inline TAssetTree::TAssetGroup::TAssetGroup() : m_pHash(0), m_stringTable(256, 64), m_pDirectoryHash(0) // FUNCTION: SHH 0x10bd4bc0
 {
 	m_typeDescription[0] = 0;
 	m_typeExtension[0] = 0;
 }
 
-TAssetTree::TAssetGroup::~TAssetGroup() // FUNCTION: SHH 0x10bd4c90
+inline TAssetTree::TAssetGroup::~TAssetGroup() // FUNCTION: SHH 0x10bd4c90
 {
 	m_pHash = 0;
 }

@@ -11,7 +11,7 @@
 #include "../GCore/GObjects/GOTypes.h"
 #include "StdTimer.h"
 namespace physics { TPhantomOverlapListener g_PhantomOverlapListener; } // GLOBAL: SHH 0x11df510c
-void physics::TPhantomOverlapListener::collidableAddedCallback(const hkpCollidableAddedEvent& event) // FUNCTION: SHH 0x10f947a0
+inline void physics::TPhantomOverlapListener::collidableAddedCallback(const hkpCollidableAddedEvent& event) // FUNCTION: SHH 0x10f947a0
 {
 	TPhantom* pPhantom = reinterpret_cast<TPhantom*>(event.m_phantom->getUserData());
 	TCollisionRep* pOtherRep = 0;
@@ -41,7 +41,7 @@ void physics::TPhantomOverlapListener::collidableAddedCallback(const hkpCollidab
 	hkDebugDisplay::getInstance().setGeometryColor(hkColor::rgbFromChars(0xff, 0, 0, 0xff), (hkUlong)event.m_collidable, 0);
 }
 
-void physics::TPhantomOverlapListener::collidableRemovedCallback(const hkpCollidableRemovedEvent& event) // FUNCTION: SHH 0x10f948d0
+inline void physics::TPhantomOverlapListener::collidableRemovedCallback(const hkpCollidableRemovedEvent& event) // FUNCTION: SHH 0x10f948d0
 {
 	if (!event.m_collidableWasAdded)
 		return;

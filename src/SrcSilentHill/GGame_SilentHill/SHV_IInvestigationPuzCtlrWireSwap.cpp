@@ -1521,7 +1521,7 @@ void TXMLWireSwapPuzzleControllerData::HighlightActiveConnector(float fElapsed, 
 	}
 }
 
-TXMLWireSwapPuzzleControllerData::TXMLWireSwapPuzzleControllerData() // FUNCTION: SHH 0x10e96650
+inline TXMLWireSwapPuzzleControllerData::TXMLWireSwapPuzzleControllerData() // FUNCTION: SHH 0x10e96650
 	: m_meshFadeTime(0.0f)
 	, m_highlightColor(1.0f, 1.0f, 1.0f, 1.0f)
 	, m_wireAttachSound("")

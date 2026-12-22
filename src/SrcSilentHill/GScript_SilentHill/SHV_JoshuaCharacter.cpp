@@ -171,7 +171,7 @@ void char_script_Joshua::UpdateVariables(float elapsed) // FUNCTION: SHH 0x1091f
 	c.Immunity(99, 0.0f, 0.0f, 0, false, 0x20000000);
 }
 
-void char_script_Joshua::InitLocals() // FUNCTION: SHH 0x10920da0
+inline void char_script_Joshua::InitLocals() // FUNCTION: SHH 0x10920da0
 {
 	parent::InitLocals();
 	sIdle = sq_idx_Josh_Idle;

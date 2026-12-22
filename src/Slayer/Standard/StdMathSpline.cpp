@@ -1381,7 +1381,7 @@ template T_Keyframe** TArray<T_Keyframe*>::Insert(T_Keyframe**, T_Keyframe* cons
 template void opt::MoveBackwards(T_Keyframe**, T_Keyframe**, T_Keyframe**);
 template void opt::detail::MoveBackwardsOpt(T_Keyframe**, T_Keyframe**, T_Keyframe**, opt::detail::IsPODTag<true>);
 
-TAxisAngle::TAxisAngle(const TQuat& q) // FUNCTION: SHH 0x1008a6e0
+inline TAxisAngle::TAxisAngle(const TQuat& q) // FUNCTION: SHH 0x1008a6e0
 {
 	TQuat qn;
 	qn.Set(q.x, q.y, q.z, q.w);

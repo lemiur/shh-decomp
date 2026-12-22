@@ -1045,11 +1045,11 @@ void TArchiveWriteFile::ChunkEnd(const char* padhId) // FUNCTION: SHH 0x100abd30
 }
 
 
-TArchiveMark::TArchiveMark() : m_mark(MARK), m_offset(0) // FUNCTION: SHH 0x100a9510
+inline TArchiveMark::TArchiveMark() : m_mark(MARK), m_offset(0) // FUNCTION: SHH 0x100a9510
 {
 }
 
-TArchiveMark::TArchiveMark(unsigned int offset) : m_mark(MARK), m_offset(offset) // FUNCTION: SHH 0x100a9530
+inline TArchiveMark::TArchiveMark(unsigned int offset) : m_mark(MARK), m_offset(offset) // FUNCTION: SHH 0x100a9530
 {
 }
 
@@ -1094,7 +1094,7 @@ bool TArchiveGetSize::SeekPosition(int offset) // FUNCTION: SHH 0x100a9630
 }
 
 
-TArchive::TArchive() // FUNCTION: SHH 0x100a8040
+inline TArchive::TArchive() // FUNCTION: SHH 0x100a8040
 {
 	version = -1;
 	m_bArchiveDefaults = false;
@@ -1102,12 +1102,12 @@ TArchive::TArchive() // FUNCTION: SHH 0x100a8040
 	errorMessage = 0;
 }
 
-TArchive::~TArchive() // FUNCTION: SHH 0x100a8070
+inline TArchive::~TArchive() // FUNCTION: SHH 0x100a8070
 {
 }
 
 
-bool TArchive::GetRequiresEndianSwap() const // FUNCTION: SHH 0x100a8080
+inline bool TArchive::GetRequiresEndianSwap() const // FUNCTION: SHH 0x100a8080
 {
 	return false;
 }
@@ -1127,7 +1127,7 @@ bool TArchive::GetRequiresEndianSwap() const // FUNCTION: SHH 0x100a8080
 
 
 
-bool TArchiveReadFile::GetRequiresEndianSwap() const // FUNCTION: SHH 0x100aafc0
+inline bool TArchiveReadFile::GetRequiresEndianSwap() const // FUNCTION: SHH 0x100aafc0
 {
 	return m_requiresEndianSwap;
 }
@@ -1147,12 +1147,12 @@ bool TArchiveReadFile::GetRequiresEndianSwap() const // FUNCTION: SHH 0x100aafc0
 
 
 
-bool TArchiveWriteFile::GetRequiresEndianSwap() const // FUNCTION: SHH 0x100ab170
+inline bool TArchiveWriteFile::GetRequiresEndianSwap() const // FUNCTION: SHH 0x100ab170
 {
 	return m_requiresEndianSwap;
 }
 
-void TArchiveWriteFile::BeginEIFFMode() // FUNCTION: SHH 0x100ab180
+inline void TArchiveWriteFile::BeginEIFFMode() // FUNCTION: SHH 0x100ab180
 {
 	BeginEIFFMode(Version_GetTech());
 }

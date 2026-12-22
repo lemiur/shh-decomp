@@ -187,7 +187,7 @@ void char_script_Curtis::DetermineWoundDamageType(bool& bHandled, EAICharClass& 
 void char_script_Curtis::HandleWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x108fd020
 { SCRIPT_CHARACTER_CONTEXT(char_script_Curtis); if (!bHandled) parent::HandleWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel); }
 
-void char_script_Curtis::InitLocals() // FUNCTION: SHH 0x108febd0
+inline void char_script_Curtis::InitLocals() // FUNCTION: SHH 0x108febd0
 {
 	parent::InitLocals();
 	iPrevTauntType = 0;

@@ -11,7 +11,7 @@
 TMatrix4 m4Identity;
 
 struct TInitializer { TInitializer(); };
-TInitializer::TInitializer() // FUNCTION: SHH 0x1007fca0
+inline TInitializer::TInitializer() // FUNCTION: SHH 0x1007fca0
 {
 
 	m4Identity.Identity();

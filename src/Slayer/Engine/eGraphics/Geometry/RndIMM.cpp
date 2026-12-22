@@ -1428,7 +1428,7 @@ void TRndImmGeometry::AddSquare(const TVector& p0, const TVector& p1, const TVec
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x11048d70 ??_GTRndImmGeometry@@UAEPAXI@Z
 
-TRndImm::TRndImmHelperData::TRndImmHelperData() // FUNCTION: SHH 0x11049510
+inline TRndImm::TRndImmHelperData::TRndImmHelperData() // FUNCTION: SHH 0x11049510
 	: m_pIMMTexture(0), m_IMMMaterialType(-1), m_pIMMGeom(0), m_IMMRenderPipe(0), m_pIMMStream(0),
 	  m_FinalBlendType(RND_FINALBLEND_INVALID), m_alphaTestType(RND_ALPHATEST_NONE), m_alphaTestThreshold(0.0f)
 {
@@ -1443,7 +1443,7 @@ TRndImm::TRndImmHelperData TRndImm::s_helperData[RND_IMM_NUM_BUFFER_SETS];
 // FUNCTION: SHH 0x11048fe0 ?Allocate@?$TResource@UTRndMaterial_IMM@@@@QAE_NW4RESOURCETYPE@@@Z
 // FUNCTION: SHH 0x110491c0 ?Free@?$TResource@UTRndMaterial_IMM@@@@QAE_N_N@Z
 
-TRndImmHandleCoordinator::TRndImmHandleCoordinator() // FUNCTION: SHH 0x11049460
+inline TRndImmHandleCoordinator::TRndImmHandleCoordinator() // FUNCTION: SHH 0x11049460
 {
 	m_pFreeHandle = 0;
 	m_ppDeadHandle = 0;

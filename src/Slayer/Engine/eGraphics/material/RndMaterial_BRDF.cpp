@@ -240,7 +240,7 @@ void TRndMaterial_BRDF::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x1
 
 
 
-void TRndMaterial::SetStaticShadowmap(unsigned int textureID, TRndTexture* pTexture) // FUNCTION: SHH 0x11080720
+inline void TRndMaterial::SetStaticShadowmap(unsigned int textureID, TRndTexture* pTexture) // FUNCTION: SHH 0x11080720
 {
 	if (TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_NULLSHADOWMAPS))
 		TRndDriver::DisableTexture(textureID);

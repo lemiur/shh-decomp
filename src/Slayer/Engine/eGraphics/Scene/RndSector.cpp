@@ -1573,7 +1573,7 @@ void TRndSector::ClearSceneManagementFlags() // FUNCTION: SHH 0x110fb230
 
 
 
-void TRndSector::PrepareRender() // FUNCTION: SHH 0x110fca80
+inline void TRndSector::PrepareRender() // FUNCTION: SHH 0x110fca80
 {
 }
 

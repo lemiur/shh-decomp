@@ -1432,7 +1432,7 @@ void TGameMapManager::LogLoad() // FUNCTION: SHH 0x101f2790 // Verify the PC ass
 
 
 // TGameDecalsXMLPreCacher::TSurface::XML_GetInstName
-const char* TGameDecalsXMLPreCacher::TSurface::XML_GetInstName() const // FUNCTION: SHH 0x10203990
+inline const char* TGameDecalsXMLPreCacher::TSurface::XML_GetInstName() const // FUNCTION: SHH 0x10203990
 {
 	return XML_GetName();
 }
@@ -1458,7 +1458,7 @@ inline TGameDecalsXMLPreCacher::TSurface* TGameDecalsXMLPreCacher::TSurfaceContr
 	return 0;
 }
 // TGameDecalsXMLPreCacher::TGenericDecalTemplate::XML_GetInstName
-const char* TGameDecalsXMLPreCacher::TGenericDecalTemplate::XML_GetInstName() const // FUNCTION: SHH 0x101f6a70
+inline const char* TGameDecalsXMLPreCacher::TGenericDecalTemplate::XML_GetInstName() const // FUNCTION: SHH 0x101f6a70
 {
 	return XML_GetName();
 }
@@ -1536,7 +1536,7 @@ inline void TProjectilePreCacher::TRoundInformation::XML_Serialize(TXMLPropertyF
 
 
 // TProjectilePreCacher::TWPTemplate::XML_GetInstName
-const char* TProjectilePreCacher::TWPTemplate::XML_GetInstName() const // FUNCTION: SHH 0x102016d0
+inline const char* TProjectilePreCacher::TWPTemplate::XML_GetInstName() const // FUNCTION: SHH 0x102016d0
 {
 	return XML_GetName();
 }
@@ -1575,11 +1575,11 @@ inline TProjectilePreCacher::~TProjectilePreCacher() // FUNCTION: SHH 0x101f5130
 
 
 // TSurfacePropsPreCacher::TBasePropertyGroupPreCache::XML_GetInstName
-const char* TSurfacePropsPreCacher::TBasePropertyGroupPreCache::XML_GetInstName() const // FUNCTION: SHH 0x101f7360
+inline const char* TSurfacePropsPreCacher::TBasePropertyGroupPreCache::XML_GetInstName() const // FUNCTION: SHH 0x101f7360
 {
 	return XML_GetName();
 }
-const char* TSurfacePropsPreCacher::TBasePropertyGroupPreCache::THavokFacePropertyPreCache::XML_GetInstName() const // FUNCTION: SHH 0x10200240
+inline const char* TSurfacePropsPreCacher::TBasePropertyGroupPreCache::THavokFacePropertyPreCache::XML_GetInstName() const // FUNCTION: SHH 0x10200240
 {
 	return XML_GetName();
 }

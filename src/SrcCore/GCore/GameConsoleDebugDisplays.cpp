@@ -734,7 +734,7 @@ static void DrawBar(int x, int y, int height, float vLow, float vHigh, const TRG
 
 
 
-int TProfRecord::Sort(const TProfRecord* p1, const TProfRecord* p2) // FUNCTION: SHH 0x10197610
+inline int TProfRecord::Sort(const TProfRecord* p1, const TProfRecord* p2) // FUNCTION: SHH 0x10197610
 {
 	if (p1->totalTime > p2->totalTime)
 		return -1;
@@ -850,7 +850,7 @@ inline TFXHandleRecord::TFXHandleRecord() : fxName(0), ownerName(0), active(0), 
 
 
 
-int TFXHandleRecord::SortTotal(const TFXHandleRecord* p1, const TFXHandleRecord* p2) // FUNCTION: SHH 0x101977c0
+inline int TFXHandleRecord::SortTotal(const TFXHandleRecord* p1, const TFXHandleRecord* p2) // FUNCTION: SHH 0x101977c0
 {
 	int total1 = p1->active + p1->inactive;
 	int total2 = p2->active + p2->inactive;
@@ -860,7 +860,7 @@ int TFXHandleRecord::SortTotal(const TFXHandleRecord* p1, const TFXHandleRecord*
 		return 0;
 	else return 1;
 }
-int TFXHandleRecord::SortInactive(const TFXHandleRecord* p1, const TFXHandleRecord* p2) // FUNCTION: SHH 0x10197820
+inline int TFXHandleRecord::SortInactive(const TFXHandleRecord* p1, const TFXHandleRecord* p2) // FUNCTION: SHH 0x10197820
 {
 	if (p1->inactive > p2->inactive)
 		return -1;
@@ -868,7 +868,7 @@ int TFXHandleRecord::SortInactive(const TFXHandleRecord* p1, const TFXHandleReco
 		return 0;
 	else return 1;
 }
-int TFXHandleRecord::SortActive(const TFXHandleRecord* p1, const TFXHandleRecord* p2) // FUNCTION: SHH 0x10197860
+inline int TFXHandleRecord::SortActive(const TFXHandleRecord* p1, const TFXHandleRecord* p2) // FUNCTION: SHH 0x10197860
 {
 	if (p1->active > p2->active)
 		return -1;
@@ -3140,7 +3140,7 @@ void TConsoleDebugDisplayTimer::AccumulateTimerValue(TTimer* pMgr, TArray<float>
 		AccumulateTimerValue(pChild, dTime);
 	}
 }
-void AdjustPeak(float time, float& peakTime, float& peakFallOff) // FUNCTION: SHH 0x10198020
+inline void AdjustPeak(float time, float& peakTime, float& peakFallOff) // FUNCTION: SHH 0x10198020
 {
 
 

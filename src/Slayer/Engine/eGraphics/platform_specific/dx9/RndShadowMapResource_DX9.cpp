@@ -238,7 +238,7 @@ void TRndShadowMap::CopyBuffer(TRndShadowMap* pBuffer, eRndSurfaceUsage destUsag
 		m_texture->CopyBuffer(pBuffer->m_texture, pSrcArea, pDestArea);
 }
 
-TRndSplat::TRndSplat(float val) // FUNCTION: SHH 0x11173020
+inline TRndSplat::TRndSplat(float val) // FUNCTION: SHH 0x11173020
 {
 	m_pad = 0.0f;
 	if (val == 0.0)

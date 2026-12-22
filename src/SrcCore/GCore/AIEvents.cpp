@@ -401,7 +401,7 @@ void TAIEventHandler::UpdateProperties() // FUNCTION: SHH 0x105f75b0
 	}
 }
 
-void TAIConditionProps::UpdateProps() // FUNCTION: SHH 0x105f9110
+inline void TAIConditionProps::UpdateProps() // FUNCTION: SHH 0x105f9110
 {
 	if (GetData())
 	{

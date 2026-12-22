@@ -198,7 +198,7 @@ void char_script_Human::Ranged_Reset() // FUNCTION: SHH 0x10aed7e0
 	c.lastAimX = 0.0f;
 }
 
-bool char_script_Human::Interact_IsActionTypeSet() // FUNCTION: SHH 0x10afa8d0
+inline bool char_script_Human::Interact_IsActionTypeSet() // FUNCTION: SHH 0x10afa8d0
 {
 	return bInteract_Pickup || bInteract_Investigation || bInteract_IMS || bInteract_Trigger || bInteract_DropTemporary;
 }

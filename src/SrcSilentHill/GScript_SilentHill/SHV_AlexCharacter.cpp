@@ -2228,7 +2228,7 @@ template void TScriptState_stalk<char_script_Alex>::ExecuteMoves(float);
 
 
 // X360 home scriptcharacter.h:515. char_script_BaseCharacter::InitLocals calls it out of line; the PC map gives its copy to this object.
-void scripting::TScriptCharacter::InitLocals() // FUNCTION: SHH 0x108d2410
+inline void scripting::TScriptCharacter::InitLocals() // FUNCTION: SHH 0x108d2410
 {
 	damageScale = 1.0f;
 	stalkTarget = 0;
@@ -2618,7 +2618,7 @@ inline void char_script_BaseCharacter::InitLocals() // FUNCTION: SHH 0x108d07d0
 }
 
 // X360 home shv_humancharacter.h:380. char_script_Alex::InitLocals calls it out of line; the PC map gives its copy to this object.
-void char_script_Human::InitLocals() // FUNCTION: SHH 0x108d2830
+inline void char_script_Human::InitLocals() // FUNCTION: SHH 0x108d2830
 {
 	parent::InitLocals();
 	RV.Init(this);

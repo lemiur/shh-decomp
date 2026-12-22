@@ -442,7 +442,7 @@ void TRndRenderable::VisualHint_Light(const TRndLight* pLight, TRndProjectorLigh
 // FUNCTION: SHH 0x1115b5e0 ??_ETRndVisualHintT_LightBatch@@UAEPAXI@Z
 
 // The PC renderer has one visual-hint thread buffer.
-void TRndVisualHintP_AddLight::SetLight(const TRndLight* pLight, TRndColor* pAmbient, TRndTexture* pRadianceTexture, float beautyStrength, float sunStrength) // FUNCTION: SHH 0x1115b1e0
+inline void TRndVisualHintP_AddLight::SetLight(const TRndLight* pLight, TRndColor* pAmbient, TRndTexture* pRadianceTexture, float beautyStrength, float sunStrength) // FUNCTION: SHH 0x1115b1e0
 {
 	m_pLight = pLight;
 	m_pAmbient = pAmbient;
@@ -452,7 +452,7 @@ void TRndVisualHintP_AddLight::SetLight(const TRndLight* pLight, TRndColor* pAmb
 	m_type = RND_VISUALHINT_ADDLIGHT;
 }
 
-TRndVisualHintT_WeatherData::TRndVisualHintT_WeatherData(const TVector& gridCenter, const TVector2& offset) // FUNCTION: SHH 0x1115b3a0
+inline TRndVisualHintT_WeatherData::TRndVisualHintT_WeatherData(const TVector& gridCenter, const TVector2& offset) // FUNCTION: SHH 0x1115b3a0
 	: TRndVisualHintP_WeatherData(gridCenter, offset)
 {
 	m_lifespan = RND_VISUALHINTLIFE_TEMPORARY;

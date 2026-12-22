@@ -18,7 +18,7 @@ const char* UI_POPUP_MESSAGE_TYPES[] = { "Automatic", "Confirmation", "Decision"
 // FUNCTION: SHH 0x10db8d30 ??$ClearAndDelete@U?$TArray@PAUTPopupMessageData@@@@@@YAXAAU?$TArray@PAUTPopupMessageData@@@@@Z
 template void ClearAndDelete<TArray<TPopupMessageData*> >(TArray<TPopupMessageData*>&);
 
-const char* _UI::TUIControllerPopupMessageTrigger::XML_GetInstName() const // FUNCTION: SHH 0x10db8690
+inline const char* _UI::TUIControllerPopupMessageTrigger::XML_GetInstName() const // FUNCTION: SHH 0x10db8690
 {
 	return "PopupMessageTrigger";
 }

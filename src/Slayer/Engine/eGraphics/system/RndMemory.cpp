@@ -1555,7 +1555,7 @@ TRndHeap::TPoolBlock::~TPoolBlock() // FUNCTION: SHH 0x11152700
 
 
 // The PC allocator resets each descriptor before linking it into a pool.
-void TRndPool::Reset() // FUNCTION: SHH 0x11153ce0
+inline void TRndPool::Reset() // FUNCTION: SHH 0x11153ce0
 {
 	m_offset = 0;
 	m_size = 0;

@@ -1267,7 +1267,7 @@ void scripting::TScriptCharacterDef::GetAllNames(TArray<const char*>& dCharacter
 		dCharacterNames.Add(pDef->m_scriptName);
 }
 
-void scripting::TScriptCharacter::GetHierarchyNames(TArray<const char*>& names) // FUNCTION: SHH 0x1119d6a0
+inline void scripting::TScriptCharacter::GetHierarchyNames(TArray<const char*>& names) // FUNCTION: SHH 0x1119d6a0
 {
 	names.Add("base");
 }

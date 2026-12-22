@@ -334,17 +334,17 @@ void char_script_Sheriff::ExecuteConditionalScripts(float elapsed) // FUNCTION: 
 // FUNCTION: SHH 0x10916640 ??_Echar_script_Sheriff@@UAEPAXI@Z
 // FUNCTION: SHH 0x109163b0 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_Sheriff@@@scripting@@UAEPAUTScriptCharacter@2@XZ
 
-TTypeInfoPrim char_script_Sheriff::GetTypeInfo() const // FUNCTION: SHH 0x10916470
+inline TTypeInfoPrim char_script_Sheriff::GetTypeInfo() const // FUNCTION: SHH 0x10916470
 {
 	return GetRTTI();
 }
 
-bool char_script_Sheriff::IsTypeOf(TTypeInfoPrim aTypeInfo) const // FUNCTION: SHH 0x109164a0
+inline bool char_script_Sheriff::IsTypeOf(TTypeInfoPrim aTypeInfo) const // FUNCTION: SHH 0x109164a0
 {
 	return GetRTTI() == aTypeInfo || Parent::IsTypeOf(aTypeInfo);
 }
 
-TTypeInfoPrim char_script_Sheriff::GetParentTypeInfo() const // FUNCTION: SHH 0x10916520
+inline TTypeInfoPrim char_script_Sheriff::GetParentTypeInfo() const // FUNCTION: SHH 0x10916520
 {
 	return Parent::GetRTTI();
 }
@@ -354,19 +354,19 @@ inline const char* char_script_Sheriff::GetRTTIName()
 	return "char_script_Sheriff";
 }
 
-const char* char_script_Sheriff::GetTypeName() // FUNCTION: SHH 0x10916550
+inline const char* char_script_Sheriff::GetTypeName() // FUNCTION: SHH 0x10916550
 {
 	return GetRTTIName();
 }
 
 
 
-const char* char_script_Sheriff::GetScriptName() const // FUNCTION: SHH 0x10916570
+inline const char* char_script_Sheriff::GetScriptName() const // FUNCTION: SHH 0x10916570
 {
 	return "Sheriff";
 }
 
-void char_script_Sheriff::GetHierarchyNames(TArray<const char*>& names) // FUNCTION: SHH 0x10916590
+inline void char_script_Sheriff::GetHierarchyNames(TArray<const char*>& names) // FUNCTION: SHH 0x10916590
 {
 	names.Add("Sheriff");
 	names.Add("Human");
@@ -374,7 +374,7 @@ void char_script_Sheriff::GetHierarchyNames(TArray<const char*>& names) // FUNCT
 	names.Add("base");
 }
 
-void char_script_Sheriff::InitLocals() // FUNCTION: SHH 0x10916610
+inline void char_script_Sheriff::InitLocals() // FUNCTION: SHH 0x10916610
 {
 	parent::InitLocals();
 	m_bFacePlayerWithoutTarget = false;

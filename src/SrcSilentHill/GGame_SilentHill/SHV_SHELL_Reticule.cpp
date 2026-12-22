@@ -278,7 +278,7 @@ _UI::TUIController* _UI::TUIReticuleScript::GetReticuleTurnOffController() const
 // FUNCTION: SHH 0x10dc18a0 ??_GTUIReticuleScript@_UI@@UAEPAXI@Z
 // FUNCTION: SHH 0x10dc18e0 ??0TReticuleData@_UI@@QAE@XZ
 // FUNCTION: SHH 0x10dc1900 ??1TReticuleData@_UI@@QAE@XZ
-TIDString _UI::TUIReticuleScript::GetScriptName() // FUNCTION: SHH 0x10dc1760
+inline TIDString _UI::TUIReticuleScript::GetScriptName() // FUNCTION: SHH 0x10dc1760
 {
 	return TIDStringLiteral("ReticuleScript");
 }

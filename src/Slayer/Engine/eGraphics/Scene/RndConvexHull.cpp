@@ -24,7 +24,7 @@ enum { HULL_IS_SPHERE = 0x4 };
 
 
 
-ePlaneClipTest TRndConvexHull::TestSphere(const TVector& centre, const float radius, unsigned char& coherencyTest) const // FUNCTION: SHH 0x110e7910
+inline ePlaneClipTest TRndConvexHull::TestSphere(const TVector& centre, const float radius, unsigned char& coherencyTest) const // FUNCTION: SHH 0x110e7910
 {
 	ePlaneClipTest visibility = VISIBILITY_FULL;
 	if (!(m_planeFlags & HULL_IS_SPHERE))

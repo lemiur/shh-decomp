@@ -11,7 +11,7 @@
 #include <ctype.h>
 #include <string.h>
 #pragma intrinsic(strcpy, strlen)
-void TConsoleInterface::OnMapUnload() // FUNCTION: SHH 0x10f59570
+inline void TConsoleInterface::OnMapUnload() // FUNCTION: SHH 0x10f59570
 {
 }
 

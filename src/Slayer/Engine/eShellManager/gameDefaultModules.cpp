@@ -827,7 +827,7 @@ void GAMEMODULES::GameUpdateDisplay(float& elapse, unsigned int& flags) // FUNCT
 	previousClocks = TTimerManager::GetClocks();
 }
 
-void* TPackFile::Resource_Load(TArchive& archive, int archiveLength, const TFileName& filename, void* pExtendedData) // FUNCTION: SHH 0x10f68820
+inline void* TPackFile::Resource_Load(TArchive& archive, int archiveLength, const TFileName& filename, void* pExtendedData) // FUNCTION: SHH 0x10f68820
 {
 	TPackFile* pPack = reinterpret_cast<TPackFile*>(new unsigned char[archiveLength]);
 	archive.Serialize(pPack, archiveLength);
@@ -835,7 +835,7 @@ void* TPackFile::Resource_Load(TArchive& archive, int archiveLength, const TFile
 	return pPack;
 }
 
-void TPackFile::Resource_Unload(void* pData) // FUNCTION: SHH 0x10f68880
+inline void TPackFile::Resource_Unload(void* pData) // FUNCTION: SHH 0x10f68880
 {
 	delete[] static_cast<unsigned char*>(pData);
 }

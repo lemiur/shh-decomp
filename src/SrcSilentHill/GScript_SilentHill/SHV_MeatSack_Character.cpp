@@ -192,7 +192,7 @@ void char_script_Meatsack::ExecuteConditionalScripts(float elapsed) // FUNCTION:
 	if (c.Health_GetPoints() > 0.0f) { /* No character-specific script in this branch. */ }
 }
 
-void char_script_Meatsack::InitLocals() // FUNCTION: SHH 0x10abeff0
+inline void char_script_Meatsack::InitLocals() // FUNCTION: SHH 0x10abeff0
 {
 	parent::InitLocals();
 	characterBound = 0;

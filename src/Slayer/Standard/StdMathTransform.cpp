@@ -646,13 +646,13 @@ inline TVector TVector::Abs() const // FUNCTION: SHH 0x10c8da30
 	return TVector(x < 0.0f ? -x : x, y < 0.0f ? -y : y, z < 0.0f ? -z : z);
 }
 
-bool TVector4::Compare(const TVector4& v, float fEpsilon) const // FUNCTION: SHH 0x10c8cba0
+inline bool TVector4::Compare(const TVector4& v, float fEpsilon) const // FUNCTION: SHH 0x10c8cba0
 {
 	return MathIsEqual(x, v.x, fEpsilon) && MathIsEqual(y, v.y, fEpsilon) &&
 		MathIsEqual(z, v.z, fEpsilon) && MathIsEqual(w, v.w, fEpsilon);
 }
 
-TArchive& operator<<(TArchive& archive, TVector4& vector) // FUNCTION: SHH 0x10c8cce0
+inline TArchive& operator<<(TArchive& archive, TVector4& vector) // FUNCTION: SHH 0x10c8cce0
 {
 	archive << vector.x;
 	archive << vector.y;
@@ -666,19 +666,19 @@ TArchive& operator<<(TArchive& archive, TVector4& vector) // FUNCTION: SHH 0x10c
 
 
 
-TArchive& operator<<(TArchive& archive, TMatrix4x4& matrix) // FUNCTION: SHH 0x10c8cfd0
+inline TArchive& operator<<(TArchive& archive, TMatrix4x4& matrix) // FUNCTION: SHH 0x10c8cfd0
 {
 	return matrix.Serialize(archive);
 }
 
-void TMatrix4x4::InsertScale(const TVector& vSrc) // FUNCTION: SHH 0x10c8cff0
+inline void TMatrix4x4::InsertScale(const TVector& vSrc) // FUNCTION: SHH 0x10c8cff0
 {
 	rx *= vSrc.x;
 	ry *= vSrc.y;
 	rz *= vSrc.z;
 }
 
-TMatrix4::TMatrix4(const TMatrix4x4& src) // FUNCTION: SHH 0x10c8d170
+inline TMatrix4::TMatrix4(const TMatrix4x4& src) // FUNCTION: SHH 0x10c8d170
 {
 	rx.x = src.rx.x; rx.y = src.rx.y; rx.z = src.rx.z;
 	ry.x = src.ry.x; ry.y = src.ry.y; ry.z = src.ry.z;
@@ -698,7 +698,7 @@ TMatrix4::TMatrix4(const TMatrix4x4& src) // FUNCTION: SHH 0x10c8d170
 
 
 
-TMatrix4x4& TMatrix4x4::operator*=(const TMatrix4x4& mtx) // FUNCTION: SHH 0x10c8dbb0
+inline TMatrix4x4& TMatrix4x4::operator*=(const TMatrix4x4& mtx) // FUNCTION: SHH 0x10c8dbb0
 {
 	TMatrix4x4 tmp;
 	tmp.rx = rx;
@@ -709,7 +709,7 @@ TMatrix4x4& TMatrix4x4::operator*=(const TMatrix4x4& mtx) // FUNCTION: SHH 0x10c
 	return *this;
 }
 
-void ApplyRotationToMatrix(TMatrix4x4& applyTo, const TVector& vAxis, float fAlpha) // FUNCTION: SHH 0x10c8dc50
+inline void ApplyRotationToMatrix(TMatrix4x4& applyTo, const TVector& vAxis, float fAlpha) // FUNCTION: SHH 0x10c8dc50
 {
 	TMatrix4x4 tmRotation;
 	float S = sinf(fAlpha), C = cosf(fAlpha);
@@ -731,14 +731,14 @@ void ApplyRotationToMatrix(TMatrix4x4& applyTo, const TVector& vAxis, float fAlp
 
 
 
-void ApplyRotationAnglesToMatrix(TMatrix4x4& applyTo, const TVector& vAngle) // FUNCTION: SHH 0x10c8de80
+inline void ApplyRotationAnglesToMatrix(TMatrix4x4& applyTo, const TVector& vAngle) // FUNCTION: SHH 0x10c8de80
 {
 	ApplyRotationToMatrix(applyTo, TVector(1.0f, 0.0f, 0.0f), vAngle.x * DEGREES_TO_RADIANS);
 	ApplyRotationToMatrix(applyTo, TVector(0.0f, 1.0f, 0.0f), vAngle.y * DEGREES_TO_RADIANS);
 	ApplyRotationToMatrix(applyTo, TVector(0.0f, 0.0f, 1.0f), vAngle.z * DEGREES_TO_RADIANS);
 }
 
-void TRotator::Set(const TVector& v) // FUNCTION: SHH 0x10c8d270
+inline void TRotator::Set(const TVector& v) // FUNCTION: SHH 0x10c8d270
 {
 	m_pitch = -(float)atan2(v.y, sqrtf(v.z * v.z + v.x * v.x));
 	m_yaw = (float)atan2(v.x, v.z);
@@ -793,7 +793,7 @@ TQuat TRotator::ToQuat() const // FUNCTION: SHH 0x10c8fc70
 	return MQuatFromMatrix3(ToMatrix3(1, 2, 3));
 }
 
-TArchive& TMatrix4x4::Serialize(TArchive& archive) // FUNCTION: SHH 0x10c8cd60
+inline TArchive& TMatrix4x4::Serialize(TArchive& archive) // FUNCTION: SHH 0x10c8cd60
 {
 	archive.LabelBegin("TMatrix4x4");
 	if (archive.version < 0x20030)

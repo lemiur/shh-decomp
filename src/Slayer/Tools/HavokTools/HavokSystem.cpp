@@ -112,37 +112,37 @@ void HavokSystemFreeOverride(void* p) // FUNCTION: SHH 0x108b5580
 
 
 
-void* THavokMemoryManager::allocateRuntimeBlock(int nbytes, HK_MEMORY_CLASS cl) // FUNCTION: SHH 0x108b6f50
+inline void* THavokMemoryManager::allocateRuntimeBlock(int nbytes, HK_MEMORY_CLASS cl) // FUNCTION: SHH 0x108b6f50
 {
 	ASSERT(0);
 	return 0;
 }
 
-void THavokMemoryManager::deallocateRuntimeBlock(void* p, int nbytes, HK_MEMORY_CLASS cl) // FUNCTION: SHH 0x108b6fa0
+inline void THavokMemoryManager::deallocateRuntimeBlock(void* p, int nbytes, HK_MEMORY_CLASS cl) // FUNCTION: SHH 0x108b6fa0
 {
 	ASSERT(0);
 }
 
-void THavokMemoryManager::preAllocateRuntimeBlock(int nbytes, HK_MEMORY_CLASS cl) // FUNCTION: SHH 0x108b6ff0
+inline void THavokMemoryManager::preAllocateRuntimeBlock(int nbytes, HK_MEMORY_CLASS cl) // FUNCTION: SHH 0x108b6ff0
 {
 	ASSERT(0);
 }
 
-void THavokMemoryManager::provideRuntimeBlock(void* p, int nbytes, HK_MEMORY_CLASS cl) // FUNCTION: SHH 0x108b7040
+inline void THavokMemoryManager::provideRuntimeBlock(void* p, int nbytes, HK_MEMORY_CLASS cl) // FUNCTION: SHH 0x108b7040
 {
 	ASSERT(0);
 }
 
-void THavokMemoryManager::freeRuntimeBlocks() // FUNCTION: SHH 0x108b7090
+inline void THavokMemoryManager::freeRuntimeBlocks() // FUNCTION: SHH 0x108b7090
 {
 	ASSERT(0);
 }
 
-void THavokMemoryManager::printStatistics(hkOstream* stream) // FUNCTION: SHH 0x108b70e0
+inline void THavokMemoryManager::printStatistics(hkOstream* stream) // FUNCTION: SHH 0x108b70e0
 {
 }
 
-void THavokMemoryManager::calculateStatistics(hkMemoryStatistics& stats) // FUNCTION: SHH 0x108b70f0
+inline void THavokMemoryManager::calculateStatistics(hkMemoryStatistics& stats) // FUNCTION: SHH 0x108b70f0
 {
 }
 
@@ -150,22 +150,22 @@ void THavokMemoryManager::calculateStatistics(hkMemoryStatistics& stats) // FUNC
 
 
 
-void THavokMemoryManager::allocateChunkBatch(void** blocksOut, int nblocks, int nbytes) // FUNCTION: SHH 0x108b6e40
+inline void THavokMemoryManager::allocateChunkBatch(void** blocksOut, int nblocks, int nbytes) // FUNCTION: SHH 0x108b6e40
 {
 	for (int i = 0; i < nblocks; ++i)
 		blocksOut[i] = HavokSystemMallocOverride(nbytes, HAVOK_ALIGNMENT);
 }
-void THavokMemoryManager::deallocateChunkBatch(void** blocks, int nblocks, int nbytes) // FUNCTION: SHH 0x108b6ea0
+inline void THavokMemoryManager::deallocateChunkBatch(void** blocks, int nblocks, int nbytes) // FUNCTION: SHH 0x108b6ea0
 {
 	for (int i = 0; i < nblocks; ++i) { void* p = blocks[i]; HavokSystemFreeOverride(p); }
 }
-void* THavokMemoryManager::allocateChunk(int nbytes, HK_MEMORY_CLASS cl) // FUNCTION: SHH 0x108b6f00
+inline void* THavokMemoryManager::allocateChunk(int nbytes, HK_MEMORY_CLASS cl) // FUNCTION: SHH 0x108b6f00
 {
 	return HavokSystemMallocOverride(nbytes, HAVOK_ALIGNMENT);
 }
 
 
-void THavokMemoryManager::deallocateChunk(void* p, int nbytes, HK_MEMORY_CLASS cl) // FUNCTION: SHH 0x108b6f30
+inline void THavokMemoryManager::deallocateChunk(void* p, int nbytes, HK_MEMORY_CLASS cl) // FUNCTION: SHH 0x108b6f30
 {
 	HavokSystemFreeOverride(p);
 }
@@ -594,7 +594,7 @@ int TErrorHandler::message(hkError::Message msg, int id, const char* description
 }
 
 // FUNCTION: SHH 0x108b61c0 ?removeReference@hkMemory@@QAEXXZ
-void hkMatrix3::getCols(hkVector4& r0, hkVector4& r1, hkVector4& r2) const // FUNCTION: SHH 0x108b6230
+inline void hkMatrix3::getCols(hkVector4& r0, hkVector4& r1, hkVector4& r2) const // FUNCTION: SHH 0x108b6230
 {
 	r0 = getColumn(0);
 	r1 = getColumn(1);
@@ -644,15 +644,15 @@ template void hkArray<int>::pushBack(const int&);
 // FUNCTION: SHH 0x108b72b0 ?releaseMemory@?$hkArray@H@@IAEXXZ
 template void hkArray<int>::releaseMemory();
 
-void hkError::sectionBegin(int id, const char* sectionName) // FUNCTION: SHH 0x108b6410
+inline void hkError::sectionBegin(int id, const char* sectionName) // FUNCTION: SHH 0x108b6410
 {
 }
 
-void hkError::sectionEnd() // FUNCTION: SHH 0x108b6420
+inline void hkError::sectionEnd() // FUNCTION: SHH 0x108b6420
 {
 }
 
-void hkDefaultError::setEnabled(int id, hkBool enabled) // FUNCTION: SHH 0x108b6430
+inline void hkDefaultError::setEnabled(int id, hkBool enabled) // FUNCTION: SHH 0x108b6430
 {
 	if (enabled)
 	{
@@ -664,22 +664,22 @@ void hkDefaultError::setEnabled(int id, hkBool enabled) // FUNCTION: SHH 0x108b6
 	}
 }
 
-hkBool hkDefaultError::isEnabled(int id) // FUNCTION: SHH 0x108b6480
+inline hkBool hkDefaultError::isEnabled(int id) // FUNCTION: SHH 0x108b6480
 {
 	return m_disabledAssertIds.getWithDefault(id, 0) == 0;
 }
 
-void hkDefaultError::enableAll() // FUNCTION: SHH 0x108b64c0
+inline void hkDefaultError::enableAll() // FUNCTION: SHH 0x108b64c0
 {
 	m_disabledAssertIds.clear();
 }
 
-void hkDefaultError::sectionBegin(int id, const char* sectionName) // FUNCTION: SHH 0x108b68e0
+inline void hkDefaultError::sectionBegin(int id, const char* sectionName) // FUNCTION: SHH 0x108b68e0
 {
 	m_sectionIds.pushBack(id);
 }
 
-void hkDefaultError::sectionEnd() // FUNCTION: SHH 0x108b6910
+inline void hkDefaultError::sectionEnd() // FUNCTION: SHH 0x108b6910
 {
 	m_sectionIds.popBack();
 }

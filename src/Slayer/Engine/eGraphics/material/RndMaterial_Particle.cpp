@@ -59,7 +59,7 @@ inline void TRndMaterial_Particle::ProcessVisualHints(TRndRenderable* pRenderabl
 
 
 
-TRndParticleMaterial::TRndParticleMaterial() // FUNCTION: SHH 0x110c6a70
+inline TRndParticleMaterial::TRndParticleMaterial() // FUNCTION: SHH 0x110c6a70
 {
 }
 
@@ -111,7 +111,7 @@ inline void TRndParticleMaterialGroup::Destroy() // FUNCTION: SHH 0x110c4d50
 
 
 
-TRndParticleShader::TRndParticleShader() // FUNCTION: SHH 0x110c6a90
+inline TRndParticleShader::TRndParticleShader() // FUNCTION: SHH 0x110c6a90
 {
 	for (int i = 0; i < 2; ++i)
 	{
@@ -131,7 +131,7 @@ TRndParticleShader::TRndParticleShader() // FUNCTION: SHH 0x110c6a90
 	}
 }
 
-void TRndParticleShader::Create(const char* name) // FUNCTION: SHH 0x110c4ed0
+inline void TRndParticleShader::Create(const char* name) // FUNCTION: SHH 0x110c4ed0
 {
 	m_pVShader[0] = TRndShaderLib::GetVShaderByName(name, "VS_Particle");
 	m_pVShader[1] = TRndShaderLib::GetVShaderByName(name, "VS_ParticleLit");

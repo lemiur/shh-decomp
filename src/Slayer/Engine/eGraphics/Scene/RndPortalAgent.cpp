@@ -1867,7 +1867,7 @@ TRndPortalHull* TRndPortalAgent::ConstructAntiPortalHull(const TVector& eye, con
 }
 
 
-int ClipPortal(TRndPortalHull& hullElement, unsigned int numPlanes, TRndPortalClone* pInPortal, TRndPortalClone**& ppOutPortals, int& outPortalCount) // FUNCTION: SHH 0x1111f300
+inline int ClipPortal(TRndPortalHull& hullElement, unsigned int numPlanes, TRndPortalClone* pInPortal, TRndPortalClone**& ppOutPortals, int& outPortalCount) // FUNCTION: SHH 0x1111f300
 {
 	unsigned char clipCoherency = RND_PLANECACHE_UNKNOWN_PLANE;
 	if (hullElement.m_hull.TestPoints(pInPortal->m_pVertices, pInPortal->m_numVertices, clipCoherency) != VISIBILITY_FULL)

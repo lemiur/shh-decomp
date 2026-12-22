@@ -362,7 +362,7 @@ inline float L_CalcAlphaFade(const TFXStripSegment& firstSeg, const TFXStripSegm
 
 
 
-void TFXStripInstance::RecordSegmentJoint(const TFXStripSegment& seg, const TFXStripBuildData& buildData) // FUNCTION: SHH 0x1100cef0
+inline void TFXStripInstance::RecordSegmentJoint(const TFXStripSegment& seg, const TFXStripBuildData& buildData) // FUNCTION: SHH 0x1100cef0
 {
 	float alpha = L_CalcAlphaFade(*buildData.m_firstSeg, seg, buildData.m_dirtyDir, buildData.m_dirtyLen, buildData.m_fadeInRatio, buildData.m_fadeOutRatio) * m_alphaMul;
 
@@ -434,7 +434,7 @@ void TFXStripInstance::RecordSegmentJoint(const TFXStripSegment& seg, const TFXS
 
 
 
-void TFXStripInstance::RecordSegment(const TFXStripSegment& curSeg, const TFXStripSegment& nextSeg, TFXStripBuildData& buildData, int i) // FUNCTION: SHH 0x1100dba0
+inline void TFXStripInstance::RecordSegment(const TFXStripSegment& curSeg, const TFXStripSegment& nextSeg, TFXStripBuildData& buildData, int i) // FUNCTION: SHH 0x1100dba0
 {
 
 

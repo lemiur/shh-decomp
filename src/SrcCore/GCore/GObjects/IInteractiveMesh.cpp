@@ -14388,7 +14388,7 @@ template TProperty* TPropertySystem::Prop_AddGrpList__<TInteractiveAttachmentOve
 // FUNCTION: SHH 0x103f3d90 ??$Prop_AddGrpList__@UTInteractiveTriggerList@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTInteractiveTriggerList@@@@FG0H@Z
 template TProperty* TPropertySystem::Prop_AddGrpList__<TInteractiveTriggerList, TScriptDef>(const char*, TArray<TInteractiveTriggerList>&, short, unsigned short, const char*, int);
 
-TInstRenderData3DText::TInstRenderData3DText(const char* strText, const TVector2& vOffset) // FUNCTION: SHH 0x103d80d0
+inline TInstRenderData3DText::TInstRenderData3DText(const char* strText, const TVector2& vOffset) // FUNCTION: SHH 0x103d80d0
 	: TInstRenderData(RENDER_DEFAULT), m_strText(strText), m_vPosition(0.0f, 0.0f, 0.0f), m_vOffset(vOffset)
 {
 }

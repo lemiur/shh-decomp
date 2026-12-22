@@ -31,7 +31,7 @@ inline WVectorList::WVectorList(TVector& p) { m_p = p; m_next = 0; m_end = 0; }
 
 
 
-bool WVectorList::Equal(TVector& p1, TVector& p2) // FUNCTION: SHH 0x10f3f530
+inline bool WVectorList::Equal(TVector& p1, TVector& p2) // FUNCTION: SHH 0x10f3f530
 {
 	float tolerance = 0.3f;
 	float delta = p1.x - p2.x;
@@ -148,7 +148,7 @@ struct TWeatherGridCeilingSurfaceList
 
 
 
-TWeatherGridExclusionSurfaceList::TWeatherGridExclusionSurfaceList(TVector* list, unsigned int nPoints) // FUNCTION: SHH 0x10f3fa90
+inline TWeatherGridExclusionSurfaceList::TWeatherGridExclusionSurfaceList(TVector* list, unsigned int nPoints) // FUNCTION: SHH 0x10f3fa90
 {
 	m_surface.Construct(list, nPoints);
 	m_next = 0;
@@ -774,7 +774,7 @@ void* TWeatherGrid::TessilateTri(void* vList, unsigned int* nVectors) // FUNCTIO
 
 
 
-bool TWeatherGridCeilingSurface::Construct(TVector* pList, unsigned int nPoints) // FUNCTION: SHH 0x10f3f6a0
+inline bool TWeatherGridCeilingSurface::Construct(TVector* pList, unsigned int nPoints) // FUNCTION: SHH 0x10f3f6a0
 {
 	if (!pList || nPoints < 3)
 		return false;

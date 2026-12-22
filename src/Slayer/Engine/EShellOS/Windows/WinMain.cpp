@@ -87,107 +87,107 @@ enum TGameManagerFlags
 
 // FUNCTION: SHH 0x1118bf50 ??_GTEInterface@@UAEPAXI@Z
 
-bool TShellInterface::DoesPlatformReboot() // FUNCTION: SHH 0x1118bc10
+inline bool TShellInterface::DoesPlatformReboot() // FUNCTION: SHH 0x1118bc10
 {
 	return true;
 }
 
-int TShellInterface::QueryBaseMemory() // FUNCTION: SHH 0x1118bc20
+inline int TShellInterface::QueryBaseMemory() // FUNCTION: SHH 0x1118bc20
 {
 	return 0;
 }
 
-bool TShellInterface::PasteToClipboard(const TString& text) // FUNCTION: SHH 0x1118bc30
+inline bool TShellInterface::PasteToClipboard(const TString& text) // FUNCTION: SHH 0x1118bc30
 {
 	return true;
 }
 
-void TShellInterface::DisplayQueuedWarnings() // FUNCTION: SHH 0x1118bc40
+inline void TShellInterface::DisplayQueuedWarnings() // FUNCTION: SHH 0x1118bc40
 {
 }
 
-void TShellInterface::SetFloatingPointState() // FUNCTION: SHH 0x1118bc50
+inline void TShellInterface::SetFloatingPointState() // FUNCTION: SHH 0x1118bc50
 {
 }
 
-bool TShellInterface::GetMemory(int& allocated, int& available) // FUNCTION: SHH 0x1118bc60
+inline bool TShellInterface::GetMemory(int& allocated, int& available) // FUNCTION: SHH 0x1118bc60
 {
 	return true;
 }
 
-void TShellInterface::SetTitle(const TString& title) // FUNCTION: SHH 0x1118bc70
+inline void TShellInterface::SetTitle(const TString& title) // FUNCTION: SHH 0x1118bc70
 {
 }
 
-void TShellInterface::Relaunch(const TString& parameters) // FUNCTION: SHH 0x1118bc80
+inline void TShellInterface::Relaunch(const TString& parameters) // FUNCTION: SHH 0x1118bc80
 {
 }
 
-void TShellInterface::SetLogName(const TString& name, bool clear, bool disable) // FUNCTION: SHH 0x1118bc90
+inline void TShellInterface::SetLogName(const TString& name, bool clear, bool disable) // FUNCTION: SHH 0x1118bc90
 {
 }
 
-void* TShellInterface::GetWindowHandle() // FUNCTION: SHH 0x1118bca0
-{
-	return 0;
-}
-
-void TShellInterface::GetWindowRectangle(TRectangle& rectangle) // FUNCTION: SHH 0x1118bcb0
-{
-}
-
-void* TShellInterface::GetInstanceHandle() // FUNCTION: SHH 0x1118bcc0
+inline void* TShellInterface::GetWindowHandle() // FUNCTION: SHH 0x1118bca0
 {
 	return 0;
 }
 
-void TShellInterface::GetDirectory(char* pDst, unsigned int pDirType) // FUNCTION: SHH 0x1118bcd0
+inline void TShellInterface::GetWindowRectangle(TRectangle& rectangle) // FUNCTION: SHH 0x1118bcb0
 {
 }
 
-TRectangle TShellInterface::GetWindowPlacement() // FUNCTION: SHH 0x1118bce0
+inline void* TShellInterface::GetInstanceHandle() // FUNCTION: SHH 0x1118bcc0
+{
+	return 0;
+}
+
+inline void TShellInterface::GetDirectory(char* pDst, unsigned int pDirType) // FUNCTION: SHH 0x1118bcd0
+{
+}
+
+inline TRectangle TShellInterface::GetWindowPlacement() // FUNCTION: SHH 0x1118bce0
 {
 	return TRectangle(0.0f, 0.0f, 0.0f, 0.0f);
 }
 
-void TShellInterface::Message(const TString& name) // FUNCTION: SHH 0x1118bd10
+inline void TShellInterface::Message(const TString& name) // FUNCTION: SHH 0x1118bd10
 {
 }
 
-void TShellInterface::SetWindowSize(int width, int height) // FUNCTION: SHH 0x1118bd20
+inline void TShellInterface::SetWindowSize(int width, int height) // FUNCTION: SHH 0x1118bd20
 {
 }
 
-void TShellInterface::ChangedResolution() // FUNCTION: SHH 0x1118bd30
+inline void TShellInterface::ChangedResolution() // FUNCTION: SHH 0x1118bd30
 {
 }
 
-void TShellInterface::RestoreFocus() // FUNCTION: SHH 0x1118bd40
+inline void TShellInterface::RestoreFocus() // FUNCTION: SHH 0x1118bd40
 {
 }
 
-void TShellInterface::Quit() // FUNCTION: SHH 0x1118bd50
+inline void TShellInterface::Quit() // FUNCTION: SHH 0x1118bd50
 {
 }
 
-const char* TShellInterface::GetAttractModeMoviePath() // FUNCTION: SHH 0x1118bd60
+inline const char* TShellInterface::GetAttractModeMoviePath() // FUNCTION: SHH 0x1118bd60
 {
 	return 0;
 }
 
-void TShellInterface::SetLaunchParameterList(const TString& params) // FUNCTION: SHH 0x1118bd70
+inline void TShellInterface::SetLaunchParameterList(const TString& params) // FUNCTION: SHH 0x1118bd70
 {
 }
 
-void TShellInterface::AddPanicCondition(const TString& string) // FUNCTION: SHH 0x1118bd80
+inline void TShellInterface::AddPanicCondition(const TString& string) // FUNCTION: SHH 0x1118bd80
 {
 }
 
-void TShellInterface::LostContext() // FUNCTION: SHH 0x1118bd90
+inline void TShellInterface::LostContext() // FUNCTION: SHH 0x1118bd90
 {
 }
 
-bool TGameManager::Activate(bool active) // FUNCTION: SHH 0x1118bf80
+inline bool TGameManager::Activate(bool active) // FUNCTION: SHH 0x1118bf80
 {
 	if (active)
 	{
@@ -200,7 +200,7 @@ bool TGameManager::Activate(bool active) // FUNCTION: SHH 0x1118bf80
 	return true;
 }
 
-bool TGameManager::Pause(bool pause) // FUNCTION: SHH 0x1118bfa0
+inline bool TGameManager::Pause(bool pause) // FUNCTION: SHH 0x1118bfa0
 {
 	if (pause)
 	{
@@ -247,17 +247,17 @@ namespace
 	};
 }
 
-HINSTANCE& startup::win::HInstance(Data& data) // FUNCTION: SHH 0x1118c370
+inline HINSTANCE& startup::win::HInstance(Data& data) // FUNCTION: SHH 0x1118c370
 {
 	return reinterpret_cast<TStartupData&>(data).hInstance;
 }
 
-HWND& startup::win::HWndApp(Data& data) // FUNCTION: SHH 0x1118c380
+inline HWND& startup::win::HWndApp(Data& data) // FUNCTION: SHH 0x1118c380
 {
 	return reinterpret_cast<TStartupData&>(data).hWndApp;
 }
 
-void*& startup::win::ScriptCreateFunc(Data& data) // FUNCTION: SHH 0x1118c390
+inline void*& startup::win::ScriptCreateFunc(Data& data) // FUNCTION: SHH 0x1118c390
 {
 	return reinterpret_cast<TStartupData&>(data).scriptCreateFunc;
 }

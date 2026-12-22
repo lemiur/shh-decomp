@@ -197,7 +197,7 @@ void TRndRadiance::Init(float step, float width, float height, float length, TVe
 
 
 
-unsigned int TRndRadiance::GetNodeOffset(const TRndNodeCoord& pos) // FUNCTION: SHH 0x110f2cc0
+inline unsigned int TRndRadiance::GetNodeOffset(const TRndNodeCoord& pos) // FUNCTION: SHH 0x110f2cc0
 {
 	int x = pos.m_x;
 	int y = pos.m_y;

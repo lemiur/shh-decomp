@@ -52,7 +52,7 @@
 
 
 
-float TSimpleADSR::GetValueAtTime(float time) // FUNCTION: SHH 0x1055e870
+inline float TSimpleADSR::GetValueAtTime(float time) // FUNCTION: SHH 0x1055e870
 {
 	if (time < m_attackTime)
 		return time / m_attackTime * m_attackValue;

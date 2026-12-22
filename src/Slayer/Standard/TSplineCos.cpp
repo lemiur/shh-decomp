@@ -4,7 +4,7 @@
 #include "StdDynArray.hpp"
 
 
-float CosInterpolate(float value, float min, float max) // FUNCTION: SHH 0x10cae3c0
+inline float CosInterpolate(float value, float min, float max) // FUNCTION: SHH 0x10cae3c0
 {
 	float ft = value * 3.14159265f;
 	float fvalue = (1.0f - cos(ft)) * 0.5f;

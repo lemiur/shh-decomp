@@ -993,7 +993,7 @@ void IFXGroup::OnResourceReloaded() // FUNCTION: SHH 0x107b7e60
 // Compiler-generated and template instances in this object:
 // FUNCTION: SHH 0x107b8d20 ??_EIFXGroup@@UAEPAXI@Z
 
-TInstRenderDataMeshEffect::TInstRenderDataMeshEffect(const char* path, const char* name, TFXMeshInstance* mesh) // FUNCTION: SHH 0x107b8d60
+inline TInstRenderDataMeshEffect::TInstRenderDataMeshEffect(const char* path, const char* name, TFXMeshInstance* mesh) // FUNCTION: SHH 0x107b8d60
 	: TInstRenderDataMesh(path, name, false, 0), pFXMesh(mesh)
 {
 	bCanBeBuffered = false;

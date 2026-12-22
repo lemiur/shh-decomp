@@ -84,7 +84,7 @@ struct TMemCategoryStats
 	TMemCategoryStats();
 };
 
-void TThreadMemCategoryStat::Init(TMemoryCategory* pCategory) // FUNCTION: SHH 0x100fce50
+inline void TThreadMemCategoryStat::Init(TMemoryCategory* pCategory) // FUNCTION: SHH 0x100fce50
 {
 	pMemCategoryCur = pCategory;
 	pMemHidden = 0;
@@ -120,7 +120,7 @@ TMemCategoryStats s_MemCategoryStats; // GLOBAL: SHH 0x11a651c8
 TMemCategoryNode* pMemList; // GLOBAL: SHH 0x11a651b8
 unsigned int g_memoryPeakAllocation; // GLOBAL: SHH 0x11a65188
 
-TMemCategoryStats::TMemCategoryStats() // FUNCTION: SHH 0x100fced0
+inline TMemCategoryStats::TMemCategoryStats() // FUNCTION: SHH 0x100fced0
 {
 	pThreadMemStatList = 0;
 	TMemoryCategory* pCategory = dMemCategory_Buffer;
@@ -1345,7 +1345,7 @@ void Mem_PhysicalMem_Free(void* pData) // FUNCTION: SHH 0x100feff0
 
 
 
-const char* G_GetMemoryGroupName(TMemoryGroup group) // FUNCTION: SHH 0x100fcbd0
+inline const char* G_GetMemoryGroupName(TMemoryGroup group) // FUNCTION: SHH 0x100fcbd0
 {
 	switch (group)
 	{

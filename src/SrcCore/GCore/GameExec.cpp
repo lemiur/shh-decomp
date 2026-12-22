@@ -777,7 +777,7 @@ void TGame::LoadSpecialFX(bool reload) // FUNCTION: SHH 0x101bee20
 
 
 // TSpecialFXXMLPreCacher::TWeatherTextures::XML_GetInstName
-const char* TSpecialFXXMLPreCacher::TWeatherTextures::XML_GetInstName() const // FUNCTION: SHH 0x101eaa10
+inline const char* TSpecialFXXMLPreCacher::TWeatherTextures::XML_GetInstName() const // FUNCTION: SHH 0x101eaa10
 {
 	return XML_GetName();
 }

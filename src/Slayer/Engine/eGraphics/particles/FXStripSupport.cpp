@@ -65,7 +65,7 @@ void TFXStripWaveDeformer::DeformStripBackward(const TCircularArray<TFXStripSegm
 	}
 }
 // TFXStripWaveDeformer::DeformSegment
-float TFXStripWaveDeformer::DeformSegment(TFXStripSegment& thisSeg, const TFXStripSegment& nextSeg, const TVector& up, float lenFromStart, float dirtyT, float totalTimeElapsed) // FUNCTION: SHH 0x11027940
+inline float TFXStripWaveDeformer::DeformSegment(TFXStripSegment& thisSeg, const TFXStripSegment& nextSeg, const TVector& up, float lenFromStart, float dirtyT, float totalTimeElapsed) // FUNCTION: SHH 0x11027940
 {
 	float height = 0.0f;
 	for (int i = 0, len = m_waveList.Length(); i < len; ++i)

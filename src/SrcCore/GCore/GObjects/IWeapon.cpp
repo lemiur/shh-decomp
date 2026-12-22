@@ -198,16 +198,16 @@ void TWeaponComponentBase::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: 
 {
 }
 
-const char* TWeaponComponentBase::XML_GetInstName() const // FUNCTION: SHH 0x10440c00
+inline const char* TWeaponComponentBase::XML_GetInstName() const // FUNCTION: SHH 0x10440c00
 {
 	return "WeaponComponentBase";
 }
 
-void TWeaponComponentBase::PreCache(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10440d40
+inline void TWeaponComponentBase::PreCache(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10440d40
 {
 }
 
-bool TWeaponComponentBase::Question(eWeaponQuestions questionAsked, void* questionData) // FUNCTION: SHH 0x10440d50
+inline bool TWeaponComponentBase::Question(eWeaponQuestions questionAsked, void* questionData) // FUNCTION: SHH 0x10440d50
 {
 	return false;
 }

@@ -4,7 +4,7 @@
 #include "StdDynArray.hpp"
 
 
-float CubicInterpolate(float x, float v0, float v1, float v2, float v3) // FUNCTION: SHH 0x10cae700
+inline float CubicInterpolate(float x, float v0, float v1, float v2, float v3) // FUNCTION: SHH 0x10cae700
 {
 	float fP = (v3 - v2) - (v0 - v1);
 	float fQ = (v0 - v1) - fP;

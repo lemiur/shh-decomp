@@ -42,7 +42,7 @@ TArray<TString> TGameManager::m_dCustomConstantCommand;
 
 
 
-void THavokUtilInterface::CreateHavokNativeFile(int type, TString, TString, bool, bool) // FUNCTION: SHH 0x10f6a510
+inline void THavokUtilInterface::CreateHavokNativeFile(int type, TString, TString, bool, bool) // FUNCTION: SHH 0x10f6a510
 {
 }
 
@@ -52,7 +52,7 @@ void THavokUtilInterface::CreateHavokNativeFile(int type, TString, TString, bool
 
 
 
-void THavokUtilInterfaceGame::CreateHavokNativeFile(int type, TString source, TString destination, bool overwrite, bool compress) // FUNCTION: SHH 0x10f6aa90
+inline void THavokUtilInterfaceGame::CreateHavokNativeFile(int type, TString source, TString destination, bool overwrite, bool compress) // FUNCTION: SHH 0x10f6aa90
 {
 	_CreateHavokNativeFile(type, source, destination, overwrite, compress);
 }
@@ -437,7 +437,7 @@ inline TStaticParams::TStaticParams() // FUNCTION: SHH 0x10f6a620
 	strRenderDriver.Set("D3D");
 	streamingMemoryScale = 2.4f;
 }
-TStaticParams::~TStaticParams() // FUNCTION: SHH 0x10f6ab50
+inline TStaticParams::~TStaticParams() // FUNCTION: SHH 0x10f6ab50
 {
 }
 // FUNCTION: SHH 0x10f6aed0 ??_GTDynamicParams@@IAEPAXI@Z

@@ -121,7 +121,7 @@ void ICinematicsPlayer::Cine_Tick(float fElapsed) // FUNCTION: SHH 0x1075d630
 	}
 }
 
-bool ICinematicsPlayer::Cine_IsPlaying() // FUNCTION: SHH 0x1075dba0
+inline bool ICinematicsPlayer::Cine_IsPlaying() // FUNCTION: SHH 0x1075dba0
 {
 	return m_pPlayer ? m_pPlayer->Cine_IsPlaying() : 0;
 }

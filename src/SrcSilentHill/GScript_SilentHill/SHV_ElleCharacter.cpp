@@ -584,7 +584,7 @@ template TScriptState_death<char_script_Elle>::TScriptState_death(char_script_El
 // FUNCTION: SHH 0x10911cb0 ??_E?$TScriptStateImpl@Uchar_script_Elle@@@scripting@@UAEPAXI@Z
 template scripting::TScriptStateImpl<char_script_Elle>::TScriptStateImpl(char_script_Elle*, const char*, unsigned int, int);
 template TScriptState_interaction<char_script_Elle>::TScriptState_interaction(char_script_Elle*);
-void char_script_Elle::InitLocals() // FUNCTION: SHH 0x10911f50
+inline void char_script_Elle::InitLocals() // FUNCTION: SHH 0x10911f50
 {
 	parent::InitLocals();
 	sOmni_NavF = sq_idx_Female_Omni_NavF;

@@ -995,7 +995,7 @@ void TAI::Event_Delete() // FUNCTION: SHH 0x105d3c80
 	}
 }
 
-void TAI::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x105d64d0
+inline void TAI::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x105d64d0
 {
 }
 

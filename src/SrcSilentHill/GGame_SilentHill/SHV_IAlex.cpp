@@ -27,7 +27,7 @@ void IAlex::RenderReticle() // FUNCTION: SHH 0x10ccca90
 {
 }
 
-void IAlex::XML_ConstructDefaults() // FUNCTION: SHH 0x10cd18b0
+inline void IAlex::XML_ConstructDefaults() // FUNCTION: SHH 0x10cd18b0
 {
 }
 
