@@ -59,50 +59,50 @@ struct TStrippedIPointSpline;
 // FUNCTION: SHH 0x10ec0d80 ?Allocate@?$TArray@PAUTStrippedIPointSpline@@@@CAPAPAUTStrippedIPointSpline@@H@Z
 // FUNCTION: SHH 0x10ec1010 ?Erase@?$TArray@PAUTStrippedIPointSpline@@@@QAEXPAPAUTStrippedIPointSpline@@0@Z
 #include "TInstRenderData.hpp"
-template TArray<TControlPoint*>::TArray(TArray<TControlPoint*> const&);
-template TArray<TControlPoint*>::TArray();
-template TArray<TControlPoint*>::~TArray();
-template void TArray<TControlPoint*>::Clear();
-template void TArray<TControlPoint*>::Reset();
-template void TArray<TControlPoint*>::OnHeapSwitch();
-template void TArray<TControlPoint*>::OnHeapReset();
-template int TArray<TControlPoint*>::Add(TControlPoint* const&);
-template bool TArray<TControlPoint*>::Remove(int);
-template TArray<TSplineCR*>::TArray();
-template TArray<TSplineCR*>::~TArray();
-template void TArray<TSplineCR*>::OnHeapSwitch();
-template void TArray<TSplineCR*>::OnHeapReset();
-template int TArray<TSplineCR*>::Add(TSplineCR* const&);
-template bool TArray<TSplineCR*>::Remove(int);
-template bool TArray<TSplineCR*>::Contains(TSplineCR* const&)const ;
-template TArray<TStrippedIPointSpline*>::TArray();
-template TArray<TStrippedIPointSpline*>::~TArray();
-template void TArray<TStrippedIPointSpline*>::OnHeapSwitch();
-template void TArray<TStrippedIPointSpline*>::OnHeapReset();
-template int TArray<TStrippedIPointSpline*>::Add(TStrippedIPointSpline* const&);
-template bool TArray<TStrippedIPointSpline*>::Contains(TStrippedIPointSpline* const&)const ;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // FUNCTION: SHH 0x10ebd570 ?Insert@?$TArray@PAUTControlPoint@@@@QAEPAPAUTControlPoint@@PAPAU2@ABQAU2@@Z
-template TControlPoint*& TArray<TControlPoint*>::At(int);
-template TControlPoint* const& TArray<TControlPoint*>::At(int)const ;
-template void TArray<TControlPoint*>::Erase(TControlPoint**, TControlPoint**);
-template void TArray<TControlPoint*>::Expand(int);
-template void TArray<TControlPoint*>::MoveToNewBuffer();
-template TSplineCR*& TArray<TSplineCR*>::At(int);
-template void TArray<TSplineCR*>::Erase(TSplineCR**, TSplineCR**);
-template void TArray<TSplineCR*>::Expand(int);
-template void TArray<TSplineCR*>::MoveToNewBuffer();
-template void TArray<TStrippedIPointSpline*>::Expand(int);
-template void TArray<TStrippedIPointSpline*>::MoveToNewBuffer();
-template void TArray<TControlPoint*>::SetAllocLength(int);
-template TControlPoint** TArray<TControlPoint*>::Allocate(int);
-template void TArray<TControlPoint*>::Add<TControlPoint* const*>(TControlPoint* const*, TControlPoint* const*);
-template void TArray<TSplineCR*>::SetAllocLength(int);
-template TSplineCR** TArray<TSplineCR*>::Allocate(int);
-template void TArray<TStrippedIPointSpline*>::SetAllocLength(int);
-template TStrippedIPointSpline** TArray<TStrippedIPointSpline*>::Allocate(int);
-template void TArray<TStrippedIPointSpline*>::Erase(TStrippedIPointSpline**, TStrippedIPointSpline**);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // FUNCTION: SHH 0x10ebec90 ?Add@?$TArray@PAUTControlPoint@@@@QAEXABU1@@Z
-template void TArray<TControlPoint*>::Add(TArray<TControlPoint*> const&);
+
 
 INSTANCE_IMPLEMENT(IPointSpline, IPoint) // FUNCTION: SHH 0x10ea8380 // FUNCTION: SHH 0x10ea8390 // FUNCTION: SHH 0x10ea83a0 // FUNCTION: SHH 0x10ea83b0 // FUNCTION: SHH 0x10ea83c0
 
@@ -1998,81 +1998,81 @@ struct TArchive;
 struct TProperty;
 struct TRTTI;
 // FUNCTION: SHH 0x10ebd8a0 ??0?$TArray@UTStrippedIPointSpline@@@@QAE@XZ
-template TArray<TStrippedIPointSpline>::TArray();
+
 // FUNCTION: SHH 0x10ebd920 ??1?$TArray@UTStrippedIPointSpline@@@@UAE@XZ
-template TArray<TStrippedIPointSpline>::~TArray();
+
 // FUNCTION: SHH 0x10ebda30 ?Reset@?$TArray@UTStrippedIPointSpline@@@@QAEXXZ
-template void TArray<TStrippedIPointSpline>::Reset();
+
 // FUNCTION: SHH 0x10ebdb00 ?OnHeapSwitch@?$TArray@UTStrippedIPointSpline@@@@UAEXXZ
-template void TArray<TStrippedIPointSpline>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10ebdb40 ?OnHeapReset@?$TArray@UTStrippedIPointSpline@@@@UAEXXZ
-template void TArray<TStrippedIPointSpline>::OnHeapReset();
+
 // FUNCTION: SHH 0x10ebdc20 ?Add@?$TArray@UTStrippedIPointSpline@@@@QAEHABUTStrippedIPointSpline@@@Z
-template int TArray<TStrippedIPointSpline>::Add(TStrippedIPointSpline const&);
+
 // FUNCTION: SHH 0x10ebe7f0 ??$ClearAndDelete@U?$TArray@PAUTControlPoint@@@@@@YAXAAU?$TArray@PAUTControlPoint@@@@@Z
-template void ClearAndDelete<TArray<TControlPoint*> >(TArray<TControlPoint*>&);
+
 // FUNCTION: SHH 0x10ebef50 ?At@?$TArray@UTStrippedIPointSpline@@@@QAEAAUTStrippedIPointSpline@@H@Z
-template TStrippedIPointSpline& TArray<TStrippedIPointSpline>::At(int);
+
 // FUNCTION: SHH 0x10ebf040 ?Expand@?$TArray@UTStrippedIPointSpline@@@@AAEXH@Z
-template void TArray<TStrippedIPointSpline>::Expand(int);
+
 // FUNCTION: SHH 0x10ebf0e0 ?MoveToNewBuffer@?$TArray@UTStrippedIPointSpline@@@@AAEXXZ
-template void TArray<TStrippedIPointSpline>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10ebf920 ??1?$TProperty_GroupList@UTStrippedIPointSpline@@@@UAE@XZ
-template TProperty_GroupList<TStrippedIPointSpline>::~TProperty_GroupList();
+
 // FUNCTION: SHH 0x10ebf940 ?GetTypeInfo@?$TProperty_GroupList@UTStrippedIPointSpline@@@@UBE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TProperty_GroupList<TStrippedIPointSpline>::GetTypeInfo()const ;
+
 // FUNCTION: SHH 0x10ebf970 ?IsTypeOf@?$TProperty_GroupList@UTStrippedIPointSpline@@@@UBE_NUTTypeInfoPrim@@@Z
-template bool TProperty_GroupList<TStrippedIPointSpline>::IsTypeOf(TTypeInfoPrim)const ;
+
 // FUNCTION: SHH 0x10ebf9f0 ?GetParentTypeInfo@?$TProperty_GroupList@UTStrippedIPointSpline@@@@UBE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TProperty_GroupList<TStrippedIPointSpline>::GetParentTypeInfo()const ;
+
 // FUNCTION: SHH 0x10ebfa20 ?GetTypeName@?$TProperty_GroupList@UTStrippedIPointSpline@@@@UAEPBDXZ
-template char const* TProperty_GroupList<TStrippedIPointSpline>::GetTypeName();
+
 // FUNCTION: SHH 0x10ebfa40 ?NewProperty@?$TProperty_GroupList@UTStrippedIPointSpline@@@@UBEPAUTProperty@@XZ
-template TProperty* TProperty_GroupList<TStrippedIPointSpline>::NewProperty()const ;
+
 // FUNCTION: SHH 0x10ebfb20 ?GetPropertyDataPtrForItem@?$TProperty_GroupList@UTStrippedIPointSpline@@@@UBEPAXQAXF@Z
-template void* TProperty_GroupList<TStrippedIPointSpline>::GetPropertyDataPtrForItem(void* const, short)const ;
+
 // FUNCTION: SHH 0x10ebfb50 ?GetValue@?$TProperty_GroupList@UTStrippedIPointSpline@@@@UBEPAUTStrippedIPointSpline@@QAXF@Z
-template TStrippedIPointSpline* TProperty_GroupList<TStrippedIPointSpline>::GetValue(void* const, short)const ;
+
 // FUNCTION: SHH 0x10ebfbf0 ?SetValue@?$TProperty_GroupList@UTStrippedIPointSpline@@@@UAEXPAXABQAUTStrippedIPointSpline@@F@Z
-template void TProperty_GroupList<TStrippedIPointSpline>::SetValue(void*, TStrippedIPointSpline* const&, short);
+
 // FUNCTION: SHH 0x10ebfc70 ?SerializeList@?$TProperty_GroupList@UTStrippedIPointSpline@@@@MAEXAAUTArchive@@PAX1@Z
-template void TProperty_GroupList<TStrippedIPointSpline>::SerializeList(TArchive&, void*, void*);
+
 // FUNCTION: SHH 0x10ebfd70 ?SerializeItem@?$TProperty_GroupList@UTStrippedIPointSpline@@@@MAEXAAUTArchive@@PAX1F@Z
-template void TProperty_GroupList<TStrippedIPointSpline>::SerializeItem(TArchive&, void*, void*, short);
+
 // FUNCTION: SHH 0x10ebfdd0 ?ConstrainItem@?$TProperty_GroupList@UTStrippedIPointSpline@@@@MAEXPAXF@Z
-template void TProperty_GroupList<TStrippedIPointSpline>::ConstrainItem(void*, short);
+
 // FUNCTION: SHH 0x10ebfe10 ?NewProperty@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTStrippedIPointSpline@@@@UTStrippedIPointSpline@@UTProperty_GroupInterface@@PAU2@@@UBEPAUTProperty@@XZ
-template TProperty* TPropertyTemplateBase<TProperty_GroupList<TStrippedIPointSpline>, TStrippedIPointSpline, TProperty_GroupInterface, TStrippedIPointSpline*>::NewProperty()const ;
+
 // FUNCTION: SHH 0x10ebfec0 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTStrippedIPointSpline@@@@UTStrippedIPointSpline@@UTProperty_GroupInterface@@PAU2@@@UAEHQAX0@Z
-template int TPropertyTemplateBase<TProperty_GroupList<TStrippedIPointSpline>, TStrippedIPointSpline, TProperty_GroupInterface, TStrippedIPointSpline*>::AddItem(void* const, void* const);
+
 // FUNCTION: SHH 0x10ebff40 ?RemoveItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTStrippedIPointSpline@@@@UTStrippedIPointSpline@@UTProperty_GroupInterface@@PAU2@@@UAEXQAXF@Z
-template void TPropertyTemplateBase<TProperty_GroupList<TStrippedIPointSpline>, TStrippedIPointSpline, TProperty_GroupInterface, TStrippedIPointSpline*>::RemoveItem(void* const, short);
+
 // FUNCTION: SHH 0x10ebff80 ?GetListLength@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTStrippedIPointSpline@@@@UTStrippedIPointSpline@@UTProperty_GroupInterface@@PAU2@@@UBEHQAX@Z
-template int TPropertyTemplateBase<TProperty_GroupList<TStrippedIPointSpline>, TStrippedIPointSpline, TProperty_GroupInterface, TStrippedIPointSpline*>::GetListLength(void* const)const ;
+
 // FUNCTION: SHH 0x10ebffc0 ?SetToDefault@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTStrippedIPointSpline@@@@UTStrippedIPointSpline@@UTProperty_GroupInterface@@PAU2@@@UAEXPAX0F@Z
-template void TPropertyTemplateBase<TProperty_GroupList<TStrippedIPointSpline>, TStrippedIPointSpline, TProperty_GroupInterface, TStrippedIPointSpline*>::SetToDefault(void*, void*, short);
+
 // FUNCTION: SHH 0x10ec0020 ?Serialize@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTStrippedIPointSpline@@@@UTStrippedIPointSpline@@UTProperty_GroupInterface@@PAU2@@@UAEXAAUTArchive@@PAX1F@Z
-template void TPropertyTemplateBase<TProperty_GroupList<TStrippedIPointSpline>, TStrippedIPointSpline, TProperty_GroupInterface, TStrippedIPointSpline*>::Serialize(TArchive&, void*, void*, short);
+
 // FUNCTION: SHH 0x10ec00a0 ?Constrain@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTStrippedIPointSpline@@@@UTStrippedIPointSpline@@UTProperty_GroupInterface@@PAU2@@@UAEXPAXF@Z
-template void TPropertyTemplateBase<TProperty_GroupList<TStrippedIPointSpline>, TStrippedIPointSpline, TProperty_GroupInterface, TStrippedIPointSpline*>::Constrain(void*, short);
+
 // FUNCTION: SHH 0x10ec0150 ?GetList@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTStrippedIPointSpline@@@@UTStrippedIPointSpline@@UTProperty_GroupInterface@@PAU2@@@MBEAAU?$TArray@UTStrippedIPointSpline@@@@QAX@Z
-template TArray<TStrippedIPointSpline>& TPropertyTemplateBase<TProperty_GroupList<TStrippedIPointSpline>, TStrippedIPointSpline, TProperty_GroupInterface, TStrippedIPointSpline*>::GetList(void* const)const ;
+
 // FUNCTION: SHH 0x10ec01b0 ?GetData@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTStrippedIPointSpline@@@@UTStrippedIPointSpline@@UTProperty_GroupInterface@@PAU2@@@MBEAAUTStrippedIPointSpline@@QAXF@Z
-template TStrippedIPointSpline& TPropertyTemplateBase<TProperty_GroupList<TStrippedIPointSpline>, TStrippedIPointSpline, TProperty_GroupInterface, TStrippedIPointSpline*>::GetData(void* const, short)const ;
+
 // FUNCTION: SHH 0x10ec0270 ?IsEqualItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTStrippedIPointSpline@@@@UTStrippedIPointSpline@@UTProperty_GroupInterface@@PAU2@@@MAE_NPAXPAUTProperty@@00F@Z
-template bool TPropertyTemplateBase<TProperty_GroupList<TStrippedIPointSpline>, TStrippedIPointSpline, TProperty_GroupInterface, TStrippedIPointSpline*>::IsEqualItem(void*, TProperty*, void*, void*, short);
+
 // FUNCTION: SHH 0x10ec05b0 ?SetLength@?$TArray@UTStrippedIPointSpline@@@@QAEXHABUTStrippedIPointSpline@@@Z
-template void TArray<TStrippedIPointSpline>::SetLength(int, TStrippedIPointSpline const&);
+
 // FUNCTION: SHH 0x10ec06f0 ?Remove@?$TArray@UTStrippedIPointSpline@@@@QAE_NH@Z
-template bool TArray<TStrippedIPointSpline>::Remove(int);
+
 // FUNCTION: SHH 0x10ec0760 ?SetAllocLength@?$TArray@UTStrippedIPointSpline@@@@QAEXH@Z
-template void TArray<TStrippedIPointSpline>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10ec08c0 ?Allocate@?$TArray@UTStrippedIPointSpline@@@@CAPAUTStrippedIPointSpline@@H@Z
-template TStrippedIPointSpline* TArray<TStrippedIPointSpline>::Allocate(int);
+
 // FUNCTION: SHH 0x10ec0dd0 ??$rtti_cast@U?$TProperty_GroupList@UTStrippedIPointSpline@@@@@@YAPAU?$TProperty_GroupList@UTStrippedIPointSpline@@@@PAUTRTTI@@@Z
-template TProperty_GroupList<TStrippedIPointSpline>* rtti_cast<TProperty_GroupList<TStrippedIPointSpline> >(TRTTI*);
+
 // FUNCTION: SHH 0x10ec0e40 ?Erase@?$TArray@UTStrippedIPointSpline@@@@QAEXPAUTStrippedIPointSpline@@0@Z
-template void TArray<TStrippedIPointSpline>::Erase(TStrippedIPointSpline*, TStrippedIPointSpline*);
+
 // FUNCTION: SHH 0x10ebe8d0 ??_G?$TArray@UTStrippedIPointSpline@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10ec02f0 ??_G?$TProperty_GroupList@UTStrippedIPointSpline@@@@UAEPAXI@Z
 bool TSplineCR::PrependControlPoint(TVector& Position, const TVector& Up, bool bLinear, float DeviationUp, float DeviationDown, float DeviationRight, float DeviationLeft) // FUNCTION: SHH 0x10eaf020

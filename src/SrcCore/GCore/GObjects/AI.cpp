@@ -1357,44 +1357,44 @@ ICharacter* TAI::LastEnemy() const // FUNCTION: SHH 0x105d49d0
 // FUNCTION: SHH 0x105d77b0 ?Allocate@?$TArray@PAUTDodgeEntry@@@@CAPAPAUTDodgeEntry@@H@Z
 // FUNCTION: SHH 0x105d7800 ?Erase@?$TArray@PAUTDodgeEntry@@@@QAEXPAPAUTDodgeEntry@@0@Z
 
-template TArray<TAIStateBase*>::TArray();
-template TArray<TAIStateBase*>::~TArray();
-template void TArray<TAIStateBase*>::OnHeapSwitch();
-template void TArray<TAIStateBase*>::OnHeapReset();
-template TArray<TDodgeEntry*>::TArray();
-template TArray<TDodgeEntry*>::~TArray();
-template void TArray<TDodgeEntry*>::Clear();
-template void TArray<TDodgeEntry*>::OnHeapSwitch();
-template void TArray<TDodgeEntry*>::OnHeapReset();
-template int TArray<TDodgeEntry*>::Add(TDodgeEntry* const&);
-template TDodgeEntry*& TArray<TDodgeEntry*>::At(int);
-template void TArray<TDodgeEntry*>::Expand(int);
-template void TArray<TDodgeEntry*>::MoveToNewBuffer();
-template void TArray<TDodgeEntry*>::SetAllocLength(int);
-template TDodgeEntry** TArray<TDodgeEntry*>::Allocate(int);
-template void TArray<TDodgeEntry*>::Erase(TDodgeEntry**, TDodgeEntry**);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x105d6a90 ??0?$TArray@UTAICounterRule@@@@QAE@XZ
-template TArray<TAICounterRule>::TArray();
+
 // FUNCTION: SHH 0x105d6b10 ??1?$TArray@UTAICounterRule@@@@UAE@XZ
-template TArray<TAICounterRule>::~TArray();
+
 // FUNCTION: SHH 0x105d6c10 ?OnHeapSwitch@?$TArray@UTAICounterRule@@@@UAEXXZ
-template void TArray<TAICounterRule>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x105d6c50 ?OnHeapReset@?$TArray@UTAICounterRule@@@@UAEXXZ
-template void TArray<TAICounterRule>::OnHeapReset();
+
 // FUNCTION: SHH 0x105d71f0 ??_G?$TArray@UTAICounterRule@@@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x105d6800 ??0?$TArray@USequenceWithChance@TAI@@@@QAE@XZ
-template TArray<TAI::SequenceWithChance>::TArray();
+
 // FUNCTION: SHH 0x105d6880 ??1?$TArray@USequenceWithChance@TAI@@@@UAE@XZ
-template TArray<TAI::SequenceWithChance>::~TArray();
+
 // FUNCTION: SHH 0x105d6980 ?OnHeapSwitch@?$TArray@USequenceWithChance@TAI@@@@UAEXXZ
-template void TArray<TAI::SequenceWithChance>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x105d69c0 ?OnHeapReset@?$TArray@USequenceWithChance@TAI@@@@UAEXXZ
-template void TArray<TAI::SequenceWithChance>::OnHeapReset();
+
 // FUNCTION: SHH 0x105d71b0 ??_G?$TArray@USequenceWithChance@TAI@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x105d7270 ?At@?$TArray@USequenceWithChance@TAI@@@@QAEAAUSequenceWithChance@TAI@@H@Z
-template TAI::SequenceWithChance& TArray<TAI::SequenceWithChance>::At(int);
+
 // FUNCTION: SHH 0x105d7360 ??$Destroy@PAUSequenceWithChance@TAI@@@opt@@YAXPAUSequenceWithChance@TAI@@0@Z
-template void opt::Destroy<TAI::SequenceWithChance*>(TAI::SequenceWithChance*, TAI::SequenceWithChance*);
+
 // FUNCTION: SHH 0x105d64e0 ?IsCurCategory@TCharState@@QBE_NIIII@Z

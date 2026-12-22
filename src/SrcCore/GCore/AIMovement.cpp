@@ -1248,15 +1248,15 @@ void TAIMovement::DebugText(TArray<TString>& text, TAI* pAI) const // FUNCTION: 
 // FUNCTION: SHH 0x1069b790 ?Allocate@?$TArray@PAUTAIMovementControllerBase@@@@CAPAPAUTAIMovementControllerBase@@H@Z
 // FUNCTION: SHH 0x1069b7e0 ?Erase@?$TArray@PAUTAIMovementControllerBase@@@@QAEXPAPAUTAIMovementControllerBase@@0@Z
 
-template TArray<TAIMovementControllerBase*>::TArray();
-template TArray<TAIMovementControllerBase*>::~TArray();
-template void TArray<TAIMovementControllerBase*>::Clear();
-template void TArray<TAIMovementControllerBase*>::OnHeapSwitch();
-template void TArray<TAIMovementControllerBase*>::OnHeapReset();
-template int TArray<TAIMovementControllerBase*>::Add(TAIMovementControllerBase* const&);
-template void TArray<TAIMovementControllerBase*>::Expand(int);
-template void TArray<TAIMovementControllerBase*>::MoveToNewBuffer();
-template void TArray<TAIMovementControllerBase*>::SetAllocLength(int);
-template TAIMovementControllerBase** TArray<TAIMovementControllerBase*>::Allocate(int);
-template void TArray<TAIMovementControllerBase*>::Erase(TAIMovementControllerBase**, TAIMovementControllerBase**);
+
+
+
+
+
+
+
+
+
+
+
 // FUNCTION: SHH 0x1069ae50 ??_ETAIMovement@@UAEPAXI@Z

@@ -2069,120 +2069,120 @@ void TCineMusic::RestoreVolume() // FUNCTION: SHH 0x10770680 // Verify the dynam
 // FUNCTION: SHH 0x107755b0 ??4TStreamedCinematicObject@@QAEAAU0@ABU0@@Z
 
 // FUNCTION: SHH 0x107737d0 ?Clear@?$TArray@PAUTGMMesh@@@@QAEXXZ
-template void TArray<TGMMesh*>::Clear();
+
 // FUNCTION: SHH 0x10773f80 ??0?$TArray@UTFileDependency@@@@QAE@XZ
-template TArray<TFileDependency>::TArray();
+
 // FUNCTION: SHH 0x10774000 ??1?$TArray@UTFileDependency@@@@UAE@XZ
-template TArray<TFileDependency>::~TArray();
+
 // FUNCTION: SHH 0x10774100 ?OnHeapSwitch@?$TArray@UTFileDependency@@@@UAEXXZ
-template void TArray<TFileDependency>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10774140 ?OnHeapReset@?$TArray@UTFileDependency@@@@UAEXXZ
-template void TArray<TFileDependency>::OnHeapReset();
+
 // FUNCTION: SHH 0x10774ba0 ?At@?$TArray@PAUTGMMesh@@@@QAEAAPAUTGMMesh@@H@Z
-template TGMMesh*& TArray<TGMMesh*>::At(int);
+
 // FUNCTION: SHH 0x10775370 ?At@?$TArray@UTFileDependency@@@@QAEAAUTFileDependency@@H@Z
-template TFileDependency& TArray<TFileDependency>::At(int);
+
 // FUNCTION: SHH 0x10775460 ??$Destroy@PAUTFileDependency@@@opt@@YAXPAUTFileDependency@@0@Z
-template void opt::Destroy<TFileDependency*>(TFileDependency*, TFileDependency*);
+
 // FUNCTION: SHH 0x107767e0 ??0?$TArray@PAUTGMMesh@@@@QAE@XZ
-template TArray<TGMMesh*>::TArray();
+
 // FUNCTION: SHH 0x10776860 ?OnHeapSwitch@?$TArray@PAUTGMMesh@@@@UAEXXZ
-template void TArray<TGMMesh*>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x107768a0 ?OnHeapReset@?$TArray@PAUTGMMesh@@@@UAEXXZ
-template void TArray<TGMMesh*>::OnHeapReset();
+
 // FUNCTION: SHH 0x107769a0 ??1?$TArray@PAUTGMMesh@@@@UAE@XZ
-template TArray<TGMMesh*>::~TArray();
+
 // FUNCTION: SHH 0x10774490 ??_E?$TArray@UTFileDependency@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10776960 ??_E?$TArray@PAUTGMMesh@@@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x107731f0 ??0?$TArray@UTStreamedCinematicObject@@@@QAE@XZ
-template TArray<TStreamedCinematicObject>::TArray();
+
 // FUNCTION: SHH 0x10773270 ??1?$TArray@UTStreamedCinematicObject@@@@UAE@XZ
-template TArray<TStreamedCinematicObject>::~TArray();
+
 // FUNCTION: SHH 0x10773370 ?Clear@?$TArray@UTStreamedCinematicObject@@@@QAEXXZ
-template void TArray<TStreamedCinematicObject>::Clear();
+
 // FUNCTION: SHH 0x10773400 ?OnHeapSwitch@?$TArray@UTStreamedCinematicObject@@@@UAEXXZ
-template void TArray<TStreamedCinematicObject>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10773440 ?OnHeapReset@?$TArray@UTStreamedCinematicObject@@@@UAEXXZ
-template void TArray<TStreamedCinematicObject>::OnHeapReset();
+
 // FUNCTION: SHH 0x10773510 ?Add@?$TArray@UTStreamedCinematicObject@@@@QAEHABUTStreamedCinematicObject@@@Z
-template int TArray<TStreamedCinematicObject>::Add(TStreamedCinematicObject const&);
+
 // FUNCTION: SHH 0x10773760 ?Remove@?$TArray@UTStreamedCinematicObject@@@@QAE_NH@Z
-template bool TArray<TStreamedCinematicObject>::Remove(int);
+
 // FUNCTION: SHH 0x10773850 ??0?$TArray@UTFXRecord@@@@QAE@XZ
-template TArray<TFXRecord>::TArray();
+
 // FUNCTION: SHH 0x107738d0 ??1?$TArray@UTFXRecord@@@@UAE@XZ
-template TArray<TFXRecord>::~TArray();
+
 // FUNCTION: SHH 0x107739d0 ?OnHeapSwitch@?$TArray@UTFXRecord@@@@UAEXXZ
-template void TArray<TFXRecord>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10773a10 ?OnHeapReset@?$TArray@UTFXRecord@@@@UAEXXZ
-template void TArray<TFXRecord>::OnHeapReset();
+
 // FUNCTION: SHH 0x10773ae0 ?Add@?$TArray@UTFXRecord@@@@QAEHABUTFXRecord@@@Z
-template int TArray<TFXRecord>::Add(TFXRecord const&);
+
 // FUNCTION: SHH 0x10773cd0 ??0?$TArray@UTTextureHintRecord@@@@QAE@XZ
-template TArray<TTextureHintRecord>::TArray();
+
 // FUNCTION: SHH 0x10773d50 ??1?$TArray@UTTextureHintRecord@@@@UAE@XZ
-template TArray<TTextureHintRecord>::~TArray();
+
 // FUNCTION: SHH 0x10773e60 ?OnHeapSwitch@?$TArray@UTTextureHintRecord@@@@UAEXXZ
-template void TArray<TTextureHintRecord>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10773ea0 ?OnHeapReset@?$TArray@UTTextureHintRecord@@@@UAEXXZ
-template void TArray<TTextureHintRecord>::OnHeapReset();
+
 // FUNCTION: SHH 0x10774750 ?At@?$TArray@UTStreamedCinematicObject@@@@QAEAAUTStreamedCinematicObject@@H@Z
-template TStreamedCinematicObject& TArray<TStreamedCinematicObject>::At(int);
+
 // FUNCTION: SHH 0x10774840 ?At@?$TArray@UTStreamedCinematicObject@@@@QBEABUTStreamedCinematicObject@@H@Z
-template TStreamedCinematicObject const& TArray<TStreamedCinematicObject>::At(int)const ;
+
 // FUNCTION: SHH 0x10774930 ?Erase@?$TArray@UTStreamedCinematicObject@@@@QAEXPAUTStreamedCinematicObject@@0@Z
-template void TArray<TStreamedCinematicObject>::Erase(TStreamedCinematicObject*, TStreamedCinematicObject*);
+
 // FUNCTION: SHH 0x10774a20 ?Expand@?$TArray@UTStreamedCinematicObject@@@@AAEXH@Z
-template void TArray<TStreamedCinematicObject>::Expand(int);
+
 // FUNCTION: SHH 0x10774ac0 ?MoveToNewBuffer@?$TArray@UTStreamedCinematicObject@@@@AAEXXZ
-template void TArray<TStreamedCinematicObject>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10774b40 ??$Destroy@PAUTStreamedCinematicObject@@@opt@@YAXPAUTStreamedCinematicObject@@0@Z
-template void opt::Destroy<TStreamedCinematicObject*>(TStreamedCinematicObject*, TStreamedCinematicObject*);
+
 // FUNCTION: SHH 0x10774c90 ??0?$TArray@UTFXRecord@@@@QAE@ABU0@@Z
-template TArray<TFXRecord>::TArray(TArray<TFXRecord> const&);
+
 // FUNCTION: SHH 0x10774d60 ?At@?$TArray@UTFXRecord@@@@QAEAAUTFXRecord@@H@Z
-template TFXRecord& TArray<TFXRecord>::At(int);
+
 // FUNCTION: SHH 0x10774e50 ?Expand@?$TArray@UTFXRecord@@@@AAEXH@Z
-template void TArray<TFXRecord>::Expand(int);
+
 // FUNCTION: SHH 0x10774ef0 ?MoveToNewBuffer@?$TArray@UTFXRecord@@@@AAEXXZ
-template void TArray<TFXRecord>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10774f70 ??$Destroy@PAUTFXRecord@@@opt@@YAXPAUTFXRecord@@0@Z
-template void opt::Destroy<TFXRecord*>(TFXRecord*, TFXRecord*);
+
 // FUNCTION: SHH 0x10774fd0 ??0?$TArray@UTTextureHintRecord@@@@QAE@ABU0@@Z
-template TArray<TTextureHintRecord>::TArray(TArray<TTextureHintRecord> const&);
+
 // FUNCTION: SHH 0x107750a0 ?At@?$TArray@UTTextureHintRecord@@@@QAEAAUTTextureHintRecord@@H@Z
-template TTextureHintRecord& TArray<TTextureHintRecord>::At(int);
+
 // FUNCTION: SHH 0x10775190 ?At@?$TArray@UTShot@TAnimatedCinematicData@@@@QBEABUTShot@TAnimatedCinematicData@@H@Z
 // FUNCTION: SHH 0x10775280 ?At@?$TArray@PAUTCinematicObject@TAnimatedCinematicData@@@@QBEABQAUTCinematicObject@TAnimatedCinematicData@@H@Z
 // FUNCTION: SHH 0x107754c0 ?At@?$TArray@UTCinMeshRenderLink@@@@QBEABUTCinMeshRenderLink@@H@Z
-template TCinMeshRenderLink const& TArray<TCinMeshRenderLink>::At(int)const ;
+
 // FUNCTION: SHH 0x10775980 ?SetAllocLength@?$TArray@UTStreamedCinematicObject@@@@QAEXH@Z
-template void TArray<TStreamedCinematicObject>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10775af0 ?Allocate@?$TArray@UTStreamedCinematicObject@@@@CAPAUTStreamedCinematicObject@@H@Z
-template TStreamedCinematicObject* TArray<TStreamedCinematicObject>::Allocate(int);
+
 // FUNCTION: SHH 0x10775c00 ??4?$TArray@UTFXRecord@@@@QAEAAU0@ABU0@@Z
-template TArray<TFXRecord>& TArray<TFXRecord>::operator=(TArray<TFXRecord> const&);
+
 // FUNCTION: SHH 0x10775ce0 ?Add@?$TArray@UTFXRecord@@@@QAEXABU1@@Z
-template void TArray<TFXRecord>::Add(TArray<TFXRecord> const&);
+
 // FUNCTION: SHH 0x10775d70 ?SetAllocLength@?$TArray@UTFXRecord@@@@QAEXH@Z
-template void TArray<TFXRecord>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10775ee0 ?Allocate@?$TArray@UTFXRecord@@@@CAPAUTFXRecord@@H@Z
-template TFXRecord* TArray<TFXRecord>::Allocate(int);
+
 // FUNCTION: SHH 0x10776000 ??4?$TArray@UTTextureHintRecord@@@@QAEAAU0@ABU0@@Z
-template TArray<TTextureHintRecord>& TArray<TTextureHintRecord>::operator=(TArray<TTextureHintRecord> const&);
+
 // FUNCTION: SHH 0x107760e0 ?Add@?$TArray@UTTextureHintRecord@@@@QAEXABU1@@Z
-template void TArray<TTextureHintRecord>::Add(TArray<TTextureHintRecord> const&);
+
 // FUNCTION: SHH 0x10776260 ?Reset@?$TArray@UTFXRecord@@@@QAEXXZ
-template void TArray<TFXRecord>::Reset();
+
 // FUNCTION: SHH 0x10776320 ?Erase@?$TArray@UTFXRecord@@@@QAEXPAUTFXRecord@@0@Z
-template void TArray<TFXRecord>::Erase(TFXRecord*, TFXRecord*);
+
 // FUNCTION: SHH 0x10776410 ??$Add@PBUTFXRecord@@@?$TArray@UTFXRecord@@@@QAEXPBUTFXRecord@@0@Z
-template void TArray<TFXRecord>::Add<TFXRecord const*>(TFXRecord const*, TFXRecord const*);
+
 // FUNCTION: SHH 0x10776450 ?Reset@?$TArray@UTTextureHintRecord@@@@QAEXXZ
-template void TArray<TTextureHintRecord>::Reset();
+
 // FUNCTION: SHH 0x10776520 ??$Add@PBUTTextureHintRecord@@@?$TArray@UTTextureHintRecord@@@@QAEXPBUTTextureHintRecord@@0@Z
-template void TArray<TTextureHintRecord>::Add<TTextureHintRecord const*>(TTextureHintRecord const*, TTextureHintRecord const*);
+
 // FUNCTION: SHH 0x10774250 ??_G?$TArray@UTStreamedCinematicObject@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10774410 ??_G?$TArray@UTFXRecord@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10774450 ??_E?$TArray@UTTextureHintRecord@@@@UAEPAXI@Z
@@ -2201,23 +2201,23 @@ template void TArray<TTextureHintRecord>::Add<TTextureHintRecord const*>(TTextur
 // FUNCTION: SHH 0x10772ee0 ?OnHeapSwitch@?$TArray@UTUnfoundObject@IStreamedCinematicManager@@@@UAEXXZ
 // FUNCTION: SHH 0x10772f20 ?OnHeapReset@?$TArray@UTUnfoundObject@IStreamedCinematicManager@@@@UAEXXZ
 // FUNCTION: SHH 0x10772ff0 ?Add@?$TArray@UTUnfoundObject@IStreamedCinematicManager@@@@QAEHABUTUnfoundObject@IStreamedCinematicManager@@@Z // Needs the original member call site to emit the protected record instantiation.
-template int TArray<IStreamedCinematicManager::TUnfoundObject>::Add(const IStreamedCinematicManager::TUnfoundObject&);
+
 // FUNCTION: SHH 0x10774210 ??_E?$TArray@UTUnfoundObject@IStreamedCinematicManager@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x107744d0 ?At@?$TArray@UTUnfoundObject@IStreamedCinematicManager@@@@QAEAAUTUnfoundObject@IStreamedCinematicManager@@H@Z
 // FUNCTION: SHH 0x107745c0 ?Expand@?$TArray@UTUnfoundObject@IStreamedCinematicManager@@@@AAEXH@Z // Needs the original member call site to emit the protected record instantiation.
-template void TArray<IStreamedCinematicManager::TUnfoundObject>::Expand(int);
+
 // FUNCTION: SHH 0x10774660 ?MoveToNewBuffer@?$TArray@UTUnfoundObject@IStreamedCinematicManager@@@@AAEXXZ // Needs the original member call site to emit the protected record instantiation.
-template void TArray<IStreamedCinematicManager::TUnfoundObject>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x107746e0 ??$Destroy@PAUTUnfoundObject@IStreamedCinematicManager@@@opt@@YAXPAUTUnfoundObject@IStreamedCinematicManager@@0@Z
 // FUNCTION: SHH 0x107756e0 ?SetAllocLength@?$TArray@UTUnfoundObject@IStreamedCinematicManager@@@@QAEXH@Z // Needs the original member call site to emit the protected record instantiation.
-template void TArray<IStreamedCinematicManager::TUnfoundObject>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10775850 ?Allocate@?$TArray@UTUnfoundObject@IStreamedCinematicManager@@@@CAPAUTUnfoundObject@IStreamedCinematicManager@@H@Z // VC8 requires the original member call site to emit this protected record allocator.
 // FUNCTION: SHH 0x107758a0 ??$UninitializedCopy@PAUTUnfoundObject@IStreamedCinematicManager@@PAU12@@opt@@YAXPAUTUnfoundObject@IStreamedCinematicManager@@00@Z // Needs the original member call site to emit the protected record instantiation.
-template void opt::UninitializedCopy<IStreamedCinematicManager::TUnfoundObject*, IStreamedCinematicManager::TUnfoundObject*>(IStreamedCinematicManager::TUnfoundObject*, IStreamedCinematicManager::TUnfoundObject*, IStreamedCinematicManager::TUnfoundObject*);
+
 // FUNCTION: SHH 0x10776170 ?Erase@?$TArray@UTUnfoundObject@IStreamedCinematicManager@@@@QAEXPAUTUnfoundObject@IStreamedCinematicManager@@0@Z // Needs the original member call site to emit the protected record instantiation.
-template void TArray<IStreamedCinematicManager::TUnfoundObject>::Erase(IStreamedCinematicManager::TUnfoundObject*, IStreamedCinematicManager::TUnfoundObject*);
+
 // FUNCTION: SHH 0x10776560 ??$MoveOpt@PAUTUnfoundObject@IStreamedCinematicManager@@PAU12@@detail@opt@@YAXPAUTUnfoundObject@IStreamedCinematicManager@@00U?$IsPODTag@$0A@@01@@Z // Verify the record copy and destructor calls in the relocation loop.
-template void opt::detail::MoveOpt<IStreamedCinematicManager::TUnfoundObject*, IStreamedCinematicManager::TUnfoundObject*>(IStreamedCinematicManager::TUnfoundObject*, IStreamedCinematicManager::TUnfoundObject*, IStreamedCinematicManager::TUnfoundObject*, opt::detail::IsPODTag<false>);
+
 
 
 

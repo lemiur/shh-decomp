@@ -1407,36 +1407,36 @@ struct IPartnerManager;
 // FUNCTION: SHH 0x105a0dc0 ?Mult_Confidence@TAIBrain@@QAEXM@Z
 // FUNCTION: SHH 0x105a0e90 ??1TAICounterRule@@QAE@XZ
 // FUNCTION: SHH 0x105a0eb0 ?Add@?$TArray@UTAICounterRule@@@@QAEHABUTAICounterRule@@@Z
-template int TArray<TAICounterRule>::Add(TAICounterRule const&);
+
 // FUNCTION: SHH 0x105a10d0 ?Add@?$TArray@PAUTAIBranch@@@@QAEHABQAUTAIBranch@@@Z
-template int TArray<TAIBranch*>::Add(TAIBranch* const&);
+
 // FUNCTION: SHH 0x105a1230 ?At@?$TArray@U?$IInstancePtr@UICharacter@@@@@@QBEABU?$IInstancePtr@UICharacter@@@@H@Z
-template IInstancePtr<ICharacter> const& TArray<IInstancePtr<ICharacter> >::At(int)const ;
+
 // FUNCTION: SHH 0x105a1320 ?Expand@?$TArray@UTAICounterRule@@@@AAEXH@Z
-template void TArray<TAICounterRule>::Expand(int);
+
 // FUNCTION: SHH 0x105a13c0 ?MoveToNewBuffer@?$TArray@UTAICounterRule@@@@AAEXXZ
-template void TArray<TAICounterRule>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x105a1440 ?At@?$TArray@UTSequenceMapping@scripting@@@@QBEABUTSequenceMapping@scripting@@H@Z
-template scripting::TSequenceMapping const& TArray<scripting::TSequenceMapping>::At(int)const ;
+
 // FUNCTION: SHH 0x105a1530 ?Expand@?$TArray@PAUTAIBranch@@@@AAEXH@Z
-template void TArray<TAIBranch*>::Expand(int);
+
 // FUNCTION: SHH 0x105a15d0 ?MoveToNewBuffer@?$TArray@PAUTAIBranch@@@@AAEXXZ
-template void TArray<TAIBranch*>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x105a1680 ?At@?$TArray@PAUIPartnerManager@@@@QBEABQAUIPartnerManager@@H@Z
-template IPartnerManager* const& TArray<IPartnerManager*>::At(int)const ;
+
 // FUNCTION: SHH 0x105a1770 ?SetAllocLength@?$TArray@UTAICounterRule@@@@QAEXH@Z
-template void TArray<TAICounterRule>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x105a18e0 ?Allocate@?$TArray@UTAICounterRule@@@@CAPAUTAICounterRule@@H@Z
-template TAICounterRule* TArray<TAICounterRule>::Allocate(int);
+
 // FUNCTION: SHH 0x105a1930 ??$UninitializedCopy@PAUTAICounterRule@@PAU1@@opt@@YAXPAUTAICounterRule@@00@Z
 // FUNCTION: SHH 0x105a1a10 ?SetAllocLength@?$TArray@PAUTAIBranch@@@@QAEXH@Z
-template void TArray<TAIBranch*>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x105a1bc0 ?Allocate@?$TArray@PAUTAIBranch@@@@CAPAPAUTAIBranch@@H@Z
-template TAIBranch** TArray<TAIBranch*>::Allocate(int);
+
 // FUNCTION: SHH 0x105a1c10 ?Erase@?$TArray@UTAICounterRule@@@@QAEXPAUTAICounterRule@@0@Z
-template void TArray<TAICounterRule>::Erase(TAICounterRule*, TAICounterRule*);
+
 // FUNCTION: SHH 0x105a1d10 ??$Destroy@PAUTAICounterRule@@@opt@@YAXPAUTAICounterRule@@0@Z
-template void opt::Destroy<TAICounterRule*>(TAICounterRule*, TAICounterRule*);
+
 // FUNCTION: SHH 0x105a1d70 ?Erase@?$TArray@PAUTAIBranch@@@@QAEXPAPAUTAIBranch@@0@Z
-template void TArray<TAIBranch*>::Erase(TAIBranch**, TAIBranch**);
+
 // FUNCTION: SHH 0x105a1e50 ??$MoveOpt@PAUTAICounterRule@@PAU1@@detail@opt@@YAXPAUTAICounterRule@@00U?$IsPODTag@$0A@@01@@Z

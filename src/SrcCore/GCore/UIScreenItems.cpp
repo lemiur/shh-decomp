@@ -2262,43 +2262,43 @@ void _UI::TUIMouseCursorScreenItem::Init() // FUNCTION: SHH 0x10802730
 // FUNCTION: SHH 0x10807db0 ?Allocate@?$TArray@PAUTUILightScreenItem@_UI@@@@CAPAPAUTUILightScreenItem@_UI@@H@Z
 // FUNCTION: SHH 0x10807e00 ?Erase@?$TArray@PAUTUILightScreenItem@_UI@@@@QAEXPAPAUTUILightScreenItem@_UI@@0@Z
 
-template TArray<_UI::TUIControllerComponent*>::TArray();
-template TArray<_UI::TUIControllerComponent*>::~TArray();
-template void TArray<_UI::TUIControllerComponent*>::OnHeapSwitch();
-template void TArray<_UI::TUIControllerComponent*>::OnHeapReset();
-template int TArray<_UI::TUIControllerComponent*>::Add(_UI::TUIControllerComponent* const&);
-template bool TArray<_UI::TUIControllerComponent*>::Contains(_UI::TUIControllerComponent* const&)const ;
-template TArray<_UI::TUITextLine*>::TArray();
-template TArray<_UI::TUITextLine*>::~TArray();
-template void TArray<_UI::TUITextLine*>::OnHeapSwitch();
-template void TArray<_UI::TUITextLine*>::OnHeapReset();
-template int TArray<_UI::TUITextLine*>::Add(_UI::TUITextLine* const&);
-template bool TArray<_UI::TUITextLine*>::Remove(int);
-template TArray<_UI::TUILightScreenItem*>::TArray();
-template TArray<_UI::TUILightScreenItem*>::~TArray();
-template void TArray<_UI::TUILightScreenItem*>::OnHeapSwitch();
-template void TArray<_UI::TUILightScreenItem*>::OnHeapReset();
-template int TArray<_UI::TUILightScreenItem*>::Add(_UI::TUILightScreenItem* const&);
-template _UI::TUIControllerComponent* const& TArray<_UI::TUIControllerComponent*>::At(int)const ;
-template void TArray<_UI::TUIControllerComponent*>::Erase(_UI::TUIControllerComponent**, _UI::TUIControllerComponent**);
-template void TArray<_UI::TUIControllerComponent*>::Expand(int);
-template void TArray<_UI::TUIControllerComponent*>::MoveToNewBuffer();
-template void TArray<_UI::TUITextLine*>::Clear();
-template _UI::TUITextLine*& TArray<_UI::TUITextLine*>::At(int);
-template _UI::TUITextLine* const& TArray<_UI::TUITextLine*>::At(int)const ;
-template void TArray<_UI::TUITextLine*>::Erase(_UI::TUITextLine**, _UI::TUITextLine**);
-template void TArray<_UI::TUITextLine*>::Expand(int);
-template void TArray<_UI::TUITextLine*>::MoveToNewBuffer();
-template _UI::TUILightScreenItem*& TArray<_UI::TUILightScreenItem*>::At(int);
-template void TArray<_UI::TUILightScreenItem*>::Expand(int);
-template void TArray<_UI::TUILightScreenItem*>::MoveToNewBuffer();
-template void TArray<_UI::TUIControllerComponent*>::SetAllocLength(int);
-template _UI::TUIControllerComponent** TArray<_UI::TUIControllerComponent*>::Allocate(int);
-template void TArray<_UI::TUITextLine*>::SetAllocLength(int);
-template _UI::TUITextLine** TArray<_UI::TUITextLine*>::Allocate(int);
-template void TArray<_UI::TUILightScreenItem*>::SetAllocLength(int);
-template _UI::TUILightScreenItem** TArray<_UI::TUILightScreenItem*>::Allocate(int);
-template void TArray<_UI::TUILightScreenItem*>::Erase(_UI::TUILightScreenItem**, _UI::TUILightScreenItem**);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // FUNCTION: SHH 0x10806a60 ??_E?$TArray@PAUTUIControllerComponent@_UI@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10806aa0 ??_G?$TArray@PAUTUITextLine@_UI@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10806ae0 ??_G?$TArray@PAUTUILightScreenItem@_UI@@@@UAEPAXI@Z
@@ -2311,11 +2311,11 @@ template void TArray<_UI::TUILightScreenItem*>::Erase(_UI::TUILightScreenItem**,
 // FUNCTION: SHH 0x10805210 ??_GTUITextureScreenItem@_UI@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x108067a0 ??$ClearAndDelete@U?$TArray@PAUTUITextLine@_UI@@@@@@YAXAAU?$TArray@PAUTUITextLine@_UI@@@@@Z
-template void ClearAndDelete<TArray<_UI::TUITextLine*> >(TArray<_UI::TUITextLine*>&);
+
 // FUNCTION: SHH 0x10806840 ??$rtti_cast@UTUIControllerStreamGroup@_UI@@@@YAPAUTUIControllerStreamGroup@_UI@@PAUTRTTI@@@Z
-template _UI::TUIControllerStreamGroup* rtti_cast<_UI::TUIControllerStreamGroup>(TRTTI*);
+
 // FUNCTION: SHH 0x108069f0 ??$rtti_cast@UTUILightScreenItem@_UI@@@@YAPAUTUILightScreenItem@_UI@@PAUTRTTI@@@Z
-template _UI::TUILightScreenItem* rtti_cast<_UI::TUILightScreenItem>(TRTTI*);
+
 
 // FUNCTION: SHH 0x10804a80 ??1TUITextScreenItem@_UI@@UAE@XZ
 
@@ -2324,7 +2324,7 @@ template _UI::TUILightScreenItem* rtti_cast<_UI::TUILightScreenItem>(TRTTI*);
 // FUNCTION: SHH 0x10805710 ??_GTUILightScreenItem@_UI@@UAEPAXI@Z
 // FUNCTION: SHH 0x10805900 ??_ETUIMeshScreenItem@_UI@@UAEPAXI@Z
 // FUNCTION: SHH 0x10805ab0 ??C?$TResource@UTRndTexture@@@@QBEPBUTRndTexture@@XZ
-template const TRndTexture* TResource<TRndTexture>::operator->() const;
+
 
 void _UI::TUIScreenItem::GetRenderBounds(TRectangle& bounds) const // FUNCTION: SHH 0x107fb440
 {
@@ -2341,8 +2341,8 @@ void _UI::TUIScreenItem::GetRenderBounds(TRectangle& bounds) const // FUNCTION: 
 // FUNCTION: SHH 0x10804bd0 ??_ETTextModified@localization@@UAEPAXI@Z
 // FUNCTION: SHH 0x108068b0 ??$XML_EnumAttr@I@TXMLPropertyFormatter@@QAE_NPBDAAIPBQBD@Z
 #include "XMLDataLoader.hpp"
-template bool TXMLPropertyFormatter::XML_EnumAttr<unsigned int>(char const*, unsigned int&, char const* const*);
+
 // FUNCTION: SHH 0x10807510 ??$XML_EnumAttr@I@TXMLPropertyTextStreamReader@@QAE_NAAUTXMLPropertyFormatter@@PBDAAIPBQBD@Z
-template bool TXMLPropertyTextStreamReader::XML_EnumAttr<unsigned int>(TXMLPropertyFormatter&, char const*, unsigned int&, char const* const*);
+
 // FUNCTION: SHH 0x108076a0 ??$XML_EnumAttr@I@TXMLPropertyTextStreamWriter@@QAE_NAAUTXMLPropertyFormatter@@PBDAAIPBQBD@Z
-template bool TXMLPropertyTextStreamWriter::XML_EnumAttr<unsigned int>(TXMLPropertyFormatter&, char const*, unsigned int&, char const* const*);
+

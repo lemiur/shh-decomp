@@ -473,4 +473,4 @@ void IParticleSynthEffect::Mtx_SetWorld(const TMatrix4& input, bool bUpdateRigid
 // FUNCTION: SHH 0x10740d00 ?CreateDefaultInstance@?$TScriptDefTemplate@UIParticleSynthEffect@@@@MAEPAUIInstance@@XZ
 // FUNCTION: SHH 0x10740ea0 ??_G?$TScriptDefTemplate@UIParticleSynthEffect@@@@UAEPAXI@Z
 
-template TFXGroupTemplate* TResource<TFXGroupTemplate>::operator->();
+

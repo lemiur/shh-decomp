@@ -488,37 +488,37 @@ class hkpPhysicsSystem;
 // FUNCTION: SHH 0x10f7ce60 ?Erase@?$TArray@PAUTConstraint@physics@@@@QAEXPAPAUTConstraint@physics@@0@Z
 // FUNCTION: SHH 0x10f7cf40 ?Erase@?$TArray@PAUTCollisionRep@physics@@@@QAEXPAPAUTCollisionRep@physics@@0@Z
 
-template bool TArray<physics::TRigidBody*>::Remove(int);
-template TArray<physics::TPhantom*>::TArray();
-template TArray<physics::TPhantom*>::~TArray();
-template void TArray<physics::TPhantom*>::OnHeapSwitch();
-template void TArray<physics::TPhantom*>::OnHeapReset();
-template int TArray<physics::TPhantom*>::Add(physics::TPhantom* const&);
-template bool TArray<physics::TPhantom*>::Remove(int);
-template TArray<physics::TConstraint*>::TArray();
-template TArray<physics::TConstraint*>::~TArray();
-template void TArray<physics::TConstraint*>::Clear();
-template void TArray<physics::TConstraint*>::OnHeapSwitch();
-template void TArray<physics::TConstraint*>::OnHeapReset();
-template int TArray<physics::TConstraint*>::Add(physics::TConstraint* const&);
-template int TArray<physics::TCollisionRep*>::Add(physics::TCollisionRep* const&);
-template physics::TPhantom*& TArray<physics::TPhantom*>::At(int);
-template void TArray<physics::TPhantom*>::Erase(physics::TPhantom**, physics::TPhantom**);
-template void TArray<physics::TPhantom*>::Expand(int);
-template void TArray<physics::TPhantom*>::MoveToNewBuffer();
-template physics::TConstraint*& TArray<physics::TConstraint*>::At(int);
-template void TArray<physics::TConstraint*>::Expand(int);
-template void TArray<physics::TConstraint*>::MoveToNewBuffer();
-template hkpPhysicsSystem* const& TArray<hkpPhysicsSystem*>::At(int)const ;
-template void TArray<physics::TCollisionRep*>::Expand(int);
-template void TArray<physics::TCollisionRep*>::MoveToNewBuffer();
-template void TArray<physics::TPhantom*>::SetAllocLength(int);
-template physics::TPhantom** TArray<physics::TPhantom*>::Allocate(int);
-template void TArray<physics::TConstraint*>::SetAllocLength(int);
-template physics::TConstraint** TArray<physics::TConstraint*>::Allocate(int);
-template void TArray<physics::TCollisionRep*>::SetAllocLength(int);
-template physics::TCollisionRep** TArray<physics::TCollisionRep*>::Allocate(int);
-template void TArray<physics::TConstraint*>::Erase(physics::TConstraint**, physics::TConstraint**);
-template void TArray<physics::TCollisionRep*>::Erase(physics::TCollisionRep**, physics::TCollisionRep**);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // FUNCTION: SHH 0x10f7c040 ??_G?$TArray@PAUTPhantom@physics@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10f7c080 ??_G?$TArray@PAUTConstraint@physics@@@@UAEPAXI@Z

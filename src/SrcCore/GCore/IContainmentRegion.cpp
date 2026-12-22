@@ -277,19 +277,19 @@ const char* IContainmentRegion::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10
 // FUNCTION: SHH 0x106c10f0 ?Allocate@?$TArray@UTHintSortInfo@@@@CAPAUTHintSortInfo@@H@Z
 // FUNCTION: SHH 0x106c1140 ?Erase@?$TArray@UTHintSortInfo@@@@QAEXPAUTHintSortInfo@@0@Z
 
-template TArray<THintSortInfo>::TArray();
-template TArray<THintSortInfo>::~TArray();
-template void TArray<THintSortInfo>::OnHeapSwitch();
-template void TArray<THintSortInfo>::OnHeapReset();
-template int TArray<THintSortInfo>::Add(THintSortInfo const&);
-template void TArray<THintSortInfo>::Sort(int (*)(THintSortInfo const*, THintSortInfo const*));
-template THintSortInfo& TArray<THintSortInfo>::At(int);
-template void TArray<THintSortInfo>::Sort(int, int, int (*)(THintSortInfo const*, THintSortInfo const*));
-template void TArray<THintSortInfo>::Expand(int);
-template void TArray<THintSortInfo>::MoveToNewBuffer();
-template void TArray<THintSortInfo>::SetAllocLength(int);
-template THintSortInfo* TArray<THintSortInfo>::Allocate(int);
-template void TArray<THintSortInfo>::Erase(THintSortInfo*, THintSortInfo*);
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x106c0630 ?Contains@?$TArray@U?$IInstancePtr@UIAIHint@@@@@@QBE_NABU?$IInstancePtr@UIAIHint@@@@@Z
-template bool TArray<IInstancePtr<IAIHint> >::Contains(IInstancePtr<IAIHint> const&) const;
+

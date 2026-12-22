@@ -272,6 +272,6 @@ _UI::TUIController* _UI::TUICreditsScript::GetCreditsMoverListScreenItem() const
 
 
 // FUNCTION: SHH 0x10d8e260 ??$rtti_cast@UTUIControllerMovementTimer@_UI@@@@YAPAUTUIControllerMovementTimer@_UI@@PAUTRTTI@@@Z
-template _UI::TUIControllerMovementTimer* rtti_cast<_UI::TUIControllerMovementTimer>(TRTTI*);
+
 
 // FUNCTION: SHH 0x10d8e220 ??_ETUICreditsScript@_UI@@UAEPAXI@Z

@@ -1348,22 +1348,22 @@ TVector physics::TCharacterProxy::GetSlayerPosition() const // FUNCTION: SHH 0x1
 // FUNCTION: SHH 0x10f786b0 ??$MoveOpt@PAUTBoundTransform@physics@@PAU12@@detail@opt@@YAXPAUTBoundTransform@physics@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x10f78770 ??_ETCharacterProxyListener@physics@@W7AEPAXI@Z
 
-template const physics::TBoundTransform& TArray<physics::TBoundTransform>::At(int) const;
-template int TArray<physics::TBoundTransform>::Add(const physics::TBoundTransform&);
-template void TArray<physics::TBoundTransform>::Erase(physics::TBoundTransform*, physics::TBoundTransform*);
-template void TArray<physics::TBoundTransform>::Expand(int);
-template void TArray<physics::TBoundTransform>::MoveToNewBuffer();
-template void TArray<physics::TBoundTransform>::SetAllocLength(int);
-template physics::TBoundTransform* TArray<physics::TBoundTransform>::Allocate(int);
+
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x10f77890 ??1?$hkArray@PAVhkpShape@@@@QAE@XZ
-template hkArray<hkpShape*>::~hkArray();
+
 // FUNCTION: SHH 0x10f778b0 ?pushBack@?$hkArray@PAVhkpShape@@@@QAEXABQAVhkpShape@@@Z
-template void hkArray<hkpShape*>::pushBack(hkpShape* const&);
+
 // FUNCTION: SHH 0x10f78520 ?releaseMemory@?$hkArray@PAVhkpShape@@@@IAEXXZ
-template void hkArray<hkpShape*>::releaseMemory();
+
 // FUNCTION: SHH 0x10f77fa0 ?releaseMemory@?$hkArray@UhkpRootCdPoint@@@@IAEXXZ
-template void hkArray<hkpRootCdPoint>::releaseMemory();
+
 
 // FUNCTION: SHH 0x10f76fd0 ?Instance@TPhysicsManager@physics@@SAPAU12@XZ
 // FUNCTION: SHH 0x10f77780 ??$InstantiateHavokClass@VhkpTransformShape@@PAVhkpShape@@VhkTransform@@@factory@physics@@YAPAVhkpTransformShape@@AAPAVhkpShape@@AAVhkTransform@@@Z

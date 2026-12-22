@@ -360,10 +360,10 @@ void mesh::TPropertyList::PostSerialize() // FUNCTION: SHH 0x103083e0
 // FUNCTION: SHH 0x103099e0 ?Allocate@?$TArray@PAUTPropertiesBaseContainer@mesh@@@@CAPAPAUTPropertiesBaseContainer@mesh@@H@Z
 // FUNCTION: SHH 0x10309a30 ?Erase@?$TArray@PAUTPropertiesBaseContainer@mesh@@@@QAEXPAPAUTPropertiesBaseContainer@mesh@@0@Z
 
-template mesh::TPropertiesBaseContainer*& TArray<mesh::TPropertiesBaseContainer*>::At(int);
-template int TArray<mesh::TPropertiesBaseContainer*>::Add(mesh::TPropertiesBaseContainer* const&);
-template void TArray<mesh::TPropertiesBaseContainer*>::Expand(int);
-template void TArray<mesh::TPropertiesBaseContainer*>::MoveToNewBuffer();
-template void TArray<mesh::TPropertiesBaseContainer*>::SetAllocLength(int);
-template mesh::TPropertiesBaseContainer** TArray<mesh::TPropertiesBaseContainer*>::Allocate(int);
-template void TArray<mesh::TPropertiesBaseContainer*>::Erase(mesh::TPropertiesBaseContainer**, mesh::TPropertiesBaseContainer**);
+
+
+
+
+
+
+

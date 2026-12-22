@@ -6,32 +6,32 @@
 #include "../../SrcCore/GCore/GObjects/GO.h"
 
 // FUNCTION: SHH 0x108fe7d0 ?GetTypeInfo@?$TScriptStateImpl@Uchar_script_Curtis@@@scripting@@UBE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim scripting::TScriptStateImpl<char_script_Curtis>::GetTypeInfo() const;
+
 // FUNCTION: SHH 0x108fe800 ?IsTypeOf@?$TScriptStateImpl@Uchar_script_Curtis@@@scripting@@UBE_NUTTypeInfoPrim@@@Z
-template bool scripting::TScriptStateImpl<char_script_Curtis>::IsTypeOf(TTypeInfoPrim) const;
+
 // FUNCTION: SHH 0x108fe880 ?GetParentTypeInfo@?$TScriptStateImpl@Uchar_script_Curtis@@@scripting@@UBE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim scripting::TScriptStateImpl<char_script_Curtis>::GetParentTypeInfo() const;
+
 // FUNCTION: SHH 0x108fe8b0 ?GetTypeName@?$TScriptStateImpl@Uchar_script_Curtis@@@scripting@@UAEPBDXZ
-template const char* scripting::TScriptStateImpl<char_script_Curtis>::GetTypeName();
+
 // FUNCTION: SHH 0x108fe910 ??_G?$TScriptStateImpl@Uchar_script_Curtis@@@scripting@@UAEPAXI@Z
-template scripting::TScriptStateImpl<char_script_Curtis>::TScriptStateImpl(char_script_Curtis*, const char*, unsigned int, int);
+
 
 // FUNCTION: SHH 0x108fe950 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_Curtis@@@scripting@@UAEPAUTScriptCharacter@2@XZ
-template scripting::TScriptCharacter* scripting::TScriptCharacterDefImpl<char_script_Curtis>::Construct();
+
 // FUNCTION: SHH 0x108fda60 ?Init@?$TScriptState_stalk@Uchar_script_Curtis@@@@UAEXXZ
-template void TScriptState_stalk<char_script_Curtis>::Init();
+
 // FUNCTION: SHH 0x108fe790 ?DuringCommitted@?$TScriptState_stalk@Uchar_script_Curtis@@@@UAEXM@Z
-template void TScriptState_stalk<char_script_Curtis>::DuringCommitted(float);
+
 // FUNCTION: SHH 0x108fe8d0 ??_G?$TScriptState_stalk@Uchar_script_Curtis@@@@UAEPAXI@Z
-template TScriptState_stalk<char_script_Curtis>::TScriptState_stalk(char_script_Curtis*);
+
 // FUNCTION: SHH 0x108fda80 ?Enter@?$TScriptState_stalk@Uchar_script_Curtis@@@@UAEXXZ
-template void TScriptState_stalk<char_script_Curtis>::Enter();
+
 // FUNCTION: SHH 0x108fdb90 ?Exit@?$TScriptState_stalk@Uchar_script_Curtis@@@@UAEXXZ
-template void TScriptState_stalk<char_script_Curtis>::Exit();
+
 // FUNCTION: SHH 0x108fdc30 ?SetAnim@?$TScriptState_stalk@Uchar_script_Curtis@@@@UAEXXZ
-template void TScriptState_stalk<char_script_Curtis>::SetAnim();
+
 // FUNCTION: SHH 0x108fe190 ?ExecuteNavigation@?$TScriptState_stalk@Uchar_script_Curtis@@@@UAEXM@Z
-template void TScriptState_stalk<char_script_Curtis>::ExecuteNavigation(float);
+
 
 static scripting::TScriptCharacterDefImpl<char_script_Curtis> tmp_cs_Curtis_("Curtis");
 bool char_script_Curtis::m_unDeadStripped;
@@ -258,6 +258,6 @@ void char_script_Curtis::ExecuteConditionalScripts(float elapsed) // FUNCTION: S
 
 // FUNCTION: SHH 0x108fec40 ??_Gchar_script_Curtis@@UAEPAXI@Z
 // FUNCTION: SHH 0x108fddc0 ?ScoreControl@?$TScriptState_stalk@Uchar_script_Curtis@@@@UAE_NXZ
-template bool TScriptState_stalk<char_script_Curtis>::ScoreControl();
+
 // FUNCTION: SHH 0x108fe2b0 ?ExecuteMoves@?$TScriptState_stalk@Uchar_script_Curtis@@@@UAEXM@Z
-template void TScriptState_stalk<char_script_Curtis>::ExecuteMoves(float);
+

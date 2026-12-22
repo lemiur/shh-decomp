@@ -25,9 +25,9 @@
 #include "../../SrcCore/GCore/TFontManager.h"
 #undef GetObject
 // FUNCTION: SHH 0x10d7a7f0 ??1?$IInstancePtr@UIMapCorner@@@@QAE@XZ
-template IInstancePtr<IMapCorner>::~IInstancePtr();
+
 // FUNCTION: SHH 0x10d7a800 ??1?$IInstancePtr@UIMapPositionOffset@@@@QAE@XZ
-template IInstancePtr<IMapPositionOffset>::~IInstancePtr();
+
 
 const char* g_MapStates[2] = { "Locked", "Unlocked" }; // GLOBAL: SHH 0x118f8bbc
 
@@ -971,7 +971,7 @@ void ISilentHillTriggerMapScreen::Trigger() // FUNCTION: SHH 0x10d78c00
 // FUNCTION: SHH 0x10d7a650 ??_GISilentHillMapManager@@UAEPAXI@Z
 // FUNCTION: SHH 0x10d7a7b0 ??_GISilentHillTriggerMapScreen@@UAEPAXI@Z
 // FUNCTION: SHH 0x10d7ab80 ??$Prop_AddInstPtr@UIMapCorner@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$IInstancePtr@UIMapCorner@@@@G@Z // Property-template byte verification is queued.
-template TProperty* TScriptDef::Prop_AddInstPtr<IMapCorner>(const char*, IInstancePtr<IMapCorner>&, unsigned short);
+
 
 // FUNCTION: SHH 0x10d7bc00 ??_G?$TArray@UTSilentHillMap@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10d7d210 ??4TSilentHillMap@@QAEAAU0@ABU0@@Z
@@ -984,113 +984,113 @@ template TProperty* TScriptDef::Prop_AddInstPtr<IMapCorner>(const char*, IInstan
 // FUNCTION: SHH 0x10d7fb80 ??_G?$TScriptDefTemplate@UISilentHillTriggerMapScreen@@@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x10d7a810 ??0?$TArray@UTSilentHillMap@@@@QAE@XZ
-template TArray<TSilentHillMap>::TArray();
+
 // FUNCTION: SHH 0x10d7a890 ??1?$TArray@UTSilentHillMap@@@@UAE@XZ
-template TArray<TSilentHillMap>::~TArray();
+
 // FUNCTION: SHH 0x10d7a990 ??4?$TArray@UTSilentHillMap@@@@QAEAAU0@ABU0@@Z
-template TArray<TSilentHillMap>& TArray<TSilentHillMap>::operator=(TArray<TSilentHillMap> const&);
+
 // FUNCTION: SHH 0x10d7aa70 ?OnHeapSwitch@?$TArray@UTSilentHillMap@@@@UAEXXZ
-template void TArray<TSilentHillMap>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10d7aab0 ?OnHeapReset@?$TArray@UTSilentHillMap@@@@UAEXXZ
-template void TArray<TSilentHillMap>::OnHeapReset();
+
 // FUNCTION: SHH 0x10d7bc40 ?Reset@?$TArray@UTSilentHillMap@@@@QAEXXZ
-template void TArray<TSilentHillMap>::Reset();
+
 // FUNCTION: SHH 0x10d7bd00 ?At@?$TArray@UTSilentHillMap@@@@QAEAAUTSilentHillMap@@H@Z
-template TSilentHillMap& TArray<TSilentHillMap>::At(int);
+
 // FUNCTION: SHH 0x10d7bdf0 ?At@?$TArray@UTSilentHillMap@@@@QBEABUTSilentHillMap@@H@Z
-template TSilentHillMap const& TArray<TSilentHillMap>::At(int)const ;
+
 // FUNCTION: SHH 0x10d7bee0 ?Add@?$TArray@UTSilentHillMap@@@@QAEXABU1@@Z
-template void TArray<TSilentHillMap>::Add(TArray<TSilentHillMap> const&);
+
 // FUNCTION: SHH 0x10d7bf70 ?Add@?$TArray@UTSilentHillMap@@@@QAEHABUTSilentHillMap@@@Z
-template int TArray<TSilentHillMap>::Add(TSilentHillMap const&);
+
 // FUNCTION: SHH 0x10d7c1f0 ?Erase@?$TArray@UTSilentHillMap@@@@QAEXPAUTSilentHillMap@@0@Z
-template void TArray<TSilentHillMap>::Erase(TSilentHillMap*, TSilentHillMap*);
+
 // FUNCTION: SHH 0x10d7c2d0 ??$Destroy@PAUTSilentHillMap@@@opt@@YAXPAUTSilentHillMap@@0@Z
-template void opt::Destroy<TSilentHillMap*>(TSilentHillMap*, TSilentHillMap*);
+
 // FUNCTION: SHH 0x10d7c330 ??$XML_ElementList@UTSilentHillMap@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSilentHillMap@@@@H@Z
-template void TXMLPropertyTextStreamReader::XML_ElementList<TSilentHillMap>(TXMLPropertyFormatter&, char const*, TArray<TSilentHillMap>&, int);
+
 // FUNCTION: SHH 0x10d7c4c0 ??$XML_ElementList@UTSilentHillMap@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSilentHillMap@@@@H@Z
-template void TXMLPropertyBinaryStreamReader::XML_ElementList<TSilentHillMap>(TXMLPropertyFormatter&, char const*, TArray<TSilentHillMap>&, int);
+
 // FUNCTION: SHH 0x10d7c5e0 ??$XML_ElementList@UTSilentHillMap@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSilentHillMap@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementList<TSilentHillMap>(TXMLPropertyFormatter&, char const*, TArray<TSilentHillMap>&, int);
+
 // FUNCTION: SHH 0x10d7d280 ?SetLength@?$TArray@UTSilentHillMap@@@@QAEXHABUTSilentHillMap@@@Z
-template void TArray<TSilentHillMap>::SetLength(int, TSilentHillMap const&);
+
 // FUNCTION: SHH 0x10d7d3f0 ?Expand@?$TArray@UTSilentHillMap@@@@AAEXH@Z
-template void TArray<TSilentHillMap>::Expand(int);
+
 // FUNCTION: SHH 0x10d7d490 ?MoveToNewBuffer@?$TArray@UTSilentHillMap@@@@AAEXXZ
-template void TArray<TSilentHillMap>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10d7d550 ??$Add@PBUTSilentHillMap@@@?$TArray@UTSilentHillMap@@@@QAEXPBUTSilentHillMap@@0@Z
-template void TArray<TSilentHillMap>::Add<TSilentHillMap const*>(TSilentHillMap const*, TSilentHillMap const*);
+
 // FUNCTION: SHH 0x10d7da10 ?SetAllocLength@?$TArray@UTSilentHillMap@@@@QAEXH@Z
-template void TArray<TSilentHillMap>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10d7dbb0 ?Allocate@?$TArray@UTSilentHillMap@@@@CAPAUTSilentHillMap@@H@Z
-template TSilentHillMap* TArray<TSilentHillMap>::Allocate(int);
+
 // FUNCTION: SHH 0x10d7e270 ?CreateInstance@?$TScriptDefTemplate@UIMapCorner@@@@UAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IMapCorner>::CreateInstance();
+
 // FUNCTION: SHH 0x10d7e3f0 ?GetTypeInfo@?$TScriptDefTemplate@UIMapCorner@@@@UAE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TScriptDefTemplate<IMapCorner>::GetTypeInfo();
+
 // FUNCTION: SHH 0x10d7e420 ?CreateDefaultInstance@?$TScriptDefTemplate@UIMapCorner@@@@MAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IMapCorner>::CreateDefaultInstance();
+
 // FUNCTION: SHH 0x10d7e610 ?CreateInstance@?$TScriptDefTemplate@UIMapPositionOffset@@@@UAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IMapPositionOffset>::CreateInstance();
+
 // FUNCTION: SHH 0x10d7e790 ?GetTypeInfo@?$TScriptDefTemplate@UIMapPositionOffset@@@@UAE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TScriptDefTemplate<IMapPositionOffset>::GetTypeInfo();
+
 // FUNCTION: SHH 0x10d7e7c0 ?CreateDefaultInstance@?$TScriptDefTemplate@UIMapPositionOffset@@@@MAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IMapPositionOffset>::CreateDefaultInstance();
+
 // FUNCTION: SHH 0x10d7e9b0 ?CreateInstance@?$TScriptDefTemplate@UIMapNotation@@@@UAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IMapNotation>::CreateInstance();
+
 // FUNCTION: SHH 0x10d7eb30 ?GetTypeInfo@?$TScriptDefTemplate@UIMapNotation@@@@UAE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TScriptDefTemplate<IMapNotation>::GetTypeInfo();
+
 // FUNCTION: SHH 0x10d7eb60 ?CreateDefaultInstance@?$TScriptDefTemplate@UIMapNotation@@@@MAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IMapNotation>::CreateDefaultInstance();
+
 // FUNCTION: SHH 0x10d7ed50 ?CreateInstance@?$TScriptDefTemplate@UICurrentMap@@@@UAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<ICurrentMap>::CreateInstance();
+
 // FUNCTION: SHH 0x10d7eed0 ?GetTypeInfo@?$TScriptDefTemplate@UICurrentMap@@@@UAE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TScriptDefTemplate<ICurrentMap>::GetTypeInfo();
+
 // FUNCTION: SHH 0x10d7ef00 ?CreateDefaultInstance@?$TScriptDefTemplate@UICurrentMap@@@@MAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<ICurrentMap>::CreateDefaultInstance();
+
 // FUNCTION: SHH 0x10d7f0f0 ?CreateInstance@?$TScriptDefTemplate@UISilentHillMapEntryTrigger@@@@UAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<ISilentHillMapEntryTrigger>::CreateInstance();
+
 // FUNCTION: SHH 0x10d7f270 ?GetTypeInfo@?$TScriptDefTemplate@UISilentHillMapEntryTrigger@@@@UAE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TScriptDefTemplate<ISilentHillMapEntryTrigger>::GetTypeInfo();
+
 // FUNCTION: SHH 0x10d7f2a0 ?CreateDefaultInstance@?$TScriptDefTemplate@UISilentHillMapEntryTrigger@@@@MAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<ISilentHillMapEntryTrigger>::CreateDefaultInstance();
+
 // FUNCTION: SHH 0x10d7f490 ?CreateInstance@?$TScriptDefTemplate@UISilentHillMapManager@@@@UAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<ISilentHillMapManager>::CreateInstance();
+
 // FUNCTION: SHH 0x10d7f610 ?GetTypeInfo@?$TScriptDefTemplate@UISilentHillMapManager@@@@UAE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TScriptDefTemplate<ISilentHillMapManager>::GetTypeInfo();
+
 // FUNCTION: SHH 0x10d7f640 ?CreateDefaultInstance@?$TScriptDefTemplate@UISilentHillMapManager@@@@MAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<ISilentHillMapManager>::CreateDefaultInstance();
+
 // FUNCTION: SHH 0x10d7f830 ?CreateInstance@?$TScriptDefTemplate@UISilentHillTriggerMapScreen@@@@UAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<ISilentHillTriggerMapScreen>::CreateInstance();
+
 // FUNCTION: SHH 0x10d7f9b0 ?GetTypeInfo@?$TScriptDefTemplate@UISilentHillTriggerMapScreen@@@@UAE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TScriptDefTemplate<ISilentHillTriggerMapScreen>::GetTypeInfo();
+
 // FUNCTION: SHH 0x10d7f9e0 ?CreateDefaultInstance@?$TScriptDefTemplate@UISilentHillTriggerMapScreen@@@@MAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<ISilentHillTriggerMapScreen>::CreateDefaultInstance();
+
 
 // FUNCTION: SHH 0x10d7de90 ??$Serialize@UTSilentHillMapDatabase@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTSilentHillMapDatabase@@AAUTArchive@@@Z
-template void TXMLPropertyTextStreamWriter::Serialize<TSilentHillMapDatabase>(TXMLPropertyFormatter&, char const*, TSilentHillMapDatabase&, TArchive&);
+
 
 // FUNCTION: SHH 0x10d7ac40 ??$XML_ElementList@UTSilentHillMap@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTSilentHillMap@@@@H@Z
 // FUNCTION: SHH 0x10d7de00 ??$Move@PAUTSilentHillMap@@PAU1@@opt@@YAXPAUTSilentHillMap@@00@Z
 // FUNCTION: SHH 0x10d7e1d0 ??$placement_new@UTSilentHillMap@@U1@@@YAPAUTSilentHillMap@@PAXABU0@@Z
 // FUNCTION: SHH 0x10d7c7b0 ??$Res_DeserializeBinary@UTSilentHillMapDatabase@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
 #include "XMLDataLoader.hpp"
-template void* TXMLDataLoader::Res_DeserializeBinary<TSilentHillMapDatabase>(TArchive&, int, TFileName const&, void*);
+
 // FUNCTION: SHH 0x10d7cce0 ??$Res_DeserializeText@UTSilentHillMapDatabase@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
-template void* TXMLDataLoader::Res_DeserializeText<TSilentHillMapDatabase>(TArchive&, int, TFileName const&, void*);
+
 // FUNCTION: SHH 0x10d7d590 ??$XML_DeserializeBinary@UTSilentHillMapDatabase@@@TXMLPropertyArchiveHandler@@QAE_NAAUTSilentHillMapDatabase@@AAUTArchive@@@Z
-template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TSilentHillMapDatabase>(TSilentHillMapDatabase&, TArchive&);
+
 // FUNCTION: SHH 0x10d7d7e0 ??$XML_DeserializeText@UTSilentHillMapDatabase@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTSilentHillMapDatabase@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
-template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TSilentHillMapDatabase>(char const*, TSilentHillMapDatabase&, TArchive&, int, TSaxParserInterface*);
+
 // FUNCTION: SHH 0x10d7d910 ??$XML_SerializeBinary@UTSilentHillMapDatabase@@@TXMLPropertyArchiveHandler@@QAE_NAAUTSilentHillMapDatabase@@AAUTArchive@@@Z
-template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TSilentHillMapDatabase>(TSilentHillMapDatabase&, TArchive&);
+
 // FUNCTION: SHH 0x10d7dc00 ??$Serialize@UTSilentHillMapDatabase@@@TXMLPropertyFormatter@@AAEXPBDAAUTSilentHillMapDatabase@@AAUTArchive@@@Z
-template void TXMLPropertyFormatter::Serialize<TSilentHillMapDatabase>(char const*, TSilentHillMapDatabase&, TArchive&);
+
 // FUNCTION: SHH 0x10d7dd10 ??$XML_DeserializeText@UTSilentHillMapDatabase@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTSilentHillMapDatabase@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
-template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TSilentHillMapDatabase>(char const*, TSilentHillMapDatabase&, TTextReader&, TSaxParserInterface*);
+
 // FUNCTION: SHH 0x10d7dff0 ??$Deserialize@UTSilentHillMapDatabase@@@TXMLPropertyFormatter@@AAEXPBDAAUTSilentHillMapDatabase@@PBUTXMLPropNodeLink@@@Z
-template void TXMLPropertyFormatter::Deserialize<TSilentHillMapDatabase>(char const*, TSilentHillMapDatabase&, TXMLPropNodeLink const*);
+
 // FUNCTION: SHH 0x10d7ae40 ??$XML_Deserialize@UTSilentHillMapDatabase@@@TXMLDataLoader@@SA_NPBDAAUTSilentHillMapDatabase@@ABUTFileName@@_N@Z
 // FUNCTION: SHH 0x10d7c950 ??$XML_DeserializeDelegate@UTSilentHillMapDatabase@@@TXMLDataLoader@@SA_NPBDAAUTSilentHillMapDatabase@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
 // FUNCTION: SHH 0x10d7cea0 ??$XML_SerializeBinaryOnlyIfNeeded@UTSilentHillMapDatabase@@@TXMLDataLoader@@SAXAAUTSilentHillMapDatabase@@ABUTFileName@@I@Z

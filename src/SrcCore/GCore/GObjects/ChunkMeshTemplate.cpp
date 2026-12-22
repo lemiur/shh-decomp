@@ -212,33 +212,33 @@ void ChunkSystem::TChunkMeshTemplate::XML_Serialize(TXMLPropertyFormatter& f) //
 // FUNCTION: SHH 0x105044a0 ??_E?$TArray@UTRndMeshEntry@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10503b70 ?GetMeshEntries@TRndModel@@QBEXAAU?$TArray@UTRndMeshEntry@@@@@Z
 // FUNCTION: SHH 0x10503cb0 ??0?$TArray@UTRndMeshEntry@@@@QAE@XZ
-template TArray<TRndMeshEntry>::TArray();
+
 // FUNCTION: SHH 0x10503d30 ??1?$TArray@UTRndMeshEntry@@@@UAE@XZ
-template TArray<TRndMeshEntry>::~TArray();
+
 // FUNCTION: SHH 0x10503e30 ?OnHeapSwitch@?$TArray@UTRndMeshEntry@@@@UAEXXZ
-template void TArray<TRndMeshEntry>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10503e70 ?OnHeapReset@?$TArray@UTRndMeshEntry@@@@UAEXXZ
-template void TArray<TRndMeshEntry>::OnHeapReset();
+
 // FUNCTION: SHH 0x10503f40 ?Add@?$TArray@UTRndMeshEntry@@@@QAEHABUTRndMeshEntry@@@Z
-template int TArray<TRndMeshEntry>::Add(const TRndMeshEntry&);
+
 // FUNCTION: SHH 0x10504100 ??$XML_Element@UTGMMeshSpec@@@TXMLPropertyFormatter@@QAEXPBDAAUTGMMeshSpec@@00@Z
 
 // FUNCTION: SHH 0x10504360 ??$XML_Element@UTChunkSetupProperties@ChunkSystem@@@TXMLPropertyFormatter@@QAEXPBDAAUTChunkSetupProperties@ChunkSystem@@00@Z
 // FUNCTION: SHH 0x105044e0 ?At@?$TArray@UTRndMeshEntry@@@@QAEAAUTRndMeshEntry@@H@Z
-template TRndMeshEntry& TArray<TRndMeshEntry>::At(int);
+
 // FUNCTION: SHH 0x105045d0 ?Expand@?$TArray@UTRndMeshEntry@@@@AAEXH@Z
-template void TArray<TRndMeshEntry>::Expand(int);
+
 // FUNCTION: SHH 0x10504670 ?MoveToNewBuffer@?$TArray@UTRndMeshEntry@@@@AAEXXZ
-template void TArray<TRndMeshEntry>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10504760 ??$Destroy@PAUTRndMeshEntry@@@opt@@YAXPAUTRndMeshEntry@@0@Z
 // FUNCTION: SHH 0x105047c0 ??$XML_Element@UTGMMeshSpec@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTGMMeshSpec@@11@Z
 // FUNCTION: SHH 0x10504a60 ??$XML_Element@UTChunkSetupProperties@ChunkSystem@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTChunkSetupProperties@ChunkSystem@@11@Z
 // FUNCTION: SHH 0x10504d00 ?SetAllocLength@?$TArray@UTRndMeshEntry@@@@QAEXH@Z
-template void TArray<TRndMeshEntry>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10504ee0 ?Allocate@?$TArray@UTRndMeshEntry@@@@CAPAUTRndMeshEntry@@H@Z
-template TRndMeshEntry* TArray<TRndMeshEntry>::Allocate(int);
+
 // FUNCTION: SHH 0x10504f30 ?Erase@?$TArray@UTRndMeshEntry@@@@QAEXPAUTRndMeshEntry@@0@Z
-template void TArray<TRndMeshEntry>::Erase(TRndMeshEntry*, TRndMeshEntry*);
+
 // FUNCTION: SHH 0x10505030 ??$Move@PAUTRndMeshEntry@@PAU1@@opt@@YAXPAUTRndMeshEntry@@00@Z
 
 inline void TGMMeshSpec::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10504240

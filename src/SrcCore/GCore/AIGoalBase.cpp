@@ -453,4 +453,4 @@ void TAIGoalBase::OnMapUnload() // FUNCTION: SHH 0x10686110
 // FUNCTION: SHH 0x10686370 ??_GTAIGoalBase@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x106863b0 ?At@?$TArray@W4EAISensorType@@@@QAEAAW4EAISensorType@@H@Z
-template EAISensorType& TArray<EAISensorType>::At(int);
+

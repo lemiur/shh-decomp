@@ -616,22 +616,22 @@ bool physics::tests::CylinderTrace(TWorldTraceOutput& output, const TVector& fro
 
 
 // FUNCTION: SHH 0x10f822a0 ?Clear@?$TArray@UTWorldTraceOutput@tests@physics@@@@QAEXXZ
-template void TArray<physics::tests::TWorldTraceOutput>::Clear();
+
 // FUNCTION: SHH 0x10f823b0 ?Add@?$TArray@UTWorldTraceOutput@tests@physics@@@@QAEHABUTWorldTraceOutput@tests@physics@@@Z
-template int TArray<physics::tests::TWorldTraceOutput>::Add(physics::tests::TWorldTraceOutput const&);
+
 // FUNCTION: SHH 0x10f82780 ?Expand@?$TArray@UTWorldTraceOutput@tests@physics@@@@AAEXH@Z
-template void TArray<physics::tests::TWorldTraceOutput>::Expand(int);
+
 // FUNCTION: SHH 0x10f82820 ?MoveToNewBuffer@?$TArray@UTWorldTraceOutput@tests@physics@@@@AAEXXZ
-template void TArray<physics::tests::TWorldTraceOutput>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10f828e0 ?SetAllocLength@?$TArray@UTWorldTraceOutput@tests@physics@@@@QAEXH@Z
-template void TArray<physics::tests::TWorldTraceOutput>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10f82ac0 ?Allocate@?$TArray@UTWorldTraceOutput@tests@physics@@@@CAPAUTWorldTraceOutput@tests@physics@@H@Z
-template physics::tests::TWorldTraceOutput* TArray<physics::tests::TWorldTraceOutput>::Allocate(int);
+
 // FUNCTION: SHH 0x10f82b10 ?Erase@?$TArray@UTWorldTraceOutput@tests@physics@@@@QAEXPAUTWorldTraceOutput@tests@physics@@0@Z
-template void TArray<physics::tests::TWorldTraceOutput>::Erase(physics::tests::TWorldTraceOutput*, physics::tests::TWorldTraceOutput*);
+
 
 // FUNCTION: SHH 0x10f82c20 ??$placement_new@UTWorldTraceOutput@tests@physics@@U123@@@YAPAUTWorldTraceOutput@tests@physics@@PAXABU012@@Z
-template physics::tests::TWorldTraceOutput* placement_new<physics::tests::TWorldTraceOutput, physics::tests::TWorldTraceOutput>(void*, const physics::tests::TWorldTraceOutput&);
+
 // FUNCTION: SHH 0x10f81cc0 ?IntersectLine@TPlane@@QAEXAAUTVector@@ABU2@1@Z
 // FUNCTION: SHH 0x10f81e40 ??1hkpRayHitCollector@@UAE@XZ
 // FUNCTION: SHH 0x10f81ea0 ??0hkpAllRayHitCollector@@QAE@XZ

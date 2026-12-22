@@ -666,18 +666,18 @@ struct TI_C_D_D_Field;
 // FUNCTION: SHH 0x1011dac0 ?Allocate@?$TArray@PAUTI_C_D_D_Field@@@@CAPAPAUTI_C_D_D_Field@@H@Z
 // FUNCTION: SHH 0x1011dda0 ?Erase@?$TArray@PAUTI_C_D_D_Field@@@@QAEXPAPAUTI_C_D_D_Field@@0@Z
 
-template bool TArray<unsigned char>::Contains(unsigned char const&)const ;
-template bool TArray<int>::Contains(int const&)const ;
-template int TArray<TI_C_D_D_Field*>::Add(TI_C_D_D_Field* const&);
-template TI_C_D_D_Field*& TArray<TI_C_D_D_Field*>::At(int);
-template void TArray<TI_C_D_D_Field*>::Expand(int);
-template void TArray<TI_C_D_D_Field*>::MoveToNewBuffer();
-template void TArray<TI_C_D_D_Field*>::SetAllocLength(int);
-template TI_C_D_D_Field** TArray<TI_C_D_D_Field*>::Allocate(int);
-template void TArray<TI_C_D_D_Field*>::Erase(TI_C_D_D_Field**, TI_C_D_D_Field**);
+
+
+
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x1011d250 ??$rtti_cast@UTI_C_D_D_ElementToggleFlags@@@@YAPAUTI_C_D_D_ElementToggleFlags@@PAUTRTTI@@@Z
-template TI_C_D_D_ElementToggleFlags* rtti_cast<TI_C_D_D_ElementToggleFlags>(TRTTI*);
+
 TControllerCheatDisplay::TControllerCheatDisplay() // FUNCTION: SHH 0x10118380
 	: m_displayCommand(0), m_cheatModeFlags(0), m_bIsMutualyExclusiveCheat(false), m_inputTimer(-1),
 	  m_pJustExecutedCheat(0), m_bCanDisplay(false), m_visibilityLockCount(0), m_bDoDisplay(false), m_bPhysicsCheatActive(false)
@@ -703,37 +703,37 @@ TCheatDisplayEntry::TCheatDisplayEntry() // FUNCTION: SHH 0x101197a0
 #include "StdSequenceOptimizers.hpp"
 
 // FUNCTION: SHH 0x1011cb80 ??0?$TArray@UTCheatDisplayEntryWithFlag@TControllerCheatDisplay@@@@QAE@XZ
-template TArray<TControllerCheatDisplay::TCheatDisplayEntryWithFlag>::TArray();
+
 // FUNCTION: SHH 0x1011cc00 ??1?$TArray@UTCheatDisplayEntryWithFlag@TControllerCheatDisplay@@@@UAE@XZ
-template TArray<TControllerCheatDisplay::TCheatDisplayEntryWithFlag>::~TArray();
+
 // FUNCTION: SHH 0x1011cd10 ?Clear@?$TArray@UTCheatDisplayEntryWithFlag@TControllerCheatDisplay@@@@QAEXXZ
-template void TArray<TControllerCheatDisplay::TCheatDisplayEntryWithFlag>::Clear();
+
 // FUNCTION: SHH 0x1011cdb0 ?OnHeapSwitch@?$TArray@UTCheatDisplayEntryWithFlag@TControllerCheatDisplay@@@@UAEXXZ
-template void TArray<TControllerCheatDisplay::TCheatDisplayEntryWithFlag>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x1011cdf0 ?OnHeapReset@?$TArray@UTCheatDisplayEntryWithFlag@TControllerCheatDisplay@@@@UAEXXZ
-template void TArray<TControllerCheatDisplay::TCheatDisplayEntryWithFlag>::OnHeapReset();
+
 // FUNCTION: SHH 0x1011ced0 ?Add@?$TArray@UTCheatDisplayEntryWithFlag@TControllerCheatDisplay@@@@QAEHABUTCheatDisplayEntryWithFlag@TControllerCheatDisplay@@@Z
-template int TArray<TControllerCheatDisplay::TCheatDisplayEntryWithFlag>::Add(TControllerCheatDisplay::TCheatDisplayEntryWithFlag const&);
+
 // FUNCTION: SHH 0x1011d040 ??1?$TArray@UTGlobalCue@@@@UAE@XZ
-template TArray<TGlobalCue>::~TArray();
+
 // FUNCTION: SHH 0x1011d140 ?OnHeapSwitch@?$TArray@UTGlobalCue@@@@UAEXXZ
-template void TArray<TGlobalCue>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x1011d180 ?OnHeapReset@?$TArray@UTGlobalCue@@@@UAEXXZ
-template void TArray<TGlobalCue>::OnHeapReset();
+
 // FUNCTION: SHH 0x1011d330 ??_G?$TArray@UTCheatDisplayEntryWithFlag@TControllerCheatDisplay@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1011d370 ??_E?$TArray@UTGlobalCue@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1011d5f0 ?At@?$TArray@UTCheatDisplayEntryWithFlag@TControllerCheatDisplay@@@@QAEAAUTCheatDisplayEntryWithFlag@TControllerCheatDisplay@@H@Z
 // FUNCTION: SHH 0x1011d6e0 ?Expand@?$TArray@UTCheatDisplayEntryWithFlag@TControllerCheatDisplay@@@@AAEXH@Z
-template void TArray<TControllerCheatDisplay::TCheatDisplayEntryWithFlag>::Expand(int);
+
 // FUNCTION: SHH 0x1011d780 ?MoveToNewBuffer@?$TArray@UTCheatDisplayEntryWithFlag@TControllerCheatDisplay@@@@AAEXXZ
-template void TArray<TControllerCheatDisplay::TCheatDisplayEntryWithFlag>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x1011d860 ??$Destroy@PAUTGlobalCue@@@opt@@YAXPAUTGlobalCue@@0@Z
-template void opt::Destroy<TGlobalCue*>(TGlobalCue*, TGlobalCue*);
+
 // FUNCTION: SHH 0x1011db10 ?SetAllocLength@?$TArray@UTCheatDisplayEntryWithFlag@TControllerCheatDisplay@@@@QAEXH@Z
-template void TArray<TControllerCheatDisplay::TCheatDisplayEntryWithFlag>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x1011dd50 ?Allocate@?$TArray@UTCheatDisplayEntryWithFlag@TControllerCheatDisplay@@@@CAPAUTCheatDisplayEntryWithFlag@TControllerCheatDisplay@@H@Z
 // FUNCTION: SHH 0x1011de80 ?Erase@?$TArray@UTCheatDisplayEntryWithFlag@TControllerCheatDisplay@@@@QAEXPAUTCheatDisplayEntryWithFlag@TControllerCheatDisplay@@0@Z
-template void TArray<TControllerCheatDisplay::TCheatDisplayEntryWithFlag>::Erase(TControllerCheatDisplay::TCheatDisplayEntryWithFlag*, TControllerCheatDisplay::TCheatDisplayEntryWithFlag*);
+
 // FUNCTION: SHH 0x1011c7e0 ??_ETPhysicsCheatDisplay@@UAEPAXI@Z
 // FUNCTION: SHH 0x1011c820 ??_GTKillAllCheatDisplay@@UAEPAXI@Z
 // FUNCTION: SHH 0x1011c860 ??_GTKillNearestCheatDisplay@@UAEPAXI@Z
@@ -742,7 +742,7 @@ template void TArray<TControllerCheatDisplay::TCheatDisplayEntryWithFlag>::Erase
 // FUNCTION: SHH 0x1011c920 ??_ETPauseCheatDisplay@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x1011d2c0 ??$rtti_cast@UICameraControlManager@@@@YAPAUICameraControlManager@@PAUTRTTI@@@Z
-template ICameraControlManager* rtti_cast<ICameraControlManager>(TRTTI*);
+
 
 // FUNCTION: SHH 0x1011bee0 ?GetSingleton@TGameInfoManager@@SAPAU1@XZ
 // FUNCTION: SHH 0x1011bf70 ??1TGameInfoManager@@QAE@XZ

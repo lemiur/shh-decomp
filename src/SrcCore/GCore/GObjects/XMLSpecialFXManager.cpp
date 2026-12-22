@@ -610,15 +610,15 @@ struct TXMLEffectsGroup;
 // FUNCTION: SHH 0x10825180 ?Reset@?$TArray@PAUTXMLSpecialFX@@@@QAEXXZ
 // FUNCTION: SHH 0x10826700 ?At@?$TArray@PAUTXMLEffectsGroup@@@@QBEABQAUTXMLEffectsGroup@@H@Z
 
-template void TArray<TXMLSpecialFX*>::Reset();
-template TXMLEffectsGroup* const& TArray<TXMLEffectsGroup*>::At(int)const ;
+
+
 
 // FUNCTION: SHH 0x108267f0 ?CreateInstance@?$TScriptDefTemplate@UTXMLSpecialFXManager@@@@UAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<TXMLSpecialFXManager>::CreateInstance();
+
 // FUNCTION: SHH 0x10826970 ?GetTypeInfo@?$TScriptDefTemplate@UTXMLSpecialFXManager@@@@UAE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TScriptDefTemplate<TXMLSpecialFXManager>::GetTypeInfo();
+
 // FUNCTION: SHH 0x108269a0 ?CreateDefaultInstance@?$TScriptDefTemplate@UTXMLSpecialFXManager@@@@MAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<TXMLSpecialFXManager>::CreateDefaultInstance();
+
 // FUNCTION: SHH 0x10826b40
 // FUNCTION: SHH 0x10819fb0 static ValidateName
 // FUNCTION: SHH 0x1081ab40 ??1TDepthOfFieldFX@@UAE@XZ

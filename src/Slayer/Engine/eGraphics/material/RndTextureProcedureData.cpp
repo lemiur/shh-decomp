@@ -31,4 +31,4 @@ void TRndTextureProcedureDataList::ClearList() // FUNCTION: SHH 0x1106e8f0
 }
 
 // FUNCTION: SHH 0x1106e9a0 ?Clear@?$TSList@PAUTRndTextureProcedureData@@@@QAEXXZ
-template void TSList<TRndTextureProcedureData*>::Clear();
+

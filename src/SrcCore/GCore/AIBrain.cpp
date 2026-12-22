@@ -281,11 +281,11 @@ void TAIBrain::Script_Setup() // FUNCTION: SHH 0x105f5430
 
 
 // FUNCTION: SHH 0x105f5710 ??0?$TArray@UTDebugLine@TAIBrain@@@@QAE@XZ
-template TArray<TAIBrain::TDebugLine>::TArray();
+
 // FUNCTION: SHH 0x105f5790 ??1?$TArray@UTDebugLine@TAIBrain@@@@UAE@XZ
-template TArray<TAIBrain::TDebugLine>::~TArray();
+
 // FUNCTION: SHH 0x105f58a0 ?OnHeapSwitch@?$TArray@UTDebugLine@TAIBrain@@@@UAEXXZ
-template void TArray<TAIBrain::TDebugLine>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x105f58e0 ?OnHeapReset@?$TArray@UTDebugLine@TAIBrain@@@@UAEXXZ
-template void TArray<TAIBrain::TDebugLine>::OnHeapReset();
+
 // FUNCTION: SHH 0x105f59c0 ??_E?$TArray@UTDebugLine@TAIBrain@@@@UAEPAXI@Z

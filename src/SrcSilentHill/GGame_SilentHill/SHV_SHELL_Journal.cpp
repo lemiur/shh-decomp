@@ -563,61 +563,61 @@ _UI::TUIController* _UI::TUIJournalScript::GetJournalDecrementController() const
 // FUNCTION: SHH 0x10d95f30 ?Erase@?$TArray@PAUTUITextScreenItem@_UI@@@@QAEXPAPAUTUITextScreenItem@_UI@@0@Z
 // FUNCTION: SHH 0x10d96010 ?Erase@?$TArray@PAUTUIWordWrappedTextScreenItem@_UI@@@@QAEXPAPAUTUIWordWrappedTextScreenItem@_UI@@0@Z
 
-template TArray<_UI::TUITextScreenItem*>::TArray();
-template TArray<_UI::TUITextScreenItem*>::~TArray();
-template void TArray<_UI::TUITextScreenItem*>::OnHeapSwitch();
-template void TArray<_UI::TUITextScreenItem*>::OnHeapReset();
-template int TArray<_UI::TUITextScreenItem*>::Add(_UI::TUITextScreenItem* const&);
-template TArray<_UI::TUIWordWrappedTextScreenItem*>::~TArray();
-template void TArray<_UI::TUIWordWrappedTextScreenItem*>::OnHeapSwitch();
-template void TArray<_UI::TUIWordWrappedTextScreenItem*>::OnHeapReset();
-template int TArray<_UI::TUIWordWrappedTextScreenItem*>::Add(_UI::TUIWordWrappedTextScreenItem* const&);
-template _UI::TUITextScreenItem*& TArray<_UI::TUITextScreenItem*>::At(int);
-template void TArray<_UI::TUITextScreenItem*>::Expand(int);
-template void TArray<_UI::TUITextScreenItem*>::MoveToNewBuffer();
-template _UI::TUIWordWrappedTextScreenItem*& TArray<_UI::TUIWordWrappedTextScreenItem*>::At(int);
-template void TArray<_UI::TUIWordWrappedTextScreenItem*>::Expand(int);
-template void TArray<_UI::TUIWordWrappedTextScreenItem*>::MoveToNewBuffer();
-template void TArray<_UI::TUITextScreenItem*>::SetAllocLength(int);
-template _UI::TUITextScreenItem** TArray<_UI::TUITextScreenItem*>::Allocate(int);
-template void TArray<_UI::TUIWordWrappedTextScreenItem*>::SetAllocLength(int);
-template _UI::TUIWordWrappedTextScreenItem** TArray<_UI::TUIWordWrappedTextScreenItem*>::Allocate(int);
-template void TArray<_UI::TUITextScreenItem*>::Erase(_UI::TUITextScreenItem**, _UI::TUITextScreenItem**);
-template void TArray<_UI::TUIWordWrappedTextScreenItem*>::Erase(_UI::TUIWordWrappedTextScreenItem**, _UI::TUIWordWrappedTextScreenItem**);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // FUNCTION: SHH 0x10d95040 ??_E?$TArray@PAUTUITextScreenItem@_UI@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10d95080 ??_G?$TArray@PAUTUIWordWrappedTextScreenItem@_UI@@@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x10d94310 ?Clear@?$TArray@UTSilentHillObjective@@@@QAEXXZ
-template void TArray<TSilentHillObjective>::Clear();
+
 // FUNCTION: SHH 0x10d943a0 ?Clear@?$TArray@UTSilentHillJournalEntry@@@@QAEXXZ
-template void TArray<TSilentHillJournalEntry>::Clear();
+
 
 // FUNCTION: SHH 0x10d940b0 ??_GTUIObjectiveScript@_UI@@UAEPAXI@Z
 // FUNCTION: SHH 0x10d94280 ??_ETUIJournalScript@_UI@@UAEPAXI@Z
 // FUNCTION: SHH 0x10d94430 ??0?$TArray@UTJournalPage@_UI@@@@QAE@XZ
-template TArray<_UI::TJournalPage>::TArray();
+
 // FUNCTION: SHH 0x10d944b0 ??1?$TArray@UTJournalPage@_UI@@@@UAE@XZ
-template TArray<_UI::TJournalPage>::~TArray();
+
 // FUNCTION: SHH 0x10d945c0 ?Clear@?$TArray@UTJournalPage@_UI@@@@QAEXXZ
-template void TArray<_UI::TJournalPage>::Clear();
+
 // FUNCTION: SHH 0x10d94660 ?OnHeapSwitch@?$TArray@UTJournalPage@_UI@@@@UAEXXZ
-template void TArray<_UI::TJournalPage>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10d946a0 ?OnHeapReset@?$TArray@UTJournalPage@_UI@@@@UAEXXZ
-template void TArray<_UI::TJournalPage>::OnHeapReset();
+
 // FUNCTION: SHH 0x10d94780 ?Add@?$TArray@UTJournalPage@_UI@@@@QAEHABUTJournalPage@_UI@@@Z
-template int TArray<_UI::TJournalPage>::Add(_UI::TJournalPage const&);
+
 // FUNCTION: SHH 0x10d950c0 ?At@?$TArray@UTJournalPage@_UI@@@@QAEAAUTJournalPage@_UI@@H@Z
-template _UI::TJournalPage& TArray<_UI::TJournalPage>::At(int);
+
 // FUNCTION: SHH 0x10d951b0 ?Expand@?$TArray@UTJournalPage@_UI@@@@AAEXH@Z
-template void TArray<_UI::TJournalPage>::Expand(int);
+
 // FUNCTION: SHH 0x10d95250 ?MoveToNewBuffer@?$TArray@UTJournalPage@_UI@@@@AAEXXZ
-template void TArray<_UI::TJournalPage>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10d957b0 ?SetAllocLength@?$TArray@UTJournalPage@_UI@@@@QAEXH@Z
-template void TArray<_UI::TJournalPage>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10d959e0 ?Allocate@?$TArray@UTJournalPage@_UI@@@@CAPAUTJournalPage@_UI@@H@Z
-template _UI::TJournalPage* TArray<_UI::TJournalPage>::Allocate(int);
+
 // FUNCTION: SHH 0x10d95e30 ?Erase@?$TArray@UTJournalPage@_UI@@@@QAEXPAUTJournalPage@_UI@@0@Z
-template void TArray<_UI::TJournalPage>::Erase(_UI::TJournalPage*, _UI::TJournalPage*);
+
 // FUNCTION: SHH 0x10d95000 ??_G?$TArray@UTJournalPage@_UI@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10d940f0 ?GetTextTag@TSilentHillObjective@@QBE?AUTIDString@@XZ
 // FUNCTION: SHH 0x10d942c0 ?GetTextTag@TSilentHillJournalEntry@@QBE?AUTIDString@@XZ

@@ -807,77 +807,77 @@ TCharEvent_StopFootstep::TCharEvent_StopFootstep() {} // FUNCTION: SHH 0x107288d
 
 
 // FUNCTION: SHH 0x10727630 ?At@?$TArray@UTXMLMoveCondition@TCharEvent_AINotifySound@@@@QAEAAUTXMLMoveCondition@TCharEvent_AINotifySound@@H@Z
-template TCharEvent_AINotifySound::TXMLMoveCondition& TArray<TCharEvent_AINotifySound::TXMLMoveCondition>::At(int);
+
 // FUNCTION: SHH 0x10729090 ??0?$TArray@UTXMLMoveCondition@TCharEvent_AINotifySound@@@@QAE@XZ
-template TArray<TCharEvent_AINotifySound::TXMLMoveCondition>::TArray();
+
 // FUNCTION: SHH 0x10729110 ??1?$TArray@UTXMLMoveCondition@TCharEvent_AINotifySound@@@@UAE@XZ
-template TArray<TCharEvent_AINotifySound::TXMLMoveCondition>::~TArray();
+
 // FUNCTION: SHH 0x10729210 ?OnHeapSwitch@?$TArray@UTXMLMoveCondition@TCharEvent_AINotifySound@@@@UAEXXZ
-template void TArray<TCharEvent_AINotifySound::TXMLMoveCondition>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10729250 ?OnHeapReset@?$TArray@UTXMLMoveCondition@TCharEvent_AINotifySound@@@@UAEXXZ
-template void TArray<TCharEvent_AINotifySound::TXMLMoveCondition>::OnHeapReset();
+
 // FUNCTION: SHH 0x10729360 ??$Destroy@PAUTXMLMoveCondition@TCharEvent_AINotifySound@@@opt@@YAXPAUTXMLMoveCondition@TCharEvent_AINotifySound@@0@Z
-template void opt::Destroy<TCharEvent_AINotifySound::TXMLMoveCondition*>(TCharEvent_AINotifySound::TXMLMoveCondition*, TCharEvent_AINotifySound::TXMLMoveCondition*);
+
 // FUNCTION: SHH 0x107299b0 ??$XML_ElementList@UTXMLMoveCondition@TCharEvent_AINotifySound@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLMoveCondition@TCharEvent_AINotifySound@@@@H@Z
-template void TXMLPropertyTextStreamReader::XML_ElementList<TCharEvent_AINotifySound::TXMLMoveCondition>(TXMLPropertyFormatter&, char const*, TArray<TCharEvent_AINotifySound::TXMLMoveCondition>&, int);
+
 // FUNCTION: SHH 0x10729b80 ??$XML_ElementList@UTXMLMoveCondition@TCharEvent_AINotifySound@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLMoveCondition@TCharEvent_AINotifySound@@@@H@Z
-template void TXMLPropertyBinaryStreamReader::XML_ElementList<TCharEvent_AINotifySound::TXMLMoveCondition>(TXMLPropertyFormatter&, char const*, TArray<TCharEvent_AINotifySound::TXMLMoveCondition>&, int);
+
 // FUNCTION: SHH 0x10729ce0 ??$XML_ElementList@UTXMLMoveCondition@TCharEvent_AINotifySound@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLMoveCondition@TCharEvent_AINotifySound@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementList<TCharEvent_AINotifySound::TXMLMoveCondition>(TXMLPropertyFormatter&, char const*, TArray<TCharEvent_AINotifySound::TXMLMoveCondition>&, int);
+
 // FUNCTION: SHH 0x10729eb0 ??$XML_ElementList@UTXMLMoveCondition@TCharEvent_AINotifySound@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLMoveCondition@TCharEvent_AINotifySound@@@@H@Z
-template void TXMLPropertyBinaryStreamWriter::XML_ElementList<TCharEvent_AINotifySound::TXMLMoveCondition>(TXMLPropertyFormatter&, char const*, TArray<TCharEvent_AINotifySound::TXMLMoveCondition>&, int);
+
 // FUNCTION: SHH 0x1072a290 ?SetLength@?$TArray@UTXMLMoveCondition@TCharEvent_AINotifySound@@@@QAEXHABUTXMLMoveCondition@TCharEvent_AINotifySound@@@Z
-template void TArray<TCharEvent_AINotifySound::TXMLMoveCondition>::SetLength(int, TCharEvent_AINotifySound::TXMLMoveCondition const&);
+
 // FUNCTION: SHH 0x1072a620 ?Add@?$TArray@UTXMLMoveCondition@TCharEvent_AINotifySound@@@@QAEHABUTXMLMoveCondition@TCharEvent_AINotifySound@@@Z
-template int TArray<TCharEvent_AINotifySound::TXMLMoveCondition>::Add(TCharEvent_AINotifySound::TXMLMoveCondition const&);
+
 // FUNCTION: SHH 0x1072a800 ?Erase@?$TArray@UTXMLMoveCondition@TCharEvent_AINotifySound@@@@QAEXPAUTXMLMoveCondition@TCharEvent_AINotifySound@@0@Z
-template void TArray<TCharEvent_AINotifySound::TXMLMoveCondition>::Erase(TCharEvent_AINotifySound::TXMLMoveCondition*, TCharEvent_AINotifySound::TXMLMoveCondition*);
+
 // FUNCTION: SHH 0x1072a8f0 ?SetAllocLength@?$TArray@UTXMLMoveCondition@TCharEvent_AINotifySound@@@@QAEXH@Z
-template void TArray<TCharEvent_AINotifySound::TXMLMoveCondition>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x1072aa60 ?Expand@?$TArray@UTXMLMoveCondition@TCharEvent_AINotifySound@@@@AAEXH@Z
-template void TArray<TCharEvent_AINotifySound::TXMLMoveCondition>::Expand(int);
+
 // FUNCTION: SHH 0x1072ab60 ?Allocate@?$TArray@UTXMLMoveCondition@TCharEvent_AINotifySound@@@@CAPAUTXMLMoveCondition@TCharEvent_AINotifySound@@H@Z
-template TCharEvent_AINotifySound::TXMLMoveCondition* TArray<TCharEvent_AINotifySound::TXMLMoveCondition>::Allocate(int);
+
 // FUNCTION: SHH 0x1072abb0 ?MoveToNewBuffer@?$TArray@UTXMLMoveCondition@TCharEvent_AINotifySound@@@@AAEXXZ
-template void TArray<TCharEvent_AINotifySound::TXMLMoveCondition>::MoveToNewBuffer();
+
 
 // FUNCTION: SHH 0x10726900 ??0?$TArray@PAUTCharEvent_TickEvent@@@@QAE@XZ
-template TArray<TCharEvent_TickEvent*>::TArray();
+
 // FUNCTION: SHH 0x10726980 ??1?$TArray@PAUTCharEvent_TickEvent@@@@UAE@XZ
-template TArray<TCharEvent_TickEvent*>::~TArray();
+
 // FUNCTION: SHH 0x10726a70 ?Clear@?$TArray@PAUTCharEvent_TickEvent@@@@QAEXXZ
-template void TArray<TCharEvent_TickEvent*>::Clear();
+
 // FUNCTION: SHH 0x10726af0 ?OnHeapSwitch@?$TArray@PAUTCharEvent_TickEvent@@@@UAEXXZ
-template void TArray<TCharEvent_TickEvent*>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10726b30 ?OnHeapReset@?$TArray@PAUTCharEvent_TickEvent@@@@UAEXXZ
-template void TArray<TCharEvent_TickEvent*>::OnHeapReset();
+
 // FUNCTION: SHH 0x10726bf0 ?Add@?$TArray@PAUTCharEvent_TickEvent@@@@QAEHABQAUTCharEvent_TickEvent@@@Z
-template int TArray<TCharEvent_TickEvent*>::Add(TCharEvent_TickEvent* const&);
+
 // FUNCTION: SHH 0x10726d50 ?Sort@?$TArray@PAUTCharEvent_TickEvent@@@@QAEXP6AHPBQAUTCharEvent_TickEvent@@0@Z@Z
-template void TArray<TCharEvent_TickEvent*>::Sort(int (__cdecl*)(TCharEvent_TickEvent* const*, TCharEvent_TickEvent* const*));
+
 // FUNCTION: SHH 0x10727210 ?At@?$TArray@PAUTCharEvent_TickEvent@@@@QAEAAPAUTCharEvent_TickEvent@@H@Z
-template TCharEvent_TickEvent*& TArray<TCharEvent_TickEvent*>::At(int);
+
 // FUNCTION: SHH 0x10727300 ?Remove@?$TArray@PAUTCharEvent_TickEvent@@@@QAE_NH@Z
-template bool TArray<TCharEvent_TickEvent*>::Remove(int);
+
 // FUNCTION: SHH 0x10727370 ?Idx@?$TArray@PAUTCharEvent_TickEvent@@@@QBEHABQAUTCharEvent_TickEvent@@@Z
-template int TArray<TCharEvent_TickEvent*>::Idx(TCharEvent_TickEvent* const&) const;
+
 // FUNCTION: SHH 0x107273d0 ?Sort@?$TArray@PAUTCharEvent_TickEvent@@@@QAEXHHP6AHPBQAUTCharEvent_TickEvent@@0@Z@Z
-template void TArray<TCharEvent_TickEvent*>::Sort(int, int, int (__cdecl*)(TCharEvent_TickEvent* const*, TCharEvent_TickEvent* const*));
+
 // FUNCTION: SHH 0x107274e0 ?Expand@?$TArray@PAUTCharEvent_TickEvent@@@@AAEXH@Z
-template void TArray<TCharEvent_TickEvent*>::Expand(int);
+
 // FUNCTION: SHH 0x10727580 ?MoveToNewBuffer@?$TArray@PAUTCharEvent_TickEvent@@@@AAEXXZ
-template void TArray<TCharEvent_TickEvent*>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10729fb0 ?Erase@?$TArray@PAUTCharEvent_TickEvent@@@@QAEXPAPAUTCharEvent_TickEvent@@0@Z
-template void TArray<TCharEvent_TickEvent*>::Erase(TCharEvent_TickEvent**, TCharEvent_TickEvent**);
+
 // FUNCTION: SHH 0x1072a090 ?SetAllocLength@?$TArray@PAUTCharEvent_TickEvent@@@@QAEXH@Z
-template void TArray<TCharEvent_TickEvent*>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x1072a240 ?Allocate@?$TArray@PAUTCharEvent_TickEvent@@@@CAPAPAUTCharEvent_TickEvent@@H@Z
-template TCharEvent_TickEvent** TArray<TCharEvent_TickEvent*>::Allocate(int);
+
 
 // FUNCTION: SHH 0x10726ee0 ??$XML_Attr@F@TXMLPropertyFormatter@@QAE_NPBDAAF@Z
-template bool TXMLPropertyFormatter::XML_Attr<short>(char const*, short&);
+
 // FUNCTION: SHH 0x10729870 ??$XML_Attr@F@TXMLPropertyTextStreamReader@@QAE_NAAUTXMLPropertyFormatter@@PBDAAF@Z
-template bool TXMLPropertyTextStreamReader::XML_Attr<short>(TXMLPropertyFormatter&, char const*, short&);
+
 
 // FUNCTION: SHH 0x10726d80 ??$XML_ElementInstanceList@UTCharEvent_TickEvent@@UTCharTickEventController@@@TXMLPropertyFormatter@@QAEXABUTCharTickEventController@@AAU?$TArray@PAUTCharEvent_TickEvent@@@@H@Z
 // FUNCTION: SHH 0x10727720 ??$XML_ElementInstanceList@UTCharEvent_TickEvent@@UTCharTickEventController@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTCharTickEventController@@AAU?$TArray@PAUTCharEvent_TickEvent@@@@H@Z
@@ -890,4 +890,4 @@ template bool TXMLPropertyTextStreamReader::XML_Attr<short>(TXMLPropertyFormatte
 // FUNCTION: SHH 0x1072acf0 ??$MoveOpt@PAUTXMLMoveCondition@TCharEvent_AINotifySound@@PAU12@@detail@opt@@YAXPAUTXMLMoveCondition@TCharEvent_AINotifySound@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x10727060 ??$XML_ElementList@UTXMLMoveCondition@TCharEvent_AINotifySound@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLMoveCondition@TCharEvent_AINotifySound@@@@H@Z
 #include "XMLDataLoader.hpp"
-template void TXMLPropertyFormatter::XML_ElementList<TCharEvent_AINotifySound::TXMLMoveCondition>(char const*, TArray<TCharEvent_AINotifySound::TXMLMoveCondition>&, int);
+

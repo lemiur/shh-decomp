@@ -844,16 +844,16 @@ void IInvestigationFocusPoint::RemoveAllMessages() // FUNCTION: SHH 0x10e60e80
 // FUNCTION: SHH 0x10e61ea0 ??1TInvestigationFocusState_PuzzleWirePlacement@@QAE@XZ
 
 // FUNCTION: SHH 0x10e62160 ?CreateInstance@?$TScriptDefTemplate@UIInvestigationFocusPoint@@@@UAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IInvestigationFocusPoint>::CreateInstance();
+
 // FUNCTION: SHH 0x10e622e0 ?GetTypeInfo@?$TScriptDefTemplate@UIInvestigationFocusPoint@@@@UAE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TScriptDefTemplate<IInvestigationFocusPoint>::GetTypeInfo();
+
 // FUNCTION: SHH 0x10e62310 ?CreateDefaultInstance@?$TScriptDefTemplate@UIInvestigationFocusPoint@@@@MAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IInvestigationFocusPoint>::CreateDefaultInstance();
+
 
 #include "SHV_TBlurJitter.h"
 #include "StdDynArray.hpp"
 
 // FUNCTION: SHH 0x10e620e0 ??0?$TArray@UTBlurJitter@@@@QAE@XZ
-template TArray<TBlurJitter>::TArray();
+
 
 // FUNCTION: SHH 0x10e624b0 ??_G?$TScriptDefTemplate@UIInvestigationFocusPoint@@@@UAEPAXI@Z

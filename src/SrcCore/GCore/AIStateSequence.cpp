@@ -427,25 +427,25 @@ bool TAIStateSequence::IsCommitted() // FUNCTION: SHH 0x106d7710
 // FUNCTION: SHH 0x106d7970 ??1TAIStateBase@@UAE@XZ
 
 // FUNCTION: SHH 0x106d7a20 ??0?$TArray@UTStateSequenceTask@TAIStateSequence@@@@QAE@XZ
-template TArray<TAIStateSequence::TStateSequenceTask>::TArray();
+
 // FUNCTION: SHH 0x106d7aa0 ??1?$TArray@UTStateSequenceTask@TAIStateSequence@@@@UAE@XZ
-template TArray<TAIStateSequence::TStateSequenceTask>::~TArray();
+
 // FUNCTION: SHH 0x106d7bb0 ?OnHeapSwitch@?$TArray@UTStateSequenceTask@TAIStateSequence@@@@UAEXXZ
-template void TArray<TAIStateSequence::TStateSequenceTask>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x106d7bf0 ?OnHeapReset@?$TArray@UTStateSequenceTask@TAIStateSequence@@@@UAEXXZ
-template void TArray<TAIStateSequence::TStateSequenceTask>::OnHeapReset();
+
 // FUNCTION: SHH 0x106d7cd0 ?Add@?$TArray@UTStateSequenceTask@TAIStateSequence@@@@QAEHABUTStateSequenceTask@TAIStateSequence@@@Z
-template int TArray<TAIStateSequence::TStateSequenceTask>::Add(TAIStateSequence::TStateSequenceTask const&);
+
 // FUNCTION: SHH 0x106d7e90 ?At@?$TArray@UTStateSequenceTask@TAIStateSequence@@@@QAEAAUTStateSequenceTask@TAIStateSequence@@H@Z
-template TAIStateSequence::TStateSequenceTask& TArray<TAIStateSequence::TStateSequenceTask>::At(int);
+
 // FUNCTION: SHH 0x106d7f80 ?Expand@?$TArray@UTStateSequenceTask@TAIStateSequence@@@@AAEXH@Z
-template void TArray<TAIStateSequence::TStateSequenceTask>::Expand(int);
+
 // FUNCTION: SHH 0x106d8020 ?MoveToNewBuffer@?$TArray@UTStateSequenceTask@TAIStateSequence@@@@AAEXXZ
-template void TArray<TAIStateSequence::TStateSequenceTask>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x106d8110 ?SetAllocLength@?$TArray@UTStateSequenceTask@TAIStateSequence@@@@QAEXH@Z
-template void TArray<TAIStateSequence::TStateSequenceTask>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x106d8360 ?Allocate@?$TArray@UTStateSequenceTask@TAIStateSequence@@@@CAPAUTStateSequenceTask@TAIStateSequence@@H@Z
-template TAIStateSequence::TStateSequenceTask* TArray<TAIStateSequence::TStateSequenceTask>::Allocate(int);
+
 // FUNCTION: SHH 0x106d83b0 ?Erase@?$TArray@UTStateSequenceTask@TAIStateSequence@@@@QAEXPAUTStateSequenceTask@TAIStateSequence@@0@Z
-template void TArray<TAIStateSequence::TStateSequenceTask>::Erase(TAIStateSequence::TStateSequenceTask*, TAIStateSequence::TStateSequenceTask*);
+
 // FUNCTION: SHH 0x106d7e50 ??_G?$TArray@UTStateSequenceTask@TAIStateSequence@@@@UAEPAXI@Z

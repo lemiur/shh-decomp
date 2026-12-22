@@ -668,8 +668,8 @@ inline bool TProperty::IsRef(void* const, unsigned char*, int) { return false; }
 inline void TProperty::UpdateRef(void* const, unsigned char*, unsigned char*, int) {} // FUNCTION: SHH 0x100c7ae0
 inline void TProperty::AccumulateRef(void* const, TArray<unsigned char*>&, int) {} // FUNCTION: SHH 0x100c7af0
 
-template struct TArray<TProperty*>;
-template TProperty_GroupInterface* rtti_cast<TProperty_GroupInterface>(TRTTI*);
+
+
 // FUNCTION: SHH 0x100c77f0 ??0TCrashDescriptionHelper@@QAE@PBD_N@Z
 // FUNCTION: SHH 0x100c7820 ?GetRTTI@TProperty_GroupInterface@@SA?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x100c7890 ?GetRTTI@TProperty@@SA?AUTTypeInfoPrim@@XZ

@@ -534,4 +534,4 @@ void THavokSpring::Update(float Elapsed) // FUNCTION: SHH 0x10f8eeb0
 // FUNCTION: SHH 0x10f8ffb0 // Compiler-generated spring deleting destructor.
 
 // FUNCTION: SHH 0x10f8fff0 ??C?$TResource@UTHavokSkeletonData@HavokAnimationAPI@@@@QAEPAUTHavokSkeletonData@HavokAnimationAPI@@XZ
-template HavokAnimationAPI::THavokSkeletonData* TResource<HavokAnimationAPI::THavokSkeletonData>::operator->();
+

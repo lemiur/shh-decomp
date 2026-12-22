@@ -245,10 +245,10 @@ void IShellCasingManager::CreateShellCasing(TResource<TRndModel>& pModelTemplate
 
 inline void TMatrix3::RetrieveScale(TVector* pDst) const { pDst->x = rx.Length(); pDst->y = ry.Length(); pDst->z = rz.Length(); } // FUNCTION: SHH 0x1023c100
 // FUNCTION: SHH 0x1023c340 ?Free@?$TResource@UTRndModel@@@@QAE_N_N@Z
-template bool TResource<TRndModel>::Free(bool);
+
 // FUNCTION: SHH 0x1023c5e0 ?CreateInstance@?$TScriptDefTemplate@UIShellCasingManager@@@@UAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IShellCasingManager>::CreateInstance();
+
 // FUNCTION: SHH 0x1023c760 ?GetTypeInfo@?$TScriptDefTemplate@UIShellCasingManager@@@@UAE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TScriptDefTemplate<IShellCasingManager>::GetTypeInfo();
+
 // FUNCTION: SHH 0x1023c790 ?CreateDefaultInstance@?$TScriptDefTemplate@UIShellCasingManager@@@@MAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IShellCasingManager>::CreateDefaultInstance();
+

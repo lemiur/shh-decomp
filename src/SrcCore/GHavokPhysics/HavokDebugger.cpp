@@ -835,39 +835,39 @@ TConsoleDebugDisplay* CreateMemoryDebugDisplay() // FUNCTION: SHH 0x10f8a730
 // FUNCTION: SHH 0x10f8b5b0 ?ToSlayerTransform@physics@@YA?AUTMatrix4@@ABVhkTransform@@@Z
 
 // FUNCTION: SHH 0x10f8bac0 ??0iterator@?$THash@PAUTCollisionRep@physics@@@@QAE@PBU1@@Z // Verify the iterator constructor and post-increment referent.
-template THash<physics::TCollisionRep*>::iterator::iterator(const THash<physics::TCollisionRep*>*);
+
 // FUNCTION: SHH 0x10f8bb10 ??Eiterator@?$THash@PAUTCollisionRep@physics@@@@QAEAAU01@XZ
 // FUNCTION: SHH 0x10f8bbe0 ??Eiterator@?$THash@PAUTCollisionRep@physics@@@@QAE?AU01@H@Z
 
-template THash<physics::TCollisionRep*>::iterator& THash<physics::TCollisionRep*>::iterator::operator++();
-template THash<physics::TCollisionRep*>::iterator THash<physics::TCollisionRep*>::iterator::operator++(int);
+
+
 
 // FUNCTION: SHH 0x10f8bfb0 ??1?$TArray@UTRenderPrim@physics@@@@UAE@XZ
-template TArray<physics::TRenderPrim>::~TArray();
+
 // FUNCTION: SHH 0x10f8c0c0 ?Clear@?$TArray@UTRenderPrim@physics@@@@QAEXXZ
-template void TArray<physics::TRenderPrim>::Clear();
+
 // FUNCTION: SHH 0x10f8c160 ?OnHeapSwitch@?$TArray@UTRenderPrim@physics@@@@UAEXXZ
-template void TArray<physics::TRenderPrim>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10f8c1a0 ?OnHeapReset@?$TArray@UTRenderPrim@physics@@@@UAEXXZ
-template void TArray<physics::TRenderPrim>::OnHeapReset();
+
 // FUNCTION: SHH 0x10f8c280 ?Add@?$TArray@UTRenderPrim@physics@@@@QAEHABUTRenderPrim@physics@@@Z
-template int TArray<physics::TRenderPrim>::Add(physics::TRenderPrim const&);
+
 // FUNCTION: SHH 0x10f8c8e0 ?At@?$TArray@UTRenderPrim@physics@@@@QAEAAUTRenderPrim@physics@@H@Z
-template physics::TRenderPrim& TArray<physics::TRenderPrim>::At(int);
+
 // FUNCTION: SHH 0x10f8c9d0 ?Expand@?$TArray@UTRenderPrim@physics@@@@AAEXH@Z
-template void TArray<physics::TRenderPrim>::Expand(int);
+
 // FUNCTION: SHH 0x10f8ca70 ?MoveToNewBuffer@?$TArray@UTRenderPrim@physics@@@@AAEXXZ
-template void TArray<physics::TRenderPrim>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10f8cd90 ?SetAllocLength@?$TArray@UTRenderPrim@physics@@@@QAEXH@Z
-template void TArray<physics::TRenderPrim>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10f8cfd0 ?Allocate@?$TArray@UTRenderPrim@physics@@@@CAPAUTRenderPrim@physics@@H@Z
-template physics::TRenderPrim* TArray<physics::TRenderPrim>::Allocate(int);
+
 // FUNCTION: SHH 0x10f8d0b0 ?Erase@?$TArray@UTRenderPrim@physics@@@@QAEXPAUTRenderPrim@physics@@0@Z
-template void TArray<physics::TRenderPrim>::Erase(physics::TRenderPrim*, physics::TRenderPrim*);
+
 // FUNCTION: SHH 0x10f8c700 ??_G?$TArray@UTRenderPrim@physics@@@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x10f8c3f0 ??$rtti_cast@$$CBUTPhantom@physics@@@@YAPBUTPhantom@physics@@PBUTRTTI@@@Z
-template const physics::TPhantom* rtti_cast<const physics::TPhantom>(const TRTTI*);
+
 
 // FUNCTION: SHH 0x10f8b500 ?sub4@hkVector4@@QAEXABV1@@Z
 
@@ -902,21 +902,21 @@ inline hkString::~hkString() // FUNCTION: SHH 0x10f8ba40
 // FUNCTION: SHH 0x10f8bea0 // InstantiateHavokClass<hkVisualDebugger, hkArray<hkProcessContext*>>
 // FUNCTION: SHH 0x10f8bf60 // hkVisualDebugger::operator delete
 // FUNCTION: SHH 0x10f8bc50 ??1?$hkArray@D@@QAE@XZ
-template hkArray<char>::~hkArray();
+
 // FUNCTION: SHH 0x10f8bc70 ?setSize@?$hkArray@D@@QAEXH@Z
-template void hkArray<char>::setSize(int);
+
 // FUNCTION: SHH 0x10f8bcf0 ??1?$hkArray@VhkVector4@@@@QAE@XZ
-template hkArray<hkVector4>::~hkArray();
+
 // FUNCTION: SHH 0x10f8bd10 ??1?$hkArray@PAVhkProcessContext@@@@QAE@XZ
-template hkArray<hkProcessContext*>::~hkArray();
+
 // FUNCTION: SHH 0x10f8bd30 ?pushBack@?$hkArray@PAVhkProcessContext@@@@QAEXABQAVhkProcessContext@@@Z
-template void hkArray<hkProcessContext*>::pushBack(hkProcessContext* const&);
+
 // FUNCTION: SHH 0x10f8c7a0 ?releaseMemory@?$hkArray@D@@IAEXXZ
-template void hkArray<char>::releaseMemory();
+
 // FUNCTION: SHH 0x10f8c800 ?releaseMemory@?$hkArray@VhkVector4@@@@IAEXXZ
-template void hkArray<hkVector4>::releaseMemory();
+
 // FUNCTION: SHH 0x10f8c870 ?releaseMemory@?$hkArray@PAVhkProcessContext@@@@IAEXXZ
-template void hkArray<hkProcessContext*>::releaseMemory();
+
 
 inline hkString::hkString(const hkString& other) // FUNCTION: SHH 0x10f8c630
 {
@@ -925,11 +925,11 @@ inline hkString::hkString(const hkString& other) // FUNCTION: SHH 0x10f8c630
 }
 
 // FUNCTION: SHH 0x10f8cd70 ??1?$hkArray@VhkString@@@@QAE@XZ
-template hkArray<hkString>::~hkArray();
+
 // FUNCTION: SHH 0x10f8d040 ?releaseMemory@?$hkArray@VhkString@@@@IAEXXZ
-template void hkArray<hkString>::releaseMemory();
+
 // FUNCTION: SHH 0x10f8d1c0 ?swap@?$hkArray@VhkString@@@@QAEXAAV1@@Z
-template void hkArray<hkString>::swap(hkArray<hkString>&);
+
 // FUNCTION: SHH 0x10f8ba60 ??_GNode@hkMonitorStreamAnalyzer@@QAEPAXI@Z
 // FUNCTION: SHH 0x10f8c740 ??_GhkString@@QAEPAXI@Z
 // FUNCTION: SHH 0x10f8c620 ??3hkString@@SAXPAX0@Z

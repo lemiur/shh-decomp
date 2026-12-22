@@ -1550,5 +1550,5 @@ void TRndMeshRef::SynchronizeForMultiThreading() // FUNCTION: SHH 0x1104e1d0
 
 #include "StdTrivialMemoryPool.h"
 
-template TRndGeometry* array_pool_new<TRndGeometry>(unsigned int);
-template TResource<TRndMaterial>* array_pool_new<TResource<TRndMaterial>>(unsigned int);
+
+

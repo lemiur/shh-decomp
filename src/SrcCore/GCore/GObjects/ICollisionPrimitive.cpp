@@ -424,16 +424,16 @@ struct TWatchText;
 // FUNCTION: SHH 0x102843f0 ?Erase@?$TArray@UTWatchText@@@@QAEXPAUTWatchText@@0@Z
 // FUNCTION: SHH 0x102844e0 ??$MoveOpt@PAUTWatchText@@PAU1@@detail@opt@@YAXPAUTWatchText@@00U?$IsPODTag@$0A@@01@@Z
 
-template void TArray<TWatchText>::Expand(int);
-template TWatchText* TArray<TWatchText>::Allocate(int);
-template void TArray<TWatchText>::Erase(TWatchText*, TWatchText*);
+
+
+
 
 // FUNCTION: SHH 0x10283e00 ?Add@?$TArray@UTWatchText@@@@QAEHABUTWatchText@@@Z
-template int TArray<TWatchText>::Add(TWatchText const&);
+
 // FUNCTION: SHH 0x102840d0 ?MoveToNewBuffer@?$TArray@UTWatchText@@@@AAEXXZ
-template void TArray<TWatchText>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10284150 ?SetAllocLength@?$TArray@UTWatchText@@@@QAEXH@Z
-template void TArray<TWatchText>::SetAllocLength(int);
+
 
 // FUNCTION: SHH 0x102845d0 ?CreateInstance@?$TScriptDefTemplate@UICollisionPrimitive@@@@UAEPAUIInstance@@XZ
 // FUNCTION: SHH 0x10284750 ?GetTypeInfo@?$TScriptDefTemplate@UICollisionPrimitive@@@@UAE?AUTTypeInfoPrim@@XZ

@@ -530,35 +530,35 @@ void ITriggerCamComAnim::Trigger() // FUNCTION: SHH 0x10cfd970
 struct TRTTI;
 
 // FUNCTION: SHH 0x10cfeb40 ??$rtti_cast@UTCamComAnim@@@@YAPAUTCamComAnim@@PAUTRTTI@@@Z
-template TCamComAnim* rtti_cast<TCamComAnim>(TRTTI*);
+
 
 // FUNCTION: SHH 0x10cfe6b0 ??0?$TArray@UTCameraAnim@TCamComAnim@@@@QAE@XZ
-template TArray<TCamComAnim::TCameraAnim>::TArray();
+
 // FUNCTION: SHH 0x10cfe730 ??1?$TArray@UTCameraAnim@TCamComAnim@@@@UAE@XZ
-template TArray<TCamComAnim::TCameraAnim>::~TArray();
+
 // FUNCTION: SHH 0x10cfe830 ?OnHeapSwitch@?$TArray@UTCameraAnim@TCamComAnim@@@@UAEXXZ
-template void TArray<TCamComAnim::TCameraAnim>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10cfe870 ?OnHeapReset@?$TArray@UTCameraAnim@TCamComAnim@@@@UAEXXZ
-template void TArray<TCamComAnim::TCameraAnim>::OnHeapReset();
+
 // FUNCTION: SHH 0x10cfebb0 ??_E?$TArray@UTCameraAnim@TCamComAnim@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10cfebf0 ?At@?$TArray@UTCameraAnim@TCamComAnim@@@@QAEAAUTCameraAnim@TCamComAnim@@H@Z
-template TCamComAnim::TCameraAnim& TArray<TCamComAnim::TCameraAnim>::At(int);
+
 // FUNCTION: SHH 0x10cfece0 ?At@?$TArray@UTCameraAnim@TCamComAnim@@@@QBEABUTCameraAnim@TCamComAnim@@H@Z
-template TCamComAnim::TCameraAnim const& TArray<TCamComAnim::TCameraAnim>::At(int) const;
+
 // FUNCTION: SHH 0x10d00150 ?SetLength@?$TArray@UTCameraAnim@TCamComAnim@@@@QAEXHABUTCameraAnim@TCamComAnim@@@Z
-template void TArray<TCamComAnim::TCameraAnim>::SetLength(int, TCamComAnim::TCameraAnim const&);
+
 // FUNCTION: SHH 0x10d002d0 ?Add@?$TArray@UTCameraAnim@TCamComAnim@@@@QAEHABUTCameraAnim@TCamComAnim@@@Z
-template int TArray<TCamComAnim::TCameraAnim>::Add(TCamComAnim::TCameraAnim const&);
+
 // FUNCTION: SHH 0x10d00620 ?Erase@?$TArray@UTCameraAnim@TCamComAnim@@@@QAEXPAUTCameraAnim@TCamComAnim@@0@Z
-template void TArray<TCamComAnim::TCameraAnim>::Erase(TCamComAnim::TCameraAnim*, TCamComAnim::TCameraAnim*);
+
 // FUNCTION: SHH 0x10d00740 ?SetAllocLength@?$TArray@UTCameraAnim@TCamComAnim@@@@QAEXH@Z
-template void TArray<TCamComAnim::TCameraAnim>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10d008e0 ?Expand@?$TArray@UTCameraAnim@TCamComAnim@@@@AAEXH@Z
-template void TArray<TCamComAnim::TCameraAnim>::Expand(int);
+
 // FUNCTION: SHH 0x10d00980 ?MoveToNewBuffer@?$TArray@UTCameraAnim@TCamComAnim@@@@AAEXXZ
-template void TArray<TCamComAnim::TCameraAnim>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10d00a40 ?Allocate@?$TArray@UTCameraAnim@TCamComAnim@@@@CAPAUTCameraAnim@TCamComAnim@@H@Z
-template TCamComAnim::TCameraAnim* TArray<TCamComAnim::TCameraAnim>::Allocate(int);
+
 
 
 

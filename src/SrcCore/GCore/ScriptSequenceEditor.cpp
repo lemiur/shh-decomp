@@ -3188,81 +3188,81 @@ bool TInGameSequenceEditorCommand::HasInputBeenUsed() const // FUNCTION: SHH 0x1
 // FUNCTION: SHH 0x108701a0 ?SetAllocLength@?$TArray@PAUTTimeScrubberSequenceEventBase@@@@QAEXH@Z
 // FUNCTION: SHH 0x10870350 ?Allocate@?$TArray@PAUTTimeScrubberSequenceEventBase@@@@CAPAPAUTTimeScrubberSequenceEventBase@@H@Z
 
-template TArray<TTimeScrubberSequenceEventBase*>::TArray();
-template TArray<TTimeScrubberSequenceEventBase*>::~TArray();
-template void TArray<TTimeScrubberSequenceEventBase*>::Clear();
-template void TArray<TTimeScrubberSequenceEventBase*>::Reset();
-template void TArray<TTimeScrubberSequenceEventBase*>::OnHeapSwitch();
-template void TArray<TTimeScrubberSequenceEventBase*>::OnHeapReset();
-template int TArray<TTimeScrubberSequenceEventBase*>::Add(TTimeScrubberSequenceEventBase* const&);
-template bool TArray<TTimeScrubberSequenceEventBase*>::Remove(int);
-template void TArray<TTimeScrubberSequenceEventBase*>::Sort(int (__cdecl*)(TTimeScrubberSequenceEventBase* const*, TTimeScrubberSequenceEventBase* const*));
-template int TArray<unsigned int>::Idx(unsigned int const&)const ;
-template TTimeScrubberSequenceEventBase*& TArray<TTimeScrubberSequenceEventBase*>::At(int);
-template TTimeScrubberSequenceEventBase* const& TArray<TTimeScrubberSequenceEventBase*>::At(int)const ;
-template void TArray<TTimeScrubberSequenceEventBase*>::Erase(TTimeScrubberSequenceEventBase**, TTimeScrubberSequenceEventBase**);
-template int TArray<TTimeScrubberSequenceEventBase*>::Idx(TTimeScrubberSequenceEventBase* const&)const ;
-template void TArray<TTimeScrubberSequenceEventBase*>::Sort(int, int, int (__cdecl*)(TTimeScrubberSequenceEventBase* const*, TTimeScrubberSequenceEventBase* const*));
-template void TArray<TTimeScrubberSequenceEventBase*>::Expand(int);
-template void TArray<TTimeScrubberSequenceEventBase*>::MoveToNewBuffer();
-template TCharEvent_TickEvent* const& TArray<TCharEvent_TickEvent*>::At(int)const ;
-template bool TArray<TCharEventNode*>::Remove(int);
-template int TArray<TCharEventNode*>::Idx(TCharEventNode* const&)const ;
-template void TArray<TTimeScrubberSequenceEventBase*>::SetAllocLength(int);
-template TTimeScrubberSequenceEventBase** TArray<TTimeScrubberSequenceEventBase*>::Allocate(int);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x1086e5f0 ??0?$TArray@UTLoadedSoundInfo@@@@QAE@XZ
-template TArray<TLoadedSoundInfo>::TArray();
+
 // FUNCTION: SHH 0x1086e670 ??1?$TArray@UTLoadedSoundInfo@@@@UAE@XZ
-template TArray<TLoadedSoundInfo>::~TArray();
+
 // FUNCTION: SHH 0x1086e770 ?OnHeapSwitch@?$TArray@UTLoadedSoundInfo@@@@UAEXXZ
-template void TArray<TLoadedSoundInfo>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x1086e7b0 ?OnHeapReset@?$TArray@UTLoadedSoundInfo@@@@UAEXXZ
-template void TArray<TLoadedSoundInfo>::OnHeapReset();
+
 // FUNCTION: SHH 0x1086ea10 ??_G?$TArray@UTLoadedSoundInfo@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x108700b0 ?At@?$TArray@UTLoadedSoundInfo@@@@QAEAAUTLoadedSoundInfo@@H@Z
-template TLoadedSoundInfo& TArray<TLoadedSoundInfo>::At(int);
+
 
 // FUNCTION: SHH 0x1086d500 ??$rtti_cast@UTInGameSequenceEditorEventElement@@@@YAPAUTInGameSequenceEditorEventElement@@PAUTRTTI@@@Z
-template TInGameSequenceEditorEventElement* rtti_cast<TInGameSequenceEditorEventElement>(TRTTI*);
+
 // FUNCTION: SHH 0x1086d570 ??$rtti_cast@UTInGameSequenceEditorCharacterElement@@@@YAPAUTInGameSequenceEditorCharacterElement@@PAUTRTTI@@@Z
-template TInGameSequenceEditorCharacterElement* rtti_cast<TInGameSequenceEditorCharacterElement>(TRTTI*);
+
 // FUNCTION: SHH 0x1086e430 ??$rtti_cast@UTCharEvent_PlaySound@@@@YAPAUTCharEvent_PlaySound@@PAUTRTTI@@@Z
-template TCharEvent_PlaySound* rtti_cast<TCharEvent_PlaySound>(TRTTI*);
+
 // FUNCTION: SHH 0x1086e4a0 ??$rtti_cast@UTCharEvent_Footstep@@@@YAPAUTCharEvent_Footstep@@PAUTRTTI@@@Z
-template TCharEvent_Footstep* rtti_cast<TCharEvent_Footstep>(TRTTI*);
+
 // FUNCTION: SHH 0x1086e510 ??$rtti_cast@UTInGameSequenceEditorBaseGroup@@@@YAPAUTInGameSequenceEditorBaseGroup@@PAUTRTTI@@@Z
-template TInGameSequenceEditorBaseGroup* rtti_cast<TInGameSequenceEditorBaseGroup>(TRTTI*);
+
 // FUNCTION: SHH 0x1086e580 ??$rtti_cast@UTInGameSequenceEditorEventEditElement@@@@YAPAUTInGameSequenceEditorEventEditElement@@PAUTRTTI@@@Z
-template TInGameSequenceEditorEventEditElement* rtti_cast<TInGameSequenceEditorEventEditElement>(TRTTI*);
+
 // FUNCTION: SHH 0x1086e880 ??$rtti_cast@UTInGameSequenceEditorSoundListElement@@@@YAPAUTInGameSequenceEditorSoundListElement@@PAUTRTTI@@@Z
-template TInGameSequenceEditorSoundListElement* rtti_cast<TInGameSequenceEditorSoundListElement>(TRTTI*);
+
 // FUNCTION: SHH 0x1086e8f0 ??$rtti_cast@UTInGameSequenceEditorSoundNameField@@@@YAPAUTInGameSequenceEditorSoundNameField@@PAUTRTTI@@@Z
-template TInGameSequenceEditorSoundNameField* rtti_cast<TInGameSequenceEditorSoundNameField>(TRTTI*);
+
 // FUNCTION: SHH 0x1086e960 ??$rtti_cast@UTCharEvent_TickEvent@@@@YAPAUTCharEvent_TickEvent@@PAUTRTTI@@@Z
-template TCharEvent_TickEvent* rtti_cast<TCharEvent_TickEvent>(TRTTI*);
+
 
 // XML serialization template instances owned by ScriptSequenceEditor.obj:
 // FUNCTION: SHH 0x1086e3a0 ??$XML_Serialize@UTInGameSequenceEditorXMLUserOptions@@@TXMLDataLoader@@SA_NPBDAAUTInGameSequenceEditorXMLUserOptions@@ABUTFileName@@PAX@Z
-template bool TXMLDataLoader::XML_Serialize<TInGameSequenceEditorXMLUserOptions>(const char*, TInGameSequenceEditorXMLUserOptions&, const TFileName&, void*);
+
 // FUNCTION: SHH 0x1086f1f0 ??$Res_DeserializeBinary@UTInGameSequenceEditorXMLUserOptions@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
-template void* TXMLDataLoader::Res_DeserializeBinary<TInGameSequenceEditorXMLUserOptions>(TArchive&, int, const TFileName&, void*);
+
 // FUNCTION: SHH 0x1086fc40 ??$XML_SerializeBinary@UTInGameSequenceEditorXMLUserOptions@@@TXMLDataLoader@@SA_NAAUTInGameSequenceEditorXMLUserOptions@@ABUTFileName@@@Z
 // FUNCTION: SHH 0x1086fe30 ??$XML_SerializeText@UTInGameSequenceEditorXMLUserOptions@@@TXMLDataLoader@@SA_NPBDAAUTInGameSequenceEditorXMLUserOptions@@ABUTFileName@@PAX@Z
 // FUNCTION: SHH 0x108703a0 ??$XML_DeserializeBinary@UTInGameSequenceEditorXMLUserOptions@@@TXMLPropertyArchiveHandler@@QAE_NAAUTInGameSequenceEditorXMLUserOptions@@AAUTArchive@@@Z
 // FUNCTION: SHH 0x10870720 ??$XML_SerializeBinary@UTInGameSequenceEditorXMLUserOptions@@@TXMLPropertyArchiveHandler@@QAE_NAAUTInGameSequenceEditorXMLUserOptions@@AAUTArchive@@@Z
 // FUNCTION: SHH 0x10870820 ??$Serialize@UTInGameSequenceEditorXMLUserOptions@@@TXMLPropertyFormatter@@AAEXPBDAAUTInGameSequenceEditorXMLUserOptions@@AAUTArchive@@@Z
 // FUNCTION: SHH 0x10870930 ??$XML_DeserializeText@UTInGameSequenceEditorXMLUserOptions@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTInGameSequenceEditorXMLUserOptions@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
-template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TInGameSequenceEditorXMLUserOptions>(const char*, TInGameSequenceEditorXMLUserOptions&, TTextReader&, TSaxParserInterface*);
+
 // FUNCTION: SHH 0x10870a20 ??$SerializeMain@UTInGameSequenceEditorXMLUserOptions@@@TXMLPropertyArchiveHandler@@AAE_NPBDAAUTInGameSequenceEditorXMLUserOptions@@ABUTString@@ABUTFileName@@PAUTSaxParserInterface@@@Z
 // FUNCTION: SHH 0x10870c20 ??$Serialize@UTInGameSequenceEditorXMLUserOptions@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTInGameSequenceEditorXMLUserOptions@@AAUTArchive@@@Z
 // FUNCTION: SHH 0x10870d80 ??$Deserialize@UTInGameSequenceEditorXMLUserOptions@@@TXMLPropertyFormatter@@AAEXPBDAAUTInGameSequenceEditorXMLUserOptions@@PBUTXMLPropNodeLink@@@Z
 
 // FUNCTION: SHH 0x1086cb30 ??1TI_C_D_D_FieldTString@@UAE@XZ
 // FUNCTION: SHH 0x1086f710 ??$Res_DeserializeText@UTInGameSequenceEditorXMLUserOptions@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
-template void* TXMLDataLoader::Res_DeserializeText<TInGameSequenceEditorXMLUserOptions>(TArchive&, int, TFileName const&, void*);
+
 // FUNCTION: SHH 0x108705f0 ??$XML_DeserializeText@UTInGameSequenceEditorXMLUserOptions@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTInGameSequenceEditorXMLUserOptions@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
-template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TInGameSequenceEditorXMLUserOptions>(char const*, TInGameSequenceEditorXMLUserOptions&, TArchive&, int, TSaxParserInterface*);
+
 // FUNCTION: SHH 0x1086bad0 ??HTVector2@@QBE?AU0@ABU0@@Z
 // FUNCTION: SHH 0x1086d5e0 ??$XML_Deserialize@UTInGameSequenceEditorXMLUserOptions@@@TXMLDataLoader@@SA_NPBDAAUTInGameSequenceEditorXMLUserOptions@@ABUTFileName@@_N@Z
 // FUNCTION: SHH 0x1086f390 ??$XML_DeserializeDelegate@UTInGameSequenceEditorXMLUserOptions@@@TXMLDataLoader@@SA_NPBDAAUTInGameSequenceEditorXMLUserOptions@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z

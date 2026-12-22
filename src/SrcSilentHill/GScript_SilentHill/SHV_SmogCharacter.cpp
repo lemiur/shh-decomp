@@ -8,21 +8,21 @@
 #include "SHV_SmogState_Nav.h"
 
 // FUNCTION: SHH 0x109db930 ?Init@?$TScriptState_nightmare_death@Uchar_script_Smog@@@@UAEXXZ
-template void TScriptState_nightmare_death<char_script_Smog>::Init();
+
 // FUNCTION: SHH 0x109db950 ?Enter@?$TScriptState_nightmare_death@Uchar_script_Smog@@@@UAEXXZ
-template void TScriptState_nightmare_death<char_script_Smog>::Enter();
+
 // FUNCTION: SHH 0x109db980 ?Exit@?$TScriptState_nightmare_death@Uchar_script_Smog@@@@UAEXXZ
-template void TScriptState_nightmare_death<char_script_Smog>::Exit();
+
 // FUNCTION: SHH 0x109db9b0 ?SetAnim@?$TScriptState_nightmare_death@Uchar_script_Smog@@@@UAEXXZ
-template void TScriptState_nightmare_death<char_script_Smog>::SetAnim();
+
 // FUNCTION: SHH 0x109db9e0 ?ScoreControl@?$TScriptState_nightmare_death@Uchar_script_Smog@@@@UAE_NXZ
-template bool TScriptState_nightmare_death<char_script_Smog>::ScoreControl();
+
 // FUNCTION: SHH 0x109dba60 ?ExecuteNavigation@?$TScriptState_nightmare_death@Uchar_script_Smog@@@@UAEXM@Z
-template void TScriptState_nightmare_death<char_script_Smog>::ExecuteNavigation(float);
+
 // FUNCTION: SHH 0x109dba80 ?ExecuteMoves@?$TScriptState_nightmare_death@Uchar_script_Smog@@@@UAEXM@Z
-template void TScriptState_nightmare_death<char_script_Smog>::ExecuteMoves(float);
+
 // FUNCTION: SHH 0x109dbab0 ?DuringCommitted@?$TScriptState_nightmare_death@Uchar_script_Smog@@@@UAEXM@Z
-template void TScriptState_nightmare_death<char_script_Smog>::DuringCommitted(float);
+
 
 #include "../../SrcCore/GCore/AIBrain.h"
 namespace scripting { struct TScriptCharacter; }
@@ -616,54 +616,54 @@ bool char_script_Smog::Damage_AreaEffect(float rAmount, float rRadius) // FUNCTI
 
 
 // FUNCTION: SHH 0x109db300 ?GetTypeInfo@?$TScriptStateImpl@Uchar_script_Smog@@@scripting@@UBE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim scripting::TScriptStateImpl<char_script_Smog>::GetTypeInfo() const;
+
 // FUNCTION: SHH 0x109db330 ?IsTypeOf@?$TScriptStateImpl@Uchar_script_Smog@@@scripting@@UBE_NUTTypeInfoPrim@@@Z
-template bool scripting::TScriptStateImpl<char_script_Smog>::IsTypeOf(TTypeInfoPrim) const;
+
 // FUNCTION: SHH 0x109db3b0 ?GetParentTypeInfo@?$TScriptStateImpl@Uchar_script_Smog@@@scripting@@UBE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim scripting::TScriptStateImpl<char_script_Smog>::GetParentTypeInfo() const;
+
 // FUNCTION: SHH 0x109db3e0 ?GetTypeName@?$TScriptStateImpl@Uchar_script_Smog@@@scripting@@UAEPBDXZ
-template const char* scripting::TScriptStateImpl<char_script_Smog>::GetTypeName();
+
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x109db0e0 ?Init@?$TScriptState_smog_idle@Uchar_script_Smog@@@@UAEXXZ
-template void TScriptState_smog_idle<char_script_Smog>::Init();
+
 // FUNCTION: SHH 0x109db100 ?Enter@?$TScriptState_smog_idle@Uchar_script_Smog@@@@UAEXXZ
-template void TScriptState_smog_idle<char_script_Smog>::Enter();
+
 // FUNCTION: SHH 0x109db140 ?Exit@?$TScriptState_smog_idle@Uchar_script_Smog@@@@UAEXXZ
-template void TScriptState_smog_idle<char_script_Smog>::Exit();
+
 // FUNCTION: SHH 0x109db160 ?SetAnim@?$TScriptState_smog_idle@Uchar_script_Smog@@@@UAEXXZ
-template void TScriptState_smog_idle<char_script_Smog>::SetAnim();
+
 // FUNCTION: SHH 0x109db1c0 ?ScoreControl@?$TScriptState_smog_idle@Uchar_script_Smog@@@@UAE_NXZ
-template bool TScriptState_smog_idle<char_script_Smog>::ScoreControl();
+
 // FUNCTION: SHH 0x109db1e0 ?ExecuteNavigation@?$TScriptState_smog_idle@Uchar_script_Smog@@@@UAEXM@Z
-template void TScriptState_smog_idle<char_script_Smog>::ExecuteNavigation(float);
+
 // FUNCTION: SHH 0x109db2c0 ?ExecuteMoves@?$TScriptState_smog_idle@Uchar_script_Smog@@@@UAEXM@Z
-template void TScriptState_smog_idle<char_script_Smog>::ExecuteMoves(float);
+
 // FUNCTION: SHH 0x109db2e0 ?DuringCommitted@?$TScriptState_smog_idle@Uchar_script_Smog@@@@UAEXM@Z
-template void TScriptState_smog_idle<char_script_Smog>::DuringCommitted(float);
+
 // FUNCTION: SHH 0x109dbae0 ??_G?$TScriptState_smog_idle@Uchar_script_Smog@@@@UAEPAXI@Z
-template TScriptState_smog_idle<char_script_Smog>::TScriptState_smog_idle(char_script_Smog*);
+
 // FUNCTION: SHH 0x109db400 ?Init@?$TScriptState_smog_nav@Uchar_script_Smog@@@@UAEXXZ
-template void TScriptState_smog_nav<char_script_Smog>::Init();
+
 // FUNCTION: SHH 0x109db420 ?Enter@?$TScriptState_smog_nav@Uchar_script_Smog@@@@UAEXXZ
-template void TScriptState_smog_nav<char_script_Smog>::Enter();
+
 // FUNCTION: SHH 0x109db460 ?Exit@?$TScriptState_smog_nav@Uchar_script_Smog@@@@UAEXXZ
-template void TScriptState_smog_nav<char_script_Smog>::Exit();
+
 // FUNCTION: SHH 0x109db4a0 ?SetAnim@?$TScriptState_smog_nav@Uchar_script_Smog@@@@UAEXXZ
-template void TScriptState_smog_nav<char_script_Smog>::SetAnim();
+
 // FUNCTION: SHH 0x109db4e0 ?ScoreControl@?$TScriptState_smog_nav@Uchar_script_Smog@@@@UAE_NXZ
-template bool TScriptState_smog_nav<char_script_Smog>::ScoreControl();
+
 // FUNCTION: SHH 0x109db8b0 ?ExecuteNavigation@?$TScriptState_smog_nav@Uchar_script_Smog@@@@UAEXM@Z
-template void TScriptState_smog_nav<char_script_Smog>::ExecuteNavigation(float);
+
 // FUNCTION: SHH 0x109db8f0 ?ExecuteMoves@?$TScriptState_smog_nav@Uchar_script_Smog@@@@UAEXM@Z
-template void TScriptState_smog_nav<char_script_Smog>::ExecuteMoves(float);
+
 // FUNCTION: SHH 0x109db910 ?DuringCommitted@?$TScriptState_smog_nav@Uchar_script_Smog@@@@UAEXM@Z
-template void TScriptState_smog_nav<char_script_Smog>::DuringCommitted(float);
+
 // FUNCTION: SHH 0x109dbb20 ??_G?$TScriptState_smog_nav@Uchar_script_Smog@@@@UAEPAXI@Z
-template TScriptState_smog_nav<char_script_Smog>::TScriptState_smog_nav(char_script_Smog*);
+
 // FUNCTION: SHH 0x109dbb60 ??_G?$TScriptState_nightmare_death@Uchar_script_Smog@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x109dbba0 ??_G?$TScriptStateImpl@Uchar_script_Smog@@@scripting@@UAEPAXI@Z
-template scripting::TScriptStateImpl<char_script_Smog>::TScriptStateImpl(char_script_Smog*, const char*, unsigned int, int);
+
 // FUNCTION: SHH 0x109dc070 ??_E?$TArray@PAUTScriptCharacter@scripting@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x109dc840 ??_Gchar_script_Smog@@UAEPAXI@Z
 
@@ -679,16 +679,16 @@ struct TRTTI;
 // FUNCTION: SHH 0x109dc1a0 ?Erase@?$TArray@PAUTScriptCharacter@scripting@@@@QAEXPAPAUTScriptCharacter@scripting@@0@Z
 // FUNCTION: SHH 0x109dc280 ?Allocate@?$TArray@PAUTScriptCharacter@scripting@@@@CAPAPAUTScriptCharacter@scripting@@H@Z
 
-template TArray<scripting::TScriptCharacter*>::TArray();
-template TArray<scripting::TScriptCharacter*>::~TArray();
-template void TArray<scripting::TScriptCharacter*>::OnHeapSwitch();
-template void TArray<scripting::TScriptCharacter*>::OnHeapReset();
-template void TArray<scripting::TScriptCharacter*>::SetAllocLength(int);
-template char_script_BaseCharacter* rtti_cast<char_script_BaseCharacter>(TRTTI*);
-template scripting::TScriptCharacter*& TArray<scripting::TScriptCharacter*>::At(int);
-template void TArray<scripting::TScriptCharacter*>::Erase(scripting::TScriptCharacter**, scripting::TScriptCharacter**);
-template scripting::TScriptCharacter** TArray<scripting::TScriptCharacter*>::Allocate(int);
+
+
+
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x109dc2d0 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_Smog@@@scripting@@UAEPAUTScriptCharacter@2@XZ
-template scripting::TScriptCharacter* scripting::TScriptCharacterDefImpl<char_script_Smog>::Construct();
-template TScriptState_nightmare_death<char_script_Smog>::TScriptState_nightmare_death(char_script_Smog*);
+
+

@@ -564,9 +564,9 @@ void ICharacterGoto::GatherSequences(TSequenceUsageTracker* pTracker) // FUNCTIO
 // FUNCTION: SHH 0x10756420 ??_EICharacterGoto@@UAEPAXI@Z // The character-goto behavior, property bindings or generated body needs retail verification.
 // FUNCTION: SHH 0x10756460 ??1ICharacterGoto@@UAE@XZ // The character-goto behavior, property bindings or generated body needs retail verification.
 // FUNCTION: SHH 0x10756580 ?FindItem@?$TArray@U?$IInstancePtr@UICharacter@@@@@@QBE_NABU?$IInstancePtr@UICharacter@@@@AAH@Z
-template bool TArray<IInstancePtr<ICharacter> >::FindItem(const IInstancePtr<ICharacter>&, int&) const;
+
 // FUNCTION: SHH 0x10756620 ??$Prop_AddInstPtr@UICharacterGoto@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$IInstancePtr@UICharacterGoto@@@@G@Z
-template TProperty* TScriptDef::Prop_AddInstPtr<ICharacterGoto>(const char*, IInstancePtr<ICharacterGoto>&, unsigned short);
+
 // FUNCTION: SHH 0x107566e0 ?CreateInstance@?$TScriptDefTemplate@UICharacterGoto@@@@UAEPAUIInstance@@XZ // The character-goto behavior, property bindings or generated body needs retail verification.
 // FUNCTION: SHH 0x10756860 ?GetTypeInfo@?$TScriptDefTemplate@UICharacterGoto@@@@UAE?AUTTypeInfoPrim@@XZ // The character-goto behavior, property bindings or generated body needs retail verification.
 // FUNCTION: SHH 0x10756890 ?CreateDefaultInstance@?$TScriptDefTemplate@UICharacterGoto@@@@MAEPAUIInstance@@XZ // The character-goto behavior, property bindings or generated body needs retail verification.

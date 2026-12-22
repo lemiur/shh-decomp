@@ -1787,169 +1787,169 @@ struct IDialogueTreePoint;
 // FUNCTION: SHH 0x10d52720 ??$Add@PBQAUTDialogueTreeVariableListener@@@?$TArray@PAUTDialogueTreeVariableListener@@@@QAEXPBQAUTDialogueTreeVariableListener@@0@Z
 // FUNCTION: SHH 0x10d52aa0 ?Erase@?$TArray@PAUTDialogueTreeTrigger@@@@QAEXPAPAUTDialogueTreeTrigger@@0@Z
 
-template TArray<TDialogueTreeTrigger*>::TArray();
-template TArray<TDialogueTreeTrigger*>::~TArray();
-template void TArray<TDialogueTreeTrigger*>::OnHeapSwitch();
-template void TArray<TDialogueTreeTrigger*>::OnHeapReset();
-template TArray<TDialogueTreeResponse*>::TArray();
-template TArray<TDialogueTreeResponse*>::~TArray();
-template void TArray<TDialogueTreeResponse*>::OnHeapSwitch();
-template void TArray<TDialogueTreeResponse*>::OnHeapReset();
-template TArray<TDialogueTreeTopic*>::TArray();
-template TArray<TDialogueTreeTopic*>::~TArray();
-template void TArray<TDialogueTreeTopic*>::OnHeapSwitch();
-template void TArray<TDialogueTreeTopic*>::OnHeapReset();
-template TArray<TDialogueTreeConversation*>::TArray();
-template TArray<TDialogueTreeConversation*>::~TArray();
-template void TArray<TDialogueTreeConversation*>::OnHeapSwitch();
-template void TArray<TDialogueTreeConversation*>::OnHeapReset();
-template TArray<TDialogueTreeVariableListener*>::TArray();
-template TArray<TDialogueTreeVariableListener*>::~TArray();
-template void TArray<TDialogueTreeVariableListener*>::OnHeapSwitch();
-template void TArray<TDialogueTreeVariableListener*>::OnHeapReset();
-template IInstancePtr<IEntity>::~IInstancePtr();
-template TArray<ICharacterSilentHill*>::TArray();
-template TArray<ICharacterSilentHill*>::~TArray();
-template void TArray<ICharacterSilentHill*>::OnHeapSwitch();
-template void TArray<ICharacterSilentHill*>::OnHeapReset();
-template int TArray<ICharacterSilentHill*>::Add(ICharacterSilentHill* const&);
-template bool TArray<ICharacterSilentHill*>::Remove(int);
-template TArray<IDialogueTreePoint*>::TArray();
-template TArray<IDialogueTreePoint*>::~TArray();
-template void TArray<IDialogueTreePoint*>::OnHeapSwitch();
-template void TArray<IDialogueTreePoint*>::OnHeapReset();
-template int TArray<IDialogueTreePoint*>::Add(IDialogueTreePoint* const&);
-template bool TArray<IDialogueTreePoint*>::Remove(int);
-template void TArray<TDialogueTreeTrigger*>::Clear();
-template TDialogueTreeTrigger*& TArray<TDialogueTreeTrigger*>::At(int);
-template TDialogueTreeTrigger* const& TArray<TDialogueTreeTrigger*>::At(int)const ;
-template void TArray<TDialogueTreeResponse*>::Clear();
-template TDialogueTreeResponse*& TArray<TDialogueTreeResponse*>::At(int);
-template TDialogueTreeResponse* const& TArray<TDialogueTreeResponse*>::At(int)const ;
-template void TArray<TDialogueTreeTopic*>::Clear();
-template TDialogueTreeTopic*& TArray<TDialogueTreeTopic*>::At(int);
-template TDialogueTreeTopic* const& TArray<TDialogueTreeTopic*>::At(int)const ;
-template void TArray<TDialogueTreeConversation*>::Clear();
-template TDialogueTreeConversation*& TArray<TDialogueTreeConversation*>::At(int);
-template TDialogueTreeConversation* const& TArray<TDialogueTreeConversation*>::At(int)const ;
-template void TArray<TDialogueTreeVariableListener*>::Clear();
-template TDialogueTreeVariableListener*& TArray<TDialogueTreeVariableListener*>::At(int);
-template int TArray<TDialogueTreeResponse*>::Add(TDialogueTreeResponse* const&);
-template int TArray<TDialogueTreeTopic*>::Add(TDialogueTreeTopic* const&);
-template ICharacterSilentHill*& TArray<ICharacterSilentHill*>::At(int);
-template void TArray<ICharacterSilentHill*>::Erase(ICharacterSilentHill**, ICharacterSilentHill**);
-template void TArray<ICharacterSilentHill*>::Expand(int);
-template void TArray<ICharacterSilentHill*>::MoveToNewBuffer();
-template IDialogueTreePoint*& TArray<IDialogueTreePoint*>::At(int);
-template void TArray<IDialogueTreePoint*>::Erase(IDialogueTreePoint**, IDialogueTreePoint**);
-template void TArray<IDialogueTreePoint*>::Expand(int);
-template void TArray<IDialogueTreePoint*>::MoveToNewBuffer();
-template void TArray<TDialogueTreeTopic*>::Reset();
-template void TArray<TDialogueTreeTopic*>::Erase(TDialogueTreeTopic**, TDialogueTreeTopic**);
-template int TArray<TDialogueTreeTrigger*>::Add(TDialogueTreeTrigger* const&);
-template void TArray<TDialogueTreeResponse*>::Expand(int);
-template void TArray<TDialogueTreeResponse*>::MoveToNewBuffer();
-template void TArray<TDialogueTreeTopic*>::Expand(int);
-template void TArray<TDialogueTreeTopic*>::MoveToNewBuffer();
-template void TArray<TDialogueTreeTopic*>::Add<TDialogueTreeTopic* const*>(TDialogueTreeTopic* const*, TDialogueTreeTopic* const*);
-template int TArray<TDialogueTreeConversation*>::Add(TDialogueTreeConversation* const&);
-template int TArray<TDialogueTreeVariableListener*>::Add(TDialogueTreeVariableListener* const&);
-template void TArray<ICharacterSilentHill*>::SetAllocLength(int);
-template ICharacterSilentHill** TArray<ICharacterSilentHill*>::Allocate(int);
-template void TArray<IDialogueTreePoint*>::SetAllocLength(int);
-template IDialogueTreePoint** TArray<IDialogueTreePoint*>::Allocate(int);
-template void TArray<TDialogueTreeTrigger*>::Expand(int);
-template void TArray<TDialogueTreeTrigger*>::MoveToNewBuffer();
-template void TArray<TDialogueTreeResponse*>::SetAllocLength(int);
-template void TArray<TDialogueTreeResponse*>::Erase(TDialogueTreeResponse**, TDialogueTreeResponse**);
-template TDialogueTreeResponse** TArray<TDialogueTreeResponse*>::Allocate(int);
-template void TArray<TDialogueTreeTopic*>::SetAllocLength(int);
-template TDialogueTreeTopic** TArray<TDialogueTreeTopic*>::Allocate(int);
-template void TArray<TDialogueTreeConversation*>::Reset();
-template void TArray<TDialogueTreeConversation*>::Erase(TDialogueTreeConversation**, TDialogueTreeConversation**);
-template void TArray<TDialogueTreeConversation*>::Expand(int);
-template void TArray<TDialogueTreeConversation*>::MoveToNewBuffer();
-template void TArray<TDialogueTreeVariableListener*>::Reset();
-template void TArray<TDialogueTreeVariableListener*>::Erase(TDialogueTreeVariableListener**, TDialogueTreeVariableListener**);
-template void TArray<TDialogueTreeVariableListener*>::Expand(int);
-template void TArray<TDialogueTreeVariableListener*>::MoveToNewBuffer();
-template void TArray<TDialogueTreeTrigger*>::SetAllocLength(int);
-template TDialogueTreeTrigger** TArray<TDialogueTreeTrigger*>::Allocate(int);
-template void TArray<TDialogueTreeConversation*>::SetAllocLength(int);
-template TDialogueTreeConversation** TArray<TDialogueTreeConversation*>::Allocate(int);
-template void TArray<TDialogueTreeConversation*>::Add<TDialogueTreeConversation* const*>(TDialogueTreeConversation* const*, TDialogueTreeConversation* const*);
-template void TArray<TDialogueTreeVariableListener*>::SetAllocLength(int);
-template TDialogueTreeVariableListener** TArray<TDialogueTreeVariableListener*>::Allocate(int);
-template void TArray<TDialogueTreeVariableListener*>::Add<TDialogueTreeVariableListener* const*>(TDialogueTreeVariableListener* const*, TDialogueTreeVariableListener* const*);
-template void TArray<TDialogueTreeTrigger*>::Erase(TDialogueTreeTrigger**, TDialogueTreeTrigger**);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // FUNCTION: SHH 0x10d49ed0 ??$ClearAndDelete@U?$TArray@PAUTDialogueTreeConversation@@@@@@YAXAAU?$TArray@PAUTDialogueTreeConversation@@@@@Z
-template void ClearAndDelete<TArray<TDialogueTreeConversation*> >(TArray<TDialogueTreeConversation*>&);
+
 // FUNCTION: SHH 0x10d49fb0 ??$ClearAndDelete@U?$TArray@PAUTDialogueTreeVariableListener@@@@@@YAXAAU?$TArray@PAUTDialogueTreeVariableListener@@@@@Z
-template void ClearAndDelete<TArray<TDialogueTreeVariableListener*> >(TArray<TDialogueTreeVariableListener*>&);
+
 // FUNCTION: SHH 0x10d4fb40 ?Add@?$TArray@PAUTDialogueTreeTopic@@@@QAEXABU1@@Z
-template void TArray<TDialogueTreeTopic*>::Add(TArray<TDialogueTreeTopic*> const&);
+
 // FUNCTION: SHH 0x10d51700 ?Add@?$TArray@PAUTDialogueTreeConversation@@@@QAEXABU1@@Z
-template void TArray<TDialogueTreeConversation*>::Add(TArray<TDialogueTreeConversation*> const&);
+
 // FUNCTION: SHH 0x10d51a70 ?Add@?$TArray@PAUTDialogueTreeVariableListener@@@@QAEXABU1@@Z
-template void TArray<TDialogueTreeVariableListener*>::Add(TArray<TDialogueTreeVariableListener*> const&);
+
 // FUNCTION: SHH 0x10d4f9b0 ??4?$TArray@PAUTDialogueTreeTopic@@@@QAEAAU0@ABU0@@Z
-template TArray<TDialogueTreeTopic*>& TArray<TDialogueTreeTopic*>::operator=(TArray<TDialogueTreeTopic*> const&);
+
 // FUNCTION: SHH 0x10d500f0 ??4?$TArray@PAUTDialogueTreeConversation@@@@QAEAAU0@ABU0@@Z
-template TArray<TDialogueTreeConversation*>& TArray<TDialogueTreeConversation*>::operator=(TArray<TDialogueTreeConversation*> const&);
+
 // FUNCTION: SHH 0x10d50330 ??4?$TArray@PAUTDialogueTreeVariableListener@@@@QAEAAU0@ABU0@@Z
-template TArray<TDialogueTreeVariableListener*>& TArray<TDialogueTreeVariableListener*>::operator=(TArray<TDialogueTreeVariableListener*> const&);
+
 
 
 // FUNCTION: SHH 0x10d494f0 ??$ClearAndDelete@U?$TArray@PAUTDialogueTreeTrigger@@@@@@YAXAAU?$TArray@PAUTDialogueTreeTrigger@@@@@Z
-template void ClearAndDelete<TArray<TDialogueTreeTrigger*> >(TArray<TDialogueTreeTrigger*>&);
+
 // FUNCTION: SHH 0x10d49710 ??$rtti_cast@UTDialogueTreeTriggerChangeTopic@@@@YAPAUTDialogueTreeTriggerChangeTopic@@PAUTRTTI@@@Z
-template TDialogueTreeTriggerChangeTopic* rtti_cast<TDialogueTreeTriggerChangeTopic>(TRTTI*);
+
 // FUNCTION: SHH 0x10d49780 ??$ClearAndDelete@U?$TArray@PAUTDialogueTreeResponse@@@@@@YAXAAU?$TArray@PAUTDialogueTreeResponse@@@@@Z
-template void ClearAndDelete<TArray<TDialogueTreeResponse*> >(TArray<TDialogueTreeResponse*>&);
+
 // FUNCTION: SHH 0x10d499c0 ??0?$TArray@UTDialogueTreeUIData@@@@QAE@XZ
-template TArray<TDialogueTreeUIData>::TArray();
+
 // FUNCTION: SHH 0x10d49a40 ??1?$TArray@UTDialogueTreeUIData@@@@UAE@XZ
-template TArray<TDialogueTreeUIData>::~TArray();
+
 // FUNCTION: SHH 0x10d49b40 ?OnHeapSwitch@?$TArray@UTDialogueTreeUIData@@@@UAEXXZ
-template void TArray<TDialogueTreeUIData>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10d49b80 ?OnHeapReset@?$TArray@UTDialogueTreeUIData@@@@UAEXXZ
-template void TArray<TDialogueTreeUIData>::OnHeapReset();
+
 // FUNCTION: SHH 0x10d49c50 ?Add@?$TArray@UTDialogueTreeUIData@@@@QAEHABUTDialogueTreeUIData@@@Z
-template int TArray<TDialogueTreeUIData>::Add(TDialogueTreeUIData const&);
+
 // FUNCTION: SHH 0x10d49e10 ??$ClearAndDelete@U?$TArray@PAUTDialogueTreeTopic@@@@@@YAXAAU?$TArray@PAUTDialogueTreeTopic@@@@@Z
-template void ClearAndDelete<TArray<TDialogueTreeTopic*> >(TArray<TDialogueTreeTopic*>&);
+
 // FUNCTION: SHH 0x10d4bbb0 ??$rtti_cast@UIDialogueTreePoint@@@@YAPAUIDialogueTreePoint@@PAUTRTTI@@@Z
-template IDialogueTreePoint* rtti_cast<IDialogueTreePoint>(TRTTI*);
+
 // FUNCTION: SHH 0x10d4d4d0 ?Expand@?$TArray@UTDialogueTreeUIData@@@@AAEXH@Z
-template void TArray<TDialogueTreeUIData>::Expand(int);
+
 // FUNCTION: SHH 0x10d4d570 ?MoveToNewBuffer@?$TArray@UTDialogueTreeUIData@@@@AAEXXZ
-template void TArray<TDialogueTreeUIData>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10d4d660 ??$Destroy@PAUTDialogueTreeUIData@@@opt@@YAXPAUTDialogueTreeUIData@@0@Z
-template void opt::Destroy<TDialogueTreeUIData*>(TDialogueTreeUIData*, TDialogueTreeUIData*);
+
 // FUNCTION: SHH 0x10d50570 ?SetAllocLength@?$TArray@UTDialogueTreeUIData@@@@QAEXH@Z
-template void TArray<TDialogueTreeUIData>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10d50750 ?Allocate@?$TArray@UTDialogueTreeUIData@@@@CAPAUTDialogueTreeUIData@@H@Z
-template TDialogueTreeUIData* TArray<TDialogueTreeUIData>::Allocate(int);
+
 // FUNCTION: SHH 0x10d51d30 ?Erase@?$TArray@UTDialogueTreeUIData@@@@QAEXPAUTDialogueTreeUIData@@0@Z
-template void TArray<TDialogueTreeUIData>::Erase(TDialogueTreeUIData*, TDialogueTreeUIData*);
+
 // FUNCTION: SHH 0x10d52b80 ?CreateInstance@?$TScriptDefTemplate@UIDialogueTree@@@@UAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IDialogueTree>::CreateInstance();
+
 // FUNCTION: SHH 0x10d52d00 ?GetTypeInfo@?$TScriptDefTemplate@UIDialogueTree@@@@UAE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TScriptDefTemplate<IDialogueTree>::GetTypeInfo();
+
 // FUNCTION: SHH 0x10d52d30 ?CreateDefaultInstance@?$TScriptDefTemplate@UIDialogueTree@@@@MAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IDialogueTree>::CreateDefaultInstance();
+
 // FUNCTION: SHH 0x10d52f20 ?CreateInstance@?$TScriptDefTemplate@UIDialogueTreePoint@@@@UAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IDialogueTreePoint>::CreateInstance();
+
 // FUNCTION: SHH 0x10d530a0 ?GetTypeInfo@?$TScriptDefTemplate@UIDialogueTreePoint@@@@UAE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TScriptDefTemplate<IDialogueTreePoint>::GetTypeInfo();
+
 // FUNCTION: SHH 0x10d530d0 ?CreateDefaultInstance@?$TScriptDefTemplate@UIDialogueTreePoint@@@@MAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IDialogueTreePoint>::CreateDefaultInstance();
+
 // FUNCTION: SHH 0x10d532c0 ?CreateInstance@?$TScriptDefTemplate@UIDialogueTreeManager@@@@UAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IDialogueTreeManager>::CreateInstance();
+
 // FUNCTION: SHH 0x10d53440 ?GetTypeInfo@?$TScriptDefTemplate@UIDialogueTreeManager@@@@UAE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TScriptDefTemplate<IDialogueTreeManager>::GetTypeInfo();
+
 // FUNCTION: SHH 0x10d53470 ?CreateDefaultInstance@?$TScriptDefTemplate@UIDialogueTreeManager@@@@MAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IDialogueTreeManager>::CreateDefaultInstance();
+
 // FUNCTION: SHH 0x10d4bd60 ??_E?$TArray@UTDialogueTreeUIData@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10d46b60 ??_ETDialogueTreeTopic@@UAEPAXI@Z
 // FUNCTION: SHH 0x10d46bf0 ??1TDialogueTreeUIData@@QAE@XZ
@@ -1980,7 +1980,7 @@ template IInstance* TScriptDefTemplate<IDialogueTreeManager>::CreateDefaultInsta
 
 
 // FUNCTION: SHH 0x10d4a4b0 ??$Prop_AddInstPtr@UIEntity@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$IInstancePtr@UIEntity@@@@G@Z
-template TProperty* TScriptDef::Prop_AddInstPtr<IEntity>(const char*, IInstancePtr<IEntity>&, unsigned short);
+
 
 // Template instances and compiler-generated functions emitted by the recovered code.
 // FUNCTION: SHH 0x10d495b0 ??$XML_ElementInstanceList@UTDialogueTreeTrigger@@UTDialogueTreeTriggerSerializer@@@TXMLPropertyFormatter@@QAEXABUTDialogueTreeTriggerSerializer@@AAU?$TArray@PAUTDialogueTreeTrigger@@@@H@Z
@@ -1994,7 +1994,7 @@ template TProperty* TScriptDef::Prop_AddInstPtr<IEntity>(const char*, IInstanceP
 // FUNCTION: SHH 0x10d4dd40 ??$XML_ElementInstanceList@UTDialogueTreeConversation@@UTDialogueTreeConversationSerializer@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeConversationSerializer@@AAU?$TArray@PAUTDialogueTreeConversation@@@@H@Z
 // FUNCTION: SHH 0x10d4e260 ??$XML_ElementInstanceList@UTDialogueTreeVariableListener@@UTDialogueTreeVariableListenerSerializer@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeVariableListenerSerializer@@AAU?$TArray@PAUTDialogueTreeVariableListener@@@@H@Z
 // FUNCTION: SHH 0x10d52760 ??$Serialize@UTDialogueTreeData@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTDialogueTreeData@@AAUTArchive@@@Z
-template void TXMLPropertyTextStreamWriter::Serialize<TDialogueTreeData>(TXMLPropertyFormatter&, const char*, TDialogueTreeData&, TArchive&);
+
 
 // FUNCTION: SHH 0x10d4ca00 ??$XML_ElementInstanceList@UTDialogueTreeTrigger@@UTDialogueTreeTriggerSerializer@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeTriggerSerializer@@AAU?$TArray@PAUTDialogueTreeTrigger@@@@H@Z
 // FUNCTION: SHH 0x10d4d0a0 ??$XML_ElementInstanceList@UTDialogueTreeResponse@@UTDialogueTreeResponseSerializer@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeResponseSerializer@@AAU?$TArray@PAUTDialogueTreeResponse@@@@H@Z
@@ -2003,45 +2003,45 @@ template void TXMLPropertyTextStreamWriter::Serialize<TDialogueTreeData>(TXMLPro
 // FUNCTION: SHH 0x10d4e350 ??$XML_ElementInstanceList@UTDialogueTreeVariableListener@@UTDialogueTreeVariableListenerSerializer@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeVariableListenerSerializer@@AAU?$TArray@PAUTDialogueTreeVariableListener@@@@H@Z
 // FUNCTION: SHH 0x10d4cb20 ??$XML_ElementInstanceList@UTDialogueTreeTrigger@@UTDialogueTreeTriggerSerializer@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeTriggerSerializer@@AAU?$TArray@PAUTDialogueTreeTrigger@@@@H@Z
 #include "XMLDataLoader.hpp"
-template void TXMLPropertyTextStreamWriter::XML_ElementInstanceList<TDialogueTreeTrigger, TDialogueTreeTriggerSerializer>(TXMLPropertyFormatter&, TDialogueTreeTriggerSerializer const&, TArray<TDialogueTreeTrigger*>&, int);
+
 // FUNCTION: SHH 0x10d4cd20 ??$XML_ElementInstanceList@UTDialogueTreeTrigger@@UTDialogueTreeTriggerSerializer@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeTriggerSerializer@@AAU?$TArray@PAUTDialogueTreeTrigger@@@@H@Z
-template void TXMLPropertyBinaryStreamWriter::XML_ElementInstanceList<TDialogueTreeTrigger, TDialogueTreeTriggerSerializer>(TXMLPropertyFormatter&, TDialogueTreeTriggerSerializer const&, TArray<TDialogueTreeTrigger*>&, int);
+
 // FUNCTION: SHH 0x10d4d1c0 ??$XML_ElementInstanceList@UTDialogueTreeResponse@@UTDialogueTreeResponseSerializer@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeResponseSerializer@@AAU?$TArray@PAUTDialogueTreeResponse@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementInstanceList<TDialogueTreeResponse, TDialogueTreeResponseSerializer>(TXMLPropertyFormatter&, TDialogueTreeResponseSerializer const&, TArray<TDialogueTreeResponse*>&, int);
+
 // FUNCTION: SHH 0x10d4d3b0 ??$XML_ElementInstanceList@UTDialogueTreeResponse@@UTDialogueTreeResponseSerializer@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeResponseSerializer@@AAU?$TArray@PAUTDialogueTreeResponse@@@@H@Z
-template void TXMLPropertyBinaryStreamWriter::XML_ElementInstanceList<TDialogueTreeResponse, TDialogueTreeResponseSerializer>(TXMLPropertyFormatter&, TDialogueTreeResponseSerializer const&, TArray<TDialogueTreeResponse*>&, int);
+
 // FUNCTION: SHH 0x10d4da30 ??$XML_ElementInstanceList@UTDialogueTreeTopic@@UTDialogueTreeTopicSerializer@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeTopicSerializer@@AAU?$TArray@PAUTDialogueTreeTopic@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementInstanceList<TDialogueTreeTopic, TDialogueTreeTopicSerializer>(TXMLPropertyFormatter&, TDialogueTreeTopicSerializer const&, TArray<TDialogueTreeTopic*>&, int);
+
 // FUNCTION: SHH 0x10d4dc20 ??$XML_ElementInstanceList@UTDialogueTreeTopic@@UTDialogueTreeTopicSerializer@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeTopicSerializer@@AAU?$TArray@PAUTDialogueTreeTopic@@@@H@Z
-template void TXMLPropertyBinaryStreamWriter::XML_ElementInstanceList<TDialogueTreeTopic, TDialogueTreeTopicSerializer>(TXMLPropertyFormatter&, TDialogueTreeTopicSerializer const&, TArray<TDialogueTreeTopic*>&, int);
+
 // FUNCTION: SHH 0x10d4df50 ??$XML_ElementInstanceList@UTDialogueTreeConversation@@UTDialogueTreeConversationSerializer@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeConversationSerializer@@AAU?$TArray@PAUTDialogueTreeConversation@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementInstanceList<TDialogueTreeConversation, TDialogueTreeConversationSerializer>(TXMLPropertyFormatter&, TDialogueTreeConversationSerializer const&, TArray<TDialogueTreeConversation*>&, int);
+
 // FUNCTION: SHH 0x10d4e140 ??$XML_ElementInstanceList@UTDialogueTreeConversation@@UTDialogueTreeConversationSerializer@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeConversationSerializer@@AAU?$TArray@PAUTDialogueTreeConversation@@@@H@Z
-template void TXMLPropertyBinaryStreamWriter::XML_ElementInstanceList<TDialogueTreeConversation, TDialogueTreeConversationSerializer>(TXMLPropertyFormatter&, TDialogueTreeConversationSerializer const&, TArray<TDialogueTreeConversation*>&, int);
+
 // FUNCTION: SHH 0x10d4e470 ??$XML_ElementInstanceList@UTDialogueTreeVariableListener@@UTDialogueTreeVariableListenerSerializer@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeVariableListenerSerializer@@AAU?$TArray@PAUTDialogueTreeVariableListener@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementInstanceList<TDialogueTreeVariableListener, TDialogueTreeVariableListenerSerializer>(TXMLPropertyFormatter&, TDialogueTreeVariableListenerSerializer const&, TArray<TDialogueTreeVariableListener*>&, int);
+
 // FUNCTION: SHH 0x10d4e660 ??$XML_ElementInstanceList@UTDialogueTreeVariableListener@@UTDialogueTreeVariableListenerSerializer@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTDialogueTreeVariableListenerSerializer@@AAU?$TArray@PAUTDialogueTreeVariableListener@@@@H@Z
-template void TXMLPropertyBinaryStreamWriter::XML_ElementInstanceList<TDialogueTreeVariableListener, TDialogueTreeVariableListenerSerializer>(TXMLPropertyFormatter&, TDialogueTreeVariableListenerSerializer const&, TArray<TDialogueTreeVariableListener*>&, int);
+
 // FUNCTION: SHH 0x10d4e780 ??$Res_DeserializeBinary@UTDialogueTreeData@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
-template void* TXMLDataLoader::Res_DeserializeBinary<TDialogueTreeData>(TArchive&, int, TFileName const&, void*);
+
 // FUNCTION: SHH 0x10d4ec90 ??$Res_DeserializeText@UTDialogueTreeData@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
-template void* TXMLDataLoader::Res_DeserializeText<TDialogueTreeData>(TArchive&, int, TFileName const&, void*);
+
 // FUNCTION: SHH 0x10d507a0 ??$XML_DeserializeBinary@UTDialogueTreeData@@@TXMLPropertyArchiveHandler@@QAE_NAAUTDialogueTreeData@@AAUTArchive@@@Z
-template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TDialogueTreeData>(TDialogueTreeData&, TArchive&);
+
 // FUNCTION: SHH 0x10d509f0 ??$XML_DeserializeText@UTDialogueTreeData@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTDialogueTreeData@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
-template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TDialogueTreeData>(char const*, TDialogueTreeData&, TArchive&, int, TSaxParserInterface*);
+
 // FUNCTION: SHH 0x10d50b20 ??$XML_SerializeBinary@UTDialogueTreeData@@@TXMLPropertyArchiveHandler@@QAE_NAAUTDialogueTreeData@@AAUTArchive@@@Z
-template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TDialogueTreeData>(TDialogueTreeData&, TArchive&);
+
 // FUNCTION: SHH 0x10d51ee0 ??$Serialize@UTDialogueTreeData@@@TXMLPropertyFormatter@@AAEXPBDAAUTDialogueTreeData@@AAUTArchive@@@Z
-template void TXMLPropertyFormatter::Serialize<TDialogueTreeData>(char const*, TDialogueTreeData&, TArchive&);
+
 // FUNCTION: SHH 0x10d51ff0 ??$XML_DeserializeText@UTDialogueTreeData@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTDialogueTreeData@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
-template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TDialogueTreeData>(char const*, TDialogueTreeData&, TTextReader&, TSaxParserInterface*);
+
 // FUNCTION: SHH 0x10d528c0 ??$Deserialize@UTDialogueTreeData@@@TXMLPropertyFormatter@@AAEXPBDAAUTDialogueTreeData@@PBUTXMLPropNodeLink@@@Z
-template void TXMLPropertyFormatter::Deserialize<TDialogueTreeData>(char const*, TDialogueTreeData&, TXMLPropNodeLink const*);
+
 // FUNCTION: SHH 0x10d4a570 ??$XML_Deserialize@UTDialogueTreeData@@@TXMLDataLoader@@SA_NPBDAAUTDialogueTreeData@@ABUTFileName@@_N@Z
-template bool TXMLDataLoader::XML_Deserialize<TDialogueTreeData>(const char*, TDialogueTreeData&, const TFileName&, bool);
+
 // FUNCTION: SHH 0x10d4e920 ??$XML_DeserializeDelegate@UTDialogueTreeData@@@TXMLDataLoader@@SA_NPBDAAUTDialogueTreeData@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
-template bool TXMLDataLoader::XML_DeserializeDelegate<TDialogueTreeData>(const char*, TDialogueTreeData&, const TFileName&, unsigned int, void* (*)(TArchive&, int, const TFileName&, void*));
+
 // FUNCTION: SHH 0x10d4ee50 ??$XML_SerializeBinaryOnlyIfNeeded@UTDialogueTreeData@@@TXMLDataLoader@@SAXAAUTDialogueTreeData@@ABUTFileName@@I@Z
-template void TXMLDataLoader::XML_SerializeBinaryOnlyIfNeeded<TDialogueTreeData>(TDialogueTreeData&, const TFileName&, unsigned int);
+
 // FUNCTION: SHH 0x10d4f800 ??4TDialogueTreeData@@QAEAAU0@ABU0@@Z

@@ -1915,189 +1915,189 @@ extern "C" void Inst_Term() // FUNCTION: SHH 0x10316390
 // FUNCTION: SHH 0x10320a10 ?Allocate@?$TArray@U?$IInstancePtr@UIInstance@@@@@@CAPAU?$IInstancePtr@UIInstance@@@@H@Z
 // FUNCTION: SHH 0x10320a60 ?FreeNode@?$THash@PAUTScriptDef@@@@IAEXPAUTHashNode@1@@Z
 
-template TScriptDef* THashString<TScriptDef*, 237>::Find(char const*)const ;
-template TProperty* THashString<TProperty*, 1513>::Find(char const*)const ;
-template THashString<TScriptDef*, 237>::~THashString();
-template THashString<TProperty*, 1513>::~THashString();
-template unsigned int THashString<TScriptDef*, 237>::HashKey(char const*)const ;
-template void THashString<TScriptDef*, 237>::Clear();
-template unsigned int THashString<TProperty*, 1513>::HashKey(char const*)const ;
-template void THashString<TProperty*, 1513>::Clear();
-template THashAllocator<TScriptDef*>::~THashAllocator();
-template THashAllocator<TProperty*>::~THashAllocator();
-template THashNode<TScriptDef*>* THashAllocator<TScriptDef*>::Free(THashNode<TScriptDef*>*);
-template THashNode<TProperty*>* THashAllocator<TProperty*>::Free(THashNode<TProperty*>*);
-template void TArray<TProperty*>::Reset();
-template TArray<TPropertyInstanceInfo>::TArray();
-template TArray<TPropertyInstanceInfo>::~TArray();
-template void TArray<TPropertyInstanceInfo>::Reset();
-template void TArray<TPropertyInstanceInfo>::OnHeapSwitch();
-template void TArray<TPropertyInstanceInfo>::OnHeapReset();
-template TArray<InstanceTemplates::TXMLPropertyTemplate>::TArray();
-template TArray<InstanceTemplates::TXMLPropertyTemplate>::~TArray();
-template void TArray<InstanceTemplates::TXMLPropertyTemplate>::OnHeapSwitch();
-template void TArray<InstanceTemplates::TXMLPropertyTemplate>::OnHeapReset();
-template bool TArray<TTypeInfoPrim>::Remove(int);
-template void TArray<TScriptDef*>::Sort(int (__cdecl*)(TScriptDef* const*, TScriptDef* const*));
-template int TArray<TGMMeshSpec>::Add(TGMMeshSpec const&);
-template bool TArray<TGMMeshSpec>::Remove(int);
-template bool TArray<IInstancePtr<IInstance> >::Remove(int);
-template THash<TScriptDef*>::iterator::iterator(THash<TScriptDef*> const*);
-template THash<TScriptDef*>::iterator THash<TScriptDef*>::iterator::operator++(int);
-template THash<TScriptDef*>::iterator& THash<TScriptDef*>::iterator::operator++();
-template void TArray<TTypeInfoPrim>::SetLength(int, TTypeInfoPrim const&);
-template TTypeInfoPrim& TArray<TTypeInfoPrim>::At(int);
-template TProperty_FlagBit*& TArray<TProperty_FlagBit*>::At(int);
-template void TArray<TScriptDef*>::Reset();
-template void TArray<TScriptDef*>::Sort(int, int, int (__cdecl*)(TScriptDef* const*, TScriptDef* const*));
-template void THash<TScriptDef*>::SetDivisor(unsigned int);
-template void TArray<TGMMeshSpec>::SetLength(int, TGMMeshSpec const&);
-template TGMMeshSpec& TArray<TGMMeshSpec>::At(int);
-template void TArray<TGMMeshSpec>::Expand(int);
-template void TArray<TGMMeshSpec>::MoveToNewBuffer();
-template void opt::Destroy<TGMMeshSpec*>(TGMMeshSpec*, TGMMeshSpec*);
-template IInstancePtr<IInstance>& TArray<IInstancePtr<IInstance> >::At(int);
-template void TArray<IInstancePtr<IInstance> >::Erase(IInstancePtr<IInstance>*, IInstancePtr<IInstance>*);
-template void TArray<IInstancePtr<IInstance> >::Expand(int);
-template void TArray<TScriptDef*>::Add<TScriptDef* const*>(TScriptDef* const*, TScriptDef* const*);
-template void THash<TScriptDef*>::Clear();
-template TGMMeshSpec* TArray<TGMMeshSpec>::Allocate(int);
-template IInstancePtr<IInstance>* TArray<IInstancePtr<IInstance> >::Allocate(int);
-template void THash<TScriptDef*>::FreeNode(THash<TScriptDef*>::THashNode*);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // FUNCTION: SHH 0x1031f050 ??_E?$TArray@UTXMLPropertyTemplate@InstanceTemplates@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1031f5f0 ?Add@?$TArray@PAUTScriptDef@@@@QAEXABU1@@Z
-template void TArray<TScriptDef*>::Add(TArray<TScriptDef*> const&);
+
 // FUNCTION: SHH 0x1031e1a0 ??4?$TArray@PAUTScriptDef@@@@QAEAAU0@ABU0@@Z
-template TArray<TScriptDef*>& TArray<TScriptDef*>::operator=(TArray<TScriptDef*> const&);
+
 
 // FUNCTION: SHH 0x1031e910 ?Add@?$TArray@U?$IInstancePtr@UIInstance@@@@@@QAEHABU?$IInstancePtr@UIInstance@@@@@Z
-template int TArray<IInstancePtr<IInstance> >::Add(IInstancePtr<IInstance> const&);
+
 // FUNCTION: SHH 0x1031fce0 ?Erase@?$TArray@UTGMMeshSpec@@@@QAEXPAUTGMMeshSpec@@0@Z
-template void TArray<TGMMeshSpec>::Erase(TGMMeshSpec*, TGMMeshSpec*);
+
 // FUNCTION: SHH 0x10320240 ?MoveToNewBuffer@?$TArray@U?$IInstancePtr@UIInstance@@@@@@AAEXXZ
-template void TArray<IInstancePtr<IInstance> >::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10320840 ?SetAllocLength@?$TArray@U?$IInstancePtr@UIInstance@@@@@@QAEXH@Z
-template void TArray<IInstancePtr<IInstance> >::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10320af0 ??$Move@PAU?$IInstancePtr@UIInstance@@@@PAU1@@opt@@YAXPAU?$IInstancePtr@UIInstance@@@@00@Z
-template void opt::Move<IInstancePtr<IInstance>*, IInstancePtr<IInstance>*>(IInstancePtr<IInstance>*, IInstancePtr<IInstance>*, IInstancePtr<IInstance>*);
+
 
 // FUNCTION: SHH 0x1031e2b0 ??0?$THash@PAUTScriptDef@@@@QAE@I@Z
-template THash<TScriptDef*>::THash(unsigned int);
+
 
 // FUNCTION: SHH 0x10319c20 ?NewProperty@?$TPropertyTemplateBase@UTInstanceProperty_Instance@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@UBEPAUTProperty@@XZ
-template TProperty* TPropertyTemplateBase<TInstanceProperty_Instance, IInstancePtr<IInstance>, TProperty, IInstancePtr<IInstance> >::NewProperty()const ;
+
 // FUNCTION: SHH 0x10319cb0 ?AddItem@?$TPropertyTemplateBase@UTInstanceProperty_Instance@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@UAEHQAX0@Z
-template int TPropertyTemplateBase<TInstanceProperty_Instance, IInstancePtr<IInstance>, TProperty, IInstancePtr<IInstance> >::AddItem(void* const, void* const);
+
 // FUNCTION: SHH 0x10319d60 ?RemoveItem@?$TPropertyTemplateBase@UTInstanceProperty_Instance@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@UAEXQAXF@Z
-template void TPropertyTemplateBase<TInstanceProperty_Instance, IInstancePtr<IInstance>, TProperty, IInstancePtr<IInstance> >::RemoveItem(void* const, short);
+
 // FUNCTION: SHH 0x10319da0 ?GetListLength@?$TPropertyTemplateBase@UTInstanceProperty_Instance@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@UBEHQAX@Z
-template int TPropertyTemplateBase<TInstanceProperty_Instance, IInstancePtr<IInstance>, TProperty, IInstancePtr<IInstance> >::GetListLength(void* const)const ;
+
 // FUNCTION: SHH 0x10319de0 ?SetToDefault@?$TPropertyTemplateBase@UTInstanceProperty_Instance@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@UAEXPAX0F@Z
-template void TPropertyTemplateBase<TInstanceProperty_Instance, IInstancePtr<IInstance>, TProperty, IInstancePtr<IInstance> >::SetToDefault(void*, void*, short);
+
 // FUNCTION: SHH 0x10319e80 ?Serialize@?$TPropertyTemplateBase@UTInstanceProperty_Instance@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@UAEXAAUTArchive@@PAX1F@Z
-template void TPropertyTemplateBase<TInstanceProperty_Instance, IInstancePtr<IInstance>, TProperty, IInstancePtr<IInstance> >::Serialize(TArchive&, void*, void*, short);
+
 // FUNCTION: SHH 0x10319f00 ?Constrain@?$TPropertyTemplateBase@UTInstanceProperty_Instance@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@UAEXPAXF@Z
-template void TPropertyTemplateBase<TInstanceProperty_Instance, IInstancePtr<IInstance>, TProperty, IInstancePtr<IInstance> >::Constrain(void*, short);
+
 // FUNCTION: SHH 0x10319fb0 ?GetList@?$TPropertyTemplateBase@UTInstanceProperty_Instance@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@MBEAAU?$TArray@U?$IInstancePtr@UIInstance@@@@@@QAX@Z
-template TArray<IInstancePtr<IInstance> >& TPropertyTemplateBase<TInstanceProperty_Instance, IInstancePtr<IInstance>, TProperty, IInstancePtr<IInstance> >::GetList(void* const)const ;
+
 // FUNCTION: SHH 0x1031a010 ?GetData@?$TPropertyTemplateBase@UTInstanceProperty_Instance@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@MBEAAU?$IInstancePtr@UIInstance@@@@QAXF@Z
-template IInstancePtr<IInstance>& TPropertyTemplateBase<TInstanceProperty_Instance, IInstancePtr<IInstance>, TProperty, IInstancePtr<IInstance> >::GetData(void* const, short)const ;
+
 // FUNCTION: SHH 0x1031a0d0 ?IsEqualItem@?$TPropertyTemplateBase@UTInstanceProperty_Instance@@U?$IInstancePtr@UIInstance@@@@UTProperty@@U2@@@MAE_NPAXPAUTProperty@@00F@Z
-template bool TPropertyTemplateBase<TInstanceProperty_Instance, IInstancePtr<IInstance>, TProperty, IInstancePtr<IInstance> >::IsEqualItem(void*, TProperty*, void*, void*, short);
+
 // FUNCTION: SHH 0x1031a440 ?NewProperty@?$TPropertyTemplateBase@UTInstanceProperty_Class@@UTTypeInfoPrim@@UTProperty@@U2@@@UBEPAUTProperty@@XZ
-template TProperty* TPropertyTemplateBase<TInstanceProperty_Class, TTypeInfoPrim, TProperty, TTypeInfoPrim>::NewProperty()const ;
+
 // FUNCTION: SHH 0x1031a4d0 ?AddItem@?$TPropertyTemplateBase@UTInstanceProperty_Class@@UTTypeInfoPrim@@UTProperty@@U2@@@UAEHQAX0@Z
-template int TPropertyTemplateBase<TInstanceProperty_Class, TTypeInfoPrim, TProperty, TTypeInfoPrim>::AddItem(void* const, void* const);
+
 // FUNCTION: SHH 0x1031a540 ?RemoveItem@?$TPropertyTemplateBase@UTInstanceProperty_Class@@UTTypeInfoPrim@@UTProperty@@U2@@@UAEXQAXF@Z
-template void TPropertyTemplateBase<TInstanceProperty_Class, TTypeInfoPrim, TProperty, TTypeInfoPrim>::RemoveItem(void* const, short);
+
 // FUNCTION: SHH 0x1031a580 ?GetListLength@?$TPropertyTemplateBase@UTInstanceProperty_Class@@UTTypeInfoPrim@@UTProperty@@U2@@@UBEHQAX@Z
-template int TPropertyTemplateBase<TInstanceProperty_Class, TTypeInfoPrim, TProperty, TTypeInfoPrim>::GetListLength(void* const)const ;
+
 // FUNCTION: SHH 0x1031a5c0 ?SetToDefault@?$TPropertyTemplateBase@UTInstanceProperty_Class@@UTTypeInfoPrim@@UTProperty@@U2@@@UAEXPAX0F@Z
-template void TPropertyTemplateBase<TInstanceProperty_Class, TTypeInfoPrim, TProperty, TTypeInfoPrim>::SetToDefault(void*, void*, short);
+
 // FUNCTION: SHH 0x1031a620 ?Serialize@?$TPropertyTemplateBase@UTInstanceProperty_Class@@UTTypeInfoPrim@@UTProperty@@U2@@@UAEXAAUTArchive@@PAX1F@Z
-template void TPropertyTemplateBase<TInstanceProperty_Class, TTypeInfoPrim, TProperty, TTypeInfoPrim>::Serialize(TArchive&, void*, void*, short);
+
 // FUNCTION: SHH 0x1031a6a0 ?Constrain@?$TPropertyTemplateBase@UTInstanceProperty_Class@@UTTypeInfoPrim@@UTProperty@@U2@@@UAEXPAXF@Z
-template void TPropertyTemplateBase<TInstanceProperty_Class, TTypeInfoPrim, TProperty, TTypeInfoPrim>::Constrain(void*, short);
+
 // FUNCTION: SHH 0x1031a750 ?GetList@?$TPropertyTemplateBase@UTInstanceProperty_Class@@UTTypeInfoPrim@@UTProperty@@U2@@@MBEAAU?$TArray@UTTypeInfoPrim@@@@QAX@Z
-template TArray<TTypeInfoPrim>& TPropertyTemplateBase<TInstanceProperty_Class, TTypeInfoPrim, TProperty, TTypeInfoPrim>::GetList(void* const)const ;
+
 // FUNCTION: SHH 0x1031a7b0 ?GetData@?$TPropertyTemplateBase@UTInstanceProperty_Class@@UTTypeInfoPrim@@UTProperty@@U2@@@MBEAAUTTypeInfoPrim@@QAXF@Z
-template TTypeInfoPrim& TPropertyTemplateBase<TInstanceProperty_Class, TTypeInfoPrim, TProperty, TTypeInfoPrim>::GetData(void* const, short)const ;
+
 // FUNCTION: SHH 0x1031a870 ?IsEqualItem@?$TPropertyTemplateBase@UTInstanceProperty_Class@@UTTypeInfoPrim@@UTProperty@@U2@@@MAE_NPAXPAUTProperty@@00F@Z
-template bool TPropertyTemplateBase<TInstanceProperty_Class, TTypeInfoPrim, TProperty, TTypeInfoPrim>::IsEqualItem(void*, TProperty*, void*, void*, short);
+
 // FUNCTION: SHH 0x1031abb0 ?NewProperty@?$TPropertyTemplateBase@UTInstanceProperty_Mesh@@UTGMMeshSpec@@UTProperty_Resource@@UTString@@@@UBEPAUTProperty@@XZ
-template TProperty* TPropertyTemplateBase<TInstanceProperty_Mesh, TGMMeshSpec, TProperty_Resource, TString>::NewProperty()const ;
+
 // FUNCTION: SHH 0x1031ac70 ?AddItem@?$TPropertyTemplateBase@UTInstanceProperty_Mesh@@UTGMMeshSpec@@UTProperty_Resource@@UTString@@@@UAEHQAX0@Z
-template int TPropertyTemplateBase<TInstanceProperty_Mesh, TGMMeshSpec, TProperty_Resource, TString>::AddItem(void* const, void* const);
+
 // FUNCTION: SHH 0x1031ad40 ?RemoveItem@?$TPropertyTemplateBase@UTInstanceProperty_Mesh@@UTGMMeshSpec@@UTProperty_Resource@@UTString@@@@UAEXQAXF@Z
-template void TPropertyTemplateBase<TInstanceProperty_Mesh, TGMMeshSpec, TProperty_Resource, TString>::RemoveItem(void* const, short);
+
 // FUNCTION: SHH 0x1031ad80 ?GetListLength@?$TPropertyTemplateBase@UTInstanceProperty_Mesh@@UTGMMeshSpec@@UTProperty_Resource@@UTString@@@@UBEHQAX@Z
-template int TPropertyTemplateBase<TInstanceProperty_Mesh, TGMMeshSpec, TProperty_Resource, TString>::GetListLength(void* const)const ;
+
 // FUNCTION: SHH 0x1031adc0 ?SetToDefault@?$TPropertyTemplateBase@UTInstanceProperty_Mesh@@UTGMMeshSpec@@UTProperty_Resource@@UTString@@@@UAEXPAX0F@Z
-template void TPropertyTemplateBase<TInstanceProperty_Mesh, TGMMeshSpec, TProperty_Resource, TString>::SetToDefault(void*, void*, short);
+
 // FUNCTION: SHH 0x1031ae70 ?Serialize@?$TPropertyTemplateBase@UTInstanceProperty_Mesh@@UTGMMeshSpec@@UTProperty_Resource@@UTString@@@@UAEXAAUTArchive@@PAX1F@Z
-template void TPropertyTemplateBase<TInstanceProperty_Mesh, TGMMeshSpec, TProperty_Resource, TString>::Serialize(TArchive&, void*, void*, short);
+
 // FUNCTION: SHH 0x1031aef0 ?Constrain@?$TPropertyTemplateBase@UTInstanceProperty_Mesh@@UTGMMeshSpec@@UTProperty_Resource@@UTString@@@@UAEXPAXF@Z
-template void TPropertyTemplateBase<TInstanceProperty_Mesh, TGMMeshSpec, TProperty_Resource, TString>::Constrain(void*, short);
+
 // FUNCTION: SHH 0x1031afa0 ?GetList@?$TPropertyTemplateBase@UTInstanceProperty_Mesh@@UTGMMeshSpec@@UTProperty_Resource@@UTString@@@@MBEAAU?$TArray@UTGMMeshSpec@@@@QAX@Z
-template TArray<TGMMeshSpec>& TPropertyTemplateBase<TInstanceProperty_Mesh, TGMMeshSpec, TProperty_Resource, TString>::GetList(void* const)const ;
+
 // FUNCTION: SHH 0x1031b000 ?GetData@?$TPropertyTemplateBase@UTInstanceProperty_Mesh@@UTGMMeshSpec@@UTProperty_Resource@@UTString@@@@MBEAAUTGMMeshSpec@@QAXF@Z
-template TGMMeshSpec& TPropertyTemplateBase<TInstanceProperty_Mesh, TGMMeshSpec, TProperty_Resource, TString>::GetData(void* const, short)const ;
+
 // FUNCTION: SHH 0x1031b0c0 ?IsEqualItem@?$TPropertyTemplateBase@UTInstanceProperty_Mesh@@UTGMMeshSpec@@UTProperty_Resource@@UTString@@@@MAE_NPAXPAUTProperty@@00F@Z
-template bool TPropertyTemplateBase<TInstanceProperty_Mesh, TGMMeshSpec, TProperty_Resource, TString>::IsEqualItem(void*, TProperty*, void*, void*, short);
+
 // FUNCTION: SHH 0x1031b420 ?NewProperty@?$TPropertyTemplateBase@UTInstanceProperty_PathNodeGroups@@HUTProperty@@H@@UBEPAUTProperty@@XZ
-template TProperty* TPropertyTemplateBase<TInstanceProperty_PathNodeGroups, int, TProperty, int>::NewProperty()const ;
+
 // FUNCTION: SHH 0x1031b500 ?AddItem@?$TPropertyTemplateBase@UTInstanceProperty_PathNodeGroups@@HUTProperty@@H@@UAEHQAX0@Z
-template int TPropertyTemplateBase<TInstanceProperty_PathNodeGroups, int, TProperty, int>::AddItem(void* const, void* const);
+
 // FUNCTION: SHH 0x1031b570 ?RemoveItem@?$TPropertyTemplateBase@UTInstanceProperty_PathNodeGroups@@HUTProperty@@H@@UAEXQAXF@Z
-template void TPropertyTemplateBase<TInstanceProperty_PathNodeGroups, int, TProperty, int>::RemoveItem(void* const, short);
+
 // FUNCTION: SHH 0x1031b5b0 ?GetListLength@?$TPropertyTemplateBase@UTInstanceProperty_PathNodeGroups@@HUTProperty@@H@@UBEHQAX@Z
-template int TPropertyTemplateBase<TInstanceProperty_PathNodeGroups, int, TProperty, int>::GetListLength(void* const)const ;
+
 // FUNCTION: SHH 0x1031b5f0 ?SetToDefault@?$TPropertyTemplateBase@UTInstanceProperty_PathNodeGroups@@HUTProperty@@H@@UAEXPAX0F@Z
-template void TPropertyTemplateBase<TInstanceProperty_PathNodeGroups, int, TProperty, int>::SetToDefault(void*, void*, short);
+
 // FUNCTION: SHH 0x1031b650 ?Serialize@?$TPropertyTemplateBase@UTInstanceProperty_PathNodeGroups@@HUTProperty@@H@@UAEXAAUTArchive@@PAX1F@Z
-template void TPropertyTemplateBase<TInstanceProperty_PathNodeGroups, int, TProperty, int>::Serialize(TArchive&, void*, void*, short);
+
 // FUNCTION: SHH 0x1031b6d0 ?Constrain@?$TPropertyTemplateBase@UTInstanceProperty_PathNodeGroups@@HUTProperty@@H@@UAEXPAXF@Z
-template void TPropertyTemplateBase<TInstanceProperty_PathNodeGroups, int, TProperty, int>::Constrain(void*, short);
+
 // FUNCTION: SHH 0x1031b780 ?GetList@?$TPropertyTemplateBase@UTInstanceProperty_PathNodeGroups@@HUTProperty@@H@@MBEAAU?$TArray@H@@QAX@Z
-template TArray<int>& TPropertyTemplateBase<TInstanceProperty_PathNodeGroups, int, TProperty, int>::GetList(void* const)const ;
+
 // FUNCTION: SHH 0x1031b7e0 ?GetData@?$TPropertyTemplateBase@UTInstanceProperty_PathNodeGroups@@HUTProperty@@H@@MBEAAHQAXF@Z
-template int& TPropertyTemplateBase<TInstanceProperty_PathNodeGroups, int, TProperty, int>::GetData(void* const, short)const ;
+
 // FUNCTION: SHH 0x1031b8a0 ?IsEqualItem@?$TPropertyTemplateBase@UTInstanceProperty_PathNodeGroups@@HUTProperty@@H@@MAE_NPAXPAUTProperty@@00F@Z
-template bool TPropertyTemplateBase<TInstanceProperty_PathNodeGroups, int, TProperty, int>::IsEqualItem(void*, TProperty*, void*, void*, short);
+
 // FUNCTION: SHH 0x1031bc00 ?NewProperty@?$TPropertyTemplateBase@UTInstanceProperty_Component@@UTString@@UTProperty@@U2@@@UBEPAUTProperty@@XZ
-template TProperty* TPropertyTemplateBase<TInstanceProperty_Component, TString, TProperty, TString>::NewProperty()const ;
+
 // FUNCTION: SHH 0x1031bcf0 ?AddItem@?$TPropertyTemplateBase@UTInstanceProperty_Component@@UTString@@UTProperty@@U2@@@UAEHQAX0@Z
-template int TPropertyTemplateBase<TInstanceProperty_Component, TString, TProperty, TString>::AddItem(void* const, void* const);
+
 // FUNCTION: SHH 0x1031bdb0 ?RemoveItem@?$TPropertyTemplateBase@UTInstanceProperty_Component@@UTString@@UTProperty@@U2@@@UAEXQAXF@Z
-template void TPropertyTemplateBase<TInstanceProperty_Component, TString, TProperty, TString>::RemoveItem(void* const, short);
+
 // FUNCTION: SHH 0x1031bdf0 ?GetListLength@?$TPropertyTemplateBase@UTInstanceProperty_Component@@UTString@@UTProperty@@U2@@@UBEHQAX@Z
-template int TPropertyTemplateBase<TInstanceProperty_Component, TString, TProperty, TString>::GetListLength(void* const)const ;
+
 // FUNCTION: SHH 0x1031be30 ?SetToDefault@?$TPropertyTemplateBase@UTInstanceProperty_Component@@UTString@@UTProperty@@U2@@@UAEXPAX0F@Z
-template void TPropertyTemplateBase<TInstanceProperty_Component, TString, TProperty, TString>::SetToDefault(void*, void*, short);
+
 // FUNCTION: SHH 0x1031bee0 ?Serialize@?$TPropertyTemplateBase@UTInstanceProperty_Component@@UTString@@UTProperty@@U2@@@UAEXAAUTArchive@@PAX1F@Z
-template void TPropertyTemplateBase<TInstanceProperty_Component, TString, TProperty, TString>::Serialize(TArchive&, void*, void*, short);
+
 // FUNCTION: SHH 0x1031bf60 ?Constrain@?$TPropertyTemplateBase@UTInstanceProperty_Component@@UTString@@UTProperty@@U2@@@UAEXPAXF@Z
-template void TPropertyTemplateBase<TInstanceProperty_Component, TString, TProperty, TString>::Constrain(void*, short);
+
 // FUNCTION: SHH 0x1031c010 ?GetList@?$TPropertyTemplateBase@UTInstanceProperty_Component@@UTString@@UTProperty@@U2@@@MBEAAU?$TArray@UTString@@@@QAX@Z
-template TArray<TString>& TPropertyTemplateBase<TInstanceProperty_Component, TString, TProperty, TString>::GetList(void* const)const ;
+
 // FUNCTION: SHH 0x1031c070 ?GetData@?$TPropertyTemplateBase@UTInstanceProperty_Component@@UTString@@UTProperty@@U2@@@MBEAAUTString@@QAXF@Z
-template TString& TPropertyTemplateBase<TInstanceProperty_Component, TString, TProperty, TString>::GetData(void* const, short)const ;
+
 // FUNCTION: SHH 0x1031c130 ?IsEqualItem@?$TPropertyTemplateBase@UTInstanceProperty_Component@@UTString@@UTProperty@@U2@@@MAE_NPAXPAUTProperty@@00F@Z
-template bool TPropertyTemplateBase<TInstanceProperty_Component, TString, TProperty, TString>::IsEqualItem(void*, TProperty*, void*, void*, short);
+
 // FUNCTION: SHH 0x1031e330 ?Insert@?$THash@PAUTScriptDef@@@@QAE_NIPAUTScriptDef@@@Z
-template bool THash<TScriptDef*>::Insert(unsigned int, TScriptDef*);
+
 // FUNCTION: SHH 0x1031eb20 ??$rtti_cast@UTInstanceProperty_Instance@@@@YAPAUTInstanceProperty_Instance@@PAUTRTTI@@@Z
-template TInstanceProperty_Instance* rtti_cast<TInstanceProperty_Instance>(TRTTI*);
+
 // FUNCTION: SHH 0x1031ecb0 ??$rtti_cast@UTInstanceProperty_Class@@@@YAPAUTInstanceProperty_Class@@PAUTRTTI@@@Z
-template TInstanceProperty_Class* rtti_cast<TInstanceProperty_Class>(TRTTI*);
+
 // FUNCTION: SHH 0x1031eec0 ??$rtti_cast@UTInstanceProperty_Mesh@@@@YAPAUTInstanceProperty_Mesh@@PAUTRTTI@@@Z
-template TInstanceProperty_Mesh* rtti_cast<TInstanceProperty_Mesh>(TRTTI*);
+
 // FUNCTION: SHH 0x1031ef30 ??$rtti_cast@UTInstanceProperty_PathNodeGroups@@@@YAPAUTInstanceProperty_PathNodeGroups@@PAUTRTTI@@@Z
-template TInstanceProperty_PathNodeGroups* rtti_cast<TInstanceProperty_PathNodeGroups>(TRTTI*);
+
 // FUNCTION: SHH 0x1031efa0 ??$rtti_cast@UTInstanceProperty_Component@@@@YAPAUTInstanceProperty_Component@@PAUTRTTI@@@Z
-template TInstanceProperty_Component* rtti_cast<TInstanceProperty_Component>(TRTTI*);
+
 // FUNCTION: SHH 0x10320580 ?SetAllocLength@?$TArray@UTGMMeshSpec@@@@QAEXH@Z
-template void TArray<TGMMeshSpec>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x103179f0 ??_G?$THash@PAUTScriptDef@@@@QAEPAXI@Z
 
 // FUNCTION: SHH 0x10320320 ??$WriteArrayHeader@UTTypeInfoPrim@@@detail@@YAXAAUTArchive@@ABU?$TArray@UTTypeInfoPrim@@@@@Z
@@ -2106,30 +2106,30 @@ template void TArray<TGMMeshSpec>::SetAllocLength(int);
 // FUNCTION: SHH 0x10320b90 ??$MoveOpt@PAUTGMMeshSpec@@PAU1@@detail@opt@@YAXPAUTGMMeshSpec@@00U?$IsPODTag@$0A@@01@@Z
 #include "TPropertyTemplates.h"
 // FUNCTION: SHH 0x1031e600 ??$rtti_cast@$$CBUTProperty_Controller@@@@YAPBUTProperty_Controller@@PBUTRTTI@@@Z
-template TProperty_Controller const* rtti_cast<TProperty_Controller const >(TRTTI const*);
+
 
 // FUNCTION: SHH 0x1031c790 ?OnMapUnload@?$THashString@PAUTProperty@@$0FOJ@@@QAEXXZ
-template void THashString<TProperty*, 1513>::OnMapUnload();
+
 // FUNCTION: SHH 0x10317a60 ??_GTScriptDef@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x1031c250 ??0?$THashString@PAUTScriptDef@@$0ON@@@QAE@_NH@Z
-template THashString<TScriptDef*, 237>::THashString(bool, int);
+
 // FUNCTION: SHH 0x1031c630 ??0?$THashString@PAUTProperty@@$0FOJ@@@QAE@_NH@Z
-template THashString<TProperty*, 1513>::THashString(bool, int);
+
 // FUNCTION: SHH 0x1031d350 ?Allocate@?$THashAllocator@PAUTScriptDef@@@@QAEPAU?$THashNode@PAUTScriptDef@@@@XZ
-template THashNode<TScriptDef*>* THashAllocator<TScriptDef*>::Allocate();
+
 // FUNCTION: SHH 0x1031d470 ?Allocate@?$THashAllocator@PAUTProperty@@@@QAEPAU?$THashNode@PAUTProperty@@@@XZ
-template THashNode<TProperty*>* THashAllocator<TProperty*>::Allocate();
+
 // FUNCTION: SHH 0x1031d5b0 ?PreAllocate@?$THashAllocator@PAUTScriptDef@@@@QAEXH@Z
-template void THashAllocator<TScriptDef*>::PreAllocate(int);
+
 // FUNCTION: SHH 0x1031d830 ?PreAllocate@?$THashAllocator@PAUTProperty@@@@QAEXH@Z
-template void THashAllocator<TProperty*>::PreAllocate(int);
+
 // FUNCTION: SHH 0x1031e3c0 ?Find@?$THash@PAUTScriptDef@@@@QAEPAUTScriptDef@@I@Z
-template TScriptDef* THash<TScriptDef*>::Find(unsigned int);
+
 // FUNCTION: SHH 0x1031f970 ?FindItem@?$THash@PAUTScriptDef@@@@QBE?AUiterator@1@I@Z
-template THash<TScriptDef*>::iterator THash<TScriptDef*>::FindItem(unsigned int)const ;
+
 // FUNCTION: SHH 0x1031fa30 ?AllocNode@?$THash@PAUTScriptDef@@@@IAEPAUTHashNode@1@XZ
-template THash<TScriptDef*>::THashNode* THash<TScriptDef*>::AllocNode();
+
 // FUNCTION: SHH 0x10317aa0 ??1TXMLPropertyTemplateContainer@InstanceTemplates@@QAE@XZ
 // FUNCTION: SHH 0x1031c470 ?Insert@?$THashString@PAUTScriptDef@@$0ON@@@QAEXPBDPAUTScriptDef@@@Z
 // FUNCTION: SHH 0x1031c9a0 ?Insert@?$THashString@PAUTProperty@@$0FOJ@@@QAEXPBDPAUTProperty@@@Z

@@ -231,8 +231,8 @@ void TAIAttributesSHV::TActionOverrideData::Prop_Serialize(TScriptDef* pScriptDe
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x10e06550 ??_GTAIAttributesSHV@@UAEPAXI@Z
 // FUNCTION: SHH 0x10e06590
-template bool TArray<EAIGoalType>::Contains(const EAIGoalType&) const;
+
 // FUNCTION: SHH 0x10e065f0
-template bool TArray<EAIActivityType>::Contains(const EAIActivityType&) const;
+
 // FUNCTION: SHH 0x10e06650 ??$Prop_AddGrp__@UTGoalOverrideData@TAIAttributesSHV@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTGoalOverrideData@TAIAttributesSHV@@GPBDH@Z
 // FUNCTION: SHH 0x10e066f0 ??$Prop_AddGrp__@UTActivityOverrideData@TAIAttributesSHV@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTActivityOverrideData@TAIAttributesSHV@@GPBDH@Z

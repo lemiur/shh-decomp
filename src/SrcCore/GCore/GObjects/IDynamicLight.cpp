@@ -366,21 +366,21 @@ bool IProjectorLight::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int 
 // FUNCTION: SHH 0x10298580 ??_E?$TScriptDefTemplate@UIOmniLight@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10298920 ??_G?$TScriptDefTemplate@UIProjectorLight@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10297e90 ?CreateInstance@?$TScriptDefTemplate@UIDynamicLight@@@@UAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IDynamicLight>::CreateInstance();
+
 // FUNCTION: SHH 0x10298010 ?GetTypeInfo@?$TScriptDefTemplate@UIDynamicLight@@@@UAE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TScriptDefTemplate<IDynamicLight>::GetTypeInfo();
+
 // FUNCTION: SHH 0x10298040 ?CreateDefaultInstance@?$TScriptDefTemplate@UIDynamicLight@@@@MAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IDynamicLight>::CreateDefaultInstance();
+
 // FUNCTION: SHH 0x10298230 ?CreateInstance@?$TScriptDefTemplate@UIOmniLight@@@@UAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IOmniLight>::CreateInstance();
+
 // FUNCTION: SHH 0x102983b0 ?GetTypeInfo@?$TScriptDefTemplate@UIOmniLight@@@@UAE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TScriptDefTemplate<IOmniLight>::GetTypeInfo();
+
 // FUNCTION: SHH 0x102983e0 ?CreateDefaultInstance@?$TScriptDefTemplate@UIOmniLight@@@@MAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IOmniLight>::CreateDefaultInstance();
+
 // FUNCTION: SHH 0x102985d0 ?CreateInstance@?$TScriptDefTemplate@UIProjectorLight@@@@UAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IProjectorLight>::CreateInstance();
+
 // FUNCTION: SHH 0x10298750 ?GetTypeInfo@?$TScriptDefTemplate@UIProjectorLight@@@@UAE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TScriptDefTemplate<IProjectorLight>::GetTypeInfo();
+
 // FUNCTION: SHH 0x10298780 ?CreateDefaultInstance@?$TScriptDefTemplate@UIProjectorLight@@@@MAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IProjectorLight>::CreateDefaultInstance();
+
 // FUNCTION: SHH 0x10297db0 ?SetTexture@TRndProjectorLight@@QAEXU?$TResource@UTRndTexture@@@@@Z

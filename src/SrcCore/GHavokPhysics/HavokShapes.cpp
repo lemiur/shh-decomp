@@ -261,10 +261,10 @@ void physics::TShapeCreatorImpl::AddShape(const physics::TShape& shape, const TM
 // FUNCTION: SHH 0x10fa0fa0 ?Erase@?$TArray@UTEntry@TShapeCreatorImpl@physics@@@@QAEXPAUTEntry@TShapeCreatorImpl@physics@@0@Z
 // FUNCTION: SHH 0x10fa10b0 ??$Move@PAUTEntry@TShapeCreatorImpl@physics@@PAU123@@opt@@YAXPAUTEntry@TShapeCreatorImpl@physics@@00@Z
 
-template physics::TShapeCreatorImpl::TEntry& TArray<physics::TShapeCreatorImpl::TEntry>::At(int);
+
 
 // FUNCTION: SHH 0x10f9f860 ?pushBack@?$hkArray@VhkVector4@@@@QAEXABVhkVector4@@@Z
-template void hkArray<hkVector4>::pushBack(const hkVector4&);
+
 
 // FUNCTION: SHH 0x10f9fe30 ??$InstantiateHavokClass@VhkpBoxShape@@VhkVector4@@@factory@physics@@YAPAVhkpBoxShape@@AAVhkVector4@@@Z
 // FUNCTION: SHH 0x10f9fef0 ??$InstantiateHavokClass@VhkpConvexTranslateShape@@PAVhkpSphereShape@@VhkVector4@@@factory@physics@@YAPAVhkpConvexTranslateShape@@AAPAVhkpSphereShape@@AAVhkVector4@@@Z

@@ -235,15 +235,15 @@ void TNMPathNodeManager::GetPathNodeIdx(TNMFaceLocater areaface, TArray<unsigned
 // FUNCTION: SHH 0x10075d10 ?OnHeapReset@?$TArray@UTNM_PathNode@@@@UAEXXZ
 // FUNCTION: SHH 0x10075e30 ??1?$TArray@UTNM_PathNode@@@@UAE@XZ
 
-template int TArray<TNM_PathNode>::Add(TNM_PathNode const&);
-template TNM_PathNode& TArray<TNM_PathNode>::At(int);
-template void TArray<TNM_PathNode>::SetAllocLength(int);
-template void TArray<TNM_PathNode>::Expand(int);
-template void TArray<TNM_PathNode>::MoveToNewBuffer();
-template void TArray<TNM_PathNode>::Erase(TNM_PathNode*, TNM_PathNode*);
-template TNM_PathNode* TArray<TNM_PathNode>::Allocate(int);
-template void opt::UninitializedCopy<TNM_PathNode*, TNM_PathNode*>(TNM_PathNode*, TNM_PathNode*, TNM_PathNode*);
-template void opt::Move<TNM_PathNode*, TNM_PathNode*>(TNM_PathNode*, TNM_PathNode*, TNM_PathNode*);
-template TNMFace& TArray<TNMFace>::At(int);
-template TNMEdgeAtr& TArray<TNMEdgeAtr>::At(int);
-template TNMArea& TArray<TNMArea>::At(int);
+
+
+
+
+
+
+
+
+
+
+
+

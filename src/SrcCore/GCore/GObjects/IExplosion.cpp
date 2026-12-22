@@ -482,13 +482,13 @@ void IExplosion::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTI
 
 
 // FUNCTION: SHH 0x1035ac40 ??$rtti_cast@UIExplosion@@@@YAPAUIExplosion@@PAUTRTTI@@@Z
-template IExplosion* rtti_cast<IExplosion>(TRTTI*);
+
 
 // FUNCTION: SHH 0x1035acb0 ??$rtti_cast@UICharacterCapsules@@@@YAPAUICharacterCapsules@@PAUTRTTI@@@Z
-template ICharacterCapsules* rtti_cast<ICharacterCapsules>(TRTTI*);
+
 
 // FUNCTION: SHH 0x1035ad20 ??$rtti_cast@UIChunkSystemManager@ChunkSystem@@@@YAPAUIChunkSystemManager@ChunkSystem@@PAUTRTTI@@@Z
-template ChunkSystem::IChunkSystemManager* rtti_cast<ChunkSystem::IChunkSystemManager>(TRTTI*);
+
 // FUNCTION: SHH 0x1035ad90 ?At@?$TArray@UTRegisterCapsule@@@@QAEAAUTRegisterCapsule@@H@Z
-template TRegisterCapsule& TArray<TRegisterCapsule>::At(int);
+
 // FUNCTION: SHH 0x1035ae80 ??$Prop_AddGrp__@UGSound@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUGSound@@G0H@Z

@@ -1011,7 +1011,7 @@ bool _UI::TUISilentHillLoadingScreenScriptInterface::LoadingScreen_IsTitleScreen
 // FUNCTION: SHH 0x10dd5ec0 ??_GTUISilentHillLoadingScreenScriptInterface@_UI@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x10dd5f00 ??$rtti_cast@UTUISilentHillScript@_UI@@@@YAPAUTUISilentHillScript@_UI@@PAUTRTTI@@@Z
-template _UI::TUISilentHillScript* rtti_cast<_UI::TUISilentHillScript>(TRTTI*);
+
 void _UI::TUISilentHillScriptInterface::Subtitle_ClearAll() // FUNCTION: SHH 0x10dd2490
 {
 	CALL_UI_SCRIPT(_UI::TUISubtitleScript, "SubtitleScript", CleanupLevelData())
@@ -1019,37 +1019,37 @@ void _UI::TUISilentHillScriptInterface::Subtitle_ClearAll() // FUNCTION: SHH 0x1
 
 
 // FUNCTION: SHH 0x10dd5f70 ??$rtti_cast@UTUIPopupMessageScript@_UI@@@@YAPAUTUIPopupMessageScript@_UI@@PAUTRTTI@@@Z
-template _UI::TUIPopupMessageScript* rtti_cast<_UI::TUIPopupMessageScript>(TRTTI*);
+
 // FUNCTION: SHH 0x10dd5fe0 ??$rtti_cast@UTUIDialogueTreeScript@_UI@@@@YAPAUTUIDialogueTreeScript@_UI@@PAUTRTTI@@@Z
-template _UI::TUIDialogueTreeScript* rtti_cast<_UI::TUIDialogueTreeScript>(TRTTI*);
+
 // FUNCTION: SHH 0x10dd6050 ??$rtti_cast@UTUIHealthBarScript@_UI@@@@YAPAUTUIHealthBarScript@_UI@@PAUTRTTI@@@Z
-template _UI::TUIHealthBarScript* rtti_cast<_UI::TUIHealthBarScript>(TRTTI*);
+
 // FUNCTION: SHH 0x10dd60c0 ??$rtti_cast@UTUICombatWheelScript@_UI@@@@YAPAUTUICombatWheelScript@_UI@@PAUTRTTI@@@Z
-template _UI::TUICombatWheelScript* rtti_cast<_UI::TUICombatWheelScript>(TRTTI*);
+
 // FUNCTION: SHH 0x10dd6130 ??$rtti_cast@UTUIInventoryWheelScript@_UI@@@@YAPAUTUIInventoryWheelScript@_UI@@PAUTRTTI@@@Z
-template _UI::TUIInventoryWheelScript* rtti_cast<_UI::TUIInventoryWheelScript>(TRTTI*);
+
 // FUNCTION: SHH 0x10dd61a0 ??$rtti_cast@UTUISubtitleScript@_UI@@@@YAPAUTUISubtitleScript@_UI@@PAUTRTTI@@@Z
-template _UI::TUISubtitleScript* rtti_cast<_UI::TUISubtitleScript>(TRTTI*);
+
 // FUNCTION: SHH 0x10dd6210 ??$rtti_cast@UTUITextMessageScript@_UI@@@@YAPAUTUITextMessageScript@_UI@@PAUTRTTI@@@Z
-template _UI::TUITextMessageScript* rtti_cast<_UI::TUITextMessageScript>(TRTTI*);
+
 // FUNCTION: SHH 0x10dd6280 ??$rtti_cast@UTUIStrugglePromptScript@_UI@@@@YAPAUTUIStrugglePromptScript@_UI@@PAUTRTTI@@@Z
-template _UI::TUIStrugglePromptScript* rtti_cast<_UI::TUIStrugglePromptScript>(TRTTI*);
+
 // FUNCTION: SHH 0x10dd62f0 ??$rtti_cast@UTUIInspectionScript@_UI@@@@YAPAUTUIInspectionScript@_UI@@PAUTRTTI@@@Z
-template _UI::TUIInspectionScript* rtti_cast<_UI::TUIInspectionScript>(TRTTI*);
+
 // FUNCTION: SHH 0x10dd6360 ??$rtti_cast@UTUIReticuleScript@_UI@@@@YAPAUTUIReticuleScript@_UI@@PAUTRTTI@@@Z
-template _UI::TUIReticuleScript* rtti_cast<_UI::TUIReticuleScript>(TRTTI*);
+
 // FUNCTION: SHH 0x10dd63d0 ??$rtti_cast@UTUIMapScript@_UI@@@@YAPAUTUIMapScript@_UI@@PAUTRTTI@@@Z
-template _UI::TUIMapScript* rtti_cast<_UI::TUIMapScript>(TRTTI*);
+
 // FUNCTION: SHH 0x10dd6440 ??$rtti_cast@UTUIObjectiveScript@_UI@@@@YAPAUTUIObjectiveScript@_UI@@PAUTRTTI@@@Z
-template _UI::TUIObjectiveScript* rtti_cast<_UI::TUIObjectiveScript>(TRTTI*);
+
 // FUNCTION: SHH 0x10dd64b0 ??$rtti_cast@UTUIHelpButtonScript@_UI@@@@YAPAUTUIHelpButtonScript@_UI@@PAUTRTTI@@@Z
-template _UI::TUIHelpButtonScript* rtti_cast<_UI::TUIHelpButtonScript>(TRTTI*);
+
 // FUNCTION: SHH 0x10dd6520 ??$rtti_cast@UTUISaveGameScript@_UI@@@@YAPAUTUISaveGameScript@_UI@@PAUTRTTI@@@Z
-template _UI::TUISaveGameScript* rtti_cast<_UI::TUISaveGameScript>(TRTTI*);
+
 // FUNCTION: SHH 0x10dd6590 ??$rtti_cast@UTUISelectionAnimationScript@_UI@@@@YAPAUTUISelectionAnimationScript@_UI@@PAUTRTTI@@@Z
-template _UI::TUISelectionAnimationScript* rtti_cast<_UI::TUISelectionAnimationScript>(TRTTI*);
+
 // FUNCTION: SHH 0x10dd6670 ??$rtti_cast@UTUILoadingScreenScript@_UI@@@@YAPAUTUILoadingScreenScript@_UI@@PAUTRTTI@@@Z
-template _UI::TUILoadingScreenScript* rtti_cast<_UI::TUILoadingScreenScript>(TRTTI*);
+
 
 void _UI::TUISilentHillScriptInterface::AmmoCount_TurnOffInstantly() // FUNCTION: SHH 0x10dd4030
 {

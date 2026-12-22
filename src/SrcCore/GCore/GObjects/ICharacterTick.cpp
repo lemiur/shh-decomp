@@ -965,17 +965,17 @@ void ICharacter::TickDialog() // FUNCTION: SHH 0x10582b00
 // FUNCTION: SHH 0x105843c0 ?Erase@?$TArray@U?$TArray@H@@@@QAEXPAU?$TArray@H@@0@Z
 // FUNCTION: SHH 0x105844e0 ??$Move@PAU?$TArray@H@@PAU1@@opt@@YAXPAU?$TArray@H@@00@Z
 
-template TArray<int>& TArray<TArray<int> >::At(int);
-template int TArray<TArray<int> >::Add(TArray<int> const&);
-template void TArray<TArray<int> >::Expand(int);
-template void TArray<TArray<int> >::MoveToNewBuffer();
-template void TArray<TArray<int> >::SetAllocLength(int);
-template TArray<int>* TArray<TArray<int> >::Allocate(int);
-template void opt::UninitializedCopy<TArray<int>*, TArray<int>*>(TArray<int>*, TArray<int>*, TArray<int>*);
-template void TArray<TArray<int> >::Erase(TArray<int>*, TArray<int>*);
-template void opt::Move<TArray<int>*, TArray<int>*>(TArray<int>*, TArray<int>*, TArray<int>*);
+
+
+
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x10583c20 ?Remove@?$TArray@UTDelayedScript@@@@QAE_NH@Z
-template bool TArray<TDelayedScript>::Remove(int);
+
 // FUNCTION: SHH 0x10583c90 ?At@?$TArray@UTDelayedScript@@@@QAEAAUTDelayedScript@@H@Z
-template TDelayedScript& TArray<TDelayedScript>::At(int);
+

@@ -351,27 +351,27 @@ void TCamComBulletCamMode::GetDebugStrings(TArray<TColorString>& dStrings) // FU
 #include "StdDynArray.hpp"
 
 // FUNCTION: SHH 0x10d02c20 ??0?$TArray@PAUTDeathCamPos@TCamComBulletCamMode@@@@QAE@XZ
-template TArray<TCamComBulletCamMode::TDeathCamPos*>::TArray();
+
 // FUNCTION: SHH 0x10d02ca0 ??1?$TArray@PAUTDeathCamPos@TCamComBulletCamMode@@@@UAE@XZ
-template TArray<TCamComBulletCamMode::TDeathCamPos*>::~TArray();
+
 // FUNCTION: SHH 0x10d02d90 ?OnHeapSwitch@?$TArray@PAUTDeathCamPos@TCamComBulletCamMode@@@@UAEXXZ
-template void TArray<TCamComBulletCamMode::TDeathCamPos*>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10d02dd0 ?OnHeapReset@?$TArray@PAUTDeathCamPos@TCamComBulletCamMode@@@@UAEXXZ
-template void TArray<TCamComBulletCamMode::TDeathCamPos*>::OnHeapReset();
+
 // FUNCTION: SHH 0x10d030a0 ?At@?$TArray@PAUTDeathCamPos@TCamComBulletCamMode@@@@QAEAAPAUTDeathCamPos@TCamComBulletCamMode@@H@Z
-template TCamComBulletCamMode::TDeathCamPos*& TArray<TCamComBulletCamMode::TDeathCamPos*>::At(int);
+
 // FUNCTION: SHH 0x10d03780 ?Add@?$TArray@PAUTDeathCamPos@TCamComBulletCamMode@@@@QAEHABQAUTDeathCamPos@TCamComBulletCamMode@@@Z
-template int TArray<TCamComBulletCamMode::TDeathCamPos*>::Add(TCamComBulletCamMode::TDeathCamPos* const&);
+
 // FUNCTION: SHH 0x10d038e0 ?Expand@?$TArray@PAUTDeathCamPos@TCamComBulletCamMode@@@@AAEXH@Z
-template void TArray<TCamComBulletCamMode::TDeathCamPos*>::Expand(int);
+
 // FUNCTION: SHH 0x10d03980 ?MoveToNewBuffer@?$TArray@PAUTDeathCamPos@TCamComBulletCamMode@@@@AAEXXZ
-template void TArray<TCamComBulletCamMode::TDeathCamPos*>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10d03a30 ?SetAllocLength@?$TArray@PAUTDeathCamPos@TCamComBulletCamMode@@@@QAEXH@Z
-template void TArray<TCamComBulletCamMode::TDeathCamPos*>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10d03be0 ?Allocate@?$TArray@PAUTDeathCamPos@TCamComBulletCamMode@@@@CAPAPAUTDeathCamPos@TCamComBulletCamMode@@H@Z
-template TCamComBulletCamMode::TDeathCamPos** TArray<TCamComBulletCamMode::TDeathCamPos*>::Allocate(int);
+
 // FUNCTION: SHH 0x10d03c30 ?Erase@?$TArray@PAUTDeathCamPos@TCamComBulletCamMode@@@@QAEXPAPAUTDeathCamPos@TCamComBulletCamMode@@0@Z
-template void TArray<TCamComBulletCamMode::TDeathCamPos*>::Erase(TCamComBulletCamMode::TDeathCamPos**, TCamComBulletCamMode::TDeathCamPos**);
+
 
 // FUNCTION: SHH 0x10d027f0 ??0TCameraInterpPFF@@QAE@XZ
 // FUNCTION: SHH 0x10d02a00 ??1TCameraInterpPFF@@QAE@XZ

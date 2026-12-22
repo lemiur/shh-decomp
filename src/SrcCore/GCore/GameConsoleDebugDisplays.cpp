@@ -10763,485 +10763,485 @@ struct TFXHandleRecord;
 // FUNCTION: SHH 0x101ab7a0 ?Allocate@?$TArray@PAUIPickup@@@@CAPAPAUIPickup@@H@Z
 // FUNCTION: SHH 0x101ab7f0 ?MoveToNewBuffer@?$TArray@PAUIPickup@@@@AAEXXZ
 
-template TArray<float>::TArray();
-template void TArray<IObject*>::SetLength(int, IObject* const&);
-template void TArray<IObject*>::Sort(int (__cdecl*)(IObject* const*, IObject* const*));
-template TArray<TTimer*>::TArray();
-template TArray<TTimer*>::~TArray();
-template void TArray<TTimer*>::OnHeapSwitch();
-template void TArray<TTimer*>::OnHeapReset();
-template void TArray<int>::Clear();
-template TArray<TProfiler*>::~TArray();
-template void TArray<TProfiler*>::Clear();
-template void TArray<TProfiler*>::OnHeapSwitch();
-template void TArray<TProfiler*>::OnHeapReset();
-template int TArray<TProfiler*>::Add(TProfiler* const&);
-template TArray<IStreamedCinematicManager*>::TArray();
-template TArray<IPickup*>::TArray(TArray<IPickup*> const&);
-template TArray<IPickup*>::~TArray();
-template void TArray<IPickup*>::OnHeapSwitch();
-template void TArray<IPickup*>::OnHeapReset();
-template TArray<TAIActionBase*>::TArray();
-template TArray<TAIActionBase*>::~TArray();
-template void TArray<TAIActionBase*>::OnHeapSwitch();
-template void TArray<TAIActionBase*>::OnHeapReset();
-template int TArray<TAIActionBase*>::Add(TAIActionBase* const&);
-template TArray<TRectangle>::TArray();
-template TArray<TRectangle>::~TArray();
-template void TArray<TRectangle>::Clear();
-template void TArray<TRectangle>::OnHeapSwitch();
-template void TArray<TRectangle>::OnHeapReset();
-template int TArray<TRectangle>::Add(TRectangle const&);
-template TArray<TColor>::TArray();
-template void TArray<TColor>::OnHeapSwitch();
-template TArray<TFunctionProfiler::TEntry*>::TArray();
-template void TArray<TFunctionProfiler::TEntry*>::Clear();
-template TArray<TAIDebugMsg*>::TArray();
-template TArray<TAIDebugMsg*>::~TArray();
-template void TArray<TAIDebugMsg*>::OnHeapSwitch();
-template void TArray<TAIDebugMsg*>::OnHeapReset();
-template int TArray<TAIDebugMsg*>::Add(TAIDebugMsg* const&);
-template ICharacterManager* rtti_cast<ICharacterManager>(TRTTI*);
-template TArray<TScriptDef*>::~TArray();
-template void TArray<TScriptDef*>::OnHeapSwitch();
-template void TArray<TScriptDef*>::OnHeapReset();
-template int TArray<TScriptDef*>::Add(TScriptDef* const&);
-template TArray<TFXParticleTemplate*>::TArray();
-template TArray<TFXParticleTemplate*>::~TArray();
-template void TArray<TFXParticleTemplate*>::OnHeapSwitch();
-template void TArray<TFXParticleTemplate*>::OnHeapReset();
-template int TArray<TFXParticleTemplate*>::Add(TFXParticleTemplate* const&);
-template TArray<TStatisticsManager::TStatisticsNode const*>::TArray();
-template void TArray<TStatisticsManager::TStatisticsNode const*>::Clear();
-template void TArray<TStatisticsManager::TStatisticsNode const*>::OnHeapSwitch();
-template void TArray<TStatisticsManager::TStatisticsNode const*>::OnHeapReset();
-template int TArray<TStatisticsManager::TStatisticsNode const*>::Add(TStatisticsManager::TStatisticsNode const* const&);
-template TArray<StreamingStatusAttributes>::TArray();
-template TArray<StreamingStatusAttributes>::~TArray();
-template void TArray<StreamingStatusAttributes>::OnHeapSwitch();
-template void TArray<StreamingStatusAttributes>::OnHeapReset();
-template TArray<TVector2>::TArray();
-template void TArray<TVector2>::OnHeapSwitch();
-template void TArray<TVector2>::SetLength(int, TVector2 const&);
-template TArray<TStatisticsManager::TStatisticsNode const*>::~TArray();
-template void TArray<IObject*>::Sort(int, int, int (__cdecl*)(IObject* const*, IObject* const*));
-template TTimer*& TArray<TTimer*>::At(int);
-template TAI* const& TArray<TAI*>::At(int)const ;
-template TProfiler*& TArray<TProfiler*>::At(int);
-template void TArray<TProfiler*>::Expand(int);
-template void TArray<TProfiler*>::MoveToNewBuffer();
-template void TArray<TProfiler*>::Add<TProfiler* const*>(TProfiler* const*, TProfiler* const*);
-template TFXHandle* const& TArray<TFXHandle*>::At(int)const ;
-template scripting::TStyle*& TArray<scripting::TStyle*>::At(int);
-template scripting::TScriptState* const& TArray<scripting::TScriptState*>::At(int)const ;
-template TCharacterProfile* const& TArray<TCharacterProfile*>::At(int)const ;
-template TAIPlanStep*& TArray<TAIPlanStep*>::At(int);
-template void TArray<TAIActionBase*>::Expand(int);
-template void TArray<TAIActionBase*>::MoveToNewBuffer();
-template TAIWMFact* const& TArray<TAIWMFact*>::At(int)const ;
-template TRectangle& TArray<TRectangle>::At(int);
-template void TArray<TRectangle>::Expand(int);
-template void TArray<TRectangle>::MoveToNewBuffer();
-template TColor& TArray<TColor>::At(int);
-template void TArray<TColor>::Expand(int);
-template StdAudio::StdAudioHierarchy const& TArray<StdAudio::StdAudioHierarchy>::At(int)const ;
-template TAIDebugMsg*& TArray<TAIDebugMsg*>::At(int);
-template void TArray<TAIDebugMsg*>::Expand(int);
-template void TArray<TAIDebugMsg*>::MoveToNewBuffer();
-template TScriptDef*& TArray<TScriptDef*>::At(int);
-template void TArray<TScriptDef*>::Expand(int);
-template void TArray<TScriptDef*>::MoveToNewBuffer();
-template TFXParticleTemplate*& TArray<TFXParticleTemplate*>::At(int);
-template void TArray<TFXParticleTemplate*>::Expand(int);
-template void TArray<TFXParticleTemplate*>::MoveToNewBuffer();
-template TStatisticsManager::TStatisticsNode const*& TArray<TStatisticsManager::TStatisticsNode const*>::At(int);
-template void TArray<TStatisticsManager::TStatisticsNode const*>::Expand(int);
-template void TArray<TStatisticsManager::TStatisticsNode const*>::MoveToNewBuffer();
-template StreamingStatusAttributes& TArray<StreamingStatusAttributes>::At(int);
-template TVector2& TArray<TVector2>::At(int);
-template void TArray<TVector2>::Expand(int);
-template void TArray<TProfiler*>::SetAllocLength(int);
-template TProfiler** TArray<TProfiler*>::Allocate(int);
-template void TArray<IPickup*>::Add<IPickup* const*>(IPickup* const*, IPickup* const*);
-template void TArray<TAIActionBase*>::SetAllocLength(int);
-template TAIActionBase** TArray<TAIActionBase*>::Allocate(int);
-template void TArray<TRectangle>::SetAllocLength(int);
-template TRectangle* TArray<TRectangle>::Allocate(int);
-template TColor* TArray<TColor>::Allocate(int);
-template void TArray<TAIDebugMsg*>::SetAllocLength(int);
-template TAIDebugMsg** TArray<TAIDebugMsg*>::Allocate(int);
-template void TArray<TScriptDef*>::SetAllocLength(int);
-template TScriptDef** TArray<TScriptDef*>::Allocate(int);
-template void TArray<TFXParticleTemplate*>::SetAllocLength(int);
-template TFXParticleTemplate** TArray<TFXParticleTemplate*>::Allocate(int);
-template void TArray<TStatisticsManager::TStatisticsNode const*>::SetAllocLength(int);
-template TStatisticsManager::TStatisticsNode const** TArray<TStatisticsManager::TStatisticsNode const*>::Allocate(int);
-template void TArray<TProfiler*>::Erase(TProfiler**, TProfiler**);
-template int TArray<IPickup*>::Add(IPickup* const&);
-template void TArray<IPickup*>::SetAllocLength(int);
-template void TArray<TAIActionBase*>::Erase(TAIActionBase**, TAIActionBase**);
-template void TArray<TRectangle>::Erase(TRectangle*, TRectangle*);
-template void TArray<TAIDebugMsg*>::Erase(TAIDebugMsg**, TAIDebugMsg**);
-template void TArray<TScriptDef*>::Erase(TScriptDef**, TScriptDef**);
-template void TArray<TFXParticleTemplate*>::Erase(TFXParticleTemplate**, TFXParticleTemplate**);
-template void TArray<TStatisticsManager::TStatisticsNode const*>::Erase(TStatisticsManager::TStatisticsNode const**, TStatisticsManager::TStatisticsNode const**);
-template TVector2* TArray<TVector2>::Allocate(int);
-template void TArray<IPickup*>::Erase(IPickup**, IPickup**);
-template void TArray<IPickup*>::Expand(int);
-template IPickup** TArray<IPickup*>::Allocate(int);
-template void TArray<IPickup*>::MoveToNewBuffer();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // FUNCTION: SHH 0x101a1930 ??_E?$TArray@PBUTStatisticsNode@TStatisticsManager@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1019edc0 ??0?$TArray@UTProfRecord@@@@QAE@XZ
-template TArray<TProfRecord>::TArray();
+
 // FUNCTION: SHH 0x1019ee40 ?Clear@?$TArray@UTProfRecord@@@@QAEXXZ
-template void TArray<TProfRecord>::Clear();
+
 // FUNCTION: SHH 0x1019eee0 ?OnHeapSwitch@?$TArray@UTProfRecord@@@@UAEXXZ
-template void TArray<TProfRecord>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x1019ef20 ?OnHeapReset@?$TArray@UTProfRecord@@@@UAEXXZ
-template void TArray<TProfRecord>::OnHeapReset();
+
 // FUNCTION: SHH 0x1019f000 ?Add@?$TArray@UTProfRecord@@@@QAEHABUTProfRecord@@@Z
-template int TArray<TProfRecord>::Add(TProfRecord const&);
+
 // FUNCTION: SHH 0x1019f160 ?Sort@?$TArray@UTProfRecord@@@@QAEXP6AHPBUTProfRecord@@0@Z@Z
-template void TArray<TProfRecord>::Sort(int (__cdecl*)(TProfRecord const*, TProfRecord const*));
+
 // FUNCTION: SHH 0x1019f530 ??0?$TArray@UTFXHandleRecord@@@@QAE@XZ
-template TArray<TFXHandleRecord>::TArray();
+
 // FUNCTION: SHH 0x1019f5b0 ?Clear@?$TArray@UTFXHandleRecord@@@@QAEXXZ
-template void TArray<TFXHandleRecord>::Clear();
+
 // FUNCTION: SHH 0x1019f650 ?OnHeapSwitch@?$TArray@UTFXHandleRecord@@@@UAEXXZ
-template void TArray<TFXHandleRecord>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x1019f690 ?OnHeapReset@?$TArray@UTFXHandleRecord@@@@UAEXXZ
-template void TArray<TFXHandleRecord>::OnHeapReset();
+
 // FUNCTION: SHH 0x1019f770 ?Add@?$TArray@UTFXHandleRecord@@@@QAEHABUTFXHandleRecord@@@Z
-template int TArray<TFXHandleRecord>::Add(TFXHandleRecord const&);
+
 // FUNCTION: SHH 0x1019f8f0 ?Sort@?$TArray@UTFXHandleRecord@@@@QAEXP6AHPBUTFXHandleRecord@@0@Z@Z
-template void TArray<TFXHandleRecord>::Sort(int (__cdecl*)(TFXHandleRecord const*, TFXHandleRecord const*));
+
 // FUNCTION: SHH 0x101a14c0 ??1?$TArray@UTProfRecord@@@@UAE@XZ
-template TArray<TProfRecord>::~TArray();
+
 // FUNCTION: SHH 0x101a1760 ??1?$TArray@UTFXHandleRecord@@@@UAE@XZ
-template TArray<TFXHandleRecord>::~TArray();
+
 // FUNCTION: SHH 0x101a5670 ?At@?$TArray@UTProfRecord@@@@QAEAAUTProfRecord@@H@Z
-template TProfRecord& TArray<TProfRecord>::At(int);
+
 // FUNCTION: SHH 0x101a5760 ?Sort@?$TArray@UTProfRecord@@@@QAEXHHP6AHPBUTProfRecord@@0@Z@Z
-template void TArray<TProfRecord>::Sort(int, int, int (__cdecl*)(TProfRecord const*, TProfRecord const*));
+
 // FUNCTION: SHH 0x101a5870 ?Expand@?$TArray@UTProfRecord@@@@AAEXH@Z
-template void TArray<TProfRecord>::Expand(int);
+
 // FUNCTION: SHH 0x101a5910 ?MoveToNewBuffer@?$TArray@UTProfRecord@@@@AAEXXZ
-template void TArray<TProfRecord>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x101a5c60 ?At@?$TArray@UTFXHandleRecord@@@@QAEAAUTFXHandleRecord@@H@Z
-template TFXHandleRecord& TArray<TFXHandleRecord>::At(int);
+
 // FUNCTION: SHH 0x101a5d50 ?Sort@?$TArray@UTFXHandleRecord@@@@QAEXHHP6AHPBUTFXHandleRecord@@0@Z@Z
-template void TArray<TFXHandleRecord>::Sort(int, int, int (__cdecl*)(TFXHandleRecord const*, TFXHandleRecord const*));
+
 // FUNCTION: SHH 0x101a5e60 ?Expand@?$TArray@UTFXHandleRecord@@@@AAEXH@Z
-template void TArray<TFXHandleRecord>::Expand(int);
+
 // FUNCTION: SHH 0x101a5f00 ?MoveToNewBuffer@?$TArray@UTFXHandleRecord@@@@AAEXXZ
-template void TArray<TFXHandleRecord>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x101a8b20 ?SetAllocLength@?$TArray@UTProfRecord@@@@QAEXH@Z
-template void TArray<TProfRecord>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x101a8d50 ?Allocate@?$TArray@UTProfRecord@@@@CAPAUTProfRecord@@H@Z
-template TProfRecord* TArray<TProfRecord>::Allocate(int);
+
 // FUNCTION: SHH 0x101a9020 ?SetAllocLength@?$TArray@UTFXHandleRecord@@@@QAEXH@Z
-template void TArray<TFXHandleRecord>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x101a9270 ?Allocate@?$TArray@UTFXHandleRecord@@@@CAPAUTFXHandleRecord@@H@Z
-template TFXHandleRecord* TArray<TFXHandleRecord>::Allocate(int);
+
 // FUNCTION: SHH 0x101aaf40 ?Erase@?$TArray@UTProfRecord@@@@QAEXPAUTProfRecord@@0@Z
-template void TArray<TProfRecord>::Erase(TProfRecord*, TProfRecord*);
+
 // FUNCTION: SHH 0x101ab140 ?Erase@?$TArray@UTFXHandleRecord@@@@QAEXPAUTFXHandleRecord@@0@Z
-template void TArray<TFXHandleRecord>::Erase(TFXHandleRecord*, TFXHandleRecord*);
+
 // FUNCTION: SHH 0x101a1480 ??_E?$TArray@UTProfRecord@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x101a1720 ??_E?$TArray@UTFXHandleRecord@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1019b6d0 ?Add@?$TArray@PAUTProfiler@@@@QAEXABU1@@Z
-template void TArray<TProfiler*>::Add(TArray<TProfiler*> const&);
+
 // FUNCTION: SHH 0x101a2a10 ?Add@?$TArray@PAUIPickup@@@@QAEXABU1@@Z
-template void TArray<IPickup*>::Add(TArray<IPickup*> const&);
+
 
 // FUNCTION: SHH 0x1019cbf0 ??1?$TArray@UTColor@@@@UAE@XZ
-template TArray<TColor>::~TArray();
+
 // FUNCTION: SHH 0x1019cce0 ?Clear@?$TArray@UTColor@@@@QAEXXZ
-template void TArray<TColor>::Clear();
+
 // FUNCTION: SHH 0x1019cda0 ?OnHeapReset@?$TArray@UTColor@@@@UAEXXZ
-template void TArray<TColor>::OnHeapReset();
+
 // FUNCTION: SHH 0x1019ce60 ?Add@?$TArray@UTColor@@@@QAEHABUTColor@@@Z
-template int TArray<TColor>::Add(TColor const&);
+
 // FUNCTION: SHH 0x1019cfe0 ??0?$TArray@PAUTBoneUpdatesPerCharacter@TConsoleDebugDisplayBoneUpdateInfo@@@@QAE@XZ
-template TArray<TConsoleDebugDisplayBoneUpdateInfo::TBoneUpdatesPerCharacter*>::TArray();
+
 // FUNCTION: SHH 0x1019d060 ??1?$TArray@PAUTBoneUpdatesPerCharacter@TConsoleDebugDisplayBoneUpdateInfo@@@@UAE@XZ
-template TArray<TConsoleDebugDisplayBoneUpdateInfo::TBoneUpdatesPerCharacter*>::~TArray();
+
 // FUNCTION: SHH 0x1019d150 ?OnHeapSwitch@?$TArray@PAUTBoneUpdatesPerCharacter@TConsoleDebugDisplayBoneUpdateInfo@@@@UAEXXZ
-template void TArray<TConsoleDebugDisplayBoneUpdateInfo::TBoneUpdatesPerCharacter*>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x1019d190 ?OnHeapReset@?$TArray@PAUTBoneUpdatesPerCharacter@TConsoleDebugDisplayBoneUpdateInfo@@@@UAEXXZ
-template void TArray<TConsoleDebugDisplayBoneUpdateInfo::TBoneUpdatesPerCharacter*>::OnHeapReset();
+
 // FUNCTION: SHH 0x1019d250 ?Add@?$TArray@PAUTBoneUpdatesPerCharacter@TConsoleDebugDisplayBoneUpdateInfo@@@@QAEHABQAUTBoneUpdatesPerCharacter@TConsoleDebugDisplayBoneUpdateInfo@@@Z
-template int TArray<TConsoleDebugDisplayBoneUpdateInfo::TBoneUpdatesPerCharacter*>::Add(TConsoleDebugDisplayBoneUpdateInfo::TBoneUpdatesPerCharacter* const&);
+
 // FUNCTION: SHH 0x1019d3b0 ?Remove@?$TArray@UTNetworkInfo@@@@QAE_NH@Z
-template bool TArray<TNetworkInfo>::Remove(int);
+
 // FUNCTION: SHH 0x1019d420 ?Reset@?$TArray@UTTriggerInfo@@@@QAEXXZ
-template void TArray<TTriggerInfo>::Reset();
+
 // FUNCTION: SHH 0x1019d500 ?Remove@?$TArray@UTTriggerInfo@@@@QAE_NH@Z
-template bool TArray<TTriggerInfo>::Remove(int);
+
 // FUNCTION: SHH 0x1019d570 ?Add@?$TArray@UTObject@TConsoleDebugDisplaySpawner@@@@QAEHABUTObject@TConsoleDebugDisplaySpawner@@@Z
-template int TArray<TConsoleDebugDisplaySpawner::TObject>::Add(TConsoleDebugDisplaySpawner::TObject const&);
+
 // FUNCTION: SHH 0x1019d6d0 ?Remove@?$TArray@UTObject@TConsoleDebugDisplaySpawner@@@@QAE_NH@Z
-template bool TArray<TConsoleDebugDisplaySpawner::TObject>::Remove(int);
+
 // FUNCTION: SHH 0x1019d740 ?Clear@?$TArray@UTDamageInfo@TConsoleDebugDisplayDamage@@@@QAEXXZ
-template void TArray<TConsoleDebugDisplayDamage::TDamageInfo>::Clear();
+
 // FUNCTION: SHH 0x1019d7e0 ?Add@?$TArray@UTDamageInfo@TConsoleDebugDisplayDamage@@@@QAEHABUTDamageInfo@TConsoleDebugDisplayDamage@@@Z
-template int TArray<TConsoleDebugDisplayDamage::TDamageInfo>::Add(TConsoleDebugDisplayDamage::TDamageInfo const&);
+
 // FUNCTION: SHH 0x1019d950 ?Remove@?$TArray@UTDamageInfo@TConsoleDebugDisplayDamage@@@@QAE_NH@Z
-template bool TArray<TConsoleDebugDisplayDamage::TDamageInfo>::Remove(int);
+
 // FUNCTION: SHH 0x1019dac0 ?Clear@?$TArray@UTShowInfo@@@@QAEXXZ
-template void TArray<TShowInfo>::Clear();
+
 // FUNCTION: SHH 0x1019db60 ?Add@?$TArray@UTShowInfo@@@@QAEHABUTShowInfo@@@Z
-template int TArray<TShowInfo>::Add(TShowInfo const&);
+
 // FUNCTION: SHH 0x1019dcb0 ?Sort@?$TArray@UTShowInfo@@@@QAEXP6AHPBUTShowInfo@@0@Z@Z
-template void TArray<TShowInfo>::Sort(int (__cdecl*)(TShowInfo const*, TShowInfo const*));
+
 // FUNCTION: SHH 0x1019dce0 ??0?$TArray@PAUTElement@TInteractiveConsoleDisplay@@@@QAE@XZ
-template TArray<TInteractiveConsoleDisplay::TElement*>::TArray();
+
 // FUNCTION: SHH 0x1019dd60 ??1?$TArray@PAUTElement@TInteractiveConsoleDisplay@@@@UAE@XZ
-template TArray<TInteractiveConsoleDisplay::TElement*>::~TArray();
+
 // FUNCTION: SHH 0x1019de50 ?Reset@?$TArray@PAUTElement@TInteractiveConsoleDisplay@@@@QAEXXZ
-template void TArray<TInteractiveConsoleDisplay::TElement*>::Reset();
+
 // FUNCTION: SHH 0x1019df00 ?OnHeapSwitch@?$TArray@PAUTElement@TInteractiveConsoleDisplay@@@@UAEXXZ
-template void TArray<TInteractiveConsoleDisplay::TElement*>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x1019df40 ?OnHeapReset@?$TArray@PAUTElement@TInteractiveConsoleDisplay@@@@UAEXXZ
-template void TArray<TInteractiveConsoleDisplay::TElement*>::OnHeapReset();
+
 // FUNCTION: SHH 0x1019e000 ?Add@?$TArray@PAUTElement@TInteractiveConsoleDisplay@@@@QAEHABQAUTElement@TInteractiveConsoleDisplay@@@Z
-template int TArray<TInteractiveConsoleDisplay::TElement*>::Add(TInteractiveConsoleDisplay::TElement* const&);
+
 // FUNCTION: SHH 0x1019e160 ??0?$TArray@PAUTSoundDebugTextElement@TConsoleDebugDisplaySound@@@@QAE@XZ
-template TArray<TConsoleDebugDisplaySound::TSoundDebugTextElement*>::TArray();
+
 // FUNCTION: SHH 0x1019e1e0 ??1?$TArray@PAUTSoundDebugTextElement@TConsoleDebugDisplaySound@@@@UAE@XZ
-template TArray<TConsoleDebugDisplaySound::TSoundDebugTextElement*>::~TArray();
+
 // FUNCTION: SHH 0x1019e2d0 ?OnHeapSwitch@?$TArray@PAUTSoundDebugTextElement@TConsoleDebugDisplaySound@@@@UAEXXZ
-template void TArray<TConsoleDebugDisplaySound::TSoundDebugTextElement*>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x1019e310 ?OnHeapReset@?$TArray@PAUTSoundDebugTextElement@TConsoleDebugDisplaySound@@@@UAEXXZ
-template void TArray<TConsoleDebugDisplaySound::TSoundDebugTextElement*>::OnHeapReset();
+
 // FUNCTION: SHH 0x1019e3d0 ?Add@?$TArray@PAUTSoundDebugTextElement@TConsoleDebugDisplaySound@@@@QAEHABQAUTSoundDebugTextElement@TConsoleDebugDisplaySound@@@Z
-template int TArray<TConsoleDebugDisplaySound::TSoundDebugTextElement*>::Add(TConsoleDebugDisplaySound::TSoundDebugTextElement* const&);
+
 // FUNCTION: SHH 0x1019e530 ?Sort@?$TArray@PAUTSoundDebugTextElement@TConsoleDebugDisplaySound@@@@QAEXP6AHPBQAUTSoundDebugTextElement@TConsoleDebugDisplaySound@@0@Z@Z
-template void TArray<TConsoleDebugDisplaySound::TSoundDebugTextElement*>::Sort(int (__cdecl*)(TConsoleDebugDisplaySound::TSoundDebugTextElement* const*, TConsoleDebugDisplaySound::TSoundDebugTextElement* const*));
+
 // FUNCTION: SHH 0x1019e560 ??0?$TArray@PAUTSoundDebugScrollableGroupElement@TConsoleDebugDisplaySound@@@@QAE@XZ
-template TArray<TConsoleDebugDisplaySound::TSoundDebugScrollableGroupElement*>::TArray();
+
 // FUNCTION: SHH 0x1019e5e0 ??1?$TArray@PAUTSoundDebugScrollableGroupElement@TConsoleDebugDisplaySound@@@@UAE@XZ
-template TArray<TConsoleDebugDisplaySound::TSoundDebugScrollableGroupElement*>::~TArray();
+
 // FUNCTION: SHH 0x1019e6d0 ?Clear@?$TArray@PAUTSoundDebugScrollableGroupElement@TConsoleDebugDisplaySound@@@@QAEXXZ
-template void TArray<TConsoleDebugDisplaySound::TSoundDebugScrollableGroupElement*>::Clear();
+
 // FUNCTION: SHH 0x1019e750 ?OnHeapSwitch@?$TArray@PAUTSoundDebugScrollableGroupElement@TConsoleDebugDisplaySound@@@@UAEXXZ
-template void TArray<TConsoleDebugDisplaySound::TSoundDebugScrollableGroupElement*>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x1019e790 ?OnHeapReset@?$TArray@PAUTSoundDebugScrollableGroupElement@TConsoleDebugDisplaySound@@@@UAEXXZ
-template void TArray<TConsoleDebugDisplaySound::TSoundDebugScrollableGroupElement*>::OnHeapReset();
+
 // FUNCTION: SHH 0x1019e850 ?Add@?$TArray@PAUTSoundDebugScrollableGroupElement@TConsoleDebugDisplaySound@@@@QAEHABQAUTSoundDebugScrollableGroupElement@TConsoleDebugDisplaySound@@@Z
-template int TArray<TConsoleDebugDisplaySound::TSoundDebugScrollableGroupElement*>::Add(TConsoleDebugDisplaySound::TSoundDebugScrollableGroupElement* const&);
+
 // FUNCTION: SHH 0x1019e9b0 ??1?$TArray@UTScriptTimer@@@@UAE@XZ
-template TArray<TScriptTimer>::~TArray();
+
 // FUNCTION: SHH 0x1019eac0 ?OnHeapSwitch@?$TArray@UTScriptTimer@@@@UAEXXZ
-template void TArray<TScriptTimer>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x1019eb00 ?OnHeapReset@?$TArray@UTScriptTimer@@@@UAEXXZ
-template void TArray<TScriptTimer>::OnHeapReset();
+
 // FUNCTION: SHH 0x1019ebe0 ?Add@?$TArray@UTScriptTimer@@@@QAEHABUTScriptTimer@@@Z
-template int TArray<TScriptTimer>::Add(TScriptTimer const&);
+
 // FUNCTION: SHH 0x1019ed90 ?Sort@?$TArray@UTScriptTimer@@@@QAEXP6AHPBUTScriptTimer@@0@Z@Z
-template void TArray<TScriptTimer>::Sort(int (__cdecl*)(TScriptTimer const*, TScriptTimer const*));
+
 // FUNCTION: SHH 0x1019f190 ??0?$TArray@UTCharTypeRecord@@@@QAE@XZ
-template TArray<TCharTypeRecord>::TArray();
+
 // FUNCTION: SHH 0x1019f210 ?Clear@?$TArray@UTCharTypeRecord@@@@QAEXXZ
-template void TArray<TCharTypeRecord>::Clear();
+
 // FUNCTION: SHH 0x1019f2b0 ?OnHeapSwitch@?$TArray@UTCharTypeRecord@@@@UAEXXZ
-template void TArray<TCharTypeRecord>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x1019f2f0 ?OnHeapReset@?$TArray@UTCharTypeRecord@@@@UAEXXZ
-template void TArray<TCharTypeRecord>::OnHeapReset();
+
 // FUNCTION: SHH 0x1019f3d0 ?Add@?$TArray@UTCharTypeRecord@@@@QAEHABUTCharTypeRecord@@@Z
-template int TArray<TCharTypeRecord>::Add(TCharTypeRecord const&);
+
 // FUNCTION: SHH 0x101a0120 ??$rtti_cast@UTConsoleDebugDisplayRenderTime@@@@YAPAUTConsoleDebugDisplayRenderTime@@PAUTRTTI@@@Z
-template TConsoleDebugDisplayRenderTime* rtti_cast<TConsoleDebugDisplayRenderTime>(TRTTI*);
+
 // FUNCTION: SHH 0x101a0190 ??$rtti_cast@UTConsoleDebugDisplayTickTime@@@@YAPAUTConsoleDebugDisplayTickTime@@PAUTRTTI@@@Z
-template TConsoleDebugDisplayTickTime* rtti_cast<TConsoleDebugDisplayTickTime>(TRTTI*);
+
 // FUNCTION: SHH 0x101a0cf0 ??$ClearAndDelete@U?$TArray@PAUTSoundDebugTextElement@TConsoleDebugDisplaySound@@@@@@YAXAAU?$TArray@PAUTSoundDebugTextElement@TConsoleDebugDisplaySound@@@@@Z
-template void ClearAndDelete<TArray<TConsoleDebugDisplaySound::TSoundDebugTextElement*> >(TArray<TConsoleDebugDisplaySound::TSoundDebugTextElement*>&);
+
 // FUNCTION: SHH 0x101a0e30 ??1?$TArray@UTVector2@@@@UAE@XZ
-template TArray<TVector2>::~TArray();
+
 // FUNCTION: SHH 0x101a0f60 ?OnHeapReset@?$TArray@UTVector2@@@@UAEXXZ
-template void TArray<TVector2>::OnHeapReset();
+
 // FUNCTION: SHH 0x101a1610 ??1?$TArray@UTCharTypeRecord@@@@UAE@XZ
-template TArray<TCharTypeRecord>::~TArray();
+
 // FUNCTION: SHH 0x101a3360 ?MoveToNewBuffer@?$TArray@UTColor@@@@AAEXXZ
-template void TArray<TColor>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x101a3410 ?At@?$TArray@PAUTBoneUpdatesPerCharacter@TConsoleDebugDisplayBoneUpdateInfo@@@@QAEAAPAUTBoneUpdatesPerCharacter@TConsoleDebugDisplayBoneUpdateInfo@@H@Z
-template TConsoleDebugDisplayBoneUpdateInfo::TBoneUpdatesPerCharacter*& TArray<TConsoleDebugDisplayBoneUpdateInfo::TBoneUpdatesPerCharacter*>::At(int);
+
 // FUNCTION: SHH 0x101a3500 ?Expand@?$TArray@PAUTBoneUpdatesPerCharacter@TConsoleDebugDisplayBoneUpdateInfo@@@@AAEXH@Z
-template void TArray<TConsoleDebugDisplayBoneUpdateInfo::TBoneUpdatesPerCharacter*>::Expand(int);
+
 // FUNCTION: SHH 0x101a35a0 ?MoveToNewBuffer@?$TArray@PAUTBoneUpdatesPerCharacter@TConsoleDebugDisplayBoneUpdateInfo@@@@AAEXXZ
-template void TArray<TConsoleDebugDisplayBoneUpdateInfo::TBoneUpdatesPerCharacter*>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x101a3650 ?At@?$TArray@UTNetworkInfo@@@@QAEAAUTNetworkInfo@@H@Z
-template TNetworkInfo& TArray<TNetworkInfo>::At(int);
+
 // FUNCTION: SHH 0x101a3740 ?Add@?$TArray@UTNetworkInfo@@@@QAEHABUTNetworkInfo@@@Z
-template int TArray<TNetworkInfo>::Add(TNetworkInfo const&);
+
 // FUNCTION: SHH 0x101a39a0 ?Erase@?$TArray@UTNetworkInfo@@@@QAEXPAUTNetworkInfo@@0@Z
-template void TArray<TNetworkInfo>::Erase(TNetworkInfo*, TNetworkInfo*);
+
 // FUNCTION: SHH 0x101a3ab0 ??$Destroy@PAUTNetworkInfo@@@opt@@YAXPAUTNetworkInfo@@0@Z
-template void opt::Destroy<TNetworkInfo*>(TNetworkInfo*, TNetworkInfo*);
+
 // FUNCTION: SHH 0x101a3b20 ?At@?$TArray@UTTriggerInfo@@@@QAEAAUTTriggerInfo@@H@Z
-template TTriggerInfo& TArray<TTriggerInfo>::At(int);
+
 // FUNCTION: SHH 0x101a3c10 ?Add@?$TArray@UTTriggerInfo@@@@QAEHABUTTriggerInfo@@@Z
-template int TArray<TTriggerInfo>::Add(TTriggerInfo const&);
+
 // FUNCTION: SHH 0x101a3e00 ?Erase@?$TArray@UTTriggerInfo@@@@QAEXPAUTTriggerInfo@@0@Z
-template void TArray<TTriggerInfo>::Erase(TTriggerInfo*, TTriggerInfo*);
+
 // FUNCTION: SHH 0x101a3f20 ?At@?$TArray@UTObject@TConsoleDebugDisplaySpawner@@@@QAEAAUTObject@TConsoleDebugDisplaySpawner@@H@Z
-template TConsoleDebugDisplaySpawner::TObject& TArray<TConsoleDebugDisplaySpawner::TObject>::At(int);
+
 // FUNCTION: SHH 0x101a4010 ?Erase@?$TArray@UTObject@TConsoleDebugDisplaySpawner@@@@QAEXPAUTObject@TConsoleDebugDisplaySpawner@@0@Z
-template void TArray<TConsoleDebugDisplaySpawner::TObject>::Erase(TConsoleDebugDisplaySpawner::TObject*, TConsoleDebugDisplaySpawner::TObject*);
+
 // FUNCTION: SHH 0x101a4110 ?Expand@?$TArray@UTObject@TConsoleDebugDisplaySpawner@@@@AAEXH@Z
-template void TArray<TConsoleDebugDisplaySpawner::TObject>::Expand(int);
+
 // FUNCTION: SHH 0x101a41b0 ?MoveToNewBuffer@?$TArray@UTObject@TConsoleDebugDisplaySpawner@@@@AAEXXZ
-template void TArray<TConsoleDebugDisplaySpawner::TObject>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x101a4290 ?At@?$TArray@UTDamageInfo@TConsoleDebugDisplayDamage@@@@QAEAAUTDamageInfo@TConsoleDebugDisplayDamage@@H@Z
-template TConsoleDebugDisplayDamage::TDamageInfo& TArray<TConsoleDebugDisplayDamage::TDamageInfo>::At(int);
+
 // FUNCTION: SHH 0x101a4380 ?Erase@?$TArray@UTDamageInfo@TConsoleDebugDisplayDamage@@@@QAEXPAUTDamageInfo@TConsoleDebugDisplayDamage@@0@Z
-template void TArray<TConsoleDebugDisplayDamage::TDamageInfo>::Erase(TConsoleDebugDisplayDamage::TDamageInfo*, TConsoleDebugDisplayDamage::TDamageInfo*);
+
 // FUNCTION: SHH 0x101a4490 ?Expand@?$TArray@UTDamageInfo@TConsoleDebugDisplayDamage@@@@AAEXH@Z
-template void TArray<TConsoleDebugDisplayDamage::TDamageInfo>::Expand(int);
+
 // FUNCTION: SHH 0x101a4530 ?MoveToNewBuffer@?$TArray@UTDamageInfo@TConsoleDebugDisplayDamage@@@@AAEXXZ
-template void TArray<TConsoleDebugDisplayDamage::TDamageInfo>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x101a4610 ?At@?$TArray@UTShowInfo@@@@QAEAAUTShowInfo@@H@Z
-template TShowInfo& TArray<TShowInfo>::At(int);
+
 // FUNCTION: SHH 0x101a4700 ?Sort@?$TArray@UTShowInfo@@@@QAEXHHP6AHPBUTShowInfo@@0@Z@Z
-template void TArray<TShowInfo>::Sort(int, int, int (__cdecl*)(TShowInfo const*, TShowInfo const*));
+
 // FUNCTION: SHH 0x101a4810 ?Expand@?$TArray@UTShowInfo@@@@AAEXH@Z
-template void TArray<TShowInfo>::Expand(int);
+
 // FUNCTION: SHH 0x101a48b0 ?MoveToNewBuffer@?$TArray@UTShowInfo@@@@AAEXXZ
-template void TArray<TShowInfo>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x101a4990 ?At@?$TArray@PAUTElement@TInteractiveConsoleDisplay@@@@QAEAAPAUTElement@TInteractiveConsoleDisplay@@H@Z
-template TInteractiveConsoleDisplay::TElement*& TArray<TInteractiveConsoleDisplay::TElement*>::At(int);
+
 // FUNCTION: SHH 0x101a4a80 ?Expand@?$TArray@PAUTElement@TInteractiveConsoleDisplay@@@@AAEXH@Z
-template void TArray<TInteractiveConsoleDisplay::TElement*>::Expand(int);
+
 // FUNCTION: SHH 0x101a4b20 ?MoveToNewBuffer@?$TArray@PAUTElement@TInteractiveConsoleDisplay@@@@AAEXXZ
-template void TArray<TInteractiveConsoleDisplay::TElement*>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x101a4bd0 ?Clear@?$TArray@PAUTSoundDebugTextElement@TConsoleDebugDisplaySound@@@@QAEXXZ
-template void TArray<TConsoleDebugDisplaySound::TSoundDebugTextElement*>::Clear();
+
 // FUNCTION: SHH 0x101a4c50 ?At@?$TArray@PAUTSoundDebugTextElement@TConsoleDebugDisplaySound@@@@QAEAAPAUTSoundDebugTextElement@TConsoleDebugDisplaySound@@H@Z
-template TConsoleDebugDisplaySound::TSoundDebugTextElement*& TArray<TConsoleDebugDisplaySound::TSoundDebugTextElement*>::At(int);
+
 // FUNCTION: SHH 0x101a4d40 ?Sort@?$TArray@PAUTSoundDebugTextElement@TConsoleDebugDisplaySound@@@@QAEXHHP6AHPBQAUTSoundDebugTextElement@TConsoleDebugDisplaySound@@0@Z@Z
-template void TArray<TConsoleDebugDisplaySound::TSoundDebugTextElement*>::Sort(int, int, int (__cdecl*)(TConsoleDebugDisplaySound::TSoundDebugTextElement* const*, TConsoleDebugDisplaySound::TSoundDebugTextElement* const*));
+
 // FUNCTION: SHH 0x101a4e50 ?Expand@?$TArray@PAUTSoundDebugTextElement@TConsoleDebugDisplaySound@@@@AAEXH@Z
-template void TArray<TConsoleDebugDisplaySound::TSoundDebugTextElement*>::Expand(int);
+
 // FUNCTION: SHH 0x101a4ef0 ?MoveToNewBuffer@?$TArray@PAUTSoundDebugTextElement@TConsoleDebugDisplaySound@@@@AAEXXZ
-template void TArray<TConsoleDebugDisplaySound::TSoundDebugTextElement*>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x101a4fa0 ?At@?$TArray@PAUTSoundDebugScrollableGroupElement@TConsoleDebugDisplaySound@@@@QAEAAPAUTSoundDebugScrollableGroupElement@TConsoleDebugDisplaySound@@H@Z
-template TConsoleDebugDisplaySound::TSoundDebugScrollableGroupElement*& TArray<TConsoleDebugDisplaySound::TSoundDebugScrollableGroupElement*>::At(int);
+
 // FUNCTION: SHH 0x101a5090 ?Expand@?$TArray@PAUTSoundDebugScrollableGroupElement@TConsoleDebugDisplaySound@@@@AAEXH@Z
-template void TArray<TConsoleDebugDisplaySound::TSoundDebugScrollableGroupElement*>::Expand(int);
+
 // FUNCTION: SHH 0x101a5130 ?MoveToNewBuffer@?$TArray@PAUTSoundDebugScrollableGroupElement@TConsoleDebugDisplaySound@@@@AAEXXZ
-template void TArray<TConsoleDebugDisplaySound::TSoundDebugScrollableGroupElement*>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x101a52d0 ?At@?$TArray@UTScriptTimer@@@@QAEAAUTScriptTimer@@H@Z
-template TScriptTimer& TArray<TScriptTimer>::At(int);
+
 // FUNCTION: SHH 0x101a53c0 ?Sort@?$TArray@UTScriptTimer@@@@QAEXHHP6AHPBUTScriptTimer@@0@Z@Z
-template void TArray<TScriptTimer>::Sort(int, int, int (__cdecl*)(TScriptTimer const*, TScriptTimer const*));
+
 // FUNCTION: SHH 0x101a54d0 ?Expand@?$TArray@UTScriptTimer@@@@AAEXH@Z
-template void TArray<TScriptTimer>::Expand(int);
+
 // FUNCTION: SHH 0x101a5570 ?MoveToNewBuffer@?$TArray@UTScriptTimer@@@@AAEXXZ
-template void TArray<TScriptTimer>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x101a59f0 ?At@?$TArray@UTCharTypeRecord@@@@QAEAAUTCharTypeRecord@@H@Z
-template TCharTypeRecord& TArray<TCharTypeRecord>::At(int);
+
 // FUNCTION: SHH 0x101a5ae0 ?Expand@?$TArray@UTCharTypeRecord@@@@AAEXH@Z
-template void TArray<TCharTypeRecord>::Expand(int);
+
 // FUNCTION: SHH 0x101a5b80 ?MoveToNewBuffer@?$TArray@UTCharTypeRecord@@@@AAEXXZ
-template void TArray<TCharTypeRecord>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x101a6ad0 ?Erase@?$TArray@UTVector2@@@@QAEXPAUTVector2@@0@Z
-template void TArray<TVector2>::Erase(TVector2*, TVector2*);
+
 // FUNCTION: SHH 0x101a7490 ?SetAllocLength@?$TArray@UTColor@@@@QAEXH@Z
-template void TArray<TColor>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x101a7690 ?SetAllocLength@?$TArray@PAUTBoneUpdatesPerCharacter@TConsoleDebugDisplayBoneUpdateInfo@@@@QAEXH@Z
-template void TArray<TConsoleDebugDisplayBoneUpdateInfo::TBoneUpdatesPerCharacter*>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x101a7840 ?Allocate@?$TArray@PAUTBoneUpdatesPerCharacter@TConsoleDebugDisplayBoneUpdateInfo@@@@CAPAPAUTBoneUpdatesPerCharacter@TConsoleDebugDisplayBoneUpdateInfo@@H@Z
-template TConsoleDebugDisplayBoneUpdateInfo::TBoneUpdatesPerCharacter** TArray<TConsoleDebugDisplayBoneUpdateInfo::TBoneUpdatesPerCharacter*>::Allocate(int);
+
 // FUNCTION: SHH 0x101a7890 ?Expand@?$TArray@UTNetworkInfo@@@@AAEXH@Z
-template void TArray<TNetworkInfo>::Expand(int);
+
 // FUNCTION: SHH 0x101a7930 ?MoveToNewBuffer@?$TArray@UTNetworkInfo@@@@AAEXXZ
-template void TArray<TNetworkInfo>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x101a79b0 ?Expand@?$TArray@UTTriggerInfo@@@@AAEXH@Z
-template void TArray<TTriggerInfo>::Expand(int);
+
 // FUNCTION: SHH 0x101a7a50 ?MoveToNewBuffer@?$TArray@UTTriggerInfo@@@@AAEXXZ
-template void TArray<TTriggerInfo>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x101a7ad0 ?SetAllocLength@?$TArray@UTObject@TConsoleDebugDisplaySpawner@@@@QAEXH@Z
-template void TArray<TConsoleDebugDisplaySpawner::TObject>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x101a7d00 ?Allocate@?$TArray@UTObject@TConsoleDebugDisplaySpawner@@@@CAPAUTObject@TConsoleDebugDisplaySpawner@@H@Z
-template TConsoleDebugDisplaySpawner::TObject* TArray<TConsoleDebugDisplaySpawner::TObject>::Allocate(int);
+
 // FUNCTION: SHH 0x101a7d50 ?SetAllocLength@?$TArray@UTDamageInfo@TConsoleDebugDisplayDamage@@@@QAEXH@Z
-template void TArray<TConsoleDebugDisplayDamage::TDamageInfo>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x101a7f90 ?Allocate@?$TArray@UTDamageInfo@TConsoleDebugDisplayDamage@@@@CAPAUTDamageInfo@TConsoleDebugDisplayDamage@@H@Z
-template TConsoleDebugDisplayDamage::TDamageInfo* TArray<TConsoleDebugDisplayDamage::TDamageInfo>::Allocate(int);
+
 // FUNCTION: SHH 0x101a7fe0 ?SetAllocLength@?$TArray@UTShowInfo@@@@QAEXH@Z
-template void TArray<TShowInfo>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x101a8210 ?Allocate@?$TArray@UTShowInfo@@@@CAPAUTShowInfo@@H@Z
-template TShowInfo* TArray<TShowInfo>::Allocate(int);
+
 // FUNCTION: SHH 0x101a8260 ?SetAllocLength@?$TArray@PAUTElement@TInteractiveConsoleDisplay@@@@QAEXH@Z
-template void TArray<TInteractiveConsoleDisplay::TElement*>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x101a8410 ?Allocate@?$TArray@PAUTElement@TInteractiveConsoleDisplay@@@@CAPAPAUTElement@TInteractiveConsoleDisplay@@H@Z
-template TInteractiveConsoleDisplay::TElement** TArray<TInteractiveConsoleDisplay::TElement*>::Allocate(int);
+
 // FUNCTION: SHH 0x101a8460 ?SetAllocLength@?$TArray@PAUTSoundDebugTextElement@TConsoleDebugDisplaySound@@@@QAEXH@Z
-template void TArray<TConsoleDebugDisplaySound::TSoundDebugTextElement*>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x101a8610 ?Allocate@?$TArray@PAUTSoundDebugTextElement@TConsoleDebugDisplaySound@@@@CAPAPAUTSoundDebugTextElement@TConsoleDebugDisplaySound@@H@Z
-template TConsoleDebugDisplaySound::TSoundDebugTextElement** TArray<TConsoleDebugDisplaySound::TSoundDebugTextElement*>::Allocate(int);
+
 // FUNCTION: SHH 0x101a8660 ?SetAllocLength@?$TArray@PAUTSoundDebugScrollableGroupElement@TConsoleDebugDisplaySound@@@@QAEXH@Z
-template void TArray<TConsoleDebugDisplaySound::TSoundDebugScrollableGroupElement*>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x101a8810 ?Allocate@?$TArray@PAUTSoundDebugScrollableGroupElement@TConsoleDebugDisplaySound@@@@CAPAPAUTSoundDebugScrollableGroupElement@TConsoleDebugDisplaySound@@H@Z
-template TConsoleDebugDisplaySound::TSoundDebugScrollableGroupElement** TArray<TConsoleDebugDisplaySound::TSoundDebugScrollableGroupElement*>::Allocate(int);
+
 // FUNCTION: SHH 0x101a8860 ?SetAllocLength@?$TArray@UTScriptTimer@@@@QAEXH@Z
-template void TArray<TScriptTimer>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x101a8ad0 ?Allocate@?$TArray@UTScriptTimer@@@@CAPAUTScriptTimer@@H@Z
-template TScriptTimer* TArray<TScriptTimer>::Allocate(int);
+
 // FUNCTION: SHH 0x101a8da0 ?SetAllocLength@?$TArray@UTCharTypeRecord@@@@QAEXH@Z
-template void TArray<TCharTypeRecord>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x101a8fd0 ?Allocate@?$TArray@UTCharTypeRecord@@@@CAPAUTCharTypeRecord@@H@Z
-template TCharTypeRecord* TArray<TCharTypeRecord>::Allocate(int);
+
 // FUNCTION: SHH 0x101a9ac0 ?SetAllocLength@?$TArray@UTVector2@@@@QAEXH@Z
-template void TArray<TVector2>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x101aa3c0 ?Erase@?$TArray@UTColor@@@@QAEXPAUTColor@@0@Z
-template void TArray<TColor>::Erase(TColor*, TColor*);
+
 // FUNCTION: SHH 0x101aa4a0 ?Erase@?$TArray@PAUTBoneUpdatesPerCharacter@TConsoleDebugDisplayBoneUpdateInfo@@@@QAEXPAPAUTBoneUpdatesPerCharacter@TConsoleDebugDisplayBoneUpdateInfo@@0@Z
-template void TArray<TConsoleDebugDisplayBoneUpdateInfo::TBoneUpdatesPerCharacter*>::Erase(TConsoleDebugDisplayBoneUpdateInfo::TBoneUpdatesPerCharacter**, TConsoleDebugDisplayBoneUpdateInfo::TBoneUpdatesPerCharacter**);
+
 // FUNCTION: SHH 0x101aa580 ?SetAllocLength@?$TArray@UTNetworkInfo@@@@QAEXH@Z
-template void TArray<TNetworkInfo>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x101aa6f0 ?Allocate@?$TArray@UTNetworkInfo@@@@CAPAUTNetworkInfo@@H@Z
-template TNetworkInfo* TArray<TNetworkInfo>::Allocate(int);
+
 // FUNCTION: SHH 0x101aa800 ?SetAllocLength@?$TArray@UTTriggerInfo@@@@QAEXH@Z
-template void TArray<TTriggerInfo>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x101aa960 ?Allocate@?$TArray@UTTriggerInfo@@@@CAPAUTTriggerInfo@@H@Z
-template TTriggerInfo* TArray<TTriggerInfo>::Allocate(int);
+
 // FUNCTION: SHH 0x101aaa70 ?Erase@?$TArray@UTShowInfo@@@@QAEXPAUTShowInfo@@0@Z
-template void TArray<TShowInfo>::Erase(TShowInfo*, TShowInfo*);
+
 // FUNCTION: SHH 0x101aab80 ?Erase@?$TArray@PAUTElement@TInteractiveConsoleDisplay@@@@QAEXPAPAUTElement@TInteractiveConsoleDisplay@@0@Z
-template void TArray<TInteractiveConsoleDisplay::TElement*>::Erase(TInteractiveConsoleDisplay::TElement**, TInteractiveConsoleDisplay::TElement**);
+
 // FUNCTION: SHH 0x101aac60 ?Erase@?$TArray@PAUTSoundDebugTextElement@TConsoleDebugDisplaySound@@@@QAEXPAPAUTSoundDebugTextElement@TConsoleDebugDisplaySound@@0@Z
-template void TArray<TConsoleDebugDisplaySound::TSoundDebugTextElement*>::Erase(TConsoleDebugDisplaySound::TSoundDebugTextElement**, TConsoleDebugDisplaySound::TSoundDebugTextElement**);
+
 // FUNCTION: SHH 0x101aad40 ?Erase@?$TArray@PAUTSoundDebugScrollableGroupElement@TConsoleDebugDisplaySound@@@@QAEXPAPAUTSoundDebugScrollableGroupElement@TConsoleDebugDisplaySound@@0@Z
-template void TArray<TConsoleDebugDisplaySound::TSoundDebugScrollableGroupElement*>::Erase(TConsoleDebugDisplaySound::TSoundDebugScrollableGroupElement**, TConsoleDebugDisplaySound::TSoundDebugScrollableGroupElement**);
+
 // FUNCTION: SHH 0x101aae20 ?Erase@?$TArray@UTScriptTimer@@@@QAEXPAUTScriptTimer@@0@Z
-template void TArray<TScriptTimer>::Erase(TScriptTimer*, TScriptTimer*);
+
 // FUNCTION: SHH 0x101ab040 ?Erase@?$TArray@UTCharTypeRecord@@@@QAEXPAUTCharTypeRecord@@0@Z
-template void TArray<TCharTypeRecord>::Erase(TCharTypeRecord*, TCharTypeRecord*);
+
 // FUNCTION: SHH 0x101aba40 ??0?$TArray@UTNetworkInfo@@@@QAE@XZ
-template TArray<TNetworkInfo>::TArray();
+
 // FUNCTION: SHH 0x101abac0 ?OnHeapSwitch@?$TArray@UTNetworkInfo@@@@UAEXXZ
-template void TArray<TNetworkInfo>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x101abb00 ?OnHeapReset@?$TArray@UTNetworkInfo@@@@UAEXXZ
-template void TArray<TNetworkInfo>::OnHeapReset();
+
 // FUNCTION: SHH 0x101abc10 ??1?$TArray@UTNetworkInfo@@@@UAE@XZ
-template TArray<TNetworkInfo>::~TArray();
+
 // FUNCTION: SHH 0x101abd10 ??0?$TArray@UTTriggerInfo@@@@QAE@XZ
-template TArray<TTriggerInfo>::TArray();
+
 // FUNCTION: SHH 0x101abd90 ?OnHeapSwitch@?$TArray@UTTriggerInfo@@@@UAEXXZ
-template void TArray<TTriggerInfo>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x101abdd0 ?OnHeapReset@?$TArray@UTTriggerInfo@@@@UAEXXZ
-template void TArray<TTriggerInfo>::OnHeapReset();
+
 // FUNCTION: SHH 0x101abf00 ??1?$TArray@UTTriggerInfo@@@@UAE@XZ
-template TArray<TTriggerInfo>::~TArray();
+
 // FUNCTION: SHH 0x101ac020 ??0?$TArray@UTDamageInfo@TConsoleDebugDisplayDamage@@@@QAE@XZ
-template TArray<TConsoleDebugDisplayDamage::TDamageInfo>::TArray();
+
 // FUNCTION: SHH 0x101ac0a0 ?OnHeapSwitch@?$TArray@UTDamageInfo@TConsoleDebugDisplayDamage@@@@UAEXXZ
-template void TArray<TConsoleDebugDisplayDamage::TDamageInfo>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x101ac0e0 ?OnHeapReset@?$TArray@UTDamageInfo@TConsoleDebugDisplayDamage@@@@UAEXXZ
-template void TArray<TConsoleDebugDisplayDamage::TDamageInfo>::OnHeapReset();
+
 // FUNCTION: SHH 0x101ac200 ??1?$TArray@UTDamageInfo@TConsoleDebugDisplayDamage@@@@UAE@XZ
-template TArray<TConsoleDebugDisplayDamage::TDamageInfo>::~TArray();
+
 // FUNCTION: SHH 0x101a1300 ??_G?$TArray@UTColor@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x101a1340 ??_G?$TArray@PAUTBoneUpdatesPerCharacter@TConsoleDebugDisplayBoneUpdateInfo@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x101a1380 ??_G?$TArray@PAUTElement@TInteractiveConsoleDisplay@@@@UAEPAXI@Z
@@ -11584,11 +11584,11 @@ void TConsoleDebugDisplaySound::TSoundDebugActiveSoundsElement::GetList(TArray<T
 // FUNCTION: SHH 0x1019acd0 ??_GTSoundDebugConfigurationsElement@TConsoleDebugDisplaySound@@UAEPAXI@Z
 // FUNCTION: SHH 0x1019ad80 ??_GTSoundDebugActiveSoundsElement@TConsoleDebugDisplaySound@@UAEPAXI@Z
 // FUNCTION: SHH 0x1019bbd0 ??1?$TArraySorted@UTCinematicInfo@@PAUIObject@@@@QAE@XZ
-template TArraySorted<TCinematicInfo, IObject*>::~TArraySorted();
+
 // FUNCTION: SHH 0x1019fcf0 ??$rtti_cast@UIDirector@@@@YAPAUIDirector@@PAUTRTTI@@@Z
-template IDirector* rtti_cast<IDirector>(TRTTI*);
+
 // FUNCTION: SHH 0x101a0be0 ??$rtti_cast@UTCamComAnimatedCamera@@@@YAPAUTCamComAnimatedCamera@@PAUTRTTI@@@Z
-template TCamComAnimatedCamera* rtti_cast<TCamComAnimatedCamera>(TRTTI*);
+
 // FUNCTION: SHH 0x101a6c50 ??0TTriggerInfo@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x101a6d60 ??1TTriggerInfo@@QAE@XZ
 // FUNCTION: SHH 0x101a9c80 ??_GTTriggerInfo@@QAEPAXI@Z
@@ -11596,51 +11596,51 @@ template TCamComAnimatedCamera* rtti_cast<TCamComAnimatedCamera>(TRTTI*);
 // FUNCTION: SHH 0x10197dd0 ??1TSleepStats@@QAE@XZ
 // FUNCTION: SHH 0x10197df0 ??1TType@TSleepStats@@QAE@XZ
 // FUNCTION: SHH 0x1019b8c0 ??0?$TArray@UTType@TSleepStats@@@@QAE@XZ
-template TArray<TSleepStats::TType>::TArray();
+
 // FUNCTION: SHH 0x1019b940 ??1?$TArray@UTType@TSleepStats@@@@UAE@XZ
-template TArray<TSleepStats::TType>::~TArray();
+
 // FUNCTION: SHH 0x1019ba40 ?OnHeapSwitch@?$TArray@UTType@TSleepStats@@@@UAEXXZ
-template void TArray<TSleepStats::TType>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x1019ba80 ?OnHeapReset@?$TArray@UTType@TSleepStats@@@@UAEXXZ
-template void TArray<TSleepStats::TType>::OnHeapReset();
+
 // FUNCTION: SHH 0x1019bd00 ??0?$TArray@UTColorString@@@@QAE@XZ
-template TArray<TColorString>::TArray();
+
 // FUNCTION: SHH 0x1019bd80 ??1?$TArray@UTColorString@@@@UAE@XZ
-template TArray<TColorString>::~TArray();
+
 // FUNCTION: SHH 0x1019be80 ?OnHeapSwitch@?$TArray@UTColorString@@@@UAEXXZ
-template void TArray<TColorString>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x1019bec0 ?OnHeapReset@?$TArray@UTColorString@@@@UAEXXZ
-template void TArray<TColorString>::OnHeapReset();
+
 // FUNCTION: SHH 0x101a11c0 ??_E?$TArray@UTType@TSleepStats@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x101a1200 ??_G?$TArray@UTColorString@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x101a25f0 ?At@?$TArray@UTType@TSleepStats@@@@QAEAAUTType@TSleepStats@@H@Z
-template TSleepStats::TType& TArray<TSleepStats::TType>::At(int);
+
 // FUNCTION: SHH 0x101a26e0 ??$Destroy@PAUTType@TSleepStats@@@opt@@YAXPAUTType@TSleepStats@@0@Z
-template void opt::Destroy<TSleepStats::TType*>(TSleepStats::TType*, TSleepStats::TType*);
+
 // FUNCTION: SHH 0x101a2920 ?At@?$TArray@UTColorString@@@@QAEAAUTColorString@@H@Z
-template TColorString& TArray<TColorString>::At(int);
+
 // FUNCTION: SHH 0x101a2740 ?At@?$TArray@UTCineEventInfo@@@@QBEABUTCineEventInfo@@H@Z
-template const TCineEventInfo& TArray<TCineEventInfo>::At(int) const;
+
 
 
 #include "GameCharState.h"
 
 // FUNCTION: SHH 0x101a1ce0 ?At@?$TArray@UTAnimRef@TStyle@scripting@@@@QAEAAUTAnimRef@TStyle@scripting@@H@Z // Verify the record access against the retail template instance.
-template scripting::TStyle::TAnimRef& TArray<scripting::TStyle::TAnimRef>::At(int);
+
 // FUNCTION: SHH 0x101a2140 ?At@?$TArray@UTAITrans@@@@QBEABUTAITrans@@H@Z // Verify the record access against the retail template instance.
-template TAITrans const& TArray<TAITrans>::At(int)const ;
+
 // FUNCTION: SHH 0x101a73d0 ??$UninitializedCopy@PAUTRectangle@@PAU1@@opt@@YAXPAUTRectangle@@00@Z
-template void opt::UninitializedCopy<TRectangle*, TRectangle*>(TRectangle*, TRectangle*, TRectangle*);
+
 // FUNCTION: SHH 0x101aa300 ??$Move@PAUTRectangle@@PAU1@@opt@@YAXPAUTRectangle@@00@Z
-template void opt::Move<TRectangle*, TRectangle*>(TRectangle*, TRectangle*, TRectangle*);
+
 // FUNCTION: SHH 0x101aa740 ??$UninitializedCopy@PAUTNetworkInfo@@PAU1@@opt@@YAXPAUTNetworkInfo@@00@Z
-template void opt::UninitializedCopy<TNetworkInfo*, TNetworkInfo*>(TNetworkInfo*, TNetworkInfo*, TNetworkInfo*);
+
 // FUNCTION: SHH 0x101aa9b0 ??$UninitializedCopy@PAUTTriggerInfo@@PAU1@@opt@@YAXPAUTTriggerInfo@@00@Z
-template void opt::UninitializedCopy<TTriggerInfo*, TTriggerInfo*>(TTriggerInfo*, TTriggerInfo*, TTriggerInfo*);
+
 // FUNCTION: SHH 0x101ab8a0 ??$Move@PAUTTriggerInfo@@PAU1@@opt@@YAXPAUTTriggerInfo@@00@Z
-template void opt::Move<TTriggerInfo*, TTriggerInfo*>(TTriggerInfo*, TTriggerInfo*, TTriggerInfo*);
+
 // FUNCTION: SHH 0x101ab970 ??$MoveOpt@PAUTNetworkInfo@@PAU1@@detail@opt@@YAXPAUTNetworkInfo@@00U?$IsPODTag@$0A@@01@@Z
-template void opt::detail::MoveOpt<TNetworkInfo*, TNetworkInfo*>(TNetworkInfo*, TNetworkInfo*, TNetworkInfo*, opt::detail::IsPODTag<false>);
+
 
 #include "../GScriptCore/Scripting.h"
 #include "AIBrain.h"
@@ -11648,19 +11648,19 @@ template void opt::detail::MoveOpt<TNetworkInfo*, TNetworkInfo*>(TNetworkInfo*, 
 #include "AIPathFinder.h"
 #include "Slayer/standard/StdBitField.h"
 // FUNCTION: SHH 0x1019ae30 ?IsSet@?$TBitField@$0BD@@@QBE_NI@Z
-template bool TBitField<19>::IsSet(unsigned int) const;
+
 // FUNCTION: SHH 0x1019aeb0 ?Set@?$TBitField@$0EB@@@QAEXI@Z
-template void TBitField<65>::Set(unsigned int);
+
 // FUNCTION: SHH 0x1019af30 ?Unset@?$TBitField@$0EB@@@QAEXI@Z
-template void TBitField<65>::Unset(unsigned int);
+
 // FUNCTION: SHH 0x101a0c50 ??$GetResource@UTRndTexture@@@TResourceManager@@QAEXAAU?$TResource@UTRndTexture@@@@ABUTFileName@@I@Z
-template void TResourceManager::GetResource<TRndTexture>(TResource<TRndTexture>&, const TFileName&, unsigned int);
+
 // FUNCTION: SHH 0x101a2320 ?At@?$TArray@UTDebugLine@TAIBrain@@@@QAEAAUTDebugLine@TAIBrain@@H@Z
-template TAIBrain::TDebugLine& TArray<TAIBrain::TDebugLine>::At(int);
+
 // FUNCTION: SHH 0x101a2aa0 ?At@?$TArray@UTAnimSlot@@@@QAEAAUTAnimSlot@@H@Z
-template TAnimSlot& TArray<TAnimSlot>::At(int);
+
 // FUNCTION: SHH 0x101a2ed0 ?At@?$TArray@UTAIPathNode@@@@QBEABUTAIPathNode@@H@Z
-template TAIPathNode const& TArray<TAIPathNode>::At(int) const;
+
 // FUNCTION: SHH 0x10197ac0 ?GetName@TUIElement@_UI@@QBE?AUTIDString@@XZ
 // FUNCTION: SHH 0x10197b10 ?GetCurrentInputFocus@TUIScreen@_UI@@QBE?AUTIDString@@XZ
 // FUNCTION: SHH 0x1019bc00 ?Get@?$TArraySorted@UTCinematicInfo@@PAUIObject@@@@QBE?AUTCinematicInfo@@HAAPAUIObject@@@Z

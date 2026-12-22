@@ -199,8 +199,8 @@ void IStripFX::MoveToNewPositions(const TVector& startPos, const TVector& endPos
 // FUNCTION: SHH 0x1073c340 ?CreateDefaultInstance@?$TScriptDefTemplate@UIStripFX@@@@MAEPAUIInstance@@XZ
 
 // FUNCTION: SHH 0x1073bd20 ??C?$TResource@UTFXStripTemplate@@@@QAEPAUTFXStripTemplate@@XZ
-template TFXStripTemplate* TResource<TFXStripTemplate>::operator->();
+
 
 // FUNCTION: SHH 0x1073be80 ?Free@?$TResource@UTFXStripTemplate@@@@QAE_N_N@Z
-template bool TResource<TFXStripTemplate>::Free(bool);
+
 // FUNCTION: SHH 0x1073c120 ??$rtti_cast@UTFXStripTracer@@@@YAPAUTFXStripTracer@@PAUTRTTI@@@Z

@@ -2179,30 +2179,30 @@ void TProperty_EngineResource::RemapResource(TString& strData) // FUNCTION: SHH 
 // FUNCTION: SHH 0x100f66d0 ?Erase@?$TArray@PAUTProperty_Group@@@@QAEXPAPAUTProperty_Group@@0@Z
 // FUNCTION: SHH 0x100f67b0 ?Erase@?$TArray@UTControllerHandler@@@@QAEXPAUTControllerHandler@@0@Z
 // FUNCTION: SHH 0x100f68b0 ??$Move@PAUTControllerHandler@@PAU1@@opt@@YAXPAUTControllerHandler@@00@Z
-template TArray<char const *>& TArray<char const *>::operator=(const TArray<char const *>& srcArray);
-template int TArray<char const *>::Idx(const char* const& value) const;
-template int TArray<TIDString>::Idx(const TIDString& value) const;
-template int TArray<TProperty_Group *>::Add(TProperty_Group* const& value);
-template int TArray<TControllerHandler>::Add(const TControllerHandler& value);
-template void TArray<TControllerInterface<int,void> >::Clear();
-template void TArray<TControllerInterface<int,void> >::SetLength(int nElement, const TControllerInterface<int,void>& value);
-template void TArray<char const *>::Reset();
-template void TArray<char const *>::Add(const TArray<char const *>& other);
-template const int& TArray<int>::At(int _idx) const;
-template TProperty_FlagBit* const& TArray<TProperty_FlagBit *>::At(int _idx) const;
-template TProperty_Group* const& TArray<TProperty_Group *>::At(int _idx) const;
-template void TArray<TProperty_Group *>::Expand(int newCount);
-template void TArray<TProperty_Group *>::MoveToNewBuffer();
-template TControllerHandler& TArray<TControllerHandler>::At(int _idx);
-template const TControllerHandler& TArray<TControllerHandler>::At(int _idx) const;
-template void TArray<TControllerHandler>::Expand(int newCount);
-template void TArray<TControllerHandler>::MoveToNewBuffer();
-template void TArray<char const *>::Add<char const * const *>(const char* const* first, const char* const* last);
-template void TArray<TProperty_Group *>::SetAllocLength(int nElement);
-template TProperty_Group** TArray<TProperty_Group *>::Allocate(int numElements);
-template void TArray<TControllerHandler>::SetAllocLength(int nElement);
-template TControllerHandler* TArray<TControllerHandler>::Allocate(int numElements);
-template void opt::UninitializedCopy<TControllerHandler *,TControllerHandler *>(TControllerHandler* first, TControllerHandler* last, TControllerHandler* where);
-template void TArray<TProperty_Group *>::Erase(TProperty_Group** first, TProperty_Group** last);
-template void TArray<TControllerHandler>::Erase(TControllerHandler* first, TControllerHandler* last);
-template void opt::Move<TControllerHandler *,TControllerHandler *>(TControllerHandler* first, TControllerHandler* last, TControllerHandler* where);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

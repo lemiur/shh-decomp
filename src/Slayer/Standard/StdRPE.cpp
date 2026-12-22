@@ -319,25 +319,25 @@ int TResourcePack::TRPEGroup::IdxOf(const char* pName) // FUNCTION: SHH 0x10c9fd
 // FUNCTION: SHH 0x10ca02c0 ??1TRPEGroup@TResourcePack@@QAE@XZ
 // FUNCTION: SHH 0x10ca09e0 ??_GTRPEGroup@TResourcePack@@QAEPAXI@Z
 
-template struct TArray<TResourcePack::TRPEGroup*>;
+
 typedef TResourcePack::TRPEGroup::TRPEGroupEntry TRPEGroupEntry;
 typedef TResourcePack::TIndexEntry TIndexEntry;
 
-template TArray<TRPEGroupEntry>::TArray();
-template int TArray<TRPEGroupEntry>::Length() const;
-template TRPEGroupEntry* TArray<TRPEGroupEntry>::Begin();
-template TRPEGroupEntry* TArray<TRPEGroupEntry>::End();
-template TRPEGroupEntry& TArray<TRPEGroupEntry>::operator[](int);
 
-template int TArray<TIndexEntry>::Length() const;
-template TIndexEntry* TArray<TIndexEntry>::Data();
-template TIndexEntry* TArray<TIndexEntry>::Begin();
-template TIndexEntry* TArray<TIndexEntry>::End();
-template void TArray<TIndexEntry>::Erase(TIndexEntry*, TIndexEntry*);
-template void TArray<TIndexEntry>::SetLength(int, const TIndexEntry&);
 
-template void opt::Destroy(TRPEGroupEntry*, TRPEGroupEntry*);
-template void opt::Destroy(TIndexEntry*, TIndexEntry*);
+
+
+
+
+
+
+
+
+
+
+
+
+
 // FUNCTION: SHH 0x10c9f030 ??0?$TArray@UTRPEGroupEntry@TRPEGroup@TResourcePack@@@@QAE@XZ
 // FUNCTION: SHH 0x10c9f060 ?OnHeapSwitch@?$TArray@UTRPEGroupEntry@TRPEGroup@TResourcePack@@@@UAEXXZ
 // FUNCTION: SHH 0x10c9f080 ?Length@?$TArray@UTRPEGroupEntry@TRPEGroup@TResourcePack@@@@QBEHXZ

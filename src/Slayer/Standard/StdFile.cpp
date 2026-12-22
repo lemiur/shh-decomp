@@ -1258,70 +1258,70 @@ inline void TArchiveWriteFile::BeginEIFFMode() // FUNCTION: SHH 0x100ab180
 // FUNCTION: SHH 0x100ac7f0 ??_GTArchiveReadFile@@UAEPAXI@Z
 // FUNCTION: SHH 0x100acca0 ??_GTArchiveWriteFile@@UAEPAXI@Z
 
-template int TArray<unsigned int>::Length() const;
-template void TArray<TEIFFChunkHeader>::OnHeapSwitch();
-template int TArray<TEIFFChunkHeader>::Length() const;
-template void TArray<unsigned __int64>::OnHeapSwitch();
-template int TArray<unsigned __int64>::Length() const;
-template void TArray<TArchiveWriteFile::TChunkStackEntry>::OnHeapSwitch();
-template int TArray<TArchiveWriteFile::TChunkStackEntry>::Length() const;
-template bool type_utils<unsigned int>::IsPtrType();
-template bool type_utils<unsigned int>::IsInGlobalHeap(unsigned int const&);
-template bool type_utils<TEIFFChunkHeader>::IsPtrType();
-template bool type_utils<TEIFFChunkHeader>::IsInGlobalHeap(TEIFFChunkHeader const&);
-template bool type_utils<unsigned __int64>::IsPtrType();
-template bool type_utils<unsigned __int64>::IsInGlobalHeap(unsigned __int64 const&);
-template bool type_utils<TArchiveWriteFile::TChunkStackEntry>::IsPtrType();
-template bool type_utils<TArchiveWriteFile::TChunkStackEntry>::IsInGlobalHeap(TArchiveWriteFile::TChunkStackEntry const&);
-template unsigned int* TArray<unsigned int>::Begin();
-template unsigned int* TArray<unsigned int>::End();
-template TEIFFChunkHeader* TArray<TEIFFChunkHeader>::Begin();
-template TEIFFChunkHeader* TArray<TEIFFChunkHeader>::End();
-template TEIFFChunkHeader& TArray<TEIFFChunkHeader>::At(int);
-template unsigned __int64* TArray<unsigned __int64>::Begin();
-template unsigned __int64* TArray<unsigned __int64>::End();
-template unsigned __int64& TArray<unsigned __int64>::At(int);
-template void opt::detail::DestroyOpt(unsigned int*, unsigned int*, opt::detail::IsPODTag<true>);
-template TEIFFChunkHeader* TArray<TEIFFChunkHeader>::Allocate(int);
-template void opt::detail::DestroyOpt(TEIFFChunkHeader*, TEIFFChunkHeader*, opt::detail::IsPODTag<false>);
-template unsigned __int64* TArray<unsigned __int64>::Allocate(int);
-template void opt::detail::DestroyOpt(unsigned __int64*, unsigned __int64*, opt::detail::IsPODTag<false>);
-template void opt::detail::UninitializedCopyOpt(unsigned int*, unsigned int*, unsigned int*, opt::detail::IsPODTag<true>);
-template TEIFFChunkHeader* placement_new<TEIFFChunkHeader, TEIFFChunkHeader>(void*, TEIFFChunkHeader const&);
-template unsigned __int64* placement_new<unsigned __int64, unsigned __int64>(void*, unsigned __int64 const&);
-template void opt::Destroy(unsigned int*, unsigned int*);
-template void opt::Destroy(TEIFFChunkHeader*, TEIFFChunkHeader*);
-template void opt::Destroy(unsigned __int64*, unsigned __int64*);
-template void opt::UninitializedCopy(unsigned int*, unsigned int*, unsigned int*);
-template void opt::Move(unsigned int*, unsigned int*, unsigned int*);
-template void opt::detail::UninitializedCopyOpt(TEIFFChunkHeader*, TEIFFChunkHeader*, TEIFFChunkHeader*, opt::detail::IsPODTag<false>);
-template void opt::detail::UninitializedCopyOpt(unsigned __int64*, unsigned __int64*, unsigned __int64*, opt::detail::IsPODTag<false>);
-template void opt::detail::MoveOpt(TEIFFChunkHeader*, TEIFFChunkHeader*, TEIFFChunkHeader*, opt::detail::IsPODTag<false>);
-template void opt::detail::MoveOpt(unsigned __int64*, unsigned __int64*, unsigned __int64*, opt::detail::IsPODTag<false>);
-template void TArray<TEIFFChunkHeader>::OnHeapReset();
-template void TArray<unsigned __int64>::OnHeapReset();
-template void TArray<TArchiveWriteFile::TChunkStackEntry>::OnHeapReset();
-template void TArray<TEIFFChunkHeader>::Erase(TEIFFChunkHeader*, TEIFFChunkHeader*);
-template void TArray<unsigned __int64>::Erase(unsigned __int64*, unsigned __int64*);
-template void TArray<TArchiveWriteFile::TChunkStackEntry>::Erase(TArchiveWriteFile::TChunkStackEntry*, TArchiveWriteFile::TChunkStackEntry*);
-template void opt::UninitializedCopy(TEIFFChunkHeader*, TEIFFChunkHeader*, TEIFFChunkHeader*);
-template void opt::UninitializedCopy(unsigned __int64*, unsigned __int64*, unsigned __int64*);
-template void opt::Move(TEIFFChunkHeader*, TEIFFChunkHeader*, TEIFFChunkHeader*);
-template void opt::Move(unsigned __int64*, unsigned __int64*, unsigned __int64*);
-template unsigned int TArray<unsigned int>::Pop();
-template bool TArray<TEIFFChunkHeader>::Remove(int);
-template bool TArray<unsigned __int64>::Remove(int);
-template void TArray<TEIFFChunkHeader>::MoveToNewBuffer();
-template void TArray<unsigned __int64>::MoveToNewBuffer();
-template void TArray<TArchiveWriteFile::TChunkStackEntry>::MoveToNewBuffer();
-template void TArray<TEIFFChunkHeader>::SetAllocLength(int);
-template void TArray<unsigned __int64>::SetAllocLength(int);
-template void TArray<TArchiveWriteFile::TChunkStackEntry>::SetAllocLength(int);
-template void TArray<unsigned int>::Push(unsigned int const&);
-template void TArray<TEIFFChunkHeader>::Expand(int);
-template void TArray<unsigned __int64>::Expand(int);
-template void TArray<TArchiveWriteFile::TChunkStackEntry>::Expand(int);
-template int TArray<TEIFFChunkHeader>::Add(TEIFFChunkHeader const&);
-template int TArray<unsigned __int64>::Add(unsigned __int64 const&);
-template int TArray<TArchiveWriteFile::TChunkStackEntry>::Add(TArchiveWriteFile::TChunkStackEntry const&);
-template unsigned int& TArray<unsigned int>::operator[](int);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

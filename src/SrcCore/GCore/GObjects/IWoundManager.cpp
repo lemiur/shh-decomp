@@ -4591,759 +4591,759 @@ bool IWoundManager::TWounds::AddWoundCharacterWounds(ICharacter* pICharacter, TA
 
 
 // FUNCTION: SHH 0x102e2a00 ??0?$TArray@_N@@QAE@XZ
-template TArray<bool>::TArray();
+
 // FUNCTION: SHH 0x102e2c30 ??0?$TArray@PAUTChunk@ChunkSystem@@@@QAE@XZ
-template TArray<ChunkSystem::TChunk*>::TArray();
+
 // FUNCTION: SHH 0x102e2cb0 ??1?$TArray@PAUTChunk@ChunkSystem@@@@UAE@XZ
-template TArray<ChunkSystem::TChunk*>::~TArray();
+
 // FUNCTION: SHH 0x102e2da0 ?OnHeapSwitch@?$TArray@PAUTChunk@ChunkSystem@@@@UAEXXZ
-template void TArray<ChunkSystem::TChunk*>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x102e2de0 ?OnHeapReset@?$TArray@PAUTChunk@ChunkSystem@@@@UAEXXZ
-template void TArray<ChunkSystem::TChunk*>::OnHeapReset();
+
 // FUNCTION: SHH 0x102e2ea0 ?Add@?$TArray@PAUTChunk@ChunkSystem@@@@QAEHABQAUTChunk@ChunkSystem@@@Z
-template int TArray<ChunkSystem::TChunk*>::Add(ChunkSystem::TChunk* const&);
+
 // FUNCTION: SHH 0x102e3000 ?Contains@?$TArray@PAUTChunk@ChunkSystem@@@@QBE_NABQAUTChunk@ChunkSystem@@@Z
-template bool TArray<ChunkSystem::TChunk*>::Contains(ChunkSystem::TChunk* const&)const ;
+
 // FUNCTION: SHH 0x102e9ca0 ??0?$TArray@UTFileName@@@@QAE@XZ
-template TArray<TFileName>::TArray();
+
 // FUNCTION: SHH 0x102edc30 ?At@?$TArray@PAUTChunk@ChunkSystem@@@@QAEAAPAUTChunk@ChunkSystem@@H@Z
-template ChunkSystem::TChunk*& TArray<ChunkSystem::TChunk*>::At(int);
+
 // FUNCTION: SHH 0x102edd20 ?Expand@?$TArray@PAUTChunk@ChunkSystem@@@@AAEXH@Z
-template void TArray<ChunkSystem::TChunk*>::Expand(int);
+
 // FUNCTION: SHH 0x102eddc0 ?MoveToNewBuffer@?$TArray@PAUTChunk@ChunkSystem@@@@AAEXXZ
-template void TArray<ChunkSystem::TChunk*>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x102ede70 ?At@?$TArray@U?$TResource@UTRndMaterial@@@@@@QAEAAU?$TResource@UTRndMaterial@@@@H@Z
-template TResource<TRndMaterial>& TArray<TResource<TRndMaterial> >::At(int);
+
 // FUNCTION: SHH 0x102f7780 ?SetAllocLength@?$TArray@PAUTChunk@ChunkSystem@@@@QAEXH@Z
-template void TArray<ChunkSystem::TChunk*>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x102f7930 ?Allocate@?$TArray@PAUTChunk@ChunkSystem@@@@CAPAPAUTChunk@ChunkSystem@@H@Z
-template ChunkSystem::TChunk** TArray<ChunkSystem::TChunk*>::Allocate(int);
+
 // FUNCTION: SHH 0x102f7980 ??0?$TArray@UTIDString@@@@QAE@ABU0@@Z
-template TArray<TIDString>::TArray(TArray<TIDString> const&);
+
 // FUNCTION: SHH 0x102fc390 ?Erase@?$TArray@PAUTChunk@ChunkSystem@@@@QAEXPAPAUTChunk@ChunkSystem@@0@Z
-template void TArray<ChunkSystem::TChunk*>::Erase(ChunkSystem::TChunk**, ChunkSystem::TChunk**);
+
 // FUNCTION: SHH 0x102fc470 ??0?$TArray@U?$TResource@UTRndMaterial@@@@@@QAE@ABU0@@Z
-template TArray<TResource<TRndMaterial> >::TArray(TArray<TResource<TRndMaterial> > const&);
+
 // FUNCTION: SHH 0x103068d0 ?Reset@?$TArray@U?$TResource@UTRndMaterial@@@@@@QAEXXZ
-template void TArray<TResource<TRndMaterial> >::Reset();
+
 // FUNCTION: SHH 0x103069a0 ??$Add@PBU?$TResource@UTRndMaterial@@@@@?$TArray@U?$TResource@UTRndMaterial@@@@@@QAEXPBU?$TResource@UTRndMaterial@@@@0@Z
-template void TArray<TResource<TRndMaterial> >::Add<TResource<TRndMaterial> const*>(TResource<TRndMaterial> const*, TResource<TRndMaterial> const*);
+
 // FUNCTION: SHH 0x102ecbd0 ??_G?$TArray@PAUTChunk@ChunkSystem@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10303ce0 ?Add@?$TArray@U?$TResource@UTRndMaterial@@@@@@QAEXABU1@@Z
-template void TArray<TResource<TRndMaterial> >::Add(TArray<TResource<TRndMaterial> > const&);
+
 // FUNCTION: SHH 0x10303c00 ??4?$TArray@U?$TResource@UTRndMaterial@@@@@@QAEAAU0@ABU0@@Z
-template TArray<TResource<TRndMaterial> >& TArray<TResource<TRndMaterial> >::operator=(TArray<TResource<TRndMaterial> > const&);
+
 
 
 
 // FUNCTION: SHH 0x102e9020 ??$XML_Attr@I@TXMLPropertyFormatter@@QAE_NPBDAAI@Z
-template bool TXMLPropertyFormatter::XML_Attr<unsigned int>(const char*, unsigned int&);
+
 // FUNCTION: SHH 0x102f0d00 ??$XML_Attr@I@TXMLPropertyTextStreamReader@@QAE_NAAUTXMLPropertyFormatter@@PBDAAI@Z
 
 // FUNCTION: SHH 0x102e5e30 ??0?$TArray@PAUTInstance@IWoundManager@@@@QAE@XZ
-template TArray<IWoundManager::TInstance*>::TArray();
+
 // FUNCTION: SHH 0x102e5eb0 ??1?$TArray@PAUTInstance@IWoundManager@@@@UAE@XZ
-template TArray<IWoundManager::TInstance*>::~TArray();
+
 // FUNCTION: SHH 0x102e5fa0 ?OnHeapSwitch@?$TArray@PAUTInstance@IWoundManager@@@@UAEXXZ
-template void TArray<IWoundManager::TInstance*>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x102e5fe0 ?OnHeapReset@?$TArray@PAUTInstance@IWoundManager@@@@UAEXXZ
-template void TArray<IWoundManager::TInstance*>::OnHeapReset();
+
 // FUNCTION: SHH 0x102e60a0 ?Add@?$TArray@PAUTInstance@IWoundManager@@@@QAEHABQAUTInstance@IWoundManager@@@Z
-template int TArray<IWoundManager::TInstance*>::Add(IWoundManager::TInstance* const&);
+
 // FUNCTION: SHH 0x102e6200 ?Remove@?$TArray@PAUTInstance@IWoundManager@@@@QAE_NH@Z
-template bool TArray<IWoundManager::TInstance*>::Remove(int);
+
 // FUNCTION: SHH 0x102ec1b0 ??$rtti_cast@UTFXInstance@IWoundManager@@@@YAPAUTFXInstance@IWoundManager@@PAUTRTTI@@@Z
-template IWoundManager::TFXInstance* rtti_cast<IWoundManager::TFXInstance>(TRTTI*);
+
 // FUNCTION: SHH 0x102ec450 ??1?$TArray@PAUTPart@IWoundManager@@@@UAE@XZ
-template TArray<IWoundManager::TPart*>::~TArray();
+
 // FUNCTION: SHH 0x102ec540 ?OnHeapSwitch@?$TArray@PAUTPart@IWoundManager@@@@UAEXXZ
-template void TArray<IWoundManager::TPart*>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x102ec580 ?OnHeapReset@?$TArray@PAUTPart@IWoundManager@@@@UAEXXZ
-template void TArray<IWoundManager::TPart*>::OnHeapReset();
+
 // FUNCTION: SHH 0x102ec640 ?Add@?$TArray@PAUTPart@IWoundManager@@@@QAEHABQAUTPart@IWoundManager@@@Z
-template int TArray<IWoundManager::TPart*>::Add(IWoundManager::TPart* const&);
+
 // FUNCTION: SHH 0x102eefa0 ?At@?$TArray@PAUTInstance@IWoundManager@@@@QAEAAPAUTInstance@IWoundManager@@H@Z
-template IWoundManager::TInstance*& TArray<IWoundManager::TInstance*>::At(int);
+
 // FUNCTION: SHH 0x102ef090 ?Erase@?$TArray@PAUTInstance@IWoundManager@@@@QAEXPAPAUTInstance@IWoundManager@@0@Z
-template void TArray<IWoundManager::TInstance*>::Erase(IWoundManager::TInstance**, IWoundManager::TInstance**);
+
 // FUNCTION: SHH 0x102ef170 ?Expand@?$TArray@PAUTInstance@IWoundManager@@@@AAEXH@Z
-template void TArray<IWoundManager::TInstance*>::Expand(int);
+
 // FUNCTION: SHH 0x102ef210 ?MoveToNewBuffer@?$TArray@PAUTInstance@IWoundManager@@@@AAEXXZ
-template void TArray<IWoundManager::TInstance*>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x102f6e20 ?At@?$TArray@PAUTPart@IWoundManager@@@@QAEAAPAUTPart@IWoundManager@@H@Z
-template IWoundManager::TPart*& TArray<IWoundManager::TPart*>::At(int);
+
 // FUNCTION: SHH 0x102f6f10 ?Expand@?$TArray@PAUTPart@IWoundManager@@@@AAEXH@Z
-template void TArray<IWoundManager::TPart*>::Expand(int);
+
 // FUNCTION: SHH 0x102f6fb0 ?MoveToNewBuffer@?$TArray@PAUTPart@IWoundManager@@@@AAEXXZ
-template void TArray<IWoundManager::TPart*>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x102f9640 ?SetAllocLength@?$TArray@PAUTInstance@IWoundManager@@@@QAEXH@Z
-template void TArray<IWoundManager::TInstance*>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x102f97f0 ?Allocate@?$TArray@PAUTInstance@IWoundManager@@@@CAPAPAUTInstance@IWoundManager@@H@Z
-template IWoundManager::TInstance** TArray<IWoundManager::TInstance*>::Allocate(int);
+
 // FUNCTION: SHH 0x102fa640 ?SetAllocLength@?$TArray@PAUTPart@IWoundManager@@@@QAEXH@Z
-template void TArray<IWoundManager::TPart*>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x102fa7f0 ?Allocate@?$TArray@PAUTPart@IWoundManager@@@@CAPAPAUTPart@IWoundManager@@H@Z
-template IWoundManager::TPart** TArray<IWoundManager::TPart*>::Allocate(int);
+
 // FUNCTION: SHH 0x10302780 ?Erase@?$TArray@PAUTPart@IWoundManager@@@@QAEXPAPAUTPart@IWoundManager@@0@Z
-template void TArray<IWoundManager::TPart*>::Erase(IWoundManager::TPart**, IWoundManager::TPart**);
+
 
 // FUNCTION: SHH 0x102ed290 ??_G?$TArray@PAUTInstance@IWoundManager@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x102ed3d0 ??_G?$TArray@PAUTPart@IWoundManager@@@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x102e3060 ??0?$TArray@UTDamage@TWoundXML@IWoundManager@@@@QAE@XZ
-template TArray<IWoundManager::TWoundXML::TDamage>::TArray();
+
 // FUNCTION: SHH 0x102e30e0 ?OnHeapSwitch@?$TArray@UTDamage@TWoundXML@IWoundManager@@@@UAEXXZ
-template void TArray<IWoundManager::TWoundXML::TDamage>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x102e3120 ?OnHeapReset@?$TArray@UTDamage@TWoundXML@IWoundManager@@@@UAEXXZ
-template void TArray<IWoundManager::TWoundXML::TDamage>::OnHeapReset();
+
 // FUNCTION: SHH 0x102e31f0 ??0?$TArray@UTMeshPart@TWoundXML@IWoundManager@@@@QAE@XZ
-template TArray<IWoundManager::TWoundXML::TMeshPart>::TArray();
+
 // FUNCTION: SHH 0x102e3270 ?OnHeapSwitch@?$TArray@UTMeshPart@TWoundXML@IWoundManager@@@@UAEXXZ
-template void TArray<IWoundManager::TWoundXML::TMeshPart>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x102e32b0 ?OnHeapReset@?$TArray@UTMeshPart@TWoundXML@IWoundManager@@@@UAEXXZ
-template void TArray<IWoundManager::TWoundXML::TMeshPart>::OnHeapReset();
+
 // FUNCTION: SHH 0x102e3380 ??0?$TArray@UTRenderTarget@TCharacter@TWoundXML@IWoundManager@@@@QAE@XZ
-template TArray<IWoundManager::TWoundXML::TCharacter::TRenderTarget>::TArray();
+
 // FUNCTION: SHH 0x102e3400 ??1?$TArray@UTRenderTarget@TCharacter@TWoundXML@IWoundManager@@@@UAE@XZ
-template TArray<IWoundManager::TWoundXML::TCharacter::TRenderTarget>::~TArray();
+
 // FUNCTION: SHH 0x102e3500 ?OnHeapSwitch@?$TArray@UTRenderTarget@TCharacter@TWoundXML@IWoundManager@@@@UAEXXZ
-template void TArray<IWoundManager::TWoundXML::TCharacter::TRenderTarget>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x102e3540 ?OnHeapReset@?$TArray@UTRenderTarget@TCharacter@TWoundXML@IWoundManager@@@@UAEXXZ
-template void TArray<IWoundManager::TWoundXML::TCharacter::TRenderTarget>::OnHeapReset();
+
 // FUNCTION: SHH 0x102e3610 ??0?$TArray@UTDamagablePart@TWoundXML@IWoundManager@@@@QAE@XZ
-template TArray<IWoundManager::TWoundXML::TDamagablePart>::TArray();
+
 // FUNCTION: SHH 0x102e3690 ?OnHeapSwitch@?$TArray@UTDamagablePart@TWoundXML@IWoundManager@@@@UAEXXZ
-template void TArray<IWoundManager::TWoundXML::TDamagablePart>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x102e36d0 ?OnHeapReset@?$TArray@UTDamagablePart@TWoundXML@IWoundManager@@@@UAEXXZ
-template void TArray<IWoundManager::TWoundXML::TDamagablePart>::OnHeapReset();
+
 // FUNCTION: SHH 0x102e37a0 ??0?$TArray@UTWorldDecal@TWoundXML@IWoundManager@@@@QAE@XZ
-template TArray<IWoundManager::TWoundXML::TWorldDecal>::TArray();
+
 // FUNCTION: SHH 0x102e3820 ??1?$TArray@UTWorldDecal@TWoundXML@IWoundManager@@@@UAE@XZ
-template TArray<IWoundManager::TWoundXML::TWorldDecal>::~TArray();
+
 // FUNCTION: SHH 0x102e3950 ?Reset@?$TArray@UTWorldDecal@TWoundXML@IWoundManager@@@@QAEXXZ
-template void TArray<IWoundManager::TWoundXML::TWorldDecal>::Reset();
+
 // FUNCTION: SHH 0x102e3a40 ?OnHeapSwitch@?$TArray@UTWorldDecal@TWoundXML@IWoundManager@@@@UAEXXZ
-template void TArray<IWoundManager::TWoundXML::TWorldDecal>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x102e3a80 ?OnHeapReset@?$TArray@UTWorldDecal@TWoundXML@IWoundManager@@@@UAEXXZ
-template void TArray<IWoundManager::TWoundXML::TWorldDecal>::OnHeapReset();
+
 // FUNCTION: SHH 0x102e3b80 ??0?$TArray@UTSound@TWoundXML@IWoundManager@@@@QAE@XZ
-template TArray<IWoundManager::TWoundXML::TSound>::TArray();
+
 // FUNCTION: SHH 0x102e3c00 ??1?$TArray@UTSound@TWoundXML@IWoundManager@@@@UAE@XZ
-template TArray<IWoundManager::TWoundXML::TSound>::~TArray();
+
 // FUNCTION: SHH 0x102e3d30 ?Reset@?$TArray@UTSound@TWoundXML@IWoundManager@@@@QAEXXZ
-template void TArray<IWoundManager::TWoundXML::TSound>::Reset();
+
 // FUNCTION: SHH 0x102e3e20 ?OnHeapSwitch@?$TArray@UTSound@TWoundXML@IWoundManager@@@@UAEXXZ
-template void TArray<IWoundManager::TWoundXML::TSound>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x102e3e60 ?OnHeapReset@?$TArray@UTSound@TWoundXML@IWoundManager@@@@UAEXXZ
-template void TArray<IWoundManager::TWoundXML::TSound>::OnHeapReset();
+
 // FUNCTION: SHH 0x102e3f60 ??0?$TArray@UTFX@TWoundXML@IWoundManager@@@@QAE@XZ
-template TArray<IWoundManager::TWoundXML::TFX>::TArray();
+
 // FUNCTION: SHH 0x102e3fe0 ??1?$TArray@UTFX@TWoundXML@IWoundManager@@@@UAE@XZ
-template TArray<IWoundManager::TWoundXML::TFX>::~TArray();
+
 // FUNCTION: SHH 0x102e4110 ?Reset@?$TArray@UTFX@TWoundXML@IWoundManager@@@@QAEXXZ
-template void TArray<IWoundManager::TWoundXML::TFX>::Reset();
+
 // FUNCTION: SHH 0x102e4200 ?OnHeapSwitch@?$TArray@UTFX@TWoundXML@IWoundManager@@@@UAEXXZ
-template void TArray<IWoundManager::TWoundXML::TFX>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x102e4240 ?OnHeapReset@?$TArray@UTFX@TWoundXML@IWoundManager@@@@UAEXXZ
-template void TArray<IWoundManager::TWoundXML::TFX>::OnHeapReset();
+
 // FUNCTION: SHH 0x102e4340 ??0?$TArray@UTSeverConstraint@TWoundXML@IWoundManager@@@@QAE@XZ
-template TArray<IWoundManager::TWoundXML::TSeverConstraint>::TArray();
+
 // FUNCTION: SHH 0x102e43c0 ??1?$TArray@UTSeverConstraint@TWoundXML@IWoundManager@@@@UAE@XZ
-template TArray<IWoundManager::TWoundXML::TSeverConstraint>::~TArray();
+
 // FUNCTION: SHH 0x102e44f0 ?Reset@?$TArray@UTSeverConstraint@TWoundXML@IWoundManager@@@@QAEXXZ
-template void TArray<IWoundManager::TWoundXML::TSeverConstraint>::Reset();
+
 // FUNCTION: SHH 0x102e45e0 ?OnHeapSwitch@?$TArray@UTSeverConstraint@TWoundXML@IWoundManager@@@@UAEXXZ
-template void TArray<IWoundManager::TWoundXML::TSeverConstraint>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x102e4620 ?OnHeapReset@?$TArray@UTSeverConstraint@TWoundXML@IWoundManager@@@@UAEXXZ
-template void TArray<IWoundManager::TWoundXML::TSeverConstraint>::OnHeapReset();
+
 // FUNCTION: SHH 0x102e4720 ??0?$TArray@UTChunk@TWoundXML@IWoundManager@@@@QAE@XZ
-template TArray<IWoundManager::TWoundXML::TChunk>::TArray();
+
 // FUNCTION: SHH 0x102e47a0 ??1?$TArray@UTChunk@TWoundXML@IWoundManager@@@@UAE@XZ
-template TArray<IWoundManager::TWoundXML::TChunk>::~TArray();
+
 // FUNCTION: SHH 0x102e48d0 ?Reset@?$TArray@UTChunk@TWoundXML@IWoundManager@@@@QAEXXZ
-template void TArray<IWoundManager::TWoundXML::TChunk>::Reset();
+
 // FUNCTION: SHH 0x102e49c0 ?OnHeapSwitch@?$TArray@UTChunk@TWoundXML@IWoundManager@@@@UAEXXZ
-template void TArray<IWoundManager::TWoundXML::TChunk>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x102e4a00 ?OnHeapReset@?$TArray@UTChunk@TWoundXML@IWoundManager@@@@UAEXXZ
-template void TArray<IWoundManager::TWoundXML::TChunk>::OnHeapReset();
+
 // FUNCTION: SHH 0x102e4b00 ??0?$TArray@UTBillboard@TWoundXML@IWoundManager@@@@QAE@XZ
-template TArray<IWoundManager::TWoundXML::TBillboard>::TArray();
+
 // FUNCTION: SHH 0x102e4b80 ??1?$TArray@UTBillboard@TWoundXML@IWoundManager@@@@UAE@XZ
-template TArray<IWoundManager::TWoundXML::TBillboard>::~TArray();
+
 // FUNCTION: SHH 0x102e4cb0 ?Reset@?$TArray@UTBillboard@TWoundXML@IWoundManager@@@@QAEXXZ
-template void TArray<IWoundManager::TWoundXML::TBillboard>::Reset();
+
 // FUNCTION: SHH 0x102e4da0 ?OnHeapSwitch@?$TArray@UTBillboard@TWoundXML@IWoundManager@@@@UAEXXZ
-template void TArray<IWoundManager::TWoundXML::TBillboard>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x102e4de0 ?OnHeapReset@?$TArray@UTBillboard@TWoundXML@IWoundManager@@@@UAEXXZ
-template void TArray<IWoundManager::TWoundXML::TBillboard>::OnHeapReset();
+
 // FUNCTION: SHH 0x102e4ee0 ??0?$TArray@UTCharacterDecal@TWoundXML@IWoundManager@@@@QAE@XZ
-template TArray<IWoundManager::TWoundXML::TCharacterDecal>::TArray();
+
 // FUNCTION: SHH 0x102e4f60 ??1?$TArray@UTCharacterDecal@TWoundXML@IWoundManager@@@@UAE@XZ
-template TArray<IWoundManager::TWoundXML::TCharacterDecal>::~TArray();
+
 // FUNCTION: SHH 0x102e5090 ?Reset@?$TArray@UTCharacterDecal@TWoundXML@IWoundManager@@@@QAEXXZ
-template void TArray<IWoundManager::TWoundXML::TCharacterDecal>::Reset();
+
 // FUNCTION: SHH 0x102e5180 ?OnHeapSwitch@?$TArray@UTCharacterDecal@TWoundXML@IWoundManager@@@@UAEXXZ
-template void TArray<IWoundManager::TWoundXML::TCharacterDecal>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x102e51c0 ?OnHeapReset@?$TArray@UTCharacterDecal@TWoundXML@IWoundManager@@@@UAEXXZ
-template void TArray<IWoundManager::TWoundXML::TCharacterDecal>::OnHeapReset();
+
 // FUNCTION: SHH 0x102e52c0 ??0?$TArray@UTSpawnGroup@TWoundXML@IWoundManager@@@@QAE@XZ
-template TArray<IWoundManager::TWoundXML::TSpawnGroup>::TArray();
+
 // FUNCTION: SHH 0x102e5340 ??1?$TArray@UTSpawnGroup@TWoundXML@IWoundManager@@@@UAE@XZ
-template TArray<IWoundManager::TWoundXML::TSpawnGroup>::~TArray();
+
 // FUNCTION: SHH 0x102e5470 ?Reset@?$TArray@UTSpawnGroup@TWoundXML@IWoundManager@@@@QAEXXZ
-template void TArray<IWoundManager::TWoundXML::TSpawnGroup>::Reset();
+
 // FUNCTION: SHH 0x102e5560 ?OnHeapSwitch@?$TArray@UTSpawnGroup@TWoundXML@IWoundManager@@@@UAEXXZ
-template void TArray<IWoundManager::TWoundXML::TSpawnGroup>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x102e55a0 ?OnHeapReset@?$TArray@UTSpawnGroup@TWoundXML@IWoundManager@@@@UAEXXZ
-template void TArray<IWoundManager::TWoundXML::TSpawnGroup>::OnHeapReset();
+
 // FUNCTION: SHH 0x102e56a0 ??0?$TArray@UTKillGroup@TWoundXML@IWoundManager@@@@QAE@XZ
-template TArray<IWoundManager::TWoundXML::TKillGroup>::TArray();
+
 // FUNCTION: SHH 0x102e5720 ??1?$TArray@UTKillGroup@TWoundXML@IWoundManager@@@@UAE@XZ
-template TArray<IWoundManager::TWoundXML::TKillGroup>::~TArray();
+
 // FUNCTION: SHH 0x102e5850 ?Reset@?$TArray@UTKillGroup@TWoundXML@IWoundManager@@@@QAEXXZ
-template void TArray<IWoundManager::TWoundXML::TKillGroup>::Reset();
+
 // FUNCTION: SHH 0x102e5940 ?OnHeapSwitch@?$TArray@UTKillGroup@TWoundXML@IWoundManager@@@@UAEXXZ
-template void TArray<IWoundManager::TWoundXML::TKillGroup>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x102e5980 ?OnHeapReset@?$TArray@UTKillGroup@TWoundXML@IWoundManager@@@@UAEXXZ
-template void TArray<IWoundManager::TWoundXML::TKillGroup>::OnHeapReset();
+
 // FUNCTION: SHH 0x102e5a80 ??0?$TArray@UTCharacter@TWoundXML@IWoundManager@@@@QAE@XZ
-template TArray<IWoundManager::TWoundXML::TCharacter>::TArray();
+
 // FUNCTION: SHH 0x102e5b00 ??1?$TArray@UTCharacter@TWoundXML@IWoundManager@@@@UAE@XZ
-template TArray<IWoundManager::TWoundXML::TCharacter>::~TArray();
+
 // FUNCTION: SHH 0x102e5c20 ?Reset@?$TArray@UTCharacter@TWoundXML@IWoundManager@@@@QAEXXZ
-template void TArray<IWoundManager::TWoundXML::TCharacter>::Reset();
+
 // FUNCTION: SHH 0x102e5d00 ?OnHeapSwitch@?$TArray@UTCharacter@TWoundXML@IWoundManager@@@@UAEXXZ
-template void TArray<IWoundManager::TWoundXML::TCharacter>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x102e5d40 ?OnHeapReset@?$TArray@UTCharacter@TWoundXML@IWoundManager@@@@UAEXXZ
-template void TArray<IWoundManager::TWoundXML::TCharacter>::OnHeapReset();
+
 // FUNCTION: SHH 0x102e6270 ??0?$TArray@PAUTDamage@TWoundXML@IWoundManager@@@@QAE@XZ
-template TArray<IWoundManager::TWoundXML::TDamage*>::TArray();
+
 // FUNCTION: SHH 0x102e62f0 ??1?$TArray@PAUTDamage@TWoundXML@IWoundManager@@@@UAE@XZ
-template TArray<IWoundManager::TWoundXML::TDamage*>::~TArray();
+
 // FUNCTION: SHH 0x102e63e0 ?Reset@?$TArray@PAUTDamage@TWoundXML@IWoundManager@@@@QAEXXZ
-template void TArray<IWoundManager::TWoundXML::TDamage*>::Reset();
+
 // FUNCTION: SHH 0x102e6490 ?OnHeapSwitch@?$TArray@PAUTDamage@TWoundXML@IWoundManager@@@@UAEXXZ
-template void TArray<IWoundManager::TWoundXML::TDamage*>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x102e64d0 ?OnHeapReset@?$TArray@PAUTDamage@TWoundXML@IWoundManager@@@@UAEXXZ
-template void TArray<IWoundManager::TWoundXML::TDamage*>::OnHeapReset();
+
 // FUNCTION: SHH 0x102e6590 ?Add@?$TArray@PAUTDamage@TWoundXML@IWoundManager@@@@QAEHABQAUTDamage@TWoundXML@IWoundManager@@@Z
-template int TArray<IWoundManager::TWoundXML::TDamage*>::Add(IWoundManager::TWoundXML::TDamage* const&);
+
 // FUNCTION: SHH 0x102e66f0 ??0?$TArray@UTPart@IWoundManager@@@@QAE@XZ
-template TArray<IWoundManager::TPart>::TArray();
+
 // FUNCTION: SHH 0x102e6770 ??1?$TArray@UTPart@IWoundManager@@@@UAE@XZ
-template TArray<IWoundManager::TPart>::~TArray();
+
 // FUNCTION: SHH 0x102e6870 ?Reset@?$TArray@UTPart@IWoundManager@@@@QAEXXZ
-template void TArray<IWoundManager::TPart>::Reset();
+
 // FUNCTION: SHH 0x102e6930 ?OnHeapSwitch@?$TArray@UTPart@IWoundManager@@@@UAEXXZ
-template void TArray<IWoundManager::TPart>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x102e6970 ?OnHeapReset@?$TArray@UTPart@IWoundManager@@@@UAEXXZ
-template void TArray<IWoundManager::TPart>::OnHeapReset();
+
 // FUNCTION: SHH 0x102e6a40 ??0?$TArray@PAUTCharacter@TWoundXML@IWoundManager@@@@QAE@XZ
-template TArray<IWoundManager::TWoundXML::TCharacter*>::TArray();
+
 // FUNCTION: SHH 0x102e6ac0 ??1?$TArray@PAUTCharacter@TWoundXML@IWoundManager@@@@UAE@XZ
-template TArray<IWoundManager::TWoundXML::TCharacter*>::~TArray();
+
 // FUNCTION: SHH 0x102e6bb0 ??4?$TArray@PAUTCharacter@TWoundXML@IWoundManager@@@@QAEAAU0@ABU0@@Z
-template TArray<IWoundManager::TWoundXML::TCharacter*>& TArray<IWoundManager::TWoundXML::TCharacter*>::operator=(TArray<IWoundManager::TWoundXML::TCharacter*> const&);
+
 // FUNCTION: SHH 0x102e6c90 ?Reset@?$TArray@PAUTCharacter@TWoundXML@IWoundManager@@@@QAEXXZ
-template void TArray<IWoundManager::TWoundXML::TCharacter*>::Reset();
+
 // FUNCTION: SHH 0x102e6d40 ?OnHeapSwitch@?$TArray@PAUTCharacter@TWoundXML@IWoundManager@@@@UAEXXZ
-template void TArray<IWoundManager::TWoundXML::TCharacter*>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x102e6d80 ?OnHeapReset@?$TArray@PAUTCharacter@TWoundXML@IWoundManager@@@@UAEXXZ
-template void TArray<IWoundManager::TWoundXML::TCharacter*>::OnHeapReset();
+
 // FUNCTION: SHH 0x102e6e40 ?Add@?$TArray@PAUTCharacter@TWoundXML@IWoundManager@@@@QAEHABQAUTCharacter@TWoundXML@IWoundManager@@@Z
-template int TArray<IWoundManager::TWoundXML::TCharacter*>::Add(IWoundManager::TWoundXML::TCharacter* const&);
+
 // FUNCTION: SHH 0x102e6fa0 ??0?$TArray@UTWoundRenderTarget@IWoundManager@@@@QAE@XZ
-template TArray<IWoundManager::TWoundRenderTarget>::TArray();
+
 // FUNCTION: SHH 0x102e7020 ??1?$TArray@UTWoundRenderTarget@IWoundManager@@@@UAE@XZ
-template TArray<IWoundManager::TWoundRenderTarget>::~TArray();
+
 // FUNCTION: SHH 0x102e7120 ?OnHeapSwitch@?$TArray@UTWoundRenderTarget@IWoundManager@@@@UAEXXZ
-template void TArray<IWoundManager::TWoundRenderTarget>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x102e7160 ?OnHeapReset@?$TArray@UTWoundRenderTarget@IWoundManager@@@@UAEXXZ
-template void TArray<IWoundManager::TWoundRenderTarget>::OnHeapReset();
+
 // FUNCTION: SHH 0x102e7230 ?Remove@?$TArray@UTWoundRenderTarget@IWoundManager@@@@QAE_NH@Z
-template bool TArray<IWoundManager::TWoundRenderTarget>::Remove(int);
+
 // FUNCTION: SHH 0x102ec0d0 ??$rtti_cast@UTSeverConstraintInstance@IWoundManager@@@@YAPAUTSeverConstraintInstance@IWoundManager@@PAUTRTTI@@@Z
-template IWoundManager::TSeverConstraintInstance* rtti_cast<IWoundManager::TSeverConstraintInstance>(TRTTI*);
+
 // FUNCTION: SHH 0x102ec140 ??$rtti_cast@UTChunkInstance@IWoundManager@@@@YAPAUTChunkInstance@IWoundManager@@PAUTRTTI@@@Z
-template IWoundManager::TChunkInstance* rtti_cast<IWoundManager::TChunkInstance>(TRTTI*);
+
 // FUNCTION: SHH 0x102ec220 ??$rtti_cast@UTSoundInstance@IWoundManager@@@@YAPAUTSoundInstance@IWoundManager@@PAUTRTTI@@@Z
-template IWoundManager::TSoundInstance* rtti_cast<IWoundManager::TSoundInstance>(TRTTI*);
+
 // FUNCTION: SHH 0x102ec290 ??$rtti_cast@UTBillboardInstance@IWoundManager@@@@YAPAUTBillboardInstance@IWoundManager@@PAUTRTTI@@@Z
-template IWoundManager::TBillboardInstance* rtti_cast<IWoundManager::TBillboardInstance>(TRTTI*);
+
 // FUNCTION: SHH 0x102ec300 ??$rtti_cast@UTCharacterDecalInstance@IWoundManager@@@@YAPAUTCharacterDecalInstance@IWoundManager@@PAUTRTTI@@@Z
-template IWoundManager::TCharacterDecalInstance* rtti_cast<IWoundManager::TCharacterDecalInstance>(TRTTI*);
+
 // FUNCTION: SHH 0x102ec370 ??$rtti_cast@UTSpawnGroupInstance@IWoundManager@@@@YAPAUTSpawnGroupInstance@IWoundManager@@PAUTRTTI@@@Z
-template IWoundManager::TSpawnGroupInstance* rtti_cast<IWoundManager::TSpawnGroupInstance>(TRTTI*);
+
 // FUNCTION: SHH 0x102ec3e0 ??$rtti_cast@UTKillGroupInstance@IWoundManager@@@@YAPAUTKillGroupInstance@IWoundManager@@PAUTRTTI@@@Z
-template IWoundManager::TKillGroupInstance* rtti_cast<IWoundManager::TKillGroupInstance>(TRTTI*);
+
 // FUNCTION: SHH 0x102ec7a0 ??0?$TArray@UTDamageChoice@IWoundManager@@@@QAE@XZ
-template TArray<IWoundManager::TDamageChoice>::TArray();
+
 // FUNCTION: SHH 0x102ec820 ??1?$TArray@UTDamageChoice@IWoundManager@@@@UAE@XZ
-template TArray<IWoundManager::TDamageChoice>::~TArray();
+
 // FUNCTION: SHH 0x102ec930 ?OnHeapSwitch@?$TArray@UTDamageChoice@IWoundManager@@@@UAEXXZ
-template void TArray<IWoundManager::TDamageChoice>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x102ec970 ?OnHeapReset@?$TArray@UTDamageChoice@IWoundManager@@@@UAEXXZ
-template void TArray<IWoundManager::TDamageChoice>::OnHeapReset();
+
 // FUNCTION: SHH 0x102eca50 ?Add@?$TArray@UTDamageChoice@IWoundManager@@@@QAEHABUTDamageChoice@IWoundManager@@@Z
-template int TArray<IWoundManager::TDamageChoice>::Add(IWoundManager::TDamageChoice const&);
+
 // FUNCTION: SHH 0x102ecc50 ??1?$TArray@UTDamage@TWoundXML@IWoundManager@@@@UAE@XZ
-template TArray<IWoundManager::TWoundXML::TDamage>::~TArray();
+
 // FUNCTION: SHH 0x102ecd90 ??1?$TArray@UTMeshPart@TWoundXML@IWoundManager@@@@UAE@XZ
-template TArray<IWoundManager::TWoundXML::TMeshPart>::~TArray();
+
 // FUNCTION: SHH 0x102ecf10 ??1?$TArray@UTDamagablePart@TWoundXML@IWoundManager@@@@UAE@XZ
-template TArray<IWoundManager::TWoundXML::TDamagablePart>::~TArray();
+
 // FUNCTION: SHH 0x102edf60 ?At@?$TArray@UTDamage@TWoundXML@IWoundManager@@@@QAEAAUTDamage@TWoundXML@IWoundManager@@H@Z
-template IWoundManager::TWoundXML::TDamage& TArray<IWoundManager::TWoundXML::TDamage>::At(int);
+
 // FUNCTION: SHH 0x102ee060 ??$Destroy@PAUTDamage@TWoundXML@IWoundManager@@@opt@@YAXPAUTDamage@TWoundXML@IWoundManager@@0@Z
-template void opt::Destroy<IWoundManager::TWoundXML::TDamage*>(IWoundManager::TWoundXML::TDamage*, IWoundManager::TWoundXML::TDamage*);
+
 // FUNCTION: SHH 0x102ee0e0 ?At@?$TArray@UTMeshPart@TWoundXML@IWoundManager@@@@QAEAAUTMeshPart@TWoundXML@IWoundManager@@H@Z
-template IWoundManager::TWoundXML::TMeshPart& TArray<IWoundManager::TWoundXML::TMeshPart>::At(int);
+
 // FUNCTION: SHH 0x102ee1d0 ??$Destroy@PAUTMeshPart@TWoundXML@IWoundManager@@@opt@@YAXPAUTMeshPart@TWoundXML@IWoundManager@@0@Z
-template void opt::Destroy<IWoundManager::TWoundXML::TMeshPart*>(IWoundManager::TWoundXML::TMeshPart*, IWoundManager::TWoundXML::TMeshPart*);
+
 // FUNCTION: SHH 0x102ee280 ?At@?$TArray@UTRenderTarget@TCharacter@TWoundXML@IWoundManager@@@@QAEAAUTRenderTarget@TCharacter@TWoundXML@IWoundManager@@H@Z
-template IWoundManager::TWoundXML::TCharacter::TRenderTarget& TArray<IWoundManager::TWoundXML::TCharacter::TRenderTarget>::At(int);
+
 // FUNCTION: SHH 0x102ee370 ??$Destroy@PAUTRenderTarget@TCharacter@TWoundXML@IWoundManager@@@opt@@YAXPAUTRenderTarget@TCharacter@TWoundXML@IWoundManager@@0@Z
-template void opt::Destroy<IWoundManager::TWoundXML::TCharacter::TRenderTarget*>(IWoundManager::TWoundXML::TCharacter::TRenderTarget*, IWoundManager::TWoundXML::TCharacter::TRenderTarget*);
+
 // FUNCTION: SHH 0x102ee420 ?At@?$TArray@UTDamagablePart@TWoundXML@IWoundManager@@@@QAEAAUTDamagablePart@TWoundXML@IWoundManager@@H@Z
-template IWoundManager::TWoundXML::TDamagablePart& TArray<IWoundManager::TWoundXML::TDamagablePart>::At(int);
+
 // FUNCTION: SHH 0x102ee510 ??$Destroy@PAUTDamagablePart@TWoundXML@IWoundManager@@@opt@@YAXPAUTDamagablePart@TWoundXML@IWoundManager@@0@Z
-template void opt::Destroy<IWoundManager::TWoundXML::TDamagablePart*>(IWoundManager::TWoundXML::TDamagablePart*, IWoundManager::TWoundXML::TDamagablePart*);
+
 // FUNCTION: SHH 0x102ee5c0 ?At@?$TArray@UTWorldDecal@TWoundXML@IWoundManager@@@@QAEAAUTWorldDecal@TWoundXML@IWoundManager@@H@Z
-template IWoundManager::TWoundXML::TWorldDecal& TArray<IWoundManager::TWoundXML::TWorldDecal>::At(int);
+
 // FUNCTION: SHH 0x102ee6c0 ?At@?$TArray@UTSound@TWoundXML@IWoundManager@@@@QAEAAUTSound@TWoundXML@IWoundManager@@H@Z
-template IWoundManager::TWoundXML::TSound& TArray<IWoundManager::TWoundXML::TSound>::At(int);
+
 // FUNCTION: SHH 0x102ee7c0 ?At@?$TArray@UTFX@TWoundXML@IWoundManager@@@@QAEAAUTFX@TWoundXML@IWoundManager@@H@Z
-template IWoundManager::TWoundXML::TFX& TArray<IWoundManager::TWoundXML::TFX>::At(int);
+
 // FUNCTION: SHH 0x102ee8c0 ?At@?$TArray@UTSeverConstraint@TWoundXML@IWoundManager@@@@QAEAAUTSeverConstraint@TWoundXML@IWoundManager@@H@Z
-template IWoundManager::TWoundXML::TSeverConstraint& TArray<IWoundManager::TWoundXML::TSeverConstraint>::At(int);
+
 // FUNCTION: SHH 0x102ee9c0 ?At@?$TArray@UTChunk@TWoundXML@IWoundManager@@@@QAEAAUTChunk@TWoundXML@IWoundManager@@H@Z
-template IWoundManager::TWoundXML::TChunk& TArray<IWoundManager::TWoundXML::TChunk>::At(int);
+
 // FUNCTION: SHH 0x102eeab0 ?At@?$TArray@UTBillboard@TWoundXML@IWoundManager@@@@QAEAAUTBillboard@TWoundXML@IWoundManager@@H@Z
-template IWoundManager::TWoundXML::TBillboard& TArray<IWoundManager::TWoundXML::TBillboard>::At(int);
+
 // FUNCTION: SHH 0x102eebb0 ?At@?$TArray@UTCharacterDecal@TWoundXML@IWoundManager@@@@QAEAAUTCharacterDecal@TWoundXML@IWoundManager@@H@Z
-template IWoundManager::TWoundXML::TCharacterDecal& TArray<IWoundManager::TWoundXML::TCharacterDecal>::At(int);
+
 // FUNCTION: SHH 0x102eecb0 ?At@?$TArray@UTSpawnGroup@TWoundXML@IWoundManager@@@@QAEAAUTSpawnGroup@TWoundXML@IWoundManager@@H@Z
-template IWoundManager::TWoundXML::TSpawnGroup& TArray<IWoundManager::TWoundXML::TSpawnGroup>::At(int);
+
 // FUNCTION: SHH 0x102eedb0 ?At@?$TArray@UTKillGroup@TWoundXML@IWoundManager@@@@QAEAAUTKillGroup@TWoundXML@IWoundManager@@H@Z
-template IWoundManager::TWoundXML::TKillGroup& TArray<IWoundManager::TWoundXML::TKillGroup>::At(int);
+
 // FUNCTION: SHH 0x102eeeb0 ?At@?$TArray@UTCharacter@TWoundXML@IWoundManager@@@@QAEAAUTCharacter@TWoundXML@IWoundManager@@H@Z
-template IWoundManager::TWoundXML::TCharacter& TArray<IWoundManager::TWoundXML::TCharacter>::At(int);
+
 // FUNCTION: SHH 0x102ef2c0 ?At@?$TArray@PAUTDamage@TWoundXML@IWoundManager@@@@QAEAAPAUTDamage@TWoundXML@IWoundManager@@H@Z
-template IWoundManager::TWoundXML::TDamage*& TArray<IWoundManager::TWoundXML::TDamage*>::At(int);
+
 // FUNCTION: SHH 0x102ef3b0 ?Expand@?$TArray@PAUTDamage@TWoundXML@IWoundManager@@@@AAEXH@Z
-template void TArray<IWoundManager::TWoundXML::TDamage*>::Expand(int);
+
 // FUNCTION: SHH 0x102ef450 ?MoveToNewBuffer@?$TArray@PAUTDamage@TWoundXML@IWoundManager@@@@AAEXXZ
-template void TArray<IWoundManager::TWoundXML::TDamage*>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x102ef500 ?At@?$TArray@UTPart@IWoundManager@@@@QAEAAUTPart@IWoundManager@@H@Z
-template IWoundManager::TPart& TArray<IWoundManager::TPart>::At(int);
+
 // FUNCTION: SHH 0x102ef5f0 ?Add@?$TArray@UTPart@IWoundManager@@@@QAEHABUTPart@IWoundManager@@@Z
-template int TArray<IWoundManager::TPart>::Add(IWoundManager::TPart const&);
+
 // FUNCTION: SHH 0x102ef8b0 ??$Destroy@PAUTPart@IWoundManager@@@opt@@YAXPAUTPart@IWoundManager@@0@Z
-template void opt::Destroy<IWoundManager::TPart*>(IWoundManager::TPart*, IWoundManager::TPart*);
+
 // FUNCTION: SHH 0x102ef960 ?At@?$TArray@PAUTCharacter@TWoundXML@IWoundManager@@@@QAEAAPAUTCharacter@TWoundXML@IWoundManager@@H@Z
-template IWoundManager::TWoundXML::TCharacter*& TArray<IWoundManager::TWoundXML::TCharacter*>::At(int);
+
 // FUNCTION: SHH 0x102efa50 ?Add@?$TArray@PAUTCharacter@TWoundXML@IWoundManager@@@@QAEXABU1@@Z
-template void TArray<IWoundManager::TWoundXML::TCharacter*>::Add(TArray<IWoundManager::TWoundXML::TCharacter*> const&);
+
 // FUNCTION: SHH 0x102efae0 ?Erase@?$TArray@PAUTCharacter@TWoundXML@IWoundManager@@@@QAEXPAPAUTCharacter@TWoundXML@IWoundManager@@0@Z
-template void TArray<IWoundManager::TWoundXML::TCharacter*>::Erase(IWoundManager::TWoundXML::TCharacter**, IWoundManager::TWoundXML::TCharacter**);
+
 // FUNCTION: SHH 0x102efbc0 ?Expand@?$TArray@PAUTCharacter@TWoundXML@IWoundManager@@@@AAEXH@Z
-template void TArray<IWoundManager::TWoundXML::TCharacter*>::Expand(int);
+
 // FUNCTION: SHH 0x102efc60 ?MoveToNewBuffer@?$TArray@PAUTCharacter@TWoundXML@IWoundManager@@@@AAEXXZ
-template void TArray<IWoundManager::TWoundXML::TCharacter*>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x102efd10 ?At@?$TArray@UTWoundRenderTarget@IWoundManager@@@@QAEAAUTWoundRenderTarget@IWoundManager@@H@Z
-template IWoundManager::TWoundRenderTarget& TArray<IWoundManager::TWoundRenderTarget>::At(int);
+
 // FUNCTION: SHH 0x102efe00 ?Add@?$TArray@UTWoundRenderTarget@IWoundManager@@@@QAEHABUTWoundRenderTarget@IWoundManager@@@Z
-template int TArray<IWoundManager::TWoundRenderTarget>::Add(IWoundManager::TWoundRenderTarget const&);
+
 // FUNCTION: SHH 0x102f0050 ?Erase@?$TArray@UTWoundRenderTarget@IWoundManager@@@@QAEXPAUTWoundRenderTarget@IWoundManager@@0@Z
-template void TArray<IWoundManager::TWoundRenderTarget>::Erase(IWoundManager::TWoundRenderTarget*, IWoundManager::TWoundRenderTarget*);
+
 // FUNCTION: SHH 0x102f0170 ??$Destroy@PAUTWoundRenderTarget@IWoundManager@@@opt@@YAXPAUTWoundRenderTarget@IWoundManager@@0@Z
-template void opt::Destroy<IWoundManager::TWoundRenderTarget*>(IWoundManager::TWoundRenderTarget*, IWoundManager::TWoundRenderTarget*);
+
 // FUNCTION: SHH 0x102f1380 ??$XML_ElementList@UTDamage@TWoundXML@IWoundManager@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTDamage@TWoundXML@IWoundManager@@@@H@Z
-template void TXMLPropertyTextStreamReader::XML_ElementList<IWoundManager::TWoundXML::TDamage>(TXMLPropertyFormatter&, char const*, TArray<IWoundManager::TWoundXML::TDamage>&, int);
+
 // FUNCTION: SHH 0x102f15d0 ??$XML_ElementList@UTDamage@TWoundXML@IWoundManager@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTDamage@TWoundXML@IWoundManager@@@@H@Z
-template void TXMLPropertyBinaryStreamReader::XML_ElementList<IWoundManager::TWoundXML::TDamage>(TXMLPropertyFormatter&, char const*, TArray<IWoundManager::TWoundXML::TDamage>&, int);
+
 // FUNCTION: SHH 0x102f1760 ??$XML_ElementList@UTDamage@TWoundXML@IWoundManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTDamage@TWoundXML@IWoundManager@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementList<IWoundManager::TWoundXML::TDamage>(TXMLPropertyFormatter&, char const*, TArray<IWoundManager::TWoundXML::TDamage>&, int);
+
 // FUNCTION: SHH 0x102f1930 ??$XML_ElementList@UTMeshPart@TWoundXML@IWoundManager@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTMeshPart@TWoundXML@IWoundManager@@@@H@Z
-template void TXMLPropertyTextStreamReader::XML_ElementList<IWoundManager::TWoundXML::TMeshPart>(TXMLPropertyFormatter&, char const*, TArray<IWoundManager::TWoundXML::TMeshPart>&, int);
+
 // FUNCTION: SHH 0x102f1af0 ??$XML_ElementList@UTMeshPart@TWoundXML@IWoundManager@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTMeshPart@TWoundXML@IWoundManager@@@@H@Z
-template void TXMLPropertyBinaryStreamReader::XML_ElementList<IWoundManager::TWoundXML::TMeshPart>(TXMLPropertyFormatter&, char const*, TArray<IWoundManager::TWoundXML::TMeshPart>&, int);
+
 // FUNCTION: SHH 0x102f1c20 ??$XML_ElementList@UTMeshPart@TWoundXML@IWoundManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTMeshPart@TWoundXML@IWoundManager@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementList<IWoundManager::TWoundXML::TMeshPart>(TXMLPropertyFormatter&, char const*, TArray<IWoundManager::TWoundXML::TMeshPart>&, int);
+
 // FUNCTION: SHH 0x102f1df0 ??$XML_ElementList@UTDamagablePart@TWoundXML@IWoundManager@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTDamagablePart@TWoundXML@IWoundManager@@@@H@Z
-template void TXMLPropertyTextStreamReader::XML_ElementList<IWoundManager::TWoundXML::TDamagablePart>(TXMLPropertyFormatter&, char const*, TArray<IWoundManager::TWoundXML::TDamagablePart>&, int);
+
 // FUNCTION: SHH 0x102f1fb0 ??$XML_ElementList@UTDamagablePart@TWoundXML@IWoundManager@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTDamagablePart@TWoundXML@IWoundManager@@@@H@Z
-template void TXMLPropertyBinaryStreamReader::XML_ElementList<IWoundManager::TWoundXML::TDamagablePart>(TXMLPropertyFormatter&, char const*, TArray<IWoundManager::TWoundXML::TDamagablePart>&, int);
+
 // FUNCTION: SHH 0x102f2110 ??$XML_ElementList@UTDamagablePart@TWoundXML@IWoundManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTDamagablePart@TWoundXML@IWoundManager@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementList<IWoundManager::TWoundXML::TDamagablePart>(TXMLPropertyFormatter&, char const*, TArray<IWoundManager::TWoundXML::TDamagablePart>&, int);
+
 // FUNCTION: SHH 0x102f22e0 ??$XML_ElementList@UTRenderTarget@TCharacter@TWoundXML@IWoundManager@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTRenderTarget@TCharacter@TWoundXML@IWoundManager@@@@H@Z
-template void TXMLPropertyTextStreamReader::XML_ElementList<IWoundManager::TWoundXML::TCharacter::TRenderTarget>(TXMLPropertyFormatter&, char const*, TArray<IWoundManager::TWoundXML::TCharacter::TRenderTarget>&, int);
+
 // FUNCTION: SHH 0x102f24a0 ??$XML_ElementList@UTRenderTarget@TCharacter@TWoundXML@IWoundManager@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTRenderTarget@TCharacter@TWoundXML@IWoundManager@@@@H@Z
-template void TXMLPropertyBinaryStreamReader::XML_ElementList<IWoundManager::TWoundXML::TCharacter::TRenderTarget>(TXMLPropertyFormatter&, char const*, TArray<IWoundManager::TWoundXML::TCharacter::TRenderTarget>&, int);
+
 // FUNCTION: SHH 0x102f25d0 ??$XML_ElementList@UTRenderTarget@TCharacter@TWoundXML@IWoundManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTRenderTarget@TCharacter@TWoundXML@IWoundManager@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementList<IWoundManager::TWoundXML::TCharacter::TRenderTarget>(TXMLPropertyFormatter&, char const*, TArray<IWoundManager::TWoundXML::TCharacter::TRenderTarget>&, int);
+
 // FUNCTION: SHH 0x102f32e0 ??$XML_ElementList@UTWorldDecal@TWoundXML@IWoundManager@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTWorldDecal@TWoundXML@IWoundManager@@@@H@Z
-template void TXMLPropertyTextStreamReader::XML_ElementList<IWoundManager::TWoundXML::TWorldDecal>(TXMLPropertyFormatter&, char const*, TArray<IWoundManager::TWoundXML::TWorldDecal>&, int);
+
 // FUNCTION: SHH 0x102f35c0 ??$XML_ElementList@UTWorldDecal@TWoundXML@IWoundManager@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTWorldDecal@TWoundXML@IWoundManager@@@@H@Z
-template void TXMLPropertyBinaryStreamReader::XML_ElementList<IWoundManager::TWoundXML::TWorldDecal>(TXMLPropertyFormatter&, char const*, TArray<IWoundManager::TWoundXML::TWorldDecal>&, int);
+
 // FUNCTION: SHH 0x102f3770 ??$XML_ElementList@UTWorldDecal@TWoundXML@IWoundManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTWorldDecal@TWoundXML@IWoundManager@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementList<IWoundManager::TWoundXML::TWorldDecal>(TXMLPropertyFormatter&, char const*, TArray<IWoundManager::TWoundXML::TWorldDecal>&, int);
+
 // FUNCTION: SHH 0x102f3940 ??$XML_ElementList@UTSound@TWoundXML@IWoundManager@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSound@TWoundXML@IWoundManager@@@@H@Z
-template void TXMLPropertyTextStreamReader::XML_ElementList<IWoundManager::TWoundXML::TSound>(TXMLPropertyFormatter&, char const*, TArray<IWoundManager::TWoundXML::TSound>&, int);
+
 // FUNCTION: SHH 0x102f3c20 ??$XML_ElementList@UTSound@TWoundXML@IWoundManager@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSound@TWoundXML@IWoundManager@@@@H@Z
-template void TXMLPropertyBinaryStreamReader::XML_ElementList<IWoundManager::TWoundXML::TSound>(TXMLPropertyFormatter&, char const*, TArray<IWoundManager::TWoundXML::TSound>&, int);
+
 // FUNCTION: SHH 0x102f3dd0 ??$XML_ElementList@UTSound@TWoundXML@IWoundManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSound@TWoundXML@IWoundManager@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementList<IWoundManager::TWoundXML::TSound>(TXMLPropertyFormatter&, char const*, TArray<IWoundManager::TWoundXML::TSound>&, int);
+
 // FUNCTION: SHH 0x102f3fa0 ??$XML_ElementList@UTFX@TWoundXML@IWoundManager@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTFX@TWoundXML@IWoundManager@@@@H@Z
-template void TXMLPropertyTextStreamReader::XML_ElementList<IWoundManager::TWoundXML::TFX>(TXMLPropertyFormatter&, char const*, TArray<IWoundManager::TWoundXML::TFX>&, int);
+
 // FUNCTION: SHH 0x102f4280 ??$XML_ElementList@UTFX@TWoundXML@IWoundManager@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTFX@TWoundXML@IWoundManager@@@@H@Z
-template void TXMLPropertyBinaryStreamReader::XML_ElementList<IWoundManager::TWoundXML::TFX>(TXMLPropertyFormatter&, char const*, TArray<IWoundManager::TWoundXML::TFX>&, int);
+
 // FUNCTION: SHH 0x102f4430 ??$XML_ElementList@UTFX@TWoundXML@IWoundManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTFX@TWoundXML@IWoundManager@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementList<IWoundManager::TWoundXML::TFX>(TXMLPropertyFormatter&, char const*, TArray<IWoundManager::TWoundXML::TFX>&, int);
+
 // FUNCTION: SHH 0x102f4600 ??$XML_ElementList@UTSeverConstraint@TWoundXML@IWoundManager@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSeverConstraint@TWoundXML@IWoundManager@@@@H@Z
-template void TXMLPropertyTextStreamReader::XML_ElementList<IWoundManager::TWoundXML::TSeverConstraint>(TXMLPropertyFormatter&, char const*, TArray<IWoundManager::TWoundXML::TSeverConstraint>&, int);
+
 // FUNCTION: SHH 0x102f4910 ??$XML_ElementList@UTSeverConstraint@TWoundXML@IWoundManager@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSeverConstraint@TWoundXML@IWoundManager@@@@H@Z
-template void TXMLPropertyBinaryStreamReader::XML_ElementList<IWoundManager::TWoundXML::TSeverConstraint>(TXMLPropertyFormatter&, char const*, TArray<IWoundManager::TWoundXML::TSeverConstraint>&, int);
+
 // FUNCTION: SHH 0x102f4ae0 ??$XML_ElementList@UTSeverConstraint@TWoundXML@IWoundManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSeverConstraint@TWoundXML@IWoundManager@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementList<IWoundManager::TWoundXML::TSeverConstraint>(TXMLPropertyFormatter&, char const*, TArray<IWoundManager::TWoundXML::TSeverConstraint>&, int);
+
 // FUNCTION: SHH 0x102f4cb0 ??$XML_ElementList@UTChunk@TWoundXML@IWoundManager@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTChunk@TWoundXML@IWoundManager@@@@H@Z
-template void TXMLPropertyTextStreamReader::XML_ElementList<IWoundManager::TWoundXML::TChunk>(TXMLPropertyFormatter&, char const*, TArray<IWoundManager::TWoundXML::TChunk>&, int);
+
 // FUNCTION: SHH 0x102f4f00 ??$XML_ElementList@UTChunk@TWoundXML@IWoundManager@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTChunk@TWoundXML@IWoundManager@@@@H@Z
-template void TXMLPropertyBinaryStreamReader::XML_ElementList<IWoundManager::TWoundXML::TChunk>(TXMLPropertyFormatter&, char const*, TArray<IWoundManager::TWoundXML::TChunk>&, int);
+
 // FUNCTION: SHH 0x102f5090 ??$XML_ElementList@UTChunk@TWoundXML@IWoundManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTChunk@TWoundXML@IWoundManager@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementList<IWoundManager::TWoundXML::TChunk>(TXMLPropertyFormatter&, char const*, TArray<IWoundManager::TWoundXML::TChunk>&, int);
+
 // FUNCTION: SHH 0x102f5260 ??$XML_ElementList@UTBillboard@TWoundXML@IWoundManager@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTBillboard@TWoundXML@IWoundManager@@@@H@Z
-template void TXMLPropertyTextStreamReader::XML_ElementList<IWoundManager::TWoundXML::TBillboard>(TXMLPropertyFormatter&, char const*, TArray<IWoundManager::TWoundXML::TBillboard>&, int);
+
 // FUNCTION: SHH 0x102f54b0 ??$XML_ElementList@UTBillboard@TWoundXML@IWoundManager@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTBillboard@TWoundXML@IWoundManager@@@@H@Z
-template void TXMLPropertyBinaryStreamReader::XML_ElementList<IWoundManager::TWoundXML::TBillboard>(TXMLPropertyFormatter&, char const*, TArray<IWoundManager::TWoundXML::TBillboard>&, int);
+
 // FUNCTION: SHH 0x102f5640 ??$XML_ElementList@UTBillboard@TWoundXML@IWoundManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTBillboard@TWoundXML@IWoundManager@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementList<IWoundManager::TWoundXML::TBillboard>(TXMLPropertyFormatter&, char const*, TArray<IWoundManager::TWoundXML::TBillboard>&, int);
+
 // FUNCTION: SHH 0x102f5810 ??$XML_ElementList@UTCharacterDecal@TWoundXML@IWoundManager@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTCharacterDecal@TWoundXML@IWoundManager@@@@H@Z
-template void TXMLPropertyTextStreamReader::XML_ElementList<IWoundManager::TWoundXML::TCharacterDecal>(TXMLPropertyFormatter&, char const*, TArray<IWoundManager::TWoundXML::TCharacterDecal>&, int);
+
 // FUNCTION: SHH 0x102f5a60 ??$XML_ElementList@UTCharacterDecal@TWoundXML@IWoundManager@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTCharacterDecal@TWoundXML@IWoundManager@@@@H@Z
-template void TXMLPropertyBinaryStreamReader::XML_ElementList<IWoundManager::TWoundXML::TCharacterDecal>(TXMLPropertyFormatter&, char const*, TArray<IWoundManager::TWoundXML::TCharacterDecal>&, int);
+
 // FUNCTION: SHH 0x102f5bf0 ??$XML_ElementList@UTCharacterDecal@TWoundXML@IWoundManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTCharacterDecal@TWoundXML@IWoundManager@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementList<IWoundManager::TWoundXML::TCharacterDecal>(TXMLPropertyFormatter&, char const*, TArray<IWoundManager::TWoundXML::TCharacterDecal>&, int);
+
 // FUNCTION: SHH 0x102f5dc0 ??$XML_ElementList@UTSpawnGroup@TWoundXML@IWoundManager@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSpawnGroup@TWoundXML@IWoundManager@@@@H@Z
-template void TXMLPropertyTextStreamReader::XML_ElementList<IWoundManager::TWoundXML::TSpawnGroup>(TXMLPropertyFormatter&, char const*, TArray<IWoundManager::TWoundXML::TSpawnGroup>&, int);
+
 // FUNCTION: SHH 0x102f6010 ??$XML_ElementList@UTSpawnGroup@TWoundXML@IWoundManager@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSpawnGroup@TWoundXML@IWoundManager@@@@H@Z
-template void TXMLPropertyBinaryStreamReader::XML_ElementList<IWoundManager::TWoundXML::TSpawnGroup>(TXMLPropertyFormatter&, char const*, TArray<IWoundManager::TWoundXML::TSpawnGroup>&, int);
+
 // FUNCTION: SHH 0x102f61a0 ??$XML_ElementList@UTSpawnGroup@TWoundXML@IWoundManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTSpawnGroup@TWoundXML@IWoundManager@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementList<IWoundManager::TWoundXML::TSpawnGroup>(TXMLPropertyFormatter&, char const*, TArray<IWoundManager::TWoundXML::TSpawnGroup>&, int);
+
 // FUNCTION: SHH 0x102f6370 ??$XML_ElementList@UTKillGroup@TWoundXML@IWoundManager@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTKillGroup@TWoundXML@IWoundManager@@@@H@Z
-template void TXMLPropertyTextStreamReader::XML_ElementList<IWoundManager::TWoundXML::TKillGroup>(TXMLPropertyFormatter&, char const*, TArray<IWoundManager::TWoundXML::TKillGroup>&, int);
+
 // FUNCTION: SHH 0x102f65c0 ??$XML_ElementList@UTKillGroup@TWoundXML@IWoundManager@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTKillGroup@TWoundXML@IWoundManager@@@@H@Z
-template void TXMLPropertyBinaryStreamReader::XML_ElementList<IWoundManager::TWoundXML::TKillGroup>(TXMLPropertyFormatter&, char const*, TArray<IWoundManager::TWoundXML::TKillGroup>&, int);
+
 // FUNCTION: SHH 0x102f6750 ??$XML_ElementList@UTKillGroup@TWoundXML@IWoundManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTKillGroup@TWoundXML@IWoundManager@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementList<IWoundManager::TWoundXML::TKillGroup>(TXMLPropertyFormatter&, char const*, TArray<IWoundManager::TWoundXML::TKillGroup>&, int);
+
 // FUNCTION: SHH 0x102f6920 ??$XML_ElementList@UTCharacter@TWoundXML@IWoundManager@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTCharacter@TWoundXML@IWoundManager@@@@H@Z
-template void TXMLPropertyTextStreamReader::XML_ElementList<IWoundManager::TWoundXML::TCharacter>(TXMLPropertyFormatter&, char const*, TArray<IWoundManager::TWoundXML::TCharacter>&, int);
+
 // FUNCTION: SHH 0x102f6af0 ??$XML_ElementList@UTCharacter@TWoundXML@IWoundManager@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTCharacter@TWoundXML@IWoundManager@@@@H@Z
-template void TXMLPropertyBinaryStreamReader::XML_ElementList<IWoundManager::TWoundXML::TCharacter>(TXMLPropertyFormatter&, char const*, TArray<IWoundManager::TWoundXML::TCharacter>&, int);
+
 // FUNCTION: SHH 0x102f6c50 ??$XML_ElementList@UTCharacter@TWoundXML@IWoundManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTCharacter@TWoundXML@IWoundManager@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementList<IWoundManager::TWoundXML::TCharacter>(TXMLPropertyFormatter&, char const*, TArray<IWoundManager::TWoundXML::TCharacter>&, int);
+
 // FUNCTION: SHH 0x102f7060 ?At@?$TArray@UTDamageChoice@IWoundManager@@@@QAEAAUTDamageChoice@IWoundManager@@H@Z
-template IWoundManager::TDamageChoice& TArray<IWoundManager::TDamageChoice>::At(int);
+
 // FUNCTION: SHH 0x102f7150 ?Expand@?$TArray@UTDamageChoice@IWoundManager@@@@AAEXH@Z
-template void TArray<IWoundManager::TDamageChoice>::Expand(int);
+
 // FUNCTION: SHH 0x102f71f0 ?MoveToNewBuffer@?$TArray@UTDamageChoice@IWoundManager@@@@AAEXXZ
-template void TArray<IWoundManager::TDamageChoice>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x102f7a50 ?SetLength@?$TArray@UTDamage@TWoundXML@IWoundManager@@@@QAEXHABUTDamage@TWoundXML@IWoundManager@@@Z
-template void TArray<IWoundManager::TWoundXML::TDamage>::SetLength(int, IWoundManager::TWoundXML::TDamage const&);
+
 // FUNCTION: SHH 0x102f7ba0 ?SetLength@?$TArray@UTMeshPart@TWoundXML@IWoundManager@@@@QAEXHABUTMeshPart@TWoundXML@IWoundManager@@@Z
-template void TArray<IWoundManager::TWoundXML::TMeshPart>::SetLength(int, IWoundManager::TWoundXML::TMeshPart const&);
+
 // FUNCTION: SHH 0x102f7d20 ?SetLength@?$TArray@UTRenderTarget@TCharacter@TWoundXML@IWoundManager@@@@QAEXHABUTRenderTarget@TCharacter@TWoundXML@IWoundManager@@@Z
-template void TArray<IWoundManager::TWoundXML::TCharacter::TRenderTarget>::SetLength(int, IWoundManager::TWoundXML::TCharacter::TRenderTarget const&);
+
 // FUNCTION: SHH 0x102f7ea0 ?SetLength@?$TArray@UTDamagablePart@TWoundXML@IWoundManager@@@@QAEXHABUTDamagablePart@TWoundXML@IWoundManager@@@Z
-template void TArray<IWoundManager::TWoundXML::TDamagablePart>::SetLength(int, IWoundManager::TWoundXML::TDamagablePart const&);
+
 // FUNCTION: SHH 0x102f8020 ??4?$TArray@UTWorldDecal@TWoundXML@IWoundManager@@@@QAEAAU0@ABU0@@Z
-template TArray<IWoundManager::TWoundXML::TWorldDecal>& TArray<IWoundManager::TWoundXML::TWorldDecal>::operator=(TArray<IWoundManager::TWoundXML::TWorldDecal> const&);
+
 // FUNCTION: SHH 0x102f8250 ??4?$TArray@UTSound@TWoundXML@IWoundManager@@@@QAEAAU0@ABU0@@Z
-template TArray<IWoundManager::TWoundXML::TSound>& TArray<IWoundManager::TWoundXML::TSound>::operator=(TArray<IWoundManager::TWoundXML::TSound> const&);
+
 // FUNCTION: SHH 0x102f8480 ??4?$TArray@UTFX@TWoundXML@IWoundManager@@@@QAEAAU0@ABU0@@Z
-template TArray<IWoundManager::TWoundXML::TFX>& TArray<IWoundManager::TWoundXML::TFX>::operator=(TArray<IWoundManager::TWoundXML::TFX> const&);
+
 // FUNCTION: SHH 0x102f8710 ??4?$TArray@UTSeverConstraint@TWoundXML@IWoundManager@@@@QAEAAU0@ABU0@@Z
-template TArray<IWoundManager::TWoundXML::TSeverConstraint>& TArray<IWoundManager::TWoundXML::TSeverConstraint>::operator=(TArray<IWoundManager::TWoundXML::TSeverConstraint> const&);
+
 // FUNCTION: SHH 0x102f8940 ??4?$TArray@UTChunk@TWoundXML@IWoundManager@@@@QAEAAU0@ABU0@@Z
-template TArray<IWoundManager::TWoundXML::TChunk>& TArray<IWoundManager::TWoundXML::TChunk>::operator=(TArray<IWoundManager::TWoundXML::TChunk> const&);
+
 // FUNCTION: SHH 0x102f8b60 ??4?$TArray@UTBillboard@TWoundXML@IWoundManager@@@@QAEAAU0@ABU0@@Z
-template TArray<IWoundManager::TWoundXML::TBillboard>& TArray<IWoundManager::TWoundXML::TBillboard>::operator=(TArray<IWoundManager::TWoundXML::TBillboard> const&);
+
 // FUNCTION: SHH 0x102f8d90 ??4?$TArray@UTCharacterDecal@TWoundXML@IWoundManager@@@@QAEAAU0@ABU0@@Z
-template TArray<IWoundManager::TWoundXML::TCharacterDecal>& TArray<IWoundManager::TWoundXML::TCharacterDecal>::operator=(TArray<IWoundManager::TWoundXML::TCharacterDecal> const&);
+
 // FUNCTION: SHH 0x102f8fc0 ??4?$TArray@UTSpawnGroup@TWoundXML@IWoundManager@@@@QAEAAU0@ABU0@@Z
-template TArray<IWoundManager::TWoundXML::TSpawnGroup>& TArray<IWoundManager::TWoundXML::TSpawnGroup>::operator=(TArray<IWoundManager::TWoundXML::TSpawnGroup> const&);
+
 // FUNCTION: SHH 0x102f91f0 ??4?$TArray@UTKillGroup@TWoundXML@IWoundManager@@@@QAEAAU0@ABU0@@Z
-template TArray<IWoundManager::TWoundXML::TKillGroup>& TArray<IWoundManager::TWoundXML::TKillGroup>::operator=(TArray<IWoundManager::TWoundXML::TKillGroup> const&);
+
 // FUNCTION: SHH 0x102f9420 ??4?$TArray@UTCharacter@TWoundXML@IWoundManager@@@@QAEAAU0@ABU0@@Z
-template TArray<IWoundManager::TWoundXML::TCharacter>& TArray<IWoundManager::TWoundXML::TCharacter>::operator=(TArray<IWoundManager::TWoundXML::TCharacter> const&);
+
 // FUNCTION: SHH 0x102f9500 ?SetLength@?$TArray@UTCharacter@TWoundXML@IWoundManager@@@@QAEXHABUTCharacter@TWoundXML@IWoundManager@@@Z
-template void TArray<IWoundManager::TWoundXML::TCharacter>::SetLength(int, IWoundManager::TWoundXML::TCharacter const&);
+
 // FUNCTION: SHH 0x102f9840 ??0?$TArray@PAUTDamage@TWoundXML@IWoundManager@@@@QAE@ABU0@@Z
-template TArray<IWoundManager::TWoundXML::TDamage*>::TArray(TArray<IWoundManager::TWoundXML::TDamage*> const&);
+
 // FUNCTION: SHH 0x102f9910 ?SetAllocLength@?$TArray@PAUTDamage@TWoundXML@IWoundManager@@@@QAEXH@Z
-template void TArray<IWoundManager::TWoundXML::TDamage*>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x102f9ac0 ?Allocate@?$TArray@PAUTDamage@TWoundXML@IWoundManager@@@@CAPAPAUTDamage@TWoundXML@IWoundManager@@H@Z
-template IWoundManager::TWoundXML::TDamage** TArray<IWoundManager::TWoundXML::TDamage*>::Allocate(int);
+
 // FUNCTION: SHH 0x102f9b10 ?Expand@?$TArray@UTPart@IWoundManager@@@@AAEXH@Z
-template void TArray<IWoundManager::TPart>::Expand(int);
+
 // FUNCTION: SHH 0x102f9bb0 ?MoveToNewBuffer@?$TArray@UTPart@IWoundManager@@@@AAEXXZ
-template void TArray<IWoundManager::TPart>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x102f9c70 ?SetAllocLength@?$TArray@PAUTCharacter@TWoundXML@IWoundManager@@@@QAEXH@Z
-template void TArray<IWoundManager::TWoundXML::TCharacter*>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x102f9e20 ?Allocate@?$TArray@PAUTCharacter@TWoundXML@IWoundManager@@@@CAPAPAUTCharacter@TWoundXML@IWoundManager@@H@Z
-template IWoundManager::TWoundXML::TCharacter** TArray<IWoundManager::TWoundXML::TCharacter*>::Allocate(int);
+
 // FUNCTION: SHH 0x102f9e70 ??$Add@PBQAUTCharacter@TWoundXML@IWoundManager@@@?$TArray@PAUTCharacter@TWoundXML@IWoundManager@@@@QAEXPBQAUTCharacter@TWoundXML@IWoundManager@@0@Z
-template void TArray<IWoundManager::TWoundXML::TCharacter*>::Add<IWoundManager::TWoundXML::TCharacter* const*>(IWoundManager::TWoundXML::TCharacter* const*, IWoundManager::TWoundXML::TCharacter* const*);
+
 // FUNCTION: SHH 0x102f9eb0 ?Expand@?$TArray@UTWoundRenderTarget@IWoundManager@@@@AAEXH@Z
-template void TArray<IWoundManager::TWoundRenderTarget>::Expand(int);
+
 // FUNCTION: SHH 0x102f9f50 ?MoveToNewBuffer@?$TArray@UTWoundRenderTarget@IWoundManager@@@@AAEXXZ
-template void TArray<IWoundManager::TWoundRenderTarget>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x102fa840 ?SetAllocLength@?$TArray@UTDamageChoice@IWoundManager@@@@QAEXH@Z
-template void TArray<IWoundManager::TDamageChoice>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x102faa90 ?Allocate@?$TArray@UTDamageChoice@IWoundManager@@@@CAPAUTDamageChoice@IWoundManager@@H@Z
-template IWoundManager::TDamageChoice* TArray<IWoundManager::TDamageChoice>::Allocate(int);
+
 // FUNCTION: SHH 0x102fc540 ??0?$TArray@UTDamage@TWoundXML@IWoundManager@@@@QAE@ABU0@@Z
-template TArray<IWoundManager::TWoundXML::TDamage>::TArray(TArray<IWoundManager::TWoundXML::TDamage> const&);
+
 // FUNCTION: SHH 0x102fc610 ?Add@?$TArray@UTDamage@TWoundXML@IWoundManager@@@@QAEHABUTDamage@TWoundXML@IWoundManager@@@Z
-template int TArray<IWoundManager::TWoundXML::TDamage>::Add(IWoundManager::TWoundXML::TDamage const&);
+
 // FUNCTION: SHH 0x102fc870 ?Erase@?$TArray@UTDamage@TWoundXML@IWoundManager@@@@QAEXPAUTDamage@TWoundXML@IWoundManager@@0@Z
-template void TArray<IWoundManager::TWoundXML::TDamage>::Erase(IWoundManager::TWoundXML::TDamage*, IWoundManager::TWoundXML::TDamage*);
+
 // FUNCTION: SHH 0x102fc970 ?SetAllocLength@?$TArray@UTDamage@TWoundXML@IWoundManager@@@@QAEXH@Z
-template void TArray<IWoundManager::TWoundXML::TDamage>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x102fcaf0 ?Expand@?$TArray@UTDamage@TWoundXML@IWoundManager@@@@AAEXH@Z
-template void TArray<IWoundManager::TWoundXML::TDamage>::Expand(int);
+
 // FUNCTION: SHH 0x102fcb90 ??0?$TArray@UTMeshPart@TWoundXML@IWoundManager@@@@QAE@ABU0@@Z
-template TArray<IWoundManager::TWoundXML::TMeshPart>::TArray(TArray<IWoundManager::TWoundXML::TMeshPart> const&);
+
 // FUNCTION: SHH 0x102fcc60 ?Add@?$TArray@UTMeshPart@TWoundXML@IWoundManager@@@@QAEHABUTMeshPart@TWoundXML@IWoundManager@@@Z
-template int TArray<IWoundManager::TWoundXML::TMeshPart>::Add(IWoundManager::TWoundXML::TMeshPart const&);
+
 // FUNCTION: SHH 0x102fcec0 ?Erase@?$TArray@UTMeshPart@TWoundXML@IWoundManager@@@@QAEXPAUTMeshPart@TWoundXML@IWoundManager@@0@Z
-template void TArray<IWoundManager::TWoundXML::TMeshPart>::Erase(IWoundManager::TWoundXML::TMeshPart*, IWoundManager::TWoundXML::TMeshPart*);
+
 // FUNCTION: SHH 0x102fcfc0 ?SetAllocLength@?$TArray@UTMeshPart@TWoundXML@IWoundManager@@@@QAEXH@Z
-template void TArray<IWoundManager::TWoundXML::TMeshPart>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x102fd130 ?Expand@?$TArray@UTMeshPart@TWoundXML@IWoundManager@@@@AAEXH@Z
-template void TArray<IWoundManager::TWoundXML::TMeshPart>::Expand(int);
+
 // FUNCTION: SHH 0x102fd1d0 ??0?$TArray@UTRenderTarget@TCharacter@TWoundXML@IWoundManager@@@@QAE@ABU0@@Z
-template TArray<IWoundManager::TWoundXML::TCharacter::TRenderTarget>::TArray(TArray<IWoundManager::TWoundXML::TCharacter::TRenderTarget> const&);
+
 // FUNCTION: SHH 0x102fd2a0 ?Add@?$TArray@UTRenderTarget@TCharacter@TWoundXML@IWoundManager@@@@QAEHABUTRenderTarget@TCharacter@TWoundXML@IWoundManager@@@Z
-template int TArray<IWoundManager::TWoundXML::TCharacter::TRenderTarget>::Add(IWoundManager::TWoundXML::TCharacter::TRenderTarget const&);
+
 // FUNCTION: SHH 0x102fd500 ?Erase@?$TArray@UTRenderTarget@TCharacter@TWoundXML@IWoundManager@@@@QAEXPAUTRenderTarget@TCharacter@TWoundXML@IWoundManager@@0@Z
-template void TArray<IWoundManager::TWoundXML::TCharacter::TRenderTarget>::Erase(IWoundManager::TWoundXML::TCharacter::TRenderTarget*, IWoundManager::TWoundXML::TCharacter::TRenderTarget*);
+
 // FUNCTION: SHH 0x102fd610 ?SetAllocLength@?$TArray@UTRenderTarget@TCharacter@TWoundXML@IWoundManager@@@@QAEXH@Z
-template void TArray<IWoundManager::TWoundXML::TCharacter::TRenderTarget>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x102fd7b0 ?Expand@?$TArray@UTRenderTarget@TCharacter@TWoundXML@IWoundManager@@@@AAEXH@Z
-template void TArray<IWoundManager::TWoundXML::TCharacter::TRenderTarget>::Expand(int);
+
 // FUNCTION: SHH 0x102fd850 ??0?$TArray@UTDamagablePart@TWoundXML@IWoundManager@@@@QAE@ABU0@@Z
-template TArray<IWoundManager::TWoundXML::TDamagablePart>::TArray(TArray<IWoundManager::TWoundXML::TDamagablePart> const&);
+
 // FUNCTION: SHH 0x102fd920 ?Add@?$TArray@UTDamagablePart@TWoundXML@IWoundManager@@@@QAEHABUTDamagablePart@TWoundXML@IWoundManager@@@Z
-template int TArray<IWoundManager::TWoundXML::TDamagablePart>::Add(IWoundManager::TWoundXML::TDamagablePart const&);
+
 // FUNCTION: SHH 0x102fdbe0 ?Erase@?$TArray@UTDamagablePart@TWoundXML@IWoundManager@@@@QAEXPAUTDamagablePart@TWoundXML@IWoundManager@@0@Z
-template void TArray<IWoundManager::TWoundXML::TDamagablePart>::Erase(IWoundManager::TWoundXML::TDamagablePart*, IWoundManager::TWoundXML::TDamagablePart*);
+
 // FUNCTION: SHH 0x102fdcf0 ?SetAllocLength@?$TArray@UTDamagablePart@TWoundXML@IWoundManager@@@@QAEXH@Z
-template void TArray<IWoundManager::TWoundXML::TDamagablePart>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x102fdee0 ?Expand@?$TArray@UTDamagablePart@TWoundXML@IWoundManager@@@@AAEXH@Z
-template void TArray<IWoundManager::TWoundXML::TDamagablePart>::Expand(int);
+
 // FUNCTION: SHH 0x102fdf80 ?Add@?$TArray@UTWorldDecal@TWoundXML@IWoundManager@@@@QAEXABU1@@Z
-template void TArray<IWoundManager::TWoundXML::TWorldDecal>::Add(TArray<IWoundManager::TWoundXML::TWorldDecal> const&);
+
 // FUNCTION: SHH 0x102fe020 ?Add@?$TArray@UTWorldDecal@TWoundXML@IWoundManager@@@@QAEHABUTWorldDecal@TWoundXML@IWoundManager@@@Z
-template int TArray<IWoundManager::TWoundXML::TWorldDecal>::Add(IWoundManager::TWoundXML::TWorldDecal const&);
+
 // FUNCTION: SHH 0x102fe2a0 ?Erase@?$TArray@UTWorldDecal@TWoundXML@IWoundManager@@@@QAEXPAUTWorldDecal@TWoundXML@IWoundManager@@0@Z
-template void TArray<IWoundManager::TWoundXML::TWorldDecal>::Erase(IWoundManager::TWoundXML::TWorldDecal*, IWoundManager::TWoundXML::TWorldDecal*);
+
 // FUNCTION: SHH 0x102fe540 ?Expand@?$TArray@UTWorldDecal@TWoundXML@IWoundManager@@@@AAEXH@Z
-template void TArray<IWoundManager::TWoundXML::TWorldDecal>::Expand(int);
+
 // FUNCTION: SHH 0x102fe5e0 ?Add@?$TArray@UTSound@TWoundXML@IWoundManager@@@@QAEXABU1@@Z
-template void TArray<IWoundManager::TWoundXML::TSound>::Add(TArray<IWoundManager::TWoundXML::TSound> const&);
+
 // FUNCTION: SHH 0x102fe680 ?Add@?$TArray@UTSound@TWoundXML@IWoundManager@@@@QAEHABUTSound@TWoundXML@IWoundManager@@@Z
-template int TArray<IWoundManager::TWoundXML::TSound>::Add(IWoundManager::TWoundXML::TSound const&);
+
 // FUNCTION: SHH 0x102fe900 ?Erase@?$TArray@UTSound@TWoundXML@IWoundManager@@@@QAEXPAUTSound@TWoundXML@IWoundManager@@0@Z
-template void TArray<IWoundManager::TWoundXML::TSound>::Erase(IWoundManager::TWoundXML::TSound*, IWoundManager::TWoundXML::TSound*);
+
 // FUNCTION: SHH 0x102feba0 ?Expand@?$TArray@UTSound@TWoundXML@IWoundManager@@@@AAEXH@Z
-template void TArray<IWoundManager::TWoundXML::TSound>::Expand(int);
+
 // FUNCTION: SHH 0x102fec40 ?Add@?$TArray@UTFX@TWoundXML@IWoundManager@@@@QAEXABU1@@Z
-template void TArray<IWoundManager::TWoundXML::TFX>::Add(TArray<IWoundManager::TWoundXML::TFX> const&);
+
 // FUNCTION: SHH 0x102fece0 ?Add@?$TArray@UTFX@TWoundXML@IWoundManager@@@@QAEHABUTFX@TWoundXML@IWoundManager@@@Z
-template int TArray<IWoundManager::TWoundXML::TFX>::Add(IWoundManager::TWoundXML::TFX const&);
+
 // FUNCTION: SHH 0x102ff050 ?Erase@?$TArray@UTFX@TWoundXML@IWoundManager@@@@QAEXPAUTFX@TWoundXML@IWoundManager@@0@Z
-template void TArray<IWoundManager::TWoundXML::TFX>::Erase(IWoundManager::TWoundXML::TFX*, IWoundManager::TWoundXML::TFX*);
+
 // FUNCTION: SHH 0x102ff1b0 ?SetAllocLength@?$TArray@UTFX@TWoundXML@IWoundManager@@@@QAEXH@Z
-template void TArray<IWoundManager::TWoundXML::TFX>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x102ff370 ?Expand@?$TArray@UTFX@TWoundXML@IWoundManager@@@@AAEXH@Z
-template void TArray<IWoundManager::TWoundXML::TFX>::Expand(int);
+
 // FUNCTION: SHH 0x102ff410 ?Add@?$TArray@UTSeverConstraint@TWoundXML@IWoundManager@@@@QAEXABU1@@Z
-template void TArray<IWoundManager::TWoundXML::TSeverConstraint>::Add(TArray<IWoundManager::TWoundXML::TSeverConstraint> const&);
+
 // FUNCTION: SHH 0x102ff4b0 ?Add@?$TArray@UTSeverConstraint@TWoundXML@IWoundManager@@@@QAEHABUTSeverConstraint@TWoundXML@IWoundManager@@@Z
-template int TArray<IWoundManager::TWoundXML::TSeverConstraint>::Add(IWoundManager::TWoundXML::TSeverConstraint const&);
+
 // FUNCTION: SHH 0x102ff740 ?Erase@?$TArray@UTSeverConstraint@TWoundXML@IWoundManager@@@@QAEXPAUTSeverConstraint@TWoundXML@IWoundManager@@0@Z
-template void TArray<IWoundManager::TWoundXML::TSeverConstraint>::Erase(IWoundManager::TWoundXML::TSeverConstraint*, IWoundManager::TWoundXML::TSeverConstraint*);
+
 // FUNCTION: SHH 0x102ff870 ?SetAllocLength@?$TArray@UTSeverConstraint@TWoundXML@IWoundManager@@@@QAEXH@Z
-template void TArray<IWoundManager::TWoundXML::TSeverConstraint>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x102ff9e0 ?Expand@?$TArray@UTSeverConstraint@TWoundXML@IWoundManager@@@@AAEXH@Z
-template void TArray<IWoundManager::TWoundXML::TSeverConstraint>::Expand(int);
+
 // FUNCTION: SHH 0x102ffa80 ?Add@?$TArray@UTChunk@TWoundXML@IWoundManager@@@@QAEXABU1@@Z
-template void TArray<IWoundManager::TWoundXML::TChunk>::Add(TArray<IWoundManager::TWoundXML::TChunk> const&);
+
 // FUNCTION: SHH 0x102ffb10 ?Add@?$TArray@UTChunk@TWoundXML@IWoundManager@@@@QAEHABUTChunk@TWoundXML@IWoundManager@@@Z
-template int TArray<IWoundManager::TWoundXML::TChunk>::Add(IWoundManager::TWoundXML::TChunk const&);
+
 // FUNCTION: SHH 0x102ffd60 ?Erase@?$TArray@UTChunk@TWoundXML@IWoundManager@@@@QAEXPAUTChunk@TWoundXML@IWoundManager@@0@Z
-template void TArray<IWoundManager::TWoundXML::TChunk>::Erase(IWoundManager::TWoundXML::TChunk*, IWoundManager::TWoundXML::TChunk*);
+
 // FUNCTION: SHH 0x102ffe80 ?SetAllocLength@?$TArray@UTChunk@TWoundXML@IWoundManager@@@@QAEXH@Z
-template void TArray<IWoundManager::TWoundXML::TChunk>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x102fffe0 ?Expand@?$TArray@UTChunk@TWoundXML@IWoundManager@@@@AAEXH@Z
-template void TArray<IWoundManager::TWoundXML::TChunk>::Expand(int);
+
 // FUNCTION: SHH 0x10300080 ?Add@?$TArray@UTBillboard@TWoundXML@IWoundManager@@@@QAEXABU1@@Z
-template void TArray<IWoundManager::TWoundXML::TBillboard>::Add(TArray<IWoundManager::TWoundXML::TBillboard> const&);
+
 // FUNCTION: SHH 0x10300120 ?Add@?$TArray@UTBillboard@TWoundXML@IWoundManager@@@@QAEHABUTBillboard@TWoundXML@IWoundManager@@@Z
-template int TArray<IWoundManager::TWoundXML::TBillboard>::Add(IWoundManager::TWoundXML::TBillboard const&);
+
 // FUNCTION: SHH 0x10300380 ?Erase@?$TArray@UTBillboard@TWoundXML@IWoundManager@@@@QAEXPAUTBillboard@TWoundXML@IWoundManager@@0@Z
-template void TArray<IWoundManager::TWoundXML::TBillboard>::Erase(IWoundManager::TWoundXML::TBillboard*, IWoundManager::TWoundXML::TBillboard*);
+
 // FUNCTION: SHH 0x10300620 ?Expand@?$TArray@UTBillboard@TWoundXML@IWoundManager@@@@AAEXH@Z
-template void TArray<IWoundManager::TWoundXML::TBillboard>::Expand(int);
+
 // FUNCTION: SHH 0x103006c0 ?Add@?$TArray@UTCharacterDecal@TWoundXML@IWoundManager@@@@QAEXABU1@@Z
-template void TArray<IWoundManager::TWoundXML::TCharacterDecal>::Add(TArray<IWoundManager::TWoundXML::TCharacterDecal> const&);
+
 // FUNCTION: SHH 0x10300760 ?Add@?$TArray@UTCharacterDecal@TWoundXML@IWoundManager@@@@QAEHABUTCharacterDecal@TWoundXML@IWoundManager@@@Z
-template int TArray<IWoundManager::TWoundXML::TCharacterDecal>::Add(IWoundManager::TWoundXML::TCharacterDecal const&);
+
 // FUNCTION: SHH 0x103009c0 ?Erase@?$TArray@UTCharacterDecal@TWoundXML@IWoundManager@@@@QAEXPAUTCharacterDecal@TWoundXML@IWoundManager@@0@Z
-template void TArray<IWoundManager::TWoundXML::TCharacterDecal>::Erase(IWoundManager::TWoundXML::TCharacterDecal*, IWoundManager::TWoundXML::TCharacterDecal*);
+
 // FUNCTION: SHH 0x10300c60 ?Expand@?$TArray@UTCharacterDecal@TWoundXML@IWoundManager@@@@AAEXH@Z
-template void TArray<IWoundManager::TWoundXML::TCharacterDecal>::Expand(int);
+
 // FUNCTION: SHH 0x10300d00 ?Add@?$TArray@UTSpawnGroup@TWoundXML@IWoundManager@@@@QAEXABU1@@Z
-template void TArray<IWoundManager::TWoundXML::TSpawnGroup>::Add(TArray<IWoundManager::TWoundXML::TSpawnGroup> const&);
+
 // FUNCTION: SHH 0x10300da0 ?Add@?$TArray@UTSpawnGroup@TWoundXML@IWoundManager@@@@QAEHABUTSpawnGroup@TWoundXML@IWoundManager@@@Z
-template int TArray<IWoundManager::TWoundXML::TSpawnGroup>::Add(IWoundManager::TWoundXML::TSpawnGroup const&);
+
 // FUNCTION: SHH 0x10301000 ?Erase@?$TArray@UTSpawnGroup@TWoundXML@IWoundManager@@@@QAEXPAUTSpawnGroup@TWoundXML@IWoundManager@@0@Z
-template void TArray<IWoundManager::TWoundXML::TSpawnGroup>::Erase(IWoundManager::TWoundXML::TSpawnGroup*, IWoundManager::TWoundXML::TSpawnGroup*);
+
 // FUNCTION: SHH 0x10301130 ?SetAllocLength@?$TArray@UTSpawnGroup@TWoundXML@IWoundManager@@@@QAEXH@Z
-template void TArray<IWoundManager::TWoundXML::TSpawnGroup>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x103012a0 ?Expand@?$TArray@UTSpawnGroup@TWoundXML@IWoundManager@@@@AAEXH@Z
-template void TArray<IWoundManager::TWoundXML::TSpawnGroup>::Expand(int);
+
 // FUNCTION: SHH 0x10301340 ?Add@?$TArray@UTKillGroup@TWoundXML@IWoundManager@@@@QAEXABU1@@Z
-template void TArray<IWoundManager::TWoundXML::TKillGroup>::Add(TArray<IWoundManager::TWoundXML::TKillGroup> const&);
+
 // FUNCTION: SHH 0x103013e0 ?Add@?$TArray@UTKillGroup@TWoundXML@IWoundManager@@@@QAEHABUTKillGroup@TWoundXML@IWoundManager@@@Z
-template int TArray<IWoundManager::TWoundXML::TKillGroup>::Add(IWoundManager::TWoundXML::TKillGroup const&);
+
 // FUNCTION: SHH 0x10301640 ?Erase@?$TArray@UTKillGroup@TWoundXML@IWoundManager@@@@QAEXPAUTKillGroup@TWoundXML@IWoundManager@@0@Z
-template void TArray<IWoundManager::TWoundXML::TKillGroup>::Erase(IWoundManager::TWoundXML::TKillGroup*, IWoundManager::TWoundXML::TKillGroup*);
+
 // FUNCTION: SHH 0x10301770 ?SetAllocLength@?$TArray@UTKillGroup@TWoundXML@IWoundManager@@@@QAEXH@Z
-template void TArray<IWoundManager::TWoundXML::TKillGroup>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x103018e0 ?Expand@?$TArray@UTKillGroup@TWoundXML@IWoundManager@@@@AAEXH@Z
-template void TArray<IWoundManager::TWoundXML::TKillGroup>::Expand(int);
+
 // FUNCTION: SHH 0x10301980 ?Add@?$TArray@UTCharacter@TWoundXML@IWoundManager@@@@QAEXABU1@@Z
-template void TArray<IWoundManager::TWoundXML::TCharacter>::Add(TArray<IWoundManager::TWoundXML::TCharacter> const&);
+
 // FUNCTION: SHH 0x10301a10 ?Add@?$TArray@UTCharacter@TWoundXML@IWoundManager@@@@QAEHABUTCharacter@TWoundXML@IWoundManager@@@Z
-template int TArray<IWoundManager::TWoundXML::TCharacter>::Add(IWoundManager::TWoundXML::TCharacter const&);
+
 // FUNCTION: SHH 0x10301c60 ?Erase@?$TArray@UTCharacter@TWoundXML@IWoundManager@@@@QAEXPAUTCharacter@TWoundXML@IWoundManager@@0@Z
-template void TArray<IWoundManager::TWoundXML::TCharacter>::Erase(IWoundManager::TWoundXML::TCharacter*, IWoundManager::TWoundXML::TCharacter*);
+
 // FUNCTION: SHH 0x10301d80 ?SetAllocLength@?$TArray@UTCharacter@TWoundXML@IWoundManager@@@@QAEXH@Z
-template void TArray<IWoundManager::TWoundXML::TCharacter>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10301f30 ?Expand@?$TArray@UTCharacter@TWoundXML@IWoundManager@@@@AAEXH@Z
-template void TArray<IWoundManager::TWoundXML::TCharacter>::Expand(int);
+
 // FUNCTION: SHH 0x10301fd0 ?Add@?$TArray@PAUTDamage@TWoundXML@IWoundManager@@@@QAEXABU1@@Z
-template void TArray<IWoundManager::TWoundXML::TDamage*>::Add(TArray<IWoundManager::TWoundXML::TDamage*> const&);
+
 // FUNCTION: SHH 0x10302060 ?Erase@?$TArray@PAUTDamage@TWoundXML@IWoundManager@@@@QAEXPAPAUTDamage@TWoundXML@IWoundManager@@0@Z
-template void TArray<IWoundManager::TWoundXML::TDamage*>::Erase(IWoundManager::TWoundXML::TDamage**, IWoundManager::TWoundXML::TDamage**);
+
 // FUNCTION: SHH 0x10302140 ?SetAllocLength@?$TArray@UTPart@IWoundManager@@@@QAEXH@Z
-template void TArray<IWoundManager::TPart>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x103022f0 ?Allocate@?$TArray@UTPart@IWoundManager@@@@CAPAUTPart@IWoundManager@@H@Z
-template IWoundManager::TPart* TArray<IWoundManager::TPart>::Allocate(int);
+
 // FUNCTION: SHH 0x10302340 ?SetAllocLength@?$TArray@UTWoundRenderTarget@IWoundManager@@@@QAEXH@Z
-template void TArray<IWoundManager::TWoundRenderTarget>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x103024e0 ?Allocate@?$TArray@UTWoundRenderTarget@IWoundManager@@@@CAPAUTWoundRenderTarget@IWoundManager@@H@Z
-template IWoundManager::TWoundRenderTarget* TArray<IWoundManager::TWoundRenderTarget>::Allocate(int);
+
 // FUNCTION: SHH 0x10302860 ?Erase@?$TArray@UTDamageChoice@IWoundManager@@@@QAEXPAUTDamageChoice@IWoundManager@@0@Z
-template void TArray<IWoundManager::TDamageChoice>::Erase(IWoundManager::TDamageChoice*, IWoundManager::TDamageChoice*);
+
 // FUNCTION: SHH 0x10303d70 ??4?$TArray@UTDamage@TWoundXML@IWoundManager@@@@QAEAAU0@ABU0@@Z
-template TArray<IWoundManager::TWoundXML::TDamage>& TArray<IWoundManager::TWoundXML::TDamage>::operator=(TArray<IWoundManager::TWoundXML::TDamage> const&);
+
 // FUNCTION: SHH 0x10303e50 ?Add@?$TArray@UTDamage@TWoundXML@IWoundManager@@@@QAEXABU1@@Z
-template void TArray<IWoundManager::TWoundXML::TDamage>::Add(TArray<IWoundManager::TWoundXML::TDamage> const&);
+
 // FUNCTION: SHH 0x10303ef0 ?Allocate@?$TArray@UTDamage@TWoundXML@IWoundManager@@@@CAPAUTDamage@TWoundXML@IWoundManager@@H@Z
-template IWoundManager::TWoundXML::TDamage* TArray<IWoundManager::TWoundXML::TDamage>::Allocate(int);
+
 // FUNCTION: SHH 0x10303f40 ?MoveToNewBuffer@?$TArray@UTDamage@TWoundXML@IWoundManager@@@@AAEXXZ
-template void TArray<IWoundManager::TWoundXML::TDamage>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10304090 ??4?$TArray@UTMeshPart@TWoundXML@IWoundManager@@@@QAEAAU0@ABU0@@Z
-template TArray<IWoundManager::TWoundXML::TMeshPart>& TArray<IWoundManager::TWoundXML::TMeshPart>::operator=(TArray<IWoundManager::TWoundXML::TMeshPart> const&);
+
 // FUNCTION: SHH 0x10304170 ?Add@?$TArray@UTMeshPart@TWoundXML@IWoundManager@@@@QAEXABU1@@Z
-template void TArray<IWoundManager::TWoundXML::TMeshPart>::Add(TArray<IWoundManager::TWoundXML::TMeshPart> const&);
+
 // FUNCTION: SHH 0x10304200 ?Allocate@?$TArray@UTMeshPart@TWoundXML@IWoundManager@@@@CAPAUTMeshPart@TWoundXML@IWoundManager@@H@Z
-template IWoundManager::TWoundXML::TMeshPart* TArray<IWoundManager::TWoundXML::TMeshPart>::Allocate(int);
+
 // FUNCTION: SHH 0x10304250 ?MoveToNewBuffer@?$TArray@UTMeshPart@TWoundXML@IWoundManager@@@@AAEXXZ
-template void TArray<IWoundManager::TWoundXML::TMeshPart>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x103043c0 ??4?$TArray@UTRenderTarget@TCharacter@TWoundXML@IWoundManager@@@@QAEAAU0@ABU0@@Z
-template TArray<IWoundManager::TWoundXML::TCharacter::TRenderTarget>& TArray<IWoundManager::TWoundXML::TCharacter::TRenderTarget>::operator=(TArray<IWoundManager::TWoundXML::TCharacter::TRenderTarget> const&);
+
 // FUNCTION: SHH 0x103044a0 ?Add@?$TArray@UTRenderTarget@TCharacter@TWoundXML@IWoundManager@@@@QAEXABU1@@Z
-template void TArray<IWoundManager::TWoundXML::TCharacter::TRenderTarget>::Add(TArray<IWoundManager::TWoundXML::TCharacter::TRenderTarget> const&);
+
 // FUNCTION: SHH 0x10304530 ?Allocate@?$TArray@UTRenderTarget@TCharacter@TWoundXML@IWoundManager@@@@CAPAUTRenderTarget@TCharacter@TWoundXML@IWoundManager@@H@Z
-template IWoundManager::TWoundXML::TCharacter::TRenderTarget* TArray<IWoundManager::TWoundXML::TCharacter::TRenderTarget>::Allocate(int);
+
 // FUNCTION: SHH 0x10304580 ?MoveToNewBuffer@?$TArray@UTRenderTarget@TCharacter@TWoundXML@IWoundManager@@@@AAEXXZ
-template void TArray<IWoundManager::TWoundXML::TCharacter::TRenderTarget>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10304710 ??4?$TArray@UTDamagablePart@TWoundXML@IWoundManager@@@@QAEAAU0@ABU0@@Z
-template TArray<IWoundManager::TWoundXML::TDamagablePart>& TArray<IWoundManager::TWoundXML::TDamagablePart>::operator=(TArray<IWoundManager::TWoundXML::TDamagablePart> const&);
+
 // FUNCTION: SHH 0x103047f0 ?Add@?$TArray@UTDamagablePart@TWoundXML@IWoundManager@@@@QAEXABU1@@Z
-template void TArray<IWoundManager::TWoundXML::TDamagablePart>::Add(TArray<IWoundManager::TWoundXML::TDamagablePart> const&);
+
 // FUNCTION: SHH 0x10304880 ?Allocate@?$TArray@UTDamagablePart@TWoundXML@IWoundManager@@@@CAPAUTDamagablePart@TWoundXML@IWoundManager@@H@Z
-template IWoundManager::TWoundXML::TDamagablePart* TArray<IWoundManager::TWoundXML::TDamagablePart>::Allocate(int);
+
 // FUNCTION: SHH 0x103048d0 ?MoveToNewBuffer@?$TArray@UTDamagablePart@TWoundXML@IWoundManager@@@@AAEXXZ
-template void TArray<IWoundManager::TWoundXML::TDamagablePart>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10304a60 ?Allocate@?$TArray@UTWorldDecal@TWoundXML@IWoundManager@@@@CAPAUTWorldDecal@TWoundXML@IWoundManager@@H@Z
-template IWoundManager::TWoundXML::TWorldDecal* TArray<IWoundManager::TWoundXML::TWorldDecal>::Allocate(int);
+
 // FUNCTION: SHH 0x10304b30 ??$Add@PBUTWorldDecal@TWoundXML@IWoundManager@@@?$TArray@UTWorldDecal@TWoundXML@IWoundManager@@@@QAEXPBUTWorldDecal@TWoundXML@IWoundManager@@0@Z
-template void TArray<IWoundManager::TWoundXML::TWorldDecal>::Add<IWoundManager::TWoundXML::TWorldDecal const*>(IWoundManager::TWoundXML::TWorldDecal const*, IWoundManager::TWoundXML::TWorldDecal const*);
+
 // FUNCTION: SHH 0x10304d20 ?Allocate@?$TArray@UTSound@TWoundXML@IWoundManager@@@@CAPAUTSound@TWoundXML@IWoundManager@@H@Z
-template IWoundManager::TWoundXML::TSound* TArray<IWoundManager::TWoundXML::TSound>::Allocate(int);
+
 // FUNCTION: SHH 0x10304df0 ??$Add@PBUTSound@TWoundXML@IWoundManager@@@?$TArray@UTSound@TWoundXML@IWoundManager@@@@QAEXPBUTSound@TWoundXML@IWoundManager@@0@Z
-template void TArray<IWoundManager::TWoundXML::TSound>::Add<IWoundManager::TWoundXML::TSound const*>(IWoundManager::TWoundXML::TSound const*, IWoundManager::TWoundXML::TSound const*);
+
 // FUNCTION: SHH 0x10304fe0 ?Allocate@?$TArray@UTFX@TWoundXML@IWoundManager@@@@CAPAUTFX@TWoundXML@IWoundManager@@H@Z
-template IWoundManager::TWoundXML::TFX* TArray<IWoundManager::TWoundXML::TFX>::Allocate(int);
+
 // FUNCTION: SHH 0x103050f0 ??$Add@PBUTFX@TWoundXML@IWoundManager@@@?$TArray@UTFX@TWoundXML@IWoundManager@@@@QAEXPBUTFX@TWoundXML@IWoundManager@@0@Z
-template void TArray<IWoundManager::TWoundXML::TFX>::Add<IWoundManager::TWoundXML::TFX const*>(IWoundManager::TWoundXML::TFX const*, IWoundManager::TWoundXML::TFX const*);
+
 // FUNCTION: SHH 0x103051b0 ?Allocate@?$TArray@UTSeverConstraint@TWoundXML@IWoundManager@@@@CAPAUTSeverConstraint@TWoundXML@IWoundManager@@H@Z
-template IWoundManager::TWoundXML::TSeverConstraint* TArray<IWoundManager::TWoundXML::TSeverConstraint>::Allocate(int);
+
 // FUNCTION: SHH 0x10305280 ??$Add@PBUTSeverConstraint@TWoundXML@IWoundManager@@@?$TArray@UTSeverConstraint@TWoundXML@IWoundManager@@@@QAEXPBUTSeverConstraint@TWoundXML@IWoundManager@@0@Z
-template void TArray<IWoundManager::TWoundXML::TSeverConstraint>::Add<IWoundManager::TWoundXML::TSeverConstraint const*>(IWoundManager::TWoundXML::TSeverConstraint const*, IWoundManager::TWoundXML::TSeverConstraint const*);
+
 // FUNCTION: SHH 0x10305470 ?Allocate@?$TArray@UTChunk@TWoundXML@IWoundManager@@@@CAPAUTChunk@TWoundXML@IWoundManager@@H@Z
-template IWoundManager::TWoundXML::TChunk* TArray<IWoundManager::TWoundXML::TChunk>::Allocate(int);
+
 // FUNCTION: SHH 0x10305540 ??$Add@PBUTChunk@TWoundXML@IWoundManager@@@?$TArray@UTChunk@TWoundXML@IWoundManager@@@@QAEXPBUTChunk@TWoundXML@IWoundManager@@0@Z
-template void TArray<IWoundManager::TWoundXML::TChunk>::Add<IWoundManager::TWoundXML::TChunk const*>(IWoundManager::TWoundXML::TChunk const*, IWoundManager::TWoundXML::TChunk const*);
+
 // FUNCTION: SHH 0x10305730 ?Allocate@?$TArray@UTBillboard@TWoundXML@IWoundManager@@@@CAPAUTBillboard@TWoundXML@IWoundManager@@H@Z
-template IWoundManager::TWoundXML::TBillboard* TArray<IWoundManager::TWoundXML::TBillboard>::Allocate(int);
+
 // FUNCTION: SHH 0x10305800 ??$Add@PBUTBillboard@TWoundXML@IWoundManager@@@?$TArray@UTBillboard@TWoundXML@IWoundManager@@@@QAEXPBUTBillboard@TWoundXML@IWoundManager@@0@Z
-template void TArray<IWoundManager::TWoundXML::TBillboard>::Add<IWoundManager::TWoundXML::TBillboard const*>(IWoundManager::TWoundXML::TBillboard const*, IWoundManager::TWoundXML::TBillboard const*);
+
 // FUNCTION: SHH 0x103059f0 ?Allocate@?$TArray@UTCharacterDecal@TWoundXML@IWoundManager@@@@CAPAUTCharacterDecal@TWoundXML@IWoundManager@@H@Z
-template IWoundManager::TWoundXML::TCharacterDecal* TArray<IWoundManager::TWoundXML::TCharacterDecal>::Allocate(int);
+
 // FUNCTION: SHH 0x10305ac0 ??$Add@PBUTCharacterDecal@TWoundXML@IWoundManager@@@?$TArray@UTCharacterDecal@TWoundXML@IWoundManager@@@@QAEXPBUTCharacterDecal@TWoundXML@IWoundManager@@0@Z
-template void TArray<IWoundManager::TWoundXML::TCharacterDecal>::Add<IWoundManager::TWoundXML::TCharacterDecal const*>(IWoundManager::TWoundXML::TCharacterDecal const*, IWoundManager::TWoundXML::TCharacterDecal const*);
+
 // FUNCTION: SHH 0x10305cb0 ?Allocate@?$TArray@UTSpawnGroup@TWoundXML@IWoundManager@@@@CAPAUTSpawnGroup@TWoundXML@IWoundManager@@H@Z
-template IWoundManager::TWoundXML::TSpawnGroup* TArray<IWoundManager::TWoundXML::TSpawnGroup>::Allocate(int);
+
 // FUNCTION: SHH 0x10305d80 ??$Add@PBUTSpawnGroup@TWoundXML@IWoundManager@@@?$TArray@UTSpawnGroup@TWoundXML@IWoundManager@@@@QAEXPBUTSpawnGroup@TWoundXML@IWoundManager@@0@Z
-template void TArray<IWoundManager::TWoundXML::TSpawnGroup>::Add<IWoundManager::TWoundXML::TSpawnGroup const*>(IWoundManager::TWoundXML::TSpawnGroup const*, IWoundManager::TWoundXML::TSpawnGroup const*);
+
 // FUNCTION: SHH 0x10305f70 ?Allocate@?$TArray@UTKillGroup@TWoundXML@IWoundManager@@@@CAPAUTKillGroup@TWoundXML@IWoundManager@@H@Z
-template IWoundManager::TWoundXML::TKillGroup* TArray<IWoundManager::TWoundXML::TKillGroup>::Allocate(int);
+
 // FUNCTION: SHH 0x10306040 ??$Add@PBUTKillGroup@TWoundXML@IWoundManager@@@?$TArray@UTKillGroup@TWoundXML@IWoundManager@@@@QAEXPBUTKillGroup@TWoundXML@IWoundManager@@0@Z
-template void TArray<IWoundManager::TWoundXML::TKillGroup>::Add<IWoundManager::TWoundXML::TKillGroup const*>(IWoundManager::TWoundXML::TKillGroup const*, IWoundManager::TWoundXML::TKillGroup const*);
+
 // FUNCTION: SHH 0x10306230 ?Allocate@?$TArray@UTCharacter@TWoundXML@IWoundManager@@@@CAPAUTCharacter@TWoundXML@IWoundManager@@H@Z
-template IWoundManager::TWoundXML::TCharacter* TArray<IWoundManager::TWoundXML::TCharacter>::Allocate(int);
+
 // FUNCTION: SHH 0x10306280 ?MoveToNewBuffer@?$TArray@UTCharacter@TWoundXML@IWoundManager@@@@AAEXXZ
-template void TArray<IWoundManager::TWoundXML::TCharacter>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10306300 ??$Add@PBUTCharacter@TWoundXML@IWoundManager@@@?$TArray@UTCharacter@TWoundXML@IWoundManager@@@@QAEXPBUTCharacter@TWoundXML@IWoundManager@@0@Z
-template void TArray<IWoundManager::TWoundXML::TCharacter>::Add<IWoundManager::TWoundXML::TCharacter const*>(IWoundManager::TWoundXML::TCharacter const*, IWoundManager::TWoundXML::TCharacter const*);
+
 // FUNCTION: SHH 0x103064d0 ??$Add@PBQAUTDamage@TWoundXML@IWoundManager@@@?$TArray@PAUTDamage@TWoundXML@IWoundManager@@@@QAEXPBQAUTDamage@TWoundXML@IWoundManager@@0@Z
-template void TArray<IWoundManager::TWoundXML::TDamage*>::Add<IWoundManager::TWoundXML::TDamage* const*>(IWoundManager::TWoundXML::TDamage* const*, IWoundManager::TWoundXML::TDamage* const*);
+
 // FUNCTION: SHH 0x10306510 ?Erase@?$TArray@UTPart@IWoundManager@@@@QAEXPAUTPart@IWoundManager@@0@Z
-template void TArray<IWoundManager::TPart>::Erase(IWoundManager::TPart*, IWoundManager::TPart*);
+
 // FUNCTION: SHH 0x103069e0 ?Reset@?$TArray@UTDamage@TWoundXML@IWoundManager@@@@QAEXXZ
-template void TArray<IWoundManager::TWoundXML::TDamage>::Reset();
+
 // FUNCTION: SHH 0x10306aa0 ??$Add@PBUTDamage@TWoundXML@IWoundManager@@@?$TArray@UTDamage@TWoundXML@IWoundManager@@@@QAEXPBUTDamage@TWoundXML@IWoundManager@@0@Z
-template void TArray<IWoundManager::TWoundXML::TDamage>::Add<IWoundManager::TWoundXML::TDamage const*>(IWoundManager::TWoundXML::TDamage const*, IWoundManager::TWoundXML::TDamage const*);
+
 // FUNCTION: SHH 0x10306bb0 ?Reset@?$TArray@UTMeshPart@TWoundXML@IWoundManager@@@@QAEXXZ
-template void TArray<IWoundManager::TWoundXML::TMeshPart>::Reset();
+
 // FUNCTION: SHH 0x10306c70 ??$Add@PBUTMeshPart@TWoundXML@IWoundManager@@@?$TArray@UTMeshPart@TWoundXML@IWoundManager@@@@QAEXPBUTMeshPart@TWoundXML@IWoundManager@@0@Z
-template void TArray<IWoundManager::TWoundXML::TMeshPart>::Add<IWoundManager::TWoundXML::TMeshPart const*>(IWoundManager::TWoundXML::TMeshPart const*, IWoundManager::TWoundXML::TMeshPart const*);
+
 // FUNCTION: SHH 0x10306dd0 ?Reset@?$TArray@UTRenderTarget@TCharacter@TWoundXML@IWoundManager@@@@QAEXXZ
-template void TArray<IWoundManager::TWoundXML::TCharacter::TRenderTarget>::Reset();
+
 // FUNCTION: SHH 0x10306e90 ??$Add@PBUTRenderTarget@TCharacter@TWoundXML@IWoundManager@@@?$TArray@UTRenderTarget@TCharacter@TWoundXML@IWoundManager@@@@QAEXPBUTRenderTarget@TCharacter@TWoundXML@IWoundManager@@0@Z
-template void TArray<IWoundManager::TWoundXML::TCharacter::TRenderTarget>::Add<IWoundManager::TWoundXML::TCharacter::TRenderTarget const*>(IWoundManager::TWoundXML::TCharacter::TRenderTarget const*, IWoundManager::TWoundXML::TCharacter::TRenderTarget const*);
+
 // FUNCTION: SHH 0x10306ed0 ?Reset@?$TArray@UTDamagablePart@TWoundXML@IWoundManager@@@@QAEXXZ
-template void TArray<IWoundManager::TWoundXML::TDamagablePart>::Reset();
+
 // FUNCTION: SHH 0x10306f90 ??$Add@PBUTDamagablePart@TWoundXML@IWoundManager@@@?$TArray@UTDamagablePart@TWoundXML@IWoundManager@@@@QAEXPBUTDamagablePart@TWoundXML@IWoundManager@@0@Z
-template void TArray<IWoundManager::TWoundXML::TDamagablePart>::Add<IWoundManager::TWoundXML::TDamagablePart const*>(IWoundManager::TWoundXML::TDamagablePart const*, IWoundManager::TWoundXML::TDamagablePart const*);
+
 // FUNCTION: SHH 0x10306fd0 ??4?$TArray@PAUTDamage@TWoundXML@IWoundManager@@@@QAEAAU0@ABU0@@Z
-template TArray<IWoundManager::TWoundXML::TDamage*>& TArray<IWoundManager::TWoundXML::TDamage*>::operator=(TArray<IWoundManager::TWoundXML::TDamage*> const&);
+
 
 // FUNCTION: SHH 0x102ecc10 ??_E?$TArray@UTDamage@TWoundXML@IWoundManager@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x102ecd50 ??_G?$TArray@UTMeshPart@TWoundXML@IWoundManager@@@@UAEPAXI@Z
@@ -5366,50 +5366,50 @@ template TArray<IWoundManager::TWoundXML::TDamage*>& TArray<IWoundManager::TWoun
 // FUNCTION: SHH 0x102ed410 ??_G?$TArray@UTDamageChoice@IWoundManager@@@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x103004b0 ?SetAllocLength@?$TArray@UTBillboard@TWoundXML@IWoundManager@@@@QAEXH@Z
-template void TArray<IWoundManager::TWoundXML::TBillboard>::SetAllocLength(int);
+
 
 // FUNCTION: SHH 0x102f8100 ?SetLength@?$TArray@UTWorldDecal@TWoundXML@IWoundManager@@@@QAEXHABUTWorldDecal@TWoundXML@IWoundManager@@@Z
-template void TArray<IWoundManager::TWoundXML::TWorldDecal>::SetLength(int, IWoundManager::TWoundXML::TWorldDecal const&);
+
 // FUNCTION: SHH 0x102f8330 ?SetLength@?$TArray@UTSound@TWoundXML@IWoundManager@@@@QAEXHABUTSound@TWoundXML@IWoundManager@@@Z
-template void TArray<IWoundManager::TWoundXML::TSound>::SetLength(int, IWoundManager::TWoundXML::TSound const&);
+
 // FUNCTION: SHH 0x102f8560 ?SetLength@?$TArray@UTFX@TWoundXML@IWoundManager@@@@QAEXHABUTFX@TWoundXML@IWoundManager@@@Z
-template void TArray<IWoundManager::TWoundXML::TFX>::SetLength(int, IWoundManager::TWoundXML::TFX const&);
+
 // FUNCTION: SHH 0x102f87f0 ?SetLength@?$TArray@UTSeverConstraint@TWoundXML@IWoundManager@@@@QAEXHABUTSeverConstraint@TWoundXML@IWoundManager@@@Z // A retail referent still differs in the byte comparison.
-template void TArray<IWoundManager::TWoundXML::TSeverConstraint>::SetLength(int, IWoundManager::TWoundXML::TSeverConstraint const&);
+
 // FUNCTION: SHH 0x102f8a20 ?SetLength@?$TArray@UTChunk@TWoundXML@IWoundManager@@@@QAEXHABUTChunk@TWoundXML@IWoundManager@@@Z
-template void TArray<IWoundManager::TWoundXML::TChunk>::SetLength(int, IWoundManager::TWoundXML::TChunk const&);
+
 // FUNCTION: SHH 0x102f8c40 ?SetLength@?$TArray@UTBillboard@TWoundXML@IWoundManager@@@@QAEXHABUTBillboard@TWoundXML@IWoundManager@@@Z // A retail referent still differs in the byte comparison.
-template void TArray<IWoundManager::TWoundXML::TBillboard>::SetLength(int, IWoundManager::TWoundXML::TBillboard const&);
+
 // FUNCTION: SHH 0x102f8e70 ?SetLength@?$TArray@UTCharacterDecal@TWoundXML@IWoundManager@@@@QAEXHABUTCharacterDecal@TWoundXML@IWoundManager@@@Z
-template void TArray<IWoundManager::TWoundXML::TCharacterDecal>::SetLength(int, IWoundManager::TWoundXML::TCharacterDecal const&);
+
 // FUNCTION: SHH 0x102f90a0 ?SetLength@?$TArray@UTSpawnGroup@TWoundXML@IWoundManager@@@@QAEXHABUTSpawnGroup@TWoundXML@IWoundManager@@@Z
-template void TArray<IWoundManager::TWoundXML::TSpawnGroup>::SetLength(int, IWoundManager::TWoundXML::TSpawnGroup const&);
+
 // FUNCTION: SHH 0x102f92d0 ?SetLength@?$TArray@UTKillGroup@TWoundXML@IWoundManager@@@@QAEXHABUTKillGroup@TWoundXML@IWoundManager@@@Z
-template void TArray<IWoundManager::TWoundXML::TKillGroup>::SetLength(int, IWoundManager::TWoundXML::TKillGroup const&);
+
 // FUNCTION: SHH 0x102fe3d0 ?SetAllocLength@?$TArray@UTWorldDecal@TWoundXML@IWoundManager@@@@QAEXH@Z // The emitted instructions still differ from retail.
-template void TArray<IWoundManager::TWoundXML::TWorldDecal>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x102fea30 ?SetAllocLength@?$TArray@UTSound@TWoundXML@IWoundManager@@@@QAEXH@Z // The emitted instructions still differ from retail.
-template void TArray<IWoundManager::TWoundXML::TSound>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10300af0 ?SetAllocLength@?$TArray@UTCharacterDecal@TWoundXML@IWoundManager@@@@QAEXH@Z // The emitted instructions still differ from retail.
-template void TArray<IWoundManager::TWoundXML::TCharacterDecal>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10304ab0 ?MoveToNewBuffer@?$TArray@UTWorldDecal@TWoundXML@IWoundManager@@@@AAEXXZ
-template void TArray<IWoundManager::TWoundXML::TWorldDecal>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10304d70 ?MoveToNewBuffer@?$TArray@UTSound@TWoundXML@IWoundManager@@@@AAEXXZ
-template void TArray<IWoundManager::TWoundXML::TSound>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10305030 ?MoveToNewBuffer@?$TArray@UTFX@TWoundXML@IWoundManager@@@@AAEXXZ
-template void TArray<IWoundManager::TWoundXML::TFX>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10305200 ?MoveToNewBuffer@?$TArray@UTSeverConstraint@TWoundXML@IWoundManager@@@@AAEXXZ // The emitted instructions still differ from retail.
-template void TArray<IWoundManager::TWoundXML::TSeverConstraint>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x103054c0 ?MoveToNewBuffer@?$TArray@UTChunk@TWoundXML@IWoundManager@@@@AAEXXZ // The emitted instructions still differ from retail.
-template void TArray<IWoundManager::TWoundXML::TChunk>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10305780 ?MoveToNewBuffer@?$TArray@UTBillboard@TWoundXML@IWoundManager@@@@AAEXXZ // The emitted instructions still differ from retail.
-template void TArray<IWoundManager::TWoundXML::TBillboard>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10305a40 ?MoveToNewBuffer@?$TArray@UTCharacterDecal@TWoundXML@IWoundManager@@@@AAEXXZ // The emitted instructions still differ from retail.
-template void TArray<IWoundManager::TWoundXML::TCharacterDecal>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10305d00 ?MoveToNewBuffer@?$TArray@UTSpawnGroup@TWoundXML@IWoundManager@@@@AAEXXZ // The emitted instructions still differ from retail.
-template void TArray<IWoundManager::TWoundXML::TSpawnGroup>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10305fc0 ?MoveToNewBuffer@?$TArray@UTKillGroup@TWoundXML@IWoundManager@@@@AAEXXZ
-template void TArray<IWoundManager::TWoundXML::TKillGroup>::MoveToNewBuffer();
+
 
 // Template instances and compiler-generated functions emitted by the recovered code.
 // FUNCTION: SHH 0x102dfc10 ??1TXMLChunk@ChunkSystem@@QAE@XZ
@@ -5480,51 +5480,51 @@ template void TArray<IWoundManager::TWoundXML::TKillGroup>::MoveToNewBuffer();
 // FUNCTION: SHH 0x10307460 ??$placement_new@UTFX@TWoundXML@IWoundManager@@U123@@@YAPAUTFX@TWoundXML@IWoundManager@@PAXABU012@@Z
 
 // FUNCTION: SHH 0x102e28a0 ??C?$TResource@UTRndTexture@@@@QAEPAUTRndTexture@@XZ
-template TRndTexture* TResource<TRndTexture>::operator->();
+
 // FUNCTION: SHH 0x10302620 ??$Serialize@UTWoundXML@IWoundManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTWoundXML@IWoundManager@@AAUTArchive@@@Z
-template void TXMLPropertyTextStreamWriter::Serialize<IWoundManager::TWoundXML>(TXMLPropertyFormatter&, char const*, IWoundManager::TWoundXML&, TArchive&);
+
 // FUNCTION: SHH 0x102e72a0 ??$XML_ChildValueList@UTIDString@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTIDString@@@@@Z
 #include "XMLDataLoader.hpp"
-template void TXMLPropertyFormatter::XML_ChildValueList<TIDString>(char const*, TArray<TIDString>&);
+
 // FUNCTION: SHH 0x102e8b60 ??$XML_Element@UTQuat@@@TXMLPropertyFormatter@@QAEXPBDAAUTQuat@@00@Z
-template void TXMLPropertyFormatter::XML_Element<TQuat>(char const*, TQuat&, char const*, char const*);
+
 // FUNCTION: SHH 0x102e8d20 ??$XML_Element@UTAxisAngle@@@TXMLPropertyFormatter@@QAEXPBDAAUTAxisAngle@@00@Z
-template void TXMLPropertyFormatter::XML_Element<TAxisAngle>(char const*, TAxisAngle&, char const*, char const*);
+
 // FUNCTION: SHH 0x102e96a0 ??$XML_ElementList@UTMeshPart@TWoundXML@IWoundManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTMeshPart@TWoundXML@IWoundManager@@@@H@Z
-template void TXMLPropertyFormatter::XML_ElementList<IWoundManager::TWoundXML::TMeshPart>(char const*, TArray<IWoundManager::TWoundXML::TMeshPart>&, int);
+
 // FUNCTION: SHH 0x102eaae0 ??$XML_SerializeBinary@UTWoundXML@IWoundManager@@@TXMLDataLoader@@SA_NAAUTWoundXML@IWoundManager@@ABUTFileName@@@Z
-template bool TXMLDataLoader::XML_SerializeBinary<IWoundManager::TWoundXML>(IWoundManager::TWoundXML&, TFileName const&);
+
 // FUNCTION: SHH 0x102ed6f0 ??$XML_Element@UTQuat@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTQuat@@11@Z
-template void TXMLPropertyTextStreamWriter::XML_Element<TQuat>(TXMLPropertyFormatter&, char const*, TQuat&, char const*, char const*);
+
 // FUNCTION: SHH 0x102ed990 ??$XML_Element@UTAxisAngle@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAxisAngle@@11@Z
-template void TXMLPropertyTextStreamWriter::XML_Element<TAxisAngle>(TXMLPropertyFormatter&, char const*, TAxisAngle&, char const*, char const*);
+
 // FUNCTION: SHH 0x102f01e0 ??$XML_ChildValueList@UTIDString@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTIDString@@@@@Z
-template void TXMLPropertyTextStreamReader::XML_ChildValueList<TIDString>(TXMLPropertyFormatter&, char const*, TArray<TIDString>&);
+
 // FUNCTION: SHH 0x102f0460 ??$XML_ChildValueList@UTIDString@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTIDString@@@@@Z
-template void TXMLPropertyBinaryStreamReader::XML_ChildValueList<TIDString>(TXMLPropertyFormatter&, char const*, TArray<TIDString>&);
+
 // FUNCTION: SHH 0x102f0560 ??$XML_ChildValueList@UTIDString@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTIDString@@@@@Z
-template void TXMLPropertyTextStreamWriter::XML_ChildValueList<TIDString>(TXMLPropertyFormatter&, char const*, TArray<TIDString>&);
+
 // FUNCTION: SHH 0x102f0730 ??$XML_ChildValueList@UTIDString@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTIDString@@@@@Z
-template void TXMLPropertyBinaryStreamWriter::XML_ChildValueList<TIDString>(TXMLPropertyFormatter&, char const*, TArray<TIDString>&);
+
 // FUNCTION: SHH 0x102f27a0 ??$Res_DeserializeBinary@UTWoundXML@IWoundManager@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
-template void* TXMLDataLoader::Res_DeserializeBinary<IWoundManager::TWoundXML>(TArchive&, int, TFileName const&, void*);
+
 // FUNCTION: SHH 0x102f2cb0 ??$Res_DeserializeText@UTWoundXML@IWoundManager@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
-template void* TXMLDataLoader::Res_DeserializeText<IWoundManager::TWoundXML>(TArchive&, int, TFileName const&, void*);
+
 // FUNCTION: SHH 0x102f31e0 ??$XML_SerializeBinary@UTWoundXML@IWoundManager@@@TXMLPropertyArchiveHandler@@QAE_NAAUTWoundXML@IWoundManager@@AAUTArchive@@@Z
-template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<IWoundManager::TWoundXML>(IWoundManager::TWoundXML&, TArchive&);
+
 // FUNCTION: SHH 0x102fa1b0 ??$XML_DeserializeBinary@UTWoundXML@IWoundManager@@@TXMLPropertyArchiveHandler@@QAE_NAAUTWoundXML@IWoundManager@@AAUTArchive@@@Z
-template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<IWoundManager::TWoundXML>(IWoundManager::TWoundXML&, TArchive&);
+
 // FUNCTION: SHH 0x102fa400 ??$XML_DeserializeText@UTWoundXML@IWoundManager@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTWoundXML@IWoundManager@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
-template bool TXMLPropertyArchiveHandler::XML_DeserializeText<IWoundManager::TWoundXML>(char const*, IWoundManager::TWoundXML&, TArchive&, int, TSaxParserInterface*);
+
 // FUNCTION: SHH 0x102fa530 ??$Serialize@UTWoundXML@IWoundManager@@@TXMLPropertyFormatter@@AAEXPBDAAUTWoundXML@IWoundManager@@AAUTArchive@@@Z
-template void TXMLPropertyFormatter::Serialize<IWoundManager::TWoundXML>(char const*, IWoundManager::TWoundXML&, TArchive&);
+
 // FUNCTION: SHH 0x10302530 ??$XML_DeserializeText@UTWoundXML@IWoundManager@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTWoundXML@IWoundManager@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
-template bool TXMLPropertyArchiveHandler::XML_DeserializeText<IWoundManager::TWoundXML>(char const*, IWoundManager::TWoundXML&, TTextReader&, TSaxParserInterface*);
+
 // FUNCTION: SHH 0x10306690 ??$Deserialize@UTWoundXML@IWoundManager@@@TXMLPropertyFormatter@@AAEXPBDAAUTWoundXML@IWoundManager@@PBUTXMLPropNodeLink@@@Z
-template void TXMLPropertyFormatter::Deserialize<IWoundManager::TWoundXML>(char const*, IWoundManager::TWoundXML&, TXMLPropNodeLink const*);
+
 // FUNCTION: SHH 0x102e9d20 ??$XML_Deserialize@UTWoundXML@IWoundManager@@@TXMLDataLoader@@SA_NPBDAAUTWoundXML@IWoundManager@@ABUTFileName@@_N@Z
-template bool TXMLDataLoader::XML_Deserialize<IWoundManager::TWoundXML>(const char*, IWoundManager::TWoundXML&, const TFileName&, bool);
+
 // FUNCTION: SHH 0x102f2940 ??$XML_DeserializeDelegate@UTWoundXML@IWoundManager@@@TXMLDataLoader@@SA_NPBDAAUTWoundXML@IWoundManager@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
-template bool TXMLDataLoader::XML_DeserializeDelegate<IWoundManager::TWoundXML>(const char*, IWoundManager::TWoundXML&, const TFileName&, unsigned int, void* (*)(TArchive&, int, const TFileName&, void*));
+
 // FUNCTION: SHH 0x102f2e70 ??$XML_SerializeBinaryOnlyIfNeeded@UTWoundXML@IWoundManager@@@TXMLDataLoader@@SAXAAUTWoundXML@IWoundManager@@ABUTFileName@@I@Z
-template void TXMLDataLoader::XML_SerializeBinaryOnlyIfNeeded<IWoundManager::TWoundXML>(IWoundManager::TWoundXML&, const TFileName&, unsigned int);
+

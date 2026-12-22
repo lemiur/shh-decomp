@@ -177,24 +177,24 @@ void TCharacterProfile::End(EActiveCharacterProfiler type) { // FUNCTION: SHH 0x
 // FUNCTION: SHH 0x10576940 ?SetAllocLength@?$TArray@PAUTCharacterProfile@@@@QAEXH@Z
 // FUNCTION: SHH 0x10576af0 ?Allocate@?$TArray@PAUTCharacterProfile@@@@CAPAPAUTCharacterProfile@@H@Z
 
-template TArray<TCharacterProfile*>::TArray();
-template TArray<TCharacterProfile*>::~TArray();
-template void TArray<TCharacterProfile*>::Clear();
-template void TArray<TCharacterProfile*>::OnHeapSwitch();
-template void TArray<TCharacterProfile*>::OnHeapReset();
-template int TArray<TCharacterProfile*>::Add(TCharacterProfile* const&);
-template bool TArray<TCharacterProfile*>::Remove(int);
-template TCharacterProfile*& TArray<TCharacterProfile*>::At(int);
-template void TArray<TCharacterProfile*>::Erase(TCharacterProfile**, TCharacterProfile**);
-template void TArray<TCharacterProfile*>::Expand(int);
-template void TArray<TCharacterProfile*>::MoveToNewBuffer();
-template void TArray<TCharacterProfile*>::SetAllocLength(int);
-template TCharacterProfile** TArray<TCharacterProfile*>::Allocate(int);
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x10576b40 ?CreateInstance@?$TScriptDefTemplate@UIActiveCharacterProfileManager@@@@UAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IActiveCharacterProfileManager>::CreateInstance();
+
 // FUNCTION: SHH 0x10576cc0 ?GetTypeInfo@?$TScriptDefTemplate@UIActiveCharacterProfileManager@@@@UAE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TScriptDefTemplate<IActiveCharacterProfileManager>::GetTypeInfo();
+
 // FUNCTION: SHH 0x10576cf0 ?CreateDefaultInstance@?$TScriptDefTemplate@UIActiveCharacterProfileManager@@@@MAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IActiveCharacterProfileManager>::CreateDefaultInstance();
+
 // FUNCTION: SHH 0x10576e90 ??_G?$TScriptDefTemplate@UIActiveCharacterProfileManager@@@@UAEPAXI@Z

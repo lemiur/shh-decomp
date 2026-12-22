@@ -396,17 +396,17 @@ float IPain::Multisample(IObject* pObject, int handle) // FUNCTION: SHH 0x104d67
 // FUNCTION: SHH 0x104d7920 ?SetAllocLength@?$TArray@UTTrackObject@IPain@@@@QAEXH@Z
 // FUNCTION: SHH 0x104d7b70 ?Allocate@?$TArray@UTTrackObject@IPain@@@@CAPAUTTrackObject@IPain@@H@Z
 
-template TArray<IPain::TTrackObject>::TArray();
-template TArray<IPain::TTrackObject>::~TArray();
-template void TArray<IPain::TTrackObject>::OnHeapSwitch();
-template void TArray<IPain::TTrackObject>::OnHeapReset();
-template int TArray<IPain::TTrackObject>::Add(IPain::TTrackObject const&);
-template bool TArray<IPain::TTrackObject>::Remove(int);
-template IPain::TTrackObject& TArray<IPain::TTrackObject>::At(int);
-template void TArray<IPain::TTrackObject>::Erase(IPain::TTrackObject*, IPain::TTrackObject*);
-template void TArray<IPain::TTrackObject>::Expand(int);
-template void TArray<IPain::TTrackObject>::MoveToNewBuffer();
-template void TArray<IPain::TTrackObject>::SetAllocLength(int);
-template IPain::TTrackObject* TArray<IPain::TTrackObject>::Allocate(int);
+
+
+
+
+
+
+
+
+
+
+
+
 // FUNCTION: SHH 0x104d7490 ??$Prop_AddInstPtrList@UICharacter@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$TArray@U?$IInstancePtr@UICharacter@@@@@@FG@Z
-template TProperty* TScriptDef::Prop_AddInstPtrList<ICharacter>(const char*, TArray<IInstancePtr<ICharacter> >&, short, unsigned short);
+

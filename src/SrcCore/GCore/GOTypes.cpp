@@ -666,39 +666,39 @@ inline bool TInstRenderDataCollisionBoundHandler::OnHandleUpdate(TInstHandleData
 // FUNCTION: SHH 0x10223060 ?Allocate@?$TArray@PAUTInstHandleData@@@@CAPAPAUTInstHandleData@@H@Z
 // FUNCTION: SHH 0x102230b0 ?Erase@?$TArray@PAUTInstHandleData@@@@QAEXPAPAUTInstHandleData@@0@Z
 
-template TArray<TTypeInfoPrim>::TArray(TArray<TTypeInfoPrim> const&);
-template TArray<TInstRenderData*>::TArray();
-template TArray<TInstRenderData*>::~TArray();
-template void TArray<TInstRenderData*>::OnHeapSwitch();
-template void TArray<TInstRenderData*>::OnHeapReset();
-template TArray<TInstHandleData*>::TArray();
-template TArray<TInstHandleData*>::~TArray();
-template void TArray<TInstHandleData*>::OnHeapSwitch();
-template void TArray<TInstHandleData*>::OnHeapReset();
-template int TArray<TInstHandleData*>::Add(TInstHandleData* const&);
-template IInstancePtr<IObject> const& TArray<IInstancePtr<IObject> >::At(int)const ;
-template TTypeInfoPrim const& TArray<TTypeInfoPrim>::At(int)const ;
-template TInstRenderData*& TArray<TInstRenderData*>::At(int);
-template TInstHandleData*& TArray<TInstHandleData*>::At(int);
-template void TArray<TInstHandleData*>::Expand(int);
-template void TArray<TInstHandleData*>::MoveToNewBuffer();
-template void TArray<TTypeInfoPrim>::Add<TTypeInfoPrim const*>(TTypeInfoPrim const*, TTypeInfoPrim const*);
-template void TArray<TInstHandleData*>::SetAllocLength(int);
-template TInstHandleData** TArray<TInstHandleData*>::Allocate(int);
-template void TArray<TInstHandleData*>::Erase(TInstHandleData**, TInstHandleData**);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // FUNCTION: SHH 0x10222ab0 ?Add@?$TArray@UTTypeInfoPrim@@@@QAEXABU1@@Z
-template void TArray<TTypeInfoPrim>::Add(TArray<TTypeInfoPrim> const&);
+
 
 // FUNCTION: SHH 0x10222620 ??$rtti_cast@UTInstRenderDataCylinder@@@@YAPAUTInstRenderDataCylinder@@PAUTRTTI@@@Z
-template TInstRenderDataCylinder* rtti_cast<TInstRenderDataCylinder>(TRTTI*);
+
 // FUNCTION: SHH 0x10222700 ??$rtti_cast@UTInstRenderDataSphere@@@@YAPAUTInstRenderDataSphere@@PAUTRTTI@@@Z
-template TInstRenderDataSphere* rtti_cast<TInstRenderDataSphere>(TRTTI*);
+
 // FUNCTION: SHH 0x10222770 ??$rtti_cast@UTInstRenderDataBox@@@@YAPAUTInstRenderDataBox@@PAUTRTTI@@@Z
-template TInstRenderDataBox* rtti_cast<TInstRenderDataBox>(TRTTI*);
+
 
 #include "StdRTTI.h"
 // FUNCTION: SHH 0x102227e0 ??$rtti_cast@UTPhantom@physics@@@@YAPAUTPhantom@physics@@PAUTRTTI@@@Z
-template physics::TPhantom* rtti_cast<physics::TPhantom>(TRTTI*);
+
 
 // FUNCTION: SHH 0x1021fb20 ?GetTypeInfo@TInstRenderDataBox@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x1021fb50 ?IsTypeOf@TInstRenderDataBox@@UBE_NUTTypeInfoPrim@@@Z
@@ -716,4 +716,4 @@ template physics::TPhantom* rtti_cast<physics::TPhantom>(TRTTI*);
 // FUNCTION: SHH 0x1021ff20 ?GetTypeName@TInstRenderDataCylinder@@UAEPBDXZ
 // FUNCTION: SHH 0x1021ff40 ??_ETInstRenderDataCylinder@@UAEPAXI@Z
 // FUNCTION: SHH 0x10222690 ??$rtti_cast@UTInstHandleDataPosition@@@@YAPAUTInstHandleDataPosition@@PAUTRTTI@@@Z
-template TInstHandleDataPosition* rtti_cast<TInstHandleDataPosition>(TRTTI*);
+

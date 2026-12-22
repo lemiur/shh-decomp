@@ -906,15 +906,15 @@ void TCommit_FlyToTarget::SetOffset(bool start, const TVector& value, float blen
 // FUNCTION: SHH 0x10cee9c0 ??_E?$TArray@UTSwarmBone@TSwarmAttachmentManager@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10ceea00 ??1?$TArray@UTSwarmBone@TSwarmAttachmentManager@@@@UAE@XZ
 
-template ISwarm* rtti_cast<ISwarm>(TRTTI*);
-template TSwarmAttachmentManager::TSwarmBone* TArray<TSwarmAttachmentManager::TSwarmBone>::Insert(TSwarmAttachmentManager::TSwarmBone*, const TSwarmAttachmentManager::TSwarmBone&);
-template void TArray<TSwarmAttachmentManager::TSwarmBone>::Expand(int);
-template void TArray<TSwarmAttachmentManager::TSwarmBone>::MoveToNewBuffer();
-template void opt::MoveBackwards<TSwarmAttachmentManager::TSwarmBone*, TSwarmAttachmentManager::TSwarmBone*>(TSwarmAttachmentManager::TSwarmBone*, TSwarmAttachmentManager::TSwarmBone*, TSwarmAttachmentManager::TSwarmBone*);
-template void TArray<TSwarmAttachmentManager::TSwarmBone>::SetAllocLength(int);
-template TSwarmAttachmentManager::TSwarmBone* TArray<TSwarmAttachmentManager::TSwarmBone>::Allocate(int);
-template void TArray<TSwarmAttachmentManager::TSwarmBone>::Erase(TSwarmAttachmentManager::TSwarmBone*, TSwarmAttachmentManager::TSwarmBone*);
-template void opt::Move<TSwarmAttachmentManager::TSwarmBone*, TSwarmAttachmentManager::TSwarmBone*>(TSwarmAttachmentManager::TSwarmBone*, TSwarmAttachmentManager::TSwarmBone*, TSwarmAttachmentManager::TSwarmBone*);
-template TSmoother<TVector>::~TSmoother();
-template void TSmoother<TVector>::Update(float);
-template TVector Smooth<TVector>(const TVector&, const TVector&, TVector&, float, float);
+
+
+
+
+
+
+
+
+
+
+
+

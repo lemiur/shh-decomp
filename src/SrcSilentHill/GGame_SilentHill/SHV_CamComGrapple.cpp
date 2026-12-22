@@ -459,56 +459,56 @@ int TCamComGrapple::TBehavior::SortDistance(TBehavior** pObject1, TBehavior** pO
 #include "StdDynArray.hpp"
 
 // FUNCTION: SHH 0x10d27c60 ??1?$TArray@PAUTBehavior@TCamComGrapple@@@@UAE@XZ
-template TArray<TCamComGrapple::TBehavior*>::~TArray();
+
 // FUNCTION: SHH 0x10d27d50 ?Clear@?$TArray@PAUTBehavior@TCamComGrapple@@@@QAEXXZ
-template void TArray<TCamComGrapple::TBehavior*>::Clear();
+
 // FUNCTION: SHH 0x10d27dd0 ?OnHeapSwitch@?$TArray@PAUTBehavior@TCamComGrapple@@@@UAEXXZ
-template void TArray<TCamComGrapple::TBehavior*>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10d27e10 ?OnHeapReset@?$TArray@PAUTBehavior@TCamComGrapple@@@@UAEXXZ
-template void TArray<TCamComGrapple::TBehavior*>::OnHeapReset();
+
 // FUNCTION: SHH 0x10d27ed0 ?Add@?$TArray@PAUTBehavior@TCamComGrapple@@@@QAEHABQAUTBehavior@TCamComGrapple@@@Z
-template int TArray<TCamComGrapple::TBehavior*>::Add(TCamComGrapple::TBehavior* const&);
+
 // FUNCTION: SHH 0x10d28030 ?Sort@?$TArray@PAUTBehavior@TCamComGrapple@@@@QAEXP6AHPBQAUTBehavior@TCamComGrapple@@0@Z@Z
-template void TArray<TCamComGrapple::TBehavior*>::Sort(int (__cdecl*)(TCamComGrapple::TBehavior* const*, TCamComGrapple::TBehavior* const*));
+
 // FUNCTION: SHH 0x10d283b0 ?At@?$TArray@PAUTBehavior@TCamComGrapple@@@@QAEAAPAUTBehavior@TCamComGrapple@@H@Z
 
 // FUNCTION: SHH 0x10d284a0 ?Sort@?$TArray@PAUTBehavior@TCamComGrapple@@@@QAEXHHP6AHPBQAUTBehavior@TCamComGrapple@@0@Z@Z
-template void TArray<TCamComGrapple::TBehavior*>::Sort(int, int, int (__cdecl*)(TCamComGrapple::TBehavior* const*, TCamComGrapple::TBehavior* const*));
+
 // FUNCTION: SHH 0x10d285b0 ?Expand@?$TArray@PAUTBehavior@TCamComGrapple@@@@AAEXH@Z
-template void TArray<TCamComGrapple::TBehavior*>::Expand(int);
+
 // FUNCTION: SHH 0x10d28650 ?MoveToNewBuffer@?$TArray@PAUTBehavior@TCamComGrapple@@@@AAEXXZ
-template void TArray<TCamComGrapple::TBehavior*>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10d28970 ?SetAllocLength@?$TArray@PAUTBehavior@TCamComGrapple@@@@QAEXH@Z
-template void TArray<TCamComGrapple::TBehavior*>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10d28b20 ?Allocate@?$TArray@PAUTBehavior@TCamComGrapple@@@@CAPAPAUTBehavior@TCamComGrapple@@H@Z
 
 // FUNCTION: SHH 0x10d28d40 ?Erase@?$TArray@PAUTBehavior@TCamComGrapple@@@@QAEXPAPAUTBehavior@TCamComGrapple@@0@Z
-template void TArray<TCamComGrapple::TBehavior*>::Erase(TCamComGrapple::TBehavior**, TCamComGrapple::TBehavior**);
+
 
 // FUNCTION: SHH 0x10d276d0 ??0?$TArray@UTBehavior@TCamComGrapple@@@@QAE@XZ
-template TArray<TCamComGrapple::TBehavior>::TArray();
+
 // FUNCTION: SHH 0x10d27750 ??1?$TArray@UTBehavior@TCamComGrapple@@@@UAE@XZ
-template TArray<TCamComGrapple::TBehavior>::~TArray();
+
 // FUNCTION: SHH 0x10d27860 ?Clear@?$TArray@UTBehavior@TCamComGrapple@@@@QAEXXZ
-template void TArray<TCamComGrapple::TBehavior>::Clear();
+
 // FUNCTION: SHH 0x10d27900 ?OnHeapSwitch@?$TArray@UTBehavior@TCamComGrapple@@@@UAEXXZ
-template void TArray<TCamComGrapple::TBehavior>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10d27940 ?OnHeapReset@?$TArray@UTBehavior@TCamComGrapple@@@@UAEXXZ
-template void TArray<TCamComGrapple::TBehavior>::OnHeapReset();
+
 // FUNCTION: SHH 0x10d27a20 ?Add@?$TArray@UTBehavior@TCamComGrapple@@@@QAEHABUTBehavior@TCamComGrapple@@@Z
-template int TArray<TCamComGrapple::TBehavior>::Add(TCamComGrapple::TBehavior const&);
+
 // FUNCTION: SHH 0x10d281a0 ?At@?$TArray@UTBehavior@TCamComGrapple@@@@QAEAAUTBehavior@TCamComGrapple@@H@Z
 
 // FUNCTION: SHH 0x10d28290 ?Expand@?$TArray@UTBehavior@TCamComGrapple@@@@AAEXH@Z
-template void TArray<TCamComGrapple::TBehavior>::Expand(int);
+
 // FUNCTION: SHH 0x10d28330 ?MoveToNewBuffer@?$TArray@UTBehavior@TCamComGrapple@@@@AAEXXZ
-template void TArray<TCamComGrapple::TBehavior>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10d28700 ?SetAllocLength@?$TArray@UTBehavior@TCamComGrapple@@@@QAEXH@Z
-template void TArray<TCamComGrapple::TBehavior>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10d28860 ?Allocate@?$TArray@UTBehavior@TCamComGrapple@@@@CAPAUTBehavior@TCamComGrapple@@H@Z
 
 // FUNCTION: SHH 0x10d28b70 ?Erase@?$TArray@UTBehavior@TCamComGrapple@@@@QAEXPAUTBehavior@TCamComGrapple@@0@Z
-template void TArray<TCamComGrapple::TBehavior>::Erase(TCamComGrapple::TBehavior*, TCamComGrapple::TBehavior*);
+
 
 
 

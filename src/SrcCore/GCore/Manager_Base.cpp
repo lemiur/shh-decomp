@@ -297,17 +297,17 @@ TManager_Base* TManager_Base::Game_GetManager() // FUNCTION: SHH 0x1023d6b0
 // FUNCTION: SHH 0x1023e100 ??_G?$TArray@UTFileName@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1023e140 ?At@?$TArray@UTFileName@@@@QAEAAUTFileName@@H@Z
 
-template TArray<TFileName>::~TArray();
-template void TArray<TFileName>::OnHeapSwitch();
-template void TArray<TFileName>::OnHeapReset();
-template TFileName& TArray<TFileName>::At(int);
+
+
+
+
 
 // FUNCTION: SHH 0x1023dba0 ??0?$TArray@UTPair@TStandardPersistent@@@@QAE@XZ
-template TArray<TStandardPersistent::TPair>::TArray();
+
 // FUNCTION: SHH 0x1023dc20 ??1?$TArray@UTPair@TStandardPersistent@@@@UAE@XZ
-template TArray<TStandardPersistent::TPair>::~TArray();
+
 // FUNCTION: SHH 0x1023dd30 ?OnHeapSwitch@?$TArray@UTPair@TStandardPersistent@@@@UAEXXZ
-template void TArray<TStandardPersistent::TPair>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x1023dd70 ?OnHeapReset@?$TArray@UTPair@TStandardPersistent@@@@UAEXXZ
-template void TArray<TStandardPersistent::TPair>::OnHeapReset();
+
 // FUNCTION: SHH 0x1023e0c0 ??_E?$TArray@UTPair@TStandardPersistent@@@@UAEPAXI@Z

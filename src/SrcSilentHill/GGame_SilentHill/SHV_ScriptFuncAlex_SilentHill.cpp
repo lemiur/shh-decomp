@@ -527,4 +527,4 @@ void char_script_Alex::SetPlayerDied() // FUNCTION: SHH 0x10de6c20
 }
 
 // FUNCTION: SHH 0x10de70f0 ??$rtti_cast@UTCamComInvestigation@@@@YAPAUTCamComInvestigation@@PAUTRTTI@@@Z
-template TCamComInvestigation* rtti_cast<TCamComInvestigation>(TRTTI*);
+

@@ -754,108 +754,108 @@ void TAnimationEvent::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x
 // FUNCTION: SHH 0x104f9e00 ??0THoming@@QAE@XZ
 // FUNCTION: SHH 0x104fa050 ??_GTSequenceControllerItem@@UAEPAXI@Z
 // FUNCTION: SHH 0x104fa090 ??0?$TArray@UTAnimationEvent@@@@QAE@XZ
-template TArray<TAnimationEvent>::TArray();
+
 // FUNCTION: SHH 0x104fa110 ??1?$TArray@UTAnimationEvent@@@@UAE@XZ
-template TArray<TAnimationEvent>::~TArray();
+
 // FUNCTION: SHH 0x104fa230 ?OnHeapSwitch@?$TArray@UTAnimationEvent@@@@UAEXXZ
-template void TArray<TAnimationEvent>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x104fa270 ?OnHeapReset@?$TArray@UTAnimationEvent@@@@UAEXXZ
-template void TArray<TAnimationEvent>::OnHeapReset();
+
 // FUNCTION: SHH 0x104fa360 ?Sort@?$TArray@PBD@@QAEXP6AHPBQBD0@Z@Z
-template void TArray<char const*>::Sort(int (__cdecl*)(char const* const*, char const* const*));
+
 // FUNCTION: SHH 0x104fa390 ??$rtti_cast@UTSequenceControllerItem@@@@YAPAUTSequenceControllerItem@@PAUTRTTI@@@Z
-template TSequenceControllerItem* rtti_cast<TSequenceControllerItem>(TRTTI*);
+
 // FUNCTION: SHH 0x104fa400 ??_E?$TArray@UTAnimationEvent@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x104fa440 ?PropConstructor@?$TControllerItemInterface@UTSequenceControllerItem@@@@SAPAXXZ
-template void* TControllerItemInterface<TSequenceControllerItem>::PropConstructor();
+
 // FUNCTION: SHH 0x104fa460 ?Destructor@?$TControllerItemInterface@UTSequenceControllerItem@@@@SAXPAX@Z
-template void TControllerItemInterface<TSequenceControllerItem>::Destructor(void*);
+
 // FUNCTION: SHH 0x104fa4b0 ?Constructor@?$TControllerItemInterface@UTSequenceControllerItem@@@@SAPAUTSequenceControllerItem@@XZ
-template TSequenceControllerItem* TControllerItemInterface<TSequenceControllerItem>::Constructor();
+
 // FUNCTION: SHH 0x104fa5e0 ?At@?$TArray@UTAnimationEvent@@@@QAEAAUTAnimationEvent@@H@Z
-template TAnimationEvent& TArray<TAnimationEvent>::At(int);
+
 // FUNCTION: SHH 0x104fa6d0 ?Sort@?$TArray@PBD@@QAEXHHP6AHPBQBD0@Z@Z
-template void TArray<char const*>::Sort(int, int, int (__cdecl*)(char const* const*, char const* const*));
+
 // FUNCTION: SHH 0x104fa7e0 ??$Prop_AddGrpList__@UTAnimationEvent@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTAnimationEvent@@@@FG0H@Z
-template TProperty* TPropertySystem::Prop_AddGrpList__<TAnimationEvent, TScriptDef>(const char*, TArray<TAnimationEvent>&, short, unsigned short, const char*, int);
+
 // FUNCTION: SHH 0x104fab30 ??1?$TProperty_GroupList@UTAnimationEvent@@@@UAE@XZ
 // FUNCTION: SHH 0x104fab50 ??1TAnimationEvent@@QAE@XZ
 // FUNCTION: SHH 0x104fabd0 ?GetTypeInfo@?$TProperty_GroupList@UTAnimationEvent@@@@UBE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TProperty_GroupList<TAnimationEvent>::GetTypeInfo() const;
+
 // FUNCTION: SHH 0x104fac00 ?IsTypeOf@?$TProperty_GroupList@UTAnimationEvent@@@@UBE_NUTTypeInfoPrim@@@Z
-template bool TProperty_GroupList<TAnimationEvent>::IsTypeOf(TTypeInfoPrim) const;
+
 // FUNCTION: SHH 0x104fac80 ?GetParentTypeInfo@?$TProperty_GroupList@UTAnimationEvent@@@@UBE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TProperty_GroupList<TAnimationEvent>::GetParentTypeInfo() const;
+
 // FUNCTION: SHH 0x104facb0 ?GetTypeName@?$TProperty_GroupList@UTAnimationEvent@@@@UAEPBDXZ
-template char const* TProperty_GroupList<TAnimationEvent>::GetTypeName();
+
 // FUNCTION: SHH 0x104facd0 ?NewProperty@?$TProperty_GroupList@UTAnimationEvent@@@@UBEPAUTProperty@@XZ
-template TProperty* TProperty_GroupList<TAnimationEvent>::NewProperty() const;
+
 // FUNCTION: SHH 0x104fadb0 ?GetPropertyDataPtrForItem@?$TProperty_GroupList@UTAnimationEvent@@@@UBEPAXQAXF@Z
-template void* TProperty_GroupList<TAnimationEvent>::GetPropertyDataPtrForItem(void* const, short) const;
+
 // FUNCTION: SHH 0x104fade0 ?GetValue@?$TProperty_GroupList@UTAnimationEvent@@@@UBEPAUTAnimationEvent@@QAXF@Z
-template TAnimationEvent* TProperty_GroupList<TAnimationEvent>::GetValue(void* const, short) const;
+
 // FUNCTION: SHH 0x104fae80 ?SetValue@?$TProperty_GroupList@UTAnimationEvent@@@@UAEXPAXABQAUTAnimationEvent@@F@Z
-template void TProperty_GroupList<TAnimationEvent>::SetValue(void*, TAnimationEvent* const&, short);
+
 // FUNCTION: SHH 0x104faf90 ?SerializeList@?$TProperty_GroupList@UTAnimationEvent@@@@MAEXAAUTArchive@@PAX1@Z
-template void TProperty_GroupList<TAnimationEvent>::SerializeList(TArchive&, void*, void*);
+
 // FUNCTION: SHH 0x104fb0f0 ?SerializeItem@?$TProperty_GroupList@UTAnimationEvent@@@@MAEXAAUTArchive@@PAX1F@Z
-template void TProperty_GroupList<TAnimationEvent>::SerializeItem(TArchive&, void*, void*, short);
+
 // FUNCTION: SHH 0x104fb150 ?ConstrainItem@?$TProperty_GroupList@UTAnimationEvent@@@@MAEXPAXF@Z
-template void TProperty_GroupList<TAnimationEvent>::ConstrainItem(void*, short);
+
 // FUNCTION: SHH 0x104fb190 ?NewProperty@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTAnimationEvent@@@@UTAnimationEvent@@UTProperty_GroupInterface@@PAU2@@@UBEPAUTProperty@@XZ
-template TProperty* TPropertyTemplateBase<TProperty_GroupList<TAnimationEvent>, TAnimationEvent, TProperty_GroupInterface, TAnimationEvent*>::NewProperty() const;
+
 // FUNCTION: SHH 0x104fb240 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTAnimationEvent@@@@UTAnimationEvent@@UTProperty_GroupInterface@@PAU2@@@UAEHQAX0@Z
-template int TPropertyTemplateBase<TProperty_GroupList<TAnimationEvent>, TAnimationEvent, TProperty_GroupInterface, TAnimationEvent*>::AddItem(void* const, void* const);
+
 // FUNCTION: SHH 0x104fb330 ?RemoveItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTAnimationEvent@@@@UTAnimationEvent@@UTProperty_GroupInterface@@PAU2@@@UAEXQAXF@Z
-template void TPropertyTemplateBase<TProperty_GroupList<TAnimationEvent>, TAnimationEvent, TProperty_GroupInterface, TAnimationEvent*>::RemoveItem(void* const, short);
+
 // FUNCTION: SHH 0x104fb370 ?GetListLength@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTAnimationEvent@@@@UTAnimationEvent@@UTProperty_GroupInterface@@PAU2@@@UBEHQAX@Z
-template int TPropertyTemplateBase<TProperty_GroupList<TAnimationEvent>, TAnimationEvent, TProperty_GroupInterface, TAnimationEvent*>::GetListLength(void* const) const;
+
 // FUNCTION: SHH 0x104fb3b0 ?SetToDefault@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTAnimationEvent@@@@UTAnimationEvent@@UTProperty_GroupInterface@@PAU2@@@UAEXPAX0F@Z
-template void TPropertyTemplateBase<TProperty_GroupList<TAnimationEvent>, TAnimationEvent, TProperty_GroupInterface, TAnimationEvent*>::SetToDefault(void*, void*, short);
+
 // FUNCTION: SHH 0x104fb410 ?Serialize@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTAnimationEvent@@@@UTAnimationEvent@@UTProperty_GroupInterface@@PAU2@@@UAEXAAUTArchive@@PAX1F@Z
-template void TPropertyTemplateBase<TProperty_GroupList<TAnimationEvent>, TAnimationEvent, TProperty_GroupInterface, TAnimationEvent*>::Serialize(TArchive&, void*, void*, short);
+
 // FUNCTION: SHH 0x104fb490 ?Constrain@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTAnimationEvent@@@@UTAnimationEvent@@UTProperty_GroupInterface@@PAU2@@@UAEXPAXF@Z
-template void TPropertyTemplateBase<TProperty_GroupList<TAnimationEvent>, TAnimationEvent, TProperty_GroupInterface, TAnimationEvent*>::Constrain(void*, short);
+
 // FUNCTION: SHH 0x104fb540 ?GetList@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTAnimationEvent@@@@UTAnimationEvent@@UTProperty_GroupInterface@@PAU2@@@MBEAAU?$TArray@UTAnimationEvent@@@@QAX@Z
-template TArray<TAnimationEvent>& TPropertyTemplateBase<TProperty_GroupList<TAnimationEvent>, TAnimationEvent, TProperty_GroupInterface, TAnimationEvent*>::GetList(void* const) const;
+
 // FUNCTION: SHH 0x104fb5a0 ?GetData@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTAnimationEvent@@@@UTAnimationEvent@@UTProperty_GroupInterface@@PAU2@@@MBEAAUTAnimationEvent@@QAXF@Z
-template TAnimationEvent& TPropertyTemplateBase<TProperty_GroupList<TAnimationEvent>, TAnimationEvent, TProperty_GroupInterface, TAnimationEvent*>::GetData(void* const, short) const;
+
 // FUNCTION: SHH 0x104fb660 ?IsEqualItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTAnimationEvent@@@@UTAnimationEvent@@UTProperty_GroupInterface@@PAU2@@@MAE_NPAXPAUTProperty@@00F@Z
-template bool TPropertyTemplateBase<TProperty_GroupList<TAnimationEvent>, TAnimationEvent, TProperty_GroupInterface, TAnimationEvent*>::IsEqualItem(void*, TProperty*, void*, void*, short);
+
 // FUNCTION: SHH 0x104fb6e0 ??_G?$TProperty_GroupList@UTAnimationEvent@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x104fb720 ??4TAnimationEvent@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x104fb7a0 ??4TSequenceController@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x104fb810 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTAnimationEvent@@@@UTAnimationEvent@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
 // FUNCTION: SHH 0x104fb850 ?SetLength@?$TArray@UTAnimationEvent@@@@QAEXHABUTAnimationEvent@@@Z
-template void TArray<TAnimationEvent>::SetLength(int, TAnimationEvent const&);
+
 // FUNCTION: SHH 0x104fb990 ?Add@?$TArray@UTAnimationEvent@@@@QAEHABUTAnimationEvent@@@Z
-template int TArray<TAnimationEvent>::Add(TAnimationEvent const&);
+
 // FUNCTION: SHH 0x104fbb50 ?Remove@?$TArray@UTAnimationEvent@@@@QAE_NH@Z
-template bool TArray<TAnimationEvent>::Remove(int);
+
 // FUNCTION: SHH 0x104fbbc0 ??$Prop_Controller_Add__@UTSequenceControllerItem@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTSequenceControllerItem@@P6APAXXZP6AXPAX@Z0H@Z
 // FUNCTION: SHH 0x104fbcc0 ??$rtti_cast@U?$TProperty_GroupList@UTAnimationEvent@@@@@@YAPAU?$TProperty_GroupList@UTAnimationEvent@@@@PAUTRTTI@@@Z
-template TProperty_GroupList<TAnimationEvent>* rtti_cast<TProperty_GroupList<TAnimationEvent> >(TRTTI*);
+
 // FUNCTION: SHH 0x104fbd30 ??0TAnimationEvent@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x104fbdb0 ??_GTAnimationEvent@@QAEPAXI@Z
 // FUNCTION: SHH 0x104fbe50 ??0TSequenceController@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x104fbf00 ?Erase@?$TArray@UTAnimationEvent@@@@QAEXPAUTAnimationEvent@@0@Z
-template void TArray<TAnimationEvent>::Erase(TAnimationEvent*, TAnimationEvent*);
+
 // FUNCTION: SHH 0x104fc020 ?Expand@?$TArray@UTAnimationEvent@@@@AAEXH@Z
-template void TArray<TAnimationEvent>::Expand(int);
+
 // FUNCTION: SHH 0x104fc0c0 ?MoveToNewBuffer@?$TArray@UTAnimationEvent@@@@AAEXXZ
-template void TArray<TAnimationEvent>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x104fc140 ?SetAllocLength@?$TArray@UTAnimationEvent@@@@QAEXH@Z
-template void TArray<TAnimationEvent>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x104fc2a0 ?Allocate@?$TArray@UTAnimationEvent@@@@CAPAUTAnimationEvent@@H@Z
-template TAnimationEvent* TArray<TAnimationEvent>::Allocate(int);
+
 // FUNCTION: SHH 0x104fc2f0 ??$UninitializedCopy@PAUTAnimationEvent@@PAU1@@opt@@YAXPAUTAnimationEvent@@00@Z
-template void opt::UninitializedCopy<TAnimationEvent*, TAnimationEvent*>(TAnimationEvent*, TAnimationEvent*, TAnimationEvent*);
+
 // FUNCTION: SHH 0x104fc3b0 ??$Move@PAUTAnimationEvent@@PAU1@@opt@@YAXPAUTAnimationEvent@@00@Z
-template void opt::Move<TAnimationEvent*, TAnimationEvent*>(TAnimationEvent*, TAnimationEvent*, TAnimationEvent*);
+
 // FUNCTION: SHH 0x104fc480 ?CreateInstance@?$TScriptDefTemplate@UITriggerSequence@@@@UAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<ITriggerSequence>::CreateInstance();
+
 // FUNCTION: SHH 0x104fc600 ?GetTypeInfo@?$TScriptDefTemplate@UITriggerSequence@@@@UAE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TScriptDefTemplate<ITriggerSequence>::GetTypeInfo();
+
 // FUNCTION: SHH 0x104fc630 ?CreateDefaultInstance@?$TScriptDefTemplate@UITriggerSequence@@@@MAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<ITriggerSequence>::CreateDefaultInstance();
+
 // FUNCTION: SHH 0x104fc7d0 ??_E?$TScriptDefTemplate@UITriggerSequence@@@@UAEPAXI@Z

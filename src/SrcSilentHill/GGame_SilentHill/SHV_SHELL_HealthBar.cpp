@@ -347,7 +347,7 @@ void _UI::TUIHealthBarScript::OnMapUnload() // FUNCTION: SHH 0x10d8e480
 }
 
 // FUNCTION: SHH 0x10d911a0 ??$rtti_cast@UTUIControllerTimer@_UI@@@@YAPAUTUIControllerTimer@_UI@@PAUTRTTI@@@Z
-template _UI::TUIControllerTimer* rtti_cast<_UI::TUIControllerTimer>(TRTTI*);
+
 
 // FUNCTION: SHH 0x10d91040 ??_ETUIHealthBarScript@_UI@@UAEPAXI@Z
 // FUNCTION: SHH 0x10d91080 ??0THealthBarData@@QAE@XZ

@@ -784,8 +784,8 @@ struct TRTTI;
 // FUNCTION: SHH 0x107616b0 ??1?$IInstancePtr@UIMapTrigger@@@@QAE@XZ
 // FUNCTION: SHH 0x10761780 ??$rtti_cast@UIMapTrigger@@@@YAPAUIMapTrigger@@PAUTRTTI@@@Z
 
-template IInstancePtr<IMapTrigger>::~IInstancePtr();
-template IMapTrigger* rtti_cast<IMapTrigger>(TRTTI*);
+
+
 
 // FUNCTION: SHH 0x107617f0 ?CreateInstance@?$TScriptDefTemplate@UICutscene@@@@UAEPAUIInstance@@XZ
 // FUNCTION: SHH 0x10761970 ?GetTypeInfo@?$TScriptDefTemplate@UICutscene@@@@UAE?AUTTypeInfoPrim@@XZ
@@ -793,4 +793,4 @@ template IMapTrigger* rtti_cast<IMapTrigger>(TRTTI*);
 // FUNCTION: SHH 0x10761b40 ??_G?$TScriptDefTemplate@UICutscene@@@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x107616c0 ??$Prop_AddInstPtr@UIMapTrigger@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$IInstancePtr@UIMapTrigger@@@@G@Z
-template TProperty* TScriptDef::Prop_AddInstPtr<IMapTrigger>(const char*, IInstancePtr<IMapTrigger>&, unsigned short);
+

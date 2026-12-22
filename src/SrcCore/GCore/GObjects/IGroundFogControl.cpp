@@ -432,15 +432,15 @@ void IGroundFogControl::UnTrigger() // FUNCTION: SHH 0x1029dc60
 
 // FUNCTION: SHH 0x1029e450 ?GetMesh@TRndModel@@QBEPAUTRndMeshStatic@@G@Z
 // FUNCTION: SHH 0x1029e960 ??D?$TResource@UTRndModel@@@@QAEAAUTRndModel@@XZ
-template TRndModel& TResource<TRndModel>::operator*();
+
 // FUNCTION: SHH 0x1029ea10 ??D?$TResource@UTRndWorld@@@@QAEAAUTRndWorld@@XZ
 struct TRndWorld;
-template TRndWorld& TResource<TRndWorld>::operator*();
+
 // FUNCTION: SHH 0x1029eac0 ??$Prop_AddInstPtr@UIMesh@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$IInstancePtr@UIMesh@@@@G@Z
-template TProperty* TScriptDef::Prop_AddInstPtr<IMesh>(const char*, IInstancePtr<IMesh>&, unsigned short);
+
 // FUNCTION: SHH 0x1029eb80 ?CreateInstance@?$TScriptDefTemplate@UIGroundFogControl@@@@UAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IGroundFogControl>::CreateInstance();
+
 // FUNCTION: SHH 0x1029ed00 ?GetTypeInfo@?$TScriptDefTemplate@UIGroundFogControl@@@@UAE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TScriptDefTemplate<IGroundFogControl>::GetTypeInfo();
+
 // FUNCTION: SHH 0x1029ed30 ?CreateDefaultInstance@?$TScriptDefTemplate@UIGroundFogControl@@@@MAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IGroundFogControl>::CreateDefaultInstance();
+

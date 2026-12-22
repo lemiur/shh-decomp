@@ -657,5 +657,5 @@ TDodgeTable* TDodgeTable::LoadTable(const TString& fullPath) // FUNCTION: SHH 0x
 // FUNCTION: SHH 0x10703220 ??1TDodgeEntry@@QAE@XZ
 
 // FUNCTION: SHH 0x10703140 ??$ClearAndDelete@U?$TArray@PAUTDodgeEntry@@@@@@YAXAAU?$TArray@PAUTDodgeEntry@@@@@Z
-template void ClearAndDelete<TArray<TDodgeEntry*> >(TArray<TDodgeEntry*>&);
+
 

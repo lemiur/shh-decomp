@@ -1073,22 +1073,22 @@ void TAIStimulusMgr::NotifyDatabaseRefreshed() // FUNCTION: SHH 0x1060dde0
 
 
 // FUNCTION: SHH 0x1060e640 ?OnHeapSwitch@?$TSimplePool@UTAIStimulusRecord@@@@UAEXXZ
-template void TSimplePool<TAIStimulusRecord>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x1060e670 ?OnHeapReset@?$TSimplePool@UTAIStimulusRecord@@@@UAEXXZ
-template void TSimplePool<TAIStimulusRecord>::OnHeapReset();
+
 // FUNCTION: SHH 0x1060e6c0 ??0?$TSimplePool@UTAIStimulusRecord@@@@QAE@XZ
-template TSimplePool<TAIStimulusRecord>::TSimplePool();
+
 // FUNCTION: SHH 0x1060e780 ??1?$TSimplePool@UTAIStimulusRecord@@@@UAE@XZ
-template TSimplePool<TAIStimulusRecord>::~TSimplePool();
+
 // FUNCTION: SHH 0x1060e800 ?Alloc@?$TSimplePool@UTAIStimulusRecord@@@@QAEPAUTAIStimulusRecord@@XZ
-template TAIStimulusRecord* TSimplePool<TAIStimulusRecord>::Alloc();
+
 // FUNCTION: SHH 0x1060e8d0 ?Free@?$TSimplePool@UTAIStimulusRecord@@@@QAEXPAUTAIStimulusRecord@@@Z
-template void TSimplePool<TAIStimulusRecord>::Free(TAIStimulusRecord*);
+
 // FUNCTION: SHH 0x1060e9c0 ?Reset@?$TSimplePool@UTAIStimulusRecord@@@@QAEXXZ
-template void TSimplePool<TAIStimulusRecord>::Reset();
+
 // FUNCTION: SHH 0x1060eb20 ??_G?$TSimplePool@UTAIStimulusRecord@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1060ebc0 ?GetMemory@?$TSimplePool@UTAIStimulusRecord@@@@AAEPAUSimplePoolNode@1@XZ
-template TSimplePool<TAIStimulusRecord>::SimplePoolNode* TSimplePool<TAIStimulusRecord>::GetMemory();
+
 
 
 

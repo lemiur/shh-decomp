@@ -92,18 +92,18 @@ void TProfilerTreeDescription::UpdateProfilerInstanceCache() // FUNCTION: SHH 0x
 }
 
 // FUNCTION: SHH 0x10cc00e0 ??0iterator@?$THash@PAUTProfilerInstance@@@@QAE@PBU1@@Z
-template THash<TProfilerInstance*>::iterator::iterator(const THash<TProfilerInstance*>*);
+
 // FUNCTION: SHH 0x10cc0130 ??Eiterator@?$THash@PAUTProfilerInstance@@@@QAE?AU01@H@Z
-template THash<TProfilerInstance*>::iterator THash<TProfilerInstance*>::iterator::operator++(int);
+
 // FUNCTION: SHH 0x10cc01a0 ??Eiterator@?$THash@PAUTProfilerInstance@@@@QAEAAU01@XZ
-template THash<TProfilerInstance*>::iterator& THash<TProfilerInstance*>::iterator::operator++();
+
 // FUNCTION: SHH 0x10cc0270 ?Insert@?$THash@PAUTProfilerInstance@@@@QAE_NIPAUTProfilerInstance@@@Z
-template bool THash<TProfilerInstance*>::Insert(unsigned int, TProfilerInstance*);
+
 // FUNCTION: SHH 0x10cc0300 ?FindItem@?$THash@PAUTProfilerInstance@@@@QBE?AUiterator@1@I@Z
-template THash<TProfilerInstance*>::iterator THash<TProfilerInstance*>::FindItem(unsigned int) const;
+
 // FUNCTION: SHH 0x10cc03c0 ?Clear@?$THash@PAUTProfilerInstance@@@@QAEXXZ
-template void THash<TProfilerInstance*>::Clear();
+
 // FUNCTION: SHH 0x10cc0460 ?AllocNode@?$THash@PAUTProfilerInstance@@@@IAEPAUTHashNode@1@XZ
-template THash<TProfilerInstance*>::THashNode* THash<TProfilerInstance*>::AllocNode();
+
 // FUNCTION: SHH 0x10cc04e0 ?FreeNode@?$THash@PAUTProfilerInstance@@@@IAEXPAUTHashNode@1@@Z
-template void THash<TProfilerInstance*>::FreeNode(THash<TProfilerInstance*>::THashNode*);
+

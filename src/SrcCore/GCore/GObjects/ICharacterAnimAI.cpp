@@ -374,6 +374,6 @@ void ICharacter::SetMood(const char* moodName) // FUNCTION: SHH 0x1055e530
 	GetFA().SetExpression(moodName, 0.0f, 0.2f);
 }
 // FUNCTION: SHH 0x1055ebb0 ??0?$TBitField@$0GA@@@QAE@I@Z
-template TBitField<96>::TBitField(unsigned int);
+
 // FUNCTION: SHH 0x1055ec20 ?Set@?$TBitField@$0GA@@@QAEXI@Z
-template void TBitField<96>::Set(unsigned int);
+

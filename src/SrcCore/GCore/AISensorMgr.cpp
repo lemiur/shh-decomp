@@ -16,18 +16,18 @@ struct TAISensorBase;
 // FUNCTION: SHH 0x1060bcd0 ?SetAllocLength@?$TArray@PAUTAISensorBase@@@@QAEXH@Z
 // FUNCTION: SHH 0x1060be80 ?Allocate@?$TArray@PAUTAISensorBase@@@@CAPAPAUTAISensorBase@@H@Z
 #include "AIDatabase.h"
-template TArray<TAISensorBase*>::TArray();
-template TArray<TAISensorBase*>::~TArray();
-template void TArray<TAISensorBase*>::Clear();
-template void TArray<TAISensorBase*>::OnHeapSwitch();
-template void TArray<TAISensorBase*>::OnHeapReset();
-template int TArray<TAISensorBase*>::Add(TAISensorBase* const&);
-template TAISensorBase*& TArray<TAISensorBase*>::At(int);
-template void TArray<TAISensorBase*>::Erase(TAISensorBase**, TAISensorBase**);
-template void TArray<TAISensorBase*>::Expand(int);
-template void TArray<TAISensorBase*>::MoveToNewBuffer();
-template void TArray<TAISensorBase*>::SetAllocLength(int);
-template TAISensorBase** TArray<TAISensorBase*>::Allocate(int);
+
+
+
+
+
+
+
+
+
+
+
+
 #include "TGCoreInterface.h"
 #include "AISensorBase.h"
 #include "AIStimulusMgr.h"

@@ -799,42 +799,42 @@ namespace physics { struct TRigidBody; }
 // FUNCTION: SHH 0x10fa5c40 ?Erase@?$TArray@PAUTSectorShape@physics@@@@QAEXPAPAUTSectorShape@physics@@0@Z
 // FUNCTION: SHH 0x10fa5d20 ?Erase@?$TArray@PAUTRndImmGeometry@@@@QAEXPAPAUTRndImmGeometry@@0@Z
 
-template TArray<physics::TSectorShape*>::~TArray();
-template void TArray<physics::TSectorShape*>::OnHeapSwitch();
-template void TArray<physics::TSectorShape*>::OnHeapReset();
-template int TArray<physics::TSectorShape*>::Add(physics::TSectorShape* const&);
-template TArray<TRndImmGeometry*>::~TArray();
-template void TArray<TRndImmGeometry*>::Clear();
-template void TArray<TRndImmGeometry*>::OnHeapSwitch();
-template void TArray<TRndImmGeometry*>::OnHeapReset();
-template int TArray<TRndImmGeometry*>::Add(TRndImmGeometry* const&);
-template void TArray<physics::TSectorShape*>::Clear();
-template physics::TSectorShape*& TArray<physics::TSectorShape*>::At(int);
-template void TArray<physics::TSectorShape*>::Expand(int);
-template void TArray<physics::TSectorShape*>::MoveToNewBuffer();
-template void TArray<physics::TRigidBody*>::Clear();
-template void TArray<physics::TRigidBody*>::SetLength(int, physics::TRigidBody* const&);
-template TRndImmGeometry*& TArray<TRndImmGeometry*>::At(int);
-template void TArray<TRndImmGeometry*>::Expand(int);
-template void TArray<TRndImmGeometry*>::MoveToNewBuffer();
-template void TArray<physics::TSectorShape*>::SetAllocLength(int);
-template physics::TSectorShape** TArray<physics::TSectorShape*>::Allocate(int);
-template void TArray<TRndImmGeometry*>::SetAllocLength(int);
-template TRndImmGeometry** TArray<TRndImmGeometry*>::Allocate(int);
-template void TArray<physics::TSectorShape*>::Erase(physics::TSectorShape**, physics::TSectorShape**);
-template void TArray<TRndImmGeometry*>::Erase(TRndImmGeometry**, TRndImmGeometry**);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // FUNCTION: SHH 0x10fa5140 ??_E?$TArray@PAUTSectorShape@physics@@@@UAEPAXI@Z
 #include "HavokWorld.h"
 
 namespace physics { struct TSectorShape; }
 
 // FUNCTION: SHH 0x10fa5020 ??$ClearAndDelete@U?$TArray@PAUTSectorShape@physics@@@@@@YAXAAU?$TArray@PAUTSectorShape@physics@@@@@Z
-template void ClearAndDelete<TArray<physics::TSectorShape*> >(TArray<physics::TSectorShape*>&);
+
 
 // FUNCTION: SHH 0x10fa4230 ??C?$TResource@$$CBUTSectorCollisionData@physics@@@@QAEPBUTSectorCollisionData@physics@@XZ
-template const physics::TSectorCollisionData* TResource<const physics::TSectorCollisionData>::operator->();
+
 // FUNCTION: SHH 0x10fa46e0 ??0?$TArray@PAUTRigidBody@physics@@@@QAE@H@Z
-template TArray<physics::TRigidBody*>::TArray(int);
+
 // FUNCTION: SHH 0x10fa3cd0 ??1hkpWorldCinfo@@UAE@XZ
 // FUNCTION: SHH 0x10fa3d60 ??3hkpBroadPhaseBorder@@SAXPAX@Z
 // FUNCTION: SHH 0x10fa4b90 ??$InstantiateHavokClass@VhkpWorld@@VhkpWorldCinfo@@@factory@physics@@YAPAVhkpWorld@@AAVhkpWorldCinfo@@@Z

@@ -170,9 +170,9 @@ void TMapSequencer::UnNext() // FUNCTION: SHH 0x10f40400
 }
 
 
-template const TMapSequencer::TEntry* TArray<TMapSequencer::TEntry>::Begin() const;
-template const TMapSequencer::TEntry* TArray<TMapSequencer::TEntry>::End() const;
-template void TArray<TMapSequencer::TEntry>::Add(const TMapSequencer::TEntry*, const TMapSequencer::TEntry*);
+
+
+
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x10f40280 ??0TEntry@TMapSequencer@@QAE@XZ

@@ -392,6 +392,6 @@ float StdAudioCurvePoint::__InterpFunction_Falloff(float fX1, float fY1, float f
 // FUNCTION: SHH 0x10c31a50 ?SetLength@?$TArray@UStdAudioCurvePoint@StdAudio@@@@QAEXHABUStdAudioCurvePoint@StdAudio@@@Z
 // Needs the array or XML instance emitted by curve serialization.
 
-template TArray<StdAudioCurvePoint>::TArray();
-template void TArray<StdAudioCurvePoint>::SetLength(int, const StdAudioCurvePoint&);
-template StdAudioArray<StdAudioCurvePoint>::~StdAudioArray();
+
+
+

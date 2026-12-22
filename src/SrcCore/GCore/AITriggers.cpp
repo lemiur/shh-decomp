@@ -303,4 +303,4 @@ bool TAITrigger_Script::Execute(TAI* pAI) // FUNCTION: SHH 0x1062a290
 }
 
 // FUNCTION: SHH 0x1062a6f0 ??1?$TControllerInterface@IUTAITriggerBase@@@@QAE@XZ
-template TControllerInterface<unsigned int, TAITriggerBase>::~TControllerInterface();
+

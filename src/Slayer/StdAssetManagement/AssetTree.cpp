@@ -1347,75 +1347,75 @@ bool TAssetTree::FoundDuplicates() const
 // FUNCTION: SHH 0x10bdef30 ??$MoveOpt@PAUTFileTimePair@Helpers@PackageSystem@@PAU123@@detail@opt@@YAXPAUTFileTimePair@Helpers@PackageSystem@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x10bd3790 static ValidateName
 
-template void THashString<unsigned short, 317>::AccumulateNames(TArray<const char*>&) const;
-template unsigned short THashString<unsigned short, 317>::Find(const char*) const;
-template bool THashString<unsigned short, 317>::Find(unsigned short&, const char*) const;
-template void THashString<unsigned short, 317>::Insert(const char*, unsigned short);
-template void THashString<unsigned short, 317>::Clear();
-template bool THashString<PackageSystem::TDuplicateTracker*, 317>::Find(PackageSystem::TDuplicateTracker*&, const char*) const;
-template void THashString<PackageSystem::TDuplicateTracker*, 317>::Insert(const char*, PackageSystem::TDuplicateTracker*);
-template unsigned int THashString<unsigned short, 317>::HashKey(const char*) const;
-template THashNode<unsigned short>* THashAllocator<unsigned short>::Allocate();
-template THashNode<unsigned short>* THashAllocator<unsigned short>::Free(THashNode<unsigned short>*);
-template void THashAllocator<unsigned short>::PreAllocate(int);
-template unsigned int THashString<PackageSystem::TDuplicateTracker*, 317>::HashKey(const char*) const;
-template void THashString<PackageSystem::TDuplicateTracker*, 317>::Clear();
-template THashNode<PackageSystem::TDuplicateTracker*>* THashAllocator<PackageSystem::TDuplicateTracker*>::Allocate();
-template THashNode<PackageSystem::TDuplicateTracker*>* THashAllocator<PackageSystem::TDuplicateTracker*>::Free(THashNode<PackageSystem::TDuplicateTracker*>*);
-template int TArray<TString>::Sort_CmpProc_LessThan(TString const*, TString const*);
-template void TArray<PackageSystem::Helpers::TPathFilePair>::OnHeapSwitch();
-template void TArray<PackageSystem::Helpers::TPathFilePair>::OnHeapReset();
-template void TArray<PackageSystem::TAssetTree::TAssetSubtree::TSubEntry>::OnHeapSwitch();
-template void TArray<PackageSystem::TAssetTree::TAssetSubtree::TSubEntry>::OnHeapReset();
-template int TArray<PackageSystem::TAssetTree::TAssetSubtree::TSubEntry>::Add(PackageSystem::TAssetTree::TAssetSubtree::TSubEntry const&);
-template void TArray<PackageSystem::TAssetTree::TSubdirectory>::OnHeapSwitch();
-template void TArray<PackageSystem::TAssetTree::TSubdirectory>::OnHeapReset();
-template void TArray<PackageSystem::TDirectoryTree::TSubDirPair>::OnHeapSwitch();
-template void TArray<PackageSystem::TDirectoryTree::TSubDirPair>::OnHeapReset();
-template void THashMulti<const char*>::SetDivisor(unsigned int);
-template THashNodeMulti<const char*>* THashMulti<const char*>::Find(unsigned int) const;
-template void THashMulti<const char*>::Insert(unsigned int, const char*);
-template void TArray<TFileName>::Clear();
-template void TArray<PackageSystem::TAssetTree::TFileDirPair>::OnHeapSwitch();
-template void TArray<PackageSystem::TAssetTree::TFileDirPair>::OnHeapReset();
-template int TArray<PackageSystem::TAssetTree::TFileDirPair>::Add(PackageSystem::TAssetTree::TFileDirPair const&);
-template void TArray<PackageSystem::TAssetConfiguration::TAssetType>::OnHeapSwitch();
-template void TArray<PackageSystem::TAssetConfiguration::TAssetType>::OnHeapReset();
-template void TArray<PackageSystem::TDuplicateTracker*>::OnHeapSwitch();
-template void TArray<PackageSystem::TDuplicateTracker*>::OnHeapReset();
-template int TArray<PackageSystem::TDuplicateTracker*>::Add(PackageSystem::TDuplicateTracker* const&);
-template PackageSystem::Helpers::TFileTimePair& TArray<PackageSystem::Helpers::TFileTimePair>::At(int);
-template PackageSystem::Helpers::TPathFilePair& TArray<PackageSystem::Helpers::TPathFilePair>::At(int);
-template void TArray<PackageSystem::Helpers::TFileTimePair>::OnHeapSwitch();
-template void TArray<PackageSystem::Helpers::TFileTimePair>::OnHeapReset();
-template void TArray<PackageSystem::TAssetTree::TAssetSubtree::TSubEntry>::Expand(int);
-template void TArray<PackageSystem::TAssetTree::TAssetSubtree::TSubEntry>::MoveToNewBuffer();
-template THashNodeMulti<const char*>* THashMulti<const char*>::GetNewNode();
-template void TArray<PackageSystem::TAssetTree::TFileDirPair>::Expand(int);
-template void TArray<PackageSystem::TAssetTree::TFileDirPair>::MoveToNewBuffer();
-template void TArray<PackageSystem::TDuplicateTracker*>::Clear();
-template PackageSystem::TDuplicateTracker*& TArray<PackageSystem::TDuplicateTracker*>::At(int);
-template void TArray<PackageSystem::TDuplicateTracker*>::Expand(int);
-template void TArray<PackageSystem::TDuplicateTracker*>::MoveToNewBuffer();
-template void TArray<PackageSystem::TAssetTree::TAssetSubtree::TSubEntry>::Add(const TArray<PackageSystem::TAssetTree::TAssetSubtree::TSubEntry>&);
-template void TArray<PackageSystem::TAssetTree::TAssetSubtree::TSubEntry>::SetAllocLength(int);
-template PackageSystem::TAssetTree::TAssetSubtree::TSubEntry* TArray<PackageSystem::TAssetTree::TAssetSubtree::TSubEntry>::Allocate(int);
-template void THashMulti<const char*>::Clear();
-template void TArray<PackageSystem::TAssetTree::TFileDirPair>::SetLength(int, PackageSystem::TAssetTree::TFileDirPair const&);
-template void TArray<PackageSystem::TAssetTree::TFileDirPair>::SetAllocLength(int);
-template void TArray<PackageSystem::TDuplicateTracker*>::SetAllocLength(int);
-template PackageSystem::TDuplicateTracker** TArray<PackageSystem::TDuplicateTracker*>::Allocate(int);
-template void TArray<PackageSystem::TAssetTree::TAssetSubtree::TSubEntry>::Erase(PackageSystem::TAssetTree::TAssetSubtree::TSubEntry*, PackageSystem::TAssetTree::TAssetSubtree::TSubEntry*);
-template void THashMulti<const char*>::FreeNode(THashNodeMulti<const char*>*);
-template void TArray<PackageSystem::TAssetTree::TFileDirPair>::Erase(PackageSystem::TAssetTree::TFileDirPair*, PackageSystem::TAssetTree::TFileDirPair*);
-template void TArray<PackageSystem::TDuplicateTracker*>::Erase(PackageSystem::TDuplicateTracker**, PackageSystem::TDuplicateTracker**);
-template void TArray<PackageSystem::TAssetTree::TAssetSubtree::TSubEntry>::Reset();
-template void TArray<PackageSystem::Helpers::TFileTimePair>::Reset();
-template void TArray<PackageSystem::Helpers::TFileTimePair>::Add(const TArray<PackageSystem::Helpers::TFileTimePair>&);
-template int TArray<PackageSystem::Helpers::TFileTimePair>::Add(PackageSystem::Helpers::TFileTimePair const&);
-template void TArray<PackageSystem::Helpers::TFileTimePair>::Erase(PackageSystem::Helpers::TFileTimePair*, PackageSystem::Helpers::TFileTimePair*);
-template void TArray<PackageSystem::Helpers::TFileTimePair>::Expand(int);
-template void TArray<PackageSystem::Helpers::TFileTimePair>::MoveToNewBuffer();
-template void TArray<PackageSystem::Helpers::TFileTimePair>::SetAllocLength(int);
-template PackageSystem::Helpers::TFileTimePair* TArray<PackageSystem::Helpers::TFileTimePair>::Allocate(int);
-template TArray<PackageSystem::TAssetTree::TFileDirPair>::TArray();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -362,13 +362,13 @@ inline THavokFaceProperty::THavokFaceProperty(unsigned int type) : TBaseFaceProp
 // FUNCTION: SHH 0x108b98e0 ?OnHeapSwitch@?$TArray@PAUTBasePropertyGroup@@@@UAEXXZ
 // FUNCTION: SHH 0x108b9920 ?OnHeapReset@?$TArray@PAUTBasePropertyGroup@@@@UAEXXZ
 // FUNCTION: SHH 0x108b99e0 ?Add@?$TArray@PAUTBasePropertyGroup@@@@QAEXABU1@@Z
-template void TArray<TBasePropertyGroup*>::Add(const TArray<TBasePropertyGroup*>&);
+
 // FUNCTION: SHH 0x108b9a70 ??$XML_ElementInstanceList@UTBaseProperty@@UTBasePropertyController@@@TXMLPropertyFormatter@@QAEXABUTBasePropertyController@@AAU?$TArray@PAUTBaseProperty@@@@H@Z
 // FUNCTION: SHH 0x108b9bd0 ??$XML_ElementInstanceList@UTBasePropertyGroup@@UTPropertyGroupController@@@TXMLPropertyFormatter@@QAEXABUTPropertyGroupController@@AAU?$TArray@PAUTBasePropertyGroup@@@@H@Z
 // FUNCTION: SHH 0x108b9d30 ??$XML_Deserialize@UTPropertyGroupList@TSurfaceEdgePropertyManager@@@TXMLDataLoader@@SA_NPBDAAUTPropertyGroupList@TSurfaceEdgePropertyManager@@ABUTFileName@@_N@Z
 // FUNCTION: SHH 0x108baaf0 ??_G?$TArray@PAUTBasePropertyGroup@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x108bab30 ??$Add@PBQAUTBasePropertyGroup@@@?$TArray@PAUTBasePropertyGroup@@@@QAEXPBQAUTBasePropertyGroup@@0@Z
-template void TArray<TBasePropertyGroup*>::Add<TBasePropertyGroup* const*>(TBasePropertyGroup* const*, TBasePropertyGroup* const*);
+
 // FUNCTION: SHH 0x108bab70 ??$XML_ElementInstanceList@UTBaseProperty@@UTBasePropertyController@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTBasePropertyController@@AAU?$TArray@PAUTBaseProperty@@@@H@Z
 // FUNCTION: SHH 0x108bac60 ??$XML_ElementInstanceList@UTBaseProperty@@UTBasePropertyController@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTBasePropertyController@@AAU?$TArray@PAUTBaseProperty@@@@H@Z // The owning XML stream dispatch does not yet instantiate this template.
 // FUNCTION: SHH 0x108bad80 ??$XML_ElementInstanceList@UTBaseProperty@@UTBasePropertyController@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTBasePropertyController@@AAU?$TArray@PAUTBaseProperty@@@@H@Z
@@ -384,51 +384,51 @@ template void TArray<TBasePropertyGroup*>::Add<TBasePropertyGroup* const*>(TBase
 // FUNCTION: SHH 0x108bbbb0 ??$XML_ElementInstanceList@UTBasePropertyGroup@@UTPropertyGroupController@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTPropertyGroupController@@AAU?$TArray@PAUTBasePropertyGroup@@@@H@Z
 // FUNCTION: SHH 0x108bbce0 ??$Res_DeserializeBinary@UTPropertyGroupList@TSurfaceEdgePropertyManager@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
 #include "XMLDataLoader.hpp"
-template void* TXMLDataLoader::Res_DeserializeBinary<TSurfaceEdgePropertyManager::TPropertyGroupList>(TArchive&, int, TFileName const&, void*);
+
 // FUNCTION: SHH 0x108bbe80 ??$XML_DeserializeDelegate@UTPropertyGroupList@TSurfaceEdgePropertyManager@@@TXMLDataLoader@@SA_NPBDAAUTPropertyGroupList@TSurfaceEdgePropertyManager@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
 // FUNCTION: SHH 0x108bc200 ??$Res_DeserializeText@UTPropertyGroupList@TSurfaceEdgePropertyManager@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z // The shared XML data loader templates still need their serialization and archive dispatch paths.
-template void* TXMLDataLoader::Res_DeserializeText<TSurfaceEdgePropertyManager::TPropertyGroupList>(TArchive&, int, TFileName const&, void*);
+
 // FUNCTION: SHH 0x108bc3c0 ??$XML_SerializeBinaryOnlyIfNeeded@UTPropertyGroupList@TSurfaceEdgePropertyManager@@@TXMLDataLoader@@SAXAAUTPropertyGroupList@TSurfaceEdgePropertyManager@@ABUTFileName@@I@Z
 // FUNCTION: SHH 0x108bc730 ?Add@?$TArray@PAUTBaseProperty@@@@QAEHABQAUTBaseProperty@@@Z
-template int TArray<TBaseProperty*>::Add(TBaseProperty* const&);
+
 // FUNCTION: SHH 0x108bc890 ??4?$TArray@PAUTBasePropertyGroup@@@@QAEAAU0@ABU0@@Z
-template TArray<TBasePropertyGroup*>& TArray<TBasePropertyGroup*>::operator=(const TArray<TBasePropertyGroup*>&);
+
 // FUNCTION: SHH 0x108bc970 ?Add@?$TArray@PAUTBasePropertyGroup@@@@QAEHABQAUTBasePropertyGroup@@@Z
-template int TArray<TBasePropertyGroup*>::Add(TBasePropertyGroup* const&);
+
 // FUNCTION: SHH 0x108bcad0 ?SetAllocLength@?$TArray@PAUTBasePropertyGroup@@@@QAEXH@Z
-template void TArray<TBasePropertyGroup*>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x108bcc80 ??$XML_DeserializeBinary@UTPropertyGroupList@TSurfaceEdgePropertyManager@@@TXMLPropertyArchiveHandler@@QAE_NAAUTPropertyGroupList@TSurfaceEdgePropertyManager@@AAUTArchive@@@Z
-template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TSurfaceEdgePropertyManager::TPropertyGroupList>(TSurfaceEdgePropertyManager::TPropertyGroupList&, TArchive&);
+
 // FUNCTION: SHH 0x108bced0 ??$XML_DeserializeText@UTPropertyGroupList@TSurfaceEdgePropertyManager@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTPropertyGroupList@TSurfaceEdgePropertyManager@@AAUTArchive@@HPAUTSaxParserInterface@@@Z // The shared XML data loader templates still need their serialization and archive dispatch paths.
-template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TSurfaceEdgePropertyManager::TPropertyGroupList>(char const*, TSurfaceEdgePropertyManager::TPropertyGroupList&, TArchive&, int, TSaxParserInterface*);
+
 // FUNCTION: SHH 0x108bd000 ??$XML_SerializeBinary@UTPropertyGroupList@TSurfaceEdgePropertyManager@@@TXMLPropertyArchiveHandler@@QAE_NAAUTPropertyGroupList@TSurfaceEdgePropertyManager@@AAUTArchive@@@Z
-template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TSurfaceEdgePropertyManager::TPropertyGroupList>(TSurfaceEdgePropertyManager::TPropertyGroupList&, TArchive&);
+
 // FUNCTION: SHH 0x108bd100 ?Expand@?$TArray@PAUTBaseProperty@@@@AAEXH@Z
-template void TArray<TBaseProperty*>::Expand(int);
+
 // FUNCTION: SHH 0x108bd1a0 ?MoveToNewBuffer@?$TArray@PAUTBaseProperty@@@@AAEXXZ
-template void TArray<TBaseProperty*>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x108bd250 ?Reset@?$TArray@PAUTBasePropertyGroup@@@@QAEXXZ
-template void TArray<TBasePropertyGroup*>::Reset();
+
 // FUNCTION: SHH 0x108bd300 ?Erase@?$TArray@PAUTBasePropertyGroup@@@@QAEXPAPAUTBasePropertyGroup@@0@Z
-template void TArray<TBasePropertyGroup*>::Erase(TBasePropertyGroup**, TBasePropertyGroup**);
+
 // FUNCTION: SHH 0x108bd3e0 ?Expand@?$TArray@PAUTBasePropertyGroup@@@@AAEXH@Z
-template void TArray<TBasePropertyGroup*>::Expand(int);
+
 // FUNCTION: SHH 0x108bd480 ?Allocate@?$TArray@PAUTBasePropertyGroup@@@@CAPAPAUTBasePropertyGroup@@H@Z
-template TBasePropertyGroup** TArray<TBasePropertyGroup*>::Allocate(int);
+
 // FUNCTION: SHH 0x108bd4d0 ?MoveToNewBuffer@?$TArray@PAUTBasePropertyGroup@@@@AAEXXZ
-template void TArray<TBasePropertyGroup*>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x108bd580 ??$Serialize@UTPropertyGroupList@TSurfaceEdgePropertyManager@@@TXMLPropertyFormatter@@AAEXPBDAAUTPropertyGroupList@TSurfaceEdgePropertyManager@@AAUTArchive@@@Z // The owning XML stream dispatch does not yet instantiate this template.
-template void TXMLPropertyFormatter::Serialize<TSurfaceEdgePropertyManager::TPropertyGroupList>(char const*, TSurfaceEdgePropertyManager::TPropertyGroupList&, TArchive&);
+
 // FUNCTION: SHH 0x108bd690 ??$XML_DeserializeText@UTPropertyGroupList@TSurfaceEdgePropertyManager@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTPropertyGroupList@TSurfaceEdgePropertyManager@@AAUTTextReader@@PAUTSaxParserInterface@@@Z // The shared XML data loader templates still need their serialization and archive dispatch paths.
-template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TSurfaceEdgePropertyManager::TPropertyGroupList>(char const*, TSurfaceEdgePropertyManager::TPropertyGroupList&, TTextReader&, TSaxParserInterface*);
+
 // FUNCTION: SHH 0x108bd780 ?SetAllocLength@?$TArray@PAUTBaseProperty@@@@QAEXH@Z
-template void TArray<TBaseProperty*>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x108bd930 ?Allocate@?$TArray@PAUTBaseProperty@@@@CAPAPAUTBaseProperty@@H@Z
-template TBaseProperty** TArray<TBaseProperty*>::Allocate(int);
+
 // FUNCTION: SHH 0x108bd980 ??$Serialize@UTPropertyGroupList@TSurfaceEdgePropertyManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTPropertyGroupList@TSurfaceEdgePropertyManager@@AAUTArchive@@@Z // The owning XML stream dispatch does not yet instantiate this template.
-template void TXMLPropertyTextStreamWriter::Serialize<TSurfaceEdgePropertyManager::TPropertyGroupList>(TXMLPropertyFormatter&, char const*, TSurfaceEdgePropertyManager::TPropertyGroupList&, TArchive&);
+
 // FUNCTION: SHH 0x108bdae0 ??$Deserialize@UTPropertyGroupList@TSurfaceEdgePropertyManager@@@TXMLPropertyFormatter@@AAEXPBDAAUTPropertyGroupList@TSurfaceEdgePropertyManager@@PBUTXMLPropNodeLink@@@Z // The owning XML stream dispatch does not yet instantiate this template.
-template void TXMLPropertyFormatter::Deserialize<TSurfaceEdgePropertyManager::TPropertyGroupList>(char const*, TSurfaceEdgePropertyManager::TPropertyGroupList&, TXMLPropNodeLink const*);
+
 // FUNCTION: SHH 0x108bdcc0 ?Erase@?$TArray@PAUTBaseProperty@@@@QAEXPAPAUTBaseProperty@@0@Z
-template void TArray<TBaseProperty*>::Erase(TBaseProperty**, TBaseProperty**);
+
 // FUNCTION: SHH 0x108b8c80 static ValidateName

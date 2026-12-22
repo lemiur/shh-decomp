@@ -8178,141 +8178,141 @@ void ICharacter::SendTriggerEvent(int idx, bool untrigger) // FUNCTION: SHH 0x10
 // FUNCTION: SHH 0x1055cc60 ?Free@?$THashAllocator@PBUTCharacterBoneInfo@@@@QAEPAU?$THashNode@PBUTCharacterBoneInfo@@@@PAU2@@Z
 // FUNCTION: SHH 0x1055d5a0 ?GetTypeInfo@?$TScriptDefTemplate@UICharacter@@@@UAE?AUTTypeInfoPrim@@XZ
 
-template bool TArray<TInstRenderData*>::Remove(int);
-template TArray<TAttackTable*>::~TArray();
-template void TArray<TAttackTable*>::Clear();
-template void TArray<TAttackTable*>::OnHeapSwitch();
-template void TArray<TAttackTable*>::OnHeapReset();
-template int TArray<TAttackTable*>::Add(TAttackTable* const&);
-template TArray<TReactionGenericTable*>::TArray();
-template TArray<TReactionGenericTable*>::~TArray();
-template void TArray<TReactionGenericTable*>::OnHeapSwitch();
-template void TArray<TReactionGenericTable*>::OnHeapReset();
-template int TArray<TReactionGenericTable*>::Add(TReactionGenericTable* const&);
-template TArray<TDodgeTable*>::~TArray();
-template void TArray<TDodgeTable*>::Clear();
-template void TArray<TDodgeTable*>::OnHeapSwitch();
-template void TArray<TDodgeTable*>::OnHeapReset();
-template int TArray<TDodgeTable*>::Add(TDodgeTable* const&);
-template TArray<TTargetConditionBase*>::~TArray();
-template void TArray<TTargetConditionBase*>::OnHeapSwitch();
-template void TArray<TTargetConditionBase*>::OnHeapReset();
-template TArray<TCharEventManager*>::TArray();
-template TArray<TCharEventManager*>::~TArray();
-template void TArray<TCharEventManager*>::Reset();
-template void TArray<TCharEventManager*>::OnHeapSwitch();
-template void TArray<TCharEventManager*>::OnHeapReset();
-template int TArray<TCharEventManager*>::Add(TCharEventManager* const&);
-template TArray<TArray<int> >::TArray();
-template TArray<TArray<int> >::~TArray();
-template void TArray<TArray<int> >::Reset();
-template void TArray<TArray<int> >::OnHeapSwitch();
-template void TArray<TArray<int> >::OnHeapReset();
-template TArray<IInstancePtr<ITeleportTarget> >::TArray();
-template TArray<IInstancePtr<ITeleportTarget> >::~TArray();
-template void TArray<IInstancePtr<ITeleportTarget> >::OnHeapSwitch();
-template void TArray<IInstancePtr<ITeleportTarget> >::OnHeapReset();
-template TArray<TReactionTable*>::~TArray();
-template void TArray<TReactionTable*>::Clear();
-template void TArray<TReactionTable*>::OnHeapSwitch();
-template void TArray<TReactionTable*>::OnHeapReset();
-template int TArray<TReactionTable*>::Add(TReactionTable* const&);
-template TInstRenderDataDefault* rtti_cast<TInstRenderDataDefault>(TRTTI*);
-template TArray<TCharacterLoadInfo const*>::TArray();
-template TArray<TCharacterLoadInfo const*>::~TArray();
-template void TArray<TCharacterLoadInfo const*>::OnHeapSwitch();
-template void TArray<TCharacterLoadInfo const*>::OnHeapReset();
-template int TArray<TCharacterLoadInfo const*>::Add(TCharacterLoadInfo const* const&);
-template TArray<TCharacterBoneInfo const*>::TArray();
-template TArray<TCharacterBoneInfo const*>::~TArray();
-template void TArray<TCharacterBoneInfo const*>::OnHeapSwitch();
-template void TArray<TCharacterBoneInfo const*>::OnHeapReset();
-template int TArray<TCharacterBoneInfo const*>::Add(TCharacterBoneInfo const* const&);
-template scripting::TScriptCharacterInfo::TBoneGroup const& TArray<scripting::TScriptCharacterInfo::TBoneGroup>::At(int)const ;
-template TScrWatch const& TArray<TScrWatch>::At(int)const ;
-template void TArray<TAttackTable*>::Reset();
-template TAttackTable*& TArray<TAttackTable*>::At(int);
-template void TArray<TAttackTable*>::Erase(TAttackTable**, TAttackTable**);
-template void TArray<TAttackTable*>::Expand(int);
-template void TArray<TAttackTable*>::MoveToNewBuffer();
-template TReactionGenericTable*& TArray<TReactionGenericTable*>::At(int);
-template void TArray<TReactionGenericTable*>::Expand(int);
-template void TArray<TReactionGenericTable*>::MoveToNewBuffer();
-template void TArray<TDodgeTable*>::Reset();
-template TDodgeTable*& TArray<TDodgeTable*>::At(int);
-template void TArray<TDodgeTable*>::Erase(TDodgeTable**, TDodgeTable**);
-template void TArray<TDodgeTable*>::Expand(int);
-template void TArray<TDodgeTable*>::MoveToNewBuffer();
-template void TArray<TCharEventManager*>::Clear();
-template TCharEventManager*& TArray<TCharEventManager*>::At(int);
-template void TArray<TCharEventManager*>::Expand(int);
-template void TArray<TCharEventManager*>::MoveToNewBuffer();
-template IInstancePtr<ITeleportTarget>& TArray<IInstancePtr<ITeleportTarget> >::At(int);
-template void TArray<TReactionTable*>::Reset();
-template TReactionTable*& TArray<TReactionTable*>::At(int);
-template void TArray<TReactionTable*>::Erase(TReactionTable**, TReactionTable**);
-template void TArray<TReactionTable*>::Expand(int);
-template void TArray<TReactionTable*>::MoveToNewBuffer();
-template TCharacterLoadInfo const*& TArray<TCharacterLoadInfo const*>::At(int);
-template void TArray<TCharacterLoadInfo const*>::Expand(int);
-template void TArray<TCharacterLoadInfo const*>::MoveToNewBuffer();
-template TCharacterBoneInfo const*& TArray<TCharacterBoneInfo const*>::At(int);
-template void TArray<TCharacterBoneInfo const*>::Expand(int);
-template void TArray<TCharacterBoneInfo const*>::MoveToNewBuffer();
-template void TArray<TAttackTable*>::SetAllocLength(int);
-template TAttackTable** TArray<TAttackTable*>::Allocate(int);
-template void TArray<TAttackTable*>::Add<TAttackTable* const*>(TAttackTable* const*, TAttackTable* const*);
-template void TArray<TReactionGenericTable*>::SetAllocLength(int);
-template TReactionGenericTable** TArray<TReactionGenericTable*>::Allocate(int);
-template void TArray<TDodgeTable*>::SetAllocLength(int);
-template TDodgeTable** TArray<TDodgeTable*>::Allocate(int);
-template void TArray<TDodgeTable*>::Add<TDodgeTable* const*>(TDodgeTable* const*, TDodgeTable* const*);
-template void TArray<TCharEventManager*>::SetAllocLength(int);
-template TCharEventManager** TArray<TCharEventManager*>::Allocate(int);
-template void TArray<TReactionTable*>::SetAllocLength(int);
-template TReactionTable** TArray<TReactionTable*>::Allocate(int);
-template void TArray<TReactionTable*>::Add<TReactionTable* const*>(TReactionTable* const*, TReactionTable* const*);
-template void TArray<TCharacterLoadInfo const*>::SetAllocLength(int);
-template TCharacterLoadInfo const** TArray<TCharacterLoadInfo const*>::Allocate(int);
-template void TArray<TCharacterBoneInfo const*>::SetAllocLength(int);
-template TCharacterBoneInfo const** TArray<TCharacterBoneInfo const*>::Allocate(int);
-template void TArray<TReactionGenericTable*>::Erase(TReactionGenericTable**, TReactionGenericTable**);
-template void TArray<TCharEventManager*>::Erase(TCharEventManager**, TCharEventManager**);
-template void TArray<TCharacterLoadInfo const*>::Erase(TCharacterLoadInfo const**, TCharacterLoadInfo const**);
-template void TArray<TCharacterBoneInfo const*>::Erase(TCharacterBoneInfo const**, TCharacterBoneInfo const**);
-template THashNode<TCharacterLoadInfo const*>* THashAllocator<TCharacterLoadInfo const*>::Free(THashNode<TCharacterLoadInfo const*>*);
-template THashNode<TCharacterBoneInfo const*>* THashAllocator<TCharacterBoneInfo const*>::Free(THashNode<TCharacterBoneInfo const*>*);
-template TTypeInfoPrim TScriptDefTemplate<ICharacter>::GetTypeInfo();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // FUNCTION: SHH 0x1053cdf0 ?HashKey@?$THashString@PBUTCharacterLoadInfo@@$0CF@@@QBEIPBD@Z
-template unsigned int THashString<TCharacterLoadInfo const*, 37>::HashKey(char const*)const ;
+
 // FUNCTION: SHH 0x1053cec0 ?HashKey@?$THashString@PBUTCharacterBoneInfo@@$0CF@@@QBEIPBD@Z
-template unsigned int THashString<TCharacterBoneInfo const*, 37>::HashKey(char const*)const ;
+
 // FUNCTION: SHH 0x1055c640 ??1?$THashString@PBUTCharacterLoadInfo@@$0CF@@@UAE@XZ
-template THashString<TCharacterLoadInfo const*, 37>::~THashString();
+
 // FUNCTION: SHH 0x1055c700 ?Clear@?$THashString@PBUTCharacterLoadInfo@@$0CF@@@QAEXXZ
-template void THashString<TCharacterLoadInfo const*, 37>::Clear();
+
 // FUNCTION: SHH 0x1055c850 ??1?$THashAllocator@PBUTCharacterLoadInfo@@@@QAE@XZ
-template THashAllocator<TCharacterLoadInfo const*>::~THashAllocator();
+
 // FUNCTION: SHH 0x1055c9f0 ??1?$THashString@PBUTCharacterBoneInfo@@$0CF@@@UAE@XZ
-template THashString<TCharacterBoneInfo const*, 37>::~THashString();
+
 // FUNCTION: SHH 0x1055cab0 ?Clear@?$THashString@PBUTCharacterBoneInfo@@$0CF@@@QAEXXZ
-template void THashString<TCharacterBoneInfo const*, 37>::Clear();
+
 // FUNCTION: SHH 0x1055cc00 ??1?$THashAllocator@PBUTCharacterBoneInfo@@@@QAE@XZ
-template THashAllocator<TCharacterBoneInfo const*>::~THashAllocator();
+
 // FUNCTION: SHH 0x1055c600 ??_E?$THashString@PBUTCharacterLoadInfo@@$0CF@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1055c9b0 ??_E?$THashString@PBUTCharacterBoneInfo@@$0CF@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10545f20 ?Add@?$TArray@PAUTAttackTable@@@@QAEXABU1@@Z
-template void TArray<TAttackTable*>::Add(TArray<TAttackTable*> const&);
+
 // FUNCTION: SHH 0x105465c0 ?Add@?$TArray@PAUTDodgeTable@@@@QAEXABU1@@Z
-template void TArray<TDodgeTable*>::Add(TArray<TDodgeTable*> const&);
+
 // FUNCTION: SHH 0x105489c0 ?Add@?$TArray@PAUTReactionTable@@@@QAEXABU1@@Z
-template void TArray<TReactionTable*>::Add(TArray<TReactionTable*> const&);
+
 // FUNCTION: SHH 0x1053d4e0 ??4?$TArray@PAUTAttackTable@@@@QAEAAU0@ABU0@@Z
-template TArray<TAttackTable*>& TArray<TAttackTable*>::operator=(TArray<TAttackTable*> const&);
+
 // FUNCTION: SHH 0x1053dd60 ??4?$TArray@PAUTDodgeTable@@@@QAEAAU0@ABU0@@Z
-template TArray<TDodgeTable*>& TArray<TDodgeTable*>::operator=(TArray<TDodgeTable*> const&);
+
 // FUNCTION: SHH 0x10540810 ??4?$TArray@PAUTReactionTable@@@@QAEAAU0@ABU0@@Z
-template TArray<TReactionTable*>& TArray<TReactionTable*>::operator=(TArray<TReactionTable*> const&);
+
 
 // FUNCTION: SHH 0x10539a70 ??_GTCharacterLoadInfo@@UAEPAXI@Z
 // FUNCTION: SHH 0x10539ab0 ??_GTCharacterBoneInfo@@UAEPAXI@Z
@@ -8320,557 +8320,557 @@ template TArray<TReactionTable*>& TArray<TReactionTable*>::operator=(TArray<TRea
 // FUNCTION: SHH 0x10539db0 ??_GICharacterVariationManager@@UAEPAXI@Z
 // FUNCTION: SHH 0x1053c2e0 ??1TDelayedScript@@QAE@XZ // The generated destructor still needs an out-of-line use in this unit.
 // FUNCTION: SHH 0x1053e310 ??0?$TArray@UTCharacterModification@IModifyCharacter@@@@QAE@XZ
-template TArray<IModifyCharacter::TCharacterModification>::TArray();
+
 // FUNCTION: SHH 0x1053e390 ??1?$TArray@UTCharacterModification@IModifyCharacter@@@@UAE@XZ
-template TArray<IModifyCharacter::TCharacterModification>::~TArray();
+
 // FUNCTION: SHH 0x1053e490 ?OnHeapSwitch@?$TArray@UTCharacterModification@IModifyCharacter@@@@UAEXXZ
-template void TArray<IModifyCharacter::TCharacterModification>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x1053e4d0 ?OnHeapReset@?$TArray@UTCharacterModification@IModifyCharacter@@@@UAEXXZ
-template void TArray<IModifyCharacter::TCharacterModification>::OnHeapReset();
+
 // FUNCTION: SHH 0x1053e5a0 ??0?$TArray@UTBoneMap@TXML@ICharacterVariationManager@@@@QAE@XZ
-template TArray<ICharacterVariationManager::TXML::TBoneMap>::TArray();
+
 // FUNCTION: SHH 0x1053e620 ??1?$TArray@UTBoneMap@TXML@ICharacterVariationManager@@@@UAE@XZ
-template TArray<ICharacterVariationManager::TXML::TBoneMap>::~TArray();
+
 // FUNCTION: SHH 0x1053e740 ?OnHeapSwitch@?$TArray@UTBoneMap@TXML@ICharacterVariationManager@@@@UAEXXZ
-template void TArray<ICharacterVariationManager::TXML::TBoneMap>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x1053e780 ?OnHeapReset@?$TArray@UTBoneMap@TXML@ICharacterVariationManager@@@@UAEXXZ
-template void TArray<ICharacterVariationManager::TXML::TBoneMap>::OnHeapReset();
+
 // FUNCTION: SHH 0x1053e870 ??0?$TArray@UTCharacter@TXML@ICharacterVariationManager@@@@QAE@XZ
-template TArray<ICharacterVariationManager::TXML::TCharacter>::TArray();
+
 // FUNCTION: SHH 0x1053e8f0 ??1?$TArray@UTCharacter@TXML@ICharacterVariationManager@@@@UAE@XZ
-template TArray<ICharacterVariationManager::TXML::TCharacter>::~TArray();
+
 // FUNCTION: SHH 0x1053e9f0 ?OnHeapSwitch@?$TArray@UTCharacter@TXML@ICharacterVariationManager@@@@UAEXXZ
-template void TArray<ICharacterVariationManager::TXML::TCharacter>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x1053ea30 ?OnHeapReset@?$TArray@UTCharacter@TXML@ICharacterVariationManager@@@@UAEXXZ
-template void TArray<ICharacterVariationManager::TXML::TCharacter>::OnHeapReset();
+
 // FUNCTION: SHH 0x1053eb00 ??0?$TArray@UTDelayedScript@@@@QAE@XZ
-template TArray<TDelayedScript>::TArray();
+
 // FUNCTION: SHH 0x1053eb80 ??1?$TArray@UTDelayedScript@@@@UAE@XZ
-template TArray<TDelayedScript>::~TArray();
+
 // FUNCTION: SHH 0x1053ec80 ?OnHeapSwitch@?$TArray@UTDelayedScript@@@@UAEXXZ
-template void TArray<TDelayedScript>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x1053ecc0 ?OnHeapReset@?$TArray@UTDelayedScript@@@@UAEXXZ
-template void TArray<TDelayedScript>::OnHeapReset();
+
 // FUNCTION: SHH 0x1053ed90 ?Add@?$TArray@UTDelayedScript@@@@QAEHABUTDelayedScript@@@Z
-template int TArray<TDelayedScript>::Add(TDelayedScript const&);
+
 // FUNCTION: SHH 0x1053f7b0 ??0?$TArray@UTImmunityEntry@@@@QAE@XZ
-template TArray<TImmunityEntry>::TArray();
+
 // FUNCTION: SHH 0x1053f830 ??1?$TArray@UTImmunityEntry@@@@UAE@XZ
-template TArray<TImmunityEntry>::~TArray();
+
 // FUNCTION: SHH 0x1053f940 ?OnHeapSwitch@?$TArray@UTImmunityEntry@@@@UAEXXZ
-template void TArray<TImmunityEntry>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x1053f980 ?OnHeapReset@?$TArray@UTImmunityEntry@@@@UAEXXZ
-template void TArray<TImmunityEntry>::OnHeapReset();
+
 // FUNCTION: SHH 0x1053fa60 ?Add@?$TArray@UTImmunityEntry@@@@QAEHABUTImmunityEntry@@@Z
-template int TArray<TImmunityEntry>::Add(TImmunityEntry const&);
+
 // FUNCTION: SHH 0x1053fbb0 ?Remove@?$TArray@UTImmunityEntry@@@@QAE_NH@Z
-template bool TArray<TImmunityEntry>::Remove(int);
+
 // FUNCTION: SHH 0x10545370 ??_E?$TArray@UTCharacterModification@IModifyCharacter@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x105453b0 ??_E?$TArray@UTBoneMap@TXML@ICharacterVariationManager@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x105453f0 ??_G?$TArray@UTCharacter@TXML@ICharacterVariationManager@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10545430 ??_G?$TArray@UTDelayedScript@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x105454f0 ??_E?$TArray@UTImmunityEntry@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10546880 ?At@?$TArray@UTCharacterModification@IModifyCharacter@@@@QAEAAUTCharacterModification@IModifyCharacter@@H@Z
-template IModifyCharacter::TCharacterModification& TArray<IModifyCharacter::TCharacterModification>::At(int);
+
 // FUNCTION: SHH 0x10546970 ??$Destroy@PAUTCharacterModification@IModifyCharacter@@@opt@@YAXPAUTCharacterModification@IModifyCharacter@@0@Z
-template void opt::Destroy<IModifyCharacter::TCharacterModification*>(IModifyCharacter::TCharacterModification*, IModifyCharacter::TCharacterModification*);
+
 // FUNCTION: SHH 0x10546a10 ?At@?$TArray@UTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAEAAUTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@H@Z
-template ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff& TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff>::At(int);
+
 // FUNCTION: SHH 0x10546b00 ?At@?$TArray@UTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAEAAUTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@H@Z
-template ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn& TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn>::At(int);
+
 // FUNCTION: SHH 0x10546bf0 ?At@?$TArray@UTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAEAAUTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@H@Z
-template ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff& TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff>::At(int);
+
 // FUNCTION: SHH 0x10546cf0 ?At@?$TArray@UTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAEAAUTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@H@Z
-template ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn& TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn>::At(int);
+
 // FUNCTION: SHH 0x10546df0 ?At@?$TArray@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAEAAUTVariation@TCharacter@TXML@ICharacterVariationManager@@H@Z
-template ICharacterVariationManager::TXML::TCharacter::TVariation& TArray<ICharacterVariationManager::TXML::TCharacter::TVariation>::At(int);
+
 // FUNCTION: SHH 0x10546ef0 ?At@?$TArray@UTBoneMap@TXML@ICharacterVariationManager@@@@QAEAAUTBoneMap@TXML@ICharacterVariationManager@@H@Z
-template ICharacterVariationManager::TXML::TBoneMap& TArray<ICharacterVariationManager::TXML::TBoneMap>::At(int);
+
 // FUNCTION: SHH 0x10546fe0 ?At@?$TArray@UTIKTuningParameters@TXML@ICharacterVariationManager@@@@QAEAAUTIKTuningParameters@TXML@ICharacterVariationManager@@H@Z
-template ICharacterVariationManager::TXML::TIKTuningParameters& TArray<ICharacterVariationManager::TXML::TIKTuningParameters>::At(int);
+
 // FUNCTION: SHH 0x105470d0 ?At@?$TArray@UTLod@TCharacter@TXML@ICharacterVariationManager@@@@QAEAAUTLod@TCharacter@TXML@ICharacterVariationManager@@H@Z
-template ICharacterVariationManager::TXML::TCharacter::TLod& TArray<ICharacterVariationManager::TXML::TCharacter::TLod>::At(int);
+
 // FUNCTION: SHH 0x105471c0 ?Add@?$TArray@UTLod@TCharacter@TXML@ICharacterVariationManager@@@@QAEHABUTLod@TCharacter@TXML@ICharacterVariationManager@@@Z
-template int TArray<ICharacterVariationManager::TXML::TCharacter::TLod>::Add(ICharacterVariationManager::TXML::TCharacter::TLod const&);
+
 // FUNCTION: SHH 0x10547420 ?At@?$TArray@UTCharacter@TXML@ICharacterVariationManager@@@@QAEAAUTCharacter@TXML@ICharacterVariationManager@@H@Z
-template ICharacterVariationManager::TXML::TCharacter& TArray<ICharacterVariationManager::TXML::TCharacter>::At(int);
+
 // FUNCTION: SHH 0x10547520 ??$Destroy@PAUTCharacter@TXML@ICharacterVariationManager@@@opt@@YAXPAUTCharacter@TXML@ICharacterVariationManager@@0@Z
-template void opt::Destroy<ICharacterVariationManager::TXML::TCharacter*>(ICharacterVariationManager::TXML::TCharacter*, ICharacterVariationManager::TXML::TCharacter*);
+
 // FUNCTION: SHH 0x105475a0 ?Expand@?$TArray@UTDelayedScript@@@@AAEXH@Z
-template void TArray<TDelayedScript>::Expand(int);
+
 // FUNCTION: SHH 0x10547640 ?MoveToNewBuffer@?$TArray@UTDelayedScript@@@@AAEXXZ
-template void TArray<TDelayedScript>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10547730 ??$Destroy@PAUTDelayedScript@@@opt@@YAXPAUTDelayedScript@@0@Z
-template void opt::Destroy<TDelayedScript*>(TDelayedScript*, TDelayedScript*);
+
 // FUNCTION: SHH 0x10547a50 ?At@?$TArray@UTImmunityEntry@@@@QAEAAUTImmunityEntry@@H@Z
-template TImmunityEntry& TArray<TImmunityEntry>::At(int);
+
 // FUNCTION: SHH 0x10547b40 ?Erase@?$TArray@UTImmunityEntry@@@@QAEXPAUTImmunityEntry@@0@Z
-template void TArray<TImmunityEntry>::Erase(TImmunityEntry*, TImmunityEntry*);
+
 // FUNCTION: SHH 0x10547c40 ?Expand@?$TArray@UTImmunityEntry@@@@AAEXH@Z
-template void TArray<TImmunityEntry>::Expand(int);
+
 // FUNCTION: SHH 0x10547ce0 ?MoveToNewBuffer@?$TArray@UTImmunityEntry@@@@AAEXXZ
-template void TArray<TImmunityEntry>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10548310 ?At@?$TArray@UTRule_LayerRuleData@@@@QAEAAUTRule_LayerRuleData@@H@Z
-template TRule_LayerRuleData& TArray<TRule_LayerRuleData>::At(int);
+
 // FUNCTION: SHH 0x10548640 ?At@?$TArray@UTRule_LayerRule@@@@QAEAAUTRule_LayerRule@@H@Z
-template TRule_LayerRule& TArray<TRule_LayerRule>::At(int);
+
 // FUNCTION: SHH 0x10549b40 ??$XML_ElementList@UTCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTCharacter@TXML@ICharacterVariationManager@@@@H@Z
-template void TXMLPropertyTextStreamReader::XML_ElementList<ICharacterVariationManager::TXML::TCharacter>(TXMLPropertyFormatter&, char const*, TArray<ICharacterVariationManager::TXML::TCharacter>&, int);
+
 // FUNCTION: SHH 0x10549d10 ??$XML_ElementList@UTCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTCharacter@TXML@ICharacterVariationManager@@@@H@Z
-template void TXMLPropertyBinaryStreamReader::XML_ElementList<ICharacterVariationManager::TXML::TCharacter>(TXMLPropertyFormatter&, char const*, TArray<ICharacterVariationManager::TXML::TCharacter>&, int);
+
 // FUNCTION: SHH 0x10549e70 ??$XML_ElementList@UTCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTCharacter@TXML@ICharacterVariationManager@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementList<ICharacterVariationManager::TXML::TCharacter>(TXMLPropertyFormatter&, char const*, TArray<ICharacterVariationManager::TXML::TCharacter>&, int);
+
 // FUNCTION: SHH 0x1054a040 ??$XML_ElementList@UTBoneMap@TXML@ICharacterVariationManager@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTBoneMap@TXML@ICharacterVariationManager@@@@H@Z
-template void TXMLPropertyTextStreamReader::XML_ElementList<ICharacterVariationManager::TXML::TBoneMap>(TXMLPropertyFormatter&, char const*, TArray<ICharacterVariationManager::TXML::TBoneMap>&, int);
+
 // FUNCTION: SHH 0x1054a220 ??$XML_ElementList@UTBoneMap@TXML@ICharacterVariationManager@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTBoneMap@TXML@ICharacterVariationManager@@@@H@Z
-template void TXMLPropertyBinaryStreamReader::XML_ElementList<ICharacterVariationManager::TXML::TBoneMap>(TXMLPropertyFormatter&, char const*, TArray<ICharacterVariationManager::TXML::TBoneMap>&, int);
+
 // FUNCTION: SHH 0x1054a390 ??$XML_ElementList@UTBoneMap@TXML@ICharacterVariationManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTBoneMap@TXML@ICharacterVariationManager@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementList<ICharacterVariationManager::TXML::TBoneMap>(TXMLPropertyFormatter&, char const*, TArray<ICharacterVariationManager::TXML::TBoneMap>&, int);
+
 // FUNCTION: SHH 0x1054aaa0 ??$XML_ElementList@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z
-template void TXMLPropertyTextStreamReader::XML_ElementList<ICharacterVariationManager::TXML::TCharacter::TVariation>(TXMLPropertyFormatter&, char const*, TArray<ICharacterVariationManager::TXML::TCharacter::TVariation>&, int);
+
 // FUNCTION: SHH 0x1054ac70 ??$XML_ElementList@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z
-template void TXMLPropertyBinaryStreamReader::XML_ElementList<ICharacterVariationManager::TXML::TCharacter::TVariation>(TXMLPropertyFormatter&, char const*, TArray<ICharacterVariationManager::TXML::TCharacter::TVariation>&, int);
+
 // FUNCTION: SHH 0x1054add0 ??$XML_ElementList@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementList<ICharacterVariationManager::TXML::TCharacter::TVariation>(TXMLPropertyFormatter&, char const*, TArray<ICharacterVariationManager::TXML::TCharacter::TVariation>&, int);
+
 // FUNCTION: SHH 0x1054afa0 ??$XML_ElementList@UTIKTuningParameters@TXML@ICharacterVariationManager@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTIKTuningParameters@TXML@ICharacterVariationManager@@@@H@Z
-template void TXMLPropertyTextStreamReader::XML_ElementList<ICharacterVariationManager::TXML::TIKTuningParameters>(TXMLPropertyFormatter&, char const*, TArray<ICharacterVariationManager::TXML::TIKTuningParameters>&, int);
+
 // FUNCTION: SHH 0x1054b0e0 ??$XML_ElementList@UTIKTuningParameters@TXML@ICharacterVariationManager@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTIKTuningParameters@TXML@ICharacterVariationManager@@@@H@Z
-template void TXMLPropertyBinaryStreamReader::XML_ElementList<ICharacterVariationManager::TXML::TIKTuningParameters>(TXMLPropertyFormatter&, char const*, TArray<ICharacterVariationManager::TXML::TIKTuningParameters>&, int);
+
 // FUNCTION: SHH 0x1054b1b0 ??$XML_ElementList@UTIKTuningParameters@TXML@ICharacterVariationManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTIKTuningParameters@TXML@ICharacterVariationManager@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementList<ICharacterVariationManager::TXML::TIKTuningParameters>(TXMLPropertyFormatter&, char const*, TArray<ICharacterVariationManager::TXML::TIKTuningParameters>&, int);
+
 // FUNCTION: SHH 0x1054b380 ??$XML_ElementList@UTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z
-template void TXMLPropertyTextStreamReader::XML_ElementList<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff>(TXMLPropertyFormatter&, char const*, TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff>&, int);
+
 // FUNCTION: SHH 0x1054b510 ??$XML_ElementList@UTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z
-template void TXMLPropertyBinaryStreamReader::XML_ElementList<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff>(TXMLPropertyFormatter&, char const*, TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff>&, int);
+
 // FUNCTION: SHH 0x1054b630 ??$XML_ElementList@UTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementList<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff>(TXMLPropertyFormatter&, char const*, TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff>&, int);
+
 // FUNCTION: SHH 0x1054b800 ??$XML_ElementList@UTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z
-template void TXMLPropertyTextStreamReader::XML_ElementList<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn>(TXMLPropertyFormatter&, char const*, TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn>&, int);
+
 // FUNCTION: SHH 0x1054b990 ??$XML_ElementList@UTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z
-template void TXMLPropertyBinaryStreamReader::XML_ElementList<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn>(TXMLPropertyFormatter&, char const*, TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn>&, int);
+
 // FUNCTION: SHH 0x1054bab0 ??$XML_ElementList@UTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementList<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn>(TXMLPropertyFormatter&, char const*, TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn>&, int);
+
 // FUNCTION: SHH 0x1054bc80 ??$XML_ElementList@UTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z
-template void TXMLPropertyTextStreamReader::XML_ElementList<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff>(TXMLPropertyFormatter&, char const*, TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff>&, int);
+
 // FUNCTION: SHH 0x1054be50 ??$XML_ElementList@UTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z
-template void TXMLPropertyBinaryStreamReader::XML_ElementList<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff>(TXMLPropertyFormatter&, char const*, TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff>&, int);
+
 // FUNCTION: SHH 0x1054bfb0 ??$XML_ElementList@UTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementList<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff>(TXMLPropertyFormatter&, char const*, TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff>&, int);
+
 // FUNCTION: SHH 0x1054c180 ??$XML_ElementList@UTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z
-template void TXMLPropertyTextStreamReader::XML_ElementList<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn>(TXMLPropertyFormatter&, char const*, TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn>&, int);
+
 // FUNCTION: SHH 0x1054c350 ??$XML_ElementList@UTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z
-template void TXMLPropertyBinaryStreamReader::XML_ElementList<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn>(TXMLPropertyFormatter&, char const*, TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn>&, int);
+
 // FUNCTION: SHH 0x1054c4b0 ??$XML_ElementList@UTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementList<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn>(TXMLPropertyFormatter&, char const*, TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn>&, int);
+
 // FUNCTION: SHH 0x1054e0d0 ??1?$TProperty_GroupList@UTCharacterModification@IModifyCharacter@@@@UAE@XZ
-template TProperty_GroupList<IModifyCharacter::TCharacterModification>::~TProperty_GroupList();
+
 // FUNCTION: SHH 0x1054e230 ??1?$TArray@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@@UAE@XZ
-template TArray<ICharacterVariationManager::TXML::TCharacter::TVariation>::~TArray();
+
 // FUNCTION: SHH 0x1054e330 ?OnHeapSwitch@?$TArray@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@@UAEXXZ
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x1054e370 ?OnHeapReset@?$TArray@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@@UAEXXZ
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation>::OnHeapReset();
+
 // FUNCTION: SHH 0x1054e440 ??1?$TArray@UTIKTuningParameters@TXML@ICharacterVariationManager@@@@UAE@XZ
-template TArray<ICharacterVariationManager::TXML::TIKTuningParameters>::~TArray();
+
 // FUNCTION: SHH 0x1054e550 ?OnHeapSwitch@?$TArray@UTIKTuningParameters@TXML@ICharacterVariationManager@@@@UAEXXZ
-template void TArray<ICharacterVariationManager::TXML::TIKTuningParameters>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x1054e590 ?OnHeapReset@?$TArray@UTIKTuningParameters@TXML@ICharacterVariationManager@@@@UAEXXZ
-template void TArray<ICharacterVariationManager::TXML::TIKTuningParameters>::OnHeapReset();
+
 // FUNCTION: SHH 0x1054e670 ??_G?$TArray@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1054e6b0 ??_G?$TArray@UTIKTuningParameters@TXML@ICharacterVariationManager@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1054e6f0 ??$Destroy@PAUTVariation@TCharacter@TXML@ICharacterVariationManager@@@opt@@YAXPAUTVariation@TCharacter@TXML@ICharacterVariationManager@@0@Z
-template void opt::Destroy<ICharacterVariationManager::TXML::TCharacter::TVariation*>(ICharacterVariationManager::TXML::TCharacter::TVariation*, ICharacterVariationManager::TXML::TCharacter::TVariation*);
+
 // FUNCTION: SHH 0x1054e870 ??1?$TArray@UTLod@TCharacter@TXML@ICharacterVariationManager@@@@UAE@XZ
-template TArray<ICharacterVariationManager::TXML::TCharacter::TLod>::~TArray();
+
 // FUNCTION: SHH 0x1054e970 ?OnHeapSwitch@?$TArray@UTLod@TCharacter@TXML@ICharacterVariationManager@@@@UAEXXZ
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TLod>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x1054e9b0 ?OnHeapReset@?$TArray@UTLod@TCharacter@TXML@ICharacterVariationManager@@@@UAEXXZ
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TLod>::OnHeapReset();
+
 // FUNCTION: SHH 0x1054ea80 ??_G?$TArray@UTLod@TCharacter@TXML@ICharacterVariationManager@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1054eac0 ??$Destroy@PAUTLod@TCharacter@TXML@ICharacterVariationManager@@@opt@@YAXPAUTLod@TCharacter@TXML@ICharacterVariationManager@@0@Z
-template void opt::Destroy<ICharacterVariationManager::TXML::TCharacter::TLod*>(ICharacterVariationManager::TXML::TCharacter::TLod*, ICharacterVariationManager::TXML::TCharacter::TLod*);
+
 // FUNCTION: SHH 0x1054ecc0 ??1?$TArray@UTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@UAE@XZ
-template TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff>::~TArray();
+
 // FUNCTION: SHH 0x1054edc0 ?OnHeapSwitch@?$TArray@UTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@UAEXXZ
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x1054ee00 ?OnHeapReset@?$TArray@UTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@UAEXXZ
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff>::OnHeapReset();
+
 // FUNCTION: SHH 0x1054eed0 ??1?$TArray@UTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@UAE@XZ
-template TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn>::~TArray();
+
 // FUNCTION: SHH 0x1054efd0 ?OnHeapSwitch@?$TArray@UTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@UAEXXZ
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x1054f010 ?OnHeapReset@?$TArray@UTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@UAEXXZ
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn>::OnHeapReset();
+
 // FUNCTION: SHH 0x1054f0e0 ??1?$TArray@UTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@UAE@XZ
-template TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff>::~TArray();
+
 // FUNCTION: SHH 0x1054f1e0 ?OnHeapSwitch@?$TArray@UTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@UAEXXZ
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x1054f220 ?OnHeapReset@?$TArray@UTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@UAEXXZ
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff>::OnHeapReset();
+
 // FUNCTION: SHH 0x1054f2f0 ??_G?$TArray@UTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1054f330 ??_E?$TArray@UTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1054f370 ??_G?$TArray@UTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1054f3b0 ??$Destroy@PAUTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@opt@@YAXPAUTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@0@Z
-template void opt::Destroy<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff*>(ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff*, ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff*);
+
 // FUNCTION: SHH 0x1054f410 ??$Destroy@PAUTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@opt@@YAXPAUTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@0@Z
-template void opt::Destroy<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn*>(ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn*, ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn*);
+
 // FUNCTION: SHH 0x1054f470 ??$Destroy@PAUTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@opt@@YAXPAUTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@0@Z
-template void opt::Destroy<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff*>(ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff*, ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff*);
+
 // FUNCTION: SHH 0x1054f600 ??1?$TArray@UTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@UAE@XZ
-template TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn>::~TArray();
+
 // FUNCTION: SHH 0x1054f700 ?OnHeapSwitch@?$TArray@UTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@UAEXXZ
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x1054f740 ?OnHeapReset@?$TArray@UTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@UAEXXZ
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn>::OnHeapReset();
+
 // FUNCTION: SHH 0x1054f810 ??_E?$TArray@UTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1054f850 ??$Destroy@PAUTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@opt@@YAXPAUTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@0@Z
-template void opt::Destroy<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn*>(ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn*, ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn*);
+
 // FUNCTION: SHH 0x1054fdf0 ?GetTypeInfo@?$TProperty_GroupList@UTCharacterModification@IModifyCharacter@@@@UBE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TProperty_GroupList<IModifyCharacter::TCharacterModification>::GetTypeInfo()const ;
+
 // FUNCTION: SHH 0x1054fe20 ?IsTypeOf@?$TProperty_GroupList@UTCharacterModification@IModifyCharacter@@@@UBE_NUTTypeInfoPrim@@@Z
-template bool TProperty_GroupList<IModifyCharacter::TCharacterModification>::IsTypeOf(TTypeInfoPrim)const ;
+
 // FUNCTION: SHH 0x1054fea0 ?GetParentTypeInfo@?$TProperty_GroupList@UTCharacterModification@IModifyCharacter@@@@UBE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TProperty_GroupList<IModifyCharacter::TCharacterModification>::GetParentTypeInfo()const ;
+
 // FUNCTION: SHH 0x1054fed0 ?GetTypeName@?$TProperty_GroupList@UTCharacterModification@IModifyCharacter@@@@UAEPBDXZ
-template char const* TProperty_GroupList<IModifyCharacter::TCharacterModification>::GetTypeName();
+
 // FUNCTION: SHH 0x1054fef0 ?NewProperty@?$TProperty_GroupList@UTCharacterModification@IModifyCharacter@@@@UBEPAUTProperty@@XZ
-template TProperty* TProperty_GroupList<IModifyCharacter::TCharacterModification>::NewProperty()const ;
+
 // FUNCTION: SHH 0x1054ffd0 ?GetPropertyDataPtrForItem@?$TProperty_GroupList@UTCharacterModification@IModifyCharacter@@@@UBEPAXQAXF@Z
-template void* TProperty_GroupList<IModifyCharacter::TCharacterModification>::GetPropertyDataPtrForItem(void* const, short)const ;
+
 // FUNCTION: SHH 0x10550000 ?GetValue@?$TProperty_GroupList@UTCharacterModification@IModifyCharacter@@@@UBEPAUTCharacterModification@IModifyCharacter@@QAXF@Z
-template IModifyCharacter::TCharacterModification* TProperty_GroupList<IModifyCharacter::TCharacterModification>::GetValue(void* const, short)const ;
+
 // FUNCTION: SHH 0x105500a0 ?SetValue@?$TProperty_GroupList@UTCharacterModification@IModifyCharacter@@@@UAEXPAXABQAUTCharacterModification@IModifyCharacter@@F@Z
-template void TProperty_GroupList<IModifyCharacter::TCharacterModification>::SetValue(void*, IModifyCharacter::TCharacterModification* const&, short);
+
 // FUNCTION: SHH 0x105501c0 ?SerializeList@?$TProperty_GroupList@UTCharacterModification@IModifyCharacter@@@@MAEXAAUTArchive@@PAX1@Z
-template void TProperty_GroupList<IModifyCharacter::TCharacterModification>::SerializeList(TArchive&, void*, void*);
+
 // FUNCTION: SHH 0x10550300 ?SerializeItem@?$TProperty_GroupList@UTCharacterModification@IModifyCharacter@@@@MAEXAAUTArchive@@PAX1F@Z
-template void TProperty_GroupList<IModifyCharacter::TCharacterModification>::SerializeItem(TArchive&, void*, void*, short);
+
 // FUNCTION: SHH 0x10550360 ?ConstrainItem@?$TProperty_GroupList@UTCharacterModification@IModifyCharacter@@@@MAEXPAXF@Z
-template void TProperty_GroupList<IModifyCharacter::TCharacterModification>::ConstrainItem(void*, short);
+
 // FUNCTION: SHH 0x105503a0 ?NewProperty@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCharacterModification@IModifyCharacter@@@@UTCharacterModification@IModifyCharacter@@UTProperty_GroupInterface@@PAU23@@@UBEPAUTProperty@@XZ
-template TProperty* TPropertyTemplateBase<TProperty_GroupList<IModifyCharacter::TCharacterModification>, IModifyCharacter::TCharacterModification, TProperty_GroupInterface, IModifyCharacter::TCharacterModification*>::NewProperty()const ;
+
 // FUNCTION: SHH 0x10550450 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCharacterModification@IModifyCharacter@@@@UTCharacterModification@IModifyCharacter@@UTProperty_GroupInterface@@PAU23@@@UAEHQAX0@Z
-template int TPropertyTemplateBase<TProperty_GroupList<IModifyCharacter::TCharacterModification>, IModifyCharacter::TCharacterModification, TProperty_GroupInterface, IModifyCharacter::TCharacterModification*>::AddItem(void* const, void* const);
+
 // FUNCTION: SHH 0x10550520 ?RemoveItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCharacterModification@IModifyCharacter@@@@UTCharacterModification@IModifyCharacter@@UTProperty_GroupInterface@@PAU23@@@UAEXQAXF@Z
-template void TPropertyTemplateBase<TProperty_GroupList<IModifyCharacter::TCharacterModification>, IModifyCharacter::TCharacterModification, TProperty_GroupInterface, IModifyCharacter::TCharacterModification*>::RemoveItem(void* const, short);
+
 // FUNCTION: SHH 0x10550560 ?GetListLength@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCharacterModification@IModifyCharacter@@@@UTCharacterModification@IModifyCharacter@@UTProperty_GroupInterface@@PAU23@@@UBEHQAX@Z
-template int TPropertyTemplateBase<TProperty_GroupList<IModifyCharacter::TCharacterModification>, IModifyCharacter::TCharacterModification, TProperty_GroupInterface, IModifyCharacter::TCharacterModification*>::GetListLength(void* const)const ;
+
 // FUNCTION: SHH 0x105505a0 ?SetToDefault@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCharacterModification@IModifyCharacter@@@@UTCharacterModification@IModifyCharacter@@UTProperty_GroupInterface@@PAU23@@@UAEXPAX0F@Z
-template void TPropertyTemplateBase<TProperty_GroupList<IModifyCharacter::TCharacterModification>, IModifyCharacter::TCharacterModification, TProperty_GroupInterface, IModifyCharacter::TCharacterModification*>::SetToDefault(void*, void*, short);
+
 // FUNCTION: SHH 0x10550600 ?Serialize@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCharacterModification@IModifyCharacter@@@@UTCharacterModification@IModifyCharacter@@UTProperty_GroupInterface@@PAU23@@@UAEXAAUTArchive@@PAX1F@Z
-template void TPropertyTemplateBase<TProperty_GroupList<IModifyCharacter::TCharacterModification>, IModifyCharacter::TCharacterModification, TProperty_GroupInterface, IModifyCharacter::TCharacterModification*>::Serialize(TArchive&, void*, void*, short);
+
 // FUNCTION: SHH 0x10550680 ?Constrain@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCharacterModification@IModifyCharacter@@@@UTCharacterModification@IModifyCharacter@@UTProperty_GroupInterface@@PAU23@@@UAEXPAXF@Z
-template void TPropertyTemplateBase<TProperty_GroupList<IModifyCharacter::TCharacterModification>, IModifyCharacter::TCharacterModification, TProperty_GroupInterface, IModifyCharacter::TCharacterModification*>::Constrain(void*, short);
+
 // FUNCTION: SHH 0x10550730 ?GetList@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCharacterModification@IModifyCharacter@@@@UTCharacterModification@IModifyCharacter@@UTProperty_GroupInterface@@PAU23@@@MBEAAU?$TArray@UTCharacterModification@IModifyCharacter@@@@QAX@Z
-template TArray<IModifyCharacter::TCharacterModification>& TPropertyTemplateBase<TProperty_GroupList<IModifyCharacter::TCharacterModification>, IModifyCharacter::TCharacterModification, TProperty_GroupInterface, IModifyCharacter::TCharacterModification*>::GetList(void* const)const ;
+
 // FUNCTION: SHH 0x10550790 ?GetData@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCharacterModification@IModifyCharacter@@@@UTCharacterModification@IModifyCharacter@@UTProperty_GroupInterface@@PAU23@@@MBEAAUTCharacterModification@IModifyCharacter@@QAXF@Z
-template IModifyCharacter::TCharacterModification& TPropertyTemplateBase<TProperty_GroupList<IModifyCharacter::TCharacterModification>, IModifyCharacter::TCharacterModification, TProperty_GroupInterface, IModifyCharacter::TCharacterModification*>::GetData(void* const, short)const ;
+
 // FUNCTION: SHH 0x10550850 ?IsEqualItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCharacterModification@IModifyCharacter@@@@UTCharacterModification@IModifyCharacter@@UTProperty_GroupInterface@@PAU23@@@MAE_NPAXPAUTProperty@@00F@Z
-template bool TPropertyTemplateBase<TProperty_GroupList<IModifyCharacter::TCharacterModification>, IModifyCharacter::TCharacterModification, TProperty_GroupInterface, IModifyCharacter::TCharacterModification*>::IsEqualItem(void*, TProperty*, void*, void*, short);
+
 // FUNCTION: SHH 0x105508d0 ??_E?$TProperty_GroupList@UTCharacterModification@IModifyCharacter@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10550fd0 ?SetLength@?$TArray@UTCharacterModification@IModifyCharacter@@@@QAEXHABUTCharacterModification@IModifyCharacter@@@Z
-template void TArray<IModifyCharacter::TCharacterModification>::SetLength(int, IModifyCharacter::TCharacterModification const&);
+
 // FUNCTION: SHH 0x10551110 ?Add@?$TArray@UTCharacterModification@IModifyCharacter@@@@QAEHABUTCharacterModification@IModifyCharacter@@@Z
-template int TArray<IModifyCharacter::TCharacterModification>::Add(IModifyCharacter::TCharacterModification const&);
+
 // FUNCTION: SHH 0x10551350 ?Remove@?$TArray@UTCharacterModification@IModifyCharacter@@@@QAE_NH@Z
-template bool TArray<IModifyCharacter::TCharacterModification>::Remove(int);
+
 // FUNCTION: SHH 0x105513c0 ??0?$TArray@UTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAE@XZ
-template TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff>::TArray();
+
 // FUNCTION: SHH 0x10551440 ?SetLength@?$TArray@UTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAEXHABUTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@Z
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff>::SetLength(int, ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff const&);
+
 // FUNCTION: SHH 0x10551590 ??0?$TArray@UTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAE@XZ
-template TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn>::TArray();
+
 // FUNCTION: SHH 0x10551610 ?SetLength@?$TArray@UTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAEXHABUTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@Z
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn>::SetLength(int, ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn const&);
+
 // FUNCTION: SHH 0x10551760 ??0?$TArray@UTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAE@XZ
-template TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff>::TArray();
+
 // FUNCTION: SHH 0x105517e0 ?SetLength@?$TArray@UTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAEXHABUTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@Z
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff>::SetLength(int, ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff const&);
+
 // FUNCTION: SHH 0x10551930 ??0?$TArray@UTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAE@XZ
-template TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn>::TArray();
+
 // FUNCTION: SHH 0x105519b0 ?SetLength@?$TArray@UTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAEXHABUTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@Z
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn>::SetLength(int, ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn const&);
+
 // FUNCTION: SHH 0x10551b00 ??0?$TArray@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAE@XZ
-template TArray<ICharacterVariationManager::TXML::TCharacter::TVariation>::TArray();
+
 // FUNCTION: SHH 0x10551b80 ?SetLength@?$TArray@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAEXHABUTVariation@TCharacter@TXML@ICharacterVariationManager@@@Z
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation>::SetLength(int, ICharacterVariationManager::TXML::TCharacter::TVariation const&);
+
 // FUNCTION: SHH 0x10551cd0 ??4?$TArray@UTBoneMap@TXML@ICharacterVariationManager@@@@QAEAAU0@ABU0@@Z
-template TArray<ICharacterVariationManager::TXML::TBoneMap>& TArray<ICharacterVariationManager::TXML::TBoneMap>::operator=(TArray<ICharacterVariationManager::TXML::TBoneMap> const&);
+
 // FUNCTION: SHH 0x10551db0 ?SetLength@?$TArray@UTBoneMap@TXML@ICharacterVariationManager@@@@QAEXHABUTBoneMap@TXML@ICharacterVariationManager@@@Z
-template void TArray<ICharacterVariationManager::TXML::TBoneMap>::SetLength(int, ICharacterVariationManager::TXML::TBoneMap const&);
+
 // FUNCTION: SHH 0x10551f60 ??0?$TArray@UTIKTuningParameters@TXML@ICharacterVariationManager@@@@QAE@XZ
-template TArray<ICharacterVariationManager::TXML::TIKTuningParameters>::TArray();
+
 // FUNCTION: SHH 0x10551fe0 ?SetLength@?$TArray@UTIKTuningParameters@TXML@ICharacterVariationManager@@@@QAEXHABUTIKTuningParameters@TXML@ICharacterVariationManager@@@Z
-template void TArray<ICharacterVariationManager::TXML::TIKTuningParameters>::SetLength(int, ICharacterVariationManager::TXML::TIKTuningParameters const&);
+
 // FUNCTION: SHH 0x105520f0 ??0?$TArray@UTLod@TCharacter@TXML@ICharacterVariationManager@@@@QAE@XZ
-template TArray<ICharacterVariationManager::TXML::TCharacter::TLod>::TArray();
+
 // FUNCTION: SHH 0x10552170 ?Expand@?$TArray@UTLod@TCharacter@TXML@ICharacterVariationManager@@@@AAEXH@Z
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TLod>::Expand(int);
+
 // FUNCTION: SHH 0x10552210 ?MoveToNewBuffer@?$TArray@UTLod@TCharacter@TXML@ICharacterVariationManager@@@@AAEXXZ
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TLod>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10552290 ??4?$TArray@UTCharacter@TXML@ICharacterVariationManager@@@@QAEAAU0@ABU0@@Z
-template TArray<ICharacterVariationManager::TXML::TCharacter>& TArray<ICharacterVariationManager::TXML::TCharacter>::operator=(TArray<ICharacterVariationManager::TXML::TCharacter> const&);
+
 // FUNCTION: SHH 0x105523a0 ?SetLength@?$TArray@UTCharacter@TXML@ICharacterVariationManager@@@@QAEXHABUTCharacter@TXML@ICharacterVariationManager@@@Z
-template void TArray<ICharacterVariationManager::TXML::TCharacter>::SetLength(int, ICharacterVariationManager::TXML::TCharacter const&);
+
 // FUNCTION: SHH 0x105524f0 ?SetAllocLength@?$TArray@UTDelayedScript@@@@QAEXH@Z
-template void TArray<TDelayedScript>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x105526d0 ?Allocate@?$TArray@UTDelayedScript@@@@CAPAUTDelayedScript@@H@Z
-template TDelayedScript* TArray<TDelayedScript>::Allocate(int);
+
 // FUNCTION: SHH 0x10552920 ?SetAllocLength@?$TArray@UTImmunityEntry@@@@QAEXH@Z
-template void TArray<TImmunityEntry>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10552b50 ?Allocate@?$TArray@UTImmunityEntry@@@@CAPAUTImmunityEntry@@H@Z
-template TImmunityEntry* TArray<TImmunityEntry>::Allocate(int);
+
 // FUNCTION: SHH 0x10554220 ??$rtti_cast@U?$TProperty_GroupList@UTCharacterModification@IModifyCharacter@@@@@@YAPAU?$TProperty_GroupList@UTCharacterModification@IModifyCharacter@@@@PAUTRTTI@@@Z
-template TProperty_GroupList<IModifyCharacter::TCharacterModification>* rtti_cast<TProperty_GroupList<IModifyCharacter::TCharacterModification> >(TRTTI*);
+
 // FUNCTION: SHH 0x105548f0 ?Erase@?$TArray@UTCharacterModification@IModifyCharacter@@@@QAEXPAUTCharacterModification@IModifyCharacter@@0@Z
-template void TArray<IModifyCharacter::TCharacterModification>::Erase(IModifyCharacter::TCharacterModification*, IModifyCharacter::TCharacterModification*);
+
 // FUNCTION: SHH 0x10554a00 ?Expand@?$TArray@UTCharacterModification@IModifyCharacter@@@@AAEXH@Z
-template void TArray<IModifyCharacter::TCharacterModification>::Expand(int);
+
 // FUNCTION: SHH 0x10554aa0 ?MoveToNewBuffer@?$TArray@UTCharacterModification@IModifyCharacter@@@@AAEXXZ
-template void TArray<IModifyCharacter::TCharacterModification>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10554b20 ??0?$TArray@UTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAE@ABU0@@Z
-template TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff>::TArray(TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff> const&);
+
 // FUNCTION: SHH 0x10554bf0 ?Add@?$TArray@UTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAEHABUTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@Z
-template int TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff>::Add(ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff const&);
+
 // FUNCTION: SHH 0x10554dc0 ?Erase@?$TArray@UTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAEXPAUTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@0@Z
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff>::Erase(ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff*, ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff*);
+
 // FUNCTION: SHH 0x10554ea0 ?SetAllocLength@?$TArray@UTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAEXH@Z
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10555010 ?Expand@?$TArray@UTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@AAEXH@Z
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff>::Expand(int);
+
 // FUNCTION: SHH 0x105550b0 ??0?$TArray@UTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAE@ABU0@@Z
-template TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn>::TArray(TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn> const&);
+
 // FUNCTION: SHH 0x10555180 ?Add@?$TArray@UTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAEHABUTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@Z
-template int TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn>::Add(ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn const&);
+
 // FUNCTION: SHH 0x10555350 ?Erase@?$TArray@UTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAEXPAUTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@0@Z
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn>::Erase(ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn*, ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn*);
+
 // FUNCTION: SHH 0x10555430 ?SetAllocLength@?$TArray@UTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAEXH@Z
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x105555a0 ?Expand@?$TArray@UTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@AAEXH@Z
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn>::Expand(int);
+
 // FUNCTION: SHH 0x10555640 ??0?$TArray@UTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAE@ABU0@@Z
-template TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff>::TArray(TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff> const&);
+
 // FUNCTION: SHH 0x10555710 ?Add@?$TArray@UTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAEHABUTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@Z
-template int TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff>::Add(ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff const&);
+
 // FUNCTION: SHH 0x10555980 ?Erase@?$TArray@UTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAEXPAUTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@0@Z
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff>::Erase(ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff*, ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff*);
+
 // FUNCTION: SHH 0x10555a80 ?SetAllocLength@?$TArray@UTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAEXH@Z
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10555c40 ?Expand@?$TArray@UTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@AAEXH@Z
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff>::Expand(int);
+
 // FUNCTION: SHH 0x10555ce0 ??0?$TArray@UTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAE@ABU0@@Z
-template TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn>::TArray(TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn> const&);
+
 // FUNCTION: SHH 0x10555db0 ?Add@?$TArray@UTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAEHABUTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@Z
-template int TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn>::Add(ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn const&);
+
 // FUNCTION: SHH 0x10556020 ?Erase@?$TArray@UTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAEXPAUTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@0@Z
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn>::Erase(ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn*, ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn*);
+
 // FUNCTION: SHH 0x10556120 ?SetAllocLength@?$TArray@UTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAEXH@Z
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x105562e0 ?Expand@?$TArray@UTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@AAEXH@Z
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn>::Expand(int);
+
 // FUNCTION: SHH 0x10556380 ??0?$TArray@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAE@ABU0@@Z
-template TArray<ICharacterVariationManager::TXML::TCharacter::TVariation>::TArray(TArray<ICharacterVariationManager::TXML::TCharacter::TVariation> const&);
+
 // FUNCTION: SHH 0x10556450 ?Add@?$TArray@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAEHABUTVariation@TCharacter@TXML@ICharacterVariationManager@@@Z
-template int TArray<ICharacterVariationManager::TXML::TCharacter::TVariation>::Add(ICharacterVariationManager::TXML::TCharacter::TVariation const&);
+
 // FUNCTION: SHH 0x105566c0 ?Erase@?$TArray@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAEXPAUTVariation@TCharacter@TXML@ICharacterVariationManager@@0@Z
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation>::Erase(ICharacterVariationManager::TXML::TCharacter::TVariation*, ICharacterVariationManager::TXML::TCharacter::TVariation*);
+
 // FUNCTION: SHH 0x105567c0 ?SetAllocLength@?$TArray@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAEXH@Z
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10556980 ?Expand@?$TArray@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@@AAEXH@Z
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation>::Expand(int);
+
 // FUNCTION: SHH 0x10556a20 ??0?$TArray@UTBoneMap@TXML@ICharacterVariationManager@@@@QAE@ABU0@@Z
-template TArray<ICharacterVariationManager::TXML::TBoneMap>::TArray(TArray<ICharacterVariationManager::TXML::TBoneMap> const&);
+
 // FUNCTION: SHH 0x10556af0 ?Reset@?$TArray@UTBoneMap@TXML@ICharacterVariationManager@@@@QAEXXZ
-template void TArray<ICharacterVariationManager::TXML::TBoneMap>::Reset();
+
 // FUNCTION: SHH 0x10556bd0 ?Add@?$TArray@UTBoneMap@TXML@ICharacterVariationManager@@@@QAEXABU1@@Z
-template void TArray<ICharacterVariationManager::TXML::TBoneMap>::Add(TArray<ICharacterVariationManager::TXML::TBoneMap> const&);
+
 // FUNCTION: SHH 0x10556c60 ?Add@?$TArray@UTBoneMap@TXML@ICharacterVariationManager@@@@QAEHABUTBoneMap@TXML@ICharacterVariationManager@@@Z
-template int TArray<ICharacterVariationManager::TXML::TBoneMap>::Add(ICharacterVariationManager::TXML::TBoneMap const&);
+
 // FUNCTION: SHH 0x10556f40 ?Erase@?$TArray@UTBoneMap@TXML@ICharacterVariationManager@@@@QAEXPAUTBoneMap@TXML@ICharacterVariationManager@@0@Z
-template void TArray<ICharacterVariationManager::TXML::TBoneMap>::Erase(ICharacterVariationManager::TXML::TBoneMap*, ICharacterVariationManager::TXML::TBoneMap*);
+
 // FUNCTION: SHH 0x10557060 ?SetAllocLength@?$TArray@UTBoneMap@TXML@ICharacterVariationManager@@@@QAEXH@Z
-template void TArray<ICharacterVariationManager::TXML::TBoneMap>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x105571d0 ?Expand@?$TArray@UTBoneMap@TXML@ICharacterVariationManager@@@@AAEXH@Z
-template void TArray<ICharacterVariationManager::TXML::TBoneMap>::Expand(int);
+
 // FUNCTION: SHH 0x10557270 ??0?$TArray@UTIKTuningParameters@TXML@ICharacterVariationManager@@@@QAE@ABU0@@Z
-template TArray<ICharacterVariationManager::TXML::TIKTuningParameters>::TArray(TArray<ICharacterVariationManager::TXML::TIKTuningParameters> const&);
+
 // FUNCTION: SHH 0x10557340 ?Add@?$TArray@UTIKTuningParameters@TXML@ICharacterVariationManager@@@@QAEHABUTIKTuningParameters@TXML@ICharacterVariationManager@@@Z
-template int TArray<ICharacterVariationManager::TXML::TIKTuningParameters>::Add(ICharacterVariationManager::TXML::TIKTuningParameters const&);
+
 // FUNCTION: SHH 0x10557490 ?Erase@?$TArray@UTIKTuningParameters@TXML@ICharacterVariationManager@@@@QAEXPAUTIKTuningParameters@TXML@ICharacterVariationManager@@0@Z
-template void TArray<ICharacterVariationManager::TXML::TIKTuningParameters>::Erase(ICharacterVariationManager::TXML::TIKTuningParameters*, ICharacterVariationManager::TXML::TIKTuningParameters*);
+
 // FUNCTION: SHH 0x10557590 ?SetAllocLength@?$TArray@UTIKTuningParameters@TXML@ICharacterVariationManager@@@@QAEXH@Z
-template void TArray<ICharacterVariationManager::TXML::TIKTuningParameters>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x105577c0 ?Expand@?$TArray@UTIKTuningParameters@TXML@ICharacterVariationManager@@@@AAEXH@Z
-template void TArray<ICharacterVariationManager::TXML::TIKTuningParameters>::Expand(int);
+
 // FUNCTION: SHH 0x10557860 ??0?$TArray@UTLod@TCharacter@TXML@ICharacterVariationManager@@@@QAE@ABU0@@Z
-template TArray<ICharacterVariationManager::TXML::TCharacter::TLod>::TArray(TArray<ICharacterVariationManager::TXML::TCharacter::TLod> const&);
+
 // FUNCTION: SHH 0x10557930 ?SetAllocLength@?$TArray@UTLod@TCharacter@TXML@ICharacterVariationManager@@@@QAEXH@Z
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TLod>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10557aa0 ?Allocate@?$TArray@UTLod@TCharacter@TXML@ICharacterVariationManager@@@@CAPAUTLod@TCharacter@TXML@ICharacterVariationManager@@H@Z
-template ICharacterVariationManager::TXML::TCharacter::TLod* TArray<ICharacterVariationManager::TXML::TCharacter::TLod>::Allocate(int);
+
 // FUNCTION: SHH 0x10557be0 ?Reset@?$TArray@UTCharacter@TXML@ICharacterVariationManager@@@@QAEXXZ
-template void TArray<ICharacterVariationManager::TXML::TCharacter>::Reset();
+
 // FUNCTION: SHH 0x10557ca0 ?Add@?$TArray@UTCharacter@TXML@ICharacterVariationManager@@@@QAEXABU1@@Z
-template void TArray<ICharacterVariationManager::TXML::TCharacter>::Add(TArray<ICharacterVariationManager::TXML::TCharacter> const&);
+
 // FUNCTION: SHH 0x10557d40 ?Add@?$TArray@UTCharacter@TXML@ICharacterVariationManager@@@@QAEHABUTCharacter@TXML@ICharacterVariationManager@@@Z
-template int TArray<ICharacterVariationManager::TXML::TCharacter>::Add(ICharacterVariationManager::TXML::TCharacter const&);
+
 // FUNCTION: SHH 0x10557fb0 ?Erase@?$TArray@UTCharacter@TXML@ICharacterVariationManager@@@@QAEXPAUTCharacter@TXML@ICharacterVariationManager@@0@Z
-template void TArray<ICharacterVariationManager::TXML::TCharacter>::Erase(ICharacterVariationManager::TXML::TCharacter*, ICharacterVariationManager::TXML::TCharacter*);
+
 // FUNCTION: SHH 0x105580b0 ?SetAllocLength@?$TArray@UTCharacter@TXML@ICharacterVariationManager@@@@QAEXH@Z
-template void TArray<ICharacterVariationManager::TXML::TCharacter>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10558230 ?Expand@?$TArray@UTCharacter@TXML@ICharacterVariationManager@@@@AAEXH@Z
-template void TArray<ICharacterVariationManager::TXML::TCharacter>::Expand(int);
+
 // FUNCTION: SHH 0x105582d0 ?Erase@?$TArray@UTDelayedScript@@@@QAEXPAUTDelayedScript@@0@Z
-template void TArray<TDelayedScript>::Erase(TDelayedScript*, TDelayedScript*);
+
 // FUNCTION: SHH 0x10559270 ?SetAllocLength@?$TArray@UTCharacterModification@IModifyCharacter@@@@QAEXH@Z
-template void TArray<IModifyCharacter::TCharacterModification>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x105593e0 ?Allocate@?$TArray@UTCharacterModification@IModifyCharacter@@@@CAPAUTCharacterModification@IModifyCharacter@@H@Z
-template IModifyCharacter::TCharacterModification* TArray<IModifyCharacter::TCharacterModification>::Allocate(int);
+
 // FUNCTION: SHH 0x105594f0 ??4?$TArray@UTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAEAAU0@ABU0@@Z
-template TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff>& TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff>::operator=(TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff> const&);
+
 // FUNCTION: SHH 0x105595d0 ?Add@?$TArray@UTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAEXABU1@@Z
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff>::Add(TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff> const&);
+
 // FUNCTION: SHH 0x10559660 ?Allocate@?$TArray@UTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@CAPAUTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@H@Z
-template ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff* TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff>::Allocate(int);
+
 // FUNCTION: SHH 0x105596b0 ?MoveToNewBuffer@?$TArray@UTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@AAEXXZ
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x105597f0 ??4?$TArray@UTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAEAAU0@ABU0@@Z
-template TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn>& TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn>::operator=(TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn> const&);
+
 // FUNCTION: SHH 0x105598d0 ?Add@?$TArray@UTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAEXABU1@@Z
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn>::Add(TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn> const&);
+
 // FUNCTION: SHH 0x10559960 ?Allocate@?$TArray@UTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@CAPAUTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@H@Z
-template ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn* TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn>::Allocate(int);
+
 // FUNCTION: SHH 0x105599b0 ?MoveToNewBuffer@?$TArray@UTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@AAEXXZ
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10559af0 ??4?$TArray@UTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAEAAU0@ABU0@@Z
-template TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff>& TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff>::operator=(TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff> const&);
+
 // FUNCTION: SHH 0x10559be0 ?Add@?$TArray@UTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAEXABU1@@Z
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff>::Add(TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff> const&);
+
 // FUNCTION: SHH 0x10559c80 ?Allocate@?$TArray@UTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@CAPAUTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@H@Z
-template ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff* TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff>::Allocate(int);
+
 // FUNCTION: SHH 0x10559cd0 ?MoveToNewBuffer@?$TArray@UTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@AAEXXZ
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10559e20 ??4?$TArray@UTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAEAAU0@ABU0@@Z
-template TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn>& TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn>::operator=(TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn> const&);
+
 // FUNCTION: SHH 0x10559f10 ?Add@?$TArray@UTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAEXABU1@@Z
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn>::Add(TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn> const&);
+
 // FUNCTION: SHH 0x10559fb0 ?Allocate@?$TArray@UTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@CAPAUTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@H@Z
-template ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn* TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn>::Allocate(int);
+
 // FUNCTION: SHH 0x1055a000 ?MoveToNewBuffer@?$TArray@UTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@AAEXXZ
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x1055a150 ??4?$TArray@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAEAAU0@ABU0@@Z
-template TArray<ICharacterVariationManager::TXML::TCharacter::TVariation>& TArray<ICharacterVariationManager::TXML::TCharacter::TVariation>::operator=(TArray<ICharacterVariationManager::TXML::TCharacter::TVariation> const&);
+
 // FUNCTION: SHH 0x1055a260 ?Add@?$TArray@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAEXABU1@@Z
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation>::Add(TArray<ICharacterVariationManager::TXML::TCharacter::TVariation> const&);
+
 // FUNCTION: SHH 0x1055a300 ?Allocate@?$TArray@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@@CAPAUTVariation@TCharacter@TXML@ICharacterVariationManager@@H@Z
-template ICharacterVariationManager::TXML::TCharacter::TVariation* TArray<ICharacterVariationManager::TXML::TCharacter::TVariation>::Allocate(int);
+
 // FUNCTION: SHH 0x1055a350 ?MoveToNewBuffer@?$TArray@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@@AAEXXZ
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x1055a4a0 ?Allocate@?$TArray@UTBoneMap@TXML@ICharacterVariationManager@@@@CAPAUTBoneMap@TXML@ICharacterVariationManager@@H@Z
-template ICharacterVariationManager::TXML::TBoneMap* TArray<ICharacterVariationManager::TXML::TBoneMap>::Allocate(int);
+
 // FUNCTION: SHH 0x1055a4f0 ?MoveToNewBuffer@?$TArray@UTBoneMap@TXML@ICharacterVariationManager@@@@AAEXXZ
-template void TArray<ICharacterVariationManager::TXML::TBoneMap>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x1055a570 ??$Add@PBUTBoneMap@TXML@ICharacterVariationManager@@@?$TArray@UTBoneMap@TXML@ICharacterVariationManager@@@@QAEXPBUTBoneMap@TXML@ICharacterVariationManager@@0@Z
-template void TArray<ICharacterVariationManager::TXML::TBoneMap>::Add<ICharacterVariationManager::TXML::TBoneMap const*>(ICharacterVariationManager::TXML::TBoneMap const*, ICharacterVariationManager::TXML::TBoneMap const*);
+
 // FUNCTION: SHH 0x1055a6d0 ??4?$TArray@UTIKTuningParameters@TXML@ICharacterVariationManager@@@@QAEAAU0@ABU0@@Z
-template TArray<ICharacterVariationManager::TXML::TIKTuningParameters>& TArray<ICharacterVariationManager::TXML::TIKTuningParameters>::operator=(TArray<ICharacterVariationManager::TXML::TIKTuningParameters> const&);
+
 // FUNCTION: SHH 0x1055a7b0 ?Add@?$TArray@UTIKTuningParameters@TXML@ICharacterVariationManager@@@@QAEXABU1@@Z
-template void TArray<ICharacterVariationManager::TXML::TIKTuningParameters>::Add(TArray<ICharacterVariationManager::TXML::TIKTuningParameters> const&);
+
 // FUNCTION: SHH 0x1055a840 ?Allocate@?$TArray@UTIKTuningParameters@TXML@ICharacterVariationManager@@@@CAPAUTIKTuningParameters@TXML@ICharacterVariationManager@@H@Z
-template ICharacterVariationManager::TXML::TIKTuningParameters* TArray<ICharacterVariationManager::TXML::TIKTuningParameters>::Allocate(int);
+
 // FUNCTION: SHH 0x1055a890 ?MoveToNewBuffer@?$TArray@UTIKTuningParameters@TXML@ICharacterVariationManager@@@@AAEXXZ
-template void TArray<ICharacterVariationManager::TXML::TIKTuningParameters>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x1055a970 ??4?$TArray@UTLod@TCharacter@TXML@ICharacterVariationManager@@@@QAEAAU0@ABU0@@Z
-template TArray<ICharacterVariationManager::TXML::TCharacter::TLod>& TArray<ICharacterVariationManager::TXML::TCharacter::TLod>::operator=(TArray<ICharacterVariationManager::TXML::TCharacter::TLod> const&);
+
 // FUNCTION: SHH 0x1055aa50 ?Add@?$TArray@UTLod@TCharacter@TXML@ICharacterVariationManager@@@@QAEXABU1@@Z
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TLod>::Add(TArray<ICharacterVariationManager::TXML::TCharacter::TLod> const&);
+
 // FUNCTION: SHH 0x1055aae0 ?Erase@?$TArray@UTLod@TCharacter@TXML@ICharacterVariationManager@@@@QAEXPAUTLod@TCharacter@TXML@ICharacterVariationManager@@0@Z
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TLod>::Erase(ICharacterVariationManager::TXML::TCharacter::TLod*, ICharacterVariationManager::TXML::TCharacter::TLod*);
+
 // FUNCTION: SHH 0x1055abe0 ?Allocate@?$TArray@UTCharacter@TXML@ICharacterVariationManager@@@@CAPAUTCharacter@TXML@ICharacterVariationManager@@H@Z
-template ICharacterVariationManager::TXML::TCharacter* TArray<ICharacterVariationManager::TXML::TCharacter>::Allocate(int);
+
 // FUNCTION: SHH 0x1055ac30 ?MoveToNewBuffer@?$TArray@UTCharacter@TXML@ICharacterVariationManager@@@@AAEXXZ
-template void TArray<ICharacterVariationManager::TXML::TCharacter>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x1055acb0 ??$Add@PBUTCharacter@TXML@ICharacterVariationManager@@@?$TArray@UTCharacter@TXML@ICharacterVariationManager@@@@QAEXPBUTCharacter@TXML@ICharacterVariationManager@@0@Z
-template void TArray<ICharacterVariationManager::TXML::TCharacter>::Add<ICharacterVariationManager::TXML::TCharacter const*>(ICharacterVariationManager::TXML::TCharacter const*, ICharacterVariationManager::TXML::TCharacter const*);
+
 // FUNCTION: SHH 0x1055b620 ?Reset@?$TArray@UTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAEXXZ
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff>::Reset();
+
 // FUNCTION: SHH 0x1055b6e0 ??$Add@PBUTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@?$TArray@UTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAEXPBUTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@0@Z
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff>::Add<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff const*>(ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff const*, ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff const*);
+
 // FUNCTION: SHH 0x1055b7f0 ?Reset@?$TArray@UTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAEXXZ
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn>::Reset();
+
 // FUNCTION: SHH 0x1055b8b0 ??$Add@PBUTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@?$TArray@UTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAEXPBUTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@0@Z
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn>::Add<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn const*>(ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn const*, ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn const*);
+
 // FUNCTION: SHH 0x1055b9c0 ?Reset@?$TArray@UTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAEXXZ
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff>::Reset();
+
 // FUNCTION: SHH 0x1055ba80 ??$Add@PBUTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@?$TArray@UTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAEXPBUTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@0@Z
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff>::Add<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff const*>(ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff const*, ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff const*);
+
 // FUNCTION: SHH 0x1055bba0 ?Reset@?$TArray@UTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAEXXZ
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn>::Reset();
+
 // FUNCTION: SHH 0x1055bc60 ??$Add@PBUTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@?$TArray@UTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAEXPBUTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@0@Z
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn>::Add<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn const*>(ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn const*, ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn const*);
+
 // FUNCTION: SHH 0x1055bd80 ?Reset@?$TArray@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAEXXZ
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation>::Reset();
+
 // FUNCTION: SHH 0x1055be40 ??$Add@PBUTVariation@TCharacter@TXML@ICharacterVariationManager@@@?$TArray@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@@QAEXPBUTVariation@TCharacter@TXML@ICharacterVariationManager@@0@Z
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TVariation>::Add<ICharacterVariationManager::TXML::TCharacter::TVariation const*>(ICharacterVariationManager::TXML::TCharacter::TVariation const*, ICharacterVariationManager::TXML::TCharacter::TVariation const*);
+
 // FUNCTION: SHH 0x1055c070 ?Reset@?$TArray@UTIKTuningParameters@TXML@ICharacterVariationManager@@@@QAEXXZ
-template void TArray<ICharacterVariationManager::TXML::TIKTuningParameters>::Reset();
+
 // FUNCTION: SHH 0x1055c140 ??$Add@PBUTIKTuningParameters@TXML@ICharacterVariationManager@@@?$TArray@UTIKTuningParameters@TXML@ICharacterVariationManager@@@@QAEXPBUTIKTuningParameters@TXML@ICharacterVariationManager@@0@Z
-template void TArray<ICharacterVariationManager::TXML::TIKTuningParameters>::Add<ICharacterVariationManager::TXML::TIKTuningParameters const*>(ICharacterVariationManager::TXML::TIKTuningParameters const*, ICharacterVariationManager::TXML::TIKTuningParameters const*);
+
 // FUNCTION: SHH 0x1055c180 ?Reset@?$TArray@UTLod@TCharacter@TXML@ICharacterVariationManager@@@@QAEXXZ
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TLod>::Reset();
+
 // FUNCTION: SHH 0x1055c240 ??$Add@PBUTLod@TCharacter@TXML@ICharacterVariationManager@@@?$TArray@UTLod@TCharacter@TXML@ICharacterVariationManager@@@@QAEXPBUTLod@TCharacter@TXML@ICharacterVariationManager@@0@Z
-template void TArray<ICharacterVariationManager::TXML::TCharacter::TLod>::Add<ICharacterVariationManager::TXML::TCharacter::TLod const*>(ICharacterVariationManager::TXML::TCharacter::TLod const*, ICharacterVariationManager::TXML::TCharacter::TLod const*);
+
 // FUNCTION: SHH 0x1055cce0 ?CreateInstance@?$TScriptDefTemplate@UIModifyCharacter@@@@UAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IModifyCharacter>::CreateInstance();
+
 // FUNCTION: SHH 0x1055ce60 ?GetTypeInfo@?$TScriptDefTemplate@UIModifyCharacter@@@@UAE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TScriptDefTemplate<IModifyCharacter>::GetTypeInfo();
+
 // FUNCTION: SHH 0x1055ce90 ?CreateDefaultInstance@?$TScriptDefTemplate@UIModifyCharacter@@@@MAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IModifyCharacter>::CreateDefaultInstance();
+
 // FUNCTION: SHH 0x1055d080 ?CreateInstance@?$TScriptDefTemplate@UICharacterVariationManager@@@@UAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<ICharacterVariationManager>::CreateInstance();
+
 // FUNCTION: SHH 0x1055d200 ?GetTypeInfo@?$TScriptDefTemplate@UICharacterVariationManager@@@@UAE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TScriptDefTemplate<ICharacterVariationManager>::GetTypeInfo();
+
 // FUNCTION: SHH 0x1055d230 ?CreateDefaultInstance@?$TScriptDefTemplate@UICharacterVariationManager@@@@MAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<ICharacterVariationManager>::CreateDefaultInstance();
+
 
 // FUNCTION: SHH 0x1053a660 ??_EICharacter@@UAEPAXI@Z
 // FUNCTION: SHH 0x1053fc20 ??0?$TArray@UTObjectTriggerSeqBind@ICharacter@@@@QAE@XZ
-template TArray<ICharacter::TObjectTriggerSeqBind>::TArray();
+
 // FUNCTION: SHH 0x1053fca0 ??1?$TArray@UTObjectTriggerSeqBind@ICharacter@@@@UAE@XZ
-template TArray<ICharacter::TObjectTriggerSeqBind>::~TArray();
+
 // FUNCTION: SHH 0x1053fdb0 ?OnHeapSwitch@?$TArray@UTObjectTriggerSeqBind@ICharacter@@@@UAEXXZ
-template void TArray<ICharacter::TObjectTriggerSeqBind>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x1053fdf0 ?OnHeapReset@?$TArray@UTObjectTriggerSeqBind@ICharacter@@@@UAEXXZ
-template void TArray<ICharacter::TObjectTriggerSeqBind>::OnHeapReset();
+
 // FUNCTION: SHH 0x1053fed0 ?Add@?$TArray@UTObjectTriggerSeqBind@ICharacter@@@@QAEHABUTObjectTriggerSeqBind@ICharacter@@@Z
-template int TArray<ICharacter::TObjectTriggerSeqBind>::Add(ICharacter::TObjectTriggerSeqBind const&);
+
 // FUNCTION: SHH 0x10540070 ??0?$TArray@UTFadeSequence@ICharacter@@@@QAE@XZ
-template TArray<ICharacter::TFadeSequence>::TArray();
+
 // FUNCTION: SHH 0x105400f0 ??1?$TArray@UTFadeSequence@ICharacter@@@@UAE@XZ
-template TArray<ICharacter::TFadeSequence>::~TArray();
+
 // FUNCTION: SHH 0x10540200 ?Clear@?$TArray@UTFadeSequence@ICharacter@@@@QAEXXZ
-template void TArray<ICharacter::TFadeSequence>::Clear();
+
 // FUNCTION: SHH 0x105402a0 ?OnHeapSwitch@?$TArray@UTFadeSequence@ICharacter@@@@UAEXXZ
-template void TArray<ICharacter::TFadeSequence>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x105402e0 ?OnHeapReset@?$TArray@UTFadeSequence@ICharacter@@@@UAEXXZ
-template void TArray<ICharacter::TFadeSequence>::OnHeapReset();
+
 // FUNCTION: SHH 0x10545530 ??_G?$TArray@UTObjectTriggerSeqBind@ICharacter@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10545570 ??_G?$TArray@UTFadeSequence@ICharacter@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10547dc0 ?At@?$TArray@UTObjectTriggerSeqBind@ICharacter@@@@QAEAAUTObjectTriggerSeqBind@ICharacter@@H@Z
 // FUNCTION: SHH 0x10547eb0 ?Expand@?$TArray@UTObjectTriggerSeqBind@ICharacter@@@@AAEXH@Z
-template void TArray<ICharacter::TObjectTriggerSeqBind>::Expand(int);
+
 // FUNCTION: SHH 0x10547f50 ?MoveToNewBuffer@?$TArray@UTObjectTriggerSeqBind@ICharacter@@@@AAEXXZ
-template void TArray<ICharacter::TObjectTriggerSeqBind>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10548040 ?At@?$TArray@UTFadeSequence@ICharacter@@@@QAEAAUTFadeSequence@ICharacter@@H@Z
 // FUNCTION: SHH 0x10552ba0 ?SetAllocLength@?$TArray@UTObjectTriggerSeqBind@ICharacter@@@@QAEXH@Z
-template void TArray<ICharacter::TObjectTriggerSeqBind>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10552e00 ?Allocate@?$TArray@UTObjectTriggerSeqBind@ICharacter@@@@CAPAUTObjectTriggerSeqBind@ICharacter@@H@Z // VC8 rejects the protected nested return type in an explicit instantiation.
 // FUNCTION: SHH 0x10558560 ?Erase@?$TArray@UTObjectTriggerSeqBind@ICharacter@@@@QAEXPAUTObjectTriggerSeqBind@ICharacter@@0@Z
-template void TArray<ICharacter::TObjectTriggerSeqBind>::Erase(ICharacter::TObjectTriggerSeqBind*, ICharacter::TObjectTriggerSeqBind*);
+
 // FUNCTION: SHH 0x1055d420 ?CreateInstance@?$TScriptDefTemplate@UICharacter@@@@UAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<ICharacter>::CreateInstance();
+
 // FUNCTION: SHH 0x1055d5d0 ?CreateDefaultInstance@?$TScriptDefTemplate@UICharacter@@@@MAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<ICharacter>::CreateDefaultInstance();
+
 
 
 
@@ -8882,7 +8882,7 @@ template IInstance* TScriptDefTemplate<ICharacter>::CreateDefaultInstance();
 // FUNCTION: SHH 0x1053a7d0 ??1TWounds@IWoundManager@@QAE@XZ
 // FUNCTION: SHH 0x1053a830 ??1TAnimPreview@@QAE@XZ
 // FUNCTION: SHH 0x1053d110 ?InsertAtIndex@?$TArray@UTVector@@@@QAEXHABUTVector@@@Z
-template void TArray<TVector>::InsertAtIndex(int, const TVector&);
+
 // FUNCTION: SHH 0x1054e0f0 ??1TCharacterModification@IModifyCharacter@@QAE@XZ
 // FUNCTION: SHH 0x1054e150 ??0TCharacter@TXML@ICharacterVariationManager@@QAE@XZ
 // FUNCTION: SHH 0x1054e770 ??1TCharacter@TXML@ICharacterVariationManager@@QAE@XZ
@@ -8913,17 +8913,17 @@ template void TArray<TVector>::InsertAtIndex(int, const TVector&);
 // FUNCTION: SHH 0x1055d770 ??_G?$TScriptDefTemplate@UICharacter@@@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x105406b0 ?Remove@?$TArray@UTRule_WallSplat@TCharScript_Navigation@@@@QAE_NH@Z
-template bool TArray<TCharScript_Navigation::TRule_WallSplat>::Remove(int);
+
 // FUNCTION: SHH 0x105449f0 ??$ClearAndDelete@U?$TArray@PAUTCharEventManager@@@@@@YAXAAU?$TArray@PAUTCharEventManager@@@@@Z
-template void ClearAndDelete<TArray<TCharEventManager*> >(TArray<TCharEventManager*>&);
+
 // FUNCTION: SHH 0x10548400 ?At@?$TArray@UTRule_WallSplat@TCharScript_Navigation@@@@QAEAAUTRule_WallSplat@TCharScript_Navigation@@H@Z
-template TCharScript_Navigation::TRule_WallSplat& TArray<TCharScript_Navigation::TRule_WallSplat>::At(int);
+
 // FUNCTION: SHH 0x105484f0 ?Erase@?$TArray@UTRule_WallSplat@TCharScript_Navigation@@@@QAEXPAUTRule_WallSplat@TCharScript_Navigation@@0@Z
-template void TArray<TCharScript_Navigation::TRule_WallSplat>::Erase(TCharScript_Navigation::TRule_WallSplat*, TCharScript_Navigation::TRule_WallSplat*);
+
 // FUNCTION: SHH 0x105485d0 ??$Destroy@PAUTRule_WallSplat@TCharScript_Navigation@@@opt@@YAXPAUTRule_WallSplat@TCharScript_Navigation@@0@Z
-template void opt::Destroy<TCharScript_Navigation::TRule_WallSplat*>(TCharScript_Navigation::TRule_WallSplat*, TCharScript_Navigation::TRule_WallSplat*);
+
 // FUNCTION: SHH 0x10548730 ?At@?$TArray@UTRule_CarryRule@TCharScript_Navigation@@@@QAEAAUTRule_CarryRule@TCharScript_Navigation@@H@Z
-template TCharScript_Navigation::TRule_CarryRule& TArray<TCharScript_Navigation::TRule_CarryRule>::At(int);
+
 
 inline TGCharConditionChecker::~TGCharConditionChecker()
 {
@@ -8993,13 +8993,13 @@ int ICharacter::SlayEd_Tick(float fElapsed) // FUNCTION: SHH 0x1051b1e0
 }
 
 // FUNCTION: SHH 0x10548220 ?At@?$TArray@UTRegisterCapsule@@@@QBEABUTRegisterCapsule@@H@Z
-template TRegisterCapsule const& TArray<TRegisterCapsule>::At(int)const ;
+
 // FUNCTION: SHH 0x10558770 ??$Serialize@UTXML@ICharacterVariationManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTXML@ICharacterVariationManager@@AAUTArchive@@@Z
-template void TXMLPropertyTextStreamWriter::Serialize<ICharacterVariationManager::TXML>(TXMLPropertyFormatter&, char const*, ICharacterVariationManager::TXML&, TArchive&);
+
 // FUNCTION: SHH 0x1055afa0 ??$Serialize@UTCharacterLoadInfo@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTCharacterLoadInfo@@AAUTArchive@@@Z
-template void TXMLPropertyTextStreamWriter::Serialize<TCharacterLoadInfo>(TXMLPropertyFormatter&, char const*, TCharacterLoadInfo&, TArchive&);
+
 // FUNCTION: SHH 0x1055b2e0 ??$Serialize@UTCharacterBoneInfo@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTCharacterBoneInfo@@AAUTArchive@@@Z
-template void TXMLPropertyTextStreamWriter::Serialize<TCharacterBoneInfo>(TXMLPropertyFormatter&, char const*, TCharacterBoneInfo&, TArchive&);
+
 
 // FUNCTION: SHH 0x1054df80 ??4TRule_WallSplat@TCharScript_Navigation@@QAEAAU01@ABU01@@Z
 // FUNCTION: SHH 0x10557af0 ??$UninitializedCopy@PAUTLod@TCharacter@TXML@ICharacterVariationManager@@PAU1234@@opt@@YAXPAUTLod@TCharacter@TXML@ICharacterVariationManager@@00@Z
@@ -9023,125 +9023,125 @@ template void TXMLPropertyTextStreamWriter::Serialize<TCharacterBoneInfo>(TXMLPr
 // FUNCTION: SHH 0x1055c480 ??$MoveOpt@PAUTCharacterModification@IModifyCharacter@@PAU12@@detail@opt@@YAXPAUTCharacterModification@IModifyCharacter@@00U?$IsPODTag@$0A@@01@@Z
 
 // FUNCTION: SHH 0x1053c350 ?OnMapUnload@?$TDataCache@UTCharacterLoadInfo@@@@QAEXXZ
-template void TDataCache<TCharacterLoadInfo>::OnMapUnload();
+
 // FUNCTION: SHH 0x1053c4d0 ?OnMapUnload@?$TDataCache@UTCharacterBoneInfo@@@@QAEXXZ
-template void TDataCache<TCharacterBoneInfo>::OnMapUnload();
+
 // FUNCTION: SHH 0x1053c650 ?OnMapUnload@?$THashString@PBUTCharacterLoadInfo@@$0CF@@@QAEXXZ
-template void THashString<TCharacterLoadInfo const*, 37>::OnMapUnload();
+
 // FUNCTION: SHH 0x1053c7a0 ?Find@?$THashString@PBUTCharacterLoadInfo@@$0CF@@@QBE_NAAPBUTCharacterLoadInfo@@PBD@Z
-template bool THashString<TCharacterLoadInfo const*, 37>::Find(TCharacterLoadInfo const*&, const char*) const;
+
 // FUNCTION: SHH 0x1053c860 ?Insert@?$THashString@PBUTCharacterLoadInfo@@$0CF@@@QAEXPBDPBUTCharacterLoadInfo@@@Z
-template void THashString<TCharacterLoadInfo const*, 37>::Insert(const char*, TCharacterLoadInfo const*);
+
 // FUNCTION: SHH 0x1053ca20 ?OnMapUnload@?$THashString@PBUTCharacterBoneInfo@@$0CF@@@QAEXXZ
-template void THashString<TCharacterBoneInfo const*, 37>::OnMapUnload();
+
 // FUNCTION: SHH 0x1053cb70 ?Find@?$THashString@PBUTCharacterBoneInfo@@$0CF@@@QBE_NAAPBUTCharacterBoneInfo@@PBD@Z
-template bool THashString<TCharacterBoneInfo const*, 37>::Find(TCharacterBoneInfo const*&, const char*) const;
+
 // FUNCTION: SHH 0x1053cc30 ?Insert@?$THashString@PBUTCharacterBoneInfo@@$0CF@@@QAEXPBDPBUTCharacterBoneInfo@@@Z
-template void THashString<TCharacterBoneInfo const*, 37>::Insert(const char*, TCharacterBoneInfo const*);
+
 // FUNCTION: SHH 0x1053cf90 ?Allocate@?$THashAllocator@PBUTCharacterLoadInfo@@@@QAEPAU?$THashNode@PBUTCharacterLoadInfo@@@@XZ
-template THashNode<TCharacterLoadInfo const*>* THashAllocator<TCharacterLoadInfo const*>::Allocate();
+
 // FUNCTION: SHH 0x1053d050 ?Allocate@?$THashAllocator@PBUTCharacterBoneInfo@@@@QAEPAU?$THashNode@PBUTCharacterBoneInfo@@@@XZ
-template THashNode<TCharacterBoneInfo const*>* THashAllocator<TCharacterBoneInfo const*>::Allocate();
+
 // FUNCTION: SHH 0x10541b80 ??$XML_ElementList@UTCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCharacter@TXML@ICharacterVariationManager@@@@H@Z
-template void TXMLPropertyFormatter::XML_ElementList(const char*, TArray<ICharacterVariationManager::TXML::TCharacter>&, int);
+
 // FUNCTION: SHH 0x10541d80 ??$XML_ElementList@UTBoneMap@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTBoneMap@TXML@ICharacterVariationManager@@@@H@Z
-template void TXMLPropertyFormatter::XML_ElementList(const char*, TArray<ICharacterVariationManager::TXML::TBoneMap>&, int);
+
 // FUNCTION: SHH 0x10541f80 ??$XML_Element@UTIKTuningParameters@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAUTIKTuningParameters@TXML@ICharacterVariationManager@@00@Z
-template void TXMLPropertyFormatter::XML_Element(const char*, ICharacterVariationManager::TXML::TIKTuningParameters&, const char*, const char*);
+
 // FUNCTION: SHH 0x105420c0 ??$XML_Element@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAUTVariation@TCharacter@TXML@ICharacterVariationManager@@00@Z
-template void TXMLPropertyFormatter::XML_Element(const char*, ICharacterVariationManager::TXML::TCharacter::TVariation&, const char*, const char*);
+
 // FUNCTION: SHH 0x10542200 ??$XML_ElementList@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z
-template void TXMLPropertyFormatter::XML_ElementList(const char*, TArray<ICharacterVariationManager::TXML::TCharacter::TVariation>&, int);
+
 // FUNCTION: SHH 0x10542400 ??$XML_ElementList@UTIKTuningParameters@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTIKTuningParameters@TXML@ICharacterVariationManager@@@@H@Z
-template void TXMLPropertyFormatter::XML_ElementList(const char*, TArray<ICharacterVariationManager::TXML::TIKTuningParameters>&, int);
+
 // FUNCTION: SHH 0x10542600 ??$XML_ElementList@UTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z
-template void TXMLPropertyFormatter::XML_ElementList(const char*, TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff>&, int);
+
 // FUNCTION: SHH 0x10542800 ??$XML_ElementList@UTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTRandomPickPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z
-template void TXMLPropertyFormatter::XML_ElementList(const char*, TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn>&, int);
+
 // FUNCTION: SHH 0x10542a00 ??$XML_ElementList@UTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTIfPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z
-template void TXMLPropertyFormatter::XML_ElementList(const char*, TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff>&, int);
+
 // FUNCTION: SHH 0x10542c00 ??$XML_ElementList@UTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTIfPartOn@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z
-template void TXMLPropertyFormatter::XML_ElementList(const char*, TArray<ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn>&, int);
+
 // FUNCTION: SHH 0x10548c80 ??$Prop_AddGrpList__@UTCharacterModification@IModifyCharacter@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTCharacterModification@IModifyCharacter@@@@FG0H@Z
 // FUNCTION: SHH 0x1055c580 ??0?$TDataCache@UTCharacterLoadInfo@@@@QAE@XZ
 // FUNCTION: SHH 0x1055c930 ??0?$TDataCache@UTCharacterBoneInfo@@@@QAE@XZ
 // FUNCTION: SHH 0x1053d280 ??$XML_ChildValue@UTString@@@TXMLPropertyFormatter@@QAEXPBDAAUTString@@@Z
 #include "XMLDataLoader.hpp"
-template void TXMLPropertyFormatter::XML_ChildValue<TString>(char const*, TString&);
+
 // FUNCTION: SHH 0x10541990 ??$XML_SerializeBinary@UTXML@ICharacterVariationManager@@@TXMLDataLoader@@SA_NAAUTXML@ICharacterVariationManager@@ABUTFileName@@@Z
-template bool TXMLDataLoader::XML_SerializeBinary<ICharacterVariationManager::TXML>(ICharacterVariationManager::TXML&, TFileName const&);
+
 // FUNCTION: SHH 0x10545b00 ??$XML_ChildValue@UTString@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTString@@@Z
-template void TXMLPropertyTextStreamWriter::XML_ChildValue<TString>(TXMLPropertyFormatter&, char const*, TString&);
+
 // FUNCTION: SHH 0x10548fb0 ??$Res_DeserializeBinary@UTXML@ICharacterVariationManager@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
-template void* TXMLDataLoader::Res_DeserializeBinary<ICharacterVariationManager::TXML>(TArchive&, int, TFileName const&, void*);
+
 // FUNCTION: SHH 0x10549510 ??$Res_DeserializeText@UTXML@ICharacterVariationManager@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
-template void* TXMLDataLoader::Res_DeserializeText<ICharacterVariationManager::TXML>(TArchive&, int, TFileName const&, void*);
+
 // FUNCTION: SHH 0x10549a40 ??$XML_SerializeBinary@UTXML@ICharacterVariationManager@@@TXMLPropertyArchiveHandler@@QAE_NAAUTXML@ICharacterVariationManager@@AAUTArchive@@@Z
-template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<ICharacterVariationManager::TXML>(ICharacterVariationManager::TXML&, TArchive&);
+
 // FUNCTION: SHH 0x1054a560 ??$XML_Element@UTIKTuningParameters@TXML@ICharacterVariationManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTIKTuningParameters@TXML@ICharacterVariationManager@@11@Z
-template void TXMLPropertyTextStreamWriter::XML_Element<ICharacterVariationManager::TXML::TIKTuningParameters>(TXMLPropertyFormatter&, char const*, ICharacterVariationManager::TXML::TIKTuningParameters&, char const*, char const*);
+
 // FUNCTION: SHH 0x1054a800 ??$XML_Element@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTVariation@TCharacter@TXML@ICharacterVariationManager@@11@Z
-template void TXMLPropertyTextStreamWriter::XML_Element<ICharacterVariationManager::TXML::TCharacter::TVariation>(TXMLPropertyFormatter&, char const*, ICharacterVariationManager::TXML::TCharacter::TVariation&, char const*, char const*);
+
 // FUNCTION: SHH 0x1054c680 ??$Res_DeserializeBinary@UTCharacterLoadInfo@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
-template void* TXMLDataLoader::Res_DeserializeBinary<TCharacterLoadInfo>(TArchive&, int, TFileName const&, void*);
+
 // FUNCTION: SHH 0x1054cb90 ??$Res_DeserializeText@UTCharacterLoadInfo@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
-template void* TXMLDataLoader::Res_DeserializeText<TCharacterLoadInfo>(TArchive&, int, TFileName const&, void*);
+
 // FUNCTION: SHH 0x1054d0c0 ??$Res_DeserializeBinary@UTCharacterBoneInfo@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
-template void* TXMLDataLoader::Res_DeserializeBinary<TCharacterBoneInfo>(TArchive&, int, TFileName const&, void*);
+
 // FUNCTION: SHH 0x1054d5d0 ??$Res_DeserializeText@UTCharacterBoneInfo@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
-template void* TXMLDataLoader::Res_DeserializeText<TCharacterBoneInfo>(TArchive&, int, TFileName const&, void*);
+
 // FUNCTION: SHH 0x10553090 ??$XML_DeserializeBinary@UTXML@ICharacterVariationManager@@@TXMLPropertyArchiveHandler@@QAE_NAAUTXML@ICharacterVariationManager@@AAUTArchive@@@Z
-template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<ICharacterVariationManager::TXML>(ICharacterVariationManager::TXML&, TArchive&);
+
 // FUNCTION: SHH 0x105532e0 ??$XML_DeserializeText@UTXML@ICharacterVariationManager@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTXML@ICharacterVariationManager@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
-template bool TXMLPropertyArchiveHandler::XML_DeserializeText<ICharacterVariationManager::TXML>(char const*, ICharacterVariationManager::TXML&, TArchive&, int, TSaxParserInterface*);
+
 // FUNCTION: SHH 0x10553410 ??$Serialize@UTXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@AAEXPBDAAUTXML@ICharacterVariationManager@@AAUTArchive@@@Z
-template void TXMLPropertyFormatter::Serialize<ICharacterVariationManager::TXML>(char const*, ICharacterVariationManager::TXML&, TArchive&);
+
 // FUNCTION: SHH 0x10553520 ??$XML_DeserializeBinary@UTCharacterLoadInfo@@@TXMLPropertyArchiveHandler@@QAE_NAAUTCharacterLoadInfo@@AAUTArchive@@@Z
-template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TCharacterLoadInfo>(TCharacterLoadInfo&, TArchive&);
+
 // FUNCTION: SHH 0x10553770 ??$XML_DeserializeText@UTCharacterLoadInfo@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTCharacterLoadInfo@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
-template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TCharacterLoadInfo>(char const*, TCharacterLoadInfo&, TArchive&, int, TSaxParserInterface*);
+
 // FUNCTION: SHH 0x105538a0 ??$XML_SerializeBinary@UTCharacterLoadInfo@@@TXMLPropertyArchiveHandler@@QAE_NAAUTCharacterLoadInfo@@AAUTArchive@@@Z
-template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TCharacterLoadInfo>(TCharacterLoadInfo&, TArchive&);
+
 // FUNCTION: SHH 0x105539a0 ??$XML_DeserializeBinary@UTCharacterBoneInfo@@@TXMLPropertyArchiveHandler@@QAE_NAAUTCharacterBoneInfo@@AAUTArchive@@@Z
-template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TCharacterBoneInfo>(TCharacterBoneInfo&, TArchive&);
+
 // FUNCTION: SHH 0x10553bf0 ??$XML_DeserializeText@UTCharacterBoneInfo@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTCharacterBoneInfo@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
-template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TCharacterBoneInfo>(char const*, TCharacterBoneInfo&, TArchive&, int, TSaxParserInterface*);
+
 // FUNCTION: SHH 0x10553d20 ??$XML_SerializeBinary@UTCharacterBoneInfo@@@TXMLPropertyArchiveHandler@@QAE_NAAUTCharacterBoneInfo@@AAUTArchive@@@Z
-template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TCharacterBoneInfo>(TCharacterBoneInfo&, TArchive&);
+
 // FUNCTION: SHH 0x10558680 ??$XML_DeserializeText@UTXML@ICharacterVariationManager@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTXML@ICharacterVariationManager@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
-template bool TXMLPropertyArchiveHandler::XML_DeserializeText<ICharacterVariationManager::TXML>(char const*, ICharacterVariationManager::TXML&, TTextReader&, TSaxParserInterface*);
+
 // FUNCTION: SHH 0x105588d0 ??$Serialize@UTCharacterLoadInfo@@@TXMLPropertyFormatter@@AAEXPBDAAUTCharacterLoadInfo@@AAUTArchive@@@Z
-template void TXMLPropertyFormatter::Serialize<TCharacterLoadInfo>(char const*, TCharacterLoadInfo&, TArchive&);
+
 // FUNCTION: SHH 0x105589f0 ??$XML_DeserializeText@UTCharacterLoadInfo@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTCharacterLoadInfo@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
-template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TCharacterLoadInfo>(char const*, TCharacterLoadInfo&, TTextReader&, TSaxParserInterface*);
+
 // FUNCTION: SHH 0x10558ae0 ??$Serialize@UTCharacterBoneInfo@@@TXMLPropertyFormatter@@AAEXPBDAAUTCharacterBoneInfo@@AAUTArchive@@@Z
-template void TXMLPropertyFormatter::Serialize<TCharacterBoneInfo>(char const*, TCharacterBoneInfo&, TArchive&);
+
 // FUNCTION: SHH 0x10558c00 ??$XML_DeserializeText@UTCharacterBoneInfo@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTCharacterBoneInfo@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
-template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TCharacterBoneInfo>(char const*, TCharacterBoneInfo&, TTextReader&, TSaxParserInterface*);
+
 // FUNCTION: SHH 0x1055adc0 ??$Deserialize@UTXML@ICharacterVariationManager@@@TXMLPropertyFormatter@@AAEXPBDAAUTXML@ICharacterVariationManager@@PBUTXMLPropNodeLink@@@Z
-template void TXMLPropertyFormatter::Deserialize<ICharacterVariationManager::TXML>(char const*, ICharacterVariationManager::TXML&, TXMLPropNodeLink const*);
+
 // FUNCTION: SHH 0x1055b100 ??$Deserialize@UTCharacterLoadInfo@@@TXMLPropertyFormatter@@AAEXPBDAAUTCharacterLoadInfo@@PBUTXMLPropNodeLink@@@Z
-template void TXMLPropertyFormatter::Deserialize<TCharacterLoadInfo>(char const*, TCharacterLoadInfo&, TXMLPropNodeLink const*);
+
 // FUNCTION: SHH 0x1055b440 ??$Deserialize@UTCharacterBoneInfo@@@TXMLPropertyFormatter@@AAEXPBDAAUTCharacterBoneInfo@@PBUTXMLPropNodeLink@@@Z
-template void TXMLPropertyFormatter::Deserialize<TCharacterBoneInfo>(char const*, TCharacterBoneInfo&, TXMLPropNodeLink const*);
+
 // FUNCTION: SHH 0x10540bd0 ??$XML_Deserialize@UTXML@ICharacterVariationManager@@@TXMLDataLoader@@SA_NPBDAAUTXML@ICharacterVariationManager@@ABUTFileName@@_N@Z
-template bool TXMLDataLoader::XML_Deserialize<ICharacterVariationManager::TXML>(const char*, ICharacterVariationManager::TXML&, const TFileName&, bool);
+
 // FUNCTION: SHH 0x10549150 ??$XML_DeserializeDelegate@UTXML@ICharacterVariationManager@@@TXMLDataLoader@@SA_NPBDAAUTXML@ICharacterVariationManager@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
-template bool TXMLDataLoader::XML_DeserializeDelegate<ICharacterVariationManager::TXML>(const char*, ICharacterVariationManager::TXML&, const TFileName&, unsigned int, void* (*)(TArchive&, int, const TFileName&, void*));
+
 // FUNCTION: SHH 0x105496d0 ??$XML_SerializeBinaryOnlyIfNeeded@UTXML@ICharacterVariationManager@@@TXMLDataLoader@@SAXAAUTXML@ICharacterVariationManager@@ABUTFileName@@I@Z
-template void TXMLDataLoader::XML_SerializeBinaryOnlyIfNeeded<ICharacterVariationManager::TXML>(ICharacterVariationManager::TXML&, const TFileName&, unsigned int);
+
 // FUNCTION: SHH 0x10542e70 ??$XML_Deserialize@UTCharacterLoadInfo@@@TXMLDataLoader@@SA_NPBDAAUTCharacterLoadInfo@@ABUTFileName@@_N@Z
-template bool TXMLDataLoader::XML_Deserialize<TCharacterLoadInfo>(const char*, TCharacterLoadInfo&, const TFileName&, bool);
+
 // FUNCTION: SHH 0x1054c820 ??$XML_DeserializeDelegate@UTCharacterLoadInfo@@@TXMLDataLoader@@SA_NPBDAAUTCharacterLoadInfo@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
-template bool TXMLDataLoader::XML_DeserializeDelegate<TCharacterLoadInfo>(const char*, TCharacterLoadInfo&, const TFileName&, unsigned int, void* (*)(TArchive&, int, const TFileName&, void*));
+
 // FUNCTION: SHH 0x1054cd50 ??$XML_SerializeBinaryOnlyIfNeeded@UTCharacterLoadInfo@@@TXMLDataLoader@@SAXAAUTCharacterLoadInfo@@ABUTFileName@@I@Z
-template void TXMLDataLoader::XML_SerializeBinaryOnlyIfNeeded<TCharacterLoadInfo>(TCharacterLoadInfo&, const TFileName&, unsigned int);
+
 // FUNCTION: SHH 0x10543c30 ??$XML_Deserialize@UTCharacterBoneInfo@@@TXMLDataLoader@@SA_NPBDAAUTCharacterBoneInfo@@ABUTFileName@@_N@Z
-template bool TXMLDataLoader::XML_Deserialize<TCharacterBoneInfo>(const char*, TCharacterBoneInfo&, const TFileName&, bool);
+
 // FUNCTION: SHH 0x1054d260 ??$XML_DeserializeDelegate@UTCharacterBoneInfo@@@TXMLDataLoader@@SA_NPBDAAUTCharacterBoneInfo@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
-template bool TXMLDataLoader::XML_DeserializeDelegate<TCharacterBoneInfo>(const char*, TCharacterBoneInfo&, const TFileName&, unsigned int, void* (*)(TArchive&, int, const TFileName&, void*));
+
 // FUNCTION: SHH 0x1054d790 ??$XML_SerializeBinaryOnlyIfNeeded@UTCharacterBoneInfo@@@TXMLDataLoader@@SAXAAUTCharacterBoneInfo@@ABUTFileName@@I@Z
-template void TXMLDataLoader::XML_SerializeBinaryOnlyIfNeeded<TCharacterBoneInfo>(TCharacterBoneInfo&, const TFileName&, unsigned int);
+
 // FUNCTION: SHH 0x105456b0 ?Insert@?$TArray@UTVector@@@@QAEPAUTVector@@PAU2@ABU2@@Z
 // FUNCTION: SHH 0x1053a890 ??1TReaction@@QAE@XZ
 // FUNCTION: SHH 0x1053a950 ??1TApplyData@TReaction@@QAE@XZ

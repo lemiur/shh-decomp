@@ -673,54 +673,54 @@ TOption_ColorGradient* TOptionsList::Opt_AddColorGradient(TString name, TColor* 
 // FUNCTION: SHH 0x100c73e0 ?Allocate@?$TArray@PAUTOption@@@@CAPAPAUTOption@@H@Z
 // FUNCTION: SHH 0x100c7430 ??$Add@PBUTIDString@@@?$TArray@UTIDString@@@@QAEXPBUTIDString@@0@Z
 
-template TArray<TOption*>::TArray();
-template TArray<TOption*>::~TArray();
-template TOption*& TArray<TOption*>::At(int);
-template int TArray<TOption*>::Add(TOption* const&);
-template TArray<TIDString>::TArray();
-template TArray<TIDString>::~TArray();
-template void TArray<TIDString>::OnHeapSwitch();
-template void TArray<TIDString>::OnHeapReset();
-template void TArray<TOption*>::Clear();
-template TOption* const& TArray<TOption*>::At(int)const ;
-template void TArray<TOption*>::SetAllocLength(int);
-template void TArray<TOption*>::Expand(int);
-template void TArray<TOption*>::MoveToNewBuffer();
-template void TArray<TIDString>::Reset();
-template void TArray<TOption*>::Erase(TOption**, TOption**);
-template TOption** TArray<TOption*>::Allocate(int);
-template void TArray<TIDString>::Add<TIDString const*>(TIDString const*, TIDString const*);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // FUNCTION: SHH 0x100c6f00 ?Add@?$TArray@UTIDString@@@@QAEXABU1@@Z
-template void TArray<TIDString>::Add(TArray<TIDString> const&);
+
 // FUNCTION: SHH 0x100c6160 ??4?$TArray@UTIDString@@@@QAEAAU0@ABU0@@Z
-template TArray<TIDString>& TArray<TIDString>::operator=(TArray<TIDString> const&);
+
 
 // FUNCTION: SHH 0x100c6350 ??$ClearAndDelete@UTOptionsList@@@@YAXAAUTOptionsList@@@Z
-template void ClearAndDelete<TOptionsList>(TOptionsList&);
+
 // FUNCTION: SHH 0x100c6410 ??1?$TArray@U?$Pair@PAVCXMLTree@@UTString@@@Std@@@@UAE@XZ
-template TArray<Std::Pair<CXMLTree*, TString> >::~TArray();
+
 // FUNCTION: SHH 0x100c6510 ?OnHeapSwitch@?$TArray@U?$Pair@PAVCXMLTree@@UTString@@@Std@@@@UAEXXZ
-template void TArray<Std::Pair<CXMLTree*, TString> >::OnHeapSwitch();
+
 // FUNCTION: SHH 0x100c6550 ?OnHeapReset@?$TArray@U?$Pair@PAVCXMLTree@@UTString@@@Std@@@@UAEXXZ
-template void TArray<Std::Pair<CXMLTree*, TString> >::OnHeapReset();
+
 // FUNCTION: SHH 0x100c6620 ?Add@?$TArray@U?$Pair@PAVCXMLTree@@UTString@@@Std@@@@QAEHABU?$Pair@PAVCXMLTree@@UTString@@@Std@@@Z
-template int TArray<Std::Pair<CXMLTree*, TString> >::Add(Std::Pair<CXMLTree*, TString> const&);
+
 // FUNCTION: SHH 0x100c6820 ?Pop@?$TArray@U?$Pair@PAVCXMLTree@@UTString@@@Std@@@@QAE?AU?$Pair@PAVCXMLTree@@UTString@@@Std@@XZ
-template Std::Pair<CXMLTree*, TString> TArray<Std::Pair<CXMLTree*, TString> >::Pop();
+
 // FUNCTION: SHH 0x100c6f90 ?At@?$TArray@U?$Pair@PAVCXMLTree@@UTString@@@Std@@@@QAEAAU?$Pair@PAVCXMLTree@@UTString@@@Std@@H@Z
-template Std::Pair<CXMLTree*, TString>& TArray<Std::Pair<CXMLTree*, TString> >::At(int);
+
 // FUNCTION: SHH 0x100c7080 ?Erase@?$TArray@U?$Pair@PAVCXMLTree@@UTString@@@Std@@@@QAEXPAU?$Pair@PAVCXMLTree@@UTString@@@Std@@0@Z
-template void TArray<Std::Pair<CXMLTree*, TString> >::Erase(Std::Pair<CXMLTree*, TString>*, Std::Pair<CXMLTree*, TString>*);
+
 // FUNCTION: SHH 0x100c7170 ?Expand@?$TArray@U?$Pair@PAVCXMLTree@@UTString@@@Std@@@@AAEXH@Z
-template void TArray<Std::Pair<CXMLTree*, TString> >::Expand(int);
+
 // FUNCTION: SHH 0x100c7210 ?MoveToNewBuffer@?$TArray@U?$Pair@PAVCXMLTree@@UTString@@@Std@@@@AAEXXZ
-template void TArray<Std::Pair<CXMLTree*, TString> >::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x100c7290 ??$Destroy@PAU?$Pair@PAVCXMLTree@@UTString@@@Std@@@opt@@YAXPAU?$Pair@PAVCXMLTree@@UTString@@@Std@@0@Z
-template void opt::Destroy<Std::Pair<CXMLTree*, TString>*>(Std::Pair<CXMLTree*, TString>*, Std::Pair<CXMLTree*, TString>*);
+
 // FUNCTION: SHH 0x100c7470 ?SetAllocLength@?$TArray@U?$Pair@PAVCXMLTree@@UTString@@@Std@@@@QAEXH@Z
-template void TArray<Std::Pair<CXMLTree*, TString> >::SetAllocLength(int);
+
 // FUNCTION: SHH 0x100c75e0 ?Allocate@?$TArray@U?$Pair@PAVCXMLTree@@UTString@@@Std@@@@CAPAU?$Pair@PAVCXMLTree@@UTString@@@Std@@H@Z
-template Std::Pair<CXMLTree*, TString>* TArray<Std::Pair<CXMLTree*, TString> >::Allocate(int);
+
 // FUNCTION: SHH 0x100c6990 ??_G?$TArray@U?$Pair@PAVCXMLTree@@UTString@@@Std@@@@UAEPAXI@Z
 
 
@@ -784,7 +784,7 @@ template Std::Pair<CXMLTree*, TString>* TArray<Std::Pair<CXMLTree*, TString> >::
 // FUNCTION: SHH 0x100c5b20 ??_G?$TOption_Data@U?$TArray@UTString@@@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x100c5ba0 ??_G?$TOption_Data@U?$TArray@UTIDString@@@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x100c5060 ??0?$TOption_Data@UTRGB@@@@QAE@XZ
-template TOption_Data<TRGB>::TOption_Data();
+
 
 // The array operations instantiate these element operations.
 // FUNCTION: SHH 0x100c7630 ??$UninitializedCopy@PAU?$Pair@PAVCXMLTree@@UTString@@@Std@@PAU12@@opt@@YAXPAU?$Pair@PAVCXMLTree@@UTString@@@Std@@00@Z

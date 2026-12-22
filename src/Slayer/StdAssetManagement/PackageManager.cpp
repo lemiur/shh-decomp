@@ -552,34 +552,34 @@ void TPackage::OptimizeStrings() // FUNCTION: SHH 0x10be6380
 // FUNCTION: SHH 0x10bebf00 ?Erase@?$TArray@UTAssetRefSerializer@TPackage@PackageSystem@@@@QAEXPAUTAssetRefSerializer@TPackage@PackageSystem@@0@Z
 // FUNCTION: SHH 0x10bec6b0 ??$MoveOpt@PAUTAssetRefSerializer@TPackage@PackageSystem@@PAU123@@detail@opt@@YAXPAUTAssetRefSerializer@TPackage@PackageSystem@@00U?$IsPODTag@$0A@@01@@Z
 
-template TArray<PackageSystem::TPackage::TAssetReference_Internal>::TArray(const TArray<PackageSystem::TPackage::TAssetReference_Internal>& srcArray);
-template TArray<PackageSystem::TPackage::TAssetReference_Internal>& TArray<PackageSystem::TPackage::TAssetReference_Internal>::operator=(const TArray<PackageSystem::TPackage::TAssetReference_Internal>& srcArray);
-template int TArray<PackageSystem::TPackage *>::Add(PackageSystem::TPackage* const& value);
-template TArray<PackageSystem::TPackage::TAssetRefSerializer>::~TArray();
-template void TArray<PackageSystem::TPackage::TAssetRefSerializer>::OnHeapSwitch();
-template void TArray<PackageSystem::TPackage::TAssetRefSerializer>::OnHeapReset();
-template int TArray<PackageSystem::TPackage::TAssetRefSerializer>::Add(const PackageSystem::TPackage::TAssetRefSerializer& value);
-template void TArray<PackageSystem::TPackage::TAssetReference_Internal>::Reset();
-template void TArray<PackageSystem::TPackage::TAssetReference_Internal>::Add(const TArray<PackageSystem::TPackage::TAssetReference_Internal>& other);
-template PackageSystem::TPackage*& TArray<PackageSystem::TPackage *>::At(int _idx);
-template void TArray<PackageSystem::TPackage *>::Erase(PackageSystem::TPackage** first, PackageSystem::TPackage** last);
-template void TArray<PackageSystem::TPackage *>::Expand(int newCount);
-template void TArray<PackageSystem::TPackage *>::MoveToNewBuffer();
-template PackageSystem::TPackage::TAssetRefSerializer& TArray<PackageSystem::TPackage::TAssetRefSerializer>::At(int _idx);
-template void TArray<PackageSystem::TPackage::TAssetRefSerializer>::Expand(int newCount);
-template void TArray<PackageSystem::TPackage::TAssetRefSerializer>::MoveToNewBuffer();
-template void opt::Destroy<PackageSystem::TPackage::TAssetRefSerializer *>(PackageSystem::TPackage::TAssetRefSerializer* first, PackageSystem::TPackage::TAssetRefSerializer* last);
-template void TArray<PackageSystem::TPackage::TAssetReference_Internal>::SetLength(int nElement, const PackageSystem::TPackage::TAssetReference_Internal& value);
-template void TArray<PackageSystem::TPackage::TAssetReference_Internal>::Add<PackageSystem::TPackage::TAssetReference_Internal const *>(const PackageSystem::TPackage::TAssetReference_Internal* first, const PackageSystem::TPackage::TAssetReference_Internal* last);
-template void TArray<PackageSystem::TPackage *>::SetAllocLength(int nElement);
-template PackageSystem::TPackage** TArray<PackageSystem::TPackage *>::Allocate(int numElements);
-template void TArray<PackageSystem::TPackage::TAssetRefSerializer>::SetLength(int nElement, const PackageSystem::TPackage::TAssetRefSerializer& value);
-template void TArray<PackageSystem::TPackage::TAssetRefSerializer>::SetAllocLength(int nElement);
-template PackageSystem::TPackage::TAssetRefSerializer* TArray<PackageSystem::TPackage::TAssetRefSerializer>::Allocate(int numElements);
-template void opt::UninitializedCopy<PackageSystem::TPackage::TAssetRefSerializer *,PackageSystem::TPackage::TAssetRefSerializer *>(PackageSystem::TPackage::TAssetRefSerializer* first, PackageSystem::TPackage::TAssetRefSerializer* last, PackageSystem::TPackage::TAssetRefSerializer* where);
-template PackageSystem::TPackage::TAssetReference_Internal& TArray<PackageSystem::TPackage::TAssetReference_Internal>::At(int _idx);
-template void TArray<PackageSystem::TPackage::TAssetRefSerializer>::Erase(PackageSystem::TPackage::TAssetRefSerializer* first, PackageSystem::TPackage::TAssetRefSerializer* last);
-template void opt::detail::MoveOpt<PackageSystem::TPackage::TAssetRefSerializer *,PackageSystem::TPackage::TAssetRefSerializer *>(PackageSystem::TPackage::TAssetRefSerializer* first, PackageSystem::TPackage::TAssetRefSerializer* last, PackageSystem::TPackage::TAssetRefSerializer* where, opt::detail::IsPODTag<0>);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 inline void TPackage::TAssetReference_Internal::XML_Serialize(TXMLPropertyFormatter& formatter)
 {

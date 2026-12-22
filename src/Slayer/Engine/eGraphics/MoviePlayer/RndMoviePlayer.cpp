@@ -1574,4 +1574,4 @@ void TRndMoviePlayer::FreeGlobals() // FUNCTION: SHH 0x111788d0
 // FUNCTION: SHH 0x1117a060 ?Remove@?$TSList@PAUTRndMoviePlayerPlatformSpecificData@@@@QAE?AUiterator@1@U21@@Z
 // FUNCTION: SHH 0x1117a170 ?Remove@?$TSList@PAUTRndMoviePlayer@@@@QAE?AUiterator@1@U21@@Z
 
-template void TSList<TRndMoviePlayerPlatformSpecificData*>::PushBack(TRndMoviePlayerPlatformSpecificData* const&);
+

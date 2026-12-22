@@ -631,26 +631,26 @@ bool TCinematics::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0
 // FUNCTION: SHH 0x107b4580 ?SetAllocLength@?$TArray@PAUTCinematic@@@@QAEXH@Z
 // FUNCTION: SHH 0x107b4730 ?Allocate@?$TArray@PAUTCinematic@@@@CAPAPAUTCinematic@@H@Z
 
-template int TArray<TCinematic*>::Add(TCinematic* const&);
-template void TArray<TCinematic*>::Clear();
-template void TArray<TCinematic*>::SetLength(int, TCinematic* const&);
-template TCinematic* const& TArray<TCinematic*>::At(int)const ;
-template void TArray<TCinematic*>::Erase(TCinematic**, TCinematic**);
-template void TArray<TCinematic*>::Expand(int);
-template void TArray<TCinematic*>::MoveToNewBuffer();
-template void TArray<TCinematic*>::SetAllocLength(int);
-template TCinematic** TArray<TCinematic*>::Allocate(int);
+
+
+
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x107b3900 ??1TCine_Position@@UAE@XZ
 // FUNCTION: SHH 0x107b3920 ??1TCine_Rotation@@UAE@XZ
 // FUNCTION: SHH 0x107b39b0 ??1TCine_LocalRotation@@UAE@XZ
 // FUNCTION: SHH 0x107b3bc0 ??1?$TPropertyDef@UTCine_Rotation@@UTCine_Orientation@@@@UAE@XZ
-template TPropertyDef<TCine_Rotation, TCine_Orientation>::~TPropertyDef();
+
 // FUNCTION: SHH 0x107b3c50 ??1?$TPropertyDef@UTCine_LocalRotation@@UTCine_Orientation@@@@UAE@XZ
-template TPropertyDef<TCine_LocalRotation, TCine_Orientation>::~TPropertyDef();
+
 
 // FUNCTION: SHH 0x107b3e40 ??$ClearAndDelete@UTCinematicList@@@@YAXAAUTCinematicList@@@Z
-template void ClearAndDelete<TCinematicList>(TCinematicList&);
+
 
 // FUNCTION: SHH 0x107b44c0 ??$WriteArrayHeader@PAUTCinematic@@@detail@@YAXAAUTArchive@@ABU?$TArray@PAUTCinematic@@@@@Z
-template void detail::WriteArrayHeader<TCinematic*>(TArchive&, const TArray<TCinematic*>&);
+

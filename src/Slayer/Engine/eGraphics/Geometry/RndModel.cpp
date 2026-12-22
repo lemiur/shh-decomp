@@ -2567,28 +2567,28 @@ void TRndModel::VisualHint_Light(const TRndLight* pLight, TRndProjectorLightShad
 // FUNCTION: SHH 0x110595c0 ??0TRndCapsule@@QAE@XZ
 // FUNCTION: SHH 0x110599c0 ?Allocate@?$TResource@UTRndModel@@@@QAE_NPAUTRndModel@@W4RESOURCETYPE@@@Z // The model resource allocator needs the canonical Allocate template and constructor call.
 // FUNCTION: SHH 0x11059b00 ?Contains@?$TArray@PAX@@QBE_NABQAX@Z
-template bool TArray<void*>::Contains(void* const&) const;
+
 // FUNCTION: SHH 0x11059b60 ??$array_pool_new@UTRndMeshStatic@@@@YAPAUTRndMeshStatic@@I@Z
-template TRndMeshStatic* array_pool_new<TRndMeshStatic>(unsigned int);
+
 // FUNCTION: SHH 0x11059c70 ??$pool_new@UTRndModel@@@@YAPAUTRndModel@@XZ
-template TRndModel* pool_new<TRndModel>();
+
 // FUNCTION: SHH 0x11059d20 ??$array_pool_new@UTMatrix4@@@@YAPAUTMatrix4@@I@Z
-template TMatrix4* array_pool_new<TMatrix4>(unsigned int);
+
 // FUNCTION: SHH 0x11059de0 ??$array_pool_new@M@@YAPAMI@Z
-template float* array_pool_new<float>(unsigned int);
+
 // FUNCTION: SHH 0x11059e40 ??$array_pool_new@PAD@@YAPAPADI@Z
-template char** array_pool_new<char*>(unsigned int);
+
 // FUNCTION: SHH 0x11059ea0 ??$pool_new@UTRndBoneData@@@@YAPAUTRndBoneData@@XZ
-template TRndBoneData* pool_new<TRndBoneData>();
+
 // FUNCTION: SHH 0x11059ee0 ??$array_pool_new@W4TRndEulerRotOrder@@@@YAPAW4TRndEulerRotOrder@@I@Z
-template TRndEulerRotOrder* array_pool_new<TRndEulerRotOrder>(unsigned int);
+
 // FUNCTION: SHH 0x11059f40 ??$array_pool_new@PAI@@YAPAPAII@Z
-template unsigned int** array_pool_new<unsigned int*>(unsigned int);
+
 // FUNCTION: SHH 0x11059fa0 ??$array_pool_new@I@@YAPAII@Z
-template unsigned int* array_pool_new<unsigned int>(unsigned int);
+
 // FUNCTION: SHH 0x1105a000 ??$pool_new@UTRndBlendShapeData@@@@YAPAUTRndBlendShapeData@@XZ
-template TRndBlendShapeData* pool_new<TRndBlendShapeData>();
+
 // FUNCTION: SHH 0x1105a040 ??$pool_new@UTRndPSDData@@@@YAPAUTRndPSDData@@XZ
-template TRndPSDData* pool_new<TRndPSDData>();
+
 // FUNCTION: SHH 0x1105a080 ??$array_pool_new@UTRndCapsule@@@@YAPAUTRndCapsule@@I@Z
-template TRndCapsule* array_pool_new<TRndCapsule>(unsigned int);
+

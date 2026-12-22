@@ -662,29 +662,29 @@ void _UI::TUIControlsScript::StopPolling() // FUNCTION: SHH 0x10db2220
 }
 
 // FUNCTION: SHH 0x10db4c60 ??0?$TArray@UTScreenMode@TUIVideoScript@_UI@@@@QAE@XZ
-template TArray<_UI::TUIVideoScript::TScreenMode>::TArray();
+
 // FUNCTION: SHH 0x10db4ce0 ??1?$TArray@UTScreenMode@TUIVideoScript@_UI@@@@UAE@XZ
-template TArray<_UI::TUIVideoScript::TScreenMode>::~TArray();
+
 // FUNCTION: SHH 0x10db4de0 ?OnHeapSwitch@?$TArray@UTScreenMode@TUIVideoScript@_UI@@@@UAEXXZ
-template void TArray<_UI::TUIVideoScript::TScreenMode>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10db4e20 ?OnHeapReset@?$TArray@UTScreenMode@TUIVideoScript@_UI@@@@UAEXXZ
-template void TArray<_UI::TUIVideoScript::TScreenMode>::OnHeapReset();
+
 // FUNCTION: SHH 0x10db4f30 ?At@?$TArray@UTScreenMode@TUIVideoScript@_UI@@@@QAEAAUTScreenMode@TUIVideoScript@_UI@@H@Z
-template _UI::TUIVideoScript::TScreenMode& TArray<_UI::TUIVideoScript::TScreenMode>::At(int);
+
 // FUNCTION: SHH 0x10db5020 ?Add@?$TArray@UTScreenMode@TUIVideoScript@_UI@@@@QAEHABUTScreenMode@TUIVideoScript@_UI@@@Z
-template int TArray<_UI::TUIVideoScript::TScreenMode>::Add(_UI::TUIVideoScript::TScreenMode const&);
+
 // FUNCTION: SHH 0x10db5240 ??$Destroy@PAUTScreenMode@TUIVideoScript@_UI@@@opt@@YAXPAUTScreenMode@TUIVideoScript@_UI@@0@Z
-template void opt::Destroy<_UI::TUIVideoScript::TScreenMode*>(_UI::TUIVideoScript::TScreenMode*, _UI::TUIVideoScript::TScreenMode*);
+
 // FUNCTION: SHH 0x10db52b0 ?Expand@?$TArray@UTScreenMode@TUIVideoScript@_UI@@@@AAEXH@Z
-template void TArray<_UI::TUIVideoScript::TScreenMode>::Expand(int);
+
 // FUNCTION: SHH 0x10db5350 ?MoveToNewBuffer@?$TArray@UTScreenMode@TUIVideoScript@_UI@@@@AAEXXZ
-template void TArray<_UI::TUIVideoScript::TScreenMode>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10db53d0 ?SetAllocLength@?$TArray@UTScreenMode@TUIVideoScript@_UI@@@@QAEXH@Z
-template void TArray<_UI::TUIVideoScript::TScreenMode>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10db5540 ?Allocate@?$TArray@UTScreenMode@TUIVideoScript@_UI@@@@CAPAUTScreenMode@TUIVideoScript@_UI@@H@Z
-template _UI::TUIVideoScript::TScreenMode* TArray<_UI::TUIVideoScript::TScreenMode>::Allocate(int);
+
 // FUNCTION: SHH 0x10db5680 ?Erase@?$TArray@UTScreenMode@TUIVideoScript@_UI@@@@QAEXPAUTScreenMode@TUIVideoScript@_UI@@0@Z
-template void TArray<_UI::TUIVideoScript::TScreenMode>::Erase(_UI::TUIVideoScript::TScreenMode*, _UI::TUIVideoScript::TScreenMode*);
+
 // FUNCTION: SHH 0x10db4ef0 ??_G?$TArray@UTScreenMode@TUIVideoScript@_UI@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10db42d0 ??_GTUIOptionToggleScript@_UI@@UAEPAXI@Z
 // FUNCTION: SHH 0x10db4600 ??_GTUIOptionSliderScript@_UI@@UAEPAXI@Z

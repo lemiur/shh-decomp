@@ -34,15 +34,15 @@
 // FUNCTION: SHH 0x107b9760 ?SetAllocLength@?$TArray@PAUTMatrix4@@@@QAEXH@Z
 // FUNCTION: SHH 0x107b9910 ?Allocate@?$TArray@PAUTMatrix4@@@@CAPAPAUTMatrix4@@H@Z
 #include <StdGlobalParams.h>
-template TArray<TMatrix4*>::TArray();
-template TArray<TMatrix4*>::~TArray();
-template void TArray<TMatrix4*>::OnHeapSwitch();
-template void TArray<TMatrix4*>::OnHeapReset();
-template void TArray<TMatrix4*>::SetLength(int, TMatrix4* const&);
-template void TArray<TMatrix4*>::Erase(TMatrix4**, TMatrix4**);
-template void TArray<TMatrix4*>::Expand(int);
-template void TArray<TMatrix4*>::SetAllocLength(int);
-template TMatrix4** TArray<TMatrix4*>::Allocate(int);
+
+
+
+
+
+
+
+
+
 #include "../../GMesh/GMAttachment.h"
 struct TFXMeshInstance;
 struct TInstRenderDataMeshEffect : public TInstRenderDataMesh
@@ -1007,5 +1007,5 @@ inline TInstRenderDataMeshEffect::TInstRenderDataMeshEffect(const char* path, co
 // FUNCTION: SHH 0x107b9b10 ?CreateDefaultInstance@?$TScriptDefTemplate@UIFXGroup@@@@MAEPAUIInstance@@XZ
 // FUNCTION: SHH 0x107b9cb0 ??_E?$TScriptDefTemplate@UIFXGroup@@@@UAEPAXI@Z
 
-template TFXTemplate* TResource<TFXTemplate>::operator->();
-template TFXMeshTemplate* TResource<TFXMeshTemplate>::operator->();
+
+

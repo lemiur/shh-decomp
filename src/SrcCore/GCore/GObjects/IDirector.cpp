@@ -1150,47 +1150,47 @@ void IDirector::StopStreamedCinematic(bool skipAll, bool allowLoop, bool bDeleti
 // FUNCTION: SHH 0x107680c0 ?Allocate@?$TArray@PAUTDirectorItem@@@@CAPAPAUTDirectorItem@@H@Z
 // FUNCTION: SHH 0x10768110 ??$Add@PBQAUTDirectorItem@@@?$TArray@PAUTDirectorItem@@@@QAEXPBQAUTDirectorItem@@0@Z
 
-template TArray<TDirectorItem*>::TArray();
-template TArray<TDirectorItem*>::~TArray();
-template void TArray<TDirectorItem*>::Clear();
-template void TArray<TDirectorItem*>::OnHeapSwitch();
-template void TArray<TDirectorItem*>::OnHeapReset();
-template int TArray<TDirectorItem*>::Add(TDirectorItem* const&);
-template void TArray<TDirectorItem*>::InsertAtIndex(int, TDirectorItem* const&);
-template bool TArray<TDirectorItem*>::Remove(int);
-template int TArray<TDirectorItem*>::Idx(TDirectorItem* const&)const ;
-template void TArray<TDirectorItem*>::Reset();
-template void TArray<TDirectorItem*>::SetLength(int, TDirectorItem* const&);
-template TDirectorItem*& TArray<TDirectorItem*>::At(int);
-template void TArray<TDirectorItem*>::Erase(TDirectorItem**, TDirectorItem**);
-template void TArray<TDirectorItem*>::Expand(int);
-template void TArray<TDirectorItem*>::MoveToNewBuffer();
-template void TArray<TDirectorItem*>::SetAllocLength(int);
-template TDirectorItem** TArray<TDirectorItem*>::Allocate(int);
-template void TArray<TDirectorItem*>::Add<TDirectorItem* const*>(TDirectorItem* const*, TDirectorItem* const*);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // FUNCTION: SHH 0x10768150 ?Clear@?$THash@PAUTDirectorItem@@@@QAEXXZ
-template void THash<TDirectorItem*>::Clear();
+
 // FUNCTION: SHH 0x107681f0 ?FreeNode@?$THash@PAUTDirectorItem@@@@IAEXPAUTHashNode@1@@Z
-template void THash<TDirectorItem*>::FreeNode(THash<TDirectorItem*>::THashNode*);
+
 // FUNCTION: SHH 0x107678d0 ?Add@?$TArray@PAUTDirectorItem@@@@QAEXABU1@@Z
-template void TArray<TDirectorItem*>::Add(TArray<TDirectorItem*> const&);
+
 // FUNCTION: SHH 0x10766430 ??4?$TArray@PAUTDirectorItem@@@@QAEAAU0@ABU0@@Z
-template TArray<TDirectorItem*>& TArray<TDirectorItem*>::operator=(TArray<TDirectorItem*> const&);
+
 
 // FUNCTION: SHH 0x107669c0 ??$ClearAndDelete@UTItemList@TDirectorItem@@@@YAXAAUTItemList@TDirectorItem@@@Z
-template void ClearAndDelete<TDirectorItem::TItemList>(TDirectorItem::TItemList&);
+
 
 // FUNCTION: SHH 0x10766bc0 ??$ClearAndDelete@UTDirectorItemListImpl@@@@YAXAAUTDirectorItemListImpl@@@Z
-template void ClearAndDelete<TDirectorItemListImpl>(TDirectorItemListImpl&);
+
 // FUNCTION: SHH 0x10768280 ?CreateInstance@?$TScriptDefTemplate@UIDirector@@@@UAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IDirector>::CreateInstance();
+
 // FUNCTION: SHH 0x10768400 ?GetTypeInfo@?$TScriptDefTemplate@UIDirector@@@@UAE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TScriptDefTemplate<IDirector>::GetTypeInfo();
+
 // FUNCTION: SHH 0x10768430 ?CreateDefaultInstance@?$TScriptDefTemplate@UIDirector@@@@MAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IDirector>::CreateDefaultInstance();
+
 
 // FUNCTION: SHH 0x10766ca0 ??$Prop_AddData@UTDirectorItemListImpl@@@TPropertySystem@@QAEPAUTProperty@@PBDAAUTDirectorItemListImpl@@G@Z
-template TProperty* TPropertySystem::Prop_AddData<TDirectorItemListImpl>(const char*, TDirectorItemListImpl&, unsigned short);
+
 // FUNCTION: SHH 0x10766e80 ?GetTypeInfo@?$TProperty_Data@UTDirectorItemListImpl@@@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10766eb0 ?IsTypeOf@?$TProperty_Data@UTDirectorItemListImpl@@@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x10766f30 ?GetParentTypeInfo@?$TProperty_Data@UTDirectorItemListImpl@@@@UBE?AUTTypeInfoPrim@@XZ

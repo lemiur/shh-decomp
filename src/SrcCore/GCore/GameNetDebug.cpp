@@ -1421,9 +1421,9 @@ void TGameNetDebugServer::ReloadParticleOwners(TResource_Base* pResBase, const T
 
 
 // FUNCTION: SHH 0x1020a190 ?Remove@?$TSList@UTString@@@@QAE?AUiterator@1@U21@@Z
-template TSList<TString>::iterator TSList<TString>::Remove(TSList<TString>::iterator);
+
 // FUNCTION: SHH 0x1020a400 ?Remove@?$TSList@PAUTGameNetDebugAttachedClient@@@@QAE?AUiterator@1@U21@@Z
-template TSList<TGameNetDebugAttachedClient*>::iterator TSList<TGameNetDebugAttachedClient*>::Remove(TSList<TGameNetDebugAttachedClient*>::iterator);
+
 
 // FUNCTION: SHH 0x1020a0c0 ??1?$TSList@UTString@@@@QAE@XZ
 // FUNCTION: SHH 0x1020a0e0 ?Clear@?$TSList@UTString@@@@QAEXXZ
@@ -1436,18 +1436,18 @@ template TSList<TGameNetDebugAttachedClient*>::iterator TSList<TGameNetDebugAtta
 // FUNCTION: SHH 0x1020a890 ??_G?$TArray@U?$IInstancePtr@UIObject@@@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1020a8d0 ??1?$TArray@U?$IInstancePtr@UIObject@@@@@@UAE@XZ
 
-template TSList<TString>::~TSList();
-template void TSList<TString>::Clear();
-template void TSList<TString>::PushBack(TString const&);
-template TArray<IInstancePtr<IObject> >::TArray();
-template void TArray<IInstancePtr<IObject> >::Clear();
-template void TArray<IInstancePtr<IObject> >::OnHeapSwitch();
-template void TArray<IInstancePtr<IObject> >::OnHeapReset();
-template IMesh* rtti_cast<IMesh>(TRTTI*);
-template TArray<IInstancePtr<IObject> >::~TArray();
+
+
+
+
+
+
+
+
+
 // FUNCTION: SHH 0x1020a3e0 ??1?$TSList@PAUTGameNetDebugAttachedClient@@@@QAE@XZ
-template TSList<TGameNetDebugAttachedClient*>::~TSList();
+
 // FUNCTION: SHH 0x1020a510 ?PushBack@?$TSList@PAUTGameNetDebugAttachedClient@@@@QAEXABQAUTGameNetDebugAttachedClient@@@Z
-template void TSList<TGameNetDebugAttachedClient*>::PushBack(TGameNetDebugAttachedClient* const&);
+
 // FUNCTION: SHH 0x1020aa00 ?Clear@?$TSList@PAUTGameNetDebugAttachedClient@@@@QAEXXZ
-template void TSList<TGameNetDebugAttachedClient*>::Clear();
+

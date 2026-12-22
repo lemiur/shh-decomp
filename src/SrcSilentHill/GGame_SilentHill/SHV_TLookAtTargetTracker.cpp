@@ -626,21 +626,21 @@ void TLookAtTargetTracker::RemoveAllMatchingTarget(TObjectTrackingInfo& TargetTo
 
 // FUNCTION: SHH 0x10df38d0 ?Insert@?$TArray@UTObjectTrackingInfo@@@@QAEPAUTObjectTrackingInfo@@PAU2@ABU2@@Z
 // FUNCTION: SHH 0x10df4020
-template void opt::MoveBackwards(TObjectTrackingInfo*, TObjectTrackingInfo*, TObjectTrackingInfo*);
+
 // FUNCTION: SHH 0x10df4400 // Pending the nontrivial record copy instantiation.
 // FUNCTION: SHH 0x10df44c0 // Pending the nontrivial record move instantiation.
 
 // FUNCTION: SHH 0x10df3790 ??0?$TArray@UTObjectTrackingInfo@@@@QAE@XZ
-template TArray<TObjectTrackingInfo>::TArray();
+
 // FUNCTION: SHH 0x10df3810 ?Clear@?$TArray@UTObjectTrackingInfo@@@@QAEXXZ
-template void TArray<TObjectTrackingInfo>::Clear();
+
 // FUNCTION: SHH 0x10df3de0 ?Erase@?$TArray@UTObjectTrackingInfo@@@@QAEXPAUTObjectTrackingInfo@@0@Z
-template void TArray<TObjectTrackingInfo>::Erase(TObjectTrackingInfo*, TObjectTrackingInfo*);
+
 // FUNCTION: SHH 0x10df3f00 ?Expand@?$TArray@UTObjectTrackingInfo@@@@AAEXH@Z
-template void TArray<TObjectTrackingInfo>::Expand(int);
+
 // FUNCTION: SHH 0x10df3fa0 ?MoveToNewBuffer@?$TArray@UTObjectTrackingInfo@@@@AAEXXZ
-template void TArray<TObjectTrackingInfo>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10df4250 ?SetAllocLength@?$TArray@UTObjectTrackingInfo@@@@QAEXH@Z
-template void TArray<TObjectTrackingInfo>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10df43b0 ?Allocate@?$TArray@UTObjectTrackingInfo@@@@CAPAUTObjectTrackingInfo@@H@Z
-template TObjectTrackingInfo* TArray<TObjectTrackingInfo>::Allocate(int);
+

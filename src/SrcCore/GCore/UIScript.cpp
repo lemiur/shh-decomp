@@ -212,21 +212,21 @@ namespace _UI { struct TUIScript; }
 // FUNCTION: SHH 0x10898490 ?SetAllocLength@?$TArray@PAUTUIScript@_UI@@@@QAEXH@Z
 // FUNCTION: SHH 0x10898640 ?Allocate@?$TArray@PAUTUIScript@_UI@@@@CAPAPAUTUIScript@_UI@@H@Z
 
-template TArray<_UI::TUIScript*>::TArray();
-template TArray<_UI::TUIScript*>::~TArray();
-template void TArray<_UI::TUIScript*>::OnHeapSwitch();
-template void TArray<_UI::TUIScript*>::OnHeapReset();
-template int TArray<_UI::TUIScript*>::Add(_UI::TUIScript* const&);
-template bool TArray<_UI::TUIScript*>::Remove(int);
-template void TArray<_UI::TUIScript*>::Clear();
-template _UI::TUIScript*& TArray<_UI::TUIScript*>::At(int);
-template _UI::TUIScript* const& TArray<_UI::TUIScript*>::At(int)const ;
-template void TArray<_UI::TUIScript*>::Erase(_UI::TUIScript**, _UI::TUIScript**);
-template void TArray<_UI::TUIScript*>::Expand(int);
-template void TArray<_UI::TUIScript*>::MoveToNewBuffer();
-template void TArray<_UI::TUIScript*>::SetAllocLength(int);
-template _UI::TUIScript** TArray<_UI::TUIScript*>::Allocate(int);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // FUNCTION: SHH 0x10897fc0 ??_G?$TArray@PAUTUIScript@_UI@@@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x10897f00 ??$ClearAndDelete@U?$TArray@PAUTUIScript@_UI@@@@@@YAXAAU?$TArray@PAUTUIScript@_UI@@@@@Z
-template void ClearAndDelete<TArray<_UI::TUIScript*> >(TArray<_UI::TUIScript*>&);
+

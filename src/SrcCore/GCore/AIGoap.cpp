@@ -1616,18 +1616,18 @@ struct TAIStateBase;
 // FUNCTION: SHH 0x106053e0 ?Allocate@?$TArray@PAUTAIStateBase@@@@CAPAPAUTAIStateBase@@H@Z
 // FUNCTION: SHH 0x10605430 ?Erase@?$TArray@PAUTAIStateBase@@@@QAEXPAPAUTAIStateBase@@0@Z
 
-template void TArray<TAIStateBase*>::Clear();
-template int TArray<TAIStateBase*>::Add(TAIStateBase* const&);
-template TAIStateBase*& TArray<TAIStateBase*>::At(int);
-template TAIStateBase* const& TArray<TAIStateBase*>::At(int)const ;
-template void TArray<TAIStateBase*>::Expand(int);
-template void TArray<TAIStateBase*>::MoveToNewBuffer();
-template void TArray<TAIStateBase*>::SetAllocLength(int);
-template TAIStateBase** TArray<TAIStateBase*>::Allocate(int);
-template void TArray<TAIStateBase*>::Erase(TAIStateBase**, TAIStateBase**);
+
+
+
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x10604da0 ??$rtti_cast@UIAIHint@@@@YAPAUIAIHint@@PAUTRTTI@@@Z
-template IAIHint* rtti_cast<IAIHint>(TRTTI*);
+
 
 // FUNCTION: SHH 0x10604e10 ?At@?$TArray@W4EAISensorType@@@@QBEABW4EAISensorType@@H@Z
-template EAISensorType const& TArray<EAISensorType>::At(int) const;
+

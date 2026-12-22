@@ -302,29 +302,29 @@ struct GSound;
 // FUNCTION: SHH 0x104b8410 ?SetAllocLength@?$TArray@PAUGSound@@@@QAEXH@Z
 // FUNCTION: SHH 0x104b85c0 ?Allocate@?$TArray@PAUGSound@@@@CAPAPAUGSound@@H@Z
 
-template TArray<IAudio*>::TArray();
-template TArray<IAudio*>::~TArray();
-template void TArray<IAudio*>::OnHeapSwitch();
-template void TArray<IAudio*>::OnHeapReset();
-template int TArray<IAudio*>::Add(IAudio* const&);
-template bool TArray<IAudio*>::Remove(int);
-template bool TArray<IAudio*>::FindItem(IAudio* const&, int&)const ;
-template TArray<GSound*>::TArray();
-template void TArray<GSound*>::OnHeapSwitch();
-template void TArray<GSound*>::OnHeapReset();
-template int TArray<GSound*>::Add(GSound* const&);
-template bool TArray<GSound*>::Remove(int);
-template bool TArray<GSound*>::FindItem(GSound* const&, int&)const ;
-template TArray<GSound*>::~TArray();
-template IAudio*& TArray<IAudio*>::At(int);
-template void TArray<IAudio*>::Erase(IAudio**, IAudio**);
-template void TArray<IAudio*>::Expand(int);
-template void TArray<IAudio*>::MoveToNewBuffer();
-template GSound*& TArray<GSound*>::At(int);
-template void TArray<GSound*>::Erase(GSound**, GSound**);
-template void TArray<GSound*>::Expand(int);
-template void TArray<GSound*>::MoveToNewBuffer();
-template void TArray<IAudio*>::SetAllocLength(int);
-template IAudio** TArray<IAudio*>::Allocate(int);
-template void TArray<GSound*>::SetAllocLength(int);
-template GSound** TArray<GSound*>::Allocate(int);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

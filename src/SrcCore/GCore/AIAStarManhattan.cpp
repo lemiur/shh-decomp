@@ -200,41 +200,41 @@ void TAIAStarMap2D::ClearNodes() // FUNCTION: SHH 0x105d7e60
 // FUNCTION: SHH 0x105d8370 ??_ETAIAStarNode2D@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x105d8830 ?Get@?$TMap@IPAUTNode@TAIAStarMap2D@@@@QBE_NABIAAPAUTNode@TAIAStarMap2D@@@Z
-template bool TMap<unsigned int, TAIAStarMap2D::TNode*>::Get(unsigned int const&, TAIAStarMap2D::TNode*&) const;
+
 
 // FUNCTION: SHH 0x105d8410 ??4?$TArray@I@@QAEAAU0@ABU0@@Z
-template TArray<unsigned int>& TArray<unsigned int>::operator=(TArray<unsigned int> const&);
+
 
 // FUNCTION: SHH 0x105d84f0 ??0?$TArray@PAUTNode@TAIAStarMap2D@@@@QAE@ABU0@@Z
-template TArray<TAIAStarMap2D::TNode*>::TArray(TArray<TAIAStarMap2D::TNode*> const&);
+
 // FUNCTION: SHH 0x105d85c0 ??0?$TArray@PAUTNode@TAIAStarMap2D@@@@QAE@XZ
-template TArray<TAIAStarMap2D::TNode*>::TArray();
+
 // FUNCTION: SHH 0x105d8640 ??1?$TArray@PAUTNode@TAIAStarMap2D@@@@UAE@XZ
-template TArray<TAIAStarMap2D::TNode*>::~TArray();
+
 // FUNCTION: SHH 0x105d8730 ?OnHeapSwitch@?$TArray@PAUTNode@TAIAStarMap2D@@@@UAEXXZ
-template void TArray<TAIAStarMap2D::TNode*>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x105d8770 ?OnHeapReset@?$TArray@PAUTNode@TAIAStarMap2D@@@@UAEXXZ
-template void TArray<TAIAStarMap2D::TNode*>::OnHeapReset();
+
 // FUNCTION: SHH 0x105d8900 ?Clear@?$TArray@PAUTNode@TAIAStarMap2D@@@@QAEXXZ
-template void TArray<TAIAStarMap2D::TNode*>::Clear();
+
 // FUNCTION: SHH 0x105d8980 ?At@?$TArray@PAUTNode@TAIAStarMap2D@@@@QAEAAPAUTNode@TAIAStarMap2D@@H@Z
-template TAIAStarMap2D::TNode*& TArray<TAIAStarMap2D::TNode*>::At(int);
+
 // FUNCTION: SHH 0x105d8a70 ?Add@?$TArray@PAUTNode@TAIAStarMap2D@@@@QAEXABU1@@Z
-template void TArray<TAIAStarMap2D::TNode*>::Add(TArray<TAIAStarMap2D::TNode*> const&);
+
 // FUNCTION: SHH 0x105d8b00 ?Add@?$TArray@PAUTNode@TAIAStarMap2D@@@@QAEHABQAUTNode@TAIAStarMap2D@@@Z
-template int TArray<TAIAStarMap2D::TNode*>::Add(TAIAStarMap2D::TNode* const&);
+
 // FUNCTION: SHH 0x105d8c60 ?At@?$TArray@PAUTNode@TAIAStarMap2D@@@@QBEABQAUTNode@TAIAStarMap2D@@H@Z
-template TAIAStarMap2D::TNode* const& TArray<TAIAStarMap2D::TNode*>::At(int) const;
+
 // FUNCTION: SHH 0x105d8d50 ?Expand@?$TArray@PAUTNode@TAIAStarMap2D@@@@AAEXH@Z
-template void TArray<TAIAStarMap2D::TNode*>::Expand(int);
+
 // FUNCTION: SHH 0x105d8df0 ?MoveToNewBuffer@?$TArray@PAUTNode@TAIAStarMap2D@@@@AAEXXZ
-template void TArray<TAIAStarMap2D::TNode*>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x105d8ea0 ??$Add@PBQAUTNode@TAIAStarMap2D@@@?$TArray@PAUTNode@TAIAStarMap2D@@@@QAEXPBQAUTNode@TAIAStarMap2D@@0@Z
-template void TArray<TAIAStarMap2D::TNode*>::Add<TAIAStarMap2D::TNode* const*>(TAIAStarMap2D::TNode* const*, TAIAStarMap2D::TNode* const*);
+
 // FUNCTION: SHH 0x105d8ee0 ?SetAllocLength@?$TArray@PAUTNode@TAIAStarMap2D@@@@QAEXH@Z
-template void TArray<TAIAStarMap2D::TNode*>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x105d9090 ?Allocate@?$TArray@PAUTNode@TAIAStarMap2D@@@@CAPAPAUTNode@TAIAStarMap2D@@H@Z
-template TAIAStarMap2D::TNode** TArray<TAIAStarMap2D::TNode*>::Allocate(int);
+
 // FUNCTION: SHH 0x105d90e0 ?Erase@?$TArray@PAUTNode@TAIAStarMap2D@@@@QAEXPAPAUTNode@TAIAStarMap2D@@0@Z
-template void TArray<TAIAStarMap2D::TNode*>::Erase(TAIAStarMap2D::TNode**, TAIAStarMap2D::TNode**);
+
 // FUNCTION: SHH 0x105d88c0 ??_E?$TArray@PAUTNode@TAIAStarMap2D@@@@UAEPAXI@Z

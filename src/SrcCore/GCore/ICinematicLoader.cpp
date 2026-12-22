@@ -334,12 +334,12 @@ void ICinematicLoader::CalculatePoolSize() // FUNCTION: SHH 0x10757870
 // FUNCTION: SHH 0x10758370 ?SetAllocLength@?$TArray@PAUIStreamedCinematicManager@@@@QAEXH@Z
 // FUNCTION: SHH 0x10758520 ?Allocate@?$TArray@PAUIStreamedCinematicManager@@@@CAPAPAUIStreamedCinematicManager@@H@Z
 
-template void TArray<IStreamedCinematicManager*>::Clear();
-template void TArray<IStreamedCinematicManager*>::Reset();
-template int TArray<IStreamedCinematicManager*>::Add(IStreamedCinematicManager* const&);
-template void TArray<IStreamedCinematicManager*>::Sort(int (__cdecl*)(IStreamedCinematicManager* const*, IStreamedCinematicManager* const*));
-template void TArray<IStreamedCinematicManager*>::Sort(int, int, int (__cdecl*)(IStreamedCinematicManager* const*, IStreamedCinematicManager* const*));
-template void TArray<IStreamedCinematicManager*>::Expand(int);
-template void TArray<IStreamedCinematicManager*>::MoveToNewBuffer();
-template void TArray<IStreamedCinematicManager*>::SetAllocLength(int);
-template IStreamedCinematicManager** TArray<IStreamedCinematicManager*>::Allocate(int);
+
+
+
+
+
+
+
+
+

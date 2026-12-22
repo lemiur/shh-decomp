@@ -271,14 +271,14 @@ float TAIGoalDestroyBreakable::GetBreakableScore(IBreakable* pBreakable) // FUNC
 // FUNCTION: SHH 0x10e044f0 ?Allocate@?$TArray@PAUIBreakable@@@@CAPAPAUIBreakable@@H@Z
 // FUNCTION: SHH 0x10e04540 ?Erase@?$TArray@PAUIBreakable@@@@QAEXPAPAUIBreakable@@0@Z
 
-template TArray<IBreakable*>::TArray();
-template TArray<IBreakable*>::~TArray();
-template void TArray<IBreakable*>::OnHeapSwitch();
-template void TArray<IBreakable*>::OnHeapReset();
-template int TArray<IBreakable*>::Add(IBreakable* const&);
-template IBreakable*& TArray<IBreakable*>::At(int);
-template void TArray<IBreakable*>::Expand(int);
-template void TArray<IBreakable*>::MoveToNewBuffer();
-template void TArray<IBreakable*>::SetAllocLength(int);
-template IBreakable** TArray<IBreakable*>::Allocate(int);
-template void TArray<IBreakable*>::Erase(IBreakable**, IBreakable**);
+
+
+
+
+
+
+
+
+
+
+

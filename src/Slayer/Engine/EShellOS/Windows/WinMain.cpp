@@ -560,10 +560,10 @@ struct TRndTexture;
 struct TRndMaterial;
 
 // FUNCTION: SHH 0x1118d880 ??0?$TResource@UTRndTexture@@@@QAE@PAUTResource_Base@@@Z
-template TResource<TRndTexture>::TResource(TResource_Base* pData);
+
 
 // FUNCTION: SHH 0x1118d890 ??0?$TResource@UTRndMaterial@@@@QAE@PAUTResource_Base@@@Z
-template TResource<TRndMaterial>::TResource(TResource_Base* pData);
+
 
 void ShellSetLaunchParameterList(const TString& params) // FUNCTION: SHH 0x1118db70
 {

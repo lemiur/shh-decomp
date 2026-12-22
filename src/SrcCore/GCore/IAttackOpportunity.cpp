@@ -346,4 +346,4 @@ const char* IAttackOpportunity::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10
 // FUNCTION: SHH 0x106bee30 ?CreateDefaultInstance@?$TScriptDefTemplate@UIAttackOpportunity@@@@MAEPAUIInstance@@XZ
 
 // FUNCTION: SHH 0x106bebc0 ??$Prop_AddInstPtr@UIAIHintRegion@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$IInstancePtr@UIAIHintRegion@@@@G@Z
-template TProperty* TScriptDef::Prop_AddInstPtr<IAIHintRegion>(const char*, IInstancePtr<IAIHintRegion>&, unsigned short);
+

@@ -2019,13 +2019,13 @@ void TRndClothMesh::UpdateParentGeometryBoundingBoxes(TRndClothDeferredJob* pRoo
 	}
 }
 
-template TRndClothMeshData_Capsule** TArray<TRndClothMeshData_Capsule*>::Allocate(int);
 
-template void TArray<TRndClothMeshData_TaperedCapsule*>::SetAllocLength(int);
-template int TArray<TRndClothMeshData_TaperedCapsule*>::Add(TRndClothMeshData_TaperedCapsule* const&);
-template TRndClothMeshData_TaperedCapsule*& TArray<TRndClothMeshData_TaperedCapsule*>::At(int);
-template void TArray<TRndClothMeshData_TaperedCapsule*>::Erase(TRndClothMeshData_TaperedCapsule**, TRndClothMeshData_TaperedCapsule**);
-template TRndClothMeshData_TaperedCapsule** TArray<TRndClothMeshData_TaperedCapsule*>::Allocate(int);
+
+
+
+
+
+
 
 
 
@@ -2138,19 +2138,19 @@ template TRndClothMeshData_TaperedCapsule** TArray<TRndClothMeshData_TaperedCaps
 // FUNCTION: SHH 0x11041010 ?Allocate@?$TArray@PAUTRndClothMeshData_TaperedCapsule@@@@CAPAPAUTRndClothMeshData_TaperedCapsule@@H@Z
 // FUNCTION: SHH 0x110410c0 ??1?$THashMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@QAE@XZ
 
-template TRndClothMeshData_Vertex* array_pool_new<TRndClothMeshData_Vertex>(unsigned int);
-template TRndClothMeshData_Triangle* array_pool_new<TRndClothMeshData_Triangle>(unsigned int);
-template TRndClothMeshData_Constraint* array_pool_new<TRndClothMeshData_Constraint>(unsigned int);
-template TRndClothMeshData_Sphere* array_pool_new<TRndClothMeshData_Sphere>(unsigned int);
-template TRndClothMeshData_Capsule* array_pool_new<TRndClothMeshData_Capsule>(unsigned int);
-template TRndClothMeshData_TaperedCapsule* array_pool_new<TRndClothMeshData_TaperedCapsule>(unsigned int);
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x1103c990 ?Remove@?$THashMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@QAEXI@Z
-template void THashMulti<TRndClothMeshInterface::TRndClothSharedResource>::Remove(unsigned int);
+
 // FUNCTION: SHH 0x1103ca90 ?Insert@?$THashMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@QAEXIUTRndClothSharedResource@TRndClothMeshInterface@@@Z
-template void THashMulti<TRndClothMeshInterface::TRndClothSharedResource>::Insert(unsigned int, TRndClothMeshInterface::TRndClothSharedResource);
+
 // FUNCTION: SHH 0x1103ee20 ?GetNewNode@?$THashMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@AAEPAU?$THashNodeMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@XZ
-template THashNodeMulti<TRndClothMeshInterface::TRndClothSharedResource>* THashMulti<TRndClothMeshInterface::TRndClothSharedResource>::GetNewNode();
+
 // FUNCTION: SHH 0x11041060 ??0?$THashMulti@UTRndClothSharedResource@TRndClothMeshInterface@@@@QAE@XZ
 void TRndClothMesh::HandleDeferredReset() // FUNCTION: SHH 0x11039050
 {
@@ -2183,7 +2183,7 @@ static void TeleportBindings(const TMatrix4& worldTransform, TRndClothMeshSkinne
 	}
 }
 
-template THashMulti<TRndClothMeshInterface::TRndClothSharedResource>::THashMulti();
+
 
 
 
@@ -2380,36 +2380,36 @@ void TRndClothMesh::UpdateAllSimulations(TRndClothDeferredJob* pJob) // FUNCTION
 	}
 }
 
-template void TArray<TRndClothMeshData_Vertex*>::SetAllocLength(int);
-template int TArray<TRndClothMeshData_Vertex*>::Add(TRndClothMeshData_Vertex* const&);
-template TRndClothMeshData_Vertex*& TArray<TRndClothMeshData_Vertex*>::At(int);
-template void TArray<TRndClothMeshData_Vertex*>::Erase(TRndClothMeshData_Vertex**, TRndClothMeshData_Vertex**);
-template TRndClothMeshData_Vertex** TArray<TRndClothMeshData_Vertex*>::Allocate(int);
-template TRndClothMeshData_Vertex* const& TArray<TRndClothMeshData_Vertex*>::At(int) const;
 
-template void TArray<TRndClothMeshData_Triangle*>::SetAllocLength(int);
-template int TArray<TRndClothMeshData_Triangle*>::Add(TRndClothMeshData_Triangle* const&);
-template TRndClothMeshData_Triangle*& TArray<TRndClothMeshData_Triangle*>::At(int);
-template void TArray<TRndClothMeshData_Triangle*>::Erase(TRndClothMeshData_Triangle**, TRndClothMeshData_Triangle**);
-template TRndClothMeshData_Triangle** TArray<TRndClothMeshData_Triangle*>::Allocate(int);
-template TRndClothMeshData_Triangle* const& TArray<TRndClothMeshData_Triangle*>::At(int) const;
 
-template void TArray<TRndClothMeshData_Constraint*>::SetAllocLength(int);
-template int TArray<TRndClothMeshData_Constraint*>::Add(TRndClothMeshData_Constraint* const&);
-template TRndClothMeshData_Constraint*& TArray<TRndClothMeshData_Constraint*>::At(int);
-template void TArray<TRndClothMeshData_Constraint*>::Erase(TRndClothMeshData_Constraint**, TRndClothMeshData_Constraint**);
-template TRndClothMeshData_Constraint** TArray<TRndClothMeshData_Constraint*>::Allocate(int);
 
-template void TArray<TRndClothMeshData_Sphere*>::SetAllocLength(int);
-template int TArray<TRndClothMeshData_Sphere*>::Add(TRndClothMeshData_Sphere* const&);
-template TRndClothMeshData_Sphere*& TArray<TRndClothMeshData_Sphere*>::At(int);
-template void TArray<TRndClothMeshData_Sphere*>::Erase(TRndClothMeshData_Sphere**, TRndClothMeshData_Sphere**);
-template TRndClothMeshData_Sphere** TArray<TRndClothMeshData_Sphere*>::Allocate(int);
 
-template void TArray<TRndClothMeshData_Capsule*>::SetAllocLength(int);
-template int TArray<TRndClothMeshData_Capsule*>::Add(TRndClothMeshData_Capsule* const&);
-template TRndClothMeshData_Capsule*& TArray<TRndClothMeshData_Capsule*>::At(int);
-template void TArray<TRndClothMeshData_Capsule*>::Erase(TRndClothMeshData_Capsule**, TRndClothMeshData_Capsule**);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 struct TRndCapsuleContainer
 {

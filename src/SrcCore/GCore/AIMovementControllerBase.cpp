@@ -102,15 +102,15 @@ void TMovementControllerEntry::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTI
 // FUNCTION: SHH 0x1069ed50 ??_GTAIMovementControllerBase@@UAEPAXI@Z
 // FUNCTION: SHH 0x1069ed90 ??$XML_ElementList@UTMovementControllerEntry@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTMovementControllerEntry@@@@H@Z
 // FUNCTION: SHH 0x1069ef00 ??$XML_ElementList@UTMovementControllerEntry@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTMovementControllerEntry@@@@H@Z
-template void TXMLPropertyTextStreamReader::XML_ElementList<TMovementControllerEntry>(TXMLPropertyFormatter&, char const*, TArray<TMovementControllerEntry>&, int);
+
 // FUNCTION: SHH 0x1069f0d0 ??$XML_ElementList@UTMovementControllerEntry@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTMovementControllerEntry@@@@H@Z
-template void TXMLPropertyBinaryStreamReader::XML_ElementList<TMovementControllerEntry>(TXMLPropertyFormatter&, char const*, TArray<TMovementControllerEntry>&, int);
+
 // FUNCTION: SHH 0x1069f230 ??$XML_ElementList@UTMovementControllerEntry@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTMovementControllerEntry@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementList<TMovementControllerEntry>(TXMLPropertyFormatter&, char const*, TArray<TMovementControllerEntry>&, int);
+
 // FUNCTION: SHH 0x1069f400 ??$XML_ElementList@UTMovementControllerEntry@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTMovementControllerEntry@@@@H@Z
-template void TXMLPropertyBinaryStreamWriter::XML_ElementList<TMovementControllerEntry>(TXMLPropertyFormatter&, char const*, TArray<TMovementControllerEntry>&, int);
+
 // FUNCTION: SHH 0x1069f490 ?SetLength@?$TArray@UTMovementControllerEntry@@@@QAEXHABUTMovementControllerEntry@@@Z
-template void TArray<TMovementControllerEntry>::SetLength(int, TMovementControllerEntry const&);
+
 // FUNCTION: SHH 0x1069f5d0 ?At@?$TArray@UTMovementControllerEntry@@@@QAEAAUTMovementControllerEntry@@H@Z
-template TMovementControllerEntry& TArray<TMovementControllerEntry>::At(int);
+
 // FUNCTION: SHH 0x1069ea40 static ValidateName

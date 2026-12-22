@@ -2562,768 +2562,768 @@ struct TProperty_Float;
 struct TProperty_ShortInteger;
 struct TProperty_Integer;
 struct TProperty_Bool;
-template TPropertyTemplateBase<TProperty_Bool,bool,TProperty,bool>::~TPropertyTemplateBase();
-template TPropertyTemplateBase<TProperty_Integer,int,TProperty,int>::~TPropertyTemplateBase();
-template TPropertyTemplateBase<TProperty_ShortInteger,short,TProperty,short>::~TPropertyTemplateBase();
-template TPropertyTemplateBase<TProperty_Float,float,TProperty,float>::~TPropertyTemplateBase();
-template TPropertyTemplateBase<TProperty_Color,TRGB,TProperty,TRGB>::~TPropertyTemplateBase();
-template TPropertyTemplateBase<TProperty_ColorModel,TColorModel,TProperty,TColorModel>::~TPropertyTemplateBase();
-template TPropertyTemplateBase<TProperty_String,TString,TProperty,TString>::~TPropertyTemplateBase();
-template TPropertyTemplateBase<TProperty_LongString,TString,TProperty,TString>::~TPropertyTemplateBase();
-template TPropertyTemplateBase<TProperty_IDString,TIDString,TProperty,TIDString>::~TPropertyTemplateBase();
-template TPropertyTemplateBase<TProperty_LongIDString,TIDString,TProperty,TIDString>::~TPropertyTemplateBase();
-template TPropertyTemplateBase<TProperty_DropList,int,TProperty,int>::~TPropertyTemplateBase();
-template TPropertyTemplateBase<TProperty_StringDropList,TString,TProperty,TString>::~TPropertyTemplateBase();
-template TPropertyTemplateBase<TProperty_DropIDList,int,TProperty,int>::~TPropertyTemplateBase();
-template TPropertyTemplateBase<TProperty_StringDropIDList,TIDString,TProperty,TIDString>::~TPropertyTemplateBase();
-template TPropertyTemplateBase<TProperty_DynamicDropIDStrList,TIDString,TProperty,TIDString>::~TPropertyTemplateBase();
-template TPropertyTemplateBase<TProperty_DataDropIDStrList,TIDString,TProperty,TIDString>::~TPropertyTemplateBase();
-template TPropertyTemplateBase<TProperty_DynamicDropList,TString,TProperty,TString>::~TPropertyTemplateBase();
-template TPropertyTemplateBase<TProperty_DataDropList,TString,TProperty,TString>::~TPropertyTemplateBase();
-template TPropertyTemplateBase<TProperty_Flags,unsigned int,TProperty,unsigned int>::~TPropertyTemplateBase();
-template TPropertyTemplateBase<TProperty_Controller,TControllerInterface<int,void>,TProperty,int>::~TPropertyTemplateBase();
-template TPropertyTemplateBase<TProperty_Vector,TVector,TProperty,TVector>::~TPropertyTemplateBase();
-template TPropertyTemplateBase<TProperty_Transform,TMatrix4,TProperty,TMatrix4>::~TPropertyTemplateBase();
-template TPropertyTemplateBase<TProperty_Bool,bool,TProperty,bool>::TPropertyTemplateBase();
-template void TPropertyTemplateBase<TProperty_Bool,bool,TProperty,bool>::SetToDefault(void *,void *,short);
-template void TPropertyTemplateBase<TProperty_Bool,bool,TProperty,bool>::Serialize(TArchive &,void *,void *,short);
-template void TPropertyTemplateBase<TProperty_Bool,bool,TProperty,bool>::Constrain(void *,short);
-template TArray<bool> & TPropertyTemplateBase<TProperty_Bool,bool,TProperty,bool>::GetList(void * const) const;
-template TPropertyTemplateBase<TProperty_Integer,int,TProperty,int>::TPropertyTemplateBase();
-template void TPropertyTemplateBase<TProperty_Integer,int,TProperty,int>::SetToDefault(void *,void *,short);
-template void TPropertyTemplateBase<TProperty_Integer,int,TProperty,int>::Serialize(TArchive &,void *,void *,short);
-template void TPropertyTemplateBase<TProperty_Integer,int,TProperty,int>::Constrain(void *,short);
-template TArray<int> & TPropertyTemplateBase<TProperty_Integer,int,TProperty,int>::GetList(void * const) const;
-template TPropertyTemplateBase<TProperty_ShortInteger,short,TProperty,short>::TPropertyTemplateBase();
-template void TPropertyTemplateBase<TProperty_ShortInteger,short,TProperty,short>::SetToDefault(void *,void *,short);
-template void TPropertyTemplateBase<TProperty_ShortInteger,short,TProperty,short>::Serialize(TArchive &,void *,void *,short);
-template void TPropertyTemplateBase<TProperty_ShortInteger,short,TProperty,short>::Constrain(void *,short);
-template TArray<short> & TPropertyTemplateBase<TProperty_ShortInteger,short,TProperty,short>::GetList(void * const) const;
-template TPropertyTemplateBase<TProperty_Float,float,TProperty,float>::TPropertyTemplateBase();
-template void TPropertyTemplateBase<TProperty_Float,float,TProperty,float>::SetToDefault(void *,void *,short);
-template void TPropertyTemplateBase<TProperty_Float,float,TProperty,float>::Serialize(TArchive &,void *,void *,short);
-template void TPropertyTemplateBase<TProperty_Float,float,TProperty,float>::Constrain(void *,short);
-template TArray<float> & TPropertyTemplateBase<TProperty_Float,float,TProperty,float>::GetList(void * const) const;
-template TPropertyTemplateBase<TProperty_Color,TRGB,TProperty,TRGB>::TPropertyTemplateBase();
-template void TPropertyTemplateBase<TProperty_Color,TRGB,TProperty,TRGB>::SetToDefault(void *,void *,short);
-template void TPropertyTemplateBase<TProperty_Color,TRGB,TProperty,TRGB>::Serialize(TArchive &,void *,void *,short);
-template void TPropertyTemplateBase<TProperty_Color,TRGB,TProperty,TRGB>::Constrain(void *,short);
-template TArray<TRGB> & TPropertyTemplateBase<TProperty_Color,TRGB,TProperty,TRGB>::GetList(void * const) const;
-template TPropertyTemplateBase<TProperty_ColorModel,TColorModel,TProperty,TColorModel>::TPropertyTemplateBase();
-template void TPropertyTemplateBase<TProperty_ColorModel,TColorModel,TProperty,TColorModel>::SetToDefault(void *,void *,short);
-template void TPropertyTemplateBase<TProperty_ColorModel,TColorModel,TProperty,TColorModel>::Serialize(TArchive &,void *,void *,short);
-template void TPropertyTemplateBase<TProperty_ColorModel,TColorModel,TProperty,TColorModel>::Constrain(void *,short);
-template TArray<TColorModel> & TPropertyTemplateBase<TProperty_ColorModel,TColorModel,TProperty,TColorModel>::GetList(void * const) const;
-template TPropertyTemplateBase<TProperty_DropList,int,TProperty,int>::TPropertyTemplateBase();
-template void TPropertyTemplateBase<TProperty_DropList,int,TProperty,int>::SetToDefault(void *,void *,short);
-template void TPropertyTemplateBase<TProperty_DropList,int,TProperty,int>::Serialize(TArchive &,void *,void *,short);
-template void TPropertyTemplateBase<TProperty_DropList,int,TProperty,int>::Constrain(void *,short);
-template TArray<int> & TPropertyTemplateBase<TProperty_DropList,int,TProperty,int>::GetList(void * const) const;
-template TPropertyTemplateBase<TProperty_StringDropList,TString,TProperty,TString>::TPropertyTemplateBase();
-template void TPropertyTemplateBase<TProperty_StringDropList,TString,TProperty,TString>::SetToDefault(void *,void *,short);
-template void TPropertyTemplateBase<TProperty_StringDropList,TString,TProperty,TString>::Serialize(TArchive &,void *,void *,short);
-template void TPropertyTemplateBase<TProperty_StringDropList,TString,TProperty,TString>::Constrain(void *,short);
-template TArray<TString> & TPropertyTemplateBase<TProperty_StringDropList,TString,TProperty,TString>::GetList(void * const) const;
-template TPropertyTemplateBase<TProperty_DropIDList,int,TProperty,int>::TPropertyTemplateBase();
-template void TPropertyTemplateBase<TProperty_DropIDList,int,TProperty,int>::SetToDefault(void *,void *,short);
-template void TPropertyTemplateBase<TProperty_DropIDList,int,TProperty,int>::Serialize(TArchive &,void *,void *,short);
-template void TPropertyTemplateBase<TProperty_DropIDList,int,TProperty,int>::Constrain(void *,short);
-template TArray<int> & TPropertyTemplateBase<TProperty_DropIDList,int,TProperty,int>::GetList(void * const) const;
-template TPropertyTemplateBase<TProperty_StringDropIDList,TIDString,TProperty,TIDString>::TPropertyTemplateBase();
-template void TPropertyTemplateBase<TProperty_StringDropIDList,TIDString,TProperty,TIDString>::SetToDefault(void *,void *,short);
-template void TPropertyTemplateBase<TProperty_StringDropIDList,TIDString,TProperty,TIDString>::Serialize(TArchive &,void *,void *,short);
-template void TPropertyTemplateBase<TProperty_StringDropIDList,TIDString,TProperty,TIDString>::Constrain(void *,short);
-template TArray<TIDString> & TPropertyTemplateBase<TProperty_StringDropIDList,TIDString,TProperty,TIDString>::GetList(void * const) const;
-template TPropertyTemplateBase<TProperty_DynamicDropIDStrList,TIDString,TProperty,TIDString>::TPropertyTemplateBase();
-template void TPropertyTemplateBase<TProperty_DynamicDropIDStrList,TIDString,TProperty,TIDString>::SetToDefault(void *,void *,short);
-template void TPropertyTemplateBase<TProperty_DynamicDropIDStrList,TIDString,TProperty,TIDString>::Serialize(TArchive &,void *,void *,short);
-template void TPropertyTemplateBase<TProperty_DynamicDropIDStrList,TIDString,TProperty,TIDString>::Constrain(void *,short);
-template TArray<TIDString> & TPropertyTemplateBase<TProperty_DynamicDropIDStrList,TIDString,TProperty,TIDString>::GetList(void * const) const;
-template TPropertyTemplateBase<TProperty_DataDropIDStrList,TIDString,TProperty,TIDString>::TPropertyTemplateBase();
-template void TPropertyTemplateBase<TProperty_DataDropIDStrList,TIDString,TProperty,TIDString>::SetToDefault(void *,void *,short);
-template void TPropertyTemplateBase<TProperty_DataDropIDStrList,TIDString,TProperty,TIDString>::Serialize(TArchive &,void *,void *,short);
-template void TPropertyTemplateBase<TProperty_DataDropIDStrList,TIDString,TProperty,TIDString>::Constrain(void *,short);
-template TArray<TIDString> & TPropertyTemplateBase<TProperty_DataDropIDStrList,TIDString,TProperty,TIDString>::GetList(void * const) const;
-template TPropertyTemplateBase<TProperty_DynamicDropList,TString,TProperty,TString>::TPropertyTemplateBase();
-template void TPropertyTemplateBase<TProperty_DynamicDropList,TString,TProperty,TString>::SetToDefault(void *,void *,short);
-template void TPropertyTemplateBase<TProperty_DynamicDropList,TString,TProperty,TString>::Serialize(TArchive &,void *,void *,short);
-template void TPropertyTemplateBase<TProperty_DynamicDropList,TString,TProperty,TString>::Constrain(void *,short);
-template TArray<TString> & TPropertyTemplateBase<TProperty_DynamicDropList,TString,TProperty,TString>::GetList(void * const) const;
-template TPropertyTemplateBase<TProperty_DataDropList,TString,TProperty,TString>::TPropertyTemplateBase();
-template void TPropertyTemplateBase<TProperty_DataDropList,TString,TProperty,TString>::SetToDefault(void *,void *,short);
-template void TPropertyTemplateBase<TProperty_DataDropList,TString,TProperty,TString>::Serialize(TArchive &,void *,void *,short);
-template void TPropertyTemplateBase<TProperty_DataDropList,TString,TProperty,TString>::Constrain(void *,short);
-template TArray<TString> & TPropertyTemplateBase<TProperty_DataDropList,TString,TProperty,TString>::GetList(void * const) const;
-template TPropertyTemplateBase<TProperty_Flags,unsigned int,TProperty,unsigned int>::TPropertyTemplateBase();
-template void TPropertyTemplateBase<TProperty_Flags,unsigned int,TProperty,unsigned int>::SetToDefault(void *,void *,short);
-template void TPropertyTemplateBase<TProperty_Flags,unsigned int,TProperty,unsigned int>::Serialize(TArchive &,void *,void *,short);
-template void TPropertyTemplateBase<TProperty_Flags,unsigned int,TProperty,unsigned int>::Constrain(void *,short);
-template TArray<unsigned int> & TPropertyTemplateBase<TProperty_Flags,unsigned int,TProperty,unsigned int>::GetList(void * const) const;
-template TPropertyTemplateBase<TProperty_Controller,TControllerInterface<int,void>,TProperty,int>::TPropertyTemplateBase();
-template void TPropertyTemplateBase<TProperty_Controller,TControllerInterface<int,void>,TProperty,int>::SetToDefault(void *,void *,short);
-template void TPropertyTemplateBase<TProperty_Controller,TControllerInterface<int,void>,TProperty,int>::Serialize(TArchive &,void *,void *,short);
-template void TPropertyTemplateBase<TProperty_Controller,TControllerInterface<int,void>,TProperty,int>::Constrain(void *,short);
-template TArray<TControllerInterface<int,void> > & TPropertyTemplateBase<TProperty_Controller,TControllerInterface<int,void>,TProperty,int>::GetList(void * const) const;
-template TPropertyTemplateBase<TProperty_Vector,TVector,TProperty,TVector>::TPropertyTemplateBase();
-template void TPropertyTemplateBase<TProperty_Vector,TVector,TProperty,TVector>::SetToDefault(void *,void *,short);
-template void TPropertyTemplateBase<TProperty_Vector,TVector,TProperty,TVector>::Serialize(TArchive &,void *,void *,short);
-template void TPropertyTemplateBase<TProperty_Vector,TVector,TProperty,TVector>::Constrain(void *,short);
-template TArray<TVector> & TPropertyTemplateBase<TProperty_Vector,TVector,TProperty,TVector>::GetList(void * const) const;
-template TPropertyTemplateBase<TProperty_Transform,TMatrix4,TProperty,TMatrix4>::TPropertyTemplateBase();
-template void TPropertyTemplateBase<TProperty_Transform,TMatrix4,TProperty,TMatrix4>::SetToDefault(void *,void *,short);
-template void TPropertyTemplateBase<TProperty_Transform,TMatrix4,TProperty,TMatrix4>::Serialize(TArchive &,void *,void *,short);
-template void TPropertyTemplateBase<TProperty_Transform,TMatrix4,TProperty,TMatrix4>::Constrain(void *,short);
-template TArray<TMatrix4> & TPropertyTemplateBase<TProperty_Transform,TMatrix4,TProperty,TMatrix4>::GetList(void * const) const;
-template TControllerInterface<int,void>::TControllerInterface();
-template TControllerInterface<int,void>::~TControllerInterface();
-template int TArray<TPropertyInstanceInfo>::Length() const;
-template TArray<char const *>::TArray();
-template void TArray<char const *>::OnHeapSwitch();
-template int TArray<char const *>::Length() const;
-template int TArray<TIDString>::Length() const;
-template TArray<int>::TArray();
-template void TArray<int>::OnHeapSwitch();
-template int TArray<int>::Length() const;
-template TArray<TProperty_FlagBit *>::TArray();
-template void TArray<TProperty_FlagBit *>::OnHeapSwitch();
-template TArray<TProperty_Group *>::TArray();
-template void TArray<TProperty_Group *>::OnHeapSwitch();
-template TArray<TControllerHandler>::TArray();
-template void TArray<TControllerHandler>::OnHeapSwitch();
-template int TArray<bool>::Length() const;
-template int TArray<short>::Length() const;
-template int TArray<float>::Length() const;
-template int TArray<TRGB>::Length() const;
-template int TArray<TColorModel>::Length() const;
-template int TArray<TMatrix4>::Length() const;
-template int TArray<TControllerInterface<int,void> >::Length() const;
-template bool type_utils<char const *>::IsPtrType();
-template bool type_utils<char const *>::IsInGlobalHeap(char const *);
-template bool type_utils<TIDString>::IsPtrType();
-template bool type_utils<TIDString>::IsInGlobalHeap(TIDString const &);
-template bool type_utils<int>::IsPtrType();
-template bool type_utils<int>::IsInGlobalHeap(int const &);
-template bool type_utils<TProperty_FlagBit *>::IsPtrType();
-template bool type_utils<TProperty_FlagBit *>::IsInGlobalHeap(TProperty_FlagBit const *);
-template bool type_utils<bool>::IsPtrType();
-template bool type_utils<bool>::IsInGlobalHeap(bool const &);
-template bool type_utils<short>::IsPtrType();
-template bool type_utils<short>::IsInGlobalHeap(short const &);
-template bool type_utils<float>::IsPtrType();
-template bool type_utils<float>::IsInGlobalHeap(float const &);
-template bool type_utils<TRGB>::IsPtrType();
-template bool type_utils<TRGB>::IsInGlobalHeap(TRGB const &);
-template bool type_utils<TColorModel>::IsPtrType();
-template bool type_utils<TColorModel>::IsInGlobalHeap(TColorModel const &);
-template bool type_utils<TMatrix4>::IsPtrType();
-template bool type_utils<TMatrix4>::IsInGlobalHeap(TMatrix4 const &);
-template bool type_utils<TControllerInterface<int,void> >::IsPtrType();
-template bool type_utils<TControllerInterface<int,void> >::IsInGlobalHeap(TControllerInterface<int,void> const &);
-template TPropertyInstanceInfo * TArray<TPropertyInstanceInfo>::Begin();
-template TPropertyInstanceInfo * TArray<TPropertyInstanceInfo>::End();
-template TPropertyInstanceInfo & TArray<TPropertyInstanceInfo>::At(int);
-template char const * * TArray<char const *>::Begin();
-template char const * * TArray<char const *>::End();
-template char const * & TArray<char const *>::At(int);
-template TIDString * TArray<TIDString>::Begin();
-template TIDString * TArray<TIDString>::End();
-template TIDString & TArray<TIDString>::At(int);
-template int * TArray<int>::Begin();
-template int * TArray<int>::End();
-template int & TArray<int>::At(int);
-template TProperty_FlagBit * * TArray<TProperty_FlagBit *>::Begin();
-template TProperty_Group * * TArray<TProperty_Group *>::Begin();
-template TProperty_Group * & TArray<TProperty_Group *>::At(int);
-template TControllerHandler * TArray<TControllerHandler>::Begin();
-template bool * TArray<bool>::Begin();
-template bool * TArray<bool>::End();
-template short * TArray<short>::Begin();
-template short * TArray<short>::End();
-template short & TArray<short>::At(int);
-template float * TArray<float>::Begin();
-template float * TArray<float>::End();
-template float & TArray<float>::At(int);
-template TRGB * TArray<TRGB>::Begin();
-template TRGB * TArray<TRGB>::End();
-template TRGB & TArray<TRGB>::At(int);
-template TColorModel * TArray<TColorModel>::Begin();
-template TColorModel * TArray<TColorModel>::End();
-template TColorModel & TArray<TColorModel>::At(int);
-template TMatrix4 * TArray<TMatrix4>::Begin();
-template TMatrix4 * TArray<TMatrix4>::End();
-template TMatrix4 & TArray<TMatrix4>::At(int);
-template TControllerInterface<int,void> * TArray<TControllerInterface<int,void> >::Begin();
-template TControllerInterface<int,void> * TArray<TControllerInterface<int,void> >::End();
-template TControllerInterface<int,void> & TArray<TControllerInterface<int,void> >::At(int);
-template bool type_utils<TPropertyInstanceInfo>::IsPtrType();
-template bool type_utils<TPropertyInstanceInfo>::IsInGlobalHeap(TPropertyInstanceInfo const &);
-template char const * * TArray<char const *>::Allocate(int);
-template int * TArray<int>::Allocate(int);
-template int TArray<TProperty_FlagBit *>::Length() const;
-template TProperty_FlagBit * * TArray<TProperty_FlagBit *>::Allocate(int);
-template int TArray<TProperty_Group *>::Length() const;
-template int TArray<TControllerHandler>::Length() const;
-template short * TArray<short>::Allocate(int);
-template float * TArray<float>::Allocate(int);
-template TRGB * TArray<TRGB>::Allocate(int);
-template TColorModel * TArray<TColorModel>::Allocate(int);
-template TMatrix4 * TArray<TMatrix4>::Allocate(int);
-template TControllerInterface<int,void> * TArray<TControllerInterface<int,void> >::Allocate(int);
-template TPropertyInstanceInfo * TArray<TPropertyInstanceInfo>::Allocate(int);
-template int TArray<bool>::Capacity() const;
-template int TArray<int>::Capacity() const;
-template int TArray<short>::Capacity() const;
-template int TArray<float>::Capacity() const;
-template int TArray<TRGB>::Capacity() const;
-template int TArray<TColorModel>::Capacity() const;
-template int TArray<TString>::Capacity() const;
-template int TArray<TIDString>::Capacity() const;
-template int TArray<unsigned int>::Capacity() const;
-template int TArray<TVector>::Capacity() const;
-template int TArray<TMatrix4>::Capacity() const;
-template int TPropertyTemplateBase<TProperty_Bool,bool,TProperty,bool>::GetListLength(void * const) const;
-template int TPropertyTemplateBase<TProperty_Integer,int,TProperty,int>::GetListLength(void * const) const;
-template int TPropertyTemplateBase<TProperty_ShortInteger,short,TProperty,short>::GetListLength(void * const) const;
-template int TPropertyTemplateBase<TProperty_Float,float,TProperty,float>::GetListLength(void * const) const;
-template int TPropertyTemplateBase<TProperty_Color,TRGB,TProperty,TRGB>::GetListLength(void * const) const;
-template int TPropertyTemplateBase<TProperty_ColorModel,TColorModel,TProperty,TColorModel>::GetListLength(void * const) const;
-template int TPropertyTemplateBase<TProperty_DropList,int,TProperty,int>::GetListLength(void * const) const;
-template int TPropertyTemplateBase<TProperty_StringDropList,TString,TProperty,TString>::GetListLength(void * const) const;
-template int TPropertyTemplateBase<TProperty_DropIDList,int,TProperty,int>::GetListLength(void * const) const;
-template int TPropertyTemplateBase<TProperty_StringDropIDList,TIDString,TProperty,TIDString>::GetListLength(void * const) const;
-template int TPropertyTemplateBase<TProperty_DynamicDropIDStrList,TIDString,TProperty,TIDString>::GetListLength(void * const) const;
-template int TPropertyTemplateBase<TProperty_DataDropIDStrList,TIDString,TProperty,TIDString>::GetListLength(void * const) const;
-template int TPropertyTemplateBase<TProperty_DynamicDropList,TString,TProperty,TString>::GetListLength(void * const) const;
-template int TPropertyTemplateBase<TProperty_DataDropList,TString,TProperty,TString>::GetListLength(void * const) const;
-template int TPropertyTemplateBase<TProperty_Flags,unsigned int,TProperty,unsigned int>::GetListLength(void * const) const;
-template int TPropertyTemplateBase<TProperty_Controller,TControllerInterface<int,void>,TProperty,int>::GetListLength(void * const) const;
-template int TPropertyTemplateBase<TProperty_Vector,TVector,TProperty,TVector>::GetListLength(void * const) const;
-template int TPropertyTemplateBase<TProperty_Transform,TMatrix4,TProperty,TMatrix4>::GetListLength(void * const) const;
-template TPropertyInstanceInfo & TArray<TPropertyInstanceInfo>::Back();
-template bool TArray<char const *>::IsEmpty() const;
-template char const * & TArray<char const *>::Back();
-template char const * & TArray<char const *>::operator[](int);
-template bool TArray<TIDString>::IsEmpty() const;
-template TIDString & TArray<TIDString>::operator[](int);
-template bool TArray<TString>::IsEmpty() const;
-template TString & TArray<TString>::operator[](int);
-template int & TArray<int>::operator[](int);
-template TProperty_Group * & TArray<TProperty_Group *>::operator[](int);
-template bool & TArray<bool>::operator[](int);
-template short & TArray<short>::operator[](int);
-template float & TArray<float>::operator[](int);
-template TRGB & TArray<TRGB>::operator[](int);
-template TColorModel & TArray<TColorModel>::operator[](int);
-template TMatrix4 & TArray<TMatrix4>::operator[](int);
-template TVector & TArray<TVector>::operator[](int);
-template TControllerInterface<int,void> & TArray<TControllerInterface<int,void> >::operator[](int);
-template TProperty_FlagBit * * TArray<TProperty_FlagBit *>::End();
-template TProperty_Group * * TArray<TProperty_Group *>::End();
-template TControllerHandler * TArray<TControllerHandler>::End();
-template void TArray<TProperty_FlagBit *>::Erase(TProperty_FlagBit * *,TProperty_FlagBit * *);
-template bool & TPropertyTemplateBase<TProperty_Bool,bool,TProperty,bool>::GetData(void * const,short) const;
-template int & TPropertyTemplateBase<TProperty_Integer,int,TProperty,int>::GetData(void * const,short) const;
-template short & TPropertyTemplateBase<TProperty_ShortInteger,short,TProperty,short>::GetData(void * const,short) const;
-template float & TPropertyTemplateBase<TProperty_Float,float,TProperty,float>::GetData(void * const,short) const;
-template TRGB & TPropertyTemplateBase<TProperty_Color,TRGB,TProperty,TRGB>::GetData(void * const,short) const;
-template TColorModel & TPropertyTemplateBase<TProperty_ColorModel,TColorModel,TProperty,TColorModel>::GetData(void * const,short) const;
-template int & TPropertyTemplateBase<TProperty_DropList,int,TProperty,int>::GetData(void * const,short) const;
-template TString & TPropertyTemplateBase<TProperty_StringDropList,TString,TProperty,TString>::GetData(void * const,short) const;
-template int & TPropertyTemplateBase<TProperty_DropIDList,int,TProperty,int>::GetData(void * const,short) const;
-template TIDString & TPropertyTemplateBase<TProperty_StringDropIDList,TIDString,TProperty,TIDString>::GetData(void * const,short) const;
-template TIDString & TPropertyTemplateBase<TProperty_DynamicDropIDStrList,TIDString,TProperty,TIDString>::GetData(void * const,short) const;
-template TIDString & TPropertyTemplateBase<TProperty_DataDropIDStrList,TIDString,TProperty,TIDString>::GetData(void * const,short) const;
-template TString & TPropertyTemplateBase<TProperty_DynamicDropList,TString,TProperty,TString>::GetData(void * const,short) const;
-template TString & TPropertyTemplateBase<TProperty_DataDropList,TString,TProperty,TString>::GetData(void * const,short) const;
-template unsigned int & TPropertyTemplateBase<TProperty_Flags,unsigned int,TProperty,unsigned int>::GetData(void * const,short) const;
-template TControllerInterface<int,void> & TPropertyTemplateBase<TProperty_Controller,TControllerInterface<int,void>,TProperty,int>::GetData(void * const,short) const;
-template TVector & TPropertyTemplateBase<TProperty_Vector,TVector,TProperty,TVector>::GetData(void * const,short) const;
-template TMatrix4 & TPropertyTemplateBase<TProperty_Transform,TMatrix4,TProperty,TMatrix4>::GetData(void * const,short) const;
-template TArray<char const *>::~TArray();
-template void TArray<char const *>::OnHeapReset();
-template TArray<int>::~TArray();
-template void TArray<int>::OnHeapReset();
-template TArray<TProperty_FlagBit *>::~TArray();
-template void TArray<TProperty_FlagBit *>::OnHeapReset();
-template TArray<TProperty_Group *>::~TArray();
-template void TArray<TProperty_Group *>::OnHeapReset();
-template TArray<TControllerHandler>::~TArray();
-template void TArray<TControllerHandler>::OnHeapReset();
-template void TArray<TPropertyInstanceInfo>::Erase(TPropertyInstanceInfo *,TPropertyInstanceInfo *);
-template void TArray<char const *>::Erase(char const * *,char const * *);
-template void TArray<char const *>::MoveToNewBuffer();
-template void TArray<int>::Erase(int *,int *);
-template void TArray<int>::MoveToNewBuffer();
-template void TArray<TProperty_FlagBit *>::MoveToNewBuffer();
-template void TArray<short>::Erase(short *,short *);
-template void TArray<short>::MoveToNewBuffer();
-template void TArray<float>::Erase(float *,float *);
-template void TArray<float>::MoveToNewBuffer();
-template void TArray<TRGB>::Erase(TRGB *,TRGB *);
-template void TArray<TRGB>::MoveToNewBuffer();
-template void TArray<TMatrix4>::Erase(TMatrix4 *,TMatrix4 *);
-template void TArray<TMatrix4>::MoveToNewBuffer();
-template void TArray<char const *>::SetAllocLength(int);
-template void TArray<int>::SetAllocLength(int);
-template void TArray<TProperty_FlagBit *>::SetAllocLength(int);
-template void TArray<short>::SetAllocLength(int);
-template void TArray<float>::SetAllocLength(int);
-template void TArray<TRGB>::SetAllocLength(int);
-template void TArray<TMatrix4>::SetAllocLength(int);
-template TPropertyInstanceInfo TArray<TPropertyInstanceInfo>::Pop();
-template char const * TArray<char const *>::Pop();
-template bool TArray<int>::Remove(int);
-template bool TArray<bool>::Remove(int);
-template bool TArray<short>::Remove(int);
-template bool TArray<float>::Remove(int);
-template bool TArray<TRGB>::Remove(int);
-template bool TArray<TMatrix4>::Remove(int);
-template bool TArray<TVector>::Remove(int);
-template void TArray<char const *>::Expand(int);
-template void TArray<int>::Expand(int);
-template void TArray<TProperty_FlagBit *>::Expand(int);
-template void TArray<short>::Expand(int);
-template void TArray<float>::Expand(int);
-template void TArray<TRGB>::Expand(int);
-template void TArray<TColorModel>::Erase(TColorModel *,TColorModel *);
-template void TArray<TMatrix4>::Expand(int);
-template void TArray<TControllerInterface<int,void> >::Erase(TControllerInterface<int,void> *,TControllerInterface<int,void> *);
-template void TArray<TControllerInterface<int,void> >::MoveToNewBuffer();
-template void TArray<TPropertyInstanceInfo>::MoveToNewBuffer();
-template void TArray<TControllerInterface<int,void> >::SetAllocLength(int);
-template void TArray<TPropertyInstanceInfo>::SetAllocLength(int);
-template void TPropertyTemplateBase<TProperty_Bool,bool,TProperty,bool>::RemoveItem(void * const,short);
-template void TPropertyTemplateBase<TProperty_Integer,int,TProperty,int>::RemoveItem(void * const,short);
-template void TPropertyTemplateBase<TProperty_ShortInteger,short,TProperty,short>::RemoveItem(void * const,short);
-template void TPropertyTemplateBase<TProperty_Float,float,TProperty,float>::RemoveItem(void * const,short);
-template void TPropertyTemplateBase<TProperty_Color,TRGB,TProperty,TRGB>::RemoveItem(void * const,short);
-template void TPropertyTemplateBase<TProperty_DropList,int,TProperty,int>::RemoveItem(void * const,short);
-template void TPropertyTemplateBase<TProperty_DropIDList,int,TProperty,int>::RemoveItem(void * const,short);
-template void TPropertyTemplateBase<TProperty_Flags,unsigned int,TProperty,unsigned int>::RemoveItem(void * const,short);
-template void TPropertyTemplateBase<TProperty_Vector,TVector,TProperty,TVector>::RemoveItem(void * const,short);
-template void TPropertyTemplateBase<TProperty_Transform,TMatrix4,TProperty,TMatrix4>::RemoveItem(void * const,short);
-template void TArray<char const *>::SetLength(int,char const * const &);
-template int TArray<char const *>::Add(char const * const &);
-template void TArray<char const *>::Push(char const * const &);
-template bool TArray<TIDString>::Remove(int);
-template bool TArray<TString>::Remove(int);
-template int TArray<int>::Add(int const &);
-template int TArray<TProperty_FlagBit *>::Add(TProperty_FlagBit * const &);
-template int TArray<short>::Add(short const &);
-template int TArray<float>::Add(float const &);
-template int TArray<TRGB>::Add(TRGB const &);
-template bool TArray<TColorModel>::Remove(int);
-template int TArray<TMatrix4>::Add(TMatrix4 const &);
-template bool TArray<TControllerInterface<int,void> >::Remove(int);
-template void TArray<unsigned int>::SetLength(int,unsigned int const &);
-template void TArray<int>::SetLength(int,int const &);
-template void TArray<bool>::SetLength(int,bool const &);
-template void TArray<short>::SetLength(int,short const &);
-template void TArray<float>::SetLength(int,float const &);
-template void TArray<TRGB>::SetLength(int,TRGB const &);
-template void TArray<TColorModel>::MoveToNewBuffer();
-template void TArray<TMatrix4>::SetLength(int,TMatrix4 const &);
-template void TArray<TVector>::SetLength(int,TVector const &);
-template void TArray<TControllerInterface<int,void> >::Expand(int);
-template void TArray<TPropertyInstanceInfo>::Expand(int);
-template void TArray<TColorModel>::SetAllocLength(int);
-template void TPropertyTemplateBase<TProperty_String,TString,TProperty,TString>::SetToDefault(void *,void *,short);
-template void TPropertyTemplateBase<TProperty_String,TString,TProperty,TString>::Serialize(TArchive &,void *,void *,short);
-template void TPropertyTemplateBase<TProperty_String,TString,TProperty,TString>::Constrain(void *,short);
-template TArray<TString> & TPropertyTemplateBase<TProperty_String,TString,TProperty,TString>::GetList(void * const) const;
-template int TPropertyTemplateBase<TProperty_String,TString,TProperty,TString>::GetListLength(void * const) const;
-template TString & TPropertyTemplateBase<TProperty_String,TString,TProperty,TString>::GetData(void * const,short) const;
-template void TPropertyTemplateBase<TProperty_LongString,TString,TProperty,TString>::SetToDefault(void *,void *,short);
-template void TPropertyTemplateBase<TProperty_LongString,TString,TProperty,TString>::Serialize(TArchive &,void *,void *,short);
-template void TPropertyTemplateBase<TProperty_LongString,TString,TProperty,TString>::Constrain(void *,short);
-template TArray<TString> & TPropertyTemplateBase<TProperty_LongString,TString,TProperty,TString>::GetList(void * const) const;
-template int TPropertyTemplateBase<TProperty_LongString,TString,TProperty,TString>::GetListLength(void * const) const;
-template TString & TPropertyTemplateBase<TProperty_LongString,TString,TProperty,TString>::GetData(void * const,short) const;
-template void TPropertyTemplateBase<TProperty_IDString,TIDString,TProperty,TIDString>::SetToDefault(void *,void *,short);
-template void TPropertyTemplateBase<TProperty_IDString,TIDString,TProperty,TIDString>::Serialize(TArchive &,void *,void *,short);
-template void TPropertyTemplateBase<TProperty_IDString,TIDString,TProperty,TIDString>::Constrain(void *,short);
-template TArray<TIDString> & TPropertyTemplateBase<TProperty_IDString,TIDString,TProperty,TIDString>::GetList(void * const) const;
-template int TPropertyTemplateBase<TProperty_IDString,TIDString,TProperty,TIDString>::GetListLength(void * const) const;
-template TIDString & TPropertyTemplateBase<TProperty_IDString,TIDString,TProperty,TIDString>::GetData(void * const,short) const;
-template void TPropertyTemplateBase<TProperty_LongIDString,TIDString,TProperty,TIDString>::SetToDefault(void *,void *,short);
-template void TPropertyTemplateBase<TProperty_LongIDString,TIDString,TProperty,TIDString>::Serialize(TArchive &,void *,void *,short);
-template void TPropertyTemplateBase<TProperty_LongIDString,TIDString,TProperty,TIDString>::Constrain(void *,short);
-template TArray<TIDString> & TPropertyTemplateBase<TProperty_LongIDString,TIDString,TProperty,TIDString>::GetList(void * const) const;
-template int TPropertyTemplateBase<TProperty_LongIDString,TIDString,TProperty,TIDString>::GetListLength(void * const) const;
-template TIDString & TPropertyTemplateBase<TProperty_LongIDString,TIDString,TProperty,TIDString>::GetData(void * const,short) const;
-template char const * const & TArray<char const *>::At(int) const;
-template char const * const & TArray<char const *>::operator[](int) const;
-template TIDString const & TArray<TIDString>::At(int) const;
-template TIDString const & TArray<TIDString>::operator[](int) const;
-template int TPropertyTemplateBase<TProperty_Bool,bool,TProperty,bool>::AddItem(void * const,void * const);
-template int TPropertyTemplateBase<TProperty_Integer,int,TProperty,int>::AddItem(void * const,void * const);
-template int TPropertyTemplateBase<TProperty_ShortInteger,short,TProperty,short>::AddItem(void * const,void * const);
-template int TPropertyTemplateBase<TProperty_Float,float,TProperty,float>::AddItem(void * const,void * const);
-template int TPropertyTemplateBase<TProperty_Color,TRGB,TProperty,TRGB>::AddItem(void * const,void * const);
-template void TPropertyTemplateBase<TProperty_ColorModel,TColorModel,TProperty,TColorModel>::RemoveItem(void * const,short);
-template void TPropertyTemplateBase<TProperty_String,TString,TProperty,TString>::RemoveItem(void * const,short);
-template void TPropertyTemplateBase<TProperty_LongString,TString,TProperty,TString>::RemoveItem(void * const,short);
-template void TPropertyTemplateBase<TProperty_IDString,TIDString,TProperty,TIDString>::RemoveItem(void * const,short);
-template void TPropertyTemplateBase<TProperty_LongIDString,TIDString,TProperty,TIDString>::RemoveItem(void * const,short);
-template int TPropertyTemplateBase<TProperty_DropList,int,TProperty,int>::AddItem(void * const,void * const);
-template void TPropertyTemplateBase<TProperty_StringDropList,TString,TProperty,TString>::RemoveItem(void * const,short);
-template int TPropertyTemplateBase<TProperty_DropIDList,int,TProperty,int>::AddItem(void * const,void * const);
-template void TPropertyTemplateBase<TProperty_StringDropIDList,TIDString,TProperty,TIDString>::RemoveItem(void * const,short);
-template void TPropertyTemplateBase<TProperty_DynamicDropIDStrList,TIDString,TProperty,TIDString>::RemoveItem(void * const,short);
-template void TPropertyTemplateBase<TProperty_DataDropIDStrList,TIDString,TProperty,TIDString>::RemoveItem(void * const,short);
-template void TPropertyTemplateBase<TProperty_DynamicDropList,TString,TProperty,TString>::RemoveItem(void * const,short);
-template void TPropertyTemplateBase<TProperty_DataDropList,TString,TProperty,TString>::RemoveItem(void * const,short);
-template int TPropertyTemplateBase<TProperty_Flags,unsigned int,TProperty,unsigned int>::AddItem(void * const,void * const);
-template void TPropertyTemplateBase<TProperty_Controller,TControllerInterface<int,void>,TProperty,int>::RemoveItem(void * const,short);
-template int TPropertyTemplateBase<TProperty_Vector,TVector,TProperty,TVector>::AddItem(void * const,void * const);
-template int TPropertyTemplateBase<TProperty_Transform,TMatrix4,TProperty,TMatrix4>::AddItem(void * const,void * const);
-template int TArray<TControllerInterface<int,void> >::Add(TControllerInterface<int,void> const &);
-template int TArray<TPropertyInstanceInfo>::Add(TPropertyInstanceInfo const &);
-template void TArray<TIDString>::SetLength(int,TIDString const &);
-template void TArray<TString>::SetLength(int,TString const &);
-template void TArray<TColorModel>::Expand(int);
-template int TPropertyTemplateBase<TProperty_String,TString,TProperty,TString>::AddItem(void * const,void * const);
-template int TPropertyTemplateBase<TProperty_LongString,TString,TProperty,TString>::AddItem(void * const,void * const);
-template int TPropertyTemplateBase<TProperty_IDString,TIDString,TProperty,TIDString>::AddItem(void * const,void * const);
-template int TPropertyTemplateBase<TProperty_LongIDString,TIDString,TProperty,TIDString>::AddItem(void * const,void * const);
-template int TPropertyTemplateBase<TProperty_StringDropList,TString,TProperty,TString>::AddItem(void * const,void * const);
-template int TPropertyTemplateBase<TProperty_StringDropIDList,TIDString,TProperty,TIDString>::AddItem(void * const,void * const);
-template int TPropertyTemplateBase<TProperty_DynamicDropIDStrList,TIDString,TProperty,TIDString>::AddItem(void * const,void * const);
-template int TPropertyTemplateBase<TProperty_DataDropIDStrList,TIDString,TProperty,TIDString>::AddItem(void * const,void * const);
-template int TPropertyTemplateBase<TProperty_DynamicDropList,TString,TProperty,TString>::AddItem(void * const,void * const);
-template int TPropertyTemplateBase<TProperty_DataDropList,TString,TProperty,TString>::AddItem(void * const,void * const);
-template int TPropertyTemplateBase<TProperty_Controller,TControllerInterface<int,void>,TProperty,int>::AddItem(void * const,void * const);
-template void TArray<TPropertyInstanceInfo>::Push(TPropertyInstanceInfo const &);
-template int TArray<TColorModel>::Add(TColorModel const &);
-template void TArray<TColorModel>::SetLength(int,TColorModel const &);
-template int TPropertyTemplateBase<TProperty_ColorModel,TColorModel,TProperty,TColorModel>::AddItem(void * const,void * const);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x100cf830 ?SerializeItem@?$TPropertySerializeTemplate@UTProperty_Bool@@_NU?$TPropertyTemplateBase@UTProperty_Bool@@_NUTProperty@@_N@@@@MAEXAAUTArchive@@AA_N@Z
-template void TPropertySerializeTemplate<TProperty_Bool, bool, TPropertyTemplateBase<TProperty_Bool, bool, TProperty, bool> >::SerializeItem(TArchive&, bool&);
+
 // FUNCTION: SHH 0x100cf850 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_Bool@@_NU?$TPropertyTemplateBase@UTProperty_Bool@@_NUTProperty@@_N@@@@MAEXAAUTArchive@@PAX1@Z
-template void TPropertySerializeTemplate<TProperty_Bool, bool, TPropertyTemplateBase<TProperty_Bool, bool, TProperty, bool> >::SerializeList(TArchive&, void*, void*);
+
 // FUNCTION: SHH 0x100cf890 ?SerializeItem@?$TPropertySerializeTemplate@UTProperty_Bool@@_NU?$TPropertyTemplateBase@UTProperty_Bool@@_NUTProperty@@_N@@@@MAEXAAUTArchive@@PAX1F@Z
-template void TPropertySerializeTemplate<TProperty_Bool, bool, TPropertyTemplateBase<TProperty_Bool, bool, TProperty, bool> >::SerializeItem(TArchive&, void*, void*, short);
+
 // FUNCTION: SHH 0x100cf8d0 ?ConstrainItem@?$TPropertySerializeTemplate@UTProperty_Bool@@_NU?$TPropertyTemplateBase@UTProperty_Bool@@_NUTProperty@@_N@@@@MAEXPAXF@Z
-template void TPropertySerializeTemplate<TProperty_Bool, bool, TPropertyTemplateBase<TProperty_Bool, bool, TProperty, bool> >::ConstrainItem(void*, short);
+
 // FUNCTION: SHH 0x100cf980 ?SerializeItem@?$TPropertySerializeTemplate@UTProperty_Integer@@HU?$TPropertyTemplateBase@UTProperty_Integer@@HUTProperty@@H@@@@MAEXAAUTArchive@@AAH@Z
-template void TPropertySerializeTemplate<TProperty_Integer, int, TPropertyTemplateBase<TProperty_Integer, int, TProperty, int> >::SerializeItem(TArchive&, int&);
+
 // FUNCTION: SHH 0x100cf9a0 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_Integer@@HU?$TPropertyTemplateBase@UTProperty_Integer@@HUTProperty@@H@@@@MAEXAAUTArchive@@PAX1@Z
-template void TPropertySerializeTemplate<TProperty_Integer, int, TPropertyTemplateBase<TProperty_Integer, int, TProperty, int> >::SerializeList(TArchive&, void*, void*);
+
 // FUNCTION: SHH 0x100cf9e0 ?SerializeItem@?$TPropertySerializeTemplate@UTProperty_Integer@@HU?$TPropertyTemplateBase@UTProperty_Integer@@HUTProperty@@H@@@@MAEXAAUTArchive@@PAX1F@Z
-template void TPropertySerializeTemplate<TProperty_Integer, int, TPropertyTemplateBase<TProperty_Integer, int, TProperty, int> >::SerializeItem(TArchive&, void*, void*, short);
+
 // FUNCTION: SHH 0x100cfa20 ?ConstrainItem@?$TPropertySerializeTemplate@UTProperty_Integer@@HU?$TPropertyTemplateBase@UTProperty_Integer@@HUTProperty@@H@@@@MAEXPAXF@Z
-template void TPropertySerializeTemplate<TProperty_Integer, int, TPropertyTemplateBase<TProperty_Integer, int, TProperty, int> >::ConstrainItem(void*, short);
+
 // FUNCTION: SHH 0x100cfad0 ?SerializeItem@?$TPropertySerializeTemplate@UTProperty_ShortInteger@@FU?$TPropertyTemplateBase@UTProperty_ShortInteger@@FUTProperty@@F@@@@MAEXAAUTArchive@@AAF@Z
-template void TPropertySerializeTemplate<TProperty_ShortInteger, short, TPropertyTemplateBase<TProperty_ShortInteger, short, TProperty, short> >::SerializeItem(TArchive&, short&);
+
 // FUNCTION: SHH 0x100cfaf0 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_ShortInteger@@FU?$TPropertyTemplateBase@UTProperty_ShortInteger@@FUTProperty@@F@@@@MAEXAAUTArchive@@PAX1@Z
-template void TPropertySerializeTemplate<TProperty_ShortInteger, short, TPropertyTemplateBase<TProperty_ShortInteger, short, TProperty, short> >::SerializeList(TArchive&, void*, void*);
+
 // FUNCTION: SHH 0x100cfb30 ?SerializeItem@?$TPropertySerializeTemplate@UTProperty_ShortInteger@@FU?$TPropertyTemplateBase@UTProperty_ShortInteger@@FUTProperty@@F@@@@MAEXAAUTArchive@@PAX1F@Z
-template void TPropertySerializeTemplate<TProperty_ShortInteger, short, TPropertyTemplateBase<TProperty_ShortInteger, short, TProperty, short> >::SerializeItem(TArchive&, void*, void*, short);
+
 // FUNCTION: SHH 0x100cfb70 ?ConstrainItem@?$TPropertySerializeTemplate@UTProperty_ShortInteger@@FU?$TPropertyTemplateBase@UTProperty_ShortInteger@@FUTProperty@@F@@@@MAEXPAXF@Z
-template void TPropertySerializeTemplate<TProperty_ShortInteger, short, TPropertyTemplateBase<TProperty_ShortInteger, short, TProperty, short> >::ConstrainItem(void*, short);
+
 // FUNCTION: SHH 0x100cfc20 ?SerializeItem@?$TPropertySerializeTemplate@UTProperty_Float@@MU?$TPropertyTemplateBase@UTProperty_Float@@MUTProperty@@M@@@@MAEXAAUTArchive@@AAM@Z
-template void TPropertySerializeTemplate<TProperty_Float, float, TPropertyTemplateBase<TProperty_Float, float, TProperty, float> >::SerializeItem(TArchive&, float&);
+
 // FUNCTION: SHH 0x100cfc40 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_Float@@MU?$TPropertyTemplateBase@UTProperty_Float@@MUTProperty@@M@@@@MAEXAAUTArchive@@PAX1@Z
-template void TPropertySerializeTemplate<TProperty_Float, float, TPropertyTemplateBase<TProperty_Float, float, TProperty, float> >::SerializeList(TArchive&, void*, void*);
+
 // FUNCTION: SHH 0x100cfc80 ?SerializeItem@?$TPropertySerializeTemplate@UTProperty_Float@@MU?$TPropertyTemplateBase@UTProperty_Float@@MUTProperty@@M@@@@MAEXAAUTArchive@@PAX1F@Z
-template void TPropertySerializeTemplate<TProperty_Float, float, TPropertyTemplateBase<TProperty_Float, float, TProperty, float> >::SerializeItem(TArchive&, void*, void*, short);
+
 // FUNCTION: SHH 0x100cfcc0 ?ConstrainItem@?$TPropertySerializeTemplate@UTProperty_Float@@MU?$TPropertyTemplateBase@UTProperty_Float@@MUTProperty@@M@@@@MAEXPAXF@Z
-template void TPropertySerializeTemplate<TProperty_Float, float, TPropertyTemplateBase<TProperty_Float, float, TProperty, float> >::ConstrainItem(void*, short);
+
 // FUNCTION: SHH 0x100cfdb0 ?SerializeItem@?$TPropertySerializeTemplate@UTProperty_Color@@UTRGB@@U?$TPropertyTemplateBase@UTProperty_Color@@UTRGB@@UTProperty@@U2@@@@@MAEXAAUTArchive@@AAUTRGB@@@Z
-template void TPropertySerializeTemplate<TProperty_Color, TRGB, TPropertyTemplateBase<TProperty_Color, TRGB, TProperty, TRGB> >::SerializeItem(TArchive&, TRGB&);
+
 // FUNCTION: SHH 0x100cfdf0 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_Color@@UTRGB@@U?$TPropertyTemplateBase@UTProperty_Color@@UTRGB@@UTProperty@@U2@@@@@MAEXAAUTArchive@@PAX1@Z
-template void TPropertySerializeTemplate<TProperty_Color, TRGB, TPropertyTemplateBase<TProperty_Color, TRGB, TProperty, TRGB> >::SerializeList(TArchive&, void*, void*);
+
 // FUNCTION: SHH 0x100cfe30 ?SerializeItem@?$TPropertySerializeTemplate@UTProperty_Color@@UTRGB@@U?$TPropertyTemplateBase@UTProperty_Color@@UTRGB@@UTProperty@@U2@@@@@MAEXAAUTArchive@@PAX1F@Z
-template void TPropertySerializeTemplate<TProperty_Color, TRGB, TPropertyTemplateBase<TProperty_Color, TRGB, TProperty, TRGB> >::SerializeItem(TArchive&, void*, void*, short);
+
 // FUNCTION: SHH 0x100cfe70 ?ConstrainItem@?$TPropertySerializeTemplate@UTProperty_Color@@UTRGB@@U?$TPropertyTemplateBase@UTProperty_Color@@UTRGB@@UTProperty@@U2@@@@@MAEXPAXF@Z
-template void TPropertySerializeTemplate<TProperty_Color, TRGB, TPropertyTemplateBase<TProperty_Color, TRGB, TProperty, TRGB> >::ConstrainItem(void*, short);
+
 // FUNCTION: SHH 0x100cff20 ?SerializeItem@?$TPropertySerializeTemplate@UTProperty_ColorModel@@UTColorModel@@U?$TPropertyTemplateBase@UTProperty_ColorModel@@UTColorModel@@UTProperty@@U2@@@@@MAEXAAUTArchive@@AAUTColorModel@@@Z
-template void TPropertySerializeTemplate<TProperty_ColorModel, TColorModel, TPropertyTemplateBase<TProperty_ColorModel, TColorModel, TProperty, TColorModel> >::SerializeItem(TArchive&, TColorModel&);
+
 // FUNCTION: SHH 0x100cff40 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_ColorModel@@UTColorModel@@U?$TPropertyTemplateBase@UTProperty_ColorModel@@UTColorModel@@UTProperty@@U2@@@@@MAEXAAUTArchive@@PAX1@Z
-template void TPropertySerializeTemplate<TProperty_ColorModel, TColorModel, TPropertyTemplateBase<TProperty_ColorModel, TColorModel, TProperty, TColorModel> >::SerializeList(TArchive&, void*, void*);
+
 // FUNCTION: SHH 0x100cff80 ?SerializeItem@?$TPropertySerializeTemplate@UTProperty_ColorModel@@UTColorModel@@U?$TPropertyTemplateBase@UTProperty_ColorModel@@UTColorModel@@UTProperty@@U2@@@@@MAEXAAUTArchive@@PAX1F@Z
-template void TPropertySerializeTemplate<TProperty_ColorModel, TColorModel, TPropertyTemplateBase<TProperty_ColorModel, TColorModel, TProperty, TColorModel> >::SerializeItem(TArchive&, void*, void*, short);
+
 // FUNCTION: SHH 0x100cffc0 ?ConstrainItem@?$TPropertySerializeTemplate@UTProperty_ColorModel@@UTColorModel@@U?$TPropertyTemplateBase@UTProperty_ColorModel@@UTColorModel@@UTProperty@@U2@@@@@MAEXPAXF@Z
-template void TPropertySerializeTemplate<TProperty_ColorModel, TColorModel, TPropertyTemplateBase<TProperty_ColorModel, TColorModel, TProperty, TColorModel> >::ConstrainItem(void*, short);
+
 // FUNCTION: SHH 0x100d00b0 ?SerializeItem@?$TPropertySerializeTemplate@UTProperty_DropList@@HU?$TPropertyTemplateBase@UTProperty_DropList@@HUTProperty@@H@@@@MAEXAAUTArchive@@AAH@Z
-template void TPropertySerializeTemplate<TProperty_DropList, int, TPropertyTemplateBase<TProperty_DropList, int, TProperty, int> >::SerializeItem(TArchive&, int&);
+
 // FUNCTION: SHH 0x100d00d0 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_DropList@@HU?$TPropertyTemplateBase@UTProperty_DropList@@HUTProperty@@H@@@@MAEXAAUTArchive@@PAX1@Z
-template void TPropertySerializeTemplate<TProperty_DropList, int, TPropertyTemplateBase<TProperty_DropList, int, TProperty, int> >::SerializeList(TArchive&, void*, void*);
+
 // FUNCTION: SHH 0x100d0110 ?SerializeItem@?$TPropertySerializeTemplate@UTProperty_DropList@@HU?$TPropertyTemplateBase@UTProperty_DropList@@HUTProperty@@H@@@@MAEXAAUTArchive@@PAX1F@Z
-template void TPropertySerializeTemplate<TProperty_DropList, int, TPropertyTemplateBase<TProperty_DropList, int, TProperty, int> >::SerializeItem(TArchive&, void*, void*, short);
+
 // FUNCTION: SHH 0x100d0150 ?ConstrainItem@?$TPropertySerializeTemplate@UTProperty_DropList@@HU?$TPropertyTemplateBase@UTProperty_DropList@@HUTProperty@@H@@@@MAEXPAXF@Z
-template void TPropertySerializeTemplate<TProperty_DropList, int, TPropertyTemplateBase<TProperty_DropList, int, TProperty, int> >::ConstrainItem(void*, short);
+
 // FUNCTION: SHH 0x100d01f0 ?SerializeItem@?$TPropertySerializeTemplate@UTProperty_StringDropList@@UTString@@U?$TPropertyTemplateBase@UTProperty_StringDropList@@UTString@@UTProperty@@U2@@@@@MAEXAAUTArchive@@AAUTString@@@Z
-template void TPropertySerializeTemplate<TProperty_StringDropList, TString, TPropertyTemplateBase<TProperty_StringDropList, TString, TProperty, TString> >::SerializeItem(TArchive&, TString&);
+
 // FUNCTION: SHH 0x100d0210 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_StringDropList@@UTString@@U?$TPropertyTemplateBase@UTProperty_StringDropList@@UTString@@UTProperty@@U2@@@@@MAEXAAUTArchive@@PAX1@Z
-template void TPropertySerializeTemplate<TProperty_StringDropList, TString, TPropertyTemplateBase<TProperty_StringDropList, TString, TProperty, TString> >::SerializeList(TArchive&, void*, void*);
+
 // FUNCTION: SHH 0x100d0250 ?SerializeItem@?$TPropertySerializeTemplate@UTProperty_StringDropList@@UTString@@U?$TPropertyTemplateBase@UTProperty_StringDropList@@UTString@@UTProperty@@U2@@@@@MAEXAAUTArchive@@PAX1F@Z
-template void TPropertySerializeTemplate<TProperty_StringDropList, TString, TPropertyTemplateBase<TProperty_StringDropList, TString, TProperty, TString> >::SerializeItem(TArchive&, void*, void*, short);
+
 // FUNCTION: SHH 0x100d0290 ?ConstrainItem@?$TPropertySerializeTemplate@UTProperty_StringDropList@@UTString@@U?$TPropertyTemplateBase@UTProperty_StringDropList@@UTString@@UTProperty@@U2@@@@@MAEXPAXF@Z
-template void TPropertySerializeTemplate<TProperty_StringDropList, TString, TPropertyTemplateBase<TProperty_StringDropList, TString, TProperty, TString> >::ConstrainItem(void*, short);
+
 // FUNCTION: SHH 0x100d0340 ?SerializeItem@?$TPropertySerializeTemplate@UTProperty_DropIDList@@HU?$TPropertyTemplateBase@UTProperty_DropIDList@@HUTProperty@@H@@@@MAEXAAUTArchive@@AAH@Z
-template void TPropertySerializeTemplate<TProperty_DropIDList, int, TPropertyTemplateBase<TProperty_DropIDList, int, TProperty, int> >::SerializeItem(TArchive&, int&);
+
 // FUNCTION: SHH 0x100d0360 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_DropIDList@@HU?$TPropertyTemplateBase@UTProperty_DropIDList@@HUTProperty@@H@@@@MAEXAAUTArchive@@PAX1@Z
-template void TPropertySerializeTemplate<TProperty_DropIDList, int, TPropertyTemplateBase<TProperty_DropIDList, int, TProperty, int> >::SerializeList(TArchive&, void*, void*);
+
 // FUNCTION: SHH 0x100d03a0 ?SerializeItem@?$TPropertySerializeTemplate@UTProperty_DropIDList@@HU?$TPropertyTemplateBase@UTProperty_DropIDList@@HUTProperty@@H@@@@MAEXAAUTArchive@@PAX1F@Z
-template void TPropertySerializeTemplate<TProperty_DropIDList, int, TPropertyTemplateBase<TProperty_DropIDList, int, TProperty, int> >::SerializeItem(TArchive&, void*, void*, short);
+
 // FUNCTION: SHH 0x100d03e0 ?ConstrainItem@?$TPropertySerializeTemplate@UTProperty_DropIDList@@HU?$TPropertyTemplateBase@UTProperty_DropIDList@@HUTProperty@@H@@@@MAEXPAXF@Z
-template void TPropertySerializeTemplate<TProperty_DropIDList, int, TPropertyTemplateBase<TProperty_DropIDList, int, TProperty, int> >::ConstrainItem(void*, short);
+
 // FUNCTION: SHH 0x100d0480 ?SerializeItem@?$TPropertySerializeTemplate@UTProperty_StringDropIDList@@UTIDString@@U?$TPropertyTemplateBase@UTProperty_StringDropIDList@@UTIDString@@UTProperty@@U2@@@@@MAEXAAUTArchive@@AAUTIDString@@@Z
-template void TPropertySerializeTemplate<TProperty_StringDropIDList, TIDString, TPropertyTemplateBase<TProperty_StringDropIDList, TIDString, TProperty, TIDString> >::SerializeItem(TArchive&, TIDString&);
+
 // FUNCTION: SHH 0x100d04a0 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_StringDropIDList@@UTIDString@@U?$TPropertyTemplateBase@UTProperty_StringDropIDList@@UTIDString@@UTProperty@@U2@@@@@MAEXAAUTArchive@@PAX1@Z
-template void TPropertySerializeTemplate<TProperty_StringDropIDList, TIDString, TPropertyTemplateBase<TProperty_StringDropIDList, TIDString, TProperty, TIDString> >::SerializeList(TArchive&, void*, void*);
+
 // FUNCTION: SHH 0x100d04e0 ?SerializeItem@?$TPropertySerializeTemplate@UTProperty_StringDropIDList@@UTIDString@@U?$TPropertyTemplateBase@UTProperty_StringDropIDList@@UTIDString@@UTProperty@@U2@@@@@MAEXAAUTArchive@@PAX1F@Z
-template void TPropertySerializeTemplate<TProperty_StringDropIDList, TIDString, TPropertyTemplateBase<TProperty_StringDropIDList, TIDString, TProperty, TIDString> >::SerializeItem(TArchive&, void*, void*, short);
+
 // FUNCTION: SHH 0x100d0520 ?ConstrainItem@?$TPropertySerializeTemplate@UTProperty_StringDropIDList@@UTIDString@@U?$TPropertyTemplateBase@UTProperty_StringDropIDList@@UTIDString@@UTProperty@@U2@@@@@MAEXPAXF@Z
-template void TPropertySerializeTemplate<TProperty_StringDropIDList, TIDString, TPropertyTemplateBase<TProperty_StringDropIDList, TIDString, TProperty, TIDString> >::ConstrainItem(void*, short);
+
 // FUNCTION: SHH 0x100d05d0 ?SerializeItem@?$TPropertySerializeTemplate@UTProperty_DynamicDropIDStrList@@UTIDString@@U?$TPropertyTemplateBase@UTProperty_DynamicDropIDStrList@@UTIDString@@UTProperty@@U2@@@@@MAEXAAUTArchive@@AAUTIDString@@@Z
-template void TPropertySerializeTemplate<TProperty_DynamicDropIDStrList, TIDString, TPropertyTemplateBase<TProperty_DynamicDropIDStrList, TIDString, TProperty, TIDString> >::SerializeItem(TArchive&, TIDString&);
+
 // FUNCTION: SHH 0x100d05f0 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_DynamicDropIDStrList@@UTIDString@@U?$TPropertyTemplateBase@UTProperty_DynamicDropIDStrList@@UTIDString@@UTProperty@@U2@@@@@MAEXAAUTArchive@@PAX1@Z
-template void TPropertySerializeTemplate<TProperty_DynamicDropIDStrList, TIDString, TPropertyTemplateBase<TProperty_DynamicDropIDStrList, TIDString, TProperty, TIDString> >::SerializeList(TArchive&, void*, void*);
+
 // FUNCTION: SHH 0x100d0630 ?SerializeItem@?$TPropertySerializeTemplate@UTProperty_DynamicDropIDStrList@@UTIDString@@U?$TPropertyTemplateBase@UTProperty_DynamicDropIDStrList@@UTIDString@@UTProperty@@U2@@@@@MAEXAAUTArchive@@PAX1F@Z
-template void TPropertySerializeTemplate<TProperty_DynamicDropIDStrList, TIDString, TPropertyTemplateBase<TProperty_DynamicDropIDStrList, TIDString, TProperty, TIDString> >::SerializeItem(TArchive&, void*, void*, short);
+
 // FUNCTION: SHH 0x100d0670 ?ConstrainItem@?$TPropertySerializeTemplate@UTProperty_DynamicDropIDStrList@@UTIDString@@U?$TPropertyTemplateBase@UTProperty_DynamicDropIDStrList@@UTIDString@@UTProperty@@U2@@@@@MAEXPAXF@Z
-template void TPropertySerializeTemplate<TProperty_DynamicDropIDStrList, TIDString, TPropertyTemplateBase<TProperty_DynamicDropIDStrList, TIDString, TProperty, TIDString> >::ConstrainItem(void*, short);
+
 // FUNCTION: SHH 0x100d0710 ?SerializeItem@?$TPropertySerializeTemplate@UTProperty_DataDropIDStrList@@UTIDString@@U?$TPropertyTemplateBase@UTProperty_DataDropIDStrList@@UTIDString@@UTProperty@@U2@@@@@MAEXAAUTArchive@@AAUTIDString@@@Z
-template void TPropertySerializeTemplate<TProperty_DataDropIDStrList, TIDString, TPropertyTemplateBase<TProperty_DataDropIDStrList, TIDString, TProperty, TIDString> >::SerializeItem(TArchive&, TIDString&);
+
 // FUNCTION: SHH 0x100d0730 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_DataDropIDStrList@@UTIDString@@U?$TPropertyTemplateBase@UTProperty_DataDropIDStrList@@UTIDString@@UTProperty@@U2@@@@@MAEXAAUTArchive@@PAX1@Z
-template void TPropertySerializeTemplate<TProperty_DataDropIDStrList, TIDString, TPropertyTemplateBase<TProperty_DataDropIDStrList, TIDString, TProperty, TIDString> >::SerializeList(TArchive&, void*, void*);
+
 // FUNCTION: SHH 0x100d0770 ?SerializeItem@?$TPropertySerializeTemplate@UTProperty_DataDropIDStrList@@UTIDString@@U?$TPropertyTemplateBase@UTProperty_DataDropIDStrList@@UTIDString@@UTProperty@@U2@@@@@MAEXAAUTArchive@@PAX1F@Z
-template void TPropertySerializeTemplate<TProperty_DataDropIDStrList, TIDString, TPropertyTemplateBase<TProperty_DataDropIDStrList, TIDString, TProperty, TIDString> >::SerializeItem(TArchive&, void*, void*, short);
+
 // FUNCTION: SHH 0x100d07b0 ?ConstrainItem@?$TPropertySerializeTemplate@UTProperty_DataDropIDStrList@@UTIDString@@U?$TPropertyTemplateBase@UTProperty_DataDropIDStrList@@UTIDString@@UTProperty@@U2@@@@@MAEXPAXF@Z
-template void TPropertySerializeTemplate<TProperty_DataDropIDStrList, TIDString, TPropertyTemplateBase<TProperty_DataDropIDStrList, TIDString, TProperty, TIDString> >::ConstrainItem(void*, short);
+
 // FUNCTION: SHH 0x100d0850 ?SerializeItem@?$TPropertySerializeTemplate@UTProperty_DynamicDropList@@UTString@@U?$TPropertyTemplateBase@UTProperty_DynamicDropList@@UTString@@UTProperty@@U2@@@@@MAEXAAUTArchive@@AAUTString@@@Z
-template void TPropertySerializeTemplate<TProperty_DynamicDropList, TString, TPropertyTemplateBase<TProperty_DynamicDropList, TString, TProperty, TString> >::SerializeItem(TArchive&, TString&);
+
 // FUNCTION: SHH 0x100d0870 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_DynamicDropList@@UTString@@U?$TPropertyTemplateBase@UTProperty_DynamicDropList@@UTString@@UTProperty@@U2@@@@@MAEXAAUTArchive@@PAX1@Z
-template void TPropertySerializeTemplate<TProperty_DynamicDropList, TString, TPropertyTemplateBase<TProperty_DynamicDropList, TString, TProperty, TString> >::SerializeList(TArchive&, void*, void*);
+
 // FUNCTION: SHH 0x100d08b0 ?SerializeItem@?$TPropertySerializeTemplate@UTProperty_DynamicDropList@@UTString@@U?$TPropertyTemplateBase@UTProperty_DynamicDropList@@UTString@@UTProperty@@U2@@@@@MAEXAAUTArchive@@PAX1F@Z
-template void TPropertySerializeTemplate<TProperty_DynamicDropList, TString, TPropertyTemplateBase<TProperty_DynamicDropList, TString, TProperty, TString> >::SerializeItem(TArchive&, void*, void*, short);
+
 // FUNCTION: SHH 0x100d08f0 ?ConstrainItem@?$TPropertySerializeTemplate@UTProperty_DynamicDropList@@UTString@@U?$TPropertyTemplateBase@UTProperty_DynamicDropList@@UTString@@UTProperty@@U2@@@@@MAEXPAXF@Z
-template void TPropertySerializeTemplate<TProperty_DynamicDropList, TString, TPropertyTemplateBase<TProperty_DynamicDropList, TString, TProperty, TString> >::ConstrainItem(void*, short);
+
 // FUNCTION: SHH 0x100d0990 ?SerializeItem@?$TPropertySerializeTemplate@UTProperty_DataDropList@@UTString@@U?$TPropertyTemplateBase@UTProperty_DataDropList@@UTString@@UTProperty@@U2@@@@@MAEXAAUTArchive@@AAUTString@@@Z
-template void TPropertySerializeTemplate<TProperty_DataDropList, TString, TPropertyTemplateBase<TProperty_DataDropList, TString, TProperty, TString> >::SerializeItem(TArchive&, TString&);
+
 // FUNCTION: SHH 0x100d09b0 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_DataDropList@@UTString@@U?$TPropertyTemplateBase@UTProperty_DataDropList@@UTString@@UTProperty@@U2@@@@@MAEXAAUTArchive@@PAX1@Z
-template void TPropertySerializeTemplate<TProperty_DataDropList, TString, TPropertyTemplateBase<TProperty_DataDropList, TString, TProperty, TString> >::SerializeList(TArchive&, void*, void*);
+
 // FUNCTION: SHH 0x100d09f0 ?SerializeItem@?$TPropertySerializeTemplate@UTProperty_DataDropList@@UTString@@U?$TPropertyTemplateBase@UTProperty_DataDropList@@UTString@@UTProperty@@U2@@@@@MAEXAAUTArchive@@PAX1F@Z
-template void TPropertySerializeTemplate<TProperty_DataDropList, TString, TPropertyTemplateBase<TProperty_DataDropList, TString, TProperty, TString> >::SerializeItem(TArchive&, void*, void*, short);
+
 // FUNCTION: SHH 0x100d0a30 ?ConstrainItem@?$TPropertySerializeTemplate@UTProperty_DataDropList@@UTString@@U?$TPropertyTemplateBase@UTProperty_DataDropList@@UTString@@UTProperty@@U2@@@@@MAEXPAXF@Z
-template void TPropertySerializeTemplate<TProperty_DataDropList, TString, TPropertyTemplateBase<TProperty_DataDropList, TString, TProperty, TString> >::ConstrainItem(void*, short);
+
 // FUNCTION: SHH 0x100d0ad0 ?SerializeItem@?$TPropertySerializeTemplate@UTProperty_Flags@@IU?$TPropertyTemplateBase@UTProperty_Flags@@IUTProperty@@I@@@@MAEXAAUTArchive@@AAI@Z
-template void TPropertySerializeTemplate<TProperty_Flags, unsigned int, TPropertyTemplateBase<TProperty_Flags, unsigned int, TProperty, unsigned int> >::SerializeItem(TArchive&, unsigned int&);
+
 // FUNCTION: SHH 0x100d0af0 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_Flags@@IU?$TPropertyTemplateBase@UTProperty_Flags@@IUTProperty@@I@@@@MAEXAAUTArchive@@PAX1@Z
-template void TPropertySerializeTemplate<TProperty_Flags, unsigned int, TPropertyTemplateBase<TProperty_Flags, unsigned int, TProperty, unsigned int> >::SerializeList(TArchive&, void*, void*);
+
 // FUNCTION: SHH 0x100d0b30 ?SerializeItem@?$TPropertySerializeTemplate@UTProperty_Flags@@IU?$TPropertyTemplateBase@UTProperty_Flags@@IUTProperty@@I@@@@MAEXAAUTArchive@@PAX1F@Z
-template void TPropertySerializeTemplate<TProperty_Flags, unsigned int, TPropertyTemplateBase<TProperty_Flags, unsigned int, TProperty, unsigned int> >::SerializeItem(TArchive&, void*, void*, short);
+
 // FUNCTION: SHH 0x100d0b70 ?ConstrainItem@?$TPropertySerializeTemplate@UTProperty_Flags@@IU?$TPropertyTemplateBase@UTProperty_Flags@@IUTProperty@@I@@@@MAEXPAXF@Z
-template void TPropertySerializeTemplate<TProperty_Flags, unsigned int, TPropertyTemplateBase<TProperty_Flags, unsigned int, TProperty, unsigned int> >::ConstrainItem(void*, short);
+
 // FUNCTION: SHH 0x100d0c60 ?SerializeItem@?$TPropertySerializeTemplate@UTProperty_Vector@@UTVector@@U?$TPropertyTemplateBase@UTProperty_Vector@@UTVector@@UTProperty@@U2@@@@@MAEXAAUTArchive@@AAUTVector@@@Z
-template void TPropertySerializeTemplate<TProperty_Vector, TVector, TPropertyTemplateBase<TProperty_Vector, TVector, TProperty, TVector> >::SerializeItem(TArchive&, TVector&);
+
 // FUNCTION: SHH 0x100d0ca0 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_Vector@@UTVector@@U?$TPropertyTemplateBase@UTProperty_Vector@@UTVector@@UTProperty@@U2@@@@@MAEXAAUTArchive@@PAX1@Z
-template void TPropertySerializeTemplate<TProperty_Vector, TVector, TPropertyTemplateBase<TProperty_Vector, TVector, TProperty, TVector> >::SerializeList(TArchive&, void*, void*);
+
 // FUNCTION: SHH 0x100d0ce0 ?SerializeItem@?$TPropertySerializeTemplate@UTProperty_Vector@@UTVector@@U?$TPropertyTemplateBase@UTProperty_Vector@@UTVector@@UTProperty@@U2@@@@@MAEXAAUTArchive@@PAX1F@Z
-template void TPropertySerializeTemplate<TProperty_Vector, TVector, TPropertyTemplateBase<TProperty_Vector, TVector, TProperty, TVector> >::SerializeItem(TArchive&, void*, void*, short);
+
 // FUNCTION: SHH 0x100d0d20 ?ConstrainItem@?$TPropertySerializeTemplate@UTProperty_Vector@@UTVector@@U?$TPropertyTemplateBase@UTProperty_Vector@@UTVector@@UTProperty@@U2@@@@@MAEXPAXF@Z
-template void TPropertySerializeTemplate<TProperty_Vector, TVector, TPropertyTemplateBase<TProperty_Vector, TVector, TProperty, TVector> >::ConstrainItem(void*, short);
+
 // FUNCTION: SHH 0x100d0ef0 ?SerializeItem@?$TPropertySerializeTemplate@UTProperty_Transform@@UTMatrix4@@U?$TPropertyTemplateBase@UTProperty_Transform@@UTMatrix4@@UTProperty@@U2@@@@@MAEXAAUTArchive@@AAUTMatrix4@@@Z
-template void TPropertySerializeTemplate<TProperty_Transform, TMatrix4, TPropertyTemplateBase<TProperty_Transform, TMatrix4, TProperty, TMatrix4> >::SerializeItem(TArchive&, TMatrix4&);
+
 // FUNCTION: SHH 0x100d0f10 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_Transform@@UTMatrix4@@U?$TPropertyTemplateBase@UTProperty_Transform@@UTMatrix4@@UTProperty@@U2@@@@@MAEXAAUTArchive@@PAX1@Z
-template void TPropertySerializeTemplate<TProperty_Transform, TMatrix4, TPropertyTemplateBase<TProperty_Transform, TMatrix4, TProperty, TMatrix4> >::SerializeList(TArchive&, void*, void*);
+
 // FUNCTION: SHH 0x100d0f50 ?SerializeItem@?$TPropertySerializeTemplate@UTProperty_Transform@@UTMatrix4@@U?$TPropertyTemplateBase@UTProperty_Transform@@UTMatrix4@@UTProperty@@U2@@@@@MAEXAAUTArchive@@PAX1F@Z
-template void TPropertySerializeTemplate<TProperty_Transform, TMatrix4, TPropertyTemplateBase<TProperty_Transform, TMatrix4, TProperty, TMatrix4> >::SerializeItem(TArchive&, void*, void*, short);
+
 // FUNCTION: SHH 0x100d0f90 ?ConstrainItem@?$TPropertySerializeTemplate@UTProperty_Transform@@UTMatrix4@@U?$TPropertyTemplateBase@UTProperty_Transform@@UTMatrix4@@UTProperty@@U2@@@@@MAEXPAXF@Z
-template void TPropertySerializeTemplate<TProperty_Transform, TMatrix4, TPropertyTemplateBase<TProperty_Transform, TMatrix4, TProperty, TMatrix4> >::ConstrainItem(void*, short);
+
 // FUNCTION: SHH 0x100d1050 ?SerializeItem@?$TPropertySerializeTemplate@UTProperty_ResourceString@@UTString@@U?$TPropertyTemplateBase@UTProperty_ResourceString@@UTString@@UTProperty_Resource@@U2@@@@@MAEXAAUTArchive@@AAUTString@@@Z
-template void TPropertySerializeTemplate<TProperty_ResourceString, TString, TPropertyTemplateBase<TProperty_ResourceString, TString, TProperty_Resource, TString> >::SerializeItem(TArchive&, TString&);
+
 // FUNCTION: SHH 0x100d1070 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_ResourceString@@UTString@@U?$TPropertyTemplateBase@UTProperty_ResourceString@@UTString@@UTProperty_Resource@@U2@@@@@MAEXAAUTArchive@@PAX1@Z
-template void TPropertySerializeTemplate<TProperty_ResourceString, TString, TPropertyTemplateBase<TProperty_ResourceString, TString, TProperty_Resource, TString> >::SerializeList(TArchive&, void*, void*);
+
 // FUNCTION: SHH 0x100d10b0 ?SerializeItem@?$TPropertySerializeTemplate@UTProperty_ResourceString@@UTString@@U?$TPropertyTemplateBase@UTProperty_ResourceString@@UTString@@UTProperty_Resource@@U2@@@@@MAEXAAUTArchive@@PAX1F@Z
-template void TPropertySerializeTemplate<TProperty_ResourceString, TString, TPropertyTemplateBase<TProperty_ResourceString, TString, TProperty_Resource, TString> >::SerializeItem(TArchive&, void*, void*, short);
+
 // FUNCTION: SHH 0x100d10f0 ?ConstrainItem@?$TPropertySerializeTemplate@UTProperty_ResourceString@@UTString@@U?$TPropertyTemplateBase@UTProperty_ResourceString@@UTString@@UTProperty_Resource@@U2@@@@@MAEXPAXF@Z
-template void TPropertySerializeTemplate<TProperty_ResourceString, TString, TPropertyTemplateBase<TProperty_ResourceString, TString, TProperty_Resource, TString> >::ConstrainItem(void*, short);
+
 // FUNCTION: SHH 0x100d6600 ?GetValue@?$TPropertyValueTemplate@UTProperty_Bool@@_NU?$TPropertyTemplateSerialize@UTProperty_Bool@@_NUTProperty@@_N@@@@UBE_NQAXF@Z
-template bool TPropertyValueTemplate<TProperty_Bool, bool, TPropertyTemplateSerialize<TProperty_Bool, bool, TProperty, bool> >::GetValue(void*, short) const;
+
 // FUNCTION: SHH 0x100d6670 ?SetValue@?$TPropertyValueTemplate@UTProperty_Bool@@_NU?$TPropertyTemplateSerialize@UTProperty_Bool@@_NUTProperty@@_N@@@@UAEXPAXAB_NF@Z
-template void TPropertyValueTemplate<TProperty_Bool, bool, TPropertyTemplateSerialize<TProperty_Bool, bool, TProperty, bool> >::SetValue(void*, const bool&, short);
+
 // FUNCTION: SHH 0x100d6700 ?GetValue@?$TPropertyValueTemplate@UTProperty_Integer@@HU?$TPropertyTemplateSerialize@UTProperty_Integer@@HUTProperty@@H@@@@UBEHQAXF@Z
-template int TPropertyValueTemplate<TProperty_Integer, int, TPropertyTemplateSerialize<TProperty_Integer, int, TProperty, int> >::GetValue(void*, short) const;
+
 // FUNCTION: SHH 0x100d6770 ?SetValue@?$TPropertyValueTemplate@UTProperty_Integer@@HU?$TPropertyTemplateSerialize@UTProperty_Integer@@HUTProperty@@H@@@@UAEXPAXABHF@Z
-template void TPropertyValueTemplate<TProperty_Integer, int, TPropertyTemplateSerialize<TProperty_Integer, int, TProperty, int> >::SetValue(void*, const int&, short);
+
 // FUNCTION: SHH 0x100d6800 ?GetValue@?$TPropertyValueTemplate@UTProperty_ShortInteger@@FU?$TPropertyTemplateSerialize@UTProperty_ShortInteger@@FUTProperty@@F@@@@UBEFQAXF@Z
-template short TPropertyValueTemplate<TProperty_ShortInteger, short, TPropertyTemplateSerialize<TProperty_ShortInteger, short, TProperty, short> >::GetValue(void*, short) const;
+
 // FUNCTION: SHH 0x100d6870 ?SetValue@?$TPropertyValueTemplate@UTProperty_ShortInteger@@FU?$TPropertyTemplateSerialize@UTProperty_ShortInteger@@FUTProperty@@F@@@@UAEXPAXABFF@Z
-template void TPropertyValueTemplate<TProperty_ShortInteger, short, TPropertyTemplateSerialize<TProperty_ShortInteger, short, TProperty, short> >::SetValue(void*, const short&, short);
+
 // FUNCTION: SHH 0x100d6900 ?GetValue@?$TPropertyValueTemplate@UTProperty_Float@@MU?$TPropertyTemplateSerialize@UTProperty_Float@@MUTProperty@@M@@@@UBEMQAXF@Z
-template float TPropertyValueTemplate<TProperty_Float, float, TPropertyTemplateSerialize<TProperty_Float, float, TProperty, float> >::GetValue(void*, short) const;
+
 // FUNCTION: SHH 0x100d6990 ?SetValue@?$TPropertyValueTemplate@UTProperty_Float@@MU?$TPropertyTemplateSerialize@UTProperty_Float@@MUTProperty@@M@@@@UAEXPAXABMF@Z
-template void TPropertyValueTemplate<TProperty_Float, float, TPropertyTemplateSerialize<TProperty_Float, float, TProperty, float> >::SetValue(void*, const float&, short);
+
 // FUNCTION: SHH 0x100d6a20 ?GetValue@?$TPropertyValueTemplate@UTProperty_Color@@UTRGB@@U?$TPropertyTemplateSerialize@UTProperty_Color@@UTRGB@@UTProperty@@U2@@@@@UBE?AUTRGB@@QAXF@Z
-template TRGB TPropertyValueTemplate<TProperty_Color, TRGB, TPropertyTemplateSerialize<TProperty_Color, TRGB, TProperty, TRGB> >::GetValue(void*, short) const;
+
 // FUNCTION: SHH 0x100d6ab0 ?SetValue@?$TPropertyValueTemplate@UTProperty_Color@@UTRGB@@U?$TPropertyTemplateSerialize@UTProperty_Color@@UTRGB@@UTProperty@@U2@@@@@UAEXPAXABUTRGB@@F@Z
-template void TPropertyValueTemplate<TProperty_Color, TRGB, TPropertyTemplateSerialize<TProperty_Color, TRGB, TProperty, TRGB> >::SetValue(void*, const TRGB&, short);
+
 // FUNCTION: SHH 0x100d6b50 ?SetValue@?$TPropertyValueTemplate@UTProperty_ColorModel@@UTColorModel@@U?$TPropertyTemplateSerialize@UTProperty_ColorModel@@UTColorModel@@UTProperty@@U2@@@@@UAEXPAXABUTColorModel@@F@Z
-template void TPropertyValueTemplate<TProperty_ColorModel, TColorModel, TPropertyTemplateSerialize<TProperty_ColorModel, TColorModel, TProperty, TColorModel> >::SetValue(void*, const TColorModel&, short);
+
 // FUNCTION: SHH 0x100d6ba0 ?GetValue@?$TPropertyValueTemplate@UTProperty_ColorModel@@UTColorModel@@U?$TPropertyTemplateSerialize@UTProperty_ColorModel@@UTColorModel@@UTProperty@@U2@@@@@UBE?AUTColorModel@@QAXF@Z
-template TColorModel TPropertyValueTemplate<TProperty_ColorModel, TColorModel, TPropertyTemplateSerialize<TProperty_ColorModel, TColorModel, TProperty, TColorModel> >::GetValue(void*, short) const;
+
 // FUNCTION: SHH 0x100d6d40 ?GetValue@?$TPropertyValueTemplate@UTProperty_DropList@@HU?$TPropertyTemplateSerialize@UTProperty_DropList@@HUTProperty@@H@@@@UBEHQAXF@Z
-template int TPropertyValueTemplate<TProperty_DropList, int, TPropertyTemplateSerialize<TProperty_DropList, int, TProperty, int> >::GetValue(void*, short) const;
+
 // FUNCTION: SHH 0x100d6db0 ?SetValue@?$TPropertyValueTemplate@UTProperty_DropList@@HU?$TPropertyTemplateSerialize@UTProperty_DropList@@HUTProperty@@H@@@@UAEXPAXABHF@Z
-template void TPropertyValueTemplate<TProperty_DropList, int, TPropertyTemplateSerialize<TProperty_DropList, int, TProperty, int> >::SetValue(void*, const int&, short);
+
 // FUNCTION: SHH 0x100d6e40 ?GetValue@?$TPropertyValueTemplate@UTProperty_StringDropList@@UTString@@U?$TPropertyTemplateSerialize@UTProperty_StringDropList@@UTString@@UTProperty@@U2@@@@@UBE?AUTString@@QAXF@Z
-template TString TPropertyValueTemplate<TProperty_StringDropList, TString, TPropertyTemplateSerialize<TProperty_StringDropList, TString, TProperty, TString> >::GetValue(void*, short) const;
+
 // FUNCTION: SHH 0x100d6f30 ?SetValue@?$TPropertyValueTemplate@UTProperty_StringDropList@@UTString@@U?$TPropertyTemplateSerialize@UTProperty_StringDropList@@UTString@@UTProperty@@U2@@@@@UAEXPAXABUTString@@F@Z
-template void TPropertyValueTemplate<TProperty_StringDropList, TString, TPropertyTemplateSerialize<TProperty_StringDropList, TString, TProperty, TString> >::SetValue(void*, const TString&, short);
+
 // FUNCTION: SHH 0x100d6fc0 ?GetValue@?$TPropertyValueTemplate@UTProperty_DropIDList@@HU?$TPropertyTemplateSerialize@UTProperty_DropIDList@@HUTProperty@@H@@@@UBEHQAXF@Z
-template int TPropertyValueTemplate<TProperty_DropIDList, int, TPropertyTemplateSerialize<TProperty_DropIDList, int, TProperty, int> >::GetValue(void*, short) const;
+
 // FUNCTION: SHH 0x100d7030 ?SetValue@?$TPropertyValueTemplate@UTProperty_DropIDList@@HU?$TPropertyTemplateSerialize@UTProperty_DropIDList@@HUTProperty@@H@@@@UAEXPAXABHF@Z
-template void TPropertyValueTemplate<TProperty_DropIDList, int, TPropertyTemplateSerialize<TProperty_DropIDList, int, TProperty, int> >::SetValue(void*, const int&, short);
+
 // FUNCTION: SHH 0x100d70c0 ?GetValue@?$TPropertyValueTemplate@UTProperty_StringDropIDList@@UTIDString@@U?$TPropertyTemplateSerialize@UTProperty_StringDropIDList@@UTIDString@@UTProperty@@U2@@@@@UBE?AUTIDString@@QAXF@Z
-template TIDString TPropertyValueTemplate<TProperty_StringDropIDList, TIDString, TPropertyTemplateSerialize<TProperty_StringDropIDList, TIDString, TProperty, TIDString> >::GetValue(void*, short) const;
+
 // FUNCTION: SHH 0x100d71b0 ?SetValue@?$TPropertyValueTemplate@UTProperty_StringDropIDList@@UTIDString@@U?$TPropertyTemplateSerialize@UTProperty_StringDropIDList@@UTIDString@@UTProperty@@U2@@@@@UAEXPAXABUTIDString@@F@Z
-template void TPropertyValueTemplate<TProperty_StringDropIDList, TIDString, TPropertyTemplateSerialize<TProperty_StringDropIDList, TIDString, TProperty, TIDString> >::SetValue(void*, const TIDString&, short);
+
 // FUNCTION: SHH 0x100d7240 ?GetValue@?$TPropertyValueTemplate@UTProperty_DynamicDropIDStrList@@UTIDString@@U?$TPropertyTemplateSerialize@UTProperty_DynamicDropIDStrList@@UTIDString@@UTProperty@@U2@@@@@UBE?AUTIDString@@QAXF@Z
-template TIDString TPropertyValueTemplate<TProperty_DynamicDropIDStrList, TIDString, TPropertyTemplateSerialize<TProperty_DynamicDropIDStrList, TIDString, TProperty, TIDString> >::GetValue(void*, short) const;
+
 // FUNCTION: SHH 0x100d7330 ?SetValue@?$TPropertyValueTemplate@UTProperty_DynamicDropIDStrList@@UTIDString@@U?$TPropertyTemplateSerialize@UTProperty_DynamicDropIDStrList@@UTIDString@@UTProperty@@U2@@@@@UAEXPAXABUTIDString@@F@Z
-template void TPropertyValueTemplate<TProperty_DynamicDropIDStrList, TIDString, TPropertyTemplateSerialize<TProperty_DynamicDropIDStrList, TIDString, TProperty, TIDString> >::SetValue(void*, const TIDString&, short);
+
 // FUNCTION: SHH 0x100d73c0 ?GetValue@?$TPropertyValueTemplate@UTProperty_DataDropIDStrList@@UTIDString@@U?$TPropertyTemplateSerialize@UTProperty_DataDropIDStrList@@UTIDString@@UTProperty@@U2@@@@@UBE?AUTIDString@@QAXF@Z
-template TIDString TPropertyValueTemplate<TProperty_DataDropIDStrList, TIDString, TPropertyTemplateSerialize<TProperty_DataDropIDStrList, TIDString, TProperty, TIDString> >::GetValue(void*, short) const;
+
 // FUNCTION: SHH 0x100d74b0 ?SetValue@?$TPropertyValueTemplate@UTProperty_DataDropIDStrList@@UTIDString@@U?$TPropertyTemplateSerialize@UTProperty_DataDropIDStrList@@UTIDString@@UTProperty@@U2@@@@@UAEXPAXABUTIDString@@F@Z
-template void TPropertyValueTemplate<TProperty_DataDropIDStrList, TIDString, TPropertyTemplateSerialize<TProperty_DataDropIDStrList, TIDString, TProperty, TIDString> >::SetValue(void*, const TIDString&, short);
+
 // FUNCTION: SHH 0x100d7540 ?GetValue@?$TPropertyValueTemplate@UTProperty_DynamicDropList@@UTString@@U?$TPropertyTemplateSerialize@UTProperty_DynamicDropList@@UTString@@UTProperty@@U2@@@@@UBE?AUTString@@QAXF@Z
-template TString TPropertyValueTemplate<TProperty_DynamicDropList, TString, TPropertyTemplateSerialize<TProperty_DynamicDropList, TString, TProperty, TString> >::GetValue(void*, short) const;
+
 // FUNCTION: SHH 0x100d7630 ?SetValue@?$TPropertyValueTemplate@UTProperty_DynamicDropList@@UTString@@U?$TPropertyTemplateSerialize@UTProperty_DynamicDropList@@UTString@@UTProperty@@U2@@@@@UAEXPAXABUTString@@F@Z
-template void TPropertyValueTemplate<TProperty_DynamicDropList, TString, TPropertyTemplateSerialize<TProperty_DynamicDropList, TString, TProperty, TString> >::SetValue(void*, const TString&, short);
+
 // FUNCTION: SHH 0x100d76c0 ?GetValue@?$TPropertyValueTemplate@UTProperty_DataDropList@@UTString@@U?$TPropertyTemplateSerialize@UTProperty_DataDropList@@UTString@@UTProperty@@U2@@@@@UBE?AUTString@@QAXF@Z
-template TString TPropertyValueTemplate<TProperty_DataDropList, TString, TPropertyTemplateSerialize<TProperty_DataDropList, TString, TProperty, TString> >::GetValue(void*, short) const;
+
 // FUNCTION: SHH 0x100d77b0 ?SetValue@?$TPropertyValueTemplate@UTProperty_DataDropList@@UTString@@U?$TPropertyTemplateSerialize@UTProperty_DataDropList@@UTString@@UTProperty@@U2@@@@@UAEXPAXABUTString@@F@Z
-template void TPropertyValueTemplate<TProperty_DataDropList, TString, TPropertyTemplateSerialize<TProperty_DataDropList, TString, TProperty, TString> >::SetValue(void*, const TString&, short);
+
 // FUNCTION: SHH 0x100d7840 ?GetValue@?$TPropertyValueTemplate@UTProperty_Flags@@IU?$TPropertyTemplateSerialize@UTProperty_Flags@@IUTProperty@@I@@@@UBEIQAXF@Z
-template unsigned int TPropertyValueTemplate<TProperty_Flags, unsigned int, TPropertyTemplateSerialize<TProperty_Flags, unsigned int, TProperty, unsigned int> >::GetValue(void*, short) const;
+
 // FUNCTION: SHH 0x100d78b0 ?SetValue@?$TPropertyValueTemplate@UTProperty_Flags@@IU?$TPropertyTemplateSerialize@UTProperty_Flags@@IUTProperty@@I@@@@UAEXPAXABIF@Z
-template void TPropertyValueTemplate<TProperty_Flags, unsigned int, TPropertyTemplateSerialize<TProperty_Flags, unsigned int, TProperty, unsigned int> >::SetValue(void*, const unsigned int&, short);
+
 // FUNCTION: SHH 0x100d7d10 ?SetValue@?$TPropertyValueTemplate@UTProperty_Vector@@UTVector@@U?$TPropertyTemplateSerialize@UTProperty_Vector@@UTVector@@UTProperty@@U2@@@@@UAEXPAXABUTVector@@F@Z
-template void TPropertyValueTemplate<TProperty_Vector, TVector, TPropertyTemplateSerialize<TProperty_Vector, TVector, TProperty, TVector> >::SetValue(void*, const TVector&, short);
+
 // FUNCTION: SHH 0x100d7d50 ?GetValue@?$TPropertyValueTemplate@UTProperty_Vector@@UTVector@@U?$TPropertyTemplateSerialize@UTProperty_Vector@@UTVector@@UTProperty@@U2@@@@@UBE?AUTVector@@QAXF@Z
-template TVector TPropertyValueTemplate<TProperty_Vector, TVector, TPropertyTemplateSerialize<TProperty_Vector, TVector, TProperty, TVector> >::GetValue(void*, short) const;
+
 // FUNCTION: SHH 0x100d7e40 ?SetValue@?$TPropertyValueTemplate@UTProperty_Transform@@UTMatrix4@@U?$TPropertyTemplateSerialize@UTProperty_Transform@@UTMatrix4@@UTProperty@@U2@@@@@UAEXPAXABUTMatrix4@@F@Z
-template void TPropertyValueTemplate<TProperty_Transform, TMatrix4, TPropertyTemplateSerialize<TProperty_Transform, TMatrix4, TProperty, TMatrix4> >::SetValue(void*, const TMatrix4&, short);
+
 // FUNCTION: SHH 0x100d7e80 ?GetValue@?$TPropertyValueTemplate@UTProperty_Transform@@UTMatrix4@@U?$TPropertyTemplateSerialize@UTProperty_Transform@@UTMatrix4@@UTProperty@@U2@@@@@UBE?AUTMatrix4@@QAXF@Z
-template TMatrix4 TPropertyValueTemplate<TProperty_Transform, TMatrix4, TPropertyTemplateSerialize<TProperty_Transform, TMatrix4, TProperty, TMatrix4> >::GetValue(void*, short) const;
+
 // FUNCTION: SHH 0x100d7fd0 ?GetValue@?$TPropertyValueTemplate@UTProperty_ResourceString@@UTString@@U?$TPropertyTemplateSerialize@UTProperty_ResourceString@@UTString@@UTProperty_Resource@@U2@@@@@UBE?AUTString@@QAXF@Z
-template TString TPropertyValueTemplate<TProperty_ResourceString, TString, TPropertyTemplateSerialize<TProperty_ResourceString, TString, TProperty_Resource, TString> >::GetValue(void*, short) const;
+
 // FUNCTION: SHH 0x100d80c0 ?SetValue@?$TPropertyValueTemplate@UTProperty_ResourceString@@UTString@@U?$TPropertyTemplateSerialize@UTProperty_ResourceString@@UTString@@UTProperty_Resource@@U2@@@@@UAEXPAXABUTString@@F@Z
-template void TPropertyValueTemplate<TProperty_ResourceString, TString, TPropertyTemplateSerialize<TProperty_ResourceString, TString, TProperty_Resource, TString> >::SetValue(void*, const TString&, short);
+
 // FUNCTION: SHH 0x100dcd40 ?GetValue@?$TPropertyValueTemplate@UTProperty_String@@UTString@@U?$TPropertyTemplateSerialize@UTProperty_String@@UTString@@UTProperty@@U2@@@@@UBE?AUTString@@QAXF@Z
-template TString TPropertyValueTemplate<TProperty_String, TString, TPropertyTemplateSerialize<TProperty_String, TString, TProperty, TString> >::GetValue(void*, short) const;
+
 // FUNCTION: SHH 0x100dce30 ?SetValue@?$TPropertyValueTemplate@UTProperty_String@@UTString@@U?$TPropertyTemplateSerialize@UTProperty_String@@UTString@@UTProperty@@U2@@@@@UAEXPAXABUTString@@F@Z
-template void TPropertyValueTemplate<TProperty_String, TString, TPropertyTemplateSerialize<TProperty_String, TString, TProperty, TString> >::SetValue(void*, const TString&, short);
+
 // FUNCTION: SHH 0x100dce60 ?SerializeItem@?$TPropertySerializeTemplate@UTProperty_String@@UTString@@U?$TPropertyTemplateBase@UTProperty_String@@UTString@@UTProperty@@U2@@@@@MAEXAAUTArchive@@AAUTString@@@Z
-template void TPropertySerializeTemplate<TProperty_String, TString, TPropertyTemplateBase<TProperty_String, TString, TProperty, TString> >::SerializeItem(TArchive&, TString&);
+
 // FUNCTION: SHH 0x100dce80 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_String@@UTString@@U?$TPropertyTemplateBase@UTProperty_String@@UTString@@UTProperty@@U2@@@@@MAEXAAUTArchive@@PAX1@Z
-template void TPropertySerializeTemplate<TProperty_String, TString, TPropertyTemplateBase<TProperty_String, TString, TProperty, TString> >::SerializeList(TArchive&, void*, void*);
+
 // FUNCTION: SHH 0x100dcec0 ?SerializeItem@?$TPropertySerializeTemplate@UTProperty_String@@UTString@@U?$TPropertyTemplateBase@UTProperty_String@@UTString@@UTProperty@@U2@@@@@MAEXAAUTArchive@@PAX1F@Z
-template void TPropertySerializeTemplate<TProperty_String, TString, TPropertyTemplateBase<TProperty_String, TString, TProperty, TString> >::SerializeItem(TArchive&, void*, void*, short);
+
 // FUNCTION: SHH 0x100dcf00 ?ConstrainItem@?$TPropertySerializeTemplate@UTProperty_String@@UTString@@U?$TPropertyTemplateBase@UTProperty_String@@UTString@@UTProperty@@U2@@@@@MAEXPAXF@Z
-template void TPropertySerializeTemplate<TProperty_String, TString, TPropertyTemplateBase<TProperty_String, TString, TProperty, TString> >::ConstrainItem(void*, short);
+
 // FUNCTION: SHH 0x100dd4e0 ?GetValue@?$TPropertyValueTemplate@UTProperty_LongString@@UTString@@U?$TPropertyTemplateSerialize@UTProperty_LongString@@UTString@@UTProperty@@U2@@@@@UBE?AUTString@@QAXF@Z
-template TString TPropertyValueTemplate<TProperty_LongString, TString, TPropertyTemplateSerialize<TProperty_LongString, TString, TProperty, TString> >::GetValue(void*, short) const;
+
 // FUNCTION: SHH 0x100dd5d0 ?SetValue@?$TPropertyValueTemplate@UTProperty_LongString@@UTString@@U?$TPropertyTemplateSerialize@UTProperty_LongString@@UTString@@UTProperty@@U2@@@@@UAEXPAXABUTString@@F@Z
-template void TPropertyValueTemplate<TProperty_LongString, TString, TPropertyTemplateSerialize<TProperty_LongString, TString, TProperty, TString> >::SetValue(void*, const TString&, short);
+
 // FUNCTION: SHH 0x100dd600 ?SerializeItem@?$TPropertySerializeTemplate@UTProperty_LongString@@UTString@@U?$TPropertyTemplateBase@UTProperty_LongString@@UTString@@UTProperty@@U2@@@@@MAEXAAUTArchive@@AAUTString@@@Z
-template void TPropertySerializeTemplate<TProperty_LongString, TString, TPropertyTemplateBase<TProperty_LongString, TString, TProperty, TString> >::SerializeItem(TArchive&, TString&);
+
 // FUNCTION: SHH 0x100dd620 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_LongString@@UTString@@U?$TPropertyTemplateBase@UTProperty_LongString@@UTString@@UTProperty@@U2@@@@@MAEXAAUTArchive@@PAX1@Z
-template void TPropertySerializeTemplate<TProperty_LongString, TString, TPropertyTemplateBase<TProperty_LongString, TString, TProperty, TString> >::SerializeList(TArchive&, void*, void*);
+
 // FUNCTION: SHH 0x100dd660 ?SerializeItem@?$TPropertySerializeTemplate@UTProperty_LongString@@UTString@@U?$TPropertyTemplateBase@UTProperty_LongString@@UTString@@UTProperty@@U2@@@@@MAEXAAUTArchive@@PAX1F@Z
-template void TPropertySerializeTemplate<TProperty_LongString, TString, TPropertyTemplateBase<TProperty_LongString, TString, TProperty, TString> >::SerializeItem(TArchive&, void*, void*, short);
+
 // FUNCTION: SHH 0x100dd6a0 ?ConstrainItem@?$TPropertySerializeTemplate@UTProperty_LongString@@UTString@@U?$TPropertyTemplateBase@UTProperty_LongString@@UTString@@UTProperty@@U2@@@@@MAEXPAXF@Z
-template void TPropertySerializeTemplate<TProperty_LongString, TString, TPropertyTemplateBase<TProperty_LongString, TString, TProperty, TString> >::ConstrainItem(void*, short);
+
 // FUNCTION: SHH 0x100ddc80 ?GetValue@?$TPropertyValueTemplate@UTProperty_IDString@@UTIDString@@U?$TPropertyTemplateSerialize@UTProperty_IDString@@UTIDString@@UTProperty@@U2@@@@@UBE?AUTIDString@@QAXF@Z
-template TIDString TPropertyValueTemplate<TProperty_IDString, TIDString, TPropertyTemplateSerialize<TProperty_IDString, TIDString, TProperty, TIDString> >::GetValue(void*, short) const;
+
 // FUNCTION: SHH 0x100ddd70 ?SetValue@?$TPropertyValueTemplate@UTProperty_IDString@@UTIDString@@U?$TPropertyTemplateSerialize@UTProperty_IDString@@UTIDString@@UTProperty@@U2@@@@@UAEXPAXABUTIDString@@F@Z
-template void TPropertyValueTemplate<TProperty_IDString, TIDString, TPropertyTemplateSerialize<TProperty_IDString, TIDString, TProperty, TIDString> >::SetValue(void*, const TIDString&, short);
+
 // FUNCTION: SHH 0x100ddda0 ?SerializeItem@?$TPropertySerializeTemplate@UTProperty_IDString@@UTIDString@@U?$TPropertyTemplateBase@UTProperty_IDString@@UTIDString@@UTProperty@@U2@@@@@MAEXAAUTArchive@@AAUTIDString@@@Z
-template void TPropertySerializeTemplate<TProperty_IDString, TIDString, TPropertyTemplateBase<TProperty_IDString, TIDString, TProperty, TIDString> >::SerializeItem(TArchive&, TIDString&);
+
 // FUNCTION: SHH 0x100dddc0 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_IDString@@UTIDString@@U?$TPropertyTemplateBase@UTProperty_IDString@@UTIDString@@UTProperty@@U2@@@@@MAEXAAUTArchive@@PAX1@Z
-template void TPropertySerializeTemplate<TProperty_IDString, TIDString, TPropertyTemplateBase<TProperty_IDString, TIDString, TProperty, TIDString> >::SerializeList(TArchive&, void*, void*);
+
 // FUNCTION: SHH 0x100dde00 ?SerializeItem@?$TPropertySerializeTemplate@UTProperty_IDString@@UTIDString@@U?$TPropertyTemplateBase@UTProperty_IDString@@UTIDString@@UTProperty@@U2@@@@@MAEXAAUTArchive@@PAX1F@Z
-template void TPropertySerializeTemplate<TProperty_IDString, TIDString, TPropertyTemplateBase<TProperty_IDString, TIDString, TProperty, TIDString> >::SerializeItem(TArchive&, void*, void*, short);
+
 // FUNCTION: SHH 0x100dde40 ?ConstrainItem@?$TPropertySerializeTemplate@UTProperty_IDString@@UTIDString@@U?$TPropertyTemplateBase@UTProperty_IDString@@UTIDString@@UTProperty@@U2@@@@@MAEXPAXF@Z
-template void TPropertySerializeTemplate<TProperty_IDString, TIDString, TPropertyTemplateBase<TProperty_IDString, TIDString, TProperty, TIDString> >::ConstrainItem(void*, short);
+
 // FUNCTION: SHH 0x100de430 ?GetValue@?$TPropertyValueTemplate@UTProperty_LongIDString@@UTIDString@@U?$TPropertyTemplateSerialize@UTProperty_LongIDString@@UTIDString@@UTProperty@@U2@@@@@UBE?AUTIDString@@QAXF@Z
-template TIDString TPropertyValueTemplate<TProperty_LongIDString, TIDString, TPropertyTemplateSerialize<TProperty_LongIDString, TIDString, TProperty, TIDString> >::GetValue(void*, short) const;
+
 // FUNCTION: SHH 0x100de520 ?SetValue@?$TPropertyValueTemplate@UTProperty_LongIDString@@UTIDString@@U?$TPropertyTemplateSerialize@UTProperty_LongIDString@@UTIDString@@UTProperty@@U2@@@@@UAEXPAXABUTIDString@@F@Z
-template void TPropertyValueTemplate<TProperty_LongIDString, TIDString, TPropertyTemplateSerialize<TProperty_LongIDString, TIDString, TProperty, TIDString> >::SetValue(void*, const TIDString&, short);
+
 // FUNCTION: SHH 0x100de550 ?SerializeItem@?$TPropertySerializeTemplate@UTProperty_LongIDString@@UTIDString@@U?$TPropertyTemplateBase@UTProperty_LongIDString@@UTIDString@@UTProperty@@U2@@@@@MAEXAAUTArchive@@AAUTIDString@@@Z
-template void TPropertySerializeTemplate<TProperty_LongIDString, TIDString, TPropertyTemplateBase<TProperty_LongIDString, TIDString, TProperty, TIDString> >::SerializeItem(TArchive&, TIDString&);
+
 // FUNCTION: SHH 0x100de570 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_LongIDString@@UTIDString@@U?$TPropertyTemplateBase@UTProperty_LongIDString@@UTIDString@@UTProperty@@U2@@@@@MAEXAAUTArchive@@PAX1@Z
-template void TPropertySerializeTemplate<TProperty_LongIDString, TIDString, TPropertyTemplateBase<TProperty_LongIDString, TIDString, TProperty, TIDString> >::SerializeList(TArchive&, void*, void*);
+
 // FUNCTION: SHH 0x100de5b0 ?SerializeItem@?$TPropertySerializeTemplate@UTProperty_LongIDString@@UTIDString@@U?$TPropertyTemplateBase@UTProperty_LongIDString@@UTIDString@@UTProperty@@U2@@@@@MAEXAAUTArchive@@PAX1F@Z
-template void TPropertySerializeTemplate<TProperty_LongIDString, TIDString, TPropertyTemplateBase<TProperty_LongIDString, TIDString, TProperty, TIDString> >::SerializeItem(TArchive&, void*, void*, short);
+
 // FUNCTION: SHH 0x100de5f0 ?ConstrainItem@?$TPropertySerializeTemplate@UTProperty_LongIDString@@UTIDString@@U?$TPropertyTemplateBase@UTProperty_LongIDString@@UTIDString@@UTProperty@@U2@@@@@MAEXPAXF@Z
-template void TPropertySerializeTemplate<TProperty_LongIDString, TIDString, TPropertyTemplateBase<TProperty_LongIDString, TIDString, TProperty, TIDString> >::ConstrainItem(void*, short);
+
 // FUNCTION: SHH 0x100e85e0 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_Bool@@_NU?$TPropertyTemplateBase@UTProperty_Bool@@_NUTProperty@@_N@@@@MAEXAAUTArchive@@AAU?$TArray@_N@@@Z
-template void TPropertySerializeTemplate<TProperty_Bool, bool, TPropertyTemplateBase<TProperty_Bool, bool, TProperty, bool> >::SerializeList(TArchive&, TArray<bool>&);
+
 // FUNCTION: SHH 0x100e8600 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_Integer@@HU?$TPropertyTemplateBase@UTProperty_Integer@@HUTProperty@@H@@@@MAEXAAUTArchive@@AAU?$TArray@H@@@Z
-template void TPropertySerializeTemplate<TProperty_Integer, int, TPropertyTemplateBase<TProperty_Integer, int, TProperty, int> >::SerializeList(TArchive&, TArray<int>&);
+
 // FUNCTION: SHH 0x100e8620 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_ShortInteger@@FU?$TPropertyTemplateBase@UTProperty_ShortInteger@@FUTProperty@@F@@@@MAEXAAUTArchive@@AAU?$TArray@F@@@Z
-template void TPropertySerializeTemplate<TProperty_ShortInteger, short, TPropertyTemplateBase<TProperty_ShortInteger, short, TProperty, short> >::SerializeList(TArchive&, TArray<short>&);
+
 // FUNCTION: SHH 0x100e8640 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_Float@@MU?$TPropertyTemplateBase@UTProperty_Float@@MUTProperty@@M@@@@MAEXAAUTArchive@@AAU?$TArray@M@@@Z
-template void TPropertySerializeTemplate<TProperty_Float, float, TPropertyTemplateBase<TProperty_Float, float, TProperty, float> >::SerializeList(TArchive&, TArray<float>&);
+
 // FUNCTION: SHH 0x100e8660 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_Color@@UTRGB@@U?$TPropertyTemplateBase@UTProperty_Color@@UTRGB@@UTProperty@@U2@@@@@MAEXAAUTArchive@@AAU?$TArray@UTRGB@@@@@Z
-template void TPropertySerializeTemplate<TProperty_Color, TRGB, TPropertyTemplateBase<TProperty_Color, TRGB, TProperty, TRGB> >::SerializeList(TArchive&, TArray<TRGB>&);
+
 // FUNCTION: SHH 0x100e8900 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_DropList@@HU?$TPropertyTemplateBase@UTProperty_DropList@@HUTProperty@@H@@@@MAEXAAUTArchive@@AAU?$TArray@H@@@Z
-template void TPropertySerializeTemplate<TProperty_DropList, int, TPropertyTemplateBase<TProperty_DropList, int, TProperty, int> >::SerializeList(TArchive&, TArray<int>&);
+
 // FUNCTION: SHH 0x100e89c0 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_DropIDList@@HU?$TPropertyTemplateBase@UTProperty_DropIDList@@HUTProperty@@H@@@@MAEXAAUTArchive@@AAU?$TArray@H@@@Z
-template void TPropertySerializeTemplate<TProperty_DropIDList, int, TPropertyTemplateBase<TProperty_DropIDList, int, TProperty, int> >::SerializeList(TArchive&, TArray<int>&);
+
 // FUNCTION: SHH 0x100e8d00 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_Flags@@IU?$TPropertyTemplateBase@UTProperty_Flags@@IUTProperty@@I@@@@MAEXAAUTArchive@@AAU?$TArray@I@@@Z
-template void TPropertySerializeTemplate<TProperty_Flags, unsigned int, TPropertyTemplateBase<TProperty_Flags, unsigned int, TProperty, unsigned int> >::SerializeList(TArchive&, TArray<unsigned int>&);
+
 // FUNCTION: SHH 0x100e8d90 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_Vector@@UTVector@@U?$TPropertyTemplateBase@UTProperty_Vector@@UTVector@@UTProperty@@U2@@@@@MAEXAAUTArchive@@AAU?$TArray@UTVector@@@@@Z
-template void TPropertySerializeTemplate<TProperty_Vector, TVector, TPropertyTemplateBase<TProperty_Vector, TVector, TProperty, TVector> >::SerializeList(TArchive&, TArray<TVector>&);
+
 // FUNCTION: SHH 0x100e8db0 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_Transform@@UTMatrix4@@U?$TPropertyTemplateBase@UTProperty_Transform@@UTMatrix4@@UTProperty@@U2@@@@@MAEXAAUTArchive@@AAU?$TArray@UTMatrix4@@@@@Z
-template void TPropertySerializeTemplate<TProperty_Transform, TMatrix4, TPropertyTemplateBase<TProperty_Transform, TMatrix4, TProperty, TMatrix4> >::SerializeList(TArchive&, TArray<TMatrix4>&);
+
 // FUNCTION: SHH 0x100ea920 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_String@@UTString@@U?$TPropertyTemplateBase@UTProperty_String@@UTString@@UTProperty@@U2@@@@@MAEXAAUTArchive@@AAU?$TArray@UTString@@@@@Z
-template void TPropertySerializeTemplate<TProperty_String, TString, TPropertyTemplateBase<TProperty_String, TString, TProperty, TString> >::SerializeList(TArchive&, TArray<TString>&);
+
 // FUNCTION: SHH 0x100ea940 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_LongString@@UTString@@U?$TPropertyTemplateBase@UTProperty_LongString@@UTString@@UTProperty@@U2@@@@@MAEXAAUTArchive@@AAU?$TArray@UTString@@@@@Z
-template void TPropertySerializeTemplate<TProperty_LongString, TString, TPropertyTemplateBase<TProperty_LongString, TString, TProperty, TString> >::SerializeList(TArchive&, TArray<TString>&);
+
 // FUNCTION: SHH 0x100ea960 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_IDString@@UTIDString@@U?$TPropertyTemplateBase@UTProperty_IDString@@UTIDString@@UTProperty@@U2@@@@@MAEXAAUTArchive@@AAU?$TArray@UTIDString@@@@@Z
-template void TPropertySerializeTemplate<TProperty_IDString, TIDString, TPropertyTemplateBase<TProperty_IDString, TIDString, TProperty, TIDString> >::SerializeList(TArchive&, TArray<TIDString>&);
+
 // FUNCTION: SHH 0x100ea980 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_LongIDString@@UTIDString@@U?$TPropertyTemplateBase@UTProperty_LongIDString@@UTIDString@@UTProperty@@U2@@@@@MAEXAAUTArchive@@AAU?$TArray@UTIDString@@@@@Z
-template void TPropertySerializeTemplate<TProperty_LongIDString, TIDString, TPropertyTemplateBase<TProperty_LongIDString, TIDString, TProperty, TIDString> >::SerializeList(TArchive&, TArray<TIDString>&);
+
 // FUNCTION: SHH 0x100ea9a0 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_StringDropList@@UTString@@U?$TPropertyTemplateBase@UTProperty_StringDropList@@UTString@@UTProperty@@U2@@@@@MAEXAAUTArchive@@AAU?$TArray@UTString@@@@@Z
-template void TPropertySerializeTemplate<TProperty_StringDropList, TString, TPropertyTemplateBase<TProperty_StringDropList, TString, TProperty, TString> >::SerializeList(TArchive&, TArray<TString>&);
+
 // FUNCTION: SHH 0x100ea9c0 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_StringDropIDList@@UTIDString@@U?$TPropertyTemplateBase@UTProperty_StringDropIDList@@UTIDString@@UTProperty@@U2@@@@@MAEXAAUTArchive@@AAU?$TArray@UTIDString@@@@@Z
-template void TPropertySerializeTemplate<TProperty_StringDropIDList, TIDString, TPropertyTemplateBase<TProperty_StringDropIDList, TIDString, TProperty, TIDString> >::SerializeList(TArchive&, TArray<TIDString>&);
+
 // FUNCTION: SHH 0x100ea9e0 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_DynamicDropIDStrList@@UTIDString@@U?$TPropertyTemplateBase@UTProperty_DynamicDropIDStrList@@UTIDString@@UTProperty@@U2@@@@@MAEXAAUTArchive@@AAU?$TArray@UTIDString@@@@@Z
-template void TPropertySerializeTemplate<TProperty_DynamicDropIDStrList, TIDString, TPropertyTemplateBase<TProperty_DynamicDropIDStrList, TIDString, TProperty, TIDString> >::SerializeList(TArchive&, TArray<TIDString>&);
+
 // FUNCTION: SHH 0x100eaa00 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_DataDropIDStrList@@UTIDString@@U?$TPropertyTemplateBase@UTProperty_DataDropIDStrList@@UTIDString@@UTProperty@@U2@@@@@MAEXAAUTArchive@@AAU?$TArray@UTIDString@@@@@Z
-template void TPropertySerializeTemplate<TProperty_DataDropIDStrList, TIDString, TPropertyTemplateBase<TProperty_DataDropIDStrList, TIDString, TProperty, TIDString> >::SerializeList(TArchive&, TArray<TIDString>&);
+
 // FUNCTION: SHH 0x100eaa20 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_DynamicDropList@@UTString@@U?$TPropertyTemplateBase@UTProperty_DynamicDropList@@UTString@@UTProperty@@U2@@@@@MAEXAAUTArchive@@AAU?$TArray@UTString@@@@@Z
-template void TPropertySerializeTemplate<TProperty_DynamicDropList, TString, TPropertyTemplateBase<TProperty_DynamicDropList, TString, TProperty, TString> >::SerializeList(TArchive&, TArray<TString>&);
+
 // FUNCTION: SHH 0x100eaa40 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_DataDropList@@UTString@@U?$TPropertyTemplateBase@UTProperty_DataDropList@@UTString@@UTProperty@@U2@@@@@MAEXAAUTArchive@@AAU?$TArray@UTString@@@@@Z
-template void TPropertySerializeTemplate<TProperty_DataDropList, TString, TPropertyTemplateBase<TProperty_DataDropList, TString, TProperty, TString> >::SerializeList(TArchive&, TArray<TString>&);
+
 // FUNCTION: SHH 0x100eaa60 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_ResourceString@@UTString@@U?$TPropertyTemplateBase@UTProperty_ResourceString@@UTString@@UTProperty_Resource@@U2@@@@@MAEXAAUTArchive@@AAU?$TArray@UTString@@@@@Z
-template void TPropertySerializeTemplate<TProperty_ResourceString, TString, TPropertyTemplateBase<TProperty_ResourceString, TString, TProperty_Resource, TString> >::SerializeList(TArchive&, TArray<TString>&);
+
 // FUNCTION: SHH 0x100eac10 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_ColorModel@@UTColorModel@@U?$TPropertyTemplateBase@UTProperty_ColorModel@@UTColorModel@@UTProperty@@U2@@@@@MAEXAAUTArchive@@AAU?$TArray@UTColorModel@@@@@Z
-template void TPropertySerializeTemplate<TProperty_ColorModel, TColorModel, TPropertyTemplateBase<TProperty_ColorModel, TColorModel, TProperty, TColorModel> >::SerializeList(TArchive&, TArray<TColorModel>&);
+
 
 inline TProperty_FilterGroupInterface::TProperty_FilterGroupInterface(const char* _file, int _line)
 	: TProperty_Group(_file, _line)
 {
 }
 
-template float MathRange<float, float, float>(float, float, float);
-template int MathMax<int, int>(int, int);
-template int MathMin<int, int>(int, int);
-template int MathRange<int, int, int>(int, int, int);
-template short MathMax<short, int>(short, int);
-template short MathMin<short, short>(short, short);
-template short MathRange<short, int, short>(short, int, short);
 
-template void opt::detail::DestroyOpt(TRGB*, TRGB*, opt::detail::IsPODTag<true>);
-template void opt::detail::DestroyOpt(TMatrix4*, TMatrix4*, opt::detail::IsPODTag<true>);
-template void opt::detail::UninitializedCopyOpt(TRGB*, TRGB*, TRGB*, opt::detail::IsPODTag<true>);
-template void opt::detail::UninitializedCopyOpt(TMatrix4*, TMatrix4*, TMatrix4*, opt::detail::IsPODTag<true>);
-template void opt::detail::MoveOpt(TRGB*, TRGB*, TRGB*, opt::detail::IsPODTag<true>);
-template void opt::detail::MoveOpt(TMatrix4*, TMatrix4*, TMatrix4*, opt::detail::IsPODTag<true>);
+
+
+
+
+
+
+
+
+
+
+
+
+
 

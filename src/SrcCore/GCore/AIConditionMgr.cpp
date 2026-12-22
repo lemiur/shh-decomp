@@ -336,7 +336,7 @@ TAIConditionBase* TAIConditionMgr::FindCondition(unsigned int conditionID) // FU
 // FUNCTION: SHH 0x10624020 ??1TAITrigger_Script@@UAE@XZ
 // FUNCTION: SHH 0x10624080 ??1?$TMap@IPAUTAIConditionBase@@@@QAE@XZ
 // FUNCTION: SHH 0x10624650 ?Get@?$TMap@IPAUTAIConditionBase@@@@QBE_NABIAAPAUTAIConditionBase@@@Z
-template bool TMap<unsigned int, TAIConditionBase*>::Get(unsigned int const&, TAIConditionBase*&) const;
+
 // FUNCTION: SHH 0x106246e0 ?Set@?$TMap@IPAUTAIConditionBase@@@@QAEXABIABQAUTAIConditionBase@@@Z
 // FUNCTION: SHH 0x10624790 ?ClearAt@?$TMap@IPAUTAIConditionBase@@@@QAEXABI@Z
 // FUNCTION: SHH 0x106248a0 ?PropConstructor@?$TControllerItemInterface@UTAITrigger_Standard@@@@SAPAXXZ

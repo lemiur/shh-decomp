@@ -879,34 +879,34 @@ struct IObject;
 // FUNCTION: SHH 0x10147dc0 ?Clear@?$TArray@PAUIObject@@@@QAEXXZ
 // FUNCTION: SHH 0x10147e40 ?Remove@?$TArray@PAUIObject@@@@QAE_NH@Z
 
-template void TArray<IObject*>::Clear();
-template bool TArray<IObject*>::Remove(int);
+
+
 
 // FUNCTION: SHH 0x10147eb0 ??0?$TArray@UTTalker@@@@QAE@XZ
-template TArray<TTalker>::TArray();
+
 // FUNCTION: SHH 0x10147f30 ?Clear@?$TArray@UTTalker@@@@QAEXXZ
-template void TArray<TTalker>::Clear();
+
 // FUNCTION: SHH 0x10147fd0 ?InsertAtIndex@?$TArray@UTTalker@@@@QAEXHABUTTalker@@@Z
-template void TArray<TTalker>::InsertAtIndex(int, TTalker const&);
+
 // FUNCTION: SHH 0x101480d0 ?At@?$TArray@UTTalker@@@@QAEAAUTTalker@@H@Z
-template TTalker& TArray<TTalker>::At(int);
+
 // FUNCTION: SHH 0x10148610 ?Expand@?$TArray@UTTalker@@@@AAEXH@Z
-template void TArray<TTalker>::Expand(int);
+
 // FUNCTION: SHH 0x101486b0 ?MoveToNewBuffer@?$TArray@UTTalker@@@@AAEXXZ
-template void TArray<TTalker>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x101487f0 ?SetAllocLength@?$TArray@UTTalker@@@@QAEXH@Z
-template void TArray<TTalker>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10148950 ?Allocate@?$TArray@UTTalker@@@@CAPAUTTalker@@H@Z
-template TTalker* TArray<TTalker>::Allocate(int);
+
 // FUNCTION: SHH 0x10148a60 ?Erase@?$TArray@UTTalker@@@@QAEXPAUTTalker@@0@Z
-template void TArray<TTalker>::Erase(TTalker*, TTalker*);
+
 // FUNCTION: SHH 0x101481c0 ?Insert@?$TArray@UTTalker@@@@QAEPAUTTalker@@PAU2@ABU2@@Z
-template TTalker* TArray<TTalker>::Insert(TTalker*, const TTalker&);
+
 // FUNCTION: SHH 0x10148730 ??$MoveBackwards@PAUTTalker@@PAU1@@opt@@YAXPAUTTalker@@00@Z
-template void opt::MoveBackwards<TTalker*, TTalker*>(TTalker*, TTalker*, TTalker*);
+
 // FUNCTION: SHH 0x101489a0 ??$UninitializedCopy@PAUTTalker@@PAU1@@opt@@YAXPAUTTalker@@00@Z
-template void opt::UninitializedCopy<TTalker*, TTalker*>(TTalker*, TTalker*, TTalker*);
+
 // FUNCTION: SHH 0x10148b60 ??$Move@PAUTTalker@@PAU1@@opt@@YAXPAUTTalker@@00@Z
-template void opt::Move<TTalker*, TTalker*>(TTalker*, TTalker*, TTalker*);
+
 
 // FUNCTION: SHH 0x10147cb0 ??0TCollision@@QAE@XZ

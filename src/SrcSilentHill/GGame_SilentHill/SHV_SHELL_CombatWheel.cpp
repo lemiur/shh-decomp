@@ -1319,26 +1319,26 @@ struct IInvestigationFocusPoint;
 
 // FUNCTION: SHH 0x10d8c600 ??1?$IInstancePtr@UIWeapon@@@@QAE@XZ
 
-template IInstancePtr<IWeapon>::~IInstancePtr();
+
 // FUNCTION: SHH 0x10d8c840 ??1?$TArray@U?$IInstancePtr@UIInvestigationFocusPoint@@@@@@UAE@XZ
-template TArray<IInstancePtr<IInvestigationFocusPoint> >::~TArray();
+
 // FUNCTION: SHH 0x10d8c970 ?OnHeapSwitch@?$TArray@U?$IInstancePtr@UIInvestigationFocusPoint@@@@@@UAEXXZ
-template void TArray<IInstancePtr<IInvestigationFocusPoint> >::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10d8c9b0 ?OnHeapReset@?$TArray@U?$IInstancePtr@UIInvestigationFocusPoint@@@@@@UAEXXZ
-template void TArray<IInstancePtr<IInvestigationFocusPoint> >::OnHeapReset();
+
 // FUNCTION: SHH 0x10d8cbd0 ??_E?$TArray@U?$IInstancePtr@UIInvestigationFocusPoint@@@@@@UAEPAXI@Z
 
 // Explicit instantiations emitted by this unit.
 // FUNCTION: SHH 0x10d8c610 ??1?$TArray@UTBlurJitter@@@@UAE@XZ
-template TArray<TBlurJitter>::~TArray();
+
 // FUNCTION: SHH 0x10d8c720 ?OnHeapSwitch@?$TArray@UTBlurJitter@@@@UAEXXZ
-template void TArray<TBlurJitter>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10d8c760 ?OnHeapReset@?$TArray@UTBlurJitter@@@@UAEXXZ
-template void TArray<TBlurJitter>::OnHeapReset();
+
 // FUNCTION: SHH 0x10d8cb90 ??_E?$TArray@UTBlurJitter@@@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x10d8cab0 ??$rtti_cast@UTUINonLocalizedTextScreenItem@_UI@@@@YAPAUTUINonLocalizedTextScreenItem@_UI@@PAUTRTTI@@@Z
-template _UI::TUINonLocalizedTextScreenItem* rtti_cast<_UI::TUINonLocalizedTextScreenItem>(TRTTI*);
+
 // FUNCTION: SHH 0x10d8c1a0 ??_GTUICombatWheelScript@_UI@@UAEPAXI@Z
 // FUNCTION: SHH 0x10d8c1e0 ??1TCombatWheelNode@_UI@@QAE@XZ
 // FUNCTION: SHH 0x10d8c010 ??_ETUISilentHillScript@_UI@@UAEPAXI@Z

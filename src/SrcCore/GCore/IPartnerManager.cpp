@@ -576,98 +576,98 @@ struct TPartnerCheckpointInfo;
 // FUNCTION: SHH 0x106d0520 ??_E?$TArray@PAUIPartnerManager@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x106d0560 ??1?$TArray@PAUIPartnerManager@@@@UAE@XZ
 
-template int TArray<IPartnerManager*>::Add(IPartnerManager* const&);
-template bool TArray<IPartnerManager*>::Remove(int);
-template bool TArray<IPartnerManager*>::FindItem(IPartnerManager* const&, int&)const ;
-template void TArray<IPartnerManager*>::Erase(IPartnerManager**, IPartnerManager**);
-template void TArray<IPartnerManager*>::Expand(int);
-template void TArray<IPartnerManager*>::MoveToNewBuffer();
-template void TArray<IPartnerManager*>::SetAllocLength(int);
-template IPartnerManager** TArray<IPartnerManager*>::Allocate(int);
-template TArray<IPartnerManager*>::TArray();
-template void TArray<IPartnerManager*>::OnHeapSwitch();
-template void TArray<IPartnerManager*>::OnHeapReset();
-template TArray<IPartnerManager*>::~TArray();
+
+
+
+
+
+
+
+
+
+
+
+
 // FUNCTION: SHH 0x106ce600 ?At@?$TArray@U?$IInstancePtr@UIAIHint@@@@@@QBEABU?$IInstancePtr@UIAIHint@@@@H@Z
-template IInstancePtr<IAIHint> const& TArray<IInstancePtr<IAIHint> >::At(int)const ;
+
 // FUNCTION: SHH 0x106cdcb0 ??0?$TArray@UTPartnerCheckpointInfo@@@@QAE@XZ
-template TArray<TPartnerCheckpointInfo>::TArray();
+
 // FUNCTION: SHH 0x106cdd30 ??1?$TArray@UTPartnerCheckpointInfo@@@@UAE@XZ
-template TArray<TPartnerCheckpointInfo>::~TArray();
+
 // FUNCTION: SHH 0x106cde30 ?OnHeapSwitch@?$TArray@UTPartnerCheckpointInfo@@@@UAEXXZ
-template void TArray<TPartnerCheckpointInfo>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x106cde70 ?OnHeapReset@?$TArray@UTPartnerCheckpointInfo@@@@UAEXXZ
-template void TArray<TPartnerCheckpointInfo>::OnHeapReset();
+
 // FUNCTION: SHH 0x106ce280 ?At@?$TArray@UTPartnerCheckpointInfo@@@@QAEAAUTPartnerCheckpointInfo@@H@Z
-template TPartnerCheckpointInfo& TArray<TPartnerCheckpointInfo>::At(int);
+
 // FUNCTION: SHH 0x106ce370 ??$Destroy@PAUTPartnerCheckpointInfo@@@opt@@YAXPAUTPartnerCheckpointInfo@@0@Z
-template void opt::Destroy<TPartnerCheckpointInfo*>(TPartnerCheckpointInfo*, TPartnerCheckpointInfo*);
+
 // FUNCTION: SHH 0x106cf7f0 ?Remove@?$TArray@UTPartnerCheckpointInfo@@@@QAE_NH@Z
-template bool TArray<TPartnerCheckpointInfo>::Remove(int);
+
 // FUNCTION: SHH 0x106cfad0 ?Erase@?$TArray@UTPartnerCheckpointInfo@@@@QAEXPAUTPartnerCheckpointInfo@@0@Z
-template void TArray<TPartnerCheckpointInfo>::Erase(TPartnerCheckpointInfo*, TPartnerCheckpointInfo*);
+
 // FUNCTION: SHH 0x106cfbb0 ?Expand@?$TArray@UTPartnerCheckpointInfo@@@@AAEXH@Z
-template void TArray<TPartnerCheckpointInfo>::Expand(int);
+
 // FUNCTION: SHH 0x106cff00 ?Allocate@?$TArray@UTPartnerCheckpointInfo@@@@CAPAUTPartnerCheckpointInfo@@H@Z
-template TPartnerCheckpointInfo* TArray<TPartnerCheckpointInfo>::Allocate(int);
+
 // FUNCTION: SHH 0x106ce240 ??_E?$TArray@UTPartnerCheckpointInfo@@@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x106cea00 ??1?$TProperty_GroupList@UTPartnerCheckpointInfo@@@@UAE@XZ
-template TProperty_GroupList<TPartnerCheckpointInfo>::~TProperty_GroupList();
+
 // FUNCTION: SHH 0x106cea20 ?GetTypeInfo@?$TProperty_GroupList@UTPartnerCheckpointInfo@@@@UBE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TProperty_GroupList<TPartnerCheckpointInfo>::GetTypeInfo()const ;
+
 // FUNCTION: SHH 0x106cea50 ?IsTypeOf@?$TProperty_GroupList@UTPartnerCheckpointInfo@@@@UBE_NUTTypeInfoPrim@@@Z
-template bool TProperty_GroupList<TPartnerCheckpointInfo>::IsTypeOf(TTypeInfoPrim)const ;
+
 // FUNCTION: SHH 0x106cead0 ?GetParentTypeInfo@?$TProperty_GroupList@UTPartnerCheckpointInfo@@@@UBE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TProperty_GroupList<TPartnerCheckpointInfo>::GetParentTypeInfo()const ;
+
 // FUNCTION: SHH 0x106ceb00 ?GetTypeName@?$TProperty_GroupList@UTPartnerCheckpointInfo@@@@UAEPBDXZ
-template char const* TProperty_GroupList<TPartnerCheckpointInfo>::GetTypeName();
+
 // FUNCTION: SHH 0x106ceb20 ?NewProperty@?$TProperty_GroupList@UTPartnerCheckpointInfo@@@@UBEPAUTProperty@@XZ
-template TProperty* TProperty_GroupList<TPartnerCheckpointInfo>::NewProperty()const ;
+
 // FUNCTION: SHH 0x106cec00 ?GetPropertyDataPtrForItem@?$TProperty_GroupList@UTPartnerCheckpointInfo@@@@UBEPAXQAXF@Z
-template void* TProperty_GroupList<TPartnerCheckpointInfo>::GetPropertyDataPtrForItem(void* const, short)const ;
+
 // FUNCTION: SHH 0x106cec30 ?GetValue@?$TProperty_GroupList@UTPartnerCheckpointInfo@@@@UBEPAUTPartnerCheckpointInfo@@QAXF@Z
-template TPartnerCheckpointInfo* TProperty_GroupList<TPartnerCheckpointInfo>::GetValue(void* const, short)const ;
+
 // FUNCTION: SHH 0x106cecd0 ?SetValue@?$TProperty_GroupList@UTPartnerCheckpointInfo@@@@UAEXPAXABQAUTPartnerCheckpointInfo@@F@Z
-template void TProperty_GroupList<TPartnerCheckpointInfo>::SetValue(void*, TPartnerCheckpointInfo* const&, short);
+
 // FUNCTION: SHH 0x106cedc0 ?SerializeList@?$TProperty_GroupList@UTPartnerCheckpointInfo@@@@MAEXAAUTArchive@@PAX1@Z
-template void TProperty_GroupList<TPartnerCheckpointInfo>::SerializeList(TArchive&, void*, void*);
+
 // FUNCTION: SHH 0x106ceef0 ?SerializeItem@?$TProperty_GroupList@UTPartnerCheckpointInfo@@@@MAEXAAUTArchive@@PAX1F@Z
-template void TProperty_GroupList<TPartnerCheckpointInfo>::SerializeItem(TArchive&, void*, void*, short);
+
 // FUNCTION: SHH 0x106cef50 ?ConstrainItem@?$TProperty_GroupList@UTPartnerCheckpointInfo@@@@MAEXPAXF@Z
-template void TProperty_GroupList<TPartnerCheckpointInfo>::ConstrainItem(void*, short);
+
 // FUNCTION: SHH 0x106cef90 ?NewProperty@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTPartnerCheckpointInfo@@@@UTPartnerCheckpointInfo@@UTProperty_GroupInterface@@PAU2@@@UBEPAUTProperty@@XZ
-template TProperty* TPropertyTemplateBase<TProperty_GroupList<TPartnerCheckpointInfo>, TPartnerCheckpointInfo, TProperty_GroupInterface, TPartnerCheckpointInfo*>::NewProperty()const ;
+
 // FUNCTION: SHH 0x106cf040 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTPartnerCheckpointInfo@@@@UTPartnerCheckpointInfo@@UTProperty_GroupInterface@@PAU2@@@UAEHQAX0@Z
-template int TPropertyTemplateBase<TProperty_GroupList<TPartnerCheckpointInfo>, TPartnerCheckpointInfo, TProperty_GroupInterface, TPartnerCheckpointInfo*>::AddItem(void* const, void* const);
+
 // FUNCTION: SHH 0x106cf100 ?RemoveItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTPartnerCheckpointInfo@@@@UTPartnerCheckpointInfo@@UTProperty_GroupInterface@@PAU2@@@UAEXQAXF@Z
-template void TPropertyTemplateBase<TProperty_GroupList<TPartnerCheckpointInfo>, TPartnerCheckpointInfo, TProperty_GroupInterface, TPartnerCheckpointInfo*>::RemoveItem(void* const, short);
+
 // FUNCTION: SHH 0x106cf140 ?GetListLength@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTPartnerCheckpointInfo@@@@UTPartnerCheckpointInfo@@UTProperty_GroupInterface@@PAU2@@@UBEHQAX@Z
-template int TPropertyTemplateBase<TProperty_GroupList<TPartnerCheckpointInfo>, TPartnerCheckpointInfo, TProperty_GroupInterface, TPartnerCheckpointInfo*>::GetListLength(void* const)const ;
+
 // FUNCTION: SHH 0x106cf180 ?SetToDefault@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTPartnerCheckpointInfo@@@@UTPartnerCheckpointInfo@@UTProperty_GroupInterface@@PAU2@@@UAEXPAX0F@Z
-template void TPropertyTemplateBase<TProperty_GroupList<TPartnerCheckpointInfo>, TPartnerCheckpointInfo, TProperty_GroupInterface, TPartnerCheckpointInfo*>::SetToDefault(void*, void*, short);
+
 // FUNCTION: SHH 0x106cf1e0 ?Serialize@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTPartnerCheckpointInfo@@@@UTPartnerCheckpointInfo@@UTProperty_GroupInterface@@PAU2@@@UAEXAAUTArchive@@PAX1F@Z
-template void TPropertyTemplateBase<TProperty_GroupList<TPartnerCheckpointInfo>, TPartnerCheckpointInfo, TProperty_GroupInterface, TPartnerCheckpointInfo*>::Serialize(TArchive&, void*, void*, short);
+
 // FUNCTION: SHH 0x106cf260 ?Constrain@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTPartnerCheckpointInfo@@@@UTPartnerCheckpointInfo@@UTProperty_GroupInterface@@PAU2@@@UAEXPAXF@Z
-template void TPropertyTemplateBase<TProperty_GroupList<TPartnerCheckpointInfo>, TPartnerCheckpointInfo, TProperty_GroupInterface, TPartnerCheckpointInfo*>::Constrain(void*, short);
+
 // FUNCTION: SHH 0x106cf310 ?GetList@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTPartnerCheckpointInfo@@@@UTPartnerCheckpointInfo@@UTProperty_GroupInterface@@PAU2@@@MBEAAU?$TArray@UTPartnerCheckpointInfo@@@@QAX@Z
-template TArray<TPartnerCheckpointInfo>& TPropertyTemplateBase<TProperty_GroupList<TPartnerCheckpointInfo>, TPartnerCheckpointInfo, TProperty_GroupInterface, TPartnerCheckpointInfo*>::GetList(void* const)const ;
+
 // FUNCTION: SHH 0x106cf370 ?GetData@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTPartnerCheckpointInfo@@@@UTPartnerCheckpointInfo@@UTProperty_GroupInterface@@PAU2@@@MBEAAUTPartnerCheckpointInfo@@QAXF@Z
-template TPartnerCheckpointInfo& TPropertyTemplateBase<TProperty_GroupList<TPartnerCheckpointInfo>, TPartnerCheckpointInfo, TProperty_GroupInterface, TPartnerCheckpointInfo*>::GetData(void* const, short)const ;
+
 // FUNCTION: SHH 0x106cf430 ?IsEqualItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTPartnerCheckpointInfo@@@@UTPartnerCheckpointInfo@@UTProperty_GroupInterface@@PAU2@@@MAE_NPAXPAUTProperty@@00F@Z
-template bool TPropertyTemplateBase<TProperty_GroupList<TPartnerCheckpointInfo>, TPartnerCheckpointInfo, TProperty_GroupInterface, TPartnerCheckpointInfo*>::IsEqualItem(void*, TProperty*, void*, void*, short);
+
 // FUNCTION: SHH 0x106cfa60 ??$rtti_cast@U?$TProperty_GroupList@UTPartnerCheckpointInfo@@@@@@YAPAU?$TProperty_GroupList@UTPartnerCheckpointInfo@@@@PAUTRTTI@@@Z
-template TProperty_GroupList<TPartnerCheckpointInfo>* rtti_cast<TProperty_GroupList<TPartnerCheckpointInfo> >(TRTTI*);
+
 // FUNCTION: SHH 0x106cf4b0 ??_E?$TProperty_GroupList@UTPartnerCheckpointInfo@@@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x106cf530 ?SetLength@?$TArray@UTPartnerCheckpointInfo@@@@QAEXHABUTPartnerCheckpointInfo@@@Z
-template void TArray<TPartnerCheckpointInfo>::SetLength(int, TPartnerCheckpointInfo const&);
+
 // FUNCTION: SHH 0x106cf640 ?Add@?$TArray@UTPartnerCheckpointInfo@@@@QAEHABUTPartnerCheckpointInfo@@@Z
-template int TArray<TPartnerCheckpointInfo>::Add(TPartnerCheckpointInfo const&);
+
 // FUNCTION: SHH 0x106cfc50 ?MoveToNewBuffer@?$TArray@UTPartnerCheckpointInfo@@@@AAEXXZ
-template void TArray<TPartnerCheckpointInfo>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x106cfd30 ?SetAllocLength@?$TArray@UTPartnerCheckpointInfo@@@@QAEXH@Z
-template void TArray<TPartnerCheckpointInfo>::SetAllocLength(int);
+
 
 // FUNCTION: SHH 0x106d0000 ?CreateInstance@?$TScriptDefTemplate@UIPartnerManager@@@@UAEPAUIInstance@@XZ
 // FUNCTION: SHH 0x106d0180 ?GetTypeInfo@?$TScriptDefTemplate@UIPartnerManager@@@@UAE?AUTTypeInfoPrim@@XZ
@@ -678,6 +678,6 @@ template void TArray<TPartnerCheckpointInfo>::SetAllocLength(int);
 // FUNCTION: SHH 0x106cf4f0 ??_E?$TPropertyTemplateBase@U?$TProperty_GroupList@UTPartnerCheckpointInfo@@@@UTPartnerCheckpointInfo@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
 // FUNCTION: SHH 0x106cff50 ??$Move@PAUTPartnerCheckpointInfo@@PAU1@@opt@@YAXPAUTPartnerCheckpointInfo@@00@Z
 // FUNCTION: SHH 0x106ce180 ??$Prop_AddInstPtr@UIPartnerCheckpoint@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$IInstancePtr@UIPartnerCheckpoint@@@@G@Z
-template TProperty* TScriptDef::Prop_AddInstPtr<IPartnerCheckpoint>(const char*, IInstancePtr<IPartnerCheckpoint>&, unsigned short);
+
 // FUNCTION: SHH 0x106ce6f0 ??$Prop_AddGrpList__@UTPartnerCheckpointInfo@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTPartnerCheckpointInfo@@@@FG0H@Z
-template TProperty* TPropertySystem::Prop_AddGrpList__<TPartnerCheckpointInfo, TScriptDef>(const char*, TArray<TPartnerCheckpointInfo>&, short, unsigned short, const char*, int);
+

@@ -698,7 +698,7 @@ void ITriggerActivate::SlideCharacter(float deltaTime) // FUNCTION: SHH 0x104f03
 // FUNCTION: SHH 0x104f3340 ??_G?$TScriptDefTemplate@UITriggerActivate@@@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x104f2fe0 ??1?$TControllerInterface@IUTSequenceControllerItem@@@@QAE@XZ
-template TControllerInterface<unsigned int, TSequenceControllerItem>::~TControllerInterface();
+
 
 // FUNCTION: SHH 0x104f2cd0 ??0TSequenceController@@QAE@XZ
 // FUNCTION: SHH 0x104f2f60 ??1TSequenceController@@QAE@XZ

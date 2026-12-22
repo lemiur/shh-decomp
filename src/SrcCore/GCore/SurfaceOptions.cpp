@@ -188,55 +188,55 @@ void TSurfaceOptions::Init(bool bScene) // FUNCTION: SHH 0x10076780
 // FUNCTION: SHH 0x10079870 ??$Destroy@PAUTIDString@@@opt@@YAXPAUTIDString@@0@Z
 // FUNCTION: SHH 0x10079b20 ?Reset@?$TArray@UTString@@@@QAEXXZ
 
-template void TArray<TOption*>::OnHeapSwitch();
-template void TArray<TOption*>::OnHeapReset();
-template TArray<TArray<TString> >::~TArray();
-template void TArray<TArray<TString> >::OnHeapSwitch();
-template void TArray<TArray<TString> >::OnHeapReset();
-template int TArray<TArray<TString> >::Add(TArray<TString> const&);
-template TArray<TString>::~TArray();
-template void TArray<TString>::Clear();
-template void TArray<TString>::OnHeapSwitch();
-template void TArray<TString>::OnHeapReset();
-template int TArray<TString>::Add(TString const&);
-template TArray<bool>::~TArray();
-template void TArray<bool>::OnHeapSwitch();
-template void TArray<bool>::OnHeapReset();
-template int TArray<bool>::Add(bool const&);
-template int TArray<TIDString>::Add(TIDString const&);
-template TBaseProperty*& TArray<TBaseProperty*>::At(int);
-template TBasePropertyGroup*& TArray<TBasePropertyGroup*>::At(int);
-template TArray<TString>& TArray<TArray<TString> >::At(int);
-template void TArray<TArray<TString> >::Expand(int);
-template void TArray<TArray<TString> >::MoveToNewBuffer();
-template TArray<TString>::TArray(TArray<TString> const&);
-template TString& TArray<TString>::At(int);
-template void TArray<TString>::Expand(int);
-template void TArray<TString>::MoveToNewBuffer();
-template void opt::Destroy<TString*>(TString*, TString*);
-template bool& TArray<bool>::At(int);
-template void TArray<bool>::Expand(int);
-template void TArray<bool>::MoveToNewBuffer();
-template void TArray<TIDString>::Expand(int);
-template void TArray<TIDString>::MoveToNewBuffer();
-template void TArray<TArray<TString> >::SetAllocLength(int);
-template TArray<TString>* TArray<TArray<TString> >::Allocate(int);
-template void opt::UninitializedCopy<TArray<TString>*, TArray<TString>*>(TArray<TString>*, TArray<TString>*, TArray<TString>*);
-template void TArray<TString>::SetAllocLength(int);
-template TString* TArray<TString>::Allocate(int);
-template void TArray<bool>::SetAllocLength(int);
-template bool* TArray<bool>::Allocate(int);
-template void TArray<TIDString>::SetAllocLength(int);
-template TIDString* TArray<TIDString>::Allocate(int);
-template void TArray<TArray<TString> >::Erase(TArray<TString>*, TArray<TString>*);
-template void opt::Move<TArray<TString>*, TArray<TString>*>(TArray<TString>*, TArray<TString>*, TArray<TString>*);
-template void TArray<TString>::Erase(TString*, TString*);
-template void TArray<TString>::Add<TString const*>(TString const*, TString const*);
-template void TArray<bool>::Erase(bool*, bool*);
-template void TArray<TIDString>::Erase(TIDString*, TIDString*);
-template void opt::Destroy<TIDString*>(TIDString*, TIDString*);
-template void TArray<TString>::Reset();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // FUNCTION: SHH 0x10078c80 ?Add@?$TArray@UTString@@@@QAEXABU1@@Z
-template void TArray<TString>::Add(TArray<TString> const&);
+
 // FUNCTION: SHH 0x10079980 ??4?$TArray@UTString@@@@QAEAAU0@ABU0@@Z
-template TArray<TString>& TArray<TString>::operator=(TArray<TString> const&);
+

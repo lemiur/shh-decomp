@@ -163,13 +163,13 @@ TTargetConditionBase* TTargetSelector::GetConditionWithName(const char* name) //
 // FUNCTION: SHH 0x106f2e70 ?Allocate@?$TArray@PAUTTargetConditionBase@@@@CAPAPAUTTargetConditionBase@@H@Z
 // FUNCTION: SHH 0x106f2ec0 ?Erase@?$TArray@PAUTTargetConditionBase@@@@QAEXPAPAUTTargetConditionBase@@0@Z
 
-template TArray<TTargetConditionBase*>::TArray();
-template void TArray<TTargetConditionBase*>::Clear();
-template int TArray<TTargetConditionBase*>::Add(TTargetConditionBase* const&);
-template TTargetConditionBase** TArray<TTargetConditionBase*>::Insert(TTargetConditionBase**, TTargetConditionBase* const&);
-template bool TArray<TTargetConditionBase*>::Contains(TTargetConditionBase* const&)const ;
-template void TArray<TTargetConditionBase*>::Expand(int);
-template void TArray<TTargetConditionBase*>::MoveToNewBuffer();
-template void TArray<TTargetConditionBase*>::SetAllocLength(int);
-template TTargetConditionBase** TArray<TTargetConditionBase*>::Allocate(int);
-template void TArray<TTargetConditionBase*>::Erase(TTargetConditionBase**, TTargetConditionBase**);
+
+
+
+
+
+
+
+
+
+

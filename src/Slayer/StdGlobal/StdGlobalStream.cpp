@@ -4394,102 +4394,102 @@ bool TStreamManager::StateIsStreamThreadManaged(TStreamManager::eStreamingResour
 // FUNCTION: SHH 0x10f3ad70 ??$placement_new@UStreamingStatusAttributes@@U1@@@YAPAUStreamingStatusAttributes@@PAXABU0@@Z
 
 // Template instances emitted by this object.
-template TArray<TStreamManager::StreamingBucket>::TArray();
-template TArray<TStreamManager::StreamingBucket>::~TArray();
-template void TArray<TStreamManager::StreamingBucket>::Reset();
-template void TArray<TStreamManager::StreamingBucket>::OnHeapSwitch();
-template void TArray<TStreamManager::StreamingBucket>::OnHeapReset();
-template int TArray<TStreamManager::StreamingBucket>::Add(const TStreamManager::StreamingBucket& value);
-template bool TArray<TStreamManager::StreamingBucket>::Remove(int i);
-template TArray<TStreamManager::StreamingGroup>::TArray();
-template TArray<TStreamManager::StreamingGroup>::~TArray();
-template void TArray<TStreamManager::StreamingGroup>::Reset();
-template void TArray<TStreamManager::StreamingGroup>::OnHeapSwitch();
-template void TArray<TStreamManager::StreamingGroup>::OnHeapReset();
-template int TArray<TStreamManager::StreamingGroup>::Add(const TStreamManager::StreamingGroup& value);
-template TArray<TStreamManager::StreamingSector>::TArray();
-template TArray<TStreamManager::StreamingSector>::~TArray();
-template void TArray<TStreamManager::StreamingSector>::Reset();
-template void TArray<TStreamManager::StreamingSector>::OnHeapSwitch();
-template void TArray<TStreamManager::StreamingSector>::OnHeapReset();
-template int TArray<TStreamManager::StreamingSector>::Add(const TStreamManager::StreamingSector& value);
-template TArray<TStreamManager::StreamingCallback>::TArray();
-template TArray<TStreamManager::StreamingCallback>::~TArray();
-template void TArray<TStreamManager::StreamingCallback>::Reset();
-template void TArray<TStreamManager::StreamingCallback>::OnHeapSwitch();
-template void TArray<TStreamManager::StreamingCallback>::OnHeapReset();
-template int TArray<TStreamManager::StreamingCallback>::Add(const TStreamManager::StreamingCallback& value);
-template void TArray<TResource_Base *>::Reset();
-template TArray<TStreamManager::StreamingResourceCatalog>::TArray();
-template TArray<TStreamManager::StreamingResourceCatalog>::~TArray();
-template void TArray<TStreamManager::StreamingResourceCatalog>::Reset();
-template void TArray<TStreamManager::StreamingResourceCatalog>::OnHeapSwitch();
-template void TArray<TStreamManager::StreamingResourceCatalog>::OnHeapReset();
-template void TArray<TStreamManager::StreamingResourceCatalog>::SetLength(int nElement, const TStreamManager::StreamingResourceCatalog& value);
-template TArray<TStreamManager::StreamingInstanceData>::TArray();
-template TArray<TStreamManager::StreamingInstanceData>::~TArray();
-template void TArray<TStreamManager::StreamingInstanceData>::Reset();
-template void TArray<TStreamManager::StreamingInstanceData>::OnHeapSwitch();
-template void TArray<TStreamManager::StreamingInstanceData>::OnHeapReset();
-template int TArray<TStreamManager::StreamingInstanceData>::Add(const TStreamManager::StreamingInstanceData& value);
-template bool TArray<TStreamManager::StreamingInstanceData>::Remove(int i);
-template TArray<TDuplicateResource>::~TArray();
-template void TArray<TDuplicateResource>::OnHeapSwitch();
-template void TArray<TDuplicateResource>::OnHeapReset();
-template int TArray<TDuplicateResource>::Add(const TDuplicateResource& value);
-template int TArray<StreamingStatusAttributes>::Add(const StreamingStatusAttributes& value);
-template TStreamManager::StreamingBucket& TArray<TStreamManager::StreamingBucket>::At(int _idx);
-template void TArray<TStreamManager::StreamingBucket>::Erase(TStreamManager::StreamingBucket* first, TStreamManager::StreamingBucket* last);
-template void TArray<TStreamManager::StreamingBucket>::Expand(int newCount);
-template void TArray<TStreamManager::StreamingBucket>::MoveToNewBuffer();
-template void opt::Destroy<TStreamManager::StreamingBucket *>(TStreamManager::StreamingBucket* first, TStreamManager::StreamingBucket* last);
-template TStreamManager::StreamingGroup& TArray<TStreamManager::StreamingGroup>::At(int _idx);
-template void TArray<TStreamManager::StreamingGroup>::Expand(int newCount);
-template void TArray<TStreamManager::StreamingGroup>::MoveToNewBuffer();
-template void opt::Destroy<TStreamManager::StreamingGroup *>(TStreamManager::StreamingGroup* first, TStreamManager::StreamingGroup* last);
-template TStreamManager::StreamingSector& TArray<TStreamManager::StreamingSector>::At(int _idx);
-template void TArray<TStreamManager::StreamingSector>::Expand(int newCount);
-template void TArray<TStreamManager::StreamingSector>::MoveToNewBuffer();
-template TStreamManager::StreamingCallback& TArray<TStreamManager::StreamingCallback>::At(int _idx);
-template void TArray<TStreamManager::StreamingCallback>::Expand(int newCount);
-template void TArray<TStreamManager::StreamingCallback>::MoveToNewBuffer();
-template TStreamManager::StreamingResourceCatalog& TArray<TStreamManager::StreamingResourceCatalog>::At(int _idx);
-template void TArray<TStreamManager::StreamingResourceCatalog>::Erase(TStreamManager::StreamingResourceCatalog* first, TStreamManager::StreamingResourceCatalog* last);
-template void TArray<TStreamManager::StreamingResourceCatalog>::Expand(int newCount);
-template TStreamManager::StreamingInstanceData& TArray<TStreamManager::StreamingInstanceData>::At(int _idx);
-template void TArray<TStreamManager::StreamingInstanceData>::Erase(TStreamManager::StreamingInstanceData* first, TStreamManager::StreamingInstanceData* last);
-template void TArray<TStreamManager::StreamingInstanceData>::Expand(int newCount);
-template void TArray<TStreamManager::StreamingInstanceData>::MoveToNewBuffer();
-template TDuplicateResource& TArray<TDuplicateResource>::At(int _idx);
-template void TArray<TDuplicateResource>::Expand(int newCount);
-template void TArray<TDuplicateResource>::MoveToNewBuffer();
-template void opt::Destroy<TDuplicateResource *>(TDuplicateResource* first, TDuplicateResource* last);
-template void TArray<StreamingStatusAttributes>::Expand(int newCount);
-template void TArray<StreamingStatusAttributes>::MoveToNewBuffer();
-template void TArray<TStreamManager::StreamingBucket>::SetAllocLength(int nElement);
-template TStreamManager::StreamingBucket* TArray<TStreamManager::StreamingBucket>::Allocate(int numElements);
-template void TArray<TStreamManager::StreamingGroup>::SetAllocLength(int nElement);
-template TStreamManager::StreamingGroup* TArray<TStreamManager::StreamingGroup>::Allocate(int numElements);
-template void TArray<TStreamManager::StreamingSector>::SetAllocLength(int nElement);
-template TStreamManager::StreamingSector* TArray<TStreamManager::StreamingSector>::Allocate(int numElements);
-template void TArray<TStreamManager::StreamingCallback>::SetAllocLength(int nElement);
-template TStreamManager::StreamingCallback* TArray<TStreamManager::StreamingCallback>::Allocate(int numElements);
-template void TArray<TStreamManager::StreamingResourceCatalog>::SetAllocLength(int nElement);
-template void TArray<TStreamManager::StreamingInstanceData>::SetAllocLength(int nElement);
-template TStreamManager::StreamingInstanceData* TArray<TStreamManager::StreamingInstanceData>::Allocate(int numElements);
-template void TArray<TDuplicateResource>::SetAllocLength(int nElement);
-template TDuplicateResource* TArray<TDuplicateResource>::Allocate(int numElements);
-template void TArray<StreamingStatusAttributes>::SetAllocLength(int nElement);
-template StreamingStatusAttributes* TArray<StreamingStatusAttributes>::Allocate(int numElements);
-template void opt::Move<TStreamManager::StreamingBucket *,TStreamManager::StreamingBucket *>(TStreamManager::StreamingBucket* first, TStreamManager::StreamingBucket* last, TStreamManager::StreamingBucket* where);
-template void TArray<TStreamManager::StreamingGroup>::Erase(TStreamManager::StreamingGroup* first, TStreamManager::StreamingGroup* last);
-template void opt::Move<TStreamManager::StreamingGroup *,TStreamManager::StreamingGroup *>(TStreamManager::StreamingGroup* first, TStreamManager::StreamingGroup* last, TStreamManager::StreamingGroup* where);
-template void TArray<TStreamManager::StreamingSector>::Erase(TStreamManager::StreamingSector* first, TStreamManager::StreamingSector* last);
-template void TArray<TStreamManager::StreamingCallback>::Erase(TStreamManager::StreamingCallback* first, TStreamManager::StreamingCallback* last);
-template TStreamManager::StreamingResourceCatalog* TArray<TStreamManager::StreamingResourceCatalog>::Allocate(int numElements);
-template void TArray<TDuplicateResource>::Erase(TDuplicateResource* first, TDuplicateResource* last);
-template void opt::Move<TDuplicateResource *,TDuplicateResource *>(TDuplicateResource* first, TDuplicateResource* last, TDuplicateResource* where);
-template void TArray<StreamingStatusAttributes>::Erase(StreamingStatusAttributes* first, StreamingStatusAttributes* last);
-template StreamingStatusAttributes* placement_new<StreamingStatusAttributes,StreamingStatusAttributes>(void* where, const StreamingStatusAttributes& a1);
 
-template int TArray<int>::Pop();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

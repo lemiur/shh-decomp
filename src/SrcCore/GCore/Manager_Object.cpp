@@ -2687,118 +2687,118 @@ TDebugRender* TManager_Object::GetCachedTexture(const TString& name) // FUNCTION
 // FUNCTION: SHH 0x1024d510 ?SetAllocLength@?$TArray@PAUTClassType@@@@QAEXH@Z
 // FUNCTION: SHH 0x1024d6c0 ?Allocate@?$TArray@PAUTClassType@@@@CAPAPAUTClassType@@H@Z
 // FUNCTION: SHH 0x1024d800 ?Erase@?$TArray@PAUTClassType@@@@QAEXPAPAUTClassType@@0@Z
-template THashNode<TClassType*>* THashAllocator<TClassType*>::Free(THashNode<TClassType*>*);
-template int TArray<IObject*>::Idx(IObject* const&)const ;
-template IObject* TArray<IObject*>::Pop();
-template THash<IObject*>::~THash();
-template void THash<IObject*>::SetDivisor(unsigned int);
-template bool THash<IObject*>::Remove(unsigned int);
-template void THash<IObject*>::Clear();
-template void ClearAndDelete<TArray<IObject*> >(TArray<IObject*>&);
-template TArray<TClassType*>::~TArray();
-template void TArray<TClassType*>::OnHeapSwitch();
-template void TArray<TClassType*>::OnHeapReset();
-template int TArray<TClassType*>::Add(TClassType* const&);
-template void TArray<TClassType*>::Sort(int (__cdecl*)(TClassType* const*, TClassType* const*));
-template TArray<TWatchText>::~TArray();
-template void TArray<TWatchText>::Clear();
-template void TArray<TWatchText>::OnHeapSwitch();
-template void TArray<TWatchText>::OnHeapReset();
-template IEntity* rtti_cast<IEntity>(TRTTI*);
-template TInstRenderDataSprite* rtti_cast<TInstRenderDataSprite>(TRTTI*);
-template THash<IObject*>::iterator::iterator(THash<IObject*> const*);
-template THash<IObject*>::iterator THash<IObject*>::iterator::operator++(int);
-template THash<IObject*>::iterator& THash<IObject*>::iterator::operator++();
-template void TArray<IObject*>::InsertAtIndex(int, IObject* const&);
-template void THash<IObject*>::FreeNode(THash<IObject*>::THashNode*);
-template void TArray<TClassType*>::Clear();
-template TClassType*& TArray<TClassType*>::At(int);
-template void TArray<TClassType*>::Sort(int, int, int (__cdecl*)(TClassType* const*, TClassType* const*));
-template void TArray<TClassType*>::Expand(int);
-template void TArray<TClassType*>::MoveToNewBuffer();
-template TSectorStatus*& TArray<TSectorStatus*>::At(int);
-template TWatchText& TArray<TWatchText>::At(int);
-template void opt::Destroy<TWatchText*>(TWatchText*, TWatchText*);
-template void TArray<TClassType*>::SetAllocLength(int);
-template TClassType** TArray<TClassType*>::Allocate(int);
-template void TArray<TClassType*>::Erase(TClassType**, TClassType**);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // FUNCTION: SHH 0x1024a310 ?Clear@?$TArray@UTType@TSleepStats@@@@QAEXXZ
-template void TArray<TSleepStats::TType>::Clear();
+
 // FUNCTION: SHH 0x1024a3a0 ?Add@?$TArray@UTType@TSleepStats@@@@QAEHABUTType@TSleepStats@@@Z
-template int TArray<TSleepStats::TType>::Add(TSleepStats::TType const&);
+
 // FUNCTION: SHH 0x1024c080 ?Expand@?$TArray@UTType@TSleepStats@@@@AAEXH@Z
-template void TArray<TSleepStats::TType>::Expand(int);
+
 // FUNCTION: SHH 0x1024c120 ?MoveToNewBuffer@?$TArray@UTType@TSleepStats@@@@AAEXXZ
-template void TArray<TSleepStats::TType>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x1024d000 ?SetAllocLength@?$TArray@UTType@TSleepStats@@@@QAEXH@Z
-template void TArray<TSleepStats::TType>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x1024d170 ?Allocate@?$TArray@UTType@TSleepStats@@@@CAPAUTType@TSleepStats@@H@Z
-template TSleepStats::TType* TArray<TSleepStats::TType>::Allocate(int);
+
 // FUNCTION: SHH 0x1024d710 ?Erase@?$TArray@UTType@TSleepStats@@@@QAEXPAUTType@TSleepStats@@0@Z
-template void TArray<TSleepStats::TType>::Erase(TSleepStats::TType*, TSleepStats::TType*);
+
 // FUNCTION: SHH 0x10249a70 ??1?$THashString@PAUTClassType@@$0EH@@@UAE@XZ
-template THashString<TClassType*, 71>::~THashString();
+
 // FUNCTION: SHH 0x10249b30 ?Find@?$THashString@PAUTClassType@@$0EH@@@QBEPAUTClassType@@PBD@Z
-template TClassType* THashString<TClassType*, 71>::Find(char const*)const ;
+
 // FUNCTION: SHH 0x10249e90 ?HashKey@?$THashString@PAUTClassType@@$0EH@@@QBEIPBD@Z
-template unsigned int THashString<TClassType*, 71>::HashKey(char const*)const ;
+
 // FUNCTION: SHH 0x10249f60 ?Clear@?$THashString@PAUTClassType@@$0EH@@@QAEXXZ
-template void THashString<TClassType*, 71>::Clear();
+
 // FUNCTION: SHH 0x1024a0b0 ??1?$THashAllocator@PAUTClassType@@@@QAE@XZ
-template THashAllocator<TClassType*>::~THashAllocator();
+
 // FUNCTION: SHH 0x1024acd0 ?Insert@?$THash@PAUIObject@@@@QAE_NIPAUIObject@@@Z
-template bool THash<IObject*>::Insert(unsigned int, IObject*);
+
 // FUNCTION: SHH 0x1024afd0 ??0?$TArray@UTObjectInitting@TManager_Object@@@@QAE@XZ
-template TArray<TManager_Object::TObjectInitting>::TArray();
+
 // FUNCTION: SHH 0x1024b050 ??1?$TArray@UTObjectInitting@TManager_Object@@@@UAE@XZ
-template TArray<TManager_Object::TObjectInitting>::~TArray();
+
 // FUNCTION: SHH 0x1024b160 ?OnHeapSwitch@?$TArray@UTObjectInitting@TManager_Object@@@@UAEXXZ
-template void TArray<TManager_Object::TObjectInitting>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x1024b1a0 ?OnHeapReset@?$TArray@UTObjectInitting@TManager_Object@@@@UAEXXZ
-template void TArray<TManager_Object::TObjectInitting>::OnHeapReset();
+
 // FUNCTION: SHH 0x1024b280 ?Add@?$TArray@UTObjectInitting@TManager_Object@@@@QAEHABUTObjectInitting@TManager_Object@@@Z
-template int TArray<TManager_Object::TObjectInitting>::Add(TManager_Object::TObjectInitting const&);
+
 // FUNCTION: SHH 0x1024b3e0 ?Remove@?$TArray@UTObjectInitting@TManager_Object@@@@QAE_NH@Z
-template bool TArray<TManager_Object::TObjectInitting>::Remove(int);
+
 // FUNCTION: SHH 0x1024b890 ??$ClearAndDelete@U?$TArray@PAUTClassType@@@@@@YAXAAU?$TArray@PAUTClassType@@@@@Z
-template void ClearAndDelete<TArray<TClassType*> >(TArray<TClassType*>&);
+
 // FUNCTION: SHH 0x1024c3c0 ?At@?$TArray@UTObjectInitting@TManager_Object@@@@QAEAAUTObjectInitting@TManager_Object@@H@Z
-template TManager_Object::TObjectInitting& TArray<TManager_Object::TObjectInitting>::At(int);
+
 // FUNCTION: SHH 0x1024c4b0 ?Erase@?$TArray@UTObjectInitting@TManager_Object@@@@QAEXPAUTObjectInitting@TManager_Object@@0@Z
-template void TArray<TManager_Object::TObjectInitting>::Erase(TManager_Object::TObjectInitting*, TManager_Object::TObjectInitting*);
+
 // FUNCTION: SHH 0x1024c5b0 ?Expand@?$TArray@UTObjectInitting@TManager_Object@@@@AAEXH@Z
-template void TArray<TManager_Object::TObjectInitting>::Expand(int);
+
 // FUNCTION: SHH 0x1024c650 ?MoveToNewBuffer@?$TArray@UTObjectInitting@TManager_Object@@@@AAEXXZ
-template void TArray<TManager_Object::TObjectInitting>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x1024d290 ?SetAllocLength@?$TArray@UTObjectInitting@TManager_Object@@@@QAEXH@Z
-template void TArray<TManager_Object::TObjectInitting>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x1024d4c0 ?Allocate@?$TArray@UTObjectInitting@TManager_Object@@@@CAPAUTObjectInitting@TManager_Object@@H@Z
-template TManager_Object::TObjectInitting* TArray<TManager_Object::TObjectInitting>::Allocate(int);
+
 // FUNCTION: SHH 0x10249e50 ??_E?$THashString@PAUTClassType@@$0EH@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1024bd30 ??_E?$TArray@UTObjectInitting@TManager_Object@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1024d1c0 ??$UninitializedCopy@PAUTType@TSleepStats@@PAU12@@opt@@YAXPAUTType@TSleepStats@@00@Z
 // FUNCTION: SHH 0x1024d8e0 ??$MoveOpt@PAUTType@TSleepStats@@PAU12@@detail@opt@@YAXPAUTType@TSleepStats@@00U?$IsPODTag@$0A@@01@@Z
-template void T_TriSortList<IObject>::OnHeapSwitch();
-template void T_TriSortList<IObject>::OnHeapReset();
-template void T_TriSortList<IObject>::Add(IObject*);
-template bool T_TriSortList<IObject>::Contains(IObject*);
-template void T_TriSortList<IObject>::RemoveAll(TArray<IObject*>*);
+
+
+
+
+
 // FUNCTION: SHH 0x1024a110 ?Allocate@?$THashAllocator@PAUTClassType@@@@QAEPAU?$THashNode@PAUTClassType@@@@XZ
-template THashNode<TClassType*>* THashAllocator<TClassType*>::Allocate();
+
 // FUNCTION: SHH 0x1024ad60 ?Contains@?$THash@PAUIObject@@@@QAE_NI@Z
-template bool THash<IObject*>::Contains(unsigned int);
+
 // FUNCTION: SHH 0x1024ade0 ?Find@?$THash@PAUIObject@@@@QAEPAUIObject@@I@Z
-template IObject* THash<IObject*>::Find(unsigned int);
+
 // FUNCTION: SHH 0x1024c1a0 ?FindItem@?$THash@PAUIObject@@@@QBE?AUiterator@1@I@Z
-template THash<IObject*>::iterator THash<IObject*>::FindItem(unsigned int) const;
+
 // FUNCTION: SHH 0x1024c2b0 ?AllocNode@?$THash@PAUIObject@@@@IAEPAUTHashNode@1@XZ
-template THash<IObject*>::THashNode* THash<IObject*>::AllocNode();
+
 // FUNCTION: SHH 0x1024cd40 ?Insert@?$TArray@PAUIObject@@@@QAEPAPAUIObject@@PAPAU2@ABQAU2@@Z
-template IObject** TArray<IObject*>::Insert(IObject**, IObject* const&);
+
 // FUNCTION: SHH 0x10249810 ??_GTManager_Object@@UAEPAXI@Z
 // FUNCTION: SHH 0x10249850 ??_E?$TArray@PAUIObject@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10249960 ??0?$T_TriSortList@UIObject@@@@QAE@XZ
 // FUNCTION: SHH 0x102499f0 ??1?$T_TriSortList@UIObject@@@@UAE@XZ
 // FUNCTION: SHH 0x10249db0 ??_E?$T_TriSortList@UIObject@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1024c260 ?Purge@?$THash@PAUIObject@@@@QAEXXZ
-template void THash<IObject*>::Purge();
+

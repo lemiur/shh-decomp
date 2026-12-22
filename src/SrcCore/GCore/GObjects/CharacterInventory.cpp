@@ -1218,15 +1218,15 @@ struct IPickup;
 // FUNCTION: SHH 0x10511fc0 ?Idx@?$TArray@PAUIPickup@@@@QBEHABQAUIPickup@@@Z
 // FUNCTION: SHH 0x10512020 ?At@?$TArray@PAUIPickup@@@@QAEAAPAUIPickup@@H@Z
 
-template TArray<IPickup*>::TArray();
-template void TArray<IPickup*>::Clear();
-template bool TArray<IPickup*>::Remove(int);
-template int TArray<IPickup*>::Idx(IPickup* const&)const ;
-template IPickup*& TArray<IPickup*>::At(int);
+
+
+
+
+
 
 
 
 // FUNCTION: SHH 0x10512110 ?At@?$TArray@UTRule_PutAwayTakeOutRule@TCharScript_Navigation@@@@QAEAAUTRule_PutAwayTakeOutRule@TCharScript_Navigation@@H@Z
-template TCharScript_Navigation::TRule_PutAwayTakeOutRule& TArray<TCharScript_Navigation::TRule_PutAwayTakeOutRule>::At(int);
+
 
 // FUNCTION: SHH 0x10511d40 ??_GTCharacterInventory@@UAEPAXI@Z

@@ -9,7 +9,7 @@
 #include "GameCharState.h"
 #include "TMeshInfo.h"
 // FUNCTION: SHH 0x10836540 ?Clear@?$TArray@U?$IInstancePtr@UICharacter@@@@@@QAEXXZ
-template void TArray<IInstancePtr<ICharacter> >::Clear();
+
 #include "CharScriptImplement.h"
 #include "ILevelProperties.h"
 #include "CameraTools.h"
@@ -2157,15 +2157,15 @@ int TEnemyArray::FindChar(ICharacter* pCharacter) // FUNCTION: SHH 0x10832de0 //
 // FUNCTION: SHH 0x10835fe0 ??_ETEnemyArray@@UAEPAXI@Z // Emitted by the TEnemyArray vtable.
 // FUNCTION: SHH 0x108361e0 ??_ETCamComOmniNavigation@@UAEPAXI@Z // Emitted by the TCamComOmniNavigation vtable.
 // FUNCTION: SHH 0x10836220 ??0?$TArray@UTEnemyFocus@@@@QAE@XZ
-template TArray<TEnemyFocus>::TArray();
+
 // FUNCTION: SHH 0x108362a0 ??1?$TArray@UTEnemyFocus@@@@UAE@XZ
-template TArray<TEnemyFocus>::~TArray();
+
 // FUNCTION: SHH 0x108363b0 ?OnHeapSwitch@?$TArray@UTEnemyFocus@@@@UAEXXZ
-template void TArray<TEnemyFocus>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x108363f0 ?OnHeapReset@?$TArray@UTEnemyFocus@@@@UAEXXZ
-template void TArray<TEnemyFocus>::OnHeapReset();
+
 // FUNCTION: SHH 0x108364d0 ?Remove@?$TArray@UTEnemyFocus@@@@QAE_NH@Z
-template bool TArray<TEnemyFocus>::Remove(int);
+
 // FUNCTION: SHH 0x10836600 ??_G?$TArray@UTEnemyFocus@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10836640 ?At@?$TArray@UTEnemyFocus@@@@QAEAAUTEnemyFocus@@H@Z
-template TEnemyFocus& TArray<TEnemyFocus>::At(int);
+

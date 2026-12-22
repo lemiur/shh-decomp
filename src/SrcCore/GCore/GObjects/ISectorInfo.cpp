@@ -273,33 +273,33 @@ void ISectorInfo::Event_ObjectEntered(IObject* pObject, const ISectorInfo* pOldS
 // FUNCTION: SHH 0x10380800 ?CreateInstance@?$TScriptDefTemplate@UISectorInfo@@@@UAEPAUIInstance@@XZ
 // FUNCTION: SHH 0x10380980 ?GetTypeInfo@?$TScriptDefTemplate@UISectorInfo@@@@UAE?AUTTypeInfoPrim@@XZ
 
-template IInstance* TScriptDefTemplate<ISectorInfo>::CreateInstance();
-template TTypeInfoPrim TScriptDefTemplate<ISectorInfo>::GetTypeInfo();
+
+
 // FUNCTION: SHH 0x1037fd50 ??0?$TArray@UTDelayedAction@TWaterProcess@@@@QAE@XZ
-template TArray<TWaterProcess::TDelayedAction>::TArray();
+
 // FUNCTION: SHH 0x1037fdd0 ?OnHeapSwitch@?$TArray@UTDelayedAction@TWaterProcess@@@@UAEXXZ
-template void TArray<TWaterProcess::TDelayedAction>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x1037fe10 ?OnHeapReset@?$TArray@UTDelayedAction@TWaterProcess@@@@UAEXXZ
-template void TArray<TWaterProcess::TDelayedAction>::OnHeapReset();
+
 // FUNCTION: SHH 0x1037fef0 ?Add@?$TArray@UTDelayedAction@TWaterProcess@@@@QAEHABUTDelayedAction@TWaterProcess@@@Z
-template int TArray<TWaterProcess::TDelayedAction>::Add(TWaterProcess::TDelayedAction const&);
+
 // FUNCTION: SHH 0x10380050 ?Remove@?$TArray@UTDelayedAction@TWaterProcess@@@@QAE_NH@Z
-template bool TArray<TWaterProcess::TDelayedAction>::Remove(int);
+
 // FUNCTION: SHH 0x10380100 ??1?$TArray@UTDelayedAction@TWaterProcess@@@@UAE@XZ
-template TArray<TWaterProcess::TDelayedAction>::~TArray();
+
 // FUNCTION: SHH 0x10380210 ?At@?$TArray@UTDelayedAction@TWaterProcess@@@@QAEAAUTDelayedAction@TWaterProcess@@H@Z
-template TWaterProcess::TDelayedAction& TArray<TWaterProcess::TDelayedAction>::At(int);
+
 // FUNCTION: SHH 0x10380300 ?Erase@?$TArray@UTDelayedAction@TWaterProcess@@@@QAEXPAUTDelayedAction@TWaterProcess@@0@Z
-template void TArray<TWaterProcess::TDelayedAction>::Erase(TWaterProcess::TDelayedAction*, TWaterProcess::TDelayedAction*);
+
 // FUNCTION: SHH 0x10380400 ?Expand@?$TArray@UTDelayedAction@TWaterProcess@@@@AAEXH@Z
-template void TArray<TWaterProcess::TDelayedAction>::Expand(int);
+
 // FUNCTION: SHH 0x103804a0 ?MoveToNewBuffer@?$TArray@UTDelayedAction@TWaterProcess@@@@AAEXXZ
-template void TArray<TWaterProcess::TDelayedAction>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10380580 ?SetAllocLength@?$TArray@UTDelayedAction@TWaterProcess@@@@QAEXH@Z
-template void TArray<TWaterProcess::TDelayedAction>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x103807b0 ?Allocate@?$TArray@UTDelayedAction@TWaterProcess@@@@CAPAUTDelayedAction@TWaterProcess@@H@Z
-template TWaterProcess::TDelayedAction* TArray<TWaterProcess::TDelayedAction>::Allocate(int);
+
 // FUNCTION: SHH 0x103800c0 ??_G?$TArray@UTDelayedAction@TWaterProcess@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x103809b0 ?CreateDefaultInstance@?$TScriptDefTemplate@UISectorInfo@@@@MAEPAUIInstance@@XZ // The harvested instance needs byte verification.
-template IInstance* TScriptDefTemplate<ISectorInfo>::CreateDefaultInstance();
+
 // FUNCTION: SHH 0x10380b50 ??_G?$TScriptDefTemplate@UISectorInfo@@@@UAEPAXI@Z

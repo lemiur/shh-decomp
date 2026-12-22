@@ -573,10 +573,10 @@ bool TTestVariable::DoTest(ICharacter* pOverrideSubject) // FUNCTION: SHH 0x1025
 // FUNCTION: SHH 0x10256080 ??1TUpdateVariableController@@QAE@XZ // Emission depends on the controller destructor instantiation.
 // FUNCTION: SHH 0x102560f0 ??1TTestVariableController@@QAE@XZ // Emission depends on the controller destructor instantiation.
 // FUNCTION: SHH 0x10256170 ??1?$IInstancePtr@UICharacter@@@@QAE@XZ
-template IInstancePtr<ICharacter>::~IInstancePtr();
+
 // FUNCTION: SHH 0x10256180 ??$Prop_AddInstPtr@UICharacter@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$IInstancePtr@UICharacter@@@@G@Z
 // FUNCTION: SHH 0x10256630 ?At@?$TArray@UTVariableDefinition@@@@QBEABUTVariableDefinition@@H@Z
-template const TVariableDefinition& TArray<TVariableDefinition>::At(int) const;
+
 // FUNCTION: SHH 0x10256720 ??$Prop_Controller_Add__@UTUpdateVariableController@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTUpdateVariableController@@P6APAXXZP6AXPAX@Z0H@Z // Verify controller registration and sharing.
 // FUNCTION: SHH 0x10256820 ??$Prop_Controller_Add__@UTTestVariableController@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTTestVariableController@@P6APAXXZP6AXPAX@Z0H@Z // Verify controller registration and sharing.
 // FUNCTION: SHH 0x10256dc0 ??_E?$TScriptDefTemplate@UIVariableTest@@@@UAEPAXI@Z // Verify template deleting-destructor emission.
@@ -585,30 +585,30 @@ template const TVariableDefinition& TArray<TVariableDefinition>::At(int) const;
 // FUNCTION: SHH 0x10257380 ??_EIVariableUpdate@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x10256150 ??1?$TControllerInterface@IUTUpdateVariableController@@@@QAE@XZ
-template TControllerInterface<unsigned int, TUpdateVariableController>::~TControllerInterface();
+
 // FUNCTION: SHH 0x10256160 ??1?$TControllerInterface@IUTTestVariableController@@@@QAE@XZ
-template TControllerInterface<unsigned int, TTestVariableController>::~TControllerInterface();
+
 // FUNCTION: SHH 0x10256240 ?PropConstructor@?$TControllerItemInterface@UTUpdateVariableController@@@@SAPAXXZ
-template void* TControllerItemInterface<TUpdateVariableController>::PropConstructor();
+
 // FUNCTION: SHH 0x10256260 ?Destructor@?$TControllerItemInterface@UTUpdateVariableController@@@@SAXPAX@Z
-template void TControllerItemInterface<TUpdateVariableController>::Destructor(void*);
+
 // FUNCTION: SHH 0x10256310 ?PropConstructor@?$TControllerItemInterface@UTTestVariableController@@@@SAPAXXZ
-template void* TControllerItemInterface<TTestVariableController>::PropConstructor();
+
 // FUNCTION: SHH 0x10256330 ?Destructor@?$TControllerItemInterface@UTTestVariableController@@@@SAXPAX@Z
-template void TControllerItemInterface<TTestVariableController>::Destructor(void*);
+
 // FUNCTION: SHH 0x102563e0 ?Constructor@?$TControllerItemInterface@UTUpdateVariableController@@@@SAPAUTUpdateVariableController@@XZ
-template TUpdateVariableController* TControllerItemInterface<TUpdateVariableController>::Constructor();
+
 // FUNCTION: SHH 0x10256510 ?Constructor@?$TControllerItemInterface@UTTestVariableController@@@@SAPAUTTestVariableController@@XZ
-template TTestVariableController* TControllerItemInterface<TTestVariableController>::Constructor();
+
 // FUNCTION: SHH 0x10256920 ?CreateInstance@?$TScriptDefTemplate@UIVariableTest@@@@UAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IVariableTest>::CreateInstance();
+
 // FUNCTION: SHH 0x10256aa0 ?GetTypeInfo@?$TScriptDefTemplate@UIVariableTest@@@@UAE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TScriptDefTemplate<IVariableTest>::GetTypeInfo();
+
 // FUNCTION: SHH 0x10256ad0 ?CreateDefaultInstance@?$TScriptDefTemplate@UIVariableTest@@@@MAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IVariableTest>::CreateDefaultInstance();
+
 // FUNCTION: SHH 0x10256e90 ?CreateInstance@?$TScriptDefTemplate@UIVariableUpdate@@@@UAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IVariableUpdate>::CreateInstance();
+
 // FUNCTION: SHH 0x10257010 ?GetTypeInfo@?$TScriptDefTemplate@UIVariableUpdate@@@@UAE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TScriptDefTemplate<IVariableUpdate>::GetTypeInfo();
+
 // FUNCTION: SHH 0x10257040 ?CreateDefaultInstance@?$TScriptDefTemplate@UIVariableUpdate@@@@MAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IVariableUpdate>::CreateDefaultInstance();
+

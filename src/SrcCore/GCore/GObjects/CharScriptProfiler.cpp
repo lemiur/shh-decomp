@@ -90,13 +90,13 @@ int TCharScriptProfiler::Find(const char* key, bool insertIfNotFound) // FUNCTIO
 // FUNCTION: SHH 0x105937c0 ?SetDivisor@?$THash@H@@QAEXI@Z
 // FUNCTION: SHH 0x105939a0 ?FindItem@?$THash@H@@QBE?AUiterator@1@I@Z
 // FUNCTION: SHH 0x10593a60 ?AllocNode@?$THash@H@@IAEPAUTHashNode@1@XZ
-template THash<int>::THash(unsigned int);
-template bool THash<int>::Insert(unsigned int, int);
-template bool THash<int>::Find(int&, unsigned int);
-template THash<int>::iterator THash<int>::iterator::operator++(int);
-template void THash<int>::SetDivisor(unsigned int);
-template THash<int>::iterator THash<int>::FindItem(unsigned int) const;
-template THash<int>::THashNode* THash<int>::AllocNode();
+
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x10593440 ??1?$THash@H@@QAE@XZ
 // FUNCTION: SHH 0x105935b0 ??0?$TArray@PAUTProfiler@@@@QAE@XZ
@@ -105,9 +105,9 @@ template THash<int>::THashNode* THash<int>::AllocNode();
 // FUNCTION: SHH 0x10593ae0 ?Clear@?$THash@H@@QAEXXZ
 // FUNCTION: SHH 0x10593b80 ?FreeNode@?$THash@H@@IAEXPAUTHashNode@1@@Z
 
-template THash<int>::~THash();
-template TArray<TProfiler*>::TArray();
-template THash<int>::iterator::iterator(THash<int> const*);
-template THash<int>::iterator& THash<int>::iterator::operator++();
-template void THash<int>::Clear();
-template void THash<int>::FreeNode(THash<int>::THashNode*);
+
+
+
+
+
+

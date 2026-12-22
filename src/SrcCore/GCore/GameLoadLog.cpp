@@ -2,7 +2,7 @@
 #include "GameLoadLog.h"
 // FUNCTION: SHH 0x101ed5d0 ?Clear@?$TArray@I@@QAEXXZ
 
-template void TArray<unsigned int>::Clear();
+
 #include "StdColor.h"
 #include "Slayer/standard/STdStringTable.h"
 #include "Slayer/Engine/eGraphics/Helpers/RndFont.h"

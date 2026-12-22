@@ -359,6 +359,6 @@ void TRndTextureProcedure_Damage::ExecuteUpdate() // FUNCTION: SHH 0x11078590
 // FUNCTION: SHH 0x110791a0 ?Clear@?$TSList@USplatState@TRndTextureProcedure_Damage@@@@QAEXXZ
 // FUNCTION: SHH 0x11079210 ?PushBack@?$TSList@USplatState@TRndTextureProcedure_Damage@@@@QAEXABUSplatState@TRndTextureProcedure_Damage@@@Z
 
-template TSList<TRndTextureProcedure_Damage::SplatState>::~TSList();
-template void TSList<TRndTextureProcedure_Damage::SplatState>::Clear();
-template void TSList<TRndTextureProcedure_Damage::SplatState>::PushBack(const TRndTextureProcedure_Damage::SplatState&);
+
+
+

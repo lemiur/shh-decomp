@@ -1286,19 +1286,19 @@ void TGameInterface::DrawOverlay_String(const char* value, const TRGBA& color, b
 // FUNCTION: SHH 0x10211030 ?Allocate@?$TArray@PAUTMessage@@@@CAPAPAUTMessage@@H@Z
 // FUNCTION: SHH 0x10211080 ?Erase@?$TArray@PAUTMessage@@@@QAEXPAPAUTMessage@@0@Z
 
-template TArray<TMessage*>::~TArray();
-template void TArray<TMessage*>::Clear();
-template void TArray<TMessage*>::OnHeapSwitch();
-template void TArray<TMessage*>::OnHeapReset();
-template int TArray<TMessage*>::Add(TMessage* const&);
-template TString*& TArray<TString*>::At(int);
-template TMessage*& TArray<TMessage*>::At(int);
-template void TArray<TMessage*>::Expand(int);
-template void TArray<TMessage*>::MoveToNewBuffer();
-template void TArray<TMessage*>::SetAllocLength(int);
-template TMessage** TArray<TMessage*>::Allocate(int);
-template void TArray<TMessage*>::Erase(TMessage**, TMessage**);
+
+
+
+
+
+
+
+
+
+
+
+
 
 #include "TargetFinder.h"
 // FUNCTION: SHH 0x10210b50 ?At@?$TArray@UTGTargetProspect@@@@QBEABUTGTargetProspect@@H@Z
-template TGTargetProspect const& TArray<TGTargetProspect>::At(int)const ;
+

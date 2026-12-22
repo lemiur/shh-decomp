@@ -618,7 +618,7 @@ inline void hkMatrix3::getCols(hkVector4& r0, hkVector4& r1, hkVector4& r2) cons
 // FUNCTION: SHH 0x108b6b40 ??3?$hkSingleton@VhkError@@@@SAXPAX@Z
 // FUNCTION: SHH 0x108b6b90 ??_E?$hkSingleton@VhkError@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x108b6be0 ?pushBack@?$hkArray@H@@QAEXABH@Z
-template void hkArray<int>::pushBack(const int&);
+
 // FUNCTION: SHH 0x108b6c50 ??$InstantiateHavokClass@UTHavokMemoryManager@physics@@@factory@physics@@YAPAUTHavokMemoryManager@1@XZ
 // FUNCTION: SHH 0x108b6cf0 ??3hkMemory@@SAXPAX@Z
 // FUNCTION: SHH 0x108b6d10 ?reservePagesFromSystemMemory@hkMemory@@UAEXH@Z
@@ -642,7 +642,7 @@ template void hkArray<int>::pushBack(const int&);
 // FUNCTION: SHH 0x108b71e0 ??3hkThreadMemory@@SAXPAX@Z
 // FUNCTION: SHH 0x108b7200 ??$InstantiateHavokClass@UTErrorHandler@physics@@@factory@physics@@YAPAUTErrorHandler@1@XZ
 // FUNCTION: SHH 0x108b72b0 ?releaseMemory@?$hkArray@H@@IAEXXZ
-template void hkArray<int>::releaseMemory();
+
 
 inline void hkError::sectionBegin(int id, const char* sectionName) // FUNCTION: SHH 0x108b6410
 {

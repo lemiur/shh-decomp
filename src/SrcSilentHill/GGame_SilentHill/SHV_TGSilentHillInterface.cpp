@@ -1506,47 +1506,47 @@ struct IInstance;
 // FUNCTION: SHH 0x10def580 ??_G?$TArray@U?$TArray@PAUTAIStateBase@@@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10def600 ?SetLength@?$TArray@PAUIInstance@@@@QAEXHABQAUIInstance@@@Z
 
-template TArray<TArray<TAIStateBase*> >::TArray();
-template TArray<TArray<TAIStateBase*> >::~TArray();
-template void TArray<TArray<TAIStateBase*> >::OnHeapSwitch();
-template void TArray<TArray<TAIStateBase*> >::OnHeapReset();
-template void TArray<IInstance*>::InsertAtIndex(int, IInstance* const&);
-template void TArray<IInstance*>::SetLength(int, IInstance* const&);
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x10deedb0 ??0?$TArray@UTAIDB_AttributeSetRecordSHV@@@@QAE@XZ
-template TArray<TAIDB_AttributeSetRecordSHV>::TArray();
+
 // FUNCTION: SHH 0x10deee30 ??1?$TArray@UTAIDB_AttributeSetRecordSHV@@@@UAE@XZ
-template TArray<TAIDB_AttributeSetRecordSHV>::~TArray();
+
 // FUNCTION: SHH 0x10deef30 ?OnHeapSwitch@?$TArray@UTAIDB_AttributeSetRecordSHV@@@@UAEXXZ
-template void TArray<TAIDB_AttributeSetRecordSHV>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10deef70 ?OnHeapReset@?$TArray@UTAIDB_AttributeSetRecordSHV@@@@UAEXXZ
-template void TArray<TAIDB_AttributeSetRecordSHV>::OnHeapReset();
+
 // FUNCTION: SHH 0x10def9c0 ?At@?$TArray@UTAIDB_AttributeSetRecordSHV@@@@QAEAAUTAIDB_AttributeSetRecordSHV@@H@Z
-template TAIDB_AttributeSetRecordSHV& TArray<TAIDB_AttributeSetRecordSHV>::At(int);
+
 // FUNCTION: SHH 0x10defac0 ??$Destroy@PAUTAIDB_AttributeSetRecordSHV@@@opt@@YAXPAUTAIDB_AttributeSetRecordSHV@@0@Z
-template void opt::Destroy<TAIDB_AttributeSetRecordSHV*>(TAIDB_AttributeSetRecordSHV*, TAIDB_AttributeSetRecordSHV*);
+
 // FUNCTION: SHH 0x10defc00 ??$XML_ElementList@UTAIDB_AttributeSetRecordSHV@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIDB_AttributeSetRecordSHV@@@@H@Z
-template void TXMLPropertyTextStreamReader::XML_ElementList<TAIDB_AttributeSetRecordSHV>(TXMLPropertyFormatter&, char const*, TArray<TAIDB_AttributeSetRecordSHV>&, int);
+
 // FUNCTION: SHH 0x10defdd0 ??$XML_ElementList@UTAIDB_AttributeSetRecordSHV@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIDB_AttributeSetRecordSHV@@@@H@Z
-template void TXMLPropertyBinaryStreamReader::XML_ElementList<TAIDB_AttributeSetRecordSHV>(TXMLPropertyFormatter&, char const*, TArray<TAIDB_AttributeSetRecordSHV>&, int);
+
 // FUNCTION: SHH 0x10deff30 ??$XML_ElementList@UTAIDB_AttributeSetRecordSHV@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIDB_AttributeSetRecordSHV@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementList<TAIDB_AttributeSetRecordSHV>(TXMLPropertyFormatter&, char const*, TArray<TAIDB_AttributeSetRecordSHV>&, int);
+
 // FUNCTION: SHH 0x10df0100 ??$XML_ElementList@UTAIDB_AttributeSetRecordSHV@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIDB_AttributeSetRecordSHV@@@@H@Z
-template void TXMLPropertyBinaryStreamWriter::XML_ElementList<TAIDB_AttributeSetRecordSHV>(TXMLPropertyFormatter&, char const*, TArray<TAIDB_AttributeSetRecordSHV>&, int);
+
 // FUNCTION: SHH 0x10df01c0 ?SetLength@?$TArray@UTAIDB_AttributeSetRecordSHV@@@@QAEXHABUTAIDB_AttributeSetRecordSHV@@@Z
-template void TArray<TAIDB_AttributeSetRecordSHV>::SetLength(int, TAIDB_AttributeSetRecordSHV const&);
+
 // FUNCTION: SHH 0x10df0360 ?Add@?$TArray@UTAIDB_AttributeSetRecordSHV@@@@QAEHABUTAIDB_AttributeSetRecordSHV@@@Z
-template int TArray<TAIDB_AttributeSetRecordSHV>::Add(TAIDB_AttributeSetRecordSHV const&);
+
 // FUNCTION: SHH 0x10df06a0 ?Erase@?$TArray@UTAIDB_AttributeSetRecordSHV@@@@QAEXPAUTAIDB_AttributeSetRecordSHV@@0@Z
-template void TArray<TAIDB_AttributeSetRecordSHV>::Erase(TAIDB_AttributeSetRecordSHV*, TAIDB_AttributeSetRecordSHV*);
+
 // FUNCTION: SHH 0x10df07d0 ?SetAllocLength@?$TArray@UTAIDB_AttributeSetRecordSHV@@@@QAEXH@Z
-template void TArray<TAIDB_AttributeSetRecordSHV>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10df0950 ?Expand@?$TArray@UTAIDB_AttributeSetRecordSHV@@@@AAEXH@Z
-template void TArray<TAIDB_AttributeSetRecordSHV>::Expand(int);
+
 // FUNCTION: SHH 0x10df09f0 ?Allocate@?$TArray@UTAIDB_AttributeSetRecordSHV@@@@CAPAUTAIDB_AttributeSetRecordSHV@@H@Z
-template TAIDB_AttributeSetRecordSHV* TArray<TAIDB_AttributeSetRecordSHV>::Allocate(int);
+
 // FUNCTION: SHH 0x10df0a40 ?MoveToNewBuffer@?$TArray@UTAIDB_AttributeSetRecordSHV@@@@AAEXXZ
-template void TArray<TAIDB_AttributeSetRecordSHV>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10def5c0 ??_G?$TArray@UTAIDB_AttributeSetRecordSHV@@@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x10dee0f0 ??_ETGSilentHillInterface@@UAEPAXI@Z

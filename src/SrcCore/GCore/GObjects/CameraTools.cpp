@@ -422,6 +422,6 @@ void ApplyRotation(TMatrix4& aMatrix, const TVector& vAxis, float fRadians) // F
 
 // FUNCTION: SHH 0x104894a0 ?MASin@@YAMM@Z
 // FUNCTION: SHH 0x104895c0 ?Clear@?$TArray@UTColorString@@@@QAEXXZ
-template void TArray<TColorString>::Clear();
+
 
 // FUNCTION: SHH 0x10489530 ??ZTVector@@QAEAAU0@ABU0@@Z

@@ -744,14 +744,14 @@ struct TAIGoalBase;
 // FUNCTION: SHH 0x106003f0 ?SetAllocLength@?$TArray@PAUTAIGoalBase@@@@QAEXH@Z
 // FUNCTION: SHH 0x106005a0 ?Allocate@?$TArray@PAUTAIGoalBase@@@@CAPAPAUTAIGoalBase@@H@Z
 
-template TArray<TAIGoalBase*>::TArray();
-template TArray<TAIGoalBase*>::~TArray();
-template void TArray<TAIGoalBase*>::OnHeapSwitch();
-template void TArray<TAIGoalBase*>::OnHeapReset();
-template int TArray<TAIGoalBase*>::Add(TAIGoalBase* const&);
-template TAIGoalBase*& TArray<TAIGoalBase*>::At(int);
-template void TArray<TAIGoalBase*>::Erase(TAIGoalBase**, TAIGoalBase**);
-template void TArray<TAIGoalBase*>::Expand(int);
-template void TArray<TAIGoalBase*>::MoveToNewBuffer();
-template void TArray<TAIGoalBase*>::SetAllocLength(int);
-template TAIGoalBase** TArray<TAIGoalBase*>::Allocate(int);
+
+
+
+
+
+
+
+
+
+
+

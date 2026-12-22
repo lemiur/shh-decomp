@@ -337,221 +337,221 @@ void ICameraControlManagerSilentHill::Singleton_OnMapEvent(const char* szMapName
 // FUNCTION: SHH 0x10d3aa80 ??4TSHVCamComSepulcherBossCam@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x10d3ab70 ??4TCameraControlComponentBase@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x10d3aba0 ?Constructor@?$TControllerItemInterface@UTCamComAim@@@@SAPAUTCamComAim@@XZ
-template TCamComAim* TControllerItemInterface<TCamComAim>::Constructor();
+
 // FUNCTION: SHH 0x10d3ac30 ?Destructor@?$TControllerItemInterface@UTCamComAim@@@@SAXPAX@Z
-template void TControllerItemInterface<TCamComAim>::Destructor(void*);
+
 // FUNCTION: SHH 0x10d3ac80 ?Constructor@?$TControllerItemInterface@UTCamComAnim@@@@SAPAUTCamComAnim@@XZ
-template TCamComAnim* TControllerItemInterface<TCamComAnim>::Constructor();
+
 // FUNCTION: SHH 0x10d3ad10 ?Destructor@?$TControllerItemInterface@UTCamComAnim@@@@SAXPAX@Z
-template void TControllerItemInterface<TCamComAnim>::Destructor(void*);
+
 // FUNCTION: SHH 0x10d3ad60 ?Constructor@?$TControllerItemInterface@UTCamComBulletCamMode@@@@SAPAUTCamComBulletCamMode@@XZ
-template TCamComBulletCamMode* TControllerItemInterface<TCamComBulletCamMode>::Constructor();
+
 // FUNCTION: SHH 0x10d3adf0 ?Destructor@?$TControllerItemInterface@UTCamComBulletCamMode@@@@SAXPAX@Z
-template void TControllerItemInterface<TCamComBulletCamMode>::Destructor(void*);
+
 // FUNCTION: SHH 0x10d3ae40 ?Constructor@?$TControllerItemInterface@UTCamComConstantBlur@@@@SAPAUTCamComConstantBlur@@XZ
-template TCamComConstantBlur* TControllerItemInterface<TCamComConstantBlur>::Constructor();
+
 // FUNCTION: SHH 0x10d3aed0 ?Destructor@?$TControllerItemInterface@UTCamComConstantBlur@@@@SAXPAX@Z
-template void TControllerItemInterface<TCamComConstantBlur>::Destructor(void*);
+
 // FUNCTION: SHH 0x10d3af20 ?Constructor@?$TControllerItemInterface@UTCamComAlignedMelee@@@@SAPAUTCamComAlignedMelee@@XZ
-template TCamComAlignedMelee* TControllerItemInterface<TCamComAlignedMelee>::Constructor();
+
 // FUNCTION: SHH 0x10d3afb0 ?Destructor@?$TControllerItemInterface@UTCamComAlignedMelee@@@@SAXPAX@Z
-template void TControllerItemInterface<TCamComAlignedMelee>::Destructor(void*);
+
 // FUNCTION: SHH 0x10d3b000 ?Constructor@?$TControllerItemInterface@UTCamComFocus@@@@SAPAUTCamComFocus@@XZ
-template TCamComFocus* TControllerItemInterface<TCamComFocus>::Constructor();
+
 // FUNCTION: SHH 0x10d3b090 ?Destructor@?$TControllerItemInterface@UTCamComFocus@@@@SAXPAX@Z
-template void TControllerItemInterface<TCamComFocus>::Destructor(void*);
+
 // FUNCTION: SHH 0x10d3b0e0 ?Constructor@?$TControllerItemInterface@UTCamComInterpPosOverride@@@@SAPAUTCamComInterpPosOverride@@XZ
-template TCamComInterpPosOverride* TControllerItemInterface<TCamComInterpPosOverride>::Constructor();
+
 // FUNCTION: SHH 0x10d3b170 ?Destructor@?$TControllerItemInterface@UTCamComInterpPosOverride@@@@SAXPAX@Z
-template void TControllerItemInterface<TCamComInterpPosOverride>::Destructor(void*);
+
 // FUNCTION: SHH 0x10d3b1c0 ?Constructor@?$TControllerItemInterface@UTCamComPlayerOpacity@@@@SAPAUTCamComPlayerOpacity@@XZ
-template TCamComPlayerOpacity* TControllerItemInterface<TCamComPlayerOpacity>::Constructor();
+
 // FUNCTION: SHH 0x10d3b250 ?Destructor@?$TControllerItemInterface@UTCamComPlayerOpacity@@@@SAXPAX@Z
-template void TControllerItemInterface<TCamComPlayerOpacity>::Destructor(void*);
+
 // FUNCTION: SHH 0x10d3b2a0 ?Constructor@?$TControllerItemInterface@UTCamComAnchor@@@@SAPAUTCamComAnchor@@XZ
-template TCamComAnchor* TControllerItemInterface<TCamComAnchor>::Constructor();
+
 // FUNCTION: SHH 0x10d3b330 ?Destructor@?$TControllerItemInterface@UTCamComAnchor@@@@SAXPAX@Z
-template void TControllerItemInterface<TCamComAnchor>::Destructor(void*);
+
 // FUNCTION: SHH 0x10d3b380 ?Constructor@?$TControllerItemInterface@UTCamComNavigationSHV@@@@SAPAUTCamComNavigationSHV@@XZ
-template TCamComNavigationSHV* TControllerItemInterface<TCamComNavigationSHV>::Constructor();
+
 // FUNCTION: SHH 0x10d3b410 ?Destructor@?$TControllerItemInterface@UTCamComNavigationSHV@@@@SAXPAX@Z
-template void TControllerItemInterface<TCamComNavigationSHV>::Destructor(void*);
+
 // FUNCTION: SHH 0x10d3b460 ?Constructor@?$TControllerItemInterface@UTCamComCombatSHV@@@@SAPAUTCamComCombatSHV@@XZ
-template TCamComCombatSHV* TControllerItemInterface<TCamComCombatSHV>::Constructor();
+
 // FUNCTION: SHH 0x10d3b4f0 ?Destructor@?$TControllerItemInterface@UTCamComCombatSHV@@@@SAXPAX@Z
-template void TControllerItemInterface<TCamComCombatSHV>::Destructor(void*);
+
 // FUNCTION: SHH 0x10d3b540 ?Constructor@?$TControllerItemInterface@UTCamComCombatFixed@@@@SAPAUTCamComCombatFixed@@XZ
-template TCamComCombatFixed* TControllerItemInterface<TCamComCombatFixed>::Constructor();
+
 // FUNCTION: SHH 0x10d3b5d0 ?Constructor@?$TControllerItemInterface@UTCamComCockpitHat@@@@SAPAUTCamComCockpitHat@@XZ
-template TCamComCockpitHat* TControllerItemInterface<TCamComCockpitHat>::Constructor();
+
 // FUNCTION: SHH 0x10d3b660 ?Destructor@?$TControllerItemInterface@UTCamComCockpitHat@@@@SAXPAX@Z
-template void TControllerItemInterface<TCamComCockpitHat>::Destructor(void*);
+
 // FUNCTION: SHH 0x10d3b6b0 ?Constructor@?$TControllerItemInterface@UTCamComGrapple@@@@SAPAUTCamComGrapple@@XZ
-template TCamComGrapple* TControllerItemInterface<TCamComGrapple>::Constructor();
+
 // FUNCTION: SHH 0x10d3b740 ?Destructor@?$TControllerItemInterface@UTCamComGrapple@@@@SAXPAX@Z
-template void TControllerItemInterface<TCamComGrapple>::Destructor(void*);
+
 // FUNCTION: SHH 0x10d3b790 ?Constructor@?$TControllerItemInterface@UTCamComUnroller@@@@SAPAUTCamComUnroller@@XZ
-template TCamComUnroller* TControllerItemInterface<TCamComUnroller>::Constructor();
+
 // FUNCTION: SHH 0x10d3b820 ?Destructor@?$TControllerItemInterface@UTCamComUnroller@@@@SAXPAX@Z
-template void TControllerItemInterface<TCamComUnroller>::Destructor(void*);
+
 // FUNCTION: SHH 0x10d3b870 ?Constructor@?$TControllerItemInterface@UTCamComRunBob@@@@SAPAUTCamComRunBob@@XZ
-template TCamComRunBob* TControllerItemInterface<TCamComRunBob>::Constructor();
+
 // FUNCTION: SHH 0x10d3b900 ?Destructor@?$TControllerItemInterface@UTCamComRunBob@@@@SAXPAX@Z
-template void TControllerItemInterface<TCamComRunBob>::Destructor(void*);
+
 // FUNCTION: SHH 0x10d3b950 ?Constructor@?$TControllerItemInterface@UTCamComConstPosFocOffset@@@@SAPAUTCamComConstPosFocOffset@@XZ
-template TCamComConstPosFocOffset* TControllerItemInterface<TCamComConstPosFocOffset>::Constructor();
+
 // FUNCTION: SHH 0x10d3b9e0 ?Destructor@?$TControllerItemInterface@UTCamComConstPosFocOffset@@@@SAXPAX@Z
-template void TControllerItemInterface<TCamComConstPosFocOffset>::Destructor(void*);
+
 // FUNCTION: SHH 0x10d3ba30 ?Constructor@?$TControllerItemInterface@UTCamComInvestigation@@@@SAPAUTCamComInvestigation@@XZ
-template TCamComInvestigation* TControllerItemInterface<TCamComInvestigation>::Constructor();
+
 // FUNCTION: SHH 0x10d3bac0 ?Destructor@?$TControllerItemInterface@UTCamComInvestigation@@@@SAXPAX@Z
-template void TControllerItemInterface<TCamComInvestigation>::Destructor(void*);
+
 // FUNCTION: SHH 0x10d3bb10 ?Constructor@?$TControllerItemInterface@UTSHVCamComFirstPerson@@@@SAPAUTSHVCamComFirstPerson@@XZ
-template TSHVCamComFirstPerson* TControllerItemInterface<TSHVCamComFirstPerson>::Constructor();
+
 // FUNCTION: SHH 0x10d3bba0 ?Destructor@?$TControllerItemInterface@UTSHVCamComFirstPerson@@@@SAXPAX@Z
-template void TControllerItemInterface<TSHVCamComFirstPerson>::Destructor(void*);
+
 // FUNCTION: SHH 0x10d3bbf0 ?Constructor@?$TControllerItemInterface@UTSHVCamComSepulcherBossCam@@@@SAPAUTSHVCamComSepulcherBossCam@@XZ
-template TSHVCamComSepulcherBossCam* TControllerItemInterface<TSHVCamComSepulcherBossCam>::Constructor();
+
 // FUNCTION: SHH 0x10d3bc80 ?Destructor@?$TControllerItemInterface@UTSHVCamComSepulcherBossCam@@@@SAXPAX@Z
-template void TControllerItemInterface<TSHVCamComSepulcherBossCam>::Destructor(void*);
+
 // FUNCTION: SHH 0x10d3bcd0 ?Constructor@?$TControllerItemInterface@UTSHVCamComFlashlight@@@@SAPAUTSHVCamComFlashlight@@XZ
-template TSHVCamComFlashlight* TControllerItemInterface<TSHVCamComFlashlight>::Constructor();
+
 // FUNCTION: SHH 0x10d3bd60 ?Destructor@?$TControllerItemInterface@UTSHVCamComFlashlight@@@@SAXPAX@Z
-template void TControllerItemInterface<TSHVCamComFlashlight>::Destructor(void*);
+
 // FUNCTION: SHH 0x10d3bdb0 ??4?$TArray@UTSHVCamComAimPath@TCamComAim@@@@QAEAAU0@ABU0@@Z
-template TArray<TCamComAim::TSHVCamComAimPath>& TArray<TCamComAim::TSHVCamComAimPath>::operator=(TArray<TCamComAim::TSHVCamComAimPath> const&);
+
 // FUNCTION: SHH 0x10d3be90 ??4?$TArray@UTSHVCamComAimWaypoint@TCamComAim@@@@QAEAAU0@ABU0@@Z
-template TArray<TCamComAim::TSHVCamComAimWaypoint>& TArray<TCamComAim::TSHVCamComAimWaypoint>::operator=(TArray<TCamComAim::TSHVCamComAimWaypoint> const&);
+
 // FUNCTION: SHH 0x10d3bf70 ??4?$TArray@UTCameraAnim@TCamComAnim@@@@QAEAAU0@ABU0@@Z
-template TArray<TCamComAnim::TCameraAnim>& TArray<TCamComAnim::TCameraAnim>::operator=(TArray<TCamComAnim::TCameraAnim> const&);
+
 // FUNCTION: SHH 0x10d3c050 ??4?$TArray@PAUTDeathCamPos@TCamComBulletCamMode@@@@QAEAAU0@ABU0@@Z
-template TArray<TCamComBulletCamMode::TDeathCamPos*>& TArray<TCamComBulletCamMode::TDeathCamPos*>::operator=(TArray<TCamComBulletCamMode::TDeathCamPos*> const&);
+
 // FUNCTION: SHH 0x10d3c130 ??4?$TArray@UTCameraMode@TCamComNavigationSHV@@@@QAEAAU0@ABU0@@Z
-template TArray<TCamComNavigationSHV::TCameraMode>& TArray<TCamComNavigationSHV::TCameraMode>::operator=(TArray<TCamComNavigationSHV::TCameraMode> const&);
+
 // FUNCTION: SHH 0x10d3c210 ??4?$TArray@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@@QAEAAU0@ABU0@@Z
-template TArray<TCamComCombatSHV::TSHVCamComCombatWaypoint>& TArray<TCamComCombatSHV::TSHVCamComCombatWaypoint>::operator=(TArray<TCamComCombatSHV::TSHVCamComCombatWaypoint> const&);
+
 // FUNCTION: SHH 0x10d3c2f0 ??4?$TArray@UTSHVCamComCombatPathSet@TCamComCombatSHV@@@@QAEAAU0@ABU0@@Z
-template TArray<TCamComCombatSHV::TSHVCamComCombatPathSet>& TArray<TCamComCombatSHV::TSHVCamComCombatPathSet>::operator=(TArray<TCamComCombatSHV::TSHVCamComCombatPathSet> const&);
+
 // FUNCTION: SHH 0x10d3c3d0 ??4?$TArray@UTSHVCamComCombatPath@TCamComCombatSHV@@@@QAEAAU0@ABU0@@Z
-template TArray<TCamComCombatSHV::TSHVCamComCombatPath>& TArray<TCamComCombatSHV::TSHVCamComCombatPath>::operator=(TArray<TCamComCombatSHV::TSHVCamComCombatPath> const&);
+
 // FUNCTION: SHH 0x10d3c4b0 ??4?$TArray@UTCombatTarget@TCamComCombatSHV@@@@QAEAAU0@ABU0@@Z
-template TArray<TCamComCombatSHV::TCombatTarget>& TArray<TCamComCombatSHV::TCombatTarget>::operator=(TArray<TCamComCombatSHV::TCombatTarget> const&);
+
 // FUNCTION: SHH 0x10d3c590 ??4?$TArray@UTCombatTargetSequenceCategory@TCamComCombatFixed@@@@QAEAAU0@ABU0@@Z
-template TArray<TCamComCombatFixed::TCombatTargetSequenceCategory>& TArray<TCamComCombatFixed::TCombatTargetSequenceCategory>::operator=(TArray<TCamComCombatFixed::TCombatTargetSequenceCategory> const&);
+
 // FUNCTION: SHH 0x10d3c670 ??4?$TArray@UTCombatTarget@TCamComCombatFixed@@@@QAEAAU0@ABU0@@Z
-template TArray<TCamComCombatFixed::TCombatTarget>& TArray<TCamComCombatFixed::TCombatTarget>::operator=(TArray<TCamComCombatFixed::TCombatTarget> const&);
+
 // FUNCTION: SHH 0x10d3c750 ??4?$TArray@UTBehavior@TCamComGrapple@@@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x10d3c830 ?PropConstructor@?$TControllerItemInterface@UTCamComAim@@@@SAPAXXZ
-template void* TControllerItemInterface<TCamComAim>::PropConstructor();
+
 // FUNCTION: SHH 0x10d3c850 ?PropConstructor@?$TControllerItemInterface@UTCamComAnim@@@@SAPAXXZ
-template void* TControllerItemInterface<TCamComAnim>::PropConstructor();
+
 // FUNCTION: SHH 0x10d3c870 ?PropConstructor@?$TControllerItemInterface@UTCamComBulletCamMode@@@@SAPAXXZ
-template void* TControllerItemInterface<TCamComBulletCamMode>::PropConstructor();
+
 // FUNCTION: SHH 0x10d3c890 ?PropConstructor@?$TControllerItemInterface@UTCamComConstantBlur@@@@SAPAXXZ
-template void* TControllerItemInterface<TCamComConstantBlur>::PropConstructor();
+
 // FUNCTION: SHH 0x10d3c8b0 ?PropConstructor@?$TControllerItemInterface@UTCamComAlignedMelee@@@@SAPAXXZ
-template void* TControllerItemInterface<TCamComAlignedMelee>::PropConstructor();
+
 // FUNCTION: SHH 0x10d3c8d0 ?PropConstructor@?$TControllerItemInterface@UTCamComFocus@@@@SAPAXXZ
-template void* TControllerItemInterface<TCamComFocus>::PropConstructor();
+
 // FUNCTION: SHH 0x10d3c8f0 ?PropConstructor@?$TControllerItemInterface@UTCamComInterpPosOverride@@@@SAPAXXZ
-template void* TControllerItemInterface<TCamComInterpPosOverride>::PropConstructor();
+
 // FUNCTION: SHH 0x10d3c910 ?PropConstructor@?$TControllerItemInterface@UTCamComPlayerOpacity@@@@SAPAXXZ
-template void* TControllerItemInterface<TCamComPlayerOpacity>::PropConstructor();
+
 // FUNCTION: SHH 0x10d3c930 ?PropConstructor@?$TControllerItemInterface@UTCamComAnchor@@@@SAPAXXZ
-template void* TControllerItemInterface<TCamComAnchor>::PropConstructor();
+
 // FUNCTION: SHH 0x10d3c950 ?PropConstructor@?$TControllerItemInterface@UTCamComNavigationSHV@@@@SAPAXXZ
-template void* TControllerItemInterface<TCamComNavigationSHV>::PropConstructor();
+
 // FUNCTION: SHH 0x10d3c970 ?PropConstructor@?$TControllerItemInterface@UTCamComCombatSHV@@@@SAPAXXZ
-template void* TControllerItemInterface<TCamComCombatSHV>::PropConstructor();
+
 // FUNCTION: SHH 0x10d3c990 ?PropConstructor@?$TControllerItemInterface@UTCamComCockpitHat@@@@SAPAXXZ
-template void* TControllerItemInterface<TCamComCockpitHat>::PropConstructor();
+
 // FUNCTION: SHH 0x10d3c9b0 ?PropConstructor@?$TControllerItemInterface@UTCamComGrapple@@@@SAPAXXZ
-template void* TControllerItemInterface<TCamComGrapple>::PropConstructor();
+
 // FUNCTION: SHH 0x10d3c9d0 ?PropConstructor@?$TControllerItemInterface@UTCamComUnroller@@@@SAPAXXZ
-template void* TControllerItemInterface<TCamComUnroller>::PropConstructor();
+
 // FUNCTION: SHH 0x10d3c9f0 ?PropConstructor@?$TControllerItemInterface@UTCamComRunBob@@@@SAPAXXZ
-template void* TControllerItemInterface<TCamComRunBob>::PropConstructor();
+
 // FUNCTION: SHH 0x10d3ca10 ?PropConstructor@?$TControllerItemInterface@UTCamComConstPosFocOffset@@@@SAPAXXZ
-template void* TControllerItemInterface<TCamComConstPosFocOffset>::PropConstructor();
+
 // FUNCTION: SHH 0x10d3ca30 ?PropConstructor@?$TControllerItemInterface@UTCamComInvestigation@@@@SAPAXXZ
-template void* TControllerItemInterface<TCamComInvestigation>::PropConstructor();
+
 // FUNCTION: SHH 0x10d3ca50 ?PropConstructor@?$TControllerItemInterface@UTSHVCamComFirstPerson@@@@SAPAXXZ
-template void* TControllerItemInterface<TSHVCamComFirstPerson>::PropConstructor();
+
 // FUNCTION: SHH 0x10d3ca70 ?PropConstructor@?$TControllerItemInterface@UTSHVCamComSepulcherBossCam@@@@SAPAXXZ
-template void* TControllerItemInterface<TSHVCamComSepulcherBossCam>::PropConstructor();
+
 // FUNCTION: SHH 0x10d3ca90 ?PropConstructor@?$TControllerItemInterface@UTSHVCamComFlashlight@@@@SAPAXXZ
-template void* TControllerItemInterface<TSHVCamComFlashlight>::PropConstructor();
+
 // FUNCTION: SHH 0x10d3cab0 ?Reset@?$TArray@UTSHVCamComAimPath@TCamComAim@@@@QAEXXZ
-template void TArray<TCamComAim::TSHVCamComAimPath>::Reset();
+
 // FUNCTION: SHH 0x10d3cb70 ?Add@?$TArray@UTSHVCamComAimPath@TCamComAim@@@@QAEXABU1@@Z
-template void TArray<TCamComAim::TSHVCamComAimPath>::Add(TArray<TCamComAim::TSHVCamComAimPath> const&);
+
 // FUNCTION: SHH 0x10d3cc00 ?Reset@?$TArray@UTSHVCamComAimWaypoint@TCamComAim@@@@QAEXXZ
-template void TArray<TCamComAim::TSHVCamComAimWaypoint>::Reset();
+
 // FUNCTION: SHH 0x10d3ccc0 ?Reset@?$TArray@UTCameraAnim@TCamComAnim@@@@QAEXXZ
-template void TArray<TCamComAnim::TCameraAnim>::Reset();
+
 // FUNCTION: SHH 0x10d3cd80 ?Add@?$TArray@UTCameraAnim@TCamComAnim@@@@QAEXABU1@@Z
-template void TArray<TCamComAnim::TCameraAnim>::Add(TArray<TCamComAnim::TCameraAnim> const&);
+
 // FUNCTION: SHH 0x10d3ce10 ?Reset@?$TArray@PAUTDeathCamPos@TCamComBulletCamMode@@@@QAEXXZ
-template void TArray<TCamComBulletCamMode::TDeathCamPos*>::Reset();
+
 // FUNCTION: SHH 0x10d3cec0 ?Add@?$TArray@PAUTDeathCamPos@TCamComBulletCamMode@@@@QAEXABU1@@Z
-template void TArray<TCamComBulletCamMode::TDeathCamPos*>::Add(TArray<TCamComBulletCamMode::TDeathCamPos*> const&);
+
 // FUNCTION: SHH 0x10d3cf50 ?Reset@?$TArray@UTCameraMode@TCamComNavigationSHV@@@@QAEXXZ
-template void TArray<TCamComNavigationSHV::TCameraMode>::Reset();
+
 // FUNCTION: SHH 0x10d3d010 ?Add@?$TArray@UTCameraMode@TCamComNavigationSHV@@@@QAEXABU1@@Z
-template void TArray<TCamComNavigationSHV::TCameraMode>::Add(TArray<TCamComNavigationSHV::TCameraMode> const&);
+
 // FUNCTION: SHH 0x10d3d0a0 ?Reset@?$TArray@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@@QAEXXZ
-template void TArray<TCamComCombatSHV::TSHVCamComCombatWaypoint>::Reset();
+
 // FUNCTION: SHH 0x10d3d160 ?Add@?$TArray@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@@QAEXABU1@@Z
-template void TArray<TCamComCombatSHV::TSHVCamComCombatWaypoint>::Add(TArray<TCamComCombatSHV::TSHVCamComCombatWaypoint> const&);
+
 // FUNCTION: SHH 0x10d3d1f0 ?Reset@?$TArray@UTSHVCamComCombatPathSet@TCamComCombatSHV@@@@QAEXXZ
-template void TArray<TCamComCombatSHV::TSHVCamComCombatPathSet>::Reset();
+
 // FUNCTION: SHH 0x10d3d2b0 ?Add@?$TArray@UTSHVCamComCombatPathSet@TCamComCombatSHV@@@@QAEXABU1@@Z
-template void TArray<TCamComCombatSHV::TSHVCamComCombatPathSet>::Add(TArray<TCamComCombatSHV::TSHVCamComCombatPathSet> const&);
+
 // FUNCTION: SHH 0x10d3d340 ?Reset@?$TArray@UTSHVCamComCombatPath@TCamComCombatSHV@@@@QAEXXZ
-template void TArray<TCamComCombatSHV::TSHVCamComCombatPath>::Reset();
+
 // FUNCTION: SHH 0x10d3d400 ?Add@?$TArray@UTSHVCamComCombatPath@TCamComCombatSHV@@@@QAEXABU1@@Z
-template void TArray<TCamComCombatSHV::TSHVCamComCombatPath>::Add(TArray<TCamComCombatSHV::TSHVCamComCombatPath> const&);
+
 // FUNCTION: SHH 0x10d3d490 ?Reset@?$TArray@UTCombatTarget@TCamComCombatSHV@@@@QAEXXZ
-template void TArray<TCamComCombatSHV::TCombatTarget>::Reset();
+
 // FUNCTION: SHH 0x10d3d570 ?Add@?$TArray@UTCombatTarget@TCamComCombatSHV@@@@QAEXABU1@@Z
-template void TArray<TCamComCombatSHV::TCombatTarget>::Add(TArray<TCamComCombatSHV::TCombatTarget> const&);
+
 // FUNCTION: SHH 0x10d3d600 ?Reset@?$TArray@UTCombatTargetSequenceCategory@TCamComCombatFixed@@@@QAEXXZ
-template void TArray<TCamComCombatFixed::TCombatTargetSequenceCategory>::Reset();
+
 // FUNCTION: SHH 0x10d3d6c0 ?Add@?$TArray@UTCombatTargetSequenceCategory@TCamComCombatFixed@@@@QAEXABU1@@Z
-template void TArray<TCamComCombatFixed::TCombatTargetSequenceCategory>::Add(TArray<TCamComCombatFixed::TCombatTargetSequenceCategory> const&);
+
 // FUNCTION: SHH 0x10d3d750 ?Reset@?$TArray@UTCombatTarget@TCamComCombatFixed@@@@QAEXXZ
-template void TArray<TCamComCombatFixed::TCombatTarget>::Reset();
+
 // FUNCTION: SHH 0x10d3d810 ?Add@?$TArray@UTCombatTarget@TCamComCombatFixed@@@@QAEXABU1@@Z
-template void TArray<TCamComCombatFixed::TCombatTarget>::Add(TArray<TCamComCombatFixed::TCombatTarget> const&);
+
 // FUNCTION: SHH 0x10d3d8a0 ?Reset@?$TArray@UTBehavior@TCamComGrapple@@@@QAEXXZ
 // FUNCTION: SHH 0x10d3d970 ?Add@?$TArray@UTBehavior@TCamComGrapple@@@@QAEXABU1@@Z
 // FUNCTION: SHH 0x10d3da00 ??$Add@PBUTSHVCamComAimPath@TCamComAim@@@?$TArray@UTSHVCamComAimPath@TCamComAim@@@@QAEXPBUTSHVCamComAimPath@TCamComAim@@0@Z
-template void TArray<TCamComAim::TSHVCamComAimPath>::Add<TCamComAim::TSHVCamComAimPath const*>(TCamComAim::TSHVCamComAimPath const*, TCamComAim::TSHVCamComAimPath const*);
+
 // FUNCTION: SHH 0x10d3da40 ??$Add@PBUTCameraAnim@TCamComAnim@@@?$TArray@UTCameraAnim@TCamComAnim@@@@QAEXPBUTCameraAnim@TCamComAnim@@0@Z
-template void TArray<TCamComAnim::TCameraAnim>::Add<TCamComAnim::TCameraAnim const*>(TCamComAnim::TCameraAnim const*, TCamComAnim::TCameraAnim const*);
+
 // FUNCTION: SHH 0x10d3da80 ??$Add@PBQAUTDeathCamPos@TCamComBulletCamMode@@@?$TArray@PAUTDeathCamPos@TCamComBulletCamMode@@@@QAEXPBQAUTDeathCamPos@TCamComBulletCamMode@@0@Z
-template void TArray<TCamComBulletCamMode::TDeathCamPos*>::Add<TCamComBulletCamMode::TDeathCamPos* const*>(TCamComBulletCamMode::TDeathCamPos* const*, TCamComBulletCamMode::TDeathCamPos* const*);
+
 // FUNCTION: SHH 0x10d3dac0 ??$Add@PBUTCameraMode@TCamComNavigationSHV@@@?$TArray@UTCameraMode@TCamComNavigationSHV@@@@QAEXPBUTCameraMode@TCamComNavigationSHV@@0@Z
-template void TArray<TCamComNavigationSHV::TCameraMode>::Add<TCamComNavigationSHV::TCameraMode const*>(TCamComNavigationSHV::TCameraMode const*, TCamComNavigationSHV::TCameraMode const*);
+
 // FUNCTION: SHH 0x10d3db00 ??$Add@PBUTSHVCamComCombatWaypoint@TCamComCombatSHV@@@?$TArray@UTSHVCamComCombatWaypoint@TCamComCombatSHV@@@@QAEXPBUTSHVCamComCombatWaypoint@TCamComCombatSHV@@0@Z
-template void TArray<TCamComCombatSHV::TSHVCamComCombatWaypoint>::Add<TCamComCombatSHV::TSHVCamComCombatWaypoint const*>(TCamComCombatSHV::TSHVCamComCombatWaypoint const*, TCamComCombatSHV::TSHVCamComCombatWaypoint const*);
+
 // FUNCTION: SHH 0x10d3db40 ??$Add@PBUTSHVCamComCombatPathSet@TCamComCombatSHV@@@?$TArray@UTSHVCamComCombatPathSet@TCamComCombatSHV@@@@QAEXPBUTSHVCamComCombatPathSet@TCamComCombatSHV@@0@Z
-template void TArray<TCamComCombatSHV::TSHVCamComCombatPathSet>::Add<TCamComCombatSHV::TSHVCamComCombatPathSet const*>(TCamComCombatSHV::TSHVCamComCombatPathSet const*, TCamComCombatSHV::TSHVCamComCombatPathSet const*);
+
 // FUNCTION: SHH 0x10d3db80 ??$Add@PBUTSHVCamComCombatPath@TCamComCombatSHV@@@?$TArray@UTSHVCamComCombatPath@TCamComCombatSHV@@@@QAEXPBUTSHVCamComCombatPath@TCamComCombatSHV@@0@Z
-template void TArray<TCamComCombatSHV::TSHVCamComCombatPath>::Add<TCamComCombatSHV::TSHVCamComCombatPath const*>(TCamComCombatSHV::TSHVCamComCombatPath const*, TCamComCombatSHV::TSHVCamComCombatPath const*);
+
 // FUNCTION: SHH 0x10d3dbc0 ??$Add@PBUTCombatTarget@TCamComCombatSHV@@@?$TArray@UTCombatTarget@TCamComCombatSHV@@@@QAEXPBUTCombatTarget@TCamComCombatSHV@@0@Z
-template void TArray<TCamComCombatSHV::TCombatTarget>::Add<TCamComCombatSHV::TCombatTarget const*>(TCamComCombatSHV::TCombatTarget const*, TCamComCombatSHV::TCombatTarget const*);
+
 // FUNCTION: SHH 0x10d3dc00 ??$Add@PBUTCombatTargetSequenceCategory@TCamComCombatFixed@@@?$TArray@UTCombatTargetSequenceCategory@TCamComCombatFixed@@@@QAEXPBUTCombatTargetSequenceCategory@TCamComCombatFixed@@0@Z
-template void TArray<TCamComCombatFixed::TCombatTargetSequenceCategory>::Add<TCamComCombatFixed::TCombatTargetSequenceCategory const*>(TCamComCombatFixed::TCombatTargetSequenceCategory const*, TCamComCombatFixed::TCombatTargetSequenceCategory const*);
+
 // FUNCTION: SHH 0x10d3dc40 ??$Add@PBUTCombatTarget@TCamComCombatFixed@@@?$TArray@UTCombatTarget@TCamComCombatFixed@@@@QAEXPBUTCombatTarget@TCamComCombatFixed@@0@Z
-template void TArray<TCamComCombatFixed::TCombatTarget>::Add<TCamComCombatFixed::TCombatTarget const*>(TCamComCombatFixed::TCombatTarget const*, TCamComCombatFixed::TCombatTarget const*);
+
 // FUNCTION: SHH 0x10d3dc80 ??$Add@PBUTBehavior@TCamComGrapple@@@?$TArray@UTBehavior@TCamComGrapple@@@@QAEXPBUTBehavior@TCamComGrapple@@0@Z
 // FUNCTION: SHH 0x10d3f0c0 ?CreateInstance@?$TScriptDefTemplate@UICameraControlManagerSilentHill@@@@UAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<ICameraControlManagerSilentHill>::CreateInstance();
+
 // FUNCTION: SHH 0x10d3f240 ?GetTypeInfo@?$TScriptDefTemplate@UICameraControlManagerSilentHill@@@@UAE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TScriptDefTemplate<ICameraControlManagerSilentHill>::GetTypeInfo();
+
 // FUNCTION: SHH 0x10d3f270 ?CreateDefaultInstance@?$TScriptDefTemplate@UICameraControlManagerSilentHill@@@@MAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<ICameraControlManagerSilentHill>::CreateDefaultInstance();
+
 // FUNCTION: SHH 0x10d3f410 ??_E?$TScriptDefTemplate@UICameraControlManagerSilentHill@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10d3dcc0 ??$Prop_Controller_Add__@UTCamComFocus@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTCamComFocus@@P6APAXXZP6AXPAX@Z0H@Z
 // FUNCTION: SHH 0x10d3ddc0 ??$Prop_Controller_Add__@UTCamComBulletCamMode@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTCamComBulletCamMode@@P6APAXXZP6AXPAX@Z0H@Z

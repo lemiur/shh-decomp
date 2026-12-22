@@ -1012,33 +1012,33 @@ struct TNMEdge;
 // FUNCTION: SHH 0x10333be0 ?Erase@?$TArray@UTNMFaceLocater@@@@QAEXPAUTNMFaceLocater@@0@Z
 // FUNCTION: SHH 0x10333ce0 ?Erase@?$TArray@PAUTNMEdge@@@@QAEXPAPAUTNMEdge@@0@Z
 
-template TArray<TNMFaceLocater>::TArray();
-template TArray<TNMFaceLocater>::~TArray();
-template void TArray<TNMFaceLocater>::Clear();
-template void TArray<TNMFaceLocater>::Reset();
-template void TArray<TNMFaceLocater>::OnHeapSwitch();
-template void TArray<TNMFaceLocater>::OnHeapReset();
-template int TArray<TNMFaceLocater>::Add(TNMFaceLocater const&);
-template TArray<TNMEdge*>::~TArray();
-template void TArray<TNMEdge*>::Clear();
-template void TArray<TNMEdge*>::OnHeapSwitch();
-template void TArray<TNMEdge*>::OnHeapReset();
-template int TArray<TNMEdge*>::Add(TNMEdge* const&);
-template bool TArray<TNMEdge*>::Contains(TNMEdge* const&)const ;
-template TNMFaceLocater& TArray<TNMFaceLocater>::At(int);
-template void TArray<TNMFaceLocater>::Expand(int);
-template void TArray<TNMFaceLocater>::MoveToNewBuffer();
-template void TArray<TNMEdge*>::Expand(int);
-template void TArray<TNMEdge*>::MoveToNewBuffer();
-template void TArray<TNMFaceLocater>::SetAllocLength(int);
-template TNMFaceLocater* TArray<TNMFaceLocater>::Allocate(int);
-template void TArray<TNMEdge*>::SetAllocLength(int);
-template TNMEdge** TArray<TNMEdge*>::Allocate(int);
-template void TArray<TNMFaceLocater>::Erase(TNMFaceLocater*, TNMFaceLocater*);
-template void TArray<TNMEdge*>::Erase(TNMEdge**, TNMEdge**);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x103332d0 ??$rtti_cast@UIInteractiveMesh@@@@YAPAUIInteractiveMesh@@PAUTRTTI@@@Z
-template IInteractiveMesh* rtti_cast<IInteractiveMesh>(TRTTI*);
+
 
 
 

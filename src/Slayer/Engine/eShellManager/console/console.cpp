@@ -2937,59 +2937,59 @@ void TConsoleBase::VariableFinalImpl::GetSortedList(TArray<TString>* lpdVariable
 // FUNCTION: SHH 0x10f5f8e0 ??$Move@PAUTTextWrap@TConsole@@PAU12@@opt@@YAXPAUTTextWrap@TConsole@@00@Z
 // FUNCTION: SHH 0x10f5f9b0 ?Erase@?$TArray@UTDebugString@TConsole@@@@QAEXPAUTDebugString@TConsole@@0@Z
 // FUNCTION: SHH 0x10f5fad0 ??$placement_new@UTDebugString@TConsole@@U12@@@YAPAUTDebugString@TConsole@@PAXABU01@@Z
-template TArray<TConsole::TTextWrap::TWrapInfo>::TArray<TConsole::TTextWrap::TWrapInfo>();
-template TArray<TConsole::TTextWrap::TWrapInfo>::~TArray<TConsole::TTextWrap::TWrapInfo>();
-template void TArray<TConsole::TTextWrap::TWrapInfo>::Clear();
-template void TArray<TConsole::TTextWrap::TWrapInfo>::OnHeapSwitch();
-template void TArray<TConsole::TTextWrap::TWrapInfo>::OnHeapReset();
-template int TArray<TConsole::TTextWrap::TWrapInfo>::Add(const TConsole::TTextWrap::TWrapInfo& value);
-template TArray<TConsoleWindow *>::TArray<TConsoleWindow *>();
-template TArray<TConsoleWindow *>::~TArray<TConsoleWindow *>();
-template void TArray<TConsoleWindow *>::OnHeapSwitch();
-template void TArray<TConsoleWindow *>::OnHeapReset();
-template int TArray<TConsoleWindow *>::Add(TConsoleWindow* const& value);
-template TArray<TConsole::TTextWrap>::TArray<TConsole::TTextWrap>();
-template TArray<TConsole::TTextWrap>::~TArray<TConsole::TTextWrap>();
-template void TArray<TConsole::TTextWrap>::OnHeapSwitch();
-template void TArray<TConsole::TTextWrap>::OnHeapReset();
-template int TArray<TConsole::TTextWrap>::Add(const TConsole::TTextWrap& value);
-template TArray<TConsole::TDebugString>::TArray<TConsole::TDebugString>();
-template TArray<TConsole::TDebugString>::~TArray<TConsole::TDebugString>();
-template void TArray<TConsole::TDebugString>::Clear();
-template void TArray<TConsole::TDebugString>::OnHeapSwitch();
-template void TArray<TConsole::TDebugString>::OnHeapReset();
-template int TArray<TConsole::TDebugString>::Add(const TConsole::TDebugString& value);
-template void ClearAndDelete<TArray<TConsoleWindow *> >(TArray<TConsoleWindow *>& c);
-template TArray<TConsole::TTextWrap::TWrapInfo>::TArray<TConsole::TTextWrap::TWrapInfo>(const TArray<TConsole::TTextWrap::TWrapInfo>& srcArray);
-template TConsole::TTextWrap::TWrapInfo& TArray<TConsole::TTextWrap::TWrapInfo>::At(int _idx);
-template void TArray<TConsole::TTextWrap::TWrapInfo>::Expand(int newCount);
-template void TArray<TConsole::TTextWrap::TWrapInfo>::MoveToNewBuffer();
-template void TArray<TConsoleWindow *>::Clear();
-template TConsoleWindow*& TArray<TConsoleWindow *>::At(int _idx);
-template bool TArray<TConsoleWindow *>::Remove(int i);
-template int TArray<TConsoleWindow *>::Idx(TConsoleWindow* const& value) const;
-template void TArray<TConsoleWindow *>::Expand(int newCount);
-template void TArray<TConsoleWindow *>::MoveToNewBuffer();
-template TConsole::TTextWrap& TArray<TConsole::TTextWrap>::At(int _idx);
-template void TArray<TConsole::TTextWrap>::Expand(int newCount);
-template void TArray<TConsole::TTextWrap>::MoveToNewBuffer();
-template TConsole::TDebugString& TArray<TConsole::TDebugString>::At(int _idx);
-template void TArray<TConsole::TDebugString>::Expand(int newCount);
-template void TArray<TConsole::TDebugString>::MoveToNewBuffer();
-template void TArray<TConsole::TTextWrap::TWrapInfo>::Add(const TArray<TConsole::TTextWrap::TWrapInfo>& other);
-template void TArray<TConsole::TTextWrap::TWrapInfo>::SetAllocLength(int nElement);
-template TConsole::TTextWrap::TWrapInfo* TArray<TConsole::TTextWrap::TWrapInfo>::Allocate(int numElements);
-template void TArray<TConsoleWindow *>::Erase(TConsoleWindow** first, TConsoleWindow** last);
-template void TArray<TConsoleWindow *>::SetAllocLength(int nElement);
-template TConsoleWindow** TArray<TConsoleWindow *>::Allocate(int numElements);
-template void TArray<TConsole::TTextWrap>::SetAllocLength(int nElement);
-template TConsole::TTextWrap* TArray<TConsole::TTextWrap>::Allocate(int numElements);
-template void opt::UninitializedCopy<TConsole::TTextWrap *,TConsole::TTextWrap *>(TConsole::TTextWrap* first, TConsole::TTextWrap* last, TConsole::TTextWrap* where);
-template void TArray<TConsole::TDebugString>::SetAllocLength(int nElement);
-template TConsole::TDebugString* TArray<TConsole::TDebugString>::Allocate(int numElements);
-template void TArray<TConsole::TTextWrap::TWrapInfo>::Erase(TConsole::TTextWrap::TWrapInfo* first, TConsole::TTextWrap::TWrapInfo* last);
-template void TArray<TConsole::TTextWrap::TWrapInfo>::Add<TConsole::TTextWrap::TWrapInfo const *>(const TConsole::TTextWrap::TWrapInfo* first, const TConsole::TTextWrap::TWrapInfo* last);
-template void TArray<TConsole::TTextWrap>::Erase(TConsole::TTextWrap* first, TConsole::TTextWrap* last);
-template void opt::Move<TConsole::TTextWrap *,TConsole::TTextWrap *>(TConsole::TTextWrap* first, TConsole::TTextWrap* last, TConsole::TTextWrap* where);
-template void TArray<TConsole::TDebugString>::Erase(TConsole::TDebugString* first, TConsole::TDebugString* last);
-template void THashString<TString, 37>::AccumulateNames(TArray<const char*>& dName) const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

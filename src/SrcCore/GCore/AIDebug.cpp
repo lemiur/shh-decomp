@@ -627,34 +627,34 @@ unsigned int TAIDebugMgr::GetNumWalkable(TAI* pAI) // FUNCTION: SHH 0x1066eb40
 // FUNCTION: SHH 0x10670510 ?OnHeapReset@?$TArray@PAX@@UAEXXZ
 // FUNCTION: SHH 0x106705d0 ??_E?$TArray@PAX@@UAEPAXI@Z
 
-template TArray<TAIObjectBase*>::TArray(TArray<TAIObjectBase*> const&);
-template TArray<TAIDebugMsg*>::TArray(TArray<TAIDebugMsg*> const&);
-template int TArray<void*>::Add(void* const&);
-template bool TArray<void*>::Remove(int);
-template bool TArray<TAIObjectBase*>::Remove(int);
-template void TArray<TAI*>::Clear();
-template void TArray<TAIDebugMsg*>::Clear();
-template bool TArray<TAIDebugMsg*>::Remove(int);
-template void*& TArray<void*>::At(int);
-template void TArray<void*>::Erase(void**, void**);
-template void TArray<void*>::Expand(int);
-template void TArray<void*>::MoveToNewBuffer();
-template TAIObjectBase* const& TArray<TAIObjectBase*>::At(int)const ;
-template void TArray<TAIObjectBase*>::Add<TAIObjectBase* const*>(TAIObjectBase* const*, TAIObjectBase* const*);
-template TAIDebugMsg* const& TArray<TAIDebugMsg*>::At(int)const ;
-template void TArray<TAIDebugMsg*>::Add<TAIDebugMsg* const*>(TAIDebugMsg* const*, TAIDebugMsg* const*);
-template void TArray<void*>::SetAllocLength(int);
-template void** TArray<void*>::Allocate(int);
-template TArray<void*>::TArray();
-template TArray<void*>::~TArray();
-template void TArray<void*>::OnHeapSwitch();
-template void TArray<void*>::OnHeapReset();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // FUNCTION: SHH 0x1066f650 ?Clear@?$TArray@U?$IInstancePtr@UIAIHint@@@@@@QAEXXZ
-template void TArray<IInstancePtr<IAIHint> >::Clear();
+
 // FUNCTION: SHH 0x1066f8e0 ?Add@?$TArray@PAUTAIObjectBase@@@@QAEXABU1@@Z
-template void TArray<TAIObjectBase*>::Add(TArray<TAIObjectBase*> const&);
+
 // FUNCTION: SHH 0x1066fae0 ?Add@?$TArray@PAUTAIDebugMsg@@@@QAEXABU1@@Z
-template void TArray<TAIDebugMsg*>::Add(TArray<TAIDebugMsg*> const&);
+
 // GLOBAL: SHH 0x11a9d800
 TMap<TAI*, unsigned int> TAIDebugMgr::m_dPathCounts;
 
@@ -685,16 +685,16 @@ TMap<void*, TAIObjectBase*> TAIDebugMgr::m_dDebugRenderObjects;
 TMap<void*, TAIObjectBase*> TAIDebugMgr::m_dDebugTextObjects;
 
 // FUNCTION: SHH 0x1066f150 ?Get@?$TMap@PAXPAUTAIObjectBase@@@@QBE_NABQAXAAPAUTAIObjectBase@@@Z
-template bool TMap<void*, TAIObjectBase*>::Get(void* const&, TAIObjectBase*&) const;
+
 // FUNCTION: SHH 0x1066f1e0 ?ClearAt@?$TMap@PAXPAUTAIObjectBase@@@@QAEXABQAX@Z
-template void TMap<void*, TAIObjectBase*>::ClearAt(void* const&);
+
 // FUNCTION: SHH 0x1066f270 ?Get@?$TMap@PAUTAI@@I@@QBE_NABQAUTAI@@AAI@Z
-template bool TMap<TAI*, unsigned int>::Get(TAI* const&, unsigned int&) const;
+
 // FUNCTION: SHH 0x1066f300 ?Set@?$TMap@PAUTAI@@I@@QAEXABQAUTAI@@ABI@Z
-template void TMap<TAI*, unsigned int>::Set(TAI* const&, unsigned int const&);
+
 // FUNCTION: SHH 0x1066f480 ?Get@?$TMap@PAUTAI@@PAUTAIDebugMsg@@@@QBE_NABQAUTAI@@AAPAUTAIDebugMsg@@@Z
-template bool TMap<TAI*, TAIDebugMsg*>::Get(TAI* const&, TAIDebugMsg*&) const;
+
 // FUNCTION: SHH 0x1066f510 ?Set@?$TMap@PAUTAI@@PAUTAIDebugMsg@@@@QAEXABQAUTAI@@ABQAUTAIDebugMsg@@@Z
-template void TMap<TAI*, TAIDebugMsg*>::Set(TAI* const&, TAIDebugMsg* const&);
+
 // FUNCTION: SHH 0x1066f5c0 ?ClearAt@?$TMap@PAUTAI@@PAUTAIDebugMsg@@@@QAEXABQAUTAI@@@Z
-template void TMap<TAI*, TAIDebugMsg*>::ClearAt(TAI* const&);
+

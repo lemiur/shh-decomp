@@ -212,11 +212,11 @@ void TAIMovementControllerIMSInteract::DebugText(TArray<TString>& text, TAI* pAI
 // FUNCTION: SHH 0x106a02d0 ??1TInteractiveMeshInfo@@QAE@XZ
 
 // FUNCTION: SHH 0x106a0330 ??0?$TArray@UTInteractiveMeshEntry@@@@QAE@XZ
-template TArray<TInteractiveMeshEntry>::TArray();
+
 // FUNCTION: SHH 0x106a03b0 ??1?$TArray@UTInteractiveMeshEntry@@@@UAE@XZ
-template TArray<TInteractiveMeshEntry>::~TArray();
+
 // FUNCTION: SHH 0x106a04c0 ?OnHeapSwitch@?$TArray@UTInteractiveMeshEntry@@@@UAEXXZ
-template void TArray<TInteractiveMeshEntry>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x106a0500 ?OnHeapReset@?$TArray@UTInteractiveMeshEntry@@@@UAEXXZ
-template void TArray<TInteractiveMeshEntry>::OnHeapReset();
+
 // FUNCTION: SHH 0x106a05e0 ??_E?$TArray@UTInteractiveMeshEntry@@@@UAEPAXI@Z

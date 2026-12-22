@@ -3362,17 +3362,17 @@ void IPickup::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x10434e2
 
 // FUNCTION: SHH 0x10438050 ?GetTypeInfo@?$TScriptDefTemplate@UIPickup@@@@UAE?AUTTypeInfoPrim@@XZ
 
-template TTypeInfoPrim TScriptDefTemplate<IPickup>::GetTypeInfo();
+
 
 // FUNCTION: SHH 0x10437ed0 ?CreateInstance@?$TScriptDefTemplate@UIPickup@@@@UAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IPickup>::CreateInstance();
+
 // FUNCTION: SHH 0x10438080 ?CreateDefaultInstance@?$TScriptDefTemplate@UIPickup@@@@MAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IPickup>::CreateDefaultInstance();
+
 
 // FUNCTION: SHH 0x10437ce0 ?At@?$TArray@UTCapsuleDef@@@@QBEABUTCapsuleDef@@H@Z
-template const TCapsuleDef& TArray<TCapsuleDef>::At(int) const ;
+
 
 // FUNCTION: SHH 0x10437de0 ?At@?$TArray@UTGlobalCue@@@@QAEAAUTGlobalCue@@H@Z
-template TGlobalCue& TArray<TGlobalCue>::At(int);
+
 // FUNCTION: SHH 0x10437b40 ??_GIPickup@@UAEPAXI@Z
 // FUNCTION: SHH 0x10438220 ??_G?$TScriptDefTemplate@UIPickup@@@@UAEPAXI@Z

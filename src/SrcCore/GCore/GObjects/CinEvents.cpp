@@ -1273,61 +1273,61 @@ void TCinEvent_PlayFootStep::TFootstepFrame::XML_Serialize(TXMLPropertyFormatter
 // FUNCTION: SHH 0x10751400 ?XML_GetInstName@TCinEvent_SetFacialMood@@UBEPBDXZ
 
 // FUNCTION: SHH 0x10751640 ?Add@?$TArray@UTTextureHintRecord@@@@QAEHABUTTextureHintRecord@@@Z
-template int TArray<TTextureHintRecord>::Add(TTextureHintRecord const&);
+
 // FUNCTION: SHH 0x10751e10 ?Expand@?$TArray@UTTextureHintRecord@@@@AAEXH@Z
-template void TArray<TTextureHintRecord>::Expand(int);
+
 // FUNCTION: SHH 0x10751eb0 ?MoveToNewBuffer@?$TArray@UTTextureHintRecord@@@@AAEXXZ
-template void TArray<TTextureHintRecord>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10751f90 ?At@?$TArray@UTFootstepFrame@TCinEvent_PlayFootStep@@@@QAEAAUTFootstepFrame@TCinEvent_PlayFootStep@@H@Z
-template TCinEvent_PlayFootStep::TFootstepFrame& TArray<TCinEvent_PlayFootStep::TFootstepFrame>::At(int);
+
 // FUNCTION: SHH 0x107521c0 ??$XML_ElementList@UTCinMeshRenderLink@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTCinMeshRenderLink@@@@H@Z
-template void TXMLPropertyTextStreamReader::XML_ElementList<TCinMeshRenderLink>(TXMLPropertyFormatter&, char const*, TArray<TCinMeshRenderLink>&, int);
+
 // FUNCTION: SHH 0x10752350 ??$XML_ElementList@UTCinMeshRenderLink@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTCinMeshRenderLink@@@@H@Z
-template void TXMLPropertyBinaryStreamReader::XML_ElementList<TCinMeshRenderLink>(TXMLPropertyFormatter&, char const*, TArray<TCinMeshRenderLink>&, int);
+
 // FUNCTION: SHH 0x10752470 ??$XML_ElementList@UTCinMeshRenderLink@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTCinMeshRenderLink@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementList<TCinMeshRenderLink>(TXMLPropertyFormatter&, char const*, TArray<TCinMeshRenderLink>&, int);
+
 // FUNCTION: SHH 0x10752640 ??$XML_ElementList@UTFootstepFrame@TCinEvent_PlayFootStep@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTFootstepFrame@TCinEvent_PlayFootStep@@@@H@Z
-template void TXMLPropertyTextStreamReader::XML_ElementList<TCinEvent_PlayFootStep::TFootstepFrame>(TXMLPropertyFormatter&, char const*, TArray<TCinEvent_PlayFootStep::TFootstepFrame>&, int);
+
 // FUNCTION: SHH 0x10752780 ??$XML_ElementList@UTFootstepFrame@TCinEvent_PlayFootStep@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTFootstepFrame@TCinEvent_PlayFootStep@@@@H@Z
-template void TXMLPropertyBinaryStreamReader::XML_ElementList<TCinEvent_PlayFootStep::TFootstepFrame>(TXMLPropertyFormatter&, char const*, TArray<TCinEvent_PlayFootStep::TFootstepFrame>&, int);
+
 // FUNCTION: SHH 0x10752850 ??$XML_ElementList@UTFootstepFrame@TCinEvent_PlayFootStep@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTFootstepFrame@TCinEvent_PlayFootStep@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementList<TCinEvent_PlayFootStep::TFootstepFrame>(TXMLPropertyFormatter&, char const*, TArray<TCinEvent_PlayFootStep::TFootstepFrame>&, int);
+
 // FUNCTION: SHH 0x10752be0 ?SetAllocLength@?$TArray@UTTextureHintRecord@@@@QAEXH@Z
-template void TArray<TTextureHintRecord>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10752e20 ?Allocate@?$TArray@UTTextureHintRecord@@@@CAPAUTTextureHintRecord@@H@Z
-template TTextureHintRecord* TArray<TTextureHintRecord>::Allocate(int);
+
 // FUNCTION: SHH 0x10752e70 ?SetLength@?$TArray@UTCinMeshRenderLink@@@@QAEXHABUTCinMeshRenderLink@@@Z
-template void TArray<TCinMeshRenderLink>::SetLength(int, TCinMeshRenderLink const&);
+
 // FUNCTION: SHH 0x10752fc0 ?SetLength@?$TArray@UTFootstepFrame@TCinEvent_PlayFootStep@@@@QAEXHABUTFootstepFrame@TCinEvent_PlayFootStep@@@Z
-template void TArray<TCinEvent_PlayFootStep::TFootstepFrame>::SetLength(int, TCinEvent_PlayFootStep::TFootstepFrame const&);
+
 // FUNCTION: SHH 0x10753260 ?Erase@?$TArray@UTTextureHintRecord@@@@QAEXPAUTTextureHintRecord@@0@Z
-template void TArray<TTextureHintRecord>::Erase(TTextureHintRecord*, TTextureHintRecord*);
+
 // FUNCTION: SHH 0x10753370 ?At@?$TArray@UTCinMeshRenderLink@@@@QAEAAUTCinMeshRenderLink@@H@Z
-template TCinMeshRenderLink& TArray<TCinMeshRenderLink>::At(int);
+
 // FUNCTION: SHH 0x10753460 ?Add@?$TArray@UTCinMeshRenderLink@@@@QAEHABUTCinMeshRenderLink@@@Z
-template int TArray<TCinMeshRenderLink>::Add(TCinMeshRenderLink const&);
+
 // FUNCTION: SHH 0x10753630 ?Erase@?$TArray@UTCinMeshRenderLink@@@@QAEXPAUTCinMeshRenderLink@@0@Z
-template void TArray<TCinMeshRenderLink>::Erase(TCinMeshRenderLink*, TCinMeshRenderLink*);
+
 // FUNCTION: SHH 0x10753710 ?SetAllocLength@?$TArray@UTCinMeshRenderLink@@@@QAEXH@Z
-template void TArray<TCinMeshRenderLink>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10753880 ?Expand@?$TArray@UTCinMeshRenderLink@@@@AAEXH@Z
-template void TArray<TCinMeshRenderLink>::Expand(int);
+
 // FUNCTION: SHH 0x10753920 ?Add@?$TArray@UTFootstepFrame@TCinEvent_PlayFootStep@@@@QAEHABUTFootstepFrame@TCinEvent_PlayFootStep@@@Z
-template int TArray<TCinEvent_PlayFootStep::TFootstepFrame>::Add(TCinEvent_PlayFootStep::TFootstepFrame const&);
+
 // FUNCTION: SHH 0x10753a70 ?Erase@?$TArray@UTFootstepFrame@TCinEvent_PlayFootStep@@@@QAEXPAUTFootstepFrame@TCinEvent_PlayFootStep@@0@Z
-template void TArray<TCinEvent_PlayFootStep::TFootstepFrame>::Erase(TCinEvent_PlayFootStep::TFootstepFrame*, TCinEvent_PlayFootStep::TFootstepFrame*);
+
 // FUNCTION: SHH 0x10753b70 ?SetAllocLength@?$TArray@UTFootstepFrame@TCinEvent_PlayFootStep@@@@QAEXH@Z
-template void TArray<TCinEvent_PlayFootStep::TFootstepFrame>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10753d90 ?Expand@?$TArray@UTFootstepFrame@TCinEvent_PlayFootStep@@@@AAEXH@Z
-template void TArray<TCinEvent_PlayFootStep::TFootstepFrame>::Expand(int);
+
 // FUNCTION: SHH 0x10753e30 ?Allocate@?$TArray@UTCinMeshRenderLink@@@@CAPAUTCinMeshRenderLink@@H@Z
-template TCinMeshRenderLink* TArray<TCinMeshRenderLink>::Allocate(int);
+
 // FUNCTION: SHH 0x10753e80 ?MoveToNewBuffer@?$TArray@UTCinMeshRenderLink@@@@AAEXXZ
-template void TArray<TCinMeshRenderLink>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10753fc0 ?Allocate@?$TArray@UTFootstepFrame@TCinEvent_PlayFootStep@@@@CAPAUTFootstepFrame@TCinEvent_PlayFootStep@@H@Z
-template TCinEvent_PlayFootStep::TFootstepFrame* TArray<TCinEvent_PlayFootStep::TFootstepFrame>::Allocate(int);
+
 // FUNCTION: SHH 0x10754010 ?MoveToNewBuffer@?$TArray@UTFootstepFrame@TCinEvent_PlayFootStep@@@@AAEXXZ
-template void TArray<TCinEvent_PlayFootStep::TFootstepFrame>::MoveToNewBuffer();
+
 
 
 
@@ -1347,7 +1347,7 @@ template void TArray<TCinEvent_PlayFootStep::TFootstepFrame>::MoveToNewBuffer();
 // FUNCTION: SHH 0x107517b0 ??$XML_Attr@G@TXMLPropertyFormatter@@QAE_NPBDAAG@Z
 // FUNCTION: SHH 0x10751930 ??$XML_ElementList@UTCinMeshRenderLink@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCinMeshRenderLink@@@@H@Z
 // FUNCTION: SHH 0x10751b10 ??$rtti_cast@UICinematicsPlayer@@@@YAPAUICinematicsPlayer@@PAUTRTTI@@@Z
-template ICinematicsPlayer* rtti_cast<ICinematicsPlayer>(TRTTI*);
+
 // FUNCTION: SHH 0x10751b80 ??$XML_ElementList@UTFootstepFrame@TCinEvent_PlayFootStep@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTFootstepFrame@TCinEvent_PlayFootStep@@@@H@Z
 // FUNCTION: SHH 0x10751d60 ??$XML_Attr@E@TXMLPropertyTextStreamReader@@QAE_NAAUTXMLPropertyFormatter@@PBDAAE@Z
 // FUNCTION: SHH 0x10752080 ??$XML_Attr@G@TXMLPropertyTextStreamReader@@QAE_NAAUTXMLPropertyFormatter@@PBDAAG@Z

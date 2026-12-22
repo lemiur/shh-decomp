@@ -12,41 +12,41 @@
 #include "GO.h"
 #include "../../SrcCore/GCore/GObjects/IObject.h"
 // FUNCTION: SHH 0x1090eda0 ?Init@?$TScriptState_interaction@Uchar_script_Elle@@@@UAEXXZ
-template void TScriptState_interaction<char_script_Elle>::Init();
+
 // FUNCTION: SHH 0x1090edc0 ?Enter@?$TScriptState_interaction@Uchar_script_Elle@@@@UAEXXZ
-template void TScriptState_interaction<char_script_Elle>::Enter();
+
 // FUNCTION: SHH 0x1090ee30 ?Exit@?$TScriptState_interaction@Uchar_script_Elle@@@@UAEXXZ
-template void TScriptState_interaction<char_script_Elle>::Exit();
+
 // FUNCTION: SHH 0x1090ee90 ?SetAnim@?$TScriptState_interaction@Uchar_script_Elle@@@@UAEXXZ
-template void TScriptState_interaction<char_script_Elle>::SetAnim();
+
 // FUNCTION: SHH 0x1090eeb0 ?ScoreControl@?$TScriptState_interaction@Uchar_script_Elle@@@@UAE_NXZ
-template bool TScriptState_interaction<char_script_Elle>::ScoreControl();
+
 // FUNCTION: SHH 0x1090eed0 ?ExecuteNavigation@?$TScriptState_interaction@Uchar_script_Elle@@@@UAEXM@Z
-template void TScriptState_interaction<char_script_Elle>::ExecuteNavigation(float);
+
 // FUNCTION: SHH 0x1090ef50 ?ExecuteMoves@?$TScriptState_interaction@Uchar_script_Elle@@@@UAEXM@Z
-template void TScriptState_interaction<char_script_Elle>::ExecuteMoves(float);
+
 // FUNCTION: SHH 0x1090ef70 ?DuringCommitted@?$TScriptState_interaction@Uchar_script_Elle@@@@UAEXM@Z
-template void TScriptState_interaction<char_script_Elle>::DuringCommitted(float);
+
 // FUNCTION: SHH 0x10911a00 ?Init@?$TScriptState_death@Uchar_script_Elle@@@@UAEXXZ
-template void TScriptState_death<char_script_Elle>::Init();
+
 // FUNCTION: SHH 0x10911a20 ?Enter@?$TScriptState_death@Uchar_script_Elle@@@@UAEXXZ
-template void TScriptState_death<char_script_Elle>::Enter();
+
 // FUNCTION: SHH 0x10911a70 ?Exit@?$TScriptState_death@Uchar_script_Elle@@@@UAEXXZ
-template void TScriptState_death<char_script_Elle>::Exit();
+
 // FUNCTION: SHH 0x10911aa0 ?SetAnim@?$TScriptState_death@Uchar_script_Elle@@@@UAEXXZ
-template void TScriptState_death<char_script_Elle>::SetAnim();
+
 // FUNCTION: SHH 0x10911ad0 ?ScoreControl@?$TScriptState_death@Uchar_script_Elle@@@@UAE_NXZ
-template bool TScriptState_death<char_script_Elle>::ScoreControl();
+
 // FUNCTION: SHH 0x10911b30 ?ExecuteNavigation@?$TScriptState_death@Uchar_script_Elle@@@@UAEXM@Z
-template void TScriptState_death<char_script_Elle>::ExecuteNavigation(float);
+
 // FUNCTION: SHH 0x10911b50 ?ExecuteMoves@?$TScriptState_death@Uchar_script_Elle@@@@UAEXM@Z
-template void TScriptState_death<char_script_Elle>::ExecuteMoves(float);
+
 // FUNCTION: SHH 0x10911b80 ?DuringCommitted@?$TScriptState_death@Uchar_script_Elle@@@@UAEXM@Z
-template void TScriptState_death<char_script_Elle>::DuringCommitted(float);
+
 #include "../../Slayer/Standard/StdDynArray.hpp"
 
 // FUNCTION: SHH 0x10911cf0 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_Elle@@@scripting@@UAEPAUTScriptCharacter@2@XZ
-template scripting::TScriptCharacter* scripting::TScriptCharacterDefImpl<char_script_Elle>::Construct();
+
 static scripting::TScriptCharacterDefImpl<char_script_Elle> tmp_cs_Elle_("Elle");
 bool char_script_Elle::m_unDeadStripped;
 
@@ -537,53 +537,53 @@ void char_script_Elle::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH
 
 
 // FUNCTION: SHH 0x1090eff0 ?GetTypeInfo@?$TScriptStateImpl@Uchar_script_Elle@@@scripting@@UBE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim scripting::TScriptStateImpl<char_script_Elle>::GetTypeInfo() const;
+
 // FUNCTION: SHH 0x1090f020 ?IsTypeOf@?$TScriptStateImpl@Uchar_script_Elle@@@scripting@@UBE_NUTTypeInfoPrim@@@Z
-template bool scripting::TScriptStateImpl<char_script_Elle>::IsTypeOf(TTypeInfoPrim) const;
+
 // FUNCTION: SHH 0x1090f0a0 ?GetParentTypeInfo@?$TScriptStateImpl@Uchar_script_Elle@@@scripting@@UBE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim scripting::TScriptStateImpl<char_script_Elle>::GetParentTypeInfo() const;
+
 // FUNCTION: SHH 0x1090f0d0 ?GetTypeName@?$TScriptStateImpl@Uchar_script_Elle@@@scripting@@UAEPBDXZ
-template const char* scripting::TScriptStateImpl<char_script_Elle>::GetTypeName();
+
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x10911bb0 ??_G?$TScriptState_interaction@Uchar_script_Elle@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1090f0f0 ?Init@?$TScriptState_elle_idle@Uchar_script_Elle@@@@UAEXXZ
-template void TScriptState_elle_idle<char_script_Elle>::Init();
+
 // FUNCTION: SHH 0x1090f110 ?Enter@?$TScriptState_elle_idle@Uchar_script_Elle@@@@UAEXXZ
-template void TScriptState_elle_idle<char_script_Elle>::Enter();
+
 // FUNCTION: SHH 0x1090f150 ?Exit@?$TScriptState_elle_idle@Uchar_script_Elle@@@@UAEXXZ
-template void TScriptState_elle_idle<char_script_Elle>::Exit();
+
 // FUNCTION: SHH 0x1090f170 ?SetAnim@?$TScriptState_elle_idle@Uchar_script_Elle@@@@UAEXXZ
-template void TScriptState_elle_idle<char_script_Elle>::SetAnim();
+
 // FUNCTION: SHH 0x1090f1b0 ?ScoreControl@?$TScriptState_elle_idle@Uchar_script_Elle@@@@UAE_NXZ
-template bool TScriptState_elle_idle<char_script_Elle>::ScoreControl();
+
 // FUNCTION: SHH 0x109102c0 ?ExecuteMoves@?$TScriptState_elle_idle@Uchar_script_Elle@@@@UAEXM@Z
-template void TScriptState_elle_idle<char_script_Elle>::ExecuteMoves(float);
+
 // FUNCTION: SHH 0x109102e0 ?DuringCommitted@?$TScriptState_elle_idle@Uchar_script_Elle@@@@UAEXM@Z
-template void TScriptState_elle_idle<char_script_Elle>::DuringCommitted(float);
+
 // FUNCTION: SHH 0x10911bf0 ??_G?$TScriptState_elle_idle@Uchar_script_Elle@@@@UAEPAXI@Z
-template TScriptState_elle_idle<char_script_Elle>::TScriptState_elle_idle(char_script_Elle*);
+
 // FUNCTION: SHH 0x10910300 ?Init@?$TScriptState_elle_navigation@Uchar_script_Elle@@@@UAEXXZ
-template void TScriptState_elle_navigation<char_script_Elle>::Init();
+
 // FUNCTION: SHH 0x10910320 ?Enter@?$TScriptState_elle_navigation@Uchar_script_Elle@@@@UAEXXZ
-template void TScriptState_elle_navigation<char_script_Elle>::Enter();
+
 // FUNCTION: SHH 0x10910350 ?Exit@?$TScriptState_elle_navigation@Uchar_script_Elle@@@@UAEXXZ
-template void TScriptState_elle_navigation<char_script_Elle>::Exit();
+
 // FUNCTION: SHH 0x109103b0 ?SetAnim@?@Uchar_script_Elle@@@@UAEXXZ
-template void TScriptState_elle_navigation<char_script_Elle>::SetAnim();
+
 // FUNCTION: SHH 0x10910680 ?ScoreControl@?@Uchar_script_Elle@@@@UAE_NXZ
-template bool TScriptState_elle_navigation<char_script_Elle>::ScoreControl();
+
 // FUNCTION: SHH 0x109119c0 ?ExecuteMoves@?$TScriptState_elle_navigation@Uchar_script_Elle@@@@UAEXM@Z
-template void TScriptState_elle_navigation<char_script_Elle>::ExecuteMoves(float);
+
 // FUNCTION: SHH 0x109119e0 ?DuringCommitted@?$TScriptState_elle_navigation@Uchar_script_Elle@@@@UAEXM@Z
-template void TScriptState_elle_navigation<char_script_Elle>::DuringCommitted(float);
+
 // FUNCTION: SHH 0x10911c30 ??_G?$TScriptState_elle_navigation@Uchar_script_Elle@@@@UAEPAXI@Z
-template TScriptState_elle_navigation<char_script_Elle>::TScriptState_elle_navigation(char_script_Elle*);
+
 // FUNCTION: SHH 0x10911c70 ??_G?$TScriptState_death@Uchar_script_Elle@@@@UAEPAXI@Z
-template TScriptState_death<char_script_Elle>::TScriptState_death(char_script_Elle*);
+
 // FUNCTION: SHH 0x10911cb0 ??_E?$TScriptStateImpl@Uchar_script_Elle@@@scripting@@UAEPAXI@Z
-template scripting::TScriptStateImpl<char_script_Elle>::TScriptStateImpl(char_script_Elle*, const char*, unsigned int, int);
-template TScriptState_interaction<char_script_Elle>::TScriptState_interaction(char_script_Elle*);
+
+
 inline void char_script_Elle::InitLocals() // FUNCTION: SHH 0x10911f50
 {
 	parent::InitLocals();
@@ -596,6 +596,6 @@ inline void char_script_Elle::InitLocals() // FUNCTION: SHH 0x10911f50
 
 // FUNCTION: SHH 0x10911fd0 ??_Echar_script_Elle@@UAEPAXI@Z
 // FUNCTION: SHH 0x1090f1d0 ?ExecuteNavigation@?$TScriptState_elle_idle@Uchar_script_Elle@@@@UAEXM@Z
-template void TScriptState_elle_idle<char_script_Elle>::ExecuteNavigation(float);
+
 // FUNCTION: SHH 0x10910910 ?ExecuteNavigation@?$TScriptState_elle_navigation@Uchar_script_Elle@@@@UAEXM@Z
-template void TScriptState_elle_navigation<char_script_Elle>::ExecuteNavigation(float);
+

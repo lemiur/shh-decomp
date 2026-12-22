@@ -623,27 +623,27 @@ void TSilentHillControllerBinding::UpdateBinding(unsigned char device, unsigned 
 #include "StdDynArray.hpp"
 
 // FUNCTION: SHH 0x10e21d90 ??0?$TArray@UTSilentHillControllerBinding@@@@QAE@XZ
-template TArray<TSilentHillControllerBinding>::TArray();
+
 // FUNCTION: SHH 0x10e21e10 ??1?$TArray@UTSilentHillControllerBinding@@@@UAE@XZ
-template TArray<TSilentHillControllerBinding>::~TArray();
+
 // FUNCTION: SHH 0x10e21fc0 ?OnHeapSwitch@?$TArray@UTSilentHillControllerBinding@@@@UAEXXZ
-template void TArray<TSilentHillControllerBinding>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10e22000 ?OnHeapReset@?$TArray@UTSilentHillControllerBinding@@@@UAEXXZ
-template void TArray<TSilentHillControllerBinding>::OnHeapReset();
+
 // FUNCTION: SHH 0x10e22200 ?Add@?$TArray@UTSilentHillControllerBinding@@@@QAEHABUTSilentHillControllerBinding@@@Z
-template int TArray<TSilentHillControllerBinding>::Add(TSilentHillControllerBinding const&);
+
 // FUNCTION: SHH 0x10e223d0 ?At@?$TArray@UTSilentHillControllerBinding@@@@QAEAAUTSilentHillControllerBinding@@H@Z
-template TSilentHillControllerBinding& TArray<TSilentHillControllerBinding>::At(int);
+
 // FUNCTION: SHH 0x10e224c0 ?At@?$TArray@UTSilentHillControllerBinding@@@@QBEABUTSilentHillControllerBinding@@H@Z
-template TSilentHillControllerBinding const& TArray<TSilentHillControllerBinding>::At(int)const ;
+
 // FUNCTION: SHH 0x10e225b0 ?Erase@?$TArray@UTSilentHillControllerBinding@@@@QAEXPAUTSilentHillControllerBinding@@0@Z
-template void TArray<TSilentHillControllerBinding>::Erase(TSilentHillControllerBinding*, TSilentHillControllerBinding*);
+
 // FUNCTION: SHH 0x10e226d0 ?Expand@?$TArray@UTSilentHillControllerBinding@@@@AAEXH@Z
-template void TArray<TSilentHillControllerBinding>::Expand(int);
+
 // FUNCTION: SHH 0x10e22770 ?MoveToNewBuffer@?$TArray@UTSilentHillControllerBinding@@@@AAEXXZ
-template void TArray<TSilentHillControllerBinding>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10e22860 ?SetAllocLength@?$TArray@UTSilentHillControllerBinding@@@@QAEXH@Z
-template void TArray<TSilentHillControllerBinding>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10e22ab0 ?Allocate@?$TArray@UTSilentHillControllerBinding@@@@CAPAUTSilentHillControllerBinding@@H@Z
-template TSilentHillControllerBinding* TArray<TSilentHillControllerBinding>::Allocate(int);
+
 // FUNCTION: SHH 0x10e22390

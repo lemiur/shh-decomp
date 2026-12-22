@@ -4256,13 +4256,13 @@ inline bool TRndAtlasOverlay::Alloc(const unsigned int width, const unsigned int
 // FUNCTION: SHH 0x11138df0 ?Allocate@?$TArray@UTRndAtlasCache@@@@CAPAUTRndAtlasCache@@H@Z
 
 
-template TArray<TRndAtlasCache>::~TArray();
-template void TArray<TRndAtlasCache>::OnHeapSwitch();
-template void TArray<TRndAtlasCache>::OnHeapReset();
-template int TArray<TRndAtlasCache>::Add(const TRndAtlasCache&);
-template TRndAtlasCache& TArray<TRndAtlasCache>::At(int);
-template void TArray<TRndAtlasCache>::SetAllocLength(int);
-template void TArray<TRndAtlasCache>::Expand(int);
-template void TArray<TRndAtlasCache>::MoveToNewBuffer();
-template void TArray<TRndAtlasCache>::Erase(TRndAtlasCache*, TRndAtlasCache*);
-template TRndAtlasCache* TArray<TRndAtlasCache>::Allocate(int);
+
+
+
+
+
+
+
+
+
+

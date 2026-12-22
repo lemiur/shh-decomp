@@ -6020,46 +6020,21 @@ void TResourceManager::RegisterGameTitleMemoryBudget(float* pBudget) // FUNCTION
 // FUNCTION: SHH 0x10f29520 ??$XML_DeserializeBinary@UTAssetTree@PackageSystem@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAssetTree@PackageSystem@@ABUTFileName@@@Z
 #include "XMLDataLoader.hpp"
 // FUNCTION: SHH 0x10f297d0 ??$XML_DeserializeText@UTAssetTree@PackageSystem@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTAssetTree@PackageSystem@@AAUTTextReader@@PAUTSaxParserInterface@@@Z // Open. The asset-tree XML specialization needs its PC serializer instantiation and caller.
-template bool TXMLPropertyArchiveHandler::XML_DeserializeText<PackageSystem::TAssetTree>(char const*, PackageSystem::TAssetTree&, TTextReader&, TSaxParserInterface*);
+
 // FUNCTION: SHH 0x10f298c0 ??$XML_SerializeBinary@UTAssetTree@PackageSystem@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAssetTree@PackageSystem@@ABUTFileName@@@Z
 // FUNCTION: SHH 0x10f299f0 ?Clear@?$THash@PAUTResource_Base@@@@QAEXXZ
 // FUNCTION: SHH 0x10f29a90 ?SetAllocLength@?$TArray@UTMemoryRefinement@TResourceManager@@@@QAEXH@Z
 // FUNCTION: SHH 0x10f29cd0 ?SetAllocLength@?$TArray@W4TWarningCategory@@@@QAEXH@Z
 // FUNCTION: SHH 0x10f29ef0 ?Allocate@?$TArray@W4TWarningCategory@@@@CAPAW4TWarningCategory@@H@Z
 // FUNCTION: SHH 0x10f29f40 ??$Serialize@UTAssetTree@PackageSystem@@@TXMLPropertyFormatter@@AAEXPBDAAUTAssetTree@PackageSystem@@AAUTArchive@@@Z // Open. The asset-tree XML specialization needs its PC serializer instantiation and caller.
-template void TXMLPropertyFormatter::Serialize<PackageSystem::TAssetTree>(char const*, PackageSystem::TAssetTree&, TArchive&);
+
 // FUNCTION: SHH 0x10f2a050 ??$Deserialize@UTAssetTree@PackageSystem@@@TXMLPropertyFormatter@@AAEXPBDAAUTAssetTree@PackageSystem@@PBUTXMLPropNodeLink@@@Z // Open. The asset-tree XML specialization needs its PC serializer instantiation and caller.
-template void TXMLPropertyFormatter::Deserialize<PackageSystem::TAssetTree>(char const*, PackageSystem::TAssetTree&, TXMLPropNodeLink const*);
+
 // FUNCTION: SHH 0x10f2a230 ?Allocate@?$TArray@UTMemoryRefinement@TResourceManager@@@@CAPAUTMemoryRefinement@TResourceManager@@H@Z
 // FUNCTION: SHH 0x10f2a280 ??$Serialize@UTAssetTree@PackageSystem@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAssetTree@PackageSystem@@AAUTArchive@@@Z // Open. The asset-tree XML specialization needs its PC serializer instantiation and caller.
-template void TXMLPropertyTextStreamWriter::Serialize<PackageSystem::TAssetTree>(TXMLPropertyFormatter&, char const*, PackageSystem::TAssetTree&, TArchive&);
+
 
 // Template instances emitted by this object.
-template THash<TResource_Base *>::~THash();
-template void THash<TResource_Base *>::SetDivisor(unsigned int _divisor);
-template bool THash<TResource_Base *>::Insert(unsigned int key, TResource_Base* object);
-template TResource_Base* THash<TResource_Base *>::Find(unsigned int key);
-template bool THash<TResource_Base *>::Remove(unsigned int key);
-template TArray<TWarningCategory>::TArray();
-template TArray<TWarningCategory>::~TArray();
-template void TArray<TWarningCategory>::OnHeapSwitch();
-template void TArray<TWarningCategory>::OnHeapReset();
-template int TArray<TWarningCategory>::Add(const TWarningCategory& value);
-template TWarningCategory TArray<TWarningCategory>::Pop();
-template void TArray<TResource_Base *>::SetLength(int nElement, TResource_Base* const& value);
-template THash<TResource_Base *>::iterator::iterator(const THash<TResource_Base *>* _pHash);
-template THash<TResource_Base *>::iterator& THash<TResource_Base *>::iterator::operator++();
-template THash<TResource_Base *>::iterator THash<TResource_Base *>::FindItem(unsigned int key) const;
-template THash<TResource_Base *>::THashNode* THash<TResource_Base *>::AllocNode();
-template void THash<TResource_Base *>::FreeNode(THash<TResource_Base *>::THashNode* pNode);
-template TWarningCategory& TArray<TWarningCategory>::At(int _idx);
-template void TArray<TWarningCategory>::Erase(TWarningCategory* first, TWarningCategory* last);
-template void TArray<TWarningCategory>::Expand(int newCount);
-template void TArray<TWarningCategory>::MoveToNewBuffer();
-template TResource_Base& TArray<TResource_Base>::At(int _idx);
-template void THash<TResource_Base *>::Clear();
-template void TArray<TWarningCategory>::SetAllocLength(int nElement);
-template TWarningCategory* TArray<TWarningCategory>::Allocate(int numElements);
 
 
 
@@ -6067,7 +6042,32 @@ template TWarningCategory* TArray<TWarningCategory>::Allocate(int numElements);
 
 
 
-template bool TArray<TResource_Base*>::Remove(int index);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 bool ShouldApplyDownRes(TResource_Base& resource) // FUNCTION: SHH 0x10f120a0
 {
@@ -6078,6 +6078,6 @@ bool ShouldApplyDownRes(TResource_Base& resource) // FUNCTION: SHH 0x10f120a0
 	return false;
 }
 
-template TArray<TResourceManager::TMemoryRefinement>::TArray();
-template void TArray<TResourceManager::TMemoryRefinement>::Clear();
-template void TArray<TResourceManager::TMemoryRefinement>::Reset();
+
+
+

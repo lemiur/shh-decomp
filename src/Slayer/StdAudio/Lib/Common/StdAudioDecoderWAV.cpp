@@ -598,7 +598,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoderWAV::CreatePatches() // FUNCTION: SH
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x10c36a70 ??_GStdAudioDecoderWAV@StdAudio@@UAEPAXI@Z
 
-template void StdAudio::LittleEndianToLocal(unsigned long&); // FUNCTION: SHH 0x10c36ab0 ??$LittleEndianToLocal@K@StdAudio@@YAXAAK@Z
-template void StdAudio::LittleEndianToLocal(unsigned short&); // FUNCTION: SHH 0x10c36ac0 ??$LittleEndianToLocal@G@StdAudio@@YAXAAG@Z
-template void StdAudio::LittleEndianToLocal(short&); // FUNCTION: SHH 0x10c36ad0 ??$LittleEndianToLocal@F@StdAudio@@YAXAAF@Z
-template void StdAudio::LittleEndianToLocal(float&); // FUNCTION: SHH 0x10c36ae0 ??$LittleEndianToLocal@M@StdAudio@@YAXAAM@Z
+// FUNCTION: SHH 0x10c36ab0 ??$LittleEndianToLocal@K@StdAudio@@YAXAAK@Z
+// FUNCTION: SHH 0x10c36ac0 ??$LittleEndianToLocal@G@StdAudio@@YAXAAG@Z
+// FUNCTION: SHH 0x10c36ad0 ??$LittleEndianToLocal@F@StdAudio@@YAXAAF@Z
+// FUNCTION: SHH 0x10c36ae0 ??$LittleEndianToLocal@M@StdAudio@@YAXAAM@Z

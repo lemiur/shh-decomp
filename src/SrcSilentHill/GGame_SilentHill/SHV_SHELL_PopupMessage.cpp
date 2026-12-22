@@ -16,7 +16,7 @@ const char* UI_POPUP_MESSAGE_TYPES[] = { "Automatic", "Confirmation", "Decision"
 
 #include "SHV_SHELL_GameScript.h"
 // FUNCTION: SHH 0x10db8d30 ??$ClearAndDelete@U?$TArray@PAUTPopupMessageData@@@@@@YAXAAU?$TArray@PAUTPopupMessageData@@@@@Z
-template void ClearAndDelete<TArray<TPopupMessageData*> >(TArray<TPopupMessageData*>&);
+
 
 inline const char* _UI::TUIControllerPopupMessageTrigger::XML_GetInstName() const // FUNCTION: SHH 0x10db8690
 {
@@ -550,18 +550,18 @@ void _UI::TUIControllerPopupMessageTrigger::Trigger(_UI::TUIElement* pCaller) //
 // FUNCTION: SHH 0x10db9750 ?Allocate@?$TArray@PAUTPopupMessageData@@@@CAPAPAUTPopupMessageData@@H@Z
 // FUNCTION: SHH 0x10db7b00 static ValidateName
 
-template TArray<TPopupMessageData*>::TArray();
-template TArray<TPopupMessageData*>::~TArray();
-template void TArray<TPopupMessageData*>::OnHeapSwitch();
-template void TArray<TPopupMessageData*>::OnHeapReset();
-template int TArray<TPopupMessageData*>::Add(TPopupMessageData* const&);
-template void TArray<TPopupMessageData*>::InsertAtIndex(int, TPopupMessageData* const&);
-template bool TArray<TPopupMessageData*>::Remove(int);
-template void TArray<TPopupMessageData*>::Clear();
-template TPopupMessageData*& TArray<TPopupMessageData*>::At(int);
-template TPopupMessageData* const& TArray<TPopupMessageData*>::At(int)const ;
-template void TArray<TPopupMessageData*>::Erase(TPopupMessageData**, TPopupMessageData**);
-template void TArray<TPopupMessageData*>::Expand(int);
-template void TArray<TPopupMessageData*>::MoveToNewBuffer();
-template void TArray<TPopupMessageData*>::SetAllocLength(int);
-template TPopupMessageData** TArray<TPopupMessageData*>::Allocate(int);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

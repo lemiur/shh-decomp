@@ -595,20 +595,20 @@ TString TAnimationDirection::Desc() // FUNCTION: SHH 0x10120480
 // FUNCTION: SHH 0x10120ea0 ??_ETText@localization@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x10120ef0 ?IsSet@?$TBitField@$0GA@@@QBE_NI@Z
-template bool TBitField<96>::IsSet(unsigned int)const ;
+
 // FUNCTION: SHH 0x10120f70 ??$rtti_cast@UTTC_DialogDirectorControl@@@@YAPAUTTC_DialogDirectorControl@@PAUTRTTI@@@Z
-template TTC_DialogDirectorControl* rtti_cast<TTC_DialogDirectorControl>(TRTTI*);
+
 // FUNCTION: SHH 0x10120fe0 ?At@?$TArray@UTCameraDirection@@@@QAEAAUTCameraDirection@@H@Z
-template TCameraDirection& TArray<TCameraDirection>::At(int);
+
 // FUNCTION: SHH 0x101210d0 ?At@?$TArray@UTAnimationDirection@@@@QAEAAUTAnimationDirection@@H@Z
-template TAnimationDirection& TArray<TAnimationDirection>::At(int);
+
 // FUNCTION: SHH 0x101211c0 ?At@?$TArray@UTEventDirection@@@@QAEAAUTEventDirection@@H@Z
-template TEventDirection& TArray<TEventDirection>::At(int);
+
 // FUNCTION: SHH 0x101212b0 ?At@?$TArray@UTSoundDirection@@@@QAEAAUTSoundDirection@@H@Z
-template TSoundDirection& TArray<TSoundDirection>::At(int);
+
 // FUNCTION: SHH 0x101213a0 ?At@?$TArray@UTDialogueName@@@@QAEAAUTDialogueName@@H@Z
-template TDialogueName& TArray<TDialogueName>::At(int);
+
 // FUNCTION: SHH 0x10121490 ?At@?$TArray@UTDialogueLine@@@@QAEAAUTDialogueLine@@H@Z
-template TDialogueLine& TArray<TDialogueLine>::At(int);
+
 // FUNCTION: SHH 0x10121580 ?At@?$TArray@UTDialoguePlaying@@@@QAEAAUTDialoguePlaying@@H@Z
-template TDialoguePlaying& TArray<TDialoguePlaying>::At(int);
+

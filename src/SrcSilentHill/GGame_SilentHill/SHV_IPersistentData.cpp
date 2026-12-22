@@ -738,13 +738,13 @@ void TLevelList::Serialize(TArchive& archive) // FUNCTION: SHH 0x10e31630
 // FUNCTION: SHH 0x10e32550 ??_E?$TScriptDefTemplate@UISilentHillPersistentData@@@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x10e32200 ?CreateInstance@?$TScriptDefTemplate@UISilentHillPersistentData@@@@UAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<ISilentHillPersistentData>::CreateInstance();
+
 // FUNCTION: SHH 0x10e32380 ?GetTypeInfo@?$TScriptDefTemplate@UISilentHillPersistentData@@@@UAE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TScriptDefTemplate<ISilentHillPersistentData>::GetTypeInfo();
+
 // FUNCTION: SHH 0x10e323b0 ?CreateDefaultInstance@?$TScriptDefTemplate@UISilentHillPersistentData@@@@MAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<ISilentHillPersistentData>::CreateDefaultInstance();
+
 
 #include "StdRTTI.h"
 
 // FUNCTION: SHH 0x10e32190 ??$rtti_cast@UISilentHillPersistentData@@@@YAPAUISilentHillPersistentData@@PAUTRTTI@@@Z
-template ISilentHillPersistentData* rtti_cast<ISilentHillPersistentData>(TRTTI*);
+

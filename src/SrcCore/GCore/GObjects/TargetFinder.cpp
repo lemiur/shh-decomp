@@ -406,20 +406,20 @@ void TTargetFinder::Tick(float elapsed) // FUNCTION: SHH 0x106eb610
 }
 
 // FUNCTION: SHH 0x106ebca0 ??0?$TArray@UTGTargetProspect@@@@QAE@XZ
-template TArray<TGTargetProspect>::TArray();
+
 // FUNCTION: SHH 0x106ebd20 ?Clear@?$TArray@UTGTargetProspect@@@@QAEXXZ
-template void TArray<TGTargetProspect>::Clear();
+
 // FUNCTION: SHH 0x106ebdc0 ?Add@?$TArray@UTGTargetProspect@@@@QAEHABUTGTargetProspect@@@Z
-template int TArray<TGTargetProspect>::Add(TGTargetProspect const&);
+
 // FUNCTION: SHH 0x106ebf70 ?Remove@?$TArray@UTGTargetProspect@@@@QAE_NH@Z
-template bool TArray<TGTargetProspect>::Remove(int);
+
 // FUNCTION: SHH 0x106ebfe0 ?Erase@?$TArray@UTGTargetProspect@@@@QAEXPAUTGTargetProspect@@0@Z
-template void TArray<TGTargetProspect>::Erase(TGTargetProspect*, TGTargetProspect*);
+
 // FUNCTION: SHH 0x106ec100 ?Expand@?$TArray@UTGTargetProspect@@@@AAEXH@Z
-template void TArray<TGTargetProspect>::Expand(int);
+
 // FUNCTION: SHH 0x106ec1a0 ?MoveToNewBuffer@?$TArray@UTGTargetProspect@@@@AAEXXZ
-template void TArray<TGTargetProspect>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x106ec2a0 ?SetAllocLength@?$TArray@UTGTargetProspect@@@@QAEXH@Z
-template void TArray<TGTargetProspect>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x106ec510 ?Allocate@?$TArray@UTGTargetProspect@@@@CAPAUTGTargetProspect@@H@Z
-template TGTargetProspect* TArray<TGTargetProspect>::Allocate(int);
+

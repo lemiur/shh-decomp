@@ -762,37 +762,37 @@ void TPCLoadProcess::ReportToInterface(TLoadSaveInterface* pInterface) // FUNCTI
 // FUNCTION: SHH 0x10c15510 ?SetAllocLength@?$TArray@PAUTPCSessionStorageProcess@Sessions@@@@QAEXH@Z
 // FUNCTION: SHH 0x10c156c0 ?Allocate@?$TArray@PAUTPCSessionStorageProcess@Sessions@@@@CAPAPAUTPCSessionStorageProcess@Sessions@@H@Z
 
-template TArray<Sessions::TPCSessionStorageProcess*>::TArray();
-template TArray<Sessions::TPCSessionStorageProcess*>::~TArray();
-template void TArray<Sessions::TPCSessionStorageProcess*>::OnHeapSwitch();
-template void TArray<Sessions::TPCSessionStorageProcess*>::OnHeapReset();
-template int TArray<Sessions::TPCSessionStorageProcess*>::Add(Sessions::TPCSessionStorageProcess* const&);
-template Sessions::TPCSessionStorageProcess*& TArray<Sessions::TPCSessionStorageProcess*>::At(int);
-template void TArray<Sessions::TPCSessionStorageProcess*>::Erase(Sessions::TPCSessionStorageProcess**, Sessions::TPCSessionStorageProcess**);
-template void TArray<Sessions::TPCSessionStorageProcess*>::Expand(int);
-template void TArray<Sessions::TPCSessionStorageProcess*>::MoveToNewBuffer();
-template void TArray<Sessions::TPCSessionStorageProcess*>::SetAllocLength(int);
-template Sessions::TPCSessionStorageProcess** TArray<Sessions::TPCSessionStorageProcess*>::Allocate(int);
+
+
+
+
+
+
+
+
+
+
+
 // FUNCTION: SHH 0x10c14ff0 ??_E?$TArray@PAUTPCSessionStorageProcess@Sessions@@@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x10c14b70 ??0?$TArray@UTSessionPreview@Sessions@@@@QAE@XZ
-template TArray<Sessions::TSessionPreview>::TArray();
+
 // FUNCTION: SHH 0x10c14bf0 ??1?$TArray@UTSessionPreview@Sessions@@@@UAE@XZ
-template TArray<Sessions::TSessionPreview>::~TArray();
+
 // FUNCTION: SHH 0x10c14d00 ?OnHeapSwitch@?$TArray@UTSessionPreview@Sessions@@@@UAEXXZ
-template void TArray<Sessions::TSessionPreview>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10c14d40 ?OnHeapReset@?$TArray@UTSessionPreview@Sessions@@@@UAEXXZ
-template void TArray<Sessions::TSessionPreview>::OnHeapReset();
+
 // FUNCTION: SHH 0x10c14e20 ?Add@?$TArray@UTSessionPreview@Sessions@@@@QAEHABUTSessionPreview@Sessions@@@Z
-template int TArray<Sessions::TSessionPreview>::Add(Sessions::TSessionPreview const&);
+
 // FUNCTION: SHH 0x10c15030 ??_E?$TArray@UTSessionPreview@Sessions@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10c15390 ?Expand@?$TArray@UTSessionPreview@Sessions@@@@AAEXH@Z
-template void TArray<Sessions::TSessionPreview>::Expand(int);
+
 // FUNCTION: SHH 0x10c15430 ?MoveToNewBuffer@?$TArray@UTSessionPreview@Sessions@@@@AAEXXZ
-template void TArray<Sessions::TSessionPreview>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10c15710 ?SetAllocLength@?$TArray@UTSessionPreview@Sessions@@@@QAEXH@Z
-template void TArray<Sessions::TSessionPreview>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10c15960 ?Allocate@?$TArray@UTSessionPreview@Sessions@@@@CAPAUTSessionPreview@Sessions@@H@Z
-template Sessions::TSessionPreview* TArray<Sessions::TSessionPreview>::Allocate(int);
+
 // FUNCTION: SHH 0x10c159b0 ?Erase@?$TArray@UTSessionPreview@Sessions@@@@QAEXPAUTSessionPreview@Sessions@@0@Z
-template void TArray<Sessions::TSessionPreview>::Erase(Sessions::TSessionPreview*, Sessions::TSessionPreview*);
+

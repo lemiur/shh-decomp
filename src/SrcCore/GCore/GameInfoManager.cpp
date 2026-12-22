@@ -109,68 +109,68 @@ void TGameInfoManager::XML_Serialize(TXMLPropertyFormatter& propFormatter) // FU
 // FUNCTION: SHH 0x10839ae0 ??1TGlobalCue@@QAE@XZ
 
 // FUNCTION: SHH 0x10837300 ??0?$TArray@UTGlobalCue@@@@QAE@XZ
-template TArray<TGlobalCue>::TArray();
+
 // FUNCTION: SHH 0x10838610 ??$XML_ElementList@UTGlobalCue@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTGlobalCue@@@@H@Z
-template void TXMLPropertyTextStreamReader::XML_ElementList<TGlobalCue>(TXMLPropertyFormatter&, char const*, TArray<TGlobalCue>&, int);
+
 // FUNCTION: SHH 0x10838840 ??$XML_ElementList@UTGlobalCue@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTGlobalCue@@@@H@Z
-template void TXMLPropertyBinaryStreamReader::XML_ElementList<TGlobalCue>(TXMLPropertyFormatter&, char const*, TArray<TGlobalCue>&, int);
+
 // FUNCTION: SHH 0x10838970 ??$XML_ElementList@UTGlobalCue@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTGlobalCue@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementList<TGlobalCue>(TXMLPropertyFormatter&, char const*, TArray<TGlobalCue>&, int);
+
 // FUNCTION: SHH 0x10839d70 ??4?$TArray@UTGlobalCue@@@@QAEAAU0@ABU0@@Z
-template TArray<TGlobalCue>& TArray<TGlobalCue>::operator=(TArray<TGlobalCue> const&);
+
 // FUNCTION: SHH 0x10839e50 ?SetLength@?$TArray@UTGlobalCue@@@@QAEXHABUTGlobalCue@@@Z
-template void TArray<TGlobalCue>::SetLength(int, TGlobalCue const&);
+
 // FUNCTION: SHH 0x1083a440 ?Reset@?$TArray@UTGlobalCue@@@@QAEXXZ
-template void TArray<TGlobalCue>::Reset();
+
 // FUNCTION: SHH 0x1083a500 ?Add@?$TArray@UTGlobalCue@@@@QAEXABU1@@Z
-template void TArray<TGlobalCue>::Add(TArray<TGlobalCue> const&);
+
 // FUNCTION: SHH 0x1083a590 ?Add@?$TArray@UTGlobalCue@@@@QAEHABUTGlobalCue@@@Z
-template int TArray<TGlobalCue>::Add(TGlobalCue const&);
+
 // FUNCTION: SHH 0x1083a7d0 ?Erase@?$TArray@UTGlobalCue@@@@QAEXPAUTGlobalCue@@0@Z
-template void TArray<TGlobalCue>::Erase(TGlobalCue*, TGlobalCue*);
+
 // FUNCTION: SHH 0x1083a8d0 ?SetAllocLength@?$TArray@UTGlobalCue@@@@QAEXH@Z
-template void TArray<TGlobalCue>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x1083aa40 ?Expand@?$TArray@UTGlobalCue@@@@AAEXH@Z
-template void TArray<TGlobalCue>::Expand(int);
+
 // FUNCTION: SHH 0x1083ace0 ?Allocate@?$TArray@UTGlobalCue@@@@CAPAUTGlobalCue@@H@Z
-template TGlobalCue* TArray<TGlobalCue>::Allocate(int);
+
 // FUNCTION: SHH 0x1083ad30 ?MoveToNewBuffer@?$TArray@UTGlobalCue@@@@AAEXXZ
-template void TArray<TGlobalCue>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x1083adb0 ??$Add@PBUTGlobalCue@@@?$TArray@UTGlobalCue@@@@QAEXPBUTGlobalCue@@0@Z
-template void TArray<TGlobalCue>::Add<TGlobalCue const*>(TGlobalCue const*, TGlobalCue const*);
+
 
 // FUNCTION: SHH 0x1083adf0 ??$UninitializedCopy@PAUTGlobalCue@@PAU1@@opt@@YAXPAUTGlobalCue@@00@Z
-template void opt::UninitializedCopy<TGlobalCue*, TGlobalCue*>(TGlobalCue*, TGlobalCue*, TGlobalCue*);
+
 
 // FUNCTION: SHH 0x10837380 ??$XML_ElementList@UTGlobalCue@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTGlobalCue@@@@H@Z
-template void TXMLPropertyFormatter::XML_ElementList<TGlobalCue>(const char*, TArray<TGlobalCue>&, int);
+
 // FUNCTION: SHH 0x10838320 ??$XML_Element@UTGlobalAudioInfo@@@TXMLPropertyFormatter@@QAEXPBDAAUTGlobalAudioInfo@@00@Z
-template void TXMLPropertyFormatter::XML_Element<TGlobalAudioInfo>(const char*, TGlobalAudioInfo&, const char*, const char*);
+
 // FUNCTION: SHH 0x108384d0 ??$XML_Element@UTGlobalAudioCues@@@TXMLPropertyFormatter@@QAEXPBDAAUTGlobalAudioCues@@00@Z
-template void TXMLPropertyFormatter::XML_Element<TGlobalAudioCues>(const char*, TGlobalAudioCues&, const char*, const char*);
+
 // FUNCTION: SHH 0x10839580 ??$XML_Element@UTGlobalAudioInfo@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTGlobalAudioInfo@@11@Z
-template void TXMLPropertyTextStreamWriter::XML_Element<TGlobalAudioInfo>(TXMLPropertyFormatter&, const char*, TGlobalAudioInfo&, const char*, const char*);
+
 // FUNCTION: SHH 0x10839840 ??$XML_Element@UTGlobalAudioCues@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTGlobalAudioCues@@11@Z
-template void TXMLPropertyTextStreamWriter::XML_Element<TGlobalAudioCues>(TXMLPropertyFormatter&, const char*, TGlobalAudioCues&, const char*, const char*);
+
 // FUNCTION: SHH 0x1083aed0 ??$Serialize@UTGameInfoManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTGameInfoManager@@AAUTArchive@@@Z
-template void TXMLPropertyTextStreamWriter::Serialize<TGameInfoManager>(TXMLPropertyFormatter&, char const*, TGameInfoManager&, TArchive&);
+
 // FUNCTION: SHH 0x10838b40 ??$Res_DeserializeBinary@UTGameInfoManager@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
 #include "XMLDataLoader.hpp"
-template void* TXMLDataLoader::Res_DeserializeBinary<TGameInfoManager>(TArchive&, int, TFileName const&, void*);
+
 // FUNCTION: SHH 0x10839050 ??$Res_DeserializeText@UTGameInfoManager@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
-template void* TXMLDataLoader::Res_DeserializeText<TGameInfoManager>(TArchive&, int, TFileName const&, void*);
+
 // FUNCTION: SHH 0x10839fc0 ??$XML_DeserializeBinary@UTGameInfoManager@@@TXMLPropertyArchiveHandler@@QAE_NAAUTGameInfoManager@@AAUTArchive@@@Z
-template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TGameInfoManager>(TGameInfoManager&, TArchive&);
+
 // FUNCTION: SHH 0x1083a210 ??$XML_DeserializeText@UTGameInfoManager@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTGameInfoManager@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
-template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TGameInfoManager>(char const*, TGameInfoManager&, TArchive&, int, TSaxParserInterface*);
+
 // FUNCTION: SHH 0x1083a340 ??$XML_SerializeBinary@UTGameInfoManager@@@TXMLPropertyArchiveHandler@@QAE_NAAUTGameInfoManager@@AAUTArchive@@@Z
-template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TGameInfoManager>(TGameInfoManager&, TArchive&);
+
 // FUNCTION: SHH 0x1083aae0 ??$Serialize@UTGameInfoManager@@@TXMLPropertyFormatter@@AAEXPBDAAUTGameInfoManager@@AAUTArchive@@@Z
-template void TXMLPropertyFormatter::Serialize<TGameInfoManager>(char const*, TGameInfoManager&, TArchive&);
+
 // FUNCTION: SHH 0x1083abf0 ??$XML_DeserializeText@UTGameInfoManager@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTGameInfoManager@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
-template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TGameInfoManager>(char const*, TGameInfoManager&, TTextReader&, TSaxParserInterface*);
+
 // FUNCTION: SHH 0x1083b030 ??$Deserialize@UTGameInfoManager@@@TXMLPropertyFormatter@@AAEXPBDAAUTGameInfoManager@@PBUTXMLPropNodeLink@@@Z
-template void TXMLPropertyFormatter::Deserialize<TGameInfoManager>(char const*, TGameInfoManager&, TXMLPropNodeLink const*);
+
 // FUNCTION: SHH 0x10837560 ??$XML_Deserialize@UTGameInfoManager@@@TXMLDataLoader@@SA_NPBDAAUTGameInfoManager@@ABUTFileName@@_N@Z
 // FUNCTION: SHH 0x10838ce0 ??$XML_DeserializeDelegate@UTGameInfoManager@@@TXMLDataLoader@@SA_NPBDAAUTGameInfoManager@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
 // FUNCTION: SHH 0x10839210 ??$XML_SerializeBinaryOnlyIfNeeded@UTGameInfoManager@@@TXMLDataLoader@@SAXAAUTGameInfoManager@@ABUTFileName@@I@Z

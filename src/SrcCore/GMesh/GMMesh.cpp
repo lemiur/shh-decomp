@@ -930,63 +930,63 @@ struct TGMAttachment;
 // FUNCTION: SHH 0x10c0c680 ??1?$THashString@U?$TResource@UTMeshCapsuleInfo@@@@$0CF@@@UAE@XZ
 // FUNCTION: SHH 0x10c0c740 ??1?$THashAllocator@U?$TResource@UTMeshCapsuleInfo@@@@@@QAE@XZ
 
-template void THashString<TResource<TMeshCapsuleInfo>, 37>::Clear();
-template unsigned int THashString<TResource<TMeshCapsuleInfo>, 37>::HashKey(char const*)const ;
-template THashNode<TResource<TMeshCapsuleInfo> >* THashAllocator<TResource<TMeshCapsuleInfo> >::Free(THashNode<TResource<TMeshCapsuleInfo> >*);
-template TArray<TGMAttachment*>::TArray();
-template TArray<TGMAttachment*>::~TArray();
-template void TArray<TGMAttachment*>::Clear();
-template void TArray<TGMAttachment*>::OnHeapSwitch();
-template void TArray<TGMAttachment*>::OnHeapReset();
-template bool TArray<TGMAttachment*>::Remove(int);
-template TArray<TResource<TMeshCapsuleInfo> >::TArray();
-template TArray<TResource<TMeshCapsuleInfo> >::~TArray();
-template void TArray<TResource<TMeshCapsuleInfo> >::OnHeapSwitch();
-template void TArray<TResource<TMeshCapsuleInfo> >::OnHeapReset();
-template int TArray<TResource<TMeshCapsuleInfo> >::Add(TResource<TMeshCapsuleInfo> const&);
-template TArray<TMeshCapsuleInfo::TCapsule const*>::TArray();
-template void ClearAndDelete<TArray<TGMAttachment*> >(TArray<TGMAttachment*>&);
-template TMeshCapsuleInfo::TCapsule& TArray<TMeshCapsuleInfo::TCapsule>::At(int);
-template TResource<TMeshCapsuleInfo>& TArray<TResource<TMeshCapsuleInfo> >::At(int);
-template void TArray<TResource<TMeshCapsuleInfo> >::Expand(int);
-template void TArray<TResource<TMeshCapsuleInfo> >::MoveToNewBuffer();
-template void TArray<TResource<TMeshCapsuleInfo> >::SetAllocLength(int);
-template TResource<TMeshCapsuleInfo>* TArray<TResource<TMeshCapsuleInfo> >::Allocate(int);
-template void TArray<TResource<TMeshCapsuleInfo> >::Erase(TResource<TMeshCapsuleInfo>*, TResource<TMeshCapsuleInfo>*);
-template THashString<TResource<TMeshCapsuleInfo>, 37>::~THashString();
-template THashAllocator<TResource<TMeshCapsuleInfo> >::~THashAllocator();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x10c0b250 ??0?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@QAE@XZ
-template TArray<TGMMesh::TAccumulatedMatrixData>::TArray();
+
 // FUNCTION: SHH 0x10c0b2d0 ??1?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@UAE@XZ
-template TArray<TGMMesh::TAccumulatedMatrixData>::~TArray();
+
 // FUNCTION: SHH 0x10c0b3e0 ?OnHeapSwitch@?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@UAEXXZ
-template void TArray<TGMMesh::TAccumulatedMatrixData>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10c0b420 ?OnHeapReset@?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@UAEXXZ
-template void TArray<TGMMesh::TAccumulatedMatrixData>::OnHeapReset();
+
 // FUNCTION: SHH 0x10c0b980 ??0?$TArray@PBUTBaseConstraint@TMeshConstraintInfo@@@@QAE@XZ
-template TArray<TMeshConstraintInfo::TBaseConstraint const*>::TArray();
+
 // FUNCTION: SHH 0x10c0ba00 ??1?$TArray@PBUTBaseConstraint@TMeshConstraintInfo@@@@UAE@XZ
-template TArray<TMeshConstraintInfo::TBaseConstraint const*>::~TArray();
+
 // FUNCTION: SHH 0x10c0baf0 ?OnHeapSwitch@?$TArray@PBUTBaseConstraint@TMeshConstraintInfo@@@@UAEXXZ
-template void TArray<TMeshConstraintInfo::TBaseConstraint const*>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10c0bb30 ?OnHeapReset@?$TArray@PBUTBaseConstraint@TMeshConstraintInfo@@@@UAEXXZ
-template void TArray<TMeshConstraintInfo::TBaseConstraint const*>::OnHeapReset();
+
 // FUNCTION: SHH 0x10c0bf00 ?At@?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@QAEAAUTAccumulatedMatrixData@TGMMesh@@H@Z
-template TGMMesh::TAccumulatedMatrixData& TArray<TGMMesh::TAccumulatedMatrixData>::At(int);
+
 // FUNCTION: SHH 0x10c0bd50 ??_E?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10c0bdd0 ??_E?$TArray@PBUTBaseConstraint@TMeshConstraintInfo@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10c09f30 ??_ETGMMesh@@UAEPAXI@Z
 // FUNCTION: SHH 0x10c0a120 ??C?$TResource@UTRndModel@@@@QBEPBUTRndModel@@XZ
 // FUNCTION: SHH 0x10c0a1d0 ??C?$TResource@UTMeshAttachmentInfo@@@@QAEPAUTMeshAttachmentInfo@@XZ
 // FUNCTION: SHH 0x10c0a650 ??C?$TResource@UTMeshCapsuleInfo@@@@QAEPAUTMeshCapsuleInfo@@XZ
-template TMeshAttachmentInfo* TResource<TMeshAttachmentInfo>::operator->();
-template TMeshCapsuleInfo* TResource<TMeshCapsuleInfo>::operator->();
+
+
 
 // FUNCTION: SHH 0x10c0a330 ?Lock@?$TResourceCache@UTMeshCapsuleInfo@@$0BH@$0A@@@QAE?AU?$TResource@UTMeshCapsuleInfo@@@@PBD@Z
-template TResource<TMeshCapsuleInfo> TResourceCache<TMeshCapsuleInfo, RESOURCETYPE_CAP, 0>::Lock(const char*);
+
 // FUNCTION: SHH 0x10c0a4c0 ?Lock@?$TResourceCache@UTMeshCapsuleInfo@@$0CL@$0A@@@QAE?AU?$TResource@UTMeshCapsuleInfo@@@@PBD@Z
-template TResource<TMeshCapsuleInfo> TResourceCache<TMeshCapsuleInfo, RESOURCETYPE_BINARY_CAP, 0>::Lock(const char*);
+
 // FUNCTION: SHH 0x10c0a7b0 ?OnMapUnload@?$THashString@U?$TResource@UTMeshCapsuleInfo@@@@$0CF@@@QAEXXZ
 // FUNCTION: SHH 0x10c0c5c0 ??0?$TResourceCache@UTMeshCapsuleInfo@@$0BH@$0A@@@QAE@XZ
 // FUNCTION: SHH 0x10c0c7a0 ??0?$TResourceCache@UTMeshCapsuleInfo@@$0CL@$0A@@@QAE@XZ
@@ -995,7 +995,7 @@ template TResource<TMeshCapsuleInfo> TResourceCache<TMeshCapsuleInfo, RESOURCETY
 // FUNCTION: SHH 0x10c0a900 ?Find@?$THashString@U?$TResource@UTMeshCapsuleInfo@@@@$0CF@@@QBE_NAAU?$TResource@UTMeshCapsuleInfo@@@@PBD@Z
 
 // FUNCTION: SHH 0x10c0adb0 ?Allocate@?$THashAllocator@U?$TResource@UTMeshCapsuleInfo@@@@@@QAEPAU?$THashNode@U?$TResource@UTMeshCapsuleInfo@@@@@@XZ
-template THashNode<TResource<TMeshCapsuleInfo> >* THashAllocator<TResource<TMeshCapsuleInfo> >::Allocate();
+
 // FUNCTION: SHH 0x10c09f70 ??1TResource_Base@@QAE@XZ
 // FUNCTION: SHH 0x10c0a9c0 ?Insert@?$THashString@U?$TResource@UTMeshCapsuleInfo@@@@$0CF@@@QAEXPBDU?$TResource@UTMeshCapsuleInfo@@@@@Z
 // FUNCTION: SHH 0x10c09fd0 ??4TResource_Base@@QAEAAU0@ABU0@@Z

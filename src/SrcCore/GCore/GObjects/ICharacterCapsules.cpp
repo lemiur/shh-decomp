@@ -816,20 +816,20 @@ TVector ICharacterCapsules::GetCapsuleCenter(int index) const // FUNCTION: SHH 0
 // FUNCTION: SHH 0x105667a0 ?CreateDefaultInstance@?$TScriptDefTemplate@UICharacterCapsules@@@@MAEPAUIInstance@@XZ
 // FUNCTION: SHH 0x10566940 ??_G?$TScriptDefTemplate@UICharacterCapsules@@@@UAEPAXI@Z
 
-template void TArray<TRegisterCapsule>::SetLength(int, TRegisterCapsule const&);
-template void TArray<TCapsuleDef>::SetLength(int, TCapsuleDef const&);
-template int TArray<ICharacterCapsules::TOffensiveCapsuleState>::Add(ICharacterCapsules::TOffensiveCapsuleState const&);
-template TArray<TMeshCapsuleInfo::TCapsule const*>::~TArray();
-template void TArray<TMeshCapsuleInfo::TCapsule const*>::Clear();
-template void TArray<TMeshCapsuleInfo::TCapsule const*>::OnHeapSwitch();
-template void TArray<TMeshCapsuleInfo::TCapsule const*>::OnHeapReset();
-template int TArray<TMeshCapsuleInfo::TCapsule const*>::Add(TMeshCapsuleInfo::TCapsule const* const&);
-template scripting::TCollisionDef const& TArray<scripting::TCollisionDef>::At(int)const ;
-template TRegisterCapsule* const& TArray<TRegisterCapsule*>::At(int)const ;
-template TMeshCapsuleInfo::TCapsule const*& TArray<TMeshCapsuleInfo::TCapsule const*>::At(int);
-template TMeshCapsuleInfo::TCapsule const* const& TArray<TMeshCapsuleInfo::TCapsule const*>::At(int)const ;
-template void TArray<TMeshCapsuleInfo::TCapsule const*>::SetAllocLength(int);
-template void TArray<TMeshCapsuleInfo::TCapsule const*>::Expand(int);
-template void TArray<TMeshCapsuleInfo::TCapsule const*>::MoveToNewBuffer();
-template void TArray<TMeshCapsuleInfo::TCapsule const*>::Erase(TMeshCapsuleInfo::TCapsule const**, TMeshCapsuleInfo::TCapsule const**);
-template TMeshCapsuleInfo::TCapsule const** TArray<TMeshCapsuleInfo::TCapsule const*>::Allocate(int);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -6,21 +6,21 @@
 #include "SHV_BaseState_Interaction.h"
 // flags: /DGCORE_IMPORT
 // FUNCTION: SHH 0x10ada300 ?Init@?$TScriptState_interaction@Uchar_script_BaseCharacter@@@@UAEXXZ
-template void TScriptState_interaction<char_script_BaseCharacter>::Init();
+
 // FUNCTION: SHH 0x10ada320 ?Enter@?$TScriptState_interaction@Uchar_script_BaseCharacter@@@@UAEXXZ
-template void TScriptState_interaction<char_script_BaseCharacter>::Enter();
+
 // FUNCTION: SHH 0x10ada390 ?Exit@?$TScriptState_interaction@Uchar_script_BaseCharacter@@@@UAEXXZ
-template void TScriptState_interaction<char_script_BaseCharacter>::Exit();
+
 // FUNCTION: SHH 0x10ada3f0 ?SetAnim@?$TScriptState_interaction@Uchar_script_BaseCharacter@@@@UAEXXZ
-template void TScriptState_interaction<char_script_BaseCharacter>::SetAnim();
+
 // FUNCTION: SHH 0x10ada410 ?ScoreControl@?$TScriptState_interaction@Uchar_script_BaseCharacter@@@@UAE_NXZ
-template bool TScriptState_interaction<char_script_BaseCharacter>::ScoreControl();
+
 // FUNCTION: SHH 0x10ada430 ?ExecuteNavigation@?$TScriptState_interaction@Uchar_script_BaseCharacter@@@@UAEXM@Z
-template void TScriptState_interaction<char_script_BaseCharacter>::ExecuteNavigation(float);
+
 // FUNCTION: SHH 0x10ada4b0 ?ExecuteMoves@?$TScriptState_interaction@Uchar_script_BaseCharacter@@@@UAEXM@Z
-template void TScriptState_interaction<char_script_BaseCharacter>::ExecuteMoves(float);
+
 // FUNCTION: SHH 0x10ada4d0 ?DuringCommitted@?$TScriptState_interaction@Uchar_script_BaseCharacter@@@@UAEXM@Z
-template void TScriptState_interaction<char_script_BaseCharacter>::DuringCommitted(float);
+
 #include "../../SrcCore/GCore/GObjects/IObject.h"
 #include "../../SrcCore/GCore/GObjects/GO.h"
 #include "../../SrcCore/GScriptCore/ScriptAPIDefs.h"
@@ -29,9 +29,9 @@ template void TScriptState_interaction<char_script_BaseCharacter>::DuringCommitt
 // FUNCTION: SHH 0x10ada740 ??$rtti_cast@Uchar_script_Human@@@@YAPAUchar_script_Human@@PAUTRTTI@@@Z
 // FUNCTION: SHH 0x10ada7b0 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_BaseCharacter@@@scripting@@UAEPAUTScriptCharacter@2@XZ
 #include "StdDynArray.hpp"
-template char_script_Swarm* rtti_cast<char_script_Swarm>(TRTTI*);
-template char_script_Human* rtti_cast<char_script_Human>(TRTTI*);
-template scripting::TScriptCharacter* scripting::TScriptCharacterDefImpl<char_script_BaseCharacter>::Construct();
+
+
+
 #include "../../SrcCore/GCore/AIBrain.h"
 #include "../GGame_SilentHill/SHV_AIEnumValues.h"
 #include "../../SrcCore/GCore/GObjects/CharScriptImplement.h"
@@ -4547,16 +4547,16 @@ const char* char_script_BaseCharacter::RandomBloodDecalStringID() // FUNCTION: S
 
 
 // FUNCTION: SHH 0x10ada550 ?GetTypeInfo@?$TScriptStateImpl@Uchar_script_BaseCharacter@@@scripting@@UBE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim scripting::TScriptStateImpl<char_script_BaseCharacter>::GetTypeInfo() const;
+
 // FUNCTION: SHH 0x10ada580 ?IsTypeOf@?$TScriptStateImpl@Uchar_script_BaseCharacter@@@scripting@@UBE_NUTTypeInfoPrim@@@Z
-template bool scripting::TScriptStateImpl<char_script_BaseCharacter>::IsTypeOf(TTypeInfoPrim) const;
+
 // FUNCTION: SHH 0x10ada600 ?GetParentTypeInfo@?$TScriptStateImpl@Uchar_script_BaseCharacter@@@scripting@@UBE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim scripting::TScriptStateImpl<char_script_BaseCharacter>::GetParentTypeInfo() const;
+
 // FUNCTION: SHH 0x10ada630 ?GetTypeName@?$TScriptStateImpl@Uchar_script_BaseCharacter@@@scripting@@UAEPBDXZ
-template const char* scripting::TScriptStateImpl<char_script_BaseCharacter>::GetTypeName();
+
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x10ada650 ??_E?$TScriptState_interaction@Uchar_script_BaseCharacter@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10ada690 ??_E?$TScriptStateImpl@Uchar_script_BaseCharacter@@@scripting@@UAEPAXI@Z
-template scripting::TScriptStateImpl<char_script_BaseCharacter>::TScriptStateImpl(char_script_BaseCharacter*, const char*, unsigned int, int);
-template TScriptState_interaction<char_script_BaseCharacter>::TScriptState_interaction(char_script_BaseCharacter*);
+
+

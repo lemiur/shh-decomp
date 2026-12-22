@@ -189,8 +189,8 @@ void IMessenger::UnTrigger() // FUNCTION: SHH 0x10372c90
 // FUNCTION: SHH 0x10373510 ??1TTriggerMessageBoolean@@UAE@XZ
 // FUNCTION: SHH 0x103738c0 ??_G?$TScriptDefTemplate@UIMessenger@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10373570 ?CreateInstance@?$TScriptDefTemplate@UIMessenger@@@@UAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IMessenger>::CreateInstance();
+
 // FUNCTION: SHH 0x103736f0 ?GetTypeInfo@?$TScriptDefTemplate@UIMessenger@@@@UAE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TScriptDefTemplate<IMessenger>::GetTypeInfo();
+
 // FUNCTION: SHH 0x10373720 ?CreateDefaultInstance@?$TScriptDefTemplate@UIMessenger@@@@MAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IMessenger>::CreateDefaultInstance();
+

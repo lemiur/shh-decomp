@@ -743,34 +743,34 @@ void scripting::TScriptCharacter::AHO_StopAlignment() // FUNCTION: SHH 0x105c6ff
 }
 
 // FUNCTION: SHH 0x105c79f0 ??1?$TArray@UIMSChoice@scripting@@@@UAE@XZ
-template TArray<scripting::IMSChoice>::~TArray();
+
 // FUNCTION: SHH 0x105c7b00 ?OnHeapSwitch@?$TArray@UIMSChoice@scripting@@@@UAEXXZ
-template void TArray<scripting::IMSChoice>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x105c7b40 ?OnHeapReset@?$TArray@UIMSChoice@scripting@@@@UAEXXZ
-template void TArray<scripting::IMSChoice>::OnHeapReset();
+
 // FUNCTION: SHH 0x105c7c20 ?Add@?$TArray@UIMSChoice@scripting@@@@QAEHABUIMSChoice@scripting@@@Z
-template int TArray<scripting::IMSChoice>::Add(scripting::IMSChoice const&);
+
 // FUNCTION: SHH 0x105c7d70 ??0?$TArray@PAUIDynamicMesh@@@@QAE@XZ
-template TArray<IDynamicMesh*>::TArray();
+
 // FUNCTION: SHH 0x105c7df0 ??1?$TArray@PAUIDynamicMesh@@@@UAE@XZ
-template TArray<IDynamicMesh*>::~TArray();
+
 // FUNCTION: SHH 0x105c7ee0 ?OnHeapSwitch@?$TArray@PAUIDynamicMesh@@@@UAEXXZ
-template void TArray<IDynamicMesh*>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x105c7f20 ?OnHeapReset@?$TArray@PAUIDynamicMesh@@@@UAEXXZ
-template void TArray<IDynamicMesh*>::OnHeapReset();
+
 // FUNCTION: SHH 0x105c7fe0 ??_E?$TArray@UIMSChoice@scripting@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x105c8020 ??_G?$TArray@PAUIDynamicMesh@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x105c8060 ?At@?$TArray@UIMSChoice@scripting@@@@QAEAAUIMSChoice@scripting@@H@Z
-template scripting::IMSChoice& TArray<scripting::IMSChoice>::At(int);
+
 // FUNCTION: SHH 0x105c8150 ?Expand@?$TArray@UIMSChoice@scripting@@@@AAEXH@Z
-template void TArray<scripting::IMSChoice>::Expand(int);
+
 // FUNCTION: SHH 0x105c81f0 ?MoveToNewBuffer@?$TArray@UIMSChoice@scripting@@@@AAEXXZ
-template void TArray<scripting::IMSChoice>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x105c82d0 ?At@?$TArray@PAUIDynamicMesh@@@@QAEAAPAUIDynamicMesh@@H@Z
-template IDynamicMesh*& TArray<IDynamicMesh*>::At(int);
+
 // FUNCTION: SHH 0x105c83c0 ?SetAllocLength@?$TArray@UIMSChoice@scripting@@@@QAEXH@Z
-template void TArray<scripting::IMSChoice>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x105c85f0 ?Allocate@?$TArray@UIMSChoice@scripting@@@@CAPAUIMSChoice@scripting@@H@Z
-template scripting::IMSChoice* TArray<scripting::IMSChoice>::Allocate(int);
+
 // FUNCTION: SHH 0x105c8640 ?Erase@?$TArray@UIMSChoice@scripting@@@@QAEXPAUIMSChoice@scripting@@0@Z
-template void TArray<scripting::IMSChoice>::Erase(scripting::IMSChoice*, scripting::IMSChoice*);
+

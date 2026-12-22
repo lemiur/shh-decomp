@@ -549,59 +549,59 @@ void TFullScreenFade::Reset() // FUNCTION: SHH 0x1075a3c0
 // FUNCTION: SHH 0x1075c770 ?Allocate@?$TArray@PAUICutscene@@@@CAPAPAUICutscene@@H@Z
 // FUNCTION: SHH 0x1075ca70 ?Erase@?$TArray@PAUICutscene@@@@QAEXPAPAUICutscene@@0@Z
 
-template void TArray<ICutscene*>::Clear();
-template int TArray<ICutscene*>::Add(ICutscene* const&);
-template bool TArray<IStreamedCinematicManager*>::Contains(IStreamedCinematicManager* const&)const ;
-template void TArray<ICutscene*>::Expand(int);
-template void TArray<ICutscene*>::MoveToNewBuffer();
-template void TArray<ICutscene*>::Add<ICutscene* const*>(ICutscene* const*, ICutscene* const*);
-template int TArray<IStreamedCinematicManager*>::Idx(IStreamedCinematicManager* const&)const ;
-template void TArray<ICutscene*>::SetAllocLength(int);
-template ICutscene** TArray<ICutscene*>::Allocate(int);
-template void TArray<ICutscene*>::Erase(ICutscene**, ICutscene**);
+
+
+
+
+
+
+
+
+
+
 // FUNCTION: SHH 0x1075b100 ?Add@?$TArray@PAUICutscene@@@@QAEXABU1@@Z
-template void TArray<ICutscene*>::Add(TArray<ICutscene*> const&);
+
 
 // FUNCTION: SHH 0x1075b5f0 ??0?$TArray@UTCineEventInfo@@@@QAE@XZ
-template TArray<TCineEventInfo>::TArray();
+
 // FUNCTION: SHH 0x1075b670 ??1?$TArray@UTCineEventInfo@@@@UAE@XZ
-template TArray<TCineEventInfo>::~TArray();
+
 // FUNCTION: SHH 0x1075b770 ?Clear@?$TArray@UTCineEventInfo@@@@QAEXXZ
-template void TArray<TCineEventInfo>::Clear();
+
 // FUNCTION: SHH 0x1075b800 ?OnHeapSwitch@?$TArray@UTCineEventInfo@@@@UAEXXZ
-template void TArray<TCineEventInfo>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x1075b840 ?OnHeapReset@?$TArray@UTCineEventInfo@@@@UAEXXZ
-template void TArray<TCineEventInfo>::OnHeapReset();
+
 // FUNCTION: SHH 0x1075b910 ?Add@?$TArray@UTCineEventInfo@@@@QAEHABUTCineEventInfo@@@Z
-template int TArray<TCineEventInfo>::Add(TCineEventInfo const&);
+
 // FUNCTION: SHH 0x1075bbd0 ?Remove@?$TArray@UTCineEventInfo@@@@QAE_NH@Z
-template bool TArray<TCineEventInfo>::Remove(int);
+
 // FUNCTION: SHH 0x1075c230 ?At@?$TArray@UTCineEventInfo@@@@QAEAAUTCineEventInfo@@H@Z
-template TCineEventInfo& TArray<TCineEventInfo>::At(int);
+
 // FUNCTION: SHH 0x1075c320 ?Erase@?$TArray@UTCineEventInfo@@@@QAEXPAUTCineEventInfo@@0@Z
-template void TArray<TCineEventInfo>::Erase(TCineEventInfo*, TCineEventInfo*);
+
 // FUNCTION: SHH 0x1075c430 ?Expand@?$TArray@UTCineEventInfo@@@@AAEXH@Z
-template void TArray<TCineEventInfo>::Expand(int);
+
 // FUNCTION: SHH 0x1075c4d0 ?MoveToNewBuffer@?$TArray@UTCineEventInfo@@@@AAEXXZ
-template void TArray<TCineEventInfo>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x1075c550 ??$Destroy@PAUTCineEventInfo@@@opt@@YAXPAUTCineEventInfo@@0@Z
-template void opt::Destroy<TCineEventInfo*>(TCineEventInfo*, TCineEventInfo*);
+
 // FUNCTION: SHH 0x1075c7c0 ?SetAllocLength@?$TArray@UTCineEventInfo@@@@QAEXH@Z
-template void TArray<TCineEventInfo>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x1075c930 ?Allocate@?$TArray@UTCineEventInfo@@@@CAPAUTCineEventInfo@@H@Z
-template TCineEventInfo* TArray<TCineEventInfo>::Allocate(int);
+
 // FUNCTION: SHH 0x1075bc40 ??_G?$TArray@UTCineEventInfo@@@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x1075b350 ?Add@?$TArraySorted@UTCinematicInfo@@PAUIObject@@@@QAEXABU1@@Z
-template void TArraySorted<TCinematicInfo, IObject*>::Add(const TArraySorted<TCinematicInfo, IObject*>&);
+
 // FUNCTION: SHH 0x1075b3c0 ?Add@?$TArraySorted@UTCinematicInfo@@PAUIObject@@@@QAEHABQAUIObject@@ABUTCinematicInfo@@@Z // The template instance still differs in its compiled body or referents.
-template int TArraySorted<TCinematicInfo, IObject*>::Add(IObject* const&, const TCinematicInfo&);
+
 // FUNCTION: SHH 0x1075be70 ?Remove@?$TArraySorted@UTCinematicInfo@@PAUIObject@@@@QAE_NH@Z
-template bool TArraySorted<TCinematicInfo, IObject*>::Remove(int);
+
 // FUNCTION: SHH 0x1075bfa0 ?SearchItemIndex@?$TArraySorted@UTCinematicInfo@@PAUIObject@@@@QBEHABQAUIObject@@@Z // The template instance still differs in its compiled body or referents.
-template int TArraySorted<TCinematicInfo, IObject*>::SearchItemIndex(IObject* const&) const;
+
 // FUNCTION: SHH 0x1075c100 ?SearchItem@?$TArraySorted@UTCinematicInfo@@PAUIObject@@@@IBEHABQAUIObject@@@Z // The template instance still differs in its compiled body or referents.
-template int TArraySorted<TCinematicInfo, IObject*>::SearchItem(IObject* const&) const;
+
 
 
 

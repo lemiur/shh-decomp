@@ -3419,199 +3419,199 @@ struct TI_C_D_D_Element;
 // FUNCTION: SHH 0x1023a010 ?Allocate@?$TArray@PAUTI_C_D_D_Element@@@@CAPAPAUTI_C_D_D_Element@@H@Z
 // FUNCTION: SHH 0x1023a060 ??$Add@PBQAUTI_C_D_D_Element@@@?$TArray@PAUTI_C_D_D_Element@@@@QAEXPBQAUTI_C_D_D_Element@@0@Z
 
-template void TArray<unsigned char>::Clear();
-template TArray<TI_C_D_D_Field*>::TArray();
-template TArray<TI_C_D_D_Field*>::~TArray();
-template void TArray<TI_C_D_D_Field*>::Clear();
-template void TArray<TI_C_D_D_Field*>::OnHeapSwitch();
-template void TArray<TI_C_D_D_Field*>::OnHeapReset();
-template bool TArray<TI_C_D_D_Field*>::Remove(int);
-template TArray<TI_C_D_D_Element*>::TArray();
-template TArray<TI_C_D_D_Element*>::~TArray();
-template void TArray<TI_C_D_D_Element*>::Clear();
-template void TArray<TI_C_D_D_Element*>::OnHeapSwitch();
-template void TArray<TI_C_D_D_Element*>::OnHeapReset();
-template int TArray<TI_C_D_D_Element*>::Add(TI_C_D_D_Element* const&);
-template void TArray<TI_C_D_D_Element*>::Sort(int (__cdecl*)(TI_C_D_D_Element* const*, TI_C_D_D_Element* const*));
-template unsigned char const& TArray<unsigned char>::At(int)const ;
-template void TArray<TI_C_D_D_Element*>::Reset();
-template TI_C_D_D_Element*& TArray<TI_C_D_D_Element*>::At(int);
-template void TArray<TI_C_D_D_Element*>::Erase(TI_C_D_D_Element**, TI_C_D_D_Element**);
-template void TArray<TI_C_D_D_Element*>::Sort(int, int, int (__cdecl*)(TI_C_D_D_Element* const*, TI_C_D_D_Element* const*));
-template void TArray<TI_C_D_D_Element*>::Expand(int);
-template void TArray<TI_C_D_D_Element*>::MoveToNewBuffer();
-template void TArray<TI_C_D_D_Element*>::SetAllocLength(int);
-template TI_C_D_D_Element** TArray<TI_C_D_D_Element*>::Allocate(int);
-template void TArray<TI_C_D_D_Element*>::Add<TI_C_D_D_Element* const*>(TI_C_D_D_Element* const*, TI_C_D_D_Element* const*);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // FUNCTION: SHH 0x10238820 ?Add@?$TArray@PAUTI_C_D_D_Element@@@@QAEXABU1@@Z
-template void TArray<TI_C_D_D_Element*>::Add(TArray<TI_C_D_D_Element*> const&);
+
 // FUNCTION: SHH 0x102364a0 ??4?$TArray@PAUTI_C_D_D_Element@@@@QAEAAU0@ABU0@@Z
-template TArray<TI_C_D_D_Element*>& TArray<TI_C_D_D_Element*>::operator=(TArray<TI_C_D_D_Element*> const&);
+
 
 // FUNCTION: SHH 0x10236890 ??0?$TArray@UTI_C_D_D_LineEntry@TInteractiveConsoleDebugDisplay@@@@QAE@XZ
-template TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_LineEntry>::TArray();
+
 // FUNCTION: SHH 0x10236910 ??1?$TArray@UTI_C_D_D_LineEntry@TInteractiveConsoleDebugDisplay@@@@UAE@XZ
-template TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_LineEntry>::~TArray();
+
 // FUNCTION: SHH 0x10236a10 ?OnHeapSwitch@?$TArray@UTI_C_D_D_LineEntry@TInteractiveConsoleDebugDisplay@@@@UAEXXZ
-template void TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_LineEntry>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10236a50 ?OnHeapReset@?$TArray@UTI_C_D_D_LineEntry@TInteractiveConsoleDebugDisplay@@@@UAEXXZ
-template void TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_LineEntry>::OnHeapReset();
+
 // FUNCTION: SHH 0x10236b20 ?Add@?$TArray@UTI_C_D_D_LineEntry@TInteractiveConsoleDebugDisplay@@@@QAEHABUTI_C_D_D_LineEntry@TInteractiveConsoleDebugDisplay@@@Z
-template int TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_LineEntry>::Add(TInteractiveConsoleDebugDisplay::TI_C_D_D_LineEntry const&);
+
 // FUNCTION: SHH 0x10236d50 ??0?$TArray@UTI_C_D_D_ErrorMessage@TInteractiveConsoleDebugDisplay@@@@QAE@XZ
-template TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_ErrorMessage>::TArray();
+
 // FUNCTION: SHH 0x10236dd0 ??1?$TArray@UTI_C_D_D_ErrorMessage@TInteractiveConsoleDebugDisplay@@@@UAE@XZ
-template TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_ErrorMessage>::~TArray();
+
 // FUNCTION: SHH 0x10236ed0 ?Clear@?$TArray@UTI_C_D_D_ErrorMessage@TInteractiveConsoleDebugDisplay@@@@QAEXXZ
-template void TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_ErrorMessage>::Clear();
+
 // FUNCTION: SHH 0x10236f60 ?OnHeapSwitch@?$TArray@UTI_C_D_D_ErrorMessage@TInteractiveConsoleDebugDisplay@@@@UAEXXZ
-template void TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_ErrorMessage>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10236fa0 ?OnHeapReset@?$TArray@UTI_C_D_D_ErrorMessage@TInteractiveConsoleDebugDisplay@@@@UAEXXZ
-template void TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_ErrorMessage>::OnHeapReset();
+
 // FUNCTION: SHH 0x10237070 ?Add@?$TArray@UTI_C_D_D_ErrorMessage@TInteractiveConsoleDebugDisplay@@@@QAEHABUTI_C_D_D_ErrorMessage@TInteractiveConsoleDebugDisplay@@@Z
-template int TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_ErrorMessage>::Add(TInteractiveConsoleDebugDisplay::TI_C_D_D_ErrorMessage const&);
+
 // FUNCTION: SHH 0x10237290 ?Remove@?$TArray@UTI_C_D_D_ErrorMessage@TInteractiveConsoleDebugDisplay@@@@QAE_NH@Z
-template bool TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_ErrorMessage>::Remove(int);
+
 // FUNCTION: SHH 0x10237300 ??0?$TArray@UTI_C_D_D_Line@TInteractiveConsoleDebugDisplay@@@@QAE@XZ
-template TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_Line>::TArray();
+
 // FUNCTION: SHH 0x10237380 ??1?$TArray@UTI_C_D_D_Line@TInteractiveConsoleDebugDisplay@@@@UAE@XZ
-template TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_Line>::~TArray();
+
 // FUNCTION: SHH 0x10237480 ?Clear@?$TArray@UTI_C_D_D_Line@TInteractiveConsoleDebugDisplay@@@@QAEXXZ
-template void TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_Line>::Clear();
+
 // FUNCTION: SHH 0x10237510 ?OnHeapSwitch@?$TArray@UTI_C_D_D_Line@TInteractiveConsoleDebugDisplay@@@@UAEXXZ
-template void TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_Line>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10237550 ?OnHeapReset@?$TArray@UTI_C_D_D_Line@TInteractiveConsoleDebugDisplay@@@@UAEXXZ
-template void TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_Line>::OnHeapReset();
+
 // FUNCTION: SHH 0x10237620 ?Add@?$TArray@UTI_C_D_D_Line@TInteractiveConsoleDebugDisplay@@@@QAEHABUTI_C_D_D_Line@TInteractiveConsoleDebugDisplay@@@Z
-template int TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_Line>::Add(TInteractiveConsoleDebugDisplay::TI_C_D_D_Line const&);
+
 // FUNCTION: SHH 0x102377f0 ??$rtti_cast@UTI_C_D_D_CommandList@@@@YAPAUTI_C_D_D_CommandList@@PAUTRTTI@@@Z
-template TI_C_D_D_CommandList* rtti_cast<TI_C_D_D_CommandList>(TRTTI*);
+
 // FUNCTION: SHH 0x10237860 ??$rtti_cast@UTI_C_D_D_KeyboardInput@@@@YAPAUTI_C_D_D_KeyboardInput@@PAUTRTTI@@@Z
-template TI_C_D_D_KeyboardInput* rtti_cast<TI_C_D_D_KeyboardInput>(TRTTI*);
+
 // FUNCTION: SHH 0x102378d0 ??$rtti_cast@UTI_C_D_D_Element@@@@YAPAUTI_C_D_D_Element@@PAUTRTTI@@@Z
-template TI_C_D_D_Element* rtti_cast<TI_C_D_D_Element>(TRTTI*);
+
 // FUNCTION: SHH 0x10237940 ??$rtti_cast@UTI_C_D_D_Field@@@@YAPAUTI_C_D_D_Field@@PAUTRTTI@@@Z
-template TI_C_D_D_Field* rtti_cast<TI_C_D_D_Field>(TRTTI*);
+
 // FUNCTION: SHH 0x102379b0 ??$rtti_cast@UTI_C_D_D_FieldByte@@@@YAPAUTI_C_D_D_FieldByte@@PAUTRTTI@@@Z
-template TI_C_D_D_FieldByte* rtti_cast<TI_C_D_D_FieldByte>(TRTTI*);
+
 // FUNCTION: SHH 0x10237a20 ??$rtti_cast@UTI_C_D_D_FieldChar@@@@YAPAUTI_C_D_D_FieldChar@@PAUTRTTI@@@Z
-template TI_C_D_D_FieldChar* rtti_cast<TI_C_D_D_FieldChar>(TRTTI*);
+
 // FUNCTION: SHH 0x10237a90 ??$rtti_cast@UTI_C_D_D_FieldUshort@@@@YAPAUTI_C_D_D_FieldUshort@@PAUTRTTI@@@Z
-template TI_C_D_D_FieldUshort* rtti_cast<TI_C_D_D_FieldUshort>(TRTTI*);
+
 // FUNCTION: SHH 0x10237b00 ??$rtti_cast@UTI_C_D_D_FieldSshort@@@@YAPAUTI_C_D_D_FieldSshort@@PAUTRTTI@@@Z
-template TI_C_D_D_FieldSshort* rtti_cast<TI_C_D_D_FieldSshort>(TRTTI*);
+
 // FUNCTION: SHH 0x10237b70 ??$rtti_cast@UTI_C_D_D_FieldUlong@@@@YAPAUTI_C_D_D_FieldUlong@@PAUTRTTI@@@Z
-template TI_C_D_D_FieldUlong* rtti_cast<TI_C_D_D_FieldUlong>(TRTTI*);
+
 // FUNCTION: SHH 0x10237be0 ??$rtti_cast@UTI_C_D_D_FieldSlong@@@@YAPAUTI_C_D_D_FieldSlong@@PAUTRTTI@@@Z
-template TI_C_D_D_FieldSlong* rtti_cast<TI_C_D_D_FieldSlong>(TRTTI*);
+
 // FUNCTION: SHH 0x10237c50 ??$rtti_cast@UTI_C_D_D_FieldUint@@@@YAPAUTI_C_D_D_FieldUint@@PAUTRTTI@@@Z
-template TI_C_D_D_FieldUint* rtti_cast<TI_C_D_D_FieldUint>(TRTTI*);
+
 // FUNCTION: SHH 0x10237cc0 ??$rtti_cast@UTI_C_D_D_FieldSint@@@@YAPAUTI_C_D_D_FieldSint@@PAUTRTTI@@@Z
-template TI_C_D_D_FieldSint* rtti_cast<TI_C_D_D_FieldSint>(TRTTI*);
+
 // FUNCTION: SHH 0x10237d30 ??$rtti_cast@UTI_C_D_D_FieldInt@@@@YAPAUTI_C_D_D_FieldInt@@PAUTRTTI@@@Z
-template TI_C_D_D_FieldInt* rtti_cast<TI_C_D_D_FieldInt>(TRTTI*);
+
 // FUNCTION: SHH 0x10237da0 ??$rtti_cast@UTI_C_D_D_FieldTFlags@@@@YAPAUTI_C_D_D_FieldTFlags@@PAUTRTTI@@@Z
-template TI_C_D_D_FieldTFlags* rtti_cast<TI_C_D_D_FieldTFlags>(TRTTI*);
+
 // FUNCTION: SHH 0x10237e10 ??$rtti_cast@UTI_C_D_D_FieldPlong@@@@YAPAUTI_C_D_D_FieldPlong@@PAUTRTTI@@@Z
-template TI_C_D_D_FieldPlong* rtti_cast<TI_C_D_D_FieldPlong>(TRTTI*);
+
 // FUNCTION: SHH 0x10237e80 ??$rtti_cast@UTI_C_D_D_FieldFloat@@@@YAPAUTI_C_D_D_FieldFloat@@PAUTRTTI@@@Z
-template TI_C_D_D_FieldFloat* rtti_cast<TI_C_D_D_FieldFloat>(TRTTI*);
+
 // FUNCTION: SHH 0x10237ef0 ??$rtti_cast@UTI_C_D_D_FieldDouble@@@@YAPAUTI_C_D_D_FieldDouble@@PAUTRTTI@@@Z
-template TI_C_D_D_FieldDouble* rtti_cast<TI_C_D_D_FieldDouble>(TRTTI*);
+
 // FUNCTION: SHH 0x10237f60 ??$rtti_cast@UTI_C_D_D_FieldUnit@@@@YAPAUTI_C_D_D_FieldUnit@@PAUTRTTI@@@Z
-template TI_C_D_D_FieldUnit* rtti_cast<TI_C_D_D_FieldUnit>(TRTTI*);
+
 // FUNCTION: SHH 0x10237fd0 ??$rtti_cast@UTI_C_D_D_FieldBool@@@@YAPAUTI_C_D_D_FieldBool@@PAUTRTTI@@@Z
-template TI_C_D_D_FieldBool* rtti_cast<TI_C_D_D_FieldBool>(TRTTI*);
+
 // FUNCTION: SHH 0x10238040 ??$rtti_cast@UTI_C_D_D_FieldTString@@@@YAPAUTI_C_D_D_FieldTString@@PAUTRTTI@@@Z
-template TI_C_D_D_FieldTString* rtti_cast<TI_C_D_D_FieldTString>(TRTTI*);
+
 // FUNCTION: SHH 0x102380b0 ??$rtti_cast@UTI_C_D_D_FieldTIDString@@@@YAPAUTI_C_D_D_FieldTIDString@@PAUTRTTI@@@Z
-template TI_C_D_D_FieldTIDString* rtti_cast<TI_C_D_D_FieldTIDString>(TRTTI*);
+
 // FUNCTION: SHH 0x10238120 ??$rtti_cast@UTI_C_D_D_ElementEdit@@@@YAPAUTI_C_D_D_ElementEdit@@PAUTRTTI@@@Z
-template TI_C_D_D_ElementEdit* rtti_cast<TI_C_D_D_ElementEdit>(TRTTI*);
+
 // FUNCTION: SHH 0x10238190 ??$rtti_cast@UTI_C_D_D_ElementGroup@@@@YAPAUTI_C_D_D_ElementGroup@@PAUTRTTI@@@Z
-template TI_C_D_D_ElementGroup* rtti_cast<TI_C_D_D_ElementGroup>(TRTTI*);
+
 // FUNCTION: SHH 0x10238200 ??1?$TArray@UTSkeletonBoneGroupsDebugInfo@@@@UAE@XZ
-template TArray<TSkeletonBoneGroupsDebugInfo>::~TArray();
+
 // FUNCTION: SHH 0x10238300 ?OnHeapSwitch@?$TArray@UTSkeletonBoneGroupsDebugInfo@@@@UAEXXZ
-template void TArray<TSkeletonBoneGroupsDebugInfo>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10238340 ?OnHeapReset@?$TArray@UTSkeletonBoneGroupsDebugInfo@@@@UAEXXZ
-template void TArray<TSkeletonBoneGroupsDebugInfo>::OnHeapReset();
+
 // FUNCTION: SHH 0x10238bf0 ??0?$TArray@UTI_C_D_D_LineEntry@TInteractiveConsoleDebugDisplay@@@@QAE@ABU0@@Z
-template TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_LineEntry>::TArray(TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_LineEntry> const&);
+
 // FUNCTION: SHH 0x10238cc0 ?At@?$TArray@UTI_C_D_D_LineEntry@TInteractiveConsoleDebugDisplay@@@@QAEAAUTI_C_D_D_LineEntry@TInteractiveConsoleDebugDisplay@@H@Z
-template TInteractiveConsoleDebugDisplay::TI_C_D_D_LineEntry& TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_LineEntry>::At(int);
+
 // FUNCTION: SHH 0x10238db0 ?Expand@?$TArray@UTI_C_D_D_LineEntry@TInteractiveConsoleDebugDisplay@@@@AAEXH@Z
-template void TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_LineEntry>::Expand(int);
+
 // FUNCTION: SHH 0x10238e50 ?MoveToNewBuffer@?$TArray@UTI_C_D_D_LineEntry@TInteractiveConsoleDebugDisplay@@@@AAEXXZ
-template void TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_LineEntry>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10238ed0 ??$Destroy@PAUTI_C_D_D_LineEntry@TInteractiveConsoleDebugDisplay@@@opt@@YAXPAUTI_C_D_D_LineEntry@TInteractiveConsoleDebugDisplay@@0@Z
-template void opt::Destroy<TInteractiveConsoleDebugDisplay::TI_C_D_D_LineEntry*>(TInteractiveConsoleDebugDisplay::TI_C_D_D_LineEntry*, TInteractiveConsoleDebugDisplay::TI_C_D_D_LineEntry*);
+
 // FUNCTION: SHH 0x10238f30 ?At@?$TArray@UTI_C_D_D_ErrorMessage@TInteractiveConsoleDebugDisplay@@@@QAEAAUTI_C_D_D_ErrorMessage@TInteractiveConsoleDebugDisplay@@H@Z
-template TInteractiveConsoleDebugDisplay::TI_C_D_D_ErrorMessage& TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_ErrorMessage>::At(int);
+
 // FUNCTION: SHH 0x10239020 ?Erase@?$TArray@UTI_C_D_D_ErrorMessage@TInteractiveConsoleDebugDisplay@@@@QAEXPAUTI_C_D_D_ErrorMessage@TInteractiveConsoleDebugDisplay@@0@Z
-template void TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_ErrorMessage>::Erase(TInteractiveConsoleDebugDisplay::TI_C_D_D_ErrorMessage*, TInteractiveConsoleDebugDisplay::TI_C_D_D_ErrorMessage*);
+
 // FUNCTION: SHH 0x10239130 ?Expand@?$TArray@UTI_C_D_D_ErrorMessage@TInteractiveConsoleDebugDisplay@@@@AAEXH@Z
-template void TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_ErrorMessage>::Expand(int);
+
 // FUNCTION: SHH 0x102391d0 ?MoveToNewBuffer@?$TArray@UTI_C_D_D_ErrorMessage@TInteractiveConsoleDebugDisplay@@@@AAEXXZ
-template void TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_ErrorMessage>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10239250 ??$Destroy@PAUTI_C_D_D_ErrorMessage@TInteractiveConsoleDebugDisplay@@@opt@@YAXPAUTI_C_D_D_ErrorMessage@TInteractiveConsoleDebugDisplay@@0@Z
-template void opt::Destroy<TInteractiveConsoleDebugDisplay::TI_C_D_D_ErrorMessage*>(TInteractiveConsoleDebugDisplay::TI_C_D_D_ErrorMessage*, TInteractiveConsoleDebugDisplay::TI_C_D_D_ErrorMessage*);
+
 // FUNCTION: SHH 0x102392c0 ?At@?$TArray@UTI_C_D_D_Line@TInteractiveConsoleDebugDisplay@@@@QAEAAUTI_C_D_D_Line@TInteractiveConsoleDebugDisplay@@H@Z
-template TInteractiveConsoleDebugDisplay::TI_C_D_D_Line& TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_Line>::At(int);
+
 // FUNCTION: SHH 0x102393b0 ?Expand@?$TArray@UTI_C_D_D_Line@TInteractiveConsoleDebugDisplay@@@@AAEXH@Z
-template void TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_Line>::Expand(int);
+
 // FUNCTION: SHH 0x10239450 ?MoveToNewBuffer@?$TArray@UTI_C_D_D_Line@TInteractiveConsoleDebugDisplay@@@@AAEXXZ
-template void TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_Line>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x102394d0 ??$Destroy@PAUTI_C_D_D_Line@TInteractiveConsoleDebugDisplay@@@opt@@YAXPAUTI_C_D_D_Line@TInteractiveConsoleDebugDisplay@@0@Z
-template void opt::Destroy<TInteractiveConsoleDebugDisplay::TI_C_D_D_Line*>(TInteractiveConsoleDebugDisplay::TI_C_D_D_Line*, TInteractiveConsoleDebugDisplay::TI_C_D_D_Line*);
+
 // FUNCTION: SHH 0x10239530 ?At@?$TArray@UTBoneDebugInfo@@@@QAEAAUTBoneDebugInfo@@H@Z
-template TBoneDebugInfo& TArray<TBoneDebugInfo>::At(int);
+
 // FUNCTION: SHH 0x10239620 ?At@?$TArray@UTBoneGroupDebugInfo@@@@QAEAAUTBoneGroupDebugInfo@@H@Z
-template TBoneGroupDebugInfo& TArray<TBoneGroupDebugInfo>::At(int);
+
 // FUNCTION: SHH 0x10239710 ?At@?$TArray@UTSkeletonBoneGroupsDebugInfo@@@@QAEAAUTSkeletonBoneGroupsDebugInfo@@H@Z
-template TSkeletonBoneGroupsDebugInfo& TArray<TSkeletonBoneGroupsDebugInfo>::At(int);
+
 // FUNCTION: SHH 0x10239800 ??$Destroy@PAUTSkeletonBoneGroupsDebugInfo@@@opt@@YAXPAUTSkeletonBoneGroupsDebugInfo@@0@Z
-template void opt::Destroy<TSkeletonBoneGroupsDebugInfo*>(TSkeletonBoneGroupsDebugInfo*, TSkeletonBoneGroupsDebugInfo*);
+
 // FUNCTION: SHH 0x102398b0 ??1?$TArray@UTBoneGroupDebugInfo@@@@UAE@XZ
-template TArray<TBoneGroupDebugInfo>::~TArray();
+
 // FUNCTION: SHH 0x102399b0 ?OnHeapSwitch@?$TArray@UTBoneGroupDebugInfo@@@@UAEXXZ
-template void TArray<TBoneGroupDebugInfo>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x102399f0 ?OnHeapReset@?$TArray@UTBoneGroupDebugInfo@@@@UAEXXZ
-template void TArray<TBoneGroupDebugInfo>::OnHeapReset();
+
 // FUNCTION: SHH 0x10239b00 ??$Destroy@PAUTBoneGroupDebugInfo@@@opt@@YAXPAUTBoneGroupDebugInfo@@0@Z
-template void opt::Destroy<TBoneGroupDebugInfo*>(TBoneGroupDebugInfo*, TBoneGroupDebugInfo*);
+
 // FUNCTION: SHH 0x10239bb0 ??1?$TArray@UTBoneDebugInfo@@@@UAE@XZ
-template TArray<TBoneDebugInfo>::~TArray();
+
 // FUNCTION: SHH 0x10239cb0 ?OnHeapSwitch@?$TArray@UTBoneDebugInfo@@@@UAEXXZ
-template void TArray<TBoneDebugInfo>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10239cf0 ?OnHeapReset@?$TArray@UTBoneDebugInfo@@@@UAEXXZ
-template void TArray<TBoneDebugInfo>::OnHeapReset();
+
 // FUNCTION: SHH 0x10239e00 ??$Destroy@PAUTBoneDebugInfo@@@opt@@YAXPAUTBoneDebugInfo@@0@Z
-template void opt::Destroy<TBoneDebugInfo*>(TBoneDebugInfo*, TBoneDebugInfo*);
+
 // FUNCTION: SHH 0x1023a0a0 ?Add@?$TArray@UTI_C_D_D_LineEntry@TInteractiveConsoleDebugDisplay@@@@QAEXABU1@@Z
-template void TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_LineEntry>::Add(TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_LineEntry> const&);
+
 // FUNCTION: SHH 0x1023a130 ?SetAllocLength@?$TArray@UTI_C_D_D_LineEntry@TInteractiveConsoleDebugDisplay@@@@QAEXH@Z
-template void TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_LineEntry>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x1023a2a0 ?Allocate@?$TArray@UTI_C_D_D_LineEntry@TInteractiveConsoleDebugDisplay@@@@CAPAUTI_C_D_D_LineEntry@TInteractiveConsoleDebugDisplay@@H@Z
-template TInteractiveConsoleDebugDisplay::TI_C_D_D_LineEntry* TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_LineEntry>::Allocate(int);
+
 // FUNCTION: SHH 0x1023a3d0 ?SetAllocLength@?$TArray@UTI_C_D_D_ErrorMessage@TInteractiveConsoleDebugDisplay@@@@QAEXH@Z
-template void TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_ErrorMessage>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x1023a540 ?Allocate@?$TArray@UTI_C_D_D_ErrorMessage@TInteractiveConsoleDebugDisplay@@@@CAPAUTI_C_D_D_ErrorMessage@TInteractiveConsoleDebugDisplay@@H@Z
-template TInteractiveConsoleDebugDisplay::TI_C_D_D_ErrorMessage* TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_ErrorMessage>::Allocate(int);
+
 // FUNCTION: SHH 0x1023a680 ?SetAllocLength@?$TArray@UTI_C_D_D_Line@TInteractiveConsoleDebugDisplay@@@@QAEXH@Z
-template void TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_Line>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x1023a7f0 ?Allocate@?$TArray@UTI_C_D_D_Line@TInteractiveConsoleDebugDisplay@@@@CAPAUTI_C_D_D_Line@TInteractiveConsoleDebugDisplay@@H@Z
-template TInteractiveConsoleDebugDisplay::TI_C_D_D_Line* TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_Line>::Allocate(int);
+
 // FUNCTION: SHH 0x1023a900 ?Erase@?$TArray@UTI_C_D_D_LineEntry@TInteractiveConsoleDebugDisplay@@@@QAEXPAUTI_C_D_D_LineEntry@TInteractiveConsoleDebugDisplay@@0@Z
-template void TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_LineEntry>::Erase(TInteractiveConsoleDebugDisplay::TI_C_D_D_LineEntry*, TInteractiveConsoleDebugDisplay::TI_C_D_D_LineEntry*);
+
 // FUNCTION: SHH 0x1023a9f0 ??$Add@PBUTI_C_D_D_LineEntry@TInteractiveConsoleDebugDisplay@@@?$TArray@UTI_C_D_D_LineEntry@TInteractiveConsoleDebugDisplay@@@@QAEXPBUTI_C_D_D_LineEntry@TInteractiveConsoleDebugDisplay@@0@Z
-template void TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_LineEntry>::Add<TInteractiveConsoleDebugDisplay::TI_C_D_D_LineEntry const*>(TInteractiveConsoleDebugDisplay::TI_C_D_D_LineEntry const*, TInteractiveConsoleDebugDisplay::TI_C_D_D_LineEntry const*);
+
 // FUNCTION: SHH 0x1023aa30 ?Erase@?$TArray@UTI_C_D_D_Line@TInteractiveConsoleDebugDisplay@@@@QAEXPAUTI_C_D_D_Line@TInteractiveConsoleDebugDisplay@@0@Z
-template void TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_Line>::Erase(TInteractiveConsoleDebugDisplay::TI_C_D_D_Line*, TInteractiveConsoleDebugDisplay::TI_C_D_D_Line*);
+
 // FUNCTION: SHH 0x1023ab10 ??4?$TArray@UTI_C_D_D_LineEntry@TInteractiveConsoleDebugDisplay@@@@QAEAAU0@ABU0@@Z
-template TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_LineEntry>& TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_LineEntry>::operator=(TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_LineEntry> const&);
+
 // FUNCTION: SHH 0x1023aea0 ?Reset@?$TArray@UTI_C_D_D_LineEntry@TInteractiveConsoleDebugDisplay@@@@QAEXXZ
-template void TArray<TInteractiveConsoleDebugDisplay::TI_C_D_D_LineEntry>::Reset();
+
 // FUNCTION: SHH 0x10238490 ??_G?$TArray@UTI_C_D_D_LineEntry@TInteractiveConsoleDebugDisplay@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x102384d0 ??_G?$TArray@UTI_C_D_D_ErrorMessage@TInteractiveConsoleDebugDisplay@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10238510 ??_E?$TArray@UTI_C_D_D_Line@TInteractiveConsoleDebugDisplay@@@@UAEPAXI@Z

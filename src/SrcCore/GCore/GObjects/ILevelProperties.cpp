@@ -672,71 +672,71 @@ void ParseXMLFile(TString filename, TArray<TString>& effects) // FUNCTION: SHH 0
 // FUNCTION: SHH 0x103719a0 ??$Add@PBQAUTXMLEffectsGroup@@@?$TArray@PAUTXMLEffectsGroup@@@@QAEXPBQAUTXMLEffectsGroup@@0@Z
 // FUNCTION: SHH 0x10371d50 ?Erase@?$TArray@PAUTXMLSpecialFX@@@@QAEXPAPAUTXMLSpecialFX@@0@Z
 
-template bool TArray<TString>::Contains(TString const&)const ;
-template TArray<IInstancePtr<IStreamGroup> >::TArray();
-template TArray<IInstancePtr<IStreamGroup> >::~TArray();
-template void TArray<IInstancePtr<IStreamGroup> >::OnHeapSwitch();
-template void TArray<IInstancePtr<IStreamGroup> >::OnHeapReset();
-template TArray<short>::TArray();
-template TArray<short>::~TArray();
-template void TArray<short>::OnHeapSwitch();
-template void TArray<short>::OnHeapReset();
-template TArray<TXMLSpecialFX*>::~TArray();
-template void TArray<TXMLSpecialFX*>::Clear();
-template void TArray<TXMLSpecialFX*>::OnHeapSwitch();
-template void TArray<TXMLSpecialFX*>::OnHeapReset();
-template TArray<TXMLEffectsGroup*>::TArray();
-template TArray<TXMLEffectsGroup*>::~TArray();
-template void TArray<TXMLEffectsGroup*>::Clear();
-template void TArray<TXMLEffectsGroup*>::OnHeapSwitch();
-template void TArray<TXMLEffectsGroup*>::OnHeapReset();
-template TXMLSpecialFX*& TArray<TXMLSpecialFX*>::At(int);
-template TXMLEffectsGroup*& TArray<TXMLEffectsGroup*>::At(int);
-template int TArray<TXMLEffectsGroup*>::Add(TXMLEffectsGroup* const&);
-template void TArray<TXMLEffectsGroup*>::Reset();
-template void TArray<TXMLEffectsGroup*>::Erase(TXMLEffectsGroup**, TXMLEffectsGroup**);
-template void TArray<TXMLEffectsGroup*>::Expand(int);
-template void TArray<TXMLEffectsGroup*>::MoveToNewBuffer();
-template TArray<TXMLSpecialFX*>::TArray();
-template int TArray<TXMLSpecialFX*>::Add(TXMLSpecialFX* const&);
-template void TArray<TXMLSpecialFX*>::Expand(int);
-template void TArray<TXMLSpecialFX*>::MoveToNewBuffer();
-template void TArray<TXMLSpecialFX*>::SetAllocLength(int);
-template TXMLSpecialFX** TArray<TXMLSpecialFX*>::Allocate(int);
-template void TArray<TXMLEffectsGroup*>::SetAllocLength(int);
-template TXMLEffectsGroup** TArray<TXMLEffectsGroup*>::Allocate(int);
-template void TArray<TXMLEffectsGroup*>::Add<TXMLEffectsGroup* const*>(TXMLEffectsGroup* const*, TXMLEffectsGroup* const*);
-template void TArray<TXMLSpecialFX*>::Erase(TXMLSpecialFX**, TXMLSpecialFX**);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // FUNCTION: SHH 0x10361920 ?Add@?$TArray@PAUTXMLEffectsGroup@@@@QAEXABU1@@Z
-template void TArray<TXMLEffectsGroup*>::Add(TArray<TXMLEffectsGroup*> const&);
+
 // FUNCTION: SHH 0x103611a0 ??4?$TArray@PAUTXMLEffectsGroup@@@@QAEAAU0@ABU0@@Z
-template TArray<TXMLEffectsGroup*>& TArray<TXMLEffectsGroup*>::operator=(TArray<TXMLEffectsGroup*> const&);
+
 
 // FUNCTION: SHH 0x10371e30 ?SystemInit@?$TSystemsManagerItem@UTLevelPropertiesData@@U1@@@UAEXXZ
 // FUNCTION: SHH 0x10371e50 ?SystemDeinit@?$TSystemsManagerItem@UTLevelPropertiesData@@U1@@@UAEXXZ
 // FUNCTION: SHH 0x10371e70 ?GetInitAfter@?$TSystemsManagerItem@UTLevelPropertiesData@@U1@@@MAEPAUTSystemsManagerItemBase@@XZ
 // FUNCTION: SHH 0x10371e90 ??_E?$TSystemsManagerItem@UTLevelPropertiesData@@U1@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10371ed0 ?Init@?$TPersistentData@UTLevelPropertiesPersistent@@@@SA_NXZ
-template bool TPersistentData<TLevelPropertiesPersistent>::Init();
+
 // FUNCTION: SHH 0x10371fb0 ?Deinit@?$TPersistentData@UTLevelPropertiesPersistent@@@@SA_NXZ
-template bool TPersistentData<TLevelPropertiesPersistent>::Deinit();
+
 // FUNCTION: SHH 0x10372040 ?CreateInstance@?$TScriptDefTemplate@UILevelProperties@@@@UAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<ILevelProperties>::CreateInstance();
+
 // FUNCTION: SHH 0x103721c0 ?GetTypeInfo@?$TScriptDefTemplate@UILevelProperties@@@@UAE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TScriptDefTemplate<ILevelProperties>::GetTypeInfo();
+
 // FUNCTION: SHH 0x103721f0 ?CreateDefaultInstance@?$TScriptDefTemplate@UILevelProperties@@@@MAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<ILevelProperties>::CreateDefaultInstance();
+
 // FUNCTION: SHH 0x10372390
 // FUNCTION: SHH 0x1035e910
 
 // FUNCTION: SHH 0x10361d40
-template void TXMLPropertyFormatter::XML_ElementInstanceList(const TXMLEffectsGroupList&, TArray<TXMLEffectsGroup*>&, int);
+
 // FUNCTION: SHH 0x10361ea0
-template void TXMLPropertyTextStreamReader::XML_ElementInstanceList(TXMLPropertyFormatter&, const TXMLEffectsGroupList&, TArray<TXMLEffectsGroup*>&, int);
+
 // FUNCTION: SHH 0x10362300
-template void TXMLPropertyFormatter::XML_ElementInstanceList(const TXMLSpecialFXGroupList&, TArray<TXMLSpecialFX*>&, int);
+
 // FUNCTION: SHH 0x10362460
-template void TXMLPropertyTextStreamReader::XML_ElementInstanceList(TXMLPropertyFormatter&, const TXMLSpecialFXGroupList&, TArray<TXMLSpecialFX*>&, int);
+
 
 void ILevelProperties::GetScriptDefNames(TArray<TString>& nameArray, TScriptDef* pScriptDef) // FUNCTION: SHH 0x1035dda0
 {
@@ -757,7 +757,7 @@ void ILevelProperties::GetScriptDefNames(TArray<TString>& nameArray, TScriptDef*
 }
 
 // FUNCTION: SHH 0x103719e0 ??$Serialize@UTXMLEffectsGroupManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTXMLEffectsGroupManager@@AAUTArchive@@@Z
-template void TXMLPropertyTextStreamWriter::Serialize<TXMLEffectsGroupManager>(TXMLPropertyFormatter&, char const*, TXMLEffectsGroupManager&, TArchive&);
+
 
 // FUNCTION: SHH 0x10363200 ??_ETXMLSpecialFX@@UAEPAXI@Z
 // FUNCTION: SHH 0x10363c50 ??_ETCinemaFilterBloomFX@@UAEPAXI@Z
@@ -831,25 +831,25 @@ template void TXMLPropertyTextStreamWriter::Serialize<TXMLEffectsGroupManager>(T
 // FUNCTION: SHH 0x1036c880 ??4THeatHazeFX@@QAEAAU0@ABU0@@Z
 
 // FUNCTION: SHH 0x10360760 ??$Res_DeserializeBinary@UTXMLEffectsGroupManager@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
-template void* TXMLDataLoader::Res_DeserializeBinary<TXMLEffectsGroupManager>(TArchive&, int, const TFileName&, void*);
+
 // FUNCTION: SHH 0x103613e0 ??$XML_DeserializeBinary@UTXMLEffectsGroupManager@@@TXMLPropertyArchiveHandler@@QAE_NAAUTXMLEffectsGroupManager@@AAUTArchive@@@Z
-template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TXMLEffectsGroupManager>(TXMLEffectsGroupManager&, TArchive&);
+
 // FUNCTION: SHH 0x10361770 ??$XML_SerializeBinary@UTXMLEffectsGroupManager@@@TXMLPropertyArchiveHandler@@QAE_NAAUTXMLEffectsGroupManager@@AAUTArchive@@@Z
-template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TXMLEffectsGroupManager>(TXMLEffectsGroupManager&, TArchive&);
+
 // FUNCTION: SHH 0x10361be0 ??$Serialize@UTXMLEffectsGroupManager@@@TXMLPropertyFormatter@@AAEXPBDAAUTXMLEffectsGroupManager@@AAUTArchive@@@Z // The formatter emits the same dispatch with twelve extra stack bytes.
-template void TXMLPropertyFormatter::Serialize<TXMLEffectsGroupManager>(const char*, TXMLEffectsGroupManager&, TArchive&);
+
 // FUNCTION: SHH 0x103714b0 ??$XML_DeserializeText@UTXMLEffectsGroupManager@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTXMLEffectsGroupManager@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
-template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TXMLEffectsGroupManager>(const char*, TXMLEffectsGroupManager&, TTextReader&, TSaxParserInterface*);
+
 // FUNCTION: SHH 0x10371b70 ??$Deserialize@UTXMLEffectsGroupManager@@@TXMLPropertyFormatter@@AAEXPBDAAUTXMLEffectsGroupManager@@PBUTXMLPropNodeLink@@@Z
-template void TXMLPropertyFormatter::Deserialize<TXMLEffectsGroupManager>(const char*, TXMLEffectsGroupManager&, const TXMLPropNodeLink*);
+
 // FUNCTION: SHH 0x10360c80 ??$Res_DeserializeText@UTXMLEffectsGroupManager@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
-template void* TXMLDataLoader::Res_DeserializeText<TXMLEffectsGroupManager>(TArchive&, int, TFileName const&, void*);
+
 // FUNCTION: SHH 0x10361640 ??$XML_DeserializeText@UTXMLEffectsGroupManager@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTXMLEffectsGroupManager@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
-template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TXMLEffectsGroupManager>(char const*, TXMLEffectsGroupManager&, TArchive&, int, TSaxParserInterface*);
+
 // FUNCTION: SHH 0x1035f6c0 ??$XML_Deserialize@UTXMLEffectsGroupManager@@@TXMLDataLoader@@SA_NPBDAAUTXMLEffectsGroupManager@@ABUTFileName@@_N@Z
-template bool TXMLDataLoader::XML_Deserialize<TXMLEffectsGroupManager>(const char*, TXMLEffectsGroupManager&, const TFileName&, bool);
+
 // FUNCTION: SHH 0x10360900 ??$XML_DeserializeDelegate@UTXMLEffectsGroupManager@@@TXMLDataLoader@@SA_NPBDAAUTXMLEffectsGroupManager@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
-template bool TXMLDataLoader::XML_DeserializeDelegate<TXMLEffectsGroupManager>(const char*, TXMLEffectsGroupManager&, const TFileName&, unsigned int, void* (*)(TArchive&, int, const TFileName&, void*));
+
 // FUNCTION: SHH 0x10360e40 ??$XML_SerializeBinaryOnlyIfNeeded@UTXMLEffectsGroupManager@@@TXMLDataLoader@@SAXAAUTXMLEffectsGroupManager@@ABUTFileName@@I@Z
-template void TXMLDataLoader::XML_SerializeBinaryOnlyIfNeeded<TXMLEffectsGroupManager>(TXMLEffectsGroupManager&, const TFileName&, unsigned int);
+
 // FUNCTION: SHH 0x1035df60 static ValidateName

@@ -267,5 +267,5 @@ const char* TThreadManager::GetThreadNameByIndex(int threadIndex) // FUNCTION: S
 // FUNCTION: SHH 0x10cbcce0 ?OnHeapReset@?$TArray@P6AXABUTThreadInfo@@W4eThreadManagerNotifyType@@@Z@@UAEXXZ
 // FUNCTION: SHH 0x10cbcde0 ??1?$TArray@P6AXABUTThreadInfo@@W4eThreadManagerNotifyType@@@Z@@UAE@XZ
 
-template TThreadManagerNotifyCallback& TArray<TThreadManagerNotifyCallback>::At(int);
-template void TArray<TThreadManagerNotifyCallback>::Erase(TThreadManagerNotifyCallback*, TThreadManagerNotifyCallback*);
+
+

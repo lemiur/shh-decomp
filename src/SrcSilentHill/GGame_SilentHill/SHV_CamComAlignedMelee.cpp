@@ -268,6 +268,6 @@ void TCamComAlignedMelee::GetDebugStrings(TArray<TColorString>& dStrings) // FUN
 struct TRTTI;
 
 // FUNCTION: SHH 0x10cfb110 ??$rtti_cast@UTCamComInterpPosOverride@@@@YAPAUTCamComInterpPosOverride@@PAUTRTTI@@@Z
-template TCamComInterpPosOverride* rtti_cast<TCamComInterpPosOverride>(TRTTI*);
+
 
 // FUNCTION: SHH 0x10cfa660 static ValidateName

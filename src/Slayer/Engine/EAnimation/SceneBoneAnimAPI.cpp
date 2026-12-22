@@ -411,18 +411,18 @@ TFacialAnimation* FacialAnimation_Get() // FUNCTION: SHH 0x10fd0930
 // FUNCTION: SHH 0x10fd1750 ?Allocate@?$THashAllocator@PAUTBoneAnimPackageRef@@@@QAEPAU?$THashNode@PAUTBoneAnimPackageRef@@@@XZ
 // FUNCTION: SHH 0x10fd1810 ?Free@?$THashAllocator@UTBoneAnimRef@@@@QAEPAU?$THashNode@UTBoneAnimRef@@@@PAU2@@Z
 
-template THashString<TBoneAnimRef, 101>::~THashString();
-template bool THashString<TBoneAnimRef, 101>::Find(TBoneAnimRef*&, const char*) const;
-template void THashString<TBoneAnimRef, 101>::Insert(const char*, TBoneAnimRef);
-template TBoneAnimPackageRef* THashString<TBoneAnimPackageRef*, 37>::Find(const char*) const;
-template void THashString<TBoneAnimPackageRef*, 37>::Insert(const char*, TBoneAnimPackageRef*);
-template unsigned int THashString<TBoneAnimRef, 101>::HashKey(const char*) const;
-template void THashString<TBoneAnimRef, 101>::Clear();
-template unsigned int THashString<TBoneAnimPackageRef*, 37>::HashKey(const char*) const;
-template THashAllocator<TBoneAnimRef>::~THashAllocator();
-template THashNode<TBoneAnimRef>* THashAllocator<TBoneAnimRef>::Allocate();
-template THashNode<TBoneAnimPackageRef*>* THashAllocator<TBoneAnimPackageRef*>::Allocate();
-template THashNode<TBoneAnimRef>* THashAllocator<TBoneAnimRef>::Free(THashNode<TBoneAnimRef>*);
+
+
+
+
+
+
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x10fd1890 ?Clear@?$TArray@PAUTBoneAnimPackageRef@@@@QAEXXZ
 // FUNCTION: SHH 0x10fd1910 ?Add@?$TArray@PAUTBoneAnimPackageRef@@@@QAEHABQAUTBoneAnimPackageRef@@@Z
@@ -442,21 +442,21 @@ template THashNode<TBoneAnimRef>* THashAllocator<TBoneAnimRef>::Free(THashNode<T
 // FUNCTION: SHH 0x10fd22d0 ??_G?$TArray@PAUTBoneAnimPackageRef@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10fd2310 ??1?$TArray@PAUTBoneAnimPackageRef@@@@UAE@XZ
 
-template void TArray<TBoneAnimPackageRef*>::Clear();
-template int TArray<TBoneAnimPackageRef*>::Add(TBoneAnimPackageRef* const&);
-template void TArray<TBoneAnimPackageRef*>::Expand(int);
-template void TArray<TBoneAnimPackageRef*>::MoveToNewBuffer();
-template void TArray<TBoneAnimPackageRef*>::SetAllocLength(int);
-template TBoneAnimPackageRef** TArray<TBoneAnimPackageRef*>::Allocate(int);
-template void TArray<TBoneAnimPackageRef*>::Erase(TBoneAnimPackageRef**, TBoneAnimPackageRef**);
-template TArray<TBoneAnimRef*>::TArray();
-template void TArray<TBoneAnimRef*>::OnHeapSwitch();
-template void TArray<TBoneAnimRef*>::OnHeapReset();
-template TArray<TBoneAnimRef*>::~TArray();
-template TArray<TBoneAnimPackageRef*>::TArray();
-template void TArray<TBoneAnimPackageRef*>::OnHeapSwitch();
-template void TArray<TBoneAnimPackageRef*>::OnHeapReset();
-template TArray<TBoneAnimPackageRef*>::~TArray();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // GLOBAL: SHH 0x11900718
 bool m_mustResourceScan = true;

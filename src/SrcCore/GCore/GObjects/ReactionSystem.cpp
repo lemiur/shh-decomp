@@ -2419,114 +2419,114 @@ int TReactionTable::Constrain(int value, int min, int max, const char* desc) // 
 // FUNCTION: SHH 0x10713f70 ?Erase@?$TArray@PAUTSubtable_Rule@@@@QAEXPAPAUTSubtable_Rule@@0@Z
 // FUNCTION: SHH 0x10714050 ?Erase@?$TArray@PAUTSubtable@@@@QAEXPAPAUTSubtable@@0@Z
 
-template TArray<TSubtable_Move*>::TArray();
-template TArray<TSubtable_Move*>::~TArray();
-template void TArray<TSubtable_Move*>::OnHeapSwitch();
-template void TArray<TSubtable_Move*>::OnHeapReset();
-template int TArray<TSubtable_Move*>::Add(TSubtable_Move* const&);
-template TArray<TSubtable_Rule*>::TArray();
-template TArray<TSubtable_Rule*>::~TArray();
-template void TArray<TSubtable_Rule*>::OnHeapSwitch();
-template void TArray<TSubtable_Rule*>::OnHeapReset();
-template int TArray<TSubtable_Rule*>::Add(TSubtable_Rule* const&);
-template TArray<TSubtable*>::TArray();
-template TArray<TSubtable*>::~TArray();
-template void TArray<TSubtable*>::OnHeapSwitch();
-template void TArray<TSubtable*>::OnHeapReset();
-template int TArray<TSubtable*>::Add(TSubtable* const&);
-template void TArray<TSubtable_Move*>::Clear();
-template TSubtable_Move*& TArray<TSubtable_Move*>::At(int);
-template void TArray<TSubtable_Move*>::Expand(int);
-template void TArray<TSubtable_Move*>::MoveToNewBuffer();
-template void TArray<TSubtable_Rule*>::Clear();
-template TSubtable_Rule*& TArray<TSubtable_Rule*>::At(int);
-template void TArray<TSubtable_Rule*>::Expand(int);
-template void TArray<TSubtable_Rule*>::MoveToNewBuffer();
-template void TArray<TSubtable*>::Clear();
-template TSubtable*& TArray<TSubtable*>::At(int);
-template void TArray<TSubtable*>::Expand(int);
-template void TArray<TSubtable*>::MoveToNewBuffer();
-template void TArray<TSubtable_Move*>::SetAllocLength(int);
-template TSubtable_Move** TArray<TSubtable_Move*>::Allocate(int);
-template void TArray<TSubtable_Rule*>::SetAllocLength(int);
-template TSubtable_Rule** TArray<TSubtable_Rule*>::Allocate(int);
-template void TArray<TSubtable*>::SetAllocLength(int);
-template TSubtable** TArray<TSubtable*>::Allocate(int);
-template void TArray<TSubtable_Move*>::Erase(TSubtable_Move**, TSubtable_Move**);
-template void TArray<TSubtable_Rule*>::Erase(TSubtable_Rule**, TSubtable_Rule**);
-template void TArray<TSubtable*>::Erase(TSubtable**, TSubtable**);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // FUNCTION: SHH 0x1070fe00 ??0TReactionRule@@QAE@XZ
 // FUNCTION: SHH 0x107119e0 ??0TReactionRule@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x10711ef0 ??1TSubtable_Rule@@QAE@XZ
 
 // FUNCTION: SHH 0x10710040 ??0?$TArray@UTReactionRule@@@@QAE@XZ
-template TArray<TReactionRule>::TArray();
+
 // FUNCTION: SHH 0x107100c0 ??1?$TArray@UTReactionRule@@@@UAE@XZ
-template TArray<TReactionRule>::~TArray();
+
 // FUNCTION: SHH 0x107101d0 ??4?$TArray@UTReactionRule@@@@QAEAAU0@ABU0@@Z
-template TArray<TReactionRule>& TArray<TReactionRule>::operator=(TArray<TReactionRule> const&);
+
 // FUNCTION: SHH 0x107102b0 ?OnHeapSwitch@?$TArray@UTReactionRule@@@@UAEXXZ
-template void TArray<TReactionRule>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x107102f0 ?OnHeapReset@?$TArray@UTReactionRule@@@@UAEXXZ
-template void TArray<TReactionRule>::OnHeapReset();
+
 // FUNCTION: SHH 0x107103d0 ?Add@?$TArray@UTReactionRule@@@@QAEHABUTReactionRule@@@Z
-template int TArray<TReactionRule>::Add(TReactionRule const&);
+
 // FUNCTION: SHH 0x10710630 ??0?$TArray@UTReactionSubtable@@@@QAE@XZ
-template TArray<TReactionSubtable>::TArray();
+
 // FUNCTION: SHH 0x107106b0 ??1?$TArray@UTReactionSubtable@@@@UAE@XZ
-template TArray<TReactionSubtable>::~TArray();
+
 // FUNCTION: SHH 0x107107c0 ??4?$TArray@UTReactionSubtable@@@@QAEAAU0@ABU0@@Z
-template TArray<TReactionSubtable>& TArray<TReactionSubtable>::operator=(TArray<TReactionSubtable> const&);
+
 // FUNCTION: SHH 0x107108a0 ?OnHeapSwitch@?$TArray@UTReactionSubtable@@@@UAEXXZ
-template void TArray<TReactionSubtable>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x107108e0 ?OnHeapReset@?$TArray@UTReactionSubtable@@@@UAEXXZ
-template void TArray<TReactionSubtable>::OnHeapReset();
+
 // FUNCTION: SHH 0x107109c0 ?Add@?$TArray@UTReactionSubtable@@@@QAEHABUTReactionSubtable@@@Z
-template int TArray<TReactionSubtable>::Add(TReactionSubtable const&);
+
 // FUNCTION: SHH 0x10711330 ??$ClearAndDelete@U?$TArray@PAUTSubtable_Move@@@@@@YAXAAU?$TArray@PAUTSubtable_Move@@@@@Z
-template void ClearAndDelete<TArray<TSubtable_Move*> >(TArray<TSubtable_Move*>&);
+
 // FUNCTION: SHH 0x10711410 ??$ClearAndDelete@U?$TArray@PAUTSubtable_Rule@@@@@@YAXAAU?$TArray@PAUTSubtable_Rule@@@@@Z
-template void ClearAndDelete<TArray<TSubtable_Rule*> >(TArray<TSubtable_Rule*>&);
+
 // FUNCTION: SHH 0x107118c0 ??$ClearAndDelete@U?$TArray@PAUTSubtable@@@@@@YAXAAU?$TArray@PAUTSubtable@@@@@Z
-template void ClearAndDelete<TArray<TSubtable*> >(TArray<TSubtable*>&);
+
 // FUNCTION: SHH 0x107119a0 ??_E?$TArray@UTReactionRule@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10711df0 ??_E?$TArray@UTReactionSubtable@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10712000 ?Reset@?$TArray@UTReactionRule@@@@QAEXXZ
-template void TArray<TReactionRule>::Reset();
+
 // FUNCTION: SHH 0x107120e0 ?At@?$TArray@UTReactionRule@@@@QAEAAUTReactionRule@@H@Z
-template TReactionRule& TArray<TReactionRule>::At(int);
+
 // FUNCTION: SHH 0x107121e0 ?Add@?$TArray@UTReactionRule@@@@QAEXABU1@@Z
-template void TArray<TReactionRule>::Add(TArray<TReactionRule> const&);
+
 // FUNCTION: SHH 0x10712280 ?Erase@?$TArray@UTReactionRule@@@@QAEXPAUTReactionRule@@0@Z
-template void TArray<TReactionRule>::Erase(TReactionRule*, TReactionRule*);
+
 // FUNCTION: SHH 0x10712390 ?Expand@?$TArray@UTReactionRule@@@@AAEXH@Z
-template void TArray<TReactionRule>::Expand(int);
+
 // FUNCTION: SHH 0x10712430 ?MoveToNewBuffer@?$TArray@UTReactionRule@@@@AAEXXZ
-template void TArray<TReactionRule>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x107124b0 ?Reset@?$TArray@UTReactionSubtable@@@@QAEXXZ
-template void TArray<TReactionSubtable>::Reset();
+
 // FUNCTION: SHH 0x10712590 ?At@?$TArray@UTReactionSubtable@@@@QAEAAUTReactionSubtable@@H@Z
-template TReactionSubtable& TArray<TReactionSubtable>::At(int);
+
 // FUNCTION: SHH 0x10712690 ?Add@?$TArray@UTReactionSubtable@@@@QAEXABU1@@Z
-template void TArray<TReactionSubtable>::Add(TArray<TReactionSubtable> const&);
+
 // FUNCTION: SHH 0x10712730 ?Erase@?$TArray@UTReactionSubtable@@@@QAEXPAUTReactionSubtable@@0@Z
-template void TArray<TReactionSubtable>::Erase(TReactionSubtable*, TReactionSubtable*);
+
 // FUNCTION: SHH 0x10712850 ?Expand@?$TArray@UTReactionSubtable@@@@AAEXH@Z
-template void TArray<TReactionSubtable>::Expand(int);
+
 // FUNCTION: SHH 0x107128f0 ?MoveToNewBuffer@?$TArray@UTReactionSubtable@@@@AAEXXZ
-template void TArray<TReactionSubtable>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10713210 ?SetAllocLength@?$TArray@UTReactionRule@@@@QAEXH@Z
-template void TArray<TReactionRule>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10713380 ?Allocate@?$TArray@UTReactionRule@@@@CAPAUTReactionRule@@H@Z
-template TReactionRule* TArray<TReactionRule>::Allocate(int);
+
 // FUNCTION: SHH 0x107133d0 ??$Add@PBUTReactionRule@@@?$TArray@UTReactionRule@@@@QAEXPBUTReactionRule@@0@Z
-template void TArray<TReactionRule>::Add<TReactionRule const*>(TReactionRule const*, TReactionRule const*);
+
 // FUNCTION: SHH 0x107134e0 ?SetAllocLength@?$TArray@UTReactionSubtable@@@@QAEXH@Z
-template void TArray<TReactionSubtable>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10713730 ?Allocate@?$TArray@UTReactionSubtable@@@@CAPAUTReactionSubtable@@H@Z
-template TReactionSubtable* TArray<TReactionSubtable>::Allocate(int);
+
 // FUNCTION: SHH 0x10713780 ??$Add@PBUTReactionSubtable@@@?$TArray@UTReactionSubtable@@@@QAEXPBUTReactionSubtable@@0@Z
-template void TArray<TReactionSubtable>::Add<TReactionSubtable const*>(TReactionSubtable const*, TReactionSubtable const*);
+
 
 void TReactionTable::Term() // FUNCTION: SHH 0x1070cc40
 {
@@ -2538,4 +2538,4 @@ void TReactionTable::Term() // FUNCTION: SHH 0x1070cc40
 // FUNCTION: SHH 0x10713410 ??$UninitializedCopy@PAUTReactionRule@@PAU1@@opt@@YAXPAUTReactionRule@@00@Z
 // FUNCTION: SHH 0x10713dc0 ??$Move@PAUTReactionRule@@PAU1@@opt@@YAXPAUTReactionRule@@00@Z
 // FUNCTION: SHH 0x1070ffb0 ?Unset@?$TBitField@$0GA@@@QAEXI@Z
-template void TBitField<96>::Unset(unsigned int);
+

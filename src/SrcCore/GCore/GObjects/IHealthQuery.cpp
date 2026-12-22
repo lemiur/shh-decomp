@@ -407,23 +407,23 @@ const char* IToggleCharacterInvincible::SlayEd_QueryDrawSpriteID() // FUNCTION: 
 // FUNCTION: SHH 0x108474c0 ??_EIHealthChange@@UAEPAXI@Z
 // FUNCTION: SHH 0x10847620 ??_EIToggleCharacterInvincible@@UAEPAXI@Z
 // FUNCTION: SHH 0x10847660 ?CreateInstance@?$TScriptDefTemplate@UIHealthQuery@@@@UAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IHealthQuery>::CreateInstance();
+
 // FUNCTION: SHH 0x108477e0 ?GetTypeInfo@?$TScriptDefTemplate@UIHealthQuery@@@@UAE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TScriptDefTemplate<IHealthQuery>::GetTypeInfo();
+
 // FUNCTION: SHH 0x10847810 ?CreateDefaultInstance@?$TScriptDefTemplate@UIHealthQuery@@@@MAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IHealthQuery>::CreateDefaultInstance();
+
 // FUNCTION: SHH 0x108479b0 ??_G?$TScriptDefTemplate@UIHealthQuery@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10847a00 ?CreateInstance@?$TScriptDefTemplate@UIHealthChange@@@@UAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IHealthChange>::CreateInstance();
+
 // FUNCTION: SHH 0x10847b80 ?GetTypeInfo@?$TScriptDefTemplate@UIHealthChange@@@@UAE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TScriptDefTemplate<IHealthChange>::GetTypeInfo();
+
 // FUNCTION: SHH 0x10847bb0 ?CreateDefaultInstance@?$TScriptDefTemplate@UIHealthChange@@@@MAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IHealthChange>::CreateDefaultInstance();
+
 // FUNCTION: SHH 0x10847d50 ??_E?$TScriptDefTemplate@UIHealthChange@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10847da0 ?CreateInstance@?$TScriptDefTemplate@UIToggleCharacterInvincible@@@@UAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IToggleCharacterInvincible>::CreateInstance();
+
 // FUNCTION: SHH 0x10847f20 ?GetTypeInfo@?$TScriptDefTemplate@UIToggleCharacterInvincible@@@@UAE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TScriptDefTemplate<IToggleCharacterInvincible>::GetTypeInfo();
+
 // FUNCTION: SHH 0x10847f50 ?CreateDefaultInstance@?$TScriptDefTemplate@UIToggleCharacterInvincible@@@@MAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IToggleCharacterInvincible>::CreateDefaultInstance();
+
 // FUNCTION: SHH 0x108480f0 ??_G?$TScriptDefTemplate@UIToggleCharacterInvincible@@@@UAEPAXI@Z

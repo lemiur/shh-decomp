@@ -324,23 +324,23 @@ const char* ISilentHillGameOver::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x1
 // FUNCTION: SHH 0x10e348a0 ??_GISilentHillGameOver@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x10e33c70 ?CreateInstance@?$TScriptDefTemplate@UISilentHillCheckpoint@@@@UAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<ISilentHillCheckpoint>::CreateInstance();
+
 // FUNCTION: SHH 0x10e33df0 ?GetTypeInfo@?$TScriptDefTemplate@UISilentHillCheckpoint@@@@UAE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TScriptDefTemplate<ISilentHillCheckpoint>::GetTypeInfo();
+
 // FUNCTION: SHH 0x10e33e20 ?CreateDefaultInstance@?$TScriptDefTemplate@UISilentHillCheckpoint@@@@MAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<ISilentHillCheckpoint>::CreateDefaultInstance();
+
 // FUNCTION: SHH 0x10e34010 ?CreateInstance@?$TScriptDefTemplate@UISilentHillSavePoint@@@@UAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<ISilentHillSavePoint>::CreateInstance();
+
 // FUNCTION: SHH 0x10e34190 ?GetTypeInfo@?$TScriptDefTemplate@UISilentHillSavePoint@@@@UAE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TScriptDefTemplate<ISilentHillSavePoint>::GetTypeInfo();
+
 // FUNCTION: SHH 0x10e341c0 ?CreateDefaultInstance@?$TScriptDefTemplate@UISilentHillSavePoint@@@@MAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<ISilentHillSavePoint>::CreateDefaultInstance();
+
 // FUNCTION: SHH 0x10e343b0 ?CreateInstance@?$TScriptDefTemplate@UISilentHillGameOver@@@@UAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<ISilentHillGameOver>::CreateInstance();
+
 // FUNCTION: SHH 0x10e34530 ?GetTypeInfo@?$TScriptDefTemplate@UISilentHillGameOver@@@@UAE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TScriptDefTemplate<ISilentHillGameOver>::GetTypeInfo();
+
 // FUNCTION: SHH 0x10e34560 ?CreateDefaultInstance@?$TScriptDefTemplate@UISilentHillGameOver@@@@MAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<ISilentHillGameOver>::CreateDefaultInstance();
+
 
 // FUNCTION: SHH 0x10e33890 ?GetTypeInfo@ISilentHillCheckpoint@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10e338c0 ?IsTypeOf@ISilentHillCheckpoint@@UBE_NUTTypeInfoPrim@@@Z

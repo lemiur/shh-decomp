@@ -1156,7 +1156,7 @@ bool TAINavigationMgr_NavMesh::SlideComplete() // FUNCTION: SHH 0x106a3a60
 
 
 // FUNCTION: SHH 0x106a49f0 ?Erase@?$TArray@UTAIPathNode@@@@QAEXPAUTAIPathNode@@0@Z
-template void TArray<TAIPathNode>::Erase(TAIPathNode*, TAIPathNode*);
+
 
 
 

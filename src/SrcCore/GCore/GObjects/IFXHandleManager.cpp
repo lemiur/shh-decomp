@@ -875,24 +875,24 @@ struct TFXHandle;
 // FUNCTION: SHH 0x1072dd20 ?Sort@?$TArray@UTIDString@@@@QAEXHHP6AHPBUTIDString@@0@Z@Z
 // FUNCTION: SHH 0x1072de30 ?Idx@?$TArray@PAUTFXHandle@@@@QBEHABQAUTFXHandle@@@Z
 
-template void TArray<TIDString>::Sort(int (__cdecl*)(TIDString const*, TIDString const*));
-template bool TArray<TFXHandle*>::Remove(int);
-template void TArray<TIDString>::Sort(int, int, int (__cdecl*)(TIDString const*, TIDString const*));
-template int TArray<TFXHandle*>::Idx(TFXHandle* const&)const ;
+
+
+
+
 // FUNCTION: SHH 0x1072dbf0 ?Remove@?$THash@PAUTFXHandle@@@@QAE_NI@Z
-template bool THash<TFXHandle*>::Remove(unsigned int);
+
 
 // FUNCTION: SHH 0x1072d650 ??_GIFXHandleManager@@UAEPAXI@Z
 // FUNCTION: SHH 0x1072db60 ?Find@?$THash@PAUTFXHandle@@@@QAEPAUTFXHandle@@I@Z
-template TFXHandle* THash<TFXHandle*>::Find(unsigned int);
+
 
 // FUNCTION: SHH 0x1072de90 ?CreateInstance@?$TScriptDefTemplate@UIFXHandleManager@@@@UAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IFXHandleManager>::CreateInstance();
+
 // FUNCTION: SHH 0x1072e010 ?GetTypeInfo@?$TScriptDefTemplate@UIFXHandleManager@@@@UAE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TScriptDefTemplate<IFXHandleManager>::GetTypeInfo();
+
 // FUNCTION: SHH 0x1072e040 ?CreateDefaultInstance@?$TScriptDefTemplate@UIFXHandleManager@@@@MAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IFXHandleManager>::CreateDefaultInstance();
+
 // FUNCTION: SHH 0x1072e1e0 ??_E?$TScriptDefTemplate@UIFXHandleManager@@@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x1072dcb0 ??$rtti_cast@UIFXGroup@@@@YAPAUIFXGroup@@PAUTRTTI@@@Z
-template IFXGroup* rtti_cast<IFXGroup>(TRTTI*);
+

@@ -580,8 +580,8 @@ void TAnimatedCinematicData::IntegrateSequentialShot(TAnimatedCinematicData* pNe
 // FUNCTION: SHH 0x10ef0160 ??_E?$TArray@UTShot@TAnimatedCinematicData@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10ef01a0 ??_E?$TArray@PAUTCinematicObject@TAnimatedCinematicData@@@@UAEPAXI@Z
 
-template void TArray<TString>::InsertAtIndex(int, const TString&);
-template void TArray<TResource<HavokAnimationAPI::THavokAnimData> >::InsertAtIndex(int, const TResource<HavokAnimationAPI::THavokAnimData>&);
+
+
 // FUNCTION: SHH 0x10eeedb0 ?InsertAtIndex@?$TArray@UTString@@@@QAEXHABUTString@@@Z
 // FUNCTION: SHH 0x10eeeeb0 ?InsertAtIndex@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@QAEXHABU?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@Z
 // FUNCTION: SHH 0x10eeefb0 ??0?$TArray@UTInitialTransform@TAnimatedCinematicData@@@@QAE@XZ

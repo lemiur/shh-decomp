@@ -498,13 +498,13 @@ namespace physics { struct TCollisionRep; }
 // FUNCTION: SHH 0x10f94610 ?Clear@?$TArray@PAUTCollisionRep@physics@@@@QAEXXZ
 // FUNCTION: SHH 0x10f94690 ?Contains@?$TArray@PAUTCollisionRep@physics@@@@QBE_NABQAUTCollisionRep@physics@@@Z
 
-template bool TArray<TOverlapData>::Remove(int);
-template void TArray<physics::TCollisionRep*>::Clear();
-template bool TArray<physics::TCollisionRep*>::Contains(physics::TCollisionRep* const&)const ;
+
+
+
 
 
 // FUNCTION: SHH 0x10f94210 ?Contains@?$TArray@UTOverlapData@@@@QBE_NABUTOverlapData@@@Z
-template bool TArray<TOverlapData>::Contains(TOverlapData const&)const ;
+
 // FUNCTION: SHH 0x10f93dc0 ?GetTypeInfo@TPhantom@physics@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10f93df0 ?IsTypeOf@TPhantom@physics@@UBE_NUTTypeInfoPrim@@@Z
 // FUNCTION: SHH 0x10f93e70 ?GetParentTypeInfo@TPhantom@physics@@UBE?AUTTypeInfoPrim@@XZ

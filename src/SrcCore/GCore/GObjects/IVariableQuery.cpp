@@ -1243,92 +1243,92 @@ void IVariableQuery::TVariableQuery::Trigger() // FUNCTION: SHH 0x10850320
 // FUNCTION: SHH 0x10851b40 ??_EIVariableQuery@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x10851b80 ??0?$TArray@UTVariableQuery@IVariableQuery@@@@QAE@XZ
-template TArray<IVariableQuery::TVariableQuery>::TArray();
+
 
 // FUNCTION: SHH 0x10851c00 ??1?$TArray@UTVariableQuery@IVariableQuery@@@@UAE@XZ
-template TArray<IVariableQuery::TVariableQuery>::~TArray();
+
 
 // FUNCTION: SHH 0x10851d00 ?OnHeapSwitch@?$TArray@UTVariableQuery@IVariableQuery@@@@UAEXXZ
-template void TArray<IVariableQuery::TVariableQuery>::OnHeapSwitch();
+
 
 // FUNCTION: SHH 0x10851d40 ?OnHeapReset@?$TArray@UTVariableQuery@IVariableQuery@@@@UAEXXZ
-template void TArray<IVariableQuery::TVariableQuery>::OnHeapReset();
+
 
 // FUNCTION: SHH 0x10851e10 ??_G?$TArray@UTVariableQuery@IVariableQuery@@@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x10851e50 ?At@?$TArray@UTVariableQuery@IVariableQuery@@@@QAEAAUTVariableQuery@IVariableQuery@@H@Z
-template IVariableQuery::TVariableQuery& TArray<IVariableQuery::TVariableQuery>::At(int);
+
 
 // FUNCTION: SHH 0x10851f50 ??$Destroy@PAUTVariableQuery@IVariableQuery@@@opt@@YAXPAUTVariableQuery@IVariableQuery@@0@Z
-template void opt::Destroy<IVariableQuery::TVariableQuery*>(IVariableQuery::TVariableQuery*, IVariableQuery::TVariableQuery*);
+
 
 // FUNCTION: SHH 0x10851fb0 ??$Prop_AddGrpList__@UTVariableQuery@IVariableQuery@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTVariableQuery@IVariableQuery@@@@FG0H@Z
 
 // FUNCTION: SHH 0x108522d0 ??1?$TProperty_GroupList@UTVariableQuery@IVariableQuery@@@@UAE@XZ
-template TProperty_GroupList<IVariableQuery::TVariableQuery>::~TProperty_GroupList();
+
 
 // FUNCTION: SHH 0x108522f0 ?GetTypeInfo@?$TProperty_GroupList@UTVariableQuery@IVariableQuery@@@@UBE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TProperty_GroupList<IVariableQuery::TVariableQuery>::GetTypeInfo() const;
+
 
 // FUNCTION: SHH 0x10852320 ?IsTypeOf@?$TProperty_GroupList@UTVariableQuery@IVariableQuery@@@@UBE_NUTTypeInfoPrim@@@Z
-template bool TProperty_GroupList<IVariableQuery::TVariableQuery>::IsTypeOf(TTypeInfoPrim) const;
+
 
 // FUNCTION: SHH 0x108523a0 ?GetParentTypeInfo@?$TProperty_GroupList@UTVariableQuery@IVariableQuery@@@@UBE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TProperty_GroupList<IVariableQuery::TVariableQuery>::GetParentTypeInfo() const;
+
 
 // FUNCTION: SHH 0x108523d0 ?GetTypeName@?$TProperty_GroupList@UTVariableQuery@IVariableQuery@@@@UAEPBDXZ
-template char const* TProperty_GroupList<IVariableQuery::TVariableQuery>::GetTypeName();
+
 
 // FUNCTION: SHH 0x108523f0 ?NewProperty@?$TProperty_GroupList@UTVariableQuery@IVariableQuery@@@@UBEPAUTProperty@@XZ
-template TProperty* TProperty_GroupList<IVariableQuery::TVariableQuery>::NewProperty() const;
+
 
 // FUNCTION: SHH 0x108524d0 ?GetPropertyDataPtrForItem@?$TProperty_GroupList@UTVariableQuery@IVariableQuery@@@@UBEPAXQAXF@Z
-template void* TProperty_GroupList<IVariableQuery::TVariableQuery>::GetPropertyDataPtrForItem(void* const, short) const;
+
 
 // FUNCTION: SHH 0x10852500 ?GetValue@?$TProperty_GroupList@UTVariableQuery@IVariableQuery@@@@UBEPAUTVariableQuery@IVariableQuery@@QAXF@Z
-template IVariableQuery::TVariableQuery* TProperty_GroupList<IVariableQuery::TVariableQuery>::GetValue(void* const, short) const;
+
 
 // FUNCTION: SHH 0x108525a0 ?SetValue@?$TProperty_GroupList@UTVariableQuery@IVariableQuery@@@@UAEXPAXABQAUTVariableQuery@IVariableQuery@@F@Z
-template void TProperty_GroupList<IVariableQuery::TVariableQuery>::SetValue(void*, IVariableQuery::TVariableQuery* const&, short);
+
 
 // FUNCTION: SHH 0x108526d0 ?SerializeList@?$TProperty_GroupList@UTVariableQuery@IVariableQuery@@@@MAEXAAUTArchive@@PAX1@Z
-template void TProperty_GroupList<IVariableQuery::TVariableQuery>::SerializeList(TArchive&, void*, void*);
+
 
 // FUNCTION: SHH 0x10852830 ?SerializeItem@?$TProperty_GroupList@UTVariableQuery@IVariableQuery@@@@MAEXAAUTArchive@@PAX1F@Z
-template void TProperty_GroupList<IVariableQuery::TVariableQuery>::SerializeItem(TArchive&, void*, void*, short);
+
 
 // FUNCTION: SHH 0x10852890 ?ConstrainItem@?$TProperty_GroupList@UTVariableQuery@IVariableQuery@@@@MAEXPAXF@Z
-template void TProperty_GroupList<IVariableQuery::TVariableQuery>::ConstrainItem(void*, short);
+
 
 // FUNCTION: SHH 0x108528d0 ?NewProperty@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTVariableQuery@IVariableQuery@@@@UTVariableQuery@IVariableQuery@@UTProperty_GroupInterface@@PAU23@@@UBEPAUTProperty@@XZ
-template TProperty* TPropertyTemplateBase<TProperty_GroupList<IVariableQuery::TVariableQuery>, IVariableQuery::TVariableQuery, TProperty_GroupInterface, IVariableQuery::TVariableQuery*>::NewProperty() const;
+
 
 // FUNCTION: SHH 0x10852980 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTVariableQuery@IVariableQuery@@@@UTVariableQuery@IVariableQuery@@UTProperty_GroupInterface@@PAU23@@@UAEHQAX0@Z
-template int TPropertyTemplateBase<TProperty_GroupList<IVariableQuery::TVariableQuery>, IVariableQuery::TVariableQuery, TProperty_GroupInterface, IVariableQuery::TVariableQuery*>::AddItem(void* const, void* const);
+
 
 // FUNCTION: SHH 0x10852a70 ?RemoveItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTVariableQuery@IVariableQuery@@@@UTVariableQuery@IVariableQuery@@UTProperty_GroupInterface@@PAU23@@@UAEXQAXF@Z
-template void TPropertyTemplateBase<TProperty_GroupList<IVariableQuery::TVariableQuery>, IVariableQuery::TVariableQuery, TProperty_GroupInterface, IVariableQuery::TVariableQuery*>::RemoveItem(void* const, short);
+
 
 // FUNCTION: SHH 0x10852ab0 ?GetListLength@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTVariableQuery@IVariableQuery@@@@UTVariableQuery@IVariableQuery@@UTProperty_GroupInterface@@PAU23@@@UBEHQAX@Z
-template int TPropertyTemplateBase<TProperty_GroupList<IVariableQuery::TVariableQuery>, IVariableQuery::TVariableQuery, TProperty_GroupInterface, IVariableQuery::TVariableQuery*>::GetListLength(void* const) const;
+
 
 // FUNCTION: SHH 0x10852af0 ?SetToDefault@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTVariableQuery@IVariableQuery@@@@UTVariableQuery@IVariableQuery@@UTProperty_GroupInterface@@PAU23@@@UAEXPAX0F@Z
-template void TPropertyTemplateBase<TProperty_GroupList<IVariableQuery::TVariableQuery>, IVariableQuery::TVariableQuery, TProperty_GroupInterface, IVariableQuery::TVariableQuery*>::SetToDefault(void*, void*, short);
+
 
 // FUNCTION: SHH 0x10852b50 ?Serialize@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTVariableQuery@IVariableQuery@@@@UTVariableQuery@IVariableQuery@@UTProperty_GroupInterface@@PAU23@@@UAEXAAUTArchive@@PAX1F@Z
-template void TPropertyTemplateBase<TProperty_GroupList<IVariableQuery::TVariableQuery>, IVariableQuery::TVariableQuery, TProperty_GroupInterface, IVariableQuery::TVariableQuery*>::Serialize(TArchive&, void*, void*, short);
+
 
 // FUNCTION: SHH 0x10852bd0 ?Constrain@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTVariableQuery@IVariableQuery@@@@UTVariableQuery@IVariableQuery@@UTProperty_GroupInterface@@PAU23@@@UAEXPAXF@Z
-template void TPropertyTemplateBase<TProperty_GroupList<IVariableQuery::TVariableQuery>, IVariableQuery::TVariableQuery, TProperty_GroupInterface, IVariableQuery::TVariableQuery*>::Constrain(void*, short);
+
 
 // FUNCTION: SHH 0x10852c80 ?GetList@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTVariableQuery@IVariableQuery@@@@UTVariableQuery@IVariableQuery@@UTProperty_GroupInterface@@PAU23@@@MBEAAU?$TArray@UTVariableQuery@IVariableQuery@@@@QAX@Z
-template TArray<IVariableQuery::TVariableQuery>& TPropertyTemplateBase<TProperty_GroupList<IVariableQuery::TVariableQuery>, IVariableQuery::TVariableQuery, TProperty_GroupInterface, IVariableQuery::TVariableQuery*>::GetList(void* const) const;
+
 
 // FUNCTION: SHH 0x10852ce0 ?GetData@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTVariableQuery@IVariableQuery@@@@UTVariableQuery@IVariableQuery@@UTProperty_GroupInterface@@PAU23@@@MBEAAUTVariableQuery@IVariableQuery@@QAXF@Z
-template IVariableQuery::TVariableQuery& TPropertyTemplateBase<TProperty_GroupList<IVariableQuery::TVariableQuery>, IVariableQuery::TVariableQuery, TProperty_GroupInterface, IVariableQuery::TVariableQuery*>::GetData(void* const, short) const;
+
 
 // FUNCTION: SHH 0x10852da0 ?IsEqualItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTVariableQuery@IVariableQuery@@@@UTVariableQuery@IVariableQuery@@UTProperty_GroupInterface@@PAU23@@@MAE_NPAXPAUTProperty@@00F@Z
-template bool TPropertyTemplateBase<TProperty_GroupList<IVariableQuery::TVariableQuery>, IVariableQuery::TVariableQuery, TProperty_GroupInterface, IVariableQuery::TVariableQuery*>::IsEqualItem(void*, TProperty*, void*, void*, short);
+
 
 // FUNCTION: SHH 0x10852e20 ??_E?$TProperty_GroupList@UTVariableQuery@IVariableQuery@@@@UAEPAXI@Z
 
@@ -1337,46 +1337,46 @@ template bool TPropertyTemplateBase<TProperty_GroupList<IVariableQuery::TVariabl
 // FUNCTION: SHH 0x10852fd0 ??_E?$TPropertyTemplateBase@U?$TProperty_GroupList@UTVariableQuery@IVariableQuery@@@@UTVariableQuery@IVariableQuery@@UTProperty_GroupInterface@@PAU23@@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x10853010 ?SetLength@?$TArray@UTVariableQuery@IVariableQuery@@@@QAEXHABUTVariableQuery@IVariableQuery@@@Z
-template void TArray<IVariableQuery::TVariableQuery>::SetLength(int, IVariableQuery::TVariableQuery const&);
+
 
 // FUNCTION: SHH 0x10853160 ?Add@?$TArray@UTVariableQuery@IVariableQuery@@@@QAEHABUTVariableQuery@IVariableQuery@@@Z
-template int TArray<IVariableQuery::TVariableQuery>::Add(IVariableQuery::TVariableQuery const&);
+
 
 // FUNCTION: SHH 0x108533d0 ?Remove@?$TArray@UTVariableQuery@IVariableQuery@@@@QAE_NH@Z
-template bool TArray<IVariableQuery::TVariableQuery>::Remove(int);
+
 
 // FUNCTION: SHH 0x10853440 ??$rtti_cast@U?$TProperty_GroupList@UTVariableQuery@IVariableQuery@@@@@@YAPAU?$TProperty_GroupList@UTVariableQuery@IVariableQuery@@@@PAUTRTTI@@@Z
-template TProperty_GroupList<IVariableQuery::TVariableQuery>* rtti_cast<TProperty_GroupList<IVariableQuery::TVariableQuery> >(TRTTI*);
+
 
 // FUNCTION: SHH 0x108534b0 ??0TVariableQuery@IVariableQuery@@QAE@ABU01@@Z
 
 // FUNCTION: SHH 0x10853690 ?Erase@?$TArray@UTVariableQuery@IVariableQuery@@@@QAEXPAUTVariableQuery@IVariableQuery@@0@Z
-template void TArray<IVariableQuery::TVariableQuery>::Erase(IVariableQuery::TVariableQuery*, IVariableQuery::TVariableQuery*);
+
 
 // FUNCTION: SHH 0x10853790 ?Expand@?$TArray@UTVariableQuery@IVariableQuery@@@@AAEXH@Z
-template void TArray<IVariableQuery::TVariableQuery>::Expand(int);
+
 
 // FUNCTION: SHH 0x10853830 ?MoveToNewBuffer@?$TArray@UTVariableQuery@IVariableQuery@@@@AAEXXZ
-template void TArray<IVariableQuery::TVariableQuery>::MoveToNewBuffer();
+
 
 // FUNCTION: SHH 0x108538b0 ?SetAllocLength@?$TArray@UTVariableQuery@IVariableQuery@@@@QAEXH@Z
-template void TArray<IVariableQuery::TVariableQuery>::SetAllocLength(int);
+
 
 // FUNCTION: SHH 0x10853a30 ?Allocate@?$TArray@UTVariableQuery@IVariableQuery@@@@CAPAUTVariableQuery@IVariableQuery@@H@Z
-template IVariableQuery::TVariableQuery* TArray<IVariableQuery::TVariableQuery>::Allocate(int);
+
 
 // FUNCTION: SHH 0x10853a80 ??$UninitializedCopy@PAUTVariableQuery@IVariableQuery@@PAU12@@opt@@YAXPAUTVariableQuery@IVariableQuery@@00@Z
 
 // FUNCTION: SHH 0x10853b50 ??$MoveOpt@PAUTVariableQuery@IVariableQuery@@PAU12@@detail@opt@@YAXPAUTVariableQuery@IVariableQuery@@00U?$IsPODTag@$0A@@01@@Z
 
 // FUNCTION: SHH 0x10853c20 ?CreateInstance@?$TScriptDefTemplate@UIVariableQuery@@@@UAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IVariableQuery>::CreateInstance();
+
 
 // FUNCTION: SHH 0x10853da0 ?GetTypeInfo@?$TScriptDefTemplate@UIVariableQuery@@@@UAE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TScriptDefTemplate<IVariableQuery>::GetTypeInfo();
+
 
 // FUNCTION: SHH 0x10853dd0 ?CreateDefaultInstance@?$TScriptDefTemplate@UIVariableQuery@@@@MAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IVariableQuery>::CreateDefaultInstance();
+
 
 // FUNCTION: SHH 0x10853f70 ??_G?$TScriptDefTemplate@UIVariableQuery@@@@UAEPAXI@Z
 

@@ -124,5 +124,5 @@ bool HavokAnimationAPI::PostProcessHKRootLevelContainer(const char* filename, un
 // FUNCTION: SHH 0x10fcfbf0 ??3hkLoader@@SAXPAX@Z
 
 // FUNCTION: SHH 0x10fcfc40 ??$Instantiate@VhkBinaryPackfileWriter@@@operator_new@@YAPAVhkBinaryPackfileWriter@@XZ
-template hkBinaryPackfileWriter* operator_new::Instantiate<hkBinaryPackfileWriter>();
+
 // FUNCTION: SHH 0x10fcfcf0 ??3hkPackfileWriter@@SAXPAX@Z

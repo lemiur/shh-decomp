@@ -360,7 +360,7 @@ unsigned int THitLocations::NameToFlag(const TIDString& name) // FUNCTION: SHH 0
 
 // FUNCTION: SHH 0x107041d0 ??0?$THashString@I$0EN@@@QAE@_NH@Z
 // FUNCTION: SHH 0x10704330 ?Find@?$THashString@I$0EN@@@QBE_NAAIPBD@Z
-template bool THashString<unsigned int, 77>::Find(unsigned int&, const char*) const;
+
 // FUNCTION: SHH 0x107043f0 ?Insert@?$THashString@I$0EN@@@QAEXPBDI@Z
 // FUNCTION: SHH 0x107048d0 ?PreAllocate@?$THashAllocator@I@@QAEXH@Z
 
@@ -370,6 +370,6 @@ template bool THashString<unsigned int, 77>::Find(unsigned int&, const char*) co
 // FUNCTION: SHH 0x107046b0 ?HashKey@?$THashString@I$0EN@@@QBEIPBD@Z
 // FUNCTION: SHH 0x10704780 ?Clear@?$THashString@I$0EN@@@QAEXXZ
 
-template THashString<unsigned int, 77>::~THashString();
-template unsigned int THashString<unsigned int, 77>::HashKey(char const*)const ;
-template void THashString<unsigned int, 77>::Clear();
+
+
+

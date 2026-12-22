@@ -300,27 +300,27 @@ bool TTrajectory::Tick(TVector& delta) // FUNCTION: SHH 0x1007d3d0
 	m_active = false;
 	return false; }
 
-template TArray<TVector>::TArray();
-template int TArray<TVector>::Length() const;
-template TVector* TArray<TVector>::Begin();
-template TVector* TArray<TVector>::End();
-template TVector* TArray<TVector>::Allocate(int);
-template TVector TArray<TVector>::Pop();
-template void TArray<TVector>::Clear();
-template void TArray<TVector>::Erase(TVector*, TVector*);
-template void TArray<TVector>::Expand(int);
-template void TArray<TVector>::MoveToNewBuffer();
-template void TArray<TVector>::SetAllocLength(int);
-template int TArray<TVector>::Add(const TVector&);
-template void TArray<TVector>::Push(const TVector&);
-template bool type_utils<TVector>::IsPtrType();
-template bool type_utils<TVector>::IsInGlobalHeap(const TVector&);
-template void opt::Destroy(TVector*, TVector*);
-template void opt::UninitializedCopy(TVector*, TVector*, TVector*);
-template void opt::Move(TVector*, TVector*, TVector*);
-template void opt::detail::DestroyOpt(TVector*, TVector*, opt::detail::IsPODTag<true>);
-template void opt::detail::UninitializedCopyOpt(TVector*, TVector*, TVector*, opt::detail::IsPODTag<true>);
-template void opt::detail::MoveOpt(TVector*, TVector*, TVector*, opt::detail::IsPODTag<true>);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x1007b920 ??2@YAPAXIPAX@Z
 // FUNCTION: SHH 0x1007b930 ??_U@YAPAXI@Z

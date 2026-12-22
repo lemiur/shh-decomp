@@ -713,26 +713,26 @@ float _UI::TUIMapScript::GetTimeCountdown() const // FUNCTION: SHH 0x10d9c7e0
 // FUNCTION: SHH 0x10d9e090 ?Allocate@?$TArray@PAUIMapNotation@@@@CAPAPAUIMapNotation@@H@Z
 // FUNCTION: SHH 0x10d9e0e0 ?Erase@?$TArray@PAUIMapNotation@@@@QAEXPAPAUIMapNotation@@0@Z
 
-template TArray<IMapNotation*>::TArray();
-template TArray<IMapNotation*>::~TArray();
-template void TArray<IMapNotation*>::Clear();
-template void TArray<IMapNotation*>::OnHeapSwitch();
-template void TArray<IMapNotation*>::OnHeapReset();
-template int TArray<IMapNotation*>::Add(IMapNotation* const&);
-template IMapNotation*& TArray<IMapNotation*>::At(int);
-template void TArray<IMapNotation*>::Expand(int);
-template void TArray<IMapNotation*>::MoveToNewBuffer();
-template void TArray<IMapNotation*>::SetAllocLength(int);
-template IMapNotation** TArray<IMapNotation*>::Allocate(int);
-template void TArray<IMapNotation*>::Erase(IMapNotation**, IMapNotation**);
+
+
+
+
+
+
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x10d9d630 ?Clear@?$TArray@UTSilentHillMap@@@@QAEXXZ
-template void TArray<TSilentHillMap>::Clear();
+
 // FUNCTION: SHH 0x10d9db10 ??$rtti_cast@UTUICursorHoverController@_UI@@@@YAPAUTUICursorHoverController@_UI@@PAUTRTTI@@@Z
-template _UI::TUICursorHoverController* rtti_cast<_UI::TUICursorHoverController>(TRTTI*);
+
 // FUNCTION: SHH 0x10d9db80 ??$rtti_cast@UICurrentMap@@@@YAPAUICurrentMap@@PAUTRTTI@@@Z
-template ICurrentMap* rtti_cast<ICurrentMap>(TRTTI*);
+
 // FUNCTION: SHH 0x10d9de70 ??$rtti_cast@UIMapNotation@@@@YAPAUIMapNotation@@PAUTRTTI@@@Z
-template IMapNotation* rtti_cast<IMapNotation>(TRTTI*);
+
 
 // FUNCTION: SHH 0x10d9d5f0 ??_GTUIMapScript@_UI@@UAEPAXI@Z

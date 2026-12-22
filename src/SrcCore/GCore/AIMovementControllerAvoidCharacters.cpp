@@ -370,5 +370,5 @@ void TAIMovementControllerAvoidCharacters::DebugText(TArray<TString>& text, TAI*
 // FUNCTION: SHH 0x1069e690 ?Clear@?$TArray@PAUICharacter@@@@QAEXXZ
 // FUNCTION: SHH 0x1069e710 ?Contains@?$TArray@PAUICharacter@@@@QBE_NABQAUICharacter@@@Z
 
-template void TArray<ICharacter*>::Clear();
-template bool TArray<ICharacter*>::Contains(ICharacter* const&)const ;
+
+

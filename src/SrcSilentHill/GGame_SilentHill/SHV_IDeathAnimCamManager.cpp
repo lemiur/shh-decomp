@@ -90,11 +90,11 @@ void TDeathCamSpecification::AddCamera(const char* pszCameraCinName) // FUNCTION
 // FUNCTION: SHH 0x10d34640 ?OnHeapReset@?$TArray@PAUTDeathCamSpecification@@@@UAEXXZ
 // FUNCTION: SHH 0x10d34700 ??_E?$TArray@PAUTDeathCamSpecification@@@@UAEPAXI@Z
 
-template TArray<TDeathCamSpecification*>::TArray();
-template TArray<TDeathCamSpecification*>::~TArray();
-template void TArray<TDeathCamSpecification*>::Clear();
-template void TArray<TDeathCamSpecification*>::OnHeapSwitch();
-template void TArray<TDeathCamSpecification*>::OnHeapReset();
+
+
+
+
+
 
 bool TDeathCamSpecification::TAvailableCamera::IsObscured(ICharacter* pCharacter) // FUNCTION: SHH 0x10d33070
 {
@@ -227,9 +227,9 @@ bool IDeathCamAnimManager::PlayAppropriateCam(ICharacter* pCharacter) // FUNCTIO
 // FUNCTION: SHH 0x10d34df0 ?CreateDefaultInstance@?$TScriptDefTemplate@UIDeathCamAnimManager@@@@MAEPAUIInstance@@XZ
 // FUNCTION: SHH 0x10d34f90 ??_E?$TScriptDefTemplate@UIDeathCamAnimManager@@@@UAEPAXI@Z
 
-template int TArray<TDeathCamSpecification::TAvailableCamera>::Add(const TDeathCamSpecification::TAvailableCamera&);
-template void TArray<TDeathCamSpecification::TAvailableCamera>::Expand(int);
-template void TArray<TDeathCamSpecification::TAvailableCamera>::MoveToNewBuffer();
-template void TArray<TDeathCamSpecification::TAvailableCamera>::SetAllocLength(int);
-template TDeathCamSpecification::TAvailableCamera* TArray<TDeathCamSpecification::TAvailableCamera>::Allocate(int);
-template void TArray<TDeathCamSpecification::TAvailableCamera>::Erase(TDeathCamSpecification::TAvailableCamera*, TDeathCamSpecification::TAvailableCamera*);
+
+
+
+
+
+

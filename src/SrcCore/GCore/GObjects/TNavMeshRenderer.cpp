@@ -446,12 +446,12 @@ void TNavMeshRenderer::RenderNodes() // FUNCTION: SHH 0x10674c70
 // FUNCTION: SHH 0x10675cb0 ?Sort@?$TArray@H@@QAEXP6AHPBH0@Z@Z
 // FUNCTION: SHH 0x10675dd0 ?Sort@?$TArray@H@@QAEXHHP6AHPBH0@Z@Z
 
-template unsigned short const& TArray<unsigned short>::At(int)const ;
-template TBoundBox const& TArray<TBoundBox>::At(int)const ;
-template TNMFaceSector const& TArray<TNMFaceSector>::At(int)const ;
-template bool TArray<TVector>::Contains(TVector const&)const ;
-template void TArray<int>::Sort(int (*)(int const*, int const*));
-template void TArray<int>::Sort(int, int, int (*)(int const*, int const*));
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x10675b50 ?IsSet@?$TBitField@$0EB@@@QBE_NI@Z
-template bool TBitField<65>::IsSet(unsigned int) const;
+

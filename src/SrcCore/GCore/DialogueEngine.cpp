@@ -3899,7 +3899,7 @@ void* TDialogueEngine::SerializeBinary(TArchive& aArchive, int archiveLength, co
 
 
 // FUNCTION: SHH 0x10133830 ??C?$TResource@UTPackFile@@@@QAEPAUTPackFile@@XZ
-template TPackFile* TResource<TPackFile>::operator->();
+
 // FUNCTION: SHH 0x10133990 ??0?$TArray@PAUIObject@@@@QAE@XZ
 // FUNCTION: SHH 0x10133a10 ??1?$TArray@PAUIObject@@@@UAE@XZ
 // FUNCTION: SHH 0x10133b00 ?Reset@?$TArray@PAUIObject@@@@QAEXXZ
@@ -3946,76 +3946,76 @@ template TPackFile* TResource<TPackFile>::operator->();
 // FUNCTION: SHH 0x10143530 ?Erase@?$TArray@PAUTDialogueLine@@@@QAEXPAPAUTDialogueLine@@0@Z
 // FUNCTION: SHH 0x10144eb0 ?Reset@?$TArray@PAUICharacter@@@@QAEXXZ
 
-template TArray<IObject*>::TArray();
-template TArray<IObject*>::~TArray();
-template void TArray<IObject*>::Reset();
-template void TArray<IObject*>::OnHeapSwitch();
-template void TArray<IObject*>::OnHeapReset();
-template TArray<IDialogCondition*>::~TArray();
-template void TArray<IDialogCondition*>::Clear();
-template void TArray<IDialogCondition*>::OnHeapSwitch();
-template void TArray<IDialogCondition*>::OnHeapReset();
-template bool TArray<IDialogCondition*>::Remove(int);
-template void TArray<char const*>::Clear();
-template TArray<ICharacter*>::TArray();
-template TArray<ICharacter*>::~TArray();
-template void TArray<ICharacter*>::OnHeapSwitch();
-template void TArray<ICharacter*>::OnHeapReset();
-template int TArray<ICharacter*>::Add(ICharacter* const&);
-template TArray<TDialogueLine*>::~TArray();
-template void TArray<TDialogueLine*>::OnHeapSwitch();
-template void TArray<TDialogueLine*>::OnHeapReset();
-template int TArray<TDialogueLine*>::Add(TDialogueLine* const&);
-template IAnimatedMesh* rtti_cast<IAnimatedMesh>(TRTTI*);
-template unsigned int const& TArray<unsigned int>::At(int)const ;
-template void TArray<IObject*>::Add<IObject* const*>(IObject* const*, IObject* const*);
-template IDialogCondition*& TArray<IDialogCondition*>::At(int);
-template void TArray<IDialogCondition*>::Erase(IDialogCondition**, IDialogCondition**);
-template IPickup* const& TArray<IPickup*>::At(int)const ;
-template TArray<ICharacter*>::TArray(TArray<ICharacter*> const&);
-template ICharacter*& TArray<ICharacter*>::At(int);
-template void TArray<ICharacter*>::Expand(int);
-template void TArray<ICharacter*>::MoveToNewBuffer();
-template TDialogueLine*& TArray<TDialogueLine*>::At(int);
-template void TArray<TDialogueLine*>::Expand(int);
-template void TArray<TDialogueLine*>::MoveToNewBuffer();
-template void TArray<ICharacter*>::SetAllocLength(int);
-template ICharacter** TArray<ICharacter*>::Allocate(int);
-template void TArray<TDialogueLine*>::SetAllocLength(int);
-template TDialogueLine** TArray<TDialogueLine*>::Allocate(int);
-template void TArray<ICharacter*>::Erase(ICharacter**, ICharacter**);
-template void TArray<ICharacter*>::Add<ICharacter* const*>(ICharacter* const*, ICharacter* const*);
-template void TArray<TDialogueLine*>::Erase(TDialogueLine**, TDialogueLine**);
-template void TArray<ICharacter*>::Reset();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // FUNCTION: SHH 0x10133cb0 ?Add@?$TArray@PAUIObject@@@@QAEXABU1@@Z
-template void TArray<IObject*>::Add(TArray<IObject*> const&);
+
 // FUNCTION: SHH 0x101414c0 ?Add@?$TArray@PAUICharacter@@@@QAEXABU1@@Z
-template void TArray<ICharacter*>::Add(TArray<ICharacter*> const&);
+
 // FUNCTION: SHH 0x101443e0 ??4?$TArray@PAUICharacter@@@@QAEAAU0@ABU0@@Z
-template TArray<ICharacter*>& TArray<ICharacter*>::operator=(TArray<ICharacter*> const&);
+
 
 // FUNCTION: SHH 0x101357f0 ??1?$TArray@UTTalker@@@@UAE@XZ
-template TArray<TTalker>::~TArray();
+
 // FUNCTION: SHH 0x10135900 ?Reset@?$TArray@UTTalker@@@@QAEXXZ
-template void TArray<TTalker>::Reset();
+
 // FUNCTION: SHH 0x101359d0 ?OnHeapSwitch@?$TArray@UTTalker@@@@UAEXXZ
-template void TArray<TTalker>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10135a10 ?OnHeapReset@?$TArray@UTTalker@@@@UAEXXZ
-template void TArray<TTalker>::OnHeapReset();
+
 // FUNCTION: SHH 0x10138450 ?Add@?$TArray@UTColorString@@@@QAEHABUTColorString@@@Z
-template int TArray<TColorString>::Add(TColorString const&);
+
 // FUNCTION: SHH 0x1013dcf0 ?Expand@?$TArray@UTColorString@@@@AAEXH@Z
-template void TArray<TColorString>::Expand(int);
+
 // FUNCTION: SHH 0x1013dd90 ?MoveToNewBuffer@?$TArray@UTColorString@@@@AAEXXZ
-template void TArray<TColorString>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10141240 ?SetAllocLength@?$TArray@UTColorString@@@@QAEXH@Z
-template void TArray<TColorString>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x101413b0 ?Allocate@?$TArray@UTColorString@@@@CAPAUTColorString@@H@Z
-template TColorString* TArray<TColorString>::Allocate(int);
+
 // FUNCTION: SHH 0x10143190 ?Erase@?$TArray@UTColorString@@@@QAEXPAUTColorString@@0@Z
-template void TArray<TColorString>::Erase(TColorString*, TColorString*);
+
 // FUNCTION: SHH 0x101432a0 ??$Destroy@PAUTColorString@@@opt@@YAXPAUTColorString@@0@Z
-template void opt::Destroy<TColorString*>(TColorString*, TColorString*);
+
 // FUNCTION: SHH 0x1013a7a0 ??_E?$TArray@UTTalker@@@@UAEPAXI@Z
 
 // Compiler-generated functions
@@ -4025,361 +4025,361 @@ template void opt::Destroy<TColorString*>(TColorString*, TColorString*);
 // FUNCTION: SHH 0x10144310 ??$MoveOpt@PAUTColorString@@PAU1@@detail@opt@@YAXPAUTColorString@@00U?$IsPODTag@$0A@@01@@Z
 
 // FUNCTION: SHH 0x10133d40 ?Add@?$TArray@UTFeedbackEntry@TFeedbackEngine@@@@QAEHABUTFeedbackEntry@TFeedbackEngine@@@Z
-template int TArray<TFeedbackEngine::TFeedbackEntry>::Add(TFeedbackEngine::TFeedbackEntry const&);
+
 // FUNCTION: SHH 0x10133f40 ?Remove@?$TArray@UTFeedbackEntry@TFeedbackEngine@@@@QAE_NH@Z
-template bool TArray<TFeedbackEngine::TFeedbackEntry>::Remove(int);
+
 // FUNCTION: SHH 0x10133fb0 ??0?$TArray@UTCameraDirection@@@@QAE@XZ
-template TArray<TCameraDirection>::TArray();
+
 // FUNCTION: SHH 0x10134030 ??1?$TArray@UTCameraDirection@@@@UAE@XZ
-template TArray<TCameraDirection>::~TArray();
+
 // FUNCTION: SHH 0x10134140 ?Reset@?$TArray@UTCameraDirection@@@@QAEXXZ
-template void TArray<TCameraDirection>::Reset();
+
 // FUNCTION: SHH 0x10134210 ?OnHeapSwitch@?$TArray@UTCameraDirection@@@@UAEXXZ
-template void TArray<TCameraDirection>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10134250 ?OnHeapReset@?$TArray@UTCameraDirection@@@@UAEXXZ
-template void TArray<TCameraDirection>::OnHeapReset();
+
 // FUNCTION: SHH 0x10134330 ??0?$TArray@UTAnimationDirection@@@@QAE@XZ
-template TArray<TAnimationDirection>::TArray();
+
 // FUNCTION: SHH 0x101343b0 ??1?$TArray@UTAnimationDirection@@@@UAE@XZ
-template TArray<TAnimationDirection>::~TArray();
+
 // FUNCTION: SHH 0x101344b0 ?Reset@?$TArray@UTAnimationDirection@@@@QAEXXZ
-template void TArray<TAnimationDirection>::Reset();
+
 // FUNCTION: SHH 0x10134570 ?OnHeapSwitch@?$TArray@UTAnimationDirection@@@@UAEXXZ
-template void TArray<TAnimationDirection>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x101345b0 ?OnHeapReset@?$TArray@UTAnimationDirection@@@@UAEXXZ
-template void TArray<TAnimationDirection>::OnHeapReset();
+
 // FUNCTION: SHH 0x10134680 ??0?$TArray@UTEventDirection@@@@QAE@XZ
-template TArray<TEventDirection>::TArray();
+
 // FUNCTION: SHH 0x10134700 ??1?$TArray@UTEventDirection@@@@UAE@XZ
-template TArray<TEventDirection>::~TArray();
+
 // FUNCTION: SHH 0x10134800 ?Reset@?$TArray@UTEventDirection@@@@QAEXXZ
-template void TArray<TEventDirection>::Reset();
+
 // FUNCTION: SHH 0x101348c0 ?OnHeapSwitch@?$TArray@UTEventDirection@@@@UAEXXZ
-template void TArray<TEventDirection>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10134900 ?OnHeapReset@?$TArray@UTEventDirection@@@@UAEXXZ
-template void TArray<TEventDirection>::OnHeapReset();
+
 // FUNCTION: SHH 0x101349d0 ??0?$TArray@UTSoundDirection@@@@QAE@XZ
-template TArray<TSoundDirection>::TArray();
+
 // FUNCTION: SHH 0x10134a50 ??1?$TArray@UTSoundDirection@@@@UAE@XZ
-template TArray<TSoundDirection>::~TArray();
+
 // FUNCTION: SHH 0x10134b60 ?Reset@?$TArray@UTSoundDirection@@@@QAEXXZ
-template void TArray<TSoundDirection>::Reset();
+
 // FUNCTION: SHH 0x10134c30 ?OnHeapSwitch@?$TArray@UTSoundDirection@@@@UAEXXZ
-template void TArray<TSoundDirection>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10134c70 ?OnHeapReset@?$TArray@UTSoundDirection@@@@UAEXXZ
-template void TArray<TSoundDirection>::OnHeapReset();
+
 // FUNCTION: SHH 0x10135af0 ??1?$TArray@UTDialogueEventShortcut@@@@UAE@XZ
-template TArray<TDialogueEventShortcut>::~TArray();
+
 // FUNCTION: SHH 0x10135bf0 ?Reset@?$TArray@UTDialogueEventShortcut@@@@QAEXXZ
-template void TArray<TDialogueEventShortcut>::Reset();
+
 // FUNCTION: SHH 0x10135cb0 ?OnHeapSwitch@?$TArray@UTDialogueEventShortcut@@@@UAEXXZ
-template void TArray<TDialogueEventShortcut>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10135cf0 ?OnHeapReset@?$TArray@UTDialogueEventShortcut@@@@UAEXXZ
-template void TArray<TDialogueEventShortcut>::OnHeapReset();
+
 // FUNCTION: SHH 0x10135dc0 ??1?$TArray@UTDialogueName@@@@UAE@XZ
-template TArray<TDialogueName>::~TArray();
+
 // FUNCTION: SHH 0x10135ec0 ?Reset@?$TArray@UTDialogueName@@@@QAEXXZ
-template void TArray<TDialogueName>::Reset();
+
 // FUNCTION: SHH 0x10135f80 ?OnHeapSwitch@?$TArray@UTDialogueName@@@@UAEXXZ
-template void TArray<TDialogueName>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10135fc0 ?OnHeapReset@?$TArray@UTDialogueName@@@@UAEXXZ
-template void TArray<TDialogueName>::OnHeapReset();
+
 // FUNCTION: SHH 0x10136090 ??1?$TArray@UTDialogueSpeaker@@@@UAE@XZ
-template TArray<TDialogueSpeaker>::~TArray();
+
 // FUNCTION: SHH 0x10136190 ?Reset@?$TArray@UTDialogueSpeaker@@@@QAEXXZ
-template void TArray<TDialogueSpeaker>::Reset();
+
 // FUNCTION: SHH 0x10136250 ?OnHeapSwitch@?$TArray@UTDialogueSpeaker@@@@UAEXXZ
-template void TArray<TDialogueSpeaker>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10136290 ?OnHeapReset@?$TArray@UTDialogueSpeaker@@@@UAEXXZ
-template void TArray<TDialogueSpeaker>::OnHeapReset();
+
 // FUNCTION: SHH 0x10136360 ??1?$TArray@UTDialogueExpression@@@@UAE@XZ
-template TArray<TDialogueExpression>::~TArray();
+
 // FUNCTION: SHH 0x10136470 ?Reset@?$TArray@UTDialogueExpression@@@@QAEXXZ
-template void TArray<TDialogueExpression>::Reset();
+
 // FUNCTION: SHH 0x10136540 ?OnHeapSwitch@?$TArray@UTDialogueExpression@@@@UAEXXZ
-template void TArray<TDialogueExpression>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10136580 ?OnHeapReset@?$TArray@UTDialogueExpression@@@@UAEXXZ
-template void TArray<TDialogueExpression>::OnHeapReset();
+
 // FUNCTION: SHH 0x10136660 ??1?$TArray@UTDialogueCondition@@@@UAE@XZ
-template TArray<TDialogueCondition>::~TArray();
+
 // FUNCTION: SHH 0x10136760 ?OnHeapSwitch@?$TArray@UTDialogueCondition@@@@UAEXXZ
-template void TArray<TDialogueCondition>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x101367a0 ?OnHeapReset@?$TArray@UTDialogueCondition@@@@UAEXXZ
-template void TArray<TDialogueCondition>::OnHeapReset();
+
 // FUNCTION: SHH 0x10136870 ??1?$TArray@UTDialogueType@@@@UAE@XZ
-template TArray<TDialogueType>::~TArray();
+
 // FUNCTION: SHH 0x10136970 ?Reset@?$TArray@UTDialogueType@@@@QAEXXZ
-template void TArray<TDialogueType>::Reset();
+
 // FUNCTION: SHH 0x10136a30 ?OnHeapSwitch@?$TArray@UTDialogueType@@@@UAEXXZ
-template void TArray<TDialogueType>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10136a70 ?OnHeapReset@?$TArray@UTDialogueType@@@@UAEXXZ
-template void TArray<TDialogueType>::OnHeapReset();
+
 // FUNCTION: SHH 0x10136b40 ??1?$TArray@UTDialogueLine@@@@UAE@XZ
-template TArray<TDialogueLine>::~TArray();
+
 // FUNCTION: SHH 0x10136c40 ?Reset@?$TArray@UTDialogueLine@@@@QAEXXZ
-template void TArray<TDialogueLine>::Reset();
+
 // FUNCTION: SHH 0x10136d00 ?OnHeapSwitch@?$TArray@UTDialogueLine@@@@UAEXXZ
-template void TArray<TDialogueLine>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10136d40 ?OnHeapReset@?$TArray@UTDialogueLine@@@@UAEXXZ
-template void TArray<TDialogueLine>::OnHeapReset();
+
 // FUNCTION: SHH 0x10136e10 ??1?$TArray@UTDialoguePlaying@@@@UAE@XZ
-template TArray<TDialoguePlaying>::~TArray();
+
 // FUNCTION: SHH 0x10136f20 ?Reset@?$TArray@UTDialoguePlaying@@@@QAEXXZ
-template void TArray<TDialoguePlaying>::Reset();
+
 // FUNCTION: SHH 0x10136ff0 ?OnHeapSwitch@?$TArray@UTDialoguePlaying@@@@UAEXXZ
-template void TArray<TDialoguePlaying>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10137030 ?OnHeapReset@?$TArray@UTDialoguePlaying@@@@UAEXXZ
-template void TArray<TDialoguePlaying>::OnHeapReset();
+
 // FUNCTION: SHH 0x10137110 ?Add@?$TArray@UTDialoguePlaying@@@@QAEHABUTDialoguePlaying@@@Z
-template int TArray<TDialoguePlaying>::Add(TDialoguePlaying const&);
+
 // FUNCTION: SHH 0x10137260 ?Remove@?$TArray@UTDialoguePlaying@@@@QAE_NH@Z
-template bool TArray<TDialoguePlaying>::Remove(int);
+
 // FUNCTION: SHH 0x101372d0 ??1?$TArray@UTDialogueQueued@@@@UAE@XZ
-template TArray<TDialogueQueued>::~TArray();
+
 // FUNCTION: SHH 0x101373e0 ?Reset@?$TArray@UTDialogueQueued@@@@QAEXXZ
-template void TArray<TDialogueQueued>::Reset();
+
 // FUNCTION: SHH 0x101374b0 ?OnHeapSwitch@?$TArray@UTDialogueQueued@@@@UAEXXZ
-template void TArray<TDialogueQueued>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x101374f0 ?OnHeapReset@?$TArray@UTDialogueQueued@@@@UAEXXZ
-template void TArray<TDialogueQueued>::OnHeapReset();
+
 // FUNCTION: SHH 0x101375d0 ?Add@?$TArray@UTDialogueQueued@@@@QAEHABUTDialogueQueued@@@Z
-template int TArray<TDialogueQueued>::Add(TDialogueQueued const&);
+
 // FUNCTION: SHH 0x10137740 ?Remove@?$TArray@UTDialogueQueued@@@@QAE_NH@Z
-template bool TArray<TDialogueQueued>::Remove(int);
+
 // FUNCTION: SHH 0x101377b0 ??1?$TArray@UTDialogueStopped@@@@UAE@XZ
-template TArray<TDialogueStopped>::~TArray();
+
 // FUNCTION: SHH 0x101378c0 ?Reset@?$TArray@UTDialogueStopped@@@@QAEXXZ
-template void TArray<TDialogueStopped>::Reset();
+
 // FUNCTION: SHH 0x10137990 ?OnHeapSwitch@?$TArray@UTDialogueStopped@@@@UAEXXZ
-template void TArray<TDialogueStopped>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x101379d0 ?OnHeapReset@?$TArray@UTDialogueStopped@@@@UAEXXZ
-template void TArray<TDialogueStopped>::OnHeapReset();
+
 // FUNCTION: SHH 0x10137ab0 ?Add@?$TArray@UTDialogueStopped@@@@QAEHABUTDialogueStopped@@@Z
-template int TArray<TDialogueStopped>::Add(TDialogueStopped const&);
+
 // FUNCTION: SHH 0x10137c30 ?Remove@?$TArray@UTDialogueStopped@@@@QAE_NH@Z
-template bool TArray<TDialogueStopped>::Remove(int);
+
 // FUNCTION: SHH 0x10137ca0 ??1?$TArray@UTAudioDeleteMonitor@TDialogueEngine@@@@UAE@XZ
-template TArray<TDialogueEngine::TAudioDeleteMonitor>::~TArray();
+
 // FUNCTION: SHH 0x10137db0 ?Reset@?$TArray@UTAudioDeleteMonitor@TDialogueEngine@@@@QAEXXZ
-template void TArray<TDialogueEngine::TAudioDeleteMonitor>::Reset();
+
 // FUNCTION: SHH 0x10137e80 ?OnHeapSwitch@?$TArray@UTAudioDeleteMonitor@TDialogueEngine@@@@UAEXXZ
-template void TArray<TDialogueEngine::TAudioDeleteMonitor>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10137ec0 ?OnHeapReset@?$TArray@UTAudioDeleteMonitor@TDialogueEngine@@@@UAEXXZ
-template void TArray<TDialogueEngine::TAudioDeleteMonitor>::OnHeapReset();
+
 // FUNCTION: SHH 0x10137fa0 ?Add@?$TArray@UTAudioDeleteMonitor@TDialogueEngine@@@@QAEHABUTAudioDeleteMonitor@TDialogueEngine@@@Z
-template int TArray<TDialogueEngine::TAudioDeleteMonitor>::Add(TDialogueEngine::TAudioDeleteMonitor const&);
+
 // FUNCTION: SHH 0x10138100 ?Remove@?$TArray@UTAudioDeleteMonitor@TDialogueEngine@@@@QAE_NH@Z
-template bool TArray<TDialogueEngine::TAudioDeleteMonitor>::Remove(int);
+
 // FUNCTION: SHH 0x1013a340 ?Clear@?$TSList@UTDialogueEvent@@@@QAEXXZ
-template void TSList<TDialogueEvent>::Clear();
+
 // FUNCTION: SHH 0x1013af50 ?At@?$TArray@UTFeedbackEntry@TFeedbackEngine@@@@QAEAAUTFeedbackEntry@TFeedbackEngine@@H@Z
-template TFeedbackEngine::TFeedbackEntry& TArray<TFeedbackEngine::TFeedbackEntry>::At(int);
+
 // FUNCTION: SHH 0x1013b040 ?Erase@?$TArray@UTFeedbackEntry@TFeedbackEngine@@@@QAEXPAUTFeedbackEntry@TFeedbackEngine@@0@Z
-template void TArray<TFeedbackEngine::TFeedbackEntry>::Erase(TFeedbackEngine::TFeedbackEntry*, TFeedbackEngine::TFeedbackEntry*);
+
 // FUNCTION: SHH 0x1013b160 ?Expand@?$TArray@UTFeedbackEntry@TFeedbackEngine@@@@AAEXH@Z
-template void TArray<TFeedbackEngine::TFeedbackEntry>::Expand(int);
+
 // FUNCTION: SHH 0x1013b200 ?MoveToNewBuffer@?$TArray@UTFeedbackEntry@TFeedbackEngine@@@@AAEXXZ
-template void TArray<TFeedbackEngine::TFeedbackEntry>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x1013b280 ??$Destroy@PAUTFeedbackEntry@TFeedbackEngine@@@opt@@YAXPAUTFeedbackEntry@TFeedbackEngine@@0@Z
-template void opt::Destroy<TFeedbackEngine::TFeedbackEntry*>(TFeedbackEngine::TFeedbackEntry*, TFeedbackEngine::TFeedbackEntry*);
+
 // FUNCTION: SHH 0x1013b2f0 ?SetLength@?$TArray@UTCameraDirection@@@@QAEXHABUTCameraDirection@@@Z
-template void TArray<TCameraDirection>::SetLength(int, TCameraDirection const&);
+
 // FUNCTION: SHH 0x1013b430 ?SetLength@?$TArray@UTAnimationDirection@@@@QAEXHABUTAnimationDirection@@@Z
-template void TArray<TAnimationDirection>::SetLength(int, TAnimationDirection const&);
+
 // FUNCTION: SHH 0x1013b570 ??$Destroy@PAUTAnimationDirection@@@opt@@YAXPAUTAnimationDirection@@0@Z
-template void opt::Destroy<TAnimationDirection*>(TAnimationDirection*, TAnimationDirection*);
+
 // FUNCTION: SHH 0x1013b620 ?SetLength@?$TArray@UTEventDirection@@@@QAEXHABUTEventDirection@@@Z
-template void TArray<TEventDirection>::SetLength(int, TEventDirection const&);
+
 // FUNCTION: SHH 0x1013b780 ??$Destroy@PAUTEventDirection@@@opt@@YAXPAUTEventDirection@@0@Z
-template void opt::Destroy<TEventDirection*>(TEventDirection*, TEventDirection*);
+
 // FUNCTION: SHH 0x1013b7e0 ?SetLength@?$TArray@UTSoundDirection@@@@QAEXHABUTSoundDirection@@@Z
-template void TArray<TSoundDirection>::SetLength(int, TSoundDirection const&);
+
 // FUNCTION: SHH 0x1013bbf0 ?PushBack@?$TSList@UTDialogueEvent@@@@QAEXABUTDialogueEvent@@@Z
-template void TSList<TDialogueEvent>::PushBack(TDialogueEvent const&);
+
 // FUNCTION: SHH 0x1013bd00 ?SetLength@?$TArray@UTDialogueEventShortcut@@@@QAEXHABUTDialogueEventShortcut@@@Z
-template void TArray<TDialogueEventShortcut>::SetLength(int, TDialogueEventShortcut const&);
+
 // FUNCTION: SHH 0x1013be70 ??$Destroy@PAUTDialogueEventShortcut@@@opt@@YAXPAUTDialogueEventShortcut@@0@Z
-template void opt::Destroy<TDialogueEventShortcut*>(TDialogueEventShortcut*, TDialogueEventShortcut*);
+
 // FUNCTION: SHH 0x1013bf20 ?SetLength@?$TArray@UTDialogueName@@@@QAEXHABUTDialogueName@@@Z
-template void TArray<TDialogueName>::SetLength(int, TDialogueName const&);
+
 // FUNCTION: SHH 0x1013c090 ??$Destroy@PAUTDialogueName@@@opt@@YAXPAUTDialogueName@@0@Z
-template void opt::Destroy<TDialogueName*>(TDialogueName*, TDialogueName*);
+
 // FUNCTION: SHH 0x1013c100 ?SetLength@?$TArray@UTDialogueSpeaker@@@@QAEXHABUTDialogueSpeaker@@@Z
-template void TArray<TDialogueSpeaker>::SetLength(int, TDialogueSpeaker const&);
+
 // FUNCTION: SHH 0x1013c270 ?At@?$TArray@UTDialogueSpeaker@@@@QAEAAUTDialogueSpeaker@@H@Z
-template TDialogueSpeaker& TArray<TDialogueSpeaker>::At(int);
+
 // FUNCTION: SHH 0x1013c360 ??$Destroy@PAUTDialogueSpeaker@@@opt@@YAXPAUTDialogueSpeaker@@0@Z
-template void opt::Destroy<TDialogueSpeaker*>(TDialogueSpeaker*, TDialogueSpeaker*);
+
 // FUNCTION: SHH 0x1013c410 ?SetLength@?$TArray@UTDialogueExpression@@@@QAEXHABUTDialogueExpression@@@Z
-template void TArray<TDialogueExpression>::SetLength(int, TDialogueExpression const&);
+
 // FUNCTION: SHH 0x1013c510 ?At@?$TArray@UTDialogueExpression@@@@QAEAAUTDialogueExpression@@H@Z
-template TDialogueExpression& TArray<TDialogueExpression>::At(int);
+
 // FUNCTION: SHH 0x1013c600 ?SetLength@?$TArray@UTDialogueCondition@@@@QAEXHABUTDialogueCondition@@@Z
-template void TArray<TDialogueCondition>::SetLength(int, TDialogueCondition const&);
+
 // FUNCTION: SHH 0x1013c760 ?At@?$TArray@UTDialogueCondition@@@@QAEAAUTDialogueCondition@@H@Z
-template TDialogueCondition& TArray<TDialogueCondition>::At(int);
+
 // FUNCTION: SHH 0x1013c850 ??$Destroy@PAUTDialogueCondition@@@opt@@YAXPAUTDialogueCondition@@0@Z
-template void opt::Destroy<TDialogueCondition*>(TDialogueCondition*, TDialogueCondition*);
+
 // FUNCTION: SHH 0x1013c8b0 ?SetLength@?$TArray@UTDialogueType@@@@QAEXHABUTDialogueType@@@Z
-template void TArray<TDialogueType>::SetLength(int, TDialogueType const&);
+
 // FUNCTION: SHH 0x1013c9f0 ?At@?$TArray@UTDialogueType@@@@QAEAAUTDialogueType@@H@Z
-template TDialogueType& TArray<TDialogueType>::At(int);
+
 // FUNCTION: SHH 0x1013cae0 ??$Destroy@PAUTDialogueType@@@opt@@YAXPAUTDialogueType@@0@Z
-template void opt::Destroy<TDialogueType*>(TDialogueType*, TDialogueType*);
+
 // FUNCTION: SHH 0x1013cb40 ?SetLength@?$TArray@UTDialogueLine@@@@QAEXHABUTDialogueLine@@@Z
-template void TArray<TDialogueLine>::SetLength(int, TDialogueLine const&);
+
 // FUNCTION: SHH 0x1013ccc0 ??$Destroy@PAUTDialogueLine@@@opt@@YAXPAUTDialogueLine@@0@Z
-template void opt::Destroy<TDialogueLine*>(TDialogueLine*, TDialogueLine*);
+
 // FUNCTION: SHH 0x1013cd20 ?At@?$TArray@UTDialoguePlaying@@@@QBEABUTDialoguePlaying@@H@Z
-template TDialoguePlaying const& TArray<TDialoguePlaying>::At(int)const ;
+
 // FUNCTION: SHH 0x1013ce10 ?Erase@?$TArray@UTDialoguePlaying@@@@QAEXPAUTDialoguePlaying@@0@Z
-template void TArray<TDialoguePlaying>::Erase(TDialoguePlaying*, TDialoguePlaying*);
+
 // FUNCTION: SHH 0x1013cf20 ?Expand@?$TArray@UTDialoguePlaying@@@@AAEXH@Z
-template void TArray<TDialoguePlaying>::Expand(int);
+
 // FUNCTION: SHH 0x1013cfc0 ?MoveToNewBuffer@?$TArray@UTDialoguePlaying@@@@AAEXXZ
-template void TArray<TDialoguePlaying>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x1013d0a0 ?At@?$TArray@UTDialogueQueued@@@@QAEAAUTDialogueQueued@@H@Z
-template TDialogueQueued& TArray<TDialogueQueued>::At(int);
+
 // FUNCTION: SHH 0x1013d190 ?Erase@?$TArray@UTDialogueQueued@@@@QAEXPAUTDialogueQueued@@0@Z
-template void TArray<TDialogueQueued>::Erase(TDialogueQueued*, TDialogueQueued*);
+
 // FUNCTION: SHH 0x1013d2a0 ?Expand@?$TArray@UTDialogueQueued@@@@AAEXH@Z
-template void TArray<TDialogueQueued>::Expand(int);
+
 // FUNCTION: SHH 0x1013d340 ?MoveToNewBuffer@?$TArray@UTDialogueQueued@@@@AAEXXZ
-template void TArray<TDialogueQueued>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x1013d420 ?At@?$TArray@UTDialogueStopped@@@@QAEAAUTDialogueStopped@@H@Z
-template TDialogueStopped& TArray<TDialogueStopped>::At(int);
+
 // FUNCTION: SHH 0x1013d510 ?Erase@?$TArray@UTDialogueStopped@@@@QAEXPAUTDialogueStopped@@0@Z
-template void TArray<TDialogueStopped>::Erase(TDialogueStopped*, TDialogueStopped*);
+
 // FUNCTION: SHH 0x1013d620 ?Expand@?$TArray@UTDialogueStopped@@@@AAEXH@Z
-template void TArray<TDialogueStopped>::Expand(int);
+
 // FUNCTION: SHH 0x1013d6c0 ?MoveToNewBuffer@?$TArray@UTDialogueStopped@@@@AAEXXZ
-template void TArray<TDialogueStopped>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x1013d7b0 ?At@?$TArray@UTAudioDeleteMonitor@TDialogueEngine@@@@QAEAAUTAudioDeleteMonitor@TDialogueEngine@@H@Z
-template TDialogueEngine::TAudioDeleteMonitor& TArray<TDialogueEngine::TAudioDeleteMonitor>::At(int);
+
 // FUNCTION: SHH 0x1013d8a0 ?Erase@?$TArray@UTAudioDeleteMonitor@TDialogueEngine@@@@QAEXPAUTAudioDeleteMonitor@TDialogueEngine@@0@Z
-template void TArray<TDialogueEngine::TAudioDeleteMonitor>::Erase(TDialogueEngine::TAudioDeleteMonitor*, TDialogueEngine::TAudioDeleteMonitor*);
+
 // FUNCTION: SHH 0x1013d9a0 ?Expand@?$TArray@UTAudioDeleteMonitor@TDialogueEngine@@@@AAEXH@Z
-template void TArray<TDialogueEngine::TAudioDeleteMonitor>::Expand(int);
+
 // FUNCTION: SHH 0x1013da40 ?MoveToNewBuffer@?$TArray@UTAudioDeleteMonitor@TDialogueEngine@@@@AAEXXZ
-template void TArray<TDialogueEngine::TAudioDeleteMonitor>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x1013f280 ?SetAllocLength@?$TArray@UTFeedbackEntry@TFeedbackEngine@@@@QAEXH@Z
-template void TArray<TFeedbackEngine::TFeedbackEntry>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x1013f3f0 ?Allocate@?$TArray@UTFeedbackEntry@TFeedbackEngine@@@@CAPAUTFeedbackEntry@TFeedbackEngine@@H@Z
-template TFeedbackEngine::TFeedbackEntry* TArray<TFeedbackEngine::TFeedbackEntry>::Allocate(int);
+
 // FUNCTION: SHH 0x1013f510 ?Erase@?$TArray@UTCameraDirection@@@@QAEXPAUTCameraDirection@@0@Z
-template void TArray<TCameraDirection>::Erase(TCameraDirection*, TCameraDirection*);
+
 // FUNCTION: SHH 0x1013f620 ?Expand@?$TArray@UTCameraDirection@@@@AAEXH@Z
-template void TArray<TCameraDirection>::Expand(int);
+
 // FUNCTION: SHH 0x1013f6c0 ?Erase@?$TArray@UTAnimationDirection@@@@QAEXPAUTAnimationDirection@@0@Z
-template void TArray<TAnimationDirection>::Erase(TAnimationDirection*, TAnimationDirection*);
+
 // FUNCTION: SHH 0x1013f7b0 ?Expand@?$TArray@UTAnimationDirection@@@@AAEXH@Z
-template void TArray<TAnimationDirection>::Expand(int);
+
 // FUNCTION: SHH 0x1013f850 ?Erase@?$TArray@UTEventDirection@@@@QAEXPAUTEventDirection@@0@Z
-template void TArray<TEventDirection>::Erase(TEventDirection*, TEventDirection*);
+
 // FUNCTION: SHH 0x1013f940 ?Expand@?$TArray@UTEventDirection@@@@AAEXH@Z
-template void TArray<TEventDirection>::Expand(int);
+
 // FUNCTION: SHH 0x1013f9e0 ?Erase@?$TArray@UTSoundDirection@@@@QAEXPAUTSoundDirection@@0@Z
-template void TArray<TSoundDirection>::Erase(TSoundDirection*, TSoundDirection*);
+
 // FUNCTION: SHH 0x1013faf0 ?Expand@?$TArray@UTSoundDirection@@@@AAEXH@Z
-template void TArray<TSoundDirection>::Expand(int);
+
 // FUNCTION: SHH 0x1013fbf0 ?At@?$TArray@UTDialogueEventShortcut@@@@QAEAAUTDialogueEventShortcut@@H@Z
-template TDialogueEventShortcut& TArray<TDialogueEventShortcut>::At(int);
+
 // FUNCTION: SHH 0x1013fce0 ?Erase@?$TArray@UTDialogueEventShortcut@@@@QAEXPAUTDialogueEventShortcut@@0@Z
-template void TArray<TDialogueEventShortcut>::Erase(TDialogueEventShortcut*, TDialogueEventShortcut*);
+
 // FUNCTION: SHH 0x1013fde0 ?Expand@?$TArray@UTDialogueEventShortcut@@@@AAEXH@Z
-template void TArray<TDialogueEventShortcut>::Expand(int);
+
 // FUNCTION: SHH 0x1013fe80 ?Erase@?$TArray@UTDialogueName@@@@QAEXPAUTDialogueName@@0@Z
-template void TArray<TDialogueName>::Erase(TDialogueName*, TDialogueName*);
+
 // FUNCTION: SHH 0x1013ff80 ?Expand@?$TArray@UTDialogueName@@@@AAEXH@Z
-template void TArray<TDialogueName>::Expand(int);
+
 // FUNCTION: SHH 0x10140020 ?Erase@?$TArray@UTDialogueSpeaker@@@@QAEXPAUTDialogueSpeaker@@0@Z
-template void TArray<TDialogueSpeaker>::Erase(TDialogueSpeaker*, TDialogueSpeaker*);
+
 // FUNCTION: SHH 0x10140120 ?Expand@?$TArray@UTDialogueSpeaker@@@@AAEXH@Z
-template void TArray<TDialogueSpeaker>::Expand(int);
+
 // FUNCTION: SHH 0x101401c0 ?Erase@?$TArray@UTDialogueExpression@@@@QAEXPAUTDialogueExpression@@0@Z
-template void TArray<TDialogueExpression>::Erase(TDialogueExpression*, TDialogueExpression*);
+
 // FUNCTION: SHH 0x101402c0 ?Expand@?$TArray@UTDialogueExpression@@@@AAEXH@Z
-template void TArray<TDialogueExpression>::Expand(int);
+
 // FUNCTION: SHH 0x10140360 ?Erase@?$TArray@UTDialogueCondition@@@@QAEXPAUTDialogueCondition@@0@Z
-template void TArray<TDialogueCondition>::Erase(TDialogueCondition*, TDialogueCondition*);
+
 // FUNCTION: SHH 0x10140450 ?Expand@?$TArray@UTDialogueCondition@@@@AAEXH@Z
-template void TArray<TDialogueCondition>::Expand(int);
+
 // FUNCTION: SHH 0x101404f0 ?Erase@?$TArray@UTDialogueType@@@@QAEXPAUTDialogueType@@0@Z
-template void TArray<TDialogueType>::Erase(TDialogueType*, TDialogueType*);
+
 // FUNCTION: SHH 0x101405e0 ?Expand@?$TArray@UTDialogueType@@@@AAEXH@Z
-template void TArray<TDialogueType>::Expand(int);
+
 // FUNCTION: SHH 0x10140680 ?Erase@?$TArray@UTDialogueLine@@@@QAEXPAUTDialogueLine@@0@Z
-template void TArray<TDialogueLine>::Erase(TDialogueLine*, TDialogueLine*);
+
 // FUNCTION: SHH 0x10140770 ?Expand@?$TArray@UTDialogueLine@@@@AAEXH@Z
-template void TArray<TDialogueLine>::Expand(int);
+
 // FUNCTION: SHH 0x10140810 ?SetAllocLength@?$TArray@UTDialoguePlaying@@@@QAEXH@Z
-template void TArray<TDialoguePlaying>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10140a40 ?Allocate@?$TArray@UTDialoguePlaying@@@@CAPAUTDialoguePlaying@@H@Z
-template TDialoguePlaying* TArray<TDialoguePlaying>::Allocate(int);
+
 // FUNCTION: SHH 0x10140a90 ?SetAllocLength@?$TArray@UTDialogueQueued@@@@QAEXH@Z
-template void TArray<TDialogueQueued>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10140cd0 ?Allocate@?$TArray@UTDialogueQueued@@@@CAPAUTDialogueQueued@@H@Z
-template TDialogueQueued* TArray<TDialogueQueued>::Allocate(int);
+
 // FUNCTION: SHH 0x10140d20 ?SetAllocLength@?$TArray@UTDialogueStopped@@@@QAEXH@Z
-template void TArray<TDialogueStopped>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10140f70 ?Allocate@?$TArray@UTDialogueStopped@@@@CAPAUTDialogueStopped@@H@Z
-template TDialogueStopped* TArray<TDialogueStopped>::Allocate(int);
+
 // FUNCTION: SHH 0x10140fc0 ?SetAllocLength@?$TArray@UTAudioDeleteMonitor@TDialogueEngine@@@@QAEXH@Z
-template void TArray<TDialogueEngine::TAudioDeleteMonitor>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x101411f0 ?Allocate@?$TArray@UTAudioDeleteMonitor@TDialogueEngine@@@@CAPAUTAudioDeleteMonitor@TDialogueEngine@@H@Z
-template TDialogueEngine::TAudioDeleteMonitor* TArray<TDialogueEngine::TAudioDeleteMonitor>::Allocate(int);
+
 // FUNCTION: SHH 0x10141ff0 ?SetAllocLength@?$TArray@UTCameraDirection@@@@QAEXH@Z
-template void TArray<TCameraDirection>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10142150 ?SetAllocLength@?$TArray@UTAnimationDirection@@@@QAEXH@Z
-template void TArray<TAnimationDirection>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x101422c0 ?SetAllocLength@?$TArray@UTEventDirection@@@@QAEXH@Z
-template void TArray<TEventDirection>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10142430 ?SetAllocLength@?$TArray@UTSoundDirection@@@@QAEXH@Z
-template void TArray<TSoundDirection>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x101426d0 ?SetAllocLength@?$TArray@UTDialogueEventShortcut@@@@QAEXH@Z
-template void TArray<TDialogueEventShortcut>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10142840 ?SetAllocLength@?$TArray@UTDialogueName@@@@QAEXH@Z
-template void TArray<TDialogueName>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x101429b0 ?SetAllocLength@?$TArray@UTDialogueSpeaker@@@@QAEXH@Z
-template void TArray<TDialogueSpeaker>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10142b20 ?SetAllocLength@?$TArray@UTDialogueExpression@@@@QAEXH@Z
-template void TArray<TDialogueExpression>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10142d40 ?SetAllocLength@?$TArray@UTDialogueCondition@@@@QAEXH@Z
-template void TArray<TDialogueCondition>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10142eb0 ?SetAllocLength@?$TArray@UTDialogueType@@@@QAEXH@Z
-template void TArray<TDialogueType>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10143020 ?SetAllocLength@?$TArray@UTDialogueLine@@@@QAEXH@Z
-template void TArray<TDialogueLine>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x101436f0 ?Allocate@?$TArray@UTCameraDirection@@@@CAPAUTCameraDirection@@H@Z
-template TCameraDirection* TArray<TCameraDirection>::Allocate(int);
+
 // FUNCTION: SHH 0x101438c0 ?Allocate@?$TArray@UTAnimationDirection@@@@CAPAUTAnimationDirection@@H@Z
-template TAnimationDirection* TArray<TAnimationDirection>::Allocate(int);
+
 // FUNCTION: SHH 0x101439d0 ?Allocate@?$TArray@UTEventDirection@@@@CAPAUTEventDirection@@H@Z
-template TEventDirection* TArray<TEventDirection>::Allocate(int);
+
 // FUNCTION: SHH 0x10143af0 ?Allocate@?$TArray@UTSoundDirection@@@@CAPAUTSoundDirection@@H@Z
-template TSoundDirection* TArray<TSoundDirection>::Allocate(int);
+
 // FUNCTION: SHH 0x10143bd0 ?Allocate@?$TArray@UTDialogueEventShortcut@@@@CAPAUTDialogueEventShortcut@@H@Z
-template TDialogueEventShortcut* TArray<TDialogueEventShortcut>::Allocate(int);
+
 // FUNCTION: SHH 0x10143d00 ?Allocate@?$TArray@UTDialogueName@@@@CAPAUTDialogueName@@H@Z
-template TDialogueName* TArray<TDialogueName>::Allocate(int);
+
 // FUNCTION: SHH 0x10143e30 ?Allocate@?$TArray@UTDialogueSpeaker@@@@CAPAUTDialogueSpeaker@@H@Z
-template TDialogueSpeaker* TArray<TDialogueSpeaker>::Allocate(int);
+
 // FUNCTION: SHH 0x10143f60 ?Allocate@?$TArray@UTDialogueExpression@@@@CAPAUTDialogueExpression@@H@Z
-template TDialogueExpression* TArray<TDialogueExpression>::Allocate(int);
+
 // FUNCTION: SHH 0x10143fb0 ?Allocate@?$TArray@UTDialogueCondition@@@@CAPAUTDialogueCondition@@H@Z
-template TDialogueCondition* TArray<TDialogueCondition>::Allocate(int);
+
 // FUNCTION: SHH 0x101440d0 ?Allocate@?$TArray@UTDialogueType@@@@CAPAUTDialogueType@@H@Z
-template TDialogueType* TArray<TDialogueType>::Allocate(int);
+
 // FUNCTION: SHH 0x101441e0 ?Allocate@?$TArray@UTDialogueLine@@@@CAPAUTDialogueLine@@H@Z
-template TDialogueLine* TArray<TDialogueLine>::Allocate(int);
+
 // FUNCTION: SHH 0x10144f60 ??0?$TArray@UTFeedbackEntry@TFeedbackEngine@@@@QAE@XZ
-template TArray<TFeedbackEngine::TFeedbackEntry>::TArray();
+
 // FUNCTION: SHH 0x10144fe0 ?OnHeapSwitch@?$TArray@UTFeedbackEntry@TFeedbackEngine@@@@UAEXXZ
-template void TArray<TFeedbackEngine::TFeedbackEntry>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10145020 ?OnHeapReset@?$TArray@UTFeedbackEntry@TFeedbackEngine@@@@UAEXXZ
-template void TArray<TFeedbackEngine::TFeedbackEntry>::OnHeapReset();
+
 // FUNCTION: SHH 0x10145130 ??1?$TArray@UTFeedbackEntry@TFeedbackEngine@@@@UAE@XZ
-template TArray<TFeedbackEngine::TFeedbackEntry>::~TArray();
+
 // FUNCTION: SHH 0x1013a620 ??_G?$TArray@UTCameraDirection@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1013a660 ??_E?$TArray@UTAnimationDirection@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1013a6a0 ??_G?$TArray@UTEventDirection@@@@UAEPAXI@Z
@@ -4398,80 +4398,80 @@ template TArray<TFeedbackEngine::TFeedbackEntry>::~TArray();
 // FUNCTION: SHH 0x101450f0 ??_E?$TArray@UTFeedbackEntry@TFeedbackEngine@@@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x10139230 ??$?6UTDialogueEventShortcut@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTDialogueEventShortcut@@@@@Z
-template TArchive& operator<< <TDialogueEventShortcut>(TArchive&, TArray<TDialogueEventShortcut>&);
+
 // FUNCTION: SHH 0x10139410 ??$?6UTDialogueName@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTDialogueName@@@@@Z
-template TArchive& operator<< <TDialogueName>(TArchive&, TArray<TDialogueName>&);
+
 // FUNCTION: SHH 0x101395d0 ??$?6UTDialogueExpression@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTDialogueExpression@@@@@Z
-template TArchive& operator<< <TDialogueExpression>(TArchive&, TArray<TDialogueExpression>&);
+
 // FUNCTION: SHH 0x10139770 ??$?6UTDialogueCondition@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTDialogueCondition@@@@@Z
-template TArchive& operator<< <TDialogueCondition>(TArchive&, TArray<TDialogueCondition>&);
+
 // FUNCTION: SHH 0x10139930 ??$?6UTDialogueType@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTDialogueType@@@@@Z
-template TArchive& operator<< <TDialogueType>(TArchive&, TArray<TDialogueType>&);
+
 // FUNCTION: SHH 0x10139c90 ??$?6UTDialogueLine@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTDialogueLine@@@@@Z
-template TArchive& operator<< <TDialogueLine>(TArchive&, TArray<TDialogueLine>&);
+
 // FUNCTION: SHH 0x1013a400 ??$?6UTDialogueSpeaker@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTDialogueSpeaker@@@@@Z
-template TArchive& operator<< <TDialogueSpeaker>(TArchive&, TArray<TDialogueSpeaker>&);
+
 
 // FUNCTION: SHH 0x10133480 ??1TTagList@@QAE@XZ
 // FUNCTION: SHH 0x10138a60
-template TArray<TTagList>::~TArray();
+
 // FUNCTION: SHH 0x10138b60
-template void TArray<TTagList>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10138ba0
-template void TArray<TTagList>::OnHeapReset();
+
 // FUNCTION: SHH 0x10138c70
-template int TArray<TTagList>::Add(const TTagList&);
+
 // FUNCTION: SHH 0x1013ab90 ??_E?$TArray@UTTagList@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1013e210
-template TTagList& TArray<TTagList>::At(int);
+
 // FUNCTION: SHH 0x1013e300
-template void TArray<TTagList>::Expand(int);
+
 // FUNCTION: SHH 0x1013e3a0
-template void TArray<TTagList>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x1013e420
-template void opt::Destroy<TTagList*>(TTagList*, TTagList*);
+
 // FUNCTION: SHH 0x10141750
-template void TArray<TTagList>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x101418c0
-template TTagList* TArray<TTagList>::Allocate(int);
+
 // FUNCTION: SHH 0x10141910 ??$UninitializedCopy@PAUTTagList@@PAU1@@opt@@YAXPAUTTagList@@00@Z
 // FUNCTION: SHH 0x10143430
-template void TArray<TTagList>::Erase(TTagList*, TTagList*);
+
 // FUNCTION: SHH 0x101444c0 ??$MoveOpt@PAUTTagList@@PAU1@@detail@opt@@YAXPAUTTagList@@00U?$IsPODTag@$0A@@01@@Z
 
 
 
 // FUNCTION: SHH 0x10134d50 ??$?6UTCameraDirection@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTCameraDirection@@@@@Z
-template TArchive& operator<< <TCameraDirection>(TArchive&, TArray<TCameraDirection>&);
+
 // FUNCTION: SHH 0x101350a0 ??$?6UTAnimationDirection@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTAnimationDirection@@@@@Z
-template TArchive& operator<< <TAnimationDirection>(TArchive&, TArray<TAnimationDirection>&);
+
 // FUNCTION: SHH 0x101354b0 ??$?6UTEventDirection@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTEventDirection@@@@@Z
-template TArchive& operator<< <TEventDirection>(TArchive&, TArray<TEventDirection>&);
+
 // FUNCTION: SHH 0x10135670 ??$?6UTSoundDirection@@@@YAAAUTArchive@@AAU0@AAU?$TArray@UTSoundDirection@@@@@Z
-template TArchive& operator<< <TSoundDirection>(TArchive&, TArray<TSoundDirection>&);
+
 
 // FUNCTION: SHH 0x1013b8f0 ??$WriteArrayHeader@UTCameraDirection@@@detail@@YAXAAUTArchive@@ABU?$TArray@UTCameraDirection@@@@@Z
-template void detail::WriteArrayHeader(TArchive&, const TArray<TCameraDirection>&);
+
 // FUNCTION: SHH 0x1013b9b0 ??$WriteArrayHeader@UTAnimationDirection@@@detail@@YAXAAUTArchive@@ABU?$TArray@UTAnimationDirection@@@@@Z
-template void detail::WriteArrayHeader(TArchive&, const TArray<TAnimationDirection>&);
+
 // FUNCTION: SHH 0x1013ba70 ??$WriteArrayHeader@UTEventDirection@@@detail@@YAXAAUTArchive@@ABU?$TArray@UTEventDirection@@@@@Z
-template void detail::WriteArrayHeader(TArchive&, const TArray<TEventDirection>&);
+
 // FUNCTION: SHH 0x1013bb30 ??$WriteArrayHeader@UTSoundDirection@@@detail@@YAXAAUTArchive@@ABU?$TArray@UTSoundDirection@@@@@Z
-template void detail::WriteArrayHeader(TArchive&, const TArray<TSoundDirection>&);
+
 // FUNCTION: SHH 0x1013e6d0 ??$WriteArrayHeader@UTDialogueEventShortcut@@@detail@@YAXAAUTArchive@@ABU?$TArray@UTDialogueEventShortcut@@@@@Z
-template void detail::WriteArrayHeader(TArchive&, const TArray<TDialogueEventShortcut>&);
+
 // FUNCTION: SHH 0x1013e790 ??$WriteArrayHeader@UTDialogueName@@@detail@@YAXAAUTArchive@@ABU?$TArray@UTDialogueName@@@@@Z
-template void detail::WriteArrayHeader(TArchive&, const TArray<TDialogueName>&);
+
 // FUNCTION: SHH 0x1013e850 ??$WriteArrayHeader@UTDialogueExpression@@@detail@@YAXAAUTArchive@@ABU?$TArray@UTDialogueExpression@@@@@Z
-template void detail::WriteArrayHeader(TArchive&, const TArray<TDialogueExpression>&);
+
 // FUNCTION: SHH 0x1013e910 ??$WriteArrayHeader@UTDialogueCondition@@@detail@@YAXAAUTArchive@@ABU?$TArray@UTDialogueCondition@@@@@Z
-template void detail::WriteArrayHeader(TArchive&, const TArray<TDialogueCondition>&);
+
 // FUNCTION: SHH 0x1013e9d0 ??$WriteArrayHeader@UTDialogueType@@@detail@@YAXAAUTArchive@@ABU?$TArray@UTDialogueType@@@@@Z
-template void detail::WriteArrayHeader(TArchive&, const TArray<TDialogueType>&);
+
 // FUNCTION: SHH 0x1013ea90 ??$WriteArrayHeader@UTDialogueLine@@@detail@@YAXAAUTArchive@@ABU?$TArray@UTDialogueLine@@@@@Z
-template void detail::WriteArrayHeader(TArchive&, const TArray<TDialogueLine>&);
+
 // FUNCTION: SHH 0x1013eb50 ??$WriteArrayHeader@UTDialogueSpeaker@@@detail@@YAXAAUTArchive@@ABU?$TArray@UTDialogueSpeaker@@@@@Z
-template void detail::WriteArrayHeader(TArchive&, const TArray<TDialogueSpeaker>&);
+
 
 // Template instances and compiler-generated functions emitted by the recovered code.
 // FUNCTION: SHH 0x10133530 ??0TDialogueDirection@@QAE@XZ
@@ -4521,4 +4521,4 @@ template void detail::WriteArrayHeader(TArchive&, const TArray<TDialogueSpeaker>
 // FUNCTION: SHH 0x10143b40 ?Insert@?$TSList@UTDialogueEvent@@@@QAE?AUiterator@1@U21@00@Z
 // FUNCTION: SHH 0x10144770 ?Insert@?$TSList@UTDialogueEvent@@@@QAE?AUiterator@1@U21@ABUTDialogueEvent@@@Z
 // FUNCTION: SHH 0x1013a0c0 ?Serialize@?$TSList@UTDialogueEvent@@@@QAEXAAUTArchive@@@Z
-template void TSList<TDialogueEvent>::Serialize(TArchive&);
+

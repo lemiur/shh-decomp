@@ -706,16 +706,16 @@ void TNetworkManager::OnAvertiseSystem(int* packet) // FUNCTION: SHH 0x102523c0
 // FUNCTION: SHH 0x10252e70 ?SetAllocLength@?$TArray@PAUTNetworkedSystem@@@@QAEXH@Z
 // FUNCTION: SHH 0x10253020 ?Allocate@?$TArray@PAUTNetworkedSystem@@@@CAPAPAUTNetworkedSystem@@H@Z
 
-template TArray<TNetworkedSystem*>::TArray();
-template TArray<TNetworkedSystem*>::~TArray();
-template void TArray<TNetworkedSystem*>::OnHeapSwitch();
-template void TArray<TNetworkedSystem*>::OnHeapReset();
-template int TArray<TNetworkedSystem*>::Add(TNetworkedSystem* const&);
-template bool TArray<TNetworkedSystem*>::Remove(int);
-template TNetworkedSystem*& TArray<TNetworkedSystem*>::At(int);
-template TNetworkedSystem* const& TArray<TNetworkedSystem*>::At(int)const ;
-template void TArray<TNetworkedSystem*>::Erase(TNetworkedSystem**, TNetworkedSystem**);
-template void TArray<TNetworkedSystem*>::Expand(int);
-template void TArray<TNetworkedSystem*>::MoveToNewBuffer();
-template void TArray<TNetworkedSystem*>::SetAllocLength(int);
-template TNetworkedSystem** TArray<TNetworkedSystem*>::Allocate(int);
+
+
+
+
+
+
+
+
+
+
+
+
+

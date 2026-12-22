@@ -1233,36 +1233,36 @@ void TKBRotSpline::Interpolation(float u, TRotSegment* segment, TQuat& interpola
 		MQuatSquad(segment->cvs[0], segment->cvs[1], segment->cvs[2], segment->cvs[3], u), blend, false);
 }
 
-template TArray<T_Keyframe*>::TArray();
-template int TArray<T_Keyframe*>::Length() const;
-template T_Keyframe** TArray<T_Keyframe*>::Begin();
-template T_Keyframe** TArray<T_Keyframe*>::End();
-template T_Keyframe*& TArray<T_Keyframe*>::At(int);
-template T_Keyframe* const& TArray<T_Keyframe*>::At(int) const;
-template int TArray<T_Keyframe*>::Capacity() const;
-template T_Keyframe** TArray<T_Keyframe*>::Allocate(int);
-template T_Keyframe*& TArray<T_Keyframe*>::operator[](int);
-template T_Keyframe* const& TArray<T_Keyframe*>::operator[](int) const;
-template void TArray<T_Keyframe*>::Clear();
-template void TArray<T_Keyframe*>::Erase(T_Keyframe**, T_Keyframe**);
-template void TArray<T_Keyframe*>::MoveToNewBuffer();
-template void TArray<T_Keyframe*>::SetAllocLength(int);
-template bool TArray<T_Keyframe*>::Remove(int);
-template void TArray<T_Keyframe*>::Expand(int);
-template int TArray<T_Keyframe*>::Add(T_Keyframe* const&);
-template T_Keyframe** TArray<T_Keyframe*>::Insert(T_Keyframe**, T_Keyframe* const&);
-template void TArray<T_Keyframe*>::InsertAtIndex(int, T_Keyframe* const&);
-template bool type_utils<T_Keyframe*>::IsPtrType();
-template bool type_utils<T_Keyframe*>::IsInGlobalHeap(const T_Keyframe*);
-template TKBPosKeyframe* rtti_cast<TKBPosKeyframe>(TRTTI*);
-template TKBRotKeyframe* rtti_cast<TKBRotKeyframe>(TRTTI*);
-template void ClearAndDelete(TArray<T_Keyframe*>&);
-template void opt::Destroy(T_Keyframe**, T_Keyframe**);
-template void opt::UninitializedCopy(T_Keyframe**, T_Keyframe**, T_Keyframe**);
-template void opt::Move(T_Keyframe**, T_Keyframe**, T_Keyframe**);
-template void opt::detail::DestroyOpt(T_Keyframe**, T_Keyframe**, opt::detail::IsPODTag<true>);
-template void opt::detail::UninitializedCopyOpt(T_Keyframe**, T_Keyframe**, T_Keyframe**, opt::detail::IsPODTag<true>);
-template void opt::detail::MoveOpt(T_Keyframe**, T_Keyframe**, T_Keyframe**, opt::detail::IsPODTag<true>);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x1008a450 ??0TErrorString@@QAE@PBD@Z
 // FUNCTION: SHH 0x1008a480 ??0TVectorP@@QAE@XZ
@@ -1376,10 +1376,10 @@ template void opt::detail::MoveOpt(T_Keyframe**, T_Keyframe**, T_Keyframe**, opt
 // FUNCTION: SHH 0x1008edf0 ?Expand@?$TArray@PAUT_Keyframe@@@@AAEXH@Z
 // FUNCTION: SHH 0x1008efc0 ?Add@?$TArray@PAUT_Keyframe@@@@QAEHABQAUT_Keyframe@@@Z
 // FUNCTION: SHH 0x1008f0b0 ?Insert@?$TArray@PAUT_Keyframe@@@@QAEPAPAUT_Keyframe@@PAPAU2@ABQAU2@@Z
-template T_Keyframe** TArray<T_Keyframe*>::Insert(T_Keyframe**, T_Keyframe* const&);
+
 // FUNCTION: SHH 0x1008f290 ?InsertAtIndex@?$TArray@PAUT_Keyframe@@@@QAEXHABQAUT_Keyframe@@@Z
-template void opt::MoveBackwards(T_Keyframe**, T_Keyframe**, T_Keyframe**);
-template void opt::detail::MoveBackwardsOpt(T_Keyframe**, T_Keyframe**, T_Keyframe**, opt::detail::IsPODTag<true>);
+
+
 
 inline TAxisAngle::TAxisAngle(const TQuat& q) // FUNCTION: SHH 0x1008a6e0
 {

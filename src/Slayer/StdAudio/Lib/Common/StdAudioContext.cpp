@@ -1286,6 +1286,6 @@ SA_ERROR StdAudioContext::Save(StdAudioString name) // FUNCTION: SHH 0x10c2be90
 // FUNCTION: SHH 0x10c2e910 ?FreeNode@?$THashMulti@H@@AAEXPAU?$THashNodeMulti@H@@@Z
 // FUNCTION: SHH 0x10c2e9b0 ?Clear@?$THashMulti@H@@QAEXXZ
 
-template struct THashMulti<int>;
-template struct THashMulti<StdAudioItem*>;
-template THashNodeMulti<int>* THashNodeMulti<int>::GetNextWithKey(unsigned int);
+
+
+

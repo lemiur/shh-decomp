@@ -1135,10 +1135,10 @@ void TFXParticleTemplate::ResetTextureWidth() // FUNCTION: SHH 0x1101a410
 
 // Out-of-line instances owned by this object.
 // FUNCTION: SHH 0x1101c4c0 ??D?$TResource@UTRndTexture@@@@QAEAAUTRndTexture@@XZ
-template TRndTexture& TResource<TRndTexture>::operator*();
+
 // FUNCTION: SHH 0x1101c570 ?Add@?$TArraySorted@IH@@QAEHABHABI@Z
-template int TArraySorted<unsigned int, int>::Add(const int&, const unsigned int&);
+
 // FUNCTION: SHH 0x1101c740 ?SearchItemIndex@?$TArraySorted@IH@@QBEHABH@Z
-template int TArraySorted<unsigned int, int>::SearchItemIndex(const int&) const;
+
 // FUNCTION: SHH 0x1101c8a0 ?SearchItem@?$TArraySorted@IH@@IBEHABH@Z
-template int TArraySorted<unsigned int, int>::SearchItem(const int&) const;
+

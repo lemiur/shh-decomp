@@ -1632,59 +1632,59 @@ void TAttackInfo::Clear() // FUNCTION: SHH 0x106f97c0
 // FUNCTION: SHH 0x106ffa40 ?Allocate@?$TArray@PAUTTableField@@@@CAPAPAUTTableField@@H@Z
 // FUNCTION: SHH 0x106ffd30 ?Erase@?$TArray@PAUTItemBase@@@@QAEXPAPAUTItemBase@@0@Z
 // FUNCTION: SHH 0x106ffe10 ?Erase@?$TArray@PAUTTableField@@@@QAEXPAPAUTTableField@@0@Z
-template TArray<TItemBase*>::TArray();
-template TArray<TItemBase*>::~TArray();
-template void TArray<TItemBase*>::OnHeapSwitch();
-template void TArray<TItemBase*>::OnHeapReset();
-template int TArray<TItemBase*>::Add(TItemBase* const&);
-template TArray<TTableField*>::~TArray();
-template void TArray<TTableField*>::OnHeapSwitch();
-template void TArray<TTableField*>::OnHeapReset();
-template int TArray<TTableField*>::Add(TTableField* const&);
-template void TArray<TItemBase*>::Clear();
-template TItemBase*& TArray<TItemBase*>::At(int);
-template void TArray<TItemBase*>::Expand(int);
-template void TArray<TItemBase*>::MoveToNewBuffer();
-template void TArray<TTableField*>::Clear();
-template TTableField*& TArray<TTableField*>::At(int);
-template void TArray<TTableField*>::Expand(int);
-template void TArray<TTableField*>::MoveToNewBuffer();
-template void TArray<TItemBase*>::SetAllocLength(int);
-template TItemBase** TArray<TItemBase*>::Allocate(int);
-template void TArray<TTableField*>::SetAllocLength(int);
-template TTableField** TArray<TTableField*>::Allocate(int);
-template void TArray<TItemBase*>::Erase(TItemBase**, TItemBase**);
-template void TArray<TTableField*>::Erase(TTableField**, TTableField**);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // FUNCTION: SHH 0x106fe960 ??$ClearAndDelete@U?$TArray@PAUTItemBase@@@@@@YAXAAU?$TArray@PAUTItemBase@@@@@Z
-template void ClearAndDelete<TArray<TItemBase*> >(TArray<TItemBase*>&);
+
 
 // FUNCTION: SHH 0x106fe2f0 ??0?$TArray@UTAttackEntry@@@@QAE@XZ
-template TArray<TAttackEntry>::TArray();
+
 // FUNCTION: SHH 0x106fe370 ??1?$TArray@UTAttackEntry@@@@UAE@XZ
-template TArray<TAttackEntry>::~TArray();
+
 // FUNCTION: SHH 0x106fe470 ?OnHeapSwitch@?$TArray@UTAttackEntry@@@@UAEXXZ
-template void TArray<TAttackEntry>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x106fe4b0 ?OnHeapReset@?$TArray@UTAttackEntry@@@@UAEXXZ
-template void TArray<TAttackEntry>::OnHeapReset();
+
 // FUNCTION: SHH 0x106fe580 ?Add@?$TArray@UTAttackEntry@@@@QAEHABUTAttackEntry@@@Z
-template int TArray<TAttackEntry>::Add(TAttackEntry const&);
+
 // blocked: ClearAndDelete<TArray<TTableField*>> 98.2% (168/168 bytes)
 // FUNCTION: SHH 0x106fe7f0 ??$ClearAndDelete@U?$TArray@PAUTTableField@@@@@@YAXAAU?$TArray@PAUTTableField@@@@@Z
-template void ClearAndDelete<TArray<TTableField*> >(TArray<TTableField*>&);
+
 // FUNCTION: SHH 0x106ff410 ?At@?$TArray@UTAttackEntry@@@@QAEAAUTAttackEntry@@H@Z
-template TAttackEntry& TArray<TAttackEntry>::At(int);
+
 // FUNCTION: SHH 0x106ff510 ?Expand@?$TArray@UTAttackEntry@@@@AAEXH@Z
-template void TArray<TAttackEntry>::Expand(int);
+
 // FUNCTION: SHH 0x106ff5b0 ?MoveToNewBuffer@?$TArray@UTAttackEntry@@@@AAEXXZ
-template void TArray<TAttackEntry>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x106ff630 ??$Destroy@PAUTAttackEntry@@@opt@@YAXPAUTAttackEntry@@0@Z
-template void opt::Destroy<TAttackEntry*>(TAttackEntry*, TAttackEntry*);
+
 // FUNCTION: SHH 0x106ffa90 ?SetAllocLength@?$TArray@UTAttackEntry@@@@QAEXH@Z
-template void TArray<TAttackEntry>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x106ffc10 ?Allocate@?$TArray@UTAttackEntry@@@@CAPAUTAttackEntry@@H@Z
-template TAttackEntry* TArray<TAttackEntry>::Allocate(int);
+
 // FUNCTION: SHH 0x106ffef0 ?Erase@?$TArray@UTAttackEntry@@@@QAEXPAUTAttackEntry@@0@Z
-template void TArray<TAttackEntry>::Erase(TAttackEntry*, TAttackEntry*);
+
 // FUNCTION: SHH 0x106feaa0 ??_E?$TArray@UTAttackEntry@@@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x106fb430 ??1TGenericTable@@UAE@XZ

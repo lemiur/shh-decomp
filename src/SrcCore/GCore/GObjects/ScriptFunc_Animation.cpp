@@ -3788,67 +3788,67 @@ bool scripting::TScriptCharacter::AnimCam_IsAnyPlaying() // FUNCTION: SHH 0x105a
 // FUNCTION: SHH 0x105b3a30 ?Allocate@?$TArray@UTBoneGroup@TScriptCharacterInfo@scripting@@@@CAPAUTBoneGroup@TScriptCharacterInfo@scripting@@H@Z
 // FUNCTION: SHH 0x105b41a0 ?Erase@?$TArray@UTBoneGroup@TScriptCharacterInfo@scripting@@@@QAEXPAUTBoneGroup@TScriptCharacterInfo@scripting@@0@Z
 
-template int TArray<scripting::TScriptCharacterInfo::TBoneGroup>::Add(scripting::TScriptCharacterInfo::TBoneGroup const&);
-template void TArray<scripting::TScriptCharacterInfo::TBoneGroup>::Expand(int);
-template void TArray<scripting::TScriptCharacterInfo::TBoneGroup>::MoveToNewBuffer();
-template scripting::TSequenceMapping& TArray<scripting::TSequenceMapping>::At(int);
-template void TArray<scripting::TScriptCharacterInfo::TBoneGroup>::SetAllocLength(int);
-template scripting::TScriptCharacterInfo::TBoneGroup* TArray<scripting::TScriptCharacterInfo::TBoneGroup>::Allocate(int);
-template void TArray<scripting::TScriptCharacterInfo::TBoneGroup>::Erase(scripting::TScriptCharacterInfo::TBoneGroup*, scripting::TScriptCharacterInfo::TBoneGroup*);
+
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x105b2140 ??0?$TArray@UTRule_LayerRuleData@@@@QAE@XZ
-template TArray<TRule_LayerRuleData>::TArray();
+
 // FUNCTION: SHH 0x105b21c0 ?Add@?$TArray@UTRule_LayerRuleData@@@@QAEHABUTRule_LayerRuleData@@@Z
-template int TArray<TRule_LayerRuleData>::Add(TRule_LayerRuleData const&);
+
 // FUNCTION: SHH 0x105b23d0 ?Add@?$TArray@UTRule_LayerRule@@@@QAEHABUTRule_LayerRule@@@Z
-template int TArray<TRule_LayerRule>::Add(TRule_LayerRule const&);
+
 // FUNCTION: SHH 0x105b29c0 ??0?$TArray@UTRule_LayerRuleData@@@@QAE@ABU0@@Z
-template TArray<TRule_LayerRuleData>::TArray(TArray<TRule_LayerRuleData> const&);
+
 // FUNCTION: SHH 0x105b2a90 ?Expand@?$TArray@UTRule_LayerRuleData@@@@AAEXH@Z
-template void TArray<TRule_LayerRuleData>::Expand(int);
+
 // FUNCTION: SHH 0x105b2b30 ?MoveToNewBuffer@?$TArray@UTRule_LayerRuleData@@@@AAEXXZ
-template void TArray<TRule_LayerRuleData>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x105b2bb0 ?Expand@?$TArray@UTRule_LayerRule@@@@AAEXH@Z
-template void TArray<TRule_LayerRule>::Expand(int);
+
 // FUNCTION: SHH 0x105b2c50 ?MoveToNewBuffer@?$TArray@UTRule_LayerRule@@@@AAEXXZ
-template void TArray<TRule_LayerRule>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x105b3310 ?Add@?$TArray@UTRule_LayerRuleData@@@@QAEXABU1@@Z
-template void TArray<TRule_LayerRuleData>::Add(TArray<TRule_LayerRuleData> const&);
+
 // FUNCTION: SHH 0x105b33a0 ?SetAllocLength@?$TArray@UTRule_LayerRuleData@@@@QAEXH@Z
-template void TArray<TRule_LayerRuleData>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x105b3500 ?Allocate@?$TArray@UTRule_LayerRuleData@@@@CAPAUTRule_LayerRuleData@@H@Z
-template TRule_LayerRuleData* TArray<TRule_LayerRuleData>::Allocate(int);
+
 // FUNCTION: SHH 0x105b3610 ?SetAllocLength@?$TArray@UTRule_LayerRule@@@@QAEXH@Z
-template void TArray<TRule_LayerRule>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x105b37b0 ?Allocate@?$TArray@UTRule_LayerRule@@@@CAPAUTRule_LayerRule@@H@Z
-template TRule_LayerRule* TArray<TRule_LayerRule>::Allocate(int);
+
 // FUNCTION: SHH 0x105b3df0 ?Erase@?$TArray@UTRule_LayerRuleData@@@@QAEXPAUTRule_LayerRuleData@@0@Z
-template void TArray<TRule_LayerRuleData>::Erase(TRule_LayerRuleData*, TRule_LayerRuleData*);
+
 // FUNCTION: SHH 0x105b3ef0 ??$Add@PBUTRule_LayerRuleData@@@?$TArray@UTRule_LayerRuleData@@@@QAEXPBUTRule_LayerRuleData@@0@Z
-template void TArray<TRule_LayerRuleData>::Add<TRule_LayerRuleData const*>(TRule_LayerRuleData const*, TRule_LayerRuleData const*);
+
 // FUNCTION: SHH 0x105b3ff0 ?Erase@?$TArray@UTRule_LayerRule@@@@QAEXPAUTRule_LayerRule@@0@Z
-template void TArray<TRule_LayerRule>::Erase(TRule_LayerRule*, TRule_LayerRule*);
+
 // FUNCTION: SHH 0x105b44a0 ??4?$TArray@UTRule_LayerRuleData@@@@QAEAAU0@ABU0@@Z
-template TArray<TRule_LayerRuleData>& TArray<TRule_LayerRuleData>::operator=(TArray<TRule_LayerRuleData> const&);
+
 // FUNCTION: SHH 0x105b47d0 ?Reset@?$TArray@UTRule_LayerRuleData@@@@QAEXXZ
-template void TArray<TRule_LayerRuleData>::Reset();
+
 
 // FUNCTION: SHH 0x105b2780 ?Add@?$TArray@UTAITrans@@@@QAEHABUTAITrans@@@Z
-template int TArray<TAITrans>::Add(TAITrans const&);
+
 // FUNCTION: SHH 0x105b2f80 ?Expand@?$TArray@UTAITrans@@@@AAEXH@Z
-template void TArray<TAITrans>::Expand(int);
+
 // FUNCTION: SHH 0x105b3020 ?MoveToNewBuffer@?$TArray@UTAITrans@@@@AAEXXZ
-template void TArray<TAITrans>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x105b3100 ?At@?$TArray@UTAICounterRule@@@@QAEAAUTAICounterRule@@H@Z
-template TAICounterRule& TArray<TAICounterRule>::At(int);
+
 // FUNCTION: SHH 0x105b3a80 ?SetAllocLength@?$TArray@UTAITrans@@@@QAEXH@Z
-template void TArray<TAITrans>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x105b3cb0 ?Allocate@?$TArray@UTAITrans@@@@CAPAUTAITrans@@H@Z
-template TAITrans* TArray<TAITrans>::Allocate(int);
+
 // FUNCTION: SHH 0x105b3d00 ?At@?$TArray@UTGTargetProspect@@@@QAEAAUTGTargetProspect@@H@Z
-template TGTargetProspect& TArray<TGTargetProspect>::At(int);
+
 // FUNCTION: SHH 0x105b42a0 ?Erase@?$TArray@UTAITrans@@@@QAEXPAUTAITrans@@0@Z
-template void TArray<TAITrans>::Erase(TAITrans*, TAITrans*);
+
 
 // FUNCTION: SHH 0x105b2120 ??1TRule_LayerRule@@QAE@XZ
 // FUNCTION: SHH 0x105b28d0 ??0TRule_LayerRuleData@@QAE@ABU0@@Z
@@ -3859,7 +3859,7 @@ template void TArray<TAITrans>::Erase(TAITrans*, TAITrans*);
 // FUNCTION: SHH 0x105b4580 ??$placement_new@UTRule_LayerRule@@U1@@@YAPAUTRule_LayerRule@@PAXABU0@@Z
 
 // FUNCTION: SHH 0x105b31f0 ??$SortProspects@UTSortProspectsDefault@@@TTargetFinder@@IAEXAAU?$TArray@UTGTargetProspect@@@@AAUTSortProspectsDefault@@@Z // Verify the comparator and VC8 sort expansion.
-template void TTargetFinder::SortProspects<TSortProspectsDefault>(TArray<TGTargetProspect>&, TSortProspectsDefault&);
+
 // FUNCTION: SHH 0x105b4640 ??$_Sort@PAUTGTargetProspect@@HUTSortProspectsDefault@@@std@@YAXPAUTGTargetProspect@@0HUTSortProspectsDefault@@@Z // Verify the comparator and VC8 sort expansion.
 // FUNCTION: SHH 0x105b48a0 ??$_Unguarded_partition@PAUTGTargetProspect@@UTSortProspectsDefault@@@std@@YA?AU?$pair@PAUTGTargetProspect@@PAU1@@0@PAUTGTargetProspect@@0UTSortProspectsDefault@@@Z // Verify the comparator and VC8 sort expansion.
 // FUNCTION: SHH 0x105b5200 ??$make_heap@PAUTGTargetProspect@@UTSortProspectsDefault@@@std@@YAXPAUTGTargetProspect@@0UTSortProspectsDefault@@@Z // Verify the comparator and VC8 sort expansion.

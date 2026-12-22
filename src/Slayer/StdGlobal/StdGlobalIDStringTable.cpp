@@ -814,27 +814,27 @@ void TStringTable::Reload() // FUNCTION: SHH 0x10ef3dc0
 
 
 
-template void TArray<localization::TTextTable*>::OnHeapSwitch();
-template void TArray<localization::TTextTable*>::OnHeapReset();
-template int TArray<localization::TTextTable*>::Add(localization::TTextTable* const&);
-template localization::TTextTable*& TArray<localization::TTextTable*>::At(int);
-template localization::TTextTable* const& TArray<localization::TTextTable*>::At(int) const;
-template void TArray<localization::TTextTable*>::Expand(int);
-template void TArray<localization::TTextTable*>::MoveToNewBuffer();
-template void TArray<localization::TTextTable*>::SetAllocLength(int);
-template localization::TTextTable** TArray<localization::TTextTable*>::Allocate(int);
-template void TArray<localization::TTextTable*>::Erase(localization::TTextTable**, localization::TTextTable**);
-template void TArray<char>::OnHeapSwitch();
-template void TArray<char>::OnHeapReset();
-template void TArray<char>::SetLength(int, char const&);
-template int TArray<char>::Add(char const&);
-template char& TArray<char>::At(int);
-template char const& TArray<char>::At(int) const;
-template void TArray<char>::Erase(char*, char*);
-template void TArray<char>::Expand(int);
-template void TArray<char>::MoveToNewBuffer();
-template void TArray<char>::SetAllocLength(int);
-template char* TArray<char>::Allocate(int);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 // FUNCTION: SHH 0x10ef46c0 ??1TRecord@TTextTable@localization@@QAE@XZ
@@ -939,5 +939,5 @@ template char* TArray<char>::Allocate(int);
 // FUNCTION: SHH 0x10efb510 ??$_Pop_heap_0@PAUTEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@U1234@@std@@YAXPAUTEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@00@Z
 // FUNCTION: SHH 0x10efb650 ??$_Copy_backward_opt@PAUTEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@PAU1234@@std@@YAPAUTEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@PAU1234@00Urandom_access_iterator_tag@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z
 
-template TArray<unsigned char>::TArray(int);
-template void TArray<localization::TTextTable::TRecord>::Expand(int);
+
+

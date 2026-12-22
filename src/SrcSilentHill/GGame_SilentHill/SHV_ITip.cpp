@@ -405,9 +405,9 @@ void _UI::TUIControllerButtonIconChanger::Trigger(_UI::TUIElement* pCaller) // F
 
 
 // FUNCTION: SHH 0x10d6db70 ??$ClearAndDelete@U?$TArray@PAUTImbeddedTipIcon@_UI@@@@@@YAXAAU?$TArray@PAUTImbeddedTipIcon@_UI@@@@@Z
-template void ClearAndDelete<TArray<_UI::TImbeddedTipIcon*> >(TArray<_UI::TImbeddedTipIcon*>&);
+
 // FUNCTION: SHH 0x10d6dc10 ??$ClearAndDelete@U?$TArray@PAUTTipIcon@_UI@@@@@@YAXAAU?$TArray@PAUTTipIcon@_UI@@@@@Z
-template void ClearAndDelete<TArray<_UI::TTipIcon*> >(TArray<_UI::TTipIcon*>&);
+
 
 // FUNCTION: SHH 0x10d6d320 ??_GTUITipScreenItem@_UI@@UAEPAXI@Z
 // FUNCTION: SHH 0x10d6d480 ??_GTUIControllerButtonIconChanger@_UI@@UAEPAXI@Z
@@ -449,42 +449,42 @@ template void ClearAndDelete<TArray<_UI::TTipIcon*> >(TArray<_UI::TTipIcon*>&);
 // FUNCTION: SHH 0x10d6eea0 ?SetAllocLength@?$TArray@PAUTTipIcon@_UI@@@@QAEXH@Z
 // FUNCTION: SHH 0x10d6f050 ?Allocate@?$TArray@PAUTTipIcon@_UI@@@@CAPAPAUTTipIcon@_UI@@H@Z
 // FUNCTION: SHH 0x10d6f0a0 ?Erase@?$TArray@PAUTTipIcon@_UI@@@@QAEXPAPAUTTipIcon@_UI@@0@Z
-template TArray<_UI::TTipIcon*>::TArray();
-template TArray<_UI::TTipIcon*>::~TArray();
-template void TArray<_UI::TTipIcon*>::OnHeapSwitch();
-template void TArray<_UI::TTipIcon*>::OnHeapReset();
-template TArray<_UI::TImbeddedTipIcon*>::TArray();
-template TArray<_UI::TImbeddedTipIcon*>::~TArray();
-template void TArray<_UI::TImbeddedTipIcon*>::OnHeapSwitch();
-template void TArray<_UI::TImbeddedTipIcon*>::OnHeapReset();
-template int TArray<_UI::TImbeddedTipIcon*>::Add(_UI::TImbeddedTipIcon* const&);
-template bool TArray<_UI::TImbeddedTipIcon*>::Remove(int);
-template void TArray<_UI::TTipIcon*>::Clear();
-template _UI::TTipIcon*& TArray<_UI::TTipIcon*>::At(int);
-template _UI::TTipIcon* const& TArray<_UI::TTipIcon*>::At(int)const ;
-template void TArray<_UI::TImbeddedTipIcon*>::Clear();
-template _UI::TImbeddedTipIcon*& TArray<_UI::TImbeddedTipIcon*>::At(int);
-template void TArray<_UI::TImbeddedTipIcon*>::Erase(_UI::TImbeddedTipIcon**, _UI::TImbeddedTipIcon**);
-template void TArray<_UI::TImbeddedTipIcon*>::Expand(int);
-template void TArray<_UI::TImbeddedTipIcon*>::MoveToNewBuffer();
-template int TArray<_UI::TTipIcon*>::Add(_UI::TTipIcon* const&);
-template void TArray<_UI::TImbeddedTipIcon*>::SetAllocLength(int);
-template _UI::TImbeddedTipIcon** TArray<_UI::TImbeddedTipIcon*>::Allocate(int);
-template void TArray<_UI::TTipIcon*>::Expand(int);
-template void TArray<_UI::TTipIcon*>::MoveToNewBuffer();
-template void TArray<_UI::TTipIcon*>::SetAllocLength(int);
-template _UI::TTipIcon** TArray<_UI::TTipIcon*>::Allocate(int);
-template void TArray<_UI::TTipIcon*>::Erase(_UI::TTipIcon**, _UI::TTipIcon**);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // FUNCTION: SHH 0x10d6de50 ??_G?$TArray@PAUTTipIcon@_UI@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10d6de90 ??_E?$TArray@PAUTImbeddedTipIcon@_UI@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10d6dcf0 ??$XML_ElementInstanceList@UTTipIcon@_UI@@UTTipIconSerializer@2@@TXMLPropertyFormatter@@QAEXABUTTipIconSerializer@_UI@@AAU?$TArray@PAUTTipIcon@_UI@@@@H@Z
 #include "XMLDataLoader.hpp"
-template void TXMLPropertyFormatter::XML_ElementInstanceList<_UI::TTipIcon, _UI::TTipIconSerializer>(_UI::TTipIconSerializer const&, TArray<_UI::TTipIcon*>&, int);
+
 // FUNCTION: SHH 0x10d6e4d0 ??$XML_ElementInstanceList@UTTipIcon@_UI@@UTTipIconSerializer@2@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTTipIconSerializer@_UI@@AAU?$TArray@PAUTTipIcon@_UI@@@@H@Z
-template void TXMLPropertyTextStreamReader::XML_ElementInstanceList<_UI::TTipIcon, _UI::TTipIconSerializer>(TXMLPropertyFormatter&, _UI::TTipIconSerializer const&, TArray<_UI::TTipIcon*>&, int);
+
 // FUNCTION: SHH 0x10d6e5c0 ??$XML_ElementInstanceList@UTTipIcon@_UI@@UTTipIconSerializer@2@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTTipIconSerializer@_UI@@AAU?$TArray@PAUTTipIcon@_UI@@@@H@Z
-template void TXMLPropertyBinaryStreamReader::XML_ElementInstanceList<_UI::TTipIcon, _UI::TTipIconSerializer>(TXMLPropertyFormatter&, _UI::TTipIconSerializer const&, TArray<_UI::TTipIcon*>&, int);
+
 // FUNCTION: SHH 0x10d6e6e0 ??$XML_ElementInstanceList@UTTipIcon@_UI@@UTTipIconSerializer@2@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTTipIconSerializer@_UI@@AAU?$TArray@PAUTTipIcon@_UI@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementInstanceList<_UI::TTipIcon, _UI::TTipIconSerializer>(TXMLPropertyFormatter&, _UI::TTipIconSerializer const&, TArray<_UI::TTipIcon*>&, int);
+
 // FUNCTION: SHH 0x10d6e8d0 ??$XML_ElementInstanceList@UTTipIcon@_UI@@UTTipIconSerializer@2@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTTipIconSerializer@_UI@@AAU?$TArray@PAUTTipIcon@_UI@@@@H@Z
-template void TXMLPropertyBinaryStreamWriter::XML_ElementInstanceList<_UI::TTipIcon, _UI::TTipIconSerializer>(TXMLPropertyFormatter&, _UI::TTipIconSerializer const&, TArray<_UI::TTipIcon*>&, int);
+

@@ -12,25 +12,25 @@
 #include "SHV_LurkerState_Nav.h"
 #include "AutoGenCharSeq.h"
 // FUNCTION: SHH 0x109b0560 ?Init@?$TScriptState_nightmare_death@Uchar_script_Lurker@@@@UAEXXZ
-template void TScriptState_nightmare_death<char_script_Lurker>::Init();
+
 // FUNCTION: SHH 0x109b0580 ?Enter@?$TScriptState_nightmare_death@Uchar_script_Lurker@@@@UAEXXZ
-template void TScriptState_nightmare_death<char_script_Lurker>::Enter();
+
 // FUNCTION: SHH 0x109b05b0 ?Exit@?$TScriptState_nightmare_death@Uchar_script_Lurker@@@@UAEXXZ
-template void TScriptState_nightmare_death<char_script_Lurker>::Exit();
+
 // FUNCTION: SHH 0x109b05e0 ?SetAnim@?$TScriptState_nightmare_death@Uchar_script_Lurker@@@@UAEXXZ
-template void TScriptState_nightmare_death<char_script_Lurker>::SetAnim();
+
 // FUNCTION: SHH 0x109b0610 ?ScoreControl@?$TScriptState_nightmare_death@Uchar_script_Lurker@@@@UAE_NXZ
-template bool TScriptState_nightmare_death<char_script_Lurker>::ScoreControl();
+
 // FUNCTION: SHH 0x109b0690 ?ExecuteNavigation@?$TScriptState_nightmare_death@Uchar_script_Lurker@@@@UAEXM@Z
-template void TScriptState_nightmare_death<char_script_Lurker>::ExecuteNavigation(float);
+
 // FUNCTION: SHH 0x109b06b0 ?ExecuteMoves@?$TScriptState_nightmare_death@Uchar_script_Lurker@@@@UAEXM@Z
-template void TScriptState_nightmare_death<char_script_Lurker>::ExecuteMoves(float);
+
 // FUNCTION: SHH 0x109b06e0 ?DuringCommitted@?$TScriptState_nightmare_death@Uchar_script_Lurker@@@@UAEXM@Z
-template void TScriptState_nightmare_death<char_script_Lurker>::DuringCommitted(float);
+
 #include "../../Slayer/Standard/StdDynArray.hpp"
 
 // FUNCTION: SHH 0x109b0810 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_Lurker@@@scripting@@UAEPAUTScriptCharacter@2@XZ
-template scripting::TScriptCharacter* scripting::TScriptCharacterDefImpl<char_script_Lurker>::Construct();
+
 static scripting::TScriptCharacterDefImpl<char_script_Lurker> tmp_cs_Lurker_("Lurker");
 bool char_script_Lurker::m_unDeadStripped;
 
@@ -606,48 +606,48 @@ void char_script_Lurker::LurkerTauntAttempt() // FUNCTION: SHH 0x109ae6f0
 
 
 // FUNCTION: SHH 0x109afb20 ?GetTypeInfo@?$TScriptStateImpl@Uchar_script_Lurker@@@scripting@@UBE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim scripting::TScriptStateImpl<char_script_Lurker>::GetTypeInfo() const;
+
 // FUNCTION: SHH 0x109afb50 ?IsTypeOf@?$TScriptStateImpl@Uchar_script_Lurker@@@scripting@@UBE_NUTTypeInfoPrim@@@Z
-template bool scripting::TScriptStateImpl<char_script_Lurker>::IsTypeOf(TTypeInfoPrim) const;
+
 // FUNCTION: SHH 0x109afbd0 ?GetParentTypeInfo@?$TScriptStateImpl@Uchar_script_Lurker@@@scripting@@UBE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim scripting::TScriptStateImpl<char_script_Lurker>::GetParentTypeInfo() const;
+
 // FUNCTION: SHH 0x109afc00 ?GetTypeName@?$TScriptStateImpl@Uchar_script_Lurker@@@scripting@@UAEPBDXZ
-template const char* scripting::TScriptStateImpl<char_script_Lurker>::GetTypeName();
+
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x109af6c0 ?Init@?$TScriptState_lurker_idle@Uchar_script_Lurker@@@@UAEXXZ
-template void TScriptState_lurker_idle<char_script_Lurker>::Init();
+
 // FUNCTION: SHH 0x109af6e0 ?Enter@?$TScriptState_lurker_idle@Uchar_script_Lurker@@@@UAEXXZ
-template void TScriptState_lurker_idle<char_script_Lurker>::Enter();
+
 // FUNCTION: SHH 0x109af720 ?Exit@?$TScriptState_lurker_idle@Uchar_script_Lurker@@@@UAEXXZ
-template void TScriptState_lurker_idle<char_script_Lurker>::Exit();
+
 // FUNCTION: SHH 0x109af750 ?SetAnim@?$TScriptState_lurker_idle@Uchar_script_Lurker@@@@UAEXXZ
-template void TScriptState_lurker_idle<char_script_Lurker>::SetAnim();
+
 // FUNCTION: SHH 0x109af810 ?ScoreControl@?$TScriptState_lurker_idle@Uchar_script_Lurker@@@@UAE_NXZ
-template bool TScriptState_lurker_idle<char_script_Lurker>::ScoreControl();
+
 // FUNCTION: SHH 0x109afae0 ?ExecuteMoves@?$TScriptState_lurker_idle@Uchar_script_Lurker@@@@UAEXM@Z
-template void TScriptState_lurker_idle<char_script_Lurker>::ExecuteMoves(float);
+
 // FUNCTION: SHH 0x109afb00 ?DuringCommitted@?$TScriptState_lurker_idle@Uchar_script_Lurker@@@@UAEXM@Z
-template void TScriptState_lurker_idle<char_script_Lurker>::DuringCommitted(float);
+
 // FUNCTION: SHH 0x109b0710 ??_G?$TScriptState_lurker_idle@Uchar_script_Lurker@@@@UAEPAXI@Z
-template TScriptState_lurker_idle<char_script_Lurker>::TScriptState_lurker_idle(char_script_Lurker*);
+
 // FUNCTION: SHH 0x109afc20 ?Init@?$TScriptState_lurker_navigation@Uchar_script_Lurker@@@@UAEXXZ
-template void TScriptState_lurker_navigation<char_script_Lurker>::Init();
+
 // FUNCTION: SHH 0x109afc40 ?Enter@?$TScriptState_lurker_navigation@Uchar_script_Lurker@@@@UAEXXZ
-template void TScriptState_lurker_navigation<char_script_Lurker>::Enter();
+
 // FUNCTION: SHH 0x109afc70 ?Exit@?$TScriptState_lurker_navigation@Uchar_script_Lurker@@@@UAEXXZ
-template void TScriptState_lurker_navigation<char_script_Lurker>::Exit();
+
 // FUNCTION: SHH 0x109afcb0 ?SetAnim@?$TScriptState_lurker_navigation@Uchar_script_Lurker@@@@UAEXXZ
-template void TScriptState_lurker_navigation<char_script_Lurker>::SetAnim();
+
 // FUNCTION: SHH 0x109b0520 ?ExecuteMoves@?$TScriptState_lurker_navigation@Uchar_script_Lurker@@@@UAEXM@Z
-template void TScriptState_lurker_navigation<char_script_Lurker>::ExecuteMoves(float);
+
 // FUNCTION: SHH 0x109b0540 ?DuringCommitted@?$TScriptState_lurker_navigation@Uchar_script_Lurker@@@@UAEXM@Z
-template void TScriptState_lurker_navigation<char_script_Lurker>::DuringCommitted(float);
+
 // FUNCTION: SHH 0x109b0750 ??_G?$TScriptState_lurker_navigation@Uchar_script_Lurker@@@@UAEPAXI@Z
-template TScriptState_lurker_navigation<char_script_Lurker>::TScriptState_lurker_navigation(char_script_Lurker*);
+
 // FUNCTION: SHH 0x109b0790 ??_E?$TScriptState_nightmare_death@Uchar_script_Lurker@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x109b07d0 ??_E?$TScriptStateImpl@Uchar_script_Lurker@@@scripting@@UAEPAXI@Z
-template scripting::TScriptStateImpl<char_script_Lurker>::TScriptStateImpl(char_script_Lurker*, const char*, unsigned int, int);
+
 inline void char_script_Lurker::InitLocals() // FUNCTION: SHH 0x109b0b40
 {
 	parent::InitLocals();
@@ -700,10 +700,10 @@ inline void char_script_Lurker::InitLocals() // FUNCTION: SHH 0x109b0b40
 	iTicksSinceLastHealthDrop = -1;
 }
 // FUNCTION: SHH 0x109b0eb0 ??_Echar_script_Lurker@@UAEPAXI@Z
-template TScriptState_nightmare_death<char_script_Lurker>::TScriptState_nightmare_death(char_script_Lurker*);
+
 // FUNCTION: SHH 0x109af830 ?ExecuteNavigation@?$TScriptState_lurker_idle@Uchar_script_Lurker@@@@UAEXM@Z
-template void TScriptState_lurker_idle<char_script_Lurker>::ExecuteNavigation(float);
+
 // FUNCTION: SHH 0x109afd40 ?ScoreControl@?$TScriptState_lurker_navigation@Uchar_script_Lurker@@@@UAE_NXZ
-template bool TScriptState_lurker_navigation<char_script_Lurker>::ScoreControl();
+
 // FUNCTION: SHH 0x109b00e0 ?ExecuteNavigation@?$TScriptState_lurker_navigation@Uchar_script_Lurker@@@@UAEXM@Z
-template void TScriptState_lurker_navigation<char_script_Lurker>::ExecuteNavigation(float);
+

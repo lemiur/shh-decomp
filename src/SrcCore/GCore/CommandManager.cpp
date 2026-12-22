@@ -3557,90 +3557,90 @@ struct TInputDevice;
 // FUNCTION: SHH 0x10117600 ?Erase@?$TArray@UTTypeInfoPrim@@@@QAEXPAUTTypeInfoPrim@@0@Z
 // FUNCTION: SHH 0x101177d0 ?Erase@?$TArray@PAUTInstRenderData@@@@QAEXPAPAUTInstRenderData@@0@Z
 
-template int TArray<TInstRenderData*>::Add(TInstRenderData* const&);
-template IInstancePtr<IInstance>::~IInstancePtr();
-template void ClearAndDelete<TArray<TRumble*> >(TArray<TRumble*>&);
-template TArray<TRumble*>::TArray();
-template TArray<TRumble*>::~TArray();
-template void TArray<TRumble*>::OnHeapSwitch();
-template void TArray<TRumble*>::OnHeapReset();
-template int TArray<TRumble*>::Add(TRumble* const&);
-template bool TArray<TRumble*>::Remove(int);
-template void TArray<TRumble*>::Sort(int (__cdecl*)(TRumble* const*, TRumble* const*));
-template ICharacter* rtti_cast<ICharacter>(TRTTI*);
-template TArray<TTypeInfoPrim>::~TArray();
-template void TArray<TTypeInfoPrim>::OnHeapSwitch();
-template void TArray<TTypeInfoPrim>::OnHeapReset();
-template int TArray<TTypeInfoPrim>::Add(TTypeInfoPrim const&);
-template TArray<TTypeInfoPrim>::TArray();
-template void TArray<TTypeInfoPrim>::Expand(int);
-template void TArray<TTypeInfoPrim>::MoveToNewBuffer();
-template void TArray<TInstRenderData*>::Expand(int);
-template void TArray<TInstRenderData*>::MoveToNewBuffer();
-template TInputDevice*& TArray<TInputDevice*>::At(int);
-template void TArray<TRumble*>::Clear();
-template TRumble*& TArray<TRumble*>::At(int);
-template void TArray<TRumble*>::Erase(TRumble**, TRumble**);
-template void TArray<TRumble*>::Sort(int, int, int (__cdecl*)(TRumble* const*, TRumble* const*));
-template void TArray<TRumble*>::Expand(int);
-template void TArray<TRumble*>::MoveToNewBuffer();
-template void TArray<TTypeInfoPrim>::SetAllocLength(int);
-template TTypeInfoPrim* TArray<TTypeInfoPrim>::Allocate(int);
-template void TArray<TInstRenderData*>::SetAllocLength(int);
-template TInstRenderData** TArray<TInstRenderData*>::Allocate(int);
-template void TArray<TRumble*>::SetAllocLength(int);
-template TRumble** TArray<TRumble*>::Allocate(int);
-template void TArray<TTypeInfoPrim>::Erase(TTypeInfoPrim*, TTypeInfoPrim*);
-template void TArray<TInstRenderData*>::Erase(TInstRenderData**, TInstRenderData**);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x10114870 ??0?$TArray@UTCommandBinding@@@@QAE@XZ
-template TArray<TCommandBinding>::TArray();
+
 // FUNCTION: SHH 0x101148f0 ??1?$TArray@UTCommandBinding@@@@UAE@XZ
-template TArray<TCommandBinding>::~TArray();
+
 // FUNCTION: SHH 0x10114a00 ?OnHeapSwitch@?$TArray@UTCommandBinding@@@@UAEXXZ
-template void TArray<TCommandBinding>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10114a40 ?OnHeapReset@?$TArray@UTCommandBinding@@@@UAEXXZ
-template void TArray<TCommandBinding>::OnHeapReset();
+
 // FUNCTION: SHH 0x10114b20 ?Add@?$TArray@UTCommandBinding@@@@QAEHABUTCommandBinding@@@Z
-template int TArray<TCommandBinding>::Add(TCommandBinding const&);
+
 // FUNCTION: SHH 0x101150e0 ??0?$TArray@UTCommandConfigRecord@@@@QAE@XZ
-template TArray<TCommandConfigRecord>::TArray();
+
 // FUNCTION: SHH 0x10115160 ??1?$TArray@UTCommandConfigRecord@@@@UAE@XZ
-template TArray<TCommandConfigRecord>::~TArray();
+
 // FUNCTION: SHH 0x10115270 ?OnHeapSwitch@?$TArray@UTCommandConfigRecord@@@@UAEXXZ
-template void TArray<TCommandConfigRecord>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x101152b0 ?OnHeapReset@?$TArray@UTCommandConfigRecord@@@@UAEXXZ
-template void TArray<TCommandConfigRecord>::OnHeapReset();
+
 // FUNCTION: SHH 0x10115390 ?Add@?$TArray@UTCommandConfigRecord@@@@QAEHABUTCommandConfigRecord@@@Z
-template int TArray<TCommandConfigRecord>::Add(TCommandConfigRecord const&);
+
 // FUNCTION: SHH 0x10115b40 ??_G?$TArray@UTCommandBinding@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10115bc0 ??_G?$TArray@UTCommandConfigRecord@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10115ef0 ?At@?$TArray@UTInputData@@@@QAEAAUTInputData@@H@Z // Verify the PC input-record stride and assertion.
-template TInputData& TArray<TInputData>::At(int);
+
 // FUNCTION: SHH 0x101160d0 ?At@?$TArray@UTCommandBinding@@@@QAEAAUTCommandBinding@@H@Z
-template TCommandBinding& TArray<TCommandBinding>::At(int);
+
 // FUNCTION: SHH 0x101161c0 ?Expand@?$TArray@UTCommandBinding@@@@AAEXH@Z
-template void TArray<TCommandBinding>::Expand(int);
+
 // FUNCTION: SHH 0x10116260 ?MoveToNewBuffer@?$TArray@UTCommandBinding@@@@AAEXXZ
-template void TArray<TCommandBinding>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x101167f0 ?At@?$TArray@UTCommandConfigRecord@@@@QBEABUTCommandConfigRecord@@H@Z
-template TCommandConfigRecord const& TArray<TCommandConfigRecord>::At(int)const ;
+
 // FUNCTION: SHH 0x101168e0 ?Expand@?$TArray@UTCommandConfigRecord@@@@AAEXH@Z
-template void TArray<TCommandConfigRecord>::Expand(int);
+
 // FUNCTION: SHH 0x10116980 ?MoveToNewBuffer@?$TArray@UTCommandConfigRecord@@@@AAEXXZ
-template void TArray<TCommandConfigRecord>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10116ee0 ?SetAllocLength@?$TArray@UTCommandBinding@@@@QAEXH@Z
-template void TArray<TCommandBinding>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10117110 ?Allocate@?$TArray@UTCommandBinding@@@@CAPAUTCommandBinding@@H@Z
-template TCommandBinding* TArray<TCommandBinding>::Allocate(int);
+
 // FUNCTION: SHH 0x10117360 ?SetAllocLength@?$TArray@UTCommandConfigRecord@@@@QAEXH@Z
-template void TArray<TCommandConfigRecord>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x101175b0 ?Allocate@?$TArray@UTCommandConfigRecord@@@@CAPAUTCommandConfigRecord@@H@Z
-template TCommandConfigRecord* TArray<TCommandConfigRecord>::Allocate(int);
+
 // FUNCTION: SHH 0x101178b0 ?Erase@?$TArray@UTCommandBinding@@@@QAEXPAUTCommandBinding@@0@Z
-template void TArray<TCommandBinding>::Erase(TCommandBinding*, TCommandBinding*);
+
 // FUNCTION: SHH 0x101179c0 ?Erase@?$TArray@UTCommandConfigRecord@@@@QAEXPAUTCommandConfigRecord@@0@Z
-template void TArray<TCommandConfigRecord>::Erase(TCommandConfigRecord*, TCommandConfigRecord*);
+
 
 
 // FUNCTION: SHH 0x10114130 ??1TRumble@@QAE@XZ // Verify the implicit rumble destructor emitted by the derived effects.

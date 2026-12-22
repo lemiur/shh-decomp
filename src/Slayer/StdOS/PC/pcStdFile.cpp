@@ -303,4 +303,4 @@ bool Dir_GetCurrent(TString& dir) // FUNCTION: SHH 0x10c15fc0
 // FUNCTION: SHH 0x10c165a0 ?Allocate@?$TArray@PAUTRefFile@@@@CAPAPAUTRefFile@@H@Z
 // FUNCTION: SHH 0x10c165f0 ?Erase@?$TArray@PAUTRefFile@@@@QAEXPAPAUTRefFile@@0@Z
 
-template void TArray<TRefFile*>::Erase(TRefFile** first, TRefFile** last);
+

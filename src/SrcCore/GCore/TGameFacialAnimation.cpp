@@ -1552,143 +1552,143 @@ void TGameFacialAnimation::HeadTrackingTempDisable(float seconds) // FUNCTION: S
 // FUNCTION: SHH 0x108827b0 ??_G?$TArray@UTEmotionSystem_FacialMood@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x108827f0 ??1?$TArray@UTEmotionSystem_FacialMood@@@@UAE@XZ
 
-template TArray<TEmotionSystem_Expression>::TArray();
-template void TArray<TEmotionSystem_Expression>::OnHeapSwitch();
-template TEmotionSystem_FacialMood& TArray<TEmotionSystem_FacialMood>::At(int);
-template void TArray<TEmotionSystem_Expression>::Expand(int);
-template void TArray<TEmotionSystem_Expression>::MoveToNewBuffer();
-template void TArray<TEmotionSystem_Expression>::Add<TEmotionSystem_Expression const*>(TEmotionSystem_Expression const*, TEmotionSystem_Expression const*);
-template TEmotionSystem_Expression* TArray<TEmotionSystem_Expression>::Allocate(int);
-template void TArray<TEmotionSystem_FacialSequence>::Reset();
-template void opt::Destroy<TEmotionSystem_FacialSequence*>(TEmotionSystem_FacialSequence*, TEmotionSystem_FacialSequence*);
-template TArray<TEmotionSystem_Pose>::~TArray();
-template void TArray<TEmotionSystem_Pose>::OnHeapSwitch();
-template void TArray<TEmotionSystem_Pose>::OnHeapReset();
-template int TArray<TEmotionSystem_FacialSequence>::Add(TEmotionSystem_FacialSequence const&);
-template TArray<TEmotionSystem_Pose>::TArray(TArray<TEmotionSystem_Pose> const&);
-template void TArray<TEmotionSystem_FacialSequence>::Erase(TEmotionSystem_FacialSequence*, TEmotionSystem_FacialSequence*);
-template void TArray<TEmotionSystem_FacialSequence>::SetAllocLength(int);
-template void TArray<TEmotionSystem_FacialSequence>::Expand(int);
-template int TArray<TEmotionSystem_FacialMood>::Add(TEmotionSystem_FacialMood const&);
-template TArray<TEmotionSystem_Expression>::TArray(TArray<TEmotionSystem_Expression> const&);
-template void TArray<TEmotionSystem_FacialMood>::SetAllocLength(int);
-template void TArray<TEmotionSystem_FacialMood>::Expand(int);
-template TArray<TEmotionSystem_Pose>::TArray();
-template TEmotionSystem_FacialSequence& TArray<TEmotionSystem_FacialSequence>::At(int);
-template void TArray<TEmotionSystem_Expression>::SetLength(int, TEmotionSystem_Expression const&);
-template void TArray<TEmotionSystem_Pose>::SetLength(int, TEmotionSystem_Pose const&);
-template void TArray<TEmotionSystem_FacialSequence>::SetLength(int, TEmotionSystem_FacialSequence const&);
-template void TArray<TEmotionSystem_FacialMood>::SetLength(int, TEmotionSystem_FacialMood const&);
-template TEmotionSystem_Expression& TArray<TEmotionSystem_Expression>::At(int);
-template TEmotionSystem_Pose& TArray<TEmotionSystem_Pose>::At(int);
-template int TArray<TEmotionSystem_Pose>::Add(TEmotionSystem_Pose const&);
-template void TArray<TEmotionSystem_Pose>::Erase(TEmotionSystem_Pose*, TEmotionSystem_Pose*);
-template void TArray<TEmotionSystem_Pose>::SetAllocLength(int);
-template void TArray<TEmotionSystem_Pose>::Expand(int);
-template TEmotionSystem_Pose* TArray<TEmotionSystem_Pose>::Allocate(int);
-template void TArray<TEmotionSystem_Pose>::MoveToNewBuffer();
-template void TArray<unsigned short>::Add<unsigned short const*>(unsigned short const*, unsigned short const*);
-template TEmotionSystem_FacialSequence* TArray<TEmotionSystem_FacialSequence>::Allocate(int);
-template void TArray<TEmotionSystem_FacialSequence>::MoveToNewBuffer();
-template void TArray<TEmotionSystem_FacialSequence>::Add<TEmotionSystem_FacialSequence const*>(TEmotionSystem_FacialSequence const*, TEmotionSystem_FacialSequence const*);
-template TEmotionSystem_FacialMood* TArray<TEmotionSystem_FacialMood>::Allocate(int);
-template void TArray<TEmotionSystem_FacialMood>::MoveToNewBuffer();
-template void TArray<TEmotionSystem_FacialMood>::Add<TEmotionSystem_FacialMood const*>(TEmotionSystem_FacialMood const*, TEmotionSystem_FacialMood const*);
-template void TArray<TEmotionSystem_Pose>::Reset();
-template void TArray<TEmotionSystem_Pose>::Add<TEmotionSystem_Pose const*>(TEmotionSystem_Pose const*, TEmotionSystem_Pose const*);
-template int TArray<unsigned short>::Add(unsigned short const&);
-template void TArray<unsigned short>::Expand(int);
-template unsigned short* TArray<unsigned short>::Allocate(int);
-template TArray<TEmotionSystem_FacialSequence>::TArray();
-template TArray<TEmotionSystem_FacialSequence>::~TArray();
-template void TArray<TEmotionSystem_FacialSequence>::OnHeapSwitch();
-template void TArray<TEmotionSystem_FacialSequence>::OnHeapReset();
-template TArray<TEmotionSystem_FacialMood>::TArray();
-template void TArray<TEmotionSystem_FacialMood>::OnHeapSwitch();
-template TArray<TEmotionSystem_FacialMood>::~TArray();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // FUNCTION: SHH 0x1087b0a0 ?Add@?$TArray@UTEmotionSystem_Expression@@@@QAEXABU1@@Z
-template void TArray<TEmotionSystem_Expression>::Add(TArray<TEmotionSystem_Expression> const&);
+
 // FUNCTION: SHH 0x1087ca40 ?Add@?$TArray@G@@QAEXABU1@@Z
-template void TArray<unsigned short>::Add(TArray<unsigned short> const&);
+
 // FUNCTION: SHH 0x1087ceb0 ?Add@?$TArray@UTEmotionSystem_FacialSequence@@@@QAEXABU1@@Z
-template void TArray<TEmotionSystem_FacialSequence>::Add(TArray<TEmotionSystem_FacialSequence> const&);
+
 // FUNCTION: SHH 0x1087d720 ?Add@?$TArray@UTEmotionSystem_FacialMood@@@@QAEXABU1@@Z
-template void TArray<TEmotionSystem_FacialMood>::Add(TArray<TEmotionSystem_FacialMood> const&);
+
 // FUNCTION: SHH 0x10880fa0 ?Add@?$TArray@UTEmotionSystem_Pose@@@@QAEXABU1@@Z
-template void TArray<TEmotionSystem_Pose>::Add(TArray<TEmotionSystem_Pose> const&);
+
 // FUNCTION: SHH 0x1087c180 ??4?$TArray@UTEmotionSystem_FacialSequence@@@@QAEAAU0@ABU0@@Z
-template TArray<TEmotionSystem_FacialSequence>& TArray<TEmotionSystem_FacialSequence>::operator=(TArray<TEmotionSystem_FacialSequence> const&);
+
 // FUNCTION: SHH 0x10880ec0 ??4?$TArray@UTEmotionSystem_Pose@@@@QAEAAU0@ABU0@@Z
-template TArray<TEmotionSystem_Pose>& TArray<TEmotionSystem_Pose>::operator=(TArray<TEmotionSystem_Pose> const&);
+
 
 // FUNCTION: SHH 0x10879b60 ??1?$TArray@UTRotTransStore@TFacialAnimationGroup@@@@UAE@XZ
-template TArray<TFacialAnimationGroup::TRotTransStore>::~TArray();
+
 // FUNCTION: SHH 0x10879c70 ?OnHeapSwitch@?$TArray@UTRotTransStore@TFacialAnimationGroup@@@@UAEXXZ
-template void TArray<TFacialAnimationGroup::TRotTransStore>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10879cb0 ?OnHeapReset@?$TArray@UTRotTransStore@TFacialAnimationGroup@@@@UAEXXZ
-template void TArray<TFacialAnimationGroup::TRotTransStore>::OnHeapReset();
+
 // FUNCTION: SHH 0x10879e10 ??1?$TArray@UTEmotionSystem_Expression@@@@UAE@XZ
-template TArray<TEmotionSystem_Expression>::~TArray();
+
 // FUNCTION: SHH 0x10879f10 ??4?$TArray@UTEmotionSystem_Expression@@@@QAEAAU0@ABU0@@Z
-template TArray<TEmotionSystem_Expression>& TArray<TEmotionSystem_Expression>::operator=(TArray<TEmotionSystem_Expression> const&);
+
 // FUNCTION: SHH 0x1087a030 ?OnHeapReset@?$TArray@UTEmotionSystem_Expression@@@@UAEXXZ
-template void TArray<TEmotionSystem_Expression>::OnHeapReset();
+
 // FUNCTION: SHH 0x1087af60 ??_G?$TArray@UTRotTransStore@TFacialAnimationGroup@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1087afa0 ??_G?$TArray@UTEmotionSystem_Expression@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1087afe0 ?Reset@?$TArray@UTEmotionSystem_Expression@@@@QAEXXZ
-template void TArray<TEmotionSystem_Expression>::Reset();
+
 // FUNCTION: SHH 0x1087b130 ?Add@?$TArray@UTEmotionSystem_Expression@@@@QAEHABUTEmotionSystem_Expression@@@Z
-template int TArray<TEmotionSystem_Expression>::Add(TEmotionSystem_Expression const&);
+
 // FUNCTION: SHH 0x1087b2c0 ?Erase@?$TArray@UTEmotionSystem_Expression@@@@QAEXPAUTEmotionSystem_Expression@@0@Z
-template void TArray<TEmotionSystem_Expression>::Erase(TEmotionSystem_Expression*, TEmotionSystem_Expression*);
+
 // FUNCTION: SHH 0x1087b3a0 ??$Destroy@PAUTEmotionSystem_Expression@@@opt@@YAXPAUTEmotionSystem_Expression@@0@Z
-template void opt::Destroy<TEmotionSystem_Expression*>(TEmotionSystem_Expression*, TEmotionSystem_Expression*);
+
 // FUNCTION: SHH 0x1087c260 ??4?$TArray@UTEmotionSystem_FacialMood@@@@QAEAAU0@ABU0@@Z
-template TArray<TEmotionSystem_FacialMood>& TArray<TEmotionSystem_FacialMood>::operator=(TArray<TEmotionSystem_FacialMood> const&);
+
 // FUNCTION: SHH 0x1087c820 ?SetAllocLength@?$TArray@UTEmotionSystem_Expression@@@@QAEXH@Z
-template void TArray<TEmotionSystem_Expression>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x1087d600 ?Reset@?$TArray@UTEmotionSystem_FacialMood@@@@QAEXXZ
-template void TArray<TEmotionSystem_FacialMood>::Reset();
+
 // FUNCTION: SHH 0x1087d6c0 ??$Destroy@PAUTEmotionSystem_FacialMood@@@opt@@YAXPAUTEmotionSystem_FacialMood@@0@Z
-template void opt::Destroy<TEmotionSystem_FacialMood*>(TEmotionSystem_FacialMood*, TEmotionSystem_FacialMood*);
+
 // FUNCTION: SHH 0x1087dbf0 ?Erase@?$TArray@UTEmotionSystem_FacialMood@@@@QAEXPAUTEmotionSystem_FacialMood@@0@Z
-template void TArray<TEmotionSystem_FacialMood>::Erase(TEmotionSystem_FacialMood*, TEmotionSystem_FacialMood*);
+
 // FUNCTION: SHH 0x1087e3b0 ??$XML_ElementList@UTEmotionSystem_FacialSequence@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_FacialSequence@@@@H@Z
-template void TXMLPropertyTextStreamReader::XML_ElementList<TEmotionSystem_FacialSequence>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_FacialSequence>&, int);
+
 // FUNCTION: SHH 0x1087e980 ??$XML_ElementList@UTEmotionSystem_Pose@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_Pose@@@@H@Z // Open. The pose text reader still differs around the temporary pose and loop setup.
-template void TXMLPropertyTextStreamReader::XML_ElementList<TEmotionSystem_Pose>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_Pose>&, int);
+
 // FUNCTION: SHH 0x1087eae0 ??$XML_ElementList@UTEmotionSystem_Pose@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_Pose@@@@H@Z // Open. The binary pose reader still differs around the temporary pose and length handling.
-template void TXMLPropertyBinaryStreamReader::XML_ElementList<TEmotionSystem_Pose>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_Pose>&, int);
+
 // FUNCTION: SHH 0x1087ebd0 ??$XML_ElementList@UTEmotionSystem_Pose@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_Pose@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementList<TEmotionSystem_Pose>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_Pose>&, int);
+
 // FUNCTION: SHH 0x1087ee90 ??$XML_ElementList@UTEmotionSystem_FacialSequence@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_FacialSequence@@@@H@Z
-template void TXMLPropertyBinaryStreamReader::XML_ElementList<TEmotionSystem_FacialSequence>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_FacialSequence>&, int);
+
 // FUNCTION: SHH 0x1087f010 ??$XML_ElementList@UTEmotionSystem_FacialSequence@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_FacialSequence@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementList<TEmotionSystem_FacialSequence>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_FacialSequence>&, int);
+
 // FUNCTION: SHH 0x1087f230 ??$XML_ElementList@UTEmotionSystem_FacialSequence@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_FacialSequence@@@@H@Z
-template void TXMLPropertyBinaryStreamWriter::XML_ElementList<TEmotionSystem_FacialSequence>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_FacialSequence>&, int);
+
 // FUNCTION: SHH 0x1087f300 ??$XML_ElementList@UTEmotionSystem_FacialMood@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_FacialMood@@@@H@Z
-template void TXMLPropertyTextStreamReader::XML_ElementList<TEmotionSystem_FacialMood>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_FacialMood>&, int);
+
 // FUNCTION: SHH 0x1087f7a0 ??$XML_ElementList@UTEmotionSystem_Expression@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_Expression@@@@H@Z // Open. The expression text reader has the retail call set. The traversal still uses different temporary slots.
-template void TXMLPropertyTextStreamReader::XML_ElementList<TEmotionSystem_Expression>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_Expression>&, int);
+
 // FUNCTION: SHH 0x1087f960 ??$XML_ElementList@UTEmotionSystem_Expression@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_Expression@@@@H@Z // Open. The binary expression reader still differs in loop setup and inline lifetime handling.
-template void TXMLPropertyBinaryStreamReader::XML_ElementList<TEmotionSystem_Expression>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_Expression>&, int);
+
 // FUNCTION: SHH 0x1087faa0 ??$XML_ElementList@UTEmotionSystem_Expression@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_Expression@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementList<TEmotionSystem_Expression>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_Expression>&, int);
+
 // FUNCTION: SHH 0x1087fc70 ??$XML_ElementList@UTEmotionSystem_FacialMood@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_FacialMood@@@@H@Z
-template void TXMLPropertyBinaryStreamReader::XML_ElementList<TEmotionSystem_FacialMood>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_FacialMood>&, int);
+
 // FUNCTION: SHH 0x1087fdf0 ??$XML_ElementList@UTEmotionSystem_FacialMood@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_FacialMood@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementList<TEmotionSystem_FacialMood>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_FacialMood>&, int);
+
 // FUNCTION: SHH 0x10880010 ??$XML_ElementList@UTEmotionSystem_FacialMood@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTEmotionSystem_FacialMood@@@@H@Z
-template void TXMLPropertyBinaryStreamWriter::XML_ElementList<TEmotionSystem_FacialMood>(TXMLPropertyFormatter&, char const*, TArray<TEmotionSystem_FacialMood>&, int);
+
 // FUNCTION: SHH 0x10881b30 ?SetAllocLength@?$TArray@G@@QAEXH@Z // Open. The unsigned-short array capacity change still expands a trivial element operation differently.
-template void TArray<unsigned short>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10881fa0 ?Erase@?$TArray@G@@QAEXPAG0@Z // Open. The unsigned-short range erase still emits a differing trivial element path.
-template void TArray<unsigned short>::Erase(unsigned short*, unsigned short*);
+
 // FUNCTION: SHH 0x10882170 ?MoveToNewBuffer@?$TArray@G@@AAEXXZ // Open. The unsigned-short buffer move still emits a differing trivial element path.
-template void TArray<unsigned short>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x108826a0 ?OnHeapReset@?$TArray@UTEmotionSystem_FacialMood@@@@UAEXXZ
-template void TArray<TEmotionSystem_FacialMood>::OnHeapReset();
+
 
 // FUNCTION: SHH 0x108797b0 ??1TEmotionSystem_FacialMood@@QAE@XZ
 // FUNCTION: SHH 0x10879840 ??1TFacialAnimationGroup@@QAE@XZ
@@ -1703,12 +1703,12 @@ template void TArray<TEmotionSystem_FacialMood>::OnHeapReset();
 // FUNCTION: SHH 0x10881e00 ??$MoveOpt@PAUTEmotionSystem_FacialMood@@PAU1@@detail@opt@@YAXPAUTEmotionSystem_FacialMood@@00U?$IsPODTag@$0A@@01@@Z
 
 // FUNCTION: SHH 0x108822f0 ??1?$TMap@UTIDString@@G@@QAE@XZ
-template TMap<TIDString, unsigned short>::~TMap();
+
 
 // FUNCTION: SHH 0x1087c7c0 ??4?$TMap@UTIDString@@G@@QAEAAU0@ABU0@@Z
-template TMap<TIDString, unsigned short>& TMap<TIDString, unsigned short>::operator=(TMap<TIDString, unsigned short> const&);
+
 // FUNCTION: SHH 0x10881590 ??$Serialize@UTEmotionSystem@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTEmotionSystem@@AAUTArchive@@@Z
-template void TXMLPropertyTextStreamWriter::Serialize<TEmotionSystem>(TXMLPropertyFormatter&, char const*, TEmotionSystem&, TArchive&);
+
 
 void TGameFacialAnimation::GetExpressionList(TArray<const char*>& names) // FUNCTION: SHH 0x10876340
 {
@@ -1725,23 +1725,23 @@ void TGameFacialAnimation::GetExpressionList(TArray<const char*>& names) // FUNC
 // FUNCTION: SHH 0x108828f0 ??1TEmotionSystem@@QAE@XZ
 // FUNCTION: SHH 0x1087b500 ??$Res_DeserializeBinary@UTEmotionSystem@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
 #include "XMLDataLoader.hpp"
-template void* TXMLDataLoader::Res_DeserializeBinary<TEmotionSystem>(TArchive&, int, TFileName const&, void*);
+
 // FUNCTION: SHH 0x1087ba10 ??$Res_DeserializeText@UTEmotionSystem@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
-template void* TXMLDataLoader::Res_DeserializeText<TEmotionSystem>(TArchive&, int, TFileName const&, void*);
+
 // FUNCTION: SHH 0x1087c340 ??$XML_DeserializeBinary@UTEmotionSystem@@@TXMLPropertyArchiveHandler@@QAE_NAAUTEmotionSystem@@AAUTArchive@@@Z
-template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TEmotionSystem>(TEmotionSystem&, TArchive&);
+
 // FUNCTION: SHH 0x1087c590 ??$XML_DeserializeText@UTEmotionSystem@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTEmotionSystem@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
-template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TEmotionSystem>(char const*, TEmotionSystem&, TArchive&, int, TSaxParserInterface*);
+
 // FUNCTION: SHH 0x1087c6c0 ??$XML_SerializeBinary@UTEmotionSystem@@@TXMLPropertyArchiveHandler@@QAE_NAAUTEmotionSystem@@AAUTArchive@@@Z
-template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TEmotionSystem>(TEmotionSystem&, TArchive&);
+
 // FUNCTION: SHH 0x1087df10 ??$Serialize@UTEmotionSystem@@@TXMLPropertyFormatter@@AAEXPBDAAUTEmotionSystem@@AAUTArchive@@@Z
-template void TXMLPropertyFormatter::Serialize<TEmotionSystem>(char const*, TEmotionSystem&, TArchive&);
+
 // FUNCTION: SHH 0x10880d20 ??$XML_DeserializeText@UTEmotionSystem@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTEmotionSystem@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
-template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TEmotionSystem>(char const*, TEmotionSystem&, TTextReader&, TSaxParserInterface*);
+
 // FUNCTION: SHH 0x10881740 ??$Deserialize@UTEmotionSystem@@@TXMLPropertyFormatter@@AAEXPBDAAUTEmotionSystem@@PBUTXMLPropNodeLink@@@Z
-template void TXMLPropertyFormatter::Deserialize<TEmotionSystem>(char const*, TEmotionSystem&, TXMLPropNodeLink const*);
+
 // FUNCTION: SHH 0x10881ed0 ??$Deserialize@UTEmotionSystem@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTEmotionSystem@@PBUTXMLPropNodeLink@@@Z
-template void TXMLPropertyTextStreamReader::Deserialize<TEmotionSystem>(TXMLPropertyFormatter&, char const*, TEmotionSystem&, TXMLPropNodeLink const*);
+
 // FUNCTION: SHH 0x1087a1a0 ??$XML_Deserialize@UTEmotionSystem@@@TXMLDataLoader@@SA_NPBDAAUTEmotionSystem@@ABUTFileName@@_N@Z
 // FUNCTION: SHH 0x1087b6a0 ??$XML_DeserializeDelegate@UTEmotionSystem@@@TXMLDataLoader@@SA_NPBDAAUTEmotionSystem@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
 // FUNCTION: SHH 0x1087bbd0 ??$XML_SerializeBinaryOnlyIfNeeded@UTEmotionSystem@@@TXMLDataLoader@@SAXAAUTEmotionSystem@@ABUTFileName@@I@Z

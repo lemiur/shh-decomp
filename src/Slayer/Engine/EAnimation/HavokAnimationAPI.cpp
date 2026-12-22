@@ -36,86 +36,86 @@ class hkaAnimationBinding;
 // FUNCTION: SHH 0x10fce9f0 ??_E?$TArray@P6AXABUTMatrix4@@AAUTVector@@@Z@@UAEPAXI@Z
 // FUNCTION: SHH 0x10fcea30 ??1?$TArray@P6AXABUTMatrix4@@AAUTVector@@@Z@@UAE@XZ
 #include "../../StdGlobal/StdGlobalParams.h"
-template TArray<hkaAnimationBinding*>::TArray(); template TArray<hkaAnimationBinding*>::~TArray();
-template void TArray<hkaAnimationBinding*>::Clear();
-template void TArray<hkaAnimationBinding*>::OnHeapSwitch();
-template void TArray<hkaAnimationBinding*>::OnHeapReset();
-template int TArray<hkaAnimationBinding*>::Add(hkaAnimationBinding* const&);
-template TArray<TMatrix4>::TArray();
-template void TArray<TMatrix4>::OnHeapSwitch();
-template hkaAnimationBinding*& TArray<hkaAnimationBinding*>::At(int);
-template void TArray<hkaAnimationBinding*>::Expand(int);
-template void TArray<hkaAnimationBinding*>::MoveToNewBuffer();
-template TMatrix4 const& TArray<TMatrix4>::At(int)const ;
-template void TArray<void (__cdecl*)(TMatrix4 const&, TVector&)>::Expand(int);
-template void TArray<hkaAnimationBinding*>::SetAllocLength(int);
-template hkaAnimationBinding** TArray<hkaAnimationBinding*>::Allocate(int);
-template void TArray<void (__cdecl*)(TMatrix4 const&, TVector&)>::SetAllocLength(int);
-template void TArray<hkaAnimationBinding*>::Erase(hkaAnimationBinding**, hkaAnimationBinding**);
-template TArray<void (__cdecl*)(TMatrix4 const&, TVector&)>::TArray();
-template void TArray<void (__cdecl*)(TMatrix4 const&, TVector&)>::OnHeapSwitch();
-template void TArray<void (__cdecl*)(TMatrix4 const&, TVector&)>::OnHeapReset();
-template TArray<void (__cdecl*)(TMatrix4 const&, TVector&)>::~TArray();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #include "../eGraphics/Geometry/RndModel.h"
 // FUNCTION: SHH 0x10fcb0b0 ??0?$TArray@U?$TResource@$$CBUTHavokSkeletonData@HavokAnimationAPI@@@@@@QAE@XZ
-template TArray<TResource<HavokAnimationAPI::THavokSkeletonData const > >::TArray();
+
 // FUNCTION: SHH 0x10fcb130 ??1?$TArray@U?$TResource@$$CBUTHavokSkeletonData@HavokAnimationAPI@@@@@@UAE@XZ
-template TArray<TResource<HavokAnimationAPI::THavokSkeletonData const > >::~TArray();
+
 // FUNCTION: SHH 0x10fcb240 ?Clear@?$TArray@U?$TResource@$$CBUTHavokSkeletonData@HavokAnimationAPI@@@@@@QAEXXZ
-template void TArray<TResource<HavokAnimationAPI::THavokSkeletonData const > >::Clear();
+
 // FUNCTION: SHH 0x10fcb2e0 ?OnHeapSwitch@?$TArray@U?$TResource@$$CBUTHavokSkeletonData@HavokAnimationAPI@@@@@@UAEXXZ
-template void TArray<TResource<HavokAnimationAPI::THavokSkeletonData const > >::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10fcb320 ?OnHeapReset@?$TArray@U?$TResource@$$CBUTHavokSkeletonData@HavokAnimationAPI@@@@@@UAEXXZ
-template void TArray<TResource<HavokAnimationAPI::THavokSkeletonData const > >::OnHeapReset();
+
 // FUNCTION: SHH 0x10fcb400 ?Add@?$TArray@U?$TResource@$$CBUTHavokSkeletonData@HavokAnimationAPI@@@@@@QAEHABU?$TResource@$$CBUTHavokSkeletonData@HavokAnimationAPI@@@@@Z
-template int TArray<TResource<HavokAnimationAPI::THavokSkeletonData const > >::Add(TResource<HavokAnimationAPI::THavokSkeletonData const > const&);
+
 // FUNCTION: SHH 0x10fcb9a0 ??0?$TArray@UTAnimCameraInfo@@@@QAE@XZ
-template TArray<TAnimCameraInfo>::TArray();
+
 // FUNCTION: SHH 0x10fcba20 ??1?$TArray@UTAnimCameraInfo@@@@UAE@XZ
-template TArray<TAnimCameraInfo>::~TArray();
+
 // FUNCTION: SHH 0x10fcbb20 ?Clear@?$TArray@UTAnimCameraInfo@@@@QAEXXZ
-template void TArray<TAnimCameraInfo>::Clear();
+
 // FUNCTION: SHH 0x10fcbbb0 ?OnHeapSwitch@?$TArray@UTAnimCameraInfo@@@@UAEXXZ
-template void TArray<TAnimCameraInfo>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10fcbbf0 ?OnHeapReset@?$TArray@UTAnimCameraInfo@@@@UAEXXZ
-template void TArray<TAnimCameraInfo>::OnHeapReset();
+
 // FUNCTION: SHH 0x10fcbcc0 ?Add@?$TArray@UTAnimCameraInfo@@@@QAEHABUTAnimCameraInfo@@@Z
-template int TArray<TAnimCameraInfo>::Add(TAnimCameraInfo const&);
+
 // FUNCTION: SHH 0x10fcbf30 ??1?$TArray@UTMatrix4@@@@UAE@XZ
-template TArray<TMatrix4>::~TArray();
+
 // FUNCTION: SHH 0x10fcc060 ?OnHeapReset@?$TArray@UTMatrix4@@@@UAEXXZ
-template void TArray<TMatrix4>::OnHeapReset();
+
 // FUNCTION: SHH 0x10fccaf0 ??_G?$TArray@U?$TResource@$$CBUTHavokSkeletonData@HavokAnimationAPI@@@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10fccb70 ??_E?$TArray@UTAnimCameraInfo@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10fccbb0 ??_E?$TArray@UTMatrix4@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10fcce80 ?At@?$TArray@UTAnimationRep@TAnimationAPI@@@@QBEABUTAnimationRep@TAnimationAPI@@H@Z
-template TAnimationAPI::TAnimationRep const& TArray<TAnimationAPI::TAnimationRep>::At(int)const ;
+
 // FUNCTION: SHH 0x10fccf70 ?At@?$TArray@U?$TResource@$$CBUTHavokSkeletonData@HavokAnimationAPI@@@@@@QAEAAU?$TResource@$$CBUTHavokSkeletonData@HavokAnimationAPI@@@@H@Z
-template TResource<HavokAnimationAPI::THavokSkeletonData const >& TArray<TResource<HavokAnimationAPI::THavokSkeletonData const > >::At(int);
+
 // FUNCTION: SHH 0x10fcd060 ?Expand@?$TArray@U?$TResource@$$CBUTHavokSkeletonData@HavokAnimationAPI@@@@@@AAEXH@Z
-template void TArray<TResource<HavokAnimationAPI::THavokSkeletonData const > >::Expand(int);
+
 // FUNCTION: SHH 0x10fcd100 ?MoveToNewBuffer@?$TArray@U?$TResource@$$CBUTHavokSkeletonData@HavokAnimationAPI@@@@@@AAEXXZ
-template void TArray<TResource<HavokAnimationAPI::THavokSkeletonData const > >::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10fcd410 ?At@?$TArray@UTAnimCameraInfo@@@@QBEABUTAnimCameraInfo@@H@Z
-template TAnimCameraInfo const& TArray<TAnimCameraInfo>::At(int)const ;
+
 // FUNCTION: SHH 0x10fcd500 ?Expand@?$TArray@UTAnimCameraInfo@@@@AAEXH@Z
-template void TArray<TAnimCameraInfo>::Expand(int);
+
 // FUNCTION: SHH 0x10fcd5a0 ?MoveToNewBuffer@?$TArray@UTAnimCameraInfo@@@@AAEXXZ
-template void TArray<TAnimCameraInfo>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10fcd620 ??$Destroy@PAUTAnimCameraInfo@@@opt@@YAXPAUTAnimCameraInfo@@0@Z
-template void opt::Destroy<TAnimCameraInfo*>(TAnimCameraInfo*, TAnimCameraInfo*);
+
 // FUNCTION: SHH 0x10fcdbc0 ?SetAllocLength@?$TArray@U?$TResource@$$CBUTHavokSkeletonData@HavokAnimationAPI@@@@@@QAEXH@Z
-template void TArray<TResource<HavokAnimationAPI::THavokSkeletonData const > >::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10fcdde0 ?Allocate@?$TArray@U?$TResource@$$CBUTHavokSkeletonData@HavokAnimationAPI@@@@@@CAPAU?$TResource@$$CBUTHavokSkeletonData@HavokAnimationAPI@@@@H@Z
-template TResource<HavokAnimationAPI::THavokSkeletonData const >* TArray<TResource<HavokAnimationAPI::THavokSkeletonData const > >::Allocate(int);
+
 // FUNCTION: SHH 0x10fce030 ?SetAllocLength@?$TArray@UTAnimCameraInfo@@@@QAEXH@Z
-template void TArray<TAnimCameraInfo>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10fce1a0 ?Allocate@?$TArray@UTAnimCameraInfo@@@@CAPAUTAnimCameraInfo@@H@Z
-template TAnimCameraInfo* TArray<TAnimCameraInfo>::Allocate(int);
+
 // FUNCTION: SHH 0x10fce470 ?Erase@?$TArray@U?$TResource@$$CBUTHavokSkeletonData@HavokAnimationAPI@@@@@@QAEXPAU?$TResource@$$CBUTHavokSkeletonData@HavokAnimationAPI@@@@0@Z
-template void TArray<TResource<HavokAnimationAPI::THavokSkeletonData const > >::Erase(TResource<HavokAnimationAPI::THavokSkeletonData const >*, TResource<HavokAnimationAPI::THavokSkeletonData const >*);
+
 // FUNCTION: SHH 0x10fce650 ?Erase@?$TArray@UTAnimCameraInfo@@@@QAEXPAUTAnimCameraInfo@@0@Z
-template void TArray<TAnimCameraInfo>::Erase(TAnimCameraInfo*, TAnimCameraInfo*);
+
 #include "StdTrivialMemoryPool.h"
 #include "StdMem_util.h"
 void HavokAnimationAPI::THavokSkeletonData::AttachBoneGroup(const TString& name, const TString& skeletonName) // FUNCTION: SHH 0x10fc2680
@@ -1748,10 +1748,10 @@ void HavokAnimationAPI::THavokSkeletonInst::MapHavokBones(int numBones, const ch
 
 
 // FUNCTION: SHH 0x10fcc120 ?SetLength@?$TArray@P6AXABUTMatrix4@@AAUTVector@@@Z@@QAEXHABQ6AXABUTMatrix4@@AAUTVector@@@Z@Z
-template void TArray<void (__cdecl*)(const TMatrix4&, TVector&)>::SetLength(int, void (__cdecl* const&)(const TMatrix4&, TVector&));
+
 
 // FUNCTION: SHH 0x10fcd770 ?At@?$TArray@P6AXABUTMatrix4@@AAUTVector@@@Z@@QAEAAP6AXABUTMatrix4@@AAUTVector@@@ZH@Z
-template void (__cdecl*& TArray<void (__cdecl*)(const TMatrix4&, TVector&)>::At(int))(const TMatrix4&, TVector&);
+
 
 inline int* HavokAnimationAPI::THavokSkeletonData::GetParentIndices() const
 {
@@ -3611,48 +3611,48 @@ inline void hkaPose::setBoneModelSpace(int boneIdx, const hkQsTransform& transfo
 class hkaAnimationControl;
 
 // FUNCTION: SHH 0x10fcc220 ??1?$hkArray@M@@QAE@XZ
-template hkArray<float>::~hkArray();
+
 // FUNCTION: SHH 0x10fcc240 ??1?$hkArray@PBVhkaAnimationControl@@@@QAE@XZ
-template hkArray<const hkaAnimationControl*>::~hkArray();
+
 
 // FUNCTION: SHH 0x10fcc7d0 ?setSize@?$hkArray@VhkQsTransform@@@@QAEXH@Z
-template void hkArray<hkQsTransform>::setSize(int);
+
 // FUNCTION: SHH 0x10fcc850 ??1?$hkArray@C@@QAE@XZ
-template hkArray<signed char>::~hkArray();
+
 // FUNCTION: SHH 0x10fcc870 ?setSize@?$hkArray@C@@QAEXH@Z
-template void hkArray<signed char>::setSize(int);
+
 // FUNCTION: SHH 0x10fcaa90 ??0?$hkLocalArray@VhkQsTransform@@@@QAE@H@Z
-template hkLocalArray<hkQsTransform>::hkLocalArray(int);
+
 // FUNCTION: SHH 0x10fcab60 ??1?$hkLocalArray@VhkQsTransform@@@@QAE@XZ
-template hkLocalArray<hkQsTransform>::~hkLocalArray();
+
 // FUNCTION: SHH 0x10fcabd0 ??0?$hkLocalArray@M@@QAE@H@Z
-template hkLocalArray<float>::hkLocalArray(int);
+
 // FUNCTION: SHH 0x10fcaca0 ??1?$hkLocalArray@M@@QAE@XZ
-template hkLocalArray<float>::~hkLocalArray();
+
 // FUNCTION: SHH 0x10fcad10 ??0?$hkLocalArray@PBVhkaAnimationControl@@@@QAE@H@Z
-template hkLocalArray<const hkaAnimationControl*>::hkLocalArray(int);
+
 // FUNCTION: SHH 0x10fcade0 ??1?$hkLocalArray@PBVhkaAnimationControl@@@@QAE@XZ
-template hkLocalArray<const hkaAnimationControl*>::~hkLocalArray();
+
 // FUNCTION: SHH 0x10fcca50 ??$hkDeallocateStack@M@@YAXPAM@Z
-template void hkDeallocateStack<float>(float*);
+
 // FUNCTION: SHH 0x10fccaa0 ??$hkDeallocateStack@PBVhkaAnimationControl@@@@YAXPAPBVhkaAnimationControl@@@Z
-template void hkDeallocateStack<const hkaAnimationControl*>(const hkaAnimationControl**);
+
 // FUNCTION: SHH 0x10fcccb0 ?reserve@?$hkArray@UhkaChunkPoolCinfo@@@@QAEXH@Z
-template void hkArray<hkaChunkPoolCinfo>::reserve(int);
+
 // FUNCTION: SHH 0x10fccd30 ?releaseMemory@?$hkArray@UhkaChunkPoolCinfo@@@@IAEXXZ
-template void hkArray<hkaChunkPoolCinfo>::releaseMemory();
+
 // FUNCTION: SHH 0x10fcce20 ?releaseMemory@?$hkArray@C@@IAEXXZ
-template void hkArray<signed char>::releaseMemory();
+
 // FUNCTION: SHH 0x10fccda0 ?reserve@?$hkArray@VhkQsTransform@@@@QAEXH@Z
-template void hkArray<hkQsTransform>::reserve(int);
+
 // FUNCTION: SHH 0x10fcd9e0 ?reserve@?$hkArray@M@@QAEXH@Z
-template void hkArray<float>::reserve(int);
+
 // FUNCTION: SHH 0x10fcda60 ?releaseMemory@?$hkArray@M@@IAEXXZ
-template void hkArray<float>::releaseMemory();
+
 // FUNCTION: SHH 0x10fcdad0 ?reserve@?$hkArray@PBVhkaAnimationControl@@@@QAEXH@Z
-template void hkArray<const hkaAnimationControl*>::reserve(int);
+
 // FUNCTION: SHH 0x10fcdb50 ?releaseMemory@?$hkArray@PBVhkaAnimationControl@@@@IAEXXZ
-template void hkArray<const hkaAnimationControl*>::releaseMemory();
+
 
 inline hkaPose::hkaPose(const hkaSkeleton* skeleton) // FUNCTION: SHH 0x10fcc670
 	: m_skeleton(skeleton), m_modelInSync(false), m_localInSync(false)
@@ -4179,9 +4179,9 @@ TString TAnimationAPI::Skel_GetSkelName(void* hAnim) // FUNCTION: SHH 0x10fbccc0
 }
 
 // FUNCTION: SHH 0x10fca930 ??C?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@QAEPAUTHavokAnimData@HavokAnimationAPI@@XZ
-template HavokAnimationAPI::THavokAnimData* TResource<HavokAnimationAPI::THavokAnimData>::operator->();
+
 // FUNCTION: SHH 0x10fcae50 ??C?$TResource@$$CBUTHavokSkeletonData@HavokAnimationAPI@@@@QAEPBUTHavokSkeletonData@HavokAnimationAPI@@XZ
-template HavokAnimationAPI::THavokSkeletonData const* TResource<HavokAnimationAPI::THavokSkeletonData const >::operator->();
+
 
 void TAnimationAPI::AttachBoneGroup(const char* name, void* skeleton, const char* skeletonName) // FUNCTION: SHH 0x10fbf990
 {

@@ -623,12 +623,12 @@ void TDirectoryTree::GetFilesInTreeFast(const TString& path, const char* const e
 	}
 }
 
-template int TArray<Helpers::TPathFilePair>::Add(const Helpers::TPathFilePair&);
-template void TArray<Helpers::TPathFilePair>::Erase(Helpers::TPathFilePair*, Helpers::TPathFilePair*);
-template TArray<Helpers::TFileTimePair>::TArray();
-template void TArray<TAssetTree::TSubdirectory>::Erase(TAssetTree::TSubdirectory*, TAssetTree::TSubdirectory*);
-template void TArray<TDirectoryTree::TSubDirPair>::Erase(TDirectoryTree::TSubDirPair*, TDirectoryTree::TSubDirPair*);
-template void TArray<TTreeFileListEntry>::Erase(TTreeFileListEntry*, TTreeFileListEntry*);
+
+
+
+
+
+
 // FUNCTION: SHH 0x10be0c10 ??0?$TArray@UTFileTimePair@Helpers@PackageSystem@@@@QAE@XZ
 // FUNCTION: SHH 0x10be0c90 ?Add@?$TArray@UTPathFilePair@Helpers@PackageSystem@@@@QAEHABUTPathFilePair@Helpers@PackageSystem@@@Z
 // FUNCTION: SHH 0x10be0ed0 ?Reset@?$TArray@UTSubdirectory@TAssetTree@PackageSystem@@@@QAEXXZ

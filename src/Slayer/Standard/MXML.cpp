@@ -828,11 +828,11 @@ void MXML::MakeString() // FUNCTION: SHH 0x10cb5780
 // FUNCTION: SHH 0x10cb8470 ??4?$TArray@VMXMLSchemaSpecifier@@@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x10cb86a0 ??$placement_new@VCXMLTree@@V1@@@YAPAVCXMLTree@@PAXABV0@@Z
 
-template CXMLTree& TArray<CXMLTree>::operator[](int _idx);
-template const CXMLTree& TArray<CXMLTree>::operator[](int _idx) const;
-template CXMLTree& TArray<CXMLTree>::Back();
-template void TArray<MXMLSchemaSpecifier>::Reserve(int lengthToReserve);
-template CXMLTree& TArray<CXMLTree>::AddAndGet(const CXMLTree& value);
-template void TArray<CXMLTree>::Push(const CXMLTree& value);
 
-template bool TArray<CXMLTree>::IsEmpty() const;
+
+
+
+
+
+
+

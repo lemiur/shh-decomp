@@ -1244,22 +1244,22 @@ int TAIMovementControllerFormationBase::ParticipantSort_NearestToPoint(TAI* cons
 // FUNCTION: SHH 0x10e0bfd0 ?Sort@?$TArray@PAUTAI@@@@QAEXHHP6AHPBQAUTAI@@0@Z@Z
 // FUNCTION: SHH 0x10e0c2c0 ?Sort@?$TArray@G@@QAEXHHP6AHPBG0@Z@Z
 
-template void TArray<TAI*>::Sort(int (__cdecl*)(TAI* const*, TAI* const*));
-template void TArray<unsigned short>::Sort(int (__cdecl*)(unsigned short const*, unsigned short const*));
-template void TArray<TAI*>::Sort(int, int, int (__cdecl*)(TAI* const*, TAI* const*));
-template void TArray<unsigned short>::Sort(int, int, int (__cdecl*)(unsigned short const*, unsigned short const*));
+
+
+
+
 
 // FUNCTION: SHH 0x10e0bcb0 ??0?$TArray@UTFormationSector@TAIMovementControllerFormationBase@@@@QAE@XZ
-template TArray<TAIMovementControllerFormationBase::TFormationSector>::TArray();
+
 // FUNCTION: SHH 0x10e0bd30 ??1?$TArray@UTFormationSector@TAIMovementControllerFormationBase@@@@UAE@XZ
-template TArray<TAIMovementControllerFormationBase::TFormationSector>::~TArray();
+
 // FUNCTION: SHH 0x10e0be40 ?OnHeapSwitch@?$TArray@UTFormationSector@TAIMovementControllerFormationBase@@@@UAEXXZ
-template void TArray<TAIMovementControllerFormationBase::TFormationSector>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10e0be80 ?OnHeapReset@?$TArray@UTFormationSector@TAIMovementControllerFormationBase@@@@UAEXXZ
-template void TArray<TAIMovementControllerFormationBase::TFormationSector>::OnHeapReset();
+
 // FUNCTION: SHH 0x10e0c0e0 ?At@?$TArray@UTFormationSector@TAIMovementControllerFormationBase@@@@QAEAAUTFormationSector@TAIMovementControllerFormationBase@@H@Z
-template TAIMovementControllerFormationBase::TFormationSector& TArray<TAIMovementControllerFormationBase::TFormationSector>::At(int);
+
 // FUNCTION: SHH 0x10e0c1d0 ?At@?$TArray@UTFormationSector@TAIMovementControllerFormationBase@@@@QBEABUTFormationSector@TAIMovementControllerFormationBase@@H@Z
-template TAIMovementControllerFormationBase::TFormationSector const& TArray<TAIMovementControllerFormationBase::TFormationSector>::At(int)const ;
+
 // FUNCTION: SHH 0x10e0bf90 ??_E?$TArray@UTFormationSector@TAIMovementControllerFormationBase@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10e0bba0 ??0TFormationSector@TAIMovementControllerFormationBase@@QAE@ABU01@@Z

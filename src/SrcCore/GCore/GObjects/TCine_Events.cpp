@@ -2246,94 +2246,94 @@ struct IObject;
 // FUNCTION: SHH 0x1079eda0 ?Allocate@?$TArray@PAUTCine_Event@@@@CAPAPAUTCine_Event@@H@Z
 // FUNCTION: SHH 0x1079edf0 ?Erase@?$TArray@PAUTCine_Event@@@@QAEXPAPAUTCine_Event@@0@Z
 
-template TArray<TCine_Event*>::TArray();
-template TArray<TCine_Event*>::~TArray();
-template void TArray<TCine_Event*>::OnHeapSwitch();
-template void TArray<TCine_Event*>::OnHeapReset();
-template IEnabler* rtti_cast<IEnabler>(TRTTI*);
-template THash<TCine_Event*>::iterator THash<TCine_Event*>::iterator::operator++(int);
-template THash<TCine_Event*>::iterator& THash<TCine_Event*>::iterator::operator++();
-template void TArray<TCine_Event*>::Clear();
-template TCine_Event*& TArray<TCine_Event*>::At(int);
-template int TArray<TCine_Event*>::Add(TCine_Event* const&);
-template void TArray<TCine_Event*>::Expand(int);
-template void TArray<TCine_Event*>::MoveToNewBuffer();
-template void TArray<TCine_Event*>::SetAllocLength(int);
-template TCine_Event** TArray<TCine_Event*>::Allocate(int);
-template void TArray<TCine_Event*>::Erase(TCine_Event**, TCine_Event**);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x1079cd50 ?SetLength@?$TArray@U?$IInstancePtr@UIObject@@@@@@QAEXHABU?$IInstancePtr@UIObject@@@@@Z
-template void TArray<IInstancePtr<IObject> >::SetLength(int, IInstancePtr<IObject> const&);
+
 // FUNCTION: SHH 0x1079d0d0 ??0?$THash@PAUTCine_Event@@@@QAE@I@Z
-template THash<TCine_Event*>::THash(unsigned int);
+
 // FUNCTION: SHH 0x1079d150 ??1?$THash@PAUTCine_Event@@@@QAE@XZ
-template THash<TCine_Event*>::~THash();
+
 // FUNCTION: SHH 0x1079d1a0 ?Replace@?$THash@PAUTCine_Event@@@@QAE_NIPAUTCine_Event@@@Z
-template bool THash<TCine_Event*>::Replace(unsigned int, TCine_Event*);
+
 // FUNCTION: SHH 0x1079d290 ?Find@?$THash@PAUTCine_Event@@@@QAEPAUTCine_Event@@I@Z
-template TCine_Event* THash<TCine_Event*>::Find(unsigned int);
+
 // FUNCTION: SHH 0x1079d320 ?Remove@?$THash@PAUTCine_Event@@@@QAE_NI@Z
-template bool THash<TCine_Event*>::Remove(unsigned int);
+
 // FUNCTION: SHH 0x1079d3e0 ?Clear@?$THash@PAUTCine_Event@@@@QAEXXZ
-template void THash<TCine_Event*>::Clear();
+
 // FUNCTION: SHH 0x1079e200 ??0iterator@?$THash@PAUTCine_Event@@@@QAE@PBU1@@Z
-template THash<TCine_Event*>::iterator::iterator(const THash<TCine_Event*>*);
+
 // FUNCTION: SHH 0x1079e660 ?SetDivisor@?$THash@PAUTCine_Event@@@@QAEXI@Z
-template void THash<TCine_Event*>::SetDivisor(unsigned int);
+
 // FUNCTION: SHH 0x1079e840 ?Insert@?$THash@PAUTCine_Event@@@@QAE_NIPAUTCine_Event@@@Z
-template bool THash<TCine_Event*>::Insert(unsigned int, TCine_Event*);
+
 // FUNCTION: SHH 0x1079e8d0 ?FindItem@?$THash@PAUTCine_Event@@@@QBE?AUiterator@1@I@Z
-template THash<TCine_Event*>::iterator THash<TCine_Event*>::FindItem(unsigned int) const;
+
 // FUNCTION: SHH 0x1079e990 ?FreeNode@?$THash@PAUTCine_Event@@@@IAEXPAUTHashNode@1@@Z
-template void THash<TCine_Event*>::FreeNode(THash<TCine_Event*>::THashNode*);
+
 // FUNCTION: SHH 0x1079eb70 ?AllocNode@?$THash@PAUTCine_Event@@@@IAEPAUTHashNode@1@XZ
-template THash<TCine_Event*>::THashNode* THash<TCine_Event*>::AllocNode();
+
 
 // FUNCTION: SHH 0x10796da0 ?Init@?$TPersistentData@UTCine_EventPersistent@@@@SA_NXZ
-template bool TPersistentData<TCine_EventPersistent>::Init();
+
 // FUNCTION: SHH 0x10796f60 ?Deinit@?$TPersistentData@UTCine_EventPersistent@@@@SA_NXZ
-template bool TPersistentData<TCine_EventPersistent>::Deinit();
+
 
 // FUNCTION: SHH 0x1079da40 ??$?8U?$IInstancePtr@UIObject@@@@@@YA_NABU?$TArray@U?$IInstancePtr@UIObject@@@@@@0@Z
-template bool operator==<IInstancePtr<IObject> >(const TArray<IInstancePtr<IObject> >&, const TArray<IInstancePtr<IObject> >&);
+
 
 
 // FUNCTION: SHH 0x1079d630 ??$ClearAndDelete@U?$TArray@PAUTCine_Event@@@@@@YAXAAU?$TArray@PAUTCine_Event@@@@@Z
-template void ClearAndDelete<TArray<TCine_Event*> >(TArray<TCine_Event*>&);
+
 // FUNCTION: SHH 0x1079d6f0 ??$rtti_cast@UTCine_Position@@@@YAPAUTCine_Position@@PAUTRTTI@@@Z
-template TCine_Position* rtti_cast<TCine_Position>(TRTTI*);
+
 // FUNCTION: SHH 0x1079d760 ??$rtti_cast@UTCine_Rotation@@@@YAPAUTCine_Rotation@@PAUTRTTI@@@Z
-template TCine_Rotation* rtti_cast<TCine_Rotation>(TRTTI*);
+
 // FUNCTION: SHH 0x1079d7d0 ??$rtti_cast@UTCine_LocalRotation@@@@YAPAUTCine_LocalRotation@@PAUTRTTI@@@Z
-template TCine_LocalRotation* rtti_cast<TCine_LocalRotation>(TRTTI*);
+
 // FUNCTION: SHH 0x1079d840 ??$rtti_cast@UTCine_LookAt@@@@YAPAUTCine_LookAt@@PAUTRTTI@@@Z
-template TCine_LookAt* rtti_cast<TCine_LookAt>(TRTTI*);
+
 // FUNCTION: SHH 0x1079d960 ??$rtti_cast@UTCine_Scale@@@@YAPAUTCine_Scale@@PAUTRTTI@@@Z
-template TCine_Scale* rtti_cast<TCine_Scale>(TRTTI*);
+
 // FUNCTION: SHH 0x1079d9d0 ??$rtti_cast@UTCine_Trigger@@@@YAPAUTCine_Trigger@@PAUTRTTI@@@Z
-template TCine_Trigger* rtti_cast<TCine_Trigger>(TRTTI*);
+
 // FUNCTION: SHH 0x1079dbd0 ??$rtti_cast@UTCine_SequenceTrigger@@@@YAPAUTCine_SequenceTrigger@@PAUTRTTI@@@Z
-template TCine_SequenceTrigger* rtti_cast<TCine_SequenceTrigger>(TRTTI*);
+
 // FUNCTION: SHH 0x1079dc40 ??$rtti_cast@UTCine_AnimationTrigger@@@@YAPAUTCine_AnimationTrigger@@PAUTRTTI@@@Z
-template TCine_AnimationTrigger* rtti_cast<TCine_AnimationTrigger>(TRTTI*);
+
 // FUNCTION: SHH 0x1079dcb0 ??$rtti_cast@UTCine_FacialTrigger@@@@YAPAUTCine_FacialTrigger@@PAUTRTTI@@@Z
-template TCine_FacialTrigger* rtti_cast<TCine_FacialTrigger>(TRTTI*);
+
 // FUNCTION: SHH 0x1079dd20 ??$rtti_cast@UTCine_FacialTriggerExt@@@@YAPAUTCine_FacialTriggerExt@@PAUTRTTI@@@Z
-template TCine_FacialTriggerExt* rtti_cast<TCine_FacialTriggerExt>(TRTTI*);
+
 // FUNCTION: SHH 0x1079dd90 ??$rtti_cast@UTCine_FOV@@@@YAPAUTCine_FOV@@PAUTRTTI@@@Z
-template TCine_FOV* rtti_cast<TCine_FOV>(TRTTI*);
+
 // FUNCTION: SHH 0x1079de00 ??$rtti_cast@UTCine_TimeScale@@@@YAPAUTCine_TimeScale@@PAUTRTTI@@@Z
-template TCine_TimeScale* rtti_cast<TCine_TimeScale>(TRTTI*);
+
 // FUNCTION: SHH 0x1079de70 ??$rtti_cast@UTCine_Alpha@@@@YAPAUTCine_Alpha@@PAUTRTTI@@@Z
-template TCine_Alpha* rtti_cast<TCine_Alpha>(TRTTI*);
+
 // FUNCTION: SHH 0x1079dee0 ??$rtti_cast@UTCine_Fade@@@@YAPAUTCine_Fade@@PAUTRTTI@@@Z
-template TCine_Fade* rtti_cast<TCine_Fade>(TRTTI*);
+
 // FUNCTION: SHH 0x1079df50 ??$rtti_cast@UTCine_Dialog@@@@YAPAUTCine_Dialog@@PAUTRTTI@@@Z
-template TCine_Dialog* rtti_cast<TCine_Dialog>(TRTTI*);
+
 // FUNCTION: SHH 0x1079dfc0 ??$rtti_cast@UTCine_Ghost@@@@YAPAUTCine_Ghost@@PAUTRTTI@@@Z
-template TCine_Ghost* rtti_cast<TCine_Ghost>(TRTTI*);
+
 // FUNCTION: SHH 0x1079e0a0 ??$rtti_cast@UTCine_SequenceSwitch@@@@YAPAUTCine_SequenceSwitch@@PAUTRTTI@@@Z
-template TCine_SequenceSwitch* rtti_cast<TCine_SequenceSwitch>(TRTTI*);
+
 // FUNCTION: SHH 0x1077e6e0 ?Prop_ConstructDefaults@TCorePropertyHandler@@UAEXXZ
 // FUNCTION: SHH 0x1077e6f0 ?Prop_GetPropertyDataPtr@TCorePropertyHandler@@UAEPAXXZ
 // FUNCTION: SHH 0x1077e710 ?Prop_GetPropertyArray@TCorePropertyHandler@@UAEAAU?$TArray@PAUTProperty@@@@XZ
@@ -3251,193 +3251,193 @@ template TCine_SequenceSwitch* rtti_cast<TCine_SequenceSwitch>(TRTTI*);
 // FUNCTION: SHH 0x107a2930 ?CreateFactoryItem@?$TFactoryItem@UTCine_Event@@UTCine_AlphaScale@@U2@UTCine_ScrollingTextureScale@@@@UAEPAUTCine_Event@@XZ
 // FUNCTION: SHH 0x107a29f0 ??_G?$TFactoryItem@UTCine_Event@@UTCine_AlphaScale@@U2@UTCine_ScrollingTextureScale@@@@UAEPAXI@Z
 
-template struct TPropertyDef<TCine_EventRoot, TCine_Event>;
-template struct TFactoryItem<TCine_Event, TCine_EventRoot, TCine_EventRoot, TCine_Event>;
-template TFactoryItem<TCine_Event, TCine_EventRoot, TCine_EventRoot, TCine_Event>::~TFactoryItem();
+
+
+
 TFactoryItem<TCine_Event, TCine_EventRoot, TCine_EventRoot, TCine_Event> TCine_EventRoot::sm_aFactoryItemTCine_EventRoot;
-template struct TPropertyDef<TCine_Interp, TCine_EventRoot>;
-template struct TFactoryItem<TCine_Event, TCine_Interp, TCine_Interp, TCine_EventRoot>;
-template TFactoryItem<TCine_Event, TCine_Interp, TCine_Interp, TCine_EventRoot>::~TFactoryItem();
+
+
+
 TFactoryItem<TCine_Event, TCine_Interp, TCine_Interp, TCine_EventRoot> TCine_Interp::sm_aFactoryItemTCine_Interp;
-template struct TPropertyDef<TCine_Phase, TCine_EventRoot>;
-template struct TFactoryItem<TCine_Event, TCine_Phase, TCine_Phase, TCine_EventRoot>;
-template TFactoryItem<TCine_Event, TCine_Phase, TCine_Phase, TCine_EventRoot>::~TFactoryItem();
+
+
+
 TFactoryItem<TCine_Event, TCine_Phase, TCine_Phase, TCine_EventRoot> TCine_Phase::sm_aFactoryItemTCine_Phase;
-template struct TPropertyDef<TCine_Instant, TCine_EventRoot>;
-template struct TFactoryItem<TCine_Event, TCine_Instant, TCine_Instant, TCine_EventRoot>;
-template TFactoryItem<TCine_Event, TCine_Instant, TCine_Instant, TCine_EventRoot>::~TFactoryItem();
+
+
+
 TFactoryItem<TCine_Event, TCine_Instant, TCine_Instant, TCine_EventRoot> TCine_Instant::sm_aFactoryItemTCine_Instant;
-template struct TPropertyDef<TCine_Position, TCine_Interp>;
-template struct TFactoryItem<TCine_Event, TCine_Position, TCine_Position, TCine_Interp>;
-template TFactoryItem<TCine_Event, TCine_Position, TCine_Position, TCine_Interp>::~TFactoryItem();
+
+
+
 TFactoryItem<TCine_Event, TCine_Position, TCine_Position, TCine_Interp> TCine_Position::sm_aFactoryItemTCine_Position;
-template TCine_Position* TCineEventPool<TCine_Position>::Alloc();
-template struct TPropertyDef<TCine_Orientation, TCine_Interp>;
-template struct TFactoryItem<TCine_Event, TCine_Orientation, TCine_Orientation, TCine_Interp>;
-template TFactoryItem<TCine_Event, TCine_Orientation, TCine_Orientation, TCine_Interp>::~TFactoryItem();
+
+
+
+
 TFactoryItem<TCine_Event, TCine_Orientation, TCine_Orientation, TCine_Interp> TCine_Orientation::sm_aFactoryItemTCine_Orientation;
-template struct TPropertyDef<TCine_Rotation, TCine_Orientation>;
-template struct TFactoryItem<TCine_Event, TCine_Rotation, TCine_Rotation, TCine_Orientation>;
-template TFactoryItem<TCine_Event, TCine_Rotation, TCine_Rotation, TCine_Orientation>::~TFactoryItem();
+
+
+
 TFactoryItem<TCine_Event, TCine_Rotation, TCine_Rotation, TCine_Orientation> TCine_Rotation::sm_aFactoryItemTCine_Rotation;
-template TCine_Rotation* TCineEventPool<TCine_Rotation>::Alloc();
-template struct TPropertyDef<TCine_LocalRotation, TCine_Orientation>;
-template struct TFactoryItem<TCine_Event, TCine_LocalRotation, TCine_LocalRotation, TCine_Orientation>;
-template TFactoryItem<TCine_Event, TCine_LocalRotation, TCine_LocalRotation, TCine_Orientation>::~TFactoryItem();
+
+
+
+
 TFactoryItem<TCine_Event, TCine_LocalRotation, TCine_LocalRotation, TCine_Orientation> TCine_LocalRotation::sm_aFactoryItemTCine_LocalRotation;
-template TCine_LocalRotation* TCineEventPool<TCine_LocalRotation>::Alloc();
-template struct TPropertyDef<TCine_LookAt, TCine_Orientation>;
-template struct TFactoryItem<TCine_Event, TCine_LookAt, TCine_LookAt, TCine_Orientation>;
-template TFactoryItem<TCine_Event, TCine_LookAt, TCine_LookAt, TCine_Orientation>::~TFactoryItem();
+
+
+
+
 TFactoryItem<TCine_Event, TCine_LookAt, TCine_LookAt, TCine_Orientation> TCine_LookAt::sm_aFactoryItemTCine_LookAt;
-template TCine_LookAt* TCineEventPool<TCine_LookAt>::Alloc();
-template struct TPropertyDef<TCine_Scale, TCine_Interp>;
-template struct TFactoryItem<TCine_Event, TCine_Scale, TCine_Scale, TCine_Interp>;
-template TFactoryItem<TCine_Event, TCine_Scale, TCine_Scale, TCine_Interp>::~TFactoryItem();
+
+
+
+
 TFactoryItem<TCine_Event, TCine_Scale, TCine_Scale, TCine_Interp> TCine_Scale::sm_aFactoryItemTCine_Scale;
-template TCine_Scale* TCineEventPool<TCine_Scale>::Alloc();
-template struct TPropertyDef<TCine_Trigger, TCine_Instant>;
-template struct TFactoryItem<TCine_Event, TCine_Trigger, TCine_Trigger, TCine_Instant>;
-template TFactoryItem<TCine_Event, TCine_Trigger, TCine_Trigger, TCine_Instant>::~TFactoryItem();
+
+
+
+
 TFactoryItem<TCine_Event, TCine_Trigger, TCine_Trigger, TCine_Instant> TCine_Trigger::sm_aFactoryItemTCine_Trigger;
-template TCine_Trigger* TCineEventPool<TCine_Trigger>::Alloc();
-template struct TPropertyDef<TCine_SequenceTrigger, TCine_Instant>;
-template struct TFactoryItem<TCine_Event, TCine_SequenceTrigger, TCine_SequenceTrigger, TCine_Instant>;
-template TFactoryItem<TCine_Event, TCine_SequenceTrigger, TCine_SequenceTrigger, TCine_Instant>::~TFactoryItem();
+
+
+
+
 TFactoryItem<TCine_Event, TCine_SequenceTrigger, TCine_SequenceTrigger, TCine_Instant> TCine_SequenceTrigger::sm_aFactoryItemTCine_SequenceTrigger;
-template TCine_SequenceTrigger* TCineEventPool<TCine_SequenceTrigger>::Alloc();
-template struct TPropertyDef<TCine_AnimationTrigger, TCine_Phase>;
-template struct TFactoryItem<TCine_Event, TCine_AnimationTrigger, TCine_AnimationTrigger, TCine_Phase>;
-template TFactoryItem<TCine_Event, TCine_AnimationTrigger, TCine_AnimationTrigger, TCine_Phase>::~TFactoryItem();
+
+
+
+
 TFactoryItem<TCine_Event, TCine_AnimationTrigger, TCine_AnimationTrigger, TCine_Phase> TCine_AnimationTrigger::sm_aFactoryItemTCine_AnimationTrigger;
-template TCine_AnimationTrigger* TCineEventPool<TCine_AnimationTrigger>::Alloc();
-template struct TPropertyDef<TCine_FacialTrigger, TCine_Instant>;
-template struct TFactoryItem<TCine_Event, TCine_FacialTrigger, TCine_FacialTrigger, TCine_Instant>;
-template TFactoryItem<TCine_Event, TCine_FacialTrigger, TCine_FacialTrigger, TCine_Instant>::~TFactoryItem();
+
+
+
+
 TFactoryItem<TCine_Event, TCine_FacialTrigger, TCine_FacialTrigger, TCine_Instant> TCine_FacialTrigger::sm_aFactoryItemTCine_FacialTrigger;
-template TCine_FacialTrigger* TCineEventPool<TCine_FacialTrigger>::Alloc();
-template struct TPropertyDef<TCine_FacialTriggerExt, TCine_Instant>;
-template struct TFactoryItem<TCine_Event, TCine_FacialTriggerExt, TCine_FacialTriggerExt, TCine_Instant>;
-template TFactoryItem<TCine_Event, TCine_FacialTriggerExt, TCine_FacialTriggerExt, TCine_Instant>::~TFactoryItem();
+
+
+
+
 TFactoryItem<TCine_Event, TCine_FacialTriggerExt, TCine_FacialTriggerExt, TCine_Instant> TCine_FacialTriggerExt::sm_aFactoryItemTCine_FacialTriggerExt;
-template TCine_FacialTriggerExt* TCineEventPool<TCine_FacialTriggerExt>::Alloc();
-template struct TPropertyDef<TCine_FOV, TCine_Interp>;
-template struct TFactoryItem<TCine_Event, TCine_FOV, TCine_FOV, TCine_Interp>;
-template TFactoryItem<TCine_Event, TCine_FOV, TCine_FOV, TCine_Interp>::~TFactoryItem();
+
+
+
+
 TFactoryItem<TCine_Event, TCine_FOV, TCine_FOV, TCine_Interp> TCine_FOV::sm_aFactoryItemTCine_FOV;
-template TCine_FOV* TCineEventPool<TCine_FOV>::Alloc();
-template struct TPropertyDef<TCine_TimeScale, TCine_Interp>;
-template struct TFactoryItem<TCine_Event, TCine_TimeScale, TCine_TimeScale, TCine_Interp>;
-template TFactoryItem<TCine_Event, TCine_TimeScale, TCine_TimeScale, TCine_Interp>::~TFactoryItem();
+
+
+
+
 TFactoryItem<TCine_Event, TCine_TimeScale, TCine_TimeScale, TCine_Interp> TCine_TimeScale::sm_aFactoryItemTCine_TimeScale;
-template TCine_TimeScale* TCineEventPool<TCine_TimeScale>::Alloc();
-template struct TPropertyDef<TCine_Alpha, TCine_Interp>;
-template struct TFactoryItem<TCine_Event, TCine_Alpha, TCine_Alpha, TCine_Interp>;
-template TFactoryItem<TCine_Event, TCine_Alpha, TCine_Alpha, TCine_Interp>::~TFactoryItem();
+
+
+
+
 TFactoryItem<TCine_Event, TCine_Alpha, TCine_Alpha, TCine_Interp> TCine_Alpha::sm_aFactoryItemTCine_Alpha;
-template TCine_Alpha* TCineEventPool<TCine_Alpha>::Alloc();
-template struct TPropertyDef<TCine_Fade, TCine_Interp>;
-template struct TFactoryItem<TCine_Event, TCine_Fade, TCine_Fade, TCine_Interp>;
-template TFactoryItem<TCine_Event, TCine_Fade, TCine_Fade, TCine_Interp>::~TFactoryItem();
+
+
+
+
 TFactoryItem<TCine_Event, TCine_Fade, TCine_Fade, TCine_Interp> TCine_Fade::sm_aFactoryItemTCine_Fade;
-template TCine_Fade* TCineEventPool<TCine_Fade>::Alloc();
-template struct TPropertyDef<TCine_CharInterpReset, TCine_Instant>;
-template struct TFactoryItem<TCine_Event, TCine_CharInterpReset, TCine_CharInterpReset, TCine_Interp>;
-template TFactoryItem<TCine_Event, TCine_CharInterpReset, TCine_CharInterpReset, TCine_Interp>::~TFactoryItem();
+
+
+
+
 TFactoryItem<TCine_Event, TCine_CharInterpReset, TCine_CharInterpReset, TCine_Interp> TCine_CharInterpReset::sm_aFactoryItemTCine_CharInterpReset;
-template TCine_CharInterpReset* TCineEventPool<TCine_CharInterpReset>::Alloc();
-template struct TPropertyDef<TCine_Dialog, TCine_Instant>;
-template struct TFactoryItem<TCine_Event, TCine_Dialog, TCine_Dialog, TCine_Instant>;
-template TFactoryItem<TCine_Event, TCine_Dialog, TCine_Dialog, TCine_Instant>::~TFactoryItem();
+
+
+
+
 TFactoryItem<TCine_Event, TCine_Dialog, TCine_Dialog, TCine_Instant> TCine_Dialog::sm_aFactoryItemTCine_Dialog;
-template TCine_Dialog* TCineEventPool<TCine_Dialog>::Alloc();
-template struct TPropertyDef<TCine_Ghost, TCine_Instant>;
-template struct TFactoryItem<TCine_Event, TCine_Ghost, TCine_Ghost, TCine_Instant>;
-template TFactoryItem<TCine_Event, TCine_Ghost, TCine_Ghost, TCine_Instant>::~TFactoryItem();
+
+
+
+
 TFactoryItem<TCine_Event, TCine_Ghost, TCine_Ghost, TCine_Instant> TCine_Ghost::sm_aFactoryItemTCine_Ghost;
-template TCine_Ghost* TCineEventPool<TCine_Ghost>::Alloc();
-template struct TPropertyDef<TCine_SequenceSwitch, TCine_Instant>;
-template struct TFactoryItem<TCine_Event, TCine_SequenceSwitch, TCine_SequenceSwitch, TCine_Instant>;
-template TFactoryItem<TCine_Event, TCine_SequenceSwitch, TCine_SequenceSwitch, TCine_Instant>::~TFactoryItem();
+
+
+
+
 TFactoryItem<TCine_Event, TCine_SequenceSwitch, TCine_SequenceSwitch, TCine_Instant> TCine_SequenceSwitch::sm_aFactoryItemTCine_SequenceSwitch;
-template TCine_SequenceSwitch* TCineEventPool<TCine_SequenceSwitch>::Alloc();
-template struct TPropertyDef<TCine_ScrollingTexturePosition, TCine_Interp>;
-template struct TFactoryItem<TCine_Event, TCine_ScrollingTexturePosition, TCine_ScrollingTexturePosition, TCine_Interp>;
-template TFactoryItem<TCine_Event, TCine_ScrollingTexturePosition, TCine_ScrollingTexturePosition, TCine_Interp>::~TFactoryItem();
+
+
+
+
 TFactoryItem<TCine_Event, TCine_ScrollingTexturePosition, TCine_ScrollingTexturePosition, TCine_Interp> TCine_ScrollingTexturePosition::sm_aFactoryItemTCine_ScrollingTexturePosition;
-template struct TPropertyDef<TCine_ScrollingTextureRotation, TCine_Interp>;
-template struct TFactoryItem<TCine_Event, TCine_ScrollingTextureRotation, TCine_ScrollingTextureRotation, TCine_Interp>;
-template TFactoryItem<TCine_Event, TCine_ScrollingTextureRotation, TCine_ScrollingTextureRotation, TCine_Interp>::~TFactoryItem();
+
+
+
 TFactoryItem<TCine_Event, TCine_ScrollingTextureRotation, TCine_ScrollingTextureRotation, TCine_Interp> TCine_ScrollingTextureRotation::sm_aFactoryItemTCine_ScrollingTextureRotation;
-template struct TPropertyDef<TCine_ScrollingTextureScale, TCine_Interp>;
-template struct TFactoryItem<TCine_Event, TCine_ScrollingTextureScale, TCine_ScrollingTextureScale, TCine_Interp>;
-template TFactoryItem<TCine_Event, TCine_ScrollingTextureScale, TCine_ScrollingTextureScale, TCine_Interp>::~TFactoryItem();
+
+
+
 TFactoryItem<TCine_Event, TCine_ScrollingTextureScale, TCine_ScrollingTextureScale, TCine_Interp> TCine_ScrollingTextureScale::sm_aFactoryItemTCine_ScrollingTextureScale;
-template struct TPropertyDef<TCine_DiffusePosition, TCine_ScrollingTexturePosition>;
-template struct TFactoryItem<TCine_Event, TCine_DiffusePosition, TCine_DiffusePosition, TCine_ScrollingTexturePosition>;
-template TFactoryItem<TCine_Event, TCine_DiffusePosition, TCine_DiffusePosition, TCine_ScrollingTexturePosition>::~TFactoryItem();
+
+
+
 TFactoryItem<TCine_Event, TCine_DiffusePosition, TCine_DiffusePosition, TCine_ScrollingTexturePosition> TCine_DiffusePosition::sm_aFactoryItemTCine_DiffusePosition;
-template TCine_DiffusePosition* TCineEventPool<TCine_DiffusePosition>::Alloc();
-template struct TPropertyDef<TCine_SpecularPosition, TCine_ScrollingTexturePosition>;
-template struct TFactoryItem<TCine_Event, TCine_SpecularPosition, TCine_SpecularPosition, TCine_ScrollingTexturePosition>;
-template TFactoryItem<TCine_Event, TCine_SpecularPosition, TCine_SpecularPosition, TCine_ScrollingTexturePosition>::~TFactoryItem();
+
+
+
+
 TFactoryItem<TCine_Event, TCine_SpecularPosition, TCine_SpecularPosition, TCine_ScrollingTexturePosition> TCine_SpecularPosition::sm_aFactoryItemTCine_SpecularPosition;
-template TCine_SpecularPosition* TCineEventPool<TCine_SpecularPosition>::Alloc();
-template struct TPropertyDef<TCine_NormalPosition, TCine_ScrollingTexturePosition>;
-template struct TFactoryItem<TCine_Event, TCine_NormalPosition, TCine_NormalPosition, TCine_ScrollingTexturePosition>;
-template TFactoryItem<TCine_Event, TCine_NormalPosition, TCine_NormalPosition, TCine_ScrollingTexturePosition>::~TFactoryItem();
+
+
+
+
 TFactoryItem<TCine_Event, TCine_NormalPosition, TCine_NormalPosition, TCine_ScrollingTexturePosition> TCine_NormalPosition::sm_aFactoryItemTCine_NormalPosition;
-template TCine_NormalPosition* TCineEventPool<TCine_NormalPosition>::Alloc();
-template struct TPropertyDef<TCine_AlphaPosition, TCine_ScrollingTexturePosition>;
-template struct TFactoryItem<TCine_Event, TCine_AlphaPosition, TCine_AlphaPosition, TCine_ScrollingTexturePosition>;
-template TFactoryItem<TCine_Event, TCine_AlphaPosition, TCine_AlphaPosition, TCine_ScrollingTexturePosition>::~TFactoryItem();
+
+
+
+
 TFactoryItem<TCine_Event, TCine_AlphaPosition, TCine_AlphaPosition, TCine_ScrollingTexturePosition> TCine_AlphaPosition::sm_aFactoryItemTCine_AlphaPosition;
-template TCine_AlphaPosition* TCineEventPool<TCine_AlphaPosition>::Alloc();
-template struct TPropertyDef<TCine_DiffuseRotation, TCine_ScrollingTextureRotation>;
-template struct TFactoryItem<TCine_Event, TCine_DiffuseRotation, TCine_DiffuseRotation, TCine_ScrollingTextureRotation>;
-template TFactoryItem<TCine_Event, TCine_DiffuseRotation, TCine_DiffuseRotation, TCine_ScrollingTextureRotation>::~TFactoryItem();
+
+
+
+
 TFactoryItem<TCine_Event, TCine_DiffuseRotation, TCine_DiffuseRotation, TCine_ScrollingTextureRotation> TCine_DiffuseRotation::sm_aFactoryItemTCine_DiffuseRotation;
-template TCine_DiffuseRotation* TCineEventPool<TCine_DiffuseRotation>::Alloc();
-template struct TPropertyDef<TCine_SpecularRotation, TCine_ScrollingTextureRotation>;
-template struct TFactoryItem<TCine_Event, TCine_SpecularRotation, TCine_SpecularRotation, TCine_ScrollingTextureRotation>;
-template TFactoryItem<TCine_Event, TCine_SpecularRotation, TCine_SpecularRotation, TCine_ScrollingTextureRotation>::~TFactoryItem();
+
+
+
+
 TFactoryItem<TCine_Event, TCine_SpecularRotation, TCine_SpecularRotation, TCine_ScrollingTextureRotation> TCine_SpecularRotation::sm_aFactoryItemTCine_SpecularRotation;
-template TCine_SpecularRotation* TCineEventPool<TCine_SpecularRotation>::Alloc();
-template struct TPropertyDef<TCine_NormalRotation, TCine_ScrollingTextureRotation>;
-template struct TFactoryItem<TCine_Event, TCine_NormalRotation, TCine_NormalRotation, TCine_ScrollingTextureRotation>;
-template TFactoryItem<TCine_Event, TCine_NormalRotation, TCine_NormalRotation, TCine_ScrollingTextureRotation>::~TFactoryItem();
+
+
+
+
 TFactoryItem<TCine_Event, TCine_NormalRotation, TCine_NormalRotation, TCine_ScrollingTextureRotation> TCine_NormalRotation::sm_aFactoryItemTCine_NormalRotation;
-template TCine_NormalRotation* TCineEventPool<TCine_NormalRotation>::Alloc();
-template struct TPropertyDef<TCine_AlphaRotation, TCine_ScrollingTextureRotation>;
-template struct TFactoryItem<TCine_Event, TCine_AlphaRotation, TCine_AlphaRotation, TCine_ScrollingTextureRotation>;
-template TFactoryItem<TCine_Event, TCine_AlphaRotation, TCine_AlphaRotation, TCine_ScrollingTextureRotation>::~TFactoryItem();
+
+
+
+
 TFactoryItem<TCine_Event, TCine_AlphaRotation, TCine_AlphaRotation, TCine_ScrollingTextureRotation> TCine_AlphaRotation::sm_aFactoryItemTCine_AlphaRotation;
-template TCine_AlphaRotation* TCineEventPool<TCine_AlphaRotation>::Alloc();
-template struct TPropertyDef<TCine_DiffuseScale, TCine_ScrollingTextureScale>;
-template struct TFactoryItem<TCine_Event, TCine_DiffuseScale, TCine_DiffuseScale, TCine_ScrollingTextureScale>;
-template TFactoryItem<TCine_Event, TCine_DiffuseScale, TCine_DiffuseScale, TCine_ScrollingTextureScale>::~TFactoryItem();
+
+
+
+
 TFactoryItem<TCine_Event, TCine_DiffuseScale, TCine_DiffuseScale, TCine_ScrollingTextureScale> TCine_DiffuseScale::sm_aFactoryItemTCine_DiffuseScale;
-template TCine_DiffuseScale* TCineEventPool<TCine_DiffuseScale>::Alloc();
-template struct TPropertyDef<TCine_SpecularScale, TCine_ScrollingTextureScale>;
-template struct TFactoryItem<TCine_Event, TCine_SpecularScale, TCine_SpecularScale, TCine_ScrollingTextureScale>;
-template TFactoryItem<TCine_Event, TCine_SpecularScale, TCine_SpecularScale, TCine_ScrollingTextureScale>::~TFactoryItem();
+
+
+
+
 TFactoryItem<TCine_Event, TCine_SpecularScale, TCine_SpecularScale, TCine_ScrollingTextureScale> TCine_SpecularScale::sm_aFactoryItemTCine_SpecularScale;
-template TCine_SpecularScale* TCineEventPool<TCine_SpecularScale>::Alloc();
-template struct TPropertyDef<TCine_NormalScale, TCine_ScrollingTextureScale>;
-template struct TFactoryItem<TCine_Event, TCine_NormalScale, TCine_NormalScale, TCine_ScrollingTextureScale>;
-template TFactoryItem<TCine_Event, TCine_NormalScale, TCine_NormalScale, TCine_ScrollingTextureScale>::~TFactoryItem();
+
+
+
+
 TFactoryItem<TCine_Event, TCine_NormalScale, TCine_NormalScale, TCine_ScrollingTextureScale> TCine_NormalScale::sm_aFactoryItemTCine_NormalScale;
-template TCine_NormalScale* TCineEventPool<TCine_NormalScale>::Alloc();
-template struct TPropertyDef<TCine_AlphaScale, TCine_ScrollingTextureScale>;
-template struct TFactoryItem<TCine_Event, TCine_AlphaScale, TCine_AlphaScale, TCine_ScrollingTextureScale>;
-template TFactoryItem<TCine_Event, TCine_AlphaScale, TCine_AlphaScale, TCine_ScrollingTextureScale>::~TFactoryItem();
+
+
+
+
 TFactoryItem<TCine_Event, TCine_AlphaScale, TCine_AlphaScale, TCine_ScrollingTextureScale> TCine_AlphaScale::sm_aFactoryItemTCine_AlphaScale;
-template TCine_AlphaScale* TCineEventPool<TCine_AlphaScale>::Alloc();
-template struct TFactoryDef<TCine_Event>;
-template TFactoryDef<TCine_Event>::~TFactoryDef();
-template TCoreProperty_Object* TCorePropertyHandler::Prop_AddInstPtr<IObject>(const char*, IInstancePtr<IObject>&, unsigned short);
-template TCoreProperty_Object* TCorePropertyHandler::Prop_AddInstPtr<IEnabler>(const char*, IInstancePtr<IEnabler>&, unsigned short);
-template TCoreProperty_Object* TCorePropertyHandler::Prop_AddInstPtrList<IObject>(const char*, TArray<IInstancePtr<IObject> >&, short, unsigned short);
+
+
+
+
+
+
 
 void TCine_AnimationTrigger::OnPropChanged(TCinematic* pCinematic) // FUNCTION: SHH 0x1077a700
 {

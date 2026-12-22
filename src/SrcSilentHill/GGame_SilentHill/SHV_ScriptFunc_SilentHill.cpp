@@ -3238,14 +3238,14 @@ namespace scripting { struct TScriptCharacter; }
 // FUNCTION: SHH 0x10de3e80 ?Expand@?$TArray@PAUTScriptCharacter@scripting@@@@AAEXH@Z
 // FUNCTION: SHH 0x10de3f20 ?MoveToNewBuffer@?$TArray@PAUTScriptCharacter@scripting@@@@AAEXXZ
 
-template int TArray<scripting::TScriptCharacter*>::Add(scripting::TScriptCharacter* const&);
-template void TArray<scripting::TScriptCharacter*>::Expand(int);
-template void TArray<scripting::TScriptCharacter*>::MoveToNewBuffer();
+
+
+
 
 // FUNCTION: SHH 0x10de3bd0 ??$rtti_cast@UTCamComGrapple@@@@YAPAUTCamComGrapple@@PAUTRTTI@@@Z
-template TCamComGrapple* rtti_cast<TCamComGrapple>(TRTTI*);
+
 // FUNCTION: SHH 0x10de3c40 ??$rtti_cast@UTCamComAlignedMelee@@@@YAPAUTCamComAlignedMelee@@PAUTRTTI@@@Z
-template TCamComAlignedMelee* rtti_cast<TCamComAlignedMelee>(TRTTI*);
+
 
 
 void char_script_BaseCharacter::Hud_DeactivateFlashlightBar() // FUNCTION: SHH 0x10de0180 // Pending comparison with the retail body.
@@ -3270,17 +3270,17 @@ void char_script_BaseCharacter::Hud_TurnOffAmmoCountInstantly() // FUNCTION: SHH
 
 
 // FUNCTION: SHH 0x10de3810 ??_ETRndVisualHint_MotionBlurNudge@@UAEPAXI@Z
-template IElle* rtti_cast<IElle>(TRTTI*); // FUNCTION: SHH 0x10de39a0
-template INeedler* rtti_cast<INeedler>(TRTTI*); // FUNCTION: SHH 0x10de3a10
-template IOrder* rtti_cast<IOrder>(TRTTI*); // FUNCTION: SHH 0x10de3a80
-template ISepulcher* rtti_cast<ISepulcher>(TRTTI*); // FUNCTION: SHH 0x10de3af0
-template TWeaponComponentAmmo* rtti_cast<TWeaponComponentAmmo>(TRTTI*); // FUNCTION: SHH 0x10de3b60
-template IBloodBoss* rtti_cast<IBloodBoss>(TRTTI*); // FUNCTION: SHH 0x10de3cb0
-template IAmnion* rtti_cast<IAmnion>(TRTTI*); // FUNCTION: SHH 0x10de3d20
+// FUNCTION: SHH 0x10de39a0
+// FUNCTION: SHH 0x10de3a10
+// FUNCTION: SHH 0x10de3a80
+// FUNCTION: SHH 0x10de3af0
+// FUNCTION: SHH 0x10de3b60
+// FUNCTION: SHH 0x10de3cb0
+// FUNCTION: SHH 0x10de3d20
 // FUNCTION: SHH 0x10de3d90 ?At@?$TArray@UTRule_WeaponLayerRule@TCharScript_Navigation@@@@QAEAAUTRule_WeaponLayerRule@TCharScript_Navigation@@H@Z // Verify the weapon-layer array instance.
-template TCharScript_Navigation::TRule_WeaponLayerRule& TArray<TCharScript_Navigation::TRule_WeaponLayerRule>::At(int);
+
 // FUNCTION: SHH 0x10de3fd0 ??$SortProspects@UTSortProspectsStalkStateSHV@@@TTargetFinder@@IAEXAAU?$TArray@UTGTargetProspect@@@@AAUTSortProspectsStalkStateSHV@@@Z
-template void TTargetFinder::SortProspects<TSortProspectsStalkStateSHV>(TArray<TGTargetProspect>&, TSortProspectsStalkStateSHV&);
+
 // FUNCTION: SHH 0x10de4ed0 ??$make_heap@PAUTGTargetProspect@@UTSortProspectsStalkStateSHV@@@std@@YAXPAUTGTargetProspect@@0UTSortProspectsStalkStateSHV@@@Z // Template emission or compiler-generated body remains to be verified.
 // FUNCTION: SHH 0x10de5340 ??$_Sort_heap@PAUTGTargetProspect@@UTSortProspectsStalkStateSHV@@@std@@YAXPAUTGTargetProspect@@0UTSortProspectsStalkStateSHV@@@Z // Template emission or compiler-generated body remains to be verified.
 // FUNCTION: SHH 0x10de56f0 ??$_Adjust_heap@PAUTGTargetProspect@@HU1@UTSortProspectsStalkStateSHV@@@std@@YAXPAUTGTargetProspect@@HHU1@UTSortProspectsStalkStateSHV@@@Z // Template emission or compiler-generated body remains to be verified.

@@ -1666,68 +1666,68 @@ void _UI::TUIHelpButtonScript::TurnOffButtons(int numberOfButtons) // FUNCTION: 
 		pController->Trigger(0);
 }
 
-template TArray<_UI::TSubtitleData*>::TArray();
-template TArray<_UI::TSubtitleData*>::~TArray();
-template void TArray<_UI::TSubtitleData*>::OnHeapSwitch();
-template void TArray<_UI::TSubtitleData*>::OnHeapReset();
-template int TArray<_UI::TSubtitleData*>::Add(_UI::TSubtitleData* const&);
-template bool TArray<_UI::TSubtitleData*>::Remove(int);
-template TArray<_UI::TTextMessageData*>::TArray();
-template TArray<_UI::TTextMessageData*>::~TArray();
-template void TArray<_UI::TTextMessageData*>::OnHeapSwitch();
-template void TArray<_UI::TTextMessageData*>::OnHeapReset();
-template int TArray<_UI::TTextMessageData*>::Add(_UI::TTextMessageData* const&);
-template void TArray<_UI::TTextMessageData*>::InsertAtIndex(int, _UI::TTextMessageData* const&);
-template bool TArray<_UI::TTextMessageData*>::Remove(int);
-template void TArray<_UI::TSubtitleData*>::Clear();
-template _UI::TSubtitleData*& TArray<_UI::TSubtitleData*>::At(int);
-template void TArray<_UI::TSubtitleData*>::Erase(_UI::TSubtitleData**, _UI::TSubtitleData**);
-template void TArray<_UI::TSubtitleData*>::Expand(int);
-template void TArray<_UI::TSubtitleData*>::MoveToNewBuffer();
-template void TArray<_UI::TTextMessageData*>::Clear();
-template _UI::TTextMessageData*& TArray<_UI::TTextMessageData*>::At(int);
-template _UI::TTextMessageData* const& TArray<_UI::TTextMessageData*>::At(int)const ;
-template void TArray<_UI::TTextMessageData*>::Erase(_UI::TTextMessageData**, _UI::TTextMessageData**);
-template void TArray<_UI::TTextMessageData*>::Expand(int);
-template void TArray<_UI::TTextMessageData*>::MoveToNewBuffer();
-template void TArray<_UI::TSubtitleData*>::SetAllocLength(int);
-template _UI::TSubtitleData** TArray<_UI::TSubtitleData*>::Allocate(int);
-template void TArray<_UI::TTextMessageData*>::SetAllocLength(int);
-template _UI::TTextMessageData** TArray<_UI::TTextMessageData*>::Allocate(int);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // FUNCTION: SHH 0x10da9fe0 ??_E?$TArray@PAUTSubtitleData@_UI@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10daa020 ??_E?$TArray@PAUTTextMessageData@_UI@@@@UAEPAXI@Z
 
 // Explicit instantiations emitted by this unit.
 // FUNCTION: SHH 0x10da9910 ??0?$TArray@UTResponseData@_UI@@@@QAE@XZ
-template TArray<_UI::TResponseData>::TArray();
+
 // FUNCTION: SHH 0x10da9990 ??1?$TArray@UTResponseData@_UI@@@@UAE@XZ
-template TArray<_UI::TResponseData>::~TArray();
+
 // FUNCTION: SHH 0x10da9aa0 ?OnHeapSwitch@?$TArray@UTResponseData@_UI@@@@UAEXXZ
-template void TArray<_UI::TResponseData>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10da9ae0 ?OnHeapReset@?$TArray@UTResponseData@_UI@@@@UAEXXZ
-template void TArray<_UI::TResponseData>::OnHeapReset();
+
 // FUNCTION: SHH 0x10da9bc0 ?Add@?$TArray@UTResponseData@_UI@@@@QAEHABUTResponseData@_UI@@@Z
-template int TArray<_UI::TResponseData>::Add(_UI::TResponseData const&);
+
 // FUNCTION: SHH 0x10da9d10 ??$ClearAndDelete@U?$TArray@PAUTSubtitleData@_UI@@@@@@YAXAAU?$TArray@PAUTSubtitleData@_UI@@@@@Z
-template void ClearAndDelete<TArray<_UI::TSubtitleData*> >(TArray<_UI::TSubtitleData*>&);
+
 // FUNCTION: SHH 0x10da9e50 ??$ClearAndDelete@U?$TArray@PAUTTextMessageData@_UI@@@@@@YAXAAU?$TArray@PAUTTextMessageData@_UI@@@@@Z
-template void ClearAndDelete<TArray<_UI::TTextMessageData*> >(TArray<_UI::TTextMessageData*>&);
+
 // FUNCTION: SHH 0x10da9f70 ??$rtti_cast@UTUIControllerScreenItemModifier@_UI@@@@YAPAUTUIControllerScreenItemModifier@_UI@@PAUTRTTI@@@Z
-template _UI::TUIControllerScreenItemModifier* rtti_cast<_UI::TUIControllerScreenItemModifier>(TRTTI*);
+
 // FUNCTION: SHH 0x10daab90 ?At@?$TArray@UTResponseData@_UI@@@@QAEAAUTResponseData@_UI@@H@Z
-template _UI::TResponseData& TArray<_UI::TResponseData>::At(int);
+
 // FUNCTION: SHH 0x10daac80 ?Expand@?$TArray@UTResponseData@_UI@@@@AAEXH@Z
-template void TArray<_UI::TResponseData>::Expand(int);
+
 // FUNCTION: SHH 0x10daad20 ?MoveToNewBuffer@?$TArray@UTResponseData@_UI@@@@AAEXXZ
-template void TArray<_UI::TResponseData>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10daaef0 ?At@?$TArray@UTUIHelpButtonData@@@@QAEAAUTUIHelpButtonData@@H@Z
-template TUIHelpButtonData& TArray<TUIHelpButtonData>::At(int);
+
 // FUNCTION: SHH 0x10dab3e0 ?SetAllocLength@?$TArray@UTResponseData@_UI@@@@QAEXH@Z
-template void TArray<_UI::TResponseData>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10dab610 ?Allocate@?$TArray@UTResponseData@_UI@@@@CAPAUTResponseData@_UI@@H@Z
-template _UI::TResponseData* TArray<_UI::TResponseData>::Allocate(int);
+
 // FUNCTION: SHH 0x10dab660 ?Erase@?$TArray@UTResponseData@_UI@@@@QAEXPAUTResponseData@_UI@@0@Z
-template void TArray<_UI::TResponseData>::Erase(_UI::TResponseData*, _UI::TResponseData*);
+
 // FUNCTION: SHH 0x10daa060 ??_G?$TArray@UTResponseData@_UI@@@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x10da7fa0 ??_GTUISubtitleScript@_UI@@UAEPAXI@Z
@@ -1740,7 +1740,7 @@ template void TArray<_UI::TResponseData>::Erase(_UI::TResponseData*, _UI::TRespo
 // FUNCTION: SHH 0x10da8f50 ??_GTUIHelpButtonScript@_UI@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x10daae00 ?At@?$TArray@UTDialogueTreeUIData@@@@QBEABUTDialogueTreeUIData@@H@Z
-template TDialogueTreeUIData const& TArray<TDialogueTreeUIData>::At(int)const ;
+
 // FUNCTION: SHH 0x10da87a0 ??1TUIAmmoCountData@_UI@@QAE@XZ
 
 // FUNCTION: SHH 0x10da8c50 ??_GTUISelectionHighlightScript@_UI@@UAEPAXI@Z

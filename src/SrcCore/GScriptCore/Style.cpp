@@ -1481,52 +1481,52 @@ void scripting::TStyle::SetParams40AnimAndCenter(float throttle, float movex, fl
 
 // Explicit instantiations emitted by this unit.
 // FUNCTION: SHH 0x111b4320 ?Clear@?$TArray@UTAnimRef@TStyle@scripting@@@@QAEXXZ
-template void TArray<scripting::TStyle::TAnimRef>::Clear();
+
 // FUNCTION: SHH 0x111b43c0 ?Add@?$TArray@UTAnimRef@TStyle@scripting@@@@QAEHABUTAnimRef@TStyle@scripting@@@Z
-template int TArray<scripting::TStyle::TAnimRef>::Add(scripting::TStyle::TAnimRef const&);
+
 // FUNCTION: SHH 0x111b4530 ?Reset@?$TArray@UTStyle@scripting@@@@QAEXXZ
-template void TArray<scripting::TStyle>::Reset();
+
 // FUNCTION: SHH 0x111b45f0 ?Add@?$TArray@UTStyle@scripting@@@@QAEHABUTStyle@scripting@@@Z
-template int TArray<scripting::TStyle>::Add(scripting::TStyle const&);
+
 // FUNCTION: SHH 0x111b4900 ??0?$TArray@UTAnimRef@TStyle@scripting@@@@QAE@ABU0@@Z
-template TArray<scripting::TStyle::TAnimRef>::TArray(TArray<scripting::TStyle::TAnimRef> const&);
+
 // FUNCTION: SHH 0x111b49d0 ?Expand@?$TArray@UTAnimRef@TStyle@scripting@@@@AAEXH@Z
-template void TArray<scripting::TStyle::TAnimRef>::Expand(int);
+
 // FUNCTION: SHH 0x111b4a70 ?MoveToNewBuffer@?$TArray@UTAnimRef@TStyle@scripting@@@@AAEXXZ
-template void TArray<scripting::TStyle::TAnimRef>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x111b4b50 ??0?$TArray@UTStyle@scripting@@@@QAE@ABU0@@Z
-template TArray<scripting::TStyle>::TArray(TArray<scripting::TStyle> const&);
+
 // FUNCTION: SHH 0x111b4c20 ?At@?$TArray@UTStyle@scripting@@@@QAEAAUTStyle@scripting@@H@Z
-template scripting::TStyle& TArray<scripting::TStyle>::At(int);
+
 // FUNCTION: SHH 0x111b4d10 ?SetAllocLength@?$TArray@UTStyle@scripting@@@@QAEXH@Z
-template void TArray<scripting::TStyle>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x111b4e80 ?Expand@?$TArray@UTStyle@scripting@@@@AAEXH@Z
-template void TArray<scripting::TStyle>::Expand(int);
+
 // FUNCTION: SHH 0x111b4f20 ?MoveToNewBuffer@?$TArray@UTStyle@scripting@@@@AAEXXZ
-template void TArray<scripting::TStyle>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x111b4fa0 ?Add@?$TArray@UTAnimRef@TStyle@scripting@@@@QAEXABU1@@Z
-template void TArray<scripting::TStyle::TAnimRef>::Add(TArray<scripting::TStyle::TAnimRef> const&);
+
 // FUNCTION: SHH 0x111b5030 ?SetAllocLength@?$TArray@UTAnimRef@TStyle@scripting@@@@QAEXH@Z
-template void TArray<scripting::TStyle::TAnimRef>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x111b5270 ?Allocate@?$TArray@UTAnimRef@TStyle@scripting@@@@CAPAUTAnimRef@TStyle@scripting@@H@Z
-template scripting::TStyle::TAnimRef* TArray<scripting::TStyle::TAnimRef>::Allocate(int);
+
 // FUNCTION: SHH 0x111b52c0 ?Add@?$TArray@UTStyle@scripting@@@@QAEXABU1@@Z
-template void TArray<scripting::TStyle>::Add(TArray<scripting::TStyle> const&);
+
 // FUNCTION: SHH 0x111b5350 ?Erase@?$TArray@UTStyle@scripting@@@@QAEXPAUTStyle@scripting@@0@Z
-template void TArray<scripting::TStyle>::Erase(scripting::TStyle*, scripting::TStyle*);
+
 // FUNCTION: SHH 0x111b5440 ?Allocate@?$TArray@UTStyle@scripting@@@@CAPAUTStyle@scripting@@H@Z
-template scripting::TStyle* TArray<scripting::TStyle>::Allocate(int);
+
 // FUNCTION: SHH 0x111b5610 ??4?$TArray@UTAnimRef@TStyle@scripting@@@@QAEAAU0@ABU0@@Z
-template TArray<scripting::TStyle::TAnimRef>& TArray<scripting::TStyle::TAnimRef>::operator=(TArray<scripting::TStyle::TAnimRef> const&);
+
 // FUNCTION: SHH 0x111b56f0 ?Erase@?$TArray@UTAnimRef@TStyle@scripting@@@@QAEXPAUTAnimRef@TStyle@scripting@@0@Z
-template void TArray<scripting::TStyle::TAnimRef>::Erase(scripting::TStyle::TAnimRef*, scripting::TStyle::TAnimRef*);
+
 // FUNCTION: SHH 0x111b5800 ??$Add@PBUTAnimRef@TStyle@scripting@@@?$TArray@UTAnimRef@TStyle@scripting@@@@QAEXPBUTAnimRef@TStyle@scripting@@0@Z
-template void TArray<scripting::TStyle::TAnimRef>::Add<scripting::TStyle::TAnimRef const*>(scripting::TStyle::TAnimRef const*, scripting::TStyle::TAnimRef const*);
+
 // FUNCTION: SHH 0x111b5840 ??4?$TArray@UTStyle@scripting@@@@QAEAAU0@ABU0@@Z
-template TArray<scripting::TStyle>& TArray<scripting::TStyle>::operator=(TArray<scripting::TStyle> const&);
+
 // FUNCTION: SHH 0x111b5920 ??$Add@PBUTStyle@scripting@@@?$TArray@UTStyle@scripting@@@@QAEXPBUTStyle@scripting@@0@Z
-template void TArray<scripting::TStyle>::Add<scripting::TStyle const*>(scripting::TStyle const*, scripting::TStyle const*);
+
 // FUNCTION: SHH 0x111b5a20 ?Reset@?$TArray@UTAnimRef@TStyle@scripting@@@@QAEXXZ
-template void TArray<scripting::TStyle::TAnimRef>::Reset();
+
 // FUNCTION: SHH 0x111b5490 ??$UninitializedCopy@PAUTStyle@scripting@@PAU12@@opt@@YAXPAUTStyle@scripting@@00@Z
 // FUNCTION: SHH 0x111b5960 ??$MoveOpt@PAUTStyle@scripting@@PAU12@@detail@opt@@YAXPAUTStyle@scripting@@00U?$IsPODTag@$0A@@01@@Z

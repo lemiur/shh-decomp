@@ -170,25 +170,25 @@ void TPoseBlendViewMapper::GetWorldMtxAtPose(int nPose, TMatrix4& mat) // FUNCTI
 // FUNCTION: SHH 0x10714ac0 ??_E?$TArray@UTPoseInformation@@@@UAEPAXI@Z
 
 // FUNCTION: SHH 0x107146c0 ??0?$TArray@UTPoseInformation@@@@QAE@XZ
-template TArray<TPoseInformation>::TArray();
+
 // FUNCTION: SHH 0x10714740 ??1?$TArray@UTPoseInformation@@@@UAE@XZ
-template TArray<TPoseInformation>::~TArray();
+
 // FUNCTION: SHH 0x10714850 ?OnHeapSwitch@?$TArray@UTPoseInformation@@@@UAEXXZ
-template void TArray<TPoseInformation>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10714890 ?OnHeapReset@?$TArray@UTPoseInformation@@@@UAEXXZ
-template void TArray<TPoseInformation>::OnHeapReset();
+
 // FUNCTION: SHH 0x10714970 ?SetLength@?$TArray@UTPoseInformation@@@@QAEXHABUTPoseInformation@@@Z
-template void TArray<TPoseInformation>::SetLength(int, TPoseInformation const&);
+
 // FUNCTION: SHH 0x10714b00 ?At@?$TArray@UTPoseInformation@@@@QAEAAUTPoseInformation@@H@Z
-template TPoseInformation& TArray<TPoseInformation>::At(int);
+
 // FUNCTION: SHH 0x10714bf0 ?Erase@?$TArray@UTPoseInformation@@@@QAEXPAUTPoseInformation@@0@Z
-template void TArray<TPoseInformation>::Erase(TPoseInformation*, TPoseInformation*);
+
 // FUNCTION: SHH 0x10714cf0 ?SetAllocLength@?$TArray@UTPoseInformation@@@@QAEXH@Z // Needs the pose sampling and interpolation, or the original array helper emission.
-template void TArray<TPoseInformation>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10714ea0 ?Expand@?$TArray@UTPoseInformation@@@@AAEXH@Z
-template void TArray<TPoseInformation>::Expand(int);
+
 // FUNCTION: SHH 0x10714f40 ?Allocate@?$TArray@UTPoseInformation@@@@CAPAUTPoseInformation@@H@Z
-template TPoseInformation* TArray<TPoseInformation>::Allocate(int);
+
 
 // FUNCTION: SHH 0x10714f90 ??$UninitializedCopy@PAUTPoseInformation@@PAU1@@opt@@YAXPAUTPoseInformation@@00@Z
 // FUNCTION: SHH 0x10715050 ??$Move@PAUTPoseInformation@@PAU1@@opt@@YAXPAUTPoseInformation@@00@Z

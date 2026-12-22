@@ -855,9 +855,9 @@ bool TInputDeviceController::Poll() // FUNCTION: SHH 0x10f4b390
 // FUNCTION: SHH 0x10f4c720 ?Add@?$TArray@PAUTInputDevice@@@@QAEHABQAUTInputDevice@@@Z
 // FUNCTION: SHH 0x10f4c880 ?MoveToNewBuffer@?$TArray@PAUTInputDevice@@@@AAEXXZ
 
-template int TArray<TInputDevice*>::Add(TInputDevice* const&);
-template void TArray<TInputDevice*>::MoveToNewBuffer();
 
-template TCircularQueue<unsigned char, 60>::TCircularQueue();
-template void TCircularQueue<unsigned char, 60>::Add(const unsigned char&);
-template unsigned char& TCircularQueue<unsigned char, 60>::operator[](int);
+
+
+
+
+

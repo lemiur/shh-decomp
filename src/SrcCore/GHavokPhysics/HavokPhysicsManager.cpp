@@ -366,47 +366,47 @@ namespace physics { struct TObjectInterface; }
 // FUNCTION: SHH 0x10f96460 ?OnHeapSwitch@?$TArray@PAUTObjectInterface@physics@@@@UAEXXZ
 // FUNCTION: SHH 0x10f964a0 ?OnHeapReset@?$TArray@PAUTObjectInterface@physics@@@@UAEXXZ
 
-template TArray<physics::TObjectInterface*>::TArray();
-template TArray<physics::TObjectInterface*>::~TArray();
-template void TArray<physics::TObjectInterface*>::OnHeapSwitch();
-template void TArray<physics::TObjectInterface*>::OnHeapReset();
+
+
+
+
 // FUNCTION: SHH 0x10f96970 ??_G?$TArray@PAUTObjectInterface@physics@@@@UAEPAXI@Z
 
 namespace physics { struct TCollisionRep; }
 
 // FUNCTION: SHH 0x10f96560 ??1?$THash@PAUTCollisionRep@physics@@@@QAE@XZ
-template THash<physics::TCollisionRep*>::~THash();
+
 // FUNCTION: SHH 0x10f965b0 ?SetDivisor@?$THash@PAUTCollisionRep@physics@@@@QAEXI@Z
-template void THash<physics::TCollisionRep*>::SetDivisor(unsigned int);
+
 // FUNCTION: SHH 0x10f96790 ?Insert@?$THash@PAUTCollisionRep@physics@@@@QAE_NIPAUTCollisionRep@physics@@@Z
-template bool THash<physics::TCollisionRep*>::Insert(unsigned int, physics::TCollisionRep*);
+
 // FUNCTION: SHH 0x10f968b0 ?Remove@?$THash@PAUTCollisionRep@physics@@@@QAE_NI@Z
-template bool THash<physics::TCollisionRep*>::Remove(unsigned int);
+
 // FUNCTION: SHH 0x10f96af0 ?FreeNode@?$THash@PAUTCollisionRep@physics@@@@IAEXPAUTHashNode@1@@Z
-template void THash<physics::TCollisionRep*>::FreeNode(THash<physics::TCollisionRep*>::THashNode*);
+
 // FUNCTION: SHH 0x10f96b80 ?Clear@?$THash@PAUTCollisionRep@physics@@@@QAEXXZ
-template void THash<physics::TCollisionRep*>::Clear();
+
 
 // FUNCTION: SHH 0x10f95e30 ?RemoveFromList@?$TEntityNode@UTObjectInterface@physics@@@@QAEXXZ
-template void TEntityNode<physics::TObjectInterface>::RemoveFromList();
+
 // FUNCTION: SHH 0x10f95eb0 ?AddToList@?$TEntityNode@UTObjectInterface@physics@@@@QAEXPAU1@@Z
-template void TEntityNode<physics::TObjectInterface>::AddToList(TEntityNode<physics::TObjectInterface>*);
+
 // FUNCTION: SHH 0x10f95f60 ?AddToList@?$TEntityNode@UTRigidBody@physics@@@@QAEXPAU1@@Z
-template void TEntityNode<physics::TRigidBody>::AddToList(TEntityNode<physics::TRigidBody>*);
+
 // FUNCTION: SHH 0x10f96010 ?RemoveFromList@?$TEntityNode@UTPhantom@physics@@@@QAEXXZ
-template void TEntityNode<physics::TPhantom>::RemoveFromList();
+
 // FUNCTION: SHH 0x10f96090 ?AddToList@?$TEntityNode@UTPhantom@physics@@@@QAEXPAU1@@Z
-template void TEntityNode<physics::TPhantom>::AddToList(TEntityNode<physics::TPhantom>*);
+
 // FUNCTION: SHH 0x10f96140 ?RemoveFromList@?$TEntityNode@UTCharacterProxy@physics@@@@QAEXXZ
-template void TEntityNode<physics::TCharacterProxy>::RemoveFromList();
+
 // FUNCTION: SHH 0x10f961c0 ?AddToList@?$TEntityNode@UTCharacterProxy@physics@@@@QAEXPAU1@@Z
-template void TEntityNode<physics::TCharacterProxy>::AddToList(TEntityNode<physics::TCharacterProxy>*);
+
 // FUNCTION: SHH 0x10f96270 ?RemoveFromList@?$TEntityNode@UTRigidBody@physics@@@@QAEXXZ
-template void TEntityNode<physics::TRigidBody>::RemoveFromList();
+
 // FUNCTION: SHH 0x10f96820 ?Find@?$THash@PAUTCollisionRep@physics@@@@QAEPAUTCollisionRep@physics@@I@Z
-template physics::TCollisionRep* THash<physics::TCollisionRep*>::Find(unsigned int);
+
 
 // FUNCTION: SHH 0x10f969b0 ?FindItem@?$THash@PAUTCollisionRep@physics@@@@QBE?AUiterator@1@I@Z
-template THash<physics::TCollisionRep*>::iterator THash<physics::TCollisionRep*>::FindItem(unsigned int) const;
+
 // FUNCTION: SHH 0x10f96a70 ?AllocNode@?$THash@PAUTCollisionRep@physics@@@@IAEPAUTHashNode@1@XZ
-template THash<physics::TCollisionRep*>::THashNode* THash<physics::TCollisionRep*>::AllocNode();
+

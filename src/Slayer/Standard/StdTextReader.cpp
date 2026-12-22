@@ -538,31 +538,31 @@ void TTextReader::Dump(const TFileName& pfnFileOut) const // FUNCTION: SHH 0x100
 	StdFile::Close(pFile);
 }
 
-template TArray<TTextReader::TTextLine>::TArray();
-template int TArray<TTextReader::TTextLine>::Length() const;
-template TTextReader::TTextLine* TArray<TTextReader::TTextLine>::Begin();
-template TTextReader::TTextLine* TArray<TTextReader::TTextLine>::End();
-template TTextReader::TTextLine& TArray<TTextReader::TTextLine>::Back();
-template TTextReader::TTextLine& TArray<TTextReader::TTextLine>::operator[](int);
-template TTextReader::TTextLine& TArray<TTextReader::TTextLine>::At(int);
-template int TArray<TTextReader::TTextLine>::Add(const TTextReader::TTextLine&);
-template void TArray<TTextReader::TTextLine>::Erase(TTextReader::TTextLine*, TTextReader::TTextLine*);
-template void TArray<TTextReader::TTextLine>::SetAllocLength(int);
-template void TArray<TTextReader::TTextLine>::Push(const TTextReader::TTextLine&);
-template void TArray<TTextReader::TTextLine>::Expand(int);
-template void TArray<TTextReader::TTextLine>::MoveToNewBuffer();
-template TTextReader::TTextLine* TArray<TTextReader::TTextLine>::Allocate(int);
-template bool type_utils<TTextReader::TTextLine>::IsPtrType();
-template bool type_utils<TTextReader::TTextLine>::IsInGlobalHeap(const TTextReader::TTextLine&);
-template void opt::Destroy(TTextReader::TTextLine*, TTextReader::TTextLine*);
-template void opt::UninitializedCopy(TTextReader::TTextLine*, TTextReader::TTextLine*, TTextReader::TTextLine*);
-template void opt::Move(TTextReader::TTextLine*, TTextReader::TTextLine*, TTextReader::TTextLine*);
-template void opt::detail::DestroyOpt(TTextReader::TTextLine*, TTextReader::TTextLine*, opt::detail::IsPODTag<false>);
-template void opt::detail::UninitializedCopyOpt(TTextReader::TTextLine*, TTextReader::TTextLine*, TTextReader::TTextLine*, opt::detail::IsPODTag<false>);
-template void opt::detail::MoveOpt(TTextReader::TTextLine*, TTextReader::TTextLine*, TTextReader::TTextLine*, opt::detail::IsPODTag<false>);
-template const TString& TArray<TString>::operator[](int) const;
-template const TString& TArray<TString>::At(int) const;
-template void TArray<TString>::Push(const TString&);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x100bc5d0 ??0?$TArray@UTString@@@@QAE@XZ
 // FUNCTION: SHH 0x100bc600 ??0?$TArray@UTTextLine@TTextReader@@@@QAE@XZ

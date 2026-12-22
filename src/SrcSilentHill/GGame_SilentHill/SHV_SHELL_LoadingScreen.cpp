@@ -189,7 +189,7 @@ void _UI::TUILoadingScreenScript::GetNextTip(TIDString& nextTip) // FUNCTION: SH
 }
 
 // FUNCTION: SHH 0x10d994c0 ??$rtti_cast@UTUIControllerTextureSwitcher@_UI@@@@YAPAUTUIControllerTextureSwitcher@_UI@@PAUTRTTI@@@Z
-template _UI::TUIControllerTextureSwitcher* rtti_cast<_UI::TUIControllerTextureSwitcher>(TRTTI*);
+
 
 // FUNCTION: SHH 0x10d99310 ??1TUIScript@_UI@@UAE@XZ
 // FUNCTION: SHH 0x10d99480 ??_GTUILoadingScreenScript@_UI@@UAEPAXI@Z

@@ -4,13 +4,13 @@ struct TAttackTable;
 
 // FUNCTION: SHH 0x10465700 ?At@?$TArray@PAUTAttackTable@@@@QBEABQAUTAttackTable@@H@Z
 
-template TAttackTable* const& TArray<TAttackTable*>::At(int)const ;
+
 
 #include "../../GHavokPhysics/HavokRigidBody.h"
 #include "StdRTTI.h"
 
 // FUNCTION: SHH 0x10465410 ??$rtti_cast@UTRigidBody@physics@@@@YAPAUTRigidBody@physics@@PAUTRTTI@@@Z
-template physics::TRigidBody* rtti_cast<physics::TRigidBody>(TRTTI*);
+
 #include "XMLDataLoader.hpp"
 #include "ICharacter.h"
 #include "ICharacterCapsules.h"
@@ -750,12 +750,12 @@ void TWeaponAttackCapsule::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: 
 }
 
 // FUNCTION: SHH 0x10465480 ??$XML_EnumAttr@H@TXMLPropertyFormatter@@QAE_NPBDAAHPBQBD@Z
-template bool TXMLPropertyFormatter::XML_EnumAttr<int>(char const*, int&, char const* const*);
+
 // FUNCTION: SHH 0x104655c0 ??$XML_Element@UTWeaponAttackCapsule@@@TXMLPropertyFormatter@@QAEXPBDAAUTWeaponAttackCapsule@@00@Z
-template void TXMLPropertyFormatter::XML_Element<TWeaponAttackCapsule>(char const*, TWeaponAttackCapsule&, char const*, char const*);
+
 // FUNCTION: SHH 0x104657f0 ??$XML_EnumAttr@H@TXMLPropertyTextStreamReader@@QAE_NAAUTXMLPropertyFormatter@@PBDAAHPBQBD@Z
-template bool TXMLPropertyTextStreamReader::XML_EnumAttr<int>(TXMLPropertyFormatter&, char const*, int&, char const* const*);
+
 // FUNCTION: SHH 0x10465980 ??$XML_EnumAttr@H@TXMLPropertyTextStreamWriter@@QAE_NAAUTXMLPropertyFormatter@@PBDAAHPBQBD@Z
-template bool TXMLPropertyTextStreamWriter::XML_EnumAttr<int>(TXMLPropertyFormatter&, char const*, int&, char const* const*);
+
 // FUNCTION: SHH 0x10465ae0 ??$XML_Element@UTWeaponAttackCapsule@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTWeaponAttackCapsule@@11@Z
-template void TXMLPropertyTextStreamWriter::XML_Element<TWeaponAttackCapsule>(TXMLPropertyFormatter&, char const*, TWeaponAttackCapsule&, char const*, char const*);
+

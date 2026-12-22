@@ -407,93 +407,93 @@ void INavMeshSwitch::TNavMeshSwitchEvent::Refresh() // FUNCTION: SHH 0x106c6300
 // Compiler-generated and template instances in this object:
 // FUNCTION: SHH 0x106c6810 ??_GINavMeshSwitch@@UAEPAXI@Z // The incomplete IAIHint base shifts the deleting destructor unwind references.
 // FUNCTION: SHH 0x106c6a50 ??0?$TArray@UTNavMeshSwitchEvent@INavMeshSwitch@@@@QAE@XZ
-template TArray<INavMeshSwitch::TNavMeshSwitchEvent>::TArray();
+
 // FUNCTION: SHH 0x106c6ad0 ??1?$TArray@UTNavMeshSwitchEvent@INavMeshSwitch@@@@UAE@XZ
-template TArray<INavMeshSwitch::TNavMeshSwitchEvent>::~TArray();
+
 // FUNCTION: SHH 0x106c6bd0 ?OnHeapSwitch@?$TArray@UTNavMeshSwitchEvent@INavMeshSwitch@@@@UAEXXZ
-template void TArray<INavMeshSwitch::TNavMeshSwitchEvent>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x106c6c10 ?OnHeapReset@?$TArray@UTNavMeshSwitchEvent@INavMeshSwitch@@@@UAEXXZ
-template void TArray<INavMeshSwitch::TNavMeshSwitchEvent>::OnHeapReset();
+
 // FUNCTION: SHH 0x106c6ce0 ??_G?$TArray@UTNavMeshSwitchEvent@INavMeshSwitch@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x106c6d20 ?At@?$TArray@UTNavMeshSwitchEvent@INavMeshSwitch@@@@QAEAAUTNavMeshSwitchEvent@INavMeshSwitch@@H@Z
-template INavMeshSwitch::TNavMeshSwitchEvent& TArray<INavMeshSwitch::TNavMeshSwitchEvent>::At(int);
+
 // FUNCTION: SHH 0x106c6e10 ??$Destroy@PAUTNavMeshSwitchEvent@INavMeshSwitch@@@opt@@YAXPAUTNavMeshSwitchEvent@INavMeshSwitch@@0@Z
-template void opt::Destroy<INavMeshSwitch::TNavMeshSwitchEvent*>(INavMeshSwitch::TNavMeshSwitchEvent*, INavMeshSwitch::TNavMeshSwitchEvent*);
+
 // FUNCTION: SHH 0x106c6ec0 ??$Prop_AddGrpList__@UTNavMeshSwitchEvent@INavMeshSwitch@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTNavMeshSwitchEvent@INavMeshSwitch@@@@FG0H@Z
 // FUNCTION: SHH 0x106c7220 ??1?$TProperty_GroupList@UTNavMeshSwitchEvent@INavMeshSwitch@@@@UAE@XZ
-template TProperty_GroupList<INavMeshSwitch::TNavMeshSwitchEvent>::~TProperty_GroupList();
+
 // FUNCTION: SHH 0x106c7240 ??1TNavMeshSwitchEvent@INavMeshSwitch@@QAE@XZ
 // FUNCTION: SHH 0x106c72b0 ?GetTypeInfo@?$TProperty_GroupList@UTNavMeshSwitchEvent@INavMeshSwitch@@@@UBE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TProperty_GroupList<INavMeshSwitch::TNavMeshSwitchEvent>::GetTypeInfo() const;
+
 // FUNCTION: SHH 0x106c72e0 ?IsTypeOf@?$TProperty_GroupList@UTNavMeshSwitchEvent@INavMeshSwitch@@@@UBE_NUTTypeInfoPrim@@@Z
-template bool TProperty_GroupList<INavMeshSwitch::TNavMeshSwitchEvent>::IsTypeOf(TTypeInfoPrim) const;
+
 // FUNCTION: SHH 0x106c7360 ?GetParentTypeInfo@?$TProperty_GroupList@UTNavMeshSwitchEvent@INavMeshSwitch@@@@UBE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TProperty_GroupList<INavMeshSwitch::TNavMeshSwitchEvent>::GetParentTypeInfo() const;
+
 // FUNCTION: SHH 0x106c7390 ?GetTypeName@?$TProperty_GroupList@UTNavMeshSwitchEvent@INavMeshSwitch@@@@UAEPBDXZ
-template char const* TProperty_GroupList<INavMeshSwitch::TNavMeshSwitchEvent>::GetTypeName();
+
 // FUNCTION: SHH 0x106c73b0 ?NewProperty@?$TProperty_GroupList@UTNavMeshSwitchEvent@INavMeshSwitch@@@@UBEPAUTProperty@@XZ
-template TProperty* TProperty_GroupList<INavMeshSwitch::TNavMeshSwitchEvent>::NewProperty() const;
+
 // FUNCTION: SHH 0x106c7490 ?GetPropertyDataPtrForItem@?$TProperty_GroupList@UTNavMeshSwitchEvent@INavMeshSwitch@@@@UBEPAXQAXF@Z
-template void* TProperty_GroupList<INavMeshSwitch::TNavMeshSwitchEvent>::GetPropertyDataPtrForItem(void* const, short) const;
+
 // FUNCTION: SHH 0x106c74c0 ?GetValue@?$TProperty_GroupList@UTNavMeshSwitchEvent@INavMeshSwitch@@@@UBEPAUTNavMeshSwitchEvent@INavMeshSwitch@@QAXF@Z
-template INavMeshSwitch::TNavMeshSwitchEvent* TProperty_GroupList<INavMeshSwitch::TNavMeshSwitchEvent>::GetValue(void* const, short) const;
+
 // FUNCTION: SHH 0x106c7560 ?SetValue@?$TProperty_GroupList@UTNavMeshSwitchEvent@INavMeshSwitch@@@@UAEXPAXABQAUTNavMeshSwitchEvent@INavMeshSwitch@@F@Z
-template void TProperty_GroupList<INavMeshSwitch::TNavMeshSwitchEvent>::SetValue(void*, INavMeshSwitch::TNavMeshSwitchEvent* const&, short);
+
 // FUNCTION: SHH 0x106c7660 ?SerializeList@?$TProperty_GroupList@UTNavMeshSwitchEvent@INavMeshSwitch@@@@MAEXAAUTArchive@@PAX1@Z
-template void TProperty_GroupList<INavMeshSwitch::TNavMeshSwitchEvent>::SerializeList(TArchive&, void*, void*);
+
 // FUNCTION: SHH 0x106c77a0 ?SerializeItem@?$TProperty_GroupList@UTNavMeshSwitchEvent@INavMeshSwitch@@@@MAEXAAUTArchive@@PAX1F@Z
-template void TProperty_GroupList<INavMeshSwitch::TNavMeshSwitchEvent>::SerializeItem(TArchive&, void*, void*, short);
+
 // FUNCTION: SHH 0x106c7800 ?ConstrainItem@?$TProperty_GroupList@UTNavMeshSwitchEvent@INavMeshSwitch@@@@MAEXPAXF@Z
-template void TProperty_GroupList<INavMeshSwitch::TNavMeshSwitchEvent>::ConstrainItem(void*, short);
+
 // FUNCTION: SHH 0x106c7840 ?NewProperty@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTNavMeshSwitchEvent@INavMeshSwitch@@@@UTNavMeshSwitchEvent@INavMeshSwitch@@UTProperty_GroupInterface@@PAU23@@@UBEPAUTProperty@@XZ
-template TProperty* TPropertyTemplateBase<TProperty_GroupList<INavMeshSwitch::TNavMeshSwitchEvent>, INavMeshSwitch::TNavMeshSwitchEvent, TProperty_GroupInterface, INavMeshSwitch::TNavMeshSwitchEvent*>::NewProperty() const;
+
 // FUNCTION: SHH 0x106c78f0 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTNavMeshSwitchEvent@INavMeshSwitch@@@@UTNavMeshSwitchEvent@INavMeshSwitch@@UTProperty_GroupInterface@@PAU23@@@UAEHQAX0@Z
-template int TPropertyTemplateBase<TProperty_GroupList<INavMeshSwitch::TNavMeshSwitchEvent>, INavMeshSwitch::TNavMeshSwitchEvent, TProperty_GroupInterface, INavMeshSwitch::TNavMeshSwitchEvent*>::AddItem(void* const, void* const);
+
 // FUNCTION: SHH 0x106c79c0 ?RemoveItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTNavMeshSwitchEvent@INavMeshSwitch@@@@UTNavMeshSwitchEvent@INavMeshSwitch@@UTProperty_GroupInterface@@PAU23@@@UAEXQAXF@Z
-template void TPropertyTemplateBase<TProperty_GroupList<INavMeshSwitch::TNavMeshSwitchEvent>, INavMeshSwitch::TNavMeshSwitchEvent, TProperty_GroupInterface, INavMeshSwitch::TNavMeshSwitchEvent*>::RemoveItem(void* const, short);
+
 // FUNCTION: SHH 0x106c7a00 ?GetListLength@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTNavMeshSwitchEvent@INavMeshSwitch@@@@UTNavMeshSwitchEvent@INavMeshSwitch@@UTProperty_GroupInterface@@PAU23@@@UBEHQAX@Z
-template int TPropertyTemplateBase<TProperty_GroupList<INavMeshSwitch::TNavMeshSwitchEvent>, INavMeshSwitch::TNavMeshSwitchEvent, TProperty_GroupInterface, INavMeshSwitch::TNavMeshSwitchEvent*>::GetListLength(void* const) const;
+
 // FUNCTION: SHH 0x106c7a40 ?SetToDefault@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTNavMeshSwitchEvent@INavMeshSwitch@@@@UTNavMeshSwitchEvent@INavMeshSwitch@@UTProperty_GroupInterface@@PAU23@@@UAEXPAX0F@Z
-template void TPropertyTemplateBase<TProperty_GroupList<INavMeshSwitch::TNavMeshSwitchEvent>, INavMeshSwitch::TNavMeshSwitchEvent, TProperty_GroupInterface, INavMeshSwitch::TNavMeshSwitchEvent*>::SetToDefault(void*, void*, short);
+
 // FUNCTION: SHH 0x106c7aa0 ?Serialize@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTNavMeshSwitchEvent@INavMeshSwitch@@@@UTNavMeshSwitchEvent@INavMeshSwitch@@UTProperty_GroupInterface@@PAU23@@@UAEXAAUTArchive@@PAX1F@Z
-template void TPropertyTemplateBase<TProperty_GroupList<INavMeshSwitch::TNavMeshSwitchEvent>, INavMeshSwitch::TNavMeshSwitchEvent, TProperty_GroupInterface, INavMeshSwitch::TNavMeshSwitchEvent*>::Serialize(TArchive&, void*, void*, short);
+
 // FUNCTION: SHH 0x106c7b20 ?Constrain@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTNavMeshSwitchEvent@INavMeshSwitch@@@@UTNavMeshSwitchEvent@INavMeshSwitch@@UTProperty_GroupInterface@@PAU23@@@UAEXPAXF@Z
-template void TPropertyTemplateBase<TProperty_GroupList<INavMeshSwitch::TNavMeshSwitchEvent>, INavMeshSwitch::TNavMeshSwitchEvent, TProperty_GroupInterface, INavMeshSwitch::TNavMeshSwitchEvent*>::Constrain(void*, short);
+
 // FUNCTION: SHH 0x106c7bd0 ?GetList@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTNavMeshSwitchEvent@INavMeshSwitch@@@@UTNavMeshSwitchEvent@INavMeshSwitch@@UTProperty_GroupInterface@@PAU23@@@MBEAAU?$TArray@UTNavMeshSwitchEvent@INavMeshSwitch@@@@QAX@Z
-template TArray<INavMeshSwitch::TNavMeshSwitchEvent>& TPropertyTemplateBase<TProperty_GroupList<INavMeshSwitch::TNavMeshSwitchEvent>, INavMeshSwitch::TNavMeshSwitchEvent, TProperty_GroupInterface, INavMeshSwitch::TNavMeshSwitchEvent*>::GetList(void* const) const;
+
 // FUNCTION: SHH 0x106c7c30 ?GetData@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTNavMeshSwitchEvent@INavMeshSwitch@@@@UTNavMeshSwitchEvent@INavMeshSwitch@@UTProperty_GroupInterface@@PAU23@@@MBEAAUTNavMeshSwitchEvent@INavMeshSwitch@@QAXF@Z
-template INavMeshSwitch::TNavMeshSwitchEvent& TPropertyTemplateBase<TProperty_GroupList<INavMeshSwitch::TNavMeshSwitchEvent>, INavMeshSwitch::TNavMeshSwitchEvent, TProperty_GroupInterface, INavMeshSwitch::TNavMeshSwitchEvent*>::GetData(void* const, short) const;
+
 // FUNCTION: SHH 0x106c7cf0 ?IsEqualItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTNavMeshSwitchEvent@INavMeshSwitch@@@@UTNavMeshSwitchEvent@INavMeshSwitch@@UTProperty_GroupInterface@@PAU23@@@MAE_NPAXPAUTProperty@@00F@Z
-template bool TPropertyTemplateBase<TProperty_GroupList<INavMeshSwitch::TNavMeshSwitchEvent>, INavMeshSwitch::TNavMeshSwitchEvent, TProperty_GroupInterface, INavMeshSwitch::TNavMeshSwitchEvent*>::IsEqualItem(void*, TProperty*, void*, void*, short);
+
 // FUNCTION: SHH 0x106c7d70 ??_E?$TProperty_GroupList@UTNavMeshSwitchEvent@INavMeshSwitch@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x106c7db0 ??4TNavMeshSwitchEvent@INavMeshSwitch@@QAEAAU01@ABU01@@Z
 // FUNCTION: SHH 0x106c7e30 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTNavMeshSwitchEvent@INavMeshSwitch@@@@UTNavMeshSwitchEvent@INavMeshSwitch@@UTProperty_GroupInterface@@PAU23@@@UAEPAXI@Z
 // FUNCTION: SHH 0x106c7e70 ?SetLength@?$TArray@UTNavMeshSwitchEvent@INavMeshSwitch@@@@QAEXHABUTNavMeshSwitchEvent@INavMeshSwitch@@@Z
-template void TArray<INavMeshSwitch::TNavMeshSwitchEvent>::SetLength(int, INavMeshSwitch::TNavMeshSwitchEvent const&);
+
 // FUNCTION: SHH 0x106c7fb0 ?Add@?$TArray@UTNavMeshSwitchEvent@INavMeshSwitch@@@@QAEHABUTNavMeshSwitchEvent@INavMeshSwitch@@@Z
-template int TArray<INavMeshSwitch::TNavMeshSwitchEvent>::Add(INavMeshSwitch::TNavMeshSwitchEvent const&);
+
 // FUNCTION: SHH 0x106c81f0 ?Remove@?$TArray@UTNavMeshSwitchEvent@INavMeshSwitch@@@@QAE_NH@Z
-template bool TArray<INavMeshSwitch::TNavMeshSwitchEvent>::Remove(int);
+
 // FUNCTION: SHH 0x106c8260 ??$rtti_cast@U?$TProperty_GroupList@UTNavMeshSwitchEvent@INavMeshSwitch@@@@@@YAPAU?$TProperty_GroupList@UTNavMeshSwitchEvent@INavMeshSwitch@@@@PAUTRTTI@@@Z
-template TProperty_GroupList<INavMeshSwitch::TNavMeshSwitchEvent>* rtti_cast<TProperty_GroupList<INavMeshSwitch::TNavMeshSwitchEvent> >(TRTTI*);
+
 // FUNCTION: SHH 0x106c82d0 ??0TNavMeshSwitchEvent@INavMeshSwitch@@QAE@ABU01@@Z
 // FUNCTION: SHH 0x106c83a0 ?Erase@?$TArray@UTNavMeshSwitchEvent@INavMeshSwitch@@@@QAEXPAUTNavMeshSwitchEvent@INavMeshSwitch@@0@Z
-template void TArray<INavMeshSwitch::TNavMeshSwitchEvent>::Erase(INavMeshSwitch::TNavMeshSwitchEvent*, INavMeshSwitch::TNavMeshSwitchEvent*);
+
 // FUNCTION: SHH 0x106c8480 ?Expand@?$TArray@UTNavMeshSwitchEvent@INavMeshSwitch@@@@AAEXH@Z
-template void TArray<INavMeshSwitch::TNavMeshSwitchEvent>::Expand(int);
+
 // FUNCTION: SHH 0x106c8520 ?MoveToNewBuffer@?$TArray@UTNavMeshSwitchEvent@INavMeshSwitch@@@@AAEXXZ
-template void TArray<INavMeshSwitch::TNavMeshSwitchEvent>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x106c85a0 ?SetAllocLength@?$TArray@UTNavMeshSwitchEvent@INavMeshSwitch@@@@QAEXH@Z
-template void TArray<INavMeshSwitch::TNavMeshSwitchEvent>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x106c8710 ?Allocate@?$TArray@UTNavMeshSwitchEvent@INavMeshSwitch@@@@CAPAUTNavMeshSwitchEvent@INavMeshSwitch@@H@Z
-template INavMeshSwitch::TNavMeshSwitchEvent* TArray<INavMeshSwitch::TNavMeshSwitchEvent>::Allocate(int);
+
 // FUNCTION: SHH 0x106c8760 ??$UninitializedCopy@PAUTNavMeshSwitchEvent@INavMeshSwitch@@PAU12@@opt@@YAXPAUTNavMeshSwitchEvent@INavMeshSwitch@@00@Z
 // FUNCTION: SHH 0x106c8820 ??$MoveOpt@PAUTNavMeshSwitchEvent@INavMeshSwitch@@PAU12@@detail@opt@@YAXPAUTNavMeshSwitchEvent@INavMeshSwitch@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x106c8910 ?CreateInstance@?$TScriptDefTemplate@UINavMeshSwitch@@@@UAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<INavMeshSwitch>::CreateInstance();
+
 // FUNCTION: SHH 0x106c8a90 ?GetTypeInfo@?$TScriptDefTemplate@UINavMeshSwitch@@@@UAE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TScriptDefTemplate<INavMeshSwitch>::GetTypeInfo();
+
 // FUNCTION: SHH 0x106c8ac0 ?CreateDefaultInstance@?$TScriptDefTemplate@UINavMeshSwitch@@@@MAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<INavMeshSwitch>::CreateDefaultInstance();
+
 // FUNCTION: SHH 0x106c8c60 ??_G?$TScriptDefTemplate@UINavMeshSwitch@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x106c69c0 ?Unset@?@@@@QAEXI@Z

@@ -1543,24 +1543,24 @@ void OnMapUnload() // FUNCTION: SHH 0x111a8a60
 // FUNCTION: SHH 0x111aada0 ?Erase@?$TArray@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@@QAEXPAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@0@Z
 // FUNCTION: SHH 0x111aaeb0 ?Erase@?$TArray@U?$TSequenceEvent@UTAnimEventCondition@scripting@@@scripting@@@@QAEXPAU?$TSequenceEvent@UTAnimEventCondition@scripting@@@scripting@@0@Z
 
-template TArray<scripting::TSequenceEvent<scripting::TFrameRangeCondition> >::TArray();
-template int TArray<scripting::TSequenceEvent<scripting::TFrameRangeCondition> >::Add(scripting::TSequenceEvent<scripting::TFrameRangeCondition> const&);
-template TArray<scripting::TSequenceEvent<scripting::TAnimEventCondition> >::TArray();
-template int TArray<scripting::TSequenceEvent<scripting::TAnimEventCondition> >::Add(scripting::TSequenceEvent<scripting::TAnimEventCondition> const&);
-template TArray<scripting::TLinkedSequence>::TArray();
-template scripting::TSequenceEvent<scripting::TFrameRangeCondition>& TArray<scripting::TSequenceEvent<scripting::TFrameRangeCondition> >::At(int);
-template scripting::TSequenceEvent<scripting::TFrameRangeCondition> const& TArray<scripting::TSequenceEvent<scripting::TFrameRangeCondition> >::At(int)const ;
-template void TArray<scripting::TSequenceEvent<scripting::TFrameRangeCondition> >::Expand(int);
-template void TArray<scripting::TSequenceEvent<scripting::TFrameRangeCondition> >::MoveToNewBuffer();
-template scripting::TSequenceEvent<scripting::TAnimEventCondition>& TArray<scripting::TSequenceEvent<scripting::TAnimEventCondition> >::At(int);
-template void TArray<scripting::TSequenceEvent<scripting::TAnimEventCondition> >::Expand(int);
-template void TArray<scripting::TSequenceEvent<scripting::TAnimEventCondition> >::MoveToNewBuffer();
-template void TArray<scripting::TSequenceEvent<scripting::TFrameRangeCondition> >::SetAllocLength(int);
-template scripting::TSequenceEvent<scripting::TFrameRangeCondition>* TArray<scripting::TSequenceEvent<scripting::TFrameRangeCondition> >::Allocate(int);
-template void TArray<scripting::TSequenceEvent<scripting::TAnimEventCondition> >::SetAllocLength(int);
-template scripting::TSequenceEvent<scripting::TAnimEventCondition>* TArray<scripting::TSequenceEvent<scripting::TAnimEventCondition> >::Allocate(int);
-template void TArray<scripting::TSequenceEvent<scripting::TFrameRangeCondition> >::Erase(scripting::TSequenceEvent<scripting::TFrameRangeCondition>*, scripting::TSequenceEvent<scripting::TFrameRangeCondition>*);
-template void TArray<scripting::TSequenceEvent<scripting::TAnimEventCondition> >::Erase(scripting::TSequenceEvent<scripting::TAnimEventCondition>*, scripting::TSequenceEvent<scripting::TAnimEventCondition>*);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x111aac10 ??$_Sort@PAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@HU?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@std@@YAXPAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@0HU?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@Z // Verify the VC8 sort instantiation against retail.
 // FUNCTION: SHH 0x111aafb0 ??$_Unguarded_partition@PAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@U?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@std@@YA?AU?$pair@PAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@PAU12@@0@PAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@0U?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@3@@Z // Verify the VC8 sort instantiation against retail.
@@ -1571,4 +1571,4 @@ template void TArray<scripting::TSequenceEvent<scripting::TAnimEventCondition> >
 // FUNCTION: SHH 0x111abfc0 ??$_Adjust_heap@PAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@HU12@U?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@std@@YAXPAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@HHU12@U?$TSortEvents@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@2@@Z // Verify the VC8 sort instantiation against retail.
 // FUNCTION: SHH 0x111ac160 ??$_Rotate@PAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@HU12@@std@@YAXPAU?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@00PAH0@Z // Verify the VC8 sort instantiation against retail.
 // FUNCTION: SHH 0x111a9f60 ??$FindNextEventTime@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@scripting@@YAHAAHABU?$TArray@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@@M_N@Z
-template int scripting::FindNextEventTime<scripting::TSequenceEvent<scripting::TFrameRangeCondition> >(int&, const TArray<scripting::TSequenceEvent<scripting::TFrameRangeCondition> >&, float, bool);
+

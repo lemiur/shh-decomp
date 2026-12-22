@@ -744,58 +744,58 @@ void TNMArea::BuildArea(const unsigned char areaIdx, const TArray<TVector>& inVe
 // FUNCTION: SHH 0x108a6480 ??$MoveOpt@PAUTNMEdgeAtr@@PAU1@@detail@opt@@YAXPAUTNMEdgeAtr@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x108a6550 ??$placement_new@UTNMEdgeAtr@@U1@@@YAPAUTNMEdgeAtr@@PAXABU0@@Z
 
-template TArray<TBoundBox>::~TArray();
-template void TArray<TBoundBox>::Reset();
-template void TArray<TBoundBox>::OnHeapSwitch();
-template void TArray<TBoundBox>::OnHeapReset();
-template void TArray<TBoundBox>::SetLength(int nElement, const TBoundBox& value);
-template int TArray<TBoundBox>::Add(const TBoundBox& value);
-template bool TArray<TBoundBox>::Remove(int i);
-template int TArray<TNMFaceSector>::Add(const TNMFaceSector& value);
-template bool TArray<TNMFaceSector>::Remove(int i);
-template int TArray<TNMEdge>::Add(const TNMEdge& value);
-template void TArray<TNMFace>::Clear();
-template int TArray<TNMFace>::Add(const TNMFace& value);
-template int TArray<TNMFaceAtr>::Add(const TNMFaceAtr& value);
-template TArray<unsigned short>::TArray(const TArray<unsigned short>& srcArray);
-template void TArray<TBoundBox>::Erase(TBoundBox* first, TBoundBox* last);
-template void TArray<TBoundBox>::Expand(int newCount);
-template void TArray<TBoundBox>::MoveToNewBuffer();
-template TNMFaceSector& TArray<TNMFaceSector>::At(int _idx);
-template void TArray<TNMFaceSector>::Erase(TNMFaceSector* first, TNMFaceSector* last);
-template void TArray<TNMFaceSector>::Expand(int newCount);
-template void TArray<TNMFaceSector>::MoveToNewBuffer();
-template void opt::Destroy<TNMFaceSector *>(TNMFaceSector* first, TNMFaceSector* last);
-template const TVector& TArray<TVector>::At(int _idx) const;
-template const TNMEdge& TArray<TNMEdge>::At(int _idx) const;
-template void TArray<TNMEdge>::Expand(int newCount);
-template void TArray<TNMEdge>::MoveToNewBuffer();
-template void TArray<TNMFace>::Expand(int newCount);
-template void TArray<TNMFace>::MoveToNewBuffer();
-template void opt::Destroy<TNMFace *>(TNMFace* first, TNMFace* last);
-template TNMFaceAtr& TArray<TNMFaceAtr>::At(int _idx);
-template void TArray<TNMFaceAtr>::Expand(int newCount);
-template void TArray<TNMFaceAtr>::MoveToNewBuffer();
-template void TArray<TBoundBox>::SetAllocLength(int nElement);
-template TBoundBox* TArray<TBoundBox>::Allocate(int numElements);
-template void TArray<TNMFaceSector>::SetAllocLength(int nElement);
-template TNMFaceSector* TArray<TNMFaceSector>::Allocate(int numElements);
-template void opt::UninitializedCopy<TNMFaceSector *,TNMFaceSector *>(TNMFaceSector* first, TNMFaceSector* last, TNMFaceSector* where);
-template void TArray<TNMEdge>::SetAllocLength(int nElement);
-template void TArray<TNMEdge>::Erase(TNMEdge* first, TNMEdge* last);
-template TNMEdge* TArray<TNMEdge>::Allocate(int numElements);
-template void TArray<TNMFace>::SetAllocLength(int nElement);
-template void TArray<TNMFace>::Erase(TNMFace* first, TNMFace* last);
-template TNMFace* TArray<TNMFace>::Allocate(int numElements);
-template void opt::UninitializedCopy<TNMFace *,TNMFace *>(TNMFace* first, TNMFace* last, TNMFace* where);
-template void TArray<TNMFaceAtr>::SetAllocLength(int nElement);
-template void TArray<TNMFaceAtr>::Erase(TNMFaceAtr* first, TNMFaceAtr* last);
-template TNMFaceAtr* TArray<TNMFaceAtr>::Allocate(int numElements);
-template void opt::UninitializedCopy<TNMFaceAtr *,TNMFaceAtr *>(TNMFaceAtr* first, TNMFaceAtr* last, TNMFaceAtr* where);
-template void opt::Move<TNMFaceAtr *,TNMFaceAtr *>(TNMFaceAtr* first, TNMFaceAtr* last, TNMFaceAtr* where);
-template void opt::detail::MoveOpt<TNMFaceSector *,TNMFaceSector *>(TNMFaceSector* first, TNMFaceSector* last, TNMFaceSector* where, opt::detail::IsPODTag<0>);
-template void opt::detail::MoveOpt<TNMFace *,TNMFace *>(TNMFace* first, TNMFace* last, TNMFace* where, opt::detail::IsPODTag<0>);
-template TNMEdgeAtr* placement_new<TNMEdgeAtr,TNMEdgeAtr>(void* where, const TNMEdgeAtr& a1);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 inline TNMFaceAtr::TNMFaceAtr(TSurfaceOptions& surfaceopt)
 {
@@ -858,8 +858,8 @@ inline bool TBoundBox::Contains2D_XZ(const TVector& vPoint, float fExtend) const
 		&& vPoint.z >= m_vMin.z - fExtend && vPoint.z <= m_vMax.z + fExtend;
 }
 
-template TSurfaceOptions& TArray<TSurfaceOptions>::At(int _idx);
-template TEdgeOptions& TArray<TEdgeOptions>::At(int _idx);
+
+
 
 
 inline bool operator==(const TNMFaceAtr& fa1, const TNMFaceAtr& fa2)

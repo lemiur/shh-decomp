@@ -340,73 +340,73 @@ namespace physics { struct TRigidBody; }
 // FUNCTION: SHH 0x1029b9f0 ?Allocate@?$TArray@PAUTRigidBody@physics@@@@CAPAPAUTRigidBody@physics@@H@Z
 // FUNCTION: SHH 0x1029ba40 ?MoveToNewBuffer@?$TArray@PAUTRigidBody@physics@@@@AAEXXZ
 
-template TArray<physics::TRigidBody*>::TArray(TArray<physics::TRigidBody*> const&);
-template TArray<physics::TRigidBody*>::~TArray();
-template void TArray<physics::TRigidBody*>::OnHeapSwitch();
-template void TArray<physics::TRigidBody*>::OnHeapReset();
-template void TArray<physics::TRigidBody*>::Add<physics::TRigidBody* const*>(physics::TRigidBody* const*, physics::TRigidBody* const*);
-template int TArray<physics::TRigidBody*>::Add(physics::TRigidBody* const&);
-template void TArray<physics::TRigidBody*>::SetAllocLength(int);
-template void TArray<physics::TRigidBody*>::Erase(physics::TRigidBody**, physics::TRigidBody**);
-template void TArray<physics::TRigidBody*>::Expand(int);
-template physics::TRigidBody** TArray<physics::TRigidBody*>::Allocate(int);
-template void TArray<physics::TRigidBody*>::MoveToNewBuffer();
+
+
+
+
+
+
+
+
+
+
+
 // FUNCTION: SHH 0x1029ad00 ??_E?$TArray@PAUTRigidBody@physics@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1029a350 ??0?$TArray@U?$IInstancePtr@UIRagdollAttachment@@@@@@QAE@XZ
-template TArray<IInstancePtr<IRagdollAttachment> >::TArray();
+
 // FUNCTION: SHH 0x1029a3d0 ??1?$TArray@U?$IInstancePtr@UIRagdollAttachment@@@@@@UAE@XZ
-template TArray<IInstancePtr<IRagdollAttachment> >::~TArray();
+
 // FUNCTION: SHH 0x1029a500 ?OnHeapSwitch@?$TArray@U?$IInstancePtr@UIRagdollAttachment@@@@@@UAEXXZ
-template void TArray<IInstancePtr<IRagdollAttachment> >::OnHeapSwitch();
+
 // FUNCTION: SHH 0x1029a540 ?OnHeapReset@?$TArray@U?$IInstancePtr@UIRagdollAttachment@@@@@@UAEXXZ
-template void TArray<IInstancePtr<IRagdollAttachment> >::OnHeapReset();
+
 // FUNCTION: SHH 0x1029abf0 ??1?$IInstancePtr@UIRagdollAttachment@@@@QAE@XZ
-template IInstancePtr<IRagdollAttachment>::~IInstancePtr();
+
 // FUNCTION: SHH 0x1029ad40 ?At@?$TArray@U?$IInstancePtr@UIRagdollAttachment@@@@@@QAEAAU?$IInstancePtr@UIRagdollAttachment@@@@H@Z
-template IInstancePtr<IRagdollAttachment>& TArray<IInstancePtr<IRagdollAttachment> >::At(int);
+
 // FUNCTION: SHH 0x1029ae30 ?Remove@?$TArray@U?$IInstancePtr@UIRagdollAttachment@@@@@@QAE_NH@Z
-template bool TArray<IInstancePtr<IRagdollAttachment> >::Remove(int);
+
 // FUNCTION: SHH 0x1029af30 ?Expand@?$TArray@U?$IInstancePtr@UIRagdollAttachment@@@@@@AAEXH@Z
-template void TArray<IInstancePtr<IRagdollAttachment> >::Expand(int);
+
 // FUNCTION: SHH 0x1029b140 ?Erase@?$TArray@U?$IInstancePtr@UIRagdollAttachment@@@@@@QAEXPAU?$IInstancePtr@UIRagdollAttachment@@@@0@Z
-template void TArray<IInstancePtr<IRagdollAttachment> >::Erase(IInstancePtr<IRagdollAttachment>*, IInstancePtr<IRagdollAttachment>*);
+
 // FUNCTION: SHH 0x1029b430 ?Allocate@?$TArray@U?$IInstancePtr@UIRagdollAttachment@@@@@@CAPAU?$IInstancePtr@UIRagdollAttachment@@@@H@Z
-template IInstancePtr<IRagdollAttachment>* TArray<IInstancePtr<IRagdollAttachment> >::Allocate(int);
+
 // FUNCTION: SHH 0x1029c4c0 ??1?$IInstancePtr@UIDynamicMesh@@@@QAE@XZ
-template IInstancePtr<IDynamicMesh>::~IInstancePtr();
+
 // FUNCTION: SHH 0x1029acc0 ??_E?$TArray@U?$IInstancePtr@UIRagdollAttachment@@@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1029b0b0 ?Add@?$TArray@PAUTRigidBody@physics@@@@QAEXABU1@@Z
-template void TArray<physics::TRigidBody*>::Add(TArray<physics::TRigidBody*> const&);
+
 
 // FUNCTION: SHH 0x1029a640 ?Add@?$TArray@U?$IInstancePtr@UIRagdollAttachment@@@@@@QAEHABU?$IInstancePtr@UIRagdollAttachment@@@@@Z
-template int TArray<IInstancePtr<IRagdollAttachment> >::Add(IInstancePtr<IRagdollAttachment> const&);
+
 // FUNCTION: SHH 0x1029afd0 ?MoveToNewBuffer@?$TArray@U?$IInstancePtr@UIRagdollAttachment@@@@@@AAEXXZ
-template void TArray<IInstancePtr<IRagdollAttachment> >::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x1029b260 ?SetAllocLength@?$TArray@U?$IInstancePtr@UIRagdollAttachment@@@@@@QAEXH@Z
-template void TArray<IInstancePtr<IRagdollAttachment> >::SetAllocLength(int);
+
 // FUNCTION: SHH 0x1029b4c0 ??$Move@PAU?$IInstancePtr@UIRagdollAttachment@@@@PAU1@@opt@@YAXPAU?$IInstancePtr@UIRagdollAttachment@@@@00@Z
-template void opt::Move<IInstancePtr<IRagdollAttachment>*, IInstancePtr<IRagdollAttachment>*>(IInstancePtr<IRagdollAttachment>*, IInstancePtr<IRagdollAttachment>*, IInstancePtr<IRagdollAttachment>*);
+
 
 // FUNCTION: SHH 0x1029a7e0 ?Contains@?$TArray@U?$IInstancePtr@UIRagdollAttachment@@@@@@QBE_NABU?$IInstancePtr@UIRagdollAttachment@@@@@Z
-template bool TArray<IInstancePtr<IRagdollAttachment> >::Contains(IInstancePtr<IRagdollAttachment> const&)const ;
+
 // FUNCTION: SHH 0x1029ab30 ??$Prop_AddInstPtrList@UIRagdollAttachment@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$TArray@U?$IInstancePtr@UIRagdollAttachment@@@@@@FG@Z
-template TProperty* TScriptDef::Prop_AddInstPtrList<IRagdollAttachment>(const char*, TArray<IInstancePtr<IRagdollAttachment> >&, short, unsigned short);
+
 // FUNCTION: SHH 0x1029ac00 ??$Prop_AddInstPtr@UIDynamicMesh@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$IInstancePtr@UIDynamicMesh@@@@G@Z
-template TProperty* TScriptDef::Prop_AddInstPtr<IDynamicMesh>(const char*, IInstancePtr<IDynamicMesh>&, unsigned short);
+
 // FUNCTION: SHH 0x1029aea0 ?Idx@?$TArray@U?$IInstancePtr@UIRagdollAttachment@@@@@@QBEHABU?$IInstancePtr@UIRagdollAttachment@@@@@Z
-template int TArray<IInstancePtr<IRagdollAttachment> >::Idx(IInstancePtr<IRagdollAttachment> const&)const ;
+
 // FUNCTION: SHH 0x1029baf0 ?CreateInstance@?$TScriptDefTemplate@UIDynamicMesh@@@@UAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IDynamicMesh>::CreateInstance();
+
 // FUNCTION: SHH 0x1029bc70 ?GetTypeInfo@?$TScriptDefTemplate@UIDynamicMesh@@@@UAE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TScriptDefTemplate<IDynamicMesh>::GetTypeInfo();
+
 // FUNCTION: SHH 0x1029bca0 ?CreateDefaultInstance@?$TScriptDefTemplate@UIDynamicMesh@@@@MAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IDynamicMesh>::CreateDefaultInstance();
+
 // FUNCTION: SHH 0x1029be90 ?CreateInstance@?$TScriptDefTemplate@UIRagdollAttachment@@@@UAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IRagdollAttachment>::CreateInstance();
+
 // FUNCTION: SHH 0x1029c010 ?GetTypeInfo@?$TScriptDefTemplate@UIRagdollAttachment@@@@UAE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TScriptDefTemplate<IRagdollAttachment>::GetTypeInfo();
+
 // FUNCTION: SHH 0x1029c040 ?CreateDefaultInstance@?$TScriptDefTemplate@UIRagdollAttachment@@@@MAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IRagdollAttachment>::CreateDefaultInstance();
+
 
 // FUNCTION: SHH 0x1029be40 ??_G?$TScriptDefTemplate@UIDynamicMesh@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1029c470 ??_G?$TScriptDefTemplate@UIRagdollAttachment@@@@UAEPAXI@Z

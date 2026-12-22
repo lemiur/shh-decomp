@@ -2933,35 +2933,35 @@ bool TGO::ParseXMLFile(const TFileName& xmlFileName, TSaxXMLHandlerInterface* pP
 // FUNCTION: SHH 0x1021de90 ??_G?$TArray@USaveState@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1021ded0 ??1?$TArray@USaveState@@@@UAE@XZ
 
-template int TArray<TString*>::Add(TString* const&);
-template TArray<IObject*>::TArray(TArray<IObject*> const&);
-template float TArray<float>::Pop();
-template int TArray<SaveState>::Add(SaveState const&);
-template TArray<TScriptDef*>::TArray();
-template TScriptDef* TArray<TScriptDef*>::Pop();
-template bool TArray<TString*>::Remove(int);
-template int TArray<TString*>::Idx(TString* const&)const ;
-template void TArray<TString*>::Expand(int);
-template void TArray<TString*>::MoveToNewBuffer();
-template IObject* const& TArray<IObject*>::At(int)const ;
-template bool TArray<IInstancePtr<IObject> >::Remove(int);
-template SaveState& TArray<SaveState>::At(int);
-template void TArray<SaveState>::Erase(SaveState*, SaveState*);
-template void TArray<SaveState>::Expand(int);
-template void TArray<SaveState>::MoveToNewBuffer();
-template physics::tests::TWorldTraceOutput& TArray<physics::tests::TWorldTraceOutput>::At(int);
-template void TArray<TString*>::Erase(TString**, TString**);
-template void TArray<TString*>::SetAllocLength(int);
-template TString** TArray<TString*>::Allocate(int);
-template void TArray<SaveState>::SetAllocLength(int);
-template SaveState* TArray<SaveState>::Allocate(int);
-template TArray<SaveState>::TArray();
-template void TArray<SaveState>::OnHeapSwitch();
-template void TArray<SaveState>::OnHeapReset();
-template TArray<SaveState>::~TArray();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x1021cc80 ?Contains@?$TArray@U?$IInstancePtr@UIObject@@@@@@QBE_NABU?$IInstancePtr@UIObject@@@@@Z
-template bool TArray<IInstancePtr<IObject> >::Contains(IInstancePtr<IObject> const&)const ;
+
 // FUNCTION: SHH 0x1021d2c0 ?Idx@?$TArray@U?$IInstancePtr@UIObject@@@@@@QBEHABU?$IInstancePtr@UIObject@@@@@Z
-template int TArray<IInstancePtr<IObject> >::Idx(IInstancePtr<IObject> const&)const ;
+
 // FUNCTION: SHH 0x1021b730 ??8TRGBA@@QBE_NABU0@@Z

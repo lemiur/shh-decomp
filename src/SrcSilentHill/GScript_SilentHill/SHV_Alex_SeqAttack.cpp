@@ -195,23 +195,23 @@ SCRIPT_SEQUENCE(seq_Alex_Pipe_Finish_Order_Attempt, char_script_Alex, "Alex_Pipe
 SCRIPT_SEQUENCE(seq_Alex_Axe_Finish_Order_Attempt, char_script_Alex, "Alex_Axe_Finish_Order_Attempt", sq_idx_Alex_Axe_Finish_Order_Attempt) SCRIPT_SEQUENCE_INIT(seq_Alex_Axe_Finish_Order_Attempt) m_defaultCategory.Set(_sqcat_grab); m_defaultCategory.Set(_sqcat_attack); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_Axe_Light"; m_ScriptBinds.Add(TString("wpnAxe & charOrder")); m_ScriptBinds.Add(TString("wpnAxeUpg & charOrder")); SCRIPT_SEQUENCE_EVENTS(seq_Alex_Axe_Finish_Order_Attempt) SCRIPT_SEQUENCE_EVENT(seq_Alex_Axe_Finish_Order_Attempt, char_script_Alex, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Alex_Axe_Finish_Order_Attempt, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Coll_CapsuleScale(c.m_capsule_Dbind_rightHand, 3.5f, 2.0f); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearm, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHand, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftHand, 3.5f, 2.0f); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearm, true); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHand, true); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightForearm, 10.0f, 20.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightHand, 10.0f, 20.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftForearm, 10.0f, 20.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftHand, 10.0f, 20.0f); if (false) { c.Nav_Reset(); }) SCRIPT_SEQUENCE_EVENT(seq_Alex_Axe_Finish_Order_Attempt, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Coll_EnableOffensive(c.m_capsule_Dbind_rightForearm, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_rightHand, false); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightForearm, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_rightHand, 1.0f, 1.0f); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftForearm, false); c.Coll_EnableOffensive(c.m_capsule_Dbind_leftHand, false); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftForearm, 1.0f, 1.0f); c.Coll_CapsuleScale(c.m_capsule_Dbind_leftHand, 1.0f, 1.0f); c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Alex_Axe_Finish_Order_Attempt, char_script_Alex, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Alex_Axe_Finish_Order_Attempt, char_script_Alex) SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Axe_Finish_Order_Attempt) // FUNCTION: SHH 0x108da6c0 // FUNCTION: SHH 0x108da710 // FUNCTION: SHH 0x108da7f0 // FUNCTION: SHH 0x108da8b0 // FUNCTION: SHH 0x108da8d0 // FUNCTION: SHH 0x108daa30 // FUNCTION: SHH 0x108dab20 // FUNCTION: SHH 0x108dab40
 
 // FUNCTION: SHH 0x108dc4a0 ??1?$TArray@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@@UAE@XZ
-template TArray<scripting::TSequenceEvent<scripting::TFrameRangeCondition> >::~TArray();
+
 // FUNCTION: SHH 0x108dc5b0 ?OnHeapSwitch@?$TArray@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@@UAEXXZ
-template void TArray<scripting::TSequenceEvent<scripting::TFrameRangeCondition> >::OnHeapSwitch();
+
 // FUNCTION: SHH 0x108dc5f0 ?OnHeapReset@?$TArray@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@@UAEXXZ
-template void TArray<scripting::TSequenceEvent<scripting::TFrameRangeCondition> >::OnHeapReset();
+
 // FUNCTION: SHH 0x108dc6d0 ??1?$TArray@U?$TSequenceEvent@UTAnimEventCondition@scripting@@@scripting@@@@UAE@XZ
-template TArray<scripting::TSequenceEvent<scripting::TAnimEventCondition> >::~TArray();
+
 // FUNCTION: SHH 0x108dc7e0 ?OnHeapSwitch@?$TArray@U?$TSequenceEvent@UTAnimEventCondition@scripting@@@scripting@@@@UAEXXZ
-template void TArray<scripting::TSequenceEvent<scripting::TAnimEventCondition> >::OnHeapSwitch();
+
 // FUNCTION: SHH 0x108dc820 ?OnHeapReset@?$TArray@U?$TSequenceEvent@UTAnimEventCondition@scripting@@@scripting@@@@UAEXXZ
-template void TArray<scripting::TSequenceEvent<scripting::TAnimEventCondition> >::OnHeapReset();
+
 // FUNCTION: SHH 0x108dc900 ??1?$TArray@UTLinkedSequence@scripting@@@@UAE@XZ
-template TArray<scripting::TLinkedSequence>::~TArray();
+
 // FUNCTION: SHH 0x108dca10 ?OnHeapSwitch@?$TArray@UTLinkedSequence@scripting@@@@UAEXXZ
-template void TArray<scripting::TLinkedSequence>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x108dca50 ?OnHeapReset@?$TArray@UTLinkedSequence@scripting@@@@UAEXXZ
-template void TArray<scripting::TLinkedSequence>::OnHeapReset();
+
 // FUNCTION: SHH 0x108dcb30 ??_G?$TArray@U?$TSequenceEvent@UTFrameRangeCondition@scripting@@@scripting@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x108dcb70 ??_G?$TArray@U?$TSequenceEvent@UTAnimEventCondition@scripting@@@scripting@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x108dcbb0 ??_G?$TArray@UTLinkedSequence@scripting@@@@UAEPAXI@Z

@@ -586,23 +586,23 @@ TOctTreeQueryFilter::EOctFilterResult TOctTreePointFilter::FilterNode(const TOct
 		? ACCEPT_NODE_TEST_CHILDREN : REJECT_NODE;
 }
 
-template TArray<TOctTreeDataInterface*>::TArray();
-template void TArray<TOctTreeDataInterface*>::Add(const TArray<TOctTreeDataInterface*>&);
-template int TArray<TOctTreeDataInterface*>::Add(TOctTreeDataInterface* const&);
-template TOctTreeDataInterface*& TArray<TOctTreeDataInterface*>::At(int);
-template TOctTreeDataInterface* const& TArray<TOctTreeDataInterface*>::At(int) const;
-template void TArray<TOctTreeDataInterface*>::Erase(TOctTreeDataInterface**, TOctTreeDataInterface**);
-template void TArray<TOctTreeDataInterface*>::Expand(int);
-template TOctTreeDataInterface** TArray<TOctTreeDataInterface*>::Allocate(int);
-template void TArray<TOctTreeDataInterface*>::MoveToNewBuffer();
-template void TArray<TOctTreeDataInterface*>::SetAllocLength(int);
-template void TArray<TOctTreeDataInterface*>::Add(TOctTreeDataInterface* const*, TOctTreeDataInterface* const*);
-template int TArray<const TOctTreeNode*>::Add(const TOctTreeNode* const&);
-template void TArray<const TOctTreeNode*>::Erase(const TOctTreeNode**, const TOctTreeNode**);
-template void TArray<const TOctTreeNode*>::Expand(int);
-template const TOctTreeNode** TArray<const TOctTreeNode*>::Allocate(int);
-template void TArray<const TOctTreeNode*>::MoveToNewBuffer();
-template void TArray<const TOctTreeNode*>::SetAllocLength(int);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 // FUNCTION: SHH 0x100a1140 ?GetMaxRadius@TBoundBox@@QBEMXZ // The two maximum comparisons use different temporary slots and branch joins.

@@ -471,10 +471,10 @@ void IMovingProp::DoAction(unsigned int nAction) // FUNCTION: SHH 0x1042aee0
 // FUNCTION: SHH 0x1042ba20 ??_EIMovingProp@@UAEPAXI@Z
 // FUNCTION: SHH 0x1042be70 ??_G?$TScriptDefTemplate@UIMovingProp@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1042bb20 ?CreateInstance@?$TScriptDefTemplate@UIMovingProp@@@@UAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IMovingProp>::CreateInstance();
+
 // FUNCTION: SHH 0x1042bca0 ?GetTypeInfo@?$TScriptDefTemplate@UIMovingProp@@@@UAE?AUTTypeInfoPrim@@XZ
-template TTypeInfoPrim TScriptDefTemplate<IMovingProp>::GetTypeInfo();
+
 // FUNCTION: SHH 0x1042bcd0 ?CreateDefaultInstance@?$TScriptDefTemplate@UIMovingProp@@@@MAEPAUIInstance@@XZ
-template IInstance* TScriptDefTemplate<IMovingProp>::CreateDefaultInstance();
+
 // FUNCTION: SHH 0x1042b9a0 ?SlayEd_CanBeStreamed@IMovingProp@@UAE_NXZ
 // FUNCTION: SHH 0x1042ba60 ??$Prop_AddInstPtr@UISectorInfo@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$IInstancePtr@UISectorInfo@@@@G@Z

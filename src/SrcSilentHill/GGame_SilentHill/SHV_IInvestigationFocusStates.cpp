@@ -248,19 +248,19 @@ bool IInvestigationFocusState::SerializePersistentData(TArchive& aArchive) // FU
 #include "StdDynArray.hpp"
 
 // FUNCTION: SHH 0x10e75c10 ?Add@?$TArray@UTBlurJitter@@@@QAEHABUTBlurJitter@@@Z
-template int TArray<TBlurJitter>::Add(TBlurJitter const&);
+
 // FUNCTION: SHH 0x10e76050 ?At@?$TArray@UTBlurJitter@@@@QAEAAUTBlurJitter@@H@Z
-template TBlurJitter& TArray<TBlurJitter>::At(int);
+
 // FUNCTION: SHH 0x10e76150 ?Expand@?$TArray@UTBlurJitter@@@@AAEXH@Z
-template void TArray<TBlurJitter>::Expand(int);
+
 // FUNCTION: SHH 0x10e761f0 ?MoveToNewBuffer@?$TArray@UTBlurJitter@@@@AAEXXZ
-template void TArray<TBlurJitter>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10e76270 ?SetAllocLength@?$TArray@UTBlurJitter@@@@QAEXH@Z
-template void TArray<TBlurJitter>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10e763e0 ?Allocate@?$TArray@UTBlurJitter@@@@CAPAUTBlurJitter@@H@Z
-template TBlurJitter* TArray<TBlurJitter>::Allocate(int);
+
 // FUNCTION: SHH 0x10e76500 ?Erase@?$TArray@UTBlurJitter@@@@QAEXPAUTBlurJitter@@0@Z
-template void TArray<TBlurJitter>::Erase(TBlurJitter*, TBlurJitter*);
+
 
 // FUNCTION: SHH 0x10e75ed0 ??0TBlurJitter@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x10e76430 ??$UninitializedCopy@PAUTBlurJitter@@PAU1@@opt@@YAXPAUTBlurJitter@@00@Z

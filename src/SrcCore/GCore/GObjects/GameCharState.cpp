@@ -565,43 +565,43 @@ bool TCharState::IsCategory(const scripting::TSequence* pSeqToExamine, unsigned 
 // FUNCTION: SHH 0x10587b10 ?Clear@?$TArray@F@@QAEXXZ
 // FUNCTION: SHH 0x10587b90 ??$ClearAndDelete@U?$TArray@PAUTProfiler@@@@@@YAXAAU?$TArray@PAUTProfiler@@@@@Z
 
-template bool TArray<TIDString>::FindItem(TIDString const&, int&)const ;
-template void TArray<short>::Clear();
-template void ClearAndDelete<TArray<TProfiler*> >(TArray<TProfiler*>&);
+
+
+
 
 // FUNCTION: SHH 0x105877c0 ??0?$TArray@UTAITrans@@@@QAE@XZ
-template TArray<TAITrans>::TArray();
+
 // FUNCTION: SHH 0x10587840 ??1?$TArray@UTAITrans@@@@UAE@XZ
-template TArray<TAITrans>::~TArray();
+
 // FUNCTION: SHH 0x10587950 ?Clear@?$TArray@UTAITrans@@@@QAEXXZ
-template void TArray<TAITrans>::Clear();
+
 // FUNCTION: SHH 0x105879f0 ?OnHeapSwitch@?$TArray@UTAITrans@@@@UAEXXZ
-template void TArray<TAITrans>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10587a30 ?OnHeapReset@?$TArray@UTAITrans@@@@UAEXXZ
-template void TArray<TAITrans>::OnHeapReset();
+
 // FUNCTION: SHH 0x10587f70 ?At@?$TArray@UTAITrans@@@@QAEAAUTAITrans@@H@Z
-template TAITrans& TArray<TAITrans>::At(int);
+
 
 // FUNCTION: SHH 0x105872c0 ??0?$TMap@UTIDString@@UTCatOverrideEntry@TCharState@@@@QAE@XZ
-template TMap<TIDString, TCharState::TCatOverrideEntry>::TMap();
+
 // FUNCTION: SHH 0x105873b0 ??0?$TArray@UTCatOverrideEntry@TCharState@@@@QAE@XZ
-template TArray<TCharState::TCatOverrideEntry>::TArray();
+
 // FUNCTION: SHH 0x10587430 ??1?$TArray@UTCatOverrideEntry@TCharState@@@@UAE@XZ
-template TArray<TCharState::TCatOverrideEntry>::~TArray();
+
 // FUNCTION: SHH 0x10587540 ?OnHeapSwitch@?$TArray@UTCatOverrideEntry@TCharState@@@@UAEXXZ
-template void TArray<TCharState::TCatOverrideEntry>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10587580 ?OnHeapReset@?$TArray@UTCatOverrideEntry@TCharState@@@@UAEXXZ
-template void TArray<TCharState::TCatOverrideEntry>::OnHeapReset();
+
 // FUNCTION: SHH 0x10587d50 ?Add@?$TArray@UTCatOverrideEntry@TCharState@@@@QAEHABUTCatOverrideEntry@TCharState@@@Z
-template int TArray<TCharState::TCatOverrideEntry>::Add(TCharState::TCatOverrideEntry const&);
+
 // FUNCTION: SHH 0x105882e0 ?Expand@?$TArray@UTCatOverrideEntry@TCharState@@@@AAEXH@Z
-template void TArray<TCharState::TCatOverrideEntry>::Expand(int);
+
 // FUNCTION: SHH 0x10588380 ?MoveToNewBuffer@?$TArray@UTCatOverrideEntry@TCharState@@@@AAEXXZ
-template void TArray<TCharState::TCatOverrideEntry>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10588400 ?SetAllocLength@?$TArray@UTCatOverrideEntry@TCharState@@@@QAEXH@Z
-template void TArray<TCharState::TCatOverrideEntry>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x105886b0 ?Erase@?$TArray@UTCatOverrideEntry@TCharState@@@@QAEXPAUTCatOverrideEntry@TCharState@@0@Z
-template void TArray<TCharState::TCatOverrideEntry>::Erase(TCharState::TCatOverrideEntry*, TCharState::TCatOverrideEntry*);
+
 
 // FUNCTION: SHH 0x10588100 ?At@?$TArray@UTCatOverrideEntry@TCharState@@@@QAEAAUTCatOverrideEntry@TCharState@@H@Z
 // FUNCTION: SHH 0x105881f0 ?At@?$TArray@UTCatOverrideEntry@TCharState@@@@QBEABUTCatOverrideEntry@TCharState@@H@Z

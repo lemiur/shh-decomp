@@ -1663,21 +1663,21 @@ void TFXGroupInstance::GetInstanceOptionsList(TOptionsList& options, unsigned sh
 // FUNCTION: SHH 0x10ff82d0 ?Add@?$TArray@PAUTFXInstance@@@@QAEHABQAUTFXInstance@@@Z
 // FUNCTION: SHH 0x10ff8430 ?Remove@?$TArray@PAUTFXInstance@@@@QAE_NH@Z
 // FUNCTION: SHH 0x10ff84a0 ??$rtti_cast@UTFXParticleInstance@@@@YAPAUTFXParticleInstance@@PAUTRTTI@@@Z
-template TFXParticleInstance* rtti_cast<TFXParticleInstance>(TRTTI*);
+
 // FUNCTION: SHH 0x10ff8510 ??1?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@UAE@XZ
-template TArray<TParticleGroupAssetTrack::TEntryGroup*>::~TArray();
+
 // FUNCTION: SHH 0x10ff8600 ?OnHeapSwitch@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@UAEXXZ
-template void TArray<TParticleGroupAssetTrack::TEntryGroup*>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10ff8640 ?OnHeapReset@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@UAEXXZ
-template void TArray<TParticleGroupAssetTrack::TEntryGroup*>::OnHeapReset();
+
 // FUNCTION: SHH 0x10ff8700 ?Add@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@QAEHABQAUTEntryGroup@TParticleGroupAssetTrack@@@Z
-template int TArray<TParticleGroupAssetTrack::TEntryGroup*>::Add(TParticleGroupAssetTrack::TEntryGroup* const&);
+
 // FUNCTION: SHH 0x10ff8860 ?Sort@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@QAEXP6AHPBQAUTEntryGroup@TParticleGroupAssetTrack@@0@Z@Z
-template void TArray<TParticleGroupAssetTrack::TEntryGroup*>::Sort(int (*)(TParticleGroupAssetTrack::TEntryGroup* const*, TParticleGroupAssetTrack::TEntryGroup* const*));
+
 // FUNCTION: SHH 0x10ff8890 ??$ClearAndDelete@U?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@@@YAXAAU?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@@Z
-template void ClearAndDelete<TArray<TParticleGroupAssetTrack::TEntryGroup*> >(TArray<TParticleGroupAssetTrack::TEntryGroup*>&);
+
 // FUNCTION: SHH 0x10ff89b0 ??$ClearAndDelete@U?$TArray@PAUTString@@@@@@YAXAAU?$TArray@PAUTString@@@@@Z
-template void ClearAndDelete<TArray<TString*> >(TArray<TString*>&);
+
 // FUNCTION: SHH 0x10ff8b50 ?Erase@?$TArray@PAUTRndParticleGeom@@@@QAEXPAPAUTRndParticleGeom@@0@Z
 // FUNCTION: SHH 0x10ff8c30 ?Allocate@?$TArray@PAUTRndParticleGeom@@@@CAPAPAUTRndParticleGeom@@H@Z
 // FUNCTION: SHH 0x10ff8c80 ?At@?$TArray@PAUTFXInstance@@@@QAEAAPAUTFXInstance@@H@Z
@@ -1685,23 +1685,23 @@ template void ClearAndDelete<TArray<TString*> >(TArray<TString*>&);
 // FUNCTION: SHH 0x10ff8e50 ?Expand@?$TArray@PAUTFXInstance@@@@AAEXH@Z
 // FUNCTION: SHH 0x10ff8ef0 ?MoveToNewBuffer@?$TArray@PAUTFXInstance@@@@AAEXXZ
 // FUNCTION: SHH 0x10ff8fa0 ?Clear@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@QAEXXZ
-template void TArray<TParticleGroupAssetTrack::TEntryGroup*>::Clear();
+
 // FUNCTION: SHH 0x10ff9020 ?At@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@QAEAAPAUTEntryGroup@TParticleGroupAssetTrack@@H@Z
-template TParticleGroupAssetTrack::TEntryGroup*& TArray<TParticleGroupAssetTrack::TEntryGroup*>::At(int);
+
 // FUNCTION: SHH 0x10ff9110 ?Sort@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@QAEXHHP6AHPBQAUTEntryGroup@TParticleGroupAssetTrack@@0@Z@Z
-template void TArray<TParticleGroupAssetTrack::TEntryGroup*>::Sort(int, int, int (*)(TParticleGroupAssetTrack::TEntryGroup* const*, TParticleGroupAssetTrack::TEntryGroup* const*));
+
 // FUNCTION: SHH 0x10ff9220 ?Expand@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@AAEXH@Z
-template void TArray<TParticleGroupAssetTrack::TEntryGroup*>::Expand(int);
+
 // FUNCTION: SHH 0x10ff92c0 ?MoveToNewBuffer@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@AAEXXZ
-template void TArray<TParticleGroupAssetTrack::TEntryGroup*>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10ff9370 ?SetAllocLength@?$TArray@PAUTFXInstance@@@@QAEXH@Z
 // FUNCTION: SHH 0x10ff9520 ?Allocate@?$TArray@PAUTFXInstance@@@@CAPAPAUTFXInstance@@H@Z
 // FUNCTION: SHH 0x10ff9570 ?SetAllocLength@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@QAEXH@Z
-template void TArray<TParticleGroupAssetTrack::TEntryGroup*>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10ff9720 ?Allocate@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@CAPAPAUTEntryGroup@TParticleGroupAssetTrack@@H@Z
-template TParticleGroupAssetTrack::TEntryGroup** TArray<TParticleGroupAssetTrack::TEntryGroup*>::Allocate(int);
+
 // FUNCTION: SHH 0x10ff9770 ?Erase@?$TArray@PAUTEntryGroup@TParticleGroupAssetTrack@@@@QAEXPAPAUTEntryGroup@TParticleGroupAssetTrack@@0@Z
-template void TArray<TParticleGroupAssetTrack::TEntryGroup*>::Erase(TParticleGroupAssetTrack::TEntryGroup**, TParticleGroupAssetTrack::TEntryGroup**);
+
 // FUNCTION: SHH 0x10ff9890 ??1?$THashString@F$0GF@@@UAE@XZ
 // FUNCTION: SHH 0x10ff9950 ?Clear@?$THashString@F$0GF@@@QAEXXZ
 // FUNCTION: SHH 0x10ff9aa0 ??1?$THashAllocator@F@@QAE@XZ

@@ -982,4 +982,4 @@ void TRndWorld::ClearTemporaryFlags() // FUNCTION: SHH 0x111017c0
 // FUNCTION: SHH 0x111020b0
 // FUNCTION: SHH 0x11102600
 // FUNCTION: SHH 0x11102740
-template bool TResource<TRndWorld>::Free(bool);
+

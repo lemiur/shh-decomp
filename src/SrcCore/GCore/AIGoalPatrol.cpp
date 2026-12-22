@@ -408,4 +408,4 @@ void TAIGoalPatrol::ReleaseNode(IPatrolPath* pPath, int iNode) // FUNCTION: SHH 
 struct IPatrolNode;
 
 // FUNCTION: SHH 0x106890f0 ?At@?$TArray@U?$IInstancePtr@UIPatrolNode@@@@@@QAEAAU?$IInstancePtr@UIPatrolNode@@@@H@Z
-template IInstancePtr<IPatrolNode>& TArray<IInstancePtr<IPatrolNode> >::At(int);
+

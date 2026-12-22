@@ -2671,49 +2671,49 @@ struct TRefFile;
 // FUNCTION: SHH 0x1015a300 ?Clear@?$TArray@PAUTRefFile@@@@QAEXXZ
 // FUNCTION: SHH 0x1015a380 ?At@?$TArray@PAUTRefFile@@@@QAEAAPAUTRefFile@@H@Z
 
-template THashString<unsigned int, 101>::~THashString();
-template void THashString<unsigned int, 101>::AccumulateNames(TArray<char const*>&)const ;
-template unsigned int THashString<unsigned int, 101>::HashKey(char const*)const ;
-template void THashString<unsigned int, 101>::Clear();
-template THashAllocator<unsigned int>::~THashAllocator();
-template THashNode<unsigned int>* THashAllocator<unsigned int>::Free(THashNode<unsigned int>*);
-template TArray<ICutscene*>::TArray();
-template TArray<ICutscene*>::~TArray();
-template void TArray<ICutscene*>::OnHeapSwitch();
-template void TArray<ICutscene*>::OnHeapReset();
-template TArray<IStreamedCinematicManager*>::~TArray();
-template void TArray<IStreamedCinematicManager*>::OnHeapSwitch();
-template void TArray<IStreamedCinematicManager*>::OnHeapReset();
-template bool TArray<IStreamedCinematicManager*>::Remove(int);
-template IObject* rtti_cast<IObject>(TRTTI*);
-template IPickup* rtti_cast<IPickup>(TRTTI*);
-template IStatic* rtti_cast<IStatic>(TRTTI*);
-template TArray<TRefFile*>::TArray();
-template TArray<TRefFile*>::~TArray();
-template void TArray<TRefFile*>::OnHeapSwitch();
-template void TArray<TRefFile*>::OnHeapReset();
-template void ClearAndDelete<TArray<TRefFile*> >(TArray<TRefFile*>&);
-template IWeapon* rtti_cast<IWeapon>(TRTTI*);
-template IInstancePtr<IObject>& TArray<IInstancePtr<IObject> >::At(int);
-template ICutscene*& TArray<ICutscene*>::At(int);
-template IStreamedCinematicManager*& TArray<IStreamedCinematicManager*>::At(int);
-template void TArray<IStreamedCinematicManager*>::Erase(IStreamedCinematicManager**, IStreamedCinematicManager**);
-template void TArray<TRefFile*>::Clear();
-template TRefFile*& TArray<TRefFile*>::At(int);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 #include "IPoint.h"
 
 // FUNCTION: SHH 0x10159a40 ??0?$TArray@UTWarpData@IPointWarp@@@@QAE@XZ
-template TArray<IPointWarp::TWarpData>::TArray();
+
 // FUNCTION: SHH 0x10159ac0 ??1?$TArray@UTWarpData@IPointWarp@@@@UAE@XZ
-template TArray<IPointWarp::TWarpData>::~TArray();
+
 // FUNCTION: SHH 0x10159bd0 ?OnHeapSwitch@?$TArray@UTWarpData@IPointWarp@@@@UAEXXZ
-template void TArray<IPointWarp::TWarpData>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10159c10 ?OnHeapReset@?$TArray@UTWarpData@IPointWarp@@@@UAEXXZ
-template void TArray<IPointWarp::TWarpData>::OnHeapReset();
+
 // FUNCTION: SHH 0x10159e20 ??_G?$TArray@UTWarpData@IPointWarp@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1015a470 ?At@?$TArray@UTWarpData@IPointWarp@@@@QAEAAUTWarpData@IPointWarp@@H@Z
-template IPointWarp::TWarpData& TArray<IPointWarp::TWarpData>::At(int);
+
 
 #include "IDynamicMesh.h"
 #include "StdRTTI.h"
@@ -2723,13 +2723,13 @@ template IPointWarp::TWarpData& TArray<IPointWarp::TWarpData>::At(int);
 struct TRTTI;
 
 // FUNCTION: SHH 0x10159680 ??$rtti_cast@UIDynamicMesh@@@@YAPAUIDynamicMesh@@PAUTRTTI@@@Z
-template IDynamicMesh* rtti_cast<IDynamicMesh>(TRTTI*);
+
 // FUNCTION: SHH 0x1015a210 ?At@?$TArray@PAUHPGroup@TCharScript_LocalHealth@@@@QAEAAPAUHPGroup@TCharScript_LocalHealth@@H@Z
-template TCharScript_LocalHealth::HPGroup*& TArray<TCharScript_LocalHealth::HPGroup*>::At(int);
+
 
 // FUNCTION: SHH 0x101589e0 ?Find@?$THashString@I$0GF@@@QBE_NAAPAIPBD@Z
-template bool THashString<unsigned int, 101>::Find(unsigned int*&, char const*) const;
+
 // FUNCTION: SHH 0x10158aa0 ?Insert@?$THashString@I$0GF@@@QAEXPBDI@Z
-template void THashString<unsigned int, 101>::Insert(char const*, unsigned int);
+
 // FUNCTION: SHH 0x10158f20 ?Allocate@?$THashAllocator@I@@QAEPAU?$THashNode@I@@XZ
-template THashNode<unsigned int>* THashAllocator<unsigned int>::Allocate();
+

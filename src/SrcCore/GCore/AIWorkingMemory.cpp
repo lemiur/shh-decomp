@@ -1801,36 +1801,36 @@ void TAIWorkingMemory::UpdateCachedCharacters(TAI* pAI) // FUNCTION: SHH 0x1061d
 // FUNCTION: SHH 0x1061f3f0 ?SetAllocLength@?$TArray@PAUTAIWMFact@@@@QAEXH@Z
 // FUNCTION: SHH 0x1061f5a0 ?Allocate@?$TArray@PAUTAIWMFact@@@@CAPAPAUTAIWMFact@@H@Z
 
-template TArray<TAIWMFact*>::TArray();
-template TArray<TAIWMFact*>::~TArray();
-template void TArray<TAIWMFact*>::Clear();
-template void TArray<TAIWMFact*>::Reset();
-template void TArray<TAIWMFact*>::OnHeapSwitch();
-template void TArray<TAIWMFact*>::OnHeapReset();
-template int TArray<TAIWMFact*>::Add(TAIWMFact* const&);
-template void TArray<TAIWMFact*>::Sort(int (__cdecl*)(TAIWMFact* const*, TAIWMFact* const*));
-template TAIWMFact*& TArray<TAIWMFact*>::At(int);
-template void TArray<TAIWMFact*>::Erase(TAIWMFact**, TAIWMFact**);
-template void TArray<TAIWMFact*>::Sort(int, int, int (__cdecl*)(TAIWMFact* const*, TAIWMFact* const*));
-template void TArray<TAIWMFact*>::Expand(int);
-template void TArray<TAIWMFact*>::MoveToNewBuffer();
-template void TArray<TAIWMFact*>::SetAllocLength(int);
-template TAIWMFact** TArray<TAIWMFact*>::Allocate(int);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x1061e900 ?OnHeapSwitch@?$TSimplePool@UTAIWMFact@@@@UAEXXZ
-template void TSimplePool<TAIWMFact>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x1061e930 ?OnHeapReset@?$TSimplePool@UTAIWMFact@@@@UAEXXZ
-template void TSimplePool<TAIWMFact>::OnHeapReset();
+
 // FUNCTION: SHH 0x1061e980 ??0?$TSimplePool@UTAIWMFact@@@@QAE@XZ
-template TSimplePool<TAIWMFact>::TSimplePool();
+
 // FUNCTION: SHH 0x1061ea40 ??1?$TSimplePool@UTAIWMFact@@@@UAE@XZ
-template TSimplePool<TAIWMFact>::~TSimplePool();
+
 // FUNCTION: SHH 0x1061eac0 ?Alloc@?$TSimplePool@UTAIWMFact@@@@QAEPAUTAIWMFact@@XZ
-template TAIWMFact* TSimplePool<TAIWMFact>::Alloc();
+
 // FUNCTION: SHH 0x1061eb90 ?Free@?$TSimplePool@UTAIWMFact@@@@QAEXPAUTAIWMFact@@@Z
-template void TSimplePool<TAIWMFact>::Free(TAIWMFact*);
+
 // FUNCTION: SHH 0x1061ecc0 ??_G?$TSimplePool@UTAIWMFact@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1061f190 ?GetMemory@?$TSimplePool@UTAIWMFact@@@@AAEPAUSimplePoolNode@1@XZ
-template TSimplePool<TAIWMFact>::SimplePoolNode* TSimplePool<TAIWMFact>::GetMemory();
+
 // FUNCTION: SHH 0x1061f290 ?Reset@?$TSimplePool@UTAIWMFact@@@@QAEXXZ
-template void TSimplePool<TAIWMFact>::Reset();
+

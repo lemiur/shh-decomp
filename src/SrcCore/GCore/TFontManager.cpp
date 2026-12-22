@@ -615,76 +615,76 @@ TFont* TFontManager::GetFontByName(TIDString fontName) const // FUNCTION: SHH 0x
 // FUNCTION: SHH 0x107e8e00 ?Erase@?$TArray@PAUTFontCharacter@@@@QAEXPAPAUTFontCharacter@@0@Z
 // FUNCTION: SHH 0x107e90e0 ??$Add@PBQAUTFontCharacter@@@?$TArray@PAUTFontCharacter@@@@QAEXPBQAUTFontCharacter@@0@Z
 
-template TArray<TFontCharacter*>::TArray();
-template TArray<TFontCharacter*>::~TArray();
-template void TArray<TFontCharacter*>::Clear();
-template void TArray<TFontCharacter*>::OnHeapSwitch();
-template void TArray<TFontCharacter*>::OnHeapReset();
-template int TArray<TFontCharacter*>::Add(TFontCharacter* const&);
-template TArray<TFont*>::TArray();
-template TArray<TFont*>::~TArray();
-template void TArray<TFont*>::OnHeapSwitch();
-template void TArray<TFont*>::OnHeapReset();
-template int TArray<TFont*>::Add(TFont* const&);
-template bool TArray<TFont*>::Contains(TFont* const&)const ;
-template TFontCharacter*& TArray<TFontCharacter*>::At(int);
-template TFontCharacter* const& TArray<TFontCharacter*>::At(int)const ;
-template void TArray<TFontCharacter*>::Expand(int);
-template void TArray<TFontCharacter*>::MoveToNewBuffer();
-template void TArray<TFont*>::Clear();
-template TFont* const& TArray<TFont*>::At(int)const ;
-template bool TArray<TFont*>::Remove(int);
-template int TArray<TFont*>::Idx(TFont* const&)const ;
-template void TArray<TFont*>::Expand(int);
-template void TArray<TFont*>::MoveToNewBuffer();
-template void TArray<TFontCharacter*>::SetAllocLength(int);
-template TFontCharacter** TArray<TFontCharacter*>::Allocate(int);
-template TFont*& TArray<TFont*>::At(int);
-template void TArray<TFont*>::Erase(TFont**, TFont**);
-template void TArray<TFont*>::SetAllocLength(int);
-template TFont** TArray<TFont*>::Allocate(int);
-template void TArray<TFontCharacter*>::Reset();
-template void TArray<TFontCharacter*>::Erase(TFontCharacter**, TFontCharacter**);
-template void TArray<TFontCharacter*>::Add<TFontCharacter* const*>(TFontCharacter* const*, TFontCharacter* const*);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // FUNCTION: SHH 0x107e68c0 ??$ClearAndDelete@U?$TArray@PAUTFont@@@@@@YAXAAU?$TArray@PAUTFont@@@@@Z
-template void ClearAndDelete<TArray<TFont*> >(TArray<TFont*>&);
+
 // FUNCTION: SHH 0x107e8d70 ?Add@?$TArray@PAUTFontCharacter@@@@QAEXABU1@@Z
-template void TArray<TFontCharacter*>::Add(TArray<TFontCharacter*> const&);
+
 // FUNCTION: SHH 0x107e8190 ??4?$TArray@PAUTFontCharacter@@@@QAEAAU0@ABU0@@Z
-template TArray<TFontCharacter*>& TArray<TFontCharacter*>::operator=(TArray<TFontCharacter*> const&);
+
 
 // FUNCTION: SHH 0x107e5900 ??$ClearAndDelete@U?$TArray@PAUTFontCharacter@@@@@@YAXAAU?$TArray@PAUTFontCharacter@@@@@Z
-template void ClearAndDelete<TArray<TFontCharacter*> >(TArray<TFontCharacter*>&);
+
 
 // FUNCTION: SHH 0x107e9120 ??$Serialize@UTFont@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTFont@@AAUTArchive@@@Z
-template void TXMLPropertyTextStreamWriter::Serialize<TFont>(TXMLPropertyFormatter&, char const*, TFont&, TArchive&);
+
 
 // Template instances and helpers emitted by this object:
 // FUNCTION: SHH 0x107e70e0 ??$XML_ElementInstanceList@UTFontCharacter@@UTFontCharacterSerializer@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTFontCharacterSerializer@@AAU?$TArray@PAUTFontCharacter@@@@H@Z
 // FUNCTION: SHH 0x107e71d0 ??$XML_ElementInstanceList@UTFontCharacter@@UTFontCharacterSerializer@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTFontCharacterSerializer@@AAU?$TArray@PAUTFontCharacter@@@@H@Z
 // FUNCTION: SHH 0x107e59a0 ??$XML_ElementInstanceList@UTFontCharacter@@UTFontCharacterSerializer@@@TXMLPropertyFormatter@@QAEXABUTFontCharacterSerializer@@AAU?$TArray@PAUTFontCharacter@@@@H@Z
 #include "XMLDataLoader.hpp"
-template void TXMLPropertyFormatter::XML_ElementInstanceList<TFontCharacter, TFontCharacterSerializer>(TFontCharacterSerializer const&, TArray<TFontCharacter*>&, int);
+
 // FUNCTION: SHH 0x107e72f0 ??$XML_ElementInstanceList@UTFontCharacter@@UTFontCharacterSerializer@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTFontCharacterSerializer@@AAU?$TArray@PAUTFontCharacter@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementInstanceList<TFontCharacter, TFontCharacterSerializer>(TXMLPropertyFormatter&, TFontCharacterSerializer const&, TArray<TFontCharacter*>&, int);
+
 // FUNCTION: SHH 0x107e74e0 ??$XML_ElementInstanceList@UTFontCharacter@@UTFontCharacterSerializer@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTFontCharacterSerializer@@AAU?$TArray@PAUTFontCharacter@@@@H@Z
-template void TXMLPropertyBinaryStreamWriter::XML_ElementInstanceList<TFontCharacter, TFontCharacterSerializer>(TXMLPropertyFormatter&, TFontCharacterSerializer const&, TArray<TFontCharacter*>&, int);
+
 // FUNCTION: SHH 0x107e7600 ??$Res_DeserializeBinary@UTFont@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
-template void* TXMLDataLoader::Res_DeserializeBinary<TFont>(TArchive&, int, TFileName const&, void*);
+
 // FUNCTION: SHH 0x107e7b10 ??$Res_DeserializeText@UTFont@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
-template void* TXMLDataLoader::Res_DeserializeText<TFont>(TArchive&, int, TFileName const&, void*);
+
 // FUNCTION: SHH 0x107e8840 ??$XML_DeserializeBinary@UTFont@@@TXMLPropertyArchiveHandler@@QAE_NAAUTFont@@AAUTArchive@@@Z
-template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TFont>(TFont&, TArchive&);
+
 // FUNCTION: SHH 0x107e8a90 ??$XML_DeserializeText@UTFont@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTFont@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
-template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TFont>(char const*, TFont&, TArchive&, int, TSaxParserInterface*);
+
 // FUNCTION: SHH 0x107e8bc0 ??$XML_SerializeBinary@UTFont@@@TXMLPropertyArchiveHandler@@QAE_NAAUTFont@@AAUTArchive@@@Z
-template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TFont>(TFont&, TArchive&);
+
 // FUNCTION: SHH 0x107e8ee0 ??$Serialize@UTFont@@@TXMLPropertyFormatter@@AAEXPBDAAUTFont@@AAUTArchive@@@Z
-template void TXMLPropertyFormatter::Serialize<TFont>(char const*, TFont&, TArchive&);
+
 // FUNCTION: SHH 0x107e8ff0 ??$XML_DeserializeText@UTFont@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTFont@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
-template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TFont>(char const*, TFont&, TTextReader&, TSaxParserInterface*);
+
 // FUNCTION: SHH 0x107e9280 ??$Deserialize@UTFont@@@TXMLPropertyFormatter@@AAEXPBDAAUTFont@@PBUTXMLPropNodeLink@@@Z
-template void TXMLPropertyFormatter::Deserialize<TFont>(char const*, TFont&, TXMLPropNodeLink const*);
+
 // FUNCTION: SHH 0x107e5b00 ??$XML_Deserialize@UTFont@@@TXMLDataLoader@@SA_NPBDAAUTFont@@ABUTFileName@@_N@Z
 // FUNCTION: SHH 0x107e77a0 ??$XML_DeserializeDelegate@UTFont@@@TXMLDataLoader@@SA_NPBDAAUTFont@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
 // FUNCTION: SHH 0x107e7cd0 ??$XML_SerializeBinaryOnlyIfNeeded@UTFont@@@TXMLDataLoader@@SAXAAUTFont@@ABUTFileName@@I@Z

@@ -14,14 +14,14 @@ struct IPointSpawnPlayer;
 // FUNCTION: SHH 0x10cd1f60 ??$Destroy@PAUTSwarmBone@TSwarmAttachmentManager@@@opt@@YAXPAUTSwarmBone@TSwarmAttachmentManager@@0@Z
 // FUNCTION: SHH 0x10cd1fd0 ?At@?$TArray@PAUIPointSpawnPlayer@@@@QAEAAPAUIPointSpawnPlayer@@H@Z
 
-template bool TArray<TRndLight*>::Contains(TRndLight* const&)const ;
-template void TArray<TSwarmAttachmentManager::TSwarmBone>::Clear();
-template TArray<IPointSpawnPlayer*>::TArray();
-template TArray<IPointSpawnPlayer*>::~TArray();
-template void TArray<IPointSpawnPlayer*>::OnHeapSwitch();
-template void TArray<IPointSpawnPlayer*>::OnHeapReset();
-template void opt::Destroy<TSwarmAttachmentManager::TSwarmBone*>(TSwarmAttachmentManager::TSwarmBone*, TSwarmAttachmentManager::TSwarmBone*);
-template IPointSpawnPlayer*& TArray<IPointSpawnPlayer*>::At(int);
+
+
+
+
+
+
+
+
 
 void IAlex::RenderReticle() // FUNCTION: SHH 0x10ccca90
 {
@@ -1533,6 +1533,6 @@ bool IAlex::ReplicateObjectExclusions(IObject* pObj) // FUNCTION: SHH 0x10ccfa80
 // FUNCTION: SHH 0x10cd1920 ??4TFlashlightProperties@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x10cd1dd0 ??$XML_Element@UTAlexFlashlight@@@TXMLPropertyFormatter@@QAEXPBDAAUTAlexFlashlight@@00@Z
 #include "XMLDataLoader.hpp"
-template void TXMLPropertyFormatter::XML_Element<TAlexFlashlight>(char const*, TAlexFlashlight&, char const*, char const*);
+
 // FUNCTION: SHH 0x10cd20c0 ??$XML_Element@UTAlexFlashlight@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAlexFlashlight@@11@Z
-template void TXMLPropertyTextStreamWriter::XML_Element<TAlexFlashlight>(TXMLPropertyFormatter&, char const*, TAlexFlashlight&, char const*, char const*);
+

@@ -1408,105 +1408,105 @@ inline bool TBoneGroupInstance::IsExcluded(const TIDString& name) const // FUNCT
 // FUNCTION: SHH 0x10fb4900 ?MoveToNewBuffer@?$TArray@PAUTBoneGroupInstance@@@@AAEXXZ
 // FUNCTION: SHH 0x10fb7cd0 ?Allocate@?$TArray@PAUTBoneGroupInstance@@@@CAPAPAUTBoneGroupInstance@@H@Z
 
-template TArray<TBoneGroupInstance*>::TArray();
-template TArray<TBoneGroupInstance*>::~TArray();
-template void TArray<TBoneGroupInstance*>::Clear();
-template void TArray<TBoneGroupInstance*>::Reset();
-template void TArray<TBoneGroupInstance*>::OnHeapSwitch();
-template void TArray<TBoneGroupInstance*>::OnHeapReset();
-template int TArray<TBoneGroupInstance*>::Add(TBoneGroupInstance* const&);
-template bool TArray<TBoneGroupInstance*>::Remove(int);
-template TBoneGroupInstance*& TArray<TBoneGroupInstance*>::At(int);
-template TBoneGroupInstance* const& TArray<TBoneGroupInstance*>::At(int)const ;
-template void TArray<TBoneGroupInstance*>::Erase(TBoneGroupInstance**, TBoneGroupInstance**);
-template void TArray<TBoneGroupInstance*>::SetAllocLength(int);
-template void TArray<TBoneGroupInstance*>::Expand(int);
-template void TArray<TBoneGroupInstance*>::MoveToNewBuffer();
-template TBoneGroupInstance** TArray<TBoneGroupInstance*>::Allocate(int);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 // FUNCTION: SHH 0x10faf560 ??0?$TArray@UTBoneDebugInfo@@@@QAE@XZ
-template TArray<TBoneDebugInfo>::TArray();
+
 // FUNCTION: SHH 0x10faf5e0 ?Add@?$TArray@UTBoneDebugInfo@@@@QAEHABUTBoneDebugInfo@@@Z
-template int TArray<TBoneDebugInfo>::Add(TBoneDebugInfo const&);
+
 // FUNCTION: SHH 0x10faf7d0 ??0?$TArray@UTBoneGroupDebugInfo@@@@QAE@XZ
-template TArray<TBoneGroupDebugInfo>::TArray();
+
 // FUNCTION: SHH 0x10faf850 ?Add@?$TArray@UTBoneGroupDebugInfo@@@@QAEHABUTBoneGroupDebugInfo@@@Z
-template int TArray<TBoneGroupDebugInfo>::Add(TBoneGroupDebugInfo const&);
+
 // FUNCTION: SHH 0x10fafa90 ??0?$TArray@UTXMLIDSRef@@@@QAE@XZ
-template TArray<TXMLIDSRef>::TArray();
+
 // FUNCTION: SHH 0x10fafb10 ??1?$TArray@UTXMLIDSRef@@@@UAE@XZ
-template TArray<TXMLIDSRef>::~TArray();
+
 // FUNCTION: SHH 0x10fafc10 ?Clear@?$TArray@UTXMLIDSRef@@@@QAEXXZ
-template void TArray<TXMLIDSRef>::Clear();
+
 // FUNCTION: SHH 0x10fafca0 ?OnHeapSwitch@?$TArray@UTXMLIDSRef@@@@UAEXXZ
-template void TArray<TXMLIDSRef>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10fafce0 ?OnHeapReset@?$TArray@UTXMLIDSRef@@@@UAEXXZ
-template void TArray<TXMLIDSRef>::OnHeapReset();
+
 // FUNCTION: SHH 0x10fafdb0 ?Add@?$TArray@UTXMLIDSRef@@@@QAEHABUTXMLIDSRef@@@Z
-template int TArray<TXMLIDSRef>::Add(TXMLIDSRef const&);
+
 // FUNCTION: SHH 0x10faff70 ??0?$TArray@UTXMLBoneGroup@@@@QAE@XZ
-template TArray<TXMLBoneGroup>::TArray();
+
 // FUNCTION: SHH 0x10fafff0 ??1?$TArray@UTXMLBoneGroup@@@@UAE@XZ
-template TArray<TXMLBoneGroup>::~TArray();
+
 // FUNCTION: SHH 0x10fb00f0 ?Clear@?$TArray@UTXMLBoneGroup@@@@QAEXXZ
-template void TArray<TXMLBoneGroup>::Clear();
+
 // FUNCTION: SHH 0x10fb01a0 ?OnHeapSwitch@?$TArray@UTXMLBoneGroup@@@@UAEXXZ
-template void TArray<TXMLBoneGroup>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10fb01e0 ?OnHeapReset@?$TArray@UTXMLBoneGroup@@@@UAEXXZ
-template void TArray<TXMLBoneGroup>::OnHeapReset();
+
 // FUNCTION: SHH 0x10fb02b0 ?Add@?$TArray@UTXMLBoneGroup@@@@QAEHABUTXMLBoneGroup@@@Z
-template int TArray<TXMLBoneGroup>::Add(TXMLBoneGroup const&);
+
 // FUNCTION: SHH 0x10fb0520 ?Contains@?$TArray@UTXMLBoneGroup@@@@QBE_NABUTXMLBoneGroup@@@Z
-template bool TArray<TXMLBoneGroup>::Contains(TXMLBoneGroup const&)const ;
+
 // FUNCTION: SHH 0x10fb05b0 ??0?$TArray@UTBoneInstance@@@@QAE@XZ
-template TArray<TBoneInstance>::TArray();
+
 // FUNCTION: SHH 0x10fb0630 ??1?$TArray@UTBoneInstance@@@@UAE@XZ
-template TArray<TBoneInstance>::~TArray();
+
 // FUNCTION: SHH 0x10fb0730 ?Clear@?$TArray@UTBoneInstance@@@@QAEXXZ
-template void TArray<TBoneInstance>::Clear();
+
 // FUNCTION: SHH 0x10fb07c0 ?Reset@?$TArray@UTBoneInstance@@@@QAEXXZ
-template void TArray<TBoneInstance>::Reset();
+
 // FUNCTION: SHH 0x10fb0880 ?OnHeapSwitch@?$TArray@UTBoneInstance@@@@UAEXXZ
-template void TArray<TBoneInstance>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10fb08c0 ?OnHeapReset@?$TArray@UTBoneInstance@@@@UAEXXZ
-template void TArray<TBoneInstance>::OnHeapReset();
+
 // FUNCTION: SHH 0x10fb0990 ?Add@?$TArray@UTBoneInstance@@@@QAEHABUTBoneInstance@@@Z
-template int TArray<TBoneInstance>::Add(TBoneInstance const&);
+
 // FUNCTION: SHH 0x10fb10c0 ??0?$TArray@UTXMLStrRef@@@@QAE@XZ
-template TArray<TXMLStrRef>::TArray();
+
 // FUNCTION: SHH 0x10fb1140 ??1?$TArray@UTXMLStrRef@@@@UAE@XZ
-template TArray<TXMLStrRef>::~TArray();
+
 // FUNCTION: SHH 0x10fb1240 ?Clear@?$TArray@UTXMLStrRef@@@@QAEXXZ
-template void TArray<TXMLStrRef>::Clear();
+
 // FUNCTION: SHH 0x10fb12d0 ?OnHeapSwitch@?$TArray@UTXMLStrRef@@@@UAEXXZ
-template void TArray<TXMLStrRef>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10fb1310 ?OnHeapReset@?$TArray@UTXMLStrRef@@@@UAEXXZ
-template void TArray<TXMLStrRef>::OnHeapReset();
+
 // FUNCTION: SHH 0x10fb13e0 ??0?$TArray@UTXMLBoneGroupSkeletonData@@@@QAE@XZ
-template TArray<TXMLBoneGroupSkeletonData>::TArray();
+
 // FUNCTION: SHH 0x10fb1460 ??1?$TArray@UTXMLBoneGroupSkeletonData@@@@UAE@XZ
-template TArray<TXMLBoneGroupSkeletonData>::~TArray();
+
 // FUNCTION: SHH 0x10fb1580 ?Clear@?$TArray@UTXMLBoneGroupSkeletonData@@@@QAEXXZ
-template void TArray<TXMLBoneGroupSkeletonData>::Clear();
+
 // FUNCTION: SHH 0x10fb1630 ?OnHeapSwitch@?$TArray@UTXMLBoneGroupSkeletonData@@@@UAEXXZ
-template void TArray<TXMLBoneGroupSkeletonData>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10fb1670 ?OnHeapReset@?$TArray@UTXMLBoneGroupSkeletonData@@@@UAEXXZ
-template void TArray<TXMLBoneGroupSkeletonData>::OnHeapReset();
+
 // FUNCTION: SHH 0x10fb1760 ?Add@?$TArray@UTXMLBoneGroupSkeletonData@@@@QAEHABUTXMLBoneGroupSkeletonData@@@Z
-template int TArray<TXMLBoneGroupSkeletonData>::Add(TXMLBoneGroupSkeletonData const&);
+
 // FUNCTION: SHH 0x10fb1bb0 ??1?$TArray@UTHierarchicalBoneInstance@@@@UAE@XZ
-template TArray<THierarchicalBoneInstance>::~TArray();
+
 // FUNCTION: SHH 0x10fb1cb0 ?OnHeapSwitch@?$TArray@UTHierarchicalBoneInstance@@@@UAEXXZ
-template void TArray<THierarchicalBoneInstance>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10fb1cf0 ?OnHeapReset@?$TArray@UTHierarchicalBoneInstance@@@@UAEXXZ
-template void TArray<THierarchicalBoneInstance>::OnHeapReset();
+
 // FUNCTION: SHH 0x10fb1dc0 ?Add@?$TArray@UTHierarchicalBoneInstance@@@@QAEHABUTHierarchicalBoneInstance@@@Z
-template int TArray<THierarchicalBoneInstance>::Add(THierarchicalBoneInstance const&);
+
 // FUNCTION: SHH 0x10fb3110 ?Clear@?$TArray@UTSkeletonBoneGroupsDebugInfo@@@@QAEXXZ
-template void TArray<TSkeletonBoneGroupsDebugInfo>::Clear();
+
 // FUNCTION: SHH 0x10fb31a0 ?Add@?$TArray@UTSkeletonBoneGroupsDebugInfo@@@@QAEHABUTSkeletonBoneGroupsDebugInfo@@@Z
-template int TArray<TSkeletonBoneGroupsDebugInfo>::Add(TSkeletonBoneGroupsDebugInfo const&);
+
 // FUNCTION: SHH 0x10fb33e0 ??_G?$TArray@UTXMLIDSRef@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10fb3440 ??_E?$TArray@UTXMLBoneGroup@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10fb3560 ??_G?$TArray@UTBoneInstance@@@@UAEPAXI@Z
@@ -1514,189 +1514,189 @@ template int TArray<TSkeletonBoneGroupsDebugInfo>::Add(TSkeletonBoneGroupsDebugI
 // FUNCTION: SHH 0x10fb3620 ??_E?$TArray@UTXMLBoneGroupSkeletonData@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10fb3660 ??_G?$TArray@UTHierarchicalBoneInstance@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10fb36a0 ??0?$TArray@UTBoneDebugInfo@@@@QAE@ABU0@@Z
-template TArray<TBoneDebugInfo>::TArray(TArray<TBoneDebugInfo> const&);
+
 // FUNCTION: SHH 0x10fb3770 ?Expand@?$TArray@UTBoneDebugInfo@@@@AAEXH@Z
-template void TArray<TBoneDebugInfo>::Expand(int);
+
 // FUNCTION: SHH 0x10fb3810 ?MoveToNewBuffer@?$TArray@UTBoneDebugInfo@@@@AAEXXZ
-template void TArray<TBoneDebugInfo>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10fb3890 ??0?$TArray@UTBoneGroupDebugInfo@@@@QAE@ABU0@@Z
-template TArray<TBoneGroupDebugInfo>::TArray(TArray<TBoneGroupDebugInfo> const&);
+
 // FUNCTION: SHH 0x10fb3960 ?Expand@?$TArray@UTBoneGroupDebugInfo@@@@AAEXH@Z
-template void TArray<TBoneGroupDebugInfo>::Expand(int);
+
 // FUNCTION: SHH 0x10fb3a00 ?MoveToNewBuffer@?$TArray@UTBoneGroupDebugInfo@@@@AAEXXZ
-template void TArray<TBoneGroupDebugInfo>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10fb3a80 ?At@?$TArray@UTXMLIDSRef@@@@QBEABUTXMLIDSRef@@H@Z
-template TXMLIDSRef const& TArray<TXMLIDSRef>::At(int)const ;
+
 // FUNCTION: SHH 0x10fb3b70 ?Expand@?$TArray@UTXMLIDSRef@@@@AAEXH@Z
-template void TArray<TXMLIDSRef>::Expand(int);
+
 // FUNCTION: SHH 0x10fb3c10 ?MoveToNewBuffer@?$TArray@UTXMLIDSRef@@@@AAEXXZ
-template void TArray<TXMLIDSRef>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10fb3c90 ??$Destroy@PAUTXMLIDSRef@@@opt@@YAXPAUTXMLIDSRef@@0@Z
-template void opt::Destroy<TXMLIDSRef*>(TXMLIDSRef*, TXMLIDSRef*);
+
 // FUNCTION: SHH 0x10fb3cf0 ?At@?$TArray@UTXMLBoneGroup@@@@QAEAAUTXMLBoneGroup@@H@Z
-template TXMLBoneGroup& TArray<TXMLBoneGroup>::At(int);
+
 // FUNCTION: SHH 0x10fb3df0 ?At@?$TArray@UTXMLBoneGroup@@@@QBEABUTXMLBoneGroup@@H@Z
-template TXMLBoneGroup const& TArray<TXMLBoneGroup>::At(int)const ;
+
 // FUNCTION: SHH 0x10fb3ef0 ?Expand@?$TArray@UTXMLBoneGroup@@@@AAEXH@Z
-template void TArray<TXMLBoneGroup>::Expand(int);
+
 // FUNCTION: SHH 0x10fb3f90 ?MoveToNewBuffer@?$TArray@UTXMLBoneGroup@@@@AAEXXZ
-template void TArray<TXMLBoneGroup>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10fb4010 ??$Destroy@PAUTXMLBoneGroup@@@opt@@YAXPAUTXMLBoneGroup@@0@Z
-template void opt::Destroy<TXMLBoneGroup*>(TXMLBoneGroup*, TXMLBoneGroup*);
+
 // FUNCTION: SHH 0x10fb4090 ?At@?$TArray@UTBoneInstance@@@@QAEAAUTBoneInstance@@H@Z
-template TBoneInstance& TArray<TBoneInstance>::At(int);
+
 // FUNCTION: SHH 0x10fb4180 ?At@?$TArray@UTBoneInstance@@@@QBEABUTBoneInstance@@H@Z
-template TBoneInstance const& TArray<TBoneInstance>::At(int)const ;
+
 // FUNCTION: SHH 0x10fb4270 ?Expand@?$TArray@UTBoneInstance@@@@AAEXH@Z
-template void TArray<TBoneInstance>::Expand(int);
+
 // FUNCTION: SHH 0x10fb4310 ?MoveToNewBuffer@?$TArray@UTBoneInstance@@@@AAEXXZ
-template void TArray<TBoneInstance>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10fb4390 ??$Destroy@PAUTBoneInstance@@@opt@@YAXPAUTBoneInstance@@0@Z
-template void opt::Destroy<TBoneInstance*>(TBoneInstance*, TBoneInstance*);
+
 // FUNCTION: SHH 0x10fb49b0 ?At@?$TArray@UTXMLStrRef@@@@QAEAAUTXMLStrRef@@H@Z
-template TXMLStrRef& TArray<TXMLStrRef>::At(int);
+
 // FUNCTION: SHH 0x10fb4aa0 ??$Destroy@PAUTXMLStrRef@@@opt@@YAXPAUTXMLStrRef@@0@Z
-template void opt::Destroy<TXMLStrRef*>(TXMLStrRef*, TXMLStrRef*);
+
 // FUNCTION: SHH 0x10fb4b00 ?At@?$TArray@UTXMLBoneGroupSkeletonData@@@@QAEAAUTXMLBoneGroupSkeletonData@@H@Z
-template TXMLBoneGroupSkeletonData& TArray<TXMLBoneGroupSkeletonData>::At(int);
+
 // FUNCTION: SHH 0x10fb4bf0 ?At@?$TArray@UTXMLBoneGroupSkeletonData@@@@QBEABUTXMLBoneGroupSkeletonData@@H@Z
-template TXMLBoneGroupSkeletonData const& TArray<TXMLBoneGroupSkeletonData>::At(int)const ;
+
 // FUNCTION: SHH 0x10fb4ce0 ?Expand@?$TArray@UTXMLBoneGroupSkeletonData@@@@AAEXH@Z
-template void TArray<TXMLBoneGroupSkeletonData>::Expand(int);
+
 // FUNCTION: SHH 0x10fb4d80 ?MoveToNewBuffer@?$TArray@UTXMLBoneGroupSkeletonData@@@@AAEXXZ
-template void TArray<TXMLBoneGroupSkeletonData>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10fb4e00 ??$XML_ElementList@UTXMLIDSRef@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLIDSRef@@@@H@Z
-template void TXMLPropertyTextStreamReader::XML_ElementList<TXMLIDSRef>(TXMLPropertyFormatter&, char const*, TArray<TXMLIDSRef>&, int);
+
 // FUNCTION: SHH 0x10fb4f90 ??$XML_ElementList@UTXMLIDSRef@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLIDSRef@@@@H@Z
-template void TXMLPropertyBinaryStreamReader::XML_ElementList<TXMLIDSRef>(TXMLPropertyFormatter&, char const*, TArray<TXMLIDSRef>&, int);
+
 // FUNCTION: SHH 0x10fb50b0 ??$XML_ElementList@UTXMLIDSRef@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLIDSRef@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementList<TXMLIDSRef>(TXMLPropertyFormatter&, char const*, TArray<TXMLIDSRef>&, int);
+
 // FUNCTION: SHH 0x10fb5280 ?At@?$TArray@UTHierarchicalBoneInstance@@@@QAEAAUTHierarchicalBoneInstance@@H@Z
-template THierarchicalBoneInstance& TArray<THierarchicalBoneInstance>::At(int);
+
 // FUNCTION: SHH 0x10fb5370 ?Expand@?$TArray@UTHierarchicalBoneInstance@@@@AAEXH@Z
-template void TArray<THierarchicalBoneInstance>::Expand(int);
+
 // FUNCTION: SHH 0x10fb5410 ?MoveToNewBuffer@?$TArray@UTHierarchicalBoneInstance@@@@AAEXXZ
-template void TArray<THierarchicalBoneInstance>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10fb5490 ??$Destroy@PAUTHierarchicalBoneInstance@@@opt@@YAXPAUTHierarchicalBoneInstance@@0@Z
-template void opt::Destroy<THierarchicalBoneInstance*>(THierarchicalBoneInstance*, THierarchicalBoneInstance*);
+
 // FUNCTION: SHH 0x10fb5540 ??$XML_ElementList@UTXMLStrRef@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLStrRef@@@@H@Z
-template void TXMLPropertyTextStreamReader::XML_ElementList<TXMLStrRef>(TXMLPropertyFormatter&, char const*, TArray<TXMLStrRef>&, int);
+
 // FUNCTION: SHH 0x10fb56d0 ??$XML_ElementList@UTXMLStrRef@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLStrRef@@@@H@Z
-template void TXMLPropertyBinaryStreamReader::XML_ElementList<TXMLStrRef>(TXMLPropertyFormatter&, char const*, TArray<TXMLStrRef>&, int);
+
 // FUNCTION: SHH 0x10fb57f0 ??$XML_ElementList@UTXMLStrRef@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLStrRef@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementList<TXMLStrRef>(TXMLPropertyFormatter&, char const*, TArray<TXMLStrRef>&, int);
+
 // FUNCTION: SHH 0x10fb59c0 ??$XML_ElementList@UTXMLBoneGroup@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLBoneGroup@@@@H@Z
-template void TXMLPropertyTextStreamReader::XML_ElementList<TXMLBoneGroup>(TXMLPropertyFormatter&, char const*, TArray<TXMLBoneGroup>&, int);
+
 // FUNCTION: SHH 0x10fb5b90 ??$XML_ElementList@UTXMLBoneGroup@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLBoneGroup@@@@H@Z
-template void TXMLPropertyBinaryStreamReader::XML_ElementList<TXMLBoneGroup>(TXMLPropertyFormatter&, char const*, TArray<TXMLBoneGroup>&, int);
+
 // FUNCTION: SHH 0x10fb5cf0 ??$XML_ElementList@UTXMLBoneGroup@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLBoneGroup@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementList<TXMLBoneGroup>(TXMLPropertyFormatter&, char const*, TArray<TXMLBoneGroup>&, int);
+
 // FUNCTION: SHH 0x10fb5ec0 ??$XML_ElementList@UTXMLBoneGroup@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLBoneGroup@@@@H@Z
-template void TXMLPropertyBinaryStreamWriter::XML_ElementList<TXMLBoneGroup>(TXMLPropertyFormatter&, char const*, TArray<TXMLBoneGroup>&, int);
+
 // FUNCTION: SHH 0x10fb69c0 ?Expand@?$TArray@UTSkeletonBoneGroupsDebugInfo@@@@AAEXH@Z
-template void TArray<TSkeletonBoneGroupsDebugInfo>::Expand(int);
+
 // FUNCTION: SHH 0x10fb6a60 ?MoveToNewBuffer@?$TArray@UTSkeletonBoneGroupsDebugInfo@@@@AAEXXZ
-template void TArray<TSkeletonBoneGroupsDebugInfo>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10fb6b00 ?Add@?$TArray@UTBoneDebugInfo@@@@QAEXABU1@@Z
-template void TArray<TBoneDebugInfo>::Add(TArray<TBoneDebugInfo> const&);
+
 // FUNCTION: SHH 0x10fb6b90 ?SetAllocLength@?$TArray@UTBoneDebugInfo@@@@QAEXH@Z
-template void TArray<TBoneDebugInfo>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10fb6d00 ?Allocate@?$TArray@UTBoneDebugInfo@@@@CAPAUTBoneDebugInfo@@H@Z
-template TBoneDebugInfo* TArray<TBoneDebugInfo>::Allocate(int);
+
 // FUNCTION: SHH 0x10fb6e20 ?Add@?$TArray@UTBoneGroupDebugInfo@@@@QAEXABU1@@Z
-template void TArray<TBoneGroupDebugInfo>::Add(TArray<TBoneGroupDebugInfo> const&);
+
 // FUNCTION: SHH 0x10fb6eb0 ?SetAllocLength@?$TArray@UTBoneGroupDebugInfo@@@@QAEXH@Z
-template void TArray<TBoneGroupDebugInfo>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10fb7020 ?Allocate@?$TArray@UTBoneGroupDebugInfo@@@@CAPAUTBoneGroupDebugInfo@@H@Z
-template TBoneGroupDebugInfo* TArray<TBoneGroupDebugInfo>::Allocate(int);
+
 // FUNCTION: SHH 0x10fb7150 ?SetLength@?$TArray@UTXMLIDSRef@@@@QAEXHABUTXMLIDSRef@@@Z
-template void TArray<TXMLIDSRef>::SetLength(int, TXMLIDSRef const&);
+
 // FUNCTION: SHH 0x10fb7290 ?SetAllocLength@?$TArray@UTXMLIDSRef@@@@QAEXH@Z
-template void TArray<TXMLIDSRef>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10fb7400 ?Allocate@?$TArray@UTXMLIDSRef@@@@CAPAUTXMLIDSRef@@H@Z
-template TXMLIDSRef* TArray<TXMLIDSRef>::Allocate(int);
+
 // FUNCTION: SHH 0x10fb7510 ??4?$TArray@UTXMLBoneGroup@@@@QAEAAU0@ABU0@@Z
-template TArray<TXMLBoneGroup>& TArray<TXMLBoneGroup>::operator=(TArray<TXMLBoneGroup> const&);
+
 // FUNCTION: SHH 0x10fb7620 ?SetLength@?$TArray@UTXMLBoneGroup@@@@QAEXHABUTXMLBoneGroup@@@Z
-template void TArray<TXMLBoneGroup>::SetLength(int, TXMLBoneGroup const&);
+
 // FUNCTION: SHH 0x10fb7770 ?SetAllocLength@?$TArray@UTXMLBoneGroup@@@@QAEXH@Z
-template void TArray<TXMLBoneGroup>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10fb7930 ?Allocate@?$TArray@UTXMLBoneGroup@@@@CAPAUTXMLBoneGroup@@H@Z
-template TXMLBoneGroup* TArray<TXMLBoneGroup>::Allocate(int);
+
 // FUNCTION: SHH 0x10fb7a50 ?SetAllocLength@?$TArray@UTBoneInstance@@@@QAEXH@Z
-template void TArray<TBoneInstance>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10fb7bc0 ?Allocate@?$TArray@UTBoneInstance@@@@CAPAUTBoneInstance@@H@Z
-template TBoneInstance* TArray<TBoneInstance>::Allocate(int);
+
 // FUNCTION: SHH 0x10fb7d20 ??4?$TArray@UTXMLStrRef@@@@QAEAAU0@ABU0@@Z
-template TArray<TXMLStrRef>& TArray<TXMLStrRef>::operator=(TArray<TXMLStrRef> const&);
+
 // FUNCTION: SHH 0x10fb7e00 ?SetLength@?$TArray@UTXMLStrRef@@@@QAEXHABUTXMLStrRef@@@Z
-template void TArray<TXMLStrRef>::SetLength(int, TXMLStrRef const&);
+
 // FUNCTION: SHH 0x10fb7f50 ?SetAllocLength@?$TArray@UTXMLBoneGroupSkeletonData@@@@QAEXH@Z
-template void TArray<TXMLBoneGroupSkeletonData>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10fb8100 ?Allocate@?$TArray@UTXMLBoneGroupSkeletonData@@@@CAPAUTXMLBoneGroupSkeletonData@@H@Z
-template TXMLBoneGroupSkeletonData* TArray<TXMLBoneGroupSkeletonData>::Allocate(int);
+
 // FUNCTION: SHH 0x10fb8210 ?SetAllocLength@?$TArray@UTHierarchicalBoneInstance@@@@QAEXH@Z
-template void TArray<THierarchicalBoneInstance>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10fb8380 ?Allocate@?$TArray@UTHierarchicalBoneInstance@@@@CAPAUTHierarchicalBoneInstance@@H@Z
-template THierarchicalBoneInstance* TArray<THierarchicalBoneInstance>::Allocate(int);
+
 // FUNCTION: SHH 0x10fb8910 ?SetAllocLength@?$TArray@UTSkeletonBoneGroupsDebugInfo@@@@QAEXH@Z
-template void TArray<TSkeletonBoneGroupsDebugInfo>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10fb8a80 ?Allocate@?$TArray@UTSkeletonBoneGroupsDebugInfo@@@@CAPAUTSkeletonBoneGroupsDebugInfo@@H@Z
-template TSkeletonBoneGroupsDebugInfo* TArray<TSkeletonBoneGroupsDebugInfo>::Allocate(int);
+
 // FUNCTION: SHH 0x10fb8c50 ?Erase@?$TArray@UTBoneDebugInfo@@@@QAEXPAUTBoneDebugInfo@@0@Z
-template void TArray<TBoneDebugInfo>::Erase(TBoneDebugInfo*, TBoneDebugInfo*);
+
 // FUNCTION: SHH 0x10fb8d40 ??$Add@PBUTBoneDebugInfo@@@?$TArray@UTBoneDebugInfo@@@@QAEXPBUTBoneDebugInfo@@0@Z
-template void TArray<TBoneDebugInfo>::Add<TBoneDebugInfo const*>(TBoneDebugInfo const*, TBoneDebugInfo const*);
+
 // FUNCTION: SHH 0x10fb8d80 ?Erase@?$TArray@UTBoneGroupDebugInfo@@@@QAEXPAUTBoneGroupDebugInfo@@0@Z
-template void TArray<TBoneGroupDebugInfo>::Erase(TBoneGroupDebugInfo*, TBoneGroupDebugInfo*);
+
 // FUNCTION: SHH 0x10fb8e80 ??$Add@PBUTBoneGroupDebugInfo@@@?$TArray@UTBoneGroupDebugInfo@@@@QAEXPBUTBoneGroupDebugInfo@@0@Z
-template void TArray<TBoneGroupDebugInfo>::Add<TBoneGroupDebugInfo const*>(TBoneGroupDebugInfo const*, TBoneGroupDebugInfo const*);
+
 // FUNCTION: SHH 0x10fb8ec0 ?At@?$TArray@UTXMLIDSRef@@@@QAEAAUTXMLIDSRef@@H@Z
-template TXMLIDSRef& TArray<TXMLIDSRef>::At(int);
+
 // FUNCTION: SHH 0x10fb8fb0 ?Erase@?$TArray@UTXMLIDSRef@@@@QAEXPAUTXMLIDSRef@@0@Z
-template void TArray<TXMLIDSRef>::Erase(TXMLIDSRef*, TXMLIDSRef*);
+
 // FUNCTION: SHH 0x10fb90a0 ?Reset@?$TArray@UTXMLBoneGroup@@@@QAEXXZ
-template void TArray<TXMLBoneGroup>::Reset();
+
 // FUNCTION: SHH 0x10fb9160 ?Add@?$TArray@UTXMLBoneGroup@@@@QAEXABU1@@Z
-template void TArray<TXMLBoneGroup>::Add(TArray<TXMLBoneGroup> const&);
+
 // FUNCTION: SHH 0x10fb9200 ?Erase@?$TArray@UTXMLBoneGroup@@@@QAEXPAUTXMLBoneGroup@@0@Z
-template void TArray<TXMLBoneGroup>::Erase(TXMLBoneGroup*, TXMLBoneGroup*);
+
 // FUNCTION: SHH 0x10fb9300 ?Erase@?$TArray@UTBoneInstance@@@@QAEXPAUTBoneInstance@@0@Z
-template void TArray<TBoneInstance>::Erase(TBoneInstance*, TBoneInstance*);
+
 // FUNCTION: SHH 0x10fb93f0 ?Reset@?$TArray@UTXMLStrRef@@@@QAEXXZ
-template void TArray<TXMLStrRef>::Reset();
+
 // FUNCTION: SHH 0x10fb94b0 ?Add@?$TArray@UTXMLStrRef@@@@QAEXABU1@@Z
-template void TArray<TXMLStrRef>::Add(TArray<TXMLStrRef> const&);
+
 // FUNCTION: SHH 0x10fb9540 ?Add@?$TArray@UTXMLStrRef@@@@QAEHABUTXMLStrRef@@@Z
-template int TArray<TXMLStrRef>::Add(TXMLStrRef const&);
+
 // FUNCTION: SHH 0x10fb9700 ?Erase@?$TArray@UTXMLStrRef@@@@QAEXPAUTXMLStrRef@@0@Z
-template void TArray<TXMLStrRef>::Erase(TXMLStrRef*, TXMLStrRef*);
+
 // FUNCTION: SHH 0x10fb97e0 ?SetAllocLength@?$TArray@UTXMLStrRef@@@@QAEXH@Z
-template void TArray<TXMLStrRef>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x10fb9950 ?Expand@?$TArray@UTXMLStrRef@@@@AAEXH@Z
-template void TArray<TXMLStrRef>::Expand(int);
+
 // FUNCTION: SHH 0x10fb99f0 ?Erase@?$TArray@UTXMLBoneGroupSkeletonData@@@@QAEXPAUTXMLBoneGroupSkeletonData@@0@Z
-template void TArray<TXMLBoneGroupSkeletonData>::Erase(TXMLBoneGroupSkeletonData*, TXMLBoneGroupSkeletonData*);
+
 // FUNCTION: SHH 0x10fb9be0 ?Erase@?$TArray@UTHierarchicalBoneInstance@@@@QAEXPAUTHierarchicalBoneInstance@@0@Z
-template void TArray<THierarchicalBoneInstance>::Erase(THierarchicalBoneInstance*, THierarchicalBoneInstance*);
+
 // FUNCTION: SHH 0x10fb9ed0 ?Erase@?$TArray@UTSkeletonBoneGroupsDebugInfo@@@@QAEXPAUTSkeletonBoneGroupsDebugInfo@@0@Z
-template void TArray<TSkeletonBoneGroupsDebugInfo>::Erase(TSkeletonBoneGroupsDebugInfo*, TSkeletonBoneGroupsDebugInfo*);
+
 // FUNCTION: SHH 0x10fb9fd0 ??4?$TArray@UTBoneDebugInfo@@@@QAEAAU0@ABU0@@Z
-template TArray<TBoneDebugInfo>& TArray<TBoneDebugInfo>::operator=(TArray<TBoneDebugInfo> const&);
+
 // FUNCTION: SHH 0x10fba190 ??4?$TArray@UTBoneGroupDebugInfo@@@@QAEAAU0@ABU0@@Z
-template TArray<TBoneGroupDebugInfo>& TArray<TBoneGroupDebugInfo>::operator=(TArray<TBoneGroupDebugInfo> const&);
+
 // FUNCTION: SHH 0x10fba440 ??$Add@PBUTXMLBoneGroup@@@?$TArray@UTXMLBoneGroup@@@@QAEXPBUTXMLBoneGroup@@0@Z
-template void TArray<TXMLBoneGroup>::Add<TXMLBoneGroup const*>(TXMLBoneGroup const*, TXMLBoneGroup const*);
+
 // FUNCTION: SHH 0x10fba620 ?Allocate@?$TArray@UTXMLStrRef@@@@CAPAUTXMLStrRef@@H@Z
-template TXMLStrRef* TArray<TXMLStrRef>::Allocate(int);
+
 // FUNCTION: SHH 0x10fba670 ?MoveToNewBuffer@?$TArray@UTXMLStrRef@@@@AAEXXZ
-template void TArray<TXMLStrRef>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x10fba6f0 ??$Add@PBUTXMLStrRef@@@?$TArray@UTXMLStrRef@@@@QAEXPBUTXMLStrRef@@0@Z
-template void TArray<TXMLStrRef>::Add<TXMLStrRef const*>(TXMLStrRef const*, TXMLStrRef const*);
+
 // FUNCTION: SHH 0x10fbad30 ?Reset@?$TArray@UTBoneDebugInfo@@@@QAEXXZ
-template void TArray<TBoneDebugInfo>::Reset();
+
 // FUNCTION: SHH 0x10fbadf0 ?Reset@?$TArray@UTBoneGroupDebugInfo@@@@QAEXXZ
-template void TArray<TBoneGroupDebugInfo>::Reset();
+
 
 // FUNCTION: SHH 0x10faeb30 ??1TBoneInstance@@QAE@XZ
 // FUNCTION: SHH 0x10faf090 ??1THierarchicalBoneInstance@@QAE@XZ
@@ -1732,27 +1732,27 @@ template void TArray<TBoneGroupDebugInfo>::Reset();
 // FUNCTION: SHH 0x10fbaeb0 ??$MoveOpt@PAUTXMLStrRef@@PAU1@@detail@opt@@YAXPAUTXMLStrRef@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x10faeb80 ??_GTBoneGroupInstance@@UAEPAXI@Z
 // FUNCTION: SHH 0x10fba8e0 ??$Serialize@UTBoneGroupXmlList@TBoneGroupManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTBoneGroupXmlList@TBoneGroupManager@@AAUTArchive@@@Z
-template void TXMLPropertyTextStreamWriter::Serialize<TBoneGroupManager::TBoneGroupXmlList>(TXMLPropertyFormatter&, const char*, TBoneGroupManager::TBoneGroupXmlList&, TArchive&);
+
 // FUNCTION: SHH 0x10fb5f50 ??$Res_DeserializeBinary@UTBoneGroupXmlList@TBoneGroupManager@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
 #include "XMLDataLoader.hpp"
-template void* TXMLDataLoader::Res_DeserializeBinary<TBoneGroupManager::TBoneGroupXmlList>(TArchive&, int, TFileName const&, void*);
+
 // FUNCTION: SHH 0x10fb6490 ??$Res_DeserializeText@UTBoneGroupXmlList@TBoneGroupManager@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
-template void* TXMLDataLoader::Res_DeserializeText<TBoneGroupManager::TBoneGroupXmlList>(TArchive&, int, TFileName const&, void*);
+
 // FUNCTION: SHH 0x10fb8490 ??$XML_DeserializeBinary@UTBoneGroupXmlList@TBoneGroupManager@@@TXMLPropertyArchiveHandler@@QAE_NAAUTBoneGroupXmlList@TBoneGroupManager@@AAUTArchive@@@Z
-template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TBoneGroupManager::TBoneGroupXmlList>(TBoneGroupManager::TBoneGroupXmlList&, TArchive&);
+
 // FUNCTION: SHH 0x10fb86e0 ??$XML_DeserializeText@UTBoneGroupXmlList@TBoneGroupManager@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTBoneGroupXmlList@TBoneGroupManager@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
-template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TBoneGroupManager::TBoneGroupXmlList>(char const*, TBoneGroupManager::TBoneGroupXmlList&, TArchive&, int, TSaxParserInterface*);
+
 // FUNCTION: SHH 0x10fb8810 ??$XML_SerializeBinary@UTBoneGroupXmlList@TBoneGroupManager@@@TXMLPropertyArchiveHandler@@QAE_NAAUTBoneGroupXmlList@TBoneGroupManager@@AAUTArchive@@@Z
-template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TBoneGroupManager::TBoneGroupXmlList>(TBoneGroupManager::TBoneGroupXmlList&, TArchive&);
+
 // FUNCTION: SHH 0x10fb9cd0 ??$Serialize@UTBoneGroupXmlList@TBoneGroupManager@@@TXMLPropertyFormatter@@AAEXPBDAAUTBoneGroupXmlList@TBoneGroupManager@@AAUTArchive@@@Z
-template void TXMLPropertyFormatter::Serialize<TBoneGroupManager::TBoneGroupXmlList>(char const*, TBoneGroupManager::TBoneGroupXmlList&, TArchive&);
+
 // FUNCTION: SHH 0x10fb9de0 ??$XML_DeserializeText@UTBoneGroupXmlList@TBoneGroupManager@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTBoneGroupXmlList@TBoneGroupManager@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
-template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TBoneGroupManager::TBoneGroupXmlList>(char const*, TBoneGroupManager::TBoneGroupXmlList&, TTextReader&, TSaxParserInterface*);
+
 // FUNCTION: SHH 0x10fbaa40 ??$Deserialize@UTBoneGroupXmlList@TBoneGroupManager@@@TXMLPropertyFormatter@@AAEXPBDAAUTBoneGroupXmlList@TBoneGroupManager@@PBUTXMLPropNodeLink@@@Z
-template void TXMLPropertyFormatter::Deserialize<TBoneGroupManager::TBoneGroupXmlList>(char const*, TBoneGroupManager::TBoneGroupXmlList&, TXMLPropNodeLink const*);
+
 // FUNCTION: SHH 0x10fb2350 ??$XML_Deserialize@UTBoneGroupXmlList@TBoneGroupManager@@@TXMLDataLoader@@SA_NPBDAAUTBoneGroupXmlList@TBoneGroupManager@@ABUTFileName@@_N@Z
-template bool TXMLDataLoader::XML_Deserialize<TBoneGroupManager::TBoneGroupXmlList>(const char*, TBoneGroupManager::TBoneGroupXmlList&, const TFileName&, bool);
+
 // FUNCTION: SHH 0x10fb60f0 ??$XML_DeserializeDelegate@UTBoneGroupXmlList@TBoneGroupManager@@@TXMLDataLoader@@SA_NPBDAAUTBoneGroupXmlList@TBoneGroupManager@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
-template bool TXMLDataLoader::XML_DeserializeDelegate<TBoneGroupManager::TBoneGroupXmlList>(const char*, TBoneGroupManager::TBoneGroupXmlList&, const TFileName&, unsigned int, void* (*)(TArchive&, int, const TFileName&, void*));
+
 // FUNCTION: SHH 0x10fb6650 ??$XML_SerializeBinaryOnlyIfNeeded@UTBoneGroupXmlList@TBoneGroupManager@@@TXMLDataLoader@@SAXAAUTBoneGroupXmlList@TBoneGroupManager@@ABUTFileName@@I@Z
-template void TXMLDataLoader::XML_SerializeBinaryOnlyIfNeeded<TBoneGroupManager::TBoneGroupXmlList>(TBoneGroupManager::TBoneGroupXmlList&, const TFileName&, unsigned int);
+

@@ -983,23 +983,23 @@ bool physics::exporter::ExportMeshCollision(const TString& outputFilename, TMesh
 // FUNCTION: SHH 0x108b3d00 ??_GTFileStreamReader@physics@@UAEPAXI@Z
 // FUNCTION: SHH 0x108b3d50 ??_GTMeshCollisionData@physics@@UAEPAXI@Z
 // FUNCTION: SHH 0x108b3d90 ??0?$TArray@M@@QAE@ABU0@@Z
-template TArray<float>::TArray(const TArray<float>&);
+
 // FUNCTION: SHH 0x108b3e60 ?SetLength@?$TArray@G@@QAEXHABG@Z
-template void TArray<unsigned short>::SetLength(int, const unsigned short&);
+
 // FUNCTION: SHH 0x108b3f70 ??0?$TArray@PAVhkpPhysicsSystem@@@@QAE@XZ
 // FUNCTION: SHH 0x108b3ff0 ??1?$TArray@PAVhkpPhysicsSystem@@@@UAE@XZ
 // FUNCTION: SHH 0x108b40e0 ?OnHeapSwitch@?$TArray@PAVhkpPhysicsSystem@@@@UAEXXZ
 // FUNCTION: SHH 0x108b4120 ?OnHeapReset@?$TArray@PAVhkpPhysicsSystem@@@@UAEXXZ
 // FUNCTION: SHH 0x108b41e0 ?Add@?$TArray@PAVhkpPhysicsSystem@@@@QAEHABQAVhkpPhysicsSystem@@@Z
-template int TArray<hkpPhysicsSystem*>::Add(hkpPhysicsSystem* const&);
+
 // FUNCTION: SHH 0x108b4340 ??1?$TArray@UTFace@TFaceContainer@physics@@@@UAE@XZ
-template TArray<physics::TFaceContainer::TFace>::~TArray();
+
 // FUNCTION: SHH 0x108b4440 ?OnHeapSwitch@?$TArray@UTFace@TFaceContainer@physics@@@@UAEXXZ
-template void TArray<physics::TFaceContainer::TFace>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x108b4480 ?OnHeapReset@?$TArray@UTFace@TFaceContainer@physics@@@@UAEXXZ
-template void TArray<physics::TFaceContainer::TFace>::OnHeapReset();
+
 // FUNCTION: SHH 0x108b4550 ?SetLength@?$TArray@UTFace@TFaceContainer@physics@@@@QAEXHABUTFace@TFaceContainer@physics@@@Z
-template void TArray<physics::TFaceContainer::TFace>::SetLength(int, const physics::TFaceContainer::TFace&);
+
 // FUNCTION: SHH 0x108b46a0 ??$Instantiate@VhkpMeshShape@@@operator_new@@YAPAVhkpMeshShape@@XZ
 // FUNCTION: SHH 0x108b4760 ??3hkpMeshShape@@SAXPAX@Z
 // FUNCTION: SHH 0x108b47b0 ??$Instantiate@VhkpMoppBvTreeShape@@PAVhkpMeshShape@@PAVhkpMoppCode@@@operator_new@@YAPAVhkpMoppBvTreeShape@@AAPAVhkpMeshShape@@AAPAVhkpMoppCode@@@Z
@@ -1007,34 +1007,34 @@ template void TArray<physics::TFaceContainer::TFace>::SetLength(int, const physi
 // FUNCTION: SHH 0x108b48c0 ??_E?$TArray@PAVhkpPhysicsSystem@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x108b4900 ??_G?$TArray@UTFace@TFaceContainer@physics@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x108b4940 ?Add@?$TArray@M@@QAEXABU1@@Z
-template void TArray<float>::Add(const TArray<float>&);
+
 // FUNCTION: SHH 0x108b49d0 ?At@?$TArray@UTFaceInformation@TMeshBoundInfo@@@@QBEABUTFaceInformation@TMeshBoundInfo@@H@Z // Verify the const accessor and its assertion path.
 // FUNCTION: SHH 0x108b4ac0 ?SetAllocLength@?$TArray@PAVhkpPhysicsSystem@@@@QAEXH@Z
-template void TArray<hkpPhysicsSystem*>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x108b4c70 ?Expand@?$TArray@PAVhkpPhysicsSystem@@@@AAEXH@Z
-template void TArray<hkpPhysicsSystem*>::Expand(int);
+
 // FUNCTION: SHH 0x108b4d10 ?MoveToNewBuffer@?$TArray@PAVhkpPhysicsSystem@@@@AAEXXZ
-template void TArray<hkpPhysicsSystem*>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x108b4dc0 ?At@?$TArray@UTFace@TFaceContainer@physics@@@@QAEAAUTFace@TFaceContainer@physics@@H@Z
 // FUNCTION: SHH 0x108b4eb0 ?Erase@?$TArray@UTFace@TFaceContainer@physics@@@@QAEXPAUTFace@TFaceContainer@physics@@0@Z
-template void TArray<physics::TFaceContainer::TFace>::Erase(physics::TFaceContainer::TFace*, physics::TFaceContainer::TFace*);
+
 // FUNCTION: SHH 0x108b4f90 ?Expand@?$TArray@UTFace@TFaceContainer@physics@@@@AAEXH@Z
-template void TArray<physics::TFaceContainer::TFace>::Expand(int);
+
 // FUNCTION: SHH 0x108b5030 ??$Destroy@PAUTFace@TFaceContainer@physics@@@opt@@YAXPAUTFace@TFaceContainer@physics@@0@Z
-template void opt::Destroy<physics::TFaceContainer::TFace*>(physics::TFaceContainer::TFace*, physics::TFaceContainer::TFace*);
+
 // FUNCTION: SHH 0x108b5090 ??$Add@PBM@?$TArray@M@@QAEXPBM0@Z
-template void TArray<float>::Add<const float*>(const float*, const float*);
+
 // FUNCTION: SHH 0x108b50d0 ?Erase@?$TArray@PAVhkpPhysicsSystem@@@@QAEXPAPAVhkpPhysicsSystem@@0@Z
-template void TArray<hkpPhysicsSystem*>::Erase(hkpPhysicsSystem**, hkpPhysicsSystem**);
+
 // FUNCTION: SHH 0x108b51b0 ?Allocate@?$TArray@PAVhkpPhysicsSystem@@@@CAPAPAVhkpPhysicsSystem@@H@Z
-template hkpPhysicsSystem** TArray<hkpPhysicsSystem*>::Allocate(int);
+
 // FUNCTION: SHH 0x108b5200 ?SetAllocLength@?$TArray@UTFace@TFaceContainer@physics@@@@QAEXH@Z
-template void TArray<physics::TFaceContainer::TFace>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x108b5370 ?Allocate@?$TArray@UTFace@TFaceContainer@physics@@@@CAPAUTFace@TFaceContainer@physics@@H@Z
-template physics::TFaceContainer::TFace* TArray<physics::TFaceContainer::TFace>::Allocate(int);
+
 // FUNCTION: SHH 0x108b53c0 ??$UninitializedCopy@PAUTFace@TFaceContainer@physics@@PAU123@@opt@@YAXPAUTFace@TFaceContainer@physics@@00@Z
-template void opt::UninitializedCopy<physics::TFaceContainer::TFace*, physics::TFaceContainer::TFace*>(physics::TFaceContainer::TFace*, physics::TFaceContainer::TFace*, physics::TFaceContainer::TFace*);
+
 // FUNCTION: SHH 0x108b5480 ??$MoveOpt@PAUTFace@TFaceContainer@physics@@PAU123@@detail@opt@@YAXPAUTFace@TFaceContainer@physics@@00U?$IsPODTag@$0A@@01@@Z
-template void opt::detail::MoveOpt<physics::TFaceContainer::TFace*, physics::TFaceContainer::TFace*>(physics::TFaceContainer::TFace*, physics::TFaceContainer::TFace*, physics::TFaceContainer::TFace*, opt::detail::IsPODTag<false>);
+
 
 

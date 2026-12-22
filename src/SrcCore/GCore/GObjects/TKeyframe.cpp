@@ -494,43 +494,43 @@ void TKeyframe::AdjustKey(float fTime, float fTimeAdjust, bool bAdjustFollowingK
 // FUNCTION: SHH 0x1032b2d0 ?OnHeapReset@?$TArray@PAUT_Keyframe@@@@UAEXXZ
 // FUNCTION: SHH 0x1032bcf0 ??_E?$TArray@PAUT_Keyframe@@@@UAEPAXI@Z
 
-template TArray<T_Keyframe*>::TArray();
-template TArray<T_Keyframe*>::~TArray();
-template void TArray<T_Keyframe*>::OnHeapSwitch();
-template void TArray<T_Keyframe*>::OnHeapReset();
+
+
+
+
 
 // FUNCTION: SHH 0x1032b390 ??0?$TArray@UTKeyData@@@@QAE@XZ
-template TArray<TKeyData>::TArray();
+
 // FUNCTION: SHH 0x1032b410 ??1?$TArray@UTKeyData@@@@UAE@XZ
-template TArray<TKeyData>::~TArray();
+
 // FUNCTION: SHH 0x1032b520 ?OnHeapSwitch@?$TArray@UTKeyData@@@@UAEXXZ
-template void TArray<TKeyData>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x1032b560 ?OnHeapReset@?$TArray@UTKeyData@@@@UAEXXZ
-template void TArray<TKeyData>::OnHeapReset();
+
 // FUNCTION: SHH 0x1032b640 ?Add@?$TArray@UTKeyData@@@@QAEHABUTKeyData@@@Z // Verify the shared template with this element type.
-template int TArray<TKeyData>::Add(TKeyData const&);
+
 // FUNCTION: SHH 0x1032b940 ?InsertAtIndex@?$TArray@UTKeyData@@@@QAEXHABUTKeyData@@@Z
-template void TArray<TKeyData>::InsertAtIndex(int, TKeyData const&);
+
 // FUNCTION: SHH 0x1032ba40 ?Remove@?$TArray@UTKeyData@@@@QAE_NH@Z
-template bool TArray<TKeyData>::Remove(int);
+
 // FUNCTION: SHH 0x1032bd30 ??_E?$TArray@UTKeyData@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1032bd70 ?SetLength@?$TArray@UTKeyData@@@@QAEXHABUTKeyData@@@Z // Verify the shared template with this element type.
-template void TArray<TKeyData>::SetLength(int, TKeyData const&);
+
 // FUNCTION: SHH 0x1032bf00 ?At@?$TArray@UTKeyData@@@@QAEAAUTKeyData@@H@Z
-template TKeyData& TArray<TKeyData>::At(int);
+
 // FUNCTION: SHH 0x1032bff0 ?Insert@?$TArray@UTKeyData@@@@QAEPAUTKeyData@@PAU2@ABU2@@Z
-template TKeyData* TArray<TKeyData>::Insert(TKeyData*, const TKeyData&);
+
 // FUNCTION: SHH 0x1032c3c0 ?Erase@?$TArray@UTKeyData@@@@QAEXPAUTKeyData@@0@Z
-template void TArray<TKeyData>::Erase(TKeyData*, TKeyData*);
+
 // FUNCTION: SHH 0x1032c4d0 ?Expand@?$TArray@UTKeyData@@@@AAEXH@Z
-template void TArray<TKeyData>::Expand(int);
+
 // FUNCTION: SHH 0x1032c570 ?MoveToNewBuffer@?$TArray@UTKeyData@@@@AAEXXZ // Verify the shared template with this element type.
-template void TArray<TKeyData>::MoveToNewBuffer();
+
 // FUNCTION: SHH 0x1032c6f0 ?SetAllocLength@?$TArray@UTKeyData@@@@QAEXH@Z // Verify the shared template with this element type.
-template void TArray<TKeyData>::SetAllocLength(int);
+
 // FUNCTION: SHH 0x1032c8d0 ?Allocate@?$TArray@UTKeyData@@@@CAPAUTKeyData@@H@Z
-template TKeyData* TArray<TKeyData>::Allocate(int);
+
 // FUNCTION: SHH 0x1032c920 ??$MoveBackwards@PAUTKeyData@@PAU1@@opt@@YAXPAUTKeyData@@00@Z
-template void opt::MoveBackwards<TKeyData*, TKeyData*>(TKeyData*, TKeyData*, TKeyData*);
+
 // FUNCTION: SHH 0x1032c980 ??$placement_new@UTKeyData@@U1@@@YAPAUTKeyData@@PAXABU0@@Z // Verify how the record's copy constructor expands.
-template TKeyData* placement_new<TKeyData, TKeyData>(void*, const TKeyData&);
+

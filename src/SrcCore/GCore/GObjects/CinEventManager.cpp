@@ -390,43 +390,43 @@ void TCinEventNode::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION:
 // FUNCTION: SHH 0x107496e0 ?Allocate@?$TArray@PAUTCinEventNode@@@@CAPAPAUTCinEventNode@@H@Z
 // FUNCTION: SHH 0x10749730 ??$Add@PBQAUTCinEventNode@@@?$TArray@PAUTCinEventNode@@@@QAEXPBQAUTCinEventNode@@0@Z
 
-template TArray<TCinEventNode*>::TArray();
-template TArray<TCinEventNode*>::~TArray();
-template void TArray<TCinEventNode*>::Clear();
-template void TArray<TCinEventNode*>::OnHeapSwitch();
-template void TArray<TCinEventNode*>::OnHeapReset();
-template TCinEventNode*& TArray<TCinEventNode*>::At(int);
-template int TArray<TCinEventNode*>::Add(TCinEventNode* const&);
-template void TArray<TCinEventNode*>::Reset();
-template void TArray<TCinEventNode*>::Erase(TCinEventNode**, TCinEventNode**);
-template void TArray<TCinEventNode*>::Expand(int);
-template void TArray<TCinEventNode*>::MoveToNewBuffer();
-template void TArray<TCinEventNode*>::SetAllocLength(int);
-template TCinEventNode** TArray<TCinEventNode*>::Allocate(int);
-template void TArray<TCinEventNode*>::Add<TCinEventNode* const*>(TCinEventNode* const*, TCinEventNode* const*);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // FUNCTION: SHH 0x10749070 ?Add@?$TArray@PAUTCinEventNode@@@@QAEXABU1@@Z
-template void TArray<TCinEventNode*>::Add(TArray<TCinEventNode*> const&);
+
 // FUNCTION: SHH 0x10748900 ??4?$TArray@PAUTCinEventNode@@@@QAEAAU0@ABU0@@Z
-template TArray<TCinEventNode*>& TArray<TCinEventNode*>::operator=(TArray<TCinEventNode*> const&);
+
 
 // FUNCTION: SHH 0x10747430 ??0?$TArray@UTCinMeshRenderLink@@@@QAE@XZ
-template TArray<TCinMeshRenderLink>::TArray();
+
 // FUNCTION: SHH 0x107474b0 ??1?$TArray@UTCinMeshRenderLink@@@@UAE@XZ
-template TArray<TCinMeshRenderLink>::~TArray();
+
 // FUNCTION: SHH 0x107475b0 ?OnHeapSwitch@?$TArray@UTCinMeshRenderLink@@@@UAEXXZ
-template void TArray<TCinMeshRenderLink>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x107475f0 ?OnHeapReset@?$TArray@UTCinMeshRenderLink@@@@UAEXXZ
-template void TArray<TCinMeshRenderLink>::OnHeapReset();
+
 // FUNCTION: SHH 0x107476c0 ??0?$TArray@UTFootstepFrame@TCinEvent_PlayFootStep@@@@QAE@XZ
-template TArray<TCinEvent_PlayFootStep::TFootstepFrame>::TArray();
+
 // FUNCTION: SHH 0x10747740 ?OnHeapSwitch@?$TArray@UTFootstepFrame@TCinEvent_PlayFootStep@@@@UAEXXZ
-template void TArray<TCinEvent_PlayFootStep::TFootstepFrame>::OnHeapSwitch();
+
 // FUNCTION: SHH 0x10747780 ?OnHeapReset@?$TArray@UTFootstepFrame@TCinEvent_PlayFootStep@@@@UAEXXZ
-template void TArray<TCinEvent_PlayFootStep::TFootstepFrame>::OnHeapReset();
+
 // FUNCTION: SHH 0x107478e0 ??1?$TArray@UTFootstepFrame@TCinEvent_PlayFootStep@@@@UAE@XZ
-template TArray<TCinEvent_PlayFootStep::TFootstepFrame>::~TArray();
+
 // FUNCTION: SHH 0x107479f0 ??$Destroy@PAUTCinMeshRenderLink@@@opt@@YAXPAUTCinMeshRenderLink@@0@Z
-template void opt::Destroy<TCinMeshRenderLink*>(TCinMeshRenderLink*, TCinMeshRenderLink*);
+
 // FUNCTION: SHH 0x10747860 ??_G?$TArray@UTCinMeshRenderLink@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x107478a0 ??_E?$TArray@UTFootstepFrame@TCinEvent_PlayFootStep@@@@UAEPAXI@Z
 
@@ -456,22 +456,22 @@ template void opt::Destroy<TCinMeshRenderLink*>(TCinMeshRenderLink*, TCinMeshRen
 // FUNCTION: SHH 0x107473f0 ??_ETCinEvent_TriggerDepthOfField@@UAEPAXI@Z
 // FUNCTION: SHH 0x10747ea0 ??$Res_DeserializeBinary@UTCinEventTree@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
 #include "XMLDataLoader.hpp"
-template void* TXMLDataLoader::Res_DeserializeBinary<TCinEventTree>(TArchive&, int, TFileName const&, void*);
+
 // FUNCTION: SHH 0x10748040 ??$XML_DeserializeDelegate@UTCinEventTree@@@TXMLDataLoader@@SA_NPBDAAUTCinEventTree@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z // Needs the original template body or its instantiating caller.
 // FUNCTION: SHH 0x107483d0 ??$Res_DeserializeText@UTCinEventTree@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z // Needs the original template body or its instantiating caller.
-template void* TXMLDataLoader::Res_DeserializeText<TCinEventTree>(TArchive&, int, TFileName const&, void*);
+
 // FUNCTION: SHH 0x10748590 ??$XML_SerializeBinaryOnlyIfNeeded@UTCinEventTree@@@TXMLDataLoader@@SAXAAUTCinEventTree@@ABUTFileName@@I@Z // Needs the original template body or its instantiating caller.
 // FUNCTION: SHH 0x10748b40 ??$XML_DeserializeBinary@UTCinEventTree@@@TXMLPropertyArchiveHandler@@QAE_NAAUTCinEventTree@@AAUTArchive@@@Z
-template bool TXMLPropertyArchiveHandler::XML_DeserializeBinary<TCinEventTree>(TCinEventTree&, TArchive&);
+
 // FUNCTION: SHH 0x10748d90 ??$XML_DeserializeText@UTCinEventTree@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTCinEventTree@@AAUTArchive@@HPAUTSaxParserInterface@@@Z // Needs the original template body or its instantiating caller.
-template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TCinEventTree>(char const*, TCinEventTree&, TArchive&, int, TSaxParserInterface*);
+
 // FUNCTION: SHH 0x10748ec0 ??$XML_SerializeBinary@UTCinEventTree@@@TXMLPropertyArchiveHandler@@QAE_NAAUTCinEventTree@@AAUTArchive@@@Z
-template bool TXMLPropertyArchiveHandler::XML_SerializeBinary<TCinEventTree>(TCinEventTree&, TArchive&);
+
 // FUNCTION: SHH 0x10749330 ??$Serialize@UTCinEventTree@@@TXMLPropertyFormatter@@AAEXPBDAAUTCinEventTree@@AAUTArchive@@@Z // Needs the original template body or its instantiating caller.
-template void TXMLPropertyFormatter::Serialize<TCinEventTree>(char const*, TCinEventTree&, TArchive&);
+
 // FUNCTION: SHH 0x10749440 ??$XML_DeserializeText@UTCinEventTree@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTCinEventTree@@AAUTTextReader@@PAUTSaxParserInterface@@@Z // Needs the original template body or its instantiating caller.
-template bool TXMLPropertyArchiveHandler::XML_DeserializeText<TCinEventTree>(char const*, TCinEventTree&, TTextReader&, TSaxParserInterface*);
+
 // FUNCTION: SHH 0x10749770 ??$Serialize@UTCinEventTree@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTCinEventTree@@AAUTArchive@@@Z // Needs the original template body or its instantiating caller.
-template void TXMLPropertyTextStreamWriter::Serialize<TCinEventTree>(TXMLPropertyFormatter&, char const*, TCinEventTree&, TArchive&);
+
 // FUNCTION: SHH 0x107498d0 ??$Deserialize@UTCinEventTree@@@TXMLPropertyFormatter@@AAEXPBDAAUTCinEventTree@@PBUTXMLPropNodeLink@@@Z // Needs the original template body or its instantiating caller.
-template void TXMLPropertyFormatter::Deserialize<TCinEventTree>(char const*, TCinEventTree&, TXMLPropNodeLink const*);
+

@@ -119,4 +119,4 @@ unsigned int physics::GetLastShapeKeyFromHierarchy(const unsigned int* keys) // 
 }
 
 // FUNCTION: SHH 0x10fa1940 ??$rtti_cast@UTCharacterProxy@physics@@@@YAPAUTCharacterProxy@physics@@PAUTRTTI@@@Z
-template physics::TCharacterProxy* rtti_cast<physics::TCharacterProxy>(TRTTI*);
+

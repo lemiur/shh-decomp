@@ -4020,20 +4020,20 @@ void TRndPortalAgent::Execute() // FUNCTION: SHH 0x1111af30
 // FUNCTION: SHH 0x11120530 ?Init@?$TRndStructPool@UTRndSceneLinkManager@@@@QAEXII@Z
 // FUNCTION: SHH 0x111206c0 ?Shutdown@?$TRndStructPool@UTRndSceneLinkManager@@@@QAEXXZ
 
-template TRndSceneLink* TRndStructPool<TRndSceneLink>::New();
-template void TRndStructPool<TRndSceneLink>::Free(TRndSceneLink*);
-template void TRndStructPool<TRndSceneLink>::Init(unsigned int, unsigned int);
-template void TRndStructPool<TRndSceneLink>::Shutdown();
 
-template TRndSceneLinkPair* TRndStructPool<TRndSceneLinkPair>::New();
-template void TRndStructPool<TRndSceneLinkPair>::Free(TRndSceneLinkPair*);
-template void TRndStructPool<TRndSceneLinkPair>::Init(unsigned int, unsigned int);
-template void TRndStructPool<TRndSceneLinkPair>::Shutdown();
 
-template TRndSceneLinkManager* TRndStructPool<TRndSceneLinkManager>::New();
-template void TRndStructPool<TRndSceneLinkManager>::Free(TRndSceneLinkManager*);
-template void TRndStructPool<TRndSceneLinkManager>::Init(unsigned int, unsigned int);
-template void TRndStructPool<TRndSceneLinkManager>::Shutdown();
+
+
+
+
+
+
+
+
+
+
+
+
 
 inline TRndConvexHull* TRndPortal::GetVolumeHull() // FUNCTION: SHH 0x1111f430
 {
