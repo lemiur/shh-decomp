@@ -458,7 +458,7 @@ inline TRndVisualHintT_WeatherData::TRndVisualHintT_WeatherData(const TVector& g
 	m_lifespan = RND_VISUALHINTLIFE_TEMPORARY;
 }
 
-TRndVisualHint* TRndVisualHintT_WeatherData::Duplicate()
+inline TRndVisualHint* TRndVisualHintT_WeatherData::Duplicate()
 {
 	TRndVisualHintT_WeatherData* pHint = new TRndVisualHintT_WeatherData(m_gridCenter, m_offset);
 	return pHint;

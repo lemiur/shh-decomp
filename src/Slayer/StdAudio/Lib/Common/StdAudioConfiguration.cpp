@@ -615,14 +615,12 @@ void StdAudioConfiguration::CreateGlobalLink(const StdAudioConfigGlobalLink* pLi
 
 
 
-SA_ERROR StdAudioItem::DeleteDependents() { return SA_ERROR_OK; }
-void StdAudioItem::SerializeProperties(TXMLPropertyFormatter&) {}
-long StdAudioItem::SetProperties(const char*) { return 0; }
-long StdAudioItem::GetProperties(char*, bool) const { return 0; }
+inline SA_ERROR StdAudioItem::DeleteDependents() { return SA_ERROR_OK; }
+inline void StdAudioItem::SerializeProperties(TXMLPropertyFormatter&) {}
+inline long StdAudioItem::SetProperties(const char*) { return 0; }
+inline long StdAudioItem::GetProperties(char*, bool) const { return 0; }
 
-const char* StdAudioProcess::XML_GetInstName() const { return "StdAudioProcess"; }
-
-
+inline const char* StdAudioProcess::XML_GetInstName() const { return "StdAudioProcess"; }
 
 
 
@@ -638,8 +636,10 @@ const char* StdAudioProcess::XML_GetInstName() const { return "StdAudioProcess";
 
 
 
-const char* StdAudioPlug::XML_GetInstName() const { return "StdAudioPlug"; }
-void StdAudioPlug::XML_Serialize(TXMLPropertyFormatter& f)
+
+
+inline const char* StdAudioPlug::XML_GetInstName() const { return "StdAudioPlug"; }
+inline void StdAudioPlug::XML_Serialize(TXMLPropertyFormatter& f)
 {
 	StdAudioItem::XML_Serialize(f);
 	f.XML_Attr("Process", reinterpret_cast<unsigned int&>(m_Process));
@@ -654,8 +654,8 @@ void StdAudioPlug::XML_Serialize(TXMLPropertyFormatter& f)
 	f.XML_Attr("SampleRate", m_MinorType.m_SampleRate);
 }
 
-const char* StdAudioKnobInt::XML_GetInstName() const { return "StdAudioKnobInt"; }
-void StdAudioKnobInt::XML_Serialize(TXMLPropertyFormatter& f)
+inline const char* StdAudioKnobInt::XML_GetInstName() const { return "StdAudioKnobInt"; }
+inline void StdAudioKnobInt::XML_Serialize(TXMLPropertyFormatter& f)
 {
 	StdAudioProcess::XML_Serialize(f);
 	f.XML_Attr("Minimum", m_Min);
@@ -664,9 +664,9 @@ void StdAudioKnobInt::XML_Serialize(TXMLPropertyFormatter& f)
 	f.XML_Attr("Step", m_Step);
 }
 
-const char* StdAudioPatchFloat::XML_GetInstName() const { return "StdAudioPatchFloat"; }
-const char* StdAudioPatchInt16::XML_GetInstName() const { return "StdAudioPatchInt16"; }
-const char* StdAudioPatchByte::XML_GetInstName() const { return "StdAudioPatchByte"; }
+inline const char* StdAudioPatchFloat::XML_GetInstName() const { return "StdAudioPatchFloat"; }
+inline const char* StdAudioPatchInt16::XML_GetInstName() const { return "StdAudioPatchInt16"; }
+inline const char* StdAudioPatchByte::XML_GetInstName() const { return "StdAudioPatchByte"; }
 
 StdAudioOscillator::StdAudioOscillator()
 {
@@ -675,17 +675,17 @@ StdAudioOscillator::StdAudioOscillator()
 	m_fStep = 0.03f;
 	m_fMax = 0.9f;
 }
-const char* StdAudioOscillator::XML_GetInstName() const { return "StdAudioOscillator"; }
-const char* StdAudioNoise::XML_GetInstName() const { return "StdAudioNoise"; }
-void StdAudioNoise::XML_Serialize(TXMLPropertyFormatter& f) { StdAudioEmitter::XML_Serialize(f); }
-const char* StdAudioTriangle::XML_GetInstName() const { return "StdAudioTriangle"; }
-void StdAudioTriangle::XML_Serialize(TXMLPropertyFormatter& f) { StdAudioOscillator::XML_Serialize(f); }
-const char* StdAudioDecoderXMA::XML_GetInstName() const { return "StdAudioDecoderXMA"; }
-const char* StdAudioListener::XML_GetInstName() const { return "StdAudioListener"; }
-SA_ERROR StdAudioListener::Set(TMatrix4*) { return SA_ERROR_OK; }
-const char* StdAudioPositionerStripped::XML_GetInstName() const { return "StdAudioPositionerStripped"; }
+inline const char* StdAudioOscillator::XML_GetInstName() const { return "StdAudioOscillator"; }
+inline const char* StdAudioNoise::XML_GetInstName() const { return "StdAudioNoise"; }
+inline void StdAudioNoise::XML_Serialize(TXMLPropertyFormatter& f) { StdAudioEmitter::XML_Serialize(f); }
+inline const char* StdAudioTriangle::XML_GetInstName() const { return "StdAudioTriangle"; }
+inline void StdAudioTriangle::XML_Serialize(TXMLPropertyFormatter& f) { StdAudioOscillator::XML_Serialize(f); }
+inline const char* StdAudioDecoderXMA::XML_GetInstName() const { return "StdAudioDecoderXMA"; }
+inline const char* StdAudioListener::XML_GetInstName() const { return "StdAudioListener"; }
+inline SA_ERROR StdAudioListener::Set(TMatrix4*) { return SA_ERROR_OK; }
+inline const char* StdAudioPositionerStripped::XML_GetInstName() const { return "StdAudioPositionerStripped"; }
 
-TVector StdAudioPositioner::GetPosition() const
+inline TVector StdAudioPositioner::GetPosition() const
 {
 	return *m_pPosition;
 }

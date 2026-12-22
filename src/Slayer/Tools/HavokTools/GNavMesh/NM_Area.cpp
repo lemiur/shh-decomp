@@ -840,19 +840,19 @@ TNMFace::TNMFace()
 
 
 
-void TBoundBox::Add(const TBoundBox& bb)
+inline void TBoundBox::Add(const TBoundBox& bb)
 {
 	AddPoint(TVector(bb.m_vMin));
 	AddPoint(TVector(bb.m_vMax));
 }
 
-void TBoundBox::Inflate(const TVector& vInflate)
+inline void TBoundBox::Inflate(const TVector& vInflate)
 {
 	m_vMin -= TVectorP(vInflate);
 	m_vMax += TVectorP(vInflate);
 }
 
-bool TBoundBox::Contains2D_XZ(const TVector& vPoint, float fExtend) const
+inline bool TBoundBox::Contains2D_XZ(const TVector& vPoint, float fExtend) const
 {
 	return vPoint.x >= m_vMin.x - fExtend && vPoint.x <= m_vMax.x + fExtend
 		&& vPoint.z >= m_vMin.z - fExtend && vPoint.z <= m_vMax.z + fExtend;
@@ -862,7 +862,7 @@ template TSurfaceOptions& TArray<TSurfaceOptions>::At(int _idx);
 template TEdgeOptions& TArray<TEdgeOptions>::At(int _idx);
 
 
-bool operator==(const TNMFaceAtr& fa1, const TNMFaceAtr& fa2)
+inline bool operator==(const TNMFaceAtr& fa1, const TNMFaceAtr& fa2)
 {
 	bool bEqual = false;
 	bEqual = (fa1.m_vertspace == fa2.m_vertspace);

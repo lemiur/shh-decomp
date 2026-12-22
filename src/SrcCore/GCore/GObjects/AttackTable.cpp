@@ -85,7 +85,7 @@ static void RangeCheck(float value, float min, float max)
 
 
 // FUNCTION: SHH 0x106fb960
-void TItemByte::Process(void* pAddress, const char* source)
+inline void TItemByte::Process(void* pAddress, const char* source)
 {
 	int value;
 	if (*source == 0)
@@ -109,7 +109,7 @@ void TItemByte::Process(void* pAddress, const char* source)
 
 
 // FUNCTION: SHH 0x106fbaa0
-void TItemPowerRank::Process(void* pAddress, const char* source)
+inline void TItemPowerRank::Process(void* pAddress, const char* source)
 {
 	TPowerLevelRank* pRank = (TPowerLevelRank*)pAddress;
 	int value = AToI(source);
@@ -144,7 +144,7 @@ void TItemPowerRank::Process(void* pAddress, const char* source)
 
 
 // FUNCTION: SHH 0x106fbc10
-void TItemUnit::Process(void* pAddress, const char* source)
+inline void TItemUnit::Process(void* pAddress, const char* source)
 {
 	float value;
 	if (*source == 0)
@@ -196,7 +196,7 @@ void TItemUnit::Process(void* pAddress, const char* source)
 
 // FUNCTION: SHH 0x106fbd80
 // The optional default bypasses the range check.
-void TItemShort::Process(void* pAddress, const char* source)
+inline void TItemShort::Process(void* pAddress, const char* source)
 {
 	int value;
 	if (*source == 0)
@@ -228,7 +228,7 @@ void TItemShort::Process(void* pAddress, const char* source)
 
 // FUNCTION: SHH 0x106fbec0 // MATCH-PENDING: R4, offset2 is a runtime field offset from the attack-table schema (field-description table), not a fixed struct offset
 
-void TItemModifiedShort::Process(void* pAddress, const char* source)
+inline void TItemModifiedShort::Process(void* pAddress, const char* source)
 {
 	const char* pString = source;
 	int upper;
@@ -289,7 +289,7 @@ inline void TItemString::Process(void* pAddress, const char* source) // FUNCTION
 
 // FUNCTION: SHH 0x106fc250
 // blocked: TItemStandardFlags::Process 23.1% (390 vs 389 bytes)
-void TItemStandardFlags::Process(void* pAddress, const char* source)
+inline void TItemStandardFlags::Process(void* pAddress, const char* source)
 {
 	static TStandardFlagsLookup data[] =
 	{
@@ -371,7 +371,7 @@ void TItemStandardFlags::Process(void* pAddress, const char* source)
 
 // FUNCTION: SHH 0x106fc480
 // blocked: TItemRotationDir::Process 95.9% (537/537 bytes)
-void TItemRotationDir::Process(void* pAddress, const char* source)
+inline void TItemRotationDir::Process(void* pAddress, const char* source)
 {
 	TAngleLookup data[] =
 	{
@@ -442,7 +442,7 @@ void TItemRotationDir::Process(void* pAddress, const char* source)
 
 // FUNCTION: SHH 0x106fc760
 // blocked: TItemReverseRotationDir::Process 95.9% (537/537 bytes)
-void TItemReverseRotationDir::Process(void* pAddress, const char* source)
+inline void TItemReverseRotationDir::Process(void* pAddress, const char* source)
 {
 	TAngleLookup data[] =
 	{
@@ -505,7 +505,7 @@ void TItemReverseRotationDir::Process(void* pAddress, const char* source)
 
 
 // FUNCTION: SHH 0x106fca40
-void TItemRotationAngle::Process(void* pAddress, const char* source)
+inline void TItemRotationAngle::Process(void* pAddress, const char* source)
 {
 	if (*source == 0)
 	{
@@ -524,7 +524,7 @@ void TItemRotationAngle::Process(void* pAddress, const char* source)
 
 
 // FUNCTION: SHH 0x106fcae0
-void TItemAggression::Process(void* pAddress, const char* source)
+inline void TItemAggression::Process(void* pAddress, const char* source)
 {
 	*(TIDString*)pAddress = TIDStringLiteral(source);
 }
@@ -538,7 +538,7 @@ void TItemAggression::Process(void* pAddress, const char* source)
 
 // FUNCTION: SHH 0x106fcbb0
 
-void TItemCharState::Process(void* pAddress, const char* source)
+inline void TItemCharState::Process(void* pAddress, const char* source)
 {
 	if (*source == 0)
 	{
@@ -564,7 +564,7 @@ void TItemCharState::Process(void* pAddress, const char* source)
 
 // FUNCTION: SHH 0x106fccc0
 // blocked: TItemCharSeqCategory::Process 14.3% (462 vs 461 bytes), EH funclet referent
-void TItemCharSeqCategory::Process(void* pAddress, const char* source)
+inline void TItemCharSeqCategory::Process(void* pAddress, const char* source)
 {
 	if (*source == 0)
 	{
@@ -610,7 +610,7 @@ void TItemCharSeqCategory::Process(void* pAddress, const char* source)
 
 // FUNCTION: SHH 0x106fcf40
 
-void TItemCounterCategory::Process(void* pAddress, const char* source)
+inline void TItemCounterCategory::Process(void* pAddress, const char* source)
 {
 	if (*source == 0)
 	{
@@ -673,7 +673,7 @@ void TItemCounterCategory::Process(void* pAddress, const char* source)
 
 // FUNCTION: SHH 0x106fd040
 
-void TItemMoveCondition::Process(void* pAddress, const char* source)
+inline void TItemMoveCondition::Process(void* pAddress, const char* source)
 {
 	if (*source == 0)
 	{
@@ -696,7 +696,7 @@ void TItemMoveCondition::Process(void* pAddress, const char* source)
 
 
 // FUNCTION: SHH 0x106fd640
-void TItemMoveRequirement::Process(void* pAddress, const char* source)
+inline void TItemMoveRequirement::Process(void* pAddress, const char* source)
 {
 }
 
@@ -711,7 +711,7 @@ void TItemMoveRequirement::Process(void* pAddress, const char* source)
 
 // FUNCTION: SHH 0x106fd690
 
-void TItemCharSubClass::Process(void* pAddress, const char* source)
+inline void TItemCharSubClass::Process(void* pAddress, const char* source)
 {
 	if (*source == 0)
 	{
@@ -743,7 +743,7 @@ void TItemCharSubClass::Process(void* pAddress, const char* source)
 
 // FUNCTION: SHH 0x106fd7f0
 
-void TItemPickup::Process(void* pAddress, const char* source)
+inline void TItemPickup::Process(void* pAddress, const char* source)
 {
 	if (*source == 0)
 	{
@@ -777,7 +777,7 @@ void TItemPickup::Process(void* pAddress, const char* source)
 
 // FUNCTION: SHH 0x106fd9a0
 
-void TItemStunDamage::Process(void* pAddress, const char* source)
+inline void TItemStunDamage::Process(void* pAddress, const char* source)
 {
 	if (*source == 0)
 	{
