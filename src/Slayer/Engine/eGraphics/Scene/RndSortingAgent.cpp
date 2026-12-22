@@ -85,7 +85,7 @@ inline void TRndSortNodeBias::operator+=(unsigned char group)
 {
 	data += static_cast<unsigned int>(group) << 24;
 }
-static unsigned int s_lightReceiverFlag;
+
 static unsigned int s_activeLightReceiverFlag; // GLOBAL: SHH 0x11e57c88
 
 struct TRndConcatenatedGeometry : public TRndGeometry
@@ -1496,7 +1496,7 @@ inline TRndLight* TRndSortingAgent::CalculateModelLightValidity(TRndDynamicRende
 			if (!(*pLightReceiverExclusionFlags & m_lightCameraFlags))
 			{
 				pDefaultCurrentLight = pValidLight;
-				s_activeLightReceiverFlag = s_lightReceiverFlag;
+				s_activeLightReceiverFlag = s_defaultLightingFlags;
 			}
 			else
 			{
@@ -1508,7 +1508,7 @@ inline TRndLight* TRndSortingAgent::CalculateModelLightValidity(TRndDynamicRende
 	if (pDefaultCurrentLight)
 	{
 		const unsigned int stateFlags = pParent->m_stateFlags.m_flags[0].m_sumFlags;
-		if (!(stateFlags & s_lightReceiverFlag) || (stateFlags & lightExclusionFlags))
+		if (!(stateFlags & s_defaultLightingFlags) || (stateFlags & lightExclusionFlags))
 		{
 			pDefaultCurrentLight = 0;
 		}
