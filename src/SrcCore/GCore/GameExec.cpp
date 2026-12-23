@@ -242,8 +242,8 @@ bool (*TGame::EngineAbort)(const char*) = 0; // GLOBAL: SHH 0x11a90b30
 
 
 
-
-
+// Finds a free file name for a screenshot of the current level: "Cap_<level>_001.tga", or the next number that
+// no existing file uses.
 static inline void SetScreenCaptureName(TString& dst) // FUNCTION: SHH 0x101ca050 static SetScreenCaptureName
 {
 	TString baseName("Cap_%s_", IStandard->base.pIF->pStaticParams->strLevelName.GetBufPtr());
@@ -257,7 +257,7 @@ static inline void SetScreenCaptureName(TString& dst) // FUNCTION: SHH 0x101ca05
 
 
 }
-
+// Same for high resolution screenshots: "Cap_<level>_highrez_001.tga", or the next unused number.
 static inline void SetScreenCaptureNameHighRez(TString& dst) // FUNCTION: SHH 0x101ca110 static SetScreenCaptureNameHighRez
 {
 	TString baseName("Cap_%s_highrez_", IStandard->base.pIF->pStaticParams->strLevelName.GetBufPtr());
@@ -431,8 +431,8 @@ bool L_QueryInputDebugMode(ICharacter* pCharacter) // FUNCTION: SHH 0x101bde40
 
 
 
-
-
+// Loads a mesh's attachment points or collision capsules (T) from an XML resource. Returns a new object that
+// ResourceFree_MeshProperties deletes, or null, after a warning, if the data cannot be read.
 template<class T, int ResourceType>
 void* ResourceSerialize_MeshProperties(TArchive& archive, int archiveLength, const TFileName& filename, void* pAppData)
 {
@@ -446,7 +446,7 @@ void* ResourceSerialize_MeshProperties(TArchive& archive, int archiveLength, con
 	return pInfo;
 }
 
-
+// Deletes the object that ResourceSerialize_MeshProperties created.
 template<class T>
 void ResourceFree_MeshProperties(void* data)
 {
@@ -472,7 +472,7 @@ void TGame::LightChange(void* value) // FUNCTION: SHH 0x101bdf10
 	TGO::RecomputeSceneAmbient();
 }
 
-
+// Creates the object and time managers, starts the core interface and registers the game's resource types.
 TGame::TGame() // FUNCTION: SHH 0x101bdf20
 	: m_bFirstLoad(true)
 	, m_bFrozen(false)
@@ -632,8 +632,8 @@ TGame::TGame() // FUNCTION: SHH 0x101bdf20
 
 
 
-
-
+// Shuts the game down. The managers are told first and deleted later, after sound, network debugging, render
+// components and the map are gone. Scripting, the UI, AI, the console and physics follow.
 TGame::~TGame() // FUNCTION: SHH 0x101be770
 {
 	for (int i = 0; i < m_dManager.Length(); i++)
@@ -727,7 +727,7 @@ void TGame::SetGameState(TGAMESTATE newState) // FUNCTION: SHH 0x101bec20
 {
 	m_eGameState = newState;
 }
-
+// Logs how long startup took, with the time lost to disk reads, if the logLoad parameter is set.
 void TGameManager::LogTimer() // FUNCTION: SHH 0x101bec40
 {
 	if (IStandard->base.pIF->pStaticParams->logLoad)
@@ -741,7 +741,7 @@ void TGameManager::LogTimer() // FUNCTION: SHH 0x101bec40
 	}
 
 }
-
+// Reads the global special effects file and the level's own. With reload set, restarts the "Global" effects.
 void TGame::LoadSpecialFX(bool reload) // FUNCTION: SHH 0x101bee20
 {
 	static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->BeginSerialization();
@@ -802,8 +802,8 @@ inline void TSpecialFXXMLPreCacher::TWeatherTextures::XML_Serialize(TXMLProperty
 	IStandard->base.pIF->pRes->PreCache(FogTexture, RESOURCETYPE_TEXTURE, 0);
 }
 
-
-
+// Loads the textures of a "WeatherTextures" element ahead of time and searches the children of any other
+// element. Always returns null, so that nothing is added to the list being read.
 inline TSpecialFXXMLPreCacher::TWeatherTextures* TSpecialFXXMLPreCacher::TController::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x101ea950
 {
 	if (StrICmp(name, TWeatherTextures::XML_GetName()) == 0)
@@ -819,15 +819,15 @@ inline TSpecialFXXMLPreCacher::TWeatherTextures* TSpecialFXXMLPreCacher::TContro
 	return 0;
 }
 
-
+// Goes through a special effects file only to load its weather textures ahead of time. Keeps no data.
 inline void TSpecialFXXMLPreCacher::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x101ea390
 {
 	TArray<TWeatherTextures*> tempArray;
 	f.XML_ElementInstanceList(TController(), tempArray, INT_MAX);
 }
 
-
-
+// Loads the global and the level's special effects files, and the resources they name, ahead of time. Unlike
+// LoadSpecialFX it skips files that do not exist.
 void TGame::PreCacheSpecialFX() // FUNCTION: SHH 0x101befe0
 {
 	static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->BeginPreCache();
@@ -867,7 +867,7 @@ void TGame::PreCacheSpecialFX() // FUNCTION: SHH 0x101befe0
 
 	static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->EndPreCache();
 }
-
+// Returns false if precaching is turned off by a startup parameter or if the game runs in pack mode.
 bool TGame::IncludePreCacheStep() // FUNCTION: SHH 0x101bf2d0
 {
 
@@ -915,7 +915,7 @@ void TGame::PreCacheGlobalSound() // FUNCTION: SHH 0x101bf330
 
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
-
+// Preloads the level's audio, named by a startup parameter, the level properties or the map. Needs sound on.
 void TGame::PreCacheLevelSound() // FUNCTION: SHH 0x101bf410
 {
 
@@ -967,8 +967,8 @@ void TGame::ShutdownSound() // FUNCTION: SHH 0x101bf610
 	mpGlobalSoundSettingsData = 0;
 }
 
-
-
+// Callback for each script class: remembers its default instance in m_dSingleton if that is a singleton. Always
+// returns true, which lets the walk over the classes go on.
 bool TGame::AddSingletonsToInstanceContainer(TScriptDef* pScriptDef, int depth, void* pAppData) // FUNCTION: SHH 0x101bf790
 {
 	if (pScriptDef->m_pInstanceDefault && (pScriptDef->m_pInstanceDefault->managerFlags & MANAGERFLAG_SINGLETON))
@@ -985,8 +985,8 @@ bool TGame::AddSingletonsToInstanceContainer(TScriptDef* pScriptDef, int depth, 
 }
 
 
-
-
+// Debug test that loads every stream group and unloads it again, one after the other, and logs their names.
+// Drawing is off during the test. Does nothing if streaming is disabled or only emulated.
 void TGame::TestLoadAllStreamGroups() // FUNCTION: SHH 0x101bf810
 {
 
@@ -1106,8 +1106,8 @@ void TGame::WaitForInitialStreamGroups() // FUNCTION: SHH 0x101bfdd0
 }
 
 
-
-
+// Starts the level heap: memory allocated from now on belongs to the level, until ResetLevelHeap clears it when
+// the map changes. Also tells the persistent containers about the switch.
 void TGame::CreateLevelHeap() // FUNCTION: SHH 0x101bfe70 // Verify heap activation and container notification.
 {
 	Mem_ActivateLevelHeap();
@@ -1229,7 +1229,7 @@ void TGame::ResetLevelHeap() // FUNCTION: SHH 0x101bfe90
 	IStandard->base.pLog("RESET: Notifying persistent containers");
 	TStdContainerManager::GetInstance()->OnHeapResetComplete();
 }
-
+// Shows how much of Havok's memory is free and used, if bOutputStats is set. The other flags have no effect.
 void TGame::OutputMemoryStats(bool bOutputStats, bool bGenFragReport, bool bMapLoaded) // FUNCTION: SHH 0x101bff20
 {
 
@@ -1300,7 +1300,7 @@ void TGame::NotifyRenderFrameComplete() // FUNCTION: SHH 0x101c00d0
 {
 
 }
-
+// Asks the map manager to load the current map again. The reload does not happen at once.
 void TGame::Map_QueueReset() // FUNCTION: SHH 0x101c00e0
 {
 	TString mapName;
@@ -1381,7 +1381,7 @@ void TGame::Map_QueueChange(const char* szName) // FUNCTION: SHH 0x101c0170
 		m_bPendingMapChange = false;
 	}
 }
-
+// Loads the current map again at once, after telling the managers that the map has ended. Always returns false.
 bool TGame::ReloadMap(TString& outputMessage, bool log) // FUNCTION: SHH 0x101c0250
 {
 
@@ -1400,7 +1400,7 @@ bool TGame::ReloadMap(TString& outputMessage, bool log) // FUNCTION: SHH 0x101c0
 
 	return false;
 }
-
+// Frees everything that belongs to the current map, except persistent objects, to make room for newMapName.
 void TGame::DoMapUnload(const TString& newMapName) // FUNCTION: SHH 0x101c03e0
 {
 	IStandard->base.pIF->pRes->SetGameReinitializing(true);
@@ -1707,7 +1707,7 @@ void TGame::DoMapUnload(const TString& newMapName) // FUNCTION: SHH 0x101c03e0
 
 
 }
-
+// Frees the current map when the game shuts down. Stops after closing the scene if no valid map is loaded.
 void TGame::Map_Clear() // FUNCTION: SHH 0x101c1400
 {
 	TScriptBindInstanceCounter* pCounter = TScriptBindSystem::GetSingleton()->GetInstanceCounter();

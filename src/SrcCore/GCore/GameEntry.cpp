@@ -20,8 +20,8 @@
 
 
 
-
-
+// Makes engine warnings, network log lines and aborts go through TGame, which keeps the engine's own warning
+// and abort functions to call them in turn. Always returns true.
 bool TGCoreInterface::CoreInterfaceCreate(TIF_Standard* pIStandard) // FUNCTION: SHH 0x101bd790
 {
 	TIF_BaseGlobal setInterface = pIStandard->base;
@@ -35,7 +35,7 @@ bool TGCoreInterface::CoreInterfaceCreate(TIF_Standard* pIStandard) // FUNCTION:
 
 	return true;
 }
-
+// Writes the performance log, if there is one, and deletes the global game object. Always returns true.
 bool TGCoreInterface::CoreInterfaceDestroy() // FUNCTION: SHH 0x101bd810
 {
 	gGame->m_pManager_Map->m_performanceTracker.LogOutput();

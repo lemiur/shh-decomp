@@ -104,7 +104,7 @@ static void GetTextColor(TColor& color, bool bActive, bool bSelected);
 #include "../../Slayer/Engine/eGraphics/particles/FXParticleTemplate.h"
 #include "../../Slayer/Engine/eGraphics/particles/FXParticleInstance.h"
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
-
+// Peak level and clipping ratio for up to eight channels of the sound debug display.
 struct TSoundPeakMeter
 {
 	float fRMSPeakLevels[8];
@@ -119,7 +119,7 @@ static TSoundPeakMeter m_PeakMeterData;
 #include "System/RndMemory.h"
 #include "TGCoreInterface.h"
 #include "StdMem_util.h"
-
+// Returns the label for a memory budget group, or "?" for an unknown one.
 static inline const char* GetBudgetMemoryGroupName(TMemoryGroup group)
 {
 	switch (group)
@@ -140,13 +140,13 @@ static inline const char* GetBudgetMemoryGroupName(TMemoryGroup group)
 }
 
 
-
+// Sorts script timers by name, ignoring case.
 static int L_CompareScriptTimer(const TScriptTimer* t1, const TScriptTimer* t2) // FUNCTION: SHH 0x10177e30 static L_CompareScriptTimer
 { return StrICmp(t1->pName, t2->pName); }
 
-
-
-
+// Writes a table of script timings to a debug window: for each script the total, player and highest time in
+// microseconds, the number of samples after the first and the slowest character. Scripts below 2 microseconds
+// in total are left out, unless their name starts with '<'. A non-zero accumTime is printed above the table.
 static void L_WriteProfilers(TArray<TProfiler*>& dAllProfiler, TArray<TProfiler*>& dPlayerProfiler, void* m_hDbgWnd, int objectCount, const TVector2& vTextExtent, float accumTime, float averageAccumCount) // FUNCTION: SHH 0x101775f0 static L_WriteProfilers
 {
 	TArray<TScriptTimer> dTimer;
@@ -261,18 +261,18 @@ static void L_WriteProfilers(TArray<TProfiler*>& dAllProfiler, TArray<TProfiler*
 
 
 
-
+// Starts with every section switched off and the cursor on "World Collision".
 TConsoleDebugDisplayCollision::TConsoleDebugDisplayCollision() : m_eSection(SECTION_WorldCollision), m_bSectionEnabled() // FUNCTION: SHH 0x1015a560
 {
 
 }
-
+// Draws the normal world again and allows full-screen effects.
 void TConsoleDebugDisplayCollision::Hide() // FUNCTION: SHH 0x1015a5e0 // Verify the renderer flag accessor.
 {
 	TRndScene::SetActive(TRndScene::GetDefaultWorldListID(), true);
 	TRndDisplayManager::DisableDebugRenderMode(RND_DEBUGMODE_NOFULLSCREENFX);
 }
-
+// Switches the sections on or off as stored in the collisionWindowSettings parameter.
 void TConsoleDebugDisplayCollision::Show() // FUNCTION: SHH 0x1015a610 // Verify the retail collision section mask and loop.
 {
 	const int& settings = IStandard->base.pIF->pDynamicParams->collisionWindowSettings;
@@ -281,7 +281,7 @@ void TConsoleDebugDisplayCollision::Show() // FUNCTION: SHH 0x1015a610 // Verify
 		m_bSectionEnabled[i] = ((1 << i) & settings) > 0;
 	}
 }
-
+// Draws the menu, lets the arrow keys pick and toggle sections, and renders the enabled collision data.
 void TConsoleDebugDisplayCollision::DrawDebugInfo(const TRectangle& rect, const TVector2& vTextExtent) // FUNCTION: SHH 0x1015a670
 {
 	TVector2 vOffset(0.0f, 0.0f);
@@ -598,7 +598,7 @@ void TConsoleDebugDisplayCollision::DrawDebugInfo(const TRectangle& rect, const 
 
 
 
-
+// Sorts objects by distance to the player, nearest first, or to the world origin if there is no player.
 int CompareCharacterDistance(IObject* const* p1, IObject* const* p2) // FUNCTION: SHH 0x1015aef0
 {
 
@@ -631,7 +631,7 @@ int CompareCharacterDistance(IObject* const* p1, IObject* const* p2) // FUNCTION
 TArray<TRectangle> g_dConsoleBars; // GLOBAL: SHH 0x11a732a0
 TArray<TColor> g_dBarColors; // GLOBAL: SHH 0x11a73540
 
-
+// Draws a bar from vLow to vHigh (fractions of the space right of x) and adds it to g_dConsoleBars.
 static void DrawBar(int x, int y, int height, float vLow, float vHigh, const TRGBA& color, bool bSolid, bool bAlpha) // FUNCTION: SHH 0x1016be70 static DrawBar
 {
 	TVector2 vCanvasExtent;
@@ -653,7 +653,7 @@ static void DrawBar(int x, int y, int height, float vLow, float vHigh, const TRG
 		g_dBarColors.Add(TColor(color));
 	}
 }
-
+// Sorts objects by distance to the camera, nearest first; without a camera, to the player or the origin.
 int CompareCharacterDistanceToCamera(IObject* const* p1, IObject* const* p2) // FUNCTION: SHH 0x1015aff0
 {
 
@@ -733,7 +733,7 @@ int CompareCharacterDistanceToCamera(IObject* const* p1, IObject* const* p2) // 
 
 
 
-
+// Sorts character profiles by total time, slowest first.
 inline int TProfRecord::Sort(const TProfRecord* p1, const TProfRecord* p2) // FUNCTION: SHH 0x10197610
 {
 	if (p1->totalTime > p2->totalTime)
@@ -749,8 +749,8 @@ inline int TProfRecord::Sort(const TProfRecord* p1, const TProfRecord* p2) // FU
 
 
 
-
-
+// Lists how many active characters there are of each script type, and the total. The header for the tick and
+// render times is drawn as well, but the times themselves never are.
 void TConsoleDebugDisplayActiveCharacters::DrawDebugInfo(const TRectangle& rect, const TVector2& textExtent) // FUNCTION: SHH 0x1015b120
 {
 	TVector2 offset(0.0f, 0.0f);
@@ -843,13 +843,13 @@ void TConsoleDebugDisplayActiveCharacters::DrawDebugInfo(const TRectangle& rect,
 
 
 
-
+// Starts without names and with both counts at 0.
 inline TFXHandleRecord::TFXHandleRecord() : fxName(0), ownerName(0), active(0), inactive(0)
 {
 }
 
 
-
+// Sorts effect records by their number of handles, active and inactive together, highest first.
 inline int TFXHandleRecord::SortTotal(const TFXHandleRecord* p1, const TFXHandleRecord* p2) // FUNCTION: SHH 0x101977c0
 {
 	int total1 = p1->active + p1->inactive;
@@ -879,12 +879,12 @@ inline int TFXHandleRecord::SortActive(const TFXHandleRecord* p1, const TFXHandl
 }
 
 
-
+// Makes this the global instance of the window.
 TConsoleDebugDisplayActiveFX::TConsoleDebugDisplayActiveFX() // FUNCTION: SHH 0x1015b6d0
 {
 	s_pGlobal = this;
 }
-
+// Switches the sort order of the effects list (total, inactive, active) with the arrow or numpad keys.
 void TConsoleDebugDisplayActiveFX::Tick(float elapsed) // FUNCTION: SHH 0x1015b740
 {
 	if (IEngine()->Input()->DebugKeyState(DIK_UP) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPAD8) == 1 ||
@@ -902,9 +902,9 @@ void TConsoleDebugDisplayActiveFX::Tick(float elapsed) // FUNCTION: SHH 0x1015b7
 }
 
 
-
-
-
+// Shows how many of the 700 effect handles are in use, the current and peak instance counts, and a table of up
+// to 60 effect groups per owner with their active and inactive handles. Groups without an active handle are
+// grey.
 void TConsoleDebugDisplayActiveFX::DrawDebugInfo(const TRectangle& rect, const TVector2& textExtent) // FUNCTION: SHH 0x1015bb20
 {
 	TVector2 offset(0.0f, 0.0f);
@@ -1014,8 +1014,8 @@ void TConsoleDebugDisplayActiveFX::DrawDebugInfo(const TRectangle& rect, const T
 
 
 
-
-
+// Returns the living AI character nearest to the camera whose AI is enabled, or NULL if there is none. Ghosted
+// characters are skipped. Without a camera, the distance is measured from the player or the world origin.
 ICharacter* TConsoleDebugDisplayGOAP::GetCharacterClosestToCamera() // FUNCTION: SHH 0x1015c1e0
 {
 	float bestDist = 1e12f;
@@ -1069,7 +1069,7 @@ ICharacter* TConsoleDebugDisplayGOAP::GetCharacterClosestToCamera() // FUNCTION:
 
 
 
-
+// Sorts AI debug messages by time, newest first.
 int TConsoleDebugDisplayGOAP::MessageSortFunction(const TAIDebugMsg** p1, const TAIDebugMsg** p2) // FUNCTION: SHH 0x1015c540 // Verify the saved message and timestamp locals.
 {
 
@@ -1086,10 +1086,10 @@ int TConsoleDebugDisplayGOAP::MessageSortFunction(const TAIDebugMsg** p1, const 
 		return 0;
 }
 
-
-
-
-
+// Shows the AI state of the living AI character nearest to the camera: goal, action, brain values and position.
+// The left and right keys pick a second page (trace, plan, target and squad, senses, attacks, navigation), and
+// up, down, Page Up and Page Down scroll the trace. Also marks the character's head and chest in the world. The
+// K key logs the navigation mesh face nearest to the camera.
 void TConsoleDebugDisplayGOAP::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x1015c5b0
 {
 	if (IEngine()->Input()->DebugKeyState(DIK_K) == 1)
@@ -1929,9 +1929,9 @@ void TConsoleDebugDisplayGOAP::DrawDebugInfo(const TRectangle& rcArea, const TVe
 
 
 
-
-
-
+// Shows the debug text and the available attack transitions of the nearest character whose AI is enabled. If
+// there is none, it names a character and says why its AI is off; that is the last one in the list, not the
+// nearest. The distance is measured from the player, or from the camera while it is in a debug mode.
 void TConsoleDebugDisplayAIInfo::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x10163cf0
 {
 
@@ -2083,12 +2083,12 @@ void TConsoleDebugDisplayAIInfo::DrawDebugInfo(const TRectangle& rcArea, const T
 
 
 
-
+// Nothing to set up; the window reads its data from the UI manager when it is drawn.
 TConsoleDebugDisplayUserInterface::TConsoleDebugDisplayUserInterface() // FUNCTION: SHH 0x10165240
 {
 
 }
-
+// Shows the UI screen, the input focus, the last command and the item set in the watchscreenitem variable.
 void TConsoleDebugDisplayUserInterface::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x101652a0
 {
 	_UI::IUIManager* pManager = _UI::IUIManager::Instance();
@@ -2198,12 +2198,12 @@ void TConsoleDebugDisplayUserInterface::DrawDebugInfo(const TRectangle& rcArea, 
 
 
 
-
+// Nothing to set up; the window reads the player's inventory when it is drawn.
 TConsoleDebugDisplayInventory::TConsoleDebugDisplayInventory() // FUNCTION: SHH 0x10165e80
 {
 
 }
-
+// Lists the item the player holds and everything in his inventory. Draws nothing without a player.
 void TConsoleDebugDisplayInventory::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x10165ee0
 {
 	TVector2 vOffset(0.0f, 0.0f);
@@ -2226,7 +2226,7 @@ void TConsoleDebugDisplayInventory::DrawDebugInfo(const TRectangle& rcArea, cons
 		vOffset.y += vTextExtent.y;
 	}
 }
-
+// Shows up to three characters within 3000 units of the camera, nearest first if there is a player.
 void TConsoleSimpleDebugDisplayDebugInfo::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x101661f0
 {
 
@@ -2257,9 +2257,9 @@ void TConsoleSimpleDebugDisplayDebugInfo::DrawDebugInfo(const TRectangle& rcArea
 	}
 }
 
-
-
-
+// Prints one character's name, playing sequences with animation and timing, grapple partners, position, range,
+// health, held item and extra debug lines. Remapped animations and speeds other than 1 are yellow. isPrimary is
+// not used.
 void TConsoleSimpleDebugDisplayDebugInfo::DrawCharDebug(TVector2& vOffset, ICharacter* lpCharacter, bool isPrimary, const TVector2& vTextExtent) // FUNCTION: SHH 0x101664e0
 {
 	char szBuf[256];
@@ -2420,8 +2420,8 @@ void TConsoleSimpleDebugDisplayDebugInfo::DrawCharDebug(TVector2& vOffset, IChar
 
 
 
-
-
+// Reads the arrow keys: up and down choose the character to show in detail, left and right switch between its
+// active animations and the ones that are fading out.
 void TConsoleLayeredAnimationDebugInfo::Tick(float fElapsed) // FUNCTION: SHH 0x10167790
 {
 	if (IEngine()->Input()->DebugKeyState(DIK_DOWN) == 1)
@@ -2442,7 +2442,7 @@ void TConsoleLayeredAnimationDebugInfo::Tick(float fElapsed) // FUNCTION: SHH 0x
 		dumpMode++;
 
 }
-
+// Lists the animation slots of the characters within 1000 units of the camera, one of them in detail.
 void TConsoleLayeredAnimationDebugInfo::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x10167980
 {
 
@@ -2468,7 +2468,7 @@ void TConsoleLayeredAnimationDebugInfo::DrawDebugInfo(const TRectangle& rcArea, 
 		DrawCharDebug(vOffset, static_cast<ICharacter*>(dObjects[i]), false, vTextExtent, expandIndex == i);
 	}
 }
-
+// Prints the active animation slots of a character with weight and time, optionally with their details.
 void TConsoleLayeredAnimationDebugInfo::DrawCharDebug(TVector2& vOffset, ICharacter* lpCharacter, bool isPrimary, const TVector2& vTextExtent, bool showDetails) // FUNCTION: SHH 0x10167bc0
 {
 	char szBuf[256];
@@ -2545,7 +2545,7 @@ void TConsoleLayeredAnimationDebugInfo::DrawCharDebug(TVector2& vOffset, ICharac
 		}
 	}
 }
-
+// Prints a character's distance to the primary one, position, state, ticks, facial animations and health.
 void TConsoleDebugDisplayDebugInfo::DrawCharDebug(TVector2& vOffset, ICharacter* lpCharacter, bool isPrimary, const TVector2& vTextExtent) // FUNCTION: SHH 0x10168240
 {
 
@@ -2714,7 +2714,7 @@ void TConsoleDebugDisplayDebugInfo::DrawCharDebug(TVector2& vOffset, ICharacter*
 	vOffset.y += vTextExtent.y;
 }
 
-
+// Prints debug lines for the characters within 1000 units of the player, or for all if there is no player.
 void TConsoleDebugDisplayDebugInfo::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x10168de0
 {
 	TVector2 vOffset(0.0f, 0.0f);
@@ -2733,7 +2733,7 @@ void TConsoleDebugDisplayDebugInfo::DrawDebugInfo(const TRectangle& rcArea, cons
 	}
 }
 
-
+// Shows FPS, overdraw, draw calls, FOV, player and camera position, and polygon counts per category.
 void TConsoleDebugDisplayStandard::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x10169090
 {
 	TProfilePoly total = profileInfo.scene + profileInfo.character + profileInfo.mesh + profileInfo.particles + profileInfo.effects + profileInfo.shadow + profileInfo.other + profileInfo.water + profileInfo.welded;
@@ -2965,8 +2965,8 @@ void TConsoleDebugDisplayStandard::DrawDebugInfo(const TRectangle& rcArea, const
 
 
 
-
-
+// Shows how many objects are awake and asleep, and lists either the awake or the sleeping ones by type, most
+// frequent type first.
 void TConsoleDebugDisplaySleep::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x10169eb0
 {
 	TSleepStats sleepStats;
@@ -3048,7 +3048,7 @@ bool TConsoleDebugDisplaySleep::s_bShowAwake = true;
 
 
 
-
+// Switches the object list between awake and sleeping when a left or right key is pressed.
 void TConsoleDebugDisplaySleep::Tick(float elapsed) // FUNCTION: SHH 0x1016a430
 {
 	if (IEngine()->Input()->DebugKeyState(DIK_LEFT) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPAD4) == 1 ||
@@ -3056,7 +3056,7 @@ void TConsoleDebugDisplaySleep::Tick(float elapsed) // FUNCTION: SHH 0x1016a430
 		s_bShowAwake = !s_bShowAwake;
 
 }
-
+// Becomes the global instance and starts on timer context 1 with the sub-timers of a group shown.
 TConsoleDebugDisplayTimer::TConsoleDebugDisplayTimer() // FUNCTION: SHH 0x1016a5f0
 {
 	s_pGlobal = this;
@@ -3067,7 +3067,7 @@ TConsoleDebugDisplayTimer::TConsoleDebugDisplayTimer() // FUNCTION: SHH 0x1016a5
 	m_hasShown = false;
 	m_budgetLoaded = false;
 }
-
+// Smooths the display time of an enabled timer and its enabled descendants and adds the times to dTime.
 void TConsoleDebugDisplayTimer::AccumulateTimerValue(TTimer* pMgr, TArray<float>& dTime) // FUNCTION: SHH 0x1016a6f0 // Verify the timer smoothing expression and child traversal.
 {
 	if (!pMgr->enabled)
@@ -3081,7 +3081,7 @@ void TConsoleDebugDisplayTimer::AccumulateTimerValue(TTimer* pMgr, TArray<float>
 		AccumulateTimerValue(pChild, dTime);
 	}
 }
-
+// Writes a time with two decimals, optionally a hit count, and a name to buffer, without using sprintf.
 void FastTimerString(char* buffer, float time, int count, const char* string, bool displayCounts) // FUNCTION: SHH 0x1016a780
 {
 	int adjTime = (int)(time * 100.0 + 0.5);
@@ -3139,7 +3139,7 @@ void FastTimerString(char* buffer, float time, int count, const char* string, bo
 	StrCpy(buffer, string);
 
 }
-
+// Raises the peak at once when time exceeds it. Otherwise the peak drops after about a second, ever faster.
 inline void AdjustPeak(float time, float& peakTime, float& peakFallOff) // FUNCTION: SHH 0x10198020
 {
 
@@ -3218,7 +3218,7 @@ inline void AdjustPeak(float time, float& peakTime, float& peakFallOff) // FUNCT
 
 
 
-
+// Draws the budget bars that DrawTimer collected for this frame, and clears the list.
 void TConsoleDebugDisplayTimer::PostRender() // FUNCTION: SHH 0x1016a980 // Verify the bar renderer arguments and array accessor expansion.
 {
 
@@ -3231,7 +3231,7 @@ void TConsoleDebugDisplayTimer::PostRender() // FUNCTION: SHH 0x1016a980 // Veri
 	m_dBarRect.Clear();
 	m_dBarColor.Clear();
 }
-
+// Draws one timer as a text row with time and peak bars, then its children down to maxDepth.
 void TConsoleDebugDisplayTimer::DrawTimer(const TRectangle& rcArea, TVector2& vOffset, int depth, TTimer* pMgr, const TVector2& vTextExtent, float minTime, int maxDepth, TTimer* pHighlight) // FUNCTION: SHH 0x1016aa30
 {
 	if (!pMgr->enabled)
@@ -3458,7 +3458,7 @@ void TConsoleDebugDisplayTimer::DrawTimer(const TRectangle& rcArea, TVector2& vO
 
 
 }
-
+// Loads the time budget of each timer group from PerfBudget_PC.txt. Groups that are not listed get none.
 void TConsoleDebugDisplayTimer::LoadBudgets() // FUNCTION: SHH 0x1016bfd0
 {
 	m_budgetLoaded = true;
@@ -3497,9 +3497,9 @@ void TConsoleDebugDisplayTimer::LoadBudgets() // FUNCTION: SHH 0x1016bfd0
 	}
 }
 
-
-
-
+// Draws the timer groups of the selected thread and, if switched on, the slowest timers of one group below
+// them. Until the user presses a key, that is the group with the highest average time. Also writes the timers
+// to the log once when s_bLogNextFrame is set.
 void TConsoleDebugDisplayTimer::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x1016c330
 {
 	if (!m_budgetLoaded)
@@ -3591,9 +3591,9 @@ void TConsoleDebugDisplayTimer::DrawDebugInfo(const TRectangle& rcArea, const TV
 
 
 
-
-
-
+// Reads the keys of the timer window. Up and down pick a group that has time, left and right show or hide its
+// timers, and Ctrl with left or right picks another thread. Ctrl+F3 switches averaging on or off or, while no
+// time passes, whether the timers update when the game is frozen.
 void TConsoleDebugDisplayTimer::Tick(float elapsed) // FUNCTION: SHH 0x1016c8e0
 {
 	TCriticalSectionLocker __aStdCriticalSectionLocker__(TCriticalSection::StdCriticalSection(STD_CRITSEC_STDTIMER_THREAD_START));
@@ -3733,15 +3733,15 @@ void TConsoleDebugDisplayTimer::Tick(float elapsed) // FUNCTION: SHH 0x1016c8e0
 
 
 
-
+// Starts with all counters at 0 and without any characters.
 TConsoleDebugDisplayBoneUpdateInfo::TConsoleDebugDisplayBoneUpdateInfo() : m_NumberOfBonesUpdated_Pickups(0), m_NumberOfBonesUpdated_Capsules(0), 	  m_InTimeFreezeMode(false), m_Saved_Pickups(0), m_Saved_Capsules(0) // FUNCTION: SHH 0x1016d4d0
 {
 }
 
 
-
-
-
+// Shows how many bones were updated for each character (root-relative and for capsules) and in total, and
+// resets the counters for the next frame. While time is frozen, the last counts stay on screen. No code reports
+// bone updates, so only zero totals appear.
 void TConsoleDebugDisplayBoneUpdateInfo::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x1016d5b0
 {
 	if (!m_InTimeFreezeMode)
@@ -3831,7 +3831,7 @@ void TConsoleDebugDisplayBoneUpdateInfo::DrawDebugInfo(const TRectangle& rcArea,
 
 
 
-
+// Does nothing.
 void TConsoleDebugDisplayBoneUpdateInfo::PostRender() // FUNCTION: SHH 0x1016d9b0
 {
 }
@@ -3839,7 +3839,7 @@ void TConsoleDebugDisplayBoneUpdateInfo::PostRender() // FUNCTION: SHH 0x1016d9b
 
 
 
-
+// Sets the bone counters of all characters and the totals back to 0, but keeps the character records.
 void TConsoleDebugDisplayBoneUpdateInfo::ResetWorkingData() // FUNCTION: SHH 0x1016d9c0
 {
 	TBoneUpdatesPerCharacter** pIt = m_dBoneUpdatesPerCharacter.Begin();
@@ -3860,8 +3860,8 @@ void TConsoleDebugDisplayBoneUpdateInfo::ResetWorkingData() // FUNCTION: SHH 0x1
 
 
 
-
-
+// Copies the current counters to the ones that are shown, and adds a record for each new character. Relies on
+// both lists having the same order.
 void TConsoleDebugDisplayBoneUpdateInfo::UpdateSavedData() // FUNCTION: SHH 0x1016da40
 {
 
@@ -3898,8 +3898,8 @@ void TConsoleDebugDisplayBoneUpdateInfo::UpdateSavedData() // FUNCTION: SHH 0x10
 }
 
 
-
-
+// Adds a record with zero counts for a character and returns it. The name is not copied, and an existing record
+// with the same name is not looked for.
 TConsoleDebugDisplayBoneUpdateInfo::TBoneUpdatesPerCharacter* TConsoleDebugDisplayBoneUpdateInfo::AddBoneUpdatesPerCharacter(const char* pName) // FUNCTION: SHH 0x1016dbe0 // Verify the inline record constructor and array insertion.
 {
 	TBoneUpdatesPerCharacter* pBoneUpdatesPerCharacter = new TBoneUpdatesPerCharacter(pName);
@@ -3912,7 +3912,7 @@ TConsoleDebugDisplayBoneUpdateInfo::TBoneUpdatesPerCharacter* TConsoleDebugDispl
 
 
 
-
+// Returns the record of the character with this name, ignoring case, or NULL if there is none.
 TConsoleDebugDisplayBoneUpdateInfo::TBoneUpdatesPerCharacter* TConsoleDebugDisplayBoneUpdateInfo::GetBoneUpdatesPerCharacter(const char* pName) // FUNCTION: SHH 0x1016dc60
 {
 	TBoneUpdatesPerCharacter** pIt = m_dBoneUpdatesPerCharacter.Begin();
@@ -3934,7 +3934,7 @@ TConsoleDebugDisplayBoneUpdateInfo::TBoneUpdatesPerCharacter* TConsoleDebugDispl
 
 
 
-
+// Returns true if there is a record for the character with this name.
 bool TConsoleDebugDisplayBoneUpdateInfo::BoneUpdatesPerCharacterContains(const char* pName) // FUNCTION: SHH 0x1016dce0
 {
 	if (GetBoneUpdatesPerCharacter(pName))
@@ -3945,7 +3945,7 @@ bool TConsoleDebugDisplayBoneUpdateInfo::BoneUpdatesPerCharacterContains(const c
 
 
 TArray<TNetworkInfo> TConsoleDebugDisplayNetwork::m_dNetworkInfo;
-
+// Becomes the global instance and starts on the first entry with the details shown.
 TConsoleDebugDisplayNetwork::TConsoleDebugDisplayNetwork() // FUNCTION: SHH 0x1016dd10
 {
 	s_pGlobal = this;
@@ -3953,7 +3953,7 @@ TConsoleDebugDisplayNetwork::TConsoleDebugDisplayNetwork() // FUNCTION: SHH 0x10
 	m_showSub = true;
 }
 
-
+// Draws nothing; the network window has no contents.
 void TConsoleDebugDisplayNetwork::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x1016dd90
 {
 
@@ -4103,7 +4103,7 @@ void TConsoleDebugDisplayNetwork::DrawDebugInfo(const TRectangle& rcArea, const 
 
 
 }
-
+// Reads the keys and drops events after 30 seconds. Has no effect, because networking is never active.
 void TConsoleDebugDisplayNetwork::Tick(float elapsed) // FUNCTION: SHH 0x1016dda0
 {
 	if (!TNetwork::IsActive())
@@ -4140,7 +4140,7 @@ void TConsoleDebugDisplayNetwork::Tick(float elapsed) // FUNCTION: SHH 0x1016dda
 
 
 
-
+// Adds a message about a player to the network window's event list, with its age set to 0.
 void TConsoleDebugDisplayNetwork::AddNewNetworkEvent(const int playerId, const TString& msg, const bool isImportant) // FUNCTION: SHH 0x1016e280
 {
 	m_dNetworkInfo.Add(TNetworkInfo(playerId, msg, isImportant, 0.0f));
@@ -4252,9 +4252,9 @@ void TConsoleDebugDisplayNetwork::AddNewNetworkEvent(const int playerId, const T
 
 
 
-
-
-
+// Lists the last three hits with attacker, defender, attack, reaction, location, damage and momentum. Below
+// that it shows the details of the most recent one: each result (damage, homing, tween, power level, sound,
+// effect and so on) with the name of the table it came from, or "None".
 void TConsoleDebugDisplayReaction::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x1016e310
 {
 	TVector2 vOffset(0.0f, 0.0f);
@@ -9485,7 +9485,7 @@ void TConsoleDebugDisplaySound::Hide() // FUNCTION: SHH 0x101865b0
 	Shutdown();
 }
 
-
+// Draws the sound menus side by side. Left and Right pick the column that gets the keys, skipping empty ones.
 void TConsoleDebugDisplaySound::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x101865d0
 {
 	Init();
@@ -9550,8 +9550,8 @@ void TConsoleDebugDisplaySound::DrawDebugInfo(const TRectangle& rcArea, const TV
 	IAudioManager::GetSingleton()->DisplayDebugInfo();
 }
 
-
-
+// Builds the leftmost column (General, Preview, Reverb, VU Meter) and selects General, which opens that menu.
+// The General column must exist by then.
 void TConsoleDebugDisplaySound::InitMainMenu() // FUNCTION: SHH 0x10186c10
 {
 	m_pMainGroup = new TSoundDebugScrollableGroupElement();
@@ -9562,14 +9562,14 @@ void TConsoleDebugDisplaySound::InitMainMenu() // FUNCTION: SHH 0x10186c10
 	m_pMainGroup->OnIncrement();
 }
 
-
+// Deletes the leftmost column and its entries.
 void TConsoleDebugDisplaySound::ShutdownMainMenu() // FUNCTION: SHH 0x10186e10
 {
 	delete m_pMainGroup;
 	m_pMainGroup = 0;
 }
 
-
+// Builds the General column: volume settings, loaded sound configurations and the sounds now playing.
 void TConsoleDebugDisplaySound::InitGeneralMenu() // FUNCTION: SHH 0x10186e60
 {
 	m_pGeneralGroup = new TSoundDebugScrollableGroupElement();
@@ -9583,14 +9583,14 @@ void TConsoleDebugDisplaySound::InitGeneralMenu() // FUNCTION: SHH 0x10186e60
 	m_pGeneralGroup->OnIncrement();
 }
 
-
+// Deletes the General column and its entries.
 void TConsoleDebugDisplaySound::ShutdownGeneralMenu() // FUNCTION: SHH 0x101870e0
 {
 	delete m_pGeneralGroup;
 	m_pGeneralGroup = 0;
 }
 
-
+// Shows the General column next to the main menu and moves the keys back to the main menu.
 void TConsoleDebugDisplaySound::ActivateGeneralMenu() // FUNCTION: SHH 0x10187130
 {
 	m_ActiveGroups.Clear();
@@ -9599,8 +9599,8 @@ void TConsoleDebugDisplaySound::ActivateGeneralMenu() // FUNCTION: SHH 0x1018713
 	m_nSubMenuColumn = 0;
 }
 
-
-
+// Builds the Preview columns: the sound folders as a sorted, expandable tree, and a list of cues that is filled
+// when a folder is selected.
 void TConsoleDebugDisplaySound::InitPreviewMenu() // FUNCTION: SHH 0x10187180
 {
 	m_pSoundGroup = new TSoundDebugScrollableGroupElement();
@@ -9612,7 +9612,7 @@ void TConsoleDebugDisplaySound::InitPreviewMenu() // FUNCTION: SHH 0x10187180
 	m_pHierarchyGroup->OnIncrement();
 }
 
-
+// Deletes the folder and cue columns of the Preview menu.
 void TConsoleDebugDisplaySound::ShutdownPreviewMenu() // FUNCTION: SHH 0x10187290
 {
 	delete m_pSoundGroup;
@@ -9622,7 +9622,7 @@ void TConsoleDebugDisplaySound::ShutdownPreviewMenu() // FUNCTION: SHH 0x1018729
 	m_pHierarchyGroup = 0;
 }
 
-
+// Shows the folder and cue columns next to the main menu and moves the keys back to the main menu.
 void TConsoleDebugDisplaySound::ActivatePreviewMenu() // FUNCTION: SHH 0x10187310
 {
 	m_ActiveGroups.Clear();
@@ -9632,23 +9632,23 @@ void TConsoleDebugDisplaySound::ActivatePreviewMenu() // FUNCTION: SHH 0x1018731
 	m_nSubMenuColumn = 0;
 }
 
-
+// Does nothing: the VU meter has no menu column of its own.
 void TConsoleDebugDisplaySound::InitVUMeterMenu() // FUNCTION: SHH 0x10187370
 {
 }
 
 
-
+// Does nothing, as there is no VU meter menu to delete.
 void TConsoleDebugDisplaySound::ShutdownVUMeterMenu() // FUNCTION: SHH 0x10187380
 {
 }
 
-
+// Does nothing, so the columns of the menu shown before stay on screen next to the VU meters.
 void TConsoleDebugDisplaySound::ActivateVUMeterMenu() // FUNCTION: SHH 0x10187390
 {
 }
 
-
+// Fills the cue column with the sounds directly inside the given folder, sorted by name, and selects the first.
 void TConsoleDebugDisplaySound::SetPreviewHierarchy(const StdAudio::StdAudioHierarchy* pHierarchy) // FUNCTION: SHH 0x101873a0
 {
 	m_pSoundGroup->DeleteElements();
@@ -9664,7 +9664,7 @@ void TConsoleDebugDisplaySound::SetPreviewHierarchy(const StdAudio::StdAudioHier
 	m_pSoundGroup->m_nLineOffset = 0;
 }
 
-
+// Adds an expandable entry for every sound folder below pHierarchy, with its subfolders. Cues are left out.
 void TConsoleDebugDisplaySound::AddHierarchy(TConsoleDebugDisplaySound::TSoundDebugGroupElement* pGroup, const StdAudio::StdAudioHierarchy* pHierarchy) // FUNCTION: SHH 0x101874b0
 {
 	for (int i = 0, nChildren = pHierarchy->m_Children.Length(); i < nChildren; i++)
@@ -9680,7 +9680,7 @@ void TConsoleDebugDisplaySound::AddHierarchy(TConsoleDebugDisplaySound::TSoundDe
 	}
 }
 
-
+// Plays a cue, after stopping the one played before it. The handle is kept so that StopSound can end it.
 void TConsoleDebugDisplaySound::PreviewSound(const TString& strCueName) // FUNCTION: SHH 0x101875a0
 {
 	StopSound();
@@ -9690,7 +9690,7 @@ void TConsoleDebugDisplaySound::PreviewSound(const TString& strCueName) // FUNCT
 		m_SoundHandle = handle;
 }
 
-
+// Stops the cue that is being previewed, if any, and releases its handle.
 void TConsoleDebugDisplaySound::StopSound() // FUNCTION: SHH 0x10187630
 {
 	if (m_SoundHandle)
@@ -9701,7 +9701,7 @@ void TConsoleDebugDisplaySound::StopSound() // FUNCTION: SHH 0x10187630
 	}
 }
 
-
+// Stops the previewed sound and deletes all menus. The next draw builds them again.
 void TConsoleDebugDisplaySound::OnMapUnload() // FUNCTION: SHH 0x10187680 // Verify the sound and menu cleanup call sequence.
 {
 	StopSound();
@@ -9712,8 +9712,8 @@ void TConsoleDebugDisplaySound::OnMapUnload() // FUNCTION: SHH 0x10187680 // Ver
 }
 
 
-
-
+// Builds the Reverb columns: a sorted list of the available presets, and an entry that shows the current
+// preset. The list stays empty if no presets are loaded.
 void TConsoleDebugDisplaySound::InitReverbMenu() // FUNCTION: SHH 0x101876c0
 {
 	m_pReverbListGroup = new TSoundDebugScrollableGroupElement();
@@ -9739,7 +9739,7 @@ void TConsoleDebugDisplaySound::InitReverbMenu() // FUNCTION: SHH 0x101876c0
 	m_pReverbGroup->OnIncrement();
 }
 
-
+// Deletes both columns of the Reverb menu.
 void TConsoleDebugDisplaySound::ShutdownReverbMenu() // FUNCTION: SHH 0x101878b0
 {
 	delete m_pReverbListGroup;
@@ -9749,7 +9749,7 @@ void TConsoleDebugDisplaySound::ShutdownReverbMenu() // FUNCTION: SHH 0x101878b0
 	m_pReverbGroup = 0;
 }
 
-
+// Shows the preset list and the current preset next to the main menu, and moves the keys to the main menu.
 void TConsoleDebugDisplaySound::ActivateReverbMenu() // FUNCTION: SHH 0x10187930
 {
 	m_ActiveGroups.Clear();
@@ -9759,7 +9759,7 @@ void TConsoleDebugDisplaySound::ActivateReverbMenu() // FUNCTION: SHH 0x10187930
 	m_nSubMenuColumn = 0;
 }
 
-
+// Builds all menus unless they exist already. The main menu comes last, because it opens the General menu.
 void TConsoleDebugDisplaySound::Init() // FUNCTION: SHH 0x10187990
 {
 	if (!m_pMainGroup)
@@ -9774,7 +9774,7 @@ void TConsoleDebugDisplaySound::Init() // FUNCTION: SHH 0x10187990
 	}
 }
 
-
+// Stops the previewed sound and deletes all menus, if they were built.
 void TConsoleDebugDisplaySound::Shutdown() // FUNCTION: SHH 0x101879e0
 {
 	if (m_pMainGroup)
@@ -9794,19 +9794,19 @@ void TConsoleDebugDisplaySound::Shutdown() // FUNCTION: SHH 0x101879e0
 
 TConsoleDebugDisplaySound::TSoundDebugKeyRepeater TConsoleDebugDisplaySound::TSoundDebugTextElement::ms_UpKeyRepeater(DIK_UP, DIK_NUMPAD8);
 TConsoleDebugDisplaySound::TSoundDebugKeyRepeater TConsoleDebugDisplaySound::TSoundDebugTextElement::ms_DownKeyRepeater(DIK_DOWN, DIK_NUMPAD2);
-
+// Watches two keys that do the same thing, such as the up arrow and 8 on the number pad.
 TConsoleDebugDisplaySound::TSoundDebugKeyRepeater::TSoundDebugKeyRepeater(unsigned int nKey, unsigned int nAlternateKey)
 	: m_nKey(nKey), m_nAlternateKey(nAlternateKey) // FUNCTION: SHH 0x10187a20
 {
 	Reset();
 }
-
+// Forgets the current key press and repeat time.
 void TConsoleDebugDisplaySound::TSoundDebugKeyRepeater::Reset() // FUNCTION: SHH 0x10187a50
 {
 	m_bKeyPress = false;
 	m_fNextRepeatTime = 0.0f;
 }
-
+// Sets m_bKeyPress when a key goes down, then again after 0.5 seconds and about 16 times a second while held.
 void TConsoleDebugDisplaySound::TSoundDebugKeyRepeater::Update(float fTime) // FUNCTION: SHH 0x10187a80
 {
 	m_bKeyPress = false;
@@ -9827,31 +9827,31 @@ void TConsoleDebugDisplaySound::TSoundDebugKeyRepeater::Update(float fTime) // F
 		m_fNextRepeatTime = 0.0f;
 }
 
-
+// Starts as a plain, unselected line of text that belongs to no group.
 TConsoleDebugDisplaySound::TSoundDebugTextElement::TSoundDebugTextElement(const char* lpszText)
 	: m_Text(lpszText), m_pParentElement(0), m_bSelected(false), m_bIsCue(false) // FUNCTION: SHH 0x10187cc0
 {
 }
-
+// Highlights the line. The direction the selection came from makes no difference here.
 void TConsoleDebugDisplaySound::TSoundDebugTextElement::OnSelected(bool bFromAbove) // FUNCTION: SHH 0x10187d40
 {
 	m_bSelected = true;
 }
 
-
+// Removes the highlight.
 void TConsoleDebugDisplaySound::TSoundDebugTextElement::OnDeselected() // FUNCTION: SHH 0x10187d60
 {
 	m_bSelected = false;
 }
 
-
+// Passes the request to scroll the selected line into view up to the group that contains it.
 void TConsoleDebugDisplaySound::TSoundDebugTextElement::OnSelectedItemNotVisible(bool bIsAbove) // FUNCTION: SHH 0x10187d80 // Verify the parent notification slot.
 {
 	if (m_pParentElement)
 		m_pParentElement->OnSelectedItemNotVisible(bIsAbove);
 }
 
-
+// Asks the parent group to move the selection when the up or down key was pressed.
 void TConsoleDebugDisplaySound::TSoundDebugTextElement::ProcessInput() // FUNCTION: SHH 0x10187db0
 {
 	if (m_pParentElement)
@@ -9861,9 +9861,9 @@ void TConsoleDebugDisplaySound::TSoundDebugTextElement::ProcessInput() // FUNCTI
 	}
 }
 
-
-
-
+// Draws the line, unless it is scrolled off the top (nSkipLines) or there is no room left (nMaxLines). If the
+// selected line is hidden, asks the group to scroll to it. Cues with an unknown name are tinted red. Updates
+// the line counts and extends vDrawExtents.
 void TConsoleDebugDisplaySound::TSoundDebugTextElement::Draw(bool bActive, const TVector2& vPosition, const TVector2& vTextExtents, int& nSkipLines, int& nMaxLines, int& nProcessedLines, TVector2& vDrawExtents) // FUNCTION: SHH 0x10187e10
 {
 	if (nSkipLines > 0)
@@ -9902,8 +9902,8 @@ void TConsoleDebugDisplaySound::TSoundDebugTextElement::Draw(bool bActive, const
 	nProcessedLines++;
 }
 
-
-
+// Picks the colour of a menu line: yellow or cyan in the active column, white or grey in the others. The first
+// of each pair is for the selected line.
 static void GetTextColor(TColor& color, bool bActive, bool bSelected) // FUNCTION: SHH 0x10188030 static GetTextColor
 {
 	if (bActive) { if (bSelected) color = TColor(255, 255, 255, 0); else color = TColor(255, 0, 255, 255); }
@@ -9913,12 +9913,12 @@ static void GetTextColor(TColor& color, bool bActive, bool bSelected) // FUNCTIO
 
 
 
-
+// Creates the heading of a list. The lines below it come from GetList each time it is drawn.
 TConsoleDebugDisplaySound::TSoundDebugListElement::TSoundDebugListElement(const char* lpszText)
 	: TSoundDebugTextElement(lpszText) // FUNCTION: SHH 0x101880c0
 {
 }
-
+// Draws the heading and, indented below it, the lines that GetList returns, as far as they fit.
 void TConsoleDebugDisplaySound::TSoundDebugListElement::Draw(bool bActive, const TVector2& vPosition, const TVector2& vTextExtents, int& nSkipLines, int& nMaxLines, int& nProcessedLines, TVector2& vDrawExtents) // FUNCTION: SHH 0x101880f0
 {
 	TArray<TString> dList;
@@ -9958,18 +9958,18 @@ void TConsoleDebugDisplaySound::TSoundDebugListElement::Draw(bool bActive, const
 
 
 
-
+// Starts empty, with no entry selected. The group owns the entries added to it.
 TConsoleDebugDisplaySound::TSoundDebugGroupElement::TSoundDebugGroupElement(const char* lpszText)
 	: TSoundDebugTextElement(lpszText), m_nCurrentElement(-1) // FUNCTION: SHH 0x10188330
 {
 }
-
+// Deletes the entries that were added to the group.
 TConsoleDebugDisplaySound::TSoundDebugGroupElement::~TSoundDebugGroupElement() // FUNCTION: SHH 0x101883a0
 {
 	DeleteElements();
 }
 
-
+// Selects the next entry. After the last one, deselects everything and lets the parent group move on.
 void TConsoleDebugDisplaySound::TSoundDebugGroupElement::OnIncrement() // FUNCTION: SHH 0x10188430
 {
 	if (m_nCurrentElement >= 0)
@@ -9987,7 +9987,7 @@ void TConsoleDebugDisplaySound::TSoundDebugGroupElement::OnIncrement() // FUNCTI
 	else if (m_pParentElement)
 		m_pParentElement->OnIncrement();
 }
-
+// Selects the previous entry. Before the first one, deselects everything and lets the parent group move on.
 void TConsoleDebugDisplaySound::TSoundDebugGroupElement::OnDecrement() // FUNCTION: SHH 0x10188510
 {
 	if (m_nCurrentElement >= 0)
@@ -10007,7 +10007,7 @@ void TConsoleDebugDisplaySound::TSoundDebugGroupElement::OnDecrement() // FUNCTI
 		m_pParentElement->OnDecrement();
 }
 
-
+// Passes the keys on to the selected entry, if there is one.
 void TConsoleDebugDisplaySound::TSoundDebugGroupElement::ProcessInput() // FUNCTION: SHH 0x10188600
 {
 
@@ -10015,7 +10015,7 @@ void TConsoleDebugDisplaySound::TSoundDebugGroupElement::ProcessInput() // FUNCT
 		m_ElementList[m_nCurrentElement]->ProcessInput();
 }
 
-
+// Draws the entries below each other, moving down by the lines each one really used.
 void TConsoleDebugDisplaySound::TSoundDebugGroupElement::Draw(bool bActive, const TVector2& vPosition, const TVector2& vTextExtents, int& nSkipLines, int& nMaxLines, int& nProcessedLines, TVector2& vDrawExtents) // FUNCTION: SHH 0x10188650
 {
 
@@ -10032,21 +10032,21 @@ void TConsoleDebugDisplaySound::TSoundDebugGroupElement::Draw(bool bActive, cons
 			vChildPosition.y += nLinesUsed * vTextExtents.y;
 	}
 }
-
+// Adds an entry at the end. The group takes ownership and deletes it later.
 void TConsoleDebugDisplaySound::TSoundDebugGroupElement::AddElement(TConsoleDebugDisplaySound::TSoundDebugTextElement* pElement) // FUNCTION: SHH 0x10188730
 {
 	pElement->m_pParentElement = this;
 	m_ElementList.Add(pElement);
 }
 
-
+// Deletes all entries and clears the selection.
 void TConsoleDebugDisplaySound::TSoundDebugGroupElement::DeleteElements() // FUNCTION: SHH 0x10188760
 {
 	ClearAndDelete(m_ElementList);
 	m_nCurrentElement = -1;
 }
 
-
+// Sort callback that orders menu entries by their text.
 int CompareSoundDebugTextElements(TConsoleDebugDisplaySound::TSoundDebugTextElement* const* ppElement1, TConsoleDebugDisplaySound::TSoundDebugTextElement* const* ppElement2) // FUNCTION: SHH 0x10188790
 {
 	if ((*ppElement1)->m_Text < (*ppElement2)->m_Text)
@@ -10057,20 +10057,20 @@ int CompareSoundDebugTextElements(TConsoleDebugDisplaySound::TSoundDebugTextElem
 }
 
 
-
-
+// Sorts the entries by their text. The selection index is not adjusted, so call this before anything is
+// selected.
 void TConsoleDebugDisplaySound::TSoundDebugGroupElement::SortElements() // FUNCTION: SHH 0x101887e0
 {
 	m_ElementList.Sort(CompareSoundDebugTextElements);
 }
 
-
+// Creates a menu column without a heading, scrolled to the top.
 TConsoleDebugDisplaySound::TSoundDebugScrollableGroupElement::TSoundDebugScrollableGroupElement()
 	: TSoundDebugGroupElement(0), m_nLineOffset(0), m_nProcessedLines(0), m_nMaxProcessableLines(0),
 	  m_nSkipLines(0), m_nExtraLines(0) // FUNCTION: SHH 0x10188800
 {
 }
-
+// Selects the next entry, and goes back to the first one after the last.
 void TConsoleDebugDisplaySound::TSoundDebugScrollableGroupElement::OnIncrement() // FUNCTION: SHH 0x10188860
 {
 
@@ -10098,7 +10098,7 @@ void TConsoleDebugDisplaySound::TSoundDebugScrollableGroupElement::OnIncrement()
 			TSoundDebugGroupElement::OnIncrement();
 	}
 }
-
+// Selects the previous entry, and goes on to the last one from the first.
 void TConsoleDebugDisplaySound::TSoundDebugScrollableGroupElement::OnDecrement() // FUNCTION: SHH 0x10188970
 {
 
@@ -10127,7 +10127,7 @@ void TConsoleDebugDisplaySound::TSoundDebugScrollableGroupElement::OnDecrement()
 	}
 }
 
-
+// Scrolls towards the hidden selected line, by a third of the lines from it to the visible part (at least one).
 void TConsoleDebugDisplaySound::TSoundDebugScrollableGroupElement::OnSelectedItemNotVisible(bool bIsAbove) // FUNCTION: SHH 0x10188a80
 {
 
@@ -10147,7 +10147,7 @@ void TConsoleDebugDisplaySound::TSoundDebugScrollableGroupElement::OnSelectedIte
 		m_nLineOffset += nScrollLines;
 	}
 }
-
+// Draws the column from its own scroll position and counts the lines that no longer fit below (m_nExtraLines).
 void TConsoleDebugDisplaySound::TSoundDebugScrollableGroupElement::Draw(bool bActive, const TVector2& vPosition, const TVector2& vTextExtents, int& nSkipLines, int& nMaxLines, int& nProcessedLines, TVector2& vDrawExtents) // FUNCTION: SHH 0x10188b00
 {
 
@@ -10159,13 +10159,13 @@ void TConsoleDebugDisplaySound::TSoundDebugScrollableGroupElement::Draw(bool bAc
 
 	m_nExtraLines = m_nProcessedLines - m_nMaxProcessableLines;
 }
-
+// Creates a closed group. Its prefix stays blank until it has an entry to show.
 TConsoleDebugDisplaySound::TSoundDebugCollapsibleGroupElement::TSoundDebugCollapsibleGroupElement(const char* lpszName)
 	: TSoundDebugGroupElement(lpszName), m_bExpanded(false) // FUNCTION: SHH 0x10188b80
 {
 	m_Prefix = " ";
 }
-
+// Moves the selection up. From the first entry it goes to the group's own heading.
 void TConsoleDebugDisplaySound::TSoundDebugCollapsibleGroupElement::OnDecrement() // FUNCTION: SHH 0x10188bf0
 {
 	if (m_nCurrentElement == 0)
@@ -10179,7 +10179,7 @@ void TConsoleDebugDisplaySound::TSoundDebugCollapsibleGroupElement::OnDecrement(
 		TSoundDebugGroupElement::OnDecrement();
 }
 
-
+// Selects the heading, or the last entry when the group is open and the selection comes from below.
 void TConsoleDebugDisplaySound::TSoundDebugCollapsibleGroupElement::OnSelected(bool bFromAbove) // FUNCTION: SHH 0x10188c50
 {
 	if (bFromAbove || !m_bExpanded)
@@ -10191,7 +10191,7 @@ void TConsoleDebugDisplaySound::TSoundDebugCollapsibleGroupElement::OnSelected(b
 	}
 }
 
-
+// On the heading, Space opens or closes the group; Down enters an open one. Else keys go to the selected entry.
 void TConsoleDebugDisplaySound::TSoundDebugCollapsibleGroupElement::ProcessInput() // FUNCTION: SHH 0x10188cd0
 {
 	if (m_bSelected)
@@ -10228,7 +10228,7 @@ void TConsoleDebugDisplaySound::TSoundDebugCollapsibleGroupElement::ProcessInput
 
 
 
-
+// Draws the heading and, if the group is open, its entries indented by two characters.
 void TConsoleDebugDisplaySound::TSoundDebugCollapsibleGroupElement::Draw(bool bActive, const TVector2& vPosition, const TVector2& vTextExtents, int& nSkipLines, int& nMaxLines, int& nProcessedLines, TVector2& vDrawExtents) // FUNCTION: SHH 0x10188e60
 {
 
@@ -10248,7 +10248,7 @@ void TConsoleDebugDisplaySound::TSoundDebugCollapsibleGroupElement::Draw(bool bA
 		TSoundDebugGroupElement::Draw(bActive, vChildPosition, vTextExtents, nSkipLines, nMaxLines, nProcessedLines, vDrawExtents);
 	}
 }
-
+// Adds an entry. The first one changes the prefix to "+", which shows that the group can be opened.
 void TConsoleDebugDisplaySound::TSoundDebugCollapsibleGroupElement::AddElement(TSoundDebugTextElement* pElement) // FUNCTION: SHH 0x10188f30
 {
 
@@ -10257,14 +10257,14 @@ void TConsoleDebugDisplaySound::TSoundDebugCollapsibleGroupElement::AddElement(T
 	TSoundDebugGroupElement::AddElement(pElement);
 }
 
-
+// Creates the "General" entry and at once shows the General menu, if the sound display exists.
 TConsoleDebugDisplaySound::TSoundDebugGeneralElement::TSoundDebugGeneralElement() : TSoundDebugTextElement("General") // FUNCTION: SHH 0x10188f70
 {
 	if (m_pInstance)
 		m_pInstance->ActivateGeneralMenu();
 }
 
-
+// Highlights the entry and shows the General menu.
 void TConsoleDebugDisplaySound::TSoundDebugGeneralElement::OnSelected(bool bFromAbove) // FUNCTION: SHH 0x10188fe0 // Verify the base selection and menu activation.
 {
 	TSoundDebugTextElement::OnSelected(bFromAbove);
@@ -10273,12 +10273,12 @@ void TConsoleDebugDisplaySound::TSoundDebugGeneralElement::OnSelected(bool bFrom
 }
 
 
-
+// Creates the "Preview" entry of the main menu.
 TConsoleDebugDisplaySound::TSoundDebugPreviewElement::TSoundDebugPreviewElement()
 	: TSoundDebugTextElement("Preview") // FUNCTION: SHH 0x10189010
 {
 }
-
+// Highlights the entry, shows the Preview menu and turns the VU meters off.
 void TConsoleDebugDisplaySound::TSoundDebugPreviewElement::OnSelected(bool bFromAbove) // FUNCTION: SHH 0x10189040 // Verify menu activation and meter visibility.
 {
 	TSoundDebugTextElement::OnSelected(bFromAbove);
@@ -10290,13 +10290,13 @@ void TConsoleDebugDisplaySound::TSoundDebugPreviewElement::OnSelected(bool bFrom
 }
 
 
-
+// Creates the "VU Meter" entry of the main menu.
 TConsoleDebugDisplaySound::TSoundDebugVUMeterElement::TSoundDebugVUMeterElement()
 	: TSoundDebugTextElement("VU Meter") // FUNCTION: SHH 0x10189080
 {
 }
 
-
+// Draws a labelled quarter-circle meter. The needle goes from left to right as volume rises from 0 to 1.
 void TConsoleDebugDisplaySound::TSoundDebugVUMeterElement::DrawVU(float x, float y, const TRGBA& backgroundColor, const TRGBA& lineColor, float volume, const TString& label) // FUNCTION: SHH 0x101890b0
 {
 	TArray<TVector2> points;
@@ -10321,8 +10321,8 @@ void TConsoleDebugDisplaySound::TSoundDebugVUMeterElement::DrawVU(float x, float
 }
 
 
-
-
+// Draws a filled ellipse with the given half width and half height, in absolute screen coordinates. The outline
+// has four times lineSegsTimes4 points.
 void TConsoleDebugDisplaySound::TSoundDebugVUMeterElement::DrawFullCircle(const TVector2& center, float width, float height, int lineSegsTimes4, const TRGBA& color) // FUNCTION: SHH 0x10189650
 {
 	TArray<TVector2> points;
@@ -10341,9 +10341,9 @@ void TConsoleDebugDisplaySound::TSoundDebugVUMeterElement::DrawFullCircle(const 
 
 
 
-
-
-
+// Draws a meter for each of the six 5.1 channels, scaled from -96 to +6 dB, with a lamp that turns bright red
+// when the channel clips. Nothing in this file fills m_PeakMeterData, so the needles stay at the left and the
+// lamps stay dark.
 void TConsoleDebugDisplaySound::TSoundDebugVUMeterElement::DrawLevels() // FUNCTION: SHH 0x101897c0
 {
 	TVector2 leftPos(590.0f, 160.0f);
@@ -10433,7 +10433,7 @@ void TConsoleDebugDisplaySound::TSoundDebugVUMeterElement::DrawLevels() // FUNCT
 		DrawFullCircle(rightSPos + peakOffset, 5.0f, 5.0f, 4, TRGBA(1.0f, 0.5f, 0.0f, 0.0f));
 }
 
-
+// Draws the menu entry, and also the VU meters while they are switched on.
 void TConsoleDebugDisplaySound::TSoundDebugVUMeterElement::Draw(bool bActive, const TVector2& vPosition, const TVector2& vTextExtents, int& nSkipLines, int& nMaxLines, int& nProcessedLines, TVector2& vDrawExtents) // FUNCTION: SHH 0x1018a970
 {
 	TSoundDebugTextElement::Draw(bActive, vPosition, vTextExtents, nSkipLines, nMaxLines, nProcessedLines, vDrawExtents);
@@ -10443,7 +10443,7 @@ void TConsoleDebugDisplaySound::TSoundDebugVUMeterElement::Draw(bool bActive, co
 
 
 
-
+// Highlights the entry and switches the VU meters on. They stay on until the Preview entry is selected.
 void TConsoleDebugDisplaySound::TSoundDebugVUMeterElement::OnSelected(bool bFromAbove) // FUNCTION: SHH 0x1018a9d0 // Verify menu activation and meter visibility.
 {
 	TSoundDebugTextElement::OnSelected(bFromAbove);
@@ -10457,12 +10457,12 @@ void TConsoleDebugDisplaySound::TSoundDebugVUMeterElement::OnSelected(bool bFrom
 
 
 
-
+// Creates the "Reverb" entry of the main menu.
 TConsoleDebugDisplaySound::TSoundDebugReverbElement::TSoundDebugReverbElement()
 	: TSoundDebugTextElement("Reverb") // FUNCTION: SHH 0x1018aa10
 {
 }
-
+// Highlights the entry and shows the Reverb menu.
 void TConsoleDebugDisplaySound::TSoundDebugReverbElement::OnSelected(bool bFromAbove) // FUNCTION: SHH 0x1018aa40 // Verify the base selection and menu activation.
 {
 	TSoundDebugTextElement::OnSelected(bFromAbove);
@@ -10472,12 +10472,12 @@ void TConsoleDebugDisplaySound::TSoundDebugReverbElement::OnSelected(bool bFromA
 
 
 
-
+// Creates an expandable entry for a sound folder, labelled with the folder's name. The folder is not copied.
 TConsoleDebugDisplaySound::TSoundDebugHierarchyElement::TSoundDebugHierarchyElement(const StdAudio::StdAudioHierarchy* pHierarchy)
 	: TSoundDebugCollapsibleGroupElement(*pHierarchy->m_Name), m_pHierarchy(pHierarchy) // FUNCTION: SHH 0x1018aa70
 {
 }
-
+// Moves the selection up. When it reaches this folder's heading, lists the folder's own cues again.
 void TConsoleDebugDisplaySound::TSoundDebugHierarchyElement::OnDecrement() // FUNCTION: SHH 0x1018aab0 // Verify the hierarchy preview selection after decrementing.
 {
 	TSoundDebugCollapsibleGroupElement::OnDecrement();
@@ -10488,8 +10488,8 @@ void TConsoleDebugDisplaySound::TSoundDebugHierarchyElement::OnDecrement() // FU
 
 
 
-
-
+// Selects the folder or, when it is open and entered from below, its last subfolder. Lists the folder's cues in
+// the next column if the heading itself is selected.
 void TConsoleDebugDisplaySound::TSoundDebugHierarchyElement::OnSelected(bool bFromAbove) // FUNCTION: SHH 0x1018aaf0
 {
 
@@ -10503,13 +10503,13 @@ void TConsoleDebugDisplaySound::TSoundDebugHierarchyElement::OnSelected(bool bFr
 }
 
 
-
+// Creates an entry for a sound cue. Marking it as a cue makes an unknown cue name show up in red.
 TConsoleDebugDisplaySound::TSoundDebugCueElement::TSoundDebugCueElement(const StdAudio::StdAudioHierarchy* pHierarchy)
 	: TSoundDebugTextElement(*pHierarchy->m_Name), m_pHierarchy(pHierarchy) // FUNCTION: SHH 0x1018ab30
 {
 	m_bIsCue = true;
 }
-
+// Plays the cue when Space is pressed, and lets the up and down keys move the selection.
 void TConsoleDebugDisplaySound::TSoundDebugCueElement::ProcessInput() // FUNCTION: SHH 0x1018ab70
 {
 	if (IEngine()->Input()->DebugKeyState(DIK_SPACE) == 1 &&
@@ -10522,12 +10522,12 @@ void TConsoleDebugDisplaySound::TSoundDebugCueElement::ProcessInput() // FUNCTIO
 }
 
 
-
+// Creates an entry for one reverb preset, labelled with the preset's name.
 TConsoleDebugDisplaySound::TSoundDebugReverbPresetElement::TSoundDebugReverbPresetElement(const char* lpszName)
 	: TSoundDebugTextElement(lpszName) // FUNCTION: SHH 0x1018ac10
 {
 }
-
+// Switches the game to this reverb preset when Space is pressed. Up and down move the selection.
 void TConsoleDebugDisplaySound::TSoundDebugReverbPresetElement::ProcessInput() // FUNCTION: SHH 0x1018ac40
 {
 
@@ -10540,13 +10540,13 @@ void TConsoleDebugDisplaySound::TSoundDebugReverbPresetElement::ProcessInput() /
 
 
 
-
+// Creates the "Current Preset:" line. Its text is filled in each time it is drawn.
 TConsoleDebugDisplaySound::TSoundDebugCurrentReverbPresetElement::TSoundDebugCurrentReverbPresetElement()
 	: TSoundDebugTextElement("") // FUNCTION: SHH 0x1018ad20
 {
 	m_Prefix = "Current Preset: ";
 }
-
+// Draws the name of the reverb preset in use, or "<none>" if there is none.
 void TConsoleDebugDisplaySound::TSoundDebugCurrentReverbPresetElement::Draw(bool bActive, const TVector2& vPosition, const TVector2& vTextExtents, int& nSkipLines, int& nMaxLines, int& nProcessedLines, TVector2& vDrawExtents) // FUNCTION: SHH 0x1018ad90
 {
 	int nPreset = TSoundAPI::GetSingleton()->GetReverbPreset();
@@ -10559,12 +10559,12 @@ void TConsoleDebugDisplaySound::TSoundDebugCurrentReverbPresetElement::Draw(bool
 }
 
 
-
+// Creates the heading of the list of volume settings.
 TConsoleDebugDisplaySound::TSoundDebugSettingsElement::TSoundDebugSettingsElement(const char* lpszName)
 	: TSoundDebugListElement(lpszName) // FUNCTION: SHH 0x1018ae10
 {
 }
-
+// Lists the master, effects, music and dialogue volumes.
 void TConsoleDebugDisplaySound::TSoundDebugSettingsElement::GetList(TArray<TString>& dList) const // FUNCTION: SHH 0x1018ae40
 {
 	dList.Add(TString("MasterVolume: %.2f", IStandard->base.pIF->pDynamicParams->soundVolume));
@@ -10575,12 +10575,12 @@ void TConsoleDebugDisplaySound::TSoundDebugSettingsElement::GetList(TArray<TStri
 
 
 
-
+// Creates the heading of the list of sound configurations.
 TConsoleDebugDisplaySound::TSoundDebugConfigurationsElement::TSoundDebugConfigurationsElement(const char* lpszName)
 	: TSoundDebugListElement(lpszName) // FUNCTION: SHH 0x1018afd0
 {
 }
-
+// Lists the names of the audio configurations that the sound system has loaded.
 void TConsoleDebugDisplaySound::TSoundDebugConfigurationsElement::GetList(TArray<TString>& dList) const // FUNCTION: SHH 0x1018b000
 {
 	TSoundAPI::GetSingleton()->Debug_QueryConfigurations(dList);
@@ -10588,7 +10588,7 @@ void TConsoleDebugDisplaySound::TSoundDebugConfigurationsElement::GetList(TArray
 
 
 
-
+// Creates the heading of the list of playing sounds.
 TConsoleDebugDisplaySound::TSoundDebugActiveSoundsElement::TSoundDebugActiveSoundsElement(const char* lpszName)
 	: TSoundDebugListElement(lpszName) // FUNCTION: SHH 0x1018b020
 {
@@ -10625,7 +10625,7 @@ struct TAIPlanStep;
 struct TAIWMFact;
 struct TProfRecord;
 struct TFXHandleRecord;
-
+// Lists the cues that the sound system is playing now.
 void TConsoleDebugDisplaySound::TSoundDebugActiveSoundsElement::GetList(TArray<TString>& dList) const // FUNCTION: SHH 0x1018b050
 {
 	TSoundAPI::GetSingleton()->Debug_QueryActiveSounds(dList);

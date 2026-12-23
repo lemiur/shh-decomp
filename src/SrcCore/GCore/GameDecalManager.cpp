@@ -31,8 +31,8 @@
 #include "./PC/StdMathMatrix_pc.hpp"
 // flags: /D RND_EXTERNAL
 
-
-
+// Starts as the settings for the "default" surface: decals allowed, square and randomly rotated, but with no
+// size or material yet.
 TDecalSurfaceParams::TDecalSurfaceParams() : m_bLeaveNoDecal(false), m_minWidth(0.0f), m_maxWidth(0.0f), m_minHeight(0.0f), m_maxHeight(0.0f), m_bWidthMustEqualHeight(true), m_bRandomRotation(true) // FUNCTION: SHH 0x101ac3e0
 {
 	m_type = TIDString("default");
@@ -50,7 +50,7 @@ TDecalSurfaceParams::TDecalSurfaceParams(const TDecalSurfaceParams& DecalSurface
 {
 }
 
-
+// Releases the lock on each loaded decal material.
 TDecalSurfaceParams::~TDecalSurfaceParams() // FUNCTION: SHH 0x101ac5b0
 {
 	for (TResource<TRndMaterial>* pMaterial = m_materials.Begin(); pMaterial != m_materials.End(); ++pMaterial)
@@ -62,8 +62,8 @@ TDecalSurfaceParams::~TDecalSurfaceParams() // FUNCTION: SHH 0x101ac5b0
 }
 
 
-
-
+// Loads the decal materials and the impact effect ahead of time, so that the first hit does not have to. Also
+// turns the material file names into full paths.
 void TDecalSurfaceParams::Precache() // FUNCTION: SHH 0x101ac6d0
 {
 	for (TString* iter = m_materialFilenames.Begin(); iter != m_materialFilenames.End(); ++iter)
@@ -117,11 +117,11 @@ bool TDecalSurfaceParams::Init() // FUNCTION: SHH 0x101ac8a0
 
 
 
-
+// Starts without a name and without settings for any particular surface.
 TDecalTemplate::TDecalTemplate() // FUNCTION: SHH 0x101aca30
 {
 }
-
+// Deletes the settings of each surface, except the built-in default settings, which the list can also hold.
 TDecalTemplate::~TDecalTemplate() // FUNCTION: SHH 0x101acaa0
 {
 	for (unsigned int i = 0, numi = m_SurfaceParams.Length(); i < numi; ++i)
@@ -132,8 +132,8 @@ TDecalTemplate::~TDecalTemplate() // FUNCTION: SHH 0x101acaa0
 	}
 }
 
-
-
+// Creates the surface settings found in a decal template's XML. "Surface" entries start with some of the
+// defaults.
 inline TDecalSurfaceParamsController::TDecalSurfaceParamsController(TDecalTemplate* pDecalTemplate) : m_pDecalTemplate(pDecalTemplate) {}
 inline TDecalSurfaceParams* TDecalSurfaceParamsController::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x101b60a0
 {
@@ -154,7 +154,7 @@ inline TDecalSurfaceParams* TDecalSurfaceParamsController::operator()(TXMLProper
 	return 0;
 }
 
-
+// Loads the materials and effects of the default settings and of each listed surface ahead of time.
 void TDecalTemplate::PreCache() // FUNCTION: SHH 0x101acbb0
 {
 	m_DefaultSurfaceParams.Precache();
@@ -171,7 +171,7 @@ void TDecalTemplate::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x
 	f.XML_Attr("name", m_templateName);
 	f.XML_ElementInstanceList(TDecalSurfaceParamsController(this), m_SurfaceParams, INT_MAX);
 }
-
+// Returns the decal settings for a surface material, or the default settings if it has none of its own.
 const TDecalSurfaceParams* TDecalTemplate::GetDecalSurfaceParamsBasedOnMaterial(unsigned int surfaceMaterialId) // FUNCTION: SHH 0x101acc90
 {
 	const TBaseProperty* pProperty = TSurfaceEdgePropertyManager::GetInstance()->GetBaseProperty(surfaceMaterialId);
@@ -204,12 +204,12 @@ bool TDecalTemplate::Init() // FUNCTION: SHH 0x101acd20
 
 
 
-
+// Starts as an unused decal without geometry.
 TDecal::TDecal() : m_pDecalGeom(0), m_bIsAlive(false) // FUNCTION: SHH 0x101acda0
 {
 	m_bReadyToBeRendered = false;
 }
-
+// Hands the decal's quad, if it has one, to the renderer for deletion.
 TDecal::~TDecal() // FUNCTION: SHH 0x101acdf0
 {
 	if (m_pDecalGeom)
@@ -218,7 +218,7 @@ TDecal::~TDecal() // FUNCTION: SHH 0x101acdf0
 		m_pDecalGeom = 0;
 	}
 }
-
+// Queues the decal's own quad for drawing. Only CreateDecalGeom makes one, and nothing calls that.
 void TDecal::Render() // FUNCTION: SHH 0x101ace70
 {
 	if (!m_bIsAlive) return;
@@ -284,9 +284,9 @@ void TDecal::Render() // FUNCTION: SHH 0x101ace70
 
 
 
-
-
-
+// Places a decal on a surface, with a random size and one of the materials for that surface type, and plays the
+// surface's impact effect. The decal lasts 60 seconds. Returns false, with no decal and no effect, if the
+// surface takes no decals or has no valid material.
 bool TDecalTemplate::SetupDecal(TDecal& theDecal, int sequenceNumber, const TVector& worldPos, const TVector& normal, unsigned int surfaceMaterialId, const TVector& ownerFacing) // FUNCTION: SHH 0x101acee0
 {
 
@@ -415,13 +415,13 @@ bool TDecalTemplate::SetupDecal(TDecal& theDecal, int sequenceNumber, const TVec
 
 	return true;
 }
-
+// Marks the decal as alive. Always returns true.
 bool TDecal::Init() // FUNCTION: SHH 0x101ad730
 {
 	m_bIsAlive = true;
 	return true;
 }
-
+// Returns the decal to its unused state and lets go of its quad and material.
 void TDecal::Reset() // FUNCTION: SHH 0x101ad750
 {
 	if (m_pDecalGeom)
@@ -431,12 +431,12 @@ void TDecal::Reset() // FUNCTION: SHH 0x101ad750
 	}
 	m_bIsAlive = false; m_bReadyToBeRendered = false; m_material = TResource<TRndMaterial>::Null;
 }
-
+// Marks the decal as dead. A mark already projected onto the level stays until it expires.
 void TDecal::Kill() // FUNCTION: SHH 0x101ad7a0
 {
 	m_bIsAlive = false;
 }
-
+// Builds a textured quad just off the surface, higher for later decals so that they do not clash. Never called.
 void TDecal::CreateDecalGeom(const TDecalSurfaceParams* pParams, int sequenceNumber) // FUNCTION: SHH 0x101ad7c0
 {
 
@@ -593,7 +593,7 @@ void TDecal::CreateDecalGeom(const TDecalSurfaceParams* pParams, int sequenceNum
 
 
 INSTANCE_IMPLEMENT(IGameDecalManager, IEntity) // FUNCTION: SHH 0x101af060 // FUNCTION: SHH 0x101af070 // FUNCTION: SHH 0x101af080 // FUNCTION: SHH 0x101af090 // FUNCTION: SHH 0x101af0a0
-
+// Sets the manager up as a singleton.
 IGameDecalManager::IGameDecalManager() // FUNCTION: SHH 0x101af0e0
 {
 	managerFlags |= MANAGERFLAG_UNK8 | 0x800;
@@ -602,11 +602,11 @@ IGameDecalManager::IGameDecalManager() // FUNCTION: SHH 0x101af0e0
 
 	managerSortOrder = 6;
 }
-
+// Does not free the loaded decal templates, although the manager created them.
 IGameDecalManager::~IGameDecalManager() // FUNCTION: SHH 0x101af180
 {
 }
-
+// Loads the decal XML, every material and effect that it names, and then drops the definitions again.
 void IGameDecalManager::PreCache() // FUNCTION: SHH 0x101af1f0
 {
 
@@ -646,7 +646,7 @@ void IGameDecalManager::PreCache() // FUNCTION: SHH 0x101af1f0
 	ClearAndDelete(m_Templates);
 	m_Decals.Clear();
 }
-
+// Loads the decal definitions and creates the pool of 150 decals. Returns false if the XML cannot be read.
 bool IGameDecalManager::Init() // FUNCTION: SHH 0x101af460
 {
 
@@ -679,7 +679,7 @@ bool IGameDecalManager::Init() // FUNCTION: SHH 0x101af460
 
 	return true;
 }
-
+// Replaces the decal templates with those in GameInfo/GameDecals.xml. Returns false if it cannot be read.
 bool IGameDecalManager::LoadXML() // FUNCTION: SHH 0x101af630
 {
 	ClearAndDelete(m_Templates);
@@ -695,7 +695,7 @@ bool IGameDecalManager::LoadXML() // FUNCTION: SHH 0x101af630
 
 	return true;
 }
-
+// Creates a decal template for each matching entry in the XML file. The manager itself is not used.
 inline TDecalController::TDecalController(IGameDecalManager* pManager) : m_pManager(pManager) {}
 inline TDecalTemplate* TDecalController::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x101b70f0
 {
@@ -708,12 +708,12 @@ inline TDecalTemplate* TDecalController::operator()(TXMLPropertyFormatter& f, co
 
 	return 0;
 }
-
+// Reads the list of decal templates.
 void IGameDecalManager::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x101af7c0
 {
 	f.XML_ElementInstanceList(TDecalController(this), m_Templates, INT_MAX);
 }
-
+// Marks the decals that belong to the object as dead. Marks already on the level geometry stay.
 void IGameDecalManager::RemoveDecalsFromObject(IObject* pObject) // FUNCTION: SHH 0x101af810
 {
 	for (unsigned int i = 0; i < m_Decals.Length(); i++)
@@ -722,14 +722,14 @@ void IGameDecalManager::RemoveDecalsFromObject(IObject* pObject) // FUNCTION: SH
 			DestroyDecal((unsigned int)&m_Decals[i]);
 	}
 }
-
+// Does nothing: decals do not follow an object that moves.
 void IGameDecalManager::RepositionDecalsOnObject(IObject* pObject) // FUNCTION: SHH 0x101af890
 {
 
 
 }
 
-
+// Places a decal of the named template, turned against bulletTrajectory if given. Returns its handle, or 0.
 unsigned int IGameDecalManager::CreateDecal(TIDString templateName, const TVector& worldPos, const TVector& normal, unsigned int surfaceMaterialId, IObject* owner, const TVector& bulletTrajectory) // FUNCTION: SHH 0x101af8a0
 {
 	TScopeTimer scopeTimer(__FILE__, __LINE__, "CreateDecal");
@@ -802,7 +802,7 @@ unsigned int IGameDecalManager::CreateDecal(TIDString templateName, const TVecto
 
 
 
-
+// Marks a decal from CreateDecal as dead; 0 is ignored. The mark on the level geometry stays until it expires.
 void IGameDecalManager::DestroyDecal(const unsigned int decal) // FUNCTION: SHH 0x101aff00
 {
 
@@ -810,8 +810,8 @@ void IGameDecalManager::DestroyDecal(const unsigned int decal) // FUNCTION: SHH 
 
 }
 
-
-
+// Frees each slot for a new decal; at most 150 can be created between two calls. No decal has a quad to draw
+// here.
 void IGameDecalManager::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x101aff30
 {
 	for (TDecal* pDecal = m_Decals.Begin(); pDecal != m_Decals.End(); pDecal++)
@@ -822,7 +822,7 @@ void IGameDecalManager::RenderSetup(const TGTickParams& params) // FUNCTION: SHH
 		pDecal->m_bReadyToBeRendered = false;
 	}
 }
-
+// Resets all decals in the pool, which releases their geometry and materials.
 void IGameDecalManager::CleanupSingleton() // FUNCTION: SHH 0x101affb0
 {
 	for (unsigned int i = 0; i < m_Decals.Length(); ++i)
@@ -883,7 +883,7 @@ void IGameDecalManager::CleanupSingleton() // FUNCTION: SHH 0x101affb0
 // FUNCTION: SHH 0x101bbfa0 ??0TLightEffectInfo@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x101bc0e0 ??4TLightEffectInfo@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x101bd740 ??_E?$TScriptDefTemplate@UIGameDecalManager@@@@UAEPAXI@Z
-
+// Forward declarations only. The types are defined in other headers.
 struct TXMLPropAttrLink;
 struct TOverlapData;
 struct TLightEffectInfo;

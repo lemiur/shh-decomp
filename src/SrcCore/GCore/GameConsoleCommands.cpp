@@ -2332,7 +2332,7 @@ bool TConsoleCommandReloadAI::Execute(const TArray<TString>&) // FUNCTION: SHH 0
 {
 	return TAIDatabaseMgr::GetInstance()->LoadAIData();
 }
-
+// Prints that the network simulator starts, but has no effect: the simulator calls in TNetwork are stubs.
 bool TConsoleCommandNetSimulator::Execute(const TArray<TString>& args) // FUNCTION: SHH 0x10153760
 {
 	if (TNetwork::IsNetworkSimulatorActive())
@@ -2372,7 +2372,7 @@ bool TConsoleCommandVariableOutput::Execute(const TArray<TString>& dParams) // F
 		TVariableSystem::GetInstance()->SaveVariableDefinitions(dParams[1].GetBufPtr());
 	return true;
 }
-
+// Moves the camera to the given frame of the recorded camera log; without a number, puts it back.
 bool TConsoleCommandSetCameraFrame::Execute(const TArray<TString>& dParams) // FUNCTION: SHH 0x10153920
 {
 	if (dParams.Length() < 2)
@@ -2381,7 +2381,7 @@ bool TConsoleCommandSetCameraFrame::Execute(const TArray<TString>& dParams) // F
 		TGO::Interface_GameMapManager()->m_performanceTracker.SetCameraFrame(dParams[1].ToInt());
 	return true;
 }
-
+// Console command "wound": tests, reloads, resets or ends wounds, or wounds the player or his target.
 bool TConsoleCommandWound::Execute(const TArray<TString>& dParams) // FUNCTION: SHH 0x10153980
 {
 	if (dParams.Length() < 2)
@@ -2504,7 +2504,7 @@ bool TConsoleCommandWound::Execute(const TArray<TString>& dParams) // FUNCTION: 
 
 
 }
-
+// Interrupts the interactive mesh the player is using. Returns false if there is no player or mesh.
 bool TConsoleCommandIMSInterrupt::Execute(const TArray<TString>& dParams) // FUNCTION: SHH 0x10154e50
 {
 	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
@@ -2541,7 +2541,7 @@ bool TConsoleCommandReloadPackage::Execute(const TArray<TString>& params) // FUN
 
 
 }
-
+// Applies the named preset to the global reverb. Returns false unless there is exactly one argument.
 bool TConsoleCommandReverbPreset::Execute(const TArray<TString>& params) // FUNCTION: SHH 0x10154f40
 {
 	if (params.Length() == 2)
@@ -2551,7 +2551,7 @@ bool TConsoleCommandReverbPreset::Execute(const TArray<TString>& params) // FUNC
 	}
 	return false;
 }
-
+// Marks the map as completed, reloads the default variable definitions and queues the same map again.
 bool TConsoleCommandReloadMap::Execute(const TArray<TString>& params) // FUNCTION: SHH 0x10154fd0
 {
 
@@ -2570,7 +2570,7 @@ bool TConsoleCommandStartSequenceEditor::Execute(const TArray<TString>& dArgs) /
 	TInGameSequenceEditor::Instance()->ExecuteConsoleCommand();
 	return true;
 }
-
+// Adds ammo to the player's named weapon, or to the held item if no name is given.
 bool TConsoleCommandAddAmmoToWeapon::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10155030
 {
 	TString realWeaponName;
